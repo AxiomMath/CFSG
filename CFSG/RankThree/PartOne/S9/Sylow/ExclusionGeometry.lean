@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionSetup
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.RankThree.GroupTheory.SteinbergBMActivePrimeLine
 public import CFSG.RankThree.GroupTheory.SteinbergBYQD32Extraspecial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -14,36 +19,6 @@ open Subgroup CFSG CFSG.RankThree.GroupTheory
 section Involution
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_zpowers_eq_centralizer {r : G} (hr : orderOf r = 2) :
-    normalizer ((zpowers r : Subgroup G) : Set G) = centralizer ({r} : Set G) := by
-  have hr1 : r ≠ 1 := fun h => by simp [h] at hr
-  ext g
-  constructor
-  · intro hg
-    have h1 : g * r * g⁻¹ ∈ zpowers r := (Subgroup.mem_normalizer_iff.mp hg r).mp
-      (Subgroup.mem_zpowers r)
-    rw [CFSG.RankThree.GroupTheory.SteinbergBY.mem_zpowers_of_orderOf_eq_two hr] at h1
-    rcases h1 with h1 | h1
-    · exact absurd (by simpa using h1) hr1
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc g * r = (g * r * g⁻¹) * g := by group
-        _ = r * g := by rw [h1]
-  · intro hg
-    have hg' : g ∈ centralizer ((zpowers r : Subgroup G) : Set G) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      have : Commute g r := Subgroup.mem_centralizer_singleton_iff.mp hg
-      exact ((this.symm.zpow_left k).eq)
-    exact centralizer_le_normalizer _ hg'
-
-theorem isTwoLocal_centralizer {r : G} (hr : orderOf r = 2) :
-    CFSG.Assembly.IsTwoLocal (centralizer ({r} : Set G)) := by
-  have hr1 : r ≠ 1 := fun h => by simp [h] at hr
-  refine ⟨zpowers r, ?_, ?_, (normalizer_zpowers_eq_centralizer hr).symm⟩
-  · rwa [Ne, Subgroup.zpowers_eq_bot]
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hr, pow_one])
 
 end Involution
 
@@ -56,7 +31,7 @@ theorem centralizer_inf_centralizer_pCore_le (hchar : CFSG.Assembly.IsCharTwoTyp
     centralizer ({r} : Set G) ⊓
         centralizer ((inSubgroup (pCore 2) (centralizer ({r} : Set G)) : Subgroup G) : Set G) ≤
       inSubgroup (pCore 2) (centralizer ({r} : Set G)) := by
-  have h := hchar _ (isTwoLocal_centralizer hr)
+  have h := hchar _ (Quasithin.I4.isTwoLocal_centralizer hr)
   have e : CFSG.Assembly.pCoreOf 2 (centralizer ({r} : Set G)) =
       inSubgroup (pCore 2) (centralizer ({r} : Set G)) := by
     simp only [CFSG.Assembly.pCoreOf, inSubgroup]
@@ -71,27 +46,14 @@ theorem inf_centralizer_pCore_eq_bot (hchar : CFSG.Assembly.IsCharTwoType G) {r 
       Set G) ≤ inSubgroup (pCore 2) (centralizer ({r} : Set G)) := fun x hx =>
     centralizer_inf_centralizer_pCore_le hchar hr ⟨hFr hx.1, hx.2⟩
   have h2 : F ⊓ inSubgroup (pCore 2) (centralizer ({r} : Set G)) = ⊥ :=
-    inf_eq_bot_of_isPGroup hq Nat.prime_two hq2 hFq (isPGroup_inSubgroup_pCore 2 _)
+    inf_eq_bot_of_isPGroup hq Nat.prime_two hq2 hFq (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)
   refine eq_bot_iff.mpr fun x hx => ?_
   have hx' : x ∈ F ⊓ inSubgroup (pCore 2) (centralizer ({r} : Set G)) := ⟨hx.1, h1 hx⟩
   rwa [h2] at hx'
 
 theorem le_normalizer_inSubgroup_frattini (D : Subgroup G) :
     D ≤ normalizer ((inSubgroup frattini D : Subgroup G) : Set G) :=
-  le_normalizer_map_subtype D (frattini D)
-
-theorem map_subtype_center (F : Subgroup G) :
-    (Subgroup.center F).map F.subtype = F ⊓ centralizer (F : Set G) := by
-  ext x
-  rw [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun h hh => ?_⟩
-    have := Subgroup.mem_center_iff.mp hy ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun g => ?_, rfl⟩
-    exact Subtype.ext (hc g g.2)
+  le_normalizer_map_subtype' D (frattini D)
 
 theorem shape_of_geometry {q : ℕ} (hq : q.Prime) {D F : Subgroup G}
     (h1 : (IsElementaryAbelian q D ∧ Nat.card D = q ^ 4) →
@@ -109,7 +71,7 @@ theorem shape_of_geometry {q : ℕ} (hq : q.Prime) {D F : Subgroup G}
   obtain ⟨hpow, hcard, hcent, hcomm, hfrat, hfD⟩ := h2 hel
   have hinj := Subgroup.map_injective (G := F) F.subtype_injective
   have hZ : (Subgroup.center F).map F.subtype = (commutator F).map F.subtype := by
-    rw [map_subtype_center, Subgroup.map_subtype_commutator, hcent]
+    rw [center_map_subtype_eq_inf_centralizer, Subgroup.map_subtype_commutator, hcent]
   have hC : (commutator F).map F.subtype = (frattini F).map F.subtype := by
     rw [Subgroup.map_subtype_commutator]
     exact hcomm
@@ -130,7 +92,7 @@ theorem shape_of_geometry {q : ℕ} (hq : q.Prime) {D F : Subgroup G}
     · exact h
   · have h1 : Nat.card (Subgroup.center F) = Nat.card ((Subgroup.center F).map F.subtype) :=
       (Subgroup.card_map_of_injective F.subtype_injective).symm
-    rw [h1, map_subtype_center, hcent, hcomm, hfrat, hfD]
+    rw [h1, center_map_subtype_eq_inf_centralizer, hcent, hcomm, hfrat, hfD]
 
 end Core
 
@@ -159,8 +121,8 @@ theorem exists_good_line (hQDG : QuaternionDihedralOddCentralizerGeometry)
   set K := inSubgroup (pCore 2) (centralizer ({r} : Set G)) with hKdef
   have hFq : IsPGroup q F := hDq.to_le inf_le_left
   have hFr : F ≤ centralizer ({r} : Set G) := inf_le_right
-  have hKp : IsPGroup 2 K := isPGroup_inSubgroup_pCore 2 _
-  have hFK : F ≤ normalizer (K : Set G) := hFr.trans (le_normalizer_inSubgroup_pCore 2 _)
+  have hKp : IsPGroup 2 K := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
+  have hFK : F ≤ normalizer (K : Set G) := hFr.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _)
   have hCF : F ⊓ centralizer (K : Set G) = ⊥ :=
     inf_centralizer_pCore_eq_bot hchar hr2 hq hq2 hFq hFr
   obtain ⟨Y₀, hY₀F, hY₀c, hY₀Φ', hY₀nt⟩ :=
@@ -182,16 +144,16 @@ theorem exists_good_line (hQDG : QuaternionDihedralOddCentralizerGeometry)
   have hfD : f ∈ D := hfF.1
   have hYF : conjugate Y₀ f ≤ F := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have := F.mul_mem (F.mul_mem (F.inv_mem hfF) (hY₀F hx)) hfF
     simpa [mul_assoc] using this
-  have hYc : Nat.card (conjugate Y₀ f) = q := (card_conjugate Y₀ f).trans hY₀c
+  have hYc : Nat.card (conjugate Y₀ f) = q := (LocalAnalysis.GorensteinLyons.card_conjugate_wc Y₀ f).trans hY₀c
   have hYΦ : ¬ conjugate Y₀ f ≤ inSubgroup frattini D := by
     intro hle
     apply hY₀Φ
     intro y₀ hy₀
     have hy : f⁻¹ * y₀ * f ∈ conjugate Y₀ f := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using hy₀
     have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_inSubgroup_frattini D hfD)
       (f⁻¹ * y₀ * f)).mp (hle hy)
@@ -207,7 +169,7 @@ theorem exists_good_line (hQDG : QuaternionDihedralOddCentralizerGeometry)
   have hconj : ∀ x₀ : G, (∀ y₀ ∈ Y₀, y₀ * x₀ = x₀ * y₀) →
       ∀ y ∈ conjugate Y₀ f, y * (f⁻¹ * x₀ * f) = (f⁻¹ * x₀ * f) * y := by
     intro x₀ hx₀ y hy
-    rw [mem_conjugate_iff] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     have h := hx₀ _ hy
     calc y * (f⁻¹ * x₀ * f) = f⁻¹ * ((f * y * f⁻¹) * x₀) * f := by group
       _ = f⁻¹ * (x₀ * (f * y * f⁻¹)) * f := by rw [h]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.OddTranspListThreeTranspCases
 import CFSG.OddTranspositions.PartFour.ThirteenThreeRefl
 import CFSG.OddTranspositions.PartFour.ThirteenThreeTwo
 import CFSG.RankThree.PartOne.S11d.OrthModels
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -126,7 +127,7 @@ theorem isOrth63Reflection_of_reflSix {X : Type} [Group X] [Finite X] {s : X}
   classical
   have h2 : (2 : ZMod 3) ≠ 0 := by decide
   have hQ : (LinearMap.BilinMap.toQuadraticMap f).polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this

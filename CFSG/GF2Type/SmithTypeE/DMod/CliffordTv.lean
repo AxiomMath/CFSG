@@ -361,3 +361,16 @@ theorem colsLin_tvCols_conj {g p v : ℕ}
     mul_apply_eq_comp, mul_apply_eq_comp]
 
 end CFSG.GF2Type.SmithTypeE.DMod
+
+end
+
+namespace CFSG.KD.SmithD6
+open CFSG.SmithD6
+open CFSG.GF2Type.SmithTypeE.DMod
+
+public theorem tvCols_lt (k : ℕ) {c : ℕ} (hc : c < 32) : (tvCols k)[c]! < 2 ^ 32 := by
+  rw [tvCols_getElem k hc]
+  refine Nat.xor_lt_two_pow ?_ (Nat.pow_lt_pow_right (by norm_num) hc)
+  exact Nat.and_lt_two_pow _ (by norm_num)
+
+end CFSG.KD.SmithD6

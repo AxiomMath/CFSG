@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.TotallySplit
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Link
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Model
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem neg_eq_self_V (y : V) : -y = y :=
-  neg_eq_of_add_eq_zero_left (by
-    rw [← two_smul (ZMod 2) y, show (2 : ZMod 2) = 0 from rfl, zero_smul])
 
 @[expose] noncomputable def psiOf (w : V) (ρ : V ≃ₗ[ZMod 2] V) : Model.F4 →ₗ[ZMod 2] V :=
   Model.basisF4.constr (ZMod 2) ![w, ρ w]
@@ -93,14 +90,14 @@ theorem psiOf_compat {X : Submodule (ZMod 2) V} {ρ : V ≃ₗ[ZMod 2] V} {w : V
     apply Module.Basis.ext Model.basisF4
     intro i
     fin_cases i
-    · simp only [Fin.zero_eta, Fin.isValue, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe]
+    · simp only [Fin.zero_eta, Fin.isValue, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap]
       rw [Model.basisF4_zero, mul_one, psiOf_one, hf w hw, psiOf_omega]
-    · simp only [Fin.mk_one, Fin.isValue, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_coe]
+    · simp only [Fin.mk_one, Fin.isValue, LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearEquiv.coe_toLinearMap]
       rw [Model.basisF4_one, psiOf_omega, hf _ (hinv w hw)]
       have hmul : Model.omega * Model.omega = Model.omega + 1 := by rw [← sq]; exact Model.omega_sq
       rw [hmul, map_add, psiOf_omega, psiOf_one]
       have hrr : ρ (ρ w) + (ρ w + w) = 0 := by rw [← add_assoc]; exact hquad w hw
-      rw [eq_neg_of_add_eq_zero_left hrr, neg_add, neg_eq_self_V, neg_eq_self_V]
+      rw [eq_neg_of_add_eq_zero_left hrr, neg_add, neg_V, neg_V]
   have := congrArg (fun L : Model.F4 →ₗ[ZMod 2] V => L a) hlin
   simpa using this
 

@@ -32,12 +32,6 @@ private theorem exists_pow_mul (u v ω x y : F4) (hu : u ^ 3 = 1) (hv : v ^ 3 = 
   revert u v ω x y
   decide
 
-private theorem omega_cube : (F4.ω : F4) ^ 3 = 1 := by
-  decide
-
-private theorem omega_ne_one : (F4.ω : F4) ≠ 1 := by
-  decide
-
 private theorem diagonal_inv_eq (v : Fin 6 → F4) (hv : ∀ i, v i ≠ 0) :
     (Matrix.diagonal v)⁻¹ = Matrix.diagonal (fun i => (v i)⁻¹) := by
   apply Matrix.inv_eq_left_inv
@@ -381,11 +375,11 @@ private theorem big_generation (hD : mM6 Dm = Matrix.diagonal d) (hd0 : ∀ i, d
   have hx3 : (M a a) ^ 3 = 1 := CenD_single_cube hD ⟨g, hgC⟩ hsingle_a
   have hy3 : (M b b) ^ 3 = 1 := CenD_single_cube hD ⟨g, hgC⟩ hsingle_b
   obtain ⟨n, m, hnx, hny⟩ := exists_pow_mul (d a) (d b) F4.ω (M a a) (M b b)
-    (hcube a) (hcube b) omega_cube omega_ne_one hdab hx3 hy3
+    (hcube a) (hcube b) KU6Cent.F4_omega_pow_three KU6Cent.F4_omega_ne_one hdab hx3 hy3
   have hωm3 : (F4.ω ^ (m : ℕ)) ^ 3 = 1 := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul, omega_cube, one_pow]
+    rw [← pow_mul, Nat.mul_comm, pow_mul, KU6Cent.F4_omega_pow_three, one_pow]
   have hωm0 : F4.ω ^ (m : ℕ) ≠ 0 := cube_root_ne_zero hωm3
-  let ωU : F4ˣ := Units.mk0 F4.ω (cube_root_ne_zero omega_cube)
+  let ωU : F4ˣ := Units.mk0 F4.ω (cube_root_ne_zero KU6Cent.F4_omega_pow_three)
   have hval : ((ωU ^ (m : ℕ) : F4ˣ) : F4) = F4.ω ^ (m : ℕ) := by
     simp [ωU, Units.val_pow_eq_pow_val]
   have hzmem : Matrix.GeneralLinearGroup.scalar (Fin 6) (ωU ^ (m : ℕ)) ∈

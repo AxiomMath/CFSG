@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section6Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem closure_invertedSet_eq_commutator {W : Subgroup X} {z : X} (hz : orderOf
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_zpowers z) (W.inv_mem he.1)
   · rw [Subgroup.commutator_le]
     intro g hg k hk
-    rcases eq_one_or_eq_of_mem_zpowers hzz hg with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hg with rfl | rfl
     · simp
     · rw [commutatorElement_def]
       exact Subgroup.subset_closure (commutator_mem_invertedSet hz hzW hk)
@@ -68,7 +69,7 @@ omit [Finite X] in
 theorem T4Cand.self_mem_omegaFix {z : X} {p : ℕ} {W : Subgroup X} (hW : T4Cand Z M z p W) :
     M ∈ omegaFix M (W : Set X) :=
   ⟨self_mem_omega M, fun _ hg =>
-    conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer (hW.le_M hg))⟩
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer (hW.le_M hg))⟩
 
 omit [Finite X] in
 theorem T4Cand.conjugate_z_mem_omegaFix {z : X} {p : ℕ} {W : Subgroup X}

@@ -37,11 +37,11 @@ theorem solvableMemberSplit_of_normal {X : Type} [Group X] [Finite X]
         _ = n * (d * (n⁻¹ * t * n)) * n⁻¹ := by rw [h1]
         _ = n * d * n⁻¹ * t := by group
     exact ⟨hc, N.mul_mem (N.mul_mem hn hd.2) (N.inv_mem hn)⟩
-  have hNsub : IsSubnormal N ⊤ := isSubnormal_of_normal_subgroupOf le_top inferInstance
+  have hNsub : IsSubnormal N ⊤ := Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hZ2 : ∀ x ∈ T ⊓ D, ∃ j : ℕ, x ^ (2 ^ j) = 1 :=
     central_two_group hO hNsub hTN hcommTD hNTD
   have hzN : z ∈ N := hL hzL
-  have hLCz : L ≤ Subgroup.centralizer ({z} : Set X) := isSubnormal_le hz.subnormal
+  have hLCz : L ≤ Subgroup.centralizer ({z} : Set X) := IsSubnormal.le hz.subnormal
   have hzD : z ∉ D := by
     intro hzD
     apply hTz
@@ -70,7 +70,7 @@ theorem solvableMemberSplit_of_normal {X : Type} [Group X] [Finite X]
     kz_lemma φ hφs hφodd hzL2 hzL1 hzLc (M := D.subgroupOf L)
       (fun h => hzD (Subgroup.mem_subgroupOf.mp h)) x hx
   have hLCg : IsSubnormal L (Subgroup.centralizer ({z} : Set X) ⊓ N) := by
-    have := isSubnormal_inf hz.subnormal N
+    have := IsSubnormal.inf hz.subnormal N
     rwa [inf_eq_left.mpr hL] at this
   have hclaim : ∃ x : L, (x : X) ∈ T ∧ φ x ^ 2 ≠ 1 := by
     by_contra hno

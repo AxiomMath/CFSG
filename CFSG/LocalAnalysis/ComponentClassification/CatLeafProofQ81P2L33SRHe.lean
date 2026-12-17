@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRB
 public import CFSG.Sporadic.HeldB.AutModel
 public import CFSG.Sporadic.HeldB.OuterCent
 public import CFSG.Sporadic.HeldB.OuterFixedCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,7 +42,7 @@ theorem twoNilpFor_He :
   by_cases hinn : MulAut.congr θ a ∈ (MulAut.conj : heP →* MulAut heP).range
   · obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (Hin.conj_injective_of_center heP_center_eq_bot) t, ht, hβ]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot heP_center_eq_bot) t, ht, hβ]
     rw [← ht, ← Hin.centralizer_eq_fixedPoints_conj] at hP'
     exact heP_centralizer_not_isPGroup t ht2 (isPGroup_of_pPrimeCore_eq_bot
       (ctbhi_held_inner_involution_centralizers_odd_core.2 t ht2) hP')

@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSROrd
 import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 import CFSG.LieType.Simplicity.LieModelFinite
 import CFSG.RankThree.PerfectCover.HopfCentralCoversUnrestricted
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -32,26 +35,6 @@ open CFSG.ComponentClassification.HarrisLit.T1.SporRow (not_oddLieOrder_E62)
           IsSporadic ↥N' .B ∨ IsSporadic ↥N' .M
 
 namespace Seitz29Cat
-
-theorem card_twistedE6_two (hO : LieOrderFormulasInput) {X : Type} [Group X]
-    (h : LieModel X .twistedE6 0 2 1) : Nat.card X = 76532479683774853939200 := by
-  obtain ⟨-, h1, -⟩ := hO X .twistedE6 0 2 1 h.admissible h
-  have hd : lieOrderDivisor .twistedE6 0 (2 ^ 1) = 3 := by decide +kernel
-  have hn : lieOrderNumerator .twistedE6 0 (2 ^ 1) = 229597439051324561817600 := by decide +kernel
-  rw [hd, hn] at h1
-  omega
-
-theorem factorial_div_two_ne (k : ℕ) : k.factorial / 2 ≠ 76532479683774853939200 := by
-  intro h
-  by_cases hk : k < 23
-  · interval_cases k <;> simp [Nat.factorial] at h
-  · have h23 : 23 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-    have h2 : 2 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-    have h3 : k.factorial = 2 * (k.factorial / 2) := (Nat.mul_div_cancel' h2).symm
-    rw [h] at h3
-    rw [h3] at h23
-    revert h23
-    decide +kernel
 
 theorem dvd_sporOrder (s : TauCeti.SporadicName) (h : 76532479683774853939200 ∣ sporOrder s) :
     s = .B ∨ s = .M := by
@@ -145,7 +128,7 @@ theorem seitz29OddCat_of_inputs
   have hPN : P ≤ N' := le_of_perfect_of_index_le_two hidx hq.1
   obtain ⟨t, ht, hPc⟩ := hP.exists_involution
   obtain ⟨σ, D, hσ, hD, -, ⟨e⟩⟩ := exists_fixedComponent hF ht hPc hPN
-  have hKcard : Nat.card (↥P ⧸ center ↥P) = 76532479683774853939200 := card_twistedE6_two hO hE6
+  have hKcard : Nat.card (↥P ⧸ center ↥P) = 76532479683774853939200 := Thm54Reach.card_twistedE6_two hO hE6
   have hDcard : Nat.card (↥D ⧸ center ↥D) = 76532479683774853939200 := by
     rw [Nat.card_congr (quotientCenterEquiv e).toEquiv, hKcard]
   have hdvd : 76532479683774853939200 ∣ Nat.card ↥N' := by
@@ -163,7 +146,7 @@ theorem seitz29OddCat_of_inputs
       have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.2 (by omega)
       have hk : Nat.card (↥D ⧸ center ↥D) = k.factorial / 2 := by
         rw [Nat.card_congr eA.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-      exact (factorial_div_two_ne k (hk.symm.trans hDcard)).elim
+      exact (factorial_div_two_ne_e62 k (hk.symm.trans hDcard)).elim
   · exact (false_of_oddLie_fixedComponent hGLS hO hoddL hσ hD hDcard).elim
   · have h2 : 2 ∣ (exceptionalOrders t' n' 2 f').1 := hExc ↥N' t' n' f' hmod hev
     rcases exceptionalOrders_even_cases h2 with ⟨rfl, rfl, rfl⟩ | hother

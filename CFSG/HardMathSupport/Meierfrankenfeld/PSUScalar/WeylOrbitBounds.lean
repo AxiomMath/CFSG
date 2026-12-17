@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 
 open Finset
 open scoped Nat
-
-theorem two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
-  rw [Nat.choose_two_right]
-  exact Nat.mul_div_cancel' (Nat.two_dvd_mul_sub_one n)
 
 theorem choose_le_choose_of_le_half {n j k : ℕ} (hjk : j ≤ k) (hk : k ≤ n / 2) :
     n.choose j ≤ n.choose k := by

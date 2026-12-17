@@ -30,24 +30,6 @@ theorem co2_pair_rep0 :
       bil₀₂ b (toVecD 22 (w12Co2Rep 0)) = 0 ∧ bil₀₂ a b = 1 :=
   Certificates.certificate38953.2
 
-theorem co2_spin_rep1
-    (U : Submodule (ZMod 2) Vec22) (hrU : toVecD 22 (w12Co2Rep 1) ∈ U)
-    (hperp : ∀ u ∈ U, bil₀₂ u (toVecD 22 (w12Co2Rep 1)) = 0)
-    (hU : ∀ A : NativeSporadic.Co2, co2Act A (toVecD 22 (w12Co2Rep 1)) = toVecD 22 (w12Co2Rep 1) →
-      ∀ u ∈ U, co2Act A u ∈ U)
-    (y : Vec22) (hyU : y ∈ U) (hy : y ∉ Submodule.span (ZMod 2) {toVecD 22 (w12Co2Rep 1)}) :
-    ∃ u ∈ U, u ≠ toVecD 22 (w12Co2Rep 1) ∧ u ∈ co2Orbit 0 :=
-  Certificates.certificate38954 U hrU hperp hU y hyU hy
-
-theorem co2_spin_rep2
-    (U : Submodule (ZMod 2) Vec22) (hrU : toVecD 22 (w12Co2Rep 2) ∈ U)
-    (hperp : ∀ u ∈ U, bil₀₂ u (toVecD 22 (w12Co2Rep 2)) = 0)
-    (hU : ∀ A : NativeSporadic.Co2, co2Act A (toVecD 22 (w12Co2Rep 2)) = toVecD 22 (w12Co2Rep 2) →
-      ∀ u ∈ U, co2Act A u ∈ U)
-    (y : Vec22) (hyU : y ∈ U) (hy : y ∉ Submodule.span (ZMod 2) {toVecD 22 (w12Co2Rep 2)}) :
-    ∃ u ∈ U, u ≠ toVecD 22 (w12Co2Rep 2) ∧ u ∈ co2Orbit 0 :=
-  Certificates.certificate38955 U hrU hperp hU y hyU hy
-
 private theorem co2F3_conj (g A : NativeSporadic.Co2) (u : Vec22) :
     co2Act (g * A * g⁻¹) (co2Act g u) = co2Act g (co2Act A u) := by
   rw [← co2Act_mul (g * A * g⁻¹) g, show g * A * g⁻¹ * g = g * A by group, co2Act_mul g A]
@@ -184,7 +166,7 @@ private theorem co2F3_of_orbit
     rw [← hg, ← co2Act_smul, ha, co2Act_apply_inv]
   obtain ⟨u', hu'U, hu'ne, hu'orb⟩ :=
     hspin (U.comap (co2Lin g)) hrU hperp' hinv' _ hy'U hy'ns
-  refine ⟨co2Act g u', (co2F3_mem_comap g U u').1 hu'U, ?_, co2Orbit_closed 0 g hu'orb⟩
+  refine ⟨co2Act g u', (co2F3_mem_comap g U u').1 hu'U, ?_, CertificateChecks.KernelCo2W11.orb_act 0 g hu'orb⟩
   intro heq
   apply hu'ne
   calc u' = co2Act g⁻¹ (co2Act g u') := (co2Act_inv_apply g u').symm
@@ -220,7 +202,7 @@ theorem co2_hF3
       rw [bil₀₂_co2Act, hab] at h
       exact absurd h (by decide)
   · rcases h12 with h1 | h2
-    · exact co2F3_of_orbit (i := 1) co2_spin_rep1 v hv h1 U hvU hdim hTS hinv
-    · exact co2F3_of_orbit (i := 2) co2_spin_rep2 v hv h2 U hvU hdim hTS hinv
+    · exact co2F3_of_orbit (i := 1) Certificates.certificate38954 v hv h1 U hvU hdim hTS hinv
+    · exact co2F3_of_orbit (i := 2) Certificates.certificate38955 v hv h2 U hvU hdim hTS hinv
 
 end CFSG.GF2Type.Widths1112

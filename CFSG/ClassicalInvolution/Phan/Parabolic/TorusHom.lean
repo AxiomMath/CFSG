@@ -20,12 +20,6 @@ theorem blockEmb2_two_one_eq (h : 1 < 2) :
     blockEmb2 K p f 2 ⟨1, h⟩ = embSUid (unitaryInvolution K p f) 0 :=
   embSUid_zero_eq_blockEmb.symm
 
-theorem blockEmb2_zero_eq : blockEmb2 K p f 2 0 = embSUid (unitaryInvolution K p f) 2 :=
-  embSUid_two_eq_blockEmb.symm
-
-theorem blockEmb2_one_eq : blockEmb2 K p f 2 1 = embSUid (unitaryInvolution K p f) 0 :=
-  embSUid_zero_eq_blockEmb.symm
-
 theorem PhanFamily.θ_embSUid_two (F : PhanFamily K p f Y n) (i : Fin n) (h : (i : ℕ) + 1 < n)
     (B : Su K p f 2) : F.θ i (embSUid (unitaryInvolution K p f) 2 B) = F.ι i B :=
   DFunLike.congr_fun (F.left i h) B

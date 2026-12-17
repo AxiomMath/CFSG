@@ -42,25 +42,15 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
-public import Certificates.Certificate260140
-public import Certificates.Certificate260420
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhat
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A2Family
@@ -68,6 +58,7 @@ public import CFSG.RankThree.PartOne.KE.A2Shape
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -82,7 +73,7 @@ theorem asB45Tits_holds :
   obtain ⟨e⟩ := titsModelEquiv (↥L ⧸ Subgroup.center ↥L) 2 1 hX
   have hZL : Subgroup.center ↥L = ⊥ := by
     have : Group.IsPerfect ↥L := hq.1
-    have : Finite (MulAut V) := B42Disp.finite_mulAut
+    have : Finite (MulAut V) := finite_mulAut_z
     obtain ⟨K, _, _, _, hK, ⟨e'⟩⟩ := CFSG.SectionRank.exists_mulEquiv_titsGroup_of_model hX
     set π := e'.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L)) with hπ
     have hker : π.ker = Subgroup.center ↥L := by

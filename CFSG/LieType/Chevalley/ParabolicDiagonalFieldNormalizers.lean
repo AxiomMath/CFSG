@@ -84,11 +84,6 @@ variable {τ : Tag} {K : Type} [Field K]
     Subgroup (adjointGroup τ K) :=
   (parabolicRadical τ K J).subgroupOf (adjointGroup τ K)
 
-theorem parabolicRadical_le_adjointGroup
-    (J : Set (Fin τ.rank)) :
-    parabolicRadical τ K J ≤ adjointGroup τ K :=
-  (parabolicRadical_le_posUnipotent J).trans posUnipotent_le_adjointGroup
-
 theorem mem_parabolicRadicalIn
     {J : Set (Fin τ.rank)} {x : adjointGroup τ K} :
     x ∈ parabolicRadicalIn τ K J ↔ (x : ModGL τ K) ∈ parabolicRadical τ K J :=
@@ -125,7 +120,7 @@ theorem exact_parabolic_diagonal_field_normalizers_characteristic_p_ordinary
   have : Finite (ModGL τ K) := finite_modGL
   have hZ : Subgroup.center (adjointGroup τ K) = ⊥ := center_adjointGroup_eq_bot
   obtain ⟨-, hQp, hQ1⟩ := (parabolic_root_radical_Levi_factors τ K J).2.2.2.2.2.2.2.2.2.2.2.2 p
-  have hQC := parabolicRadical_le_adjointGroup (K := K) J
+  have hQC := HardMathSupport.Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' (K := K) J
   have e : parabolicRadicalIn τ K J ≃* parabolicRadical τ K J :=
     Subgroup.subgroupOfEquivOfLe hQC
   have hp : IsPGroup p (parabolicRadicalIn τ K J) := hQp.of_equiv e.symm

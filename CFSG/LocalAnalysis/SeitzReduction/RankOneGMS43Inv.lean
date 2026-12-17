@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneGMS43Closure
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneEndings
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -220,8 +221,8 @@ theorem card_le_card_inf_mul {K M : Subgroup G} (hK : K ≤ U₁)
 
 theorem exists_mul_eq_of_not_mem {w : G} (hw : w ∈ U₁ ⊔ T) (hwV : w ∉ U₁ ⊔ zpowers t) :
     ∃ e ∈ U₁, ∃ p ∈ T, e * p = w ∧ p ∉ T ⊓ L ⊔ zpowers t := by
-  obtain ⟨e, he, p, hp, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer hw
-  refine ⟨e, he, p, hp, rfl, fun hpV => hwV (mul_mem (mem_sup_left he) ?_)⟩
+  obtain ⟨e, he, p, hp, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer hw
+  refine ⟨e, he, p, hp, rfl, fun hpV => hwV (mul_mem (Subgroup.mem_sup_left he) ?_)⟩
   exact (sup_le (h.U_le.trans le_sup_left) le_sup_right : T ⊓ L ⊔ zpowers t ≤ U₁ ⊔ zpowers t) hpV
 
 theorem card_inf_centralizer_sq_le {w : G} (hw : w ∈ U₁ ⊔ T) (hwV : w ∉ U₁ ⊔ zpowers t) :
@@ -253,7 +254,7 @@ theorem card_inf_centralizer_le_sq {p : G} (hp : p ∈ T) :
 theorem card_inf_centralizer_le {w : G} (hw : w ∈ U₁ ⊔ T) (hwE : w ∉ U₁) :
     Nat.card (U₁ ⊓ centralizer ({w} : Set G) : Subgroup G) ≤ 2 ^ f := by
   obtain ⟨-, -, -, -, -, -, -, -, hfix, -⟩ := Endings.psl2_ending_facts h.gold h.setting
-  obtain ⟨e, he, p, hp, rfl⟩ := Endings.exists_mul_eq_of_mem_sup h.T_le_normalizer hw
+  obtain ⟨e, he, p, hp, rfl⟩ := linodd_mem_sup_decomp h.T_le_normalizer hw
   rw [inf_centralizer_mul_eq fun k hk => h.comm e he k hk]
   by_cases hpV : p ∈ T ⊓ L ⊔ zpowers t
   · have htU : zpowers t ≤ normalizer ((T ⊓ L : Subgroup G) : Set G) :=
@@ -316,11 +317,11 @@ theorem relIndex_le_four {X : Subgroup G} (hX : X ≤ U₁ ⊔ T) (hX2 : ∀ x �
     obtain ⟨e, he, p, hp, rfl, hpV⟩ := h.exists_mul_eq_of_not_mem (hX ha) haW
     obtain ⟨e', he', p', hp', rfl, hp'V⟩ := h.exists_mul_eq_of_not_mem (hX hb) hbW
     have hpp := h.mul_mem_of_sq_mem hp hp' hpV hp'V
-      (mem_sup_left (h.mul_self_mem_of_mul_mul_eq_one he hp (hX2 _ ha)))
-      (mem_sup_left (h.mul_self_mem_of_mul_mul_eq_one he' hp' (hX2 _ hb)))
+      (Subgroup.mem_sup_left (h.mul_self_mem_of_mul_mul_eq_one he hp (hX2 _ ha)))
+      (Subgroup.mem_sup_left (h.mul_self_mem_of_mul_mul_eq_one he' hp' (hX2 _ hb)))
     have hpe' : p * e' * p⁻¹ ∈ U₁ := (mem_normalizer_iff.mp (h.T_le_normalizer hp) e').mp he'
     rw [show e * p * (e' * p') = e * (p * e' * p⁻¹) * (p * p') by group]
-    exact mul_mem (mem_sup_left (mul_mem he hpe')) (hVW hpp)
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem he hpe')) (hVW hpp)
   have h3 := relIndex_inf_mul_relIndex U₁ W X
   rw [inf_eq_left.mpr (le_sup_left : U₁ ≤ W)] at h3
   rw [← h3]
@@ -358,7 +359,7 @@ theorem false_of_commutator_bound {S : Subgroup G} (hES : U₁ ≤ S)
 
 theorem false_of_isSylowOf (hsyl : IsSylowOf 2 (U₁ ⊔ T) (normalizer (U₁ : Set G))) : False := by
   refine h.false_of_commutator_bound le_sup_left hsyl fun U hU g hUS hUE => ?_
-  obtain ⟨w, hwX, hwE⟩ := IsConcreteLE.not_le_iff_exists.mp hUE
+  obtain ⟨w, hwX, hwE⟩ := not_le_iff_exists_mem_notMem.mp hUE
   refine ⟨w, hwX, lt_card_commutator_of_mul_lt h.comm (h.sup_le_normalizer (hUS hwX)) ?_⟩
   have h4 := h.relIndex_le_four hUS (h.rightConjugate_mul_self hU g)
   have hC := h.card_inf_centralizer_le (hUS hwX) hwE
@@ -397,20 +398,20 @@ theorem exists_involution_iff :
       (h.mul_self_mem_of_mul_mul_eq_one he hp hxx)
     refine ⟨p * u, mul_mem hp (mem_inf.mp hu).1, hpu, fun hV => hpV ?_⟩
     rw [show p = p * u * u⁻¹ by group]
-    exact mul_mem hV (mem_sup_left (inv_mem hu))
+    exact mul_mem hV (Subgroup.mem_sup_left (inv_mem hu))
   · rintro ⟨τ, hτ, hττ, hτV⟩
-    refine ⟨τ, mem_sup_right hτ, hττ, fun hτW => hτV ?_⟩
+    refine ⟨τ, Subgroup.mem_sup_right hτ, hττ, fun hτW => hτV ?_⟩
     obtain ⟨e, he, rfl | rfl⟩ := Endings.exists_eq_or_eq_mul_of_mem_sup_zpowers h.t_mul_t
       h.zpowers_le_normalizer hτW
     · rw [← h.inf_T]
-      exact mem_sup_left (mem_inf.mpr ⟨he, hτ⟩)
+      exact Subgroup.mem_sup_left (mem_inf.mpr ⟨he, hτ⟩)
     · have heT : e ∈ T := by
         rw [show e = e * t * t⁻¹ by group]
         exact mul_mem hτ (inv_mem h.mem_T)
       have heU : e ∈ T ⊓ L := by
         rw [← h.inf_T]
         exact mem_inf.mpr ⟨he, heT⟩
-      exact mul_mem (mem_sup_left heU) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left heU) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem sixteen_le (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U₁ ⊔ zpowers t) : 16 ≤ 2 ^ f := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h16, -⟩ := Endings.psl2_ending_facts h.gold h.setting

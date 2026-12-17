@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLie
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenNineFieldIndexWDispatch
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -50,7 +51,7 @@ theorem AGL81ElevenNineData.lie_of_not_centRankThreeAt_cl (hKF : KFactTenElevenO
     have h1 := local_pRank_le_evenRank 3 Nat.prime_three (by norm_num) M hesc.maxTwoLocal_M.1
     rw [hS.rank] at h1
     exact h1
-  exact hKF _ (barM M L) hLn hd.block.component.2.2 (pCore_quotient_pCore_eq_bot' 2) hcl
+  exact hKF _ (barM M L) hLn hd.block.component.2.2 (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2) hcl
     ⟨T, J, hT2, hle, hne, htop⟩ hrank (exists_bar_of_not_centRankThreeAt hc)
     (exists_bar_normal_index hNI)
 

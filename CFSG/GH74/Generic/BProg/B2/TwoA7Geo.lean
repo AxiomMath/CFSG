@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.TwoThin.PhiData
 public import CFSG.GH74.Generic.BProg.B1.Lift0
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAFixedLayerPComponent
 public import CFSG.GH74.GLS.TwoThin.PumpData
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.FeitThompson.OddOrderTheorem_8
 
 public section
 
@@ -16,27 +20,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin CFSG.GH74.Generic CFSG.G
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem conj_mem_centralizer_of_mem_normalizer {X : Type*} [Group X] {S : Subgroup X} {g h : X}
-    (hg : g ∈ normalizer (S : Set X)) (hh : h ∈ centralizer (S : Set X)) :
-    g * h * g⁻¹ ∈ centralizer (S : Set X) := by
-  rw [Subgroup.mem_centralizer_iff] at hh ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) s).mp hs
-    simpa using this
-  have h2 := hh _ hs'
-  calc s * (g * h * g⁻¹) = g * ((g⁻¹ * s * g) * h) * g⁻¹ := by group
-    _ = g * (h * (g⁻¹ * s * g)) * g⁻¹ := by rw [h2]
-    _ = (g * h * g⁻¹) * s := by group
-
-theorem mem_normalizer_centralizer' {X : Type*} [Group X] {S : Subgroup X} {g : X}
-    (hg : g ∈ normalizer (S : Set X)) : g ∈ normalizer (centralizer (S : Set X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_centralizer_of_mem_normalizer hg hh, fun hh => ?_⟩
-  have := conj_mem_centralizer_of_mem_normalizer (inv_mem hg) hh
-  simpa [mul_assoc] using this
 
 theorem isSubnormal_of_le_layer_of_isSubnormal_centralizer {Hb : Type} [Group Hb] [Finite Hb]
     {L D Eb : Subgroup Hb} (hL : IsComponent L) (hEL : Eb ≤ L) (hDlayer : D ≤ layer Hb)
@@ -54,8 +37,8 @@ theorem isSubnormal_of_le_layer_of_isSubnormal_centralizer {Hb : Type} [Group Hb
     exact (inferInstance : (layer Hb).Normal).isSubnormal
   have hnorm : layer Hb ≤ normalizer (P₀ : Set Hb) := by
     intro g hg
-    exact TwoThin.mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer' (LocalCores.layer_le_normalizer hL hg))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (LocalCores.layer_le_normalizer hL hg))
   have hPnormal : (P₀.subgroupOf (layer Hb)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hnorm
   have hP₀sub : P₀.IsSubnormal :=
@@ -81,53 +64,6 @@ theorem centralizer_map_barMk_le {H E : Subgroup G} (hEH : E ≤ H) (hE2 : IsPGr
 
 
 
-omit [Finite G] in
-theorem pLayerOf_eq_map_pLayer (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
-
-theorem pLayerOf_inf_centralizer_le_two {H U : Subgroup G} (hUH : U ≤ H) (hU2 : IsPGroup 2 ↥U) :
-    pLayerOf 2 (H ⊓ centralizer (U : Set G)) ≤ pLayerOf 2 H := by
-  rw [pLayerOf_eq_map_pLayer, pLayerOf_eq_map_pLayer]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A' : Subgroup ↥H := U.subgroupOf H with hA'
-  have hA'2 : IsPGroup 2 ↥A' := hU2.comap_of_injective H.subtype H.subtype_injective
-  have hbal := ClassicalInvolution.l2PrimeBalance ↥H A' hA'2
-  set Z : Subgroup ↥H := centralizer (A' : Set ↥H) with hZ
-  have hZmap : Z.map H.subtype = H ⊓ centralizer (U : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine Subgroup.mem_inf.mpr ⟨z.2, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hz ⟨a, hUH ha⟩ ha)
-    · intro hx
-      obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp hx
-      refine ⟨⟨x, hxH⟩, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_, rfl⟩
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC (a : G) ha)
-  let e : ↥Z ≃* ↥(H ⊓ centralizer (U : Set G)) :=
-    (Z.equivMapOfInjective H.subtype H.subtype_injective).trans (MulEquiv.subgroupCongr hZmap)
-  have hlayer := ComponentClassification.UnbalancedGS.FixedLayerPComponent.map_pLayer_mulEquiv 2 e
-  have key : (pLayer ↥(H ⊓ centralizer (U : Set G)) 2).map (H ⊓ centralizer (U : Set G)).subtype =
-      ((pLayer ↥Z 2).map Z.subtype).map H.subtype := by
-    rw [← hlayer, Subgroup.map_map, Subgroup.map_map]
-    congr 1
-  rw [key]
-  exact Subgroup.map_mono hbal
 
 theorem geo_component {H E J₂ : Subgroup G} (hE2 : IsPGroup 2 ↥E) (hEH : E ≤ H)
     (hJ₂ : IsPCompIn 2 (H ⊓ centralizer (E : Set G)) J₂)
@@ -148,7 +84,7 @@ theorem geo_component {H E J₂ : Subgroup G} (hE2 : IsPGroup 2 ↥E) (hEH : E �
   set R : Subgroup (barQ ↥H) := (Y.subgroupOf H).map (barMk ↥H) with hR
   have hDlayer : D ≤ layer (barQ ↥H) := by
     have h1 : J₂ ≤ pLayerOf 2 H :=
-      (le_sSup hJ₂ : J₂ ≤ pLayerOf 2 Y).trans (pLayerOf_inf_centralizer_le_two hEH hE2)
+      (le_sSup hJ₂ : J₂ ≤ pLayerOf 2 Y).trans (Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le hEH hE2)
     rw [pLayerOf_two_eq_map] at h1
     have h2 : J₂.subgroupOf H ≤ TwoLayer.subgroup ↥H := by
       intro x hx
@@ -158,7 +94,7 @@ theorem geo_component {H E J₂ : Subgroup G} (hE2 : IsPGroup 2 ↥E) (hEH : E �
     exact (Subgroup.map_mono h2).trans map_twoLayer_le_layer
   have hLcore : pPrimeCore 2 ↥L = ⊥ := by
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore (G := ↥L)]
-    exact OddCore.subnormal_corefree oddCore_barQ L (Components.chain_of_mathlib_subnormal hL.2)
+    exact OddCore.subnormal_corefree oddCore_barQ L (Open.IsSubnormal.of_mathlib hL.2)
   have hcommDL : ∀ (j : G) (hj : j ∈ H), j ∈ J₂ → ∀ l ∈ L,
       barMk ↥H ⟨j, hj⟩ * l = l * barMk ↥H ⟨j, hj⟩ := by
     intro j hj hjJ l hl
@@ -246,7 +182,7 @@ theorem geo_component {H E J₂ : Subgroup G} (hE2 : IsPGroup 2 ↥E) (hEH : E �
     isSubnormal_of_le_layer_of_isSubnormal_centralizer hL hEbL hDlayer hDL hDsubC
   have hD2 : TwoComponents.IsTwoComponent D :=
     (TwoComponentConvention.twoComponent_iff D).mpr
-      ⟨Components.chain_of_mathlib_subnormal hDsub, hDres, hDqs⟩
+      ⟨Open.IsSubnormal.of_mathlib hDsub, hDres, hDqs⟩
   exact (CFSG.isComponent_iff_open D).mpr (TwoComponents.ordinary_of_corefree oddCore_barQ hD2)
 
 
@@ -343,7 +279,7 @@ theorem pumpup_component_of_terminal {x u : G} {K : Subgroup G} (hterm : IsTwoTe
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hMGY
   have hMGsubn : (MG.subgroupOf Y').IsSubnormal := by
     rw [hMGsub]
-    exact Components.mathlib_subnormal_of_chain hM2.1 Subgroup.IsSubnormal.top
+    exact Open.IsSubnormal.mathlib hM2.1 Subgroup.IsSubnormal.top
   obtain ⟨e2⟩ := hat_equiv_map hMGsubn
   have hcardMG : Nat.card (↥MG ⧸ pPrimeCore 2 ↥MG) = Nat.card ↥L := by
     rw [Nat.card_congr (e1.trans e2).toEquiv]
@@ -361,16 +297,6 @@ theorem pumpup_component_of_terminal {x u : G} {K : Subgroup G} (hterm : IsTwoTe
 
 
 
-theorem isPComponent_two_of_isComponent' {X : Type} [Group X] [Finite X] {L : Subgroup X}
-    (hL : IsComponent L) : IsPComponent 2 L := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le 2 hL ?_
-  intro hle
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 X)) :=
-    Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
-  exact CFSG.LocalAnalysis.ComponentInitial.not_le_of_isComponent_of_isSolvable hL
-    (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd) hle
-
 theorem quotient_equiv_of_odd_ker {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
     (hs : Function.Surjective f) (hk : ¬ 2 ∣ Nat.card f.ker) (hB : pPrimeCore 2 B = ⊥) :
     Nonempty ((A ⧸ pPrimeCore 2 A) ≃* B) := by
@@ -379,7 +305,7 @@ theorem quotient_equiv_of_odd_ker {A B : Type*} [Group A] [Group B] [Finite A] (
     apply le_antisymm
     · exact le_sSup ⟨inferInstance, Nat.coprime_two_left.mpr
         (Nat.odd_iff.mpr (Nat.mod_two_ne_zero.mp fun h => hk (Nat.dvd_of_mod_eq_zero h)))⟩
-    · exact normal_odd_le_ker f hs hB _ (odd_card_pPrimeCore A)
+    · exact normal_odd_le_ker f hs hB _ (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore A)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hs)⟩
 
@@ -399,7 +325,7 @@ theorem exists_J₂ {M Y : Subgroup G} (hYM : Y ≤ M) {J : Subgroup (barQ ↥M)
     obtain ⟨y, hy, rfl⟩ := hJY j hj
     exact ⟨⟨y, hy⟩, rfl⟩
   have hJ2 : TwoComponents.IsTwoComponent J :=
-    (CatalogueBAlternating.pComponent_two_iff J).mp (isPComponent_two_of_isComponent' hJ)
+    (CatalogueBAlternating.pComponent_two_iff J).mp (Stage2.Signalizer.Odd87.subsec_isPComponent_two hJ)
   have hJb : IsPCompIn 2 φ.range J :=
     isPCompIn_two_iff.mpr ⟨hJR, TwoComponentTransport.of_overgroup hJ2 hJR⟩
   obtain ⟨hJ₂c, hJ₂map⟩ := B1.exists_isPCompIn_lift_of_odd_ker φ hker hJb
@@ -433,27 +359,9 @@ theorem exists_J₂ {M Y : Subgroup G} (hYM : Y ≤ M) {J : Subgroup (barQ ↥M)
         (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
     have hJcore : pPrimeCore 2 ↥J = ⊥ := by
       rw [CatalogueBAlternating.primeCore_two_eq_oddCore (G := ↥J)]
-      exact OddCore.subnormal_corefree oddCore_barQ J (Components.chain_of_mathlib_subnormal hJ.2)
+      exact OddCore.subnormal_corefree oddCore_barQ J (Open.IsSubnormal.of_mathlib hJ.2)
     exact quotient_equiv_of_odd_ker f hfs hfk hJcore
 
-
-omit [Finite G] in
-theorem le_normalizer_pPrimeCoreOf' (M : Subgroup G) : M ≤ normalizer (pPrimeCoreOf 2 M : Set G) := by
-  have hnormal : (pPrimeCore 2 ↥M).Normal := pPrimeCore_normal
-  have key : ∀ m ∈ M, ∀ n ∈ pPrimeCoreOf 2 M, m * n * m⁻¹ ∈ pPrimeCoreOf 2 M := by
-    intro m hm n hn
-    obtain ⟨n0, hn0, rfl⟩ := Subgroup.mem_map.1 hn
-    exact Subgroup.mem_map.2 ⟨⟨m, hm⟩ * n0 * ⟨m, hm⟩⁻¹, hnormal.conj_mem n0 hn0 ⟨m, hm⟩, by simp⟩
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  exact ⟨fun hn => key m hm n hn, fun hn => by
-    have := key m⁻¹ (inv_mem hm) _ hn
-    simpa [mul_assoc] using this⟩
-
-theorem odd_card_pPrimeCoreOf' (M : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := by
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective M.subtype_injective]
-  exact Nat.coprime_two_left.1 pPrimeCore_coprime_card
 
 omit [Finite G] in
 theorem commutator_mem_pPrimeCoreOf {M : Subgroup G} {j l : G} (hj : j ∈ M) (hl : l ∈ M)
@@ -480,7 +388,7 @@ theorem exists_odd_normalized {M H Λ J₂ : Subgroup G} (hΛM : Λ ≤ M)
   set S : Subgroup ↥H := (pPrimeCoreOf 2 M).subgroupOf H with hS
   refine ⟨S.map (barMk ↥H), ?_, ?_, ?_⟩
   · intro h2
-    have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := odd_card_pPrimeCoreOf' M
+    have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := Stage2.Signalizer.L52Two.odd_card_O M
     let f : ↥S →* ↥(pPrimeCoreOf 2 M) := ((H.subtype).comp S.subtype).codRestrict _ (fun x => x.2)
     have hf : Function.Injective f := by
       intro a b hab
@@ -541,7 +449,7 @@ theorem exists_lift_component {H : Subgroup G} {D : Subgroup (barQ ↥H)} (hD : 
     obtain ⟨y, rfl⟩ := barMk_surjective (Y := ↥H) d
     exact ⟨y, rfl⟩
   have hD2 : TwoComponents.IsTwoComponent D :=
-    (CatalogueBAlternating.pComponent_two_iff D).mp (isPComponent_two_of_isComponent' hD)
+    (CatalogueBAlternating.pComponent_two_iff D).mp (Stage2.Signalizer.Odd87.subsec_isPComponent_two hD)
   have hDb : IsPCompIn 2 φ.range D :=
     isPCompIn_two_iff.mpr ⟨hDR, TwoComponentTransport.of_overgroup hD2 hDR⟩
   obtain ⟨hIc, hImap⟩ := B1.exists_isPCompIn_lift_of_odd_ker φ hker hDb
@@ -570,7 +478,7 @@ theorem exists_lift_component {H : Subgroup G} {D : Subgroup (barQ ↥H)} (hD : 
       (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
   have hDcore : pPrimeCore 2 ↥D = ⊥ := by
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore (G := ↥D)]
-    exact OddCore.subnormal_corefree oddCore_barQ D (Components.chain_of_mathlib_subnormal hD.2)
+    exact OddCore.subnormal_corefree oddCore_barQ D (Open.IsSubnormal.of_mathlib hD.2)
   exact quotient_equiv_of_odd_ker f hfs hfk hDcore
 
 theorem equiv_image_of_equiv {H J₂ : Subgroup G} (hJ₂H : J₂ ≤ H)
@@ -594,7 +502,7 @@ theorem equiv_image_of_equiv {H J₂ : Subgroup G} (hJ₂H : J₂ ≤ H)
       (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
   have hDcore : pPrimeCore 2 ↥D = ⊥ := by
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore (G := ↥D)]
-    exact OddCore.subnormal_corefree oddCore_barQ D (Components.chain_of_mathlib_subnormal hD.2)
+    exact OddCore.subnormal_corefree oddCore_barQ D (Open.IsSubnormal.of_mathlib hD.2)
   obtain ⟨e'⟩ := quotient_equiv_of_odd_ker f hfs hfk hDcore
   exact ⟨e'.symm.trans e⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Pairs
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Rho
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem rho_Lc (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.card K) (hn : 4 ≤ n) 
         coe_blockSL]
       rfl
     have := (hg.mul (isMonomialFor_blockMat_rotMat (K := K) (by omega : 2 ≤ n))).mul
-      (hg.of_mul_eq_one (coe_inv_mul_coe g))
+      (hg.of_mul_eq_one (sl_coe_inv_mul g))
     rw [hw, ← h0, ← h1, Equiv.swap_apply_apply]
     exact this
   have hwL : w ∈ Lc K T₀ := by

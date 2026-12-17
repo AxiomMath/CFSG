@@ -11,9 +11,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33 CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private theorem fzrAux_index_PT (h : Ctx t L S x₁ x₂ lam rho tau) :
-    (twoCore t ⊔ wreathGrp x₁ x₂ lam).relIndex S = 2 := h.index_PT
-
 theorem fzr_elem_le_S (h : Ctx t L S x₁ x₂ lam rho tau) {E : Subgroup G} (hE : E ≤ S)
     (hEel : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 16 := by
   set PT : Subgroup G := twoCore t ⊔ wreathGrp x₁ x₂ lam with hPT
@@ -26,8 +23,8 @@ theorem fzr_elem_le_S (h : Ctx t L S x₁ x₂ lam rho tau) {E : Subgroup G} (hE
       rw [inf_comm, Subgroup.inf_relIndex_right]
     rw [h1]
     have h2 := Subgroup.relIndex_le_of_le_right (H := PT) (K := E) (L := S) hE
-      (by rw [hPT, fzrAux_index_PT h]; norm_num)
-    rwa [hPT, fzrAux_index_PT h] at h2
+      (by rw [hPT, Ctx.index_PT h]; norm_num)
+    rwa [hPT, Ctx.index_PT h] at h2
   have hcard : Nat.card E = (E ⊓ PT).relIndex E * Nat.card (E ⊓ PT : Subgroup G) := by
     have h3 := Subgroup.relIndex_mul_card (H := E ⊓ PT) (K := E)
     have h4 : (E ⊓ PT) ⊓ E = E ⊓ PT := by

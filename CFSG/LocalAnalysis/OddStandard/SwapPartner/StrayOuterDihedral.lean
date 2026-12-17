@@ -3,25 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
 import CFSG.LocalAnalysis.OddStandard.SwapPartner.StrayPerfect
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma39
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open Subgroup CFSG.ComponentClassification.AschbacherKnownGroup
-
-private theorem isCyclic_of_card_le_three {H : Type*} [Group H] [Finite H]
-    (h : Nat.card H ≤ 3) : IsCyclic H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcases : Nat.card H = 1 ∨ Nat.card H = 2 ∨ Nat.card H = 3 := by
-    have hpos : 0 < Nat.card H := Nat.card_pos_iff.mpr ⟨⟨(1 : H)⟩, inferInstance⟩
-    omega
-  rcases hcases with h1 | h2 | h3
-  · have : Subsingleton H := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact isCyclic_of_subsingleton
-  · exact isCyclic_of_prime_card (p := 2) h2
-  · exact isCyclic_of_prime_card (p := 3) h3
 
 @[expose] def DihedralOuterInvolutionFact : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (L : Subgroup G) (a : G),
@@ -59,7 +48,7 @@ theorem false_of_dihedral_small_centralizer (hF : DihedralOuterInvolutionFact) {
   obtain ⟨hout, hmax, hcen, _⟩ := hF G L a hL hdih haN ha hca
   have hCle : Csub ≤ zpowers a := by
     intro y hy
-    refine hcen y (mem_sup_right hy) ?_
+    refine hcen y (Subgroup.mem_sup_right hy) ?_
     intro m hm
     have hyC : y ∈ centralizer ({a} : Set G) := (mem_inf.mp hy).2
     have hay : a * y = y * a := (mem_centralizer_singleton_iff.mp hyC).symm
@@ -79,7 +68,7 @@ theorem false_of_dihedral_small_centralizer (hF : DihedralOuterInvolutionFact) {
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp (hCle hy)
-    rcases CFSG.ComponentClassification.AschbacherKnownGroup.Lemma39.zpow_eq_one_or_self ha k
+    rcases zpow_sq_eq ha k
       with h | h
     · rw [mem_bot, ← hk, h]
     · exfalso

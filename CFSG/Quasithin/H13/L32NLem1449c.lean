@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1449b
 public import CFSG.Quasithin.H13.L32N1449Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -171,7 +172,7 @@ theorem exists_lift {h : G} (hh : h ∈ l32nH T V)
         | succ n ih =>
           obtain ⟨u, hu, hun⟩ := ih
           refine ⟨h * u * h⁻¹ * u₀,
-            (fsuU T V).mul_mem (L128A.HatU.conj_mem (HN hh) hu) hu₀, ?_⟩
+            (fsuU T V).mul_mem (conj_mem_of_mem_normalizer' (HN hh) hu) hu₀, ?_⟩
           have hj' : h * i * h⁻¹ = u₀ * (i * ζ) * u₀⁻¹ := hj
           calc h ^ (n + 1) * i * (h ^ (n + 1))⁻¹ = h * (h ^ n * i * (h ^ n)⁻¹) * h⁻¹ := by
                 rw [pow_succ']
@@ -203,7 +204,7 @@ theorem conj_mem_dI {h : G} (hh : h ∈ l32nH T V)
   have hrI : ∀ r ∈ rI T V i, h * r * h⁻¹ ∈ rI T V i := by
     intro r hr
     have hrU := hr.1
-    have h1 : h * r * h⁻¹ ∈ fsuU T V := L128A.HatU.conj_mem (HN hh) hrU
+    have h1 : h * r * h⁻¹ ∈ fsuU T V := conj_mem_of_mem_normalizer' (HN hh) hrU
     refine (C.mem_rI_iff h1).mpr ?_
     have h2 : e (D.π (h * r * h⁻¹)) =
         (matOf e (D.ρ ⟨h, HN hh⟩) : Matrix (Fin 8) (Fin 8) (ZMod 2)).mulVec (e (D.π r)) := by

@@ -4,6 +4,7 @@ public import CFSG.Mathlib.LinearAlgebra.Matrix.BlockFrame
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.LinFrame
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 public import CFSG.HardMathSupport.Lang.Proving.CubeClassField
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -100,7 +101,7 @@ private theorem cq1_exists_poly_inv (B : Matrix (Fin n) (Fin n) F) {l : F}
     ∃ b : Polynomial F, Polynomial.aeval B b *
       (c 0 • (1 : Matrix (Fin n) (Fin n) F) + c 1 • B + c 2 • B ^ 2) = 1 := by
   classical
-  have hirr := CFSG.HardMathSupport.Lang.Proving.irreducible_X_pow_three_sub_C hl
+  have hirr := irreducible_X_pow_three_sub_C hl
   set g : Polynomial F :=
     Polynomial.C (c 2) * Polynomial.X ^ 2 + Polynomial.C (c 1) * Polynomial.X +
       Polynomial.C (c 0) with hg

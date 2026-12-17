@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.D4RC.RxA0Def
 import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -23,16 +26,12 @@ theorem rclg_map_transvection {k L : Type} [Field k] [Field L] [Algebra k L] {i 
     Matrix.map_apply, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
   split_ifs <;> simp
 
-theorem rcl_exists_perm_01 :
-    ∀ i j : Fin 3, i ≠ j → ∃ w : Equiv.Perm (Fin 3), w 0 = i ∧ w 1 = j := by
-  decide
-
 theorem rcl_normalClosure_T12 {k : Type} [Field k] [CharP k 2] :
     Subgroup.normalClosure {X : SL(3, k) | ∃ t : k,
       X = Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) t} = ⊤ := by
   rw [eq_top_iff, ← CFSG.LinearGroups.special_linear_elementary_generation, Subgroup.closure_le]
   rintro _ ⟨i, j, hij, c, rfl⟩
-  obtain ⟨w, hw0, hw1⟩ := rcl_exists_perm_01 i j hij
+  obtain ⟨w, hw0, hw1⟩ := exists_perm_of_ne i j hij
   have h := CFSG.QuasithinUnique.K1.signedPermutation_conj_transvection (K := k) w
     (show (0 : Fin 3) ≠ 1 by decide) c
   rw [CFSG.QuasithinUnique.K1.transvection_congr _ hij hw0 hw1] at h
@@ -43,24 +42,6 @@ theorem rcl_normalClosure_T12 {k : Type} [Field k] [CharP k 2] :
   rw [SetLike.mem_coe, ← h]
   exact Subgroup.normalClosure_normal.conj_mem _ hT _
 
-
-theorem rcl_commute_of_closure {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure T, a * b = b * a := by
-  intro a ha b hb
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro s hs
-    exact h s hs t ht
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact ((Subgroup.mem_centralizer_iff.1 (h1 ht)) s hs).symm
-  exact ((Subgroup.mem_centralizer_iff.1 (h2 ha)) b hb).symm
 
 theorem rcl_gen_split {k : Type} [Field k] [Finite k] [Algebra k L] (h2 : (2 : k) = 0)
     (Φ' : SL(3, L) ≃* SL(3, L)) (H : SL(3, L))
@@ -124,12 +105,6 @@ theorem rcl_T13_T32_ne {K : Type} [Field K] :
   simp [Matrix.SpecialLinearGroup.transvection, Matrix.transvection, Matrix.mul_apply,
     Fin.sum_univ_three, Matrix.single_apply, Matrix.one_apply] at h01
 
-theorem rcl_conj_commute {G : Type*} [Group G] (H x y : G) (h : x * y = y * x) :
-    H * x * H⁻¹ * (H * y * H⁻¹) = H * y * H⁻¹ * (H * x * H⁻¹) := by
-  calc H * x * H⁻¹ * (H * y * H⁻¹) = H * (x * y) * H⁻¹ := by group
-    _ = H * (y * x) * H⁻¹ := by rw [h]
-    _ = H * y * H⁻¹ * (H * x * H⁻¹) := by group
-
 theorem rcl_conj_gen {k : Type} [Field k] [Algebra k L] (H : SL(3, L)) (P : SL(3, k))
     {i j : Fin 3} (hij : i ≠ j) (t : k)
     (hP : P * Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 1 by decide) t * P⁻¹ =
@@ -187,13 +162,13 @@ theorem rcl_phi3_split {k : Type} [Field k] [Finite k] [Algebra k L] (h2 : (2 : 
   refine ⟨H * Matrix.SpecialLinearGroup.map (algebraMap k L) P₁ * H⁻¹, (hH _).2 ⟨P₁, rfl⟩,
     H * Matrix.SpecialLinearGroup.map (algebraMap k L) P₂ * H⁻¹, (hH _).2 ⟨P₂, rfl⟩, ?_, ?_, ?_⟩
   · rw [rcl_map_conj_A0 H P₁ _ hP₁]
-    apply rcl_commute_of_closure
+    apply LieType.Chevalley.closure_commute
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
-    exact rcl_conj_commute H _ _ (rcl_T12_T13_comm (algebraMap k L a) (algebraMap k L b))
+    exact conj_comm_of H _ _ (rcl_T12_T13_comm (algebraMap k L a) (algebraMap k L b))
   · rw [rcl_map_conj_A0 H P₂ _ hP₂]
-    apply rcl_commute_of_closure
+    apply LieType.Chevalley.closure_commute
     rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
-    exact rcl_conj_commute H _ _ (rcl_T12_T32_comm (algebraMap k L a) (algebraMap k L b))
+    exact conj_comm_of H _ _ (rcl_T12_T32_comm (algebraMap k L a) (algebraMap k L b))
   · rw [rcl_map_conj_A0 H P₁ _ hP₁, rcl_map_conj_A0 H P₂ _ hP₂]
     refine ⟨H * Matrix.SpecialLinearGroup.transvection (show (0 : Fin 3) ≠ 2 by decide)
       (algebraMap k L 1) * H⁻¹, Subgroup.subset_closure ⟨1, rfl⟩,

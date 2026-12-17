@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsAS44Facts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem not_isConj_x₁_torus (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) 
   have hs := D.card_support_rho_eq_three S hw3 hc
   rw [rho_torus S] at hs
   have h3 := torus_three_cases k 1 1 hs
-  rcases zpow_cases x1p_pow_three k with hk | hk | hk <;> rw [hk] at h3 <;>
+  rcases zpow_eq_of_pow_three x1p_pow_three k with hk | hk | hk <;> rw [hk] at h3 <;>
     revert h3 <;> decide
 
 omit [Finite G] in
@@ -80,14 +81,14 @@ theorem zpow_eq_one_of_isConj_x₂_mul (D : LyData G t ρ) (S : LyStd ρ x₁ x�
   · exfalso
     have := congrArg ρ (hG x₁ h1)
     rw [hρ, S.rho₁] at this
-    rcases zpow_cases x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
+    rcases zpow_eq_of_pow_three x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
       revert this <;> decide
   · exfalso
     have h2 : (x₂ : G) * (x₁ : G) ^ k = ((x₁⁻¹ : ↥(centralizer ({t} : Set G))) : G) := by
       rw [h1]; simp
     have := congrArg ρ (hG _ h2)
     rw [hρ, map_inv, S.rho₁] at this
-    rcases zpow_cases x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
+    rcases zpow_eq_of_pow_three x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
       revert this <;> decide
   · simpa using h1
   · exfalso
@@ -95,7 +96,7 @@ theorem zpow_eq_one_of_isConj_x₂_mul (D : LyData G t ρ) (S : LyStd ρ x₁ x�
       rw [h1]; simp
     have := congrArg ρ (hG _ h2)
     rw [hρ, map_inv, S.rho₂] at this
-    rcases zpow_cases x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
+    rcases zpow_eq_of_pow_three x1p_pow_three k with hk | hk | hk <;> rw [hk] at this <;>
       revert this <;> decide
 
 theorem exists_conj_eq_x₂ (D : LyData G t ρ) (S : LyStd ρ x₁ x₂ x₃) (F : LyAFacts D S R T A Y)

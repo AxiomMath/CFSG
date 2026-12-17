@@ -51,22 +51,8 @@ private theorem l10sf4a_pCore_le_centralizer_highRoot
             Subgroup ↥(adjointGroup .F4 K)) :
           Set ↥(adjointGroup .F4 K)) := by
   rw [Short.pCoreOf_normalizer_rootGroup_highRoot_F4 K]
-  exact highestRootRadical_le_centralizer_rootGroup (Short.f4_steinbergExtras_exact K)
-    (Short.f4_rootGroupCommutators_exact K) rfl (Short.isHighestRoot_F4 K)
-
-private theorem l10sf4a_conj_eq_of_mem {G : Type*} [Group G] {R : Subgroup G} {y : MulAut G}
-    (hcent : pCoreOf 2 (Subgroup.normalizer (R : Set G)) ≤ Subgroup.centralizer (R : Set G))
-    (hy : ∀ m ∈ Subgroup.normalizer (R : Set G),
-      y m * m⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set G)))
-    {m : G} (hm : m ∈ Subgroup.normalizer (R : Set G)) {x : G} (hx : x ∈ R) :
-    y m * x * (y m)⁻¹ = m * x * m⁻¹ := by
-  have hq : y m * m⁻¹ ∈ pCoreOf 2 (Subgroup.normalizer (R : Set G)) := hy m hm
-  have hqc : y m * m⁻¹ ∈ Subgroup.centralizer (R : Set G) := hcent hq
-  have hmx : m * x * m⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hm x).mp hx
-  have hcomm : (m * x * m⁻¹) * (y m * m⁻¹) = (y m * m⁻¹) * (m * x * m⁻¹) :=
-    Subgroup.mem_centralizer_iff.mp hqc (m * x * m⁻¹) hmx
-  calc y m * x * (y m)⁻¹ = (y m * m⁻¹) * (m * x * m⁻¹) * (y m * m⁻¹)⁻¹ := by group
-    _ = m * x * m⁻¹ := by rw [← hcomm]; group
+  exact highestRootRadical_le_centralizer_rootGroup (LieType.Steinberg.Adjoint.f4_steinbergExtras K)
+    (LieType.Steinberg.Adjoint.rootGroupCommutators_f4 K) rfl (Short.isHighestRoot_F4 K)
 
 private theorem l10sf4a_xPar_mem_rootGroup
     {K : Type} [Field K] {γ : Fin (f4Datum K).rank → ℤ} (hγ : IsRoot .F4 γ) (c : K) :
@@ -590,7 +576,7 @@ private theorem l10sf4b_inner_root_long
     GGRootNormInner ((f4Datum (GaloisField 2 f)).rootGroup β) := by
   obtain ⟨w, γ₀, hγ₀mem, hγ₀max, hβeq⟩ := hl
   have hI0 := l10sf4_inner_maxHeight hf hγ₀mem hγ₀max
-  have hct := Short.f4_isCTGroupDatum_exact (GaloisField 2 f)
+  have hct := LieType.Steinberg.Adjoint.f4_isCTGroupDatum (GaloisField 2 f)
   set m : adjointGroup .F4 (GaloisField 2 f) :=
     CFSG.LieType.Steinberg.nrep hct w with hm
   have ham : CFSG.LieType.Steinberg.ActsAs (f4Datum (GaloisField 2 f)) m w := by

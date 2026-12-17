@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma38
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenMain
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.LocalAnalysis.ComponentClassification.LocalBNormalGeneration
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -93,7 +96,7 @@ theorem center_eq_bot_of_rankTwoHyp {A : Subgroup G} (hH : RankTwoHyp G A)
     exact le_bot_iff.mp h
   · exfalso
     apply hH.not_normal
-    have htight := AS76b.tightlyEmbedded_centralizer hH.standard
+    have htight := Open.standardComponentIsStandard.tightlyEmbedded_centralizer hH.standard
     rw [← normalizer_eq_top_iff, ← AS76b.normalizer_centralizer_eq hH.standard, eq_top_iff]
     intro g _
     by_contra hg
@@ -126,7 +129,7 @@ theorem card_centralizer_lt {A : Subgroup G} (hH : RankTwoHyp G A)
 theorem four_le_card_of_isSylowOf {R K : Subgroup G} (hR : IsSylowOf 2 R K)
     (hK : 2 ≤ CFSG.Open.pRank 2 K) : 4 ≤ Nat.card R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨U, hUK, hU, hU4⟩ := RankTwoSporadic.exists_four_le_of_two_le_pRank hK
+  obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hK
   obtain ⟨Q, rfl⟩ := hR
   have hUp : IsPGroup 2 (U.subgroupOf K) := by
     intro x
@@ -143,17 +146,11 @@ theorem four_le_card_of_isSylowOf {R K : Subgroup G} (hR : IsSylowOf 2 R K)
   omega
 
 omit [Finite G] in
-theorem commutator_rankTwoX {L : Subgroup G} (hL : commutator ↥L = ⊤) :
-    commutator ↥(rankTwoX L) = ⊤ := by
-  have : Group.IsPerfect ↥L := (Group.isPerfect_def).2 hL
-  exact (Group.isPerfect_def).1 (LocalBNormalGeneration.perfect_normalClosure L)
-
-omit [Finite G] in
 theorem odd_card_centralizer_rankTwoX {L : Subgroup G} (hL : standardComponentIsStandard L)
     (hnn : ¬ L.Normal) : Odd (Nat.card (centralizer (rankTwoX L : Set G))) := by
   by_contra hev
   apply hnn
-  have htight := AS76b.tightlyEmbedded_centralizer hL
+  have htight := Open.standardComponentIsStandard.tightlyEmbedded_centralizer hL
   rw [← normalizer_eq_top_iff, ← AS76b.normalizer_centralizer_eq hL, eq_top_iff]
   intro g _
   by_contra hg
@@ -240,7 +237,7 @@ theorem false_of_triality_four (hSuz : SuzL34DiagInput) (h32 : AS76b.Lemma32)
   refine inducesInner_subgroupOf hLW (y := ⟨y, hyW⟩) ?_
   refine inducesInner_of_l34DiagFact (X₀ := NativeSporadic.Carrier .Suz) hSuz
     (X := rankTwoX (L.subgroupOf W)) (R := R.subgroupOf W)
-    (commutator_rankTwoX hstd.1.1) e Subgroup.le_normalClosure hstd.1 hTL' ?_ ?_ ?_ ?_ ?_ ?_
+    (RankTwoL3Four.commutator_rankTwoX_eq_top hstd.1.1) e Subgroup.le_normalClosure hstd.1 hTL' ?_ ?_ ?_ ?_ ?_ ?_
     ⟨k, Subtype.ext (by simpa using hk)⟩
   · intro r hr
     rw [mem_centralizer_iff]
@@ -254,7 +251,7 @@ theorem false_of_triality_four (hSuz : SuzL34DiagInput) (h32 : AS76b.Lemma32)
     · simpa using hRe.2 _ (mem_subgroupOf.mp hr)
   · rw [Nat.card_congr (subgroupOfEquivOfLe hRW).toEquiv]
     exact four_le_card_of_isSylowOf hR hH.rank
-  · refine AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ _ ?_
+  · refine two_in_odd_eq_bot _ _ ?_
       (odd_card_centralizer_rankTwoX hstd hnn) inf_le_right
     intro x
     refine ⟨1, Subtype.ext (Subtype.ext ?_)⟩

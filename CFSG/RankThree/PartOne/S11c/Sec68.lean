@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KC.OddCharacteristicDegreeFive
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 import CFSG.LocalAnalysis.SectionRank.QTK.CoverBTable
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -28,12 +30,6 @@ open scoped MatrixGroups
       ∀ p : ℕ, p.Prime → 3 < p → ¬ p ∣ Nat.card (Subgroup.center K)
 
 section Arith
-
-theorem five_le_of_prime' {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have : p = 4 := by omega
-  subst this
-  norm_num at hp
 
 theorem not_dvd_six {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : ¬ p ∣ 6 := by
   intro h
@@ -76,33 +72,12 @@ theorem genericOrders_bounds (t : StatedLieTag) (n p f : ℕ) (h1 : t ≠ .PSL) 
 
   all_goals norm_num
 
-theorem card_generic_exceptional (t : StatedLieTag) (n p f : ℕ) :
-    Nat.card (generic t n p f × exceptional t n p f) =
-      ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
-        ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) :=
-  CFSG.SectionRank.QTK.CoverB.card_generic_exceptional t n p f
-
-theorem card_center_dvd_of_model
-    (hGA : CFSG.Open.GriessAllModelsStatement)
-    {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) {t : StatedLieTag}
-    {n ℓ f : ℕ} (hmod : StatedClassicalModel (K ⧸ Subgroup.center K) t n ℓ f) :
-    Nat.card (Subgroup.center K) ∣ ((genericOrders t n ℓ f).1 * (genericOrders t n ℓ f).2) *
-      ((exceptionalOrders t n ℓ f).1 * (exceptionalOrders t n ℓ f).2) := by
-  have : Group.IsPerfect K := hK.1
-  have hm : Models.LieModel (K ⧸ Subgroup.center K) t n ℓ f := ⟨hmod.1, .inl hmod⟩
-  obtain ⟨-, ⟨e⟩⟩ := hGA _ t n ℓ f hm
-  have h1 := ComponentClassification.FooteLit.card_center_dvd_card_hopfMultiplier (Q := K)
-    (MulEquiv.refl (K ⧸ Subgroup.center K))
-  rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).symm.toEquiv,
-    Nat.card_congr e.toEquiv, card_generic_exceptional] at h1
-  exact h1
-
 theorem prime_dvd_table {t : StatedLieTag} {n ℓ f p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hdvd : p ∣ ((genericOrders t n ℓ f).1 * (genericOrders t n ℓ f).2) *
       ((exceptionalOrders t n ℓ f).1 * (exceptionalOrders t n ℓ f).2)) :
     (t = .PSL ∧ p ∣ n ∧ p ∣ ℓ ^ f - 1) ∨ (t = .PSU ∧ p ∣ n ∧ p ∣ ℓ ^ f + 1) := by
   obtain ⟨he1, he1', he2, he2'⟩ := exceptionalOrders_bounds t n ℓ f
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hle : ∀ a : ℕ, 1 ≤ a → a ≤ 4 → ¬ p ∣ a := fun a ha ha4 hpa =>
     absurd (Nat.le_of_dvd (by omega) hpa) (by omega)
   rcases (Nat.Prime.dvd_mul hp).1 hdvd with hg | hex
@@ -154,7 +129,7 @@ theorem sec68_psl (he : CFSG.twoLocalOddRank H ≤ 3) {K : Subgroup H} {p ℓ n 
   have hloc := localRank_le_three_of_center (K := K) hp hp3 hpZ he
   have hmod0 := hmod
   obtain ⟨⟨hℓ, hf, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -201,7 +176,7 @@ theorem sec68_psu (he : CFSG.twoLocalOddRank H ≤ 3) {K : Subgroup H} {p ℓ n 
   have hloc := localRank_le_three_of_center (K := K) hp hp3 hpZ he
   have hmod0 := hmod
   obtain ⟨⟨hℓ, hf, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ f k :=
     ⟨hℓ, hf, by rw [hk, ← pow_mul, mul_comm]⟩
@@ -262,7 +237,7 @@ theorem sec6Eight_of_inputs
     · have := Nat.le_of_dvd (by norm_num) h1
       omega
   · obtain ⟨t, n, ℓ, f, hmod⟩ := hcl
-    have hdvd := card_center_dvd_of_model hGA hK hmod
+    have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
     rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
     · exact (sec68_psl he hp hp3 hpZ hmod hpn hpq).elim
     · obtain ⟨rfl, rfl, rfl⟩ := sec68_psu he hp hp3 hpZ hmod hpn hpq

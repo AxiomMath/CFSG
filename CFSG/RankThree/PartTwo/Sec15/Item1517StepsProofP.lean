@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1517StepsProofLift
 public import CFSG.RankThree.PartTwo.Sec15.Item1514Steps1519
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,11 +39,11 @@ theorem step1519P_of
   have hker3 : ¬ 3 ∣ Nat.card π.ker := by
     rw [hπ, QuotientGroup.ker_mk']
     exact hθc.2.2.1
-  have hK3 : ¬ 3 ∣ Nat.card K := not_three_dvd_card_comap π hPb3 hker3
+  have hK3 : ¬ 3 ∣ Nat.card K := not_dvd_card_comap π hPb3 hker3
   have hAKG : A ≤ Subgroup.normalizer (KG : Set G) := le_normalizer_map_comap h hctx hPbN
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
   obtain ⟨R, hRKG, hRp, hAR, hRcard⟩ :=
-    Sec17.HeadProof.exists_invariant_sylow hA3 (by rwa [hcKG]) hAKG hpp
+    Ronan1422IQB.exists_invariant_sylow_of_three hA3 (by rwa [hcKG]) hAKG hpp
   have hθ2 : IsPGroup 2 θ := by
     rw [hθdef, Proof1517.theta_eq_pCore_two h135 h hctx]
     exact CFSG.pCore_isPGroup (p := 2) (G := ↥L)
@@ -52,7 +53,7 @@ theorem step1519P_of
     exact QuotientGroup.card_preimage_mk θ (Pb : Set (↥L ⧸ θ))
   have hp2 : (2 : ℕ) ≠ p := by omega
   have hfact : (2 ^ a * p ^ 2).factorization p = 2 := by
-    rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow hpp]
     simp [hp2]
   have hRc : Nat.card R = p ^ 2 := by rw [hRcard, hcKG, hKc, hfact]

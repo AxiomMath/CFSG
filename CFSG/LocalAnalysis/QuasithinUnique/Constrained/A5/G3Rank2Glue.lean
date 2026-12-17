@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -22,7 +23,7 @@ theorem perfectCore_parabolic_cases {S : Type} [Group S] [Finite S] {U : Subgrou
     {Pa : Subgroup S} (hpar : IsParabolic2 (⊤ : Subgroup S) Pa) (hne : Pa ≠ ⊤) :
     perfectCore Pa = ⊥ ∨ ∃ j, Nonempty (↥(perfectCore Pa) ≃* ↥(perfectCore (P j))) := by
   obtain ⟨-, S₁, hS₁, hN⟩ := hpar
-  obtain ⟨g, hg⟩ := exists_conj_eq_of_isSylowTwoOf hU hS₁
+  obtain ⟨g, hg⟩ := Quasithin.H13.F431.U42.exists_conj_isSylowTwoOf_top hU hS₁
   set c : S ≃* S := (MulAut.conj g).symm with hc
   set Pa' : Subgroup S := Pa.map c.toMonoidHom with hPa'
   have hS₁P : S₁ ≤ Pa := fun x hx => hN ⟨Subgroup.mem_top x, Subgroup.le_normalizer hx⟩
@@ -54,8 +55,8 @@ theorem perfectCore_parabolic_cases {S : Type} [Group S] [Finite S] {U : Subgrou
   · right
     obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 Pa' hUP hne' hs
     have hj : perfectCore Pa' = perfectCore (P j) := by
-      rw [← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore,
-        ← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hd]
+      rw [← Kc3G2.dInf_eq_perfectCore',
+        ← Kc3G2.dInf_eq_perfectCore', hd]
     refine ⟨j, ⟨?_⟩⟩
     exact ((perfectCore Pa).equivMapOfInjective c.toMonoidHom c.injective).trans
       (MulEquiv.subgroupCongr (hcore.trans hj))
@@ -99,18 +100,6 @@ theorem not_isDelta5_perfectCore_of_subgroupOf {G : Type} [Group G] [Finite G] {
     rw [map_perfectCore, hmap]
   exact hD.of_equiv (((perfectCore (P.subgroupOf L)).equivMapOfInjective L.subtype
     L.subtype_injective).trans (MulEquiv.subgroupCongr hcore)).symm
-
-theorem map_ne_top_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {Pa : Subgroup X}
-    (h : Pa ≠ ⊤) : Pa.map e.toMonoidHom ≠ ⊤ := by
-  intro htop
-  apply h
-  have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-  rw [Subgroup.map_map] at this
-  have h' : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X := by
-    ext x
-    simp
-  rw [h', Subgroup.map_id, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
-  exact this
 
 theorem not_isDelta5_perfectCore_subgroupOf_of {G : Type} [Group G] [Finite G] {C P : Subgroup G}
     (hPC : P ≤ C) (h : ¬ IsDelta5Group ↥(perfectCore P)) :

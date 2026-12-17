@@ -20,7 +20,7 @@ omit [Finite G] in
 theorem conjSub_inv_eq (h : QD P S Q W Z M D g y z) (hSM : S ≤ Subgroup.normalizer (M : Set G)) :
     conjSub g⁻¹ M = conjSub g M := by
   have e : g⁻¹ = g * (g * g)⁻¹ := by group
-  rw [e, conjSub_mul, conjSub_eq_of_mem_normalizer (hSM (S.inv_mem h.hgg))]
+  rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hSM (S.inv_mem h.hgg))]
 
 theorem D_inf_conjSub_inv_le_Z (h : QD P S Q W Z M D g y z)
     (hSM : S ≤ Subgroup.normalizer (M : Set G)) : D ⊓ conjSub g⁻¹ M ≤ Z := by
@@ -30,7 +30,7 @@ theorem D_inf_conjSub_inv_le_Z (h : QD P S Q W Z M D g y z)
 omit [Finite G] in
 theorem Q_le_normalizer_conjSub (h : QD P S Q W Z M D g y z) :
     Q ≤ Subgroup.normalizer ((conjSub g D : Subgroup G) : Set G) :=
-  calc Q = conjSub g Q := (conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)).symm
+  calc Q = conjSub g Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)).symm
     _ ≤ conjSub g S := conjSub_mono g h.vh.qs
     _ ≤ Subgroup.normalizer ((conjSub g D : Subgroup G) : Set G) :=
       conjSub_le_normalizer h.hDS
@@ -38,7 +38,7 @@ theorem Q_le_normalizer_conjSub (h : QD P S Q W Z M D g y z) :
 omit [Finite G] in
 theorem conjSub_D_le_Q (h : QD P S Q W Z M D g y z) : conjSub g D ≤ Q :=
   calc conjSub g D ≤ conjSub g Q := conjSub_mono g h.D_le_Q
-    _ = Q := conjSub_eq_of_mem_normalizer (h.vh.qn h.hg)
+    _ = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.vh.qn h.hg)
 
 theorem commute_D_conjSub (h : QD P S Q W Z M D g y z) (hSM : S ≤ Subgroup.normalizer (M : Set G)) :
     ∀ d ∈ D, ∀ e ∈ conjSub g D, d * e = e * d := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4F3
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -12,11 +13,6 @@ open Matrix Subgroup BS4
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem fromBlocks_diag_mul (a b c d : Matrix (Fin 2) (Fin 2) F) :
-    fromBlocks a 0 0 b * fromBlocks c 0 0 d = fromBlocks (a * c) 0 0 (b * d) := by
-  rw [fromBlocks_multiply]
-  simp
 
 @[expose] def detOne (h2 : (2 : F) ≠ 0) : Subgroup (GL (Fin 2 ⊕ Fin 2) F) where
   carrier := {y | dD * (y : MB F) = (y : MB F) * dD ∧ (y : MB F).toBlocks₁₁.det = 1 ∧

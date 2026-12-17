@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RO
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Sq
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +32,7 @@ theorem commute_spinJ₂_spinJ₃_odd [Finite K] (hodd : Odd (Nat.card K))
       rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
         spinAction_longSL2, spinAction_longSL2,
         show (oddFrame 3 K).toHypFrame.toFrame fin3_zero_ne_one true false = (frame01 K).swap from
-          toFrame_not _ fin3_zero_ne_one true true, Frame.La_comm_La_swap]
+          LieType.SeitzGeneration.ExcHigh.toFrame_not' _ fin3_zero_ne_one true true, Frame.La_comm_La_swap]
       group
     exact ⟨ker_spinAction_le_center _ hk, mul_self_eq_one_of_mem_ker_spinAction
       (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd) hk⟩
@@ -57,8 +59,8 @@ theorem range_spinMulOdd [Finite K] (hodd : Odd (Nat.card K)) :
   refine le_antisymm ?_ (sup_le (sup_le ?_ ?_) ?_)
   · rintro _ ⟨x, rfl⟩
     rw [spinMulOdd_apply]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_left x.1.1.2))
-      (mem_sup_left (mem_sup_right x.1.2.2))) (mem_sup_right x.2.2)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left x.1.1.2))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right x.1.2.2))) (Subgroup.mem_sup_right x.2.2)
   · intro a ha
     exact ⟨((⟨a, ha⟩, 1), 1), by rw [spinMulOdd_apply]; simp⟩
   · intro b hb
@@ -149,11 +151,11 @@ theorem mem_ker_spinMulOdd_iff (x : (spinJ₁ K × spinJ₂ K) × spinJ₃ K) :
           rw [← mul_assoc, commute_spinJ₂_spinJ₃_odd hodd (inv_mem hb) hc', mul_assoc]
     have hztzt : spinZ K * tSeven K * (spinZ K * tSeven K) = 1 := by
       rw [mul_assoc, ← mul_assoc (tSeven K), ← hzcomm, mul_assoc, htt, mul_one, hzz]
-    have h1 := eq_one_or_eq_of_mem_zpowers_of_mul_self hzz
+    have h1 := mem_zpowers_involution hzz
       (mem_zpowers_of_commute_spinJ₁_odd hodd ha hac)
-    have h2 := eq_one_or_eq_of_mem_zpowers_of_mul_self htt
+    have h2 := mem_zpowers_involution htt
       (mem_zpowers_of_commute_spinJ₂_odd hodd hb hbb)
-    have h3 := eq_one_or_eq_of_mem_zpowers_of_mul_self hztzt
+    have h3 := mem_zpowers_involution hztzt
       (h3eq ▸ mem_zpowers_of_commute_spinJ₃_odd hodd hc hcc)
     rcases eq_of_mul_mul_eq_one hzz hz1 hzcomm htt ht1 htz h1 h2 h3 habc with
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩

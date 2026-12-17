@@ -21,7 +21,7 @@ theorem single_mem_range_root [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ
       LinearMap.range ((act7 (e7Data_valid.xm K γ a) : V K →ₗ[K] V K) - 1)) :
     pr μ γ = 1 := by
   obtain ⟨v, hv⟩ := h
-  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, act7_xm] at hv
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, act7_xm] at hv
   have hsm : a • e7Data.rootOp K γ v = Finsupp.single μ 1 := by
     rw [← hv]; abel
   have hr : (Finsupp.single μ 1 : V K) ∈ LinearMap.range (e7Data.rootOp K γ) := by
@@ -68,7 +68,7 @@ theorem move_normal_form4 [CharP K 2] {a : K} {δ : Fin (Tag.rank .E7) → ℤ} 
       act7 u⁻¹ (((act7 (e7Data_valid.xm K theta4 a) : V K →ₗ[K] V K) - 1) x) =
         ((act7 (e7Data_valid.xm K theta4 a) : V K →ₗ[K] V K) - 1) (act7 u⁻¹ x) := by
     intro x
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hcomm]
   have hμ1 : pr μ theta4 = 1 := by
     refine single_mem_range_root isRoot_theta4 (a := a) ?_
     rw [hline, LinearMap.mem_range] at hqr

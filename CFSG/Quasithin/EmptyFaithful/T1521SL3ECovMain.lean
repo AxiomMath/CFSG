@@ -33,7 +33,7 @@ theorem e1L3Cover_of (h37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement
   intro G _ _ X S L hStd hco _ ⟨n, hn, hL⟩ hEA
   obtain ⟨-, hcase⟩ := a3Orbits_of_a37_a38 h37 h38 X S L hStd.sqtk hStd.sylow hStd.comp
   obtain ⟨V, V', hB⟩ := rankBound1521_l3_cover (by omega) hL
-    (isQuasisimple_of_open1521 hco.2.2) (isElemAbelian_center_of_sq_eq_one hEA) hStd.sylowL
+    (ClassicalInvolution.ModelFacts.native_isQuasisimple hco.2.2) (isElemAbelian_center_of_sq_eq_one hEA) hStd.sylowL
   rcases hcase with hnorm | ⟨t, htS, htn, hset, -, -, -⟩
   · exact thompsonJ_le_innerPart_of_bound hB fun t ht => hnorm t ht
   · exact thompsonJ_le_innerPart_of_bound_wreath hB hset

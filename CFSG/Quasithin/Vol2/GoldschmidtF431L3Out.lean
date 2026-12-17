@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431L3Base
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.Background.F7Basic_2
 
 public section
 
@@ -18,7 +22,7 @@ theorem maximal_two_of_char [Finite G] {S M H Z' : Subgroup G} (hSM : IsSylowTwo
     ∀ P : Subgroup G, IsPGroup 2 P → S ≤ P → P ≤ H → P = S := by
   intro P hP hSP hPH
   by_contra hne
-  obtain ⟨n, hnP, hnN, hnS⟩ := exists_mem_normalizer_not_mem_of_isPGroup hP hSP (Ne.symm hne)
+  obtain ⟨n, hnP, hnN, hnS⟩ := exists_mem_normalizer_sub hP hSP (Ne.symm hne)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N : Subgroup G := S ⊔ Subgroup.zpowers n with hN
   have hNP : N ≤ P := sup_le hSP (Subgroup.zpowers_le.2 hnP)
@@ -55,7 +59,7 @@ theorem maximal_two_of_char [Finite G] {S M H Z' : Subgroup G} (hSM : IsSylowTwo
     have := Subgroup.mem_center_iff.mp haC ⟨x, hx⟩
     exact congrArg Subtype.val this
   have hNM : N ≤ M := fun x hx => hZ _ haZ ha1 x (hPH (hNP hx)) (hcent x hx)
-  have hNeq := eq_of_isSylowTwoOf_of_isPGroup hSM hSN hNM hNp
+  have hNeq := BenC.eq_of_isSylowTwoOf hSM hSN hNM hNp
   exact hnS (hNeq ▸ hnN')
 
 theorem isSylowTwoOf_of_max [Finite G] {S H : Subgroup G} (hSH : S ≤ H) (hp : IsPGroup 2 S)
@@ -106,13 +110,6 @@ structure L3OutDatum (M₁ M₂ : Subgroup G) where
     ⁅T ⊓ Subgroup.centralizer {f}, T ⊓ Subgroup.centralizer {f}⁆ ≤ centerOf S
   Tf_lt : Nat.card ↥(T ⊓ Subgroup.centralizer {f}) < Nat.card S
 
-theorem commutator_eq_top_of_simple {G : Type} [Group G] [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
-
 namespace L3OutDatum
 
 section Out
@@ -128,12 +125,6 @@ theorem S_pgroup [Finite G] : IsPGroup 2 O.S := by
 
 theorem H_le_normalizer_S : M₁ ⊓ M₂ ≤ Subgroup.normalizer (O.S : Set G) := by
   rw [O.S_eq]; exact LieType.BorelTits.le_normalizer_pCoreOf 2 _
-
-theorem mem_centerOf {X : Subgroup G} {x : G} :
-    x ∈ centerOf X ↔ x ∈ X ∧ ∀ s ∈ X, s * x = x * s := by
-  unfold centerOf
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  rfl
 
 theorem centZ {z : G} (hz : z ∈ centerOf O.S) (hz1 : z ≠ 1)
     (hC : Subgroup.centralizer ({z} : Set G) ≤ M₁) :
@@ -169,12 +160,12 @@ theorem false_of_simple [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcentG := O.centZ hz hz1 hC
   have hT1 : O.T ≤ M₁ := O.T_le.trans inf_le_left
-  have hzT : z ∈ O.T := O.S_le_T ((mem_centerOf.mp hz).1)
+  have hzT : z ∈ O.T := O.S_le_T ((AGLEmbedding.mem_centerOf_iff_commute.mp hz).1)
   have hTw : ∃ w ∈ centerOf O.T, w ≠ 1 := by
     have hnt : Nontrivial O.T := ⟨⟨⟨z, hzT⟩, 1, fun h => hz1 (congrArg Subtype.val h)⟩⟩
     have := O.T_pgroup.center_nontrivial
     obtain ⟨w0, hw0⟩ := exists_ne (1 : Subgroup.center O.T)
-    refine ⟨((w0 : O.T) : G), mem_centerOf.mpr ⟨(w0 : O.T).2, fun s hs => ?_⟩, ?_⟩
+    refine ⟨((w0 : O.T) : G), AGLEmbedding.mem_centerOf_iff_commute.mpr ⟨(w0 : O.T).2, fun s hs => ?_⟩, ?_⟩
     · have := Subgroup.mem_center_iff.mp w0.2 ⟨s, hs⟩
       exact congrArg Subtype.val this
     · intro h
@@ -215,7 +206,7 @@ theorem false_of_simple [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b 
         ⁅O.T ⊓ Subgroup.centralizer ({O.f} : Set G),
           O.T ⊓ Subgroup.centralizer ({O.f} : Set G)⁆ := by
     intro n _ hn x hx
-    have hcn := conjSub_eq_of_mem_normalizer hn
+    have hcn := conjSub_eq_self152 hn
     have e : conjSub n (centerOf (O.T ⊓ Subgroup.centralizer ({O.f} : Set G)) ⊓
         ⁅O.T ⊓ Subgroup.centralizer ({O.f} : Set G),
           O.T ⊓ Subgroup.centralizer ({O.f} : Set G)⁆) =
@@ -240,7 +231,7 @@ theorem false_of_simple [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b 
     have hj2 : g⁻¹ * O.f * g * (g⁻¹ * O.f * g) = 1 := by
       calc g⁻¹ * O.f * g * (g⁻¹ * O.f * g) = g⁻¹ * (O.f * O.f) * g := by group
         _ = 1 := by rw [O.f_sq]; group
-    obtain ⟨h, hh⟩ := hconj _ hg hj2 (conj_ne_one' hf1)
+    obtain ⟨h, hh⟩ := hconj _ hg hj2 (inv_conj_ne_one hf1)
     have hfeq : O.f = (g * h) * z * (g * h)⁻¹ := by
       calc O.f = g * (g⁻¹ * O.f * g) * g⁻¹ := by group
         _ = g * (h * z * h⁻¹) * g⁻¹ := by rw [hh]
@@ -250,14 +241,14 @@ theorem false_of_simple [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b 
       intro p hp
       rw [mem_conjSub] at hp
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have hc := (mem_centerOf.mp hz).2 _ hp
+      have hc := (AGLEmbedding.mem_centerOf_iff_commute.mp hz).2 _ hp
       calc p * O.f = (g * h) * (((g * h)⁻¹ * p * (g * h)) * z) * (g * h)⁻¹ := by rw [hfeq]; group
         _ = (g * h) * (z * ((g * h)⁻¹ * p * (g * h))) * (g * h)⁻¹ := by rw [hc]
         _ = O.f * p := by rw [hfeq]; group
     obtain ⟨x, -, hPx⟩ := F7.isSylowTwoOf_exists_conj_le hTfSyl hPH hPp
     have h1 : Nat.card (conjSub (g * h) O.S) ≤ Nat.card (conjSub x
         (O.T ⊓ Subgroup.centralizer ({O.f} : Set G))) := Subgroup.card_le_of_le hPx
-    rw [card_conjSub, card_conjSub] at h1
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub] at h1
     exact absurd O.Tf_lt (not_lt.mpr h1)
   have hT2 : Nat.Coprime 2 O.T.index := by
     have h := hTsyl.2.2
@@ -277,7 +268,7 @@ theorem false_of_simple [Finite G] [IsSimpleGroup G] (hnab : ∃ a b : G, a * b 
             calc a⁻¹ * O.f * a * (a⁻¹ * O.f * a) = a⁻¹ * (O.f * O.f) * a := by group
               _ = 1 := by rw [O.f_sq]; group
           rw [this]; exact O.S.one_mem)
-  exact hnotcomm (by rw [commutator_eq_top_of_simple hnab]; trivial)
+  exact hnotcomm (by rw [commutator_eq_top_of_nonabelian hnab]; trivial)
 
 end Main
 

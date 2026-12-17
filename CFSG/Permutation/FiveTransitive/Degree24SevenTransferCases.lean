@@ -2,6 +2,8 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree24SevenCentralizerBound
 public import CFSG.Permutation.FiveTransitive.Degree24Order1050
+import CFSG.Mathlib.Data.Nat.Init
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -57,13 +59,6 @@ private theorem divisorSix_cases :
     Fintype.decidableForallFintype
   decide
 
-theorem divisor_six_cases
-    {r : ℕ} (hrDvd : r ∣ 6) :
-    r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 6 := by
-  have hrMem : r ∈ Nat.divisors 6 :=
-    Nat.mem_divisors.mpr ⟨hrDvd, by norm_num⟩
-  exact divisorSix_cases ⟨r, hrMem⟩
-
 private theorem selected_seven_normalizer_arithmetic
     {h n c r m : ℕ}
     (hCases :
@@ -81,7 +76,7 @@ private theorem selected_seven_normalizer_arithmetic
         hSeven hcDvd with
     rfl | rfl | rfl | rfl
   all_goals
-    rcases divisor_six_cases hrDvd with
+    rcases eq_of_dvd_six hrDvd with
       rfl | rfl | rfl | rfl
   all_goals
     rcases hCases with rfl | rfl
@@ -124,7 +119,7 @@ theorem global_orderSevenSupportFourteen_card_eq_sylow_count_mul
       (u : fixingSubgroup P s)
       (hu : orderOf u = 7) :
       ((((u : fixingSubgroup P s) : P) :
-          Equiv.Perm X).support.card = 14) :=
+          Equiv.Perm X).supportFinset.card = 14) :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs u hu
   let localEquiv :
@@ -270,7 +265,7 @@ theorem selected_sylowSeven_normalizer_le_centralizer
     huOrderRaw.trans hScard
   have hSupport :
       (((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 14) :=
+          Equiv.Perm X).supportFinset.card = 14) :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs (u : H) (by
         calc

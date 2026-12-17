@@ -35,7 +35,7 @@ private theorem utriElt_mul_mul_utriElt_eq_inv {F : Type} [Field F] [CharP F 2]
       (x : Matrix (Fin 2) (Fin 2) F) 0 0 + (x : Matrix (Fin 2) (Fin 2) F) 1 1) :
     CFSG.CGT.Timmesfeld75.utriElt s * x * CFSG.CGT.Timmesfeld75.utriElt s = x⁻¹ := by
   have htwo : (2 : F) = 0 := CharTwo.two_eq_zero
-  apply CFSG.CGT.Timmesfeld75.sl2_ext
+  apply SL_ext_entries
   · simp only [CFSG.CGT.Timmesfeld75.mul_apply_00, CFSG.CGT.Timmesfeld75.mul_apply_01,
       CFSG.CGT.Timmesfeld75.utriElt_apply_00, CFSG.CGT.Timmesfeld75.utriElt_apply_01,
       CFSG.CGT.Timmesfeld75.utriElt_apply_10, CFSG.CGT.Timmesfeld75.inv_apply_00, one_mul, mul_one, mul_zero, add_zero]

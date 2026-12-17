@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootInvolutionFrame
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -415,7 +416,7 @@ private theorem c2Conjugator_apply_a {P : ℕ → HypPair Q} {a₁ a₂ : V} (ha
   obtain ⟨-, h0f1, -, -⟩ := hperp 0 (by norm_num)
   obtain ⟨-, h1f1, -, h1f2⟩ := hperp 1 (by norm_num)
   have haa : polar Q a₁ a₁ = 0 := by
-    rw [polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   have hk0 : eichler Q (P 0).f a₁ a₁ = a₁ :=
     eichler_apply_of_polar_eq_zero (by rw [polar_comm, h0f1]) haa
   rw [c2Conjugator, mul_apply_eq_comp, hk0, eichler_apply (P 1).Q_f h1f2,

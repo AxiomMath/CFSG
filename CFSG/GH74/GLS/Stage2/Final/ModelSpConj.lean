@@ -103,7 +103,7 @@ theorem nsm_core (b : GL (Fin 2) F) :
   have h1 : diagGL 1 b * swapGL F * (diagGL 1 b)⁻¹ = swapGL F * diagGL b b⁻¹ := diag_swap_conj b
   have h2 : diagGL 1 b * yGL F * (diagGL 1 b)⁻¹ = yGL F := by
     rw [mul_inv_eq_iff_eq_mul]
-    exact diagGL_comm_yGL (F := F) 1 b
+    exact ModelSp.diagGL_comm_yGL (F := F) 1 b
   calc diagGL 1 b * (swapGL F * yGL F) * (diagGL 1 b)⁻¹
       = (diagGL 1 b * swapGL F * (diagGL 1 b)⁻¹) * (diagGL 1 b * yGL F * (diagGL 1 b)⁻¹) := by group
     _ = swapGL F * diagGL b b⁻¹ * yGL F := by rw [h1, h2]

@@ -21,11 +21,11 @@ omit [Finite G] in
 theorem FooteNoEscape.conjugate {M : Subgroup G} (hM : FooteNoEscape M) (g : G) :
     FooteNoEscape (conjugate M g) := by
   intro t ht ht2 x hx
-  rw [← GSThmB.conjugate_coreActionKernel, mem_conjugate_iff] at ht
+  rw [← GSThmB.conjugate_coreActionKernel, SolAltLit.mem_conjugate_iff_conj] at ht
   have hgt : orderOf (g * t * g⁻¹) = 2 := by
     rw [← ht2]
     exact MulEquiv.orderOf_eq (MulAut.conj g) t
-  rw [← GSThmB.conjugate_normalizer, mem_conjugate_iff]
+  rw [← UnbalancedCorr.conjugate_normalizer, SolAltLit.mem_conjugate_iff_conj]
   apply hM _ ht hgt
   rw [mem_centralizer_singleton_iff] at hx ⊢
   calc g * x * g⁻¹ * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
@@ -40,9 +40,9 @@ theorem normalizer_coreActionKernel_eq (h : FooteSec4 G L) (h47 : FooteThm47Stat
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 (coreActionKernel M)
   obtain ⟨E, hE2, hE8, hEC⟩ := hM.exists_card_eight h
   have hEp : IsPGroup 2 E := IsPGroup.of_card (n := 3) (by rw [hE8]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hT hEC hEp
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hT hEC hEp
   obtain ⟨W, hW, hWE⟩ := exists_isKleinFour_le (B := conjugate E k)
-    (sq_eq_one_of_mem_conjugate hE2 k) (by rw [card_conjugate_eq_card, hE8]; norm_num)
+    (sq_eq_one_of_mem_conjugate hE2 k) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE8]; norm_num)
   have hWT : W ≤ T := hWE.trans (conjugate_le_of_forall hk)
   exact normalizer_le_of_isSylowOf hT (fun c hc => (mem_coreActionKernel.mp hc).1)
     (foote_cor_4_8_iv h h47 hST hM hT.le hW hWT)

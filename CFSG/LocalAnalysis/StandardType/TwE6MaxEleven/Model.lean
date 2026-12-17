@@ -17,14 +17,7 @@ public import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
 public import CFSG.LieType.Chevalley.E6GraphHighestRootNormalizer
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeData
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -39,10 +32,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailPolar
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -65,33 +61,6 @@ private theorem nonempty_mulEquiv_stdGroup_of_model
   obtain ⟨e'⟩ := nonempty_mulEquiv_stdGroup_of_card_eq_four h4 σ.toRingHom fun c => by
     simpa using hσ c
   exact ⟨e.trans e'⟩
-
-omit [Finite X] in
-private theorem card_centralizer_map {Y : Type} [Group Y] (e : X ≃* Y) (x : X) :
-    Nat.card (Subgroup.centralizer ({e x} : Set Y)) =
-      Nat.card (Subgroup.centralizer ({x} : Set X)) := by
-  have hmap : (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Y) := by
-    refine le_antisymm ?_ ?_
-    · simpa using Subgroup.map_centralizer_le_centralizer_image ({x} : Set X) e.toMonoidHom
-    · rintro y hy
-      refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-      rw [Subgroup.mem_centralizer_iff] at hy
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply]
-      exact hy (e x) (Set.mem_singleton (e x))
-  calc Nat.card (Subgroup.centralizer ({e x} : Set Y))
-      = Nat.card ((Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom) := by rw [hmap]
-    _ = Nat.card (Subgroup.centralizer ({x} : Set X)) :=
-        (Nat.card_congr (Subgroup.equivMapOfInjective _ _ e.injective).toEquiv).symm
-
-omit [Finite X] in
-private theorem card_map_mulEquiv {Y : Type} [Group Y] (e : X ≃* Y) (A : Subgroup X) :
-    Nat.card (A.map e.toMonoidHom) = Nat.card A :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective A e.toMonoidHom e.injective).toEquiv).symm
 
 omit [Finite X] in
 private theorem mem_map_normalizer {Y : Type} [Group Y] (e : X ≃* Y) {A : Subgroup X}
@@ -122,7 +91,7 @@ theorem c11_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
   obtain ⟨e⟩ := nonempty_mulEquiv_stdGroup_of_model h
   have hstd : Nat.card (Subgroup.centralizer ({e t} : Set stdGroup)) ∣ 2 * 3 * 11 :=
     centralizerFacts_std.c11 (e t) (by rw [MulEquiv.orderOf_eq, ht])
-  rwa [card_centralizer_map e t] at hstd
+  rwa [card_centralizer_singleton_equiv e t] at hstd
 
 theorem c17_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
     ∀ s : X, orderOf s = 17 →
@@ -136,7 +105,7 @@ theorem c17_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
   have hx : orderOf (e.symm rep17) = 17 := by
     rw [MulEquiv.orderOf_eq, orderOf_rep17]
   have hxcard : Nat.card (Subgroup.centralizer ({e.symm rep17} : Set X)) = 17 := by
-    rw [← card_centralizer_map e (e.symm rep17), e.apply_symm_apply, card_centralizer_rep17]
+    rw [← card_centralizer_singleton_equiv e (e.symm rep17), e.apply_symm_apply, card_centralizer_rep17]
   rw [card_centralizer_eq_of_sylow_prime hp2 hx hs, hxcard]
 
 omit [Finite X] in
@@ -153,7 +122,7 @@ theorem rank3_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc a ha b hb]
   have hle := (threeLocalFacts_std centralizerFacts_std).rank3 B hB3 hBc
-  rwa [show Nat.card B = Nat.card A from card_map_mulEquiv e A] at hle
+  rwa [show Nat.card B = Nat.card A from s81f_card_map e A] at hle
 
 omit [Finite X] in
 theorem elem11_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
@@ -170,7 +139,7 @@ theorem elem11_of_model (h : ChevalleyExceptionalModel X .twistedE6 2 1) :
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hc a ha b hb]
   have hBcard : Nat.card B = 3 ^ 5 := by
-    rw [hB, card_map_mulEquiv e A, hA]
+    rw [hB, s81f_card_map e A, hA]
   have hgn : e g ∈ Subgroup.normalizer (B : Set stdGroup) := by
     rw [hB]
     exact mem_map_normalizer e hg

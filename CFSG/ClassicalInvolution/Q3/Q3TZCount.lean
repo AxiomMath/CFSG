@@ -40,14 +40,6 @@ theorem mem_normX3_iff {K T : Subgroup G} {z g : G} :
     g ∈ normX3 K T z ↔ conjSub g (xGen3 K T z) = xGen3 K T z :=
   G2D4Models.normalizer_iff_conjSub_eq
 
-theorem conjSub_iSup₂3 (g : G) (s : Set (Subgroup G)) :
-    conjSub g (⨆ N ∈ s, N) = ⨆ N ∈ conjSub g '' s, N := by
-  rw [iSup_image]
-  unfold conjSub
-  rw [Subgroup.map_iSup]
-  refine iSup_congr fun N => ?_
-  rw [Subgroup.map_iSup]
-
 theorem conjSub_le_centralizer_singleton3 {N : Subgroup G} {a : G}
     (h : N ≤ Subgroup.centralizer ({a} : Set G)) (g : G) :
     conjSub g N ≤ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
@@ -58,24 +50,6 @@ theorem conjSub_le_centralizer_singleton3 {N : Subgroup G} {a : G}
   calc y * (g * a * g⁻¹) = g * ((g⁻¹ * y * g) * a) * g⁻¹ := by group
     _ = g * (a * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
     _ = (g * a * g⁻¹) * y := by group
-
-theorem isTwinAt_conj3 {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {K T : Subgroup G} {z : G}
-    (h : IsTwinAt Ω K T z) (g : G) :
-    IsTwinAt Ω (conjSub g K) (conjSub g T) (g * z * g⁻¹) where
-  mem := by
-    rw [centralizingMembers_conj hΩ g z]
-    exact ⟨T, h.mem, rfl⟩
-  ne := fun hEq => h.ne (conjSub_injective g hEq)
-  comm_T := by
-    intro N hN hNT
-    rw [centralizingMembers_conj hΩ g z] at hN
-    obtain ⟨N₀, hN₀, rfl⟩ := hN
-    exact (commutes_conjSub_iff g).mpr (h.comm_T N₀ hN₀ fun hEq => hNT (by rw [hEq]))
-  comm_K := by
-    intro N hN hNK
-    rw [centralizingMembers_conj hΩ g z] at hN
-    obtain ⟨N₀, hN₀, rfl⟩ := hN
-    exact (commutes_conjSub_iff g).mpr (h.comm_K N₀ hN₀ fun hEq => hNK (by rw [hEq]))
 
 end Defs
 
@@ -91,7 +65,7 @@ theorem conjSub_phi_eq3 (c : TwinLoc3 tY nY (conjClass3 K) z) (hKcls : IsClassic
     conjSub g '' phi3 K T z = phi3 K T z := by
   classical
   have hKΩ : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, isSubnormal_le hKcls.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hKΩ, Open.IsSubnormal.le hKcls.subnormal⟩
   have hKiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ K → Commutes K N :=
     fun N hN hNK => hT.comm_K N hN hNK
   have hTiso : ∀ N ∈ centralizingMembers (conjClass3 K) {z}, N ≠ T → Commutes T N :=
@@ -104,7 +78,7 @@ theorem conjSub_phi_eq3 (c : TwinLoc3 tY nY (conjClass3 K) z) (hKcls : IsClassic
     exact c.hΩ.conjInvariant g K hKΩ
   have hTM : IsTwinAt (conjClass3 K) M TM w := by
     rw [hMdef, hTMdef, hw]
-    exact isTwinAt_conj3 c.hΩ.conjInvariant hT g
+    exact TWT6.isTwinAt_conj c.hΩ.conjInvariant hT g
   have hclsw : IsClassicalMember3 M w := by
     rw [hMdef, hw]
     exact hKcls.conj g

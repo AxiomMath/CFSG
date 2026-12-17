@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.EvenQuadraticGraphFieldDescent
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public noncomputable section
 
@@ -10,10 +11,6 @@ namespace CFSG.LieType.Chevalley
 
 open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem isElemAbelian_two_map {G H : Type*} [Group G] [Group H] {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian 2 E) (f : G →* H) : CFSG.Open.IsElemAbelian 2 (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem exists_ne_comm_of_commutator_eq {G : Type*} [Group G] {J : Subgroup G}
     (hJ : ⁅J, J⁆ = J) [Nontrivial J] : ∃ x y : J, x * y ≠ y * x := by
@@ -38,10 +35,10 @@ theorem exists_four_le_eqLocus_of_derived {G : Type*} [Group G] {C J : Subgroup 
     ∃ A : Subgroup C, A ≤ α.toMonoidHom.eqLocus (MonoidHom.id C) ∧
       CFSG.Open.IsElemAbelian 2 A ∧ Nat.card A = 4 := by
   have hZ : Odd (Nat.card (Subgroup.center J)) := by
-    rw [center_eq_bot_of_isSimpleGroup hnc, Subgroup.card_bot]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc, Subgroup.card_bot]
     exact odd_one
   obtain ⟨A₀, hA₀, hcard₀⟩ := exists_four_group_of_two_le_pRank
-    (two_le_pRank_of_isQuasisimple_of_odd_center (isQuasisimple_of_isSimpleGroup hnc) hZ)
+    (two_le_pRank_of_isQuasisimple_of_odd_center (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc) hZ)
   let ι : J →* C := Subgroup.inclusion hJC
   have hι : Function.Injective ι := Subgroup.inclusion_injective hJC
   have hA₁ : A₀.map ι ≤ β.toMonoidHom.eqLocus (MonoidHom.id C) := by
@@ -55,7 +52,7 @@ theorem exists_four_le_eqLocus_of_derived {G : Type*} [Group G] {C J : Subgroup 
     rw [← hψ] at hx'
     obtain ⟨z, hz, rfl⟩ := hx'
     simpa using hz
-  · exact isElemAbelian_two_map (isElemAbelian_two_map hA₀ ι) _
+  · exact ComponentClassification.RankTwoSporadic.isElemAbelian_map (ComponentClassification.RankTwoSporadic.isElemAbelian_map hA₀ ι) _
   · rw [Subgroup.card_map_of_injective ψ.symm.injective, Subgroup.card_map_of_injective hι,
       hcard₀]
 

@@ -3,14 +3,14 @@ module
 public import CFSG.LocalAnalysis.GH72.G3b
 public import CFSG.LocalAnalysis.GH72.DDSubgroups
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup
-open CFSG.CGT.Foote81L6
-  (mem_sup_iff_of_le_normalizer le_normalizer_of_comm card_sup_of_le_normalizer)
 open CFSG.CGT.Foote81L6.TStruct (IsFourIn)
 
 namespace Sec3Setting
@@ -117,8 +117,8 @@ theorem lemma_3_13 (𝔖 : Sec3Setting G) (hpf : HasProductFusion 𝔖.S₁ 𝔖
     have hTleS : T ≤ 𝔖.S := hTleR.trans hRleS
     have hTcard : Nat.card T = Nat.card (Subgroup.zpowers (a ^ 2)) * Nat.card B := by
       rw [hT]
-      exact card_sup_of_le_normalizer
-        (le_normalizer_of_comm (fun x hx y hy => hcomm x (hzpowA hx) y hy))
+      exact inv_card_sup
+        (le_normalizer_of_elementwise_commute (fun x hx y hy => hcomm x (hzpowA hx) y hy))
         (by
           apply le_antisymm _ bot_le
           intro x hx
@@ -127,8 +127,8 @@ theorem lemma_3_13 (𝔖 : Sec3Setting G) (hpf : HasProductFusion 𝔖.S₁ 𝔖
           exact Subgroup.mem_inf.mpr ⟨hAsa (hzpowA hx.1), hBsb hx.2⟩)
     have hRcard : Nat.card R = Nat.card (Subgroup.zpowers a) * Nat.card B := by
       rw [← hsup, ← hagen]
-      exact card_sup_of_le_normalizer
-        (le_normalizer_of_comm (fun x hx y hy => hcomm x (hagen ▸ hx) y hy))
+      exact inv_card_sup
+        (le_normalizer_of_elementwise_commute (fun x hx y hy => hcomm x (hagen ▸ hx) y hy))
         (by rw [hagen]; exact hAB)
     have hTrel : T.relIndex R = 2 := by
       have h1 := Subgroup.relIndex_mul_card T R
@@ -155,8 +155,8 @@ theorem lemma_3_13 (𝔖 : Sec3Setting G) (hpf : HasProductFusion 𝔖.S₁ 𝔖
       intro y hy
       rw [hT] at hy
       obtain ⟨u, hu, v, hv, hyuv⟩ :=
-        (mem_sup_iff_of_le_normalizer (H := Subgroup.zpowers (a ^ 2)) (K := B)
-          (le_normalizer_of_comm (fun x hx y hy => hcomm x (hzpowA hx) y hy))).mp hy
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := Subgroup.zpowers (a ^ 2)) (P := B)
+          (le_normalizer_of_elementwise_commute (fun x hx y hy => hcomm x (hzpowA hx) y hy))).mp hy
       have huA : u ∈ A := hzpowA hu
       have huPow : u ^ (2 ^ m) = 1 := by
         rw [← hcarda2]
@@ -192,8 +192,8 @@ theorem lemma_3_13 (𝔖 : Sec3Setting G) (hpf : HasProductFusion 𝔖.S₁ 𝔖
       intro y hyR hyT
       have hyAB : y ∈ A ⊔ B := hsup.symm ▸ hyR
       obtain ⟨u, huA, v, hvB, hyuv⟩ :=
-        (mem_sup_iff_of_le_normalizer (H := A) (K := B)
-          (le_normalizer_of_comm hcomm)).mp hyAB
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := A) (P := B)
+          (le_normalizer_of_elementwise_commute hcomm)).mp hyAB
       have huNotSq : u ∉ Subgroup.zpowers (a ^ 2) := by
         intro huSq
         apply hyT

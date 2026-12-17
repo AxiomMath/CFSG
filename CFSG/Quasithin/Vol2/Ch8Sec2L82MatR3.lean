@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatP
 public import CFSG.Quasithin.Vol2.Ch8Sec2L82MatR3S
 public import CFSG.Quasithin.Background.HLUAlt6
 public import CFSG.Quasithin.Background.HLURows
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem pCoreOf_sxP0_le
   have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup ↥(autSub (imgCd sxP0) US) := ι.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(autSub (imgCd sxP0) US), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := a6_noncomm
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨ι a, ι b, fun h => hab (ι.injective (by rw [map_mul, map_mul, h]))⟩
   exact pCoreOf_le_of_index_three imgCd_P0_le_stab hnc hKP hKn hKC hCK
 
@@ -77,7 +79,7 @@ theorem row3_classify
   obtain ⟨e₀, he₀⟩ := code24_std h
   have hV : ∀ v : V, v ^ 2 = 1 := sq_eq_one_of_equiv e₀
   have hVc : Nat.card V = 2 ^ 11 := card_of_equiv e₀
-  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ card_eq_of_isElemAbelian2 hXe
+  have hXc : Nat.card ↥X = 2 ^ 6 := hX ▸ B1.card_elemAbelian hXe
   have hrk : rk V = 11 := by
     unfold rk
     rw [hVc, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
@@ -97,7 +99,7 @@ section Final
 variable
   {V : Type} [CommGroup V] [Finite V] {H X : Subgroup (MulAut V)}
 
-private theorem row3_data
+public theorem row3_data
     (hXN : X ≤ Subgroup.normalizer (H : Set (MulAut V))) (hXe : IsElemAbelian2 X)
     (h : MathieuCode24 H ⊤ ⊥) (hX : rk ↥X = 6) (hfX : rkIdx (fixV X) = 7) :
     ∃ e : V ≃* W11, H.map (congrHom e) = (rhoC11 AutPerm le_rfl).range ∧

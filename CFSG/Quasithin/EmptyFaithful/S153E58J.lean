@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58I
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -70,7 +71,7 @@ theorem abs_case_analysis (iTwo : Input15358Two) (iG93 : Input15358G93)
       rw [hperf] at this
       exact le_bot_iff.1 this
     have hfix := fix_eq_one_of_normal hHirr hKn hK1
-    have hoT : oTwoUpper K = K := oTwoUpper_eq_of_perfect hperf
+    have hoT : oTwoUpper K = K := oTwoUpper_eq_of_perfect_F9 hperf
     have hK5 : ∀ W₀ : Subgroup W, IsIrrOn153 K W₀ → 8 ≤ Nat.card W₀ := fun W₀ h =>
       eight_le_card_of_irr hW' (fun α _ hα f => eq_one_of_perfect_perm hperf α hα f) hfix h
     obtain ⟨hcomm, hdich⟩ := h57 K hKH hK1 hoT hKn hK5

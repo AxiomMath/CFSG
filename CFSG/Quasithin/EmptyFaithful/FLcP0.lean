@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151XA
 public import CFSG.Quasithin.Background.FLcP0Main
 public import CFSG.Quasithin.Background.FLcP0Ker
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,41 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem FLc.le_normalizer_conjClosure {Z H X : Subgroup G}
-    (hZ : X ≤ Subgroup.normalizer (Z : Set G)) (hH : X ≤ Subgroup.normalizer (H : Set G)) :
-    X ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ conjClosure Z H, x * y * x⁻¹ ∈ conjClosure Z H := by
-    intro x hx y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      obtain ⟨h, hh, z, hz, rfl⟩ := hy
-      have h1 : x * h * x⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (hH hx) h).mp hh
-      have h2 : x * z * x⁻¹ ∈ Z := (Subgroup.mem_normalizer_iff.mp (hZ hx) z).mp hz
-      have := mem_conjClosure h1 h2
-      simpa [mul_assoc] using this
-    | one => simp
-    | mul y y' _ _ ihy ihy' => simpa [mul_assoc] using (conjClosure Z H).mul_mem ihy ihy'
-    | inv y _ ih => simpa [mul_assoc] using (conjClosure Z H).inv_mem ih
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key x hx y
-  · intro hy
-    have := key x⁻¹ (X.inv_mem hx) _ hy
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem FLc.le_normalizer_commutator {A B X : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hA' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hx)
-  have hB' := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hx)
-  rw [Subgroup.map_commutator, hA', hB']
 
 theorem nonempty_p0Setup15129 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} {n : ℕ} {W : ℕ → Subgroup G}
     (hc : Ctx15129 T Mc M Z₁ Z₂ V₁ V₂ L) (hF : FlagData15129 T Mc M Z₁ Z₂ V₂ L n W) :
@@ -67,9 +33,9 @@ theorem nonempty_p0Setup15129 {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} {n : �
     have hx' : x ∈ T ⊓ Subgroup.centralizer (Z₂ : Set G) := by rw [← hdiag]; exact hx
     exact Subgroup.centralizer_le_normalizer _ hx'.2
   have hSU : s1516 T Z₁ ≤ Subgroup.normalizer (uOf1527 Z₂ L : Set G) :=
-    FLc.le_normalizer_conjClosure hSZ2 hSN
+    le_normalizer_conjClosure_of_le15129 hSZ2 hSN
   have hSUL : s1516 T Z₁ ≤ Subgroup.normalizer (uLOf1527 Z₂ L : Set G) :=
-    FLc.le_normalizer_commutator hSU hSN
+    H13.A5.le_normalizer_commutator hSU hSN
   obtain ⟨n', hn', hsec⟩ := hc.h28.1
   obtain ⟨α₀, β₀, hLU, hαs, hαk, hβs, hβk, hrel⟩ := FLc.isNaturalSection_data hsec
   have hβi : Function.Injective β₀ := by

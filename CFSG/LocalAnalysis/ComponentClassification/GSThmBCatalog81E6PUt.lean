@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PSp
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -106,7 +107,7 @@ theorem v2_cube_add_one {q : ℕ} (hq : Odd q) :
     zify [this]
     ring
   have hv : multiplicity 2 (q ^ 2 - q + 1) = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hodd
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hodd
   simp only [Nat.padicValNat_def]
   rw [h1, Nat.multiplicity_mul (p := 2) (by omega) (by omega), hv, add_zero]
 
@@ -129,7 +130,7 @@ theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 
     rw [h, zero_mul] at hx
     exact Nat.mul_ne_zero (by positivity) (Nat.mul_ne_zero (Nat.mul_ne_zero h2 h3) h4) hx.symm
   have hvq : multiplicity 2 q = 0 := by
-    simpa only [Nat.padicValNat_def] using v2_odd hq
+    simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd hq
   have hv3 : multiplicity 2 (q ^ 3 + 1) = multiplicity 2 (q + 1) := by
     simpa only [Nat.padicValNat_def] using v2_cube_add_one hq
   have hv4 : multiplicity 2 (q ^ 4 - 1) = multiplicity 2 (q ^ 2 - 1) + 1 := by
@@ -149,7 +150,7 @@ theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 
       rw [hq1, show (4 : ℕ) = 2 * 2 by rfl, Nat.gcd_mul_left,
         Nat.Coprime.gcd_eq_one (Nat.coprime_two_left.mpr ⟨j, rfl⟩)]
     have hvj : multiplicity 2 (2 * j + 1) = 0 := by
-      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+      simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd (x := 2 * j + 1) ⟨j, rfl⟩
     have hv1 : multiplicity 2 (2 * (2 * j) + 1 + 1) = 1 := by
       rw [hq1, Nat.multiplicity_mul (p := 2) (by norm_num) (by omega),
         Nat.multiplicity_self (p := 2) (by norm_num), hvj]
@@ -164,7 +165,7 @@ theorem v2_ordTwistedA_three {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) (h8 : q % 8 
       rw [hq1]
       exact Nat.gcd_mul_right_right _ 4
     have hvj : multiplicity 2 (2 * j + 1) = 0 := by
-      simpa only [Nat.padicValNat_def] using v2_odd (q := 2 * j + 1) ⟨j, rfl⟩
+      simpa only [Nat.padicValNat_def] using padicValNat_two_of_odd (x := 2 * j + 1) ⟨j, rfl⟩
     have hv1 : multiplicity 2 (2 * (4 * j + 1) + 1 + 1) = 2 := by
       rw [hq1, Nat.multiplicity_mul (p := 2) (by norm_num) (by omega), hvj, h4']
     rw [hg, hv1, h4'] at hv

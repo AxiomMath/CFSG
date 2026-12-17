@@ -24,7 +24,7 @@ theorem f4_steinbergExtras_without117 :
     rootGroup_ne_botN (rootOperatorFamily Tag.F4)
       ((mem_adjDatum_rootsN (rootOperatorFamily Tag.F4)).1 hγ)
   two_smul_le γ hγ h2 :=
-    absurd (eq_one_of_isRoot_nsmul_without117
+    absurd (CFSG.LieType.Steinberg.Adjoint.eq_one_of_isRoot_nsmul
       ((mem_adjDatum_rootsN (rootOperatorFamily Tag.F4)).1 h2)) (by norm_num)
   commutator_mem γ hγ δ hδ hlin x hx y hy :=
     f4_commutator_memN hγ hδ hlin hx hy
@@ -51,9 +51,9 @@ theorem f4_steinbergExtras_without117 :
   eq_one_of_mem_normalizer i u hu hn :=
     CFSG.StandardType.F4ExplicitPos.RankOneTorus.eq_one_of_mem_normalizer_f4Datum (K := K) i hu hn
   torus_commute i j h hh h' hh' :=
-    CFSG.StandardType.F4ExplicitPos.RankOneTorus.torus_commute_f4Datum (K := K) hh hh'
+    RankOneTorus.torus_commute (K := K) hh hh'
   torus_iSupIndep :=
-    CFSG.StandardType.F4ExplicitPos.RankOneTorus.torus_iSupIndep_f4Datum (K := K)
+    RankOneTorus.torus_iSupIndep (K := K)
   torus_inf_posPart :=
     eq_bot_iff.2 ((inf_le_inf_left _
       (iSup₂_le fun γ hγ => rootGroup_le_unipN (rootOperatorFamily Tag.F4) htHom hγ.2)).trans

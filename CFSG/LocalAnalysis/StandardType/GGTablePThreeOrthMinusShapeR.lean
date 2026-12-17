@@ -41,11 +41,6 @@ private theorem orthMinusShapeR_ggAutFixedSubgroup_map {X Y : Type*} [Group X] [
     have h := congrArg e.symm hy
     simpa [MulAut.congr_apply] using h
 
-private theorem orthMinusShapeR_congr_symm_congr {X Y : Type*} [Group X] [Group Y]
-    (e : X ≃* Y) (f : MulAut X) : MulAut.congr e.symm (MulAut.congr e f) = f := by
-  ext x
-  simp [MulAut.congr_apply]
-
 private theorem orthMinusShapeR_rdatum_map {X Y : Type} [Group X] [Group Y]
     (e : X ≃* Y) {A : Subgroup (MulAut X)} {δ : MulAut X} {J : Subgroup X}
     (h : RDatum A δ J) :
@@ -54,14 +49,14 @@ private theorem orthMinusShapeR_rdatum_map {X Y : Type} [Group X] [Group Y]
   mem := Subgroup.mem_map_of_mem _ h.mem
   ne_one := fun h1 => h.ne_one ((MulAut.congr e).injective (by rw [h1, map_one]))
   comp := by
-    have h1 := CFSG.StandardType.isComponentOf_map_mulEquiv' e h.comp
+    have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv e h.comp
     rwa [orthMinusShapeR_ggAutFixedSubgroup_map e δ] at h1
   uniq := by
     intro Q hQ
     have hQ' : IsComponentOf (Q.map e.symm.toMonoidHom) (ggAutFixedSubgroup δ) := by
-      have h1 := CFSG.StandardType.isComponentOf_map_mulEquiv' e.symm hQ
+      have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv e.symm hQ
       rw [orthMinusShapeR_ggAutFixedSubgroup_map e.symm (MulAut.congr e δ)] at h1
-      rwa [orthMinusShapeR_congr_symm_congr e δ] at h1
+      rwa [congr_symm_congr e δ] at h1
     have hJ := h.uniq (Q.map e.symm.toMonoidHom) hQ'
     have hmap : (Q.map e.symm.toMonoidHom).map e.toMonoidHom = Q := by
       rw [Subgroup.map_map]
@@ -102,10 +97,6 @@ private theorem orthMinusShapeR_congr_mem_innSet {X Y : Type*} [Group X] [Group 
   simp only [LargeEvenInnSet, Set.mem_range] at h ⊢
   obtain ⟨x, rfl⟩ := h
   exact ⟨e x, by ext y; simp [MulAut.congr_apply, MulAut.conj_apply]⟩
-
-private theorem orthMinusShapeR_ggHasLabel_congr {lab : LargeEvenLabel} {R R' : Type}
-    [Group R] [Group R'] (h : GGHasLabel lab R) (e : R ≃* R') : GGHasLabel lab R' :=
-  CFSG.StandardType.largeEvenRawDatum_mono (fun _ _ _ _ hQ => ⟨e.symm.trans hQ.some⟩) h
 
 private noncomputable def orthMinusShapeR_quotientCenterMapEquiv {X Y : Type*} [Group X] [Group Y]
     (e : X ≃* Y) (K : Subgroup X) :
@@ -174,7 +165,7 @@ theorem orthMinusR_shape
   obtain ⟨lab, hlab2, hlab, hdisj⟩ := orthT_label hK hQ hT hR' hĀI'
   rcases lab with ⟨ltag, lrank, ln⟩
   have hlabJ' : GGHasLabel ⟨ltag, lrank, ln⟩ (J' ⧸ Subgroup.center J') :=
-    orthMinusShapeR_ggHasLabel_congr hlab (orthMinusShapeR_quotientCenterMapEquiv e J')
+    LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hlab (orthMinusShapeR_quotientCenterMapEquiv e J')
   refine ⟨⟨ltag, lrank, ln⟩, hlab2, hlabJ', ?_⟩
   rcases hdisj with hA | htwA | hB | hC | hD
   ·
@@ -194,7 +185,7 @@ theorem orthMinusR_shape
     refine Or.inr (Or.inl ⟨rfl, ?_⟩)
     intro hrank2
     subst hrank2
-    have h1 := orthT_twA2 hK hQ hT hR' hĀI' (r := r) hdim hlab
+    have h1 := orthTTwATwo_aux hK hQ hT hR' hĀI' (r := r) hdim hlab
     exact ⟨orthMinusShapeR_center_map_ne_bot e J' h1.1, h1.2⟩
   ·
     subst hB

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.GlaubOne
 public import CFSG.CGT.PushingUpLit.BHS.GlaubSylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,11 +18,6 @@ local macro "comm_group" : tactic =>
              abel))
 
 namespace Glauberman
-
-theorem isPGroup_two_of_sq_eq_one {Γ : Type*} [Group Γ] {H : Subgroup Γ}
-    (h : ∀ g ∈ H, g ^ 2 = 1) : IsPGroup 2 H := by
-  intro g
-  exact ⟨1, Subtype.ext (by simpa using h (g : Γ) g.2)⟩
 
 variable {V : Type*} [CommGroup V]
 
@@ -44,10 +41,6 @@ theorem card_commV_map_conj (k : MulAut V) (A : Subgroup (MulAut V)) :
   rw [B19.commV_map_conj]
   exact Subgroup.card_map_of_injective (f := k.toMonoidHom) k.injective
 
-theorem apply_mem_commV_of_mem {G : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ G) {x : V}
-    (hx : x ∈ commV G) : g x ∈ commV G :=
-  G6.apply_mem_commV (fun _ hy => G.mul_mem (G.mul_mem hg hy) (G.inv_mem hg)) hx
-
 end Glauberman
 
 variable {V : Type*} [CommGroup V]
@@ -62,7 +55,7 @@ theorem isSylowOf_G (h : GlHyp G M S A) : IsSylowOf 2 S G := by
   · have hTS' : T = S := le_antisymm hTS hST
     rwa [hTS'] at hT
   · exfalso
-    obtain ⟨t, htT, htS⟩ := IsConcreteLE.not_le_iff_exists.1 hTS
+    obtain ⟨t, htT, htS⟩ := not_le_iff_exists_mem_notMem.1 hTS
     have htM : t ∉ M := by
       intro htM
       have hle : T ⊓ M ≤ S := le_of_isSylowOf_of_le h.syl (hT.2.1.to_le inf_le_left)
@@ -81,7 +74,7 @@ theorem isSylowOf_G (h : GlHyp G M S A) : IsSylowOf 2 S G := by
 theorem coreIn_inf_eq_bot (h : GlHyp G M S A) : coreIn G M ⊓ S = ⊥ := by
   have hSyl := h.isSylowOf_G
   have hNG : G ≤ Subgroup.normalizer (coreIn G M : Set (MulAut V)) := le_normalizer_coreIn G M
-  obtain ⟨g, hgG, hgM⟩ := IsConcreteLE.exists_of_lt h.lt
+  obtain ⟨g, hgG, hgM⟩ := exists_mem_notMem_of_lt h.lt
   obtain ⟨x, hxN, hxG, y, hyN, rfl⟩ :=
     exists_mem_normalizer_mul hNG hSyl.1 hSyl.2.1 hSyl.2.2 hgG
   have hxM : x ∉ M := fun hxM => hgM (M.mul_mem hxM (coreIn_le hyN))
@@ -110,7 +103,7 @@ theorem exists_conj_not_mem (h : GlHyp G M S A) {a : MulAut V} (ha : a ∈ A) (h
     simpa using this
   have ha2 : a ^ 2 = 1 := h.el.2 a ha
   have hP : IsPGroup 2 (Subgroup.zpowers a) :=
-    isPGroup_two_of_sq_eq_one fun g hg => by
+    AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq fun g hg => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
       simp [ha2]
@@ -152,7 +145,7 @@ include h
 theorem B_le_G : A.map (MulAut.conj k).toMonoidHom ≤ G := map_conj_le h.hk h.A_le_G
 
 theorem sup_eq : A ⊔ A.map (MulAut.conj k).toMonoidHom = G := by
-  obtain ⟨b, hbB, hbM⟩ := IsConcreteLE.not_le_iff_exists.1 h.hAk
+  obtain ⟨b, hbB, hbM⟩ := not_le_iff_exists_mem_notMem.1 h.hAk
   have hbG : b ∈ G := h.B_le_G hbB
   apply le_antisymm
   · exact sup_le h.A_le_G h.B_le_G
@@ -164,7 +157,7 @@ theorem k_not_mem : k ∉ M := fun hkM =>
 
 theorem fixV_inf_eq_bot :
     fixV A ⊓ fixV (A.map (MulAut.conj k).toMonoidHom) = ⊥ := by
-  rw [← fixV_sup, h.sup_eq, h.fix]
+  rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, h.sup_eq, h.fix]
 
 theorem commV_B_le :
     commV (A.map (MulAut.conj k).toMonoidHom) ≤ fixV (A.map (MulAut.conj k).toMonoidHom) := by
@@ -191,12 +184,12 @@ theorem card_inf_fixV_zpowers_le [Finite V] {a : MulAut V} (ha : a ∈ A) (ha1 :
     rintro v ⟨⟨hvX, hvg⟩, hvA⟩
     have hvA' : v ∈ fixV A := h.quad hvA
     have hvG : v ∈ fixV G := by
-      rw [← hgen, fixV_sup]
+      rw [← hgen, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact ⟨hvA', hvg⟩
     rw [h.fix] at hvG
     exact hvG
   have hYle : Y ⊔ commV A ≤ commV G :=
-    sup_le inf_le_left (G6.commV_mono h.A_le_G)
+    sup_le inf_le_left (H13.Mat.commV_mono_mat h.A_le_G)
   have hcard1 : Nat.card (Y ⊔ commV A : Subgroup V) = Nat.card Y * Nat.card (commV A) := by
     have := card_sup_of_inf_eq_bot hYA
     exact this
@@ -213,8 +206,8 @@ theorem card_inf_fixV_zpowers_le [Finite V] {a : MulAut V} (ha : a ∈ A) (ha1 :
     exact this
   have hmap : (commV G ⊓ fixV (Subgroup.zpowers a)).map x.toMonoidHom ≤ Y := by
     rintro _ ⟨v, ⟨hvX, hva⟩, rfl⟩
-    refine ⟨apply_mem_commV_of_mem hxG hvX, Glauberman.mem_fixV_zpowers.2 ?_⟩
-    have hva' : a v = v := Glauberman.mem_fixV_zpowers.1 hva
+    refine ⟨Quasithin.commV_apply_mem_of_mem hxG hvX, Quasithin.mem_fixV_zpowers_iff_apply.2 ?_⟩
+    have hva' : a v = v := Quasithin.mem_fixV_zpowers_iff_apply.1 hva
     show g' (x v) = x v
     rw [hg', MulAut.mul_apply, MulAut.mul_apply, show x⁻¹ (x v) = v by simp, hva']
   calc Nat.card (commV G ⊓ fixV (Subgroup.zpowers a) : Subgroup V)
@@ -251,7 +244,7 @@ theorem lemma_three [Finite V] :
       have : (y : V) ∈ fixV A ⊓ fixV B := ⟨hF1, hyF₂⟩
       rw [h.fixV_inf_eq_bot] at this
       exact hy1 (Subtype.ext this)
-    let f : A → commV A := fun a => ⟨(a : MulAut V) y * (y : V)⁻¹, G6.mem_commV_of_mem a.2 y⟩
+    let f : A → commV A := fun a => ⟨(a : MulAut V) y * (y : V)⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' a.2 y⟩
     have hf : Function.Injective f := by
       intro a a' haa'
       have h1 : (a : MulAut V) y * (y : V)⁻¹ = (a' : MulAut V) y * (y : V)⁻¹ :=
@@ -268,11 +261,11 @@ theorem lemma_three [Finite V] :
         with hZ
       have hle : commV A ≤ Z := by
         intro v hv
-        refine ⟨G6.commV_mono h.A_le_G hv, Glauberman.mem_fixV_zpowers.2 ?_⟩
+        refine ⟨H13.Mat.commV_mono_mat h.A_le_G hv, Quasithin.mem_fixV_zpowers_iff_apply.2 ?_⟩
         exact h.quad hv _ hcA
       have hcardZ : Nat.card Z ≤ Nat.card (commV A) := h.card_inf_fixV_zpowers_le hcA hc1
       have heq : commV A = Z := Subgroup.eq_of_le_of_card_ge hle hcardZ
-      have hyZ : (y : V) ∈ Z := ⟨hyX, Glauberman.mem_fixV_zpowers.2 hcy⟩
+      have hyZ : (y : V) ∈ Z := ⟨hyX, Quasithin.mem_fixV_zpowers_iff_apply.2 hcy⟩
       rw [← heq] at hyZ
       exact hy_notF₁ (h.quad hyZ)
     exact Nat.card_le_card_of_injective f hf

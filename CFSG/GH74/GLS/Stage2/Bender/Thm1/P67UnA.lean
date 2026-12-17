@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnKey
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67UnAut
 public import CFSG.GH74.GLS.Stage2.OddAut.FixStep
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -122,9 +124,9 @@ variable {Y : Type} [Group Y]
 
 theorem fix_of_commute_conj (hcen : Subgroup.center Y = ⊥) {z : MulAut Y} {g : Y}
     (hzg : MulAut.conj g * z = z * MulAut.conj g) : z g = g := by
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   apply hinj
-  have h1 := mulAut_conj_conj z g
+  have h1 := mul_conj_mul_inv z g
   rw [← h1, ← hzg, mul_assoc, mul_inv_cancel, mul_one]
 
 end CaseA

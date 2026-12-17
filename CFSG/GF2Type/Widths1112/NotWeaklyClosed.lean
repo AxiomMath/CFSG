@@ -33,11 +33,11 @@ theorem exists_conj_mem_QG_of_card [IsSimpleGroup G] (S : Setting G)
     have hMb : Nat.card S.Mbar ≠ 0 := Nat.card_pos.ne'
     have hQ : (2 : ℕ) ^ (1 + 2 * S.width) ≠ 0 := by positivity
     have hG : (Nat.card G).factorization 2 = (Nat.card S.M).factorization 2 := by
-      rw [← S.M.card_mul_index, Nat.factorization_mul hMc hi, Finsupp.add_apply,
+      rw [← S.M.card_mul_index, Nat.factorization_mul hMc hi, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
     have hM : (Nat.card S.M).factorization 2 =
         1 + 2 * S.width + (Nat.card S.Mbar).factorization 2 := by
-      rw [S14.card_M_eq_card_Q_mul, S.card_Q_eq, Nat.factorization_mul hQ hMb, Finsupp.add_apply,
+      rw [S14.card_M_eq_card_Q_mul, S.card_Q_eq, Nat.factorization_mul hQ hMb, add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
     omega
   · omega

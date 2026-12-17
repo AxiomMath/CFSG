@@ -27,12 +27,6 @@ theorem sec8t84g4_map_cent_inf {γ : G} (hγt : γ * t = t * γ) (X : Subgroup G
   rw [Subgroup.map_inf _ _ _ (MulAut.conj γ).injective, hC]
 
 omit [Finite G] in
-theorem sec8t84g4_mem_normalizer_sup {X Y : Subgroup G} {d : G}
-    (hX : d ∈ normalizer (X : Set G)) (hY : d ∈ normalizer (Y : Set G)) :
-    d ∈ normalizer ((X ⊔ Y : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_sup X Y (Subgroup.mem_inf.mpr ⟨hX, hY⟩)
-
-omit [Finite G] in
 theorem sec8t84g4_inf_cent_mul {H : Subgroup G} {a k : G} (h : ∀ x ∈ H, x * k = k * x) :
     H ⊓ centralizer ({a * k} : Set G) = H ⊓ centralizer ({a} : Set G) := by
   ext x

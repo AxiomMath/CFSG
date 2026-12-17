@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.RankThree.Classical.OddQuadraticFrame
 public import CFSG.LocalAnalysis.SectionRank.OddCover.AltForm
 public import CFSG.Assembly.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,13 +27,9 @@ section Reflections
 
 variable {Q : QuadraticForm K V}
 
-theorem reflect_apply_self {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
-  rw [reflect_apply hv, polar_self_eq_two_mul, mul_div_cancel_right₀ _ hv]
-  module
-
 theorem reflect_apply_smul_self {v : V} (hv : Q v ≠ 0) (c : K) :
     reflect Q v (c • v) = -(c • v) := by
-  rw [map_smul, reflect_apply_self hv, smul_neg]
+  rw [map_smul, ComponentClassification.HarrisLit.Hin.reflect_self_eq hv, smul_neg]
 
 theorem reflect_sub_apply (h2 : (2 : K) ≠ 0) {u v : V} (hu : Q u = 1) (hv : Q v = 1)
     (huv : polar Q u v = 0) :
@@ -45,24 +42,16 @@ theorem reflect_sub_apply (h2 : (2 : K) ≠ 0) {u v : V} (hu : Q u = 1) (hv : Q 
     norm_num
   have hQ0 : Q (u - v) ≠ 0 := by rw [hQ]; exact h2
   have hpu : polar Q (u - v) u = 2 := by
-    rw [polar_sub_left, polar_self_eq_two_mul, hu, hvu]
+    rw [polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hu, hvu]
     ring
   have hpv : polar Q (u - v) v = -2 := by
-    rw [polar_sub_left, polar_self_eq_two_mul, hv, huv]
+    rw [polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hv, huv]
     ring
   refine ⟨?_, ?_⟩
   · rw [reflect_apply hQ0, hpu, hQ, div_self h2, one_smul]
     abel
   · rw [reflect_apply hQ0, hpv, hQ, neg_div, div_self h2, neg_smul, one_smul, sub_neg_eq_add]
     abel
-
-theorem commutatorElement_eichler {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {e u : V} (hge : g e = e)
-    (hu : polar Q e u = 0) : ⁅g, eichler Q e u⁆ = eichler Q e (g u - u) := by
-  have hgu : polar Q e (g u) = 0 := by rw [← hge, polar_map_of_mem hg, hu]
-  have hnu : polar Q e (-u) = 0 := by rw [polar_neg_right, hu, neg_zero]
-  rw [commutatorElement_def, eichler_conj hg, hge, eichler_inv hu, eichler_mul hgu hnu,
-    sub_eq_add_neg]
 
 theorem reflect_hyperbolic {e h : V} (he : Q e = 0) (hh : Q h = 0) (heh : polar Q e h = 1)
     {c : K} (hc : c ≠ 0) :
@@ -124,7 +113,7 @@ theorem exists_mem_orthDerived_double_sign (h2 : (2 : K) ≠ 0) {u v : V} (hu : 
   have hb : b ∈ TauCeti.QuadraticMap.orthogonalGroup Q := reflect_mem_orthogonalGroup Q _
   have hvu : polar Q v u = 0 := by rw [polar_comm, huv]
   have hav : a v = v := reflect_apply_of_polar_eq_zero huv
-  have hau : a u = -u := reflect_apply_self hu0
+  have hau : a u = -u := ComponentClassification.HarrisLit.Hin.reflect_self_eq hu0
   refine ⟨⁅a, b⁆, Subgroup.commutator_mem_commutator ha hb, ?_, ?_, fun x hx1 hx2 => ?_⟩
   · rw [commutatorElement_def, mul_apply_eq_comp, mul_apply_eq_comp,
       mul_apply_eq_comp, reflect_inv, reflect_inv]
@@ -252,9 +241,9 @@ theorem orthogonal_isotropic_line_unipotent_core {p f : ℕ} (hp : p.Prime) (hp3
       reflect_apply_of_polar_eq_zero (by rw [polar_comm]; exact hDe _ (hvD i))
     have hu : polar Q e (-(c / 2) • v i) = 0 := by
       rw [polar_smul_right_eq, hDe _ (hvD i), mul_zero]
-    have hcomm := commutatorElement_eichler hsO hse hu
+    have hcomm := ClassicalGroups.Orthogonal.commutatorElement_eichler hsO hse hu
     have hcv : reflect Q (v i) (-(c / 2) • v i) - -(c / 2) • v i = c • v i := by
-      rw [map_smul, reflect_apply_self (hv0 i)]
+      rw [map_smul, ComponentClassification.HarrisLit.Hin.reflect_self_eq (hv0 i)]
       have : c / 2 + c / 2 = c := by field_simp; ring
       calc -(c / 2) • -v i - -(c / 2) • v i = (c / 2 + c / 2) • v i := by module
         _ = c • v i := by rw [this]
@@ -500,3 +489,18 @@ theorem orthogonal_isotropic_line_unipotent_central_preimage_abelian {p f : ℕ}
   orthogonal_isotropic_line_unipotent_core hp hp3 hf hK Q he hh heh hDe hDh hDreg hd hd4
 
 end CFSG.RankThree.Classical2
+
+end
+
+namespace CFSG.StandardType.OmMv
+open Module
+open CFSG.RankThree.Classical2 (orthDerived)
+variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V]
+
+public theorem orthDerived_le_O (Q : QuadraticForm K V) :
+    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
+  refine Subgroup.commutator_le.mpr fun g hg h hh => ?_
+  rw [commutatorElement_def]
+  exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
+
+end CFSG.StandardType.OmMv

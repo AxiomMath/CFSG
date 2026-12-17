@@ -125,7 +125,7 @@ theorem index_fixV_zpowers_eq_card_cmt (x : MulAut W) :
     (fixV (Subgroup.zpowers x)).index = Nat.card (cmt x ⊤) := by
   have hker : (dsp x).ker = fixV (Subgroup.zpowers x) := by
     ext w
-    rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     show x w * w⁻¹ = 1 ↔ x w = w
     exact mul_inv_eq_one
   rw [← hker, Subgroup.index_ker, cmt, ← MonoidHom.range_eq_map]

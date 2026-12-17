@@ -6,6 +6,8 @@ public import CFSG.LieType.ChevTwo.OrthogonalOddCentBlocks
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.ArfFpf
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -160,7 +162,7 @@ theorem cs_restrict_eq_two {W : Submodule (ZMod 2) V} (hW : finrank (ZMod 2) W =
       simp only [QuadraticMap.restrict_apply, hu1, ite_true]
       decide
     · have hq0 : q.restrict W y = 0 := by
-        rcases CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.zmod_two_cases
+        rcases zmod2_cases
           (q.restrict W y) with h | h
         · exact h
         · exact absurd (Subtype.ext (huniq y y.2 h)) hy

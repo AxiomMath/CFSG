@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeArr
 public import CFSG.Sporadic.HeldB.CertPChainData
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverCertInputs
 public import CFSG.Certificates.CosetTableShort
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -14,6 +13,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.Foundations.Catalog
 
 public section
 

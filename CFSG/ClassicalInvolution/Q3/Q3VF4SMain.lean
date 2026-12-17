@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VF4SChain
 public import CFSG.ClassicalInvolution.Q3.Q3WASTInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -61,12 +64,12 @@ theorem exists_partner_f4 (hrow : F4Row3) (hpart : F4PartnerFact3) (hP : Q3TC.Pr
     have h2 : z₃ = z₀⁻¹ := eq_inv_of_mul_eq_one_right h1'
     rw [h2, inv_eq_of_mul_eq_one_right hz2]
   have hxc : ¬ ({z₀ * z₃} : Set G) ⊆ Subgroup.center G :=
-    CoreAssembly.singleton_not_subset_center hnab hxne
+    not_subset_center_of_ne_one hnab hxne
   obtain ⟨ι, hι, ⟨D⟩⟩ := hR.ih {z₀ * z₃} hxc
   have hKx : Kf 0 ∈ centralizingMembers Ω {z₀ * z₃} :=
-    ⟨hK.mem 0, le_centralizer_mul_of_le3 (isSubnormal_le hz₀.subnormal)
+    ⟨hK.mem 0, le_centralizer_mul_of_le (Open.IsSubnormal.le hz₀.subnormal)
       (le_centralizer_of_commutes3 hKK₃ hz₃.mem)⟩
-  obtain ⟨i₁, hKi⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨Kf 0, hKx, rfl⟩)
+  obtain ⟨i₁, hKi⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨Kf 0, hKx, rfl⟩)
   have hall : ∀ N' ∈ centralizingMembers Ω {z₀ * z₃, z₀},
       locImg Ω (z₀ * z₃) N' ≤ (D.hom i₁).range := fun N' hN' =>
     linked_le_range3 hΩ hex hP1x hO3x D (hlinkV N' hN') hKi
@@ -152,7 +155,7 @@ theorem chainPiece3F4_based (hrow : F4Row3) (hpart : F4PartnerFact3)
     (h0.lab 2).trans (congrArg Kf e03)
   have htz : t * z₀ * t⁻¹ = z₀ := by
     obtain ⟨W, hW⟩ := hW₁
-    have hzt : z₀ * t = t * z₀ := Gaps.standardPair_involutions_commute Q3Z.gf3_two_ne_zero hW
+    have hzt : z₀ * t = t * z₀ := Gaps.standardPair_involutions_commute two_ne_zero_gf3 hW
       hz₀.mem ht.mem hz₀.orderOf_eq_two ht.orderOf_eq_two
     rw [mul_inv_eq_iff_eq_mul]
     exact hzt.symm

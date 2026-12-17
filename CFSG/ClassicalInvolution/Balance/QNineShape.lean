@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.QNineLocal
 public import CFSG.ClassicalInvolution.RouteD.TypeCLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,8 +32,8 @@ theorem exists_linearBlockStandardPair_rootSL2_map {n : ℕ} (hn : 3 ≤ n) {X :
             WeakCT.blockSL F n 2 0 (by omega) := WeakCT.blockSL_comp h3 (by omega)
         rw [WeakCT.B12, rootSL2, ← Subgroup.map_map, MonoidHom.map_range, e]
   refine ⟨(WeakCT.B23 F).map θ, θ.range, θ, 1, rfl, hker, Or.inl ⟨?_, ?_⟩⟩
-  · rw [SymplecticPairs.map_conj_one, hθ]
-  · rw [SymplecticPairs.map_conj_one]
+  · rw [conjg_one, hθ]
+  · rw [conjg_one]
 
 end Linear
 
@@ -56,7 +57,7 @@ theorem symplecticLongBlockImage_planeGroup_map {F : Type} [Field F] {m : ℕ} (
     (spEmbed (pairMap i j) (pairMap_injective hij)), fun x hx => ?_, ?_⟩
   · have h1 : g * spEmbed (pairMap i j) (pairMap_injective hij) x * g⁻¹ ∈
         Subgroup.center (CFSG.Assembly.LowTwoRank.StatedSp m F) := hψ hx
-    have h2 := mem_center_of_conj_mem_center h1
+    have h2 := mem_center_of_conj h1
     rw [Subgroup.mem_center_iff]
     intro y
     apply spEmbed_injective (pairMap_injective hij)
@@ -83,7 +84,7 @@ theorem exists_member_leviBlockImage_of_psl (D : LieSystemData p f (locQuot Ω x
   obtain ⟨g, rfl⟩ := (mem_longRootSet_iff hk2).mp (fundamentalSubgroups_psl_subset hk2 hR')
   rw [hLR, hRR', Subgroup.map_map]
   obtain ⟨V, W, hVW⟩ := exists_linearBlockStandardPair_rootSL2_map (by omega : 3 ≤ k + 1)
-    (ψ.comp (MulAut.conj g).toMonoidHom) (WeakCT.ker_comp_mulEquiv_le_center hker _)
+    (ψ.comp (MulAut.conj g).toMonoidHom) (Phan.ker_comp_mulEquiv_le_center hker _)
   exact Or.inl ⟨V, W, hVW⟩
 
 theorem exists_member_leviBlockImage_of_psp (D : LieSystemData p f (locQuot Ω x) (locFamily Ω x))

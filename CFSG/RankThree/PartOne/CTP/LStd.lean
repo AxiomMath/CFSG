@@ -48,3 +48,39 @@ structure LFam (L B : Subgroup G) (f₀ : ℕ) (b : G) (K : Subgroup G) where
           Nonempty (LFam L (E ⊓ L) f₀ b K)
 
 end CFSG.RankThree.PartOne.CTP
+
+end
+
+namespace CFSG.RankThree.PartOne.LSTD
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.CTP
+
+public theorem four_ne_e3 : ∀ x : Fin 3, (4 : Fin 5) ≠ e3 x := by decide
+
+end CFSG.RankThree.PartOne.LSTD
+
+namespace CFSG.RankThree.PartOne.LSTD
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.CTP
+
+public theorem three_ne_e3 : ∀ x : Fin 3, (3 : Fin 5) ≠ e3 x := by decide
+
+end CFSG.RankThree.PartOne.LSTD
+
+namespace CFSG.RankThree.PartOne.CTP
+open CFSG
+open CFSG.RankThree.PartOne
+open CFSG.RankThree
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e3_ne {x y : Fin 3} (h : x ≠ y) : e3 x ≠ e3 y := fun h' => by
+  apply h
+  have := congrArg Fin.val h'
+  simp [e3] at this
+  exact Fin.ext this
+
+end CFSG.RankThree.PartOne.CTP

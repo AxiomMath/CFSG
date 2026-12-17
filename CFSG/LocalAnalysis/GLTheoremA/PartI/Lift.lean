@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_normalizer_inf_lift {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA h) (hB h)
 
 private theorem card_eq_pow_mul_of_pow_mem {p : ℕ} (hp : p.Prime) {O X : Subgroup G}
     (hOX : O ≤ X) (hXN : X ≤ Subgroup.normalizer (O : Set G))
@@ -56,7 +49,7 @@ theorem exists_pGroup_lift {p : ℕ} (hp : p.Prime) {O E' D N : Subgroup G}
   have hN₂O : N₂ ≤ Subgroup.normalizer (O : Set G) := hN₂N.trans hNO
   have hDN₂ : D ≤ Subgroup.normalizer (N₂ : Set G) := fun d hd => by
     rw [hN₂]
-    exact mem_normalizer_inf_lift (hDN hd) (hDE hd)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDN hd) (hDE hd)
   have hsup : N₂ ⊔ O = E' := by
     refine le_antisymm (sup_le hN₂E hOE) ?_
     intro e he
@@ -100,7 +93,7 @@ theorem exists_pGroup_lift {p : ℕ} (hp : p.Prime) {O E' D N : Subgroup G}
     exact (Subgroup.index_mul_card _).symm
   have hPnd : ¬ p ∣ (P : Subgroup H).index := Sylow.not_dvd_index P
   have hPgN : Pg ≤ Subgroup.normalizer (N₂ : Set G) := hPgH.trans hHN
-  have hid := card_sup_mul_card_inf_of_le_normalizer hPgN
+  have hid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPgN
   obtain ⟨t, ht⟩ := Subgroup.card_dvd_of_le (inf_le_left : N₂ ⊓ Pg ≤ N₂)
   have hWpos : 0 < Nat.card (N₂ ⊓ Pg : Subgroup G) := Nat.card_pos
   have hqpos : 0 < Nat.card Pg := Nat.card_pos
@@ -130,7 +123,7 @@ theorem exists_pGroup_lift {p : ℕ} (hp : p.Prime) {O E' D N : Subgroup G}
   have hOpos : 0 < Nat.card O := Nat.card_pos
   have hmpos : 0 < Nat.card (O ⊓ N₂ : Subgroup G) := Nat.card_pos
   have hm : Nat.card N₂ = Nat.card (O ⊓ N₂ : Subgroup G) * p ^ j := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hN₂O
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN₂O
     rw [hOsup, hj] at h
     apply Nat.eq_of_mul_eq_mul_left hOpos
     rw [← h]
@@ -157,7 +150,7 @@ theorem exists_pGroup_lift {p : ℕ} (hp : p.Prime) {O E' D N : Subgroup G}
     ?_, ?_⟩
   · intro d hd
     have hdPg : d ∈ Pg := hDPg hd
-    exact mem_normalizer_inf_lift (hDN₂ hd) (Subgroup.le_normalizer hdPg)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDN₂ hd) (Subgroup.le_normalizer hdPg)
   · refine le_antisymm (sup_le (inf_le_left.trans hN₂E) hOE) ?_
     rw [← hsup]
     exact sup_le hN₂sub le_sup_right

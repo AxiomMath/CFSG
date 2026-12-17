@@ -7,6 +7,8 @@ public import CFSG.LieType.SeitzGeneration.InnerLinearThreeAb
 public import CFSG.LieType.SeitzGeneration.InnerUnitaryThree
 public import CFSG.LieType.SeitzGeneration.UnitaryNonsplit
 public import CFSG.LieType.SeitzGeneration.OrthExLift
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,28 +22,6 @@ open CFSG.Open CFSG.AGLEmbeddingD2
 
 section Arith
 
-theorem prime_eq_three_or_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have h2 := hp.two_le
-  rcases (by omega : p = 3 ∨ p = 4 ∨ 5 ≤ p) with h | h | h
-  · exact Or.inl h
-  · subst h
-    exact absurd hp (by norm_num)
-  · exact Or.inr h
-
-theorem primePower_card_two {q : TauCeti.PrimePower} (h : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hp2 : q.p = 2 := by
-    have h1 : q.p ∣ q.p ^ q.exponent := dvd_pow_self q.p q.exponent_pos.ne'
-    rw [← TauCeti.PrimePower.card_def, h] at h1
-    exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h1
-  refine ⟨hp2, ?_⟩
-  have h1 : 2 ^ q.exponent = 2 ^ 1 := by
-    have h2 := h
-    rw [TauCeti.PrimePower.card_def, hp2] at h2
-    rw [h2]
-    norm_num
-  exact Nat.pow_right_injective (le_refl 2) h1
-
 theorem isD2SeitzException_unitary_four {q : TauCeti.PrimePower} (h : q.card = 2) :
     IsD2SeitzException 3 (.twistedA 3 q) :=
   Or.inl ⟨rfl, Or.inr (Or.inr (Or.inl ⟨q, (primePower_card_two h).1, (primePower_card_two h).2,
@@ -53,7 +33,7 @@ section InnerEx
 
 theorem innerEx_linear : InnerExFor fun d => IsLinearIndex d.1 := by
   rintro ⟨d, hv⟩ ⟨m, q, rfl⟩ p hp hp2 hpd hex ⟨E, hEa, hc, hinner⟩
-  rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · refine ⟨E, hEa, hc, hinner, ?_⟩
     by_cases hlift : CentralPrimeFree 3 (.A m q)
     · exact seitzInnerLinearThreeAb ⟨.A m q, hv⟩ 3 hp hp2 hpd hex E hEa hc
@@ -75,7 +55,7 @@ theorem innerEx_unitary (hU3 : SeitzInnerUnitaryThreeNonab) :
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hm2 : 2 ≤ m := hrange.1
-  rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · by_cases hq2 : q.card = 2
     · rcases eq_or_ne m 3 with rfl | hm3
       · exact absurd (isD2SeitzException_unitary_four hq2) hex
@@ -116,7 +96,7 @@ theorem innerEx_symplectic : InnerExFor fun d => IsSymplecticIndex d.1 := by
       rcases hsp with h | h
       · exact absurd h hB2
       · exact h
-    rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
     · exact innerEx_symplecticHigh_three ⟨d, hv⟩ hhigh 3 rfl hpd hex ⟨E, hEa, hc, hinner⟩
     · exact ⟨E, hEa, hc, hinner, seitzInnerSymplectic ⟨d, hv⟩ p hp hp2 hpd hex E hEa hc
         ⟨hinner, hp5, hsp⟩⟩
@@ -138,7 +118,7 @@ section InnerLow
 theorem seitzInnerLow_linear :
     SeitzPlanes fun d p E => InnerPlane d p E ∧ RankLE2 p (Cat d) ∧ IsLinearIndex d.1 := by
   rintro ⟨d, hv⟩ p hp hp2 hpd hex E hEa hc ⟨hinner, hrk, ⟨m, q, rfl⟩⟩
-  rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · by_cases hlift : CentralPrimeFree 3 (.A m q)
     · exact seitzInnerLinearThreeAb ⟨.A m q, hv⟩ 3 hp hp2 hpd hex E hEa hc
         ⟨hinner, rfl, ⟨m, q, rfl⟩, hlift⟩
@@ -159,7 +139,7 @@ theorem seitzInnerLow_unitary (hU3 : SeitzInnerUnitaryThreeNonab) :
   have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
     ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hm2 : 2 ≤ m := hrange.1
-  rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · by_cases hq2 : q.card = 2
     · rcases eq_or_ne m 3 with rfl | hm3
       · exact absurd (isD2SeitzException_unitary_four hq2) hex
@@ -195,7 +175,7 @@ theorem seitzInnerLow_symplectic :
       rcases hsp with h | h
       · exact absurd h hB2
       · exact h
-    rcases prime_eq_three_or_five_le hp hp2 with rfl | hp5
+    rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
     · exact absurd hrk (not_rankLE2_symplecticHigh_three ⟨d, hv⟩ hhigh 3 rfl hpd)
     · exact seitzInnerSymplectic ⟨d, hv⟩ p hp hp2 hpd hex E hEa hc ⟨hinner, hp5, hsp⟩
 

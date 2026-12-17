@@ -146,7 +146,7 @@ theorem recipe_inn_index [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 
       (MulAut.conj : TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)).range
   · rw [inf_eq_left.2 hYN]
     omega
-  · obtain ⟨y₂, hy₂, hy₂n⟩ := IsConcreteLE.not_le_iff_exists.1 hYN
+  · obtain ⟨y₂, hy₂, hy₂n⟩ := not_le_iff_exists_mem_notMem.1 hYN
     exact card_le_three_mul_inf hy₂ (TwE6Delta.pow_three_mem_inn hn hK (hYI hy₂))
       (fun y hy => recipe_cyc hn hK (hYI hy) (hYI hy₂) hy₂n)
 

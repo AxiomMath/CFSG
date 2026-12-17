@@ -66,7 +66,7 @@ private theorem map_ker_coordD4_le_largeEvenLayer (h2 : (2 : K) = 0) (hK : Nat.c
     rw [← ha, ← map_inv, ← map_mul, ← map_mul] at h
     exact Subgroup.mem_centralizer_singleton_iff.2
       (mul_inv_eq_iff_eq_mul.1 (E6Node.liftConj_injective _ h)).symm
-  have hQE := le_largeEvenLayer ⟨hQC, CFSG.Assembly.IsSubnormal.step hQC
+  have hQE := StandardType.ggLe_layer ⟨hQC, CFSG.Assembly.IsSubnormal.step hQC
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hQC).2 (E6Node.centralizer_le_normalizer_comap
       (E6Node.nD4_mem _) ha (toralCentralizer_le_normalizer_rootSpan _)))
     (CFSG.Assembly.IsSubnormal.refl _), E6Node.isQuasisimple_comap_liftConj_nD4 hK hx hl⟩

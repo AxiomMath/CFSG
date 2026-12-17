@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122ACore
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.CharTwoLocal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,12 +15,6 @@ open scoped commutatorElement
 section Fixed
 
 variable {X : Type*} [Group X]
-
-theorem exists_fixed_elt' {p : ℕ} (hp : p.Prime) {N : Subgroup X} [Finite N]
-    (hpN : p ∣ Nat.card N) {z : X} (hz : orderOf z = p)
-    (hzN : z ∈ Subgroup.normalizer (N : Set X)) :
-    ∃ u ∈ N, orderOf u = p ∧ z * u = u * z :=
-  Vol2Native.L122A.exists_fixed_elt hp hpN hz hzN
 
 theorem exists_fixed_pair_aux {K : Subgroup X} [Finite K] {a b : X} (hab : a * b = b * a)
     (haN : a ∈ Subgroup.normalizer (K : Set X)) :
@@ -53,7 +48,7 @@ theorem exists_fixed_pair {K : Subgroup X} [Finite K] (hK : 3 ∣ Nat.card K) {a
     (ha : orderOf a = 3) (hb : orderOf b = 3) (hab : a * b = b * a)
     (haN : a ∈ Subgroup.normalizer (K : Set X)) (hbN : b ∈ Subgroup.normalizer (K : Set X)) :
     ∃ c ∈ K, orderOf c = 3 ∧ c * a = a * c ∧ c * b = b * c := by
-  obtain ⟨c₀, hc₀K, hc₀, hc₀b⟩ := exists_fixed_elt' Nat.prime_three hK hb hbN
+  obtain ⟨c₀, hc₀K, hc₀, hc₀b⟩ := Vol2Native.L122A.exists_fixed_elt Nat.prime_three hK hb hbN
   have hCfin : Finite ↥(K ⊓ Subgroup.centralizer ({b} : Set X)) :=
     Finite.of_injective
       (Subgroup.inclusion (inf_le_left : (K ⊓ Subgroup.centralizer ({b} : Set X)) ≤ K))
@@ -66,7 +61,7 @@ theorem exists_fixed_pair {K : Subgroup X} [Finite K] (hK : 3 ∣ Nat.card K) {a
     rw [← h1]
     exact orderOf_dvd_natCard _
   obtain ⟨c, hcC, hc, hca⟩ :=
-    exists_fixed_elt' Nat.prime_three h3C ha (exists_fixed_pair_aux hab haN)
+    Vol2Native.L122A.exists_fixed_elt Nat.prime_three h3C ha (exists_fixed_pair_aux hab haN)
   exact ⟨c, hcC.1, hc, hca.symm, (Subgroup.mem_centralizer_singleton_iff.1 hcC.2)⟩
 
 end Fixed
@@ -128,16 +123,6 @@ theorem le_centralizer_sSup_diff {K : Subgroup X} (hK : K ∈ Cs)
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   exact hcomm K hK K' hK'.1 (fun h => hK'.2 h.symm) h hh k' hk'
-
-omit [Finite X] in
-theorem sSup_eq_sup_diff {K : Subgroup X} (hK : K ∈ Cs) : sSup Cs = K ⊔ sSup (Cs \ {K}) := by
-  have hCs : Cs = insert K (Cs \ {K}) := by
-    ext s
-    by_cases hs : s = K
-    · subst hs; simp [hK]
-    · simp [hs]
-  calc sSup Cs = sSup (insert K (Cs \ {K})) := congrArg sSup hCs
-    _ = K ⊔ sSup (Cs \ {K}) := sSup_insert
 
 omit [Finite X] in
 theorem exists_mul_of_mem_sSup {K : Subgroup X} (hK : K ∈ Cs)

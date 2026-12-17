@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaRegular
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageCases
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOBlock
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_fixComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[K]
   have : Fintype (Subgroup.zpowers d) := Fintype.ofFinite _
   have hB : (Fintype.card (Subgroup.zpowers d) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hdp))
   have hBO : Subgroup.zpowers d ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.zpowers_le.mpr hdO
@@ -48,7 +50,7 @@ theorem exists_fixComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[K]
       exact zpow_apply_eq_self h k
   have hker : fixSp (Subgroup.zpowers d) = LinearMap.ker ((d : V →ₗ[K] V) - LinearMap.id) := by
     ext v
-    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
   have h6' : 6 ≤ finrank K (fixSp (Subgroup.zpowers d)) := by rw [hker]; exact h6
   have hcent : ∀ c : V ≃ₗ[K] V, c * d = d * c →
@@ -79,7 +81,7 @@ theorem exists_fixComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[K]
     exact (Subgroup.mem_centralizer_iff.mp h1 d (Subgroup.mem_zpowers d)).symm
   · intro c hcO hcd g hg
     exact conj_mem_map_extFix hB hBO
-      (fun u hu s hs => LayerPDiv.conj_mem_commutator_self O₀ hu hs) ⟨hcent c hcd, hcO⟩ hg
+      (fun u hu s hs => layer_conj_mem O₀ hu hs) ⟨hcent c hcd, hcO⟩ hg
   · intro z hzO hzd hzL v hv
     have hzC : z ∈ Subgroup.centralizer (Subgroup.zpowers d : Set (V ≃ₗ[K] V)) ⊓
         TauCeti.QuadraticMap.orthogonalGroup Q := ⟨hcent z hzd, hzO⟩
@@ -108,7 +110,7 @@ theorem exists_fix_quad_ne_zero (hQ : (polarBilin Q).Nondegenerate) {d : V ≃�
   have : Fintype (Subgroup.zpowers d) := Fintype.ofFinite _
   have hB : (Fintype.card (Subgroup.zpowers d) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hdp))
   have hBO : Subgroup.zpowers d ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.zpowers_le.mpr hdO
@@ -122,7 +124,7 @@ theorem exists_fix_quad_ne_zero (hQ : (polarBilin Q).Nondegenerate) {d : V ≃�
       exact zpow_apply_eq_self h k
   have hker : fixSp (Subgroup.zpowers d) = LinearMap.ker ((d : V →ₗ[K] V) - LinearMap.id) := by
     ext v
-    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
   set R := Q.restrict (fixSp (Subgroup.zpowers d)) with hRdef
   have hR : (polarBilin R).Nondegenerate :=
@@ -158,7 +160,7 @@ theorem exists_splitComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[
   have : Fintype (Subgroup.zpowers d) := Fintype.ofFinite _
   have hB : (Fintype.card (Subgroup.zpowers d) : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zpowers]
-    exact natCast_card_ne_zero_of_odd
+    exact cast_ne_zero_of_odd
       (Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hdp))
   have hBO : Subgroup.zpowers d ≤ TauCeti.QuadraticMap.orthogonalGroup Q :=
     Subgroup.zpowers_le.mpr hdO
@@ -172,7 +174,7 @@ theorem exists_splitComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[
       exact zpow_apply_eq_self h k
   have hker : fixSp (Subgroup.zpowers d) = LinearMap.ker ((d : V →ₗ[K] V) - LinearMap.id) := by
     ext v
-    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hfix, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
   have hcent : ∀ c : V ≃ₗ[K] V, c * d = d * c →
       c ∈ Subgroup.centralizer (Subgroup.zpowers d : Set (V ≃ₗ[K] V)) := by
@@ -239,7 +241,7 @@ theorem exists_splitComponent (hQ : (polarBilin Q).Nondegenerate) {d : V ≃ₗ[
     exact (Subgroup.mem_centralizer_iff.mp h1 d (Subgroup.mem_zpowers d)).symm
   · intro c hcO hcd g hg
     exact conj_mem_map_extFix hB hBO
-      (fun u hu s hs => LayerPDiv.conj_mem_commutator_self
+      (fun u hu s hs => layer_conj_mem
         (TauCeti.QuadraticMap.orthogonalGroup R) hu hs) ⟨hcent c hcd, hcO⟩ hg
 
 end WitOmNs

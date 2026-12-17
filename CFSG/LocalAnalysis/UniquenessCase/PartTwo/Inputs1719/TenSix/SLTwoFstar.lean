@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsSevenSevenC
 import CFSG.Quasithin.Background.RonanE42Small
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowFstarLift
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,28 +21,6 @@ private theorem actOnSub_comp_le {W : Type} [CommGroup W] {A Y : Subgroup (MulAu
       actOnSub (W := W) (A := A) (K := I) hAI a := by
   rfl
 
-private theorem conj_mem_map_center {G : Type*} [Group G] {L : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (L : Set G)) {c : G}
-    (hc : c ∈ (Subgroup.center ↥L).map L.subtype) :
-    y * c * y⁻¹ ∈ (Subgroup.center ↥L).map L.subtype := by
-  obtain ⟨cL, hcL, rfl⟩ := Subgroup.mem_map.mp hc
-  have hconj : y * (cL : G) * y⁻¹ ∈ L :=
-    (Subgroup.mem_normalizer_iff.mp hy (cL : G)).mp cL.2
-  refine Subgroup.mem_map.mpr ⟨⟨y * (cL : G) * y⁻¹, hconj⟩, ?_, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro l
-  apply Subtype.ext
-  change (l : G) * (y * (cL : G) * y⁻¹) = (y * (cL : G) * y⁻¹) * (l : G)
-  have hyl : y⁻¹ * (l : G) * y ∈ L := by
-    simpa using (Subgroup.mem_normalizer_iff.mp
-      ((Subgroup.normalizer (L : Set G)).inv_mem hy) (l : G)).mp l.2
-  have hcomm : (y⁻¹ * (l : G) * y) * (cL : G) = (cL : G) * (y⁻¹ * (l : G) * y) :=
-    congrArg Subtype.val (Subgroup.mem_center_iff.mp hcL ⟨_, hyl⟩)
-  calc (l : G) * (y * (cL : G) * y⁻¹)
-      = y * ((y⁻¹ * (l : G) * y) * (cL : G)) * y⁻¹ := by group
-    _ = y * ((cL : G) * (y⁻¹ * (l : G) * y)) * y⁻¹ := by rw [hcomm]
-    _ = (y * (cL : G) * y⁻¹) * (l : G) := by group
-
 private theorem le_normalizer_map_center {G : Type*} [Group G] {L Y : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (L : Set G)) {P : Subgroup G}
     (hP : P = (Subgroup.center ↥L).map L.subtype) :
@@ -56,7 +35,7 @@ private theorem le_normalizer_map_center {G : Type*} [Group G] {L Y : Subgroup G
     exact conj_mem_map_center (hY hy) (Subgroup.mem_map.mpr ⟨c, hc, rfl⟩)
   · intro hp
     obtain ⟨c, hc, hcval⟩ := Subgroup.mem_map.mp hp
-    have hmem := conj_mem_map_center (L := L) (y := y⁻¹) (Subgroup.inv_mem _ (hY hy))
+    have hmem := conj_mem_map_center (Q := L) (g := y⁻¹) (Subgroup.inv_mem _ (hY hy))
       (Subgroup.mem_map.mpr ⟨c, hc, rfl⟩)
     rw [hcval] at hmem
     rwa [show y⁻¹ * (y * p * y⁻¹) * (y⁻¹)⁻¹ = p by group] at hmem
@@ -75,7 +54,7 @@ theorem aParam_le_of_fstar_sl2
   let zL : ↥L := e.symm (-1)
   let z : MulAut W := zL
   have hcenterL : Subgroup.center ↥L = Subgroup.zpowers zL :=
-    CFSG.Monster.Spin.center_eq_zpowers_of_mulEquiv e.symm
+    center_eq_zpowers_of_mulEquiv e.symm
       (CFSG.ClassicalInvolution.QuaternionStructure.center_specialLinearGroup_two_eq_zpowers hF2)
   have hzLc : zL ∈ Subgroup.center ↥L := by
     rw [hcenterL]
@@ -320,7 +299,7 @@ theorem aParam_le_of_fstar_sl2
         exact Nat.le_of_dvd (by norm_num) h
       have hcard_eq : Nat.card (A.subgroupOf Y) = Nat.card A :=
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA.1).toEquiv
-      have hA2 : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+      have hA2 : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
       have hcardA : Nat.card A = 2 ^ E3.mQuot A ⊥ := by
         rw [← Subgroup.relIndex_bot_left (H := A), E3.relIndex_eq_two_pow hA2 ⊥]
       have hm : 2 ≤ E3.mQuot A ⊥ := hk.trans (E3.le_mQuot_bot_of_mem_aSet hA)

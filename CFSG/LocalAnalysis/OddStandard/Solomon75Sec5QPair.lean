@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QFive
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4Normal
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5QH0
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -274,7 +275,7 @@ theorem twoElts_of_ge_six (h : PairCtx X n z s A A' M M')
   refine key _ (h.mem_Rbar_iff.2 ⟨x, hx, rfl⟩) ⟨j, ?_⟩
   rw [← h.permX_pow (h.hNz (h.mem_R_iff.1 hx).1), hj, M.permX_one h.hn]
 
-theorem H0_lift (h : PairCtx X n z s A A' M M') (hσ8 : (M.permX s).support.card = 8) :
+theorem H0_lift (h : PairCtx X n z s A A' M M') (hσ8 : (M.permX s).supportFinset.card = 8) :
     ∀ g ∈ H0 (M.permX s), ∃ u ∈ A, s * u = u * s ∧ M.permX u = g := by
   intro g hg
   have hsN : s ∈ normalizer (A : Set X) := h.hNz h.s_mem_C

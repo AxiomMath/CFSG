@@ -211,3 +211,25 @@ theorem odd_natDegree_of_selfDual : Odd a.natDegree := by
 end FiniteField
 
 end CFSG.RankThree.PartOne.KCUnitary
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2
+open Polynomial
+open CFSG
+open CFSG.RankThree.PartOne.KCUnitary
+variable {k : Type} [Field k] [Finite k]
+
+public theorem exists_card_adjoinRoot_eq_pow_c2 {p f : ℕ} (hp : p.Prime) (hk : Nat.card k = p ^ f)
+    {h : k[X]} [Fact (Irreducible h)] : ∃ f' : ℕ, 1 ≤ f' ∧ Nat.card (AdjoinRoot h) = p ^ f' := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : Fintype k := Fintype.ofFinite k
+  have : CharP k p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hk)
+  have : CharP (AdjoinRoot h) p :=
+    charP_of_injective_algebraMap (algebraMap k (AdjoinRoot h)).injective p
+  have : Finite (AdjoinRoot h) := Module.finite_of_finite k
+  have : Fintype (AdjoinRoot h) := Fintype.ofFinite _
+  obtain ⟨m, -, hm⟩ := FiniteField.card (AdjoinRoot h) p
+  exact ⟨m, m.pos, by rw [Nat.card_eq_fintype_card, hm]⟩
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2

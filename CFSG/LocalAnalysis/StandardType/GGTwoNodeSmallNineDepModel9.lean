@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepModel9Aux
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallModel
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallNineDepChart
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 

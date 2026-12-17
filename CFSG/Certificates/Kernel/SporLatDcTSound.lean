@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.SporLatDcT
 public import CFSG.Certificates.Kernel.SporLatDcPSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatCode
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -84,16 +86,13 @@ theorem eqLRc_iff : ∀ xs ys : List Nat, eqLRc xs ys = true ↔ xs = ys
 theorem imgRc_eq (M w K p : Nat) (y : List Nat) : imgRc M w K p y = imgDc M w K p y := by
   rw [imgRc, imgDc, allRc_eq, encRc_eq]
 
-theorem toList_getD_arr (t : Array Nat) (q : Nat) : t.toList.getD q 0 = t.getD q 0 := by
-  simp [List.getD_eq_getElem?_getD, Array.getD_eq_getD_getElem?]
-
 theorem tabTD_eq (n w : Nat) (ts : Array (Array Nat)) (pts : List (List Nat)) (P : Nat)
     (ci : List (List Nat)) : tabTD n w ts pts P ci =
     allIdx (fun l row => Nat.beq row.length pts.length &&
       (List.zip row pts).all fun e => Nat.blt e.1 pts.length &&
         Nat.beq (encodeSet n (insN (e.2.map fun p => (ts.getD l #[]).getD p 0)))
           (slotDc w P e.1)) 0 ci := by
-  simp only [tabTD, allIdxRc_eq, zipAllRc_eq, encRc_eq, insNRc_eq, mapRc_eq, toList_getD_arr]
+  simp only [tabTD, allIdxRc_eq, zipAllRc_eq, encRc_eq, insNRc_eq, mapRc_eq, toList_getD]
 
 theorem insN_map_mono {f : Nat → Nat} {N : Nat} (hf : ∀ a < N, ∀ b < N, a < b → f a < f b)
     (xs : List Nat) (hx : ∀ a ∈ xs, a < N) : insN (xs.map f) = (insN xs).map f := by
@@ -119,11 +118,6 @@ theorem map_injOn_lt {F : Nat → Nat} {N : Nat} (hF : ∀ a < N, ∀ b < N, F a
     simp only [List.map_cons, List.cons.injEq] at h
     rw [hF a (hx a (by simp)) b (hy b (by simp)) h.1,
       map_injOn_lt hF x y (fun c hc => hx c (by simp [hc])) (fun c hc => hy c (by simp [hc])) h.2]
-
-theorem getD_mapT {α β : Type} (g : α → β) (l : List α) (d : α) (e : β) {k : Nat}
-    (hk : k < l.length) : (l.map g).getD k e = g (l.getD k d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hk), List.getD_eq_getElem _ _ hk,
-    List.getElem_map]
 
 theorem codeAT_encodeSet (n : Nat) (t : Array Nat) (p : List Nat) (hp : ∀ q ∈ p, q < n) :
     codeAT n t (encodeSet n p) = encodeSet n (insN (p.map fun q => t.getD q 0)) := by

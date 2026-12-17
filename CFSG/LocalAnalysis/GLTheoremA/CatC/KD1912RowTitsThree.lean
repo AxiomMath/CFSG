@@ -30,7 +30,7 @@ theorem pPrimeCore_three_centralizer_titsD {x : titsD} (hx : orderOf x = 3) :
   have hNnormal : (CFSG.pPrimeCore 3 C).Normal := CFSG.pPrimeCore_normal
   have hN2 : IsPGroup 2 ↥(CFSG.pPrimeCore 3 C) :=
     CFSG.RankThree.PartTwo.Sec4.Res417Seven.isPGroup_two_of_coprime_three hcard
-      (CFSG.coprime_card_pPrimeCore 3 C)
+      (MI.pPrimeCore_coprime_card_any 3 C)
   have hinv : ∀ u v : C, orderOf u = 2 → orderOf v = 2 → u * v = v * u → u = v := by
     intro u v hu hv huv
     apply Subtype.ext
@@ -74,7 +74,7 @@ theorem oddCoreFact_three_titsD : OddCoreFact 3 titsD := by
     have hP : IsPGroup 2 (Outer titsD) :=
       IsPGroup.of_card (n := 1) (by rw [CFSG.Sporadic.Schreier.Tits.card_outer_titsD]; norm_num)
     exact CFSG.Quasithin.H13.OutTwoNilp.outTwoNilpotent_of_twoNilpotent_outer
-      (CFSG.Quasithin.H13.OutTwoNilp.twoNilpotent_of_isPGroup_two hP)
+      (Quasithin.H13.Ch838.twoNilpotent_of_isPGroup hP)
   · intro α hα
     have hα3 : α ^ 3 = 1 := by rw [← hα]; exact pow_orderOf_eq_one α
     have hin : α ∈ innerAut titsD :=
@@ -83,7 +83,7 @@ theorem oddCoreFact_three_titsD : OddCoreFact 3 titsD := by
     obtain ⟨k, rfl⟩ := hin
     have hk3 : orderOf k = 3 := by
       rw [← orderOf_injective (MulAut.conj : titsD →* MulAut titsD)
-        (CFSG.mulAutConj_injective_of_center_eq_bot
+        (conj_injective_of_center_bot
           (CFSG.Sporadic.Schreier.Tits.titsD_center)) k]
       exact hα
     have hcard : Nat.card (GLAPPrimeCoreOf 3 (innerAut titsD ⊓
@@ -92,7 +92,7 @@ theorem oddCoreFact_three_titsD : OddCoreFact 3 titsD := by
       rw [CFSG.innerAut_inf_centralizer_conj
           (CFSG.Sporadic.Schreier.Tits.titsD_center) k,
         CFSG.card_gLAPPrimeCoreOf_map_of_injective 3 _
-          (CFSG.mulAutConj_injective_of_center_eq_bot
+          (conj_injective_of_center_bot
             (CFSG.Sporadic.Schreier.Tits.titsD_center))]
     rw [hcard, CFSG.gLAPPrimeCoreOf_eq_bot_iff_pPrimeCore.mpr
       (pPrimeCore_three_centralizer_titsD hk3), Subgroup.card_bot]

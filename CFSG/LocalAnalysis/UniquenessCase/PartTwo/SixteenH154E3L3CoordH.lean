@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3CoordHA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3L3CoordHB
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem s16h_e3_l3_homog {W : Type} [CommGroup W] [Finite W] {L Y : Subgroup (Mu
   have hgnorm' : g⁻¹ ∈ Subgroup.normalizer (L : Set (MulAut W)) := Subgroup.inv_mem _ hgnorm
   have hJmem : (I j).map g⁻¹.toMonoidHom ∈ irrSet L :=
     CFSG.LocalAnalysis.WeakClosure81.map_mem_irrSet
-      (fun x hx => inv_conj_mem_of_mem_normalizer hgnorm hx)
+      (fun x hx => Asc94.conj_mem_of_normalizer hgnorm hx)
       (fun x hx => conj_mem_of_mem_normalizer hgnorm hx) (hirr j)
   have hJiso : H.Pair.IsoMod L ((I j).map g⁻¹.toMonoidHom) (I k) := by
     have h1 : H.Pair.IsoMod L ((I j).map g⁻¹.toMonoidHom) ((I i).map g⁻¹.toMonoidHom) :=

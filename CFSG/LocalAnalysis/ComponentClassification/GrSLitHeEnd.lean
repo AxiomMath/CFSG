@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeEndInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeInner
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type*} [Group G]
 
 theorem pow_four_or_pow_three_of_l34 {Q : Type} [Group Q]
     (hQ : IsL34Type Q) {y : Q} (hy : y ^ 12 = 1) : y ^ 4 = 1 ∨ y ^ 3 = 1 := by
-  obtain ⟨θ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hQ
+  obtain ⟨θ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hQ
   have hcent := (PSL3Four.facts_of_equiv_S.{0, 0} θ).2.1
   have hno : ∀ t s : Q, orderOf t = 2 → orderOf s = 3 → s * t = t * s → False := by
     intro t s ht hs hst
@@ -42,32 +44,13 @@ theorem pow_four_or_pow_three_of_l34 {Q : Type} [Group Q]
   · exact (hno (y ^ 6) (y ^ 4) (by rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h])
       (by rw [orderOf_pow_of_dvd (by norm_num) (by rw [h]; norm_num), h]) (hcomm 4 6)).elim
 
-theorem normalizer_le_normalizer_centralizer (K : Subgroup G) :
-    normalizer (K : Set G) ≤ normalizer (centralizer (K : Set G) : Set G) := by
-  intro h hh
-  have key : ∀ g ∈ normalizer (K : Set G), ∀ c ∈ centralizer (K : Set G),
-      g * c * g⁻¹ ∈ centralizer (K : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro k hk
-    have hk' : g⁻¹ * k * g ∈ K := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) k).mp hk
-      rwa [inv_inv] at this
-    have h1 := hc _ hk'
-    calc k * (g * c * g⁻¹) = g * ((g⁻¹ * k * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * k * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * k := by group
-  refine mem_normalizer_iff.mpr fun c => ⟨key h hh c, fun hc => ?_⟩
-  have := key h⁻¹ (inv_mem hh) _ hc
-  rwa [show h⁻¹ * (h * c * h⁻¹) * h⁻¹⁻¹ = c by group] at this
-
 theorem conj_mem_center_iff {K : Subgroup G} {c : G} (hc : c ∈ normalizer (K : Set G)) (z : G) :
     z ∈ (center ↥K).map K.subtype ↔ c * z * c⁻¹ ∈ (center ↥K).map K.subtype := by
   constructor
   · intro hz
-    exact Walter.conj_mem_map_of_characteristic hc hz
+    exact conj_mem_map_of_characteristic' hc hz
   · intro hz
-    have h := Walter.conj_mem_map_of_characteristic (inv_mem hc) hz
+    have h := conj_mem_map_of_characteristic' (inv_mem hc) hz
     rwa [show c⁻¹ * (c * z * c⁻¹) * c⁻¹⁻¹ = z by group] at h
 
 theorem two_le_pRank_of_pair [Finite G] {H : Subgroup G} {y₁ y₂ : G} (h₁ : y₁ ∈ H)
@@ -116,7 +99,7 @@ theorem heldLemma36
     have : Group.IsPerfect ↥(gsFixedLayer L u) := isPerfect_iff.mpr hKp
     exact Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
   have hK₁t : IsL34Type (↥K₁ ⧸ center ↥K₁) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (Sol78.centerQuotCongr φ).symm hKt
+    Blueprint.LieModel.of_mulEquiv (Sol78.centerQuotCongr φ).symm hKt
   have hHK : L ⊓ centralizer ({v} : Set X) ≤ normalizer (K₁ : Set X) :=
     inf_le_right.trans (le_normalizer_of_normal_subgroupOf (hK := hK₁n) hK₁v)
   have hx := L34Out.le_sup_centralizer_of_perfect hK₁p hK₁t hHp hHK hxH
@@ -149,7 +132,7 @@ theorem heldLemma36
     (HeEnd.pow_four_or_pow_three_of_l34 hK₁t hk12).imp (fun h => hxC 4 ((hZ 4).mp h))
       (fun h => hxC 3 ((hZ 3).mp h))
   have hHN' : L ⊓ centralizer ({v} : Set X) ≤ normalizer (centralizer (K₁ : Set X) : Set X) :=
-    hHK.trans (normalizer_le_normalizer_centralizer K₁)
+    hHK.trans (normalizer_le_centralizer_normalizer K₁)
   have hnorm : (((L ⊓ centralizer ({v} : Set X)) ⊓ centralizer (K₁ : Set X)).subgroupOf
       (L ⊓ centralizer ({v} : Set X))).Normal := by
     refine ⟨fun n hn g => ?_⟩

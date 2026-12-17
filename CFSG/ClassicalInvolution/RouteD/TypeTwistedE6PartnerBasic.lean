@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.NonClassicalLocal
 public import CFSG.ClassicalInvolution.RouteD.TypeUChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem eq_of_mem_of_orderOf_eq_two (h2 : (2 : GaloisField p f) ≠ 0) {L : Subg
       rwa [hy2] at this
     have h1 : (⟨y, hy⟩ : ↥L) * ⟨y, hy⟩ = 1 := Subtype.ext hyy
     have h3 : e ⟨y, hy⟩ * e ⟨y, hy⟩ = 1 := by rw [← map_mul, h1, map_one]
-    rcases sl2_sq_eq_one h2 h3 with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 h3 with h | h
     · exfalso
       have : (⟨y, hy⟩ : ↥L) = 1 := e.injective (by rw [h, map_one])
       have h4 : y = 1 := congrArg Subtype.val this
@@ -85,7 +86,7 @@ theorem UCtx.partner_le_centralizer_mul {Ω : Set (Subgroup G)} {K : Subgroup G}
     β ≤ Subgroup.centralizer ({z * nd.w a} : Set G) := by
   classical
   have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := c.h2
-  have h2' : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two c.hp2
+  have h2' : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2
   let U : Fin (1 + 2) → Subgroup G := ![K, β, nd.j a]
   have hUΩ : ∀ i, U i ∈ Ω := by
     intro i

@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Sylow
 import Mathlib.GroupTheory.IsPerfect
 import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,31 +14,6 @@ namespace CFSG.OddStandard.AltStdSec.SwapPartner
 open Subgroup
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-private theorem eq_of_orderOf_eq_two_of_isCyclic' {P : Type*} [Group P] [Finite P] [IsCyclic P]
-    {a b : P} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have : Fintype P := Fintype.ofFinite P
-  have hdvd : 2 ∣ Fintype.card P := by
-    rw [← ha]
-    exact orderOf_dvd_card
-  have hcard := IsCyclic.card_orderOf_eq_totient hdvd
-  rw [Nat.totient_two] at hcard
-  exact Finset.card_le_one.1 hcard.le a (Finset.mem_filter.2 ⟨Finset.mem_univ _, ha⟩) b
-    (Finset.mem_filter.2 ⟨Finset.mem_univ _, hb⟩)
-
-private theorem perfect_eq_bot_of_solvable {G : Type*} [Group G] {A P : Subgroup G}
-    (hA : Group.IsSolvable A) (hP : ⁅P, P⁆ = P) (hPA : P ≤ A) : P = ⊥ := by
-  have : Group.IsPerfect P := Subgroup.isPerfect_iff.mpr hP
-  have : Group.IsSolvable P :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hPA)
-  rcases subsingleton_or_nontrivial P with h | h
-  · exact Subgroup.eq_bot_of_subsingleton P
-  · exact absurd ‹Group.IsSolvable P› (Group.IsPerfect.not_isSolvable P)
-
-private theorem perfect_le_ker_of_solvable {G Q : Type*} [Group G] [Group Q]
-    [Group.IsSolvable Q] (f : G →* Q) {P : Subgroup G} (hP : ⁅P, P⁆ = P) : P ≤ f.ker := by
-  rw [← Subgroup.map_eq_bot_iff]
-  exact perfect_eq_bot_of_solvable (A := ⊤) inferInstance (by rw [← map_commutator, hP]) le_top
 
 theorem isCyclic_of_isPGroup_of_isCyclic_sylow {K : Subgroup Y}
     (hK : ∃ S : Sylow 2 K, IsCyclic (S : Subgroup K)) {U : Subgroup Y} (hU : IsPGroup 2 U)
@@ -97,7 +74,7 @@ theorem isCyclic_sylow_of_forall_le_inf_centralizer {K : Subgroup Y} {t : Y} (ht
     have hb : orderOf (⟨t, htC⟩ : (R ⊓ C : Subgroup Y)) = 2 := by
       rw [Subgroup.orderOf_mk]
       exact ht
-    exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic' ha hb)
+    exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic ha hb)
   have htCent : (⟨t, htR⟩ : R) ∈ Subgroup.center R :=
     (Subtype.ext hvtY : (v : R) = ⟨t, htR⟩) ▸ v.2
   have hRC : R ≤ C := by
@@ -148,7 +125,7 @@ theorem exists_conj_eq_of_isCyclic_sylow {K : Subgroup Y}
     rw [Subgroup.orderOf_mk]
     exact huK2
   have hwu : (⟨k * tK * k⁻¹, hmem⟩ : (Su : Subgroup K)) = ⟨uK, hSu (mem_zpowers uK)⟩ :=
-    eq_of_orderOf_eq_two_of_isCyclic' hword huord
+    eq_of_orderOf_two_of_isCyclic hword huord
   have hkeq : k * tK * k⁻¹ = uK := congrArg Subtype.val hwu
   exact ⟨(k : Y), k.2, by simpa using congrArg Subtype.val hkeq⟩
 
@@ -172,12 +149,12 @@ theorem perfect_eq_bot_of_isCyclic_sylow {K P : Subgroup Y}
     have := Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hP)
     rwa [_root_.commutator_def] at this
   have htop : pPrimeCore 2 P = ⊤ := by
-    have := perfect_le_ker_of_solvable (QuotientGroup.mk' (pPrimeCore 2 P)) hPtop
+    have := le_ker_of_perfect (QuotientGroup.mk' (pPrimeCore 2 P)) hPtop
     rw [QuotientGroup.ker_mk'] at this
     exact top_le_iff.mp this
   have hPodd : Odd (Nat.card P) := by
     rw [htop, card_top] at hodd
     exact hodd
-  exact perfect_eq_bot_of_solvable (A := P) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hPodd) hP le_rfl
+  exact perfect_eq_bot_of_le (A := P) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hPodd) hP le_rfl
 
 end CFSG.OddStandard.AltStdSec.SwapPartner

@@ -79,10 +79,10 @@ theorem f4Three_mem_rootCharStabilizer_of_roots {a : Fin τ.rank → Lˣ} {w : W
     (h : ∀ γ, IsRoot τ γ → rootChar a (w • γ) = rootChar a γ) :
     w ∈ rootCharStabilizerSubgroup a := by
   intro v
-  rw [Tables.T1b.smul_eq_sum_single w v, rootChar_sum]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single w v, rootChar_sum]
   conv_rhs => rw [Tables.T1b.eq_sum_single v, rootChar_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h _ (isRoot_single τ i)]
+  rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h _ (isRoot_single τ i)]
 
 end Restrict
 
@@ -96,7 +96,7 @@ variable {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup Tag.F4 L 3) {w : We
 include hE in
 theorem f4Three_coord_pow_three (i : Fin Tag.F4.rank) : a i ^ 3 = 1 := by
   have h := rootChar_pow_eq_one_of_mem_E S hE (isRoot_single Tag.F4 i)
-  rwa [Tables.T1b.rootChar_single] at h
+  rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
 
 include hρ hE in
 theorem f4Three_rootChar_smul {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) :
@@ -121,7 +121,7 @@ theorem f4Three_mem_kernelReflectionGroup_two (hq : S.D.q % 3 = 2) :
   refine f4Three_mem_rootCharStabilizer_of_roots fun γ hγ => ?_
   have h3 := rootChar_pow_eq_one_of_mem_E S hE hγ
   rw [mul_smul, f4Neg_smul, show -(w • γ) = (-1 : ℤ) • (w • γ) by rw [neg_one_smul],
-    rootChar_zsmul, zpow_neg_one, f4Three_rootChar_smul S hρ hE hγ, pow_eq_pow_mod _ h3, hq]
+    Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one, f4Three_rootChar_smul S hρ hE hγ, pow_eq_pow_mod _ h3, hq]
   calc (rootChar a γ ^ 2)⁻¹ = (rootChar a γ ^ 2)⁻¹ * rootChar a γ ^ 3 := by rw [h3, mul_one]
     _ = rootChar a γ := by group
 
@@ -148,3 +148,24 @@ theorem f4Three_twist_neg_two (hq : S.D.q % 3 = 2) (i : KernelComponent (rootCha
 end Steinberg
 
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.AlgebraicGroups
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+public lemma ennola_neg_mem
+    {τ : Tag} {L : Type} [Field L] {a : Fin τ.rank → Lˣ}
+    (i : KernelComponent (rootCharHom a)) {γ : Fin τ.rank → ℤ}
+    (hγ : γ ∈ componentRoots (rootCharHom a) i) :
+    -γ ∈ componentRoots (rootCharHom a) i := by
+  have hr : rootReflection γ ∈ Subgroup.closure {s : WeylGroup τ |
+      ∃ δ ∈ componentRoots (rootCharHom a) i, s = rootReflection δ} :=
+    Subgroup.subset_closure ⟨γ, hγ, rfl⟩
+  have h := (f4Three_smul_mem_component_iff i hr γ).2 hγ
+  rwa [rootReflection_smul_self (isRoot_of_mem_componentRoots hγ)] at h
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus

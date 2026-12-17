@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofPerm
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,31 +26,6 @@ theorem ext_of_coe {a b : Matrix.SpecialLinearGroup (Fin 3) K}
     (h : (a : Matrix (Fin 3) (Fin 3) K) = b) : a = b :=
   Matrix.SpecialLinearGroup.ext a b fun i j => congrFun (congrFun h i) j
 
-theorem isDiag_mul {A B : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) (hB : B.IsDiag) :
-    (A * B).IsDiag := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, diagonal_mul_diagonal]
-  exact isDiag_diagonal _
-
-theorem isDiag_inv {M : SpecialLinearGroup (Fin 3) K}
-    (h : (M : Matrix (Fin 3) (Fin 3) K).IsDiag) :
-    ((M⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, ← h.diagonal_diag, adjugate_diagonal]
-  exact isDiag_diagonal _
-
-theorem mul_comm_of_isDiag {A B : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) (hB : B.IsDiag) :
-    A * B = B * A := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, diagonal_mul_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
-theorem mul_comm_of_isDiag_SL {a b : SpecialLinearGroup (Fin 3) K}
-    (ha : (a : Matrix (Fin 3) (Fin 3) K).IsDiag) (hb : (b : Matrix (Fin 3) (Fin 3) K).IsDiag) :
-    a * b = b * a :=
-  ext_of_coe (by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-    exact mul_comm_of_isDiag ha hb)
-
 theorem pow_three_apply_of_isDiag {A : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) (i : Fin 3) :
     (A ^ 3) i i = A i i ^ 3 := by
   conv_lhs => rw [← hA.diagonal_diag]
@@ -65,7 +42,7 @@ theorem det_of_isDiag {A : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) :
   mul_mem' := fun {a b} ha hb => by
     show ((a * b : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag
     rw [Matrix.SpecialLinearGroup.coe_mul]
-    exact isDiag_mul ha hb
+    exact isDiag_mul' ha hb
   one_mem' := by
     show ((1 : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag
     rw [Matrix.SpecialLinearGroup.coe_one]
@@ -78,8 +55,8 @@ theorem det_of_isDiag {A : Matrix (Fin 3) (Fin 3) K} (hA : A.IsDiag) :
     refine ⟨?_, ?_⟩
     · show ((a * b : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsDiag
       rw [Matrix.SpecialLinearGroup.coe_mul]
-      exact isDiag_mul ha.1 hb.1
-    · have hc : Commute a b := mul_comm_of_isDiag_SL ha.1 hb.1
+      exact isDiag_mul' ha.1 hb.1
+    · have hc : Commute a b := mul_eq_mul_of_isDiag ha.1 hb.1
       rw [hc.mul_pow, ha.2, hb.2, one_mul]
   one_mem' := by
     refine ⟨?_, one_pow 3⟩

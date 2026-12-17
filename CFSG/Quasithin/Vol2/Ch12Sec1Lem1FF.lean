@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Pair
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Lin
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -28,9 +34,9 @@ theorem nMap_eq_zero_iff (g : SpecialLinearGroup (Fin 3) (ZMod 2)) (x : Fin 3 �
     nMap g x = 0 ↔ (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x = x := by
   rw [nMap_apply]
   constructor
-  · exact VecStab.eq_of_add_eq_zero
+  · exact vec_eq_of_add_eq_zero
   · intro h
-    rw [h, VecStab.add_self]
+    rw [h, inv_add_self_fin]
 
 theorem nMap_nMap {g : SpecialLinearGroup (Fin 3) (ZMod 2)} (hg : g * g = 1)
     (x : Fin 3 → ZMod 2) : nMap g (nMap g x) = 0 := by
@@ -40,19 +46,15 @@ theorem nMap_nMap {g : SpecialLinearGroup (Fin 3) (ZMod 2)} (hg : g * g = 1)
       one_mulVec]
   rw [nMap_apply, nMap_apply, mulVec_add, h1]
   set y := (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x
-  have h2 := VecStab.add_self y
-  have h3 := VecStab.add_self x
+  have h2 := inv_add_self_fin y
+  have h3 := inv_add_self_fin x
   calc x + y + (y + x) = (x + x) + (y + y) := by abel
     _ = 0 := by rw [h2, h3, add_zero]
-
-theorem card_vec3 : Nat.card (Fin 3 → ZMod 2) = 8 := by
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
-  rfl
 
 theorem card_range_le_two {g : SpecialLinearGroup (Fin 3) (ZMod 2)} (hg : g * g = 1) :
     Nat.card (nMap g).range ≤ 2 := by
   have h1 := AddSubgroup.card_ker_mul_card_range (nMap g)
-  rw [card_vec3] at h1
+  rw [natCard_vecThree] at h1
   have hle : (nMap g).range ≤ (nMap g).ker := by
     rintro _ ⟨x, rfl⟩
     exact nMap_nMap hg x
@@ -133,7 +135,7 @@ theorem fixS_ne_top (hB1 : B ≠ ⊥) : fixS B ≠ ⊤ := by
   obtain ⟨g, hg, hg1⟩ := exists_ne hB1
   intro h
   apply hg1
-  refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+  refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
   have h1 : ξ ∈ fixS B := h ▸ AddSubgroup.mem_top ξ
   rw [h1 g hg, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
 
@@ -142,7 +144,7 @@ theorem card_mul_card_fixT_le (h4 : Nat.card (fixS B) = 4) :
   classical
   have hidx : (fixS B).index = 2 := by
     have h1 := (fixS B).card_mul_index
-    rw [h4, card_vec3] at h1
+    rw [h4, natCard_vecThree] at h1
     omega
   obtain ⟨x₁, hx₁⟩ := AddSubgroup.index_eq_two_iff.mp hidx
   have hx₁S : x₁ ∉ fixS B := by
@@ -164,7 +166,7 @@ theorem card_mul_card_fixT_le (h4 : Nat.card (fixS B) = 4) :
         (h : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ x₁ := by
       rw [nMap_apply, nMap_apply] at h1
       exact add_right_cancel h1
-    refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+    refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
     rcases hcases ξ with h3 | h3
     · rw [h3 g hg, h3 h hh]
     · have e : ∀ k ∈ B, (k : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ ξ =
@@ -172,7 +174,7 @@ theorem card_mul_card_fixT_le (h4 : Nat.card (fixS B) = 4) :
         intro k hk
         have h4 := h3 k hk
         rw [mulVec_add] at h4
-        rw [← h4, add_assoc, VecStab.add_self, add_zero]
+        rw [← h4, add_assoc, inv_add_self_fin, add_zero]
       rw [e g hg, e h hh, h2]
   have hΦ : Function.Injective Φ := fun g h hgh =>
     Subtype.ext (key g g.2 h h.2 (congrArg Subtype.val hgh))
@@ -196,20 +198,20 @@ theorem fixS_ne_bot (hB1 : B ≠ ⊥) : fixS B ≠ ⊥ := by
   obtain ⟨g, hg, hg1⟩ := exists_ne hB1
   intro h
   apply hg1
-  refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+  refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
   have h1 : nMap g ξ ∈ (⊥ : AddSubgroup (Fin 3 → ZMod 2)) := h ▸ nMap_mem_fixS hB2 hBc hg ξ
   rw [AddSubgroup.mem_bot, nMap_eq_zero_iff] at h1
   rw [h1, Matrix.SpecialLinearGroup.coe_one, one_mulVec]
 
 theorem card_fixS (hB1 : B ≠ ⊥) : Nat.card (fixS B) = 2 ∨ Nat.card (fixS B) = 4 := by
   have hdvd : Nat.card (fixS B) ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = Nat.card (Fin 3 → ZMod 2) from card_vec3.symm]
+    rw [show (2 : ℕ) ^ 3 = Nat.card (Fin 3 → ZMod 2) from natCard_vecThree.symm]
     exact AddSubgroup.card_addSubgroup_dvd_card _
   obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have h1 : Nat.card (fixS B) ≠ 1 := fun h =>
     fixS_ne_bot hB2 hBc hB1 (AddSubgroup.eq_bot_of_card_eq _ h)
   have h8 : Nat.card (fixS B) ≠ 8 := fun h =>
-    fixS_ne_top hB1 (AddSubgroup.eq_top_of_card_eq _ (h.trans card_vec3.symm))
+    fixS_ne_top hB1 (AddSubgroup.eq_top_of_card_eq _ (h.trans natCard_vecThree.symm))
   interval_cases k
   · exact absurd hk' (by simpa using h1)
   · exact Or.inl hk'
@@ -224,10 +226,6 @@ theorem slGraphAut_eq_transpose {g : SpecialLinearGroup (Fin 3) (ZMod 2)} (hg : 
   rw [CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut_matrix,
     inv_eq_of_mul_eq_one_right hg]
 
-theorem card_sl3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
 theorem card_le_eight (hB2 : ∀ g ∈ B, g * g = 1) : Nat.card B ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 B := fun g => ⟨1, Subtype.ext (by
@@ -235,7 +233,7 @@ theorem card_le_eight (hB2 : ∀ g ∈ B, g * g = 1) : Nat.card B ≤ 8 := by
     exact hB2 g g.2)⟩
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have h1 := Subgroup.card_subgroup_dvd_card B
-  rw [card_sl3, hk] at h1
+  rw [E9P2.FinL3.card_sl3, hk] at h1
   have h2 : k ≤ 3 := by
     by_contra h
     push Not at h

@@ -38,7 +38,7 @@ section Sigma
 
 theorem sigmaV_eq (ε : Eps) {w : ℕ} (hw : w < 64) (x : V6) :
     sigmaV ε w x = toVec 6 (reflB ε w (vecBits x) ^^^ w) := by
-  rw [sigmaV, mulVec_reflRows ε hw, toVec_xor]
+  rw [sigmaV, mulVec_reflRows ε hw, KC.O8.DickPf.dtoVec_xor]
 
 theorem mulVec_reflRows_toVec (ε : Eps) {v x : ℕ} (hv : v < 64) (hx : x < 64) :
     toMat 6 6 (reflRows ε v) *ᵥ toVec 6 x = toVec 6 (reflB ε v x) := by

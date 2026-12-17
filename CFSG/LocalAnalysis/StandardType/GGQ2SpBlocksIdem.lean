@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpStatements
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitSpNsDiag
 import CFSG.LocalAnalysis.StandardType.GGTorCPlane
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -69,16 +71,6 @@ theorem add_self_eq_zero_of_charTwo [CharP K 2] {ι : Type} [Fintype ι] (X : Ma
   ext i j
   simp [CharTwo.add_self_eq_zero]
 
-theorem eq_zero_or_eq_one [Finite K] (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hx : x ^ 2 = x := by
-    have := FiniteField.pow_card x
-    rwa [Fintype.card_eq_nat_card, hK] at this
-  have hx' : x * (x - 1) = 0 := by rw [mul_sub, mul_one, ← pow_two, hx, sub_self]
-  rcases mul_eq_zero.mp hx' with h0 | h0
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.mp h0)
-
 theorem mul_self_add_self_eq_one [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {h : SpecialLinearGroup (Fin 2) K} (h3 : h ^ 3 = 1) (h1 : h ≠ 1) :
     (h : Matrix (Fin 2) (Fin 2) K) * h + h = 1 := by
@@ -93,7 +85,7 @@ theorem mul_self_add_self_eq_one [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     rw [eq_sub_iff_add_eq]
     calc A * A + 1 = (A * A - A.trace • A + 1) + A.trace • A := by abel
       _ = A.trace • A := by rw [hc, zero_add]
-  have h01 := eq_zero_or_eq_one hK
+  have h01 := eq_zero_or_one_of_card_two hK
   have hA3 : A * (A * A) = 1 := by
     have := congrArg (fun g : SpecialLinearGroup (Fin 2) K => (g : Matrix (Fin 2) (Fin 2) K)) h3
     simpa [pow_succ, pow_two, Matrix.mul_assoc] using this
@@ -287,12 +279,6 @@ theorem evalRestr_apply' {m : ℕ} (U : Submodule (ZMod 3) (PlaneRaw.V m)) (i : 
     PlaneRaw.evalRestr U i u = (u : PlaneRaw.V m) i :=
   rfl
 
-theorem planeMat_smul {m : ℕ} (r : K) (M : Fin m → Matrix (Fin 2) (Fin 2) K) :
-    r • WitSpNs.planeMat M = WitSpNs.planeMat fun j => r • M j := by
-  ext a b
-  simp only [Matrix.smul_apply, WitSpNs.planeMat_apply]
-  split_ifs <;> simp
-
 theorem zeta_one_mul_self [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     {ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K} (hζ : Function.Injective ζ) :
     ((ζ (Multiplicative.ofAdd 1) : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
@@ -347,7 +333,7 @@ theorem blk_inj [Finite K] [CharP K 2] (hK : Nat.card K = 2) {Z : Matrix (Fin 2)
     have h00 := congrFun (congrFun hZ 0) 0
     simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.one_apply_eq, smul_eq_mul,
       mul_one] at h00
-    rcases eq_zero_or_eq_one hK c with hc | hc
+    rcases eq_zero_or_one_of_card_two hK c with hc | hc
     · rw [hc, mul_zero, add_zero] at h00
       exact zero_ne_one h00
     · rw [hc, mul_one, CharTwo.add_self_eq_zero] at h00
@@ -439,7 +425,7 @@ theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2] (hK : Nat.ca
   obtain ⟨α, β, rfl, hαβ⟩ := exists_blocks_of_mem_adjoin hK hζ U he
   have hZ := zeta_one_mul_self hK hζ
   have hsq : ∀ x : K, x * x = x := fun x => by
-    rcases eq_zero_or_eq_one hK x with h | h <;> simp [h]
+    rcases eq_zero_or_one_of_card_two hK x with h | h <;> simp [h]
   have hblk : ∀ j, β j = 0 ∧ (α j = 0 ∨ α j = 1) := by
     intro j
     have h1 := hidem.eq
@@ -448,7 +434,7 @@ theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2] (hK : Nat.ca
     simp only [blk_mul hZ] at h2
     have h3 := (blk_inj hK hZ h2).1
     rw [hsq, hsq] at h3
-    exact ⟨by simpa using h3, eq_zero_or_eq_one hK _⟩
+    exact ⟨by simpa using h3, eq_zero_or_one_of_card_two hK _⟩
   refine ⟨Finset.univ.filter fun j => α j = 1, ?_, fun i j hij hj => ?_⟩
   · rw [planeIdem_eq_planeMat]
     congr 1
@@ -459,12 +445,6 @@ theorem exists_planeIdem_of_isIdempotentElem [Finite K] [CharP K 2] (hK : Nat.ca
     rcases hij with h | h
     · rw [((hαβ i j).1 h).1, hj]
     · rw [((hαβ i j).2 h).1, (hblk j).1, add_zero, hj]
-
-theorem symJ_mul_self (m : ℕ) :
-    (fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *
-      fromBlocks 0 1 (-1) 0 = -1 := by
-  rw [fromBlocks_multiply, ← fromBlocks_one, fromBlocks_neg]
-  simp
 
 theorem formAdj_planeIdem (m : ℕ) (S : Finset (Fin m)) :
     formAdj (RingHom.id K) (fromBlocks 0 1 (-1) 0 : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)

@@ -29,6 +29,7 @@ public import Certificates.Kernel.HSZC.H
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalZCHSV
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalZC
 public import CFSG.Certificates.Kernel.Enum.SSound
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -117,7 +118,7 @@ theorem zcw_hsV :
   have hgz : PRep 100 7 (zP 1) gz := by
     rw [Nat.eq_of_beq_eq_true z_word]
     exact hgz0
-  have hgzw : wG hsVa hsVb ZW ZL = gz := CFSG.KC.EnumSound.prep_unique (wperm_prep_word (ai := AI) (bi := BI)
+  have hgzw : wG hsVa hsVb ZW ZL = gz := Suz27216.suzPrep_eq (wperm_prep_word (ai := AI) (bi := BI)
     (by norm_num) (by norm_num) ha hb fun k hk => Nat.blt_eq.mp (PK.allN_iff.1 z_letters k hk))
     hgz0
   obtain ⟨g2, hg2M, hg20⟩ := wperm_prep (W := H2W) (len := H2L) (by norm_num) (by norm_num)
@@ -129,12 +130,12 @@ theorem zcw_hsV :
   have hz7 : gz ^ 7 = 1 := by
     have h := (hZ 7 (by norm_num)).1
     rw [Nat.eq_of_beq_eq_true z_seven] at h
-    exact CFSG.KC.EnumSound.prep_unique h hid
+    exact Suz27216.suzPrep_eq h hid
   have hz1 : gz ≠ 1 := ne_one_of_moves z_ne (Nat.blt_eq.mp zp_lt) hgz
   have hzo : orderOf gz = 7 := by
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     exact orderOf_eq_prime hz7 hz1
-  have hg22 : g2 * g2 = 1 := CFSG.KC.EnumSound.prep_unique (eq2_prep h2_sq hg2 hg2) hid
+  have hg22 : g2 * g2 = 1 := Suz27216.suzPrep_eq (eq2_prep h2_sq hg2 hg2) hid
   have hg2i : PRep 100 7 H2 g2⁻¹ := by
     rw [inv_eq_of_mul_eq_one_left hg22]
     exact hg2
@@ -159,10 +160,10 @@ theorem zcw_hsV :
   have hsk := hs K3 hK3
   rw [← pm_mask] at hsk
   have h3 : 3 ∣ Nat.card ↥(Subgroup.closure ({gz, g2} : Set (Equiv.Perm (Fin 100)))) := by
-    have hc : s K3 * s K3 * s K3 = 1 := (CFSG.KC.EnumSound.prep_unique (eq3_prep h_k3 hsk hsk hsk) hid)
+    have hc : s K3 * s K3 * s K3 = 1 := (Suz27216.suzPrep_eq (eq3_prep h_k3 hsk hsk hsk) hid)
     have hne : s K3 ≠ 1 := ne_one_of_moves h_k3_ne hK3P hsk
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-    refine three_dvd_card_of_orderOf_three (hsH K3 hK3) (orderOf_eq_prime ?_ hne)
+    refine CFSG.three_dvd_card_of_orderOf (hsH K3 hK3) (orderOf_eq_prime ?_ hne)
     rw [pow_succ, pow_two]
     exact hc
   have hW : ∀ i < NL, (∃ e : Nat, ∃ j < NL, U j = gz ^ e * U i * (gz ^ e)⁻¹ ∧

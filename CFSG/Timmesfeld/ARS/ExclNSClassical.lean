@@ -14,15 +14,6 @@ variable {n : ℕ}
 
 @[expose] def swapN (k j : ℕ) : ℕ := if j = k then k + 1 else if j = k + 1 then k else j
 
-theorem stdReflB_add (k : Fin n) (e e' : Fin n → ℤ) :
-    Spin.stdReflB n k (e + e') = Spin.stdReflB n k e + Spin.stdReflB n k e' := by
-  by_cases h : k.val + 1 < n
-  · simp only [Spin.stdReflB_of_lt n h]
-    rfl
-  · simp only [Spin.stdReflB_of_not_lt n h]
-    funext a
-    simp [mul_add]
-
 theorem stdReflB_neg (k : Fin n) (e : Fin n → ℤ) :
     Spin.stdReflB n k (-e) = -Spin.stdReflB n k e := by
   by_cases h : k.val + 1 < n
@@ -257,7 +248,7 @@ theorem val_eq_zero_of_neg_single_mem
         x • ev n (swapN u a) + y • ev n (swapN u b) ∈ epsSet P S := by
     intro u hu hnot a b x y he
     have := epsSet_step P hinv he hnot
-    rwa [stdReflB_add, stdReflB_smul, stdReflB_smul, stdReflB_ev_of_lt (k := ⟨u, by omega⟩) hu,
+    rwa [Spin.Twisted.stdReflB_add', stdReflB_smul, stdReflB_smul, stdReflB_ev_of_lt (k := ⟨u, by omega⟩) hu,
       stdReflB_ev_of_lt (k := ⟨u, by omega⟩) hu] at this
   have hβ0' : (-1 : ℤ) • ev n s.val + (1 : ℤ) • ev n (s.val + 1) ∈ epsSet P S := by
     simpa [neg_one_smul, one_smul] using hβ0
@@ -326,7 +317,7 @@ theorem val_eq_zero_of_neg_single_mem
       have e : s.val + 1 + (n - 1 - (s.val + 1)) = n - 1 := by omega
       rw [e] at h2
       have h3 := epsSet_step P hinv h2 (t := ⟨n - 1, by omega⟩) (hnot _ _ (by omega))
-      rwa [stdReflB_add, stdReflB_smul, stdReflB_smul,
+      rwa [Spin.Twisted.stdReflB_add', stdReflB_smul, stdReflB_smul,
         stdReflB_ev_of_not_lt (k := ⟨n - 1, by omega⟩) (by simp; omega),
         stdReflB_ev_of_not_lt (k := ⟨n - 1, by omega⟩) (by simp; omega),
         ite_eq_right (by simp; omega), ite_eq_left rfl, smul_neg, ← neg_smul] at h3

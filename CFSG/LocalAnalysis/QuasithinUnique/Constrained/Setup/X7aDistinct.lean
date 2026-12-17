@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aIrred
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -76,16 +77,6 @@ theorem iso_weights (hF : Fintype.card F = 2 ^ f) {a b a' b' : Fin f → Bool}
     exact mul_right_cancel h1
   exact ⟨torus_weight_eq hF (mBits_lt a) (mBits_lt a') hA,
     torus_weight_eq hF (mBits_lt b) (mBits_lt b') hB⟩
-
-omit [CharP F 2] [Fintype F] [Algebra F k] [CharP k 2] in
-theorem bitsEq_of_weights {a a' : Fin f → Bool}
-    (h : mBits a = mBits a' ∨ (mBits a = 0 ∧ mBits a' = 2 ^ f - 1) ∨
-      (mBits a' = 0 ∧ mBits a = 2 ^ f - 1)) :
-    a = a' ∨ (a = zeros f ∧ a' = ones f) ∨ (a = ones f ∧ a' = zeros f) := by
-  rcases h with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl (mBits_injective h)
-  · exact Or.inr (Or.inl ⟨mBits_eq_zero h1, eq_ones_of_mBits h2⟩)
-  · exact Or.inr (Or.inr ⟨eq_ones_of_mBits h2, mBits_eq_zero h1⟩)
 
 end Distinct
 

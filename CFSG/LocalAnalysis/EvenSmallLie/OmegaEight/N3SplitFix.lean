@@ -1,23 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Native
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.EvenSmallLie.OmegaEight.N3Split
 
 open CFSG.EvenSmallLie.OmegaEight.Stage2
-
-theorem xor_two_pow_eq_add {w j : ℕ} (h : w < 2 ^ j) : w ^^^ 2 ^ j = w + 2 ^ j := by
-  rw [← Nat.or_two_pow_eq_add_of_lt h]
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_or, Nat.testBit_two_pow]
-  by_cases hij : j = i
-  · subst hij
-    rw [Nat.testBit_lt_two_pow h]
-    simp
-  · simp [hij]
 
 @[expose] def dblTab (T : Array ℕ) (c : ℕ) : Array ℕ := T ++ T.map (· ^^^ c)
 
@@ -53,7 +43,7 @@ theorem imgTab_getD (k : ℕ) : ∀ j v, v < 2 ^ j → (imgTab k j).getD v 0 = m
         omega
       · rw [h] at e
         simp only [Option.map_some, Option.getD_some] at e ⊢
-        rw [e, ← mulVecK_xor, xor_two_pow_eq_add hw, Nat.sub_add_cancel (by omega)]
+        rw [e, ← mulVecK_xor, xor_two_pow_of_lt hw, Nat.sub_add_cancel (by omega)]
 
 @[expose] def fixVecs (k : ℕ) : List ℕ :=
   let T := imgTab k 12

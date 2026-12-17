@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Ly3085.DischargeBase
 public import Certificates.Kernel.Ly3085.FiberCount
 public import Certificates.Kernel.Ly3085.HEnum
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 
@@ -67,7 +68,7 @@ theorem class_facts
   obtain ⟨hR1, hrt⟩ := bAnd_true hrt
   obtain ⟨hR2, -⟩ := bAnd_true hrt
   subst hR'
-  have cRT : LCanon 11 7 7 CFSG.KD.LyOm.RTl := sVld_sound hSC hR1
+  have cRT : LCanon 11 7 7 CFSG.KD.LyOm.RTl := CentPf.sVld' hSC hR1
   have eRT : smM CFSG.KD.LyOm.RTl = restr7 hseed (lyt hseed) := by
     rw [smM_eq_mat7 (ra := LySv.RT) (recAnd (p := fun t => Nat.beq (CFSG.KC.LyOm.sEnt
       CFSG.KD.LyOm.RTl (Nat.div t 7) (Nat.mod t 7)) (LySv.RT[t]!)) 49 hR2), ← LySvF.rt_eq,
@@ -83,13 +84,13 @@ theorem class_facts
   rw [hR] at cRT eRT
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← eRT]
-    exact (cls_of_sClass cRT).1 (beq_eq c0)
+    exact (cls_of_sClass cRT).1 (Nat.eq_of_beq_eq_true c0)
   · rw [lyYB_eq hseed, ← eY]
-    exact (cls_of_sClass cY).2.1 (by rw [beq_eq c1]; rfl)
+    exact (cls_of_sClass cY).2.1 (by rw [Nat.eq_of_beq_eq_true c1]; rfl)
   · rw [lyTA_eq hseed, ← eA]
-    exact (cls_of_sClass cA).2.2.1 (by rw [beq_eq c2]; rfl)
+    exact (cls_of_sClass cA).2.2.1 (by rw [Nat.eq_of_beq_eq_true c2]; rfl)
   · rw [lyTB_eq hseed, ← eB]
-    exact (cls_of_sClass cB).2.2.2 (by rw [beq_eq c3]; rfl)
+    exact (cls_of_sClass cB).2.2.2 (by rw [Nat.eq_of_beq_eq_true c3]; rfl)
 
 open Classical in
 theorem card_fix_finset {G X : Type*} [Group G] [MulAction G X] (g : G) (p : X) (S : Finset X)
@@ -154,17 +155,17 @@ theorem px_facts
   generalize hY : CFSG.KD.LyOm.PYB = Y at hp
   obtain ⟨a1, hp⟩ := bAnd_true hp
   obtain ⟨a2, a3⟩ := bAnd_true hp
-  have eA : CFSG.KD.LyOm.PTA = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WTA := by rw [hA]; exact beq_eq a1
-  have eB : CFSG.KD.LyOm.PTB = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WTB := by rw [hB]; exact beq_eq a2
-  have eY : CFSG.KD.LyOm.PYB = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WYB := by rw [hY]; exact beq_eq a3
+  have eA : CFSG.KD.LyOm.PTA = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WTA := by rw [hA]; exact Nat.eq_of_beq_eq_true a1
+  have eB : CFSG.KD.LyOm.PTB = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WTB := by rw [hB]; exact Nat.eq_of_beq_eq_true a2
+  have eY : CFSG.KD.LyOm.PYB = CFSG.KD.LyOm.PW CFSG.KD.LyOm.WYB := by rw [hY]; exact Nat.eq_of_beq_eq_true a3
   have ht := CFSG.KD.LyOm.clsT
   generalize hT : CFSG.KD.LyOm.PTT = T0 at ht
   generalize hTt : CFSG.KD.LyOm.TTt = Tt at ht
   obtain ⟨t1, t2⟩ := bAnd_true ht
   subst hT hTt
   obtain ⟨cTT, eTT⟩ := tt_mat hseed
-  obtain ⟨cTt, eTt⟩ := fTr_sound cTT
-  rw [← beq_eq t2] at cTt eTt
+  obtain ⟨cTt, eTt⟩ := CFSG.KS.LyOm.SB2.fTr_sound cTT
+  rw [← Nat.eq_of_beq_eq_true t2] at cTt eTt
   have cPT := vld_mem (X := CFSG.KD.LyOm.PTT) (by memL)
   have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
   have m1 := fmul cT cPT
@@ -172,7 +173,7 @@ theorem px_facts
   have hTP : Tm * bigM CFSG.KD.LyOm.PTT = bigM CFSG.KD.LyOm.TTt * Tm := by
     change bigM CFSG.KD.LyOm.T * bigM CFSG.KD.LyOm.PTT =
       bigM CFSG.KD.LyOm.TTt * bigM CFSG.KD.LyOm.T
-    rw [← m1.2, beq_eq t1, m2.2]
+    rw [← m1.2, Nat.eq_of_beq_eq_true t1, m2.2]
   refine ⟨⟨cPT, ?_⟩, ?_, ?_, ?_⟩
   · rw [hTP, Matrix.mul_assoc, t_facts.1, Matrix.mul_one, eTt, eTT]
   · rw [← hY, eY, lyYB_eq hseed]
@@ -188,9 +189,9 @@ theorem o1_sum {XM : ℕ → ℕ} {T : ℕ → ℕ} {s : ℕ}
     (hs : Nat.beq (sumBelow 306 5 T) s = true) :
     ∑ b ∈ Finset.range 306, cFix CFSG.KD.LyOm.BC CFSG.KD.LyO1.KX CFSG.KD.LyO1.PT XM
       CFSG.KD.LyO1.n b 1 = s := by
-  rw [← beq_eq hs, SpanC.sumBelow_eq 306 5 T (by norm_num)]
+  rw [← Nat.eq_of_beq_eq_true hs, CFSG.KC.Co2HeavyK.sumBelow_eq_sum 306 5 T (by norm_num)]
   refine Finset.sum_congr rfl fun b hb => ?_
-  have := beq_eq (hall 0 (by norm_num) b (Finset.mem_range.1 hb))
+  have := Nat.eq_of_beq_eq_true (hall 0 (by norm_num) b (Finset.mem_range.1 hb))
   have e : Nat.add (Nat.mul 0 306) b = b := by change 0 * 306 + b = b; omega
   rw [e] at this
   exact this

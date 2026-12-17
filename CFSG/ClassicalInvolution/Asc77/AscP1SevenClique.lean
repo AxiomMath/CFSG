@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscP1SevenRep
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenTransl
 public import CFSG.ClassicalInvolution.Asc77.AscP1SevenWire
 import CFSG.ClassicalInvolution.Asc77.AscP1SevenCliqueEng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,10 +16,6 @@ namespace Thompson
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
-
-theorem two_mul_card_le_of_le_of_ne {Q : Type*} [Group Q] [Finite Q] {H₀ H₁ : Subgroup Q}
-    (hle : H₀ ≤ H₁) (hne : H₀ ≠ H₁) : 2 * Nat.card H₀ ≤ Nat.card H₁ := by
-  exact T8V.two_mul_card_le_of_le_of_neE hle hne
 
 @[expose] def Ctx.U4 (c : Ctx p f Ω W) (ρ : Rep Ω W) : Subgroup G := ρ.K ⊓ c.W4
 
@@ -226,7 +223,7 @@ theorem not_mem_closure {x : ↥(muGroup Ω W)} (hx : x ∈ muDelta Ω W)
   have hgN : g ∈ Subgroup.normalizer (W : Set G) := ((Subgroup.closure_le _).mpr hLN) hg
   obtain ⟨hRW, -, hcyc, h4, -⟩ :=
     inf_W_of_mem_D c.hp c.hq c.hΩ c.hW (rep x).hR (rep x).hK (rep x).hRK
-  obtain ⟨v, hvU, hv2⟩ := exists_sq_ne_one hcyc (by omega)
+  obtain ⟨v, hvU, hv2⟩ := skel_exists_sq_ne hcyc (by omega)
   have hvKW : v ∈ (rep x).K ⊓ W := by rw [← hRW]; exact hvU
   have hgv : g * v * g⁻¹ = v := by
     have hcl : Subgroup.closure L ≤ Subgroup.centralizer ({v} : Set G) := by

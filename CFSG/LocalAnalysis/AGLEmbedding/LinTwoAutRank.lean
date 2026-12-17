@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LinTwoUnipotentCentralizer
 import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoAllFields
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,12 +51,6 @@ private theorem conj_injective :
   rwa [psl2_center_eq_bot K] at hc
 
 end Field
-
-private theorem mul_conj_mul_inv {G : Type*} [Group G] (y : MulAut G) (t : G) :
-    y * MulAut.conj t * y⁻¹ = MulAut.conj (y t) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 theorem kFactL2AutElemRank : KFactL2AutElemRank := by
   intro p n _ hp2 hn E hE
@@ -105,7 +100,7 @@ theorem kFactL2AutElemRank : KFactL2AutElemRank := by
         have hcomm : y * MulAut.conj t = MulAut.conj t * y :=
           congrArg Subtype.val (hE.1.is_comm.comm ⟨y, hy⟩ ⟨_, htE⟩)
         apply conj_injective
-        rw [← mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
       obtain ⟨u, -, hu⟩ := kFactL2UnipotentCentralizer p n hp2 hn T y hfix
       exact (congrArg ψ hu).trans (fieldPart_conj u)
     have hlt' : Nat.card F₀ < p ^ n := hTcard ▸ Subgroup.card_lt_of_lt hlt

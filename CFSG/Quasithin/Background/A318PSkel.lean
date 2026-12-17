@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3Structure320Basic
 public import CFSG.Quasithin.Background.A3Structure320Radical
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -149,7 +150,7 @@ theorem three_le_pRank_of_centralizes {X : Type} [Group X] [Finite X] {S : Subgr
         apply hσS
         apply hES
         have hmem : σ ∈ Subgroup.zpowers (σ ^ m) :=
-          A320.mem_zpowers_of_mem_zpowers_prime hσ (Subgroup.mem_zpowers_iff.2 ⟨m, by simp⟩) hne
+          mem_zpowers_of_orderOf_eq_prime hσ (Subgroup.mem_zpowers_iff.2 ⟨m, by simp⟩) hne
         exact (Subgroup.zpowers_le.2 h2) hmem
       refine ⟨h3, ?_⟩
       rw [h3, one_mul] at h1

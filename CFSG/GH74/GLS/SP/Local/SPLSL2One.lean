@@ -130,9 +130,9 @@ theorem card_sylow_two_SL2 {F : Type*} [Field F] [Finite F] (h5 : 5 ≤ Nat.card
   rw [hr, e1, e2, key 2 r (by omega)]
   have hne1 : 4 * r + 1 ≠ 0 := by omega
   have hne2 : 2 ^ 3 * r * (2 * r + 1) ≠ 0 := by positivity
-  rw [Nat.factorization_mul hne1 hne2, Finsupp.add_apply,
+  rw [Nat.factorization_mul hne1 hne2, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd1, Nat.factorization_mul (by positivity) (by omega),
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd2, key 3 r (by omega)]
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd2, key 3 r (by omega)]
   omega
 
 theorem exists_order_four_normalized {F : Type*} [Field F] [Finite F]

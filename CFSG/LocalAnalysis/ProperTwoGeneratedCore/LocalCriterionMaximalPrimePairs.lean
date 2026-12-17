@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreePointSylows
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylowGeometry
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -20,14 +21,6 @@ theorem normalizer_map_automorphism_mem (A : Subgroup G) (t : G)
     (ht : t ∈ Subgroup.normalizer (A : Set G)) (e : G ≃* G) :
     e t ∈ Subgroup.normalizer ((A.map e.toMonoidHom : Subgroup G) : Set G) := by
   exact Subgroup.le_normalizer_map e.toMonoidHom (Subgroup.mem_map_of_mem e.toMonoidHom ht)
-
-theorem sylow_ambient_image_smul (p : ℕ) (B : Subgroup G) (P : Sylow p B) (g : B) :
-    (((g • P : Sylow p B) : Subgroup B).map B.subtype) =
-      ((P : Subgroup B).map B.subtype).map (MulAut.conj (g : G)).toMonoidHom := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  change ((P : Subgroup B).map (MulAut.conj g).toMonoidHom).map B.subtype = _
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem base_pair_specified_sylow_flip [Finite G]
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)
@@ -64,7 +57,7 @@ theorem base_pair_specified_sylow_flip [Finite G]
         (pairPointStabilizer H beta).subtype).map (MulAut.conj (g : G)).toMonoidHom =
       (Q : Subgroup (pairPointStabilizer H beta)).map
         (pairPointStabilizer H beta).subtype := by
-      rw [← sylow_ambient_image_smul, hg]
+      rw [← sylow_subtype_smul_image, hg]
     have hn := normalizer_map_automorphism_mem _ t.val hPnorm (MulAut.conj (g : G))
     rw [hmap] at hn
     simpa only [r, rightConjugateElem, MulAut.conj_apply, inv_inv] using hn
@@ -73,7 +66,7 @@ theorem base_pair_specified_sylow_flip [Finite G]
         (pairPointStabilizer H beta).subtype).map (MulAut.conj (g : G)).toMonoidHom =
       (Q : Subgroup (pairPointStabilizer H beta)).map
         (pairPointStabilizer H beta).subtype := by
-      rw [← sylow_ambient_image_smul, hg]
+      rw [← sylow_subtype_smul_image, hg]
     have hn := normalizer_map_automorphism_mem _ t.val hPnorm (MulAut.conj (g : G))
     rw [hmap] at hn
     simpa only [r, rightConjugateElem, MulAut.conj_apply, inv_inv] using hn

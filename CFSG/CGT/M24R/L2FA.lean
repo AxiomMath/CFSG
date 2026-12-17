@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.M24R.L2SubB
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -51,7 +52,7 @@ theorem inv_class8 (x : N8) (hx : x * x = 1) (hxT : x ∉ T8) (A' : Subgroup N8)
   obtain ⟨c, hc, rfl⟩ := el_surj hcard x
   have hX := isTab_tab (mem_codes.1 hc).1
   have hXs := tab_size c
-  have h := Certificates.certificate21193.2.2.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.2.2.2.1
   simp only [faCheck, List.all_eq_true] at h
   have hc' := h c hc
   have hsq : (compT 16 ((mkCtx ()).tab c) ((mkCtx ()).tab c) == idT 16) = true :=

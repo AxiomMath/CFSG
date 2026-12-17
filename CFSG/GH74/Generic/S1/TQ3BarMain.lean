@@ -227,7 +227,7 @@ theorem q3_main (hK : KL3Table) (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b 
           Subtype.ext cfg.y_sq
         rw [this, map_one]
       · intro h
-        exact cfg.y_ne (S45.eq_one_of_proj_eq_one_of_sq cfg.hyc h cfg.y_sq)
+        exact cfg.y_ne (BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq cfg.hyc h cfg.y_sq)
     have hsolv : ∀ P : Subgroup (CentralizerBar c),
         P ≤ centralizer ({proj c ⟨y, cfg.hyc⟩} : Set (CentralizerBar c)) → ⁅P, P⁆ = P → P = ⊥ := by
       intro P hP hPperf

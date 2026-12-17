@@ -53,7 +53,7 @@ theorem normalizer_inf_eq_borel_sup_q2
     rwa [← hS2]
   have hB2_le_N_S : borelOf L2 S ≤ Subgroup.normalizer (S : Set G) := by
     rw [hS2]
-    exact F1.le_normalizer_sup hB2_le_N_S2' hB2_le_N_Q2'
+    exact A1a.le_normalizer_sup hB2_le_N_S2' hB2_le_N_Q2'
   have hQ2_le_N_S : Q2 L1 L2 S ≤ Subgroup.normalizer (S : Set G) :=
     hQ2S.trans Subgroup.le_normalizer
   apply le_antisymm
@@ -172,7 +172,7 @@ theorem frameT1 (hF : F112HypW L1 L2 S)
       (H ⊓ Subgroup.normalizer (S : Set G)).subgroupOf H := by
     rw [CFSG.GH74.Uniqueness.Bender.borel,
       Subgroup.comap_normalizer_eq_of_surjective (H := (Q : Subgroup K)) hπ_surj]
-    rw [hQcoe, hcomapQ, ← CFSG.Quasithin.RonanE611.subgroupOf_normalizer_eq hS_le_H]
+    rw [hQcoe, hcomapQ, ← g211s_T0_subgroupOf hS_le_H]
   have hborel_comap' : (borelOf L2 S ⊔ Q2 L1 L2 S).subgroupOf H =
       Subgroup.comap π (CFSG.GH74.Uniqueness.Bender.borel Q) := by
     rw [← hC5, ← hborel_comap]
@@ -321,7 +321,7 @@ theorem frameT1 (hF : F112HypW L1 L2 S)
     (Q := QH) (D := DH) (H := DH ⊔ QH) (sup_comm QH DH).symm hQHp hDoddH
     hQH_inf hgN'
   have hnN' : n ∈ (H ⊓ Subgroup.normalizer (D : Set G)).subgroupOf H := by
-    rwa [CFSG.Quasithin.RonanE611.subgroupOf_normalizer_eq hD_le_H]
+    rwa [g211s_T0_subgroupOf hD_le_H]
   have hnD : (n : G) ∈ Subgroup.normalizer (D : Set G) :=
     (Subgroup.mem_subgroupOf.mp hnN').2
   have hnH : (n : G) ∈ H := n.2
@@ -371,7 +371,7 @@ theorem frameT1 (hF : F112HypW L1 L2 S)
   have hmapX : XH.map π = ⊤ := by
     rw [show XH = S.subgroupOf H ⊔ conjugate (S.subgroupOf H) ⟨n, n.2⟩ from rfl,
       Subgroup.map_sup]
-    rw [CFSG.map_conjugate π (S.subgroupOf H) ⟨n, n.2⟩]
+    rw [H13.NQRigid.map_conjugate_hom π (S.subgroupOf H) ⟨n, n.2⟩]
     rw [show (S.subgroupOf H).map π = Qimg from rfl]
     rw [hnπ, ← hQcoe, htTop]
   have hXtop : XH = ⊤ := by
@@ -387,7 +387,7 @@ theorem frameT1 (hF : F112HypW L1 L2 S)
           rw [show XH = S.subgroupOf H ⊔ conjugate (S.subgroupOf H) ⟨n, n.2⟩ from rfl,
             Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hS_le_H]
           congr 1
-          rw [CFSG.map_conjugate H.subtype (S.subgroupOf H) ⟨n, n.2⟩,
+          rw [H13.NQRigid.map_conjugate_hom H.subtype (S.subgroupOf H) ⟨n, n.2⟩,
             Subgroup.map_subgroupOf_eq_of_le hS_le_H]
           rfl
       _ = (⊤ : Subgroup ↥H).map H.subtype := by rw [hXtop]

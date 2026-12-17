@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item611FixProof
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res3ProofG2
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,26 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec6
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 
 namespace Res611Fix
-
-theorem card_map_of_inf_ker_eq_bot {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    {H : Subgroup X} (h : H ⊓ f.ker = ⊥) : Nat.card (H.map f) = Nat.card H := by
-  have hinj : Function.Injective (f.comp H.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hmem : (x : X) ∈ H ⊓ f.ker := ⟨x.2, hx⟩
-    rw [h, Subgroup.mem_bot] at hmem
-    exact Subtype.ext hmem
-  rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, MonoidHom.range_comp,
-    Subgroup.range_subtype]
-
-theorem eq_one_of_sq_of_mem {X : Type*} [Group X] {Z : Subgroup X} (hZ : Nat.card Z = 3)
-    {z : X} (hz : z ∈ Z) (hz2 : z ^ 2 = 1) : z = 1 := by
-  have h3 : z ^ 3 = 1 := by
-    have h := pow_card_eq_one' (G := Z) (x := ⟨z, hz⟩)
-    rw [hZ] at h
-    simpa using congrArg Subtype.val h
-  calc z = z ^ 3 * (z ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, hz2, inv_one, one_mul]
 
 end Res611Fix
 
@@ -79,7 +60,7 @@ theorem item611NotG2CoverT_holds :
     rw [← hCA]
     exact ⟨heA, heC⟩
   have hlb3 : lb ^ 3 ∈ Z := by
-    apply Sec12.mem_center_of_conj_eq_one
+    apply mem_center_of_conj_eq_one
     rw [map_pow, ← hel, ← map_pow]
     have h1 : (⟨e, heN⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 :=
       Subtype.ext (by simpa using hA3 e heA)
@@ -90,7 +71,7 @@ theorem item611NotG2CoverT_holds :
       rw [Res611Res4.thetaAct_mk]
       congr 1
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe, heT t ht, mul_inv_cancel_right]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, heT t ht, mul_inv_cancel_right]
     rw [hel, MulAut.conj_apply] at h1
     calc lb * (t : L ⧸ θL) = (lb * (t : L ⧸ θL) * lb⁻¹) * lb := by group
       _ = (t : L ⧸ θL) * lb := by rw [h1]
@@ -118,7 +99,7 @@ theorem item611NotG2CoverT_holds :
     rw [hTθ, Subgroup.mem_bot] at hmem
     exact Subgroup.mem_bot.mpr (Subtype.ext hmem)
   have hW4 : Nat.card W = 4 := by
-    rw [hW, card_map_of_inf_ker_eq_bot ρ hker, ← hT4]
+    rw [hW, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot ρ hker, ← hT4]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTL).toEquiv
   have hWab : CFSG.Assembly.IsElemAbelian 2 W := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩

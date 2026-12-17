@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Orders.ClassicalTransitive
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem polar_hypSum (Q' : QuadraticForm K W) (p p' : (K × K) × W) :
 
 theorem nondegenerate_polarBilin_hypSum {Q' : QuadraticForm K W}
     (hQ' : (polarBilin Q').Nondegenerate) : (polarBilin (hypSum Q')).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun p hp => ?_
+  refine nondegenerate_polarBilin fun p hp => ?_
   have h1 := hp ((0, 1), 0)
   have h2 := hp ((1, 0), 0)
   rw [polar_hypSum] at h1 h2
@@ -328,3 +329,16 @@ theorem card_orthogonalGroup_hypSum [Finite W] (hQ' : (polarBilin Q').Nondegener
   exact card_hypPairs hQ' h2
 
 end CFSG.Timmesfeld.ClassicalOrders
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+open CFSG.Timmesfeld.ClassicalOrders
+variable {F : Type} [Field F]
+
+public theorem polar_hypPlane (p q : F × F) :
+    QuadraticMap.polar (hypPlane F) p q = p.1 * q.2 + q.1 * p.2 := by
+  simp only [QuadraticMap.polar, hypPlane_apply, Prod.fst_add, Prod.snd_add]
+  ring
+
+end CFSG.ClassicalGroups.Orthogonal.UnitaryOmega

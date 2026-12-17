@@ -21,7 +21,7 @@ theorem sporadicTwoBalanceFive_Fi23 :
     CFSG.Sporadic.FischerOddCore.inner_fi23_eq_top
   have hinn : innerAut S = ⊤ :=
     @innerAut_eq_top_of_mulEquiv S Blueprint.NativeSporadic.Fi23 _ _ f hinnF
-  refine isLocallyBalancedAbs_two_of_plane_witness (center_eq_bot_of_isSimpleGroup hnab) hinn ?_
+  refine isLocallyBalancedAbs_two_of_plane_witness (Solomon.Coordinator.b3Lie_center_eq_bot hnab) hinn ?_
   intro E hE hEc
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨d, hdE, hd1⟩ : ∃ d ∈ E, d ≠ 1 := by

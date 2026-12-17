@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarSecTri
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarWreath
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,7 +20,7 @@ variable {X : Type*} [Group X]
 
 theorem exists_not_comm_of_alt {B : Subgroup X} {n : ℕ} (hn : 4 ≤ n)
     (e : B ≃* alternatingGroup (Fin n)) : ∃ a ∈ B, ∃ b ∈ B, a * b ≠ b * a := by
-  have hc := center_eq_bot_of_alt hn e
+  have hc := center_eq_bot_of_mulEquiv_alt hn e
   have : Nontrivial (alternatingGroup (Fin n)) :=
     alternatingGroup.nontrivial_of_three_le_card (by rw [Nat.card_fin]; omega)
   have : Nontrivial B := e.toEquiv.nontrivial
@@ -75,7 +80,7 @@ theorem not_wreath_of_order (hm : 10 ≤ m) :
     apply closure_eq_top_of_simple
     · intro a x hx
       change Odd (orderOf (a * x * a⁻¹))
-      rw [orderOf_conj']
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hx
     · have h3 : (swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨5, by omega⟩ *
           swap (⟨4, by omega⟩ : Fin (m + 3)) ⟨6, by omega⟩).IsThreeCycle :=

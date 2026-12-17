@@ -49,7 +49,7 @@ theorem s₁_comm (hn : 5 ≤ n) {L : Subgroup G} (hL : L ∈ centMembers Ω ctx
   intro y hy
   rw [hlab] at hy
   rw [ctx.E.hs₁]
-  exact ofPerm_comm_memBar hγ e hτ y hy
+  exact ofPerm_comm_bar hγ e hτ y hy
 
 omit [Finite G] in
 theorem exists_label_of_lab₁ (hn : 5 ≤ n) {L : Subgroup G} (hL : L ∈ centMembers Ω ctx.D.u)

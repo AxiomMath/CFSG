@@ -38,11 +38,11 @@ theorem lf18_3e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     rw [← s3_jSub_B hS hZ s]
     exact isPGroup_jSub L hB2
   have hcenL : cen s.fr.B ≤ L := (s3_cenB_le_B s).trans hBL
-  have hJ0L : thompsonSubgroup s.fr.B ≤ L := (s3_J0B_le_B s).trans hBL
+  have hJ0L : thompsonSubgroup s.fr.B ≤ L := (y5_J_le_B s).trans hBL
   have hcen2 : IsPGroup 2 ↥(cen s.fr.B) :=
     s3_isPGroup_of_le s ((s3_cenB_le_B s).trans (s3_B_le_S s))
   have hJ02 : IsPGroup 2 ↥(thompsonSubgroup s.fr.B) :=
-    s3_isPGroup_of_le s ((s3_J0B_le_B s).trans (s3_B_le_S s))
+    s3_isPGroup_of_le s ((y5_J_le_B s).trans (s3_B_le_S s))
   have hcenJ0 : cen s.fr.B ≤ thompsonSubgroup s.fr.B :=
     le_of_jSub_le hZ hcenL hcen2 hJ0L hJ02 (by
       rw [s3_jSub_cenB hS hZ s, s3_jSub_J0B hS hZ s, hcen_omega]
@@ -52,7 +52,7 @@ theorem lf18_3e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     have hV : normIn L s.fr.B ≤ normalizer (L : Set G) :=
       (inf_le_left : normIn L s.fr.B ≤ L).trans Subgroup.le_normalizer
     have hNV : zL L ⊔ s.fr.B ≤ normIn L s.fr.B :=
-      sup_le (zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer)
+      sup_le (y7c_zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer)
     have hK : ∀ x ∈ normIn L s.fr.B, x ∈ centralizer (L : Set G) → x ∈ zL L ⊔ s.fr.B := by
       intro x hx hxC
       exact Subgroup.mem_sup_left
@@ -121,7 +121,7 @@ theorem lf18_3e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     exact (mem_normIn_iff_jSub hZ hBL hB2 haL (s3_actsAs_a₁b₁b₂ s)).mpr (by
       rwa [s3_jSub_B hS hZ s])
   have hMN : M ≤ normIn L s.fr.B :=
-    sup_le (sup_le (sup_le (zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer))
+    sup_le (sup_le (sup_le (y7c_zL_le_normIn hBL) (le_inf hBL Subgroup.le_normalizer))
       (Subgroup.zpowers_le.mpr hkN)) (Subgroup.zpowers_le.mpr haN)
   have hkM : k ∈ M :=
     Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers k))

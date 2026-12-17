@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34TwLower
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -17,7 +18,7 @@ theorem exists_statedSp_of_addEquiv {n : ℕ}
   have hsmul : ∀ (c : GaloisField 2 1) (v : Fin n ⊕ Fin n → GaloisField 2 1),
       L (c • v) = c • L v := by
     intro c v
-    rcases CFSG.RankThree.GF2n.Tim79a.twl_gf2 c with rfl | rfl
+    rcases gf2_eq_zero_or_one c with rfl | rfl
     · simp
     · simp
   obtain ⟨e, he⟩ : ∃ e : (Fin n ⊕ Fin n → GaloisField 2 1) ≃ₗ[GaloisField 2 1]

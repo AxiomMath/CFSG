@@ -11,6 +11,7 @@ import Certificates.Kernel.Sporadic.Fi24Orb.Small
 import Certificates.Kernel.Fi23M.Facts
 public import CFSG.Sporadic.Fi23.Simple
 public import Certificates.Data.CFSGNative.Fi23.Certificate
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -24,13 +25,18 @@ noncomputable abbrev Rm : Matrix (Fin 781) (Fin 781) (ZMod 3) := mat3 781 609961
 noncomputable abbrev Mb : Matrix (Fin 781) (Fin 253) (ZMod 3) :=
   fun i j => Rm i (Fin.castLE (by norm_num) j)
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem R_entries : (∀ i j : Fin 781, 253 ≤ j.val → Rm i j = 0) ∧
     ∀ i j : Fin 781, i.val < 253 → Rm i j = if i.val = j.val then 1 else 0 := by
-  have hr := rowsZOK_spec CFSG.KD.Fi24Fix.init_rows
+  have hr := rowsZOK_spec (P1 := CFSG.KD.Fi24Fix.R1) (P2 := CFSG.KD.Fi24Fix.R2)
+    CFSG.KD.Fi24Fix.init_rows
   have hb1 : ∀ p < 609961, CFSG.KD.Fi24Fix.R1.testBit p = CFSG.KD.Fi24Fix.R.testBit p := by
     intro p hp
-    change (CFSG.KD.Fi24Fix.R &&& CFSG.KD.BrFi24.LO).testBit p = _
-    rw [Nat.testBit_and, show CFSG.KD.BrFi24.LO = 2 ^ 609961 - 1 from pow_sub_one_eq 609961,
+    have e : CFSG.KD.Fi24Fix.R1 = CFSG.KD.Fi24Fix.R &&& CFSG.KD.BrFi24.LO := by
+      unfold CFSG.KD.Fi24Fix.R1
+      exact Nat.land_eq
+    rw [e, Nat.testBit_and, show CFSG.KD.BrFi24.LO = 2 ^ 609961 - 1 from CFSG.KC.KDenseP.ListAux.M_eq 609961,
       Nat.testBit_two_pow_sub_one]
     simp [hp]
   have hb2 : ∀ p, CFSG.KD.Fi24Fix.R2.testBit p = CFSG.KD.Fi24Fix.R.testBit (609961 + p) := by
@@ -157,14 +163,6 @@ theorem wordMul_cons (k : ℕ) (w : List ℕ) (Y : ℕ) :
       CFSG.KD.BrFi24.MUL (CFSG.KD.BrFi24.RB k)
         (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB w Y) := rfl
 
-theorem wordMul_append (u v : List ℕ) (Y : ℕ) :
-    CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB (u ++ v) Y =
-      CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB u
-        (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB v Y) := by
-  induction u with
-  | nil => rfl
-  | cons k u ih => rw [List.cons_append, wordMul_cons, wordMul_cons, ih]
-
 theorem W1_split : W1 = segW W1 0 2 ++ segW W1 2 8 ++ segW W1 10 8 ++ segW W1 18 8 ++
     segW W1 26 8 := by decide +kernel
 
@@ -177,13 +175,13 @@ theorem W2_lt : ∀ k ∈ W2, k = 23 ∨ k = 24 := by decide +kernel
 
 theorem W1R : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB W1 R = MX 4 := by
   rw [W1_split]
-  simp only [List.append_assoc, wordMul_append]
+  simp only [List.append_assoc, KernelFi24G2e.wordMul_RB_append]
   rw [Nat.eq_of_beq_eq_true seg1_26, Nat.eq_of_beq_eq_true seg1_18, Nat.eq_of_beq_eq_true seg1_10,
     Nat.eq_of_beq_eq_true seg1_2, Nat.eq_of_beq_eq_true seg1_0]
 
 theorem W2R : CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL CFSG.KD.BrFi24.RB W2 R = MX 10 := by
   rw [W2_split]
-  simp only [List.append_assoc, wordMul_append]
+  simp only [List.append_assoc, KernelFi24G2e.wordMul_RB_append]
   rw [Nat.eq_of_beq_eq_true seg2_34, Nat.eq_of_beq_eq_true seg2_26, Nat.eq_of_beq_eq_true seg2_18,
     Nat.eq_of_beq_eq_true seg2_10, Nat.eq_of_beq_eq_true seg2_2, Nat.eq_of_beq_eq_true seg2_0]
 
@@ -361,20 +359,16 @@ theorem gen_mem {X A : ℕ} {k : ℕ} (hk : k < 120) (hXk : RS k = X)
   rw [this]
   exact hu
 
-theorem vld_A23 : CFSG.KD.Fi23M.VLD (CFSG.KD.Fi23M.RB 1) = true := CertificateChecks.KernelFi23M.vld1
-
-theorem vld_B23 : CFSG.KD.Fi23M.VLD (CFSG.KD.Fi23M.RB 2) = true := CertificateChecks.KernelFi23M.vld2
-
 theorem conj_le : CFSG.Sporadic.Fi23.J.map (MulAut.conj Pu⁻¹).toMonoidHom ≤ Sρ := by
   have ha := Nat.eq_of_beq_eq_true pc_a
   have hb := Nat.eq_of_beq_eq_true pc_b
   rw [Subgroup.map_le_iff_le_comap, Subgroup.closure_le]
   rintro g (rfl | rfl)
   · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    exact gen_mem (k := 31) (by norm_num) rfl vld_A23 ha
+    exact gen_mem (k := 31) (by norm_num) rfl CertificateChecks.KernelFi23M.vld1 ha
       (by change CFSG.Sporadic.Fi23.mA = _; rw [CertificateChecks.KernelFi23M.mA_eq])
   · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    exact gen_mem (k := 119) (by norm_num) rfl vld_B23 hb
+    exact gen_mem (k := 119) (by norm_num) rfl CertificateChecks.KernelFi23M.vld2 hb
       (by change CFSG.Sporadic.Fi23.mB = _; rw [CertificateChecks.KernelFi23M.mB_eq])
 
 noncomputable abbrev Sst : Subgroup (stab (colSp Mb)) :=

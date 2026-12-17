@@ -153,7 +153,7 @@ theorem adjMap_surjective :
   have hv : LinearIndependent (ZMod 2) fun i => e (adjVec ρ (yb i)) := by
     refine linearIndependent_of_gram (formL.compl₁₂ e.symm.toLinearMap e.symm.toLinearMap)
       (fun i k => ?_) hdet
-    rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    rw [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearEquiv.symm_apply_apply, hS.formL_adjVec hρ hroot, hG]
   have hspan := span_eq_top_of_linearIndependent hv
     (by rw [Module.finrank_fintype_fun_eq_card, card_label_E6, Fintype.card_fin])
@@ -161,7 +161,7 @@ theorem adjMap_surjective :
     rw [eq_top_iff, ← hspan, Submodule.span_le]
     rintro _ ⟨i, rfl⟩
     exact ⟨Finsupp.single (yb i) 1, by
-      rw [LinearMap.comp_apply, adjMap_single_one, LinearEquiv.coe_coe]⟩
+      rw [LinearMap.comp_apply, adjMap_single_one, LinearEquiv.coe_toLinearMap]⟩
   intro v
   obtain ⟨u, hu⟩ := LinearMap.range_eq_top.1 hrange (e v)
   exact ⟨u, e.injective hu⟩

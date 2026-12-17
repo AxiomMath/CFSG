@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22U3Aut
 import CFSG.LocalAnalysis.UniquenessCase.UC22U3Loss0
 import CFSG.LocalAnalysis.UniquenessCase.UCKPRank1
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,27 +55,6 @@ theorem exists_commute_invPair_fixed (hU : UnitaryFieldData 2 k E) (hk : 2 ≤ k
 
 end U3Aut
 
-private theorem isCyclic_of_card_lt_sq {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hG : ∀ x : G, x ^ p = 1) (hc : Nat.card G < p ^ 2) : IsCyclic G := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (fun x => ⟨1, by rw [pow_one]; exact hG x⟩ : IsPGroup p G)
-  have hk1 : k ≤ 1 := by
-    by_contra h
-    rw [hk] at hc
-    exact absurd hc (not_lt.2 (Nat.pow_le_pow_right hp.pos (by omega)))
-  exact isCyclic_of_card_dvd_prime (p := p)
-    (by rw [hk]; exact (pow_dvd_pow p hk1).trans (pow_one p).dvd)
-
-private theorem mem_of_pow_mem {G : Type} [Group G] {p : ℕ} (hp : p.Prime) {z : G}
-    (hz : z ^ p = 1) {K : Subgroup G} {m : ℕ} (hm : z ^ m ∈ K) (hm1 : z ^ m ≠ 1) : z ∈ K := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hzo : orderOf z = p := orderOf_eq_prime hz fun h => hm1 (by rw [h, one_pow])
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime (x := z) (n := m) (by
-    rw [hzo, Nat.coprime_comm, hp.coprime_iff_not_dvd]
-    exact fun hd => hm1 (orderOf_dvd_iff_pow_eq_one.1 (by rw [hzo]; exact hd)))
-  rw [← hk]
-  exact K.pow_mem hm k
-
 private theorem exists_index_le_of_card_le {X P : Type} [Group X] [Finite X] [Group P]
     (φ : P →* MulAut X) {p : ℕ} (ω : R847O3.ThreeInvPair X)
     (hc : Nat.card φ.range ≤ p * Nat.card (MulAction.stabilizer φ.range ω)) :
@@ -98,7 +78,7 @@ theorem lossPairAt_of_isU3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsU3 
   obtain ⟨hn2, K, _, h, ⟨θ⟩⟩ := U3Loss.exists_equiv_primeFormP hX
   set Inn := (MulAut.conj : X →* MulAut X).range with hInn
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    P22y.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hrp : ∀ x ∈ φ.range, x ^ p = 1 := by
     rintro _ ⟨y, rfl⟩
     rw [← map_pow, hexp, map_one]
@@ -111,7 +91,7 @@ theorem lossPairAt_of_isU3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsU3 
   have hβ : ∀ z ∈ φ.range, z ∉ Inn → MulAut.congr θ z ^ p = 1 ∧ MulAut.congr θ z ∉
       (MulAut.conj : _ →* MulAut (primeFormP h (1 : Matrix (Fin 3) (Fin 3) K))).range :=
     fun z hz hzi => ⟨by rw [← map_pow, hrp z hz, map_one],
-      fun hi => hzi ((HardMathSupport.Lang.Coordinator.congr_mem_inner_iff θ z).1 hi)⟩
+      fun hi => hzi ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ z).1 hi)⟩
   have hback : ∀ (z : MulAut X) (c : primeFormP h (1 : Matrix (Fin 3) (Fin 3) K)),
       MulAut.congr θ z c = c → z (θ.symm c) = θ.symm c := fun z c hc => by
     rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply] at hc
@@ -194,7 +174,7 @@ theorem lossPairAt_of_isU3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsU3 
     have hR : Nat.card φ.range = Nat.card I := by rw [hI, inf_eq_left.2 hall]
     rw [hR, le_antisymm hI2 hcardI2, sq]
     exact Nat.mul_le_mul le_rfl hpS
-  obtain ⟨z, hzR, hzi⟩ := IsConcreteLE.not_le_iff_exists.1 hall
+  obtain ⟨z, hzR, hzi⟩ := not_le_iff_exists_mem_notMem.1 hall
   obtain ⟨hβp, hβi⟩ := hβ z hzR hzi
   have hzB : ∀ b ∈ B, z b = b := fun b hb => hinj (by
     have hconj : MulAut.conj (z b) = z * MulAut.conj b * z⁻¹ := by

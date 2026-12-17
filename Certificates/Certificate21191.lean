@@ -62,7 +62,7 @@ private theorem ppL (z : ℤ) : PP 24 5 (gL z) := by
   · exact ppImg _
   · exact (ppImg _).pinv
 
-private theorem m24TabCheck_0 : m24TabCheck = true := by
+public theorem m24TabCheck_0 : m24TabCheck = true := by
   unfold m24TabCheck
   have e1 : (List.range 11).all (fun k => m24Img k == genTable k &&
       invOK 24 (m24Img k) (invT 24 (m24Img k))) =
@@ -81,8 +81,5 @@ end CertificateChecks.Batch21191
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.CGT.M24R in
-theorem certificate21191 : m24TabCheck = true := CertificateChecks.Batch21191.m24TabCheck_0
 
 end Certificates

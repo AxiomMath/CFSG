@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovBase
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,8 +16,8 @@ theorem card_of_smallQ' {Y : Type} [Group Y] (h : SmallQ Y) :
     (∃ q, 5 ≤ q ∧ Nat.card Y = Open.ordA 1 q) ∨ Nat.card Y = 2520 := by
   rcases h with ⟨p, f, -, hp2, -, hq, hm⟩ | ⟨⟨e⟩⟩
   · exact Or.inl ⟨p ^ f, hq, (ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-      (statedClassicalModel_of_lieModel_ne_zero (by norm_num) hm)).1 rfl⟩
-  · exact Or.inr ((Nat.card_congr e.toEquiv).trans card_alternatingGroup_seven)
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm)).1 rfl⟩
+  · exact Or.inr ((Nat.card_congr e.toEquiv).trans card_alt7)
 
 theorem not_ordA_dvd_of_lt {N B : ℕ} (hN : 0 < N) (hB : 2 * (N + 1) ≤ B * (B ^ 2 - 1))
     (hsmall : ∀ m, 5 ≤ m → m < B → ¬ m * (m ^ 2 - 1) / Nat.gcd 2 (m - 1) ∣ N) (m : ℕ)
@@ -29,7 +33,7 @@ theorem not_ordA_dvd_of_lt {N B : ℕ} (hN : 0 < N) (hB : 2 * (N + 1) ≤ B * (B
     have hX : 2 * (N + 1) ≤ m * (m ^ 2 - 1) := by
       refine hB.trans (Nat.mul_le_mul hm (Nat.sub_le_sub_right ?_ 1))
       exact Nat.pow_le_pow_left hm 2
-    have h1 : N < m * (m ^ 2 - 1) / Nat.gcd (1 + 1) (m - 1) := lt_div_of_mul_succ_le hg hle hX
+    have h1 : N < m * (m ^ 2 - 1) / Nat.gcd (1 + 1) (m - 1) := lt_div_aux hg hle hX
     have h2 := Nat.le_of_dvd hN hd
     omega
 
@@ -131,7 +135,7 @@ theorem twist_of_ext {t : L} (ht : orderOf t = 2) (hZ : center L = zpowers t)
         _ = α (t * α.symm g) := by rw [mem_center_iff.mp htc]
         _ = α t * g := by rw [map_mul, MulEquiv.apply_symm_apply]
     rw [hZ] at hc
-    rcases eq_one_or_eq_of_mem_zpowers ht2 hc with h | h
+    rcases mem_zpowers_involution ht2 hc with h | h
     · exfalso
       have h1 : t = 1 := α.injective (by rw [h, map_one])
       rw [h1, orderOf_one] at ht

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.LyOmega.Defs
 public import CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 public import Certificates.Data.Kernel.LyOmega.Small
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 namespace CFSG.KS.LyOm.SB6T
@@ -206,13 +207,11 @@ private theorem rec_add_modEq {M : ℕ} (f f' : ℕ → ℕ) : ∀ g a a', a ≡
   | g + 1, a, a', h, hf =>
     Nat.ModEq.add (rec_add_modEq f f' g a a' h (fun i hi => hf i (by omega))) (hf g (by omega))
 
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
 private theorem rowsMulU_modEq {w S g m CMh RM X X' B M : ℕ}
     (hA : ∀ k < g * m, (X >>> (w * k)) &&& CMh ≡ (X' >>> (w * k)) &&& CMh [MOD M]) :
     rowsMulU w S g m CMh RM X B ≡ rowsMulU w S g m CMh RM X' B [MOD M] := by
   unfold rowsMulU
-  simp only [strictN_eq']
+  simp only [Ord.strictN_eqO]
   induction m with
   | zero => exact Nat.ModEq.refl _
   | succ m ih =>
@@ -220,10 +219,6 @@ private theorem rowsMulU_modEq {w S g m CMh RM X X' B M : ℕ}
     refine rec_add_modEq (fun i => Nat.mul (Nat.land (Nat.shiftRight X (Nat.mul w (Nat.add (Nat.mul g m) i))) CMh) (Nat.land (Nat.shiftRight (rowsOf S (Nat.mul g m) g B) (Nat.mul S i)) RM))
       (fun i => Nat.mul (Nat.land (Nat.shiftRight X' (Nat.mul w (Nat.add (Nat.mul g m) i))) CMh) (Nat.land (Nat.shiftRight (rowsOf S (Nat.mul g m) g B) (Nat.mul S i)) RM)) g _ _ ih' (fun i hi => ?_)
     exact Nat.ModEq.mul (hA (g * m + i) (by rw [Nat.mul_succ]; omega)) (Nat.ModEq.refl _)
-
-private theorem bAnd_true' {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
 
 set_option exponentiation.threshold 539 in
 private theorem cm_bit (n : ℕ) :
@@ -287,9 +282,9 @@ private theorem sBlk_eq (C : SConsts) (X K : ℕ) :
 theorem sBlk_trunc {C : SConsts} (hC : sConstsOK C = true) {c X K : ℕ} (hc : c ≤ 64) :
     sBlk C X K % 2 ^ (539 * c) = sBlk C (X % 2 ^ (539 * c)) K % 2 ^ (539 * c) := by
   unfold sConstsOK at hC
-  obtain ⟨hLb, hC⟩ := bAnd_true' hC
-  obtain ⟨hHb, hC⟩ := bAnd_true' hC
-  obtain ⟨hCMb, -⟩ := bAnd_true' hC
+  obtain ⟨hLb, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hHb, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨hCMb, -⟩ := SporSch.Pf.band_t hC
   have e1 : C.Lb = Ln 11 3136 := by
     rw [Nat.eq_of_beq_eq_true hLb, rep1_eq (Or.inl (by norm_num))]; rfl
   have e2 : C.Hb = Hn 11 3136 := by

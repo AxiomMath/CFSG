@@ -162,10 +162,6 @@ theorem card_core_eq_eight (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(tightC
   obtain ⟨e⟩ := h.core.q8
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
 
-theorem card_conjSub_eq (g : Y) (K : Subgroup Y) : Nat.card ↥(conjSub g K) = Nat.card ↥K :=
-  Nat.card_congr (Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).symm.toEquiv
-
 theorem thirtytwo_le_card_oTwoPrimeTwo (h : PerpHypS n Y R S t) (hK2 : IsPGroup 2 ↥(tightCore R))
     {g : Y} (hg : g ∈ Subgroup.centralizer ({t} : Set Y))
     (hne : conjSub g (tightCore R) ≠ tightCore R) :
@@ -185,7 +181,7 @@ theorem thirtytwo_le_card_oTwoPrimeTwo (h : PerpHypS n Y R S t) (hK2 : IsPGroup 
   have hK'D := le_oTwoPrimeTwo_of_isSubnormal hsub'
     (isTwoPrimeTwo_of_isPGroup (isPGroup_conjSub hK2 g))
   have h8 := card_core_eq_eight h hK2
-  have h8' : Nat.card ↥(conjSub g (tightCore R)) = 8 := by rw [card_conjSub_eq, h8]
+  have h8' : Nat.card ↥(conjSub g (tightCore R)) = 8 := by rw [T7FU.CentQ.natCard_conjSub_eq, h8]
   have hinf := (twin_facts h hK2 hg hne).2
   have h2 : Nat.card ↥(tightCore R ⊓ conjSub g (tightCore R)) = 2 := by
     rw [hinf, Nat.card_zpowers, h.core.datum.order]

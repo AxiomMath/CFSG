@@ -343,10 +343,10 @@ theorem SuppData.isIndecomposablePair_autSub (h : SuppData G U W) (hG : IsIndeco
     have hQ₂sub : Q₂ ⊆ QhatStar (autSub G U) := fun A hA => by rw [hQ]; exact Or.inr hA
     have hH₁le : H₁ ≤ autSub G U := by
       rw [hHH₁]
-      exact iSup₂_le fun B hB => le_of_mem_QhatStar216 (hQ₁sub hB)
+      exact iSup₂_le fun B hB => QhatStar_le (hQ₁sub hB)
     have hH₂le : H₂ ≤ autSub G U := by
       rw [hHH₂]
-      exact iSup₂_le fun B hB => le_of_mem_QhatStar216 (hQ₂sub hB)
+      exact iSup₂_le fun B hB => QhatStar_le (hQ₂sub hB)
     set G₁ : Subgroup (MulAut V) := G ⊓ extAutSub U H₁ with hG₁
     set G₂ : Subgroup (MulAut V) := G ⊓ extAutSub U H₂ with hG₂
     have hG₁G : G₁ ≤ G := inf_le_left
@@ -373,7 +373,7 @@ theorem SuppData.isIndecomposablePair_autSub (h : SuppData G U W) (hG : IsIndeco
       · intro hA
         have : autSub A U ∈ Q₁ ∪ Q₂ := by
           rw [← hQ]
-          exact (h.mem_QhatStar_iff (le_of_mem_QhatStar216 hA)).mpr hA
+          exact (h.mem_QhatStar_iff (QhatStar_le hA)).mpr hA
         rcases this with h1 | h2
         · exact Or.inl ⟨hA, h1⟩
         · exact Or.inr ⟨hA, h2⟩
@@ -387,13 +387,13 @@ theorem SuppData.isIndecomposablePair_autSub (h : SuppData G U W) (hG : IsIndeco
         G ⊓ extAutSub U H = ⨆ A ∈ {A | A ∈ QhatStar G ∧ autSub A U ∈ Q}, A := by
       intro Q H hH hQs
       have hS : ∀ A ∈ {A | A ∈ QhatStar G ∧ autSub A U ∈ Q}, A ≤ G :=
-        fun A hA => le_of_mem_QhatStar216 hA.1
+        fun A hA => QhatStar_le hA.1
       have himg : ⨆ A ∈ {A | A ∈ QhatStar G ∧ autSub A U ∈ Q}, autSub A U = H := by
         rw [hH]
         apply le_antisymm
         · exact iSup₂_le fun A hA => le_iSup₂ (f := fun B (_ : B ∈ Q) => B) _ hA.2
         · refine iSup₂_le fun B hB => ?_
-          obtain ⟨A, hAG, rfl⟩ := h.exists_autSub_eq (le_of_mem_QhatStar216 (hQs hB))
+          obtain ⟨A, hAG, rfl⟩ := h.exists_autSub_eq (QhatStar_le (hQs hB))
           exact le_iSup₂ (f := fun A (_ : A ∈ {A | A ∈ QhatStar G ∧ autSub A U ∈ Q}) => autSub A U)
             A ⟨(h.mem_QhatStar_iff hAG).mp (hQs hB), hB⟩
       have hle : (⨆ A ∈ {A | A ∈ QhatStar G ∧ autSub A U ∈ Q}, A) ≤ G := iSup₂_le hS

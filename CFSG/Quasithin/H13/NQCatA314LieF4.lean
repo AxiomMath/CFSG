@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatA314LieGlue
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,7 +47,7 @@ theorem lieP_f4
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine lieP_perfectCore_of_equiv e ?_
   refine lieP_perfectCore_parabolic hU₀ (large_Ree_residualOvergroupsAt hK) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (CFSG.QuasithinUnique.A5.G3.map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   rcases hcases (f4Index j) with hj | hj
   ·
     have := (isSimpleGroup_rankOneGroupOne ha hK).1

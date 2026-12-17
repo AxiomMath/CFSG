@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43Gen
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

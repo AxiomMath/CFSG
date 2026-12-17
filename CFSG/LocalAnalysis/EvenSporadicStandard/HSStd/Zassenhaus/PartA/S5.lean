@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Sta
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S5Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S5Wreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S5A6
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -32,8 +34,6 @@ section Local
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgroup G} {z : G}
 
-theorem u_mem_L (a : PA0 L t E z) : a.u ∈ L := (a.K₀_le a.u_mem).1
-
 theorem u_mem_Cen (a : PA0 L t E z) : a.u ∈ Cen a.y := (a.K₀_le a.u_mem).2
 
 theorem u_sq (a : PA0 L t E z) : a.u * a.u = 1 := by
@@ -44,7 +44,7 @@ theorem u_sq (a : PA0 L t E z) : a.u * a.u = 1 := by
   exact congrArg Subtype.val h2
 
 theorem u_comm_t (hb : PAB G L t E W z) (a : PA0 L t E z) : a.u * t = t * a.u :=
-  mem_centralizer_iff.1 hb.t_cent a.u (u_mem_L a)
+  mem_centralizer_iff.1 hb.t_cent a.u (PA0.u_mem_L a)
 
 theorem J_le_L (a : PA0 L t E z) : derivedIn a.Abar ≤ L := fun _ hj =>
   (a.Abar_le (derivedIn_le _ hj)).1
@@ -84,7 +84,7 @@ theorem cent_cent_t_mem_V (hb : PAB G L t E W z) (a : PA0 L t E z) {g : G}
     exact mul_left_cancel h3
   have hl' : l ∈ L ⊓ centralizer ((derivedIn a.Abar : Subgroup G) : Set G) := ⟨hl, hlJ⟩
   rw [a.C_L_J] at hl'
-  exact mul_mem (zpow_mem (mem_sup_left (mem_zpowers t)) n) (mem_sup_right hl')
+  exact mul_mem (zpow_mem (Subgroup.mem_sup_left (mem_zpowers t)) n) (Subgroup.mem_sup_right hl')
 
 theorem exists_u₁_of_d (hb : PAB G L t E W z) (a : PA0 L t E z)
     (hA : ∀ g ∈ normalizer ((Vsub t a.u : Subgroup G) : Set G),
@@ -111,8 +111,8 @@ theorem exists_u₁_of_d (hb : PAB G L t E W z) (a : PA0 L t E z)
         _ = 1 := by rw [htt, huu, mul_one]
   have hubV : ub ∈ Vsub t a.u := by
     rcases hub with rfl | rfl
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hdu : d * a.u * d⁻¹ ∈ Vsub t a.u := by
     rcases hub with h | h
     · have e : d * a.u * d⁻¹ = ub := by
@@ -122,10 +122,10 @@ theorem exists_u₁_of_d (hb : PAB G L t E W z) (a : PA0 L t E z)
     · have hu : a.u = t * ub := by rw [h, ← mul_assoc, htt, one_mul]
       have : d * a.u * d⁻¹ = (d * t * d⁻¹) * (d * ub * d⁻¹) := by rw [hu]; group
       rw [this, hdt, hdub, mul_assoc ub, mul_inv_cancel, mul_one, mul_assoc, hubub, mul_one]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
   have hdt' : d * t * d⁻¹ ∈ Vsub t a.u := by
     rw [hdt]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) hubV
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) hubV
   have hdN : d ∈ normalizer ((Vsub t a.u : Subgroup G) : Set G) := by
     apply mem_normalizer_fintype
     intro n hn
@@ -199,10 +199,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgrou
 abbrev phi (a : PA4 L t E z) : ↥(Cen a.y) →* Wr2 (Perm (Fin 5)) := a.ι.comp (oMk (Cen a.y))
 
 theorem phi_t (a : PA4 L t E z) : phi a ⟨t, a.t_cy⟩ = tau := a.ι_t
-
-theorem sign_swap_ne_one {σ : Perm (Fin 5)} (hσ : σ.IsSwap) : σ ≠ 1 := by
-  rintro rfl
-  exact S5W.sign_ne_one_of_isSwap hσ (map_one _)
 
 theorem swap_sq {σ : Perm (Fin 5)} (hσ : σ.IsSwap) : σ * σ = 1 := by
   obtain ⟨i, j, hij, rfl⟩ := hσ

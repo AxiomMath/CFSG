@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK9A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,26 +12,14 @@ variable {G : Type} [Group G]
 @[expose] def hypSet (V : Subgroup G) : Set (Subgroup G) :=
   {U | U ≤ V ∧ U.relIndex V = 2}
 
-theorem map_conj_eq_of_mem_normalizer {V : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (V : Set G)) : V.map (MulAut.conj t).toMonoidHom = V := by
-  ext x
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp ht v).mp hv
-  · intro hx
-    refine ⟨t⁻¹ * x * t, (Subgroup.mem_normalizer_iff.mp ht _).mpr ?_, ?_⟩
-    · rwa [show t * (t⁻¹ * x * t) * t⁻¹ = x by group]
-    · show t * (t⁻¹ * x * t) * t⁻¹ = x
-      group
-
 theorem map_conj_mem_hypSet {V U : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (V : Set G)) (hU : U ∈ hypSet V) :
     U.map (MulAut.conj t).toMonoidHom ∈ hypSet V := by
   refine ⟨?_, ?_⟩
-  · rw [← map_conj_eq_of_mem_normalizer ht]
+  · rw [← map_conj_eq_self ht]
     exact Subgroup.map_mono hU.1
   · rw [← hU.2, ← Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj t).toMonoidHom) U V
-      (MulAut.conj t).injective, map_conj_eq_of_mem_normalizer ht]
+      (MulAut.conj t).injective, map_conj_eq_self ht]
 
 @[expose, instance_reducible] def hypAct (V T : Subgroup G)
     (hT : T ≤ Subgroup.normalizer (V : Set G)) : MulAction ↥T ↥(hypSet V) where

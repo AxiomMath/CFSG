@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOReduce
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOMin
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -209,7 +210,7 @@ theorem false_of_barConfig6_pomegaPlus {P : Type} [Group P] [Finite P] {n p f f�
   obtain ⟨g, hg⟩ := hβ _ ⟨e', he', rfl⟩
   refine ⟨g, ?_⟩
   change MulAut.congr θ' e' = _
-  rw [hθ', QPUCl.congr_trans_apply, ← hg]
+  rw [hθ', congr_trans_apply, ← hg]
   ext x
   rfl
 

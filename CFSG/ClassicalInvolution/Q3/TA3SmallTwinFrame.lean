@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -113,7 +115,7 @@ theorem oddCore_comm_of_perfect [Finite Y] (hD : TightDatum R S t) (hLn : L.Norm
   have hNodd : Odd (Nat.card N) :=
     (odd_natCard_oddCoreImg R).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have : Group.IsSolvable N := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hNodd
-  have hφ := eq_one_of_isPerfect_of_isSolvable φ
+  have hφ := hom_eq_one φ
   intro j hj
   have h1 : ⁅o, j⁆ = 1 := congrArg Subtype.val (DFunLike.congr_fun hφ ⟨j, hj⟩)
   exact commutatorElement_eq_one_iff_mul_comm.mp h1

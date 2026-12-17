@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,35 +16,6 @@ open Subgroup CFSG.Open CFSG.EvenSmallLie CFSG.LocalAnalysis.ComponentInitial.Fi
 section MulAut
 
 variable {L : Type*} [Group L]
-
-theorem mulAut_mul_conj_eq (φ : MulAut L) (m : L) :
-    φ * MulAut.conj m = MulAut.conj (φ m) * φ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem mulAut_conj_mul_mul_conj_inv (φ : MulAut L) (l : L) :
-    MulAut.conj l * φ * (MulAut.conj l)⁻¹ = MulAut.conj (l * (φ l)⁻¹) * φ := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, MulAut.conj_symm_apply,
-    map_mul, map_inv]
-
-theorem mulAut_conj_range_normal : (MulAut.conj : L →* MulAut L).range.Normal :=
-  ⟨fun _ ⟨m, hm⟩ α => MonoidHom.mem_range.2
-    ⟨α m, by rw [← hm, mulAut_mul_conj_eq, mul_inv_cancel_right]⟩⟩
-
-theorem mulAut_conj_injective_of_center_eq_bot (hZ : center L = ⊥) :
-    Function.Injective (MulAut.conj : L →* MulAut L) := by
-  intro a b h
-  have hm : b⁻¹ * a ∈ center L := by
-    rw [mem_center_iff]
-    intro x
-    have hx : a * x * a⁻¹ = b * x * b⁻¹ := by
-      simpa only [MulAut.conj_apply] using congrArg (fun φ : MulAut L => φ x) h
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [hx]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, mem_bot] at hm
-  exact (inv_mul_eq_one.1 hm).symm
 
 end MulAut
 
@@ -53,14 +28,14 @@ theorem mulAut_eq_one_of_forall_sq_eq_one (hZ : center L = ⊥)
     (hφφ : φ * φ = 1) (hφ : ∀ l : L, (l * (φ l)⁻¹) ^ 2 = 1 → l * (φ l)⁻¹ = 1) : φ = 1 := by
   classical
   by_contra hne
-  have hinj := mulAut_conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hφφl : ∀ l : L, φ (φ l) = l := fun l => by
     rw [← MulAut.mul_apply, hφφ, MulAut.one_apply]
   set I : Subgroup (MulAut L) := (MulAut.conj : L →* MulAut L).range
   have hInorm : I.Normal := mulAut_conj_range_normal
   set X : Subgroup (MulAut L) := I ⊔ zpowers φ
-  have hIX : ∀ l : L, MulAut.conj l ∈ X := fun l => mem_sup_left (MonoidHom.mem_range.2 ⟨l, rfl⟩)
-  have hφX : φ ∈ X := mem_sup_right (mem_zpowers φ)
+  have hIX : ∀ l : L, MulAut.conj l ∈ X := fun l => Subgroup.mem_sup_left (MonoidHom.mem_range.2 ⟨l, rfl⟩)
+  have hφX : φ ∈ X := Subgroup.mem_sup_right (mem_zpowers φ)
   have : Finite (MulAut L) :=
     Finite.of_injective (fun α : MulAut L => (α : L → L)) DFunLike.coe_injective
   have : Fintype X := Fintype.ofFinite X
@@ -73,7 +48,7 @@ theorem mulAut_eq_one_of_forall_sq_eq_one (hZ : center L = ⊥)
     obtain ⟨y, ⟨l, rfl⟩, z, hz, rfl⟩ := mem_sup_of_normal_left.1 ha
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
     refine ⟨l, ?_⟩
-    rw [← mulAut_conj_mul_mul_conj_inv]
+    rw [← conj_mul_mul_conj_inv]
     change MulAut.conj l * φ ^ k * φ * (MulAut.conj l * φ ^ k)⁻¹ =
       MulAut.conj l * φ * (MulAut.conj l)⁻¹
     group
@@ -84,7 +59,7 @@ theorem mulAut_eq_one_of_forall_sq_eq_one (hZ : center L = ⊥)
     have hgc : (c : MulAut L) * φ = φ * c := congrArg Subtype.val hg
     rw [hl] at hgc
     have h1 : MulAut.conj (l * (φ l)⁻¹) * φ = MulAut.conj (φ (l * (φ l)⁻¹)) * φ := by
-      rw [← mulAut_mul_conj_eq]
+      rw [← aut_mul_conj]
       exact mul_right_cancel (hgc.trans (mul_assoc _ _ _).symm)
     have h2 : l * (φ l)⁻¹ = φ (l * (φ l)⁻¹) := hinj (mul_right_cancel h1)
     have h3 : (l * (φ l)⁻¹) ^ 2 = 1 := by
@@ -106,7 +81,7 @@ theorem mulAut_eq_one_of_forall_sq_eq_one (hZ : center L = ⊥)
     have hfl : f (l * (φ l)⁻¹) = f l * t * (f l)⁻¹ * t⁻¹ := by
       apply Subtype.ext
       change MulAut.conj (l * (φ l)⁻¹) = MulAut.conj l * φ * (MulAut.conj l)⁻¹ * φ⁻¹
-      rw [mulAut_conj_mul_mul_conj_inv, mul_inv_cancel_right]
+      rw [conj_mul_mul_conj_inv, mul_inv_cancel_right]
     change f (l * (φ l)⁻¹) ∈ N
     rw [hfl]
     exact hNt (f l)

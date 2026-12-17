@@ -46,8 +46,8 @@ public import Certificates.Certificate123
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -77,7 +77,7 @@ theorem fundPerfect_of_all_nodes (t : StatedLieTag) (n p e : ℕ) [hp : Fact p.P
       exact absurd hi (Set.notMem_empty i)
   obtain ⟨g', hg'⟩ := exists_map_conj_rankOne hct w
   have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
-  rw [← h1, map_conj_map_conj]
+  rw [← h1, Subgroup.map_conj_map_conj]
   exact fundPerfect_map_conj_le_commutator (hperf i) _
 
 theorem rankOne_eq_range_of_sl2 {K : Type*} [Group K] {D : UniversalRootDatum K}
@@ -120,7 +120,7 @@ theorem g2_rankOne_perfect {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card 
       (fun c => by rw [hup']; exact Adjoint.xPar_mem (isRoot_single .G2 l) c)
       (fun c => by rw [hlow']; exact Adjoint.xPar_mem (isRoot_neg_single .G2 l) c) hle
   rw [heq]
-  exact fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4) φ
+  exact range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4) φ
 
 variable (n p e : ℕ) [hp : Fact p.Prime]
 
@@ -219,13 +219,13 @@ theorem fundPerfect_trialityD4 (n p e : ℕ) [hp : Fact p.Prime]
   intro k
   match k with
   | ⟨0, _⟩ =>
-    have hr := fundPerfect_range_le_commutator
+    have hr := range_le_commutator
       (CFSG.ClassicalInvolution.sl2_isPerfect h4L)
       (slLong (iterateFrobenius (GaloisField p (3 * e)) p e) hσ)
     rw [← rankOne_long_eq_range hσ] at hr
     exact hr
   | ⟨1, _⟩ =>
-    have hr := fundPerfect_range_le_commutator
+    have hr := range_le_commutator
       (CFSG.ClassicalInvolution.sl2_isPerfect h4S)
       (slShort (iterateFrobenius (GaloisField p (3 * e)) p e) hσ)
     rw [← rankOne_short_eq_range hσ] at hr

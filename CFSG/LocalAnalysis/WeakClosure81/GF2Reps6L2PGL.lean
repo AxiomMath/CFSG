@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2CaseTwo
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -82,7 +86,7 @@ private theorem inner_involution_centralizer_aux {K : Type} [Field K] [Finite K]
   have hsJc : s ∈ commutator (PGL2 K) := hcomm.symm ▸ hsJ
   have htJc : t ∈ commutator (PGL2 K) := hcomm.symm ▸ htJ
   obtain ⟨c, -, hc⟩ :=
-    pgl2_inner_involutions_conjugate hK hcard (x := s) (y := t) hsJc hsI htJc htI
+    GorensteinWalter.inner_involutions_conjugate_in_derived hK hcard (x := s) (y := t) hsJc hsI htJc htI
   let φ : PGL2 K →* PGL2 K := (MulAut.conj c).toMonoidHom
   have hφinj : Function.Injective φ := (MulAut.conj c).injective
   have hφ : ∀ x, φ x = c * x * c⁻¹ := fun x => rfl
@@ -104,7 +108,7 @@ private theorem inner_involution_centralizer_aux {K : Type} [Field K] [Finite K]
     calc c * w * c⁻¹ * (c * y * c⁻¹) * (c * w * c⁻¹)⁻¹ = c * (w * y * w⁻¹) * c⁻¹ := by group
       _ = c * y⁻¹ * c⁻¹ := by rw [hwinv y hy]
       _ = (c * y * c⁻¹)⁻¹ := by group
-  · rw [← hc, centralizer_conj, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
+  · rw [← hc, Assembly.Dichotomy.centralizer_conj_eq, hC, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl
   ·
     intro hZ
@@ -175,7 +179,7 @@ theorem exists_inverted_of_inner {K : Type} [Field K] [Finite K]
   have hwt : w * t = t * w := Subgroup.mem_centralizer_singleton_iff.mp hwC
   have hex : ∃ β : PGL2 K, β * β = 1 ∧ β ∉ pslRange K ∧ t * β = β * t := by
     by_cases hwJ : w ∈ pslRange K
-    · obtain ⟨z₀, hz₀Z, hz₀J⟩ := IsConcreteLE.not_le_iff_exists.mp hZJ
+    · obtain ⟨z₀, hz₀Z, hz₀J⟩ := not_le_iff_exists_mem_notMem.mp hZJ
       have hz₀t : z₀ * t = t * z₀ :=
         congrArg Subtype.val (hZc.commGroup.mul_comm ⟨z₀, hz₀Z⟩ ⟨t, htZ⟩)
       refine ⟨z₀ * w, ?_, ?_, ?_⟩

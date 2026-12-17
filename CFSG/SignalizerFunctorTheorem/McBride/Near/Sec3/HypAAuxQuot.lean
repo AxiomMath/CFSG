@@ -5,6 +5,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Glauberman
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,24 +22,9 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.HypAAux
 
 variable {Γ : Type u} [Group Γ]
 
-theorem inf_sup_le_sup_inf {S U X : Subgroup Γ} (hSU : S ≤ U)
-    (hS : S ≤ Subgroup.normalizer (X : Set Γ)) : U ⊓ (S ⊔ X) ≤ S ⊔ (U ⊓ X) := by
-  intro x hx
-  obtain ⟨hxU, hxSX⟩ := Subgroup.mem_inf.mp hx
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right S X hS
-  have hx' : x ∈ (S : Set Γ) * (X : Set Γ) := by
-    rw [← hmul]
-    exact hxSX
-  obtain ⟨s, hs, n, hn, rfl⟩ := Set.mem_mul.mp hx'
-  have hs' : s ∈ S := hs
-  have hn' : n ∈ X := hn
-  have hnU : n ∈ U ⊓ X :=
-    Subgroup.mem_inf.mpr ⟨by simpa using mul_mem (inv_mem (hSU hs')) hxU, hn'⟩
-  exact mul_mem (Subgroup.mem_sup_left hs') (Subgroup.mem_sup_right hnU)
-
 theorem inf_sup_le_of_le_normalizer {S U N : Subgroup Γ} (hSU : S ≤ U)
     (hS : S ≤ Subgroup.normalizer (N : Set Γ)) (hNU : U ⊓ N ≤ S) : U ⊓ (S ⊔ N) ≤ S :=
-  (inf_sup_le_sup_inf hSU hS).trans (sup_le le_rfl hNU)
+  (Quasithin.ChiefCount.inf_sup_le hSU hS).trans (sup_le le_rfl hNU)
 
 variable {N : Subgroup Γ}
 
@@ -141,19 +128,6 @@ theorem inf_le_of_qimg_inf_le {S U T : Subgroup Γ} (hU : U ≤ nrm N) (hSU : S 
     rwa [qpre_qimg hS] at this
   exact (le_inf inf_le_left h1).trans (inf_sup_le_of_le_normalizer hSU hS hNU)
 
-theorem centralizer_zpowers_eq (e : Γ) :
-    Subgroup.centralizer ((Subgroup.zpowers e : Subgroup Γ) : Set Γ) =
-      Subgroup.centralizer {e} := by
-  refine le_antisymm (Subgroup.centralizer_le ?_) ?_
-  · rw [Set.singleton_subset_iff]
-    exact Subgroup.mem_zpowers e
-  · intro g hg
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hc : Commute g e := Subgroup.mem_centralizer_singleton_iff.mp hg
-    exact (hc.zpow_right k).eq.symm
-
 theorem qimg_inf_centralizer_singleton {p : ℕ} (hp : p.Prime) {A H : Subgroup Γ}
     (hA : IsElemAbelian p A) (hAH : A ≤ Subgroup.normalizer (H : Set Γ)) (hAN : A ≤ nrm N)
     (hHN : H ≤ nrm N) (hcop : Nat.Coprime p (Nat.card H)) {e : Γ} (he : e ∈ A) :
@@ -166,13 +140,8 @@ theorem qimg_inf_centralizer_singleton {p : ℕ} (hp : p.Prime) {A H : Subgroup 
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, this, one_zpow]
   have h := qimg_inf_centralizer hp hE (Subgroup.zpowers_le.mpr (hAH he))
     (Subgroup.zpowers_le.mpr (hAN he)) hHN hcop
-  rw [qimg_zpowers (hAN he), centralizer_zpowers_eq, centralizer_zpowers_eq] at h
+  rw [qimg_zpowers (hAN he), centralizer_zpowers_om, centralizer_zpowers_om] at h
   exact h
-
-theorem card_lt_of_ne [Finite Γ] {H K : Subgroup Γ} (hHK : H ≤ K) (hne : H ≠ K) :
-    Nat.card H < Nat.card K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le hHK) fun heq =>
-    hne (Subgroup.eq_of_le_of_card_ge hHK heq.ge)
 
 theorem card_qimg_lt [Finite Γ] {Y : Subgroup Γ} (hNY : N ≤ Y) (hY : Y ≤ nrm N) (hN : N ≠ ⊥) :
     Nat.card (qimg N Y) < Nat.card Y := by
@@ -231,7 +200,7 @@ theorem nearASolvable_qimg {p : ℕ} {A X : Subgroup Γ} (hp : p.Prime) (hE : Is
     refine signalizerNearPSolvable_iff.2 ⟨?_, fun S _ _ hS hnc => ?_⟩
     · have h1 : Nat.card (qimg N X) ∣ Nat.card (X.subgroupOf (nrm N)) :=
         Subgroup.card_map_dvd _ _
-      rw [card_subgroupOf hXn] at h1
+      rw [natCard_subgroupOf_eq_natCard_of_le hXn] at h1
       exact hcop.coprime_dvd_right h1
     · exact hsec S ((isSectionOf_of_isSectionOf_map (qmap N) (X.subgroupOf (nrm N)) hS).trans
         (IsSectionOf.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hXn).symm)) hnc
@@ -355,9 +324,6 @@ theorem isDirectProductMod_inf_qpre {H₀ D₁ D₂ : Subgroup Γ} {N' L' : Subg
         rwa [qimg_sup hD₂n hN₁n, hqN₁] at this
       · exact (mem_qpre_iff.mp hyL).2
 
-theorem isPGroup_of_isElemAbelian {p : ℕ} {A : Subgroup Γ} (hA : IsElemAbelian p A) :
-    IsPGroup p A := CFSG.Open.IsElemAbelian.isPGroup hA
-
 theorem exists_mul_of_mem_sup_of_centralizer [Finite Γ] {p : ℕ} (hp : p.Prime)
     {A K₁ K₂ : Subgroup Γ} (hA : IsElemAbelian p A) (h₁ : Nat.Coprime p (Nat.card K₁))
     (hA₁ : A ≤ Subgroup.normalizer (K₁ : Set Γ)) (hA₂ : A ≤ Subgroup.normalizer (K₂ : Set Γ))
@@ -369,7 +335,7 @@ theorem exists_mul_of_mem_sup_of_centralizer [Finite Γ] {p : ℕ} (hp : p.Prime
   have hx' : x ∈ (K₁ : Set Γ) * (K₂ : Set Γ) := by
     rw [← hmul]
     exact hx
-  exact McBride.exists_mul_of_mem_centralizer hp (isPGroup_of_isElemAbelian hA) h₁ hA₁ hA₂ hx' hxA
+  exact McBride.exists_mul_of_mem_centralizer hp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA) h₁ hA₁ hA₂ hx' hxA
 
 theorem inf_centralizer_sup_le [Finite Γ] {p : ℕ} (hp : p.Prime) {A K₁ K₂ : Subgroup Γ}
     (hA : IsElemAbelian p A) (h₁ : Nat.Coprime p (Nat.card K₁))

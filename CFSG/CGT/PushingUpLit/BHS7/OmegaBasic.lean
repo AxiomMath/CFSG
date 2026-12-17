@@ -15,20 +15,10 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
 
-theorem btBlocksG_conjSub {G T : Subgroup Γ} {g : Γ} (hg : g ∈ G) :
-    btBlocksG G (A1b.conjSub g T) = btBlocksG G T := by
-  ext E
-  constructor
-  · rintro ⟨h, hh, hE⟩
-    exact ⟨h * g, G.mul_mem hh hg, by rwa [A1b.conjSub_mul]⟩
-  · rintro ⟨h, hh, hE⟩
-    refine ⟨h * g⁻¹, G.mul_mem hh (G.inv_mem hg), ?_⟩
-    rwa [← A1b.conjSub_mul, mul_assoc, inv_mul_cancel, mul_one]
-
 theorem btBlocksMax_conjSub {G T : Subgroup Γ} {g : Γ} (hg : g ∈ G) :
     btBlocksMax G (A1b.conjSub g T) = btBlocksMax G T := by
   unfold btBlocksMax
-  rw [btBlocksG_conjSub hg]
+  rw [BHS6.btBlocksG_conjSub' hg]
 
 theorem cStarIn_conjSub_of_mem {G T : Subgroup Γ} {g : Γ} (hg : g ∈ G) :
     cStarIn G (A1b.conjSub g T) = A1b.conjSub g (cStarIn G T) := by

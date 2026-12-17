@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.ClassicalGroups.Orthogonal.Restrict
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -210,7 +211,7 @@ theorem mem_closure_reflect_of_fix_all {h : V ≃ₗ[K] V}
         rw [hv, QuadraticMap.map_add Q, hQy, ← two_mul, h2, zero_mul, zero_add]
       refine ⟨reflect Q v, reflect_mem_closure v, ?_, reflect_mem_orthogonalGroup Q v,
         hreflfix v hvA⟩
-      rw [reflect_apply (by rwa [hQv]), hQv, hv, polar_add_left, polar_self_eq_two_mul, hQy,
+      rw [reflect_apply (by rwa [hQv]), hQv, hv, polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQy,
         h2, zero_mul, add_zero, div_self hxy, one_smul, show y - (x + y) = -x by abel]
       exact neg_eq_self_of_two_eq_zero h2 x
   set h' := ρ₁ * h with hh'
@@ -259,9 +260,9 @@ theorem mem_closure_reflect_of_fix_all {h : V ≃ₗ[K] V}
             (hh'fix i hi).1, (hh'fix i hi).2]
           exact hreflfix x hxA i hi
         · rw [mul_apply_eq_comp (reflect Q x) h', hh'x, reflect_apply hQx,
-            polar_self_eq_two_mul, h2, zero_mul, zero_div, zero_smul, sub_zero]
+            HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_div, zero_smul, sub_zero]
         · rw [mul_apply_eq_comp (reflect Q x) h', hα, map_add, map_smul, reflect_apply hQx,
-            polar_self_eq_two_mul, h2, zero_mul, zero_div, zero_smul, sub_zero, reflect_apply hQx,
+            HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul, zero_div, zero_smul, sub_zero, reflect_apply hQx,
             hxt, hαx, one_div]
           abel
       rw [eq_inv_of_mul_eq_one_right hsx, reflect_inv]

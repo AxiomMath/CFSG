@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSL4Twin
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSp4Lift
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -127,8 +128,8 @@ theorem burgoynePropB_PSL4 (hcov : BurgoynePropBSL4CoverInput) (hexc : BurgoyneP
     (S₁ := (pairSlice K₀ a b).comap ψ') (S₂ := (pairSlice K₀ c' d).comap ψ')
     (fun g hg => mem_comap_of_factorHom hψ' _ _ ⟨g, hg, rfl⟩)
     (fun g hg => mem_comap_of_factorHom hψ' _ _ ⟨g, hg, rfl⟩)
-    (mul_mem (mem_sup_left (signSL_mem_coordBlock _ _))
-      (mem_sup_right (signSL_mem_coordBlock _ _)) :
+    (mul_mem (Subgroup.mem_sup_left (signSL_mem_coordBlock _ _))
+      (Subgroup.mem_sup_right (signSL_mem_coordBlock _ _)) :
         g₀ ∈ coordBlock K₀ {a, b} ⊔ coordBlock K₀ {c', d})
   rw [← hcg] at hcT
   have hc1 : c ≠ 1 := by

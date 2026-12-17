@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.LocalQT.CoreR
 public import CFSG.Certificates.Kernel.LocalQTCoreCSnd.Core
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -9,17 +13,6 @@ namespace CFSG.KC.LQT.M24Snd
 
 open Equiv CFSG.KC.LQT CFSG.QuasithinUnique.A5.Kc3Cert
   CFSG.QuasithinUnique.Vol2Native.A312L.PermLat CFSG.KC.LQT.W CFSG.KC.LQT.L
-
-private theorem aux_core_shl (x : ℕ) : Nat.shiftLeft 1 x = 2 ^ x := by
-  rw [Nat.shiftLeft_eq', Nat.shiftLeft_eq, one_mul]
-
-private theorem aux_core_or (m k i : ℕ) :
-    (Nat.lor m k).testBit i = (m.testBit i || k.testBit i) :=
-  Nat.testBit_or m k i
-
-private theorem aux_core_and (m k i : ℕ) :
-    (Nat.land m k).testBit i = (m.testBit i && k.testBit i) :=
-  Nat.testBit_and m k i
 
 private theorem aux_core_distinct_gen (l : List ℕ) : ∀ seen : ℕ,
     List.rec (motive := fun _ => ℕ → Bool) (fun _ => true)
@@ -32,25 +25,25 @@ private theorem aux_core_distinct_gen (l : List ℕ) : ∀ seen : ℕ,
     exact ⟨List.nodup_nil, fun x hx => (List.not_mem_nil hx).elim⟩
   | cons x xs ih =>
     intro seen h
-    have h' := (CFSG.KC.LQT.P.letB_eq (Nat.shiftLeft 1 x) _).symm.trans h
+    have h' := (Misc.E6Std.letB_eq' (Nat.shiftLeft 1 x) _).symm.trans h
     obtain ⟨h1, h2⟩ := CFSG.KC.LQT.P.andB_iff.1 h'
-    have e1 : Nat.land seen (Nat.shiftLeft 1 x) = 0 := CFSG.KC.LQT.P.beq_iff.1 h1
-    rw [aux_core_shl] at e1
+    have e1 : Nat.land seen (Nat.shiftLeft 1 x) = 0 := beq_eq_true.1 h1
+    rw [shl_one] at e1
     have hx : seen.testBit x = false := by
       have e2 := congrArg (fun m => Nat.testBit m x) e1
-      simpa only [aux_core_and, Nat.testBit_two_pow_self, Bool.and_true, Nat.zero_testBit] using e2
+      simpa only [tb_land, Nat.testBit_two_pow_self, Bool.and_true, Nat.zero_testBit] using e2
     obtain ⟨hnd, hall⟩ := ih _ h2
     have hxn : x ∉ xs := by
       intro hmem
       have e3 := hall x hmem
-      rw [aux_core_or, aux_core_shl, Nat.testBit_two_pow_self] at e3
+      rw [tb_lor, shl_one, Nat.testBit_two_pow_self] at e3
       simp at e3
     refine ⟨List.nodup_cons.2 ⟨hxn, hnd⟩, ?_⟩
     intro y hy
     rcases List.mem_cons.1 hy with rfl | hy'
     · exact hx
     · have e4 := hall y hy'
-      rw [aux_core_or, aux_core_shl, Nat.testBit_two_pow] at e4
+      rw [tb_lor, shl_one, Nat.testBit_two_pow] at e4
       exact (Bool.or_eq_false_iff.1 e4).1
 
 theorem distinctR_nodup (l : List ℕ) (h : CFSG.KC.LQT.Syl.distinctR l = true) : l.Nodup := by
@@ -68,9 +61,9 @@ theorem orbN_sound {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) {B : Lis
   obtain ⟨hm, hd, hk⟩ := ho
   rw [CFSG.KC.LQT.Syl.CoreSnd.lstK_code hn B, CFSG.KC.LQT.Syl.CoreSnd.fixK_eq hn h,
     CFSG.KC.LQT.Syl.CoreSnd.repsK_eq hn gs rT hm] at hd
-  rw [CFSG.KC.LQT.Syl.CoreSnd.repsK_eq hn gs rT hm, CFSG.KC.LQT.S.lenL_eq, List.length_map,
+  rw [CFSG.KC.LQT.Syl.CoreSnd.repsK_eq hn gs rT hm, Misc.M12Hyp.lenL_eq, List.length_map,
     Array.length_toList] at hk
-  refine ⟨List.Nodup.of_map (CFSG.KC.LQT.Syl.rankM n) ?_, CFSG.KC.LQT.P.beq_iff.1 hk⟩
+  refine ⟨List.Nodup.of_map (CFSG.KC.LQT.Syl.rankM n) ?_, beq_eq_true.1 hk⟩
   have hnd := distinctR_nodup _ hd
   rw [List.map_map] at hnd
   rw [List.map_map]

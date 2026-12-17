@@ -224,14 +224,14 @@ theorem heq_of (C : Ctx753 T L V K)
       mIdx (conjClosure V (hz T V)) (F8.DH V (fsuV1 T V) (hz T V) (g : G)) := by
   obtain ⟨-, -, heq⟩ := C.caseI E hG h13322 hMod hVL hV₂ h13314 h1222 N
   have hF := C.hF98
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hUγp : IsPGroup 2 ↥(F8.Uγ V (hz T V) (g : G)) := by
     rw [F8.Uγ]
     exact F7.isPGroup_conjSub hUp
   have hUk : conjSub (k : G) (conjClosure V (hz T V)) = conjClosure V (hz T V) :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ N.mem)
-  rw [N.D_eq, ← hUk, relIndex_conjSub, hUk, ← N.Dγ_conj C, ← (Not1471.uα_eq' (g := g) (k := k)),
-    relIndex_conjSub, HypF98.relIndex_eq_two_pow_mIdx hUp,
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ N.mem)
+  rw [N.D_eq, ← hUk, S152Fin.relIndex_conjSub, hUk, ← N.Dγ_conj C, ← (Not1471.uα_eq' (g := g) (k := k)),
+    S152Fin.relIndex_conjSub, HypF98.relIndex_eq_two_pow_mIdx hUp,
     HypF98.relIndex_eq_two_pow_mIdx hUγp] at heq
   exact (Nat.pow_right_injective (le_refl 2) heq).symm
 

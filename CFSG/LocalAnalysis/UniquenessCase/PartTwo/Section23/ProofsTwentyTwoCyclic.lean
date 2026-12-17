@@ -7,6 +7,8 @@ public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SemiregularInverted
 public import CFSG.LocalAnalysis.UniquenessCase.UCKFixedPointFree
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -19,14 +21,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {Ch : Choice2011 G}
 
-private theorem conj_zpow_eq_inv {K : Type*} [Group K] {t x : K}
-    (h : t * x * t⁻¹ = x⁻¹) (i : ℤ) : t * x ^ i * t⁻¹ = (x ^ i)⁻¹ := by
-  have hconj : MulAut.conj t x = x⁻¹ := by rw [MulAut.conj_apply]; exact h
-  calc t * x ^ i * t⁻¹ = (MulAut.conj t) (x ^ i) := (MulAut.conj_apply t (x ^ i)).symm
-    _ = ((MulAut.conj t) x) ^ i := map_zpow _ x i
-    _ = (x⁻¹) ^ i := by rw [hconj]
-    _ = (x ^ i)⁻¹ := inv_zpow x i
-
 private theorem mem_normalizer_zpowers_of_torus {r : ℕ} {a b t : G} {c : Ctx23L D Ch}
     (hT : Ctx23L.OmegaPlusTorus c r a b t) :
     t ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
@@ -35,7 +29,7 @@ private theorem mem_normalizer_zpowers_of_torus {r : ℕ} {a b t : G} {c : Ctx23
   constructor
   · intro hy
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [conj_zpow_eq_inv hT.t_inv_a]
+    rw [inverts_zpow hT.t_inv_a]
     exact Subgroup.inv_mem _ (Subgroup.zpow_mem (Subgroup.zpowers a)
       (Subgroup.mem_zpowers a) n)
   · intro hy
@@ -51,7 +45,7 @@ private theorem mem_normalizer_zpowers_of_torus {r : ℕ} {a b t : G} {c : Ctx23
       calc y = t⁻¹ * (t * y * t⁻¹) * t := by group
         _ = t⁻¹ * a ^ n * t := by rw [hn]
         _ = (a ^ n)⁻¹ := by
-          simpa using conj_zpow_eq_inv (t := t⁻¹) (x := a) (by simpa using hta) n
+          simpa using inverts_zpow (t := t⁻¹) (y := a) (by simpa using hta) n
     rw [h1]
     exact Subgroup.inv_mem _ (Subgroup.zpow_mem (Subgroup.zpowers a)
       (Subgroup.mem_zpowers a) n)
@@ -94,7 +88,7 @@ private theorem z_le_pCoreOf_normalizer_inf_and_ne_bot (D : Data G) (Ch : Choice
   have hZleM : D.Z ≤ D.M := by rw [← (h4 h1930 c).1]; exact (h4 h1930 c).2.1
   have hZH : D.Z ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
     intro z hz
-    exact CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers a
+    exact ggSix_centralizer_le_normalizer_zpowers a
       (Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hT.a_centralizes z hz))
   have hZHM : D.Z ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) ⊓ D.M := le_inf hZH hZleM
@@ -102,7 +96,7 @@ private theorem z_le_pCoreOf_normalizer_inf_and_ne_bot (D : Data G) (Ch : Choice
     D.sylowM.isPGroup.to_le (CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le D.T)
   have hle : D.Z ≤ CFSG.Open.pCoreOf 2
       (Subgroup.normalizer (Subgroup.zpowers a : Set G) ⊓ D.M) :=
-    CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hZHM
+    ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hZHM
       (fun x hx y hy => (Subgroup.mem_normalizer_iff.mp (hZM hx.2) y).mp hy) hZ2
   have hZne : D.Z ≠ ⊥ := by
     obtain ⟨x, hx, hx2⟩ := CFSG.GroupTheory.exists_mem_orderOf_eq_of_one_le_pRank
@@ -147,7 +141,7 @@ private theorem bar_not_mem_zpowers_of_not_centralizes (D : Data G) {r : ℕ} (h
     exact hcomm.orderOf_mul_dvd_lcm.trans (Nat.lcm_dvd h1 h2)
   have huodd : Odd (orderOf u) := Odd.of_dvd_nat (hr.odd_of_ne_two hr2) hu_dvd
   have hu1 : u = 1 :=
-    CFSG.Quasithin.eq_one_of_odd_orderOf_of_mem (K := N) (CFSG.pCore_isPGroup (p := 2)) huN huodd
+    eq_one_of_odd_of_mem (P := N) (CFSG.pCore_isPGroup (p := 2)) huN huodd
   have hxyk : (⟨x, hxM⟩ : ↥D.M) ^ k = ⟨y, hyM⟩ :=
     mul_inv_eq_one.mp (show (⟨x, hxM⟩ : ↥D.M) ^ k * (⟨y, hyM⟩ : ↥D.M)⁻¹ = 1 from hu1)
   have hxZ' : (x : G) ^ k ∈ Subgroup.centralizer (D.Z : Set G) :=
@@ -369,7 +363,7 @@ private theorem inf_centralizer_bar_zpow_mul_eq_bot (D : Data G) (Ch : Choice201
       ((show Commute a b from hT.commute).zpow_left i).zpow_right j |>.eq
     calc t * (a ^ i * b ^ j) * t⁻¹ = (t * a ^ i * t⁻¹) * (t * b ^ j * t⁻¹) := by group
       _ = (a ^ i)⁻¹ * (b ^ j)⁻¹ := by
-        rw [conj_zpow_eq_inv hT.t_inv_a, conj_zpow_eq_inv hT.t_inv_b]
+        rw [inverts_zpow hT.t_inv_a, inverts_zpow hT.t_inv_b]
       _ = (a ^ i * b ^ j)⁻¹ := by rw [← mul_inv_rev, hcommij]
   exact Ctx23L.inf_centralizer_bar_eq_bot_of_inverted c hZM h1930 h6 hsp h71 hsig
     (D.M.mul_mem (D.M.zpow_mem haM i) (D.M.zpow_mem hbM j))
@@ -495,7 +489,7 @@ private theorem exists_central_lift (D : Data G) {q : ℕ} (hq : q.Prime) (hq2 :
     have hmemN : y₂ ∈ N := (QuotientGroup.eq_one_iff (N := N) (x := y₂)).mp h1
     have hodd : Odd (orderOf y₂) := by
       rw [orderOf_eq_prime hy₂q hy₂ne]; exact hq.odd_of_ne_two hq2
-    exact hy₂ne (CFSG.Quasithin.eq_one_of_odd_orderOf_of_mem (K := N)
+    exact hy₂ne (eq_one_of_odd_of_mem (P := N)
       (CFSG.pCore_isPGroup (p := 2)) hmemN hodd)
   have hymk_ne : QuotientGroup.mk' N y ≠ 1 := by rw [hymk]; exact hy₂mk_ne
   have hyqN : y ^ q ∈ N := by
@@ -659,7 +653,7 @@ private theorem rankThreeGamma_one_le_of_barPreimage (D : Data G) (Ch : Choice20
     (hDcl : ⁅⁅Dbar, Dbar⁆, Dbar⁆ = ⊥) {E : Subgroup G} (hEel : CFSG.Open.IsElemAbelian q E)
     (hEP : E ≤ barPreimage D.M Dbar) :
     rankThreeGamma 1 q E ≤ D.M := by
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+  refine UniqueFourCatalog.glbCore_le_of ?_
   intro F hFE hF
   have hFne : F ≠ ⊥ := by
     obtain ⟨x, hx, hxq⟩ := CFSG.GroupTheory.exists_mem_orderOf_eq_of_one_le_pRank hq hF
@@ -716,7 +710,7 @@ private theorem isCyclic_pCore_of_torus (D : Data G) (Ch : Choice2011 G) (h4 : S
         hDbar_exp hDbar_cl hEel hEP
     let H : Subgroup G := Subgroup.normalizer (Subgroup.zpowers a : Set G)
     have hEH : E ≤ H := hEcent.trans
-      (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers a)
+      (ggSix_centralizer_le_normalizer_zpowers a)
     have hHne : H ≠ ⊤ :=
       normalizer_zpowers_ne_top_of_torus hT D.standing.simple D.standing.nonab
     have hHnotM : ¬ H ≤ D.M := normalizer_zpowers_not_le_of_torus D hT
@@ -735,7 +729,7 @@ theorem s23_22Fitting_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch) :
   intro h1930 c hP r a b t hT h6 hsp h71 hsig h67
   refine UCK.isCyclic_fittingSubgroup_of_isCyclic_pCore (X := Bar2 D.M) fun p hp => ?_
   rcases eq_or_ne p 2 with rfl | hp2
-  · rw [uc22p20c_pCore_quotient_pCore (H := ↥D.M) (p := 2)]
+  · rw [ASVolI.a1b4_pCore_quotient_pCore_eq_bot (H := ↥D.M) (p := 2)]
     infer_instance
   · exact isCyclic_pCore_of_torus D Ch h4 h1930 c hP hT h6 hsp h71 hsig h67 hp hp2
 

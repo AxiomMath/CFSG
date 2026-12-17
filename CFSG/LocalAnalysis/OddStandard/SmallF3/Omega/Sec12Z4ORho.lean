@@ -15,8 +15,8 @@ variable {G : Type} [Group G]
 theorem z4o_secActs_inv {φ : (Fin 5 → ZMod 2) → G} {h : G} {σ : Equiv.Perm (Fin 5)}
     (hσ : SecActs φ h σ) : SecActs φ h⁻¹ σ⁻¹ := by
   intro v hv
-  have h1 := hσ _ (isEvenVec_permVec σ⁻¹ hv)
-  rw [← permVec_mul, show σ * σ⁻¹ = 1 from mul_inv_cancel σ, permVec_one] at h1
+  have h1 := hσ _ (permVec_even σ⁻¹ hv)
+  rw [← sec4F_permVec_mul, show σ * σ⁻¹ = 1 from mul_inv_cancel σ, permVec_one] at h1
   rw [← h1]
   group
 

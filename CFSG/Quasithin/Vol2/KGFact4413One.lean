@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.KGFact4413OneA
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftOne
 public import CFSG.Quasithin.Vol2.KGFact4413K
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,14 +26,8 @@ theorem star_inf_eq {M H X Y : Subgroup Γ} (hX : kerIn M H ≤ X) :
     rw [MonoidHom.mem_ker, starPi_eq_one_iff] at hx
     exact Subgroup.mem_subgroupOf.mpr (hX hx)
   have h1 := Vol2.Ch11.SecB.map_inf_eq_of_ker_le (starPi M H) (Q := Y.subgroupOf H) hker
-  rw [← Vol2.Ch11.SecB.inf_subgroupOf'] at h1
+  rw [← inf_subgroupOf] at h1
   exact h1
-
-omit [Finite Γ] in
-theorem cjSub_one (K : Subgroup Γ) : cjSub 1 K = K := by
-  ext x
-  rw [mem_cjSub]
-  simp
 
 theorem exists_conj_le_of_le_sup {Y : Type} [Group Y] [Finite Y] {N P X : Subgroup Y}
     (hN : IsPGroup 2 N) (hP : Odd (Nat.card P)) (hPN : P ≤ Subgroup.normalizer (N : Set Y))
@@ -50,10 +49,10 @@ theorem exists_conj_le_of_le_sup {Y : Type} [Group Y] [Finite Y] {N P X : Subgro
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hqF, hq⟩) (Subgroup.mem_sup_right hm)
   have hEodd : Odd (Nat.card E) := hP.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hcard : Nat.card X = Nat.card E := by
-    have h1 := E2.BorelLift.card_sup_mul_card_inf hXN
-    have h2 := E2.BorelLift.card_sup_mul_card_inf hEN
-    rw [E2.BorelLift.inf_eq_bot_of_odd hX hN, Subgroup.card_bot, mul_one] at h1
-    rw [E2.BorelLift.inf_eq_bot_of_odd hEodd hN, Subgroup.card_bot, mul_one] at h2
+    have h1 := nfCard_sup_mul_card_inf hXN
+    have h2 := nfCard_sup_mul_card_inf hEN
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hX hN, Subgroup.card_bot, mul_one] at h1
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hEodd hN, Subgroup.card_bot, mul_one] at h2
     have heq : E ⊔ N = F := le_antisymm (sup_le (inf_le_left) le_sup_right) hFE
     rw [heq] at h2
     rw [← hF] at h1
@@ -82,7 +81,7 @@ theorem not_le_of_case_one {H S MH K B A : Subgroup Γ} {n : ℕ} {t : Γ}
   have hTM : S ≤ MH := hmin.le
   have hMH : MH ≤ H := hmin.maximal.1.le
   set Q : Subgroup Γ := pCoreOf 2 H with hQ
-  have hQT : Q ≤ S := E2.BorelLift.pCoreOf_le_of_sylow hT
+  have hQT : Q ≤ S := LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Tower.pCoreOf_le_of_isSylowTwoOf hT
   have hJS : kerIn MH H ≤ S := hJ ▸ hQT
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hK
@@ -180,7 +179,7 @@ theorem not_le_of_case_one {H S MH K B A : Subgroup Γ} {n : ℕ} {t : Γ}
   have hCodd : Odd (Nat.card C) := hCcard ▸ hSKodd
   have hNC : Ks ⊓ Subgroup.normalizer (SK : Set (E2.StarQuot MH H)) ≤ C ⊔ SK := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le hCM hSKM) ?_).ge
-    have h1 := E2.BorelLift.card_sup_mul_card_inf hCN
+    have h1 := nfCard_sup_mul_card_inf hCN
     rw [hCS, Subgroup.card_bot, mul_one] at h1
     rw [h1, hCcard]
     have h2 := Subgroup.relIndex_mul_card SK (Ks ⊓ Subgroup.normalizer (SK : Set _))
@@ -205,7 +204,7 @@ theorem not_le_of_case_one {H S MH K B A : Subgroup Γ} {n : ℕ} {t : Γ}
     fun u hu => star_cjSub_eq (hT.1 hu)
   have hLc1 : Lc 1 = Ks := by
     show E2.star MH H (cjSub 1 K) = E2.star MH H K
-    rw [cjSub_one]
+    rw [U3.GC137.cjSub_one_gc]
   have hLN : ∀ u ∈ S, Lc u ≤ Subgroup.normalizer (Ks : Set (E2.StarQuot MH H)) := by
     intro u hu
     by_cases he : Lc u = Ks
@@ -356,10 +355,10 @@ theorem not_le_of_case_one {H S MH K B A : Subgroup Γ} {n : ℕ} {t : Γ}
       (sup_le (oTwoUpper_le H) hT.1)
     have hSRn : S ≤ Subgroup.normalizer (R : Set Γ) := fun s hs =>
       le_normalizer_oTwoUpper H (hT.1 hs)
-    have h1 : R.relIndex (S ⊔ R) = R.relIndex S := A4.relIndex_sup_eq_of_le_normalizer' hSRn
+    have h1 : R.relIndex (S ⊔ R) = R.relIndex S := relIndex_sup_of_le_normalizer_ctl hSRn
     rw [sup_comm, ← hHR] at h1
     obtain ⟨m, hm⟩ := hT.2.1.exists_card_eq
-    exact E2.BorelLift.exists_eq_two_pow_of_dvd (h1 ▸ hm ▸ Subgroup.relIndex_dvd_card R S)
+    exact exists_eq_two_pow_of_dvd (h1 ▸ hm ▸ Subgroup.relIndex_dvd_card R S)
   obtain ⟨kR, hkR⟩ := hRidx
   have hBR : B ≤ R := E2.BorelLift.le_of_odd (oTwoUpper_le H) (le_normalizer_oTwoUpper H) hkR
     (hBM.trans hMH) hBo
@@ -371,7 +370,7 @@ theorem not_le_of_case_one {H S MH K B A : Subgroup Γ} {n : ℕ} {t : Γ}
       intro b hb
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, starPi_eq_one_iff] at hb
       have hbQ : (b : Γ) ∈ B ⊓ Q := ⟨b.2, hJ ▸ hb⟩
-      rw [E2.BorelLift.inf_eq_bot_of_odd hBo (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H),
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hBo (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H),
         Subgroup.mem_bot] at hbQ
       exact Subgroup.mem_bot.mpr (Subtype.ext hbQ)
     have hrange : Bs = (π.comp (Subgroup.inclusion (hBM.trans hMH))).range := by

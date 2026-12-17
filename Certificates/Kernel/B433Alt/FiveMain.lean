@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.B433Alt.FiveNode
 public import Certificates.Kernel.B433Alt.FixMain
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentA2
+import CFSG.Mathlib.GroupTheory.Index
 
 set_option maxRecDepth 100000
 
@@ -98,7 +99,7 @@ theorem card_centralizer_dFive
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨y, (hmemS i hi y).2 ((twist).S_conj i _ ⟨y, hy, rfl⟩), rfl⟩
     have hidx : (P.map (psiG hsw)).relIndex (Hh hsw) = P.index :=
-      relIndex_map_eq_index (psiG hsw) P (hkerS i hi)
+      CFSG.relIndex_map_eq_index (psiG hsw) P (hkerS i hi)
     have hDS : ((twist).S i).relIndex (Hh hsw) = vN i := relIndex_eq hG hi
     have hmono : (P.map (psiG hsw)).relIndex (Hh hsw) ≤ ((twist).S i).relIndex (Hh hsw) :=
       Subgroup.relIndex_le_of_le_left hle

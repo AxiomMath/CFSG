@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeSwapMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamField
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotTwist
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -107,7 +108,7 @@ theorem eq_one_of_forall_commute_elt_one [CharP K 2] {s : StatedSp r K}
     apply mat_injective
     rw [map_mul, map_mul, ← hc]
     exact (scalar_commute c (fun _ => Commute.all _ _) (mat r K g)).eq.symm
-  rw [center_statedSp_eq_bot] at hcen
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot] at hcen
   exact mem_bot.1 hcen
 
 end Scalar
@@ -125,14 +126,14 @@ theorem exists_ringEquiv_eq_fieldSp_of_fix (hr : 2 ≤ r) {k : Type} [Field k] (
     have h1 : ∀ ρ' : RootSubgroupIndex r, s * elt ρ' 1 = elt ρ' 1 * s := by
       intro ρ'
       have h := hα (elt ρ' 1)
-      rw [F4Pilot.statedSpMap_elt, map_one, MulAut.mul_apply, MulAut.conj_apply, fieldSp_elt,
+      rw [F4Pilot.statedSpMap_elt, map_one, MulAut.mul_apply, MulAut.conj_apply, F4Pilot.fieldSp_elt,
         map_one] at h
       calc s * elt ρ' 1 = s * elt ρ' 1 * s⁻¹ * s := by group
         _ = elt ρ' 1 * s := by rw [h]
     obtain rfl := eq_one_of_forall_commute_elt_one h1
     refine ⟨ρ, fun c => ?_, fun g => by simp⟩
     have h := hα (elt (.positiveLong ⟨0, by omega⟩) c)
-    rw [F4Pilot.statedSpMap_elt, MulAut.mul_apply, map_one, MulAut.one_apply, fieldSp_elt] at h
+    rw [F4Pilot.statedSpMap_elt, MulAut.mul_apply, map_one, MulAut.one_apply, F4Pilot.fieldSp_elt] at h
     exact elt_injective _ h
 
 end Rigid

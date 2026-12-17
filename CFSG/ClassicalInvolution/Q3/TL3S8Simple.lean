@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.AschTight.Thm6TightB3
 public import CFSG.ClassicalInvolution.Q3.TL3Induct
 public import CFSG.ClassicalInvolution.Q3.TL3S8BCore
 public import CFSG.ClassicalInvolution.Q3.TL3S8BCount
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -145,7 +146,7 @@ theorem isSolvable_centralizer_of_stronglyClosed_fstar {G : Type} [Group G] [Fin
     rw [hO', sup_bot_eq] at h
     exact h
   set F : Subgroup G := genFittingFStar G with hF
-  have hFn : F.Normal := genFittingFStar_normal G
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hMF : M ⊓ F ≠ ⊥ → F ≤ M := by
     intro hne
     have hMFn : ((M ⊓ F).subgroupOf F).Normal := by

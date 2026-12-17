@@ -141,7 +141,7 @@ theorem exists_poly_of_commute (ν m : Matrix (Fin 3) (Fin 3) F) (hν3 : ν ^ 3 
   have heq : Matrix.toLin' m = Matrix.toLin' m' := by
     refine bs.ext fun i => ?_
     rw [hbs]
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases i
     · simp [hmw, hmw']
     · show m.mulVec (ν.mulVec w) = m'.mulVec (ν.mulVec w)

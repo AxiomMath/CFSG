@@ -73,18 +73,18 @@ variable {G : Type} [Group G]
 theorem l119_glaPComponent_of_isSubnormal {p : ℕ} (hp : p.Prime) [Finite G] {X Y K : Subgroup G}
     (hXY : IsSubnormal X Y) (hK : GLAPComponent p X K) : GLAPComponent p Y K := by
   obtain ⟨hKX, hsnKX, hcompX, hminX⟩ := hK
-  have hXY' : X ≤ Y := isSubnormal_le' hXY
+  have hXY' : X ≤ Y := GLTheoremA.I142N.isSubnormal_le hXY
   have hKY : K ≤ Y := hKX.trans hXY'
-  have hsnKY : IsSubnormal K Y := isSubnormal_trans' hsnKX hXY
+  have hsnKY : IsSubnormal K Y := GLTheoremA.I142N.isSubnormal_trans' hsnKX hXY
   refine ⟨hKY, hsnKY, ⟨le_top, ?_, ?_⟩, ?_⟩
   · have := isSubnormal_barX (C := Y) p hsnKY
     rwa [barX_self] at this
   · have e : ↥(barX p X K) ≃* ↥(barX p Y K) :=
       (quotEquivBarX hp hKX hsnKX).symm.trans (quotEquivBarX hp hKY hsnKY)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hcompX.2.2
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hcompX.2.2
   · intro J hJ hJsnY heq
     have hJK : J ≤ K := hJ.le
-    have hJX : IsSubnormal J X := isSubnormal_of_le_of_le hJsnY (hJK.trans hKX) hXY'
+    have hJX : IsSubnormal J X := Quasithin.A3.subnormal_of_le_of_le hJsnY (hJK.trans hKX) hXY'
     refine hminX J hJ hJX ?_
     show barX p X J = barX p X K
     refine le_antisymm (barX_mono p hJK) ?_
@@ -108,7 +108,7 @@ theorem l119_isSubnormal_sSup_components [Finite G] {𝓛 : Set (Subgroup G)}
       by_cases hXY' : X = Y'
       · subst hXY'
         exact le_sSup hY' (X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx))
-      · have hc := comp_comm hXc (h𝓛 Y' hY') hXY' hx hy
+      · have hc := RankFourTheoremC.PEmpty.P64Asm.component_commute hXc (h𝓛 Y' hY') hXY' hx hy
         have h1 : x * y * x⁻¹ = y := by rw [hc]; group
         rw [h1]
         exact le_sSup hY' hy
@@ -131,7 +131,7 @@ theorem l119_isSubnormal_sSup_components [Finite G] {𝓛 : Set (Subgroup G)}
     exact iSup₂_le fun X hXc => hXN X hXc
   have hnormal : ((sSup 𝓛).subgroupOf (compE G)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hSE).2 hEN
-  exact isSubnormal_trans' (IsSubnormal.step hSE hnormal (IsSubnormal.refl _))
+  exact GLTheoremA.I142N.isSubnormal_trans' (IsSubnormal.step hSE hnormal (IsSubnormal.refl _))
     (isSubnormal_of_normal compE_normal)
 
 end Generic
@@ -187,10 +187,6 @@ section Family
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {C K : Subgroup G}
 
 omit [Finite G] in
-theorem l119_isComponent_barX (hK : GLAPComponent p C K) :
-    IsComponentOf (barX p C K) ⊤ := hK.2.2.1
-
-omit [Finite G] in
 theorem l119_conj_component (hK : GLAPComponent p C K) (z : ↥C) :
     IsComponentOf (GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) z) (barX p C K)) ⊤ :=
   isComponentOf_gLBConj (l119_isComponent_barX hK) _
@@ -202,7 +198,7 @@ theorem l119_conj_comm (hK : GLAPComponent p C K) {z z' : ↥C}
     (hx : x ∈ GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) z) (barX p C K))
     (hy : y ∈ GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) z') (barX p C K)) :
     x * y = y * x :=
-  comp_comm (l119_conj_component hK z) (l119_conj_component hK z') hne hx hy
+  RankFourTheoremC.PEmpty.P64Asm.component_commute (l119_conj_component hK z) (l119_conj_component hK z') hne hx hy
 
 omit [Finite G] in
 theorem l119_conj_trans (z z' : ↥C) :
@@ -305,88 +301,6 @@ end Pieces
 
 section CentreQuot
 
-theorem l119_center_quot_eq_bot {Z : Type} [Group Z] (hZ : CFSG.Open.IsQuasisimple Z) :
-    Subgroup.center (Z ⧸ Subgroup.center Z) = ⊥ := by
-  have hsimple : IsSimpleGroup (Z ⧸ Subgroup.center Z) := hZ.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Z ⧸ Subgroup.center Z)) with
-    hb | ht
-  · exact hb
-  · exfalso
-    have hq : ∀ x y : Z, QuotientGroup.mk x * (QuotientGroup.mk y : Z ⧸ Subgroup.center Z) =
-        QuotientGroup.mk y * QuotientGroup.mk x := by
-      intro x y
-      have hx : (QuotientGroup.mk x : Z ⧸ Subgroup.center Z) ∈
-          Subgroup.center (Z ⧸ Subgroup.center Z) := by
-        rw [ht]; exact Subgroup.mem_top _
-      exact ((Subgroup.mem_center_iff.1 hx) _).symm
-    have hc : ∀ x y : Z, x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center Z := by
-      intro x y
-      rw [← QuotientGroup.eq_one_iff]
-      have h1 := hq x y
-      simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-      calc (QuotientGroup.mk x : Z ⧸ Subgroup.center Z) * QuotientGroup.mk y *
-            (QuotientGroup.mk x)⁻¹ * (QuotientGroup.mk y)⁻¹
-          = (QuotientGroup.mk y * QuotientGroup.mk x) * (QuotientGroup.mk x)⁻¹ *
-            (QuotientGroup.mk y)⁻¹ := by rw [h1]
-        _ = 1 := by group
-    have hcomm : ⁅(⊤ : Subgroup Z), (⊤ : Subgroup Z)⁆ ≤ Subgroup.center Z := by
-      rw [Subgroup.commutator_le]
-      intro x _ y _
-      exact hc x y
-    have h4 : commutator Z ≤ Subgroup.center Z := hcomm
-    rw [hZ.1] at h4
-    have hsub : Subsingleton (Z ⧸ Subgroup.center Z) := by
-      refine ⟨fun a b => ?_⟩
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-      rw [QuotientGroup.eq]
-      have : x⁻¹ * y ∈ Subgroup.center Z := h4 (Subgroup.mem_top _)
-      exact this
-    exact not_subsingleton (Z ⧸ Subgroup.center Z) hsub
-
-theorem l119_center_quot_map {Z : Type} [Group Z] (hZ : CFSG.Open.IsQuasisimple Z)
-    {W : Subgroup Z} [W.Normal] (hW : W ≤ Subgroup.center Z) :
-    Subgroup.center (Z ⧸ W) = (Subgroup.center Z).map (QuotientGroup.mk' W) := by
-  ext q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  constructor
-  · intro hx
-    have hxc : ∀ g : Z, x⁻¹ * g⁻¹ * x * g ∈ Subgroup.center Z := by
-      intro g
-      have h1 := (Subgroup.mem_center_iff.1 hx) (QuotientGroup.mk g)
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul] at h1
-      have h2 : (g * x)⁻¹ * (x * g) ∈ W := QuotientGroup.eq.1 h1
-      have h3 : (g * x)⁻¹ * (x * g) = x⁻¹ * g⁻¹ * x * g := by group
-      rw [h3] at h2
-      exact hW h2
-    have hxZ : (QuotientGroup.mk x : Z ⧸ Subgroup.center Z) ∈
-        Subgroup.center (Z ⧸ Subgroup.center Z) := by
-      rw [Subgroup.mem_center_iff]
-      intro g'
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective g'
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-      exact QuotientGroup.eq.2 (by
-        have h4 := hxc g
-        have h5 : (g * x)⁻¹ * (x * g) = x⁻¹ * g⁻¹ * x * g := by group
-        rw [h5]
-        exact h4)
-    rw [l119_center_quot_eq_bot hZ, Subgroup.mem_bot] at hxZ
-    exact ⟨x, (QuotientGroup.eq_one_iff x).1 hxZ, rfl⟩
-  · rintro ⟨c, hc, hcx⟩
-    rw [← hcx, Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective g
-    have hch : h * c = c * h := (Subgroup.mem_center_iff.1 hc h)
-    show QuotientGroup.mk h * QuotientGroup.mk c = QuotientGroup.mk c * QuotientGroup.mk h
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hch]
-
-theorem l119_center_quot_iso {Z : Type} [Group Z] (hZ : CFSG.Open.IsQuasisimple Z)
-    {W : Subgroup Z} [W.Normal] (hW : W ≤ Subgroup.center Z) :
-    Nonempty ((Z ⧸ W) ⧸ Subgroup.center (Z ⧸ W) ≃* Z ⧸ Subgroup.center Z) := by
-  have e := l119_center_quot_map hZ hW
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq e).trans
-    (QuotientGroup.quotientQuotientEquivQuotient W (Subgroup.center Z) hW)⟩
-
 end CentreQuot
 
 section BarTransfer
@@ -396,7 +310,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem l119_isQuasisimple_barOf {p : ℕ} (hp : p.Prime) {X Q : Subgroup G}
     (hQ : GLAPComponent p X Q) : CFSG.Open.IsQuasisimple (↥Q ⧸ GLAPPrimeCore p ↥Q) := by
   have e := quotEquivBarX hp hQ.1 hQ.2.1
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
     (hQ.2.2.1).2.2
 
 theorem l119_barOf_centre_iso {p : ℕ} (hp : p.Prime) {P : Type} [Group P] [Finite P] {T : Type} [Group T]
@@ -427,7 +341,7 @@ theorem l119_barOf_centre_iso {p : ℕ} (hp : p.Prime) {P : Type} [Group P] [Fin
     have hcop : Nat.Coprime p (Nat.card ↥((GLAPPrimeCore p P).map φ₀)) :=
       Nat.Coprime.coprime_dvd_right hdvd hpc
     have hmem : φ₀ x ∈ GLAPPrimeCore p ↥R :=
-      (CFSG.GroupTheory.le_pPrimeCore_of_normal hnorm hcop) (Subgroup.mem_map_of_mem φ₀ hx)
+      (ComponentInitial.le_pPrimeCore hnorm hcop) (Subgroup.mem_map_of_mem φ₀ hx)
     exact (QuotientGroup.eq_one_iff (φ₀ x)).2 hmem
   let phib : (P ⧸ GLAPPrimeCore p P) →* (↥R ⧸ GLAPPrimeCore p ↥R) :=
     QuotientGroup.lift (GLAPPrimeCore p P) comp hO
@@ -460,7 +374,7 @@ theorem l119_barOf_centre_iso {p : ℕ} (hp : p.Prime) {P : Type} [Group P] [Fin
     QuotientGroup.quotientKerEquivOfSurjective phib hphib
   have e2 := QuotientGroup.congr (Subgroup.center _) (Subgroup.center _) e1
     (Subgroup.map_center_eq e1)
-  obtain ⟨e3⟩ := l119_center_quot_iso hP hWc
+  obtain ⟨e3⟩ := UniquenessCase.PartTwo.LeviFamily.nonempty_quotient_center_quotient_mulEquiv hP hWc
   exact ⟨e2.symm.trans e3⟩
 
 end BarTransfer
@@ -495,7 +409,7 @@ theorem l119_layer_piece {p : ℕ} (hp : p.Prime) {C : Subgroup G} {b : G} (hbC 
       ({QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨b, hbC⟩} : Set (↥C ⧸ GLAPPrimeCore p ↥C)))
       (Subgroup.centralizer ({QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨b, hbC⟩} :
         Set (↥C ⧸ GLAPPrimeCore p ↥C))) := by
-    have h := isSubnormal_inf hL (Subgroup.centralizer
+    have h := IsSubnormal.inf hL (Subgroup.centralizer
       ({QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨b, hbC⟩} : Set (↥C ⧸ GLAPPrimeCore p ↥C)))
     rwa [top_inf_eq] at h
   have hQC : GLAPComponent p (Subgroup.centralizer
@@ -520,11 +434,6 @@ theorem l119_layer_piece {p : ℕ} (hp : p.Prime) {C : Subgroup G} {b : G} (hbC 
 end Lift
 
 section Transport
-
-theorem l119_isLThreeFour_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsLThreeFour X) : IsLThreeFour Y := by
-  obtain ⟨K, hK, hfin, hcard, ⟨f⟩⟩ := h
-  exact ⟨K, hK, hfin, hcard, ⟨e.symm.trans f⟩⟩
 
 theorem l119_isSporType_congr {X Y : Type} [Group X] [Group Y] (name : TauCeti.SporadicName)
     (e : X ≃* Y) (h : IsSporType name X) : IsSporType name Y := by
@@ -684,44 +593,11 @@ section Misc
 
 variable {G : Type} [Group G]
 
-theorem l119_isPGroup_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 end Misc
 
 section JStep
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem l119_isElemAbelian_of_le {p : ℕ} {S T : Subgroup G} (h : S ≤ T) (hT : IsElemAbelian p T) :
-    IsElemAbelian p S := by
-  have hcomm : ∀ a b : ↥S, a * b = b * a := by
-    intro a b
-    have h1 := hT.1.is_comm.comm (⟨a.1, h a.2⟩ : ↥T) ⟨b.1, h b.2⟩
-    have h2 : a.1 * b.1 = b.1 * a.1 := congrArg Subtype.val h1
-    exact Subtype.ext h2
-  exact ⟨⟨⟨hcomm⟩⟩, fun x hx => hT.2 x (h hx)⟩
-
-omit [Finite G] in
-theorem l119_isElemAbelian_subgroupOf {p : ℕ} {S : Subgroup G} (hS : IsElemAbelian p S) (C : Subgroup G) :
-    IsElemAbelian p (S.subgroupOf C) := by
-  have hcomm : ∀ a b : ↥(S.subgroupOf C), a * b = b * a := by
-    intro a b
-    apply Subtype.ext
-    apply Subtype.ext
-    have h1 := hS.1.is_comm.comm (⟨(a : G), (Subgroup.mem_subgroupOf).1 a.2⟩ : ↥S)
-      ⟨(b : G), (Subgroup.mem_subgroupOf).1 b.2⟩
-    have h2 : (a : G) * (b : G) = (b : G) * (a : G) := congrArg Subtype.val h1
-    exact h2
-  refine ⟨⟨⟨hcomm⟩⟩, fun x hx => ?_⟩
-  apply Subtype.ext
-  simpa using hS.2 (x : G) ((Subgroup.mem_subgroupOf).1 hx)
 
 end JStep
 

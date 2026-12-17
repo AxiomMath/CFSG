@@ -34,11 +34,11 @@ theorem descM_normal {O : Subgroup G} [O.Normal]
   have hle : D.descM O ≤ (D.descM O).comap (MulAut.conj g).toMonoidHom := by
     refine sup_le (fun o ho => ?_) (zpowers_le.2 ?_)
     · show g * o * g⁻¹ ∈ D.descM O
-      exact mem_sup_left ((inferInstance : O.Normal).conj_mem o ho g)
+      exact Subgroup.mem_sup_left ((inferInstance : O.Normal).conj_mem o ho g)
     · show g * D.a * g⁻¹ ∈ D.descM O
       have : g * D.a * g⁻¹ = (g * D.a * g⁻¹ * D.a⁻¹) * D.a := by group
       rw [this]
-      exact mul_mem (mem_sup_left (haO g)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (haO g)) (Subgroup.mem_sup_right (mem_zpowers _))
   exact hle hx
 
 include D in
@@ -54,7 +54,7 @@ theorem T_inf_descM {O : Subgroup G} [O.Normal] (hO : Odd (Nat.card O)) :
     T ⊓ D.descM O = zpowers D.a := by
   refine le_antisymm (fun x hx => ?_) (le_inf (zpowers_le.2 D.a_mem_T) le_sup_right)
   obtain ⟨hxT, hxM⟩ := mem_inf.1 hx
-  obtain ⟨o, ho, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer
+  obtain ⟨o, ho, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
     (by rw [normalizer_eq_top]; exact le_top : zpowers D.a ≤ normalizer (O : Set G))).1 hxM
   have hwT : w ∈ T := (zpowers_le.2 D.a_mem_T) hw
   have hoT : o ∈ T := by
@@ -105,7 +105,7 @@ theorem eA_a : D.eA ⟨D.a, D.a_mem⟩ = zc (k + 2) := by
   rcases eq_one_or_zc_of_comm (a := k + 2) (by omega) (c := D.eA ⟨D.a, D.a_mem⟩) (fun g => by
       obtain ⟨y, rfl⟩ := D.eA.surjective g
       rw [← map_mul, ← map_mul]
-      exact congrArg D.eA (Subtype.ext (D.a_comm y (mem_sup_left y.2)))) with h | h
+      exact congrArg D.eA (Subtype.ext (D.a_comm y (Subgroup.mem_sup_left y.2)))) with h | h
   · exact absurd (congrArg Subtype.val (D.eA.injective (h.trans D.eA.map_one.symm))) D.a_ne_one
   · exact h
 
@@ -152,7 +152,7 @@ omit [Finite G] in
 theorem conj_a₀ {g : G} (hg : g ∈ D.A ⊔ zpowers D.t) :
     g * D.a₀ * g⁻¹ = D.a₀ ∨ g * D.a₀ * g⁻¹ = D.a₀ * D.a := by
   obtain ⟨e⟩ := D.At_iso
-  have ha₀At : D.a₀ ∈ D.A ⊔ zpowers D.t := mem_sup_left D.a₀_mem
+  have ha₀At : D.a₀ ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_left D.a₀_mem
   have hconjAt : g * D.a₀ * g⁻¹ ∈ D.A ⊔ zpowers D.t := mul_mem (mul_mem hg ha₀At) (inv_mem hg)
   have h4 : ∀ {u : G} (hu : u ∈ D.A ⊔ zpowers D.t), orderOf u = 4 →
       e ⟨u, hu⟩ = r ((2 ^ (k + 1) : ℕ) : ZMod (2 ^ (k + 3))) ∨
@@ -164,7 +164,7 @@ theorem conj_a₀ {g : G} (hg : g ∈ D.A ⊔ zpowers D.t) :
   have hord : orderOf (g * D.a₀ * g⁻¹) = 4 := by
     rw [← D.orderOf_a₀]
     exact (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc])).symm
-  have hinv : (⟨D.a₀ * D.a, mul_mem ha₀At (mem_sup_left D.a_mem)⟩ : ↥(D.A ⊔ zpowers D.t)) =
+  have hinv : (⟨D.a₀ * D.a, mul_mem ha₀At (Subgroup.mem_sup_left D.a_mem)⟩ : ↥(D.A ⊔ zpowers D.t)) =
       (⟨D.a₀, ha₀At⟩)⁻¹ := Subtype.ext (by simp [D.a₀_inv])
   rcases h4 ha₀At D.orderOf_a₀ with h1 | h1 <;> rcases h4 hconjAt hord with h2 | h2
   · left
@@ -409,7 +409,7 @@ theorem map_B_inf_centralizer :
       exact D.a₀_not_mem_zpowers_a this
     refine orderOf_eq_prime ?_ hne
     rw [← map_pow, sq, D.a₀_mul_a₀]
-    exact (QuotientGroup.eq_one_iff _).2 (mem_sup_right (mem_zpowers _))
+    exact (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_sup_right (mem_zpowers _))
   a_comm := by
     intro x hx
     rw [← D.map_sup_zpowers] at hx
@@ -421,7 +421,7 @@ theorem map_B_inf_centralizer :
         _ = ρ D.a₀ * ρ y := by rw [this]
     · have := congrArg ρ h
       simp only [map_mul, map_inv] at this
-      have ha : ρ D.a = 1 := (QuotientGroup.eq_one_iff _).2 (mem_sup_right (mem_zpowers _))
+      have ha : ρ D.a = 1 := (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_sup_right (mem_zpowers _))
       rw [ha, mul_one] at this
       calc ρ y * ρ D.a₀ = ρ y * ρ D.a₀ * (ρ y)⁻¹ * ρ y := by group
         _ = ρ D.a₀ * ρ y := by rw [this]

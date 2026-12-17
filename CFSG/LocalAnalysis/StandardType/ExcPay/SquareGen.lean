@@ -16,22 +16,6 @@ open CFSG.Open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.Tables.T1b
 
-private lemma excPayG_eq_one_of_mem_centralizer {G : Type} [Group G] {X : Subgroup G}
-    (hZ : Subgroup.center ↥X = ⊥) {z : G} (hzX : z ∈ X)
-    (hzC : z ∈ Subgroup.centralizer (X : Set G)) : z = 1 := by
-  have hz' : (⟨z, hzX⟩ : ↥X) ∈ Subgroup.center ↥X := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    apply Subtype.ext
-    have hcomm : (x : G) * z = z * (x : G) := by
-      rw [Subgroup.mem_centralizer_iff] at hzC
-      exact hzC (x : G) x.property
-    simpa using hcomm
-  have hzbot : (⟨z, hzX⟩ : ↥X) = 1 := by
-    rw [hZ] at hz'
-    simpa using hz'
-  simpa using congrArg Subtype.val hzbot
-
 private lemma excPayG_component_unique {G : Type} [Group G] {X : Subgroup G}
     (hZ : Subgroup.center ↥X = ⊥) {b : G} {x x' : X}
     (hbx : (x : G)⁻¹ * b ∈ Subgroup.centralizer (X : Set G))
@@ -43,7 +27,7 @@ private lemma excPayG_component_unique {G : Type} [Group G] {X : Subgroup G}
     exact Subgroup.mul_mem _ hbx' (Subgroup.inv_mem _ hbx)
   have hmemX : ((x' : G)⁻¹ * x) ∈ X :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ x'.property) x.property
-  have hone : ((x' : G)⁻¹ * x) = 1 := excPayG_eq_one_of_mem_centralizer hZ hmemX hmemC
+  have hone : ((x' : G)⁻¹ * x) = 1 := thc_eq_one hZ hmemX hmemC
   apply Subtype.ext
   have h1 : (x' : G) * ((x' : G)⁻¹ * x) = x := by group
   rw [hone, mul_one] at h1
@@ -159,7 +143,7 @@ private lemma excPayG_weylAct_simple_apply_self
     weylAct (simple tau k) a k = (a k)⁻¹ := by
   change rootChar a ((simple tau k)⁻¹ • (Pi.single k 1)) = (a k)⁻¹
   rw [simple_inv, simple_smul, reflect_single k k, tau.cartan_self]
-  rw [rootChar_sub, rootChar_zsmul, CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single]
+  rw [rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, RankThree.PartOne.KE.CTTorus.rootChar_single]
   group
 
 private lemma excPayG_weylAct_simple_of_apply_eq_one
@@ -168,9 +152,9 @@ private lemma excPayG_weylAct_simple_of_apply_eq_one
     weylAct (simple tau k) a = a := by
   funext i
   change rootChar a ((simple tau k)⁻¹ • (Pi.single i 1)) = a i
-  rw [simple_inv, simple_smul, reflect_single k i, rootChar_sub, rootChar_zsmul,
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single,
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single, hk]
+  rw [simple_inv, simple_smul, reflect_single k i, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    RankThree.PartOne.KE.CTTorus.rootChar_single,
+    RankThree.PartOne.KE.CTTorus.rootChar_single, hk]
   simp
 
 private lemma excPayG_weylAct_simple_eq_self_iff
@@ -201,9 +185,9 @@ private lemma excPayG_weylAct_simple_pow
     ∀ i, weylAct (simple tau k) a i ^ p = 1 := by
   intro i
   change rootChar a ((simple tau k)⁻¹ • (Pi.single i 1)) ^ p = 1
-  rw [simple_inv, simple_smul, reflect_single k i, rootChar_sub, rootChar_zsmul,
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single,
-    CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single]
+  rw [simple_inv, simple_smul, reflect_single k i, rootChar_sub, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
+    RankThree.PartOne.KE.CTTorus.rootChar_single,
+    RankThree.PartOne.KE.CTTorus.rootChar_single]
   have hpow : (a k ^ (tau.cartan k i)) ^ p = 1 := by
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha k, one_zpow]
   have hinv : (((a k) ^ (tau.cartan k i))⁻¹) ^ p = 1 := by
@@ -679,11 +663,6 @@ private lemma excPayG_chi_range {t : StatedLieTag} {p f : ℕ} {ht : GGExcFive t
     rw [htuple]
     simp [a]
 
-private lemma excPayG_card_rootsOfUnity {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    Nat.card (rootsOfUnity p GGL) = p := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  exact IsPrimitiveRoot.card_rootsOfUnity' (IsPrimitiveRoot.iff_orderOf.2 (ggZeta_order p hp hp2))
-
 private lemma excPayG_card_ker {t : StatedLieTag} {p f : ℕ} {ht : GGExcFive t} {G : Type} [Group G]
     {Bs X : Subgroup G} (hp : p.Prime) (hp2 : p ≠ 2) (M : GGDatumModel t f p ht)
     (η : ↥X ≃* ↥M.D.Γ)
@@ -699,7 +678,7 @@ private lemma excPayG_card_ker {t : StatedLieTag} {p f : ℕ} {ht : GGExcFive t}
     Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
     (excPayG_chi M η hη hsplit hZ k).ker, hq,
-    excPayG_chi_range hp hp2 M η hη hsplit hZ k, excPayG_card_rootsOfUnity hp hp2, mul_comm]
+    excPayG_chi_range hp hp2 M η hη hsplit hZ k, excPayQ_card_rootsOfUnity hp hp2, mul_comm]
 
 private noncomputable def excPayG_chi_fix_equiv {t : StatedLieTag} {p f : ℕ} {ht : GGExcFive t}
     {G : Type} [Group G]

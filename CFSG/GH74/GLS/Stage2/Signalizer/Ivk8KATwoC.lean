@@ -2,7 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Facts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
-public import Certificates.Certificate2022
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,16 +15,6 @@ open Subgroup CFSG.ComponentClassification.PSL3Four
 local notation "Perm42" => Equiv.Perm (Fin 42)
 
 section Abstract
-
-theorem exists_orderOf_eq_prime {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {P : Subgroup G} (hP : IsPGroup p ↥P) (hP1 : P ≠ ⊥) : ∃ y ∈ P, orderOf y = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hcard : p ∣ Nat.card ↥P := by
-    rcases hP.card_eq_or_dvd with h | h
-    · exact absurd (Subgroup.eq_bot_of_card_eq P h) hP1
-    · exact h
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' p hcard
-  exact ⟨y, y.2, by rw [Subgroup.orderOf_coe]; exact hy⟩
 
 theorem not_isPGroup_of_dvd {K : Type*} [Group K] [Finite K] {q r p : ℕ} (hq : q.Prime)
     (hr : r.Prime) (hqr : q ≠ r) (hqd : q ∣ Nat.card K) (hrd : r ∣ Nat.card K) (hp : p.Prime) :
@@ -78,12 +69,6 @@ structure PCfg (r : Perm42) (p : ℕ) (P : Subgroup Perm42) : Prop where
   ne_bot : P ≠ ⊥
   comm : ∀ e ∈ P, e * r = r * e
   norm : ∀ s ∈ S, r * s = s * r → Odd (orderOf s) → s ∈ normalizer (P : Set Perm42)
-
-theorem eq_three_of_dvd_twelve {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 12) : p = 3 := by
-  have h12 : p ∣ 2 ^ 2 * 3 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).1 h12 with h1 | h1
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h1)) hp2
-  · exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h1
 
 theorem eq_three_of_dvd_seventytwo {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 72) :
     p = 3 := by
@@ -335,7 +320,7 @@ theorem comm_r₄ : ∀ x ∈ R, x * r₄ * x⁻¹ * r₄⁻¹ ∈ S := by
     · have : g₅ * r₄ * g₅⁻¹ * r₄⁻¹ = 1 := by
         have h' : g₅ * r₄ = r₄ * g₅ := by
           simp only [r₄]
-          calc g₅ * (g₅ * g₆) = g₅ * (g₆ * g₅) := by rw [g₅_comm_g₆]
+          calc g₅ * (g₅ * g₆) = g₅ * (g₆ * g₅) := by rw [OddStandard.ChengHeld.H3.g₅_g₆]
             _ = (g₅ * g₆) * g₅ := by group
         rw [h']; group
       rw [this]; exact Subgroup.one_mem _
@@ -343,7 +328,7 @@ theorem comm_r₄ : ∀ x ∈ R, x * r₄ * x⁻¹ * r₄⁻¹ ∈ S := by
         have h' : g₆ * r₄ = r₄ * g₆ := by
           simp only [r₄]
           calc g₆ * (g₅ * g₆) = (g₆ * g₅) * g₆ := by group
-            _ = (g₅ * g₆) * g₆ := by rw [← g₅_comm_g₆]
+            _ = (g₅ * g₆) * g₆ := by rw [← OddStandard.ChengHeld.H3.g₅_g₆]
         rw [h']; group
       rw [this]; exact Subgroup.one_mem _
   | one => simp

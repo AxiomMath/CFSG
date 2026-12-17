@@ -18,10 +18,6 @@ section Trans
 
 variable {A : Type} [Group A] {p : ℕ}
 
-theorem burnsideF411_oPPrime_mono_aux (p : ℕ) {P Q : Subgroup A} (h : P ≤ Q) :
-    oPPrime p P ≤ oPPrime p Q :=
-  Subgroup.closure_mono fun _x hx => ⟨h hx.1, hx.2⟩
-
 theorem burnsideF411_trans_of_c6_xv (hp : p.Prime) {P₁ P₂ : Subgroup A} (hgen : P₁ ⊔ P₂ = ⊤)
     (hc : ∀ w₁ ∈ CosetGeom.nbrs (incl P₁ P₂).xv \ {(incl P₁ P₂).lv},
       ∀ w₂ ∈ CosetGeom.nbrs (incl P₁ P₂).xv \ {(incl P₁ P₂).lv},
@@ -53,7 +49,7 @@ theorem burnsideF411_trans_of_c6_xv (hp : p.Prime) {P₁ P₂ : Subgroup A} (hge
     rw [MulAction.mem_stabilizer_iff, mul_smul, mul_smul, hgw, inv_smul_smul]
   refine ⟨e g, ?_, ?_⟩
   · have h1 := burnsideF45_oPPrime_map_le hp e.toMonoidHom _ ⟨g, hg, rfl⟩
-    refine burnsideF411_oPPrime_mono_aux p ?_ h1
+    refine burnsideF411_oPPrime_mono p ?_ h1
     rintro _ ⟨y, ⟨hyx, hyl⟩, rfl⟩
     exact ⟨(burnsideF45_mem_stv_xv_iff y).mp hyx, (burnsideF45_mem_stv_lv_iff' y).mp hyl⟩
   · have := (burnsideF45_mem_stv_lv_iff' _).mp hst
@@ -91,7 +87,7 @@ theorem burnsideF411_trans_of_c6_lv (hp : p.Prime) {P₁ P₂ : Subgroup A} (hge
     rw [MulAction.mem_stabilizer_iff, mul_smul, mul_smul, hgw, inv_smul_smul]
   refine ⟨e g, ?_, ?_⟩
   · have h1 := burnsideF45_oPPrime_map_le hp e.toMonoidHom _ ⟨g, hg, rfl⟩
-    refine burnsideF411_oPPrime_mono_aux p ?_ h1
+    refine burnsideF411_oPPrime_mono p ?_ h1
     rintro _ ⟨y, ⟨hyl, hyx⟩, rfl⟩
     exact ⟨(burnsideF45_mem_stv_xv_iff y).mp hyx, (burnsideF45_mem_stv_lv_iff' y).mp hyl⟩
   · have := (burnsideF45_mem_stv_xv_iff _).mp hst

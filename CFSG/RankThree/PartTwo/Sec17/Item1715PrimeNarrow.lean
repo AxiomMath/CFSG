@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofPrime
 public import CFSG.RankThree.PartTwo.Sec4.Item41PRankNarrow41
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -44,7 +45,7 @@ theorem eq_one_of_isoLThreePi (hP : Sec4.Item4_1PRankLargePrime) {A : Subgroup G
   have eQ : (H ⧸ N) ≃* (L ⧸ aschbacherSolvableCore 3 L) := QuotientGroup.congr N _ eH hθ
   have hqL := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_lA.1
   have hq : CFSG.IsQuasisimple (H ⧸ N) := CFSG.LocalCores.isQuasisimple_of_mulEquiv eQ.symm hqL
-  have hlayer : layer (H ⧸ N) = ⊤ := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq
+  have hlayer : layer (H ⧸ N) = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hq
   have h5 := hP K hK4 H N hlayer p hp hp3 (hpK.trans (by norm_num))
   have h6 := two_mul_le_open_pRank_of_isoLThreePi hp2 he hiso
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt eQ] at h6

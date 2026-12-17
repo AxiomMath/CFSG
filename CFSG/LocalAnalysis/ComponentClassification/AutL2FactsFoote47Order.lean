@@ -3,23 +3,16 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsAutPSL2Involution
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.AutL2Facts
 
 open CFSG GorensteinWalter Subgroup Equiv
-
-theorem sixteen_dvd_pow_four_sub_one {a : ℕ} (ha : Odd a) : 16 ∣ a ^ 4 - 1 := by
-  have h1 : a ^ 4 % 16 = 1 := by
-    rw [Nat.pow_mod]
-    have hlt : a % 16 < 16 := Nat.mod_lt _ (by norm_num)
-    have hodd : a % 16 % 2 = 1 := by
-      rw [Nat.mod_mod_of_dvd _ (by norm_num : 2 ∣ 16)]
-      exact Nat.odd_iff.mp ha
-    interval_cases h : a % 16 <;> simp_all
-  have h2 : 1 ≤ a ^ 4 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (by rintro rfl; simp at ha))
-  omega
 
 theorem sq_mem_inn_of_a7 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 7))
     (x : MulAut S) : x ^ 2 ∈ (MulAut.conj : S →* MulAut S).range := by
@@ -42,7 +35,7 @@ theorem HarrisHyp.right_mul_self_of_centralizes (hH : HarrisHyp F) (T : Sylow 2 
   have hxC : ∀ g' ∈ rStd F, g' * x' = x' * g' := by
     rintro _ ⟨t, ht, rfl⟩
     have h1 : h * t * h⁻¹ ∈ (T : Subgroup (PSL2 F)) := by
-      rw [← hh, mem_smul_sylow_iff_conj, coe_stdSylow,
+      rw [← hh, mem_sylow_smul_iff, coe_stdSylow,
         show h⁻¹ * (h * t * h⁻¹) * h = t by group]
       exact ht
     have h2 := hg _ h1
@@ -64,7 +57,7 @@ theorem HarrisHyp.right_mul_self_of_centralizes (hH : HarrisHyp F) (T : Sylow 2 
     refine IsPGroup.to_sup_of_normal_left' hR2 hx2 ?_
     rw [zpowers_le]
     exact centralizer_le_normalizer _ (mem_centralizer_iff.mpr hxC)
-  have hsyl : x' ∈ sylS0 F := hH.le_sylS0 hQ le_sup_left (mem_sup_right (mem_zpowers x'))
+  have hsyl : x' ∈ sylS0 F := hH.le_sylS0 hQ le_sup_left (Subgroup.mem_sup_right (mem_zpowers x'))
   obtain ⟨s, -, hs⟩ := hH.eq_of_centralizes_rStd hsyl hxC
   have hright : x'.right = g.right := by
     have := right_conj (incl F h)⁻¹ g
@@ -117,7 +110,7 @@ theorem cfFoote47OuterOrderFour : Foote47.Foote47OuterOrderFour := by
     exact (Nat.pow_dvd_pow 2 hj2).trans h1
   have h16 : 16 ∣ p ^ f - 1 := by
     rw [hm, mul_comm, pow_mul]
-    exact sixteen_dvd_pow_four_sub_one (hp.odd_of_ne_two hp2).pow
+    exact sixteen_dvd_fourth_sub (hp.odd_of_ne_two hp2).pow
   have hH : HarrisHyp F := harrisHyp_of hp hp2 hF ⟨2 * m, by omega⟩ h16
   by_contra hcon
   push Not at hcon
@@ -127,7 +120,7 @@ theorem cfFoote47OuterOrderFour : Foote47.Foote47OuterOrderFour := by
     hord ?_
   rintro _ ⟨r, hr, rfl⟩
   have h1 : x * MulAut.conj r * x⁻¹ = MulAut.conj r := by
-    rw [mulAut_conj_conj, hcon r hr]
+    rw [Fischer.mul_conj_mul_inv, hcon r hr]
   have h2 : x * MulAut.conj r = MulAut.conj r * x := by
     calc x * MulAut.conj r = x * MulAut.conj r * x⁻¹ * x := by group
       _ = MulAut.conj r * x := by rw [h1]

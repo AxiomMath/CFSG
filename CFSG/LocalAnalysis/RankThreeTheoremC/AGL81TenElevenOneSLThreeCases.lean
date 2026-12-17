@@ -38,14 +38,6 @@ section Model
 variable {G : Type} [Group G] {L : Subgroup G} [hLn : L.Normal]
   {K : Type} [Field K] {p f : ℕ}
 
-theorem frobGL_diagTau_eq {ψ : K ≃+* K} {τ : K} (hτ : τ ^ 3 = 1) (hψτ : ψ τ = τ) :
-    frobGL ψ (diagTau hτ) = diagTau hτ := by
-  apply Units.ext
-  rw [coe_frobGL, coe_diagTau_eq_diagonal, diagonal_map (map_zero _)]
-  congr 1
-  funext i
-  fin_cases i <;> simp [hψτ]
-
 theorem exists_isPGLAt_of_mem_sup {π : Bool} (hπ : π = false → UnitaryFieldData p f K)
     (e : L ≃* slPi π 3 (p ^ f) K) {x : G} (hx : x ∈ L ⊔ centralizer (L : Set G)) :
     ∃ y ∈ slPi π 3 (p ^ f) K, IsPGLAt e x y := by
@@ -180,7 +172,7 @@ theorem exists_w_of_frob {z : G} (hLC : L ⊓ centralizer (L : Set G) = zpowers 
     infer_instance
   have hzL : z ∈ L := (hLC ▸ mem_zpowers z : z ∈ L ⊓ centralizer (L : Set G)).1
   have hτL := diagTau_mem_slPi hπ hq' hτ
-  have hxL : x ∉ L := fun h => not_mem_sup_of_frob e hc hxψ (mem_sup_left h)
+  have hxL : x ∉ L := fun h => not_mem_sup_of_frob e hc hxψ (Subgroup.mem_sup_left h)
   refine ⟨(e.symm ⟨diagTau hτ, hτL⟩ : G), ?_, ?_, fun hw => ?_⟩
   · exact (commute_of_slAct_eq (Subtype.ext (by
       rw [hxψ]; exact frobGL_diagTau_eq hτ (hψτ)))).symm
@@ -192,7 +184,7 @@ theorem exists_w_of_frob {z : G} (hLC : L ⊓ centralizer (L : Set G) = zpowers 
     have h1 := isPGLAt_inv_mul_mem hK hq (isPGLAt_of_mem_centralizer e hDz.2)
       (isPGLAt_of_mem e hπ (e.symm ⟨diagTau hτ, hτL⟩).2)
     simp only [inv_one, one_mul, Subtype.coe_eta, MulEquiv.apply_symm_apply] at h1
-    exact diagTau_not_mem_statedScalars' hτ hτ1 h1
+    exact RankThree.PartTwo.Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1 h1
 
 end Model
 

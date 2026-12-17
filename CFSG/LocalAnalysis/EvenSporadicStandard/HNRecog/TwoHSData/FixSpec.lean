@@ -57,7 +57,7 @@ theorem mem_conjClass_of_memT {L : Array Table} {x : Equiv.Perm (Fin 1408)} (hL 
   obtain ⟨g, hg, hrep⟩ := hL k hk
   have hTT'' : tblEq 1408 T L[k]! = true := by rw [hkT']; exact hTT'
   have hrepT := rep_of_tblEq hrep hTT''
-  exact ⟨g, hg, rep_unique hy hrepT⟩
+  exact ⟨g, hg, TwoFi22.DS81.RouteP.Model.rep_unique hy hrepT⟩
 
 theorem fixTreesOK_spec {pg pgInv : Array Table} {gg : ℕ → Equiv.Perm (Fin 1408)}
     (hg : ∀ l < pg.size, Rep 1408 pg[l]! (gg l) ∧ Rep 1408 pgInv[l]! (gg l)⁻¹ ∧ gg l ∈ P1408)

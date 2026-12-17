@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenIdentSporR
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenIdentSporRowsM
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenIdentSporRowsSmall
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenIdentSporRowsTc
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -25,7 +26,7 @@ section AltSporCert
 theorem not_dvd_card_outer_spor {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {s : TauCeti.SporadicName} (e : K ≃* (TauCeti.CFSGIndex.sporadic s).Group) :
     ¬ p ∣ Nat.card (Outer K) := by
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   obtain ⟨k, hk⟩ := CFSG.ComponentClassification.HarrisLit.T1.SporRow.sporadic_outer_two_pow K
     ⟨s, ⟨e.trans b.symm⟩⟩
   intro hdvd
@@ -36,13 +37,13 @@ theorem pRank_le_two_spor {K : Type} [Group K] [Finite K] {p : ℕ} (hp : p.Prim
     (hs : ¬ P1ThreeSporList p s ∨ (s = .M22 ∧ p = 3) ∨ (s = .Fi24Prime ∧ p = 7) ∨
       (s = .M ∧ p = 13)) :
     Open.pRank p (⊤ : Subgroup K) ≤ 2 := by
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have f : K ≃* CFSG.Blueprint.NativeSporadic.Carrier s := e.trans b.symm
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier s) := Finite.of_equiv _ f.toEquiv
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt f]
   suffices hmid : SporMidAt (CFSG.Blueprint.NativeSporadic.Carrier s) p by
     rcases hmid with h3 | ⟨h4, hpair, -⟩
-    · exact CFSG.HardMathSupport.Timmesfeld.SporadicRank.pRank_le_of_not_dvd (k := 2) hp h3
+    · exact TwelveRanksNotLe.pRank_top_le_of_not_dvd_card (k := 2) hp h3
     · exact pRank_le_two_of_hasNoncommPair hp h4 hpair
   rcases hs with hl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact sporMidAt_of_offList (card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness) s p hp
@@ -72,7 +73,7 @@ theorem weakCore_eq_top_spor
     (hFi : ¬ (s = .Fi24Prime ∧ p = 7)) (hM : ¬ (s = .M ∧ p = 13)) (T : Sylow p K) :
     GLBWeakCore p (T : Subgroup K) = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   have e' : K ≃* CFSG.Blueprint.NativeSporadic.Carrier s := e.trans b.symm
   have : Finite (CFSG.Blueprint.NativeSporadic.Carrier s) := Finite.of_equiv _ e'.toEquiv
   have hMs : s = .M → IsSimpleGroup K := by

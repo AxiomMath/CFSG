@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428Core
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,11 +17,11 @@ theorem i1428_of_single_facts (hNorm : T1428NormFact) (hType : T1428TypeFact) (h
   have hBX : B ≤ X := hBmax.1
   have hKX : K ≤ X := hK.1
   have hBmax' : GLAIsBmax p (B.subgroupOf X) := glaIsBmax_subgroupOf hBmax
-  have hK' : GLAPComponent p ⊤ (K.subgroupOf X) := glaPComponent_top_of hp hK
+  have hK' : GLAPComponent p ⊤ (K.subgroupOf X) := glaPComponent_top_subgroupOf hp hK
   obtain ⟨eK⟩ := nonempty_pQuot_equiv_subgroupOf p hKX
   have hKchev' : IsChevSimple 2 (PSimple p (K.subgroupOf X)) := by
-    obtain ⟨eS⟩ := nonempty_centerQuot_of_equiv eK
-    exact (isChevSimple_congr eS).2 hKchev
+    obtain ⟨eS⟩ := psimple_equiv eK
+    exact (S9.isChevSimple_congr eS).2 hKchev
   have hmark' : GLAMarking (PQuot p (K.subgroupOf X)) (fun lab _ _ _ _ _ => p ∣ lab.n) :=
     (glaMarking_congr_const eK.symm (fun lab => p ∣ lab.n)).1 hmark
   obtain ⟨hBK', hy⟩ := t1428Core_of_facts hNorm hType hNonInn hField hChev hYS08 hExc hU6 hD4 ↥X hX p hp hp2

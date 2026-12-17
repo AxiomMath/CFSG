@@ -19,7 +19,7 @@ theorem false_of_datum_typU (hI : Phase1Inputs) (hA7 : TwoA7RankOne) :
   intro G _ _ _ hnonab hKP hcat q₀ hq₀ hq5 v K N c hdatum hTypK
   have hKg : ∀ u : G, orderOf u = 2 →
       SectionRank.IsKGroupCat ↥(centralizer ({u} : Set G)) :=
-    fun u hu => CFSG.ComponentClassification.GSThmB.isKGroupCat_of_ne_top' hKP
+    fun u hu => EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hKP
       (Helpers.centralizer_ne_top_of_involution G hnonab u hu)
   obtain ⟨w, J, N', hJd, hwJ, hTypJ⟩ :=
     hI.dPrime TypU q₀ hq₀ hq5 (verticalCentral_typU hI) coreInvariant_typU

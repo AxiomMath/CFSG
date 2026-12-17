@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item187F10Wsub
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -70,7 +72,7 @@ private theorem card_omegaG_le (S E W : Subgroup G) (hES : E ≤ S)
   have hsupcard : Nat.card ↥((E ⊓ Subgroup.centralizer (W : Set G)) ⊔ Sec3.omegaG W) ≤
       2 ^ CFSG.pRank 2 S :=
     Sec3.card_le_two_pow_pRank hsupS hsup2
-  have hprod := Sec3.card_sup_mul_card_inf_of_commute hcomm
+  have hprod := card_sup_mul_card_inf_of_forall_commute hcomm
   have hquot : Nat.card ↥E = Nat.card ↥(E ⊓ Subgroup.centralizer (W : Set G)) *
       Nat.card (↥E ⧸ (E ⊓ Subgroup.centralizer (W : Set G)).subgroupOf E) := by
     have h := ((E ⊓ Subgroup.centralizer (W : Set G)).subgroupOf E).card_mul_index

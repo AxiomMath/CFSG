@@ -86,15 +86,6 @@ private theorem not_isSolvable_of_isPSLModel {q : ℕ} (hq4 : 4 ≤ q) :
   exact Group.IsPerfect.not_isSolvable (StatedProj (StatedSL 6 K))
     (Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective)
 
-private theorem eq_one_of_mem_statedSL {K : Type} [Field K] {n : ℕ} (hn : n ≤ 1)
-    {g : Matrix.GeneralLinearGroup (Fin n) K} (hg : g ∈ StatedSL n K) : g = 1 := by
-  rw [CFSG.Open.StatedAPI.mem_statedSL_iff] at hg
-  interval_cases n
-  · exact Subsingleton.elim _ _
-  · refine Units.ext (Matrix.ext fun a b => ?_)
-    rw [Fin.fin_one_eq_zero a, Fin.fin_one_eq_zero b]
-    simpa [Matrix.det_fin_one, Matrix.one_apply] using hg
-
 private theorem not_isSolvable_lgen {G : Type} [Group G] [Finite G]
     (hCL : ClassicalNonsolvableStatement) {M Q Z B : Subgroup G}
     (hc : RemCfg M Q Z B) : ¬ Group.IsSolvable ↥(Lgen M (LB M Q B)) := by
@@ -157,7 +148,7 @@ private theorem not_isSolvable_lgen {G : Type} [Group G] [Finite G]
         apply hnTIM
         intro m hm
         left
-        rw [hLQ, conjSubgroup_eq_self_iff.mpr (hyp.Q_normal.2 hm), inf_idem]
+        rw [hLQ, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hyp.Q_normal.2 hm), inf_idem]
       ·
         have hSL : Group.IsSolvable ↥(StatedSL n K) := by
           have := hS
@@ -230,7 +221,7 @@ theorem not_stronglyEmbedded_fstar {G : Type} [Group G] [Finite G]
     CFSG.Holt.isSolvable_of_fusionStronglyEmbedded hfus hO hV4 hV2
   obtain ⟨P, hPH⟩ := CFSG.Timmesfeld.Bridge.exists_sylow_le hfus
   have hZx2 : IsPGroup 2 (Z.subgroupOf (generalizedFitting G)) := IsPGroup.of_card hZxcard
-  obtain ⟨c, -, hcZ⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow ⊤ P le_top
+  obtain ⟨c, -, hcZ⟩ := Asc75.exists_conj_le_sylow ⊤ P le_top
     (Z.subgroupOf (generalizedFitting G)) le_top hZx2
   have hWH : (Z.subgroupOf (generalizedFitting G)).map (MulAut.conj c).toMonoidHom ≤ H :=
     hcZ.trans hPH
@@ -246,7 +237,7 @@ theorem not_stronglyEmbedded_fstar {G : Type} [Group G] [Finite G]
     have hle : W' ≤ H ⊓ conjugate H w := by
       intro x hx
       exact Subgroup.mem_inf.mpr
-        ⟨hW'H hx, CFSG.Timmesfeld.Bridge.mem_map_conj_inv_iff.mpr (hW'H (hw x hx))⟩
+        ⟨hW'H hx, mem_conjMap.mpr (hW'H (hw x hx))⟩
     exact (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hle)))
       (even_iff_two_dvd.mpr h2)
   have hLM : LB M Q B ≤ M := sup_le hyp.Q_normal.1 inf_le_right

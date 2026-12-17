@@ -3,6 +3,11 @@ module
 public import CFSG.Timmesfeld.Defs
 public import CFSG.RankThree.OrthogonalInvolutions.OmegaClasses
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Algebra.Ring.Nat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -34,26 +39,6 @@ private theorem pair_NN {φ ψ c : R} (hφ : φ * φ = 0) (hψ : ψ * ψ = 0)
     noncomm_ring
   rw [e, h1, h2, hψ, hφ]
   noncomm_ring
-
-private theorem add_pow_two_pow_of_commute (h2R : ∀ x : R, x + x = 0) {x y : R}
-    (hxy : Commute x y) (n : ℕ) : (x + y) ^ (2 ^ n) = x ^ (2 ^ n) + y ^ (2 ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hab : Commute (x ^ (2 ^ n)) (y ^ (2 ^ n)) := hxy.pow_pow _ _
-    have e3 : x ^ (2 ^ n) * y ^ (2 ^ n) + y ^ (2 ^ n) * x ^ (2 ^ n) = 0 := by
-      rw [← hab.eq]
-      exact h2R _
-    calc (x + y) ^ (2 ^ (n + 1)) = ((x + y) ^ (2 ^ n)) ^ 2 := by
-          rw [pow_succ 2 n, pow_mul]
-      _ = (x ^ (2 ^ n) + y ^ (2 ^ n)) * (x ^ (2 ^ n) + y ^ (2 ^ n)) := by
-          rw [ih, _root_.sq]
-      _ = x ^ (2 ^ n) * x ^ (2 ^ n) + (x ^ (2 ^ n) * y ^ (2 ^ n) + y ^ (2 ^ n) * x ^ (2 ^ n)) +
-            y ^ (2 ^ n) * y ^ (2 ^ n) := by noncomm_ring
-      _ = (x ^ (2 ^ n)) ^ 2 + (y ^ (2 ^ n)) ^ 2 := by
-          rw [e3, add_zero, _root_.sq, _root_.sq]
-      _ = x ^ (2 ^ (n + 1)) + y ^ (2 ^ (n + 1)) := by
-          rw [← pow_mul, ← pow_mul, ← pow_succ 2 n]
 
 private theorem pow_sq_eq_of_quadratic {q n : ℕ} (hn : q = 2 ^ n) (h2R : ∀ x : R, x + x = 0)
     {c T E : R} (hcT : ∀ x : R, Commute c x) (hq1 : 1 ≤ q) (hcq : c ^ q = c)
@@ -113,41 +98,11 @@ private theorem pow_sq_eq_of_quadratic {q n : ℕ} (hn : q = 2 ^ n) (h2R : ∀ x
     _ = (T + s) + s := by rw [hsq, hTq]
     _ = T := by rw [add_assoc, h2R, add_zero]
 
-private theorem sq_of_pair (h2 : ∀ x : R, x + x = 0) {φ ψ : R} (hφ : φ * φ = 0)
-    (hψ : ψ * ψ = 0) (hφψφ : φ * ψ * φ = 0) (hψφψ : ψ * φ * ψ = 0) :
-    (1 + φ) * (1 + ψ) * ((1 + φ) * (1 + ψ)) = 1 + φ * ψ + ψ * φ := by
-  have e : (1 + φ) * (1 + ψ) * ((1 + φ) * (1 + ψ)) = 1 + φ * ψ + ψ * φ + (φ + φ) + (ψ + ψ) +
-      (φ * ψ + φ * ψ) + φ * φ + ψ * ψ + φ * ψ * φ + ψ * φ * ψ + φ * (ψ * ψ) + φ * φ * ψ +
-      φ * ψ * φ * ψ := by noncomm_ring
-  rw [e, hφψφ, hψφψ, hφ, hψ, h2, h2, h2]
-  simp
-
-private theorem sq_sq_of_pair (h2 : ∀ x : R, x + x = 0) {φ ψ : R} (hφ : φ * φ = 0)
-    (hψ : ψ * ψ = 0) (hφψφ : φ * ψ * φ = 0) (hψφψ : ψ * φ * ψ = 0) :
-    (1 + φ * ψ + ψ * φ) * (1 + φ * ψ + ψ * φ) = 1 := by
-  have e : (1 + φ * ψ + ψ * φ) * (1 + φ * ψ + ψ * φ) = 1 + (φ * ψ + φ * ψ) + (ψ * φ + ψ * φ) +
-      φ * ψ * φ * ψ + φ * (ψ * ψ) * φ + ψ * (φ * φ) * ψ + ψ * φ * ψ * φ := by noncomm_ring
-  rw [e, hφψφ, hψφψ, hφ, hψ, h2, h2]
-  simp
-
-private theorem sub_one_mul_sub_one (h2 : ∀ x : R, x + x = 0) {a : R} (h : a * a = 1) :
-    (a - 1) * (a - 1) = 0 := by
-  have e : (a - 1) * (a - 1) = a * a - (a + a) + 1 := by noncomm_ring
-  rw [e, h, h2, sub_zero, h2]
-
 end RingPair
 
 section Algebra
 
 variable {K R : Type*} [Field K] [CharP K 2] [Ring R] [Algebra K R]
-
-variable (K) in
-include K in
-private theorem algebra_add_self (x : R) : x + x = 0 := by
-  have h2 : (2 : K) = 0 := by
-    have := CharP.cast_eq_zero K 2
-    simpa using this
-  rw [← two_smul K x, h2, zero_smul]
 
 variable [Fintype K]
 
@@ -158,7 +113,7 @@ private theorem pair_pow_card_sq {φ ψ : R} {d : K} (hd : d ≠ 0) (hφ : φ * 
   obtain ⟨c, hcdef⟩ : ∃ c : R, c = algebraMap K R d := ⟨_, rfl⟩
   rw [← hcdef] at h1 h2
   have hcT : ∀ x : R, Commute c x := fun x => by rw [hcdef]; exact Algebra.commutes d x
-  have h2R : ∀ x : R, x + x = 0 := algebra_add_self K
+  have h2R : ∀ x : R, x + x = 0 := add_self_eq_zero_alg K
   obtain ⟨n, -, hn⟩ := FiniteField.card K 2
   have hcq : c ^ Fintype.card K = c := by
     rw [hcdef, ← map_pow, FiniteField.pow_card]
@@ -243,21 +198,6 @@ theorem IsOrthA2.mem_omegaGroup [FiniteDimensional K V] {Q : QuadraticForm K V}
   ⟨h.mem, by rw [h.finrank_eq]; exact even_two⟩
 
 omit [CharP K 2] in
-private theorem linearIndependent_pair_symm {x y : V} (h : LinearIndependent K ![x, y]) :
-    LinearIndependent K ![y, x] := by
-  rw [LinearIndependent.pair_iff] at h ⊢
-  intro s t hst
-  have := h t s (by rw [add_comm]; exact hst)
-  exact ⟨this.2, this.1⟩
-
-omit [CharP K 2] in
-private theorem finrank_span_pair {x y : V} (h : LinearIndependent K ![x, y]) :
-    finrank K (Submodule.span K {x, y}) = 2 := by
-  have := finrank_span_eq_card h
-  rwa [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union, Fintype.card_fin] at this
-
-omit [CharP K 2] in
 private theorem exists_pair_of_finrank_eq_two [FiniteDimensional K V] {U : Submodule K V}
     (hU2 : finrank K U = 2) :
     ∃ v w : V, LinearIndependent K ![v, w] ∧ Submodule.span K {v, w} = U := by
@@ -309,7 +249,7 @@ theorem IsOrthA2.exists_apply_sub [FiniteDimensional K V] {Q : QuadraticForm K V
     have h := hzero (v + w) (add_mem hvA hwA)
     rwa [map_add_eq, hqv, hqw, zero_add, zero_add] at h
   obtain ⟨xv, hxvv, hxvw⟩ := exists_polar_eq_one_polar_eq_zero hQ hli
-  obtain ⟨xw, hxww, hxwv⟩ := exists_polar_eq_one_polar_eq_zero hQ (linearIndependent_pair_symm hli)
+  obtain ⟨xw, hxww, hxwv⟩ := exists_polar_eq_one_polar_eq_zero hQ (linearIndependent_pair_swap hli)
   have hself : ∀ y, polar Q (t y - y) y = 0 := by
     intro y
     have h0 : Q (t y - y) = 0 := hzero _ (sub_mem_commSpace t y)
@@ -444,7 +384,7 @@ variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module 
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
 omit [FiniteDimensional K V] in
-private theorem end_add_self (x : Module.End K V) : x + x = 0 := algebra_add_self K x
+private theorem end_add_self (x : Module.End K V) : x + x = 0 := add_self_eq_zero_alg K x
 
 omit [FiniteDimensional K V] in
 private theorem sub_one_mul_sub_one_of_mul_self {t : V ≃ₗ[K] V} (htt : t * t = 1) :
@@ -542,7 +482,7 @@ theorem isOrthA2_mul_sq_of_scalar_zero (hQ : Q.polarBilin.Nondegenerate) {α β 
       (α (β v - v) - (β v - v)) + (β (α v - v) - (α v - v)) := by
     intro v
     have h := LinearMap.congr_fun (coe_mul_sq_of_scalar_zero hαα hββ h1 h2) v
-    rw [LinearEquiv.coe_coe] at h
+    rw [LinearEquiv.coe_toLinearMap] at h
     rw [h]
     simp only [LinearMap.add_apply, one_apply_eq_self, mul_apply_eq_comp, sub_one_apply]
     abel
@@ -695,11 +635,6 @@ open CFSG.ClassicalGroups.Orthogonal (eichler eichler_apply eichler_mul eichler_
 variable {K : Type*} [Field K] [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V]
   {Q : QuadraticForm K V}
 
-private theorem eichler_apply_charTwo {u w : V} (hu : Q u = 0) (hw : Q w = 0)
-    (huw : polar Q u w = 0) (x : V) :
-    eichler Q u w x = x + polar Q x u • w + polar Q x w • u := by
-  rw [eichler_apply hu huw, hw, zero_mul, add_zero, sub_eq_add_neg, neg_vec_eq K]
-
 private theorem eichler_mul_self' {u w : V} (huw : polar Q u w = 0) :
     eichler Q u w * eichler Q u w = 1 := by
   rw [eichler_mul huw huw, add_self_vec K, eichler_zero_right]
@@ -719,7 +654,7 @@ theorem isOrthA2_eichler [FiniteDimensional K V] (hQ : Q.polarBilin.Nondegenerat
     · rw [Submodule.span_le]
       rintro y (rfl | rfl)
       · obtain ⟨x, hxb, hxa⟩ :=
-          exists_polar_eq_one_polar_eq_zero hQ (linearIndependent_pair_symm hli)
+          exists_polar_eq_one_polar_eq_zero hQ (linearIndependent_pair_swap hli)
         have h := sub_mem_commSpace (eichler Q y b) x
         rwa [hsub, hxb, hxa, zero_smul, one_smul, zero_add] at h
       · obtain ⟨x, hxa, hxb⟩ := exists_polar_eq_one_polar_eq_zero hQ hli

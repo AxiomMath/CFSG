@@ -87,10 +87,6 @@ theorem no_faithful_quaternion (hC : Counterexample G D r Abar) (hin : SectionSi
     congr 1
     exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp (hEX he)) _ hx')
 
-omit [Finite G] in
-theorem isElemAbelian_of_le {W E : Subgroup G} (hWE : W ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 W := CFSG.Open.IsElemAbelian.mono hE hWE
-
 theorem no_elemAbelian_eight (hC : Counterexample G D r Abar) (hin : SectionSixInputs)
     {g : G}
     (hg : rightConjugate (Subgroup.normalizer (D : Set G)) g ≠ Subgroup.normalizer (D : Set G))
@@ -121,12 +117,12 @@ theorem no_elemAbelian_eight (hC : Counterexample G D r Abar) (hin : SectionSixI
     (bar_le_normalizer (lemma_6_5_one hC hg hV i) hAH) (not_le_centralizerJoin hC hg hV i)
   have hE2 : IsPGroup 2 E := IsPGroup.of_card (n := 3) (by rw [hE8]; norm_num)
   have hEbel : IsElemAbelian 2 (bar D E) :=
-    CFSG.SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hEel _) (toBar D)
+    CFSG.SectionRank.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hEel _) (toBar D)
   have hEb8 : Nat.card (bar D E) = 8 := by rw [card_bar_of_isPGroup hE2 hEH, hE8]
   obtain ⟨Wb, hWbE, hWb4, hLW⟩ := h4 (bar D E) (bar_le_normalizer hEN hAH) hEbel hEb8
   have hWb2 : IsPGroup 2 Wb := IsPGroup.of_card (n := 2) (by rw [hWb4.2]; norm_num)
   obtain ⟨W, hWE, hW2, hWWb⟩ := lift_two_subgroup hEH hWb2 hWbE
-  have hW4 : AschbacherKnownGroup.IsFourGroup W := ⟨isElemAbelian_of_le hWE hEel, by
+  have hW4 : AschbacherKnownGroup.IsFourGroup W := ⟨LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hWE hEel, by
     rw [← card_bar_of_isPGroup hW2 (hWE.trans hEH), hWWb, hWb4.2]⟩
   exact not_le_centralizerJoin hC hg (hW W hWE hW4) i (hWWb ▸ hLW)
 

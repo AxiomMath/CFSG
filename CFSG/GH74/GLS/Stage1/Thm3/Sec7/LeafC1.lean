@@ -4,7 +4,6 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafBal
 public import CFSG.RankThree.Transfer.Yoshida
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Prop41
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue74
@@ -37,18 +36,6 @@ open scoped commutatorElement
 namespace CFSG.GH74.GLS.Stage1.Thm3.Sec7.Leaf
 
 section Residual
-
-theorem oPrimeResidual_normal_two (X : Type*) [Group X] : (oPrimeResidual 2 X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hle : (oPrimeResidual 2 X).map (MulAut.conj g).toMonoidHom ≤ oPrimeResidual 2 X := by
-    unfold oPrimeResidual
-    rw [MonoidHom.map_closure]
-    apply Subgroup.closure_mono
-    rintro _ ⟨x, ⟨k, hk⟩, rfl⟩
-    refine ⟨k, ?_⟩
-    show (g * x * g⁻¹) ^ (2 ^ k) = 1
-    rw [conj_pow, hk]; simp
-  exact hle ⟨n, hn, rfl⟩
 
 theorem exists_two_lift {X Y : Type*} [Group X] [Finite X] [Group Y] (f : X →* Y)
     (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker)) {a : Y} {k : ℕ} (ha : a ^ (2 ^ k) = 1) :

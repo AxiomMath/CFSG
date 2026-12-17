@@ -267,11 +267,6 @@ theorem rho2_det_of_mem_parP2 {p : hypSU h 2 0} (hp : p ∈ parP2 h) :
 theorem u4Rho2GL_mem {p : hypSU h 2 0} (hp : p ∈ parP2 h) : u4Rho2GL h hp ∈ u4DetFixGL h :=
   rho2_det_of_mem_parP2 h hp
 
-private theorem rho2_eq_one_of_mem_radQ2' {g : hypSU h 2 0} (hg : g ∈ radQ2 h) : rho2 h g = 1 := by
-  obtain ⟨a1, a2, a3, a4, -⟩ := hg
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rho2, a1, a2, a3, a4]
-
 @[expose] def u4LeviMat (A D : Matrix (Fin 2) (Fin 2) K) : Matrix Ix Ix K :=
   (fromBlocks A 0 0 D).submatrix ixEF ixEF
 
@@ -377,7 +372,7 @@ theorem range_u4LeviHom_inf_radQ2 : (u4LeviHom h).range ⊓ radQ2 h = ⊥ := by
   rw [Subgroup.mem_bot]
   have h1 : ((A : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 := by
     rw [← rho2_u4LeviHom h A]
-    exact rho2_eq_one_of_mem_radQ2' h hgQ
+    exact LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.rho2_eq_one_of_mem_radQ2 h hgQ
   have hA : A = 1 := Subtype.ext (Units.ext h1)
   rw [hA, map_one]
 

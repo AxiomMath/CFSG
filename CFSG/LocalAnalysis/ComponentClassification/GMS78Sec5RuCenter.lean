@@ -54,7 +54,7 @@ theorem card_sylow_normalizer
     rw [h2, hR] at h1
     rw [← h1]
     norm_num
-  rw [hSN.card_eq, hN, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [hSN.card_eq, hN, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 21), add_zero]
 

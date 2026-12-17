@@ -340,21 +340,6 @@ theorem conj_mem_cenMS_fixV (ρ : ↥Γ →* MulAut V) {z h x : P24} (hz : z ∈
           show (⟨h, hh⟩ * ⟨h⁻¹, hhinv⟩ : ↥Γ) = 1 by ext; simp, map_one]
         rfl
 
-theorem klein_mul_mem {X : Type*} [Group X] {z d : X} (hz : z * z = 1) (hd : d * d = 1)
-    (hzd : z * d = d * z) {a b : X} (ha : a = 1 ∨ a = z ∨ a = d ∨ a = z * d)
-    (hb : b = 1 ∨ b = z ∨ b = d ∨ b = z * d) :
-    a * b = 1 ∨ a * b = z ∨ a * b = d ∨ a * b = z * d := by
-  have hzd' : d * z = z * d := hzd.symm
-  have hzzd : z * (z * d) = d := by rw [← mul_assoc, hz, one_mul]
-  have hdzd : d * (z * d) = z := by rw [← mul_assoc, ← hzd, mul_assoc, hd, mul_one]
-  have hzdz : (z * d) * z = d := by rw [hzd, mul_assoc, hz, mul_one]
-  have hzdd : (z * d) * d = z := by rw [mul_assoc, hd, mul_one]
-  have hzdzd : (z * d) * (z * d) = 1 := by rw [← mul_assoc, hzdz, hd]
-  rcases ha with ha | ha | ha | ha <;>
-    rcases hb with hb | hb | hb | hb <;>
-    rw [ha, hb] <;>
-    simp [hz, hd, hzd', hzzd, hdzd, hzdz, hzdd, hzdzd]
-
 theorem klein_inv_mem {X : Type*} [Group X] {z d : X} (hz : z * z = 1) (hd : d * d = 1)
     (hzd : z * d = d * z) {a : X} (ha : a = 1 ∨ a = z ∨ a = d ∨ a = z * d) :
     a⁻¹ = 1 ∨ a⁻¹ = z ∨ a⁻¹ = d ∨ a⁻¹ = z * d := by

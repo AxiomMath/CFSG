@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscC5OM24
 public import CFSG.LieType.HighestRoot.SL2Outer
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -29,16 +31,6 @@ theorem det_glm (σ : F ≃+* F) (X : GL (Fin 2) F) :
       σ ((X : Matrix (Fin 2) (Fin 2) F).det) :=
   (RingHom.map_det (σ : F →+* F) _).symm
 
-theorem det_gl_mul (X Y : GL (Fin 2) F) :
-    ((X * Y : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      (X : Matrix (Fin 2) (Fin 2) F).det * (Y : Matrix (Fin 2) (Fin 2) F).det := by
-  rw [Units.val_mul, Matrix.det_mul]
-
-theorem det_gl_inv (X : GL (Fin 2) F) :
-    ((X⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det =
-      ((X : Matrix (Fin 2) (Fin 2) F).det)⁻¹ := by
-  rw [Matrix.coe_units_inv, Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
-
 theorem det_rel {X Y d : GL (Fin 2) F} {σ : F ≃+* F} {ℓ : Fˣ} {μ μ' : F}
     (hX : (X : Matrix (Fin 2) (Fin 2) F).det = μ) (hY : (Y : Matrix (Fin 2) (Fin 2) F).det = μ')
     (h : Y * glm σ d = scl ℓ * (d * X)) :
@@ -56,14 +48,14 @@ theorem det_rel_swap {X Y d : GL (Fin 2) F} {π : F ≃+* F} {lam : Fˣ} {μ μ'
       (lam : F) ^ 2 * μ := by
   have hd : (d : Matrix (Fin 2) (Fin 2) F).det ≠ 0 := (Matrix.isUnits_det_units d).ne_zero
   have e := congrArg (fun Z : GL (Fin 2) F => (Z : Matrix (Fin 2) (Fin 2) F).det) h
-  simp only [det_gl_mul, det_glm, det_scl, det_gl_inv, hX, hY] at e
+  simp only [det_gl_mul, det_glm, det_scl, det_inv_gl, hX, hY] at e
   rw [e]
   field_simp
 
 theorem isSquare_comm_det [Finite F] (hF : ringChar F ≠ 2) (σ τ : F ≃+* F) {μ η : F}
     (hμ : μ ≠ 0) (hη : η ≠ 0) : IsSquare (μ * σ η * (τ μ)⁻¹ * η⁻¹) := by
-  have h1 := CFSG.ComponentClassification.RankTwoOddLie.isSquare_ringEquiv_mul_inv hF σ hη
-  have h2 := (CFSG.ComponentClassification.RankTwoOddLie.isSquare_ringEquiv_mul_inv hF τ hμ).inv
+  have h1 := isSquare_map_mul_inv hF σ hη
+  have h2 := (isSquare_map_mul_inv hF τ hμ).inv
   have e : μ * σ η * (τ μ)⁻¹ * η⁻¹ = σ η * η⁻¹ * (τ μ * μ⁻¹)⁻¹ := by
     have : τ μ ≠ 0 := (map_ne_zero τ).mpr hμ
     field_simp

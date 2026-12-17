@@ -39,7 +39,7 @@ theorem lieDecomposition_of_lieSystemData_idx (hp2 : p ≠ 2) (h0 : ModelClauseZ
   have hquasi : ∀ i, CFSG.Open.IsQuasisimple (Q i) := by
     intro i
     have hq' := Quasisimple.central_quotient (hK i) (θ.comp (D.hom i)).ker (hker i)
-    exact Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientKerEquivRange (θ.comp (D.hom i))).symm hq'
   have hcomm : ∀ i j, i ≠ j → Commutes (Q i) (Q j) := by
     rintro i j hij _ ⟨a, rfl⟩ _ ⟨b, rfl⟩

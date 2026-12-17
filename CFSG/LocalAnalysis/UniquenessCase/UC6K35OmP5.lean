@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactReduceTorus
 public import CFSG.RankThree.PartOne.K159.AutSzIso
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Bridge
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem k35Ω_five (hSI : CFSG.AGLEmbedding.KFactSmallIdent)
   have : IsSimpleGroup ↥K := hKs
   have hcat : CFSG.Open.IsCatalogGroup ↥K :=
     hX.isCatalogGroup_of_surjective K hKnab (MonoidHom.id _) Function.surjective_id
-  obtain ⟨U, hU⟩ := exists_sylow_coe_eq hS
+  obtain ⟨U, hU⟩ := PartOne.Section8.exists_sylow_coe_eq_of_isSylowOf_top hS
   obtain ⟨g, hg⟩ := hN.exists_conj_ge (CFSG.ABGLocalTools.isSylowOf_iff.1 hS)
   have hN' := hN.conj g
   have hUN' : (U : Subgroup X) ≤ CFSG.RankThree.PartOne.StrongP.conjSub g N := by
@@ -163,7 +164,7 @@ theorem k35Ω_five (hSI : CFSG.AGLEmbedding.KFactSmallIdent)
       rcases hT5 with ⟨⟨d, hv⟩, hd, ⟨f⟩⟩ | hMcL | hFi
       · obtain rfl : d = _ := hd
         exact Or.inr (Or.inr (Or.inr ⟨rfl, Or.inl
-          ((CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_tits hv f).of_mulEquiv e)⟩))
+          ((LieType.Steinberg.CentralExt.GriessExceptional.lieModel_of_tits hv f).of_mulEquiv e)⟩))
       · obtain ⟨f⟩ : Nonempty (↥K ≃* (TauCeti.CFSGIndex.sporadic .McL).Group) := hMcL
         exact (not_omega_central_mcl
           (show Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.Carrier .McL) from

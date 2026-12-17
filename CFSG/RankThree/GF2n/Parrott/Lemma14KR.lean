@@ -299,14 +299,6 @@ private theorem commute_sigma_tau {σ₂ : ↥(H z)} (hcomm : Commute (sigma1Nin
     (hcomm.symm.mul_right (Commute.refl σ₂)).inv_left
   exact h1.mul_left h2
 
-private theorem pow_three_sigma {σ₂ : ↥(H z)} (hσ₂ : orderOf σ₂ = 3)
-    (hcomm : Commute (sigma1Nine (z := z) D) σ₂) :
-    (sigma1Nine (z := z) D * σ₂⁻¹) ^ 3 = 1 := by
-  have h3 : σ₂ ^ 3 = 1 := by
-    rw [← hσ₂]
-    exact pow_orderOf_eq_one σ₂
-  rw [(hcomm.inv_right).mul_pow, pow_three_sigma1Nine D, inv_pow, h3, inv_one, one_mul]
-
 private theorem conjV_tH_commute_sigma (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
     Commute (conjV h (tH D)) (conjV h (sigma1Nine (z := z) D * σ₂⁻¹)) := by
@@ -477,7 +469,7 @@ theorem polarVZMod_conjV_sigma_eq_zero_of_mem_RbarW (h : Tim79a.ParrottHyp z)
     {a : QuotientV.V z} (ha : a ∈ RbarW D h σ₂) (hua : conjV h (uH D) a = a) :
     polarVZMod h a (conjV h (sigma1Nine (z := z) D * σ₂⁻¹) a) = 0 := by
   set S := conjV h (sigma1Nine (z := z) D * σ₂⁻¹)
-  have hS3 : ∀ v, S (S (S v)) = v := conjV_apply_three h (pow_three_sigma D hσ₂ hcomm)
+  have hS3 : ∀ v, S (S (S v)) = v := conjV_apply_three h (sigma_pow_three D hσ₂ hcomm)
   have h3 : a * S a * S (S a) = 1 := mul_conjV_sigma_mul_eq_one_of_mem_RbarW D h hσ₂ hcomm ha
   have hqa : qVZMod h a = polarVZMod h a (S a) := by
     have e := congrArg (qVZMod h) h3
@@ -549,7 +541,7 @@ theorem exists_mem_RbarW_conjV_tH_ne (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)
   have htJ : ((tH D : ↥(H z)) : G) ∈ J z := mem_J_of_conjZ_eq_one_of_conjV_eq_one h hZ hV
   have h1 : qH D (tH D) = 1 := (J_mem_iff D (tH D)).mp (Subgroup.mem_subgroupOf.mpr htJ)
   rw [qH_tH] at h1
-  exact t_ne_one (congrArg Subtype.val h1)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val h1)
 
 theorem exists_mem_RbarW_polarVZMod_ne_zero (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
     (hσ₂ : orderOf σ₂ = 3)

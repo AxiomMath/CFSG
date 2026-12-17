@@ -3,10 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2CentralizerPort
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTBCF4Cent
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 import CFSG.LocalAnalysis.StandardType.GGQTwoAssemble
 import CFSG.LocalAnalysis.StandardType.GGQTwoCavImage
@@ -32,7 +30,7 @@ theorem actionThree_adjointF4Two
     (hcard : 3 ^ 4 ≤ Nat.card A) : actionThree A := by
   let c : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K) := MulAut.conj
   have hinj : Function.Injective c :=
-    mulAut_conj_injective (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .F4) (K := K))
+    conj_injective_of_center_bot (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .F4) (K := K))
   have hAinn : A ≤ c.range := fun a ha =>
     TableBF4Two.mem_range_conj_of_pow_three hK (hA.2 a ha)
   have hEmap : (A.comap c).map c = A := Subgroup.map_comap_eq_self hAinn

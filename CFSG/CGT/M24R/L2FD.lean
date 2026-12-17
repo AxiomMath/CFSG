@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.M24R.L2SubB
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -62,7 +63,7 @@ theorem dCheck_spec : (∀ i : Fin 3, normB (dT i) = true ∧ normB (thT i) = tr
       commT ((mkCtx ()).tab z) (dT 1) = false ∨ commT ((mkCtx ()).tab z) (dT 2) = false ∨
       ((mkCtx ()).tab z == idT 16) = true) ∧
     ∀ i : Fin 3, (evT dT (thWord i) == thT i) = true ∧ (evT thT (thWord i) == dT i) = true := by
-  have h := Certificates.certificate21193.2.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.2.2.2.2.2.1
   simp only [dCheck, Bool.and_eq_true, List.all_eq_true, List.mem_finRange, forall_const,
     Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h

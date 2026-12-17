@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Bridge
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma31Proof
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -25,7 +26,7 @@ theorem odd_core_of_big_rank {p : ℕ} (hp : p.Prime) {B C E : Subgroup G} (hB :
   have hnorm : E ≤ Subgroup.normalizer (GLAPPrimeCoreOf p C : Set G) :=
     hEC.trans (le_normalizer_glaPPrimeCoreOf p C)
   obtain ⟨S, -, hS2, hSne, hES, -⟩ := S3.exists_invariant_sylow hp Nat.prime_two
-    (isPGroup_of_isElemAbelian hE) hnorm hcop (even_iff_two_dvd.1 hodd)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hnorm hcop (even_iff_two_dvd.1 hodd)
   have h1 := card_le_pow_glaTwoLocalRank hp hE hSne hS2 hES
   rw [← hB.2.1] at h1
   omega
@@ -43,7 +44,7 @@ theorem sStarFacts {p : ℕ} (hc : S8Ctx G p) {B : Subgroup G} {x : G} {L : Subg
     hc.stage4.1 B x L hS0⟩
 
 theorem isKGroup_cx {p : ℕ} (hc : S3Ctx G p) {x : G} (hx : x ≠ 1) : CFSG.Open.IsKGroup ↥(cx x) :=
-  isKGroup_of_isKProper hc.kProper (centralizer_ne_top_of_ne_one hc.simple hc.nonabelian hx)
+  isKGroup_of_isKProper hc.kProper (asm_centralizer_ne_top hc.simple hc.nonabelian hx)
 
 theorem catalog_of_component {p : ℕ} (hc : S3Ctx G p) {x : G} (hx : x ≠ 1) {L : Subgroup G}
     (hL : GLAPComponent p (cx x) L) :
@@ -54,7 +55,7 @@ theorem catalog_of_component {p : ℕ} (hc : S3Ctx G p) {x : G} (hx : x ≠ 1) {
   have hKq : CFSG.Open.IsKGroup (PQuot p L) := CFSG.Open.IsKGroup.quotient hKJ _
   have hq : CFSG.Open.IsQuasisimple (PQuot p L) := isQuasisimple_pQuot_of_glaPComponent hc.prime hL
   exact ⟨hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq,
-    CFSG.HardMathSupport.Solomon.LocalBalance.isCatalogGroup_center_quotient_of_isKGroup hKq hq⟩
+    I2611.isCatalogGroup_center_quotient' hKq hq⟩
 
 end S8
 

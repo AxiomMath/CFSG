@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.HeringK419PinFam
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -150,9 +151,6 @@ theorem not_two_dvd_pow_add_one {f a : ℕ} (hf : 0 < f) (ha : 0 < a) : ¬ 2 ∣
 theorem not_two_dvd_pow_sub_one' {f a : ℕ} (hf : 0 < f) (ha : 0 < a) : ¬ 2 ∣ (2 ^ f) ^ a - 1 :=
   fun h => (Nat.not_even_iff_odd.mpr (odd_pow_sub_one hf ha)) (even_iff_two_dvd.mpr h)
 
-theorem not_two_dvd_two_pow_sub_one {f : ℕ} (hf : 0 < f) : ¬ 2 ∣ 2 ^ f - 1 :=
-  fun h => (Nat.not_even_iff_odd.mpr (odd_two_pow_sub_one hf)) (even_iff_two_dvd.mpr h)
-
 theorem eq_three_of_dvd_three {s d : ℕ} (hs : s.Prime) (hd : d ∣ 3) (h : s ∣ d) : s = 3 :=
   (Nat.prime_dvd_prime_iff_eq hs Nat.prime_three).mp (h.trans hd)
 
@@ -216,7 +214,7 @@ theorem not_sl3 {M p e s g d : ℕ} (hX : XInfo M p e) (hs : s.Prime) (hg : 1 �
     · intro hs2
       subst hs2
       refine ⟨3 * g, by omega, by omega, fun q hq => ⟨?_, fun hqd => ?_⟩⟩
-      · have h1 := (PrimDiv.dvd_pow_sub_one_iff hq (by omega) g 3).mpr ⟨1, by ring⟩
+      · have h1 := (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hq (by omega) g 3).mpr ⟨1, by ring⟩
         exact Dvd.dvd.mul_left h1 _
       · have := hq.eq_two_of_dvd_three (by omega) (hqd.trans hd3)
         omega
@@ -296,7 +294,7 @@ theorem not_sp4 {M p e s g d : ℕ} (hX : XInfo M p e) (hs : s.Prime) (hg : 1 �
   · intro hs2
     subst hs2
     refine ⟨4 * g, by omega, by omega, fun q hq => ⟨?_, fun hqd => ?_⟩⟩
-    · have h1 := (PrimDiv.dvd_pow_sub_one_iff hq (by omega) g 4).mpr ⟨1, by ring⟩
+    · have h1 := (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hq (by omega) g 4).mpr ⟨1, by ring⟩
       exact Dvd.dvd.mul_left h1 _
     · rw [hd_two rfl] at hqd
       exact hq.prime.one_lt.ne' (Nat.dvd_one.mp hqd)
@@ -427,7 +425,7 @@ theorem not_g2 {M p e s g : ℕ} (hX : XInfo M p e) (hs : s.Prime) (hg : 1 ≤ g
   · intro hs2
     subst hs2
     refine ⟨6 * g, by omega, by omega, fun q hq => ⟨?_, fun hqd => ?_⟩⟩
-    · have h1 := (PrimDiv.dvd_pow_sub_one_iff hq (by omega) g 6).mpr ⟨1, by ring⟩
+    · have h1 := (SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hq (by omega) g 6).mpr ⟨1, by ring⟩
       exact Dvd.dvd.mul_right h1 _
     · exact hq.prime.one_lt.ne' (Nat.dvd_one.mp hqd)
 

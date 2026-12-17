@@ -62,7 +62,7 @@ theorem nonempty_catEquiv_graphFixedRootGroup_trialityD4
     σ.toRingHom hσ''
   have hZ := CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot (t := TwistTag.D4) (K := K)
     (σ := (σ : K →+* K)) (σ : K →+* K).surjective
-  obtain ⟨ψ⟩ := CFSG.LieType.SeitzGeneration.nonempty_derivedCentralQuotient_equiv
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv
     (twistedFixedGroup TwistTag.D4 K σ.toRingHom) (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
     hperf.2.2.1 hZ
   exact ⟨φ.symm.trans ψ⟩

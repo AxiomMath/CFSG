@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsFiveLine
 public import CFSG.Quasithin.Background.HStandard
 public import CFSG.Quasithin.EmptyFaithful.S146zUF1Ker
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -21,7 +23,7 @@ theorem isOmegaMinus_of_natOmegaMinus_four {W : Type} [CommGroup W]
   rw [show (4 / 2 : ℕ) = 2 from rfl] at hR
   let : Field K := hKfield
   let : Finite K := hKfin
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨π₀, hπ₀⟩ := hR
   let π : ↥(StatedOmega (StatedQuadMinus 2 K b c)) →* ↥H := π₀
   have hπ : (CFSG.Quasithin.FFModel.nat
@@ -100,7 +102,7 @@ theorem inf_centralizer_V_eq_pCoreOf (D : Data G) (Ch : Choice2011 G) (h2 : S23_
     exact Nat.one_le_iff_ne_zero.mpr (Nat.one_lt_two_pow_iff.mp hKgt)
   have hSimple : IsSimpleGroup (Bar2 c.L) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_psl_two
-      (isL2_two_mul_of_isOmegaMinus_four hn1 hOm)
+      (KOB.isL2_of_isOmegaMinus_four hn1 hOm)
   have hker := c.ker_phiL_eq_pCore_of_isSimpleGroup hV hK hnat hSimple
   ext x
   constructor
@@ -138,7 +140,7 @@ theorem omegaMinus_lineData (D : Data G) (Ch : Choice2011 G) (h2 : S23_2_natural
     exact Nat.one_le_iff_ne_zero.mpr (Nat.one_lt_two_pow_iff.mp hKgt)
   have hSimple : IsSimpleGroup (Bar2 c.L) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_psl_two
-      (isL2_two_mul_of_isOmegaMinus_four hn1 hOm)
+      (KOB.isL2_of_isOmegaMinus_four hn1 hOm)
   obtain ⟨e⟩ := c.nonempty_bar2_mulEquiv_of_isSimpleGroup hV hK hnat hSimple
   have hcard : Nat.card ↥(c.H hV) = Nat.card (Bar2 c.L) :=
     (Nat.card_congr e.toEquiv).symm

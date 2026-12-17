@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10KS3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10JWb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Da
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S105S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,29 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec10W_conj_sup_mem {t z c : G}
-    (ht : c * t * c⁻¹ ∈ zpowers t ⊔ zpowers z) (hz : c * z * c⁻¹ ∈ zpowers t ⊔ zpowers z) :
-    ∀ x ∈ zpowers t ⊔ zpowers z, c * x * c⁻¹ ∈ zpowers t ⊔ zpowers z := by
-  intro x hx
-  have hle : (zpowers t ⊔ zpowers z).map (MulAut.conj c).toMonoidHom ≤
-      zpowers t ⊔ zpowers z := by
-    rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-    refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
-    · simpa [MulAut.conj_apply] using ht
-    · simpa [MulAut.conj_apply] using hz
-  simpa [MulAut.conj_apply] using hle (Subgroup.mem_map_of_mem _ hx)
-
-theorem sec10W_mem_normalizer_of {X : Subgroup G} {c : G} (h1 : ∀ x ∈ X, c * x * c⁻¹ ∈ X)
-    (h2 : ∀ x ∈ X, c⁻¹ * x * c ∈ X) : c ∈ normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h1 x hx
-  · intro hx
-    have e : c⁻¹ * (c * x * c⁻¹) * c = x := by group
-    simpa [e] using h2 _ hx
 
 theorem sec10W_hatCent_cases {t z c : G} (hz2 : orderOf z = 2) (ht2 : orderOf t = 2)
     (hzt : z * t = t * z) (htz : t ≠ z) (hc : c ∈ hatCent t z) :
@@ -89,14 +67,14 @@ theorem sec10W_g_mem_hatCent [Finite G] (hb : Asc82Basic10) {t : G} {L S : Subgr
       (Subgroup.mem_sup_right (Subgroup.mem_zpowers z))
   have hzX : z ∈ zpowers t ⊔ zpowers z := Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
   have h1 : ∀ x ∈ zpowers t ⊔ zpowers z, g * x * g⁻¹ ∈ zpowers t ⊔ zpowers z :=
-    sec10W_conj_sup_mem (by rw [e3]; exact htX) (by rw [e1]; exact hzX)
+    conj_mem_P_of_gens (by rw [e3]; exact htX) (by rw [e1]; exact hzX)
   have h2 : ∀ x ∈ zpowers t ⊔ zpowers z, g⁻¹ * x * g ∈ zpowers t ⊔ zpowers z := by
     intro x hx
-    have := sec10W_conj_sup_mem (t := t) (z := z) (c := g⁻¹) (by rw [inv_inv, hswap]; exact htX)
+    have := conj_mem_P_of_gens (t₁ := t) (t₂ := z) (y := g⁻¹) (by rw [inv_inv, hswap]; exact htX)
       (by rw [inv_inv, e1']; exact hzX) x hx
     simpa using this
   exact Subgroup.mem_inf.mpr
-    ⟨Subgroup.mem_centralizer_singleton_iff.mpr hgz, sec10W_mem_normalizer_of h1 h2⟩
+    ⟨Subgroup.mem_centralizer_singleton_iff.mpr hgz, mem_normalizer_of_conj' h1 h2⟩
 
 theorem sec10W_T_le_hatCent [Finite G] (hb : Asc82Basic10) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 : Subgroup G} {g : G} (hctx : Sec109Ctx G t L S z K1 K2 g) :
@@ -117,15 +95,15 @@ theorem sec10W_T_le_hatCent [Finite G] (hb : Asc82Basic10) {t : G} {L S : Subgro
   have hfix' := hfix s hs
   have hfixi := hfix s⁻¹ (S.inv_mem hs)
   have h1 : ∀ x ∈ zpowers t ⊔ zpowers z, s * x * s⁻¹ ∈ zpowers t ⊔ zpowers z :=
-    sec10W_conj_sup_mem (by rw [hfix'.1]; exact htX) (by rw [hfix'.2]; exact hzX)
+    conj_mem_P_of_gens (by rw [hfix'.1]; exact htX) (by rw [hfix'.2]; exact hzX)
   have h2 : ∀ x ∈ zpowers t ⊔ zpowers z, s⁻¹ * x * s ∈ zpowers t ⊔ zpowers z := by
     intro x hx
-    have := sec10W_conj_sup_mem (t := t) (z := z) (c := s⁻¹) (by rw [hfixi.1]; exact htX)
+    have := conj_mem_P_of_gens (t₁ := t) (t₂ := z) (y := s⁻¹) (by rw [hfixi.1]; exact htX)
       (by rw [hfixi.2]; exact hzX) x hx
     simpa using this
   exact Subgroup.mem_inf.mpr
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hctx.central s hs),
-      sec10W_mem_normalizer_of h1 h2⟩
+      mem_normalizer_of_conj' h1 h2⟩
 
 theorem sec10W_T_sylow [Finite G] (hb : Asc82Basic10) {t : G} {L S : Subgroup G} {z : G}
     {K1 K2 : Subgroup G} {g : G} (hctx : Sec109Ctx G t L S z K1 K2 g) :
@@ -135,7 +113,7 @@ theorem sec10W_T_sylow [Finite G] (hb : Asc82Basic10) {t : G} {L S : Subgroup G}
   have ht2' : orderOf t = 2 := hctx.involution
   have hT2 : IsPGroup 2 ↥(S ⊔ zpowers g) := sec10D_T_pgroup hctx
   have hTle : S ⊔ zpowers g ≤ hatCent t z := sec10W_T_le_hatCent hb hctx
-  obtain ⟨P, hP, hTP⟩ := exists_isSylow2Of_ge hT2 hTle
+  obtain ⟨P, hP, hTP⟩ := sec68_exists_sylow_ge hT2 hTle
   have hSP : S ≤ P := le_sup_left.trans hTP
   have hgP : g ∈ P := hTP (Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
   have hPS : P ⊓ centralizer ({t} : Set G) = S :=
@@ -220,17 +198,17 @@ theorem sec10W_conj_le_hatCent [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82
   have hw' : w⁻¹ ∈ secW t K1 K2 := (secW t K1 K2).inv_mem hw
   have hc1 : ∀ x ∈ zpowers t ⊔ zpowers z, (h * w * h⁻¹) * x * (h * w * h⁻¹)⁻¹ ∈
       zpowers t ⊔ zpowers z :=
-    sec10W_conj_sup_mem (hmain w hw).1 (by rw [(hmain w hw).2]; exact hzX)
+    conj_mem_P_of_gens (hmain w hw).1 (by rw [(hmain w hw).2]; exact hzX)
   have hc2 : ∀ x ∈ zpowers t ⊔ zpowers z, (h * w * h⁻¹)⁻¹ * x * (h * w * h⁻¹) ∈
       zpowers t ⊔ zpowers z := by
     intro x hx
     have e : h * w⁻¹ * h⁻¹ = (h * w * h⁻¹)⁻¹ := by group
-    have := sec10W_conj_sup_mem (t := t) (z := z) (c := h * w⁻¹ * h⁻¹)
+    have := conj_mem_P_of_gens (t₁ := t) (t₂ := z) (y := h * w⁻¹ * h⁻¹)
       (by have := (hmain w⁻¹ hw').1; exact this)
       (by rw [(hmain w⁻¹ hw').2]; exact hzX) x hx
     rw [e, inv_inv] at this
     exact this
-  refine Subgroup.mem_inf.mpr ⟨?_, sec10W_mem_normalizer_of hc1 hc2⟩
+  refine Subgroup.mem_inf.mpr ⟨?_, mem_normalizer_of_conj' hc1 hc2⟩
   exact (centralizer ({z} : Set G)).mul_mem
     ((centralizer ({z} : Set G)).mul_mem hh
       (Subgroup.mem_centralizer_singleton_iff.mpr (hctx.central w (hWS hw))))
@@ -268,7 +246,7 @@ theorem sec10W_norm_center [Finite G] (hP5 : Asc82FactPockets5) (hC5 : Asc82Fact
     calc (c * x * c⁻¹) * w = c * (x * (c⁻¹ * w * c)) * c⁻¹ := by group
       _ = c * ((c⁻¹ * w * c) * x) * c⁻¹ := by rw [hxc]
       _ = w * (c * x * c⁻¹) := by group
-  exact sec10W_mem_normalizer_of (aux y h1 h2) (by
+  exact mem_normalizer_of_conj' (aux y h1 h2) (by
     have := aux y⁻¹ (by simpa using h2) (by simpa using h1)
     simpa using this)
 
@@ -290,14 +268,14 @@ theorem asc82Step109W_of (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5)
     intro x hx
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hx
     simpa [MulAut.conj_apply] using hconj w hw
-  obtain ⟨Q, hQ, hXQ⟩ := exists_isSylow2Of_ge hX2 hXle
+  obtain ⟨Q, hQ, hXQ⟩ := sec68_exists_sylow_ge hX2 hXle
   obtain ⟨a, haĤ, haQ⟩ := (sec10W_T_sylow hb hctx).exists_conj_mem hQ
   have haH : a ∈ centralizer ({z} : Set G) := (Subgroup.mem_inf.mp haĤ).1
   have hyH : h⁻¹ * a ∈ centralizer ({z} : Set G) :=
     (centralizer ({z} : Set G)).mul_mem ((centralizer ({z} : Set G)).inv_mem hh) haH
   have hcond : CFSG.conjugate (secW t K1 K2) (h⁻¹ * a) ≤ S ⊔ zpowers g := by
     intro x hx
-    have hw : (h⁻¹ * a) * x * (h⁻¹ * a)⁻¹ ∈ secW t K1 K2 := mem_conjugate_iff'.mp hx
+    have hw : (h⁻¹ * a) * x * (h⁻¹ * a)⁻¹ ∈ secW t K1 K2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
     have hxQ : h * ((h⁻¹ * a) * x * (h⁻¹ * a)⁻¹) * h⁻¹ ∈ Q :=
       hXQ (Subgroup.mem_map.mpr ⟨_, hw, by simp [MulAut.conj_apply]⟩)
     have := (haQ _).mp hxQ
@@ -306,13 +284,13 @@ theorem asc82Step109W_of (hP5 : Asc82FactPockets5) (hC5 : Asc82FactCentZ5)
   have hconjEq := hB G t L S z K1 K2 g hctx (h⁻¹ * a) hyH hcond
   have h1 : ∀ x ∈ secW t K1 K2, (h⁻¹ * a) * x * (h⁻¹ * a)⁻¹ ∈ secW t K1 K2 := by
     intro x hx
-    apply mem_conjugate_iff'.mp
+    apply ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp
     rw [hconjEq]
     exact hx
   have h2 : ∀ x ∈ secW t K1 K2, (h⁻¹ * a)⁻¹ * x * (h⁻¹ * a) ∈ secW t K1 K2 := by
     intro x hx
     have hm : (h⁻¹ * a)⁻¹ * x * (h⁻¹ * a) ∈ CFSG.conjugate (secW t K1 K2) (h⁻¹ * a) := by
-      rw [mem_conjugate_iff']
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have e : (h⁻¹ * a) * ((h⁻¹ * a)⁻¹ * x * (h⁻¹ * a)) * (h⁻¹ * a)⁻¹ = x := by group
       rw [e]
       exact hx

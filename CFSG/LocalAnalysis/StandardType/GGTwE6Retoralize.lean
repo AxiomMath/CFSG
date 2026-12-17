@@ -112,7 +112,7 @@ theorem twE6_oddOrder_retoralize
         S.D.Γ.map (MulAut.conj S.D.g0).toMonoidHom := by
       rw [LangDatum.map_conj_Γ D', LangDatum.map_conj_Γ S.D, hfix_eq]
     have h1 := congrArg (Subgroup.map (MulAut.conj D'.g0⁻¹).toMonoidHom) hΓmap
-    rw [Subgroup.map_map, Subgroup.map_map, conj_inv_comp_conj, Subgroup.map_id] at h1
+    rw [Subgroup.map_map, Subgroup.map_map, CFSG.HardMathSupport.Timmesfeld.LangTorus.conj_inv_comp_conj, Subgroup.map_id] at h1
     have hcomp : (MulAut.conj D'.g0⁻¹).toMonoidHom.comp (MulAut.conj S.D.g0).toMonoidHom =
         (MulAut.conj (D'.g0⁻¹ * S.D.g0)).toMonoidHom := by
       ext z

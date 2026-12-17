@@ -49,7 +49,7 @@ private lemma w16l_ne_bot_of_card_two_pow {Y : Subgroup X} {n : ℕ} (hn : 1 < n
   intro hbot
   rw [hbot, Subgroup.card_bot] at hY
   have hne : 2 ^ n ≠ 1 := by
-    have := one_lt_pow' (by norm_num : (1 : ℕ) < 2) (by omega : n ≠ 0)
+    have := one_lt_pow (by norm_num : (1 : ℕ) < 2) (by omega : n ≠ 0)
     omega
   exact hne hY.symm
 

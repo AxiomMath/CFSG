@@ -1,22 +1,17 @@
 module
 
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.Quasithin.H13
 
-theorem isPGroup_zpowers_of_pow {Q : Type*} [Group Q] {x : Q} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hx
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-
 theorem exists_ne_one_fixed {Q : Type*} [Group Q] [Finite Q] (hQ : 2 ∣ Nat.card Q) (y : MulAut Q)
     {k : ℕ} (hy : y ^ 2 ^ k = 1) : ∃ q : Q, q ≠ 1 ∧ y q = q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP := isPGroup_zpowers_of_pow hy
+  have hP := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy
   have h1 : (1 : Q) ∈ MulAction.fixedPoints ↥(Subgroup.zpowers y) Q := fun g => map_one _
   obtain ⟨b, hb, hne⟩ := hP.exists_fixed_point_of_prime_dvd_card_of_fixed_point Q hQ h1
   exact ⟨b, fun h => hne h.symm, hb ⟨y, Subgroup.mem_zpowers y⟩⟩
@@ -83,7 +78,7 @@ theorem eq_one_of_le_centralizer (hV : IsPGroup 2 V) {L : Subgroup (MulAut V)}
     · exfalso
       have hQ : 2 ∣ Nat.card (V ⧸ C) := by
         have hne : Nontrivial (V ⧸ C) := by
-          obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+          obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
           exact ⟨⟨QuotientGroup.mk v, 1, fun h' => hv ((QuotientGroup.eq_one_iff v).1 h')⟩⟩
         have hQ2 : IsPGroup 2 (V ⧸ C) := hV.to_quotient C
         obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQ2

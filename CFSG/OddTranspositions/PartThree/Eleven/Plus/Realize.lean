@@ -40,17 +40,13 @@ private theorem s11p5_distinct (π : Bool) {i j : Fin 60} (hij : i ≠ j) :
     f5EqA (MA π i) (MA π j) = false :=
   distinct_of_check π Certificates.certificate1383005 hij
 
-private lemma s11p5_ff3 (x y : Fin 4 → ZMod 5) :
-    fiveForm 3 true x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 - x 3 * y 3 := by
-  simp [fiveForm, Fin.sum_univ_three]
-
 private lemma s11p5_ff_smul_left (c : ZMod 5) (x y : Fin 4 → ZMod 5) :
     fiveForm 3 true (c • x) y = c * fiveForm 3 true x y := by
-  simp only [s11p5_ff3, Pi.smul_apply, smul_eq_mul]; ring
+  simp only [KC.PlusRealizeK.form_eq, Pi.smul_apply, smul_eq_mul]; ring
 
 private lemma s11p5_ff_smul_right (c : ZMod 5) (x y : Fin 4 → ZMod 5) :
     fiveForm 3 true x (c • y) = c * fiveForm 3 true x y := by
-  simp only [s11p5_ff3, Pi.smul_apply, smul_eq_mul]; ring
+  simp only [KC.PlusRealizeK.form_eq, Pi.smul_apply, smul_eq_mul]; ring
 
 private lemma s11p5_ff_smul_smul (c : ZMod 5) (v : Fin 4 → ZMod 5) :
     fiveForm 3 true (c • v) (c • v) = c ^ 2 * fiveForm 3 true v v := by
@@ -58,11 +54,11 @@ private lemma s11p5_ff_smul_smul (c : ZMod 5) (v : Fin 4 → ZMod 5) :
 
 private lemma s11p5_fiveForm_single (v : Fin 4 → ZMod 5) (b : Fin 4) :
     fiveForm 3 true (Pi.single b 1) v = Jv v b := by
-  fin_cases b <;> simp [Jv, s11p5_ff3]
+  fin_cases b <;> simp [Jv, KC.PlusRealizeK.form_eq]
 
 private lemma s11p5_sum_w (v x : Fin 4 → ZMod 5) :
     (∑ b : Fin 4, Jv v b * x b) = fiveForm 3 true x v := by
-  rw [s11p5_ff3, Fin.sum_univ_four]
+  rw [KC.PlusRealizeK.form_eq, Fin.sum_univ_four]
   simp [Jv]
   ring
 

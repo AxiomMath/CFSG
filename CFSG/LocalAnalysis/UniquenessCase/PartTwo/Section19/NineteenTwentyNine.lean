@@ -15,6 +15,10 @@ public import CFSG.Adapters.Certificate43Check
 public import CFSG.Quasithin.H13.NQCatC2JH
 public import CFSG.Goldschmidt.Steps.G36Setup
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,7 +41,7 @@ theorem inf_component_isSylow (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A 
     CFSG.ABGLocalTools.IsSylowOf 2 (S ⊓ K) K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact uc22p22r_fo_sylow_inf (h28 S hS).2.2
-    (CFSG.Goldschmidt.isSubnormal_of_subgroupOf hK hcomp.2)
+    (GH74.GLS.Stage2.Signalizer.Odd87.open_isSubnormal_of_subnormal hK hcomp.2)
 
 theorem not_le_M_of_actsFaithfullyOn (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
     {L A : Subgroup G} {t : G} {B : Subgroup G} {r : ℕ} {A₀ H : Subgroup G}
@@ -172,7 +176,7 @@ theorem permutes_ES_of_ctx (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : S
   have hcardAS : Nat.card ↥(A ⊔ S) = Nat.card A * Nat.card S := by
     have hcoe : ((A ⊔ S : Subgroup G) : Set G) = (A : Set G) * (S : Set G) :=
       CFSG.Quasithin.A4.coe_sup_eq_mul_of_mul_comm hASperm.symm
-    have h1 := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf A S
+    have h1 := card_setMul_mul_card_inf A S
     rw [hASdisj, Subgroup.card_bot, mul_one] at h1
     have hEq : ↥(A ⊔ S) = ↥(((A ⊔ S : Subgroup G) : Set G)) := rfl
     rw [hEq, hcoe]
@@ -358,14 +362,14 @@ theorem p_sylow_of_ctx (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : Subgr
     rw [hk]
     exact (Nat.coprime_two_right.mpr hEodd).pow_right k
   have hEP_card : Nat.card ↥EP = Nat.card ↥E * Nat.card ↥P := by
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf E P
+    have h := card_setMul_mul_card_inf E P
     rw [← hEP_set, hEP_disj, Subgroup.card_bot, mul_one] at h
     exact h
   have hN_card : Nat.card ↥N * Nat.card ↥(K ⊓ EP) = Nat.card ↥K * Nat.card ↥EP := by
     have hN_set : ((N : Subgroup G) : Set G) = (K : Set G) * (EP : Set G) := by
       rw [hN_eq]
       exact Subgroup.coe_mul_of_right_le_normalizer_left K EP hEP_norm
-    have h := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf K EP
+    have h := card_setMul_mul_card_inf K EP
     rw [← hN_set] at h
     exact h
   have hSylK : CFSG.ABGLocalTools.IsSylowOf 2 (S ⊓ K) K :=
@@ -529,7 +533,7 @@ theorem nineteen_twentynine
       CFSG.GroupTheory.quasisimple_genFittingFStar_image_eq N K hKN inf_le_right hKq
   have : IsSimpleGroup G := D.standing.simple
   have hcenter : Subgroup.center G = ⊥ :=
-    CFSG.Walter.center_eq_bot_of_isSimpleGroup D.standing.nonab
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot D.standing.nonab
   have hHne_top : H ≠ ⊤ := by
     intro hHtop
     have hA0center : A₀ ≤ Subgroup.center G := by
@@ -558,7 +562,7 @@ theorem nineteen_twentynine
     apply Subtype.ext
     exact hxeq
   have hKbar_cat : CFSG.Open.IsCatalogGroup ↥Kbar :=
-    CFSG.KCore.KProperNonab.catalogue_of_surjective CFSG.Open.isCatalogGroup_isoInvariant
+    CFSG.KCore.KProperNonab.catalogue_of_surjective GLTheoremA.H248.isoInvariant_isCatalogGroup
       D.standing.kProper K hKne_top hKbar_nonab φ hφ_surj
   have hEbar_ne : Ebar ≠ ⊥ := by
     intro hbot
@@ -600,7 +604,7 @@ theorem nineteen_twentynine
   have hEP : Permutes E P :=
     CFSG.GroupTheory.permutes_inf_of_le hE_norm (permutes_ES_of_ctx D h h28 hS hEA hEel hEcard)
   have hEPN : Permutes (E.subgroupOf N) (P.subgroupOf N) :=
-    CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hEN hPN hEP
+    subgroupOf_mul_comm hEN hPN hEP
   have hEbar_perm : Permutes Ebar Tbar := by
     change Permutes ((E.subgroupOf N).map (QuotientGroup.mk' CK))
       ((S.subgroupOf N).map (QuotientGroup.mk' CK))
@@ -705,7 +709,7 @@ theorem nineteen_twentynine
         · subst h5
           obtain ⟨m, hm⟩ : Odd (S17.nOf L) := h26
           rw [hm] at hrdvd
-          exact CFSG.SignalizerFunctorTheorem.McBride.SzModel.not_five_dvd_two_pow_sub_one m hrdvd
+          exact CFSG.not_five_dvd_two_pow_sub_one m hrdvd
         · subst h13
           exact not_thirteen_dvd_two_pow_sub_one_of_odd h26 hrdvd
       by_cases hfield : ∃ x ∈ Ebar, V.InducesField Kbar x
@@ -734,7 +738,7 @@ theorem nineteen_twentynine
     · have :
       ∀ s t : Equiv.Perm (Fin 3),
         (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := CFSG.Adapters.certificate43_holds
+          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := certificate43_holds
       have := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
       have : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .J1) :=
         MulEquiv.isSimpleGroup CFSG.Walter.walterJ1EquivNative.symm

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.RouteD.TWEB6Star
 public import CFSG.ClassicalInvolution.RouteD.TWT9Twin
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,11 +23,6 @@ open CFSG.ClassicalInvolution.RouteD.TwinY (TwinElt)
 open CFSG.ClassicalInvolution.RouteD.Exotic (commutes_of_commutator_mem_center)
 
 set_option linter.unusedSectionVars false
-
-theorem map_comm_of_comm {M N : Type} [Group M] [Group N] (π : M →* N) {A : Subgroup M} {x : M}
-    (h : ∀ s ∈ A, x * s = s * x) : ∀ l ∈ A.map π, π x * l = l * π x := by
-  rintro _ ⟨s, hs, rfl⟩
-  rw [← map_mul, ← map_mul, h s hs]
 
 section Group
 

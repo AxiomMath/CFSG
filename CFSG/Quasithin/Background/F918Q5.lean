@@ -78,7 +78,7 @@ theorem d36QhatGlued_of_big (hL38 : D3L38) (hBig : D36QhatGluedBig) : D36QhatGlu
         kq ((autSub (autSub (Mp ⊔ T) (orbSup T V))
           ((commSub (orbSup T V) L).subgroupOf (orbSup T V))).map
             (congrHomQ5 (Subgroup.subgroupOfEquivOfLe hUV))) 3 :=
-      kq_le_kq_of_le216 (map_autSub_autSub_leQ5 hUV) 3
+      kq_le_of_leE (map_autSub_autSub_leQ5 hUV) 3
     exact h3.trans (h2.trans key)
 
 theorem d36c_of_named_inputs_big (h35 : D35) (hQ : D36QhatGluedBig)

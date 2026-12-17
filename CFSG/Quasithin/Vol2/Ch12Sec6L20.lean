@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19d
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -95,19 +96,6 @@ theorem kap_eq_one {y : D8} (h : kap y = 1) :
   rw [kap_apply, toAdd_one] at h1
   exact Prod.mk.inj h1
 
-theorem card_le_two_of_forall {K : Type*} [Group K] [Finite K]
-    (h : ∀ a b : K, a ≠ 1 → b ≠ 1 → a = b) : Nat.card K ≤ 2 := by
-  classical
-  have hinj : Function.Injective fun k : K => if k = 1 then (0 : Fin 2) else 1 := by
-    intro a b hab
-    by_cases ha : a = 1 <;> by_cases hb : b = 1
-    · rw [ha, hb]
-    · simp [ha, hb] at hab
-    · simp [ha, hb] at hab
-    · exact h a b ha hb
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_fin] at this
-
 theorem card_le_eight {W : Subgroup D8} (hW : ∀ y ∈ W, y ≠ 1 → HasWt 4 y) : Nat.card W ≤ 8 := by
   let f : ↥W →* Multiplicative (ZMod 2 × ZMod 2) := kap.comp W.subtype
   have h1 : Nat.card W = Nat.card f.range * Nat.card f.ker := by
@@ -120,7 +108,7 @@ theorem card_le_eight {W : Subgroup D8} (hW : ∀ y ∈ W, y ≠ 1 → HasWt 4 y
           rw [Nat.card_eq_fintype_card]
           rfl
   have h3 : Nat.card f.ker ≤ 2 := by
-    refine card_le_two_of_forall fun a b ha hb => ?_
+    refine card_le_two_of_forall_eq fun a b ha hb => ?_
     by_contra hab
     set y₁ : D8 := ((a : ↥W) : D8) with hy₁
     set y₂ : D8 := ((b : ↥W) : D8) with hy₂

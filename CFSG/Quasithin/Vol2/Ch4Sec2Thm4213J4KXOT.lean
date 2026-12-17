@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXQS
 public import CFSG.Milestones.ASVolI.I3
 public import CFSG.LocalAnalysis.ABGTheoremB.Basic
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -22,7 +23,7 @@ theorem oddTwoCore_eq_center {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasis
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set O := CFSG.oddCore K with hOdef
-  have hOodd : Odd (Nat.card O) := CFSG.ABGTheoremB.odd_card_oddCore K
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K
   have hKeven : 2 ∣ Nat.card K := by
     have h6 : Nat.card (Subgroup.center K) ∣ Nat.card K := Subgroup.card_subgroup_dvd_card _
     rw [hZ] at h6
@@ -32,7 +33,7 @@ theorem oddTwoCore_eq_center {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasis
     rw [htop, Subgroup.card_top] at hOodd
     exact (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr hKeven)
   have hOZ : O ≤ Subgroup.center K := by
-    rcases normal_le_center_or_top hK O with h | h
+    rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hK O with h | h
     · exact h
     · exact absurd h hOne
   have h3 : 3 ∣ Nat.card (Subgroup.center K) := by rw [hZ]; norm_num
@@ -93,7 +94,7 @@ theorem oddTwoCore_eq_center {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasis
   have hpc : CFSG.pCore 2 Qm = Subgroup.center Qm := by
     apply le_antisymm
     · have hpn : CFSG.pCore 2 Qm ≤ Subgroup.center Qm ∨ CFSG.pCore 2 Qm = ⊤ :=
-        normal_le_center_or_top hQm (CFSG.pCore 2 Qm)
+        LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hQm (CFSG.pCore 2 Qm)
       rcases hpn with h | htop
       · exact h
       · exfalso

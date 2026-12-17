@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19Struct
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuAct
 public import CFSG.LocalAnalysis.WeakClosure81.W19Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem isSolvable (h : Hyp193 D V₀ p X) : Group.IsSolvable ↥(X ⊔ D.T) := 
   have : Fact p.Prime := ⟨h.prime⟩
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 h.isPGroup
   obtain ⟨b, hb⟩ := (IsPGroup.iff_card).1 D.sylowM.isPGroup
-  exact CFSG.Quasithin.A312Ru.isSolvable_of_card_pq Nat.prime_two h.prime (Ne.symm h.odd)
+  exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow Nat.prime_two h.prime (Ne.symm h.odd)
     (a := b) (b := a) (by rw [Hyp193.card_sup h, ha, hb, mul_comm])
 
 end Hyp193
@@ -111,7 +112,7 @@ theorem exists_orderOf_eq (c : MinCex193 D V₀ V p X) (hc : Conf196 D V X g K) 
   have hdvd : p' ∣ orderOf x := by
     by_contra hnd
     have hcop : Nat.Coprime p' (orderOf x) := (Nat.Prime.coprime_iff_not_dvd hp').2 hnd
-    exact hxO (E1.mem_of_pow_mem_of_coprime (a := p' ^ k) (b := orderOf x)
+    exact hxO (mem_of_pow_mem_of_pow_mem (a := p' ^ k) (b := orderOf x)
       (Nat.Coprime.pow_left k hcop) hk (by rw [pow_orderOf_eq_one]; exact Subgroup.one_mem _))
   have hK1 : orderOf x ∣ Nat.card ↥K := by
     have := orderOf_dvd_natCard (⟨x, hxK⟩ : ↥K)

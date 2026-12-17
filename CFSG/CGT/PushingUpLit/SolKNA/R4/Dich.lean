@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3C11R
 public import CFSG.ClassicalInvolution.Q3.TL4SepThmAC
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -133,7 +134,7 @@ theorem tightDichotomyR_of {r : ℕ} (hd : TightDatum R S t) (hc : TightClsR r Y
     have htA : t ∉ A := by
       intro htA
       obtain ⟨x, hxL, hxt⟩ := hLnc
-      exact hxt (comm_of_ne hLc hA (Ne.symm hAL) hxL htA)
+      exact hxt (LocalAnalysis.GLTheoremA.commute_of_comp_ne hLc hA (Ne.symm hAL) hxL htA)
     have hAn := hnorm A hA
     have hAZ := hcen A hAn (h613 A hAn htA)
     obtain ⟨a, b, hab⟩ := hA.1.2.2

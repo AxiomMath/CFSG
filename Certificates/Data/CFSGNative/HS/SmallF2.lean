@@ -72,3 +72,32 @@ deriving Inhabited
       decide (ap O.beta i < n) && O.pts[ap O.beta i]! == vecMulN d cB O.pts[i]!
 
 end CFSG.Sporadic.SmallF2.Native
+
+end
+
+namespace CFSG.KC.PosTable
+open CFSG.Sporadic.SmallF2.Native
+open CFSG.Sporadic.Th.Native
+
+public theorem posTable_eq_foldl (d : Nat) (pts : Array Nat) :
+    posTable d pts = (List.range pts.size).foldl (fun pos i => pos.set! pts[i]! (UInt32.ofNat i))
+      (Array.replicate (1 <<< d) none32) := by
+  unfold posTable
+  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
+    Std.Legacy.Range.size]
+  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
+  rfl
+
+end CFSG.KC.PosTable
+
+namespace CFSG.KC.Co1F2
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem ofBits_succ (m : Nat) (f : Nat → Bool) :
+    ofBits (m + 1) f = ofBits m f ||| (if f m then 1 <<< m else 0) := by
+  unfold ofBits
+  rw [List.range_succ, List.foldl_append]
+  simp only [List.foldl_cons, List.foldl_nil]
+  split <;> simp
+
+end CFSG.KC.Co1F2

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -62,7 +64,7 @@ theorem oTwoUpper_sup_eq_of_isPGroup {B T : Subgroup G} (hT : IsPGroup 2 T)
     obtain ⟨b, hb, t, ht, rfl⟩ := hx'
     obtain ⟨a, ha⟩ := hT ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨b', hb', he⟩ := pow_mul_mem_of_mem_normalizer hb (hTB ht) (2 ^ a)
+    obtain ⟨b', hb', he⟩ := exists_pow_eq_mul hb (hTB ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hcop : Nat.Coprime (2 ^ a) (orderOf (b * t)) :=
       Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hodd)

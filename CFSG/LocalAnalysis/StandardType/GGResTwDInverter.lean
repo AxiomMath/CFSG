@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHdRo7CoprimeSplit
 public import CFSG.LocalAnalysis.StandardType.GGF4NbrAutReflKGReduce
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 public import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

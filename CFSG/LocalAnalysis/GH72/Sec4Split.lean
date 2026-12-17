@@ -4,14 +4,19 @@ public import CFSG.LocalAnalysis.GH72.Sec4Bar
 public import CFSG.LocalAnalysis.GH72.DDLocal
 import CFSG.GH74.GLS.C3.Layer1.EvenSporTransfer
 import CFSG.LocalAnalysis.GH72.Sec2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
 namespace CFSG.GH72
 
 open Subgroup CFSG.ABGLocalTools
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (IsFourIn isElemAbelian_two_iff comm_of_mul_self)
+open CFSG.CGT.Foote81L6.TStruct (IsFourIn)
 
 section Generic
 
@@ -127,7 +132,7 @@ theorem not_conj_mem_of_normal {D C T W M : Subgroup G} (hCD : C ≤ D) (hT : Is
   have hle : C ≤ T ⊔ M := le_sup_of_isSylowOf_of_relIndex hT (k := n) hn
   have hTM : T ≤ normalizer (M : Set G) := (hT.le.trans hCD).trans hDM
   obtain ⟨m, hm, t, ht, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (H := M) (K := T) hTM).1 (sup_comm T M ▸ hle hc)
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := M) (P := T) hTM).1 (sup_comm T M ▸ hle hc)
   have htD : t ∈ D := hCD (hT.le ht)
   have hw' : t⁻¹ * (m * t * y * (m * t)⁻¹) * t⁻¹⁻¹ ∈ W := hWn t⁻¹ (inv_mem ht) _ hcW
   apply hyM _ hw'
@@ -177,7 +182,7 @@ theorem exists_normal_of_section {z : G} {P P' : Subgroup G} (hPz : P ≤ C z) (
       exact ⟨⟨x, hx⟩, h, rfl⟩
   refine ⟨M, ?_, fun x hx => (hmem x (hP'z hx)).2 (hP' (mk_mem_bar (hP'z hx) hx)), ?_, ?_⟩
   · have := hHbn.comap (QuotientGroup.mk' (CFSG.oddCore (C z)))
-    exact le_normalizer_map_subtype (C z) _
+    exact le_normalizer_map_subtype' (C z) _
   · intro x hxP hxM
     have h2 : (QuotientGroup.mk ⟨x, hPz hxP⟩ : Bar (C z)) ∈ bar (C z) P ⊓ Hb :=
       mem_inf.2 ⟨mk_mem_bar _ hxP, (hmem x (hPz hxP)).1 hxM⟩
@@ -187,9 +192,9 @@ theorem exists_normal_of_section {z : G} {P P' : Subgroup G} (hPz : P ≤ C z) (
     have hx' : (QuotientGroup.mk ⟨x, hx⟩ : Bar (C z)) ∈ Hb ⊔ bar (C z) P := by
       rw [sup_comm, hsup]
       exact mem_top _
-    obtain ⟨h, hh, p, hp, he⟩ := (mem_sup_iff_of_le_normalizer (H := Hb) (K := bar (C z) P)
+    obtain ⟨h, hh, p, hp, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (Q := Hb) (P := bar (C z) P)
       (by rw [normalizer_eq_top_iff.2 hHbn]; exact le_top)).1 hx'
-    obtain ⟨k, hk⟩ := isPGroup_bar (H := C z) hP ⟨p, hp⟩
+    obtain ⟨k, hk⟩ := G4b.isPGroup_bar (H := C z) hP ⟨p, hp⟩
     have hpk : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     refine ⟨k, (hmem _ (pow_mem hx _)).2 ?_⟩
     have e : (QuotientGroup.mk ⟨x ^ 2 ^ k, pow_mem hx _⟩ : Bar (C z)) = (h * p) ^ 2 ^ k := by
@@ -205,23 +210,6 @@ namespace Sec4Setting
 
 variable {G : Type} [Group G] [Finite G] (𝔖 : Sec4Setting G)
 
-theorem S_le_C_z₂ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₂ := by
-  rw [← 𝔖.decomp.sup_eq]
-  refine sup_le (fun x hx => ?_) 𝔖.hz₂.2.2
-  rw [mem_centralizer_singleton_iff]
-  exact 𝔖.decomp.comm hx 𝔖.hz₂.1
-
-theorem S_le_C_z₁z₂ : (𝔖.S : Subgroup G) ≤ C (𝔖.z₁ * 𝔖.z₂) := by
-  intro x hx
-  have h₁ := mem_centralizer_singleton_iff.1 (𝔖.S_le_C_z₁ hx)
-  have h₂ := mem_centralizer_singleton_iff.1 (𝔖.S_le_C_z₂ hx)
-  rw [mem_centralizer_singleton_iff]
-  calc x * (𝔖.z₁ * 𝔖.z₂) = x * 𝔖.z₁ * 𝔖.z₂ := (mul_assoc _ _ _).symm
-    _ = 𝔖.z₁ * x * 𝔖.z₂ := by rw [h₁]
-    _ = 𝔖.z₁ * (x * 𝔖.z₂) := mul_assoc _ _ _
-    _ = 𝔖.z₁ * (𝔖.z₂ * x) := by rw [h₂]
-    _ = 𝔖.z₁ * 𝔖.z₂ * x := (mul_assoc _ _ _).symm
-
 theorem exists_e16_le_of_comm {T : Subgroup G} {V₁ V₂ : Subgroup G} (hV₁ : IsFourIn 𝔖.S₁ V₁)
     (hV₁T : V₁ ≤ T) (hV₂ : IsFourIn 𝔖.S₂ V₂) (hV₂T : V₂ ≤ T) {a b : G}
     (ha : a ∈ (T ⊓ 𝔖.S₁) ⊔ (T ⊓ 𝔖.S₂)) (hb : b ∈ (T ⊓ 𝔖.S₁) ⊔ (T ⊓ 𝔖.S₂)) (ha2 : a * a = 1)
@@ -230,8 +218,8 @@ theorem exists_e16_le_of_comm {T : Subgroup G} {V₁ V₂ : Subgroup G} (hV₁ :
   have hd := 𝔖.decomp
   have hc : ∀ x ∈ T ⊓ 𝔖.S₁, ∀ y ∈ T ⊓ 𝔖.S₂, x * y = y * x := fun x hx y hy =>
     hd.comm (mem_inf.1 hx).2 (mem_inf.1 hy).2
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 ha
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hb
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 ha
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hb
   obtain ⟨ha₁T, ha₁S⟩ := mem_inf.1 ha₁
   obtain ⟨ha₂T, ha₂S⟩ := mem_inf.1 ha₂
   obtain ⟨hb₁T, hb₁S⟩ := mem_inf.1 hb₁
@@ -255,20 +243,20 @@ theorem exists_e16_le_of_comm {T : Subgroup G} {V₁ V₂ : Subgroup G} (hV₁ :
   have hW₁' : IsFourIn 𝔖.S₁ W₁ := ⟨hW₁.1.trans inf_le_right, hW₁.2⟩
   have hW₂' : IsFourIn 𝔖.S₂ W₂ := ⟨hW₂.1.trans inf_le_right, hW₂.2⟩
   exact ⟨W₁ ⊔ W₂, sup_le_sup hW₁.1 hW₂.1, hd.isE16_sup hW₁' hW₂',
-    mul_mem (mem_sup_left haW₁) (mem_sup_right haW₂),
-    mul_mem (mem_sup_left hbW₁) (mem_sup_right hbW₂)⟩
+    mul_mem (Subgroup.mem_sup_left haW₁) (Subgroup.mem_sup_right haW₂),
+    mul_mem (Subgroup.mem_sup_left hbW₁) (Subgroup.mem_sup_right hbW₂)⟩
 
 theorem conj_mem_inf_sup_inf {T : Subgroup G} (hTS : T ≤ 𝔖.S) {t w : G} (ht : t ∈ T)
     (hw : w ∈ (T ⊓ 𝔖.S₁) ⊔ (T ⊓ 𝔖.S₂)) : t * w * t⁻¹ ∈ (T ⊓ 𝔖.S₁) ⊔ (T ⊓ 𝔖.S₂) := by
   have hd := 𝔖.decomp
   have hc : ∀ x ∈ T ⊓ 𝔖.S₁, ∀ y ∈ T ⊓ 𝔖.S₂, x * y = y * x := fun x hx y hy =>
     hd.comm (mem_inf.1 hx).2 (mem_inf.1 hy).2
-  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hw
+  obtain ⟨w₁, hw₁, w₂, hw₂, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hw
   have e : t * (w₁ * w₂) * t⁻¹ = (t * w₁ * t⁻¹) * (t * w₂ * t⁻¹) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨mul_mem (mul_mem ht (mem_inf.1 hw₁).1) (inv_mem ht),
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨mul_mem (mul_mem ht (mem_inf.1 hw₁).1) (inv_mem ht),
       hd.conj_mem_left (hTS ht) (mem_inf.1 hw₁).2⟩))
-    (mem_sup_right (mem_inf.2 ⟨mul_mem (mul_mem ht (mem_inf.1 hw₂).1) (inv_mem ht),
+    (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (mul_mem ht (mem_inf.1 hw₂).1) (inv_mem ht),
       hd.conj_mem_right (hTS ht) (mem_inf.1 hw₂).2⟩))
 
 theorem eq_inf_sup_inf_of_isSylowOf_of
@@ -308,7 +296,7 @@ theorem eq_inf_sup_inf_of_isSylowOf_of
     hd.exists_involution_not_mem hTS hV₁ hV₁T hV₂ hV₂T hTW
   have hy2 : y₁ * y₂ * (y₁ * y₂) = 1 := (hd.mul_self_iff hy₁ hy₂).2 ⟨hy₁2, hy₂2⟩
   have hdec : ∀ w ∈ W, ∃ w₁ ∈ T ⊓ 𝔖.S₁, ∃ w₂ ∈ T ⊓ 𝔖.S₂, w = w₁ * w₂ := fun w hw =>
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc₁₂)).1 hw
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc₁₂)).1 hw
   have hyW : y₁ * y₂ ∉ W := by
     intro h
     obtain ⟨w₁, hw₁, w₂, hw₂, he⟩ := hdec _ h
@@ -337,7 +325,7 @@ theorem eq_inf_sup_inf_of_isSylowOf_of
     by_cases h₂ : k * 𝔖.z₂ * k⁻¹ ∈ W
     · exact ⟨_, Or.inr (Or.inl rfl), h₂⟩
     refine ⟨_, Or.inr (Or.inr rfl), ?_⟩
-    have h := CFSG.ThompsonIndexTwo.inv_mul_mem_of_not_mem hidx hkz₁ hkz₂ h₁ h₂
+    have h := inv_mul_mem_of_not_mem hidx hkz₁ hkz₂ h₁ h₂
     have hz₁inv : 𝔖.z₁⁻¹ = 𝔖.z₁ := inv_eq_of_mul_eq_one_right hz₁2
     have e : (k * 𝔖.z₁ * k⁻¹)⁻¹ * (k * 𝔖.z₂ * k⁻¹) = k * (𝔖.z₁ * 𝔖.z₂) * k⁻¹ := by
       calc (k * 𝔖.z₁ * k⁻¹)⁻¹ * (k * 𝔖.z₂ * k⁻¹) = k * (𝔖.z₁⁻¹ * 𝔖.z₂) * k⁻¹ := by group
@@ -371,8 +359,8 @@ theorem eq_inf_sup_inf_of_isSylowOf_of
     group
   have hzE : z ∈ E := ⟨_, hzE', hback z⟩
   have hyE : y₁ * y₂ ∈ E := ⟨_, hyE', hback _⟩
-  have hE2 := isElemAbelian_two_iff.1 hE16.1
-  have hEz : E ≤ C z := fun e he => mem_centralizer_singleton_iff.2 (comm_of_mul_self hE2 he hzE)
+  have hE2 := KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hE16.1
+  have hEz : E ≤ C z := fun e he => mem_centralizer_singleton_iff.2 (comm_of_sq hE2 he hzE)
   have hTC : T ≤ K ⊓ C z := le_inf hT.le (hTS.trans hSz)
   have hTsyl : IsSylowOf 2 T (K ⊓ C z) := hT.of_le hTC inf_le_left
   have hEp : IsPGroup 2 E := IsPGroup.of_card (n := 4) (by rw [hE16.2]; norm_num)
@@ -382,7 +370,7 @@ theorem eq_inf_sup_inf_of_isSylowOf_of
     have hsub : E.map (MulAut.conj c).toMonoidHom ≤ T ⊓ C (c * (y₁ * y₂) * c⁻¹) := by
       refine le_inf hc ?_
       rintro _ ⟨e, he, rfl⟩
-      have hey := comm_of_mul_self hE2 he hyE
+      have hey := comm_of_sq hE2 he hyE
       rw [mem_centralizer_singleton_iff]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       calc c * e * c⁻¹ * (c * (y₁ * y₂) * c⁻¹) = c * (e * (y₁ * y₂)) * c⁻¹ := by group

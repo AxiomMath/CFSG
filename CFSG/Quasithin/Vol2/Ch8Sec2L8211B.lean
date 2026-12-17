@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8211A
 public import CFSG.Quasithin.Background.F918M1
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -12,9 +14,6 @@ open CFSG.Open CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
 
-theorem finite_mulAut [Finite V] : Finite (MulAut V) :=
-  Finite.of_injective _ (DFunLike.coe_injective (F := MulAut V))
-
 theorem mem_normalizer_centSub {W : Subgroup V} {g : MulAut V} (hg : g ∈ stabSub W) :
     g ∈ Subgroup.normalizer (centSub W : Set (MulAut V)) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -22,9 +21,9 @@ theorem mem_normalizer_centSub {W : Subgroup V} {g : MulAut V} (hg : g ∈ stabS
   constructor
   · intro hx w hw
     show g (x (g⁻¹ w)) = w
-    rw [hx _ (inv_apply_mem_of_stabSub hg hw), MulAut.apply_inv_self]
+    rw [hx _ (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_inv_apply_mem hg hw), MulAut.apply_inv_self]
   · intro hx w hw
-    have h1 := hx (g w) (apply_mem_of_stabSub hg hw)
+    have h1 := hx (g w) (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_apply_mem hg hw)
     have h2 : g (x w) = g w := by simpa [MulAut.mul_apply] using h1
     exact g.injective h2
 
@@ -54,7 +53,7 @@ theorem le_normalizer_rad (_ : Hyp P z e) :
   CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P
 
 theorem isPGroup_rad (_ : Hyp P z e) : IsPGroup 2 ↥(pCoreOf 2 P) := by
-  have := finite_mulAut (V := V)
+  have := instFiniteMulAut_cFSG (V := V)
   exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P
 
 variable (h : Hyp P z e)
@@ -89,7 +88,7 @@ theorem four_le : 4 ≤ Nat.card ↥(commV (pCoreOf 2 P)) := by
 
 omit [Finite V] in
 theorem le_stabSub_W : P ≤ stabSub (commV (pCoreOf 2 P)) :=
-  fun _ hp => mem_stabSub_commV (h.le_normalizer_rad hp)
+  fun _ hp => LocalAnalysis.RankThreeUC.commV_stab (h.le_normalizer_rad hp)
 
 omit [Finite V] in
 theorem le_stabSub_Z : P ≤ stabSub (Subgroup.zpowers z) :=
@@ -178,7 +177,7 @@ theorem faith_of_irr (hirr : ∀ Y : Subgroup V, commV (pCoreOf 2 P) < Y → P �
     ∀ q ∈ Q, q ∈ centSub (commV (pCoreOf 2 P)) → (∀ p ∈ P, p * q = q * p) → q = 1 := by
   intro q hqQ hqW hqP
   have hQW : Q ≤ stabSub (commV (pCoreOf 2 P)) := fun q hq =>
-    mem_stabSub_commV (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P (hQN hq))
+    LocalAnalysis.RankThreeUC.commV_stab (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P (hQN hq))
   have hVQ : commV Q ≤ commV (pCoreOf 2 P) :=
     commV_le_of_irr h.sq h.W_ne_top hQ hQW hPQ h.le_stabSub_W hirr
   let D : V →* V :=
@@ -186,7 +185,7 @@ theorem faith_of_irr (hirr : ∀ Y : Subgroup V, commV (pCoreOf 2 P) < Y → P �
       map_one' := by simp
       map_mul' := fun a b => by rw [map_mul, mul_inv, mul_mul_mul_comm] }
   have hD : ∀ v, D v = q v * v⁻¹ := fun _ => rfl
-  have hDW : ∀ v, D v ∈ commV (pCoreOf 2 P) := fun v => hVQ (G6.mem_commV_of_mem hqQ v)
+  have hDW : ∀ v, D v ∈ commV (pCoreOf 2 P) := fun v => hVQ (AGLEmbeddingD2.GN.mem_commV_gen' hqQ v)
   have hDP : ∀ p ∈ P, ∀ v, D (p v) = p (D v) := by
     intro p hp v
     have e1 : q (p v) = p (q v) := by
@@ -201,7 +200,7 @@ theorem faith_of_irr (hirr : ∀ Y : Subgroup V, commV (pCoreOf 2 P) < Y → P �
     exact this
   have hPY : P ≤ stabSub D.range := by
     intro p hp
-    refine mem_stabSub_of ?_ ?_
+    refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv ?_ ?_
     · rintro _ ⟨v, rfl⟩
       exact ⟨p v, hDP p hp v⟩
     · rintro _ ⟨v, rfl⟩
@@ -216,7 +215,7 @@ theorem faith_of_irr (hirr : ∀ Y : Subgroup V, commV (pCoreOf 2 P) < Y → P �
       rwa [hY, Subgroup.mem_bot] at this
   ·
     have hker : commV P ≤ D.ker := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       intro p hp v
       rw [MonoidHom.mem_ker, map_mul, map_inv, hDP p hp]
       have hvz : D v ∈ Subgroup.zpowers z := hY ▸ ⟨v, rfl⟩
@@ -229,15 +228,15 @@ theorem faith_of_irr (hirr : ∀ Y : Subgroup V, commV (pCoreOf 2 P) < Y → P �
       rw [hD, hqW w hw, mul_inv_cancel]
     have hPY' : P ≤ stabSub ((Subgroup.zpowers z).comap D) := by
       intro p hp
-      refine mem_stabSub_of ?_ ?_
+      refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv ?_ ?_
       · intro v hv
         show D (p v) ∈ Subgroup.zpowers z
         rw [hDP p hp]
-        exact apply_mem_of_stabSub (h.le_stabSub_Z hp) hv
+        exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_apply_mem (h.le_stabSub_Z hp) hv
       · intro v hv
         show D (p⁻¹ v) ∈ Subgroup.zpowers z
         rw [hDP p⁻¹ (P.inv_mem hp)]
-        exact apply_mem_of_stabSub (h.le_stabSub_Z (P.inv_mem hp)) hv
+        exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_apply_mem (h.le_stabSub_Z (P.inv_mem hp)) hv
     have hlt : commV (pCoreOf 2 P) < (Subgroup.zpowers z).comap D := by
       refine lt_of_le_of_ne (fun w hw => ?_) fun heq => ?_
       · show D w ∈ Subgroup.zpowers z
@@ -269,9 +268,9 @@ theorem eq_rad_of {Q : Subgroup (MulAut V)} (hQ : IsPGroup 2 ↥Q) (hRQ : pCoreO
     (hQz : Q ≤ centSub (Subgroup.zpowers z))
     (hfaith : ∀ q ∈ Q, q ∈ centSub (commV (pCoreOf 2 P)) → (∀ p ∈ P, p * q = q * p) → q = 1) :
     Q = pCoreOf 2 P := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := instFiniteMulAut_cFSG
   have hQW : Q ≤ stabSub (commV (pCoreOf 2 P)) := fun q hq =>
-    mem_stabSub_commV (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P (hQN hq))
+    LocalAnalysis.RankThreeUC.commV_stab (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P (hQN hq))
   have hWQ : commSub (commV (pCoreOf 2 P)) Q ≤ Subgroup.zpowers z :=
     commSub_le_of_irr h.sq h.zpowers_le h.card_zpowers h.four_le hQ hQW hQz hPQ h.le_stabSub_W
       h.le_stabSub_Z h.irrW
@@ -284,7 +283,7 @@ theorem eq_rad_of {Q : Subgroup (MulAut V)} (hQ : IsPGroup 2 ↥Q) (hRQ : pCoreO
       intro p hp
       have hc : q * p * q⁻¹ * p⁻¹ ∈ pCoreOf 2 P ⊓ centSub (commV (pCoreOf 2 P)) := by
         refine ⟨hQP q hqQ p hp, fun w hw => ?_⟩
-        have hpw : p⁻¹ w ∈ commV (pCoreOf 2 P) := inv_apply_mem_of_stabSub (h.le_stabSub_W hp) hw
+        have hpw : p⁻¹ w ∈ commV (pCoreOf 2 P) := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.stabSub_inv_apply_mem (h.le_stabSub_W hp) hw
         have hq' : q⁻¹ (p⁻¹ w) = p⁻¹ w := by
           calc q⁻¹ (p⁻¹ w) = q⁻¹ (q (p⁻¹ w)) := by rw [hqW _ hpw]
             _ = p⁻¹ w := MulAut.inv_apply_self _ q _
@@ -303,7 +302,7 @@ theorem eq_rad_of {Q : Subgroup (MulAut V)} (hQ : IsPGroup 2 ↥Q) (hRQ : pCoreO
     refine ⟨hz', fun w => ?_⟩
     have hm : (g : MulAut V) w * (w : V)⁻¹ ∈ Subgroup.zpowers z :=
       hWQ (Subgroup.subset_closure ⟨g, hg, w, w.2, rfl⟩)
-    rcases eq_one_or_eq_of_mem_zpowers (h.sq z) hm with h1 | h1
+    rcases M338.mem_zpowers_of_sq (h.sq z) hm with h1 | h1
     · left
       apply Subtype.ext
       rw [resHom_apply]
@@ -314,7 +313,7 @@ theorem eq_rad_of {Q : Subgroup (MulAut V)} (hQ : IsPGroup 2 ↥Q) (hRQ : pCoreO
       show (g : MulAut V) w = (w : V) * z
       rw [mul_inv_eq_iff_eq_mul] at h1
       rw [h1, mul_comm]
-  have : Finite (MulAut ↥(commV (pCoreOf 2 P))) := finite_mulAut
+  have : Finite (MulAut ↥(commV (pCoreOf 2 P))) := instFiniteMulAut_cFSG
   have hle : Nat.card ↥(autSub Q (commV (pCoreOf 2 P))) ≤
       Nat.card {t : MulAut ↥(commV (pCoreOf 2 P)) // IsTransvectionWith t z'} :=
     Nat.card_le_card_of_injective (fun φ => ⟨φ.1, htr φ.1 φ.2⟩) fun a b hab =>
@@ -336,7 +335,7 @@ theorem sup_zpowers_spec {t : MulAut V} (ht : t ∈ Subgroup.normalizer (P : Set
       pCoreOf 2 P ⊔ Subgroup.zpowers t ≤ Subgroup.normalizer (P : Set (MulAut V)) ∧
       (∀ q ∈ pCoreOf 2 P ⊔ Subgroup.zpowers t, ∀ p ∈ P, q * p * q⁻¹ * p⁻¹ ∈ pCoreOf 2 P) ∧
       pCoreOf 2 P ⊔ Subgroup.zpowers t ≤ centSub (Subgroup.zpowers z) := by
-  have : Finite (MulAut V) := finite_mulAut
+  have : Finite (MulAut V) := instFiniteMulAut_cFSG
   set R := pCoreOf 2 P with hRdef
   have htR : t ∈ Subgroup.normalizer (R : Set (MulAut V)) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P ht

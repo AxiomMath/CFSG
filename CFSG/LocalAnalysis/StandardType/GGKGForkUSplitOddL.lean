@@ -182,9 +182,9 @@ private theorem ggKGUl1_hypUnitriangular_not_le_hypScalars {n r : ℕ} {K : Type
       calc 2 = 2 * 1 := by norm_num
         _ ≤ (2 * r + 1) * (2 * r + 1 - 1) := Nat.mul_le_mul (by omega) (by omega)
     exact Nat.div_pos hprod (by norm_num)
-  have hbase : 1 < 2 ^ n := one_lt_pow' (by norm_num : (1 : ℕ) < 2) (by omega)
+  have hbase : 1 < 2 ^ n := one_lt_pow (by norm_num : (1 : ℕ) < 2) (by omega)
   have hlt : 1 < (2 ^ n) ^ ((2 * r + 1) * (2 * r + 1 - 1) / 2) :=
-    one_lt_pow' hbase (ne_of_gt hexp)
+    one_lt_pow hbase (ne_of_gt hexp)
   omega
 
 theorem ggTorusLift_unitarySplit_odd

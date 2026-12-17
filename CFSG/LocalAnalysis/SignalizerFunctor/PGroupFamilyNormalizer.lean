@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedGrowth
 public import CFSG.LocalAnalysis.SignalizerFunctor.CompatibleConjugation
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

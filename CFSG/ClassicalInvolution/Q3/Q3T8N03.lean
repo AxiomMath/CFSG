@@ -34,6 +34,7 @@ import CFSG.ClassicalInvolution.Asc77.AscT8T4Eng
 import CFSG.ClassicalInvolution.Asc77.AscT8T6Eng
 public import CFSG.ClassicalInvolution.Asc77.AscThm5IHFinal2
 public import CFSG.ClassicalInvolution.Q3.Q3PStage
+import CFSG.Shared.ClassicalInvolution.Q3.Q3CLSeven2
 
 public section
 
@@ -420,7 +421,7 @@ theorem centralizer_le_normalizer_alpha_of_nbr [IsSimpleGroup G]
     have hz''1 : z'' ≠ 1 := hF.ne_one 2
     have hzs : z ≠ s := hF.x_ne hnt (i := 0) (j := 1) (by decide)
     have hB : IsElemAbelian 2 (Subgroup.closure ({z, s, z''} : Set G)) :=
-      isElemAbelian_closure_three hz2 hs2 hz''2 hc01 hc02 hc12
+      ConnectedA2.isElemAbelian_closure_triple hz2 hs2 hz''2 hc01 hc02 hc12
     have hB8 : Nat.card ↥(Subgroup.closure ({z, s, z''} : Set G)) = 8 :=
       natCard_closure_three hz2 hs2 hz''2 hc01 hc02 hc12 hz1 hs1 hzs hz''1 hind
     have hDB : Subgroup.closure ({s, z} : Set G) ≤ Subgroup.closure ({z, s, z''} : Set G) := by

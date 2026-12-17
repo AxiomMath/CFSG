@@ -8,6 +8,11 @@ public import CFSG.ClassicalInvolution.Q3.TL4MF163L33
 public import CFSG.ClassicalInvolution.Q3.TL4MF163L3Z
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3Q5
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Cl
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -74,8 +79,8 @@ theorem tightActs3_of_psl3_three
     (hq3 : p ^ f = 3) : TightActs3 R z := by
   obtain ⟨K, _, _, -, -, hnab⟩ := exists_psl3_equiv hl
   obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three hq3
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
-  have hZ : Subgroup.center ↥(genFittingFStar X) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
+  have hZ : Subgroup.center ↥(genFittingFStar X) = ⊥ := center_eq_bot_of_nonabelian hnab
   let ψ : ↥(genFittingFStar X) ≃* FStarQuot X :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
   obtain ⟨eQ⟩ := GH74.KGroups.L33.equiv_of_lieModel hl
@@ -99,7 +104,7 @@ theorem concl163_psu3_of_ne_three (hm : EdgelessMember3 R S z)
     have h1 : Nat.card (FStarQuot X) = 1 := by
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZ).toEquiv]
       exact Subgroup.index_top
-    have h2 := MFMuZ2.card_psu3_mul hp hf hK
+    have h2 := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hp hf hK
     rw [← Nat.card_congr e₀.toEquiv, h1, one_mul] at h2
     have h4 : 4 ≤ (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) := by
       have h5 : 27 ≤ (p ^ f) ^ 3 := by
@@ -115,8 +120,8 @@ theorem concl163_psu3_of_ne_three (hm : EdgelessMember3 R S z)
     have h7 : Nat.gcd 3 (p ^ f + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     omega
   have hC := centralizer_genFittingFStar_eq_bot hnab
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
-  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
+  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   have h : UnitaryFieldData p f K := ⟨hp, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   have hodd : p ^ f % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2).pow
   have h5 : 5 ≤ p ^ f := by omega
@@ -141,7 +146,7 @@ theorem concl163_of_e3Z2 (hT : MuZ2Table) (hE3 : SecIdE3MuZ2) (hm : EdgelessMemb
         obtain ⟨rfl, rfl⟩ := TA3.eq_three_of_pow_eq_three hq3
         have hcard := card_of_lieModel_psl_three_three_one hl'
         have hZ : Subgroup.center X = ⊥ :=
-          center_eq_bot_of_isSimpleGroup (exists_ne_comm_of_not_prime (by rw [hcard]; norm_num))
+          center_eq_bot_of_nonabelian (exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num))
         have h1 : Nat.card X = Nat.card (NativeSporadic.Carrier .M12) := by
           rw [← Nat.card_congr
             ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv]

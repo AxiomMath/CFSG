@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TWY5
 public import CFSG.ClassicalInvolution.Q3.Q3TY18
 public import CFSG.ClassicalInvolution.RouteD.TWEB3PLeaf
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_leaf_spin_three3 (hdim : 9 ≤ Module.finrank 𝔽₃ V)
       (∃ W, LinearBlockStandardPair 𝔽₃ W R₁ T₁) ∧
       (∃ W, LinearBlockStandardPair 𝔽₃ W R₁ T₂) ∧ T₁ ≠ T₂ := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨i₀, hi₀⟩ := cq.map_mem _ h₀
   obtain ⟨i₁, hi₁⟩ := cq.map_mem _ h₁
   have hdata := adj_data hodd hdim hi₀ hi₁ (cq.modelAdj h₀ h₁ hadj)
@@ -112,7 +113,7 @@ theorem exists_leaf_b3_3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       (conjSub_eq_of_standardPair h2 hW hs.mem hs.orderOf_eq_two)
   obtain ⟨W', hW'⟩ := e.pair_to_model hY hP1 hK hβ hR₀ hR₁ hKR hβR hW
   obtain ⟨T₁, hT₁, T₂, hT₂, c₁, c₂, p₁, p₂, hne⟩ := exists_leaf_spin_three3 hdim hQ cq
-    (fun A hA B hB hl => exists_lin_of_map3' (not_three_dvd_card_center' hY.cop)
+    (fun A hA B hB hl => Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center hY.cop)
       (spinAction _) (ker_spinAction_le_center _) (hY.pow3 A hA) (hY.pow3 B hB) hl)
     hR₀ hR₁ hadjR ⟨W', hW'⟩
   obtain ⟨N₁, hN₁, hN₁T⟩ := e.comp T₁ hT₁
@@ -120,8 +121,8 @@ theorem exists_leaf_b3_3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
   obtain ⟨W₁, hW₁⟩ := p₁
   obtain ⟨W₂, hW₂⟩ := p₂
   refine ⟨N₁, hN₁, N₂, hN₂, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hK hT₁ hN₁T hKR).mpr c₁)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hK hT₂ hN₂T hKR).mpr c₂)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₁ hK hT₁ hN₁T hKR).mpr c₁)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hex hP1 hO3 hN₂ hK hT₂ hN₂T hKR).mpr c₂)
   · exact e.pair_of_model hΩ hex hP1 hO3 hβ hN₁ hβR hN₁T hW₁
   · exact e.pair_of_model hΩ hex hP1 hO3 hβ hN₂ hβR hN₂T hW₂
   · intro h

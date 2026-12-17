@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL2KBase
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAction
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupInner
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -194,7 +200,7 @@ theorem right_act_ne_one (S : Gens A) {κ : X} (hκ : κ ∈ A.T) (hκ2 : κ ^ 2
       ⟨mul_mem hκ (inv_mem S.z_mem.1), (act_eq_one_iff e (mul_mem hκC (inv_mem hzC))).mp h1⟩
     rw [← ψX_eq_one_iff (mul_mem hκ (inv_mem S.z_mem.1)), ψX_mul hκ (inv_mem S.z_mem.1),
       ψX_inv S.z_mem.1, mul_inv_eq_one, S.ψ_z] at hK
-    exact hψκ (hK ▸ z8_mem_R8)
+    exact hψκ (hK ▸ HSDihedral.H8.z8_memR)
   refine ⟨fun hr => ?_, orderOf_eq_prime hτ2 hτ1⟩
   have ha1 : a ≠ 1 := by
     intro h
@@ -204,18 +210,18 @@ theorem right_act_ne_one (S : Gens A) {κ : X} (hκ : κ ∈ A.T) (hκ2 : κ ^ 2
     rw [hτ, ha, ← act_mul e hκC hzC, ← act_mul e hzC hκC, hκR _ S.z_mem]
   have hEl : ElemAbelianTwo (zpowers τ) := by
     refine ⟨fun u hu v hv => ?_, fun u hu => ?_⟩
-    · rcases eq_one_or_eq_of_mem_zpowers hτ2 hu with rfl | rfl <;>
-        rcases eq_one_or_eq_of_mem_zpowers hτ2 hv with rfl | rfl <;> simp
-    · rcases eq_one_or_eq_of_mem_zpowers hτ2 hu with rfl | rfl
+    · rcases mem_zpowers_of_sq hτ2 hu with rfl | rfl <;>
+        rcases mem_zpowers_of_sq hτ2 hv with rfl | rfl <;> simp
+    · rcases mem_zpowers_of_sq hτ2 hu with rfl | rfl
       · exact one_pow 2
       · exact hτ2
   have haE : a ∉ zpowers τ := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers hτ2 h with h | h
+    rcases mem_zpowers_of_sq hτ2 h with h | h
     · exact ha1 h
     · exact hτa h.symm
   obtain ⟨-, -, hcard⟩ := hEl.sup_zpowers ha2 haE (fun b hb => by
-    rcases eq_one_or_eq_of_mem_zpowers hτ2 hb with rfl | rfl
+    rcases mem_zpowers_of_sq hτ2 hb with rfl | rfl
     · simp
     · exact hcomm.symm)
   rw [Nat.card_zpowers, orderOf_eq_prime hτ2 hτ1] at hcard
@@ -236,7 +242,7 @@ theorem right_act_ne_one (S : Gens A) {κ : X} (hκ : κ ∈ A.T) (hκ2 : κ ^ 2
     exact absurd h'' (by decide)
   have hE2 : IsPGroup 2 E := isPGroup_two_of_forall_sq E (fun u hu => by
     obtain ⟨hEel, -, -⟩ := hEl.sup_zpowers ha2 haE (fun b hb => by
-      rcases eq_one_or_eq_of_mem_zpowers hτ2 hb with rfl | rfl
+      rcases mem_zpowers_of_sq hτ2 hb with rfl | rfl
       · simp
       · exact hcomm.symm)
     rw [← pow_two]
@@ -253,11 +259,6 @@ theorem right_act_ne_one (S : Gens A) {κ : X} (hκ : κ ∈ A.T) (hκ2 : κ ^ 2
   have := card_linearPart_le_two hodd (imR A e) (isPGroup_imR e) (mem_imR e S.x₀_mem)
     (mem_imR e S.y₀_mem) hxy E hE2 hcent
   omega
-
-theorem ofAdd_one_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by decide
-
-theorem ofAdd_one_ne_one : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by decide
 
 omit [Finite X] [Finite F] in
 theorem sqLeft_incl (x : PSL2 F) : SqLeft (incl F x) := ⟨x, rfl⟩
@@ -329,7 +330,7 @@ theorem exists_frame (S : Gens A) {κ : X} (hκ : κ ∈ A.T) (hκ2 : κ ^ 2 = 1
     ∃ (e' : L ⧸ pPrimeCore 2 L ≃* PSL2 F) (σ : F ≃+* F), orderOf σ = 2 ∧
       act A e' κ = SemidirectProduct.inr σ := by
   obtain ⟨hr, ho⟩ := right_act_ne_one e S hκ hκ2 hκR hψκ
-  obtain ⟨C₀, hC₀⟩ := exists_conj_inr_of_involution (isOddPrimePower_card e S) _ ho hr
+  obtain ⟨C₀, hC₀⟩ := GorensteinWalter.pGammaL2_involution_conj_inr (isOddPrimePower_card e S) _ ho hr
   refine ⟨e.trans (semilinearAction F (SemidirectProduct.inl C₀)⁻¹), (act A e κ).right, ?_, ?_⟩
   · rw [← orderOf_injective (SemidirectProduct.inr : (F ≃+* F) →* PGammaL2 F)
       SemidirectProduct.inr_injective, ← hC₀]

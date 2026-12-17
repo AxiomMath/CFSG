@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87ReeCent
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,16 +13,6 @@ open Subgroup CFSG CFSG.Blueprint CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.LieType.Ree CFSG.LieType.Chevalley
 open scoped commutatorElement
-
-theorem kn_ree_model {Y : Type} [Group Y] (h : FRee Y) :
-    ∃ f : ℕ, ReeTitsModel Y .twistedG2 3 f := by
-  obtain ⟨f, -, hlie⟩ := h
-  refine ⟨f, ?_⟩
-  rcases hlie with ⟨hh, -⟩ | ⟨-, hh, -⟩ | ⟨-, -, hR⟩ | ⟨-, hh, -⟩
-  · exact absurd hh (by decide)
-  · exact absurd hh (by decide)
-  · exact hR
-  · exact absurd hh (by decide)
 
 theorem kn_eq_one_of_odd_card {E : Type} [Group E] {n : ℕ} (hn : Nat.card E = 2 * n + 1) {x : E}
     (hx : x * x = 1) : x = 1 := by
@@ -40,7 +31,7 @@ theorem kay_Ree :
   obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data_pos hm
   have hZ : center ↥(ReeTag.G2.reeGamma K a) = ⊥ := ReeTag.center_reeGamma_G2_eq_bot hK
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    kn_conj_injective_of_center_bot (center_eq_bot_of_mulEquiv_target e hZ)
+    conj_inj_of_center_bot (center_bot_of_mulEquiv e hZ)
   obtain ⟨hcyc, hcard⟩ :=
     CFSG.ComponentClassification.LiteratureLocal.SmallRee.outer_reeGamma_cyclic ha hK
   have : IsCyclic (Outer ↥(ReeTag.G2.reeGamma K a)) := hcyc

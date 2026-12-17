@@ -149,7 +149,7 @@ theorem rank_of_cover {H K : Type} [Group H] [Finite H] [Group K] [Finite K] {p 
     have h5 : (Nat.card φ.ker).factorization p = 0 := by
       have := congrArg (fun m => m.factorization p) h4
       simp only [Nat.factorization_mul hkpos (pow_ne_zero _ hp.ne_zero),
-        Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+        add_apply, Nat.factorization_pow, smul_apply, smul_eq_mul,
         hp.factorization_self, mul_one] at this
       omega
     have hndvd : ¬ p ∣ Nat.card φ.ker := by

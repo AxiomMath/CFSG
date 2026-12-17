@@ -123,9 +123,9 @@ theorem autThetaT_eq_bot_of_split (K : Type) [Field K] [Finite K]
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   obtain ⟨s₁, hs₁, hs₁eq⟩ := exists_mem_theta_of_mem_autThetaT hp B hs (hbA u₁ hu₁)

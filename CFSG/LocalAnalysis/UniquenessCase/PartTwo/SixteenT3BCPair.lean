@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNilp
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQuad
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 

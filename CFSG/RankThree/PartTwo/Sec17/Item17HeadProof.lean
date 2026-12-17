@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.PartTwo.Sec13.Item13Prod
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec17.Item17Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,12 +23,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Small
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oPrimeResidualOf_mono' {p : ℕ} {X Y : Subgroup G} (hXY : X ≤ Y) :
-    oPrimeResidualOf p X ≤ oPrimeResidualOf p Y := by
-  rw [oPrimeResidualOf_eq_closure, oPrimeResidualOf_eq_closure]
-  exact Subgroup.closure_mono fun x ⟨hx, k, hk⟩ => ⟨hXY hx, k, hk⟩
 
 theorem not_three_dvd_of_oPrimeResidualOf_eq_bot' {X : Subgroup G}
     (hX : oPrimeResidualOf 3 X = ⊥) : ¬ 3 ∣ Nat.card X := by
@@ -73,7 +69,7 @@ theorem inf_le_pCoreOf_of_le_normalizer {P H : Subgroup G} (hP : IsPGroup 2 P)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
     (hP.to_le inf_le_left)
-  exact Late.le_normalizer_inf hHP Subgroup.le_normalizer
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHP Subgroup.le_normalizer
 
 end Small
 
@@ -143,7 +139,7 @@ theorem rank3II_17_9_of (h : Sec17Std G A c L Y₀) (h166 : Item166 A (lB A))
       have hZ2 : IsPGroup 2 Z := IsPGroup.to_sup_of_normal_right' hS2 hO2
         (hSM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
       have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-        le_normalizer_sup hS.prop.1.1.1.2.2 ((h.le_normalizer_y0.trans
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hS.prop.1.1.1.2.2 ((h.le_normalizer_y0.trans
           Subgroup.le_normalizer).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2
             M))
       have hZ3 : IsPiSubgroup (piCompl 3) Z := (isPiSubgroup_piCompl_iff Nat.prime_three Z).mpr
@@ -332,26 +328,6 @@ section Item1719
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G}
   {L Y₀ Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf' {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-      (sup_le hXN Subgroup.le_normalizer)
-  have : (N.subgroupOf X).Normal :=
-    Subgroup.normal_subgroupOf_iff_le_normalizer_inf.mpr
-      (Late.le_normalizer_inf hXN Subgroup.le_normalizer)
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem mem_scriptY3Star_of_not_le_M (h : Sec17Std G A c L Y₀) (h166 : Item166 A (lB A))
     (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥) {Y : Subgroup G}
     (hY : Y ∈ scriptY1Star A (lB A)) (hM : ¬ Y ≤ Subgroup.normalizer (Y₀ : Set G)) :
@@ -398,7 +374,7 @@ theorem commutator_zpowers_mem_scriptQZero {LB : Subgroup G → Subgroup G}
       rw [h2]
       exact hx
   have hAX : A ≤ Subgroup.normalizer ((⁅P, Subgroup.zpowers c⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hAP hAc
+    le_normalizer_commutator_of hAP hAc
   have hXP : ⁅P, Subgroup.zpowers c⁆ ≤ P := Subgroup.le_normalizer_iff_commutator_le_left.mp hcP
   refine ⟨mem_scriptQ_of_le hP hXP hAX, le_antisymm ?_
     (Subgroup.le_normalizer_iff_commutator_le_left.mp hAX)⟩
@@ -447,7 +423,7 @@ theorem rank3II_17_19_of (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (hW : Claim1719W)
       Subgroup.mem_centralizer_iff.mpr fun y hy => (hAab x (hB.1 hx) y hy.1).symm
     have hBN : B ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
       hBC.trans (Subgroup.centralizer_le_normalizer _)
-    have hprod := card_sup_mul_card_inf' hBN
+    have hprod := nfCard_sup_mul_card_inf hBN
     rw [hbot', Subgroup.card_bot, mul_one, hB9, h9] at hprod
     have hle := Subgroup.card_le_of_le (sup_le hB.1 inf_le_left : B ⊔ (A ⊓ L) ≤ A)
     rw [hprod, hA27] at hle
@@ -489,8 +465,8 @@ theorem rank3II_17_19_of (h : Sec17Y1 G A c L Y₀ Y₁ S p P) (hW : Claim1719W)
     intro hle
     apply hXM
     have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hle
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one,
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (inv_mem hwM))] at this
+    rwa [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (inv_mem hwM))] at this
   have hXweq := (mem_omega168_of hs h166 hbot h.p_prime hp2 hp3 hXwp hXw0 hXwM).1
   have hXwb : Xw ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
@@ -541,7 +517,7 @@ theorem exists_sec17Y1_of (h : Sec17Std G A c L Y₀) (h1713 : Item1713 A (lB A)
   have hAL : A ≤ Subgroup.normalizer (L : Set G) := h.toSec13Data.le_normalizer
   have hTL2 : T ⊓ L ∈ scriptQPi A (lB A) L (piOf 2) := by
     refine ⟨⟨mem_scriptQ_of_le hT.prop.1.1 inf_le_left
-      (Late.le_normalizer_inf hT.prop.1.1.1.2.2 hAL), inf_le_right⟩, ?_⟩
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT.prop.1.1.1.2.2 hAL), inf_le_right⟩, ?_⟩
     exact (isPiSubgroup_piOf_iff Nat.prime_two _).mpr
       (((isPiSubgroup_piOf_iff Nat.prime_two T).mp hT.prop.2).to_le inf_le_left)
   have hTLeq : T ⊓ L ∈ scriptQPiStar A (lB A) L (piOf 2) :=
@@ -556,8 +532,8 @@ theorem exists_sec17Y1_of (h : Sec17Std G A c L Y₀) (h1713 : Item1713 A (lB A)
     intro hle
     apply hY₁'M
     have := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hle
-    rwa [hY₁, map_conj_map_conj, inv_mul_cancel, map_conj_one,
-      Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (inv_mem hwM))] at this
+    rwa [hY₁, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one,
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (inv_mem hwM))] at this
   have hS : T ∈ scriptQPiStar A (lB A) Y₁ (piOf 2) := hTw ▸ map_conj_mem_scriptQPiStar hwA hS₀
   have hY₁s : Group.IsSolvable Y₁ :=
     (mem_scriptY1_of_not_le_M h h166 hbot hY₁star.prop.1 hY₁M).2

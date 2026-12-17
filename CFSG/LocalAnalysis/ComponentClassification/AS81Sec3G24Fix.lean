@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step33Syl
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step33
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem torus_r_conj_b [Finite K]
     torusElt .G2 K g2ir t * X g2b s * (torusElt .G2 K g2ir t)⁻¹ = X g2b s := by
   rw [root_torus_conjugation g2ir isRoot_g2b t s]
   have h : ∑ j, Tag.G2.cartan g2ir j * g2b j = 3 := by decide
-  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast pow_three_eq_one_of_card hK t
+  have ht : t ^ (3 : ℤ) = 1 := by exact_mod_cast StandardType.USixTwo.cube_unit_eq_one hK t
   rw [h, ht, Units.val_one, one_mul]
 
 
@@ -276,7 +277,7 @@ theorem fix_g2BCGroup_of_fix [Finite K] (hK : Nat.card K = 4) {H : Subgroup (Mod
         interval_cases h : Nat.card (Xc ⊓ H : Subgroup (ModGL .G2 K)) <;> omega
       have hsup : Xc ⊔ H = g2BCGroup K := by
         have : Finite (g2BCGroup K) := Nat.finite_of_card_ne_zero (by rw [hZcard]; norm_num)
-        have h3 := card_sup_mul_card_inf hHN
+        have h3 := card_sup_mul_card_inf_ch62 hHN
         rw [hXcard] at h3
         refine Subgroup.eq_of_le_of_card_ge (sup_le hXcZ hHZ) ?_
         rw [hZcard]
@@ -373,7 +374,7 @@ theorem eq_conj_of_fix [Finite K] (hK : Nat.card K = 4) {H : Subgroup (ModGL .G2
   refine ⟨lC⁻¹ * c' * lC, ?_, ?_⟩
   ·
     have hlD : l⁻¹ ∈ normalizer (g2ShortParabolicRadical K : Set (ModGL .G2 K)) :=
-      g2Para_le_normalizer (inv_mem (show l ∈ g2Para K from mem_sup_left (mem_sup_right hl)))
+      g2Para_le_normalizer (inv_mem (show l ∈ g2Para K from Subgroup.mem_sup_left (Subgroup.mem_sup_right hl)))
     have hlT : ∀ u ∈ g2TorusR K, l⁻¹ * u * l = u := fun u hu => by
       have := mem_centralizer_iff.mp (g2TorusR_le_centralizer_g2RankOne hK hu) l hl
       calc l⁻¹ * u * l = l⁻¹ * (u * l) := by group

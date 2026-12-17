@@ -287,3 +287,18 @@ namespace CFSG.KC.TwD5R
   eqL reps (List.append goods (List.append repsH (fstL repsB)))
 
 end CFSG.KC.TwD5R
+
+end
+
+namespace CFSG.KC.WE6K
+open CFSG.KC.TwD5R
+
+public theorem getN_eq (l : List Nat) (i : Nat) : getN l i = l.getD i 0 := by
+  induction l generalizing i with
+  | nil => rfl
+  | cons a t ih =>
+    cases i with
+    | zero => rfl
+    | succ i => exact ih i
+
+end CFSG.KC.WE6K

@@ -21,7 +21,7 @@ include E hcfg
 omit E in
 theorem R_inf_le_T_inf {s : G} :
     thompsonJ S ⊓ Subgroup.centralizer ({s} : Set G) ≤ T ⊓ Subgroup.centralizer ({s} : Set G) :=
-  inf_le_inf_right _ ((thompsonJ_le_self S).trans hcfg.S_le_T)
+  inf_le_inf_right _ ((Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T)
 
 theorem R_s_eq_strongClosure {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) (hs2 : s ^ 2 = 1)
     (hxT : x ∈ T ⊓ Subgroup.centralizer ({s} : Set G)) (hxS : x ∉ S) :
@@ -29,7 +29,7 @@ theorem R_s_eq_strongClosure {s x : G} (hs : s ∈ S) (hsR : s ∉ thompsonJ S) 
       strongClosure (pCoreOf 2 H) (T ⊓ Subgroup.centralizer ({s} : Set G)) := by
   set C := Subgroup.centralizer ({s} : Set G) with hC
   have hUQ := E.UQ hcfg
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hxs : x * s = s * x := Subgroup.mem_centralizer_singleton_iff.mp hxT.2
   have hRU := (E.RUU hcfg hxT.1 hxS).1
   have hUR : blockU L ≤ thompsonJ S := by rw [hRU]; exact le_sup_left

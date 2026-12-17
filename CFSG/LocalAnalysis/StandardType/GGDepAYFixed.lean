@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGResLeaf
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -120,7 +121,7 @@ theorem ggDepA_y_fixed_data {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pr
       sub_eq_self.mp hcongr.symm
     rcases mul_eq_zero.mp hmul with h | h
     · exact h
-    · exact absurd h (zmod_two_ne_zero hp2)
+    · exact absurd h (two_ne_zero_of_ne_two hp2)
   exact ⟨hyBs, hnotspan, hfixall⟩
 
 theorem ggDepA_y_fixed {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)

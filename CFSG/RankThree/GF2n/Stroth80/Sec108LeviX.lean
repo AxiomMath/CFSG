@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec108Levi
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -460,7 +461,7 @@ private lemma permMat_transpose : (permMat (K := K))ᵀ = permMat := by
   fin_cases i <;> fin_cases j <;> simp [permMat, Matrix.transpose_apply]
 
 omit [Finite 𝓜] in
-private lemma N_conj_mem (hC : Levi108 K L R N Y ρ μ T) {r n : 𝓜} (hr : r ∈ R)
+public lemma N_conj_mem (hC : Levi108 K L R N Y ρ μ T) {r n : 𝓜} (hr : r ∈ R)
     (hn : n ∈ N) : r * n * r⁻¹ ∈ N := by
   have hnR : n ∈ R := hC.N_le_R hn
   let hR : r * n * r⁻¹ ∈ R := R.mul_mem (R.mul_mem hr hnR) (R.inv_mem hr)
@@ -967,23 +968,16 @@ private lemma exists_Xlevi_block_data (hC : Levi108 K L R N Y ρ μ T)
     rfl
   rw [← hblock, hkbeta]
 
-omit [Finite K] [CharP K 2] in
-private lemma scalar_det (ω : K) (hω3 : ω ^ 3 = 1) :
-    (Matrix.scalar (Fin 3) ω : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  rw [Matrix.det_fin_three]
-  simp [Matrix.scalar_apply]
-  rw [show ω * ω * ω = ω ^ 3 by ring, hω3]
-
 omit [Finite 𝓜] in
 private lemma exists_scalar_r (hC : Levi108 K L R N Y ρ μ T) {ω : K}
     (hω3 : ω ^ 3 = 1) :
     ∃ r : ↥R, (ρ r : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) ω := by
   let B : GL (Fin 3) K := Matrix.GeneralLinearGroup.mkOfDetNeZero
-    (Matrix.scalar (Fin 3) ω) (by rw [scalar_det ω hω3]; exact one_ne_zero)
+    (Matrix.scalar (Fin 3) ω) (by rw [GH74.QTGen4.Leaves.F112.det_scalar' ω hω3]; exact one_ne_zero)
   have hBmat : (B : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) ω := rfl
   have hB : B ∈ ρ.range := by
     rw [hC.range_rho]
-    exact mem_statedSL_of_det (by rw [hBmat, scalar_det ω hω3])
+    exact mem_statedSL_of_det (by rw [hBmat, GH74.QTGen4.Leaves.F112.det_scalar' ω hω3])
   obtain ⟨r, hr⟩ := MonoidHom.mem_range.1 hB
   exact ⟨r, by rw [hr, hBmat]⟩
 

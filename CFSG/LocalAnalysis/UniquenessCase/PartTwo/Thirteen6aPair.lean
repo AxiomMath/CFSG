@@ -17,6 +17,7 @@ public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,7 +40,7 @@ private theorem inf_sup_pCoreOf_eq_bot {M X Y : Subgroup G} (hXM : X ≤ M) (hYM
     (hdisj : barImage M X ⊓ barImage M Y = ⊥) :
     X ⊓ (Y ⊔ pCoreOf 2 M) = ⊥ := by
   have hbar : barImage M (Y ⊔ pCoreOf 2 M) = barImage M Y := by
-    rw [s13_barImage_sup hYM (CFSG.LieType.BorelTits.pCoreOf_le 2 M),
+    rw [UC22.u4x_barImage_sup hYM (CFSG.LieType.BorelTits.pCoreOf_le 2 M),
       uc22p22u_barImage_pCore, sup_bot_eq]
   have hle : X ⊓ (Y ⊔ pCoreOf 2 M) ≤ pCoreOf 2 M := by
     intro x hx
@@ -53,7 +54,7 @@ private theorem inf_sup_pCoreOf_eq_bot {M X Y : Subgroup G} (hXM : X ≤ M) (hYM
     have hone : uc22p21cPi M ⟨x, hxM⟩ = 1 := by
       have hmem : uc22p21cPi M ⟨x, hxM⟩ ∈ barImage M X ⊓ barImage M Y := ⟨hxX, hxY⟩
       rwa [hdisj, Subgroup.mem_bot] at hmem
-    exact (CFSG.mem_openPCoreOf_iff ⟨x, hxM⟩).2 ((QuotientGroup.eq_one_iff _).1 hone)
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxM⟩).2 ((QuotientGroup.eq_one_iff _).1 hone)
   have hXp : X ⊓ pCoreOf 2 M = ⊥ := by
     refine (IsPGroup.disjoint_of_coprime hXr
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) ?_).eq_bot
@@ -117,7 +118,7 @@ theorem s136a_exists_conj_sup_permutes {D : Data G} {r : ℕ} (hr : r.Prime) (hr
         hr.one_lt E₂ n
     omega
   · show Permutes (E₁ ⊔ E₂') D.T
-    have hnT : n ∈ D.T := CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf
+    have hnT : n ∈ D.T := Quasithin.F53Push.pCoreOf_le_of_sylow
       (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM) hnO
     have hTn : (D.T.map (MulAut.conj n).toMonoidHom : Subgroup G) = D.T :=
       CFSG.LieType.Steinberg.map_conj_of_mem hnT
@@ -167,8 +168,8 @@ theorem s136a_indep_of_members (hThin : ThinList13) {D : Data G} (hS : Setting13
     {E₁ E₂ : Subgroup G} (hE₁ : E₁ ≤ L) (hE₂ : E₂ ≤ K) (hE₁r : IsPGroup r ↥E₁) :
     ⁅E₁, E₂⁆ ≤ pCoreOf 2 D.M ∧ E₁ ⊓ (E₂ ⊔ pCoreOf 2 D.M) = ⊥ := by
   have hns : s13_NormalSimple (Bar2 D.M) := s13_normalSimple hThin D hS
-  have hLc : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent hL
-  have hKc : CFSG.IsComponent (barImage D.M K) := s13_barImage_isComponent hK
+  have hLc : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent hL
+  have hKc : CFSG.IsComponent (barImage D.M K) := UC22.uc22p22l_barImage_isComponent hK
   have hcomm : barImage D.M L ≤
       Subgroup.centralizer (barImage D.M K : Set (Bar2 D.M)) :=
     s13_components_commute hns hLc hKc hne
@@ -198,10 +199,10 @@ theorem s136a_barImage_Sp_le_centralizer (hThin : ThinList13) {D : Data G} (hS :
   have hLleLp : barImage D.M L ≤ barImage D.M (F13.Lp D.M p) := by
     rw [s13_barImage_Lp D.M hpp, s13_pElementSubgroup_layer_eq hns hpp]
     exact le_iSup₂ (f := fun J (_ : J ∈ s13_compsP (Bar2 D.M) p) => J) _
-      (s13_mem_compsP.mpr ⟨s13_barImage_isComponent hL, hpL⟩)
+      (s13_mem_compsP.mpr ⟨UC22.uc22p22l_barImage_isComponent hL, hpL⟩)
   refine le_trans ?_ (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hLleLp))
   rw [s13_barImage_Sp D.M hpp, ← s13_barImage_Lp D.M hpp]
-  exact s13_Bar13_opp_le p _
+  exact F09.opp_le_self p _
 
 theorem s136a_indep_of_Sp (hThin : ThinList13) {D : Data G} (hS : Setting13 D) {p : ℕ}
     (hp : p ∈ D.sig) {L : Subgroup G} (hL : L ∈ calC D.M)
@@ -210,13 +211,13 @@ theorem s136a_indep_of_Sp (hThin : ThinList13) {D : Data G} (hS : Setting13 D) {
     ⁅E₁, E₂⁆ ≤ pCoreOf 2 D.M ∧ E₁ ⊓ (E₂ ⊔ pCoreOf 2 D.M) = ⊥ := by
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have hns : s13_NormalSimple (Bar2 D.M) := s13_normalSimple hThin D hS
-  have hLc : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent hL
+  have hLc : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent hL
   have hE₁M : E₁ ≤ D.M := hE₁.trans (s13_le_of_mem_calC hL)
   have hE₂M : E₂ ≤ D.M :=
     hE₂.trans (sup_le (s13_Sp_le D.M p) (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M))
   have hbar₂ : barImage D.M E₂ ≤ barImage D.M (F13.Sp D.M p) := by
     refine (barImage_mono hE₂).trans (le_of_eq ?_)
-    rw [s13_barImage_sup (s13_Sp_le D.M p) (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M),
+    rw [UC22.u4x_barImage_sup (s13_Sp_le D.M p) (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M),
       uc22p22u_barImage_pCore, sup_bot_eq]
   have hbar₁ : barImage D.M E₁ ≤ barImage D.M L := barImage_mono hE₁
   have hE₂cent : barImage D.M E₂ ≤

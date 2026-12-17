@@ -1,13 +1,14 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.PreStep
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour
 
 open CFSG CFSG.Open CFSG.AGLEmbedding
-open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (mem_barM barM_mono)
+open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (mem_barM)
 
 variable {G : Type} [Group G]
 
@@ -24,18 +25,12 @@ theorem exists_minimal_subgroup [Finite G] (P : Subgroup G → Prop) (h : ∃ K,
     exact Nat.find_min' hex ⟨K', hK', rfl⟩
   exact (Subgroup.eq_of_le_of_card_ge hle h1)
 
-theorem commutator_le_of_le {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) : ⁅A, B⁆ ≤ M := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem (hA ha) (hB hb)) (M.inv_mem (hA ha))) (M.inv_mem (hB hb))
-
 theorem barM_commutator {M A B : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
     barM M ⁅A, B⁆ = ⁅barM M A, barM M B⁆ := by
   have h : (⁅A, B⁆.subgroupOf M) = ⁅A.subgroupOf M, B.subgroupOf M⁆ := by
     apply Subgroup.map_injective M.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le (commutator_le_of_le hA hB)]
+      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le (commutator_le_M hA hB)]
   unfold barM
   rw [h, Subgroup.map_commutator]
 
@@ -54,9 +49,9 @@ theorem barM_sup_pCoreOf {M K : Subgroup G} (hKQ : K ≤ Subgroup.normalizer (pC
     refine (mem_barM _).2 ⟨⟨k, hkM⟩, hk, ?_⟩
     have e : m = ⟨k, hkM⟩ * ⟨q, hqM⟩ := Subtype.ext hkq.symm
     have h1 : (QuotientGroup.mk (⟨q, hqM⟩ : ↥M) : ↥M ⧸ CFSG.pCore 2 ↥M) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (mem_pCore_of_coe_mem hq)
+      (QuotientGroup.eq_one_iff _).2 (Quasithin.E2.BorelLift.mem_pCore_of_coe hq)
     rw [e, QuotientGroup.mk_mul, h1, mul_one]
-  · exact barM_mono le_sup_left
+  · exact AGLEmbedding.barM_mono le_sup_left
 
 theorem mk_mem_normalizer_barM {M S : Subgroup G} (n : ↥M)
     (hn : (n : G) ∈ Subgroup.normalizer (S : Set G)) :

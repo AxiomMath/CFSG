@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4ZR
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -8,23 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaD
 open scoped Pointwise
-
-theorem conj_image_smul_coset {G : Type*} [Group G] {V : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (V : Set G)) (y : G) :
-    (fun g => x * g * x⁻¹) '' (y • (V : Set G)) = (x * y * x⁻¹) • (V : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨_, ⟨v, hv, rfl⟩, rfl⟩
-    refine ⟨x * v * x⁻¹, (mem_normalizer_iff.mp hx v).mp hv, ?_⟩
-    simp only [smul_eq_mul]
-    group
-  · rintro ⟨v, hv, rfl⟩
-    have hv' : x⁻¹ * v * x ∈ V := by
-      have := (mem_normalizer_iff.mp (inv_mem hx) v).mp hv
-      rwa [inv_inv] at this
-    refine ⟨y * (x⁻¹ * v * x), ⟨x⁻¹ * v * x, hv', rfl⟩, ?_⟩
-    simp only [smul_eq_mul]
-    group
 
 theorem mem_sup_zpowers_iff {G : Type*} [Group G] {K : Subgroup G} {t : G} (ht : t * t = 1)
     (hK : ∀ k ∈ K, t * k * t ∈ K) {x : G} : x ∈ K ⊔ zpowers t ↔ x ∈ K ∨ x * t ∈ K := by
@@ -58,9 +43,9 @@ theorem mem_sup_zpowers_iff {G : Type*} [Group G] {K : Subgroup G} {t : G} (ht :
       ((zpowers_le).2 (Or.inr (by rw [ht]; exact one_mem K)))
     exact hle hx
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · rw [show x = (x * t) * t⁻¹ by group]
-      exact mul_mem (mem_sup_left hx) (inv_mem (mem_sup_right (mem_zpowers t)))
+      exact mul_mem (Subgroup.mem_sup_left hx) (inv_mem (Subgroup.mem_sup_right (mem_zpowers t)))
 
 @[expose] def Data.AW {G : Type} [Group G] (d : Data G) : Subgroup G := d.A₁ ⊔ d.W
 
@@ -108,7 +93,7 @@ theorem mem_ZX₄_of_mem_W_of_mem_F
     (h : d.Hyp) {w : G} (hw : w ∈ d.W) (hwF : w ∈ d.F) :
     w ∈ d.ZX₄ := by
   rw [← h.W_inf_H]
-  exact Subgroup.mem_inf.2 ⟨hw, h.withT_F_le_H (mem_sup_left hwF)⟩
+  exact Subgroup.mem_inf.2 ⟨hw, h.withT_F_le_H (Subgroup.mem_sup_left hwF)⟩
 
 theorem W_sq_mem
     (h : d.Hyp) {w : G}
@@ -209,7 +194,7 @@ theorem t_conj_AW
   have hat : a * d.t = d.t * a := h.t_comm_of_mem_L (d.pull_le_L _ ha)
   rw [show d.t * (a * w) * d.t = (d.t * a) * (w * d.t) by group, ← hat,
     show a * d.t * (w * d.t) = a * (d.t * w * d.t) by group, h.t_conj_W_of_cyc hc hw]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right (inv_mem hw))
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (inv_mem hw))
 
 theorem mem_AWT_iff
     (h : d.Hyp)
@@ -258,7 +243,7 @@ theorem conj_mem_AW_of_mem_XW
     (h : d.Hyp)
     (hc : d.CycW) {x : G} (hx : x ∈ d.XW) {k : G} (hk : k ∈ d.AW) : x * k * x⁻¹ ∈ d.AW := by
   obtain ⟨hxA, hxW⟩ := Subgroup.mem_inf.1 hx
-  refine h.mem_AW_of_comm hc ((mem_normalizer_iff.1 hxA k).1 (mem_sup_left hk)) fun w hw => ?_
+  refine h.mem_AW_of_comm hc ((mem_normalizer_iff.1 hxA k).1 (Subgroup.mem_sup_left hk)) fun w hw => ?_
   have hw' : x⁻¹ * w * x ∈ d.W := by
     have := (mem_normalizer_iff.1 (inv_mem hxW) w).1 hw
     rwa [inv_inv] at this
@@ -273,7 +258,7 @@ theorem exists_of_mem_OmW
     ∃ a ∈ d.A₁, a * a = 1 ∧ S = (a * d.t) • (d.W : Set G) := by
   obtain ⟨x, hx, rfl⟩ := hS
   obtain ⟨hxA, -⟩ := Subgroup.mem_inf.1 hx
-  have htA : d.t ∈ d.AWT := mem_sup_right (mem_zpowers _)
+  have htA : d.t ∈ d.AWT := Subgroup.mem_sup_right (mem_zpowers _)
   have hm : x * d.t * x⁻¹ ∈ d.AWT := (mem_normalizer_iff.1 hxA _).1 htA
   have hnot : x * d.t * x⁻¹ ∉ d.AW := fun hk => h.t_not_mem_AW hc (by
     have := h.conj_mem_AW_of_mem_XW hc (inv_mem hx) hk

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx63
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -37,7 +40,7 @@ theorem exists_pre8_dec (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a
   have hPinf := hf.P_inf hII
   have hord_not : ∀ w : G, orderOf w = 4 → w ∉ zpowers z := by
     intro w hw hwz
-    rcases (Basic.mem_zpowers_of_sq' hz2).1 hwz with h | h
+    rcases (mem_zpowers_iff_of_mul_self hz2).1 hwz with h | h
     · rw [h, orderOf_one] at hw; omega
     · rw [h, hf.std.orderOf_z] at hw; omega
   have hw₁P₁ : w₁ ∈ Pof S K₁ → False := fun h =>
@@ -92,7 +95,7 @@ theorem exists_pre8_dec (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a
         _ = u * (u * z) * z := by rw [hzu]
         _ = (u * u) * (z * z) := by group
         _ = 1 := by rw [hu2, hz2, one_mul]
-  have hU4 : IVK.IsFourSubgroup U := ⟨Basic.isElemAbelian2_of_sq_one hUsq, hUcard⟩
+  have hU4 : IVK.IsFourSubgroup U := ⟨RankThree.PartTwo.KFacts.KP4.isElementaryAbelian_of_sq hUsq, hUcard⟩
   have hzW : z ∈ W₁ := by rw [← hsq₁]; exact mul_mem hw₁.1 hw₁.1
   have hULe : U ≤ W₁ ⊔ W₂ := by
     refine sup_le (zpowers_le.2 (Subgroup.mem_sup_left hzW)) (zpowers_le.2 ?_)
@@ -105,8 +108,8 @@ theorem exists_pre8_dec (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a
       have := (MulAut.conj s).orderOf_eq w
       rw [MulAut.conj_apply] at this
       rw [this, hw]
-    have hcyc₂ : IsCyclic ↥(W₁ ⊓ Pof S K₂) := Basic.isCyclic_of_le inf_le_left hW₁.2.1
-    have hcyc₁ : IsCyclic ↥(W₂ ⊓ Pof S K₁) := Basic.isCyclic_of_le inf_le_left hW₂.2.1
+    have hcyc₂ : IsCyclic ↥(W₁ ⊓ Pof S K₂) := isCyclic_of_le_of_isCyclic inf_le_left hW₁.2.1
+    have hcyc₁ : IsCyclic ↥(W₂ ⊓ Pof S K₁) := isCyclic_of_le_of_isCyclic inf_le_left hW₂.2.1
     by_cases hs1 : s ∈ S1 S K₁
     · have h1 : s * w₁ * s⁻¹ ∈ W₁ ⊓ Pof S K₂ :=
         ⟨hN₁ s hs1 w₁ hw₁.1, hf.S1_normalizes_P hII (Or.inr rfl) s hs1 w₁ hw₁.2⟩
@@ -114,16 +117,16 @@ theorem exists_pre8_dec (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a
         ⟨hN₂ s hs1 w₂ hw₂.1, hf.S1_normalizes_P hII (Or.inl rfl) s hs1 w₂ hw₂.2⟩
       rw [hu]
       exact conj_u_alg hz2 hsq₁ hsq₂ hcomm hzw₁ hzw₂ (Or.inl
-        ⟨Basic.eq_or_inv_of_cyc hcyc₂ hw₁ h1 h4₁ (hord_conj w₁ h4₁),
-          Basic.eq_or_inv_of_cyc hcyc₁ hw₂ h2 h4₂ (hord_conj w₂ h4₂)⟩)
+        ⟨eq_or_inv_of_cyc hcyc₂ hw₁ h1 h4₁ (hord_conj w₁ h4₁),
+          eq_or_inv_of_cyc hcyc₁ hw₂ h2 h4₂ (hord_conj w₂ h4₂)⟩)
     · have h1 : s * w₁ * s⁻¹ ∈ W₂ ⊓ Pof S K₁ :=
         ⟨(hsw s hsS hs1).1 w₁ hw₁.1, hf.swap_P₂ hII hsS hs1 hw₁.2⟩
       have h2 : s * w₂ * s⁻¹ ∈ W₁ ⊓ Pof S K₂ :=
         ⟨(hsw s hsS hs1).2 w₂ hw₂.1, hf.swap_P₁ hII hsS hs1 hw₂.2⟩
       rw [hu]
       exact conj_u_alg hz2 hsq₁ hsq₂ hcomm hzw₁ hzw₂ (Or.inr
-        ⟨Basic.eq_or_inv_of_cyc hcyc₁ hw₂ h1 h4₂ (hord_conj w₁ h4₁),
-          Basic.eq_or_inv_of_cyc hcyc₂ hw₁ h2 h4₁ (hord_conj w₂ h4₂)⟩)
+        ⟨eq_or_inv_of_cyc hcyc₁ hw₂ h1 h4₂ (hord_conj w₁ h4₁),
+          eq_or_inv_of_cyc hcyc₂ hw₁ h2 h4₁ (hord_conj w₂ h4₂)⟩)
   have hUn : NormedBy U S := by
     intro s hsS v hv
     have hsz : s * z * s⁻¹ = z := by rw [hf.z_comm hII hsS]; group
@@ -143,7 +146,7 @@ theorem exists_pre8_dec (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a
   refine ⟨W₁, W₂, U, u, ⟨hf, hW₁, hW₂, hN₁, hN₂, hULe, hU4, hUn, hzU, huU, ?_, hconj⟩,
     w₂, hw₂.2.2, w₁, hw₁.2.2, hsq₂, hsq₁, hu.trans hcomm⟩
   intro hmem
-  rcases (Basic.mem_zpowers_of_sq' hz2).1 hmem with h | h
+  rcases (mem_zpowers_iff_of_mul_self hz2).1 hmem with h | h
   · exact hu1 h
   · exact huz h
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.LeftOrbSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.ConjO
 open CFSG.KLie.CT (fget)
 
 variable {n w : Nat}
-
-theorem prep_eq {P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g) (hh : PRep n w P h) :
-    g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
-theorem prep_inv {G GI : Nat} {g : Equiv.Perm (Fin n)} (hG : PRep n w G g)
-    (h : permOK n w (mask w) (n * w) G GI = true) : PRep n w GI g⁻¹ := by
-  intro x
-  have h3 := ((permOK_facts h).2.2 (g⁻¹ x) (g⁻¹ x).2).2
-  rw [hG (g⁻¹ x)] at h3
-  simpa using h3
 
 theorem prep_pconj (hn : n < 2 ^ 32) {G GI T : Nat} {g t : Equiv.Perm (Fin n)}
     (hG : PRep n w G g) (hGI : PRep n w GI g⁻¹) (hT : PRep n w T t) :
@@ -70,7 +61,7 @@ theorem conjOrb_reps (hn : n < 2 ^ 32) {ng N r : Nat} {G GI T E D S : Nat → Na
       (∀ i < N, ∀ j < N, c i = c j → i = j) := by
   classical
   have hGI : ∀ k < ng, PRep n w (GI k) (g k)⁻¹ :=
-    fun k hk => prep_inv (hg k hk) ((headK_spec hh).2 k hk).2.2
+    fun k hk => SporSch.MOC.prep_inv_of_permOK (hg k hk) ((headK_spec hh).2 k hk).2.2
   have hstep : ∀ i < N, ∀ σ, PRep n w (T i) σ → ∀ k < ng,
       PRep n w (T (fget (E i) k 20)) (g k * σ * (g k)⁻¹) := by
     intro i hi σ hσ k hk
@@ -90,9 +81,9 @@ theorem conjOrb_reps (hn : n < 2 ^ 32) {ng N r : Nat} {G GI T E D S : Nat → Na
     exact hx.choose_spec
   refine ⟨c, hc, fun i hi => ?_, fun i hi k hk => ?_, fun i hi j hj e => ?_⟩
   · obtain ⟨σ, hσ, h, hm, e⟩ := hreach i hi
-    exact ⟨h, hm, (prep_eq (hc i hi) hσ).trans e⟩
+    exact ⟨h, hm, (Suz27216.suzPrep_eq (hc i hi) hσ).trans e⟩
   · have hj := ((closPt_spec (hcl i hi)).2 k hk).1
-    exact ⟨_, hj, prep_eq (hstep i hi _ (hc i hi) k hk) (hc _ hj)⟩
+    exact ⟨_, hj, Suz27216.suzPrep_eq (hstep i hi _ (hc i hi) k hk) (hc _ hj)⟩
   · have hj' : PRep n w (T j) (c i) := by
       rw [e]
       exact hc j hj
@@ -124,13 +115,13 @@ theorem leftOrb_reps (hn : n < 2 ^ 32) {ng N : Nat} {G T E D S : Nat → Nat} {p
     have hx : ∃ σ, PRep n w (T i) σ := ⟨σ, hσ⟩
     simp only [c, dite_eq_left hx]
     exact hx.choose_spec
-  refine ⟨c, prep_eq (hc 0 hN) h0, hc, fun i hi => ?_, fun i hi k hk => ?_,
+  refine ⟨c, Suz27216.suzPrep_eq (hc 0 hN) h0, hc, fun i hi => ?_, fun i hi k hk => ?_,
     fun i hi j hj e => ?_⟩
   · obtain ⟨σ, hσ, hm⟩ := hreach i hi
-    rw [prep_eq (hc i hi) hσ]
+    rw [Suz27216.suzPrep_eq (hc i hi) hσ]
     exact hm
   · have hj := ((closPtL_spec (hcl i hi)).2 k hk).1
-    exact ⟨_, hj, prep_eq (hstep i hi _ (hc i hi) k hk) (hc _ hj)⟩
+    exact ⟨_, hj, Suz27216.suzPrep_eq (hstep i hi _ (hc i hi) k hk) (hc _ hj)⟩
   · have hj' : PRep n w (T j) (c i) := by
       rw [e]
       exact hc j hj
@@ -139,15 +130,6 @@ theorem leftOrb_reps (hn : n < 2 ^ 32) {ng N : Nat} {G T E D S : Nat → Nat} {p
 section Group
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Group X] in
-theorem surj_of_mapsTo {T : Set X} (f : X → X) (hf : Function.Injective f)
-    (hm : ∀ y ∈ T, f y ∈ T) : ∀ y ∈ T, ∃ z ∈ T, f z = y := by
-  intro y hy
-  let F : T → T := fun z => ⟨f z, hm z z.2⟩
-  have hF : Function.Injective F := fun a b e => Subtype.ext (hf (congrArg Subtype.val e))
-  obtain ⟨z, hz⟩ := (Finite.injective_iff_surjective.1 hF) ⟨y, hy⟩
-  exact ⟨z, z.2, congrArg Subtype.val hz⟩
 
 omit [Finite X] in
 theorem mem_map_closure (φ : X →* Equiv.Perm (Fin n)) {ng : Nat} (gx : Nat → X)
@@ -305,31 +287,6 @@ theorem group_of_reps (φ : X →* Equiv.Perm (Fin n)) (hφ : Function.Injective
       rw [← hset]
       exact hy
     exact this
-
-theorem card_centralizer_of_isConj {a b : X} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set X)) = Nat.card (centralizer ({b} : Set X)) := by
-  have ha := Subgroup.index_mul_card (centralizer ({a} : Set X))
-  have hb := Subgroup.index_mul_card (centralizer ({b} : Set X))
-  have e : (centralizer ({a} : Set X)).index = (centralizer ({b} : Set X)).index := by
-    rw [Subgroup.index_centralizer_eq_ncard, Subgroup.index_centralizer_eq_ncard,
-      h.conjugatesOf_eq]
-  have hpos : 0 < (centralizer ({b} : Set X)).index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [e] at ha
-  exact Nat.eq_of_mul_eq_mul_left hpos (ha.trans hb.symm)
-
-theorem exists_conj_mem_of_card {p : Nat} [Fact p.Prime] (S : Subgroup X)
-    (hS : Nat.card S = p ^ (Nat.card X).factorization p) {x : X}
-    (hx : IsPGroup p (zpowers x)) : ∃ g : X, g⁻¹ * x * g ∈ S := by
-  obtain ⟨Q, hQ⟩ := hx.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X (Sylow.ofCard S hS) Q
-  have hxQ : x ∈ (Q : Subgroup X) := hQ (mem_zpowers x)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    Sylow.coe_ofCard] at hxQ
-  refine ⟨g, ?_⟩
-  have e : (MulAut.conj g)⁻¹ • x = g⁻¹ * x * g := by
-    rw [MulAut.smul_def, MulAut.conj_inv_apply]
-  rw [← e]
-  exact hxQ
 
 end Group
 

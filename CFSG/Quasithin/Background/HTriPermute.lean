@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.WielandtProductFinal
 public import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -16,33 +17,9 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem coe_sup_eq_mul {H L : Subgroup G} (h : (H : Set G) * L = L * H) :
-    ((H ⊔ L : Subgroup G) : Set G) = (H : Set G) * L := by
-  rw [Subgroup.sup_eq_closure_mul]
-  refine Set.Subset.antisymm (fun x hx => ?_) Subgroup.subset_closure
-  induction hx using Subgroup.closure_induction'' with
-  | one => exact ⟨1, H.one_mem, 1, L.one_mem, mul_one 1⟩
-  | mem _ hx => exact hx
-  | inv_mem x hx =>
-    obtain ⟨x, hx, y, hy, rfl⟩ := hx
-    have : y⁻¹ * x⁻¹ ∈ (L : Set G) * H := Set.mul_mem_mul (L.inv_mem hy) (H.inv_mem hx)
-    rw [← h] at this
-    simpa using this
-  | mul x' x'' _ _ hx hx' =>
-    obtain ⟨x₁, hx₁, y₁, hy₁, rfl⟩ := hx
-    obtain ⟨x₂, hx₂, y₂, hy₂, rfl⟩ := hx'
-    have : y₁ * x₂ ∈ (L : Set G) * H := Set.mul_mem_mul hy₁ hx₂
-    rw [← h] at this
-    obtain ⟨a, ha, b, hb, hab⟩ := this
-    have hab' : a * b = y₁ * x₂ := hab
-    refine ⟨x₁ * a, H.mul_mem hx₁ ha, b * y₂, L.mul_mem hb hy₂, ?_⟩
-    calc x₁ * a * (b * y₂) = x₁ * (a * b) * y₂ := by group
-      _ = x₁ * (y₁ * x₂) * y₂ := by rw [hab']
-      _ = x₁ * y₁ * (x₂ * y₂) := by group
-
 theorem card_sup_eq_mul {H L : Subgroup G} (h : (H : Set G) * L = L * H) (hinf : H ⊓ L = ⊥) :
     Nat.card ↥(H ⊔ L) = Nat.card H * Nat.card L := by
-  have hsup := coe_sup_eq_mul h
+  have hsup := coe_sup_eq_mul_of_mul_comm h
   let f : ↥H × ↥L → ↥(H ⊔ L) := fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
   have hf : Function.Bijective f := by
     refine ⟨fun p q hpq => ?_, fun x => ?_⟩
@@ -65,21 +42,6 @@ theorem card_sup_eq_mul {H L : Subgroup G} (h : (H : Set G) * L = L * H) (hinf :
       obtain ⟨a, ha, b, hb, hab⟩ := hx
       exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
   rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f hf)]
-
-theorem subgroupOf_mul_comm {Q H L : Subgroup G} (hH : H ≤ Q) (hL : L ≤ Q)
-    (h : (H : Set G) * L = L * H) :
-    ((H.subgroupOf Q : Subgroup ↥Q) : Set ↥Q) * (L.subgroupOf Q : Subgroup ↥Q) =
-      (L.subgroupOf Q : Subgroup ↥Q) * (H.subgroupOf Q : Subgroup ↥Q) := by
-  ext x
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    have : (a : G) * b ∈ (L : Set G) * H := h ▸ Set.mul_mem_mul ha hb
-    obtain ⟨c, hc, d, hd, hcd⟩ := this
-    exact ⟨⟨c, hL hc⟩, hc, ⟨d, hH hd⟩, hd, Subtype.ext hcd⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    have : (a : G) * b ∈ (H : Set G) * L := h.symm ▸ Set.mul_mem_mul ha hb
-    obtain ⟨c, hc, d, hd, hcd⟩ := this
-    exact ⟨⟨c, hH hc⟩, hc, ⟨d, hL hd⟩, hd, Subtype.ext hcd⟩
 
 theorem exists_normal_or_le_normalizer [Finite G] {B U : Subgroup G}
     (hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hBodd : Odd (Nat.card B)) (hU : IsPGroup 2 U)
@@ -111,7 +73,7 @@ theorem exists_normal_or_le_normalizer [Finite G] {B U : Subgroup G}
       (CommGroup.isNilpotent) hU'p.isNilpotent (by rw [hB'card, hU'card]; exact hcop) ?_
     intro g
     have hg : (g : G) ∈ ((B ⊔ U : Subgroup G) : Set G) := g.2
-    rw [coe_sup_eq_mul hBU] at hg
+    rw [coe_sup_eq_mul_of_mul_comm hBU] at hg
     obtain ⟨b, hb, u, hu, hbu⟩ := hg
     exact ⟨⟨b, hBQ hb⟩, hb, ⟨u, hUQ hu⟩, hu, Subtype.ext hbu.symm⟩
   have hidx : U'.index = Nat.card B := by

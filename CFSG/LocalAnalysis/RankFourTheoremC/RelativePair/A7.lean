@@ -53,7 +53,7 @@ theorem KFactSetting.exists_a7Frame {n : ℕ} {p : ℕ} {P : Sylow p G} {M D R T
     (invariantTwoMaximalWithin_internal_global D H V hDH hfacts.maximal)
   have hH : H ≠ ⊤ := by
     have := hS.simple
-    exact twoLocal_ne_top hS.nonab H hopt.pair.cand.twoLocal
+    exact RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hopt.pair.cand.twoLocal
   refine ⟨ι,
     { D_le := hDH, V_le := hVH, S_le := hfacts.pCore_le, V_two := hfacts.maximal.2.1
       D_norm := hfacts.maximal.2.2.1, D_three := hDp, D_card := hDcard
@@ -84,7 +84,7 @@ theorem KFactSetting.gl83RelPair2A7Module_proved
   obtain ⟨A, hA, hAι⟩ := hF.exists_offender hRW fun a haV ha2 haS =>
     hF.rank_ge_four hY₁I hY₁n hperf hι hVY hRW hR0 hRY haV ha2 haS
   have hbound := hF.card_a7W_le hJH hJι hJKS hVJ hA hAι
-  have hWel : IsElemAbelian 2 (a7W H) := B2F.isElemAbelian_omegaOneCenterOf _
+  have hWel : IsElemAbelian 2 (a7W H) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hWn : H ≤ normalizer (a7W H : Set G) := by
     have := CFSG.Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf (pCoreOf 2 H)
     rw [hF.H_norm] at this
@@ -99,7 +99,7 @@ theorem KFactSetting.gl83RelPair2A7Module_proved
       rw [hF.ker_eq] at this
       exact ⟨j, this, rfl⟩
     have hjS : (j : G) ∈ pCoreOf 2 H := hJKS ⟨hjJ, hjK⟩
-    have hc := Subgroup.mem_centralizer_iff.mp (a7main_W_le_centralizer H hw) j hjS
+    have hc := Subgroup.mem_centralizer_iff.mp (RankThreeTheoremC.a7r_a7W_le_centralizer H hw) j hjS
     rw [hc]
     group
   have hX₀W : a7J H ⁅pCoreOf 2 H, Y₁⁆ ≤ a7W H := a7main_J_le_of_normalizer hRW hWn
@@ -159,7 +159,7 @@ theorem KFactSetting.gl83RelPair2A7Module_proved
     have hUeq : U.map (MulAut.conj h).toMonoidHom = U :=
       Subgroup.eq_of_le_of_card_ge hUh (by rw [hcard])
     exact mem_normalizer_iff_map_conj_eq.mpr hUeq
-  have hUS : U ≤ centralizer (pCoreOf 2 H : Set G) := hUW.trans (a7main_W_le_centralizer H)
+  have hUS : U ≤ centralizer (pCoreOf 2 H : Set G) := hUW.trans (RankThreeTheoremC.a7r_a7W_le_centralizer H)
   have hUel : IsElemAbelian 2 U := by
     refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => hWel.2 x (hUW hx)⟩
     exact Subtype.ext (by

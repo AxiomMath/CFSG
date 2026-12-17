@@ -20,7 +20,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
-public import Certificates.Certificate10091Base
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,13 +31,6 @@ namespace KG531BP
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgroup
 open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 open scoped MatrixGroups
-
-theorem three_dvd_sq_sub_one {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  have h2 : q ^ 2 % 3 = 1 := by
-    rcases h with h | h <;> simp [Nat.pow_mod, h]
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  omega
 
 theorem false_of_sq_dvd {N : ℕ} (l : List ℕ) (hl : l.prod = N) (hpr : ∀ q ∈ l, q.Prime)
     (h5 : ∀ q ∈ l, 5 ≤ q → q ^ 2 ∣ N → ¬ 9 ∣ N) (h3 : 3 ^ 4 ∣ N → ¬ 25 ∣ N ∧ ¬ 3 ^ 6 ∣ N)
@@ -69,7 +62,7 @@ theorem false_of_sq_dvd {N : ℕ} (l : List ℕ) (hl : l.prod = N) (hpr : ∀ q 
     have h3q : ¬ 3 ∣ p ^ f := fun h =>
       hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1
         (Nat.prime_three.dvd_of_dvd_pow h)).symm
-    have h3dvd : 3 ∣ p ^ f * ((p ^ f) ^ 2 - 1) := dvd_mul_of_dvd_right (three_dvd_sq_sub_one h3q) _
+    have h3dvd : 3 ∣ p ^ f * ((p ^ f) ^ 2 - 1) := dvd_mul_of_dvd_right (rest_three_dvd_sq_sub_one h3q) _
     exact h9 (by simpa using hD 3 (by decide) h3dvd)
 
 theorem coprime_card_center {Q : Type} [Group Q] [Finite Q] (hO : pPrimeCore 2 Q = ⊥) {m : ℕ}
@@ -82,10 +75,10 @@ theorem coprime_card_center {Q : Type} [Group Q] [Finite Q] (hO : pPrimeCore 2 Q
     exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 hrm)
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center Q)) r hrZ
   have hzc : zpowers (z : Q) ≤ center Q := (Subgroup.zpowers_le).2 z.2
-  have hN : (zpowers (z : Q)).Normal := CFSG.GroupTheory.normal_of_le_center hzc
+  have hN : (zpowers (z : Q)).Normal := Subgroup.normal_of_le_center hzc
   have hcard : Nat.card ↥(zpowers (z : Q)) = r := by
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz]
-  have hle := CFSG.GroupTheory.le_pPrimeCore_of_normal hN (by
+  have hle := LocalAnalysis.ComponentInitial.le_pPrimeCore hN (by
     rw [hcard]
     exact (Nat.coprime_primes Nat.prime_two hr).2 (Ne.symm hr2))
   rw [hO, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
@@ -212,7 +205,7 @@ theorem quasisimple_centralizer_mcl
   have hs' : IsSimpleGroup mclRho.range := by rw [hrange]; exact hs
   have hn' : ∃ a b : mclRho.range, a * b ≠ b * a := by rw [hrange]; exact hnab
   have hq : IsQuasisimple ↥mclCt :=
-    CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict
+    LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict
       mclRho.rangeRestrict_surjective hs' hn'
       (by rw [MonoidHom.ker_rangeRestrict]; exact CFSG.GH74.GLS.IVK.mclRho_ker_le_center)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
@@ -246,7 +239,7 @@ theorem quasisimple_centralizer_ly
   obtain ⟨c, -, hc⟩ := cover_of_sylow (⊤ : Subgroup (J lySeed)) LyProof.SJ hSp hidx LyProof.zJ hSr (e' u)
     (Subgroup.mem_top _) hord
   refine CFSG.LocalCores.isQuasisimple_of_mulEquiv ?_
-    (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.isQuasisimple_of_open' hq)
+    (Quasithin.B1Red.isQuasisimple_of_open hq)
   refine MulEquiv.symm ?_
   exact (CFSG.GH74.GLS.IVK.GHInv.centralizerEquivConj
       (J lySeed : Subgroup (GL (Fin 111) (ZMod 5))) e' u
@@ -366,7 +359,7 @@ theorem kg531BPairOther_proved : KG531BPairOther := by
     have : Group.IsPerfect ↥J₁ :=
       CFSG.ComponentClassification.CatalogueBHeldSmallCore.pComponent_perfect 2 J₁ h₁.2
     have hle : J₁ ≤ J₂ :=
-      CFSG.ComponentClassification.CatalogueBCentralQuotient.perfect_le_of_map_le ρ hρker J₁ J₂ h12
+      ComponentClassification.BadComponents.perfect_containment_of_central_kernel ρ hρker J₁ J₂ h12
     exact hJne ((CFSG.ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation
       2 Nat.prime_two J₁ J₂ h₁.2 h₂.2).1 hle)
   rcases hGH with ⟨n, h7, h11, ⟨eA⟩⟩ | hspor | ⟨p', f', hp', hf', hlie⟩
@@ -398,7 +391,7 @@ theorem kg531BPairOther_proved : KG531BPairOther := by
     · exact ⟨π t', ⟨t', Subgroup.mem_subgroupOf.2 htL₂, rfl⟩, rfl⟩
   · rcases hspor with hs | hs | hs | hs | hs | hs | hs | hs | hs
     · exact hord [2, 2, 2, 2, 3, 3, 5, 11]
-        (CFSG.GH74.card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hs)
+        (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hs)
         (by decide) (by decide) (by decide) (by decide)
     · exact hord (N := 95040) [2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 11]
         ((CFSG.GH74.card_of_isSporadic_M12 hs).trans (by norm_num))
@@ -440,7 +433,7 @@ theorem kg531BPairOther_proved : KG531BPairOther := by
           ((CFSG.GH74.card_of_lieModel_PSL (n := 3) (by norm_num) hm).trans (by decide))
           (by decide) (by decide) (by decide) (by decide)
       · have hc := CFSG.GH74.Generic.S1.kl5_card_mul_gcd_psu_three
-          (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hm)
+          (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm)
         exact hord (N := 62400) [2, 2, 2, 2, 2, 2, 3, 5, 5, 13] (by norm_num at hc; exact hc)
           (by decide) (by decide) (by decide) (by decide)
       · exact hord (N := 29120) [2, 2, 2, 2, 2, 2, 5, 7, 13]

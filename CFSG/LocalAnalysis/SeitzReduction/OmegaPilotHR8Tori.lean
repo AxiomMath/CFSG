@@ -6,6 +6,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandard
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNeighbourStandardAnisoTorus
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -30,12 +33,6 @@ theorem ne_four_one_of_four_le_card {K : Type*} {f : ℕ} (hKc : Nat.card K = 2 
   have hf : f = 1 := congrArg Prod.snd h
   rw [hKc, hf] at hq
   norm_num at hq
-
-theorem ne_bot_of_one_lt_card {G : Type*} [Group G] {X : Subgroup G} (h : 1 < Nat.card X) :
-    X ≠ ⊥ := by
-  rintro rfl
-  rw [Subgroup.card_bot] at h
-  exact lt_irrefl 1 h
 
 variable {K : Type*} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {a a' : Fin d} {b c : K}
 
@@ -99,7 +96,7 @@ theorem neighbour_overgroup_omega_of_seitzSetting (hset : SeitzSetting G L) {m f
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc m f :=
   neighbour_overgroup_omega hmf hcat hset.standardSetting.kProper
-    (F4Pilot.centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
+    (centralizer_ne_top_of_ne_bot hset.standardSetting.simple hset.standardSetting.nonab
       hX) htX ht hDX hDq htag (LinearPilot.lieModel_quotient_center_of_center_eq_bot hZD hDm)
     (odd_card_center_of_center_eq_bot hZD) hcomp hsyl hstd hnn
 
@@ -130,7 +127,7 @@ theorem neighbour_overgroup_pairTorus_of_not_normal (hset : SeitzSetting G L) {n
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc (n - 1) f := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, -, -, hcard, -, -, hDC, hDq, hZ, hLie, -⟩ :=
     neighbour_data_pairTorus hKc hq hn k e htC hX hDe
@@ -167,7 +164,7 @@ theorem neighbour_overgroup_minusPairTorus (hset : SeitzSetting G L) {n f : ℕ}
           (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)
           ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) Lc (n - 1) f := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, -, -, hcard, -, -, hDC, hDq, hZ, hLie, -⟩ :=
     neighbour_data_minusPairTorus hKc hq hn hirr k e htC hX hDe

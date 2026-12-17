@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.OffenderDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 
 public section
@@ -186,46 +187,6 @@ section Product
 
 open scoped Pointwise
 
-theorem card_mul_card_le_sup_inf [Finite G] (B C : Subgroup G) :
-    Nat.card B * Nat.card C ≤ Nat.card ↥(B ⊔ C) * Nat.card ↥(B ⊓ C) := by
-  set D : Subgroup B := C.subgroupOf B with hD
-  have h1 : Nat.card B = Nat.card (B ⧸ D) * Nat.card D :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup D
-  have h2 : Nat.card D = Nat.card ↥(B ⊓ C) :=
-    Nat.card_congr
-      { toFun := fun x => ⟨(x.1 : G), x.1.2, x.2⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun x => rfl }
-  have h4 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient C (B : Set G)
-  have h3 : Nat.card (B ⧸ D) ≤ Nat.card ((B : Set G).image ((↑) : G → G ⧸ C)) := by
-    let f : B ⧸ D → ↥((B : Set G).image ((↑) : G → G ⧸ C)) :=
-      Quotient.lift (s := QuotientGroup.leftRel D)
-        (fun b : B => ⟨((b : G) : G ⧸ C), (b : G), b.2, rfl⟩) (by
-          intro a b hab
-          apply Subtype.ext
-          change ((a : G) : G ⧸ C) = ((b : G) : G ⧸ C)
-          rw [QuotientGroup.eq]
-          exact (QuotientGroup.leftRel_apply (s := D)).mp hab)
-    refine Nat.card_le_card_of_injective f ?_
-    intro x y
-    refine Quotient.inductionOn₂ x y fun a b hab => ?_
-    have hab' : ((a : G) : G ⧸ C) = ((b : G) : G ⧸ C) := congrArg Subtype.val hab
-    rw [QuotientGroup.eq] at hab'
-    exact Quotient.sound ((QuotientGroup.leftRel_apply (s := D)).mpr hab')
-  have h5 : Nat.card ((B : Set G) * (C : Set G) : Set G) ≤ Nat.card ↥(B ⊔ C) := by
-    have hsub : ((B : Set G) * (C : Set G) : Set G) ⊆ ((B ⊔ C : Subgroup G) : Set G) := by
-      rintro _ ⟨b, hb, c, hc, rfl⟩
-      exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hc)
-    exact Nat.card_le_card_of_injective (Set.inclusion hsub) (Set.inclusion_injective hsub)
-  rw [h1, h2]
-  calc Nat.card (B ⧸ D) * Nat.card ↥(B ⊓ C) * Nat.card C
-      ≤ Nat.card ((B : Set G).image ((↑) : G → G ⧸ C)) * Nat.card ↥(B ⊓ C) * Nat.card C := by
-        gcongr
-    _ = Nat.card ((B : Set G) * (C : Set G) : Set G) * Nat.card ↥(B ⊓ C) := by
-        rw [h4]; ring
-    _ ≤ _ := Nat.mul_le_mul_right _ h5
-
 end Product
 
 @[expose] noncomputable def jInv (ρ : Representation (ZMod 2) G V) (A : Subgroup G)
@@ -293,7 +254,7 @@ theorem fixSub_sup_cenOn_top : fixSub ρ (B ⊔ cenOn ρ A ⊤) = fixSub ρ B :=
 
 theorem jInv_le_jInv_sup_cenOn_top (hB : B ≤ A) :
     jInv ρ B ⊤ ≤ jInv ρ (B ⊔ cenOn ρ A ⊤) ⊤ := by
-  have key := card_mul_card_le_sup_inf B (cenOn ρ A ⊤)
+  have key := card_mul_card_le_sup B (cenOn ρ A ⊤)
   have keyQ : (Nat.card B : ℚ) * Nat.card (cenOn ρ A ⊤) ≤
       Nat.card ↥(B ⊔ cenOn ρ A ⊤) * Nat.card ↥(B ⊓ cenOn ρ A ⊤) := by exact_mod_cast key
   have hT : 0 < Nat.card (⊤ : Submodule (ZMod 2) V) := Nat.card_pos
@@ -370,7 +331,7 @@ theorem card_sup_inf_ge (A B : Subgroup G) :
     Nat.card A * Nat.card (fixSub ρ A) * (Nat.card B * Nat.card (fixSub ρ B)) ≤
       Nat.card ↥(A ⊔ B) * Nat.card (fixSub ρ (A ⊔ B)) *
         (Nat.card ↥(A ⊓ B) * Nat.card (fixSub ρ (A ⊓ B))) := by
-  have h1 := card_mul_card_le_sup_inf A B
+  have h1 := card_mul_card_le_sup A B
   have hsub : fixSub ρ A ⊔ fixSub ρ B ≤ fixSub ρ (A ⊓ B) :=
     sup_le (fixSub_antitone inf_le_left) (fixSub_antitone inf_le_right)
   have hle : Nat.card ↥(fixSub ρ A ⊔ fixSub ρ B) ≤ Nat.card (fixSub ρ (A ⊓ B)) :=

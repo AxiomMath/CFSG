@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LieType.Ree.LargeReeRootInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -194,27 +196,6 @@ theorem f4_commutator_mem_succ
   obtain ⟨k₂, hk₂, hk₂', hj, rfl⟩ := exists_pos_of_mem_f4LayerRoots hβ
   exact f4LayerGroup_anti K (by omega) (f4_commutator_mem_layer hk₁ hk₁' hk₂ hk₂' c d)
 
-theorem le_normalizer_of_commutator_le {G : Type*} [Group G] {U A B : Subgroup G} (hBA : B ≤ A)
-    (hc : ⁅U, A⁆ ≤ B) : U ≤ Subgroup.normalizer (A : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have hm : ⁅g, h⁆ * h ∈ A :=
-      mul_mem (hBA (hc (Subgroup.commutator_mem_commutator hg hh))) hh
-    have e : ⁅g, h⁆ * h = g * h * g⁻¹ := by
-      rw [commutatorElement_def]
-      group
-    rwa [e] at hm
-  · intro hh
-    have hm : ⁅g⁻¹, g * h * g⁻¹⁆ * (g * h * g⁻¹) ∈ A :=
-      mul_mem (hBA (hc (Subgroup.commutator_mem_commutator (inv_mem hg) hh))) hh
-    have e : ⁅g⁻¹, g * h * g⁻¹⁆ * (g * h * g⁻¹) = h := by
-      rw [commutatorElement_def]
-      group
-    rwa [e] at hm
-
 theorem f4_commutator_layer_le
     [CharP K 2] {j : ℕ}
     (hN : posUnipotent ReeTag.F4.tag K ≤
@@ -252,7 +233,7 @@ theorem f4_le_normalizer_layer
     have ih' := ih (by omega)
     have e : 13 - m = (13 - (m + 1)) + 1 := by omega
     rw [e] at ih'
-    exact le_normalizer_of_commutator_le (f4LayerGroup_anti K (Nat.le_succ _))
+    exact LocalAnalysis.EvenBN.TrialityD4.le_normalizer_of_commutator_le (f4LayerGroup_anti K (Nat.le_succ _))
       (f4_commutator_layer_le ih')
 
 end Commutators

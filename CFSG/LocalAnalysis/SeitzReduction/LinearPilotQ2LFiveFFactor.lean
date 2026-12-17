@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,35 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutator_commutator_le_of_le_normalizer {N H₁ H₂ H₃ : Subgroup G}
-    (hn₁ : H₁ ≤ normalizer (N : Set G)) (hn₂ : H₂ ≤ normalizer (N : Set G))
-    (hn₃ : H₃ ≤ normalizer (N : Set G)) (h1 : ⁅⁅H₂, H₃⁆, H₁⁆ ≤ N) (h2 : ⁅⁅H₃, H₁⁆, H₂⁆ ≤ N) :
-    ⁅⁅H₁, H₂⁆, H₃⁆ ≤ N := by
-  set M := normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key H₂ H₃ H₁ hn₂ hn₃ hn₁] at h1
-  rw [key H₃ H₁ H₂ hn₃ hn₁ hn₂] at h2
-  rw [key H₁ H₂ H₃ hn₁ hn₂ hn₃]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
 
 theorem le_of_perfect_of_le_sup_of_commute {M W D : Subgroup G}
     (hWM : W ≤ normalizer (M : Set G)) (hW : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v)
@@ -211,8 +184,8 @@ theorem commute_and_inf_eq_bot_of_decomposition {W X Y D : Subgroup G}
     obtain ⟨x, hx, y, hy, rfl⟩ := hXYset n hn
     have e : w * (x * y) * w⁻¹ = (w * x * w⁻¹) * (w * y * w⁻¹) := by group
     rw [e]
-    exact mul_mem (mem_sup_left ((mem_normalizer_iff.1 (hWX hw) x).1 hx))
-      (mem_sup_right ((mem_normalizer_iff.1 (hWY hw) y).1 hy))
+    exact mul_mem (Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hWX hw) x).1 hx))
+      (Subgroup.mem_sup_right ((mem_normalizer_iff.1 (hWY hw) y).1 hy))
   have hDM : D ≤ X ⊔ Y := le_of_perfect_of_le_sup_of_commute hWM hW hDp hD
   have hinf : X ⊓ Y = ⊥ := by
     rw [eq_bot_iff, ← hfix]

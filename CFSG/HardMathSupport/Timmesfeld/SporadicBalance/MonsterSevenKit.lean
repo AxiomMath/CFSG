@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterKleinTwo
 public import CFSG.RankThree.PartOne.TCX.Plane
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -544,7 +546,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_twoB_dihedral {p : ℕ} (hp : p.Prime) (hp2 : 
     set ψ := (MulAut.conj w).toMonoidHom with hψ
     have hψi : Function.Injective ψ := (MulAut.conj w).injective
     have hmap := map_glaPPrimeCoreOf_of_injective p ψ hψi (Subgroup.centralizer ({y} : Set G))
-    have hc := map_inf_centralizer_of_injective ψ hψi ⊤ y
+    have hc := map_inf_centralizer_singleton ψ hψi ⊤ y
     rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj w).surjective, top_inf_eq] at hc
     have hψy : ψ y = y⁻¹ := by
       rw [hψ, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hwy]

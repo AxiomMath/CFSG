@@ -36,7 +36,7 @@ private theorem codeP16_injective : Function.Injective codeP16 := by
 
 private theorem sh0_codes : (sh0M.map sh0Code).Nodup := by
   unfold sh0M
-  exact (Sh0L_nodup.pmap fun _ _ _ _ h => congrArg Subtype.val h).map
+  exact (Batch5051.Sh0L_nodup_8.pmap fun _ _ _ _ h => congrArg Subtype.val h).map
     fun _ _ h => Subtype.ext (codeP16_injective h)
 
 end CertificateChecks.Batch5056

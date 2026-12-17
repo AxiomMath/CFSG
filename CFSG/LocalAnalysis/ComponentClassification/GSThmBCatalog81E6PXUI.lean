@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXC
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerULift
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,17 +30,17 @@ theorem compOrd_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modu
     CompOrd Q (CatalogueBUnitaryIsometry.isometryGroup h) := by
   intro L hL
   have hfix := CatLeafProof.OddInner.card_fixedSubfield hsigma hne hE
-  have hq3 := CatLeafProof.OddInner.three_le_pow hℓ hℓ2 he
+  have hq3 := three_le_prime_pow hℓ hℓ2 he
   rcases Nat.lt_or_ge (finrank E W) 2 with h1 | h2
   · have := CatalogueBUnitaryIsometry.isometry_one_solvable h (by omega)
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   rcases Nat.lt_or_ge (finrank E W) 3 with hW3 | hW3
   · have hd : finrank E W = 2 := by omega
     by_cases h3 : ℓ ^ e = 3
     · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hd
         (hfix.trans h3)
-      exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
-    · have hq5 := CatLeafProof.OddInner.five_le_pow hℓ hℓ2 he h3
+      exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+    · have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
       have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
         hne hd (by rw [hfix]; omega) (by rw [hfix]; exact h3)
       obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
@@ -46,7 +48,7 @@ theorem compOrd_unitary {E W : Type} [Field E] [Finite E] [AddCommGroup W] [Modu
       obtain rfl :=
         LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
           hquasi (Group.Abelianization.commutator_le_ker _) hL
-      rw [card_centerQuotient_congr eSL, card_psl_eq_ordA (by norm_num), hfix]
+      rw [card_quotient_center_congr eSL, card_psl_eq_ordA (by norm_num), hfix]
       exact hQ2
   · have hadm : StatedLieAdmissible .PSU (finrank E W) ℓ e :=
       ⟨hℓ, he, hW3, fun h' => by have := (Prod.mk.inj h').2; omega⟩
@@ -242,11 +244,11 @@ theorem compOrd_inner_psu {K : Type} [Field K] {p f : ℕ} (h : UnitaryFieldData
   have h3 := (isComponentOf_iff_isComponent_subgroupOf h2.1).1 h2
   have hO := compOrd_sesqCentralizer h hp2 (by rw [Module.finrank_fin_fun])
     (idForm_isSymm h 5) (idForm_separatingLeft h 5) hT hQ2 hQ3 hQ4 _ h3
-  rw [card_centerQuotient_congr (L.equivMapOfInjective
+  rw [card_quotient_center_congr (L.equivMapOfInjective
       (fixedSubgroup (primeFormConjHom h (idGram K 5) A)).subtype (subtype_injective _)),
     Nat.card_congr eQR.symm.toEquiv,
-    card_centerQuotient_congr (Subgroup.equivMapOfInjective _ φS hφS),
-    ← card_centerQuotient_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
+    card_quotient_center_congr (Subgroup.equivMapOfInjective _ φS hφS),
+    ← card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe h2.1)]
   exact hO
 
 end P211X

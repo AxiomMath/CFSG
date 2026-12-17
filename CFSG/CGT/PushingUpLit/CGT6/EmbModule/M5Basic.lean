@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6.EmbModule
 variable {V : Type} [CommGroup V] {G : Type} [Group G]
 
 section Exponent
-
-theorem mul_self_eq_one' (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v * v = 1 := by
-  rw [← pow_two]
-  exact hV v
 
 end Exponent
 

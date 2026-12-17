@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.FiveSixSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -48,15 +49,6 @@ theorem b5_FiveSixPart_swap_mem_partStab {α : Type*} [DecidableEq α] {Γ : Set
     · rw [swap_apply_right]
       exact iff_of_true hp hq
     · rw [swap_apply_of_ne_of_ne hxp hxq]
-
-theorem b5_FiveSixPart_conj_mem_iff {G : Type*} [Group G] {S : Subgroup G} {t : G} (ht : t ∈ S)
-    (h : G) : h ∈ S ↔ t * h * t⁻¹ ∈ S := by
-  constructor
-  · intro hh
-    exact S.mul_mem (S.mul_mem ht hh) (S.inv_mem ht)
-  · intro hh
-    have := S.mul_mem (S.mul_mem (S.inv_mem ht) hh) ht
-    simpa [mul_assoc] using this
 
 theorem b5_FiveSixPart_isSwap_conj_iff {α : Type*} [DecidableEq α] (t h : Perm α) :
     h.IsSwap ↔ (t * h * t⁻¹).IsSwap := by
@@ -170,7 +162,7 @@ theorem inf_setNormalizer_swaps_le {n : ℕ} (hn : 3 ≤ n) {K T M S : Subgroup 
     rw [Subgroup.mem_set_normalizer_iff]
     intro h
     rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq]
-    exact and_congr (b5_FiveSixPart_conj_mem_iff htS h) (b5_FiveSixPart_isSwap_conj_iff t h)
+    exact and_congr (conj_mem_iff_of_mem htS h) (b5_FiveSixPart_isSwap_conj_iff t h)
   have hTN : T ≤ K ⊓ Subgroup.normalizer {t : Perm (Fin n) | t ∈ S ∧ t.IsSwap} :=
     le_inf hTK hTnorm
   obtain ⟨a, b, hab, habS⟩ := hsw

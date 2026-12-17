@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerAffine
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.HighRankPairStatements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,14 +73,6 @@ theorem inf_le_normalizer_root {H U : Subgroup G} {z u : G}
   have h2 : g⁻¹ * (g * b * g⁻¹) * g⁻¹⁻¹ = b := by group
   rwa [h2] at h
 
-theorem exists_conj_mem_sylow_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] (S : Sylow p G)
-    {P : Subgroup G} (hP : IsPGroup p P) : ∃ g : G, ∀ x ∈ P, g⁻¹ * x * g ∈ (S : Subgroup G) := by
-  obtain ⟨S', hPS'⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S' S
-  refine ⟨g⁻¹, fun x hx => ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul, inv_inv]
-  exact Set.mem_smul_set.mpr ⟨x, hPS' hx, rfl⟩
-
 theorem isConj_mul_of_commute_of_sylow [Finite G] {u z : G} (hu : orderOf u = 2)
     (S : Sylow 2 (Subgroup.centralizer ({u} : Set G))) (U : Subgroup G)
     (hclass : ∀ x ∈ (S : Subgroup _).map (Subgroup.centralizer ({u} : Set G)).subtype,
@@ -105,7 +98,7 @@ theorem isConj_mul_of_commute_of_sylow [Finite G] {u z : G} (hu : orderOf u = 2)
     apply IsPGroup.of_card (n := 1)
     rw [Nat.card_zpowers, pow_one, ← Subgroup.orderOf_coe]
     exact hb'order
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow_of_isPGroup S hp
+  obtain ⟨c, hc⟩ := LieType.BorelTits.exists_conj_mem_sylow S hp
   have hcS := hc _ (Subgroup.mem_zpowers _)
   have hcb'S : (c : G)⁻¹ * b' * c ∈
       (S : Subgroup _).map (Subgroup.centralizer ({u} : Set G)).subtype :=
@@ -116,7 +109,7 @@ theorem isConj_mul_of_commute_of_sylow [Finite G] {u z : G} (hu : orderOf u = 2)
     have h := Subgroup.mem_centralizer_singleton_iff.mp c.2
     calc (c : G)⁻¹ * u * c = (c : G)⁻¹ * (c * u) := by rw [mul_assoc, h]
       _ = u := by group
-  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu
   have hw1 : w ≠ 1 := by
     rintro rfl
     apply hab

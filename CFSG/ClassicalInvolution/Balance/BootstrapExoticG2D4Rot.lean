@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.WeakCT.SignedSL3
 public import CFSG.Timmesfeld.RankTwo.SimplyLaced
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,25 +16,17 @@ section Hexagon
 
 variable {F : Type} [Field F] {X : Type*} [Group X]
 
-theorem conj_commutatorElement' (g a b : X) :
-    ⁅g * a * g⁻¹, g * b * g⁻¹⁆ = g * ⁅a, b⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem hexagon_step {y : Fin 6 → F → X} {g : X} (hrot : ∀ k u, g * y k u * g⁻¹ = y (k + 1) u)
     {M : F} {k : Fin 6} (h1 : ∀ s t, ⁅y k s, y (k + 1) t⁆ = 1)
     (h2 : ∀ s t, ⁅y k s, y (k + 2) t⁆ = y (k + 1) (M * s * t)) :
     (∀ s t, ⁅y (k + 1) s, y (k + 1 + 1) t⁆ = 1) ∧
       ∀ s t, ⁅y (k + 1) s, y (k + 1 + 2) t⁆ = y (k + 1 + 1) (M * s * t) := by
   refine ⟨fun s t => ?_, fun s t => ?_⟩
-  · rw [← hrot k s, ← hrot (k + 1) t, conj_commutatorElement', h1 s t]
+  · rw [← hrot k s, ← hrot (k + 1) t, commutatorElement_conj, h1 s t]
     simp
   · have e : k + 1 + 2 = k + 2 + 1 := add_right_comm k 1 2
-    rw [e, ← hrot k s, ← hrot (k + 2) t, conj_commutatorElement', h2 s t]
+    rw [e, ← hrot k s, ← hrot (k + 2) t, commutatorElement_conj, h2 s t]
     exact hrot _ _
-
-theorem map_neg_of_add' {f : F → X} (hf : ∀ s t, f (s + t) = f s * f t) (s : F) :
-    f (-s) = (f s)⁻¹ := map_neg_of_add hf s
 
 theorem hexagon_relations {y : Fin 6 → F → X} {g : X}
     (hrot : ∀ k u, g * y k u * g⁻¹ = y (k + 1) u) {M : F}
@@ -59,7 +53,7 @@ theorem exists_sl3_of_exactRotation [Finite F] {y : Fin 6 → F → X} {g : X}
   obtain ⟨A0, A1, A2, A3, A4, A5, B0, B1, B2, B3, B4, B5⟩ := hexagon_relations hrot h1 h2
   have swap : ∀ {i j m : Fin 6}, (∀ s t, ⁅y j s, y i t⁆ = y m (M * s * t)) →
       ∀ s t, ⁅y i s, y j t⁆ = y m (-(M * t * s)) := fun {i j m} h s t => by
-    rw [← commutatorElement_inv, h t s, ← map_neg_of_add' (hadd m)]
+    rw [← commutatorElement_inv, h t s, ← map_neg_of_add (hadd m)]
   have hc : ∀ s t, y 1 (M * (s + t)) = y 1 (M * s) * y 1 (M * t) := fun s t => by
     rw [mul_add]
     exact hadd 1 _ _

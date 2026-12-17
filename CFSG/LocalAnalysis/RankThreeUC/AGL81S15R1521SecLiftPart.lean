@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511A
 import TauCeti.Algebra.Group.Coprime
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Vocab
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -12,13 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.ABGLocalTools Subgroup
 
 section Helpers
-
-private theorem kSecLift_isSylowOf_map {X Y : Type*} [Group X] [Finite X] [Group Y] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : IsSylowOf p P K) (f : X →* Y) : IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 private theorem kSecLift_exists_pElement {X Y : Type*} [Group X] [Finite X] [Group Y] {p : ℕ} (hp : p.Prime)
     (f : X →* Y) {S : Subgroup X} {a : Y} (ha : a ∈ S.map f) (hap : ∃ k : ℕ, a ^ p ^ k = 1) :
@@ -36,30 +31,6 @@ private theorem kSecLift_exists_pElement {X Y : Type*} [Group X] [Finite X] [Gro
     rw [hsu, mul_comm]
     exact mul_dvd_mul_right (dvd_pow_self u htot) _
   · rw [map_pow, pow_eq_pow_mod _ hk, hmod, ← pow_eq_pow_mod _ hk, pow_one]
-
-private theorem kSecLift_isPGroup_zpowers {G : Type*} [Group G] {p k : ℕ} {t : G} (ht : t ^ p ^ k = 1) :
-    IsPGroup p (Subgroup.zpowers t) := by
-  rintro ⟨s, hs⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-
-private theorem kSecLift_exists_conj_mem {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {D S : Subgroup G} (hS : IsSylowOf p S D) {a : G} (haD : a ∈ D) (ha : ∃ k : ℕ, a ^ p ^ k = 1) :
-    ∃ d ∈ D, d * a * d⁻¹ ∈ S := by
-  obtain ⟨Q, hQ⟩ := hS.exists_sylow_eq_subgroupOf
-  obtain ⟨k, hk⟩ := ha
-  have hk' : (⟨a, haD⟩ : D) ^ p ^ k = 1 := Subtype.ext (by simpa using hk)
-  obtain ⟨R, hR⟩ := (kSecLift_isPGroup_zpowers hk').exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq D Q R
-  have hxR : (⟨a, haD⟩ : D) ∈ (R : Subgroup D) := hR (Subgroup.mem_zpowers _)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxR
-  have h1 : (MulAut.conj g)⁻¹ • (⟨a, haD⟩ : D) = g⁻¹ * ⟨a, haD⟩ * g := by simp [MulAut.smul_def]
-  rw [h1, hQ] at hxR
-  refine ⟨((g⁻¹ : D) : G), (g⁻¹ : D).2, ?_⟩
-  have h2 : (((g⁻¹ * ⟨a, haD⟩ * g : D)) : G) ∈ S := hxR
-  simpa using h2
 
 private theorem kSecLift_top_le_normalizer {G : Type*} [Group G] (N : Subgroup G) [N.Normal] :
     (⊤ : Subgroup G) ≤ Subgroup.normalizer (N : Set G) := fun g _ =>

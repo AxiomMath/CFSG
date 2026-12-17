@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycGroup
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.BlockB.RankOneOut.Groups
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.NineThreeThreeFive
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -40,7 +41,7 @@ theorem agl81TenOneNoAFiveCfg_of (h85 : Asc81bEightFive) (h93 : Asc81bNineThree)
   rcases hT.nineThree hK h93 hL with h1 | h2 | h3 | h4 | h5 | h6 | h7 | h8
   · exact hX h1
   · obtain ⟨-, T, J, hT2, hle, hne, htop, -⟩ := BlockCyc.nineThreeTwo_parabolic hA hL hSy h2
-    have hcen := CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+    have hcen := center_eq_bot_of_mulEquiv_alt
       (by norm_num : 4 ≤ 5) e
     exact BlockB.RankOneOut.false_of_alternating_five_parabolic
       (((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).trans e)

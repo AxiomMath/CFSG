@@ -77,7 +77,7 @@ theorem a314FiveNormFact_of
       exact le_normalizer_of_psl2_25 hK e hZ hT hTN hD hDN hDT hBL' hBperf (hBL' hbB) hb3 hbD
     · obtain ⟨K, _, _, hK, hZ, ⟨e⟩⟩ := quot_psl2_of_isPSL hpsl
       have hTB : IsSylowTwoOf (T ⊓ B) B :=
-        A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hB)
+        L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hB)
           (A4.isSylowTwoOf_mono hT le_sup_right le_top)
       exact le_normalizer_of_psl2_prime hp (by rw [hK, pow_one]) hp5 hp8 e hZ hT hTN hD hDN hDT
         hBL' hBperf h3.1 hTB hbB hb3 hbT hbD

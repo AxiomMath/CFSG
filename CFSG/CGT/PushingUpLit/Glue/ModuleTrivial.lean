@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,27 +88,6 @@ theorem commHom_range_le_commutator {Γ : Type} [Group Γ] {E : Subgroup Γ}
   have hw : w' = w := Subtype.ext hww'
   subst hw
   exact hw'
-
-theorem exists_ne_one_forall_conj_eq {Γ : Type} [Group Γ] [Finite Γ] {W I : Subgroup Γ}
-    (hW : IsPGroup 2 W) (hWne : W ≠ ⊥) (hI : IsPGroup 2 I)
-    (hIW : I ≤ Subgroup.normalizer (W : Set Γ)) :
-    ∃ w ∈ W, w ≠ 1 ∧ ∀ i ∈ I, i * w * i⁻¹ = w := by
-  have hP : IsPGroup 2 ↥(W ⊔ I) := hW.to_sup_of_normal_left' hI hIW
-  have hPW : W ⊔ I ≤ Subgroup.normalizer (W : Set Γ) := sup_le Subgroup.le_normalizer hIW
-  have hnormal : (W.subgroupOf (W ⊔ I)).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hPW
-  have hnil : Group.IsNilpotent ↥(W ⊔ I) := hP.isNilpotent
-  have hne : W.subgroupOf (W ⊔ I) ≠ ⊥ := by
-    intro h
-    rw [Subgroup.subgroupOf_eq_bot] at h
-    exact hWne (disjoint_self.1 (h.mono_right le_sup_left))
-  obtain ⟨⟨c, hcW, hcZ⟩, hc1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.1 (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨(c : Γ), hcW, fun h => hc1 ?_, fun i hi => ?_⟩
-  · exact Subtype.ext (Subtype.ext h)
-  · have h1 := Subgroup.mem_center_iff.1 hcZ ⟨i, Subgroup.mem_sup_right hi⟩
-    have h2 : i * (c : Γ) = (c : Γ) * i := congrArg Subtype.val h1
-    rw [h2]
-    group
 
 theorem conj_eq_of_exists_fixed {Γ : Type} [Group Γ] [Finite Γ] {E : Subgroup Γ}
     (hX : IsShortGroup ↥E)
@@ -213,8 +193,8 @@ theorem centralizes_oTwoIn_of_commutator_le {Γ : Type} [Group Γ] [Finite Γ] {
     (hc : ∀ i ∈ I, ∀ e ∈ E, i * e * i⁻¹ * e⁻¹ ∈ oTwoIn E) :
     ∀ i ∈ I, ∀ w ∈ oTwoIn E, i * w * i⁻¹ = w := by
   have hWne : oTwoIn E ≠ ⊥ := fun h => blockU_ne_bot_of_short hX (hperf.trans h)
-  obtain ⟨w₀, hw₀, hne, hfix⟩ := exists_ne_one_forall_conj_eq (isPGroup_oTwoIn E) hWne hI2
-    (fun i hi => normalizer_le_normalizer_oTwoIn E (hIn hi))
+  obtain ⟨w₀, hw₀, hne, hfix⟩ := exists_ne_one_forall_conj_eq (SixThree.isPGroup_oTwoIn E) hWne hI2
+    (fun i hi => ThreeFromEight.normalizer_le_normalizer_oTwoIn E (hIn hi))
   intro i hi
   exact conj_eq_of_exists_fixed hX hab hperf (hIn hi) (hc i hi) hw₀ hne (hfix i hi)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.ChainIdxSound
 public import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch.MOC CFSG.K
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Certificates
 open CFSG.Sporadic.Schreier CFSG.Certificates.ChainArrays Finset
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th.Native
-
-theorem sum_list_range (c : Nat) (g : Nat → Nat) :
-    ((List.range c).map g).sum = ∑ k ∈ range c, g k := by
-  induction c with
-  | zero => rfl
-  | succ c ih => rw [List.range_succ, List.map_append, List.sum_append, ih, sum_range_succ]; simp
 
 theorem sum_map_getD (f : Nat → Nat) : ∀ CS : List Nat,
     (CS.map f).sum = ∑ b ∈ range CS.length, f (CS.getD b 0)
@@ -85,14 +80,14 @@ theorem enumJ_succ (d i : Nat) (L : List Nat) (c : Nat) :
         (TR (roff n nw (LR i) + k) :: L) c) c := by
   change strictN (LR i) (fun Q => foldUp (rcnt Q) (fun k c => strictN (TR (roff n nw Q + k))
     (fun t => enumJ n w m nw BP 3 mx my r s LR TR R d (i + 1) (t :: L) c)) c) = _
-  rw [CIdx.strictN_eq]
-  simp only [CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
+  simp only [CFSG.KS.PF.strictN_eqP]
 
 theorem cntJ_eq (k0 : Nat) : cntJ n w m nw BP 3 mx my r s LR TR R k0 =
     ∑ k1 ∈ range (rcnt (LR 1)), ∑ k2 ∈ range (rcnt (LR 2)),
       dJ w m BP mx my r s R (T3 n nw LR TR k0 k1 k2) := by
   unfold cntJ
-  rw [CIdx.strictN_eq, CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   change enumJ n w m nw BP 3 mx my r s LR TR R (1 + 1) 1 _ 0 = _
   rw [enumJ_succ, foldUp_add (g := fun k1 => ∑ k2 ∈ range (rcnt (LR 2)),
     dJ w m BP mx my r s R (T3 n nw LR TR k0 k1 k2)), Nat.zero_add]
@@ -109,7 +104,7 @@ theorem cntJB_eq (lo len : Nat) : cntJB n w m nw BP 3 mx my r s LR TR R lo len =
   unfold cntJB
   rw [foldUp_add, Nat.zero_add]
   intro l c
-  rw [CIdx.strictN_eq]
+  rw [CFSG.KS.PF.strictN_eqP]
   change Bool.rec (motive := fun _ => Nat) c (c + _) (Nat.blt (lo + l) (rcnt (LR 0))) = _
   by_cases h : lo + l < rcnt (LR 0)
   · rw [show Nat.blt (lo + l) (rcnt (LR 0)) = true by rw [Nat.blt_eq]; exact h, ite_eq_left h]
@@ -160,13 +155,13 @@ theorem countP_products3 (p : Equiv.Perm (Fin n) → Bool) :
       ∑ k0 ∈ range (sz n S base 0), ∑ k1 ∈ range (sz n S base 1), ∑ k2 ∈ range (sz n S base 2),
         if p (trP n S base 0 k0 * (trP n S base 1 k1 * (trP n S base 2 k2 * 1))) then 1 else 0 := by
   rw [show (0 : Nat) = 0 + 0 from rfl, show (3 : Nat) = 2 + 1 from rfl, trLists_succ,
-    countP_products_cons, List.map_map, sum_list_range]
+    countP_products_cons, List.map_map, onSeven_list_sum_range]
   refine sum_congr rfl fun k0 _ => ?_
   rw [Function.comp_apply, show (0 + 0 + 1 : Nat) = 1 from rfl, show (2 : Nat) = 1 + 1 from rfl,
-    trLists_succ, countP_products_cons, List.map_map, sum_list_range]
+    trLists_succ, countP_products_cons, List.map_map, onSeven_list_sum_range]
   refine sum_congr rfl fun k1 _ => ?_
   rw [Function.comp_apply, show (1 + 1 : Nat) = 2 from rfl, show (1 : Nat) = 0 + 1 from rfl,
-    trLists_succ, countP_products_cons, List.map_map, sum_list_range]
+    trLists_succ, countP_products_cons, List.map_map, onSeven_list_sum_range]
   refine sum_congr rfl fun k2 _ => ?_
   simp [trLists, products, List.countP_cons]
 

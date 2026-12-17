@@ -14,22 +14,6 @@ namespace T4Basic
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold conjugate
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom y * g⁻¹ = y := by
-      show g * (MulAut.conj g⁻¹ y) * g⁻¹ = y
-      simp only [MulAut.conj_apply]
-      group
-    rw [this]
-    exact hy
-  · intro h
-    refine ⟨g * x * g⁻¹, h, ?_⟩
-    show MulAut.conj g⁻¹ (g * x * g⁻¹) = x
-    simp only [MulAut.conj_apply]
-    group
-
 theorem exists_elemAbelian_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (r : ℕ)
     (h : ∃ A : Subgroup X, CFSG.IsElementaryAbelian 2 ↥A ∧ Nat.card ↥A = 2 ^ r) :
     ∃ A : Subgroup Y, CFSG.IsElementaryAbelian 2 ↥A ∧ Nat.card ↥A = 2 ^ r := by
@@ -47,25 +31,6 @@ theorem pRank_two_eq_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y
 theorem pRank_conjugate (H : Subgroup G) (g : G) : pRank 2 ↥(conjugate H g) = pRank 2 ↥H :=
   (pRank_two_eq_of_mulEquiv (Subgroup.equivMapOfInjective H (MulAut.conj g⁻¹).toMonoidHom
     (MulAut.conj g⁻¹).injective)).symm
-
-theorem isElementaryAbelian_conjugate {U : Subgroup G} (h : CFSG.IsElementaryAbelian 2 ↥U) (g : G) :
-    CFSG.IsElementaryAbelian 2 ↥(conjugate U g) := by
-  have : CFSG.IsElementaryAbelian 2 ↥U := h
-  exact CFSG.IsElementaryAbelian.map (A := U) (MulAut.conj g⁻¹).toMonoidHom
-
-theorem isElementaryAbelian_of_le {B Q : Subgroup G} (hB : CFSG.IsElementaryAbelian 2 ↥B) (hQ : Q ≤ B) :
-    CFSG.IsElementaryAbelian 2 ↥Q := by
-  have : CFSG.IsElementaryAbelian 2 ↥B := hB
-  have hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv =>
-    congrArg Subtype.val (mul_comm' (⟨u, hu⟩ : ↥B) ⟨v, hv⟩)
-  have hsq : ∀ u ∈ B, u * u = 1 := fun u hu => by
-    have h := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := B) u hu
-    rwa [sq] at h
-  have : IsMulCommutative ↥Q := ⟨⟨fun a b => Subtype.ext (hcomm a (hQ a.2) b (hQ b.2))⟩⟩
-  refine { toIsMulCommutative := inferInstance, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
-  apply Subtype.ext
-  simp [sq, hsq a (hQ a.2)]
 
 theorem exists_conj_of_mul_mem {H : Type*} [Group H] (N : Subgroup H) (hN : Odd (Nat.card ↥N))
     {a b : H} (ha : a * a = 1) (hb : b * b = 1) (h : a * b ∈ N) : ∃ y ∈ N, y * b * y⁻¹ = a := by
@@ -136,7 +101,7 @@ theorem inU0C_conj {M B : Subgroup G} (hB : InU0C M B) {m : G} (hm : m ∈ M) :
   obtain ⟨⟨hBM, hBel, hr2⟩, hrk, hγ⟩ := hB
   have hrank : pRank 2 ↥(conjugate B m) = pRank 2 ↥B := T4Basic.pRank_conjugate B m
   have hle : conjugate B m ≤ M := fun x hx => by
-    have h1 := hBM (T4Basic.mem_conjugate_iff.1 hx)
+    have h1 := hBM (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx)
     have := M.mul_mem (M.mul_mem (M.inv_mem hm) h1) hm
     simpa [mul_assoc] using this
   refine ⟨⟨hle, T4Basic.isElementaryAbelian_conjugate hBel m, hrank ▸ hr2⟩, hrank ▸ hrk, ?_⟩
@@ -144,9 +109,9 @@ theorem inU0C_conj {M B : Subgroup G} (hB : InU0C M B) {m : G} (hm : m ∈ M) :
   refine iSup₂_le fun Q hQ => iSup_le fun hk g hg => ?_
   set Q' : Subgroup G := conjugate Q m⁻¹ with hQ'
   have hmemQ' : ∀ x : G, x ∈ Q' ↔ m⁻¹ * x * m ∈ Q := fun x => by
-    rw [hQ', T4Basic.mem_conjugate_iff, inv_inv]
+    rw [hQ', ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
   have hQ'B : Q' ≤ B := fun x hx => by
-    have h1 := T4Basic.mem_conjugate_iff.1 (hQ ((hmemQ' x).1 hx))
+    have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 (hQ ((hmemQ' x).1 hx))
     simpa [mul_assoc] using h1
   have hk' : pRank 2 ↥B - 1 ≤ pRank 2 ↥Q' := by
     rw [hQ', T4Basic.pRank_conjugate]
@@ -196,7 +161,7 @@ theorem inU0C_of_four_subgroups {M B : Subgroup G} (hBM : B ≤ M)
   refine ⟨⟨hBM, hB, by omega⟩, Or.inr hr3, ?_⟩
   rw [hr3]
   refine iSup₂_le fun Q hQ => iSup_le fun hk => ?_
-  have hQel : CFSG.IsElementaryAbelian 2 ↥Q := T4Basic.isElementaryAbelian_of_le hB hQ
+  have hQel : CFSG.IsElementaryAbelian 2 ↥Q := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hB hQ
   have hQfin : Finite ↥Q := Finite.Set.subset (B : Set G) hQ
   obtain ⟨s, hs⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 ↥Q).exists_card_eq
   have hs2 : 2 ≤ s := by

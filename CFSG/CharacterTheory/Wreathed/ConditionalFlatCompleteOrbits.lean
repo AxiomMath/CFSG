@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -45,23 +47,6 @@ open scoped BigOperators
 namespace CFSG.Wreathed.FlatComplete
 
 open CFSG.Wreathed.ConditionalGeneralBase
-
-theorem c_orbit_eq {m : ℕ} {β : Type*} (c : ZMod m → ZMod m → β)
-    (hsymm : ∀ i j, c i j = c j i ∧ c i j = c j (-i - j)) {I J : ZMod m × ZMod m}
-    (hJ : J ∈ MulAction.orbit (dualGroup m) I) : c J.1 J.2 = c I.1 I.2 := by
-  obtain ⟨i, j⟩ := I
-  rw [mem_orbit_dualGroup_iff, mem_dualSix_iff] at hJ
-  have hrot2 : c (-i - j) i = c i j := by
-    have h := (hsymm j (-i - j)).2
-    rw [show -j - (-i - j) = i by ring] at h
-    rw [← h, ← (hsymm i j).2]
-  rcases hJ with rfl | rfl | rfl | rfl | rfl | rfl
-  · rfl
-  · exact (hsymm i j).1.symm
-  · exact (hsymm i j).2.symm
-  · exact hrot2
-  · exact ((hsymm i (-i - j)).1.trans hrot2)
-  · exact ((hsymm (-i - j) j).1.trans (hsymm i j).2.symm)
 
 variable {m M : ℕ}
 
@@ -79,11 +64,6 @@ theorem natCast_ne_zero_of_lt {j : ℕ} (h0 : 0 < j) (hj : j < m) : (j : ZMod m)
   rw [Ne, ZMod.natCast_eq_zero_iff]
   intro h
   exact absurd (Nat.le_of_dvd h0 h) (by omega)
-
-theorem natCast_inj_of_lt {j j' : ℕ} (hj : j < m) (hj' : j' < m)
-    (h : (j : ZMod m) = (j' : ZMod m)) : j = j' := by
-  rw [ZMod.natCast_eq_natCast_iff'] at h
-  rwa [Nat.mod_eq_of_lt hj, Nat.mod_eq_of_lt hj'] at h
 
 theorem neg_two_mul_eq (hm : m = 2 * M) {r : ℕ} (hr : r ≤ M) :
     -(2 * (r : ZMod m)) = ((m - 2 * r : ℕ) : ZMod m) := by
@@ -105,7 +85,7 @@ theorem odd_ne_neg_two_mul (hm : m = 2 * M) {h r : ℕ} (hh : h < m) (hodd : Odd
   rw [Finset.mem_Ico] at hr
   rw [neg_two_mul_eq hm hr.2.le]
   intro he
-  have := natCast_inj_of_lt hh (by omega) he
+  have := twNat_eq hh (by omega) he
   obtain ⟨t, rfl⟩ := hodd
   omega
 
@@ -113,7 +93,7 @@ theorem neg_two_mul_inj (hm : m = 2 * M) {r r' : ℕ} (hr : r ∈ Finset.Ico 1 M
     (hr' : r' ∈ Finset.Ico 1 M) (h : -(2 * (r : ZMod m)) = -(2 * (r' : ZMod m))) : r = r' := by
   rw [Finset.mem_Ico] at hr hr'
   rw [neg_two_mul_eq hm hr.2.le, neg_two_mul_eq hm hr'.2.le] at h
-  have := natCast_inj_of_lt (by omega) (by omega) h
+  have := twNat_eq (by omega) (by omega) h
   omega
 
 theorem orbit_reduction (hm : m = 2 * M) {β : Type*} (c : ZMod m → ZMod m → β)
@@ -201,34 +181,6 @@ theorem index_cases [NeZero m] (hm : m = 2 * M) {j : ZMod m} (hj : j ≠ 0) :
   · left
     exact ⟨j.val, Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by omega, hlt⟩, ho⟩,
       (ZMod.natCast_zmod_val j).symm⟩
-
-theorem card_reps {n : ℕ} (V : Finset (ZMod (2 ^ n) × ZMod (2 ^ n)))
-    (hV6 : ∀ I ∈ V, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6)
-    (hVrep : ∀ I, (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6 →
-      ∃! J, J ∈ V ∧ J ∈ MulAction.orbit (dualGroup (2 ^ n)) I) :
-    V.card = (2 ^ n - 1) * (2 ^ n - 2) / 6 := by
-  rw [← ncard_orbits_six (n := n), ← Set.ncard_coe_finset]
-  have himage : (fun I : ZMod (2 ^ n) × ZMod (2 ^ n) => MulAction.orbit (dualGroup (2 ^ n)) I) ''
-      (V : Set (ZMod (2 ^ n) × ZMod (2 ^ n))) =
-      (fun I : ZMod (2 ^ n) × ZMod (2 ^ n) => MulAction.orbit (dualGroup (2 ^ n)) I) ''
-        {I | (MulAction.orbit (dualGroup (2 ^ n)) I).ncard = 6} := by
-    ext O
-    constructor
-    · rintro ⟨I, hI, rfl⟩
-      exact ⟨I, hV6 I hI, rfl⟩
-    · rintro ⟨I, hI, rfl⟩
-      obtain ⟨J, ⟨hJV, hJ⟩, -⟩ := hVrep I hI
-      exact ⟨J, hJV, MulAction.orbit_eq_iff.mpr hJ⟩
-  rw [← himage]
-  symm
-  apply Set.InjOn.ncard_image
-  intro I hI J hJ hIJ
-  have hJI : J ∈ MulAction.orbit (dualGroup (2 ^ n)) I := by
-    have h : MulAction.orbit (dualGroup (2 ^ n)) I = MulAction.orbit (dualGroup (2 ^ n)) J := hIJ
-    rw [h]
-    exact MulAction.mem_orbit_self _
-  obtain ⟨K₀, -, hK₀⟩ := hVrep I (hV6 I hI)
-  exact (hK₀ I ⟨hI, MulAction.mem_orbit_self _⟩).trans (hK₀ J ⟨hJ, hJI⟩).symm
 
 theorem count_eq {n : ℕ} (hn : 1 ≤ n) :
     5 + 2 ^ n / 2 + 4 * (2 ^ n / 2 - 1) + (2 ^ n - 1) * (2 ^ n - 2) / 6 =

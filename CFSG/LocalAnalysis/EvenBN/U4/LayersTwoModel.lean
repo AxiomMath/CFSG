@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutTorus
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Generation
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

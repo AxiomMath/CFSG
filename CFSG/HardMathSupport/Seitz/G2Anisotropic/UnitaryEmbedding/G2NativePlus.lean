@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.G2PlusCo
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.G2OddQPlusFive
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxDone
 public import CFSG.Goldschmidt.Final
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -20,7 +22,7 @@ theorem g2NativePlaneGenPlus_proved : G2NativePlaneGenPlus := by
   intro K _ _ hK p hp hp5 hpq E₁ hE hcard
   by_cases h2 : ringChar K = 2
   · have : CharP K 2 := ringChar.of_eq h2
-    have hev := CFSG.RankThree.Chevalley.EvenG2.even_card_of_charTwo (K := K)
+    have hev := involCard_even (K := K)
     have hK4 : 4 ≤ Nat.card K := by
       obtain ⟨m, hm⟩ := hev
       omega

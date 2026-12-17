@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OppCl.D4Normal
 public import CFSG.LieType.ChevTwo.OppositeFixedExcE78
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -37,20 +38,7 @@ theorem map_conj_d4P {H : Subgroup (ModGL Tag.D4 K)}
 
 theorem d4P_mem_normalizer_adjointGroup :
     d4P K ∈ Subgroup.normalizer (adjointGroup Tag.D4 K : Set (ModGL Tag.D4 K)) :=
-  mem_normalizer_of_map_eq (map_conj_d4P (Or.inl rfl))
-
-theorem map_conj_eq_of_mem_normalizer' {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 h y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    have := (Subgroup.mem_normalizer_iff.1 h (g⁻¹ * x * g)).2
-    rw [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
-    exact this hx
+  mem_normalizer_of_map_conj_eq' (map_conj_d4P (Or.inl rfl))
 
 variable (K) in
 @[expose] noncomputable def d4Chat : Subgroup (ModGL Tag.D4 K) :=

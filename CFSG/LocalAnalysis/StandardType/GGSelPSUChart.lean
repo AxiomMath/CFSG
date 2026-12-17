@@ -4,20 +4,17 @@ public import CFSG.LocalAnalysis.StandardType.GGSelPSUEmbed
 public import CFSG.LocalAnalysis.StandardType.GGSelectedRootMatch
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
 namespace CFSG.StandardType.SelectedRoot.SelPSU
 
 open Matrix CFSG.LieType.Universal.Unitary
-open CFSG.LieType.Steinberg (sl2Upper coe_sl2Upper sl2Lower coe_sl2Lower)
+open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
 open CFSG.StandardType.PsiDiagChar (sl2Diag coe_sl2Diag)
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-theorem fin_two_cases (a : Fin 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 @[expose] def pairCoord (i₀ : Fin n) : Fin 2 → Fin n := fun r => if r = 0 then i₀ else Fin.rev i₀
 
@@ -170,7 +167,7 @@ theorem chart_upper (τ : k) :
   apply eq_embM_of_entries (pairCoord_injective hne)
   · intro r s
     rcases fin_two_cases r with rfl | rfl <;> rcases fin_two_cases s with rfl | rfl <;>
-      simp [longRootMatrix, pairCoord_zero, pairCoord_one, hne, hne.symm, coe_sl2Upper]
+      simp [longRootMatrix, pairCoord_zero, pairCoord_one, hne, hne.symm, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   · intro x y hxy
     have hx : ¬(i₀ = x ∧ Fin.rev i₀ = y) := by
       rintro ⟨rfl, rfl⟩
@@ -188,7 +185,7 @@ theorem chart_lower (τ : k) :
   apply eq_embM_of_entries (pairCoord_injective hne)
   · intro r s
     rcases fin_two_cases r with rfl | rfl <;> rcases fin_two_cases s with rfl | rfl <;>
-      simp [longRootMatrix, pairCoord_zero, pairCoord_one, hne, hne.symm, Fin.rev_rev, coe_sl2Lower]
+      simp [longRootMatrix, pairCoord_zero, pairCoord_one, hne, hne.symm, Fin.rev_rev, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   · intro x y hxy
     have hx : ¬(Fin.rev i₀ = x ∧ i₀ = y) := by
       rintro ⟨rfl, rfl⟩

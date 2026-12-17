@@ -62,16 +62,6 @@ theorem chainK_repsTotal2 (hn : 1 ≤ n) (hbs : bv.toList.Nodup)
           ((CW.getD j []).map List.sum).sum).sum :=
   chainK_repsTotal2' hn hbs hQ hA hB hk hcls hR hmy hCW hne
 
-theorem mulK_rep {g h : Equiv.Perm (Fin n)} {G H : Nat} (hsz : szOK n w = true)
-    (hg : imageList g = (unpack n w G).toList) (hh : imageList h = (unpack n w H).toList) :
-    imageList (g * h) = (unpack n w (pcomp n w (mask w) G H)).toList :=
-  mulK_rep' hsz hg hh
-
-theorem invK_rep {g : Equiv.Perm (Fin n)} {G Gi : Nat}
-    (hg : imageList g = (unpack n w G).toList) (h : permOK n w (mask w) (n * w) G Gi = true) :
-    imageList g⁻¹ = (unpack n w Gi).toList :=
-  invK_rep' hg h
-
 end CFSG.KS.SporSch.MOC
 
 end

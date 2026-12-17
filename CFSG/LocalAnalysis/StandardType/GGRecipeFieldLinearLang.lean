@@ -285,7 +285,7 @@ theorem lang_field_linear {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ 
         funext i
         have h1 := RingHom.map_mulVec (τ : K →+* K) (normSeq τ B k : Matrix (Fin n) (Fin n) K)
           (fun j => (τ ^ k) (v j)) i
-        simp only [RingEquiv.coe_toRingHom] at h1
+        simp only [RingHom.coe_coe] at h1
         rw [h1]
         congr 1
         funext j

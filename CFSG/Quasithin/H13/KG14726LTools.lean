@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.KG14726L115CDefs
 public import CFSG.Quasithin.H13.KG14726Corr
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,16 +15,6 @@ open Subgroup CFSG.Quasithin
 section Transport
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem congr_conj (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply]
-
-theorem map_congr_inn (e : X ≃* Y) :
-    (MulAut.conj : X →* MulAut X).range.map (MulAut.congr e).toMonoidHom =
-      (MulAut.conj : Y →* MulAut Y).range :=
-  CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e
 
 theorem kg115Excluded_of_mulEquiv (e : X ≃* Y) (h : KG115Excluded Y) : KG115Excluded X := by
   intro A B l hA hBA hBi hB hF1 hlB hl1 hlc hF2p
@@ -54,16 +47,16 @@ theorem kg115Excluded_of_mulEquiv (e : X ≃* Y) (h : KG115Excluded Y) : KG115Ex
     · intro a ha han
       obtain ⟨a', rfl⟩ := Φ.surjective a
       exact mem_map_of_mem _ (hNB a' ((hinn a').mpr ha) ((hnorm N a').mpr han))
-  · rw [← congr_conj]
+  · rw [← congr_conj']
     exact mem_map_of_mem _ hlB
   · exact fun h1 => hl1 (e.injective (by rw [h1, map_one]))
   · rintro _ ⟨b, hb, rfl⟩
-    rw [← congr_conj]
+    rw [← congr_conj']
     change Φ b * Φ (MulAut.conj l) = Φ (MulAut.conj l) * Φ b
     rw [← map_mul, ← map_mul, hlc b hb]
   · intro ℓ hℓ hp hp2
     obtain ⟨ℓ', rfl⟩ := e.surjective ℓ
-    rw [← congr_conj]
+    rw [← congr_conj']
     have hℓ' : ℓ' * l = l * ℓ' := e.injective (by rw [map_mul, map_mul, hℓ])
     rw [MulEquiv.orderOf_eq] at hp hp2
     exact mem_map_of_mem _ (hF2p ℓ' hℓ' hp hp2)
@@ -74,23 +67,6 @@ theorem kg115Excluded_of_card {n : ℕ} (hn : Nat.card (MulAut X) ∣ n) (h27 : 
 end Transport
 
 section Data
-
-theorem mem_normalizer_of_commute {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (h : ∀ s ∈ S, s * g = g * s) : g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [(h x hx).symm, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h _ hx
-    have h2 : x = g * x * g⁻¹ := by
-      calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * (g * x * g⁻¹)) := by rw [mul_assoc, h1]
-        _ = g * x * g⁻¹ := by group
-    rw [h2]
-    exact hx
 
 variable (X : Type) [Group X]
 
@@ -230,7 +206,7 @@ theorem kg115Excluded_of_at [Finite X] (hc : center X = ⊥) (hno3 : SylowTwoNoT
   have hlmem : l ∈ S := by
     have hlN : zpowers l ≤ normalizer (S : Set X) := by
       rw [zpowers_le]
-      exact mem_normalizer_of_commute hlS
+      exact mem_normalizer_of_commute_all hlS
     have hsup : IsPGroup 2 ↥(S ⊔ zpowers l) := hSp.to_sup_of_normal_left' hl2 hlN
     have h1 : S.relIndex (S ⊔ zpowers l) ∣ S.index := relIndex_dvd_index_of_le le_sup_left
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hsup
@@ -244,7 +220,7 @@ theorem kg115Excluded_of_at [Finite X] (hc : center X = ⊥) (hno3 : SylowTwoNoT
       rw [hm] at h1
       exact (dvd_pow_self 2 hm0).trans h1
     rw [hm0, pow_zero, relIndex_eq_one] at hm
-    exact hm (mem_sup_right (mem_zpowers l))
+    exact hm (Subgroup.mem_sup_right (mem_zpowers l))
   obtain ⟨_, ⟨y, rfl⟩, hy3, -, N, hNI, hyN, hBN, hNB⟩ := hF1
   have hDcard : Nat.card (B.comap (MulAut.conj : X →* MulAut X)) = Nat.card ↥(I ⊓ B) := by
     rw [← card_map_of_injective hinj, map_comap_eq]
@@ -283,7 +259,7 @@ theorem kg115Excluded_of_at [Finite X] (hc : center X = ⊥) (hno3 : SylowTwoNoT
     rw [hDcard, ← ha]
     exact card_dvd_of_le inf_le_right
   ·
-    have : I.Normal := inn_normal
+    have : I.Normal := CFSG.mulAut_conj_range_normal
     have h1 := Subgroup.relIndex_mul_card I B
     rw [ha, ← hDcard] at h1
     have h2 : 27 ∣ I.relIndex B * Nat.card (B.comap (MulAut.conj : X →* MulAut X)) :=

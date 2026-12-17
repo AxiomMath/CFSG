@@ -32,13 +32,6 @@ theorem transport_fourGroup {T T₀ : Type*} [Group T] [Group T₀] (e : T ≃* 
       simp [MulAut.congr_apply]
     rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hσ']
 
-theorem two_ne_zero_of_charP {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
-    (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h0
-  have h1 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  rw [CharP.cast_eq_zero_iff K p] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h1)
-
 end Proof166Res6
 
 open Proof166Res6 CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial in
@@ -47,7 +40,7 @@ theorem ksl3OddE9Aut : KSL3OddE9Aut := by
   have hE : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by rw [pow_one]; exact hEab.2 x x.2)⟩
   rcases hiso with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
   · obtain ⟨ψ⟩ := KFacts.nonempty_projSL_mulEquiv 3 (GaloisField p e)
-    have h2 : (2 : GaloisField p e) ≠ 0 := two_ne_zero_of_charP hp2
+    have h2 : (2 : GaloisField p e) ≠ 0 := Chevalley.two_ne_zero_of_charP hp2
     have hK : Nat.card (GaloisField p e) % 3 = 1 := by
       rw [GaloisField.card p e (by omega)]
       exact hq
@@ -56,7 +49,7 @@ theorem ksl3OddE9Aut : KSL3OddE9Aut := by
   · have hU : UnitaryFieldData p e (GaloisField p (2 * e)) :=
       ⟨Fact.out, he, GaloisField.card p (2 * e) (by omega)⟩
     obtain ⟨ψ⟩ := KFacts.nonempty_unitaryPSU_mulEquiv_projSU hU
-    have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := two_ne_zero_of_charP hp2
+    have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := Chevalley.two_ne_zero_of_charP hp2
     have hq2 : 2 < p ^ e := by
       have hp3 : 3 ≤ p := by
         have := (Fact.out : p.Prime).two_le

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Norm2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ theorem mem_A_cases (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) {x : X}
     exact hx
   obtain ⟨y, hy, q, hq, rfl⟩ := hx'
   beta_reduce
-  rcases eq_one_or_eq_of_mem_zpowers_two hs.setup.z_order hy with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hs.setup.z_order hy with h | h
   · exact ⟨q, hq, Or.inl (by rw [h, one_mul])⟩
   · exact ⟨q, hq, Or.inr (by rw [h]; exact (hc.z_comm hKC (hc.qTilde_le hq)).symm)⟩
 
@@ -52,13 +54,13 @@ theorem A_normal (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) {g x : X} (hg
     (hx : x ∈ qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ zpowers z) :
     g * x * g⁻¹ ∈ qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ zpowers z := by
   obtain ⟨q, hq, rfl | rfl⟩ := hc.mem_A_cases hKC hx
-  · exact mem_sup_left (hc.qTilde_normal hg hq)
+  · exact Subgroup.mem_sup_left (hc.qTilde_normal hg hq)
   · have : g * (q * z) * g⁻¹ = (g * q * g⁻¹) * z := by
       rw [show g * (q * z) * g⁻¹ = g * q * (z * g⁻¹) by group,
         ← (hc.z_comm hKC (W.inv_mem hg))]
       group
     rw [this]
-    exact mul_mem (mem_sup_left (hc.qTilde_normal hg hq)) (mem_sup_right (mem_zpowers z))
+    exact mul_mem (Subgroup.mem_sup_left (hc.qTilde_normal hg hq)) (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem t_comm_z (_hc : L2Ctx hs W) : t * z = z * t :=
   (mem_centralizer_singleton_iff.mp (hs.sylow.le hs.setup.z_mem.1)).symm
@@ -71,8 +73,8 @@ theorem mem_A_or_of_mem_N0 (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) {x 
       zpowers t ⊔ (qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ zpowers z) := by
     refine sup_le (le_sup_left.trans le_sup_right) ((closure_le _).mpr ?_)
     rintro y (rfl | rfl)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
   have htN : zpowers t ≤ normalizer
       ((qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ zpowers z : Subgroup X) : Set X) := by
     rw [zpowers_le, mem_normalizer_iff]
@@ -88,7 +90,7 @@ theorem mem_A_or_of_mem_N0 (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) {x 
     exact hle hx
   obtain ⟨y, hy, a, ha, rfl⟩ := hx'
   beta_reduce
-  rcases eq_one_or_eq_of_mem_zpowers_two hs.standing.config.orderOf_eq hy with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hs.standing.config.orderOf_eq hy with h | h
   · exact Or.inl (by rw [h, one_mul]; exact ha)
   · exact Or.inr ⟨a, ha, by rw [h]⟩
 
@@ -257,19 +259,19 @@ theorem X_normal (hKG : AutPSL2SylowInput) (hKC : AutPSL2CentralizerInput)
       qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ closure ({t, z} : Set X) := by
     refine (closure_le _).mpr ?_
     rintro y (rfl | rfl | rfl)
-    · exact mem_sup_right htc
+    · exact Subgroup.mem_sup_right htc
     ·
       have h1 : (z ^ j)⁻¹ ∈ closure ({t, z} : Set X) := inv_mem (pow_mem hzc j)
       have h2 : (t ^ i)⁻¹ ∈ closure ({t, z} : Set X) := inv_mem (pow_mem htc i)
       have hmem : (w ^ (orderOf w / 2) * t ^ i * z ^ j) * (z ^ j)⁻¹ * (t ^ i)⁻¹ ∈
           qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ closure ({t, z} : Set X) :=
-        mul_mem (mul_mem (mem_sup_left hc.beta_mem_qTilde) (mem_sup_right h1))
-          (mem_sup_right h2)
+        mul_mem (mul_mem (Subgroup.mem_sup_left hc.beta_mem_qTilde) (Subgroup.mem_sup_right h1))
+          (Subgroup.mem_sup_right h2)
       have hu : (w ^ (orderOf w / 2) * t ^ i * z ^ j) * (z ^ j)⁻¹ * (t ^ i)⁻¹ =
           w ^ (orderOf w / 2) := by group
       rw [hu] at hmem
       exact hmem
-    · exact mem_sup_right hzc
+    · exact Subgroup.mem_sup_right hzc
   have hYN : Y' ≤ qTilde (w ^ (orderOf w / 2) * t ^ i * z ^ j) W ⊔ closure ({t, z} : Set X) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [hconj]

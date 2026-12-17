@@ -111,7 +111,7 @@ theorem iSup_autMoved_eq {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {E : Subgroup 
   set U := bsub f M with hU
   have hMX : ∀ φ ∈ X, ∀ b (hb : b ∈ M), ((φ ⟨b, hME hb⟩ : E) : G) ∈ M := by
     intro φ hφ b hb
-    obtain ⟨w, hw, rfl⟩ := WeylIso.exists_lift (hXW hφ)
+    obtain ⟨w, hw, rfl⟩ := Sec1322.exists_lift (hXW hφ)
     rw [Equivariance.coe_conjAut hw]
     exact hMinv w hw b hb
   have hUinv : ∀ φ ∈ X, ∀ u ∈ U, coordLin f φ u ∈ U := fun φ hφ u hu =>

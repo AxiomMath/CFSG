@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUFieldDef
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldSemi
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -58,7 +59,7 @@ theorem closure_fixed_eq_top_unitary_semi [Finite F] (h : UnitaryFieldData p f F
         Units.mul_inv _
       have hQP : (((P : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
           ((P : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := Units.inv_mul _
-      have hcomm := commute_conj_of_commute_aux hPQ hQP hPu
+      have hcomm := commute_conj_of_commute hPQ hQP hPu
         (T := (g : GL (Fin 3) F).val) (by
           rw [hgd, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
           congr 1

@@ -6,6 +6,12 @@ import CFSG.RankThree.PartTwo.Sec8.Item82OneProofMax
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec8.Item86Res2Proof85
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -50,9 +56,9 @@ theorem local_facts (h45 : Sec4.Item4_5) (hInd : KF83Indep) (hO : KF84OuterL2)
   have hcy : ∀ y ∈ L, c * y = y * c := fun y hy =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hcL hy)).symm
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hcK : ∀ k ∈ K, c * k = k * c := fun k hk => hcy k (hKL hk)
   have hdK : ∀ k ∈ K, d * k = k * d := fun k hk =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hKd hk)).symm
@@ -127,8 +133,8 @@ theorem local_facts (h45 : Sec4.Item4_5) (hInd : KF83Indep) (hO : KF84OuterL2)
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e} : Set G)) := by
     intro hle
     have h1 : ⁅K, Subgroup.zpowers s⁆ ≤ inSubgroup (aschbacherSolvableCore 3) K :=
-      (le_inf hKTK hle).trans (inf_theta_le_theta hKe)
-    exact hz1 (eq_bot_of_isPGroup_two_of_le hz2 (le_theta_of_commutator_le hzK hz2 hNT h1)
+      (le_inf hKTK hle).trans (Sec13.inf_inSubgroup_theta_le hKe)
+    exact hz1 (eq_bot_of_isPGroup_of_le_of_odd hz2 (le_theta_of_commutator_le hzK hz2 hNT h1)
       hθKodd)
   have hR1 : inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({e, s} : Set G)) ≤
       Subgroup.normalizer (Y : Set G) := by
@@ -142,7 +148,7 @@ theorem local_facts (h45 : Sec4.Item4_5) (hInd : KF83Indep) (hO : KF84OuterL2)
     have hgs : g * s = s * g := by
       have := Subgroup.mem_centralizer_iff.mp hg' s (by simp)
       exact this.symm
-    have hY' := Sec6.map_conj_mem_thetaComponentsAt hge hY
+    have hY' := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hge hY
     have hsY' : Subgroup.zpowers s ≤ Y.map (MulAut.conj g).toMonoidHom := by
       rw [Subgroup.zpowers_le]
       refine ⟨s, hKY hsK, ?_⟩
@@ -228,11 +234,11 @@ theorem local_facts (h45 : Sec4.Item4_5) (hInd : KF83Indep) (hO : KF84OuterL2)
   have hEN : E ≤ Subgroup.normalizer (P : Set G) := by
     intro e' he'
     have heθ := Sec6.normalizer_le_normalizer_theta Y (hAY (hEA he'))
-    exact mem_normalizer_sup heθ (hEC he')
+    exact mem_normalizer_sup_of_mem heθ (hEC he')
   have hyP : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
     have hyX : (y : G) ∈ Y := hKY y.2
     have hyθ := Sec6.le_normalizer_theta Y hyX
-    refine mem_normalizer_of_conj_mem fun p hp => ?_
+    refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hle : P ≤ P.comap (MulAut.conj (y : G)).toMonoidHom := by
       refine sup_le (fun t ht => ?_) (fun v hv => ?_)
       · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hyθ t).mp ht)

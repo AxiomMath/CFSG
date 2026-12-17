@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWSm77Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,22 +17,6 @@ namespace Sm77
 section Closure
 
 variable {H : Type*} [Group H]
-
-theorem mul_self_eq_one_of_mem_closure {s : Set H} (hcomm : s.Pairwise Commute)
-    (hs : ∀ a ∈ s, a * a = 1) {a : H} (ha : a ∈ closure s) : a * a = 1 := by
-  have hc := Subgroup.isMulCommutative_closure hcomm
-  induction ha using closure_induction with
-  | mem a ha => exact hs a ha
-  | one => exact mul_one 1
-  | mul a b ha hb iha ihb =>
-    have hab : a * b = b * a := by
-      have := hc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-      exact congrArg Subtype.val this
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [hab]
-      _ = 1 := by rw [← mul_assoc, iha, one_mul, ihb]
-  | inv a _ iha =>
-    rw [← mul_inv_rev, iha, inv_one]
 
 end Closure
 

@@ -46,7 +46,7 @@ theorem false_of_triangle_ae5 (hd : TightDatum R S t) (hc : TightCls Y R S t)
   choose α h b hlab using fun i => I.label (B i) (hB i)
   have hα : ∀ i j, i ≠ j → α i = α j := fun i j hij => by
     have hcomm := AlphaFr.E2A.commutes_of_mem_omegaNbr hd hc hO2 (hB i) (hadj i j hij)
-    obtain ⟨u, hu⟩ := AlphaFr.E2A.exists_isUniqueInvolution hd (hB i)
+    obtain ⟨u, hu⟩ := TightDatum.exists_isUniqueInvolution_member hd (hB i)
     rcases AlphaFr.E2A.eq_or_disjoint_of_commutes hd hc hO2 (by norm_num) I.φ (hB i) hcomm
       (hlab i) (hlab j) hu with e | hdisj
     · exact e

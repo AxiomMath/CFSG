@@ -5,6 +5,8 @@ public import CFSG.RepresentationTheory.QuaternionKernelOrbit
 public import CFSG.GroupTheory.Frattini.NormalConjugation
 public import CFSG.Mathlib.Arithmetic.TwoPowSubOnePrimes
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -112,10 +114,10 @@ theorem frattiniRep_eq_one_of_even (hq2 : q ≠ 2) (hP : IsPGroup q P) (hP1 : P 
     ∀ t ∈ T, frattiniRep q (MulAut.conjNormal (H := P)) t = 1 := by
   have hd3dvd : 3 ∣ 2 ^ n - 1 := by
     have hmod : (2 : ℕ) ^ n ≡ 1 [MOD 3] := by
-      rw [Nat.ModEq, CFSG.two_pow_mod_three_of_even heven]
+      rw [Nat.ModEq, two_pow_mod_three_even heven]
     exact (Nat.modEq_iff_dvd' (Nat.one_le_pow' n 1)).mp hmod.symm
   obtain ⟨d, hdA, hd⟩ := hπ 3 Nat.prime_three hd3dvd
-  obtain ⟨r, hr, hr5, hrdvd⟩ := CFSG.exists_prime_five_le_dvd_two_pow_sub_one hn
+  obtain ⟨r, hr, hr5, hrdvd⟩ := uc22p22c_exists_prime_ge_five hn
   obtain ⟨x, hxA, hx⟩ := hπ r hr hrdvd
   have hd1 : d ≠ 1 := by
     intro h

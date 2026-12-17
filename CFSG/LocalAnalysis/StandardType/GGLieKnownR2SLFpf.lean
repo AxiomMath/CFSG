@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.RootGroupSL.NormalizerX
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Filtration
 import Mathlib.FieldTheory.Finite.Extension
 public import CFSG.LinearAlgebra.RootGroupSL.FpfArith
+import CFSG.Mathlib.Algebra.Algebra.Basic
 
 public section
 
@@ -19,12 +20,6 @@ private theorem finite_sl_dspace {k X : Type} [Field k] [Finite k] [AddCommGroup
     Finite.of_injective (fun e : DSpace k X ≃ₗ[k] DSpace k X => e.toEquiv.toFun)
       (fun e f h => LinearEquiv.ext (fun x => congrFun h x))
   infer_instance
-
-private theorem eq_mulLeft_apply_one {k : Type} [Field k] (f : k →ₗ[k] k) :
-    f = LinearMap.mulLeft k (f 1) := by
-  refine LinearMap.ext fun s => ?_
-  have := f.map_smul s 1
-  simpa [mul_comm] using this
 
 private theorem blockSL_mem_normalizer {k X : Type} [Field k] [Finite k] [AddCommGroup X]
     [Module k X] [Module.Finite k X] (a b : k ≃ₗ[k] k) (g : X ≃ₗ[k] X)
@@ -124,7 +119,7 @@ private theorem exists_fpf_large {k X : Type} [Field k] [Finite k] [CharP k 2] [
         change (mulLeftEquiv k l).symm 1 = _
         rw [LinearEquiv.symm_apply_eq, mulLeftEquiv_apply]
         simp
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hinv] at h1
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hinv] at h1
       have h3 : χ ((l⁻¹ : kˣ) : k) = ((l⁻¹ : kˣ) : k) • χ 1 := by
         simpa using χ.map_smul ((l⁻¹ : kˣ) : k) 1
       have hne : (1 - ((l⁻¹ : kˣ) : k)) ≠ 0 := by
@@ -149,7 +144,7 @@ private theorem eq_zero_of_comp_eq {k X : Type} [Field k] [AddCommGroup X] [Modu
   refine LinearMap.ext fun z => ?_
   obtain ⟨w, rfl⟩ := hsurj z
   have := congrArg (fun f : X →ₗ[k] k => f w) h
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at this
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] at this
   simp [map_sub, this]
 
 private theorem exists_singer_aux {k X L : Type} [Field k] [AddCommGroup X] [Module k X] [Field L]

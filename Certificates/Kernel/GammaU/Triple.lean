@@ -6,6 +6,9 @@ public import Certificates.Kernel.GammaU.CensusConf
 public import Certificates.Kernel.GammaU.SigmaFactsBase
 public import CFSG.Certificates.Kernel.GammaUViolSound
 public import CFSG.GF2Type.Smith1979.GammaU.ResidualPairBase
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -17,14 +20,6 @@ namespace CFSG.KD.GUTB
 
 open CFSG.KC.IF4C CFSG.KC.IF4R CFSG.KC.GUC CFSG.KC.GUV CFSG.KC.GUS
 open CFSG.GF2Type.Smith1979.GammaU CFSG.GF2Type.Smith1979.GammaU.StepA
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  rw [Bool.eq_false_iff, ne_eq, Nat.blt_eq]
-  exact h
 
 theorem linOfRows_theta0R' (x : V12) : linOfRows theta0R x = theta0 x := by
   have h : ∀ j : Fin 12, appN theta0R (2 ^ (j : ℕ)) = theta0N (2 ^ (j : ℕ)) := by decide
@@ -74,7 +69,7 @@ theorem letT_mem {i : Nat} {CG FT FTi FC TH X : Nat} {T : Nat → GL} {θ C : GL
   intro e he
   unfold letT
   by_cases hlt : e < NN
-  · rw [blt_true hlt, _root_.Bool.cond_true]
+  · rw [blt_t hlt, _root_.Bool.cond_true]
     obtain ⟨U, hU, hUP⟩ := hN e hlt
     exact ⟨U, Subgroup.mem_sup_left hU, hUP⟩
   · rw [blt_false hlt, Bool.cond_false]
@@ -83,13 +78,13 @@ theorem letT_mem {i : Nat} {CG FT FTi FC TH X : Nat} {T : Nat → GL} {θ C : GL
     have hV : ∃ V ∈ confR CG FC i T θ X, IsP V (candL CG FT FTi FC TH i X l) := by
       unfold candL confR candR
       by_cases h5 : l < 5
-      · rw [blt_true h5, _root_.Bool.cond_true]
+      · rw [blt_t h5, _root_.Bool.cond_true]
         obtain ⟨U, hU⟩ := hcg i hi _ (mem_five.2 ⟨l, h5, rfl⟩)
         exact ⟨U, Subgroup.subset_closure (Or.inl (Or.inl
           (Subgroup.subset_closure ⟨_, mem_five.2 ⟨l, h5, rfl⟩, hU⟩))), hU⟩
       · rw [blt_false h5, Bool.cond_false]
         by_cases h10 : l < 10
-        · rw [blt_true h10, _root_.Bool.cond_true]
+        · rw [blt_t h10, _root_.Bool.cond_true]
           have hm : look CG (Nat.add (Nat.mul 5 (fld FC X)) (Nat.sub l 5)) ∈ five CG (fld FC X) :=
             mem_five.2 ⟨l - 5, by omega, rfl⟩
           obtain ⟨U, hU⟩ := hcg _ hX _ hm
@@ -124,7 +119,7 @@ theorem n2_isP {i : Nat} {NI : Nat} (hrows : ((ResPair.n2Gens i).all fun r => ro
   obtain ⟨U, hU⟩ := IsP.exists_of_mul (invsOK_spec hinv e hl).1
   rw [nthD_map _ _ _ #[] he] at hU ⊢
   have hmem : (ResPair.n2Gens i).getD e #[] ∈ ResPair.n2Gens i := by
-    rw [getD_of_lt _ he]
+    rw [KC.Mtx.getD_of_lt _ he]
     exact List.getElem_mem he
   have hr : rowsOK ((ResPair.n2Gens i).getD e #[]).toList = true :=
     List.all_eq_true.1 hrows _ hmem
@@ -161,8 +156,6 @@ theorem lists_spec : UM.length = 12 ∧ XA.length = 12 ∧ (∀ X ∈ XA, X < 38
 
 theorem ar_mem {X : Nat} (hX : X < 384) (hl : fld CFSG.KD.GUC0.LB X = CFSG.KD.GUC0.AR) :
     X ∈ XA := lists_spec.2.2.2.2.2.2 X hX hl
-
-theorem hm_eq : HM.map (subQ L) = (ResPair.hyp10 0).map packR := ct16966a_h10
 
 theorem triple_s0 {x q : Nat} (hx : x < 12) (hq : q < 12) :
     ∃ C : GL, IsP C (look CC q) ∧ IsP C⁻¹ (look CCi q) ∧ C ∈ lGrp NLG 3 ∧
@@ -227,8 +220,6 @@ theorem lists_spec : UM.length = 12 ∧ XA.length = 4 ∧ (∀ X ∈ XA, X < 384
 
 theorem ar_mem {X : Nat} (hX : X < 384) (hl : fld CFSG.KD.GUC1.LB X = CFSG.KD.GUC1.AR) :
     X ∈ XA := lists_spec.2.2.2.2.2.2 X hX hl
-
-theorem hm_eq : HM.map (subQ L) = (ResPair.hyp10 1).map packR := ct16966b_h10
 
 theorem triple_s0 {x q : Nat} (hx : x < 4) (hq : q < 12) :
     ∃ C : GL, IsP C (look CC q) ∧ IsP C⁻¹ (look CCi q) ∧ C ∈ lGrp NLG 3 ∧

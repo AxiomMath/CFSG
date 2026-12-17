@@ -18,8 +18,6 @@ theorem eq_of_proj_eq_Vsub {g g' : hypSU h 2 1} (hg : g ∈ Vsub h) (hg' : g' �
     (e : hypProj h 2 1 g = hypProj h 2 1 g') : g = g' :=
   hypProj_eq_of_mem_U (Ssub_le_Usub (Vsub_le_Ssub hg)) (Ssub_le_Usub (Vsub_le_Ssub hg')) e
 
-theorem Yof_one_Vsub : Yof (1 : hypSU h 2 1) = 0 := Yof_eq (by rw [mat_one, oddUni_zero])
-
 theorem vE11_mem_Rt (c : h.fixedField) : vE11 c ∈ Rt h :=
   vSU_mem_Rt _ ⟨by simp [hermM], by simp [hermM], by simp [hermM]⟩
 
@@ -43,7 +41,7 @@ theorem R_two_Y (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) :
     intro c hc e
     rw [← map_one (hypProj h 2 1)] at e
     have h1 := congrArg Yof (eq_of_proj_eq_Vsub (Vt_le_Vsub h (vE11_mem_Vt c)) (one_mem _) e)
-    rw [Yof_vE11, Yof_one_Vsub] at h1
+    rw [Yof_vE11, U5Par.Yof_one] at h1
     exact hc (Subtype.ext (by simpa using congrFun (congrFun h1 0) 0))
   refine ⟨hypProj h 2 1 (vE11 1), ⟨_, vE11_mem_Rt 1, rfl⟩, hypProj h 2 1 (vE11 y),
     ⟨_, vE11_mem_Rt y, rfl⟩, hne 1 one_ne_zero, hne y hy0, fun e => hy1 ?_⟩

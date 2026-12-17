@@ -8,6 +8,7 @@ import CFSG.LieType.SeitzGeneration.ExcCatModels
 import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.ClassicalRankOne
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -70,14 +71,14 @@ theorem finite_fusionIsBenderGroup_of_SU3cover {Q : Type} [Group Q] {n : ℕ} (h
 theorem core3At_L2two_of_nonsolvable (hns : List93NonSolvable) :
     Core3At fun d => ∃ q : PrimePower, d = .A 1 q ∧ q.p = 2 := by
   rintro ⟨d, hv⟩ ⟨q, rfl, hq⟩ S _ _ ⟨e⟩
-  obtain ⟨_, _, hB⟩ := CFSG.QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup
+  obtain ⟨_, _, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel
     (fusionIsBenderGroup_of_catalog_A1 hv hq e)
   exact core3Group_of_benderBorel_of_nonsolvable hns hB
 
 theorem core3At_U3two_of_nonsolvable (hns : List93NonSolvable) :
     Core3At fun d => ∃ q : PrimePower, d = .twistedA 2 q ∧ q.p = 2 := by
   rintro ⟨d, hv⟩ ⟨q, rfl, hq⟩ S _ _ ⟨e⟩
-  obtain ⟨_, _, hB⟩ := CFSG.QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup
+  obtain ⟨_, _, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel
     (fusionIsBenderGroup_of_catalog_twistedA2 hv hq e)
   exact core3Group_of_benderBorel_of_nonsolvable hns hB
 
@@ -86,14 +87,8 @@ theorem core3Group_of_SU3cover_of_nonsolvable (hns : List93NonSolvable) {Q : Typ
     Core3Group (Q ⧸ Subgroup.center Q) := by
   obtain ⟨hfin, hB⟩ := finite_fusionIsBenderGroup_of_SU3cover hn h
   obtain ⟨_, _, hB'⟩ :=
-    CFSG.QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup hB
+    ComponentClassification.AS76b.exists_fusionBenderBorel hB
   exact core3Group_of_benderBorel_of_nonsolvable hns hB'
-
-private theorem finite_isSimpleGroup_of_lieModel {G : Type} [Group G] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : CFSG.Models.LieModel G t n p f) : Finite G ∧ IsSimpleGroup G := by
-  have hm : StatedClassicalModel G t n p f := h.2.resolve_right fun h' => hn h'.1
-  obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Simplicity.fam_classical_converse G ⟨t, n, p, f, hm⟩
-  exact ⟨hfin, hs⟩
 
 section Certs
 

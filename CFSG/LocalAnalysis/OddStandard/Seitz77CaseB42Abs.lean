@@ -69,8 +69,8 @@ theorem inf_eq_bot (hS : IsPGroup 2 S) : S ⊓ (M₁ ⊓ M₂) = ⊥ := by
 
 omit [Finite G] in
 theorem comm_mem {a b : G} (ha : a ∈ M₁) (hb : b ∈ M₂) : ⁅a, b⁆ ∈ M₁ ⊓ M₂ := by
-  have h1 : b * a⁻¹ * b⁻¹ ∈ M₁ := h.norm₁ b (mem_sup_right hb) a⁻¹ (M₁.inv_mem ha)
-  have h2 : a * b * a⁻¹ ∈ M₂ := h.norm₂ a (mem_sup_left ha) b hb
+  have h1 : b * a⁻¹ * b⁻¹ ∈ M₁ := h.norm₁ b (Subgroup.mem_sup_right hb) a⁻¹ (M₁.inv_mem ha)
+  have h2 : a * b * a⁻¹ ∈ M₂ := h.norm₂ a (Subgroup.mem_sup_left ha) b hb
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · rw [commutatorElement_def]
     simpa only [mul_assoc] using M₁.mul_mem ha h1
@@ -103,7 +103,7 @@ private theorem card_sylow_aux (hS : IsSylowOf 2 S (M₁ ⊔ M₂)) :
   obtain ⟨hS₁, hS₂⟩ := h.sylow_inf hS
   rw [hS.card_eq, hS₁.card_eq, hS₂.card_eq, ← pow_add]
   congr 1
-  have hcard := card_sup_mul_card_inf (fun x hx m hm => h.norm₂ x (mem_sup_left hx) m hm)
+  have hcard := card_sup_mul_card_inf (fun x hx m hm => h.norm₂ x (Subgroup.mem_sup_left hx) m hm)
   have hodd : (Nat.card ↥(M₁ ⊓ M₂)).factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd h.odd_inf.not_two_dvd_nat
   have hne₁ : Nat.card ↥(M₁ ⊔ M₂) ≠ 0 := Nat.card_pos.ne'
@@ -112,7 +112,7 @@ private theorem card_sylow_aux (hS : IsSylowOf 2 S (M₁ ⊔ M₂)) :
   have hne₄ : Nat.card ↥M₂ ≠ 0 := Nat.card_pos.ne'
   have hfac := congrArg (fun n => n.factorization 2) hcard
   simp only [Nat.factorization_mul hne₁ hne₂, Nat.factorization_mul hne₃ hne₄,
-    Finsupp.add_apply, hodd, add_zero] at hfac
+    add_apply, hodd, add_zero] at hfac
   exact hfac
 
 theorem sylow_eq_sup (hS : IsSylowOf 2 S (M₁ ⊔ M₂)) : S = (S ⊓ M₁) ⊔ (S ⊓ M₂) := by
@@ -194,7 +194,7 @@ theorem exists_diag {v : G} (hv : v ∈ S) (hvt : v * t = t * v) :
     ∃ a ∈ S ⊓ M₁, v = a * (t * a * t⁻¹) := by
   have hmem : v ∈ (S ⊓ M₁) ⊔ (S ⊓ M₂) := P.S_eq ▸ hv
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    mem_sup_of_forall_comm (fun x hx y hy => P.comm_AB hx hy) hmem
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun x hx y hy => P.comm_AB hx hy) hmem
   have ha' : t * a * t⁻¹ ∈ S ⊓ M₂ := P.swap_A ha
   have hb' : t * b * t⁻¹ ∈ S ⊓ M₁ := P.swap_B hb
   have hvt' : t * v * t⁻¹ = v := by

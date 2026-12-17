@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QIxP
 public import CFSG.LargeExtraspecial.AS35QIxTr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem isConj_of_mul_mem_QG (hS : S.SixHyp) {u : G} (hu : u ∈ S.QG)
     exact congrArg S.cl h2
   have hq : S.q (S.cl u) = 0 := (S.q_cl_eq_zero_iff hu).mpr (by rw [pow_two]; exact huu)
   have hmem := mem_commSpace_of_singular S.q_nondegenerate T.finrank_Qt T.hζ2 T.qζ T.tb_mem_O
-    (coe_mul_self T.tb_mul_self) (T.apply_comm_of_comm T.tb_comm_zeta)
+    (GF2Type.Smith1979.IdxFour.coe_mul_self_O T.tb_mul_self) (T.apply_comm_of_comm T.tb_comm_zeta)
     (coe_ne_one T.tb_ne_one) hfix hq
   obtain ⟨v, hv⟩ := mem_commSpace.mp hmem
   obtain ⟨w, hw, rfl⟩ := S.exists_cl v
@@ -107,7 +109,7 @@ theorem isConj_mul_z {y : G} (hyQ : y ∈ S.QG) (hy0 : S.cl y ≠ 0) : IsConj y 
   obtain ⟨c, hc, rfl⟩ := S.exists_cl w
   have hne : y * c ≠ c * y := by
     rw [← S.polar_cl_eq_one_iff hyQ hc]
-    rcases AS35QTh.zmod2_cases (polar S.q (S.cl y) (S.cl c)) with h | h
+    rcases zmod2_cases (polar S.q (S.cl y) (S.cl c)) with h | h
     · exact absurd h hw
     · exact h
   rcases S.commutator_eq_one_or_z hc hyQ with h | h
@@ -142,9 +144,9 @@ theorem isConj_of_mem_QG (hS : S.SixHyp) {y : G} (hyQ : y ∈ S.QG) (hyy : y * y
   obtain ⟨ξ₂, hξ₂, e₂⟩ := T.exists_mem_X_apply hy0 hqy
   obtain ⟨⟨m, hmM⟩, hm⟩ := T.hXM (T.X.mul_mem hξ₂ (T.X.inv_mem hξ₁))
   have hcl : S.cl (m * u₀ * m⁻¹) = S.cl y := by
-    rw [← S.rhoL_cl hmM hu₀Q, Setting.rhoL, hm, apply_O, ← e₁, ← e₂]
+    rw [← S.rhoL_cl hmM hu₀Q, Setting.rhoL, hm, GF2Type.Smith1979.W4C2.Dual.apply_mul, ← e₁, ← e₂]
     congr 1
-    rw [← apply_O, inv_mul_cancel]
+    rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul, inv_mul_cancel]
     rfl
   have hc1 : IsConj (S.z * T.t) (m * u₀ * m⁻¹) :=
     hu₀c.trans (isConj_iff.mpr ⟨m, rfl⟩)
@@ -179,9 +181,9 @@ theorem isConj_of_involution (hS : S.SixHyp) {y : G} (hyM : y ∈ S.M)
   have hvτ : v ∈ commSpace (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
     obtain ⟨u, hu⟩ := mem_commSpace.mp hw₀
     refine mem_commSpace.mpr ⟨(ξ : S.Qt ≃ₗ[ZMod 2] S.Qt) u, ?_⟩
-    rw [← hξ, ← hu, map_sub, hτdef, apply_O, apply_O]
+    rw [← hξ, ← hu, map_sub, hτdef, GF2Type.Smith1979.W4C2.Dual.apply_mul, GF2Type.Smith1979.W4C2.Dual.apply_mul]
     congr 2
-    rw [← apply_O ξ⁻¹ ξ, inv_mul_cancel]
+    rw [← GF2Type.Smith1979.W4C2.Dual.apply_mul ξ⁻¹ ξ, inv_mul_cancel]
     rfl
   have hA1 := T.commSpace_eq_span_O hyζ hσσ hv hv0
   have hA2 := T.commSpace_eq_span_O hτζ hττ hvτ hv0

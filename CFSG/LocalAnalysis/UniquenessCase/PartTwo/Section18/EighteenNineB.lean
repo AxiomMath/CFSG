@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoTrans
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56ClA
 public import CFSG.Goldschmidt.Steps.G55Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SU44TwoNat
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -45,7 +47,7 @@ theorem not_p18_6_6_of_eq_bot {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : 
       (barSub_subgroupOf_mbar_normal hV h.X_le_M
         (TwelveTwentyThree.le_normalizer_conjClosure D.M L))
   obtain ⟨hm8, hA7, hFF, hZS⟩ :=
-    hK (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) _ _ hXY hYN hSU hNat
+    hK (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) _ _ hXY hYN hSU hNat
   have hV1 : InCalV1 D.M D.T V := by
     rcases h.hyp125.1 with ⟨hW, -⟩ | ⟨h0, -⟩
     · exact hW.1.1
@@ -75,7 +77,7 @@ theorem not_p18_6_6_of_eq_bot {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : 
         rw [TwelveTwentyThree.barSub_bot_eq_map_autI V hV D.M,
           ← CFSG.LocalAnalysis.UniquenessCase.PartTwo.autI_top_eq_of_normalizer_eq hV
             (normalizer_eq_of_inCalV D hV1.1)]
-        exact CFSG.Quasithin.E3.isFFModule_map_congr (TwelveShort.mkTilEquiv V hV) hff
+        exact Quasithin.SimsD1.TransMod.isFFModule_map_congr (TwelveShort.mkTilEquiv V hV) hff
       have hgN : CFSG.Quasithin.conjSubgroup V g ≤ normalizer (V : Set G) := by
         rw [normalizer_eq_of_inCalV D hV1.1]
         exact hVgM
@@ -175,7 +177,7 @@ theorem not_p18_6_6_of_eq_bot {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : 
     have hAM : A ≤ D.M := hAT.trans D.sylowM.le
     have hAst : A ≤ stabTil ⊥ V := hAM.trans (le_stabTil hP.le_normalizer hP.le_normalizer₀)
     have hAel : IsElemAbelian 2 A :=
-      CFSG.Quasithin.B2F.isElemAbelian_mono hAg
+      Quasithin.Fan86.Sigma3.elem_mono hAg
         (CFSG.Quasithin.E3.isElemAbelian_conjSubgroup hV g)
     have hVg : ¬ V ≤ CFSG.Quasithin.conjSubgroup D.M g := by
       intro hVM
@@ -230,7 +232,7 @@ theorem not_p18_6_6_of_eq_bot {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : 
     hZS _ (S17.isSylowIn_barSub_sylow D hV fun m hm =>
       ⟨h.hyp125.pairFacts.le_normalizer hm, h.hyp125.pairFacts.le_normalizer₀ hm⟩)
   have hZC : preTil ⊥ V hV Z ≤ CFSG.Quasithin.E3.cClos V 2 D.T := by
-    have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D hV1.1
+    have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D hV1.1
     refine le_inf ((preTil_le ⊥ V hV Z).trans hVT) ?_
     have hstep : ∀ A : {A // A ∈ CFSG.Quasithin.E3.gammaSet V 2 D.T},
         preTil ⊥ V hV Z ≤ Subgroup.centralizer (A.1 : Set G) := by
@@ -321,7 +323,7 @@ theorem not_p18_6_6_of_eq_bot {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L : 
     have hPM : P ≤ D.M := (Subgroup.map_subtype_le X).trans hCM
     have hP5 : IsPGroup 5 P := hXp.map C.subtype
     have hPnc : ¬ IsCyclic P :=
-      SpLift.not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
+      not_isCyclic_map C.subtype (Subgroup.subtype_injective C) hXc
     have hCN : C ≤ normalizer (preTil ⊥ V hV Z : Set G) := by
       have hbarC : barSub ⊥ V hV C = E := by
         rw [show C = preBarSub D.M ⊥ V hV E from rfl, barSub_preBarSub,

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88Link
 public import CFSG.RankThree.PartTwo.Sec8.Hering88Swap
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.Sec8.Item89Res2ProofStepOne
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 
 public section
 
@@ -43,8 +44,8 @@ theorem kF88LinkOne_of_coreD83 (h83 : Item83) (hC : KF88SwapCent) (hI : KF88Swap
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
   set U := inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G)) with hU
   have hKcb : K ≤ Subgroup.centralizer {c} ⊓ Subgroup.centralizer {b} :=
-    le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hLc))
-      ((Item87Proof.residual_le _).trans inf_le_right)
+    le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc))
+      ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right)
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) := by
     intro k hk
     have hk' : k ∈ Subgroup.centralizer ((Subgroup.closure ({c, b} : Set G) : Subgroup G) :
@@ -62,7 +63,7 @@ theorem kF88LinkOne_of_coreD83 (h83 : Item83) (hC : KF88SwapCent) (hI : KF88Swap
   have h1 : ⁅U ⊓ K, K⁆ ≤ inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer ({d} : Set G)) :=
     (Subgroup.commutator_mono inf_le_left le_rfl).trans hle
-  exact (le_inf h1 (Hering88.commutator_inf_le U K)).trans (Hering88.theta_inf_le_theta hKd)
+  exact (le_inf h1 (Hering88.commutator_inf_le U K)).trans (Sec21.Item2130Res4Proof.inf_theta_le_theta hKd)
 
 theorem kF88Step_of_partsD83 (h83 : Item83) (hC : KF88SwapCent) (hI : KF88SwapInv)
     (hS : KF88StepDData83) (hL : KF88LinkCoreD83) (hF : KF84Field) : KF88Step :=

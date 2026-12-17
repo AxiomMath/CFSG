@@ -11,14 +11,6 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.LieType.Steinber
 
 variable {F : Type} [Field F]
 
-theorem e4s0 : e4.symm (0 : Fin 4) = Sum.inl 0 := rfl
-theorem e4s1 : e4.symm (1 : Fin 4) = Sum.inl 1 := rfl
-theorem e4s2 : e4.symm (2 : Fin 4) = Sum.inr 0 := rfl
-theorem e4s3 : e4.symm (3 : Fin 4) = Sum.inr 1 := rfl
-
-theorem blk4_entry' (X Y : Matrix (Fin 2) (Fin 2) F) (a b : Fin 4) :
-    blk4 X Y a b = fromBlocks X 0 0 Y (e4.symm a) (e4.symm b) := rfl
-
 @[expose] def permS (F : Type) [Field F] : GL (Fin 4) F :=
   ⟨!![1, 0, 0, 0; 0, 0, -1, 0; 0, 1, 0, 0; 0, 0, 0, 1], !![1, 0, 0, 0; 0, 0, 1, 0; 0, -1, 0, 0; 0, 0, 0, 1],
     by ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four],
@@ -36,7 +28,7 @@ theorem permS_conj : permS F * diagGL (dRefl F) (dRefl F) * (permS F)⁻¹ = xyG
   simp only [Units.val_mul, coe_permS, coe_diagGL, coe_dRefl, xyGL, blk4]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_four, blk4_entry', e4s0, e4s1, e4s2, e4s3]
+    simp [Matrix.mul_apply, Fin.sum_univ_four, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4s0, e4s1, e4s2, e4s3]
 
 @[expose] def kronM (x : Matrix (Fin 2) (Fin 2) F) : Matrix (Fin 4) (Fin 4) F :=
   !![x 0 0, 0, x 0 1, 0; 0, x 0 0, 0, x 0 1; x 1 0, 0, x 1 1, 0; 0, x 1 0, 0, x 1 1]
@@ -96,7 +88,7 @@ theorem kronGL_dRefl : kronGL (dRefl F) = xyGL F := by
   rw [coe_kronGL, coe_dRefl]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [kronM, xyGL, coe_diagGL, blk4_entry', e4s0, e4s1, e4s2, e4s3]
+    simp [kronM, xyGL, coe_diagGL, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4s0, e4s1, e4s2, e4s3]
 
 @[expose] def cmat (t : F) : Matrix (Fin 4) (Fin 4) F :=
   !![(t + 1) / 2, 0, (t - 1) / 2, 0; 0, 1, 0, 0; (t - 1) / 2, 0, (t + 1) / 2, 0; 0, 0, 0, 1]
@@ -262,7 +254,7 @@ theorem ns_conj_uni [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
     k * swapGL F * k⁻¹ = swapGL F * diagGL a a⁻¹ := by
   have h2 : (2 : F) ≠ 0 := by
     have hF' : Nat.card F = p ^ (2 * f) := by rw [hF, ← pow_mul, mul_comm]
-    exact CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow (Fact.out : p.Prime) hp2 hF'
+    exact two_ne_zero_of_card_eq (Fact.out : p.Prime) hp2 hF'
   have hσ : ∀ x, unitaryInvolution F p f x = x ^ (p ^ f) := unitaryInvolution_apply F p f
   have hnorm := norm_det_uni (σ := unitaryInvolution F p f) ha
   have hd : ((Matrix.GeneralLinearGroup.det a : Fˣ) : F) = (a : Matrix (Fin 2) (Fin 2) F).det :=

@@ -36,7 +36,7 @@ theorem inducesInnerMod_of_catD4_of_ne_three {G : Type} [Group G] [Finite G] {p 
   have hp2 : p ≠ 2 := hS.odd
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hpow : MI.indAut p J b hS.b_norm ^ p = 1 :=
-    CFSG.LocalAnalysis.GLTheoremA.K155X.l154_indAut_pow_eq_one hS.b_norm hbp
+    FP.indAut_pow_eq_one hS.b_norm hbp
   refine (MI.indAut_mem_inner_iff hp hS.pcomp hS.b_norm).1 ?_
   obtain ⟨i, hi, ⟨e⟩⟩ := hCatJ
   rcases i with _ | _ | ⟨d', hv⟩ | _
@@ -45,7 +45,7 @@ theorem inducesInnerMod_of_catD4_of_ne_three {G : Type} [Group G] [Finite G] {p 
   · obtain ⟨q, rfl, -⟩ := hi
     let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
     have : Finite F :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.D 4 q, hv⟩
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.D 4 q, hv⟩
     let θ : PSimple p J ≃* adjointGroup Tag.D4 F :=
       e.trans ((CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid
           4 q hv).trans

@@ -36,7 +36,7 @@ theorem exists_radical_complement [Finite E] (h2 : ∀ c, θ c = 1 → c ^ 2 = 1
       (∀ {B : Matrix (Fin r) (Fin r) K}, IsHerm h B → ∃ y ∈ M₀, IsN θ B y) ∧
       ∀ (A : SpecialLinearGroup (Fin r) K) (u : E), θ u = leviHom h r A →
         ∀ y ∈ M₀, u * y * u⁻¹ ∈ M₀ := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have hr1 : 1 ≤ r := by omega
   have hpg : IsPGroup 2 θ.ker := fun c => ⟨1, Subtype.ext (by
     rw [Subgroup.coe_pow, pow_one, OneMemClass.coe_one]
@@ -182,7 +182,7 @@ theorem exists_radical_complement [Finite E] (h2 : ∀ c, θ c = 1 → c ^ 2 = 1
 include hθ hC in
 theorem ker_eq_bot_of_sq [Finite E] [Group.IsPerfect E] (hsq : ∀ c, θ c = 1 → c ^ 2 = 1)
     (hr : 4 ≤ r) : θ.ker = ⊥ := by
-  have hK := card_eq_four h
+  have hK := UnitarySixFieldTwoAut.natCard_eq_four h
   have := h.finite
   have hr1 : 1 ≤ r := by omega
   have h2 : IsPGroup 2 θ.ker := fun c => ⟨1, Subtype.ext (by

@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2214h
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ThreeCovers
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.Quasithin.EmptyFaithful.S146D1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -57,7 +59,7 @@ theorem uc22r3h_not_three_dvd_card {D : Data G} {Ch : Choice2011 G} (h82 : F08.R
   obtain ⟨hcomm, hLK, -, -, -, -, hXc⟩ := u4x_bar_structure hL hK hne hset (Or.inl hL2)
   have hcY : ∀ x ∈ barImage D.M L ⊔ barImage D.M K, ∀ y ∈ barImage D.M L', x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := u4x_mem_sup hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hcomm hx
     have e1 := uc22p22l_barImage_commute hL hL' h₁.symm a ha y hy
     have e2 := uc22p22l_barImage_commute hK hL' h₂.symm b hb y hy
     rw [mul_assoc, e2, ← mul_assoc, e1, mul_assoc]
@@ -71,8 +73,8 @@ theorem uc22r3h_not_three_dvd_card {D : Data G} {Ch : Choice2011 G} (h82 : F08.R
   have hL'r : 2 ≤ CFSG.Open.pRank 3 (barImage D.M L') := by
     rw [PartTwo.s13_pRank_barImage Nat.prime_three hp2 (PartTwo.s13_le_of_mem_calC hL')]
     omega
-  have s1 := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three hcomm hLK
-  have s2 := CFSG.Quasithin.pRank_add_le_pRank_sup Nat.prime_three hcY hXY
+  have s1 := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcomm hLK
+  have s2 := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hcY hXY
   have s3 := CFSG.SectionRank.pRank_mono hp3
     (le_top : barImage D.M L ⊔ barImage D.M K ⊔ barImage D.M L' ≤ ⊤)
   rw [pRank_bar2_eq_of_odd Nat.prime_three hp2] at s3

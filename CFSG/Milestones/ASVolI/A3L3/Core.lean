@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.A3L3.Lin
 public import CFSG.Milestones.ASVolI.A3L3.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -198,7 +199,7 @@ theorem lift_unique {g₁ g₂ : ↥M.Γ} {m : ℕ} (hm3 : Nat.Coprime m 3)
   have hμm : μ ^ m = 1 := by
     have h2 : (g₁ : GL (Fin 3) F) ^ m = (Matrix.GeneralLinearGroup.scalar (Fin 3) μ) ^ m *
         (g₂ : GL (Fin 3) F) ^ m := by
-      rw [hg, Commute.mul_pow (burnsideA315y_scalar_comm μ (g₂ : GL (Fin 3) F))]
+      rw [hg, Commute.mul_pow (km4_scalar_comm μ (g₂ : GL (Fin 3) F))]
     have hp₁' : (g₁ : GL (Fin 3) F) ^ m = 1 := by
       rw [← Subgroup.coe_pow, hp₁, Subgroup.coe_one]
     have hp₂' : (g₂ : GL (Fin 3) F) ^ m = 1 := by
@@ -252,12 +253,6 @@ theorem exists_lift {x : X} (hx : x ∈ M.L) {m : ℕ} (hm3 : Nat.Coprime m 3) (
     rw [hcomm.mul_pow, e1, ← map_pow, ← map_pow, ← map_mul, hμj, map_one]
   · rw [map_mul, map_pow, hc, one_pow, mul_one]
 
-theorem trace_conj' (g h : GL (Fin 3) F) :
-    trace (((g * h * g⁻¹ : GL (Fin 3) F)) : Matrix (Fin 3) (Fin 3) F) =
-      trace (h : Matrix (Fin 3) (Fin 3) F) := by
-  rw [Units.val_mul, Units.val_mul]
-  exact Matrix.trace_units_conj g (h : Matrix (Fin 3) (Fin 3) F)
-
 theorem trace_zh : trace ((M.zh : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = -1 := by
   rw [M.zh_val, coe_negDiag3, Matrix.trace_diagonal, Fin.sum_univ_three]
   simp
@@ -289,12 +284,12 @@ theorem z_mem_S : M.z ∈ M.S := ⟨M.zh, M.zh_mem, rfl⟩
 theorem z_sq : M.z * M.z = 1 := by
   have h : M.zh * M.zh = 1 := by
     apply Subtype.ext
-    rw [Subgroup.coe_mul, M.zh_val, Subgroup.coe_one, burnsideA315y_negDiag3_sq]
+    rw [Subgroup.coe_mul, M.zh_val, Subgroup.coe_one, Quasithin.H13.negDiag3_mul_self_L3core]
   rw [z, ← map_mul, h, map_one]
 
 theorem zh_sq : M.zh * M.zh = 1 := by
   apply Subtype.ext
-  rw [Subgroup.coe_mul, M.zh_val, Subgroup.coe_one, burnsideA315y_negDiag3_sq]
+  rw [Subgroup.coe_mul, M.zh_val, Subgroup.coe_one, Quasithin.H13.negDiag3_mul_self_L3core]
 
 theorem det_zh : ((M.zh : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 1 := by
   rw [M.zh_val]; exact burnsideA315y_det_negDiag3
@@ -650,7 +645,7 @@ theorem caseI [Finite F] [Finite X] {B R : Subgroup X} (hBc : B ≤ M.c.range)
   set th : ↥M.Γ := bh * M.zh * bh⁻¹ with hth
   have hcth : M.c th = z' := by rw [hth, map_mul, map_mul, map_inv]; rfl
   have htr : trace ((th : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) ≠ 0 := by
-    rw [hth, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, trace_conj']
+    rw [hth, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, trace_conj_gl]
     exact M.trace_zh_ne
   have h_az : (ah : GL (Fin 3) F) * M.zh = M.zh * ah := M.commute_of_trace haz M.trace_zh_ne
   have h_at : (ah : GL (Fin 3) F) * th = th * ah := by
@@ -1264,7 +1259,7 @@ theorem split [Finite F]
   set σ : ↥M.Γ := ⟨_, hΓscal g hgz μ rfl⟩ with hσ
   have hcσ : M.c σ = 1 := (M.ker_c σ).mpr ⟨μ, rfl⟩
   have hσc : ∀ h : GL (Fin 3) F, (σ : GL (Fin 3) F) * h = h * σ := fun h =>
-    burnsideA315y_scalar_comm μ h
+    km4_scalar_comm μ h
   set g₁ : ↥M.Γ := σ⁻¹ * g with hg₁
   have hcg₁ : M.c g₁ = M.c g := by rw [hg₁, map_mul, map_inv, hcσ, inv_one, one_mul]
   have hg₁z : (g₁ : GL (Fin 3) F) * negDiag3 F = negDiag3 F * g₁ := by

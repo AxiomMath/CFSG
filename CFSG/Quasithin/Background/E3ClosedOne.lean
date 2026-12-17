@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.E2Basic
 import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.E1Amb
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,12 +15,6 @@ namespace E3
 
 open CFSG.Open CFSG.GroupTheory CFSG.OrderReductions.FrattiniAutomorphisms
 open scoped commutatorElement
-
-theorem eq_one_of_pow_eq_one_of_coprime {M : Type*} [Group M] {x : M} {a b : ℕ}
-    (hab : Nat.Coprime a b) (ha : x ^ a = 1) (hb : x ^ b = 1) : x = 1 := by
-  have h1 : orderOf x ∣ a := orderOf_dvd_of_pow_eq_one ha
-  have h2 : orderOf x ∣ b := orderOf_dvd_of_pow_eq_one hb
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hab h1 h2)
 
 section Core
 
@@ -178,7 +174,7 @@ theorem eOne_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hO2 : CFSG.Open.pCor
     refine hker2 _ hx k ?_
     rw [← pow_mul, mul_comm, pow_mul]
     exact hc'
-  exact E1.mem_of_pow_mem_of_coprime (hcop2p k c) hk (by rw [hx1]; exact P.one_mem)
+  exact mem_of_pow_mem_of_pow_mem (hcop2p k c) hk (by rw [hx1]; exact P.one_mem)
 
 theorem eOne_closed {B : Subgroup Q} (hE : E1.EOne Q B) {N : Subgroup Q} [N.Normal]
     (hNB : IsPGroup 2 ↥⁅B, N⁆) :

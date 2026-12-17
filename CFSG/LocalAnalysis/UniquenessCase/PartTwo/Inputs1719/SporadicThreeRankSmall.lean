@@ -6,6 +6,7 @@ public import CFSG.ClassicalGroups.SpecialLinear.ComponentCartanRank
 public import CFSG.GroupTheory.CentralQuotientPRank
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

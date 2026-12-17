@@ -21,7 +21,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.MF15Sq
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
 public import CFSG.LieType.SeitzGeneration.OrthExLift
@@ -31,7 +30,6 @@ public import CFSG.LieType.SeitzGeneration.UnitaryNonsplit
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
@@ -47,12 +45,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -62,6 +57,18 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -343,7 +350,7 @@ theorem exists_frame_span_eq_of_aniso [Finite K] [FiniteDimensional K V] {P P' :
     (horth : ∀ x ∈ P, ∀ y ∈ P', polar Q x y = 0) : ∃ Fr : Frame Q, Fr.span = P ⊔ P' := by
   classical
   have hU : PolarNondegOn Q (P ⊔ P') :=
-    CFSG.ClassicalInvolution.ModelFacts.Orth15.polarNondegOn_sup hP hP' horth
+    ClassicalInvolution.Balance.StrongBalance.Orth.polarNondegOn_sup hP hP' horth
   have hdisj : Disjoint P P' := by
     rw [Submodule.disjoint_def]
     intro x hxP hxP'
@@ -491,7 +498,7 @@ theorem polarNondegOn_iSup_fin [FiniteDimensional K V] : ∀ {m : ℕ} (S : Fin 
     have hlast : ∀ x ∈ ⨆ i : Fin m, S i.castSucc, ∀ y ∈ S (Fin.last m), polar Q x y = 0 :=
       orth_iSup_left _ _ (fun i x hx y hy => horth _ _ (Fin.castSucc_lt_last i).ne x hx y hy)
     rw [h1]
-    refine ⟨CFSG.ClassicalInvolution.ModelFacts.Orth15.polarNondegOn_sup hreg' (hreg _) hlast, ?_⟩
+    refine ⟨ClassicalInvolution.Balance.StrongBalance.Orth.polarNondegOn_sup hreg' (hreg _) hlast, ?_⟩
     have hdisj : (⨆ i : Fin m, S i.castSucc) ⊓ S (Fin.last m) = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hxA, hxB⟩
@@ -841,11 +848,6 @@ section SpinFrame
 
 variable {K : Type} [Field K]
 
-theorem toFrame_not' {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} {m : ℕ}
-    (F₀ : HypFrame Q m) {i j : Fin m} (hij : i ≠ j) (s t : Bool) :
-    F₀.toFrame hij s (!t) = (F₀.toFrame hij s t).swap := by
-  cases t <;> rfl
-
 theorem ne_of_pairing {k n : ℕ} (ι : Fin k × Bool ≃ Fin n) (a : Fin k) :
     ι (a, false) ≠ ι (a, true) := fun h => by simpa using ι.injective h
 
@@ -871,18 +873,6 @@ end SpinFrame
 section SpinMain
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem card_map_of_disjoint_ker {A B : Type*} [Group A] [Group B] (φ : A →* B)
-    {E : Subgroup A} (h : Disjoint E φ.ker) : Nat.card (E.map φ) = Nat.card E := by
-  have hinj : Function.Injective (φ.comp E.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have hx' : (x : A) ∈ φ.ker := hx
-    exact Subtype.ext (Subgroup.disjoint_def.mp h x.2 hx')
-  have hrange : (φ.comp E.subtype).range = E.map φ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
 omit [Finite K] in
 theorem map_span_pair {V : Type} [AddCommGroup V] [Module K V] (f : V →ₗ[K] V) (a b : V) :
@@ -948,7 +938,7 @@ theorem exists_spin_conj_of_goodPlanes (hodd : Odd (Nat.card K)) {n : ℕ} (hn :
             (g : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K))) := by rw [hmapP]
         _ = _ := by
           rw [hPdef, map_span_pair, map_span_pair]
-          simp only [LinearEquiv.coe_coe]
+          simp only [LinearEquiv.coe_toLinearMap]
           rw [← hxv j₀ true, ← hxv j₀ false]
     · have hfix : ∀ s, h (v j s) = v j s := by
         intro s
@@ -961,7 +951,7 @@ theorem exists_spin_conj_of_goodPlanes (hodd : Odd (Nat.card K)) {n : ℕ} (hn :
       have hgv : ∀ s, g (v j s) = (plusFrame n K hn).vec j s := fun s => by
         rw [hg, hxv j s, hfix s]
       rw [map_span_pair]
-      simp only [LinearEquiv.coe_coe, hgv]
+      simp only [LinearEquiv.coe_toLinearMap, hgv]
   have hFrspan : ∀ a, (Fr a).span =
       Submodule.span K {v (ι (a, false)) true, v (ι (a, false)) false} ⊔
         Submodule.span K {v (ι (a, true)) true, v (ι (a, true)) false} := by

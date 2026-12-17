@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeReturnedFrame
 public import CFSG.LocalAnalysis.StandardType.GGLangRatCompTorusLift
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CommonFactor
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleSplit
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,9 +24,6 @@ private theorem rckFix_pinnedX_mem_rootSpan {τ : Tag} {R : Type} [CommRing R]
   exact Subgroup.mem_iSup_of_mem γ
     (Subgroup.mem_iSup_of_mem hγ (mem_rootSubgroup.mpr ⟨c, rfl⟩))
 
-private theorem rckFix_conj_apply {G : Type} [Group G] (z x : G) :
-    (MulAut.conj z).toMonoidHom x = z * x * z⁻¹ := rfl
-
 private theorem rckFix_mem_conj_rootSubgroup {τ : Tag} {R : Type} [Field R]
     (z : ModGL τ R) (γ : Fin τ.rank → ℤ) (x : ModGL τ R) :
     x ∈ (rootSubgroup τ R γ).map (MulAut.conj z).toMonoidHom ↔
@@ -34,10 +33,10 @@ private theorem rckFix_mem_conj_rootSubgroup {τ : Tag} {R : Type} [Field R]
   · rintro ⟨u, hu, rfl⟩
     rw [mem_rootSubgroup] at hu
     obtain ⟨c, rfl⟩ := hu
-    exact ⟨c, by rw [rckFix_conj_apply]⟩
+    exact ⟨c, by rw [conj_hom_apply]⟩
   · rintro ⟨c, hc⟩
     exact ⟨pinnedX τ R γ c, mem_rootSubgroup.mpr ⟨c, rfl⟩,
-      by rw [rckFix_conj_apply]; exact hc⟩
+      by rw [conj_hom_apply]; exact hc⟩
 
 private theorem rckFix_mem_conj_baseChange {τ : Tag} (σ : GGL ≃+* GGL)
     (z : ModGL τ GGL) (γ : Fin τ.rank → ℤ) (x : ModGL τ GGL) :
@@ -51,12 +50,12 @@ private theorem rckFix_mem_conj_baseChange {τ : Tag} (σ : GGL ≃+* GGL)
     obtain ⟨v, hv, rfl⟩ := hu
     rw [mem_rootSubgroup] at hv
     obtain ⟨c, rfl⟩ := hv
-    exact ⟨c, by rw [baseChangeGL_pinnedX, rckFix_conj_apply, Subfield.subtype_apply]⟩
+    exact ⟨c, by rw [baseChangeGL_pinnedX, conj_hom_apply, Subfield.subtype_apply]⟩
   · rintro ⟨c, hc⟩
     refine ⟨baseChangeGL (fixSubfield σ).subtype (pinnedX τ ↥(fixSubfield σ) γ c), ?_, ?_⟩
     · exact Subgroup.mem_map.mpr ⟨pinnedX τ ↥(fixSubfield σ) γ c,
         mem_rootSubgroup.mpr ⟨c, rfl⟩, rfl⟩
-    · rw [rckFix_conj_apply, baseChangeGL_pinnedX, Subfield.subtype_apply]; exact hc
+    · rw [conj_hom_apply, baseChangeGL_pinnedX, Subfield.subtype_apply]; exact hc
 
 private theorem rckFix_step_conj
     {τ : Tag} {p₀ : ℕ} (S : LangSetup τ GGL p₀) (σ : GGL ≃+* GGL)
@@ -119,22 +118,13 @@ private theorem rckFix_fixed_eq_baseChange
       exact pinnedX_injective τ GGL γ (mul_left_cancel (mul_right_cancel h1))
     exact ⟨⟨c, hc⟩, rfl⟩
 
-private theorem rckFix_map_conj_mul {G : Type} [Group G] (K : Subgroup G) (a b : G) :
-    K.map (MulAut.conj (a * b)).toMonoidHom =
-      (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, rckFix_conj_apply]
-  group
-
 private theorem rckFix_step_conj_eq
     {τ : Tag} {L : Type} [Field L] (D : LangDatum τ L)
     {r : ModGL τ L} (hr : D.step r = r) :
     D.step.comp (MulAut.conj r).toMonoidHom =
       (MulAut.conj r).toMonoidHom.comp D.step := by
   ext x
-  simp only [MonoidHom.comp_apply, rckFix_conj_apply]
+  simp only [MonoidHom.comp_apply, CFSG.conj_hom_apply]
   rw [map_mul, map_mul, map_inv, hr]
 
 private theorem rckFix_step_conj_apply
@@ -181,7 +171,7 @@ private theorem rckFix_inf_fix_map_conj
     refine ⟨hv, ?_⟩
     have hxfix' : D.step (r * v * r⁻¹) = r * v * r⁻¹ := by
       have h : D.step ((MulAut.conj r).toMonoidHom v) = (MulAut.conj r).toMonoidHom v := hxfix
-      rw [rckFix_conj_apply] at h
+      rw [conj_hom_apply] at h
       exact h
     have h1 : r * D.step v * r⁻¹ = r * v * r⁻¹ := by
       rw [← rckFix_step_conj_apply D hr v]
@@ -250,13 +240,13 @@ theorem rckPair_assemble
   have hconjφ : φ.comp (MulAut.conj u).toMonoidHom =
       (MulAut.conj (φ u)).toMonoidHom.comp φ := by
     ext x
-    simp only [MonoidHom.comp_apply, rckFix_conj_apply, map_mul, map_inv]
+    simp only [MonoidHom.comp_apply, CFSG.conj_hom_apply, map_mul, map_inv]
   refine ⟨φ u * z, mul_mem (hφH (MonoidHom.mem_range.mpr ⟨u, rfl⟩)) hz0, ?_, ?_, ?_, ?_⟩
-  · rw [rckFix_map_conj_mul (rootSubgroup τ GGL γ) (φ u) z]
+  · rw [conj_map_mul (rootSubgroup τ GGL γ) (φ u) z]
     exact rckFix_stable_map_conj (r := φ u) S.D hφu_fix _ hstabγ
-  · rw [rckFix_map_conj_mul (rootSubgroup τ GGL (-γ)) (φ u) z]
+  · rw [conj_map_mul (rootSubgroup τ GGL (-γ)) (φ u) z]
     exact rckFix_stable_map_conj (r := φ u) S.D hφu_fix _ hstabγ'
-  · rw [rckFix_map_conj_mul (rootSubgroup τ GGL γ) (φ u) z]
+  · rw [conj_map_mul (rootSubgroup τ GGL γ) (φ u) z]
     calc (X β).map φ
         = ((X α).map (MulAut.conj u).toMonoidHom).map φ := by rw [← hu]
       _ = (X α).map (φ.comp (MulAut.conj u).toMonoidHom) :=
@@ -270,7 +260,7 @@ theorem rckPair_assemble
       _ = (((rootSubgroup τ GGL γ).map (MulAut.conj z).toMonoidHom).map
               (MulAut.conj (φ u)).toMonoidHom) ⊓ S.D.step.eqLocus (MonoidHom.id _) :=
             rckFix_inf_fix_map_conj (r := φ u) S.D hφu_fix _
-  · rw [rckFix_map_conj_mul (rootSubgroup τ GGL (-γ)) (φ u) z]
+  · rw [conj_map_mul (rootSubgroup τ GGL (-γ)) (φ u) z]
     calc (X (-β)).map φ
         = ((X (-α)).map (MulAut.conj u).toMonoidHom).map φ := by rw [← hu']
       _ = (X (-α)).map (φ.comp (MulAut.conj u).toMonoidHom) :=

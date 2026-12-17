@@ -50,9 +50,4 @@ theorem isDoubleCoverOfAlt_of_ker {K : Type} [Group K] {n : ℕ} (hn : 5 ≤ n)
   · rw [hcenter]
     exact hk2
 
-theorem natCard_alternatingGroup_fin {k : ℕ} (hk : 2 ≤ k) :
-    Nat.card (alternatingGroup (Fin k)) = k.factorial / 2 := by
-  have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.2 hk
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 end CFSG.OddStandard.Solomon75

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.MRowExistence
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -52,7 +53,7 @@ theorem central_eq_of_hsCover {L K : Subgroup G} {u : G} (huL : u ∈ L) (hu2 : 
     rw [Subgroup.mem_center_iff]
     intro y
     exact Subtype.ext (Subtype.ext (hc _ (mem_subgroupOf.1 y.2)).symm)
-  rcases eq_one_or_eq_of_card_eq_two hcov.card_center hx1 ⟨⟨⟨c, hcC⟩, hcE⟩, hcen⟩ with h | h
+  rcases two_elems_of_card_two hcov.card_center hx1 ⟨⟨⟨c, hcC⟩, hcE⟩, hcen⟩ with h | h
   · left
     exact congrArg (fun w : ↥(center ↥E) => (((w : ↥E) : ↥Cu) : G)) h
   · right

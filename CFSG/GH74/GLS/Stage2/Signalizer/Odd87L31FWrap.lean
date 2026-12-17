@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31F
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Red
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
-
-theorem l31f_exists_involution {G : Type} [Group G] [Finite G] {R : Subgroup G}
-    (hR : IsPGroup 2 ↥R) (hR1 : R ≠ ⊥) : ∃ s ∈ R, orderOf s = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hR1
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp hR) u
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    exact hu1 (orderOf_eq_one_iff.mp (by simpa using hj))
-  have h2dvd : 2 ∣ orderOf u := by rw [hj]; exact dvd_pow_self 2 hj0
-  refine ⟨((u ^ (orderOf u / 2) : ↥R) : G), (u ^ (orderOf u / 2)).2, ?_⟩
-  rw [Subgroup.orderOf_coe]
-  exact orderOf_pow_orderOf_div (orderOf_pos u).ne' h2dvd
 
 theorem l31f_isSection_hat {G : Type} [Group G] [Finite G] {H J R : Subgroup G}
     (hJ : IsPCompIn 2 H J)
@@ -57,7 +45,7 @@ theorem l31f_of_pcomp (hInv : InvSec)
     NativeSporadic.IsSporadic (Hat J) .M11 ∧ IsDoubleCoverOfAlt (CentralizerBar z) 11 := by
   intro hf
   obtain ⟨hRpg, -⟩ := l31_reduce hJ hR
-  obtain ⟨s, hsR, hs2⟩ := l31f_exists_involution hRpg hR1
+  obtain ⟨s, hsR, hs2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hRpg hR1
   exact l31_f_core hInv hctx hs2 (TwoThin.isQuasisimple_hat hJ) (l31f_isSection_hat hJ hR hsR) hf
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

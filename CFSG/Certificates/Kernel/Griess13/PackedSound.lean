@@ -5,6 +5,7 @@ public import CFSG.Monster.GMS.Griess13.DataPacked
 public import CFSG.Certificates.Kernel.Co1BWordSound
 public import CFSG.Certificates.Kernel.Co1BSound
 import CFSG.Certificates.Kernel.Co1BInvSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.KC.Loop CFSG.KC.Co1B CFSG.KC.Co1F2 CFSG.Monster.GMS.Griess13.Co1Data
 @[expose] noncomputable def toPR (a : Nat) : PR := ⟨unpackR 24 a, unpackR 24 (sP a)⟩
 
 theorem strictT_eq {α : Type} (y : Nat) (k : Nat → α) : strictT y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
   cases y <;> rfl
 
 set_option exponentiation.threshold 2048
@@ -57,10 +55,10 @@ theorem unpackR_sP_pk (x y : Nat) : unpackR 24 (sP (pk x y)) = unpackR 24 y := b
   exact unpackR_congr (Nat.mod_mod _ _)
 
 theorem toPR_mul (a b : Nat) : (toPR a).mul (toPR b) = toPR (mulP a b) := by
-  simp only [toPR, PR.mul, mulP, strictN_eq', unpackR_pk, unpackR_sP_pk, mulWK_unpack]
+  simp only [toPR, PR.mul, mulP, CFSG.KC.F2W.strictN_eq, unpackR_pk, unpackR_sP_pk, mulWK_unpack]
 
 theorem toPR_inv (a : Nat) : (toPR a).inv = toPR (invP a) := by
-  simp only [toPR, PR.inv, invP, strictN_eq', unpackR_pk, unpackR_sP_pk]
+  simp only [toPR, PR.inv, invP, CFSG.KC.F2W.strictN_eq, unpackR_pk, unpackR_sP_pk]
 
 theorem toPR_one : PR.one = toPR oneP := by
   have h : idRows 24 = unpackR 24 oneK := CFSG.KC.F2W.unpackR_idF.symm
@@ -79,7 +77,7 @@ theorem toPR_zpow (a : Nat) (e : Int) : (toPR a).zpow e = toPR (zpowP a e) := by
   · rw [toPR_inv, toPR_pow]
 
 theorem toPR_conj (a b : Nat) : (toPR a).conj (toPR b) = toPR (conjP a b) := by
-  rw [PR.conj, toPR_mul, toPR_inv, toPR_mul, conjP, strictN_eq']
+  rw [PR.conj, toPR_mul, toPR_inv, toPR_mul, conjP, CFSG.KC.F2W.strictN_eq]
 
 theorem toPR_eq (a b : Nat) : PR.eq (toPR a) (toPR b) = eqP a b := by
   have h576 : Nat.shiftLeft 1 576 = 2 ^ (24 * 24) := by
@@ -114,7 +112,7 @@ theorem foldl_word (gens : List Nat) :
   | l :: w, acc => by
     rw [List.foldl_cons, toPR_letter, toPR_mul, foldl_word gens w]
     change _ = toPR (strictN (mulP acc (letterP gens l)) (wordFrom gens w))
-    rw [strictN_eq']
+    rw [CFSG.KC.F2W.strictN_eq]
 
 theorem toPR_word (gens : List Nat) (w : List Int) :
     wordPR (gens.map toPR) w = toPR (wordP gens w) := by

@@ -81,13 +81,6 @@ theorem localDeltaIn_eq_bot_of_outer {M : Type*} [Group M] [Finite M] (J H D : S
     exact (commutatorElement_eq_one_iff_mul_comm.1 h1).symm
   · exact (Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard N hyN) hcop)
 
-theorem innerAut_normal' (K : Type*) [Group K] : (innerAut K).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨a, rfl⟩ := hn
-  refine ⟨g a, ?_⟩
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem isLocallyBalancedAbs_three_two_of_outer {K : Type*} [Group K] [Finite K]
     (h : ∀ D : Subgroup (MulAut K), IsElemAbelian 3 D → Nat.card D = 9 →
       ∃ f ∈ D, f ≠ 1 ∧
@@ -97,7 +90,7 @@ theorem isLocallyBalancedAbs_three_two_of_outer {K : Type*} [Group K] [Finite K]
             Set (MulAut K)), Nat.Coprime 3 (orderOf y) → y = 1) :
     IsLocallyBalancedAbs 3 2 K := by
   intro D hD hcard H hH _
-  have := innerAut_normal' K
+  have := LocalAnalysis.GLTheoremB.MovingAround.Inputs27.innerAut_normal_local K
   obtain ⟨f, hfD, hf1, hi, hii⟩ := h D hD (by rw [hcard]; norm_num)
   exact localDeltaIn_eq_bot_of_outer (innerAut K) H D hH hfD hf1 hi hii
 

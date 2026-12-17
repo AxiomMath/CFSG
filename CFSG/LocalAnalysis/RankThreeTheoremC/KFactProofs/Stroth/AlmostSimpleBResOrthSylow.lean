@@ -153,8 +153,8 @@ theorem exists_pair_of_sylowIso (hp : p.Prime) (hp2 : p ≠ 2) {F : Type} [Field
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (hc.zpow_left k).eq
   have hW : IsPGroup p (Subgroup.zpowers y₁ ⊔ Subgroup.zpowers y₂ : Subgroup (StatedSp n' F)) :=
-    IsPGroup.to_sup_of_normal_left' (CFSG.Open.isElemAbelian_zpowers h1).isPGroup
-      (CFSG.Open.isElemAbelian_zpowers h2).isPGroup hnorm
+    IsPGroup.to_sup_of_normal_left' (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h1).isPGroup
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h2).isPGroup hnorm
   obtain ⟨P', hP'⟩ := hW.exists_le_sylow
   have hy1 : y₁ ∈ (P' : Subgroup (StatedSp n' F)) :=
     hP' (Subgroup.mem_sup_left (Subgroup.mem_zpowers y₁))

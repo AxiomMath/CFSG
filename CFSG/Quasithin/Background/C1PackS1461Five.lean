@@ -63,7 +63,7 @@ theorem oTwoPIn_le_centralizer (S : Setting146 G T M) {H : Subgroup G} (hH : IsH
   have hTH : T ≤ H := hH.1.1
   have hHchar : CharTwo H := charTwo_of_inH' hyp.qtke hyp.sylow hH.1
   have hQT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
   obtain ⟨hYH, hQY, hHY, hY2⟩ := oTwoPIn_props H hp
   have hQH : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
   set Q := pCoreOf 2 H with hQ
@@ -137,7 +137,7 @@ theorem oTwoPIn_le_centralizer (S : Setting146 G T M) {H : Subgroup G} (hH : IsH
     Subtype.ext (((hmemW w).mp w.2).2.2)
   let ρ : ↥Yp →* MulAut ↥W := (conjAct W).comp (Subgroup.inclusion hYW)
   have hρ : ∀ (y : ↥Yp) (w : ↥W), ((ρ y w : ↥W) : G) = (y : G) * w * (y : G)⁻¹ := fun y w =>
-    A1b.conjAct_coe W (Subgroup.inclusion hYW y) w
+    AutOn.coe_conjAct_apply W (Subgroup.inclusion hYW y) w
   have hQnorm : (Q.subgroupOf Yp).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQY).mpr (hYH.trans hQH)
   have hQker : Q.subgroupOf Yp ≤ ρ.ker := by

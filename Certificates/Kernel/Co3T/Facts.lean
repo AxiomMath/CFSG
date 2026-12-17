@@ -18,8 +18,10 @@ import CFSG.Certificates.Kernel.Spor.BfsReplay
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Core
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Certificates.Kernel.Sporadic.Co3.C
 
 public section
 
@@ -36,16 +38,6 @@ open CFSG.Monster.B.Co2 (allLt_iff)
 
 theorem hw : szOK 276 9 = true := by quickRfl
 
-theorem bq {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem bqf {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, bq]
-
-theorem and3 {a b c : Bool} (h : (a && b && c) = true) : a = true ∧ b = true ∧ c = true := by
-  simp only [Bool.and_eq_true] at h
-  exact ⟨h.1.1, h.1.2, h.2⟩
-
 theorem perm_eq {k : Nat} (hk : k < 36) : perm k = unpack 276 9 (TT.L k) := by
   unfold perm
   rw [TT.eq]
@@ -58,20 +50,18 @@ theorem sAll_spec {G : Nat} (h : sAll G = true) :
     Nat.beq (Nat.shiftRight G (276 * 9)) 0 = true ∧
       allN 276 (fun t => Nat.blt (pg 9 (mask 9) G t) 276) = true ∧
       siftK 276 9 (mask 9) (276 * 9) (pidn 276 9) Co3C.LR Co3C.TRI Co3C.BP 7 0 G = true :=
-  and3 h
+  KernelCo3Pair.and3 h
 
 theorem inP_of {G : Nat} (h : sAll G = true) : inP (levels ()) (unpack 276 9 G) = true :=
   siftA_of Co3C.binds Co3C.perm Co3C.hl (sAll_spec h)
 
 theorem keys_eq : keys = co3ChainBaseArr.toList := by decide +kernel
 
-theorem hkeys : ∀ p ∈ co3ChainBaseArr.toList, p < 276 := by decide +kernel
-
 theorem eQ : Nat.beq EQ.ng 4 = true ∧ Nat.beq EQ.N 2187 = true ∧
-    allN 4 (fun k => Nat.beq (EQ.G k) (TT.L k)) = true := and3 kEQ
+    allN 4 (fun k => Nat.beq (EQ.G k) (TT.L k)) = true := KernelCo3Pair.and3 kEQ
 
 theorem eC : Nat.beq EC.ng 3 = true ∧ Nat.beq EC.N 4536 = true ∧
-    allN 3 (fun k => Nat.beq (EC.G k) (TT.L (9 + k))) = true := and3 kEC
+    allN 3 (fun k => Nat.beq (EC.G k) (TT.L (9 + k))) = true := KernelCo3Pair.and3 kEC
 
 theorem bindQ : BindA 276 9 (qGens ()) EQ.ng EQ.G := by
   rw [Nat.eq_of_beq_eq_true eQ.1]
@@ -106,14 +96,14 @@ theorem enumQ : enumOK 276 (qGens ()) co3ChainBaseArr.toList
     (enumBfs 276 (qGens ()) co3ChainBaseArr.toList 2200).pts.size = EQ.N ∧
     ∀ i < EQ.N, (enumBfs 276 (qGens ()) co3ChainBaseArr.toList 2200).pts[i]! =
       unpack 276 9 (EQ.T i) :=
-  enum_of bindQ pQG EQ.ok hkeys EQ.keys (by rw [Nat.eq_of_beq_eq_true eQ.2.1]; norm_num)
+  enum_of bindQ pQG EQ.ok KernelCo3Tw.base_lt EQ.keys (by rw [Nat.eq_of_beq_eq_true eQ.2.1]; norm_num)
 
 theorem enumC : enumOK 276 (cGens ()) co3ChainBaseArr.toList
       (enumBfs 276 (cGens ()) co3ChainBaseArr.toList 4600) = true ∧
     (enumBfs 276 (cGens ()) co3ChainBaseArr.toList 4600).pts.size = EC.N ∧
     ∀ i < EC.N, (enumBfs 276 (cGens ()) co3ChainBaseArr.toList 4600).pts[i]! =
       unpack 276 9 (EC.T i) :=
-  enum_of bindC pCG EC.ok hkeys kECkeys (by rw [Nat.eq_of_beq_eq_true eC.2.1]; norm_num)
+  enum_of bindC pCG EC.ok KernelCo3Tw.base_lt kECkeys (by rw [Nat.eq_of_beq_eq_true eC.2.1]; norm_num)
 
 theorem nQ : EQ.N = 2187 := Nat.eq_of_beq_eq_true eQ.2.1
 theorem nC : EC.N = 4536 := Nat.eq_of_beq_eq_true eC.2.1
@@ -162,19 +152,19 @@ theorem pu {p : Nat} (hp : permB 276 9 p = true) (e : Nat) :
     powArr 276 (unpack 276 9 p) e = unpack 276 9 (pw 276 9 p e) := pow_unpack' hw hp e
 
 theorem pcm {p q : Nat} (hp : permB 276 9 p = true) (hq : permB 276 9 q = true) :
-    permB 276 9 (cm 276 9 p q) = true := permB_pcomp hw hp hq
+    permB 276 9 (cm 276 9 p q) = true := CFSG.KC.Wit3.permB_mul hw hp hq
 
 theorem ppw {p : Nat} (hp : permB 276 9 p = true) (e : Nat) : permB 276 9 (pw 276 9 p e) = true :=
   permB_ppow hw hp e
 
 theorem pcj {p q : Nat} (hp : permB 276 9 p = true) (hq : permB 276 9 q = true) :
-    permB 276 9 (cj 276 9 p q) = true := pcm hp (pcm hq (permB_pinvS hw hp))
+    permB 276 9 (cj 276 9 p q) = true := pcm hp (pcm hq (CFSG.KC.Wit3.permB_inv hw hp))
 
 theorem eqU {p q : Nat} (hp : permB 276 9 p = true) (hq : permB 276 9 q = true) :
     eqA 276 (unpack 276 9 p) (unpack 276 9 q) = Nat.beq p q := eqA_unpack' hw hp hq
 
 theorem getU {p i : Nat} (hi : i < 276) : (unpack 276 9 p)[i]! = pg 9 (mask 9) p i :=
-  Orb.unpack_get hi
+  SporSch.unpack_getT hi
 
 theorem kD4 : ((allN 5 (fun i => permB 276 9 (TT.L (4 + i)) &&
       Nat.beq (pw 276 9 (TT.L (4 + i)) 3) (pidn 276 9)) = true ∧
@@ -226,7 +216,7 @@ theorem dCheck_eq : dCheck () = true := by
   unfold dCheck
   simp only [Bool.and_eq_true, allLt_iff]
   refine ⟨⟨fun i hi => ?_, fun i hi j hj => ?_⟩, fun k hk k' hk' => ?_⟩
-  · have hi' := and3 (by simpa [Bool.and_assoc] using Orb.allN_iff.1 h1 i hi :
+  · have hi' := KernelCo3Pair.and3 (by simpa [Bool.and_assoc] using Orb.allN_iff.1 h1 i hi :
       (permB 276 9 (TT.L (4 + i)) && Nat.beq (pw 276 9 (TT.L (4 + i)) 3) (pidn 276 9) && true) = true)
     rw [dg_get hi, validA_of hi'.1, inP_of (Orb.allN_iff.1 kSiftD i hi), powEq_id hw hi'.1]
     simpa using hi'.2.1
@@ -240,10 +230,10 @@ theorem dCheck_eq : dCheck () = true := by
     by_cases e : k = k'
     · simp [e]
     · rw [E_get hk, E_get hk', eqU (pDE hk) (pDE hk')]
-      simp only [Bool.or_eq_true, bq, Bool.not_eq_true', bqf] at h
+      simp only [Bool.or_eq_true, CFSG.beq_eq_true, Bool.not_eq_true', CFSG.beqF_iff] at h
       rw [Bool.or_eq_true]
       right
-      rw [Bool.not_eq_true', bqf]
+      rw [Bool.not_eq_true', CFSG.beqF_iff]
       rcases h with h | h
       · exact absurd h e
       · exact h
@@ -281,7 +271,7 @@ theorem rebuild_eq {beta : Array Nat}
     rebuild (levels ()) beta =
       unpack 276 9 (rebK 276 9 Co3C.LR Co3C.TR Co3C.TRI (fun l => beta[l]!) 7).1 := by
   have hok := reb_ok _ h
-  have key := CFSG.KS.BfsReplay.forIn_range'_yield 7 0 (idA 276, idA 276)
+  have key := CFSG.forIn_range'_yield 7 0 (idA 276, idA 276)
     (fun i (s : Array Nat × Array Nat) =>
       (pure (ForInStep.yield (compA 276 s.1 (levels ())[i]!.tr[(levels ())[i]!.pos[s.2[beta[i]!]!]!]!,
         compA 276 (levels ())[i]!.trInv[(levels ())[i]!.pos[s.2[beta[i]!]!]!]! s.2)) :
@@ -343,7 +333,7 @@ theorem coordOf_eq {G l c : Nat} (hG : permB 276 9 G = true) (hl : l < 276)
   · intro k hk
     have := Orb.allN_iff.1 hlt k hk
     rw [hE k (by omega), hl']
-    rw [Bool.not_eq_true', bqf] at this
+    rw [Bool.not_eq_true', CFSG.beqF_iff] at this
     simpa using this
 
 theorem hyp_parts {j : Nat} (hj : j < 121) :
@@ -389,7 +379,7 @@ theorem hypCheck_eq : hypCheck () = true := by
       getU (p := DE (CK (7 * j + l))) (pp_lt hp (by norm_num)), getU (p := GJ j) (i := l) (by omega)]
     exact Nat.eq_of_beq_eq_true h.1.2
   · have h := Orb.allN_iff.1 kOrth m hm
-    simp only [Bool.or_eq_true, bq, Bool.not_eq_true'] at h
+    simp only [Bool.or_eq_true, CFSG.beq_eq_true, Bool.not_eq_true'] at h
     simp only [Bool.or_eq_true, beq_iff_eq]
     rcases h with h | h
     · exact Or.inl h
@@ -408,7 +398,7 @@ theorem hypCheck_eq : hypCheck () = true := by
         intro l hl
         rw [C_get hj hl]
         have := Orb.allN_iff.1 hall l hl
-        rw [bq] at this
+        rw [CFSG.beq_eq_true] at this
         simpa [dot3, dot3K, digit3, dig3] using this
       rw [this] at h
       exact absurd h (by decide)
@@ -535,7 +525,7 @@ theorem cCheck_eq : cCheck () = true := by
     (fun k hk => by
       rw [Nat.eq_of_beq_eq_true eC.1] at hk
       exact inP_of (Orb.allN_iff.1 kSiftC k hk))
-    hkeys enumC.1 (enumC.2.1.trans nC) (fun i hi => enumC.2.2 i (by rw [nC]; exact hi))
+    KernelCo3Tw.base_lt enumC.1 (enumC.2.1.trans nC) (fun i hi => enumC.2.2 i (by rw [nC]; exact hi))
     (fun i hi => pCT hi) (by norm_num) (by have t := orbFacts; rw [nC] at t; exact t)
     (p := 3) (ps := co3ChainBaseArr.toList) (N := 4536)
   rw [hc]
@@ -573,7 +563,7 @@ theorem commA_eq {A B : Nat} (hA : permB 276 9 A = true) (hB : permB 276 9 B = t
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   unfold cm
   rw [getU hi, getU hi, CFSG.KS.PF.pg_pcomp (by norm_num) hi, CFSG.KS.PF.pg_pcomp (by norm_num) hi,
-    bq]
+    CFSG.beq_eq_true]
   simp
 
 theorem classCheck_eq : classCheck () = true := by
@@ -591,7 +581,7 @@ theorem classCheck_eq : classCheck () = true := by
   rw [e, Nat.div_add_mod] at h
   unfold classK at h
   rw [cPts_get hi, eqA_id hw pw', powEq_id hw pw', powEq_id hw pw']
-  simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true', bqf] at h
+  simp only [Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true', CFSG.beqF_iff] at h
   simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq]
   rcases h with (h | ⟨⟨⟨⟨-, h2⟩, h7⟩, n2⟩, n7⟩) | h
   · exact Or.inl (Or.inl h)

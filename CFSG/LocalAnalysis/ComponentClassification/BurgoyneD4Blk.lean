@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOKronFix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem kronI_mulVec_blkVec (X : Matrix (Fin n) (Fin n) K) (u : Fin n → Fin 2 
 theorem kronI_perm_mulVec (σ : Equiv.Perm (Fin n)) (v : Fin (2 * n) → K) (i : Fin n) (j : Fin 2) :
     (kronI K n (σ.permMatrix K) *ᵥ v) (pairEquiv n (i, j)) = v (pairEquiv n (σ i, j)) := by
   rw [← blkVec_blkOf v, kronI_mulVec_blkVec, blkVec_apply, blkVec_blkOf]
-  simp only [permMatrix_apply', ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+  simp only [permMatrix_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     ite_true, blkOf]
 
 end CFSG.ComponentClassification.Burgoyne.D4

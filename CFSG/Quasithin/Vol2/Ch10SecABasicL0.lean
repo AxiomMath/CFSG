@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecABasicOrbit
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -13,7 +14,7 @@ variable {G : Type} [Group G]
 theorem conjugate_le_fsuL0 {T L : Subgroup G} {t : G} (ht : t ∈ T) :
     CFSG.conjugate L t ≤ fsuL0 T L := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   simpa [mul_assoc] using mem_conjClosure (T.inv_mem ht) hx
 
 variable [Finite G] {T L I : Subgroup G}
@@ -24,7 +25,7 @@ theorem fsuL0_eq_sup (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQ
   refine le_antisymm (conjClosure_le fun s hs l hl => ?_)
     (sup_le (le_fsuL0 T L) (conjugate_le_fsuL0 ht))
   have hmem : s * l * s⁻¹ ∈ CFSG.conjugate L s⁻¹ := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   rcases conjugate_eq_or h37 h38 hyp ht htn (le_fsuM T L (T.inv_mem hs)) with h | h
   · rw [h] at hmem
@@ -44,7 +45,7 @@ theorem fsuL0_le_normalizer_conjugate (hloc : quasithinIsLocal T L) {s : G}
     (hs : s ∈ fsuM T L) : fsuL0 T L ≤ Subgroup.normalizer (CFSG.conjugate L s : Set G) := by
   refine conjClosure_le fun r hr l hl => ?_
   have hmem : r * l * r⁻¹ ∈ CFSG.conjugate L r⁻¹ := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   exact le_normalizer_of_mem_cComp (conjugate_mem_cComp_fsuM hloc hs)
     (conjugate_mem_cComp_fsuM hloc (le_fsuM T L (T.inv_mem hr))) hmem
@@ -78,28 +79,10 @@ theorem not_two_dvd_index_of_le (hT : quasithinIsSylowTwo T) {X : Subgroup G} (h
   rw [← Subgroup.relIndex]
   exact fun hd => hT.2 (hd.trans (Subgroup.relIndex_dvd_index_of_le hTX))
 
-theorem pCoreOf_le_of_sylow (hT : quasithinIsSylowTwo T) {X : Subgroup G} (hTX : T ≤ X) :
-    pCoreOf 2 X ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (pCoreOf_le_pCoreOf_of_sylow hTX hT.1 le_rfl (not_two_dvd_index_of_le hT hTX)).trans
-    (Subgroup.map_subtype_le _)
-
 theorem pCoreOf_fsuL0_le_T0 (hT : quasithinIsSylowTwo T) : pCoreOf 2 (fsuL0 T L) ≤ T0 T L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact le_inf ((A4.pCoreOf_le_of_subnormal 2 (subnormal_fsuL0 T L)).trans
-    (pCoreOf_le_of_sylow hT (le_fsuM T L))) (Subgroup.map_subtype_le _)
-
-theorem inf_pCoreOf_eq_of_normal {K X : Subgroup G} (hKX : K ≤ X)
-    (hn : X ≤ Subgroup.normalizer (K : Set G)) : K ⊓ pCoreOf 2 X = pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_antisymm ?_ (le_inf (Subgroup.map_subtype_le _) ?_)
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hx, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X (hKX hx)⟩)
-      ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X).to_le inf_le_right)
-  · refine A4.pCoreOf_le_of_subnormal 2 (CFSG.Open.IsSubnormal.step hKX ?_
-      (CFSG.Open.IsSubnormal.refl _))
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).mpr hn
+    (A6.pCoreOf_le_of_sylow hT (le_fsuM T L))) (Subgroup.map_subtype_le _)
 
 theorem inf_pCoreOf_fsuL0 (hloc : quasithinIsLocal T L) :
     L ⊓ pCoreOf 2 (fsuL0 T L) = pCoreOf 2 L :=

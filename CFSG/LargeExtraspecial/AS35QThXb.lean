@@ -42,18 +42,10 @@ theorem finite_O (S : Setting G) : Finite S.O :=
   Finite.of_injective (fun s : S.O => ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt → S.Qt))
     (fun _ _ h => Subtype.ext (LinearEquiv.ext (congrFun h)))
 
-theorem apply_mul {S : Setting G} (s s' : S.O) (v : S.Qt) :
-    ((s * s' : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
-      (s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s' : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
-
 theorem apply_pow_three {S : Setting G} (s : S.O) (v : S.Qt) :
     ((s ^ 3 : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v = (s : S.Qt ≃ₗ[ZMod 2] S.Qt)
       ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v)) := by
-  rw [pow_succ, pow_succ, pow_one, apply_mul, apply_mul]
-
-theorem q_apply {S : Setting G} (s : S.O) (v : S.Qt) :
-    S.q ((s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = S.q v :=
-  TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp s.2 v
+  rw [pow_succ, pow_succ, pow_one, GF2Type.Smith1979.W4C2.Dual.apply_mul, GF2Type.Smith1979.W4C2.Dual.apply_mul]
 
 theorem exists_setup (hP : S14.Asc512PbarStmt) (h58 : S14.Asc512FiveEightStmt)
     (h2 : S14.Asc512ThomasIndexTwoStmt) {S : Setting G} (hS : S.SixHyp)
@@ -99,8 +91,8 @@ theorem exists_setup (hP : S14.Asc512PbarStmt) (h58 : S14.Asc512FiveEightStmt)
       exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [← hk]; simp⟩
   have hCH : CoordHyp S.q (a : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap
       (b : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap (ζ : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap :=
-    { qζ := fun v => q_apply ζ v
-      qa := fun v => q_apply a v
+    { qζ := fun v => GF2Type.Smith1979.W4O83.q_apply_O ζ v
+      qa := fun v => GF2Type.Smith1979.W4O83.q_apply_O a v
       ζa := fun v => by
         have := congrArg (fun s : S.O => (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) (hζc a ha)
         exact this

@@ -18,18 +18,10 @@ theorem res1Cent_exists_e9_alternatingGroup_seven :
 theorem res1Cent_exists_e9_m22 :
     ∃ E : Subgroup CFSG.Blueprint.NativeSporadic.M22, CFSG.Open.IsElemAbelian 3 E ∧
       Nat.card E = 9 := by
-  obtain ⟨hc, hp⟩ := CFSG.RankThree.Asc83Table.isElementaryAbelian_iff.mp
+  obtain ⟨hc, hp⟩ := PartOne.Sec9B.isElementaryAbelian_iff_forall.mp
     CFSG.RankThree.Asc83Table.M22.E.isElementaryAbelian
   exact ⟨_, ⟨⟨⟨fun a b => Subtype.ext (hc _ a.2 _ b.2)⟩⟩, hp⟩,
     CFSG.RankThree.Asc83Table.M22.E.card⟩
-
-theorem res1Cent_exists_e9_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ E : Subgroup Y, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ E : Subgroup X, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hE, hcard⟩ := h
-  obtain ⟨F, hF, hFcard⟩ := CFSG.Quasithin.C41Pf.exists_elemAbelian_of_mulEquiv e
-    (p := 3) (k := 2) ⟨E, hE, hcard.trans (by norm_num)⟩
-  exact ⟨F, hF, hFcard.trans (by norm_num)⟩
 
 theorem res1Cent_exists_e9_lift {L : Type*} [Group L] [Finite L] (N : Subgroup L) [N.Normal]
     (hN : ¬ 3 ∣ Nat.card N)

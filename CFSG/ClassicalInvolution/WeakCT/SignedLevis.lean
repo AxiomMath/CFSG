@@ -187,7 +187,7 @@ theorem exists_simplyLacedLevis [Finite F] (hE : Steinberg.ChevalleyExtras D F x
   have hne : ∀ i j, adj i j → i ≠ j := fun i j h e => by
     subst e
     have := (hadj i i h).1
-    rw [D.isFiniteType.apply_self] at this
+    rw [D.isFiniteType.isGeneralizedCartan.diag] at this
     norm_num at this
   have hsl3 := fun i j (h : adj i j) =>
     exists_sl3_signed hE hC hdiv (hne i j h) (hadj i j h).1 (hadj i j h).2
@@ -196,7 +196,7 @@ theorem exists_simplyLacedLevis [Finite F] (hE : Steinberg.ChevalleyExtras D F x
   have hinj : ∀ k, Function.Injective (x (sroot k)) := fun k =>
     (hE.param _ (single_mem_roots k)).2.2
   have hnt : ∀ k, ∃ c, x (sroot k) c ≠ 1 := fun k => ⟨1, fun h => one_ne_zero
-    (hinj k (h.trans (x_zero hE (single_mem_roots k)).symm))⟩
+    (hinj k (h.trans (Steinberg.ChevalleyExtras.x_zero hE (single_mem_roots k)).symm))⟩
   have hadjoins : ∀ l k, (adj l k ∨ adj k l) →
       Adj3 (x (sroot l)) (x (-sroot l)) (x (sroot k)) := by
     rintro l k (h | h)
@@ -254,9 +254,9 @@ theorem exists_simplyLacedLevis [Finite F] (hE : Steinberg.ChevalleyExtras D F x
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hγ ⊢
         rcases hγ with rfl | rfl
         · right
-          exact reflection_single_self (D.isFiniteType.apply_self i)
+          exact reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag i)
         · left
-          rw [map_neg, reflection_single_self (D.isFiniteType.apply_self i), neg_neg]
+          rw [map_neg, reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag i), neg_neg]
     · intro γ hγ
       obtain ⟨z, hz, rfl⟩ := pairRoots_subset_pair hdiv (Z := zNon) (by decide) (by decide)
         (by rw [(hnadj i j hij h1 h2).1]; decide) (by rw [(hnadj i j hij h1 h2).2]; decide) hγ

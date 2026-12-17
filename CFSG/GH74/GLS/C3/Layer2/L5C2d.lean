@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5C2c
 public import CFSG.GH74.GLS.C3.Layer2.L5C2a
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -310,12 +311,6 @@ theorem maxSubsOf_sound (mgens : List (Idx n)) (wordA : Array (List Nat))
       show chiV wordA v m = false ↔ (!chiV wordA v m) = true
       cases chiV wordA v m <;> simp
 
-omit [Group (Idx n)] in
-theorem getD_mem {α : Type} (l : List α) (d : α) {k : Nat} (hk : k < l.length) :
-    l.getD k d ∈ l := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-  exact List.getElem_mem hk
-
 structure EngSound (e : Eng n) (E : Idx n → Idx n → Prop) : Prop where
   invs_iff : ∀ u : Idx n, u ∈ e.invs ↔ isInv u = true
   csz_eq : ∀ a : Idx n, e.cszA.getD a.v 0 = cardC a
@@ -349,7 +344,7 @@ theorem engSound_mk
       (fun x hx y hy => h.equiv.trans hx (stepsOf_E h _ (fuseOf_E h) x y hy)) _
       (h.equiv.refl _) u hmem
     exact h.equiv.symm this
-  refine ⟨hinvs, fun a => by rw [hD a, cszI_eq], fun k hk => hA _ (getD_mem _ _ hk), hB,
+  refine ⟨hinvs, fun a => by rw [hD a, cszI_eq], fun k hk => hA _ (f12_getD_mem _ _ hk), hB,
     fun u hu => (hci u hu).1, fun u hu => (hci u hu).2, hG, fun i hi => ?_, hF,
     maxSubsOf_sound _ _ hE⟩
   exact h.xmax i hi
@@ -403,11 +398,6 @@ theorem ldE_idem (hE : Equivalence E) {k : Nat} (hk : k < e.reps.length) :
 end Partition
 
 omit [Group (Idx n)] in
-theorem getD_range_map (f : Nat → Nat) {K k : Nat} (hk : k < K) :
-    ((List.range K).map f).getD k 0 = f k := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
-omit [Group (Idx n)] in
 theorem mem_leaders (f : Nat → Nat) :
     ∀ m, (∀ k < m, f k ≤ k ∧ f (f k) = f k) → (List.range m).map f ∈ leaders m := by
   intro m
@@ -424,7 +414,7 @@ theorem mem_leaders (f : Nat → Nat) :
     · by_cases hfm : f m = m
       · simp [hfm]
       · have hlt : f m < m := lt_of_le_of_ne (hf m (Nat.lt_succ_self m)).1 hfm
-        rw [getD_range_map f hlt]
+        rw [KC.Co2Eleven.Snd.getD_map_range f hlt]
         simp [(hf m (Nat.lt_succ_self m)).2]
     · rw [List.range_succ, List.map_append]
       rfl
@@ -442,7 +432,7 @@ theorem ldList_mem (hE : Equivalence E) : ldList e E ∈ leaders e.reps.length :
 theorem blkOf_ldList (hS : EngSound e E) {u : Idx n} (hu : isInv u = true) :
     blkOf e.ciA (ldList e E) u = ldE e E (e.ciA.getD u.v 0) := by
   unfold blkOf ldList
-  exact getD_range_map _ (hS.ci_lt u hu)
+  exact KC.Co2Eleven.Snd.getD_map_range _ (hS.ci_lt u hu)
 
 theorem E_iff_blk (hS : EngSound e E) (hE : Equivalence E) {u v : Idx n} (hu : isInv u = true)
     (hv : isInv v = true) :

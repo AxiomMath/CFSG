@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveU3Aut
 public import CFSG.CGT.T75E.RootBender
 public import CFSG.GH74.KGroups.CoverEven
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -111,7 +113,7 @@ theorem Setting.relIndex_le_two (h : Setting C n)
   have hE : CFSG.Open.IsElemAbelian 2 ψ.range :=
     ⟨IsCyclic.isMulCommutative, fun x hx => by simpa [pow_two] using hsq x hx⟩
   have hle2 : Nat.card ψ.range ≤ 2 :=
-    CFSG.RankThree.SubgroupLists.card_le_of_pow_eq_one_of_isCyclic (n := 2)
+    A1c.card_le_of_isCyclic_exponent (p := 2)
       (fun x => Subtype.ext (by simpa using hE.2 x x.2))
   calc C.relIndex A = Nat.card (A ⧸ C.subgroupOf A) := by
         rw [Subgroup.relIndex, Subgroup.index_eq_card]

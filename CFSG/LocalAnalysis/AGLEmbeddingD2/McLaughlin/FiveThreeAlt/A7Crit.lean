@@ -44,14 +44,14 @@ variable {V : Type} [CommGroup V] [Finite V]
 omit [Finite V] in
 theorem commV_eq_top_of_irr {G : Subgroup (MulAut V)} (hG1 : G ≠ ⊥)
     (hirr : ∀ J : Subgroup V, (∀ g ∈ G, ∀ v ∈ J, g v ∈ J) → J = ⊥ ∨ J = ⊤) : commV G = ⊤ := by
-  rcases hirr (commV G) (fun g hg v hv => apply_mem_commV hg hv) with h | h
+  rcases hirr (commV G) (fun g hg v hv => Quasithin.commV_apply_mem_of_mem hg hv) with h | h
   · exfalso
     apply hG1
     rw [eq_bot_iff]
     intro g hg
     rw [Subgroup.mem_bot]
     refine MulEquiv.ext fun v => ?_
-    have h1 : g v * v⁻¹ ∈ commV G := apply_mul_inv_mem_commV hg v
+    have h1 : g v * v⁻¹ ∈ commV G := GN.mem_commV_gen' hg v
     rw [h, Subgroup.mem_bot, mul_inv_eq_one] at h1
     exact h1
   · exact h
@@ -135,7 +135,7 @@ theorem alt7_secCrit :
               (QuotientAddGroup.mk (evenWeightPerm σ x) : altHeart 7) ∈ U := by
           rintro σ hσ x ⟨u, hu, hux⟩
           obtain ⟨l, hl⟩ := hα ⟨σ, hσ⟩
-          have hv : (l : MulAut V) (u : V) ∈ commV G := apply_mem_commV (hLG l.2) u.2
+          have hv : (l : MulAut V) (u : V) ∈ commV G := Quasithin.commV_apply_mem_of_mem (hLG l.2) u.2
           refine ⟨⟨(l : MulAut V) (u : V), hv⟩, hJ _ l.2 _ hu, ?_⟩
           have h1 := heq l u ⟨(l : MulAut V) (u : V), hv⟩ rfl x hux
           rw [h1, hl]

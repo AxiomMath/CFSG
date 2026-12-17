@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4AutWeylTableB
 public import CFSG.LocalAnalysis.StandardType.GGF4NbrAutReflKGReduce
 public import CFSG.LocalAnalysis.StandardType.GGF4ThreeNbrInputs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_2
 
 public section
 
@@ -50,8 +51,8 @@ theorem exists_reflPair_of_card
   obtain ⟨r, hr, hcr⟩ := hpre (simple .F4 i₁)
   obtain ⟨r', hr', hcr'⟩ := hpre (simple .F4 i₂)
   refine ⟨r, mem_ggAutomizer_iff.1 hr, r', mem_ggAutomizer_iff.1 hr',
-    (F4AutRefl.ggIsReflection_congr_iff e r).1 ?_,
-    (F4AutRefl.ggIsReflection_congr_iff e r').1 ?_, ?_⟩
+    (ggIsReflection_congr_iff e r).1 ?_,
+    (ggIsReflection_congr_iff e r').1 ?_, ?_⟩
   · rw [hcr]; exact isReflection_weylTorusAut_simple hp hp2 hpL i₁
   · rw [hcr']; exact isReflection_weylTorusAut_simple hp hp2 hpL i₂
   · have hw : orderOf (weylTorusAut L p (simple .F4 i₁ * simple .F4 i₂)) = 4 :=

@@ -10,21 +10,17 @@ open Subgroup Blueprint CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin Assembly.L
 
 variable {K K' : Type} [Group K] [Group K']
 
-theorem evenLieType_of_mulEquiv (e : K ≃* K') (h : EvenLieType K) : EvenLieType K' := by
-  obtain ⟨t, n, f, hadm, hmod⟩ := h
-  exact ⟨t, n, f, hadm, lieModel_of_mulEquiv e hmod⟩
-
 theorem inChev2_of_mulEquiv (e : K ≃* K') (h : InChev2 K) : InChev2 K' := by
   rcases h with h | h | h
-  · exact Or.inl (evenLieType_of_mulEquiv e h)
+  · exact Or.inl (ComponentClassification.CatFC.evenLieType_transport e h)
   · exact Or.inr (Or.inl (nonempty_alternating_of_mulEquiv e h))
-  · exact Or.inr (Or.inr (lieModel_of_mulEquiv e h))
+  · exact Or.inr (Or.inr (LieModel.of_mulEquiv e h))
 
 theorem simpleInC2_of_mulEquiv (e : K ≃* K') (h : SimpleInC2 K) : SimpleInC2 K' := by
   have hL : ∀ {t : StatedLieTag} {n p f : ℕ}, LieModel K t n p f → LieModel K' t n p f :=
-    fun h => lieModel_of_mulEquiv e h
+    fun h => LieModel.of_mulEquiv e h
   have hS : ∀ {s : TauCeti.SporadicName}, NativeSporadic.IsSporadic K s →
-      NativeSporadic.IsSporadic K' s := fun h => isSporadic_of_mulEquiv e h
+      NativeSporadic.IsSporadic K' s := fun h => ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h
   obtain ⟨hs, h⟩ := h
   refine ⟨e.isSimpleGroup_congr.1 hs, ?_⟩
   exact h.imp (inChev2_of_mulEquiv e) <| Or.imp (hasL2Model_of_mulEquiv e) <| Or.imp hL <|

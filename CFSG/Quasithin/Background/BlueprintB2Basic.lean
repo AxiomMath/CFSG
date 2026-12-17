@@ -11,29 +11,6 @@ open CFSG
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_iff {p : ℕ} {A : Subgroup G} :
-    IsElementaryAbelian p A ↔
-      (∀ a ∈ A, ∀ b ∈ A, a * b = b * a) ∧ ∀ a ∈ A, a ^ p = 1 := by
-  constructor
-  · intro h
-    exact ⟨fun a ha b hb =>
-      congrArg Subtype.val (h.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩),
-      fun a ha => elemPow_eq_one_of_isElementaryAbelian a ha⟩
-  · rintro ⟨hc, hp⟩
-    exact
-      { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩
-        exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>
-          Subtype.ext (by simpa using hp x x.2) }
-
-theorem isElementaryAbelian_of_le {p : ℕ} {A B : Subgroup G} (hAB : A ≤ B)
-    (hB : IsElementaryAbelian p B) : IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_le hB hAB
-
-theorem isElementaryAbelian_bot (p : ℕ) : IsElementaryAbelian p (⊥ : Subgroup G) :=
-  isElementaryAbelian_iff.mpr
-    ⟨fun a ha b hb => by rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb],
-      fun a ha => by rw [Subgroup.mem_bot.mp ha]; exact one_pow p⟩
-
 theorem isElementaryAbelian_map {p : ℕ} {H : Type*} [Group H] {A : Subgroup G}
     (hA : IsElementaryAbelian p A) (f : G →* H) : IsElementaryAbelian p (A.map f) :=
   CFSG.IsElementaryAbelian.subgroup_map hA _
@@ -74,3 +51,24 @@ theorem elemThompsonCenterTorsion_eq_centerTorsion (P : Type*) [Group P] (p : �
     elemThompsonCenterTorsion P p = centerTorsion p (elemThompson P p) := rfl
 
 end CFSG.Quasithin.BlueprintB2
+
+end
+
+namespace CFSG.CGT.PushingUp
+open CFSG
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem map_mulAut_centerTorsion_le {M : Type*} [Group M] (φ : MulAut M) :
+    (BlueprintB2.centerTorsion 2 (⊤ : Subgroup M)).map φ.toMonoidHom ≤
+      BlueprintB2.centerTorsion 2 (⊤ : Subgroup M) := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨-, hc, hp⟩ := BlueprintB2.mem_centerTorsion_iff.mp hx
+  rw [BlueprintB2.mem_centerTorsion_iff]
+  refine ⟨trivial, fun k _ => ?_, ?_⟩
+  · have h2 := congrArg φ (hc (φ.symm k) trivial)
+    simpa using h2
+  · show φ x ^ 2 = 1
+    rw [← map_pow, hp, map_one]
+
+end CFSG.CGT.PushingUp

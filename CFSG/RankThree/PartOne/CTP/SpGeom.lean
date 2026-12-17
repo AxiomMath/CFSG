@@ -37,17 +37,6 @@ theorem form_eig_self_eq_zero [CharP K 2] {g : StatedSp 2 K} {l : K} (hl : l ≠
   have h3 : l + 1 = 0 := pow_eq_zero_iff two_ne_zero |>.mp h2
   rw [eq_neg_of_add_eq_zero_left h3, CharTwo.neg_eq]
 
-theorem eq_zero_of_form_eq_zero {v : Fin 2 ⊕ Fin 2 → K} (h : ∀ w, form v w = 0) : v = 0 := by
-  funext b
-  have := h (Pi.single (par b) 1)
-  rw [form_single_right, par_par] at this
-  have hs : sgn K b ≠ 0 := sgn_ne_zero b
-  exact (mul_eq_zero.mp this).resolve_right hs
-
-theorem form_neg_right (u v : Fin 2 ⊕ Fin 2 → K) : form u (-v) = -form u v := by
-  have h := form_smul_right u v (-1 : K)
-  rwa [neg_one_smul, neg_one_mul] at h
-
 end Eig
 
 section Orth
@@ -163,10 +152,10 @@ theorem eig_one_le_orth_mov (g : StatedSp 2 K) : eig g 1 ≤ orth (mov g) := by
 theorem eq_zero_of_form_sup {S T : Submodule K (Fin 2 ⊕ Fin 2 → K)} (h : S ⊔ T = ⊤)
     {v : Fin 2 ⊕ Fin 2 → K} (hS : ∀ s ∈ S, form v s = 0) (hT : ∀ t ∈ T, form v t = 0) :
     v = 0 := by
-  refine eq_zero_of_form_eq_zero fun w => ?_
+  refine PartTwo.Sec8.Item84KFacts4.eq_zero_of_forall_form fun w => ?_
   have hw : w ∈ S ⊔ T := by rw [h]; exact Submodule.mem_top
   obtain ⟨s, hs, t, ht, rfl⟩ := Submodule.mem_sup.mp hw
-  rw [form_add_right, hS s hs, hT t ht, add_zero]
+  rw [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hS s hs, hT t ht, add_zero]
 
 theorem eig_one_nondeg {g : StatedSp 2 K} {p : ℕ} [NeZero p] {ζ : K}
     (hζ : IsPrimitiveRoot ζ p) (hg : g ^ p = 1) {u : Fin 2 ⊕ Fin 2 → K} (hu : u ∈ eig g 1)

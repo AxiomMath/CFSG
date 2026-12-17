@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6F4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4N6F3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -76,7 +77,7 @@ theorem false_of_not_le_N_L1_F4 (h12210 : Stmt12_2_10_F4) (hcomm : ⁅pCoreOf 2 
     have hcard_eq : ∀ h : G, h ∈ Subgroup.normalizer (E : Set G) →
         B6.conjSub h c.L1 ≤ c.L1 → h ∈ Subgroup.normalizer (c.L1 : Set G) := by
       intro h hh hle
-      apply mem_normalizer_of_conjSub_eq
+      apply s151t_mem_normalizer_of_conjSub
       exact Subgroup.eq_of_le_of_card_ge hle (by rw [B6.card_conjSub])
     have hL1N : K ≤ Subgroup.normalizer (c.L1 : Set G) := c.CE_le_N_L1
     have hb_a : b ∉ Subgroup.zpowers a := by
@@ -88,26 +89,26 @@ theorem false_of_not_le_N_L1_F4 (h12210 : Stmt12_2_10_F4) (hcomm : ⁅pCoreOf 2 
       have hdL1 : d ∈ c.L1 := (Subgroup.zpowers_le.2 haL) hd
       have hggN := hcard_eq (g * g) hggE (CFSG.Quasithin.H13.N1246.Ctx.Cyc.conjL1_le_of_mem hggE hL1N hdL hdL1 hd3 hdV)
       apply hgL
-      have hg3 := mem_normalizer_of_conjSub_eq hg.cube_conjSub.2
+      have hg3 := s151t_mem_normalizer_of_conjSub hg.cube_conjSub.2
       have := Subgroup.mul_mem _ hg3 (Subgroup.inv_mem _ hggN)
       rwa [show g * g * g * (g * g)⁻¹ = g by group] at this
     have hd_b : d ∉ Subgroup.zpowers b := by
       intro hd
       have hdL1 : d ∈ B6.conjSub g c.L1 := (Subgroup.zpowers_le.2 hbL) hd
       have hN : K ≤ Subgroup.normalizer (B6.conjSub g c.L1 : Set G) := fun k hk =>
-        mem_normalizer_of_conjSub_eq (c.CE_conjSub hgE hk).2
+        s151t_mem_normalizer_of_conjSub (c.CE_conjSub hgE hk).2
       have hle := CFSG.Quasithin.H13.N1246.Ctx.Cyc.conjL1_le_of_mem hggE hN hdL hdL1 hd3 hdV
       have heq : B6.conjSub (g * g) c.L1 = B6.conjSub g c.L1 :=
         Subgroup.eq_of_le_of_card_ge hle (by rw [B6.card_conjSub, B6.card_conjSub])
       apply hgL
-      apply mem_normalizer_of_conjSub_eq
+      apply s151t_mem_normalizer_of_conjSub
       rw [B6.conjSub_mul] at heq
       exact (B6.conjSub g).injective heq
 
     have haP' := Subgroup.zpowers_le.2 haP
     have hbP' := Subgroup.zpowers_le.2 hbP
     have hcommab : ∀ x ∈ Subgroup.zpowers a, ∀ y ∈ Subgroup.zpowers b, x * y = y * x :=
-      fun x hx y hy => comm_of_elem hPe (haP' hx) (hbP' hy)
+      fun x hx y hy => LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hPe (haP' hx) (hbP' hy)
     have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -122,7 +123,7 @@ theorem false_of_not_le_N_L1_F4 (h12210 : Stmt12_2_10_F4) (hcomm : ⁅pCoreOf 2 
             _ = (b * b) * (b * b) := by group
         rw [this, ← h]
         exact Subgroup.mul_mem _ hx.1 hx.1
-    have hcab := B2F.card_sup_mul_card_inf_of_commute hcommab
+    have hcab := card_sup_mul_card_inf_of_comm hcommab
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_three ha3 haV, orderOf_eq_three hb3 hbV] at hcab
     have hPeq : Subgroup.zpowers a ⊔ Subgroup.zpowers b = Pg :=
@@ -164,7 +165,7 @@ theorem false_of_not_le_N_L1_F4 (h12210 : Stmt12_2_10_F4) (hcomm : ⁅pCoreOf 2 
       · exact Or.inl h
       · exact Or.inr h
 
-    have hc : a * b = b * a := comm_of_elem hPe haP hbP
+    have hc : a * b = b * a := LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hPe haP hbP
     have ha_inv : a⁻¹ = a * a := inv_eq_of_mul_eq_one_right (by rw [← mul_assoc]; exact ha3)
     have haa_inv : (a * a)⁻¹ = a := inv_eq_of_mul_eq_one_right ha3
     have hsq1 : ((a * a)⁻¹ * b) * ((a * a)⁻¹ * b) = a * a * (b * b) := by

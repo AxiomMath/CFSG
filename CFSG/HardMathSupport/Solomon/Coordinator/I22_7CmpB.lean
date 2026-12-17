@@ -14,10 +14,6 @@ section Core
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem i227cmp_isPGroup_of_elem {E : Subgroup K} (h : IsElemAbelian 3 E) : IsPGroup 3 E :=
-  CFSG.Open.IsElemAbelian.isPGroup h
-
 theorem i227cmp_zpowers_inter {L : Subgroup K} {x : K} (hord : orderOf x = 3)
     (hnc : ∃ y ∈ L, x * y ≠ y * x) {y : K} (hy : y ∈ Subgroup.zpowers x)
     (hyc : ∀ a ∈ L, a * y = y * a) : y = 1 := by
@@ -95,7 +91,7 @@ theorem i227cmp_core (O : Set (Subgroup K))
     rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hcard
   obtain ⟨hEel, hEc⟩ := hE Finset.univ
   obtain ⟨Q0, hEQ0, hQ0M, hQ0p, hQ0c⟩ :=
-    exists_sylow_ge Nat.prime_three hEM (i227cmp_isPGroup_of_elem hEel)
+    exists_sylow_ge Nat.prime_three hEM (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEel)
   have hfr : (⊤ : Subgroup K) ≤ M ⊔ Subgroup.normalizer (Q0 : Set K) :=
     le_sup_normalizer_of_sylow Nat.prime_three le_top (hMn.subgroupOf ⊤) hQ0M hQ0p hQ0c
   obtain ⟨P0, hQ0P0, -, hP0p, hP0c⟩ := exists_sylow_ge Nat.prime_three

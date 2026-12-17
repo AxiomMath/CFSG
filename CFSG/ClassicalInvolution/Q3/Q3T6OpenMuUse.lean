@@ -18,14 +18,6 @@ open scoped MatrixGroups
 section MuUse
 
 
-theorem not_muIsoZ2_of_muIsoS3' {G : Type} [Group G] {Ω : Set (Subgroup G)} {W : Subgroup G}
-    (h3 : MuIsoS3 Ω W) : ¬ MuIsoZ2 Ω W := by
-  rintro ⟨e2⟩
-  obtain ⟨e3⟩ := h3
-  have h := (Nat.card_congr e2.toEquiv).symm.trans (Nat.card_congr e3.toEquiv)
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod, Nat.card_perm, Nat.card_fin] at h
-  norm_num [Nat.factorial] at h
-
 theorem c19_2Three_of (hS3 : MuS3OfShape3) (hZ2 : MuZ2OfShape3) : C19_2Three := by
   intro G _ _ _ Ω K hs he W hW
   have hP : Q3CL.PartIHypG Ω := Q3CL.partIHypG_of_modU hs.hyp hs.aEmpty
@@ -40,7 +32,7 @@ theorem notAllTypeTwoOfS3_of (hZ2 : MuZ2OfShape3) : NotAllTypeTwoOfS3 := by
   obtain rfl := hstd.eq_conjClass
   have hP : Q3CL.PartIHypG (CoreAssembly.conjClass K) :=
     Q3CL.partIHypG_of_modU hstd.stand.hyp hstd.stand.aEmpty
-  refine not_muIsoZ2_of_muIsoS3' hS3
+  refine S19R.not_muIsoZ2_of_muIsoS3 hS3
     (hZ2 G _ hP W hW ⟨K, CoreAssembly.mem_conjClass_self K⟩ fun J hJ => ?_)
   refine Set.eq_empty_of_forall_notMem ?_
   rintro J' ⟨hJ', hne, U, hU, hUJ', hUN⟩
@@ -57,7 +49,7 @@ theorem notAllTypeTwoOfS3_of (hZ2 : MuZ2OfShape3) : NotAllTypeTwoOfS3 := by
     rw [inf_eq_left.mpr hUR', hidx] at h1
     exact h1.symm
   have hU2 : IsPGroup 2 U := (isPGroup_of_mem_rSet hR').to_le hUR'
-  have huU : u ∈ U := S1911.mem_of_le_member hu hUJ' hU2 (by omega)
+  have huU : u ∈ U := AscL62.mem_of_uniqueInvolution_of_pGroup hu hUJ' hU2 (by omega)
   have hwu : w ≠ u := by
     rintro rfl
     exact hne (ht.eq_of_isUniqueInvolution_member hJ' hJ hu hw)

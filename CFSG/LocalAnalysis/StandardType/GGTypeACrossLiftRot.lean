@@ -38,12 +38,6 @@ private theorem mul_signedPerm_apply {m : ℕ} (M : Matrix (Fin m) (Fin m) F)
 
 end Entries
 
-theorem finRotate_castSucc {n : ℕ} (i : Fin n) :
-    finRotate (n + 1) i.castSucc = i.succ := by
-  rw [show i.castSucc = (⟨i.val, i.isLt.trans_le n.le_succ⟩ : Fin (n + 1)) from rfl]
-  rw [finRotate_of_lt i.isLt]
-  rfl
-
 theorem finRotate_finSumFinEquiv {n : ℕ} (p : Fin n ⊕ Fin 1) :
     finRotate (n + 1) (finSumFinEquiv p) =
       slLowerBlockEquiv n (Equiv.sumComm (Fin n) (Fin 1) p) := by
@@ -51,7 +45,7 @@ theorem finRotate_finSumFinEquiv {n : ℕ} (p : Fin n ⊕ Fin 1) :
   · rw [finSumFinEquiv_apply_left,
       show Equiv.sumComm (Fin n) (Fin 1) (Sum.inl i) = Sum.inr i from rfl,
       slLowerBlockEquiv_inr]
-    exact finRotate_castSucc i
+    exact Fin.finRotate_castSucc i
   · obtain rfl : j = 0 := Subsingleton.elim _ _
     rw [finSumFinEquiv_apply_right,
       show Equiv.sumComm (Fin n) (Fin 1) (Sum.inr 0) = Sum.inl 0 from rfl,

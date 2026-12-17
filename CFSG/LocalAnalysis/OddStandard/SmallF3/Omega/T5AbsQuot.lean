@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6FactDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup
 
 variable {A B : Type} [Group A] [Group B]
-
-private lemma twoRes_mono {G : Type} [Group G] {K₁ K₂ : Subgroup G} (h : K₁ ≤ K₂) :
-    twoRes K₁ ≤ twoRes K₂ := by
-  unfold twoRes
-  exact Subgroup.closure_mono fun g hg => ⟨h hg.1, hg.2⟩
-
-private lemma pow_eq_self_of_mul_self_eq_one {G : Type} [Group G] {x : G} (hx : x * x = 1)
-    {m : ℕ} (hm : Odd m) : x ^ m = x := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, pow_two, hx, one_pow, one_mul]
 
 theorem map_twoRes (f : A →* B) (h2 : ∀ k ∈ f.ker, k * k = 1) (H : Subgroup A) :
     (twoRes H).map f = twoRes (H.map f) := by
@@ -39,7 +30,7 @@ theorem map_twoRes (f : A →* B) (h2 : ∀ k ∈ f.ker, k * k = 1) (H : Subgrou
       rw [MonoidHom.mem_ker, map_pow, ← hj, pow_orderOf_eq_one]
     have hx : h ^ (2 * j + 1) * h ^ (2 * j + 1) = 1 := h2 _ hker
     have hxm : (h ^ (2 * j + 1)) ^ (2 * j + 1) = h ^ (2 * j + 1) :=
-      pow_eq_self_of_mul_self_eq_one hx ⟨j, rfl⟩
+      pow_odd_of_mul_self hx ⟨j, rfl⟩
     have hkey : (h ^ (2 * j + 2)) ^ (2 * j + 1) = 1 := by
       rw [← pow_mul, show 2 * j + 2 = (2 * j + 1) + 1 from rfl, Nat.succ_mul, pow_add,
         pow_mul, hxm, hx]

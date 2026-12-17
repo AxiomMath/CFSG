@@ -29,8 +29,6 @@ theorem exists_normed : ∀ u : Fin 3 → F4, u ≠ 0 → ∃ c : F4, c ≠ 0 �
 
 theorem F4_add_add : ∀ a b : F4, a = b + (a + b) := by decide
 
-theorem F4_add_add' : ∀ a b : F4, a + b + (b + a) = 0 := by decide
-
 theorem inv_eq_one_add_outer (t : Matrix (Fin 3) (Fin 3) F4) (h1 : t * t = 1) (h2 : t ≠ 1) :
     ∃ v w : Fin 3 → F4, Normed v ∧ w ≠ 0 ∧ w ⬝ᵥ v = 0 ∧ t = 1 + Matrix.vecMulVec v w := by
   set N := t + 1 with hN
@@ -43,7 +41,7 @@ theorem inv_eq_one_add_outer (t : Matrix (Fin 3) (Fin 3) F4) (h1 : t * t = 1) (h
     rw [hN, add_mul, mul_add, mul_add, h1, mul_one, one_mul, one_mul]
     ext i j
     simp only [Matrix.add_apply, Matrix.zero_apply]
-    exact F4_add_add' _ _
+    exact Quasithin.H13.f4_add_add_self _ _
   have hN0 : N ≠ 0 := by
     intro h
     apply h2

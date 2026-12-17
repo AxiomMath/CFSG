@@ -435,16 +435,12 @@ theorem vdata_sound (hf : ∀ g : Γ, (∀ p < n, act n g p = p) → g = 1) {α 
 @[expose] def bPt (n : ℕ) (bl : List (List ℕ)) (i : Fin bl.length) : Set (Fin n) :=
   CFSG.Quasithin.A312M23.blkSet n (bl.getD i.1 [])
 
-theorem act_inj {g : Γ} {p q : ℕ} (hp : p < n) (hq : q < n) (h : act n g p = act n g q) :
-    p = q := by
-  rw [← act_inv_act g hp, h, act_inv_act g hq]
-
 theorem smul_blk_eq {g : Γ} {b b' : List ℕ} (hb : b.Nodup) (_hb' : b'.Nodup)
     (hlt : ∀ p ∈ b, p < n) (hlen : b.length = b'.length) (hin : ∀ p ∈ b, act n g p ∈ b') :
     g • CFSG.Quasithin.A312M23.blkSet n b = CFSG.Quasithin.A312M23.blkSet n b' := by
   rw [CFSG.Quasithin.A312M23.smul_blkSet g hlt]
   have hnd : (b.map (act n g)).Nodup :=
-    hb.map_on fun x hx y hy hxy => act_inj (hlt x hx) (hlt y hy) hxy
+    hb.map_on fun x hx y hy hxy => SLDc.DcSoundCtx.act_inj (hlt x hx) (hlt y hy) hxy
   have hsub : b.map (act n g) ⊆ b' := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
@@ -763,7 +759,7 @@ end Image
       exact List.mem_toFinset.mpr (hg q (List.mem_toFinset.mp hq))
     have hcard : b.toFinset.card ≤ (b.toFinset.image (act n g)).card := by
       rw [Finset.card_image_of_injOn fun x hx y hy hxy =>
-        act_inj (hb x (List.mem_toFinset.mp hx)) (hb y (List.mem_toFinset.mp hy)) hxy]
+        SLDc.DcSoundCtx.act_inj (hb x (List.mem_toFinset.mp hx)) (hb y (List.mem_toFinset.mp hy)) hxy]
     have heq := Finset.eq_of_subset_of_card_le hsub hcard
     have hp' : p ∈ b.toFinset.image (act n g) := by
       rw [heq]

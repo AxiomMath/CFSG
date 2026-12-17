@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.Borel
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,20 +16,20 @@ section PSL2
 variable {F : Type} [Field F]
 
 theorem psl2_weyl_relation : unip (1 : F) * (weyl * unip 1 * weyl⁻¹) * unip 1 = -weyl := by
-  apply SL_ext <;> simp [mul_apply_SL, neg_apply_SL]
+  apply SL_ext_entries <;> simp [sl_mul_apply, neg_apply_SL]
 
 theorem psl2_weyl_inv : (weyl : SL(2, F))⁻¹ = -weyl := by
-  apply SL_ext <;> simp [neg_apply_SL]
+  apply SL_ext_entries <;> simp [neg_apply_SL]
 
 theorem psl2_bruhat_matrix_cases (m : SL(2, F))
     (h : unip (1 : F) * (m * unip 1 * m⁻¹) * unip 1 = m) :
     m = unip 3 ∨ ∃ a : F, m = unip (-a) * weyl⁻¹ * unip a := by
-  have hdet := det_entries m
+  have hdet := det_two m
   have e00 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 0) h
   have e01 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 0 1) h
   have e10 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 1 0) h
   have e11 := congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F) 1 1) h
-  simp only [mul_apply_SL, coe_inv_SL, coe_unip] at e00 e01 e10 e11
+  simp only [sl_mul_apply, coe_inv_SL, coe_unip] at e00 e01 e10 e11
   simp at e00 e01 e10 e11
   set a := (m : Matrix (Fin 2) (Fin 2) F) 0 0 with ha
   set b := (m : Matrix (Fin 2) (Fin 2) F) 0 1 with hb
@@ -45,7 +47,7 @@ theorem psl2_bruhat_matrix_cases (m : SL(2, F))
     have hb3 : b = 3 := by
       rw [h0, ha1, hd1] at e01
       linear_combination -e01
-    apply SL_ext
+    apply SL_ext_entries
     · simpa using ha1
     · simpa using hb3
     · simpa using h0
@@ -58,11 +60,11 @@ theorem psl2_bruhat_matrix_cases (m : SL(2, F))
       linear_combination hdet - e11
     have hb' : b = a * a + 1 := by
       linear_combination e01 - 2 * a * hd'
-    apply SL_ext
-    · simpa [mul_apply_SL] using ha.symm
-    · simpa [mul_apply_SL] using hb'
-    · simpa [mul_apply_SL] using hc1
-    · simpa [mul_apply_SL] using hd'
+    apply SL_ext_entries
+    · simpa [sl_mul_apply] using ha.symm
+    · simpa [sl_mul_apply] using hb'
+    · simpa [sl_mul_apply] using hc1
+    · simpa [sl_mul_apply] using hd'
 
 theorem psl2_bruhat_class_cases (m : SL(2, F))
     (h : mk m = mk (unip (1 : F) * (m * unip 1 * m⁻¹) * unip 1)) :
@@ -73,7 +75,7 @@ theorem psl2_bruhat_class_cases (m : SL(2, F))
     · exact Or.inl (by rw [h'])
     · exact Or.inr ⟨a, by rw [h']⟩
   · have hconj : (-m) * unip (1 : F) * (-m)⁻¹ = m * unip 1 * m⁻¹ := by
-      apply SL_ext <;> simp [mul_apply_SL]
+      apply SL_ext_entries <;> simp [sl_mul_apply]
     have hneg : unip (1 : F) * ((-m) * unip 1 * (-m)⁻¹) * unip 1 = -m := by
       rw [hconj]; exact h
     rcases psl2_bruhat_matrix_cases (-m) hneg with h' | ⟨a, h'⟩
@@ -160,7 +162,7 @@ theorem aut_fixing_sylow_inner {F : Type} [Field F] [Finite F] (p k : ℕ) (hp :
     ∃ w₀ ∈ W, ∀ k' : K, α k' = w₀ * k' * w₀⁻¹ := by
   have _ := hk
   have hF2 : (2 : F) ≠ 0 := by
-    apply two_ne_zero_of_odd_card
+    apply two_ne_zero_of_odd_card'
     rw [hq]
     exact (hp.eq_two_or_odd'.resolve_left hodd).pow
   have : Fintype F := Fintype.ofFinite F

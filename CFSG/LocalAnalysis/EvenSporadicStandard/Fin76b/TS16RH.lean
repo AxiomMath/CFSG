@@ -7,21 +7,15 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHD16
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHSc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHuA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open Subgroup CFSG.Open
-
-theorem isPGroup_zpowers_of_sq {G : Type} [Group G] {u : G} (hu : u * u = 1) :
-    IsPGroup 2 (zpowers u) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : u = 1
-  · rw [h1, zpowers_one_eq_bot]
-    exact IsPGroup.of_card (n := 0) (by simp)
-  · have hord : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu) h1
-    exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
 
 namespace OuterS16Ctx
 
@@ -52,24 +46,24 @@ theorem z_conj_sigma_five (hH : Harada75E8) {σ ξ : G} (hσ2 : σ * σ = 1) (h�
   have hV0σ : V0 ≤ centralizer ({σ} : Set G) := fun v hv => (hV0L hv).2
   have hV0z : V0 ≤ centralizer ({z} : Set G) := fun v hv =>
     mem_centralizer_singleton_iff.2 (hcfg.z_comm_of_mem_A (hV0L' hv))
-  have hσV0 : σ ∉ V0 := fun h => hσL (mem_sup_left (hV0L' h))
+  have hσV0 : σ ∉ V0 := fun h => hσL (Subgroup.mem_sup_left (hV0L' h))
   have hzV0 : z ∉ V0 ⊔ zpowers σ := by
     intro hmem
     have hzσc : zpowers σ ≤ centralizer (V0 : Set G) := by
       rw [zpowers_le]
       exact mem_centralizer_iff.2 fun v hv => mem_centralizer_singleton_iff.1 (hV0σ hv)
     obtain ⟨v, hv, w, hw, hvw⟩ := exists_mul_of_mem_sup_comm' hzσc hmem
-    rcases mem_zpowers_sq_eq_one hσ2 hw with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hσ2 hw with h1 | h1
     · rw [h1, mul_one] at hvw
       exact hcfg.z_not_mem_A (hvw ▸ hV0L' hv)
     · rw [h1] at hvw
       apply hσL
       have hσ' : σ = v⁻¹ * z := by rw [hvw]; group
       rw [hσ']
-      exact mul_mem (mem_sup_left (inv_mem (hV0L' hv))) (mem_sup_right (mem_zpowers z))
+      exact mul_mem (Subgroup.mem_sup_left (inv_mem (hV0L' hv))) (Subgroup.mem_sup_right (mem_zpowers z))
   set A : Subgroup G := zpowers z ⊔ zpowers σ with hA
-  have hzP2 : IsPGroup 2 (zpowers z) := isPGroup_zpowers_of_sq hz2
-  have hσP2 : IsPGroup 2 (zpowers σ) := isPGroup_zpowers_of_sq hσ2
+  have hzP2 : IsPGroup 2 (zpowers z) := isPGroup_zpowers_of_mul_self hz2
+  have hσP2 : IsPGroup 2 (zpowers σ) := isPGroup_zpowers_of_mul_self hσ2
   have hzσn : zpowers z ≤ normalizer (zpowers σ : Set G) := by
     refine le_trans ?_ (centralizer_le_normalizer _)
     rw [zpowers_le]
@@ -127,9 +121,9 @@ theorem z_conj_sigma_five (hH : Harada75E8) {σ ξ : G} (hσ2 : σ * σ = 1) (h�
   have hA₀D : Subgroup.closure ({z, c0, d0} : Set G) ≤ D := by
     rw [Subgroup.closure_le]
     rintro y (rfl | rfl | rfl)
-    · exact mem_sup_left (mem_sup_left (mem_zpowers y))
-    · exact mem_sup_right hc0
-    · exact mem_sup_right hd0
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers y))
+    · exact Subgroup.mem_sup_right hc0
+    · exact Subgroup.mem_sup_right hd0
   have hzA : z ∈ Subgroup.closure ({z, c0, d0} : Set G) := subset_closure (by simp)
   have huA := uA_not_mem hz2 hσ2 hV0z hc0 hd0 hσV0 hzV0
   have hcent := sc_step hz2 hσ2 hzσ hV0z hV0σ hzV0 hc0 hd0 hself

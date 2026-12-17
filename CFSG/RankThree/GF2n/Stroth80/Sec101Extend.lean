@@ -52,7 +52,7 @@ private theorem IsClique101.conj_sup_le_of_mem_Q (hc : Ctx M Q Z B) {X Y : Subgr
     have hz' : p * (p⁻¹ * z * p) * p⁻¹ = z := by group
     rw [← hz', hid]
     exact (X ⊔ Y).mul_mem (Subgroup.mem_sup_left (hX.Z_le hcomm)) (Subgroup.mem_sup_right hz)
-  rw [conjSubgroup_sup']
+  rw [Tim77.conjSubgroup_sup_t77]
   exact sup_le (hmapX.trans le_sup_left) hmapY
 
 private theorem IsClique101.conj_sup_le_of_mem_QB (hc : Ctx M Q Z B) {X Y E : Subgroup G}
@@ -79,7 +79,7 @@ private theorem IsClique101.conj_sup_le_of_mem_QB (hc : Ctx M Q Z B) {X Y E : Su
     have hz' : s * (s⁻¹ * z * s) * s⁻¹ = z := by group
     rw [← hz', hid]
     exact (X ⊔ Y).mul_mem (Subgroup.mem_sup_left (hEX hcomm)) (Subgroup.mem_sup_right hz)
-  rw [conjSubgroup_sup']
+  rw [Tim77.conjSubgroup_sup_t77]
   exact sup_le (hmapX.trans le_sup_left) hmapY
 
 private theorem exists_conj_root_of_mem_sup_mem_Z (hc : Ctx M Q Z B) {X Y : Subgroup G}
@@ -99,7 +99,7 @@ private theorem exists_conj_root_of_mem_sup_mem_Z (hc : Ctx M Q Z B) {X Y : Subg
     exact hX.Z_le (Z.mul_mem (Z.inv_mem hxZ) h))
   obtain ⟨p, hpQ, hpw⟩ := (IsRootB.ctx hc hY).exists_mem_conj_of_mem_sup hmem hnotZ
   have heq : conjSubgroup p (X ⊔ Y) = X ⊔ Y :=
-    Subgroup.eq_of_le_of_card_ge (hX.conj_sup_le_of_mem_Q hc hY hpQ) (card_conjSubgroup p _).ge
+    Subgroup.eq_of_le_of_card_ge (hX.conj_sup_le_of_mem_Q hc hY hpQ) (natCard_conjSubgroup p _).ge
   exact ⟨p, hY.conj (hc.hyp.Q_normal.1 hpQ), hpw, heq⟩
 
 private theorem exists_conj_root_of_mem_sup_not_mem_Z (hc : Ctx M Q Z B) {X Y : Subgroup G}
@@ -127,7 +127,7 @@ private theorem exists_conj_root_of_mem_sup_not_mem_Z (hc : Ctx M Q Z B) {X Y : 
     rwa [show s⁻¹ * (s * y * s⁻¹) * s = y by group]
   have heq : conjSubgroup s (X ⊔ Y) = X ⊔ Y :=
     Subgroup.eq_of_le_of_card_ge (hX.conj_sup_le_of_mem_QB hc hY hE hEX hYQ hs.1)
-      (card_conjSubgroup s _).ge
+      (natCard_conjSubgroup s _).ge
   exact ⟨s, hY.conj hs.2, hmem, heq⟩
 
 private theorem exists_conj_root_of_mem_sup (hc : Ctx M Q Z B) {X Y : Subgroup G}
@@ -137,7 +137,7 @@ private theorem exists_conj_root_of_mem_sup (hc : Ctx M Q Z B) {X Y : Subgroup G
     ∀ w ∈ X ⊔ Y, w ∉ X → ∃ g : G, IsRootB M B (conjSubgroup g Y) ∧
       w ∈ conjSubgroup g Y ∧ conjSubgroup g (X ⊔ Y) = X ⊔ Y := by
   intro w hw hwX
-  obtain ⟨x, hxX, y, hyY, rfl⟩ := exists_mul_of_mem_sup hcomm hw
+  obtain ⟨x, hxX, y, hyY, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hw
   by_cases hxZ : x ∈ Z
   · exact exists_conj_root_of_mem_sup_mem_Z hc hX hY hxX hxZ hyY hwX
   · exact exists_conj_root_of_mem_sup_not_mem_Z hc hX hY hYQ hYX hxX hxZ hyY hwX

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.QNormal
+import Certificates.Kernel.Co2SmithS.Smith
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +60,7 @@ theorem pair_spec :
       Native.colAct seedRowsArr[0]! Native.pairV) = false ∧
     Native.pairU < 4194304 ∧ Native.pairV < 4194304 ∧
     ∀ (i : ℕ) (hi : i < pairPts.size), pairPts[i] < 17592186044416 := by
-  have h := pair_check
+  have h := CertificateChecks.KernelCo2SmithS.pair_ok'
   simp only [Native.pairOK, Native.treeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, Bool.or_eq_true, decide_eq_true_eq, and_assoc, Bool.not_eq_true',
     Array.all_eq_true, Bool.not_true, Bool.false_or] at h
@@ -161,7 +163,7 @@ theorem S0_inf_Q :
   by_cases hu : u = 0
   · subst hu
     rw [nf_zero_vec] at hgS ⊢
-    rcases zmod_two_cases σ with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one σ with rfl | rfl
     · rw [ZMod.val_zero, pow_zero]
       exact Subgroup.one_mem _
     · rw [ZMod.val_one, pow_one] at hgS

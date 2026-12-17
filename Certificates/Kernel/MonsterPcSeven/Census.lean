@@ -40,8 +40,6 @@ theorem censusFact : CensusFact := by
     · exact pick 42 (by omega) (by omega) m7census6
   exact census_fact (elem_of_chunks hC m7len) m7fus
 
-theorem phiOK_true : ∀ k < 7, phiOK (343 * k) 343 = true := m7phi
-
 end CertificateChecks.KernelM7.PcSeven
 
 end

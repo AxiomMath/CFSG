@@ -303,7 +303,7 @@ theorem E3FrameR.secH_eq_orbGen (hF : E3FrameR r n R S t J u) :
   · refine subnormalClosure_le ?_ ?_
     · rw [tightCore_subgroupOf hKC]
       exact Subgroup.subgroupOf_mono C hKX
-    · exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    · exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   · have claim : ∀ H M : Subgroup C, IsSubnormal H M → M = ⊤ →
         (tightCore R).subgroupOf C ≤ H → X ≤ H.map C.subtype := by
       intro H M hsub
@@ -417,7 +417,7 @@ theorem E3FrameR.secH_le_nbrGen (hF : E3FrameR r n R S t J u) :
   · rw [tightCore_subgroupOf hKC]
     exact Subgroup.subgroupOf_mono C (le_iSup₂ (f := fun N (_ : N ∈ {N | TC.nbrAdj
       (CoreAssembly.conjClass (tightCore R)) J N}) => N) (tightCore R) ⟨hJΩ, hK₀J⟩)
-  · exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+  · exact Quasithin.A3.subnormal_of_normal le_top inferInstance
 
 theorem E3.exists_secClsR {r : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R}
     {t : Y} (hd : TightDatum R S t)
@@ -433,7 +433,7 @@ theorem E3.exists_secClsR {r : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgrou
   have huC : u ∈ centralizerModOdd ⊤ R :=
     ⟨Subgroup.mem_top u, huN, mem_normalizer_oddCore_of_mem_normalizer huN, hcomm⟩
   obtain ⟨S', hS'⟩ := hd.exists_sylow_le_centralizer
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hu2) (Subgroup.zpowers_le.mpr huC)
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hu2) (Subgroup.zpowers_le.mpr huC)
   have hS'u : (S' : Subgroup R).map R.subtype ≤ Subgroup.centralizer ({u} : Set Y) :=
     hS'.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers u)))
   obtain ⟨S₁, hd₁, ⟨e₁⟩⟩ := (hd.ofSylow S').restrict hS'u
@@ -441,13 +441,6 @@ theorem E3.exists_secClsR {r : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgrou
       QuaternionGroup (2 ^ (r - 2))) := ⟨e₁.trans ((Sylow.equiv S' S).trans hq.some)⟩
   obtain ⟨_ht, S₂, hd₂, -, hcls⟩ := exists_clsR_subnormalClosure hd₁ hq'
   exact ⟨_, OddQ.datum hd₂ (CFSG.ComponentClassification.OddCore.odd_card _), hcls⟩
-
-theorem E3FrameR.exists_secClsR (hF : E3FrameR r n R S t J u)
-    (htu : t ∈ Subgroup.centralizer ({u} : Set Y))
-    (ht : (⟨t, htu⟩ : Subgroup.centralizer ({u} : Set Y)) ∈ secH R u) :
-    ∃ Sq : Sylow 2 ↥(secR R u), TightDatum (secR R u) Sq (E3.secT htu ht) ∧
-      TightClsR r (SecQ R u) (secR R u) Sq (E3.secT htu ht) :=
-  E3.exists_secClsR hF.large.datum hF.large.cls.1 hF.maxAdj.1.2 hF.inv htu ht
 
 end Cit3
 

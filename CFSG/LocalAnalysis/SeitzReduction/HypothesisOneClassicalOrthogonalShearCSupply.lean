@@ -6,6 +6,7 @@ import Mathlib.Algebra.CharP.Reduced
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.ReduceModChar
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShearQuadratic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -59,9 +60,6 @@ theorem rotLin_apply (Q : QuadraticForm K V) (p₁ p₂ x : V) :
 
 variable [CharP K 2]
 
-theorem polar_self_charTwo (Q : QuadraticForm K V) (x : V) : polar Q x x = 0 := by
-  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
 section Rot
 
 variable {Q : QuadraticForm K V} {p₁ p₂ : V}
@@ -70,14 +68,14 @@ theorem polar_rotLin_left₁ (h : IsRotPair Q p₁ p₂) (x : V) :
     polar Q (rotLin Q p₁ p₂ x) p₁ = polar Q x p₁ + polar Q x p₂ := by
   obtain ⟨-, -, h12⟩ := h
   rw [rotLin_apply, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left,
-    polar_add_left, polar_self_charTwo, polar_comm Q p₂ p₁, h12, smul_eq_mul, smul_eq_mul]
+    polar_add_left, polar_self_char_two, polar_comm Q p₂ p₁, h12, smul_eq_mul, smul_eq_mul]
   ring
 
 theorem polar_rotLin_left₂ (h : IsRotPair Q p₁ p₂) (x : V) :
     polar Q (rotLin Q p₁ p₂ x) p₂ = polar Q x p₁ := by
   obtain ⟨-, -, h12⟩ := h
   rw [rotLin_apply, polar_add_left, polar_add_left, polar_smul_left, polar_smul_left,
-    polar_add_left, polar_self_charTwo, h12, smul_eq_mul, smul_eq_mul]
+    polar_add_left, polar_self_char_two, h12, smul_eq_mul, smul_eq_mul]
   char_two_ring
 
 theorem rotLin_cube (h : IsRotPair Q p₁ p₂) (x : V) :
@@ -106,7 +104,7 @@ theorem map_rotLin (h : IsRotPair Q p₁ p₂) (x : V) : Q (rotLin Q p₁ p₂ x
 
 theorem rotLin_apply_right (h : IsRotPair Q p₁ p₂) : rotLin Q p₁ p₂ p₂ = p₁ + p₂ := by
   obtain ⟨-, -, h12⟩ := h
-  rw [rotLin_apply, polar_self_charTwo, polar_comm, h12, zero_smul, add_zero, one_smul,
+  rw [rotLin_apply, polar_self_char_two, polar_comm, h12, zero_smul, add_zero, one_smul,
     add_comm]
 
 omit [CharP K 2] in
@@ -164,10 +162,10 @@ theorem polar_wLeviLin (h : IsHypFrame Q w₁ w₂ w₁' w₂') (x : V) :
       polar Q (wLeviLin Q w₁ w₂ w₁' w₂' x) w₁ = polar Q x w₁ + polar Q x w₂ ∧
       polar Q (wLeviLin Q w₁ w₂ w₁' w₂' x) w₂ = polar Q x w₁ := by
   obtain ⟨hq₁, hq₂, hq₁', hq₂', h12, h12', h11, h22, h12x, h21x⟩ := h
-  have s₁ := polar_self_charTwo Q w₁
-  have s₂ := polar_self_charTwo Q w₂
-  have s₁' := polar_self_charTwo Q w₁'
-  have s₂' := polar_self_charTwo Q w₂'
+  have s₁ := polar_self_char_two Q w₁
+  have s₂ := polar_self_char_two Q w₂
+  have s₁' := polar_self_char_two Q w₁'
+  have s₂' := polar_self_char_two Q w₂'
   simp only [wLeviLin_apply, polar_add_left, polar_smul_left, smul_eq_mul]
   rw [polar_comm Q w₂ w₁, polar_comm Q w₂' w₁', polar_comm Q w₁' w₁, polar_comm Q w₂' w₂,
     polar_comm Q w₂' w₁, polar_comm Q w₁' w₂]
@@ -219,13 +217,13 @@ theorem wLevi_pow_three (h : IsHypFrame Q w₁ w₂ w₁' w₂') : wLevi h ^ 3 =
 theorem wLeviLin_apply_w₁ (h : IsHypFrame Q w₁ w₂ w₁' w₂') :
     wLeviLin Q w₁ w₂ w₁' w₂' w₁ = w₂ := by
   obtain ⟨-, -, -, -, h12, -, h11, -, h12x, -⟩ := h
-  rw [wLeviLin_apply, h11, h12x, polar_self_charTwo, h12]
+  rw [wLeviLin_apply, h11, h12x, polar_self_char_two, h12]
   char_two_module
 
 theorem wLeviLin_apply_w₂ (h : IsHypFrame Q w₁ w₂ w₁' w₂') :
     wLeviLin Q w₁ w₂ w₁' w₂' w₂ = w₁ + w₂ := by
   obtain ⟨-, -, -, -, h12, -, -, h22, -, h21x⟩ := h
-  rw [wLeviLin_apply, h21x, h22, polar_self_charTwo, polar_comm, h12]
+  rw [wLeviLin_apply, h21x, h22, polar_self_char_two, polar_comm, h12]
   char_two_module
 
 omit [CharP K 2] in

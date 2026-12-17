@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -68,19 +69,10 @@ theorem burnsideJ4NP_eq_of_le_of_card_dvd {L K : Subgroup G} [Finite K] (hLK : L
     (hdvd : Nat.card K ∣ Nat.card L) : L = K :=
   Subgroup.eq_of_le_of_card_ge hLK (Nat.dvd_antisymm (Subgroup.card_dvd_of_le hLK) hdvd).ge
 
-theorem burnsideJ4NP_dvd_of_primePow_dvd {d n : ℕ} (hd : d ≠ 0)
-    (h : ∀ p : ℕ, p.Prime → p ∣ d → p ^ d.factorization p ∣ n) : d ∣ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · exact dvd_zero _
-  refine (Nat.factorization_prime_le_iff_dvd hd hn.ne').mp fun p hp => ?_
-  by_cases hpd : p ∣ d
-  · exact (hp.pow_dvd_iff_le_factorization hn.ne').mp (h p hp hpd)
-  · simp [Nat.factorization_eq_zero_of_not_dvd hpd]
-
 theorem burnsideJ4NP_eq_of_le_of_primePow_dvd {L K : Subgroup G} [Finite K] (hLK : L ≤ K)
     (h : ∀ p : ℕ, p.Prime → p ∣ Nat.card K → p ^ (Nat.card K).factorization p ∣ Nat.card L) :
     L = K :=
-  burnsideJ4NP_eq_of_le_of_card_dvd hLK (burnsideJ4NP_dvd_of_primePow_dvd Nat.card_pos.ne' h)
+  burnsideJ4NP_eq_of_le_of_card_dvd hLK (dvd_of_forall_ordProj_dvd Nat.card_pos.ne' h)
 
 theorem burnsideJ4NP_eq_of_le_of_lcm_dvd {L K : Subgroup G} [Finite K] (hLK : L ≤ K)
     (Ps : List (Subgroup G)) (hPs : ∀ P ∈ Ps, P ≤ L)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Single
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,28 +15,9 @@ open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem mem_normalizer_sup {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, hA, hB]
-
 theorem odd_card_sup {A B : Subgroup X} (hA : Odd (Nat.card A)) (hB : Odd (Nat.card B))
     (hAB : A ≤ normalizer (B : Set X)) : Odd (Nat.card ↥(A ⊔ B)) :=
   Odd.of_dvd_nat (hA.mul hB) (Dvd.intro _ (GrS4.card_sup_mul_inf_eq_mul_of_normalizes hAB))
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup {A N : Subgroup X} (hAN : A ≤ normalizer (N : Set X)) {x : X}
-    (hx : x ∈ A ⊔ N) : ∃ a ∈ A, ∃ n ∈ N, x = a * n := by
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right A N hAN] at hx
-  obtain ⟨a, ha, n, hn, rfl⟩ := hx
-  exact ⟨a, ha, n, hn, rfl⟩
 
 omit [Finite X] in
 theorem commutatorElement_mul_mem_iff {N : Subgroup X} {y₁ y₂ n₁ n₂ : X}
@@ -64,7 +48,7 @@ theorem eq_or_commutator_le_oddIn {L H P : Subgroup X} (hLH : L ≤ H)
   have hOP' : O ≤ P' := fun x hx => hOP ⟨x, hx, rfl⟩
   have hNn : (P'.map ψ).Normal := hP'n.map ψ (QuotientGroup.mk'_surjective O)
   have hq : CFSG.Open.IsQuasisimple (↥L ⧸ O) := ⟨hperf.commutator_eq_top, hsimple⟩
-  rcases Quasisimple.normal_le_center_or_eq_top hq (P'.map ψ) with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq (P'.map ψ) with hc | ht
   · right
     rw [commutator_le]
     intro l hl p hp
@@ -159,7 +143,7 @@ theorem le_of_commutator_mem {L H : Subgroup X} (hLH : L ≤ H)
     exact hY g hg j hj)) hOY
   have hCsN : Cs ≤ normalizer (P : Set X) := by
     intro h hh
-    refine FooteLit.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [hP, Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rw [MonoidHom.map_closure, closure_le]
@@ -170,19 +154,19 @@ theorem le_of_commutator_mem {L H : Subgroup X} (hLH : L ≤ H)
       have e : h * (g⁻¹ * j * g * j⁻¹) * h⁻¹ = ((g * h⁻¹)⁻¹ * j * (g * h⁻¹) * j⁻¹) *
           (h⁻¹⁻¹ * j * h⁻¹ * j⁻¹)⁻¹ := by group
       rw [e]
-      exact mem_sup_left (mul_mem (subset_closure ⟨_, h1, j, hj, rfl⟩)
+      exact Subgroup.mem_sup_left (mul_mem (subset_closure ⟨_, h1, j, hj, rfl⟩)
         (inv_mem (subset_closure ⟨_, h2, j, hj, rfl⟩)))
     · rintro _ ⟨y, hy, rfl⟩
-      exact mem_sup_right ((mem_normalizer_iff.mp (hON hh.1) y).mp hy)
+      exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hON hh.1) y).mp hy)
   have hON' : oddIn L ≤ normalizer (P : Set X) := by
     intro o ho
-    refine FooteLit.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨x, hx, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     have h1 : o * (x * o⁻¹ * x⁻¹) ∈ oddIn L :=
       mul_mem ho ((mem_normalizer_iff.mp (hON (hPL hx)) _).mp (inv_mem ho))
     rw [show o * x * o⁻¹ = (o * (x * o⁻¹ * x⁻¹)) * x by group]
-    exact mul_mem (mem_sup_right h1) hx
+    exact mul_mem (Subgroup.mem_sup_right h1) hx
   have hLN : L ≤ normalizer (P : Set X) := hcov.trans (sup_le hCsN hON')
   rcases eq_or_commutator_le_oddIn hLH hL hPL hLN le_sup_right with h | h
   · exact h ▸ hPY
@@ -190,13 +174,13 @@ theorem le_of_commutator_mem {L H : Subgroup X} (hLH : L ≤ H)
     apply hJ
     intro j hj
     refine mem_coreActionKernel_of_comm hLH hL (hJL hj) fun g hg k hk => ?_
-    obtain ⟨c, hc, o, ho, rfl⟩ := exists_mul_of_mem_sup (hCs ▸ inf_le_left.trans hON) (hcov hg)
+    obtain ⟨c, hc, o, ho, rfl⟩ := mem_sup_decomp (hCs ▸ inf_le_left.trans hON) (hcov hg)
     have hjo : j * o * j⁻¹ ∈ oddIn L := GrS4.conj_mem_oddIn_of_mem_normalizer (hJL hj) ho
     have hmem : (c * o)⁻¹ * (j * (c * o) * j⁻¹) ∈ P := by
       rw [show (c * o)⁻¹ * (j * (c * o) * j⁻¹) = o⁻¹ * (c⁻¹ * j * c * j⁻¹) * (j * o * j⁻¹) by
         group]
-      exact mul_mem (mul_mem (mem_sup_right (inv_mem ho))
-        (mem_sup_left (subset_closure ⟨c, hc, j, hj, rfl⟩))) (mem_sup_right hjo)
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem ho))
+        (Subgroup.mem_sup_left (subset_closure ⟨c, hc, j, hj, rfl⟩))) (Subgroup.mem_sup_right hjo)
     exact h (commutator_mem_commutator hk hmem)
 
 end CFSG.ComponentClassification.GrSLit.Single

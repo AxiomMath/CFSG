@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchIota
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2E
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchL2K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,25 +15,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.SpBranch
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_of_relIndex_two {H T : Subgroup G} (hHT : H ≤ T) (hH : H.relIndex T = 2)
-    {a x : G} (ha : a ∈ T) (hx : x ∈ H) : a * x * a⁻¹ ∈ H := by
-  have h := mul_mem_of_relIndex_two hH (T.mul_mem ha (hHT hx)) (T.inv_mem ha)
-  have h2 := mul_mem_of_relIndex_two hH ha (hHT hx)
-  rw [h, h2]
-  constructor
-  · intro h3
-    have := H.inv_mem (h3.2 hx)
-    simpa using this
-  · intro h3
-    rw [iff_true_right hx]
-    have := H.inv_mem h3
-    simpa using this
-
-omit [Finite G] in
-theorem card_map_conj' (g : G) (H : Subgroup G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H := card_map _ _
 
 theorem relIndex_map_conj {H T : Subgroup G} (hHT : H ≤ T) {y : G}
     (hyN : y ∈ normalizer (T : Set G)) :
@@ -42,7 +27,7 @@ theorem relIndex_map_conj {H T : Subgroup G} (hHT : H ≤ T) {y : G}
   have h1 := relIndex_mul_card (H := H) (K := T)
   have h2 := relIndex_mul_card (H := H.map (MulAut.conj y).toMonoidHom) (K := T)
   rw [inf_of_le_left hHT] at h1
-  rw [inf_of_le_left hle, card_map_conj'] at h2
+  rw [inf_of_le_left hle, LocalAnalysis.GLTheoremA.H1017.card_map_conj] at h2
   have hpos : 0 < Nat.card H := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (h2.trans h1.symm)
 
@@ -52,13 +37,13 @@ theorem sPrime_map {S T₁ : Subgroup G} (hST : S ≤ T₁) (hS : S.relIndex T�
     S.map (MulAut.conj v).toMonoidHom = S.map (MulAut.conj y).toMonoidHom := by
   obtain ⟨hle', hidx'⟩ := relIndex_map_conj hST hyN
   rw [hS] at hidx'
-  have hva : v * y⁻¹ ∈ T₁ := ((mem_sup_zpowers_iff hyN hy2).1 hv).resolve_left hvT
+  have hva : v * y⁻¹ ∈ T₁ := ((mem_sup_zpowers_of_sq_mem hyN hy2).1 hv).resolve_left hvT
   set a := v * y⁻¹
   have hv' : v = a * y := by simp [a]
   apply le_antisymm
   · rintro _ ⟨x, hx, rfl⟩
     have : y * x * y⁻¹ ∈ S.map (MulAut.conj y).toMonoidHom := ⟨x, hx, rfl⟩
-    have := conj_mem_of_relIndex_two hle' hidx' hva this
+    have := Quasithin.S143.conj_mem_of_relIndex_two hle' hidx' hva this
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hv']
     have e : a * y * x * (a * y)⁻¹ = a * (y * x * y⁻¹) * a⁻¹ := by group
     rw [e]; exact this
@@ -66,11 +51,11 @@ theorem sPrime_map {S T₁ : Subgroup G} (hST : S ≤ T₁) (hS : S.relIndex T�
     have h1 : (S.map (MulAut.conj v).toMonoidHom) ≤ S.map (MulAut.conj y).toMonoidHom := by
       rintro _ ⟨x, hx, rfl⟩
       have : y * x * y⁻¹ ∈ S.map (MulAut.conj y).toMonoidHom := ⟨x, hx, rfl⟩
-      have := conj_mem_of_relIndex_two hle' hidx' hva this
+      have := Quasithin.S143.conj_mem_of_relIndex_two hle' hidx' hva this
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hv']
       have e : a * y * x * (a * y)⁻¹ = a * (y * x * y⁻¹) * a⁻¹ := by group
       rw [e]; exact this
-    exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [card_map_conj', card_map_conj'])).ge
+    exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, LocalAnalysis.GLTheoremA.H1017.card_map_conj])).ge
 
 variable {S T₁ : Subgroup G}
   {mul : ℕ → ℕ → ℕ} (Φ : CodeIso T₁ 131072 mul) (h0 : mul 0 0 = 0) {ι vec : Array ℕ}
@@ -107,7 +92,7 @@ include h0 hι hSp in
       have := congrArg Subtype.val hab
       exact e.injective (iotaF_injective Φ h0 hι (Subtype.ext this))
     refine ⟨hinj, ?_⟩
-    exact (hinj.bijective_of_nat_card_le (by rw [card_map_conj'])).2)
+    exact (hinj.bijective_of_nat_card_le (by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj])).2)
 
 theorem iotaS_val (a : S) :
     ((iotaS Φ h0 hι e hSp a : S.map (MulAut.conj y).toMonoidHom) : G) =
@@ -121,7 +106,7 @@ theorem card_inf_sPrime (hS : S.relIndex T₁ = 2) (hyS : y ∉ normalizer (S : 
   have hne : ¬ S' ≤ S := by
     intro hle
     apply hyS
-    refine mem_normalizer_of_maps fun x hx => hle ⟨x, hx, rfl⟩
+    refine mem_normalizer_of_forall fun x hx => hle ⟨x, hx, rfl⟩
   have hle2 : S.relIndex S' ≤ 2 := hS ▸ relIndex_le_of_le_right hS'T (by rw [hS]; norm_num)
   have h0' : S.relIndex S' ≠ 0 := by
     intro h0'
@@ -131,7 +116,7 @@ theorem card_inf_sPrime (hS : S.relIndex T₁ = 2) (hyS : y ∉ normalizer (S : 
   have h1 : S.relIndex S' ≠ 1 := fun h => hne (relIndex_eq_one.1 h)
   have h2 : S.relIndex S' = 2 := by omega
   have := relIndex_mul_card (H := S) (K := S')
-  rw [h2, card_map_conj'] at this
+  rw [h2, LocalAnalysis.GLTheoremA.H1017.card_map_conj] at this
   exact this
 
 omit [Finite G] in
@@ -139,12 +124,12 @@ theorem relIndex_sup_zpowers {T₁ : Subgroup G} [Finite G] {y : G}
     (hyN : y ∈ normalizer (T₁ : Set G)) (hyT : y ∉ T₁) (hy2 : y * y ∈ T₁) :
     T₁.relIndex (T₁ ⊔ zpowers y) = 2 := by
   have hdvd : T₁.relIndex (T₁ ⊔ zpowers y) ∣ 2 := by
-    refine relIndex_dvd_two_iff.2 ⟨y⁻¹, inv_mem (mem_sup_right (mem_zpowers y)), fun b hb => ?_⟩
-    rcases (mem_sup_zpowers_iff hyN hy2).1 hb with h | h
+    refine relIndex_dvd_two_iff.2 ⟨y⁻¹, inv_mem (Subgroup.mem_sup_right (mem_zpowers y)), fun b hb => ?_⟩
+    rcases (mem_sup_zpowers_of_sq_mem hyN hy2).1 hb with h | h
     · exact Or.inr h
     · exact Or.inl h
   have h1 : T₁.relIndex (T₁ ⊔ zpowers y) ≠ 1 := fun h =>
-    hyT (relIndex_eq_one.1 h (mem_sup_right (mem_zpowers y)))
+    hyT (relIndex_eq_one.1 h (Subgroup.mem_sup_right (mem_zpowers y)))
   have h0' : T₁.relIndex (T₁ ⊔ zpowers y) ≠ 0 := by
     intro h
     have := relIndex_mul_card (H := T₁) (K := T₁ ⊔ zpowers y)

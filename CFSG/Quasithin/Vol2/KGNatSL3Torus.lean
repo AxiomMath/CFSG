@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3PointFacts
 public import CFSG.Quasithin.Vol2.Ch11SecCFacts2
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem fix_Usl_iff (x : Fin 3 → K) :
     exact ⟨by simpa using h1, by simpa using h2⟩
   · rintro ⟨h1, h2⟩ a b c
     rw [uMat_mulVec]
-    exact vec3_eq (by simp [h1, h2]) (by simp [h1, h2]) (by simp)
+    exact vec3_ext (by simp [h1, h2]) (by simp [h1, h2]) (by simp)
 
 theorem mem_gmap_stdLine_iff {g : Matrix.SpecialLinearGroup (Fin 3) K} {x : Fin 3 → K} :
     x ∈ gmap g (stdLine K) ↔ ∃ t : K, x = t • ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0]) := by
@@ -36,7 +37,7 @@ theorem mem_gmap_stdLine_iff {g : Matrix.SpecialLinearGroup (Fin 3) K} {x : Fin 
     rw [← Matrix.mulVec_smul]
     conv_lhs => rw [← g_ginv_mulVec g x]
     congr 1
-    exact vec3_eq (by simp) (by rw [h1]; simp) (by rw [h2]; simp)
+    exact vec3_ext (by simp) (by rw [h1]; simp) (by rw [h2]; simp)
   · rintro ⟨t, rfl⟩
     rw [Matrix.mulVec_smul, ginv_g_mulVec]
     exact ⟨by simp, by simp⟩
@@ -147,7 +148,7 @@ theorem act_diag (hf : IsCoord (linModelNat (StatedSL 3 K)) H Z π f)
   have he : ((tSL (c, 1) : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       ![1, 0, 0] = (c : K) • ![1, 0, 0] := by
     rw [tSL_mulVec]
-    exact vec3_eq (by simp) (by simp) (by simp)
+    exact vec3_ext (by simp) (by simp) (by simp)
   rw [hf.act3, gconj_mulVec, ht, Matrix.mulVec_smul, ginv_g_mulVec, Matrix.mulVec_smul, he,
     Matrix.mulVec_smul, Matrix.mulVec_smul, smul_comm]
 

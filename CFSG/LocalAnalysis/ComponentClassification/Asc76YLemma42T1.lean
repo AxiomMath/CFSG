@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma42S4
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +21,7 @@ theorem oddCoreIn_le_of_isSubnormal {X M : Subgroup G} (hX : CFSG.Assembly.IsSub
   | refl => exact le_rfl
   | step hHM hn _ ih =>
     refine le_trans ?_ ih
-    exact le_oddCoreIn_of_le_normalizer ((oddCoreIn_le _).trans hHM)
+    exact AS81.Sec3SHat.le_oddCoreIn_of_odd ((Asc76X.oddCoreIn_le _).trans hHM)
       (((normal_subgroupOf_iff_le_normalizer hHM).mp hn).trans
         (normalizer_le_normalizer_oddCoreIn _)) (odd_card_oddCoreIn _)
 
@@ -66,25 +68,6 @@ theorem exists_isSubnormal_normalClosure (K : Subgroup G) :
     rw [← hYsub, h, subgroupOf_self])
   exact hmin Y ⟨hKY, hYs⟩ hlt
 
-omit [Finite G] in
-theorem card_subgroupOf_of_le {A X : Subgroup G} (h : A ≤ X) :
-    Nat.card (A.subgroupOf X) = Nat.card A :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
-
-omit [Finite G] in
-theorem tightlyEmbedded_subgroupOf {K X : Subgroup G} (hK : TightlyEmbedded K) (hKX : K ≤ X) :
-    TightlyEmbedded (K.subgroupOf X) :=
-  StandardSubgroupAPI.tightlyEmbedded_subgroupOf hKX hK
-
-omit [Finite G] in
-theorem rightConjugate_le_of_le {K X : Subgroup G} (hKX : K ≤ X) {g : G} (hg : g ∈ X) :
-    AschbacherTightEmbedding.rightConjugate K g ≤ X := by
-  intro x hx
-  rw [mem_rightConjugate_iff] at hx
-  have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-  rw [this]
-  exact mul_mem (mul_mem (inv_mem hg) (hKX hx)) hg
-
 theorem isSylowOf_subgroupOf {S K X : Subgroup G} (hS : IsSylowOf 2 S K) (hKX : K ≤ X) :
     IsSylowOf 2 (S.subgroupOf X) (K.subgroupOf X) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -100,9 +83,9 @@ theorem sylowNormalizes_subgroupOf {K X : Subgroup G} (hKX : K ≤ X)
       normalizer ((K.subgroupOf X : Subgroup X) : Set X) : Subgroup X))) :
     SylowNormalizes (AschbacherTightEmbedding.rightConjugate (K.subgroupOf X) g)
       (K.subgroupOf X) := by
-  have hKgX := rightConjugate_le_of_le hKX g.2
+  have hKgX := AschbacherTheorem3.rightConjugate_le_of_mem hKX g.2
   rw [← rightConjugate_subgroupOf, ← subgroupOf_normalizer_eq hKX, ← inf_subgroupOf',
-    card_subgroupOf_of_le (inf_le_left.trans hKgX)] at heven
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (inf_le_left.trans hKgX)] at heven
   obtain ⟨S, hS, hSN⟩ := hstar g heven
   refine ⟨S.subgroupOf X, ?_, ?_⟩
   · rw [← rightConjugate_subgroupOf]

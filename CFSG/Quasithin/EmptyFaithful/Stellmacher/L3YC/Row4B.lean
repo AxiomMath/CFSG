@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.CorN1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4bGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +37,7 @@ theorem row4b_false
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc₀).2 l hl
   obtain ⟨ω, -, hωN, hω3, hωq⟩ :=
-    Stellmacher.PU.L3YC.row4_L5_conj hLH le_sup_left (CD.L3YC.sup_le_normalizer hSL) hq hperf h4
+    Stellmacher.PU.L3YC.row4_L5_conj hLH le_sup_left (sup_le_normalizer_L hSL) hq hperf h4
       hK5 hpar hBP
   obtain ⟨b, hb, hbq⟩ := corN1 h113 h37 h38 c hq c12 hV hYY hSL ht'T ht'S hswap h4 hc₀ hc₀1 rfl hS
     (m := 1) (by simpa using hω3) hωN

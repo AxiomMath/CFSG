@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4McL
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WSpor
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,7 +19,7 @@ theorem hN_of_two_pow {N k : ℕ} (hk : N.factorization 2 = k)
       N.factorization 2 ≠ (q * (q ^ 2 - 1)).factorization 2 := by
   intro q hq5 hd heq
   have hne : q * (q ^ 2 - 1) ≠ 0 := by
-    have := sl2_card_mono hq5
+    have := mul_sq_sub_one_mono hq5
     norm_num at this
     omega
   apply hq q hq5 hd
@@ -34,7 +36,7 @@ theorem hN40320 : ∀ q : ℕ, 5 ≤ q → q * (q ^ 2 - 1) ∣ 40320 → ¬ 2 ^ 
   have hq : q ≤ 35 := by
     by_contra h
     push Not at h
-    have := sl2_card_mono (show 36 ≤ q by omega)
+    have := mul_sq_sub_one_mono (show 36 ≤ q by omega)
     norm_num at this
     omega
   exact hN40320_aux q hq hq5 hd
@@ -49,7 +51,7 @@ theorem hN39916800 : ∀ q : ℕ, 5 ≤ q → q * (q ^ 2 - 1) ∣ 39916800 → �
   have hq : q ≤ 341 := by
     by_contra h
     push Not at h
-    have := sl2_card_mono (show 342 ≤ q by omega)
+    have := mul_sq_sub_one_mono (show 342 ≤ q by omega)
     norm_num at this
     omega
   exact hN39916800_aux q hq hq5 hd
@@ -74,7 +76,7 @@ theorem ivk93w_mcl :
     exact hnab
   have hperf : Group.IsPerfect ↥mclCt := Subgroup.isPerfect_iff.2 mclCt_perfect
   have hqs : IsQuasisimple ↥mclCt :=
-    GHInv.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict mclRho.rangeRestrict_surjective hs'
+    LocalAnalysis.GLTheoremA.YS04Lift.isQuasisimple_of_perfect_cover hperf mclRho.rangeRestrict mclRho.rangeRestrict_surjective hs'
       (by
         obtain ⟨a, b, hab⟩ := hnab'
         exact ⟨a, b, hab⟩)
@@ -85,7 +87,7 @@ theorem ivk93w_mcl :
     rw [Nat.card_congr φ.toEquiv]
     exact (mclT0_facts).2.2.2.1
   exact h.false_of_quasisimple_centralizer hq hC
-    (hN_of_two_pow (k := 7) (nu2_eq_of (by norm_num) (by norm_num) (by norm_num)) hN40320)
+    (hN_of_two_pow (k := 7) (factorization_two_eq (by norm_num) (by norm_num) (by norm_num)) hN40320)
 
 theorem ivk93w_ly :
     Ivk93WEmpty (fun X _ => NativeSporadic.IsSporadic X .Ly) := by
@@ -125,6 +127,6 @@ theorem ivk93w_ly :
     rw [Nat.card_congr φ.toEquiv]
     exact hcardG
   exact h.false_of_quasisimple_centralizer hq' hC
-    (hN_of_two_pow (k := 8) (nu2_eq_of (by norm_num) (by norm_num) (by norm_num)) hN39916800)
+    (hN_of_two_pow (k := 8) (factorization_two_eq (by norm_num) (by norm_num) (by norm_num)) hN39916800)
 
 end CFSG.GH74.GLS.IVK.Proofs2

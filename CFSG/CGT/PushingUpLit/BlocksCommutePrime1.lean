@@ -100,16 +100,16 @@ theorem oTwoIn_le_blockU_of_prime {X : Subgroup G} (hX : IsShortGroup ↥X) {p :
   have hxc : ∀ g : ↥X, π g * π x' = π x' * π g := by
     intro g
     obtain ⟨r, hr, k, hk⟩ := hdec g g.2
-    have hg : g = ⟨r, oTwoIn_le X hr⟩ * x' ^ k := Subtype.ext (by simpa [x'] using hk)
+    have hg : g = ⟨r, SixThree.oTwoIn_le X hr⟩ * x' ^ k := Subtype.ext (by simpa [x'] using hk)
     rw [hg, map_mul, map_pow]
-    have c1 := hcentral ⟨r, oTwoIn_le X hr⟩ x' hr
+    have c1 := hcentral ⟨r, SixThree.oTwoIn_le X hr⟩ x' hr
     have c2 : Commute (π x') (π x' ^ k) := (Commute.refl _).pow_right k
-    calc π ⟨r, oTwoIn_le X hr⟩ * π x' ^ k * π x'
-        = π ⟨r, oTwoIn_le X hr⟩ * (π x' ^ k * π x') := by rw [mul_assoc]
-      _ = π ⟨r, oTwoIn_le X hr⟩ * (π x' * π x' ^ k) := by rw [c2.eq]
-      _ = (π ⟨r, oTwoIn_le X hr⟩ * π x') * π x' ^ k := by rw [mul_assoc]
-      _ = (π x' * π ⟨r, oTwoIn_le X hr⟩) * π x' ^ k := by rw [← c1]
-      _ = π x' * (π ⟨r, oTwoIn_le X hr⟩ * π x' ^ k) := by rw [mul_assoc]
+    calc π ⟨r, SixThree.oTwoIn_le X hr⟩ * π x' ^ k * π x'
+        = π ⟨r, SixThree.oTwoIn_le X hr⟩ * (π x' ^ k * π x') := by rw [mul_assoc]
+      _ = π ⟨r, SixThree.oTwoIn_le X hr⟩ * (π x' * π x' ^ k) := by rw [c2.eq]
+      _ = (π ⟨r, SixThree.oTwoIn_le X hr⟩ * π x') * π x' ^ k := by rw [mul_assoc]
+      _ = (π x' * π ⟨r, SixThree.oTwoIn_le X hr⟩) * π x' ^ k := by rw [← c1]
+      _ = π x' * (π ⟨r, SixThree.oTwoIn_le X hr⟩ * π x' ^ k) := by rw [mul_assoc]
   let N : Subgroup G := (Subgroup.zpowers (π x')).comap π |>.map X.subtype
   have hNn : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N := by
     intro g hg n hn
@@ -129,17 +129,17 @@ theorem oTwoIn_le_blockU_of_prime {X : Subgroup G} (hX : IsShortGroup ↥X) {p :
     obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem_oTwoIn hr
     refine ⟨k, ⟨⟨g, hg⟩ ^ 2 ^ k, ?_, by simp⟩⟩
     show π (⟨g, hg⟩ ^ 2 ^ k) ∈ Subgroup.zpowers (π x')
-    have hg' : (⟨g, hg⟩ : ↥X) = ⟨r, oTwoIn_le X hr⟩ * x' ^ j := Subtype.ext (by simpa [x'] using hj)
-    have hr1 : (⟨r, oTwoIn_le X hr⟩ : ↥X) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
-    have hc : Commute (π ⟨r, oTwoIn_le X hr⟩) (π x' ^ j) :=
-      (show Commute (π ⟨r, oTwoIn_le X hr⟩) (π x') from
-        (hcentral ⟨r, oTwoIn_le X hr⟩ x' hr).symm).pow_right j
+    have hg' : (⟨g, hg⟩ : ↥X) = ⟨r, SixThree.oTwoIn_le X hr⟩ * x' ^ j := Subtype.ext (by simpa [x'] using hj)
+    have hr1 : (⟨r, SixThree.oTwoIn_le X hr⟩ : ↥X) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hk)
+    have hc : Commute (π ⟨r, SixThree.oTwoIn_le X hr⟩) (π x' ^ j) :=
+      (show Commute (π ⟨r, SixThree.oTwoIn_le X hr⟩) (π x') from
+        (hcentral ⟨r, SixThree.oTwoIn_le X hr⟩ x' hr).symm).pow_right j
     rw [hg', map_pow, map_mul, map_pow, hc.mul_pow, ← map_pow, hr1, map_one, one_mul,
       ← pow_mul]
     exact Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _
   have hXN : X ≤ N := noTwoQuot_of_short hX N hNn hpowN
   intro r hr
-  have hrX : r ∈ X := oTwoIn_le X hr
+  have hrX : r ∈ X := SixThree.oTwoIn_le X hr
   obtain ⟨r', hr', hrr⟩ := hXN hrX
   have hr'eq : r' = ⟨r, hrX⟩ := Subtype.ext hrr
   subst hr'eq

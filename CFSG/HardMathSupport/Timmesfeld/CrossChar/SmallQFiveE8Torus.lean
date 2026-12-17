@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8Five
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsWeyl
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem zpow_eq_chiZ {ζ : Lˣ} (h5 : ζ ^ 5 = 1) (z : ℤ) : ζ ^ z = chiZ ζ (
 theorem rootChar_torV5 {ζ : Lˣ} (h5 : ζ ^ 5 = 1) (x : Fin 8 → ZMod 5)
     (v : Fin Tag.E8.rank → ℤ) : rootChar (torV5 ζ x) v = chiZ ζ (pairZ x v) := by
   have h1 : rootChar (torV5 ζ x) v = ζ ^ (∑ i, (((x i).val : ℕ) : ℤ) * v i) := by
-    rw [rootChar, ← SmallQ3.prod_zpow_eq_zpow_sum]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [torV5, ← zpow_natCast, ← zpow_mul]
   rw [h1, zpow_eq_chiZ h5]
@@ -131,12 +132,6 @@ theorem eig_eq_xc {x : Fin 8 → ZMod 5} (hx : IsEig x) : x = xc ![x 4, x 2, x 1
 end Eig
 
 section Sq
-
-theorem e8PhiFourWeyl_sq_smul5 (δ : Fin Tag.E8.rank → ℤ) :
-    e8PhiFourWeyl • e8PhiFourWeyl • δ = -δ := by
-  rw [wordProd_smul_eq_wordMat_mulVec, wordProd_smul_eq_wordMat_mulVec, Matrix.mulVec_mulVec,
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.e8FourMat_rel, Matrix.neg_mulVec,
-    Matrix.one_mulVec]
 
 end Sq
 

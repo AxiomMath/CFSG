@@ -27,7 +27,7 @@ theorem exists_secDatum (hd : TightDatum R S t) {J : Subgroup Y}
   have huC : u ∈ centralizerModOdd ⊤ R :=
     ⟨Subgroup.mem_top u, huN, mem_normalizer_oddCore_of_mem_normalizer huN, hcomm⟩
   obtain ⟨S', hS'⟩ := hd.exists_sylow_le_centralizer
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hu2) (Subgroup.zpowers_le.mpr huC)
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hu2) (Subgroup.zpowers_le.mpr huC)
   have hS'u : (S' : Subgroup R).map R.subtype ≤ Subgroup.centralizer ({u} : Set Y) :=
     hS'.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers u)))
   obtain ⟨S₁, hd₁, -⟩ := (hd.ofSylow S').restrict hS'u

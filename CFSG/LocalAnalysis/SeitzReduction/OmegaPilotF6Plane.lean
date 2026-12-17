@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -60,19 +64,6 @@ theorem avgOp_apply (y : V ≃ₗ[K] V) (m : ℕ) (x : V) :
   rw [avgOp, LinearMap.sum_apply]
   rfl
 
-theorem pow_apply_of_mem_fixSub {y : V ≃ₗ[K] V} {w : V} (hw : y w = w) (s : ℕ) :
-    (y ^ s) w = w := by
-  induction s with
-  | zero => rfl
-  | succ s ih => rw [pow_succ, mul_apply_eq_comp, hw, ih]
-
-theorem sum_range_succ_shift {M : Type*} [AddCommGroup M] (f : ℕ → M) {m : ℕ} (hm : f m = f 0) :
-    ∑ s ∈ Finset.range m, f (s + 1) = ∑ s ∈ Finset.range m, f s := by
-  have h1 := Finset.sum_range_succ' f m
-  have h2 := Finset.sum_range_succ f m
-  rw [hm] at h2
-  exact add_right_cancel (h1.symm.trans h2)
-
 variable {y : V ≃ₗ[K] V} {m : ℕ}
 
 theorem avgOp_apply_apply (hm : y ^ m = 1) (x : V) : avgOp y m (y x) = avgOp y m x := by
@@ -90,11 +81,6 @@ theorem apply_avgOp (hm : y ^ m = 1) (x : V) : y (avgOp y m x) = avgOp y m x := 
   rw [← h]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [pow_succ', mul_apply_eq_comp]
-
-theorem natCast_eq_one_of_odd [CharP K 2] {m : ℕ} (hm : Odd m) : (m : K) = 1 := by
-  obtain ⟨k, rfl⟩ := hm
-  push_cast
-  rw [CharTwo.two_eq_zero, zero_mul, zero_add]
 
 theorem avgOp_apply_of_fix [CharP K 2] (hmo : Odd m) {w : V} (hw : y w = w) :
     avgOp y m w = w := by
@@ -138,12 +124,6 @@ theorem zpow_apply_of_apply_eq_smul {y : V ≃ₗ[K] V} {w : V} {a : Kˣ} (h : y
   · intro i ih
     rw [zpow_sub_one, mul_apply_eq_comp, hinv, map_smul, ih, smul_smul, zpow_sub_one,
       Units.val_mul, mul_comm]
-
-theorem mul_self_ne_one_of_ne_one [CharP K 2] {μ : K} (hμ : μ ≠ 1) : μ * μ ≠ 1 := by
-  intro h
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h0 : (μ - 1) * (μ - 1) = 0 := by linear_combination h + (1 - μ) * h2
-  exact hμ (sub_eq_zero.mp (mul_self_eq_zero.mp h0))
 
 variable [Finite K] [CharP K 2] [FiniteDimensional K V] {Q : QuadraticForm K V}
 

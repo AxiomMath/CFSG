@@ -100,7 +100,7 @@ theorem card_oddOrderSubgroup_eq_twelve_of_campbell (H S N : Subgroup D) (y a : 
       Subgroup.map_subgroupOf_eq_of_le hNle, Subgroup.map_bot] at h1
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   obtain ⟨-, -, -, -, h5⟩ := hset.actual_Campbell_natural_minimal_parabolic_chi0_block
-    (charTwo_top_of_charTwo hchar) (noCharNormal_top_of hS hnc) hJ' (n := 1) le_rfl
+    (F112R.St84.f112_charTwo_top hchar) (noCharNormal_top_of hS hnc) hJ' (n := 1) le_rfl
     (by rw [Nat.card_zmod]; norm_num)
   obtain ⟨-, ⟨e⟩⟩ := h5 rfl
   have hcard : Nat.card ↥(oddOrderSubgroup (⊤ : Subgroup ↥H)) = 12 := by

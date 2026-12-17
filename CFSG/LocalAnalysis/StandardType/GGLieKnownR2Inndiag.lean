@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixEMain
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem mem_of_mem_sup_range_of_odd {G A : Type*} [Group G] [Group A] [Finite A]
 private theorem odd_card_fun_units (K : Type) [Field K] [Finite K] [CharP K 2] (r : ℕ) :
     Odd (Nat.card (Fin r → Kˣ)) := by
   rw [Nat.card_fun, Nat.card_fin]
-  exact (LayerExc.odd_card_units (K := K)).pow
+  exact (odd_card_units (F := K)).pow
 
 theorem twInndiagAut_two_mem_inner
     (f : ℕ)

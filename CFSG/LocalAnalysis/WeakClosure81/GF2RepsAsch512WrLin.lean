@@ -181,11 +181,11 @@ theorem normalizer_sup_normalizer_Pexp_eq_top {r : ℕ} (hr3 : ¬ 3 ∣ r) {m : 
   set H := normalizer ((Pexp (F := F) r ⊓ centralizer (Pexp (F := F) r :
     Set (projectiveSL 3 F)) : Subgroup (projectiveSL 3 F)) : Set (projectiveSL 3 F)) ⊔
       normalizer (Jexp (F := F) r : Set (projectiveSL 3 F)) with hH
-  have hc : proj 3 F cycSL ∈ H := mem_sup_right (proj_cycSL_mem_normalizer_Jexp r)
+  have hc : proj 3 F cycSL ∈ H := Subgroup.mem_sup_right (proj_cycSL_mem_normalizer_Jexp r)
   have hcent : ∀ {a b : Fin 3} (hab : a ≠ b), ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0)) → ∀ t : F,
       proj 3 F (SpecialLinearGroup.transvection hab t) ∈ H := by
     intro a b hab hab' t
-    refine mem_sup_left (centralizer_le_normalizer _ ?_)
+    refine Subgroup.mem_sup_left (centralizer_le_normalizer _ ?_)
     exact centralizer_le (inf_centralizer_Pexp_le_Dexp hr3 hm)
       (proj_transvection_mem_centralizer_Dexp r hab hab' t)
   have hconj : ∀ {X Y : SL(3, F)}, cycSL * X = Y * cycSL → proj 3 F X ∈ H → proj 3 F Y ∈ H := by

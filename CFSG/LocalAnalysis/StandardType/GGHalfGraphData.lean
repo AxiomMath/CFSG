@@ -13,34 +13,19 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalfCtx
 
-private theorem ggHalfGraphData_f2 (x : F2) : x = 0 ∨ x = 1 := by
-  rcases eq_or_ne x 0 with h | h
-  · exact Or.inl h
-  · right
-    have hcard : Nat.card F2 = 2 := by
-      rw [GaloisField.card 2 1 (by norm_num)]
-      norm_num
-    obtain ⟨y, _, hy⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    rw [hy x h, hy 1 one_ne_zero]
-
-private theorem ggHalfGraphData_slE_eq (a b : Fin 6) (h : a ≠ b) :
-    slE a b = SpecialLinearGroup.transvection h 1 := by
-  unfold slE
-  rw [dite_eq_right h]
-
-private theorem ggHalfGraphData_slE_closure :
+public theorem ggHalfGraphData_slE_closure :
     Subgroup.closure {s : SpecialLinearGroup (Fin 6) F2 | ∃ c d, c ≠ d ∧ s = slE c d} = ⊤ := by
   apply le_antisymm le_top
   rw [← slOn_univ 6]
   refine (Subgroup.closure_le _).mpr ?_
   rintro t ⟨a, b, hab, c, -, -, rfl⟩
-  rcases ggHalfGraphData_f2 c with rfl | rfl
+  rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
   · rw [SpecialLinearGroup.transvection_coeff_zero]
     exact Subgroup.one_mem _
   · have hs : slE a b ∈
         Subgroup.closure {s : SpecialLinearGroup (Fin 6) F2 | ∃ c d, c ≠ d ∧ s = slE c d} :=
       Subgroup.subset_closure ⟨a, b, hab, rfl⟩
-    rwa [ggHalfGraphData_slE_eq a b hab] at hs
+    rwa [ggHalfGraphClosure_slE_eq a b hab] at hs
 
 private theorem ggHalfGraphData_labL (c : Fin 6) : GGHalfBlk.L.Lab (GGHalfBlk.L.lab c) := by
   show (GGHalfBlk.L.lab c).val < 6
@@ -57,7 +42,7 @@ private theorem ggHalfGraphData_torus_bot :
   by_cases hij : i = j
   · subst hij
     have hne := CompatA.diag_ne_zero hd i
-    rcases ggHalfGraphData_f2 ((h : Matrix (Fin 6) (Fin 6) F2) i i) with h0 | h1
+    rcases GGHalf.f2_eq_zero_or_one ((h : Matrix (Fin 6) (Fin 6) F2) i i) with h0 | h1
     · exact absurd h0 hne
     · simpa using h1
   · rw [hd hij]
@@ -182,7 +167,7 @@ theorem secFiveCompat_of_graph
     intro z hz
     obtain ⟨c, hc⟩ := (CFSG.LieType.Steinberg.Minuscule.MinData.Valid.mem_rootGroup
       (hV := CFSG.LieType.Steinberg.Minuscule.e6Data_valid) (k := F2)).mp hz
-    rcases ggHalfGraphData_f2 c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · refine ⟨1, Subgroup.one_mem _, ?_⟩
       rw [← hc, CFSG.LieType.Steinberg.Minuscule.MinData.Valid.xm_zero]
       exact map_one θ
@@ -191,7 +176,7 @@ theorem secFiveCompat_of_graph
         change slE 0 1 ∈ CFSG.LieType.Universal.SpecialLinear.rootGroup 5 F2 (Pi.single (0 : Fin 5) 1)
         rw [CFSG.LieType.Universal.SpecialLinear.rootGroup_eq 5 F2 h01
           (by simpa using CFSG.LieType.Universal.SpecialLinear.toStd_single 5 (0 : Fin 5))]
-        rw [ggHalfGraphData_slE_eq 0 1 h01]
+        rw [ggHalfGraphClosure_slE_eq 0 1 h01]
         exact CFSG.LieType.Universal.SpecialLinear.transvection_mem_rootSubgroup h01 1
       · rw [hθ 0 1 (by decide)]
         exact hc

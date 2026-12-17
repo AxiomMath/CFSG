@@ -8,6 +8,9 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec8.Item87Res2ProofUnitary
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4SecIrred
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -28,7 +31,7 @@ noncomputable def inSubgroupPerfectResidualEquiv {H M : Type*} [Group H] [Group 
     {C : Subgroup H} (φ : C ≃* M) : inSubgroup perfectResidual C ≃* perfectResidual M :=
   ((perfectResidual C).equivMapOfInjective C.subtype C.subtype_injective).symm.trans
     (((perfectResidual C).equivMapOfInjective φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv φ)))
+      (MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv φ)))
 
 theorem inSubgroup_perfectResidual_eq_bot_or_of_mulEquiv {H M : Type*} [Group H] [Group M]
     {C : Subgroup H} (φ : C ≃* M)
@@ -74,7 +77,7 @@ theorem perfectResidual_projImage_glPi_eq (hK : Sec4.PiField π p f K) (hq2 : 2 
       ((projImage (Sec4.slPi π 3 (p ^ f) K)).subgroupOf (projImage (Sec4.glPi π 3 (p ^ f) K))) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hSP).symm.toMonoidHom)
       (MulEquiv.surjective _)
-  refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect hperfS')
+  refine le_antisymm ?_ (Sec4.Res4Seven.le_perfectResidual_of_isPerfect hperfS')
   rw [← Sec13.commutator_projImage_glPi hK hq2, ← Subgroup.derivedSeries_one]
   exact iInf_le _ 1
 
@@ -140,7 +143,7 @@ theorem not_nonempty_perfectResidual_pglThree_mulEquiv_A6
   have hSP : projImage (Sec4.slPi true 3 (2 ^ n) K) ≤ projImage (Sec4.glPi true 3 (2 ^ n) K) :=
     Subgroup.map_mono (Sec4.slPi_le_glPi (π := true) (fun h => absurd h (by decide)))
   have hPS : Nat.card (projImage (Sec4.slPi true 3 (2 ^ n) K)) = 360 := by
-    rw [← KFacts.card_alternatingGroup_six, ← Nat.card_congr ι.toEquiv, hP]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, ← Nat.card_congr ι.toEquiv, hP]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSP).toEquiv).symm
   have hc := KFacts.KS14.card_projSL_three_mul_gcd K
   rw [Sec4.projSL_eq_projImage (2 ^ n) K, hPS, hK] at hc
@@ -168,18 +171,6 @@ end Item8KFacts2Proof
 namespace Item8KFacts2Proof
 
 variable {f : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
-
-theorem autFix_inv {X : Type*} [Group X] (α : MulAut X) : Sec4.autFix α⁻¹ = Sec4.autFix α := by
-  ext x
-  rw [Sec4.mem_autFix, Sec4.mem_autFix]
-  constructor
-  · intro h
-    have := congrArg α h
-    rw [MulAut.inv_apply, MulEquiv.apply_symm_apply] at this
-    exact this.symm
-  · intro h
-    rw [MulAut.inv_apply, MulEquiv.symm_apply_eq]
-    exact h.symm
 
 theorem conj_or_nonempty_autFix_equiv_of_coset
     (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f)
@@ -215,7 +206,7 @@ theorem isStdGraphFieldConj_or_nonempty_autFix_equiv
     · exact Or.inr h
   · set σ₀ := fieldActor (t := TwistTag.D4) σ σ with hσ₀
     have hinv : α⁻¹ = MulAut.conj (σ₀ g⁻¹) * σ₀ := by
-      rw [hg, mul_inv_rev, inv_inv, ← map_inv MulAut.conj g, ← KFacts.mul_mulAutConj_mul_inv,
+      rw [hg, mul_inv_rev, inv_inv, ← map_inv MulAut.conj g, ← Fischer.mul_conj_mul_inv,
         inv_mul_cancel_right]
     have hinv3 : (MulAut.conj (σ₀ g⁻¹) * σ₀) ^ 3 = 1 := by
       rw [← hinv, inv_pow, hα3, inv_one]
@@ -226,7 +217,7 @@ theorem isStdGraphFieldConj_or_nonempty_autFix_equiv
         _ = β * σ₀⁻¹ * β⁻¹ := by rw [h1]; group
     · obtain ⟨e⟩ := he
       refine Or.inr ⟨?_⟩
-      rw [← autFix_inv α, hinv]
+      rw [← Item8ModelProof.autFix_inv α, hinv]
       exact e
 
 end Item8KFacts2Proof
@@ -250,7 +241,7 @@ theorem kF89D4OtherClass_of
       omega
     apply Item8KFacts2Proof.not_nonempty_perfectResidual_pglThree_mulEquiv_A6
       hf2 hF
-    exact ⟨((MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv φ)).symm.trans
+    exact ⟨((MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv φ)).symm.trans
       ((perfectResidual _).equivMapOfInjective φ.toMonoidHom φ.injective).symm).trans ψ⟩
 
 end CFSG.RankThree.PartTwo.Sec8

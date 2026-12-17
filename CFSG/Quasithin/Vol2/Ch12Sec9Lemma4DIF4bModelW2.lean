@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bModelW1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -140,7 +141,7 @@ theorem kw_char (γ : VM ≃ₗ[ZMod 2] VM) (hγ : γ ∈ GM) (he0 : γ e0 = e0)
     rw [hu, bM_symm (γ f0) (a • e0 + u), bM_add_left, bM_smul_left, bM_symm e0 (γ f0), hbfe,
       mul_one, hb] at h
     rw [bM_symm]
-    exact (zmod2_sum_zero_eq _ _ h).symm
+    exact (zmod_two_eq_of_add _ _ h).symm
   have hbE1 : bM (γ f0) E1 = a1 := hval E1 a1 hE1' hf0E1
   have hbE2 : bM (γ f0) E2 = a2 := hval E2 a2 hE2' hf0E2
   have hbF1 : bM (γ f0) F1 = a4 := hval F1 a4 hF1' hf0F1
@@ -168,7 +169,7 @@ theorem kw_char (γ : VM ≃ₗ[ZMod 2] VM) (hγ : γ ∈ GM) (he0 : γ e0 = e0)
         have h := hqf0
         rw [e1, qM_add, qM_add, qM_e0, qM_f0, bM_f0_u _ hc.1, hbe] at h
         have h' : qM (cvec a1 a2 a3 a4) + 1 = 0 := by linear_combination h
-        exact zmod2_sum_zero_eq _ _ h'
+        exact zmod_two_eq_of_add _ _ h'
       rw [e1, hq, one_smul]
       abel
   apply LinearEquiv.ext

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypG
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Fixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -77,7 +80,7 @@ theorem exists_setting_of_central_step
     have hR : GSWeakReach J M := GSWeakReach.of_gsReach (GSReach.of_gsCorr hC)
     obtain ⟨e⟩ := hmaxJ.2 M hR
     exact ⟨hmaxJ.of_weakReach hR,
-      LieType.CurtisTits.lieModel_of_mulEquiv e h34⟩
+      Blueprint.LieModel.of_mulEquiv e h34⟩
   have hMa : conjugate M a = M := by
     by_contra hne
     have hne' : M ≠ conjugate M a := fun h => hne h.symm
@@ -92,7 +95,7 @@ theorem exists_setting_of_central_step
   obtain ⟨hJM, hJMp, ⟨φ⟩⟩ := gsFixedLayer_isPComponent_of_gsWeakCorr hS hK hW hbZ
   rw [hMa, sup_idem] at hJM hJMp
   have h34₀ : IsL34Type (gsFixedLayer J b ⧸ Open.fusionZStar (gsFixedLayer J b)) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (Sol78.fusionZStarQuotOfCore φ).symm h34
+    Blueprint.LieModel.of_mulEquiv (Sol78.fusionZStarQuotOfCore φ).symm h34
   have hidx₀ : (pPrimeCore 2 ↥(gsFixedLayer J b)).index = (pPrimeCore 2 ↥J).index := by
     rw [index_eq_card, index_eq_card]
     exact Nat.card_congr φ.toEquiv
@@ -132,7 +135,7 @@ theorem exists_setting_of_central_step
     change (gsFixedLayer J b).map (MulAut.conj s⁻¹).toMonoidHom = gsFixedLayer J b
     rw [h2]
     congr 1
-    exact conjugate_eq_of_mem_normalizer (hSyl.1 hs)
+    exact CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hSyl.1 hs)
   have hSM : S ≤ normalizer (M : Set G) := by
     intro s hs
     have hsb : s * b = b * s := hbc s hs
@@ -154,7 +157,7 @@ theorem exists_setting_of_central_step
         exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
       exact (Nat.not_even_iff_odd.mpr (hodd.of_dvd_nat (card_dvd_of_le hJO)))
         (even_iff_two_dvd.mpr (two_dvd_card_of_l34 h34₀))
-  obtain ⟨S', hS', hSS'⟩ := exists_isSylowTwoIn_le hSM hSyl.isPGroup
+  obtain ⟨S', hS', hSS'⟩ := GrS4.exists_isSylowTwoIn_le' hSM hSyl.isPGroup
   have hsetM : L34Sec4Setting G b x M S' :=
     ⟨hbase, hUM, htypeM, hmaxM, hS', hSS' hbS, hSS' hxS⟩
   have hSeq : S = S' := eq_of_le_of_card_ge hSS' (hmaxS b x M S' hsetM)
@@ -166,7 +169,7 @@ theorem exists_setting_of_central_step
   have hyb : y * b = b * y :=
     mem_centralizer_singleton_iff.mp (mem_inf.mp (gsFixedLayer_le_inf J b hy)).2
   have hoo : Odd (orderOf o) :=
-    (odd_card_map_pPrimeCore J).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two J).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
   exact mem_of_eq_mul_odd (by rw [← pow_two, ← hb, pow_orderOf_eq_one]) hy hyb hyo.symm hoo
 
 theorem exists_setting_zStar_step
@@ -179,7 +182,7 @@ theorem exists_setting_zStar_step
       b ∈ S ⊓ zStarIn M := by
   have hset' : L34Sec4Setting G a x J S := hset
   obtain ⟨-, -, -, -, hSyl, -, -⟩ := hset'
-  obtain ⟨b, hbH, hb, hbc⟩ := exists_central_involution hSyl.isPGroup inf_le_left
+  obtain ⟨b, hbH, hb, hbc⟩ := exists_involution_center hSyl.isPGroup inf_le_left
     (le_normalizer_inf_zStarIn hSyl.1) hZ
   obtain ⟨hbS, hbZ⟩ := mem_inf.mp hbH
   have hbJK : b ∈ J ⊓ coreActionKernel J := by

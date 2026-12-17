@@ -3,14 +3,13 @@ module
 public import Certificates.Data.Kernel.J4Five
 public import CFSG.Certificates.Kernel.J4CountSound
 public import CFSG.Certificates.Kernel.J4Q.RepQT2B
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KC.J4Five
 
 open CFSG.KC.J4Count CFSG.KC.J4Q CFSG.KC.Loop CFSG.Sporadic.J4.Native
-
-theorem orB_eq_or (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
 
 theorem allN_spec {f : Nat → Bool} : ∀ {n : Nat}, allN n f = true → ∀ i < n, f i = true
   | 0, _, i, hi => absurd hi (Nat.not_lt_zero _)
@@ -35,9 +34,6 @@ theorem imgN_succ (f : Nat → Nat) (m n : Nat) :
     (Nat.testBit m n)) = _
   cases m.testBit n <;> rfl
 
-theorem testBit_one_shiftLeft (k y : Nat) : (1 <<< k).testBit y = decide (k = y) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-
 theorem testBit_imgN (f : Nat → Nat) (m y : Nat) :
     ∀ n, (imgN f m n).testBit y = true ↔ ∃ i < n, m.testBit i = true ∧ f i = y
   | 0 => by
@@ -46,7 +42,7 @@ theorem testBit_imgN (f : Nat → Nat) (m y : Nat) :
   | n + 1 => by
     rw [imgN_succ, Nat.testBit_or, Bool.or_eq_true, testBit_imgN f m y n]
     by_cases hb : m.testBit n = true
-    · simp only [hb, ↓reduceIte, testBit_one_shiftLeft, decide_eq_true_eq]
+    · simp only [hb, ↓reduceIte, testBit_shl1, decide_eq_true_eq]
       constructor
       · rintro (⟨i, hi, h1, h2⟩ | h)
         · exact ⟨i, by omega, h1, h2⟩
@@ -158,17 +154,13 @@ theorem imgF_lt {f : Nat → Nat} (hf : ∀ i < 24, f i < 24) (m : Nat) : imgF f
   have := hf i hi
   omega
 
-theorem shiftRight_and_one (m i : Nat) : (m >>> i) &&& 1 = if m.testBit i then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.testBit, Nat.shiftRight_eq_div_pow, Nat.one_and_eq_mod_two]
-  rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ i) with h | h <;> simp [h]
-
 theorem pcN_eq_card (m : Nat) :
     ∀ n, pcN m n = ((Finset.range n).filter fun i => m.testBit i = true).card
   | 0 => rfl
   | n + 1 => by
     change Nat.add (pcN m n) (Nat.land (Nat.shiftRight m n) 1) = _
     change pcN m n + ((m >>> n) &&& 1) = _
-    rw [pcN_eq_card m n, shiftRight_and_one, Finset.range_add_one, Finset.filter_insert]
+    rw [pcN_eq_card m n, and_one_bit, Finset.range_add_one, Finset.filter_insert]
     by_cases hb : m.testBit n = true
     · rw [ite_eq_left hb, ite_eq_left hb, Finset.card_insert_of_notMem (by simp)]
     · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero]
@@ -272,7 +264,7 @@ theorem isOct5_rec {z : List Nat} {Fm Tm a : Nat} : ∀ {n : Nat},
   | 0, h => absurd h Bool.false_ne_true
   | n + 1, h => by
     change orB (Nat.beq a (Nat.lor Fm (imgF (zPow z n) Tm))) _ = true at h
-    rw [orB_eq_or, Bool.or_eq_true] at h
+    rw [CertificateChecks.KernelJ4Q.orB_eq'', Bool.or_eq_true] at h
     rcases h with h | h
     · exact ⟨n, by omega, Nat.eq_of_beq_eq_true h⟩
     · obtain ⟨j, hj, e⟩ := isOct5_rec h
@@ -284,8 +276,8 @@ theorem octOK_spec {z : List Nat} {Fm Tm : Nat} (h : octOK B z Fm Tm = true) :
   intro s hs h8 hF
   have k := all64_spec h s (by omega)
   beta_reduce at k
-  rw [strictB_eq] at k
-  rw [orB_eq_or, Bool.or_eq_true, notB_eq, andB_eq, h8, Nat.beq_refl] at k
+  rw [J4NPV.vj_strictB_eq] at k
+  rw [CertificateChecks.KernelJ4Q.orB_eq'', Bool.or_eq_true, notB_eq, andB_eq, h8, Nat.beq_refl] at k
   have hF' : Nat.beq (Nat.land (combo B s) Fm) Fm = true := by
     change Nat.beq (combo B s &&& Fm) Fm = true
     rw [hF]
@@ -301,7 +293,7 @@ theorem testBit_maskL (y : Nat) : ∀ L : List Nat, (maskL L).testBit y = true �
     simp
   | x :: L => by
     change (1 <<< x ||| maskL L).testBit y = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, testBit_one_shiftLeft, testBit_maskL y L,
+    rw [Nat.testBit_or, Bool.or_eq_true, testBit_shl1, testBit_maskL y L,
       decide_eq_true_eq, List.mem_cons, eq_comm]
 
 theorem getN_getD (d : Nat) : ∀ (l : List Nat) (i : Nat), getN d l i = l.getD i d
@@ -423,7 +415,7 @@ theorem eqvOK_spec {rm one : Nat} {P G PHI : List Nat} {n g : Nat} (hn : n ≤ P
   intro l hl i hi
   have k := allN_spec (allN_spec h l hl) i hi
   change strictB (idxK (vecJ rm (getN 0 P i) (getN one G l)) P) _ = true at k
-  rw [strictB_eq, andB_eq, Bool.and_eq_true] at k
+  rw [J4NPV.vj_strictB_eq, andB_eq, Bool.and_eq_true] at k
   have hj := Nat.le_of_ble_eq_true k.1
   exact ⟨_, hj, (idxK_spec _ (by omega)).symm, Nat.eq_of_beq_eq_true k.2⟩
 
@@ -433,7 +425,7 @@ variable {c rm one pad t0 t1 t2 t3 t4 t5 t6 : Nat}
 
 theorem vwK_cons (mats invs : List Nat) (l : Int) (w : List Int) (x : Nat) :
     vwK rm one mats invs (l :: w) x = vwK rm one mats invs w (vecJ rm x (letJ one mats invs l)) :=
-  strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem vwK_foldl (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs : Array (Array V2)}
     {ms is : List Nat}
@@ -449,11 +441,6 @@ theorem vwK_foldl (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs : A
     rw [List.foldl_cons, vwK_foldl hK hm hi w _ (wf_mulRows hacc hl1) hv, vwK_cons,
       vec_mulRows hacc hl1 hv, v2N_frApply hK hl1 (wf_frApply hacc v), hl2]
 
-theorem frApply_idRows {v : V2} (hv : v.wf = true) : frApply (frTable (idRows ())) v = v := by
-  apply (V2.toVec_inj (wf_frApply wf_idRows v) hv).1
-  rw [CFSG.Sporadic.J4.frApply_toVec_eq_vecMul, CFSG.Sporadic.J4.rowsMatrix_idRows,
-    Matrix.vecMul_one]
-
 theorem vwK_wordRows (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs : Array (Array V2)}
     {ms is : List Nat}
     (hm : ∀ k, WfA (mats[k]?.getD (idRows ())) ∧ encR (mats[k]?.getD (idRows ())) = getN one ms k)
@@ -462,7 +449,7 @@ theorem vwK_wordRows (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {mats invs 
     v2N (frApply (frTable (CFSG.Sporadic.J4.Native.wordRows mats invs w)) v) =
       vwK rm one ms is w (v2N v) := by
   have h := vwK_foldl hK hm hi w (idRows ()) wf_idRows hv
-  rw [frApply_idRows hv] at h
+  rw [J4Q.frIdB hv] at h
   exact h
 
 end Vec

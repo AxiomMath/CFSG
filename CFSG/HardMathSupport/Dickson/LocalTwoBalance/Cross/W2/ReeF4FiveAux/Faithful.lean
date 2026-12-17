@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Plane
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.Arith
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -20,51 +23,14 @@ section Suzuki
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem suzuki_nonab (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ∃ x y : suzukiGroup a K, x * y ≠ y * x := by
-  obtain ⟨-, hnt, -⟩ := suzuki_simple ha hK
-  obtain ⟨hc, -⟩ := suzuki_perfect ha hK
-  by_contra h
-  push Not at h
-  have hb : commutator (suzukiGroup a K) = ⊥ := by
-    rw [commutator_def, eq_bot_iff]
-    refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-    rw [Subgroup.mem_bot]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (h g₁ g₂)
-  rw [hc] at hb
-  obtain ⟨g, hg⟩ := exists_ne (1 : suzukiGroup a K)
-  have hg' : g ∈ (⊥ : Subgroup (suzukiGroup a K)) := hb ▸ Subgroup.mem_top g
-  exact hg (Subgroup.mem_bot.1 hg')
-
 theorem suzuki_quasisimple (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     CFSG.IsQuasisimple (suzukiGroup a K) ∧ Subgroup.center (suzukiGroup a K) = ⊥ := by
   have := (suzuki_simple ha hK).2.2
-  exact CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (suzuki_nonab ha hK)
+  exact CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Quasithin.Vol2.Ch11.SecE3.suzuki_nonabelian ha hK)
 
 end Suzuki
 
 section Inner
-
-theorem mem_sup_of_commute' {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [← h a ha b hb] }
-  have hle : A ⊔ B ≤ T := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}
 
@@ -109,7 +75,7 @@ theorem inner_eq_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (P : Pla
     have huC : u ∈ A ⊔ Sg := by
       rw [hsup, Subgroup.mem_centralizer_singleton_iff]
       exact hcomm z
-    obtain ⟨α, hαA, s, hsS, hαs⟩ := mem_sup_of_commute' hcAS huC
+    obtain ⟨α, hαA, s, hsS, hαs⟩ := mem_sup_of_comm hcAS huC
     have hsc : ∀ t ∈ Sg, s * t = t * s := by
       intro t ht
       have h1 := hfix z hz A Sg hd t ht
@@ -177,7 +143,7 @@ theorem false_of_outer_prime_fix_suzuki (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2
   have hβr : β ^ r = 1 := by
     obtain ⟨z, hz⟩ : ∃ z, (MulAut.conj u * ReeTag.F4.reeGammaFieldAut K a β) ^ r =
         MulAut.conj z * ReeTag.F4.reeGammaFieldAut K a β ^ r :=
-      ⟨_, CFSG.RankThree.PartOne.KE.conj_mul_pow_aut u (ReeTag.F4.reeGammaFieldAut K a β) r⟩
+      ⟨_, conj_mul_pow_aut u (ReeTag.F4.reeGammaFieldAut K a β) r⟩
     have h' : MulAut.conj 1 * ReeTag.F4.reeGammaFieldAut K a 1 =
         MulAut.conj z * ReeTag.F4.reeGammaFieldAut K a (β ^ r) := by
       rw [map_one, hone, one_mul, hpow, ← hz, hhr]
@@ -238,7 +204,7 @@ theorem faithful_std (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (P : Pla
   classical
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   by_contra hg1
   have hn1 : orderOf g ≠ 1 := fun h => hg1 (orderOf_eq_one_iff.1 h)

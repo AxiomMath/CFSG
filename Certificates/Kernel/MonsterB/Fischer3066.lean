@@ -8,6 +8,10 @@ public import CFSG.Certificates.Kernel.MonsterB.FischerKSound
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 set_option maxRecDepth 400000
 
@@ -24,11 +28,6 @@ open CFSG.Monster.B.TwoA.Fischer CFSG.Monster.B.TwoA.Fischer.Cert CFSG.Monster.B
 
 @[expose] def par128 (x : Nat) : Nat :=
   xorFoldR 1 (xorFoldR 2 (xorFoldR 4 (xorFoldR 8 (xorFoldR 16 (xorFoldR 32 (xorFoldR 64 x)))))) &&& 1
-
-theorem xorFoldR_shiftRight (a b k : Nat) : (a ^^^ b) >>> k = (a >>> k) ^^^ (b >>> k) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor, Nat.testBit_shiftRight]
 
 theorem xorFoldR_xor (k a b : Nat) : xorFoldR k (a ^^^ b) = xorFoldR k a ^^^ xorFoldR k b := by
   apply Nat.eq_of_testBit_eq
@@ -59,7 +58,7 @@ theorem xor_log2_lt_of_log2_eq {a b : Nat} (ha : a ≠ 0) (hb : b ≠ 0) (h : a.
       · exact (Nat.le_div_iff_mul_le hp).2 (by omega)
     rw [Nat.log2_lt (Nat.pos_iff_ne_zero.1 h0)]
     have hs : (a ^^^ b) >>> a.log2 = 0 := by
-      rw [xorFoldR_shiftRight, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, key a ha, h,
+      rw [CFSG.xor_shiftRight, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, key a ha, h,
         key b hb]
       rfl
     rw [Nat.shiftRight_eq_div_pow, Nat.div_eq_zero_iff] at hs
@@ -198,19 +197,6 @@ theorem mul_cc127 (t : Nat) (ht : t < 2 ^ 127) : ∀ n, n ≤ 127 →
         have e' : 127 * i ≤ 128 * i := by omega
         simp [e, e']
 
-theorem ofBits_testBit_fold (f : Nat → Bool) (i : Nat) (L : List Nat) (acc : Nat) :
-    (L.foldl (fun acc j => if f j then acc ||| (1 <<< j) else acc) acc).testBit i =
-      (acc.testBit i || (decide (i ∈ L) && f i)) := by
-  induction L generalizing acc with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.foldl_cons, ih]
-    by_cases hi : a = i
-    · subst hi
-      by_cases h : f a = true <;> simp [h, Nat.testBit_or, Nat.one_shiftLeft]
-    · by_cases h : f a = true <;>
-        simp [h, hi, Ne.symm hi, Nat.testBit_or, Nat.one_shiftLeft]
-
 theorem transposeRows_of_trPk {R : Array Nat} {T : List Nat} (h : trPk R.toList T = true) :
     transposeRows 78 R = T.toArray := by
   simp only [trPk, Bool.and_eq_true, beq_iff_eq, allIdx_iff, Nat.blt_eq, Nat.zero_add] at h
@@ -226,7 +212,7 @@ theorem transposeRows_of_trPk {R : Array Nat} {T : List Nat} (h : trPk R.toList 
     obtain ⟨htlt, heq⟩ := hT j hj
     apply Nat.eq_of_testBit_eq
     intro i
-    rw [ofBits, ofBits_testBit_fold, Nat.zero_testBit, Bool.false_or]
+    rw [ofBits, CFSG.testBit_ofBits_aux, Nat.zero_testBit, Bool.false_or]
     simp only [List.mem_range]
     by_cases hi : i < 78
     · have hb := congrArg (fun x => x.testBit (128 * i)) heq
@@ -493,9 +479,9 @@ theorem kMask : maskSum = 949 := by decide +kernel
 theorem fColCheck_true : fColCheck = true := by
   rw [← kCol]
   unfold fColCheck
-  apply all_range_congr
+  apply CFSG.all_range_congr
   intro k hk
-  apply all_range_congr
+  apply CFSG.all_range_congr
   intro i hi
   rw [cand_get (by omega) (basisPt_lt i hi)]
 

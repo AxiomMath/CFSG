@@ -20,7 +20,7 @@ theorem le_layerIn_centralizer_of_lemma15 (h15 : FS79Lemma15At G)
     K ≤ layerIn (centralizer (T₁ : Set G)) := by
   have h1 := (h15 hKp T₀ hT₀).1 T₁ hle
   rw [(h15 hKp T₀ hT₀).2 hO, (h15 hKp T₁ (hT₀.to_le hle)).2 hO] at h1
-  exact (Junction.le_layerIn_of_isCompIn hK).trans h1
+  exact (ThmU.IsCompIn.le_layerIn hK).trans h1
 
 private theorem exists_tLinks_to_inLF_aux (h15 : FS79Lemma15At G)
     (hKp : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) (hO : CFSG.oddCore G = ⊥) (n : ℕ) :
@@ -63,7 +63,7 @@ private theorem exists_tLinks_to_inLF_aux (h15 : FS79Lemma15At G)
       refine ⟨0, fun _ => K, fun _ => T₀, fun _ => 1, TLinks.singleton hT₀ hK, rfl, ?_,
         fun _ _ => hT₀1⟩
       refine ⟨u, orderOf_eq_prime hsq hne, ?_⟩
-      rw [← centralizer_zpowers_eq, hsup]
+      rw [← centralizer_zpowers', hsup]
       exact hK
     · have hKL : K ≤ layerIn (centralizer (T₁ : Set G)) :=
         le_layerIn_centralizer_of_lemma15 h15 hKp hO hT₀ hT₁le hK

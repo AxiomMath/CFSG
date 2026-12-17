@@ -127,7 +127,7 @@ theorem eq_or_eq_of_sup_eq_layer {X Y : Subgroup Γ} (hXY : X ⊔ Y = layer Γ)
     exact sup_le hXcent hYcent
   have hCcent : C ≤ Subgroup.centralizer (C : Set Γ) :=
     (CFSG.LocalCores.component_le_layer hC).trans hlayer
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hC
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hC
   apply hab
   have hmem := hCcent a.2
   rw [Subgroup.mem_centralizer_iff] at hmem

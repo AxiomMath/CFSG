@@ -145,16 +145,12 @@ theorem codesIn_spec {w lo hi : Nat} : ∀ len P, codesIn w lo hi P len = true �
     change andB (Nat.blt lo (Nat.shiftRight (fieldAt w P 0) 1))
       (andB (Nat.ble (Nat.shiftRight (fieldAt w P 0) 1) hi) (codesIn w lo hi (Nat.shiftRight P w) len))
       = true at h
-    obtain ⟨h1, h2⟩ := andB_eq h
-    obtain ⟨h2, h3⟩ := andB_eq h2
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+    obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h2
     rw [codesL_succ] at hx
     rcases List.mem_cons.mp hx with rfl | hx
     · exact ⟨Nat.blt_eq.mp h1, Nat.le_of_ble_eq_true h2⟩
     · exact codesIn_spec len _ h3 x hx
-
-theorem fieldAt_lt (w P i : Nat) : fieldAt w P i < 2 ^ w := by
-  rw [fieldAt_eq']
-  exact Nat.mod_lt _ (Nat.two_pow_pos w)
 
 theorem mem_codesL_lt {w P len x : Nat} (h : x ∈ codesL w P len) : x < 2 ^ w := by
   obtain ⟨i, -, rfl⟩ := List.mem_map.mp h

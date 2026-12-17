@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MRowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.E6Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Stage3B
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Seitz29Cat
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -51,10 +59,6 @@ theorem finite_carrier_b (F : TwoAFacts) : Finite (Carrier .B) := by
   have h : Nat.card (Carrier .B) = monsterBabyOrder := F.b_card
   exact Nat.finite_of_card_ne_zero (by rw [h]; unfold monsterBabyOrder; norm_num)
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  (CFSG.Foundations.SteinbergCA.quasisimple_iff Q).2.2.1.2 h
-
 theorem babyCentOrder_zero : babyCentOrder 0 = 4 * ordTwistedE6 2 := by
   unfold babyCentOrder ordTwistedE6
   norm_num
@@ -82,9 +86,9 @@ theorem bPair_data (F : TwoAFacts) (hf : BabyCoverFacts) (bq : BabyQuotient)
   have hKC : K ≤ ⊤ ⊓ centralizer ({u} : Set (Carrier .B)) := fun k hk =>
     ⟨mem_top _, mem_centralizer_singleton_iff.2 (hKu k hk)⟩
   let φ := Subgroup.subgroupOfEquivOfLe hKC
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ (isQuasisimple_of_open hcov.quasisimple), ?_,
+  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ (Quasithin.B1Red.isQuasisimple_of_open hcov.quasisimple), ?_,
     bq u K h0, ?_, hcov.index_eq⟩
-  · rw [← card_center_of_mulEquiv' φ]
+  · rw [← card_center_congr φ]
     exact hcov.card_center
   · have h1 := Subgroup.index_mul_card (K.subgroupOf (⊤ ⊓ centralizer ({u} : Set (Carrier .B))))
     rw [hcov.index_eq, Nat.card_congr φ.toEquiv] at h1
@@ -114,7 +118,7 @@ theorem eq_commutator_of_perfect_of_index_le_two {H : Type} [Group H] [Finite H]
     intro x hx y hy
     have hN : (K.subgroupOf C).Normal := normal_of_index_le_two hidx
     have hcomm : IsMulCommutative (↥C ⧸ K.subgroupOf C) :=
-      isMulCommutative_of_card_le_four' (by
+      commutative_of_card_le_four (by
         have : Nat.card (↥C ⧸ K.subgroupOf C) = (K.subgroupOf C).index := rfl
         omega)
     have h1 : ((⟨x, hx⟩ : ↥C) * ⟨y, hy⟩ * (⟨x, hx⟩ : ↥C)⁻¹ * (⟨y, hy⟩ : ↥C)⁻¹) ∈
@@ -158,11 +162,11 @@ theorem bIsK_data {X : Type} [Group X] (hX : BIsK X) :
   obtain ⟨u, K, hP, ⟨e⟩⟩ := hX
   obtain ⟨hq, hz, hl, -⟩ := bPair_data F hf bq hP
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq, ?_, ?_, ?_⟩
-  · rw [card_center_of_mulEquiv' e]
+  · rw [card_center_congr e]
     exact hz
   · rw [Nat.card_congr e.toEquiv]
     exact hP.2.2.2.2
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (quotientCenterEquiv' e.symm) hl
+  · exact LieModel.of_mulEquiv (quotientCenterEquiv' e.symm) hl
 
 theorem bIsK_card_cq {X : Type} [Group X] (hX : BIsK X) :
     Nat.card (X ⧸ center X) = ordTwistedE6 2 := by
@@ -203,7 +207,7 @@ theorem bIsK_iso (t3 : BabyTableIII) {X Y : Type} [Group X] [Group Y] (hX : BIsK
   obtain ⟨c, hc⟩ : ∃ c : Carrier .B, c * u * c⁻¹ = v := isConj_iff.1 (t3.2 0 u v hcu hcv)
   have hmap : K.map (MulAut.conj c).toMonoidHom = K' := by
     rw [hKcomm, hKcomm', Subgroup.map_commutator]
-    have h1 := map_centralizer_equiv (MulAut.conj c) u
+    have h1 := t1428_map_centralizer (MulAut.conj c) u
     have h2 : (MulAut.conj c) u = v := by rw [MulAut.conj_apply]; exact hc
     rw [h2] at h1
     rw [MulEquiv.toMonoidHom_eq_coe, h1]
@@ -213,34 +217,6 @@ theorem bIsK_iso (t3 : BabyTableIII) {X Y : Type} [Group X] [Group Y] (hX : BIsK
 end BKData
 
 section BLink
-
-theorem exists_not_commute_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hp : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hc }
-  exact hp (IsSimpleGroup.prime_card (α := X))
-
-theorem card_centralizer_subgroupOf_le_two {G : Type} [Group G] [Finite G] {L K : Subgroup G}
-    {u : G} (hu : u ∈ L) (hu2 : orderOf u = 2) (hKL : K ≤ L)
-    (hC : ∀ c ∈ L, (∀ k ∈ K, c * k = k * c) → c = 1 ∨ c = u) :
-    Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L)) ≤ 2 := by
-  let u' : ↥L := ⟨u, hu⟩
-  have hz2 : orderOf u' = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
-  have hxk : ∀ x : ↥L, (∀ k ∈ (K.subgroupOf L : Subgroup ↥L), k * x = x * k) →
-      x ∈ zpowers u' := by
-    intro x hx
-    have h1 : ∀ k ∈ K, (x : G) * k = k * (x : G) := fun k hk =>
-      (congrArg Subtype.val (hx ⟨k, hKL hk⟩ (mem_subgroupOf.2 hk))).symm
-    rcases hC (x : G) x.2 h1 with h | h
-    · rw [show x = 1 from Subtype.ext h]
-      exact one_mem _
-    · rw [show x = u' from Subtype.ext h]
-      exact mem_zpowers u'
-  calc Nat.card ↥(centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L))
-      ≤ Nat.card ↥(zpowers u') := Subgroup.card_le_of_le fun x hx =>
-        hxk x fun k hk => (mem_centralizer_iff.1 hx k hk)
-    _ = 2 := by rw [Nat.card_zpowers, hz2]
 
 variable (F : TwoAFacts) (hf : BabyCoverFacts) (bq : BabyQuotient)
 
@@ -273,7 +249,7 @@ theorem bLink (hB : AllInner NativeSporadic.B) (t3 : BabyTableIII) (hmult : OddM
     (bIsK_data F hf bq hK).2.2.1
   have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K₁)
   rw [hquot] at h4
-  have hOodd : Odd (Nat.card (CFSG.oddCore ↥K₁)) := odd_card_oddCore' ↥K₁
+  have hOodd : Odd (Nat.card (CFSG.oddCore ↥K₁)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   have hfin := finite_carrier_b F
   let lB : Carrier .B := e ⟨l, hlL⟩
   have hlB2 : orderOf lB = 2 := by
@@ -327,7 +303,7 @@ theorem stdRow_b (hB : AllInner NativeSporadic.B) (t3 : BabyTableIII) (hmult : O
   obtain ⟨e⟩ := hLB
   have hsimple : IsSimpleGroup ↥L := @MulEquiv.isSimpleGroup _ _ _ _ F.b_simple e
   have hnab : ∃ a b : ↥L, a * b ≠ b * a := by
-    refine exists_not_commute_of_simple hsimple ?_
+    refine Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hsimple ?_
     rw [Nat.card_congr e.toEquiv]
     have h : Nat.card (Carrier .B) = monsterBabyOrder := F.b_card
     rw [h]
@@ -392,7 +368,7 @@ theorem fourA_b (hB : AllInner NativeSporadic.B) (t3 : BabyTableIII) (hmult : Od
     (fun K₂ _ _ hperf ⟨X, _, hX, ⟨e⟩⟩ => by
       refine not_lamProfile_of_not_fix True (2 * 2) (fun α h1 h2 hL => ?_)
       have hE6 : LieModel (K₂ ⧸ center K₂) .twistedE6 0 2 1 :=
-        CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm (bIsK_data F hf bq hX).2.2.2
+        LieModel.of_mulEquiv e.symm (bIsK_data F hf bq hX).2.2.2
       rcases hfix K₂ hperf hE6 α h1 h2 with h | h | h
       · exact h hL.1
       · exact h hL.2.1
@@ -411,7 +387,7 @@ theorem reachRow_b
       (fun X _ => LieModel X .twistedE6 0 2 1 ∨ IsSporadic X .B ∨ IsSporadic X .M) where
   iso := fun X Y _ _ e h => by
     rcases h with h | h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
+    · exact Or.inl (LieModel.of_mulEquiv e h)
     · obtain ⟨f⟩ := h
       exact Or.inr (Or.inl ⟨e.symm.trans f⟩)
     · obtain ⟨f⟩ := h
@@ -529,7 +505,7 @@ theorem reachRow_b
         rw [← this]
         exact card_isSporadic_b F ⟨e⟩
       have hLtop : L = ⊤ := Subgroup.eq_top_of_card_eq L (by omega)
-      have hcen : center Y = ⊥ := center_eq_bot_of_fStarSimple hN
+      have hcen : center Y = ⊥ := FStarSimple.center_eq_bot hN
       apply hT
       rw [eq_bot_iff]
       intro t ht
@@ -548,7 +524,7 @@ theorem reachRow_b
       have hfinM := finite_carrier_m mf
       have ht2' : orderOf (eY t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht2
       have hL'C : L.map eY.toMonoidHom ≤ centralizer ({eY t} : Set (Carrier .M)) := by
-        rw [← map_centralizer_equiv eY t]
+        rw [← t1428_map_centralizer eY t]
         exact Subgroup.map_mono hLC
       have hcardL' : Nat.card ↥(L.map eY.toMonoidHom) = Nat.card ↥L :=
         Subgroup.card_map_of_injective eY.injective
@@ -611,7 +587,7 @@ theorem reachRow_b
     have hfinB := finite_carrier_b F
     have ht2' : orderOf (eY t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht2
     have hP'C : P.map eY.toMonoidHom ≤ centralizer ({eY t} : Set (Carrier .B)) := by
-      rw [← map_centralizer_equiv eY t]
+      rw [← t1428_map_centralizer eY t]
       exact Subgroup.map_mono hPC
     have hcardP' : Nat.card ↥(P.map eY.toMonoidHom) = Nat.card ↥P :=
       Subgroup.card_map_of_injective eY.injective
@@ -679,17 +655,6 @@ theorem reachRow_b
       ((P.equivMapOfInjective eY.toMonoidHom eY.injective).trans
         (MulEquiv.subgroupCongr hPeq))⟩⟩
 
-theorem factorial_div_two_ne_aux {n₀ N : ℕ} (h1 : n₀.factorial / 2 < N)
-    (h2 : N < (n₀ + 1).factorial / 2) (n : ℕ) : n.factorial / 2 ≠ N := by
-  intro h
-  rcases Nat.lt_or_ge n₀ n with hn | hn
-  · have : (n₀ + 1).factorial ≤ n.factorial := Nat.factorial_le hn
-    have : (n₀ + 1).factorial / 2 ≤ n.factorial / 2 := Nat.div_le_div_right this
-    omega
-  · have : n.factorial ≤ n₀.factorial := Nat.factorial_le hn
-    have : n.factorial / 2 ≤ n₀.factorial / 2 := Nat.div_le_div_right this
-    omega
-
 theorem thm24Hex_of_orders (lo : LieModelOrders) {s : TauCeti.SporadicName} {N : ℕ}
     (hs : ∀ (Y : Type) [Group Y], IsSporadic Y s → Nat.card Y = N)
     (hN : 251596800 < N) (halt : ∀ n : ℕ, n.factorial / 2 ≠ N) : Thm24Hex s := by
@@ -707,7 +672,7 @@ theorem thm24Hex_of_orders (lo : LieModelOrders) {s : TauCeti.SporadicName} {N :
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       omega
     have hZ : Nat.card (center X) = 1 := by
-      rw [card_center_of_mulEquiv' e, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
+      rw [card_center_congr e, alternatingGroup.center_eq_bot h4, Subgroup.card_bot]
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center X)
     rw [hcq, hZ, mul_one] at h1
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)

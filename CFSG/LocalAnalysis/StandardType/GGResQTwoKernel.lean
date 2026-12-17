@@ -142,7 +142,7 @@ theorem ggResQTwo_fixK_eq_span_y [Fintype Λ] {b : Λ}
   set yV : V := ggResVec ι y hy with hyV
   have hKy : K ≤ Subgroup.centralizer ({y} : Set G) := hH.2.2.2.2.1.1.2.2.2.1
   have hfixy : ∀ ψ ∈ ggAutomizer K Bs, ψ (⟨y, hy⟩ : ↥Bs) = ⟨y, hy⟩ :=
-    ggResI_automizer_fix hy hKy
+    ggResII_automizer_fix hy hKy
   have hαKy : ∀ o : Option {i : Λ // i ≠ b}, α (o.map Subtype.val) yV = 0 := by
     intro o
     have hmem : φ (o.map Subtype.val) ∈ ggAutomizer K Bs := by
@@ -256,7 +256,7 @@ theorem ggResQTwo_inf_centralizer_le_zpowers [Fintype Λ] {b : Λ}
     subst hz
     exact ((Subgroup.mem_centralizer_iff.mp hdC) g hg).symm
   have hfixc : ∀ ψ ∈ ggAutomizer K Bs, ψ (⟨c, hcBs⟩ : ↥Bs) = ⟨c, hcBs⟩ :=
-    ggResI_automizer_fix hcBs hKc
+    ggResII_automizer_fix hcBs hKc
   have hαKc : ∀ o : Option {i : Λ // i ≠ b},
       α (o.map Subtype.val) (ggResVec ι c hcBs) = 0 := by
     intro o

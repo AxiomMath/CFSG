@@ -34,7 +34,7 @@ theorem card_centralizer_lt_of_even_involution {n : ℕ} (hn : n ≤ 9) {c : Per
     · exact h0
   have hle : 2 * k ≤ n := by
     rw [← hsum, Perm.sum_cycleType]
-    simpa using Finset.card_le_univ c.support
+    simpa using Finset.card_le_univ c.supportFinset
   have heven : Even k := by
     have hs := Perm.sign_of_cycleType c
     rw [hsign, hsum] at hs

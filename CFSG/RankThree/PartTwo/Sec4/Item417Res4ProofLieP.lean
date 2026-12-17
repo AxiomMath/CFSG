@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofLieP
 import CFSG.RankThree.PartTwo.Sec21.Item223RankResProof
 import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,7 +21,7 @@ theorem pRank_le_of_pRank_quot_center {X : Type*} [Group X] [Finite X] [IsSimple
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hZ | hZ
   · have e : X ≃* X ⧸ Subgroup.center X :=
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-    exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e.toMonoidHom
+    exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e.toMonoidHom
       e.injective).trans h
   · refine le_trans ?_ hr
     refine csSup_le' ?_
@@ -61,10 +64,10 @@ theorem pRank_projSL_four_le_two {p f : ℕ} [Fact p.Prime] (hf : 1 ≤ f) (hq3 
     exact (Sec4.projSLEquivPSLn 4 F).isSimpleGroup
   have : Finite (projSL 4 F) := inferInstance
   refine pRank_le_of_pRank_quot_center (by norm_num)
-    (Sec21.Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+    (vacPRank_le_two_of_card_le fun B hB =>
       Sec4.card_le_of_projImage (GeneralLinearGroup.det : GL (Fin 4) F →* Fˣ).ker hs (m := 4)
         (by norm_num) (fun c hc => ?_) (by norm_num) (fun P hPH hcomm hexp => ?_) B hB)
-  · apply Sec4.pow_four_of_det_scalar
+  · apply pow_four_of_det_scalar
     have := congrArg Units.val (MonoidHom.mem_ker.mp hc)
     rwa [GeneralLinearGroup.val_det_apply] at this
   · have : Finite P := Finite.of_injective _ Subtype.val_injective
@@ -85,12 +88,12 @@ theorem pRank_projSU_four_le_two {p f : ℕ} [Fact p.Prime] (hp3 : p ≠ 3) (hf 
     exact (Sec4.projSUEquivStatedProj 4 p f).isSimpleGroup
   have : Finite (projSU 4 p f) := inferInstance
   refine pRank_le_of_pRank_quot_center (by norm_num)
-    (Sec21.Item223CensusProof.pRank_le_two_of_card_le_nine fun B hB =>
+    (vacPRank_le_two_of_card_le fun B hB =>
       Sec4.card_le_of_projImage (Subgroup.closure {A : GL (Fin 4) F |
         GeneralLinearGroup.det A = 1 ∧
         ((A : Matrix (Fin 4) (Fin 4) F).map (· ^ (p ^ f)))ᵀ * (A : Matrix (Fin 4) (Fin 4) F) = 1})
         hs (m := 4) (by norm_num)
-        (fun c hc => Sec4.pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
+        (fun c hc => pow_four_of_det_scalar (Sec4.det_of_mem_closure_su _ hc))
         (by norm_num) (fun P hPH hcomm hexp => ?_) B hB)
   have : Finite F := inferInstance
   have : Finite P := Finite.of_injective _ Subtype.val_injective
@@ -104,11 +107,11 @@ theorem pRank_g2_le_two
     (hX : ChevalleyExceptionalModel X .G2 p 1) : CFSG.pRank 3 X ≤ 2 := by
   have h := Sec21.g2OddThreeRankTwo_holds p hp3 X hX
   obtain ⟨K, _, _, -, ⟨e⟩⟩ := CFSG.LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2 hX.2
-  have hZ := Sec21.Item223RankResProof.center_eq_bot_of_mulEquiv e
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv e
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have e' : X ≃* X ⧸ Subgroup.center X :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-  exact (CFSG.RankThree.OddKernel.pRank_le_of_injective (by norm_num) e'.toMonoidHom
+  exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective (by norm_num) e'.toMonoidHom
     e'.injective).trans h
 
 theorem k417RankTwoLieP_holds :

@@ -37,7 +37,7 @@ theorem ggRankOne_su6_case_one {G : Type} [Group G] [Finite G] {x : G} {L T : Su
   have hEX : ∀ a ∈ E, ∀ c ∈ Subgroup.zpowers x, a * c = c * a := fun a ha c hc =>
     hXC c hc a (hEL ha)
   have hA : IsElemAbelian 3 (E ⊔ Subgroup.zpowers x) :=
-    TableB.isElemAbelian_sup hE hX hEX
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hE hX hEX
   have hdisj : Disjoint E (Subgroup.zpowers x) := by
     rw [Subgroup.disjoint_def]
     intro e he hXe
@@ -59,7 +59,7 @@ theorem ggRankOne_su6_case_one {G : Type} [Group G] [Finite G] {x : G} {L T : Su
   have hTN : E ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (T : Set G) := sup_le hET hXT
   have hloc : IsTwoLocal (Subgroup.normalizer (T : Set G)) := ⟨T, hT, hT2, rfl⟩
   exact TableB.le_twoLocalRank (by norm_num : 1 < 3) hloc
-    (TableB.le_pRank_of_le (by norm_num : 1 < 3) hTN hA hcard)
+    (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card (by norm_num : 1 < 3) hTN hA hcard)
 
 end CFSG.StandardType
 

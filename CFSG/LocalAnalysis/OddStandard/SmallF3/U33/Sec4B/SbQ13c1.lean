@@ -19,7 +19,7 @@ theorem q13c_exists_conj (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   have hlamL : lam ∈ L := q13c_lam_mem_L h
   have hu_mem : t * lam ∈ twoCore t ⊔ L :=
     Subgroup.mul_mem_sup ht_mem hlamL
-  have hu2 : (t * lam) * (t * lam) = 1 := q13c_tlam_sq h
+  have hu2 : (t * lam) * (t * lam) = 1 := q13a_tlam_sq_aux h
   have hu1 : t * lam ≠ 1 := q13c_tlam_ne_one h
   obtain ⟨c0, hc0H, hcase⟩ := h.c11.invol_PL (t * lam) hu_mem hu2 hu1
   obtain ⟨-, -, hdztz⟩ := h.c11.invol_PL_distinct

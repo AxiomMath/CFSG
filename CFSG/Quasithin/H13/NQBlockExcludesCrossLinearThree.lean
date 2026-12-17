@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQBlockWitnessSingleton
 public import CFSG.Quasithin.SteinbergBQReducibleTwoNormalizers
 public import CFSG.Quasithin.H13.NQTermPerfectSmallFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem sylow_normalizer_irreducible
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hPX, -, -⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp hP
   have hLN : normalizer (L : Set G) ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    normalizer_le_normalizer_of_characteristic hXL hXc
   have hTN : T ≤ normalizer (X : Set G) := (h.t_le.trans h.eq_normalizer.le).trans hLN
   have hLX : L ≤ normalizer (X : Set G) := le_normalizer.trans hLN
   have hTtop : IsSylowOf 2 T ⊤ := by
@@ -42,7 +43,7 @@ theorem sylow_normalizer_irreducible
   have hmemA : ∀ x : X, (x : G) ∈ AX ↔ x ∈ CFSG.pCore 2 X := fun x =>
     mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hAXT : AX ≤ T := by
@@ -193,7 +194,7 @@ theorem original_characteristic_witness_excludes_normal_cross_characteristic_lin
   have hYK : Y ≤ normalizer (K : Set G) := (normal_subgroupOf_iff_le_normalizer hKY).mp hKn
   have hTK : T ≤ normalizer (K : Set G) := hTY.trans hYK
   have hLN : normalizer (L : Set G) ≤ normalizer (X : Set G) :=
-    NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc
+    normalizer_le_normalizer_of_characteristic hXL hXc
   have hTN : T ≤ normalizer (X : Set G) := (h.t_le.trans h.eq_normalizer.le).trans hLN
   set σ : K →* (K ⧸ CFSG.pCore 2 K) ⧸ center (K ⧸ CFSG.pCore 2 K) :=
     (QuotientGroup.mk' (center (K ⧸ CFSG.pCore 2 K))).comp (QuotientGroup.mk' (CFSG.pCore 2 K))

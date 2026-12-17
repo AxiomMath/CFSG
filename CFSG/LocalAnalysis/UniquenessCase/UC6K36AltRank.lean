@@ -112,7 +112,7 @@ theorem klein_ne_bot (hn : 4 ≤ n) : klein n ≠ ⊥ := fun h => by
   norm_num at h4
 
 theorem mem_normalizer_klein_of_subset (hn : 4 ≤ n) {g : alternatingGroup (Fin n)}
-    (hg : (g : Perm (Fin n)).support ⊆ four n) : g ∈ normalizer (klein n : Set (alternatingGroup (Fin n))) := by
+    (hg : (g : Perm (Fin n)).supportFinset ⊆ four n) : g ∈ normalizer (klein n : Set (alternatingGroup (Fin n))) := by
   obtain ⟨k, rfl⟩ := (alternatingGroup.mem_range_ofSubtype_iff (four n) g).2 hg
   have := alternatingGroup.normal_kleinFour (card_four hn)
   refine Subgroup.le_normalizer_map _ (Subgroup.mem_map_of_mem _ ?_)
@@ -120,16 +120,16 @@ theorem mem_normalizer_klein_of_subset (hn : 4 ≤ n) {g : alternatingGroup (Fin
   exact Subgroup.mem_top k
 
 theorem mem_normalizer_klein_of_disjoint {g : alternatingGroup (Fin n)}
-    (hg : Disjoint (g : Perm (Fin n)).support (four n)) :
+    (hg : Disjoint (g : Perm (Fin n)).supportFinset (four n)) :
     g ∈ normalizer (klein n : Set (alternatingGroup (Fin n))) := by
   have hcomm : ∀ v ∈ klein n, g * v = v * g := by
     intro v hv
     obtain ⟨v₀, -, rfl⟩ := Subgroup.mem_map.1 hv
-    have hv' : ((alternatingGroup.ofSubtype (four n) v₀ : alternatingGroup (Fin n)) : Perm (Fin n)).support ⊆
+    have hv' : ((alternatingGroup.ofSubtype (four n) v₀ : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset ⊆
         four n := (alternatingGroup.mem_range_ofSubtype_iff (four n) _).1 ⟨v₀, rfl⟩
     have hd : Perm.Disjoint (g : Perm (Fin n))
         ((alternatingGroup.ofSubtype (four n) v₀ : alternatingGroup (Fin n)) : Perm (Fin n)) :=
-      disjoint_iff_disjoint_support.2 (Finset.disjoint_of_subset_right hv' hg)
+      disjoint_iff_disjoint_supportFinset.2 (Finset.disjoint_of_subset_right hv' hg)
     exact Subtype.ext hd.commute.eq
   rw [Subgroup.mem_normalizer_iff]
   intro v
@@ -147,10 +147,10 @@ theorem mem_normalizer_klein_of_disjoint {g : alternatingGroup (Fin n)}
     exact hv
 
 theorem eq_of_mem_support_swap_mul_swap {α : Type*} [Fintype α] [DecidableEq α] {a b c x : α}
-    (h : x ∈ (swap a b * swap a c).support) : x = a ∨ x = b ∨ x = c := by
+    (h : x ∈ (swap a b * swap a c).supportFinset) : x = a ∨ x = b ∨ x = c := by
   by_contra hx
   simp only [not_or] at hx
-  apply mem_support.1 h
+  apply mem_supportFinset_iff.1 h
   rw [Perm.mul_apply, swap_apply_of_ne_of_ne hx.1 hx.2.2, swap_apply_of_ne_of_ne hx.1 hx.2.1]
 
 @[expose] def pt (n k : ℕ) (hk : k < n) : Fin n := ⟨k, hk⟩
@@ -171,13 +171,13 @@ theorem tcyc_isThreeCycle (hn : 13 ≤ n) (i : Fin 4) : ((tcyc hn i : alternatin
   tcyc_aux hn i
 
 theorem val_of_mem_support_tcyc (hn : 13 ≤ n) {i : Fin 4} {x : Fin n}
-    (hx : x ∈ ((tcyc hn i : alternatingGroup (Fin n)) : Perm (Fin n)).support) :
+    (hx : x ∈ ((tcyc hn i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset) :
     3 * i.val + 1 ≤ x.val ∧ x.val ≤ 3 * i.val + 3 := by
   rcases eq_of_mem_support_swap_mul_swap hx with rfl | rfl | rfl <;> simp [pt]
 
 theorem tcyc_disjoint (hn : 13 ≤ n) (i j : Fin 4) (hij : i ≠ j) :
-    Disjoint ((tcyc hn i : alternatingGroup (Fin n)) : Perm (Fin n)).support
-      ((tcyc hn j : alternatingGroup (Fin n)) : Perm (Fin n)).support := by
+    Disjoint ((tcyc hn i : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset
+      ((tcyc hn j : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset := by
   refine Finset.disjoint_left.2 fun x hxi hxj => hij (Fin.ext ?_)
   have h1 := val_of_mem_support_tcyc hn hxi
   have h2 := val_of_mem_support_tcyc hn hxj

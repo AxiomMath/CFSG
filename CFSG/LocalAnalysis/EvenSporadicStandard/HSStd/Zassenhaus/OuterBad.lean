@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterGood
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -44,7 +45,7 @@ theorem mem_normalizer_derived (h : HSOuterSetup G L t S z n v s) {g : G}
     have h4 : t = (g⁻¹ * t * g) * v := by rw [← h2]; exact h1
     calc g⁻¹ * t * g = ((g⁻¹ * t * g) * v) * v := by rw [mul_assoc _ v v, hv2, mul_one]
       _ = t * v := by rw [← h4]
-  apply mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_conj_le
   rw [← commutator_D_eq h, Subgroup.map_commutator]
   apply Subgroup.commutator_mono <;>
   · rintro _ ⟨d, ⟨hd1, hd2⟩, rfl⟩

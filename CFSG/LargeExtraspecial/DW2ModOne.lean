@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DW2ModFactor
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,12 +31,6 @@ theorem exists_unique_ne_zero_of_finrank_eq_one {L : Submodule (ZMod 2) V}
   · rw [one_smul] at hc'
     exact hc'.symm
 
-theorem apply_mem_commSpace_of_commute {c g : V ≃ₗ[ZMod 2] V} (hcg : c * g = g * c) {x : V}
-    (hx : x ∈ commSpace g) : c x ∈ commSpace g := by
-  obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
-  refine mem_commSpace.mpr ⟨c v, ?_⟩
-  rw [map_sub, ← mul_apply_eq_comp, ← hcg, mul_apply_eq_comp]
-
 theorem orth_top_eq_bot {f : LinearMap.BilinForm (ZMod 2) V} (hf : f.Nondegenerate) :
     f.orthogonal ⊤ = ⊥ :=
   eq_bot_iff.mpr fun v hv => (mem_bot (ZMod 2)).mpr
@@ -46,7 +41,7 @@ section TwoTwo
 variable [FiniteDimensional (ZMod 2) V] {Y : Subgroup (V ≃ₗ[ZMod 2] V)}
   {f : LinearMap.BilinForm (ZMod 2) V}
 
-theorem le_orth_stab_of_isUnip (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+theorem le_orth_stab_of_isUnip (hY : Y ≤ LinearMap.isometryGroup f)
     {W : Submodule (ZMod 2) V} (hW : IsInv Y W) (h : IsUnip Y ⊥ W) :
     W ≤ f.orthogonal (stab Y ⊤) := by
   obtain ⟨k, hk⟩ := h
@@ -61,7 +56,7 @@ theorem le_orth_stab_of_isUnip (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
   rw [hb0, map_zero]
 
 theorem isUnip_orth_stab (hf : f.Nondegenerate) (hr : f.IsRefl)
-    (hY : Y ≤ LinearMap.BilinForm.isometryGroup f) : IsUnip Y ⊥ (f.orthogonal (stab Y ⊤)) := by
+    (hY : Y ≤ LinearMap.isometryGroup f) : IsUnip Y ⊥ (f.orthogonal (stab Y ⊤)) := by
   rw [← orth_top_eq_bot hf]
   exact (isUnip_orth_iff hf hr hY).mpr (isUnip_stab ⊤)
 
@@ -70,7 +65,7 @@ theorem not_isUnip_stab (hnu : ¬ IsUnip Y ⊥ ⊤) : ¬ IsUnip Y ⊥ (stab Y �
   rw [isUnip_bot_stab_iff isInv_top] at h
   exact hnu (h ▸ isUnip_stab ⊤)
 
-variable (hf : f.Nondegenerate) (hr : f.IsRefl) (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+variable (hf : f.Nondegenerate) (hr : f.IsRefl) (hY : Y ≤ LinearMap.isometryGroup f)
 include hf hr hY
 
 theorem isUnip_rad_stab (h1 : OneFactor Y) : IsUnip Y ⊥ (rad f (stab Y ⊤)) := by

@@ -26,30 +26,6 @@ universe u
         inertiaIntersectionInComplement M MF U U1 θ
 
 
-private theorem section12ComplementIn_isComplement'_subgroupOf
-    {G : Type u} [Group G] [Finite G]
-    {M MF U : Subgroup G}
-    (hcomp : section12ComplementIn M MF U)
-    [hMFNormal : (MF.subgroupOf M).Normal] :
-    (U.subgroupOf M).IsComplement' (MF.subgroupOf M) := by
-  rcases hcomp with ⟨hMFM, hUM, hsup, hdisj⟩
-  have hsup_local : U.subgroupOf M ⊔ MF.subgroupOf M = ⊤ := by
-    calc
-      U.subgroupOf M ⊔ MF.subgroupOf M = (U ⊔ MF).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := U) (A' := MF) (B := M) hUM hMFM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxU hxMF
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxMF,
-      by simpa [Subgroup.mem_subgroupOf] using hxU⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (U.subgroupOf M) (MF.subgroupOf M)).symm
-
 private theorem typeFData_complement_coprime_card
     {G : Type u} [Group G] [Finite G]
     {M MF U : Subgroup G}
@@ -59,15 +35,15 @@ private theorem typeFData_complement_coprime_card
   rcases hMF with ⟨⟨hMFM, hMFNormal, _hMFNil, hMFHall⟩, _hmax⟩
   let : (MF.subgroupOf M).Normal := hMFNormal
   have hcomp' : (U.subgroupOf M).IsComplement' (MF.subgroupOf M) :=
-    section12ComplementIn_isComplement'_subgroupOf (M := M) (MF := MF) (U := U) hcomp
+    section8ComplementIn_isComplement'_subgroupOf (M := M) (K := MF) (L := U) hcomp
   have hcop : Nat.Coprime (Nat.card (MF.subgroupOf M)) (MF.subgroupOf M).index :=
     hMFHall.card_coprime_index
   have hidx : (MF.subgroupOf M).index = Nat.card (U.subgroupOf M) :=
     hcomp'.index_eq_card
   have hcardMF : Nat.card (MF.subgroupOf M) = Nat.card MF :=
-    natCard_subgroupOf_eq MF M hMFM
+    rankThree_card_subgroupOf_eq MF M hMFM
   have hcardU : Nat.card (U.subgroupOf M) = Nat.card U :=
-    natCard_subgroupOf_eq U M hcomp.2.1
+    rankThree_card_subgroupOf_eq U M hcomp.2.1
   simpa [hcardMF, hidx, hcardU] using hcop.symm
 
 private theorem isIrreducibleCharacterOnGroup_classFunctionOnSubgroupOf
@@ -192,7 +168,7 @@ public theorem theorem_8_2_c
     have horder_dvd_U : orderOf (m : G) ∣ Nat.card U :=
       Subgroup.orderOf_dvd_natCard U hmU
     have hcardMF : Nat.card (MF.subgroupOf M) = Nat.card MF :=
-      natCard_subgroupOf_eq MF M hcomp.1
+      rankThree_card_subgroupOf_eq MF M hcomp.1
     have hcop : Nat.Coprime (orderOf (m : G)) (Nat.card MF) :=
       Nat.Coprime.of_dvd_left horder_dvd_U hcopUMF
     simpa [hcardMF] using hcop

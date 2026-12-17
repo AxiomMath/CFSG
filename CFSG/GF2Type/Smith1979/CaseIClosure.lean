@@ -4,6 +4,9 @@ public import CFSG.GF2Type.Smith1979.CaseIDefs
 public import CFSG.LargeExtraspecial.S7Three
 public import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -32,13 +35,13 @@ theorem eichler_eq_iff (hQ : Q.polarBilin.Nondegenerate) {a x y : W} (ha0 : a �
   · intro h
     have hxy : polar Q a (x + y) = 0 := by rw [polar_add_right, hx, hy, add_zero]
     have h1 : eichler Q a (x + y) = 1 := by
-      rw [← eichler_mul hx hy, h, eichler_mul hy hy, vec_add_self, eichler_zero_right]
+      rw [← eichler_mul hx hy, h, eichler_mul hy hy, f2_add_self, eichler_zero_right]
     have h2 := (eichler_eq_one_iff hQ ha0 ha hxy).mp h1
-    rcases mem_span_cl_iff.mp h2 with h3 | h3
+    rcases mem_span_singleton_iff.mp h2 with h3 | h3
     · left
-      rw [eq_neg_of_add_eq_zero_left h3, vec_neg]
+      rw [eq_neg_of_add_eq_zero_left h3, neg_eq_self']
     · right
-      rw [← h3, add_comm y (x + y), add_assoc, vec_add_self, add_zero]
+      rw [← h3, add_comm y (x + y), add_assoc, f2_add_self, add_zero]
   · rintro (rfl | rfl)
     · rfl
     · have := eichler_add_smul_self (Q := Q) ha y 1
@@ -72,11 +75,11 @@ theorem ncard_eichler_image_le {a : W} (ha0 : a ≠ 0) (ha : Q a = 0)
         · rw [QuadraticMap.map_add Q x a, hxq, ha, polar_comm Q x a, hxp, add_zero, add_zero]
         · intro h
           apply hxa
-          rw [← neg_eq_of_add_eq_zero_left h, vec_neg]
+          rw [← neg_eq_of_add_eq_zero_left h, neg_eq_self']
         · intro h
           apply hx0
           have := congrArg (fun z => z + a) h
-          simpa [add_assoc, vec_add_self] using this
+          simpa [add_assoc, f2_add_self] using this
         · simpa using eichler_add_smul_self (Q := Q) ha x 1
     have hne : x ≠ x + a := by
       intro h
@@ -245,16 +248,16 @@ theorem eq_one_of_conj_fixed (hV : finrank (ZMod 2) W = 6) (hQ : Q.polarBilin.No
   set σ : Equiv.Perm N := MulAut.toPerm N φ with hσdef
   have hσ5 : σ ^ 5 ^ 1 = 1 := by
     rw [pow_one, hσdef, ← map_pow, hφ5, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ5
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ5
   set F : Subgroup N := MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id N) with hF
   have hFmem : ∀ u : N, u ∈ F ↔ c * (u : W ≃ₗ[ZMod 2] W) * c⁻¹ = u := by
     intro u
     change φ u = u ↔ _
     rw [← Subtype.coe_inj, hφ]
-  have hFcard : Nat.card F = σ.supportᶜ.card := by
-    have h1 : σ.supportᶜ = Finset.univ.filter (fun u => σ u = u) := by
+  have hFcard : Nat.card F = σ.supportFinsetᶜ.card := by
+    have h1 : σ.supportFinsetᶜ = Finset.univ.filter (fun u => σ u = u) := by
       ext u
-      simp [Equiv.Perm.mem_support]
+      simp [Equiv.Perm.mem_supportFinset_iff]
     rw [h1, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun u => Iff.rfl)
   have hFdvd : Nat.card F ∣ 16 := hNcard ▸ Subgroup.card_subgroup_dvd_card F
@@ -292,7 +295,7 @@ theorem eq_one_of_conj_fixed (hV : finrank (ZMod 2) W = 6) (hQ : Q.polarBilin.No
       · rw [polar_sub_right, ← hca, hpolc, hca, sub_self]
     obtain ⟨w, hw, hcw⟩ := (mem_pointRadical_iff hQ ha0 ha).mp hcN
     have hc2 : c * c = 1 := by
-      rw [hcw, eichler_mul hw hw, vec_add_self, eichler_zero_right]
+      rw [hcw, eichler_mul hw hw, f2_add_self, eichler_zero_right]
     apply hc1
     have hc2' : c ^ 2 = 1 := by rw [pow_two]; exact hc2
     calc c = (c ^ 2) ^ 2 * c := by rw [hc2']; simp
@@ -332,8 +335,8 @@ theorem ncard_conj_orbit {X : Type*} [Group X] [Finite X] (N : Subgroup X) (t : 
     (fun a b hab => (key a b).mp (by rwa [QuotientGroup.leftRel_apply] at hab))
   have hinj : Function.Injective f := by
     intro q₁ q₂
-    induction q₁ using Quotient.inductionOn'
-    induction q₂ using Quotient.inductionOn'
+    induction q₁ using Quotient.inductionOn
+    induction q₂ using Quotient.inductionOn
     rename_i a b
     intro h
     exact Quotient.sound' ((QuotientGroup.leftRel_apply).mpr ((key a b).mpr h))
@@ -341,7 +344,7 @@ theorem ncard_conj_orbit {X : Type*} [Group X] [Finite X] (N : Subgroup X) (t : 
     ext x
     constructor
     · rintro ⟨q, rfl⟩
-      induction q using Quotient.inductionOn'
+      induction q using Quotient.inductionOn
       rename_i a
       exact ⟨a, a.2, rfl⟩
     · rintro ⟨n, hn, rfl⟩
@@ -369,7 +372,7 @@ theorem index_dvd_card_mulAut {X : Type*} [Group X] [Finite X] (L N : Subgroup X
 theorem not_eleven_dvd_card_mulAut {L : Type*} [Group L] [Finite L]
     (hcomm : ∀ a b : L, a * b = b * a) (hsq : ∀ a : L, a ^ 2 = 1) (hcard : Nat.card L = 2 ^ 5) :
     ¬ 11 ∣ Nat.card (MulAut L) := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hsq hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hsq hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   simp [Fin.prod_univ_succ]
 
@@ -579,7 +582,7 @@ theorem not_eleven_dvd_ncard_Delta (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   have hdvd := index_dvd_card_mulAut (S.Lbar g) (NLbar S g) inf_le_right ht
   refine not_eleven_dvd_card_mulAut (L := S.Lbar g) (fun a b => Subtype.ext ?_)
     (fun a => ?_) ?_ (h11.trans hdvd)
-  · exact Lbar_comm S H.conj_mem a.2 b.2
+  · exact Setting.Lbar_comm S H.conj_mem a.2 b.2
   · rw [pow_two]
     exact Subtype.ext (mul_self_of_mem_Lbar S H.conj_mem a.2)
   · rw [C.card_Lbar, hw]
@@ -591,7 +594,7 @@ theorem odd_ncard_Delta (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t ∈ S
   have hTK : T ≤ K := fun x hx =>
     ⟨hT.le hx, mem_centralizer_singleton_iff.mpr (hTc x hx)⟩
   have hLK : S.Lbar g ≤ K := fun x hx =>
-    ⟨S.Lbar_le_Mbar g hx, mem_centralizer_singleton_iff.mpr (Lbar_comm S H.conj_mem hx ht)⟩
+    ⟨S.Lbar_le_Mbar g hx, mem_centralizer_singleton_iff.mpr (Setting.Lbar_comm S H.conj_mem hx ht)⟩
   obtain ⟨T₁, hT₁, hLT₁⟩ := S5.exists_isSylowTwoIn_ge hLK (S4.isPGroup_Lbar S H.conj_mem)
   have hT₁M : T₁ ≤ S.Mbar := hT₁.le.trans inf_le_left
   have hT₁N : T₁ ≤ NLbar S g :=
@@ -659,7 +662,7 @@ theorem exists_five_element (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     have h5N : r ^ 5 ∈ Nbar S g t := (resV_eq_one_iff H.conj_mem ⟨r ^ 5, h5R⟩).mp h5
     rw [hN] at h5N
     have h5L : r ^ 5 ∈ S.Lbar g := (zpowers_le.mpr ht) h5N
-    rw [Lbar_comm S H.conj_mem h5L hx]
+    rw [Setting.Lbar_comm S H.conj_mem h5L hx]
     group
   · intro x hx hfixx
     have hxR : x ∈ Rbar S g t := Lbar_le_Rbar ht hx
@@ -681,9 +684,9 @@ theorem strongClosed_of_normalizer {G : Type} [Group G] [Finite G] {S : Setting 
     (hnorm : ∀ n ∈ NLbar S g, n * t * n⁻¹ = t) :
     ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t * x⁻¹ = t := by
   intro x hx hxt
-  have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Lbar_comm S H.conj_mem ht hl
+  have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Setting.Lbar_comm S H.conj_mem ht hl
   have hcomm' : ∀ l ∈ S.Lbar g, x * t * x⁻¹ * l = l * (x * t * x⁻¹) := fun l hl =>
-    Lbar_comm S H.conj_mem hxt hl
+    Setting.Lbar_comm S H.conj_mem hxt hl
   obtain ⟨n, hnM, hnN, hn⟩ := S5.exists_mem_normalizer_conj H C hx hcomm hcomm'
   rw [hn]
   exact hnorm n ⟨hnM, hnN⟩
@@ -696,9 +699,9 @@ theorem Delta_eq_class_inter {G : Type} [Group G] [Finite G] {S : Setting G} {g 
   · rintro ⟨n, hn, rfl⟩
     exact ⟨(mem_normalizer_iff.mp hn.2 t).mp ht, n, hn.1, rfl⟩
   · rintro ⟨hxL, m, hm, rfl⟩
-    have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Lbar_comm S H.conj_mem ht hl
+    have hcomm : ∀ l ∈ S.Lbar g, t * l = l * t := fun l hl => Setting.Lbar_comm S H.conj_mem ht hl
     have hcomm' : ∀ l ∈ S.Lbar g, m * t * m⁻¹ * l = l * (m * t * m⁻¹) := fun l hl =>
-      Lbar_comm S H.conj_mem hxL hl
+      Setting.Lbar_comm S H.conj_mem hxL hl
     obtain ⟨n, hnM, hnN, hn⟩ := S5.exists_mem_normalizer_conj H C hm hcomm hcomm'
     exact ⟨n, ⟨hnM, hnN⟩, hn⟩
 

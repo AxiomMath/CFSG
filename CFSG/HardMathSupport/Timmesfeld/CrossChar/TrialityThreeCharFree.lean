@@ -23,7 +23,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -32,7 +31,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -275,7 +275,7 @@ section Toral
 
 open CFSG.GH74.GLS.Stage2.OddAut CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (normSeq_three exists_unit_pow_sub_one_eq d4_perm_zero
-  d4_perm_one d4_perm_two d4_perm_three conj_twist_eq)
+  d4_perm_one d4_perm_two d4_perm_three)
 
 theorem d4_toral_reduction_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
@@ -440,7 +440,7 @@ theorem d4_toral_conj_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
   obtain ⟨t, s, hs, hs3, hts, hd⟩ := d4_toral_reduction_all hp hf K hK σ hσ n hn hN
   refine ⟨t, s, hs, hs3, ?_, hd⟩
   rw [← hts]
-  exact conj_twist_eq _ _ _
+  exact conj_twist _ _ _
 
 end Toral
 
@@ -502,7 +502,7 @@ section Delta
 
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (d4_fieldActor_pow_three ringEquiv_ne_one_of_pow
   innPowSubgroup exists_pow_eq_of_eq_one_or_eq_or_eq_inv eq_or_eq_inv_of_pow_three_eq_one
-  exists_conj_mem_conjPowSubgroup pow_eq_one_or_eq_or_eq_inv_of_pow_three_eq_one)
+  exists_conj_mem_conjPowSubgroup)
 
 theorem d4_exists_conj_le_Bδ_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K : Type)
     [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
@@ -551,7 +551,7 @@ theorem d4_exists_conj_le_Bδ_all {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (K :
   obtain ⟨β, hβ⟩ := exists_conj_mem_conjPowSubgroup hδ3 hinn hidx hstab hVA hV
   refine ⟨β, fun x hx => ?_⟩
   obtain ⟨g, hg, j, hgj⟩ := hβ x hx
-  exact ⟨g, σ ^ j, hg, pow_eq_one_or_eq_or_eq_inv_of_pow_three_eq_one hσ3 j, by
+  exact ⟨g, σ ^ j, hg, pow_three_cases hσ3 j, by
     rw [hgj, hpow]⟩
 
 end Delta

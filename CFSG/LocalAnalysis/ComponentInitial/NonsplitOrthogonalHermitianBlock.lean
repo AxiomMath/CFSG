@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRootData
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Tactic.Matrix.Swaps
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -108,7 +111,7 @@ theorem exists_bar_ne (hF : Module.finrank K F = 2) : ∃ u : F, T.bar u ≠ u :
 theorem nondegenerate_polarBilin_normForm [CharP K 2] (hF : Module.finrank K F = 2) :
     (polarBilin (normForm T)).Nondegenerate := by
   obtain ⟨u, hu⟩ := exists_bar_ne T hF
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun z hz => ?_
+  refine nondegenerate_polarBilin fun z hz => ?_
   by_contra hz0
   have h' := congrArg (algebraMap K F) (hz (z * u))
   rw [algebraMap_polar_normForm, map_zero, map_mul] at h'
@@ -324,11 +327,6 @@ theorem herm_eq (i : Fin r) (v : (Fin r ⊕ Fin r → K) × F) :
     herm T i v = !![algebraMap K F (v.1 (.inl i)), v.2; T.bar v.2, algebraMap K F (v.1 (.inr i))] :=
   rfl
 
-omit [Field F] [Algebra K F] in
-theorem fin_two_matrix_eq {α : Type*} {a b c d a' b' c' d' : α} (h₁ : a = a') (h₂ : b = b')
-    (h₃ : c = c') (h₄ : d = d') : !![a, b; c, d] = !![a', b'; c', d'] := by
-  rw [h₁, h₂, h₃, h₄]
-
 omit [Algebra K F] in
 theorem hypVec_fst (c d : Fin r ⊕ Fin r) : (hypVec K F c).1 d = if d = c then 1 else 0 := by
   simp [hypVec, Pi.single_apply]
@@ -357,7 +355,7 @@ theorem rho_upperSL [CharP K 2] (i : Fin r) (t : F) :
   · rw [herm_rho, coe_upperSL, herm_eq, herm_eq, act_fin_two, eichler_hypVec_tail_fst,
       eichler_hypVec_tail_fst, eichler_hypVec_tail_snd]
     simp only [Sum.swap_inl, ↓reduceIte, reduceCtorEq, sub_zero]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_
+    refine RankThree.PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_
     · rw [map_sub, map_add, RingHom.map_mul, algebraMap_polar_normForm,
         algebraMap_normForm, map_one]
       linear_combination (v.2 * T.bar t + t * T.bar v.2 +
@@ -378,7 +376,7 @@ theorem rho_lowerSL [CharP K 2] (i : Fin r) (t : F) :
   · rw [herm_rho, coe_lowerSL, herm_eq, herm_eq, act_fin_two, eichler_hypVec_tail_fst,
       eichler_hypVec_tail_fst, eichler_hypVec_tail_snd]
     simp only [Sum.swap_inr, ↓reduceIte, reduceCtorEq, sub_zero]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_
+    refine RankThree.PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_
     · rw [map_zero, map_one]
       ring
     · rw [map_one, Algebra.smul_def]
@@ -434,7 +432,7 @@ theorem rho_swapSL [CharP K 2] (i : Fin r) (v : (Fin r ⊕ Fin r → K) × F) :
   refine eq_of_herm_eq T i ?_ fun c h1 h2 => ?_
   · rw [herm_rho, coe_swapSL (K := K), herm_eq, herm_eq, act_fin_two]
     simp only [Function.comp_apply, Equiv.swap_apply_left, Equiv.swap_apply_right, T.bar_bar]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_
+    refine RankThree.PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_
     · rw [map_zero, map_one]
       ring
     · rw [map_zero, map_one]

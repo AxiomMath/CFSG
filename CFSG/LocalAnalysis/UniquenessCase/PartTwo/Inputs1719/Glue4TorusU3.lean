@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Glue4TorusReduction
 import CFSG.LocalAnalysis.UniquenessCase.Lie.SU3Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -12,25 +15,10 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
 open scoped Pointwise
 
-private theorem g4u3_pow_mul_mem {Y : Type} [Group Y] {U : Subgroup Y} {y u : Y}
-    (hy : y ∈ normalizer (U : Set Y)) (hu : u ∈ U) (m : ℕ) : (y * u) ^ m * (y ^ m)⁻¹ ∈ U := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have h1 : y * u * y⁻¹ ∈ U := (mem_normalizer_iff.1 hy u).1 hu
-    have h2 : y ^ m * (y * u * y⁻¹) * (y ^ m)⁻¹ ∈ U :=
-      (mem_normalizer_iff.1 (pow_mem hy m) _).1 h1
-    have e : (y * u) ^ (m + 1) * (y ^ (m + 1))⁻¹ =
-        ((y * u) ^ m * (y ^ m)⁻¹) * (y ^ m * (y * u * y⁻¹) * (y ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact U.mul_mem ih h2
-
 private theorem g4u3_pow_mul_mem_iff {Y : Type} [Group Y] {U : Subgroup Y} {y u : Y}
     (hy : y ∈ normalizer (U : Set Y)) (hu : u ∈ U) (m : ℕ) : (y * u) ^ m ∈ U ↔ y ^ m ∈ U := by
   have e : (y * u) ^ m = ((y * u) ^ m * (y ^ m)⁻¹) * y ^ m := by group
-  rw [e, Subgroup.mul_mem_cancel_left _ (g4u3_pow_mul_mem hy hu m)]
+  rw [e, Subgroup.mul_mem_cancel_left _ (pow_mul_inv_mem_13820b hy hu m)]
 
 private theorem g4u3_mem_zpowers_pow {Y : Type} [Group Y] {a y : Y} {N M : ℕ}
     (hNM : Nat.Coprime N M) (hy : y ∈ zpowers a) (hyN : y ^ N = 1) : y ∈ zpowers (a ^ M) := by
@@ -95,7 +83,7 @@ private theorem g4u3_iff {S Y : Type} [Group S] [Group Y] [Finite S] [Finite Y] 
       rw [Nat.card_zpowers]
       exact hodd.of_dvd_nat (orderOf_map_dvd α g)
     have h2 : (α g ^ k) ^ N = 1 :=
-      uc22pwr1_eq_one_of_mem_inf (hX.map α) hT h1 (pow_mem (zpow_mem_zpowers _ _) _)
+      eq_one_of_two_odd (hX.map α) hT h1 (pow_mem (zpow_mem_zpowers _ _) _)
     have h3 : α g ^ k ∈ zpowers (α (g ^ M)) := by
       rw [map_pow]
       exact g4u3_mem_zpowers_pow hNM (zpow_mem_zpowers _ _) h2
@@ -121,7 +109,7 @@ private theorem g4u3_cartanAt {S Y : Type} [Group S] [Group Y] [Finite S] [Finit
     (hwinv : w * g ^ (2 ^ n + 1) * w⁻¹ = (g ^ (2 ^ n + 1))⁻¹) :
     CartanAt (X.map α) n (Multiplicative (ZMod (2 ^ n - 1))) := by
   have hNM := uc22pwsu3_coprime_two_pow hn
-  have hM := uc22pwsu3_odd_two_pow_add_one hn
+  have hM := odd_two_pow_add_one_of_pos hn
   have hdo := g4u3_orderOf_map_pow hNM hM.pos hker hg
   have hgN' : α g ∈ normalizer ((X.map α : Subgroup Y) : Set Y) :=
     uc22pwsu3_map_normalizer_le α X (mem_map_of_mem α hgN)
@@ -215,7 +203,7 @@ theorem cartanAt_of_isU3 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 2 ≤ n
     ∃ U : Subgroup Y, CFSG.ABGLocalTools.IsSylowOf 2 U ⊤ ∧
       CartanAt U n (Multiplicative (ZMod (2 ^ n - 1))) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two (n := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   have hn1 : 1 ≤ n := by omega
   obtain ⟨α, hα, hαc, hαk⟩ := g4u3_exists_cover hK e
   obtain ⟨g, w, hgN, hdec, hg, hw2, hwinv⟩ := g4u3_su3_borel hn1 hK

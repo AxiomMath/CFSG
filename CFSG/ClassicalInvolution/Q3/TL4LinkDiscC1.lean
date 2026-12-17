@@ -38,7 +38,7 @@ theorem normal_alphaOf_of_edges {K J : Subgroup G} {z u : G}
     have hl' : g * (g⁻¹ * l * g⁻¹⁻¹) * g⁻¹ = l := by group
     have e : Subgroup.closure ({l, g * z * g⁻¹} : Set G) =
         conjSub g (Subgroup.closure ({g⁻¹ * l * g⁻¹⁻¹, z} : Set G)) := by
-      rw [T7A.conjSub_closure_pair, hl']
+      rw [Asc77.conjSub_closure_pair, hl']
     rw [e, alphaOf_conjSub, hconst _ h1 _ (hl.conj g⁻¹)]
   have hedge : ∀ g g' : G,
       conjSub g' K ∈ omegaNbr (CoreAssembly.conjClass K) (conjSub g K) →

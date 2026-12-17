@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.AltFixedCard
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -9,43 +13,6 @@ namespace CFSG.ComponentClassification.CatFC
 
 open Subgroup CFSG
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
-  (cycleType_eq_replicate_two nat_card_centralizer_perm_two exists_odd_mem_centralizer_perm)
-
-theorem card_centralizer_singleton_mulEquiv_alt {S T : Type*} [Group S] [Group T]
-    (θ : S ≃* T) (z : S) :
-    Nat.card (centralizer ({θ z} : Set T)) = Nat.card (centralizer ({z} : Set S)) := by
-  have hmap : (centralizer ({z} : Set S)).map θ.toMonoidHom = centralizer ({θ z} : Set T) := by
-    ext t
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : x * z = z * x := mem_centralizer_singleton_iff.1 hx
-      refine mem_centralizer_singleton_iff.2 ?_
-      change θ x * θ z = θ z * θ x
-      rw [← map_mul, ← map_mul, hx']
-    · intro ht
-      have ht' : t * θ z = θ z * t := mem_centralizer_singleton_iff.1 ht
-      refine ⟨θ.symm t, mem_centralizer_singleton_iff.2 ?_, by simp⟩
-      apply θ.injective
-      simpa [map_mul] using ht'
-  rw [← hmap]
-  exact Subgroup.card_map_of_injective (f := θ.toMonoidHom) θ.injective
-
-theorem natCard_multiplicative_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
-theorem map_centralizer_subtype_eq_inf {G : Type*} [Group G] (H : Subgroup G) (x : H) :
-    (centralizer ({x} : Set H)).map H.subtype = H ⊓ centralizer {(x : G)} := by
-  ext g
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨g.2, mem_centralizer_singleton_iff.mpr ?_⟩
-    have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg)
-    exact (commute_iff_eq _ _).mpr this
-  · intro hg
-    obtain ⟨hgH, hgC⟩ := Subgroup.mem_inf.mp hg
-    refine ⟨⟨g, hgH⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), rfl⟩
-    simpa using (mem_centralizer_singleton_iff.mp hgC).eq
 
 theorem even_of_cycleType_replicate {n m : ℕ} (π : Equiv.Perm (Fin n))
     (hc : π.cycleType = Multiset.replicate m 2) (hs : Equiv.Perm.sign π = 1) : m % 2 = 0 := by
@@ -60,12 +27,12 @@ theorem two_mul_card_centralizer_alt {n : ℕ} (hn : 2 ≤ n) (g : alternatingGr
     2 * Nat.card (centralizer ({g} : Set (alternatingGroup (Fin n)))) =
       (n - 2 * m).factorial * (2 ^ m * m.factorial) := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  have hS := nat_card_centralizer_perm_two (g : Equiv.Perm (Fin n)) hm hc
+  have hS := EvenSporadicStandard.M24Std.KForm.Mod.nat_card_centralizer_perm_two' (g : Equiv.Perm (Fin n)) hm hc
   have hmap : Nat.card ((centralizer ({g} : Set (alternatingGroup (Fin n)))).map
       (alternatingGroup (Fin n)).subtype) =
         Nat.card (centralizer ({g} : Set (alternatingGroup (Fin n)))) :=
     Subgroup.card_map_of_injective (alternatingGroup (Fin n)).subtype_injective
-  rw [map_centralizer_subtype_eq_inf] at hmap
+  rw [map_subtype_centralizer] at hmap
   have hd : (alternatingGroup (Fin n)).relIndex
       (centralizer ({(g : Equiv.Perm (Fin n))} : Set (Equiv.Perm (Fin n)))) = 2 := by
     have hdvd : (alternatingGroup (Fin n)).relIndex
@@ -156,7 +123,7 @@ theorem alt_not_centralizer_Z2_alt {S : Type} [Group S] [Finite S] {n : ℕ} (hn
   have : Nontrivial (Fin k) := Fin.nontrivial_iff_two_le.mpr (by omega)
   have hC : Nat.card (centralizer ({z} : Set S)) = 2 * (k.factorial / 2) := by
     rw [Nat.card_congr e.toEquiv, Nat.card_prod, nat_card_alternatingGroup, Nat.card_fin,
-      natCard_multiplicative_zmod_two]
+      card_multiplicative_zmod_two]
   have hzz : z * z = 1 := by
     have h := pow_orderOf_eq_one z
     rw [hz, sq] at h
@@ -170,11 +137,11 @@ theorem alt_not_centralizer_Z2_alt {S : Type} [Group S] [Finite S] {n : ℕ} (hn
     have hz1 : z = 1 := θ.injective (by rw [map_one]; exact Subtype.ext (by simpa using h))
     rw [hz1, orderOf_one] at hz
     exact absurd hz (by norm_num)
-  obtain ⟨m, hm1, -, hc⟩ := cycleType_eq_replicate_two (θ z : Equiv.Perm (Fin n)) hg2 hg1
+  obtain ⟨m, hm1, -, hc⟩ := EvenSporadicStandard.M24Std.KForm.Mod.cycleType_eq_replicate_two' (θ z : Equiv.Perm (Fin n)) hg2 hg1
   have hmeven : m % 2 = 0 :=
     even_of_cycleType_replicate _ hc (Equiv.Perm.mem_alternatingGroup.1 (θ z).2)
   have hF := two_mul_card_centralizer_alt (by omega) (θ z) hg2 hg1 hm1 hc
-  have hT := card_centralizer_singleton_mulEquiv_alt θ z
+  have hT := card_centralizer_equiv θ z
   have hFF : (n - 2 * m).factorial * (2 ^ m * m.factorial) = 4 * (k.factorial / 2) := by
     rw [← hF, hT, hC]
     ring

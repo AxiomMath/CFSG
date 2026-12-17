@@ -7,6 +7,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldFixed
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap510
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Vol2.F134Orders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,21 +26,6 @@ theorem not_isSolvable_of_isLThreeFour {X : Type} [Group X] (h : IsLThreeFour X)
   intro hs
   obtain ⟨hsimp, a, b, hab⟩ := isSimpleGroup_of_isLThreeFour h
   exact hab ((IsSimpleGroup.comm_iff_isSolvable (G := X)).2 hs a b)
-
-theorem two_pow_mul_ne_20160 (g : ℕ) : 2 ^ g * (4 ^ g - 1) ≠ 20160 := by
-  intro h
-  have hg : g ≤ 6 := by
-    by_contra hcon
-    push Not at hcon
-    have h1 : 2 ^ 7 ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hcon
-    have h2 : 4 ^ 7 ≤ 4 ^ g := Nat.pow_le_pow_right (by norm_num) hcon
-    have h3 : 1 ≤ 4 ^ g - 1 := by omega
-    have : 2 ^ g * 1 ≤ 2 ^ g * (4 ^ g - 1) := Nat.mul_le_mul_left _ h3
-    have h4 : 128 * 16000 ≤ 2 ^ g * (4 ^ g - 1) := by
-      calc 128 * 16000 ≤ 2 ^ 7 * (4 ^ 7 - 1) := by norm_num
-        _ ≤ 2 ^ g * (4 ^ g - 1) := Nat.mul_le_mul h1 (by omega)
-    omega
-  interval_cases g <;> simp at h
 
 theorem Up34Pumpup.not_solvable_fixed {P : Type} [Group P] [Finite P] {β : MulAut P}
     (h : Up34Pumpup P β) : ¬ Group.IsSolvable ↥(fixSubgroup β) := by
@@ -69,19 +58,19 @@ theorem up34C2_l2 : Up34Chev2At FamA1 := by
     · obtain ⟨F₀, _, _, hcard, ⟨ψ0⟩⟩ := l2FieldFixed_holds K β hβ3 hβ1 σ φ γ hφ hβ
       by_cases h4 : 4 ≤ Nat.card F₀
       · obtain ⟨hQ₀, hZ₀⟩ := l2fld_isQuasisimple_psl2 h4
-        have hCq : CFSG.Open.IsQuasisimple ↥(fixSub β) := isQuasisimple_open_of_mulEquiv ψ0 hQ₀
+        have hCq : CFSG.Open.IsQuasisimple ↥(fixSub β) := Open.IsQuasisimple.of_mulEquiv ψ0 hQ₀
         have hI' : GLAPComponent 3 (fixSub β) I := hI
         have hIC : I = fixSub β :=
           eq_of_isSubnormal_of_quasisimple hCq hI'.2.1 (glaPComponent_perfect hI')
-            (glaPComponent_ne_bot hI')
+            (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hI')
         subst hIC
-        have hZC : Subgroup.center ↥(fixSub β) = ⊥ := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Ns.center_eq_bot_of_mulEquiv' ψ0 hZ₀
+        have hZC : Subgroup.center ↥(fixSub β) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv ψ0 hZ₀
         have hOC : GLAPPrimeCore 3 ↥(fixSub β) = ⊥ :=
           glaPPrimeCore_eq_bot_of_quasisimple hCq
             (fun z hz => by rw [hZC, Subgroup.mem_bot] at hz; rw [hz, one_pow])
-            (by rw [Nat.card_congr ψ0.toEquiv]; exact l2fld_three_dvd_card_psl2)
+            (by rw [Nat.card_congr ψ0.toEquiv]; exact Quasithin.F134.three_dvd_card_statedProj_statedSL_two)
         have hL34 : IsLThreeFour (StatedProj (StatedSL 2 F₀)) :=
-          IsLThreeFour.of_mulEquiv (((barEquivOfCore hOC).symm).trans ψ0) hI34
+          I28_8.isLThreeFour_of_equiv (((barEquivOfCore hOC).symm).trans ψ0) hI34
         have h20160 := card_eq_of_isLThreeFour hL34
         have hK2 : Nat.card K = 2 ^ q.exponent := by rw [hK, hp2]
         obtain ⟨g, hg⟩ : ∃ g : ℕ, Nat.card F₀ = 2 ^ g := by

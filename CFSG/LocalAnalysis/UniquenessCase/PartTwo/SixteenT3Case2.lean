@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclCard
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SixteenOrd
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -100,7 +101,7 @@ theorem s16t_false_of_two_conj (D : Data G) {V₀ V L K₀ : Subgroup G} {hV : I
       · rfl
     subst hp7
     have hdvd : Nat.card ↥Y₁ ∣ Nat.card ↥(lBar V₀ V hV L) := Subgroup.card_dvd_of_le hle₁
-    rw [hcard Y₁ hm₁, s16c167_card_isElemAbelianOfRank hL] at hdvd
+    rw [hcard Y₁ hm₁, s1614e3_card_ieor hL] at hdvd
     have h2 : 2 ∣ 7 ^ r := (by norm_num : 2 ∣ 168).trans hdvd
     have := Nat.prime_two.dvd_of_dvd_pow h2
     omega
@@ -120,12 +121,6 @@ theorem s16t_false_of_two_conj (D : Data G) {V₀ V L K₀ : Subgroup G} {hV : I
     omega
   · have := h.2.2.1
     omega
-
-private theorem s16t_mul_eq_two {r s : ℕ} (hr : 0 < r) (hs : 0 < s) (h : r * s = 2) :
-    (r = 1 ∧ s = 2) ∨ (r = 2 ∧ s = 1) := by
-  have hr2 : r ≤ 2 := by nlinarith
-  have hs2 : s ≤ 2 := by nlinarith
-  interval_cases r <;> interval_cases s <;> omega
 
 theorem s16t_false_of_case153_2 (D : Data G) (h1217 : R1217 D) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D ⊥ V L hV) (h : Case153_2 D ⊥ V hV L) :

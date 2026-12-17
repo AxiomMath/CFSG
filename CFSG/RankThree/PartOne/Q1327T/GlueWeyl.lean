@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.Q1327.QuasiAbs
 public import CFSG.RankThree.PartOne.S12.ReflectionFacts
 public import CFSG.RankThree.PartOne.S13K.Pair134Embed
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem card_sup_zpowers_le (hd : RefFacts.ElemData p E) (x y : E) :
       (⟨q.1.1 * q.2.1, Subgroup.mul_mem_sup q.1.2 q.2.2⟩ :
         ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y))) := by
     rintro ⟨z, hz⟩
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k _ l _ => hd.comm k l) hz
     exact ⟨(⟨u, hu⟩, ⟨w, hw⟩), rfl⟩
   have h1 := Nat.card_le_card_of_surjective _ hsurj

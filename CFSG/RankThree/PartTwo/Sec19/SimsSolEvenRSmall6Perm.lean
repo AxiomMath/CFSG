@@ -58,25 +58,15 @@ theorem presPair_conj (ρ σ : Perm (Fin 6)) (i j : Fin 6) :
   unfold PresPair
   simp only [Perm.mul_apply, Perm.inv_def, Equiv.symm_apply_apply, EmbeddingLike.apply_eq_iff_eq]
 
-private theorem conj_sig1 (π : Perm (Fin 6)) : π⁻¹ * sig1 π * π = sig1 1 :=
+public theorem conj_sig1 (π : Perm (Fin 6)) : π⁻¹ * sig1 π * π = sig1 1 :=
   (eq_conj_iff π (sig1 π) (sig1 1)).1 (sig1_eq π)
 
-private theorem conj_sig2 (π : Perm (Fin 6)) : π⁻¹ * sig2 π * π = sig2 1 :=
+public theorem conj_sig2 (π : Perm (Fin 6)) : π⁻¹ * sig2 π * π = sig2 1 :=
   (eq_conj_iff π (sig2 π) (sig2 1)).1 (sig2_eq π)
 
 private theorem eq_of_conj_eq {π a b : Perm (Fin 6)} (h : π⁻¹ * a * π = b) :
     a = π * b * π⁻¹ :=
   (eq_conj_iff π a b).2 h
-
-private theorem conj_mul_comm {π a b : Perm (Fin 6)} (h : a * b = b * a) :
-    (π⁻¹ * a * π) * (π⁻¹ * b * π) = (π⁻¹ * b * π) * (π⁻¹ * a * π) :=
-  calc (π⁻¹ * a * π) * (π⁻¹ * b * π) = π⁻¹ * (a * b) * π := by group
-    _ = π⁻¹ * (b * a) * π := by rw [h]
-    _ = (π⁻¹ * b * π) * (π⁻¹ * a * π) := by group
-
-private theorem conj_ne_one {π τ : Perm (Fin 6)} (h : τ ≠ 1) : π⁻¹ * τ * π ≠ 1 := fun h' =>
-  h (calc τ = π * (π⁻¹ * τ * π) * π⁻¹ := by group
-    _ = 1 := by rw [h']; group)
 
 private theorem conj_pow_eq_one {π τ : Perm (Fin 6)} {m : ℕ} (h : τ ^ m = 1) :
     (π⁻¹ * τ * π) ^ m = 1 := by
@@ -143,16 +133,16 @@ private theorem fin_inP : ∀ σ : Perm (Fin 6), InP 1 σ → PresPair σ 0 1 �
   rintro σ (rfl | rfl | rfl | rfl) <;> decide +kernel
 
 private theorem cycleType_eq_replicate {σ : Perm (Fin 6)} (hσ : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have h := cycleType_of_pow_prime_eq_one (p := 2) (by rw [pow_two]; exact hσ)
-  have hs : σ.support.card = Multiset.card σ.cycleType * 2 := by
+  have hs : σ.supportFinset.card = Multiset.card σ.cycleType * 2 := by
     rw [← sum_cycleType, h]
     simp
   rw [hs, Nat.mul_div_cancel _ two_pos]
   exact h
 
 private theorem exists_conj_of_card_support {σ τ : Perm (Fin 6)} (hσ : σ * σ = 1)
-    (hτ : τ * τ = 1) (h : σ.support.card = τ.support.card) :
+    (hτ : τ * τ = 1) (h : σ.supportFinset.card = τ.supportFinset.card) :
     ∃ ρ : Perm (Fin 6), ρ⁻¹ * σ * ρ = τ := by
   have hc : IsConj σ τ :=
     isConj_iff_cycleType_eq.2 (by rw [cycleType_eq_replicate hσ, cycleType_eq_replicate hτ, h])
@@ -162,15 +152,15 @@ private theorem exists_conj_of_card_support {σ τ : Perm (Fin 6)} (hσ : σ * �
 private theorem exists_conj_canonical {σ : Perm (Fin 6)} (h2 : σ * σ = 1) (h1 : σ ≠ 1) :
     ∃ ρ : Perm (Fin 6), ρ⁻¹ * σ * ρ = swap 0 1 ∨ ρ⁻¹ * σ * ρ = sig1 1 ∨
       ρ⁻¹ * σ * ρ = sig1 1 * swap 4 5 := by
-  have hle : σ.support.card ≤ 6 := by simpa using Finset.card_le_univ σ.support
-  have hpos : σ.support.card ≠ 0 := fun h => h1 (card_support_eq_zero.1 h)
-  have hev : 2 ∣ σ.support.card := two_dvd_card_support (by rw [pow_two]; exact h2)
+  have hle : σ.supportFinset.card ≤ 6 := by simpa using Finset.card_le_univ σ.supportFinset
+  have hpos : σ.supportFinset.card ≠ 0 := fun h => h1 (card_supportFinset_eq_zero.1 h)
+  have hev : 2 ∣ σ.supportFinset.card := two_dvd_card_supportFinset (by rw [pow_two]; exact h2)
   have hs1 : swap (0 : Fin 6) 1 * swap 0 1 = 1 := swap_mul_self _ _
   have hs2 : sig1 1 * sig1 1 = 1 := by unfold sig1; decide
   have hs3 : sig1 1 * swap 4 5 * (sig1 1 * swap 4 5) = 1 := fin_canonical.1
-  have hc1 : (swap (0 : Fin 6) 1).support.card = 2 := by decide
-  have hc2 : (sig1 1).support.card = 4 := by unfold sig1; decide
-  have hc3 : (sig1 1 * swap 4 5).support.card = 6 := by unfold sig1; decide
+  have hc1 : (swap (0 : Fin 6) 1).supportFinset.card = 2 := by decide
+  have hc2 : (sig1 1).supportFinset.card = 4 := by unfold sig1; decide
+  have hc3 : (sig1 1 * swap 4 5).supportFinset.card = 6 := by unfold sig1; decide
   obtain ⟨k, hk⟩ := hev
   have hk' : k = 1 ∨ k = 2 ∨ k = 3 := by omega
   rcases hk' with rfl | rfl | rfl

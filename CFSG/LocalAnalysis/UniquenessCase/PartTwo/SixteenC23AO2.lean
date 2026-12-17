@@ -25,7 +25,7 @@ theorem c23a_false_of_inCalO2 {M V W W' V₀ : Subgroup G} {n : ℕ} {g : G} (hn
   let C' : Subgroup G := U ⊓ centralizer (conjSubgroup V g : Set G)
   have hmU : E3.mQuot V U ≤ n := by
     have hm : E3.mQuot V U = E3.mQuot V (conjSubgroup M g) :=
-      c23a_o2_mQuot_inf_left V (conjSubgroup M g)
+      WeakClosure81.mQuot_inf_left V (conjSubgroup M g)
     rw [hm]; exact hmUg
   have hmI : E3.mQuot V I ≤ n := by
     have hIV : I ≤ V := hI.1.trans inf_le_left
@@ -34,7 +34,7 @@ theorem c23a_false_of_inCalO2 {M V W W' V₀ : Subgroup G} {n : ℕ} {g : G} (hn
         (i := n) hI (g := 1) (by rw [conjSubgroup_one]; exact hIV)
       simpa [conjSubgroup_one] using h'
     exact hm.le
-  obtain ⟨b, hb_mem, hb_notC⟩ := IsConcreteLE.not_le_iff_exists.1 hIb
+  obtain ⟨b, hb_mem, hb_notC⟩ := not_le_iff_exists_mem_notMem.1 hIb
   obtain ⟨⟨hbVg, hbM⟩, hbCI⟩ := Subgroup.mem_inf.1 hb_mem
   have hb2 : b ^ 2 = 1 := hP'.elem.2 b hbVg
   have hbV : ¬ V ≤ centralizer ({b} : Set G) := c23a_o2_not_le_centralizer_singleton hb_notC
@@ -50,7 +50,7 @@ theorem c23a_false_of_inCalO2 {M V W W' V₀ : Subgroup G} {n : ℕ} {g : G} (hn
     c23a_step12 (M := M) (V := V) (W := W) (W' := W') (U := U)
       (D₀ := V ⊓ conjSubgroup V g) (I := I) (b := b) hn hP inf_le_left hI.1
       hbM hb2 hbV hIb' hmI hmU hcomm hD
-  obtain ⟨a, ha_mem, ha_notC⟩ := IsConcreteLE.not_le_iff_exists.1 hI'a
+  obtain ⟨a, ha_mem, ha_notC⟩ := not_le_iff_exists_mem_notMem.1 hI'a
   obtain ⟨haU, haCI'⟩ := Subgroup.mem_inf.1 ha_mem
   have haV : a ∈ V := (Subgroup.mem_inf.1 haU).1
   have haM : a ∈ conjSubgroup M g := (Subgroup.mem_inf.1 haU).2
@@ -69,7 +69,7 @@ theorem c23a_false_of_inCalO2 {M V W W' V₀ : Subgroup G} {n : ℕ} {g : G} (hn
     exact hm.le
   have hmB' : E3.mQuot (conjSubgroup V g) B ≤ n := by
     have hm : E3.mQuot (conjSubgroup V g) B = E3.mQuot (conjSubgroup V g) M :=
-      c23a_o2_mQuot_inf_left (conjSubgroup V g) M
+      WeakClosure81.mQuot_inf_left (conjSubgroup V g) M
     rw [hm]; exact hmB
   have hcomm' : ∀ u ∈ B, u * a * u⁻¹ * a⁻¹ ∈ conjSubgroup V g ⊓ V := by
     intro u hu
@@ -176,14 +176,14 @@ theorem c23a_false_of_inCalO2 {M V W W' V₀ : Subgroup G} {n : ℕ} {g : G} (hn
     intro y hy c hc
     exact hP.elem.comm (Subgroup.mem_inf.1 (hYU hy)).1 (hC'leV hc)
   have hrksup : rk ↥(Y ⊔ C') = rk ↥Y + rk ↥C' :=
-    c23a_o2_rk_sup_of_comm hcommYC' hYinfC'
+    rk_sup_of_comm hcommYC' hYinfC'
   have hleU : Y ⊔ C' ≤ U := sup_le hYU inf_le_left
   have hrkle : rk ↥(Y ⊔ C') ≤ rk ↥U := rk_mono hleU
   have hrkC : 3 ≤ rk ↥U - rk ↥C' := by omega
   have hQuot : E3.mQuot U C' = rk ↥U - rk ↥C' :=
     c23a_o2_mQuot_eq_rk_sub (V := U) (U := C') inf_le_left
   have hQuot' : E3.mQuot U (centralizer (conjSubgroup V g : Set G)) = E3.mQuot U C' :=
-    (c23a_o2_mQuot_inf_left U (centralizer (conjSubgroup V g : Set G))).symm
+    (WeakClosure81.mQuot_inf_left U (centralizer (conjSubgroup V g : Set G))).symm
   have hge3 : 3 ≤ E3.mQuot U (centralizer (conjSubgroup V g : Set G)) := by
     rw [hQuot', hQuot]
     exact hrkC

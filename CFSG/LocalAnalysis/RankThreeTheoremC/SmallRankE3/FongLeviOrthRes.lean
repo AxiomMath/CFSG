@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviBlocksGen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviSL4
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOMBlocks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

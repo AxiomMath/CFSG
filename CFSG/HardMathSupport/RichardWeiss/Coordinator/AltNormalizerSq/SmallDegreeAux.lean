@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Thre
 public import CFSG.GH74.KGroups.A6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Invol
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -96,13 +97,5 @@ theorem alt6_orderOf_eq_three (g : alternatingGroup (Fin 6)) (hg : g ≠ 1) {k :
   have := Nat.le_of_dvd (by norm_num) this
   have : 3 ^ 2 ≤ 3 ^ j := Nat.pow_le_pow_right (by norm_num) hj2
   omega
-
-theorem card_mulAut_eq_of_equiv {H K : Type*} [Group H] [Group K] (e : H ≃* K) :
-    Nat.card (MulAut H) = Nat.card (MulAut K) :=
-  Nat.card_congr
-    { toFun := fun σ => (e.symm.trans σ).trans e
-      invFun := fun τ => (e.trans τ).trans e.symm
-      left_inv := fun σ => by ext x; simp
-      right_inv := fun τ => by ext x; simp }
 
 end CFSG.HardMathSupport.RichardWeiss.Coordinator

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77Setup
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionGen
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -144,9 +145,6 @@ section ElemGen
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_of_le {E H : Subgroup G} (hE : IsElemAbelian 2 E) (hle : H ≤ E) :
-    IsElemAbelian 2 H := CFSG.Open.IsElemAbelian.mono hE hle
-
 end ElemGen
 
 
@@ -181,7 +179,7 @@ theorem decomp_of_mul_self (F : Facts A) (d : Datum A) {x : G} (hxP : x ∈ d.P)
     (hxA : x ∈ A ⊔ centralizer (A : Set G)) (hx2 : x * x = 1) :
     ∃ v ∈ d.V, ∃ r ∈ d.P ⊓ centralizer (A : Set G), x = v * r ∧ v * v = 1 ∧ r * r = 1 := by
   obtain ⟨a, ha, k, hk, rfl⟩ :=
-    mem_sup_of_commute (fun a ha k hk => mem_centralizer_iff.mp hk a ha) hxA
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha k hk => mem_centralizer_iff.mp hk a ha) hxA
   have hak : a * k = k * a := mem_centralizer_iff.mp hk a ha
   have haa : a * a * (k * k) = 1 := by
     calc a * a * (k * k) = a * (a * k) * k := by group

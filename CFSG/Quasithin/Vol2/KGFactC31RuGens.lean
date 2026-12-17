@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31ArrChain
 public import CFSG.Quasithin.Vol2.KGFactC31BadScan
 public import CFSG.Sporadic.Schreier.RuCentralizer
 public import CFSG.Sporadic.Schreier.RuConj
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -18,20 +19,16 @@ open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certifi
 
 @[expose] noncomputable def wG (w : List ℤ) : Equiv.Perm (Fin 4060) := evalSigned g6G w
 
-theorem ruNs0_mem' : ruNs0 ∈ ruP := ruP.mul_mem (ruP.mul_mem ruH_mem ruN0_mem) (ruP.inv_mem ruH_mem)
-
-theorem ruNs1_mem' : ruNs1 ∈ ruP := ruP.mul_mem (ruP.mul_mem ruH_mem ruN1_mem) (ruP.inv_mem ruH_mem)
-
 theorem g6G_mem : ∀ g ∈ g6G, g ∈ ruP := by
   intro g hg
   simp only [g6G, List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact ruA0_mem
-  · exact ruA1_mem
+  · exact EvenSporadicStandard.Induction.TMemRu.tmA0_mem
+  · exact EvenSporadicStandard.Induction.TMemRu.tmA1_mem
   · exact ruC0_mem
   · exact ruC1_mem
-  · exact ruNs0_mem'
-  · exact ruNs1_mem'
+  · exact CFSG.Sporadic.RuSchreier.ruNs0_mem
+  · exact CFSG.Sporadic.RuSchreier.ruNs1_mem
 
 theorem wG_mem (w : List ℤ) : wG w ∈ ruP := evalSigned_mem g6G_mem w
 
@@ -59,7 +56,7 @@ theorem rep_g6I :
     rw [g6IA, getElem!_pos (g6A.map ruInv) h (by simpa [g6A] using hh), Array.getElem_map,
       getElem!_pos g6A h (by simpa [g6A] using hh)]
   rw [e]
-  exact rep_invCand_of_rep (rep_g6 h hh)
+  exact ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (rep_g6 h hh)
 
 theorem rep_wA {w : List ℤ} (hw : lettersOK 6 w = true) :
     Rep 4060 (wA w) (wG w) :=
@@ -67,7 +64,7 @@ theorem rep_wA {w : List ℤ} (hw : lettersOK 6 w = true) :
 
 theorem rep_ruInv' {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
     Rep 4060 (ruInv t) g⁻¹ :=
-  rep_invCand_of_rep ht
+  ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand ht
 
 theorem evalSigned_mem_of_letters {G : Type*} [Group G] {H : Subgroup G} {gens : List G} :
     ∀ {w : List ℤ}, (∀ l ∈ w, gens.getD (l.natAbs - 1) 1 ∈ H) → evalSigned gens w ∈ H
@@ -127,8 +124,8 @@ theorem evalSigned_ab_mem (w : List ℤ) : evalSigned [ruA0, ruA1] w ∈ ruP :=
   evalSigned_mem (fun g hg => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl
-    · exact ruA0_mem
-    · exact ruA1_mem) w
+    · exact EvenSporadicStandard.Induction.TMemRu.tmA0_mem
+    · exact EvenSporadicStandard.Induction.TMemRu.tmA1_mem) w
 
 theorem rep_conjA {h t : Array ℕ} {hg tg : Equiv.Perm (Fin 4060)} (hh : Rep 4060 h hg)
     (ht : Rep 4060 t tg) : Rep 4060 (conjA h t) (hg * tg * hg⁻¹) :=
@@ -155,7 +152,7 @@ theorem isInvA_self_iff {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 40
 
 theorem length_fixedList_eq {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
     (fixedList 4060 t).length = (fixSet g).ncard := by
-  rw [← ncard_finSet (pointList_fixedList t), finSet_fixedList ht]
+  rw [← EvenSmallLie.UnitarySix.ncard_finSet (pointList_fixedList t), finSet_fixedList ht]
 
 theorem ebasis_of_ebasisA {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {bs : List (Array ℕ)}
     (hbs : List.Forall₂ (Rep 4060) bs (List.ofFn v)) (h : ebasisA bs = true) : EBasis v := by
@@ -163,7 +160,7 @@ theorem ebasis_of_ebasisA {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {bs : 
   simp only [ebasisA, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨hsq, hcomm⟩, hne⟩ := h
   have hrep : ∀ i : Fin k, ∃ b ∈ bs, Rep 4060 b (v i) := fun i =>
-    KGC31.exists_left_of_forall₂ hbs (List.mem_ofFn.mpr ⟨i, rfl⟩)
+    exists_mem_of_forall₂ hbs (List.mem_ofFn.mpr ⟨i, rfl⟩)
   refine ⟨fun i => ?_, fun i j => ?_, fun c hc => ?_⟩
   · obtain ⟨b, hb, hbi⟩ := hrep i
     have h1 := Rep.unique (rep_inv_of_isInvA hbi (hsq b hb)) hbi
@@ -191,10 +188,10 @@ theorem centA_iff {bs : List (Array ℕ)} {gs : List (Equiv.Perm (Fin 4060))}
   rw [centA, List.all_eq_true]
   constructor
   · intro h b hb
-    obtain ⟨t, ht, htb⟩ := KGC31.exists_left_of_forall₂ hbs hb
+    obtain ⟨t, ht, htb⟩ := exists_mem_of_forall₂ hbs hb
     exact (commA_iff hc htb).mp (h t ht)
   · intro h t ht
-    obtain ⟨b, hb, htb⟩ := KGC31.exists_right_of_forall₂ hbs ht
+    obtain ⟨b, hb, htb⟩ := exists_of_forall₂ hbs ht
     exact (commA_iff hc htb).mpr (h b hb)
 
 theorem rep_pA {t : Array ℕ} {g : Equiv.Perm (Fin 4060)} (ht : Rep 4060 t g) :
@@ -236,10 +233,10 @@ theorem normsA_iff {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {sp : List (A
   rw [normsA, List.all_eq_true]
   constructor
   · intro h b hb
-    obtain ⟨u, hu, hub⟩ := KGC31.exists_left_of_forall₂ hbs hb
+    obtain ⟨u, hu, hub⟩ := exists_mem_of_forall₂ hbs hb
     exact (inA_spanA_iff hbv (rep_cjA ht hti hub)).mp (h u hu)
   · intro h u hu
-    obtain ⟨b, hb, hub⟩ := KGC31.exists_right_of_forall₂ hbs hu
+    obtain ⟨b, hb, hub⟩ := exists_of_forall₂ hbs hu
     exact (inA_spanA_iff hbv (rep_cjA ht hti hub)).mpr (h b hb)
 
 theorem normPre_of {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {bs : List (Array ℕ)}
@@ -260,7 +257,7 @@ theorem normPre_of {k : ℕ} {v : Fin k → Equiv.Perm (Fin 4060)} {bs : List (A
   rw [List.any_eq_true]
   obtain ⟨u, hu, hue⟩ := h1
   refine ⟨u, hu, ?_⟩
-  obtain ⟨gb, -, hgb⟩ := KGC31.exists_right_of_forall₂ hbs hb
+  obtain ⟨gb, -, hgb⟩ := exists_of_forall₂ hbs hb
   obtain ⟨m, -, rfl⟩ := List.mem_map.mp hu
   have hrm := rep_maskA v bs hbs m
   have hcj := rep_cjA hc (rep_ruInv' hc) hgb

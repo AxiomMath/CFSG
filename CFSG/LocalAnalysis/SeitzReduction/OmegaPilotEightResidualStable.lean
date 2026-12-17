@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualGeneric
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightEndSign
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourHabel
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -103,12 +105,6 @@ theorem eq_conj_of_smul_plusCX_of_fp_eq_one (hf : 1 ≤ f) (hK : Nat.card K = 2 
   rw [plusImageFieldPart_conj_mul_fieldAutHom] at hfp
   exact ⟨x, by rw [hfp, map_one, mul_one]⟩
 
-theorem mul_conj_mul_inv {P : Type*} [Group P] (γ : MulAut P) (x : P) :
-    γ * MulAut.conj x * γ⁻¹ = MulAut.conj (γ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
 end Four
 
 section Stable
@@ -191,7 +187,7 @@ theorem fusionStableIn_plusFour (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) :
       rw [e1, map_mul, map_inv, ← hfpT _ hhβ', ← hfpT _ hβ', h1, mul_inv_cancel]
     obtain ⟨x, hx⟩ := eq_conj_of_smul_plusCX_of_fp_eq_one hf hK hcE hcX hcfp
     have hkey : γ * h * γ⁻¹ * β * (γ * h * γ⁻¹)⁻¹ = MulAut.conj (γ x) * β := by
-      rw [← mul_conj_mul_inv, ← hx]
+      rw [← Fischer.mul_conj_mul_inv, ← hx]
       group
     have hm : MulAut.conj (γ x) * β ∈ E := mul_mem (conj_mem_plusImage _) hβ
     rw [hkey, hfpT _ hm, hfpT _ hβ]

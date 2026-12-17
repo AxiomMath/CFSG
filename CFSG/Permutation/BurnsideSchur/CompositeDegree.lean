@@ -25,7 +25,7 @@ private theorem prime_dvd_ncard_nsmul_eq [IsPreprimitive G C] {p : ℕ} (hp : p.
   have hYp : AddSubgroup.closure Y ≤ (nsmulAddMonoidHom p : C →+ C).range := by
     refine (AddSubgroup.closure_le _).2 fun y hy => ?_
     obtain ⟨x, -, rfl⟩ : {x ∈ S | p • x = y}.Nonempty := by
-      refine Set.nonempty_iff_ne_empty.2 fun h => hy ?_
+      refine Set.ne_empty_iff_nonempty.1 fun h => hy ?_
       rw [coeff_ofSet_pow_char, h, Set.ncard_empty, Nat.cast_zero]
     exact ⟨x, rfl⟩
   have hrange : (nsmulAddMonoidHom p : C →+ C).range ≠ ⊤ := by
@@ -66,7 +66,7 @@ theorem isMultiplyPretransitive_of_not_prime [IsAddCyclic C] [IsPreprimitive G C
     exact hp.ne_one (addOrderOf_zero (G := C) ▸ hx).symm
   set T := suborbit G x
   have hout : (T \ E).Nonempty := by
-    refine Set.nonempty_iff_ne_empty.2 fun h => ?_
+    refine Set.ne_empty_iff_nonempty.1 fun h => ?_
     rw [Set.sdiff_eq_empty] at h
     rcases ((isStable_suborbit x).closure hG).eq_bot_or_eq_top hG with h' | h'
     · exact hx0 (by simpa [h'] using AddSubgroup.subset_closure (mem_suborbit_self (G := G) x))

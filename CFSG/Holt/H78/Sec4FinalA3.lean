@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Sec4FinalA2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -107,16 +108,6 @@ section F2
 
 variable {G : Type} [Group G] [Finite G] {Ω : Type} [Fintype Ω] [DecidableEq Ω] [MulAction G Ω]
   [FaithfulSMul G Ω] {α β : Ω} {v : G} (C : FinConfig G Ω α β v)
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem eq_one_of_pow_two_pow_of_pow_odd {H : Type*} [Group H] {y : H} {j m : ℕ}
-    (h1 : y ^ 2 ^ j = 1) (hm : Odd m) (h2 : y ^ m = 1) : y = 1 := by
-  obtain ⟨e, -, he⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  have h3 : 2 ^ e ∣ m := he ▸ orderOf_dvd_of_pow_eq_one h2
-  rcases e with _ | e
-  · rwa [pow_zero, orderOf_eq_one_iff] at he
-  · exact absurd (hm.of_dvd_nat h3) (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two,
-      by omega⟩))
 
 omit [FaithfulSMul G Ω] in
 theorem odd_orderOf_of_psi_eq_one (hS : Sec4Setting G Ω) {g : G}

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSFusion
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +90,7 @@ theorem le_pCoreOf_of_stabE {K A E : Subgroup G} (hEK : ∀ k ∈ K, ∀ e ∈ E
         exact mul_right_cancel h3
       obtain ⟨j, hj⟩ := hE2 ⟨z, hzE⟩
       have hz2 : z ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-      have hz1 : z = 1 := eq_one_of_pow_odd hm hzm hz2
+      have hz1 : z = 1 := eq_one_of_odd_of_two hm hzm hz2
       have : u * p * u⁻¹ = p := by
         have h4 : u * p * u⁻¹ * p⁻¹ = 1 := by rw [← hz]; exact hz1
         exact mul_inv_eq_one.1 h4
@@ -96,7 +99,7 @@ theorem le_pCoreOf_of_stabE {K A E : Subgroup G} (hEK : ∀ k ∈ K, ∀ e ∈ E
     have huK : u ∈ K := huS.1
     have huP : u ∈ P := hcons u huK hcomm
     obtain ⟨j, hj⟩ := exists_two_pow_of_mem_pCoreOf K huP
-    exact eq_one_of_pow_odd hm hum hj
+    exact eq_one_of_odd_of_two hm hum hj
   have hS2 : IsPGroup 2 S := isPGroup_two_of_forall h2
   have hSP : S ≤ P := le_pCoreOf_of_normalized hSK hnorm hS2
   exact fun a ha => hSP ⟨hAK ha, hA a ha⟩
@@ -499,7 +502,7 @@ theorem normalizer_le_of_commutator_le {E : Subgroup G}
   classical
   set Q := CFSG.Open.pCoreOf 2 M with hQ
   have hQab := C.Q_comm hR
-  have hE2 : IsPGroup 2 E := isPGroup_of_le (isPGroup_pCoreOf' M) hEQ
+  have hE2 : IsPGroup 2 E := S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hEQ
   set C₀ : Subgroup G := Subgroup.centralizer (E : Set G) with hC₀
   set P₀ : Subgroup G := CFSG.Open.pCoreOf 2 C₀ with hP₀
   have hQC₀ : Q ≤ C₀ := fun q hq =>
@@ -540,7 +543,7 @@ theorem normalizer_le_of_commutator_le {E : Subgroup G}
   have hgN : ∀ g ∈ Subgroup.normalizer (E : Set G), g ∈ Subgroup.normalizer (P₀ : Set G) := by
     intro g hg
     have hnorm : ∀ n ∈ Subgroup.normalizer (E : Set G), ∀ k ∈ C₀, n * k * n⁻¹ ∈ C₀ :=
-      fun n hn k hk => centralizer_normalized hn hk
+      fun n hn k hk => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn hk
     rw [Subgroup.mem_normalizer_iff]
     intro p
     refine ⟨fun hp => pCoreOf_normalized_of_normal hnorm hg hp, fun hp => ?_⟩
@@ -557,7 +560,7 @@ theorem normalizer_le_of_commutator_le {E : Subgroup G}
     rw [← C.S.normalizer_Q_eq]
     exact h1
   ·
-    have hP₀2 : IsPGroup 2 P₀ := isPGroup_pCoreOf' C₀
+    have hP₀2 : IsPGroup 2 P₀ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf C₀
     have hQnormP₀ : Q ≤ Subgroup.normalizer (P₀ : Set G) := by
       intro q hq
       rw [Subgroup.mem_normalizer_iff]
@@ -566,11 +569,11 @@ theorem normalizer_le_of_commutator_le {E : Subgroup G}
       have := pCoreOf_normalized C₀ (C₀.inv_mem (hQC₀ hq)) hp
       simpa [mul_assoc] using this
     set H : Subgroup G := P₀ ⊔ Q with hH
-    have hH2 : IsPGroup 2 H := hP₀2.to_sup_of_normal_left' (isPGroup_pCoreOf' M) hQnormP₀
+    have hH2 : IsPGroup 2 H := hP₀2.to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hQnormP₀
     have hHC₀ : H ≤ C₀ := sup_le (pCoreOf_le_self C₀) hQC₀
     have hHMle : H ⊓ M ≤ C.T2 i j := fun h hh => hCET2 ⟨hh.2, hHC₀ hh.1⟩
     have hQH : Q ≠ H := fun heq => hP₀Q (by rw [heq]; exact le_sup_left)
-    obtain ⟨t, htH, htQ, htN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+    obtain ⟨t, htH, htQ, htN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
     have htM : t ∈ M := by
       rw [← C.S.normalizer_Q_eq]
       exact htN
@@ -578,7 +581,7 @@ theorem normalizer_le_of_commutator_le {E : Subgroup G}
       SixSNorm.T2_le_of_mem C hR le_sup_right (hHMle ⟨htH, htM⟩) htQ htH
     have hHT2 : H = C.T2 i j := by
       by_contra hne
-      obtain ⟨h, hhH, hhT, hhN⟩ := exists_mem_normalizer_of_lt hH2 hT2H (Ne.symm hne)
+      obtain ⟨h, hhH, hhT, hhN⟩ := sec11_exists_normalizing_of_lt hH2 hT2H (Ne.symm hne)
       exact hhT (hHMle ⟨hhH, normalizer_T2_le hR hsurj hQ16 hij hhN⟩)
     have hP₀T : P₀ ≤ TOf M x :=
       (le_sup_left.trans hHT2.le).trans (D.T2_le_TOf hR hx hij hπ)

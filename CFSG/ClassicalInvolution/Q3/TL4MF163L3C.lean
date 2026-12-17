@@ -56,7 +56,7 @@ theorem eq_of_inv_aut [Finite K] (h2 : (2 : K) ≠ 0) (hτ : ∀ τ : K ≃+* K,
       rw [hg, map_mul, conjAut_scalar, one_mul]
     rw [hcb] at hb2 ⊢
     rw [← map_mul, ← map_mul] at hb2
-    obtain ⟨κ, hκ⟩ := (conjAut_eq_one_iff (le_refl 3) _).1 hb2
+    obtain ⟨κ, hκ⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3) _).1 hb2
     have hκ' := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K)) hκ
     simp only [Lemma41aL3.coe_blk, GeneralLinearGroup.coe_scalar] at hκ'
     have hκ1 : (κ : K) = 1 := by

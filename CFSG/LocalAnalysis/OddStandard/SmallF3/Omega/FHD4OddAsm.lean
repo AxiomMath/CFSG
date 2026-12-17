@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FHD4OddDef
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,9 +32,9 @@ theorem fh_d4OddCent_of (h11 : FHSimFamO 1 1) (h1m : FHSimFamO 1 (-1))
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hmodel
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have hker' : ψ.ker = Subgroup.center (spinGroup Q₄) :=
-    le_antisymm hker (ModelFacts.ChevAut.center_le_ker_of_surjective hψ hZ)
+    le_antisymm hker (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hψ hZ)
   obtain ⟨e, -⟩ := Q3T.exists_mulEquiv_apply_eq ψ hψ (Q3T.d4Proj 𝔽₃)
     (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).1
     (hker'.trans (spinToStatedProj_quadPlus (by norm_num : 3 ≤ 4)).2.2.symm)
@@ -87,7 +88,7 @@ theorem fh_d4OddCent_of (h11 : FHSimFamO 1 1) (h1m : FHSimFamO 1 (-1))
     · exact hmm a hsim ha2 β'' hβ''odd hβ''fix
   obtain ⟨y, hy⟩ := Q3T.exists_eq_conj_of_smul_statedPointFamily β'' hfam hβ''odd
   have hβ'conj : MulAut.congr e β = MulAut.conj (τ⁻¹ y) := by
-    rw [← inv_mul_conj_mul, ← hy, hβ'', MulAut.conj_apply]
+    rw [← ggOmW6dA_conj_conj, ← hy, hβ'', MulAut.conj_apply]
     group
   rw [Q3NM.mem_innSubgroup_iff]
   refine ⟨e.symm (τ⁻¹ y), (MulAut.congr e).injective ?_⟩

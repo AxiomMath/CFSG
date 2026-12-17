@@ -63,16 +63,16 @@ private theorem mulVec_eq_add_shiftEnd (x : GL (Fin n) K) (u : (Fin n → K)) :
     calc Matrix.toLin' (x : Matrix (Fin n) (Fin n) K) =
         Matrix.toLin' (((x : Matrix (Fin n) (Fin n) K) - 1) + 1) := by rw [h]
       _ = shiftEnd x + 1 := by
-            rw [map_add, shiftEnd, Matrix.toLin'_one]
+            rw [map_add, shiftEnd, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
             rfl
-  rw [← Matrix.toLin'_apply, hx]
+  rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', hx]
   simp [add_comm]
 
 private theorem mem_glStabilizer_of_range_le {U p : Submodule K ((Fin n → K))} (hpU : p ≤ U)
     {x : GL (Fin n) K} (hx : LinearMap.range (shiftEnd x) ≤ p) : x ∈ glStabilizer U := by
   apply mem_glStabilizer_of_map_le
   rintro w ⟨u, hu, rfl⟩
-  rw [Matrix.toLin'_apply, mulVec_eq_add_shiftEnd]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_eq_add_shiftEnd]
   exact U.add_mem hu (hpU (hx ⟨u, rfl⟩))
 
 private theorem finrank_sup_map_toLin'_le_two (g : GL (Fin n) K)
@@ -108,8 +108,8 @@ private theorem shiftEnd_conj (g t : GL (Fin n) K) :
           rw [mul_one, hgg]
       _ = (g : Matrix (Fin n) (Fin n) K) * ((t : Matrix (Fin n) (Fin n) K) - 1) *
           ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by noncomm_ring
-  rw [shiftEnd, shiftEnd, hsub, Matrix.toLin'_mul, Matrix.toLin'_mul]
-  simp only [Module.End.mul_eq_comp, LinearMap.comp_assoc]
+  rw [shiftEnd, shiftEnd, hsub, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
+  simp only [Matrix.toLin'_apply', Module.End.mul_eq_comp, LinearMap.comp_assoc]
 
 private theorem range_shiftEnd_conj_le (g t : GL (Fin n) K) :
     LinearMap.range (shiftEnd (g * t * g⁻¹)) ≤
@@ -128,7 +128,7 @@ private theorem mem_glStabilizer_of_ker_le {U l : Submodule K ((Fin n → K))}
   have hzero : shiftEnd x u = 0 := by
     have := hx (hlU hu)
     rwa [LinearMap.mem_ker] at this
-  rw [Matrix.toLin'_apply, mulVec_eq_add_shiftEnd, hzero, add_zero]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_eq_add_shiftEnd, hzero, add_zero]
   exact hu
 
 theorem exists_invariant_of_common_centre (hn : 3 ≤ n) (T : Subgroup (GL (Fin n) K))
@@ -174,7 +174,7 @@ theorem exists_invariant_of_common_centre (hn : 3 ≤ n) (T : Subgroup (GL (Fin 
       Submodule.map (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K)) U :=
     ⟨u, hu, rfl⟩
   rw [hmap] at hmem
-  simpa only [Matrix.toLin'_apply] using hmem
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
 
 theorem permMatrixHom_conj_apply {m : ℕ} (σ : Equiv.Perm (Fin m))
     (M : Matrix (Fin m) (Fin m) K) (a b : Fin m) :
@@ -245,7 +245,7 @@ theorem exists_invariant_of_common_axis (hn : 3 ≤ n) (T : Subgroup (GL (Fin n)
       Submodule.map (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K)) U :=
     ⟨u, hu, rfl⟩
   rw [hmap] at hmem
-  simpa only [Matrix.toLin'_apply] using hmem
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
 
 end CFSG.LinearAlgebra
 

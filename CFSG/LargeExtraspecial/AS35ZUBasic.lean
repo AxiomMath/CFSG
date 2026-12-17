@@ -113,11 +113,6 @@ theorem isTypeA {d : S.O} (hd : d ∈ S.DbarAsc) :
   exact (S.fiveOne_two h.sixFour h.weak ht htM).1
 
 omit h in
-theorem mul_self {d : S.O} (hd : d ∈ S.DbarAsc) : d * d = 1 := by
-  obtain ⟨t, ht, htM, rfl⟩ := hd
-  exact S.ρ_mul_self_eq_one htM (S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1))
-
-omit h in
 theorem conj_mem {m : S.O} (hm : m ∈ S.Mbar) {d : S.O} (hd : d ∈ S.DbarAsc) :
     m * d * m⁻¹ ∈ S.DbarAsc :=
   S.conj_mem_DbarAsc_L hm hd
@@ -199,7 +194,7 @@ theorem center_inv {u : closure S.DbarAsc} (hu : u ∈ center (closure S.DbarAsc
 theorem not_mem_center {d : closure S.DbarAsc} (hd : d ∈ S.DbarL) :
     d ∉ center (closure S.DbarAsc) := fun hZ =>
   (h.isTypeA hd).2.1 (by
-    rw [h.center_inv hZ (Subtype.ext (mul_self hd))]
+    rw [h.center_inv hZ (Subtype.ext (asc_mul_self_of_mem hd))]
     rfl)
 
 theorem four_L {a b : closure S.DbarAsc} (ha : a ∈ S.DbarL) (hb : b ∈ S.DbarL) :
@@ -210,7 +205,7 @@ theorem four_L {a b : closure S.DbarAsc} (ha : a ∈ S.DbarL) (hb : b ∈ S.Dbar
 
 theorem mem_DG (ψ : closure S.DbarAsc ⧸ center (closure S.DbarAsc) ≃* PG (k + 2))
     {d : closure S.DbarAsc} (hd : d ∈ S.DbarL) : ψ (QuotientGroup.mk d) ∈ DG (k + 2) :=
-  AS35Z.mem_DG_of_le_four h.two_le ψ (fun _ hd => Subtype.ext (mul_self hd))
+  AS35Z.mem_DG_of_le_four h.two_le ψ (fun _ hd => Subtype.ext (asc_mul_self_of_mem hd))
     (fun g _ hd => conj_mem (closure_le g.2) hd) (fun _ ha _ hb => h.four_L ha hb) hd
     (h.not_mem_center hd)
 
@@ -228,7 +223,7 @@ theorem hyp : AS35L.Hyp S.Mbar S.DbarAsc k where
   sub := sub
   conj _ hm _ hd := conj_mem hm hd
   cls := h.cls
-  inv _ hd := mul_self hd
+  inv _ hd := asc_mul_self_of_mem hd
   three _ ha _ hb := h.three ha hb
   psu := h.psu
   core _ hNM hN h2 := S.eq_bot_of_normalized_L hNM hN h2

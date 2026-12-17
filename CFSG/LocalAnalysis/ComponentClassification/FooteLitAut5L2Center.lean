@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5L2Cent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,13 +52,6 @@ variable {F : Type} [Field F] [Finite F] {Y : Type} [Group Y] [Finite Y] (e : Y 
 
 omit [Finite Y] in
 include e in
-theorem conj_injective_l2 : Function.Injective (MulAut.conj : Y →* MulAut Y) := fun y y' h => by
-  have h1 := congrArg (autEquiv e) h
-  rw [autEquiv_conj, autEquiv_conj] at h1
-  exact e.injective (incl_injective F h1)
-
-omit [Finite Y] in
-include e in
 theorem comap_conj_eq (R : Sylow 2 Y) (X : Subgroup (MulAut Y)) (hX : IsPGroup 2 X)
     (hRX : (R : Subgroup Y).map (MulAut.conj : Y →* MulAut Y) ≤ X) :
     X.comap (MulAut.conj : Y →* MulAut Y) = R :=
@@ -72,7 +68,7 @@ theorem normalizes_of_mem (R : Sylow 2 Y) (X : Subgroup (MulAut Y)) (hX : IsPGro
   have h2 : w (e.symm d) ∈ (R : Subgroup Y) := by
     rw [← comap_conj_eq e R X hX hRX]
     show MulAut.conj (w (e.symm d)) ∈ X
-    rw [← mulAut_conj_conj]
+    rw [← Fischer.mul_conj_mul_inv]
     exact mul_mem (mul_mem hw (hRX ⟨_, h1, rfl⟩)) (inv_mem hw)
   refine ⟨e (w (e.symm d)), (mem_sylowMap_iff e R _).mpr h2, ?_⟩
   rw [conj_incl, ← semilinearAction_autEquiv_apply, MulEquiv.apply_symm_apply]
@@ -205,7 +201,7 @@ theorem center_le_l2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
       have hWz : W * incl F z₀ = incl F z₀ * W := by
         calc W * incl F z₀ = W * incl F z₀ * W⁻¹ * W := by group
           _ = incl F z₀ * W := by rw [hd']
-      have hWg := eq_inl_of_right_eq_one hWr
+      have hWg := HSDihedral.Model.eq_inl_of_right hWr
       have hgg : W.left * W.left = Matrix.ProjectiveSpecialLinearGroup.toPGL (e z) := by
         have h1 : (SemidirectProduct.inl (W.left * W.left) : PGammaL2 F) =
             SemidirectProduct.inl (Matrix.ProjectiveSpecialLinearGroup.toPGL (e z)) := by

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -13,46 +16,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggQ2xKDf7_reindex_refl {ι : Type*} (M : CoxeterMatrix ι) :
-    M.reindex (Equiv.refl ι) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
-private lemma ggQ2xKDf7_range_simpleRefl {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    {ι : Type} (h : ι → U) (α : ι → Module.Dual (ZMod 3) U) (s : ι → U ≃ₗ[ZMod 3] U)
-    (hs : ∀ i v, s i v = v - α i v • h i) :
-    Set.range s = {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} := by
-  ext t
-  constructor
-  · rintro ⟨i, rfl⟩
-    exact ⟨i, hs i⟩
-  · rintro ⟨j, hj⟩
-    exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, hs j v]⟩
-
-private lemma ggQ2xKDf7_isReflLin_form {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) :
-    ∃ (v : U) (f : Module.Dual (ZMod 3) U), ∀ x, t x = x - f x • v := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  exact ⟨c, φ, fun x => Module.reflection_apply x hφ⟩
-
-private lemma ggQ2xKDf7_sq_of_isReflLin {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (t : U ≃ₗ[ZMod 3] U) (ht : IsReflLin t) : t ^ 2 = 1 := by
-  obtain ⟨c, φ, hφ, rfl⟩ := ht
-  ext x
-  rw [pow_two, mul_apply_eq_comp]
-  simpa using Module.involutive_reflection hφ x
-
-private lemma ggQ2xKDf7_reflection_ne_one {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
-    (c : U) (f : Module.Dual (ZMod 3) U) (hf : f c = 2) : Module.reflection hf ≠ 1 := by
-  have hc : c ≠ 0 := by
-    intro h0
-    rw [h0, map_zero] at hf
-    exact (by decide : (2 : ZMod 3) ≠ 0) hf.symm
-  intro h1
-  have h2 : Module.reflection hf c = c := by rw [h1]; rfl
-  rw [Module.reflection_apply, hf] at h2
-  have h3 : (2 : ZMod 3) • c = 0 := sub_eq_self.mp h2
-  exact hc ((smul_eq_zero.mp h3).resolve_left (by decide))
 
 private lemma ggQ2xKDf7_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
     (hfin : Finite U) (h : Fin 7 → U) (hb : LinearIndependent (ZMod 3) h)
@@ -84,7 +47,7 @@ private lemma ggQ2xKDf7_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
   have hne : S * (u * s k * u⁻¹) * S⁻¹ ≠ 1 := by
     have hsk1 : s k ≠ 1 := by
       rw [hsk]
-      exact ggQ2xKDf7_reflection_ne_one (h k) (α k) hself
+      exact ggQ2xKDb_reflection_ne_one (h k) (α k) hself
     intro h1
     have h2 : u * s k * u⁻¹ = 1 := by
       have := congrArg (fun x => S⁻¹ * x * S) h1
@@ -93,8 +56,8 @@ private lemma ggQ2xKDf7_conj_mem {U : Type} [AddCommGroup U] [Module (ZMod 3) U]
       have := congrArg (fun x => u⁻¹ * x * u) h2
       simpa [mul_assoc] using this
     exact hsk1 h3
-  exact hclosed _ hSuk (ggQ2xKDf7_sq_of_isReflLin _ hrefl) hne
-    (ggQ2xKDf7_isReflLin_form _ hrefl)
+  exact hclosed _ hSuk (ggQ2xKDb_sq_of_isReflLin _ hrefl) hne
+    (ggQ2xKDb_isReflLin_form _ hrefl)
 
 theorem ggQ2WeylInner_E7 : GGQ2WeylInner 7 (CartanMatrix.E 7) := by
   classical
@@ -126,17 +89,17 @@ theorem ggQ2WeylInner_E7 : GGQ2WeylInner 7 (CartanMatrix.E 7) := by
         refine ⟨⟨5, by norm_num⟩, ⟨by decide, by decide⟩, ?_⟩
         intro y hy
         fin_cases y <;> simp_all [CartanMatrix.E]
-      isWeyl := Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggQ2xKDf7_reindex_refl _).symm⟩))
+      isWeyl := Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))
       isCartan := ggIntCartan_E₇
       pairing := fun i j => by simpa using hα i j }
   have hbas : D'.Basis := by
     change LinearIndependent (ZMod 3) h ∧ Fintype.card (Fin 7) = Module.finrank (ZMod 3) U
     exact ⟨hb, by simp [hfr]⟩
   have hE7 : ∃ e : Fin 7 ≃ D'.ι, D'.coxeter = CoxeterMatrix.E₇.reindex e :=
-    ⟨Equiv.refl _, (ggQ2xKDf7_reindex_refl CoxeterMatrix.E₇).symm⟩
+    ⟨Equiv.refl _, (ggBCDE_reindex_refl CoxeterMatrix.E₇).symm⟩
   have hgen : Set.range D'.simpleRefl =
       {t : U ≃ₗ[ZMod 3] U | ∃ j, ∀ v, t v = v - α j v • h j} :=
-    ggQ2xKDf7_range_simpleRefl h α D'.simpleRefl (fun i v => by
+    ggTrE_range_reflection h α D'.simpleRefl (fun i v => by
       rw [GGQ2Lin.simpleRefl, Module.reflection_apply])
   have hWclos : D'.weyl = Subgroup.closure (Set.range D'.simpleRefl) := by
     rw [GGQ2Lin.weyl, GGQ2Lin.parab, Set.image_univ]

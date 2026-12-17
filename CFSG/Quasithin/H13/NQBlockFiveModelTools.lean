@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,20 +15,6 @@ open Subgroup
 section Simple
 
 variable {S : Type*} [Group S] [Finite S]
-
-theorem index_ne_three_of_isSimpleGroup [IsSimpleGroup S] (hS : 6 < Nat.card S)
-    (B : Subgroup S) : B.index ≠ 3 := by
-  intro h3
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal B.normalCore with h0 | h1
-  · have hinj : Function.Injective (MulAction.toPermHom S (S ⧸ B)) := by
-      rw [← MonoidHom.ker_eq_bot_iff, ← B.normalCore_eq_ker, h0]
-    have hle := Nat.card_le_card_of_injective _ hinj
-    rw [Nat.card_perm, ← index_eq_card, h3] at hle
-    norm_num [Nat.factorial] at hle
-    omega
-  · have hB : B = ⊤ := eq_top_iff.mpr (h1 ▸ B.normalCore_le)
-    rw [hB, index_top] at h3
-    omega
 
 theorem false_of_card_three_sixty [IsSimpleGroup S] (hS : Nat.card S = 360) {B S₂ : Subgroup S}
     {a : ℕ} (hB : Nat.card B = 2 ^ a * 60) (hS₂ : Nat.card S₂ = 8)
@@ -120,35 +108,6 @@ end Kernel
 section Unitary
 
 open CFSG.LinearGroups.UnitaryThreeOverNine CFSG.Assembly.LowTwoRank
-
-theorem card_centralizer_conj {X : Type*} [Group X] (c t : X) :
-    Nat.card (centralizer ({c * t * c⁻¹} : Set X)) = Nat.card (centralizer ({t} : Set X)) := by
-  have h : centralizer ({c * t * c⁻¹} : Set X) =
-      (centralizer ({t} : Set X)).map (MulAut.conj c).toMonoidHom := by
-    ext x
-    rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-      MulAut.conj_symm_apply]
-    constructor
-    · intro hx
-      calc c⁻¹ * x * c * t = c⁻¹ * (x * (c * t * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * t * c⁻¹ * x) * c := by rw [hx]
-        _ = t * (c⁻¹ * x * c) := by group
-    · intro hx
-      calc x * (c * t * c⁻¹) = c * (c⁻¹ * x * c * t) * c⁻¹ := by group
-        _ = c * (t * (c⁻¹ * x * c)) * c⁻¹ := by rw [hx]
-        _ = c * t * c⁻¹ * x := by group
-  rw [h, card_map_of_injective (MulAut.conj c).injective]
-
-theorem card_centralizer_of_orderOf_eq_two {F : Type} [Field F] (hF : Nat.card F = 9)
-    {t : StatedSU 3 3 F} (ht : orderOf t = 2) :
-    Nat.card (centralizer ({t} : Set (StatedSU 3 3 F))) = 96 := by
-  have hU := unitaryFieldData_of_card hF
-  let L₀ : NonisoLine F := ⟨F ∙ ![1, 0, 0], finrank_span_singleton e0_ne_zero,
-    ⟨![1, 0, 0], Submodule.mem_span_singleton_self _, by simp [Fin.sum_univ_three]⟩⟩
-  have h96 := card_centralizer_tauLine (h := hU) (hF := hF) (L₀ := L₀) rfl
-  obtain ⟨c, hc⟩ := isConj_iff.mp (isConj_of_orderOf_eq_two hF ht (tauLine hU hF L₀).2)
-  rw [← hc, card_centralizer_conj] at h96
-  exact h96
 
 end Unitary
 

@@ -20,30 +20,30 @@ theorem y7a_t_mem_Up (_h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : t ∈ y6Up
 theorem y7a_Up_sub (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ x ∈ y6Up A V t, x ∈ A ⊔ C0 ∧ x ∉ A ⊔ V := by
   rintro x ⟨a, ha, -, v, hv, rfl⟩
-  refine ⟨mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (y7a_t_mem_C0 h)))
-    (mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
+  refine ⟨mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (y7a_t_mem_C0 h)))
+    (Subgroup.mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
   intro hx
   exact y7a_t_not_mem_AV h (by
     have ht : t = a⁻¹ * (a * t * v) * v⁻¹ := by group
     rw [ht]
-    exact mul_mem (mul_mem (mem_sup_left (inv_mem ha)) hx) (mem_sup_right (inv_mem hv)))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem ha)) hx) (Subgroup.mem_sup_right (inv_mem hv)))
 
 theorem y7a_Um_sub (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ x ∈ y6Um A V z t, x ∈ A ⊔ C0 ∧ x ∉ A ⊔ V := by
   rintro x ⟨a, ha, -, v, hv, rfl⟩
-  refine ⟨mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right (y7a_t_mem_C0 h)))
-    (mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
+  refine ⟨mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (y7a_t_mem_C0 h)))
+    (Subgroup.mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
   intro hx
   exact y7a_t_not_mem_AV h (by
     have ht : t = a⁻¹ * (a * t * v) * v⁻¹ := by group
     rw [ht]
-    exact mul_mem (mul_mem (mem_sup_left (inv_mem ha)) hx) (mem_sup_right (inv_mem hv)))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem ha)) hx) (Subgroup.mem_sup_right (inv_mem hv)))
 
 theorem y7a_C1_split (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ x ∈ A ⊔ C0, x ∈ A ⊔ V ∨ x ∈ y6Um A V z t ∨ x ∈ y6Up A V t := by
   intro x hx
   rcases y7a_C1_elems h x hx with ⟨a, ha, v, hv, rfl⟩ | ⟨a, ha, v, hv, rfl⟩
-  · exact Or.inl (mul_mem (mem_sup_left ha) (mem_sup_right hv))
+  · exact Or.inl (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hv))
   · have ha' : a ∈ (closure {a₁, b₁, a₂, b₂} : Subgroup G) := by rwa [h.cfg.hA] at ha
     rcases y6q8_sq_cases h.cfg.rel a ha' with h1 | hz
     · exact Or.inr (Or.inr ⟨a, ha, h1, v, hv, rfl⟩)
@@ -62,12 +62,12 @@ theorem y7a_Um_V (_h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
 theorem y7a_U16_V (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     ∀ w ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V}, ∀ v ∈ V, w * v ∈ {w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V} := by
   rintro w ⟨hwC, hwAV⟩ v hv
-  refine ⟨mul_mem hwC (mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
+  refine ⟨mul_mem hwC (Subgroup.mem_sup_right (y7a_V_le_C0 h hv)), ?_⟩
   intro hx
   exact hwAV (by
     have hw : w = (w * v) * v⁻¹ := by group
     rw [hw]
-    exact mul_mem hx (mem_sup_right (inv_mem hv)))
+    exact mul_mem hx (Subgroup.mem_sup_right (inv_mem hv)))
 
 theorem y7a_card_U16 [Finite G] (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
     Nat.card ↥{w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V} = 16 * Nat.card ↥V := by
@@ -107,7 +107,7 @@ theorem y7a_gen_U16 (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
   · rw [Subgroup.closure_le]
     rintro x (hx | hx)
     · exact hx.1
-    · exact mem_sup_right (y7a_V_le_C0 h hx)
+    · exact Subgroup.mem_sup_right (y7a_V_le_C0 h hx)
   · intro x hx
     have hAV_le : A ⊔ V ≤ closure ({w : G | w ∈ A ⊔ C0 ∧ w ∉ A ⊔ V} ∪ (V : Set G)) :=
       sup_le (y7a_A_le_gen h) (fun v hv => Subgroup.subset_closure (Or.inr hv))

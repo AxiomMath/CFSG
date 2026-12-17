@@ -55,26 +55,6 @@ private theorem q2cRigid_arith (q : ℕ) (hq : 5 ≤ q) :
     _ ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) := Nat.mul_le_mul_left _ hprod
     _ = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1) := by rw [Nat.mul_assoc]
 
-private theorem q2cRigid_lieModel_of_projectiveSL {X : Type} [Group X]
-    {n p f : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) (hn : 2 ≤ n)
-    (h22 : ¬ (n = 2 ∧ Nat.card K = 2)) (h23 : ¬ (n = 2 ∧ Nat.card K = 3))
-    (e : X ≃* LinearFlag.projectiveSL n K) :
-    CFSG.Blueprint.LieModel X .PSL n p f := by
-  have h22' : ¬ ((n, p ^ f) = (2, 2)) := by
-    rintro h
-    simp only [Prod.mk.injEq] at h
-    exact h22 ⟨h.1, by rw [hK, h.2]⟩
-  have h23' : ¬ ((n, p ^ f) = (2, 3)) := by
-    rintro h
-    simp only [Prod.mk.injEq] at h
-    exact h23 ⟨h.1, by rw [hK, h.2]⟩
-  have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL n p f :=
-    ⟨hp, hf, hn, h22', h23'⟩
-  refine Or.inl ⟨by decide, ⟨hadm, K, inferInstance, inferInstance, hK, ⟨?_⟩⟩⟩
-  exact e.trans ((LinearCover.projectiveSpecialLinearEquivProjectiveSL n K).symm.trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj n K))
-
 private theorem q2cRigid_projectiveSL_card_gt (K : Type) [Field K] [Finite K] {d : ℕ}
     (hd : 3 ≤ d) (hK5 : 5 ≤ Nat.card K) :
     25920 < Nat.card (LinearFlag.projectiveSL d K) := by
@@ -147,7 +127,7 @@ private theorem q2cRigid_nontrivial_centerQuot {J : Type} [Group J]
   have : IsSimpleGroup R := hsimple
   exact θ.toEquiv.nontrivial
 
-private theorem q2cRigid_three_le_d {J : Type} [Group J] {p d : ℕ} {K : Type} [Field K] [Finite K]
+public theorem q2cRigid_three_le_d {J : Type} [Group J] {p d : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hp2 : p ≠ 2) (hmark : LargeEvenMarking J fun _ _ _ _ _ _ => True)
     (θ : J ⧸ Subgroup.center J ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K))
     (hpd : p ∣ d) : 3 ≤ d := by
@@ -192,7 +172,7 @@ private theorem q2cRigid_not_odd {J : Type} [Group J] {p d : ℕ} {K : Type} [Fi
     exact q2cRigid_projectiveSL_card_gt (K := K) (d := d) hd hK5
   have hE : CFSG.Blueprint.LieModel (LinearFlag.projectiveSL d K) .PSL d
       (ringChar K) (g : ℕ) :=
-    q2cRigid_lieModel_of_projectiveSL (X := LinearFlag.projectiveSL d K) (K := K)
+    kgLangS1ALinTypeDetAux_lieModel_of_projectiveSL (X := LinearFlag.projectiveSL d K) (K := K)
       (n := d) (p := ringChar K) (f := (g : ℕ)) hgprime (Nat.succ_le_of_lt g.pos) hcardK'
       (by omega)
       (fun h => by omega) (fun h => by omega) (MulEquiv.refl _)
@@ -241,18 +221,12 @@ private theorem q2cRigid_not_odd {J : Type} [Group J] {p d : ℕ} {K : Type} [Fi
           (hmod.statedClassicalModel (by decide))
       omega
 
-theorem q2c_three_le_d {J : Type} [Group J] {p d : ℕ} {K : Type} [Field K] [Finite K]
-    (hp : p.Prime) (hp2 : p ≠ 2) (hmark : LargeEvenMarking J fun _ _ _ _ _ _ => True)
-    (θ : J ⧸ Subgroup.center J ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K))
-    (hpd : p ∣ d) : 3 ≤ d :=
-  q2cRigid_three_le_d hp hp2 hmark θ hpd
-
 theorem q2c_card_two_pow {J : Type} [Group J] {p d : ℕ} {K : Type} [Field K] [Finite K]
     (hp : p.Prime) (hp2 : p ≠ 2) (hmark : LargeEvenMarking J fun _ _ _ _ _ _ => True)
     (θ : J ⧸ Subgroup.center J ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K))
     (hpd : p ∣ d) (hpq : p ∣ Nat.card K - 1) :
     3 ≤ d ∧ ∃ m : ℕ, 2 ≤ m ∧ Nat.card K = 2 ^ m := by
-  refine ⟨q2c_three_le_d hp hp2 hmark θ hpd, ?_⟩
+  refine ⟨q2cRigid_three_le_d hp hp2 hmark θ hpd, ?_⟩
   let : Fintype K := Fintype.ofFinite K
   have hK4 : 4 ≤ Nat.card K := TableBSymp.four_le_card_of_dvd hp hp2 hpq
   have hEven : Even (Nat.card K) := by

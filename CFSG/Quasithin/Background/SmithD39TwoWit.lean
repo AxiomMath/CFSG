@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Cent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,23 +99,6 @@ end Transport
 
 section Fields
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h1
-  push_cast at h1
-  exact CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (pow_eq_zero_iff'.mp h1).1
-
-theorem det_eq_one_of_zmod_two {ι : Type} [Fintype ι] [DecidableEq ι] (g : GL ι (ZMod 2)) :
-    (g : Matrix ι ι (ZMod 2)).det = 1 := by
-  rcases (show ∀ c : ZMod 2, c = 0 ∨ c = 1 by decide) (g : Matrix ι ι (ZMod 2)).det with h | h
-  · exfalso
-    have h1 : IsUnit (g : Matrix ι ι (ZMod 2)).det := (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit
-    rw [h] at h1
-    exact not_isUnit_zero h1
-  · exact h
-
 theorem glMap_injective {ι : Type} [Fintype ι] [DecidableEq ι] (K : Type) [Field K] [CharP K 2] :
     Function.Injective (Matrix.GeneralLinearGroup.map (n := ι) (ZMod.castHom (dvd_refl 2) K)) := by
   intro a b hab
@@ -130,7 +114,7 @@ theorem exists_hom_statedSL (d : ℕ) (K : Type) [Field K] [CharP K 2] :
     intro g
     apply Subgroup.subset_closure
     show (f.mapMatrix (g : Matrix (Fin d) (Fin d) (ZMod 2))).det = 1
-    rw [← RingHom.map_det, det_eq_one_of_zmod_two, map_one]
+    rw [← RingHom.map_det, det_GL, map_one]
   refine ⟨(Matrix.GeneralLinearGroup.map f).codRestrict (StatedSL d K) hmem, fun a b hab => ?_⟩
   exact glMap_injective K (congrArg Subtype.val hab)
 
@@ -334,7 +318,7 @@ theorem exists_equiv_of_binaryNaturalSL {d a : ℕ} (h : BinaryNaturalSL L U Z d
       ∃ e : ↥(StatedSL d K) ≃* ↥L,
         (FFModel.nat (StatedSL d K)).RealizesVia L U Z e.toMonoidHom := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   exact ⟨K, inferInstance, inferInstance, hK, MulEquiv.ofBijective π ⟨hinj, hπ.1⟩, hπ⟩
 
 theorem exists_equiv_of_binaryNaturalSp4 {a : ℕ} (h : BinaryNaturalSp4 L U Z a) :
@@ -342,24 +326,24 @@ theorem exists_equiv_of_binaryNaturalSp4 {a : ℕ} (h : BinaryNaturalSp4 L U Z a
       ∃ e : ↥(StatedSp 2 K) ≃* ↥L,
         (FFModel.nat (StatedSp 2 K)).RealizesVia L U Z e.toMonoidHom := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   exact ⟨K, inferInstance, inferInstance, hK, MulEquiv.ofBijective π ⟨hinj, hπ.1⟩, hπ⟩
 
 theorem exists_hom_of_alternatingNatural6 (h : AlternatingNatural L U Z 6) :
     ∃ π : ↥(alternatingGroup (Fin 6)) →* ↥L, Function.Injective π := by
   obtain ⟨π, hπ⟩ := h
-  exact ⟨π, FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ⟩
+  exact ⟨π, FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ⟩
 
 theorem exists_hom_of_a7Four (h : A7Four L U Z) :
     ∃ π : ↥(alternatingGroup (Fin 7)) →* ↥L, Function.Injective π := by
   obtain ⟨α, π, hπ⟩ := h
-  exact ⟨π, FFC.injective_of_faithful_sec (FFC.a7Four_faithful α) hπ⟩
+  exact ⟨π, FFModel.RealizesVia.injective_of_faithful_on (FFC.a7Four_faithful α) hπ⟩
 
 theorem exists_inv_of_binaryNaturalSL {d a : ℕ} (hd : d = 3 ∨ d = 4 ∨ d = 5)
     (h : BinaryNaturalSL L U Z d a) :
     ∃ u ∈ L, ∃ s ∈ L, u ^ 3 = 1 ∧ u ≠ 1 ∧ s ^ 2 = 1 ∧ s * u * s⁻¹ = u⁻¹ := by
   obtain ⟨K, _, _, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL h
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hι⟩ := exists_hom_statedSL d K
   refine exists_inv_of_hom (e.toMonoidHom.comp ι) (e.injective.comp hι) ?_
   rcases hd with rfl | hd
@@ -371,7 +355,7 @@ theorem exists_e9_of_binaryNaturalSL45 {d a : ℕ} (hd : d = 4 ∨ d = 5)
     ∃ u ∈ L, ∃ w ∈ L, u ^ 3 = 1 ∧ w ^ 3 = 1 ∧ u * w = w * u ∧ u ≠ 1 ∧
       w ∉ Subgroup.zpowers u := by
   obtain ⟨K, _, _, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL h
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hι⟩ := exists_hom_statedSL d K
   exact exists_e9_of_hom (e.toMonoidHom.comp ι) (e.injective.comp hι) (exists_e9_GL45 hd)
 
@@ -396,7 +380,7 @@ theorem exists_e9_of_binaryNaturalSL3 {a : ℕ} (ha : Even a) (h : BinaryNatural
 theorem exists_four_of_binaryNaturalSL3 {a : ℕ} (h : BinaryNaturalSL L U Z 3 a) :
     ∃ g ∈ L, g ^ 4 = 1 ∧ ∃ h ∈ L, g ^ 2 * h ≠ h * g ^ 2 := by
   obtain ⟨K, _, _, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL h
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hι⟩ := exists_hom_statedSL 3 K
   exact exists_four_of_hom (e.toMonoidHom.comp ι) (e.injective.comp hι) exists_four_GL3
 
@@ -405,7 +389,7 @@ theorem exists_inv_e9_of_binaryNaturalSp4 {a : ℕ} (h : BinaryNaturalSp4 L U Z 
       ∃ u ∈ L, ∃ w ∈ L, u ^ 3 = 1 ∧ w ^ 3 = 1 ∧ u * w = w * u ∧ u ≠ 1 ∧
         w ∉ Subgroup.zpowers u := by
   obtain ⟨K, _, _, hK, e, -⟩ := exists_equiv_of_binaryNaturalSp4 h
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hι⟩ := exists_hom_statedSp K
   obtain ⟨u, w, s, hinv, he9⟩ := exists_inv_e9_Sp4
   exact ⟨exists_inv_of_hom (e.toMonoidHom.comp ι) (e.injective.comp hι) ⟨u, s, hinv⟩,

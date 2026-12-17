@@ -27,9 +27,6 @@ theorem memB_eq_memN (x : Nat) : ∀ l : List Nat, memB x l = CFSG.KC.NatBuckets
 theorem letQ_eq {α : Sort _} (y : Nat) (k : Nat → α) : letQ y k = k y := by
   cases y <;> rfl
 
-theorem strictL_eq (y : Nat) (k : Nat → List Nat) : strictL y k = k y := by
-  cases y <;> rfl
-
 @[expose] noncomputable def bucketsAcc (l : List Nat) : List (List Nat) → List (List Nat) :=
   List.rec (motive := fun _ => List (List Nat) → List (List Nat)) (fun B => B)
     (fun a _ ih B => letQ (List.length (NBins B a)) fun _ =>
@@ -141,7 +138,7 @@ theorem clAddQ_eq {n w m y : Nat} : ∀ (gs E : List Nat) (k : Nat) (s : StQ), R
         (memB (pcomp n w m y g) E) := by
       change strictL (pcomp n w m y g) (fun z => Bool.rec (motive := fun _ => List Nat)
         (clAdd n w m y gs (E ++ [z])) (clAdd n w m y gs E) (memB z E)) = _
-      rw [strictL_eq]
+      rw [MSyl.strictL_eq]
     have e2 : clAddQ n w m y (g :: gs) s = Bool.rec (motive := fun _ => StQ)
         (clAddQ n w m y gs (pcomp n w m y g :: s.1, NBins s.2.1 (pcomp n w m y g), s.2.2.1,
           pcomp n w m y g :: s.2.2.2)) (clAddQ n w m y gs s) (NBmem s.2.1 (pcomp n w m y g)) := by
@@ -228,9 +225,6 @@ theorem closP_eqQ (n w m I : Nat) (gs : List Nat) (cap : Nat) :
   refine ⟨rfl, bucketsOfS_eq [I] ▸ inv_bucketsOf [I], ?_⟩
   rfl
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem sylowAutP_of {n w m I a ai b bi : Nat} {ds es : List (List Int)} {z zi cap N k : Nat}
     {pT pTi E : List Nat}
     (hpT : exprsV n w m I (slpP n w m I a ai b bi ds) es = pT)
@@ -246,7 +240,7 @@ theorem sylowAutP_of {n w m I a ai b bi : Nat} {ds es : List (List Int)} {z zi c
     (h10 : memB a E = true) (h11 : memB z E = true) (h12 : commAllP n w m z pT = true) :
     sylowAutP n w m I a ai b bi ds es z zi cap N k = true := by
   unfold sylowAutP
-  rw [strictB_eq]
+  rw [KC.C690.gcSB]
   simp only []
   rw [hpT, hpTi, hE, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12]
 

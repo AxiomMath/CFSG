@@ -13,14 +13,6 @@ open CFSG.GH74.M12 (Asc03Hyp)
 
 variable {G : Type*} [Group G]
 
-theorem tab_pow6_of_comm : ∀ q ∈ ascHTabs, tpow q 3 = tid → q ≠ tid →
-    ∀ h ∈ ascHTabs, tmul h q = tmul q h → tpow h 6 = tid :=
-  Certificates.certificate17024.1
-
-theorem tab_cube_cases : ∀ h ∈ ascHTabs, h ∉ qTabs → tpow h 3 ∈ qTabs →
-    tpow h 3 = tid ∨ tpow h 3 = zTab :=
-  Certificates.certificate17024.2
-
 namespace AscModel
 
 variable {w : G} (m : AscModel w)
@@ -34,7 +26,7 @@ theorem pow6_of_comm
   have hq1t : m.tb q ≠ tid := fun e => hq1 ((m.eq_one_iff hq).2 e)
   have hct : tmul (m.tb h) (m.tb q) = tmul (m.tb q) (m.tb h) := by
     rw [← m.tb_mul hh hq, ← m.tb_mul hq hh, hc]
-  have h6 := tab_pow6_of_comm (m.tb q) (m.tb_mem hq) hqt hq1t (m.tb h) (m.tb_mem hh) hct
+  have h6 := CertificateChecks.Batch17024.tab_pow6_of_comm_0 (m.tb q) (m.tb_mem hq) hqt hq1t (m.tb h) (m.tb_mem hh) hct
   exact (m.eq_one_iff (pow_mem hh 6)).2 (by rw [m.tb_pow hh 6]; exact h6)
 
 theorem cube_cases
@@ -44,7 +36,7 @@ theorem cube_cases
   have hQ3' : tpow (m.tb h) 3 ∈ qTabs := by
     have := ((m.mem_ascQ_iff_tb hyp).1 hQ3).2
     rwa [m.tb_pow hh 3] at this
-  have h3 := tab_cube_cases (m.tb h) (m.tb_mem hh) hnQ' hQ3'
+  have h3 := CertificateChecks.Batch17024.tab_cube_cases_1 (m.tb h) (m.tb_mem hh) hnQ' hQ3'
   rcases h3 with e | e
   · left
     exact (m.eq_one_iff (pow_mem hh 3)).2 (by rw [m.tb_pow hh 3]; exact e)

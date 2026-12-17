@@ -16,12 +16,6 @@ namespace OmegaModel
 
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
 
-private theorem toMat_injective {K : Type} :
-    Function.Injective (toMat : (OmI → K) → Matrix (Fin 2) (Fin 2) K) := by
-  intro v v' h
-  have h' := congrArg ofMat h
-  rwa [ofMat_toMat, ofMat_toMat] at h'
-
 private theorem toMat_zero {K : Type} [Zero K] :
     toMat (0 : OmI → K) = (0 : Matrix (Fin 2) (Fin 2) K) := by
   ext i j

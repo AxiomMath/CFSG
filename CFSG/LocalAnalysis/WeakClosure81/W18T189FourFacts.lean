@@ -252,24 +252,6 @@ theorem PGLConfig.not_mem_normalizer_stab (h : PGLConfig Y K U₁ U₂) {c : W}
       (h₁ k ⟨y c, hycU₁⟩).mp hmove
     exact hM2 (by simpa [hkM] using hmat)
 
-omit [Finite W] in
-private theorem pgl_mem_fixSub_zpowers {x : LGL 2 W} {u : W} (hxu : x u = u) :
-    u ∈ fixSub (Subgroup.zpowers x) := by
-  intro z hz
-  let H : Subgroup (LGL 2 W) :=
-    { carrier := {z | z u = u}
-      mul_mem' := fun {p q} hp hq => by
-        have hp' : p u = u := hp
-        have hq' : q u = u := hq
-        change (p * q) u = u
-        rw [mul_apply_eq_comp, hq', hp']
-      one_mem' := rfl
-      inv_mem' := fun {p} hp => by
-        have hp' : p u = u := hp
-        have h := LinearEquiv.symm_apply_apply p u
-        rwa [hp'] at h }
-  exact Subgroup.zpowers_le.2 (show x ∈ H from hxu) hz
-
 theorem PGLConfig.exists_vector (h : PGLConfig Y K U₁ U₂) {A : Subgroup (LGL 2 W)} (hAK : A ≤ K)
     (hA4 : Nat.card A = 4) (hAe : IsElemAbelian 2 A) :
     ∃ (B : Subgroup (LGL 2 W)) (c : W), B ≤ A ∧ mOf A B = 1 ∧ c ≠ 0 ∧ (c ∈ U₁ ∨ c ∈ U₂) ∧

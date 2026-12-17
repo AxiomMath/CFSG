@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.FourPointGaussianColumnsSums
 public import CFSG.CharacterTheory.Wreathed.FourPointOddSectionIndicator
 public import CFSG.CharacterTheory.Wreathed.FourPointGaussianColumnsLocal
 public import CFSG.CharacterTheory.Wreathed.FourPointOrderFour
+import CFSG.Mathlib.LinearAlgebra.Complex.Module
 
 public noncomputable section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinGen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,28 +36,6 @@ theorem isFourSubgroup_map (e : G ≃* H) {U : Subgroup G} (hU : IVK.IsFourSubgr
   exact ⟨IsElementaryAbelian.map e.toMonoidHom,
     by rw [Subgroup.card_map_of_injective e.injective, hU.2]⟩
 
-theorem map_perfect (e : G ≃* H) {I : Subgroup G} (hI : ⁅I, I⁆ = I) :
-    ⁅I.map e.toMonoidHom, I.map e.toMonoidHom⁆ = I.map e.toMonoidHom := by
-  rw [← Subgroup.map_commutator, hI]
-
-theorem map_le_normalizer (e : G ≃* H) {I X : Subgroup G} (h : I ≤ normalizer (X : Set G)) :
-    I.map e.toMonoidHom ≤ normalizer ((X.map e.toMonoidHom : Subgroup H) : Set H) := by
-  rintro _ ⟨g, hg, rfl⟩
-  rw [mem_normalizer_iff]
-  intro y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  have hx := (mem_normalizer_iff.mp (h hg)) x
-  constructor
-  · rintro ⟨x', hx', hxe⟩
-    have : x' = x := e.injective hxe
-    subst this
-    exact ⟨_, hx.mp hx', by simp⟩
-  · rintro ⟨x', hx', hxe⟩
-    have : x' = g * x * g⁻¹ := e.injective (by simpa using hxe)
-    subst this
-    have := hx.mpr hx'
-    exact ⟨x, this, rfl⟩
-
 theorem map_le_centralizer (e : G ≃* H) {I U : Subgroup G} (h : I ≤ centralizer (U : Set G)) :
     I.map e.toMonoidHom ≤ centralizer ((U.map e.toMonoidHom : Subgroup H) : Set H) := by
   rintro _ ⟨g, hg, rfl⟩
@@ -69,7 +48,7 @@ theorem map_le_centralizer (e : G ≃* H) {I U : Subgroup G} (h : I ≤ centrali
 theorem NoPerfLocal.of_equiv (e : G ≃* H) (h : NoPerfLocal H) : NoPerfLocal G := by
   intro p hp hp2 X I hX hX1 hI1 hI hIX
   refine h p hp hp2 (X.map e.toMonoidHom) (I.map e.toMonoidHom)
-    (hX.map e.toMonoidHom) ?_ ?_ (map_perfect e hI) (map_le_normalizer e hIX)
+    (hX.map e.toMonoidHom) ?_ ?_ (commutator_map_mulEquiv_self e hI) (map_le_normalizer e hIX)
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.injective]
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.injective]
 
@@ -77,7 +56,7 @@ theorem NoFourPerf.of_equiv (e : G ≃* H) (h : NoFourPerf H) : NoFourPerf G := 
   intro U Q I hU hQ hQI hI hIU
   exact h (U.map e.toMonoidHom) (Q.map e.toMonoidHom) (I.map e.toMonoidHom)
     (isFourSubgroup_map e hU) (isFourSubgroup_map e hQ) (Subgroup.map_mono hQI)
-    (map_perfect e hI) (map_le_centralizer e hIU)
+    (commutator_map_mulEquiv_self e hI) (map_le_centralizer e hIU)
 
 theorem noPerfLocal_of [Finite G]
     (hrank : ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ E : Subgroup G, CFSG.IsElementaryAbelian p ↥E →
@@ -116,23 +95,12 @@ theorem noFourPerf_of [Finite G]
   rw [hQ1, card_bot] at h4
   omega
 
-theorem conj_injective_of_center' {Y : Type} [Group Y] (h : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [← h, Subgroup.mem_center_iff]
-  intro y
-  have h1 := DFunLike.congr_fun (MonoidHom.mem_ker.mp hg) y
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc y * g = (g * y * g⁻¹) * g := by rw [h1]
-    _ = g * y := by group
-
 theorem noFourPerf_mulAut_of_cyclic {Y : Type} [Group Y] [Finite Y] (hZ : center Y = ⊥)
     (hcyc : IsCyclic (Outer Y))
     (hcent : ∀ y : Y, orderOf y = 2 → Group.IsSolvable ↥(centralizer ({y} : Set Y))) :
     NoFourPerf (MulAut Y) := by
   intro U Q I hU hQ hQI hI hIU
-  have hInj := conj_injective_of_center' hZ
+  have hInj := conj_inj_of_center_bot hZ
   have : (inner Y).Normal := CFSG.ComponentClassification.OuterAutomorphisms.inner_normal Y
   let π : MulAut Y →* Outer Y := QuotientGroup.mk' (inner Y)
   have hcomm : ∀ a b : Outer Y, a * b = b * a := by

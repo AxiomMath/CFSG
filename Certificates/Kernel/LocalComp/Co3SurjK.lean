@@ -1,8 +1,8 @@
 module
 
 public import Certificates.Kernel.LocalComp.Co3SurjChecks
-public import CFSG.Certificates.Kernel.SurjKSound
 public import CFSG.Certificates.Kernel.SurjKSeedSound
+import CFSG.Certificates.Kernel.SurjKWordsProved
 
 public section
 
@@ -17,12 +17,12 @@ open CFSG.Sporadic.Bridge.SurjD.Native CFSG.Sporadic.SmallF2.Native CFSG.EvenSma
 theorem img_eq : vSpec.imgWords = Li.toArray := by
   change vImgWords = _
   unfold vImgWords Li
-  rw [IT.eq, wordsK_sound kIT, Array.toArray_toList]
+  rw [IT.eq, CFSG.KC.SurjK.wordsK_sound_proved kIT, Array.toArray_toList]
 
 theorem surj_eq : vSpec.surjWords = Ls.toArray := by
   change vSurjWords = _
   unfold vSurjWords Ls
-  rw [ST.eq, wordsK_sound kST, List.map_toArray]
+  rw [ST.eq, CFSG.KC.SurjK.wordsK_sound_proved kST, List.map_toArray]
 
 theorem himg (k : Nat) (hk : k < 7) :
     matW 22 (baseF CS.A CS.AI CS.B CS.BI) (Li.getD k []) = lget CS.Ims k := by

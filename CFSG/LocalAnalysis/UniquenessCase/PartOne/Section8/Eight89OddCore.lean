@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBeta
 public import CFSG.GroupTheory.IsCyclicOfLeOfPRankLeOne
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -144,22 +146,6 @@ private theorem k89oc_solvable_of_five_dvd_nonabelian_sections
     exact h5 (h5dvd.trans (hdvd.trans hdvd'))
 
 
-private theorem k89oc_card_Bar2_K
-    {G : Type} [Group G] [Finite G] {D : Data G} {L P : Subgroup G} {ω : G}
-    (hFacts : AllFacts889 D) (hω : Set889 D L P ω) :
-    Nat.card (Bar2 (K889 L ω)) = 1080 := by
-  obtain ⟨-, hZ, hAlt⟩ := (hFacts L P ω hω).alt6
-  have hcard_quot :
-      Nat.card (Bar2 (K889 L ω) ⧸ Subgroup.center (Bar2 (K889 L ω))) = 360 := by
-    obtain ⟨e⟩ := hAlt
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-    norm_num
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center (Bar2 (K889 L ω)))
-  rw [hZ, hcard_quot] at h
-  norm_num at h
-  exact h
-
 private theorem k89oc_five_dvd_card_K
     {G : Type} [Group G] [Finite G] {D : Data G} {L P : Subgroup G} {ω : G}
     (hFacts : AllFacts889 D) (hω : Set889 D L P ω) :
@@ -260,7 +246,7 @@ private theorem k89oc_pRank_five_X_le_one
       Nat.Prime.factorization_pos_of_dvd Nat.prime_five
         (Nat.card_pos (α := ↥(X ⊓ D.M))).ne' h5XM
     have hlt : 1 < 5 ^ (Nat.card ↥(X ⊓ D.M)).factorization 5 :=
-      one_lt_pow' (by norm_num : (1 : ℕ) < 5) hk.ne'
+      one_lt_pow (by norm_num : (1 : ℕ) < 5) hk.ne'
     exact (ne_of_gt hlt) hcard'.symm
   have hS₀_cyc : IsCyclic ↥S₀ :=
     CFSG.isCyclic_of_le_of_pRank_le_one Nat.prime_five (by norm_num) hS₀.isPGroup
@@ -371,7 +357,7 @@ theorem s889_odd_core
     have hJ_normal : (J.subgroupOf Ksub).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right]
       intro x hx
-      exact r889_mem_normalizer_inf (hI_normal (hKX hx)) (Subgroup.le_normalizer hx)
+      exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hI_normal (hKX hx)) (Subgroup.le_normalizer hx)
     let π := QuotientGroup.mk' (CFSG.pCore 2 ↥Ksub)
     let Nbar : Subgroup (Bar2 Ksub) := (J.subgroupOf Ksub).map π
     have hNbar_normal : Nbar.Normal :=
@@ -386,7 +372,7 @@ theorem s889_odd_core
         exact Subgroup.card_dvd_of_le inf_le_left
       exact hI_coprime.coprime_dvd_right (hdvd1.trans hdvd2)
     have hJ_le_O2 : J ≤ pCoreOf 2 Ksub := by
-      rcases GL83.I243.normal_le_center_or_eq_top (Q := Bar2 Ksub) hQ Nbar with hcenter | htop
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple (G := Bar2 Ksub) hQ Nbar with hcenter | htop
       · have hcardN : Nat.card Nbar = 1 := by
           have hdvd : Nat.card Nbar ∣ 3 := by
             rw [← (hFacts L P ω hω).alt6.2.1]

@@ -23,7 +23,7 @@ theorem U3Start.outerNu_mem_T {G : Type} [Group G] [Finite G] {L : Subgroup G} {
   have hHS : T ⊔ zpowers s ≤ S := sup_le hTS (zpowers_le.mpr hs)
   have heq := hTsyl.eq_of_le le_sup_left hH (hS2.to_le hHS)
   rw [← heq]
-  exact mem_sup_right (mem_zpowers s)
+  exact Subgroup.mem_sup_right (mem_zpowers s)
 
 namespace U3C1OuterStage
 
@@ -167,7 +167,7 @@ theorem outerNu_card_le_centralizer (hμV : U₁ ≤ centralizer (V : Set G))
   set C : Subgroup G := U₁ ⊓ centralizer ({c * w * t} : Set G) with hC
   have hmem : ∀ y ∈ szT₁ L T, ∀ r ∈ V, r ^ 2 = y⁻¹ * c * y * c⁻¹ → y * r ∈ C := by
     intro y hy r hr hr2
-    refine mem_inf.mpr ⟨h.sup_le_U₁ (mul_mem (mem_sup_left hy) (mem_sup_right hr)), ?_⟩
+    refine mem_inf.mpr ⟨h.sup_le_U₁ (mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hr)), ?_⟩
     rw [mem_centralizer_singleton_iff]
     exact (h.outerNu_commute_of_sq hμV hlam hc hw hy hr hr2).symm
   have hA₁C : szA₁ (szT₁ L T) ≤ C ⊓ V := by
@@ -178,8 +178,8 @@ theorem outerNu_card_le_centralizer (hμV : U₁ ≤ centralizer (V : Set G))
   have hTCV : szT₁ L T ⊔ V ≤ C ⊔ V := by
     refine sup_le (fun y hy => ?_) le_sup_right
     obtain ⟨r, hr, hr2⟩ := h.outerNu_exists_sq hc hy
-    have := mul_mem (mem_sup_left (hmem y hy r hr hr2) : y * r ∈ C ⊔ V)
-      (mem_sup_right (inv_mem hr) : r⁻¹ ∈ C ⊔ V)
+    have := mul_mem (Subgroup.mem_sup_left (hmem y hy r hr hr2) : y * r ∈ C ⊔ V)
+      (Subgroup.mem_sup_right (inv_mem hr) : r⁻¹ ∈ C ⊔ V)
     rwa [mul_inv_cancel_right] at this
   have hCN : C ≤ normalizer (V : Set G) := fun x hx =>
     h.U_le_normalizer_V (h.U₁_le (mem_inf.mp hx).1)

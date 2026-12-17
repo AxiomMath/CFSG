@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.WeakClosure81.W183TwoNoSectOrthAux1
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinusSmall
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineT
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafInputs
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaMinus
   (finrank_minusSpace_small exists_quadMinus_ne_zero_small nonempty_range_equiv_statedOmega)
 open CFSG.ComponentClassification.CatLeaf
   (LieOrderFormulasInput lieOrderNumerator lieOrderDivisor)
-open CFSG.SeitzReduction.F4Pilot (charP_two_of_natCard_eq_two_pow one_le_of_natCard_eq_two_pow)
+open CFSG.SeitzReduction.F4Pilot (one_le_of_natCard_eq_two_pow)
 
 theorem w183b5_noPsp45Factor_statedOmega_quadPlus (hO : LieOrderFormulasInput) {F : Type}
     [Field F] [Finite F] {k n : ℕ} (hF : Nat.card F = 2 ^ n) (hk : 4 ≤ k) :
@@ -62,7 +64,7 @@ theorem w183b5_noPsp45Factor_statedOmega_quadMinus_two (hO : LieOrderFormulasInp
     (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     NoPsp45Factor ↥(StatedOmega (StatedQuadMinus 2 F b c)) := by
   have hn : 1 ≤ n := one_le_of_natCard_eq_two_pow hF
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   obtain ⟨E, _, _, D, ψ, ρ, -, -, -, -, hcomm, hs, -, hna, hcard, -⟩ :=
     CFSG.RankThree.PartOne.even_minus_four_actual_derived_extraction (quadMinus 2 F b c)
       (nondegenerate_polarBilin_quadMinus_of_finite 2 F hbc)
@@ -102,7 +104,7 @@ theorem w183b5_noPsp45Factor_statedOmega_quadMinus_three (hO : LieOrderFormulasI
     (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     NoPsp45Factor ↥(StatedOmega (StatedQuadMinus 3 F b c)) := by
   have hn : 1 ≤ n := one_le_of_natCard_eq_two_pow hF
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   obtain ⟨E, _, _, D, ψ, ρ, -, -, -, -, hcomm, hs, -, hna, hcard, -⟩ :=
     CFSG.RankThree.PartOne.even_minus_six_actual_derived_extraction (quadMinus 3 F b c)
       (nondegenerate_polarBilin_quadMinus_of_finite 3 F hbc)
@@ -120,7 +122,7 @@ theorem w183b5_noPsp45Factor_statedOmega_quadMinus_three (hO : LieOrderFormulasI
       (2 ^ n) ^ 6 * ((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 + 1) * ((2 ^ n) ^ 4 - 1) := by
     rw [← Nat.card_congr eT.toEquiv, hΩ]
   have hM : Nat.card T * lieOrderDivisor .PSU 4 (2 ^ n) = lieOrderNumerator .PSU 4 (2 ^ n) := by
-    rw [lieOrderDivisor_psu_four_two_pow hn, mul_one, hT']
+    rw [ComponentClassification.CatFC.L4Order.lieOrderDivisor_psu_four hn, mul_one, hT']
     have h4e : Even (4 : ℕ) := by decide
     have h3e : ¬ Even (3 : ℕ) := by decide
     simp [lieOrderNumerator, show Finset.Icc 2 4 = {2, 3, 4} by decide, Finset.prod_insert, h4e,

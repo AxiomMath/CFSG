@@ -1,11 +1,9 @@
 module
 
-public import CFSG.Timmesfeld.Exceptional.DeepQWalk
 public meta import CFSG.Timmesfeld.Exceptional.DeepQData
 public meta import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Timmesfeld.Exceptional.DeepQInputs
 public import Certificates.Certificate8054
-public import Certificates.Certificate8055
 public import Certificates.Certificate8056
 public meta import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.CosetTableShort
@@ -13,20 +11,13 @@ public import CFSG.Certificates.CosetTableWalkC
 public meta import CFSG.Certificates.WordPresentation
 public meta import Mathlib
 public import Mathlib
+import Certificates.Kernel.Misc.Coset.C8055
 
 public section
 
 namespace CFSG.Timmesfeld.Moufang.Deep
 
 open CFSG.Certificates CFSG.CosetTable
-
-theorem checks :
-    (Finite (PG (subsetOf 3 [0, 1]).length relsAB) ∧
-        Nat.card (PG (subsetOf 3 [0, 1]).length relsAB) ≤ 360) ∧
-      (Finite (PG 3 (relsQ ++ [wQC3])) ∧ Nat.card (PG 3 (relsQ ++ [wQC3])) ≤ 1) ∧
-      (∀ r ∈ relsQ, signedProd psi r = 1) ∧ signedProd psi wQC6 = 1 ∧
-      ∀ i j : Fin 360, signedProd psi (w3 i) = signedProd psi (w3 j) → i = j :=
-  Certificates.certificate8054
 
 theorem lift_eq_one_of {m : ℕ} {K : Type*} [Group K] {ws : List (List (Fin m × Bool))}
     (x : Fin m → K) (hx : ∀ r ∈ ws, signedProd x r = 1) :
@@ -78,7 +69,7 @@ theorem mk_mem_subAB {w : List (Fin 3 × Bool)} (hw : ∀ l ∈ w, l.1.val < 2) 
       exact subAB.inv_mem hof
 
 noncomputable def psiHom :
-    PG 3 relsQ →* Equiv.Perm (Fin 162) := pgHom relsQ psi checks.2.2.1
+    PG 3 relsQ →* Equiv.Perm (Fin 162) := pgHom relsQ psi Certificates.certificate8054.2.2.1
 
 noncomputable def pi360 (i : Fin 360) : subAB :=
   ⟨PresentedGroup.mk _ (FreeGroup.mk (w3 i)), mk_mem_subAB fun l hl => by
@@ -94,7 +85,7 @@ theorem w3_zero : w3 0 = [] := rfl
 
 theorem card_subAB_le
     : Finite subAB ∧ Nat.card subAB ≤ 360 := by
-  obtain ⟨hf, hc⟩ := checks.1
+  obtain ⟨hf, hc⟩ := Certificates.certificate8054.1
   obtain ⟨hf', hc'⟩ := card_genSub_le relsQ (subsetOf 3 [0, 1])
   exact ⟨hf', hc'.trans hc⟩
 
@@ -102,12 +93,12 @@ theorem psiHom_injOn
     {g : PG 3 relsQ} (hg : g ∈ subAB) (h1 : psiHom g = 1) : g = 1 := by
   obtain ⟨hfin, hcard⟩ := card_subAB_le
   have hinj : Function.Injective pi360 := fun i j h =>
-    checks.2.2.2.2 i j (by rw [← psiHom_pi360, ← psiHom_pi360, h])
+    Certificates.certificate8054.2.2.2.2 i j (by rw [← psiHom_pi360, ← psiHom_pi360, h])
   have hbij := hinj.bijective_of_nat_card_le (by simpa using hcard)
   obtain ⟨i, hi⟩ := hbij.2 ⟨g, hg⟩
   have hgi : g = (pi360 i : PG 3 relsQ) := by rw [hi]
   rw [hgi, psiHom_pi360] at h1
-  have hi0 : i = 0 := checks.2.2.2.2 i 0 (by rw [h1, w3_zero, signedProd_nil])
+  have hi0 : i = 0 := Certificates.certificate8054.2.2.2.2 i 0 (by rw [h1, w3_zero, signedProd_nil])
   rw [hgi, hi0]
   show PresentedGroup.mk _ (FreeGroup.mk (w3 0)) = 1
   rw [w3_zero]
@@ -117,9 +108,9 @@ theorem mk_wQC6
     :
     PresentedGroup.mk {r : FreeGroup (Fin 3) | r ∈ relsQ.map FreeGroup.mk}
     (FreeGroup.mk wQC6) = 1 := by
-  refine psiHom_injOn walk ?_
+  refine psiHom_injOn CertificateChecks.KernelMiscCoset.C8055.mem ?_
   rw [psiHom, pgHom_mk]
-  exact checks.2.2.2.1
+  exact Certificates.certificate8054.2.2.2.1
 
 theorem signedProd_wQC6
     {K : Type*} [Group K] (x : Fin 3 → K)
@@ -130,7 +121,7 @@ theorem eq_one_of_wQC3
     {K : Type*} [Group K] (x : Fin 3 → K)
     (hx : ∀ r ∈ relsQ, signedProd x r = 1) (h3 : signedProd x wQC3 = 1) (i : Fin 3) :
     x i = 1 := by
-  obtain ⟨hf, hc⟩ := checks.2.1
+  obtain ⟨hf, hc⟩ := Certificates.certificate8054.2.1
   have hx' : ∀ r ∈ relsQ ++ [wQC3], signedProd x r = 1 := by
     intro r hr
     rcases List.mem_append.1 hr with hr | hr

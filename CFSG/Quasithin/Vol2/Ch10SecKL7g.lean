@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKL7d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,9 +25,6 @@ theorem mem_zpowers_pow_of_coprime (x : G) {n : ℕ} (h : n.Coprime (orderOf x))
         rw [zpow_add, zpow_mul x (orderOf x), zpow_natCast, pow_orderOf_eq_one, one_zpow, mul_one]
     _ = x := by rw [← hb, zpow_one]
 
-theorem twoResidual_le (H : Subgroup G) : twoResidual H ≤ H :=
-  iInf₂_le H ⟨le_rfl, Subgroup.le_normalizer, fun x hx => ⟨0, by simpa using hx⟩⟩
-
 theorem mem_twoResidual_of_odd {H : Subgroup G} {x : G} (hx : x ∈ H) (hodd : Odd (orderOf x)) :
     x ∈ twoResidual H := by
   rw [twoResidual, Subgroup.mem_iInf]
@@ -37,15 +36,6 @@ theorem mem_twoResidual_of_odd {H : Subgroup G} {x : G} (hx : x ∈ H) (hodd : O
     Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
   exact (Subgroup.zpowers_le.2 hk) (mem_zpowers_pow_of_coprime x hcop)
 
-theorem mem_map_conj_iff' {g y : G} {N : Subgroup G} :
-    y ∈ N.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ N := by
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hl
-  · intro hy
-    refine ⟨g⁻¹ * y * g, hy, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem conj_mem_twoResidual {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
     {r : G} (hr : r ∈ twoResidual H) : g * r * g⁻¹ ∈ twoResidual H := by
   have hg' : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := inv_mem hg
@@ -56,16 +46,16 @@ theorem conj_mem_twoResidual {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.norma
   have hmem := hr (N.map (MulAut.conj g⁻¹).toMonoidHom)
   rw [Subgroup.mem_iInf] at hmem
   have hr' := hmem ⟨?_, ?_, ?_⟩
-  · rw [mem_map_conj_iff', inv_inv] at hr'
+  · rw [mem_conj, inv_inv] at hr'
     exact hr'
   · intro y hy
-    rw [mem_map_conj_iff', inv_inv] at hy
+    rw [mem_conj, inv_inv] at hy
     have := (Subgroup.mem_normalizer_iff.1 hg' _).1 (hNH hy)
     simpa [mul_assoc] using this
   · intro h hh
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    rw [mem_map_conj_iff', mem_map_conj_iff', inv_inv]
+    rw [mem_conj, mem_conj, inv_inv]
     have hgh : g * h * g⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 hg h).1 hh
     rw [Subgroup.mem_normalizer_iff.1 (hHN hgh) (g * y * g⁻¹)]
     constructor <;> intro hm <;> simpa [mul_assoc] using hm
@@ -73,7 +63,7 @@ theorem conj_mem_twoResidual {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.norma
     have hgx : g * x * g⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.1 hg x).1 hx
     obtain ⟨k, hk⟩ := hN _ hgx
     refine ⟨k, ?_⟩
-    rw [mem_map_conj_iff', inv_inv]
+    rw [mem_conj, inv_inv]
     rw [conj_pow] at hk
     exact hk
 
@@ -129,10 +119,6 @@ theorem fixV_conj (g x : MulAut W) :
 theorem rkIdx_fixV_inv (x : MulAut W) :
     rkIdx (fixV (Subgroup.zpowers x⁻¹)) = rkIdx (fixV (Subgroup.zpowers x)) := by
   rw [Subgroup.zpowers_inv]
-
-theorem rkIdx_fixV_conj (g x : MulAut W) :
-    rkIdx (fixV (Subgroup.zpowers (g * x * g⁻¹))) = rkIdx (fixV (Subgroup.zpowers x)) := by
-  rw [fixV_conj, rkIdx, rkIdx, MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
 
 section Card24
 

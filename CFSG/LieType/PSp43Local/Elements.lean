@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.PSp43Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -145,11 +147,6 @@ private theorem eq_zero_of_two_mul_mul_eq_zero (l m : ZMod 3) (hl : l * l = 1)
   revert l m hl h
   decide
 
-private theorem eq_one_or_eq_neg_one_of_sq_eq_one (l : ZMod 3) (hl : l * l = 1) :
-    l = 1 ∨ l = -1 := by
-  revert l hl
-  decide
-
 private theorem neg_one_fin_two :
     (!![-1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) (ZMod 3)) = -1 := by
   rw [show (1 : Matrix (Fin 2) (Fin 2) (ZMod 3)) = !![1, 0; 0, 1] from Matrix.one_fin_two]
@@ -239,7 +236,7 @@ private theorem eq_or_eq_neg_uMat_of_commute_of_symplectic
   rw [hC, hAl, hDl] at hsymp
   obtain ⟨hl, hm⟩ := square_eq_one_and_eq_zero_of_symplectic B l m hsymp
   have hBt : Bᵀ = B := transpose_eq_of_symplectic B l m hl hm hsymp
-  rcases eq_one_or_eq_neg_one_of_sq_eq_one l hl with rfl | rfl
+  rcases zmod_sq_eq_one l hl with rfl | rfl
   · refine ⟨(B 0 0, B 0 1, B 1 1), Or.inl ?_⟩
     rw [uMat, hAl, hDl, hC, hm, symM_triple_eq_of_transpose_eq B hBt, ← Matrix.one_fin_two]
   · refine ⟨(-(B 0 0), -(B 0 1), -(B 1 1)), Or.inr ?_⟩
@@ -259,7 +256,7 @@ private theorem eq_or_eq_neg_of_mk_eq {x y : GL (Fin 2 ⊕ Fin 2) (ZMod 3)}
     calc
       y = x * (x⁻¹ * y) := by group
       _ = x * Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c := by rw [hc]
-  rcases units_zmod_three c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · left
     rw [map_one, mul_one] at hyx
     exact hyx.symm

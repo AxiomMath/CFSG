@@ -21,12 +21,6 @@ theorem isConj_of_mem_ESet {t : G} (ht : t ∈ S.ESet) : IsConj S.z t := by
   obtain ⟨h, rfl, -⟩ := ht
   exact isConj_iff.mpr ⟨h, rfl⟩
 
-omit [Finite G] in
-theorem mul_self_of_isConj {x : G} (hx : IsConj S.z x) : x * x = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp hx
-  rw [show c * S.z * c⁻¹ * (c * S.z * c⁻¹) = c * (S.z * S.z) * c⁻¹ by group, S.z_mul_z]
-  group
-
 theorem mem_zConj_of_mem_ESet {t h : G} (ht : t ∈ S.ESet) (hh : h * S.z * h⁻¹ = t) :
     t ∈ S.zConj (S.HAt h) :=
   hh ▸ S.mem_zConj_of_ncard_eq_five (S.isHStar_of_mem_ESet ht hh).2
@@ -223,3 +217,17 @@ theorem cl_mem_commSpace_of_mul_mem (hS : S.SixFourConcl)
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.AS62
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem zConj_mul_self (S : Setting G) {H : Subgroup G} {p : G} (hp : p ∈ S.zConj H) :
+    p * p = 1 := by
+  obtain ⟨k, -, rfl⟩ := hp
+  exact S.mul_self_of_isConj (isConj_iff.mpr ⟨k, rfl⟩)
+
+end CFSG.LargeExtraspecial.AS62

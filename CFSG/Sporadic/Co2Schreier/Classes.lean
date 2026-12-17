@@ -1,9 +1,12 @@
 module
 
-public import CFSG.Sporadic.Co2Schreier.ClassCheck
 public import CFSG.Sporadic.Co2Inv
 public import CFSG.Sporadic.Co2Schreier.ThirdEBase
 public import CFSG.Sporadic.Co2Schreier.ThirdOrderBase1
+import CFSG.Mathlib.GroupTheory.FreeAbelianGroup
+import Certificates.Kernel.SporSch.Co2M.Chains2049
+public import CFSG.Sporadic.Co2Schreier.ThirdCheck
+public meta import CFSG.Sporadic.Co2Schreier.ThirdCheck
 
 public noncomputable section
 
@@ -32,7 +35,7 @@ structure ClassFacts : Prop where
         (idA 2300)) = true
 
 theorem classFacts : ClassFacts := by
-  have h := class_check
+  have h := CertificateChecks.KernelSporSch.Co2M.class_check
   simp only [classCheck, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
@@ -90,7 +93,7 @@ theorem rep_myRep
   · simp only [pickRep, myRep, ↓reduceIte]
     exact rep_z
   · simp only [pickRep, myRep, ↓reduceIte, one_ne_zero]
-    exact rep_t
+    exact CertificateChecks.KernelSporSch.Co2M.repK_t
   · simp only [pickRep, myRep, ↓reduceIte, OfNat.ofNat_ne_zero, OfNat.ofNat_ne_one]
     exact rep_u
 
@@ -130,7 +133,7 @@ theorem isConj_myRep_repP
   obtain ⟨-, -, hl, hwinv, hpow⟩ := classFacts_r hr
   set w := fuseWords.getD r [] with hw
   have hrw : Rep 2300 (wordArr aArrs w) (wordValue aSeeds w) :=
-    repTuple_a.word wordFacts.invA (by rw [aSeeds_length]; exact hl)
+    CertificateChecks.KernelSporSch.Co2M.repTupleK_a.word wordFacts.invA (by rw [aSeeds_length]; exact hl)
   have hrwi := rep_inv_of_isInvA hrw hwinv
   set W : co2P := ⟨wordValue aSeeds w, wordValue_mem _ _ aSeeds_mem w⟩ with hW
   have hprod : (myRep r * (W * repP r * W⁻¹)) ^ (fuseExps.getD r 0) = 1 := by
@@ -144,7 +147,7 @@ theorem isConj_myRep_repP
   have hsq : (W * repP r * W⁻¹) * (W * repP r * W⁻¹) = 1 := by
     calc (W * repP r * W⁻¹) * (W * repP r * W⁻¹) = W * (repP r * repP r) * W⁻¹ := by group
       _ = 1 := by rw [repP_sq hr, mul_one, mul_inv_cancel]
-  have h1 := CFSG.Sporadic.Co2Inv.isConj_of_odd_pow (myRep_sq hr) hsq hodd hprod
+  have h1 := isConj_of_odd_pow (myRep_sq hr) hsq hodd hprod
   exact h1.trans (isConj_iff.2 ⟨W⁻¹, by group⟩)
 
 theorem invol_isConj_repP

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbVoidCore
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsPLType
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceAltSeven
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 

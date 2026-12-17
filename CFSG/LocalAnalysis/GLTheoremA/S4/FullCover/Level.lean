@@ -40,7 +40,7 @@ theorem fullCoverLevel_pQuot_eq {p : ℕ} (hM : ListedMultiplierBound p)
     (hL : GLAPComponent p X L) :
     fullCoverLevel p (PQuot p L) = kLevel p (PSimple p L) :=
   fullCoverLevel_eq_kLevel hM hH hp hp2 (isQuasisimple_pQuot_of_glaPComponent hp hL)
-    (I2611.isPGroup_center_pQuot' hp L)
+    (l227_isPGroup_center_pQuot hp L)
 
 theorem lemma49_of_levelCoincidence {p : ℕ} (hM : ListedMultiplierBound p)
     (hH : HatOddMultiplierBound) (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)

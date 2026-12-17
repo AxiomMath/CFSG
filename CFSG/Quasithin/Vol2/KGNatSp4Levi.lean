@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGNatSp4Flag
 public import CFSG.Quasithin.Vol2.KGNatSL3PointFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -135,7 +136,7 @@ theorem factLeviSp4_holds : Ch11.SecA.FactLeviSp4 := by
       (flag 2 K ((j : ℕ) + 1))).toAddSubgroup)) =
       (perfectCore (CFSG.QuasithinUnique.Setup.X7a.Q2 K j)).map (psiSp π g) :=
     (congrArg perfectCore (map_stabilizer_eq hf g _)).symm.trans
-      (perfectCore_map _ (psiSp_injective hf g) _)
+      (H13.F431.perfectCore_map_of_injective _ (psiSp_injective hf g) _)
   let e := (MulEquiv.subgroupCongr hA).trans
     ((perfectCore (CFSG.QuasithinUnique.Setup.X7a.Q2 K j)).equivMapOfInjective _
       (psiSp_injective hf g)).symm
@@ -156,3 +157,23 @@ theorem factLeviSp4_holds : Ch11.SecA.FactLeviSp4 := by
       (CFSG.QuasithinUnique.Vol2Native.A312L.blkN_surjective hK4 j) hker)⟩
 
 end CFSG.Quasithin.Vol2.KGNat
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS
+open Matrix
+open CFSG.QuasithinUnique.Setup.X7a
+open CFSG.QuasithinUnique.Vol2Native.A312L
+open CFSG.ClassicalInvolution.ModelFacts.OddCover
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply)
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem blkQ_nSp (r : K) (h : nSp r ∈ Q2 K 0) : blkQ 0 ⟨nSp r, h⟩ = 1 := by
+  rw [blkQ_apply]
+  change blkIdx (sigma2 0) (mat 2 K (lSp K (uGL r))) = 1
+  rw [mat_lSp]
+  ext i k
+  fin_cases i <;> fin_cases k <;> simp [blkIdx, sigma2, uGL]
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS

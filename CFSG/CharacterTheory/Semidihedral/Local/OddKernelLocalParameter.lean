@@ -106,7 +106,7 @@ theorem actual_odd_kernel_preserves_local_parameter_and_regularity
     exact centralizer_map_eq_bot_of_mulEquiv θ L hcentral
   have hbarnc : ∀ U : Sylow 2 barL, ¬ IsCyclic U := not_isCyclic_sylow_of_mulEquiv eL.symm hnc
   have hbarmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel barL .PSL 2 p f :=
-    statedClassicalModel_PSL_of_mulEquiv eL.symm hmodel
+    QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv eL.symm hmodel
   have hex := excess_eq_of_odd_kernel n hn hG S fS t ht K hK p
   simp only at hex
   have hregiff : reg ↔ barreg := by

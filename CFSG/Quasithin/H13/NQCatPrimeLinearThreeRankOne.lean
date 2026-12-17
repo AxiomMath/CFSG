@@ -6,6 +6,7 @@ public import CFSG.LieType.SteinbergBROddLinearThreeInvolution
 public import CFSG.LieType.SteinbergBRPrimeLinearTwoSylow
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -23,10 +24,10 @@ theorem exists_sylow_le_comap {G Q : Type*} [Group G] [Group Q] [Finite G] (φ :
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq Q (P₀.mapSurjective hφ) T
   obtain ⟨g, rfl⟩ := hφ c
   refine ⟨g • P₀, ?_⟩
-  rw [CFSG.LieType.Chevalley.coe_smul_sylow_eq_map]
+  rw [Glauberman.sylow_smul_subgroup_eq_map_conj]
   rintro _ ⟨y, hy, rfl⟩
   apply hTM
-  rw [← hc, CFSG.LieType.Chevalley.coe_smul_sylow_eq_map, Sylow.coe_mapSurjective]
+  rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, Sylow.coe_mapSurjective]
   refine ⟨φ y, ⟨y, hy, rfl⟩, ?_⟩
   simp [MulAut.conj_apply]
 
@@ -94,7 +95,7 @@ theorem prime_linear_three_positive_two_core_actual_rank_one_equality
     rw [hC, ← Subgroup.map_commutator, h1]
   have hCBt : C ≤ Bt := map_subtype_le _
   have hBtH : Bt ≤ H :=
-    comap_mono fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    comap_mono fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   have hCsub : C.subgroupOf Bt = CFSG.perfectResidual Bt :=
     Subgroup.comap_map_eq_self_of_injective Bt.subtype_injective _
   have hCN : (C.subgroupOf Bt).Normal := by
@@ -108,7 +109,7 @@ theorem prime_linear_three_positive_two_core_actual_rank_one_equality
   have hTM' : ((T.subtype hTC : Sylow 2 Ct) : Subgroup Ct) ≤
       (B ⊔ (T : Subgroup (SL3 F ⧸ D))).subgroupOf Ct := by
     rw [Sylow.coe_subtype]
-    exact fun x hx => mem_subgroupOf.mpr (mem_sup_right (mem_subgroupOf.mp hx))
+    exact fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_subgroupOf.mp hx))
   obtain ⟨P, hPH⟩ := exists_sylow_le_comap φ hφs (T.subtype hTC) hTM'
   have hcEs : Function.Surjective cE.toMonoidHom := cE.surjective
   have hSH : ((P.mapSurjective hcEs : Sylow 2 (GL (Fin 2) F)) : Subgroup (GL (Fin 2) F)) ≤

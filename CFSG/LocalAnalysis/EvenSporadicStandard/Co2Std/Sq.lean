@@ -15,7 +15,7 @@ theorem le_centralizer_zpowers_of_centralizer_eq {L : Subgroup G} {z : G}
   rw [zpowers_le]
   rw [mem_centralizer_iff]
   intro l hl
-  have : l ∈ centralizer ({z} : Set G) := by rw [hC]; exact mem_sup_left hl
+  have : l ∈ centralizer ({z} : Set G) := by rw [hC]; exact Subgroup.mem_sup_left hl
   exact mem_centralizer_singleton_iff.1 this
 
 theorem not_sq_eq_self {L : Subgroup G} {z : G} (hz1 : z ≠ 1) (hz2 : z * z = 1)

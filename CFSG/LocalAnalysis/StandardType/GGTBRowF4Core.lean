@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGF4AutWeylTableB
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerF4
 public import CFSG.LocalAnalysis.StandardType.GGTBRowF4CoreAux
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -23,7 +24,7 @@ theorem ggTorusCoordFrameElt_adjointF4
     Nat.card_congr ((MonoidHom.ofInjective hτ).trans (MulEquiv.subgroupCongr hτE))
   have hk : k = 4 := Nat.pow_right_injective hp.two_le (by
     show p ^ k = p ^ 4
-    rw [← CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod k, hcardτ, hcardE])
+    rw [← SectionRank.OddCover.card_multiplicative_zmod k, hcardτ, hcardE])
   subst hk
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -56,7 +57,7 @@ theorem ggTorusCoordFrameElt_adjointF4
       rw [← hθ_apply (Φ w f)]
       change (θ ((MulAut.congr θ.symm (F4AutWeyl.weylTorusAut K p w)) f) :
           adjointGroup .F4 K) = ↑(F4AutWeyl.weylTorusAut K p w (θ f))
-      rw [ggMulAut_congr_apply, MulEquiv.apply_symm_apply, MulEquiv.symm_symm]
+      rw [szT_congr_apply, MulEquiv.apply_symm_apply, MulEquiv.symm_symm]
     have hΦinj : Function.Injective Φ :=
       (MulAut.congr θ.symm).injective.comp (F4AutWeyl.weylTorusAut_injective hp hp2 hpq)
     have hΦrange : Φ.range = ggTorusInduced χ := by
@@ -114,7 +115,7 @@ theorem ggTorusCoordFrameElt_adjointF4
         refine Nat.card_congr (Equiv.subtypeEquiv θ.toEquiv fun f => ?_)
         change MulAut.congr θ.symm (F4AutWeyl.weylTorusAut K p (simple .F4 i')) f = f ↔
           F4AutWeyl.weylTorusAut K p (simple .F4 i') (θ f) = θ f
-        rw [ggMulAut_congr_apply]
+        rw [szT_congr_apply]
         constructor
         · intro h
           have h1 := congrArg θ h
@@ -125,7 +126,7 @@ theorem ggTorusCoordFrameElt_adjointF4
       · rw [← map_pow, ← map_pow, (CFSG.LieType.Chevalley.coxeterSystem .F4).simple_sq i',
           map_one, map_one]
       · rw [hfix, (F4AutWeyl.isReflection_weylTorusAut_simple hp hp2 hpq i').2,
-          TableBF4.card_torusPow hp hpq, CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod]
+          TableBF4.card_torusPow hp hpq, SectionRank.OddCover.card_multiplicative_zmod]
     · exact ⟨ggF4Row_coxeterGroupEquiv.trans eW, fun i => rfl⟩
   set τ₀ : Multiplicative (Fin 4 → ZMod p) →* adjointGroup .F4 K :=
     (MulAut.conj g⁻¹).toMonoidHom.comp χ with hτ₀

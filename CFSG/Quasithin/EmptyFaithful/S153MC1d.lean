@@ -22,7 +22,7 @@ theorem false_of_strong_two {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V,
   have hAA : IsA2 X A := ⟨hAX, hA1, hA2⟩
   obtain ⟨B, -, hB, hBr⟩ := B1_4_4_lt hV hAA ((rAV_lt_one_iff hV hAA).2 hlt)
   have hlt' : Nat.card V < Nat.card B * Nat.card (fixV B) := (rAV_lt_one_iff hV hB.isA2).1 hBr
-  have hBL : B ≤ L₁ ⊔ L₂ := hJ ▸ B6.le_ffJ hB
+  have hBL : B ≤ L₁ ⊔ L₂ := hJ ▸ B19.le_ffJ hB
   have h4 := not_strong_of_twoNat hV h hcomm hBL hB.2.1 hB.2.2.1
   omega
 

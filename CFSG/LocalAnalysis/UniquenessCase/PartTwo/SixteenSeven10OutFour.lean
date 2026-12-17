@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Case2Ln
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BetaMain
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,7 +24,7 @@ theorem s16c1610_out10_of_no_calOStar (D : Data G) (hx : DataExt D) (h61 : UC6.R
     (hno : V₀ ≠ ⊥ → ∀ g : G, ¬ InCalOStar D.k D.M V₀ V g) :
     Out10 D V₀ V h.isElemAbelian := by
   refine ⟨hkm, fun hV₀ g hO1 => hno hV₀ g ?_⟩
-  have hk := s16c1610_k_cases D
+  have hk := s15_Thirteen_k_cases D
   have hH := s16c1610_hyp6H D hx h61 h127 h1114 h
   have hm1 : 1 < mBar D.M V₀ V h.isElemAbelian := by omega
   have hr : ((mSub V₀ + D.k : ℕ) : ℕ∞) < rMV D.M V := by
@@ -41,9 +42,9 @@ theorem s16c1610_out10_of_case4_big (D : Data G) (hin : In10 D) {V₀ V L : Subg
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
   have hpk : D.k + 1 < p := by
     rcases hp with rfl | rfl
-    · have := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219 h4At.2.2
+    · have := s16c13beta_main_k_eq_one D hin.hSg hin.h1219 h4At.2.2
       omega
-    · have := s16c167_k_le_two D
+    · have := TwelveSeven.k_le_two D
       omega
   have hle : lBar V₀ V hV L ≤ pCoreOf p (Mbar D.M V₀ V hV) :=
     s16n9b_case4_pcore D hV hc hpp (by omega) h4At.1

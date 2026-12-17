@@ -13,26 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma mem_normalizer_inf_centralizer_singleton {V : Subgroup G} {y f : G}
-    (hfV : f ∈ Subgroup.normalizer (V : Set G))
-    (hfC : f ∈ Subgroup.centralizer ({y} : Set G)) :
-    f ∈ Subgroup.normalizer ((V ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  constructor
-  · intro hd
-    obtain ⟨hdV, hdC⟩ := Subgroup.mem_inf.1 hd
-    exact Subgroup.mem_inf.2
-      ⟨(Subgroup.mem_normalizer_iff.1 hfV d).1 hdV,
-        Subgroup.mul_mem _ (Subgroup.mul_mem _ hfC hdC) (Subgroup.inv_mem _ hfC)⟩
-  · intro hd
-    obtain ⟨hdV, hdC⟩ := Subgroup.mem_inf.1 hd
-    refine Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hfV d).2 hdV, ?_⟩
-    have h1 : d = f⁻¹ * (f * d * f⁻¹) * f := by group
-    rw [h1]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hfC) hdC) hfC
-
 theorem r38_exists_involution_two_le_pRank_of_fixed_line {M N V₀ V F : Subgroup G}
     {hV : IsElemAbelian 2 V} (hMV : M ≤ normalizer (V : Set G)) (hV₀ : Nat.card V₀ ≤ 4)
     (hFM : F ≤ M) (hF : IsElemAbelian 3 F) (hFcard : Nat.card F = 3 ^ 3) {y : G} (hyF : y ∈ F)
@@ -47,7 +27,7 @@ theorem r38_exists_involution_two_le_pRank_of_fixed_line {M N V₀ V F : Subgrou
     intro f hf
     have hfC : f ∈ Subgroup.centralizer ({y} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.2 (hF.comm hf hyF)
-    exact mem_normalizer_inf_centralizer_singleton (hMV (hFM hf)) hfC
+    exact mem_normalizer_inf_centralizer_singleton_of_mem (hMV (hFM hf)) hfC
   have hDcard : Nat.card Dp ≤ 16 := by
     let Dp' : Subgroup (IntMod V hV) := Dp.subgroupOf V
     have hcard' : Nat.card Dp' = Nat.card Dp :=

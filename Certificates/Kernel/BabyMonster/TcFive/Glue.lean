@@ -118,7 +118,7 @@ theorem u_facts : (qFive 1 * qFive 2 ^ 2 * qFive 3 * zFive ^ 4) ^ 5 = 1 ∧
       rw [psi_dec_Q hlt, decQ_encQ hred, h, psi_dec_Q (by norm_num)]
       simp [nfQ, decQ]
     exact enc_ne a ha b hb c hc hbc
-      (psi_dec_inj (i := encQ v) (j := 0) H CertificateChecks.KernelBM.PcFive.phiOK_true R.z1
+      (psi_dec_inj (i := encQ v) (j := 0) H CFSG.KC.BM.PcFiveD.tphi R.z1
         (by omega) (by norm_num) h1)
 
 theorem fact9726 :

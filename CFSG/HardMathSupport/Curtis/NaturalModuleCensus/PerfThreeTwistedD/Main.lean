@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.SpinMinus
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeLinear
 import CFSG.LargeExtraspecial.DW2AOutOrth
 import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.StatedOmegaScalars
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.PartB
 
 public section
 
@@ -17,21 +20,9 @@ open CFSG.AGLEmbedding.LieOut CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.Parab
   CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted CFSG.LieType.Steinberg.CentralExt
   CFSG.LieType.BorelTits Matrix
 
-theorem commutator_eq_self_of_top_commutator {X : Type*} [Group X] (A : Subgroup X)
-    (h : ⁅(⊤ : Subgroup ↥A), (⊤ : Subgroup ↥A)⁆ = ⊤) : ⁅A, A⁆ = A := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥A) ⊤ A.subtype
-  rw [h, Subgroup.map_top, Subgroup.range_subtype] at h1
-  exact h1.symm
-
 section
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-
-theorem eq_one_of_mem_statedScalars_statedOmega_two (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-    (hn : 2 ≤ n) {A : StatedOmega (StatedQuadMinus n F b c)}
-    (hA : (A : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) ∈
-      StatedScalars (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) : A = 1 :=
-  CFSG.HardMathSupport.Curtis.NaturalModuleCensus.eq_one_of_mem_statedScalars_statedQuadMinus_omega hirr hn hA
 
 end
 
@@ -64,14 +55,14 @@ theorem exists_perfect_three_of_sl2_hom
     refine le_trans ?_ hiJ
     rw [hρ, MonoidHom.range_comp]
     exact Subgroup.map_mono hφR
-  have hcenter : Subgroup.center G = ⊥ := sl2_center_eq_bot
+  have hcenter : Subgroup.center G = ⊥ := center_SL2_eq_bot'
   have hker_bot : ρ.ker = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
     have := hker_ρ hg
     rw [hcenter] at this
     exact this
-  have hGcard : Nat.card G = Nat.card k * (Nat.card k ^ 2 - 1) := card_sl2
+  have hGcard : Nat.card G = Nat.card k * (Nat.card k ^ 2 - 1) := card_specialLinearGroup_two
   have hG60 : Nat.card G = 60 := by rw [hGcard, hk]; norm_num
   have hp3 : 3 ∣ Nat.card ρ.range := by
     have hc := Subgroup.card_ker_mul_card_range ρ
@@ -89,7 +80,7 @@ theorem exists_perfect_three_of_sl2_hom
     simp [Nat.factorial]
   obtain ⟨X, hXJ, hXq, h3X, -⟩ :=
     exists_quasisimple_of_cover hZ ρ hρJ hker_ρ (isQuasisimple_sl2 hk4) hp3 hno
-  exact ⟨X, hXJ, commutator_eq_self_of_top_commutator X hXq.1, h3X⟩
+  exact ⟨X, hXJ, fong_commutator_self_eq_of_top X hXq.1, h3X⟩
 
 theorem false_of_threePerf_shortNode
     (hperf : ∀ U : Subgroup Y, U ≤ J → ⁅U, U⁆ = U → Nat.Coprime 3 (Nat.card U))
@@ -113,10 +104,10 @@ theorem false_of_threePerf_shortNode
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have hkcard : Nat.card (ShortField b c) = 4 := by
-    rw [SpinMinusClosed.card_shortField, hcard]; norm_num
+    rw [Cooperstein.Coordinator.LieInput.card_shortField, hcard]; norm_num
   obtain ⟨Θ, hU, hL⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
   have hinj : Function.Injective Θ := by
-    refine sl2_injective_of_upper_ne_one hkcard.ge Θ ?_
+    refine Timmesfeld.RankTwo.injective_of_sl2_charTwo hkcard.ge Θ ?_
     rw [hU, ← (shortRels n hirr k).x_zero]
     intro h1
     exact one_ne_zero (shortRels_x_injective hirr k h1)
@@ -165,7 +156,7 @@ theorem false_of_fixPerfThree_pomegaMinus_two
       rw [this]
       simp
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
-    have := eq_one_of_mem_statedScalars_statedOmega_two hirr (by omega) h1
+    have := eq_one_of_mem_statedScalars_statedQuadMinus_omega hirr (by omega) h1
     simpa using congrArg Subtype.val this
   have hC' : ∀ g ∈ StatedOmega (StatedQuadMinus n F b c),
       g * (M0 : GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) F) =

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GroupTheory.SteinbergBWCritical
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralProduct
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,27 +47,18 @@ theorem glaSymplecticType_of_characteristic (hP : IsPGroup 2 P)
 theorem frattini_le_center_of_thompsonCritical {D : Subgroup P} (hD : ThompsonCritical D) :
     frattini D ≤ center D := by
   have h := hD.2.1
-  rw [← map_center_subtype] at h
+  rw [← center_map_subtype_eq_inf_centralizer] at h
   exact (map_le_map_iff_of_injective D.subtype_injective).mp h
 
 theorem centralizer_eq_of_thompsonCritical {D : Subgroup P} (hD : ThompsonCritical D) :
     centralizer (D : Set P) = (center D).map D.subtype := by
-  rw [map_center_subtype]
+  rw [center_map_subtype_eq_inf_centralizer]
   exact hD.2.2.2
 
 theorem commutator_le_of_thompsonCritical {D : Subgroup P} (hD : ThompsonCritical D) :
     ⁅(⊤ : Subgroup P), D⁆ ≤ (center D).map D.subtype := by
-  rw [map_center_subtype]
+  rw [center_map_subtype_eq_inf_centralizer]
   exact hD.2.2.1
-
-theorem map_center_le_centralizer (D : Subgroup P) :
-    (center D).map D.subtype ≤ centralizer (D : Set P) := by
-  rw [map_center_subtype]
-  exact inf_le_right
-
-theorem map_center_le (D : Subgroup P) : (center D).map D.subtype ≤ D := by
-  rw [map_center_subtype]
-  exact inf_le_left
 
 theorem mem_center_of_unique_involution {Z : Subgroup P} (hZ : Z.Characteristic) {z : P}
     (hzZ : z ∈ Z) (hz : orderOf z = 2) (huniq : ∀ x ∈ Z, orderOf x = 2 → x = z) :
@@ -94,7 +90,7 @@ theorem exists_inner_of_conj_mem_zpowers [Finite P] {E : Subgroup P} {z : P} (hz
     rwa [← Subtype.ext hyx]
   have hpair : ∀ x : E, (x : P) ∈ zpowers z → x = 1 ∨ x = zE := by
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hx with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hx with h | h
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Subtype.ext h)
   have H : CommPairHyp E zE :=
@@ -168,21 +164,6 @@ theorem exists_inner_of_conj_mem_zpowers [Finite P] {E : Subgroup P} {z : P} (hz
   rw [inv_inv, mul_assoc, mul_assoc, mul_left_cancel_iff, ← mul_assoc] at h4
   exact h4
 
-theorem ker_conjNormal (Z : Subgroup P) [Z.Normal] :
-    (MulAut.conjNormal (H := Z)).ker = centralizer (Z : Set P) := by
-  ext g
-  rw [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    have h1 := congrArg (fun f : MulAut Z => ((f ⟨x, hx⟩ : Z) : P)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conjNormal_apply, MulAut.one_apply, ← h x x.2]
-    group
-
 theorem ker_conjNormal_comp_subtype (Z R : Subgroup P) [Z.Normal]
     (hRZ : R ⊓ centralizer (Z : Set P) = Z) :
     ((MulAut.conjNormal (H := Z)).comp R.subtype).ker = Z.subgroupOf R := by
@@ -238,7 +219,7 @@ theorem symplectic_critical_subgroup_central_product [Finite P] [Nontrivial P]
   have hZchar : Z.Characteristic := characteristic_map_subtype hDchar inferInstance
   have : Z.Normal := normal_of_characteristic Z
   have hZD : Z ≤ D := map_center_le D
-  have hZcD : Z ≤ centralizer (D : Set P) := map_center_le_centralizer D
+  have hZcD : Z ≤ centralizer (D : Set P) := center_map_le_centralizer D
   have hDcZ : D ≤ centralizer (Z : Set P) := le_centralizer_iff.mp hZcD
   have hcD : centralizer (D : Set P) = Z := centralizer_eq_of_thompsonCritical hD
   have hcomm : ⁅(⊤ : Subgroup P), D⁆ ≤ Z := commutator_le_of_thompsonCritical hD
@@ -252,7 +233,7 @@ theorem symplectic_critical_subgroup_central_product [Finite P] [Nontrivial P]
     intro x hx hx2
     have hx' := mem_zpowers_of_sq_eq_one hcycP hzc hz hx
       (by rw [← hx2]; exact pow_orderOf_eq_one x)
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hx' with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hx' with h | h
     · rw [h, orderOf_one] at hx2
       exact absurd hx2 (by norm_num)
     · exact h
@@ -369,7 +350,7 @@ theorem symplectic_critical_subgroup_central_product [Finite P] [Nontrivial P]
         rw [eq_top_iff]
         intro g _
         obtain ⟨t, ht, htg⟩ := hfact g
-        have h := mul_mem (mem_sup_left ht : t ∈ E ⊔ R) (mem_sup_right htg)
+        have h := mul_mem (Subgroup.mem_sup_left ht : t ∈ E ⊔ R) (Subgroup.mem_sup_right htg)
         rwa [mul_inv_cancel_left] at h
       have hERc : ⁅E, R⁆ = ⊥ := commutator_eq_bot_iff_le_centralizer.mpr
         (le_centralizer_iff.mpr le_rfl)
@@ -394,7 +375,7 @@ theorem symplectic_critical_subgroup_central_product [Finite P] [Nontrivial P]
         have h := mul_mem (hED ht) (hZD (hRZ ▸ mem_inf.mpr ⟨htg, htg'⟩))
         rwa [mul_inv_cancel_left] at h
       have hER' : E ⊓ R = zpowers z := by
-        rw [hRdef, ← map_center_subtype, hEcen]
+        rw [hRdef, ← center_map_subtype_eq_inf_centralizer, hEcen]
       exact ⟨E, R, hEZ, rfl, hER, hERc, hRZ, hEn, hRn,
         Or.inr ⟨w, hw, hV, hcard, hwuniq, hEx, hEcard, hE4, hER', hEZi, hEcen,
           b, hb1, hb2, hb3, hb4, hb5⟩, hcZ⟩

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SEInd1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,46 +17,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or {u x : G} (hu : u * u = 1) (hx : x ∈ zpowers u) :
-    x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hu, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hu, one_zpow, one_mul, zpow_one]
-
-omit [Finite G] in
-private lemma le_normalizer_inf' {A B C : Subgroup G} (hB : A ≤ normalizer (B : Set G))
-    (hC : A ≤ normalizer (C : Set G)) :
-    A ≤ normalizer ((B ⊓ C : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hB ha) x, Subgroup.mem_normalizer_iff.mp (hC ha) x]
-
-private lemma card_sup_le_mul_card {A B : Subgroup G} (h : A ≤ normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hmem : ∀ p : ↥A × ↥B, (p.1 : G) * p.2 ∈ (A ⊔ B : Subgroup G) := by
-    intro p
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B h]
-    exact Set.mul_mem_mul p.1.2 p.2.2
-  have hsurj : Function.Surjective (fun p : ↥A × ↥B =>
-      (⟨(p.1 : G) * p.2, hmem p⟩ : ↥(A ⊔ B))) := by
-    rintro ⟨x, hx⟩
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B h] at hx
-    rcases hx with ⟨a, ha, b, hb, rfl⟩
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext rfl⟩
-  calc Nat.card ↥(A ⊔ B) ≤ Nat.card (↥A × ↥B) := Nat.card_le_card_of_surjective _ hsurj
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
 private lemma card_sup_zpowers_le_four {t γ : G} (ht : orderOf t = 2)
     (hγsq : γ * γ ∈ zpowers t) (hcomm : t * γ = γ * t) :
     Nat.card ↥(zpowers t ⊔ zpowers γ) ≤ 4 := by
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht]; exact pow_orderOf_eq_one t
-  rcases mem_zpowers_eq_one_or ht2 hγsq with hγ | hγ
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hγsq with hγ | hγ
   · have hclass : ∀ x ∈ (zpowers t ⊔ zpowers γ : Subgroup G),
         x = 1 ∨ x = t ∨ x = γ ∨ x = t * γ := by
       intro x hx
@@ -60,8 +29,8 @@ private lemma card_sup_zpowers_le_four {t γ : G} (ht : orderOf t = 2)
         rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
         exact (Commute.zpow_zpow (show Commute t γ from hcomm) m n).eq
       obtain ⟨u, hu, v, hv, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hct hx
-      rcases mem_zpowers_eq_one_or ht2 hu with h1 | h1 <;>
-        rcases mem_zpowers_eq_one_or hγ hv with h2 | h2
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hu with h1 | h1 <;>
+        rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hγ hv with h2 | h2
       · left; rw [h1, h2, mul_one]
       · right; right; left; rw [h1, h2, one_mul]
       · right; left; rw [h1, h2, mul_one]
@@ -125,7 +94,7 @@ theorem sec8t84_gamma0 (F : Sec8T84Base) (hI : Asc82Step84IK)
     fun x hx => sec4_mem_normalizer F.h36 hctx.toSec3SettingLB x (hctx.sylow.1 (hHS hx))
   have hN : zpowers t ⊔ zpowers γ ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
     le_normalizer_inf' hHnormS hHnormL
-  have hsup_le := card_sup_le_mul_card hN
+  have hsup_le := v_card_sup_le hN
   rw [← hSeq] at hsup_le
   refine ⟨γ, hγS, hγout, hSeq, hγsq, ?_⟩
   calc Nat.card S ≤ Nat.card ↥(zpowers t ⊔ zpowers γ) * Nat.card ↥(S ⊓ L) := hsup_le

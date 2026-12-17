@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.MonsterDefs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -11,25 +12,6 @@ open Subgroup CFSG.Open
 section Abstract
 
 variable {X : Type*} [Group X]
-
-theorem ncard_conj_orbit_mul_card_inf_centralizer (K : Subgroup X) (x : X) :
-    {y : X | ∃ k ∈ K, k * x * k⁻¹ = y}.ncard * Nat.card ↥(K ⊓ centralizer ({x} : Set X)) =
-      Nat.card K := by
-  let _ : MulAction K X := MulAction.compHom X (MulAut.conj.comp K.subtype)
-  have hsmul : ∀ (k : K) (y : X), k • y = (k : X) * y * (k : X)⁻¹ := fun k y => rfl
-  have horb : MulAction.orbit K x = {y : X | ∃ k ∈ K, k * x * k⁻¹ = y} := by
-    ext y
-    simp only [MulAction.mem_orbit_iff, hsmul, Set.mem_ofPred_eq]
-    exact ⟨fun ⟨k, hk⟩ => ⟨k, k.2, hk⟩, fun ⟨k, hk, h⟩ => ⟨⟨k, hk⟩, h⟩⟩
-  have hstab : MulAction.stabilizer K x = (K ⊓ centralizer ({x} : Set X)).subgroupOf K := by
-    ext k
-    simp only [MulAction.mem_stabilizer_iff, hsmul, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul]
-    exact ⟨fun h => ⟨k.2, h⟩, fun h => h.2⟩
-  have h := Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup K x)
-  rw [Nat.card_prod, horb, hstab,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv, Nat.card_coe_set_eq] at h
-  exact h
 
 theorem exists_card_eq_mul_sum_of_centralizer_le [Finite X] {ι : Type*} [Fintype ι]
     (a : X) (β : ι → X) (s : ι → ℕ) (i₀ : ι)
@@ -66,7 +48,7 @@ theorem exists_card_eq_mul_sum_of_centralizer_le [Finite X] {ι : Type*} [Fintyp
     obtain ⟨h, hh, rfl⟩ := (hmemB x).1 hx
     exact (hmemB _).2 ⟨g * h, mul_mem (hH hg) hh, by simp [mul_assoc]⟩
   have hBcard : B.card * Nat.card C = Nat.card H := by
-    have h1 := ncard_conj_orbit_mul_card_inf_centralizer H a
+    have h1 := ncard_conj_mul_card_inf_centralizer H a
     rw [inf_eq_right.2 hH] at h1
     have h2 : {y : X | ∃ k ∈ H, k * a * k⁻¹ = y}.ncard = B.card := by
       rw [← Set.ncard_coe_finset]
@@ -101,7 +83,7 @@ theorem exists_card_eq_mul_sum_of_centralizer_le [Finite X] {ι : Type*} [Fintyp
         have hyi : IsConj (a * y) (a * β i) := (hlab_eq y hyD i).1 hly
         obtain ⟨k, hk, hky⟩ := horb (β i) (hβ i) y hyD hyi.symm
         exact ⟨k, hk, hky⟩
-    have hcard := ncard_conj_orbit_mul_card_inf_centralizer C (β i)
+    have hcard := ncard_conj_mul_card_inf_centralizer C (β i)
     rw [hset, Set.ncard_coe_finset] at hcard
     have hpos : 0 < Nat.card ↥(C ⊓ centralizer ({β i} : Set X)) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos (hcard.trans (hs i).symm)

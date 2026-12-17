@@ -50,12 +50,6 @@ theorem card_fixedSubgroup_sigma0 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] 
 
 end
 
-theorem fixedSubgroup_inv {X : Type*} [Group X] (α : MulAut X) :
-    fixedSubgroup α⁻¹ = fixedSubgroup α := by
-  ext x
-  change α⁻¹ x = x ↔ α x = x
-  rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, eq_comm]
-
 theorem autFix_eq_fixedSubgroup {X : Type*} [Group X] (α : MulAut X) :
     Sec4.autFix α = fixedSubgroup α := Subgroup.ext fun _ => Iff.rfl
 
@@ -101,7 +95,7 @@ theorem exists_card_fixedSubgroup_eq_class {n : ℕ} (hn : 1 ≤ n) {K : Type} [
       rw [← hinv, inv_pow, hα3, inv_one]
     obtain ⟨y, hy, hcard⟩ := exists_card_eq_class_of_conj_sigma0 hK hσ _ h3
     refine ⟨y, hy, ?_⟩
-    rw [← hcard, ← hinv, fixedSubgroup_inv]
+    rw [← hcard, ← hinv, fixedSubgroup_inv_eq]
 
 end Lang
 

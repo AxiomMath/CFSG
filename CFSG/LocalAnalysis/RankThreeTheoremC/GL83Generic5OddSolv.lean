@@ -18,12 +18,7 @@ variable {X : Type} [Group X]
 private abbrev IsMinNormal (K : Subgroup X) : Prop :=
   K.Normal ∧ K ≠ ⊥ ∧ ∀ M : Subgroup X, M.Normal → M ≤ K → M = ⊥ ∨ M = K
 
-private theorem map_mul_aut (K : Subgroup X) (e₁ e₂ : MulAut X) :
-    K.map (e₁ * e₂).toMonoidHom = (K.map e₂.toMonoidHom).map e₁.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem map_one_aut (K : Subgroup X) : K.map (1 : MulAut X).toMonoidHom = K := by
+public theorem map_one_aut (K : Subgroup X) : K.map (1 : MulAut X).toMonoidHom = K := by
   ext y
   simp
 

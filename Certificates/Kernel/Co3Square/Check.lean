@@ -15,8 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CertificateChecks.KernelSpor
 theorem canon_t0 : canonK 276 9 (mask 9) (276 * 9) (Co3Text.L (Nat.add 35 0)) = true := by
   quickRfl
 
-theorem canon_z : canonK 276 9 (mask 9) (276 * 9) Co3Z = true := by quickRfl
-
 theorem canon_sq : canonK 276 9 (mask 9) (276 * 9)
     (pcomp 276 9 (mask 9) (Co3Text.L (Nat.add 35 0)) (Co3Text.L (Nat.add 35 0))) = true := by
   quickRfl

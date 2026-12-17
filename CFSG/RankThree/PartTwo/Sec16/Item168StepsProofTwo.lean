@@ -58,14 +58,6 @@ theorem isCharacteristicP_of_pCoreOf_le (hchar : CFSG.Assembly.IsCharTwoType G)
   rw [← hyx']
   exact hy
 
-theorem isTwoLocal_M (h : Sec17Std G A c L Y₀) :
-    CFSG.Assembly.IsTwoLocal (Subgroup.normalizer (Y₀ : Set G)) := by
-  have hmem : Subgroup.normalizer (Y₀ : Set G) ∈
-      CFSG.maximalTwoLocalsContaining ((Y₀ ⊔ A : Subgroup G) : Set G) :=
-    h.scriptM_eq ▸ Set.mem_singleton _
-  obtain ⟨P, hP1, hP2, hP⟩ := hmem.1.1
-  exact ⟨P, hP1, hP2, hP⟩
-
 theorem not_le_M_of_mem_omega168 (h : Sec17Std G A c L Y₀) {V : Subgroup G}
     (hV : V ∈ omega168 A (lB A)) : ¬ V ≤ Subgroup.normalizer (Y₀ : Set G) := by
   intro hVM
@@ -73,7 +65,7 @@ theorem not_le_M_of_mem_omega168 (h : Sec17Std G A c L Y₀) {V : Subgroup G}
   obtain ⟨⟨⟨hY₀Y, hY₀3, hY₀Δ, -⟩, hY₀2⟩, -⟩ := h.mem_y0Star
   set Z := Y₀ ⊔ V with hZ
   have hZM : Z ≤ Subgroup.normalizer (Y₀ : Set G) := sup_le Subgroup.le_normalizer hVM
-  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := Sec14.le_normalizer_sup hY₀Y.2 hV.2.1.2
+  have hAZ : A ≤ Subgroup.normalizer (Z : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₀Y.2 hV.2.1.2
   have hOZ : CFSG.Open.pCoreOf 2 Y₀ ≤ CFSG.Open.pCoreOf 2 Z :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀).trans le_sup_left)
@@ -176,7 +168,7 @@ theorem facts_at_N (h : Sec17Std G A c L Y₀) (hst : StellmacherKP)
     CFSG.Goldschmidt.G310.lt_inf_normalizer hS'2 hSS' hne
   have hAX : A ≤ Subgroup.normalizer ((S' ⊓ Subgroup.normalizer (S : Set G) :
       Subgroup G) : Set G) :=
-    le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
   have hXQ : S' ⊓ Subgroup.normalizer (S : Set G) ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hS'.1.1 inf_le_left hAX
   have hXN : S' ⊓ Subgroup.normalizer (S : Set G) ≤ N := by
@@ -198,7 +190,7 @@ theorem two168_of (h : Sec17Std G A c L Y₀) (hst : StellmacherKP)
       ¬ Y' ≤ Subgroup.normalizer (Y₀ : Set G) := by
     by_cases hY₁M : Y₁ ≤ Subgroup.normalizer (Y₀ : Set G)
     · by_cases hOS : CFSG.Open.pCoreOf 2 (Subgroup.normalizer (Y₀ : Set G)) ≤ S
-      · exact absurd (isCharacteristicP_of_pCoreOf_le h.charTwoType (isTwoLocal_M h) hY₁M
+      · exact absurd (isCharacteristicP_of_pCoreOf_le h.charTwoType (Proof17Res13.isTwoLocal_normalizer h) hY₁M
           (hOS.trans hSY₁)) hc
       · exact hOut V hV Y hY hVY N hN hYN S hS Y₁ hY₁ hSY₁ hc hYS hY₁M hOS
     · exact ⟨Y₁, hY₁.1, le_rfl, hY₁M⟩

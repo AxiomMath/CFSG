@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Universal.Unitary.Extras.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -146,10 +148,6 @@ theorem rev_mid (j : Fin m) : Fin.rev (mid j) = mid (Fin.rev j) := by
   apply Fin.ext
   simp only [Fin.val_rev, val_mid]
   omega
-
-theorem zero_ne_last : (0 : Fin (m + 2)) ≠ Fin.last (m + 1) := fun h => by
-  have := congrArg Fin.val h
-  simp at this
 
 theorem mem_range_mid {i : Fin (m + 2)} :
     i ∈ Set.range (mid (m := m)) ↔ 0 < (i : ℕ) ∧ (i : ℕ) < m + 1 := by
@@ -637,21 +635,15 @@ theorem qc_conj {g x : SU σ (m + 2)} (hg : g ∈ levi σ) {a : F}
   qc_of_eq ((mem_radical_iff.1 hx).1.conj hσ hg ha).1
     (mat_conj_eMat hσ ha (mat_of_mem_radical hx))
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {H Q' : Subgroup G}
-    (h : ∀ g ∈ H, ∀ x ∈ Q', g * x * g⁻¹ ∈ Q') : H ≤ Subgroup.normalizer (Q' : Set G) :=
-  fun g hg => Subgroup.mem_normalizer_iff.2 fun x => ⟨h g hg x, fun hx => by
-    have h1 := h g⁻¹ (inv_mem hg) _ hx
-    rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1⟩
-
 theorem levi_le_normalizer_radical :
     levi σ ≤ Subgroup.normalizer (((radical σ hσ : Subgroup (SU σ (m + 2)))) :
       Set (SU σ (m + 2))) :=
-  le_normalizer_of_conj_mem fun _ hg _ hx => conj_mem_radical hg hx
+  le_normalizer_of_forall_conj fun _ hg _ hx => conj_mem_radical hg hx
 
 theorem levi_le_normalizer_center0 :
     levi σ ≤ Subgroup.normalizer (((center0 σ hσ : Subgroup (SU σ (m + 2)))) :
       Set (SU σ (m + 2))) := by
-  refine le_normalizer_of_conj_mem fun g hg x hx => ⟨conj_mem_radical hg hx.1, ?_⟩
+  refine le_normalizer_of_forall_conj fun g hg x hx => ⟨conj_mem_radical hg hx.1, ?_⟩
   obtain ⟨⟨a, ha⟩, -⟩ := id hg
   rw [qθ_conj hg ha hx.1, hx.2, midExt_zero, mulVec_zero]
   funext j
@@ -663,14 +655,11 @@ section CharThree
 
 variable {F : Type*} [Field F] [CharP F 3] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c) {m : ℕ}
 
-theorem three_eq_zero : (3 : F) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero F 3
-
 include hσ in
 theorem aform_self_trace (y : Fin (m + 2) → F) :
     aform σ y y + σ (aform σ y y) + aform σ y y = 0 := by
   rw [map_aform σ hσ]
-  linear_combination aform σ y y * (three_eq_zero (F := F))
+  linear_combination aform σ y y * (HardMathSupport.Foote.SPLScalar.three_eq_zero (K := F))
 
 @[expose] noncomputable def lift (w : Fin m → F) : SU σ (m + 2) :=
   eSU σ hσ (midExt_last w) (aform_self_trace hσ (midExt w))
@@ -689,13 +678,13 @@ theorem pow_three_mem_center0 {g : SU σ (m + 2)} (hg : g ∈ radical σ hσ) :
   refine ⟨pow_mem hg 3, ?_⟩
   rw [qθ_pow hg]
   funext j
-  simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, Nat.cast_ofNat, three_eq_zero,
+  simp only [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, Nat.cast_ofNat, HardMathSupport.Foote.SPLScalar.three_eq_zero,
     zero_mul]
 
 theorem pow_three_eq_one {z : SU σ (m + 2)} (hz : z ∈ center0 σ hσ) : z ^ 3 = 1 := by
   refine eq_of_qθ_qc (pow_mem hz.1 3) (one_mem _) ?_ ?_
   · rw [qθ_pow hz.1, hz.2, smul_zero, qθ_one]
-  · rw [qc_pow_of_mem_center0 hz, qc_one, Nat.cast_ofNat, three_eq_zero, zero_mul]
+  · rw [qc_pow_of_mem_center0 hz, qc_one, Nat.cast_ofNat, HardMathSupport.Foote.SPLScalar.three_eq_zero, zero_mul]
 
 theorem card_radical [Finite F] :
     Nat.card (radical σ hσ (m := m)) = Nat.card (Fin m → F) * Nat.card (traceZero σ) := by
@@ -705,7 +694,7 @@ theorem card_radical [Finite F] :
     refine ⟨midExt_zero_apply _, midExt_last _, ?_⟩
     rw [map_add, map_aform σ hσ]
     linear_combination ((mem_traceZero σ).1 q.2.2) +
-      aform σ (midExt q.1) (midExt q.1) * (three_eq_zero (F := F))
+      aform σ (midExt q.1) (midExt q.1) * (HardMathSupport.Foote.SPLScalar.three_eq_zero (K := F))
   let Φ : (Fin m → F) × traceZero σ → radical σ hσ (m := m) := fun q =>
     ⟨eSU σ hσ (hmem q).2.1 (hmem q).2.2, _, _, hmem q, rfl⟩
   have hθ : ∀ q, qθ σ (Φ q : SU σ (m + 2)) = q.1 := fun q => by
@@ -723,7 +712,7 @@ theorem card_radical [Finite F] :
         (midExt (qθ σ (g : SU σ (m + 2)))) ∈ traceZero σ := by
       rw [mem_traceZero σ, map_sub, map_aform σ hσ]
       linear_combination trace_qc g.2 - aform σ (midExt (qθ σ (g : SU σ (m + 2))))
-        (midExt (qθ σ (g : SU σ (m + 2)))) * (three_eq_zero (F := F))
+        (midExt (qθ σ (g : SU σ (m + 2)))) * (HardMathSupport.Foote.SPLScalar.three_eq_zero (K := F))
     refine ⟨(qθ σ (g : SU σ (m + 2)), ⟨_, ht⟩),
       Subtype.ext (eq_of_qθ_qc (Φ _).2 g.2 (hθ _) ?_)⟩
     rw [hc]
@@ -748,3 +737,19 @@ theorem card_center0 :
 end CharThree
 
 end CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
+
+end
+
+namespace CFSG.StandardType.KGPSU
+open CFSG.LieType.Steinberg.CentralExt.SUOddFieldThree
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem midExt_eq_zero_of_not_mem {k : ℕ} {w : Fin k → K} {p : Fin (k + 2)}
+    (hp : p ∉ Set.range (mid (m := k))) : midExt w p = 0 := by
+  rw [midExt, dite_eq_right]
+  intro h
+  exact absurd (mem_range_mid.2 h) hp
+
+end CFSG.StandardType.KGPSU

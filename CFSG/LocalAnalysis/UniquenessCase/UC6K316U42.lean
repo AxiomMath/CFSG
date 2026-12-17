@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K316Sp
 public import CFSG.Milestones.ASVolI.F431.RU4Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvEngLift
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -183,20 +186,6 @@ theorem exists_card_dvd_of_semilinear (hK : Fintype.card K = 4) (σ : K ≃+* K)
 
 end Descent
 
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut X => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * x = x * g * x⁻¹ * x := by rw [this]
-      _ = x * g := by group
-  rw [hZ] at hxZ
-  exact Subgroup.mem_bot.1 hxZ
-
 section U4
 
 open CFSG.Quasithin.H13.U4Par CFSG.ASVolI
@@ -204,7 +193,7 @@ open CFSG.Quasithin.H13.U4Par CFSG.ASVolI
 variable {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
 
 theorem card_hypSU_two : Nat.card (hypSU h 2 0) = 3 ^ 4 * 320 := by
-  rw [CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_hypSU_four h]
+  rw [PartTwo.K330Cfg.k330c_card_hypSU_four h]
   norm_num
 
 theorem isSimpleGroup_hypSU_two : IsSimpleGroup (hypSU h 2 0) := by
@@ -331,7 +320,7 @@ theorem twoSigTriv_hypSU_two : TwoSigTriv 3 (hypSU h 2 0) := by
   have hS : Nat.card (S : Subgroup (hypSU h 2 0)) = 81 := by
     rw [card_sylow_eq S (card_hypSU_two h) (by norm_num)]
     norm_num
-  have hconj := conj_injective_of_center_eq_bot (center_hypSU_two_eq_bot h)
+  have hconj := conj_injective_of_center_bot (center_hypSU_two_eq_bot h)
   have hinn : ∀ x : hypSU h 2 0, MulAut.conj x ∈ W → x = 1 := by
     intro x hx
     by_contra hx1
@@ -373,7 +362,7 @@ theorem twoSigTriv_hypSU_two : TwoSigTriv 3 (hypSU h 2 0) := by
     rw [hwa, ← hφa]
     calc MulAut.conj a * φ * (MulAut.conj a * φ) = MulAut.conj a * (φ * MulAut.conj a * φ⁻¹) * (φ * φ) := by
           group
-      _ = MulAut.conj (a * φ a) := by rw [CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hφφ, mul_one, map_mul]
+      _ = MulAut.conj (a * φ a) := by rw [Fischer.mul_conj_mul_inv, hφφ, mul_one, map_mul]
   have haa : a * burnsideF4m_U4_fieldElt h σ a = 1 := hinn _ (by rw [← hw2]; exact W.mul_mem hwW hwW)
   have hfixS : ∀ s ∈ (S : Subgroup (hypSU h 2 0)), w s = s := by
     intro s hs
@@ -381,7 +370,7 @@ theorem twoSigTriv_hypSU_two : TwoSigTriv 3 (hypSU h 2 0) := by
       (Subgroup.mem_normalizer_iff.1 (hnorm s hs) w).1 hwW
     have h2 : MulAut.conj s * w * (MulAut.conj s)⁻¹ * w⁻¹ ∈ W := W.mul_mem h1 (W.inv_mem hwW)
     have h3 : MulAut.conj s * w * (MulAut.conj s)⁻¹ * w⁻¹ = MulAut.conj (s * (w s)⁻¹) := by
-      rw [map_mul, map_inv, ← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv w s]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv w s]
       group
     rw [h3] at h2
     exact (mul_inv_eq_one.1 (hinn _ h2)).symm

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,44 +14,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
-
-theorem mem_closure_pair_iff {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {x : G} :
-    x ∈ closure ({a, b} : Set G) ↔ x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have hba : b * a = a * b := hab.symm
-  have haab : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-  have habb : (a * b) * b = a := by rw [mul_assoc, hb, mul_one]
-  have haba : (a * b) * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-  have hbab : b * (a * b) = a := by rw [← mul_assoc, hba, habb]
-  have habab : (a * b) * (a * b) = 1 := by rw [← mul_assoc, haba, hb]
-  let P : Subgroup G :=
-    { carrier := {x | x = 1 ∨ x = a ∨ x = b ∨ x = a * b}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        intro x y hx hy
-        rcases hx with hx | hx | hx | hx <;> rw [hx] <;>
-          rcases hy with hy | hy | hy | hy <;> rw [hy] <;>
-            simp [ha, hb, hba, haab, habb, haba, hbab, habab]
-      inv_mem' := by
-        intro x hx
-        rcases hx with hx | hx | hx | hx <;> rw [hx] <;>
-          simp [inv_one, mul_inv_rev, inv_eq_of_mul_eq_one_right ha,
-            inv_eq_of_mul_eq_one_right hb, hba] }
-  constructor
-  · intro hx
-    have hsub : closure ({a, b} : Set G) ≤ P :=
-      (Subgroup.closure_le (k := ({a, b} : Set G)) P).mpr (by
-        intro g hg
-        rcases (by simpa using hg : g = a ∨ g = b) with hg | hg <;> rw [hg]
-        · exact Or.inr (Or.inl rfl)
-        · exact Or.inr (Or.inr (Or.inl rfl)))
-    exact hsub hx
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
 
 namespace ZJData
 
@@ -82,32 +48,24 @@ private lemma closure_t_tau_le_normalizer_Mc :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg ⊢
     tauto)).trans (E_le_normalizer_Mc h hMh hMc)
 
-omit [Finite H] h hMh hMc in
-private lemma mem_sup_Mc_iff_exists {E : Subgroup H}
-    (hE : E ≤ normalizer (Mc : Set H)) {g : H} :
-    g ∈ Mc ⊔ E ↔ ∃ m ∈ Mc, ∃ e ∈ E, m * e = g := by
-  change g ∈ (↑(Mc ⊔ E) : Set H) ↔ _
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Mc E hE]
-  exact Set.mem_mul
-
 theorem mem_Vq_iff {g : H} : g ∈ Mc ⊔ closure ({τ, l} : Set H) ↔
     ∃ m ∈ Mc, g = m ∨ g = m * τ ∨ g = m * l ∨ g = m * (τ * l) := by
-  rw [mem_sup_Mc_iff_exists (closure_tau_l_le_normalizer_Mc h hMh hMc)]
+  rw [mem_sup_of_le_normalizer_he_kz (closure_tau_l_le_normalizer_Mc h hMh hMc)]
   constructor
   · rintro ⟨m, hm, e, he, rfl⟩
     refine ⟨m, hm, ?_⟩
-    rcases (mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l).mp he with rfl | rfl | rfl | rfl <;>
+    rcases (mem_four_iff h.tau_sq h.l_sq h.tau_l).mp he with rfl | rfl | rfl | rfl <;>
       simp
   · rintro ⟨m, hm, h1 | h2 | h3 | h4⟩
-    · exact ⟨m, hm, 1, (mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inl rfl),
+    · exact ⟨m, hm, 1, (mem_four_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inl rfl),
         by rw [h1]; simp⟩
-    · exact ⟨m, hm, τ, (mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inl rfl)),
+    · exact ⟨m, hm, τ, (mem_four_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inl rfl)),
         h2.symm⟩
     · exact ⟨m, hm, l,
-        (mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inr (Or.inl rfl))),
+        (mem_four_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inr (Or.inl rfl))),
         h3.symm⟩
     · exact ⟨m, hm, τ * l,
-        (mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inr (Or.inr rfl))),
+        (mem_four_iff h.tau_sq h.l_sq h.tau_l).mpr (Or.inr (Or.inr (Or.inr rfl))),
         h4.symm⟩
 
 private lemma card_closure_tau_l : Nat.card ↥(closure ({τ, l} : Set H)) = 4 := by
@@ -134,7 +92,7 @@ private lemma card_closure_tau_l : Nat.card ↥(closure ({τ, l} : Set H)) = 4 :
   have hset : (↑(closure ({τ, l} : Set H)) : Set H) = {1, τ, l, τ * l} := by
     ext x
     change x ∈ closure ({τ, l} : Set H) ↔ x ∈ ({1, τ, l, τ * l} : Set H)
-    rw [mem_closure_pair_iff h.tau_sq h.l_sq h.tau_l]
+    rw [mem_four_iff h.tau_sq h.l_sq h.tau_l]
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   change Nat.card ↥((closure ({τ, l} : Set H) : Set H)) = 4
   rw [Nat.card_coe_set_eq, hset,
@@ -151,7 +109,7 @@ private lemma Mc_inf_closure_tau_l : Mc ⊓ closure ({τ, l} : Set H) = ⊥ :=
     tauto))).trans (Mc_inf_E h hMh hMc).le)
 
 theorem card_Vq : Nat.card ↥(Mc ⊔ closure ({τ, l} : Set H)) = 1024 := by
-  rw [card_sup_of_le_normalizer (closure_tau_l_le_normalizer_Mc h hMh hMc)
+  rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot (closure_tau_l_le_normalizer_Mc h hMh hMc)
       (Mc_inf_closure_tau_l h hMh hMc),
     card_Mc h hMh hMc, card_closure_tau_l h hMh hMc]
 
@@ -176,22 +134,22 @@ theorem t_not_mem_Vq : t ∉ Mc ⊔ closure ({τ, l} : Set H) := by
 
 theorem mem_McTT_iff {g : H} : g ∈ Mc ⊔ closure ({t, τ} : Set H) ↔
     ∃ m ∈ Mc, g = m ∨ g = m * t ∨ g = m * τ ∨ g = m * (t * τ) := by
-  rw [mem_sup_Mc_iff_exists (closure_t_tau_le_normalizer_Mc h hMh hMc)]
+  rw [mem_sup_of_le_normalizer_he_kz (closure_t_tau_le_normalizer_Mc h hMh hMc)]
   constructor
   · rintro ⟨m, hm, e, he, rfl⟩
     refine ⟨m, hm, ?_⟩
-    rcases (mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau).mp he with rfl | rfl | rfl | rfl <;>
+    rcases (mem_four_iff h.t_sq h.tau_sq h.t_tau).mp he with rfl | rfl | rfl | rfl <;>
       simp
   · rintro ⟨m, hm, h1 | h2 | h3 | h4⟩
-    · exact ⟨m, hm, 1, (mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inl rfl),
+    · exact ⟨m, hm, 1, (mem_four_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inl rfl),
         by rw [h1]; simp⟩
-    · exact ⟨m, hm, t, (mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inl rfl)),
+    · exact ⟨m, hm, t, (mem_four_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inl rfl)),
         h2.symm⟩
     · exact ⟨m, hm, τ,
-        (mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inr (Or.inl rfl))),
+        (mem_four_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inr (Or.inl rfl))),
         h3.symm⟩
     · exact ⟨m, hm, t * τ,
-        (mem_closure_pair_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inr (Or.inr rfl))),
+        (mem_four_iff h.t_sq h.tau_sq h.t_tau).mpr (Or.inr (Or.inr (Or.inr rfl))),
         h4.symm⟩
 
 end ZJData

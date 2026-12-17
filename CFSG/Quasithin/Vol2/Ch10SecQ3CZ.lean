@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CX
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CY
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixBaum
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -54,19 +57,6 @@ theorem eq_one_of_A5_component {L J X : Subgroup (MulAut V)} (θ : ↥L ≃* Equ
   have h' : (⟨ψ, hψ⟩ : ↥L) = 1 := θ.injective (by rw [h, map_one])
   exact congrArg Subtype.val h'
 
-theorem exists_mul_of_mem_sup_comm {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hN : B ≤ Subgroup.normalizer (A : Set Y) := by
-    refine le_trans (fun b hb => ?_) (Subgroup.centralizer_le_normalizer _)
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact hc a ha b hb
-  have hx' : x ∈ ((A ⊔ B : Subgroup Y) : Set Y) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A B hN] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem eq_one_of_A5_components {I : Finset (Subgroup (MulAut V))} {J X : Subgroup (MulAut V)}
     (hcard : I.card = 1 ∨ I.card = 2)
     (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
@@ -91,7 +81,7 @@ theorem eq_one_of_A5_components {I : Finset (Subgroup (MulAut V))} {J X : Subgro
     have hB : B ∈ ({A, B} : Finset _) := by simp
     rw [Finset.iSup_insert, Finset.iSup_singleton] at hφ
     have hcAB := hcomm A hA B hB hAB
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_comm hcAB hφ
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcAB hφ
     have hAB1 : ∀ x ∈ A, x ∈ B → x = 1 := by
       intro x hxA hxB
       have hle : B ≤ ⨆ L' ∈ ({A, B} : Finset _), ⨆ (_ : L' ≠ A), L' :=
@@ -140,8 +130,8 @@ theorem isA5Module_of_isA5Module {H T W : Subgroup Γ} {hW : IsElemAbelian 2 W}
   rcases hD.types L hL with ⟨m, hm⟩ | h
   · obtain ⟨s, -, hs⟩ := hD.trans K₀ hK₀ L hL
     have hc := SecA.card_of_isL2Natural hm
-    rw [← hs, SecA.card_conjAut, SecA.card_of_isA5Module h5] at hc
-    exact absurd hc.symm (SecA.two_pow_mul_ne_120 m)
+    rw [← hs, B1.card_conjAut, GE23.card_isA5Module h5] at hc
+    exact absurd hc.symm (two_pow_mul_ne_120 m)
   · exact h
 
 end C11AmS

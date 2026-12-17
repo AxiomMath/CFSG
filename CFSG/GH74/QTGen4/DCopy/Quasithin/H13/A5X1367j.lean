@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.A5X1367j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5X1367d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -57,7 +60,7 @@ theorem false_of_ds3_noswap_F4 (h1222 : Stmt12_2_2_F4)
   have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut ↥S.Uv)) := by
     intro g hg
     have h1 := (SzN17.normal_of_commuting hD.sup hD.comm).1 g hg
-    refine B6.mem_normalizer_of_forall_mem (h1) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (h1) fun x hx => ?_
     have := (SzN17.normal_of_commuting hD.sup hD.comm).1 g⁻¹ (J.inv_mem hg) x hx
     simpa using this
   obtain ⟨s, ⟨hsT, hsG₁⟩, hs1⟩ :=
@@ -70,7 +73,7 @@ theorem false_of_ds3_noswap_F4 (h1222 : Stmt12_2_2_F4)
     ((Subgroup.zpowers_le).mpr (hJG (hD.G₁_le hD.y₁mem))) ?_ ?_ hcard ?_
     (three_range_inf_ker hU2 hy3) ?_ ?_ ?_ ?_ hsT hsW ?_
   · intro g hg
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       rw [← conj_zpow]
       rcases hnorm g hg with h | h <;> rw [h]
@@ -175,7 +178,7 @@ theorem zU_mem_of_trivial_F4 (h1222 : Stmt12_2_2_F4)
       _ = e₁ * (c₁ * lS c₁ * lS⁻¹ c₁) := by rw [hU2, one_mul]; group
   have hvW : S.vU ∈ (threePhi y₁).ker :=
     mem_ker_threePhi.mpr (S.apply_vU (hJG (hD.G₁_le hD.y₁mem)))
-  have h1 := decomp_unique (three_range_inf_ker hU2 hy3) he₁E hw' (Subgroup.one_mem _) hvW
+  have h1 := tcpr_unique (three_range_inf_ker hU2 hy3) he₁E hw' (Subgroup.one_mem _) hvW
     (by rw [one_mul, ← hvdec])
   rw [hzdec, h1.1, one_mul, ← hker]
   exact hz2
@@ -274,7 +277,7 @@ theorem false_of_ds3_swap_F4 (h1222 : Stmt12_2_2_F4)
           l₀).mp hl₀Lv
         simpa using this
       have hmodd : Odd (orderOf (m : G)) := by
-        rw [hmG, show t₀⁻¹ * (l₀ : G) * t₀ = t₀⁻¹ * l₀ * t₀⁻¹⁻¹ by rw [inv_inv], orderOf_conj']
+        rw [hmG, show t₀⁻¹ * (l₀ : G) * t₀ = t₀⁻¹ * l₀ * t₀⁻¹⁻¹ by rw [inv_inv], ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
         exact hl₀odd
       have hmN : (m : G) ∈ Subgroup.normalizer (S.Uv : Set G) :=
         S.Gv_le_normalizer_Uv (S.Lv_le_Gv hmLv)
@@ -296,7 +299,7 @@ theorem false_of_ds3_swap_F4 (h1222 : Stmt12_2_2_F4)
 
   have hJG₁ : J ≤ Subgroup.normalizer (G₁ : Set (MulAut ↥S.Uv)) := by
     intro g hg
-    refine B6.mem_normalizer_of_forall_mem ((SzN17.normal_of_commuting hD.sup hD.comm).1 g hg)
+    refine r5e_mem_normalizer_of_conj ((SzN17.normal_of_commuting hD.sup hD.comm).1 g hg)
       fun x hx => ?_
     have := (SzN17.normal_of_commuting hD.sup hD.comm).1 g⁻¹ (J.inv_mem hg) x hx
     simpa using this
@@ -305,7 +308,7 @@ theorem false_of_ds3_swap_F4 (h1222 : Stmt12_2_2_F4)
   have hsW : ∀ w ∈ W₂, s w = w := hD.trivial_W₂ hU2 hsG₁ (S.two_pow_of_TvS hsT)
   have hsfix : DS3.FixY y₁ s := by
     have h := hD.zpowers_normal₁ s (hD.G₁_le hsG₁)
-    refine eq_or_eq_inv_of_mem_zpowers hD.y₁ord h ?_
+    refine eq_or_eq_inv_of_orderOf_three hD.y₁ord h ?_
     intro h1
     apply hD.y₁_ne_one
     have := congrArg (fun x => s⁻¹ * x * s) h1

@@ -2,17 +2,20 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternPiece
 public import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 open CFSG.ClassicalInvolution.RouteD CFSG.ClassicalInvolution.Generic CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (form gram gram_apply par sgn ofSymplecticBasis
-  mat_ofSymplecticBasis_mulVec_single exists_symplectic_basis planeGroup_span_conj
-  mem_center_of_conj_mem_center planeGroup IsHyperbolicPlane stdPlane longInv longBlock
-  coords suppGroup mem_coords planeGroup_stdPlane eq_one_of_mem_center_of_mem_suppGroup
-  longInv_mem_longRootSp2 longRootSp2_eq_suppGroup suppGroup_mono isLongRootSp2_standard
-  longInv_ne_of_ne range_longBlock longBlock_injective commute_longRootSp2
-  isPerfect_statedSp_of_four_le mem_center_of_forall_commutator_mem_center)
+  mat_ofSymplecticBasis_mulVec_single exists_symplectic_basis planeGroup_span_conj planeGroup
+  IsHyperbolicPlane stdPlane longInv longBlock coords suppGroup mem_coords planeGroup_stdPlane
+  eq_one_of_mem_center_of_mem_suppGroup longInv_mem_longRootSp2 longRootSp2_eq_suppGroup
+  suppGroup_mono isLongRootSp2_standard longInv_ne_of_ne range_longBlock longBlock_injective
+  commute_longRootSp2 isPerfect_statedSp_of_four_le)
 open CFSG.ClassicalInvolution.Balance.Theorem5 CFSG.ClassicalInvolution.Balance.Bootstrap
   CFSG.ClassicalInvolution.Balance
 open scoped MatrixGroups commutatorElement Matrix
@@ -71,7 +74,7 @@ theorem hom_longInv_eq_of_mem {X : Type} [Group X] (h2 : (2 : F) ≠ 0) (φ : St
   have hss : s * s = 1 := by
     apply longBlock_injective k
     rw [h1, map_one]
-  rcases sl2_sq_eq_one h2 hss with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hss with h | h
   · exfalso
     subst h
     rw [map_one, map_one, orderOf_one] at hord
@@ -89,60 +92,6 @@ end Model
 section Involutions
 
 variable {G : Type} [Group G]
-
-theorem mem_closure_insert_of_involution {S : Set G} {c : G} (hc : c * c = 1)
-    (hcS : ∀ s ∈ S, c * s = s * c) {x : G} (hx : x ∈ Subgroup.closure (insert c S)) :
-    x ∈ Subgroup.closure S ∨ ∃ g ∈ Subgroup.closure S, x = g * c := by
-  set F : Subgroup G := Subgroup.closure S with hF
-  have hFc : F ≤ Subgroup.centralizer ({c} : Set G) := by
-    rw [hF, Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact (hcS s hs).symm
-  have hcF : ∀ x ∈ F, c * x = x * c := fun x hx =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (hFc hx)).symm
-  have hcinv : c⁻¹ = c := inv_eq_of_mul_eq_one_right hc
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · exact Or.inr ⟨1, F.one_mem, by simp⟩
-    · exact Or.inl (Subgroup.subset_closure hy)
-  | one => exact Or.inl F.one_mem
-  | mul y w _ _ hy hw =>
-    rcases hy with hy | ⟨g, hg, rfl⟩ <;> rcases hw with hw | ⟨g', hg', rfl⟩
-    · exact Or.inl (F.mul_mem hy hw)
-    · exact Or.inr ⟨y * g', F.mul_mem hy hg', by group⟩
-    · refine Or.inr ⟨g * w, F.mul_mem hg hw, ?_⟩
-      calc g * c * w = g * (c * w) := by group
-        _ = g * (w * c) := by rw [hcF w hw]
-        _ = g * w * c := by group
-    · refine Or.inl ?_
-      have e : g * c * (g' * c) = g * g' := by
-        calc g * c * (g' * c) = g * (c * g') * c := by group
-          _ = g * (g' * c) * c := by rw [hcF g' hg']
-          _ = g * g' * (c * c) := by group
-          _ = g * g' := by rw [hc]; group
-      rw [e]
-      exact F.mul_mem hg hg'
-  | inv y _ hy =>
-    rcases hy with hy | ⟨g, hg, rfl⟩
-    · exact Or.inl (F.inv_mem hy)
-    · refine Or.inr ⟨g⁻¹, F.inv_mem hg, ?_⟩
-      have h1 : c * g⁻¹ = g⁻¹ * c := hcF g⁻¹ (F.inv_mem hg)
-      calc (g * c)⁻¹ = c⁻¹ * g⁻¹ := by group
-        _ = c * g⁻¹ := by rw [hcinv]
-        _ = g⁻¹ * c := h1
-
-theorem eq_one_or_eq_of_mem_closure_involution {c x : G} (hc : c * c = 1)
-    (hx : x ∈ Subgroup.closure ({c} : Set G)) : x = 1 ∨ x = c := by
-  rw [← insert_empty_eq] at hx
-  rcases mem_closure_insert_of_involution hc (S := ∅)
-    (fun s hs => absurd hs (Set.notMem_empty s)) hx with h | ⟨g, hg, rfl⟩
-  · rw [Subgroup.closure_empty] at h
-    exact Or.inl (Subgroup.mem_bot.mp h)
-  · rw [Subgroup.closure_empty] at hg
-    rw [Subgroup.mem_bot.mp hg, one_mul]
-    exact Or.inr rfl
 
 variable [Finite G]
 
@@ -201,7 +150,7 @@ theorem card_closure_three_involutions {a b c : G} (ha : a * a = 1) (hb : b * b 
     rw [card_closure_insert_of_involution hb hbS hN1, c1]
   have hN2 : a ∉ Subgroup.closure (insert b ({c} : Set G)) := by
     intro h
-    rcases mem_closure_insert_of_involution hb hbS h with h1 | ⟨g, hg, hag⟩
+    rcases mem_closure_insert_involution hb hbS h with h1 | ⟨g, hg, hag⟩
     · rcases eq_one_or_eq_of_mem_closure_involution hc h1 with h2 | h2
       · exact ha1 h2
       · exact hac' h2
@@ -236,7 +185,7 @@ theorem exists_twin_triple (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f
   have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_natCard_galoisField hq
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, le_centralizer_of_isClassicalMember hz⟩
   have hMz : M ∈ centralizingMembers Ω {z} :=
-    ⟨hM, le_centralizer_of_commutes (Commutes.symm hKM) hz.mem⟩
+    ⟨hM, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm hKM) hz.mem⟩
   obtain ⟨P, hP, hMP⟩ := typeC_exists_plane_of_ne (by norm_num) hq hΩ hex hK hz hP1 d hMz hMK
   obtain ⟨u, v, huv, rfl⟩ := hP
   obtain ⟨b, hb, hbu, hbv⟩ := exists_symplectic_basis_three u v huv
@@ -264,7 +213,7 @@ theorem exists_twin_triple (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f
   have hφker : φ.ker ≤ Subgroup.center (StatedSp 3 (GaloisField p f)) := by
     intro x hx
     have hx' : g * x * g⁻¹ ∈ d.ψ.ker := hx
-    exact mem_center_of_conj_mem_center (d.ker_le hx')
+    exact mem_center_of_conj (d.ker_le hx')
   have hMimg : locImg Ω z M = (planeGroup (stdPlane (GaloisField p f) 3 0)).map φ := by
     rw [hMP, hplane 0, Subgroup.map_map]
   have hM'img : locImg Ω z M' = (planeGroup (stdPlane (GaloisField p f) 3 1)).map φ := by
@@ -281,7 +230,7 @@ theorem exists_twin_triple (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f
     typeC_commutes_K_of_ne (by norm_num) hq hΩ hex hK hz hP1 d hM'z hM'K, ?_, ?_, ?_⟩
   · refine commutes_of_commutes_locImg hΩ hP1 hMz hM'z ?_
     rw [hMimg, hM'img]
-    refine commutes_map_of_commutes φ ?_
+    refine commutes_map_hom φ ?_
     intro x hx y hy
     rw [planeGroup_stdPlane] at hx hy
     exact (commute_longRootSp2 (by decide) hx hy).eq
@@ -310,7 +259,7 @@ theorem exists_twin_triple (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f
       rw [MonoidHom.mem_ker, map_commutatorElement, ← hzb, commutatorElement_eq_one_iff_mul_comm]
       exact d.commutes _ hzbK _ ⟨g * s * g⁻¹, rfl⟩
     exact longInv_mul_not_mem_center h2
-      (mem_center_of_forall_commutator_mem_center (isPerfect_statedSp_of_four_le h4) hcomm)
+      (comm_central_mem_center (isPerfect_statedSp_of_four_le h4) hcomm)
 
 end Triple
 
@@ -336,9 +285,9 @@ theorem sp3TwinP1_of_triangleInputs (hlay : TriangleLayers p f)
   obtain ⟨M', w', hM'Ω, hw', hM'K, hKM', hMM', hww', hzww'⟩ :=
     exists_twin_triple S.odd S.five S.inClass S.exact (mem_conjClass_self K) S.cls S.p1 d hM hw
       hMK hKM
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one S.cls
-  have hw2 : w * w = 1 := DeltaClosure.sq_eq_one hw
-  have hw'2 : w' * w' = 1 := DeltaClosure.sq_eq_one hw'
+  have hz2 : z * z = 1 := RouteD.mul_self_of_isClassicalMember S.cls
+  have hw2 : w * w = 1 := RouteD.mul_self_of_isClassicalMember hw
+  have hw'2 : w' * w' = 1 := RouteD.mul_self_of_isClassicalMember hw'
   have hzw : z * w = w * z := hKM z S.cls.mem w hw.mem
   have hzw' : z * w' = w' * z := hKM' z S.cls.mem w' hw'.mem
   have hww'c : w * w' = w' * w := hMM' w hw.mem w' hw'.mem

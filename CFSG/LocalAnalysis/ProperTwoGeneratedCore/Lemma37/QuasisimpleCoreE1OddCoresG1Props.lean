@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1OddCoresG1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -22,14 +23,14 @@ include hb hτN hτfpf hτ3
 
 theorem exists_of_mem_e1GBar {g : G ⧸ Z} (hg : g ∈ e1GBar Z u m y x τ) :
     ∃ v ∈ e1VBar Z u m y x, g = v ∨ g = v * (τ * caseC3Word Z u m y x 20 * τ⁻¹) :=
-  exists_of_mem_sup_zpowers (conj_mul_self_eq_one (hb.caseC3Word_mul_self_eq_one_iff.mpr
+  exists_of_mem_sup_zpowers (Quasithin.S1421QA17.conj_mul_self (hb.caseC3Word_mul_self_eq_one_iff.mpr
     (by decide)) τ) (fun _ hv => hb.commute_of_mem_e1VBar hτN
       (hb.e1GBar_commute hτN hτfpf hτ3) hv) hg
 
 theorem isElemAbelian_e1GBar : CFSG.Assembly.IsElemAbelian 2 (e1GBar Z u m y x τ) := by
   set r' := τ * caseC3Word Z u m y x 20 * τ⁻¹ with hr'
   have hr'r' : r' * r' = 1 :=
-    conj_mul_self_eq_one (hb.caseC3Word_mul_self_eq_one_iff.mpr (by decide)) τ
+    Quasithin.S1421QA17.conj_mul_self (hb.caseC3Word_mul_self_eq_one_iff.mpr (by decide)) τ
   have hVr' : ∀ v ∈ e1VBar Z u m y x, Commute v r' := fun _ hv =>
     hb.commute_of_mem_e1VBar hτN (hb.e1GBar_commute hτN hτfpf hτ3) hv
   have hVV : ∀ v ∈ e1VBar Z u m y x, ∀ w ∈ e1VBar Z u m y x, Commute v w := fun _ hv _ hw =>
@@ -112,7 +113,7 @@ theorem genuine_of_mem_e1GBar {g : G ⧸ Z} (hg : g ∈ e1GBar Z u m y x τ) (hg
   have g3 : CaseC3.Genuine Z (τ * r' * τ⁻¹) := hconj g1
   have g4 : CaseC3.Genuine Z (zb * (τ * r' * τ⁻¹)) := by rw [hzconj]; exact hconj g2
   have hrr' : r * r' = τ * r' * τ⁻¹ ∨ r * r' = zb * (τ * r' * τ⁻¹) := by
-    have hr''r'' := conj_mul_self_eq_one (conj_mul_self_eq_one
+    have hr''r'' := Quasithin.S1421QA17.conj_mul_self (Quasithin.S1421QA17.conj_mul_self
       (hb.caseC3Word_mul_self_eq_one_iff.mpr (by decide) : r * r = 1) τ) τ
     have key : r * r' = r * r' * (τ * r' * τ⁻¹) * (τ * r' * τ⁻¹) := by
       rw [mul_assoc (r * r'), hr''r'', mul_one]

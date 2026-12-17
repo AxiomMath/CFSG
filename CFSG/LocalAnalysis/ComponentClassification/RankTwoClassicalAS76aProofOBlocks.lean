@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviAut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -20,6 +22,7 @@ variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι�
 
 variable {oe}
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_mul (Y Y' : Matrix ι₂ ι₂ K) (X X' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     oblk oe Y X * oblk oe Y' X' = oblk oe (Y * Y') (X * X') := by
   rw [oblk, oblk, oblk, ← map_mul, fromBlocks_multiply]
@@ -29,11 +32,13 @@ theorem oblk_one :
     oblk oe (1 : Matrix ι₂ ι₂ K) (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = 1 := by
   rw [oblk, fromBlocks_one, map_one]
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_add (Y Y' : Matrix ι₂ ι₂ K) (X X' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     oblk oe Y X + oblk oe Y' X' = oblk oe (Y + Y') (X + X') := by
   rw [oblk, oblk, oblk, ← map_add, fromBlocks_add]
   simp
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_smul (c : K) (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     c • oblk oe Y X = oblk oe (c • Y) (c • X) := by
   rw [oblk, oblk, ← map_smul, fromBlocks_smul]
@@ -43,6 +48,7 @@ theorem det_oblk (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2
     (oblk oe Y X).det = Y.det * X.det := by
   rw [oblk, coe_reindexAlgEquiv, det_reindex_self, det_fromBlocks_zero₂₁]
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_injective {Y Y' : Matrix ι₂ ι₂ K} {X X' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (h : oblk oe Y X = oblk oe Y' X') : Y = Y' ∧ X = X' := by
   rw [oblk, oblk] at h
@@ -50,23 +56,27 @@ theorem oblk_injective {Y Y' : Matrix ι₂ ι₂ K} {X X' : Matrix (Fin 2 ⊕ F
   rw [fromBlocks_inj] at h1
   exact ⟨h1.1, h1.2.2.2⟩
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem eq_reindex_fromBlocks_oe (g : Matrix ι ι K) :
     ∃ A B C D, g = reindexAlgEquiv K K oe (fromBlocks A B C D) := by
   set g' := (reindexAlgEquiv K K oe).symm g with hg'
   refine ⟨g'.toBlocks₁₁, g'.toBlocks₁₂, g'.toBlocks₂₁, g'.toBlocks₂₂, ?_⟩
   rw [fromBlocks_toBlocks, hg', AlgEquiv.apply_symm_apply]
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_map_fun (g : K → K) (hg : g 0 = 0) (Y : Matrix ι₂ ι₂ K)
     (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     (oblk oe Y X).map g = oblk oe (Y.map g) (X.map g) := by
   simp only [oblk, coe_reindexAlgEquiv, reindex_apply, ← submatrix_map, fromBlocks_map,
     Matrix.map_zero _ hg]
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem transpose_oblk (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) :
     (oblk oe Y X)ᵀ = oblk oe Yᵀ Xᵀ := by
   rw [oblk, oblk, coe_reindexAlgEquiv, transpose_reindex, fromBlocks_transpose, transpose_zero]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_mulVec_inl (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (v : ι → K) (a : ι₂) :
     (oblk oe Y X *ᵥ v) (oe (.inl a)) = (Y *ᵥ fun a' => v (oe (.inl a'))) a := by
@@ -76,6 +86,7 @@ theorem oblk_mulVec_inl (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2)
   simp [Sum.elim_inl, Matrix.zero_mulVec]
   rfl
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem oblk_mulVec_inr (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K)
     (v : ι → K) (b : Fin 2 ⊕ Fin 2) :
     (oblk oe Y X *ᵥ v) (oe (.inr b)) = (X *ᵥ fun b' => v (oe (.inr b'))) b := by
@@ -112,6 +123,7 @@ open CFSG.Assembly.LowTwoRank
 variable {K : Type} [Field K] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂] [Fintype ι]
   [DecidableEq ι] {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι} {Q : (ι → K) → K} {Q₂ : (ι₂ → K) → K}
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem quad_oblk_mulVec
     (hQ : ∀ v, Q v = Q₂ (fun a => v (oe (.inl a))) + StatedQuadPlus 2 K (fun b => v (oe (.inr b))))
     (Y : Matrix ι₂ ι₂ K) (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (v : ι → K) :
@@ -124,6 +136,7 @@ theorem quad_oblk_mulVec
   · funext b
     exact oblk_mulVec_inr Y X v b
 
+omit [DecidableEq ι₂] [DecidableEq ι] in
 theorem quad_oblk_mulVec_eq
     (hQ : ∀ v, Q v = Q₂ (fun a => v (oe (.inl a))) + StatedQuadPlus 2 K (fun b => v (oe (.inr b))))
     {Y : Matrix ι₂ ι₂ K} {X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
@@ -480,3 +493,19 @@ theorem oKappa_injective : Function.Injective (oKappa oe hQ) := by
 end Bars
 
 end CFSG.ComponentClassification.RankTwoClassical
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoClassical.ORigid
+open Matrix
+open scoped MatrixGroups
+variable {K : Type} [Field K] {ι₂ : Type} {ι : Type} [Fintype ι₂] [DecidableEq ι₂] [Fintype ι] [DecidableEq ι] (oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι)
+
+public theorem oRhoTwoGL_injective : Function.Injective (oRhoTwoGL (K := K) oe) := fun A A' h => by
+  have h1 := congrArg (fun g : GL ι K => (g : Matrix ι ι K)) h
+  simp only [coe_oRhoTwoGL] at h1
+  have h2 := (oblk_injective h1).2
+  rw [rhoTwoMat_apply, rhoTwoMat_apply, fromBlocks_inj] at h2
+  exact Subtype.ext h2.1
+
+end CFSG.ComponentClassification.RankTwoClassical.ORigid

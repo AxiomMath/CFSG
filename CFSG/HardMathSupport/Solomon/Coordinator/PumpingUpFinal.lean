@@ -14,6 +14,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4All
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMDownB
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPF4B2Two
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -29,7 +30,7 @@ theorem pumpingUpFacts_of_last_leaves
     (hD : LieComp.ExcRationalLieTypesOuterD) (hD5 : LieComp.ExcRationalLieTypesOuterDP 5) :
     CFSG.Yardstones.M67c2c3e09a6b.PumpingUpFacts := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM := CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hR : ∀ name ∈ restNamesOpen, SporNoPumpup name := by
@@ -42,7 +43,7 @@ theorem pumpingUpFacts_of_last_leaves
     · exact sporNoPumpup_M_of_uninverted hSpM inputONGroup_holds hOut B3B.hUM_holds
   exact pumpingUpFacts_of_leaves
     (CFSG.HardMathSupport.Dickson.Sec6.BM.sporL3DownInner_B_of_leaf
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       (Dickson.Sec6.BM.b3BLeaf_of_rep
           CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free))
     CFSG.HardMathSupport.Dickson.Sec6.BM2.sporL3DownInner_M_holds

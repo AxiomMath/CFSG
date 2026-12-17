@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtLJComm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtLJCtx
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

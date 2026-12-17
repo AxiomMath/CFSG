@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTransvectionCore
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBlocks
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -284,7 +288,7 @@ lemma B1_decomp (hK : Nat.card K = 4)
       exact hxInn' (by simpa [Subgroup.mem_subgroupOf] using hxmem)
     omega
   obtain ⟨A, φ, hxA⟩ :=
-    exists_uConjAut_mul_uFieldAut (fieldDataFour hK) three_le_six six_not_exception x'
+    exists_uConjAut_mul_uFieldAut (fieldDataFour hK) three_le_six not_six_eq_three x'
   by_cases hφ : φ = 1
   · exfalso
     have hx2sub : (⟨x', hxH⟩ : H') ^ 2 ∈ Inn.subgroupOf H' :=
@@ -327,7 +331,7 @@ lemma B1_decomp (hK : Nat.card K = 4)
 
 lemma tZeroSU_eq_tv (hK : Nat.card K = 4) :
     tZeroSU hK = tvTransSU (fieldDataFour hK) (by decide : (0 : Fin 6) ≠ 1) := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   apply eq_of_coe_eq
   rw [tZeroSU, coe_permSU, coe_tvTransSU]
   ext i j
@@ -440,7 +444,7 @@ lemma AN_comm (hK : Nat.card K = 4) (A : ↥(uU (fieldDataFour hK) 6))
     ((A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) * tvNil (K := K) (n := 6) 0 1 =
       tvNil (K := K) (n := 6) 0 1 * ((A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   let Pt : ↥(StatedSU 6 (2 ^ 1) K) := tZeroSU hK
   have ht : t = projH (StatedSU 6 (2 ^ 1) K) Pt := by rw [ht0]; rfl
   have hφPt : glAut φ ((Pt : GL (Fin 6) K)) = (Pt : GL (Fin 6) K) := by
@@ -565,7 +569,7 @@ lemma tvBlock_mul_of_commute_tvNil (hK : Nat.card K = 4)
     (hM' : M' * tvNil (K := K) (n := 6) 0 1 = tvNil (K := K) (n := 6) 0 1 * M') :
     tvBlock (0 : Fin 6) 1 (M * M') =
       tvBlock (0 : Fin 6) 1 M * tvBlock (0 : Fin 6) 1 M' := by
-  have := charP_two_of_card_four hK
+  have := charP_two_of_card_four_B42 hK
   have h01 : (0 : Fin 6) ≠ 1 := by decide
   have hrow : ∀ k ∈ ({0, 1}ᶜ : Finset (Fin 6)), M k 0 = M k 1 := by
     obtain ⟨μ, h1, -⟩ := (commute_tvNil_iff (i := 0) (j := 1) h01 (M := M)).mp hM
@@ -911,7 +915,7 @@ lemma block_eq (hK : Nat.card K = 4)
     apply Units.ext
     simpa [u] using hc4
   have hu1 : u = 1 := by
-    have h3 := cube_unit_eq_one (K := K) hK u
+    have h3 := cube_unit_eq_one (L := K) hK u
     calc u = u ^ 3 * u := by rw [h3, one_mul]
       _ = u ^ 4 := (pow_succ u 3).symm
       _ = 1 := hu4
@@ -937,8 +941,8 @@ lemma B45 (hK : Nat.card K = 4)
       tvNil (K := K) (n := 6) 0 1 = tvNil (K := K) (n := 6) 0 1 *
         ((A : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) : False := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := charP_two_of_card_four hK
-  obtain ⟨ω, hω⟩ := exists_root_omega (K := K) hK
+  have := charP_two_of_card_four_B42 hK
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root (K := K) hK
   let d : Fin 4 → K := ![ω, ω, ω, 1]
   have hd : ∀ k, (fieldDataFour hK).norm (d k) = 1 := by
     intro k
@@ -1072,7 +1076,7 @@ theorem card_pCoreOf_inf_centralizer_le (hK : Nat.card K = 4)
     exact h
   have hO_le_Inn : O ≤ Inn := by
     by_contra hnot
-    rw [_root_.IsConcreteLE.le_iff] at hnot
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
     push Not at hnot
     obtain ⟨x, hxO, hxInn⟩ := hnot
     have hxG : x ∈ G := (CFSG.LieType.BorelTits.pCoreOf_le 2 G) hxO

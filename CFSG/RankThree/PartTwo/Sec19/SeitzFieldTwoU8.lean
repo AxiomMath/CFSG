@@ -33,7 +33,7 @@ theorem scalar_of_suConj_eq_one (h : UnitaryFieldData 2 3 K) {X : unitaryIsom3 h
         _ = g * X := by rw [h1]
     exact congrArg Units.val h2
   have hK3 : 3 ∣ Nat.card K - 1 := by rw [h.card]; norm_num
-  obtain ⟨ω, hω⟩ := Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   have hω3 : ω ^ 3 = 1 := hω.pow_eq_one
   have hQ : 2 ^ 3 % 3 = 2 := by norm_num
   have hωN : h.norm ω = 1 := by
@@ -190,7 +190,7 @@ theorem planeGen_unitaryPSU_eight_of_not_le
   have hQ : 2 ^ 3 % 3 = 2 := by norm_num
   have hq : 2 < 2 ^ 3 := by norm_num
   have h3 := three_ne_zero_of_unitaryFieldData h hQ
-  obtain ⟨φ, hφE, hφN⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨φ, hφE, hφN⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨y, hyE, hyN, hy1⟩ := exists_ne_one_inf_psuConj_range h3 hq hE hc hnot
   obtain ⟨σ, -, H, hφH⟩ := unitary_order_three_field_descent hq φ (hE.2 φ hφE) hφN
   obtain ⟨B, hB⟩ := hyN

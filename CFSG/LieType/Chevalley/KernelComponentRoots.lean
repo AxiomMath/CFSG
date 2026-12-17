@@ -18,15 +18,6 @@ theorem iform_smul
 theorem symmetrizer_pos (τ : Tag) (j : Fin τ.rank) : 0 < τ.symmetrizer j j := by
   cases τ <;> fin_cases j <;> decide
 
-theorem height_add (u v : Fin τ.rank → ℤ) : height (u + v) = height u + height v := by
-  simp only [height, Pi.add_apply, Finset.sum_add_distrib]
-
-theorem height_zsmul (c : ℤ) (v : Fin τ.rank → ℤ) : height (c • v) = c * height v := by
-  simp only [height, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-
-theorem height_sub (u v : Fin τ.rank → ℤ) : height (u - v) = height u - height v := by
-  simp only [height, Pi.sub_apply, Finset.sum_sub_distrib]
-
 theorem height_finset_sum {ι : Type*} (s : Finset ι) (f : ι → Fin τ.rank → ℤ) :
     height (∑ i ∈ s, f i) = ∑ i ∈ s, height (f i) := by
   simp only [height, Finset.sum_apply]
@@ -781,3 +772,411 @@ theorem simpleRoots_connected
     exact one_ne_zero hcoord
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem iform_sum_sum
+    {ι κ : Type*} (s : Finset ι) (t : Finset κ)
+    (a : ι → ℤ) (u : ι → Fin Tag.E6.rank → ℤ) (b : κ → ℤ)
+    (v : κ → Fin Tag.E6.rank → ℤ) :
+    iform (∑ i ∈ s, a i • u i) (∑ j ∈ t, b j • v j) =
+      ∑ i ∈ s, ∑ j ∈ t, a i * (b j * iform (u i) (v j)) := by
+  rw [iform_finset_sum_left]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [iform_finset_sum_right]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [iform_smul_left, iform_smul_right]
+
+end CFSG.StandardType.TablePThreeKG
+
+namespace CFSG.SeitzReduction.E6Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem image_smul_setOf_iform (w : WeylGroup .E6) (v : Fin Tag.E6.rank → ℤ) (P : ℤ → Prop) :
+    (fun γ => w • γ) '' {γ | IsRoot .E6 γ ∧ P (iform γ v)} =
+      {γ | IsRoot .E6 γ ∧ P (iform γ (w • v))} := by
+  ext γ
+  constructor
+  · rintro ⟨β, ⟨hβ, hP⟩, rfl⟩
+    exact ⟨IsRoot.smul hβ w, by rwa [iform_smul]⟩
+  · rintro ⟨hγ, hP⟩
+    refine ⟨w⁻¹ • γ, ⟨IsRoot.smul hγ w⁻¹, ?_⟩, smul_inv_smul w γ⟩
+    have e : iform (w⁻¹ • γ) v = iform γ (w • v) := by
+      rw [← iform_smul w, smul_inv_smul]
+    rwa [e]
+
+end CFSG.SeitzReduction.E6Pilot
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped TensorProduct
+
+public theorem langRatCI_corootPair_eq_iform {τ : Tag}
+    {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (h2 : iform β β = 2)
+    (γ : Fin τ.rank → ℤ) : corootPair β γ = iform β γ := by
+  have h := corootPair_mul hβ γ
+  rw [h2] at h
+  omega
+
+end CFSG.StandardType.LangRat
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem rootReflection_mem_componentWeylGroup_of_mem {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)}
+    (hΨ : IsRootComponent Ψ) {γ : Fin τ.rank → ℤ} (hγ : γ ∈ Ψ) :
+    rootReflection γ ∈ componentWeylGroup Ψ := by
+  obtain ⟨w, hw, β, hβ, rfl⟩ := exists_smul_simpleRoot hΨ hγ
+  rw [rootReflection_smul_root w (simpleRoots_isRoot hβ)]
+  exact mul_mem (mul_mem hw (rootReflection_mem_componentWeylGroup hβ)) (inv_mem hw)
+
+end CFSG.LocalAnalysis.GLTheoremA.T171Sh
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag}
+
+public theorem rootReflection_commute
+    {β γ : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hγ : IsRoot τ γ)
+    (h : iform β γ = 0) : Commute (rootReflection β) (rootReflection γ) := by
+  have e := rootReflection_smul_root (rootReflection β) hγ
+  rw [rootReflection_smul_of_iform_eq_zero hβ h, rootReflection_inv hβ] at e
+  calc rootReflection β * rootReflection γ =
+      rootReflection β * rootReflection γ * rootReflection β * rootReflection β := by
+        rw [mul_assoc _ (rootReflection β), rootReflection_mul_self hβ, mul_one]
+    _ = rootReflection γ * rootReflection β := by rw [← e]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag}
+
+public theorem rootReflection_smul_all
+    (w : WeylGroup τ) (γ : Fin τ.rank → ℤ) :
+    rootReflection (w • γ) = w * rootReflection γ * w⁻¹ := by
+  by_cases hγ : IsRoot τ γ
+  · exact rootReflection_smul_root w hγ
+  · have hwγ : ¬ IsRoot τ (w • γ) := fun hh => hγ ((isRoot_smul_iff w).1 hh)
+    simp [rootReflection, hγ, hwγ]
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.HardMathSupport.Timmesfeld.RootAut
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag}
+
+public theorem corootPair_sum {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) {ι : Type*} (s : Finset ι)
+    (c : ι → ℤ) (u : ι → Fin τ.rank → ℤ) :
+    corootPair β (∑ i ∈ s, c i • u i) = ∑ i ∈ s, c i * corootPair β (u i) := by
+  have hp := iform_self_pos_of_isRoot hβ
+  have h1 := corootPair_mul hβ (∑ i ∈ s, c i • u i)
+  have h2 : (∑ i ∈ s, c i * corootPair β (u i)) * iform β β =
+      2 * iform β (∑ i ∈ s, c i • u i) := by
+    rw [iform_finset_sum_right, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [iform_smul_right, mul_assoc, corootPair_mul hβ]
+    ring
+  exact mul_right_cancel₀ hp.ne' (h1.trans h2.symm)
+
+end CFSG.HardMathSupport.Timmesfeld.RootAut
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem corootPair_eq_sum
+    {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (δ : Fin τ.rank → ℤ) :
+    corootPair β δ = ∑ i, δ i * corootPair β (Pi.single i 1) := by
+  have hN := iform_self_pos_of_isRoot hβ
+  have hδ : δ = ∑ i, δ i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
+    funext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  have h1 : corootPair β δ * iform β β =
+      (∑ i, δ i * corootPair β (Pi.single i 1)) * iform β β := by
+    rw [corootPair_mul hβ, Finset.sum_mul]
+    conv_lhs => rw [hδ, iform_finset_sum_right, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [iform_smul_right, mul_assoc, corootPair_mul hβ]
+    ring
+  exact mul_right_cancel₀ hN.ne' h1
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.StandardType.StepTwoToralIndex
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped Matrix
+
+public theorem sum_mul_corootPair_single {τ : Tag} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
+    ∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) = 2 := by
+  have hpos := iform_self_pos_of_isRoot hα
+  have hα' : α = ∑ i, α i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  have hsum : iform α α = ∑ i, α i * iform α (Pi.single i 1) := by
+    calc iform α α = iform α (∑ i, α i • (Pi.single i 1 : Fin τ.rank → ℤ)) :=
+          congrArg (iform α) hα'
+      _ = ∑ i, α i * iform α (Pi.single i 1) := by
+          rw [iform_finset_sum_right]
+          exact Finset.sum_congr rfl fun i _ => iform_smul_right _ _ _
+  have h : (∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ)) * iform α α =
+      2 * iform α α := by
+    rw [Finset.sum_mul]
+    calc ∑ i, α i * corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) * iform α α
+        = ∑ i, α i * (corootPair α (Pi.single i 1 : Fin τ.rank → ℤ) * iform α α) :=
+          Finset.sum_congr rfl fun i _ => by ring
+      _ = ∑ i, α i * (2 * iform α (Pi.single i 1)) :=
+          Finset.sum_congr rfl fun i _ => by rw [corootPair_mul hα]
+      _ = 2 * iform α α := by
+          rw [hsum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun i _ => by ring
+  exact mul_right_cancel₀ hpos.ne' h
+
+end CFSG.StandardType.StepTwoToralIndex
+
+namespace CFSG.StandardType.LayerCycRoot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+variable {τ : Tag}
+
+public theorem corootPair_smul_smul (w : WeylGroup τ) (δ v : Fin τ.rank → ℤ) :
+    corootPair (w • δ) (w • v) = corootPair δ v := by
+  simp only [corootPair, iform_smul]
+
+end CFSG.StandardType.LayerCycRoot
+
+namespace CFSG.StandardType.LayerCycCoroot
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped Pointwise
+variable {τ : Tag}
+
+public theorem corootPair_neg_root {δ : Fin τ.rank → ℤ} (hδ : IsRoot τ δ) (v : Fin τ.rank → ℤ) :
+    corootPair (-δ) v = -corootPair δ v := by
+  have h1 := corootPair_mul hδ v
+  have h2 := corootPair_mul (IsRoot.neg hδ) v
+  have hn : iform (-δ) v = -iform δ v := by
+    simp only [iform, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+  have hnn : iform (-δ) (-δ) = iform δ δ := by
+    simp only [iform, Pi.neg_apply, neg_mul, mul_neg, neg_neg]
+  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hδ).ne'
+  rw [neg_mul, h1, ← hnn, h2, hn]
+  ring
+
+end CFSG.StandardType.LayerCycCoroot
+
+namespace CFSG.StandardType.QTwoCav
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement MatrixGroups
+variable {τ : Tag}
+
+public theorem corootPair_self_eq_two {α : Fin τ.rank → ℤ}
+    (hα : IsRoot τ α) : corootPair α α = 2 := by
+  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hα).ne'
+  exact corootPair_mul hα α
+
+end CFSG.StandardType.QTwoCav
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem prod_map_rootReflection_smul {τ : Tag}
+    (l : List (Fin τ.rank → ℤ)) (hl : ∀ β ∈ l, IsRoot τ β)
+    (v : Fin τ.rank → ℤ) :
+    (l.map rootReflection).prod • v = l.foldr (fun β u => u - corootPair β u • β) v := by
+  induction l with
+  | nil => simp
+  | cons β l ih =>
+    rw [List.map_cons, List.prod_cons, mul_smul, ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
+      rootReflection_smul (hl β List.mem_cons_self), List.foldr_cons]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj
+
+namespace CFSG.StandardType.LangRat
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem ncard_eq_two_mul_posRoots
+    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ)
+    (hfin : Ψ.Finite) : Ψ.ncard = 2 * (posRoots Ψ).ncard := by
+  classical
+  have hu : Ψ = posRoots Ψ ∪ negRoots Ψ := by
+    ext α
+    constructor
+    · intro hα
+      exact (mem_posRoots_or_mem_negRoots hΨ hα).elim Or.inl Or.inr
+    · rintro (h | h)
+      · exact h.1
+      · exact ((mem_negRoots_iff hΨ).1 h).1
+  have hdisj : Disjoint (posRoots Ψ) (negRoots Ψ) :=
+    Set.disjoint_left.2 fun α h1 h2 => not_mem_negRoots_of_mem_posRoots h1 h2
+  have himg : negRoots Ψ = (fun α : Fin τ.rank → ℤ => -α) '' posRoots Ψ := by
+    ext α
+    constructor
+    · intro h
+      exact ⟨-α, h, by simp⟩
+    · rintro ⟨β, hβ, rfl⟩
+      change -(-β) ∈ posRoots Ψ
+      rw [neg_neg]
+      exact hβ
+  have hfp : (posRoots Ψ).Finite := hfin.subset fun α hα => hα.1
+  have hfn : (negRoots Ψ).Finite := by rw [himg]; exact hfp.image _
+  conv_lhs => rw [hu]
+  rw [Set.ncard_union_eq hdisj hfp hfn, himg, Set.ncard_image_of_injective _ neg_injective]
+  ring
+
+end CFSG.StandardType.LangRat
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem e6_rootReflection_single (j : Fin Tag.E6.rank) :
+    rootReflection (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = simple Tag.E6 j := by
+  rw [rootReflection_eq_conj (w := 1) (j := j) (by simp)]
+  simp
+
+end CFSG.StandardType.SCFourCover
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem exc_card_pos_odd_aux2 {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
+    (v : Fin τ.rank → ℤ) : corootPair β (-v) = - corootPair β v := by
+  have hpos := iform_self_pos_of_isRoot hβ
+  have hneg : iform β (-v) = - iform β v := by
+    rw [show -v = (-1 : ℤ) • v by rw [neg_one_smul], iform_smul_right]
+    ring
+  have h1 := corootPair_mul hβ (-v)
+  have h2 := corootPair_mul hβ v
+  rw [hneg] at h1
+  apply mul_right_cancel₀ hpos.ne'
+  rw [h1]
+  have e : (2 : ℤ) * -iform β v = - (corootPair β v * iform β β) := by
+    have h3 : (2 : ℤ) * -iform β v = -(2 * iform β v) := by ring
+    rw [h3, ← h2]
+  rw [e]
+  ring
+
+end CFSG.LocalAnalysis.GLTheoremA.I167
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+
+public theorem exc_component_finite {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
+    Ψ.Finite :=
+  (finite_setOf_isRoot τ).subset fun α hα => hΨ.isRoot α hα
+
+end CFSG.LocalAnalysis.GLTheoremA.I167
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem closure_rootReflection_le_componentWeylGroup
+    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) :
+    Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ Ψ, s = rootReflection γ} ≤
+      componentWeylGroup Ψ :=
+  (Subgroup.closure_le _).2 <| by
+    rintro s ⟨γ, hγ, rfl⟩
+    exact LocalAnalysis.GLTheoremA.T171Sh.rootReflection_mem_componentWeylGroup_of_mem hΨ hγ
+
+end CFSG.StandardType.LieKnownR2.ExcPos
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {τ : Tag}
+
+public theorem excOth_reflect (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {β : Fin τ.rank → ℤ}
+    (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
+  rw [rootReflection_smul hβ]
+  have h2 := corootPair_mul hβ v
+  rw [excOth_iform_self hτ hβ] at h2
+  have : corootPair β v = iform β v := by linarith
+  rw [this]
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K155X
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem l154td4_rootReflection_smul {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
+    (x : Fin Tag.E6.rank → ℤ) : rootReflection γ • x = x - iform γ x • γ := by
+  rw [rootReflection_smul hγ x]
+  have h : corootPair γ x = iform γ x := by
+    unfold corootPair
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ]
+    exact Int.mul_ediv_cancel_left _ (by norm_num)
+  rw [h]
+
+end CFSG.LocalAnalysis.GLTheoremA.K155X
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem rootReflection_smul_eq_sub
+    {τ : Tag} (hsym : ∀ i, τ.symmetrizer i i = 1) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β)
+    (v : Fin τ.rank → ℤ) : rootReflection β • v = v - iform β v • β := by
+  rw [rootReflection_smul hβ]
+  have h2 : iform β β = 2 := TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
+  have h := corootPair_mul hβ v
+  rw [h2] at h
+  have hcp : corootPair β v = iform β v :=
+    mul_right_cancel₀ (two_ne_zero) (by rw [h]; ring)
+  rw [hcp]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+public theorem ggQ2HeartJDictAux_corootPair {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β)
+    (v : Fin Tag.E6.rank → ℤ) : corootPair β v = iform β v := by
+  have h := corootPair_mul hβ v
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ] at h
+  omega
+
+end CFSG.StandardType

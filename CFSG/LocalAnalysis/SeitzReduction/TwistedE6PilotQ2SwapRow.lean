@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapRowTriangle
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Rigid
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2Main
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib
 
 public section
 
@@ -35,7 +37,7 @@ theorem modelToG_perfectCore_inf_centralizer [Finite G] [Finite M] {D Y : Subgro
       perfectCore (modelToG e D ⊓ centralizer (modelToG e Y : Set G)) := by
   have h1 : (D ⊓ centralizer (Y : Set M)).subgroupOf C =
       D.subgroupOf C ⊓ centralizer (Y.subgroupOf C : Set C) := by
-    rw [centralizer_subgroupOf hY]
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hY]
     exact Subgroup.comap_inf _ _ _
   have h2 : UnitaryPilot.modelToG e (D.subgroupOf C ⊓ centralizer (Y.subgroupOf C : Set C)) =
       modelToG e D ⊓ centralizer (modelToG e Y : Set G) := by
@@ -164,7 +166,7 @@ theorem nonempty_swapCover_2E6_nonsplit_two (hset : SeitzSetting G L)
     have hOutL := (outer_solvable_and_center_eq_bot_twistedE6 hK σ e).1
     have hPL := std_perfect_le hset.standardSetting hOutL htC ht hPp hPt
     exact perfect_le_map_symm_of_centralizer_eq e
-      (subgroupOf_le_centralizer_subgroupOf hXD) hAA
+      (FeitThompson.Proofs.subgroupOf_le_centralizer_subgroupOf hXD) hAA
       (centralizer_nonsplit_subgroupOf hf hk hK hσ hAJ hA hcyc) hPL hPX hPp
   exact nonempty_swapCover_of_decomposition htt hperf hc hsup hnorm hDp hDt hDE hPD
 

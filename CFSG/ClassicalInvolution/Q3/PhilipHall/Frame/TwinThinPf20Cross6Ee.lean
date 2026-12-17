@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf20Cross6Loc
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf15Ker
 public import CFSG.ClassicalInvolution.Q3.TL4AECoverH
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -31,7 +32,7 @@ theorem pCoreOf_conj_mem_self {H : Subgroup G} {y : G} (hy : y ∈ H) {p : G}
     (hp : p ∈ pCoreOf 2 H) : y * p * y⁻¹ ∈ pCoreOf 2 H := by
   have hT := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 H H le_rfl
     (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  have hpH : p ∈ H := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H hp
+  have hpH : p ∈ H := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H hp
   have := hT.conj_mem ⟨p, hpH⟩ (Subgroup.mem_subgroupOf.mpr hp) ⟨y, hy⟩
   exact Subgroup.mem_subgroupOf.mp this
 
@@ -42,7 +43,7 @@ theorem pCoreOf_conj_mem {H : Subgroup G} {c : G} (hc : c ∈ Subgroup.normalize
   have hQH : conjSub c P₂ ≤ H := by
     intro q hq
     rw [mem_conjSub_iff] at hq
-    have h1 : c⁻¹ * q * c ∈ H := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 H hq
+    have h1 : c⁻¹ * q * c ∈ H := RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H hq
     have h2 := (hHn _).mp h1
     have e : c * (c⁻¹ * q * c) * c⁻¹ = q := by group
     rwa [e] at h2
@@ -96,7 +97,7 @@ theorem sq_ker_of_pCore {P : Set (Subgroup G)} {k : ℕ} (hk : 5 ≤ k) (I : AEI
   rw [e, map_mul, hv₁, ← map_mul, TL4.ofVec_mul_ofVec]
   have h0 : (v₁ + v₁ : Fin k → ZMod 2) = 0 := by
     funext i
-    exact zmod_two_add_self _
+    exact zmod2_add_self _
   rw [h0]
   exact (congrArg (AE.mkQ k) (rfl : (ofVec (0 : Fin k → ZMod 2)) = 1)).trans (map_one _)
 
@@ -111,7 +112,7 @@ theorem conj_wc_embed {n : ℕ} (ι : Fin 4 ↪ Fin n) {j : Fin n} (hj : j ∉ S
     _ = embed ι (ofVec (vec4 [0]) * (yQ * m' * yQ⁻¹) * ofVec (vec4 [0])) :=
         twinVec_conj_embed ι hj _
     _ = _ := by
-        rw [mul_inv_rev, TwinThinPf20.ofVec_inv_eq]
+        rw [mul_inv_rev, CFSG.ClassicalInvolution.Q3.AE.ofVec_inv]
         congr 1
         group
 
@@ -133,9 +134,9 @@ theorem pCore_comm {m : ℕ} (hm : 5 ≤ m) (hm8 : m ≠ 8)
     rw [S.fam_gen]
   rw [← hP] at hx hy
   have hxX : x ∈ pSpan (fam K (conjSub g (piGen π))) :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hx
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx
   have hyX : y ∈ pSpan (fam K (conjSub g (piGen π))) :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 _ hy
+    RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hy
   set T : Subgroup ↥(pSpan (fam K (conjSub g (piGen π)))) :=
     (pCoreOf 2 (pSpan (fam K (conjSub g (piGen π))))).subgroupOf
       (pSpan (fam K (conjSub g (piGen π)))) with hT
@@ -146,7 +147,7 @@ theorem pCore_comm {m : ℕ} (hm : 5 ≤ m) (hm8 : m ≠ 8)
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2
       (pSpan (fam K (conjSub g (piGen π))))).of_equiv
       (Subgroup.subgroupOfEquivOfLe
-        (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2
+        (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2
           (pSpan (fam K (conjSub g (piGen π)))))).symm
   have h := TL4.aeCoverElemO2_proved G _ m J hm (S.aeCoverHyp hm hm8 J) T hTn hT2
     ⟨x, hxX⟩ hx ⟨y, hyX⟩ hy

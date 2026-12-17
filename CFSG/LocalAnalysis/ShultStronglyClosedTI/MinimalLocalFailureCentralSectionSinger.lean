@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCentralSectionBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSectionCharacteristic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -14,27 +15,6 @@ open CFSG.ShultStronglyClosedTI.ProperPairModel
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_conj_mem_of_characteristic {A : Subgroup G} {R : Subgroup A}
-    (hR : R.Characteristic) {g : G} (hg : g ∈ Subgroup.normalizer (A : Set G)) {n : G}
-    (hn : n ∈ R.map A.subtype) : g * n * g⁻¹ ∈ R.map A.subtype := by
-  obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hn
-  let σ := A.normalizerMonoidHom ⟨g, hg⟩
-  have hσ : σ r ∈ R := by
-    have := (Subgroup.characteristic_iff_comap_eq.mp hR σ).symm ▸ hr
-    exact this
-  refine Subgroup.mem_map.mpr ⟨σ r, hσ, ?_⟩
-  exact Subgroup.normalizerMonoidHom_apply_apply_coe A ⟨g, hg⟩ r
-
-omit [Finite G] in
-theorem isElementaryAbelian_subgroupOf {E A : Subgroup G} (hE : IsElemAbelian 2 E) :
-    IsElementaryAbelian 2 (E.subgroupOf A) :=
-  { toIsMulCommutative := isMulCommutative_iff.mpr fun a b => Subtype.ext (Subtype.ext (by
-      have h := isMulCommutative_iff.mp hE.1 ⟨(a : G), a.2⟩ ⟨(b : G), b.2⟩
-      simpa using congrArg Subtype.val h))
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
-      Subtype.ext (Subtype.ext (hE.2 (a : G) a.2)) }
 
 namespace FinalHyps
 
@@ -67,7 +47,7 @@ theorem section_inf_J
     intro a
     exact Subtype.ext (hAQ a a.2 y hy)
   have : Q'.Normal := Subgroup.normal_of_le_center hQ'Z
-  have hQ'el : IsElementaryAbelian 2 Q' := isElementaryAbelian_subgroupOf hQ
+  have hQ'el : IsElementaryAbelian 2 Q' := QuasithinUnique.Setup.Layer.isElementaryAbelian_subgroupOf hQ
   have hQ'card : Nat.card Q' = Nat.card Q :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQA).toEquiv
   have hAQel : IsElementaryAbelian 2 (A ⧸ Q') :=
@@ -147,7 +127,7 @@ theorem section_inf_J
     have : (⟨a, ha.1⟩ : A) ∈ T' := ha.2
     rw [h0, Subgroup.mem_bot] at this
     exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have hT'el : IsElementaryAbelian 2 T' := isElementaryAbelian_subgroupOf hEA
+  have hT'el : IsElementaryAbelian 2 T' := QuasithinUnique.Setup.Layer.isElementaryAbelian_subgroupOf hEA
   have hQT' : Q' ⊓ T' = ⊥ := by
     rw [eq_bot_iff]
     intro a ⟨haQ, haJ⟩
@@ -191,7 +171,7 @@ theorem section_inf_J
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQA] at h
   have hNn : (N.subgroupOf H).Normal := by
     refine ⟨fun n hn g => ?_⟩
-    exact map_subtype_conj_mem_of_characteristic hRchar (hAN g.2) hn
+    exact pu_conj_mem hRchar (hAN g.2) hn
   rcases hmin N (hNA.trans hAH) hNn hQN hNA with hNQ | hNA'
   · apply hQR.ne
     apply Subgroup.map_injective A.subtype_injective

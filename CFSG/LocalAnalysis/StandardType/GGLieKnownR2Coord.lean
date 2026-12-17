@@ -71,7 +71,7 @@ theorem prodX_mem_Qθ
   | nil => rw [CoordAux.prodX_nil]; exact one_mem _
   | cons a L ih =>
     rw [CoordAux.prodX_cons]
-    exact mul_mem (pinnedX_mem_Qθ_of_mem_Deg1 (hL a List.mem_cons_self) _)
+    exact mul_mem (HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (hL a List.mem_cons_self) _)
       (ih fun b hb => hL b (List.mem_cons_of_mem _ hb))
 
 open Classical in
@@ -94,7 +94,7 @@ theorem heisCoord_conj_pinnedX_param
   rw [pinnedX_conj_simplyLaced_param τ hτ h2 hβ1.1 hγ hne hne' t c]
   split_ifs with h
   · have hγβ : γ + β ∈ Deg1 τ := CoordAux.mem_Deg1.2 ⟨h, by rw [Pi.add_apply, hγ0, hβ1.2, zero_add]⟩
-    rw [hs.mul _ (pinnedX_mem_Qθ_of_mem_Deg1 hγβ (t * c)) _ (pinnedX_mem_Qθ_of_mem_Deg1 hβ c),
+    rw [hs.mul _ (HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hγβ (t * c)) _ (HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ c),
       hs.pinnedX_deg1 _ hγβ, hs.pinnedX_deg1 _ hβ, add_comm]
   · rw [one_mul, hs.pinnedX_deg1 _ hβ, add_zero]
 
@@ -118,7 +118,7 @@ theorem heisCoord_conj_prodX_param
         (pinnedX τ K γ t * a * (pinnedX τ K γ t)⁻¹) *
           (pinnedX τ K γ t * P * (pinnedX τ K γ t)⁻¹) := fun a P => by group
     rw [CoordAux.prodX_cons, e, (heisCoord_spec τ K).mul _
-      (conj_mem_Qθ hg (pinnedX_mem_Qθ_of_mem_Deg1 hβ _)) _ (conj_mem_Qθ hg (prodX_mem_Qθ hL' c)),
+      (conj_mem_Qθ hg (HardMathSupport.Foote.Coordinator.TwistedFrame.IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ _)) _ (conj_mem_Qθ hg (prodX_mem_Qθ hL' c)),
       heisCoord_conj_pinnedX_param hτ hγ hγ0 hβ, heisCoord_conj_prodX_param hτ hγ hγ0 t c L hL',
       List.map_cons, List.sum_cons]
 

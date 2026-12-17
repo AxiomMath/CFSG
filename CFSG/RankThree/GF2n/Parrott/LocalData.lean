@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Setup
 public import CFSG.RankThree.GF2n.Parrott.PSp43Model
-public import Certificates.Certificate2012
+import Certificates.Kernel.Sporadic.PSp45.Facts
 
 public section
 
@@ -156,16 +156,10 @@ theorem QP45_le_QA45 : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
   · exact Subgroup.subset_closure (by simp)
   · exact Subgroup.subset_closure (by simp)
 
-theorem card_QP45 : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
-
-theorem card_QA45 : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2]
-
 theorem card_QP45_subgroupOf :
     Nat.card (QP45.originalSubgroup.subgroupOf QA45.originalSubgroup) = 25920 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe QP45_le_QA45).toEquiv]
-  exact card_QP45
+  exact OddStandard.SmallF3.Omega.card_QP45
 
 theorem index_QP45 :
     (QP45.originalSubgroup.subgroupOf QA45.originalSubgroup).index = 2 := by
@@ -223,10 +217,33 @@ theorem mk_t_mul_u :
   rw [mk_eq_mk_iff (D := D)]
   simp only [map_mul, qH_tH, qH_uH]
   apply Subtype.ext
-  simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, Subgroup.coe_one] using t_commute_u
+  simpa only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_pow, Subgroup.coe_one] using CertificateChecks.Parrott946.Alg.t_commute_u
 
 omit [Finite G] in
 @[simp] theorem mk_one :
     QuotientGroup.mk' ((J z).subgroupOf (H z)) (1 : ↥(H z)) = 1 := map_one _
+
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G} [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
+
+omit [Finite G] in
+public theorem derived_le_P_H :
+    ⁅H z, H z⁆ ≤ (P_H (z := z) (D := D)).map (H z).subtype := by
+  have : (P_H (z := z) (D := D)).Normal := P_H_normal (z := z) (D := D)
+  have hcard : Nat.card (↥(H z) ⧸ P_H (z := z) (D := D)) = 2 := by
+    rw [← Subgroup.index_eq_card]
+    exact index_P_H (z := z) (D := D)
+  have : IsCyclic (↥(H z) ⧸ P_H (z := z) (D := D)) :=
+    isCyclic_of_prime_card (p := 2) hcard
+  have hcomm : _root_.commutator (↥(H z)) ≤ P_H (z := z) (D := D) :=
+    (Subgroup.Normal.quotient_commutative_iff_commutator_le).mp inferInstance
+  simpa [Subgroup.map_subtype_commutator] using
+    Subgroup.map_mono (f := (H z).subtype) hcomm
 
 end CFSG.RankThree.GF2n.Parrott

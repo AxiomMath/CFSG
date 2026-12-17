@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQS134HatInputs
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,18 +25,6 @@ theorem pow_index_eq_one_of_mem_center {G : Type*} [Group G] (hG : commutator G 
     Group.Abelianization.commutator_le_ker _ (hG ▸ Subgroup.mem_top z)
   rw [MonoidHom.mem_ker, hτ] at hker
   exact congrArg Subtype.val hker
-
-theorem commutatorElement_mul_left_of_mem_center {G : Type*} [Group G] {z : G}
-    (hz : z ∈ center G) (u w : G) : ⁅u * z, w⁆ = ⁅u, w⁆ := by
-  have hzw : z * w = w * z := (Subgroup.mem_center_iff.mp hz w).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc u * z * w * (z⁻¹ * u⁻¹) * w⁻¹ = u * (z * w) * z⁻¹ * u⁻¹ * w⁻¹ := by group
-    _ = u * (w * z) * z⁻¹ * u⁻¹ * w⁻¹ := by rw [hzw]
-    _ = u * w * u⁻¹ * w⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_mem_center {G : Type*} [Group G] {z : G}
-    (hz : z ∈ center G) (u w : G) : ⁅u, w * z⁆ = ⁅u, w⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_mem_center hz, commutatorElement_inv]
 
 private def p012 : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 1 2
 
@@ -68,10 +59,6 @@ private theorem p345_mem : p345 ∈ alternatingGroup (Fin 6) := by
   rw [Equiv.Perm.mem_alternatingGroup]
   simp [p345, Equiv.Perm.sign_mul]
 
-private theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 private theorem card_sup_zpowers :
     Nat.card ↥(zpowers (⟨p012, p012_mem⟩ : alternatingGroup (Fin 6)) ⊔
       zpowers (⟨p345, p345_mem⟩ : alternatingGroup (Fin 6))) = 9 := by
@@ -99,7 +86,7 @@ private theorem card_sup_zpowers :
     exact (hab.symm.zpow_left k).eq
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hpa.to_sup_of_normal_right' hpb hnorm)
   have hdvd := Subgroup.card_subgroup_dvd_card (zpowers a ⊔ zpowers b)
-  rw [hn, card_alternatingGroup_six] at hdvd
+  rw [hn, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
   have hn2 : n ≤ 2 := by
     by_contra h
     have h27 : 3 ^ 3 ∣ 3 ^ n := pow_dvd_pow 3 (by omega)
@@ -155,7 +142,7 @@ private theorem lifts_not_commute (hX : commutator X = ⊤) (hZ : Nat.card (cent
   have hidx : ((closure k).map ψ).index = (closure k).index :=
     Subgroup.index_map_eq (closure k) hψs (hker.trans hZH)
   have hmul := Subgroup.card_mul_index ((closure k).map ψ)
-  rw [card_alternatingGroup_six, hidx] at hmul
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hidx] at hmul
   have h3 : ¬ 3 ∣ (closure k).index := by
     rintro ⟨j, hj⟩
     obtain ⟨m, hm⟩ := h9
@@ -204,8 +191,8 @@ private theorem map_commutator_eq_inv (ψ : X →* alternatingGroup (Fin 6))
     rw [hα, hy', map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       hr', hx', ← tau6_conj_p012]
     group)
-  rw [map_commutatorElement, e₁, e₂, commutatorElement_mul_left_of_mem_center hw₁,
-    commutatorElement_mul_right_of_mem_center hw₂]
+  rw [map_commutatorElement, e₁, e₂, CFSG.commutatorElement_mul_center_left hw₁,
+    commutator_mul_central_right hw₂]
   have hc : ⁅r * yh * r⁻¹, r * xh * r⁻¹⁆ = r * ⁅yh, xh⁆ * r⁻¹ := by
     simp only [commutatorElement_def]
     group

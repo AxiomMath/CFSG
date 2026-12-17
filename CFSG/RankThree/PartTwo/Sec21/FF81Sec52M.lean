@@ -74,7 +74,7 @@ theorem setup {G : Type} [Group G] [Finite G] {b : G}
     rintro v ⟨g, hg, rfl⟩
     obtain ⟨t, ht, htT⟩ := hyp.t0
     refine ⟨g * t, Γ.mul_mem hg ht, ?_⟩
-    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, T0_e0, Matrix.mulVec_neg]
+    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, Certificates.Kernel.C899051.T0_e0, Matrix.mulVec_neg]
   have hlines : {D | ∃ n ∈ Nor B, conjBy n (Subgroup.zpowers b) = D} = Lv β '' Om Γ := by
     ext D
     constructor
@@ -100,8 +100,8 @@ theorem setup {G : Type} [Group G] [Finite G] {b : G}
     have himg : Lv β '' Om Γ = Lv β '' (Om Γ ∩ {v | pos v = true}) := by
       apply le_antisymm
       · rintro _ ⟨v, hv, rfl⟩
-        have hn := mem_nonzeroL _ (ne_zero_of_mem_Om hv)
-        rcases pos_or v hn with hp | hp
+        have hn := Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)
+        rcases Certificates.Kernel.C899051.pos_or v hn with hp | hp
         · exact ⟨v, ⟨hv, hp⟩, rfl⟩
         · exact ⟨-v, ⟨homneg v hv, hp⟩, Lv_neg β v⟩
       · exact Set.image_mono Set.inter_subset_left
@@ -110,7 +110,7 @@ theorem setup {G : Type} [Group G] [Finite G] {b : G}
       rcases Lv_eq β (ne_zero_of_mem_Om hw) hvw with h | h
       · exact h.symm
       · exfalso
-        exact not_pos_and v (mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
+        exact Certificates.Kernel.C899051.not_pos_and v (Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
     rw [himg, hinj.ncard_image, lineCount]
     have : Om Γ ∩ {v | pos v = true} =
         ↑((nonzeroL.filter fun v => (cfgOf Γ).1 (tab v).1 && pos v).toFinset) := by
@@ -121,11 +121,11 @@ theorem setup {G : Type} [Group G] [Finite G] {b : G}
     rw [this, Set.ncard_coe_finset]
   have hm : ((cfgOf Γ).1 = mB ∨ (cfgOf Γ).1 = mC) ∧ W (cfgOf Γ) := by
     rcases cfgOf_good hyp with h | ⟨h, hW⟩ | ⟨h, hW⟩ | h | h
-    · rw [h, lineCount_mA] at hncard; rcases hII with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mA] at hncard; rcases hII with h' | h' <;> omega
     · exact ⟨Or.inl h, hW⟩
     · exact ⟨Or.inr h, hW⟩
-    · rw [h, lineCount_mD] at hncard; rcases hII with h' | h' <;> omega
-    · rw [h, lineCount_mE] at hncard; rcases hII with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mD] at hncard; rcases hII with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mE] at hncard; rcases hII with h' | h' <;> omega
   have hact : ∀ g ∈ Γ, ∃ n : G, ∀ v, n * S36.ε4 b b₁ b₂ b₃ v * n⁻¹ =
       S36.ε4 b b₁ b₂ b₃ ((g : Mat) *ᵥ v) := by
     intro g hg
@@ -148,25 +148,25 @@ theorem setup {G : Type} [Group G] [Finite G] {b : G}
         rw [show -w = v by rw [h, neg_neg]] at this
         exact this.2
     · intro h
-      exact ⟨v, (om_iff hyp v).2 ⟨mem_nonzeroL v hv, h⟩, rfl⟩
+      exact ⟨v, (om_iff hyp v).2 ⟨Certificates.Kernel.C899051.mem_nonzeroL v hv, h⟩, rfl⟩
   · obtain ⟨g, hg, hgS⟩ := mem_GM.1 (sig01_of_W hyp hm.2)
     obtain ⟨n, hn⟩ := hact g hg
     exact ⟨n, fun v => by rw [hn, hgS, sig01_mulVec]⟩
   · have h6 : (cfgOf Γ).1 6 = true := by rcases hm.1 with h | h <;> rw [h] <;> rfl
-    have hrep : rep 6 ∈ Om Γ := (om_iff hyp _).2 ⟨mem_nonzeroL _ (rep_ne_zero 6), by
-      rw [tab_rep]; exact h6⟩
+    have hrep : rep 6 ∈ Om Γ := (om_iff hyp _).2 ⟨Certificates.Kernel.C899051.mem_nonzeroL _ (Certificates.Kernel.C899051.rep_ne_zero 6), by
+      rw [Certificates.Kernel.C899051.tab_rep]; exact h6⟩
     obtain ⟨ψ, hψ⟩ := real_of_mem hrep
     obtain ⟨r, hr, hr1, -⟩ := real_refl hyp hψ
     have hinv : ∀ v : V, v ≠ 0 → (cfgOf Γ).1 (orbOf v) = true →
         (cfgOf Γ).1 (orbOf (v + (ψ ⬝ᵥ v) • rep 6)) = true := by
       intro v hv hmv
-      have hvO : v ∈ Om Γ := (om_iff hyp v).2 ⟨mem_nonzeroL v hv, hmv⟩
+      have hvO : v ∈ Om Γ := (om_iff hyp v).2 ⟨Certificates.Kernel.C899051.mem_nonzeroL v hv, hmv⟩
       obtain ⟨g, hg, rfl⟩ := hvO
       have : (r : Mat) *ᵥ ((g : Mat) *ᵥ e 0) ∈ Om Γ :=
         ⟨r * g, Γ.mul_mem hr hg, by rw [Units.val_mul, ← Matrix.mulVec_mulVec]⟩
       rw [hr1, refl_mulVec] at this
       exact ((om_iff hyp _).1 this).2
-    have hψ1 := psi6 ψ (ok_rep 6 ψ (mem_allV ψ) (real_dot hψ) (real_ok hyp hψ)) _
+    have hψ1 := psi6 ψ (ok_rep 6 ψ (Certificates.Kernel.C899051.mem_allV ψ) (real_dot hψ) (real_ok hyp hψ)) _
       (by rcases hm.1 with h | h <;> rw [h] <;> simp) hinv
     obtain ⟨n, hn⟩ := hact r hr
     exact ⟨n, fun v => by rw [hn, hr1, refl_mulVec, hψ1, refl6_eq]⟩

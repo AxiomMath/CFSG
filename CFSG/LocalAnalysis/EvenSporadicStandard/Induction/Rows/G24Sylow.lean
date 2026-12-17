@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SecOdd
 public import CFSG.Sporadic.Co1Block.TwoBD
-public import Certificates.Certificate26992
+import Certificates.Kernel.G24Cls.C26992
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutBase
 
 public section
 
@@ -15,7 +16,7 @@ open Subgroup CFSG.Sporadic.Co1Block CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Nativ
 
 theorem g24_dihedral :
     ∃ u v : ↥twoBD, u * u = 1 ∧ v * v = 1 ∧ (u * v) ^ 4 = 1 ∧ u * v ≠ v * u := by
-  have h := Certificates.certificate26992
+  have h := CertificateChecks.KernelG24.Dih26992.d8_ok
   have hX : permOfArr 1365 G24Aut.xa = xBar := strong0_eq
   have hY : permOfArr 1365 G24Aut.ya = yBar := strong1_eq
   rw [hX, hY] at h

@@ -97,7 +97,7 @@ theorem q13b_card_N (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     obtain ⟨hxV, hxT⟩ := hx
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxT
     have h2 : (orderOf tau : ℤ) = 2 := by
-      rw [(Ctx4.m12Rel h.c11.toCtx10.toCtx4).ord_tau]; norm_num
+      rw [(p0_m12Rel h.c11.toCtx10.toCtx4).ord_tau]; norm_num
     have hkm : tau ^ (k % 2) = x := by
       have hh := zpow_mod_orderOf tau k
       rw [h2] at hh
@@ -109,7 +109,7 @@ theorem q13b_card_N (h : Q13Om t L S x₁ x₂ lam rho tau om) :
       exact absurd (hkm.symm ▸ hxV) (l12_tau_not_mem_V h.c11.toCtx10.toCtx4)
   have hcardV : Nat.card ↥(fourGrp x₁ x₂) = 4 := h.c11.wreath.fourGrp_eq_omega.2.2
   have hcardT : Nat.card ↥(zpowers tau) = 2 := by
-    rw [Nat.card_zpowers, (Ctx4.m12Rel h.c11.toCtx10.toCtx4).ord_tau]
+    rw [Nat.card_zpowers, (p0_m12Rel h.c11.toCtx10.toCtx4).ord_tau]
   rw [hN_eq, card_sup_eq_mul hnorm hdis, hcardV, hcardT]
 
 theorem q13b_V_normal_U (h : Q13Om t L S x₁ x₂ lam rho tau om) :
@@ -172,5 +172,28 @@ theorem q13b_z_facts (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 theorem q13b_tau_ne_one (h : Q13Om t L S x₁ x₂ lam rho tau om) : tau ≠ 1 := by
   intro h1
   exact l12_tau_not_mem_V h.c11.toCtx10.toCtx4 (h1.symm ▸ Subgroup.one_mem _)
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G} {om : G}
+
+public theorem q13b_om_not_comm_t (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+    om * t ≠ t * om := by
+  intro hc
+  have homt : om * t = t * tau * om := by
+    calc om * t = (om * t * om⁻¹) * om := by group
+      _ = (t * tau) * om := by rw [h.t_om]
+  have h2 : tau * om = 1 * om := by
+    apply mul_left_cancel (a := t)
+    calc t * (tau * om) = t * tau * om := by group
+      _ = om * t := homt.symm
+      _ = t * om := hc
+      _ = t * (1 * om) := by group
+  exact q13b_tau_ne_one h (mul_right_cancel h2)
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

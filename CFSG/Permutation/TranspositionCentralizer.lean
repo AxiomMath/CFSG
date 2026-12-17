@@ -242,10 +242,10 @@ theorem fixingSubgroup_compl_eq_range_ofSubtype (s : Set α) [DecidablePred (· 
   constructor
   · intro h x hx
     by_contra hxs
-    exact (Equiv.Perm.mem_support.mp hx) (h x hxs)
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (h x hxs)
   · intro h y hy
     by_contra hne
-    exact hy (h (Equiv.Perm.mem_support.mpr hne))
+    exact hy (h (Equiv.Perm.mem_supportFinset_iff.mpr hne))
 
 theorem centralizer_swap_sup_fixingSubgroup_eq_top {i j k : α} (hij : i ≠ j) (hik : i ≠ k)
     (hjk : j ≠ k) :

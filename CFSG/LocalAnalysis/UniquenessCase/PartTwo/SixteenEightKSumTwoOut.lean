@@ -80,7 +80,7 @@ private theorem s16k_alt_exists_ne_ker {n : ℕ} (hn : 3 ≤ n) :
   have hker' : Multiplicative.ofAdd v ∈
       Subgroup.zpowers (G6.allOnes n) ⊓ G6.coreMod n := hker
   rw [Subgroup.mem_inf] at hker'
-  rcases B5FinPerm.mem_zpowers_allOnes_iff.mp hker'.1 with h1 | h1
+  rcases H13.A6.L13825.mem_zpowers_allOnes.mp hker'.1 with h1 | h1
   · have hv0 : v i0 = 0 := congrFun (ofAdd_eq_one.mp h1) i0
     have h1' : v i0 = 1 := by
       change ((Pi.single i0 (1 : ZMod 2) : Fin n → ZMod 2) +

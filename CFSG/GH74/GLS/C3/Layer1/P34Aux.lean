@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,30 +13,6 @@ open Subgroup CFSG.GH74.GLS.Bg.Thompson CFSG.Quasithin
 open scoped Pointwise
 
 variable {X : Type} [Group X]
-
-theorem exists_central_of_normal [Finite X] {W N : Subgroup X} (hW : IsPGroup 2 ↥W) (hNW : N ≤ W)
-    (hN : ∀ w ∈ W, ∀ n ∈ N, w * n * w⁻¹ ∈ N) (hne : N ≠ ⊥) :
-    ∃ n ∈ N, n ≠ 1 ∧ ∀ w ∈ W, w * n = n * w := by
-  have : Group.IsNilpotent ↥W := hW.isNilpotent
-  let H : Subgroup ↥W := N.subgroupOf W
-  have hHn : H.Normal := ⟨fun n hn g => by
-    have := hN (g : X) g.2 (n : X) (Subgroup.mem_subgroupOf.mp hn)
-    rw [Subgroup.mem_subgroupOf]
-    simpa using this⟩
-  have hH : H ≠ ⊥ := by
-    intro h
-    apply hne
-    rw [eq_bot_iff]
-    intro n hn
-    have : (⟨n, hNW hn⟩ : ↥W) ∈ H := hn
-    rw [h, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
-  have hK := Group.IsNilpotent.inf_center_ne_bot_of_normal hH
-  obtain ⟨n, hn1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hK
-  have hnmem : (n : ↥W) ∈ H ⊓ center ↥W := n.2
-  refine ⟨((n : ↥W) : X), hnmem.1, fun h1 => hn1 (Subtype.ext (Subtype.ext h1)), fun w hw => ?_⟩
-  have := Subgroup.mem_center_iff.mp hnmem.2 ⟨w, hw⟩
-  exact congrArg Subtype.val this
 
 theorem commute_of_inf_bot {W A B : Subgroup X} (hAW : A ≤ W) (hBW : B ≤ W)
     (hA : ∀ w ∈ W, ∀ a ∈ A, w * a * w⁻¹ ∈ A) (hB : ∀ w ∈ W, ∀ b ∈ B, w * b * w⁻¹ ∈ B)
@@ -50,34 +28,6 @@ theorem commute_of_inf_bot {W A B : Subgroup X} (hAW : A ≤ W) (hBW : B ≤ W)
   rw [hAB, Subgroup.mem_bot] at h3
   calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
     _ = b * a := by rw [h3, one_mul]
-
-theorem card_conjSubgroup (A : Subgroup X) (e : X) :
-    Nat.card ↥(conjSubgroup A e) = Nat.card ↥A := by
-  unfold conjSubgroup
-  exact Subgroup.card_map_of_injective (MulAut.conj e⁻¹).injective
-
-theorem card_mul_of_inf_bot [Finite X] {A B : Subgroup X} (h : A ⊓ B = ⊥) :
-    Nat.card ↥((A : Set X) * (B : Set X)) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := Subgroup.card_mul_eq_card_subgroup_mul_card_quotient B (A : Set X)
-  rw [h1, mul_comm]
-  congr 1
-  have hinj : Set.InjOn ((↑) : X → X ⧸ B) (A : Set X) := by
-    intro a ha a' ha' he
-    have : a⁻¹ * a' ∈ B := QuotientGroup.eq.1 he
-    have h2 : a⁻¹ * a' ∈ A ⊓ B := ⟨A.mul_mem (A.inv_mem ha) ha', this⟩
-    rw [h, Subgroup.mem_bot] at h2
-    exact inv_mul_eq_one.1 h2
-  rw [Nat.card_image_of_injOn hinj]
-  rfl
-
-theorem zpow_involution_cases {u : X} (hu : u * u = 1) (k : ℤ) : u ^ k = 1 ∨ u ^ k = u := by
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  have hk : u ^ k = u ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, hu2, one_zpow, mul_one]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h]; simp
-  · right; rw [hk, h]; simp
 
 variable {T : Subgroup X}
 
@@ -111,7 +61,7 @@ theorem conj_mem_T0_of_normalizer' {e : X} (he : e ∈ normalizer (T0 T : Set X)
     (ha : a ∈ T0 T) : e * a * e⁻¹ ∈ T0 T := (Subgroup.mem_normalizer_iff.1 he a).1 ha
 
 theorem T_le_normalizer_T0 [Finite X] : T ≤ normalizer (T0 T : Set X) := fun _ hg =>
-  mem_normalizer_of_conj_le fun _ ha => conj_mem_T0 hg ha
+  uc611_fus_mem_normalizer_of_conj_le fun _ ha => conj_mem_T0 hg ha
 
 theorem T0_isPGroup (hT : IsPGroup 2 ↥T) : IsPGroup 2 ↥(T0 T) := hT.to_le T0_le
 

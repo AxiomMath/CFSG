@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14413f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,11 +18,6 @@ namespace XCtx_F4
 open CFSG.Quasithin.H13.L14413.XCtx_F4
 
 variable {T L V V₂ X : Subgroup G} {g : G} {C : XCtx_F4 G T L V V₂ X g} (K : C.Coords_F4)
-
-omit [CFSG.GH74.QTGen4.Finite4 G] in
-
-theorem conj_eq_of_comm {u w y : G} (h : u * w * u⁻¹ * w⁻¹ = y) : u * w * u⁻¹ = y * w := by
-  rw [← h]; group
 
 theorem Coords_F4.z_comm_F4 {u : G} (hu : u ∈ fsuU T V) : u * K.z = K.z * u := by
   have hz : K.z ∈ centerOf (fsuU T V) := C.zU ▸ K.hz
@@ -55,7 +51,7 @@ theorem Coords_F4.exists_u_a_F4 : ∃ u ∈ fsuU T V, u * (g⁻¹ * K.z * g) * u
   have haV₁ := C.conj_z_not_mem_F4 K.hz K.hz1 K.hV1
   have hbV₁ : K.b ∉ fsuV1 T V := fun h => K.hbV₂ (C.plane.2 h)
   have habV₁ : g⁻¹ * K.z * g * K.b ∉ fsuV1 T V := fun h =>
-    K.hbV₂ (XCtx.mem_of_mul_mem K.a_mem_F4 (C.plane.2 h))
+    K.hbV₂ (fzrAux_mul_mem_cancel K.a_mem_F4 (C.plane.2 h))
   exact exists_transv (fun u hu => K.z_comm_F4 hu) K.z_sq_F4 (fun u hu v hv => K.comm_cases_F4 hu hv)
     haU hbU (C.exists_comm_ne_F4 haU haV₁) (C.exists_comm_ne_F4 hbU hbV₁)
     (C.exists_comm_ne_F4 (mul_mem haU hbU) habV₁)
@@ -68,7 +64,7 @@ theorem Coords_F4.exists_u_b_F4 : ∃ u ∈ fsuU T V, u * K.b * u⁻¹ * K.b⁻�
   have hbV₁ : K.b ∉ fsuV1 T V := fun h => K.hbV₂ (C.plane.2 h)
   have hbaV₁ : K.b * (g⁻¹ * K.z * g) ∉ fsuV1 T V := by
     rw [C.W_comm_F4 K.hb (C.V2X K.a_mem_F4)]
-    exact fun h => K.hbV₂ (XCtx.mem_of_mul_mem K.a_mem_F4 (C.plane.2 h))
+    exact fun h => K.hbV₂ (fzrAux_mul_mem_cancel K.a_mem_F4 (C.plane.2 h))
   exact exists_transv (fun u hu => K.z_comm_F4 hu) K.z_sq_F4 (fun u hu v hv => K.comm_cases_F4 hu hv)
     hbU haU (C.exists_comm_ne_F4 hbU hbV₁) (C.exists_comm_ne_F4 haU haV₁)
     (C.exists_comm_ne_F4 (mul_mem hbU haU) hbaV₁)
@@ -132,7 +128,7 @@ theorem Coords_F4.exists_v_F4 (c d : G) (hcd : (c = K.z ∧ d = K.b) ∨ (c = K.
     simpa [mul_assoc] using this)
   have hzb1 : g * (K.z * K.b) * g⁻¹ ∉ fsuV1 T V := fun h => K.hbV₂ (by
     have := C.conj_mem_V₂_F4 (C.plane.2 h)
-    exact XCtx.mem_of_mul_mem (C.plane.2 K.hz) (by simpa [mul_assoc] using this))
+    exact fzrAux_mul_mem_cancel (C.plane.2 K.hz) (by simpa [mul_assoc] using this))
   have hbz1 : g * (K.b * K.z) * g⁻¹ ∉ fsuV1 T V := by
     rw [C.W_comm_F4 K.hb (C.V1X_F4 K.hz)]; exact hzb1
   rcases hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -163,11 +159,11 @@ theorem Coords_F4.ex_mem_F4 : SL3.ex ∈ K.φ_F4.range := by
       (show u * K.z * u⁻¹ = K.z by rw [K.z_comm_F4 hu, mul_inv_cancel_right]), K.toAdd_zW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.zW_F4 * K.aW_F4)
-      (show u * (g⁻¹ * K.z * g) * u⁻¹ = K.z * (g⁻¹ * K.z * g) from conj_eq_of_comm h1),
+      (show u * (g⁻¹ * K.z * g) * u⁻¹ = K.z * (g⁻¹ * K.z * g) from XCtx.conj_eq_of_comm h1),
       map_mul, toAdd_mul, K.toAdd_zW_F4, K.toAdd_aW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.bW_F4)
-      (show u * K.b * u⁻¹ = K.b by rw [conj_eq_of_comm h2, one_mul]), K.toAdd_bW_F4]
+      (show u * K.b * u⁻¹ = K.b by rw [XCtx.conj_eq_of_comm h2, one_mul]), K.toAdd_bW_F4]
     decide +kernel
 
 theorem Coords_F4.ez_mem_F4 : SL3.ez ∈ K.φ_F4.range := by
@@ -178,11 +174,11 @@ theorem Coords_F4.ez_mem_F4 : SL3.ez ∈ K.φ_F4.range := by
       (show u * K.z * u⁻¹ = K.z by rw [K.z_comm_F4 hu, mul_inv_cancel_right]), K.toAdd_zW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.aW_F4)
-      (show u * (g⁻¹ * K.z * g) * u⁻¹ = g⁻¹ * K.z * g by rw [conj_eq_of_comm h2, one_mul]),
+      (show u * (g⁻¹ * K.z * g) * u⁻¹ = g⁻¹ * K.z * g by rw [XCtx.conj_eq_of_comm h2, one_mul]),
       K.toAdd_aW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.zW_F4 * K.bW_F4)
-      (show u * K.b * u⁻¹ = K.z * K.b from conj_eq_of_comm h1), map_mul, toAdd_mul,
+      (show u * K.b * u⁻¹ = K.z * K.b from XCtx.conj_eq_of_comm h1), map_mul, toAdd_mul,
       K.toAdd_zW_F4, K.toAdd_bW_F4]
     decide +kernel
 
@@ -191,7 +187,7 @@ theorem Coords_F4.t10_mem_F4 : t10 ∈ K.φ_F4.range := by
   have hH := C.conjU_le_H3_F4 hv
   refine ⟨⟨v, hH⟩, K.φ_eq_F4 _ _ ?_ ?_ ?_⟩
   · rw [conjW_eq'_F4 hH (w' := K.aW_F4 * K.zW_F4)
-      (show v * K.z * v⁻¹ = (g⁻¹ * K.z * g) * K.z from conj_eq_of_comm h1), map_mul,
+      (show v * K.z * v⁻¹ = (g⁻¹ * K.z * g) * K.z from XCtx.conj_eq_of_comm h1), map_mul,
       toAdd_mul, K.toAdd_zW_F4, K.toAdd_aW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.aW_F4)
@@ -199,7 +195,7 @@ theorem Coords_F4.t10_mem_F4 : t10 ∈ K.φ_F4.range := by
         rw [K.a_comm_F4 hv, mul_inv_cancel_right]), K.toAdd_aW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.bW_F4)
-      (show v * K.b * v⁻¹ = K.b by rw [conj_eq_of_comm h2, one_mul]), K.toAdd_bW_F4]
+      (show v * K.b * v⁻¹ = K.b by rw [XCtx.conj_eq_of_comm h2, one_mul]), K.toAdd_bW_F4]
     decide +kernel
 
 theorem Coords_F4.ey_mem_F4 : SL3.ey ∈ K.φ_F4.range := by
@@ -207,14 +203,14 @@ theorem Coords_F4.ey_mem_F4 : SL3.ey ∈ K.φ_F4.range := by
   have hH := C.conjU_le_H3_F4 hv
   refine ⟨⟨v, hH⟩, K.φ_eq_F4 _ _ ?_ ?_ ?_⟩
   · rw [conjW_eq'_F4 hH (w' := K.zW_F4)
-      (show v * K.z * v⁻¹ = K.z by rw [conj_eq_of_comm h2, one_mul]), K.toAdd_zW_F4]
+      (show v * K.z * v⁻¹ = K.z by rw [XCtx.conj_eq_of_comm h2, one_mul]), K.toAdd_zW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.aW_F4)
       (show v * (g⁻¹ * K.z * g) * v⁻¹ = g⁻¹ * K.z * g by
         rw [K.a_comm_F4 hv, mul_inv_cancel_right]), K.toAdd_aW_F4]
     decide +kernel
   · rw [conjW_eq'_F4 hH (w' := K.aW_F4 * K.bW_F4)
-      (show v * K.b * v⁻¹ = (g⁻¹ * K.z * g) * K.b from conj_eq_of_comm h1), map_mul,
+      (show v * K.b * v⁻¹ = (g⁻¹ * K.z * g) * K.b from XCtx.conj_eq_of_comm h1), map_mul,
       toAdd_mul, K.toAdd_aW_F4, K.toAdd_bW_F4]
     decide +kernel
 

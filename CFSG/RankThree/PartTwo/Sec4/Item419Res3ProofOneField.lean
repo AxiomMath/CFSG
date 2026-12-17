@@ -18,23 +18,6 @@ open CFSG.Blueprint (suzukiGroup)
 
 namespace Item419Res3
 
-theorem theta_le_center {L : Type*} [Group L] [Finite L] (hL : IsQuasisimple L) :
-    aschbacherSolvableCore 3 L ≤ Subgroup.center L := by
-  obtain ⟨hs, hchar, -⟩ := solvable_prime_complement_core_characterization (H := L)
-    Nat.prime_three
-  have := hchar
-  have : (aschbacherSolvableCore 3 L).Normal := inferInstance
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hL this with h | h
-  · exfalso
-    have : Nontrivial L := CFSG.LocalCores.isQuasisimple_nontrivial hL
-    have : Group.IsPerfect L := hL.1
-    have : Group.IsSolvable L := by
-      have e : (aschbacherSolvableCore 3 L : Subgroup L) ≃* L :=
-        (MulEquiv.subgroupCongr h).trans Subgroup.topEquiv
-      exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-    exact Group.IsPerfect.not_isSolvable L inferInstance
-  · exact h
-
 theorem mem_centralizer_of_thetaQuot_eq_one {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hL : IsComponent L) {a : G} (ha : a ∈ Subgroup.normalizer (L : Set G))
     (h1 : thetaQuotMulAut L (compAction L ⟨a, ha⟩) = 1) :
@@ -44,7 +27,7 @@ theorem mem_centralizer_of_thetaQuot_eq_one {G : Type} [Group G] [Finite G] {L :
   set φ := compAction L ⟨a, ha⟩ with hφ
   have hcent : ∀ l : L, l⁻¹ * φ.toMonoidHom l ∈ Subgroup.center L := by
     intro l
-    apply theta_le_center hq
+    apply Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hq
     have h2 := congrArg (fun γ : MulAut (L ⧸ aschbacherSolvableCore 3 L) =>
       γ (l : L ⧸ aschbacherSolvableCore 3 L)) h1
     simp only [MulAut.one_apply, thetaQuotMulAut_mk] at h2
@@ -114,16 +97,12 @@ theorem false_of_isSolvable_fixSub {G : Type} [Group G] [Finite G] {L : Subgroup
     Group.isSolvable_of_ker_le_range f.ker.subtype f (by rw [Subgroup.range_subtype])
   exact Group.IsPerfect.not_isSolvable K hKs
 
-theorem sq_mem_range_toPGL {K : Type*} [Field K] (g : PGL2 K) :
-    g ^ 2 ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
-  CFSG.GorensteinWalter.pgl2_sq_mem_psl2Range g
-
 theorem isInnerAut_of_mem_range_pglAction {K : Type*} [Field K] {τ : MulAut (PSL2 K)}
     (hτ3 : τ ^ 3 = 1)
     (hτ : τ ∈ (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction K).range) :
     IsInnerAut τ := by
   obtain ⟨g, rfl⟩ := hτ
-  obtain ⟨x, hx⟩ := sq_mem_range_toPGL g
+  obtain ⟨x, hx⟩ := HardMathSupport.Timmesfeld.CrossChar.sq_mem_range_toPGL' g
   refine ⟨x⁻¹, ?_⟩
   have h1 : (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction K g) =
       ((CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction K g) ^ 2)⁻¹ := by
@@ -178,23 +157,6 @@ theorem inducesKindPSL2_field_of_component {G : Type} [Group G]
   · exact (hinner (isInnerAut_of_mem_range_pglAction hτ3 hd.1)).elim
   · exact ⟨e, ha, hf⟩
 
-theorem not_three_dvd_card_suzukiGroup {b : ℕ} {F : Type}
-    [Field F] [Finite F] (hF : Nat.card F = 2 ^ (2 * b + 1)) :
-    ¬ 3 ∣ Nat.card (suzukiGroup b F) := by
-  rw [CFSG.LieType.Ree.suzuki_order hF]
-  have hq : 2 ^ (2 * b + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have h1 : 1 ≤ 2 ^ (2 * b + 1) := Nat.one_le_two_pow
-  intro h3
-  have h3' := (Nat.dvd_iff_mod_eq_zero ..).mp h3
-  generalize hQ : 2 ^ (2 * b + 1) = Q at hq h1 h3'
-  have hQ1 : (Q - 1) % 3 = 1 := by omega
-  have hQ2 : Q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq]
-  have hQ21 : (Q ^ 2 + 1) % 3 = 2 := by omega
-  rw [Nat.mul_mod, Nat.mul_mod (Q ^ 2), hQ2, hQ1, hQ21] at h3'
-  omega
-
 theorem inducesKindSz_field_of_component {G : Type} [Group G]
     [Finite G] {L : Subgroup G} (hL : IsComponent L) {a : G}
     (ha : a ∈ Subgroup.normalizer (L : Set G)) (ha3 : orderOf a = 3)
@@ -220,7 +182,7 @@ theorem inducesKindSz_field_of_component {G : Type} [Group G]
       have hdvd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one hg3
       rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
       · exact orderOf_eq_one_iff.mp h
-      · exact absurd (h ▸ orderOf_dvd_natCard g) (not_three_dvd_card_suzukiGroup hF)
+      · exact absurd (h ▸ orderOf_dvd_natCard g) (KFacts.not_three_dvd_card_suzukiGroup hF)
     apply haC
     refine mem_centralizer_of_inducedAutHom_eq_one hL e ha ?_
     rw [← hg, hg1, map_one]

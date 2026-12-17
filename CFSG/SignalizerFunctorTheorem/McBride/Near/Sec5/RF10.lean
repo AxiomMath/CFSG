@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxQuot
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxSmear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,15 +61,15 @@ theorem cenIn_kOf_le_kOf_cenIn
     unfold cenIn
     have hcopK : Nat.Coprime p (Nat.card (kOf Y)) :=
       hcopY.coprime_dvd_right (Subgroup.card_dvd_of_le (kOf_le Y))
-    rw [← Thm52Aux.centralizer_zpowers_eq, SolQuot.kOf_qimg hR hYN,
+    rw [← centralizer_zpowers_om, SolQuot.kOf_qimg hR hYN,
       AChief.qimg_inf_centralizer hp hzE hzK hzN ((kOf_le Y).trans hYN) hcopK, hqz,
-      Thm52Aux.centralizer_zpowers_eq]
+      centralizer_zpowers_om]
   have hcenY : AChief.qimg (sol Y) (cenIn Y {b}) =
       AChief.qimg (sol Y) Y ⊓ Subgroup.centralizer {b'} := by
     unfold cenIn
-    rw [← Thm52Aux.centralizer_zpowers_eq,
+    rw [← centralizer_zpowers_om,
       AChief.qimg_inf_centralizer hp hzE hzY hzN hYN hcopY, hqz,
-      Thm52Aux.centralizer_zpowers_eq]
+      centralizer_zpowers_om]
   have hΓ₀N : cenIn Y {b} ≤ AChief.nrm (sol Y) := inf_le_left.trans hYN
   have hkΓ₀ : kOf (AChief.qimg (sol Y) (cenIn Y {b})) =
       AChief.qimg (sol Y) (kOf (cenIn Y {b})) := SolQuot.kOf_qimg hR hΓ₀N
@@ -96,7 +97,7 @@ theorem kOf_apply_inf_centralizer_le
     (hθ.near a ha ha1).1 hb hb1
   have heq : cenIn (θ a) {b} = thetaOf θ (Subgroup.zpowers a ⊔ Subgroup.zpowers b) := by
     unfold cenIn
-    rw [← centralizer_zpowers_eq_singleton b]
+    rw [← centralizer_zpowers_om b]
     exact hθ.isFunctor.inf_centralizer_eq_thetaOf ha ha1 (Subgroup.zpowers_le.mpr hb)
   rwa [heq] at h
 
@@ -111,7 +112,7 @@ theorem kOf_apply_inf_centralizer_le_thetaOf
     rw [hB.2, hza.2] at h1
     have : p ^ 1 < p ^ 2 := Nat.pow_lt_pow_right hθ.prime.one_lt (by norm_num)
     omega
-  obtain ⟨b, hbB, hbna⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨b, hbB, hbna⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hb1 : b ≠ 1 := fun h1 => hbna (h1 ▸ one_mem _)
   have hzb := zpowers_mem_signalizerFunctorEk_one hθ.prime hθ.elemAbelian (hB.1 hbB) hb1
   have hdisj : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ :=

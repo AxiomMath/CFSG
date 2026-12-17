@@ -9,23 +9,6 @@ namespace CFSG.Quasithin.H13.Orbit
 open CFSG.Quasithin.JonesParshall CFSG.Quasithin.JonesParshall.Curtis
 open scoped Matrix
 
-theorem card_G5 : Nat.card G5 = 9999360 := by
-  have hdet : ∀ g : GL (Fin 5) (ZMod 2), (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = 1 := by
-    intro g
-    have h : (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det ≠ 0 := by
-      rw [← Matrix.GeneralLinearGroup.val_det_apply]
-      exact Units.ne_zero _
-    generalize (g : Matrix (Fin 5) (Fin 5) (ZMod 2)).det = a at h ⊢
-    revert a
-    decide
-  let e : G5 ≃ GL (Fin 5) (ZMod 2) :=
-    { toFun := Matrix.SpecialLinearGroup.toGL
-      invFun := fun g => ⟨g, hdet g⟩
-      left_inv := fun _ => Subtype.ext rfl
-      right_inv := fun _ => Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _) }
-  rw [Nat.card_congr e, Matrix.card_GL_field, ZMod.card, Fin.prod_univ_five]
-  norm_num [Fin.val_zero, Fin.val_one, Fin.val_two]
-
 variable {V : Type*} [CommGroup V]
 
 @[expose] def mulAutAdd : MulAut V →* AddMonoid.End (Additive V) where

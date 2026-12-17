@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalComponent
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -26,7 +27,7 @@ theorem isPComponent_of_isComponent_of_not_le (p : ℕ) {K : Subgroup H} (hK : C
   set R := CFSG.pPrimeCore p H with hRdef
   have hKq := assembly_isQuasisimple_of_isComponent hK
   have hKRc : (R.subgroupOf K) ≤ center K := by
-    rcases quasisimple_normal_subgroups hK.1 ((CFSG.pPrimeCore_normal (p := p) (G := H)).subgroupOf K) with
+    rcases LocalCores.quasisimple_normal_subgroups hK.1 ((CFSG.pPrimeCore_normal (p := p) (G := H)).subgroupOf K) with
       h | h
     · exact absurd (fun k hk => (Subgroup.mem_subgroupOf.1
         (h ▸ Subgroup.mem_top (⟨k, hk⟩ : K)) : (k : H) ∈ R)) hKR
@@ -46,11 +47,11 @@ theorem isPComponent_of_isComponent_of_not_le (p : ℕ) {K : Subgroup H} (hK : C
     have hzc : (⟨d⁻¹ * k, hzK⟩ : K) ∈ center K := hKRc (Subgroup.mem_subgroupOf.2 hz)
     refine ⟨d, hd, d⁻¹ * k, hzK, hz, mul_inv_cancel_left d k, fun y hy => ?_⟩
     exact (congrArg Subtype.val (mem_center_iff.1 hzc ⟨y, hy⟩)).symm
-  rw [← commutator_self_of_isQuasisimple hKq, commutator_le]
+  rw [← StandardType.commutator_self_eq_of_isQuasisimple hKq, commutator_le]
   intro k₁ hk₁ k₂ hk₂
   obtain ⟨d₁, hd₁, z₁, hz₁K, -, rfl, hz₁⟩ := hdecomp k₁ hk₁
   obtain ⟨d₂, hd₂, z₂, hz₂K, -, rfl, hz₂⟩ := hdecomp k₂ hk₂
-  rw [commutatorElement_mul_mul_of_commute (hz₁ _ (hDK.le hd₂)) (hz₁ _ hz₂K)
+  rw [commutatorElement_mul_mul (hz₁ _ (hDK.le hd₂)) (hz₁ _ hz₂K)
     (hz₂ _ (hDK.le hd₁))]
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hd₁ hd₂) (inv_mem hd₁)) (inv_mem hd₂)
@@ -65,5 +66,46 @@ theorem solvable_prime_core_ordinary_components (p : ℕ) (_hp : p.Prime)
     isPComponent_of_isComponent_of_not_le p hK (not_le_of_isComponent_of_isSolvable hK hR)
   have hle : CFSG.layer H ≤ CFSG.pLayer H p := sSup_le_sSup fun K hK => hcomp K hK
   exact ⟨hcomp, hle, fun h => le_antisymm hle (sSup_le_sSup fun L hL => h L hL)⟩
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.StandardType
+
+public theorem nsRG_isPComponent_subgroupOf {G : Type} [Group G] [Finite G]
+    {p : ℕ} {K H : Subgroup G} (hp : p.Prime)
+    (hcomp : CFSG.Assembly.IsComponentOf K H) (hpK : p ∣ Nat.card ↥K) :
+    CFSG.IsPComponent p (K.subgroupOf H) := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hKH : K ≤ H := hcomp.1
+  have hKn : CFSG.IsComponent (K.subgroupOf H) :=
+    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKH).1 hcomp
+  have hnot : ¬ (K.subgroupOf H) ≤ CFSG.pPrimeCore p ↥H := by
+    intro hle
+    have hdvd1 : p ∣ Nat.card ↥(K.subgroupOf H) := by
+      rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
+    have hdvd2 : Nat.card ↥(K.subgroupOf H) ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) :=
+      Subgroup.card_dvd_of_le hle
+    have hpd : p ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) := hdvd1.trans hdvd2
+    exact (hp.coprime_iff_not_dvd.mp (CFSG.pPrimeCore_coprime_card (p := p) (G := ↥H))) hpd
+  exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le p hKn hnot
+
+end CFSG.StandardType
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+open Subgroup
+
+public theorem not_isComponent_of_isCharacteristicP_two {H : Type*} [Group H] [Finite H]
+    (hchar : CFSG.IsCharacteristicP 2 H) (K : Subgroup H) : ¬ CFSG.IsComponent K := by
+  intro hK
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hsolv : Group.IsSolvable (CFSG.pCore 2 H) := by
+    have := (CFSG.pCore_isPGroup (p := 2) (G := H)).isNilpotent
+    infer_instance
+  rcases component_normal_subgroup hK (CFSG.pCore_normal (p := 2) (G := H)) with h1 | h1
+  · exact not_le_of_isComponent_of_isSolvable hK hsolv h1
+  · exact not_le_of_isComponent_of_isSolvable hK hsolv
+      ((commutator_eq_bot_iff_le_centralizer.1 h1).trans hchar)
 
 end CFSG.LocalAnalysis.ComponentInitial

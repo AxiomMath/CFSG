@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.RuTypeJ47b
 public import CFSG.Quasithin.Recognition.RuTypeJ44c
 public import CFSG.Quasithin.Recognition.RuRank3TitsFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -51,7 +52,7 @@ theorem card_Fd : Nat.card (Fd φ) = 17971200 := by
   have e : ((titsD.subgroupOf titsA).comap φ.toMonoidHom).map φ.toMonoidHom =
       titsD.subgroupOf titsA :=
     Subgroup.map_comap_eq_self_of_surjective φ.surjective _
-  rw [e, card_subgroupOf_of_le titsD_le_titsA, card_titsD]
+  rw [e, GH74.GLS.TwoThin.card_subgroupOf_eq titsD_le_titsA, card_titsD]
 
 omit [Finite G] in
 include φ in
@@ -85,7 +86,7 @@ theorem eq_Fd_of_le {K : Subgroup G} (hK : K ≤ F) (hcard : Nat.card K = 179712
   have hidx : ((K.subgroupOf F).map φ.toMonoidHom).index = 2 := by
     rw [Subgroup.index_map_of_bijective (f := φ.toMonoidHom) φ.bijective]
     have h := Subgroup.card_mul_index (K.subgroupOf F)
-    rw [card_subgroupOf_of_le hK, hcard, card_F_of φ] at h
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hK, hcard, card_F_of φ] at h
     omega
   have h := eq_titsD_of_index_eq_two hidx
   have h2 : K.subgroupOf F = (Fd φ).subgroupOf F := by
@@ -195,7 +196,7 @@ theorem centralizer_Fd_eq_bot
       exact congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
     have hknorm : Subgroup.zpowers k ≤ Subgroup.normalizer (P : Set G) := by
       rw [Subgroup.zpowers_le]
-      exact mem_normalizer_of_conj_mem fun y hy => by rw [hkP y hy]; simpa using hy
+      exact A4.mem_normalizer_of_conj_mem fun y hy => by rw [hkP y hy]; simpa using hy
     have hinf : Subgroup.zpowers k ⊓ P = ⊥ := by
       rw [eq_bot_iff]
       intro y hy
@@ -204,7 +205,7 @@ theorem centralizer_Fd_eq_bot
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hyk
       have hkn : k ^ n ∈ K := Subgroup.zpow_mem _ hk n
       exact hKF _ hkn (hPF' hyP)
-    have hcardX := card_sup_mul_inf_of_normalizes hknorm
+    have hcardX := card_sup_mul_card_inf_of_normalizes hknorm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hko, hPcard] at hcardX
     set X := Subgroup.zpowers k ⊔ P with hX
     have hXab : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := by
@@ -326,7 +327,7 @@ theorem normalizer_Fd_le
   have hfin : Finite (MulAut ↥(Fd φ)) := Nat.finite_of_card_ne_zero (by rw [hMA]; norm_num)
   have hcard := Nat.card_le_card_of_injective _ hinj
   have hFle : F ≤ Subgroup.normalizer (Fd φ : Set G) := fun f hf =>
-    mem_normalizer_of_conj_mem fun x hx => conj_mem_Fd φ hf hx
+    A4.mem_normalizer_of_conj_mem fun x hx => conj_mem_Fd φ hf hx
   have heq := Subgroup.eq_of_le_of_card_ge hFle (by rw [card_F_of φ]; omega)
   exact heq.symm.le
 
@@ -342,7 +343,7 @@ theorem normalizer_F_le
   have hcard : Nat.card ((Fd φ).map (MulAut.conj g).toMonoidHom) = 17971200 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, card_Fd]
   have heq := eq_Fd_of_le φ hle hcard
-  exact mem_normalizer_of_conj_mem fun x hx => by
+  exact A4.mem_normalizer_of_conj_mem fun x hx => by
     have : g * x * g⁻¹ ∈ (Fd φ).map (MulAut.conj g).toMonoidHom :=
       ⟨x, hx, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
     rwa [heq] at this
@@ -403,7 +404,7 @@ theorem eq_one_of_forall_conj_mem
       have hcard : Nat.card ((Fd φ).map (MulAut.conj x).toMonoidHom) = 17971200 := by
         rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, card_Fd]
       have heq := eq_Fd_of_le φ hle hcard
-      exact mem_normalizer_of_conj_mem fun y hy => by
+      exact A4.mem_normalizer_of_conj_mem fun y hy => by
         have : x * y * x⁻¹ ∈ (Fd φ).map (MulAut.conj x).toMonoidHom :=
           ⟨y, hy, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
         rwa [heq] at this

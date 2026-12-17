@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.L52Insp443.Sub
 public import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 public import CFSG.Certificates.Kernel.L52Insp443.OrbSound
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -103,7 +104,7 @@ theorem tabsOK_of {Ts : List Table} {cs : List ℕ}
   refine all_of_f2 h fun T b _ hT => ?_
   have hR := rep_invT_of_rep hn31 hT
   unfold tabOK
-  refine allIn_eq_true.mpr fun i _ hi => ?_
+  refine KS.PK.mth_allIn_iff.mpr fun i _ hi => ?_
   rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hT i hi]
   refine ⟨idx_lt _ hi, ?_⟩
   rw [hR _ (idx_lt _ hi), idx_inv_idx]
@@ -111,36 +112,36 @@ theorem tabsOK_of {Ts : List Table} {cs : List ℕ}
 theorem ebasisOK_of {cs : List ℕ} {Ts : List Table}
     (hT : List.Forall₂ (Rep 31) Ts (cs.map fun c => glPerm (gD c)))
     (hu : ∀ c ∈ cs, unitK c = true) (h : ebasK cs = true) : ebasisOK 31 Ts = true := by
-  obtain ⟨h1, h2⟩ := and2 h
-  obtain ⟨h2, h3⟩ := and2 h2
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h2
   have hnz := (recAnd_iff (fun m => CFSG.KC.Ord.orB (Nat.beq m 0) (CFSG.KC.Ord.notB (Nat.beq (maskK cs m) idK)))
     (Nat.pow 2 cs.length)).mp h3
   unfold ebasisOK
   rw [Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨all_of_f2 hT fun T b hb hr => ?_, all_of_f2 hT fun T b hb hr => ?_⟩, ?_⟩
-  · refine (tblEq_iff_eq (Rep.compT hr hr) (Rep.idT hn31)).mpr ?_
+  · refine (KS.Tbl.tblEq_iff_eq (Rep.compT hr hr) (Rep.idT hn31)).mpr ?_
     rw [← map_mul, gD_sq (hu b hb) (Nat.eq_of_beq_eq_true ((allK_iff _ _).mp h1 b hb)), map_one]
   · refine all_of_f2 hT fun T' c hc hr' => ?_
     change tblEq 31 (compT 31 T T') (compT 31 T' T) = true
-    refine (tblEq_iff_eq (Rep.compT hr hr') (Rep.compT hr' hr)).mpr ?_
+    refine (KS.Tbl.tblEq_iff_eq (Rep.compT hr hr') (Rep.compT hr' hr)).mpr ?_
     rw [← map_mul, ← map_mul, gD_comm (hu b hb) (hu c hc)
       ((commK_iff b c).mp ((allK_iff _ _).mp ((allK_iff _ _).mp h2 b hb) c hc))]
   · rw [List.all_eq_true]
     intro m hm
     rw [List.mem_range, length_of_f2 hT] at hm
     rw [Bool.or_eq_true, beq_iff_eq]
-    rcases orB_true.mp (hnz m hm) with h0 | h0
+    rcases KS.SlpPc.slw_or.mp (hnz m hm) with h0 | h0
     · exact Or.inl (Nat.eq_of_beq_eq_true h0)
     · refine Or.inr ?_
       rw [Bool.not_eq_true']
       rw [Bool.eq_false_iff]
       intro he
-      have e := (tblEq_iff_eq (rep_maskProd hT m) (Rep.idT hn31)).mp he
+      have e := (KS.Tbl.tblEq_iff_eq (rep_maskProd hT m) (Rep.idT hn31)).mp he
       rw [← map_one glPerm] at e
       have e' : mcode ((maskG cs m : G) : Mat) = mcode ((1 : G) : Mat) :=
         congrArg (fun g : G => mcode (g : Mat)) (glPerm_injective e)
       rw [mcode_maskG hu, kG_one] at e'
-      rw [notB_true, e', Nat.beq_refl] at h0
+      rw [KS.SlpPc.slw_not, e', Nat.beq_refl] at h0
       exact Bool.false_ne_true h0.symm
 
 theorem inSp_of_memK {u : ℕ} {U : Table} {ws : List ℕ} {Ws : List Table}
@@ -156,9 +157,9 @@ theorem subOK_of {us ws : List ℕ} {Us Ws : List Table}
     (hU : List.Forall₂ (Rep 31) Us (us.map fun c => glPerm (gD c))) (huu : ∀ c ∈ us, unitK c = true)
     (hW : List.Forall₂ (Rep 31) Ws (ws.map fun c => glPerm (gD c))) (hwu : ∀ c ∈ ws, unitK c = true)
     (h : subKOK us ws = true) : subOK 31 Us Ws = true := by
-  obtain ⟨h1, h2⟩ := and2 h
-  obtain ⟨h2, h3⟩ := and2 h2
-  obtain ⟨h3, h4⟩ := and2 h3
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+  obtain ⟨h2, h3⟩ := KS.Mat3.andB_true3 h2
+  obtain ⟨h3, h4⟩ := KS.Mat3.andB_true3 h3
   simp only [subOK, Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨tabsOK_of hU, ebasisOK_of hU huu h1⟩, tabsOK_of hW⟩, ebasisOK_of hW hwu h2⟩, ?_⟩, ?_⟩
   · exact all_of_f2 hU fun T b hb hr =>
@@ -177,8 +178,8 @@ theorem hits_facts {L : List ℕ} : ∀ {ws rs : List ℕ}, hitsK L ws rs = true
   | b :: ws, r :: rs, h => by
     change CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.blt r (Nat.pow 2 (List.length L))) (Nat.beq (maskK L r) b))
       (hitsK L ws rs) = true at h
-    obtain ⟨hab, h2⟩ := and2 h
-    obtain ⟨hA, hB⟩ := and2 hab
+    obtain ⟨hab, h2⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨hA, hB⟩ := KS.Mat3.andB_true3 hab
     have hr : r < 2 ^ L.length := by
       rw [Nat.blt_eq] at hA
       exact hA
@@ -234,10 +235,10 @@ theorem irrOK_of {us ws ps qs : List ℕ} {R : List (List ℕ)} {Us Ws : List Ta
   obtain ⟨m, hmr, rfl⟩ := List.mem_map.mp hw
   rw [List.mem_range, length_of_f2 hW] at hmr
   have hcm := hm m hmr
-  simp only [letB_l52] at hcm
+  simp only [Misc.E6Std.letB_eq'] at hcm
   have hrw := rep_maskProd hW m
   rw [Bool.or_eq_true]
-  rcases orB_true.mp hcm with h1 | h1
+  rcases KS.SlpPc.slw_or.mp hcm with h1 | h1
   · refine Or.inl ?_
     exact inSp_of_mem_spanK (fun g : G => mcode (g : Mat)) kG_one kG_mul kG_inj gD hn31 glPerm
       (fun c hc => mcode_gD (huu c hc)) hU (x := maskG ws m)
@@ -267,7 +268,7 @@ theorem irrOK_of {us ws ps qs : List ℕ} {R : List (List ℕ)} {Us Ws : List Ta
     refine ⟨maskProd 31 _ r, List.mem_map.mpr ⟨r, List.mem_range.mpr ?_, rfl⟩, ?_⟩
     · rw [length_of_f2 hL]
       exact hr1
-    · refine (tblEq_iff_eq (rep_maskProd hL r) hr).mpr ?_
+    · refine (KS.Tbl.tblEq_iff_eq (rep_maskProd hL r) hr).mpr ?_
       rw [eq_gD_of_code (hwu b hb) ((mcode_maskG hLu r).trans hr2)]
 
 end CFSG.KC.L52I

@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.Prim77.Checks
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import CFSG.Certificates.Kernel.Common.StrReplace
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.Prim77Data
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -14,31 +19,9 @@ open CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Over77
   (idA comp evalW parseWords parseNats dataS)
 open CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.Prim77
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
 theorem im_eq (p i : Nat) : im p i = pg 7 (mask 7) p i := rfl
 
 theorem idP_eq : idP = pidn 77 7 := rfl
-
-theorem getD_of_lt {d : Array Nat} {i : Nat} (h : i < d.size) : d.getD i 0 = d[i] := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h]
-  rfl
-
-theorem getD_toArray {α : Type} (L : List α) (i : Nat) (x : α) :
-    L.toArray.getD i x = L.getD i x := by
-  rw [Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getD_eq_getElem?_getD]
 
 theorem nth_eq : ∀ (L : List Nat) (i : Nat), nth L i = L.getD i 0
   | [], _ => rfl
@@ -79,7 +62,7 @@ theorem ar_wordK {g : Nat → Nat} {e : Array (Array Nat)} (hg : ∀ k, AR (g k)
   | k :: w, acc, A, h => by
     have e1 : wordK g (k :: w) acc = wordK g w (cp acc (g k)) := by
       change strictN (cp acc (g k)) (fun x => wordK g w x) = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
     rw [e1, List.foldl_cons]
     exact ar_wordK hg w _ _ (ar_cp h (hg k))
 
@@ -92,7 +75,7 @@ theorem ar_powK {a : Nat} {d : Array Nat} (h : AR a d) : ∀ k, AR (powK a k) (p
   | k + 1 => by
     have e1 : powK a (k + 1) = cp (powK a k) a := by
       change strictN (powK a k) (fun v => cp v a) = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
     rw [e1]
     exact ar_cp (ar_powK h k) h
 
@@ -104,7 +87,7 @@ theorem ar_eq {a : Nat} {d d' : Array Nat} (h : AR a d) (h' : AR a d') : d = d' 
 
 theorem ar_of_arK {a : Nat} {d : Array Nat} (h : arK a d = true) : AR a d := by
   unfold arK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hc : canonK 77 7 127 539 a = true := h2
   obtain ⟨-, -, -, hlt⟩ := canon_facts hc
@@ -116,16 +99,11 @@ theorem lettersData_getD (k : Nat) : lettersData.getD k idA =
   unfold lettersData
   exact getD_toArray _ _ _
 
-theorem beq_ne {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem let5_big (L0 L1 L2 L3 j : Nat) (hj : 4 ≤ j) : let5 L0 L1 L2 L3 j = idP := by
-  have h0 : Nat.beq j (nat_lit 0) = false := beq_ne fun e => absurd (e ▸ hj) (by decide)
-  have h1 : Nat.beq j (nat_lit 1) = false := beq_ne fun e => absurd (e ▸ hj) (by decide)
-  have h2 : Nat.beq j (nat_lit 2) = false := beq_ne fun e => absurd (e ▸ hj) (by decide)
-  have h3 : Nat.beq j (nat_lit 3) = false := beq_ne fun e => absurd (e ▸ hj) (by decide)
+  have h0 : Nat.beq j (nat_lit 0) = false := KC.SlpM.chk_beq_false fun e => absurd (e ▸ hj) (by decide)
+  have h1 : Nat.beq j (nat_lit 1) = false := KC.SlpM.chk_beq_false fun e => absurd (e ▸ hj) (by decide)
+  have h2 : Nat.beq j (nat_lit 2) = false := KC.SlpM.chk_beq_false fun e => absurd (e ▸ hj) (by decide)
+  have h3 : Nat.beq j (nat_lit 3) = false := KC.SlpM.chk_beq_false fun e => absurd (e ▸ hj) (by decide)
   unfold let5
   rw [h0, h1, h2, h3]
 
@@ -148,23 +126,7 @@ theorem ar_let5 {A C : Nat} (hA : AR A dataS[0]!) (hC : AR C dataS[2]!) (k : Nat
 theorem letsB_eq (A C : Nat) (f : Nat → Nat → Nat → Nat → Bool) :
     letsB A C f = f A (powK A 2) C (powK C 4) := by
   unfold letsB
-  rw [strictB_eq', strictB_eq', strictB_eq', strictB_eq']
-
-theorem nl_eq : ("\n" : String) = String.singleton '\n' := by decide
-
-theorem sp_eq : (" " : String) = String.singleton ' ' := by decide
-
-theorem colon_eq : (":" : String) = String.singleton ':' := by decide
-
-theorem ofList_ne_empty (l : List Char) : decide (String.ofList l ≠ "") = !l.isEmpty := by
-  cases l with
-  | nil => simp
-  | cons x xs =>
-    have : String.ofList (x :: xs) ≠ "" := by
-      intro h
-      have := congrArg String.toList h
-      simp at this
-    simp
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
 
 theorem startsWith_colon (l : List Char) :
     (String.ofList l).startsWith ":" = [':'].isPrefixOf l := by
@@ -224,7 +186,7 @@ theorem parseWords_eq (cs : List Char) : parseWords (String.ofList cs) =
   apply List.map_congr_left
   intro l _
   simp only [Function.comp_apply]
-  rw [colon_eq, CFSG.KC.StrReplace.replace_char_ofList, sp_eq, CFSG.KC.Str.splitOn_ofList,
+  rw [colon_eq, CFSG.KC.StrReplace.replace_char_ofList, space_eq, CFSG.KC.Str.splitOn_ofList,
     List.filter_map, List.map_map]
   have e2 : ((fun t : String => decide (t ≠ "")) ∘ String.ofList) = fun l => !l.isEmpty :=
     funext ofList_ne_empty
@@ -241,7 +203,7 @@ theorem parseNats_of {cs : List Char} {R : List Nat} (h : natsO cs = some R) :
   have e0 : (String.ofList cs).replace "\n" " " = String.ofList (cs.map CFSG.KC.StrNlSp.nlSp) := by
     apply String.toList_injective
     rw [CFSG.KC.StrNlSp.replace_nl_sp, String.toList_ofList, String.toList_ofList]
-  rw [e0, sp_eq, CFSG.KC.Str.splitOn_ofList, List.filter_map]
+  rw [e0, space_eq, CFSG.KC.Str.splitOn_ofList, List.filter_map]
   have e2 : ((fun t : String => decide (t ≠ "")) ∘ String.ofList) = fun l => !l.isEmpty :=
     funext ofList_ne_empty
   rw [e2, List.map_toArray, List.map_map]
@@ -259,7 +221,7 @@ theorem transW_spec {g : Nat → Nat} : ∀ (W : List (List Nat)) (i : Nat), tra
   | [], i, h => ⟨by simpa using Nat.eq_of_beq_eq_true h, fun j hj => absurd hj (by simp)⟩
   | w :: W, i, h => by
     have e : transW g (w :: W) i =
-        (Nat.beq (im (wordK g w idP) 0) i && transW g W (i + 1)) := bAnd_eq _ _
+        (Nat.beq (im (wordK g w idP) 0) i && transW g W (i + 1)) := KC.C690.gcBA _ _
     rw [e, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := transW_spec W (i + 1) h.2
     refine ⟨by simp only [List.length_cons]; omega, fun j hj => ?_⟩
@@ -293,7 +255,7 @@ theorem cnt0_eq (r : Nat) : ∀ T : List Nat, cnt0 T r = T.countP (· == r)
     · subst hx
       simp [Nat.beq_refl]
       omega
-    · simp [beq_ne hx, hx]
+    · simp [KC.SlpM.chk_beq_false hx, hx]
 
 theorem cntK_eq (R : List Nat) (r : Nat) : cntK R r = R.tail.countP (· == r) := by
   cases R with
@@ -334,7 +296,7 @@ theorem stabAt_spec {g : Nat → Nat} {R : List Nat} {w : List Nat} {r i : Nat}
     im (wordK g w idP) 0 = 0 ∧ r < 77 ∧ im (wordK g w idP) r = i ∧
       12 ≤ R.tail.countP (· == r) := by
   unfold stabAt at h
-  rw [strictB_eq', bAnd_eq, bAnd_eq, bAnd_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, KC.C690.gcBA, KC.C690.gcBA, KC.C690.gcBA] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.blt_eq.mp h2, Nat.eq_of_beq_eq_true h3, ?_⟩
@@ -350,12 +312,12 @@ theorem stabW_spec {g : Nat → Nat} {R : List Nat} : ∀ (W : List (List Nat)) 
         ((if Nat.beq i 0 then true else stabAt g R w (nth R i) i) && stabW g R W (i + 1)) := by
       change Bool.rec (motive := fun _ => Bool) false (stabW g R W (Nat.succ i))
         (Bool.rec (motive := fun _ => Bool) (stabAt g R w (nth R i) i) true (Nat.beq i 0)) = _
-      rw [bAnd_eq, bIf_eq]
+      rw [KC.C690.gcBA, ON.bIfE]
     rw [e, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := stabW_spec W (i + 1) h.2
     refine ⟨by simp only [List.length_cons]; omega, fun j hj hij => ?_⟩
     rcases j with _ | j
-    · have hi : Nat.beq i 0 = false := beq_ne (by simpa using hij)
+    · have hi : Nat.beq i 0 = false := KC.SlpM.chk_beq_false (by simpa using hij)
       have := h.1
       rw [hi, ite_eq_right (by simp), nth_eq] at this
       simpa using this
@@ -367,7 +329,7 @@ theorem chkStab_of {g : Nat → Nat} (hg : ∀ k, AR (g k) (lettersData.getD k i
     {W : List (List Nat)} {R : List Nat} (hW : stabWords = W.toArray) (hR : repArr = R.toArray)
     (h : stabK g W R = true) : chkStab = true := by
   unfold stabK at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h
   have hlen : R.length = 77 := by
     have e : ∀ L : List Nat, lenK L = L.length := fun L => by
       induction L with
@@ -399,7 +361,7 @@ theorem chkStab_of {g : Nat → Nat} (hg : ∀ k, AR (g k) (lettersData.getD k i
 theorem neAny_spec {p : Nat} : ∀ {n : Nat}, neAny p n = true → ∃ j < n, im p j ≠ j
   | 0, h => absurd h (by simp [neAny])
   | n + 1, h => by
-    have e : neAny p (n + 1) = if Nat.beq (im p n) n then neAny p n else true := bIf_eq _ _ _
+    have e : neAny p (n + 1) = if Nat.beq (im p n) n then neAny p n else true := ON.bIfE _ _ _
     rw [e] at h
     by_cases hn : im p n = n
     · rw [ite_eq_left (by simpa using hn)] at h
@@ -427,7 +389,7 @@ theorem pow_idA {p k : Nat} {d : Array Nat} (h : AR p d)
 theorem chkOrder_of {p k : Nat} {d : Array Nat} (h : AR p d) (hk : ordK p k = true) :
     chkOrder d k = true := by
   unfold ordK at hk
-  rw [bAnd_eq, Bool.and_eq_true] at hk
+  rw [KC.C690.gcBA, Bool.and_eq_true] at hk
   unfold chkOrder
   rw [pow_idA h hk.2]
   simp [ne_idA h hk.1]
@@ -440,7 +402,7 @@ theorem chkOrders_of {A C S3 S4 : Nat} (hA : AR A dataS[0]!) (hC : AR C dataS[2]
     chkOrders = true := by
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, o5⟩ := h
-  rw [strictB_eq', Bool.and_eq_true] at o5
+  rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at o5
   have har := ar_evalW (ar_let5 hA hC) w8Word
   unfold chkOrders
   simp only [Bool.and_eq_true]

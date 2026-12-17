@@ -185,32 +185,32 @@ theorem klingenIdentAltAt_three : @KlingenIdentAltAt 3 ⟨Nat.prime_three⟩ := 
     have hQC : ∀ q ∈ Q, q * σ = σ * q := by
       rintro _ ⟨x, hx, rfl⟩
       rw [hσdef, ← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.mp (hEz hx))]
-    have hsupp : σ.support.card = 3 * (n + 1) := by
+    have hsupp : σ.supportFinset.card = 3 * (n + 1) := by
       rw [← Equiv.Perm.sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
     have horb : ∀ a : Fin 9, Nat.card (MulAction.orbit Q a) < 3 ^ 2 := by
       intro a
-      by_cases ha : a ∈ σ.support
-      · have hsub : MulAction.orbit Q a ⊆ (σ.support : Set (Fin 9)) := by
+      by_cases ha : a ∈ σ.supportFinset
+      · have hsub : MulAction.orbit Q a ⊆ (σ.supportFinset : Set (Fin 9)) := by
           rintro _ ⟨⟨q, hq⟩, rfl⟩
           simp only [Subgroup.mk_smul, Equiv.Perm.smul_def, Finset.mem_coe,
-            Equiv.Perm.mem_support] at ha ⊢
+            Equiv.Perm.mem_supportFinset_iff] at ha ⊢
           intro h
           apply ha
           apply q.injective
           rw [← Equiv.Perm.mul_apply, hQC q hq, Equiv.Perm.mul_apply, h]
         have := Nat.card_mono (Set.toFinite _) hsub
-        have h2 : Nat.card ((σ.support : Finset (Fin 9)) : Set (Fin 9)) = σ.support.card := by
+        have h2 : Nat.card ((σ.supportFinset : Finset (Fin 9)) : Set (Fin 9)) = σ.supportFinset.card := by
           rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
         rw [h2, hsupp] at this
         omega
-      · have hsub : MulAction.orbit Q a ⊆ ((σ.supportᶜ : Finset (Fin 9)) : Set (Fin 9)) := by
+      · have hsub : MulAction.orbit Q a ⊆ ((σ.supportFinsetᶜ : Finset (Fin 9)) : Set (Fin 9)) := by
           rintro _ ⟨⟨q, hq⟩, rfl⟩
           simp only [Subgroup.mk_smul, Equiv.Perm.smul_def, Finset.coe_compl, Set.mem_compl_iff,
-            Finset.mem_coe, Equiv.Perm.mem_support, not_not] at ha ⊢
+            Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff, not_not] at ha ⊢
           rw [← Equiv.Perm.mul_apply, ← hQC q hq, Equiv.Perm.mul_apply, ha]
         have := Nat.card_mono (Set.toFinite _) hsub
-        have h2 : Nat.card ((σ.supportᶜ : Finset (Fin 9)) : Set (Fin 9)) =
-            (σ.supportᶜ).card := by
+        have h2 : Nat.card ((σ.supportFinsetᶜ : Finset (Fin 9)) : Set (Fin 9)) =
+            (σ.supportFinsetᶜ).card := by
           rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
         rw [h2, Finset.card_compl, Fintype.card_fin, hsupp] at this
         omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Coordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -69,7 +70,7 @@ theorem element_base_order_lt_twice_modulus (m : ℕ) (hm : 0 < m) (a b : ZMod m
 theorem element_maximal_order_iff (k : ℕ) (a b : ZMod (2 ^ (k + 1))) (e : ZMod 2) :
     orderOf (element (2 ^ (k + 1)) a b e) = 2 * 2 ^ (k + 1) ↔
       e = 1 ∧ Odd (a + b).val := by
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · have hlt := element_base_order_lt_twice_modulus (2 ^ (k + 1))
       (pow_pos (by decide) _) a b
     simp only [zero_ne_one, false_and, iff_false]

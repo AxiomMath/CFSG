@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.BlockThree
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -109,11 +112,6 @@ theorem sl_fixV_zpowers_eq (D : SLNatData E F) (hUE : U ≤ E) (hcardU : Nat.car
     exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
   exact (Subgroup.eq_of_le_of_card_ge hUS hcardeq.le).symm
 
-omit [Finite W] [Finite F] [CharP F 2] in
-theorem mem_fixV_zpowers_iff {x : MulAut W} {v : W} :
-    v ∈ fixV (Subgroup.zpowers x) ↔ x v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 omit [Finite F] [CharP F 2] in
 theorem index_fixV_of_card_eq (hW : Nat.card W = Nat.card U * Nat.card (fixV U)) :
     (fixV U).index = Nat.card U := by
@@ -129,7 +127,7 @@ theorem sl_fix_iff (D : SLNatData E F) (hUE : U ≤ E) (hcardU : Nat.card U = Na
   constructor
   · intro h
     rw [← sl_fixV_zpowers_eq D hUE hcardU hW hu hu1]
-    exact mem_fixV_zpowers_iff.mpr h
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.mpr h
   · intro h
     exact h u hu
 
@@ -148,15 +146,15 @@ theorem block_structure_sl_fixed (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
   classical
   obtain ⟨hBE, hBcard, -⟩ := block_structure_sl hG hT hE hn2 hn
   have hBN : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hJBT : thompsonJ T ≤ baum T := B6.thompsonJ_le_baum T
+  have hJBT : thompsonJ T ≤ baum T := C5.thompsonJ_le_baum' T
   have hJ : thompsonJ T ≤ Subgroup.normalizer (E : Set Γ) := hJBT.trans hBN
   have h6 := six_four_d hG hT hE
   have hWE : blockW E = pCoreOf 2 E := blockW_eq_pCoreOf hE
   rw [hWE] at h6 hBE hBcard ⊢
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hperf : ⁅E, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hE.perfect
   have hWT : W ≤ T := pCoreOf_le_sylow hG hT hE hT
   have hJW : thompsonJ T ≤ Subgroup.normalizer (W : Set Γ) :=
@@ -183,12 +181,12 @@ theorem block_structure_sl_fixed (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
   have hA₁J : A₁ ≤ thompsonJ T := B6.le_thompsonJ hA₁
   have hA₁N : A₁ ≤ Subgroup.normalizer (W : Set Γ) := hA₁J.trans hJW
   have hB₁e : IsElemAbelian2 (autOn A₁ W) := isElemAbelian2_autOn hWe hA₁.2.1 hA₁N
-  have hB₁ne : autOn A₁ W ≠ ⊥ := autOn_ne_bot_of_not_le_centralizer hA₁N hA₁c
+  have hB₁ne : autOn A₁ W ≠ ⊥ := AutOn.autOn_ne_bot_of_not_le_centralizer hA₁N hA₁c
   have hB₁w : Nat.card ↥W ≤ Nat.card ↥(autOn A₁ W) * Nat.card ↥(fixV (autOn A₁ W)) := by
-    rw [card_autOn_eq_relIndex hA₁N, card_fixV_autOn_eq hWe hA₁N]
+    rw [AutOn.card_autOn_eq_relIndex hA₁N, card_fixV_autOn_eq hWe hA₁N]
     exact card_le_relIndex_mul_card_of_isMaxElemAbelian hA₁ hWe hWT hA₁N
   have hB₁N : autOn A₁ W ≤ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    (autOn_le_autOn W hA₁J).trans (autOn_le_normalizer_autOn hJW hJ)
+    (autOn_le_autOn W hA₁J).trans (H13.Ch9.autOn_le_normalizer hJW hJ)
   obtain ⟨-, hB₁card, -, hB₁W⟩ := sl_core_of_ne_bot D hB₁N hB₁e hB₁ne hB₁w
   have hF2 : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)
   have hB₁B : autOn A₁ W ≤ autOn (baum T) W := autOn_le_autOn W (hA₁J.trans hJBT)
@@ -213,10 +211,10 @@ theorem block_structure_sl_fixed (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : I
       have hbn : b ∈ Subgroup.normalizer (W : Set Γ) := hBW hb
       have hu_mem : conjAct W ⟨b, hbn⟩ ∈ autOn (baum T) W :=
         mem_autOn_iff.mpr ⟨⟨b, hbn⟩, hb, rfl⟩
-      have hu1 : conjAct W ⟨b, hbn⟩ ≠ 1 := fun h => hbN ((conjAct_eq_one_iff W ⟨b, hbn⟩).mp h)
+      have hu1 : conjAct W ⟨b, hbn⟩ ≠ 1 := fun h => hbN ((Quasithin.conjAct_eq_one_iff''' W ⟨b, hbn⟩).mp h)
       have hwfix : conjAct W ⟨b, hbn⟩ ⟨w, hwW⟩ = ⟨w, hwW⟩ := by
         apply Subtype.ext
-        rw [conjAct_apply']
+        rw [AutOn.coe_conjAct_apply]
         have h1 := Subgroup.mem_centralizer_iff.mp hwb b (Set.mem_singleton b)
         show b * w * b⁻¹ = w
         rw [h1, mul_inv_cancel_right]
@@ -241,12 +239,12 @@ theorem block_structure_three_fixed (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE 
   have h6 := six_four_d hG hT hE
   rw [hWE] at h6 ⊢
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
   have hcard4 : Nat.card ↥W = 4 := by
     obtain ⟨D, -, -, hβbij, -⟩ := block_structure_three hG hT hE hn hWdef hWe
     rw [Nat.card_congr (Equiv.ofBijective D.β hβbij)]
-    exact card_coreMod_three'
+    exact LocalAnalysis.UniquenessCase.PartTwo.s15k_jp_core_card_three
   have hWT : W ≤ T := pCoreOf_le_sylow hG hT hE hT
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hW2 : IsPGroup 2 ↥W := hT2.to_le hWT
@@ -261,8 +259,8 @@ theorem block_structure_three_fixed (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE 
     rw [eq_bot_iff, Subgroup.commutator_le]
     intro w hw j hj
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact Subgroup.mem_centralizer_iff.mp (hle (B6.thompsonJ_le_baum T hj)) w hw
-  obtain ⟨w₀, hw₀W, hw₀1, hw₀fix⟩ := exists_ne_one_fixed_of_isPGroup hW2 hWne hB2 hBW
+    exact Subgroup.mem_centralizer_iff.mp (hle (C5.thompsonJ_le_baum' T hj)) w hw
+  obtain ⟨w₀, hw₀W, hw₀1, hw₀fix⟩ := exists_ne_one_forall_conj_eq hW2 hWne hB2 hBW
   have hw₀C : w₀ ∈ Subgroup.centralizer (baum T : Set Γ) := by
     rw [Subgroup.mem_centralizer_iff]
     intro p hp

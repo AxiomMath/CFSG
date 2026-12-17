@@ -15,15 +15,6 @@ open CFSG.KC.Th CFSG.KC.Th.Spec CFSG.KC.Th.Spec.FwdRel CFSG.Sporadic.Bridge
 local notation "𝕄" g:max =>
   ((Subtype.val g : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2))
 
-theorem wordProd_hom {G H : Type*} [Group G] [Group H] (ψ : G →* H) (x : ℕ → G) :
-    ∀ w : List (ℕ × Bool), ψ (wordProd x w) = wordProd (fun g => ψ (x g)) w
-  | [] => by simp [wordProd]
-  | l :: w => by
-    have ih := wordProd_hom ψ x w
-    simp only [wordProd, List.map_cons, List.prod_cons] at ih ⊢
-    rw [map_mul, ih]
-    split <;> simp
-
 theorem letter_code {G : Type*} [Group G] (x : ℕ → G) {y : ℕ} (hy : y < 16) :
     (if (codeLetter y).2 then x (codeLetter y).1 else (x (codeLetter y).1)⁻¹) =
       CFSG.Certificates.LCE.letV x y := by

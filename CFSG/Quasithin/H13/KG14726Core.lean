@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -98,36 +99,6 @@ end Constrained
 section Core
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem conj_eq_or_eq_inv {z x : Y} (hz : orderOf z = 3)
-    (hx : x ∈ normalizer ((zpowers z : Subgroup Y) : Set Y)) :
-    x * z * x⁻¹ = z ∨ x * z * x⁻¹ = z⁻¹ := by
-  have hmem : x * z * x⁻¹ ∈ zpowers z := (mem_normalizer_iff.mp hx z).mp (mem_zpowers z)
-  obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hmem
-  have h3 : z ^ (3 : ℤ) = 1 := by
-    rw [zpow_ofNat, ← hz, pow_orderOf_eq_one]
-  have hk' : z ^ (k % 3) = x * z * x⁻¹ := by
-    rw [show (3 : ℤ) = ((orderOf z : ℕ) : ℤ) by rw [hz]; rfl, zpow_mod_orderOf, hk]
-  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hr with h | h | h
-  · exfalso
-    rw [h, zpow_zero] at hk'
-    have hz1 : z = 1 := by
-      have h1 : x⁻¹ * (x * z * x⁻¹) * x = x⁻¹ * 1 * x := by rw [← hk']
-      simpa [mul_assoc] using h1
-    rw [hz1, orderOf_one] at hz
-    norm_num at hz
-  · left
-    rw [h, zpow_one] at hk'
-    exact hk'.symm
-  · right
-    rw [h] at hk'
-    rw [← hk']
-    have h2 : z ^ (2 : ℤ) * z = 1 := by
-      rw [← zpow_add_one]
-      exact h3
-    exact eq_inv_of_mul_eq_one_left h2
 
 theorem exists_central_involution {T : Subgroup Y} (hT : IsPGroup 2 T) (hT3 : 2 < Nat.card T)
     {z : Y} (hz : orderOf z = 3)
@@ -292,13 +263,6 @@ theorem ker_conj_eq_center : (MulAut.conj : X →* MulAut X).ker = center X := b
     ext g
     simp only [MulAut.conj_apply, MulAut.one_apply]
     rw [mul_inv_eq_iff_eq_mul, h g]
-
-theorem inn_normal : ((MulAut.conj : X →* MulAut X).range).Normal := by
-  refine ⟨fun n ⟨x, hx⟩ φ => ⟨φ x, ?_⟩⟩
-  rw [← hx]
-  ext g
-  simp only [MulAut.conj_apply, MulAut.mul_apply]
-  simp
 
 @[expose] noncomputable def quotientCenterEquivInn :
     X ⧸ center X ≃* ↥(MulAut.conj : X →* MulAut X).range :=

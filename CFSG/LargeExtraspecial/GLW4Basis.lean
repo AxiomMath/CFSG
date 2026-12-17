@@ -33,7 +33,7 @@ theorem resAt_basis (e : Basis (Fin 4) (ZMod 2) C.At) (x : C.Xbar) (j : Fin 4) :
     C.resAt x (e j) = ∑ i, matX C e x i j • e i := by
   conv_lhs => rw [← e.sum_repr (C.resAt x (e j))]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [matX, LinearMap.toMatrix_apply, LinearEquiv.coe_coe]
+  simp only [matX, LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap]
 
 theorem matX_injective (e : Basis (Fin 4) (ZMod 2) C.At) : Function.Injective (matX C e) := by
   intro x y h
@@ -84,7 +84,7 @@ theorem exists_s₁ (e : Basis (Fin 4) (ZMod 2) C.At) :
     have h0 : (e.repr a' : Fin 4 → ZMod 2) = 0 := by
       rw [← Matrix.one_mulVec (e.repr a' : Fin 4 → ZMod 2), ← J_mul_J, ← Matrix.mulVec_mulVec,
         hv, mulVec_zero]
-    have h1 : e.repr a' = 0 := DFunLike.coe_injective (by rw [h0, Finsupp.coe_zero])
+    have h1 : e.repr a' = 0 := DFunLike.coe_injective (by rw [h0, FunLike.coe_zero])
     exact (LinearEquiv.map_eq_zero_iff e.repr).mp h1
   obtain ⟨x, hx⟩ := C.exists_formOf_mul_eq hσ₀ hσ₀X β hsep
   have hs : σ₀ * x ∈ S.Mbar := S.Mbar.mul_mem hσ₀ (C.Xbar_le x.2)
@@ -107,7 +107,7 @@ theorem formOf_conj (s : S.O) (x : C.Xbar) (a a' : C.At) :
   rw [Config.formOf_apply, Config.formOf_apply, Config.resAt_apply, Config.resAt_apply,
     Subgroup.coe_inv]
   symm
-  rw [← Config.polar_apply_apply (x : S.O), Config.apply_inv_apply, Config.mul_apply,
+  rw [← Config.polar_apply_apply (x : S.O), S4.apply_inv_apply_O, Config.mul_apply,
     Config.mul_apply]
 
 theorem gram_conj (e : Basis (Fin 4) (ZMod 2) C.At) (s : S.O) (x : C.Xbar) :

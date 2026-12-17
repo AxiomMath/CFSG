@@ -12,6 +12,7 @@ public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdRank
 public import CFSG.LocalAnalysis.UniquenessCase.UCKOutPB
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreMatUni
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem k_U3FourPowThreeRankOne_holds : K_U3FourPowThreeRankOne := by
   obtain ⟨-, K, hKfield, hKfin, hK, ⟨e⟩⟩ := hSC'
   have h2n : 1 ≤ 2 * n := by omega
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 (2 * n) K :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hK h2n
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK h2n
   have hq : 2 ^ (2 * n) % 3 = 1 := by
     rw [pow_mul]
     rw [Nat.pow_mod]
@@ -223,7 +224,7 @@ theorem kU5OddTorusRank_lower :
   have hq1 : 1 ≤ 2 ^ n := Nat.one_le_pow _ _ (by norm_num)
   have hq0 : 2 ^ n ≠ 0 := by positivity
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
-    CFSG.RankThree.PartOne.KFU.unitaryFieldData_two hK hn1
+    SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hn1
   have hD : Nat.card ((StatedScalars (Fin 5) K).subgroupOf (StatedSU 5 (2 ^ n) K)) =
       Nat.gcd 5 (2 ^ n + 1) :=
     (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (n := 5) (by norm_num)).2.2
@@ -261,9 +262,9 @@ theorem kU5OddTorusRank_lower :
         by_contra h
         exact hnot ⟨rfl, h⟩
       have h25K : 25 ∣ Nat.card Kˣ := by
-        rw [Nat.card_units, hK, CFSG.SectionRank.OddCover.sq_sub_one_eq hq1]
+        rw [Nat.card_units, hK, sq_sub_one_eq_3a hq1]
         exact h25.trans (dvd_mul_right _ _)
-      obtain ⟨ζ, hζ⟩ := CFSG.LocalAnalysis.UniquenessCase.UCK.OutP.exists_orderOf_eq_of_dvd h25K
+      obtain ⟨ζ, hζ⟩ := u5t_exists_orderOf h25K
       have hH : ∀ u : Fin 5 → Kˣ, (∀ i, u i ∈ Subgroup.zpowers ζ) → ∏ i, u i = 1 →
           CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.diagGL 5 u ∈
             StatedSU 5 (2 ^ n) K := by

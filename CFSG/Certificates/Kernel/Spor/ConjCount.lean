@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Finite
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,23 +22,6 @@ theorem mem_centralizer_iff_conj {L : Subgroup G} (hL : L = Subgroup.closure (Se
     rintro _ ⟨i, rfl⟩
     calc b i * g = (g * b i * g⁻¹) * g := by rw [h i]
       _ = g * b i := by group
-
-theorem mem_normalizer_of_finite {S : Set G} {g : G} (hfin : S.Finite)
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ S) : g ∈ Subgroup.normalizer S := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : G ↪ G := ⟨fun y => g * y * g⁻¹, fun a c hac => by
-    have := congrArg (fun z => g⁻¹ * z * g) hac
-    simpa [mul_assoc] using this⟩
-  have hsub : (f '' S) ⊆ S := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : f '' S = S := Set.map_eq_of_subset hsub hfin
-  have hx' : f x ∈ f '' S := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := hx'
-  have : y = x := f.injective hyx
-  rwa [this] at hy
 
 theorem mem_normalizer_iff_conj {L : Subgroup G} (hL : L = Subgroup.closure (Set.range b))
     (hfin : (L : Set G).Finite) (g : G) :

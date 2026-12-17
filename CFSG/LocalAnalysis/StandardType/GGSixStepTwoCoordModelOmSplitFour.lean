@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmCompZero
 public import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,27 +12,6 @@ namespace CFSG.StandardType
 namespace CoordOm
 
 open scoped MatrixGroups
-
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {H N : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ n ∈ N, h * n = n * h) {g : G} (hg : g ∈ H ⊔ N) :
-    ∃ h ∈ H, ∃ n ∈ N, g = h * n := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ n ∈ N, g = h * n}
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, n, hn, rfl⟩ ⟨h', hh', n', hn', rfl⟩
-        refine ⟨h * h', H.mul_mem hh hh', n * n', N.mul_mem hn hn', ?_⟩
-        calc h * n * (h' * n') = h * (n * h') * n' := by group
-          _ = h * (h' * n) * n' := by rw [hc h' hh' n hn]
-          _ = h * h' * (n * n') := by group
-      one_mem' := ⟨1, H.one_mem, 1, N.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨h, hh, n, hn, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, n⁻¹, N.inv_mem hn, ?_⟩
-        rw [mul_inv_rev]
-        exact (hc h⁻¹ (H.inv_mem hh) n⁻¹ (N.inv_mem hn)).symm }
-  have hle : H ⊔ N ≤ S := sup_le (fun h hh => ⟨h, hh, 1, N.one_mem, by simp⟩)
-    (fun n hn => ⟨1, H.one_mem, n, hn, by simp⟩)
-  exact hle hg
 
 theorem exists_pow_mul_pow_eq_one_of_isCyclic {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     {P : Subgroup G} [Finite P] [IsCyclic P] {a b : G} (ha : a ∈ P) (hb : b ∈ P)
@@ -99,7 +80,7 @@ theorem sl2_exists_pow_mul_pow_eq_one {K : Type*} [Field K] [Finite K] [CharP K 
   have hPp : IsPGroup p P := by
     intro x
     refine ⟨1, Subtype.ext ?_⟩
-    obtain ⟨_, ⟨m, rfl⟩, _, ⟨n, rfl⟩, hx⟩ := exists_mul_of_mem_sup_of_commute hzc x.2
+    obtain ⟨_, ⟨m, rfl⟩, _, ⟨n, rfl⟩, hx⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzc x.2
     rw [pow_one, Subgroup.coe_pow, hx, ((hcomm.zpow_zpow m n)).mul_pow, ← zpow_natCast,
       ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm, zpow_mul, mul_comm n, zpow_mul,
       zpow_natCast, zpow_natCast, hap, hbp, one_zpow, one_zpow, one_mul, Subgroup.coe_one]
@@ -116,8 +97,8 @@ theorem exists_pow_mul_pow_mem_of_sup {G : Type*} [Group G] {K : Type*} [Field K
     (h₁ : c₁ ∈ T₁ ⊔ T₂) (h₂ : c₂ ∈ T₁ ⊔ T₂) (h12 : c₁ * c₂ = c₂ * c₁) (hc₁ : c₁ ^ p = 1)
     (hc₂ : c₂ ^ p = 1) :
     ∃ α γ : ℕ, α < p ∧ γ < p ∧ (α ≠ 0 ∨ γ ≠ 0) ∧ c₁ ^ α * c₂ ^ γ ∈ T₂ := by
-  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := exists_mul_of_mem_sup_of_commute hc h₁
-  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc h₂
+  obtain ⟨a₁, ha₁, n₁, hn₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h₁
+  obtain ⟨a₂, ha₂, n₂, hn₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h₂
   have ha12 : a₁ * a₂ = a₂ * a₁ := by
     have e : (a₂ * a₁)⁻¹ * (a₁ * a₂) = (n₂ * n₁) * (n₁ * n₂)⁻¹ := by
       have h1 : a₁ * n₁ * (a₂ * n₂) = a₁ * a₂ * (n₁ * n₂) := by
@@ -196,7 +177,7 @@ theorem ggOmSplitFourCentInput_holds : GGOmSplitFourCentInput := by
   have hm₁ := hoddp c₁ hc₁ hc₁p
   have hm₂ := hoddp c₂ hc₂ hc₂p
   have hTA : CFSG.Assembly.IsComponentOf T OR :=
-    ⟨LayerCores.ggSubnormal_le hTs, hTs,
+    ⟨Assembly.IsSubnormal.le hTs, hTs,
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hTq⟩
   rcases isComponentOf_eq_or_commute hTA hc₁' with e1 | e1
   · obtain ⟨α, γ, hα, hγ, hαγ, hmem⟩ :=
@@ -213,8 +194,8 @@ theorem ggOmSplitFourCentInput_holds : GGOmSplitFourCentInput := by
     exact hcomm' t ht _ hmem
   exfalso
   have hTc : T ≤ ⁅OR, OR⁆ := by
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple hTq]
-    exact Subgroup.commutator_mono (LayerCores.ggSubnormal_le hTs) (LayerCores.ggSubnormal_le hTs)
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq]
+    exact Subgroup.commutator_mono (Assembly.IsSubnormal.le hTs) (Assembly.IsSubnormal.le hTs)
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at e1 e2
   have h5 : ⁅OR, OR⁆ ≤ Subgroup.centralizer (T : Set (W ≃ₗ[K] W)) := by
     rw [hsup]

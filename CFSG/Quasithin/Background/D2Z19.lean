@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152O4FBasic
 public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.D2Z16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,17 +14,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.S1417
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem pow_mod_two_of_mul_self {U : Type*} [CommGroup U] {c : U} (h : c * c = 1) (k : ℕ) :
-    c ^ (k % 2) = c ^ k := by
-  have h2 : c ^ 2 = 1 := by rw [pow_two]; exact h
-  conv_rhs => rw [← Nat.mod_add_div k 2, pow_add, pow_mul, h2, one_pow, mul_one]
-
-omit [Finite V] in
-theorem pow_val_add_of_mul_self {U : Type*} [CommGroup U] {c : U} (h : c * c = 1) (z w : ZMod 2) :
-    c ^ (z + w).val = c ^ z.val * c ^ w.val := by
-  rw [ZMod.val_add, pow_mod_two_of_mul_self h, pow_add]
 
 omit [Finite V] in
 theorem exists_mulEquiv_F2sq {U : Type*} [CommGroup U] [Finite U] (hU : ∀ u : U, u * u = 1)
@@ -52,8 +44,8 @@ theorem exists_mulEquiv_F2sq {U : Type*} [CommGroup U] [Finite U] (hU : ∀ u : 
       map_one' := by simp
       map_mul' := by
         intro x y
-        simp only [toAdd_mul, Pi.add_apply, pow_val_add_of_mul_self ha2,
-          pow_val_add_of_mul_self hb2]
+        simp only [toAdd_mul, Pi.add_apply, CGT.Stroth77.pow_val_add_of_sq ha2,
+          CGT.Stroth77.pow_val_add_of_sq hb2]
         rw [mul_mul_mul_comm] }
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
@@ -180,22 +172,6 @@ theorem pow_eq_one_iff_of_mul (hS : OfourStruct O M₁ M₂ s) {m₁ m₂ : MulA
   · rw [hcomm.mul_pow, h.1, h.2, one_mul]
 
 omit [Finite V] in
-theorem conjAut_eq_of_swap (hS : OfourStruct O M₁ M₂ s) {g : MulAut V} (hg : g ∈ O)
-    (hgN : g ∉ M₁ ⊔ M₂) : B1.conjAut g M₁ = M₂ ∧ B1.conjAut g M₂ = M₁ := by
-  rcases hS.perm g hg with ⟨h1, -⟩ | h
-  · exact absurd ((hS.mem_sup_iff hg).mpr fun u hu =>
-      OfourStruct.commV_apply_mem g M₁ M₁ h1 hu) hgN
-  · exact h
-
-omit [Finite V] in
-theorem apply_mem_of_swap (hS : OfourStruct O M₁ M₂ s) {g : MulAut V} (hg : g ∈ O)
-    (hgN : g ∉ M₁ ⊔ M₂) :
-    (∀ u ∈ commV M₁, g u ∈ commV M₂) ∧ (∀ u ∈ commV M₂, g u ∈ commV M₁) := by
-  obtain ⟨h1, h2⟩ := conjAut_eq_of_swap hS hg hgN
-  exact ⟨fun u hu => OfourStruct.commV_apply_mem g M₁ M₂ h1 hu,
-    fun u hu => OfourStruct.commV_apply_mem g M₂ M₁ h2 hu⟩
-
-omit [Finite V] in
 theorem not_mem_sup_of_swap (hS : OfourStruct O M₁ M₂ s) {g : MulAut V} (hg : g ∈ O)
     (hg₁ : ∀ u ∈ commV M₁, g u ∈ commV M₂) : g ∉ M₁ ⊔ M₂ := by
   intro hgN
@@ -236,27 +212,27 @@ theorem card_fixV_swap (hS : OfourStruct O M₁ M₂ s) {g x y : MulAut V}
     constructor
     · rintro ⟨f, rfl⟩
       obtain ⟨hf1, hf2⟩ := f.2
-      have hfx : x f = f := mem_fixV_zpowers_iff.mp hf2
+      have hfx : x f = f := mem_fixV_zpowers_iff_apply.mp hf2
       have hyf : y f = f := hS.L₂_fix₁ hy hf1
       have hgg : g (g f) = f := by
         have := congrArg (fun φ : MulAut V => φ (f : V)) hgxy
         simpa [MulAut.mul_apply, hyf, hfx] using this
-      rw [mem_fixV_zpowers_iff]
+      rw [mem_fixV_zpowers_iff_apply]
       show g ((f : V) * g f) = (f : V) * g f
       rw [map_mul, hgg, mul_comm]
     · intro hw
-      rw [mem_fixV_zpowers_iff] at hw
+      rw [mem_fixV_zpowers_iff_apply] at hw
       obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := hS.exists_decomp_W w
       rw [map_mul] at hw
       have hc : g u₁ * g u₂ = g u₂ * g u₁ := mul_comm _ _
-      obtain ⟨e1, e2⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot hS.inf hu₁ (hg₂ u₂ hu₂) hu₂ (hg₁ u₁ hu₁)
+      obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul hS.inf hu₁ (hg₂ u₂ hu₂) hu₂ (hg₁ u₁ hu₁)
         (hw.symm.trans hc)
       have hyu : y u₁ = u₁ := hS.L₂_fix₁ hy hu₁
       have hxu : x u₁ = u₁ := by
         have h1 := congrArg (fun φ : MulAut V => φ u₁) hgxy
         simp only [MulAut.mul_apply, hyu] at h1
         rw [← h1, ← e2, ← e1]
-      have hmem : u₁ ∈ F := ⟨hu₁, mem_fixV_zpowers_iff.mpr hxu⟩
+      have hmem : u₁ ∈ F := ⟨hu₁, mem_fixV_zpowers_iff_apply.mpr hxu⟩
       exact ⟨⟨u₁, hmem⟩, by
         show u₁ * g u₁ = u₁ * u₂
         rw [← e2]⟩
@@ -310,7 +286,7 @@ theorem even_rk_mul_swap_iff (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V,
       _ = m₁ * ((t * m₂ * t⁻¹) * (m₂ * (t * m₁ * t⁻¹))) := by rw [← hcomm]
       _ = (m₁ * (t * m₂ * t⁻¹)) * (m₂ * (t * m₁ * t⁻¹)) := (mul_assoc _ _ _).symm
   rw [ht2, mul_one] at e1
-  have hswap := apply_mem_of_swap hS hgO hgN
+  have hswap := OfourStruct.swap_apply_mem hS hgO hgN
   rw [even_rk_swap_iff hS hexp hrk hswap.1 hswap.2 (M₁.mul_mem hm₁ hm₂') (M₂.mul_mem hm₂ hm₁')
     (e1.trans e2), inv_mul_iff hS.nat₁ hm₁ hm₂', conj_inv_iff, not_not]
 
@@ -318,7 +294,7 @@ theorem tau_decomp (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V, w ^ 2 = 1
     {τ : MulAut V} (hτN : τ ∈ M₁ ⊔ M₂) (hτ2 : τ ^ 2 = 1) (hτ1 : τ ≠ 1)
     (hnt : rk (commV (Subgroup.zpowers τ)) ≠ 1) :
     ∃ n₁ ∈ M₁, ∃ n₂ ∈ M₂, τ = n₁ * n₂ ∧ (n₁ ^ 2 = 1 ∧ n₁ ≠ 1) ∧ (n₂ ^ 2 = 1 ∧ n₂ ≠ 1) := by
-  obtain ⟨n₁, hn₁, n₂, hn₂, hτ⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hτN
+  obtain ⟨n₁, hn₁, n₂, hn₂, hτ⟩ := mem_sup_of_comm hS.comm hτN
   replace hτ := hτ.symm
   have hsq : n₁ ^ 2 = 1 ∧ n₂ ^ 2 = 1 := by
     rw [hτ] at hτ2
@@ -326,7 +302,7 @@ theorem tau_decomp (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V, w ^ 2 = 1
   have hst₁ : ∀ l ∈ M₁, ∀ u ∈ commV M₁, l u ∈ commV M₁ := fun l hl u hu => commV_stable M₁ hl hu
   have hst₂ : ∀ l ∈ M₂, ∀ u ∈ commV M₂, l u ∈ commV M₂ := fun l hl u hu => commV_stable M₂ hl hu
   have hsum := rk_commV_add_rk_fixV (n₁ * n₂)
-  rw [S152O.rk_fixV_mul hS hn₁ hn₂, hrk] at hsum
+  rw [T1531O4.rk_fixV_mul hS hn₁ hn₂, hrk] at hsum
   obtain ⟨a1, a2, -⟩ := S152O.rk_fix_natural hexp hS.nat₁ hst₁ hn₁
   obtain ⟨b1, b2, -⟩ := S152O.rk_fix_natural hexp hS.nat₂ hst₂ hn₂
   refine ⟨n₁, hn₁, n₂, hn₂, hτ, ⟨hsq.1, fun h1 => ?_⟩, ⟨hsq.2, fun h2 => ?_⟩⟩
@@ -420,7 +396,7 @@ theorem omega_iff (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V, w ^ 2 = 1)
     rcases hS.coset hg htO htN with hN | hN
     · exact Or.inl hN
     · right
-      obtain ⟨m₁, hm₁, m₂, hm₂, hmm⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hN
+      obtain ⟨m₁, hm₁, m₂, hm₂, hmm⟩ := mem_sup_of_comm hS.comm hN
       refine ⟨m₁, hm₁, m₂, hm₂, ?_⟩
       rw [hmm]
       exact (inv_mul_cancel_right g t).symm
@@ -429,7 +405,7 @@ theorem omega_iff (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V, w ^ 2 = 1)
   · intro hg
     refine ⟨hXO hg, ?_⟩
     rcases hdec g (hXO hg) with hN | ⟨m₁, hm₁, m₂, hm₂, hgeq⟩
-    · obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hN
+    · obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := mem_sup_of_comm hS.comm hN
       exact (S152O.even_rk_mul_iff hS hexp hrk hm₁ hm₂).mpr (hXN m₁ hm₁ m₂ hm₂ hg)
     · have hX' : m₁ * m₂ ∈ X := by
         have := X.mul_mem hg htX
@@ -438,7 +414,7 @@ theorem omega_iff (hS : OfourStruct O M₁ M₂ s) (hexp : ∀ w : V, w ^ 2 = 1)
       exact (even_rk_mul_swap_iff hS hexp hrk htO htN ht2 hm₁ hm₂).mpr (hXN m₁ hm₁ m₂ hm₂ hX')
   · rintro ⟨hgO, hEven⟩
     rcases hdec g hgO with hN | ⟨m₁, hm₁, m₂, hm₂, hgeq⟩
-    · obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute hS.comm hN
+    · obtain ⟨m₁, hm₁, m₂, hm₂, rfl⟩ := mem_sup_of_comm hS.comm hN
       exact hNX m₁ hm₁ m₂ hm₂ ((S152O.even_rk_mul_iff hS hexp hrk hm₁ hm₂).mp hEven)
     · rw [hgeq] at hEven ⊢
       exact X.mul_mem (hNX m₁ hm₁ m₂ hm₂
@@ -485,7 +461,7 @@ theorem isOmegaFourPlus_of_case7i (hV : ∀ v : V, v ^ 2 = 1) (h : D217Hyp X r)
     disjoint_iff.mp (iSupIndep_fin_two_iff.mp d.vindep)
   have hsup : commV (Pi 0) ⊔ commV (Pi 1) = ⊤ := by
     have := iSup_commV_eq_top hV d hW
-    rwa [iSup_fin_two_eq] at this
+    rwa [iSup_fin_two] at this
   have hcard : ∀ i, Nat.card ↥(commV (Pi i)) = 4 := fun i => by
     rw [card_eq_two_pow hV, d.rk_eq i]
     norm_num

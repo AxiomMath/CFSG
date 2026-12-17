@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarCenter
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -105,7 +106,7 @@ theorem sym1119YAlphaSplit_holds (h45 : Sec4.Item4_5) (h119 : Item119) :
           have h2 : p ^ ee = 2 := by
             have : 2 ≤ p ^ ee := hp.out.two_le.trans (Nat.le_self_pow (by omega) p)
             omega
-          obtain ⟨rfl, rfl⟩ := Sec13.eq_two_one_of_pow_eq_two hp.out h2
+          obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
           exact hsolv _ Sec13.isSolvable_projSU_two e'
     · obtain ⟨π, p, f, F, _, hK, hmod, ⟨e'⟩⟩ := hPGL
       have hq2 : 2 < p ^ f := by
@@ -123,7 +124,7 @@ theorem sym1119YAlphaSplit_holds (h45 : Sec4.Item4_5) (h119 : Item119) :
         obtain ⟨K', -, hKeq⟩ := hKmem
         rw [← hKeq]
         exact Subgroup.map_subtype_le K'
-      have hKp : Group.IsPerfect (sec11K L a) := Sec6.isPerfect_inSubgroup_perfectResidual _
+      have hKp : Group.IsPerfect (sec11K L a) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
       obtain ⟨k, hk⟩ := Item1117Proof.x_pow_eq_one h
       exact Item1119R2.split_of_equiv hY hAC hAY hAcomm hA3 hAcard haA ha1
         (Item1119R2.center_projImage_glPi_eq_bot hK hmod hq2) e'

@@ -14,7 +14,7 @@ open CFSG.StandardType.LieKnownR2.TriD4.Bridge
 open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem tchar_coe_xPar_highRoot
+public theorem tchar_coe_xPar_highRoot
     {K : Type} [Field K] (c : K) :
     ((xPar (rootOperatorFamily d4) (highRoot d4) c : adjointGroup d4 K) : ModGL d4 K) =
       pinnedX d4 K (highRoot d4)
@@ -175,7 +175,7 @@ private theorem tchar_mem_highRoot_iff
       from rfl]
   exact Subgroup.mem_subgroupOf
 
-private theorem tchar_X_mem
+public theorem tchar_X_mem
     {K : Type} [Field K] (σ : K ≃+* K) (t : fixedField σ.toRingHom) :
     (↑(triD4C0Xtheta σ t) : ModGL d4 K) ∈ rootSubgroup d4 K (highRoot d4) ⊓
       twistedFixedGroup TwistTag.D4 K σ.toRingHom := by

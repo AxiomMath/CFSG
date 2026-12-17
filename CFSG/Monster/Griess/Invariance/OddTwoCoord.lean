@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Griess.Invariance.XYZ
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Monster.Griess
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix XYZInv
 
 namespace OddTwoInv
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
 
 noncomputable abbrev pairVec (p : LtPair) (h : Fin 3) : SpaceB := tbasis (.inr (.inl (p, h)))
 
@@ -82,28 +79,6 @@ theorem idxOdd_eq_iff (c c' : C₀) (i j : Fin 24) : idxOdd c' j = idxOdd c i �
     simpa only [Sum.inr.injEq, Sum.inl.injEq, Prod.mk.injEq] using this
   · rintro ⟨rfl, rfl⟩
     rfl
-
-theorem T_single_single_inA (d d' : ShortIdx) (A : symMat) :
-    T (inX (Pi.single d 1)) (inX (Pi.single d' 1)) (inA A) =
-      if d' = d then qf d A / 8 else 0 := by
-  rw [T_XXA]
-  have h := sum_single_mul_single d d' 1 1 (fun e => qf e A)
-  simp only [one_smul, one_mul] at h
-  rw [h]
-  split_ifs <;> ring
-
-theorem T_single_single_single (d₁ d₂ d₃ : ShortIdx) :
-    T (inX (Pi.single d₁ 1)) (inX (Pi.single d₂ 1)) (inX (Pi.single d₃ 1)) = tau d₁ d₂ d₃ := by
-  have h := sum3_single d₁ d₂ d₃ 1 1 1
-  simp only [one_smul, one_mul] at h
-  rw [T_XXX, h]
-
-theorem qf_basisA_pair (x : ShortIdx) {k l : Fin 24} (hkl : k ≠ l) :
-    qf x (basisA s(k, l)) = 2 * (uQ x k * uQ x l) := by
-  rw [coe_basisA, ite_eq_right hkl, qf, add_mulVec, single_mulVec_eq, single_mulVec_eq,
-    dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_single, dotProduct_single,
-    smul_eq_mul, smul_eq_mul]
-  ring
 
 theorem uQ_mul_uQ_of_classOf {x : ShortIdx} {v : Fin 24 → ℤ} (hv : v ∈ minVecs)
     (hcl : phi0 x.1 = classOf v) (i j : Fin 24) : uQ x i * uQ x j = (v i : ℚ) * (v j : ℚ) := by
@@ -294,17 +269,17 @@ theorem coe_add_smul_ΩC_eq_smul_ΩC_iff (x : C₀) (t m : ZMod 2) :
 theorem aOdd_add_aOdd_eq_smul_iff (c c' : C₀) (i j : Fin 24) (m : ZMod 2) :
     aOdd c i + aOdd c' j = m • ΩC ↔
       c = c' ∧ ((c : C) : Fin 24 → ZMod 2) i + ((c : C) : Fin 24 → ZMod 2) j = m := by
-  rw [aOdd_add_aOdd, coe_add_smul_ΩC_eq_smul_ΩC_iff, add_eq_zero_iff' (M := C₀)]
+  rw [aOdd_add_aOdd, coe_add_smul_ΩC_eq_smul_ΩC_iff, chv_add_eq_zero_iff_eq (V := C₀)]
   constructor
   · rintro ⟨h0, h⟩
     obtain rfl := h0.symm
     refine ⟨rfl, ?_⟩
     rw [← h, mOdd, mOdd]
-    linear_combination (-P ((c : C) : Fin 24 → ZMod 2)) * two_eq_zero'
+    linear_combination (-P ((c : C) : Fin 24 → ZMod 2)) * zmod_two_two
   · rintro ⟨rfl, h⟩
     refine ⟨rfl, ?_⟩
     rw [← h, mOdd, mOdd]
-    linear_combination (P ((c : C) : Fin 24 → ZMod 2)) * two_eq_zero'
+    linear_combination (P ((c : C) : Fin 24 → ZMod 2)) * zmod_two_two
 
 theorem zero_eq_aOdd_add_aOdd_iff (c c' : C₀) (i j : Fin 24) :
     (0 : C) = aOdd c i + aOdd c' j ↔
@@ -352,11 +327,11 @@ theorem coordOf_rPlus_eq_iff (c c' : C₀) (i j : Fin 24) (p : LtPair) :
 theorem pair_aOdd_thetaD_aOdd (c : C₀) (i j : Fin 24) :
     pair (aOdd c j) (thetaD (aOdd c i) + Submodule.Quotient.mk (Pi.single i 1)) =
       ((c : C) : Fin 24 → ZMod 2) i + ((c : C) : Fin 24 → ZMod 2) j := by
-  rw [pair_add_right, pair_thetaD, pair_mk_single, θ_aOdd, aOdd, θ_add_right, θ_smul_right,
+  rw [pair_add_right, pair_thetaD, Visible.SignCompat.pair_single, θ_aOdd, aOdd, θ_add_right, θ_smul_right,
     θ_ΩC_right, mul_zero, add_zero, θ_self, mOdd]
   simp only [Submodule.coe_add, Submodule.coe_smul, Pi.add_apply, Pi.smul_apply, coe_ΩC,
     smul_eq_mul, Ω, mul_one]
-  linear_combination (P ((c : C) : Fin 24 → ZMod 2)) * two_eq_zero'
+  linear_combination (P ((c : C) : Fin 24 → ZMod 2)) * zmod_two_two
 
 theorem tau_idxOdd_idxOdd_idxMinus (c c' : C₀) (i j : Fin 24) (p : LtPair) :
     tau (idxOdd c i) (idxOdd c' j) (idxMinus p) =
@@ -434,8 +409,6 @@ theorem bracket_sub {k l : Fin 24} (hkl : k ≠ l) (i j : Fin 24) :
       if (i = k ∧ j = l) ∨ (i = l ∧ j = k) then 1 else (0 : ℚ) := by
   split_ifs <;> subst_vars <;> simp_all <;> norm_num
 
-private theorem sgn_one' : sgn 1 = -1 := rfl
-
 theorem oddTwoF_eq (c : C₀) (i j : Fin 24) (p : LtPair) :
     oddTwoF c i j p = oddTwoS c p * (if i = j then 1 / 4 - (if i = p.1.1 ∨ i = p.1.2 then 1 else 0)
       else 0) := by
@@ -478,7 +451,7 @@ theorem T_odd2_UUA (c c' : C₀) (i j : Fin 24) (p : LtPair) :
   rw [oddVec_zero, oddVec_zero, pairVec_zero, Xlift_rOdd_eq, Xlift_rOdd_eq, T_single_single_inA]
   by_cases h : c' = c ∧ j = i
   · obtain ⟨rfl, rfl⟩ := h
-    rw [ite_eq_left rfl, ite_eq_left rfl, oddTwoF, ite_eq_left rfl, qf_basisA_pair _ p.2.ne,
+    rw [ite_eq_left rfl, ite_eq_left rfl, oddTwoF, ite_eq_left rfl, OctadInv.qf_basisA_pair _ p.2.ne,
       uQ_idxOdd_mul, oddTwoS]
     exact uua_arith _ _ p.2.ne _
   · rw [ite_eq_right (fun h' => h ((idxOdd_eq_iff c c' i j).1 h'))]
@@ -534,7 +507,7 @@ theorem T_odd2_VVB (c c' : C₀) (i j : Fin 24) (p : LtPair) :
   by_cases hc : c = c'
   · subst hc
     rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, oddTwoF_eq, oddTwoS,
-      sgn_add (1 : ZMod 2), sgn_one']
+      sgn_add (1 : ZMod 2), Spin.sgn_one']
     refine arith_V _ _ _ _ _ (bracket_add p.2.ne i j) ?_
     by_cases h : i = j
     · subst h
@@ -553,7 +526,7 @@ theorem T_odd2_VVC (c c' : C₀) (i j : Fin 24) (p : LtPair) :
   by_cases hc : c = c'
   · subst hc
     rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl, oddTwoG_eq, sgn_add (1 : ZMod 2),
-      sgn_one']
+      Spin.sgn_one']
     refine arith_VC _ _ _ _ _ (bracket_sub p.2.ne i j) ?_
     split_ifs with h
     · rw [← sgn_add, add_eq_of_pair c h, sgn_mul_self, one_mul]

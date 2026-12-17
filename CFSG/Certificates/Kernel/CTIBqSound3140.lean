@@ -32,11 +32,11 @@ theorem sound3140 (gL a6 a8 q1 q2 : List Nat) (GR A6 A8 Q1 Q2 : Nat)
     d8G gL.toArray a8 = true := by
   obtain ⟨⟨hg, hGR⟩, -, ⟨ha8, hA8⟩, -⟩ := bindsL_spec hb
   have q : ∀ a b, a < 2 ^ 23 → b < 2 ^ 23 → qmulK (tbOf GR) a b = qmul gL.toArray a b :=
-    fun a b ha hb => qmulK_eq hg hGR ha hb
+    fun a b ha hb => CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR ha hb
   have ap : ∀ n, n < 2 ^ 23 → autApplyK (tbOf GR) A8 n = autApply gL.toArray a8.toArray n :=
     fun n hn => autApplyK_eq hg ha8 hGR hA8 hn
   have sq : sqCode 8 = 0 := by decide
-  simp only [d8K, Aux.strictB_eq, Aux.andB_eq, Bool.and_eq_true, Nat.beq_eq] at hk
+  simp only [d8K, Aux.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq] at hk
   simp (disch := first | decide | exact autApply_lt _ | exact qmul_lt _ _) only [ap, q] at hk
   simp only [d8G, sq, Bool.and_eq_true, beq_iff_eq, and_assoc]
   exact hk

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpArms
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTable
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.OddSporadicHolds
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -110,10 +113,10 @@ theorem center_eq_bot_and_card_quotient_of_isSporadic_m12 {L : Type} [Group L]
   have hcard : Nat.card L = 95040 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
   have hna : ∃ a b : L, a * b ≠ b * a :=
-    CFSG.ComponentClassification.CatFC.nonabelian_of_simple_of_card_ne_prime
+    exists_noncomm_of_simple_of_not_prime
       (by rw [hcard]; norm_num)
-  exact ⟨CFSG.ComponentClassification.BMCase.center_eq_bot_of_isSimpleGroup hna,
-    (CFSG.ComponentClassification.CatFC.card_quotient_center_of_simple hna).trans hcard⟩
+  exact ⟨GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna,
+    (ComponentClassification.Sol76.Sig.card_quot_center_eq_of_isSimpleGroup hna).trans hcard⟩
 
 end M12
 
@@ -127,11 +130,6 @@ theorem false_of_isSporadic_row {G : Type} [Group G] [Finite G] [IsSimpleGroup G
   obtain ⟨hd, hr⟩ := sporadic_inner_row_of_isCompIn_of_table htab hna e ht2 hLc
   rw [hLcard] at hd hr
   exact hs ⟨hd, hr⟩
-
-private theorem oddLieType_top {G : Type} [Group G] (h : Blueprint.OddLieType G) :
-    Blueprint.OddLieType ↥(⊤ : Subgroup G) := by
-  obtain ⟨τ, n, p, f, hp, hp2, hadm, hm⟩ := h
-  exact ⟨τ, n, p, f, hp, hp2, hadm, hm.of_mulEquiv Subgroup.topEquiv.symm⟩
 
 section Core
 
@@ -147,7 +145,7 @@ theorem false_of_m12Comp_of_inputs
     h | h
   · exact false_of_isAlternating_of_dvd_eleven e (by norm_num) (by norm_num) ⟨t, ht2, hC⟩
   · obtain ⟨eL⟩ := hL
-    exact hlie G ⊤ (fStarSimple_top G hna) (oddLieType_top hodd) t ht2 L hLc .M12
+    exact hlie G ⊤ (fStarSimple_top G hna) (Induction.oddLieType_top hodd) t ht2 L hLc .M12
       ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eL⟩
   · obtain ⟨e⟩ := h
     have hGcard : Nat.card G = 95040 :=

@@ -72,7 +72,7 @@ theorem theorem_of_rCyclicSylow
     let m : MinCE G :=
       { toHyp := h, ih := hIH, not_case1 := fun h1 => hc (Or.inl h1),
         not_case2 := fun h2 => hc (Or.inr h2) }
-    obtain ⟨s, -⟩ := Std.nonempty G m jFacts rFacts hM
+    obtain ⟨s, -⟩ := CFSG.Walter.W67.Std.nonempty_of G m jFacts rFacts hM
     exact h66 G s jFacts rFacts hC
 
 end CFSG.Walter.W67

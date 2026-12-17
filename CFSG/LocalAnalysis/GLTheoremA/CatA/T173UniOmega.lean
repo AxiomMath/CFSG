@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentType
 import CFSG.GH74.Generic.S1.RCard
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusEightBasic
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CCentPrim
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -345,7 +347,7 @@ private theorem catalogIs_pSimple_top_orthDerived_minus_three_aux1 {f : ℕ} {E 
     [Finite E] (hE : Nat.card E = (2 ^ f) ^ 2) {p : ℕ} (hpq : p ∣ 2 ^ f + 1) :
     p ∣ Nat.card ↥(StatedSU 4 (2 ^ f) E) := by
   obtain ⟨p0, f0, hU, hq0⟩ := CFSG.GH74.Generic.S1.rcard_exists_unitaryFieldData hE
-  have hcard := CFSG.GH74.Generic.S1.rcard_card_statedSU hU (n := 4) (by norm_num)
+  have hcard := UniquenessCase.PartOne.Section8.int_card_statedSU hU (n := 4) (by norm_num)
   have hpZ : (p : ℤ) ∣ (((p0 ^ f0 : ℕ) : ℤ) + 1) := by
     have := hpq
     rw [hq0] at this
@@ -364,15 +366,6 @@ private theorem catalogIs_pSimple_top_orthDerived_minus_three_aux1 {f : ℕ} {E 
       (Finset.dvd_prod_of_mem (fun i : ℕ =>
         (((p0 ^ f0 : ℕ) : ℤ) ^ i - (-1 : ℤ) ^ i)) hmem)) _
   exact_mod_cast hdvdInt
-
-private theorem catalogIs_pSimple_top_orthDerived_minus_three_aux2 {f : ℕ} {E : Type} [Field E]
-    [Finite E] (hE : Nat.card E = (2 ^ f) ^ 2) :
-    CFSG.IsQuasisimple ↥(StatedSU 4 (2 ^ f) E) := by
-  have hnq : (4, 2 ^ f) ≠ (3, 2) := by
-    intro h
-    exact absurd (congrArg Prod.fst h) (by norm_num)
-  exact (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
-    (p := 2) (f := f) (F := E) (n := 4) hE (by norm_num) hnq).1
 
 private theorem catalogIs_pSimple_top_orthDerived_minus_three_aux3 {f p : ℕ} {E : Type}
     [Field E] [Finite E] (hE : Nat.card E = (2 ^ f) ^ 2) (hp : p.Prime)
@@ -411,7 +404,7 @@ theorem catalogIs_pSimple_top_orthDerived_minus_three {R : QuadraticForm F V}
     (hminus : ¬ IsPlusType R) (hp : p.Prime) (_hp2 : p ≠ 2) (hpq : p ∣ Nat.card F + 1) :
     catalogIs (PSimple p (⊤ : Subgroup ↥(orthDerived R))) (isOmMA 3 (Nat.card F)) := by
   classical
-  obtain ⟨f, -, hf⟩ := exists_natCard_eq_two_pow F
+  obtain ⟨f, -, hf⟩ := spHomTriv_card F
   have hpq' : p ∣ 2 ^ f + 1 := by rwa [hf] at hpq
   have hts : ∀ U : Submodule F V, Module.finrank F U = 3 → ∃ u ∈ U, R u ≠ 0 := by
     intro U hU

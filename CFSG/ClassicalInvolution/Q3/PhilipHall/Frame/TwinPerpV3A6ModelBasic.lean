@@ -6,6 +6,8 @@ public import Certificates.Certificate517501
 public import CFSG.Certificates.Kernel.HeModelKSound
 public import CFSG.Certificates.Kernel.HexaKSound
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -24,7 +26,7 @@ variable {n : ℕ}
 
 theorem exists_allTables (hn : n < 2 ^ 32) {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
     {x : Equiv.Perm (Fin n)} (hx : x ∈ Q.originalSubgroup) : ∃ X ∈ allTables Q, Rep n X x := by
-  refine exists_of_forall₂_right (forall₂_allTables hn Q) ?_
+  refine exists_mem_of_forall₂ (forall₂_allTables hn Q) ?_
   rw [List.mem_reverse]
   exact (mem_enumeration_iff Q hQ x).mpr hx
 
@@ -35,15 +37,6 @@ theorem mem_of_memT_allTables (hn : n < 2 ^ 32) {Q : RawSchreierDatum n} (hQ : V
   exact (mem_enumeration_iff Q hQ x).mp h
 
 end Enum
-
-theorem degree_lt : (360 : ℕ) < 2 ^ 32 := by norm_num
-
-theorem rep_permOfInv {n : ℕ} {t r : Array ℕ} (h : invPairB n t r = true) :
-    CFSG.Monster.B.Co2.Rep n t (permOfInv n t r) := by
-  intro x
-  unfold permOfInv
-  rw [dite_eq_left h]
-  rfl
 
 section Gens
 
@@ -119,7 +112,7 @@ theorem cPerms_comm : ∀ c ∈ cPerms (), c * z0 () = z0 () * c := by
     Certificates.certificate517501.2.1
   rw [List.all_eq_true] at h
   intro c hc
-  exact (commT_iff_commute (rep_toTable degree_lt c) (rep_toTable degree_lt _)).mp (h c hc)
+  exact (OddStandard.commT_iff (rep_toTable n360_lt c) (rep_toTable n360_lt _)).mp (h c hc)
 
 theorem k0Gens_mem : ∀ x ∈ k0Gens (), ∃ x' ∈ ae6ModelK, (x' : Equiv.Perm (Fin 360)) = x := by
   intro x hx
@@ -183,3 +176,29 @@ theorem mem_wQ : ∀ y ∈ ae6ModelW, (y : Equiv.Perm (Fin 360)) ∈ (wQ ()).ori
 end Gens
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB
+open CFSG.ClassicalInvolution.Q3
+open CFSG.EvenSmallLie.OmegaEight
+open Certificates.AE6Model
+
+public theorem coe_kw1 : ((ae6Word [2, 4, 2, 0, 2, 6, 2, 4, 2, 0, 2, 6] : AE6Om) :
+    Equiv.Perm (Fin 360)) = (k0Gens ()).getD 0 1 := by
+  rw [coe_ae6Word]
+  rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB
+open CFSG.ClassicalInvolution.Q3
+open CFSG.EvenSmallLie.OmegaEight
+open Certificates.AE6Model
+
+public theorem coe_kw2 : ((ae6Word [0, 2, 4, 0, 2, 0, 6, 2, 0, 2, 4, 2, 6] : AE6Om) :
+    Equiv.Perm (Fin 360)) = (k0Gens ()).getD 1 1 := by
+  rw [coe_ae6Word]
+  rfl
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6S.CertB

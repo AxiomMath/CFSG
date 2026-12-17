@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.QuaternionCyclicSection
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -134,7 +135,7 @@ theorem quaternionEightLocalFour_norm :
   unfold characterPairing
   rw [sum_quaternion_coordinates]
   simp only [quaternionEightLocalFour_xa, zero_mul, Finset.sum_const_zero, add_zero,
-    quaternion_a_inv, quaternionEightLocalFour_a]
+    quat_inv_a, quaternionEightLocalFour_a]
   norm_num only [QuaternionGroup.card, Nat.card_eq_fintype_card]
   change (1 / 8 : ℂ) * ∑ residue : ZMod 4,
     (2 - 2 * quaternionEightParityChar residue) * (2 - 2 * quaternionEightParityChar (-residue)) = 4
@@ -160,7 +161,7 @@ theorem quaternionEightLocalFour_root_supported (element : QuaternionGroup 2)
         quarticAddChar, quarticValue, ZMod.val]
     · have hroot : QuaternionGroup.a (n := 2) (1 : ZMod 4) ∈
           Subgroup.zpowers (QuaternionGroup.a (n := 2) (3 : ZMod 4)) := by
-        have hinverse := quaternion_a_inv 2 (3 : ZMod 4)
+        have hinverse := quat_inv_a 2 (3 : ZMod 4)
         have hneg : -(3 : ZMod 4) = 1 := by decide
         rw [hneg] at hinverse
         rw [← hinverse]

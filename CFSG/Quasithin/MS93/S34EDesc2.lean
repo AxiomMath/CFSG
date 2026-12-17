@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S34EDesc
 import CFSG.Quasithin.MS93.S32Basic
 import CFSG.Quasithin.Background.B5NonB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,7 +32,7 @@ theorem inf_desc (h : PUHyp M T L)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hTn : T ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (h.le.trans h.le_normalizer)
+    le_normalizer_inf' Subgroup.le_normalizer (h.le.trans h.le_normalizer)
   refine
     { le := le_sup_right
       isPGroup := h.isPGroup.to_le inf_le_left
@@ -40,7 +41,7 @@ theorem inf_desc (h : PUHyp M T L)
       pCore_le := by
         rw [hsup]
         exact le_inf ((pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer).trans
-          h.pCore_le) (pCoreOf_le' L)
+          h.pCore_le) (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le L)
       charTwo := by
         rw [hsup]
         exact CharTwo.of_normal h.charTwo h.L_le hLn
@@ -52,10 +53,10 @@ theorem inf_desc (h : PUHyp M T L)
       perfect := h.perfect
       quasisimple := h.quasisimple
       rankTwo := h.rankTwo
-      sqtk := B5.sqtk_of_le h.sqtk (sup_le h.L_le (inf_le_right.trans h.L_le)) }
+      sqtk := InternalSec.sqtkGroup_mono h.sqtk (sup_le h.L_le (inf_le_right.trans h.L_le)) }
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
-    have hNC := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T ⊓ L) (C.subgroupOf (T ⊓ L))
+    have hNC := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T ⊓ L) (C.subgroupOf (T ⊓ L))
     rw [Subgroup.map_subgroupOf_eq_of_le hC] at hNC
     exact hTn.trans hNC
   rw [h.eq_sup]

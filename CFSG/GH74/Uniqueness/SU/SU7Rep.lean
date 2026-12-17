@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU7Gen3
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GH74.Uniqueness.SU.SU7Gen2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -87,7 +88,7 @@ theorem rep_A5 {H : Type} [Group H] [Finite H]
   have hker' : ρ.rangeRestrict.ker = Rq := by
     rw [MonoidHom.ker_rangeRestrict]; exact hker
   have hP4 : Nat.card (Sq.map ρ.rangeRestrict) = 4 := by
-    have := Gen.card_map_mul_card_inf_ker ρ.rangeRestrict Sq
+    have := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ρ.rangeRestrict Sq
     rw [hker', inf_eq_right.2 hRS, hR16, hSq64] at this
     omega
   have hPidx : ¬ 2 ∣ (Sq.map ρ.rangeRestrict).index := fun hd =>

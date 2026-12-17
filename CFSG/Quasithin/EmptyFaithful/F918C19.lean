@@ -19,7 +19,7 @@ variable {W : Type} [CommGroup W]
 @[expose] noncomputable def restrTop (Mp : Subgroup (MulAut W)) :
     ↥Mp →* ↥(autSub Mp (⊤ : Subgroup W)) :=
   ((resHom (⊤ : Subgroup W)).comp (Subgroup.inclusion (le_stabSub_top Mp))).codRestrict
-    (autSub Mp ⊤) (fun x => mem_autSub.mpr ⟨⟨x, mem_stabSub_top _⟩, x.2, rfl⟩)
+    (autSub Mp ⊤) (fun x => mem_autSub.mpr ⟨⟨x, InternalSec.mem_stabSub_top _⟩, x.2, rfl⟩)
 
 theorem restrTop_bijective (Mp : Subgroup (MulAut W)) : Function.Bijective (restrTop Mp) := by
   constructor
@@ -179,11 +179,11 @@ theorem eq_of_le_of_simple {A L : Subgroup (MulAut W)} [IsSimpleGroup ↥A] (hLA
 
 theorem mem_factorL {Mp : Subgroup (MulAut W)} {π : TensorG →* ↥Mp} {x : MulAut W} :
     x ∈ factorL Mp π ↔ ∃ g : ↥(StatedSL 3 (ZMod 2)), ((π (g, 1) : ↥Mp) : MulAut W) = x := by
-  simp [factorL, MonoidHom.mem_range]
+  simp [factorL]
 
 theorem mem_factorR {Mp : Subgroup (MulAut W)} {π : TensorG →* ↥Mp} {x : MulAut W} :
     x ∈ factorR Mp π ↔ ∃ g : ↥(StatedSL 3 (ZMod 2)), ((π (1, g) : ↥Mp) : MulAut W) = x := by
-  simp [factorR, MonoidHom.mem_range]
+  simp [factorR]
 
 theorem eq_factor_or {Mp L L' : Subgroup (MulAut W)} {π : TensorG →* ↥Mp} {β : W ≃* TensorE}
     (hd : IsTensorData Mp π β) (hπs : Function.Surjective π) (hMp : Mp = L ⊔ L')

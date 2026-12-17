@@ -8,12 +8,13 @@ public import CFSG.LargeExtraspecial.DW37Input
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2EUp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.TablesHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.UpperShared
-public import Certificates.Certificate63001
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACoreArith
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15ACorePerm
 public import CFSG.Quasithin.Background.F918D5
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -46,14 +47,12 @@ private theorem LW_le_centralizer_EJW : LW ≤ Subgroup.centralizer (EJW : Set _
     jHom5 (jHom3 A) * bHomW (eHom23 a)
   simpa only [ofAdd_toAdd] using bHomW_comm_jHom5_jHom3 a.toAdd A
 
-private theorem zmod3_val_one : ((1 : ZMod 3)).val = 1 := by decide
-
 private theorem b2W_eq_bHomW : b2W = bHomW (Multiplicative.ofAdd (Pi.single (0 : Fin 3) (1 : ZMod 3))) := by
   apply Subtype.ext
   change (xBlock (Q := W5) : Matrix W7 W7 𝔽₂) =
     bMatW (Pi.single (0 : Fin 3) (1 : ZMod 3))
   simp [xBlock, bMatW, Pi.single_eq_same, fromBlocks_one]
-  rw [zmod3_val_one, pow_one]
+  rw [val_one3, pow_one]
   rfl
 
 private theorem b3W_eq_bHomW : b3W = bHomW (Multiplicative.ofAdd (Pi.single (1 : Fin 3) (1 : ZMod 3))) := by
@@ -61,7 +60,7 @@ private theorem b3W_eq_bHomW : b3W = bHomW (Multiplicative.ofAdd (Pi.single (1 :
   change fromBlocks 1 0 0 (xBlockMat (Q := W3)) =
     bMatW (Pi.single (1 : Fin 3) (1 : ZMod 3))
   simp [bMatW, xBlockMat, Pi.single_eq_same, Pi.single_eq_of_ne, fromBlocks_one]
-  rw [zmod3_val_one, pow_one]
+  rw [val_one3, pow_one]
 
 private theorem b2W_comm_b3W : b2W * b3W = b3W * b2W := by
   rw [b2W_eq_bHomW, b3W_eq_bHomW, ← bHomW.map_mul, ← bHomW.map_mul]
@@ -282,10 +281,10 @@ private theorem b4W_eq : b4W = jHom5 (jHom3 (xBlock (Q := Fin 1))) := by
   change bMatW (Pi.single (2 : Fin 3) (1 : ZMod 3)) =
     fromBlocks 1 0 0 (fromBlocks 1 0 0 (xBlockMat (Q := Fin 1)))
   simp [bMatW, xBlockMat, Pi.single_eq_same, Pi.single_eq_of_ne]
-  rw [zmod3_val_one, pow_one]
+  rw [val_one3, pow_one]
 
 private theorem b4W_pow_three : b4W ^ 3 = 1 := by
-  rw [b4W, ← map_pow, pow_three_multiplicative_pi3, map_one]
+  rw [b4W, ← map_pow, pow_three_multiplicative_fin_three, map_one]
 
 private theorem b4W_ne_one : b4W ≠ 1 := by
   intro h

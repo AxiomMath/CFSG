@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217E4Comp
 public import CFSG.Quasithin.Vol2.GoldschmidtE217Klein
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Quasithin
 namespace E217R4
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem commutes_sup {K₁ K₂ : Subgroup Γ} {w : Γ} (h₁ : ∀ k ∈ K₁, w * k = k * w)
-    (h₂ : ∀ k ∈ K₂, w * k = k * w) : ∀ k ∈ K₁ ⊔ K₂, w * k = k * w := by
-  have hle : K₁ ⊔ K₂ ≤ Subgroup.centralizer ({w} : Set Γ) :=
-    sup_le (fun k hk => Subgroup.mem_centralizer_singleton_iff.2 (h₁ k hk).symm)
-      (fun k hk => Subgroup.mem_centralizer_singleton_iff.2 (h₂ k hk).symm)
-  exact fun k hk => (Subgroup.mem_centralizer_singleton_iff.1 (hle hk)).symm
 
 theorem e4_pair {K₁ K₂ S E : Subgroup Γ} {t b₁ : Γ} (hKn : (K₁ ⊔ K₂).Normal)
     (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (h₁ : IsSimpleGroup ↥K₁)
@@ -122,7 +116,7 @@ theorem e4_mem {K₁ K₂ E : Subgroup Γ} {b₁ b₂ : Γ} (hc : ∀ a ∈ K₁
     (hEN₁ : E ≤ Subgroup.normalizer (K₁ : Set Γ)) (hb₂E : b₂ ∈ E)
     (hb₁C : ∀ k ∈ K₁, b₁ * k = k * b₁) (hb₂C : ∀ k ∈ K₂, b₂ * k = k * b₂)
     (hvN : b₁ * b₂ ∈ K₁ ⊔ K₂) : b₂ ∈ K₁ ∧ b₁ ∈ K₂ := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, hv⟩ := exists_mul_of_mem_sup hc hvN
+  obtain ⟨k₁, hk₁, k₂, hk₂, hv⟩ := mem_sup_of_comm hc hvN
   have hw₁ : ∀ g ∈ K₁, (k₁⁻¹ * b₂) * g = g * (k₁⁻¹ * b₂) := by
     intro g hg
     have e1 : (b₁ * b₂) * g * (b₁ * b₂)⁻¹ = b₂ * g * b₂⁻¹ := by

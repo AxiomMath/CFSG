@@ -111,7 +111,7 @@ private theorem twd_c6 {L' R : Type} [Group L'] [Finite L'] [Group R]
   obtain ⟨-, -, -, -, -, h6, -, -, -, -, -, -, -, -, ⟨-, -, -⟩, -, -⟩ := hw₁'
   have hcube : ∀ (i : Fin N) (θ : Multiplicative (ZMod 3)), (twd_cor hker hAle w₁ i θ) ^ 3 = 1 :=
       fun i θ => by
-    rw [← map_pow, twd_mu3_cube, map_one]
+    rw [← map_pow, pow_three_eq_one_of_multiplicative_zmod, map_one]
   intro j k ζ ξ
   have hmk : ((twd_cor hker hAle w₁ k ξ * twd_cor hker hAle w₁ j ζ * (twd_cor hker hAle w₁ k ξ)⁻¹ :
       L') : L' ⧸ U63TB.twoSub ψ.ker hker) =
@@ -138,7 +138,7 @@ private theorem twd_c7 {L' R : Type} [Group L'] [Finite L'] [Group R]
   obtain ⟨-, -, -, -, -, -, h7, -, -, -, -, -, -, -, ⟨-, -, -⟩, -, -⟩ := hw₁'
   have hcube : ∀ (i : Fin N) (θ : Multiplicative (ZMod 3)), (twd_cor hker hAle w₁ i θ) ^ 3 = 1 :=
       fun i θ => by
-    rw [← map_pow, twd_mu3_cube, map_one]
+    rw [← map_pow, pow_three_eq_one_of_multiplicative_zmod, map_one]
   intro τ hτ k ζ
   obtain ⟨hτP, hτT⟩ := (twd_mem_T hker hAle w₁).mp hτ
   refine twd_eq_of_mk_eq hker ?_ ?_ (hcube k ζ)
@@ -220,7 +220,7 @@ private theorem twd_c10 {L' R : Type} [Group L'] [Finite L'] [Group R]
       ← U63TB.redHom_mk (U63TB.twoSub ψ.ker hker) ⟨τ, hτP⟩ (twd_n (L' := L') hker hperf hAle w₁ hw₁
           k), twd_n_mk]
     exact h10 k _ hτT
-  · rw [inv_pow, ← map_pow, twd_mu3_cube, map_one, inv_one]
+  · rw [inv_pow, ← map_pow, pow_three_eq_one_of_multiplicative_zmod, map_one, inv_one]
 
 private theorem twd_c11 {L' R : Type} [Group L'] [Finite L'] [Group R]
     {N : ℕ} {C : Matrix (Fin N) (Fin N) ℤ} {M : CoxeterMatrix (Fin N)}
@@ -311,7 +311,7 @@ private theorem twd_join_cube {L' R : Type} [Group L'] [Finite L'] [Group R]
     (C := fun s => s ^ 3 = 1 ∧ s ∈ ⨆ k, (twd_cor hker hAle w₁ k).range) hs ?_ ?_ ?_
   · exact h.1
   · rintro i _ ⟨θ, rfl⟩
-    exact ⟨by rw [← map_pow, twd_mu3_cube, map_one], Subgroup.mem_iSup_of_mem i ⟨θ, rfl⟩⟩
+    exact ⟨by rw [← map_pow, pow_three_eq_one_of_multiplicative_zmod, map_one], Subgroup.mem_iSup_of_mem i ⟨θ, rfl⟩⟩
   · exact ⟨one_pow 3, Subgroup.one_mem _⟩
   · rintro a b ⟨ha3, haJ⟩ ⟨hb3, hbJ⟩
     refine ⟨?_, Subgroup.mul_mem _ haJ hbJ⟩

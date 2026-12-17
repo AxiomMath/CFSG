@@ -127,3 +127,23 @@ theorem card_V1 : Nat.card ↥(fsuV1 T V) = 4 := by
 end Setting134
 
 end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.U3
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.A6
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem s134_elemAbelian_V (S : A6.Setting134 G T L V) : IsElemAbelian 2 V := by
+  refine ⟨⟨⟨fun a b => S.frame.ψ.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩,
+    fun x hx => ?_⟩
+  have h : (⟨x, hx⟩ : ↥V) ^ 2 = 1 := by
+    apply S.frame.ψ.injective
+    rw [map_pow, map_one]
+    exact Subtype.ext (sq_P6 _)
+  simpa using congrArg Subtype.val h
+
+end CFSG.Quasithin.H13.U3

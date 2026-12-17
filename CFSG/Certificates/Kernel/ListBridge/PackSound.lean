@@ -10,7 +10,6 @@ import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -20,14 +19,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KC.BfsPi
 open CFSG.KC.ListBridge CFSG.Sporadic.Schreier
 
 variable {n w : Nat}
-
-theorem eq_of_prep {P Q : Nat} {g : Equiv.Perm (Fin n)}
-    (hP : canonK n w (mask w) (n * w) P = true) (hQ : canonK n w (mask w) (n * w) Q = true)
-    (gP : PRep n w P g) (gQ : PRep n w Q g) : P = Q := by
-  obtain ⟨-, hw, hP1, -⟩ := CFSG.KS.PF.canon_facts hP
-  obtain ⟨-, -, hQ1, -⟩ := CFSG.KS.PF.canon_facts hQ
-  exact CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hP1 hQ1 fun i hi => by
-    rw [gP ⟨i, hi⟩, gQ ⟨i, hi⟩]
 
 theorem bfsK_sz {ng N : Nat} {G T E S : Nat → Nat} (hk : bfsK n w ng G N T E S = true) :
     n < 16777216 ∧ n + 1 < 2 ^ w := by
@@ -74,7 +65,7 @@ theorem enum_closure {ng N : Nat} {G T E S : Nat → Nat} {gens : List (Equiv.Pe
     refine ⟨fun h => hsub h, ?_⟩
     rintro ⟨i, hi, hg⟩
     obtain ⟨g', hg', h'⟩ := hQ i hi
-    rw [prep_unique hg h']
+    rw [Suz27216.suzPrep_eq hg h']
     exact hg'
   refine ⟨hmem, ?_⟩
   have hcan := bfsK_canon hk
@@ -92,10 +83,10 @@ theorem enum_closure {ng N : Nat} {G T E S : Nat → Nat} {gens : List (Equiv.Pe
       have ha := (Classical.choose_spec (hQ a.1 a.2)).2
       have hb := (Classical.choose_spec (hQ b.1 b.2)).2
       rw [e'] at ha
-      exact hdist a.1 a.2 b.1 b.2 (eq_of_prep (hcan a.1 a.2) (hcan b.1 b.2) ha hb)
+      exact hdist a.1 a.2 b.1 b.2 (KC.ThreeChain.code_eq_of_prep (hcan a.1 a.2) (hcan b.1 b.2) ha hb)
     · obtain ⟨i, hi, hg⟩ := (hmem g.1).1 g.2
       refine ⟨⟨i, hi⟩, Subtype.ext ?_⟩
-      exact prep_unique (Classical.choose_spec (hQ i hi)).2 hg
+      exact Suz27216.suzPrep_eq (Classical.choose_spec (hQ i hi)).2 hg
   rw [← Nat.card_eq_of_bijective f hf, Nat.card_eq_fintype_card, Fintype.card_fin]
 
 theorem prep_pwordK {ng : Nat} {P : Nat → Nat} {gens : List (Equiv.Perm (Fin n))}
@@ -126,7 +117,7 @@ theorem prep_psqK {x : Nat} {g : Equiv.Perm (Fin n)} (hn : n < 2 ^ 32) (hx : PRe
   | k + 1 => by
     change PRep n w (strictN (psqK n w k x) fun a => pcomp n w (mask w) a a) _
     have e : g ^ 2 ^ (k + 1) = g ^ 2 ^ k * g ^ 2 ^ k := by rw [Nat.pow_succ, pow_mul, sq]
-    rw [strictN_eq, e]
+    rw [QMdlK.strictN_q, e]
     exact prep_pcomp hn (prep_psqK hn hx k) (prep_psqK hn hx k)
 
 theorem twoConstrainedCheck_of_K {gK gU KL UL : List (Equiv.Perm (Fin n))}
@@ -158,7 +149,7 @@ theorem twoConstrainedCheck_of_K {gK gU KL UL : List (Equiv.Perm (Fin n))}
     have e := Nat.eq_of_beq_eq_true (allN_spec hpow i hi)
     have h1 := prep_psqK hn32 hr k
     rw [e] at h1
-    exact prep_unique h1 (prep_pidn hn hw)
+    exact Suz27216.suzPrep_eq h1 (prep_pidn hn hw)
   · refine normalizes_of_gens _ U fun s hs u hu => ?_
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hs
     have hGj := hGK j (hlK ▸ hj)
@@ -182,7 +173,7 @@ theorem twoConstrainedCheck_of_K {gK gU KL UL : List (Equiv.Perm (Fin n))}
       refine allN_intro fun j hj => ?_
       have hu : gU.getD j 1 ∈ U := Subgroup.subset_closure (getD_mem (hlU ▸ hj))
       have e : pcomp n w (mask w) (TK i) (GU j) = pcomp n w (mask w) (GU j) (TK i) := by
-        refine eq_of_prep (canonK_pcomp (hcanK i hi) (hcanGU j hj))
+        refine KC.ThreeChain.code_eq_of_prep (canonK_pcomp (hcanK i hi) (hcanGU j hj))
           (canonK_pcomp (hcanGU j hj) (hcanK i hi)) (prep_pcomp hn32 hr (hGU j hj)) ?_
         rw [hcomm _ hu]
         exact prep_pcomp hn32 (hGU j hj) hr

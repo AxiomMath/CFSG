@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Comp
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvStar
 public import CFSG.GH74.Generic.S3.V1InnerLib
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.GH74.Generic.S3.L3Class
 
 public section
 
@@ -27,12 +31,12 @@ theorem exists_invCore_lin {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 �
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hX
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := Generic.S3.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h4 : 4 ≤ Nat.card F := by rw [hF]; omega
   intro x hx2 hx1
   have hex2 : e x * e x = 1 := by rw [← map_mul, hx2, map_one]
   have hex1 : e x ≠ 1 := fun h => hx1 (e.injective (h.trans (map_one e).symm))
-  obtain ⟨g, hg⟩ := Generic.S3.singleInv_projectiveSL h2 (e x) tInv hex2 hex1 tInv_mul_self
+  obtain ⟨g, hg⟩ := Generic.BProg.B3.LocBalL3Lin.singleInv_proj h2 (e x) tInv hex2 hex1 tInv_mul_self
     (tInv_ne_one h2)
   let e' : X ≃* CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 F :=
     e.trans (MulAut.conj g)
@@ -99,7 +103,7 @@ theorem Ivk73Cfg.false_of_comp_mem_of_inv
   have hterm := h.terminal u hu2 huC
   have hKM : K ≤ centralizer ({u} : Set N) ⊓ L := le_inf hterm.1 h.K_le
   have hM : IsCompIn (centralizer ({u} : Set N) ⊓ L) K :=
-    LU.Local.isCompIn_mono' hterm hKM inf_le_left
+    E2.isCompIn_mono hterm hKM inf_le_left
   have hB : IsCompIn (centralizer ({y} : Set ↥L)) (K.subgroupOf L) := by
     rw [← subgroupOf_centralizer_inf_eq u huL]
     exact ⟨Subgroup.subgroupOf_mono L hKM,

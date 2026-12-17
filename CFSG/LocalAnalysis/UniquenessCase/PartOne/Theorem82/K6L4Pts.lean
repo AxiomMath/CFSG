@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -187,20 +189,6 @@ section Transfer
 variable {K : Type} [Field K] [Finite K] {H : Subgroup (GL (Fin 4) K)} {Y : Type} [Group Y]
   [Finite Y] {π : H →* Y}
 
-private theorem transfer8_basic_card_map_mul_card_inf_ker {G N : Type*} [Group G] [Group N]
-    (f : G →* N) (S : Subgroup G) :
-    Nat.card (S.map f) * Nat.card ↥(S ⊓ f.ker) = Nat.card S := by
-  let r := f.domRestrict S
-  have kernel_eq : r.ker = (S ⊓ f.ker).subgroupOf S := by
-    rw [show r.ker = f.ker.subgroupOf S from rfl, inf_subgroupOf_left]
-  have range_eq : r.range = S.map f := MonoidHom.domRestrict_range S f
-  have quotient_card := Nat.card_congr (QuotientGroup.quotientKerEquivRange r).toEquiv
-  have product_eq := r.ker.card_eq_card_quotient_mul_card_subgroup
-  rw [quotient_card, kernel_eq, range_eq] at product_eq
-  rw [product_eq]
-  congr 1
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv).symm
-
 private theorem transfer8_odd_map_inf_comap {G N : Type*} [Group G] [Group N]
     (f : G →* N) (S : Subgroup G) (T : Subgroup N) (hT : T ≤ S.map f) :
     (S ⊓ T.comap f).map f = T := by
@@ -257,7 +245,7 @@ theorem transfer8_basic (hπ : TwoQuot π)
         exact hval))
     exact Group.isSolvable_of_ker_le_range ((π.ker).subgroupOf K₁).subtype g hfg
   · rw [← Subgroup.map_commutator, hperf]
-  · have h := transfer8_basic_card_map_mul_card_inf_ker π K₁
+  · have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π K₁
     rw [hker2, hcard, mul_pow] at h
     rw [← h]
     exact (Nat.mul_div_cancel _ (show 0 < 2 by norm_num)).symm
@@ -283,7 +271,7 @@ theorem transfer8_odd (_hπ : TwoQuot π)
   have hker2 : Nat.card ↥(K₁ ⊓ π.ker) = 2 := by rw [hker]; exact hz
   have hmap : Nt.map π = N := transfer8_odd_map_inf_comap π K₁ N hNle
   have hcard : Nat.card Nt = Nat.card N * 2 := by
-    have h := transfer8_basic_card_map_mul_card_inf_ker π Nt
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π Nt
     rw [hmap, hinf, hker2] at h
     exact h.symm
   have hoddNt : Odd (Nat.card Nt / 2) := by
@@ -340,7 +328,7 @@ private theorem transfer9_odd_normal {K₃ : Subgroup H} (hsc : K₃ ⊓ π.ker 
     rw [inf_assoc, inf_eq_right.mpr hker_le, hsc]
   have hcardbot : Nat.card ↥((K₃ ⊓ N.comap π) ⊓ π.ker) = 1 := by rw [hinf]; simp
   have hcard : Nat.card ↥(K₃ ⊓ N.comap π) = Nat.card N := by
-    have h := transfer8_basic_card_map_mul_card_inf_ker π (K₃ ⊓ N.comap π)
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker π (K₃ ⊓ N.comap π)
     rw [hmap, hcardbot] at h
     simpa using h.symm
   exact ⟨transfer8_odd_normal hNnorm, by rw [hcard]; exact hNodd, hmap⟩

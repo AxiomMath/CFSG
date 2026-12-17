@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.RootLocalComponentFree
 import CFSG.LieType.Chevalley.AdjointCenter
 import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 import CFSG.LieType.BorelTits.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +24,7 @@ theorem isCharacteristicP_centralizer_of_rootWeightDatum (D : RootWeightDatum K)
   have h := D.defining_characteristic_root_local_groups_component_free 2 (Subgroup.zpowers z) hp.1
     hp.2 (Subgroup.centralizer ((Subgroup.zpowers z : Subgroup ↥D.group) : Set ↥D.group))
     (Or.inr rfl)
-  have heq := centralizer_zpowers_eq z
+  have heq := centralizer_zpowers_om z
   rw [heq] at h
   exact h.1
 
@@ -59,7 +60,7 @@ theorem noNonsolvableClassical_derivedCentralQuotient_twistedFixedGroup (t : Twi
     (σ : K →+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :
     NoNonsolvableClassical (DerivedCentralQuotient (twistedFixedGroup t K σ)) := by
   have hKp : Nat.card K = 2 ^ (f * t.order) := by rw [hK, ← pow_mul]
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hKp
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hKp
   obtain ⟨-, -, hder, -⟩ := finite_fixed_root_group_perfect t Nat.prime_two hf K hK σ hσ
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   have hc : Subgroup.center ↥(graphFixedRootGroup t K σ) = ⊥ :=
@@ -92,7 +93,7 @@ theorem noNonsolvableClassical_derivedCentralQuotient_twistedFixedGroup (t : Twi
 theorem noNonsolvableClassical_of_untwistedChevalleyModel {X : Type} [Group X] {τ : Tag} {f : ℕ}
     (h : UntwistedChevalleyModel X τ (2 ^ f)) : NoNonsolvableClassical X := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   exact NoNonsolvableClassical.of_mulEquiv e (noNonsolvableClassical_adjointQuotient τ)
 
 theorem noNonsolvableClassical_of_twistedChevalleyModel {X : Type} [Group X] {t : TwistTag}

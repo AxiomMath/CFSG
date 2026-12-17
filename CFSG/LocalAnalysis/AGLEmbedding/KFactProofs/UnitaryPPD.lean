@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -302,7 +304,7 @@ theorem kFactUnitaryTorusPPD : KFactUnitaryTorusPPD := by
   obtain ⟨-, hf, -, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
@@ -311,19 +313,19 @@ theorem kFactUnitaryTorusPPD : KFactUnitaryTorusPPD := by
       e'.toMonoidHom = rootGroup J hJ ⊓ Subgroup.centralizer (rootGroup J hJ : Set _) := by
     ext y
     obtain ⟨x, rfl⟩ := e'.surjective y
-    rw [UnitaryModel.mem_map_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU,
-      UnitaryModel.mem_map_iff, UnitaryModel.mem_centralizer_map_iff]
+    rw [mem_map_equiv_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU,
+      mem_map_equiv_iff, ReeModel.mem_centralizer_map_iff]
   obtain ⟨c, hc, hco, hcm⟩ := UnitaryModel.exists_ppd_torus J hJ hK hfix hf2 hr hrd hppd
   refine ⟨e'.symm c, ?_, ?_, fun m hm => ?_⟩
   · rw [← hN] at hc
-    exact (UnitaryModel.mem_map_iff e' _ _).1 (by simpa using hc)
+    exact (mem_map_equiv_iff e' _ _).1 (by simpa using hc)
   · rw [MulEquiv.orderOf_eq, hco]
   · obtain ⟨⟨u, hu, hu'⟩, hV⟩ := hcm m hm
     refine ⟨⟨e'.symm u, ?_, ?_⟩, fun V hZV hVU hnV => ?_⟩
     · have : e' (e'.symm u) ∈ (U : Subgroup L).map e'.toMonoidHom := by
         rw [hU, MulEquiv.apply_symm_apply]
         exact hu
-      exact (UnitaryModel.mem_map_iff e' _ _).1 this
+      exact (mem_map_equiv_iff e' _ _).1 this
     · intro hmem
       apply hu'
       have h1 := Subgroup.mem_map_of_mem e'.toMonoidHom hmem

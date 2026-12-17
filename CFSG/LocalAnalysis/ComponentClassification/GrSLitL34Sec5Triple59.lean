@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Commute
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Cover59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Pump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,14 +56,14 @@ theorem mem_coreActionKernel_of_commute_pumpUp {a t : G} {J : Subgroup G}
   have hCa : conjugate C a = C := conjugate_eq_of_mem_normalizer (le_normalizer haC)
   rw [hCa] at hPaC hPap
   have haJ : a ∈ normalizer (J : Set G) :=
-    mem_normalizer_of_commute fun j hj => (mem_centralizer_singleton_iff.mp (hJa hj)).symm
+    sec35_mem_normalizer_of_comm fun j hj => (mem_centralizer_singleton_iff.mp (hJa hj)).symm
   have hJPa : J ≤ conjugate P a := by
     have h1 := map_mono (f := (MulAut.conj a⁻¹).toMonoidHom) hJP
     have h2 : conjugate J a = J := conjugate_eq_of_mem_normalizer haJ
     exact h2.symm.le.trans h1
   have hPa : conjugate P a = P := eq_of_isPComponent_of_le hPaC hPC hPap hPp hJPa hJP
     (commutator_eq_self_of_isPComponent' hJa hJp) (two_dvd_card_of_isPComponent hJa hJp)
-  have haN : a ∈ normalizer (P : Set G) := mem_normalizer_of_conjugate_eq hPa
+  have haN : a ∈ normalizer (P : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hPa
   refine GSThmB.mem_coreActionKernel_of_sup hJP hsup haN fun y hy => ?_
   rw [show y⁻¹ * a⁻¹ * y * a = 1 by
     rw [show y⁻¹ * a⁻¹ * y * a = y⁻¹ * a⁻¹ * (y * a) by group,
@@ -105,7 +107,7 @@ theorem l34Lemma59TripleStep_of_inputs
     exact mem_inf.mpr ⟨hanS, hanK⟩
   have ht2 : t * t = 1 := by rw [← pow_two, ← hto, pow_orderOf_eq_one]
   have han : n⁻¹ * a * n = t := by
-    rcases eq_one_or_eq_of_mem_zpowers' ht2 hanQ with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hanQ with h | h
     · exfalso
       have ha1 : a = 1 := by
         calc a = n * (n⁻¹ * a * n) * n⁻¹ := by group
@@ -114,7 +116,7 @@ theorem l34Lemma59TripleStep_of_inputs
       rw [ha1, orderOf_one] at h2
       exact absurd h2 (by norm_num)
     · exact h
-  have hT' := gsUnbalancingTriple_conjugate hT n
+  have hT' := GSThmB.Eight2.gsUnbalancingTriple_conjugate hT n
   rw [han] at hT'
   have hPn : conjugate P n = P := conjugate_eq_of_mem_normalizer hnN
   have hJP : J ≤ P := le_pumpUp hgs

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH154Gen
 public import CFSG.Quasithin.Background.RonanH163Beta
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,10 +101,6 @@ theorem nq2_triv_X6_units : ∀ u < 32, ∀ j < 10,
     act10 (nq2Arr u) (2 ^ j) ^^^ 2 ^ j ∈ combos w6 := by
   decide +kernel
 
-theorem bt_xor4 (A B x y : ℕ) : (A ^^^ B) ^^^ (x ^^^ y) = (A ^^^ x) ^^^ (B ^^^ y) := by
-  rw [Nat.xor_assoc A B (x ^^^ y), ← Nat.xor_assoc B x y, Nat.xor_comm B x,
-    Nat.xor_assoc x B y, ← Nat.xor_assoc A x (B ^^^ y)]
-
 theorem nq2_triv_X6 : ∀ u < 32, ∀ m < 2 ^ 10, act10 (nq2Arr u) m ^^^ m ∈ combos w6 := by
   intro u hu
   refine mem_combos_of_xorLin (n := 10) (f := fun m => act10 (nq2Arr u) m ^^^ m) ?_
@@ -111,12 +109,7 @@ theorem nq2_triv_X6 : ∀ u < 32, ∀ m < 2 ^ 10, act10 (nq2Arr u) m ^^^ m ∈ c
   show act10 (nq2Arr u) (a ^^^ b) ^^^ (a ^^^ b) =
     (act10 (nq2Arr u) a ^^^ a) ^^^ (act10 (nq2Arr u) b ^^^ b)
   rw [xorLin_act10 (nq2Arr u) a b]
-  exact bt_xor4 _ _ _ _
-
-theorem toW10_inv_c (k : ℕ) : (toW 10 k)⁻¹ = toW 10 k := by
-  have h : toW 10 k * toW 10 k = 1 :=
-    (toW_xor 10 k k).symm.trans (by rw [Nat.xor_self]; exact toW_zero 10)
-  exact inv_eq_of_mul_eq_one_right h
+  exact xor_xor_xor _ _ _ _
 
 @[expose] def pairFun5 (i j : Fin 5) : Fin 5 → ZMod 2 :=
   fun k => (if k = i then 1 else 0) + (if k = j then 1 else 0)
@@ -317,14 +310,14 @@ theorem kernel_std_X :
       have h1 := betaHomX_Rc hgM (u : W10)
       have hW : ∀ x : W10, x⁻¹ = x := fun x => by
         obtain ⟨m, -, rfl⟩ := toW_surj 10 x
-        exact toW10_inv_c m
+        exact ftc_inv_self m
       have h2 : betaHomX (Rc g (u : W10) * (u : W10)) = 1 := by
         have h2' := (betaHomX_eq_one_iff _).2 (hall (u : W10))
         rwa [hW] at h2'
       rw [map_mul] at h2
       have h4 := congrFun (congrArg Multiplicative.toAdd h2) i
       simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply] at h4
-      have h5 := zmod2_eq_of_add h4
+      have h5 := zmod2_eq_of_add_eq_zero h4
       have h1' : betaHomX (Rc g (u : W10)) =
           G6.permAct 5 (piQ mog22plus ⟨(g : P24), hgM⟩) (betaHomX (u : W10)) := h1
       rw [h1', hu', G6.permAct_apply] at h5
@@ -338,7 +331,7 @@ theorem kernel_std_X :
     obtain ⟨u, hu⟩ := mem_NQ2_iff.1 hg
     have hR : Rc g = Rc (nq2Elt u) := congrArg Rc (Subtype.ext hu)
     obtain ⟨m, hm, rfl⟩ := toW_surj 10 x
-    rw [hR, Rc_nq2, toW10_inv_c, ← toW_xor]
+    rw [hR, Rc_nq2, ftc_inv_self, ← toW_xor]
     exact toW_mem_maskSub (n := 10) (nq2_triv_X6 u.1 u.2 m hm)
 
 end CFSG.Quasithin.RonanH154

@@ -146,9 +146,6 @@ theorem D_blocks (m : ℕ) (c : ℕ → ℕ) :
 
 theorem D_zero (n : ℕ) : D n (fun _ => 0) = 0 := by simp [D]
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem bAnd_eq {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
   cases a <;> simp [andB]
 
@@ -380,7 +377,7 @@ theorem rowsMul_eq (m A B : ℕ) :
   | succ m ih =>
     rw [sum_range_succ, ← ih]
     change strictN (rowMul (row A m) B) (fun r => rowsMul m A B + r <<< (1440 * m)) = _
-    rw [strictN_eq, Nat.shiftLeft_eq]
+    rw [KS.Ord.strictN_eqO, Nat.shiftLeft_eq]
 
 theorem rowsMul_enc {m : ℕ} (A : Matrix (Fin m) (Fin 45) (ZMod 7))
     (B : Matrix (Fin 45) (Fin 45) (ZMod 7)) : rowsMul m (enc A) (enc B) = enc (A * B) := by
@@ -437,7 +434,7 @@ theorem powM_enc (A : Matrix (Fin 45) (Fin 45) (ZMod 7)) (e : ℕ) :
     rfl
   | succ e ih =>
     change strictN (mmul (powM (enc A) e) (enc A)) (fun x => x) = _
-    rw [strictN_eq, ih, mmul_enc, pow_succ]
+    rw [KS.Ord.strictN_eqO, ih, mmul_enc, pow_succ]
 
 @[expose] def decC (m c : ℕ) : Matrix (Fin m) (Fin 45) (ZMod 7) :=
   fun i j => ((c / 2 ^ (3 * (45 * (i : ℕ) + j)) % 8 : ℕ) : ZMod 7)

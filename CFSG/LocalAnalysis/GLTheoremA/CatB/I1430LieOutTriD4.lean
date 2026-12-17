@@ -18,8 +18,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (card_projImage_glPi_three)
 open CFSG.HardMathSupport.Dickson.Sec6 (FamTriD4 blueprintLieModel_trialityD4)
-open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (catalogIs_of_mulEquiv
-  not_mem_range_conj_of_not_mem_innAutDerived)
+open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (not_mem_range_conj_of_not_mem_innAutDerived)
 
 variable {T Pc : TauCeti.CFSGIndex → Prop} {tm tf tN : ℕ}
 
@@ -30,7 +29,7 @@ theorem typeLayer_fieldActor_two_allW (hD : LieSOutTypeW T tm tf tN) {f : ℕ} (
     {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = (2 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (2 ^ f)) :
     TypeLayer T (fieldActor (t := TwistTag.D4) σ σ) False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     refine typeLayer_of_card_dvd hD.card_eq _ (M := 12096) ?_ hD.ord.not_dvd_12096
@@ -113,7 +112,7 @@ theorem typeLayer_three_D4_outer_twoW (hD : LieSOutTypeW T tm tf tN) {f : ℕ} (
     (hφ : φ ∉ (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) :
     TypeLayer T φ False := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hG2 : TypeLayer T (fieldActor (t := TwistTag.D4) σ σ) False :=
     typeLayer_fieldActor_two_allW hD hf hK σ hσ
   rcases Item8KFacts2Proof.isStdGraphFieldConj_or_nonempty_autFix_equiv hf hK hσ hφ3

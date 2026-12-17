@@ -2,10 +2,12 @@ module
 
 public import CFSG.Quasithin.Recognition.CertU33Simple
 public import Certificates.Certificate17627
-public import Certificates.Certificate17628
-public import Certificates.Certificate17629
 import CFSG.ClassicalInvolution.Q3.Q3TLTO8
 import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.D42Tri.RhoGlue
+import Certificates.Kernel.D42Tri.T2Glue
 
 public section
 
@@ -16,21 +18,9 @@ open CFSG.EvenSmallLie.OmegaEight CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.ComponentClassification.J2Cover CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.D42
   CFSG.Quasithin CFSG.CosetTable
 
-theorem n360_lt : (360 : ℕ) < 2 ^ 32 := by norm_num
-
-theorem getElem!_range_map {α : Type*} [Inhabited α] (f : ℕ → α) {n m : ℕ} (hm : m < n) :
-    ((List.range n).map f).toArray[m]! = f m := by
-  rw [getElem!_pos _ m (by simpa using hm)]
-  simp
-
-theorem genArrs_eight : genArrs[8]! = rhoArr := by
-  have hlen : rootPairs.length = 8 := rfl
-  rw [genArrs, getElem!_pos _ 8 (by simp [hlen]), Array.getElem_append_right (by simp [hlen])]
-  simp [hlen]
-
 theorem rep_rhoTbl : Rep 360 (rhoTbl ()) (gen 8) := by
   have h := rep_gen (i := 8) (by norm_num)
-  rw [genArrs_eight] at h
+  rw [CertificateChecks.KernelD42Tri.genArrs_eight'] at h
   exact rep_arrTable n360_lt h
 
 theorem omG_spec : ∀ l < (omGT ()).size,
@@ -53,7 +43,7 @@ theorem card_centralizer_rho_le :
   have hle : 14400 ≤ (CFSG.Sporadic.Schreier.conjClass omegaT (gen 8)).ncard :=
     CFSG.ClassicalInvolution.Q3.O8.le_ncard_conjClass_of_closureOK
       (c := conjClosureH 360 (omGT ()) (omGI ()) (rhoTbl ()) 14400) omG_spec rep_rhoTbl
-      Certificates.certificate17628
+      CertificateChecks.KernelD42Tri.rhoClass_ok
   have hos := CFSG.Sporadic.Schreier.ncard_conjClass_mul_card omegaT (gen 8)
   rw [card_omegaT] at hos
   have h2 : 14400 * Nat.card (CFSG.Sporadic.Schreier.centralizerIn omegaT (gen 8)) ≤
@@ -119,7 +109,7 @@ theorem k2_spec :
 
 theorem card_centralizer_t2_le :
     Nat.card (CFSG.Sporadic.Schreier.centralizerIn omegaT t2Perm) ≤ 431 :=
-  Certificates.certificate17629
+  CertificateChecks.KernelD42Tri.card_centralizer_t2_le'
 
 theorem card_centralizer_t2 :
     Nat.card (CFSG.Sporadic.Schreier.centralizerIn omegaT t2Perm) = 216 := by

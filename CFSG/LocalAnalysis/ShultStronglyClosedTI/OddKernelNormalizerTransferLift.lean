@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddKernelNormalizerTransferQuotient
 public import CFSG.Assembly.OrderReductions.ThompsonQuotient
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem odd_prime_normal_supplement_simultaneous_normalizer_lift
   have hqcop : Nat.Coprime p (Nat.card q.ker) := by
     rw [QuotientGroup.ker_mk']
     exact hWcop
-  have hf : Function.Surjective f := quotient_restriction_of_normal_supplement W M hsup
+  have hf : Function.Surjective f := covering_quotient_restriction_surjective W M hsup
   have hfodd : Odd (Nat.card f.ker) := odd_kernel_subgroup_restriction q hqodd M
   have hker : f.ker = W.comap M.subtype := by
     ext x

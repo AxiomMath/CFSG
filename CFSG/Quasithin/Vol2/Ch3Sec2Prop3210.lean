@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec2Lem323
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem322Eight
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -27,8 +28,8 @@ theorem ne_bot (h3228 : Stmt3_2_2_eight) (h : FSU G T L V₀) : T ≠ ⊥ := by
   obtain ⟨-, -, hR⟩ := h3228 G T L V₀ h
   have hI := h.irrPlus
   have h2 : reducedAggregate (L ⊔ T) ≤ T := by
-    have := Lem3228.reducedAggregate_le_pCoreOf' (L ⊔ T)
-    rw [← conjClosure_sup_eq L T] at this ⊢
+    have := reducedAggregate_le_pCoreOf (L ⊔ T)
+    rw [← Vol2.Ch10.CW.conjClosure_sup_eq_sup L T] at this ⊢
     rw [hR] at this
     exact this.trans inf_le_left
   have hle : V₀ ≤ T := hI.1.trans h2
@@ -88,8 +89,8 @@ theorem stmt3_2_10_eight_of_V (h323 : Stmt3_2_3) (h3228 : Stmt3_2_2_eight) :
     rfl
   have hSTg : S ≤ T.map (MulAut.conj g).toMonoidHom := hQ ▸ hSQ
   have h1 : thompsonJ T ≤ thompsonJ (T.map (MulAut.conj g).toMonoidHom) := by
-    refine GammaExtra.thompsonJ_le fun A hA =>
-      GammaExtra.le_thompsonJ ⟨(GammaExtra.le_thompsonJ hA).trans (hJS.trans hSTg), hA.2.1,
+    refine Setup.Campbell.thompsonJ_le_of_forall fun A hA =>
+      B6.le_thompsonJ ⟨(B6.le_thompsonJ hA).trans (hJS.trans hSTg), hA.2.1,
         fun B hB hBe => ?_⟩
     have := (GammaExtra.isMaxElemAbelian_map_equiv (MulAut.conj g) hA).2.2 B hB hBe
     rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective] at this

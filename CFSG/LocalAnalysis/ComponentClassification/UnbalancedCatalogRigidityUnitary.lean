@@ -71,7 +71,7 @@ theorem conjAut_mul_fieldAut_eq_one_of_centralizes (h : UnitaryFieldData p e K) 
           fun i => φ (x i) := by
       funext i
       have h1 := RingHom.map_mulVec (φ : K →+* K) (g : Matrix (Fin n) (Fin n) K) x i
-      simp only [RingEquiv.coe_toRingHom] at h1
+      simp only [RingHom.coe_coe] at h1
       rw [h1]
       rfl
     rw [hφg, Matrix.mulVec_mulVec, ← Units.val_mul, hg, Units.val_mul, ← Matrix.mulVec_mulVec]

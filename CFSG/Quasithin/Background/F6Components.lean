@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -14,25 +17,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
 namespace F6
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
-
-omit [Finite D] in
-theorem isSubnormal_top_of_isSubnormal {X : Subgroup D} (hX : X.IsSubnormal) :
-    IsSubnormal X ⊤ :=
-  CFSG.Open.IsSubnormal.of_mathlib hX
-
-omit [Finite D] in
-theorem mem_normalizer_iff_map_conj {H : Subgroup D} {g : D} :
-    g ∈ Subgroup.normalizer (H : Set D) ↔ H.map (MulAut.conj g).toMonoidHom = H := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MulEquiv.toMonoidHom_eq_coe]
-
-omit [Finite D] in
-theorem mem_normalizer_inf {A B : Subgroup D} {g : D}
-    (hA : g ∈ Subgroup.normalizer (A : Set D)) (hB : g ∈ Subgroup.normalizer (B : Set D)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
 
 theorem not_le_pCore_of_isComponent {K S : Subgroup D} (hK : CFSG.IsComponent K)
     (hS : IsSylowIn 2 S K) (hSQ : S ≤ Open.pCore 2 D) : False := by
@@ -86,11 +70,11 @@ theorem twoResidual_le_normalizer_inf (h : IsGoldschmidtTriple G₁ G₂) {K K' 
         twoResidual G₁ ≤ Subgroup.normalizer (X : Set D) →
         twoResidual G₁ ≤ Subgroup.normalizer ((G₁ ⊓ G₂ ⊓ X : Subgroup D) : Set D) := by
       intro X hX hLX hXN
-      have hXs := isSubnormal_top_of_isSubnormal hX.2
+      have hXs := IsSubnormal.of_mathlib hX.2
       obtain ⟨e₁, e₂, -⟩ := ((tfae_inf_le_pCoreOf h hXs).out 3 2).mp hLX
       rw [← e₂, ← e₁]
       intro g hg
-      exact mem_normalizer_inf (Subgroup.le_normalizer (twoResidual_le G₁ hg)) (hXN hg)
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer (twoResidual_le G₁ hg)) (hXN hg)
     exact le_inf (key hK hL hLK) (key hK' hL' hLK')
 
 theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.IsComponent K)
@@ -100,7 +84,7 @@ theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.Is
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set N := Subgroup.normalizer (K : Set D) with hNdef
-  have hKs : IsSubnormal K ⊤ := isSubnormal_top_of_isSubnormal hK.2
+  have hKs : IsSubnormal K ⊤ := IsSubnormal.of_mathlib hK.2
   have hTsyl : IsSylowIn 2 (G₁ ⊓ G₂) ⊤ := isSylowTwoOf_inf_top h
   have hnot : ¬ G₁ ⊓ G₂ ⊓ K ≤ Open.pCore 2 D := fun hle =>
     not_le_pCore_of_isComponent hK (isSylowIn_inf_of_isSubnormal hKs hTsyl) hle
@@ -126,7 +110,7 @@ theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.Is
       exact hTsyl.2.2 h2
     set K' := K.map (MulAut.conj t).toMonoidHom with hK'def
     have hconjK : ∀ x : D, x ∈ N → K.map (MulAut.conj x).toMonoidHom = K := fun x hx =>
-      mem_normalizer_iff_map_conj.mp hx
+      mem_normalizer_iff_map.mp hx
     have hconjK' : ∀ x : D, x ∉ N → K.map (MulAut.conj x).toMonoidHom = K' := by
       intro x hx
       have hs : t⁻¹ * x ∈ N := by
@@ -147,18 +131,18 @@ theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.Is
       ext y
       simp [mul_assoc]
     have hK'c : CFSG.IsComponent K' := CFSG.LocalCores.isComponent_map_mulEquiv _ hK
-    have hKK' : K ≠ K' := fun heq => htN (mem_normalizer_iff_map_conj.mpr heq.symm)
+    have hKK' : K ≠ K' := fun heq => htN (mem_normalizer_iff_map.mpr heq.symm)
     have hcomm : ⁅K, K'⁆ = ⊥ :=
       (CFSG.LocalCores.distinct_components_commute hK hK'c).resolve_left hKK'
     have hNK' : N ≤ Subgroup.normalizer (K' : Set D) := by
       intro x hx
-      rw [mem_normalizer_iff_map_conj, hmapK']
+      rw [mem_normalizer_iff_map, hmapK']
       exact hconjK' _ fun h' => htN (by simpa using N.mul_mem (N.inv_mem hx) h')
     have hiff : ∀ {G : Subgroup D}, G₁ ⊓ G₂ ≤ G → (twoResidual G ≤ K ↔ twoResidual G ≤ K') := by
       intro G hTG
       have hLt : ∀ s ∈ G₁ ⊓ G₂, (twoResidual G).map (MulAut.conj s).toMonoidHom =
           twoResidual G := fun s hs =>
-        mem_normalizer_iff_map_conj.mp (le_normalizer_twoResidual G (hTG hs))
+        mem_normalizer_iff_map.mp (le_normalizer_twoResidual G (hTG hs))
       constructor
       · intro hle
         rw [← hLt t htT]
@@ -175,10 +159,10 @@ theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.Is
     set R := G₁ ⊓ G₂ ⊓ K ⊔ G₁ ⊓ G₂ ⊓ K' with hRdef
     have hTR : G₁ ⊓ G₂ ≤ Subgroup.normalizer (R : Set D) := by
       intro g hg
-      rw [mem_normalizer_iff_map_conj, hRdef, Subgroup.map_sup,
+      rw [mem_normalizer_iff_map, hRdef, Subgroup.map_sup,
         Subgroup.map_inf_eq (G₁ ⊓ G₂) K _ (MulAut.conj g).injective,
         Subgroup.map_inf_eq (G₁ ⊓ G₂) K' _ (MulAut.conj g).injective,
-        mem_normalizer_iff_map_conj.mp (Subgroup.le_normalizer hg), hmapK']
+        mem_normalizer_iff_map.mp (Subgroup.le_normalizer hg), hmapK']
       by_cases hgN : g ∈ N
       · have hgt : g * t ∉ N := fun h' => htN (by simpa using N.mul_mem (N.inv_mem hgN) h')
         rw [hconjK g hgN, hconjK' (g * t) hgt]
@@ -190,17 +174,17 @@ theorem f6_10 (h : IsGoldschmidtTriple G₁ G₂) {K : Subgroup D} (hK : CFSG.Is
     have hLK' : twoResidual (⊤ : Subgroup D) ≤ Subgroup.normalizer (K' : Set D) :=
       hLN.trans hNK'
     have hL₁ := twoResidual_le_normalizer_inf h hK hK'c hcomm
-      ((twoResidual_mono le_top).trans hLK) ((twoResidual_mono le_top).trans hLK')
+      ((E1.twoResidual_mono le_top).trans hLK) ((E1.twoResidual_mono le_top).trans hLK')
       (hiff inf_le_left)
     have hL₂ := twoResidual_le_normalizer_inf h.symm hK hK'c hcomm
-      ((twoResidual_mono le_top).trans hLK) ((twoResidual_mono le_top).trans hLK')
+      ((E1.twoResidual_mono le_top).trans hLK) ((E1.twoResidual_mono le_top).trans hLK')
       (hiff inf_le_right)
     rw [inf_comm G₂ G₁] at hL₂
     have hLR : ∀ {G : Subgroup D},
         twoResidual G ≤ Subgroup.normalizer ((G₁ ⊓ G₂ ⊓ K : Subgroup D) : Set D) ⊓
           Subgroup.normalizer ((G₁ ⊓ G₂ ⊓ K' : Subgroup D) : Set D) →
         twoResidual G ≤ Subgroup.normalizer (R : Set D) :=
-      fun hG _ hg => mem_normalizer_sup (hG hg).1 (hG hg).2
+      fun hG _ hg => mem_normalizer_sup' (hG hg).1 (hG hg).2
     have hsup : G₁ ⊔ G₂ ≤ Subgroup.normalizer (R : Set D) := by
       refine sup_le ?_ ?_
       · rw [← inf_sup_twoResidual_left h]

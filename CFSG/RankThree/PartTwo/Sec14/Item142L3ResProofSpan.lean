@@ -2,29 +2,11 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.L3PGL
-
-theorem mul_sub_one_add_one_lt_pow {Q r : ℕ} (hQ : 2 ≤ Q) (hr : 2 ≤ r) :
-    r * (Q - 1) + 1 < Q ^ r := by
-  induction r, hr using Nat.le_induction with
-  | base =>
-    have : 2 * (Q - 1) + 1 = 2 * Q - 1 := by omega
-    rw [this, sq]
-    have : 2 * Q ≤ Q * Q := Nat.mul_le_mul_right Q hQ
-    omega
-  | succ r hr ih =>
-    have h1 : (r + 1) * (Q - 1) + 1 = (r * (Q - 1) + 1) + (Q - 1) := by ring
-    have h2 : Q ^ (r + 1) = Q ^ r * Q := pow_succ Q r
-    have h3 : 1 ≤ Q ^ r := Nat.one_le_pow _ _ (by omega)
-    have h4 : Q ^ r * Q = Q ^ r + Q ^ r * (Q - 1) := by
-      rw [Nat.mul_sub_one]
-      have : Q ^ r ≤ Q ^ r * Q := Nat.le_mul_of_pos_right _ (by omega)
-      omega
-    have h5 : Q - 1 ≤ Q ^ r * (Q - 1) := Nat.le_mul_of_pos_left _ (by omega)
-    omega
 
 theorem eq_one_of_three_mul_dvd {Q r k m : ℕ} (hQ : 2 ≤ Q) (hr : 1 ≤ r) (hm : ¬ 3 ∣ m)
     (hq : Q ^ r - 1 = 3 ^ k * m) (hdvd : 3 * m ∣ Q - 1) : r = 1 := by

@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -18,11 +21,6 @@ variable {n : ℕ}
   ∃ p ∈ γ, ∃ q ∉ γ, δ = insert q (γ.erase p)
 
 namespace Block4
-
-theorem swap_mul_swap_mem {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  decide
 
 theorem map_eq_of_mapsTo {σ : Perm (Fin n)} {γ γ' : Finset (Fin n)} (h : ∀ z ∈ γ, σ z ∈ γ')
     (hc : γ'.card ≤ γ.card) : γ.map σ.toEmbedding = γ' := by
@@ -70,14 +68,6 @@ theorem map_mem_of_fix (hS : IsBlock4 S) {σ : Perm (Fin n)} (hσ : σ ∈ alter
 theorem exists_two_of_card {s : Finset (Fin n)} (hs : 2 ≤ s.card) :
     ∃ x ∈ s, ∃ y ∈ s, x ≠ y :=
   Finset.one_lt_card.mp (by omega)
-
-theorem exists_not_mem {s : Finset (Fin n)} (hs : s.card < n) : ∃ c, c ∉ s := by
-  by_contra h
-  push Not at h
-  have : (Finset.univ : Finset (Fin n)) ⊆ s := fun x _ => h x
-  have h2 := Finset.card_le_card this
-  rw [Finset.card_univ, Fintype.card_fin] at h2
-  omega
 
 theorem adj_mem (hn : 7 ≤ n) (hS : IsBlock4 S) {γ γ' : Finset (Fin n)} (hγ4 : γ.card = 4)
     (hγ : γ ∈ S) (hγ' : γ' ∈ S) (h : Adj3 γ γ') {δ : Finset (Fin n)} (hδ : Adj3 γ δ) : δ ∈ S := by

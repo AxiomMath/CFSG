@@ -7,7 +7,6 @@ public import CFSG.Timmesfeld.Bridge.Asc72Triangle
 public import Certificates.Certificate1430001
 public import CFSG.OddTranspositions.SixEight
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 
 public section
@@ -50,10 +49,6 @@ private theorem not_commute_minusRefl_of_not_commute {X : Type} [Group X]
   exact Commute.of_map φ.injective
     (Commute.of_map (Subgroup.subtype_injective minusPerm) hcoe)
 
-
-private theorem rep_minusTable (i : Fin 65) :
-    Rep 65 minusTable[(i : ℕ)]! (minusRefl i) :=
-  fun x => (minusRefl_apply i x).symm
 
 private theorem rep_minusTripleArr (i k j : Fin 65) :
     Rep 65 (minusTripleArr (i : ℕ) (k : ℕ) (j : ℕ))

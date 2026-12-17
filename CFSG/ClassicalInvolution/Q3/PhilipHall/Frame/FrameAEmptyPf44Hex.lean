@@ -76,19 +76,10 @@ private theorem not_forall_commute_of_orderOf_four (hΩ : TypeRHyp Ω) {M : Subg
   exact mul_ne_mul_of_not_mem_zpowers h8 (not_forall_commute_of_isSylow2In hΩ.hyp hM hR)
     (huR (Subgroup.mem_zpowers u)) hu4 hwR hwu (hc w (hR.1 hwR))
 
-omit [Finite G] in
-private theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  exact ⟨fun hh => ⟨(hA h).mp hh.1, (hB h).mp hh.2⟩,
-    fun hh => ⟨(hA h).mpr hh.1, (hB h).mpr hh.2⟩⟩
-
 private theorem inf_le_of_isSylow2In_of_le_normalizer {W M R : Subgroup G} (hW2 : IsPGroup 2 W)
     (hR : IsSylow2In R M) (hRW : R ≤ Subgroup.normalizer (W : Set G)) : W ⊓ M ≤ R := by
   have hRN : R ≤ Subgroup.normalizer ((W ⊓ M : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf_of_mem (hRW hx) (Subgroup.le_normalizer (hR.1 hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRW hx) (Subgroup.le_normalizer (hR.1 hx))
   have h2 : IsPGroup 2 ↥(R ⊔ (W ⊓ M)) :=
     IsPGroup.to_sup_of_normal_right' hR.2.1 (hW2.to_le inf_le_left) hRN
   have heq := hR.2.2 (R ⊔ (W ⊓ M)) (sup_le hR.1 inf_le_right) h2 le_sup_left
@@ -107,8 +98,8 @@ theorem conj_involution_eq_mul_of_not_omegaNbr (hΩ : TypeRHyp Ω) {W : Subgroup
   have hne : M₁ ≠ M₂ := by
     rintro rfl
     exact hkk (hk₁.eq hk₂)
-  have hk₁u : u₁ * u₁ = k₁ := Asc77.T7B.mul_self_eq_of_orderOf_four hk₁ hu₁ hu₁4
-  have hk₂u : u₂ * u₂ = k₂ := Asc77.T7B.mul_self_eq_of_orderOf_four hk₂ (hR₂.1 hu₂) hu₂4
+  have hk₁u : u₁ * u₁ = k₁ := Uniform.U4.mul_self_eq_of_orderOf_four hk₁ hu₁ hu₁4
+  have hk₂u : u₂ * u₂ = k₂ := Uniform.U4.mul_self_eq_of_orderOf_four hk₂ (hR₂.1 hu₂) hu₂4
   have hc12 : Commute u₁ u₂ := hWc u₁ hu₁W u₂ hu₂W
   have h8 : Nat.card R₂ = 8 := natCard_eq_eight hΩ hM₂ hR₂
   have hnc₂ := not_forall_commute_of_isSylow2In hΩg hM₂ hR₂
@@ -125,7 +116,7 @@ theorem conj_involution_eq_mul_of_not_omegaNbr (hΩ : TypeRHyp Ω) {W : Subgroup
   have hRWM : (R₂ ⊔ W) ⊓ M₂ = R₂ :=
     hR₂.2.2 ((R₂ ⊔ W) ⊓ M₂) inf_le_right (hRW2.to_le inf_le_left) (le_inf le_sup_left hR₂.1)
   have hu₁R : u₁ ∈ Subgroup.normalizer (R₂ : Set G) := by
-    have h := mem_normalizer_inf_of_mem
+    have h := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (Subgroup.le_normalizer ((le_sup_right : W ≤ R₂ ⊔ W) hu₁W)) hu₁N
     rwa [hRWM] at h
   have hcR : s * u₁ * s⁻¹ * u₁⁻¹ ∈ R₂ := by
@@ -231,7 +222,7 @@ theorem false_of_hexagon (hΩ : TypeRHyp Ω) {L P J₀ : Subgroup G} {zL zJ₀ :
   obtain ⟨-, -, UJ, hUJ, hUJJ, hUJN⟩ := hv.star
   obtain ⟨SL, hSL, hUPS⟩ := IsSylow2In.exists_ge (Sec6Gen.isPGroup_of_mem_USet hΩg hUP) hUPN
   obtain ⟨S', hS', hUJS'⟩ := IsSylow2In.exists_ge (Sec6Gen.isPGroup_of_mem_USet hΩg hUJ) hUJN
-  obtain ⟨n, hn, hnS⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hS' hSL
+  obtain ⟨n, hn, hnS⟩ := Thompson.exists_conj_of_isSylow2In hS' hSL
   have hnL : conjSub n L = L := conjSub_eq_of_mem_normalizer hn
   have hzLn : n * zL * n⁻¹ = zL := hv.hzK.conj_eq hnL
   have hv' : AViol Ω L (conjSub n J₀) zL (n * zJ₀ * n⁻¹) := by
@@ -242,7 +233,7 @@ theorem false_of_hexagon (hΩ : TypeRHyp Ω) {L P J₀ : Subgroup G} {zL zJ₀ :
     rw [← hnS]
     exact conjSub_mono hUJS'
   have hR : IsSylow2In (SL ⊓ L) L :=
-    isSylow2In_inf_of_le_normalizer hSL Subgroup.le_normalizer le_rfl
+    Sec7.isSylow2In_inf_of_normal hSL Subgroup.le_normalizer le_rfl
   obtain ⟨S, hSLS⟩ := hSL.2.1.exists_le_sylow
   obtain ⟨W, hW, hWS, hSW⟩ := Q3CP.exists_W_of_hypOmegaGen hΩg S
   have hWc := Q3CL.Thompson.commutes_of_mem_WSet hΩg hW
@@ -306,10 +297,10 @@ theorem false_of_hexagon (hΩ : TypeRHyp Ω) {L P J₀ : Subgroup G} {zL zJ₀ :
     conj_involution_eq_mul_of_not_omegaNbr hΩ hW2 hWc (hΩc r _ hv'.mem) hPΩ hzQ hp
       (hpne hQB hzQ) hTPs hTPD.2 huQ huQW huQ4 huPT huPW huP4 (hstep0 _ hQB) hs hsu
   have hzLW : zL ∈ W := by
-    rw [← Asc77.T7B.mul_self_eq_of_orderOf_four hv.hzK huLL huL4]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hv.hzK huLL huL4]
     exact W.mul_mem huLW huLW
   have hpW : p ∈ W := by
-    rw [← Asc77.T7B.mul_self_eq_of_orderOf_four hp huPP huP4]
+    rw [← Uniform.U4.mul_self_eq_of_orderOf_four hp huPP huP4]
     exact W.mul_mem huPW huPW
   have hpzL : p * zL = zL * p := hWc p hpW zL hzLW
   have e3 : s * (n * zJ₀ * n⁻¹ * zL) * s⁻¹ = (s * (n * zJ₀ * n⁻¹) * s⁻¹) * (s * zL * s⁻¹) := by

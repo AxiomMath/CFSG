@@ -106,13 +106,6 @@ theorem ncard_kernel_inter_short {L : Type} [Field L] {ξ : Lˣ} (hξ : IsPrimit
     exact ⟨h1, (Finset.mem_filter.1 h1).1, h2⟩
 
 
-theorem sylowShape_five (hK : Nat.card K = 2 ^ (2 * 2 + 1)) :
-    SylowShape 5 2 2 (ReeTag.F4.reeGamma K 2) := by
-  have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
-  have : Finite (ReeTag.F4.reeGamma K 2) := Subtype.finite
-  have := sylowShape_ree_phi4 (K := K) (a := 2) hK Nat.prime_five (by norm_num) (by norm_num)
-  rwa [factorization_five_phi4] at this
-
 theorem card_sylow_five (hK : Nat.card K = 2 ^ (2 * 2 + 1)) (P : Sylow 5 (ReeTag.F4.reeGamma K 2)) :
     Nat.card (P : Subgroup (ReeTag.F4.reeGamma K 2)) = 625 := by
   have : Finite (ModGL ReeTag.F4.tag K) := finite_modGL
@@ -186,11 +179,6 @@ theorem card_range_plane25 (F : Plane25 K) : Nat.card F.Ψ.range = 625 := by
 
 
 omit [Finite K] [CharP K ReeTag.F4.prime] in
-theorem zpow_pow_five_aux {L : Type} [Field L] {x : Lˣ} (hx : x ^ 5 = 1) (n : ℤ) :
-    (x ^ n) ^ 5 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-omit [Finite K] [CharP K ReeTag.F4.prime] in
 theorem mem_rootsOfUnity_pow_aux {L : Type} [Field L] {ξ : Lˣ} (hξ : IsPrimitiveRoot ξ 25) (s : ℕ) :
     ξ ^ s ∈ rootsOfUnity 25 L := by
   rw [mem_rootsOfUnity, ← pow_mul, mul_comm, pow_mul, hξ.pow_eq_one, one_pow]
@@ -246,7 +234,7 @@ theorem plane_decomp (hK : Nat.card K = 2 ^ (2 * 2 + 1)) (F : Plane25 K)
   have hbp : ∀ i, b₀ i ^ 5 = 1 := by
     intro i
     show ((z.1 : (AlgebraicClosure K)ˣ) ^ planeU 0 i * (z.2 : (AlgebraicClosure K)ˣ) ^ planeU 1 i) ^ 5 = 1
-    rw [mul_pow, zpow_pow_five_aux hz5'.1, zpow_pow_five_aux hz5'.2, mul_one]
+    rw [mul_pow, Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.zpow_pow_five_aux hz5'.1, Dickson.LocalTwoBalance.Cross.W2.ReeF4FiveAux.zpow_pow_five_aux hz5'.2, mul_one]
   have hb1 : b₀ ≠ 1 := by
     intro h
     apply hz1

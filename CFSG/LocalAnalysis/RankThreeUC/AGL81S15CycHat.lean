@@ -20,25 +20,6 @@ namespace CycHatProof
 
 open CFSG.RankThree.PartTwo.Sec13.CritProof (exists_isThompsonCritical_omega omegaOneIn)
 
-theorem conj_mem_map_subtype_of_char {Y : Type*} [Group Y] {S : Subgroup Y} {K : Subgroup S}
-    (hK : K.Characteristic) {g : Y} (hg : g ∈ Subgroup.normalizer (S : Set Y)) {w : Y}
-    (hw : w ∈ K.map S.subtype) : g * w * g⁻¹ ∈ K.map S.subtype := by
-  obtain ⟨k, hk, rfl⟩ := hw
-  let φ : MulAut S := Subgroup.normalizerMonoidHom S ⟨g, hg⟩
-  have hφ : φ k ∈ K := (Subgroup.characteristic_iff_le_comap.mp hK) φ hk
-  exact ⟨φ k, hφ, rfl⟩
-
-theorem normalizer_le_normalizer_map_subtype_of_char {Y : Type*} [Group Y] {S : Subgroup Y}
-    {K : Subgroup S} (hK : K.Characteristic) :
-    Subgroup.normalizer (S : Set Y) ≤ Subgroup.normalizer (K.map S.subtype : Set Y) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_map_subtype_of_char hK hg hh, fun hh => ?_⟩
-  have := conj_mem_map_subtype_of_char hK ((Subgroup.normalizer (S : Set Y)).inv_mem hg) hh
-  have e : g⁻¹ * (g * h * g⁻¹) * g⁻¹⁻¹ = h := by group
-  rwa [e] at this
-
 theorem not_isCyclic_of_exp_of_lt_card {D : Type*} [Group D] {p : ℕ} (hp : p.Prime)
     (hD : ∀ x : D, x ^ p = 1) (hcard : p < Nat.card D) : ¬ IsCyclic D := by
   intro hcyc
@@ -218,7 +199,7 @@ theorem pCoreOf_normal {Y : Type*} [Group Y] (K : Subgroup Y) [K.Normal] (r : �
   have hg : g ∈ Subgroup.normalizer (K : Set Y) := by
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top g
-  exact conj_mem_map_subtype_of_char (S := K) (K := CFSG.pCore r ↥K) inferInstance hg hn
+  exact zjr_conj_mem_map (S := K) (K := CFSG.pCore r ↥K) inferInstance hg hn
 
 theorem two_le_pRank_of_not_isCyclic {X : Type} [Group X] [Finite X] {r : ℕ} [hr : Fact r.Prime]
     (hr2 : r ≠ 2) {P : Subgroup X} (hP : IsPGroup r P) (hnc : ¬ IsCyclic P) :
@@ -239,15 +220,6 @@ theorem map_props {A B : Type*} [Group A] [Group B] (f : A →* B) (hf : Functio
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hexp x hx, map_one]
   · rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, hcl, Subgroup.map_bot]
-
-theorem normalizer_le_normalizer_omegaOneCenterOf {G : Type*} [Group G] (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer ((CFSG.Quasithin.omegaOneCenterOf T : Subgroup G) : Set G) := by
-  have h := normalizer_le_normalizer_map_subtype_of_char (S := T)
-    (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T)
-  have hle : CFSG.Quasithin.omegaOneCenterOf T ≤ T :=
-    CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le T
-  rwa [Subgroup.map_subgroupOf_eq_of_le hle] at h
 
 theorem coe_mem_centralizer_omegaOneCenterOf {G : Type} [Group G] {M T : Subgroup G} (hTM : T ≤ M)
     {x : ↥M} (hx : x ∈ CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.gnC (T.subgroupOf M)) :
@@ -349,7 +321,7 @@ theorem cycHat_of_O1219Sigma_gen {G : Type} [Group G] [Finite G] {M T : Subgroup
     have hxC : (PX.subtype y : ↥M) ∈ gnC (T.subgroupOf M) := hPXC y.2
     exact Subgroup.centralizer_le_normalizer _ (coe_mem_centralizer_omegaOneCenterOf hTM hxC)
   have hHM := hO1211 r hr hr5 hrσ E hEM hEel hEcard hΓ _ hloc hEZ
-  exact ctx.notLe ((normalizer_le_normalizer_omegaOneCenterOf T).trans hHM)
+  exact ctx.notLe ((Quasithin.A4.normalizer_le_normalizer_omegaOneCenterOf T).trans hHM)
 
 theorem cycHat_of_O1219Sigma (hO1219 : O1219Sigma) (hO1211 : O1211) {G : Type} [Group G] [Finite G]
     {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M} (ctx : S15Ctx2 G M T T₁ T₂) : CycHat G M T :=

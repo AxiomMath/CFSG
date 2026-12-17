@@ -71,7 +71,7 @@ theorem asc22Four_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statemen
       simp
     rw [htop]
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 (↥L ⧸ CFSG.pCore 2 ↥L)))
-    exact ⟨le_rfl, S, SmithC27.sylow_two_isSylowTwoOf_top S, inf_le_left⟩
+    exact ⟨le_rfl, S, H13.L32A.C.SkPf.isSylowTwoOf_sylow S, inf_le_left⟩
   · have hA0 : A ≠ ⊥ := by
       intro h0
       apply hbot

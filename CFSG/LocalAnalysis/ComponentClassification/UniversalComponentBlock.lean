@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,22 +77,6 @@ theorem related_trans {G : Type*} [Group G] [Finite G]
       (commuting_neighbor_component middle first heven hfirst hfirstCommutes)
       (commuting_neighbor_component middle last heven hlast hlastReverse) heq
 
-theorem singleton_centralizer_map {G H : Type*} [Group G] [Group H]
-    (equivalence : G ≃* H) (member : G) :
-    (Subgroup.centralizer {member}).map equivalence.toMonoidHom =
-      Subgroup.centralizer {equivalence member} := by
-  ext other
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro heq
-    exact (commute_iff_eq other (equivalence member)).mpr
-      (by simpa only [map_mul, equivalence.apply_symm_apply] using congrArg equivalence heq)
-  · intro heq
-    exact (commute_iff_eq (equivalence.symm other) member).mpr
-      (by simpa only [map_mul, equivalence.symm_apply_apply] using
-        congrArg equivalence.symm heq)
-
 theorem centralizing_image {G H : Type*} [Group G] [Group H]
     (equivalence : G ≃* H) (component : Subgroup G) (member : G)
     (hcentralizes : member ∈ Subgroup.centralizer (component : Set G)) :
@@ -101,24 +86,6 @@ theorem centralizing_image {G H : Type*} [Group G] [Group H]
   exact (equivalence.toMonoidHom.map_mul lift member).symm.trans
     ((congrArg equivalence (Subgroup.mem_centralizer_iff.mp hcentralizes lift hlift)).trans
       (equivalence.toMonoidHom.map_mul member lift))
-
-theorem subgroup_centralizer_map {G H : Type*} [Group G] [Group H]
-    (equivalence : G ≃* H) (component : Subgroup G) :
-    (Subgroup.centralizer (component : Set G)).map equivalence.toMonoidHom =
-      Subgroup.centralizer (component.map equivalence.toMonoidHom : Set H) := by
-  ext member
-  constructor
-  · rintro ⟨lift, hlift, rfl⟩
-    exact centralizing_image equivalence component lift hlift
-  · intro hmember
-    have hcentralizes : equivalence.symm member ∈ Subgroup.centralizer (component : Set G) := by
-      apply Subgroup.mem_centralizer_iff.mpr
-      intro other hother
-      apply equivalence.injective
-      rw [map_mul, map_mul, equivalence.apply_symm_apply]
-      exact Subgroup.mem_centralizer_iff.mp hmember (equivalence other)
-        (Subgroup.mem_map_of_mem equivalence.toMonoidHom hother)
-    exact ⟨equivalence.symm member, hcentralizes, equivalence.apply_symm_apply member⟩
 
 theorem universal_map {G H : Type*} [Group G] [Group H]
     (equivalence : G ≃* H) (component : Subgroup G) (huniversal : Universal component) :
@@ -136,7 +103,7 @@ theorem universal_map {G H : Type*} [Group G] [Group H]
     simpa only [map_mul, equivalence.symm_apply_apply] using congrArg equivalence.symm heq
   have hcomponent := OrdinaryComponentTransport.map_nested equivalence component
     (Subgroup.centralizer {preimage}) (huniversal preimage hpreimageOrder hpreimageCentralizes)
-  rw [singleton_centralizer_map, show equivalence preimage = involution from
+  rw [map_centralizer_singleton_eq, show equivalence preimage = involution from
     equivalence.apply_symm_apply involution] at hcomponent
   exact hcomponent
 

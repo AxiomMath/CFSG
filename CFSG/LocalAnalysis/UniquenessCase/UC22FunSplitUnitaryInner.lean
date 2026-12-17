@@ -233,7 +233,7 @@ theorem odd_normalizer_inner_fundamental_psu_model
   obtain ⟨i, hi⟩ := hR'
   let gG : (CFSG.ClassicalInvolution.Generic.modelUniv .PSU n p e Fact.out).K := g
   have hg' : φ gG ∈ normalizer (R' : Set (Su (GaloisField p (2 * e)) p e n)) := by
-    simpa [R', gG] using map_mem_normalizer φ.toMonoidHom hg
+    simpa [R', gG] using StandardType.mem_normalizer_map_aux φ.toMonoidHom hg
   have hgo' : Odd (orderOf (φ gG)) := by
     rw [MulEquiv.orderOf_eq φ gG]
     exact hgo

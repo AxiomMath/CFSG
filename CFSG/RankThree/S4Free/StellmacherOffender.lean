@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,14 +16,11 @@ variable {G : Type*} [Group G]
 
 @[expose] noncomputable def mRel (H K : Subgroup G) : ℕ := padicValNat 2 (H.relIndex K)
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem mRel_inf_add [Finite G] (H K L : Subgroup G) (hHK : H ≤ K) :
     mRel H (K ⊓ L) + mRel K L = mRel H L := by
   unfold mRel
   simp only [Nat.padicValNat_def]
-  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite H (K ⊓ L)) (relIndex_ne_zero_of_finite K L),
+  rw [← Nat.multiplicity_mul (relIndex_ne_zero_of_finite' H (K ⊓ L)) (relIndex_ne_zero_of_finite' K L),
     Subgroup.relIndex_inf_mul_relIndex, inf_eq_left.mpr hHK]
 
 theorem relIndex_eq_two_pow [Finite G] {H K : Subgroup G} (hK : IsPGroup 2 K) :
@@ -51,14 +49,14 @@ theorem mRel_pos_iff [Finite G] {H K : Subgroup G} (hK : IsPGroup 2 K) :
 theorem mRel_le_of_le_right [Finite G] {H K L : Subgroup G} (hL : IsPGroup 2 L) (hKL : K ≤ L) :
     mRel H K ≤ mRel H L := by
   have hle : H.relIndex K ≤ H.relIndex L :=
-    Subgroup.relIndex_le_of_le_right hKL (relIndex_ne_zero_of_finite H L)
+    Subgroup.relIndex_le_of_le_right hKL (relIndex_ne_zero_of_finite' H L)
   rw [relIndex_eq_two_pow (hL.to_le hKL), relIndex_eq_two_pow hL] at hle
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
 
 theorem mRel_le_of_le_left [Finite G] {H K L : Subgroup G} (hL : IsPGroup 2 L) (hHK : H ≤ K) :
     mRel K L ≤ mRel H L := by
   have hle : K.relIndex L ≤ H.relIndex L :=
-    Subgroup.relIndex_le_of_le_left hHK (relIndex_ne_zero_of_finite H L)
+    Subgroup.relIndex_le_of_le_left hHK (relIndex_ne_zero_of_finite' H L)
   rw [relIndex_eq_two_pow hL, relIndex_eq_two_pow hL] at hle
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
 
@@ -123,10 +121,6 @@ theorem IsOff.mono {S B C : Subgroup (MulAut V)} {U : Subgroup V} (h : IsOff S B
     (hCB : C ≤ B) (hC : ¬ U ≤ fixV C) : IsOff S C U :=
   ⟨hCB.trans h.1, hC, h.2.2.mono hCB le_rfl⟩
 
-omit [Finite V] in
-theorem isPGroup_subgroup (hV : ∀ v : V, v ^ 2 = 1) (U : Subgroup V) : IsPGroup 2 U :=
-  (isPGroup_two_of_sq_eq_one hV).to_subgroup U
-
 theorem codimOn_eq_add {A A₀ : Subgroup (MulAut V)} (hA₀ : A₀ ≤ A) (U : Subgroup V) :
     codimOn A U = mRel (fixV A) (fixV A₀ ⊓ U) + codimOn A₀ U :=
   (mRel_inf_add (fixV A) (fixV A₀) U (B1.fixV_le_fixV hA₀)).symm
@@ -165,7 +159,7 @@ theorem codimOn_mul_le_or (hV : ∀ v : V, v ^ 2 = 1) {A : Subgroup (MulAut V)} 
   have hA₀A : A₀ ≤ A := inf_le_left
   have hUfix : U ≤ fixV A₀ ⊓ U' := fun u hu => ⟨fun g hg => hg.2 u hu, hUU' hu⟩
   have hy : codimOn A U ≤ mRel (fixV A) (fixV A₀ ⊓ U') :=
-    mRel_le_of_le_right (isPGroup_subgroup hV _) hUfix
+    mRel_le_of_le_right (H47W.isPGroup_two_sub hV _) hUfix
   have hc := codimOn_eq_add hA₀A U'
   have hd := dimOn_eq_add A hUU'
   by_cases h : codimOn A U * dimOn A U' ≤ dimOn A U * codimOn A U'
@@ -242,23 +236,6 @@ theorem centSub_map (g : MulAut V) (Z : Subgroup V) :
     simpa using h2
 
 omit [Finite V] in
-theorem fixV_map_conj (g : MulAut V) (B : Subgroup (MulAut V)) :
-    fixV (B.map (MulAut.conj g).toMonoidHom) = (fixV B).map g.toMonoidHom := by
-  ext v
-  simp only [mem_fixV, Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ v, fun a ha => ?_, by simp⟩
-    have := h (g * a * g⁻¹) ⟨a, ha, rfl⟩
-    simp only [MulAut.mul_apply] at this
-    have h3 : g (a (g⁻¹ v)) = g (g⁻¹ v) := by simpa using this
-    exact g.injective h3
-  · rintro ⟨w, hw, rfl⟩ x ⟨a, ha, rfl⟩
-    have := hw a ha
-    simp only [MulAut.conj_apply, MulAut.mul_apply]
-    simp [this]
-
-omit [Finite V] in
 theorem dimOn_map_conj (g : MulAut V) (B : Subgroup (MulAut V)) (Z : Subgroup V) :
     dimOn (B.map (MulAut.conj g).toMonoidHom) (Z.map g.toMonoidHom) = dimOn B Z := by
   unfold dimOn mRel
@@ -268,7 +245,7 @@ omit [Finite V] in
 theorem codimOn_map_conj (g : MulAut V) (B : Subgroup (MulAut V)) (Z : Subgroup V) :
     codimOn (B.map (MulAut.conj g).toMonoidHom) (Z.map g.toMonoidHom) = codimOn B Z := by
   unfold codimOn mRel
-  rw [fixV_map_conj, Subgroup.relIndex_map_map_of_injective _ _ g.injective]
+  rw [CGT.PushingUpLit.BHS.Glauberman.fixV_map_conj, Subgroup.relIndex_map_map_of_injective _ _ g.injective]
 
 omit [Finite V] in
 theorem conj_off_facts (h : MulAut V) {A : Subgroup (MulAut V)} {Z : Subgroup V}
@@ -317,7 +294,7 @@ theorem codimOn_ge_add (hV : ∀ v : V, v ^ 2 = 1) (A : Subgroup (MulAut V)) {U 
   have hc := codimOn_eq_add hA₁ U
   have hZfix : Z ≤ fixV (A ⊓ centSub Z) ⊓ U := fun z hz => ⟨fun g hg => hg.2 z hz, hZU hz⟩
   have hle : codimOn A Z ≤ mRel (fixV A) (fixV (A ⊓ centSub Z) ⊓ U) :=
-    mRel_le_of_le_right (isPGroup_subgroup hV _) hZfix
+    mRel_le_of_le_right (H47W.isPGroup_two_sub hV _) hZfix
   omega
 
 theorem mul_dimOn_le_codimOn (hV : ∀ v : V, v ^ 2 = 1) {H S N : Subgroup (MulAut V)}
@@ -431,7 +408,7 @@ theorem fixV_eq_top_iff {A : Subgroup (MulAut V)} : (⊤ : Subgroup V) ≤ fixV 
     rw [Subgroup.mem_bot]
     exact MulEquiv.ext fun v => h (Subgroup.mem_top v) a ha
   · rintro rfl
-    rw [B1.fixV_bot]
+    rw [S146zU.UF0.fixV_bot]
 
 omit [Finite V] in
 theorem isOff_top_iff {S A : Subgroup (MulAut V)} : IsOff S A ⊤ ↔ IsA2 S A := by
@@ -480,7 +457,7 @@ theorem isQuadratic_of_isMinOff (hV : ∀ v : V, v ^ 2 = 1) {S A : Subgroup (Mul
     rw [card_mul_card_fixV_le_iff hV (hAp.to_le hBA) hAp]
     by_cases hB : B = ⊥
     · subst hB
-      rw [rk_bot, B1.fixV_bot]
+      rw [rk_bot, S146zU.UF0.fixV_bot]
       have : rkIdx (⊤ : Subgroup V) = 0 := by
         rw [rkIdx, Subgroup.index_top, Nat.padicValNat_def, multiplicity_one_right]
       omega

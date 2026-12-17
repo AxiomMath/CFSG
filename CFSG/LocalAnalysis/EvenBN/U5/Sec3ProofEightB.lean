@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.EvenBN.U5.ModelParabolic
 public import CFSG.LocalAnalysis.EvenBN.U5.ModelParabolicTwo
 public import CFSG.Adapters.LieModelOrders
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenBN.U5.CaseBSharedParts
 
 public noncomputable section
 
@@ -19,21 +23,6 @@ open CFSG.LocalAnalysis.EvenBN.Common.NormalizerQuotient
 open scoped MatrixGroups commutatorElement
 
 section Generic
-
-theorem sec38b_eq_of_mem_zpowers {H : Type*} [Group H] {t z : H} (ht : orderOf t = 2)
-    (hz : z ∈ zpowers t) (hz1 : z ≠ 1) : z = t := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hz
-  have e := zpow_mod_orderOf t k
-  rw [ht] at e
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · exfalso
-    apply hz1
-    rw [← e]
-    have : k % ((2 : ℕ) : ℤ) = 0 := by exact_mod_cast h0
-    rw [this, zpow_zero]
-  · rw [← e]
-    have : k % ((2 : ℕ) : ℤ) = 1 := by exact_mod_cast h1
-    rw [this, zpow_one]
 
 theorem sec38b_card_le_two {H : Type*} [Group H] [Finite H] {A : Subgroup H} {t : H}
     (ht : orderOf t = 2) (htA : t ∈ centralizer (A : Set H))
@@ -78,8 +67,8 @@ theorem sec38b_card_le_two {H : Type*} [Group H] [Finite H] {A : Subgroup H} {t 
       exact mem_centralizer_singleton_iff.2 rfl
     have hzQ : zpowers z' ⊔ zpowers t ≤ Q := sup_le (zpowers_le.2 hz'Q) (zpowers_le.2 htQ')
     have hmem := hQ _ hsup (hQ2.to_le hzQ)
-    have hz'mem : z' ∈ zpowers t := hmem (mem_sup_left (mem_zpowers z'))
-    have hz'eq : z' = t := sec38b_eq_of_mem_zpowers ht hz'mem hz'1
+    have hz'mem : z' ∈ zpowers t := hmem (Subgroup.mem_sup_left (mem_zpowers z'))
+    have hz'eq : z' = t := eq_of_mem_zpowers_of_ne_one ht hz'mem hz'1
     have hQt : Q ≤ centralizer ({t} : Set H) := fun x hx => by
       refine mem_centralizer_singleton_iff.2 ?_
       have h2 : x * z' = z' * x := congrArg Subtype.val (hzc ⟨x, hx⟩)
@@ -98,57 +87,6 @@ theorem sec38b_card_le_two {H : Type*} [Group H] [Finite H] {A : Subgroup H} {t 
     _ ≤ Nat.card S' := card_le_of_le hS'
     _ = Nat.card S := Nat.card_congr (Sylow.equiv S' S).toEquiv
     _ = 2 := hcardS
-
-theorem sec38b_normal_two_group_eq_bot {X : Type*} [Group X] [Finite X]
-    (hX : CFSG.Open.IsQuasisimple X)
-    (hZ : ∀ z ∈ center X, ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1)
-    (Y : Subgroup X) [hYn : Y.Normal] (hY : IsPGroup 2 Y) : Y = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsSimpleGroup (X ⧸ center X) := hX.2
-  have hmapN : (Y.map (QuotientGroup.mk' (center X))).Normal :=
-    hYn.map _ (QuotientGroup.mk'_surjective _)
-  have := hmapN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Y.map (QuotientGroup.mk' (center X))) with hb | ht
-  · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hb
-    rw [eq_bot_iff]
-    intro y hy
-    obtain ⟨k, hk⟩ := hY ⟨y, hy⟩
-    have hyk : y ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Subgroup.mem_bot.2 (hZ y (hb hy) k hyk)
-  · exfalso
-    have hdec : ∀ x : X, ∃ z ∈ center X, QuotientGroup.mk' Y x = QuotientGroup.mk' Y z := by
-      intro x
-      have : QuotientGroup.mk' (center X) x ∈ Y.map (QuotientGroup.mk' (center X)) := by
-        rw [ht]; exact mem_top _
-      obtain ⟨y, hy, hyx⟩ := this
-      have hz : y⁻¹ * x ∈ center X := by
-        rw [← QuotientGroup.ker_mk' (center X), MonoidHom.mem_ker, map_mul, map_inv, hyx,
-          inv_mul_cancel]
-      refine ⟨y⁻¹ * x, hz, ?_⟩
-      have hy1 : QuotientGroup.mk' Y y = 1 := (QuotientGroup.eq_one_iff y).2 hy
-      rw [map_mul, map_inv, hy1, inv_one, one_mul]
-    have hcomm : commutator X ≤ Y := by
-      rw [_root_.commutator_def]
-      refine Subgroup.commutator_le.2 fun g1 _ g2 _ => ?_
-      obtain ⟨z1, hz1, e1⟩ := hdec g1
-      obtain ⟨z2, hz2, e2⟩ := hdec g2
-      have hz12 : ⁅z1, z2⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2
-        (Subgroup.mem_center_iff.1 hz2 z1)
-      have h1 : QuotientGroup.mk' Y ⁅g1, g2⁆ = 1 := by
-        rw [map_commutatorElement, e1, e2, ← map_commutatorElement, hz12, map_one]
-      exact (QuotientGroup.eq_one_iff _).1 h1
-    have hYtop : Y = ⊤ := top_le_iff.1 (hX.1 ▸ hcomm)
-    have : IsPGroup 2 X := by
-      subst hYtop
-      exact hY.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent X := IsPGroup.isNilpotent this
-    have : Group.IsPerfect X := ⟨hX.1⟩
-    have : Nontrivial X := (QuotientGroup.mk'_surjective (center X)).nontrivial
-    exact Group.IsPerfect.not_isNilpotent X inferInstance
-
-theorem sec38b_mem_map_conj {G : Type*} [Group G] (g : G) (Y : Subgroup G) (x : G) :
-    x ∈ Y.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Y := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem sec38b_conj_stable {G : Type*} [Group G] {V X : Subgroup G} {g : G}
     (hgV : g ∈ normalizer (V : Set G)) (hgX : g ∈ normalizer (X : Set G)) {Y : Subgroup G}
@@ -278,48 +216,10 @@ variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K]
 
 theorem sec38b_t_notMem_E (hp : d.CaseHyp) : d.t ∉ d.E := by
   intro htE
-  have htB : d.t ∈ d.B₂ := mem_sup_left (mem_zpowers d.t)
+  have htB : d.t ∈ d.B₂ := Subgroup.mem_sup_left (mem_zpowers d.t)
   have : d.t ∈ d.E ⊓ d.B₂ := ⟨htE, htB⟩
   rw [hp.hyp.E_inf_B₂ hp.gms] at this
   exact hp.hyp.t_not_mem_L (d.P_le_L (d.A₂_le_P this))
-
-omit [Finite G] in
-theorem sec38b_center_N₂ (d : Data G h) :
-    ∀ z ∈ center ↥d.N₂, ∀ k : ℕ, z ^ 2 ^ k = 1 → z = 1 := by
-  intro z hz k hk
-  have hzN : (z : G) ∈ d.N₂ := z.2
-  have hI₂ : (z : G) ∈ d.I₂ := d.mem_I₂_of_comm_N₂ hzN fun n hn =>
-    congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨n, hn⟩).symm
-  have hI : (z : G) ∈ d.I := d.pull_mono (torusEq_le _) hI₂
-  set zI : ↥d.I := ⟨z, hI⟩ with hzI
-  have h1 : orderOf zI ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-    simpa using congrArg Subtype.val hk))
-  have h2 : orderOf zI ∣ Nat.card ↥d.I := orderOf_dvd_natCard zI
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card ↥d.I) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 d.odd_card_I)
-  have h3 : orderOf zI = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  have h4 : zI = 1 := orderOf_eq_one_iff.1 h3
-  have h5 : (z : G) = 1 := congrArg Subtype.val h4
-  exact Subtype.ext h5
-
-theorem sec38b_E_inf_N₂ (hp : d.CaseHyp) : d.E ⊓ d.N₂ = ⊥ := by
-  have hq : CFSG.Open.IsQuasisimple ↥d.N₂ :=
-    (hp.hyp.quasisimple_lieModel_N₂ (X := ↥d.N₂) ⟨MulEquiv.refl _⟩).1
-  set Y : Subgroup ↥d.N₂ := (d.E ⊓ d.N₂).subgroupOf d.N₂ with hY
-  have hYn : Y.Normal := ⟨fun y hy n => by
-    rw [hY, mem_subgroupOf] at hy ⊢
-    refine ⟨?_, ?_⟩
-    · have := (mem_normalizer_iff.1 (d.N₂_le_normalizer_E n.2) y).1 hy.1
-      simpa using this
-    · exact (n * y * n⁻¹).2⟩
-  have hYp : IsPGroup 2 Y :=
-    ((hp.hyp.isPGroup_E hp.gms).to_le (inf_le_left : d.E ⊓ d.N₂ ≤ d.E)).of_equiv
-      (subgroupOfEquivOfLe (inf_le_right : d.E ⊓ d.N₂ ≤ d.N₂)).symm
-  have hY1 := sec38b_normal_two_group_eq_bot hq (sec38b_center_N₂ d) Y hYp
-  refine eq_bot_iff.2 fun x hx => ?_
-  have hxY : (⟨x, hx.2⟩ : ↥d.N₂) ∈ Y := mem_subgroupOf.2 hx
-  rw [hY1, mem_bot] at hxY
-  exact congrArg Subtype.val hxY
 
 theorem sec38b_barEquiv (hp : d.CaseHyp) : Nonempty (↥(bar d.E d.N₂) ≃* ↥d.N₂) := by
   set φ : ↥d.N₂ →* Bar d.E :=
@@ -372,7 +272,7 @@ theorem sec38b_normalizer_E_ne_top (hp : d.CaseHyp) : normalizer (d.E : Set G) �
       exact hab ((Subgroup.mem_center_iff.1 this b).symm)
 
 theorem sec38b_kgroup (hp : d.CaseHyp) : CFSG.SectionRank.IsKGroupCat (Bar d.E) :=
-  (CFSG.QuasithinUnique.isKGroupCat_of_kProper hp.hyp.setting.std.kProper
+  (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hp.hyp.setting.std.kProper
     (sec38b_normalizer_E_ne_top hp)).quotient _
 
 theorem sec38b_order_two (hp : d.CaseHyp) (ht : d.t ∈ normalizer (d.E : Set G)) :
@@ -400,7 +300,7 @@ theorem sec38b_centralizes (hp : d.CaseHyp) (ht : d.t ∈ normalizer (d.E : Set 
 theorem sec38b_N₂_le_normalizer_A₂ (hd : d.Hyp) : d.N₂ ≤ normalizer (d.A₂ : Set G) := by
   intro n hn
   have hK := hd.N₂_le_K₀ hn
-  exact CFSG.RankThree.PartOne.U5K.Hyp.mem_normalizer_of_conj_le fun a ha =>
+  exact mem_normalizer_of_forall fun a ha =>
     hd.conj_mem_A₂ hK.1.1 hK.2 ha
 
 theorem sec38b_exists_conj (hd : d.Hyp) {c : G}
@@ -433,7 +333,7 @@ theorem sec38b_mem_normalizer_VB₂ (hp : d.CaseHyp) (ha : d.Sec38a1) {g : G}
         · intro e he
           show g⁻¹ * e * g⁻¹⁻¹ ∈ X
           have := (mem_normalizer_iff.1 (inv_mem hg) e).1 he
-          exact mem_sup_left this
+          exact Subgroup.mem_sup_left this
         · refine zpowers_le.2 ?_
           show g⁻¹ * d.t * g⁻¹⁻¹ ∈ X
           rw [inv_inv]
@@ -441,9 +341,9 @@ theorem sec38b_mem_normalizer_VB₂ (hp : d.CaseHyp) (ha : d.Sec38a1) {g : G}
             calc g⁻¹ * d.t * g = (d.t * d.t) * g⁻¹ * d.t * g := by rw [htt, one_mul]
               _ = d.t * (d.t * g⁻¹ * d.t * g) := by group
           rw [e1]
-          exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hgt)
+          exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hgt)
       exact hle hx
-    have := CFSG.RankThree.PartOne.U5K.Hyp.mem_normalizer_of_conj_le h1
+    have := mem_normalizer_of_forall h1
     simpa using inv_mem this
   have hgV : g ∈ normalizer (d.V : Set G) := by
     have := mem_normalizer_centerIn hg
@@ -454,7 +354,7 @@ theorem sec38b_mem_normalizer_VB₂ (hp : d.CaseHyp) (ha : d.Sec38a1) {g : G}
     (P := fun Y : Subgroup G => d.V ≤ Y ∧ Y ≤ X ∧ ElemAbMod d.V Y)
     (fun Y hY => sec38b_conj_stable hgV hgX hY)
     (fun Y hY => sec38b_conj_stable (inv_mem hgV) (inv_mem hgX) hY) hmax
-  have htB : d.t ∈ d.V ⊔ d.B₂ := mem_sup_right (mem_sup_left (mem_zpowers d.t))
+  have htB : d.t ∈ d.V ⊔ d.B₂ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers d.t))
   rcases (ha.maximal _).1 hmax' with hE | hVB
   · exfalso
     have h1 : g * d.t * g⁻¹ ∈ (d.V ⊔ d.B₂).map (MulAut.conj g).toMonoidHom := ⟨d.t, htB, rfl⟩
@@ -555,7 +455,7 @@ theorem sec38b_rank_local (hp : d.CaseHyp) (ha : d.Sec38a1)
   obtain ⟨e, he, c, hc, hgec⟩ := (hp.hyp.sec3_6 hp.gms).1 (γ : G)
     (sec38b_mem_normalizer_VB₂ hp ha γ.2 hcomm)
   have hcN : c ∈ normalizer (d.E : Set G) :=
-    (hp.hyp.sec3_6 hp.gms).2.2.1 ((hp.hyp.sec3_6 hp.gms).2.1 (mem_sup_right hc))
+    (hp.hyp.sec3_6 hp.gms).2.2.1 ((hp.hyp.sec3_6 hp.gms).2.1 (Subgroup.mem_sup_right hc))
   have hproj : proj d.E γ = proj d.E ⟨c, hcN⟩ := by
     rw [proj_eq_proj_iff]
     change (γ : G)⁻¹ * c ∈ d.E

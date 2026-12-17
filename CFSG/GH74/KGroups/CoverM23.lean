@@ -15,6 +15,7 @@ public meta import CFSG.Sporadic.Schreier.M23Gens
 public import CFSG.GH74.KGroups.CoverM23Inputs
 public meta import CFSG.GH74.KGroups.CoverM23Inputs
 public import Certificates.Certificate5114
+import Certificates.Kernel.KGroupsE.K5114
 
 public section
 
@@ -63,9 +64,6 @@ theorem conj_ok :
     conjWordsCheck [m23PermA, m23PermB] eg0 cws (elemsT QE) = true :=
   Certificates.certificate5114.2.2.2.1
 
-theorem indep_ok : indepCheck eg0 eg1 eg2 = true :=
-  Certificates.certificate5114.2.2.2.2.1
-
 theorem mem0_check : QE.sift eg0 0 = true :=
   Certificates.certificate5114.2.2.2.2.2.2.1
 
@@ -94,7 +92,7 @@ theorem cover_not_gen4_M23
   have hJ := center_quotient_eq_bot hperf hsimple
   obtain ⟨e⟩ := equiv_of_sporadic h
   have hcard : Nat.card QE.originalSubgroup = 16 := by rw [card_group QE QE_ok, QE_valid.2]
-  have hind := indepCheck_sound indep_ok
+  have hind := indepCheck_sound CertificateChecks.KernelKGroupsE.indep_5114K
   exact not_genLE4_of_double_cover hperf hZ2 hZ hJ (fun C _ _ hC ⟨eC⟩ =>
     not_genLE4_double_cover hC QP.originalSubgroup (eC.trans e) QE.originalSubgroup
       QE_le hcard (sqOneCheck_sound QE QE_ok QE_sq) eg0

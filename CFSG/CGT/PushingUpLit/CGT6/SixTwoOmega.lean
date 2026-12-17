@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Props
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoOff
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,15 +26,7 @@ theorem eq_bot_of_isPGroup_normal_sl2 {n : ℕ} (hn : 2 ≤ n)
       exact ⟨k, congrArg Subtype.val hk⟩
     have hc := hS.center_nontrivial
     have := (Subgroup.nontrivial_iff_ne_bot _).mp hc
-    exact this (center_sl2_eq_bot (Fq n))
-
-theorem isPGroup_map_two {A B : Type*} [Group A] [Group B] {N : Subgroup A} (hN : IsPGroup 2 ↥N)
-    (f : A →* B) : IsPGroup 2 ↥(N.map f) := by
-  rintro ⟨_, ⟨n, hn, rfl⟩⟩
-  obtain ⟨k, hk⟩ := hN ⟨n, hn⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  have := congrArg (fun z : ↥N => f (z : A)) hk
-  simpa [← map_pow] using this
+    exact this (center_specialLinear_two_eq_bot (Fq n))
 
 theorem eq_bot_of_isPGroup_normal_sl2_prod {n : ℕ} (hn : 2 ≤ n)
     {N : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (Fq n) ×
@@ -98,7 +92,7 @@ theorem isComponentOf_map_range_inl {Gb E : Subgroup Γ} {A B : Type*} [Group A]
         (fun a b h => congrArg Prod.fst h : Function.Injective (MonoidHom.inl A B))).trans
         ((MulEquiv.subgroupMap θ.symm (MonoidHom.inl A B).range).trans
           (Subgroup.equivMapOfInjective _ E.subtype E.subtype_injective))
-    exact isQuasisimple_of_mulEquiv' e hA
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hA
 
 theorem isComponentOf_map_range_inr {Gb E : Subgroup Γ} {A B : Type*} [Group A] [Group B]
     (hE : E ≤ Gb) (hsub : CFSG.Open.IsSubnormal E Gb) (θ : ↥E ≃* A × B)
@@ -120,7 +114,7 @@ theorem isComponentOf_map_range_inr {Gb E : Subgroup Γ} {A B : Type*} [Group A]
         (fun a b h => congrArg Prod.snd h : Function.Injective (MonoidHom.inr A B))).trans
         ((MulEquiv.subgroupMap θ.symm (MonoidHom.inr A B).range).trans
           (Subgroup.equivMapOfInjective _ E.subtype E.subtype_injective))
-    exact isQuasisimple_of_mulEquiv' e hB
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hB
 
 theorem exists_mul_of_prod_equiv {E : Subgroup Γ} {A B : Type*} [Group A] [Group B]
     (θ : ↥E ≃* A × B) {e : Γ} (he : e ∈ E) :
@@ -255,7 +249,7 @@ theorem omega_data {V X : Subgroup G} [V.Normal] (hV : CFSG.Open.IsElemAbelian 2
       have hq := isQuasisimple_special_linear_two (F := Fq (2 * n))
         (exists_finset_card_four (by omega))
       exact offender_le_normalizer_of_isComponentOf hV2 hoff hAG
-        ⟨hEG, hsub, isQuasisimple_of_mulEquiv' θ.symm hq⟩
+        ⟨hEG, hsub, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm hq⟩
 
 end Data
 
@@ -329,7 +323,7 @@ theorem sixTwoOmegaInput_of_twoEight (h28 : AschbacherTwoEight) :
       have h2 : conjAct V ⟨x, hXV hx⟩ ∈ autOn X V := mem_autOn_iff.mpr ⟨⟨x, hXV hx⟩, hx, rfl⟩
       have h3 := Subgroup.commutator_mem_commutator h2 h1
       rw [hbot, Subgroup.mem_bot, ← map_commutatorElement] at h3
-      have h4 := (conjAct_eq_one_iff V _).mp h3
+      have h4 := (Quasithin.conjAct_eq_one_iff''' V _).mp h3
       have h5 : ⁅a, x⁆ = ⁅x, a⁆⁻¹ := (commutatorElement_inv x a).symm
       rw [h5]
       exact (Subgroup.centralizer (V : Set G)).inv_mem h4

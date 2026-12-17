@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Representations.DadeSupportPacketCount
 import CFSG.FeitThompson.Representations.DadeMapPreservesInnerProduct
 import CFSG.FeitThompson.Representations.DadeSupportPacketsLocalClasses
 import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.Basic.Complex.BigOperators
 
 public section
 
@@ -35,13 +38,6 @@ private theorem finsum_mem_ratCast (S : Set α) (hS : S.Finite) (F : α → ℚ)
     ((∑ᶠ x ∈ S, F x : ℚ) : ℂ) = ∑ᶠ x ∈ S, ((F x : ℚ) : ℂ) := by
   rw [finsum_mem_eq_finite_toFinset_sum _ hS, finsum_mem_eq_finite_toFinset_sum _ hS,
     Rat.cast_sum]
-
-open scoped Classical in
-private theorem finsum_mem_eq_sum_ite [Fintype α] (S : Set α) (F : α → ℂ) :
-    ∑ᶠ x ∈ S, F x = ∑ x : α, if x ∈ S then F x else 0 := by
-  classical
-  rw [finsum_mem_def, finsum_eq_sum_of_fintype]
-  exact Finset.sum_congr rfl fun x _ => Set.indicator_apply S F x
 
 private theorem finsum_mem_comm_of_iff [Finite α] [Finite β] (S : Set α) (t : α → Set β)
     (T : Set β) (u : β → Set α) (F : α → β → ℂ)
@@ -118,11 +114,6 @@ theorem nonempty_of_mem_dadeSubsetOrbit (hB : B.Nonempty) (h : C ∈ dadeSubsetO
   obtain ⟨l, -, rfl⟩ := h
   exact hB.image _
 
-theorem conjAct_smul_set (c : G) (B : Set G) :
-    ConjAct.toConjAct c • B = (MulAut.conj c) '' B := by
-  ext y
-  simp [Set.mem_smul_set, ConjAct.smul_def]
-
 theorem orbit_toConjActSubgroup_set (L : Subgroup G) (B : Set G) :
     orbit (toConjActSubgroup L) B = dadeSubsetOrbit L B := by
   ext C
@@ -182,7 +173,7 @@ theorem dadeNonemptySubsets_empty : dadeNonemptySubsets (∅ : Set G) = ∅ := b
   simp only [mem_dadeNonemptySubsets_iff, Set.subset_empty_iff, Set.mem_empty_iff_false, iff_false,
     not_and]
   rintro hB rfl
-  exact absurd rfl (Set.nonempty_iff_ne_empty.1 hB)
+  exact absurd rfl (Set.ne_empty_iff_nonempty.2 hB)
 
 structure IsDadeSubsetTransversal (L : Subgroup G) (A : Set G) (T : Set (Set G)) : Prop where
   subset : T ⊆ dadeNonemptySubsets A
@@ -384,7 +375,7 @@ theorem ncard_conjClassIn_mul_natCard_inf_centralizer_cast (L : Subgroup G) (a :
     ((conjClassIn L a).ncard : ℂ) *
       (Nat.card (L ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) : ℂ) = (Nat.card L : ℂ) := by
   rw [conjClassIn_eq_setOf, ← Nat.cast_mul]
-  exact_mod_cast congrArg (Nat.cast : ℕ → ℂ) (ncard_setOf_conj_mul_natCard_inf_centralizer L a)
+  exact_mod_cast congrArg (Nat.cast : ℕ → ℂ) (ncard_conj_mul_card_inf_centralizer L a)
 
 omit [Fintype G] in
 theorem setOf_mem_dadeNonemptySubsets_and_mem_dadeStab (hbL : b ∈ L) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372L74t
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1357
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -147,7 +149,7 @@ theorem exists_U1_F4 (hhat : ¬ IsHatA6 L) :
     intro g hg hgL
     have hgO : g ∈ Subgroup.normalizer (pCoreOf 2 S.L1 : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 S.L1 hgL
-    refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hle : Subgroup.closure Gen ⊔ fsuV1 T V ≤
         (Subgroup.closure Gen ⊔ fsuV1 T V).comap (MulAut.conj g).toMonoidHom := by
       refine sup_le ((Subgroup.closure_le _).2 ?_) ?_
@@ -235,7 +237,7 @@ theorem exists_W_F4 (hhat : ¬ IsHatA6 L) (hK2 : oTwoRes K = K)
     exact Subgroup.inv_mem _ h1
   have hMU₁ : ⁅U₁, K⁆ ≤ U₁ := Subgroup.le_normalizer_iff_commutator_le_left.mp hKU₁
   have hKM' : K ≤ Subgroup.normalizer ((⁅U₁, K⁆ : Subgroup G) : Set G) := fun k hk =>
-    SBd5.mem_normalizer_commutator_of (hKU₁ hk) (Subgroup.le_normalizer hk)
+    mem_normalizer_commutator_of_mem (hKU₁ hk) (Subgroup.le_normalizer hk)
   have hWM : ⁅⁅U₁, K⁆, K⁆ ≤ ⁅U₁, K⁆ := Subgroup.le_normalizer_iff_commutator_le_left.mp hKM'
 
   have hOC : ∀ o ∈ pCoreOf 2 K, ∀ x ∈ conjClosure S.V3 H ⊓
@@ -345,8 +347,8 @@ theorem exists_W_F4 (hhat : ¬ IsHatA6 L) (hK2 : oTwoRes K = K)
         _ = k * v := by group
     exact hKV.trans ((S.centralizer_V3_le_F4 h13315).trans S.NV_le_M)
   refine ⟨⁅⁅U₁, K⁆, K⁆, hWM.trans hMU₀, hW1, fun g hg hgL hgK => ?_, hKfix, hcfix⟩
-  exact SBd5.mem_normalizer_commutator_of
-    (SBd5.mem_normalizer_commutator_of (hU₁N g hg hgL) hgK) hgK
+  exact mem_normalizer_commutator_of_mem
+    (mem_normalizer_commutator_of_mem (hU₁N g hg hgL) hgK) hgK
 
 end W
 

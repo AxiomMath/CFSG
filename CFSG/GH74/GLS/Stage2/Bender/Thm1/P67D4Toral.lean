@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OddIdx
 public import CFSG.GH74.GLS.Stage2.OddAut.LangR
 public import CFSG.LieType.Chevalley.OddTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.TrialityFullAmbientFixedGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -223,6 +224,6 @@ theorem d4_toral_conj {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
   obtain ⟨t, s, hs, hs3, hts, hd⟩ := d4_toral_reduction hp hp2 hf K hK σ hσ n hn hN
   refine ⟨t, s, hs, hs3, ?_, hd⟩
   rw [← hts]
-  exact conj_twist_eq _ _ _
+  exact conj_twist _ _ _
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

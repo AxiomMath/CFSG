@@ -1,11 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
-public import Certificates.Certificate27100
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Certificates.Kernel.SporSch.Ru.TMem27100F
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemRuCheck
 
 public noncomputable section
 
@@ -14,28 +15,8 @@ namespace CFSG.EvenSporadicStandard.Induction.TMemRu
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.RuSchreier
   CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
 
-theorem wordA_size (n : ℕ) (S Sinv : Array (Array ℕ)) :
-    ∀ w : List ℤ, (wordA n S Sinv w).size = n
-  | [] => by simp [wordA, idA]
-  | _ :: _ => by simp [wordA, compA]
-
 theorem tabRep_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : Rep n t g)
     (hs : t.size = n) : TabRep t g := ⟨hs, h⟩
-
-theorem rep_getD_two {n : ℕ} {t₀ t₁ : Array ℕ} {g₀ g₁ : Equiv.Perm (Fin n)} (h₀ : Rep n t₀ g₀)
-    (h₁ : Rep n t₁ g₁) : ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1) := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
-
-theorem rep_getD_two_inv {n : ℕ} {t₀ t₁ : Array ℕ} {g₀ g₁ : Equiv.Perm (Fin n)}
-    (h₀ : Rep n t₀ g₀⁻¹) (h₁ : Rep n t₁ g₁⁻¹) :
-    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1)⁻¹ := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
 
 theorem rep_getD_four {n : ℕ} {t₀ t₁ t₂ t₃ : Array ℕ} {g₀ g₁ g₂ g₃ : Equiv.Perm (Fin n)}
     (h₀ : Rep n t₀ g₀) (h₁ : Rep n t₁ g₁) (h₂ : Rep n t₂ g₂) (h₃ : Rep n t₃ g₃) :
@@ -68,7 +49,7 @@ theorem ruP_le {H : Subgroup (Equiv.Perm (Fin 4060))} (h0 : ruA0 ∈ H) (h1 : ru
 theorem tmRuCheck_parts :
     tmBasicCheck = true ∧ tmABCheck = true ∧ tmZLCheck = true ∧ tmGenCheck = true ∧
       tmSylowCheck = true := by
-  have h := Certificates.certificate27100
+  have h := CertificateChecks.KernelSporSch.TMem27100.check27100
   simp only [tmRuCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hb, hab⟩, hzl⟩, hg⟩, hs⟩ := h
   exact ⟨hb, hab, hzl, hg, hs⟩
@@ -144,10 +125,6 @@ def tmZ : Equiv.Perm (Fin 4060) := evalSigned [tmA, tmB] tmWordZ
 
 def tmL : Equiv.Perm (Fin 4060) := evalSigned [ruA0, ruA1] tmWordL
 
-theorem tmA0_mem : ruA0 ∈ ruP := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem tmA1_mem : ruA1 ∈ ruP := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-
 theorem mem_gens_ru : ∀ g ∈ [ruA0, ruA1], g ∈ ruP := by
   intro g hg
   rcases List.mem_pair.1 hg with rfl | rfl
@@ -190,10 +167,10 @@ theorem rep_tmGenA1 : Rep 4060 ruA1A ruA1 := (rep_permOfArr tm_basic.2.1).1
 theorem rep_tmGenA1i : Rep 4060 (ruInv ruA1A) ruA1⁻¹ := rep_inv_of_isInvA rep_tmGenA1 tm_basic.2.1
 
 theorem rep_gen2 : ∀ h < 2, Rep 4060 tmGen2[h]! ([ruA0, ruA1].getD h 1) :=
-  rep_getD_two rep_tmGenA0 rep_tmGenA1
+  TMemFi22Cert.rep_getD_two rep_tmGenA0 rep_tmGenA1
 
 theorem rep_gen2i : ∀ h < 2, Rep 4060 tmGen2i[h]! ([ruA0, ruA1].getD h 1)⁻¹ :=
-  rep_getD_two_inv rep_tmGenA0i rep_tmGenA1i
+  TMemFi22Cert.rep_getD_two_inv rep_tmGenA0i rep_tmGenA1i
 
 theorem rep_tmTA : Rep 4060 tmTA tmA := by
   unfold tmTA tmA
@@ -208,10 +185,10 @@ theorem rep_tmTB : Rep 4060 tmTB tmB := by
 theorem rep_tmTBi : Rep 4060 (ruInv tmTB) tmB⁻¹ := rep_inv_of_isInvA rep_tmTB tm_ab.2.1
 
 theorem rep_genAB : ∀ h < 2, Rep 4060 tmGenAB[h]! ([tmA, tmB].getD h 1) :=
-  rep_getD_two rep_tmTA rep_tmTB
+  TMemFi22Cert.rep_getD_two rep_tmTA rep_tmTB
 
 theorem rep_genABi : ∀ h < 2, Rep 4060 tmGenABi[h]! ([tmA, tmB].getD h 1)⁻¹ :=
-  rep_getD_two_inv rep_tmTAi rep_tmTBi
+  TMemFi22Cert.rep_getD_two_inv rep_tmTAi rep_tmTBi
 
 theorem rep_tmTZ : Rep 4060 tmTZ tmZ := by
   unfold tmTZ tmZ
@@ -364,9 +341,9 @@ theorem tmRu_S : ∃ S : Subgroup (Equiv.Perm (Fin 4060)), S ≤ Subgroup.closur
       ∃ c ∈ Subgroup.closure {tmA, tmB}, c * tmZ * c⁻¹ = x := by
   obtain ⟨-, hIC, hcomm, henum, hsz, hcover⟩ := tm_sylow
   have hZT : TabRep tmTZ tmZ :=
-    tabRep_of_rep rep_tmTZ (by unfold tmTZ; exact wordA_size _ _ _ _)
+    tabRep_of_rep rep_tmTZ (by unfold tmTZ; exact KS.SporSch.size_wordA _ _ _ _)
   have hsgRep : ∀ i : Fin 4, TabRep (tmSGen i) (tmSg i) := fun i =>
-    tabRep_of_rep (rep_tmSGen i.2) (by unfold tmSGen; exact wordA_size _ _ _ _)
+    tabRep_of_rep (rep_tmSGen i.2) (by unfold tmSGen; exact KS.SporSch.size_wordA _ _ _ _)
   have hSget : ∀ i : Fin 4, tmSTabs[(i : ℕ)]! = tmSGen i := by
     intro i
     fin_cases i <;> simp [tmSTabs]

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,53 +14,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 SecA
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_of_mem_sup_of_odd {A Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hQA : Q ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ Q)
-    (hodd : Odd (orderOf x)) : x ∈ A := by
-  have hAn : (A.subgroupOf (A ⊔ Q)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le Subgroup.le_normalizer hQA)
-  have hx' : x ∈ (↑(A ⊔ Q) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A Q hQA] at hx'
-  obtain ⟨a, ha, q, hq, rfl⟩ := hx'
-  obtain ⟨k, hk⟩ := hQ ⟨q, hq⟩
-  set π := QuotientGroup.mk' (A.subgroupOf (A ⊔ Q))
-  set y : ↥(A ⊔ Q) := ⟨a * q, hx⟩
-  have hqa : q⁻¹ * a⁻¹ * q ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ (hQA hq)) a⁻¹).mp (A.inv_mem ha)
-    simpa using this
-  have hπ : π y = π ⟨q, Subgroup.mem_sup_right hq⟩ := by
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    simpa [y, mul_assoc] using hqa
-  have h1 : π y ^ orderOf (a * q) = 1 := by
-    rw [← map_pow]
-    have : y ^ orderOf (a * q) = 1 := Subtype.ext (by simp [y, pow_orderOf_eq_one])
-    rw [this, map_one]
-  have h2 : π y ^ (2 ^ k) = 1 := by
-    rw [hπ, ← map_pow]
-    have : (⟨q, Subgroup.mem_sup_right hq⟩ : ↥(A ⊔ Q)) ^ (2 ^ k) = 1 :=
-      Subtype.ext (by simpa using congrArg Subtype.val hk)
-    rw [this, map_one]
-  have hcop : Nat.Coprime (orderOf (a * q)) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  have h3 := pow_gcd_eq_one.mpr ⟨h1, h2⟩
-  rw [hcop.gcd_eq_one, pow_one, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    Subgroup.mem_subgroupOf] at h3
-  exact h3
-
 variable {T L I : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem autOn_le_normalizer {S X V : Subgroup G} (hX : X ≤ Subgroup.normalizer (S : Set G)) :
-    autOn X V ≤ Subgroup.normalizer (autOn S V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hX
-
-omit [Finite G] in
-theorem tL_inf (T L : Subgroup G) : TL T L ⊓ L = T ⊓ L := by
-  change T ⊓ (L ⊔ pCoreOf 2 (L ⊔ T)) ⊓ L = T ⊓ L
-  rw [inf_assoc, inf_eq_right.mpr (le_sup_left : L ≤ L ⊔ pCoreOf 2 (L ⊔ T))]
 
 omit [Finite G] in
 theorem mem_normalizer_inf_of_mem {T L : Subgroup G} {x : G} (hxL : x ∈ L)
@@ -79,15 +35,15 @@ theorem cartan_le_normalizer_Vi (hF : SecA.NatFacts) (h1102 : Stmt11_0_2) (h : H
       stabW ((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) := by
     rw [← inf_centralizer_subgroupOf, conjV_mem_stabW_iff inf_le_left hxV]
     exact Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hxV, mem_normalizer_centralizer (Subgroup.le_normalizer hxL)⟩
+      ⟨hxV, mem_normalizer_centralizer_of_mem_normalizer (Subgroup.le_normalizer hxL)⟩
   have hσH : ∀ g ∈ autOn L (fsuV T I),
       conjV (fsuV T I) x hxV * g * (conjV (fsuV T I) x hxV)⁻¹ ∈ autOn L (fsuV T I) :=
-    fun g hg => (Subgroup.mem_normalizer_iff.mp (autOn_le_normalizer
+    fun g hg => (Subgroup.mem_normalizer_iff.mp (L1296.autOn_le_normalizer
       (Subgroup.le_normalizer : L ≤ _) (conjV_mem_autOn hxL hxV)) g).mp hg
   have hσP : ∀ g ∈ autOn (T ⊓ L) (fsuV T I),
       (conjV (fsuV T I) x hxV)⁻¹ * g * conjV (fsuV T I) x hxV ∈
         autOn (T ⊓ L) (fsuV T I) := by
-    have hmem := autOn_le_normalizer
+    have hmem := L1296.autOn_le_normalizer
       (le_rfl : Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) ≤ _)
       (conjV_mem_autOn hxTL hxV)
     intro g hg
@@ -118,7 +74,7 @@ theorem cartan_inf_centralizer (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n) {X : S
   have hle : X ⊓ Subgroup.centralizer (fsuV T I : Set G) ≤ pCoreOf 2 L ⊓ X := by
     rw [← centralizer_eq_pCoreOf h1102 h]
     exact le_inf (inf_le_inf_right _ fun x hx => (hX.1 hx).1) inf_le_left
-  have := inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hX.2.1
+  have := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L) hX.2.1
   exact eq_bot_iff.mpr (this ▸ hle)
 
 end CFSG.Quasithin.Vol2.Ch11.SecS

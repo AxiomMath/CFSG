@@ -30,12 +30,15 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactsFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaExp3
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaFive3
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartOne.S10.Defs
 import CFSG.StronglyEmbedded
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CatalogComponent
 
 public section
 
@@ -50,9 +53,9 @@ private theorem sectionFourHyp_of_ne_top (hS : Setting G) (h3 : 3 ∈ rankThreeS
   refine ⟨cfsgIsKGroup_of_catalogSimpleSections
     (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper _ hH), ?_,
     fun q hq hq3 => ?_⟩
-  · exact (CFSG.RankThree.PartTwo.evenRank_subgroup_le H).trans (le_of_eq hS.rank)
+  · exact (RankThree.PartOne.Sec9A.evenRank_subgroup_le H).trans (le_of_eq hS.rank)
   · exact (CFSG.RankThree.PartTwo.localRank_subgroup_le hq _).trans_lt
-      (rankThreeLocalRank_lt_three_of_three_mem_sigmaA hS.rank h3 hq hq3)
+      (UniquenessCase.PartTwo.s16c1_rankThreeLocalRank_lt_three hS.rank h3 hq hq3)
 
 theorem twoLocalOddRank_reduced_le_three (hS : Setting G) (h3 : 3 ∈ rankThreeSigmaA G)
     {H : Subgroup G} (hH : H ≠ ⊤) :
@@ -105,7 +108,7 @@ theorem ExtremalObstruction.not_isPConstrained_cases3 (hS : Setting G)
       rw [card_map_of_injective H.subtype_injective]
       exact (Nat.Prime.coprime_iff_not_dvd hprime).1 CFSG.pPrimeCore_coprime_card
     exact le_of_elemAbelian_normalizes hS hp hM hAP hA hAc hcop
-      ((hAP.trans hPH).trans (CFSG.ABGTheoremB.le_normalizer_map_subtype H _))
+      ((hAP.trans hPH).trans (le_normalizer_map_subtype' H _))
   have hO : p.Coprime (Nat.card (primeComplementCore (G := H) p)) := primeComplementCore_coprime p
   have hOM : primeComplementCore (G := H) p ≤ (H ⊓ M).subgroupOf H := fun o ho =>
     mem_subgroupOf.2 ⟨o.2, hKM ⟨o, ho, rfl⟩⟩
@@ -123,7 +126,7 @@ theorem ExtremalObstruction.not_isPConstrained_cases3 (hS : Setting G)
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvd
   set E : Subgroup G := ((rankThreeLayer (⊤ : Subgroup (H ⧸ O))).comap π).map H.subtype with hE
   have hEH : E ≤ H := map_subtype_le _
-  have hHE : H ≤ normalizer (E : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_subtype' H _
   have hSE : (P : Subgroup G) ⊓ E ≠ ⊥ := by
     intro hbot
     apply hinf

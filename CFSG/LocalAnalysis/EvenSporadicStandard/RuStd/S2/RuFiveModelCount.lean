@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveModelFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem count (f : G) (hf : orderOf f = 5) (hc : Nat.card (centralizer ({f} : Se
       rw [hSf, Subgroup.card_map_of_injective hinj, d.card_S₁]
     have hfac : (Nat.card H).factorization 5 = 2 := by
       rw [hc, show (300 : ℕ) = 5 ^ 2 * 12 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     let PS : Sylow 5 H := Sylow.ofCard (Sf.subgroupOf H) (by
@@ -62,7 +63,7 @@ theorem count (f : G) (hf : orderOf f = 5) (hc : Nat.card (centralizer ({f} : Se
       refine IsPGroup.of_card (n := 2) ?_
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv, hcard]
       norm_num
-    obtain ⟨w, hw⟩ := exists_conj_mem_sylow PS hPF
+    obtain ⟨w, hw⟩ := EvenSmallLie.OmegaEight.Child8.exists_conj_le_sylow PS hPF
     have key : ∀ x : G, x ∈ F → x ≠ 1 → Nat.card (centralizer ({x} : Set G)) = 1000 →
         (c⁻¹ * (w : G)) * x * (c⁻¹ * (w : G))⁻¹ ∈ zpowers d.y := by
       intro x hxF hx1 hx1000
@@ -80,7 +81,7 @@ theorem count (f : G) (hf : orderOf f = 5) (hc : Nat.card (centralizer ({f} : Se
         apply hx1
         rw [hs'] at h
         exact (conj_eq_one_iff).1 h
-      · rw [hs', centralizer_conj, Subgroup.card_map_of_injective (MulAut.conj _).injective]
+      · rw [hs', centralizer_conj_eq, Subgroup.card_map_of_injective (MulAut.conj _).injective]
         exact hx1000
     let Φ : {x : G // x ∈ F ∧ x ≠ 1 ∧ Nat.card (centralizer ({x} : Set G)) = 1000} →
         {z : G // z ∈ zpowers d.y ∧ z ≠ 1} := fun x =>

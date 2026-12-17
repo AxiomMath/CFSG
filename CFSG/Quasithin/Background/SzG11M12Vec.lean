@@ -177,7 +177,7 @@ theorem inner_rank (c : PCore H) (γ : ↥H) (h1 : γ ≠ 1)
   have hy : ∀ l, y l ∈ LinearMap.range ((γ : GLV V).toLinearMap - LinearMap.id) := by
     intro l
     refine ⟨c.pr (a 0) (a l.succ), ?_⟩
-    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     rw [c.act_pr γ, hp, hp]
     show _ = c.β (pvm (b 0) (b l.succ) + pvm (a 0) (a l.succ))
     rw [map_add, sub_eq_add_neg, ZModModule.neg_eq_self]

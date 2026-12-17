@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutGraph
 public import CFSG.LocalAnalysis.StandardType.GGRootDetectSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -21,7 +22,7 @@ theorem fieldSp_mem_rootGroup (σ : K ≃+* K) {γ : Fin r → ℤ}
     fieldSp r K σ z ∈ (Symplectic.rootDatum r K).rootGroup γ := by
   obtain ⟨ρ, hρ⟩ := Symplectic.SpExtras.exists_stdVec_of_mem_roots hγ
   obtain ⟨c, rfl⟩ := (Symplectic.SpExtras.mem_rootGroup_iff hρ).mp hz
-  rw [RootDetectSp.fieldSp_elt]
+  rw [spFieldSp_elt]
   exact Symplectic.SpExtras.elt_mem_rootGroup hρ (σ c)
 
 theorem modelDiagField_sp [Finite K] [CharP K 2] {p : ℕ}

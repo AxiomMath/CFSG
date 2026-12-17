@@ -401,7 +401,7 @@ theorem spLeviData_typeC (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn : 5 ≤ n)
           (wallSingOne_sup_span (sNil s.val) hadj hNN hz h0 hy) _ (hXW₀ x x.2) (hXxs x x.2)
           (projRestrictHom hQ _ _ _ _ _ hXW₀ hW₁W₀ hπE hπU hπx hXxs x) fun u => ?_, add_comm]
         rw [projRestrictHom_apply, wallProj_apply]
-        simp only [LinearEquiv.coe_coe, sub_sub_cancel]
+        simp only [LinearEquiv.coe_toLinearMap, sub_sub_cancel]
         exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
   refine spLeviData_of_wallChart hf hK hn hq4 s hss hW hr _ hρ₁ h12 hs₁ fun β hβ m hm => ?_
   obtain ⟨g, rfl⟩ := exists_kappa_eq_plus hn β

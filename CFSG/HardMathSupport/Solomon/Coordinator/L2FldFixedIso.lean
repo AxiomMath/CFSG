@@ -15,10 +15,6 @@ section
 
 variable {F : Type} [Field F]
 
-theorem l2fld_det_statedSL_two {A : Matrix.GeneralLinearGroup (Fin 2) F} (h : A ∈ StatedSL 2 F) :
-    (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL h
-
 @[expose] noncomputable def l2fld_subGL2 (K₀ : Subfield F) :
     Matrix.GeneralLinearGroup (Fin 2) K₀ →* Matrix.GeneralLinearGroup (Fin 2) F :=
   Matrix.GeneralLinearGroup.map K₀.subtype
@@ -54,7 +50,7 @@ theorem l2fld_entries_fixed_of_smul {σ : F ≃+* F} (hσ3 : σ ^ 3 = 1) (A : �
       (c : F) • ((A : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) :
     ∀ i j, σ (((A : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j) =
       ((A : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) i j := by
-  have hdet := l2fld_det_statedSL_two A.2
+  have hdet := LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem A.2
   set M := ((A : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hM
   have hc2 : (c : F) ^ 2 = 1 := by
     have h1 : (M.map σ).det = σ M.det := by
@@ -104,7 +100,7 @@ theorem l2fld_exists_subSL2_eq {σ : F ≃+* F} (K₀ : Subfield F) (hK₀ : ∀
     ext i j; rfl
   have hdet : M.det = 1 := by
     apply K₀.subtype.injective
-    rw [RingHom.map_det K₀.subtype M, hMA, l2fld_det_statedSL_two A.2, map_one]
+    rw [RingHom.map_det K₀.subtype M, hMA, LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem A.2, map_one]
   have hne : M.det ≠ 0 := by rw [hdet]; exact one_ne_zero
   refine ⟨⟨Matrix.GeneralLinearGroup.mkOfDetNeZero M hne, Subgroup.subset_closure ?_⟩, ?_⟩
   · show (Matrix.GeneralLinearGroup.mkOfDetNeZero M hne : Matrix (Fin 2) (Fin 2) K₀).det = 1
@@ -137,7 +133,7 @@ theorem l2fld_range_nuSL2 {σ : F ≃+* F} (hσ3 : σ ^ 3 = 1) (K₀ : Subfield 
         Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
           σ.toRingHom.mapMatrix ((A : Matrix.GeneralLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) :=
         rfl
-      rw [this, ← RingHom.map_det, l2fld_det_statedSL_two A.2, map_one]
+      rw [this, ← RingHom.map_det, LocalBalance.Lemma26Ns.wp1_det_eq_one_of_mem A.2, map_one]
     let A' : ↥(StatedSL 2 F) := ⟨_, hmem⟩
     have h1 : φ (QuotientGroup.mk A) = QuotientGroup.mk A' := hφ A A' rfl
     have h2 : φ (QuotientGroup.mk A) = QuotientGroup.mk A := mem_fixSub.1 hy

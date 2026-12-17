@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.M24G.StmtB
 public import CFSG.Certificates.Kernel.M24G.GeomFacts
 public import Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -118,27 +119,27 @@ variable {TL : List (Nat × Nat × Nat)} {TS SL : List (List Nat)}
 include hT in
 theorem trioList_lookup : (fun i => (Native.trioList ())[i]!) = trK TL := by
   funext i
-  rw [hT, toArray_getElem!_eq_getD, trK_eq]
+  rw [hT, toArray_get!, trK_eq]
 
 theorem trioSexts_lookup : (fun i => TS.toArray[i]!) = tsK TS := by
   funext i
-  rw [toArray_getElem!_eq_getD, tsK_eq]
+  rw [toArray_get!, tsK_eq]
 
 include hT hS in
 theorem oneIn_eq : Native.oneIn = oiK TL SL := by
   funext p q
   unfold Native.oneIn oiK octsInK
-  rw [hT, hS, toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, trK_eq, slK_eq]
+  rw [hT, hS, toArray_get!, toArray_get!, trK_eq, slK_eq]
 
 include hT hS in
 theorem octIn_eq : Native.octIn = ocK TL SL := by
   funext p q
   unfold Native.octIn ocK octsInK
-  rw [hT, hS, toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, trK_eq, slK_eq]
+  rw [hT, hS, toArray_get!, toArray_get!, trK_eq, slK_eq]
 
 theorem coplanar_eq (l k : Nat) : Native.coplanar TS.toArray l k = copG (tsK TS) l k := by
   unfold Native.coplanar copG
-  rw [toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, tsK_eq, tsK_eq]
+  rw [toArray_get!, toArray_get!, tsK_eq, tsK_eq]
 
 theorem co_eq : (fun l m => (List.range Native.nTrio).filter fun k =>
     Native.coplanar TS.toArray l k && Native.coplanar TS.toArray m k) = coK TS := by
@@ -156,7 +157,7 @@ theorem pen_eq : (fun π y => (List.range Native.nTrio).filter fun k =>
   unfold penK
   rw [List.filter_filter]
   refine List.filter_congr fun k _ => ?_
-  rw [hT, toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, Bool.and_comm, tsK_eq, trK_eq]
+  rw [hT, toArray_get!, toArray_get!, Bool.and_comm, tsK_eq, trK_eq]
 
 include hlt in
 theorem trK_lt (p : Nat) : ∀ x ∈ Native.octsT (trK TL p), x < 2 ^ 24 := by
@@ -203,7 +204,7 @@ theorem piCheck_eq (m : Nat) :
 include hT hTS hS hTl hpos hlt in
 theorem stmt310Check_eq : Native.stmt310Check () = stmt310K TL TS SL := by
   unfold Native.stmt310Check stmt310K
-  simp only [hTS, hT, piCheck_eq hT hS hTl hpos hlt, toArray_getElem!_eq_getD, trK_eq]
+  simp only [hTS, hT, piCheck_eq hT hS hTl hpos hlt, toArray_get!, trK_eq]
 
 include hT hTS hS in
 theorem stmt313Check_eq : Native.stmt313Check () = stmt313K TL TS SL := by
@@ -211,11 +212,11 @@ theorem stmt313Check_eq : Native.stmt313Check () = stmt313K TL TS SL := by
       (List.range Native.nTrio).filter fun p => (tsK TS p).contains 0 := by
     unfold Native.sextTrios
     refine List.filter_congr fun p _ => ?_
-    rw [toArray_getElem!_eq_getD, tsK_eq]
+    rw [toArray_get!, tsK_eq]
   have hd : ∀ l k, (!(Native.meets (Native.trioList ())[l]! (Native.trioList ())[k]!) &&
       Native.coplanar TS.toArray l k) = d2K TL TS l k := by
     intro l k
-    rw [coplanar_eq, hT, toArray_getElem!_eq_getD, toArray_getElem!_eq_getD, d2K, trK_eq, trK_eq]
+    rw [coplanar_eq, hT, toArray_get!, toArray_get!, d2K, trK_eq, trK_eq]
   rw [stmt313Check_eq_G, hTS, hLU, oneIn_eq hT hS]
   simp only [hd, ← List.any_filter]
   rw [trioList_lookup hT]
@@ -224,3 +225,12 @@ theorem stmt313Check_eq : Native.stmt313Check () = stmt313K TL TS SL := by
 end Rec
 
 end CFSG.KC.M24G
+
+end
+
+namespace CFSG.KC.M24G.C311C
+
+public theorem getDnil_T (L : List (List Nat)) (i : Nat) : L.getD i [] = getT (treeOf L) i :=
+  (getT_treeOf L i).symm
+
+end CFSG.KC.M24G.C311C

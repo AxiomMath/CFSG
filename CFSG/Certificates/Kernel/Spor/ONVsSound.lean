@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Spor.ONVsK
+import CFSG.Init.Prelude
 
 public section
 
@@ -8,28 +9,12 @@ namespace CFSG.KS.ONVs
 
 open CFSG.KC.Loop
 
-theorem bAnd_vs {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem recAnd_vs (f : Nat → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true
-      (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i)) n = true →
-    ∀ i < n, f i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := bAnd_vs h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
-    · exact recAnd_vs f n h2 i hlt
-    · exact h1
-
 theorem allBelow_vs {m : Nat} {f : Nat → Bool} (h : allBelow m 1 f = true) (hm : m ≤ 64)
     (i : Nat) (him : i < m) : f i = true := by
-  have h1 := recAnd_vs (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft h 6) l), ih2)) 64) 1 h
     0 Nat.one_pos
-  have h2 := recAnd_vs (fun l => (fun i => bIf(Nat.blt i m, f i, true))
+  have h2 := recAnd (fun l => (fun i => bIf(Nat.blt i m, f i, true))
     (Nat.add (Nat.shiftLeft 0 6) l)) 64 h1 i (by omega)
   have e : Nat.add (Nat.shiftLeft 0 6) i = i := by
     change 0 <<< 6 + i = i
@@ -57,7 +42,7 @@ theorem wAt_eq (L : Nat → Nat → Nat) (w x : Nat) :
 theorem letOK_lt : ∀ n r, letOK n r = true → ∀ l ∈ decL n r, l < 6
   | 0, _, _, l, hl => absurd hl List.not_mem_nil
   | n + 1, r, h, l, hl => by
-    obtain ⟨h1, h2⟩ := bAnd_vs h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     rcases List.mem_cons.1 hl with rfl | hl
     · exact Nat.blt_eq.mp h1
     · exact letOK_lt n (Nat.shiftRight r 4) h2 l hl
@@ -81,18 +66,18 @@ theorem vs_sound {L : Nat → Nat → Nat} {N F E : Nat → Nat} (h : vsCheck L 
     wAt L (E 0) 2 = N 2 ∧ wAt L (E 1) 6 = N 6 ∧ wAt L (E 2) 56 = N 56 ∧
     (∀ k < 36, wAt L (E (3 + k)) 20 = 20) ∧
     ∀ i < 36, ∀ j < 36, i < j → key L (E (3 + i)) < key L (E (3 + j)) := by
-  obtain ⟨c1, h⟩ := bAnd_vs h
-  obtain ⟨c2, h⟩ := bAnd_vs h
-  obtain ⟨c3, h⟩ := bAnd_vs h
-  obtain ⟨c4, h⟩ := bAnd_vs h
-  obtain ⟨c5, h⟩ := bAnd_vs h
-  obtain ⟨c6, h⟩ := bAnd_vs h
-  obtain ⟨c7, h⟩ := bAnd_vs h
-  obtain ⟨c8, h⟩ := bAnd_vs h
-  obtain ⟨c9, h⟩ := bAnd_vs h
-  obtain ⟨c10, h⟩ := bAnd_vs h
-  obtain ⟨c11, h⟩ := bAnd_vs h
-  obtain ⟨c12, c13⟩ := bAnd_vs h
+  obtain ⟨c1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c5, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c6, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c7, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c8, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c9, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c10, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c11, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c12, c13⟩ := SporSch.Pf.band_t h
   refine ⟨fun l hl => Nat.eq_of_beq_eq_true (allBelow_vs c1 (by decide) l hl),
     fun k hk => wOK_lt (allBelow_vs c2 (by decide) k hk), Nat.eq_of_beq_eq_true c3,
     Nat.eq_of_beq_eq_true c4, Nat.eq_of_beq_eq_true c5, Nat.eq_of_beq_eq_true c6,

@@ -18,7 +18,7 @@ variable {r : ℕ} {Y : Type} [Group Y]
 theorem noR_two_of_FReed (h : FReed r Y) : NoR 2 Y := by
   intro J _ _ hJ ⟨e⟩
   obtain ⟨-, f, -, hm⟩ := h
-  obtain ⟨a, K, _, _, _, ha, hK, ⟨e₁⟩⟩ := ree_model_data (reeTitsModel_of_lieModel hm)
+  obtain ⟨a, K, _, _, _, ha, hK, ⟨e₁⟩⟩ := ree_model_data (GH74.Generic.BProg.B1.reeTitsModel_of_lieModel_twistedG2 hm)
   have hZ : center (ReeTag.G2.reeGamma K a) = ⊥ := ReeTag.center_reeGamma_G2_eq_bot hK
   let e' : (J ⧸ center J) ≃* (ReeTag.G2.reeGamma K a ⧸ center (ReeTag.G2.reeGamma K a)) :=
     (e.trans e₁).trans ((QuotientGroup.quotientBot (G := ReeTag.G2.reeGamma K a)).symm.trans
@@ -36,7 +36,7 @@ theorem noR_two_of_FReed (h : FReed r Y) : NoR 2 Y := by
 theorem abelian_sylow_two_of_FReed [Finite Y] (h : FReed r Y) :
     ∀ S : Sylow 2 Y, ∀ a ∈ (S : Subgroup Y), ∀ b ∈ (S : Subgroup Y), a * b = b * a := by
   obtain ⟨-, f, -, hm⟩ := h
-  obtain ⟨a, K, _, _, _, -, hK, ⟨e⟩⟩ := ree_model_data (reeTitsModel_of_lieModel hm)
+  obtain ⟨a, K, _, _, _, -, hK, ⟨e⟩⟩ := ree_model_data (GH74.Generic.BProg.B1.reeTitsModel_of_lieModel_twistedG2 hm)
   obtain ⟨w₀, hw₀, -⟩ := CFSG.LieType.Chevalley.weyl_longest_element ReeTag.G2.tag
   intro S x hx y hy
   have hab := CFSG.Walter.Ree.Model.hasAbelianSylowTwo_reeGamma hK hw₀

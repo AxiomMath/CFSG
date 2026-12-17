@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapInvLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamANorm
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2RowField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,8 +42,8 @@ theorem exists_twoNeighbourData {t : G} (hw : F4Work L K t 1) (e : L ≃* adjoin
         (hy : t * (y : G) * t⁻¹ ∈ centralizerPerfectCore (subgroupToG e X₀)),
         qh ⟨t * y * t⁻¹, hy⟩ = τ (qh y) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -177,7 +180,7 @@ theorem exists_twoGraphLift {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGro
   set χ : SpecialLinearGroup (Fin (m + 1)) F →* Kb := qh.comp Φ'
   have hχs : Function.Surjective χ := hqs.comp hΦ's
   have hχker : χ.ker ≤ center (SpecialLinearGroup (Fin (m + 1)) F) := fun g hg =>
-    CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
+    mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
   have hχβ : ∀ g, χ (β g) = τ (χ g) := by
     intro g
     have hy : t * ((Φ' g : E) : G) * t⁻¹ ∈ E := by
@@ -190,7 +193,7 @@ theorem exists_twoGraphLift {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGro
   refine ⟨β, hβ, hββ, by rw [← map_mul, hββ, map_one], fun hin => hτo ?_, ?_⟩
   · exact graphTorus_mem_range_conj_of_descendAut hn3 χ hχs hχβ hin
   · obtain ⟨ε⟩ := nonempty_fixedSubgroup_descendAut_equiv hn3 χ hχs hχker hχβ
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv ε.symm hτfix
+    exact LieModel.of_mulEquiv ε.symm hτfix
 
 theorem exists_twoGraphCover6 {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGroup .F4 K)
     {X₀ : Subgroup (adjointGroup .F4 K)}

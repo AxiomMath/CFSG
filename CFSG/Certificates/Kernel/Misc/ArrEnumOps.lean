@@ -11,14 +11,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 variable {n w : ℕ} (hw : szOK n w = true)
 include hw
 
-theorem permB_pcomp {p q : ℕ} (hp : permB n w p = true) (hq : permB n w q = true) :
-    permB n w (pcomp n w (mask w) p q) = true :=
-  permB_of_pp ((pp_of_permB hw hp).mul (pp_of_permB hw hq))
-
-theorem permB_pinvS {p : ℕ} (hp : permB n w p = true) :
-    permB n w (pinvS n w (mask w) p) = true :=
-  permB_of_pp (pp_of_permB hw hp).inv
-
 theorem permB_ppow {p : ℕ} (hp : permB n w p = true) (e : ℕ) :
     permB n w (ppow n w (mask w) (pidn n w) p e) = true :=
   permB_of_pp (pp_ppow hw (pp_of_permB hw hp) e)
@@ -40,3 +32,17 @@ theorem permB_wordK {SC SIC : ℕ → ℕ} {j : ℕ} (hSp : ∀ h < j, permB n w
 end CFSG.KC.Misc.ArrEnum
 
 end
+
+namespace CertificateChecks.KernelTc.He
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KC.Misc.ArrEnum
+open scoped commutatorElement
+set_option maxRecDepth 400000
+
+public theorem perm_of {m n w g : Nat} {F : Nat → Nat} (hg : g = m)
+    (h : allN m (fun k => permB n w (F k)) = true) : ∀ k < g, permB n w (F k) = true := by
+  subst hg
+  exact allN_spec h
+
+end CertificateChecks.KernelTc.He

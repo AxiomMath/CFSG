@@ -127,7 +127,7 @@ theorem ggStdSubTwoTorusNormSmallR_spTwo_three (hK : Nat.card K = 2) :
   intro L' _ _ ψ hψ hker hperf A hA hAI _ h3 hα _ _ _ _ _ _
   exfalso
   have hZ := TableBSymp.center_spProj_eq_bot (K := K) (m := 3)
-  have hinj := mulAut_conj_injective hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨U₀, hU₀1, hU₀2, hU₀A⟩ := hα
   set X := TypeA.inducedSub ψ A with hX
   have hXe : IsElemAbelian 3 X := TypeA.isElemAbelian_inducedSub hψ hA

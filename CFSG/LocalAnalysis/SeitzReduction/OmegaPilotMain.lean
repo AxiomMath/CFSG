@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Kind
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR7iii
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem not_normal_neighbour_pairTorus_of_residualInput (hres : OmegaPlusResidua
         (centralizer (modelToG e (pairTorus (K := K) k) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (modelToG e (pairTorus (K := K) k) :
           Set G))))).Normal := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hf2 : 2 ≤ f := (LinearPilot.four_le_card_iff_two_le hKc).1 hq
   rcases Nat.even_or_odd f with hfe | hfo
   · by_cases habel : ∀ S : Sylow 2 G, (S : Subgroup G) ≤ centralizer ({t} : Set G) →

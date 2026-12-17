@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,14 +70,14 @@ theorem card_frattini_quotient_le {H : Type} [Group H] [Finite H] (hH : IsPGroup
 theorem card_mulAut_dvd_six {V : Type} [Group V] [Finite V] (hcomm : ∀ a b : V, a * b = b * a)
     (hpow : ∀ a : V, a ^ 2 = 1) {n : ℕ} (hcard : Nat.card V = 2 ^ n) (hn : n ≤ 2) :
     Nat.card (MulAut V) ∣ 6 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   interval_cases n <;> norm_num [Fin.prod_univ_succ]
 
 theorem card_mulAut_eq_168 {V : Type} [Group V] [Finite V] (hcomm : ∀ a b : V, a * b = b * a)
     (hpow : ∀ a : V, a ^ 2 = 1) (hcard : Nat.card V = 2 ^ 3) :
     Nat.card (MulAut V) = 168 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   norm_num [Fin.prod_univ_succ]
 

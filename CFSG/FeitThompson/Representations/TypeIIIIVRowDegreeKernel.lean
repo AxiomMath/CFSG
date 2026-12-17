@@ -21,6 +21,10 @@ public import Mathlib.GroupTheory.FixedPointFree
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,19 +44,15 @@ theorem le_normalizer_hallCoreIn (M : Subgroup G) :
 
 theorem le_normalizer_centralizer_hallCoreIn (M : Subgroup G) :
     M ≤ normalizer ((centralizer ((hallCoreIn M : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-  (le_normalizer_hallCoreIn M).trans (normalizer_le_normalizer_centralizer _)
-
-theorem derivedOf_eq_subgroupOf_commutator (M : Subgroup G) :
-    derivedOf M = (⁅M, M⁆ : Subgroup G).subgroupOf M :=
-  derivedOf_eq M ▸ commutator_eq_subgroupOf_commutator M
+  (le_normalizer_hallCoreIn M).trans (normalizer_le_centralizer_normalizer _)
 
 instance normal_derivedOf (M : Subgroup G) : (derivedOf M).Normal :=
-  derivedOf_eq_subgroupOf_commutator M ▸ normal_subgroupOf_commutator_self M
+  derivedOf_eq_subgroupOf M ▸ normal_commutator_subgroupOf M
 
 theorem coe_coe_mem_commutator (M : Subgroup G) (x : ↥(derivedOf M)) :
     ((x : ↥M) : G) ∈ (⁅M, M⁆ : Subgroup G) :=
   Subgroup.mem_subgroupOf.1 (show (x : ↥M) ∈ (⁅M, M⁆ : Subgroup G).subgroupOf M by
-    rw [← derivedOf_eq_subgroupOf_commutator]; exact x.2)
+    rw [← derivedOf_eq_subgroupOf]; exact x.2)
 
 theorem coe_coe_conjNormal_derivedOf (M : Subgroup G) (w : ↥M) (x : ↥(derivedOf M)) :
     (((MulAut.conjNormal (H := derivedOf M) w x : ↥(derivedOf M)) : ↥M) : G)
@@ -75,7 +75,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem natCard_derivedOf (M : Subgroup G) :
     Nat.card ↥(derivedOf M) = Nat.card ↥(⁅M, M⁆ : Subgroup G) := by
-  rw [derivedOf_eq_subgroupOf_commutator]
+  rw [derivedOf_eq_subgroupOf]
   exact Nat.card_eq_of_bijective _
     (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self M)).bijective
 
@@ -501,11 +501,11 @@ theorem hallCoreIn_le_commutator : hallCoreIn M ≤ (⁅M, M⁆ : Subgroup G) :=
   rw [hallCoreIn_eq]; exact hc.hallCore_le_commutator
 
 theorem subgroupOf_hallCoreIn_le_derivedOf : (hallCoreIn M).subgroupOf M ≤ derivedOf M := by
-  rw [derivedOf_eq_subgroupOf_commutator]
+  rw [derivedOf_eq_subgroupOf]
   exact Subgroup.comap_mono hc.hallCoreIn_le_commutator
 
 theorem subgroupOf_E_le_derivedOf : U.subgroupOf M ≤ derivedOf M := by
-  rw [derivedOf_eq_subgroupOf_commutator]
+  rw [derivedOf_eq_subgroupOf]
   exact Subgroup.comap_mono hc.le_commutator_E
 
 theorem normal_subgroupOf_hallCoreIn_derivedOf :
@@ -524,7 +524,7 @@ theorem isComplement'_subgroupOf_hallCoreIn_E_derivedOf :
   refine (isComplement'_of_sup_eq_top_of_inf_eq_bot ?_ ?_).symm
   · rw [← Subgroup.subgroupOf_sup hc.subgroupOf_hallCoreIn_le_derivedOf
       hc.subgroupOf_E_le_derivedOf, ← Subgroup.subgroupOf_sup (hallCoreIn_le M) hc.le_M_E,
-      hallCoreIn_eq, hc.sup_hallCore_E, ← derivedOf_eq_subgroupOf_commutator,
+      hallCoreIn_eq, hc.sup_hallCore_E, ← derivedOf_eq_subgroupOf,
       Subgroup.subgroupOf_self]
   · rw [show ((hallCoreIn M).subgroupOf M).subgroupOf (derivedOf M) ⊓
         (U.subgroupOf M).subgroupOf (derivedOf M)
@@ -604,16 +604,16 @@ theorem hallCore_subgroupOf_ne_bot : (hallCore ↥M : Subgroup ↥M) ≠ ⊥ := 
   hc.hallCore_ne_bot (by rw [h, Subgroup.map_bot])
 
 theorem sup_derivedOf_subgroupOf_W₁_eq_top : derivedOf M ⊔ W₁.subgroupOf M = ⊤ := by
-  rw [derivedOf_eq_subgroupOf_commutator]
+  rw [derivedOf_eq_subgroupOf]
   exact hc.isComplement'_subgroupOf_commutator_W₁.sup_eq_top
 
 theorem inf_derivedOf_subgroupOf_W₁_eq_bot : derivedOf M ⊓ W₁.subgroupOf M = ⊥ := by
-  rw [derivedOf_eq_subgroupOf_commutator]
+  rw [derivedOf_eq_subgroupOf]
   exact disjoint_iff.1 hc.isComplement'_subgroupOf_commutator_W₁.disjoint
 
 theorem coprime_natCard_subgroupOf_W₁_subgroupOf_E :
     (Nat.card ↥(W₁.subgroupOf M)).Coprime (Nat.card ↥(U.subgroupOf M)) := by
-  rw [natCard_subgroupOf_eq_of_le hc.le_M_W₁, natCard_subgroupOf_eq_of_le hc.le_M_E]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_E]
   exact hc.coprime_natCard_W₁_natCard_commutator.coprime_dvd_right
     (Subgroup.card_dvd_of_le hc.le_commutator_E)
 
@@ -653,7 +653,7 @@ theorem le_hallCore_subgroupOf_W₂ : W₂.subgroupOf M ≤ hallCore ↥M := by
 
 theorem sup_hallCore_subgroupOf_E_eq_derivedOf : hallCore ↥M ⊔ U.subgroupOf M = derivedOf M := by
   rw [← subgroupOf_hallCoreIn_self, ← Subgroup.subgroupOf_sup (hallCoreIn_le M) hc.le_M_E,
-    hallCoreIn_eq, hc.sup_hallCore_E, ← derivedOf_eq_subgroupOf_commutator]
+    hallCoreIn_eq, hc.sup_hallCore_E, ← derivedOf_eq_subgroupOf]
 
 theorem inf_hallCore_subgroupOf_E_eq_bot : hallCore ↥M ⊓ U.subgroupOf M = ⊥ := by
   rw [← subgroupOf_hallCoreIn_self, Subgroup.subgroupOf, Subgroup.subgroupOf,
@@ -685,7 +685,7 @@ theorem apply_one_eq_relIndex_of_core_clauses
   have := hHabel
   have := hallCore_normal (G := ↥M)
   have hqprime' : (Nat.card ↥(W₁.subgroupOf M)).Prime := by
-    rwa [natCard_subgroupOf_eq_of_le hc.le_M_W₁]
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁]
   have hdet : ∃ x : ↥(derivedOf M), (x : ↥M) ∈ (hallCore ↥M : Subgroup ↥M) ∧ θ x ≠ θ 1 := by
     obtain ⟨x, hx, hne⟩ := hθdet
     exact ⟨x, by rwa [← subgroupOf_hallCoreIn_self], hne⟩
@@ -733,21 +733,12 @@ theorem isMinimalAbelianCore_of_core_clauses
   sup_eq := hc.sup_hallCore_subgroupOf_E_eq_derivedOf
   inf_eq_bot := hc.inf_hallCore_subgroupOf_E_eq_bot
   le_normalizer := hc.le_normalizer_subgroupOf_E
-  prime_natCard := by rwa [natCard_subgroupOf_eq_of_le hc.le_M_W₁]
+  prime_natCard := by rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁]
   minimal := hmin
-
-omit [Finite G] hc in
-theorem isMulCommutative_subgroupOf_E_of_isMulCommutative (hU : IsMulCommutative ↥U) :
-    IsMulCommutative ↥(U.subgroupOf M) := by
-  refine ⟨⟨fun x y => ?_⟩⟩
-  have hx : ((x : ↥M) : G) ∈ U := Subgroup.mem_subgroupOf.1 x.2
-  have hy : ((y : ↥M) : G) ∈ U := Subgroup.mem_subgroupOf.1 y.2
-  have h := congrArg Subtype.val (hU.is_comm.comm (⟨_, hx⟩ : ↥U) ⟨_, hy⟩)
-  exact Subtype.ext (Subtype.ext (by push_cast; exact h))
 
 theorem isMulCommutative_subgroupOf_E_of_isTypeIII (hG : IsMinimalOddSimple G) (hM : IsCoatom M)
     (htype : IsTypeIII M) : IsMulCommutative ↥(U.subgroupOf M) :=
-  IsWitnessedPConfiguration.isMulCommutative_subgroupOf_E_of_isMulCommutative
+  isMulCommutative_subgroupOf_E_of_isMulCommutative
     (htype.clauses_of_isWitnessedPConfiguration_of_minimalSimple hG.simple hG.nonabelian hG.odd
       hG.solvable hM hc).2.2.1
 
@@ -907,7 +898,7 @@ theorem FPF_type_iii_iv_row_degree_and_kernel
   have h := hc.isPrimeCyclicTIHyp_subgroupOf hG.odd
   have hσ := hsetup.isometry
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   obtain ⟨hcIIToIV, hUne⟩ : IsPConfigurationIIToIV M U W₁ W₂ ∧ U ≠ ⊥ := by
     rcases htype with hT | hT
     · obtain ⟨t1, t2, -, -⟩ := hT.clauses_of_isWitnessedPConfiguration_of_minimalSimple

@@ -34,7 +34,6 @@ public import CFSG.Quasithin.H13.A6S13827a
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Red
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
-public import CFSG.Walter.J1
 public import Certificates.Kernel.J4Count.Prim
 
 public section

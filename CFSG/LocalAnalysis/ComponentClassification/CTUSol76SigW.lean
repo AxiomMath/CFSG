@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigFunctor
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -16,17 +19,17 @@ theorem le_iSup_inf_centralizer_of_isKleinFour {F X : Subgroup G} (hF : IsKleinF
     (hFX : F ≤ normalizer (X : Set G)) (hX : Nat.Coprime 2 (Nat.card X)) :
     X ≤ ⨆ (f : G) (_ : f ∈ F) (_ : f ≠ 1), X ⊓ centralizer ({f} : Set G) := by
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 1
-    Nat.prime_two F X (isElemAbelian_of_isKleinFour hF)
+    Nat.prime_two F X (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hF)
     (by rw [hF.card_four]; norm_num) hFX hX
   refine hgen.symm.le.trans (iSup₂_le fun S hS => ?_)
   obtain ⟨hSF, hScard⟩ := hS
   have : Nontrivial S := Finite.one_lt_card_iff_nontrivial.mp (by rw [hScard]; norm_num)
   obtain ⟨s, hs⟩ := exists_ne (1 : ↥S)
   have hs1 : (s : G) ≠ 1 := fun h => hs (Subtype.ext h)
-  have hs2 : orderOf (s : G) = 2 := orderOf_eq_two_of_isKleinFour hF (hSF s.2) hs1
+  have hs2 : orderOf (s : G) = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF (hSF s.2) hs1
   have hSz : zpowers (s : G) = S := Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr s.2)
     (by rw [hScard, Nat.card_zpowers, hs2, pow_one])
-  rw [← hSz, centralizer_zpowers_eq]
+  rw [← hSz, centralizer_zpowers']
   exact le_iSup₂_of_le (s : G) (hSF s.2) (le_iSup_of_le hs1 le_rfl)
 
 theorem wGroup_eq_of_cross_balance {B E F : Subgroup G}
@@ -63,7 +66,7 @@ theorem theta_eq_theta_zpowers_of_fixed_bound {V : Subgroup G} {b v : G}
       oddCoreIn (centralizer ({v} : Set G))) :
     theta V b = theta (zpowers v) b := by
   have hVc := comm_of_isKleinFour hV
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have hzv2 : IsPGroup 2 (zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv2, pow_one])
   have hVCV : V ≤ centralizer (V : Set G) := le_centralizer_of_le_of_comm le_rfl hVc
@@ -75,13 +78,13 @@ theorem theta_eq_theta_zpowers_of_fixed_bound {V : Subgroup G} {b v : G}
   have hzvθ : zpowers v ≤ normalizer (theta V b : Set G) := (zpowers_le.mpr hv).trans hVθ
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization 2
     Nat.prime_two (zpowers v) (theta V b) hzv2 hzvθ hcop
-  rw [centralizer_zpowers_eq] at hfac
+  rw [centralizer_zpowers'] at hfac
   refine le_antisymm ?_ ?_
   · rw [← hfac]
     refine sup_le ?_ ?_
     · exact le_sup_of_le_left (Subgroup.commutator_mono hθle le_rfl)
     · refine le_sup_of_le_right (le_inf (inf_le_left.trans hθle) ?_)
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact hfix
   · exact theta_mono (zpowers_le.mpr hv) (isPGroup_of_isKleinFour hV)
       (comm_of_isKleinFour hV) hVb
@@ -114,7 +117,7 @@ private theorem wGroup_le_wGroup_of_fixed_bounds {E F : Subgroup G}
         oddCoreIn (centralizer ({v} : Set G)) := hfix b hb hb1 v hv hv1
     have hstep : theta F b ⊓ centralizer ({v} : Set G) ≤ theta (zpowers b) v := by
       refine le_sup_of_le_right (le_inf hYOv ?_)
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact hYOb
     exact hstep.trans (theta_mono (zpowers_le.mpr hb) (isPGroup_of_isKleinFour hE)
       (comm_of_isKleinFour hE) hEFv)
@@ -151,23 +154,23 @@ theorem theta_inf_le_oddCoreIn_of_component_dichotomy {V : Subgroup G} {f v : G}
   set Cv := centralizer ({v} : Set G) with hCv
   have hV2 := isPGroup_of_isKleinFour hV
   have hVc := comm_of_isKleinFour hV
-  have hVe := isElemAbelian_of_isKleinFour hV
+  have hVe := GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV
   have hV1 : V ≠ ⊥ := fun h => by
     have := hV.card_four
     rw [h, Subgroup.card_bot] at this
     norm_num at this
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have hVv : V ≤ Cv := fun w hw => mem_centralizer_singleton_iff.mpr (hVc w hw v hv)
   have hfv : f ∈ Cv := mem_centralizer_singleton_iff.mpr
     ((mem_centralizer_singleton_iff.mp (hfV hv)).symm)
-  have hfe := isElemAbelian_zpowers (sq_eq_one_of_orderOf_eq_two hf2)
+  have hfe := Quasithin.isElemAbelian_zpowers151b (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hf2)
   have hf1 := zpowers_ne_bot_of_orderOf_eq_two hf2
   have hVOf : V ≤ normalizer (Of : Set G) := hfV.trans (le_normalizer_oddCoreIn _)
-  have hXOf : X ≤ Of := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Of V hVOf
+  have hXOf : X ≤ Of := commutator_le_of_normalized Of V hVOf
   have hB : Of ⊓ oddCoreIn (centralizer (V : Set G)) ⊓ Cv ≤ oddCoreIn Cv := by
     have h := inf_inf_le_oddCoreIn_of_component_dichotomy hv2 hf1 hfe (zpowers_le.mpr hfv)
       hV1 hVe hVv (hlocal v hv hv1)
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   have hzv2 : IsPGroup 2 (zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hv2, pow_one])
   have hzvV : zpowers v ≤ V := zpowers_le.mpr hv
@@ -180,7 +183,7 @@ theorem theta_inf_le_oddCoreIn_of_component_dichotomy {V : Subgroup G} {f v : G}
     intro y
     rw [hT, mem_inf, mem_inf, mem_normalizer_iff.mp (hVOf hw),
       mem_normalizer_iff.mp (le_normalizer_oddCoreIn _ (hVCV hw))]
-  have hVX : V ≤ normalizer (X : Set G) := le_normalizer_commutator hVOf
+  have hVX : V ≤ normalizer (X : Set G) := normalizer_commutator_of_normalizes hVOf
   have hVθ : V ≤ normalizer (theta V f : Set G) :=
     le_normalizer_theta (hfV.trans le_normalizer) le_normalizer (hVCV.trans le_normalizer)
   have hθ : ((theta V f : Subgroup G) : Set G) = (X : Set G) * (T : Set G) := by
@@ -192,7 +195,7 @@ theorem theta_inf_le_oddCoreIn_of_component_dichotomy {V : Subgroup G} {f v : G}
   have hfix := CFSG.SignalizerFunctor.Helpers.normalized_product_fixed_points 2 Nat.prime_two
     (zpowers v) (theta V f) X T hzv2 (hzvV.trans hVθ) (hzvV.trans hVX) (hzvV.trans hVT)
     le_sup_left le_sup_right hcop hθ.symm
-  rw [centralizer_zpowers_eq] at hfix
+  rw [centralizer_zpowers'] at hfix
   intro y hy
   have hy' : y ∈ (((theta V f) ⊓ Cv : Subgroup G) : Set G) := hy
   rw [← hfix] at hy'
@@ -216,7 +219,7 @@ theorem theta_inf_le_oddCoreIn_of_component_dichotomy {V : Subgroup G} {f v : G}
     ·
       have hZZ : ⁅⁅Z, V⁆, V⁆ = ⁅Z, V⁆ :=
         CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hV2 hZodd hVZ
-      have hZV : ⁅Z, V⁆ ≤ Z := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Z V hVZ
+      have hZV : ⁅Z, V⁆ ≤ Z := commutator_le_of_normalized Z V hVZ
       have hvf : v * f = f * v := mem_centralizer_singleton_iff.mp hfv |>.symm
       exact le_oddCoreIn_of_component_dichotomy hv2 hf2 hvf hVv
         (le_inf (hZV.trans (inf_le_left.trans hXOf)) (hZV.trans inf_le_right))
@@ -224,7 +227,7 @@ theorem theta_inf_le_oddCoreIn_of_component_dichotomy {V : Subgroup G} {f v : G}
     ·
       intro z hz
       have h1 := theta_inf_centralizer_le_of_component_dichotomy hV hf2 hfV hlocal
-        ⟨mem_sup_left hz.1.1, hz.2⟩
+        ⟨Subgroup.mem_sup_left hz.1.1, hz.2⟩
       exact hB ⟨h1, hz.1.2⟩
   exact hZO ⟨hx.1, hx.2⟩
 
@@ -242,7 +245,7 @@ theorem theta_inf_le_oddCoreIn_of_mem (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G)
         zpowers f ≤ coreActionKernel M ∨
           ⁅M, V⁆ ≤ oddCoreIn (centralizer ({w} : Set G)) := by
     intro w hw hw1 M hM
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hV hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1
     have hVw : V ≤ centralizer ({w} : Set G) := fun x hx =>
       mem_centralizer_singleton_iff.mpr (comm_of_isKleinFour hV x hx w hw)
     have hfw : f ∈ centralizer ({w} : Set G) := mem_centralizer_singleton_iff.mpr
@@ -276,7 +279,7 @@ theorem theta_le_wGroup_of_commute (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G) (hN
       (fun _ h => le_normalizer (hFV h))
   refine (le_iSup_inf_centralizer_of_isKleinFour hF hFθ hcop).trans ?_
   refine iSup₂_le fun f hf => iSup_le fun hf1 => ?_
-  have hf2 : orderOf f = 2 := orderOf_eq_two_of_isKleinFour hF hf hf1
+  have hf2 : orderOf f = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hf hf1
   have hfV : V ≤ centralizer ({f} : Set G) := fun w hw =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hFV hf)) w hw)
   have hef : f * e = e * f := (mem_centralizer_singleton_iff.mp (heF hf))
@@ -290,7 +293,7 @@ theorem wGroup_le_wGroup (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G) (hN : IsSolom
     (hFV : F ≤ centralizer (V : Set G)) (hEF : E ≤ centralizer (F : Set G)) :
     wGroup E V ≤ wGroup F V := by
   refine iSup₂_le fun e he => iSup_le fun he1 => ?_
-  have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE he he1
+  have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
   have heV : V ≤ centralizer ({e} : Set G) := fun w hw =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hEV he)) w hw)
   have heF : F ≤ centralizer ({e} : Set G) := fun f hf =>
@@ -304,7 +307,7 @@ theorem wGroup_eq_wGroup_zpowers (h32 : Lemma32FullFor 𝒜) (hG : 𝒜 G) (hN :
     wGroup E V = wGroup E (zpowers v) := by
   refine le_antisymm (iSup₂_le fun e he => iSup_le fun he1 => ?_)
     (iSup₂_le fun e he => iSup_le fun he1 => ?_)
-  · have he2 : orderOf e = 2 := orderOf_eq_two_of_isKleinFour hE he he1
+  · have he2 : orderOf e = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE he he1
     have heV : V ≤ centralizer ({e} : Set G) := fun w hw =>
       mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hEV he)) w hw)
     exact (theta_le_theta_zpowers h32 hG hN hK hK' hne hV hVK' (hEK he) he2 heV

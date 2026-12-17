@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS35KFisB
 public import CFSG.LargeExtraspecial.S12InspFamESpOut
 public import CFSG.RankThree.SubgroupLists.SymplecticFischerSp
 public import CFSG.RankThree.SubgroupLists.SymplecticFischerRefl
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,10 +26,6 @@ theorem forall_inner_of_card_outer_eq_one {X : Type*} [Group X] (h : Nat.card (O
   obtain ⟨g, hg⟩ := (htop ▸ mem_top α : α ∈ inner X)
   exact ⟨g, hg.symm⟩
 
-theorem isPerfect_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : Group.IsPerfect X :=
-  ⟨commutator_eq_top_of_simple hna⟩
-
 end AS35K
 
 namespace Setting
@@ -45,7 +43,7 @@ theorem false_of_case2_zGen (hs : IsSimpleGroup T.zGen) (hC : centralizer (T.zGe
   have hna := T.exists_mul_ne_mul_zGen hC
   rcases Nat.lt_or_ge m 3 with hm3 | hm3
   · obtain rfl : m = 2 := by omega
-    have : Group.IsPerfect T.zGen := AS35K.isPerfect_of_simple hna
+    have : Group.IsPerfect T.zGen := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hna
     exact CFSG.RankThree.SubgroupLists.SpFischer.not_isPerfect_sp4 halt hnd
       (Group.IsPerfect.ofSurjective (f := φ.toMonoidHom) φ.surjective)
   · have hout : Nat.card (Outer T.zGen) = 1 := by
@@ -78,7 +76,7 @@ theorem unitaryModel_of_case5_five (hs : IsSimpleGroup T.zGen)
   have hf : IsF3Form f := ⟨hsymm, hnd⟩
   obtain ⟨ψ, hψ⟩ := (fischerCentralQuotientModel_iff _).1 hmodel
   have hna := T.exists_mul_ne_mul_zGen hC
-  have : Group.IsPerfect T.zGen := AS35K.isPerfect_of_simple hna
+  have : Group.IsPerfect T.zGen := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hna
   have hperf : Group.IsPerfect (R3 f) :=
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
   have h45 : 45 ≤ Nat.card (D3 f) :=

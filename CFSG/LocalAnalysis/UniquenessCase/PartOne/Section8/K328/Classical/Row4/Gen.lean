@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
 import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,11 +33,6 @@ private def k328r4g_J : Subgroup (GL (Fin 6) (ZMod 2)) :=
   Subgroup.centralizer {k328r4g_z} ⊔ Subgroup.centralizer {k328r4g_t} ⊔
     Subgroup.centralizer {k328r4g_z * k328r4g_t} ⊔
     Subgroup.centralizer {k328r4g_z * k328r4g_t ^ 2}
-
-private theorem k328r4g_comm_mem {G : Type*} [Group G] {J : Subgroup G} {a b : G} (ha : a ∈ J)
-    (hb : b ∈ J) : ⁅a, b⁆ ∈ J := by
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem ha hb) (J.inv_mem ha)) (J.inv_mem hb)
 
 private theorem k328r4g_mem_z {x : GL (Fin 6) (ZMod 2)} (h : k328r4g_z * x = x * k328r4g_z) :
     x ∈ k328r4g_J :=
@@ -75,7 +73,7 @@ private theorem k328r4g_T12 : k328r4g_T 1 2 ∈ k328r4g_J := by
       ⁅k328r4g_T 1 0, ⁅⁅k328r4g_T 0 2 * k328r4g_T 1 3, k328r4g_T 2 3⁆, k328r4g_T 3 2⁆⁆ := by
     decide +kernel
   rw [e]
-  exact k328r4g_comm_mem h10 (k328r4g_comm_mem (k328r4g_comm_mem h h23) h32)
+  exact commutatorElement_mem h10 (commutatorElement_mem (commutatorElement_mem h h23) h32)
 
 private theorem k328r4g_T34 : k328r4g_T 3 4 ∈ k328r4g_J := by
   obtain ⟨-, -, -, h32, h45, h54⟩ := k328r4g_inblock
@@ -84,7 +82,7 @@ private theorem k328r4g_T34 : k328r4g_T 3 4 ∈ k328r4g_J := by
       ⁅k328r4g_T 3 2, ⁅⁅k328r4g_T 2 4 * k328r4g_T 3 5, k328r4g_T 4 5⁆, k328r4g_T 5 4⁆⁆ := by
     decide +kernel
   rw [e]
-  exact k328r4g_comm_mem h32 (k328r4g_comm_mem (k328r4g_comm_mem h h45) h54)
+  exact commutatorElement_mem h32 (commutatorElement_mem (commutatorElement_mem h h45) h54)
 
 private theorem k328r4g_T50 : k328r4g_T 5 0 ∈ k328r4g_J := by
   obtain ⟨h01, h10, -, -, -, h54⟩ := k328r4g_inblock
@@ -93,7 +91,7 @@ private theorem k328r4g_T50 : k328r4g_T 5 0 ∈ k328r4g_J := by
       ⁅k328r4g_T 5 4, ⁅⁅k328r4g_T 4 0 * k328r4g_T 5 1, k328r4g_T 0 1⁆, k328r4g_T 1 0⁆⁆ := by
     decide +kernel
   rw [e]
-  exact k328r4g_comm_mem h54 (k328r4g_comm_mem (k328r4g_comm_mem h h01) h10)
+  exact commutatorElement_mem h54 (commutatorElement_mem (commutatorElement_mem h h01) h10)
 
 private theorem k328r4g_det (A : GL (Fin 6) (ZMod 2)) :
     (A : Matrix (Fin 6) (Fin 6) (ZMod 2)).det = 1 := by
@@ -140,19 +138,6 @@ private theorem k328r4g_gen_two : k328r4g_J = ⊤ := by
   · exact h45
   · exact k328r4g_T50
 
-private theorem k328r4g_map_blockDiag3 {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) (A B C : Matrix (Fin 2) (Fin 2) (ZMod 2)) :
-    ι.mapMatrix (blockDiag3 (ZMod 2) 6 A B C) =
-      blockDiag3 F 6 (ι.mapMatrix A) (ι.mapMatrix B) (ι.mapMatrix C) := by
-  ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, blockDiag3, Matrix.of_apply]
-  split_ifs <;> simp [Matrix.one_apply]
-
-private theorem k328r4g_map_rho {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) : ι.mapMatrix (rhoOmega (ZMod 2)) = rhoOmega F := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rhoOmega]
-
 private theorem k328r4g_map_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (z₀ : GL (Fin 6) F)
     (hz : (z₀ : Matrix (Fin 6) (Fin 6) F) =
@@ -161,7 +146,7 @@ private theorem k328r4g_map_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [hz]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 6 k328r4g_M k328r4g_M k328r4g_M) = _
-  rw [k328r4g_map_blockDiag3, k328r4g_map_rho]
+  rw [k328r4c_map_blockDiag3, k328r4c_map_rho]
 
 private theorem k328r4g_map_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (t₀ : GL (Fin 6) F)
@@ -171,22 +156,7 @@ private theorem k328r4g_map_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [ht]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 6 k328r4g_M (k328r4g_M ^ 2) 1) = _
-  rw [k328r4g_map_blockDiag3, map_pow, map_one, k328r4g_map_rho]
-
-private theorem k328r4g_map_symm {F : Type} [Field F] (e : ZMod 2 ≃+* F) (g : GL (Fin 6) F) :
-    Matrix.GeneralLinearGroup.map e.toRingHom
-      (Matrix.GeneralLinearGroup.map e.symm.toRingHom g) = g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  rw [Matrix.GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.map_apply]
-  exact e.apply_symm_apply _
-
-private theorem k328r4g_map_cent {G G' : Type*} [Group G] [Group G'] (φ : G →* G') (s : G)
-    (s' : G') (hs : φ s = s') :
-    (Subgroup.centralizer {s}).map φ ≤ Subgroup.centralizer {s'} := by
-  rintro _ ⟨x, hx, rfl⟩
-  have hxc : Commute x s := Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [← hs]
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (hxc.map φ)
+  rw [k328r4c_map_blockDiag3, map_pow, map_one, k328r4c_map_rho]
 
 theorem row4_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ t₀ : GL (Fin 6) F)
@@ -200,7 +170,7 @@ theorem row4_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
   let e : ZMod 2 ≃+* F := ZMod.ringEquivOfPrime F Nat.prime_two hF
   let φ : GL (Fin 6) (ZMod 2) →* GL (Fin 6) F := Matrix.GeneralLinearGroup.map e.toRingHom
   let ψ : GL (Fin 6) F →* GL (Fin 6) (ZMod 2) := Matrix.GeneralLinearGroup.map e.symm.toRingHom
-  have hφψ : ∀ g, φ (ψ g) = g := k328r4g_map_symm e
+  have hφψ : ∀ g, φ (ψ g) = g := k328r4c_map_symm e
   have hφz : φ k328r4g_z = z₀ := k328r4g_map_z e.toRingHom z₀ hz
   have hφt : φ k328r4g_t = t₀ := k328r4g_map_t e.toRingHom t₀ ht
   have hle : k328r4g_J.map φ ≤ Subgroup.centralizer {z₀} ⊔ Subgroup.centralizer {t₀} ⊔

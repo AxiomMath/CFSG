@@ -6,6 +6,8 @@ public import Certificates.Kernel.HS589207.MRecB
 public import Certificates.Kernel.Misc.Perm.HS100.BaseGlue
 public import CFSG.Certificates.Kernel.DcHSOutKSound
 public import CFSG.Certificates.Kernel.DcKSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
 
 set_option maxRecDepth 100000
 
@@ -16,9 +18,6 @@ namespace CFSG.KD.HS589207.Tabs
 open CFSG.KC.DcHSOutK CFSG.KC.E64F CFSG.KC.Enum CFSG.Quasithin.H13.LocDbl.HSLoc
   CFSG.Quasithin.H13.LocDbl.DcNative CFSG.Quasithin.H13.LocDbl.DcRank
   CertificateChecks.KernelMisc.HS100
-
-theorem eqF_spec {f g : Nat → Nat} (h : eqF f g = true) : ∀ q < 100, f q = g q :=
-  fun q hq => Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h q hq)
 
 theorem ltF_spec {f : Nat → Nat} (h : ltF f = true) : ∀ q < 100, f q < 100 := fun q hq => by
   have := CFSG.KS.allN_spec h q hq
@@ -32,10 +31,6 @@ theorem good_unpack {X : Nat} (h : ltF (h7 X) = true) :
     Good 100 (CFSG.KS.Raw.unpack 100 7 X) (h7 X) := by
   refine ⟨by simp [CFSG.KS.Raw.unpack], fun p hp => ⟨?_, ltF_spec h p hp⟩⟩
   simp [CFSG.KS.Raw.unpack, Array.getD_eq_getD_getElem?, hp, h7]
-
-theorem getD_toArray_map (f : Nat → Nat) {N k : Nat} (hk : k < N) :
-    ((List.range N).map f).toArray.getD k 0 = f k := by
-  simp [Array.getD_eq_getD_getElem?, hk]
 
 theorem gens' : (∀ l < 4, ltF (A l) = true) ∧ ltF uF = true ∧
     (∀ q < 100, A 0 (A 2 q) = q) ∧ (∀ q < 100, A 2 (A 0 q) = q) ∧
@@ -175,7 +170,7 @@ theorem good_mElems : ∀ k < 11520, Good 100 (mElems.getD k #[]) (mF k) := by
     rw [← row_getD 0 hq, h]
     simp [B100, List.getD_eq_getElem?_getD, hq]
   · obtain ⟨hp, hl, hr⟩ := (elemK_row (mElemK k hk)).2 (by omega)
-    rw [getD_toArray_map _ hk, getD_toArray_map _ hk]
+    rw [getD_range_map _ hk, getD_range_map _ hk]
     refine ⟨hp, hl, fun q hq => ?_⟩
     rw [← row_getD k hq, ← row_getD _ hq, hr]
     have hlen : q < (EM.row (EM.par k)).length := by simp [EM, CFSG.KC.DcK.recK, hq]

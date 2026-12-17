@@ -381,3 +381,16 @@ end Types
       IsOfTypeM23 M L H B D T
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.P31Sec
+open scoped Pointwise
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G]
+
+public theorem oThreePrimeResidual_le (X : Subgroup G) : oThreePrimeResidual X ≤ X :=
+  (Subgroup.closure_le _).2 fun _ hx => hx.1
+
+end CFSG.Quasithin.H13.P31Sec

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 public import CFSG.Quasithin.H13.NQBlockOriginalOvergroup
 public import CFSG.Quasithin.H13.NQBlockSourceModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,30 +17,6 @@ open scoped commutatorElement
 section Frattini
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem exists_map_conj_eq_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B B' N : Subgroup G}
-    (hB : CFSG.ABGLocalTools.IsSylowOf p B N) (hB' : CFSG.ABGLocalTools.IsSylowOf p B' N) :
-    ∃ n ∈ N, B' = B.map (MulAut.conj n).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hB
-  obtain ⟨Q', rfl⟩ := hB'
-  obtain ⟨n, hn⟩ := MulAction.exists_smul_eq N Q Q'
-  refine ⟨n, n.2, ?_⟩
-  rw [← hn]
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    rw [Sylow.coe_subgroup_smul] at hy
-    obtain ⟨z, hz, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists _ _ _).mp hy
-    refine ⟨(z : G), ⟨_, hz, rfl⟩, ?_⟩
-    change (n : G) * (z : G) * (n : G)⁻¹ = ((MulAut.conj n • z : N) : G)
-    rw [MulAut.smul_def, MulAut.conj_apply]
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  · rintro _ ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    refine ⟨MulAut.conj n • y, ?_, ?_⟩
-    · rw [Sylow.coe_subgroup_smul]
-      exact Subgroup.smul_mem_pointwise_smul _ _ _ hy
-    · change ((MulAut.conj n • y : N) : G) = (n : G) * (y : G) * (n : G)⁻¹
-      rw [MulAut.smul_def, MulAut.conj_apply]
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
 
 theorem le_sup_normalizer_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B N K : Subgroup G}
     (hB : CFSG.ABGLocalTools.IsSylowOf p B N) (hK : K ≤ normalizer (N : Set G)) :
@@ -51,7 +30,7 @@ theorem le_sup_normalizer_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B N K : Subgro
     refine CFSG.ABGLocalTools.isSylowOf_of_card hle ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hB.card_eq
-  obtain ⟨n, hn, hnk⟩ := exists_map_conj_eq_of_isSylowOf' hB hB'
+  obtain ⟨n, hn, hnk⟩ := SteinbergBS.isSylowOf_exists_map_conj hB hB'
   have hm : n⁻¹ * k ∈ normalizer (B : Set G) := by
     rw [mem_normalizer_iff]
     have key : ∀ b, b ∈ B ↔ k * b * k⁻¹ ∈ B.map (MulAut.conj n).toMonoidHom := by
@@ -80,43 +59,18 @@ theorem le_sup_normalizer_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B N K : Subgro
       group
   have e : k = n * (n⁻¹ * k) := by group
   rw [e]
-  exact Subgroup.mul_mem _ (mem_sup_left hn) (mem_sup_right hm)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right hm)
 
 end Frattini
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_commutator_of_normalizer {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) {x : G}
-    (hx : x ∈ ⁅A, B⁆) : g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    change g * ⁅a, b⁆ * g⁻¹ ∈ ⁅A, B⁆
-    have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ((mem_normalizer_iff.mp hA a).mp ha)
-      ((mem_normalizer_iff.mp hB b).mp hb)
-  exact hle hx
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem (fun _ hx => conj_mem_commutator_of_normalizer hA hB hx)
-    fun x hx => by
-      have := conj_mem_commutator_of_normalizer (inv_mem hA) (inv_mem hB) hx
-      rwa [inv_inv] at this
 
 theorem le_normalizer_nqHigherThompson (R : Subgroup G) (j : ℕ) :
     R ≤ normalizer (nqHigherThompson R j : Set G) := by
   have hc : (CFSG.higherElemThompson ↥R j).Characteristic :=
     CFSG.Quasithin.SteinbergBK.higherElemThompson_characteristic j
   exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 omit [Finite G] in
 theorem map_le_nqHigherThompson {R : Subgroup G} {j : ℕ} {A : Subgroup ↥R}
@@ -160,7 +114,7 @@ theorem normalizer_le_normalizer_nqHigherThompson {R P : Subgroup G} {j : ℕ}
       exact map_le_nqHigherThompson hBmem
     exact hle hx
   intro g hg
-  exact mem_normalizer_of_conj_mem (hfwd g hg) fun x hx => by
+  exact mem_normalizer_of_both (hfwd g hg) fun x hx => by
     have := hfwd g⁻¹ (inv_mem hg) x hx
     rwa [inv_inv] at this
 
@@ -228,7 +182,7 @@ theorem controlledThompsonSourceCommutator_holds :
     exact (mem_normalizer_iff.mp (hKW hk) _).mp (W.inv_mem hw)
   have hVT : V ≤ T := (hVW.trans hWR).trans hRT
   have hNV : ∀ g, g ∈ normalizer (W : Set G) → g ∈ normalizer (K : Set G) →
-      g ∈ normalizer (V : Set G) := fun g hgW hgK => mem_normalizer_commutator hgW hgK
+      g ∈ normalizer (V : Set G) := fun g hgW hgK => mem_normalizer_commutator_of_mem hgW hgK
   have hYV : Y ≤ normalizer (V : Set G) := fun y hy => hNV y (hSW (le_sup_left (a := Y) hy))
     (hYK hy)
   have hRV : R ≤ normalizer (V : Set G) := fun r hr => hNV r (hSW (le_sup_right (a := Y) hr))
@@ -297,8 +251,8 @@ theorem controlledThompsonSourceCommutator_holds :
   set J := nqHigherThompson R j with hJdef
   set CV := centralizer (V : Set G) with hCVdef
   have hRCV : R ≤ normalizer (CV : Set G) := fun r hr g =>
-    ⟨fun hg => conj_mem_centralizer_of_normalizer (hRV hr) hg, fun hg => by
-      have := conj_mem_centralizer_of_normalizer (inv_mem (hRV hr)) hg
+    ⟨fun hg => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hRV hr) hg, fun hg => by
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (inv_mem (hRV hr)) hg
       rwa [show r⁻¹ * (r * g * r⁻¹) * r⁻¹⁻¹ = g by group] at this⟩
   let X : Subgroup G :=
     { carrier := {a | a ∈ normalizer (CV : Set G) ∧ ∀ y ∈ Y, ⁅y, a⁆ ∈ CV}
@@ -337,7 +291,7 @@ theorem controlledThompsonSourceCommutator_holds :
   have hDS : D ≤ S := sup_le (hJR.trans le_sup_right) inf_le_left
   have hCnorm : ∀ g ∈ S, ∀ c ∈ C, g * c * g⁻¹ ∈ C := fun g hg c hc =>
     mem_inf.mpr ⟨S.mul_mem (S.mul_mem hg (mem_inf.mp hc).1) (S.inv_mem hg),
-      conj_mem_centralizer_of_normalizer (hSV hg) (mem_inf.mp hc).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSV hg) (mem_inf.mp hc).2⟩
   have hDfwd : ∀ g ∈ S, ∀ d ∈ D, g * d * g⁻¹ ∈ D := by
     intro g hg d hd
     have hle : S ≤ normalizer (D : Set G) := by
@@ -351,30 +305,30 @@ theorem controlledThompsonSourceCommutator_holds :
                 rw [commutatorElement_def]
                 group
               rw [e]
-              refine D.mul_mem (mem_sup_right (mem_inf.mpr ⟨?_, (hJX ha).2 y' hy'⟩))
-                (mem_sup_left ha)
+              refine D.mul_mem (Subgroup.mem_sup_right (mem_inf.mpr ⟨?_, (hJX ha).2 y' hy'⟩))
+                (Subgroup.mem_sup_left ha)
               rw [commutatorElement_def]
               have haS : a ∈ S := le_sup_right (a := Y) (hJR ha)
               have hy'S : y' ∈ S := le_sup_left (a := Y) hy'
               exact S.mul_mem (S.mul_mem (S.mul_mem hy'S haS) (S.inv_mem hy'S)) (S.inv_mem haS)
-            · exact mem_sup_right (hCnorm y' (le_sup_left (a := Y) hy') c hc)
+            · exact Subgroup.mem_sup_right (hCnorm y' (le_sup_left (a := Y) hy') c hc)
           exact hle' hd'
-        exact mem_normalizer_of_conj_mem (hfy y hy) fun d' hd' => by
+        exact mem_normalizer_of_both (hfy y hy) fun d' hd' => by
           have := hfy y⁻¹ (inv_mem hy) d' hd'
           rwa [inv_inv] at this
       · have hfr : ∀ r' ∈ R, ∀ d' ∈ D, r' * d' * r'⁻¹ ∈ D := by
           intro r' hr' d' hd'
           have hle' : D ≤ D.comap (MulAut.conj r').toMonoidHom :=
-            sup_le (fun a ha => mem_sup_left
+            sup_le (fun a ha => Subgroup.mem_sup_left
                 ((mem_normalizer_iff.mp (le_normalizer_nqHigherThompson R j hr') a).mp ha))
-              (fun c hc => mem_sup_right (hCnorm r' (le_sup_right (a := Y) hr') c hc))
+              (fun c hc => Subgroup.mem_sup_right (hCnorm r' (le_sup_right (a := Y) hr') c hc))
           exact hle' hd'
-        exact mem_normalizer_of_conj_mem (hfr r hr) fun d' hd' => by
+        exact mem_normalizer_of_both (hfr r hr) fun d' hd' => by
           have := hfr r⁻¹ (inv_mem hr) d' hd'
           rwa [inv_inv] at this
     exact (mem_normalizer_iff.mp (hle hg) d).mp hd
   have hSD : S ≤ normalizer (D : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem (hDfwd g hg) fun d hd => by
+    mem_normalizer_of_both (hDfwd g hg) fun d hd => by
       have := hDfwd g⁻¹ (inv_mem hg) d hd
       rwa [inv_inv] at this
   have hP : CFSG.ABGLocalTools.IsSylowOf 2 (R ⊓ D) D :=

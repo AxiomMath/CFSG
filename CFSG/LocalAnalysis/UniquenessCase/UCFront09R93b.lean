@@ -38,7 +38,7 @@ theorem exists_conj_eq_inv_of_sylow (hE9 : ¬ HasE9 Q) (hO : CFSG.pPrimeCore 3 Q
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
           (MonoidHom.not_dvd_card_ker_transferSylow P hP))
     exact P.isPGroup.of_injective _ ((MonoidHom.ker_eq_bot_iff _).mp hker)
-  · obtain ⟨g, hgN, hgC⟩ := IsConcreteLE.not_le_iff_exists.mp hP
+  · obtain ⟨g, hgN, hgC⟩ := not_le_iff_exists_mem_notMem.mp hP
     exact ⟨g, CFSG.Quasithin.F918V3E2.inv_of_mem_normalizer_not_mem_centralizer P
       (P.ne_bot_of_dvd_card (three_dvd_card_of_not_isPGroup hO hnp))
       (isCyclic_of_isPGroup_three hE9 P.isPGroup) hgN hgC⟩

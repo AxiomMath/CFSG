@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF2
 import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -63,14 +64,6 @@ theorem sl2_lang_general (φ : F ≃+* F) (hφ3 : φ ^ 3 = 1) (hφ1 : φ ≠ 1)
     rw [hDσ, ← mul_assoc, hAB]
   exact eq_mul_inv_of_mul_eq key
 
-omit [Finite F] in
-theorem sl2_map_map (f g : F ≃+* F) (M : Matrix.SpecialLinearGroup (Fin 2) F) :
-    Matrix.SpecialLinearGroup.map f.toRingHom (Matrix.SpecialLinearGroup.map g.toRingHom M) =
-      Matrix.SpecialLinearGroup.map (f * g).toRingHom M := by
-  apply Subtype.ext
-  ext i j
-  rfl
-
 end Plain
 
 section Model
@@ -92,15 +85,6 @@ theorem tauPow_apply_B (hAB : TrialityABFacts σ) (e : ℕ) {b : C0 σ} (hb : b 
   | zero => simp
   | succ e ih =>
     rw [pow_succ', MulAut.mul_apply, ih, hAB.tau_B b hb]
-
-omit [Finite X] in
-theorem conj_mul_pow_three (g : C0 σ) (φ : MulAut (C0 σ)) (hφ : φ ^ 3 = 1) :
-    (MulAut.conj g * φ) ^ 3 = MulAut.conj (g * φ g * φ (φ g)) := by
-  refine MulEquiv.ext fun k => ?_
-  have h3 : ∀ x : C0 σ, φ (φ (φ x)) = x := fun x => by
-    have := congrArg (fun ψ : MulAut (C0 σ) => ψ x) hφ
-    simpa [pow_succ, MulAut.mul_apply] using this
-  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, h3]
 
 theorem outer_commute_B_comm (hAB : TrialityABFacts σ) (n : ℕ) (hn : 1 ≤ n)
     (hX : Nat.card X = (2 ^ n) ^ 3) (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) {b : C0 σ}
@@ -229,7 +213,7 @@ theorem sl2A_tauPow (hAB : TrialityABFacts σ) {ι : Asub σ ≃* Matrix.Special
       show (tauAut σ ^ (e + 1)) b = tauAut σ ((tauAut σ ^ e) b)
       rw [pow_succ', MulAut.mul_apply]
     rw [h2, h1, ih]
-    refine (sl2_map_map σ (σ ^ e) _).trans ?_
+    refine (sl_map_map σ (σ ^ e) _).trans ?_
     rw [pow_succ']
 
 theorem exists_lang_Asub (hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
@@ -238,7 +222,7 @@ theorem exists_lang_Asub (hAB : TrialityABFacts σ) (n : ℕ) (hn : 2 ≤ n)
     (hN : a * (tauAut σ ^ e) a * (tauAut σ ^ e) ((tauAut σ ^ e) a) = 1) :
     ∃ h ∈ Asub σ, a = h * ((tauAut σ ^ e) h)⁻¹ := by
   obtain ⟨ι, hι⟩ := hAB.sl2A
-  have hσ3 := sigma_pow_three σ n hX hσ
+  have hσ3 := nf1_sigma_pow_three σ n hX hσ
   have hσ1 : σ ≠ 1 := nf1_sigma_ne_one σ n (by omega) hX hσ
   have hφ3 : (σ ^ e) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hσ3, one_pow]
   have hφ1 : σ ^ e ≠ 1 := by

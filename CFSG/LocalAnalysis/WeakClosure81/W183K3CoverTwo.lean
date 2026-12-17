@@ -115,7 +115,7 @@ theorem br3CoverTwo_holds : Br3CoverTwo := by
   classical
   have : Finite (LGL 2 V) := w183_finite_lgl
   obtain ⟨A, hA⟩ := hne
-  have h4 : 4 ≤ Nat.card ↥A := w183k3m2_four_le_card_of_two_le_mRank (hall A hA)
+  have h4 : 4 ≤ Nat.card ↥A := w183_master2_four_le_card_of_two_le_mRank (hall A hA)
   have hAY : A ≤ Y := hc.h131.le_G A hA
   have hel : IsElemAbelian 2 A := hc.h131.isElemAb A hA
   have hqA : CFSG.Quasithin.G11.commSpace A

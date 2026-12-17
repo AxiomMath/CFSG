@@ -1,11 +1,11 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.SixData
-public import CFSG.Sporadic.HNOddCore.SCheck
-public import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNOddCore.SixData
-public meta import CFSG.Sporadic.HNOddCore.SCheck
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
+public import CFSG.Sporadic.HNOddCore.SCheckInputs
+public meta import CFSG.Sporadic.HNOddCore.SCheckInputs
+public import Certificates.Certificate2104
+public meta import Certificates.Certificate2104
 
 public section
 

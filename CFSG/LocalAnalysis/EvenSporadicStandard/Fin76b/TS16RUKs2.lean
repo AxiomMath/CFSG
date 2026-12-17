@@ -77,7 +77,7 @@ theorem ks_inv7_sylow {u : Equiv.Perm (Fin 820)} (hu : u ∈ U43ExtStar) (hu2 : 
   obtain ⟨j, hj, ⟨c, hcP, huc⟩, g, hg, hug⟩ := involution_data (U43ExtStar_le_R hu) hu2 hu1
   have hjk : repCoset[j]! = 7 :=
     inCos_unique (repCoset_lt hj) (by norm_num) (inCos_iff.2 ⟨g, hg, hug⟩) hu7
-  have hj4 : j = 4 := repCoset_eq_seven j hj hjk
+  have hj4 : j = 4 := repCoset_seven j hj hjk
   subst hj4
   have hcKs : c ∈ U43ExtStar := P_le_U43ExtStar hcP
   set R' : Subgroup (Equiv.Perm (Fin 820)) := R.map (MulAut.conj c⁻¹).toMonoidHom with hR'

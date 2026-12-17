@@ -76,7 +76,7 @@ theorem fixC_dW {W : List Nat} (hW : ∀ c ∈ W, c < 26) :
   unfold fxDW ctP
   rw [hn, Nat.testBit_and]
   by_cases hx : x < 306936
-  · rw [ptsM_bit hx, Bool.and_true, testBit_wkC vn _ _ (by omega)]
+  · rw [CFSG.KS.Fi24Kit.ptsM_testBit hx, Bool.and_true, testBit_wkC vn _ _ (by omega)]
     refine Bool.eq_iff_iff.2 ?_
     rw [testBit_fixC vn, fixT_iff, cP_dW_iff hW]
     have hl : ∀ c ∈ invC W, c ≤ 26 := fun c hc => by

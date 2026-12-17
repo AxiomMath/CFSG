@@ -158,3 +158,34 @@ theorem centralizer_eq_comap_unitaryCentralizer (x : gramSU h (idGram K n)) :
     exact Subgroup.mem_centralizer_singleton_iff.mpr (toLinU_injective h1)
 
 end CFSG.RankThree.PartOne.KCUnitaryModel
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2
+open Polynomial
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.RankThree.PartOne.KCUnitaryModel
+open CFSG.RankThree.PartOne.KCUnitary
+open CFSG.RankThree.PartOne
+variable {ℓ : ℕ} {f : ℕ} {K : Type} [Field K]
+
+public theorem primaryData_toLin' {n : ℕ} (h : UnitaryFieldData ℓ f K) {P : GL (Fin n) K}
+    (hP : P ∈ primeFormUnitary h (idGram K n)) {c : Kˣ} {p : ℕ} (hp : p.Prime) (hpℓ : p ≠ ℓ)
+    (hap : P ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
+    UnitaryPrimaryData h.bar (idForm h n) (Matrix.GeneralLinearGroup.toLin P) := by
+  have : CharP K ℓ := h.charP
+  have hpK : (p : K) ≠ 0 := by
+    intro h0
+    have := (CharP.cast_eq_zero_iff K ℓ p).mp h0
+    exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp).mp this).symm
+  have hsq := squarefree_minpoly_toLin_of_pow_scalar hpK hap
+  have hX : ((Matrix.GeneralLinearGroup.toLin P : LinearMap.GeneralLinearGroup K (Fin n → K)) :
+      Module.End K (Fin n → K)) = Matrix.toLin' (P : Matrix (Fin n) (Fin n) K) :=
+    (Matrix.toLin'_apply' _).symm
+  refine ⟨h.bar_bar, idForm_isSymm h n, idForm_separatingLeft h n,
+    (toLin_mem_sesqUnitaryGroup_iff P).mpr hP, ?_⟩
+  rw [hX]
+  exact hsq
+
+end CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2

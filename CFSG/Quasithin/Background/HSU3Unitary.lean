@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.HSU3Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -277,14 +279,6 @@ theorem exists_center (hK : Nat.card K = (2 ^ n) ^ 2) {A : Matrix (Fin 3) (Fin 3
   exact eq_smul_of_isotropic hK hv₀ (herm_commV_commV hA h2 v₀ v₀)
     (herm_commV_commV hA h2 v v) (herm_commV_commV hA h2 v₀ v)
 
-omit [Finite K] in
-theorem eq_one_of_mul_self_eq_one {μ : K} (h : μ * μ = 1) : μ = 1 := by
-  have : (μ + 1) * (μ + 1) = 0 := by
-    linear_combination h + (μ + 1) * CharTwo.two_eq_zero (R := K)
-  have h0 : μ + 1 = 0 := mul_self_eq_zero.mp this
-  rw [← CharTwo.sub_eq_add, sub_eq_zero] at h0
-  exact h0
-
 theorem exists_gram_scalar (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {A : GL (Fin 3) K}
     (hnorm : ∀ l ∈ StatedSU 3 (2 ^ n) K, A * l * A⁻¹ ∈ StatedSU 3 (2 ^ n) K) :
     ∃ μ : K, (conjM n (A : Matrix (Fin 3) (Fin 3) K))ᵀ * A = μ • 1 := by
@@ -355,7 +349,7 @@ theorem isUnitaryM_of_normalizes (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hμ1 : μ * μ = 1 := by
     have := congrFun (congrFun h3 0) 0
     simpa using this.symm
-  have : B = 1 := by rw [hBμ, eq_one_of_mul_self_eq_one hμ1, one_smul]
+  have : B = 1 := by rw [hBμ, RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hμ1, one_smul]
   exact this
 
 theorem card_le_of_unitary_involutions (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -427,7 +421,7 @@ theorem card_le_of_unitary_involutions (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n)
     apply Subtype.ext
     apply Units.ext
     refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    simp only [Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     set t : K := herm n u v / herm n u w with ht
     have hv' : herm n u (v - t • w) = 0 := by
       rw [herm_sub_right, herm_smul_right, ht, div_mul_cancel₀ _ hi, sub_self]

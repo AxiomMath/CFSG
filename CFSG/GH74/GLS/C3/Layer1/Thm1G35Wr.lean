@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Core
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Pre
 public import CFSG.GH74.GLS.C3.Layer1.Thm1G35Rec
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk412Dih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -63,7 +65,7 @@ theorem Env33.false_of_card8 (E : Env33 x y K T V W f z) (hG : C3Hyp G) (hVW : V
   have hψinj : Function.Injective ψ := by
     rintro ⟨⟨d, hd⟩, ⟨e, he⟩⟩ ⟨⟨d', hd'⟩, ⟨e', he'⟩⟩ h
     have h1 : d * e = d' * e' := congrArg Subtype.val h
-    obtain ⟨h2, h3⟩ := unique_decomp hDD' hd hd' he he' h1
+    obtain ⟨h2, h3⟩ := eq_of_mul_eq_of_inf_eq_bot hDD' hd hd' he he' h1
     subst h2
     subst h3
     rfl
@@ -248,7 +250,7 @@ theorem Env33.false_of_card8 (E : Env33 x y K T V W f z) (hG : C3Hyp G) (hVW : V
     rw [map_one, mul_one, mul_inv_cancel, mul_one]
     exact hιx
   have hno : ∀ N : Subgroup G, N.Normal → N.index ≠ 2 :=
-    no_normal_index_two' hG.kproper.1 hG.kproper.2.1
+    no_normal_index_two hG.kproper.1 hG.kproper.2.1
   exact core35 hno hΨ E.cfg.sylowW hΨW (by rw [hVmap, hfΨ]; exact E.cfg.sylowV) hs
     (fun S hS hS2 => by
       rw [hxΨ] at hS

@@ -110,8 +110,8 @@ omit [Algebra (ZMod 2) K] in
 theorem eq_one_of_mulVec {g : GL (Fin n) K}
     (h : ∀ v, (g : Matrix (Fin n) (Fin n) K) *ᵥ v = v) : g = 1 := by
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, Units.val_one, Matrix.one_mulVec]
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, Units.val_one, Matrix.one_mulVec]
 
 theorem card_le_of_commute_involution [Finite K] (G : Subgroup (GL (Fin n) K))
     (hG : IsElemAbelian 3 G) {B : GL (Fin n) K} (hB2 : B * B = 1) (hB1 : B ≠ 1)

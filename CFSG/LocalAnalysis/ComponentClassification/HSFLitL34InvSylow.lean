@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.GrSLit CFSG.ComponentClassification.GrSLit.GrS5
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_zpowers_of_mul_self {x : G} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hx)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem le_of_isSylowTwoIn {S H X : Subgroup G} (hS : IsSylowTwoIn S H) (hXH : X ≤ H)
     (hX : IsPGroup 2 X) (hSX : S ≤ normalizer (X : Set G)) : X ≤ S := by
@@ -32,7 +27,7 @@ theorem le_of_isSylowTwoIn {S H X : Subgroup G} (hS : IsSylowTwoIn S H) (hXH : X
     P.maximal_isPGroup.eq_of_ge h1 h2
   intro x hx
   have hxm : (⟨x, hXH hx⟩ : ↥H) ∈ (S ⊔ X).subgroupOf H :=
-    mem_subgroupOf.mpr (mem_sup_right hx)
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right hx)
   rw [h3, hP] at hxm
   exact mem_subgroupOf.mp hxm
 
@@ -129,14 +124,14 @@ theorem exists_conj_mul [Finite G] {D : Subgroup G} (hD : IsPGroup 2 D) {t b : G
   set U := zpowers b ⊔ zpowers t with hU
   have htDN : zpowers t ≤ normalizer (D : Set G) := zpowers_le.mpr htN
   have hHp : IsPGroup 2 H := (h2 t ht).to_sup_of_normal_right' hD htDN
-  have hUH : U ≤ H := sup_le (zpowers_le.mpr (mem_sup_right hbD)) le_sup_left
+  have hUH : U ≤ H := sup_le (zpowers_le.mpr (Subgroup.mem_sup_right hbD)) le_sup_left
   have hUmem : ∀ x ∈ U, x = 1 ∨ x = b ∨ x = t ∨ x = b * t := fun x hx =>
     mem_four_of_mem_sup hb2 ht hbt hx
   have hlt : U.subgroupOf H < ⊤ := by
     refine lt_top_iff_ne_top.mpr fun heq => ?_
     have hDb : D ≤ zpowers b := by
       intro d hd
-      have hdU : (⟨d, mem_sup_right hd⟩ : ↥H) ∈ U.subgroupOf H := by rw [heq]; exact mem_top _
+      have hdU : (⟨d, Subgroup.mem_sup_right hd⟩ : ↥H) ∈ U.subgroupOf H := by rw [heq]; exact mem_top _
       rcases hUmem d (mem_subgroupOf.mp hdU) with h | h | h | h
       · rw [h]; exact one_mem _
       · rw [h]; exact mem_zpowers b
@@ -153,17 +148,17 @@ theorem exists_conj_mul [Finite G] {D : Subgroup G} (hD : IsPGroup 2 D) {t b : G
     omega
   have : Group.IsNilpotent ↥H := hHp.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥H) (U.subgroupOf H) hlt
-  obtain ⟨h, hhN, hhU⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨h, hhN, hhU⟩ := exists_mem_notMem_of_lt hnc
   have hh : (h : G) ∈ ((zpowers t ⊔ D : Subgroup G) : Set G) := h.2
   rw [coe_mul_of_left_le_normalizer_right _ _ htDN] at hh
   obtain ⟨a, ha, d, hd, had0⟩ := hh
   have had : a * d = (h : G) := had0
-  have haU : a ∈ U := mem_sup_right ha
+  have haU : a ∈ U := Subgroup.mem_sup_right ha
   have hat : a * t = t * a := by
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
     exact ((Commute.refl t).zpow_left k).eq
-  have htU : (⟨t, mem_sup_left (mem_zpowers t)⟩ : ↥H) ∈ U.subgroupOf H :=
-    mem_subgroupOf.mpr (mem_sup_right (mem_zpowers t))
+  have htU : (⟨t, Subgroup.mem_sup_left (mem_zpowers t)⟩ : ↥H) ∈ U.subgroupOf H :=
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers t))
   have h1 := (mem_normalizer_iff.mp hhN _).mp htU
   rw [mem_subgroupOf] at h1
   simp only [coe_mul, coe_inv] at h1
@@ -191,10 +186,10 @@ theorem exists_conj_mul [Finite G] {D : Subgroup G} (hD : IsPGroup 2 D) {t b : G
     rw [mem_subgroupOf, ← had]
     rcases hC d hd hdt with h5 | h5
     · rw [h5, mul_one]; exact haU
-    · rw [h5]; exact mul_mem haU (mem_sup_left (mem_zpowers b))
+    · rw [h5]; exact mul_mem haU (Subgroup.mem_sup_left (mem_zpowers b))
   ·
-    have hbU : (⟨b, hUH (mem_sup_left (mem_zpowers b))⟩ : ↥H) ∈ U.subgroupOf H :=
-      mem_subgroupOf.mpr (mem_sup_left (mem_zpowers b))
+    have hbU : (⟨b, hUH (Subgroup.mem_sup_left (mem_zpowers b))⟩ : ↥H) ∈ U.subgroupOf H :=
+      mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_zpowers b))
     have h6 := (mem_normalizer_iff.mp hhN _).mp hbU
     rw [mem_subgroupOf] at h6
     simp only [coe_mul, coe_inv] at h6

@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U5R
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112DiagL2
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.GH74.KGroups.L28
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +49,7 @@ theorem small_sq_dvd_aut {G : Type} [Group G] [Finite G] {X K A : Subgroup G} {p
     Subtype.val_injective.comp Subtype.val_injective
   have hkerCard : Nat.card ψ.ker = Nat.card ↥(A ⊓ centModSubgroup p K) := by
     rw [← hmap, Subgroup.card_map_of_injective hf]
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   have hsplitA : Nat.card A = Nat.card ψ.range * Nat.card ψ.ker := by
     rw [← hcardH, hsplit]
   have hdvdR : Nat.card ψ.range ∣ p ^ m := by
@@ -63,18 +68,6 @@ theorem small_sq_dvd_aut {G : Type} [Group G] [Finite G] {X K A : Subgroup G} {p
     rw [hj]
     exact pow_dvd_pow p hj2
   exact hp2r.trans (Subgroup.card_subgroup_dvd_card ψ.range)
-
-theorem small_not_sq_120 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 120) : False := by
-  have hle : p ≤ 11 := by
-    have : p ^ 2 ≤ 120 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;> first | omega | (norm_num at hp)
-
-theorem small_not_sq_336 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 336) : False := by
-  have hle : p ≤ 18 := by
-    have : p ^ 2 ≤ 336 := Nat.le_of_dvd (by norm_num) h
-    nlinarith [hp.two_le]
-  interval_cases p <;> first | omega | (norm_num at hp)
 
 theorem small_eq3_1512 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ^ 2 ∣ 1512) : p = 3 := by
   have hle : p ≤ 38 := by
@@ -110,12 +103,6 @@ theorem small_card_psl32 {S : Type} [Group S] (h : CFSG.Blueprint.LieModel S .PS
     (h.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags]))
   obtain ⟨e⟩ := small_psl_iso (p := 7) (f := 1) le_rfl h7
   exact (small_card_aut_psl le_rfl e).trans (by norm_num)
-
-theorem small_card_psl28 {S : Type} [Group S] (h : CFSG.Blueprint.LieModel S .PSL 2 2 3) :
-    Nat.card (MulAut S) = 1512 := by
-  obtain ⟨e⟩ := small_psl_iso (p := 2) (f := 3) (by norm_num)
-    (h.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags]))
-  exact (small_card_aut_psl (by norm_num) e).trans (by norm_num)
 
 theorem small_amb_lie {r : ℕ} (hr2 : r ≠ 2) {d : TauCeti.LieTypeIndex} (hv : d.Valid)
     (h : ambiguousChev r (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) :
@@ -185,7 +172,7 @@ theorem small_l2_8 {G : Type} [Group G] [Finite G] {p : ℕ} {Y K A : Subgroup G
   subst h3
   obtain ⟨hs, hnc⟩ := chev_pSimple_simple_nonabelian hp hK
   have := hs
-  exact i112d_l2_false hK hA hinn hcard (chev_center_eq_bot_of_simple_nonabelian hnc) hL2
+  exact i112d_l2_false hK hA hinn hcard (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc) hL2
 
 end L2Certs
 
@@ -260,7 +247,7 @@ theorem i1416TwoSmall_holds (G : Type) [Group G] [Finite G] : I1416TwoSmall G :=
       | alternating n' hn' =>
         rcases hi with ⟨rfl, h5 | h5⟩ | ⟨rfl, h6 | h6⟩ | ⟨rfl, h8⟩
         · exact absurd h5 hr2
-        · rw [small_card_psl24 (CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e)] at hAut
+        · rw [small_card_psl24 (OddStandard.Seitz77.lieModel_of_alt e)] at hAut
           exact (small_not_sq_120 hp hp2 hAut).elim
         · exact absurd h6 hr2
         · obtain ⟨h3, hc⟩ := small_alt6 hp hp2 hK hinn hA hcard e
@@ -272,12 +259,12 @@ theorem i1416TwoSmall_holds (G : Type) [Group G] [Finite G] : I1416TwoSmall G :=
         rcases small_amb_lie hr2 hv hi with ⟨q, rfl, hq8, rfl⟩ | ⟨q, rfl, hq2, rfl⟩
         ·
           have hM := CFSG.Models.lieModel_A 1 q hv e
-          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_eq (r := 2) (s := 3) Nat.prime_two (by norm_num)
+          obtain ⟨hq2', hq3⟩ := primePower_eq_of_card_pow (r := 2) (s := 3) Nat.prime_two (by norm_num)
             (hq8.trans (by norm_num))
           have hBP := CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel
             (t := .PSL) (by simp [CFSG.Blueprint.classicalTags]) hM
           rw [hq2', hq3] at hBP
-          rw [small_card_psl28 hBP] at hAut
+          rw [GH74.KGroups.L28.card_mulAut hBP] at hAut
           obtain ⟨eL⟩ := small_psl_iso (p := 2) (f := 3) (by norm_num)
             (hBP.statedClassicalModel (by simp [CFSG.Blueprint.classicalTags]))
           exact (small_l2_8 hp hp2 hK hinn hA hcard hAut ⟨3, by decide, by norm_num, ⟨eL⟩⟩).elim

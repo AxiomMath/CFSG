@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Shared.Quasithin.Background.D2Basic
 
 public section
 
@@ -73,43 +74,6 @@ theorem s13_commSub_comm (A B : Subgroup (MulAut W)) (hAB : ⁅A, B⁆ = ⊥) (U
     commSub (commSub U A) B = commSub (commSub U B) A :=
   le_antisymm (w16g_commSub_le A B hAB U)
     (w16g_commSub_le B A (by rw [Subgroup.commutator_comm]; exact hAB) U)
-
-omit [Finite W] in
-private theorem w16g_mem_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R⁆ = R)
-    (Y₀ Y₁ Y : Subgroup W) (h1 : commSub Y₁ R ≤ Y₀) (h2 : commSub Y R ≤ Y₁)
-    {r : MulAut W} (hr : r ∈ R) {y : W} (hy : y ∈ Y) : r y * y⁻¹ ∈ Y₀ := by
-  have : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr hR
-  let θ : ↥R →* W ⧸ Y₀ :=
-    { toFun := fun s => QuotientGroup.mk ((s : MulAut W) y * y⁻¹)
-      map_one' := by simp
-      map_mul' := by
-        intro s t
-        have ht : (t : MulAut W) y * y⁻¹ ∈ Y₁ :=
-          h2 (Subgroup.subset_closure ⟨(t : MulAut W), t.2, y, hy, rfl⟩)
-        have hs : (s : MulAut W) ((t : MulAut W) y * y⁻¹) *
-            ((t : MulAut W) y * y⁻¹)⁻¹ ∈ Y₀ :=
-          h1 (Subgroup.subset_closure ⟨(s : MulAut W), s.2, _, ht, rfl⟩)
-        have hquot : ((s : MulAut W) ((t : MulAut W) y * y⁻¹) : W ⧸ Y₀) =
-            (((t : MulAut W) y * y⁻¹ : W) : W ⧸ Y₀) := by
-          rw [QuotientGroup.eq_iff_div_mem, div_eq_mul_inv]
-          exact hs
-        have hEq1 : ((s * t : ↥R) : MulAut W) y * y⁻¹ =
-            (s : MulAut W) ((t : MulAut W) y * y⁻¹) *
-              ((s : MulAut W) y * y⁻¹) := by
-          rw [Subgroup.coe_mul, MulAut.mul_apply, map_mul, map_inv]
-          group
-        show QuotientGroup.mk (((s * t : ↥R) : MulAut W) y * y⁻¹) =
-          QuotientGroup.mk ((s : MulAut W) y * y⁻¹) *
-            QuotientGroup.mk ((t : MulAut W) y * y⁻¹)
-        rw [hEq1, QuotientGroup.mk_mul, hquot]
-        exact mul_comm _ _ }
-  have hmem : (⟨r, hr⟩ : ↥R) ∈ θ.ker :=
-    Group.Abelianization.commutator_le_ker θ Group.IsPerfect.mem_commutator
-  have hθ : θ ⟨r, hr⟩ = 1 := MonoidHom.mem_ker.mp hmem
-  have h1' : QuotientGroup.mk (r y * y⁻¹) = (1 : W ⧸ Y₀) := by
-    show θ ⟨r, hr⟩ = 1
-    exact hθ
-  exact (QuotientGroup.eq_one_iff (r y * y⁻¹)).mp h1'
 
 omit [Finite W] in
 theorem s13_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R⁆ = R) (Y₀ Y₁ Y : Subgroup W)

@@ -20,16 +20,10 @@ theorem maskMat_apply (m n : ℕ) (cs : List ℕ) (i : Fin m) (j : Fin n) :
 
 @[expose] def mulM (A B : List ℕ) : List ℕ := B.map (actM A)
 
-theorem actM_zero : ∀ A : List ℕ, actM A 0 = 0
-  | [] => rfl
-  | c :: cs => by
-    rw [actM, actM_zero cs]
-    simp
-
 theorem getD_mulM (A B : List ℕ) (j : ℕ) : (mulM A B).getD j 0 = actM A (B.getD j 0) := by
   rw [mulM, List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
   cases B[j]? with
-  | none => exact (actM_zero A).symm
+  | none => exact (ASVolI.AppH.actM_zero A).symm
   | some b => rfl
 
 theorem maskMat_mulM {m k n : ℕ} (A B : List ℕ) (hA : A.length ≤ k) :

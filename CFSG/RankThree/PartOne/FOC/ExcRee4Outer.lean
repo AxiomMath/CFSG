@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.FOC.OuterLayer
 public import CFSG.RankThree.PartOne.TCF.TitsFixed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,10 +59,10 @@ theorem outerComp_ree {a p : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   ·
     obtain ⟨-, hcommu, -, -⟩ := ReeTag.ree_generic_fixed_group_perfect ReeTag.F4 b hb
       (fixSubfield β') hbcard
-    have hsimple := Sec66T.isSimpleGroup_reeGamma_F4' hb hbcard
+    have hsimple := StandardType.gff_isSimpleGroup_reeGamma hb hbcard
     have hsF : IsSimpleGroup ↥(fixSub β) := ε.isSimpleGroup
     have hnab : ∃ u v : ReeTag.F4.reeGamma (fixSubfield β') b, u * v ≠ v * u :=
-      Sec66T.exists_noncomm_of_perfect hcommu
+      exists_mul_ne_of_perfect hcommu
     obtain ⟨u, v, huv⟩ := hnab
     refine ⟨⊤, Subgroup.topEquiv.isSimpleGroup, ?_, le_top, fun y _ => Subgroup.mem_top y⟩
     refine ⟨⟨ε.symm u, Subgroup.mem_top _⟩, ⟨ε.symm v, Subgroup.mem_top _⟩, fun h => huv ?_⟩

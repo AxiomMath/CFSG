@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQLin
+import CFSG.Init.Core
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -49,14 +51,10 @@ theorem piQ_mul (a b : QC G) : piQ (a * b) = piQ a ^^^ piQ b := by
 theorem piQ_one : piQ (1 : QC G) = 0 := by
   rw [piQ, QC.one_val, Nat.zero_mod]
 
-theorem xor_cancel_of {x y : ℕ} (h : x ^^^ y = 0) : x = y := by
-  have : x = (x ^^^ y) ^^^ y := by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-  rw [this, h, Nat.zero_xor]
-
 theorem piQ_inv (a : QC G) : piQ a⁻¹ = piQ a := by
   have h := piQ_mul a⁻¹ a
   rw [inv_mul_cancel, piQ_one] at h
-  exact xor_cancel_of h.symm
+  exact Nat.eq_of_xor_eq_zero h.symm
 
 theorem piQ_hom {A : Array ℕ} (hA : RelOK G A) (a : QC G) :
     piQ (homOf G A hA a) = mv G A (piQ a) := by
@@ -275,7 +273,7 @@ theorem isInvK_eq (hG : SymG G) (AP w n : ℕ) :
   unfold isInvK isInv
   simp only [mulQ_loOf G hG, autQ_loOf G hG]
   apply Bool.eq_iff_iff.2
-  rw [beq_true, beq_iff_eq]
+  rw [CFSG.beq_eq_true, beq_iff_eq]
 
 end CertificateChecks.KernelBM.CTIB.CosetQ
 

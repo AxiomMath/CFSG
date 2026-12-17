@@ -38,11 +38,6 @@ end
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime]
 
-omit [Finite K] in
-theorem two_eq_zero_F4 : (2 : K) = 0 := by
-  have : CharP K 2 := ‹CharP K F4.prime›
-  exact_mod_cast CharP.cast_eq_zero K 2
-
 theorem zElt_mem (a : ℕ) (σ ρ : K ≃+* K) (hρσ : σ.trans ρ = RingEquiv.refl K)
     (h3 : ∀ c : K, F4.finiteReeAut K a ⟨largeReeX K 2 c, pinnedX_mem_adjointGroup _ c⟩ =
       ⟨largeReeX K 3 (σ c), pinnedX_mem_adjointGroup _ _⟩)
@@ -61,7 +56,7 @@ theorem zElt_mem (a : ℕ) (σ ρ : K ≃+* K) (hρσ : σ.trans ρ = RingEquiv.
     simpa using this
   apply Subtype.ext
   change largeReeX K 3 (σ c) * largeReeX K 2 (ρ (σ c)) = largeReeX K 2 c * largeReeX K 3 (σ c)
-  rw [hρ, largeReeX_two_three_commute two_eq_zero_F4]
+  rw [hρ, largeReeX_two_three_commute ReeTag.F4_two_eq_zero]
 
 end LargeReeExclusion
 
@@ -82,7 +77,7 @@ theorem dihedral_sylow_large_ree_model_exclusion {T : Type} [Group T] {p f : ℕ
   obtain ⟨E⟩ := hiso a K hfa hK ⟨e⟩
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := hfa ▸ hK
   obtain ⟨ρ, σ, -, -, -, hρσ, -, -, -, hR, -⟩ := large_Ree_root_parameter_involution a K hK'
-  have h2 : (2 : K) = 0 := two_eq_zero_F4
+  have h2 : (2 : K) = 0 := ReeTag.F4_two_eq_zero
   let z : Multiplicative K →* F4.reeGamma K a :=
     { toFun := fun c => ⟨largeReeX K 2 (Multiplicative.toAdd c) *
           largeReeX K 3 (σ (Multiplicative.toAdd c)),

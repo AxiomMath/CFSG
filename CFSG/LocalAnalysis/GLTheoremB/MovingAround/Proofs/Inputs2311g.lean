@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311f2
 public import CFSG.HardMathSupport.Seitz.ExceptionsTransport.G2SplitTorusPlane
 public import CFSG.RankThree.Chevalley.SteinbergCAF4EvenQPlusOrthogonal
 public import CFSG.RankThree.PartOne.K159.BorelSL
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -100,25 +104,25 @@ theorem g2UniStdPair_closure_eq_top {K : Type} [Field K] [Finite K] (h3 : 3 ∣ 
   have hcomm_zr : ∀ h ∈ (rootSL2 .G2 K gC).range, Commute h (zr K) := fun h hh =>
     (commute_L_r_c _ hzr_range _ hh).symm
   have hUc : ∀ t : K, pinnedX .G2 K gC t ∈ (rootSL2 .G2 K gC).range := fun t => by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gC]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gC]
     exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨t, rfl⟩)
   have hUnc : ∀ t : K, pinnedX .G2 K (-gC) t ∈ (rootSL2 .G2 K gC).range := fun t => by
-    rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gC]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gC]
     exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨t, rfl⟩)
   have hle : adjointGroup .G2 K ≤ H := by
     refine adjointGroup_le_of_centralizer H ?_ ?_ ?_ ?_ ?_
-      (exists_ne_zero_ne_one hK) (three_ne_zero_of_dvd h3)
+      (exists_ne_zero_ne_one_of_three_le_card hK) (three_ne_zero_of_dvd h3)
     · intro t
       rw [xUnit_iR]
       have hr : pinnedX .G2 K gR t ∈ (rootSL2 .G2 K gR).range := by
-        rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gR]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gR]
         exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨t, rfl⟩)
       exact hmem _ (pinnedX_mem_adjointGroup _ _) (Or.inr (commute_L_r_c _ hr _ hB_range))
         ⟨1, by rw [pow_one]; exact g2PinnedX_pow_ringChar _ _⟩
     · intro t
       rw [yUnit_iR]
       have hr : pinnedX .G2 K (-gR) t ∈ (rootSL2 .G2 K gR).range := by
-        rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot isRoot_gR]
+        rw [ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_gR]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨t, rfl⟩)
       exact hmem _ (pinnedX_mem_adjointGroup _ _) (Or.inr (commute_L_r_c _ hr _ hB_range))
         ⟨1, by rw [pow_one]; exact g2PinnedX_pow_ringChar _ _⟩
@@ -165,7 +169,7 @@ theorem g2ThreeUniNative_plus {K : Type} [Field K] [Finite K] (h3 : 3 ∣ Nat.ca
     have h2 : orderOf z ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hzp)
     omega
   have he1 : e ≠ 1 := fun h => hez (h ▸ one_mem _)
-  obtain ⟨x, hxz, hxe⟩ := CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm_of_instances
+  obtain ⟨x, hxz, hxe⟩ := CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm
     K hK h3 P z (hFP hzF) hzc hz1 hzp e (hFP heF) he1 (hexp e heF) hez
   set S := {k : adjointGroup .G2 K | ∃ x ∈ E₀, x ≠ 1 ∧ Commute k x ∧
     ∃ n : ℕ, k ^ (ringChar K ^ n) = 1} with hS
@@ -349,7 +353,7 @@ theorem g2UniQPlus_closure_eq_top (X : Type) [Field X] [Finite X] (hX : Odd (Nat
   have hrdvd : ringChar X ∣ Nat.card X := by
     rw [Nat.card_eq_fintype_card, hXcard]
     exact dvd_pow_self _ nX.ne_zero
-  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := exists_quadratic_ext (K := X)
+  obtain ⟨K₂, hF₂, hfin₂, hAlg, σ, hdeg, hσ⟩ := qext_data (K := X)
   obtain ⟨g, z, hg, -, hzdef, ⟨hz, hw⟩, hΓ, -, -, ⟨S₀, hS₀⟩, ⟨E, hEmem, hEle, hEcard, -, -⟩,
       hRq, -, hcent⟩ :=
     odd_G2_qplus_toral_Sylow_and_fixed_root_centralizers X hX hp (by omega) hpq K₂ hdeg σ hσ
@@ -390,7 +394,7 @@ theorem g2UniQPlus_closure_eq_top (X : Type) [Field X] [Finite X] (hX : Odd (Nat
       ha1 (rootDiagUnit_injective (h.trans rootDiagUnit_one.symm))
     have hord : orderOf (rootDiagUnit Tag.G2 a) = p := orderOf_eq_prime hxp hx1
     obtain ⟨-, hne⟩ := hcent a hxTΓ hord
-    have hker : rootCharKernel a ≠ ∅ := Set.nonempty_iff_ne_empty.1 ⟨β, hβ, hachar⟩
+    have hker : rootCharKernel a ≠ ∅ := Set.ne_empty_iff_nonempty.2 ⟨β, hβ, hachar⟩
     obtain ⟨α, hα, hkerα, hcomm, -⟩ := hne hker
     have hβα : β = α ∨ β = -α := by
       have : β ∈ rootCharKernel a := ⟨hβ, hachar⟩
@@ -403,7 +407,7 @@ theorem g2UniQPlus_closure_eq_top (X : Type) [Field X] [Finite X] (hX : Odd (Nat
     have hRD : rootRankOneGroup Tag.G2 K₂ β ⊓ Γ ≤
         Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.G2 a} := by
       rw [hRβ, ← hcomm]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     obtain ⟨P, hP, hqs⟩ := hRq β hβ
     have hcardR : ringChar X ∣ Nat.card (rootRankOneGroup Tag.G2 K₂ β ⊓ Γ : Subgroup _) := by
       obtain ⟨φ⟩ := CFSG.RankThree.Chevalley.EvenF4QPlus.nonempty_mulEquiv_SL2_of_rootSL2_comap_eq (K := X) (K₂ := K₂)
@@ -526,7 +530,7 @@ theorem uniClosure_twistedGroup_qplus {K : Type} [Field K] [Finite K] (σ : K �
     exact this
   have hoL : orderOf L = p := by
     rw [orderOf_injective (Matrix.SpecialLinearGroup.map (n := Fin 2)
-      (fixedField σ.toRingHom).subtype) (sl_map_injective _) M, hM]
+      (fixedField σ.toRingHom).subtype) (sl2_map_injective _) M, hM]
   have hov : orderOf v = p := by
     rw [orderOf_injective (slShort σ.toRingHom hσ3') (slShort_injective hσ3') L, hoL]
   have hb₀theta : ((b₀ : twistedGroup σ.toRingHom) : adjointGroup d4 K) ∈
@@ -557,7 +561,7 @@ theorem uniClosure_twistedGroup_qplus {K : Type} [Field K] [Finite K] (σ : K �
       have h2 := (h1.zpow_left i).eq
       rw [hi] at h2
       exact h2.symm
-    have h2 := CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.sq_eq_one_of_mem_center hLc
+    have h2 := sq_eq_one_of_mem_center hLc
     have h3 : orderOf L ∣ 2 := orderOf_dvd_of_pow_eq_one h2
     rw [hoL] at h3
     have := Nat.le_of_dvd (by norm_num) h3
@@ -664,19 +668,6 @@ theorem uniClosure_graphFixed_D4_qplus (ℓ f : ℕ) (hℓ : ℓ.Prime) (hf : 1 
       rw [← map_pow, hE₁p x hx, map_one]) (by rw [Subgroup.card_map_of_injective ε.injective, hcard])
 
 
-theorem subgroupOf_borel_le_normalizer_posUnipotent_D4 {K : Type} [Field K] (σ : K →+* K) :
-    (graphFixedRootBorel TwistTag.D4 K σ).subgroupOf (graphFixedRootGroup TwistTag.D4 K σ) ≤
-      Subgroup.normalizer (((graphFixedPosUnipotent TwistTag.D4 K σ).subgroupOf
-        (graphFixedRootGroup TwistTag.D4 K σ) : Subgroup (graphFixedRootGroup TwistTag.D4 K σ)) :
-          Set (graphFixedRootGroup TwistTag.D4 K σ)) := by
-  intro b hb
-  have hbN := graphFixedRootBorel_le_normalizer_graphFixedPosUnipotent (t := TwistTag.D4) (K := K)
-    (σ := σ) (Subgroup.mem_subgroupOf.1 hb)
-  rw [Subgroup.mem_normalizer_iff] at hbN ⊢
-  intro w
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  simpa using hbN (w : CFSG.Blueprint.Chevalley.ModGL TwistTag.D4.tag K)
-
 theorem normalizesRSubgroup_trialityD4_of_dvd_sub_one (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ q.card - 1) {E : Subgroup (MulAut (CFSG.LieType.SeitzGeneration.Cat ⟨.trialityD4 q, hv⟩))}
@@ -694,7 +685,7 @@ theorem normalizesRSubgroup_trialityD4_of_dvd_sub_one (q : TauCeti.PrimePower)
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj := conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   have hpq' : p ∣ q.p ^ q.exponent - 1 := by rw [← TauCeti.PrimePower.card_def]; exact hpq
   have hidx := CFSG.RankThree.PartOne.CTP.not_dvd_index_borel_D4 q.p q.exponent q.prime_p
     q.exponent_pos K hK σ hσ p hp hp5 hpq'
@@ -715,7 +706,7 @@ theorem normalizesRSubgroup_trialityD4_of_dvd_sub_one (q : TauCeti.PrimePower)
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
     IsPGroup.of_card (n := q.exponent * 12) (by rw [hcardQ, ← pow_mul])
   obtain ⟨R, hR0, hRr, hR⟩ := CFSG.LieType.SeitzGeneration.exists_normalized_of_inner e hidx
-    (subgroupOf_borel_le_normalizer_posUnipotent_D4 σ.toRingHom) hQ0 hQr hinj hEp hin
+    (Inputs2311h.trialityBorel_le_normalizer_posUnipotent σ.toRingHom) hQ0 hQr hinj hEp hin
   refine ⟨R, hR0, ?_, hR⟩
   simpa [TauCeti.LieTypeIndex.characteristic_trialityD4] using hRr
 
@@ -745,7 +736,7 @@ theorem uniSeitzPlanes_triality_inner_five :
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
   have hinj := conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot hZ)
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   by_cases hp1 : p ∣ q.card + 1
   · have hpq' : p ∣ q.p ^ q.exponent + 1 := by rw [← TauCeti.PrimePower.card_def]; exact hp1
     have h := uniPlaneGen_of_native_uniClosure (p := p) (r := ringChar K) e hinj
@@ -805,7 +796,7 @@ theorem uniSeitzPlanes_G2_inner_three :
     exact (TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have h := uniPlaneGen_of_native_uniClosure (p := 3) (r := ringChar K) e
     (conj_injective_of_mulEquiv e
-      (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 h3 => g2ThreeUniNative hnd hK3 E₀ h1 h2 h3) hE hc hin ?_
   · rw [hring] at h
     simpa using h
@@ -841,7 +832,7 @@ theorem uniSeitzPlanes_G2_inner_five :
   have hm' : ¬ p ∣ Nat.card K - 1 := by rw [hKq]; exact hm
   have h := uniPlaneGen_of_native_uniClosure (p := p) (r := ringChar K) e
     (conj_injective_of_mulEquiv e
-      (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
+      (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot))
     (fun E₀ h1 h2 _ => ?_) hE hc hin ?_
   · rw [hring] at h
     simpa using h

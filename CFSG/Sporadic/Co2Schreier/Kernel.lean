@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.KernelBase
 
-public import CFSG.Sporadic.Co2Schreier.KerCheck
 public import CFSG.Sporadic.Co2Schreier.Centralizers
 public import CFSG.Sporadic.Co2Schreier.Cores
 public import CFSG.Sporadic.Co2Schreier.ChainCheckInputs
@@ -13,7 +12,6 @@ public import CFSG.Sporadic.Co2Schreier.CoreCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.ChainCheck
 public meta import Std.Data.HashMap
 public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
 public meta import CFSG.Sporadic.Co2Schreier.CoreCheck
 public import CFSG.Sporadic.Co2Schreier.OrbitCheck
 public meta import CFSG.Sporadic.Co2Schreier.OrbitCheck
@@ -21,6 +19,10 @@ public import CFSG.Sporadic.Co2Schreier.TextCheckInputs
 public meta import CFSG.Sporadic.Co2Schreier.Text
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Cert.OrderCheckInputs
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.SporSch.Co2M.EnumR
+import Certificates.Kernel.SporSch.Co2M.KerP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ variable {G H : Type*} [Group G] [Group H] (f : G →* H)
 end Hom
 
 theorem kerFacts : KerFacts := by
-  have h := ker_check
+  have h := CertificateChecks.KernelSporSch.Co2M.ker_check
   simp only [kerCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩, h17⟩ := h
@@ -54,15 +56,15 @@ theorem rep_zeta
 theorem zeta_mem_centerIn
     {k : ℕ} (hk : k < 32) : zeta k ∈ CFSG.centerIn locR := by
   refine (enumR_facts.mem_centerIn_iff repTuple_r (centerIdxR_lt k hk)).2 ?_
-  rw [(coreOK_spec coreR_check.1).2.2]
-  exact getD_mem (by rw [centerIdxR_length]; exact hk)
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.2]
+  exact getD_mem_listT (by rw [centerIdxR_length]; exact hk)
 
 theorem exists_zeta
     {v : Equiv.Perm (Fin 2300)} (hv : v ∈ CFSG.centerIn locR) :
     ∃ k < 32, v = zeta k := by
   obtain ⟨m, hm, rfl⟩ := enumR_facts.exists_elt repTuple_r (Subgroup.mem_inf.1 hv).1
   have h := (enumR_facts.mem_centerIn_iff repTuple_r hm).1 hv
-  rw [(coreOK_spec coreR_check.1).2.2] at h
+  rw [(coreOK_spec CertificateChecks.KernelSporSch.Co2M.coreR.1).2.2] at h
   obtain ⟨k, hk, hkm⟩ := (mem_iff_exists_getD (d := 0)).1 h
   exact ⟨k, by rw [← centerIdxR_length]; exact hk, by rw [zeta, hkm]⟩
 
@@ -79,7 +81,7 @@ theorem rep_dArrs
 theorem repTuple_cand
     {k0 k1 : ℕ} (hk0 : k0 < 32) (hk1 : k1 < 32) :
     RepTuple 2300 (candArrs kerData k0 k1) (candTuple k0 k1) :=
-  repTuple_pair (rep_compA (rep_dArrs (by norm_num)) (rep_zeta hk0))
+  HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2.repTuple_pair (rep_compA (rep_dArrs (by norm_num)) (rep_zeta hk0))
     (rep_compA (rep_dArrs (by norm_num)) (rep_zeta hk1))
 
 section Fix
@@ -177,7 +179,7 @@ theorem candOK_of_fix
     exact (eqA_iff hRe hRd).2 this
   ·
     have hi' : i < localRec.rWords.length := hi
-    have hw : localRec.rWords.getD i [] ∈ localRec.rWords := getD_mem hi'
+    have hw : localRec.rWords.getD i [] ∈ localRec.rWords := getD_mem_listT hi'
     have hlw : lettersOK (2 + localRec.dStrongDerivations.length)
         (localRec.rWords.getD i []) = true := List.all_eq_true.1 kerFacts.rW _ hw
     have hRr : Rep 2300 kerData.r[i]! (wordValue dStarTuple (localRec.rWords.getD i [])) := by
@@ -318,3 +320,36 @@ theorem CTUC_Co2_pointwise_first_centralizer_kernel :
     · exact conj_zP_apply_of_mem_C hc
 
 end CFSG.Sporadic.Co2Schreier
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H301B.Co2Nrm
+open CFSG.Sporadic.Co2Cert
+open CFSG.Sporadic.Co2Schreier hiding dP
+
+public theorem mem_locC_of_conj_mem
+    {x : Equiv.Perm (Fin 2300)} (hx : x ∈ co2P) (h : ∀ q ∈ locQ, x * q * x⁻¹ ∈ locQ)
+    (h' : ∀ q ∈ locQ, x⁻¹ * q * x ∈ locQ) : x ∈ locC := by
+  have hz := locZ_mem_centerIn_Q
+  have hc : x * locZ * x⁻¹ ∈ CFSG.centerIn locQ := by
+    refine Subgroup.mem_inf.2 ⟨h _ (Subgroup.mem_inf.1 hz).1,
+      Subgroup.mem_centralizer_iff.2 fun q hq => ?_⟩
+    have h1 := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 _ (h' q hq)
+    calc q * (x * locZ * x⁻¹) = x * (x⁻¹ * q * x * locZ) * x⁻¹ := by group
+      _ = x * (locZ * (x⁻¹ * q * x)) * x⁻¹ := by rw [h1]
+      _ = x * locZ * x⁻¹ * q := by group
+  have hne : x * locZ * x⁻¹ ≠ 1 := by
+    intro h0
+    apply locZ_ne_one
+    calc locZ = x⁻¹ * (x * locZ * x⁻¹) * x := by group
+      _ = 1 := by rw [h0]; group
+  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : CFSG.centerIn locQ)).1 card_centerIn_Q
+  have e1 := huniq ⟨_, hc⟩ fun h0 => hne (congrArg Subtype.val h0)
+  have e2 := huniq ⟨_, hz⟩ fun h0 => locZ_ne_one (congrArg Subtype.val h0)
+  have heq : x * locZ * x⁻¹ = locZ := congrArg Subtype.val (e1.trans e2.symm)
+  rw [locC_eq_centralizer]
+  refine Subgroup.mem_inf.2 ⟨hx, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+  calc x * locZ = x * locZ * x⁻¹ * x := by group
+    _ = locZ * x := by rw [heq]
+
+end CFSG.LocalAnalysis.GLTheoremA.H301B.Co2Nrm

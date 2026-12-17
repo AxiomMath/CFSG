@@ -3,6 +3,10 @@ module
 public import CFSG.Holt.H78.SEModel
 public import CFSG.Holt.H78.Defs
 public import CFSG.Holt.PSL2Natural.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -249,19 +253,6 @@ section Factors
 
 variable {Δ : Type*} [Fintype Δ] [DecidableEq Δ] {Δ' : Type*} [Fintype Δ'] [DecidableEq Δ']
 
-theorem map_alternatingGroup_permCongrHom (e : Δ ≃ Δ') :
-    (alternatingGroup Δ).map (e.permCongrHom : Equiv.Perm Δ →* Equiv.Perm Δ') =
-      alternatingGroup Δ' := by
-  ext σ
-  simp only [Subgroup.mem_map, Equiv.Perm.mem_alternatingGroup]
-  constructor
-  · rintro ⟨τ, hτ, rfl⟩
-    simpa [Equiv.Perm.sign_permCongr] using hτ
-  · intro hσ
-    refine ⟨e.symm.permCongr σ, by rwa [Equiv.Perm.sign_permCongr], ?_⟩
-    ext x
-    simp [Equiv.permCongr_apply]
-
 private theorem map_permCongrHom_eq_alternatingGroup_iff (e : Δ ≃ Δ')
     {M : Subgroup (Equiv.Perm Δ)} :
     M.map (e.permCongrHom : Equiv.Perm Δ →* Equiv.Perm Δ') = alternatingGroup Δ' ↔
@@ -346,7 +337,7 @@ theorem mem_longInvSwap_iff (hA : IsBenderAction X Ω n i e) {α β : Ω} (hαβ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := hA.exists_sylow_le_stabilizer α
   have hc := hA.benderCore hQ ht (htα.trans_ne hαβ.symm)
-  have hti : t⁻¹ = t := inv_eq_of_mul_self ht
+  have hti : t⁻¹ = t := inv_eq_of_sq ht
   rw [hA.stabilizer_inf_eq_cartan hQ ht htα, mem_longInvSwap, hA.mem_longInv_iff]
   constructor
   · rintro ⟨hx, hxα⟩
@@ -400,7 +391,7 @@ theorem mem_longInvSwap_iff_conj (hA : IsBenderAction X Ω n i e) {α β : Ω} (
       rw [orderOf_inv]
       exact Odd.of_dvd_nat hc.odd_card_cartan
         (Subgroup.orderOf_dvd_natCard _ (hc.commutator_cartan_le hd))
-    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd_orderOf hodd
+    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hodd
     refine ⟨d⁻¹ ^ k, pow_mem (inv_mem hd) k, ?_⟩
     rw [key _ (pow_mem (inv_mem hd) k), hk, inv_inv]
   · rintro ⟨c, hcm, rfl⟩
@@ -409,10 +400,6 @@ theorem mem_longInvSwap_iff_conj (hA : IsBenderAction X Ω n i e) {α β : Ω} (
 end LongInvolutions
 
 section Delta
-
-omit [Finite X] in
-private theorem orderOf_conj' (d x : X) : orderOf (d * x * d⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq d (show d * x = d * x * d⁻¹ * d by group)).symm
 
 omit [Finite X] in
 private theorem fixed_ne {α β : Ω} (hαβ : α ≠ β) {t : X}
@@ -498,7 +485,7 @@ theorem holtDelta_eq_orbit_of_mem (hA : IsBenderAction X Ω n i e) {α β : Ω} 
     exact ⟨⟨c, hcD⟩, rfl⟩
   · rintro ⟨⟨d, hd⟩, rfl⟩
     refine ⟨d * x * d⁻¹, ⟨hA.mem_longInv_iff.mpr ?_, ?_⟩, ?_⟩
-    · rw [orderOf_conj']
+    · rw [Monster.GMS.orderOf_conj_aux]
       exact hx.1.1
     · rw [mul_smul, mul_smul, inv_smul_eq_iff.mpr hd.1.symm, hx.2, hd.2]
     · change (d * x * d⁻¹) • (d • γ) = d • γ

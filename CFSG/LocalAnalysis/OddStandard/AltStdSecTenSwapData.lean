@@ -66,3 +66,12 @@ theorem CentData.z_mem_centralizer (hC : CentData z ι) (σ : Perm (Fin 10)) :
 end Data
 
 end CFSG.OddStandard.AltStdSec.SwapPattern
+
+end
+
+namespace CFSG.OddStandard.AltStdSec.SwapPattern
+
+public theorem τ₀_mul_self : τ₀ * τ₀ = 1 := by
+  decide
+
+end CFSG.OddStandard.AltStdSec.SwapPattern

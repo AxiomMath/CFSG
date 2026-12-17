@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.BHS6.SymLocalMod
 public import CFSG.CGT.PushingUpLit.BHS6.AltThreeBlockGen
 public import CFSG.CGT.PushingUpLit.BHS7.TwoThree
 public import CFSG.CGT.PushingUpLit.BHS6.ThreeEightS3
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,27 +27,6 @@ theorem hom_eq_one_of_oResidualTwo_eq_top {E : Subgroup Γ} (h : oResidualTwo �
   rw [h] at hN
   intro x
   exact MonoidHom.mem_ker.1 (hN (Subgroup.mem_top x))
-
-theorem perm_three_sq_eq_one {a : Equiv.Perm (Fin 3)} {k : ℕ} (h : a ^ (2 ^ k) = 1) :
-    a ^ 2 = 1 := by
-  have h1 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have hG : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    simp [Nat.factorial]
-  have h2 : orderOf a ∣ 6 := by
-    have := orderOf_dvd_natCard a
-    rwa [hG] at this
-  obtain ⟨m, hm, hm'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have hm1 : m ≤ 1 := by
-    by_contra hcon
-    have h4 : 2 ^ 2 ∣ 2 ^ m := pow_dvd_pow 2 (by omega)
-    rw [← hm'] at h4
-    have := h4.trans h2
-    omega
-  have h5 : orderOf a ∣ 2 := by
-    rw [hm']
-    simpa using pow_dvd_pow 2 hm1
-  exact orderOf_dvd_iff_pow_eq_one.1 h5
 
 theorem map_mem_of_oResidualTwo {G E : Subgroup Γ} {φ : ↥G →* Equiv.Perm (Fin n)}
     {Y N0 B : Subgroup (Equiv.Perm (Fin n))} (hN0Y : N0 ≤ Y)
@@ -121,7 +104,7 @@ theorem mem_of_fixes_pts {p : Fin 3 → Fin n} {Y B : Subgroup (Equiv.Perm (Fin 
       have := congrArg Subtype.val hk
       simpa using this
     have hk'' : (⟨b, hbS⟩ : ↥(setStab (triSet p))) ^ (2 ^ k) = 1 := Subtype.ext (by simpa using hk')
-    exact perm_three_sq_eq_one (k := k) (by rw [ha_def, ← map_pow, hk'', map_one])
+    exact perm3_sq_of_two_pow (k := k) (by rw [ha_def, ← map_pow, hk'', map_one])
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hδ
   have hδ3 : (triCyc p ^ j) ^ 3 = 1 := by
     have h1 : (triCyc p ^ j) ^ 3 = (triCyc p ^ 3) ^ j := by
@@ -209,7 +192,7 @@ theorem localPts_of_triple (hs : ∀ t ∈ T', t.IsSwap) (hc : ∀ t ∈ T', ∀
     {t : Equiv.Perm (Fin n)} {x c : Fin n} (h : SymTriple T' t x c) :
     LocalPts (triPts x c (t x)) (Subgroup.closure T' ⊔ Subgroup.zpowers (cyc x (t x) c)) := by
   classical
-  have e1 : t = Equiv.swap x (t x) := eq_swap_of_isSwap_apply_ne (hs t h.mem) h.moves
+  have e1 : t = Equiv.swap x (t x) := HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap (hs t h.mem) h.moves
   have hy : t (t x) = x := by
     have := congrArg (fun σ : Equiv.Perm (Fin n) => σ (t x)) e1
     simpa using this
@@ -264,11 +247,11 @@ theorem uMod_le_omegaOneCenter (D : SymNatData G V n φ ψ) {p : Fin 3 → Fin n
   set L : Subgroup Γ := preimG G φ Y with hL
   have hLG : L ≤ G := preimG_le G φ Y
   have hOL : pCoreOf 2 G ≤ pCoreOf 2 L := by
-    refine le_pCoreOf_of_normalizes (p := 2) (fun g hg => ?_) ?_
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' (p := 2) (fun g hg => ?_) ?_
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G)
     · have hgG : g ∈ G := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 G hg
       exact mem_preimG_of_map_eq_one hgG (map_eq_one_of_mem_pCoreOf D hVQ hg hgG)
-    · exact hLG.trans (le_normalizer_pCoreOf_self' G)
+    · exact hLG.trans (AGLEmbeddingD2.le_normalizer_twoCore G)
   have hOLL : pCoreOf 2 L ≤ L := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L
   have hQnormal : ((pCoreOf 2 L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hOLL).mpr
@@ -281,7 +264,7 @@ theorem uMod_le_omegaOneCenter (D : SymNatData G V n φ ψ) {p : Fin 3 → Fin n
       (hQnormal.map _ (locHom_surjective D hp)) (hQp.map _)
   intro u hu
   have huV : u ∈ V := uMod_le_V D hu
-  refine Subgroup.subset_closure ⟨⟨hOL ((hVQ.trans (C1GN.omegaOneCenterOf_le_self _)) huV), ?_⟩, ?_⟩
+  refine Subgroup.subset_closure ⟨⟨hOL ((hVQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)) huV), ?_⟩, ?_⟩
   · show u ∈ Subgroup.centralizer (pCoreOf 2 L : Set Γ)
     rw [Subgroup.mem_centralizer_iff]
     intro y hy

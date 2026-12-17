@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3YCyc
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -94,15 +97,6 @@ theorem Std20.y_CSW_le_W (d : Std20 p f K K' J S R R' W V z t) (c7 : Concl20_7 S
   rw [hA1] at h3
   exact hWle (sup_le_sup_left hAz _ h3)
 
-theorem y_zpow_of_sq {H : Type*} [Group H] {a : H} (ha : a * a = 1) (m : ℤ) :
-    (Even m → a ^ m = 1) ∧ (Odd m → a ^ m = a) := by
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two, ha]
-  constructor
-  · rintro ⟨c, rfl⟩
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · rintro ⟨c, rfl⟩
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem Std20.y_scalar (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
     (hu : Subgroup.zpowers u = K ⊓ W) (huo : orderOf u = 2 ^ (k + 1)) {n : G}
     (hnS : n ∈ (S : Subgroup G)) (hnK : conjSub n K = K) (hnt : n * t * n⁻¹ = t) :
@@ -150,7 +144,7 @@ theorem Std20.y_scalar (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
   have hy : x * u * x⁻¹ ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v₀ := by
     rw [← hWgen]
     exact (Subgroup.mem_normalizer_iff.mp hxW u).mp huKW.2
-  obtain ⟨a, b, hab⟩ := T3V.mem_sup_zpowers_of_commute huv hy
+  obtain ⟨a, b, hab⟩ := mem_sup_zpowers_of_commute huv hy
   have hcomm : ∀ i j : ℤ, u ^ i * v₀ ^ j = v₀ ^ j * u ^ i := fun i j =>
     ((show Commute u v₀ from huv).zpow_zpow i j).eq
   have hz2 : z * z = 1 := d.viol.hzK.sq
@@ -166,13 +160,13 @@ theorem Std20.y_scalar (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
     rw [h1] at h2
     by_contra hb
     have hbe : Even b := Int.not_odd_iff_even.mp hb
-    have h3 : t ^ b = 1 := (y_zpow_of_sq ht2 b).1 hbe
+    have h3 : t ^ b = 1 := (invol_zpow ht2 b).1 hbe
     rw [h3, mul_one] at h2
     rcases Int.even_or_odd a with ha | ha
-    · have := (y_zpow_of_sq hz2 a).1 ha
+    · have := (invol_zpow hz2 a).1 ha
       rw [this] at h2
       exact d.viol.hzJ.ne_one h2
-    · have := (y_zpow_of_sq hz2 a).2 ha
+    · have := (invol_zpow hz2 a).2 ha
       rw [this] at h2
       exact d.late_ne_inv h2
   have hny : n * (x * u * x⁻¹) * n⁻¹ = (x * u * x⁻¹) ^ l := by
@@ -217,7 +211,7 @@ theorem Std20.y_scalar (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
     exact h2
   refine ⟨l, fun w hw => ?_⟩
   rw [hWgen] at hw
-  obtain ⟨i, j, rfl⟩ := T3V.mem_sup_zpowers_of_commute huv hw
+  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute huv hw
   have hc2 : Commute (u ^ i) (v₀ ^ j) := (show Commute u v₀ from huv).zpow_zpow i j
   rw [hc2.mul_zpow]
   have : n * (u ^ i * v₀ ^ j) * n⁻¹ = (n * u * n⁻¹) ^ i * (n * v₀ * n⁻¹) ^ j := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Omega
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -30,7 +31,7 @@ theorem commutator_inf_centralizer_thompsonJ (hYM : Y ≤ M) :
     rw [Subgroup.mem_centralizer_iff]
     intro s hs
     exact (Subgroup.mem_centralizer_iff.mp hs.2 x hxE).symm
-  · exact inf_le_inf_left _ (Subgroup.centralizer_le (thompsonJ_le_baum T))
+  · exact inf_le_inf_left _ (Subgroup.centralizer_le (C5.thompsonJ_le_baum' T))
 
 theorem five (hY : IsYFamily T Y) (hYM : Y ≤ M) :
     IsSylowTwoOf (baum T) (Y ⊔ baum T) ∧
@@ -68,12 +69,12 @@ theorem relIndex_eCentOf (hY : IsYFamily T Y) (hYM : Y ≤ M) {s : ℕ}
   obtain ⟨-, -, -, hE, hinf⟩ := h.five hY hYM
   set A := eCentOf T Y with hA
   set B := ⁅VZ T M, Y⁆ ⊓ Subgroup.centralizer (baum T : Set G) with hB
-  have hEel : IsElemAbelian 2 (eOf T) := isElemAbelian_omegaOneCenterOf _
+  have hEel : IsElemAbelian 2 (eOf T) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hAE : A ≤ eOf T := inf_le_left
   have hBE : B ≤ eOf T := hE ▸ le_sup_right
   have hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    isElemAbelian_comm hEel (hAE ha) (hBE hb)
-  have h1 := card_sup_mul_card_inf_of_commute hc
+    LocalAnalysis.RankThreeTheoremC.parity_comm hEel (hAE ha) (hBE hb)
+  have h1 := card_sup_mul_card_inf_of_comm hc
   rw [← hE, hinf, Subgroup.card_bot, mul_one] at h1
   have h2 := Subgroup.relIndex_mul_card A (eOf T)
   rw [inf_eq_left.2 hAE, h1] at h2

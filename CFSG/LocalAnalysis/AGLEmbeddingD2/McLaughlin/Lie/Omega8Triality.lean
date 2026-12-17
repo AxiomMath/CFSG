@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8TypeMap
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.Omega8ParabolicBasic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8OutProof
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Unipotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -148,27 +149,6 @@ theorem mem_inner_of_typeHom_eq_one {β : MulAut (spinGroup (quadPlus 4 F2))}
   have hq1 : q = 1 := congrArg Subtype.val (orderOf_eq_one_iff.mp ho)
   rwa [hq, QuotientGroup.eq_one_iff] at hq1
 
-omit hU in
-theorem map_conj_eq_of_mem_normalizer {X : Type} [Group X] {P : Subgroup X} {u : X}
-    (hu : u ∈ Subgroup.normalizer (P : Set X)) : P.map (MulAut.conj u).toMonoidHom = P := by
-  apply le_antisymm
-  · rintro _ ⟨g, hg, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hu g).mp hg
-  · intro g hg
-    refine ⟨u⁻¹ * g * u, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp
-        ((Subgroup.normalizer (P : Set X)).inv_mem hu) g).mp hg
-      simpa using this
-    · simp [mul_assoc]
-
-omit hU in
-theorem map_map_conj_hom {K X : Type} [Group K] [Group X] (φ : K →* X) (C : Subgroup K) (k : K) :
-    (C.map (MulAut.conj k).toMonoidHom).map φ = (C.map φ).map (MulAut.conj (φ k)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
-
 theorem kFactOmega8Triality_of : KFactOmega8Triality := by
   intro X _ _ Lb P hΩ hLn hP _ _ hu m
   obtain ⟨u, huN, hu3, huout⟩ := hu
@@ -247,7 +227,7 @@ theorem kFactOmega8Triality_of : KFactOmega8Triality := by
     obtain ⟨k, hk⟩ := (typePerm_spec hU (β u)).2 J
     have hAu : A.map (β u).toMonoidHom = A := by
       apply Subgroup.map_injective hφinj
-      rw [hmap, hAP, map_conj_eq_of_mem_normalizer huN]
+      rw [hmap, hAP, map_conj_eq_self huN]
     rw [hAJ, hAu] at hk
     exact eq_of_map_conj_par card_F2 k (hk.symm.trans hAJ.symm)
   have hcyc := cycle_of_pow_three hσ1 hσ3 hout

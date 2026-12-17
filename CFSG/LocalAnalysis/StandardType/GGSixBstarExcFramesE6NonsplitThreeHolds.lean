@@ -15,15 +15,7 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
 
 namespace CFSG.StandardType.ExcFrames
 
-private theorem isElemAbelian_top_f4 :
-    IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (Fin Tag.F4.rank → ZMod 3))) := by
-  refine ⟨inferInstance, fun x _ => ?_⟩
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
-private theorem card_range_of_injective {G : Type*} [Group G]
+public theorem card_range_of_injective {G : Type*} [Group G]
     {ι : Multiplicative (Fin Tag.F4.rank → ZMod 3) →* G}
     (hinj : Function.Injective ι) : Nat.card ι.range = 3 ^ 4 := by
   rw [← Subgroup.map_top ι, Subgroup.card_map_of_injective (f := ι) hinj,
@@ -104,8 +96,8 @@ theorem e6ThreeSCReference_holds
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (adjointGroup .E6 K) := generated_group_finite .E6 K
   obtain ⟨P, hP⟩ := D.exists_sylow_le
-  obtain ⟨c, -, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow (p := 3)
-    (H := adjointGroup .E6 K) ⊤ P le_top A le_top (CFSG.Open.IsElemAbelian.isPGroup hA)
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow (p := 3)
+    (G := adjointGroup .E6 K) ⊤ P le_top A le_top (CFSG.Open.IsElemAbelian.isPGroup hA)
   obtain ⟨hA₁, hA₁4, hA₁SC⟩ := sc_transport hA hA4 hASC c
   have hA₁N : A.map (MulAut.conj c).toMonoidHom ≤ D.N := hc.trans hP
   let φ : A.map (MulAut.conj c).toMonoidHom →* WeylGroup .F4 :=

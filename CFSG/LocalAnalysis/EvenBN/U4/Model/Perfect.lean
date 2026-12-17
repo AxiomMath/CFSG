@@ -104,7 +104,7 @@ theorem commutator_miyamotoA2_sup_N2 (hf : 2 ≤ f) :
   obtain ⟨z, hz, a, ⟨a', rfl⟩, rfl⟩ := hx
   refine mul_mem (hZ2 hz) ?_
   rw [← miyamotoR2_conj_rootC h a']
-  exact conj_mem_commutator_self (mem_sup_right (miyamotoR2_mem_N2 h))
+  exact conj_mem_commutator_self (Subgroup.mem_sup_right (miyamotoR2_mem_N2 h))
     (hZ2 (miyamotoRootC_le_Z2 h ⟨a', rfl⟩))
 
 end Perfect

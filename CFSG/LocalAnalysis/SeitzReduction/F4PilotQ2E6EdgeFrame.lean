@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6EdgeOmega
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6ChainModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainSylow
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +32,7 @@ theorem f4Par_one_of_map_rootGroup (hK : Nat.card K = 2)
     rw [← hmap]
     exact ⟨_, Adjoint.xPar_mem hγ 1, rfl⟩
   obtain ⟨c, hc⟩ := (Adjoint.mem_rootGroup_iff hγ' _).1 hmem
-  rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK c with h0 | h1
+  rcases eq_zero_or_eq_one_of_card hK c with h0 | h1
   · exfalso
     have hinj : Function.Injective (Adjoint.f4Par K γ) := Adjoint.xPar_injective hγ
     rw [h0, Adjoint.xPar_zero, eq_comm, ← map_one f] at hc

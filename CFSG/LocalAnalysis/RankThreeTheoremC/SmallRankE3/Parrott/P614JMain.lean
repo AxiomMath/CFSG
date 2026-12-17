@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Plane
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614L615
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Setup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -19,18 +22,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC CFSG.LocalAnalysis.RankThreeTheoremC.S
 namespace P614J
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem false_of_card_lt {M B H S H₁ R : Subgroup G} (h : Prop614Extremal M B H S)
-    (hH₁ : IsTwoLocal H₁) (hBH₁ : B ≤ H₁) (hH₁M : ¬ H₁ ≤ M)
-    (hR : IsTwoInvariantIn B (H₁ ⊓ M) R) (hcard : Nat.card S < Nat.card R) : False := by
-  obtain ⟨S₁, hRS₁, hS₁⟩ := exists_isMaxTwoInvariantIn_of_le hR
-  have hlt : Nat.card S < Nat.card S₁ := hcard.trans_le (Subgroup.card_le_of_le hRS₁)
-  have hS₁1 : S₁ ≠ ⊥ := by
-    rintro rfl
-    rw [Subgroup.card_bot] at hlt
-    have : 0 < Nat.card S := Nat.card_pos
-    omega
-  exact h.max H₁ S₁ ⟨hH₁, hBH₁, hH₁M, hS₁, hS₁1⟩ (Or.inl hlt)
 
 theorem exists_not_commute_of_axb {M T₁ : Subgroup G} {z : G} (hT₁ : IsPGroup 2 T₁)
     (hT₁M : T₁ ≤ M) (hzT₁ : ∀ t ∈ T₁, z * t = t * z) (hzM : z ∈ M) (hz1 : z ≠ 1)
@@ -86,7 +77,7 @@ theorem exists_not_commute_of_axb {M T₁ : Subgroup G} {z : G} (hT₁ : IsPGrou
     have h2 : z * r * z⁻¹ = r := h1
     calc r * z = z * r * z⁻¹ * z := by rw [h2]
       _ = z * r := by group
-  exact hz1 (eq_one_of_isPGroup_two hR (hchar ⟨hzM, hzc⟩) hz3)
+  exact hz1 (eq_one_of_pow_three hR (hchar ⟨hzM, hzc⟩) hz3)
 
 theorem exists_conj_le_normalizer_of_le (hS : RankThreeTheoremC.Setting G) {P : Sylow 3 G}
     {M : Subgroup G} (hsit : SmallRankSituation G 3 P M) (hα : HasPrimeConstraint (G := M) 3)
@@ -106,11 +97,11 @@ theorem exists_conj_le_normalizer_of_le (hS : RankThreeTheoremC.Setting G) {P : 
     rintro _ ⟨p, hp, rfl⟩
     exact M.mul_mem (M.mul_mem hgM (hPM hp)) (M.inv_mem hgM)
   have hle : ((g • P : Sylow 3 G) : Subgroup G) ≤ M ⊓ normalizer (T : Set G) := by
-    rw [sylow_conjugate_eq_map]
+    rw [sylow_smul_subgroup_eq]
     exact le_inf hPgM hPg
   obtain ⟨c, hc⟩ := pGroup_conjugate_into_sylow_within_overgroup 3 Nat.prime_three (g • P)
     (M ⊓ normalizer (T : Set G)) hle _ hB3 (le_inf hBM hT.1.2.2)
-  rw [sylow_conjugate_eq_map] at hc
+  rw [sylow_smul_subgroup_eq] at hc
   have hcM : (c : G) ∈ M := (mem_inf.mp c.2).1
   have hcT : (c : G) ∈ normalizer (T : Set G) := (mem_inf.mp c.2).2
   refine ⟨(c : G)⁻¹ * g, M.mul_mem (M.inv_mem hcM) hgM, ?_, ?_⟩
@@ -169,13 +160,13 @@ theorem pieceClosing_holds : PieceClosing := by
       h620iii.core hgen (hK.normal hbH) (hHQ hbH) h620.b_cent (h620.kbar.imp (fun h => h.1) id)
     have hbC : b ∈ centralizer (pCoreOf 2 H : Set G) :=
       mem_centralizer_iff.mpr fun q hq => (hbQc q hq).symm
-    exact hb1 (P614J.eq_one_of_isPGroup_two (pCoreOf_isPGroup 2 H)
+    exact hb1 (eq_one_of_pow_three (pCoreOf_isPGroup 2 H)
       (hS.charTwo H hH2 ⟨hbH, hbC⟩) hb3)
   set N : Subgroup G := normalizer (V : Set G) with hNdef
   have hV2 : IsPGroup 2 V := (pCoreOf_isPGroup 2 H).to_le inf_le_left
   have hN2 : IsTwoLocal N := ⟨V, hVne, hV2, rfl⟩
   have hHN : H ≤ N :=
-    (le_inf hHQ (hK.normal.trans (P614J.normalizer_le_normalizer_centralizer K))).trans
+    (le_inf hHQ (hK.normal.trans (normalizer_le_normalizer_CE K))).trans
       inf_normalizer_le_normalizer_inf
   have hBN : zpowers x ⊔ zpowers z ≤ N := hBH.trans hHN
   have hNM : ¬ N ≤ M := fun h => hK.not_le (hK.le.trans (hHN.trans h))
@@ -189,7 +180,7 @@ theorem pieceClosing_holds : PieceClosing := by
     by_contra hle
     have hSNT : S ≤ N ⊓ T := le_inf ((hSHM.trans inf_le_left).trans hHN) hST
     have hlt : S < N ⊓ T := lt_of_le_of_ne hSNT fun h => hle h.symm.le
-    exact P614J.false_of_card_lt hopt.ext hN2 hBN hNM
+    exact RankFourTheoremC.PEmpty.false_of_card_lt hopt.ext hN2 hBN hNM
       ⟨inf_le_inf_left N hTM, hT2.to_le inf_le_right,
         (le_inf (hBN.trans le_normalizer) hBT).trans inf_normalizer_le_normalizer_inf⟩
       (Subgroup.card_lt_of_lt hlt)
@@ -206,7 +197,7 @@ theorem pieceClosing_holds : PieceClosing := by
     (Subgroup.relIndex_le_of_le_right hT₀S Subgroup.index_ne_zero_of_finite).trans
       h620iii.sylow
   have hzT₁ : ∀ t ∈ T₁, z * t = t * z := fun t ht =>
-    P614J.mem_centralizer_zpowers_iff.mp ht.2
+    BrauerLinearThree.mem_centralizer_zpowers_iff.mp ht.2
   have hT₁2 : IsPGroup 2 T₁ := hT2.to_le inf_le_left
   have hcharM : M ⊓ centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M :=
     hS.charTwo M hsit.isCoreMaxLocal.1.1
@@ -250,7 +241,7 @@ theorem pieceClosing_holds : PieceClosing := by
       orderOf_eq_prime hz₁3 hz₁1]
   have hzc : z ∈ centralizer (P₁ : Set G) :=
     zpowers_le.mpr hz₁c (by rw [hzz₁]; exact mem_zpowers z)
-  have hzP₁ : z ∈ P₁ := hBP₁ (mem_sup_right (mem_zpowers z))
+  have hzP₁ : z ∈ P₁ := hBP₁ (Subgroup.mem_sup_right (mem_zpowers z))
   have hcen : ∀ w ∈ P₁, w ∈ centralizer (P₁ : Set G) → w ^ 3 = 1 → w ∈ zpowers z := by
     rintro _ ⟨p, hp, rfl⟩ hwc hw3
     have hpc : p ∈ centralizer ((P : Subgroup G) : Set G) := by
@@ -272,12 +263,12 @@ theorem pieceClosing_holds : PieceClosing := by
     show (g * z * g⁻¹) ^ k = g * p * g⁻¹
     rw [conj_zpow, hk]
   have hP₁cz : P₁ ≤ centralizer (zpowers z : Set G) := fun y hy =>
-    P614J.mem_centralizer_zpowers_iff.mpr (mem_centralizer_iff.mp hzc y hy).symm
+    BrauerLinearThree.mem_centralizer_zpowers_iff.mpr (mem_centralizer_iff.mp hzc y hy).symm
   have hP₁T₁ : P₁ ≤ normalizer (T₁ : Set G) :=
     (le_inf hP₁T (hP₁cz.trans le_normalizer)).trans inf_normalizer_le_normalizer_inf
   have hP₁T₀ : P₁ ≤ normalizer (T₀ : Set G) :=
     (le_inf (hP₁M.trans (localGroup_le_normalizer_pCoreOf 2 M))
-      (hP₁T₁.trans (P614J.normalizer_le_normalizer_centralizer T₁))).trans
+      (hP₁T₁.trans (normalizer_le_normalizer_CE T₁))).trans
       inf_normalizer_le_normalizer_inf
   have hT₀2 : IsPGroup 2 T₀ := (pCoreOf_isPGroup 2 M).to_le inf_le_left
   have hlt := P614J.lt_relIndex_centralizer hT₀2 hP₁3 hP₁27 hP₁T₀ hzP₁ hzc hz3 hcen hzT₀

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +40,7 @@ noncomputable def rhoEquiv :
 
 theorem card_KA :
     Nat.card KA = 24 :=
-  (Nat.card_congr rhoEquiv.toEquiv).symm.trans card_sl23
+  (Nat.card_congr rhoEquiv.toEquiv).symm.trans CFSG.sl23_card
 
 theorem card_KB :
     Nat.card KB = 24 := by
@@ -68,28 +69,28 @@ theorem KB_le : KB ≤ Cs := by
     Subgroup.mem_centralizer_singleton_iff.2 h5⟩
 
 theorem tA_mem_KA : tA ∈ KA := by
-  obtain ⟨-, -, -, -, A, hA⟩ := facts.rho
+  obtain ⟨-, -, -, -, A, hA⟩ := Certificates.certificate442010.rho
   exact mem_KA.2 ⟨A, hA⟩
 
 theorem cent_KA {x : P45}
     (hx : x ∈ P0) (h : ∀ q ∈ Q2l, x * q = q * x) : x ∈ KA := by
-  obtain ⟨A, hA⟩ := facts.centA.2 x hx h
+  obtain ⟨A, hA⟩ := Certificates.certificate442010.centA.2 x hx h
   exact mem_KA.2 ⟨A, hA⟩
 
 theorem cent_KB {x : P45}
     (hx : x ∈ P0) (h : ∀ q ∈ Q1l, x * q = q * x) : x ∈ KB := by
-  obtain ⟨A, hA⟩ := facts.centB.2 x hx h
+  obtain ⟨A, hA⟩ := Certificates.certificate442010.centB.2 x hx h
   exact mem_KB.2 ⟨A, hA⟩
 
 theorem comm_KAB {a b : P45} (ha : a ∈ KA) (hb : b ∈ KB) :
     a * b = b * a := by
   obtain ⟨A, rfl⟩ := mem_KA.1 ha
   obtain ⟨B, rfl⟩ := mem_KB.1 hb
-  exact facts.comm.1 A B
+  exact Certificates.certificate442010.comm.1 A B
 
 theorem KA_ne_KB : KA ≠ KB := by
   intro h
-  obtain ⟨A, hA⟩ := facts.comm.2
+  obtain ⟨A, hA⟩ := Certificates.certificate442010.comm.2
   obtain ⟨B, hB⟩ := mem_KB.1 (h ▸ mem_KA.2 ⟨A, rfl⟩ : rhoF A ∈ KB)
   exact hA B hB.symm
 

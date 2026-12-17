@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VRowModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,7 +15,7 @@ theorem lieModel_psp3_of_surjective_rank {n : ℕ} (hn : 2 ≤ n) {G : Type} [Gr
     (hsurj : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp n (GaloisField 3 1))) :
     CFSG.Blueprint.LieModel G .PSp n 3 1 := by
-  have hZ : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hcen : Subgroup.center (StatedSp n (GaloisField 3 1)) ≤ ψ.ker := fun k hk => by
     have h : ψ k ∈ Subgroup.center G := Subgroup.map_center_le_center hsurj ⟨k, hk, rfl⟩
     rw [hZ, Subgroup.mem_bot] at h
@@ -28,7 +29,7 @@ theorem lieModel_psp3_of_surjective_rank {n : ℕ} (hn : 2 ≤ n) {G : Type} [Gr
     Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
       CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient n (GaloisField 3 1)
         (statedLieAdmissible_psp_rank hn) (by rw [card_gf3, pow_one])⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel
+  exact Blueprint.LieModel.of_mulEquiv e hmodel
 
 
 theorem oddLieType_of_psi_psp3_rank {m : ℕ} (hm : 2 ≤ m) {G : Type} [Group G] [Finite G]

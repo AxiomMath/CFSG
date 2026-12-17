@@ -2,10 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporSpec
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
-public import Certificates.Certificate5193
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolutionDefs
+import Certificates.Kernel.SporSch.Mathieu.M23OFacts
+public import Certificates.Data.CF67M23
+public meta import Certificates.Data.CF67M23
 
 public section
 
@@ -24,7 +26,7 @@ theorem triples_false_M23 :
     intro g hg
     have := m23_gens_mem g hg
     rwa [m23Certificate_originalSubgroup] at this
-  have hok : Certificates.CF67.M23.m23CF67OK = true := Certificates.certificate5193
+  have hok : Certificates.CF67.M23.m23CF67OK = true := CertificateChecks.KernelSporSch.M23W.cf67
   obtain ⟨a0, b0, ha0, hb0, hab0, ha01, hb01, hcube, hC⟩ :=
     cf67_data hn m23Certificate hQ m23Certificate_originalSubgroup hgG
       (by norm_num : (3 : ℕ).Prime) hok
@@ -73,6 +75,6 @@ theorem noN2_M23 :
   have hcard : Nat.card (MulAut ↥NativeSporadic.M23) ≤ 2 * Nat.card ↥NativeSporadic.M23 := by
     have := m23_mulAut_card
     omega
-  exact NoN2.of_mulEquiv e' (noN2_of_outer_card m23_center_eq_bot' hcard triples_false_M23)
+  exact NoN2.of_mulEquiv e' (noN2_of_outer_card ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot hcard triples_false_M23)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

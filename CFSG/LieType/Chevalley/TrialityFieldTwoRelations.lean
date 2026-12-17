@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.TrialityFieldTwoLifts
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,30 +16,6 @@ open scoped commutatorElement
 section Identities
 
 variable {G : Type*} [Group G]
-
-theorem commute_commutatorElement {g a b : G} (ha : Commute g a) (hb : Commute g b) :
-    Commute g ⁅a, b⁆ := by
-  rw [commutatorElement_def]
-  exact ((ha.mul_right hb).mul_right ha.inv_right).mul_right hb.inv_right
-
-theorem commutatorElement_mul_left' (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right' (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem coe_commutatorElement_sub {H : Subgroup G} (x y : H) :
-    ((⁅x, y⁆ : H) : G) = ⁅(x : G), (y : G)⁆ := by
-  simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
-
-theorem conj_commutatorElement' (g a b : G) :
-    g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem conj_eq_of_commutators {a b c d w w₀ : G} (hab : a * b = b * a) (h1 : ⁅b, c⁆ = d * w)
     (h2 : ⁅a, c⁆ = w₀) (haw : a * w = w * a) (hbw₀ : b * w₀ = w₀ * b) (hdw₀ : d * w₀ = w₀ * d)
@@ -282,7 +260,7 @@ theorem coe_map_b5
     (D.η ⁅L.L0.A s, L.L3.A t⁆ : ModGL TwistTag.D4.tag K) =
       pinnedX TwistTag.D4.tag K (trialityRoot 4)
         (trialityTrace K D.σ.toRingHom (toRingHom_pow_three D.σ D.hσ) (s * t) : K) := by
-  rw [map_commutatorElement, coe_commutatorElement_sub, coe_map_A, coe_map_A]
+  rw [map_commutatorElement, coe_commutatorElement', coe_map_A, coe_map_A]
   exact (commutator_short_trace D.σ D.hσ s t).1
 
 theorem coe_map_b6
@@ -290,7 +268,7 @@ theorem coe_map_b6
     (D.η ⁅L.L2.A s, L.L3.A t⁆ : ModGL TwistTag.D4.tag K) =
       pinnedX TwistTag.D4.tag K (trialityRoot 5)
         (trialityTrace K D.σ.toRingHom (toRingHom_pow_three D.σ D.hσ) (s * t) : K) := by
-  rw [map_commutatorElement, coe_commutatorElement_sub, coe_map_A, coe_map_A]
+  rw [map_commutatorElement, coe_commutatorElement', coe_map_A, coe_map_A]
   exact (commutator_short_trace D.σ D.hσ s t).2
 
 theorem b5_mem
@@ -318,7 +296,7 @@ theorem lift_comm_five_six
     (z z' : E) (hz : (D.η z : ModGL TwistTag.D4.tag K) ∈ trialityGroup D.σ 4)
     (hz' : (D.η z' : ModGL TwistTag.D4.tag K) ∈ trialityGroup D.σ 5) : Commute z z' := by
   have hY : Commute z' ⁅L.L0.A 1, L.L3.A 1⁆ :=
-    commute_commutatorElement (L.comm0 5 (Or.inr rfl) z' hz' 1) (L.comm3 5 (by decide) z' hz' 1)
+    G2FieldFour.commute_commutatorElement (L.comm0 5 (Or.inr rfl) z' hz' 1) (L.comm3 5 (by decide) z' hz' 1)
   rcases D.long_cases (Or.inr (Or.inl rfl)) hz with h | h
   · exact D.commute_of_map_eq_one h z'
   · exact (D.commute_of_map_eq (L.map_Y5.trans h.symm) hY.symm)
@@ -374,7 +352,7 @@ theorem b6_comm3 (s t t' : K) : Commute ⁅L.L2.A s, L.L3.A t⁆ (L.L3.A t') :=
 theorem b5_add_left
     (s s' t : K) :
     ⁅L.L0.A (s + s'), L.L3.A t⁆ = ⁅L.L0.A s, L.L3.A t⁆ * ⁅L.L0.A s', L.L3.A t⁆ := by
-  rw [L.L0.add, commutatorElement_mul_left', (L.b5_comm0 s' t s).symm.eq, mul_inv_cancel_right]
+  rw [L.L0.add, commutatorElement_mul_left_eq_conj_mul, (L.b5_comm0 s' t s).symm.eq, mul_inv_cancel_right]
   exact (D.long_lift_comm (by decide) _ _ (L.b5_mem s' t) (L.b5_mem s t))
 
 theorem b5_add_right (s t t' : K) :
@@ -384,7 +362,7 @@ theorem b5_add_right (s t t' : K) :
 theorem b6_add_left
     (s s' t : K) :
     ⁅L.L2.A (s + s'), L.L3.A t⁆ = ⁅L.L2.A s, L.L3.A t⁆ * ⁅L.L2.A s', L.L3.A t⁆ := by
-  rw [L.L2.add, commutatorElement_mul_left', (L.b6_comm2 s' t s).symm.eq, mul_inv_cancel_right]
+  rw [L.L2.add, commutatorElement_mul_left_eq_conj_mul, (L.b6_comm2 s' t s).symm.eq, mul_inv_cancel_right]
   exact (D.long_lift_comm (by decide) _ _ (L.b6_mem s' t) (L.b6_mem s t))
 
 theorem b6_add_right (s t t' : K) :
@@ -401,7 +379,7 @@ theorem b5_torus
   have h3 := L.L3.torus g (a, 1) hg t
   rw [w0] at h0
   rw [w3] at h3
-  rw [← h0, ← h3, ← conj_commutatorElement']
+  rw [← h0, ← h3, ← conj_commutatorElement_eq]
   exact D.torus_conj_long (by decide) g _ (a, 1) hg (L.b5_mem s t)
 
 theorem b6_torus
@@ -414,7 +392,7 @@ theorem b6_torus
   have h3 := L.L3.torus g (a, 1) hg t
   rw [w2] at h2
   rw [w3] at h3
-  rw [← h2, ← h3, ← conj_commutatorElement']
+  rw [← h2, ← h3, ← conj_commutatorElement_eq]
   exact D.torus_conj_long (by decide) g _ (a, 1) hg (L.b6_mem s t)
 
 theorem b5_eq
@@ -436,7 +414,7 @@ theorem w_mem
     (D.η ((L.L3.A (D.σ s * D.σ (D.σ t) + D.σ (D.σ s) * D.σ t))⁻¹ * ⁅L.L0.A s, L.L2.A t⁆) :
       ModGL TwistTag.D4.tag K) ∈ heightSeries TwistTag.D4.tag K 4 := by
   rw [map_mul, map_inv, map_commutatorElement, Subgroup.coe_mul, Subgroup.coe_inv,
-    coe_commutatorElement_sub, coe_map_A, coe_map_A, coe_map_A]
+    coe_commutatorElement', coe_map_A, coe_map_A, coe_map_A]
   exact orbitProd_commutator_mem_four (toRingHom_pow_three D.σ D.hσ) s t
 
 theorem B5_trace_eq_one
@@ -563,7 +541,7 @@ theorem Y2_comm3
   L.comm3 1 (Or.inl rfl) Y2 (Y2_mem hY2) c
 
 theorem Y2_comm_Y6 : Commute Y2 ⁅L.L2.A 1, L.L3.A 1⁆ :=
-  commute_commutatorElement (L.Y2_comm2 hY2 1) (L.Y2_comm3 hY2 1)
+  G2FieldFour.commute_commutatorElement (L.Y2_comm2 hY2 1) (L.Y2_comm3 hY2 1)
 
 include L in
 theorem Y2_mul_self :
@@ -611,7 +589,7 @@ theorem Y2_conj_Y5 :
   have hm : (D.η ((L.L2.A 1)⁻¹ * ⁅Y2, L.L0.A 1⁆) : ModGL TwistTag.D4.tag K) ∈
       heightSeries TwistTag.D4.tag K 3 := by
     rw [map_mul, map_inv, map_commutatorElement, Subgroup.coe_mul, Subgroup.coe_inv,
-      coe_commutatorElement_sub, coe_map_A, coe_map_A, hY2, coe_longX, OneMemClass.coe_one]
+      coe_commutatorElement', coe_map_A, coe_map_A, hY2, coe_longX, OneMemClass.coe_one]
     exact commutator_orbitProd_mem_three 1
   set m := (L.L2.A 1)⁻¹ * ⁅Y2, L.L0.A 1⁆ with hmdef
   have hya : Y2 * L.L0.A 1 * Y2⁻¹ = L.L2.A 1 * m * L.L0.A 1 := by
@@ -620,7 +598,7 @@ theorem Y2_conj_Y5 :
   have hyd : Y2 * L.L3.A 1 * Y2⁻¹ = L.L3.A 1 := by
     rw [(L.Y2_comm3 hY2 1).eq, mul_inv_cancel_right]
   obtain ⟨hmd, hmY⟩ := L.V3_comm m hm
-  rw [conj_commutatorElement', hya, hyd,
+  rw [conj_commutatorElement_eq, hya, hyd,
     commutatorElement_triple (g₁ := L.L2.A 1) (g₂ := m) (g₃ := L.L0.A 1) (d := L.L3.A 1) rfl rfl
       hmd.eq (L.comm2 4 (by decide) _ (L.b5_mem 1 1) 1).eq
       hmY.symm.eq]

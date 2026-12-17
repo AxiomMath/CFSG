@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.HypMax
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.C1GNBlockLemmas
 
 public section
 
@@ -11,22 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.ASVolI.ChC CFSG.Quasithi
 section General
 
 variable {G : Type} [Group G]
-
-theorem burnsideC56_blockU_le (A : Subgroup G) : blockU A ≤ A := by
-  rw [blockU, Subgroup.commutator_le]
-  intro a ha b hb
-  have ha' : a ∈ A := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 A ha
-  rw [commutatorElement_def]
-  exact A.mul_mem (A.mul_mem (A.mul_mem ha' hb) (A.inv_mem ha')) (A.inv_mem hb)
-
-theorem burnsideC56_mem_pCore_iff {X : Subgroup G} (a : ↥X) :
-    a ∈ CFSG.pCore 2 ↥X ↔ (a : G) ∈ pCoreOf 2 X := by
-  constructor
-  · intro h
-    exact ⟨a, h, rfl⟩
-  · rintro ⟨b, hb, hba⟩
-    have : b = a := Subtype.ext hba
-    rwa [← this]
 
 theorem burnsideC56_alt3_moves :
     ∀ σ : alternatingGroup (Fin 3), σ ≠ 1 →
@@ -56,7 +45,7 @@ theorem burnsideC56_alt3_no_central {A : Subgroup G} (hA : IsAltType A 3) {z : G
     have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2
     omega
   obtain ⟨u, hu⟩ := hβ (Multiplicative.ofAdd burnsideC56_w110)
-  have huA : (u : G) ∈ A := burnsideC56_blockU_le A u.2
+  have huA : (u : G) ∈ A := HardMathSupport.Curtis.Proving.blockU_le_L A u.2
   have hconj : ((u : ↥(blockU A)) : G) =
       ((⟨z, hzA⟩ : ↥A) : G) * (u : G) * ((⟨z, hzA⟩ : ↥A) : G)⁻¹ := by
     have h1 := hzc (u : G) huA
@@ -81,9 +70,6 @@ theorem burnsideC56_comm_of_quot {K : Subgroup G} {X : Type} [Group X] (α : ↥
     _ = α (a * b * a⁻¹ * b⁻¹ * (b * a)) := by rw [e]
     _ = α (b * a) := by rw [map_mul, h1, one_mul]
     _ = α b * α a := map_mul α b a
-
-theorem burnsideC56_alt5_nonabelian : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x := by
-  decide
 
 theorem burnsideC56_not_short_of_comm {L : Subgroup G}
     (hcomm : ∀ a b : ↥L, a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥L)
@@ -266,9 +252,9 @@ theorem burnsideC56_hypI_blocks {H TH R K₁ : Subgroup G} (_hc : CharTwo H)
     intro t ht hne
     have := hcfg.commute 1 TH.one_mem t ht (by rw [C2Eleven.conjByElt_one]; exact hne.symm)
     rwa [C2Eleven.conjByElt_one] at this
-  have h3K₁ : 3 ∣ Nat.card K₁ := burnsideC5h_p1_three_dvd hcfg.chi0
+  have h3K₁ : 3 ∣ Nat.card K₁ := burnsideC5h_c53_three_dvd hcfg.chi0
   have h3t : ∀ t : G, 3 ∣ Nat.card (conjByElt t K₁) := fun t => by
-    rw [burnsideC5h_p1_card_conjByElt]
+    rw [C116Two.card_conjByElt]
     exact h3K₁
   have hQ2 : IsPGroup 2 (pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   rcases hi with ⟨n, -, Y, _, φ, hφ, hker, hY⟩ | ⟨Y, _, ψ, hψ, hker, ⟨e⟩⟩ |
@@ -289,7 +275,7 @@ theorem burnsideC56_hypI_blocks {H TH R K₁ : Subgroup G} (_hc : CharTwo H)
       exact (burnsideC56_isPSL_card hY).1
     have hnot3 : ¬ IsAltType (oTwoUpper H) 3 := fun h3 => by
       have := burnsideC56_index_of_alt h3
-      rw [burnsideC56_card_alt_three] at this
+      rw [CFSG.Quasithin.C1GN.alt3_card] at this
       omega
     refine ⟨hs, hL, ?_, ?_, ?_⟩
     · rcases hcfg.chi0.2 with h | h | h
@@ -316,7 +302,7 @@ theorem burnsideC56_hypI_blocks {H TH R K₁ : Subgroup G} (_hc : CharTwo H)
     left
     have : Finite Y := Finite.of_equiv _ e.toEquiv.symm
     have hY6 : Nat.card Y = 6 := by
-      rw [Nat.card_congr e.toEquiv, burnsideC56_card_perm_three]
+      rw [Nat.card_congr e.toEquiv, card_perm_three]
     have h9 : ¬ 9 ∣ Nat.card H := burnsideC56_not_nine_dvd ψ hψ hker hY6
     have hidx : (CFSG.pCore 2 ↥K₁).index ∣ 6 :=
       hY6 ▸ burnsideC56_index_pCore_dvd hK₁H ψ hker (burnsideC56_pCoreOf_block hblk)
@@ -327,7 +313,7 @@ theorem burnsideC56_hypI_blocks {H TH R K₁ : Subgroup G} (_hc : CharTwo H)
         omega
       · exact h
       · have := burnsideC56_index_of_alt h
-        rw [burnsideC56_card_alt_five] at this
+        rw [card_alternatingGroup_fin_five] at this
         omega
     have hs : ∀ t ∈ TH, conjByElt t K₁ = K₁ := by
       intro t ht
@@ -344,24 +330,24 @@ theorem burnsideC56_hypI_blocks {H TH R K₁ : Subgroup G} (_hc : CharTwo H)
     obtain ⟨hC, hidx9⟩ := burnsideC56_W3_case ψ hψ hker e
     have hLcomm : ∀ a b : ↥(oTwoUpper H), a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥(oTwoUpper H) := by
       intro a b
-      rw [burnsideC56_mem_pCore_iff, burnsideC56_pCoreOf_oTwoUpper H]
+      rw [Quasithin.szN4_mem_pCore_iff, burnsideC56_pCoreOf_oTwoUpper H]
       refine ⟨(a * b * a⁻¹ * b⁻¹).2, ?_⟩
       simpa using hC a a.2 b b.2
     have hnotblk : ¬ IsBlock2 H (oTwoUpper H) := fun hb =>
       burnsideC56_not_short_of_comm hLcomm (by rw [hidx9]; norm_num) hb.1
     have hK₁comm : ∀ a b : ↥K₁, a * b * a⁻¹ * b⁻¹ ∈ CFSG.pCore 2 ↥K₁ := by
       intro a b
-      rw [burnsideC56_mem_pCore_iff, burnsideC56_pCoreOf_block hblk]
+      rw [Quasithin.szN4_mem_pCore_iff, burnsideC56_pCoreOf_block hblk]
       refine ⟨(a * b * a⁻¹ * b⁻¹).2, ?_⟩
       simpa using hC a (hK₁L a.2) b (hK₁L b.2)
     have h3 : IsAltType K₁ 3 := by
       rcases hcfg.chi0.2 with ⟨m, -, F, _, _, -, α, hα, hker', -⟩ | h | ⟨α, hα, hker', -⟩
       · exfalso
-        obtain ⟨x, y, hxy⟩ := burnsideC56_sl2_nonabelian F
+        obtain ⟨x, y, hxy⟩ := sl2_noncomm F
         exact hxy (burnsideC56_comm_of_quot α hα hker' hK₁comm x y)
       · exact h
       · exfalso
-        obtain ⟨x, y, hxy⟩ := burnsideC56_alt5_nonabelian
+        obtain ⟨x, y, hxy⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
         exact hxy (burnsideC56_comm_of_quot α hα hker' hK₁comm x y)
     refine ⟨?_, h3, hnotblk⟩
     by_contra hne

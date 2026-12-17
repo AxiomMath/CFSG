@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25B
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25Stmts
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -40,20 +41,20 @@ theorem exists_odd_moves {L V : Subgroup G} [IsMulCommutative ↥V]
   set e := Additive.ofMul d with hedef
   set e' := Additive.ofMul d' with he'def
   have hW' : ∀ x : Additive ↥V, x ∈ (ZMod 2) ∙ e → Additive.toMul x ∈ W := fun x hx => by
-    rcases mem_span_singleton_iff_two.mp hx with rfl | rfl
+    rcases mem_span_singleton_iff.mp hx with rfl | rfl
     · exact W.one_mem
     · exact hd
   have hW'' : ∀ x : Additive ↥V, x ∈ (ZMod 2) ∙ e' → Additive.toMul x ∈ W := fun x hx => by
-    rcases mem_span_singleton_iff_two.mp hx with rfl | rfl
+    rcases mem_span_singleton_iff.mp hx with rfl | rfl
     · exact W.one_mem
     · exact hd'
   have hne : e' ∉ (ZMod 2) ∙ e := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hd'1 (Additive.ofMul.injective h)
     · exact hd'd (Additive.ofMul.injective h)
   have hne' : e ∉ (ZMod 2) ∙ e' := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hd1 (Additive.ofMul.injective h)
     · exact hd'd (Additive.ofMul.injective h).symm
@@ -168,7 +169,7 @@ theorem stmt12_2_25_26_of_config_of
   have hTH : (S : Subgroup G) ≤ H := hHs.1.1
   have hLV := le_normalizer_of_hyp1223 hH
   have hVe : IsElemAbelian 2 V := S125.isElemAbelian_of_hyp1223 hH
-  have hV2g : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVe
+  have hV2g : IsPGroup 2 V := G92.isPGroup_two_of_elem hVe
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
@@ -205,18 +206,18 @@ theorem stmt12_2_25_26_of_config_of
     · exfalso
       apply hhM
       refine hNVM (Subgroup.mem_normalizer_iff.mpr fun x => ?_)
-      rw [← BlueprintB2.mem_conjugate_iff, h1]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h1]
     · exact h1
   have hBase : I62.Base V A := ⟨hVe, isElemAbelian_conjugate' hVe h,
-    conjugate_one V ▸ isTISetIn_conjugate hTI 1, isTISetIn_conjugate hTI h, hVA⟩
+    OddStandard.SmallF3.Omega.sec5b517_conjugate_one V ▸ isTISetIn_conjugate hTI 1, isTISetIn_conjugate hTI h, hVA⟩
   have hUN : U ≤ Subgroup.normalizer (V : Set G) := hUT.trans hTV
   have htiU : ASInputs.tiU V A ≠ V := by
     intro htU
     have hVNA : V ≤ Subgroup.normalizer (A : Set G) := htU ▸ inf_le_right
     have hI2 : IsPGroup 2 I := by
       rw [hI]
-      exact IsPGroup.to_sup_of_normal_right' (B2F.isPGroup_of_isElemAbelian hVe)
-        (B2F.isPGroup_of_isElemAbelian (isElemAbelian_conjugate' hVe h)) hVNA
+      exact IsPGroup.to_sup_of_normal_right' (G92.isPGroup_two_of_elem hVe)
+        (G92.isPGroup_two_of_elem (isElemAbelian_conjugate' hVe h)) hVNA
     obtain ⟨_, ⟨eD⟩⟩ := hD
     have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup (U.subgroupOf I)
     rw [Nat.card_congr eD.toEquiv, DihedralGroup.nat_card] at hcard
@@ -381,7 +382,7 @@ theorem stmt12_2_25_26_of_config_of
     by_contra hne
     have hT₀2 : IsPGroup 2 ↥((S : Subgroup G) ⊓ Subgroup.centralizer (L : Set G)) :=
       S.isPGroup.to_le inf_le_left
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (⟨_, hne, hT₀2, rfl⟩ : IsTwoLocal
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (⟨_, hne, hT₀2, rfl⟩ : IsTwoLocal
       (Subgroup.normalizer
         (((S : Subgroup G) ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G)))
     have hLN : L ≤ Subgroup.normalizer

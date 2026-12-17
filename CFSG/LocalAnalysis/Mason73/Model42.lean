@@ -91,13 +91,6 @@ theorem xParity_xT_zpow (hn : 2 ≤ n) (m : ℤ) :
     xParity hn (xT n ^ m) = Multiplicative.ofAdd (m : ZMod 2) := by
   rw [map_zpow, xParity_xT, ← ofAdd_zsmul, zsmul_eq_mul, mul_one]
 
-theorem eq_ofAdd_one_of_ne_one : ∀ q : Multiplicative (ZMod 2), q ≠ 1 →
-    q = Multiplicative.ofAdd 1 := by
-  decide
-
-theorem ofAdd_one_ne_one_zmod2 : Multiplicative.ofAdd (1 : ZMod 2) ≠ 1 := by
-  decide
-
 theorem xParity_hv (hn : 2 ≤ n) {χ : Fin 4 → ℕ} {π : Fin81.R0} (h : detSum (hv n χ) π) :
     xParity hn (el (hv n χ) π h) = 1 := by
   rw [xParity_el]

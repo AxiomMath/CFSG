@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1514
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

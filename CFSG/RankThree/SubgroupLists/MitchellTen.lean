@@ -39,7 +39,7 @@ theorem cliffB_sq_eq_one_of_quartic {p : ℕ} [Fact p.Prime]
     exact sq_eq_one_of_quartic_of_eq_five hp' hθ
   · by_contra hB
     have hp2 : p ≠ 2 := by omega
-    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_charP hp2
+    have h2 : (2 : ZMod p) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
     have hβ : cliffB ⟪t⟫ ⟪g * t * g⁻¹⟫ * cliffB ⟪t⟫ ⟪g * t * g⁻¹⟫ ≠ 1 := by rwa [← sq]
     have hM : ∀ x : G, IsNCInv (x : GL V₄ (ZMod p)) → ⟪x⟫ ∈ (cliffSpace : Submodule (ZMod p) _) :=
       fun x hx => (mem_cliffSpace_of_involution h2 hx.1 hx.2.1 hx.2.2.1 hx.2.2.2).1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.OrderReductions.InvariantOrbitBound
 public import CFSG.Assembly.OrderReductions.MaximalThreePoint
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -113,7 +114,7 @@ theorem sylow_normalizer_card_eq {group : Type*} [Group group] [Finite group]
   obtain ⟨conjugator, conjugates⟩ := MulAction.exists_smul_eq subgroup first second
   have conjugate_image := congrArg (fun current : Sylow prime subgroup =>
     (current : Subgroup subgroup).map subgroup.subtype) conjugates
-  rw [CFSG.OrderReductions.FixedPairSylow.sylow_subtype_smul_image] at conjugate_image
+  rw [sylow_subtype_smul_image] at conjugate_image
   have ambient_invariant : ambient.map (MulAut.conj conjugator.val).toMonoidHom = ambient :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp
       (ambient.le_normalizer (contains conjugator.property))
@@ -298,7 +299,7 @@ theorem pRegular_pair_every_involution_invariant_sylow {group : Type*}
     source involution source_mem mem_first
   let sylow : Sylow prime (CFSG.OrderReductions.TwoPointInvolutions.pairSubgroup first second) :=
     conjugator • source_sylow
-  have image_eq := CFSG.OrderReductions.FixedPairSylow.sylow_subtype_smul_image prime
+  have image_eq := sylow_subtype_smul_image prime
     (CFSG.OrderReductions.TwoPointInvolutions.pairSubgroup first second) source_sylow conjugator
   refine ⟨sylow, ?_⟩
   rw [image_eq, ← Subgroup.map_normalizer_eq_of_bijective _ (MulAut.conj conjugator.val).bijective]

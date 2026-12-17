@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.ConjAction
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.OuterLayers
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.PiFrame
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -72,7 +73,7 @@ theorem piFrame_of_group
   have hstable : ∀ (m : ↥(L ⊔ S)), ∀ u ∈ Uadd V L, (conjEnd hMV) m u ∈ Uadd V L := by
     intro m u hu
     rw [mem_Uadd] at hu ⊢
-    exact conj_mem_commutator (V := V) (L := L) (hMV m m.2) (hML m m.2) _ hu
+    exact normalizer_conj_commutator_mem (A := V) (B := L) (hMV m m.2) (hML m m.2) _ hu
   refine ⟨?_, ?_, hstable, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro w
     apply Additive.toMul.injective

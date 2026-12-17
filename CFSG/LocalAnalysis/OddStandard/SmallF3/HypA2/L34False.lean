@@ -5,37 +5,13 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.SectionCard
 public import CFSG.GH74.GLS.TwoThin.Struct
 public import CFSG.LocalAnalysis.ComponentClassification.GS82HConfigCore
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HypA2
 
 open Subgroup CFSG.Blueprint CFSG.ComponentClassification
-
-private theorem isSLTwoOver_of_iso {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : HarrisLit.IsSLTwoOver q A) : HarrisLit.IsSLTwoOver q B := by
-  obtain ⟨F, i₁, i₂, hF, ⟨eF⟩⟩ := h
-  exact ⟨F, i₁, i₂, hF, ⟨e.symm.trans eF⟩⟩
-
-private theorem card_of_isSLTwoOver' {q : ℕ} {A : Type} [Group A]
-    (h : HarrisLit.IsSLTwoOver q A) : Nat.card A = q * (q ^ 2 - 1) := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
-    Nat.card_eq_fintype_card, hF]
-
-private theorem nonempty_coreQuotEquiv_of_surjective {A B : Type*} [Group A] [Group B] [Finite A]
-    [Finite B] (f : A →* B) (hf : Function.Surjective f) (hodd : Odd (Nat.card f.ker)) :
-    Nonempty (A ⧸ pPrimeCore 2 A ≃* B ⧸ pPrimeCore 2 B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : (pPrimeCore 2 B).comap f = pPrimeCore 2 A :=
-    (CFSG.prime_complement_kernel_core_preimage f hf
-      (fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h))).1
-  let g : A →* B ⧸ pPrimeCore 2 B := (QuotientGroup.mk' _).comp f
-  have hg : Function.Surjective g := (QuotientGroup.mk'_surjective _).comp hf
-  have hker : g.ker = pPrimeCore 2 A := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', hc]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective g hg)⟩
 
 theorem false_of_l34_outcome (hP11 : GS82PumpInputs.L34CentralSLTwoFact) {H : Type} [Group H]
     [Finite H] {M : Subgroup H} {x : H} {T : Subgroup H} {w : H} (h : VCSetting M x T w)
@@ -47,7 +23,7 @@ theorem false_of_l34_outcome (hP11 : GS82PumpInputs.L34CentralSLTwoFact) {H : Ty
   set π := QuotientGroup.mk' O with hπ
   have hMbq : IsQuasisimple Mb :=
     ((HarrisLit.isTwoComponent_iff_isPComponent M).mpr h.hM).2.2
-  have hYO : pPrimeCore 2 Mb = ⊥ := GH74.GLS.pPrimeCore_quotient_eq_bot ↥M
+  have hYO : pPrimeCore 2 Mb = ⊥ := GH74.Uniqueness.pPrimeCore_quotient_pPrimeCore ↥M
   have hZ2 : IsPGroup 2 ↥(center Mb) := Sol78.center_isPGroup_two hYO
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hx' : M.map (MulAut.conj x).toMonoidHom = M :=
@@ -83,7 +59,7 @@ theorem false_of_l34_outcome (hP11 : GS82PumpInputs.L34CentralSLTwoFact) {H : Ty
     have hk' : πT.ker = (π.domRestrict T').ker := MonoidHom.ker_codRestrict _ _ _
     rw [hk']
     exact OddKernel.odd_card_restriction_kernel π (by rw [QuotientGroup.ker_mk']; exact hOodd) T'
-  obtain ⟨eN⟩ := nonempty_coreQuotEquiv_of_surjective πT hπT hπTodd
+  obtain ⟨eN⟩ := GS82PumpInputs.DPrime.nonempty_coreQuotEquiv_of_surjective πT hπT hπTodd
   have hSL' : HarrisLit.IsSLTwoOver 9 (↥T' ⧸ pPrimeCore 2 ↥T') :=
     GSThmB.HConfig.isSLTwoOver_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.hTM).symm hSL
   have hNSL : HarrisLit.IsSLTwoOver 9 (↥N ⧸ pPrimeCore 2 ↥N) :=
@@ -109,7 +85,7 @@ theorem false_of_l34_outcome (hP11 : GS82PumpInputs.L34CentralSLTwoFact) {H : Ty
     have hwMfz : wM ∈ Open.fusionZStar ↥M := by
       rw [show wM = m from Subtype.ext hmw.symm]
       exact hm
-    rw [Sol78.fusionZStar_eq_comap] at hwMfz
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore] at hwMfz
     exact hwMfz
   by_cases hσ1 : σ = 1
   ·
@@ -156,7 +132,7 @@ theorem false_of_l34_outcome (hP11 : GS82PumpInputs.L34CentralSLTwoFact) {H : Ty
       exact hcard
     have hL34' : LieModel (Mb ⧸ center Mb) .PSL 3 2 2 := hL34
     have h20160 : 20160 ∣ Nat.card Mb := by
-      rw [← card_lieModel_psl_three_two_two hL34',
+      rw [← GSThmB.card_of_lieModel_L34 hL34',
         Subgroup.card_eq_card_quotient_mul_card_subgroup (center Mb)]
       exact dvd_mul_right _ _
     exact absurd h20160 (by rw [hcardMb]; decide)

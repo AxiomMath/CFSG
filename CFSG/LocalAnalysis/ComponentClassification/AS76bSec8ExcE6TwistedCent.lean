@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E6EvenRootTorusAutFix
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6InnerBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -35,10 +36,6 @@ theorem eq_zero_of_dvd_add_mul {q : ℤ} (hq : 4 ≤ q) {a b : ℤ} (ha : |a| �
 
 variable {K : Type} [Field K]
 
-theorem perm_perm_E6 :
-    ∀ i : Fin TwistTag.E6.tag.rank, TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  decide
-
 theorem eq_of_single_eq {i j : Fin TwistTag.E6.tag.rank}
     (h : (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ) = Pi.single j 1) : i = j := by
   by_contra hne
@@ -59,10 +56,10 @@ theorem torusElt_mul_mem
         (show TwistTag.E6.perm i ∈ setA from hi') _)), ?_⟩
   refine (mem_twistedFixedGroup_iff_twistHom _ _ _).2
     ⟨mul_mem (torusElt_mem_adjointGroup _ _) (torusElt_mem_adjointGroup _ _), ?_⟩
-  have hρρ : TwistTag.E6.perm (TwistTag.E6.perm i) = i := perm_perm_E6 i
+  have hρρ : TwistTag.E6.perm (TwistTag.E6.perm i) = i := SeitzReduction.twistedE6_perm_perm i
   have hu : Units.map σ.toMonoidHom (Units.map σ.toMonoidHom u) = u := Units.ext (hσσ u)
   rw [map_mul, twistHom_torusElt, twistHom_torusElt, hρρ, hu]
-  exact RootTorus.torusGroup_mul_comm (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
+  exact RankThree.Chevalley.commute_of_mem_torusGroup (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
 
 theorem torusElt_four_mem
     (σ : K →+* K) {s : Kˣ}
@@ -89,7 +86,7 @@ theorem xUnit_mul_mem
     (xUnit_mem_subsystemGroup (show TwistTag.E6.perm i ∈ setA from hi') _), ?_⟩
   refine (mem_twistedFixedGroup_iff_twistHom _ _ _).2
     ⟨mul_mem (xUnit_mem_adjointGroup _ _) (xUnit_mem_adjointGroup _ _), ?_⟩
-  have hρρ : TwistTag.E6.perm (TwistTag.E6.perm i) = i := perm_perm_E6 i
+  have hρρ : TwistTag.E6.perm (TwistTag.E6.perm i) = i := SeitzReduction.twistedE6_perm_perm i
   rw [map_mul, twistHom_xUnit, twistHom_xUnit, hρρ, hσσ, ← pinnedX_single, ← pinnedX_single]
   have hne : (Pi.single (TwistTag.E6.perm i) 1 : Fin TwistTag.E6.tag.rank → ℤ) ≠
       Pi.single i 1 := fun h => hρ (eq_of_single_eq h)
@@ -98,7 +95,7 @@ theorem xUnit_mul_mem
     have := congrFun h i
     rw [Pi.single_eq_of_ne (Ne.symm hρ), Pi.neg_apply, Pi.single_eq_same] at this
     omega
-  exact (commute_pinnedX_of_not_isRoot (isRoot_single _ _) (isRoot_single _ _) hne hne'
+  exact (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ _) (isRoot_single _ _) hne hne'
     (by rwa [add_comm]) (σ c) c).eq
 
 theorem pinnedX_fixed_mem
@@ -240,7 +237,7 @@ theorem smul_eq_of_commute
   have e : pinnedX TwistTag.E6.tag K (w • β) (torusRootChar h (w • β) * 1) =
       pinnedX TwistTag.E6.tag K β 1 := by
     rw [← conj_pinnedX_of_mem_torusGroup hh hroot,
-      ← canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ]
+      ← StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hβ]
     calc h * (canonicalRep (coxeterSystem TwistTag.E6.tag) K w * pinnedX TwistTag.E6.tag K β 1 *
           (canonicalRep (coxeterSystem TwistTag.E6.tag) K w)⁻¹) * h⁻¹ =
         pinnedX TwistTag.E6.tag K β 1 * (h * canonicalRep (coxeterSystem TwistTag.E6.tag) K w) *
@@ -298,7 +295,7 @@ theorem not_swap
     have := congrFun e i
     rw [Pi.single_eq_of_ne (Ne.symm hρ), Pi.neg_apply, Pi.single_eq_same] at this
     omega
-  have hcomm := commute_pinnedX_of_not_isRoot (E := K) (isRoot_single _ _) (isRoot_single _ _)
+  have hcomm := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (E := K) (isRoot_single _ _) (isRoot_single _ _)
     hne hne' (by rwa [add_comm])
   have key : ∀ c : K,
       torusRootChar h (Pi.single i 1) * σ c = c ∧
@@ -319,8 +316,8 @@ theorem not_swap
           xUnit TwistTag.E6.tag K (TwistTag.E6.perm i) (σ c) *
             (canonicalRep (coxeterSystem TwistTag.E6.tag) K w)⁻¹) * h⁻¹) by group,
       ← pinnedX_single, ← pinnedX_single,
-      canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _),
-      canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), hwi, hwj,
+      StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _),
+      StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ _), hwi, hwj,
       conj_pinnedX_of_mem_torusGroup hh (isRoot_single _ _),
       conj_pinnedX_of_mem_torusGroup hh (isRoot_single _ _), (hcomm _ _).eq] at e2
     obtain ⟨e3, e4⟩ := eq_of_pinnedX_mul_eq (Ne.symm hρ) e2
@@ -411,7 +408,7 @@ theorem mem_thetaRankOneGroup_of_torus_twisted
       (map_one σ))
     rw [rootDiagUnit_conj_pinnedX b (isRoot_single _ _), mul_one] at e
     have e' := pinnedX_injective _ _ _ e
-    rw [rootChar_single'] at e'
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.twE6CI_rootChar_single] at e'
     exact Units.ext e'
   have hpair : ∀ {i : Fin TwistTag.E6.tag.rank}, i ≠ e6Idx 1 → TwistTag.E6.perm i ≠ e6Idx 1 →
       TwistTag.E6.perm i ≠ i → ¬IsRoot TwistTag.E6.tag
@@ -428,7 +425,7 @@ theorem mem_thetaRankOneGroup_of_torus_twisted
       ← pinnedX_single, ← pinnedX_single, rootDiagUnit_conj_pinnedX b (isRoot_single _ _),
       rootDiagUnit_conj_pinnedX b (isRoot_single _ _), mul_one, mul_one] at e
     obtain ⟨e1, e2⟩ := eq_of_pinnedX_mul_eq (Ne.symm hρ) e
-    rw [rootChar_single'] at e1 e2
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.twE6CI_rootChar_single] at e1 e2
     exact ⟨Units.ext e1, Units.ext e2⟩
   obtain ⟨h0, h5⟩ := hpair (i := e6Idx 0) (by decide) (by decide) (by decide)
     (not_isRoot_single_add_0_5)
@@ -446,13 +443,6 @@ theorem mem_thetaRankOneGroup_of_torus_twisted
   rw [hbθ]
   rfl
 
-theorem sigma_sigma [Finite K] {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
-    (hσ : ∀ c, σ c = c ^ 2 ^ f) (c : K) : σ (σ c) = c := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [hσ, hσ, ← pow_mul, ← sq, ← hK]
-  exact FiniteField.pow_card c
-
 theorem mem_thetaRankOneGroup_of_mem_centralizer_twisted
     [Finite K] [CharP K 2]
     {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
@@ -465,7 +455,7 @@ theorem mem_thetaRankOneGroup_of_mem_centralizer_twisted
   have hq4 : 4 ≤ 2 ^ f :=
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have hσσ : ∀ c, σ (σ c) = c := sigma_sigma hK hσ
+  have hσσ : ∀ c, σ (σ c) = c := involutive_of_natCard_eq hK hσ
   obtain ⟨u, hu⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
   have hu' : orderOf u = (2 ^ f) ^ 2 - 1 := by rw [hu, Nat.card_units, hK]
   have hσu : Units.map σ.toMonoidHom u = u ^ 2 ^ f := Units.ext (by simp [hσ])

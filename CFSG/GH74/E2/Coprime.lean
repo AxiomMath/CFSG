@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.PreuniquenessRankFour.GeneratorRank
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -109,22 +110,6 @@ theorem ord_mul_card_le_rank {G : Type*} [Group G] [Finite G] {A X : Subgroup G}
       exact (Nat.lt_pow_self hp.one_lt).le.trans (hk ▸ E.card_le_card_group)
     · rw [Subgroup.card_top, hcard]
   exact (Nat.mul_le_mul_left _ hr).trans h1
-
-theorem le_normalizer_of_normalizes {G : Type*} [Group G] {A V : Subgroup G}
-    (h : ∀ a ∈ A, ∀ v ∈ V, a * v * a⁻¹ ∈ V) : A ≤ normalizer (V : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => h a ha v hv, fun hv => ?_⟩
-  have h1 := h a⁻¹ (inv_mem ha) _ hv
-  have h2 : a⁻¹ * (a * v * a⁻¹) * a⁻¹⁻¹ = v := by group
-  rwa [h2] at h1
-
-theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  have h1 : (2 : ZMod 3) ^ 2 = 1 := by decide
-  have h2 : (2 : ZMod 3) ≠ 1 := by decide
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime h1 h2
 
 theorem three_le_orderOf_two_zmod {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     3 ≤ orderOf (2 : ZMod p) := by

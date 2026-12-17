@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinCoxeterCard
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRest
 public import Mathlib.GroupTheory.Perm.DomMulAct
 public import Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -176,18 +177,6 @@ private theorem inv_ne_self_three {a : Multiplicative (ZMod 3)} (ha : a ≠ 1) :
   have hzero : Multiplicative.toAdd a = 0 :=
     (mul_eq_zero.mp htwo).resolve_left (by decide)
   exact ha (Multiplicative.toAdd.injective hzero)
-
-private theorem card_complement_pair {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
-    Fintype.card {t : Fin n // t ≠ i ∧ t ≠ j} = n - 2 := by
-  classical
-  have hp : Fintype.card {t : Fin n // t = i ∨ t = j} = 2 := by
-    rw [Fintype.card_subtype]
-    have heq : Finset.univ.filter (fun t : Fin n => t = i ∨ t = j) = {i, j} := by
-      ext t; simp
-    rw [heq, Finset.card_pair hij]
-  rw [Fintype.card_congr (Equiv.subtypeEquivRight (fun t : Fin n =>
-    (not_or : ¬ (t = i ∨ t = j) ↔ t ≠ i ∧ t ≠ j).symm)),
-    Fintype.card_subtype_compl, Fintype.card_fin, hp]
 
 theorem card_signed_stabilizer_two_support_le {n : ℕ}
     {v : Fin n → Multiplicative (ZMod 3)} {i j : Fin n} (hij : i ≠ j)

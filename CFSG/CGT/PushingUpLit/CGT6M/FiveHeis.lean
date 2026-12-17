@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveComm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -154,16 +155,6 @@ theorem not_le_fixSub_self {x : MulAut V} (hx5 : x ^ 5 = 1) (hV : ∀ v : V, v ^
   rw [hbot, Subgroup.card_bot] at hN
   omega
 
-omit [Finite V] in
-theorem pow_apply_mem_of_inv {z : MulAut V} {N : Subgroup V} (hNz : ∀ n ∈ N, z n ∈ N) (k : ℕ) :
-    ∀ n ∈ N, (z ^ k) n ∈ N := by
-  induction k with
-  | zero => intro n hn; simpa using hn
-  | succ k ih =>
-    intro n hn
-    rw [pow_succ, MulAut.mul_apply]
-    exact ih _ (hNz n hn)
-
 theorem false_of_heisenberg_central {p q z : MulAut V} (hp5 : p ^ 5 = 1) (hz5 : z ^ 5 = 1)
     (hz1 : z ≠ 1) (hpz : p * z = z * p) (hqz : q * z = z * q) (hrel : q * p * q⁻¹ = z * p)
     (hV : ∀ v : V, v ^ 2 = 1) (h16 : Nat.card (commSub z) ≤ 16) : False := by
@@ -195,7 +186,7 @@ theorem false_of_heisenberg_central {p q z : MulAut V} (hp5 : p ^ 5 = 1) (hz5 : 
     rw [hconj] at h1
     have h2 : (z ^ a * p ^ b) ((z ^ b) n) = n := h1
     have h3 : (z ^ a * p ^ b) ((z ^ b) n) = (z ^ b) n :=
-      hfix (pow_apply_mem_of_inv hNz b n hn)
+      hfix (pow_stable hNz b n hn)
     rw [h3] at h2
     exact h2
   have hzfix : commSub z ≤ fixSub z := by
@@ -249,7 +240,7 @@ theorem false_of_heisenberg_noncentral {u v z : MulAut V} {s : ℕ} (hu5 : u ^ 5
       rw [hconj] at h1
       have h2 : (u ^ a * z ^ b) ((z ^ (s * a)) n) = n := h1
       have h3 : (u ^ a * z ^ b) ((z ^ (s * a)) n) = (z ^ (s * a)) n :=
-        hfix (pow_apply_mem_of_inv hNz (s * a) n hn)
+        hfix (pow_stable hNz (s * a) n hn)
       rw [h3] at h2
       exact h2
     have hzfix : ∀ n ∈ commSub u, z n = n := by
@@ -347,7 +338,7 @@ theorem false_of_heisenberg_noncentral {u v z : MulAut V} {s : ℕ} (hu5 : u ^ 5
         exact h
       have hfixu : commSub u ≤ fixSub u := by
         intro n hn
-        have hn' : (z ^ (4 * s)) n ∈ commSub u := pow_apply_mem_of_inv hNz (4 * s) n hn
+        have hn' : (z ^ (4 * s)) n ∈ commSub u := pow_stable hNz (4 * s) n hn
         have h3 : (z ^ (4 * s)) n = n := by
           have := e1 _ hn'
           rw [e2 n hn] at this

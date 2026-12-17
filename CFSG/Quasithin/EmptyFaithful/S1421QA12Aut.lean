@@ -21,13 +21,6 @@ theorem exists_equiv_projectiveSL {X : Type} [Group X] (hX : IsPSL 3 2 2 X) :
   exact ⟨F, hF, hFin, by simpa using hcard,
     ⟨e.trans (QuasithinUnique.Id2519.projectiveSLEquivStatedProj 3 F).symm⟩⟩
 
-theorem two_le_pRank_psl34 {X : Type} [Group X] [Finite X] (hX : IsPSL 3 2 2 X) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
-  obtain ⟨F, hF, hFin, hcard, ⟨e⟩⟩ := exists_equiv_projectiveSL hX
-  have h1 := RankThree.PartTwo.KFacts.L34.pRank_three_projectiveSL (k := F) hcard
-  have h2 := RankThree.PartOne.KLC.pRank_congr_mulEquiv e (p := 3) (by norm_num)
-  rw [← CFSG.SectionRank.pRank_eq_open_pRank_top, h2, h1]
-
 theorem perfect_subgroup_le_inn {X : Type} [Group X] [Finite X] (hX : IsPSL 3 2 2 X)
     {P : Subgroup (MulAut X)} (hP : ⁅P, P⁆ = P) :
     P ≤ (MulAut.conj : X →* MulAut X).range := by
@@ -36,7 +29,7 @@ theorem perfect_subgroup_le_inn {X : Type} [Group X] [Finite X] (hX : IsPSL 3 2 
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
     exact RankThree.PartTwo.KFacts.L34.card_mulAut hcard
   have hZ := H13.A5.center_eq_bot_of_isPSL34 hX
-  have hX20 := H13.A5.card_of_isPSL34 hX
+  have hX20 := Ch1Four.card_of_isPSL_three_four hX
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
     rw [injective_iff_map_eq_one]
     intro z hz
@@ -64,7 +57,7 @@ theorem perfect_subgroup_le_inn {X : Type} [Group X] [Finite X] (hX : IsPSL 3 2 
     rw [hIcard, hA] at h
     omega
   have hsolv : Group.IsSolvable (MulAut X ⧸ I) := by
-    refine RankThree.PartTwo.Sec4.Census.isSolvable_of_card_dvd_two_pow_mul_three_pow
+    refine HardMathSupport.Dickson.I271.isSolvable_of_card_dvd_two_three
       (a := 2) (b := 1) ?_
     show I.index ∣ 2 ^ 2 * 3 ^ 1
     rw [hindex]

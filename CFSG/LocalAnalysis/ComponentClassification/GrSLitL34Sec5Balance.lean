@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGW35
 public import CFSG.ClassicalInvolution.Balance.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitConn
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -94,24 +100,6 @@ theorem eq_of_pPrimeCore_sup_eq {M K : Subgroup G} (hKM : K ≤ M)
   have : (⟨m, hm⟩ : M) ∈ K' := htop ▸ mem_top _
   exact this
 
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {M D : Subgroup G}
-    (hD : D ≤ normalizer (M : Set G)) : ⁅M, D⁆ ≤ M := by
-  rw [commutator_le]
-  intro m hm d hd
-  rw [commutatorElement_def]
-  have h1 : d * m⁻¹ * d⁻¹ ∈ M := (mem_normalizer_iff.mp (hD hd) _).mp (inv_mem hm)
-  rw [mul_assoc, mul_assoc]
-  exact mul_mem hm (by rw [← mul_assoc]; exact h1)
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (x : G) :
-    centralizer ((zpowers x : Subgroup G) : Set G) = centralizer ({x} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-theorem z2z2_mul_self : ∀ a : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), a * a = 1 := by
-  decide
-
 theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
     (hloc : LocallyTwoBalanced G) : GWTwoBalanced G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -121,12 +109,12 @@ theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
     intro e he
     have h2 : φ (⟨e, he⟩ * ⟨e, he⟩) = 1 := by
       rw [map_mul]
-      exact z2z2_mul_self _
+      exact mul_self_two _
     exact congrArg Subtype.val (φ.injective (h2.trans (map_one φ).symm))
   have hE4 : Nat.card E = 4 := by
     rw [Nat.card_congr φ.toEquiv, Nat.card_prod, Nat.card_eq_fintype_card,
       Fintype.card_multiplicative, ZMod.card]
-  have hCx := centralizer_zpowers_eq x
+  have hCx := centralizer_zpowers' x
   rw [← hCx]
   set C := centralizer ((zpowers x : Subgroup G) : Set G) with hC
   set Δ : Subgroup G := ⨅ (e : G) (_ : e ∈ E) (_ : e ≠ 1),
@@ -164,7 +152,7 @@ theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
       exact (Commute.zpow_zpow (show Commute e x from hxE e he) i j).eq
     have h := hSol G (zpowers e) (zpowers x) hS hT hcommS h2S hcommT h2T hST
     obtain ⟨⟨h1, -⟩, h2, -⟩ := h
-    rw [centralizer_zpowers_eq e] at h1 h2
+    rw [centralizer_zpowers' e] at h1 h2
     exact ⟨h1, h2⟩
   have hEne : ∃ e ∈ E, e ≠ 1 := by
     by_contra hne
@@ -246,7 +234,7 @@ theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
   have hnormal : ∀ A : Subgroup G, A ≤ normalizer (M : Set G) →
       (⁅M, A⁆.subgroupOf M).Normal := by
     intro A hA
-    rw [normal_subgroupOf_iff (commutator_le_of_le_normalizer hA)]
+    rw [normal_subgroupOf_iff (commutator_le_left_of_le_normalizer hA)]
     intro k m hk hm
     have h1 : ⁅M, A⁆ ≤ (⁅M, A⁆).comap (MulAut.conj m).toMonoidHom := by
       rw [commutator_le]
@@ -268,11 +256,11 @@ theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
       (centralizer ({e₀} : Set G)).subtype ⊓ C ≤ normalizer (M : Set G) :=
     ((hsol e₀ he₀ he₀1).2 M hMC hM).1
   have hT1 : ⁅M, zpowers e₀⁆ = M := eq_of_pPrimeCore_sup_eq
-    (commutator_le_of_le_normalizer (zpowers_le.mpr he₀N))
+    (commutator_le_left_of_le_normalizer (zpowers_le.mpr he₀N))
     (hnormal _ (zpowers_le.mpr he₀N)) hperf hz₀
   have hT2 : ⁅M, (pPrimeCore 2 (centralizer ({e₀} : Set G))).map
       (centralizer ({e₀} : Set G)).subtype ⊓ C⁆ = M :=
-    eq_of_pPrimeCore_sup_eq (commutator_le_of_le_normalizer hDeN) (hnormal _ hDeN) hperf hD₀
+    eq_of_pPrimeCore_sup_eq (commutator_le_left_of_le_normalizer hDeN) (hnormal _ hDeN) hperf hD₀
   have hMx : M ≤ centralizer ({x} : Set G) := hCx ▸ hMC
   have hMpx : IsPComponent 2 (M.subgroupOf (centralizer ({x} : Set G))) := hCx ▸ hM
   have hT2x : ⁅M, (pPrimeCore 2 (centralizer ({e₀} : Set G))).map
@@ -292,10 +280,10 @@ theorem gwTwoBalanced_of_locallyTwoBalanced (hSol : SolomonCommutingCoreInput)
     exact le_iSup (fun _ : ∀ b ∈ E, b * b = 1 => Δ) hE2
   have hle : ⁅M, D⁆ ≤ OC := (commutator_mono le_rfl (inf_le_inf_right C hΔW)).trans hbal
   apply hMD
-  have hMD' : ⁅M, D⁆ ≤ M ⊓ OC := le_inf (commutator_le_of_le_normalizer
+  have hMD' : ⁅M, D⁆ ≤ M ⊓ OC := le_inf (commutator_le_left_of_le_normalizer
     ((hDe e₀ he₀ he₀1).trans hDeN)) hle
   refine hMD'.trans (UnbalancedGS.inf_le_map_pPrimeCore_two ?_ ?_)
-  · exact fun m hm => UnbalancedGS.normalizer_le_normalizer_map_of_characteristic C
+  · exact fun m hm => normalizer_le_normalizer_map_characteristic C
       (pPrimeCore 2 C) (le_normalizer (hMC hm))
   · rw [hOC, card_map_of_injective (subtype_injective _)]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card

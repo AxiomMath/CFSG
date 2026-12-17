@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.ABGTheoremB.V5Tools
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -22,24 +25,6 @@ universe u
 section General
 
 variable {G : Type u} [Group G] [Finite G]
-
-private theorem r1i_le_sup_of_isSylowOf {p : ℕ} [Fact p.Prime] {N C S : Subgroup G}
-    (hCN : C ≤ N) (hS : IsSylowOf p S N) {n : ℕ} (hn : C.relIndex N = p ^ n) : N ≤ S ⊔ C := by
-  have hBN : S ⊔ C ≤ N := sup_le hS.le hCN
-  have h1 := Subgroup.relIndex_mul_relIndex C (S ⊔ C) N le_sup_right hBN
-  have h2 := Subgroup.relIndex_mul_relIndex S (S ⊔ C) N le_sup_left hBN
-  have hdvd : (S ⊔ C).relIndex N ∣ p ^ n := by
-    rw [← hn, ← h1]
-    exact Dvd.intro_left _ rfl
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Fact.out).mp hdvd
-  have hS' := (isSylowOf_iff.mp hS).2.2
-  rcases Nat.eq_zero_or_pos k with rfl | hkpos
-  · rw [pow_zero] at hk
-    exact Subgroup.relIndex_eq_one.mp hk
-  · exfalso
-    apply hS'
-    rw [← h2, hk]
-    exact Dvd.dvd.mul_left (dvd_pow_self p hkpos.ne') _
 
 private theorem r1i_pCoreIn_ne_bot {p : ℕ} [Fact p.Prime] {Y : Subgroup G}
     (hY : Odd (Nat.card Y)) (hpp : pPrimeCoreIn p Y = ⊥) (hY1 : Y ≠ ⊥) : pCoreIn p Y ≠ ⊥ := by
@@ -82,7 +67,7 @@ private theorem r1i_le_normalizer_thompsonCenter {p : ℕ} [Fact p.Prime] (hp2 :
     W ≤ Subgroup.normalizer (CFSG.thompsonCenter U : Set G) := by
   have hYodd : Odd (Nat.card (U ⊔ W : Subgroup G)) := by
     rw [V56.card_sup_pPrime Fact.out hUp hWp hUW]
-    exact (V56.odd_card_of_isPGroup Fact.out hp2 hUp).mul hWodd
+    exact (odd_card_of_isPGroup_of_ne_two Fact.out hp2 hUp).mul hWodd
   have hUY : IsSylowOf p U (U ⊔ W) := V56.isSylowOf_sup_pPrime Fact.out hUp hWp hUW
   have hB := r1i_pCoreIn_ne_bot hYodd hcore
     (fun h => hU1 (le_bot_iff.mp (h ▸ (le_sup_left : U ≤ U ⊔ W))))
@@ -108,8 +93,8 @@ private theorem r1i_isSylowOf_sup (hσ : σ.IsValid) {K U : Subgroup G} (hDK : �
   have hKO : K ≤ Subgroup.normalizer ((oddCoreIn K : Subgroup G) : Set G) :=
     le_normalizer_oddCoreIn K
   have hYodd : Odd (Nat.card (oddCoreIn K ⊔ U : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd (hUK.trans hKO) (odd_card_oddCoreIn K)
-      (V56.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hUp)
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer (hUK.trans hKO) (odd_card_oddCoreIn K)
+      (odd_card_of_isPGroup_of_ne_two hσ.p_prime hσ.p_ne_two hUp)
   have hDY : σ.D ≤ Subgroup.normalizer ((oddCoreIn K ⊔ U : Subgroup G) : Set G) :=
     (le_inf (hDK.trans hKO) hDU).trans (normalizer_inf_normalizer_le_normalizer_sup _ _)
   obtain ⟨R, hR, hUR, hDR⟩ := exists_isSylowOf_normalized_ge_of_odd hσ.p_prime hD2 hDY hYodd
@@ -129,8 +114,8 @@ private theorem r1i_exists_X (hσ : σ.IsValid) {K U : Subgroup G} (hDK : σ.D �
   have hKO : K ≤ Subgroup.normalizer (O : Set G) := le_normalizer_oddCoreIn K
   have hYK : O ⊔ U ≤ K := sup_le (oddCoreIn_le K) hUK
   have hYodd : Odd (Nat.card (O ⊔ U : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd (hUK.trans hKO) (odd_card_oddCoreIn K)
-      (V56.odd_card_of_isPGroup hσ.p_prime hσ.p_ne_two hUp)
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer (hUK.trans hKO) (odd_card_oddCoreIn K)
+      (odd_card_of_isPGroup_of_ne_two hσ.p_prime hσ.p_ne_two hUp)
   have hD2 : IsPGroup 2 σ.D := σ.S.isPGroup.to_le σ.D_le_S
   have hDY : σ.D ≤ Subgroup.normalizer ((O ⊔ U : Subgroup G) : Set G) :=
     (le_inf (hDK.trans hKO) hDU).trans (normalizer_inf_normalizer_le_normalizer_sup _ _)
@@ -159,14 +144,14 @@ private theorem r1i_exists_X (hσ : σ.IsValid) {K U : Subgroup G} (hDK : σ.D �
     le_antisymm (sup_le inf_le_left le_sup_left) (hYOB.trans (sup_comm _ _).le)
   obtain ⟨n, hn⟩ : ∃ n : ℕ, ((O ⊔ U) ⊓ σ.N ⊓ O).relIndex ((O ⊔ U) ⊓ σ.N) = σ.p ^ n := by
     have h1 : ((O ⊔ U) ⊓ σ.N ⊓ O).relIndex ((O ⊔ U) ⊓ σ.N) = O.relIndex U := by
-      rw [inf_comm, Subgroup.inf_relIndex_right, ← relIndex_sup_right_of_le_normalizer hBO, hBY,
-        sup_comm, relIndex_sup_right_of_le_normalizer (hUK.trans hKO)]
+      rw [inf_comm, Subgroup.inf_relIndex_right, ← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hBO, hBY,
+        sup_comm, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hUK.trans hKO)]
     rw [h1]
     obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hUp
     have hdvd : O.relIndex U ∣ σ.p ^ a := ha ▸ Subgroup.relIndex_dvd_card O U
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hσ.p_prime).mp hdvd
     exact ⟨k, hk⟩
-  have hBle := r1i_le_sup_of_isSylowOf (inf_le_left : (O ⊔ U) ⊓ σ.N ⊓ O ≤ (O ⊔ U) ⊓ σ.N) hX hn
+  have hBle := le_sup_of_isSylowOf_of_relIndex_eq_pow (inf_le_left : (O ⊔ U) ⊓ σ.N ⊓ O ≤ (O ⊔ U) ⊓ σ.N) hX hn
   calc O ⊔ U ≤ O ⊔ ((O ⊔ U) ⊓ σ.N) := hYOB
     _ ≤ O ⊔ (X ⊔ ((O ⊔ U) ⊓ σ.N ⊓ O)) := sup_le_sup_left hBle _
     _ ≤ X ⊔ O := sup_le le_sup_right (sup_le le_sup_left (inf_le_right.trans le_sup_right))
@@ -194,7 +179,7 @@ theorem propR1Input_of (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVN
   have hUY := σ.r1i_isSylowOf_sup hσ hDK hU
   have hUO : IsSylowOf σ.p (U ⊓ O) O :=
     hUY.inf_of_le_normalizer le_sup_left (sup_le Subgroup.le_normalizer (hUK.trans hKO))
-  have hU1 : U ≠ ⊥ := fun h => V56.ne_bot_of_isSylowOf hσ.p_prime hP
+  have hU1 : U ≠ ⊥ := fun h => ne_bot_of_isSylowOf_of_dvd_nc hσ.p_prime hP
     (hr.dvd_CL.trans (Subgroup.card_dvd_of_le inf_le_left)) (le_bot_iff.mp (h ▸ hPU))
   have hWZ := r1i_le_normalizer_thompsonCenter hp2 hUp hU1 hWp hWodd hUperm.1.2 hcore
   obtain ⟨X, hXN, hXK, hXp, hDX, hXO⟩ := σ.r1i_exists_X hσ hDK hfac hUK hUp hDU
@@ -205,7 +190,7 @@ theorem propR1Input_of (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVN
   ·
     have hXW := hR.normalizes W hW X hXN hXp hDX
     have hXW' : X ≤ Subgroup.normalizer ((W ⊔ O : Subgroup G) : Set G) := by
-      apply V56.le_normalizer_of_conj_mem
+      apply le_normalizer_of_forall_conj
       intro x hx a ha
       have haWO : a ∈ ((W ⊔ O : Subgroup G) : Set G) := ha
       rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ (hWK.trans hKO)] at haWO
@@ -276,7 +261,7 @@ theorem propR1Input_of (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hN : σ.IVN
     have hc1 : K ⊓ σ.N ⊓ Subgroup.normalizer ((σ.ON ⊔ X : Subgroup G) : Set G) ≤
         Subgroup.normalizer ((O ⊔ U : Subgroup G) : Set G) := by
       rw [← hXO]
-      apply V56.le_normalizer_of_conj_mem
+      apply le_normalizer_of_forall_conj
       intro k hk a ha
       have hkK : k ∈ K := hk.1.1
       have haXO : a ∈ ((X ⊔ O : Subgroup G) : Set G) := ha

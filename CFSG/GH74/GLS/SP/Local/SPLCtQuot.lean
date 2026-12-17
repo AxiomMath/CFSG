@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLCtT2
 public import CFSG.GH74.GLS.IVK.L2.Lemma12j
 public import CFSG.GH74.GLS.SP.Local.SPLCtT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,21 +38,6 @@ theorem sup_zpowers_decomp {I : Subgroup G} {x : G} (hx : ∀ i ∈ I, x * i * x
   exact ⟨k, i, hi, rfl⟩
 
 variable [Finite G]
-
-theorem mul_mem_of_index_two {B Y : Subgroup G} (hBY : B ≤ Y) (hcard : Nat.card ↥Y = 2 * Nat.card ↥B)
-    {a b : G} (ha : a ∈ Y) (hb : b ∈ Y) (ha' : a ∉ B) (hb' : b ∉ B) : a * b ∈ B := by
-  have hidx : (B.subgroupOf Y).index = 2 := by
-    have h1 := Subgroup.card_mul_index (B.subgroupOf Y)
-    have h2 : Nat.card ↥(B.subgroupOf Y) = Nat.card ↥B :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBY).toEquiv
-    rw [h2, hcard] at h1
-    have hpos : 0 < Nat.card ↥B := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_left hpos (by rw [h1]; ring)
-  have key := Subgroup.mul_mem_iff_of_index_two hidx (a := (⟨a, ha⟩ : ↥Y)) (b := (⟨b, hb⟩ : ↥Y))
-  have h3 : (⟨a, ha⟩ : ↥Y) * ⟨b, hb⟩ ∈ B.subgroupOf Y := by
-    rw [key]
-    exact iff_of_false ha' hb'
-  exact h3
 
 end Aux
 

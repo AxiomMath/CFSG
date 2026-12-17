@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx38
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx20
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx31
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -70,13 +74,13 @@ theorem relIndex_W_eq_two (hII : II4_4_4_center) (hq : II4_4_quat)
     apply hs.z_ne
     have := mul_left_cancel (a := u) (by simpa using ht₀u.symm : u * 1 = u * z)
     exact this.symm
-  have hpos : (Wsub S U).relIndex S ≠ 0 := Basic.relIndex_ne_zero' _ _
+  have hpos : (Wsub S U).relIndex S ≠ 0 := relIndex_ne_zero_of_finite' _ _
   omega
 
 theorem card_S_eq_two_W (hII : II4_4_4_center) (hq : II4_4_quat)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) (hk : Nat.card ↥(Vof S K₁ W₂) = 2 ^ (1 + 1)) :
     Nat.card ↥S = 2 * Nat.card ↥(Wsub S U) := by
-  have h1 := Basic.card_mul_relIndex_of_le (W_le_S : Wsub S U ≤ S)
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (W_le_S : Wsub S U ≤ S)
   rw [hs.relIndex_W_eq_two hII hq hk] at h1
   omega
 
@@ -93,7 +97,7 @@ theorem t₀_not_mem_W (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ 
 theorem not_mem_M₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {t₀ : G}
     (ht₀S : t₀ ∈ S) (ht₀W : t₀ ∉ Wsub S U) : t₀ ∉ Wsub S U ⊔ zpowers h := by
   intro hmem
-  obtain ⟨x₁, hx₁, w₁, hw₁, hx⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers h)
+  obtain ⟨x₁, hx₁, w₁, hw₁, hx⟩ := mem_sup_of_normalizer (A := zpowers h)
     (B := Wsub S U) hs.h_le_normalizer_W (sup_comm (Wsub S U) (zpowers h) ▸ hmem)
   have hx₁S : x₁ ∈ S := by
     have : x₁ = t₀ * w₁⁻¹ := by rw [hx]; group
@@ -146,13 +150,13 @@ theorem M₁_norm (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
 
 theorem card_M₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     Nat.card ↥(Wsub S U ⊔ zpowers h) = Nat.card ↥(Wsub S U) * Nat.card ↥(zpowers h) := by
-  have h1 := Basic.card_sup_mul_card_inf' (A := Wsub S U) (B := zpowers h) hs.h_le_normalizer_W
+  have h1 := M.card_sup_mul_card_inf (A := Wsub S U) (B := zpowers h) hs.h_le_normalizer_W
   rw [hs.W_inf_h hII, Subgroup.card_bot, mul_one] at h1
   exact h1
 
 theorem relIndex_h_M₁ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     (zpowers h).relIndex (Wsub S U ⊔ zpowers h) = Nat.card ↥(Wsub S U) := by
-  have h1 := Basic.card_mul_relIndex_of_le (A := zpowers h) (B := Wsub S U ⊔ zpowers h) le_sup_right
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex (A := zpowers h) (B := Wsub S U ⊔ zpowers h) le_sup_right
   have hpos : 0 < Nat.card ↥(zpowers h) := Nat.card_pos
   have h2 : Nat.card ↥(zpowers h) * (zpowers h).relIndex (Wsub S U ⊔ zpowers h) =
       Nat.card ↥(zpowers h) * Nat.card ↥(Wsub S U) := by

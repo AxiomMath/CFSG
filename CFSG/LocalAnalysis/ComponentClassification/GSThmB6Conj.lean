@@ -14,18 +14,6 @@ namespace Six
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_layerIn [Finite G] (Y : Subgroup G) (c : G) :
-    conjugate (layerIn Y) c = layerIn (conjugate Y c) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set φ : G ≃* G := MulAut.conj c⁻¹ with hφ
-  let ψ : ↥Y ≃* ↥(conjugate Y c) := Y.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hcomm : φ.toMonoidHom.comp Y.subtype = (conjugate Y c).subtype.comp ψ.toMonoidHom := by
-    ext y
-    rfl
-  change ((pLayer Y 2).map Y.subtype).map φ.toMonoidHom =
-    (pLayer (conjugate Y c) 2).map (conjugate Y c).subtype
-  rw [map_map, hcomm, ← map_map, UnbalancedGS.FixedLayerPComponent.map_pLayer_mulEquiv 2 ψ]
-
 theorem conjugate_oddCoreIn (L : Subgroup G) (c : G) :
     conjugate (oddCoreIn L) c = oddCoreIn (conjugate L c) :=
   GSLit.conjugate_map_pPrimeCore L c
@@ -64,7 +52,7 @@ theorem isoCorrSub_conjugate [Finite G] {a c : G} {J E L : Subgroup G}
     exact map_mono hLN
   · have := (isPComponent_conjugate hLN hLc c).2
     rwa [hNc] at this
-  · rw [conjugate_conjugate, hac, ← conjugate_conjugate, hLa]
+  · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hac, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hLa]
   · rw [hfixc]
     exact GSLit.conjugate_sup_pPrimeCore hsup c
   · rw [hfixc, hfix, conjugate_layerIn]
@@ -79,7 +67,7 @@ theorem sylow_conjugate_of_mem {X S : Subgroup G} (hSX : S ≤ X)
     conjugate S c ≤ X ∧ ∃ R : Sylow 2 ↥X, (R : Subgroup ↥X) = (conjugate S c).subgroupOf X := by
   have hle : conjugate S c ≤ X := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have := mul_mem (mul_mem (inv_mem hc) (hSX hy)) hc
     rwa [show c⁻¹ * (c * y * c⁻¹) * c = y by group] at this
   refine ⟨hle, ?_⟩
@@ -87,7 +75,7 @@ theorem sylow_conjugate_of_mem {X S : Subgroup G} (hSX : S ≤ X)
   refine ⟨(⟨c, hc⟩ : X)⁻¹ • R, ?_⟩
   rw [Sylow.coe_subgroup_smul, hR]
   ext y
-  rw [mem_pointwise_smul_iff_inv_smul_mem, mem_subgroupOf, mem_subgroupOf, mem_conjugate_iff,
+  rw [mem_pointwise_smul_iff_inv_smul_mem, mem_subgroupOf, mem_subgroupOf, SolAltLit.mem_conjugate_iff_conj,
     MulAut.smul_def, ← map_inv, inv_inv, MulAut.conj_apply]
   rfl
 
@@ -171,7 +159,7 @@ theorem not_isoCorrSub_B (h : Hyp52 H) (L : Subgroup H) : ¬ IsoCorrSub h.a h.J 
     have hvN : v ∈ normalizer (L : Set H) := hEN hv
     calc conjugate (GSLit.fixedLayer h.J h.B) v ≤ conjugate L v := map_mono hJBL
       _ = L := conjugate_eq_of_mem_normalizer hvN
-  have haL : h.a ∈ normalizer (L : Set H) := mem_normalizer_of_conjugate_eq hLa
+  have haL : h.a ∈ normalizer (L : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hLa
   have hTa : GSLit.fixedLayer h.J h.B ≤ centralizer ({h.a} : Set H) :=
     (GSLit.fixedLayer_le_inf h.J h.B).trans (inf_le_left.trans h.J_le)
   have hLO : ⁅L, zpowers h.a⁆ ≤ oddCoreIn L := commutator_le_oddCoreIn haL hJBL hTa hsup
@@ -227,3 +215,45 @@ theorem not_isoCorrSub_B (h : Hyp52 H) (L : Subgroup H) : ¬ IsoCorrSub h.a h.J 
 end Hyp52
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Eight2
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem gsUnbalancingTriple_conjugate {a x : X} {J : Subgroup X}
+    (hU : GSUnbalancingTriple a x J) (g : X) :
+    GSUnbalancingTriple (g⁻¹ * a * g) (g⁻¹ * x * g) (conjugate J g) := by
+  obtain ⟨ha, hx, hax, hJa, hJ, hJx, hJF⟩ := gsUnbalancingTriple_iff.mp hU
+  set f := (MulAut.conj g⁻¹).toMonoidHom with hf
+  have hfy : ∀ y : X, f y = g⁻¹ * y * g := fun y => by
+    rw [hf, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
+  have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
+  have hCaf : (centralizer ({a} : Set X)).map f = centralizer ({g⁻¹ * a * g} : Set X) :=
+    ASVolI.burnsideJ410_conj_centralizer a g
+  have hOf : ((pPrimeCore 2 (centralizer ({x} : Set X))).map
+      (centralizer ({x} : Set X)).subtype).map f =
+      (pPrimeCore 2 (centralizer ({g⁻¹ * x * g} : Set X))).map
+        (centralizer ({g⁻¹ * x * g} : Set X)).subtype := by
+    rw [← hfy x]
+    exact map_pPrimeCore_centralizer_of_mulAut (MulAut.conj g⁻¹) x
+  obtain ⟨hJg, hJgp⟩ := GSThmB.Six.isPComponent_conjugate hJa hJ g
+  have hCg : conjugate (centralizer ({a} : Set X)) g = centralizer ({g⁻¹ * a * g} : Set X) :=
+    hCaf
+  rw [hCg] at hJg hJgp
+  refine gsUnbalancingTriple_iff.mpr ⟨?_, ?_, ?_, hJg, hJgp, ?_, ?_⟩
+  · rw [← hfy a, hf, MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, ha]
+  · rw [← hfy x, hf, MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq, hx]
+  · rw [← hfy a, ← hfy x, ← map_mul, ← map_mul, hax]
+  · have h1 := congrArg (Subgroup.map f) hJx
+    rw [map_commutator, MonoidHom.map_zpowers, hfy x] at h1
+    exact h1
+  · have h1 := congrArg (Subgroup.map f) hJF
+    rw [map_commutator, Subgroup.map_inf _ _ _ hfinj, hOf, hCaf] at h1
+    exact h1
+
+end CFSG.ComponentClassification.GSThmB.Eight2

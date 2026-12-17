@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieS5Rank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +54,7 @@ theorem card_le_eight_of_faithful {G : Type*} [Group G] [Finite G] (hp2 : p ≠ 
     have h1 : p ^ d ∣ p ^ 3 :=
       (hd ▸ Subgroup.card_quotient_dvd_card (frattini W)).trans hWc
     exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 h1
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hcomm.is_comm.comm a b) hpow hd
   let φ : E →* GL (Fin d) (ZMod p) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e₀).toMonoidHom.comp ψ

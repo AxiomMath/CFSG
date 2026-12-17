@@ -75,7 +75,7 @@ theorem exists_e (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 : Stmt12_
 theorem conj_mem_zIl {e : G} (he : e ∈ centerOf (i128 T L V (fsuV1 T V))) :
     l⁻¹ * e * l ∈ CFSG.conjugate (centerOf (fsuU T V)) g ⊓
       CFSG.conjugate (centerOf (fsuU T V)) l := by
-  rw [← C.zIl_eq, mem_conj_iff, show l * (l⁻¹ * e * l) * l⁻¹ = e by group]
+  rw [← C.zIl_eq, ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show l * (l⁻¹ * e * l) * l⁻¹ = e by group]
   exact he
 
 theorem false_of_closure (h14325 : Lemma14325One) (h1222 : Stmt12_2_2)

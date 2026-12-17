@@ -90,7 +90,7 @@ private theorem exists_equiv_fin_ten {N₁ N₂ L : Subgroup X} {n : ℕ}
       intro u hu
       obtain ⟨huA, huS⟩ := mem_altOn.mp hu
       refine mem_altOn.mpr ⟨(alternatingGroup.normal (α := Fin n)).conj_mem u huA _, ?_⟩
-      rw [Perm.support_conj]
+      rw [Perm.supportFinset_conj]
       intro j hj
       obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
       exact (hgΔ i).mpr (huS hi)
@@ -148,18 +148,18 @@ private theorem sup_oddCoreIn_eq_of_card {A Y : Subgroup X} (hAY : A ≤ Y)
     QuotientGroup.eq] at ha
   have h1 : (a : X)⁻¹ * y ∈ oddCoreIn Y := ⟨_, ha, rfl⟩
   have h2 : (a : X) * ((a : X)⁻¹ * y) ∈ A ⊔ oddCoreIn Y :=
-    mul_mem (mem_sup_left a.2) (mem_sup_right h1)
+    mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right h1)
   rwa [mul_inv_cancel_left] at h2
 
 private theorem even_card_fixed {n : ℕ} (hn : Even n) {π : Perm (Fin n)} (hπ : π ^ 2 = 1) :
     Even (Finset.univ.filter fun i => π i = i).card := by
-  have h1 : (Finset.univ.filter fun i => π i = i) = π.supportᶜ := by
+  have h1 : (Finset.univ.filter fun i => π i = i) = π.supportFinsetᶜ := by
     ext i
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [h1, Finset.card_compl, Fintype.card_fin]
-  obtain ⟨k, hk⟩ := Perm.two_dvd_card_support hπ
-  have h2 : π.support.card ≤ n := by
-    have := Finset.card_le_univ π.support
+  obtain ⟨k, hk⟩ := Perm.two_dvd_card_supportFinset hπ
+  have h2 : π.supportFinset.card ≤ n := by
+    have := Finset.card_le_univ π.supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨r, hr⟩ := hn
   exact ⟨r - k, by omega⟩
@@ -167,12 +167,6 @@ private theorem even_card_fixed {n : ℕ} (hn : Even n) {π : Perm (Fin n)} (hπ
 namespace Ctx.CaseIIIp
 
 variable {c : Ctx X} (e : c.CaseIIIp)
-
-private theorem r0_fix_of_mem_fixR : ∀ i : Fin 10, i ∈ fixR → r0 i = i := by
-  decide
-
-private theorem mem_fixR_of_r0_fix : ∀ i : Fin 10, r0 i = i → i ∈ fixR := by
-  decide
 
 private theorem exists_Yb_of_rep {b : X} (hbB : b ∈ c.s.h.secB0 c.s.y) (hb : orderOf b = 2)
     {M : Subgroup X} (hMC : M ≤ centralizer ({b} : Set X))
@@ -245,7 +239,7 @@ private theorem exists_Yb_of_rep {b : X} (hbB : b ∈ c.s.h.secB0 c.s.y) (hb : o
     obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
     simp only [hΔ'def, Finset.mem_filter, Finset.mem_univ, true_and]
     change ψ ⟨e.w, hwM⟩ (τ i) = (τ i : Fin n)
-    rw [hτw, r0_fix_of_mem_fixR i hi]
+    rw [hτw, r0_of_mem_fixR i hi]
   have h8 : 8 ≤ Δ'.card := by
     have h1 := Finset.card_le_card hfixR
     rw [Finset.card_map] at h1
@@ -280,11 +274,11 @@ private theorem exists_Yb_of_rep {b : X} (hbB : b ∈ c.s.h.secB0 c.s.y) (hb : o
     have hji : j = (τ i : Fin n) := congrArg Subtype.val hi.symm
     subst hji
     rw [hτw] at hwj
-    have hiR : i ∉ fixR := fun h => hwj (by rw [r0_fix_of_mem_fixR i h])
+    have hiR : i ∉ fixR := fun h => hwj (by rw [r0_of_mem_fixR i h])
     have hφi : c.φ ⟨x, c.isRep_Lay.1 hxL⟩ i = i := by
       by_contra h
-      exact hiR ((mem_altOn.mp hφx).2 (Perm.mem_support.mpr h))
-    apply Perm.mem_support.mp hj
+      exact hiR ((mem_altOn.mp hφx).2 (Perm.mem_supportFinset_iff.mpr h))
+    apply Perm.mem_supportFinset_iff.mp hj
     calc ψ ⟨x, hxN⟩ (τ i) = (τ (c.φ ⟨x, c.isRep_Lay.1 hxL⟩ i) : Fin n) := hτL x hxL i
       _ = (τ i : Fin n) := by rw [hφi]
   have hUV : M ⊓ centralizer ({e.w} : Set X) ≤
@@ -317,7 +311,7 @@ private theorem exists_Yb_of_rep {b : X} (hbB : b ∈ c.s.h.secB0 c.s.y) (hb : o
     · rw [UnbalancedLayer.centralizer_zpowers_eq]
       exact hYpc'
   have hA8ns : ¬ Group.IsSolvable e.A8 :=
-    not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hA8C e.isPComponent_A8)
+    GH74.GLS.Stage2.Signalizer.Odd87.hat_not_isSolvable_of_isQuasisimple (isQuasisimple_of_isPComponent hA8C e.isPComponent_A8)
   have hYK : Y ≤ e.K := le_of_le_layerIn_of_nonsolvable_quasisimple e.K_le e.isPComponent_K
     hYlay (isPerfect_of_isPComponent hYC hYpc) (isQuasisimple_of_isPComponent hYC hYpc) hA8Y
     e.A8_le_K hA8ns
@@ -362,7 +356,7 @@ private theorem exists_Yb_of_rep {b : X} (hbB : b ∈ c.s.h.secB0 c.s.y) (hb : o
       subst hji
       rw [hτw] at hj
       have hri : r0 i = i := τ.injective (Subtype.ext hj)
-      exact Finset.mem_map.mpr ⟨i, mem_fixR_of_r0_fix i hri, rfl⟩
+      exact Finset.mem_map.mpr ⟨i, mem_fixR_of_r0 i hri, rfl⟩
     have h1 := Finset.card_le_card hsub
     rw [Finset.card_map] at h1
     omega

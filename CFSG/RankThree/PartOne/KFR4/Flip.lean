@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KFR4.Weyl
 public import CFSG.LieType.Steinberg.Collection
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.LieType.Steinberg (map_conj_mul map_conj_one)
 namespace Wey
 
 variable {K E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
-
-theorem map_conj_eq_self {G : Type*} [Group G] (L : Subgroup G) (g : G)
-    (h1 : ∀ x ∈ L, g * x * g⁻¹ ∈ L) (h2 : ∀ x ∈ L, g⁻¹ * x * g ∈ L) :
-    L.map (MulAut.conj g).toMonoidHom = L := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h1 x hx
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, h2 x hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 section Coord
 
@@ -65,7 +56,7 @@ theorem conj_mem_Supp (D : EvenNormPlane K E) (k : Fin 3) (F : Finset (Fin 3))
     conjCoord D k * g * (conjCoord D k)⁻¹ ∈ Supp D F := by
   obtain ⟨hgO, hg1, hg2⟩ := hg
   rw [conjCoord_inv]
-  refine ⟨mul_mem (mul_mem (conjCoord_mem_O D k) hgO) (conjCoord_mem_O D k), fun v => ?_,
+  refine ⟨mul_mem (mul_mem (Blk.conjCoord_mem_O D k) hgO) (Blk.conjCoord_mem_O D k), fun v => ?_,
     fun v hv hv2 => ?_⟩
   · rw [mul_apply_eq_comp, mul_apply_eq_comp, conjCoord_mem_Ufix_iff, ← hg1,
       conjCoord_mem_Ufix_iff]
@@ -78,7 +69,7 @@ theorem conj_mem_Om (D : EvenNormPlane K E) {c g : Vs K E ≃ₗ[K] Vs K E}
     c * g * c⁻¹ ∈ Om D := by
   have hO : (TauCeti.QuadraticMap.orthogonalGroup (Qs D)).map (MulAut.conj c).toMonoidHom =
       TauCeti.QuadraticMap.orthogonalGroup (Qs D) :=
-    map_conj_eq_self _ c (fun x hx => mul_mem (mul_mem hc hx) (inv_mem hc))
+    ClassicalInvolution.map_conj_eq_of_conj_mem _ c (fun x hx => mul_mem (mul_mem hc hx) (inv_mem hc))
       (fun x hx => mul_mem (mul_mem (inv_mem hc) hx) hc)
   have hmap : (Om D).map (MulAut.conj c).toMonoidHom = Om D := by
     show (⁅_, _⁆ : Subgroup _).map _ = _
@@ -90,8 +81,8 @@ theorem conj_mem_Om (D : EvenNormPlane K E) {c g : Vs K E ≃ₗ[K] Vs K E}
 theorem map_conj_short (D : EvenNormPlane K E) (k : Fin 3) (F : Finset (Fin 3)) :
     (Supp D F ⊓ Om D).map (MulAut.conj (conjCoord D k)).toMonoidHom = Supp D F ⊓ Om D := by
   have h : ∀ x ∈ Supp D F ⊓ Om D, conjCoord D k * x * (conjCoord D k)⁻¹ ∈ Supp D F ⊓ Om D :=
-    fun x hx => ⟨conj_mem_Supp D k F hx.1, conj_mem_Om D (conjCoord_mem_O D k) hx.2⟩
-  refine map_conj_eq_self _ _ h fun x hx => ?_
+    fun x hx => ⟨conj_mem_Supp D k F hx.1, conj_mem_Om D (Blk.conjCoord_mem_O D k) hx.2⟩
+  refine ClassicalInvolution.map_conj_eq_of_conj_mem _ _ h fun x hx => ?_
   have := h x hx
   rw [conjCoord_inv] at this ⊢
   exact this
@@ -99,10 +90,6 @@ theorem map_conj_short (D : EvenNormPlane K E) (k : Fin 3) (F : Finset (Fin 3)) 
 end Short
 
 section Long
-
-omit [Finite K] [CharP K 2] in
-theorem matToG_apply (M : GL (Fin 3) E) (v : Vs K E) :
-    matToG K M v = ((M : Matrix (Fin 3) (Fin 3) E).mulVec v.1, v.2) := rfl
 
 theorem col_of_mem_suSupp {D : EvenNormPlane K E} {i j k : Fin 3} {M : GL (Fin 3) E}
     (hM : M ∈ suSupp D i j) (hki : k ≠ i) (hkj : k ≠ j) (m : Fin 3) :
@@ -124,7 +111,7 @@ theorem conjCoord_comm_matToG (D : EvenNormPlane K E) {k : Fin 3} {M : GL (Fin 3
     (hrow : ∀ l, (M : Matrix (Fin 3) (Fin 3) E) k l = if l = k then 1 else 0) :
     conjCoord D k * matToG K M = matToG K M * conjCoord D k := by
   refine LinearEquiv.ext fun v => Prod.ext (funext fun m => ?_) rfl
-  simp only [mul_apply_eq_comp, matToG_apply, conjCoord_apply, Matrix.mulVec, dotProduct]
+  simp only [mul_apply_eq_comp, CFSG.RankThree.PartOne.KFR4.Blk.matToG_apply, conjCoord_apply, Matrix.mulVec, dotProduct]
   by_cases hm : m = k
   · subst hm
     have e : ∀ f : Fin 3 → E, ∑ x, (M : Matrix (Fin 3) (Fin 3) E) m x * f x = f m := fun f => by
@@ -152,7 +139,7 @@ theorem conjAll_mul_matToG (D : EvenNormPlane K E) (M : GL (Fin 3) E) :
       ((conjCoord D 0 * conjCoord D 1 * conjCoord D 2) v)
   rw [conjAll_apply, conjAll_apply]
   refine Prod.ext (funext fun m => ?_) rfl
-  simp [matToG_apply, Matrix.mulVec, dotProduct, map_sum]
+  simp [CFSG.RankThree.PartOne.KFR4.Blk.matToG_apply, Matrix.mulVec, dotProduct, map_sum]
 
 theorem map_sigma_mem_suSupp (D : EvenNormPlane K E) {i j : Fin 3} {M : GL (Fin 3) E}
     (hM : M ∈ suSupp D i j) :
@@ -187,7 +174,7 @@ theorem map_conj_longBlock_third (D : EvenNormPlane K E) {i j k : Fin 3} (hki : 
     rw [conjCoord_comm_matToG D (col_of_mem_suSupp hM hki hkj) (row_of_mem_suSupp hM hki hkj),
       mul_inv_cancel_right]
     exact ⟨M, hM, rfl⟩
-  refine map_conj_eq_self _ _ h fun x hx => ?_
+  refine ClassicalInvolution.map_conj_eq_of_conj_mem _ _ h fun x hx => ?_
   have := h x hx
   rw [conjCoord_inv] at this ⊢
   exact this
@@ -242,7 +229,7 @@ theorem map_conj_longBlock_pair (D : EvenNormPlane K E) {i j k : Fin 3} (hij : i
             (conjCoord D i * conjCoord D j) := by rw [tau_pair D hij hki hkj]
     rw [key, mul_inv_cancel_right]
     exact ⟨_, map_sigma_mem_suSupp D hM, rfl⟩
-  refine map_conj_eq_self _ _ h fun x hx => ?_
+  refine ClassicalInvolution.map_conj_eq_of_conj_mem _ _ h fun x hx => ?_
   have := h x hx
   rw [hinv] at this ⊢
   exact this
@@ -277,13 +264,6 @@ end Long
 section Hyp
 
 variable {p : ℕ}
-
-theorem flipVec_flipVec (k : Fin 3) (a : Fin 3 → ZMod p) : flipVec k (flipVec k a) = a := by
-  funext m
-  by_cases h : m = k
-  · subst h
-    simp [flipVec]
-  · simp [flipVec, h]
 
 theorem dot_flip_eq_zero_iff (k : Fin 3) (ρ : Root) (a : Fin 3 → ZMod p) :
     (Root.flip k ρ).vecp p ⬝ᵥ flipVec k a = 0 ↔ ρ.vecp p ⬝ᵥ a = 0 := by

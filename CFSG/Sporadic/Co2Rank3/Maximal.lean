@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Rank3.Extension
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
+import CFSG.Mathlib.LinearAlgebra.Quotient.Card
 
 public noncomputable section
 
@@ -21,14 +23,14 @@ theorem inf_stabilizer_eq_of_le :
 theorem card_eq_orbit_mul :
     Nat.card K = (orbit K x).ncard *
       Nat.card (co2P0 ⊓ stabilizer (Equiv.Perm (Fin 2300)) x : Subgroup _) := by
-  rw [← inf_stabilizer_eq_of_le h1 h2, ← card_inf_stabilizer_eq, ← index_stabilizer,
+  rw [← inf_stabilizer_eq_of_le h1 h2, ← card_stab, ← index_stabilizer,
     Subgroup.index_mul_card]
 
 omit h1 h2 in
 theorem card_co2P0_eq_orbit_mul (x : Fin 2300) :
     Nat.card co2P0 = (orbit co2P0 x).ncard *
       Nat.card (co2P0 ⊓ stabilizer (Equiv.Perm (Fin 2300)) x : Subgroup _) := by
-  rw [← card_inf_stabilizer_eq, ← index_stabilizer, Subgroup.index_mul_card]
+  rw [← card_stab, ← index_stabilizer, Subgroup.index_mul_card]
 
 theorem ncard_orbit_dvd : (orbit K x).ncard ∣ (orbit co2P0 x).ncard := by
   have hd := Subgroup.card_dvd_of_le h2
@@ -92,14 +94,14 @@ theorem co2P03_maximal
   have hdvd := ncard_orbit_dvd h1 h2
   rw [ncard_co2Delta] at hdvd ⊢
   have hinv := orbit_invariant_of_le (le_trans co2N_le h1) (3 : Fin 2300)
-  have hsub : orbit K (3 : Fin 2300) ⊆ orbit co2P0 (3 : Fin 2300) := orbit_subgroup_mono h2 _
+  have hsub : orbit K (3 : Fin 2300) ⊆ orbit co2P0 (3 : Fin 2300) := orbit_subset_of_le h2 _
   have hΓ : ∀ d ∈ orbit co2P0 (1 : Fin 2300),
       (orbit K (3 : Fin 2300) ∩ orbit co2N d).ncard = 0 := by
     intro d hd
     rw [Set.ncard_eq_zero, Set.eq_empty_iff_forall_notMem]
     rintro y ⟨hy, hyd⟩
     have hyΓ : y ∈ orbit co2P0 (1 : Fin 2300) :=
-      (orbit_eq_of_mem hd) ▸ orbit_subgroup_mono co2N_le_P0 d hyd
+      (orbit_eq_of_mem hd) ▸ orbit_subset_of_le co2N_le_P0 d hyd
     exact Set.disjoint_left.1 disjoint_co2Delta_co2Gamma (hsub hy) hyΓ
   let r : Fin 7 → Fin 2300 := ![0, 3, 36, 4, 5, 2, 1]
   have hroot : ∀ i, stabRec.1[((r i : Fin 2300) : ℕ)]! = ((r i : Fin 2300) : ℕ) := by
@@ -153,14 +155,14 @@ theorem co2P01_maximal
   have hdvd := ncard_orbit_dvd (x := (1 : Fin 2300)) h1 h2
   rw [ncard_co2Gamma] at hdvd ⊢
   have hinv := orbit_invariant_of_le h1 (1 : Fin 2300)
-  have hsub : orbit K (1 : Fin 2300) ⊆ orbit co2P0 (1 : Fin 2300) := orbit_subgroup_mono h2 _
+  have hsub : orbit K (1 : Fin 2300) ⊆ orbit co2P0 (1 : Fin 2300) := orbit_subset_of_le h2 _
   have hΔ : ∀ d ∈ orbit co2P0 (3 : Fin 2300),
       (orbit K (1 : Fin 2300) ∩ orbit co2P01 d).ncard = 0 := by
     intro d hd
     rw [Set.ncard_eq_zero, Set.eq_empty_iff_forall_notMem]
     rintro y ⟨hy, hyd⟩
     have hyΔ : y ∈ orbit co2P0 (3 : Fin 2300) :=
-      (orbit_eq_of_mem hd) ▸ orbit_subgroup_mono (inf_le_left : co2P01 ≤ co2P0) d hyd
+      (orbit_eq_of_mem hd) ▸ orbit_subset_of_le (inf_le_left : co2P01 ≤ co2P0) d hyd
     exact Set.disjoint_left.1 disjoint_co2Delta_co2Gamma hyΔ (hsub hy)
   let r : Fin 6 → Fin 2300 := ![0, 1, 4, 3, 2, 8]
   have hroot : ∀ i, p01Rec.1[((r i : Fin 2300) : ℕ)]! = ((r i : Fin 2300) : ℕ) := by

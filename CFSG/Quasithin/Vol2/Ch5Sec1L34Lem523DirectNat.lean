@@ -75,16 +75,16 @@ theorem IsNatModCh5.exists_sylowAdapted {L W S : Subgroup G} [Finite G] {n : ℕ
   refine ⟨D, ?_, ?_⟩
   · intro g hg hgS
     let x : ↥(autOn L W) := ⟨conjAct W ⟨g, D.le_normalizer hg⟩,
-      mem_autOn_iff.mpr ⟨⟨g, D.le_normalizer hg⟩, hg, rfl⟩⟩
+      Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, D.le_normalizer hg⟩, hg, rfl⟩⟩
     have hxS : (x : MulAut ↥W) ∈ autOn S W :=
-      mem_autOn_iff.mpr ⟨⟨g, D.le_normalizer hg⟩, hgS, rfl⟩
+      Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, D.le_normalizer hg⟩, hgS, rfl⟩
     obtain ⟨b, hb⟩ := (hψ x).mp hxS
     refine ⟨b, fun w => ?_⟩
     rw [hconj g hg x rfl w, hb]
   · intro b
     let y : ↥(autOn L W) := ψ.symm (unipSL b)
     have hyS : (y : MulAut ↥W) ∈ autOn S W := (hψ y).mpr ⟨b, by simp [y]⟩
-    obtain ⟨g', hg'S, hg'y⟩ := mem_autOn_iff.mp hyS
+    obtain ⟨g', hg'S, hg'y⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hyS
     have hgL : (g' : G) ∈ L := hS.1 hg'S
     refine ⟨g', hgL, hg'S, fun w => ?_⟩
     rw [hconj g' hgL y hg'y.symm w]
@@ -130,15 +130,15 @@ noncomputable abbrev transport (D : NatL2Data L W n) (Ψ : ↥W ≃* ↥V')
     π := MonoidHom.codRestrict ((trAutHom Ψ).comp (((autOn L W).subtype).comp D.π))
       (autOn L V') (by
         intro γ
-        obtain ⟨m, hmL, hm⟩ := mem_autOn_iff.mp (D.π γ).2
+        obtain ⟨m, hmL, hm⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (D.π γ).2
         show trAut523 Ψ ((D.π γ : ↥(autOn L W)) : MulAut ↥W) ∈ autOn L V'
         rw [← hm, trAut523_conjAct Ψ (D.le_normalizer hmL) (hV' hmL) (hΨ m hmL)]
-        exact mem_autOn_iff.mpr ⟨⟨m, hV' hmL⟩, hmL, rfl⟩)
+        exact Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨m, hV' hmL⟩, hmL, rfl⟩)
     surj := by
       intro x'
-      obtain ⟨m, hmL, hm⟩ := mem_autOn_iff.mp x'.2
+      obtain ⟨m, hmL, hm⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp x'.2
       obtain ⟨γ, hγ⟩ := D.surj ⟨conjAct W ⟨m, D.le_normalizer hmL⟩,
-        mem_autOn_iff.mpr ⟨⟨m, D.le_normalizer hmL⟩, hmL, rfl⟩⟩
+        Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨m, D.le_normalizer hmL⟩, hmL, rfl⟩⟩
       refine ⟨γ, Subtype.ext ?_⟩
       show trAut523 Ψ ((D.π γ : ↥(autOn L W)) : MulAut ↥W) = (x' : MulAut ↥V')
       rw [hγ]
@@ -195,7 +195,7 @@ theorem mem_centralizer_iff_line (D : NatL2Data L V' n) {S : Subgroup G} (hSL : 
     have hc := Subgroup.mem_centralizer_iff.mp hv g₁ hg₁S
     have hv' : conjAct V' ⟨g₁, D.le_normalizer hg₁⟩ v = v := by
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       calc g₁ * (v : G) * g₁⁻¹ = (v * g₁) * g₁⁻¹ := by rw [← hc]
         _ = v := by group
     have h := hb₁ (Multiplicative.toAdd (D.E v))
@@ -224,7 +224,7 @@ theorem mem_centralizer_iff_line (D : NatL2Data L V' n) {S : Subgroup G} (hSL : 
       rw [NatL2Data.conj_apply] at hfix
       exact hfix
     have h3 := congrArg (fun x : ↥V' => (x : G)) h2'
-    simp only [conjAct_apply_coe] at h3
+    simp only [Ch4.G2Ru.conjAct_apply_coe] at h3
     calc g * (v : G) = (g * v * g⁻¹) * g := by group
       _ = v * g := by rw [h3]
 
@@ -285,8 +285,8 @@ theorem irreducible_of_transport (Ψ : ↥W ≃* ↥V') (hWL : L ≤ Subgroup.no
     subst hwx
     have hΨw : ((Ψ w : ↥V') : G) ∈ X := (hmem w).mp hx
     have hconj : ((conjAct W ⟨ℓ, hWL hℓ⟩ w : ↥W) : G) = ℓ * (w : G) * ℓ⁻¹ :=
-      conjAct_apply_coe ⟨ℓ, hWL hℓ⟩ w
-    rw [← hconj, hmem, hΨ ℓ hℓ w, conjAct_apply_coe ⟨ℓ, hV' hℓ⟩ (Ψ w)]
+      Ch4.G2Ru.conjAct_apply_coe ⟨ℓ, hWL hℓ⟩ w
+    rw [← hconj, hmem, hΨ ℓ hℓ w, Ch4.G2Ru.conjAct_apply_coe ⟨ℓ, hV' hℓ⟩ (Ψ w)]
     exact (Subgroup.mem_normalizer_iff.mp (hLX hℓ) _).mp hΨw
   have hLY' : L ≤ Subgroup.normalizer (Y' : Set G) := by
     intro ℓ hℓ
@@ -340,7 +340,7 @@ theorem exists_diag {L W₁ W₂ S : Subgroup G} {n : ℕ} (D₁ : NatL2Data L W
     intro s hs
     have hxs : conjAct W₁ ⟨s, D₁.le_normalizer (hSL hs)⟩ x = x := by
       apply Subtype.ext
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       have := hx s hs
       calc s * (x : G) * s⁻¹ = (x * s) * s⁻¹ := by rw [← this]
         _ = x := by group
@@ -348,7 +348,7 @@ theorem exists_diag {L W₁ W₂ S : Subgroup G} {n : ℕ} (D₁ : NatL2Data L W
     rw [hxs] at h
     have h2 : s * ((φ₀ x : ↥W₂) : G) * s⁻¹ = ((φ₀ x : ↥W₂) : G) := by
       have := congrArg (fun y : ↥W₂ => (y : G)) h.symm
-      simp only [conjAct_apply_coe] at this
+      simp only [Ch4.G2Ru.conjAct_apply_coe] at this
       exact this
     calc s * ((φ₀ x : ↥W₂) : G) = (s * ((φ₀ x : ↥W₂) : G) * s⁻¹) * s := by group
       _ = ((φ₀ x : ↥W₂) : G) * s := by rw [h2]
@@ -421,7 +421,7 @@ theorem exists_diag {L W₁ W₂ S : Subgroup G} {n : ℕ} (D₁ : NatL2Data L W
       f (conjAct W₁ ⟨ℓ, D₁.le_normalizer hℓ⟩ w) = ℓ * f w * ℓ⁻¹ := by
     intro ℓ hℓ w
     rw [hf, hf, hφ ℓ hℓ w]
-    simp only [conjAct_apply_coe]
+    simp only [Ch4.G2Ru.conjAct_apply_coe]
     group
   have key : ∀ ℓ : G, ℓ ∈ L → ∀ x ∈ f.range, ℓ * x * ℓ⁻¹ ∈ f.range := by
     intro ℓ hℓ x hx
@@ -443,7 +443,7 @@ theorem exists_diag {L W₁ W₂ S : Subgroup G} {n : ℕ} (D₁ : NatL2Data L W
         conjAct f.range ⟨ℓ, hΓ hℓ⟩ ((MonoidHom.ofInjective hfinj) w) := by
     intro ℓ hℓ w
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     exact hf_conj ℓ hℓ w
   refine ⟨f.range, ?_, ?_, hΓ, ?_, ?_⟩
   · refine ⟨z₁', ?_⟩

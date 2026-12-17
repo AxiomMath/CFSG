@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCGammaTo
 public import Certificates.Certificate5172
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCU42
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 

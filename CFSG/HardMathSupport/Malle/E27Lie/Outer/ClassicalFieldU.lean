@@ -36,7 +36,7 @@ theorem exists_fixed_perfect_three_PSU {ℓ f n : ℕ} {F : Type} [Field F]
   have hσp : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, hβ3, map_one]
   have hσord : orderOf σ = 3 := orderOf_eq_prime hσp hσ1
   obtain ⟨hpf, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hne hp hp2 β hβord σ hσdef.symm hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2 β hβord σ hσdef.symm hσord
   set u := primeFormConjHom h ((1 : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) M with hu
   set fσ := primeFormFieldHom h (isPrimeFormGram_one (n := n)) σ with hfσ
   have hβu : β * u = u * fσ := by

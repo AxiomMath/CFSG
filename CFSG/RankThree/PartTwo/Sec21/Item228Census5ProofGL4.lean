@@ -24,6 +24,7 @@ public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,9 +84,6 @@ theorem cubeTorus_injective : Function.Injective (cubeTorus (K := K)) := by
   simp only [coe_cubeTorus] at e
   obtain ⟨e1, -, -, e4⟩ := Matrix.fromBlocks_inj.mp e
   exact Prod.ext (Units.ext (Subtype.ext e1)) (Units.ext (Subtype.ext e4))
-
-theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 :=
-  orderOf_eq_prime (by decide) (by decide)
 
 theorem factorization_card_GL_three [Finite K] (hK : ∀ s : K, s * s + s + 1 ≠ 0)
     (hq : Nat.card K % 3 = 2) :

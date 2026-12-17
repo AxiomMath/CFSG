@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.BridgeNat
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -10,59 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Timm
 open Subgroup CFSG.Open
 
 variable {G : Type} [Group G]
-
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-
-theorem normalizer_zpowers_eq_centralizer {z : G} (hz : orderOf z = 2) :
-    normalizer (zpowers z : Set G) = centralizer ({z} : Set G) := by
-  have hz1 : z ≠ 1 := fun h => by simp [h] at hz
-  ext g
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    obtain ⟨k, hk⟩ := (mem_zpowers_iff).1 ((hg z).1 (mem_zpowers z))
-    have hmod : z ^ (k % 2) = z ^ k := by
-      have h := zpow_mod_orderOf z k
-      rw [hz] at h
-      simpa using h
-    have hk2 : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    rcases hk2 with h0 | h1
-    · exfalso
-      have hone : g * z * g⁻¹ = 1 := by
-        rw [← hk, ← hmod, h0, zpow_zero]
-      have := orderOf_conj_eq g z
-      rw [hone, orderOf_one, hz] at this
-      omega
-    · have hzg : g * z * g⁻¹ = z := by
-        rw [← hk, ← hmod, h1, zpow_one]
-      rw [mul_inv_eq_iff_eq_mul] at hzg
-      exact hzg
-  · intro hg
-    have hc : Commute g z := hg
-    have key : ∀ k : ℤ, g * z ^ k = z ^ k * g := fun k => (hc.zpow_right k)
-    intro h
-    constructor
-    · intro hh
-      obtain ⟨k, rfl⟩ := (mem_zpowers_iff).1 hh
-      refine mem_zpowers_iff.2 ⟨k, ?_⟩
-      rw [key k, mul_assoc, mul_inv_cancel, mul_one]
-    · intro hh
-      obtain ⟨k, hk⟩ := (mem_zpowers_iff).1 hh
-      refine mem_zpowers_iff.2 ⟨k, ?_⟩
-      have h' : h = g⁻¹ * z ^ k * g := by rw [hk]; group
-      rw [h', mul_assoc, ← key k, inv_mul_cancel_left]
-
-theorem isTwoLocal_centralizer {z : G} (hz : orderOf z = 2) :
-    IsTwoLocal (centralizer ({z} : Set G)) := by
-  refine ⟨zpowers z, ?_, ?_, (normalizer_zpowers_eq_centralizer hz).symm⟩
-  · intro h
-    have hmem : z ∈ zpowers z := mem_zpowers z
-    rw [h, Subgroup.mem_bot] at hmem
-    simp [hmem] at hz
-  · apply IsPGroup.of_card_dvd_pow (n := 1)
-    rw [Nat.card_zpowers, hz]
-    norm_num
 
 theorem eq_of_central_involution {P : Subgroup G} (hc : Nat.card (center ↥P) = 2) {z : G}
     (hz : z ∈ P) (hz1 : z ≠ 1) (hzc : ∀ x ∈ P, x * z = z * x) {y : G} (hy : y ∈ P)
@@ -103,7 +53,7 @@ theorem eq_centralizer_of_isMaxTwoLocal {M : Subgroup G} (hM : IsMaxTwoLocalSubg
     have hy : m * z * m⁻¹ = z := by
       refine eq_of_central_involution hc hz hz1 hzc (hPn m hm z hz) ?_ ?_
       · intro h
-        have := orderOf_conj_eq m z
+        have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq m z
         rw [h, orderOf_one, hz2] at this
         omega
       · intro x hx

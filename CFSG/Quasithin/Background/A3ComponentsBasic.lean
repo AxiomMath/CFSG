@@ -15,26 +15,6 @@ namespace A3
 theorem subnormal_le {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
   h.le
 
-theorem subnormal_trans {H M K : Subgroup G} (h₁ : IsSubnormal H M) (h₂ : IsSubnormal M K) :
-    IsSubnormal H K :=
-  h₁.trans h₂
-
-theorem subnormal_of_normal {H K : Subgroup G} (hle : H ≤ K) (hN : (H.subgroupOf K).Normal) :
-    IsSubnormal H K :=
-  IsSubnormal.step hle hN (IsSubnormal.refl K)
-
-theorem subnormal_inf_right {H K : Subgroup G} (h : IsSubnormal H K) :
-    ∀ {L : Subgroup G}, L ≤ K → IsSubnormal (H ⊓ L) L :=
-  fun hL => h.inf_of_le hL
-
-theorem subnormal_of_le_of_le {H K L : Subgroup G} (h : IsSubnormal H K) (hHL : H ≤ L)
-    (hLK : L ≤ K) : IsSubnormal H L := by
-  simpa [inf_eq_left.mpr hHL] using subnormal_inf_right h hLK
-
-theorem subnormal_map {G' : Type*} [Group G'] (f : G →* G') {H K : Subgroup G}
-    (h : IsSubnormal H K) : IsSubnormal (H.map f) (K.map f) :=
-  h.map f
-
 theorem subnormal_comap {G' : Type*} [Group G'] (f : G →* G') {H K : Subgroup G'}
     (h : IsSubnormal H K) : IsSubnormal (H.comap f) (K.comap f) :=
   h.comap f
@@ -173,7 +153,7 @@ theorem perfectCore_normal (H : Subgroup G) : ((perfectCore H).subgroupOf H).Nor
 
 theorem A3.subnormal_perfectCore {H K : Subgroup G} (h : IsSubnormal H K) :
     IsSubnormal (perfectCore H) K :=
-  A3.subnormal_trans (A3.subnormal_of_normal (perfectCore_le H) (perfectCore_normal H)) h
+  LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal (perfectCore_le H) (perfectCore_normal H)) h
 
 theorem isSolvable_iff_exists_derivedSeriesOf_eq_bot (H : Subgroup G) :
     Group.IsSolvable H ↔ ∃ n, derivedSeriesOf H n = ⊥ := by
@@ -191,35 +171,6 @@ theorem isSolvable_iff_perfectCore_eq_bot [Finite G] (H : Subgroup G) :
   · intro h
     obtain ⟨n, hn⟩ := exists_perfectCore_eq H
     exact ⟨n, by rw [← hn n le_rfl, h]⟩
-
-theorem A3.isSolvable_sup_of_le_normalizer {M N : Subgroup G}
-    (hN : N ≤ Subgroup.normalizer (M : Set G)) [Group.IsSolvable M] [Group.IsSolvable N] :
-    Group.IsSolvable ↥(M ⊔ N) := by
-  have hML : M ≤ M ⊔ N := le_sup_left
-  have hNL : N ≤ M ⊔ N := le_sup_right
-  have hLnorm : M ⊔ N ≤ Subgroup.normalizer (M : Set G) := sup_le Subgroup.le_normalizer hN
-  have hnormal : (M.subgroupOf (M ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hML).mpr hLnorm
-  have hMsolv : Group.IsSolvable ↥(M.subgroupOf (M ⊔ N)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hML).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hML).injective
-  let f : ↥N →* ↥(M ⊔ N) ⧸ M.subgroupOf (M ⊔ N) :=
-    (QuotientGroup.mk' (M.subgroupOf (M ⊔ N))).comp (Subgroup.inclusion hNL)
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective (M.subgroupOf (M ⊔ N)) y
-    have hx' : x ∈ (↑(M ⊔ N) : Set G) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left M N hN] at hx'
-    obtain ⟨m, hm, n, hn, rfl⟩ := hx'
-    refine ⟨⟨n, hn⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have hn' : n ∈ Subgroup.normalizer (M : Set G) := hN hn
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn') m).mp hm
-    simpa [mul_assoc] using this
-  have : Group.IsSolvable (↥(M ⊔ N) ⧸ M.subgroupOf (M ⊔ N)) :=
-    Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient (M.subgroupOf (M ⊔ N))
 
 @[expose] def solvRad (H : Subgroup G) : Subgroup G :=
   sSup {N : Subgroup G | N ≤ H ∧ (N.subgroupOf H).Normal ∧ Group.IsSolvable N}
@@ -289,7 +240,7 @@ theorem solvRad_isSolvable [Finite G] (H : Subgroup G) : Group.IsSolvable ↥(so
     have hNnorm : N ≤ Subgroup.normalizer (M : Set G) :=
       hNH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hMH).mp hMn)
     have hsup : M ⊔ N ≤ H ∧ ((M ⊔ N).subgroupOf H).Normal ∧ Group.IsSolvable ↥(M ⊔ N) := by
-      refine ⟨sup_le hMH hNH, ?_, A3.isSolvable_sup_of_le_normalizer hNnorm⟩
+      refine ⟨sup_le hMH hNH, ?_, B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hNnorm⟩
       rw [Subgroup.subgroupOf_sup hMH hNH]
       have := hMn
       have := hNn
@@ -372,3 +323,211 @@ theorem perfectCore_le_of_sup_solvable {A B Y : Subgroup G} (hAY : A ≤ Y)
   exact (perfectCore_le_derivedSeriesOf Y n).trans h3
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem burnsideF4m_perfectCore_map {C : Type} [Group C] (φ : C →* G)
+    (hφ : Function.Injective φ) (P : Subgroup C) :
+    perfectCore (P.map φ) = (perfectCore P).map φ := by
+  unfold perfectCore
+  rw [Subgroup.map_iInf φ hφ]
+  congr 1
+  funext n
+  exact (map_derivedSeriesOf φ P n).symm
+
+end CFSG.ASVolI
+
+namespace CFSG.ComponentClassification.RankTwoClassical
+open Subgroup
+open CFSG.Quasithin (perfectCore derivedSeriesOf)
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.SeitzReduction.OmegaPilot.conj_mem_perfectCore' {C : Subgroup G} {c l : G} (hc : c ∈ C)
+    (hl : l ∈ perfectCore C) : c * l * c⁻¹ ∈ perfectCore C := by
+  have h := (CFSG.Quasithin.perfectCore_normal C).conj_mem
+    ⟨l, CFSG.Quasithin.perfectCore_le C hl⟩ (Subgroup.mem_subgroupOf.2 hl) ⟨c, hc⟩
+  exact Subgroup.mem_subgroupOf.1 h
+
+end CFSG.ComponentClassification.RankTwoClassical
+
+namespace CFSG.Quasithin.F146Field.Case2b
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type*} [Group G] {C : Subgroup G} {c : G} {l : G}
+
+public theorem comm_mem_perfectCore_right (hc : c ∈ C) (hl : l ∈ perfectCore C) :
+    ⁅c, l⁆ ∈ perfectCore C := by
+  have h := (perfectCore_normal C).conj_mem ⟨l, perfectCore_le C hl⟩
+    (Subgroup.mem_subgroupOf.2 hl) ⟨c, hc⟩
+  rw [commutatorElement_def]
+  exact mul_mem (Subgroup.mem_subgroupOf.1 h) (inv_mem hl)
+
+end CFSG.Quasithin.F146Field.Case2b
+
+namespace CFSG.SeitzReduction.LinearPilot
+open Subgroup
+open CFSG.Quasithin (perfectCore perfectCore_le le_perfectCore_of_perfect perfectCore_perfect map_perfectCore)
+variable {G : Type*} [Group G] [Finite G]
+
+public theorem _root_.CFSG.SeitzReduction.OmegaPilot.perfectCore_subgroupOf_of_le' {H M : Subgroup G} (hHM : H ≤ M) :
+    perfectCore (H.subgroupOf M) = (perfectCore H).subgroupOf M := by
+  apply map_injective M.subtype_injective
+  rw [map_perfectCore, subgroupOf_map_subtype, inf_of_le_left hHM,
+    subgroupOf_map_subtype, inf_of_le_left ((perfectCore_le H).trans hHM)]
+
+end CFSG.SeitzReduction.LinearPilot
+
+namespace CFSG.Quasithin.H13.F431
+open CFSG.Quasithin
+variable {D : Type*} {H : Type*} [Group D] [Group H] (Φ : D →* H)
+
+public theorem perfectCore_map_of_injective (hΦ : Function.Injective Φ) (X : Subgroup D) :
+    perfectCore (X.map Φ) = (perfectCore X).map Φ := by
+  unfold perfectCore
+  rw [Subgroup.map_iInf Φ hΦ]
+  congr 1
+  funext n
+  exact (map_derivedSeriesOf Φ X n).symm
+
+end CFSG.Quasithin.H13.F431
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Quasithin (perfectCore derivedSeriesOf map_perfectCore)
+variable {M₁ : Type*} {M₂ : Type*} [Group M₁] [Group M₂]
+
+public theorem derivedSeriesOf_prod (H : Subgroup M₁) (K : Subgroup M₂) (n : ℕ) :
+    derivedSeriesOf (H.prod K) n = (derivedSeriesOf H n).prod (derivedSeriesOf K n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [CFSG.Quasithin.derivedSeriesOf_succ, CFSG.Quasithin.derivedSeriesOf_succ,
+      CFSG.Quasithin.derivedSeriesOf_succ, ih, commutator_prod_prod]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.Theta
+open CFSG.Quasithin
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1_subgroupOf_perfectCore {G : Type} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K) :
+    (perfectCore H).subgroupOf K = perfectCore (H.subgroupOf K) := by
+  have h1 : perfectCore H = (perfectCore (H.subgroupOf K)).map K.subtype := by
+    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hHK]
+  rw [h1]
+  exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
+
+end CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.Theta
+
+namespace CFSG.StandardType.SpAvoid
+open CFSG.Assembly
+open CFSG.Quasithin (perfectCore perfectCore_le perfectCore_normal)
+open scoped Matrix
+
+public theorem isComponentOf_of_perfectCore_eq {G : Type*} [Group G] {C S : Subgroup G}
+    (h : perfectCore C = S) (hq : CFSG.Assembly.IsQuasisimple S) :
+    CFSG.Assembly.IsComponentOf S C := by
+  subst h
+  exact ⟨perfectCore_le C, CFSG.Assembly.IsSubnormal.step (perfectCore_le C) (perfectCore_normal C)
+    (CFSG.Assembly.IsSubnormal.refl _), hq⟩
+
+end CFSG.StandardType.SpAvoid
+
+namespace CFSG.Quasithin.H13.NQCat
+
+public theorem _root_.CFSG.QuasithinUnique.Vol2Native.A312L.perfectCore_le_commutator' {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
+    perfectCore H ≤ ⁅H, H⁆ := by
+  rw [← CFSG.Quasithin.perfectCore_perfect H]
+  exact Subgroup.commutator_mono (CFSG.Quasithin.perfectCore_le H)
+    (CFSG.Quasithin.perfectCore_le H)
+
+end CFSG.Quasithin.H13.NQCat
+
+namespace CFSG.Quasithin.L139L42
+variable {Q : Type} [Group Q]
+
+public theorem _root_.CFSG.Quasithin.C124.perfectCore_subgroupOf' [Finite Q] {P K : Subgroup Q} (hPK : P ≤ K) :
+    perfectCore (P.subgroupOf K) = (perfectCore P).subgroupOf K := by
+  have h1 : perfectCore P = (perfectCore (P.subgroupOf K)).map K.subtype := by
+    rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPK]
+  rw [h1]
+  exact (Subgroup.comap_map_eq_self_of_injective K.subtype_injective _).symm
+
+end CFSG.Quasithin.L139L42
+
+namespace CFSG.Quasithin.F146Field.Case2b
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type*} [Group G] {C : Subgroup G} {c : G} {l : G}
+
+public theorem comm_mem_perfectCore_left (hc : c ∈ C) (hl : l ∈ perfectCore C) :
+    ⁅l, c⁆ ∈ perfectCore C := by
+  rw [← commutatorElement_inv]
+  exact inv_mem (comm_mem_perfectCore_right hc hl)
+
+end CFSG.Quasithin.F146Field.Case2b
+
+namespace CFSG.Quasithin.H13.A6.A6O2F
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem eq_bot_of_perfect_le {A P : Subgroup G} (hA : Group.IsSolvable ↥A) (hP : ⁅P, P⁆ = P)
+    (hPA : P ≤ A) : P = ⊥ := by
+  have : Group.IsSolvable ↥P :=
+    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPA)
+      (Subgroup.inclusion_injective hPA)
+  rw [← perfectCore_eq_self_of_perfect hP]
+  exact (isSolvable_iff_perfectCore_eq_bot P).mp this
+
+end CFSG.Quasithin.H13.A6.A6O2F
+
+namespace CFSG.Quasithin.H13.L3312
+open scoped Pointwise
+variable {X : Type} [Group X]
+
+public theorem perfectCore_subgroupOf [Finite X] {L P : Subgroup X} (hPL : P ≤ L) :
+    perfectCore (P.subgroupOf L) = (perfectCore P).subgroupOf L := by
+  apply Subgroup.map_injective L.subtype_injective
+  rw [map_perfectCore, Subgroup.map_subgroupOf_eq_of_le hPL,
+    Subgroup.map_subgroupOf_eq_of_le ((perfectCore_le P).trans hPL)]
+
+end CFSG.Quasithin.H13.L3312
+
+namespace CFSG.Quasithin.H13.F431.D4q.Loc
+open scoped commutatorElement
+open CFSG.Quasithin
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G]
+
+public theorem perfectCore_eq_of_commutator_le {H M : Subgroup G} (hHM : H ≤ M) (hMH : ⁅M, M⁆ ≤ H) :
+    perfectCore M = perfectCore H := by
+  refine le_antisymm ?_ (perfectCore_mono hHM)
+  have key : ∀ n, derivedSeriesOf M (n + 1) ≤ derivedSeriesOf H n := by
+    intro n
+    induction n with
+    | zero => exact hMH
+    | succ n ih =>
+      rw [derivedSeriesOf_succ M (n + 1), derivedSeriesOf_succ H n]
+      exact Subgroup.commutator_mono ih ih
+  exact le_iInf fun n => (perfectCore_le_derivedSeriesOf M (n + 1)).trans (key n)
+
+end CFSG.Quasithin.H13.F431.D4q.Loc
+
+namespace CFSG.Quasithin.H13.Sec53F.ReeF4
+
+public theorem commutator_le_perfectCore {G : Type*} [Group G] {P V : Subgroup G} (hV : V ≤ P) :
+    ⁅V, perfectCore P⁆ ≤ perfectCore P := by
+  rw [Subgroup.commutator_le]
+  intro v hv g hg
+  have hvN : v ∈ Subgroup.normalizer (perfectCore P : Set G) :=
+    normalizer_le_normalizer_perfectCore P (Subgroup.le_normalizer (hV hv))
+  rw [commutatorElement_def]
+  exact mul_mem ((Subgroup.mem_normalizer_iff.1 hvN g).1 hg) (inv_mem hg)
+
+end CFSG.Quasithin.H13.Sec53F.ReeF4

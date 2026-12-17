@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Odd
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG CFSG.Quasithin
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_map_conj (Y : Subgroup (MulAut V)) (g : MulAut V) :
-    commV (Y.map (MulAut.conj g).toMonoidHom) = (commV Y).map g.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq Y g
-
 theorem card_mulAut_dvd_of_card_le_sixteen {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W ≤ 16) : Nat.card (MulAut W) ∣ 20160 := by
   have hW2 : IsPGroup 2 W := fun w => ⟨1, by simpa using hW w⟩
@@ -24,7 +22,7 @@ theorem card_mulAut_dvd_of_card_le_sixteen {W : Type} [CommGroup W] [Finite W]
     by_contra h
     have : 2 ^ 5 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv
@@ -37,11 +35,11 @@ theorem card_commV_sup_conj_le {Y : Subgroup (MulAut V)} (hU4 : Nat.card ↥(com
     (g : MulAut V) : Nat.card ↥(commV (Y ⊔ Y.map (MulAut.conj g).toMonoidHom)) ≤ 16 := by
   set Y' : Subgroup (MulAut V) := Y.map (MulAut.conj g).toMonoidHom with hY'
   have hU'4 : Nat.card ↥(commV Y') = 4 := by
-    rw [hY', commV_map_conj, Subgroup.card_map_of_injective (MulEquiv.injective g)]
+    rw [hY', nrr_commV_map_conj, Subgroup.card_map_of_injective (MulEquiv.injective g)]
     exact hU4
   have h1 : Nat.card ↥(commV (Y ⊔ Y')) ≤ Nat.card ↥(commV Y ⊔ commV Y') :=
-    Subgroup.card_le_of_le (commV_sup_le Y Y')
-  have h2 := card_sup_le_mul (commV Y) (commV Y')
+    Subgroup.card_le_of_le (Quasithin.commV_sup_le151c Y Y')
+  have h2 := card_sup_le_mul627 (commV Y) (commV Y')
   rw [hU4, hU'4] at h2
   omega
 

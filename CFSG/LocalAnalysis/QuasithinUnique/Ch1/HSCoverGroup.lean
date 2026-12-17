@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.M22CoverWalk
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19UHSFusion
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -220,39 +221,6 @@ theorem exists_quotExt' {K : Type*} [Group K] {G : Type*} [Group G] (φ : K →*
 end Halving
 
 section Components
-
-theorem normal_le_center_or_eq_top' {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  have := hperf
-  have := hs
-  let quotient := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ quotient.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center Q) hsup
-    rw [Group.IsPerfect.commutator_eq_top] at hderived
-    exact top_unique hderived
-
-theorem subnormal_le_center_or_eq_top' {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) (hN : N.IsSubnormal) :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  rcases Subgroup.IsSubnormal.lt_normal hN with htop | ⟨K, hKnorm, hNK, hKlt⟩
-  · exact Or.inr htop
-  · left
-    rcases normal_le_center_or_eq_top' hperf hs K with hKc | hKtop
-    · exact hNK.trans hKc
-    · exact absurd hKtop hKlt.ne
 
 theorem isA6_facts {G : Type} [Group G] {K : Subgroup G} (hA6 : IsA6 K) :
     IsSimpleGroup ↥K ∧ (∃ a b : ↥K, a * b ≠ b * a) ∧ Nat.card ↥K = 360 := by

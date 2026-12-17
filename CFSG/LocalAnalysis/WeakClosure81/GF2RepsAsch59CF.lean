@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveA5
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBS5
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN1
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.ResidueDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.StandardQuotient
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem commProd_eq_sup {H K : Subgroup G} (hc : ∀ a ∈ H, ∀ b ∈ K, a * b
     commProd H K hc = H ⊔ K := by
   refine le_antisymm ?_ ?_
   · rintro _ ⟨h, hh, k, hk, rfl⟩
-    exact mul_mem (mem_sup_left hh) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hk)
   · refine sup_le ?_ ?_
     · intro h hh
       exact ⟨h, hh, 1, one_mem _, mul_one h⟩
@@ -242,7 +243,7 @@ theorem key1 [Finite G] {τ1 τ2 : G} (hτ1 : τ1 ∈ T1) (hτ2 : τ2 ∈ conjSu
       exact congrArg Subtype.val hk
     rw [this, map_one]
   have hodd : Odd (orderOf (φ1 (nτ * nq * nτ⁻¹ * nq⁻¹))) :=
-    Odd.of_dvd_nat (odd_natCard_fusionOddCore (egQD D)) (Subgroup.orderOf_dvd_natCard _ hφO)
+    Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore (egQD D)) (Subgroup.orderOf_dvd_natCard _ hφO)
   have h1 := eq_one_of_pow_two_of_odd hpow hodd
   have hcD : ((nτ * nq * nτ⁻¹ * nq⁻¹ : normalizer (D : Set G)) : G) ∈ D :=
     mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 h1)

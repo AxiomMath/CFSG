@@ -9,10 +9,6 @@ namespace CFSG.LieType.ChevTwo
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevIndexTwo)
 
-private theorem characteristic_two_of_isChevIndexTwo {i : TauCeti.LieTypeIndex}
-    (h : IsChevIndexTwo i) : i.characteristic = 2 := by
-  cases i <;> simp_all [IsChevIndexTwo]
-
 theorem chevTwoModelSplit_holds :
     ChevTwoModelSplit := by
   intro K _ h
@@ -26,7 +22,7 @@ theorem chevTwoModelSplit_holds :
     · exact Or.inl ⟨t, m, f, ht, hL⟩
   · rcases hn with rfl | rfl | rfl
     · exact Or.inl ⟨.PSL, 2, 2, by decide,
-        CFSG.StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e⟩
+        OddStandard.Seitz77.lieModel_of_alt e⟩
     · exact Or.inr (Or.inr (Or.inl ⟨e⟩))
     · exact Or.inl ⟨.PSL, 4, 1, by decide,
         CFSG.StandardType.ChevTwo.lieModel_psl_four_two_of_alternating_eight e⟩

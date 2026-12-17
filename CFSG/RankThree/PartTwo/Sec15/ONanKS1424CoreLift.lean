@@ -1,19 +1,14 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.KS1424
 
 variable {G X : Type*} [Group G] [Finite G] [Group X]
-
-omit [Finite G] in
-theorem eq_one_of_pow_three_of_pow_two {g : G} (h3 : g ^ 3 = 1) {k : ℕ} (h2 : g ^ (2 ^ k) = 1) :
-    g = 1 := by
-  have h := pow_gcd_eq_one.mpr ⟨h3, h2⟩
-  have hc : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)
-  rwa [hc, pow_one] at h
 
 theorem exists_lift (μ : G →* X) (hμ : Function.Surjective μ) (hker : ∀ g, μ g = 1 → g ^ 3 = 1)
     (hcen : ∀ g, μ g = 1 → ∀ x, x * g = g * x) (R : Subgroup X) (hR : IsPGroup 2 R) :

@@ -11,6 +11,7 @@ import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.Commutator.Basic
 import Mathlib.GroupTheory.PGroup
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.Nat.MaxPowDiv
 
 namespace CFSG
 end CFSG
@@ -65,22 +66,6 @@ open scoped commutatorElement
 
 universe u
 
-/-- `K` normalizes `H` when `H` is normal in `K`. -/
-private theorem le_normalizer_of_isNormalIn_local
-    {G : Type u} [Group G]
-    {K H : Subgroup G} (hH : IsNormalIn H K) :
-    K ≤ Subgroup.normalizer (H : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact hH.2 x hx y hy
-  · intro hy
-    have hxinv : x⁻¹ ∈ K := K.inv_mem hx
-    have h := hH.2 x⁻¹ hxinv (x * y * x⁻¹) hy
-    simpa [mul_assoc] using h
-
 /-- Normality inside a subgroup, as a `Subgroup.Normal` instance on the
 restriction. -/
 private theorem normal_subgroupOf_of_isNormalIn_local
@@ -89,36 +74,6 @@ private theorem normal_subgroupOf_of_isNormalIn_local
     (N.subgroupOf K).Normal :=
   (Subgroup.normal_subgroupOf_iff_le_normalizer hNK.1).mpr
     (le_normalizer_of_isNormalIn_local hNK)
-
-/-- The Fitting subgroup of a subgroup is normal in that subgroup. -/
-private theorem fittingSubgroupOf_isNormalIn_local
-    {G : Type u} [Group G] (A : Subgroup G) :
-    IsNormalIn (fittingSubgroupOf (G := G) A) A := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ A
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹ ∈ fittingSubgroup (↥A) := by
-      exact (fittingSubgroup_normal (G := ↥A)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
-    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥A) * f * (⟨h, hh⟩ : ↥A)⁻¹, hconj, ?_⟩
-    rw [hfk]
-    simp
-    exact hfk
-
-/-- The Fitting subgroup of a subgroup is nilpotent (as an ambient
-subgroup). -/
-private theorem fittingSubgroupOf_isNilpotent_local
-    {G : Type u} [Group G] [Finite G] (H : Subgroup G) :
-    Group.IsNilpotent (↥(fittingSubgroupOf H)) := by
-  change Group.IsNilpotent (↥((fittingSubgroup (↥H)).map H.subtype))
-  have : Group.IsNilpotent (fittingSubgroup (↥H)) := by infer_instance
-  exact Group.nilpotent_of_mulEquiv
-    (Subgroup.equivMapOfInjective (fittingSubgroup (↥H)) H.subtype H.subtype_injective)
 
 /-- The `p`-core and the `p'`-core of a finite group commute elementwise. -/
 private theorem pCore_commute_pPrimeCore
@@ -158,17 +113,6 @@ private theorem commute_of_normal_pGroup_and_normal_pPrime
     change y ∈ sSup (normalPPrimeSubgroups p G)
     exact le_sSup (s := normalPPrimeSubgroups p G) ⟨inferInstance, hU0cop⟩ hy
   exact pCore_commute_pPrimeCore p x hxcore y hycore
-
-/-- A number prime to `p` dividing `n` divides the `p`-free part of `n`. -/
-private theorem divMaxPow_dvd_of_coprime_dvd
-    (p m n : ℕ) (hcop : Nat.Coprime p m) (h : m ∣ n) :
-    m ∣ n.divMaxPow p := by
-  have hdecomp := Nat.pow_multiplicity_mul_divMaxPow p n
-  rw [← hdecomp] at h
-  have hcop' : Nat.Coprime m (p ^ multiplicity p n) :=
-    hcop.symm.pow_right (multiplicity p n)
-  rw [mul_comm] at h
-  exact hcop'.dvd_of_dvd_mul_right h
 
 /-- For an odd prime `p`, the `p`-free part of an even number is twice the
 `p`-free part of its half. -/
@@ -351,7 +295,7 @@ public theorem pGammaL2_weak_normal_nilpotent_odd_fieldProjection_trivial
           (congrArg Prod.fst hxy) (congrArg Prod.snd hxy))
   let F : Subgroup (PGammaL2 K) := fittingSubgroupOf A
   have hFnil : Group.IsNilpotent (↥F) := fittingSubgroupOf_isNilpotent_local A
-  have hFnormA : IsNormalIn F A := fittingSubgroupOf_isNormalIn_local A
+  have hFnormA : IsNormalIn F A := fittingSubgroupOf_isNormalIn A
   have hFleA : F ≤ A := hFnormA.1
   -- `N ≤ F(A)`
   have hNleF : N.map A.subtype ≤ F := by

@@ -12,33 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem exists_fixed_of_perm_pow_three {α : Type} [Finite α] (σ : Equiv.Perm α)
-    (h3 : σ ^ 3 = 1) (hcop : Nat.Coprime 3 (Nat.card α)) : ∃ a : α, σ a = a := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  let H : Subgroup (Equiv.Perm α) := Subgroup.zpowers σ
-  have hH : IsPGroup 3 H := by
-    have hord : orderOf σ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-    have hcard : Nat.card H = orderOf σ := by
-      rw [Nat.card_zpowers]
-    have hdvd : Nat.card H ∣ 3 ^ 1 := by rw [hcard, pow_one]; exact hord
-    rw [IsPGroup.iff_card]
-    obtain ⟨i, _, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hdvd
-    exact ⟨i, hi⟩
-  have hfix := hH.card_modEq_card_fixedPoints α
-  have hne : (MulAction.fixedPoints H α).Nonempty := by
-    by_contra hemp
-    rw [Set.not_nonempty_iff_eq_empty] at hemp
-    have h0 : Nat.card (MulAction.fixedPoints H α) = 0 := by
-      simp [hemp]
-    rw [h0] at hfix
-    have h3dvd : 3 ∣ Nat.card α := (Nat.modEq_zero_iff_dvd).1 hfix
-    exact absurd (Nat.Coprime.eq_one_of_dvd hcop h3dvd) (by norm_num)
-  obtain ⟨a, ha⟩ := hne
-  refine ⟨a, ?_⟩
-  have hσ : σ ∈ H := Subgroup.mem_zpowers σ
-  have := (MulAction.mem_fixedPoints.1 ha) ⟨σ, hσ⟩
-  simpa [Equiv.Perm.smul_def] using this
-
 theorem pQuot_equiv_image {A : Type} [Group A] [Finite A] (L : Subgroup A) :
     Nonempty (PQuot 3 L ≃* PQuot 3 (L.map (QuotientGroup.mk' (GLAPPrimeCore 3 A)))) := by
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -82,15 +55,6 @@ theorem pQuot_equiv_image {A : Type} [Group A] [Finite A] (L : Subgroup A) :
     have h1' : (GLAPPrimeCore 3 ↥(L.map π)).comap f = GLAPPrimeCore 3 ↥L := h1
     rw [← h, h1']
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerF).symm.trans (QuotientGroup.quotientKerEquivOfSurjective F hF)⟩
-
-theorem psimple_equiv {P P' : Type} [Group P] [Group P'] (e : P ≃* P') :
-    Nonempty (P ⧸ Subgroup.center P ≃* P' ⧸ Subgroup.center P') :=
-  ⟨QuotientGroup.congr (Subgroup.center P) (Subgroup.center P') e (Subgroup.map_center_eq e)⟩
-
-theorem u4_catalogIs_of_equiv {S S' : Type} [Group S] [Group S'] {Q : TauCeti.CFSGIndex → Prop}
-    (e : S ≃* S') (h : catalogIs S Q) : catalogIs S' Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.CatB
 

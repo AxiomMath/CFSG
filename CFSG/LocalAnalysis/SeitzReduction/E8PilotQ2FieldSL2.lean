@@ -18,7 +18,7 @@ theorem coe_sl2Upper_mul_sl2Lower_pow_three_zero_one (u v : K) :
     (((sl2Upper u * sl2Lower v) ^ 3 : SpecialLinearGroup (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) 0 1 = u * (1 + u * v) ^ 2 := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  simp [pow_succ, SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+  simp [pow_succ, SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two]
   linear_combination (u + u * u * v) * h2
 
@@ -28,7 +28,7 @@ theorem sl2Upper_mul_sl2Lower_inv_pow_three {a : K} (ha : a ≠ 0) :
   have h1 : a * a⁻¹ = 1 := mul_inv_cancel₀ ha
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [pow_succ, SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+    simp [pow_succ, SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
       Fin.sum_univ_two]
   · linear_combination (a * a⁻¹ * (a * a⁻¹) + 6 * (a * a⁻¹) + 12) * h1 + 6 * h2
   · linear_combination a * (a * a⁻¹ + 5) * h1 + 4 * a * h2
@@ -66,19 +66,19 @@ theorem exists_ringEquiv_of_forall_sl2_of_charTwo {k : Type} [Field k] (ι : k �
   have hf : ∀ a, β (sl2Upper a) = sl2Upper (f a) := by
     intro a
     apply eq_sl2Upper_of_commute
-    rw [← hx1, ← map_mul, ← map_mul, ← sl2Upper_add, ← sl2Upper_add, add_comm]
+    rw [← hx1, ← map_mul, ← map_mul, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, add_comm]
   have hg : ∀ a, β (sl2Lower a) = sl2Lower (g a) := by
     intro a
     apply eq_sl2Lower_of_commute
     rw [← hy1, ← map_mul, ← map_mul, ← sl2Lower_add, ← sl2Lower_add, add_comm]
-  have hfadd : ∀ a b, f (a + b) = f a + f b := fun a b => sl2Upper_injective (by
-    rw [← hf, sl2Upper_add, map_mul, hf, hf, ← sl2Upper_add])
-  have hf0 : f 0 = 0 := sl2Upper_injective (by rw [← hf, sl2Upper_zero, map_one])
+  have hfadd : ∀ a b, f (a + b) = f a + f b := fun a b => ComponentClassification.RankTwoClassical.sl2Upper_injective (by
+    rw [← hf, ClassicalInvolution.Balance.steinberg_sl2Upper_add, map_mul, hf, hf, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add])
+  have hf0 : f 0 = 0 := ComponentClassification.RankTwoClassical.sl2Upper_injective (by rw [← hf, sl2Upper_zero, map_one])
   have hg0 : g 0 = 0 := sl2Lower_injective (by rw [← hg, sl2Lower_zero, map_one])
-  have hfι : ∀ c, f (ι c) = ι c := fun c => sl2Upper_injective (by rw [← hf, hx])
+  have hfι : ∀ c, f (ι c) = ι c := fun c => ComponentClassification.RankTwoClassical.sl2Upper_injective (by rw [← hf, hx])
   have hf1 : f 1 = 1 := by simpa using hfι 1
   have hfinj : Function.Injective f := fun a b h =>
-    sl2Upper_injective (β.injective (by rw [hf, hf, h]))
+    ComponentClassification.RankTwoClassical.sl2Upper_injective (β.injective (by rw [hf, hf, h]))
   have hfne : ∀ a : K, a ≠ 0 → f a ≠ 0 := fun a ha h => ha (hfinj (by rw [h, hf0]))
   have hW1 : β (sl2Weyl 1) = sl2Weyl 1 := by
     rw [sl2Weyl, map_mul, map_mul, hx1, inv_one, hy1]
@@ -98,7 +98,7 @@ theorem exists_ringEquiv_of_forall_sl2_of_charTwo {k : Type} [Field k] (ι : k �
     have h1 := congrArg β (sl2Diag_mul_sl2Upper_mul_inv (Units.mk0 a ha) b)
     rw [map_mul, map_mul, map_inv, hDf, hf, hf, sl2Diag_mul_sl2Upper_mul_inv, Units.val_mk0,
       Units.val_mk0] at h1
-    exact (sl2Upper_injective h1).symm
+    exact (ComponentClassification.RankTwoClassical.sl2Upper_injective h1).symm
   have hfmul : ∀ a b, f (a * b) = f a * f b := by
     intro a b
     by_cases ha : a = 0

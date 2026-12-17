@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_2.Sma
 public import CFSG.Quasithin.Background.L34OutFacts
 public import CFSG.Quasithin.Background.P4SL34Core
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorGraph
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -262,11 +263,11 @@ private def phiFirst (A : GL (Fin 3) F) (σ : F ≃+* F) :
         (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) := by
       funext j
       exact σ.apply_symm_apply ((((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) j)
-    rw [hfun, Matrix.mulVec_mulVec, CFSG.Quasithin.G11.P4SL34.coe_mul_coe_inv A, Matrix.one_mulVec]
+    rw [hfun, Matrix.mulVec_mulVec, gl_mul_inv A, Matrix.one_mulVec]
   right_inv w := by
     ext i
     dsimp only
-    rw [Matrix.mulVec_mulVec, CFSG.Quasithin.G11.P4SL34.coe_inv_mul_coe A, Matrix.one_mulVec]
+    rw [Matrix.mulVec_mulVec, gl_inv_mul A, Matrix.one_mulVec]
     exact σ.symm_apply_apply (w i)
 
 omit [Fintype F] [CharP F 2] in
@@ -291,7 +292,7 @@ private theorem fixN_comp_first (β : SL(3, F) → SL(3, F)) (hβ : FirstForm β
             (((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * B *
               ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) := by
         rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
-          CFSG.Quasithin.G11.P4SL34.coe_inv_mul_coe A, Matrix.one_mul]
+          gl_inv_mul A, Matrix.one_mul]
       calc
         B *ᵥ (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)
             = (B * ((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) *ᵥ v := by
@@ -359,7 +360,7 @@ private theorem fixN_comp_first (β : SL(3, F) → SL(3, F)) (hβ : FirstForm β
       _ = ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
             (((A⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) := by rw [h2]
       _ = v := by
-            rw [Matrix.mulVec_mulVec, CFSG.Quasithin.G11.P4SL34.coe_mul_coe_inv A,
+            rw [Matrix.mulVec_mulVec, gl_mul_inv A,
               Matrix.one_mulVec]
 
 private def phiFirstTD (A : GL (Fin 3) F) (σ : F ≃+* F) :
@@ -376,13 +377,13 @@ private def phiFirstTD (A : GL (Fin 3) F) (σ : F ≃+* F) :
       funext j
       exact σ.apply_symm_apply (((((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ *ᵥ v) j)
     rw [hfun, Matrix.mulVec_mulVec]
-    rw [← Matrix.transpose_mul, CFSG.Quasithin.G11.P4SL34.coe_mul_coe_inv A,
+    rw [← Matrix.transpose_mul, gl_mul_inv A,
       Matrix.transpose_one, Matrix.one_mulVec]
   right_inv w := by
     ext i
     dsimp only
     rw [Matrix.mulVec_mulVec]
-    rw [← Matrix.transpose_mul, CFSG.Quasithin.G11.P4SL34.coe_inv_mul_coe A,
+    rw [← Matrix.transpose_mul, gl_inv_mul A,
       Matrix.transpose_one, Matrix.one_mulVec]
     exact σ.symm_apply_apply (w i)
 
@@ -409,7 +410,7 @@ private theorem fixD_comp_first (β : SL(3, F) → SL(3, F)) (hβ : FirstForm β
               ((((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ)) := by
         conv_rhs =>
           rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul,
-            CFSG.Quasithin.G11.P4SL34.coe_inv_mul_coe A, Matrix.transpose_one, Matrix.one_mul]
+            gl_inv_mul A, Matrix.transpose_one, Matrix.one_mul]
       calc
         Bᵀ *ᵥ ((((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ *ᵥ v)
             = (Bᵀ * ((((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ)) *ᵥ v := by
@@ -479,7 +480,7 @@ private theorem fixD_comp_first (β : SL(3, F) → SL(3, F)) (hβ : FirstForm β
             ((((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F))ᵀ *ᵥ v) := by rw [h2]
       _ = v := by
             rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
-              CFSG.Quasithin.G11.P4SL34.coe_mul_coe_inv A, Matrix.transpose_one, Matrix.one_mulVec]
+              gl_mul_inv A, Matrix.transpose_one, Matrix.one_mulVec]
 
 private noncomputable def slGraphAutDelta (g : SL(3, F)) : SL(3, F) :=
   CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut 3 F g

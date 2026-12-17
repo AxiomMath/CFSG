@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1AutCheckInputs
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ChainCheck
 public meta import CFSG.Sporadic.Schreier.Co1AutData
 public meta import CFSG.Sporadic.Schreier.Co1StabData

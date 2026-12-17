@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.PPrimeCompEven
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.NearFixed
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterSmall
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -106,17 +108,17 @@ theorem exists_odd_of_nearModel {p : ℕ} (hp : p.Prime) {S : Type}
     ∃ y ∈ signalizerFixedSubgroup f, y ≠ 1 ∧ Odd (orderOf y) := by
   rcases hsm with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨n, rfl, ⟨e⟩⟩ | ⟨⟨e⟩⟩
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 2 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     exact exists_odd_mem_of_mulEquiv (signalizerFixedSubgroup f)
       ((fixedSubgroupCongr e f).trans φ) (q := 3) ⟨1, rfl⟩ (by norm_num)
       exists_orderOf_three_psl2_zmod_two
   · obtain ⟨φ⟩ := psl2_fixedSubgroup_mulEquiv 3 hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     exact exists_odd_mem_of_mulEquiv (signalizerFixedSubgroup f)
       ((fixedSubgroupCongr e f).trans φ) (q := 3) ⟨1, rfl⟩ (by norm_num)
       exists_orderOf_three_psl2_zmod_three
   · obtain ⟨φ⟩ := sz_fixedSubgroup_mulEquiv n hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     refine exists_odd_mem_of_mulEquiv (signalizerFixedSubgroup f)
       ((fixedSubgroupCongr e f).trans φ) (q := 5) ⟨2, rfl⟩ (by norm_num) ?_
     obtain ⟨E⟩ := Suzuki.nonempty_mulEquiv_suzukiGroup_zero_sz
@@ -127,7 +129,7 @@ theorem exists_odd_of_nearModel {p : ℕ} (hp : p.Prime) {S : Type}
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     exact exists_prime_orderOf_dvd_card' 5 (by rw [h20]; norm_num)
   · obtain ⟨φ⟩ := psu3_fixedSubgroup_mulEquiv hp (by rwa [← Nat.card_congr e.toEquiv])
-      (MulAut.congr e f) (by rw [orderOf_mulAutCongr, hf])
+      (MulAut.congr e f) (by rw [gdf_orderOf_congr, hf])
     refine exists_odd_mem_of_mulEquiv (signalizerFixedSubgroup f)
       ((fixedSubgroupCongr e f).trans φ) (q := 3) ⟨1, rfl⟩ (by norm_num) ?_
     have h72 : Nat.card (PSU3 2 1) = 72 :=
@@ -152,7 +154,7 @@ theorem pCore_fixed_eq_bot {S : Type} [Group S] [Finite S] (C : Subgroup S)
     rw [Subgroup.map_bot]
     exact h
   have hTs : Group.IsSolvable ↥(P.map C.subtype) :=
-    CFSG.SignalizerFunctorTheorem.NearModels.isSolvable_of_mulEquiv
+    isSolvable_of_mulEquiv'
       (Subgroup.equivMapOfInjective P C.subtype C.subtype_injective).symm
   have hinc : ∀ d ∈ C, ∀ x ∈ P.map C.subtype, d * x * d⁻¹ ∈ P.map C.subtype := by
     intro d hd x hx

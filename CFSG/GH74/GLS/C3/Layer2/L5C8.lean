@@ -27,7 +27,6 @@ public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.C3.Layer2.L5B3
 public import CFSG.GH74.GLS.C3.Layer2.L5B4
 public import CFSG.GH74.GLS.C3.Layer2.L5B5
@@ -35,7 +34,6 @@ public import CFSG.GH74.GLS.C3.Layer2.L5Pat
 public import CFSG.GH74.GLS.C3.Layer3.Main
 public import CFSG.GH74.GLS.C3.Layers
 public import CFSG.GH74.GLS.C3.Prop121.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.After
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_7
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129b
@@ -46,9 +44,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -96,22 +92,19 @@ theorem Coord5.liftEl_inj
   have := congrArg c.rco hij
   rw [c.rco_liftEl, c.rco_liftEl] at this
   have h2 := congrArg idx16 this
-  rwa [idx16_el16, idx16_el16] at h2
+  rwa [CertificateChecks.Batch5051.c51_idxE, CertificateChecks.Batch5051.c51_idxE] at h2
 
 theorem Coord5.liftEl_xor
     (i j : Fin 16) :
     c.liftEl (xor16 i j) = c.liftEl i * c.liftEl j := by
   refine Coord5.rco_inj c (c.liftEl_mem_C _) (mul_mem (c.liftEl_mem_C _) (c.liftEl_mem_C _)) ?_
   rw [Coord5.rco_mul c (c.liftEl_mem_C _) (c.liftEl_mem_C _), c.rco_liftEl, c.rco_liftEl,
-    c.rco_liftEl, el16_xor]
-
-theorem el16_zero : el16 0 = 1 :=
-  Certificates.certificate5070
+    c.rco_liftEl, CertificateChecks.Batch5051.c51_E_xor]
 
 theorem Coord5.liftEl_zero :
     c.liftEl 0 = 1 := by
   refine Coord5.rco_inj c (c.liftEl_mem_C _) (one_mem _) ?_
-  rw [c.rco_liftEl, el16_zero, Coord5.rco_one]
+  rw [c.rco_liftEl, CertificateChecks.Batch5070.el16_zero_0, Coord5.rco_one]
 
 theorem Coord5.liftEl_sq
     (i : Fin 16) : c.liftEl i * c.liftEl i = 1 := by

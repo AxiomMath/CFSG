@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.TightEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FinalGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -99,11 +101,6 @@ section Fusion
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem conj_pow_inv (g v : G) (n : ℕ) : (g⁻¹ * v * g) ^ n = g⁻¹ * v ^ n * g := by
-  have := conj_pow (i := n) (a := g⁻¹) (b := v)
-  simpa only [inv_inv] using this
-
-omit [Finite G] in
 theorem isSylowTwoOf_top_inf_self {V : Subgroup G} (hV : IsPGroup 2 V) :
     IsSylowTwoOf V (⊤ ⊓ V) := by
   refine ⟨le_inf le_top le_rfl, hV, ?_⟩
@@ -135,13 +132,6 @@ theorem commute_of_conj {T : Subgroup G} (hT2 : IsPGroup 2 T) {v t : G} (hv2 : v
   exact hset.delta_commute hΦ _ hset.mem_delta_self _ ⟨⟨g, Subgroup.mem_top g, rfl⟩, hg⟩
     (Ne.symm hne)
 
-omit [Finite G] in
-theorem commute_zpowers_of_commute {a v : G} (h : a * v = v * a) :
-    ∀ y ∈ Subgroup.zpowers v, a * y = y * a := by
-  intro y hy
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact ((Commute.zpow_right (show Commute a v from h) k)).eq
-
 theorem t_conj_cases {T S SC : Subgroup G} {t z v : G} (hT2 : IsPGroup 2 T) (hST : S ≤ T)
     (hSCS : SC ≤ S) (hCT : ∀ g ∈ T, g * t = t * g → g ∈ S) (hv2 : v ^ 2 = t) (hv4 : v ^ 4 = 1)
     (ht1 : t ≠ 1) (hvSC : v ∈ SC)
@@ -155,7 +145,7 @@ theorem t_conj_cases {T S SC : Subgroup G} {t z v : G} (hT2 : IsPGroup 2 T) (hST
   have htS : t ∈ S := by rw [← hv2]; exact S.pow_mem hvS 2
   set w : G := g⁻¹ * v * g with hw
   have hwV : w ∈ CFSG.conjugate (Subgroup.zpowers v) g := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : g * w * g⁻¹ = v := by rw [hw]; group
     rw [this]
     exact Subgroup.mem_zpowers v
@@ -189,7 +179,7 @@ theorem t_conj_cases {T S SC : Subgroup G} {t z v : G} (hT2 : IsPGroup 2 T) (hST
       exact hw4
     rcases hsq w hwS hw4 with h | ⟨s, hsSC, hs⟩
     · left
-      have hV := hCSC (w ^ 2) h (commute_zpowers_of_commute hw2v)
+      have hV := hCSC (w ^ 2) h (commute_zpowers_right hw2v)
       rcases eq_one_or_eq_of_sq_eq_one hv2 hv4 ht1 hV hw22 with h' | h'
       · exact absurd (hw2 ▸ h') htg1
       · rw [← hw2]
@@ -205,7 +195,7 @@ theorem t_conj_cases {T S SC : Subgroup G} {t z v : G} (hT2 : IsPGroup 2 T) (hST
             _ = (z * v) * s := by rw [hzv]
             _ = z * (v * s) := by rw [mul_assoc]
         exact mul_left_cancel h1
-      have hsV : s ∈ Subgroup.zpowers v := hCSC s hsSC (commute_zpowers_of_commute hsv)
+      have hsV : s ∈ Subgroup.zpowers v := hCSC s hsSC (commute_zpowers_right hsv)
       have hsS : s ∈ S := hSCS hsSC
       have hzs : z * s = s * z := hzS s hsS
       have hs2 : s ^ 2 = 1 := by

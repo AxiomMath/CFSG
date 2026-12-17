@@ -2,8 +2,6 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.FixSound
 public import Certificates.Kernel.BabyMonster.ChainN
-public import CFSG.Certificates.Kernel.BabyMonster.ZRk.All
-public import CFSG.Certificates.Kernel.BabyMonster.Three.All
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check10

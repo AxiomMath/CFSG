@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CExcl
 public import CFSG.Quasithin.EmptyFaithful.FLcFlagLocal
 public import CFSG.Quasithin.EmptyFaithful.FLcP0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -85,21 +89,6 @@ theorem natural_positive' {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T Mc 
   exact ⟨⟨n, hn, key⟩, by omega⟩
 
 omit [Finite G] in
-theorem mem_normalizer_inf_of' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
 theorem card_of_natural {L UL : Subgroup G} {n : ℕ}
     (hsec : IsNaturalSection L UL ⊥ ((L ⊓ Subgroup.centralizer (UL : Set G)).subgroupOf L)
       (StatedSL n (ZMod 2))) : Nat.card ↥UL = 2 ^ n := by
@@ -143,19 +132,19 @@ theorem S_le_normalizer_U :
     sOf152 T Mc M B₀ ≤ Subgroup.normalizer (uLOf1527 (zSOf T Mc M B₀) X : Set G) := by
   have hSZ : sOf152 T Mc M B₀ ≤ Subgroup.normalizer (zSOf T Mc M B₀ : Set G) :=
     d.c.S_le_centralizer.trans (Subgroup.centralizer_le_normalizer _)
-  exact FLc.le_normalizer_commutator (FLc.le_normalizer_conjClosure hSZ d.S_le_normalizer_X)
+  exact H13.A5.le_normalizer_commutator (le_normalizer_conjClosure_of_le15129 hSZ d.S_le_normalizer_X)
     d.S_le_normalizer_X
 
 theorem S_le_normalizer_zU :
     sOf152 T Mc M B₀ ≤ Subgroup.normalizer (zUOf1528 (zSOf T Mc M B₀) X : Set G) := by
   have hSZ : sOf152 T Mc M B₀ ≤ Subgroup.normalizer (zSOf T Mc M B₀ : Set G) :=
     d.c.S_le_centralizer.trans (Subgroup.centralizer_le_normalizer _)
-  have hSW := FLc.le_normalizer_conjClosure hSZ d.S_le_normalizer_X
+  have hSW := le_normalizer_conjClosure_of_le15129 hSZ d.S_le_normalizer_X
   have hSC : sOf152 T Mc M B₀ ≤ Subgroup.normalizer
       ((Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) :=
     fun g hg => B2F.normalizer_le_normalizer_centralizer X (d.S_le_normalizer_X hg)
   intro g hg
-  exact mem_normalizer_inf_of' (mem_normalizer_sup_of' (hSZ hg) (mem_normalizer_inf_of' (hSW hg)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem (hSZ hg) (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSW hg)
     (hSC hg))) (d.S_le_normalizer_U hg)
 
 theorem exists_natural (hF : ¬ X ≤ Mc) (hN : NatOne T Mc M B₀ X) :

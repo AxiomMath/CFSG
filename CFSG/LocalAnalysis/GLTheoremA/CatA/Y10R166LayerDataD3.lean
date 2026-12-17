@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166OmBlocks2Base
 public import CFSG.LieType.HighestRoot.CentTrialityThree
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusLevi
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGen
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,15 +30,15 @@ theorem eichler_add_smul_pair {p q : V} (hp : Q p = 0) (hq : Q q = 0) (hpq : pol
     eichler Q (a • p + b • q) (a' • p + b' • q) = eichler Q p ((a * b' - a' * b) • q) := by
   have hpq' : polar Q q p = 0 := by rw [polar_comm, hpq]
   have hQ1 : Q (a • p + b • q) = 0 := by
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hp, hq, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hp, hq, polar_smul_left_eq,
       polar_smul_right_eq, hpq]
     ring
   have hQ2 : Q (a' • p + b' • q) = 0 := by
-    rw [QuadraticMap.map_add Q, map_smul_eq_sq, map_smul_eq_sq, hp, hq, polar_smul_left_eq,
+    rw [QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hp, hq, polar_smul_left_eq,
       polar_smul_right_eq, hpq]
     ring
   have hQ3 : Q ((a * b' - a' * b) • q) = 0 := by
-    rw [map_smul_eq_sq, hq]
+    rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hq]
     ring
   have hP1 : polar Q (a • p + b • q) (a' • p + b' • q) = 0 := by
     simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq,
@@ -416,11 +417,11 @@ theorem eichler_mem_leviFix_of_planes (hm : 4 ≤ m)
   have hQf1 : (coordinateQuadPlus m F) (frameF (K := F) m 1) = 0 :=
     (framePair (F := F) (m := m) 1).Q_f
   have hQu : (coordinateQuadPlus m F) (a • frameE (K := F) m 0 + b • frameE (K := F) m 1) = 0 := by
-    rw [QuadraticMap.map_add (coordinateQuadPlus m F), map_smul_eq_sq, map_smul_eq_sq, hQe0,
+    rw [QuadraticMap.map_add (coordinateQuadPlus m F), ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQe0,
       hQe1, polar_smul_left_eq, polar_smul_right_eq, h01]
     ring
   have hQw : (coordinateQuadPlus m F) (γ • frameF (K := F) m 0 + δ • frameF (K := F) m 1) = 0 := by
-    rw [QuadraticMap.map_add (coordinateQuadPlus m F), map_smul_eq_sq, map_smul_eq_sq, hQf0,
+    rw [QuadraticMap.map_add (coordinateQuadPlus m F), ClassicalGroups.Orthogonal.map_smul_eq_sq, ClassicalGroups.Orthogonal.map_smul_eq_sq, hQf0,
       hQf1, polar_smul_left_eq, polar_smul_right_eq, hff1]
     ring
   have huw : polar (coordinateQuadPlus m F) (a • frameE (K := F) m 0 + b • frameE (K := F) m 1)
@@ -686,7 +687,7 @@ theorem isQuasisimple_leviFix (hm : 4 ≤ m) (hF4 : 4 ≤ Nat.card F) :
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     (leviFixEquiv (framePair (F := F) (m := m) 0) (framePair (F := F) (m := m) 1) horth
       (fun u w => eichler_mem_orthDerived hQ hT u w)).symm
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le (K := F) hF4)
+    (UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (F := F) hF4)
 
 end Order
 

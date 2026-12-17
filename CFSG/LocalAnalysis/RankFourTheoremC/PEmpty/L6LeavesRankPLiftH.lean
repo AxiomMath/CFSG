@@ -53,8 +53,8 @@ theorem exists_lift_in_H (hI : GL83I66Two) {f : ℕ} (hf : f.Prime) (hf5 : 5 ≤
     obtain ⟨h, hh, rfl⟩ := hΛ hx
     exact ⟨QuotientGroup.mk ⟨h, hh⟩, rfl⟩
   have hΓ : CFSG.Open.IsKGroup (H ⧸ T.subgroupOf H) :=
-    CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup'
-      (CFSG.KCore.KGroupNonab.subgroup isoInvariant_isCatalogGroup' hX H) (T.subgroupOf H)
+    CFSG.KCore.KGroupNonab.quotient GLTheoremA.H248.isoInvariant_isCatalogGroup
+      (CFSG.KCore.KGroupNonab.subgroup GLTheoremA.H248.isoInvariant_isCatalogGroup hX H) (T.subgroupOf H)
   obtain ⟨w, hwf, hwz⟩ := lift_layer hI hf hf5 hΓ φ hker hC hZ hΛ' hzΛ hzf hcen
   obtain ⟨h₀, rfl⟩ := QuotientGroup.mk_surjective w
   have hh₀f : ((h₀ : X) ^ f) ∈ T := by

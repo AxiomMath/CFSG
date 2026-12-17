@@ -7,6 +7,9 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_5
 
 public section
 
@@ -210,12 +213,6 @@ private lemma exists_mem_relIndex {G : Type*} [Group G] [Finite G] {B Bs : Subgr
     QuotientGroup.eq.mp hjk_eq
   simpa using (Subgroup.mem_subgroupOf.mp hmem)
 
-private lemma zmod3_one_ne_zero : (1 : ZMod 3) ≠ 0 := by decide
-
-private lemma zmod3_neg_one_ne_zero : (-1 : ZMod 3) ≠ 0 := by decide
-
-private lemma zmod3_one_ne_neg_one : (1 : ZMod 3) ≠ -1 := by decide
-
 private lemma zmod3_nine_eq_zero : (9 : ZMod 3) = 0 := by decide
 
 private lemma zmod3_add_ne_self {a : ZMod 3} (ha : a ≠ 0) (t : ZMod 3) :
@@ -225,8 +222,6 @@ private lemma zmod3_add_ne_self {a : ZMod 3} (ha : a ≠ 0) (t : ZMod 3) :
     rw [zero_add]
     exact h
   exact ha (add_right_cancel h')
-
-private lemma zmod3_sq_eq_one : ∀ s : ZMod 3, s ≠ 0 → s * s = 1 := by decide
 
 private lemma sum_single_sub_single_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     (a b : ι) :

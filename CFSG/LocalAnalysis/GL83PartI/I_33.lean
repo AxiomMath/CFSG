@@ -5,6 +5,9 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.Section2.CoprimeTools
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,29 +33,11 @@ section Proofs
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_of_pow_prime_of_pGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {T : Subgroup G}
-    (hT : IsPGroup 2 T) {x : G} (hxT : x ∈ T) (hx : x ^ p = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hT) ⟨x, hxT⟩
-  have h1 : orderOf x = 2 ^ k := by
-    rw [← hk]; exact (Subgroup.orderOf_coe ⟨x, hxT⟩)
-  have h2 : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one hx
-  rw [h1] at h2
-  rcases (Nat.dvd_prime hp).1 h2 with h | h
-  · have : orderOf x = 1 := by rw [h1, h]
-    exact orderOf_eq_one_iff.1 this
-  · exfalso
-    rcases Nat.eq_zero_or_pos k with hk0 | hk0
-    · subst hk0
-      simp at h
-      exact hp.one_lt.ne h
-    · have : 2 ∣ p := h ▸ dvd_pow_self 2 hk0.ne'
-      exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 this).symm
-
 theorem inf_eq_bot_of_elemAbelian_of_pGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {B T : Subgroup G} (hB : IsElemAbelian p B) (hT : IsPGroup 2 T) : B ⊓ T = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
-  exact eq_one_of_pow_prime_of_pGroup_two hp hp2 hT hx.2 (hB.2 x hx.1)
+  exact CFSG.eq_one_of_mem_of_pow_prime_eq_one hp hp2 hT hx.2 (hB.2 x hx.1)
 
 variable [Finite G]
 
@@ -65,7 +50,7 @@ theorem inf_centralizer_eq_bot_of_pCoreOf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   have hxN : x ∈ N ⊓ Subgroup.centralizer (pCoreOf 2 N : Set G) := ⟨hBN hx.1, hx.2⟩
-  exact eq_one_of_pow_prime_of_pGroup_two hp hp2 h2 (hchar N hN hxN) (hB.2 x hx.1)
+  exact CFSG.eq_one_of_mem_of_pow_prime_eq_one hp hp2 h2 (hchar N hN hxN) (hB.2 x hx.1)
 
 theorem inf_centralizer_eq_bot_of_maximal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hchar : IsCharTwoType G) {B T : Subgroup G} (hB : IsElemAbelian p B) (hT2 : IsPGroup 2 T)
@@ -161,7 +146,7 @@ theorem I_33_1_proved :
     rw [hc] at hbT
     exact hb1 (Subgroup.mem_bot.1 hbT)
   · intro D hDne hDB hDcyc
-    have hDel : IsElemAbelian p D := isElemAbelian_mono hB hDB
+    have hDel : IsElemAbelian p D := CFSG.LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hDB
     have hDT : D ≤ Subgroup.normalizer (T : Set G) := hDB.trans hBT
     have hgen := le_iSup_hyperplane hp hp2 hDne hDel hT hDT
     have hDc : D ⊓ Subgroup.centralizer (T : Set G) = ⊥ :=
@@ -204,8 +189,8 @@ theorem I_33_1_proved :
       hA₁ne (eq_of_le_of_relIndex_eq h hA₁D (hA₀i.trans hA₁i.symm)
         (by rw [hA₁i]; exact hp.ne_zero)).symm
     refine ⟨⟨A₁, A₀, hA₁ne, hA₁D, hA₀D, hA₁i, hA₀i, hA₁c, hA₀c⟩, ?_⟩
-    obtain ⟨d₁, hd₁A₁, hd₁A₀⟩ := IsConcreteLE.not_le_iff_exists.1 hn10
-    obtain ⟨d₂, hd₂A₀, hd₂A₁⟩ := IsConcreteLE.not_le_iff_exists.1 hn01
+    obtain ⟨d₁, hd₁A₁, hd₁A₀⟩ := not_le_iff_exists_mem_notMem.1 hn10
+    obtain ⟨d₂, hd₂A₀, hd₂A₁⟩ := not_le_iff_exists_mem_notMem.1 hn01
     refine ⟨d₁, d₂, hA₁D hd₁A₁, hA₀D hd₂A₀, ?_, ?_, ?_, ?_⟩
     · rintro rfl; exact hd₁A₀ (one_mem _)
     · intro h
@@ -214,18 +199,6 @@ theorem I_33_1_proved :
       exact inf_le_inf_left _ (Subgroup.centralizer_le (by simpa using hd₁A₁))
     · refine fun h => hA₀c (eq_bot_iff.2 ((Subgroup.commutator_mono le_rfl ?_).trans h.le))
       exact inf_le_inf_left _ (Subgroup.centralizer_le (by simpa using hd₂A₀))
-
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-omit [Finite G] in
-theorem commutator_le_of_le_normalizer {S B' : Subgroup G}
-    (h : B' ≤ Subgroup.normalizer (S : Set G)) : ⁅S, B'⁆ ≤ S := by
-  rw [Subgroup.commutator_le]
-  intro s hs b hb
-  have h1 : b * s⁻¹ * b⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.1 (h hb) s⁻¹).1 (S.inv_mem hs)
-  simpa [commutatorElement_def, mul_assoc] using S.mul_mem hs h1
 
 omit [Finite G] in
 theorem mul_mul_inv_mem_centralizer_of_commute {A : Subgroup G} {b h : G}
@@ -264,7 +237,7 @@ theorem I_33_2_proved : I_33_2 := by
     ((I_33_1_proved G hchar p hp hp2 B T hBne hB hT2 hBT (Or.inl ⟨hTne, hmax⟩)).1 d (hDB hdD) hd1)
   set X : Subgroup G := T ⊓ Subgroup.centralizer (A₀ : Set G) with hXdef
   have hBcomm : ∀ b ∈ B, ∀ a ∈ A₀, Commute a b := fun b hb a ha =>
-    elemAbelian_comm hB (hA₀B ha) hb
+    CFSG.StandardType.a8nr_comm_of_mem hB (hA₀B ha) hb
   have hdA₀ : d ∉ A₀ := by
     intro hd
     apply hne
@@ -290,14 +263,14 @@ theorem I_33_2_proved : I_33_2 := by
     intro b hb
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨n, rfl⟩
-    have h : Commute d b := elemAbelian_comm hB (hDB hdD) hb
+    have h : Commute d b := CFSG.StandardType.a8nr_comm_of_mem hB (hDB hdD) hb
     exact (Commute.zpow_left h n).eq
   have hBdn : B ≤ Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
     hBd.trans (Subgroup.centralizer_le_normalizer _)
   have hdB : Subgroup.zpowers d ≤ B := Subgroup.zpowers_le.2 (hDB hdD)
   have hPX : Subgroup.zpowers d ≤ Subgroup.normalizer (X : Set G) := hdB.trans hBX
   have hX2 : IsPGroup 2 X := hT2.to_le inf_le_left
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hB hDB
+  have hDel : IsElemAbelian p D := CFSG.LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hDB
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers d)) (Nat.card X) := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hB.2 d (hDB hdD)) hd1]
     obtain ⟨k, hk⟩ := hX2.exists_card_eq
@@ -310,15 +283,15 @@ theorem I_33_2_proved : I_33_2 := by
     commutator_double_eq_self (Subgroup.zpowers d) X hPX hcop hsolv
   set Ssub : Subgroup G := ⁅X, Subgroup.zpowers d⁆ with hSdef
   have hSne : Ssub ≠ ⊥ := by rwa [hSdef, Subgroup.commutator_comm]
-  have hSle : Ssub ≤ X := commutator_le_of_le_normalizer hPX
+  have hSle : Ssub ≤ X := CFSG.comm_le_of_le_normalizer hPX
   have hBS : B ≤ Subgroup.normalizer (Ssub : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer B X (Subgroup.zpowers d) hBX hBdn
+    CFSG.normalizes_commutator_pair B X (Subgroup.zpowers d) hBX hBdn
   have hcomB : ∀ B' : Subgroup G, Subgroup.zpowers d ≤ B' → B' ≤ B → Ssub = ⁅Ssub, B'⁆ := by
     intro B' h1 h2
     apply le_antisymm
     · calc Ssub = ⁅Ssub, Subgroup.zpowers d⁆ := hdouble.symm
         _ ≤ ⁅Ssub, B'⁆ := Subgroup.commutator_mono le_rfl h1
-    · exact commutator_le_of_le_normalizer (h2.trans hBS)
+    · exact CFSG.comm_le_of_le_normalizer (h2.trans hBS)
   have hidx : ((A₀ ⊓ D).subgroupOf D).index = p := by
     have h1 : (A₀ ⊓ D).relIndex D = A₀.relIndex D := Subgroup.inf_relIndex_right _ _
     change (A₀ ⊓ D).relIndex D = p
@@ -329,7 +302,7 @@ theorem I_33_2_proved : I_33_2 := by
     have hle' : A₀.relIndex D ≤ p := hB' ▸ hle
     have h2 : A₀.relIndex D ≠ 1 := fun h => hdA₀ ((Subgroup.relIndex_eq_one.1 h) hdD)
     have h3 : A₀.relIndex D ∣ Nat.card D := Subgroup.relIndex_dvd_card _ _
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hDel).exists_card_eq
+    obtain ⟨n, hn⟩ := (IsElemAbelian.isPGroup hDel).exists_card_eq
     rw [hn] at h3
     obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow hp).1 h3
     rcases j with _ | _ | j

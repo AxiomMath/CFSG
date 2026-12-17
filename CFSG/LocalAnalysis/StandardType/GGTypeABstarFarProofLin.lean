@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem IsLinRefl.ne_one (hp2 : p ≠ 2) {T : V ≃ₗ[ZMod p] V} (h : IsLinRefl
     rw [two_smul]
     exact eq_neg_iff_add_eq_zero.mp hv'
   rcases (smul_eq_zero.mp h2v) with h2 | hv'
-  · exact (zmod_two_ne_zero hp2) h2
+  · exact (two_ne_zero_of_ne_two hp2) h2
   · exact hv0 hv'
 
 private theorem bfLin_two_smul_eq_of_eigen {T : V ≃ₗ[ZMod p] V} {x : V}
@@ -72,7 +73,7 @@ theorem IsLinRefl.anti_eq_smul (hp2 : p ≠ 2) {T : V ≃ₗ[ZMod p] V} (h : IsL
     intro h0
     rw [h0, zero_smul] at hv2
     rcases (smul_eq_zero.mp hv2) with h2 | hv'
-    · exact (zmod_two_ne_zero hp2) h2
+    · exact (two_ne_zero_of_ne_two hp2) h2
     · exact hv hv'
   have key : f v • w = f w • v := by
     have h1 : f v • ((2 : ZMod p) • w) = f w • ((2 : ZMod p) • v) := by
@@ -80,7 +81,7 @@ theorem IsLinRefl.anti_eq_smul (hp2 : p ≠ 2) {T : V ≃ₗ[ZMod p] V} (h : IsL
     have h1' : (2 : ZMod p) • (f v • w) = (2 : ZMod p) • (f w • v) := by
       rw [← smul_comm (f v) (2 : ZMod p) w, ← smul_comm (f w) (2 : ZMod p) v]
       exact h1
-    exact (smul_right_inj (zmod_two_ne_zero hp2)).mp h1'
+    exact (smul_right_inj (two_ne_zero_of_ne_two hp2)).mp h1'
   refine ⟨(f v)⁻¹ * f w, ?_⟩
   have h := congrArg ((f v)⁻¹ • ·) key
   rw [smul_smul, inv_mul_cancel₀ hfv, one_smul, smul_smul] at h
@@ -112,7 +113,7 @@ private theorem bfLin_comm_eq_of_same_line (hp2 : p ≠ 2) {v : V} (hv0 : v ≠ 
         exact sub_eq_iff_eq_add.mp hcomm
       exact (add_left_cancel h').symm
     rcases (smul_eq_zero.mp h2) with h0 | h0
-    · exact absurd h0 (zmod_two_ne_zero hp2)
+    · exact absurd h0 (two_ne_zero_of_ne_two hp2)
     · rw [hA, sub_smul, sub_eq_zero] at h0
       exact sub_eq_zero.mpr ((smul_left_inj hv0).mp h0)
   rw [sub_eq_zero] at hφ
@@ -123,7 +124,7 @@ theorem IsLinRefl.comm_fix (hp2 : p ≠ 2) {T₁ T₂ : V ≃ₗ[ZMod p] V} (h�
     T₂ v = v := by
   by_cases hv0 : v = 0
   · rw [hv0, map_zero]
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hT₁v : T₁ (T₂ v) = -(T₂ v) := by
     have h := congrArg (fun T : V ≃ₗ[ZMod p] V => T v) hc
     simp only [mul_apply_eq_comp] at h

@@ -2,6 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGCentral
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma39
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,8 +37,8 @@ theorem lemma_3_9_of_outer
   set Ca := L ⊓ centralizer ({a} : Set G) with hCa
   set Cb := L ⊓ centralizer ({b} : Set G) with hCb
   set M := zpowers a ⊔ Ca with hM
-  have haL : a ∉ L := fun h => hout (mem_sup_left h)
-  have hbL : b ∉ L := fun h => houtb (mem_sup_left h)
+  have haL : a ∉ L := fun h => hout (Subgroup.mem_sup_left h)
+  have hbL : b ∉ L := fun h => houtb (Subgroup.mem_sup_left h)
   have hasq : a * a = 1 := by rw [← pow_two]; exact ha
   have hba : Cb ≤ Ca := centralizer_le_of_maximal ha haN hab haL hmax hgen
   have hab' : Ca ≤ Cb := centralizer_le_of_maximal hb hbN hab.symm hbL hmaxb
@@ -52,7 +62,7 @@ theorem lemma_3_9_of_outer
       _ = y * c * x * (y * c)⁻¹ := by group
   have hALN : zpowers a ⊔ L ≤ normalizer (L : Set G) :=
     sup_le (zpowers_le.2 haN) le_normalizer
-  have hyAL : y ∈ zpowers a ⊔ L := mul_mem (mem_sup_left (mem_zpowers a)) (mem_sup_right hl)
+  have hyAL : y ∈ zpowers a ⊔ L := mul_mem (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right hl)
   have hcentral : ∀ w ∈ zpowers a ⊔ L, w ∈ centralizer (L : Set G) → w = 1 := by
     intro w hw hwC
     rcases mem_zpowers_sup ha haN hw with hwL | ⟨l', hl', rfl⟩
@@ -61,7 +71,7 @@ theorem lemma_3_9_of_outer
       apply hout
       have : a = (a * l') * l'⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_right hwC) (mem_sup_left (L.inv_mem hl'))
+      exact mul_mem (Subgroup.mem_sup_right hwC) (Subgroup.mem_sup_left (L.inv_mem hl'))
   have hanC : ∀ z ∈ centralizer (L : Set G), a * z * a⁻¹ ∈ centralizer (L : Set G) := by
     intro z hz
     rw [mem_centralizer_iff]
@@ -84,22 +94,22 @@ theorem lemma_3_9_of_outer
       exact mul_mem hc (hanC _ (inv_mem hc))
     have hwAL : c * a * c⁻¹ * a⁻¹ ∈ zpowers a ⊔ L := by
       rw [← hrel]
-      exact mul_mem (mul_mem (mul_mem (inv_mem hyAL) (mem_sup_left (mem_zpowers a))) hyAL)
-        (inv_mem (mem_sup_left (mem_zpowers a)))
+      exact mul_mem (mul_mem (mul_mem (inv_mem hyAL) (Subgroup.mem_sup_left (mem_zpowers a))) hyAL)
+        (inv_mem (Subgroup.mem_sup_left (mem_zpowers a)))
     have h1 := hcentral _ hwAL hwC
     rw [← hrel] at h1
     calc y * a = y * (y⁻¹ * a * y * a⁻¹) * a := by rw [h1]; group
       _ = a * y := by group
   have hyN : y ∈ normalizer (M : Set G) := by
-    refine mem_normalizer_sup ?_ (mem_normalizer_inf_centralizer (hALN hyAL) hya)
+    refine mem_normalizer_sup' ?_ (Extraspecial.mem_normalizer_inf_centralizer (hALN hyAL) hya)
     rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
     change zpowers (y * a * y⁻¹) = zpowers a
     rw [hya, mul_inv_cancel_right]
-  have haCa : a ∈ normalizer (Ca : Set G) := mem_normalizer_inf_centralizer haN rfl
+  have haCa : a ∈ normalizer (Ca : Set G) := Extraspecial.mem_normalizer_inf_centralizer haN rfl
   have hyM : y ∈ M := by
     have hMAL : M ≤ zpowers a ⊔ L := sup_le le_sup_left (inf_le_left.trans le_sup_right)
     rcases hmax (M ⊔ zpowers y) le_sup_left (sup_le hMAL (zpowers_le.2 hyAL)) with h | h
-    · exact h ▸ mem_sup_right (mem_zpowers y)
+    · exact h ▸ Subgroup.mem_sup_right (mem_zpowers y)
     · exfalso
       have hLN : L ≤ normalizer (M : Set G) := by
         calc L ≤ zpowers a ⊔ L := le_sup_right
@@ -108,7 +118,7 @@ theorem lemma_3_9_of_outer
       have hconj : ∀ l' ∈ L, ∀ x ∈ Ca, l' * x * l'⁻¹ ∈ Ca := by
         intro l' hl' x hx
         have hxM : l' * x * l'⁻¹ ∈ M :=
-          (mem_normalizer_iff.1 (hLN hl') x).1 (mem_sup_right hx)
+          (mem_normalizer_iff.1 (hLN hl') x).1 (Subgroup.mem_sup_right hx)
         exact mem_of_mem_zpowers_sup_of_mem ha haCa inf_le_left haL hxM
           (L.mul_mem (L.mul_mem hl' (mem_inf.1 hx).1) (L.inv_mem hl'))
       have hnormal : (Ca.subgroupOf L).Normal := by
@@ -120,7 +130,7 @@ theorem lemma_3_9_of_outer
         obtain ⟨l₀, hl₀⟩ := exists_ne (1 : L)
         apply hl₀
         have hla : (l₀ : G) * a * (l₀ : G)⁻¹ ∈ M :=
-          (mem_normalizer_iff.1 (hLN l₀.2) a).1 (mem_sup_left (mem_zpowers a))
+          (mem_normalizer_iff.1 (hLN l₀.2) a).1 (Subgroup.mem_sup_left (mem_zpowers a))
         rcases mem_zpowers_sup ha haCa hla with h1 | ⟨x, hx, h1⟩
         · exfalso
           apply haL
@@ -145,7 +155,7 @@ theorem lemma_3_9_of_outer
           exact hl₀C
       ·
         apply hout
-        apply mem_sup_right
+        apply Subgroup.mem_sup_right
         rw [mem_centralizer_iff]
         intro x hx
         have hx1 : (⟨x, hx⟩ : L) ∈ Ca.subgroupOf L := h0 ▸ mem_top _
@@ -164,12 +174,12 @@ theorem lemma_3_9_of_outer
         _ = x * y := by rw [← hxb]; group
     exact (mem_centralizer_singleton_iff.1 (hMC hm)).symm
   obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hyZ
-  rcases zpow_eq_one_or_self ha k with h1 | h1
+  rcases zpow_sq_eq ha k with h1 | h1
   ·
     exfalso
     apply houtb
     rw [hbyc, ← hk, h1, one_mul]
-    exact mem_sup_right hc
+    exact Subgroup.mem_sup_right hc
   · rw [hbyc, ← hk, h1, ← mul_assoc, hasq, one_mul]
     exact hc
 
@@ -194,7 +204,7 @@ theorem MainSetting.conj {Q : Subgroup G} (hS : MainSetting Q) (g : G) :
   proper := by
     intro h
     apply hS.proper
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, rightConjugate_eq_top_iff] at h
+    rw [← AS81.rightConjugate_normalizer, rightConjugate_eq_top_iff] at h
     exact h
   four := hS.four_rightConjugate g
   caseI a b := by
@@ -229,11 +239,11 @@ theorem not_oddNormalizerOverlaps_rightConjugate {Q : Subgroup G}
   apply h
   intro x hx
   have hx' : g⁻¹ * x * g ∉ normalizer (rightConjugate Q g : Set G) := by
-    rw [← AschbacherTheorem3.rightConjugate_normalizer, mem_rightConjugate_iff]
+    rw [← AS81.rightConjugate_normalizer, mem_rightConjugate_iff]
     simpa [mul_assoc] using hx
   have h1 := h' _ hx'
   rwa [rightConjugate_mul, show g * (g⁻¹ * x * g) = x * g by group, ← rightConjugate_mul,
-    ← AschbacherTheorem3.rightConjugate_normalizer, ← AschbacherTheorem3.rightConjugate_inf,
+    ← AS81.rightConjugate_normalizer, ← AschbacherTheorem3.rightConjugate_inf,
     rightConjugate_card] at h1
 
 theorem EndSetting.conj {Q : Subgroup G} (hE : EndSetting Q) (g : G) :
@@ -276,7 +286,7 @@ theorem coversLayer_zpowers {a : G} (haN : a ∈ normalizer (Q : Set G)) {k : �
     (ha : a ^ 2 ^ k = 1)
     (haC : toBar Q ⟨a, haN⟩ ∈ centralizer (bar Q (twoPrimeLayerIn Q) : Set (Bar Q))) :
     CoversLayer (zpowers a) Q := by
-  refine coversLayer_of_commutator (isPGroup_zpowers_of_pow_eq_one ha) ((zpowers_le).mpr haN)
+  refine coversLayer_of_commutator (HSFLit.Sec8.isPGroup_zpowers_of_pow ha) ((zpowers_le).mpr haN)
     fun x hx y hy => ?_
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
   have hyN : y ∈ normalizer (Q : Set G) := (twoPrimeLayerIn_le Q).trans le_normalizer hy
@@ -294,11 +304,11 @@ theorem centralizer_le_of_bar_mem_centralizer {a : G} (haN : a ∈ normalizer (Q
     {k : ℕ} (ha : a ^ 2 ^ k = 1)
     (haC : toBar Q ⟨a, haN⟩ ∈ centralizer (bar Q (twoPrimeLayerIn Q) : Set (Bar Q)))
     (hacen : a ∉ center G) : centralizer ({a} : Set G) ≤ normalizer (Q : Set G) := by
-  have h := hE.normalizer_le_of_coversLayer (isPGroup_zpowers_of_pow_eq_one ha)
+  have h := hE.normalizer_le_of_coversLayer (HSFLit.Sec8.isPGroup_zpowers_of_pow ha)
     (MainSetting.centralizer_zpowers_ne_top_of_not_mem_center hacen) (b := 1)
     (by rw [rightConjugate_one]; exact coversLayer_zpowers haN ha haC)
   rw [rightConjugate_one] at h
-  exact (centralizer_le_normalizer_zpowers a).trans h
+  exact (ggSix_centralizer_le_normalizer_zpowers a).trans h
 
 theorem hasCyclicSylowTwo_of_not_hasFourGroup {y : G} (hyN : y ∈ normalizer (Q : Set G))
     {k : ℕ} (hy : y ^ 2 ^ k = 1)
@@ -326,8 +336,8 @@ theorem mem_center_of_commute
   have ha21 : a ^ 2 ^ 1 = 1 := by simpa using ha2
   have hz21 : z ^ 2 ^ 1 = 1 := by simpa using hz2
   have hCa := hE.centralizer_le_of_bar_mem_centralizer haN ha21 haC hacen
-  have hCz := centralizer_le_of_involution hE.main.tight hzQ (orderOf_eq_prime hz2 hz1)
-  have hCt := centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q hE.main.tight g)
+  have hCz := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two hE.main.tight hzQ (orderOf_eq_prime hz2 hz1)
+  have hCt := StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q hE.main.tight g)
     htQg ht.orderOf_eq
   have haN' : a ∈ normalizer (rightConjugate Q g : Set G) :=
     hCt (mem_centralizer_singleton_iff.mpr hat)
@@ -398,11 +408,11 @@ theorem mem_center_of_commute
     rw [orderOf_eq_prime hz2 hz1] at h3
     exact Nat.not_even_iff_odd.mpr (odd_card_oddCoreIn Q) (even_iff_two_dvd.mpr h3)
   have hCaz : centralizer ({a * z} : Set G) ≤ normalizer (Q' : Set G) := by
-    have h := hE'.normalizer_le_of_coversLayer (isPGroup_zpowers_of_pow_eq_one haz2)
+    have h := hE'.normalizer_le_of_coversLayer (HSFLit.Sec8.isPGroup_zpowers_of_pow haz2)
       (MainSetting.centralizer_zpowers_ne_top_of_not_mem_center hazcen) (b := 1)
       (by rw [rightConjugate_one]; exact coversLayer_zpowers hazN' haz2 hazC)
     rw [rightConjugate_one] at h
-    exact (centralizer_le_normalizer_zpowers (a * z)).trans h
+    exact (ggSix_centralizer_le_normalizer_zpowers (a * z)).trans h
   apply hE.main.not_hasFourGroup_inf_normalizer hE.linked hg
   set V := zpowers a ⊔ zpowers z with hV
   have hVN : V ≤ normalizer (Q : Set G) := sup_le ((zpowers_le).mpr haN)
@@ -419,7 +429,7 @@ theorem mem_center_of_commute
       obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.mp hv
       rw [(show Commute x y from mem_centralizer_iff.mp (hcomm hx) y hy |>.symm).mul_pow,
         sq_eq_one_of_mem_zpowers ha2 hx, sq_eq_one_of_mem_zpowers hz2 hy, one_mul]
-    exact isPGroup_of_sq_eq_one hsq
+    exact AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hsq
   have hlift := bar_inf_centralizer_le (Y := Q) (oddCoreIn_le Q)
     (normalIn_le_normalizer (oddCoreIn_normalIn Q)) hV2 hVN
   have hzbar : toBar Q ⟨z, le_normalizer hzQ⟩ ∈ bar Q Q := toBar_mem_bar Q hzQ
@@ -449,7 +459,7 @@ theorem mem_center_of_commute
   refine h4'.mono (inf_le_inf_left Q ?_)
   refine (Subgroup.centralizer_le ?_).trans hCaz
   rw [Set.singleton_subset_iff]
-  exact mul_mem (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers z))
+  exact mul_mem (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers z))
 
 end EndSetting
 

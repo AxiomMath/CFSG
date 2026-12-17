@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompSUTwo
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameConfig
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinLeviCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,44 +17,10 @@ open scoped BigOperators
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
 
-omit [Finite G] in
-private theorem ggQTUn_centralizer_inv (y : G) :
-    Subgroup.centralizer ({y⁻¹} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  have key : ∀ a : G, g * a = a * g → g * a⁻¹ = a⁻¹ * g := by
-    intro a ha
-    have h2 : a * g⁻¹ = g⁻¹ * a := by
-      calc a * g⁻¹ = g⁻¹ * (g * a) * g⁻¹ := by group
-        _ = g⁻¹ * (a * g) * g⁻¹ := by rw [ha]
-        _ = g⁻¹ * a := by group
-    calc g * a⁻¹ = (a * g⁻¹)⁻¹ := by group
-      _ = (g⁻¹ * a)⁻¹ := by rw [h2]
-      _ = a⁻¹ * g := by group
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · refine (commute_iff_eq g y).2 ?_
-    simpa using key y⁻¹ ((commute_iff_eq g y⁻¹).1 h)
-  · exact (commute_iff_eq g y⁻¹).2 (key y ((commute_iff_eq g y).1 h))
-
-omit [Finite G] in
-private theorem ggQTUn_closure_pair_inv (x y : G) :
-    Subgroup.closure ({x, y⁻¹} : Set G) = Subgroup.closure ({x, y} : Set G) := by
-  apply le_antisymm
-  · rw [Subgroup.closure_le]
-    refine Set.insert_subset ?_ ?_
-    · exact Subgroup.subset_closure (by simp)
-    · have hy : y ∈ Subgroup.closure ({x, y} : Set G) := Subgroup.subset_closure (by simp)
-      simpa using (Subgroup.closure ({x, y} : Set G)).inv_mem hy
-  · rw [Subgroup.closure_le]
-    refine Set.insert_subset ?_ ?_
-    · exact Subgroup.subset_closure (by simp)
-    · have hy : y⁻¹ ∈ Subgroup.closure ({x, y⁻¹} : Set G) := Subgroup.subset_closure (by simp)
-      simpa using (Subgroup.closure ({x, y⁻¹} : Set G)).inv_mem hy
-
 private theorem ggQTUn_sHat_inv {p : ℕ} {y : G} {K : Subgroup G}
     (h : LargeEvenSHat p B y K) : LargeEvenSHat p B y⁻¹ K := by
   have hz : Subgroup.zpowers y⁻¹ = Subgroup.zpowers y := Subgroup.zpowers_inv
-  have hc := ggQTUn_centralizer_inv y
+  have hc := centralizer_inv_eq y
   unfold LargeEvenSHat at h ⊢
   obtain ⟨hBmax, hyB, hy1, hKC, hPC, hiff⟩ := h
   refine ⟨hBmax, ?_, ?_, ?_, ?_, ?_⟩
@@ -69,8 +36,8 @@ private theorem ggQTUn_sHat_inv {p : ℕ} {y : G} {K : Subgroup G}
 omit [Finite G] in
 private theorem ggQTUn_neighbor_inv {p : ℕ} {y : G} {K : Subgroup G}
     (h : LargeEvenNeighbor p x y K D J) : LargeEvenNeighbor p x y⁻¹ K D J := by
-  have hc := ggQTUn_centralizer_inv y
-  have hcl := ggQTUn_closure_pair_inv x y
+  have hc := centralizer_inv_eq y
+  have hcl := closure_pair_inv x y
   unfold LargeEvenNeighbor at h ⊢
   obtain ⟨hD, hlayer, hcomm⟩ := h
   refine ⟨?_, ?_, hcomm⟩
@@ -81,51 +48,6 @@ theorem GGNbr.inv {p : ℕ} {y : G} {K : Subgroup G} (h : GGNbr p B x D J y K) :
     GGNbr p B x D J y⁻¹ K := by
   unfold GGNbr at h ⊢
   exact ⟨ggQTUn_sHat_inv h.1, ggQTUn_neighbor_inv h.2⟩
-
-private theorem ggQTUn_nbr_facts {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
-    {y : G} {K : Subgroup G} (hcfg : GGConfig p B Bs x L D J)
-    (hnbr : GGNbr p B x D J y K) :
-    y ∈ Bs ∧ y ∈ Subgroup.centralizer (K : Set G) ∧ y ∈ D ∧
-      y ∉ Subgroup.zpowers x ∧ x ≠ 1 := by
-  have hp : p.Prime := hcfg.1.2.2.2.2.2.1.1
-  have hS : LargeEvenSStar p B x L := hcfg.1.2.2.2.2.2.2.1
-  have hxD : x ∈ D := hcfg.2.2.1.2.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hcfg.2.2.1.2.2.1
-  have hDab : IsElemAbelian p D := hcfg.2.2.1.2.1
-  have hyK : y ∈ Subgroup.centralizer (K : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hnbr.1.2.2.2.1 hk)
-  refine ⟨hcfg.2.1.1 hnbr.1.2.1, hyK, ?_, ?_, hS.2.2.1⟩
-  · rw [hnbr.2.1]
-    exact Subgroup.subset_closure (by simp)
-  · intro hy
-    have hD_le : D ≤ Subgroup.zpowers x := by
-      rw [hnbr.2.1, Subgroup.closure_le]
-      rintro z (rfl | rfl)
-      · exact Subgroup.mem_zpowers _
-      · exact hy
-    have hzp_le : Subgroup.zpowers x ≤ D := Subgroup.zpowers_le.mpr hxD
-    have hD_eq : D = Subgroup.zpowers x := le_antisymm hD_le hzp_le
-    have hxp : x ^ p = 1 := hDab.2 x hxD
-    have hdvd : orderOf x ∣ p := orderOf_dvd_of_pow_eq_one hxp
-    have horder : orderOf x = p ^ 2 := by
-      rw [← Nat.card_zpowers, ← hD_eq, hDcard]
-    have hp2dvd : p ^ 2 ∣ p := by
-      rw [← horder]
-      exact hdvd
-    have hp2le : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hp2dvd
-    nlinarith [hp.two_le]
-
-private theorem ggQTUn_x_not_mem_centralizer {p : ℕ} {B : Subgroup G} {x : G}
-    {D J : Subgroup G} {y : G} {K : Subgroup G} (hnbr : GGNbr p B x D J y K) :
-    x ∉ Subgroup.centralizer (K : Set G) := by
-  intro hx
-  apply hnbr.2.2.2
-  have hz : Subgroup.zpowers x ≤ Subgroup.centralizer (K : Set G) :=
-    Subgroup.zpowers_le.mpr hx
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.le_centralizer_iff.mp hz)]
-  exact bot_le
 
 omit [Finite G] in
 private theorem ggQTUn_mem_suPairs {X L : Subgroup G} {x : G} {n : ℕ} {K : Type}
@@ -247,7 +169,7 @@ theorem ggQTwoXInLU_nbr {n : ℕ} {K : Type} [Field K] [Finite K]
   have hstd : LargeEvenStandardType 3 B x L := hcfg.1.2.2.2.2.2.2.2
   have hstdSub : LargeEvenStdSub 3 B x L D J := hcfg.2.2
   obtain ⟨y₀, K₀, hnb⟩ := exists_ggNbr hstd hstdSub
-  obtain ⟨hy₀Bs, hy₀K₀, hy₀D, hy₀x, hx1⟩ := ggQTUn_nbr_facts hcfg hnb
+  obtain ⟨hy₀Bs, hy₀K₀, hy₀D, hy₀x, hx1⟩ := GGNbr.facts hcfg hnb
   let f : Fin (n + 1) → ZMod 3 :=
     fun i => (C.ι (Additive.ofMul ⟨y₀, hy₀Bs⟩) : Fin (n + 1) → ZMod 3) i
   let δ : Fin (n + 1) → Kˣ := fun i => C.ω ^ (f i).val
@@ -502,7 +424,7 @@ theorem ggQTwoXInLU_nbr {n : ℕ} {K : Type} [Field K] [Finite K]
       Subgroup.centralizer_le (s := (K₀ : Set G))
         (t := (((TableBUE.blockSU (K := K) (n := 1) (Finset.univ.erase 0)).map C.φ :
           Subgroup G) : Set G)) (by intro z hz; exact hKle hz) hxcent
-    exact absurd hxK₀ (ggQTUn_x_not_mem_centralizer hnb)
+    exact absurd hxK₀ (not_mem_centralizer_of_nbr hnb)
 
 end CFSG.StandardType
 

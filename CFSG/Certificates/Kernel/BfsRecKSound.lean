@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.BfsRecK
 public import CFSG.Certificates.Kernel.Spor.KeyBfsGen
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.KC.BfsRecK
 open CFSG.KS.KeyBfsG CFSG.KC.Enum
 
 private theorem beqT {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-private theorem bltT {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  simpa [Nat.blt_eq] using h
-
-private theorem bleT {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
 
 theorem key_mono {cnt : Nat} {K sig : Nat → Nat}
     (h : ∀ j, j + 1 < cnt → K (sig j) < K (sig (j + 1))) :
@@ -50,12 +48,12 @@ theorem grec_of_recOK {α : Type} {κ : α → Nat} (hκ : Function.Injective κ
     have e := hsig' j hj
     simp only [Bool.and_eq_true, Bool.or_eq_true] at e
     obtain ⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩ := e
-    refine ⟨bltT a1, beqT a2, bltT a3, beqT a4, fun hj1 => ?_⟩
+    refine ⟨lt_of_blt a1, beqT a2, lt_of_blt a3, beqT a4, fun hj1 => ?_⟩
     rcases a5 with a5 | a5
     · have : Nat.blt (j + 1) cnt = true := by simpa [Nat.blt_eq] using hj1
       rw [this] at a5
       exact absurd a5 (by decide)
-    · exact bltT a5
+    · exact lt_of_blt a5
   have mono := key_mono (cnt := cnt) (K := K) (sig := sig) fun j hj => (sg j (by omega)).2.2.2.2 hj
   refine ⟨hk, hcnt, hroot, rfl, beqT hp0, beqT hl0, ?_, ?_, ?_, ?_, ?_⟩
   · intro a ha b hb e
@@ -75,7 +73,7 @@ theorem grec_of_recOK {α : Type} {κ : α → Nat} (hκ : Function.Injective κ
     simp only [Bool.and_eq_true, Bool.or_eq_true] at e
     rcases e with e | ⟨⟨e1, e2⟩, e3⟩
     · exact absurd (beqT e) (by omega)
-    · exact ⟨bltT e1, bltT e2, (hst _ (bltT e2) _ (by have := bltT e1; omega) _ hi e3).symm⟩
+    · exact ⟨lt_of_blt e1, lt_of_blt e2, (hst _ (lt_of_blt e2) _ (by have := lt_of_blt e1; omega) _ hi e3).symm⟩
   · intro i hi0 hi
     have e := hord' i (by omega)
     simp only [Bool.or_eq_true] at e
@@ -84,7 +82,7 @@ theorem grec_of_recOK {α : Type} {κ : α → Nat} (hκ : Function.Injective κ
     · have : Nat.blt (i + 1) cnt = true := by simpa [Nat.blt_eq] using hi
       rw [this] at e
       exact absurd e (by decide)
-    · exact bltT e
+    · exact lt_of_blt e
   · have hc1 : cnt - 1 < cnt := by omega
     rcases Nat.eq_zero_or_pos (cnt - 1) with h0 | h0
     · rw [h0, beqT hp0, beqT hl0, Nat.mul_zero, Nat.add_zero]
@@ -93,8 +91,8 @@ theorem grec_of_recOK {α : Type} {κ : α → Nat} (hκ : Function.Injective κ
       simp only [Bool.and_eq_true, Bool.or_eq_true] at e
       rcases e with e | ⟨⟨e1, e2⟩, -⟩
       · exact absurd (beqT e) (by omega)
-      · have h1 := bltT e1
-        have h2 := bltT e2
+      · have h1 := lt_of_blt e1
+        have h2 := lt_of_blt e2
         have : k * P (cnt - 1) + L (cnt - 1) < k * (P (cnt - 1) + 1) := by
           rw [Nat.mul_succ]
           omega
@@ -108,10 +106,10 @@ theorem grec_of_recOK {α : Type} {κ : α → Nat} (hκ : Function.Injective κ
       rw [Nat.div_lt_iff_lt_mul hk]
       rw [Nat.mul_comm] at he
       exact he
-    refine ⟨bltT c1, congrArg κ (hst _ (Nat.mod_lt _ hk) _ hek _ (bltT c1) c2), ?_⟩
+    refine ⟨lt_of_blt c1, congrArg κ (hst _ (Nat.mod_lt _ hk) _ hek _ (lt_of_blt c1) c2), ?_⟩
     rcases c3 with c3 | c3
     · exact Or.inl (beqT c3)
-    · exact Or.inr (bleT c3)
+    · exact Or.inr (Co2R3.Snd.ble_t c3)
 
 end CFSG.KC.BfsRecK
 

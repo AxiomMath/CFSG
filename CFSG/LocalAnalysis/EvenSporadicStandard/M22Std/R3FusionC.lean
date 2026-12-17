@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3FusionB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3FusionA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -60,7 +62,7 @@ theorem exists_conj_sylow {T R : Subgroup G} {z y : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨c0, hc0⟩ := isConj_iff.1 hyc
   set T0 : Subgroup G := T.map (MulAut.conj c0).toMonoidHom with hT0
-  have hmem : ∀ x, x ∈ T0 ↔ c0⁻¹ * x * c0 ∈ T := mem_map_conj c0
+  have hmem : ∀ x, x ∈ T0 ↔ c0⁻¹ * x * c0 ∈ T := exists_sylow_le_normalizer_aux_mem c0
   have hT0y : T0 ≤ centralizer ({y} : Set G) := by
     intro x hx
     rw [mem_centralizer_singleton_iff]
@@ -141,7 +143,7 @@ theorem exists_normalizer_conj_of_fusion {L1 F T E Q : Subgroup G} {z y : G}
   have hgE : ∀ x ∈ E, g * x * g⁻¹ ∈ E := by
     set E' : Subgroup G := E.map (MulAut.conj g⁻¹).toMonoidHom with hE'
     have hmemE' : ∀ x, x ∈ E' ↔ g * x * g⁻¹ ∈ E := fun x => by
-      rw [hE', mem_map_conj]
+      rw [hE', exists_sylow_le_normalizer_aux_mem]
       simp
     have hE'T : E' ≤ T := fun x hx => by
       have := (hgR (g * x * g⁻¹)).1 (hER ((hmemE' x).1 hx))
@@ -184,7 +186,7 @@ theorem exists_normalizer_conj_of_fusion {L1 F T E Q : Subgroup G} {z y : G}
         (Subgroup.mem_sup_left ((hrU u).1 hu))
   set V' : Subgroup G := V.map (MulAut.conj g⁻¹).toMonoidHom with hV'
   have hmemV' : ∀ x, x ∈ V' ↔ g * x * g⁻¹ ∈ V := fun x => by
-    rw [hV', mem_map_conj]
+    rw [hV', exists_sylow_le_normalizer_aux_mem]
     simp
   have hV'T : V' ≤ T := fun x hx => by
     have := (hgR (g * x * g⁻¹)).1 (hVR ((hmemV' x).1 hx))
@@ -253,7 +255,7 @@ theorem exists_normalizer_conj_of_fusion {L1 F T E Q : Subgroup G} {z y : G}
   have hzNF := normalizes_of_centralizes hzF
   have hUle : U ≤ F.map (MulAut.conj g).toMonoidHom := by
     intro u hu
-    rw [mem_map_conj]
+    rw [exists_sylow_le_normalizer_aux_mem]
     have hu' : g⁻¹ * u * g ∈ F ⊔ zpowers z := by
       rw [← hVeq, hmemV']
       rw [show g * (g⁻¹ * u * g) * g⁻¹ = u by group]

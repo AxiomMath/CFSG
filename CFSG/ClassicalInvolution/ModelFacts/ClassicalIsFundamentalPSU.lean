@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSU
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalReduce
 public import CFSG.ClassicalInvolution.ModelFacts.Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem isClassicalMember_map_mulEquiv {L : Subgroup Y} {z : Y} (h : IsClassical
     have := h.perfect
     exact Group.IsPerfect.map φ.toMonoidHom
   subnormal := by
-    have h1 := isSubnormal_comap φ.symm.toMonoidHom h.subnormal
+    have h1 := IsSubnormal.comap φ.symm.toMonoidHom h.subnormal
     have e1 : L.comap φ.symm.toMonoidHom = L.map φ.toMonoidHom := by
       ext x
       rw [Subgroup.mem_comap, Subgroup.mem_map_equiv]
@@ -452,7 +453,7 @@ theorem exists_conj_of_isLongRootSU2 {n : ℕ} {hn : 2 ≤ n} {L₁ L₂ : Subgr
   refine ⟨g₁ * g₂⁻¹, ?_⟩
   rw [hg₁, hg₂]
   ext y
-  rw [mem_map_conj_iff_of_group, mem_map_conj_iff_of_group, mem_map_conj_iff_of_group]
+  rw [CFSG.mem_map_conj_iff', CFSG.mem_map_conj_iff', CFSG.mem_map_conj_iff']
   have : g₂⁻¹ * ((g₁ * g₂⁻¹)⁻¹ * y * (g₁ * g₂⁻¹)) * g₂ = g₁⁻¹ * y * g₁ := by group
   rw [this]
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.N1322.CoreDefs
 public import CFSG.RankThree.SubgroupLists.SchurCommutant
 public import CFSG.RankThree.PartOne.KF.BloomOmega
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 
@@ -16,38 +18,6 @@ open Matrix CFSG.RankThree.SubgroupLists CFSG.RankThree.PartOne.LIT CFSG.Represe
 section Generic
 
 variable {σ K : Type*} [Field K] [Fintype σ] [DecidableEq σ]
-
-theorem commute_inv_mul_of_forms {M M' : Matrix σ σ K} (hdet : M.det ≠ 0) {h : GL σ K}
-    (hM : (h : Matrix σ σ K)ᵀ * M * (h : Matrix σ σ K) = M)
-    (hM' : (h : Matrix σ σ K)ᵀ * M' * (h : Matrix σ σ K) = M') :
-    (h : Matrix σ σ K) * (M⁻¹ * M') = (M⁻¹ * M') * (h : Matrix σ σ K) := by
-  have hu : IsUnit M.det := isUnit_iff_ne_zero.mpr hdet
-  set H : Matrix σ σ K := (h : Matrix σ σ K) with hH
-  set Hi : Matrix σ σ K := ((h⁻¹ : GL σ K) : Matrix σ σ K) with hHi
-  have hHHi : H * Hi = 1 := by rw [hH, hHi, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hHiH : Hi * H = 1 := by rw [hH, hHi, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hHit : Hiᵀ * Hᵀ = 1 := by rw [← Matrix.transpose_mul, hHHi, Matrix.transpose_one]
-  have hNM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hu
-  have hMN : M * M⁻¹ = 1 := Matrix.mul_nonsing_inv M hu
-  have s1 : M * H = Hiᵀ * M := by
-    calc M * H = (Hiᵀ * Hᵀ) * M * H := by rw [hHit, Matrix.one_mul]
-      _ = Hiᵀ * (Hᵀ * M * H) := by simp only [Matrix.mul_assoc]
-      _ = Hiᵀ * M := by rw [hM]
-  have s2 : M' * H = Hiᵀ * M' := by
-    calc M' * H = (Hiᵀ * Hᵀ) * M' * H := by rw [hHit, Matrix.one_mul]
-      _ = Hiᵀ * (Hᵀ * M' * H) := by simp only [Matrix.mul_assoc]
-      _ = Hiᵀ * M' := by rw [hM']
-  have s3 : H * M⁻¹ = M⁻¹ * Hiᵀ := by
-    calc H * M⁻¹ = M⁻¹ * (M * H) * M⁻¹ := by
-          rw [← Matrix.mul_assoc, hNM, Matrix.one_mul]
-      _ = M⁻¹ * (Hiᵀ * M) * M⁻¹ := by rw [s1]
-      _ = M⁻¹ * Hiᵀ := by
-          rw [Matrix.mul_assoc, Matrix.mul_assoc, hMN, Matrix.mul_one]
-  calc H * (M⁻¹ * M') = (H * M⁻¹) * M' := by rw [Matrix.mul_assoc]
-    _ = (M⁻¹ * Hiᵀ) * M' := by rw [s3]
-    _ = M⁻¹ * (Hiᵀ * M') := by rw [Matrix.mul_assoc]
-    _ = M⁻¹ * (M' * H) := by rw [s2]
-    _ = (M⁻¹ * M') * H := by rw [Matrix.mul_assoc]
 
 end Generic
 
@@ -67,20 +37,6 @@ theorem omegaGL_commutant_scalar {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
     have h1 : Nat.card (omegaGL M) = 1 := Subgroup.card_eq_one.mpr hbot
     rw [h1] at hnd
     exact hnd (one_dvd _)
-
-theorem det_refl {K : Type*} [Field K] {t : GL (Fin 3) K} (ht : N1322.IsRefl t) :
-    (t : Matrix (Fin 3) (Fin 3) K).det = -1 := by
-  obtain ⟨r, φ, hr, hφ, hg⟩ := ht
-  have h : (1 - vecMulVec r φ : Matrix (Fin 3) (Fin 3) K) =
-      1 + replicateCol (Fin 1) r * replicateRow (Fin 1) (-φ) := by
-    ext i j
-    simp [vecMulVec_apply, Matrix.mul_apply, sub_eq_add_neg]
-  have h3 := Matrix.det_one_add_mul_comm (replicateCol (Fin 1) r) (replicateRow (Fin 1) (-φ))
-  rw [hg, h, h3, Matrix.det_fin_one]
-  simp [Matrix.mul_apply, Fin.sum_univ_three]
-  have : φ 0 * r 0 + φ 1 * r 1 + φ 2 * r 2 = 2 := by
-    simpa [dotProduct, Fin.sum_univ_three] using hφ
-  linear_combination -this
 
 theorem refl_isometry {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
     {M : Matrix (Fin 3) (Fin 3) (ZMod p)} (hMt : Mᵀ = M) (hdet : M.det ≠ 0)
@@ -102,7 +58,7 @@ theorem refl_isometry {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
     have hg' : g ∈ soGL M' := by
       rw [hM', hT]
       exact (mem_soGL_congr t M g).mpr (omegaGL_le_soGL M (hnorm g hg))
-    exact commute_inv_mul_of_forms hdet hgso.1 hg'.1
+    exact commute_inv_mul_forms hdet hgso.1 hg'.1
   obtain ⟨c, hc⟩ := hscal
   have hM'c : M' = c • M := by
     have : M * (M⁻¹ * M') = M' := by
@@ -110,7 +66,7 @@ theorem refl_isometry {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p)
         Matrix.one_mul]
     rw [← this, hc, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul,
       Matrix.mul_one]
-  have hdetT : T.det = -1 := by rw [hT]; exact det_refl ht
+  have hdetT : T.det = -1 := by rw [hT]; exact N1322.IsRefl.det_eq ht
   have h3 : c ^ 3 = 1 := by
     have h1 : M'.det = M.det := by
       rw [hM', Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, hdetT]

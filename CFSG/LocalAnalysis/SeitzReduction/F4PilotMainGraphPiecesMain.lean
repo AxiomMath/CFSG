@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLinear
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainKinds
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,31 +61,13 @@ theorem pieceCards_eq_of_slModelOf {τ : (Fin 3 → Fˣ) →* SpecialLinearGroup
   simp only [pieceCards, inf_centralizer_eq_of_sup_eq h₁₂, inf_centralizer_eq_of_sup_eq h₁,
     inf_centralizer_eq_of_sup_eq h₂]
 
-theorem exists_units_sq_ne_one_of_four_le [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ a : Fˣ, a ^ 2 ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({0, 1, -1} : Finset F)) (t := Finset.univ) (by
-      calc ({0, 1, -1} : Finset F).card ≤ 3 := Finset.card_le_three
-        _ < Finset.univ.card := by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  obtain ⟨h0, h1, hm1⟩ := hx
-  refine ⟨Units.mk0 x h0, fun h => ?_⟩
-  have h2 : x ^ 2 = 1 := by
-    have := congrArg (fun u : Fˣ => (u : F)) h
-    simpa using this
-  rcases sq_eq_one_iff.mp h2 with h3 | h3
-  · exact h1 h3
-  · exact hm1 h3
-
 variable [Finite G] [Finite F]
 
 theorem pieceCards_of_slModelOf_lin6 {E T₁₂ T₁ T₂ : Subgroup G}
     (h : SLModelOf F (lin6Torus F) E T₁₂ T₁ T₂) {q : ℕ} (hq : Nat.card F = q) (hq4 : 4 ≤ q) :
     pieceCards E T₁₂ T₁ T₂ = pieceOrders .linear6 q := by
   obtain ⟨Φ, hE, hker, h₁₂, h₁, h₂⟩ := h
-  obtain ⟨a₀, ha₀⟩ := exists_units_sq_ne_one_of_four_le (F := F) (hq ▸ hq4)
+  obtain ⟨a₀, ha₀⟩ := exists_unit_sq_ne_one_fin (K := F) (hq ▸ hq4)
   rw [pieceCards_eq_of_slModelOf hE h₁₂ h₁ h₂,
     pieceCards_range_lin6 Φ hker (hq ▸ hq4) (mem_top a₀) ha₀, hq]
 
@@ -92,7 +75,7 @@ theorem pieceCards_of_slModelOf_lin7 {E T₁₂ T₁ T₂ : Subgroup G}
     (h : SLModelOf F (lin7Torus F) E T₁₂ T₁ T₂) {q : ℕ} (hq : Nat.card F = q) (hq4 : 4 ≤ q) :
     pieceCards E T₁₂ T₁ T₂ = pieceOrders .linear7 q := by
   obtain ⟨Φ, hE, hker, h₁₂, h₁, h₂⟩ := h
-  obtain ⟨a₀, ha₀⟩ := exists_units_sq_ne_one_of_four_le (F := F) (hq ▸ hq4)
+  obtain ⟨a₀, ha₀⟩ := exists_unit_sq_ne_one_fin (K := F) (hq ▸ hq4)
   rw [pieceCards_eq_of_slModelOf hE h₁₂ h₁ h₂,
     pieceCards_range_lin7 Φ hker (hq ▸ hq4) (mem_top a₀) ha₀, hq]
 

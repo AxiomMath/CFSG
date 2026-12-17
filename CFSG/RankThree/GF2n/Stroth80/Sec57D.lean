@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
 public import CFSG.RankThree.GF2n.Smith81.Sec115Dim
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -53,7 +54,7 @@ theorem lagrangian_img [Finite K] (M₀ : Tim79.QuadModel QF V K γ)
     exact LinearMap.mem_ker.mp (h2 hv)
   have hWle : W ≤ M₀.B.orthogonal W := fun v hv =>
     LinearMap.BilinForm.mem_orthogonal_iff.mpr fun u hu => hWiso u hu v hv
-  have hnd : M₀.B.Nondegenerate := Smith81.Sec115Dim.nondeg_of M₀.B hK2 M₀.alt M₀.nondeg
+  have hnd : M₀.B.Nondegenerate := Smith81.LinGamma.nondeg_of M₀.B hK2 M₀.alt M₀.nondeg
   have hfinW : 2 * Module.finrank K W ≤ Module.finrank K M₀.E :=
     Smith81.Sec115Dim.two_mul_finrank_le_of_iso M₀.B hK2 M₀.alt M₀.nondeg W hWiso
   have hfinO : Module.finrank K (M₀.B.orthogonal W) =
@@ -159,7 +160,7 @@ theorem card_count [Finite K] [Finite G] (M₀ : Tim79.QuadModel QF V K γ)
   obtain ⟨W, hmem, hWn, hWo⟩ := lagrangian_img M₀ R hK2 hKV hE hDQ hVD hDc hDcard
   have : Finite M₀.E := Module.finite_of_finite K
   have hqpos : 0 < Nat.card K := Nat.card_pos
-  have hnd : M₀.B.Nondegenerate := Smith81.Sec115Dim.nondeg_of M₀.B hK2 M₀.alt M₀.nondeg
+  have hnd : M₀.B.Nondegenerate := Smith81.LinGamma.nondeg_of M₀.B hK2 M₀.alt M₀.nondeg
   obtain ⟨C, hCdef⟩ : ∃ C : Subgroup G, C = D ⊓ Subgroup.centralizer (Λ : Set G) :=
     ⟨_, rfl⟩
   rw [← hCdef]
@@ -308,10 +309,10 @@ theorem Ctx.LB_hom_inj (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t
   obtain ⟨K, _, _, _, γ, M₀, hGM⟩ := stroth_globalModelData hc.hyp
   have hK2 : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hKV : Nat.card K = Nat.card (conjSubgroup g Z) := by
-    rw [card_conjSubgroup, hGM.card]
+    rw [natCard_conjSubgroup, hGM.card]
   have hw : Nat.card Q = Nat.card Z ^ (2 * n + 1) := h.width
   have hQF : Nat.card (conjSubgroup g Q) = Nat.card (conjSubgroup g Z) ^ (2 * n + 1) := by
-    rw [card_conjSubgroup, card_conjSubgroup, hw]
+    rw [natCard_conjSubgroup, natCard_conjSubgroup, hw]
   have R' := Tim79.GammaReg.conj hGM.reg g
   have hE := Stroth57D.finrank_of_card (M₀.conj g) R' hKV hQF
   have hDQF : Q ⊓ QB B ≤ conjSubgroup g Q := fun x hx => by
@@ -350,10 +351,10 @@ theorem Ctx.pairing_count (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
   obtain ⟨K, _, _, _, γ, M₀, hGM⟩ := stroth_globalModelData hc.hyp
   have hK2 : (2 : K) = 0 := by simpa using CharP.cast_eq_zero K 2
   have hKV : Nat.card K = Nat.card (conjSubgroup g Z) := by
-    rw [card_conjSubgroup, hGM.card]
+    rw [natCard_conjSubgroup, hGM.card]
   have hw : Nat.card Q = Nat.card Z ^ (2 * n + 1) := h.width
   have hQF : Nat.card (conjSubgroup g Q) = Nat.card (conjSubgroup g Z) ^ (2 * n + 1) := by
-    rw [card_conjSubgroup, card_conjSubgroup, hw]
+    rw [natCard_conjSubgroup, natCard_conjSubgroup, hw]
   have R' := Tim79.GammaReg.conj hGM.reg g
   have hE := Stroth57D.finrank_of_card (M₀.conj g) R' hKV hQF
   have hDQF : Q ⊓ QB B ≤ conjSubgroup g Q := fun x hx => by

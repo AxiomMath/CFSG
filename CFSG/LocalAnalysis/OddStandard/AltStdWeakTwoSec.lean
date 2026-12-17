@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakTop
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTwoRoot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -34,7 +41,7 @@ theorem weakShape_quotient_central {x t : H} [(zpowers x).Normal]
       intro c
       apply Subtype.ext
       exact Subgroup.mem_center_iff.1 (hPc hbP) c
-    rw [center_eq_bot_of_alt (by omega) eB, Subgroup.mem_bot] at hbc
+    rw [center_eq_bot_of_mulEquiv_alt (by omega) eB, Subgroup.mem_bot] at hbc
     exact congrArg Subtype.val hbc
   have hinj : Function.Injective ((QuotientGroup.mk' P).domRestrict B) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -105,7 +112,7 @@ theorem weakShape_quotient_central {x t : H} [(zpowers x).Normal]
       calc c ^ 2 ^ (k + 1) = (c ^ 2 ^ k) * (c ^ 2 ^ k) := by rw [pow_succ, pow_mul, sq]
         _ = x ^ j * x ^ j := by rw [hj]
         _ = 1 := by
-          rcases lookup_zpow_eq_one_or_self hx2 j with h2 | h2
+          rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hx2 j with h2 | h2
           · rw [h2, one_mul]
           · rw [h2, hx2]
     have hmem := hcc c ⟨hcB, hc⟩ (k + 1) hck
@@ -125,7 +132,7 @@ theorem comm_of_mem_corr_of_rho_fix {x : G} (hxN : x ∈ normalizer (L : Set G))
     (hw : w ∈ corr (X := G) e (altSub F)) : x * w = w * x := by
   obtain ⟨hwL, hwT⟩ := mem_corr.1 hw
   have hxw : x * w * x⁻¹ ∈ L := (mem_normalizer_iff.1 hxN w).1 hwL
-  have h1 := rho_conj_apply e hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
+  have h1 := AltStdSmall4.rho_conj_eq e hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
   have hfix : rho e hn ⟨x, hxN⟩ ∈ fixSub F := hF
   have h2 := comm_altSub_fixSub hwT hfix
   have h3 : (e ⟨x * w * x⁻¹, hxw⟩ : alternatingGroup (Fin n)) = e ⟨w, hwL⟩ := by
@@ -176,7 +183,7 @@ theorem weakShape_twoSec (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup 
   have hz2 : z * z = 1 := d.mul_self
   set τ := rho e hn ⟨x, hxN⟩ with hτdef
   set F : Finset (Fin n) := fixFin τ with hF
-  have hFcard : F.card = n - 2 := card_fixFin_of_isSwap hτ
+  have hFcard : F.card = n - 2 := AltStdCycTwo.Two.card_fixFin_of_isSwap' hτ
   set C := centralizer ({x} : Set G) with hC
   set R := corr (X := G) e (altSub F) with hR
   have hRx : R ≤ C := by
@@ -260,12 +267,12 @@ theorem weakShape_twoSec (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup 
       have := congrArg Subtype.val hyk
       simpa using this
     have hzt : (⟨z, hzx⟩ : ↥C) ∈ zpowers (⟨z, hzx⟩ : ↥C) ⊔ zpowers (selfC x) :=
-      mem_sup_left (mem_zpowers _)
+      Subgroup.mem_sup_left (mem_zpowers _)
     have hxt : selfC x ∈ zpowers (⟨z, hzx⟩ : ↥C) ⊔ zpowers (selfC x) :=
-      mem_sup_right (mem_zpowers _)
-    rcases eq_one_or_eq_of_fixes_compl hpq hcomp with hp1 | hpτ
+      Subgroup.mem_sup_right (mem_zpowers _)
+    rcases eq_one_or_eq_swap hpq hcomp with hp1 | hpτ
     · have hyK : (y : G) ∈ centralizer (L : Set G) := (rho_eq_one_iff e hn ⟨y, hyN⟩).1 hp1
-      obtain ⟨j, hj⟩ := mem_zpowers_iff.1 (mem_zpowers_of_two_element d hQ2 ⟨hyK, hyz⟩ hyk')
+      obtain ⟨j, hj⟩ := mem_zpowers_iff.1 (AltStdCycTwo.mem_zpowers_of_two_pow d hQ2 ⟨hyK, hyz⟩ hyk')
       have : y = (⟨z, hzx⟩ : ↥C) ^ j := Subtype.ext (by simpa using hj.symm)
       rw [this]
       exact zpow_mem hzt j
@@ -280,7 +287,7 @@ theorem weakShape_twoSec (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup 
         rw [(Commute.mul_pow (show Commute (y : G) x from hyx) _), pow_succ, pow_mul, hyk',
           one_pow, one_mul, pow_mul', sq, hx2, one_pow]
       obtain ⟨j, hj⟩ := mem_zpowers_iff.1
-        (mem_zpowers_of_two_element d hQ2 ⟨hyxK, hyxz⟩ hyxk)
+        (AltStdCycTwo.mem_zpowers_of_two_pow d hQ2 ⟨hyxK, hyxz⟩ hyxk)
       have : y = (⟨z, hzx⟩ : ↥C) ^ j * selfC x := by
         apply Subtype.ext
         rw [Subgroup.coe_mul, Subgroup.coe_zpow]
@@ -295,25 +302,6 @@ end TwoSecWeak
 section TwoSecExact
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {n : ℕ} {z : G}
-
-omit [Finite G] in
-theorem centralizer_singleton_ne_top_of_simple (hsimple : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) {x : G} (hx1 : x ≠ 1) :
-    centralizer ({x} : Set G) ≠ ⊤ := by
-  intro htop
-  have hZ : center G = ⊥ := by
-    rcases hsimple.eq_bot_or_eq_top_of_normal (center G) with h1 | h1
-    · exact h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (Subgroup.mem_center_iff.1 (h1 ▸ mem_top b) a)
-  have hc : x ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ centralizer ({x} : Set G) := htop ▸ Subgroup.mem_top g
-    exact mem_centralizer_singleton_iff.1 this
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hx1 hc
 
 theorem exactShape_twoSecO (hlookup : AltComponentLookup)
     (hHN : CFSG.ComponentClassification.RestrictedStd.Spor.HNLocalComponentsInput)
@@ -337,8 +325,8 @@ theorem exactShape_twoSecO (hlookup : AltComponentLookup)
     simp only [swap_apply_left, Perm.one_apply] at this
     exact hpq this.symm
   have hKC : CFSG.SectionRank.IsKGroupCat (TwoSec x ⧸ CFSG.oddCore (TwoSec x)) :=
-    (((isKGroupCat_of_kProper hS.kProper _
-      (centralizer_singleton_ne_top_of_simple hS.simple hS.nonab hx1)).quotient _).quotient _)
+    (((EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper _
+      (asm_centralizer_ne_top hS.simple hS.nonab hx1)).quotient _).quotient _)
   exact exactShape_of_weakShape hlookup hHN hOut hFour hKC
     (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _)
     (weakShape_quotient_oddCore

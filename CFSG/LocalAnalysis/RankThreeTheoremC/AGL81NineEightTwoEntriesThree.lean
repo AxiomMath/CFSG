@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsLocal
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.TitsAux.Cat
 public import CFSG.RankThree.PartTwo.Toolkit.M12LocalGroups
 public import CFSG.Sporadic.Schreier.TitsCert
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -82,8 +85,8 @@ theorem kFactNineThreeNoTwoAt_sp62 {d : TauCeti.ValidLieTypeIndex}
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
         (Or.inr (Or.inr ⟨Nat.card_zmod 2, le_rfl⟩))
     have : IsSimpleGroup H6 := CFSG.AGLEmbedding.KFactProofs.Sp62Local.eProj.symm.isSimpleGroup
-    exact Item434Spor.center_eq_bot_of_simple (by rw [card_H6]; norm_num)
-  have hinj := conj_injective_of_center_eq_bot hZ
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [card_H6]; norm_num)
+  have hinj := conj_injective_of_center_bot hZ
   have hf := wreathFacts_zH
   refine kFactNineThreeNoTwoAt_of_model_coprime Nat.prime_three (by norm_num) ⟨e.symm⟩
     (isElemAbelian_baseA hf).isPGroup fun Y hY3 hYN => ?_
@@ -117,7 +120,7 @@ theorem kFactNineThreeNoTwoAt_sp48 {d : TauCeti.ValidLieTypeIndex}
     rw [TauCeti.PrimePower.card_def, hqp, hqe, GaloisField.card 2 3 (by norm_num)]
   obtain ⟨e⟩ := CFSG.Adapters.CatalogueFieldBridges.nonempty_mulEquiv_lie_B2_of_statedProj hv hk
   have hfinj : Function.Injective (proj 2 (GaloisField 2 3)) :=
-    CFSG.RankThree.PartTwo.KFacts.proj_injective_of_charTwo
+    Quasithin.Sp4.proj_injective
   obtain ⟨hE, hE9⟩ := isElemAbelian_sp4E9 (F := GaloisField 2 3)
   have hEe := hE.map (proj 2 (GaloisField 2 3))
   have hE9' : Nat.card ((sp4E9 (GaloisField 2 3)).map (proj 2 (GaloisField 2 3))) = 9 := by
@@ -136,7 +139,7 @@ theorem kFactNineThreeNoTwoAt_titsThree
   subst hd
   obtain ⟨e⟩ := nonempty_mulEquiv_titsD_cat hv
   have h27 : (Nat.card titsD).factorization 3 = 3 :=
-    CFSG.RankThree.PartTwo.Sec4.Item434RemTits.factorization_card_titsD
+    UniquenessCase.UC6.TitsCore.factorization_three
   obtain ⟨K₉, hK₉⟩ := Sylow.exists_subgroup_card_pow_prime (G := sylD) 3 (n := 2)
     (by rw [card_sylD, h27]; norm_num)
   set E := K₉.map sylD.subtype with hEdef

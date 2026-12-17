@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E6NineteenA
 public import CFSG.Quasithin.Background.GoldschmidtTDE68A6Aut
 public import CFSG.Quasithin.Background.GoldschmidtTDE68L2pPsl
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L33
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -55,7 +56,7 @@ theorem oddInv_check : (Core.autL.all fun ce => invCentD.all fun ca => invCentD.
 
 @[expose] noncomputable def conjAutHom : ↥A6Models.autA6 →* MulAut X0 where
   toFun := DoubleA3.conjAut
-  map_one' := Alt.A6.conjAut_one
+  map_one' := H13.A6.conjAut_one'
   map_mul' := Alt.A6.conjAut_mul
 
 theorem oddInvertFree_X0 : OddInvertFree X0 := by
@@ -120,7 +121,7 @@ theorem oddInvertFree_X0 : OddInvertFree X0 := by
     beq_iff_eq] at h5
   have he1 : e = 1 := Subtype.ext (code_injective (by rw [h5, Subgroup.coe_one, code_one]))
   rw [he1]
-  exact Alt.A6.conjAut_one
+  exact H13.A6.conjAut_one'
 
 theorem oddInvertFree_alt6 : OddInvertFree (alternatingGroup (Fin 6)) := by
   obtain ⟨ψ, -⟩ := DoubleA3.exists_psl_equiv
@@ -132,15 +133,6 @@ section L33
 
 open CFSG.QuasithinUnique.Unc25K1 CFSG.QuasithinUnique.Unc25L33 CFSG.Assembly.LowTwoRank
 
-theorem center_eq_bot_of_simple_not_prime {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnp : ¬ (Nat.card X).Prime) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative X :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hnp (Group.is_simple_iff_prime_card.mp hs)
-
 theorem oddInvertFree_psl33 :
     ∀ (X : Type) [Group X] [Finite X], StatedClassicalModel X .PSL 3 3 1 → OddInvertFree X := by
   intro X _ _ hmodel
@@ -149,7 +141,7 @@ theorem oddInvertFree_psl33 :
   let e : X ≃* S3 := e₀.trans psl33EquivS3
   have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 3 1 hmodel).2
   have hZ : Subgroup.center X = ⊥ := by
-    refine center_eq_bot_of_simple_not_prime hs ?_
+    refine RankThree.PartTwo.Sec4.Item462Proof.center_eq_bot_of_isSimpleGroup hs ?_
     rw [Nat.card_congr e.toEquiv, card_S3]
     norm_num
   have hfix := (l33_facts X hmodel).2
@@ -200,7 +192,7 @@ theorem oddInvertFree_of_overgroups {X : Type} [Group X] [Finite X] (hO : Overgr
     ext x
     exact (hmemC x).1 (h ▸ Subgroup.mem_top x)
   have hchar : CFSG.IsCharacteristicP 2 ↥C :=
-    EscapingLocal.isCharacteristicP_of_charTwo (hO S C hS hSC hCne)
+    Ch3E213M.isCharacteristicP_of_charTwo (hO S C hS hSC hCne)
   set N : Subgroup X := (CFSG.pCore 2 ↥C).map C.subtype with hNdef
   have hNC : N ≤ C := Subgroup.map_subtype_le _
   have hN2 : IsPGroup 2 N :=
@@ -339,7 +331,7 @@ theorem oddInvertFree_psu33 :
   have hc : Nat.card X = 6048 := by
     rw [Nat.card_congr e.toEquiv, CFSG.GH74.KGroups.card_group _ CFSG.GH74.KGroups.U33.QP_ok,
       (CFSG.GH74.KGroups.U33.QP_valid).2]
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_simple_not_prime hs (by rw [hc]; norm_num)
+  have hZ : Subgroup.center X = ⊥ := RankThree.PartTwo.Sec4.Item462Proof.center_eq_bot_of_isSimpleGroup hs (by rw [hc]; norm_num)
   have hnc : ∃ a b : X, a * b ≠ b * a := by
     have : Nontrivial X := hs.toNontrivial
     obtain ⟨a, ha⟩ := exists_ne (1 : X)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.SymCtx
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -144,10 +145,10 @@ theorem exists_scalar_of_normalizes [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (h
   obtain ⟨d, rfl⟩ := S.tor.surjective f
   rw [MulAut.mul_apply, hlπ]
   have h3 : φ (S.tor d) = S.tor (φV d) := by
-    rw [← SymCtx.congr_apply_tor, MulEquiv.apply_symm_apply]
+    rw [← congr_apply_mk, MulEquiv.apply_symm_apply]
   have h4 : (MulAut.congr S.tor (symAut p K π⁻¹)) (S.tor ((symAct p K π d) ^ e)) =
       (S.tor d) ^ e := by
-    rw [SymCtx.congr_apply_tor, symAut_apply, map_pow, ← symAct_mul, inv_mul_cancel, symAct_one,
+    rw [congr_apply_mk, symAut_apply, map_pow, ← symAct_mul, inv_mul_cancel, symAct_one,
       map_pow]
   rw [h3, hπe d]
   exact h4

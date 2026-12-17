@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EBridgeIso
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EAbs65
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EAbs66
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EGModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -211,16 +212,6 @@ theorem index_fixB (P : Subgroup (MulAut ↥B)) :
   rw [← hc, hV] at h2
   have hpos : 0 < Nat.card (fixB P) := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans h2.symm)
-
-theorem mem_map_subtype_center {M : Type*} [Group M] (Q : Subgroup M) (τ : M) :
-    τ ∈ (Subgroup.center Q).map Q.subtype ↔ τ ∈ Q ∧ ∀ q ∈ Q, q * τ = τ * q := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    refine ⟨c.2, fun q hq => ?_⟩
-    have := Subgroup.mem_center_iff.1 hc ⟨q, hq⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hτ, hc⟩
-    refine ⟨⟨τ, hτ⟩, Subgroup.mem_center_iff.2 fun g => Subtype.ext (hc g g.2), rfl⟩
 
 theorem datum_T (h : Setup W Q A F) : (h.datum e).T = gmap e (centerSub Q) := by
   ext τ

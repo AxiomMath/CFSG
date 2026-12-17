@@ -52,9 +52,9 @@ theorem exists_centre_sl4_three
     CFSG.ClassicalInvolution.RouteD.conjSub_mem_fundamentalSubgroups (hB 1) g, ?_, ?_⟩
   · rw [hg]
     exact ⟨_, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_symm
-      (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₀ g)⟩
+      (StandardType.ggLinearBlockPair_map_conj hW₀ g)⟩
   · rw [hLeq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₁ g⟩
 
 theorem TCtx3.exists_nodes_D5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {z : G}
     {K : Subgroup G} (c : TCtx3 .PSL 4 Ω K z) (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K)
@@ -102,7 +102,7 @@ theorem TCtx3.exists_nodes_D5 {G : Type} [Group G] [Finite G] {Ω : Set (Subgrou
   have hβx : β ∈ centralizingMembers Ω {g * z * g⁻¹} :=
     mem_centralizingMembers_of_commutes hβ hzx.mem hβM
   have hMx : M ∈ centralizingMembers Ω {g * z * g⁻¹} :=
-    ⟨hMΩ, isSubnormal_le hzx.subnormal⟩
+    ⟨hMΩ, Open.IsSubnormal.le hzx.subnormal⟩
   have hKQ : ¬ locImg Ω (g * z * g⁻¹) K ≤ cx.d.Q₁ := by
     intro hKQ
     have hcomm : ∀ N ∈ centralizingMembers Ω {g * z * g⁻¹}, N ≠ K → Commutes K N :=

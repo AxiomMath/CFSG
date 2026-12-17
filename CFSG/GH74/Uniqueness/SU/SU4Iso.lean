@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4Sylow
 public import CFSG.GH74.Uniqueness.SU.SU1Graph2
 public import CFSG.GH74.Uniqueness.SU.SU1BgTwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -47,13 +50,13 @@ theorem IsIsolatedVertex.mem_of_commute {X V : Subgroup G} (hV : IsIsolatedVerte
     (hcX : c ∈ X) (hc2 : c * c = 1) (hcomm : ∀ v ∈ V, c * v = v * c) : c ∈ V := by
   have hV4 := hV.isFour
   have hFel : Open.IsElemAbelian 2 (V ⊔ zpowers c) :=
-    SU1.IsElemAbelian.sup hV4.2.1 (SU1.isElemAbelian_zpowers (by rw [pow_two]; exact hc2))
+    Open.IsElemAbelian.sup_of_commute hV4.2.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact hc2))
       (by
         rintro a ha b ⟨n, rfl⟩
         exact (Commute.zpow_right (show Commute a c from (hcomm a ha).symm) n).eq)
   have hFX : V ⊔ zpowers c ≤ X := sup_le hV4.1 (Subgroup.zpowers_le.mpr hcX)
   have hFcomm : ∀ f ∈ V ⊔ zpowers c, ∀ v ∈ V, f * v = v * f := fun f hf v hv =>
-    (SU1.isElemAbelian_iff.mp hFel).1 f hf v (Subgroup.mem_sup_left hv)
+    (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hFel).1 f hf v (Subgroup.mem_sup_left hv)
   have hcard : 4 ≤ Nat.card ↥(V ⊔ zpowers c) := by
     have := Subgroup.card_le_of_le (le_sup_left : V ≤ V ⊔ zpowers c)
     rw [hV4.2.2] at this
@@ -61,29 +64,6 @@ theorem IsIsolatedVertex.mem_of_commute {X V : Subgroup G} (hV : IsIsolatedVerte
   have h := hV.absorbs hFX hFel hFcomm hcard
   have hc : c ∈ V ⊔ zpowers c := Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
   rwa [h] at hc
-
-omit [Finite G] in
-theorem le_normalizer_zpowers_of_central {S : Subgroup G} {z : G} (hz : ∀ s ∈ S, s * z = z * s) :
-    S ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hc : Commute s z := hz s hs
-  constructor
-  · rintro ⟨n, rfl⟩
-    refine ⟨n, ?_⟩
-    have := (Commute.zpow_right hc n).eq
-    show z ^ n = s * z ^ n * s⁻¹
-    rw [this]; group
-  · rintro ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    have hn' : z ^ n = s * y * s⁻¹ := hn
-    show z ^ n = y
-    calc z ^ n = s⁻¹ * z ^ n * s := by
-          have := (Commute.zpow_right hc.inv_left n).eq
-          rw [this]; group
-      _ = s⁻¹ * (s * y * s⁻¹) * s := by rw [hn']
-      _ = y := by group
 
 end Finite
 
@@ -98,28 +78,6 @@ theorem ne_bot_of_rank_three {S : Subgroup G} (h3 : 3 ≤ Open.pRank 2 S) : S �
   intro h
   have := Subgroup.card_le_of_le hES
   rw [hEc, h, Subgroup.card_bot] at this
-  omega
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {w y : G} (hw : w * w = 1) (hy : y ∈ zpowers w) :
-    y = 1 ∨ y = w := by
-  obtain ⟨n, hn⟩ := hy
-  have hn' : w ^ n = y := hn
-  have h2 : w ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hw
-  have : w ^ n = w ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2, zpow_add, zpow_mul, h2]
-    simp
-  have hm : n % 2 = 0 ∨ n % 2 = 1 := by omega
-  rcases hm with h | h
-  · left; rw [← hn', this, h]; simp
-  · right; rw [← hn', this, h]; simp
-
-omit [Finite G] in
-theorem exists_mem_ne_one {V : Subgroup G} (h : 1 < Nat.card V) : ∃ x ∈ V, x ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have : V = ⊥ := (Subgroup.eq_bot_iff_forall V).mpr hcon
-  rw [this, Subgroup.card_bot] at h
   omega
 
 theorem exists_mem_not_mem_zpowers {V : Subgroup G} {x : G} (hx2 : x * x = 1) (hx1 : x ≠ 1)
@@ -146,9 +104,9 @@ theorem four_lt_card_centralizer {S W : Subgroup G} (hS : IsPGroup 2 S)
   have hz₀2' : z₀ ^ 2 = 1 := by rw [pow_two]; exact hz₀2
   obtain ⟨hnot, hall⟩ := SU1.ig10_21_iii Nat.prime_two hS h3 (exists_isNormalEp2 hS h3)
     ⟨W, h4⟩ hiso (E := zpowers z₀) (Subgroup.zpowers_le.mpr hz₀S)
-    (le_normalizer_zpowers_of_central hz₀c) (SU1.isElemAbelian_zpowers hz₀2')
+    (le_normalizer_zpowers_of_central hz₀c) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz₀2')
     (by rwa [Ne, Subgroup.zpowers_eq_bot])
-  obtain ⟨a, haW, haE⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨a, haW, haE⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hcent := (hall a haW haE).2.1
   have hc4 : Nat.card ↥(S ⊓ centralizer ({a} : Set G)) ≤ 4 := by
     rw [inf_comm, ← hcent]
@@ -160,7 +118,7 @@ theorem four_lt_card_centralizer {S W : Subgroup G} (hS : IsPGroup 2 S)
 
 theorem le_of_isSylowIn_centralizer {X V S₁ : Subgroup G} (hV : IsFour X V)
     (hS₁ : IsSylowIn (centralizer (V : Set G) ⊓ X) S₁) : V ≤ S₁ := by
-  have hVel := SU1.isElemAbelian_iff.mp hV.2.1
+  have hVel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV.2.1
   have hVC : V ≤ centralizer (V : Set G) ⊓ X := by
     refine le_inf (fun v hv => ?_) hV.1
     rw [Subgroup.mem_centralizer_iff]
@@ -207,7 +165,7 @@ theorem exists_x_rank_two {X V S₁ : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
   by_contra hcon
   push Not at hcon
   have hV4 := hV.isFour
-  have hVel := SU1.isElemAbelian_iff.mp hV4.2.1
+  have hVel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hV4.2.1
   have hlt := lt_of_isSylowIn_centralizer hX hV hS₁
   have hVS₁ : V ≤ S₁ := hlt.le
   obtain ⟨s, hsS₁, hsV⟩ : ∃ s ∈ S₁, s ∉ V := by
@@ -258,7 +216,7 @@ theorem exists_x_rank_two {X V S₁ : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
     have hyy2 : (y * y) ^ 2 = 1 := hVel.2 _ hyyV
     have hyyn : y * y ∉ zpowers x := by
       intro hm
-      rcases eq_one_or_eq_of_mem_zpowers hx2 hm with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hm with h | h
       · exact hyy1 h
       · exact hne h
     obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two
@@ -270,7 +228,7 @@ theorem exists_x_rank_two {X V S₁ : Subgroup G} (hX : 3 ≤ Open.pRank 2 X)
       sup_le (Subgroup.zpowers_le.mpr hxu) (Subgroup.zpowers_le.mpr hyyu)
     rw [hgen] at hle
     exact hvu (Subgroup.mem_centralizer_singleton_iff.mp (hle hv))
-  obtain ⟨x₁, hx₁V, hx₁1⟩ := exists_mem_ne_one (V := V) (by rw [hV4.2.2]; norm_num)
+  obtain ⟨x₁, hx₁V, hx₁1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := V) (by rw [hV4.2.2]; norm_num)
   have hx₁2 : x₁ * x₁ = 1 := by rw [← pow_two]; exact hVel.2 x₁ hx₁V
   obtain ⟨x₂, hx₂V, hx₂n⟩ := exists_mem_not_mem_zpowers hx₁2 hx₁1
     (by rw [hV4.2.2]; norm_num)

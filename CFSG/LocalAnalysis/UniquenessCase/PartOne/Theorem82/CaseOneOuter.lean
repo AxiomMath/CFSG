@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -81,7 +83,7 @@ theorem mem_L_of_mem_ker_of_pow_three_eq_one (c : Ctx812 G) {y : G}
   have hcommER : ∀ a ∈ E, ∀ b ∈ R, a * b = b * a :=
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hEcent ha) b hb).symm
   have hsup_ab : IsElemAbelian 3 (E ⊔ R) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hEab (CFSG.Open.isElemAbelian_zpowers hy3) hcommER
+    CFSG.Open.IsElemAbelian.sup_of_commute hEab (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcommER
   have hsup_le_M : E ⊔ R ≤ c.S.M := sup_le hEM hR_le_M
   have hsup_card : Nat.card ↥(E ⊔ R) = 3 ^ 4 := by
     have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute E R hcommER).1

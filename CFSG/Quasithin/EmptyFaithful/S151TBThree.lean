@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151TBCtx
 public import CFSG.Quasithin.EmptyFaithful.S151TBNum
 public import CFSG.Quasithin.EmptyFaithful.S151TBMax
 public import CFSG.Quasithin.EmptyFaithful.S151U6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -48,7 +49,7 @@ theorem three_of_block
     rw [this]
     simp
   set SH := S ⊓ Subgroup.normalizer (L : Set G) with hSH
-  have hSHL : SH ⊓ L = S ⊓ L := s151u_inf_normalizer_inf S L
+  have hSHL : SH ⊓ L = S ⊓ L := inf_normalizer_inf S L
   have hSHN : SH ≤ Subgroup.normalizer (L : Set G) := inf_le_right
   have hSH2 : IsPGroup 2 ↥SH := hS2.to_le inf_le_left
   have hBSH : IsSylowTwoOf (SH ⊓ L) L := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3zBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,11 +50,6 @@ private theorem torusDiag_inv_conj_unipotent (c : Kˣ) (t : K) :
     (torusDiag c)⁻¹ * unipotent t * torusDiag c = unipotent (((c⁻¹ : Kˣ) : K) ^ 2 * t) := by
   have := torusDiag_conj_unipotent c⁻¹ t
   rwa [← torusDiag_inv c, inv_inv] at this
-
-private theorem mulVec_unipotent (t : K) (w : Fin 2 → K) :
-    (unipotent t : Matrix (Fin 2) (Fin 2) K).mulVec w = ![w 0 + t * w 1, w 1] := by
-  ext i
-  fin_cases i <;> simp [coe_unipotent, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 private theorem mulVec_torusDiag (c : Kˣ) (w : Fin 2 → K) :
     (torusDiag c : Matrix (Fin 2) (Fin 2) K).mulVec w = ![(c : K) * w 0, ((c⁻¹ : Kˣ) : K) * w 1] := by
@@ -110,7 +106,7 @@ theorem torus_core [Finite K] {e : ℕ} (he : 2 ≤ e) (hK : Nat.card K = 2 ^ e)
       exact Nat.Even.sub_odd (Nat.one_le_two_pow) h2 odd_one
     exact h3.of_dvd_nat (orderOf_dvd_of_pow_eq_one hpow)
   have hnorm : g * torusDiag c * g⁻¹ ∈ Subgroup.normalizer (Q : Set (SpecialLinearGroup (Fin 2) K)) := by
-    apply B6.mem_normalizer_of_forall_mem
+    apply r5e_mem_normalizer_of_conj
     · intro x hx
       obtain ⟨t, rfl⟩ := hQmem x hx
       have e1 : (g * torusDiag c * g⁻¹) * (g * unipotent t * g⁻¹) * (g * torusDiag c * g⁻¹)⁻¹ =
@@ -249,7 +245,7 @@ theorem exists_torus_of_natBlock {H Q : Subgroup (MulAut V)} {U : Subgroup V} {e
     intro γ
     exact Subgroup.mem_subgroupOf
   refine ⟨((π δ : ↥H) : MulAut V), (π δ).2, ?_, ?_, ?_⟩
-  · apply B6.mem_normalizer_of_forall_mem
+  · apply r5e_mem_normalizer_of_conj
     · intro x hx
       obtain ⟨γ, hγ⟩ := hπs ⟨x, hQH hx⟩
       have hγQ : γ ∈ Q'' := (hmemQ γ).mpr (by rw [hγ]; exact hx)

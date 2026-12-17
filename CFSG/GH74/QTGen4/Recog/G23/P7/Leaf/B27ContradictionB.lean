@@ -4,6 +4,11 @@ public import CFSG.GH74.QTGen4.Recog.G23.HK2
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionA
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.GL3Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Recognition.G23TypeDefs
 
 public section
 
@@ -184,10 +189,6 @@ theorem orderOf_zOf (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) 
 theorem zOf_mem_H (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) : zOf e ∈ H :=
   hone.le_one (zOf_mem_inf hlet |> Subgroup.mem_inf.mp).1
 
-theorem e4_mem_H (hlet : HLetters H H₁ H₂ e) : e 4 ∈ H := by
-  rw [← hlet.gen]
-  exact Subgroup.subset_closure ⟨4, rfl⟩
-
 theorem e4_sq (hlet : HLetters H H₁ H₂ e) : e 4 * e 4 = 1 := (hlet_inv4 hlet).1
 
 theorem e4_not_mem_K (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
@@ -259,23 +260,6 @@ theorem card_of_centComplement [Finite G] {C L N : Subgroup G}
 
 section Helpers
 
-theorem zpowers_order3_eq {g x : G} (hg : g ^ 3 = 1) (hx : x ∈ Subgroup.zpowers g) (h1 : x ≠ 1)
-    (h2 : x ≠ g) : x = g⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hg1 : g ≠ 1 := by
-    rintro rfl
-    exact h1 (by simp)
-  have hord : orderOf g = 3 := orderOf_eq_prime hg hg1
-  rw [← zpow_mod_orderOf, hord] at h1 h2 ⊢
-  have hk : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have hk3 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  interval_cases hm : k % 3
-  · exact absurd (by simp) h1
-  · exact absurd (by simp) h2
-  · have : g ^ (2 : ℤ) = g⁻¹ := by
-      rw [zpow_two, ← pow_two, eq_inv_iff_mul_eq_one, ← pow_succ, hg]
-    exact this
-
 end Helpers
 
 section CentE0
@@ -337,7 +321,7 @@ theorem e4_not_mem_cent_e0 (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H
     (hF : HFacts H H₁ H₂ e) : e 4 ∉ Subgroup.centralizer ({e 0} : Set G) := by
   intro h4
   have hH : e 4 ∈ Subgroup.centralizer ({e 0} : Set G) ⊓ H :=
-    Subgroup.mem_inf.mpr ⟨h4, e4_mem_H hlet⟩
+    Subgroup.mem_inf.mpr ⟨h4, MS.letters_mem_H hlet⟩
   rw [hF.cent₁] at hH
   apply e4_not_mem_K hone hlet
   have hle : Subgroup.zpowers (e 0) ⊔ H₂ ≤ H₁ ⊔ H₂ :=
@@ -465,10 +449,6 @@ open scoped IsMulCommutative
 
 variable {H H₁ H₂ M₁ : Subgroup G} {e : Fin 6 → G}
 
-theorem comm_of_mem_M₁ [IsMulCommutative M₁] {a b : G} (ha : a ∈ M₁) (hb : b ∈ M₁) :
-    a * b = b * a :=
-  congrArg Subtype.val (mul_comm (⟨a, ha⟩ : M₁) ⟨b, hb⟩)
-
 theorem zOf_comm_zpow_e0 (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e)
     (hv : VertexCore e H (e 0) H₂ M₁) {x : G} (hx : x ∈ Subgroup.zpowers (e 0)) :
     zOf e * x * (zOf e)⁻¹ = x := by
@@ -479,12 +459,6 @@ theorem zOf_comm_zpow_e0 (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H�
   rw [Subgroup.mem_centralizer_iff] at hxC
   have := hxC (zOf e) (Set.mem_singleton _)
   rw [this, mul_inv_cancel_right]
-
-theorem zpow_three_eq_one_of_mem {g x : G} (hg : g ^ 3 = 1) (hx : x ∈ Subgroup.zpowers g) :
-    x ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hg' : g ^ ((3 : ℕ) : ℤ) = 1 := by rw [zpow_natCast]; exact hg
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, hg', one_zpow]
 
 theorem zOf_sq (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
     zOf e * zOf e = 1 := by
@@ -512,7 +486,7 @@ theorem Dg_inter_zpowers (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H�
   have hxc := zOf_comm_zpow_e0 hone hlet hv hxP
   have h2 : x⁻¹ = x := hxD.2.symm.trans hxc
   have hx2 : x * x = 1 := mul_eq_one_iff_inv_eq.mpr h2
-  have hx3 := zpow_three_eq_one_of_mem hcube hxP
+  have hx3 := pow_three_of_mem_zpowers hcube hxP
   have h := pow_three x
   rw [hx3, hx2, mul_one] at h
   exact Subgroup.mem_bot.mpr h.symm
@@ -555,7 +529,7 @@ theorem map_range_phiZ (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ 
   · intro hx
     have hxM : x ∈ M₁ := (Subgroup.zpowers_le.mpr he0M) hx
     have hxc := zOf_comm_zpow_e0 hone hlet hv hx
-    have hx3 := zpow_three_eq_one_of_mem hcube hx
+    have hx3 := pow_three_of_mem_zpowers hcube hx
     refine Subgroup.mem_map.mpr ⟨(phiZ (zOf e) M₁ hzM) ⟨x ^ 2, M₁.pow_mem hxM 2⟩,
       MonoidHom.mem_range.mpr ⟨⟨x ^ 2, M₁.pow_mem hxM 2⟩, rfl⟩, ?_⟩
     show ((phiZ (zOf e) M₁ hzM ⟨x ^ 2, M₁.pow_mem hxM 2⟩ : M₁) : G) = x
@@ -760,10 +734,6 @@ end WState
 section CardH2
 
 variable {H H₁ H₂ : Subgroup G}
-
-theorem card_H₂ (hone : G23One H H₁ H₂) : Nat.card H₂ = 24 := by
-  obtain ⟨ψ⟩ := hone.iso_two
-  rw [Nat.card_congr ψ.toEquiv, sl23_card]
 
 end CardH2
 
@@ -1273,10 +1243,10 @@ theorem rhoMat_col0 [IsMulCommutative M₁] [Module (ZMod 3) (Additive M₁)]
     have h2 : (⟨(n : G) * e 0 * (n : G)⁻¹, mem_NM_conj n.2 _ (e0_mem_M₁ hv)⟩ : M₁) =
         (⟨e 0, e0_mem_M₁ hv⟩ : M₁) ^ k := Subtype.ext (by simpa using hk)
     rw [h2, zpow_smul_eq]
-  rw [hconj, map_smul, Module.Basis.repr_self, Finsupp.smul_apply, Finsupp.single_apply]
+  rw [hconj, map_smul, Module.Basis.repr_self, smul_apply, Finsupp.single_apply]
   by_cases hi : i = 0
   · subst hi; simp
-  · simp only [hi, ite_false, ite_eq_right (Ne.symm hi)]
+  · simp only [hi, ite_false]
     simp
 
 end RhoEntries
@@ -1313,40 +1283,6 @@ theorem rhoMat_row0 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additiv
 end RhoEntries2
 
 section ConjCent
-
-theorem card_centralizer_conj [Finite G] (n x : G) :
-    Nat.card (Subgroup.centralizer ({n * x * n⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  let f : G →* G := MulAut.conj n
-  have hf : ∀ y : G, f y = n * y * n⁻¹ := fun y => rfl
-  have hmap : Subgroup.centralizer ({n * x * n⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map f := by
-    ext g
-    constructor
-    · intro hg
-      rw [Subgroup.mem_centralizer_iff] at hg
-      refine Subgroup.mem_map.mpr ⟨n⁻¹ * g * n, ?_, ?_⟩
-      · rw [Subgroup.mem_centralizer_iff]
-        intro h hh
-        rw [Set.mem_singleton_iff] at hh
-        rw [hh]
-        have h1 := hg (n * x * n⁻¹) (Set.mem_singleton _)
-        calc x * (n⁻¹ * g * n) = n⁻¹ * ((n * x * n⁻¹) * g) * n := by group
-          _ = n⁻¹ * (g * (n * x * n⁻¹)) * n := by rw [h1]
-          _ = n⁻¹ * g * n * x := by group
-      · rw [hf]; group
-    · intro hg
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
-      rw [Subgroup.mem_centralizer_iff] at hy ⊢
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      subst hh
-      have hy' := hy x (Set.mem_singleton _)
-      rw [hf]
-      calc n * x * n⁻¹ * (n * y * n⁻¹) = n * (x * y) * n⁻¹ := by group
-        _ = n * (y * x) * n⁻¹ := by rw [hy']
-        _ = n * y * n⁻¹ * (n * x * n⁻¹) := by group
-  rw [hmap, Subgroup.card_map_of_injective (f := f) (MulAut.conj n).injective]
 
 end ConjCent
 
@@ -1399,15 +1335,12 @@ theorem not_dvd13 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive 
     rw [this]
     by_cases hi : i = 1
     · subst hi; simp
-    · simp [hi, Ne.symm hi]
+    · simp [hi]
   have hconj : conjLin (n : G) (mem_NM_conj n.2) (b 0) = c • b 1 := by
     apply b.repr.injective
     ext i
-    rw [← rhoMat_entry, hcol i, map_smul, Module.Basis.repr_self, Finsupp.smul_apply,
+    rw [← rhoMat_entry, hcol i, map_smul, Module.Basis.repr_self, smul_apply,
       Finsupp.single_apply, smul_eq_mul]
-    by_cases hi : i = 1
-    · subst hi; simp
-    · simp [hi, Ne.symm hi]
   have hs : (n : G) * e 0 * (n : G)⁻¹ = w ^ c.val := by
     have h1 := congrArg Additive.toMul hconj
     rw [conjLin_apply, hb0, hb1, smul_eq_pow_val] at h1
@@ -1431,7 +1364,7 @@ theorem not_dvd13 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive 
     have hx' := Subgroup.mem_centralizer_iff.mp (Mf_le_cent_W₁ hst hx)
     exact hx' _ hsW
   have hdvd := Subgroup.card_dvd_of_le hMfC
-  rw [card_centralizer_conj, hC, hst.card_Mf] at hdvd
+  rw [LocalAnalysis.GLTheoremA.I1416Rows.card_centralizer_conj', hC, hst.card_Mf] at hdvd
   norm_num at hdvd
 
 end Not13
@@ -1544,11 +1477,6 @@ noncomputable def chiDet [IsMulCommutative M₁] [Module (ZMod 3) (Additive M₁
   map_one' := by simp [rhoMat_one]
   map_mul' x y := by simp [rhoMat_mul, Matrix.det_mul]
 
-theorem zmod3_cube_eq_one {y : ZMod 3} (h : y ^ 3 = 1) : y = 1 := by
-  revert h
-  revert y
-  decide
-
 theorem det_rho_H₂ [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive M₁)]
     (_hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) (hv : VertexCore e H (e 0) H₂ M₁)
     (b : Module.Basis (Fin 3) (ZMod 3) (Additive M₁)) (h : G) (hh : h ∈ H₂) :
@@ -1580,15 +1508,9 @@ theorem det_rho_H₂ [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additi
   subst hxh'
   exact MonoidHom.mem_ker.mp hx
 
-theorem zOf_mul_self (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
-    zOf e * zOf e = 1 := by
-  have h := pow_orderOf_eq_one (zOf e)
-  rw [orderOf_zOf hone hlet, pow_two] at h
-  exact h
-
 theorem zOf_inv_eq (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
     (zOf e)⁻¹ = zOf e :=
-  inv_eq_of_mul_eq_one_right (zOf_mul_self hone hlet)
+  inv_eq_of_mul_eq_one_right (zOf_sq hone hlet)
 
 theorem mem_normalizer_of_conj {g : G} {M : Subgroup G} (h1 : ∀ m ∈ M, g * m * g⁻¹ ∈ M)
     (h2 : ∀ m ∈ M, g⁻¹ * m * g⁻¹⁻¹ ∈ M) : g ∈ Subgroup.normalizer (M : Set G) := by
@@ -1720,7 +1642,7 @@ theorem rho_z_block [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additiv
   have hdet := det_rho_H₂ hone hlet hv b (zOf e) ((zOf_mem_inf hlet).2)
   set M := rhoMat b nz with hM
   have hMM : M * M = 1 := by
-    rw [hM, ← rhoMat_mul, show nz * nz = 1 from Subtype.ext (zOf_mul_self hone hlet), rhoMat_one]
+    rw [hM, ← rhoMat_mul, show nz * nz = 1 from Subtype.ext (zOf_sq hone hlet), rhoMat_one]
   have hdetM : M 1 1 * M 2 2 - M 1 2 * M 2 1 = 1 := by
     have h := hdet
     simp [Matrix.det_fin_three, r01, r02, r10, r20, r00] at h
@@ -1775,7 +1697,7 @@ theorem rho_t_mem_Y0 [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additi
     rw [zpow_neg_one]
     exact e4_conj_e0 hone hlet hF hv
   obtain ⟨t01, t02, t10, t20, t00⟩ := rho_block hone hlet hv hst b w d hwM hdM hb0 hb1 hb2
-    hwD hdD ⟨e 4, e4_mem_normalizer_M₁ hlet hv⟩ (e4_mem_H hlet) (-1) hkt
+    hwD hdD ⟨e 4, e4_mem_normalizer_M₁ hlet hv⟩ (MS.letters_mem_H hlet) (-1) hkt
   obtain ⟨g, hg, hgc⟩ := hF.conj_t₂
   have hgN : g ∈ Subgroup.normalizer (M₁ : Set G) := by
     have hsup : H₂ ⊔ Subgroup.zpowers (e 4) ≤ Subgroup.normalizer (M₁ : Set G) :=

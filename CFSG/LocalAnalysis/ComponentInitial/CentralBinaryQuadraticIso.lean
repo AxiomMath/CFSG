@@ -11,10 +11,6 @@ open Subgroup
 
 variable {P P' : Type*} [Group P] [Group P']
 
-theorem sq_eq_one_of_elem_sub {W : Subgroup P} (h : CFSG.IsElementaryAbelian 2 W) :
-    ∀ w ∈ W, w ^ 2 = 1 := fun w hw =>
-  CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := W) w hw
-
 theorem sq_eq_one_of_elem {G : Type*} [Group G] (h : CFSG.IsElementaryAbelian 2 G) :
     ∀ u : G, u ^ 2 = 1 := fun u => by
   have hd := h.exponent_dvd_p

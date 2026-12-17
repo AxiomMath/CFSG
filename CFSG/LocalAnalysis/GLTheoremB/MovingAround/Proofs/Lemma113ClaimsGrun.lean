@@ -80,7 +80,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -93,11 +92,7 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.J4SProfileNode
@@ -109,6 +104,11 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Solvable
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -124,13 +124,6 @@ namespace Lemma113Claims.Grun
 open Lemma113c Lemma113d CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_top_eq_top_of_simple (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ :=
-  haveI := hsimple
-  CFSG.Wreathed.commutator_eq_top_of_nonabelian_simple hnonab
 
 omit [Finite G] in
 theorem le_of_isSylowIn_normalizer {p : ℕ} {W Q : Subgroup G} (hW : IsPGroup p ↥W)
@@ -291,10 +284,10 @@ theorem claim113A_clause7' {K Q X A : Subgroup G} {e : G}
   let N : Subgroup G := Subgroup.normalizer (Subgroup.zpowers e : Set G)
   let Φ : ↥N →* (GaloisField 3 3 ≃+* GaloisField 3 3) :=
     (galHom e0).comp ((barAut 3 K).comp (Subgroup.inclusion hNK))
-  have hΦ3 : Nat.card (GaloisField 3 3 ≃+* GaloisField 3 3) = 3 := finite_ringAut_card
+  have hΦ3 : Nat.card (GaloisField 3 3 ≃+* GaloisField 3 3) = 3 := RankThree.PartTwo.KFacts.card_ringAut_galoisField_three_three
   have : IsCyclic (GaloisField 3 3 ≃+* GaloisField 3 3) := isCyclic_of_prime_card hΦ3
   have hΦx : Φ ⟨x, hsylN.1 hxQ⟩ ≠ 1 := galHom_rho_ne_one e0 hQ.2.1 hQK hU27 hxQ hx3 hxN
-  exact hΦx (grun_hom' (commutator_top_eq_top_of_simple hsimple hnonab) e Q hord hsylN hcomm
+  exact hΦx (grun_hom' (commutator_top_of_simple hsimple hnonab) e Q hord hsylN hcomm
     hcon' Φ x hxQ)
 
 end Lemma113Claims.Grun
@@ -329,10 +322,10 @@ theorem lemma113_ii_pieceA_of_inputs' (hC : Lemma113d.Input113dCentralizer27) :
   have hKe : ∀ k ∈ K, e * k = k * e := fun k hk => hXe k (hKX hk)
   have hEel : IsElemAbelian 3 E := hEmax.2.1
   have hEcard : Nat.card ↥E = 3 ^ 4 := by
-    rw [l113_card_eq_pow_pRank hEmax.2.1, h.h4]
+    rw [l1110_card_eq_pow_pRank hEmax.2.1, h.h4]
   have hAel : IsElemAbelian 3 A := hAmax.2.1
   have hAcard : Nat.card ↥A = 3 ^ 3 := by
-    rw [l113_card_eq_pow_pRank hAmax.2.1, h.h3]
+    rw [l1110_card_eq_pow_pRank hAmax.2.1, h.h3]
   have hAcard27 : Nat.card ↥A = 27 := by rw [hAcard]; norm_num
   have hNK : Subgroup.normalizer (Subgroup.zpowers e : Set G) ≤
       Subgroup.normalizer (K : Set G) :=

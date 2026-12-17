@@ -59,7 +59,7 @@ theorem exists_component_of_mem_bstar_E8Seven (hcent : GGSixSeventeenE8SevenCent
       exact ⟨⟨y, rfl⟩, hy.map ψ⟩
     · rintro ⟨⟨y, rfl⟩, hy⟩
       exact ⟨y, hψ (by rw [map_mul, map_mul]; exact hy), rfl⟩
-  refine ⟨L'.map ψ, hmapC ▸ isComponentOf_map_of_injective ψ hψ hL', ?_⟩
+  refine ⟨L'.map ψ, hmapC ▸ E6ThreeModel.isComponentOf_map_of_injective ψ hψ hL', ?_⟩
   have hHr : Bs ⊓ Subgroup.centralizer ((L'.map ψ : Subgroup G) : Set G) ≤ ψ.range :=
     inf_le_left.trans hBsG
   have hmem : ∀ {a}, a ∈ (Bs ⊓ Subgroup.centralizer ((L'.map ψ : Subgroup G) : Set G)).comap ψ →

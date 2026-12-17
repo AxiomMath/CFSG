@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section223Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -46,7 +47,7 @@ theorem le_layer {D Q : Subgroup G} (hDQ : D ≤ Q) (hQC : Q ≤ Subgroup.centra
 theorem mem_normalizer_layer [Finite G] {D Q : Subgroup G} {g : G}
     (hgD : g ∈ Subgroup.normalizer (D : Set G)) (hgQ : g ∈ Subgroup.normalizer (Q : Set G)) :
     g ∈ Subgroup.normalizer (layer D Q : Set G) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨hxQ, hxC, hx2, hx⟩ := hx
   refine ⟨(Subgroup.mem_normalizer_iff.mp hgQ x).mp hxQ, ?_, ?_, fun y hy => ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
@@ -169,15 +170,15 @@ theorem exists_ext_two_four [Finite G] {D Q : Subgroup G} {u r : G} (hQ : IsPGro
   ·
     have hCY : D ⊔ Subgroup.zpowers w ≤ layer D Q := sup_le hDY (Subgroup.zpowers_le.mpr hwY)
     have hwC : w ∈ D ⊔ Subgroup.zpowers w := Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
-    refine ⟨D ⊔ Subgroup.zpowers w, IsConcreteLE.lt_iff_le_and_exists.mpr ⟨le_sup_left, w, hwC, hwD⟩,
+    refine ⟨D ⊔ Subgroup.zpowers w, lt_iff_le_and_exists_mem_notMem.mpr ⟨le_sup_left, w, hwC, hwD⟩,
       hCY.trans hYQ, Or.inl (card_sup_zpowers_two hwN hwsq hwD), fun x hx => hsq x (hCY hx),
       ?_, ?_⟩
-    · refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+    · refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
         (fun k hk => Subgroup.mem_sup_left (hDconj huD k hk)) ?_ hy
       rw [hu_conj, he₀]
       exact mul_mem hwC (Subgroup.mem_sup_left he₀D)
     · have h : r⁻¹ ∈ Subgroup.normalizer ((D ⊔ Subgroup.zpowers w : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+        refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
           (fun k hk => ?_) ?_ hy
         · rw [inv_inv]
           exact Subgroup.mem_sup_left (hDconj' hrD k hk)
@@ -201,7 +202,7 @@ theorem exists_ext_two_four [Finite G] {D Q : Subgroup G} {u r : G} (hQ : IsPGro
       rw [show w'' = (w * w')⁻¹ * (w * w' * w'') by group, ← hs_def]
       exact mul_mem (inv_mem (mul_mem hwC hw'C)) (hDC s hs)
     have hw'N : w' ∈ Subgroup.normalizer (K : Set G) := by
-      refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+      refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
         (fun k hk => ?_) ?_ hy
       · rw [← hcent w' hw'Y k hk, mul_inv_cancel_right]
         exact Subgroup.mem_sup_left hk
@@ -216,12 +217,12 @@ theorem exists_ext_two_four [Finite G] {D Q : Subgroup G} {u r : G} (hQ : IsPGro
         rw [hkw, hcent w hwY k hk, inv_mul_cancel_left]
         exact hk
     have hcardK : Nat.card K = 2 * Nat.card D := card_sup_zpowers_two hwN hwsq hwD
-    refine ⟨K ⊔ Subgroup.zpowers w', IsConcreteLE.lt_iff_le_and_exists.mpr
+    refine ⟨K ⊔ Subgroup.zpowers w', lt_iff_le_and_exists_mem_notMem.mpr
       ⟨fun k hk => hDC k hk, w, hwC, hwD⟩, hCY.trans hYQ, Or.inr ?_,
       fun x hx => hsq x (hCY hx), ?_, ?_⟩
     · rw [card_sup_zpowers_two hw'N (Subgroup.mem_sup_left (hsq w' hw'Y)) hw'K, hcardK]
       ring
-    · refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+    · refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
         (fun k hk => conj_mem_of_mem_sup_zpowers (fun k' hk' => hDC _ (hDconj huD k' hk')) ?_ hk)
         ?_ hy
       · rw [hu_conj, he₀]
@@ -229,7 +230,7 @@ theorem exists_ext_two_four [Finite G] {D Q : Subgroup G} {u r : G} (hQ : IsPGro
       · rw [hu_conj, hw'u]
         exact mul_mem hw''C (hDC e₁ he₁D)
     · have h : r⁻¹ ∈ Subgroup.normalizer ((K ⊔ Subgroup.zpowers w' : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+        refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
           (fun k hk => conj_mem_of_mem_sup_zpowers (fun k' hk' => ?_) ?_ hk) ?_ hy
         · rw [inv_inv]
           exact hDC _ (hDconj' hrD k' hk')
@@ -260,16 +261,16 @@ theorem exists_ext_two_four [Finite G] {D Q : Subgroup G} {u r : G} (hQ : IsPGro
             rw [hs_def]; group
         _ = w' * w'' * w := by rw [← hw', ← hw'', hrw'']
         _ = s * ((w' * w'')⁻¹ * w⁻¹ * (w' * w'') * w) := by rw [hs_def]; group
-    refine ⟨D ⊔ Subgroup.zpowers s, IsConcreteLE.lt_iff_le_and_exists.mpr ⟨le_sup_left, s, hsC, hs⟩,
+    refine ⟨D ⊔ Subgroup.zpowers s, lt_iff_le_and_exists_mem_notMem.mpr ⟨le_sup_left, s, hsC, hs⟩,
       hCY.trans hYQ, Or.inl (card_sup_zpowers_two hsN hssq hs), fun x hx => hsq x (hCY hx),
       ?_, ?_⟩
-    · refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+    · refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
         (fun k hk => Subgroup.mem_sup_left (hDconj huD k hk)) ?_ hy
       rw [hu_conj, hsu]
       exact mul_mem hsC (Subgroup.mem_sup_left (mul_mem (hcomm w'' hw''Y w' hw'Y)
         (mul_mem (mul_mem he₀D he₁D) he₂D)))
     · have h : r⁻¹ ∈ Subgroup.normalizer ((D ⊔ Subgroup.zpowers s : Subgroup G) : Set G) := by
-        refine mem_normalizer_of_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
+        refine mem_normalizer_of_forall_conj_mem fun y hy => conj_mem_of_mem_sup_zpowers
           (fun k hk => ?_) ?_ hy
         · rw [inv_inv]
           exact Subgroup.mem_sup_left (hDconj' hrD k hk)

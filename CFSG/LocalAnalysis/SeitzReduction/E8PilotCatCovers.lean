@@ -18,7 +18,7 @@ section Covers
 
 theorem center_eq_bot_of_lieModel_E7 {X : Type} [Group X] (hq : IsQuasisimple X) {n p f : ℕ}
     (h : LieModel X .E7 n p f) : center X = ⊥ :=
-  F4Pilot.center_eq_bot_of_isQuasisimple hq (isSimpleGroup_of_lieModel_E7 h)
+  GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq (isSimpleGroup_of_lieModel_E7 h)
 
 theorem catE7Covers : CatE7Covers := by
   intro K _ _ hK τ hτ f D hD hD7
@@ -26,7 +26,7 @@ theorem catE7Covers : CatE7Covers := by
   obtain ⟨hD', ⟨e⟩⟩ :=
     F4Pilot.isComponent_map_fixedProjection hD (center_eq_bot_of_lieModel_E7 hD.1 hD7)
   exact ⟨F4Pilot.orderOf_centerQuotientAut hτ, F4Pilot.centerQuotientAut_mem_range,
-    D.map (F4Pilot.centerFixedProjection τ), hD', LieType.CurtisTits.lieModel_of_mulEquiv e hD7,
+    D.map (F4Pilot.centerFixedProjection τ), hD', LieModel.of_mulEquiv e hD7,
     fun hodd => ⟨F4Pilot.odd_card_center_of_twoFree hτ hodd,
       F4Pilot.twoFree_centerQuotientAut hD hτ hodd⟩⟩
 

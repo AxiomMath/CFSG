@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151WB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -21,7 +22,7 @@ theorem flip4_exists_flip [Finite A] {L S B : Subgroup A} (hBdef : B = S ⊓ L)
   classical
   have hSB : ∀ s ∈ S, s ∈ Subgroup.normalizer (B : Set A) := fun s hs => by
     rw [hBdef]
-    exact zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hdich : ∀ s ∈ S,
       (∀ K : Subgroup A, B ≤ K → K ≤ L → D.cutsOf (conjSub s K) = D.cutsOf K) ∨
       (∀ K : Subgroup A, B ≤ K → K ≤ L →

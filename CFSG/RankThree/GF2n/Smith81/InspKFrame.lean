@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.InspKSpBase
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ theorem KFact.nslFrame_cases {Y : Type} [Group Y] [Finite Y] {R : Set (Subgroup 
     have hi₀ : i₀.val + 1 < n := KFact.lt_of_nslType_cartanC type
     have hF : Nat.card F' = 2 ^ f := (card_rootGroup_symplectic n F' i₀).symm.trans hX
     have hfin : Finite F' := Nat.finite_of_card_ne_zero (by rw [hF]; positivity)
-    have hch : CharP F' 2 := KFact.charP_two_of_card (by omega) hF
+    have hch : CharP F' 2 := ASVolI.burnsideB49_charP_two (by omega) hF
     have hadm : StatedLieAdmissible .PSp n 2 f :=
       ⟨Nat.prime_two, by omega, by omega, fun h => by
         have h1 := congrArg Prod.fst h

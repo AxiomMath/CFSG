@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem inner_field_automorphism_normal_form_of_params
       _ = MulAut.conj (gF α) * (E (σF α) * MulAut.conj (gF β)) * E (σF β) := by
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (E (σF α) (gF β)) * E (σF α)) * E (σF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * E (σF α) (gF β)) * (E (σF α) * E (σF β)) := by
           rw [map_mul]
           simp only [mul_assoc]
@@ -180,3 +181,35 @@ theorem even_E7_E8_exact_inner_field_automorphism_normal_form
     (rootDiagUnit_mem_adjointGroup_E7_E8 hτ hchar)
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.StandardType.ExcRootAs
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem mem_range_conj_adjoint_E7_E8 (hτ : τ = .E7 ∨ τ = .E8) (hK : Nat.card K = 2)
+    (φ : MulAut (adjointGroup τ K)) :
+    φ ∈ (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)).range := by
+  obtain ⟨-, Θ, -, -, hker, -⟩ :=
+    CFSG.LieType.Chevalley.even_E7_E8_exact_inner_field_automorphism_normal_form (f := 1) le_rfl
+      K (by rw [hK]; norm_num) τ hτ
+  rw [← hker, MonoidHom.mem_ker]
+  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
+  have : Fintype K := Fintype.ofFinite K
+  have h01 : ∀ c : K, c = 0 ∨ c = 1 := by
+    intro c
+    by_cases hc : c = 0
+    · exact Or.inl hc
+    · right
+      have h := FiniteField.pow_card_sub_one_eq_one c hc
+      rw [← Nat.card_eq_fintype_card, hK] at h
+      simpa using h
+  refine RingEquiv.ext fun c => ?_
+  show (Θ φ) c = c
+  rcases h01 c with rfl | rfl
+  · exact map_zero _
+  · exact map_one _
+
+end CFSG.StandardType.ExcRootAs

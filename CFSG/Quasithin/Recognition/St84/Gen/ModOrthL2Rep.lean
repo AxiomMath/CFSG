@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.LocalVocabulary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -70,7 +71,7 @@ theorem modOrthL2_isIrreducible [Nontrivial W] (hcls : Function.Surjective cls)
     (hLQ : L ≤ Subgroup.normalizer (Q : Set G))
     (hirr : ∀ N : Subgroup G, N ≤ Q → L ≤ Subgroup.normalizer (N : Set G) → N = ⊥ ∨ N = Q) :
     ρ.IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨inferInstance, fun U hU => ?_⟩
   let N : Subgroup G := ((AddSubgroup.toSubgroup U.toAddSubgroup).comap cls).map Q.subtype
   have hmem : ∀ u : ↥Q, (u : G) ∈ N ↔ Multiplicative.toAdd (cls u) ∈ U := fun u =>
@@ -117,7 +118,7 @@ theorem modOrthL2_exists_ne_one (hcls : Function.Injective cls)
       ρ (α ℓ) (Multiplicative.toAdd (cls u)) = Multiplicative.toAdd (cls v))
     (hLQ : L ≤ Subgroup.normalizer (Q : Set G))
     (hnt : ¬ L ≤ Subgroup.centralizer (Q : Set G)) : ∃ g, ρ g ≠ 1 := by
-  obtain ⟨ℓ, hℓ, hℓQ⟩ := IsConcreteLE.not_le_iff_exists.mp hnt
+  obtain ⟨ℓ, hℓ, hℓQ⟩ := not_le_iff_exists_mem_notMem.mp hnt
   rw [Subgroup.mem_centralizer_iff] at hℓQ
   push Not at hℓQ
   obtain ⟨q, hq, hne⟩ := hℓQ

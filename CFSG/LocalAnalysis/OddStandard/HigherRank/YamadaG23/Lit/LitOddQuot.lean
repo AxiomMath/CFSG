@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitBasic
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitDefs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,29 +16,6 @@ open scoped commutatorElement
 
 variable {X : Type*} [Group X] [Finite X] {Z A : Subgroup X} [Z.Normal]
 variable {G : Type*} [Group G] [Finite G] {π : X →* G}
-
-private theorem card_comap_of_surjective {Y Y' : Type*} [Group Y] [Group Y'] [Finite Y]
-    (f : Y →* Y') (hf : Function.Surjective f) (H : Subgroup Y') :
-    Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : ↥(H.comap f) →* ↥H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hg : Function.Surjective g := by
-    rintro ⟨y, hy⟩
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨⟨x, hy⟩, rfl⟩
-  have hgk : Nat.card g.ker = Nat.card f.ker := by
-    have hle : f.ker ≤ H.comap f := fun x hx => by
-      rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-      exact one_mem H
-    have : g.ker = f.ker.subgroupOf (H.comap f) := by
-      ext x
-      rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-      exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  have hrange : g.range = ⊤ := MonoidHom.range_eq_top_of_surjective g hg
-  have h := Subgroup.card_ker_mul_card_range g
-  rw [hrange, Subgroup.card_top, hgk] at h
-  exact h.symm
 
 private theorem conj_mem_map_of_characteristic {H : Type*} [Group H] {N : Subgroup H} [N.Normal]
     {K : Subgroup N} [hK : K.Characteristic] (h : H) {c : H} (hc : c ∈ K.map N.subtype) :
@@ -50,37 +30,6 @@ private theorem conj_mem_map_of_characteristic {H : Type*} [Group H] {N : Subgro
   refine ⟨_, h1, ?_⟩
   show ((MulAut.conjNormal h k : N) : H) = h * (k : H) * h⁻¹
   exact MulAut.conjNormal_apply h k
-
-private theorem litP_card (h : LitCtx Z A) :
-    Nat.card (litP Z) = 4 * Nat.card (CFSG.oddCore X) := by
-  have hZO : Z ⊓ CFSG.oddCore X = ⊥ := by
-    apply Subgroup.card_eq_one.mp
-    have hcop : Nat.Coprime 4 (Nat.card (CFSG.oddCore X)) :=
-      Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr (lit_odd_card_oddCore X))
-    have h1 : Nat.card (Z ⊓ CFSG.oddCore X : Subgroup X) ∣ 4 := by
-      have := Subgroup.card_dvd_of_le (inf_le_left : Z ⊓ CFSG.oddCore X ≤ Z)
-      rwa [h.card_Z] at this
-    have h2 : Nat.card (Z ⊓ CFSG.oddCore X : Subgroup X) ∣ Nat.card (CFSG.oddCore X) :=
-      Subgroup.card_dvd_of_le inf_le_right
-    exact Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  have hsub : Z.subgroupOf (CFSG.oddCore X) = ⊥ := by
-    rw [eq_bot_iff]
-    intro o ho
-    apply Subtype.ext
-    have hoZ : (o : X) ∈ Z := ho
-    have hmem : (o : X) ∈ Z ⊓ CFSG.oddCore X := ⟨hoZ, o.2⟩
-    rw [hZO, Subgroup.mem_bot] at hmem
-    exact hmem
-  have hsubidx : Z.relIndex (CFSG.oddCore X) = Nat.card (CFSG.oddCore X) := by
-    change (Z.subgroupOf (CFSG.oddCore X)).index = Nat.card (CFSG.oddCore X)
-    rw [hsub, Subgroup.index_bot]
-  have hcard : Nat.card Z * Z.relIndex (Z ⊔ CFSG.oddCore X) =
-      Nat.card (Z ⊔ CFSG.oddCore X : Subgroup X) := by
-    have hmul := (Z.subgroupOf (Z ⊔ CFSG.oddCore X)).card_mul_index
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv] at hmul
-    exact hmul
-  rw [h.card_Z, Subgroup.relIndex_sup_left (H := CFSG.oddCore X) (K := Z), hsubidx] at hcard
-  exact hcard.symm
 
 theorem lit_oddCore_quot (h : LitCtx Z A) (hπ : Function.Surjective π) (hk : π.ker = litP Z) :
     CFSG.oddCore G = ⊥ := by
@@ -111,7 +60,7 @@ theorem lit_oddCore_quot (h : LitCtx Z A) (hπ : Function.Surjective π) (hk : �
       apply Nat.eq_of_mul_eq_mul_left (show 0 < 4 by norm_num)
       exact hcard
     rw [hidx]
-    exact ((lit_odd_card_oddCore X).mul (lit_odd_card_oddCore G)).not_two_dvd_nat
+    exact ((ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X).mul (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G)).not_two_dvd_nat
   have hZP : IsPGroup 2 (Z.subgroupOf L) :=
     IsPGroup.of_card (n := 2) (by rw [hZLcard]; norm_num)
   have hSnorm : Subgroup.normalizer ((Z.subgroupOf L : Subgroup L) : Set L) ≤

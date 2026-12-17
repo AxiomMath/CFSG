@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.Three
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.Five
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Gz9.Shape240
 
 public section
 
@@ -20,16 +21,16 @@ theorem oddInv_core {G : Type} [Group G] [Finite G] {a z : G} (h : IsF5Type a z)
     rw [hne]
     exact self_mem_Gx a
   obtain ⟨haz2, -, haQ, hxQ⟩ := oddInv_step_one h hF3 hCls hPar hT5 hx haz hxz hodd hne
-  have hnc : ¬ IsConj a (a * z) := fun h' => oddInv_not_isConj hT5 (h'.trans haz2.symm)
+  have hnc : ¬ IsConj a (a * z) := fun h' => sixA_not_isConj hT5 (h'.trans haz2.symm)
   obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h
   have ha2 : a ^ 2 = 1 := oddInv_sq_eq_one h (IsConj.refl a)
   have hx2 : x ^ 2 = 1 := oddInv_sq_eq_one h hx
   have hua : barOf z ⟨a, haz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
+    gamma_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
   have hux : barOf z ⟨x, hxz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
-  have hua2 := oddInv_barOf_sq_eq_one haz ha2
-  have hux2 := oddInv_barOf_sq_eq_one hxz hx2
+    gamma_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
+  have hua2 := Section4.barOf_sq_eq_one haz ha2
+  have hux2 := Section4.barOf_sq_eq_one hxz hx2
   let σ : ↥(Gx z) := ⟨a * x, Subgroup.mul_mem _ haz hxz⟩
   have hσbar : barOf z σ = barOf z ⟨a, haz⟩ * barOf z ⟨x, hxz⟩ := rfl
   have hord : orderOf (barOf z σ) = orderOf (a * x) := oddInv_orderOf_barOf σ hodd

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoLocal
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -64,7 +65,7 @@ theorem glaPLayer_ne_bot_of_orth_three (hF : Nat.card F = 2) (hQ : (polarBilin Q
     (hdim : 6 ≤ finrank F ↥(fixedSpace (a : V ≃ₗ[F] V)) ∨
       finrank F ↥(fixedSpace (a : V ≃ₗ[F] V)) + 8 ≤ finrank F V) :
     GLAPLayer 3 (Subgroup.centralizer ({a} : Set ↥(orthDerived Q))) ≠ ⊥ := by
-  have := charP_two hF
+  have := charP_two_of_card_two' hF
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have h3 : ((3 : ℕ) : F) ≠ 0 := by
     rw [show ((3 : ℕ) : F) = 2 + 1 by norm_num, h2, zero_add]

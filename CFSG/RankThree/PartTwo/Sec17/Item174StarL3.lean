@@ -134,7 +134,7 @@ private theorem comm_of_le_P1 (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
           have : cS ∈ Db.comap SpecialLinearGroup.toGL := hT ▸ Subgroup.mem_top cS
           rwa [Subgroup.mem_comap, hcS] at this
         exact not_mem_of_orderOf_three hDb2 orderOf_cGL hcD
-  refine commutator_zpowers_eq_bot fun d hd => ?_
+  refine commutator_zpowers_eq_bot_of_commute fun d hd => ?_
   have hdP : d ∈ P1 := hIP (hDI hd)
   have hcP : c ∈ P1 := lev_mem_P1 _
   set k := d * c * d⁻¹ * c⁻¹ with hk_def

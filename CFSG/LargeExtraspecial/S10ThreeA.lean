@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10Dec
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 universe u
 
 theorem perm_three_comm_cube : ∀ a b : Equiv.Perm (Fin 3), (a * b * a⁻¹ * b⁻¹) ^ 3 = 1 := by
-  decide +kernel
-
-theorem perm_three_mul_cube : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 →
-    (a * b) ^ 3 = 1 := by
-  decide +kernel
-
-theorem perm_three_cube_comm : ∀ σ : Equiv.Perm (Fin 3), σ ^ 3 = 1 →
-    ∃ a b : Equiv.Perm (Fin 3), σ = a * b * a⁻¹ * b⁻¹ := by
   decide +kernel
 
 theorem perm_three_card_cube :
@@ -71,7 +64,7 @@ theorem commutator_eq : ⁅Yb, Yb⁆ = D.cubeSub := by
   · rintro y ⟨hy, hy3⟩
     have he3 : e ⟨y, hy⟩ ^ 3 = 1 := by
       rw [← map_pow, show (⟨y, hy⟩ : Yb) ^ 3 = 1 from Subtype.ext hy3, map_one]
-    obtain ⟨a, b, hab⟩ := perm_three_cube_comm _ he3
+    obtain ⟨a, b, hab⟩ := exists_commutator_perm_three _ he3
     have hy' : (⟨y, hy⟩ : Yb) = e.symm a * e.symm b * (e.symm a)⁻¹ * (e.symm b)⁻¹ :=
       e.injective (by simp [hab])
     have := congrArg Subtype.val hy'

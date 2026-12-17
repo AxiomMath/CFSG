@@ -5,6 +5,9 @@ public import CFSG.LieType.Steinberg.CentralExt.PosLiftGen
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusCenter
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusCentrallyClosed
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,9 +16,9 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Universal.S
   CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg.SpinOdd (IsRootVec IsShort isShort_single elt elt_of_isLong
   elt_of_isShort)
-open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (exists_ne_three single_add_single_apply_of_ne'
-  neg_one_zpow_boolSign negPair negPair_swap single_add_single_add_not two_mul_boolSign
-  not_isLong_single_two swapPair swapPair_swap not_isLong_add_disjoint)
+open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (neg_one_zpow_boolSign negPair negPair_swap
+  single_add_single_add_not two_mul_boolSign not_isLong_single_two swapPair swapPair_swap
+  not_isLong_add_disjoint)
 open scoped commutatorElement
 
 namespace CFSG.LieType.Steinberg.CentralExt.TorusLift
@@ -65,7 +68,7 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
   ·
     have hγl : IsLong (toStdB n γ) := by rw [he]; exact isLong_single_add_single hij s t
     have hS : ∀ x, x ≠ i → x ≠ j → toStdB n γ x = 0 := fun x hxi hxj => by
-      rw [he, single_add_single_apply_of_ne' hxi hxj]
+      rw [he, single_add_single_apply_of_ne hxi hxj]
     by_cases hk : k ≠ i ∧ k ≠ j
     · by_cases hl : l ≠ i ∧ l ≠ j
       ·
@@ -88,15 +91,15 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
           ⟨m, hmi, hmj, hmk, by rcases hl' with rfl | rfl <;> assumption⟩)
         · rw [he', single_add_single_apply_left hkl]
           exact hbs u
-        · rw [he', single_add_single_apply_of_ne' hxk hxl]
+        · rw [he', single_add_single_apply_of_ne hxk hxl]
     by_cases hl : l ≠ i ∧ l ≠ j
     · have hk' : k = i ∨ k = j := by tauto
       obtain ⟨m, hmi, hmj, hml⟩ := exists_ne_three hn4 i j l
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxl hxk => ?_) hl.1 hl.2
         ⟨m, hmi, hmj, hml, by rcases hk' with rfl | rfl <;> assumption⟩)
-      · rw [he', single_add_single_apply_right hkl]
+      · rw [he', ggDPair_apply_right hkl]
         exact hbs v
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
     right
     obtain ⟨u', v', he''⟩ : ∃ u' v' : Bool,
         toStdB n δ = Pi.single i (boolSign u') + Pi.single j (boolSign v') := by
@@ -107,7 +110,7 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
       · exact ⟨u, v, he'⟩
       · exact ⟨v, u, by rw [he', add_comm]⟩
       · exact absurd rfl hkl
-    obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+    obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
     have hδl : IsLong (toStdB n δ) := by rw [he'']; exact isLong_single_add_single hij u' v'
     have hcase : (u' = s ∧ v' = !t) ∨ (u' = !s ∧ v' = t) := by
       have hnot : ∀ b c : Bool, b ≠ c → b = !c := fun b c h => by
@@ -148,7 +151,7 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
         rcases two_mul_boolSign v' with h' | h' <;> omega
   ·
     have hS : ∀ x, x ≠ i → x ≠ j → toStdB n γ x = 0 := fun x hxi hxj => by
-      rw [he, single_add_single_apply_of_ne' hxi hxj]
+      rw [he, single_add_single_apply_of_ne hxi hxj]
     by_cases hk : k ≠ i ∧ k ≠ j
     · obtain ⟨m, hmi, hmj, hmk⟩ := exists_ne_three hn4 i j k
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxk _ => ?_) hk.1 hk.2
@@ -159,14 +162,14 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
     · left
       refine ⟨.long i j hij true true (-1), ?_, ?_⟩
       · rw [chi_long_neg_one, he, SpinTorus.single_add_single_dotProduct,
-          single_add_single_apply_left hij, single_add_single_apply_right hij, mul_one, mul_one,
+          single_add_single_apply_left hij, ggDPair_apply_right hij, mul_one, mul_one,
           neg_one_zpow_boolSign_add, Units.val_one]
       · rw [chi_long_neg_one, he', single_dotProduct]
         have hk' : k = i ∨ k = j := by tauto
         rcases hk' with rfl | rfl
         · rw [single_add_single_apply_left hij, mul_one, neg_one_zpow_boolSign]
           exact hm1
-        · rw [single_add_single_apply_right hij, mul_one, neg_one_zpow_boolSign]
+        · rw [ggDPair_apply_right hij, mul_one, neg_one_zpow_boolSign]
           exact hm1
   ·
     have hS : ∀ x, x ≠ i → x ≠ i → toStdB n γ x = 0 := fun x hxi _ => by
@@ -177,15 +180,15 @@ theorem sep_or_swap (h2 : (2 : K) ≠ 0) (hn4 : 4 ≤ n) {V : Type*} [AddCommGro
         ⟨m, hmi, hmi, hmk, hml⟩)
       · rw [he', single_add_single_apply_left hkl]
         exact hbs u
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
     · push Not at hk
       subst hk
       obtain ⟨m, hmk, hml, -⟩ := exists_ne_three hn4 k l l
       refine Or.inl (exists_sep_out h2 hS (l := k) ?_ (fun x hxl hxk => ?_) hkl.symm hkl.symm
         ⟨m, hmk, hmk, hml, hmk⟩)
-      · rw [he', single_add_single_apply_right hkl]
+      · rw [he', ggDPair_apply_right hkl]
         exact hbs v
-      · rw [he', single_add_single_apply_of_ne' hxk hxl]
+      · rw [he', single_add_single_apply_of_ne hxk hxl]
   ·
     by_cases hk : k = i
     · exfalso
@@ -231,14 +234,14 @@ theorem fieldCoord_negStar (t : ShortField b c) :
 theorem pairing_eq_zero_of_negStar [Finite K] (hK : Nat.card K = 3) {A : Type*} [AddCommGroup A]
     (P : ShortField b c →+ ShortField b c →+ A) (hP0 : ∀ s, P s s = 0)
     (hσ : ∀ s t, P (negStar s) (negStar t) = P s t) : P = 0 := by
-  have h3 : (3 : K) = 0 := WeylLift.three_eq_zero hK
+  have h3 : (3 : K) = 0 := three_eq_zero_of_card hK
   have hsmul : ∀ (r : K) x y, P x y = 0 → P (r • x) y = 0 := fun r x y h => by
-    rcases WeylLift.eq_zero_or_one_or_neg_one hK r with rfl | rfl | rfl
+    rcases eq_zero_or_one_or_neg_one hK r with rfl | rfl | rfl
     · rw [zero_smul, map_zero, AddMonoidHom.zero_apply]
     · rw [one_smul, h]
     · rw [neg_smul, one_smul, map_neg, AddMonoidHom.neg_apply, h, neg_zero]
   have hsmul' : ∀ (r : K) x y, P x y = 0 → P x (r • y) = 0 := fun r x y h => by
-    rcases WeylLift.eq_zero_or_one_or_neg_one hK r with rfl | rfl | rfl
+    rcases eq_zero_or_one_or_neg_one hK r with rfl | rfl | rfl
     · rw [zero_smul, map_zero]
     · rw [one_smul, h]
     · rw [neg_smul, one_smul, map_neg, h, neg_zero]
@@ -300,7 +303,7 @@ theorem commPairing_eq_zero_short_three [Fact (∀ r : K, r ^ 2 ≠ -c + b * r)]
     {γ : Fin (n - 1) → ℤ} {k : Fin (n - 1)} {u : Bool}
     (h : toStdB (n - 1) γ = Pi.single k (boolSign u)) :
     TorusLift.commPairing hcen hπ (x_add hirr γ) = 0 := by
-  obtain ⟨i, hik, -⟩ := exists_ne_and_ne (show 3 ≤ n - 1 by omega) k k
+  obtain ⟨i, hik, -⟩ := exists_ne_ne (show 3 ≤ n - 1 by omega) k k
   exact pairing_eq_zero_of_negStar hK _ (TorusLift.commPairing_self hcen hπ (x_add hirr γ))
     (TorusLift.commPairing_map hcen hπ (x_add hirr γ) (shortWeyl_conj_x hirr hik h))
 
@@ -352,7 +355,7 @@ theorem spinMinus_three_exists_section_of_pKernel [Finite K] (hK : Nat.card K = 
   have := finite_shortField (b := b) (c := c)
   have : Finite (spinGroup (quadMinus n K b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
-  have h2 : (2 : K) ≠ 0 := FieldThree.two_ne_zero_of_card_three hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hm1 := SpinOddClosed.neg_one_ne_one_of_two h2
   have hι : ∀ r : K, algebraMap K (ShortField b c) r = 1 → r = 1 := fun r h => by
     rw [← map_one (algebraMap K (ShortField b c))] at h
@@ -365,13 +368,13 @@ theorem spinMinus_three_exists_section_of_pKernel [Finite K] (hK : Nat.card K = 
       · exact commPairing_eq_zero_short_three hirr hcen hπ hK hn he
     obtain ⟨p₀, hp₀⟩ : ∃ p₀ : TorIdx (n - 1) K, chi p₀ γ ≠ 1 := by
       rcases SpinOddClosed.isRootVec_of_mem hγ with ⟨i, j, hij, s, t, he⟩ | ⟨i, s, he⟩
-      · obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne (show 3 ≤ n - 1 by omega) i j
+      · obtain ⟨m, hmi, hmj⟩ := exists_ne_ne (show 3 ≤ n - 1 by omega) i j
         refine ⟨.long i m hmi.symm true true (-1), ?_⟩
         rw [SpinOddClosed.chi_long_neg_one, he, SpinTorus.single_add_single_dotProduct,
-          single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne' hij.symm hmj.symm,
+          single_add_single_apply_left hmi.symm, single_add_single_apply_of_ne hij.symm hmj.symm,
           mul_one, mul_zero, add_zero, neg_one_zpow_boolSign]
         exact hm1
-      · obtain ⟨m, hmi, -⟩ := exists_ne_and_ne (show 3 ≤ n - 1 by omega) i i
+      · obtain ⟨m, hmi, -⟩ := exists_ne_ne (show 3 ≤ n - 1 by omega) i i
         refine ⟨.long i m hmi.symm true true (-1), ?_⟩
         rw [SpinOddClosed.chi_long_neg_one, he, single_dotProduct,
           single_add_single_apply_left hmi.symm, mul_one, neg_one_zpow_boolSign]

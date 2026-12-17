@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueSyl
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Cen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.GlueCen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.ThreeLocal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -15,12 +17,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G}
 
 @[expose] def fCen (d : PartThreeData G L t) : CenG d.r :=
   ⟨d.f, mem_centralizer_singleton_iff.2 d.fr_comm⟩
-
-omit [Finite G] in
-theorem card_centralizer_conj (c x : G) :
-    Nat.card (centralizer ({c * x * c⁻¹} : Set G)) = Nat.card (centralizer ({x} : Set G)) := by
-  have h := card_centralizer_conj_image c ({x} : Set G)
-  rwa [Set.image_singleton] at h
 
 theorem f_nine_of (d : PartThreeData G L t) :
     ¬ 9 ∣ Nat.card (centralizer ({fCen d} : Set (CenG d.r))) := by
@@ -50,7 +46,7 @@ theorem exists_conj_F₁ (d : PartThreeData G L t) {Q : Subgroup G}
     (hQC : Q ≤ centralizer ({d.f} : Set G)) (hQ : IsPGroup 5 Q) :
     ∃ c ∈ centralizer ({d.f} : Set G), ∀ q ∈ Q, c * q * c⁻¹ ∈ d.F₁ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine exists_conj_le_sylow (p := 5) d.F₁_le_C ?_ hQC hQ
+  refine KC.A8Part.exists_conj_le (p := 5) d.F₁_le_C ?_ hQC hQ
   rw [d.F₁_card, d.card_Γ, factorization_five]
   norm_num
 
@@ -88,7 +84,7 @@ theorem card_cen_of_typeA (d : PartThreeData G L t) (h5 : RuFiveFacts L) {y : G}
   have hcen : centralizer ({y ^ k} : Set G) = centralizer ({y} : Set G) := by
     apply centralizer_eq_of_closure_eq
     rw [← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure, hz]
-  rw [← hcen, ← hck', card_centralizer_conj]
+  rw [← hcen, ← hck', nat_card_centralizer_conj]
   exact d.card_Γ
 
 theorem conj_typeB (d : PartThreeData G L t) (h5 : RuFiveFacts L) {x c : G}
@@ -107,7 +103,7 @@ theorem conj_typeB (d : PartThreeData G L t) (h5 : RuFiveFacts L) {x c : G}
   rcases h5.typeAB _ hyL5 with ⟨hA, -⟩ | ⟨hB, -⟩
   · exfalso
     have h1 := card_cen_of_typeA d h5 hyL hy5 hA
-    rw [card_centralizer_conj] at h1
+    rw [nat_card_centralizer_conj] at h1
     rw [h1] at hx9
     exact absurd hx9 (by norm_num)
   · exact hB

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZSigN
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_three_elt_of_longFund
   have hK2 : IsPGroup 2 (tightCore R) := H.two _ (CoreAssembly.mem_conjClass_self _)
   have hK'2 : IsPGroup 2 K' := H.two _ H.cfg.std.hK'.1
   have htc : tightCore (secImage N (tightCore R)) = secImage N (tightCore R) :=
-    tightCore_eq_self_of_isPGroup (SectionThmD.isPGroup_secImage hK2)
+    TA3.tightCore_eq_of_pGroup (SectionThmD.isPGroup_secImage hK2)
   obtain ⟨Λ, hΛ, hcomm, -⟩ := h
   rw [htc] at hΛ hcomm
   have hzbar : IsUniqueInvolution (secImage N (tightCore R)) (secInv N ⟨t, H.t_mem_N⟩) :=
@@ -107,7 +108,7 @@ theorem exists_three_elt_of_longFund
   obtain ⟨ω, hωL, ⟨k, hωk⟩, q, hqK, hωq⟩ :=
     hLcl.exists_three_elt_moving hKL (SectionThmD.isPGroup_secImage hK2) hK8
   have hωt : ω * secInv N ⟨t, H.t_mem_N⟩ = secInv N ⟨t, H.t_mem_N⟩ * ω :=
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hLcl.subnormal hωL)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hLcl.subnormal hωL)
   set φ := QuotientGroup.mk' (classicalInvolutionOddCore ↥N) with hφ
   obtain ⟨y₀, hy₀⟩ := QuotientGroup.mk'_surjective (classicalInvolutionOddCore ↥N) ω
   have htN2 : (⟨t, H.t_mem_N⟩ : ↥N) * ⟨t, H.t_mem_N⟩ = 1 := Subtype.ext H.hz.sq
@@ -122,7 +123,7 @@ theorem exists_three_elt_of_longFund
     have hbN : b ∈ N := H.K'_le_N hb
     have hbm : φ ⟨b, hbN⟩ ∈ secImage N K' := ⟨⟨b, hbN⟩, Subgroup.mem_subgroupOf.mpr hb, rfl⟩
     have hc := hLL' ω hωL _ (hK'L' hbm)
-    obtain ⟨k₂, hk₂⟩ := OddQuot.two_elt hK'2 hb
+    obtain ⟨k₂, hk₂⟩ := exists_two_pow_eq_one hK'2 hb
     have hya : (⟨b, hbN⟩ : ↥N) ^ 2 ^ k₂ = 1 := Subtype.ext (by simpa using hk₂)
     exact congrArg Subtype.val
       (AAE7.comm_of_mk_comm hoc hNodd hya (k := x₁) (by rw [hωφ]; exact hc))

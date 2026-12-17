@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResU3Three
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticFrameDimensions
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
 public import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -102,20 +103,20 @@ theorem entries_of_sq_add_self (hK : Nat.card K = 2)
     have := congrFun (congrFun h 1) 1
     simpa [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] using this
   have hb : M 0 1 = 1 := by
-    rcases SpBlocks.eq_zero_or_eq_one hK (M 0 1) with hb | hb
+    rcases eq_zero_or_one_of_card_two hK (M 0 1) with hb | hb
     · exfalso
       rw [hb, zero_mul, add_zero] at h00
-      rcases SpBlocks.eq_zero_or_eq_one hK (M 0 0) with ha | ha
+      rcases eq_zero_or_one_of_card_two hK (M 0 0) with ha | ha
       · rw [ha, mul_zero, zero_add] at h00
         exact zero_ne_one h00
       · rw [ha, mul_one] at h00
         simp [CharTwo.add_self_eq_zero] at h00
     · exact hb
   have hc : M 1 0 = 1 := by
-    rcases SpBlocks.eq_zero_or_eq_one hK (M 1 0) with hc | hc
+    rcases eq_zero_or_one_of_card_two hK (M 1 0) with hc | hc
     · exfalso
       rw [hc, zero_mul, zero_add] at h11
-      rcases SpBlocks.eq_zero_or_eq_one hK (M 1 1) with hd | hd
+      rcases eq_zero_or_one_of_card_two hK (M 1 1) with hd | hd
       · rw [hd, mul_zero, zero_add] at h11
         exact zero_ne_one h11
       · rw [hd, mul_one] at h11
@@ -144,7 +145,7 @@ theorem plane_tau_form (hK : Nat.card K = 2) (hζ : Function.Injective ζ)
       _ = (zetaMat ζ k 0 0 + zetaMat ζ k 1 1) + zetaMat ζ k 1 1 := by abel
       _ = 1 + zetaMat ζ k 1 1 := by rw [hsum]
   rw [h01, h10, h00]
-  rcases SpBlocks.eq_zero_or_eq_one hK (zetaMat ζ k 1 1) with hd | hd
+  rcases eq_zero_or_one_of_card_two hK (zetaMat ζ k 1 1) with hd | hd
   · rw [hd, add_zero]
     simp only [one_mul, sub_eq_add_neg, CharTwo.neg_eq]
     ring

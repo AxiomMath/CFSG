@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec6Seven
 public import CFSG.CGT.Timmesfeld75.SLTransvectionComm
 public import CFSG.CGT.Timmesfeld75.Sec7OneDihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,7 +17,7 @@ variable {G : Type} [Group G] {T T₁ : Subgroup G} {n m : ℕ}
 
 theorem false_of_sq_mem {d e : G} {k : ℕ} (hT : IsElemAbelian 2 T) (hk3 : 3 ≤ k)
     (ho : orderOf (d * e) = 2 * k) (hsq : (d * e) ^ 2 ∈ T) : False := by
-  have h1 : ((d * e) ^ 2) * ((d * e) ^ 2) = 1 := elemAbelian_mul_self hT hsq
+  have h1 : ((d * e) ^ 2) * ((d * e) ^ 2) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hsq
   have h2 : (d * e) ^ 4 = 1 := by
     rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add]
     exact h1
@@ -79,10 +81,6 @@ theorem toAdd_phi_comm {H : Subgroup G} [(T.subgroupOf H).Normal]
   rw [h]
   simp [sub_eq_add_neg]
 
-theorem classD_conj_mul {x : G} (hx : x ∈ classD T) (g : G) : g * x * g⁻¹ ∈ classD T := by
-  have := classD_conj hx g⁻¹
-  rwa [inv_inv] at this
-
 theorem Sec6Ctx.false_of_center_mem_T (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63)
     (hc : Sec6Ctx T T₁ n m) (hA8 : ¬ (n = 4 ∧ m = 1))
     (hnat : NaturalSL T (hSub T (normIn T₁ T)) n m) {d e : G} (hd : d ∈ classD T)
@@ -131,8 +129,8 @@ theorem Sec6Ctx.false_of_center_mem_T (h1 : Sec4NoA) (h62 : Sec62) (h63 : Sec63)
   obtain ⟨heH, hue⟩ := htr e heD heT
   obtain ⟨td, htd, hztd⟩ := (mem_commSub_iff hTab (by rw [pow_two]; exact hd2) hdN).1 hzd
   obtain ⟨te, hte, hzte⟩ := (mem_commSub_iff hTab (by rw [pow_two]; exact he2) heN).1 hze
-  have hctd : ⁅d, td⁆ ∈ T := comm_mem_of_mem_normalizer hdN htd
-  have hcte : ⁅e, te⁆ ∈ T := comm_mem_of_mem_normalizer heN hte
+  have hctd : ⁅d, td⁆ ∈ T := commutator_mem_of_normalizes hdN htd
+  have hcte : ⁅e, te⁆ ∈ T := commutator_mem_of_normalizes heN hte
   have hxd := toAdd_phi_comm hcompat hdH hdN htd hctd
   have hxe := toAdd_phi_comm hcompat heH heN hte hcte
   have hzd_eq : (⟨(d * e) ^ j, hzT⟩ : ↥T) = ⟨⁅d, td⁆, hctd⟩ := Subtype.ext hztd

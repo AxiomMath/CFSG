@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Certificate3173Base
 public import Certificates.Data.CFSGNative.Co1.Involutions
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
@@ -37,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+public import Certificates.Data.CFSGNative.Suz.Certificate
 
 public section
 
@@ -62,9 +62,5 @@ end CertificateChecks.Batch10062
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.Sporadic.SmallF2.Native in
-theorem certificate10062 :
-    CFSG.Sporadic.Co1.InvNative.validRows (idRows 24) = true := CertificateChecks.Batch10062.validRows_idRows
 
 end Certificates

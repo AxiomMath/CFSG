@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGLangRatSingleOrbit
 public import CFSG.LocalAnalysis.StandardType.GGFamRatComp
 import CFSG.LocalAnalysis.StandardType.GGWeylFamQuotSolvFin
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -26,54 +29,12 @@ private theorem orbitRoots_mapsTo {τ : Tag} {M : Type*} [CommGroup M]
   rintro _ ⟨k, δ, hδ, rfl⟩
   exact ⟨k + 1, δ, hδ, by rw [Function.iterate_succ_apply']⟩
 
-private theorem orbit_iterate_mem_kernelRoots {τ : Tag} {M : Type*} [CommGroup M]
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ) (k : ℕ) {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ kernelRoots χ) :
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] γ ∈ kernelRoots χ := by
-  induction k with
-  | zero => exact hγ
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    exact hker _ ih
-
 private theorem orbitRoots_subset_kernelRoots {τ : Tag} {M : Type*} [CommGroup M]
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ) (i : KernelComponent χ) :
     orbitRoots ρ χ i ⊆ kernelRoots χ := by
   rintro _ ⟨k, δ, ⟨hδ, -⟩, rfl⟩
-  exact orbit_iterate_mem_kernelRoots hker k hδ
-
-private theorem orbit_eqvGen_map {X : Type*} {r : X → X → Prop} (f : X → X)
-    (hf : ∀ x y, r x y → r (f x) (f y)) {x y : X} (h : Relation.EqvGen r x y) :
-    Relation.EqvGen r (f x) (f y) := by
-  induction h with
-  | rel x y h => exact .rel _ _ (hf x y h)
-  | refl x => exact .refl _
-  | symm x y _ ih => exact .symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
-
-private theorem orbit_eqvGen_equiv_iff {X : Type*} {r : X → X → Prop} (e : X ≃ X)
-    (hr : ∀ x y, r (e x) (e y) ↔ r x y) (x y : X) :
-    Relation.EqvGen r (e x) (e y) ↔ Relation.EqvGen r x y := by
-  refine ⟨fun h => ?_, orbit_eqvGen_map e fun x y h => (hr x y).2 h⟩
-  have := orbit_eqvGen_map e.symm (fun a b h => (hr (e.symm a) (e.symm b)).1 (by simpa using h)) h
-  simpa using this
-
-private theorem orbit_iform_iterate {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    (hform : ∀ γ δ, iform (ρ γ) (ρ δ) = iform γ δ) (k : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform ((ρ : (Fin τ.rank → ℤ) → _)^[k] x) ((ρ : (Fin τ.rank → ℤ) → _)^[k] y) = iform x y := by
-  induction k generalizing x y with
-  | zero => rfl
-  | succ k ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, hform]
-
-open Matrix in
-private theorem orbit_kernelComponent_eq_iff {τ : Tag} {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (x y : kernelRoots χ) :
-    (⟦x⟧ : KernelComponent χ) = ⟦y⟧ ↔ Relation.EqvGen
-      (fun α β : kernelRoots χ =>
-        (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0) x y :=
-  Quotient.eq (r := kernelRootSetoid χ)
+  exact dictOrb_iterate_mem_kernelRoots hker k hδ
 
 open Matrix in
 private theorem orbitRoots_closed {τ : Tag} {M : Type*} [CommGroup M]
@@ -107,17 +68,17 @@ private theorem orbitRoots_closed {τ : Tag} {M : Type*} [CommGroup M]
         (x : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (y : Fin τ.rank → ℤ)) ≠ 0 := by
     intro k x y
     rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, he_iter, he_iter,
-      orbit_iform_iterate hform]
+      F4ExplicitPos.OrbitSelection.orbit_iform_iterate hform]
   obtain ⟨k, δ, ⟨hδ, hδi⟩, rfl⟩ := hγ
   set y : kernelRoots χ := (e ^ k)⁻¹ ⟨β, hβ⟩ with hy
   have hey : (e ^ k) y = ⟨β, hβ⟩ := by simp [hy]
-  have hex : (e ^ k) ⟨δ, hδ⟩ = ⟨(ρ : (Fin τ.rank → ℤ) → _)^[k] δ, orbit_iterate_mem_kernelRoots hker k hδ⟩ :=
+  have hex : (e ^ k) ⟨δ, hδ⟩ = ⟨(ρ : (Fin τ.rank → ℤ) → _)^[k] δ, dictOrb_iterate_mem_kernelRoots hker k hδ⟩ :=
     Subtype.ext (he_iter k ⟨δ, hδ⟩)
   have hyx : (⟦y⟧ : KernelComponent χ) = ⟦⟨δ, hδ⟩⟧ := by
-    rw [orbit_kernelComponent_eq_iff]
-    refine (orbit_eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
+    rw [LieCore.ggLieCentOrbit_kernelComponent_eq_iff]
+    refine (HardMathSupport.Timmesfeld.LangTorus.eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
     rw [hey, hex]
-    exact (orbit_kernelComponent_eq_iff _ _).1 h
+    exact (LieCore.ggLieCentOrbit_kernelComponent_eq_iff _ _).1 h
   refine ⟨k, y, ⟨y.2, hyx.trans hδi⟩, ?_⟩
   have := congrArg Subtype.val hey
   rw [he_iter] at this
@@ -367,12 +328,6 @@ private theorem perfect_le_rootSpan_kernelRoots_pi
           (adjointGroup τ L).subtype) (k + 1) := LayerFacts.ggDer_mono hPX (k + 1)
     _ ≤ rootSpan τ L (kernelRoots (_root_.MonoidHom.pi fun u => rootCharHom (a u))) := hder
 
-private theorem fam_subnormal_subgroupOf_of_open {G : Type*} [Group G] {X U : Subgroup G}
-    (hUX : U ≤ X) (h : CFSG.Open.IsSubnormal U X) : (U.subgroupOf X).IsSubnormal :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib _).1
-    ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).2
-      ((CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hUX).2 h))
-
 private theorem comp_le_or_commutator_eq_bot {G : Type*} [Group G] {X K U : Subgroup G}
     [Finite ↥X] (hK : IsComponentOf K X) (hU : IsSubnormal U X) : K ≤ U ∨ ⁅K, U⁆ = ⊥ := by
   have hUX : U ≤ X := CFSG.Open.IsSubnormal.le hU
@@ -380,28 +335,11 @@ private theorem comp_le_or_commutator_eq_bot {G : Type*} [Group G] {X K U : Subg
   have hK' := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
     hK.1).1 hE'
   rcases CFSG.LocalCores.component_subnormal_subgroup hK'
-      (fam_subnormal_subgroupOf_of_open hUX hU) with h | h
+      (HardMathSupport.Solomon.Coordinator.b3Lie_subnormal_subgroupOf_of_open hUX hU) with h | h
   · exact Or.inl (CFSG.LocalCores.le_of_subgroupOf_le hK.1 h)
   · right
     have := CFSG.LocalCores.commutator_inf_eq_bot_of_subgroupOf hK.1 h
     rwa [inf_of_le_left hUX] at this
-
-private theorem isSubnormal_of_le_of_le' {G : Type*} [Group G] {K C M : Subgroup G}
-    (h : IsSubnormal K C) (hKM : K ≤ M) (hMC : M ≤ C) : IsSubnormal K M := by
-  have := h.inf M
-  rwa [inf_eq_left.2 hKM, inf_eq_right.2 hMC] at this
-
-private theorem exists_noncomm_of_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have hc : Subgroup.center Q = ⊤ :=
-    (Subgroup.eq_top_iff' _).2 fun a => Subgroup.mem_center_iff.2 fun b => h b a
-  have := hQ.2.toNontrivial
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-  exact hxy (QuotientGroup.eq.2 (by rw [hc]; trivial))
 
 theorem commute_rootSpan_inf_Γ_of_ne
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -548,7 +486,7 @@ theorem langFamilyComponentsInRootSpan
   have : Finite ↥P' := Finite.of_injective
     (Subgroup.inclusion (((hP'X.trans inf_le_left).trans hΓle) : P' ≤ S.D.model))
     (Subgroup.inclusion_injective _)
-  have hKcomp : IsComponentOf K P' := ⟨hKP', isSubnormal_of_le_of_le' hK.2.1 hKP' hP'X, hK.2.2⟩
+  have hKcomp : IsComponentOf K P' := ⟨hKP', Quasithin.A3.subnormal_of_le_of_le hK.2.1 hKP' hP'X, hK.2.2⟩
   have hnorm : ∀ O, ((A O ⊓ S.Γ).subgroupOf P').Normal := by
     intro O
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer (le_iSup (fun O => A O ⊓ S.Γ) O)]
@@ -572,7 +510,7 @@ theorem langFamilyComponentsInRootSpan
       iSup_le fun O => Subgroup.commutator_eq_bot_iff_le_centralizer.1
         ((Subgroup.commutator_comm _ _).trans (hcomm O))
     have hKc : K ≤ Subgroup.centralizer (K : Set (ModGL τ L)) := hKP'.trans hP'c
-    obtain ⟨x, y, hxy⟩ := exists_noncomm_of_isQuasisimple hK.2.2
+    obtain ⟨x, y, hxy⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hK.2.2
     exact hxy (Subtype.ext (Subgroup.mem_centralizer_iff.1 (hKc y.2) x x.2))
   obtain ⟨⟨_, i, rfl⟩, hKi⟩ := hex
   exact ⟨i, hKi.trans inf_le_left⟩

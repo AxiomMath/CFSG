@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L2A
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAFin3
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAOdd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -162,15 +163,15 @@ theorem H_R {g : G} (hg : g ∈ Cen b ⊓ Nor (Agrp x y u v)) {r : G} (hr : r �
   have hgb := PCtx.H_b hg
   have hrb := K.toCtx.comm_bR hr
   calc g * r * g⁻¹ * b = g * r * (g⁻¹ * b * g) * g⁻¹ := by group
-    _ = g * r * b * g⁻¹ := by rw [comm_conj hgb]
+    _ = g * r * b * g⁻¹ := by rw [inv_fix hgb]
     _ = g * b * r * g⁻¹ := by rw [mul_assoc g r, ← hrb, ← mul_assoc]
     _ = (g * b * g⁻¹) * (g * r * g⁻¹) := by group
     _ = b * (g * r * g⁻¹) := by rw [hgb]
 
 theorem exists_act {g : G} (hg : g ∈ Cen b ⊓ Nor (Agrp x y u v)) :
     ∃ E ∈ mpList, Act u v g E := by
-  have hgJ : g ∈ Nor J := L13b.mem_nor_of_forall (K.toCtx.D.hnormJ g (Or.inl (PCtx.H_b hg)))
-  have hgR : g ∈ Nor (R u v) := L13b.mem_nor_of_forall fun r hr => K.H_R hg hr
+  have hgJ : g ∈ Nor J := StandardType.GGFF.mem_nor_of_conj_mem (K.toCtx.D.hnormJ g (Or.inl (PCtx.H_b hg)))
+  have hgR : g ∈ Nor (R u v) := StandardType.GGFF.mem_nor_of_conj_mem fun r hr => K.H_R hg hr
   obtain ⟨hu, hv⟩ := K.toCtx.mono g hgJ hgR
   obtain ⟨e₁, he₁, h1⟩ := isMono_of_inBlocks hu
   obtain ⟨e₂, he₂, h2⟩ := isMono_of_inBlocks hv
@@ -183,7 +184,7 @@ theorem exists_act {g : G} (hg : g ∈ Cen b ⊓ Nor (Agrp x y u v)) :
 
 theorem H_of_realize {m : G} (hmP : m ∈ Nor P) (hmB : m ∈ Nor B) (hmb : m * b * m⁻¹ = b) :
     m ∈ Cen b ⊓ Nor (Agrp x y u v) := by
-  refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, L41.mem_nor_of_forall fun a ha =>
+  refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, StandardType.GGFF.mem_nor_of_conj_mem fun a ha =>
     K.nor_A hmP hmB ha⟩
   calc m * b = (m * b * m⁻¹) * m := by group
     _ = b * m := by rw [hmb]
@@ -247,12 +248,12 @@ theorem exists_D (hodd : Odd (Nat.card (CenS B))) (hJ : J = OUpp 2 (Cen b)) :
     have : s₄ % 4 ≠ 0 := fun h => hs₄ (by omega)
     have : s₄ % 4 ≠ 2 := fun h => hs₄ (by omega)
     simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
-  have hQ : IsPGroup 2 (Subgroup.zpowers ((m₁ * mw) ^ s₄)) := isPGroup_zpowers_of_pow h₄
-  obtain ⟨D, hD, hQD⟩ := exists_sylowOf_le
+  have hQ : IsPGroup 2 (Subgroup.zpowers ((m₁ * mw) ^ s₄)) := LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers h₄
+  obtain ⟨D, hD, hQD⟩ := FF81.exists_isSylowOf_le
     ((Subgroup.zpowers_le).mpr (H.pow_mem hm₄H s₄)) hQ
   have hd₄ : (m₁ * mw) ^ s₄ ∈ D := hQD (Subgroup.mem_zpowers _)
   obtain ⟨k, hk, hkD⟩ := L41.exists_conj_le_sylowOf_p hD
-    ((Subgroup.zpowers_le).mpr (H.pow_mem hm₁H s₁)) (isPGroup_zpowers_of_pow h₁)
+    ((Subgroup.zpowers_le).mpr (H.pow_mem hm₁H s₁)) (LocalAnalysis.RankThreeTheoremC.RankOneCent.OutFacts.isPGroup_zpowers h₁)
   have hd₁ : k * m₁ ^ s₁ * k⁻¹ ∈ D := hkD _ (Subgroup.mem_zpowers _)
   obtain ⟨Kk, -, hKk⟩ := K.exists_act hk
   obtain ⟨Ki, hKi, hKi'⟩ := K.exists_act (H.inv_mem hk)

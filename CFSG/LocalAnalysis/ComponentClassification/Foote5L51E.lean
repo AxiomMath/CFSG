@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51D
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -151,9 +153,9 @@ theorem exists_conj_t_center_not_mem_R (hB4 : GoldschmidtCorB4) (hST : IsSylowOf
     have hy₁H : y₁ ∈ h.fixR ε := ⟨hy₁N, fun ρ hρ => by rw [hact₁]; exact hγ ρ hρ⟩
     have hy₁2 : IsPGroup 2 (zpowers y₁) := by
       refine IsPGroup.of_card (n := 1) ?_
-      rw [Nat.card_zpowers, pow_one, hy₁, orderOf_conj']
+      rw [Nat.card_zpowers, pow_one, hy₁, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact orderOf_eq_prime (by rw [sq]; exact hy2) (fun h1 => hgR (by rw [h1]; exact one_mem _))
-    obtain ⟨k, hkH, hk⟩ := exists_conj_le_of_isSylowOf
+    obtain ⟨k, hkH, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4
       (h.isSylowOf_QQx_fixR ε hD hna hx hxQ hodd hxt) (zpowers_le.mpr hy₁H) hy₁2
     have hkV := hk y₁ (mem_zpowers y₁)
     have hVC : Q ⊔ conjugate Q x ≤ centralizer (S : Set G) := sup_le

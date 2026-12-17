@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B69K.OddCoversLift
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,10 +57,10 @@ theorem pRank_three_le_two_of_cover
   have hE2 : IsPGroup 3 (centralQuotientMap e).ker := by
     rw [hk]
     exact hZp
-  obtain ⟨α, hα, -⟩ := exists_lift_of_coprime_index hS₀ hL p₀ hp₀ hk₀ (centralQuotientMap e) hq hk.le
+  obtain ⟨α, hα, -⟩ := AGLEmbedding.exists_lift_of_coprime_multiplier_index hS₀ hL p₀ hp₀ hk₀ (centralQuotientMap e) hq hk.le
     Nat.prime_three hE2 m hm (by rw [hM, hk3])
   have hcard : Nat.card S₀ = Nat.card L := by
-    rw [card_eq_card_mul_card_ker p₀ hp₀, card_eq_card_mul_card_ker (centralQuotientMap e) hq, hk3,
+    rw [card_eq_mul_card_ker p₀ hp₀, card_eq_mul_card_ker (centralQuotientMap e) hq, hk3,
       hk, hZ]
   obtain ⟨eq⟩ := mulEquiv_of_lift α hα hcard
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) eq]
@@ -74,7 +75,7 @@ theorem pRank_three_le_two_of_psl3_cover {L : Type} [Group L] [Finite L] (hL : G
     CFSG.Open.pRank 3 (⊤ : Subgroup L) ≤ 2 := by
   obtain ⟨p₀, hp₀, hk₀⟩ := CFSG.GH74.GLS.LU.Local.exists_cover_psl_three e
   have hS₀ : Group.IsPerfect SL(3, K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   exact pRank_three_le_two_of_cover hL hS₀ p₀ hp₀ hk₀.le (MulEquiv.refl _) hZ
     (by rw [hk₀]; exact card_center_specialLinear_three h3) hm hM
     pRank_three_le_two_specialLinear_three

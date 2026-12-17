@@ -44,7 +44,7 @@ theorem exists_lift_elemAbelian {L : Type*} [Group L] [Finite L] {q : ℕ} (hq :
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).toEquiv] at h1
     rw [h1, mul_comm]
   have hfact : (Nat.card Ã).factorization q = (Nat.card A).factorization q := by
-    rw [hcardÃ, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardÃ, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hApg : IsPGroup q A := fun x => ⟨1, Subtype.ext (by simpa using hAq x x.2)⟩
   obtain ⟨n, hn⟩ := hApg.exists_card_eq

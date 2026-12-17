@@ -2,8 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8D
 public import CFSG.ClassicalInvolution.Q3.TL4LinkE4
-public import Certificates.Certificate128
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4CheckB
+import Certificates.Kernel.OmegaEight.Quat125Cert
+public import Certificates.Kernel.OmegaEight.E4O8NbrGlue
 
 public section
 
@@ -30,7 +31,7 @@ theorem root_mem (h : ℕ) : rootP.getD h 1 ∈ omegaT := by
 theorem two_parts : edgeCheck L0P u0 v0 (rootP.getD 0 1) = true ∧
     edgeCheck L0P u0 v0 (rootP.getD 4 1) = true ∧
     norms L0P u0 v0 ((rootP.getD 0 1)⁻¹ * rootP.getD 4 1) = false := by
-  have h : twoCheck () = true := Certificates.certificate128
+  have h : twoCheck () = true := CertificateChecks.KernelO8.twoCheck_k
   unfold twoCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -39,7 +40,7 @@ theorem two_parts : edgeCheck L0P u0 v0 (rootP.getD 0 1) = true ∧
   refine ⟨?_, ?_, ?_⟩
   · rwa [edgeCheckA_eq forall₂_L0 u0_spec.1 v0_spec.1 r0] at h1
   · rwa [edgeCheckA_eq forall₂_L0 u0_spec.1 v0_spec.1 r4] at h2
-  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (rep_inv r0) r4)] at h3
+  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (KS.Raw.rep_invCand r0) r4)] at h3
 
 theorem two_nbrs : conjSub (rootP.getD 0 1) K0 ≠ K0 ∧
     conjSub (rootP.getD 0 1) K0 ≤ Subgroup.normalizer (K0 : Set _) ∧
@@ -47,12 +48,12 @@ theorem two_nbrs : conjSub (rootP.getD 0 1) K0 ≠ K0 ∧
     conjSub (rootP.getD 4 1) K0 ≤ Subgroup.normalizer (K0 : Set _) ∧
     conjSub (rootP.getD 0 1) K0 ≠ conjSub (rootP.getD 4 1) K0 := by
   obtain ⟨h1, h2, h3⟩ := two_parts
-  obtain ⟨a1, a2⟩ := edge_of_edgeCheck mem_K0_iff h1
-  obtain ⟨b1, b2⟩ := edge_of_edgeCheck mem_K0_iff h2
+  obtain ⟨a1, a2⟩ := edge_of_edgeCheck CertificateChecks.KernelO8.Q125.q125c_K0_iff h1
+  obtain ⟨b1, b2⟩ := edge_of_edgeCheck CertificateChecks.KernelO8.Q125.q125c_K0_iff h2
   refine ⟨a1, a2, b1, b2, fun e => ?_⟩
   have he : conjSub ((rootP.getD 0 1)⁻¹ * rootP.getD 4 1) K0 = K0 := by
     rw [conjSub_mul, ← e, conjSub_inv_conjSub]
-  rw [norms_of_conjSub_eq mem_K0_iff he] at h3
+  rw [norms_of_conjSub_eq CertificateChecks.KernelO8.Q125.q125c_K0_iff he] at h3
   exact Bool.noConfusion h3
 
 

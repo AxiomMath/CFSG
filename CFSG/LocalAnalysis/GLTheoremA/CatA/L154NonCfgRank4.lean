@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgRank4C
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgRank4B
 public import CFSG.RankThree.Chevalley.SteinbergBIWE8Code
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -130,8 +131,8 @@ theorem l154r4_of_rank_four {τ : Tag} (S : LangSetup τ L p₀) (hp : p.Prime) 
 theorem l154Rank4Models_holds : L154Rank4Models := by
   intro τ L _ _ _ p₀ S p a i hcls hnin hr hc
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hcls.prime hcls.pow hcls.ne_one
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hcls.pow
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hcls.prime hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hcls.pow
   obtain ⟨f, -, hM⟩ :=
     l154r4_of_rank_four S hcls.prime hpL hcls.torus hTp hcls.ne_one i hr hc hnin
   rw [ringChar.eq L 2] at hM

@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14323
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14324e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem144Ba
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.GoldschmidtL128Wire
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_ctx_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222 
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   obtain ⟨H, hconc⟩ := L14324.fixS_of_F4 h1222 h12213 hFixS B.s1282 hgP hgH haV₂ ha1 D
 
   have hdim : ∃ k : ℕ, Module.finrank (ZMod 2) D.V = 2 * k ∧ 3 ≤ k := by
@@ -186,7 +187,7 @@ theorem mem_cmod_of_fix_F4 {h : G} (hh : h ∈ l32nH T V)
   obtain ⟨_, S⟩ := C.base.set14_F4
   have haU := C.base.V2U_F4 C.aV₂
   have hc : (h * a * h⁻¹)⁻¹ * a ∈ fsuV1 T V := by
-    rw [D.ρ_π _ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem (CFSG.Quasithin.H13.L1442.Ctx.H_N hh) haU) a haU, C.base.zU] at hfix
+    rw [D.ρ_π _ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' (CFSG.Quasithin.H13.L1442.Ctx.H_N hh) haU) a haU, C.base.zU] at hfix
     exact hfix
   refine ⟨hh, hh, fun v hv => ?_⟩
   rcases S.mem_V2_F4 C.aV₂ C.a1 hv with hv1 | hv1

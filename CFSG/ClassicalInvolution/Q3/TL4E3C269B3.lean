@@ -148,7 +148,7 @@ theorem E3Frame.false_of_c264One (hF : E3Frame n R S t J u) (hΛ : TightLambdaCo
     have h1 := hR.twoGroup (tightCore Rd) hs.mem
     rwa [hRd] at h1
   have hRsyl : IsSylow2In R' J := by
-    have h1 := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1
+    have h1 := Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1
     rwa [hRd] at h1
   have ht₁C : t₁ ∈ Subgroup.centralizer ({u} : Set Y) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hut₁.symm

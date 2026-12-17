@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCase
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,7 +39,7 @@ theorem nParam_le_of_star (h1111 : ASInputs.AS_E_1_11) {n : ℕ} (hn : 1 ≤ n)
     have h1 := A4.subnormal_comap H.subtype hKc.2.2.1
     have h2 : H.comap H.subtype = ⊤ := Subgroup.subgroupOf_self H
     rw [h2] at h1
-    exact (isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
+    exact (LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open h1 Subgroup.IsSubnormal.top).map hπs
   set Ts : Subgroup (E2.StarQuot M H) := (T.subgroupOf H).map π with hTsdef
   have hTs : IsPGroup 2 ↥Ts := (hT2.of_equiv (Subgroup.subgroupOfEquivOfLe hTH).symm).map π
   have hKT : Ks ⊔ Ts = ⊤ := by
@@ -82,7 +83,7 @@ theorem nParam_le_of_star (h1111 : ASInputs.AS_E_1_11) {n : ℕ} (hn : 1 ≤ n)
     secAll_of_surjective hPi f.rangeRestrict f.rangeRestrict_surjective hker hsecY'
   have hE : ASInputs.E111Hyp ↥Y n := by
     intro H₁ K₁ _ _ hsn hsimple hnab B hB hBI
-    have hsn' : H₁.IsSubnormal := isSubnormal_of_open hsn Subgroup.IsSubnormal.top
+    have hsn' : H₁.IsSubnormal := LocalAnalysis.RankThreeTheoremC.a7s_isSubnormal_of_open hsn Subgroup.IsSubnormal.top
     obtain ⟨e⟩ := hsecY H₁ (K₁.subgroupOf H₁) hsn' hsimple hnab
     exact hP _ hnab ⟨e⟩ B hB hBI
   have := h1111 ↥Y n hn hE

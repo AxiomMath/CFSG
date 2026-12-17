@@ -52,8 +52,8 @@ theorem noThree3_odd :
       Fintype.card_unit]
   exact noThree3_of_ctx (tY := .POmegaOdd) (nY := 3)
     (X := spinGroup (quadOdd 3 (GaloisField 3 1))) (D := oddDatum 3 (GaloisField 3 1)) rfl
-    Q3W.odd_gf3 (spinAction (quadOdd 3 (GaloisField 3 1))) (Q3TWY.centralQuot3_odd le_rfl)
-    (fun _ _ _ _ h₀ h₁ hc => commuting_same_involution Q3W.odd_gf3 (by omega) h₀ h₁ hc)
+    Quasithin.Ch3E213M.OLB.odd_card_gf3 (spinAction (quadOdd 3 (GaloisField 3 1))) (Q3TWY.centralQuot3_odd le_rfl)
+    (fun _ _ _ _ h₀ h₁ hc => commuting_same_involution Quasithin.Ch3E213M.OLB.odd_card_gf3 (by omega) h₀ h₁ hc)
 
 theorem noThree3_minus :
     ∀ A ∈ fundamentalSubgroups .POmegaMinus (modelUniv .POmegaMinus 4 3 1 Nat.prime_three).D,
@@ -64,18 +64,18 @@ theorem noThree3_minus :
   have hNo : ∀ F₀ F₁ : Models.OrthogonalPairs.Frame
       (quadMinus 4 (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2),
       F₁.span ≤ F₀.perp → False := fun F₀ F₁ hF =>
-    ModelFacts.TG3.false_of_orth_quadMinus_four3 Q3W.two_ne_zero_gf3 (minusCoeffs_irr 3 1)
+    ModelFacts.TG3.false_of_orth_quadMinus_four3 two_ne_zero_gf3 (minusCoeffs_irr 3 1)
       (by rw [Q3W.card_gf3]; norm_num) F₀ F₁ hF
   exact noThree3_of_ctx (tY := .POmegaMinus) (nY := 4)
     (X := spinGroup (quadMinus 4 (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))
-    (D := Twisted.minusDatum 4 (minusCoeffs_irr 3 1)) rfl Q3W.odd_gf3
+    (D := Twisted.minusDatum 4 (minusCoeffs_irr 3 1)) rfl Quasithin.Ch3E213M.OLB.odd_card_gf3
     (spinAction (quadMinus 4 (GaloisField 3 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))
     (Q3TY.centralQuot3_minus hadm) (fun R₀ R₁ i₀ i₁ h₀ h₁ hc => by
-      rcases Gaps.orth_or_twin Q3W.odd_gf3 h₀ h₁ hc with horth | heq
+      rcases Gaps.orth_or_twin Quasithin.Ch3E213M.OLB.odd_card_gf3 h₀ h₁ hc with horth | heq
       · exfalso
         obtain ⟨F₀, rfl, rfl⟩ := h₀
         obtain ⟨F₁, rfl, rfl⟩ := h₁
-        exact hNo F₀ F₁ (span_le_perp_of_negSpace Q3W.odd_gf3 horth)
+        exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth Quasithin.Ch3E213M.OLB.odd_card_gf3 horth)
       · exact heq)
 
 theorem smallNoThree3 : SmallNoThree3 := by

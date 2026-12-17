@@ -115,7 +115,7 @@ theorem u33_centralizer_gens
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨k, hk, rfl⟩ := hx
-    obtain ⟨hsz, -⟩ := u33Chain_check
+    obtain ⟨hsz, -⟩ := Certificates.certificate8080
     rw [hsz] at hk
     have hg : permOfArr 28 u33Gens[k]! = u33GenP k := by
       rw [show u33GenP k = u33Img ⟨k, hk⟩ by simp [u33GenP, hk]]
@@ -310,3 +310,22 @@ theorem u33Phi'_PB
     exact Subgroup.subset_closure rfl
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.F6.G22Shape
+open scoped Pointwise
+variable {k : Type} [Field k] (hk2 : ∀ c : k, c = 0 ∨ c = 1)
+
+omit hk2 in
+public theorem phi_phi
+    (x : U33G) : u33Phi' (u33Phi' x) = x := by
+  apply u33PresHom_injective
+  rw [u33PresHom_phi', u33PresHom_phi', ← mul_assoc, ← mul_assoc, u33Pi_sq, one_mul, mul_assoc,
+    u33Pi_sq, mul_one]
+
+end CFSG.Quasithin.F6.G22Shape

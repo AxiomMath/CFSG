@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNineDecomp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNineInner
 public import CFSG.GroupTheory.PerfectNormalConjugate
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

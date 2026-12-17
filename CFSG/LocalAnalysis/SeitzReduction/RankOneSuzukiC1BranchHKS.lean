@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchFam
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -62,7 +64,7 @@ theorem famPerm_zero_iff
     exact SzC1.mem_normalizer_of_map_le hspec.le
   · intro hn
     apply h.fam_injective hK hc hμ
-    rw [← hspec, SzC1.map_conj_eq_of_mem_normalizer hn, h.fam_zero hK hc hμ]
+    rw [← hspec, map_conj_eq_of_mem_normalizer' hn, h.fam_zero hK hc hμ]
 
 theorem exists_famPerm_eq
     (hκ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, κ ^ m = w) (hμ : U₁ ≤ centralizer (V : Set G))
@@ -82,7 +84,7 @@ theorem exists_famPerm_eq
       sup_le hUT (zpowers_le.mpr hgT)
     have heq := h.eq_of_le_normalizer_T₁ hμ hlam hν (hP2.to_le (sup_le hUP (zpowers_le.mpr hgP)))
       le_sup_left hle
-    exact hgU (heq ▸ mem_sup_right (mem_zpowers g))
+    exact hgU (heq ▸ Subgroup.mem_sup_right (mem_zpowers g))
   set c₀ := h.famPerm hK hc hμ hlam ⟨g, hgN⟩ 0 with hc₀
   have hc₀0 : c₀ ≠ 0 := fun h0 => hgT ((h.famPerm_zero_iff hK hc hμ hlam ⟨g, hgN⟩).mp h0)
   obtain ⟨m, hm⟩ := hκ (c / c₀) (div_ne_zero hc0 hc₀0)

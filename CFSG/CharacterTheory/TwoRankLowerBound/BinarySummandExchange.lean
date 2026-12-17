@@ -131,7 +131,7 @@ theorem conjugateProjection_range_equiv {ring vector : Type*} [Ring ring]
     change projection (equivalence preimage) = equivalence (element : vector)
     rw [← hpreimage]
     simp only [conjugateProjection, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply])
+      LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply])
   let backwardRestricted := backward.codRestrict (conjugateProjection equivalence projection).range (by
     intro element
     obtain ⟨preimage, hpreimage⟩ := element.property
@@ -140,7 +140,7 @@ theorem conjugateProjection_range_equiv {ring vector : Type*} [Ring ring]
       equivalence.symm (element : vector)
     rw [← hpreimage]
     simp only [conjugateProjection, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply])
+      LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply])
   refine ⟨LinearEquiv.ofLinearMap forwardRestricted backwardRestricted ?_ ?_⟩
   · apply LinearMap.ext
     intro element

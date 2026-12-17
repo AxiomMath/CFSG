@@ -88,20 +88,9 @@ theorem pointOK_spec {A : ℕ → ℕ} {m N : ℕ} {rels : List (List ℕ)} {x :
   rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   exact ⟨letOK_of h.1 h.2.1, relsAt_spec h.2.2⟩
 
-theorem invCode_eq' (c : ℕ) : invCode c = if c % 2 = 0 then c + 1 else c - 1 := by
-  unfold invCode
-  by_cases h : c % 2 = 0
-  · have : Nat.beq (Nat.mod c 2) 0 = true := by rw [Nat.beq_eq]; exact h
-    rw [this]; simp [h]
-  · have : Nat.beq (Nat.mod c 2) 0 = false := by
-      cases hb : Nat.beq (Nat.mod c 2) 0 with
-      | false => rfl
-      | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
-    rw [this]; simp [h]
-
 theorem step_invCode {A : ℕ → ℕ} {m N c : ℕ} (hl : LetOK A m N c) {x : ℕ} (hx : x < 2 * m) :
     step A (m + m) (step A (m + m) c x) (invCode x) = c := by
-  rw [invCode_eq']
+  rw [CosetTable.invCode_eq]
   by_cases h : x % 2 = 0
   · rw [ite_eq_left h]
     have e : x = x / 2 + x / 2 := by omega

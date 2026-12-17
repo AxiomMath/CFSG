@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Algebra.Group.Subgroup.Ker
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -106,10 +108,10 @@ theorem i28_14_symAut_swap_through {a b x : Fin m} (hab : a ≠ b) (hx : x ∈ (
   · exact ⟨a, hab.symm, swap_comm _ _⟩
 
 theorem i28_14_symAut_not_commute {s t : Perm (Fin m)} (hs : s.IsSwap) (ht : t.IsSwap)
-    (hst : s ≠ t) (hd : ¬ _root_.Disjoint s.support t.support) : ¬ Commute s t := by
+    (hst : s ≠ t) (hd : ¬ _root_.Disjoint s.supportFinset t.supportFinset) : ¬ Commute s t := by
   obtain ⟨a, b, hab, rfl⟩ := hs
   obtain ⟨c, d, hcd, rfl⟩ := ht
-  rw [support_swap hab, support_swap hcd, Finset.not_disjoint_iff] at hd
+  rw [supportFinset_swap hab, supportFinset_swap hcd, Finset.not_disjoint_iff] at hd
   obtain ⟨x, hx1, hx2⟩ := hd
   obtain ⟨y, hxy, h1⟩ := i28_14_symAut_swap_through hab hx1
   obtain ⟨z, hxz, h2⟩ := i28_14_symAut_swap_through hcd hx2
@@ -117,28 +119,14 @@ theorem i28_14_symAut_not_commute {s t : Perm (Fin m)} (hs : s.IsSwap) (ht : t.I
   have hyz : y ≠ z := fun h => hst (by rw [h])
   exact i28_14_symAut_not_commute_aux hxy hxz hyz
 
-theorem i28_14_symAut_support_inj {s t : Perm (Fin m)} (hs : s.IsSwap) (ht : t.IsSwap)
-    (h : s.support = t.support) : s = t := by
-  obtain ⟨a, b, hab, rfl⟩ := hs
-  obtain ⟨c, d, hcd, rfl⟩ := ht
-  rw [support_swap hab, support_swap hcd] at h
-  have ha : a ∈ ({c, d} : Finset (Fin m)) := h ▸ (by simp)
-  have hb : b ∈ ({c, d} : Finset (Fin m)) := h ▸ (by simp)
-  simp only [Finset.mem_insert, Finset.mem_singleton] at ha hb
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · exact absurd rfl hab
-  · rfl
-  · exact swap_comm _ _
-  · exact absurd rfl hab
-
 theorem i28_14_symAut_commute_of_disjoint {s t : Perm (Fin m)}
-    (h : _root_.Disjoint s.support t.support) : Commute s t :=
-  (disjoint_iff_disjoint_support.2 h).commute
+    (h : _root_.Disjoint s.supportFinset t.supportFinset) : Commute s t :=
+  (disjoint_iff_disjoint_supportFinset.2 h).commute
 
 variable (α : MulAut (Perm (Fin m)))
 
 theorem i28_14_symAut_inter {i j k : Fin m} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    ¬ _root_.Disjoint (α (swap i j)).support (α (swap i k)).support := by
+    ¬ _root_.Disjoint (α (swap i j)).supportFinset (α (swap i k)).supportFinset := by
   intro hd
   have hc := i28_14_symAut_commute_of_disjoint hd
   have hc' : Commute (swap i j) (swap i k) := by
@@ -149,17 +137,17 @@ theorem i28_14_symAut_inter {i j k : Fin m} (hij : i ≠ j) (hik : i ≠ k) (hjk
 
 theorem i28_14_symAut_common_point (hm : 5 ≤ m)
     (hα : ∀ i j : Fin m, i ≠ j → ∃ a b : Fin m, a ≠ b ∧ α (swap i j) = swap a b) (i : Fin m) :
-    ∃ p, ∀ j, j ≠ i → p ∈ (α (swap i j)).support := by
+    ∃ p, ∀ j, j ≠ i → p ∈ (α (swap i j)).supportFinset := by
   have hsw : ∀ j, j ≠ i → (α (swap i j)).IsSwap := fun j hj => by
     obtain ⟨a, b, hab, h⟩ := hα i j hj.symm
     exact ⟨a, b, hab, h⟩
   classical
-  let f : Fin m → Finset (Fin m) := fun j => (α (swap i j)).support
+  let f : Fin m → Finset (Fin m) := fun j => (α (swap i j)).supportFinset
   have hinj : Set.InjOn f (Finset.univ.erase i : Finset (Fin m)) := by
     intro j hj k hk hjk
     have hj' := Finset.ne_of_mem_erase hj
     have hk' := Finset.ne_of_mem_erase hk
-    have h1 := i28_14_symAut_support_inj (hsw j hj') (hsw k hk') hjk
+    have h1 := eq_of_isSwap_of_support_eq (hsw j hj') (hsw k hk') hjk
     have h2 : swap i j = swap i k := α.injective h1
     have := congrArg (fun g : Perm (Fin m) => g i) h2
     simpa using this
@@ -169,7 +157,7 @@ theorem i28_14_symAut_common_point (hm : 5 ≤ m)
   obtain ⟨p, hp⟩ := i28_14_symAut_star ((Finset.univ.erase i).image f) (by
       intro A hA
       obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hA
-      exact Equiv.Perm.card_support_eq_two.2 (hsw j (Finset.ne_of_mem_erase hj))) (by
+      exact Equiv.Perm.card_supportFinset_eq_two.2 (hsw j (Finset.ne_of_mem_erase hj))) (by
       intro A hA B hB
       obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hA
       obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hB
@@ -178,7 +166,7 @@ theorem i28_14_symAut_common_point (hm : 5 ≤ m)
       by_cases hjk : j = k
       · subst hjk
         have : 0 < (f j).card := by
-          rw [Equiv.Perm.card_support_eq_two.2 (hsw j hj')]; omega
+          rw [Equiv.Perm.card_supportFinset_eq_two.2 (hsw j hj')]; omega
         simpa using Finset.card_pos.1 this
       · exact Finset.not_disjoint_iff_nonempty_inter.1
           (i28_14_symAut_inter α hj'.symm hk'.symm hjk)) (by omega)
@@ -186,7 +174,7 @@ theorem i28_14_symAut_common_point (hm : 5 ≤ m)
 
 theorem i28_14_symAut_point_injective (hm : 5 ≤ m)
     (hα : ∀ i j : Fin m, i ≠ j → ∃ a b : Fin m, a ≠ b ∧ α (swap i j) = swap a b)
-    (π : Fin m → Fin m) (hπ : ∀ i j, j ≠ i → π i ∈ (α (swap i j)).support) :
+    (π : Fin m → Fin m) (hπ : ∀ i j, j ≠ i → π i ∈ (α (swap i j)).supportFinset) :
     Function.Injective π := by
   intro i j hij
   by_contra hne
@@ -212,7 +200,7 @@ theorem i28_14_symAut_point_injective (hm : 5 ≤ m)
     exact hk1 this
   have hdisj : Commute (swap i k) (swap j l) := by
     apply i28_14_symAut_commute_of_disjoint
-    rw [support_swap hk1.symm, support_swap hl2.symm, Finset.disjoint_left]
+    rw [supportFinset_swap hk1.symm, supportFinset_swap hl2.symm, Finset.disjoint_left]
     intro x hx hx'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hx'
     rcases hx with h | h <;> rcases hx' with h' | h' <;> grind
@@ -236,11 +224,11 @@ theorem perm_aut_preserving_swaps_inner {m : ℕ} (hm : 5 ≤ m) (α : MulAut (E
   have hswap : ∀ i j : Fin m, i ≠ j → α (swap i j) = swap (σ i) (σ j) := by
     intro i j hij
     obtain ⟨a, b, hab, h⟩ := hα i j hij
-    have h1 : π i ∈ (swap a b).support := h ▸ hπ i j hij.symm
-    have h2 : π j ∈ (swap a b).support := by
+    have h1 : π i ∈ (swap a b).supportFinset := h ▸ hπ i j hij.symm
+    have h2 : π j ∈ (swap a b).supportFinset := by
       rw [← h, swap_comm]
       exact hπ j i hij
-    rw [support_swap hab] at h1 h2
+    rw [supportFinset_swap hab] at h1 h2
     simp only [Finset.mem_insert, Finset.mem_singleton] at h1 h2
     have hne : π i ≠ π j := fun e => hij (hinj e)
     rw [h, hσ, hσ]

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.ThMultiplierConfig2
 public import CFSG.GroupTheory.GLnTwoSplitting.NoPerfectCover
 public import CFSG.Sporadic.Recognition.ThMultiplierOdd
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
@@ -69,7 +70,7 @@ theorem actV_ker : X.actV.ker = X.CV.subgroupOf X.Hsub := by
 
 theorem card_GLV : Nat.card ((Fin 5 → ZMod 2) ≃ₗ[ZMod 2] (Fin 5 → ZMod 2)) = 9999360 := by
   have hE : Module.finrank (ZMod 2) (Fin 5 → ZMod 2) = 5 := Module.finrank_fin_fun _
-  rw [card_linearEquiv_eq hE, Matrix.card_GL_field]
+  rw [card_linearEquiv hE, Matrix.card_GL_field]
   simp [Fin.prod_univ_five, ZMod.card]
 
 theorem card_Hsub_eq : Nat.card X.Hsub = 9999360 * Nat.card X.CV := by

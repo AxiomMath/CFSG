@@ -48,7 +48,7 @@ theorem exists_X {T Y W : Subgroup G} (hT2 : IsPGroup 2 T) (hTidx : ¬ 2 ∣ T.i
     obtain ⟨ℓ, hℓ, e⟩ := hρY γ
     exact ⟨_, e⟩
   have hTZ : T ≤ Subgroup.centralizer (Z : Set G) :=
-    CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+    A5.T_le_centralizer_omegaOneCenter T
   have hcz : ∀ t ∈ T, t * z₀ * t⁻¹ = z₀ := fun t ht => by
     have := Subgroup.mem_centralizer_iff.mp (hTZ ht) z₀ hz₀Z
     rw [← this]
@@ -92,7 +92,7 @@ theorem exists_X {T Y W : Subgroup G} (hT2 : IsPGroup 2 T) (hTidx : ¬ 2 ∣ T.i
   have hoddP : ∀ x ∈ P, Odd (orderOf x) → x ∈ Y ⊓ Subgroup.centralizer (Z : Set G) := by
     intro x hx ho
     obtain ⟨hxLT, hxp⟩ := (mem_pre₀ ρ).mp hx
-    have hxY : x ∈ Y := One3323.mem_of_odd hT2 hTY hxLT ho
+    have hxY : x ∈ Y := mem_of_odd_of_mem_sup_ch615 hT2 hTY hxLT ho
     exact ⟨hxY, hZ' x hxY hxp⟩
   have hXYZ : X ≤ Y ⊓ Subgroup.centralizer (Z : Set G) := by
     rw [hX, oTwoUpper, Subgroup.closure_le]

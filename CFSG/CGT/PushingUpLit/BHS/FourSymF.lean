@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourSymA
 public import CFSG.CGT.PushingUpLit.BHS.FourSymE
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -76,7 +79,7 @@ theorem SymCore.exists_transv_swap (d : SymCore D E m) (h : Hyp41 E D)
     have h3 := congrArg (fun f : Equiv.Perm (Fin m) => f a) hθ
     simp at h3
     exact hab h3
-  rcases eq_one_or_of_mem_zpowers hx't.sq hxx' with h1 | h1
+  rcases mem_zpowers_involution hx't.sq hxx' with h1 | h1
   · exact absurd h1 hx1
   · rw [h1]
     exact ⟨u, hx't, hBx' ▸ hBD⟩

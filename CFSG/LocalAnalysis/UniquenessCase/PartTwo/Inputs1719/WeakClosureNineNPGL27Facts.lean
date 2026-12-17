@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNPGL27Model
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNPGL27Abs
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -217,7 +218,7 @@ theorem IsF7Model.table (hφ : IsF7Model φ Tb) (hTb : IsSylowIn 2 Tb ⊤) (A : 
     obtain ⟨k, hk, v, hv, hne⟩ := row_wit i
     obtain ⟨k', rfl⟩ := hφ.surj k (row_K_sub i _ hk)
     obtain ⟨v', rfl⟩ := hφ.surj v (row_K_sub i _ (row_V_sub i _ hv))
-    have hkN : k' ∈ normalizer (R : Set X) := hJ (mem_sup_left hk)
+    have hkN : k' ∈ normalizer (R : Set X) := hJ (Subgroup.mem_sup_left hk)
     have hc : k' * v' * k'⁻¹ ∈ R := (mem_normalizer_iff.1 hkN v').1 (hVR hv)
     have hcT : k' * v' * k'⁻¹ ∈ Tb := (hRS hc).2
     apply hne _ ((hφ.memT _).1 hcT)

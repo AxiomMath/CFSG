@@ -18,7 +18,7 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma s16c1_conjSubgroup_coe_mul (A B U : Subgroup G) (k : G)
+public lemma s16c1_conjSubgroup_coe_mul (A B U : Subgroup G) (k : G)
     (h : (A : Set G) = (B : Set G) * (U : Set G)) :
     (conjSubgroup A k : Set G) = (conjSubgroup B k : Set G) * (conjSubgroup U k : Set G) := by
   change (A.map (MulAut.conj k⁻¹).toMonoidHom : Set G) =
@@ -35,13 +35,6 @@ omit [Finite G] in
 private lemma s16c1_sup_conj (A B : Subgroup G) (k : G) (hA : conjSubgroup A k = A) :
     A ⊔ conjSubgroup B k = conjSubgroup (A ⊔ B) k := by
   rw [← s16c1_conjSubgroup_sup A B k, hA]
-
-omit [Finite G] in
-private lemma s16c1_conjSubgroup_injective (k : G) :
-    Function.Injective fun A : Subgroup G => conjSubgroup A k := by
-  intro A B h
-  have := congrArg (fun X : Subgroup G => conjSubgroup X k⁻¹) h
-  simpa only [conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] using this
 
 omit [Finite G] in
 theorem s16c1_normal_conj {L K : Subgroup G} (h : (K.subgroupOf L).Normal) (k : G) :
@@ -135,7 +128,7 @@ theorem s16c1_inCalO_mul {n : ℕ} {M V₀ V : Subgroup G} {g k : G} (hk : k ∈
     have h : V₀ ⊓ conjSubgroup M (g * k) = conjSubgroup (V₀ ⊓ conjSubgroup M g) k := by
       rw [← conjSubgroup_conjSubgroup M g k]
       simp only [E3.conjSubgroup_inf, hV₀k]
-    exact hF3 hne (conjSubgroup_eq_bot_iff.mp (by rw [← h]; exact hbot))
+    exact hF3 hne (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp (by rw [← h]; exact hbot))
   · rw [← conjSubgroup_conjSubgroup M g k, ← hVk]
     exact fun hle => hD1 ((E3.conjSubgroup_le_conjSubgroup_iff k).mp hle)
   · rw [← conjSubgroup_conjSubgroup V g k, ← hMk, E3.mQuot_conjSubgroup]
@@ -144,7 +137,7 @@ theorem s16c1_inCalO_mul {n : ℕ} {M V₀ V : Subgroup G} {g k : G} (hk : k ∈
     have h : conjSubgroup V₀ (g * k) ⊓ M = conjSubgroup (conjSubgroup V₀ g ⊓ M) k := by
       rw [← conjSubgroup_conjSubgroup V₀ g k]
       simp only [E3.conjSubgroup_inf, hMk]
-    exact hD3 hne (conjSubgroup_eq_bot_iff.mp (by rw [← h]; exact hbot))
+    exact hD3 hne (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.mp (by rw [← h]; exact hbot))
 
 theorem s16c1_inCalOStar_mul {n : ℕ} {M V₀ V : Subgroup G} {g k : G} (hk : k ∈ M)
     (hkV : k ∈ normalizer (V : Set G)) (hkV₀ : k ∈ normalizer (V₀ : Set G))

@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
 import CFSG.GroupTheory.QuotientCoreFacts
 import CFSG.LocalAnalysis.AGLEmbedding.ParabolicTwoTransport
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -57,12 +58,12 @@ private theorem barMDHom_ker {N H : Subgroup G} (hDH : t.Dn N ≤ H) :
         (Subgroup.inclusion hDH d)) = 1 := congrArg Subtype.val h
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 : (d : G) ∈ CFSG.Open.pCoreOf 2 H :=
-      (CFSG.mem_openPCoreOf_iff (⟨(d : G), hDH d.2⟩ : ↥H)).mpr h1
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨(d : G), hDH d.2⟩ : ↥H)).mpr h1
     exact Subgroup.mem_subgroupOf.mpr ⟨d.2, h2⟩
   · intro hd
     have h2 : (d : G) ∈ CFSG.Open.pCoreOf 2 H := (Subgroup.mem_subgroupOf.mp hd).2
     have h1 : (⟨(d : G), hDH d.2⟩ : ↥H) ∈ CFSG.pCore 2 ↥H :=
-      (CFSG.mem_openPCoreOf_iff (⟨(d : G), hDH d.2⟩ : ↥H)).mp h2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨(d : G), hDH d.2⟩ : ↥H)).mp h2
     apply Subtype.ext
     change (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) (Subgroup.inclusion hDH d) = 1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]

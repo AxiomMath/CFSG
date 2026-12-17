@@ -98,7 +98,7 @@ theorem normalizes_sup_of_conj_mem {Y₁ Y₆ : Subgroup G} (hne : Y₁ ≠ Y₆
       Y₁.map (MulAut.conj t).toMonoidHom = Y₆)
     (hswap : ¬ S ≤ Subgroup.normalizer (Y₁ : Set G)) :
     S ≤ Subgroup.normalizer ((Y₁ ⊔ Y₆ : Subgroup G) : Set G) := by
-  obtain ⟨t', ht'S, ht'⟩ := IsConcreteLE.not_le_iff_exists.mp hswap
+  obtain ⟨t', ht'S, ht'⟩ := not_le_iff_exists_mem_notMem.mp hswap
   have ht'6 : Y₁.map (MulAut.conj t').toMonoidHom = Y₆ := by
     rcases hperm t' ht'S with h | h
     · exact absurd (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h) ht'
@@ -198,7 +198,7 @@ theorem threeD_of_pull_nine {G : Type} [Group G] [Finite G] {L S : Subgroup G} {
     rw [← hSι] at h1
     exact (E2P.mem_normalizer_map_iff_of_injective hι).mp h1
   have hswap' : ∃ t ∈ S, t ∉ Subgroup.normalizer ((pullG e Y₁ : Subgroup G) : Set G) :=
-    IsConcreteLE.not_le_iff_exists.mp hswap
+    not_le_iff_exists_mem_notMem.mp hswap
   have hrE : ∀ i, ∀ a b : Fin 3,
       ((ι x₁) ^ (a : ℕ) * (ι x₆) ^ (b : ℕ))⁻¹ * ι (r i) * ((ι x₁) ^ (a : ℕ) * (ι x₆) ^ (b : ℕ)) ∈
         S ⊓ L := fun i a b => by

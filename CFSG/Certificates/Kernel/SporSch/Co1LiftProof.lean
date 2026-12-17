@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Spor.DistinctSound
 public import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.Spor.PackFld
 public import Certificates.Data.Kernel.SporSch.Co1Lift
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -13,42 +14,21 @@ namespace CFSG.KS.SporSch.Lift
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.M24 CFSG.KS.Co2Shape CFSG.KS.Mathieu
 open CFSG.Sporadic.Co1Schreier.Native CFSG.KS.Raw
 
-theorem lenN_eq_length : ∀ l : List Nat, lenN l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenN_eq_length l)
-
-theorem unpack_get_l {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem blt_dec_l (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem nIf_dec_l (c : Prop) [Decidable c] (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (decide c) = if c then t else e := by
-  by_cases h : c <;> simp [h]
-
-theorem strictB_l (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIf_l (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem repK_lt (PR m : Nat) : repK PR m < 2 ^ 24 := PackFld.pg_lt 24 PR m
 
 theorem clsValS_eq {PR z m : Nat} (hm : m < 4600) :
     clsValS (unpack 2300 24 PR) z m = valK PR z m := by
   unfold clsValS valK
-  rw [blt_dec_l, nIf_dec_l]
+  rw [blt_eq_decide, nIf_dec_l]
   by_cases h : m < 2300
-  · rw [ite_eq_left h, ite_eq_left h, unpack_get_l h]
+  · rw [ite_eq_left h, ite_eq_left h, unpack_getT h]
     rfl
-  · rw [ite_eq_right h, ite_eq_right h, unpack_get_l (by omega)]
+  · rw [ite_eq_right h, ite_eq_right h, unpack_getT (by omega)]
     rfl
 
 theorem valK_lt {PR z : Nat} (hz : z < 2 ^ 24) (m : Nat) : valK PR z m < 2 ^ 24 := by
   unfold valK
-  rw [blt_dec_l, nIf_dec_l]
+  rw [blt_eq_decide, nIf_dec_l]
   split
   · exact repK_lt PR m
   · exact Nat.xor_lt_two_pow hz (repK_lt PR _)
@@ -58,7 +38,7 @@ theorem incV_spec {PR z : Nat} : ∀ (l : List Nat) (p : Nat), incV PR z l p = t
   | [], _, _ => ⟨by simp, List.Pairwise.nil⟩
   | m :: l, p, h => by
     change strictB (valK PR z m) (fun v => bAnd(Nat.ble p v, incV PR z l (Nat.succ v))) = true at h
-    rw [strictB_l] at h
+    rw [CFSG.KS.Raw.strictB_eq] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     have hp := Nat.le_of_ble_eq_true h1
     obtain ⟨ih1, ih2⟩ := incV_spec l _ h2
@@ -89,7 +69,7 @@ theorem liftK_proved {PR Q0 Q1 PH0 PH1 z : Nat} {Ms : List Nat}
   obtain ⟨hd, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hi, hs⟩ := (bAnd_iff _ _).1 h
   have hz' : z < 2 ^ 24 := Nat.blt_eq.mp hz
-  have hlen : Ms.length = 4600 := by rw [← lenN_eq_length]; exact Nat.eq_of_beq_eq_true hl
+  have hlen : Ms.length = 4600 := by rw [← MOC.lenN_eq']; exact Nat.eq_of_beq_eq_true hl
   obtain ⟨hnd, hlt⟩ := distinctL_sound hd
   obtain ⟨-, hinc⟩ := incV_spec Ms 0 hi
   have hperm : Ms.Perm (List.range 4600) :=
@@ -118,16 +98,16 @@ theorem liftK_proved {PR Q0 Q1 PH0 PH1 z : Nat} {Ms : List Nat}
           (unpack 2300 12 Q)[j]! = true := by
       intro H Q hk
       unfold sideK at hk
-      rw [strictB_l, strictB_l] at hk
+      rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at hk
       obtain ⟨k1, k2⟩ := (bAnd_iff _ _).1 hk
       have hk1 : pg 12 4095 Q j < 2300 := Nat.blt_eq.mp k1
-      have eQ : (unpack 2300 12 Q)[j]! = pg 12 4095 Q j := unpack_get_l hj
-      rw [unpack_get_l (w := 24) hj, CFSG.KS.SporSch.M24.ActL.act_unpack, eQ]
+      have eQ : (unpack 2300 12 Q)[j]! = pg 12 4095 Q j := unpack_getT hj
+      rw [unpack_getT (w := 24) hj, CFSG.KS.SporSch.M24.ActL.act_unpack, eQ]
       unfold inClsS
       rw [clsValS_eq (by omega), clsValS_eq (by omega)]
       change (actK H (repK PR j) == valK PR z (pg 12 4095 Q j) ||
         actK H (repK PR j) == valK PR z (pg 12 4095 Q j + 2300)) = true
-      rw [bIf_l] at k2
+      rw [ON.bIfE] at k2
       split at k2
       · rename_i e
         rw [Nat.beq_eq] at e

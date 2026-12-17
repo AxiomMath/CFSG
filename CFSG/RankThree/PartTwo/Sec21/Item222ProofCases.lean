@@ -10,6 +10,10 @@ import CFSG.Models.PGLSimple
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -55,9 +59,9 @@ theorem not_mem_of_isSimpleGroup {L : Subgroup G} [IsSimpleGroup L]
 theorem card_center_SL3 {n : ℕ} (hn : 0 < n) (he : Even n) :
     Nat.card (Subgroup.center (SL3 n)) = 3 := by
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 3)).toEquiv,
-    Fintype.card_fin, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd,
+    Fintype.card_fin, natCard_rootsOfUnity_eq_gcd,
     GaloisField.card 2 n hn.ne']
-  exact Nat.gcd_eq_right (three_dvd_two_pow_sub_one he)
+  exact Nat.gcd_eq_right (three_dvd_two_pow_sub_one_of_even he)
 
 theorem inSubgroup_theta_eq_bot_of_mulEquiv_SL3 [Finite G] {L : Subgroup G} {n : ℕ} (hn : 0 < n)
     (he : Even n) (e : L ≃* SL3 n) : inSubgroup (aschbacherSolvableCore 3) L = ⊥ := by
@@ -97,7 +101,7 @@ theorem inSubgroup_theta_eq_bot_of_mulEquiv_SL3 [Finite G] {L : Subgroup G} {n :
         Group.isSolvable_of_surjective (f := (Subgroup.topEquiv :
           (⊤ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (GaloisField 2 n))) ≃*
             _).toMonoidHom) (MulEquiv.surjective _)
-      have := subsingleton_of_isPerfect_of_isSolvable hperf hs
+      have := ComponentClassification.HarrisLit.L35.subsingleton_of_isPerfect_of_isSolvable hperf hs
       exact not_subsingleton _ this
   have hdvd : Nat.card T' ∣ 3 :=
     calc Nat.card T' ∣ Nat.card (Subgroup.center (SL3 n)) := Subgroup.card_dvd_of_le hcen
@@ -115,17 +119,12 @@ theorem nonempty_lBar_mulEquiv_SL3 [Finite G] {L : Subgroup G} {n : ℕ} (hn : 0
     (he : Even n) (e : L ≃* SL3 n) : Nonempty (lBar L ≃* SL3 n) :=
   ⟨(mulEquiv_lBar_of_theta_eq_bot (inSubgroup_theta_eq_bot_of_mulEquiv_SL3 hn he e)).symm.trans e⟩
 
-theorem padicValNat_card_projSU_four {n : ℕ} (hn : 1 ≤ n) :
-    padicValNat 2 (Nat.card (projSU 4 2 n)) = n * 6 := by
-  rw [card_projSU le_rfl hn, ordTwistedA_three_eq hn,
-    padicValNat_pow_two_pow_mul_odd (odd_ordTwistedA_three_part hn)]
-
 theorem false_of_mulEquiv_projSU_four_of_J3 {X : Type*} [Group X]
     {n : ℕ} (hn : 1 ≤ n) (e₁ : X ≃* projSU 4 2 n) (e₂ : X ≃* NativeSporadic.J3) : False := by
   have h := (Nat.card_congr e₁.toEquiv).symm.trans (Nat.card_congr e₂.toEquiv)
   rw [CFSG.Sporadic.J3.card_J3, show (50232960 : ℕ) = 2 ^ 7 * 392445 by norm_num] at h
   have hv := congrArg (padicValNat 2) h
-  rw [padicValNat_card_projSU_four hn, padicValNat_two_pow_mul_odd (by decide)] at hv
+  rw [Item218Proof.padicValNat_card_projSU_four hn, padicValNat_two_pow_mul_odd (by decide)] at hv
   omega
 
 theorem false_of_projSU_four_of_PSp_three {X : Type} [Group X] {n : ℕ} (hn : 1 ≤ n)
@@ -134,7 +133,7 @@ theorem false_of_projSU_four_of_PSp_three {X : Type} [Group X] {n : ℕ} (hn : 1
     ((CFSG.Timmesfeld.card_statedClassicalModel_two hX).2.2.1 rfl)
   rw [show CFSG.Open.ordBC 3 (2 ^ 1) = 2 ^ 9 * 2835 by decide] at h
   have hv := congrArg (padicValNat 2) h
-  rw [padicValNat_card_projSU_four hn, padicValNat_two_pow_mul_odd (by decide)] at hv
+  rw [Item218Proof.padicValNat_card_projSU_four hn, padicValNat_two_pow_mul_odd (by decide)] at hv
   omega
 
 theorem not_isTripleCover_of_isSimpleGroup {X Y : Type*} [Group X] [Group Y] [IsSimpleGroup X]

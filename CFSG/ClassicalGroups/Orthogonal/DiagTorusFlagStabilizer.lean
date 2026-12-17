@@ -22,7 +22,7 @@ theorem minusDiagGen_mem_statedOmega_fin (t : Fˣ) (j : Fin (m - 1))
     MulEquiv.coe_toMonoidHom]
   set d : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → Fˣ := minusDiagHom m F (Pi.mulSingle j t)
     with hddef
-  have hdiag : diagGLMinusHom m F (Pi.mulSingle j t) = TauCeti.diagGL d := rfl
+  have hdiag : diagGLMinusHom m F (Pi.mulSingle j t) = Matrix.GeneralLinearGroup.diagonal d := rfl
   rw [hdiag]
   have horth : ∀ k, k ≠ Sum.inl j → k ≠ Sum.inr (Sum.inl j) →
       polar (quadMinus m F b c) (Pi.single (Sum.inl j) 1) (Pi.single k 1) = 0 ∧

@@ -8,6 +8,9 @@ public import CFSG.Certificates.Kernel.Yosh26900Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshExt
 public import CFSG.Monster.B.Mathieu.Order
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -33,12 +36,6 @@ theorem code_extHom (σ : Equiv.Perm (Fin 12)) : code (Yosh.extHom σ) = ofFn 14
 
 theorem code_tauP : code Yosh.tauP = P.swap 14 12 13 :=
   (code_swap (⟨12, by omega⟩ : Fin 14) ⟨13, by omega⟩).symm
-
-theorem tp_tbl14 (σ : Equiv.Perm (Fin 12)) : tp 14 (Yosh.tbl14 σ) = Yosh.extHom σ :=
-  CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep (co2Rep_natArr_iff.2 (Yosh.rep_tbl14 σ))
-
-theorem tp_tauT : tp 14 Yosh.tauT = Yosh.tauP :=
-  CFSG.Monster.B.Mathieu.permOfArr_eq_of_rep (co2Rep_natArr_iff.2 Yosh.rep_tauT)
 
 theorem g_e : P.swap 14 12 13 = eC := Nat.eq_of_beq_eq_true (by quickRfl)
 
@@ -148,7 +145,7 @@ theorem wordP_spec : ∀ m, (∀ i < m, GW i < 5) → wordP m ∈ yK ∧ code (w
     rw [← code_mul hn14, h2, code_ygP _ hl]
 
 theorem hGW : ∀ i < 4, GW i < 5 := fun i hi =>
-  P.blt_iff.1 ((P.allN_iff _ _).1 (P.andB_iff.1 y_gw).2 i hi)
+  blt_eq_true.1 ((P.allN_iff _ _).1 (P.andB_iff.1 y_gw).2 i hi)
 
 @[expose] noncomputable def gK : ↥yK := ⟨wordP 4, (wordP_spec 4 hGW).1⟩
 
@@ -299,7 +296,7 @@ theorem ti_parts : ∀ j < 128, TI j < 384 ∧ KE (TI j) = TE j := by
   have h := (P.allN_iff _ _).1 t_ti j hj
   unfold tiAt at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
-  exact ⟨P.blt_iff.1 h1, Nat.eq_of_beq_eq_true h2⟩
+  exact ⟨blt_eq_true.1 h1, Nat.eq_of_beq_eq_true h2⟩
 
 noncomputable def tE (j : ℕ) : ↥yK := xK (TI j)
 
@@ -337,7 +334,7 @@ theorem misc_parts : (SC 11 < 384 ∧ KE (SC 11) = mul 14 eC u1C) ∧ (SC 12 < 1
     ord8 gC = true ∧ SC 14 < 128 ∧ pow 14 (TE (SC 14)) 4 ≠ one 14 := by
   have h := y_misc
   unfold miscB at h
-  simp only [P.andB_iff, P.notB_iff, P.blt_iff, P.beq_iff] at h
+  simp only [P.andB_iff, P.notB_iff, blt_eq_true, beq_eq_true] at h
   obtain ⟨-, ⟨h11, h11e⟩, ⟨h12, h12e⟩, ⟨h13, h13e⟩, hg, -, h14, h14e⟩ := h
   exact ⟨⟨h11, h11e⟩, ⟨h12, h12e⟩, ⟨h13, h13e⟩, hg, h14, h14e⟩
 
@@ -360,7 +357,7 @@ theorem htK : ∀ k < 384, Clos.treeAt (mul 14) (one 14) SC 8 KE KP k = true :=
   (P.allN_iff _ _).1 y_tree
 
 theorem hlK : ∀ k < 384, Nat.shiftRight (KP k) 24 < 3 := fun k hk =>
-  P.blt_iff.1 ((P.allN_iff _ _).1 y_lt3 k hk)
+  blt_eq_true.1 ((P.allN_iff _ _).1 y_lt3 k hk)
 
 theorem hcl : ∀ j < 384, clsAt KE KP CL SV (SC 0) (SC 1) ecC (SC 2) j = true := by
   intro j hj
@@ -406,7 +403,7 @@ theorem bool01 (b : Bool) {p : Prop} [Decidable p] (h : b = true ↔ p) :
   · rw [ite_eq_left (h.1 rfl)]
 
 theorem epsK_eq (x : ℕ) : epsK x = if img x 12 = 13 then 1 else 0 :=
-  bool01 _ P.beq_iff
+  bool01 _ beq_eq_true
 
 theorem img_code_lt (y : Equiv.Perm (Fin 14)) {i : ℕ} (hi : i < 14) : img (code y) i = yv y i := by
   rw [img_code' hn14 y hi]
@@ -431,7 +428,7 @@ theorem invs_eq (n x : ℕ) : invs n x = ∑ j ∈ range n, ∑ i ∈ range j,
 theorem lamK_eq (x : ℕ) : lamK x = ∑ j ∈ range 4, ∑ i ∈ range j, if img x j < img x i then 1 else 0 := by
   change invs 4 x = _
   rw [invs_eq]
-  exact sum_congr rfl fun j _ => sum_congr rfl fun i _ => bool01 _ P.blt_iff
+  exact sum_congr rfl fun j _ => sum_congr rfl fun i _ => bool01 _ blt_eq_true
 
 theorem lamK_code (y : Equiv.Perm (Fin 14)) : lamK (code y) = lamY y := by
   rw [lamK_eq]
@@ -457,7 +454,7 @@ theorem swap_type (ψ : MulAut ↥yK) {s : ℕ}
   rw [uK_eq hu]
   have hiu := misc_parts.1.1
   unfold badB at hb
-  rw [P.letB_eq, ← code_xK hiu, hv _ hiu] at hb
+  rw [E6Std.letB_eq', ← code_xK hiu, hv _ hiu] at hb
   have hT : ∀ j < 128, TE j = code (tE j : Equiv.Perm (Fin 14)) := fun j hj => (code_tE hj).symm
   have hZ : ∀ j < 128, PSs s (TI j) = code (ψ (tE j) : Equiv.Perm (Fin 14)) := fun j hj =>
     hv _ (ti_parts j hj).1

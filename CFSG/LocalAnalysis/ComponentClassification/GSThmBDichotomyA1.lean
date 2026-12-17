@@ -90,7 +90,7 @@ theorem original_maximal_triple_critical_standard_dichotomy_of_inputs
     · exact h2
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     let e : J ⧸ oddCore J ≃* J ⧸ pPrimeCore 2 J :=
-      QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two J)
+      QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two J)
     have hq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
       CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hJa)
         (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hJ)

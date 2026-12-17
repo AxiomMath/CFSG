@@ -4,8 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_8
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
-import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_9
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -28,30 +28,6 @@ universe u
 
 /-! ## (13.3) -/
 
-
-private theorem theorem_13_3_isMulCommutative_sup_of_le_centralizer
-    {G : Type u} [Group G]
-    {A Y : Subgroup G}
-    (hAcomm : IsMulCommutative A)
-    (hYcomm : IsMulCommutative Y)
-    (hYleCentA : Y ≤ Subgroup.centralizer (A : Set G)) :
-    IsMulCommutative (A ⊔ Y : Subgroup G) := by
-  rw [Subgroup.sup_eq_closure]
-  have hcomm : IsMulCommutative
-      (Subgroup.closure ((A : Set G) ∪ (Y : Set G))) :=
-    Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rcases hx with hxA | hxY
-      · rcases hy with hyA | hyY
-        · exact setLike_mul_comm
-            (s := A) hxA hyA
-        · exact Subgroup.mem_centralizer_iff.mp (hYleCentA hyY) x hxA
-      · rcases hy with hyA | hyY
-        · exact
-            (Subgroup.mem_centralizer_iff.mp (hYleCentA hxY) y hyA).symm
-        · exact setLike_mul_comm
-            (s := Y) hxY hyY)
-  exact ⟨⟨hcomm.is_comm.comm⟩⟩
 
 private theorem hypothesis_13_1_muSum_characterData_of_sourceData
     {G : Type u}
@@ -151,7 +127,7 @@ private theorem hypothesis_13_1_muSum_characterData_of_sourceData
       exact hx
     exact hx'.2
   have hPCcomm : IsMulCommutative (P ⊔ C : Subgroup G) :=
-    theorem_13_3_isMulCommutative_sup_of_le_centralizer
+    xi91_isMulCommutative_sup_of_le_centralizer
       hPcomm hCcomm hCleCentP
   let : IsMulCommutative (P ⊔ C : Subgroup G) := hPCcomm
   let : IsMulCommutative ((P ⊔ C).subgroupOf Smax) :=
@@ -170,7 +146,7 @@ private theorem hypothesis_13_1_muSum_characterData_of_sourceData
       ((P ⊔ C).subgroupOf Smax) θ
       (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hindex : ((P ⊔ C).subgroupOf Smax).index = q * u := by
-    rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+    rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
         Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
         p q u v c d hsourceOrig with hcaseA | hcaseB
     · rcases hcaseA with ⟨hBarU, _a, hcaseAcore⟩
@@ -262,8 +238,8 @@ private theorem theorem_13_3_fittingSupportedFourSixData_of_typeP
     have hxDerG : (x : G) ∈ ambientDerivedSubgroup Smax := hPleAmbient hxP
     have hxDerSub : x ∈ (ambientDerivedSubgroup Smax).subgroupOf Smax := by
       simpa [Subgroup.mem_subgroupOf] using hxDerG
-    simpa [section12_ambientDerivedSubgroup_subgroupOf_eq
-      (G := G) (E := Smax)] using hxDerSub
+    simpa [section15_ambientDerived_subgroupOf_eq
+      (G := G) (M := Smax)] using hxDerSub
   have h46P :
       Section4Scratch.hypothesis_4_6_statement
         (derivedSubgroup Smax)
@@ -350,8 +326,8 @@ private theorem theorem_13_3_inducedFromNonkernelFamily_of_sourceData
       ((P ⊔ U).subgroupOf Smax) (P.subgroupOf Smax) Sfam := by
     intro X hX
     exact (hSfam.2.2 X).mp hX
-  simpa only [← section12_ambientDerivedSubgroup_subgroupOf_eq
-    (G := G) (E := Smax), hDerEq] using hBase
+  simpa only [← section15_ambientDerived_subgroupOf_eq
+    (G := G) (M := Smax), hDerEq] using hBase
 
 private theorem theorem_13_3_irreducibleBranch_for_coherentExtension
     {G : Type u}
@@ -598,7 +574,7 @@ private theorem theorem_13_3_irreducibleBranch_for_coherentExtension
           Section1.conjugateCharacter
               (Section10.muColumn μsel (col k)) =
             Section10.muColumn μsel (col j) := by
-        rw [← hconjJK, Section12.conjugateCharacter_involutive]
+        rw [← hconjJK, Section6.theorem_6_6_conjugateCharacter_involutive]
       rcases hSelectedAlt (col k) (hcol_ne k hk0 hk)
           (hColumnMem k hk0 hk) (col j) hconjKJ with hposK | hnegK
       · have hposKNat :
@@ -899,7 +875,7 @@ private theorem theorem_13_3_allReducible_exists_positiveExtension
           exact congrArg (fun x : I × J => x.2) hEq
       have hne : sourceEntry z ≠ sourceEntry w :=
         h43b.2.2.2.1 (z.1, z.2.1) (w.1, w.2.1) hpair
-      simp [hzw, sourceEntry, Section10.scalarProduct_irreducible_ne
+      simp [hzw, sourceEntry, Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne
         (h43b.2.2.1 z.1 z.2.1) (h43b.2.2.1 w.1 w.2.1) hne]
   have hSourceEntryLI : LinearIndependent ℂ sourceEntry := by
     rw [Fintype.linearIndependent_iff]
@@ -1060,7 +1036,7 @@ private theorem theorem_13_3_allReducible_exists_positiveExtension
     · intro phi hphi
       rcases hphi with ⟨a, rfl⟩
       rw [Section5.map_evalCoeff]
-      exact Section5.isVirtualCharacter_evalCoeff_pf59
+      exact Section5.isVirtualCharacter_evalCoeff_pf56
         (fun X : Sfam => τ1 (X : Section1.ClassFunction Smax))
         hBasisVirt a
   refine ⟨τ1, hExt, ?_⟩
@@ -1228,25 +1204,6 @@ private theorem theorem_13_3_kernelInducedFamily_bot_of_sourceData
     rw [hmem χ]
     exact ⟨θ, hθirr, hθnotker, hχeq⟩
 
-private theorem theorem_13_3_kernelInducedSubfamily_of_le
-    {G : Type u} [Group G] [Finite G]
-    {Smax P Y : Subgroup G}
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (hSbot : Section9.kernelInducedFamily Smax
-      (ambientDerivedSubgroup Smax) P (⊥ : Subgroup G) Sfam)
-    (hYle : Y ≤ ambientDerivedSubgroup Smax) :
-    ∃ SY : Finset (Section1.ClassFunction Smax),
-      SY ⊆ Sfam ∧
-        Section9.kernelInducedFamily Smax (ambientDerivedSubgroup Smax) P Y SY := by
-  classical
-  let SY := Section9.kernelInducedSubfamily_sec9 Smax
-    (ambientDerivedSubgroup Smax) P Y Sfam
-  refine ⟨SY, Section9.kernelInducedSubfamily_subset_sec9
-    Smax (ambientDerivedSubgroup Smax) P Y Sfam, ?_⟩
-  exact Section9.kernelInducedFamily_subfamily_of_le_sec9
-    Smax (ambientDerivedSubgroup Smax) P (⊥ : Subgroup G) Y Sfam
-    hYle bot_le hSbot
-
 private theorem theorem_13_3_case_9_7_a_theorem_13_10_source
     {G : Type u}
     [Group G]
@@ -1286,7 +1243,7 @@ private theorem theorem_13_3_case_9_7_a_theorem_13_10_source
       rw [← hC]
       exact hx
     exact hx'.1
-  rcases theorem_13_3_kernelInducedSubfamily_of_le Sfam hSbot
+  rcases hypothesis_13_1_kernelInducedSubfamily_of_le Sfam hSbot
       (Y := (⊥ : Subgroup G) ⊔ C) (by simpa using hCleDer) with
     ⟨SC, hSCsub, hSC⟩
   let Uprime : Subgroup G := (_root_.commutator U).map U.subtype
@@ -1294,7 +1251,7 @@ private theorem theorem_13_3_case_9_7_a_theorem_13_10_source
     apply sup_le bot_le
     rintro x ⟨y, _hy, rfl⟩
     exact hUleDer y.property
-  rcases theorem_13_3_kernelInducedSubfamily_of_le Sfam hSbot
+  rcases hypothesis_13_1_kernelInducedSubfamily_of_le Sfam hSbot
       (Y := (⊥ : Subgroup G) ⊔ Uprime) hUprimeLeDer with
     ⟨SU, _hSUsub, hSU⟩
   rcases _hcaseA with ⟨hBarU, a, hcaseAcore⟩
@@ -1352,7 +1309,7 @@ private theorem theorem_13_3_case_9_7_b_no_theorem_13_10_tail_source
       rw [← hC]
       exact hx
     exact hx'.1
-  rcases theorem_13_3_kernelInducedSubfamily_of_le Sfam hSbot
+  rcases hypothesis_13_1_kernelInducedSubfamily_of_le Sfam hSbot
       (Y := (⊥ : Subgroup G) ⊔ C) (by simpa using hCleDer) with
     ⟨SC, _hSCsub, hSC⟩
   let Cprime : Subgroup G := (_root_.commutator C).map C.subtype
@@ -1360,7 +1317,7 @@ private theorem theorem_13_3_case_9_7_b_no_theorem_13_10_tail_source
     apply sup_le bot_le
     rintro x ⟨y, _hy, rfl⟩
     exact hCleDer y.property
-  rcases theorem_13_3_kernelInducedSubfamily_of_le Sfam hSbot
+  rcases hypothesis_13_1_kernelInducedSubfamily_of_le Sfam hSbot
       (Y := (⊥ : Subgroup G) ⊔ Cprime) hCprimeLeDer with
     ⟨SCprime, hSCprimeSub, hSCprime⟩
   have hcaseB9 :
@@ -1400,7 +1357,7 @@ private theorem theorem_13_3_no_theorem_13_10_case_b_source
       C = ⊥ ∧ case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u ∧
         u = (p ^ q - 1) / (p - 1) := by
   intro hnot10
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d _hsource with hcaseA | hcaseB
   · exact False.elim

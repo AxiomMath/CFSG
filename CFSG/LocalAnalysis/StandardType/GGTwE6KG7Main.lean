@@ -62,19 +62,11 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13657
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
@@ -103,7 +95,6 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwE6CompAct
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwE6Conn
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeTwSmall
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeUniInner
-import CFSG.Quasithin.Background.B1
 import CFSG.Quasithin.Background.B3Q
 import CFSG.Quasithin.Background.B3ThreeModel
 import CFSG.Quasithin.Background.B3ThreeStruct
@@ -178,7 +169,7 @@ theorem ggTwE6InnerDiagInput_holds :
       CFSG.LocalAnalysis.GLTheoremA.T171Sh.twE6ToralLangSetupH360_holds
   have hfix : ggAutFixedSubgroup δ = ggFix δ := Subgroup.ext fun _ => Iff.rfl
   have hJcompFix : IsComponentOf J (ggFix δ) := hfix ▸ hJcomp
-  have hJp : ⁅J, J⁆ = J := SCFourCover.commutator_eq_self_of_isComponentOf hJcomp
+  have hJp : ⁅J, J⁆ = J := ggComponent_perfect hJcomp
   have hJmapComp : IsComponentOf (J.map ψ) (ggFix (ρ δ)) :=
     (SCFourCover.isComponentOf_map_iff hψsurj hkerψ (fun l => hρ δ l) hJp).1 hJcompFix
   have hnorm : ∀ a ∈ A, ∀ x ∈ J.map ψ, ρ a x ∈ J.map ψ := fun a ha =>

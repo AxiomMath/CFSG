@@ -23,7 +23,7 @@ abbrev fixSupConjSet (K Mbar : Subgroup (MulAut W)) : Subgroup W := fixV (supCon
 
 theorem autQuot_le_stabSub_map {K : Subgroup (MulAut W)} {Z I : Subgroup W}
     (hI : StableUnder K I) : autQuot K Z ≤ stabSub (I.map (QuotientGroup.mk' Z)) := by
-  refine B1.le_stabSub_of_invariant fun φ hφ x hx => ?_
+  refine Quasithin.le_stabSub_of_forall fun φ hφ x hx => ?_
   obtain ⟨g, hg, rfl⟩ := mem_autQuot.mp hφ
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
   exact Subgroup.mem_map.mpr ⟨g.1 u, hI g.1 hg u hu, rfl⟩
@@ -162,15 +162,6 @@ theorem isIrrOn_autQuot_fixV_autSub
   intro U' hU'
   exact h U' (by simpa [sup_idem] using hU')
 
-theorem commSub_top_autSub_eq_top
-    {X : Subgroup (MulAut W)} {U : Subgroup W}
-    (hXU : X ≤ stabSub U) (hcomm : commSub U X = U) :
-    commSub (⊤ : Subgroup ↥U) (autSub X U) = ⊤ := by
-  have h := CFSG.Quasithin.FFC.map_commSub_autSub (V₂ := U) hXU (⊤ : Subgroup ↥U)
-  rw [Subgroup.map_top, Subgroup.range_subtype, hcomm] at h
-  apply Subgroup.map_injective U.subtype_injective
-  rw [h, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem map_commSub_eq_commSub_autQuot {K : Subgroup (MulAut W)} {Z I : Subgroup W}
     (hKZ : K ≤ stabSub Z) :
     (commSub I K).map (QuotientGroup.mk' Z) =
@@ -245,7 +236,7 @@ theorem conjAutSub_eq_self_of_isDirSumOver
     rw [← map_commV_eq_commV_autQuot K Z hKZ]
     exact Subgroup.map_mono hI_le_commV
   have hmap : (I.map (QuotientGroup.mk' Z)).map (quotHom Z ⟨m, hmZ⟩).toMonoidHom =
-      I.map (QuotientGroup.mk' Z) := mem_stabSub_iff_map_eq.mp hstab
+      I.map (QuotientGroup.mk' Z) := StabLat.mem_stabSub_iff_map.mp hstab
   have hIstar_le_Km : I.map (QuotientGroup.mk' Z) ≤
       commV (autQuot (conjAutSub m K) Z) := by
     calc I.map (QuotientGroup.mk' Z) =

@@ -30,12 +30,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxDef
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSkel
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.G23Facts
 public import CFSG.LocalAnalysis.OddStandard.OddLieHarris82Simple
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.AllFixed
-public import Certificates.Certificate7233Base
 import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6P6cPack
+import CFSG.Mathlib.Data.Nat.Init
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 
@@ -137,7 +137,7 @@ theorem y6_blockStab_card : Nat.card ↥blockStab = 72 := by
       (fun σ : Equiv.Perm (Fin 6) =>
         ∀ i j : Fin 6, i.val / 3 = j.val / 3 ↔ (σ i).val / 3 = (σ j).val / 3)
       (fun c => Y6Pack.bsP (CFSG.Permutation.FinPack.decK 6 c)) fun σ => by
-        rw [CFSG.Permutation.FinPack.decK_enc Y6Pack.h6, Y6Pack.bsP, decide_eq_true_iff]]
+        rw [CFSG.Permutation.FinPack.decK_enc six_le, Y6Pack.bsP, decide_eq_true_iff]]
   decide +kernel
 
 theorem y6_order72_conj {D : Subgroup (Equiv.Perm (Fin 6))} (hD : Nat.card ↥D = 72) :

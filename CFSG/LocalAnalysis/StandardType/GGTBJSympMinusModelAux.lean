@@ -17,50 +17,6 @@ open CFSG.Open CFSG.Assembly
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 open scoped commutatorElement
 
-theorem sympMinus_map_conj_centralizer {G : Type*} [Group G] (g a : G) :
-    (Subgroup.centralizer ({g * a * g⁻¹} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom
-      = Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change (MulAut.conj g⁻¹) y * a = a * (MulAut.conj g⁻¹) y
-    rw [MulAut.conj_apply]
-    calc g⁻¹ * y * g⁻¹⁻¹ * a = g⁻¹ * (y * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * y) * g := by rw [hy]
-      _ = a * (g⁻¹ * y * g⁻¹⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc g * x * g⁻¹ * (g * a * g⁻¹) = g * (x * a) * g⁻¹ := by group
-        _ = g * (a * x) * g⁻¹ := by rw [hx]
-        _ = g * a * g⁻¹ * (g * x * g⁻¹) := by group
-    · change (MulAut.conj g⁻¹) (g * x * g⁻¹) = x
-      rw [MulAut.conj_apply]
-      group
-
-theorem sympMinus_map_centralizer_singleton_mulEquiv {M M' : Type*} [Group M] [Group M']
-    (φ : M ≃* M') (t : M) :
-    (Subgroup.centralizer ({t} : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ t} : Set M') := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change φ y * φ t = φ t * φ y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine Subgroup.mem_map.mpr ⟨φ.symm x, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx
-    · simp
-
 theorem sympMinus_injective_of_surjective_natCard {α β : Type*} [Finite α] [Finite β]
     (f : α → β) (hf : Function.Surjective f) (hcard : Nat.card α ≤ Nat.card β) :
     Function.Injective f := by
@@ -101,13 +57,6 @@ theorem sympMinus_range_conj_subset_matConjImage {K : Type} [Field K] [Finite K]
     change MulAut.conj r (LargeEvenProjMk (LargeEvenSpGroup K m) h) =
       LargeEvenProjMk (LargeEvenSpGroup K m) h'
     rw [hrelH, map_mul, map_mul, map_inv, MulAut.conj_apply, hA]
-
-theorem sympMinus_commutatorElement_mul_right_central {G : Type*} [Group G] {x y z : G}
-    (hz : z ∈ Subgroup.center G) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have hc := Subgroup.mem_center_iff.mp hz
-  calc ⁅x, y * z⁆ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by rw [commutatorElement_def]; group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [← hc x⁻¹]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
 
 theorem sympMinus_commutatorElement_mul_left_of_commute {G : Type*} [Group G] {u v w : G}
     (h : v * w = w * v) : ⁅u * v, w⁆ = ⁅u, w⁆ := by

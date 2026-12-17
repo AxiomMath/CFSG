@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuReach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuThm54ReachHered
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -53,9 +55,9 @@ theorem isKRu_data (hf : RuLocalFacts) (hS : RuSuzukiModel) {X : Type} [Group X]
     exact hQ.2.2.2.2
   have hsX : IsSimpleGroup X := @MulEquiv.isSimpleGroup _ _ _ _ hs e
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  have hna : ∃ a b : X, a * b ≠ b * a := not_comm_of_simple_not_prime (by rw [hcard]; norm_num)
-  exact ⟨hsX, hcard, suzukiModel_of_mulEquiv' e.symm (hS (Carrier .Ru) ⊤ K u ru_top_sporadic hQ),
-    isQuasisimple_of_simple_nonabelian hsX hna⟩
+  have hna : ∃ a b : X, a * b ≠ b * a := nonab_of_simple_card (by rw [hcard]; norm_num)
+  exact ⟨hsX, hcard, SectionRank.QTK.suzuki_mulEquiv e.symm (hS (Carrier .Ru) ⊤ K u ru_top_sporadic hQ),
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsX hna⟩
 
 theorem isKRu_iso (hf : RuLocalFacts) (hS : RuSuzukiModel) {X Y : Type} [Group X] [Group Y]
     (hX : IsKRu X) (hY : IsKRu Y) : Nonempty (X ≃* Y) := by
@@ -79,7 +81,7 @@ theorem isKRu_known (hf : RuLocalFacts) (hS : RuSuzukiModel) {X : Type} [Group X
   have hZ := center_eq_bot_of_simple_isQuasisimple_row hq
   let e : X ⧸ center X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨Or.inl ⟨1, le_rfl, suzukiModel_of_mulEquiv' e.symm hSX⟩, ?_⟩
+  refine ⟨Or.inl ⟨1, le_rfl, SectionRank.QTK.suzuki_mulEquiv e.symm hSX⟩, ?_⟩
   rw [Nat.card_congr e.toEquiv]
   exact hc
 
@@ -147,7 +149,7 @@ theorem isKRu_suzuki_cq (hf : RuLocalFacts) (hS : RuSuzukiModel) {X : Type} [Gro
   have hZ := center_eq_bot_of_simple_isQuasisimple_row hq
   let e : X ⧸ center X ≃* X :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact suzukiModel_of_mulEquiv' e.symm hSX
+  exact SectionRank.QTK.suzuki_mulEquiv e.symm hSX
 
 end RuReachRow
 

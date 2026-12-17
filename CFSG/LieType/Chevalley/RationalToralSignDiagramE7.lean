@@ -367,7 +367,7 @@ theorem e7_distinct0 : distinctCheck e7Certificate e7OmegaWords0 = true := by
 
 theorem e7_card0
     : Nat.card (kernelPosStabilizer (signMaskChar .E7 0)) ≤ 1 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert e7Certificate_check e7SignStab0_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.e7Certificate_check e7SignStab0_check
     (by decide)).trans (by decide +kernel)
 
 theorem e7_orbit0_0 :
@@ -392,7 +392,7 @@ theorem e7_distinct1 : distinctCheck e7Certificate e7OmegaWords1 = true := by
 
 theorem e7_card1
     : Nat.card (kernelPosStabilizer (signMaskChar .E7 1)) ≤ 1 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert e7Certificate_check e7SignStab1_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.e7Certificate_check e7SignStab1_check
     (by decide)).trans (by decide +kernel)
 
 theorem e7_orbit1_0 :
@@ -417,7 +417,7 @@ theorem e7_distinct2 : distinctCheck e7Certificate e7OmegaWords2 = true := by
 
 theorem e7_card2
     : Nat.card (kernelPosStabilizer (signMaskChar .E7 2)) ≤ 2 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert e7Certificate_check e7SignStab2_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.e7Certificate_check e7SignStab2_check
     (by decide)).trans (by decide +kernel)
 
 theorem e7_orbit2_0 :
@@ -450,7 +450,7 @@ theorem e7_distinct3 : distinctCheck e7Certificate e7OmegaWords3 = true := by
 
 theorem e7_card3
     : Nat.card (kernelPosStabilizer (signMaskChar .E7 3)) ≤ 2 :=
-  (natCard_kernelPosStabilizer_le_of_stabCert e7Certificate_check e7SignStab3_check
+  (natCard_kernelPosStabilizer_le_of_stabCert CertificateChecks.Batch113.e7Certificate_check e7SignStab3_check
     (by decide)).trans (by decide +kernel)
 
 theorem e7_orbit3_0 :
@@ -478,21 +478,21 @@ theorem rationalToralSignDiagram_E7 :
   rw [e7OrbitCert_reps] at he
   simp only [e7SignDiagramReps, List.mem_cons, List.mem_nil_iff, or_false] at he
   rcases he with rfl | rfl | rfl | rfl
-  · refine repClaims_of_check e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
       (by decide) hχ e7_rhoCheck e7_splus0 e7_delta0 e7_omega0 e7_distinct0
       rfl e7_card0 ?_
     · intro l hl
       simp only [e7OmegaWords0, List.mem_cons, List.mem_nil_iff, or_false] at hl
       subst hl
       exact ⟨_, e7_orbit0_0, e7_path0_0⟩
-  · refine repClaims_of_check e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
       (by decide) hχ e7_rhoCheck e7_splus1 e7_delta1 e7_omega1 e7_distinct1
       rfl e7_card1 ?_
     · intro l hl
       simp only [e7OmegaWords1, List.mem_cons, List.mem_nil_iff, or_false] at hl
       subst hl
       exact ⟨_, e7_orbit1_0, e7_path1_0⟩
-  · refine repClaims_of_check e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
       (by decide) hχ e7_rhoCheck e7_splus2 e7_delta2 e7_omega2 e7_distinct2
       rfl e7_card2 ?_
     · intro l hl
@@ -500,7 +500,7 @@ theorem rationalToralSignDiagram_E7 :
       rcases hl with rfl | rfl
       · exact ⟨_, e7_orbit2_0, e7_path2_0⟩
       · exact ⟨_, e7_orbit2_1, e7_path2_1⟩
-  · refine repClaims_of_check e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
+  · refine repClaims_of_check CertificateChecks.Batch113.e7Certificate_check (fun _ _ => rfl) (Matrix.one_mul _)
       (by decide) hχ e7_rhoCheck e7_splus3 e7_delta3 e7_omega3 e7_distinct3
       rfl e7_card3 ?_
     · intro l hl

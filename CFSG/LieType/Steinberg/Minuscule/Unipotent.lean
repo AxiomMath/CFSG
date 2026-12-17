@@ -37,8 +37,8 @@ theorem apply_eq_zero_of_mem_filt {m : ℤ} {w : Fin d →₀ k} (hw : w ∈ fil
     obtain ⟨a, ha, rfl⟩ := hx
     exact Finsupp.single_eq_of_ne (fun h => by subst h; exact absurd ha (not_le.2 hb))
   | zero => rfl
-  | add x y _ _ hx hy => rw [Finsupp.add_apply, hx, hy, add_zero]
-  | smul c x _ hx => rw [Finsupp.smul_apply, hx, smul_zero]
+  | add x y _ _ hx hy => rw [add_apply, hx, hy, add_zero]
+  | smul c x _ hx => rw [smul_apply, hx, smul_zero]
 
 theorem mem_filt_of_basis {f : Module.End k (Fin d →₀ k)} {s : ℤ}
     (hf : ∀ a, f (Finsupp.single a 1) ∈ filt dg (dg a + s)) {m : ℤ} {w : Fin d →₀ k}
@@ -311,7 +311,7 @@ theorem eq_one_of_isUni {g : Module.End k (Fin D.d →₀ k)} (hp : IsUni (D.sde
   refine Finsupp.ext fun b => ?_
   have h1 := hp _ _ (single_mem_filt (dg := D.sdeg 1) (a := a) le_rfl)
   have h2 := hn _ _ (single_mem_filt (dg := D.sdeg (-1)) (a := a) le_rfl)
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   rcases lt_or_ge (D.sdeg 1 b) (D.sdeg 1 a + 1) with h | h
   · exact apply_eq_zero_of_mem_filt h1 h
   · refine apply_eq_zero_of_mem_filt h2 ?_
@@ -362,7 +362,7 @@ theorem torus_inf_posPart :
   have h1 := hp' _ _ (single_mem_filt (dg := D.sdeg 1) (a := a) le_rfl)
   rw [hμ, diagOp_single] at h1
   have := apply_eq_zero_of_mem_filt h1 (b := a) (lt_add_one _)
-  simp only [Finsupp.sub_apply, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul,
+  simp only [sub_apply, smul_apply, Finsupp.single_eq_same, smul_eq_mul,
     mul_one, sub_eq_zero] at this
   exact this
 

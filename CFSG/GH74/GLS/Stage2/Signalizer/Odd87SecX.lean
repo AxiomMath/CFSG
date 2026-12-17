@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Prod.Resid
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Bridge
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SecL2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -32,16 +34,6 @@ theorem perfect_eq_bot_of_le_solvable {D : Type*} [Group D] {Q P : Subgroup D}
   have := hP
   exact (Group.IsPerfect.not_isSolvable (G := ↥P)) hPsolv
 
-theorem perfect_le_of_solvable_quotient {C : Type*} [Group C] {R P : Subgroup C} [R.Normal]
-    (hCR : Group.IsSolvable (C ⧸ R)) (hP : Group.IsPerfect ↥P) : P ≤ R := by
-  let π : C →* C ⧸ R := QuotientGroup.mk' R
-  have hQ : P.map π = ⊥ :=
-    perfect_eq_bot_of_le_solvable (Q := ⊤) inferInstance (isPerfect_map hP π) le_top
-  intro p hp
-  have : π p ∈ P.map π := ⟨p, hp, rfl⟩
-  rw [hQ, Subgroup.mem_bot] at this
-  exact (QuotientGroup.eq_one_iff p).mp this
-
 theorem isSection_of_residual_le {C : Type*} [Group C] [Finite C] {N₀ R J T : Subgroup C}
     [N₀.Normal] [R.Normal] [J.Normal]
     (hN₀ : Group.IsSolvable ↥N₀) (hCR : Group.IsSolvable (C ⧸ R))
@@ -50,7 +42,7 @@ theorem isSection_of_residual_le {C : Type*} [Group C] [Finite C] {N₀ R J T : 
     IsSection Y ↥J := by
   classical
   obtain ⟨P, hP, hPs⟩ := exists_perfect_section hns h
-  have hPR : P ≤ R := perfect_le_of_solvable_quotient hCR hP
+  have hPR : P ≤ R := le_of_isPerfect_of_isSolvable_quotient hCR hP
   have hWn : (N₀ ⊔ J).Normal := inferInstance
   have hPW : P ≤ N₀ ⊔ J := by
     let f : C →* C ⧸ (N₀ ⊔ J) := QuotientGroup.mk' (N₀ ⊔ J)
@@ -190,22 +182,6 @@ theorem isL2_odd_of_section {Jb : Type} [Group Jb] {r : ℕ} (hr : Odd r)
       Group.isSolvable_of_isSolvable_injective (f := (IVK.L2.equivPSL F₀).toMonoidHom)
         (IVK.L2.equivPSL F₀).injective
     exact h1.isSolvable h5
-
-theorem exists_conj_mem_cen {z : G} (hcen : IsCentralInvolution z) {u : G} (hu : orderOf u = 2) :
-    ∃ g : G, g * u * g⁻¹ ∈ centralizer ({z} : Set G) := by
-  obtain ⟨-, S₀, hzS, hSz⟩ := hcen
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hup : IsPGroup 2 ↥(Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu]; simp)
-  obtain ⟨S₁, hS₁⟩ := hup.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S₁ S₀
-  have hu1 : u ∈ (S₁ : Subgroup G) := hS₁ (Subgroup.mem_zpowers u)
-  have h2 : g * u * g⁻¹ ∈ (S₀ : Subgroup G) := by
-    rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-    exact ⟨u, hu1, by simp [MulAut.smul_def]⟩
-  refine ⟨g, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact hSz _ h2
 
 omit [Finite G] in
 theorem exists_sylow_cen_ge {x z : G} (hz2 : orderOf z = 2) (hxz : x ∈ centralizer ({z} : Set G)) :

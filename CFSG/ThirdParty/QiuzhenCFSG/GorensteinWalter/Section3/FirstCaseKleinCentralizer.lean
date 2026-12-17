@@ -45,7 +45,7 @@ public theorem firstCase_klein_centralizer_twoCore_le_Hhat
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
   have hHhatne : c.Hhat ≠ ⊥ := by
     intro hbot
     have ht : c.t ∈ c.H := by
@@ -61,7 +61,7 @@ public theorem firstCase_klein_centralizer_twoCore_le_Hhat
         (H := c.Hhat) (N := c.Hhat) Subgroup.le_normalizer)
   intro v hv hvne
   have hvInv : IsInvolution v := by
-    have hVK := firstCase_klein_V_klein c hklein
+    have hVK := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
     refine ⟨hvne, ?_⟩
     simpa [pow_two] using
       congrArg Subtype.val (hVK.mul_self (⟨v, hv⟩ : twoCoreOf c.Hhat))
@@ -77,7 +77,7 @@ public theorem firstCase_klein_centralizer_twoCore_le_Hhat
     rw [← h26.2.1] at hv
     exact hv
   obtain ⟨g, hgHhat, hgv⟩ :=
-    theorem26_involutions_in_C_conjugate hmin c hNorm hvInv c.t_involution hvC htC
+    branch_one_involutions_in_C_conjugate hmin c hNorm hvInv c.t_involution hvC htC
   intro x hx
   have hxconj : g * x * g⁻¹ ∈ c.H := by
     rw [c.H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]

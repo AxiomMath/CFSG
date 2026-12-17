@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 
 public section
 
@@ -45,14 +46,6 @@ theorem catalogIs_psl_two_club {F : Type} [Field F] [Finite F]
       exact ⟨h3, h1, h8⟩
     · exact (CFSG.Adapters.RankTwoModelTransports.projectiveSpecialLinearGroupCongr (Fin 2) φ).trans
         (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 Q hv).symm
-
-theorem sl2_center_sq {F : Type} [Field F] {z : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hz : z ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) : z ^ 2 = 1 := by
-  obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrz, ← map_pow, hr2, map_one]
-  rfl
 
 theorem exists_sl2_model {π : Bool} {p f : ℕ} {K : Type} [Field K] (hK : PiField π p f K) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = p ^ f ∧

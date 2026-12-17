@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPSUGraphAlgebra
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -8,42 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG.StandardType.ClassicalPosition
 open CFSG.LocalAnalysis.ComponentInitial
-
-private theorem psuA4k_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
-    ∀ a ∈ psuAlg B, ∀ b ∈ psuAlg B, a * b = b * a := by
-  have hgen : ∀ a ∈ psuAlg B, a * (B : Matrix (Fin n) (Fin n) K) =
-      (B : Matrix (Fin n) (Fin n) K) * a := by
-    intro a ha
-    refine Algebra.adjoin_induction
-      (p := fun x _ => x * (B : Matrix (Fin n) (Fin n) K) =
-        (B : Matrix (Fin n) (Fin n) K) * x) ?_ ?_ ?_ ?_ ha
-    · rintro x ⟨s, hs, rfl⟩
-      rw [Set.mem_singleton_iff] at hs
-      subst hs
-      rfl
-    · intro r
-      rw [Algebra.algebraMap_eq_smul_one, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.one_mul, Matrix.mul_one]
-    · intro x y hx hy hpx hpy
-      rw [add_mul, mul_add, hpx, hpy]
-    · intro x y hx hy hpx hpy
-      rw [Matrix.mul_assoc x y (B : Matrix (Fin n) (Fin n) K), hpy,
-        ← Matrix.mul_assoc x (B : Matrix (Fin n) (Fin n) K) y, hpx,
-        Matrix.mul_assoc (B : Matrix (Fin n) (Fin n) K) x y]
-  intro a ha b hb
-  refine Algebra.adjoin_induction (p := fun x _ => a * x = x * a) ?_ ?_ ?_ ?_ hb
-  · rintro x ⟨s, hs, rfl⟩
-    rw [Set.mem_singleton_iff] at hs
-    subst hs
-    exact hgen a ha
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
-      Matrix.mul_one, Matrix.one_mul]
-  · intro x y hx hy hpx hpy
-    rw [mul_add, add_mul, hpx, hpy]
-  · intro x y hx hy hpx hpy
-    rw [← Matrix.mul_assoc a x y, hpx, Matrix.mul_assoc x a y, hpy,
-      ← Matrix.mul_assoc x y a]
 
 private theorem psuA4k_psi_iff_theta_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     {h : UnitaryFieldData 2 f K} {X B : GL (Fin n) K} (S : PSUGraphSetting h n X B)
@@ -132,7 +98,7 @@ private theorem psuA4k_T_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP 
   · intro hh a ha
     have hb : psuDag h a ∈ psuAlg B := (psuGraph_star_mem S a ha).1
     have h0 := hh (psuDag h a) hb
-    rw [← psuDag_mul, psuA4k_comm B e he a ha] at h0
+    rw [← psuDag_mul, psuCPF_comm B e he a ha] at h0
     rw [psuTheta_dag h X S.X_mem S.X_sq (a * e)] at h0
     have h1 := congrArg (psuDag h) h0
     simpa only [psuDag_dag] using h1
@@ -141,7 +107,7 @@ private theorem psuA4k_T_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP 
     have h0 := hh (psuDag h a) hb
     have h1 : a * psuDag h e = psuDag h (psuDag h a * e) := by
       rw [psuDag_mul, psuDag_dag]
-      exact psuA4k_comm B a ha (psuDag h e) hdag
+      exact psuCPF_comm B a ha (psuDag h e) hdag
     rw [h1, psuTheta_dag h X S.X_mem S.X_sq (psuDag h a * e), h0]
 
 private theorem psuA4k_E_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -195,8 +161,8 @@ private theorem psuA4k_Tpsi_pt {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
     (psuPsi h X (a * psuPsi h X e) = a * psuPsi h X e) ↔
       (psuPsi h X (psuPsi h X a * e) = psuPsi h X a * e) := by
   simp only [psuPsi_mul, psuPsi_psi h X S.X_mem S.X_sq e, psuPsi_psi h X S.X_mem S.X_sq a]
-  rw [psuA4k_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2,
-    psuA4k_comm B a ha (psuPsi h X e) (psuGraph_star_mem S e he).2]
+  rw [psuCPF_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2,
+    psuCPF_comm B a ha (psuPsi h X e) (psuGraph_star_mem S e he).2]
   exact eq_comm
 
 private theorem psuA4k_T_psi {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -241,48 +207,11 @@ private theorem psuA4_kind_psi {f n : ℕ} {K : Type} [Field K] [Finite K] [Char
   exact psuA4k_kind_congr h X B (psuA4k_D_psi S e).symm (psuA4k_Psi_psi S e).symm
     (psuA4k_T_psi S he).symm (psuA4k_E_psi S e).symm
 
-private lemma psuA4r_rank_fromBlocks (F : Type) [Field F] (r s : ℕ) :
-    (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)).rank = r := by
-  classical
-  have h : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)) =
-      Matrix.diagonal (Sum.elim (fun _ : Fin r => (1 : F)) (fun _ : Fin s => (0 : F))) := by
-    rw [← Matrix.fromBlocks_diagonal, Matrix.diagonal_one, Matrix.diagonal_zero]
-  rw [h, Matrix.rank_diagonal, Fintype.card_subtype, Finset.card_filter, Fintype.sum_sum_type]
-  simp
-
-private lemma psuA4r_rank_map {F E : Type} [Field F] [Field E] (φ : F →+* E) {m : Type}
-    [Fintype m] [DecidableEq m] (M : Matrix m m F) : (M.map φ).rank = M.rank := by
-  classical
-  obtain ⟨V, U, e, hV, hU, h⟩ := Matrix.exists_rank_normal_form M
-  have hVf : IsUnit (V.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hV.map φ.mapMatrix)
-  have hUf : IsUnit (U.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hU.map φ.mapMatrix)
-  have hE : (M.map φ).rank = ((V.map φ) * (M.map φ) * (U.map φ)).rank := by
-    rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hUf,
-      Matrix.rank_mul_eq_right_of_isUnit_det _ _ hVf]
-  have h1 : (V * M * U).map φ =
-      ((Matrix.fromBlocks (1 : Matrix (Fin M.rank) (Fin M.rank) F) 0 0
-        (0 : Matrix (Fin (Fintype.card m - M.rank)) (Fin (Fintype.card m - M.rank)) F)).submatrix
-          e e).map φ := by rw [h]
-  simp only [Matrix.map_mul, ← Matrix.submatrix_map, Matrix.fromBlocks_map,
-    Matrix.map_one _ (map_zero φ) (map_one φ), Matrix.map_zero _ (map_zero φ)] at h1
-  rw [hE, h1, Matrix.rank_submatrix, psuA4r_rank_fromBlocks]
-
-private lemma psuA4r_rank_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) {G : Matrix ι ι F} (hG : IsUnit G.det) (M : Matrix ι ι F) :
-    Matrix.rank (formAdj σ G M) = Matrix.rank M := by
-  have hX : (G⁻¹ * Matrix.transpose (M.map σ)).rank = M.rank := by
-    rw [Matrix.rank_mul_eq_right_of_isUnit_det G⁻¹ (Matrix.transpose (M.map σ))
-      (Matrix.isUnit_nonsing_inv_det G hG), Matrix.rank_transpose, psuA4r_rank_map σ M]
-  unfold formAdj
-  rw [Matrix.rank_mul_eq_left_of_isUnit_det G (G⁻¹ * Matrix.transpose (M.map σ)) hG, hX]
-
 private theorem psuA4_rank_dag {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (e : Matrix (Fin n) (Fin n) K) : Matrix.rank (psuDag h e) = Matrix.rank e := by
   have hJ : IsUnit (psuJ n K) := (AutPSU.gramJ n).isUnit
   have hG : IsUnit (psuJ n K).det := (Matrix.isUnit_iff_isUnit_det (psuJ n K)).mp hJ
-  simpa [psuDag] using psuA4r_rank_formAdj h.bar hG e
+  simpa [psuDag] using ClassicalPosition.brd_rank_formAdj h.bar hG e
 
 private theorem psuA4_rank_psi {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
     (X : GL (Fin n) K) (e : Matrix (Fin n) (Fin n) K) :
@@ -298,7 +227,7 @@ private theorem psuA4_rank_psi {f n : ℕ} {K : Type} [Field K] (h : UnitaryFiel
       ((psuDag h e).map h.bar * ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) hXdet,
     Matrix.rank_mul_eq_left_of_isUnit_det
       ((X⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) ((psuDag h e).map h.bar) hXinvdet,
-    psuA4r_rank_map h.bar (psuDag h e), psuA4_rank_dag h e]
+    ClassicalPosition.brd_rank_map_ringHom h.bar (psuDag h e), psuA4_rank_dag h e]
 
 private lemma psuA4r_card_eq_of_map {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (A : Subalgebra F (Matrix ι ι F)) (e e' : Matrix ι ι F) (he : e ∈ A) (he' : e' ∈ A)
@@ -404,11 +333,11 @@ private theorem psuA4_deg_dag {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     (fun a ha => psuDag_dag h a)
     (fun a ha => by
       rw [psuDag_mul]
-      exact psuA4k_comm B (psuDag h e) (psuGraph_star_mem S e he).1 (psuDag h a)
+      exact psuCPF_comm B (psuDag h e) (psuGraph_star_mem S e he).1 (psuDag h a)
         (psuGraph_star_mem S a ha).1)
     (fun a ha => by
       rw [psuDag_mul, psuDag_dag]
-      exact psuA4k_comm B e he (psuDag h a) (psuGraph_star_mem S a ha).1)
+      exact psuCPF_comm B e he (psuDag h a) (psuGraph_star_mem S a ha).1)
   exact (psuA4r_card_to_finrank (psuAlg B) e (psuDag h e) hcard).symm
 
 private theorem psuA4_deg_psi {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -421,11 +350,11 @@ private theorem psuA4_deg_psi {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP
     (fun a ha => psuPsi_psi h X S.X_mem S.X_sq a)
     (fun a ha => by
       rw [psuPsi_mul]
-      exact psuA4k_comm B (psuPsi h X e) (psuGraph_star_mem S e he).2 (psuPsi h X a)
+      exact psuCPF_comm B (psuPsi h X e) (psuGraph_star_mem S e he).2 (psuPsi h X a)
         (psuGraph_star_mem S a ha).2)
     (fun a ha => by
       rw [psuPsi_mul, psuPsi_psi h X S.X_mem S.X_sq e]
-      exact psuA4k_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2)
+      exact psuCPF_comm B e he (psuPsi h X a) (psuGraph_star_mem S a ha).2)
   exact (psuA4r_card_to_finrank (psuAlg B) e (psuPsi h X e) hcard).symm
 
 theorem psuGraph_orbit_invariant {f n : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]

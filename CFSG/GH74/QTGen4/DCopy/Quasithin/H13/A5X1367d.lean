@@ -41,7 +41,7 @@ theorem Uv_le_Tv_F4 (h1222 : Stmt12_2_2_F4)
   have hsyl := S.isSylowTwoOf_Tv_F4 h1222 h517
   obtain ⟨hUc, -⟩ :=
     conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 hF S.V1_le_omega_Tv
-  exact hUc.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))
+  exact hUc.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))
 
 theorem pCoreOf_Gv_ne_bot_F4 (h1222 : Stmt12_2_2_F4)
     (h517 : Stmt5_1_7_one_F4) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G))) :
@@ -64,7 +64,7 @@ theorem sqtkGroup_Gv_F4 (h1222 : Stmt12_2_2_F4)
 theorem isSylowTwoOf_TvS_F4 (h1222 : Stmt12_2_2_F4)
     (h517 : Stmt5_1_7_one_F4) :
     IsSylowTwoOf (autOn S.Tv S.Uv) (autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv) :=
-  Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_F4 h1222 h517) S.Gv_le_normalizer_Uv
+  AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv_F4 h1222 h517) S.Gv_le_normalizer_Uv
 
 theorem isFFStarOffender_of_mem_F4 (h1222 : Stmt12_2_2_F4)
     (h517 : Stmt5_1_7_one_F4) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G)))
@@ -130,7 +130,7 @@ theorem b53Hyp_JGv_F4 (h1222 : Stmt12_2_2_F4)
       rw [hy]
   refine ⟨S.pCoreOf_JGv_F4 h1222 h517 hF, S.JGv_eq_ffJ_F4 h1222 h517 hF, ↥H, inferInstance,
     inferInstance, f.ker, inferInstance,
-    InternalSec.sqtkGroup_subgroup (S.sqtkGroup_Gv_F4 h1222 h517 hF) H,
+    SBd19F.sqtkGroup_subgroup (S.sqtkGroup_Gv_F4 h1222 h517 hF) H,
     ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem b56Cases_JGv_F4 (h1222 : Stmt12_2_2_F4) (h517 : Stmt5_1_7_one_F4)

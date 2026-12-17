@@ -34,6 +34,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -47,13 +49,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10GField CFSG.LocalAnalysis.GLTheoremA.Y10GT
 
 section D4Two
 
-
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases CFSG.LargeExtraspecial.A2Mod.eq_zero_or_eq_one_of_card_two hK x with rfl | rfl
-  · simp
-  · simp
 
 theorem not_five_dvd_card_fixSubgroup_D4_two {S : Type} [Group S] [Finite S] {α : MulAut S}
     (hcen : Subgroup.center S = ⊥) (hlabK : HasLabel S (fun l : GLALabel => l = ⟨.D, 4, 1⟩))
@@ -99,7 +94,7 @@ theorem not_five_dvd_card_fixSubgroup_D4_two {S : Type} [Group S] [Finite S] {α
       CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exactNormalAut_eq_conj_of_charTwo
         hring2 a
     have hα1 : α' = MulAut.conj (g * d) * entrywiseAdjointAut Tag.D4 σ := by
-      rw [hα'eq, tri_d4Graph_zero, mul_one,
+      rw [hα'eq, HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one,
         CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz.exactNormalAut_D4_eq_mul, hd,
         map_mul, mul_assoc]
     have hu : MulAut.congr e α = MulAut.conj ((isoAdj K).symm (g * d)) *
@@ -108,7 +103,7 @@ theorem not_five_dvd_card_fixSubgroup_D4_two {S : Type} [Group S] [Finite S] {α
         rw [hcongr]
         ext x
         simp [MulAut.congr_apply]
-      rw [h1, hα1, map_mul, tri_congr_conj]
+      rw [h1, hα1, map_mul, congr_conj']
     by_cases hI : MulAut.congr e α ∈
         LargeEvenInnSet (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K 4)))
     · exact hin (tri_innDiagKind_of_recipe hperf hlam' hK hsR hnaR θ hI hind)
@@ -119,7 +114,7 @@ theorem not_five_dvd_card_fixSubgroup_D4_two {S : Type} [Group S] [Finite S] {α
       rintro ⟨u', hu', hind'⟩
       exact hI (huniq u' hind' ▸ hu')
   ·
-    have hσ1 : σ = 1 := ringEquiv_eq_one_of_card_two hK2 σ
+    have hσ1 : σ = 1 := CatB.U42Cat.E81C.ringEquiv_eq_one hK2 σ
     subst hσ1
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, -, -, ⟨eD⟩⟩ :=

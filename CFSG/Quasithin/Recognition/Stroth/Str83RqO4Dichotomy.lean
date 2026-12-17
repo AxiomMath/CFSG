@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,23 +13,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem o4dich_le_normalizer {Z A B : Subgroup G}
-    (hc : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) (hA : A ≤ Z) (hB : B ≤ Z) :
-    A ≤ normalizer (B : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have h1 : a * h * a⁻¹ = h := by rw [hc a (hA ha) h (hB hh), mul_inv_cancel_right]
-    rwa [h1]
-  · intro hh
-    have h1 : a * (a * h * a⁻¹) = (a * h * a⁻¹) * a := hc a (hA ha) _ (hB hh)
-    have h2 : (a * h * a⁻¹) * a = a * h := by group
-    rw [h2] at h1
-    rwa [mul_left_cancel h1] at hh
 
 private theorem o4dich_main {Q A B Z E Z0 D : Subgroup G} {f : ℕ}
     (hQA : Q = A ⊓ B) (hZE : Z ≤ E) (hAZ : A ⊔ B ≤ Z)
@@ -47,22 +33,22 @@ private theorem o4dich_main {Q A B Z E Z0 D : Subgroup G} {f : ℕ}
   · left
     rw [hQA, Subgroup.eq_of_le_of_card_ge hBA hcard.ge, inf_idem]
   right
-  obtain ⟨x, hxB, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨x, hxB, hxA⟩ := not_le_iff_exists_mem_notMem.mp hBA
   have hZle : Z ≤ A ⊔ B := by
     intro y hy
     by_cases hyA : y ∈ A
-    · exact mem_sup_left hyA
+    · exact Subgroup.mem_sup_left hyA
     obtain ⟨k, hk, hkA⟩ := htr x (hBZ hxB) hxA y hy hyA
     have hkx : k * x * k⁻¹ ∈ B := (mem_normalizer_iff.mp (hDB hk) x).mp hxB
     have hy' : y = (k * x * k⁻¹ * y⁻¹)⁻¹ * (k * x * k⁻¹) := by group
     rw [hy']
-    exact mul_mem (mem_sup_left (inv_mem hkA)) (mem_sup_right hkx)
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hkA)) (Subgroup.mem_sup_right hkx)
   have hZeq : A ⊔ B = Z := le_antisymm hAZ hZle
   refine ⟨hZ0.trans hZle, ?_, ?_, ?_⟩
   ·
     have h1 : B.relIndex Z = B.relIndex A := by
       rw [← hZeq]
-      exact C5.relIndex_sup_eq_of_le_normalizer (o4dich_le_normalizer hc hAZ' hBZ)
+      exact C5.relIndex_sup_eq_of_le_normalizer (le_normalizer_of_le_comm hc hAZ' hBZ)
     have h2 := C5.card_eq_card_mul_relIndex hBZ
     have h3 := C5.card_eq_card_mul_relIndex hAZ'
     rw [hcard] at h2

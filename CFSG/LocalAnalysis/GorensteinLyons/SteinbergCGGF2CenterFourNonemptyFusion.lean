@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCHGF2CenterFourS0Fusio
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXMutualFourRoots
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCosetFusion
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBNGF2MovedFactorCentralizers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXWeakClosureFusionRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -20,41 +23,11 @@ namespace SteinbergCG
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff_cg {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem conjugate_inf_cg (H K : Subgroup G) (h : G) :
-    CFSG.conjugate (H ⊓ K) h = CFSG.conjugate H h ⊓ CFSG.conjugate K h := by
-  ext y
-  simp only [mem_inf, mem_conjugate_iff_cg]
-
-theorem conjugate_zpowers_cg (c h : G) :
-    CFSG.conjugate (zpowers c) h = zpowers (h⁻¹ * c * h) := by
-  unfold CFSG.conjugate
-  rw [MonoidHom.map_zpowers]
-  simp
-
-theorem centralizer_conj_cg (x h : G) :
-    centralizer ({h⁻¹ * x * h} : Set G) = CFSG.conjugate (centralizer ({x} : Set G)) h := by
-  ext y
-  rw [mem_conjugate_iff_cg, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hy
-    calc h * y * h⁻¹ * x = h * (y * (h⁻¹ * x * h)) * h⁻¹ := by group
-      _ = h * ((h⁻¹ * x * h) * y) * h⁻¹ := by rw [hy]
-      _ = x * (h * y * h⁻¹) := by group
-  · intro hy
-    calc y * (h⁻¹ * x * h) = h⁻¹ * ((h * y * h⁻¹) * x) * h := by group
-      _ = h⁻¹ * (x * (h * y * h⁻¹)) * h := by rw [hy]
-      _ = h⁻¹ * x * h * y := by group
-
 theorem twoCore_centralizer_conj (x h : G) :
     CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({h⁻¹ * x * h} : Set G)) =
       CFSG.conjugate (CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({x} : Set G))) h := by
   ext y
-  rw [mem_conjugate_iff_cg]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   constructor
   · intro hy
     have h1 := conj_mem_twoCore_conj (h := h⁻¹) hy
@@ -66,22 +39,22 @@ theorem twoCore_centralizer_conj (x h : G) :
 theorem center_conjugate (H : Subgroup G) (h : G) :
     (center (CFSG.conjugate H h)).map (CFSG.conjugate H h).subtype =
       CFSG.conjugate ((center H).map H.subtype) h := by
-  rw [SteinbergBN.map_center_subtype_eq, SteinbergBN.map_center_subtype_eq,
-    conjugate_inf_cg]
+  rw [center_map_subtype_eq_inf_centralizer, center_map_subtype_eq_inf_centralizer,
+    conjugate_inf_wc]
   congr 1
   ext y
-  rw [mem_centralizer_iff, mem_conjugate_iff_cg, mem_centralizer_iff]
+  rw [mem_centralizer_iff, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, mem_centralizer_iff]
   constructor
   · intro hy k hk
     have hk' : h⁻¹ * k * h ∈ CFSG.conjugate H h := by
-      rw [mem_conjugate_iff_cg, show h * (h⁻¹ * k * h) * h⁻¹ = k by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show h * (h⁻¹ * k * h) * h⁻¹ = k by group]
       exact hk
     have h1 := hy _ hk'
     calc k * (h * y * h⁻¹) = h * ((h⁻¹ * k * h) * y) * h⁻¹ := by group
       _ = h * (y * (h⁻¹ * k * h)) * h⁻¹ := by rw [h1]
       _ = h * y * h⁻¹ * k := by group
   · intro hy k hk
-    rw [SetLike.mem_coe, mem_conjugate_iff_cg] at hk
+    rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hk
     have h1 := hy _ hk
     calc k * y = h⁻¹ * ((h * k * h⁻¹) * (h * y * h⁻¹)) * h := by group
       _ = h⁻¹ * ((h * y * h⁻¹) * (h * k * h⁻¹)) * h := by rw [h1]
@@ -152,7 +125,7 @@ theorem core_fusion_contradiction
   obtain ⟨hQ'z, -, -, hMC, -, -, -, -⟩ := hRest₁
   have hQz : Q = CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({z} : Set G)) := by
     rw [hQ, hMC]
-  have hCyc := gf2_center_four_all_cyclic_root_images_and_weak_closure_obstruction hchar
+  have hCyc := SteinbergCH.all_cyclic_roots_aux hchar
     (by omega) hM hsym hB hBM hQ hnex hexp Z hZ
   obtain ⟨z₂, -, -, hz₂u, hRest₂⟩ := hCyc
   have hz2 : z₂ = z := (hz₂u z hzZ hz).symm
@@ -239,11 +212,11 @@ theorem core_fusion_contradiction
   have hZa : (center (CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({a} : Set G)))).map
       (CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({a} : Set G))).subtype =
       zpowers (h⁻¹ * ((c0 : Q) : G) * h) := by
-    rw [hQa, center_conjugate, ← hZ, hZc, conjugate_zpowers_cg]
+    rw [hQa, center_conjugate, ← hZ, hZc, ASVolI.RuChoice.fx_conjugate_zpowers]
   have hR : CFSG.inSubgroup (CFSG.pCore 2) (centralizer ({a} : Set G)) ⊓
       centralizer ({z} : Set G) =
       CFSG.conjugate (Q ⊓ centralizer ({h * z * h⁻¹} : Set G)) h := by
-    rw [hQa, conjugate_inf_cg, ← centralizer_conj_cg,
+    rw [hQa, conjugate_inf_wc, ← ASVolI.burnsideJ4_cen_conjugate,
       show h⁻¹ * (h * z * h⁻¹) * h = z by group]
   have hRe : CFSG.IsElementaryAbelian 2 ↥(CFSG.inSubgroup (CFSG.pCore 2)
       (centralizer ({a} : Set G)) ⊓ centralizer ({z} : Set G)) := by
@@ -413,7 +386,7 @@ theorem gf2_center_four_nonempty_core_fusion
         exact ⟨⟨1, by group⟩, hzQ⟩
     exact core_fusion_contradiction hsimple hnab hchar he hM hsym hB hBM hQ hnex hexp hZ hzZ hz
       hwc
-  have hCyc := gf2_center_four_all_cyclic_root_images_and_weak_closure_obstruction hchar
+  have hCyc := SteinbergCH.all_cyclic_roots_aux hchar
     (by omega) hM hsym hB hBM hQ hnex hexp Z hZ
   obtain ⟨z₂, -, -, hz₂u, hRest₂⟩ := hCyc
   have hz2 : z₂ = z := (hz₂u z hzZ hz).symm
@@ -421,7 +394,7 @@ theorem gf2_center_four_nonempty_core_fusion
   obtain ⟨hVel, bform, -, -, -, ι, -, -, hFcl⟩ := hRest₂
   have hFcl' := hFcl _ rfl
   obtain ⟨-, -, -, -, -, hFwc, -, -, -⟩ := hFcl'
-  have hne := Set.nonempty_iff_ne_empty.mpr hF0
+  have hne := Set.ne_empty_iff_nonempty.mp hF0
   refine ⟨hne, fun hwcl => hF0 (hFwc.mpr hwcl), fun S hS hS0 => ?_⟩
   obtain ⟨x, ⟨hxG, hxQ⟩, hxz⟩ := hne
   have hQS : Q ≤ S := hQ ▸ twoCore_le_of_isSylowOf hS

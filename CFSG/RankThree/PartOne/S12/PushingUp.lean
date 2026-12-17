@@ -127,3 +127,74 @@ structure InClassG (S : Type) [Group S] (H : Type) [Group H] [Finite H] (ι : S 
     CFSG.Assembly.evenRank G ≤ 2
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.CGT.PushingUp
+open CFSG
+open CFSG.RankThree.PartOne
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_pushingUpS_iff {P : Subgroup G} {x : G} :
+    x ∈ pushingUpS P ↔ x ∈ P ∧
+      ∀ z ∈ inSubgroup (fun K _ => elemThompsonCenterTorsion K 2) P, z * x = x * z := by
+  simp [pushingUpS, Subgroup.mem_centralizer_iff]
+
+end CFSG.CGT.PushingUp
+
+namespace CFSG.CGT.PushingUp
+open CFSG
+open CFSG.RankThree.PartOne
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem pushingUpS_le (P : Subgroup G) : pushingUpS P ≤ P :=
+  inf_le_left
+
+end CFSG.CGT.PushingUp
+
+namespace CFSG.CGT.PushingUpLit.SOLT.NatBlock
+open CFSG.RankThree.PartOne
+variable {L : Type} [Group L]
+
+public theorem shortU_le_pCore : shortU L ≤ CFSG.pCore 2 L := by
+  unfold shortU
+  exact Subgroup.commutator_le_left _ _
+
+end CFSG.CGT.PushingUpLit.SOLT.NatBlock
+
+namespace CFSG.CGT.PushingUpLit
+open CFSG
+open CFSG.RankThree.PartOne
+variable {L : Type*} {L' : Type*} [Group L] [Group L']
+
+public theorem oResidualTwo_eq_top_of_mulEquiv (e : L ≃* L') (h : oResidualTwo L = ⊤) :
+    oResidualTwo L' = ⊤ := by
+  unfold oResidualTwo at h ⊢
+  rw [sInf_eq_top] at h ⊢
+  rintro N' ⟨hN', hq'⟩
+  have hN : (N'.comap e.toMonoidHom).Normal := hN'.comap _
+  have hmc : (N'.comap e.toMonoidHom).map e.toMonoidHom = N' :=
+    Subgroup.map_comap_eq_self_of_surjective (f := e.toMonoidHom) e.surjective N'
+  let q : L ⧸ N'.comap e.toMonoidHom ≃* L' ⧸ N' := QuotientGroup.congr _ _ e hmc
+  have hq : IsPGroup 2 (L ⧸ N'.comap e.toMonoidHom) := hq'.of_equiv q.symm
+  have h1 := h _ ⟨hN, hq⟩
+  rw [← hmc, h1, Subgroup.map_top_of_surjective _ e.surjective]
+
+end CFSG.CGT.PushingUpLit
+
+namespace CFSG.CGT.PushingUp
+open CFSG
+open CFSG.RankThree.PartOne
+open scoped commutatorElement
+variable {S : Type} {H : Type} [Group S] [Group H] [Finite H] {ι : S →* H}
+
+public theorem pCore_le_range (hG : InClassG S H ι) : pCore 2 H ≤ ι.range := by
+  have hp : IsPGroup 2 ι.range := hG.sylow.2.1
+  have hidx : ¬ 2 ∣ ι.range.index := by
+    have := hG.sylow.2.2
+    rwa [Subgroup.relIndex_top_right] at this
+  exact (pCore_isPGroup (p := 2) (G := H)).le_sylow_of_normal (hp.toSylow hidx)
+
+end CFSG.CGT.PushingUp

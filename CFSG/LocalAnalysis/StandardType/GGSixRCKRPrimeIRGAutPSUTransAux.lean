@@ -148,7 +148,7 @@ theorem irgUB_exists_semilinear_of_admissible
     exact hcent
   let E : (Unitary.SU σ (2 * r + ε) ⧸
       Subgroup.center (Unitary.SU σ (2 * r + ε))) ≃* unitaryPSU h (2 * r + ε) :=
-    (QuotientGroup.congr _ _ e (map_center_mulEquiv e)).trans
+    (QuotientGroup.congr _ _ e (ComponentClassification.OuterAutomorphisms.center_map_equiv e)).trans
       (QuotientGroup.quotientMulEquivOfEq hZ)
   have hE_mk : ∀ x : Unitary.SU σ (2 * r + ε),
       E (QuotientGroup.mk' (Subgroup.center (Unitary.SU σ (2 * r + ε))) x) =
@@ -159,11 +159,11 @@ theorem irgUB_exists_semilinear_of_admissible
     rw [show (QuotientGroup.congr
         (Subgroup.center (Unitary.SU σ (2 * r + ε)))
         (Subgroup.center (unitarySU 2 g K (2 * r + ε)))
-        e (map_center_mulEquiv e)) ↑x = ↑(e x) from
+        e (ComponentClassification.OuterAutomorphisms.center_map_equiv e)) ↑x = ↑(e x) from
       QuotientGroup.congr_mk
         (Subgroup.center (Unitary.SU σ (2 * r + ε)))
         (Subgroup.center (unitarySU 2 g K (2 * r + ε)))
-        e (map_center_mulEquiv e) x]
+        e (ComponentClassification.OuterAutomorphisms.center_map_equiv e) x]
     rw [QuotientGroup.quotientMulEquivOfEq_mk]
     rfl
   have hE_symm : ∀ z : unitarySU 2 g K (2 * r + ε),

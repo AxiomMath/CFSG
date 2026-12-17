@@ -12,9 +12,6 @@ namespace CFSG.QuasithinUnique.Unc25K1
 
 open scoped MatrixGroups
 
-theorem rr_mul (x y : S3) : rr (x * y) = rmul (rr x) (rr y) := by
-  simp [rr, rmul, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem rr_inj : Function.Injective rr := by
   intro x y h
   simp only [rr, R9.mk.injEq] at h
@@ -22,9 +19,6 @@ theorem rr_inj : Function.Injective rr := by
   apply Subtype.ext
   ext i j
   fin_cases i <;> fin_cases j <;> assumption
-
-theorem rr_one : rr 1 = rone := by
-  simp [rr, rone]
 
 theorem mem_rawAll (r : R9) : r ∈ rawAll := by
   obtain ⟨a, b, c, d, e, f, g, h, i⟩ := r
@@ -60,17 +54,17 @@ theorem rr_ofR9 (r : R9) (h : rdet r = 1) : rr (ofR9 r h) = r := by
   simp [rr, ofR9]
 
 theorem rr_comm_iff (x y : S3) : x * y = y * x ↔ rmul (rr x) (rr y) = rmul (rr y) (rr x) := by
-  rw [← rr_mul, ← rr_mul]
+  rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul]
   exact ⟨fun h => congrArg rr h, fun h => rr_inj h⟩
 
 theorem rr_cube_iff (x : S3) : x ^ 3 = 1 ↔ rmul (rr x) (rmul (rr x) (rr x)) = rone := by
-  rw [← rr_mul, ← rr_mul, ← rr_one]
+  rw [← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_mul, ← KC.LQT.R.rr_one]
   have : x ^ 3 = x * (x * x) := by simp [pow_succ, mul_assoc]
   rw [this]
   exact ⟨fun h => congrArg rr h, fun h => rr_inj h⟩
 
 theorem rr_eq_one_iff (x : S3) : x = 1 ↔ rr x = rone := by
-  rw [← rr_one]
+  rw [← KC.LQT.R.rr_one]
   exact ⟨fun h => by rw [h], fun h => rr_inj h⟩
 
 theorem rr_eq_iff (x y : S3) : x = y ↔ rr x = rr y :=

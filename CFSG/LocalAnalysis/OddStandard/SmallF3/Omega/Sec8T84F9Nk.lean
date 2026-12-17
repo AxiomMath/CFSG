@@ -47,7 +47,7 @@ theorem sec8t84f_NK_of (F : Sec8T84Base) (hI : Asc82Step84IK) (h811 : Asc82Lemma
       rwa [hkey] at h
   have h2grp : IsPGroup 2 ↥(S ⊓ normalizer (E : Set G)) := hS.2.1.to_le inf_le_left
   obtain ⟨T, hTsyl, hST⟩ :=
-    exists_isSylow2Of_ge (H := normalizer (E : Set G)) h2grp inf_le_right
+    sec68_exists_sylow_ge (H := normalizer (E : Set G)) h2grp inf_le_right
   have hTS : ¬ IsSylow2Of T ⊤ := hT G hKP t L S z g B E hE hgood T hTsyl hST
   have htT : t ∈ T := hST ⟨htS, htN⟩
   obtain ⟨Y1, Y2, hXO⟩ := h811 G hKP t L S z g B E hE

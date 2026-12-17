@@ -16,10 +16,6 @@ theorem cascade_symmetrizer_pos (j : Fin τ.rank) : 0 < τ.symmetrizer j j := by
   revert j
   cases τ <;> decide
 
-theorem cascade_symmetrizer_eq_one (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    (j : Fin τ.rank) : τ.symmetrizer j j = 1 := by
-  rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-
 theorem cascade_reflect_eq (j : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     reflect τ j v = v - classKillPair j v • Pi.single j 1 :=
   rfl
@@ -49,21 +45,16 @@ theorem cascade_iform_eq_sum (x y : Fin τ.rank → ℤ) :
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [← h, cascade_iform_single_right]
 
-theorem cascade_iform_self (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj, cascade_symmetrizer_eq_one hτ, mul_one]
-
 theorem cascade_not_isRoot_of_iform_eq_zero (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (hδ : IsRoot τ δ) (h0 : iform γ δ = 0) :
     ∀ a b : ℕ, 1 ≤ a → 1 ≤ b → ¬ IsRoot τ (a • γ + b • δ) := by
   intro a b ha hb hr
-  have h := cascade_iform_self hτ hr
+  have h := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hr
   have e : (a • γ + b • δ : Fin τ.rank → ℤ) = (a : ℤ) • γ + (b : ℤ) • δ := by
     rw [natCast_zsmul, natCast_zsmul]
   rw [e] at h
   simp only [iform_add_left, iform_add_right, iform_smul_left, iform_smul_right] at h
-  rw [cascade_iform_self hτ hγ, cascade_iform_self hτ hδ, iform_comm δ γ, h0] at h
+  rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδ, iform_comm δ γ, h0] at h
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
   nlinarith
@@ -115,7 +106,7 @@ theorem cascade_not_mem_cascNext (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ �
     γ ∉ parabolicPosRoots τ (cascNext J γ) := fun h => by
   have := cascade_iform_eq_zero_of_mem
     (fun (j : Fin τ.rank) (hj : j ∈ cascNext J γ) => hj.2) h
-  rw [cascade_iform_self hτ hγ] at this
+  rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ] at this
   exact two_ne_zero this
 
 theorem cascade_reflect_mem_of_neg {J : Set (Fin τ.rank)} {j : Fin τ.rank} (hj : j ∈ J)
@@ -270,7 +261,7 @@ theorem cascade_commute_pinnedX (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
     Commute (pinnedX τ K γ c) (pinnedX τ K δ d) := by
   have hne : γ ≠ δ := by
     rintro rfl
-    rw [cascade_iform_self hτ hγ] at h0
+    rw [HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγ] at h0
     exact two_ne_zero h0
   have hle := commutator_rootSubgroup_le K hγ hδ hγp hδp hne
   have hbot : (⨆ (η : Fin τ.rank → ℤ) (_ : IsRoot τ η ∧

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1UOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,31 +11,6 @@ namespace CFSG.SeitzReduction.RankOne
 open Subgroup
 
 namespace U3C1Regular
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G}
-    {y : G} (hy : y ∈ normalizer (H : Set G)) :
-    y ∈ normalizer (centralizer (H : Set G) : Set G) := by
-  have key : ∀ z ∈ normalizer (H : Set G), ∀ c ∈ centralizer (H : Set G),
-      z * c * z⁻¹ ∈ centralizer (H : Set G) := by
-    intro z hz c hc
-    refine mem_centralizer_iff.mpr fun x hx => ?_
-    have hx' : z⁻¹ * x * z ∈ H := (mem_normalizer_iff''.mp hz x).mp hx
-    have h1 := mem_centralizer_iff.mp hc _ hx'
-    calc x * (z * c * z⁻¹) = z * ((z⁻¹ * x * z) * c) * z⁻¹ := by group
-      _ = z * (c * (z⁻¹ * x * z)) * z⁻¹ := by rw [h1]
-      _ = z * c * z⁻¹ * x := by group
-  refine mem_normalizer_iff.mpr fun c => ⟨key y hy c, fun hc => ?_⟩
-  have := key y⁻¹ (inv_mem hy) _ hc
-  rwa [show y⁻¹ * (y * c * y⁻¹) * y⁻¹⁻¹ = c by group] at this
-
-theorem mem_normalizer_inf_of_mem {G : Type*} [Group G] {H K : Subgroup G} {y : G}
-    (hH : y ∈ normalizer (H : Set G)) (hK : y ∈ normalizer (K : Set G)) :
-    y ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  mem_normalizer_iff.mpr fun c =>
-    ⟨fun hc => mem_inf.mpr ⟨(mem_normalizer_iff.mp hH c).mp (mem_inf.mp hc).1,
-        (mem_normalizer_iff.mp hK c).mp (mem_inf.mp hc).2⟩,
-      fun hc => mem_inf.mpr ⟨(mem_normalizer_iff.mp hH c).mpr (mem_inf.mp hc).1,
-        (mem_normalizer_iff.mp hK c).mpr (mem_inf.mp hc).2⟩⟩
 
 end U3C1Regular
 
@@ -87,8 +64,8 @@ theorem exists_regular_of_transitive (h : U3Start G L f t T)
   obtain ⟨-, hYA⟩ := h.normalizer_szR_le_normalizer_szT₁_of_inv hS2 hR hinv hne
   obtain ⟨-, -, -, hNR₁⟩ := h.char_of_card_sylow hS2 hR
   refine ⟨normalizer (szR (szT₁ L T) R₂ t : Set G) ⊓ centralizer (szA₁ (szT₁ L T) : Set G),
-    inf_le_left, fun y hy => U3C1Regular.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
-      (U3C1Regular.mem_normalizer_centralizer_of_mem_normalizer (hYA hy)),
+    inf_le_left, fun y hy => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
+      (mem_normalizer_centralizer_of_mem (hYA hy)),
     le_inf Subgroup.le_normalizer hR.szR_le_centralizer_szA₁, inf_le_right, ?_, htr⟩
   rintro x ⟨hxY, hxC⟩ hxt r hr
   have ha := h.exists_conj_t_eq_of_mem_szA hS2 hR hinv hxY hxt

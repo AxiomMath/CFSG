@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G12FourModel
 public import CFSG.Quasithin.Background.G12FourBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -164,7 +166,7 @@ theorem g12f_mem_fourM0_aux {Γ : Subgroup (GLV FourV)} (hΓ : Γ ≤ spSub four
     · refine ⟨fun e' => hne1 (e'.trans e.symm), fun e' => hne2 ?_⟩
       rw [h10, e]; exact e'
     · refine ⟨fun e' => hne2 ?_, fun e' => hne1 (e'.trans e.symm)⟩
-      rw [h10, e, add_assoc, g12_vadd_self, add_zero]; exact e'
+      rw [h10, e, add_assoc, add_self_V, add_zero]; exact e'
   obtain ⟨k0, k1, k3⟩ := fourKW_spec _ hy1 _ hb3 hn3 hn30 hn31.1 hn31.2
   obtain ⟨k, hkM, hk0, hk1, hk3⟩ : ∃ k ∈ fourM0, k (fourBasisVec 0) = fourBasisVec 0 ∧ k (fourBasisVec 1) = h (fourBasisVec 1) ∧
       k (fourBasisVec 3) = h (fourBasisVec 3) :=
@@ -178,14 +180,14 @@ theorem g12f_mem_fourM0_aux {Γ : Subgroup (GLV FourV)} (hΓ : Γ ≤ spSub four
   have hfix : ∀ u ∈ perp fourB (fourBasisVec 0), (k⁻¹ * h) u = u + fourB u 0 • fourBasisVec 0 := by
     intro u hu
     rw [map_zero, zero_smul, add_zero]
-    have hu2 : u 2 = 0 := by rw [← fourB_fe0 u]; exact mem_perp_iff.1 hu
+    have hu2 : u 2 = 0 := by rw [← fourB_fe0 u]; exact mem_perp_iff_decomp.1 hu
     have hdec : u = u 0 • fourBasisVec 0 + u 1 • fourBasisVec 1 + u 3 • fourBasisVec 3 := by
       funext i
       fin_cases i <;> simp [fourBasisVec, hu2]
     rw [hdec, map_add, map_add, map_smul, map_smul, map_smul, hf 0 (hh0.trans hk0.symm),
       hf 1 hk1.symm, hf 3 hk3.symm]
   obtain ⟨c, hc⟩ := eq_radE_of_fix hB (by simp) (hΓ hr) hfix
-  rcases g12_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · have h1 : k⁻¹ * h = 1 := by rw [hc, radE_zero_zero hB]
     have e : h = k := by
       calc h = k * (k⁻¹ * h) := by group
@@ -203,13 +205,13 @@ theorem g12f_eq_fourM0 {Γ : Subgroup (GLV FourV)} (hΓ : Γ ≤ spSub fourB)
   have hB := isSymplectic_fourB
   have g1 : radE fourB (fourBasisVec 0) (fourBasisVec 3) 0 ∈ Γ := by
     obtain ⟨c, hc⟩ := ((isStarVec_iff_rad hB hΓ).1 hs0).2 (fourBasisVec 3) (by decide)
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact hc
     · exact absurd (g12f_elliptic_of_pair hB (by decide) (by decide) (by decide) hm1 hc
         fourCov0) hy0
   have g3 : radE fourB (fourBasisVec 2) (fourBasisVec 1) 0 ∈ Γ := by
     obtain ⟨c, hc⟩ := ((isStarVec_iff_rad hB hΓ).1 hs2).2 (fourBasisVec 1) (by decide)
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact hc
     · exact absurd (g12f_elliptic_of_pair hB (by decide) (by decide) (by decide) hm2 hc
         fourCov2) hy2

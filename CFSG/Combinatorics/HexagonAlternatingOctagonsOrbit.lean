@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Combinatorics.HexagonAlternatingOctagonsThird
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 

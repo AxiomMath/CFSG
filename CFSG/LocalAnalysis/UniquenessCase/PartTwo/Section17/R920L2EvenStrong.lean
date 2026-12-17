@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XKDHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Nine24XThreeElts
 public import CFSG.LocalAnalysis.UniquenessCase.Nine24R912L2
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09s
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 

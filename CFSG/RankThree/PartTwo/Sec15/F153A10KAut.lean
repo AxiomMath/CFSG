@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,9 +39,6 @@ private noncomputable def a10kAct (X : Subgroup (MulAut V)) : X →* MulAut (V �
     induction q using QuotientGroup.induction_on with
     | H v => rfl
 
-private theorem a10kPTwoOfSq {G : Type*} [Group G] (h : ∀ g : G, g ^ 2 = 1) : IsPGroup 2 G :=
-  fun g => ⟨1, by simpa using h g⟩
-
 omit [Finite V] in
 private theorem a10kMemStab {X : Subgroup (MulAut V)} {g : X} (hg : a10kAct X g = 1) :
     (g : MulAut V) ∈ CFSG.CGT.PushingUpLit.CGT6.stabGrp (fixV X) := by
@@ -69,7 +68,7 @@ private theorem a10kSqQuot (hV : ∀ v : V, v ^ 2 = 1) (X : Subgroup (MulAut V))
 
 theorem dvd_card_mulAut_quotient (hV : ∀ v : V, v ^ 2 = 1) (X : Subgroup (MulAut V)) {m : ℕ}
     (hm : Odd m) (hmX : m ∣ Nat.card X) : m ∣ Nat.card (MulAut (V ⧸ fixV X)) := by
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (a10kPTwoOfSq (a10kSqKer (X := X) hV))
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (Quasithin.isPGroup_two_of_sq_eq_one (a10kSqKer (X := X) hV))
   have hquot : Nat.card (↥X ⧸ (a10kAct X).ker) = Nat.card ↥(a10kAct X).range :=
     Nat.card_congr (QuotientGroup.quotientKerEquivRange (a10kAct X)).toEquiv
   have hsplit : Nat.card X = Nat.card ↥(a10kAct X).ker * Nat.card ↥(a10kAct X).range := by
@@ -85,13 +84,13 @@ theorem not_dvd_card_of_index_le (hV : ∀ v : V, v ^ 2 = 1) (X : Subgroup (MulA
     (hGL : ∀ e ≤ d, ¬ m ∣ ∏ i : Fin e, (2 ^ e - 2 ^ (i : ℕ))) : ¬ m ∣ Nat.card X := by
   intro hmX
   have h1 := dvd_card_mulAut_quotient hV X hm hmX
-  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (a10kPTwoOfSq (a10kSqQuot hV X))
+  obtain ⟨e, he⟩ := IsPGroup.iff_card.mp (Quasithin.isPGroup_two_of_sq_eq_one (a10kSqQuot hV X))
   have hd' : 2 ^ e ≤ 2 ^ d := by
     rw [← he]
     exact hd
   have hed : e ≤ d := (Nat.pow_le_pow_iff_right (by norm_num)).1 hd'
   have hcard : Nat.card (MulAut (V ⧸ fixV X)) = ∏ i : Fin e, (2 ^ e - 2 ^ (i : ℕ)) := by
-    obtain ⟨φ⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+    obtain ⟨φ⟩ := nonempty_mulEquiv_of_elementary (p := 2)
       (fun a b : V ⧸ fixV X => mul_comm a b) (a10kSqQuot hV X) he
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL φ, CFSG.SectionRank.Ccomm.card_GL_zmod]
   rw [hcard] at h1

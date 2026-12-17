@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SuzukiOuterOdd
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFourGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LieType.Ree.SuzukiFrobeniusExponents
 
 public section
 
@@ -57,7 +60,7 @@ theorem centralizer_suzukiSElt_zero (hK : Nat.card K = 2 ^ (2 * a + 1)) {v : K} 
     have hl : (l : K) ^ (2 ^ (a + 1) + 1) = 1 ^ (2 ^ (a + 1) + 1) := by
       rw [one_pow]
       exact mul_right_cancel₀ hv (h2.2.trans (one_mul v).symm)
-    have hl1 : l = 1 := Units.ext (pow_two_pow_succ_add_one_injective hK hl)
+    have hl1 : l = 1 := Units.ext (RankThree.PartOne.SEITZ9.pow_theta_succ_injective hK hl)
     rw [hl1, suzukiDElt_one, mul_one]
     exact suzukiSElt_mem_suzukiU a K u w
   · intro g hg
@@ -75,7 +78,7 @@ theorem suzuki_involution_centralizer_sylow (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨S₀, hS₀⟩ := htp.exists_le_sylow
   obtain ⟨x, rfl⟩ := MulAction.exists_smul_eq (suzukiGroup a K) P S₀
   have htS := hS₀ (mem_zpowers t)
-  rw [CFSG.LocalAnalysis.ComponentInitial.coe_smul_sylow', hPU] at htS
+  rw [Glauberman.sylow_smul_subgroup_eq_map_conj, hPU] at htS
   obtain ⟨u, huU, hut⟩ := htS
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hut
   have huord : orderOf u = 2 := by
@@ -84,7 +87,7 @@ theorem suzuki_involution_centralizer_sylow (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨v, hv, rfl⟩ :=
     (SuzukiModel.mem_suzukiB_and_orderOf_eq_two_iff hK).1 ⟨suzukiU_le_suzukiB a K huU, huord⟩
   refine ⟨x • P, ?_⟩
-  rw [CFSG.LocalAnalysis.ComponentInitial.coe_smul_sylow', hPU,
+  rw [Glauberman.sylow_smul_subgroup_eq_map_conj, hPU,
     ← centralizer_suzukiSElt_zero hK hv]
   ext y
   rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff, ← hut,
@@ -100,13 +103,6 @@ theorem suzuki_involution_centralizer_sylow (hK : Nat.card K = 2 ^ (2 * a + 1))
         x⁻¹ * (y * (x * suzukiSElt a K 0 v * x⁻¹)) * x := by group
       _ = x⁻¹ * ((x * suzukiSElt a K 0 v * x⁻¹) * y) * x := by rw [h]
       _ = suzukiSElt a K 0 v * (x⁻¹ * y * x) := by group
-
-theorem conjNormal_of_mem {X : Type*} [Group X] {F : Subgroup X} [F.Normal] {f : X}
-    (hf : f ∈ F) :
-    MulAut.conjNormal f = MulAut.conj (⟨f, hf⟩ : F) := by
-  refine MulEquiv.ext fun x => Subtype.ext ?_
-  rw [MulAut.conjNormal_apply, MulAut.conj_apply]
-  rfl
 
 end SuzukiOddCore
 
@@ -198,7 +194,7 @@ theorem catalog_suzuki_almost_simple_odd_core_vanishing {X : Type} [Group X] [Fi
   refine ⟨⟨S', hS'⟩, ?_⟩
   set Cz := centralizer ({z} : Set X) with hCz
   have hQp : IsPGroup 2 (Cz.subgroupOf F) := hS' ▸ S'.isPGroup
-  have hodd := CFSG.ComponentClassification.SmallLocal.odd_card_oddCore (H := Cz)
+  have hodd := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := Cz)
   have htriv : ∀ d : Cz, d ∈ oddCore Cz → (d : X) ∈ F → d = 1 := by
     intro d hd hdF
     obtain ⟨k, hk⟩ := hQp ⟨⟨d, hdF⟩, mem_subgroupOf.mpr d.2⟩

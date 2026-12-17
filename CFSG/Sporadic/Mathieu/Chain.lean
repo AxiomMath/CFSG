@@ -4,6 +4,8 @@ public import Certificates.Data.CFSGNative.Mathieu.Check
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.Fi23.SlpSpec
 public import CFSG.Sporadic.Mathieu.Actions
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public noncomputable section
 
@@ -54,12 +56,9 @@ theorem checkFacts {D : Data} (h : check n D = true) : CheckFacts n D := by
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, fun i hi => ?_, h12, h13, h14⟩
-  have := (allIn_eq_true.1 h11) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h11) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, beq_iff_eq] at this
   exact this
-
-theorem range_get {t : ℕ} (ht : t < n) : (Array.range n)[t]! = t := by
-  rw [getElem!_pos _ t (by simpa using ht), Array.getElem_range]
 
 theorem eq_one_of_fix {g : G} (h : ∀ i < n, idx n g i = i) : g = 1 := by
   apply Subtype.ext
@@ -75,17 +74,17 @@ theorem sep (g : G)
     g = 1 :=
   eq_one_of_fix fun i hi => by
     have h := hg i (by simpa using hi)
-    rwa [range_get hi] at h
+    rwa [KS.PK.getElem!_range_of_lt hi] at h
 
 theorem eq_one_of_isIdT {T : Table} {g : G} (hT : Rep n T g) (h : isIdT n T = true) : g = 1 :=
   eq_one_of_fix fun i hi => by
-    have := (allIn_eq_true.1 h) i (Nat.zero_le _) hi
+    have := (KS.PK.mth_allIn_iff.1 h) i (Nat.zero_le _) hi
     rwa [beq_iff_eq, hT i hi] at this
 
 theorem ne_one_of_isIdT {T : Table} {g : G} (hT : Rep n T g) (h : isIdT n T = false) : g ≠ 1 := by
   rintro rfl
   unfold isIdT at h
-  rw [← Bool.not_eq_true, allIn_eq_true] at h
+  rw [← Bool.not_eq_true, KS.PK.mth_allIn_iff] at h
   apply h
   intro i _ hi
   rw [beq_iff_eq, hT i hi, idx_one]
@@ -158,7 +157,7 @@ theorem mem_lvl_zero_of_sift (H : Hyp G D a b) {g : G} {img : Array ℕ}
   have htrees : (trees n D).size = D.base.size :=
     (chainOK_parts (checkFacts H.cert).chain).2.2.1
   refine sift_mem (letters := letters n D) (lG := pairG (gs D a b)) (qb := D.base) sep
-    (fun t ht => by rw [range_get (by simpa using ht)]; simpa using ht) (lvl D a b 0)
+    (fun t ht => by rw [KS.PK.getElem!_range_of_lt (by simpa using ht)]; simpa using ht) (lvl D a b 0)
     (trees n D).size 0 (by omega) ?_ g img hsz himg h
   intro l' hl' _
   have hl'' : l' < D.base.size := by rw [← htrees]; exact hl'
@@ -169,7 +168,7 @@ theorem mem_lvl_zero_of_rep (H : Hyp G D a b) {T : Table} {g : G} (hT : Rep n T 
     (h : sift (trees n D) (letters n D) D.base (Array.range n) 0 (apT T (Array.range n)) = true) :
     g ∈ lvl D a b 0 :=
   mem_lvl_zero_of_sift H (apT_size _ _) (fun t ht => by
-    rw [apT_get _ _ ht, hT _ (by rw [range_get (by simpa using ht)]; simpa using ht)]) h
+    rw [apT_get _ _ ht, hT _ (by rw [KS.PK.getElem!_range_of_lt (by simpa using ht)]; simpa using ht)]) h
 
 theorem lvl_zero (H : Hyp G D a b) : lvl D a b 0 = ⊤ := by
   rw [eq_top_iff, ← H.gen, Subgroup.closure_le]
@@ -256,7 +255,7 @@ theorem maps (H : Hyp G D a b) : ∀ k ≤ D.k, ∀ x : ℕ → Fin n, (∀ i < 
         push Not at hlt
         apply hp p.val hlt
         rw [hb p.val (by omega)]
-      have hcov := (allIn_eq_true.1 (hF.cover i hi).2) p.val (Nat.zero_le _) p.isLt
+      have hcov := (KS.PK.mth_allIn_iff.1 (hF.cover i hi).2) p.val (Nat.zero_le _) p.isLt
       simp only [Bool.or_eq_true, decide_eq_true_eq, inTreeB, Bool.and_eq_true,
         beq_iff_eq] at hcov
       rcases hcov with hlt | ⟨hk, hpts⟩

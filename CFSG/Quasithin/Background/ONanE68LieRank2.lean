@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.ONanE68LieCase1
+import CFSG.Shared.Foundations.Basic_2
 
 public section
 

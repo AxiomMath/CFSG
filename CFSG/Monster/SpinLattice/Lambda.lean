@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Code.LatticeBasic
 public import CFSG.Monster.CodeLatticeUnimodular
 public import CFSG.Monster.Code.Cocycle
+import CFSG.Shared.Monster.Code.Bits
 
 public section
 
@@ -64,7 +65,7 @@ theorem bitLift_sq (x : ZMod 2) : bitLift x * bitLift x = bitLift x := by
 
 theorem sum_bitLift_mul (a b : Fin 24 → ZMod 2) :
     ∑ i, bitLift (a i) * bitLift (b i) = hammingNorm (a * b) := by
-  rw [← sum_bitLift]
+  rw [← sum_bitLift_eq]
   exact Finset.sum_congr rfl fun i _ => (bitLift_mul _ _).symm
 
 theorem sum_affine (b c : Fin 24 → ℤ) (α β γ δ : ℤ) :
@@ -81,7 +82,7 @@ theorem sum_affine (b c : Fin 24 → ℤ) (α β γ δ : ℤ) :
 theorem lamSum_mem (v : Fin 24 → ZMod 2) : lamSum v ∈ codeLattice C := by
   set n : ℤ := ((hammingNorm v : ℕ) : ℤ)
   have hsum : ∑ k, lamSum v k = 20 * n := by
-    simp only [lamSum, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_bitLift, Finset.sum_const,
+    simp only [lamSum, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_bitLift_eq, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     push_cast
     ring
@@ -137,7 +138,7 @@ theorem lamVec_eq_zero_of_mem {c : Fin 24 → ZMod 2} (hc : c ∈ C) : lamVec c 
         rw [sub_eq_add_neg, ZMod.neg_eq_self_mod_two]
       rw [this]
       exact C.add_mem (C.smul_mem _ Ω_mem_C) hc
-    · simp only [hwdef, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_bitLift, Finset.sum_const,
+    · simp only [hwdef, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_bitLift_eq, Finset.sum_const,
         Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hs]
       push_cast
       omega
@@ -206,13 +207,13 @@ theorem lamCode_mem {a : Fin 24 → ZMod 2} (ha : a ∈ C) : lamCode a ∈ codeL
   · have e : ∑ k, lamCode a k = 2 * hammingNorm a + 48 * Pint a - 4 * Pint a * hammingNorm a := by
       have := sum_affine (fun k => bitLift (a k)) (fun k => bitLift (a k)) (2 * Pint a) 2
         (-4 * Pint a) 0
-      simp only [sum_bitLift] at this
-      rw [← sum_bitLift]
+      simp only [sum_bitLift_eq] at this
+      rw [← sum_bitLift_eq]
       simp only [lamCode]
       rw [show (∑ k, (2 * bitLift (a k) + 2 * Pint a - 4 * Pint a * bitLift (a k))) =
           ∑ k, (2 * Pint a + 2 * bitLift (a k) + -4 * Pint a * bitLift (a k) +
             0 * (bitLift (a k) * bitLift (a k))) from
-        Finset.sum_congr rfl fun k _ => by ring, this, sum_bitLift]
+        Finset.sum_congr rfl fun k _ => by ring, this, sum_bitLift_eq]
       ring
     rw [e, hs]
     push_cast
@@ -220,8 +221,6 @@ theorem lamCode_mem {a : Fin 24 → ZMod 2} (ha : a ∈ C) : lamCode a ∈ codeL
     omega
 
 @[expose] def lamCodeCls {a : Fin 24 → ZMod 2} (ha : a ∈ C) : L2 := cls (lamCode a) (lamCode_mem ha)
-
-private theorem bit01 (x : ZMod 2) : bitLift x = 0 ∨ bitLift x = 1 := bitLift_zero_or_one x
 
 theorem hInt_lamSum (v w : Fin 24 → ZMod 2) :
     hInt (lamSum v) (lamSum w) = 2 * (hammingNorm v : ℤ) * (hammingNorm w : ℤ) +
@@ -231,7 +230,7 @@ theorem hInt_lamSum (v w : Fin 24 → ZMod 2) :
     have h := sum_affine (fun k => bitLift (v k)) (fun k => bitLift (w k))
       ((hammingNorm v : ℤ) * (hammingNorm w : ℤ)) (-4 * (hammingNorm w : ℤ))
       (-4 * (hammingNorm v : ℤ)) 16
-    rw [sum_bitLift, sum_bitLift, sum_bitLift_mul] at h
+    rw [sum_bitLift_eq, sum_bitLift_eq, sum_bitLift_mul] at h
     rw [show (∑ k, lamSum v k * lamSum w k) = ∑ k, ((hammingNorm v : ℤ) * (hammingNorm w : ℤ) +
         -4 * (hammingNorm w : ℤ) * bitLift (v k) + -4 * (hammingNorm v : ℤ) * bitLift (w k) +
         16 * (bitLift (v k) * bitLift (w k))) from
@@ -275,12 +274,12 @@ theorem qL_lamCodeCls {a : Fin 24 → ZMod 2} (ha : a ∈ C) : qL (lamCodeCls ha
   have e : ∑ k, lamCode a k * lamCode a k = 8 * (12 * Pint a + 2 * s - 4 * (Pint a * s)) := by
     have h := sum_affine (fun k => bitLift (a k)) (fun k => bitLift (a k)) (4 * Pint a)
       (4 - 8 * Pint a) 0 0
-    rw [sum_bitLift, sum_bitLift_mul] at h
+    rw [sum_bitLift_eq, sum_bitLift_mul] at h
     rw [show (∑ k, lamCode a k * lamCode a k) = ∑ k, (4 * Pint a + (4 - 8 * Pint a) *
         bitLift (a k) + 0 * bitLift (a k) + 0 * (bitLift (a k) * bitLift (a k))) from
       Finset.sum_congr rfl fun k _ => by
         simp only [lamCode]
-        rcases bit01 (a k) with hb | hb <;> rcases hP with hp | hp <;> rw [hb, hp] <;> ring, h, hs]
+        rcases bitLift_zero_or_one (a k) with hb | hb <;> rcases hP with hp | hp <;> rw [hb, hp] <;> ring, h, hs]
     push_cast
     ring
   rw [lamCodeCls, qL_cls, hInt, e, Int.mul_ediv_cancel_left _ (by norm_num)]
@@ -302,7 +301,7 @@ theorem bL_lamCodeCls_lamVec {a : Fin 24 → ZMod 2} (ha : a ∈ C) (v : Fin 24 
     have h := sum_affine (fun k => bitLift (a k)) (fun k => bitLift (v k))
       (2 * Pint a * (hammingNorm v : ℤ)) (2 * (hammingNorm v : ℤ) - 4 * Pint a *
         (hammingNorm v : ℤ)) (-8 * Pint a) (16 * Pint a - 8)
-    rw [sum_bitLift, sum_bitLift, sum_bitLift_mul] at h
+    rw [sum_bitLift_eq, sum_bitLift_eq, sum_bitLift_mul] at h
     rw [show (∑ k, lamCode a k * lamSum v k) = ∑ k, (2 * Pint a * (hammingNorm v : ℤ) +
         (2 * (hammingNorm v : ℤ) - 4 * Pint a * (hammingNorm v : ℤ)) * bitLift (a k) +
         -8 * Pint a * bitLift (v k) + (16 * Pint a - 8) * (bitLift (a k) * bitLift (v k))) from
@@ -332,7 +331,7 @@ theorem bL_lamCodeCls_lamCodeCls {a b : Fin 24 → ZMod 2} (ha : a ∈ C) (hb : 
     have h := sum_affine (fun k => bitLift (a k)) (fun k => bitLift (b k)) (4 * Pint a * Pint b)
       (4 * Pint b - 8 * Pint a * Pint b) (4 * Pint a - 8 * Pint a * Pint b)
       (4 - 8 * Pint b - 8 * Pint a + 16 * Pint a * Pint b)
-    rw [sum_bitLift, sum_bitLift, sum_bitLift_mul] at h
+    rw [sum_bitLift_eq, sum_bitLift_eq, sum_bitLift_mul] at h
     rw [show (∑ k, lamCode a k * lamCode b k) = ∑ k, (4 * Pint a * Pint b +
         (4 * Pint b - 8 * Pint a * Pint b) * bitLift (a k) +
         (4 * Pint a - 8 * Pint a * Pint b) * bitLift (b k) +
@@ -391,7 +390,7 @@ theorem lamCodeCls_add {a b : Fin 24 → ZMod 2} (ha : a ∈ C) (hb : b ∈ C) :
       exact C.add_mem (C.add_mem (C.smul_mem _ Ω_mem_C) (C.smul_mem _ ha)) (C.smul_mem _ hb)
     · have h := sum_affine (fun k => bitLift (a k)) (fun k => bitLift (b k)) (2 * c')
         (2 * S₁ - 2 * P₁) (2 * S₁ - 2 * R₁) (4 - 4 * S₁)
-      rw [sum_bitLift, sum_bitLift, sum_bitLift_mul, hs, ht, hm] at h
+      rw [sum_bitLift_eq, sum_bitLift_eq, sum_bitLift_mul, hs, ht, hm] at h
       rw [show (∑ k, w k) = _ from h]
       push_cast
       have e : 24 * (2 * c') + (2 * S₁ - 2 * P₁) * (4 * (s : ℤ)) + (2 * S₁ - 2 * R₁) * (4 * t) +
@@ -423,3 +422,17 @@ theorem lamCodeCls_add {a b : Fin 24 → ZMod 2} (ha : a ∈ C) (hb : b ∈ C) :
         rw [cls_two_smul hw h2w, add_zero, lamCodeCls, lamVec, cls_add]
 
 end CFSG.Monster.SpinLattice
+
+end
+
+namespace CFSG.Monster.Griess
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+
+public theorem cls_eq_of_eq_add {x u w : Fin 24 → ℤ} (hx : x ∈ codeLattice C) (hu : u ∈ codeLattice C)
+    (hw : w ∈ codeLattice C) (h : x = u + (2 : ℤ) • w) : cls x hx = cls u hu := by
+  have h2 : (2 : ℤ) • w ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).zsmul_mem hw 2
+  rw [cls_congr hx h, ← cls_add hu h2, cls_two_smul hw h2, add_zero]
+
+end CFSG.Monster.Griess

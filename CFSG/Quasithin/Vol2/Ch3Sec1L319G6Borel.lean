@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3zBlocks
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -63,24 +64,6 @@ private theorem borelG6_solvable (K : Type) [Field K] : Group.IsSolvable ↥(bor
   have : IsMulCommutative ↥(borelDiagG6 K).ker := ⟨⟨borel_ker_comm_G6⟩⟩
   have h1 : Group.IsSolvable ↥(borelDiagG6 K).ker := inferInstance
   exact Group.isSolvable_of_ker_le_range (borelDiagG6 K).ker.subtype (borelDiagG6 K) (by simp)
-
-private theorem lower_left_eq_zero_G6 {K : Type} [Field K] (z : SpecialLinearGroup (Fin 2) K)
-    {r : K} (h : z * unipotent (1 : K) * z⁻¹ = unipotent r) :
-    (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-  have key : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) 1 0 =
-      -((z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0) := by
-    simp [coe_unipotent, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two]; ring
-  have h10 : ((z * unipotent (1 : K) * z⁻¹ : SpecialLinearGroup (Fin 2) K) :
-      Matrix (Fin 2) (Fin 2) K) 1 0 =
-      ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 := by
-    rw [h]
-  have hr : ((unipotent r : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    simp [coe_unipotent]
-  rw [key, hr] at h10
-  have hcc : (z : Matrix (Fin 2) (Fin 2) K) 1 0 * (z : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := by
-    linear_combination -h10
-  exact mul_self_eq_zero.mp hcc
 
 private theorem normalizer_le_conj_borel_G6 {K : Type} [Field K] [Finite K] {f : ℕ}
     (hcard : Nat.card K = 2 ^ f) {Q₀ : Subgroup (SpecialLinearGroup (Fin 2) K)}
@@ -206,7 +189,7 @@ theorem natBlock_normalizer_solvable {H Q : Subgroup (MulAut V)} {U : Subgroup V
     have hxN : (x : MulAut V) ∈ Subgroup.normalizer (Q : Set (MulAut V)) := x.2.2
     have hQmem : ∀ γ : SpecialLinearGroup (Fin 2) K,
         γ ∈ (Q.subgroupOf H).comap π ↔ ((π γ : ↥H) : MulAut V) ∈ Q := fun γ => Iff.rfl
-    refine B6.mem_normalizer_of_forall_mem (fun q hq => ?_) (fun q hq => ?_)
+    refine r5e_mem_normalizer_of_conj (fun q hq => ?_) (fun q hq => ?_)
     · rw [hQmem] at hq ⊢
       have := (Subgroup.mem_normalizer_iff.mp hxN _).mp hq
       simpa [map_mul, map_inv, hπz] using this

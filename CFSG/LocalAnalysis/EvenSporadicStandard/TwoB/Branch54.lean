@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.K54Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Lemma54Layer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +45,7 @@ theorem Level55.exists_order23_centralizes_P (d : Level55 G t z)
   have htC : t ∈ centZ z := hKC htK
   have hX : IsPGroup 2 ↥(Psub z ⊔ zpowers t) :=
     isPGroup_sup_zpowers hPC (normal_subgroupOf_O2In _) (isPGroup_O2In _) htC d.t_ord
-  have htX : t ∈ Psub z ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htX : t ∈ Psub z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hLE : zpowers t ≤ normalizer ((Psub z : Subgroup G) : Set G) := by
     rw [zpowers_le]
     exact mem_normalizer_O2In htC
@@ -67,7 +71,7 @@ theorem Level55.exists_order23_centralizes_P (d : Level55 G t z)
       exact mul_right_cancel h2
     have hpK : p ∈ centPair z t :=
       mem_centPair_iff.2 ⟨(mem_centralizer_singleton_iff.1 (hPC hp)).symm, hpt.symm⟩
-    exact mul_mem (hPK (mem_inf.2 ⟨hp, hpK⟩)) (mem_sup_right hb)
+    exact mul_mem (hPK (mem_inf.2 ⟨hp, hpK⟩)) (Subgroup.mem_sup_right hb)
   have hhom : Nat.card (↥(Psub z ⊔ zpowers t) →* Multiplicative (ZMod 2)) < 23 := by
     have h1 := RankLemma.card_hom_le_card_inf_centralizer_of_mem htX
     have h2 : Nat.card ↥((Psub z ⊔ zpowers t) ⊓ centralizer ({t} : Set G)) ≤
@@ -89,7 +93,7 @@ theorem Level55.exists_order23_centralizes_P (d : Level55 G t z)
     have := (mem_centPair_iff.1 σ.2).2
     exact this.symm
   have hnorm : ∀ x ∈ Psub z ⊔ zpowers t, (σ : G) * x * (σ : G)⁻¹ ∈ Psub z ⊔ zpowers t := by
-    refine conj_mem_sup_of_invariant ?_ ?_
+    refine keyRR_fwd ?_ ?_
     · intro a ha
       have := (normal_subgroupOf_O2In (centZ z)).conj_mem ⟨a, hPC ha⟩
         (by rw [mem_subgroupOf]; exact ha) ⟨(σ : G), hKC σ.2⟩
@@ -101,7 +105,7 @@ theorem Level55.exists_order23_centralizes_P (d : Level55 G t z)
       rw [hc, mul_inv_cancel_right]
       exact zpow_mem (mem_zpowers t) k
   have hcomm := commute_of_card_hom_lt hX (q := 23) (by norm_num) (by norm_num) hσ' hnorm hhom
-  exact ⟨(σ : G), σ.2, hσ', fun p hp => hcomm p (mem_sup_left hp)⟩
+  exact ⟨(σ : G), σ.2, hσ', fun p hp => hcomm p (Subgroup.mem_sup_left hp)⟩
 
 theorem Level55.centPair_comm_Psub (d : Level55 G t z) (hnot : ¬ O2In (centPair z t) ≤ Psub z) :
     ∀ k ∈ centPair z t, ∀ p ∈ Psub z, k * p = p * k := by
@@ -218,7 +222,7 @@ theorem Level55.O2K_le_P_of_t_mem (d : Level55 G t z) (hP : Psub z ≤ pair z t)
       rw [mem_centralizer_singleton_iff.1 hc, mul_inv_cancel_right]
     have ht : c * t * c⁻¹ ∈ pair z t := hP ((normal_subgroupOf_O2In (centZ z)).conj_mem
       ⟨t, O2In_le _ htP⟩ (mem_subgroupOf.2 htP) ⟨c, hc⟩)
-    refine conj_mem_sup_of_conj_mem (S := pair z t) ?_ ?_
+    refine conj_mem_sup_of_conj_mem (C := pair z t) ?_ ?_
     · exact conj_mem_zpowers_of_conj_mem (by rw [hz]; exact z_mem_pair z t)
     · exact conj_mem_zpowers_of_conj_mem ht
   have hcK : ∀ c ∈ centZ z, ∀ k ∈ centPair z t, c * k * c⁻¹ ∈ centPair z t := by

@@ -3,18 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Input18Claim
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_6_Normalizes
 public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Parts
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
-
-theorem input18_isPGroup_zpowers {p : ℕ} {Y : Type*} [Group Y] {x : Y} (hx : x ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers x) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one hx)
 
 theorem input18Two_holds :
     ∀ (X : Type) [Group X] [Finite X], IsKGroup X → ∀ p : ℕ, p.Prime → p ≠ 2 →
@@ -27,13 +22,13 @@ theorem input18Two_holds :
   have : Fact p.Prime := ⟨hp⟩
   have hKc : IsComponentOf K ⊤ :=
     CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116n_isComponentOf_of_glaPComponent hO hK
-  have hB : IsPGroup p (Subgroup.zpowers d) := input18_isPGroup_zpowers hd
+  have hB : IsPGroup p (Subgroup.zpowers d) := zjr_isPGroup_zpowers hd
   have hCB : Subgroup.centralizer ((Subgroup.zpowers d : Subgroup X) : Set X) =
       Subgroup.centralizer ({d} : Set X) := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hHle : H ≤ pCoreOf 2 (Subgroup.centralizer ((Subgroup.zpowers d : Subgroup X) : Set X)) := by
     rw [hCB]
-    exact Input18.le_pCoreOf_of_normal hHC hHn hH2
+    exact OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hHC hHn hH2
   have hfin := Input18.claim_card hp2 hO _ (Subgroup.zpowers d) hB rfl K hKc
   exact hHle.trans hfin
 

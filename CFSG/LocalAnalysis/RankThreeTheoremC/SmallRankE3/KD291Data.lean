@@ -47,7 +47,7 @@ theorem kd291_comp_data {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       have := hN
       exact kd291_step0b hp hY1 Q hwQ hwo hwc hwu N hne
   obtain ⟨L, hL, hLu⟩ := hcomp
-  have hLn : L.Normal := CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291.normal_of_unique hL hLu
+  have hLn : L.Normal := Generic41Spor.nf5_normal_of_unique hL hLu
   have hZp : IsPGroup p (center ↥L) :=
     CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291.isPGroup_center hY1 hL
   have hZ : center ↥L = ⊥ := kd291_center_bot hp hp5 hGA hSp hcatY L hL hZp hY3.le

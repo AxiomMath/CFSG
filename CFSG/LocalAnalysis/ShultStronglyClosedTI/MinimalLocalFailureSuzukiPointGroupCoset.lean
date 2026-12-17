@@ -172,12 +172,12 @@ theorem localHull_map_conj (z u g : G) :
     Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   constructor
   · rintro ⟨y, ⟨hyD, hyu⟩, rfl⟩
-    refine ⟨by simpa using PairInvolutionFixedField.conj_mem_pointClass hyD g⁻¹, ?_⟩
+    refine ⟨by simpa using ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hyD g⁻¹, ?_⟩
     calc g * y * g⁻¹ * (g * u * g⁻¹) = g * (y * u) * g⁻¹ := by group
       _ = g * (u * y) * g⁻¹ := by rw [hyu]
       _ = g * u * g⁻¹ * (g * y * g⁻¹) := by group
   · rintro ⟨hxD, hxu⟩
-    refine ⟨g⁻¹ * x * g, ⟨PairInvolutionFixedField.conj_mem_pointClass hxD g, ?_⟩, by group⟩
+    refine ⟨g⁻¹ * x * g, ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hxD g, ?_⟩, by group⟩
     calc g⁻¹ * x * g * u = g⁻¹ * (x * (g * u * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * u * g⁻¹) * x) * g := by rw [hxu]
       _ = u * (g⁻¹ * x * g) := by group

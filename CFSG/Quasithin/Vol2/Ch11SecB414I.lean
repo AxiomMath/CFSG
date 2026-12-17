@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aGroup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -52,9 +53,9 @@ theorem exists_glRep_eq (γ : ↥Γ) : ∃ g : GL (Fin 3) F,
 theorem glRep_isIrreducible (hZV : Z < V)
     (hirr : ∀ J : Subgroup G, Z ≤ J → J ≤ V → Γ ≤ normalizer (J : Set G) → J = Z ∨ J = V) :
     (glRep hΓV hΓZ hα hker).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨?_, fun W hW => ?_⟩
-  · obtain ⟨v, hv, hvZ⟩ := IsConcreteLE.exists_of_lt hZV
+  · obtain ⟨v, hv, hvZ⟩ := exists_mem_notMem_of_lt hZV
     exact ⟨⟨secπ V Z ⟨v, hv⟩, 0, fun h => hvZ ((secπ_eq_zero_iff V Z ⟨v, hv⟩).mp h)⟩⟩
   have hΓ : Γ ≤ normalizer (secPre V Z W.toAddSubgroup : Set G) := by
     refine le_normalizer_secPre V Z hΓV hΓZ le_rfl fun γ _ u hu => ?_

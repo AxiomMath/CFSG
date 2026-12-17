@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndT
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -91,7 +94,7 @@ theorem T_le_C : D.T ≤ centralizer (D.B : Set G) := inf_le_right
 
 theorem S_le_L : D.S ≤ D.L := by
   intro s hs
-  refine GrS4.mem_normalizer_of_map_le_self ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨t, ht, rfl⟩
   change s * t * s⁻¹ ∈ D.T
   refine mem_inf.mpr ⟨mul_mem (mul_mem hs (D.T_le_S ht)) (inv_mem hs),
@@ -120,7 +123,7 @@ theorem orderOf_c : orderOf D.c = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact D.c_sq) D.c_ne_one
 
 theorem c_mem_N_T₁ : D.c ∈ normalizer (D.T₁ : Set G) := by
-  refine GrS4.mem_normalizer_of_map_le_self ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨s, hs, rfl⟩
   change D.c * s * D.c⁻¹ ∈ D.T₁
   rw [D.c_inv, D.T₁_inv s hs]
@@ -132,7 +135,7 @@ theorem mem_T {t : G} (ht : t ∈ D.T) : t ∈ D.T₁ ∨ t * D.c ∈ D.T₁ := 
     rw [← coe_mul_of_right_le_normalizer_left D.T₁ (zpowers D.c) hle, ← D.T_eq]
     exact ht
   obtain ⟨s, hs, u, hu, rfl⟩ := ht'
-  rcases GrS4.eq_one_or_eq_of_mem_zpowers D.c_sq hu with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self D.c_sq hu with rfl | rfl
   · left
     simpa using hs
   · right
@@ -195,7 +198,7 @@ theorem R_act {r b : G} (hr : r ∈ D.R) (hb : b ∈ D.B) :
     mem_inf.mpr ⟨mul_mem (inv_mem hb) h2,
       by rw [show b⁻¹ * (r⁻¹ * b * r) = b⁻¹ * r⁻¹ * b * r by group]; exact h1⟩
   rw [D.BZ] at h3
-  rcases GrS4.eq_one_or_eq_of_mem_zpowers D.a_sq h3 with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self D.a_sq h3 with h | h
   · left
     calc r⁻¹ * b * r = b * (b⁻¹ * (r⁻¹ * b * r)) := by group
       _ = b := by rw [h, mul_one]

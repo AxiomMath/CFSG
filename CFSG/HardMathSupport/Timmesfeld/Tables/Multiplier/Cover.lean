@@ -97,7 +97,7 @@ theorem exists_hom_of_cover {H L X : Type} [Group H] [Finite H] [Group L] [Finit
     have hpos2 : Nat.card π'.ker ≠ 0 := Nat.card_pos.ne'
     have hle : (Nat.card γ.ker).factorization p ≤ (Nat.card (hopfMultiplier X)).factorization p :=
       (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 hdvd p
-    rw [hcard, Nat.factorization_mul hpos1 hpos2, Finsupp.add_apply, hj,
+    rw [hcard, Nat.factorization_mul hpos1 hpos2, add_apply, hj,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same] at hle
     have : j = 0 := by omega
     rw [hj, this, pow_zero]

@@ -1,19 +1,18 @@
 module
 
 public import CFSG.Sporadic.Suz.Simple
-public import CFSG.Sporadic.Presentation.Suz
 public import CFSG.Sporadic.Bridge.Common
 public import Certificates.Certificate9219
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import Certificates.Kernel.Bounds.Bridge
+public import Certificates.Certificate9130
 
 public section
 
 namespace CFSG.Sporadic.Bridge.Suz
 
 open CFSG.Sporadic.Suz CFSG.KD.SuzB TauCeti
-
-theorem facts : SuzMats.Facts := Certificates.certificate9219
 
 @[expose] noncomputable def seedJ (i : ℕ) : J :=
   if i = 0 then a else b
@@ -53,17 +52,12 @@ theorem img_of_le {k : ℕ} (hk : 7 ≤ k) : img k = 1 := by
   rw [img, h]
   simp [wordProd]
 
-private theorem presentation_eq : SporadicName.Suz.presentation = Sporadic.suzPresentation := rfl
-
-theorem generatorCount_eq : Sporadic.suzPresentation.generatorCount = 7 := by
-  simp
-
 theorem relators_eval :
     ∀ v ∈ Sporadic.suzPresentation.relatorLetters, wordProd img v = 1 := by
   intro v hv
   apply mat_injective
   rw [mat_wordProd, mat_img, mat_one]
-  exact facts.rels v hv
+  exact Certificates.certificate9219.rels v hv
 
 @[expose] noncomputable def toJ :
     Sporadic.suzPresentation.Group →* J :=
@@ -73,7 +67,7 @@ theorem img_mem_range (k : ℕ) :
     img k ∈ toJ.range := by
   by_cases hk : k < 7
   · exact ⟨presGen Sporadic.suzPresentation k,
-      presHom_presGen _ _ _ (by rw [generatorCount_eq]; exact hk)⟩
+      presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.suzPresentation_generatorCount]; exact hk)⟩
   · rw [img_of_le (by omega)]
     exact one_mem _
 
@@ -81,7 +75,7 @@ theorem a_mem_range :
     a ∈ toJ.range := by
   have h : wordProd img (wordAt surjWords 0) = a := by
     apply mat_injective
-    rw [mat_wordProd, mat_img, facts.surjA]
+    rw [mat_wordProd, mat_img, Certificates.certificate9219.surjA]
     exact a_val.symm
   rw [← h]
   exact wordProd_mem img_mem_range _
@@ -90,7 +84,7 @@ theorem b_mem_range :
     b ∈ toJ.range := by
   have h : wordProd img (wordAt surjWords 1) = b := by
     apply mat_injective
-    rw [mat_wordProd, mat_img, facts.surjB]
+    rw [mat_wordProd, mat_img, Certificates.certificate9219.surjB]
     exact b_val.symm
   rw [← h]
   exact wordProd_mem img_mem_range _
@@ -110,14 +104,14 @@ theorem nonempty_mulEquiv_of_card_le
   show Finite SporadicName.Suz.presentation.Group →
     Nat.card SporadicName.Suz.presentation.Group ≤ 448345497600 →
     Nonempty (Blueprint.NativeSporadic.Suz ≃* SporadicName.Suz.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_Suz]
   intro hfin hcard
   obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective toJ toJ_surjective hcard (by rw [card_J])
   exact ⟨suzEquivJ.trans e⟩
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Suz ≃* SporadicName.Suz.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Suz.finite_card_le.1
-    Presentation.Suz.finite_card_le.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelBounds.suz.1
+    CertificateChecks.KernelBounds.suz.2
 
 end CFSG.Sporadic.Bridge.Suz

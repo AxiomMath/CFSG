@@ -7,6 +7,10 @@ public import Certificates.Certificate17027
 public import Certificates.Certificate5952
 public import Certificates.Certificate12952
 public import Certificates.Certificate14951
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -23,14 +27,7 @@ theorem s1_mem_Vset : s1 ∈ Vset := by decide +kernel
 
 theorem Eset_fix_g1 : ∀ σ ∈ Eset, pact σ g1 = g1 := by decide +kernel
 
-theorem g1_ne_zero : g1 ≠ 0 := by decide +kernel
-
 theorem g1_ne_z0 : g1 ≠ z0 := by decide +kernel
-
-theorem zU_pow_odd {G : Type*} [Group G] {z : G} (hz : z * z = 1) {k : ℕ} (hk : Odd k) :
-    z ^ k = z := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, pow_two, hz, one_pow, one_mul]
 
 theorem eq_of_mulVec_eq {A B : Matrix (Fin 4) (Fin 4) (ZMod 2)}
     (h : ∀ v : V4, A.mulVec v = B.mulVec v) : A = B := by
@@ -523,7 +520,7 @@ theorem odd_order_central
     · rw [← hc] at h
       exact h
     · rw [← hc] at h
-      rw [h, zU_pow_odd C.zU_mul_self hodd] at hcpow
+      rw [h, pow_odd_of_mul_self_eq_one C.zU_mul_self hodd] at hcpow
       exact absurd hcpow C.zU_ne_one
   rw [hcz] at hc
   calc g * p * g⁻¹ = (g * p * g⁻¹ * p⁻¹) * p := by group
@@ -690,7 +687,7 @@ theorem exists_u' : ∃ u ∈ centerOf (baum S), u ∉ centerOf (borelP M L) := 
       exact congrArg (fun y : ↥H => (y : G)) hcomm
   · intro h
     rcases (X.centerOf_P_iff _).mp h with h1 | h1
-    · apply g1_ne_zero
+    · apply CertificateChecks.Batch17037.g1_ne_zero'_19
       have h2 : C.iV g1w = C.iV 0 := by
         rw [C.iV_zero]
         exact Subtype.ext h1

@@ -18,6 +18,7 @@ public import Certificates.Kernel.B433Alt.Ch.O7
 public import Certificates.Kernel.Y442.Model
 public import CFSG.YGroups.Y442Twist.Model
 public import CFSG.Certificates.Kernel.B433Alt.StLen
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 set_option maxRecDepth 100000
 
@@ -32,18 +33,13 @@ open CFSG.KC.B4A CFSG.KC.B433Alt CFSG.YGroups CFSG.Certificates.CosetEnumeration
 #kc_forall_tree el_all (fun e => CFSG.KD.B4AC.elChk e = true) 2150 CFSG.KD.B4AC.el
 #kc_forall_tree orb_all (fun k => CFSG.KD.B4AC.orbChk k = true) 824 CFSG.KD.B4AC.orb
 
-theorem sB_eq (v : ℕ) (k : ℕ → Bool) : sB v k = k v := by cases v <;> rfl
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem ptsOK_spec {f : ℕ → Bool} {a : ℕ} : ∀ {n : ℕ}, CFSG.KD.B4A.ptsOK f a n = true →
     ∀ i < n, a + i < 31671 → f (a + i) = true
   | 0, _, i, hi, _ => absurd hi (Nat.not_lt_zero _)
   | n + 1, h, i, hi, hlt => by
     change andB (CFSG.KD.B4A.ptsOK f a n) (Bool.rec (motive := fun _ => Bool) true (f (Nat.add a n))
       (Nat.blt (Nat.add a n) 31671)) = true at h
-    rw [andB_iff] at h
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact ptsOK_spec h.1 i hi hlt
     · have hb : Nat.blt (Nat.add a i) 31671 = true := by rw [Nat.blt_eq]; exact hlt
@@ -58,7 +54,7 @@ theorem tables : Tables rho432F CFSG.KD.B4A.LP where
     have hk : 32 * c + (x : ℕ) / 1000 < 320 := by omega
     have h := let_all (32 * c + x / 1000) hk
     unfold CFSG.KD.B4A.letChk at h
-    rw [sB_eq, sB_eq, andB_iff] at h
+    rw [CFSG.KC.B4A.ar_sB, CFSG.KC.B4A.ar_sB, CFSG.KC.B433Alt.stL_andB_eq_true] at h
     have hd : Nat.div (32 * c + x / 1000) 32 = c := by
       change (32 * c + (x : ℕ) / 1000) / 32 = c
       omega
@@ -78,7 +74,7 @@ theorem tables : Tables rho432F CFSG.KD.B4A.LP where
     have hk : 8 * (10 * p + q) + x / 4000 < 800 := by omega
     have h := pair_all (8 * (10 * p + q) + x / 4000) hk
     unfold CFSG.KD.B4A.pairChk at h
-    rw [sB_eq, sB_eq, sB_eq, sB_eq, andB_iff] at h
+    rw [CFSG.KC.B4A.ar_sB, CFSG.KC.B4A.ar_sB, CFSG.KC.B4A.ar_sB, CFSG.KC.B4A.ar_sB, CFSG.KC.B433Alt.stL_andB_eq_true] at h
     have hd : Nat.div (8 * (10 * p + q) + x / 4000) 8 = 10 * p + q := by
       change (8 * (10 * p + q) + x / 4000) / 8 = 10 * p + q
       omega
@@ -231,7 +227,7 @@ theorem el_ok (e : ℕ) (he : CFSG.KD.B4AC.EL e ≠ 0) :
   by_cases h : e % 4096 < 2150
   · have := el_all _ h
     unfold CFSG.KD.B4AC.elChk CFSG.KD.B4AC.baseOf at this
-    rw [sB_eq, cbOf_eq] at this
+    rw [CFSG.KC.B4A.ar_sB, cbOf_eq] at this
     exact this
   · exact absurd (EL_zero _ hlt (by omega)) he
 
@@ -268,7 +264,7 @@ theorem orb0 {l i : ℕ} (hl : l < 5) (hi : i < LK l) :
   have hk : LC l + i < 824 := by omega
   have h := orb_all (LC l + i) hk
   unfold orbChk at h
-  rw [sB_eq, hcl i hi, shiftRight_four (by omega), land_fifteen (by omega)] at h
+  rw [CFSG.KC.B4A.ar_sB, hcl i hi, shiftRight_four (by omega), land_fifteen (by omega)] at h
   exact Nat.eq_of_beq_eq_true h
 
 section

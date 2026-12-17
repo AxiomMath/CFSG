@@ -18,8 +18,9 @@ public import CFSG.Certificates.Kernel.Spor.PRecSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThreeCore.Spec
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.M23
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -41,19 +42,6 @@ local notation "⟪" w "⟫" => wordG letG w
 
 abbrev Cx : Subgroup (Equiv.Perm (Fin 23)) :=
   NativeSporadic.M23 ⊓ Subgroup.centralizer ({⟪xW⟫} : Set (Equiv.Perm (Fin 23)))
-
-theorem sB12641 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bA12641 {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true :=
-  (bAnd_iff a b).1 h
-
-theorem bIfT12641 {c t e : Bool} (h : bIf(c, t, e) = true) (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bIfF12641 {c t e : Bool} (h : bIf(c, t, e) = true) (hc : c = false) : e = true := by
-  subst hc
-  exact h
 
 theorem pinA : PRep 23 5 (GN 0) gA := by unfold PRep; decide +kernel
 theorem pinB : PRep 23 5 (GN 1) gB := by unfold PRep; decide +kernel
@@ -123,14 +111,12 @@ theorem prep_inv12641 {P Q : Nat} {σ : Equiv.Perm (Fin 23)} (hP : PRep 23 5 P �
   rw [hP (σ⁻¹ x), hs] at e
   exact e
 
-theorem beq_self12641 (a : Nat) : Nat.beq a a = true := Eq.mpr (Nat.beq_eq_true_eq a a) rfl
-
 theorem ne_of_beq12641 {p q : Nat} {σ τ : Equiv.Perm (Fin 23)}
     (cp : canonK 23 5 (mask 5) (23 * 5) p = true) (cq : canonK 23 5 (mask 5) (23 * 5) q = true)
     (hp : PRep 23 5 p σ) (hq : PRep 23 5 q τ) (e : Nat.beq p q = false) : σ ≠ τ := by
   intro h
   rw [h] at hp
-  rw [code_eq_of_prep cp cq hp hq, beq_self12641] at e
+  rw [code_eq_of_prep cp cq hp hq, Nat.beq_refl] at e
   exact Bool.noConfusion e
 
 theorem pinXi : PRep 23 5 (EI 0) ⟪xW⟫⁻¹ := prep_inv12641 pinX (el_facts (j := 0) (by norm_num)).2.2
@@ -144,27 +130,27 @@ theorem x_fix : ∀ i : Fin 23, ⟪xW⟫ i = i ↔ i ∈ ({0, 1, 2, 10, 15} : Fi
   rw [← hF i]
   have hx := pinX i
   cases hb : Nat.beq (pg 5 (mask 5) (EL 0) i) i
-  · have h' := bIfF12641 h hb
+  · have h' := bIf_f h hb
     have hne : ((⟪xW⟫ i : Fin 23) : ℕ) ≠ i := fun e => by
-      rw [hx, e, beq_self12641] at hb
+      rw [hx, e, Nat.beq_refl] at hb
       exact Bool.noConfusion hb
     constructor
     · intro e
       exact absurd (congrArg Fin.val e) hne
     · intro hin
-      exact absurd (bIfT12641 h' hin) Bool.false_ne_true
-  · exact ⟨fun _ => bIfT12641 h hb, fun _ => Fin.ext (hx.symm.trans (Nat.eq_of_beq_eq_true hb))⟩
+      exact absurd (bIf_of h' hin) Bool.false_ne_true
+  · exact ⟨fun _ => bIf_of h hb, fun _ => Fin.ext (hx.symm.trans (Nat.eq_of_beq_eq_true hb))⟩
 
 theorem inv_facts12641 : ⟪invWg⟫ * ⟪xW⟫ * ⟪invWg⟫⁻¹ = ⟪xW⟫⁻¹ ∧ ⟪xW⟫⁻¹ ≠ ⟪xW⟫ := by
   have h := ch12641_inv
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
-  have e := CFSG.KC.EnumSound.eq22_prep h1 pinG pinX pinXi pinG
+  have e := KC.A45Cls.eq22_sound h1 pinG pinX pinXi pinG
   refine ⟨by rw [e]; group, ?_⟩
   have hb : Nat.beq (EL 0) (EI 0) = false := by
     cases hc : Nat.beq (EL 0) (EI 0)
     · rfl
-    · exact absurd (bIfT12641 h2 hc) Bool.false_ne_true
+    · exact absurd (bIf_of h2 hc) Bool.false_ne_true
   obtain ⟨c0, ci0, -⟩ := el_facts (j := 0) (by norm_num)
   exact (ne_of_beq12641 c0 ci0 pinX pinXi hb).symm
 
@@ -181,7 +167,7 @@ theorem comm_all : cmK (EL 2) (EL 0) = true ∧ cmK (EL 3) (EL 0) = true ∧
 
 theorem mem_of_cm {p : Nat} {σ : Equiv.Perm (Fin 23)} (hp : PRep 23 5 p σ)
     (hm : σ ∈ NativeSporadic.M23) (h : cmK p (EL 0) = true) : σ ∈ Cx := by
-  have e := CFSG.KC.EnumSound.eq22_prep h hp pinX pinX hp
+  have e := KC.A45Cls.eq22_sound h hp pinX pinX hp
   refine mem_inf.2 ⟨hm, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   first
   | exact e
@@ -206,9 +192,9 @@ theorem wit_of {r h : Nat} (hr : r < 11) (hh : h < 11) {ρ η : Equiv.Perm (Fin 
   have cz := CFSG.KC.BfsPin.canonK_pcomp cr
     (CFSG.KC.BfsPin.canonK_pcomp ch (CFSG.KC.BfsPin.canonK_pcomp cr chi))
   unfold witK at hw
-  rw [sB12641] at hw
+  rw [CFSG.KS.PF.strictB_eqP] at hw
   cases hz : Nat.beq (pc (EL r) (pc (EL h) (pc (EL r) (EI h)))) idK
-  · have h3 := Nat.eq_of_beq_eq_true (bIfF12641 hw hz)
+  · have h3 := Nat.eq_of_beq_eq_true (bIf_f hw hz)
     have p3 : PRep 23 5 (pc (pc (EL r) (pc (EL h) (pc (EL r) (EI h))))
         (pc (pc (EL r) (pc (EL h) (pc (EL r) (EI h)))) (pc (EL r) (pc (EL h) (pc (EL r) (EI h))))))
         (ρ * (η * ρ * η⁻¹) * (ρ * (η * ρ * η⁻¹) * (ρ * (η * ρ * η⁻¹)))) :=
@@ -216,8 +202,8 @@ theorem wit_of {r h : Nat} (hr : r < 11) (hh : h < 11) {ρ η : Equiv.Perm (Fin 
     rw [h3] at p3
     refine ⟨?_, ne_of_beq12641 cz canon_id12641 pz prep_id12641 hz⟩
     rw [pow_three]
-    exact CFSG.KC.OrbGroup.prep_eq p3 prep_id12641
-  · exact absurd (bIfT12641 hw hz) Bool.false_ne_true
+    exact Suz27216.suzPrep_eq p3 prep_id12641
+  · exact absurd (bIf_of hw hz) Bool.false_ne_true
 
 theorem ord_all : witK 4 7 = true ∧ witK 5 8 = true ∧ witK 6 9 = true := by
   have h := ch12641_ord
@@ -261,14 +247,14 @@ theorem lvK_spec {l N b k : Nat} {f : Nat → Nat → Bool} (h : lvK l N b f k =
     wp (TW (23 * l + k)) (TL (23 * l + k)) b = PT (23 * l + k) ∧
     f (TW (23 * l + k)) (TL (23 * l + k)) = true := by
   unfold lvK at h
-  simp only [sB12641] at h
-  obtain ⟨h1, h2⟩ := bA12641 h
-  obtain ⟨h3, h4⟩ := bA12641 h2
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+  obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h2
   refine ⟨fun hk => ?_, fun hk => ?_, Nat.eq_of_beq_eq_true h3, h4⟩
   · have e : Nat.beq (Nat.succ k) N = true := Nat.beq_eq_true_eq _ _ ▸ hk
-    exact Nat.blt_eq.mp (bIfT12641 h1 e)
+    exact Nat.blt_eq.mp (bIf_of h1 e)
   · have e : Nat.beq (Nat.succ k) N = false := Bool.eq_false_iff.2 fun h => hk (Nat.eq_of_beq_eq_true h)
-    exact Nat.blt_eq.mp (bIfF12641 h1 e)
+    exact Nat.blt_eq.mp (bIf_f h1 e)
 
 theorem lv_all : (∀ k < 23, lvK 0 23 0 (fun _ _ => true) k = true) ∧
     (∀ k < 22, lvK 1 22 1 (fun W L => fx1 0 W L) k = true) ∧
@@ -299,23 +285,23 @@ theorem level_entry {l k : ℕ} (hl : l < 5) (hk : k < Nl l) :
     interval_cases j
     exact fx_of (by norm_num) e4
   · obtain ⟨e1, e2, e3, e4⟩ := lvK_spec (a2 k hk)
-    obtain ⟨f0, f1⟩ := bA12641 e4
+    obtain ⟨f0, f1⟩ := SporSch.Pf.band_t e4
     refine ⟨e1, e2, e3, fun j hj => ?_⟩
     interval_cases j
     · exact fx_of (by norm_num) f0
     · exact fx_of (by norm_num) f1
   · obtain ⟨e1, e2, e3, e4⟩ := lvK_spec (a3 k hk)
-    obtain ⟨f0, f⟩ := bA12641 e4
-    obtain ⟨f1, f2⟩ := bA12641 f
+    obtain ⟨f0, f⟩ := SporSch.Pf.band_t e4
+    obtain ⟨f1, f2⟩ := SporSch.Pf.band_t f
     refine ⟨e1, e2, e3, fun j hj => ?_⟩
     interval_cases j
     · exact fx_of (by norm_num) f0
     · exact fx_of (by norm_num) f1
     · exact fx_of (by norm_num) f2
   · obtain ⟨e1, e2, e3, e4⟩ := lvK_spec (a4 k hk)
-    obtain ⟨f0, f⟩ := bA12641 e4
-    obtain ⟨f1, f⟩ := bA12641 f
-    obtain ⟨f2, f3⟩ := bA12641 f
+    obtain ⟨f0, f⟩ := SporSch.Pf.band_t e4
+    obtain ⟨f1, f⟩ := SporSch.Pf.band_t f
+    obtain ⟨f2, f3⟩ := SporSch.Pf.band_t f
     refine ⟨e1, e2, e3, fun j hj => ?_⟩
     interval_cases j
     · exact fx_of (by norm_num) f0
@@ -457,11 +443,11 @@ theorem selK_of {p : Nat} {y : Equiv.Perm (Fin 23)} (hp : canonK 23 5 (mask 5) (
     (hy : PRep 23 5 p y) (h1 : y ≠ 1) (hq : y ^ 2 = 1 ∨ y ^ 5 = 1) : selK p = true := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hne : Nat.beq p idK = false := Bool.eq_false_iff.2 fun h =>
-    h1 (CFSG.KC.OrbGroup.prep_eq hy (by rw [Nat.eq_of_beq_eq_true h]; exact prep_id12641))
+    h1 (Suz27216.suzPrep_eq hy (by rw [Nat.eq_of_beq_eq_true h]; exact prep_id12641))
   have h2 : PRep 23 5 (pc p p) (y * y) := prep_pcomp hn hy hy
   have c2 := CFSG.KC.BfsPin.canonK_pcomp hp hp
   unfold selK
-  rw [hne, sB12641]
+  rw [hne, CFSG.KS.PF.strictB_eqP]
   rcases hq with hq | hq
   · have e : pc p p = idK := code_eq_of_prep c2 canon_id12641 h2 (by
       rw [← pow_two, hq]; exact prep_id12641)
@@ -510,7 +496,7 @@ theorem rows_cover : ∀ y ∈ Cx, (orderOf y).Prime →
   obtain ⟨i, hi, rfl⟩ := (hmem y).1 (heq ▸ hy)
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hci : ∀ i < 180, canonK 23 5 (mask 5) (23 * 5) (CE.T i) = true := fun i hi =>
-    (penumPt_specH (ce_pt i (by rw [ce_bind.2.2.2.2.2.1]; exact hi))).1
+    (PEnum.penumPt_spec (ce_pt i (by rw [ce_bind.2.2.2.2.2.1]; exact hi))).1
   have hdvd : orderOf (e i) ∣ 180 := by
     rw [← hcard, ← Subgroup.orderOf_mk (e i) hy]
     exact orderOf_dvd_natCard _
@@ -522,10 +508,10 @@ theorem rows_cover : ∀ y ∈ Cx, (orderOf y).Prime →
   have hsel := selK_of (hci i hi) (he i hi) h1 hpow
   have hcv := cv_all i hi
   unfold cvK at hcv
-  rw [sB12641, hsel] at hcv
-  simp only [sB12641] at hcv
-  obtain ⟨hj, h⟩ := bA12641 hcv
-  obtain ⟨hk, h⟩ := bA12641 h
+  rw [CFSG.KS.PF.strictB_eqP, hsel] at hcv
+  simp only [CFSG.KS.PF.strictB_eqP] at hcv
+  obtain ⟨hj, h⟩ := SporSch.Pf.band_t hcv
+  obtain ⟨hk, h⟩ := SporSch.Pf.band_t h
   have hj' := Nat.blt_eq.mp hj
   have hk' : Nat.shiftRight (Cv i) 16 < 180 := by
     rw [← ce_bind.2.2.2.2.2.1]; exact Nat.blt_eq.mp hk
@@ -537,7 +523,7 @@ theorem rows_cover : ∀ y ∈ Cx, (orderOf y).Prime →
     · exact ⟨r1W, by simp, pinR1⟩
     · exact ⟨r2W, by simp, pinR2⟩
   obtain ⟨r, hrm, hrp⟩ := hr
-  have hc := CFSG.KC.EnumSound.eq22_prep h (he i hi) (he k hk') (he k hk') hrp
+  have hc := KC.A45Cls.eq22_sound h (he i hi) (he k hk') (he k hk') hrp
   refine ⟨r, hrm, e k, heq ▸ (hmem (e k)).2 ⟨k, hk', rfl⟩, ?_⟩
   calc e i = e i * e k * (e k)⁻¹ := by group
     _ = e k * ⟪r⟫ * (e k)⁻¹ := by rw [hc]
@@ -584,15 +570,15 @@ theorem m23_conj_x : ∀ t ∈ NativeSporadic.M23, orderOf t = 3 →
   have hi' : i < S.cnt := by rw [ce_bind.2.2.2.2.2.2.2.2.2.2.2.2.1]; exact hi
   have hsyl := allN_spec ch12641_syl i hi'
   unfold sylK at hsyl
-  rw [sB12641] at hsyl
+  rw [CFSG.KS.PF.strictB_eqP] at hsyl
   have hne : Nat.beq (S.T i) idK = false := Bool.eq_false_iff.2 fun h => by
-    have h1 : e i = 1 := CFSG.KC.OrbGroup.prep_eq (he i hi)
+    have h1 : e i = 1 := Suz27216.suzPrep_eq (he i hi)
       (by rw [Nat.eq_of_beq_eq_true h]; exact prep_id12641)
     rw [h1, orderOf_one] at hs3
     exact absurd hs3 (by norm_num)
-  have h := bIfF12641 hsyl hne
-  simp only [sB12641] at h
-  have hu := CFSG.KC.EnumSound.eq22_prep h (wperm_prep12641 (SW i) (SL i)) (he i hi) pinX
+  have h := bIf_f hsyl hne
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  have hu := KC.A45Cls.eq22_sound h (wperm_prep12641 (SW i) (SL i)) (he i hi) pinX
     (wperm_prep12641 (SW i) (SL i))
   refine ⟨(wW gA gB (SW i) (SL i))⁻¹, inv_mem (wW_mem23 _ _), ?_⟩
   calc e i = (wW gA gB (SW i) (SL i))⁻¹ * (wW gA gB (SW i) (SL i) * e i) := by group

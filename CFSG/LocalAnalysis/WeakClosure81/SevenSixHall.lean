@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSix
 public import CFSG.LocalAnalysis.WeakClosure81.SevenCommI
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeTwo
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,33 +14,12 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem le_sup_zpowers_of_relIndex_eq_two {L K : Subgroup G} (_hLK : L ≤ K)
-    (h : L.relIndex K = 2) {a : G} (haK : a ∈ K) (haL : a ∉ L) :
-    K ≤ L ⊔ Subgroup.zpowers a := by
-  intro x hxK
-  have hKindex : (L.subgroupOf K).index = 2 := h
-  by_cases hxL : x ∈ L
-  · exact Subgroup.mem_sup_left hxL
-  · have hmul := Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) hKindex
-      (a := (⟨x, hxK⟩ : K)) (b := (⟨a, haK⟩ : K))
-    have hxa : x * a ∈ L := by
-      have : (⟨x, hxK⟩ : K) * (⟨a, haK⟩ : K) ∈ L.subgroupOf K := by
-        rw [hmul]
-        exact ⟨fun hx' => absurd (Subgroup.mem_subgroupOf.mp hx') hxL,
-          fun ha' => absurd (Subgroup.mem_subgroupOf.mp ha') haL⟩
-      exact Subgroup.mem_subgroupOf.mp this
-    have hmem : (x * a) * a⁻¹ ∈ L ⊔ Subgroup.zpowers a :=
-      (L ⊔ Subgroup.zpowers a).mul_mem (Subgroup.mem_sup_left hxa)
-        (Subgroup.mem_sup_right ((Subgroup.zpowers a).inv_mem (Subgroup.mem_zpowers a)))
-    rwa [show (x * a) * a⁻¹ = x by group] at hmem
-
 private theorem mem_normalizer_sup_of_conj_mem {U J : Subgroup G} {u x : G}
     (hJfix : conjSubgroup J x = J) (hUJ2 : (U ⊓ J).relIndex U = 2) (hu : u ∈ U)
     (huJ : u ∉ J) (hxux : x⁻¹ * u * x ∈ U ⊔ J) :
     x ∈ Subgroup.normalizer ((U ⊔ J : Subgroup G) : Set G) := by
   have hUle : U ≤ (U ⊓ J) ⊔ Subgroup.zpowers u :=
-    le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu
+    s762C_le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu
       (fun h => huJ (Subgroup.mem_inf.mp h).2)
   have hconjU : conjSubgroup U x ≤ U ⊔ J := by
     calc conjSubgroup U x ≤ conjSubgroup ((U ⊓ J) ⊔ Subgroup.zpowers u) x :=
@@ -93,7 +73,7 @@ theorem seven_six_one_hall {V H E J A X Y : Subgroup G}
     have hUbase : U ∈ omegaSet U H E := by rw [omegaSet_eq_of_mem hU]; exact hU
     have hIeq : iSub U H E = iSub V H E := iSub_eq_of_mem hU
     have hfirst := seven_six_one_relIndex_eq_two (V := U) (H := H) (E := E) (J := J)
-      (A := A) (X := X) (isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI)
+      (A := A) (X := X) (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI)
       hE hEH hEnorm (by rw [omegaSet_eq_of_mem hU]; exact hOmH) hJ hJnorm
       (by rw [iSub_eq_of_mem hU]; exact hIJ) hJX hXH hAX hXodd hfaith U hUbase
       hUleA
@@ -106,14 +86,14 @@ theorem seven_six_one_hall {V H E J A X Y : Subgroup G}
       exact hOmH W hW
     have hN : ∀ W ∈ omegaSet U H E, ⁅W, U⁆ ≠ ⊥ →
         U ⊓ Subgroup.normalizer (W : Set G) = U ⊓ iSub U H E :=
-      nVSub_eq_inf_iSub_of_relIndex_eq_two (V := U) (isElemAbelian_of_mem_omegaSet hV hU)
+      nVSub_eq_inf_iSub_of_relIndex_eq_two (V := U) (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU)
         (isTI_of_mem_omegaSet hU hTI) hE hEH hEnorm hOmU hfirst.2
     obtain ⟨g, hUg, -, hUnotO⟩ := mem_omegaSet.mp hU
     have hUnotJ : ¬ U ≤ J := fun hUJ => hUnotO (hUJ.trans hJ)
     obtain ⟨u, hu, huJ⟩ := Set.not_subset.mp hUnotJ
-    have hu2 : u * u = 1 := elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet hV hU) hu
+    have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) hu
     have hex : ∀ w ∈ U ⊓ iSub U H E, ∃ a ∈ iSub U H E, ⁅a, u⁆ = w :=
-      exists_commutator_eq_of_mem_inf_iSub (V := U) (isElemAbelian_of_mem_omegaSet hV hU)
+      exists_commutator_eq_of_mem_inf_iSub (V := U) (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU)
         (isTI_of_mem_omegaSet hU hTI) hEH hEnorm hOmU hUbase hN hu
         (by rw [hIeq]; intro h; exact huJ (hIJ h))
     have hfix : ∀ x ∈ X, x⁻¹ * (u * x * u⁻¹) ∈ J →
@@ -132,7 +112,7 @@ theorem seven_six_one_hall {V H E J A X Y : Subgroup G}
         mem_normalizer_sup_of_conj_mem hJfix hUJ2 hu huJ hxux
       obtain ⟨m, hm, j, hj, hxmj⟩ :=
         seven_three_four_normalizer (V := U) (H := H) (E := E) (J := J)
-          (isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI) hE hEH hEnorm
+          (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI) hE hEH hEnorm
           hUbase hOmU hJ hJnorm (by rw [hIeq]; exact hIJ) (hXH hxX) hxN
       have hmH : m ∈ H := (Subgroup.mem_inf.mp hm).1
       have hmN : m ∈ Subgroup.normalizer (U : Set G) := (Subgroup.mem_inf.mp hm).2
@@ -249,7 +229,7 @@ theorem seven_six_one_hall {V H E J A X Y : Subgroup G}
           (le_normalizer_of_subgroupOf_normal hIleH hInorm (hOmH U hU hu))]
     have hUnorm : U ≤ Subgroup.normalizer ((S ⊔ iSub V H E : Subgroup G) : Set G) := by
       have hUle : U ≤ (U ⊓ J) ⊔ Subgroup.zpowers u :=
-        le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu
+        s762C_le_sup_zpowers_of_relIndex_eq_two inf_le_left hUJ2 hu
           (fun h => huJ (Subgroup.mem_inf.mp h).2)
       refine hUle.trans ?_
       refine sup_le ?_ ?_

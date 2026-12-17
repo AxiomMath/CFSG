@@ -20,7 +20,7 @@ private theorem card_eq_three_of_ranks {ι : Type*} (T : Finset ι) (k m : ι �
     (hm : ∀ i ∈ T, m i + 1 ≤ max 2 (k i)) (h3 : 3 ≤ ∑ i ∈ T, m i) :
     T.card = 3 ∧ ∀ i ∈ T, k i ≤ 1 := by
   have hne : T.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro hT
     rw [hT] at h3
     simp at h3

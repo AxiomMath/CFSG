@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviSULift
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_torus_triple (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ} (hn : 8 �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set σ := unitaryInvolution F 2 1 with hσdef
   have hσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hF
-  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_omega_eightU hF
   have hn2 : 4 ≤ n / 2 := by omega
   have hm : ∀ k : ℕ, k + 1 < n / 2 → k < n / 2 := fun k hk => by omega
   have hdiag : ∀ (k : ℕ) (hk : k + 1 < n / 2), ∃ g : SU σ n,

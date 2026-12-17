@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.StandardType.FS81.S7CentDefs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7E7Incl
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.E7RecogL3
 import CFSG.LocalAnalysis.StandardType.FS81.S7CharTwoModData
 import CFSG.LocalAnalysis.StandardType.FS81.S7DataMap
@@ -22,6 +21,7 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7RootEmbE7
 import CFSG.LocalAnalysis.StandardType.FS81.S7RootEmbTwD7
 import CFSG.LocalAnalysis.StandardType.FS81.S7RootSL2
 import CFSG.LocalAnalysis.StandardType.FS81.S7SylowCentralMap
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -37,17 +37,6 @@ local notation "Qθ" => EPilot.highRadical Tag.E8 (GaloisField 2 1)
 local notation "Dθ" => EPilot.perpLevi Tag.E8 (GaloisField 2 1)
 local notation "s₇" => EPilot.pinnedElt Tag.E7 (highRoot Tag.E7) (1 : ZMod 2)
 local notation "Q₇" => EPilot.highRadical Tag.E7 (ZMod 2)
-
-private theorem map_conj_eq_of_mem_normalizer {M : Type} [Group M] {H : Subgroup M} {c : M}
-    (hc : c ∈ Subgroup.normalizer (H : Set M)) : H.map (MulAut.conj c).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp hc
-
-private theorem pinnedElt_highRoot_E7_mem_highRadical :
-    s₇ ∈ Q₇ := by
-  have hθ : highRoot .E7 ∈ parabolicRadicalRoots .E7 (EPilot.perpNodes .E7) :=
-    (EPilot.mem_parabolicRadicalRoots_perpNodes_iff_iform (Or.inr (Or.inl rfl))).2
-      ⟨isRoot_highRoot _, iform_self_pos_of_isRoot (isRoot_highRoot _)⟩
-  exact Subgroup.mem_subgroupOf.2 (pinnedX_mem_rootSpan hθ 1)
 
 section E7Model
 
@@ -80,7 +69,7 @@ private theorem e7_data_model_highRoot (r : ↥(adjointGroup .E7 (ZMod 2)))
     rw [hC]
     exact le_sup_right
   refine ⟨g * r * g⁻¹, Q₇, EPilot.perpLevi .E7 (ZMod 2), D, g, rfl, ?_, ?_⟩
-  · refine ⟨pinnedElt_highRoot_E7_mem_highRadical, le_top, hQ2,
+  · refine ⟨s7_mem_Q7, le_top, hQ2,
       commutator_highRadical_le_zpowers (τ := .E7) (K := ZMod 2) (Or.inl rfl) (Nat.card_zmod 2),
       fun x hx => Subgroup.mem_centralizer_singleton_iff.1 (hQC hx),
       fun x _ hx => mem_zpowers_of_centralizes_highRadical_E7 x hx, le_top,
@@ -88,7 +77,7 @@ private theorem e7_data_model_highRoot (r : ↥(adjointGroup .E7 (ZMod 2)))
       hJD hbJ, hb3⟩
   · refine ⟨pinnedElt_highRoot_mem_highRadical,
       commutator_highRadical_le_zpowers (τ := .E8) (K := GF₂) (Or.inr rfl)
-        natCard_galoisField_two_one,
+        card_galoisField_two_one,
       highRadical_E7_trivial_on_modW, ?_⟩
     intro x hx hxσ hxW
     exact mem_map_highRadical_E7_of_trivial_on_modW x hx hxσ hxW
@@ -117,7 +106,7 @@ theorem exists_e7_data_model (s r : ↥(adjointGroup .E7 (ZMod 2)))
     exact (le_sup_right : Dθ ≤ Qθ ⊔ Dθ) hcD
   have hmod := E7ModuleData.map (MulAut.conj (e7Incl h)).toMonoidHom
     (MulAut.conj (e7Incl h)).injective hmod₀
-  rw [map_conj_eq_of_mem_normalizer hcQ, map_conj_eq_of_mem_normalizer
+  rw [map_conj_eq_self hcQ, map_conj_eq_self
     (Subgroup.le_normalizer hcD)] at hmod
   have ht : (MulAut.conj (e7Incl h)).toMonoidHom tθ = tθ := by
     have := Subgroup.mem_centralizer_singleton_iff.1 hcC

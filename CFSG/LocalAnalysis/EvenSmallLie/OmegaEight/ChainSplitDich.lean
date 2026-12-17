@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitAffine
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,7 +31,7 @@ theorem tauMat_e₀ (ε : Eps) : tauMat ε *ᵥ (Pi.single 0 1 : V6) = Pi.single
 theorem qfV_tau_add (ε : Eps) (v : V6) :
     qfV ε (tauMat ε *ᵥ v + Pi.single 0 1) = qfV ε v := by
   have h1 : (Pi.single 0 1 : V6) = toVec 6 1 := by rw [← toVec_two_pow' 0]; rfl
-  conv_lhs => rw [← toVec_vecBits v, h1, tauMat, mulVec_toVec, ← toVec_xor]
+  conv_lhs => rw [← toVec_vecBits v, h1, tauMat, mulVec_toVec, ← KC.O8.DickPf.dtoVec_xor]
   have hx := vecBits_lt v
   have hlt : bmulVec 6 6 (CPrime.reflRows ε 1) (vecBits v) ^^^ 1 < 64 :=
     Nat.xor_lt_two_pow (n := 6) (by simpa using bmulVec_lt _ _) (by norm_num)
@@ -65,7 +67,7 @@ theorem trichotomyX [Finite G] :
     rw [hS.rad.lin_add hgQ, hS.rad.lin_add hgQ]
     have e : ∀ c u v w : V6, c + (u + v + w) = c + u + (c + v) + (c + w) := by
       intro c u v w
-      have := v6_add_self c
+      have := CPrime.add_self_V6 c
       calc c + (u + v + w) = c + u + v + w + (c + c) := by rw [this, add_zero]; abel
         _ = c + u + (c + v) + (c + w) := by abel
     exact e _ _ _ _
@@ -81,9 +83,9 @@ theorem trichotomyX [Finite G] :
       have := h0
       rwa [affHomN_applyX, hlin0, add_zero] at this
     have hgNA := hC.mem_NA_of_cOf_eq_zeroX hS hinv g.2 hc
-    obtain ⟨b, hb, x, hx, hbx⟩ := exists_mul_of_mem_sup_normalizer hC.PT_le_normalizer hgNA
+    obtain ⟨b, hb, x, hx, hbx⟩ := exists_mul_of_sup hC.PT_le_normalizer hgNA
     obtain ⟨y, hy, hxy⟩ := (hS.mem_supT_iff hS.K_le_H₀).1 hx
-    have htQ : t ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem fun q hq => by
+    have htQ : t ∈ normalizer (Q : Set G) := mem_normalizer_of_forall fun q hq => by
       rw [← hS.shape.commute_of_mem (hS.rad.Q_le_L hq), mul_inv_cancel_right]
       exact hq
     have hyQ := hS.K_le_normalizer_Q hy

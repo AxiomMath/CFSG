@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelF1051Base
 public import Certificates.Certificate442004
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelT0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TwoCore
+import Certificates.Kernel.A45Cls.Glue1051
+import CFSG.Shared.Certificates.Kernel.A45Cls.Glue1051
 
 public section
 
@@ -23,13 +25,13 @@ local notation "CL0" => Certificates.OmegaF1051.centL (elemsT QP45) z0
 theorem length_CL0 :
     List.length CL0 = 576 := by
   have h := card_inf_centralizer QP45 QP45_ok z0
-  rw [Certificates.certificate442004.card_CP] at h
+  rw [CertificateChecks.KernelA45.facts1051.card_CP] at h
   exact h.symm
 
 theorem z0_props :
     (z0 * z0 = 1 ∧ z0 ≠ 1) ∧ z0 ∈ QT0.originalSubgroup ∧
       ∀ t ∈ QT0.originalSubgroup, t * z0 = z0 * t :=
-  have h := Certificates.certificate442004
+  have h := CertificateChecks.KernelA45.facts1051
   ⟨⟨h.z_sq, h.z_ne⟩, h.z_mem, h.z_comm⟩
 
 theorem orderOf_z0 : orderOf z0 = 2 := by
@@ -42,24 +44,7 @@ theorem z0_mem_QT0 :
 
 theorem z0_mem_centerIn :
     z0 ∈ centerIn QT0.originalSubgroup :=
-  mem_centerIn_iff.2 ⟨z0_mem_QT0, fun t ht => (z0_props.2.2 t ht).symm⟩
-
-theorem mem_zpowers_z0 {x : P45} :
-    x ∈ zpowers z0 ↔ x = 1 ∨ x = z0 := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    have h : z0 ^ (k % 2) = z0 ^ k := by
-      have := zpow_mod_orderOf z0 k
-      rwa [orderOf_z0, Nat.cast_ofNat] at this
-    rcases Int.emod_two_eq_zero_or_one k with hk | hk
-    · left
-      rw [← h, hk, zpow_zero]
-    · right
-      rw [← h, hk, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.mem_zpowers _
+  sec5_mem_centerIn_iff.2 ⟨z0_mem_QT0, fun t ht => (z0_props.2.2 t ht).symm⟩
 
 theorem eq_z0_of_mem_centerIn
     {x : P45} (hx : x ∈ centerIn QT0.originalSubgroup) :
@@ -72,12 +57,12 @@ theorem eq_z0_of_mem_centerIn
   have heq : zpowers z0 = centerIn QT0.originalSubgroup :=
     Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, card_centerIn_QT0])
   rw [← heq] at hx
-  exact mem_zpowers_z0.1 hx
+  exact CertificateChecks.KernelA45.mem_zpowers_z.1 hx
 
 theorem q0l_closed :
     ((Q0l).length = 32 ∧ (Q0l).Nodup) ∧ (1 : P45) ∈ Q0l ∧
       ∀ a ∈ Q0l, a⁻¹ ∈ Q0l ∧ ∀ b ∈ Q0l, a * b ∈ Q0l := by
-  have h := Certificates.certificate442004
+  have h := CertificateChecks.KernelA45.facts1051
   have hlen := card_eq_length (fun g : P45 => g ∈ Certificates.OmegaS107.Q0) id
     Function.injective_id Q0l h.nodup_q0l
     (fun b => ⟨fun hb => ⟨b, (h.mem_q0l b).1 hb, rfl⟩,
@@ -93,7 +78,7 @@ theorem mem_Q32_iff {g : P45} : g ∈ Q32 ↔ g ∈ Q0l :=
 
 theorem mem_Q32_iff_mem_Q0 {g : P45} :
     g ∈ Q32 ↔ g ∈ Certificates.OmegaS107.Q0 :=
-  mem_Q32_iff.trans (Certificates.certificate442004.mem_q0l g)
+  mem_Q32_iff.trans (CertificateChecks.KernelA45.facts1051.mem_q0l g)
 
 theorem card_Q32 : Nat.card Q32 = 2 ^ 5 := by
   have hc := q0l_closed
@@ -107,7 +92,7 @@ theorem isPGroup_Q32 : IsPGroup 2 Q32 :=
 
 theorem Q32_le_oTwoC :
     Q32 ≤ oTwoC := fun _ hg =>
-  Certificates.certificate442004.le_oTwo (mem_Q32_iff_mem_Q0.1 hg)
+  CertificateChecks.KernelA45.facts1051.le_oTwo (mem_Q32_iff_mem_Q0.1 hg)
 
 theorem mem_normalizer_Q32
     {c : P45} (hc : c ∈ QA45.originalSubgroup) (hz : c * z0 = z0 * c) :
@@ -116,7 +101,7 @@ theorem mem_normalizer_Q32
       ∀ q ∈ Q32, c' * q * c'⁻¹ ∈ Q32 := by
     intro c' hc' hz' q hq
     rw [mem_Q32_iff_mem_Q0] at hq ⊢
-    exact Certificates.certificate442004.normal c'
+    exact CertificateChecks.KernelA45.facts1051.normal c'
       (Subgroup.mem_inf.2 ⟨hc', Subgroup.mem_centralizer_singleton_iff.2 hz'⟩) q hq
   have hzinv : c⁻¹ * z0 = z0 * c⁻¹ := Commute.inv_left (show Commute c z0 from hz)
   rw [Subgroup.mem_normalizer_iff]

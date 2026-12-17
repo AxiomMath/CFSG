@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.ModelCheck
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
 
 namespace CertificateChecks.KernelCSide
 
@@ -256,11 +257,6 @@ theorem allR_sound (f : ℕ → Bool) (lo k : ℕ) (h : allR f lo k = true) :
       · exact ih h i h1
       · exact hk
 
-theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases h' : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true h') h
-
 noncomputable def fixT (c1 t2 n : ℕ) : Bool := Nat.beq (mulK (mulK c1 n) t2) n
 
 noncomputable def fixL (c1 c2 : ℕ) : List ℕ := filtL (fixT c1 (trK c2)) 256
@@ -320,7 +316,7 @@ theorem cond_of (g : SL2 × SL2) (h5 : g ^ 5 = 1) (h1 : g.1 ≠ 1) (h2 : g.2 ≠
   have e1 : g.1 ^ 5 = 1 := by rw [← Prod.pow_fst, h5, Prod.fst_one]
   have e2 : g.2 ^ 5 = 1 := by rw [← Prod.pow_snd, h5, Prod.snd_one]
   unfold condK
-  rw [p5_of _ e1, p5_of _ e2, beq_false (ne_of _ h1), beq_false (ne_of _ h2)]
+  rw [p5_of _ e1, p5_of _ e2, CFSG.nbeqF (ne_of _ h1), CFSG.nbeqF (ne_of _ h2)]
   rfl
 
 theorem key1 (x y : SL2) : ⟪x * frobSL y⟫ = mulK ⟪x⟫ (frK ⟪y⟫) := by
@@ -385,7 +381,7 @@ theorem nondeg_sound (g : SL2 × SL2) (h : nondegL (fixL ⟪g.1⟫ ⟪g.2⟫) = 
     cSideNondegAt g := by
   intro M hM hM0
   have h1 := (allL_iff _ _).1 h _ ((fix_mem g M).2 hM)
-  have hne : Nat.beq (cV M) 0 = false := beq_false fun h0 => hM0 (cV_inj (h0.trans cV_zero.symm))
+  have hne : Nat.beq (cV M) 0 = false := CFSG.nbeqF fun h0 => hM0 (cV_inj (h0.trans cV_zero.symm))
   have h2 : anyL (fun m => Nat.beq (polK (cV M) m) 1) (fixL ⟪g.1⟫ ⟪g.2⟫) = true := by
     rw [hne] at h1
     exact h1
@@ -402,9 +398,9 @@ theorem plane_sound (g : SL2 × SL2) (h : planeL (fixL ⟪g.1⟫ ⟪g.2⟫) = fa
   rintro ⟨M, hM, N, hN, hM0, hN0, hMN, hqM, hqN, hP⟩
   have hp : plP (cV M) (cV N) = true := by
     unfold plP
-    rw [beq_false fun h0 => hM0 (cV_inj (h0.trans cV_zero.symm)),
-      beq_false fun h0 => hN0 (cV_inj (h0.trans cV_zero.symm)),
-      beq_false fun h0 => hMN (cV_inj h0), ← q0_val, ← q0_val, ← pol_val, hqM, hqN, hP]
+    rw [CFSG.nbeqF fun h0 => hM0 (cV_inj (h0.trans cV_zero.symm)),
+      CFSG.nbeqF fun h0 => hN0 (cV_inj (h0.trans cV_zero.symm)),
+      CFSG.nbeqF fun h0 => hMN (cV_inj h0), ← q0_val, ← q0_val, ← pol_val, hqM, hqN, hP]
     rfl
   have h1 : planeL (fixL ⟪g.1⟫ ⟪g.2⟫) = true :=
     (anyL_iff _ _).2 ⟨cV M, (fix_mem g M).2 hM, (anyL_iff _ _).2 ⟨cV N, (fix_mem g N).2 hN, hp⟩⟩

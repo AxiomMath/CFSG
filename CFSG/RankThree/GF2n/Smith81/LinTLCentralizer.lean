@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec39
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem Ctx.mem_sup_of_comm_QB_inf_M (hc : Ctx M Q Z B) {y : G} (hy : y ∈ QB B
     rw [← h1, mem_conjSubgroup] at hy
     exact hy
   have hN : Subgroup.centralizer (B : Set G) ≤ Subgroup.normalizer (B : Set G) := by
-    apply le_normalizer_of_comm
+    apply shift_le_normalizer_of_comm
     intro a ha b hb
     exact (Subgroup.mem_centralizer_iff.mp ha b hb).symm
   have hcomm : ∀ c ∈ Q ⊓ Subgroup.centralizer (B : Set G),
@@ -52,7 +54,7 @@ theorem Ctx.mem_sup_of_comm_QB_inf_M (hc : Ctx M Q Z B) {y : G} (hy : y ∈ QB B
     rw [e1, e2, hyl]
   have hmem : y ∈ conjSubgroup n (B ⊔ Z) :=
     mem_conjSubgroup.mpr (hc.mem_sup_of_comm_centralizer hyQ hcomm)
-  rw [conjSubgroup_sup', h4, h3, sup_comm] at hmem
+  rw [Tim77.conjSubgroup_sup_t77, h4, h3, sup_comm] at hmem
   exact hmem
 
 theorem Ctx.mem_sup_of_comm_LB_mem_Z (hc : Ctx M Q Z B) {y : G} (hy : y ∈ Q ⊓ QB B)

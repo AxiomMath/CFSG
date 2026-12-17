@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.LocalRank.ElementaryTwoWeights
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -19,15 +21,6 @@ private noncomputable instance : Fintype (Module.Dual (ZMod 2) (Additive (Multip
   haveI : Finite (Module.Dual (ZMod 2) (Additive (Multiplicative F))) :=
     Finite.of_injective _ LinearMap.coe_injective
   Fintype.ofFinite _
-
-omit [Fintype F] in
-private theorem units_eq_one_of_sq_eq_one {x : Fˣ} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (x : F) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
-  have h3 : ((x : F) + 1) ^ 2 = 0 := by
-    rw [CharTwo.add_sq, h2, one_pow, CharTwo.add_self_eq_zero]
-  have h4 : (x : F) + 1 = 0 := (pow_eq_zero_iff two_ne_zero).mp h3
-  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h4
-  exact Units.val_eq_one.mp h4
 
 @[expose] noncomputable def upperHom : Multiplicative F →* SL(2, F) where
   toFun c := sl2Upper F (Multiplicative.toAdd c)
@@ -71,23 +64,6 @@ noncomputable abbrev upperRep (ρ : Representation k SL(2, F) V) :
   ρ.comp upperHom
 
 omit [Fintype F] [CharP F 2] in
-private theorem sl2Diag_mul_aux (a b : Fˣ) : sl2Diag F (a * b) = sl2Diag F a * sl2Diag F b := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-omit [Fintype F] [CharP F 2] in
-private theorem sl2Diag_one_aux : sl2Diag F (1 : Fˣ) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-private theorem sum_range_shift_of_eq {M : Type*} [AddCommGroup M] (f : ℕ → M) (p : ℕ)
-    (h : f p = f 0) : ∑ j ∈ Finset.range p, f (j + 1) = ∑ j ∈ Finset.range p, f j := by
-  have h1 := Finset.sum_range_succ' f p
-  have h2 := Finset.sum_range_succ f p
-  rw [h, h1] at h2
-  exact add_right_cancel h2
-
-omit [Fintype F] [CharP F 2] in
 private theorem rho_sl2Diag_orbitSum (ρ : Representation k SL(2, F) V) (lam : Fˣ) (v : V) :
     ρ (sl2Diag F lam) (∑ j ∈ Finset.range (orderOf lam), ρ (sl2Diag F (lam ^ j)) v) =
       ∑ j ∈ Finset.range (orderOf lam), ρ (sl2Diag F (lam ^ j)) v := by
@@ -97,7 +73,7 @@ private theorem rho_sl2Diag_orbitSum (ρ : Representation k SL(2, F) V) (lam : F
     intro j
     rw [← mul_apply_eq_comp, ← map_mul, ← sl2Diag_mul_aux, pow_succ']
   simp only [hshift]
-  exact sum_range_shift_of_eq (fun j => ρ (sl2Diag F (lam ^ j)) v) (orderOf lam)
+  exact LieType.SeitzGeneration.HeisP.sum_range_shift (fun j => ρ (sl2Diag F (lam ^ j)) v) (orderOf lam)
     (by simp only [pow_orderOf_eq_one, pow_zero])
 
 omit [Fintype F] in
@@ -152,7 +128,7 @@ theorem rho_sub_mem_of_fixed_le (hk2 : (2 : k) ≠ 0) (ρ : Representation k SL(
         have h2 : ((lam ^ j : Fˣ) : F) ^ 2 = 1 := by
           have := congrArg (·⁻¹) h1
           simpa using this
-        refine pow_ne_one_of_lt_orderOf hj0 (Finset.mem_range.mp hj) (units_eq_one_of_sq_eq_one ?_)
+        refine pow_ne_one_of_lt_orderOf hj0 (Finset.mem_range.mp hj) (StandardType.LayerFacts.eq_one_of_sq_eq_one_charTwo ?_)
         apply Units.ext
         rw [Units.val_pow_eq_pow_val, Units.val_one]
         exact h2

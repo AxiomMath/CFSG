@@ -16,7 +16,7 @@ theorem finrank_fix_involution [CharP K 2] (hV : Module.finrank K V = 3) {g : V 
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hTT : ∀ v, T (T v) = 0 := fun v => by
     have : T (T v) = (2 : K) • (v - g v) := by
-      simp only [hT, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub, hg2]
+      simp only [hT, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub, hg2]
       module
     rw [this, h2, zero_smul]
   have hle : LinearMap.range T ≤ LinearMap.ker T := by

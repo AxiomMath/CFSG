@@ -49,10 +49,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem le_centralizer_of_isElemAbelian_D4 {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    {y : G} (hy : y ∈ E) : E ≤ centralizer ({y} : Set G) := fun x hx =>
-  mem_centralizer_singleton_iff.2 (congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-
 theorem two_mul_pow_five_lt_D4 {q : ℕ} (hq : 2 ≤ q) : 2 * q ^ 5 < q ^ 5 * q ^ 5 :=
   Nat.mul_lt_mul_of_pos_right (lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_left hq 5))
     (by positivity)
@@ -182,7 +178,7 @@ theorem false_of_isSylow_sup_zpowers (h : Setup G L f t) {P : Subgroup G}
     · right
       refine ⟨p, hp, ?_⟩
       rw [zpow_add_one, zpow_mul, zpow_two, h.t_mul_t, one_zpow, one_mul]
-  have htB : t ∈ P ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htB : t ∈ P ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have hidx : P.relIndex (P ⊔ zpowers t) = 2 := by
     rw [Subgroup.relIndex, Subgroup.index_eq_two_iff]
     refine ⟨⟨t, htB⟩, fun b => ?_⟩

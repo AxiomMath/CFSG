@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.NQS13410U
 public import CFSG.Quasithin.H13.NQS13410M
 public import CFSG.Quasithin.H13.NQS13410S
 public import CFSG.Quasithin.H13.NQS13410T
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -18,7 +20,7 @@ omit [Finite G] in
 theorem mem_T_of_conj_eq {K T U : Subgroup G} (hCKT : (K ⊔ T) ⊓ centralizer (U : Set G) ≤ T)
     {k t : G} (hk : k ∈ K) (ht : t ∈ T) (h : k⁻¹ * t ∈ centralizer (U : Set G)) : k ∈ T := by
   have h1 : k⁻¹ * t ∈ T :=
-    hCKT (mem_inf.2 ⟨mul_mem (inv_mem (mem_sup_left hk)) (mem_sup_right ht), h⟩)
+    hCKT (mem_inf.2 ⟨mul_mem (inv_mem (Subgroup.mem_sup_left hk)) (Subgroup.mem_sup_right ht), h⟩)
   have e : k = t * (k⁻¹ * t)⁻¹ := by group
   rw [e]
   exact mul_mem ht (inv_mem h1)
@@ -46,7 +48,7 @@ theorem l32_parData {K T U L₁ Z : Subgroup G} (C : L3Coords K U)
   have hidx : ¬ 2 ∣ P.index := fun h => hsyl.2.2 (h.trans (Subgroup.index_map_dvd _ hfs))
   have h8 : 8 ∣ Nat.card ↥P := by
     have h1 := P.index_mul_card
-    rw [HSType.card_SL_three_two] at h1
+    rw [E9P2.FinL3.card_sl3] at h1
     have hcop : Nat.Coprime 8 P.index :=
       Nat.Coprime.pow_left 3 (Nat.coprime_two_left.2 (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 hidx)))
     exact hcop.dvd_of_dvd_mul_left ⟨21, by omega⟩
@@ -97,8 +99,6 @@ theorem l32_parData {K T U L₁ Z : Subgroup G} (C : L3Coords K U)
 
 theorem inW4_e0123 : InW4 e0123 := by decide
 
-theorem mem_coreMod_e45 : e45 ∈ G6.coreMod 6 := by decide
-
 omit [Finite G] in
 theorem frame4_parData {K T U L₁ Z : Subgroup G} (F : Frame4 T K U)
     (hTK : T ≤ normalizer (K : Set G)) (hCKT : (K ⊔ T) ⊓ centralizer (U : Set G) ≤ T)
@@ -116,7 +116,7 @@ theorem frame4_parData {K T U L₁ Z : Subgroup G} (F : Frame4 T K U)
     have h1 := F.equiv g w
     constructor
     · intro h
-      have h2 : conjAct U g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+      have h2 : conjAct U g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
       rw [h2] at h1
       exact (congrArg Subtype.val h1).symm
     · intro h
@@ -124,7 +124,7 @@ theorem frame4_parData {K T U L₁ Z : Subgroup G} (F : Frame4 T K U)
         rw [h1]
         exact Subtype.ext h
       have h3 := congrArg Subtype.val (F.ψ.injective h2)
-      rw [A5.conjAct_val] at h3
+      rw [M22F.conjAct_apply_m22f] at h3
       exact h3
   have hker : ∀ g : ↥(normalizer (U : Set G)), F.ρ g = 1 → (g : G) ∈ centralizer (U : Set G) :=
     fun g h1 => mem_centralizer_iff.2 fun w hw => by
@@ -142,11 +142,11 @@ theorem frame4_parData {K T U L₁ Z : Subgroup G} (F : Frame4 T K U)
   have hψw₀ : (F.ψ w₀ : P6) = e0123 := by rw [hw₀, MulEquiv.apply_symm_apply]
   have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by
     have hD := F.T_D ⟨t, F.T_le ht⟩ ht
-    have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact act4f_e0123_of_inD6 _ hD)
+    have h1 := (hfixiff ⟨t, F.T_le ht⟩ w₀).2 (by rw [hψw₀]; exact CFSG.Quasithin.H13.A6.act4f_e0123 _ hD)
     calc t * (w₀ : G) = t * w₀ * t⁻¹ * t := by group
       _ = w₀ * t := by rw [h1]
   refine ⟨⟨F.L_le, hTK, hL1T, le_sup_right, fun g hgK h1 => hCKT (mem_inf.2
-    ⟨mem_sup_left hgK, hker g h1⟩), fun γ hγ => (F.image_L γ).2 hγ,
+    ⟨Subgroup.mem_sup_left hgK, hker g h1⟩), fun γ hγ => (F.image_L γ).2 hγ,
     fun g hgK => (F.image_L _).1 ⟨g, hgK, rfl⟩, fun g hgK => ⟨fun h => ?_, fun h => ?_⟩⟩, hB⟩
   · have hP45 := ((mem_stab45_iff _).1 h).2
     refine hZL1 (hfix g hgK fun w hwU hwT => (hfixiff g ⟨w, hwU⟩).2 ?_)
@@ -163,7 +163,7 @@ theorem frame4_parData {K T U L₁ Z : Subgroup G} (F : Frame4 T K U)
     have h3 := (hfixiff g w₀).1 h2
     rw [hψw₀] at h3
     have h4 : Perm.sign (F.ρ g) = 1 := Perm.mem_alternatingGroup.1 ((F.image_L _).1 ⟨g, hgK, rfl⟩)
-    exact (mem_stab45_iff _).2 ⟨h4, pres45_of_act4f_fix _ h3⟩
+    exact (mem_stab45_iff _).2 ⟨h4, CFSG.Quasithin.H13.U3.pres45_of_act4f _ h3⟩
 
 omit [Finite G] in
 theorem frame5_parData {K T U L₁ Z : Subgroup G} (F : Frame5 T K U)
@@ -182,7 +182,7 @@ theorem frame5_parData {K T U L₁ Z : Subgroup G} (F : Frame5 T K U)
     have h1 := F.equiv g w
     constructor
     · intro h
-      have h2 : conjAct U g w = w := Subtype.ext (by rw [A5.conjAct_val]; exact h)
+      have h2 : conjAct U g w = w := Subtype.ext (by rw [M22F.conjAct_apply_m22f]; exact h)
       rw [h2] at h1
       exact (congrArg Subtype.val h1).symm
     · intro h
@@ -190,7 +190,7 @@ theorem frame5_parData {K T U L₁ Z : Subgroup G} (F : Frame5 T K U)
         rw [h1]
         exact Subtype.ext h
       have h3 := congrArg Subtype.val (F.ψ.injective h2)
-      rw [A5.conjAct_val] at h3
+      rw [M22F.conjAct_apply_m22f] at h3
       exact h3
   have hker : ∀ g : ↥(normalizer (U : Set G)), F.ρ g = 1 → (g : G) ∈ centralizer (U : Set G) :=
     fun g h1 => mem_centralizer_iff.2 fun w hw => by
@@ -204,7 +204,7 @@ theorem frame5_parData {K T U L₁ Z : Subgroup G} (F : Frame5 T K U)
     obtain ⟨k, hkK, hρk⟩ := (F.image_L β).2 (Perm.mem_alternatingGroup.2 hβ1)
     have h1 : F.ρ (k⁻¹ * t) = 1 := by rw [map_mul, map_inv, hρk, hρt, inv_mul_cancel]
     exact ⟨k, mem_inf.2 ⟨mem_T_of_conj_eq hCKT hkK htT (hker _ h1), hkK⟩, hρk⟩
-  set w₀ : ↥U := F.ψ.symm ⟨e45, mem_coreMod_e45⟩ with hw₀
+  set w₀ : ↥U := F.ψ.symm ⟨e45, CFSG.Quasithin.H13.A6.e45_mem⟩ with hw₀
   have hψw₀ : ((F.ψ w₀ : ↥(G6.coreMod 6)) : G6.PermMod 6) = e45 := by
     rw [hw₀, MulEquiv.apply_symm_apply]
   have hw₀T : (w₀ : G) ∈ centralizer (T : Set G) := mem_centralizer_iff.2 fun t ht => by
@@ -213,7 +213,7 @@ theorem frame5_parData {K T U L₁ Z : Subgroup G} (F : Frame5 T K U)
     calc t * (w₀ : G) = t * w₀ * t⁻¹ * t := by group
       _ = w₀ * t := by rw [h1]
   refine ⟨⟨F.L_le, hTK, hL1T, le_sup_right, fun g hgK h1 => hCKT (mem_inf.2
-    ⟨mem_sup_left hgK, hker g h1⟩), fun γ hγ => (F.image_L γ).2 hγ,
+    ⟨Subgroup.mem_sup_left hgK, hker g h1⟩), fun γ hγ => (F.image_L γ).2 hγ,
     fun g hgK => (F.image_L _).1 ⟨g, hgK, rfl⟩, fun g hgK => ⟨fun h => ?_, fun h => ?_⟩⟩, hB⟩
   · have hP45 := ((mem_stab45_iff _).1 h).2
     refine hZL1 (hfix g hgK fun w hwU hwT => (hfixiff g ⟨w, hwU⟩).2 ?_)

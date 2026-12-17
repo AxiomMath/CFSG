@@ -118,7 +118,7 @@ theorem exists_inverted_rigid (h44 : II4_44) (hquat : II4_4_quat) (hAut : II4_Au
   have hφ1 : phi K t htN ≠ 1 := fun h =>
     hC.t_not_mem_cSec h44 hquat h296 hK ((phi_eq_one_iff K htN).1 h)
   have hφ2 := phi_mul_self K htN hC.t_mul_self
-  have hQ := h44 G hC.simple z hC.hz K (rr_pcomp hK) hK.2
+  have hQ := h44 G hC.simple z hC.hz K (IVK.Lifted.rigid_isPCompIn hK) hK.2
   obtain ⟨wb, hwbP, hwbo, hwbφ⟩ :=
     (((hAut (Hat K) hQ).2.2 (phi K t htN) hφ2).1 hφ1 (hatImg K (S ⊓ K)) (isSylow2In_hatImg hS)
       (fun p hp => phi_mem_hatImg htN hSt hp))
@@ -146,7 +146,7 @@ theorem exists_v (h44 : II4_44) (hquat : II4_4_quat) (hAut : II4_Aut) (h296 : L2
       ∀ q ∈ S ⊓ cSec K, v * q = q * v := by
   obtain ⟨v, hvSK, hv4, hvt⟩ := exists_inverted_rigid h44 hquat hAut h296 hC hcard hK
   have hP : ∃ n, IVK.IsQuaternionTwoGroup ↥(S ⊓ K) n :=
-    hquat G hC.simple z hC.hz S K hC.sylow (rr_pcomp hK) hK.2
+    hquat G hC.simple z hC.hz S K hC.sylow (IVK.Lifted.rigid_isPCompIn hK) hK.2
   obtain ⟨z₀, ψ, hz₀P, hz₀sq, hz₀1, hz₀c, hz₀u, -⟩ := quat_data hP
   have hzP : z ∈ S ⊓ K := ⟨hC.z_mem_S, hC.z_mem_K hcard hK⟩
   have hz1 : z ≠ 1 := by

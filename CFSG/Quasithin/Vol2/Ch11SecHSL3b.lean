@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHSL3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -29,15 +31,6 @@ theorem card_fixed_le {F : Type*} [Field F] [Finite F] (g : Matrix (Fin 3) (Fin 
   rw [hcard, Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := F),
     ← Nat.card_eq_fintype_card]
   exact Nat.pow_le_pow_right Nat.card_pos hr
-
-theorem zpow_apply_eq_of_apply_eq' {X : Type*} [Group X] {b : MulAut X} {v : X} (h : b v = v)
-    (k : ℤ) : (b ^ k) v = v := by
-  induction k using Int.induction_on with
-  | zero => simp
-  | succ n ih => rw [zpow_add_one, MulAut.mul_apply, h, ih]
-  | pred n ih =>
-    have h' : b.symm v = v := (MulEquiv.symm_apply_eq b).mpr h.symm
-    rw [zpow_sub_one, MulAut.mul_apply, MulAut.inv_apply, h', ih]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -92,7 +85,7 @@ theorem mem_B_of_fix (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F : Type} [Fi
       rw [MulAut.one_apply]
       exact congrArg Subtype.val ((hfixiff w).mpr (hall _))
     have : b' ∈ conjSubgroup (bOf T I H) h ⊓ Subgroup.centralizer (fsuV T I : Set G) :=
-      ⟨hb', (conjAct_eq_one_iff _ _).mp hσ1⟩
+      ⟨hb', (U3.GC137.conjAct_eq_one_iff_gc _ _).mp hσ1⟩
     rw [d.Bh_inf_centralizer_V i, Subgroup.mem_bot] at this
     exact this
   have hle := card_fixed_le _ hmove
@@ -102,7 +95,7 @@ theorem mem_B_of_fix (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F : Type} [Fi
       conjAct (fsuV T I) ⟨b', hb'N⟩ w = w := fun w =>
     ⟨fun h1 => h1 _ (Subgroup.mem_zpowers _), fun h1 x hx => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      exact zpow_apply_eq_of_apply_eq' h1 k⟩
+      exact zpow_apply_eq_self h1 k⟩
   have hBFx : (bOf T I H).subgroupOf (fsuV T I) ≤
       fixV (Subgroup.zpowers (conjAct (fsuV T I) ⟨b', hb'N⟩)) := fun w hw =>
     (hzp w).mpr (d.autOn_Bh_fix i _ hσB w hw)
@@ -126,7 +119,7 @@ theorem mem_B_of_fix (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F : Type} [Fi
       fixV (Subgroup.zpowers (conjAct (fsuV T I) ⟨b', hb'N⟩)) := by
     rw [hzp]
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [M22F.conjAct_apply_m22f]
     exact hfix
   rw [← heq] at hvFx
   exact Subgroup.mem_subgroupOf.mp hvFx
@@ -137,7 +130,7 @@ theorem mem_B_of_comm (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F : Type} [F
     {v : G} (hv : v ∈ fsuV T I) (hvB : v ∉ bOf T I H) {p : G} (hp : p ∈ pOf T I H h)
     (hcomm : v * p = p * v) : p ∈ bOf T I H := by
   obtain ⟨b, hb, b', hb', rfl⟩ := (d.mem_P_iff i).mp hp
-  have hvb : v * b = b * v := comm_of_isElemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hv
+  have hvb : v * b = b * v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hv
     ((inf_le_left : bOf T I H ≤ fsuV T I) hb)
   have hvb' : v * b' = b' * v := by
     have : b * (v * b') = b * (b' * v) := by

@@ -24,12 +24,6 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOd
 open CFSG.Sporadic.Schreier CFSG.Monster.B.Co2.Native CFSG.Monster.B.Mathieu
 open CertificateChecks.KernelSporSch.M23OC
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem strictB_id (y : Nat) (f : Nat → Bool) : strictB y f = f y := by
-  cases y <;> rfl
-
 theorem hcnt : M23F.cnt = 2688 := Nat.eq_of_beq_eq_true cnt
 
 theorem hid : idT 23 = tabT (unpack 23 5 (pidn 23 5)) := by rw [idT_tabT, idK_sound kid]
@@ -47,8 +41,8 @@ abbrev gensT : Array Table := ((m23CentWords1.map (evalCodes [m23PermA, m23PermB
 
 theorem gen_facts {j : Nat} (hj : j < 4) : M23F.GI j = M23C1.S j ∧ M23F.G j = pidn 23 5 ∧
     canonK 23 5 (mask 5) (23 * 5) (M23C1.S j) = true := by
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec gens j hj)
-  obtain ⟨h2, h3⟩ := and_of_bAnd h2
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec gens j hj)
+  obtain ⟨h2, h3⟩ := SporSch.CodesImg.bAnd_true h2
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3⟩
 
 theorem tabs : TabsOK 23 5 4 M23F.GI gensT := by
@@ -75,7 +69,7 @@ theorem closure : mulClosureH 23 gensT 3000 = hRec 23 5 M23F.cnt M23F.T M23F.PL 
     mulTreeOK 23 gensT (hRec 23 5 M23F.cnt M23F.T M23F.PL).1
       (hRec 23 5 M23F.cnt M23F.T M23F.PL).2.1 (hRec 23 5 M23F.cnt M23F.T M23F.PL).2.2 = true ∧
     hkeysDistinct 23 (hRec 23 5 M23F.cnt M23F.T M23F.PL).1.toList = true :=
-  mulH_sound sz (fun _ hj => (gen_facts hj).2.1) tabs head pe_all hs_all
+  mulH_sound CertificateChecks.KernelSporSch.M23OC.szOK' (fun _ hj => (gen_facts hj).2.1) tabs head pe_all hs_all
 
 theorem canonT {i : Nat} (hi : i < M23F.cnt) : canonK 23 5 (mask 5) (23 * 5) (M23F.T i) = true :=
   penumPt_canon (pe_all i hi)
@@ -117,7 +111,7 @@ theorem fourAt_eqF {j : Nat} (hj : j < M23F.cnt) :
     intro k hk
     rw [comm_beq (canonT (List.mem_range.1 hk)) (canonT hj)]
   unfold fourAt fourAtF
-  rw [strictB_id, strictB_id, hc]
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, hc]
 
 theorem allBlk_congr {f g : Nat → Bool} (lo : Nat) :
     ∀ len, (∀ l < len, f (Nat.add lo l) = g (Nat.add lo l)) → allBlk lo f len = allBlk lo g len
@@ -174,13 +168,13 @@ theorem fourOK_rec : Certificates.BTFinCk.fourOK 23 (hRec 23 5 M23F.cnt M23F.T M
     (tabT (unpack 23 5 (M23CK.getD 0 clsD0).R)) (2 ^ 30 * 3 ^ 30) = true := by
   have hsize : (hRec 23 5 M23F.cnt M23F.T M23F.PL).1.size = M23F.cnt := by simp [hRec]
   unfold Certificates.BTFinCk.fourOK
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro j _ hj
   rw [hsize] at hj
   have hX := canonT hj
   have h := four_all j hj
   unfold fourAt at h
-  rw [strictB_id] at h
+  rw [PackFld.strictB_eqP] at h
   have hcomm : Certificates.BTFinCk.commCount 23 (hRec 23 5 M23F.cnt M23F.T M23F.PL).1
       (hRec 23 5 M23F.cnt M23F.T M23F.PL).1[j]! = commCntK 23 5 M23F.cnt M23F.T (M23F.T j) := by
     unfold Certificates.BTFinCk.commCount commCntK

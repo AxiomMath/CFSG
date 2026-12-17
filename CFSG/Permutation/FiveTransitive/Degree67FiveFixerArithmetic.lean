@@ -22,7 +22,7 @@ theorem factor_exponent {h : ℕ} (hh : h ≠ 0)
   refine ⟨a,htwo a ha,?_⟩
   apply Nat.eq_of_factorization_eq hh (pow_ne_zero _ (by norm_num))
   intro p
-  simp only [Nat.factorization_pow,Finsupp.smul_apply]
+  simp only [Nat.factorization_pow,smul_apply]
   by_cases hp2 : p = 2
   · subst p
     norm_num [a,Nat.prime_two.factorization]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6EighteenHeOut
 public import CFSG.Quasithin.Background.E6EightStmt
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.ComponentClassification.CatLeaf
 
 theorem factorization_two_card_he : (4030387200 : ℕ).factorization 2 = 10 := by
   rw [show (4030387200 : ℕ) = 2 ^ 10 * 3935925 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 3935925 by norm_num), add_zero,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp
@@ -58,7 +59,7 @@ theorem card_of_isHeQuot_of_isSimpleGroup
     Nat.card ↥K = 4030387200 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥K),
     card_quot_center_of_isHeQuot hKq hHe,
-    Inn.center_eq_bot_of_isQuasisimple_of_simple hKq hs, Subgroup.card_bot, mul_one]
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hs, Subgroup.card_bot, mul_one]
 
 theorem card_center_ne_three_of_isHeQuot
     (hKq : CFSG.IsQuasisimple ↥K) (hHe : IsHeQuot K) : Nat.card (Subgroup.center ↥K) ≠ 3 := by
@@ -137,7 +138,7 @@ theorem not_e68Cases_of_isHeQuot
   ·
     obtain ⟨hA | ⟨hz, -⟩ | ⟨hz, -⟩, -⟩ := h4
     · obtain ⟨e7⟩ := hA
-      rw [Nat.card_congr e7.toEquiv, card_alternatingGroup_seven] at hle
+      rw [Nat.card_congr e7.toEquiv, card_alt7] at hle
       omega
     · exact card_center_ne_three_of_isHeQuot hKq hHe hz
     · exact card_center_ne_three_of_isHeQuot hKq hHe hz

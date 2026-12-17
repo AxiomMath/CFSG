@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.B1More13B
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Star
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Quasithin.Background.B1MoreQuot
 
 public section
 
@@ -16,7 +19,7 @@ variable {V : Type} [CommGroup V] [Finite V]
 
 theorem rk_map_mk (A C : Subgroup V) :
     rk ↥(A.map (QuotientGroup.mk' C)) + rk ↥(A ⊓ C) = rk ↥A := by
-  have h := CFSG.Quasithin.B1More.card_map_mul_card_inf_ker A (QuotientGroup.mk' C)
+  have h := S143.card_map_mul_card_inf_ker_of_hom A (QuotientGroup.mk' C)
   rw [QuotientGroup.ker_mk'] at h
   unfold rk
   simp only [Nat.padicValNat_def]
@@ -167,26 +170,6 @@ end Generic
 section Specific
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-theorem rkIdx_fixV_quotHom_le {C : Subgroup W} {t : MulAut W} (ht : t ∈ stabSub C) :
-    rkIdx (fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))) ≤ rkIdx (fixV (Subgroup.zpowers t)) := by
-  have hle : fixV (Subgroup.zpowers t) ≤
-      (fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))).comap (QuotientGroup.mk' C) := by
-    intro w hw
-    rw [Subgroup.mem_comap]
-    intro x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hwt : t w = w := hw t (Subgroup.mem_zpowers t)
-    have htw : quotHom C ⟨t, ht⟩ (QuotientGroup.mk w) = QuotientGroup.mk w := by
-      rw [quotHom_mk]
-      exact congrArg _ hwt
-    exact zpow_apply_eq_self htw k
-  have hidx : rkIdx ((fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))).comap (QuotientGroup.mk' C)) =
-      rkIdx (fixV (Subgroup.zpowers (quotHom C ⟨t, ht⟩))) := by
-    unfold rkIdx
-    rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective C)]
-  rw [← hidx]
-  exact rkIdx_anti hle
 
 theorem mParam_autSub_le_rk_commSub {V : Type} [CommGroup V] [Finite V] {X : Subgroup (MulAut V)}
     {I : Subgroup V} {τ : MulAut V} (hτX : τ ∈ X) (hτI : τ ∈ stabSub I) (hτ2 : τ ^ 2 = 1)
@@ -433,7 +416,7 @@ theorem commV_autQuot_eq_iSup (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mul
         I.map (QuotientGroup.mk' (fixV H)) := by
   obtain ⟨h1, hLH, hHY, hn, hnorm, hne⟩ := h_facts hL hH
   set C := fixV H with hC
-  have hstab : Y ≤ stabSub C := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub C := H13.NQRigid.le_stabSub_fixV hn
   have hLstab : L ≤ stabSub C := (hLH.trans hHY).trans hstab
   have hLn : ∀ h ∈ H, ∀ l ∈ L, h * l * h⁻¹ ∈ L := conj_mem_of_eq_biSup_conj hL h1
   rw [commV_autQuot hLstab]
@@ -495,7 +478,7 @@ theorem exists_mul_le_rkIdx (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (MulAu
             (rk ↥(I.map (QuotientGroup.mk' (fixV H))) : ℚ)) ≤
         rkIdx (fixV (Subgroup.zpowers t)) := by
   obtain ⟨h1, hLH, hHY, hn, hnorm, hne⟩ := h_facts hL hH
-  have hstab : Y ≤ stabSub (fixV H) := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub (fixV H) := H13.NQRigid.le_stabSub_fixV hn
   have hHstab : H ≤ stabSub (fixV H) := hHY.trans hstab
   have hLstab : L ≤ stabSub (fixV H) := hLH.trans hHstab
   have hcomm := commV_autQuot_eq_iSup hW hO hB hL hH
@@ -610,7 +593,7 @@ theorem exists_mul_le_rkIdx (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (MulAu
       exact commSub_mono le_top le_rfl
     have h4 := rk_commV_add_rk_fixV τ
     have h5 := rk_add_rkIdx (fixV (Subgroup.zpowers τ))
-    have h6 := rkIdx_fixV_quotHom_le htC
+    have h6 := Inputs1719.Thm13_10.rkIdx_fixV_zpowers_quotHom_le htC
     rw [← hτ] at h6
     omega
   have huniqI₀ : ∀ X ∈ conjSet L Y, ¬ commSub I₀ X ≤ C → X = L := by

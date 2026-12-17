@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Basic
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C1
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915D1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,17 +26,6 @@ namespace L915
 section OpFacts
 
 variable {G : Type} [Group G]
-
-theorem le_Op_of_normalized {p : ℕ} {L X : Subgroup G} (hXL : X ≤ L)
-    (hn : L ≤ normalizer (X : Set G)) (hX : IsPGroup p ↥X) : X ≤ Op p L := by
-  have hnorm : (X.subgroupOf L).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXL).mpr hn
-  have hpg : IsPGroup p ↥(X.subgroupOf L) :=
-    hX.of_injective (Subgroup.subgroupOfEquivOfLe hXL).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hXL).injective
-  have h1 : X.subgroupOf L ≤ pCore p ↥L := le_sSup ⟨hnorm, hpg⟩
-  have h2 : (X.subgroupOf L).map L.subtype = X := Subgroup.map_subgroupOf_eq_of_le hXL
-  rw [Op_eq_map, ← h2]
-  exact Subgroup.map_mono h1
 
 theorem normalizer_Op_of_normal {p : ℕ} {L N : Subgroup G}
     (hn : N ≤ normalizer (L : Set G)) : N ≤ normalizer ((Op p L : Subgroup G) : Set G) := by
@@ -69,7 +59,7 @@ theorem normalizer_Op_of_normal {p : ℕ} {L N : Subgroup G}
               = l⁻¹ * (y * x * y⁻¹) * l := by group
             _ = g := by rw [hxg']; group
     have hXp : IsPGroup p ↥X := (op_isPGroup L).map (MulAut.conj y).toMonoidHom
-    exact le_Op_of_normalized hXL hnX hXp ⟨o, ho, rfl⟩
+    exact le_Op_of_normal hXL hnX hXp ⟨o, ho, rfl⟩
   intro y hy
   rw [mem_normalizer_iff]
   intro o
@@ -107,7 +97,7 @@ theorem a0_eq_bot (hK1 : K1Statement) (hNo : NoL3Overgroup) (hC : Ctx9 G z k S M
   obtain ⟨J, n, hn, hJ, hJn, hOJ, -, hzJ, -, hLie, -, -, -⟩ := exists_caseC_J hC h hAE hcC
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have hz2 : z * z = 1 := by
     have h1 := pow_orderOf_eq_one z
@@ -132,9 +122,9 @@ theorem a0_eq_bot (hK1 : K1Statement) (hNo : NoL3Overgroup) (hC : Ctx9 G z k S M
     intro c hcz hcN
     have hcC : c ∈ Cen z := Subgroup.mem_centralizer_singleton_iff.mpr hcz
     have hcM : c ∈ M := hC.cen_le hcC
-    exact Thm1.mem_normalizer_inf (Thm1.mem_normalizer_inf (le_normalizer_Op' p M hcM)
+    exact mem_normalizer_inf_of (mem_normalizer_inf_of (le_normalizer_Op' p M hcM)
       (Subgroup.le_normalizer hcN))
-      (mem_normalizer_centralizer_of_comm (S := {z}) fun s hs => by
+      (y5x_mem_normalizer_centralizer (S := {z}) fun s hs => by
         rw [Set.mem_singleton_iff.mp hs]; exact hcz.symm)
   have hA₀'n : ∀ c : ↥N, c * z' = z' * c → c ∈ normalizer ((A₀.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
     intro c hc
@@ -179,9 +169,9 @@ theorem a0_eq_bot (hK1 : K1Statement) (hNo : NoL3Overgroup) (hC : Ctx9 G z k S M
   have hA₀L : A₀ ≤ L := fun a ha => ⟨⟨a, hA₀N ha⟩, hcent (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
   have hLnA₀ : L ≤ normalizer (A₀ : Set G) := fun l hl =>
     hnormA₀ l (Subgroup.mem_centralizer_singleton_iff.mp (hLz hl)) (hLN hl)
-  have hA₀Op : A₀ ≤ Op p L := le_Op_of_normalized hA₀L hLnA₀ hA₀p
+  have hA₀Op : A₀ ≤ Op p L := le_Op_of_normal hA₀L hLnA₀ hA₀p
   have hOpLN : Op p L ≤ Op p N :=
-    le_Op_of_normalized ((Op_le' p L).trans hLN) (normalizer_Op_of_normal hLnorm) (op_isPGroup L)
+    le_Op_of_normal ((Op_le' p L).trans hLN) (normalizer_Op_of_normal hLnorm) (op_isPGroup L)
   have hA₀R : A₀ ≤ Op p N := hA₀Op.trans hOpLN
   have hRne : Op p N ≠ ⊥ := fun hb => hA₀ (le_bot_iff.mp (hb ▸ hA₀R))
   have hNR : normalizer ((Op p N : Subgroup G) : Set G) = N :=
@@ -193,8 +183,8 @@ theorem a0_eq_bot (hK1 : K1Statement) (hNo : NoL3Overgroup) (hC : Ctx9 G z k S M
   have hRM : Op p N ≤ M := fun r hr => hC.cen_le (hRz hr)
   set P₀ : Subgroup G := Op p M ⊓ Cen z with hP₀
   have hnormP₀ : ∀ c ∈ Cen z, c ∈ normalizer (P₀ : Set G) := fun c hc =>
-    Thm1.mem_normalizer_inf (le_normalizer_Op' p M (hC.cen_le hc))
-      (mem_normalizer_centralizer_of_comm (S := {z}) fun s hs => by
+    mem_normalizer_inf_of (le_normalizer_Op' p M (hC.cen_le hc))
+      (y5x_mem_normalizer_centralizer (S := {z}) fun s hs => by
         rw [Set.mem_singleton_iff.mp hs]
         exact (Subgroup.mem_centralizer_singleton_iff.mp hc).symm)
   have hRnP₀ : Op p N ≤ normalizer (P₀ : Set G) := fun r hr => hnormP₀ r (hRz hr)
@@ -240,7 +230,7 @@ theorem a0_eq_bot (hK1 : K1Statement) (hNo : NoL3Overgroup) (hC : Ctx9 G z k S M
       hJ.1
   have hzJG : z ∈ JG := ⟨z', hzJ, rfl⟩
   have hLieG : LieModel (↥JG ⧸ center ↥JG) .PSL 3 p n := by
-    refine Odd87.Transport.lieModel_of_mulEquiv ?_ hLie
+    refine LieModel.of_mulEquiv ?_ hLie
     exact QuotientGroup.congr (center ↥J) (center ↥JG)
       (J.equivMapOfInjective N.subtype N.subtype_injective) (Subgroup.map_center_eq _)
   exact hNo G z k S hC.ctx _ (fun c hc => hnormP₀ c hc) hHtop JG hJGH hJGq hzJG (noc_of_component hJ hO2') p n hp hp2 hn hLieG

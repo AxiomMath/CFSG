@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 import CFSG.RankThree.PartOne.S10.ThetaNodesUnconditional
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -52,7 +53,7 @@ theorem section_ten_five_actor_moved_theta_component_existence_of
       le_normalizer_theta_of_le_normalizer hp (hAC.trans Subgroup.le_normalizer)
     have h := vanishing_centralizes_invariant_two_subgroups hp hvan hAe hAcard hbA hb1
       (U := Q ⊓ inSubgroup (aschbacherSolvableCore p) C) inf_le_right
-      (hQ2.to_le inf_le_left) (le_normalizer_inf_of_le_normalizer hAQ hAθ)
+      (hQ2.to_le inf_le_left) (le_normalizer_inf_of_le hAQ hAθ)
     rw [Subgroup.commutator_comm]
     exact h
   have haC : a ∈ C := hAC haA

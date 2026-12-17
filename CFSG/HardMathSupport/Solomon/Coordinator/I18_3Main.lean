@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Family
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs7
 import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,32 +16,6 @@ open scoped commutatorElement
 section Trick
 
 variable {Q : Type*} [Group Q]
-
-theorem i183_commutatorElement_mul_mul {a b z₁ z₂ : Q} (h1b : Commute z₁ b)
-    (h12 : Commute z₁ z₂) (h2a : Commute z₂ a) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev, mul_inv_rev]
-  have e1 : z₁ * (b * z₂) = b * z₂ * z₁ := (h1b.mul_right h12).eq
-  have e2 : z₂ * a⁻¹ = a⁻¹ * z₂ := h2a.inv_right.eq
-  calc a * z₁ * (b * z₂) * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹)
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by rw [e1]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [e2]; group
-
-theorem i183_commutatorElement_mul {a₁ b₁ a₂ b₂ : Q} (h1 : Commute b₁ a₂) (h2 : Commute a₁ b₂)
-    (h3 : Commute ⁅b₁, b₂⁆ a₁) (h4 : Commute ⁅b₁, b₂⁆ a₂) :
-    ⁅a₁ * b₁, a₂ * b₂⁆ = ⁅a₁, a₂⁆ * ⁅b₁, b₂⁆ := by
-  have e1 : b₁ * a₂ = a₂ * b₁ := h1.eq
-  have e2 : a₁⁻¹ * b₂⁻¹ = b₂⁻¹ * a₁⁻¹ := h2.inv_inv.eq
-  have e3 : ⁅b₁, b₂⁆ * (a₁⁻¹ * a₂⁻¹) = (a₁⁻¹ * a₂⁻¹) * ⁅b₁, b₂⁆ :=
-    (h3.inv_right.mul_right h4.inv_right).eq
-  rw [commutatorElement_def] at e3
-  simp only [commutatorElement_def]
-  calc a₁ * b₁ * (a₂ * b₂) * (a₁ * b₁)⁻¹ * (a₂ * b₂)⁻¹
-      = a₁ * (b₁ * a₂) * b₂ * b₁⁻¹ * (a₁⁻¹ * b₂⁻¹) * a₂⁻¹ := by group
-    _ = a₁ * (a₂ * b₁) * b₂ * b₁⁻¹ * (b₂⁻¹ * a₁⁻¹) * a₂⁻¹ := by rw [e1, e2]
-    _ = a₁ * a₂ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹ * (a₁⁻¹ * a₂⁻¹)) := by group
-    _ = a₁ * a₂ * (a₁⁻¹ * a₂⁻¹ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹)) := by rw [e3]
-    _ = a₁ * a₂ * a₁⁻¹ * a₂⁻¹ * (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) := by group
 
 theorem i183_inv_mul_conj_mem {V : Subgroup Q} {a b s : Q} (hb : b ∈ V)
     (hs : s ∈ Subgroup.normalizer (V : Set Q)) (hab : s * (a * b) * s⁻¹ = a * b) :
@@ -80,7 +56,7 @@ theorem i183_commutator_mem_centralizer {U V S : Subgroup Q}
           group
       _ = ⁅u₁ * (u₁⁻¹ * (s * u₁ * s⁻¹)), u₂ * (u₂⁻¹ * (s * u₂ * s⁻¹))⁆ := by
           simp only [mul_inv_cancel_left]
-      _ = ⁅u₁, u₂⁆ := i183_commutatorElement_mul_mul (hcomm hu₂ hz₁V) (hcomm hz₂U hz₁V)
+      _ = ⁅u₁, u₂⁆ := commutatorElement_mul_mul (hcomm hu₂ hz₁V) (hcomm hz₂U hz₁V)
           (hcomm hu₁ hz₂V)
   calc s * ⁅u₁, u₂⁆ = s * ⁅u₁, u₂⁆ * s⁻¹ * s := by group
     _ = ⁅u₁, u₂⁆ * s := by rw [e]
@@ -95,8 +71,8 @@ theorem i183_le_sup_inf_centralizer {A₁ A₂ S Y : Subgroup Q}
     (Subgroup.mem_centralizer_iff.1 (hA hx) _ hy).symm
   rw [← hY, Subgroup.commutator_le]
   intro y₁ hy₁ y₂ hy₂
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup hA (hYA hy₁)
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup hA (hYA hy₂)
+  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hA (hYA hy₁)
+  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hA (hYA hy₂)
   have hbb : ⁅b₁, b₂⁆ ∈ A₂ := by
     rw [commutatorElement_def]
     exact A₂.mul_mem (A₂.mul_mem (A₂.mul_mem hb₁ hb₂) (A₂.inv_mem hb₁)) (A₂.inv_mem hb₂)
@@ -160,7 +136,7 @@ theorem i183_barX_le_or_le {p : ℕ} (hp : p.Prime) {X E J M₁ M₂ : Subgroup 
         Subgroup.centralizer ((barX p X M₂ ⊓ Subgroup.centralizer (barX p X E : Set _) :
           Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) : Set _) :=
       inf_le_left.trans (hcomm.trans (Subgroup.centralizer_le inf_le_left))
-    obtain ⟨a, ⟨haM, haC⟩, b, ⟨hbM, hbC⟩, hab⟩ := exists_mul_of_mem_sup hAB (hJbar hmem)
+    obtain ⟨a, ⟨haM, haC⟩, b, ⟨hbM, hbC⟩, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB (hJbar hmem)
     obtain ⟨c₁, hc₁, rfl⟩ := i183_centralizer_barX_le hp hEX hE haC
     obtain ⟨c₂, hc₂, rfl⟩ := i183_centralizer_barX_le hp hEX hE hbC
     have hker : (c₁ * c₂)⁻¹ * ⟨j, hjX⟩ ∈ GLAPPrimeCore p ↥X := by
@@ -214,13 +190,13 @@ theorem i183_barX_le_or_le {p : ℕ} (hp : p.Prime) {X E J M₁ M₂ : Subgroup 
   · exact Or.inr (hbarN hM₂X h₂)
   exfalso
   have hcent : barX p H J ≤ Subgroup.centralizer (barX p H J : Set (↥H ⧸ GLAPPrimeCore p ↥H)) := by
-    rw [i183_barX_le_iff hJH]
+    rw [Prop95Parts.barX_le_iff hJH]
     refine hJN.trans (sup_le (sup_le ?_ ?_) ?_)
-    · exact (i183_barX_le_iff hN₁H).1 (Subgroup.le_centralizer_iff.1
+    · exact (Prop95Parts.barX_le_iff hN₁H).1 (Subgroup.le_centralizer_iff.1
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h₁))
-    · exact (i183_barX_le_iff hN₂H).1 (Subgroup.le_centralizer_iff.1
+    · exact (Prop95Parts.barX_le_iff hN₂H).1 (Subgroup.le_centralizer_iff.1
         (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h₂))
-    · refine (i183_barX_le_iff hO'H).1 ?_
+    · refine (Prop95Parts.barX_le_iff hO'H).1 ?_
       rw [(i183_barX_eq_bot_iff hO'H).2 hO'core]
       exact bot_le
   have hbot : barX p H J = ⊥ := by
@@ -240,7 +216,7 @@ theorem i183_transitive {p : ℕ} (hp : p.Prime) {X E J : Subgroup G} (hEX : E �
     (hJL : J ≤ GLAPLayer p X) {L₁ L₂ : Subgroup G} (h₁ : L₁ ∈ i183Family p X J)
     (h₂ : L₂ ∈ i183Family p X J) : ∃ e ∈ E, GLBConj e L₁ = L₂ := by
   by_contra hno
-  have hJX : J ≤ X := hJL.trans (i183_glaPLayer_le p X)
+  have hJX : J ≤ X := hJL.trans (LocalBalance.Lemma210Ns.K1a_layer_le p X)
   have hJE : J ≤ Subgroup.centralizer (E : Set G) := hJ.1.trans inf_le_right
   set 𝒪 : Set (Subgroup G) := {L | ∃ e ∈ E, GLBConj e L₁ = L} with h𝒪
   set 𝒞₂ : Set (Subgroup G) := {L | L ∈ i183Family p X J ∧ L ∉ 𝒪} with h𝒞₂
@@ -253,8 +229,8 @@ theorem i183_transitive {p : ℕ} (hp : p.Prime) {X E J : Subgroup G} (hEX : E �
   set M₂ := ⨆ L ∈ 𝒞₂, L with hM₂
   have hlay₁ : M₁ ≤ GLAPLayer p X := iSup₂_le fun L hL => le_sSup (h𝒪𝒞 L hL).1
   have hlay₂ : M₂ ≤ GLAPLayer p X := iSup₂_le fun L hL => le_sSup hL.1.1
-  have hM₁X : M₁ ≤ X := hlay₁.trans (i183_glaPLayer_le p X)
-  have hM₂X : M₂ ≤ X := hlay₂.trans (i183_glaPLayer_le p X)
+  have hM₁X : M₁ ≤ X := hlay₁.trans (LocalBalance.Lemma210Ns.K1a_layer_le p X)
+  have hM₂X : M₂ ≤ X := hlay₂.trans (LocalBalance.Lemma210Ns.K1a_layer_le p X)
   have hLayN₁ : GLAPLayer p X ≤ Subgroup.normalizer (M₁ : Set G) :=
     i183_le_normalizer_biSup fun L hL => i183_glaPLayer_le_normalizer hp (h𝒪𝒞 L hL).1
   have hLayN₂ : GLAPLayer p X ≤ Subgroup.normalizer (M₂ : Set G) :=
@@ -281,10 +257,10 @@ theorem i183_transitive {p : ℕ} (hp : p.Prime) {X E J : Subgroup G} (hEX : E �
     exact fun f hf => i183_mem_normalizer_of_gLBConj_le (key f hf) (key f⁻¹ (E.inv_mem hf))
   have hcomm : barX p X M₁ ≤
       Subgroup.centralizer (barX p X M₂ : Set (↥X ⧸ GLAPPrimeCore p ↥X)) := by
-    rw [i183_barX_le_iff hM₁X]
-    refine iSup₂_le fun L hL => (i183_barX_le_iff (h𝒪𝒞 L hL).1.1).1 ?_
-    rw [Subgroup.le_centralizer_iff, i183_barX_le_iff hM₂X]
-    refine iSup₂_le fun L' hL' => (i183_barX_le_iff hL'.1.1.1).1 ?_
+    rw [Prop95Parts.barX_le_iff hM₁X]
+    refine iSup₂_le fun L hL => (Prop95Parts.barX_le_iff (h𝒪𝒞 L hL).1.1).1 ?_
+    rw [Subgroup.le_centralizer_iff, Prop95Parts.barX_le_iff hM₂X]
+    refine iSup₂_le fun L' hL' => (Prop95Parts.barX_le_iff hL'.1.1.1).1 ?_
     have hne : barX p X L' ≠ barX p X L := fun h => hL'.2 (by
       rw [glaPComponent_unique hL'.1.1 (h𝒪𝒞 L hL).1 h]
       exact hL)
@@ -298,13 +274,13 @@ theorem i183_transitive {p : ℕ} (hp : p.Prime) {X E J : Subgroup G} (hEX : E �
   rcases i183_barX_le_or_le hp hEX hE hJ hM₁X hM₂X hEN₁ hEN₂ hON₁ hON₂ (hlay₁.trans hLayN₂)
       (hlay₂.trans hLayN₁) hcomm hJM with hle | hle
   · apply h₂.2
-    rw [← i183_barX_eq_bot_iff (commutator_le_of_le' hJX h₂.1.1), barX_commutator p hJX h₂.1.1,
+    rw [← i183_barX_eq_bot_iff (Subgroup.commutator_le_of_le hJX h₂.1.1), barX_commutator p hJX h₂.1.1,
       eq_bot_iff]
     refine (Subgroup.commutator_mono hle
       (barX_mono p (le_iSup₂_of_le L₂ hL₂ le_rfl : L₂ ≤ M₂))).trans ?_
     exact (Subgroup.commutator_eq_bot_iff_le_centralizer.2 hcomm).le
   · apply h₁.2
-    rw [← i183_barX_eq_bot_iff (commutator_le_of_le' hJX h₁.1.1), barX_commutator p hJX h₁.1.1,
+    rw [← i183_barX_eq_bot_iff (Subgroup.commutator_le_of_le hJX h₁.1.1), barX_commutator p hJX h₁.1.1,
       eq_bot_iff]
     refine (Subgroup.commutator_mono hle
       (barX_mono p (le_iSup₂_of_le L₁ hL₁ le_rfl : L₁ ≤ M₁))).trans ?_

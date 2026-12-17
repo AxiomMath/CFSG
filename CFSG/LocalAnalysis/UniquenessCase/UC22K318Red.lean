@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K318Red
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

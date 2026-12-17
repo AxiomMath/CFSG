@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResB
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Order
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.LieType.Chevalley (fixSubfield mem_fixSubfield)
 open Matrix
 
 variable {K : Type} [Field K]
-
-private theorem apply_three {σ : K ≃+* K} (hσ : orderOf σ = 3) (x : K) : σ (σ (σ x)) = x := by
-  have h1 : σ ^ 3 = 1 := hσ ▸ pow_orderOf_eq_one σ
-  have h2 : (σ ^ 3) x = σ (σ (σ x)) := rfl
-  rw [← h2, h1]
-  rfl
-
-private theorem card_fixSubfield (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
-    (hσ : orderOf σ = 3) : Nat.card (fixSubfield σ) = 4 :=
-  (dvd_and_card_fixSubfield_unitary h Nat.prime_three (by norm_num) hσ).2.trans (by norm_num)
 
 private theorem map_eq_of_pow_three (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
     (hσ : orderOf σ = 3) {x : K} (hx : x ^ 3 = 1) : σ x = x := by
@@ -98,7 +89,7 @@ theorem exists_cube_lift_of_fieldHom_comm (h : UnitaryFieldData 2 3 K) {n : ℕ}
     have e := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) i0 j) hσA
     simpa only [coe_glAut, Matrix.map_apply, Units.val_mul, GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply, mul_diagonal] using e
-  have h3a := apply_three hσ (((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i0 j)
+  have h3a := ringAut_apply_three hσ (((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i0 j)
   rw [hσa, map_mul, hσa, map_mul, map_mul, hσa] at h3a
   have hN : (lam : K) * (σ lam * σ (σ lam)) = 1 := by
     apply mul_left_cancel₀ hj

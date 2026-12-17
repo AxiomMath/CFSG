@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesCentralQuo
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinDS
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F7TwoFix
 import CFSG.Quasithin.Background.F918H5
@@ -61,6 +60,8 @@ import CFSG.Sporadic.J4.QT2LocMain
 import CFSG.Sporadic.J4.QT2LocRadMain
 import CFSG.Sporadic.Schreier.MathieuOddCore
 import CFSG.Sporadic.Schreier.TitsOuterTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -179,7 +180,7 @@ theorem card_normalizer_of_mulEquiv_psl2 (hp2 : p ≠ 2) (e : H ≃* PSL(2, ZMod
     rfl
   have hN : Subgroup.normalizer (S' : Set PSL(2, ZMod p)) =
       (CFSG.PSL2Table.borel (ZMod p)).map (MulAut.conj g).toMonoidHom := by
-    rw [hS'eq, CFSG.Glauberman.Dickson.MaxStructure.normalizer_map_conj,
+    rw [hS'eq, burnsideJ4NP_normalizer_map_conj,
       CFSG.AGLEmbedding.normalizer_unipotent_eq_borel hF]
   have hB := CFSG.PSL2Table.card_borel h2 (F := ZMod p)
   rw [hcardF] at hB
@@ -286,24 +287,6 @@ variable {K : Type} [Field K] [Finite K] (J : HermitianForm 3 K)
   (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]) {p : ℕ} [Fact p.Prime]
   (hK : Nat.card K = p ^ 2) (hfix : Nat.card {x : K // J.conj x = x} = p)
 
-private theorem map_conj_inv_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, ⟨x, hx, rfl⟩, by group⟩
-
-private theorem map_conj_map_conj {G : Type*} [Group G] (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 include hK hfix in
 omit [Fact p.Prime] in
 theorem map_conj_zGroup_eq {g₁ g₂ : ProjectiveSpecialUnitaryMatrixGroup J}
@@ -316,17 +299,8 @@ theorem map_conj_zGroup_eq {g₁ g₂ : ProjectiveSpecialUnitaryMatrixGroup J}
       = (zGroup J hJ).map (MulAut.conj (g₂ * (g₂⁻¹ * g₁))).toMonoidHom := by
         rw [mul_inv_cancel_left]
     _ = ((zGroup J hJ).map (MulAut.conj (g₂⁻¹ * g₁)).toMonoidHom).map
-          (MulAut.conj g₂).toMonoidHom := (map_conj_map_conj _ _ _).symm
+          (MulAut.conj g₂).toMonoidHom := (Subgroup.map_conj_map_conj _ _ _).symm
     _ = (zGroup J hJ).map (MulAut.conj g₂).toMonoidHom := by rw [h2]
-
-private theorem map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
-private theorem card_map_conj {G : Type*} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 include hK hfix in
 private theorem card_le_of_conj_le (hp2 : p ≠ 2) {k : ProjectiveSpecialUnitaryMatrixGroup J}
@@ -348,7 +322,7 @@ private theorem card_le_of_conj_le (hp2 : p ≠ 2) {k : ProjectiveSpecialUnitary
   have hc : Nat.card (ι.range.map (MulAut.conj k).toMonoidHom) = p * (p ^ 2 - 1) := by
     rw [card_map_conj, MonoidHom.range_eq_map,
       Subgroup.card_map_of_injective hιinj, Subgroup.card_top,
-      CFSG.Quasithin.Vol2.Ch10.SecB.C10P34.card_sl2_zmod]
+      LocalAnalysis.UniquenessCase.PartTwo.r925_card_sl2]
   rw [← hc]
   exact Subgroup.card_le_of_le hle
 
@@ -375,7 +349,7 @@ theorem not_mem_conj_zGroup (hp5 : 5 ≤ p)
   have hmapS' : S'.map Ω.subtype =
       (zGroup J hJ).map (MulAut.conj ((h : ProjectiveSpecialUnitaryMatrixGroup J) * g)).toMonoidHom
       := by
-    rw [hS'eq, Subgroup.map_map, ← map_conj_map_conj, ← hSZ, ← hmapS, Subgroup.map_map]
+    rw [hS'eq, Subgroup.map_map, ← Subgroup.map_conj_map_conj, ← hSZ, ← hmapS, Subgroup.map_map]
     congr 1
   have hQ : g • pinf J hJ ≠ ((h : ProjectiveSpecialUnitaryMatrixGroup J) * g) • pinf J hJ := by
     intro hQ
@@ -390,7 +364,7 @@ theorem not_mem_conj_zGroup (hp5 : 5 ≤ p)
     exact Subgroup.zpowers_le.mpr huΩ
   have hZwk : ((zGroup J hJ).map (MulAut.conj (weyl J hJ)).toMonoidHom).map
       (MulAut.conj k).toMonoidHom ≤ Ω := by
-    rw [map_conj_map_conj, map_conj_zGroup_eq J hJ hK hfix
+    rw [Subgroup.map_conj_map_conj, map_conj_zGroup_eq J hJ hK hfix
       (show (k * weyl J hJ) • pinf J hJ = ((h : ProjectiveSpecialUnitaryMatrixGroup J) * g) •
         pinf J hJ by rw [mul_smul, weyl_smul_pinf, hk2]), ← hmapS']
     exact Subgroup.map_subtype_le S'
@@ -421,7 +395,7 @@ theorem eq_top_of_conj_zGroup_le (hp5 : 5 ≤ p) (hp3 : p % 3 = 1)
     · exact fun h => ⟨g', rfl, h⟩
   have h𝒬inv : ∀ m ∈ M, ∀ Q ∈ 𝒬, m • Q ∈ 𝒬 := by
     rintro m hm Q ⟨g', rfl, hg'⟩
-    rw [← mul_smul, hmem, ← map_conj_map_conj]
+    rw [← mul_smul, hmem, ← Subgroup.map_conj_map_conj]
     rintro _ ⟨y, hy, rfl⟩
     exact M.mul_mem (M.mul_mem hm (hg' hy)) (M.inv_mem hm)
   have hQ0 : g • pinf J hJ ∈ 𝒬 := ⟨g, rfl, hZ⟩
@@ -433,7 +407,7 @@ theorem eq_top_of_conj_zGroup_le (hp5 : 5 ≤ p) (hp3 : p % 3 = 1)
     rw [MulAction.stabilizer_smul_eq_stabilizer_map_conj] at hΩstab
     have hΩ' : Ω.map (MulAut.conj g⁻¹).toMonoidHom ≤
         MulAction.stabilizer (ProjectiveSpecialUnitaryMatrixGroup J) (pinf J hJ) := by
-      rw [← map_conj_inv_map_conj (MulAction.stabilizer _ (pinf J hJ)) g]
+      rw [← conj_conj_inv (MulAction.stabilizer _ (pinf J hJ)) g]
       exact Subgroup.map_mono hΩstab
     have : Group.IsSolvable
         (MulAction.stabilizer (ProjectiveSpecialUnitaryMatrixGroup J) (pinf J hJ)) :=
@@ -453,7 +427,7 @@ theorem eq_top_of_conj_zGroup_le (hp5 : 5 ≤ p) (hp3 : p % 3 = 1)
     exact hZ
   have hZwk : ((zGroup J hJ).map (MulAut.conj (weyl J hJ)).toMonoidHom).map
       (MulAut.conj k).toMonoidHom ≤ M := by
-    rw [map_conj_map_conj, ← hmem, mul_smul, weyl_smul_pinf, hk2]
+    rw [Subgroup.map_conj_map_conj, ← hmem, mul_smul, weyl_smul_pinf, hk2]
     exact ⟨g₁, rfl, hg₁⟩
   obtain ⟨ι, hιinj, hιcl, hιbl, hιoff, hιpres, -⟩ := exists_iotaSL2 J hJ hK hfix hp2
   have hιM : ∀ s ∈ ι.range, k * s * k⁻¹ ∈ M := by
@@ -544,7 +518,7 @@ theorem exists_conj_zGroup_le_of_sq_dvd {M : Subgroup (ProjectiveSpecialUnitaryM
   obtain ⟨g, hg⟩ := exists_le_conj_rootGroup J hJ hK hfix hR'p
   set R'' := R'.map (MulAut.conj g⁻¹).toMonoidHom with hR''
   have hR''U : R'' ≤ rootGroup J hJ := by
-    rw [hR'', ← map_conj_inv_map_conj (rootGroup J hJ) g]
+    rw [hR'', ← conj_conj_inv (rootGroup J hJ) g]
     exact Subgroup.map_mono hg
   have hcard : p ^ 2 ≤ Nat.card R'' := by
     rw [hR'', card_map_conj, hR', Subgroup.card_map_of_injective M.subtype_injective]
@@ -553,7 +527,7 @@ theorem exists_conj_zGroup_le_of_sq_dvd {M : Subgroup (ProjectiveSpecialUnitaryM
   refine ⟨g, ?_⟩
   calc (zGroup J hJ).map (MulAut.conj g).toMonoidHom ≤ R''.map (MulAut.conj g).toMonoidHom :=
         Subgroup.map_mono hZ
-    _ = R' := by rw [hR'', map_conj_map_conj, mul_inv_cancel]; exact map_conj_one R'
+    _ = R' := by rw [hR'', Subgroup.map_conj_map_conj, mul_inv_cancel]; exact map_conj_one' R'
     _ ≤ M := Subgroup.map_subtype_le _
 
 private theorem false_of_orbit_count {p r a c : ℕ} (hp7 : 7 ≤ p) (hc : 2 * c = p * (p - 1))
@@ -632,7 +606,7 @@ theorem false_of_not_sq_dvd (hp7 : 7 ≤ p) (hp3 : p % 3 = 1)
       simpa [MulAut.conj_apply] using congrArg Subtype.val hk
     apply not_mem_conj_zGroup J hJ hK hfix hp5 e hu₀Ω hu₀
       ((m : ProjectiveSpecialUnitaryMatrixGroup J)⁻¹ * h)
-    rw [← map_conj_map_conj]
+    rw [← Subgroup.map_conj_map_conj]
     refine ⟨v ^ k, Subgroup.zpow_mem _ hvh k, ?_⟩
     rw [hk']
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

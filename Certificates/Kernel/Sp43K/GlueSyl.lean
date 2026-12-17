@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sp43K.GlueOrb
 public import Certificates.Kernel.Sp43K.Syl
 public import CFSG.Certificates.Kernel.Sp43KSylSound
 public import CFSG.Certificates.Kernel.Sp43KGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -131,7 +132,7 @@ theorem card_normalizer_D₀ : Nat.card (normalizer (Mk 0 : Set G)) ≤ 40 := by
     have e' := QuotientGroup.eq.1 e
     have hmap : (Mk 0).map (MulAut.conj ((ofT (dO.getD m (0, 0)).1)⁻¹ *
         ofT (dO.getD m' (0, 0)).1)).toMonoidHom = Mk 0 :=
-      CFSG.Sp43.map_conj_eq_of_mem_normalizer e'
+      map_conj_eq_of_mem_normalizer' e'
     have hconj : (zpowers (ofT (gA 0))).map (MulAut.conj (ofT (dO.getD m (0, 0)).1)).toMonoidHom =
         (zpowers (ofT (gA 0))).map (MulAut.conj (ofT (dO.getD m' (0, 0)).1)).toMonoidHom := by
       rw [hz]
@@ -139,7 +140,7 @@ theorem card_normalizer_D₀ : Nat.card (normalizer (Mk 0 : Set G)) ≤ 40 := by
           = ((Mk 0).map (MulAut.conj ((ofT (dO.getD m (0, 0)).1)⁻¹ *
               ofT (dO.getD m' (0, 0)).1)).toMonoidHom).map
               (MulAut.conj (ofT (dO.getD m (0, 0)).1)).toMonoidHom := by rw [hmap]
-        _ = _ := by rw [CFSG.Sp43.map_conj_map_conj, mul_inv_cancel_left]
+        _ = _ := by rw [szz_map_conj_mul, mul_inv_cancel_left]
     obtain ⟨a1, a2⟩ := hgo m m.2
     obtain ⟨b1, b2⟩ := hgo m' m'.2
     exact Fin.ext (kD_inj m.2 m'.2 (keyT_eq_of_conj hd hd5 a1 a2 (dO_facts m m.2).2.2.2 b1 b2

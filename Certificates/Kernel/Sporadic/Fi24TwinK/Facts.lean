@@ -14,8 +14,6 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt CFSG.KC.Fi24Kit CFSG
   CFSG.KC.Fi24TwinK CFSG.KS.Fi24Net CFSG.KS.Fi24NetPt CFSG.KS.Fi24Kit CFSG.KS.Fi24ThreeO
   CFSG.KS.Fi24TwinK CFSG.KD.Fi24Net CFSG.KD.Fi24Kit
 
-theorem vn : VN NW NT := CFSG.KD.Fi24ThreeO.vn
-
 structure TwinN (r : Nat) : Prop where
   m_pos : 1 ≤ m r
   m_le : m r ≤ 2048
@@ -113,10 +111,10 @@ theorem twinN_of {r : Nat} (hfs : fs r = true) (htb : ∀ j < (lt r).length, tb 
       (∀ W ∈ xt r, ∀ c ∈ W, c < 26) ∧ (∀ W ∈ gt r, ∀ c ∈ W, c < 26))
     (hgw : (gw r).length ≤ 64) : TwinN r := by
   obtain ⟨d1, d2, d3, d4, d5, d6, d7, d8⟩ := hd1
-  obtain ⟨f1, f2, f3, f4, f5, f6⟩ := fsOK_spec vn hfs
+  obtain ⟨f1, f2, f3, f4, f5, f6⟩ := fsOK_spec CFSG.KD.Fi24ThreeO.vn hfs
   have hL : ∀ j < (lt r).length, ∀ i < m r, ent (nthL 0 (lt r) j) i < m r ∧
       cP NW NT (dW (nthL [] (lw r) j)) (pt (F r) i) = pt (F r) (ent (nthL 0 (lt r) j) i) :=
-    fun j hj => tabOK_spec vn f2 f4 (htb j hj)
+    fun j hj => tabOK_spec CFSG.KD.Fi24ThreeO.vn f2 f4 (htb j hj)
   have hL' := hL_of f1 fun j hj i hi => (hL j hj i hi).1
   have hxt : ∀ W ∈ xt r, ∀ i < m r, cP NW NT (invC W) (pt (F r) i) < 306936 := by
     intro W hW i hi
@@ -134,12 +132,12 @@ theorem twinN_of {r : Nat} (hfs : fs r = true) (htb : ∀ j < (lt r).length, tb 
   obtain ⟨p6, hpp⟩ := CFSG.KC.Benes.andB_true hpp
   obtain ⟨p7, p8⟩ := CFSG.KC.Benes.andB_true hpp
   have hc0 : nthL [1] (hc r) 0 = [] := eqL_spec p3
-  have hlen : ∀ {α : Type} (l : List α), lenL l = l.length := fun l => lenL_eq l
+  have hlen : ∀ {α : Type} (l : List α), lenL l = l.length := fun l => KS.Fi24ThreeO.lenL_length l
   refine ⟨f1, f2, f3, f4, f6, d1, d2, hL, d3, ⟨d4, hc0⟩, fun W hW => ?_, fun k hk => ?_, d5, ?_,
     ?_, fun k hk => ?_, d6, ?_, fun i hi => ?_, ?_, ?_, ?_, d7, ?_, ?_, ?_, d8⟩
   · have := CFSG.KS.Fi24ThreeO.allL_spec p1 W hW
     rw [← ptC_eq NW NT]
-    exact (f5 _).1 (CFSG.KD.Fi24ThreeO.bit_of this)
+    exact (f5 _).1 (KS.Fi24ThreeO.testBit_of_bitN this)
   · have := CFSG.KS.Fi24ThreeO.allI_spec p2 k hk
     rw [Nat.zero_add, ← nthL_eq 0 _ k hk] at this
     obtain ⟨a, b⟩ := CFSG.KC.Benes.andB_true this
@@ -175,10 +173,10 @@ theorem twinN_of {r : Nat} (hfs : fs r = true) (htb : ∀ j < (lt r).length, tb 
   · rw [← hlen, ← hlen]
     exact Nat.eq_of_beq_eq_true p5
   · have hy : pt (F r) i < 306936 := ((f6 _).2 ⟨i, hi, rfl⟩).1
-    rcases covW_spec vn hcv hy with h | ⟨v, hv, h1⟩
+    rcases covW_spec CFSG.KD.Fi24ThreeO.vn hcv hy with h | ⟨v, hv, h1⟩
     · exfalso
       change (ptsM ^^^ plF (m r) (F r)).testBit _ = true at h
-      rw [Nat.testBit_xor, ptsM_bit hy, (f5 _).2 ⟨i, hi, rfl⟩] at h
+      rw [Nat.testBit_xor, CFSG.KS.Fi24Kit.ptsM_testBit hy, (f5 _).2 ⟨i, hi, rfl⟩] at h
       exact absurd h (by decide)
     · refine ⟨v, hv, ?_⟩
       by_contra hne
@@ -202,10 +200,10 @@ theorem twinN_of {r : Nat} (hfs : fs r = true) (htb : ∀ j < (lt r).length, tb 
     unfold cl
     rw [hD]
     rfl
-  · exact k2OK_spec_ vn f2 f4 hxt hk2
+  · exact k2OK_spec_ CFSG.KD.Fi24ThreeO.vn f2 f4 hxt hk2
   · exact (nmChk_spec f2 hL' hnm).2
   · exact c2Chk_spec_ f2 hL' hgw hc2
-  · exact gtOK_spec vn hcj
+  · exact gtOK_spec CFSG.KD.Fi24ThreeO.vn hcj
 
 theorem tb_all (r : Nat) (h : ∀ j < 8, tb r j = true) (hl : (lt r).length = 8) :
     ∀ j < (lt r).length, tb r j = true := fun j hj => h j (hl ▸ hj)

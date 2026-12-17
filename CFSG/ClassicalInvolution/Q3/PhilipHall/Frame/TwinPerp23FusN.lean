@@ -25,11 +25,6 @@ section N
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
-theorem eq_one_of_mem_two_of_mem_oddCoreOf {H Q : Subgroup Y} (hQ : IsPGroup 2 ↥Q) {d : Y}
-    (hdQ : d ∈ Q) (hdH : d ∈ oddCoreOf H) : d = 1 :=
-  eq_one_of_isPGroup_of_mem_odd (oddCoreOf_odd_natCard _) hdH
-    (hQ.to_le (Subgroup.zpowers_le.mpr hdQ))
-
 theorem nside_ae (h : PerpHypS n Y R S t) {c : Y}
     {J J' Q Q' : Subgroup Y} {w : Y} (hT : LayerTwins Y R c J J' Q Q' w) {m : ℕ}
     (hm : m = 5 ∨ m = 6) (I : TC.Thin.AEIdent (TwinDisc.secFam (Om R) c) m) {x : Y}

@@ -23,6 +23,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -224,7 +225,7 @@ theorem card_inf_linearAutGroup_eight_le_three
     {B : Subgroup (MulAut (projectiveSL 3 (GaloisField 2 3)))}
     (hB : CFSG.Assembly.IsElemAbelian 3 B) :
     Nat.card (B ⊓ linearAutGroup 3 (GaloisField 2 3) : Subgroup _) ≤ 3 := by
-  have hNr := linearAutGroup_three_eq_range (K := GaloisField 2 3)
+  have hNr := GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range (F := GaloisField 2 3)
   set e : GL (Fin 3) (GaloisField 2 3) ⧸
       CFSG.Assembly.LowTwoRank.StatedScalars (Fin 3) (GaloisField 2 3) ≃*
       (conjAut 3 (GaloisField 2 3)).range :=
@@ -266,8 +267,8 @@ theorem vacCard_le_nine_of_inf_le_three {K : Type} [Field K] [Finite K]
       Subgroup.normalizer
         ((linearAutGroup 3 K : Subgroup _) : Set (MulAut (projectiveSL 3 K))) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
-    rw [linearAutGroup_three_eq_range] at hx ⊢
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
     obtain ⟨A, rfl⟩ := hx
     refine ⟨Matrix.GeneralLinearGroup.map (σ : K →+* K) A, ?_⟩
     rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -279,7 +280,7 @@ theorem vacCard_le_nine_of_inf_le_three {K : Type} [Field K] [Finite K]
         KFacts.linear_order_three_field_descent (by norm_num) b (hB.2 b hb) hbN
       refine ⟨conjAut 3 K H * conjAut 3 K (Matrix.GeneralLinearGroup.map (σ : K →+* K) H⁻¹),
         ?_, fieldAut 3 K σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   have h1 := card_le_three_mul_card_inf hB hcyc hCN hBNC
@@ -289,21 +290,10 @@ theorem vacCard_le_nine_mulAut_eight (B : Subgroup (MulAut (projectiveSL 3 (Galo
     (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 :=
   vacCard_le_nine_of_inf_le_three B hB (card_inf_linearAutGroup_eight_le_three hB)
 
-theorem vacPRank_le_two_of_card_le {X : Type*} [Group X]
-    (h : ∀ B : Subgroup X, CFSG.Assembly.IsElemAbelian 3 B → Nat.card B ≤ 9) :
-    CFSG.pRank 3 X ≤ 2 := by
-  refine csSup_le' ?_
-  rintro r ⟨B, hB, hcard⟩
-  have hB' : CFSG.Assembly.IsElemAbelian 3 B :=
-    ⟨hB.toIsMulCommutative, fun x hx => elemPow_eq_one_of_isElementaryAbelian (A := B) x hx⟩
-  have h9 := h B hB'
-  rw [hcard, show (9 : ℕ) = 3 ^ 2 by norm_num] at h9
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h9
-
 theorem vacCard_le_nine_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : ∀ B : Subgroup (MulAut Y), CFSG.Assembly.IsElemAbelian 3 B → Nat.card B ≤ 9)
     (B : Subgroup (MulAut X)) (hB : CFSG.Assembly.IsElemAbelian 3 B) : Nat.card B ≤ 9 := by
-  have := h (B.map (MulAut.congr e).toMonoidHom) (isElemAbelian_map _ hB)
+  have := h (B.map (MulAut.congr e).toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB)
   rwa [Subgroup.card_map_of_injective (MulAut.congr e).injective] at this
 
 theorem pRank_three_mulAut_projSL_three_eight_le_two :

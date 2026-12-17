@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Co2CenTree
 public import CFSG.Certificates.Kernel.Co2J.Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -19,7 +22,7 @@ theorem edgeN_spec {m X g t : Nat} (h : edgeN PE N m X g t = true) (hm : m ≤ t
   unfold edgeN at h
   rw [implK_eq, notK_eq, blt_false (Nat.not_lt.2 hm), Bool.not_false, ite_eq_left rfl, andK_eq,
     Bool.and_eq_true] at h
-  exact ⟨blt_iff.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
+  exact ⟨blt_eq_true.1 h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem recN_spec {s : Nat} (h : recN PE PM PS PT MK N s = true) :
     (∀ j < 5, PM s ≤ PT s j → PT s j < N ∧ PE (PT s j) = mulT (PE s) (MK j)) ∧
@@ -29,7 +32,7 @@ theorem recN_spec {s : Nat} (h : recN PE PM PS PT MK N s = true) :
   unfold recN at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
   obtain ⟨e0, e1, e2, e3, e4, hm, hm', hr, hs⟩ := h
-  refine ⟨fun j hj hle => ?_, blt_iff.1 hm, Nat.le_of_ble_eq_true hm', Nat.eq_of_beq_eq_true hr,
+  refine ⟨fun j hj hle => ?_, blt_eq_true.1 hm, Nat.le_of_ble_eq_true hm', Nat.eq_of_beq_eq_true hr,
     hs⟩
   interval_cases j
   · exact edgeN_spec e0 hle
@@ -48,7 +51,7 @@ structure TreeN (PE PM PS : Nat → Nat) (PT : Nat → Nat → Nat) (MK : Nat �
 theorem treeNK_spec (h : treeNK PE PM PS PT MK N = true) : TreeN PE PM PS PT MK N := by
   unfold treeNK at h
   simp only [andK_eq, Bool.and_eq_true] at h
-  exact ⟨allK_spec h.2.2.2, blt_iff.1 h.1, Nat.eq_of_beq_eq_true h.2.1,
+  exact ⟨allK_spec h.2.2.2, blt_eq_true.1 h.1, Nat.eq_of_beq_eq_true h.2.1,
     Nat.eq_of_beq_eq_true h.2.2.1⟩
 
 @[expose] noncomputable def MfN (PM : Nat → Nat) (N k : Nat) : Nat := if k < N then PM k else N
@@ -57,8 +60,8 @@ theorem MfN_succ (k : Nat) : MfN PM N (k + 1) = nextN PM N k := by
   unfold MfN nextN
   rw [selN_eq]
   by_cases h : k + 1 < N
-  · rw [iteT h, blt_iff.2 h, iteT rfl]
-  · rw [iteF h, blt_false h, iteF Bool.false_ne_true]
+  · rw [KS.PF.iteT h, blt_eq_true.2 h, KS.PF.iteT rfl]
+  · rw [KS.PF.iteF h, blt_false h, KS.PF.iteF Bool.false_ne_true]
 
 theorem MfN_lt (hR : TreeN PE PM PS PT MK N) (k : Nat) : MfN PM N k < BAD := by
   unfold MfN
@@ -78,7 +81,7 @@ theorem treeN_mem (hR : TreeN PE PM PS PT MK N) :
     exact ⟨IDT_lt, (genT MK).one_mem⟩
   have hP0 : MfN PM N 0 ≤ t := by
     unfold MfN
-    rw [iteT (by omega : 0 < N), hR.one]
+    rw [KS.PF.iteT (by omega : 0 < N), hR.one]
     omega
   have hkP : MfN PM N (Nat.findGreatest (fun k => MfN PM N k ≤ t) N) ≤ t :=
     Nat.findGreatest_spec (P := fun k => MfN PM N k ≤ t) (Nat.zero_le N) hP0
@@ -90,14 +93,14 @@ theorem treeN_mem (hR : TreeN PE PM PS PT MK N) :
     · have e : k = N := le_antisymm hkN h
       rw [e] at hkP
       unfold MfN at hkP
-      rw [iteF (Nat.lt_irrefl N)] at hkP
+      rw [KS.PF.iteF (Nat.lt_irrefl N)] at hkP
       omega
   have hk1 : t < MfN PM N (k + 1) := by
     have := Nat.findGreatest_is_greatest (P := fun k => MfN PM N k ≤ t) (k := k + 1)
       (by rw [hk]; exact Nat.lt_succ_self k) (Nat.succ_le_of_lt hkN')
     exact Nat.lt_of_not_le this
   obtain ⟨hedge, hkm, -, hrow, -⟩ := recN_spec (hR.ok k hkN')
-  have e1 : MfN PM N k = PM k := iteT hkN'
+  have e1 : MfN PM N k = PM k := KS.PF.iteT hkN'
   rw [← MfN_succ] at hrow
   have hb : rowK (PM k) (PT k 0) (PT k 1) (PT k 2) (PT k 3) (PT k 4) < BAD := by
     rw [hrow]
@@ -126,13 +129,13 @@ theorem treeN_inj (hR : TreeN PE PM PS PT MK N) :
     have h := (recN_spec (hR.ok i hi)).2.2.2.2
     unfold sortN at h
     rw [andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < N → PE (PS i) < PE (PS (i + 1)) := by
     intro i hi
     have h := (recN_spec (hR.ok i (by omega))).2.2.2.2
     unfold sortN at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   intro a ha b hb e
   exact sorted_inj (σ := PS) (f := PE) hs hlt a ha b hb
     (MatP_inj e (treeN_mem hR a ha).1 (treeN_mem hR b hb).1)

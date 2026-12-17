@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrthArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -28,7 +30,7 @@ theorem f4_core_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ q) (hq1 : 1 
   have a4 : ¬ p ∣ q + 1 := not_dvd_add_one hp hpq
   have a5 : ¬ p ∣ q - 1 := not_dvd_sub_one hp hpq hq1
   have a6 : ¬ p ∣ 2 := not_dvd_two hp hp2
-  exact not_dvd_mul hp a1 (not_dvd_mul hp (not_dvd_mul hp a3 a4) (not_dvd_mul hp a5 a6))
+  exact Nat.Prime.not_dvd_mul hp a1 (Nat.Prime.not_dvd_mul hp (Nat.Prime.not_dvd_mul hp a3 a4) (Nat.Prime.not_dvd_mul hp a5 a6))
 
 theorem f4Core_mul_o4Val_eq (hqdef : q = p ^ f) :
     f4Core q * o4Val q =
@@ -53,10 +55,10 @@ theorem f4_plus_impossible (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef 
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1) - 1) * (q ^ (j + 1) + 1) *
       ((q ^ (j + 1) - 1) * (q ^ j + 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _))
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _)))
   have hx := pow_eq_of_mul_eq hp (f4_core_coprime hp hp2 hpq hq1) hU₂
     ((f4Core_mul_o4Val_eq hqdef).symm.trans (h.trans hR))
@@ -79,10 +81,10 @@ theorem f4_minus_impossible (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1 + 1) + 1) * (q ^ (j + 1 + 1) - 1) *
       ((q ^ (j + 1 + 1) + 1) * (q ^ (j + 1) - 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega)))
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega))))
   have hx := pow_eq_of_mul_eq hp (f4_core_coprime hp hp2 hpq hq1) hU₂
     ((f4Core_mul_o4Val_eq hqdef).symm.trans (h.trans hR))
@@ -103,7 +105,7 @@ theorem f4_odd_eq (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q = p ^
     rw [e]
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (2 * (j + 1 + 1)) - 1) * (q ^ (2 * (j + 1)) - 1)) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
       (pow_sub_one_coprime hp hpq hq1 (by omega)) (pow_sub_one_coprime hp hpq hq1 (by omega)))
   have hx := pow_eq_of_mul_eq hp (f4_core_coprime hp hp2 hpq hq1) hU₂
     ((f4Core_mul_o4Val_eq hqdef).symm.trans (h.trans hR))

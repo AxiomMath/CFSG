@@ -111,7 +111,7 @@ private theorem commutator_commutator_le_pCoreOf {U Z J Ob C X : Subgroup G}
       CFSG.Open.pCoreOf 2 C) :
     ⁅⁅U, Z⁆, J⁆ ≤ CFSG.Open.pCoreOf 2 C := by
   have hθsolv : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) X) :=
-    (Sec6.theta_solvable_and_not_dvd X).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X).1
   have hθcoreN : ((CFSG.Open.pCoreOf 2
       (inSubgroup (aschbacherSolvableCore 3) X)).subgroupOf
         (inSubgroup (aschbacherSolvableCore 3) X)).Normal :=

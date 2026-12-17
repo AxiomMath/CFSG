@@ -17,12 +17,6 @@ namespace TypeDDatum
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma tbD3_diagAut_mul_self {m p : ℕ} (s : Fin m → ZMod p) (hs : ∀ i, s i * s i = 1) :
-    (diagAut s hs : MulAut (Fin m → Multiplicative (ZMod p))) * diagAut s hs = 1 := by
-  refine MulEquiv.ext fun f => funext fun i => ?_
-  rw [MulAut.mul_apply, diagAut_apply, diagAut_apply, MulAut.one_apply, toAdd_ofAdd,
-    ← mul_assoc, hs i, one_mul, ofAdd_toAdd]
-
 private lemma tbD3_conj_diagAut_permAut_apply {m p : ℕ} {s : Fin m → ZMod p}
     (hs : ∀ i, s i * s i = 1) (σ : Equiv.Perm (Fin m))
     (f : Fin m → Multiplicative (ZMod p)) (j : Fin m) :
@@ -441,7 +435,7 @@ theorem ggTBJTypeD_sideDatum_twistedPerm {G : Type} [Group G] [Finite G] {p m : 
       rw [dite_eq_left j.2.2]
   have hres := ggTBJTypeDParabolicLE3_endA (G := G) (p := p) (Bs := Bs) (X := X) (J := J)
     (n := m) (m := b) hp2 hb2 hbm (by omega) hm
-    (M := ggCoxeterMatrixD m) (C := CartanMatrix.D m) rfl rfl
+    (M := ggCoxeterMatrixD m) (C := (CartanMatrix.D m).submatrix Fin.rev Fin.rev) rfl rfl
     (V := V) (ι := ι) (φ := φ) (h := h) (α := α) hlin hrefl hpair (f := f) hf hclos hJ_fin
   constructor
   · intro hc1

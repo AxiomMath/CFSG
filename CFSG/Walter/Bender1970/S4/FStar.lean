@@ -7,6 +7,8 @@ public import CFSG.Walter.Bender1970.S3.CoreExchangeRank
 public import CFSG.Walter.Bender1970.S38.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.AmbientSylowZJNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem false_of_not_isPGroup
         Subgroup.card_map_of_injective (MulAut.conj n⁻¹).injective
       have h := (IsCyclic.subgroup_eq_iff_card_eq (H := V'.subgroupOf P)
         (K := V.subgroupOf P)).mpr
-        (by rw [natCard_subgroupOf_of_le hV'P, natCard_subgroupOf_of_le hVP, hcard])
+        (by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hV'P, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hVP, hcard])
       have h' := congrArg (Subgroup.map P.subtype) h
       rwa [Subgroup.map_subgroupOf_eq_of_le hV'P, Subgroup.map_subgroupOf_eq_of_le hVP] at h'
     have htV : V ≤ Subgroup.centralizer ({t} : Set G) := by
@@ -87,7 +89,7 @@ theorem false_of_not_isPGroup
         _ = n⁻¹ * (s * v) * n := by rw [hsv]
         _ = t * (n⁻¹ * v * n) := by rw [hsdef]; group
     apply hV1
-    rw [← hVtt, Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq']
+    rw [← hVtt, Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om]
     exact htV
   ·
     have h := (key s hnR hs _ hM hMH).2
@@ -214,7 +216,7 @@ theorem false_of_isPGroup
   have hUO : U ≤ O :=
     le_qCoreOf_of_normal_isPGroup NU U p Subgroup.le_normalizer Subgroup.normal_in_normalizer hUp
   have hS₀O : S₀ ≤ Subgroup.normalizer (O : Set G) :=
-    (hS₀HN.trans inf_le_right).trans (le_normalizer_of_isNormalIn hOn)
+    (hS₀HN.trans inf_le_right).trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hOn)
   have hOH : O ≤ H := le_sup_right.trans (hζ _ le_sup_left (hS₀p.to_sup_of_normal_right' hOp hS₀O))
   have hxt : orderOf (x * t * x⁻¹) = 2 := by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, ht]
   have hHx : H.map (MulAut.conj x).toMonoidHom ≠ H := fun h => hxH (hG.mem_of_map_conj_eq hHco h)
@@ -234,7 +236,7 @@ theorem false_of_isPGroup
   have hFCC : generalizedFittingSubgroupOf C ≤ C := generalizedFittingSubgroupOf_le C
   have hCNU : C ≤ NU := Subgroup.centralizer_le_normalizer _
   have hFCN : NU ≤ Subgroup.normalizer (generalizedFittingSubgroupOf C : Set G) := fun g hg =>
-    mem_normalizer_generalizedFittingSubgroupOf (Bender35.mem_normalizer_centralizer hg)
+    mem_normalizer_generalizedFittingSubgroupOf (mem_normalizer_centralizer_of_mem_normalizer hg)
   have hFCU : generalizedFittingSubgroupOf C ≤ U := by
     rw [hOU]
     exact le_qCoreOf_of_normal_isPGroup NU _ p (hFCC.trans hCNU)

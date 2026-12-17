@@ -4,6 +4,10 @@ public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 public import CFSG.RankThree.LocalRank.PrimeComplementCentralizesNormal
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -15,16 +19,6 @@ open scoped commutatorElement
 section Components
 
 variable {G : Type*} [Group G]
-
-theorem mem_map_center_iff {L : Subgroup G} {x : G} :
-    x ∈ (center L).map L.subtype ↔ x ∈ L ∧ ∀ l ∈ L, l * x = x * l := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun l hl => ?_⟩
-    have := (mem_center_iff.mp hy) ⟨l, hl⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxL, hx⟩
-    refine ⟨⟨x, hxL⟩, mem_center_iff.mpr fun l => Subtype.ext (hx l l.2), rfl⟩
 
 theorem mem_normalizer_of_mem_component [Finite G] {L K : Subgroup G} (hL : IsComponent L)
     (hK : IsComponent K) {x : G} (hx : x ∈ L) : x ∈ normalizer (K : Set G) := by
@@ -65,7 +59,7 @@ theorem mem_normalizer_of_le_centralizer [Finite G] {L P : Subgroup G} (hL : IsC
   have hcomm := (CFSG.LocalCores.distinct_components_commute hL hK).resolve_left hne
   apply hPZ
   intro x hx
-  rw [mem_map_center_iff]
+  rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
   refine ⟨hPL hx, fun l hl => ?_⟩
   have hxK : x ∈ L.map (MulAut.conj d).toMonoidHom := by
     refine ⟨x, hPL hx, ?_⟩
@@ -117,22 +111,6 @@ theorem exists_sylow_normalized {p : ℕ} [Fact p.Prime] (L B : Subgroup G) (hBp
     have h := Subgroup.map_mono (f := L.subtype) hle
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hNL] at h
 
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {T W : Subgroup G} (hWT : W ≤ T) {n : T}
-    (hn : n ∈ normalizer (W.subgroupOf T : Set T)) : (n : G) ∈ normalizer (W : Set G) := by
-  rw [mem_normalizer_iff] at hn ⊢
-  intro h
-  by_cases hh : h ∈ T
-  · have := hn ⟨h, hh⟩
-    simpa [mem_subgroupOf] using this
-  · have h1 : h ∉ W := fun h' => hh (hWT h')
-    have h2 : (n : G) * h * (n : G)⁻¹ ∉ W := by
-      intro h'
-      apply hh
-      have := T.mul_mem (T.mul_mem (T.inv_mem n.2) (hWT h')) n.2
-      simpa [mul_assoc] using this
-    exact ⟨fun h' => absurd h' h1, fun h' => absurd h' h2⟩
-
 theorem exists_pgroup_le_normalizer {p : ℕ} [Fact p.Prime] {L Q B Z : Subgroup G}
     (hQL : Q ≤ L) (hQp : IsPGroup p Q) (hBp : IsPGroup p B) (hBQ : B ≤ normalizer (Q : Set G))
     (hZQ : Z ≤ Q) (hQZ : ¬ Q ≤ Z) :
@@ -155,12 +133,12 @@ theorem exists_pgroup_le_normalizer {p : ℕ} [Fact p.Prime] {L Q B Z : Subgroup
       intro x hx
       have : (⟨x, hx⟩ : T) ∈ W.subgroupOf T := h ▸ mem_top _
       exact this
-    obtain ⟨n, hnN, hnW⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hnN, hnW⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
-    have hnG := mem_normalizer_of_mem_normalizer_subgroupOf hWT hnN
+    have hnG := GorensteinWalter.normalizer_mem_of_normalizer_subgroupOf hWT hnN
     have hnW' : (n : G) ∉ W := fun h => hnW (mem_subgroupOf.mpr h)
     obtain ⟨q, hq, b, hb, hqb⟩ := normalized_sup_factorization Q B hBQ (n : G) n.2
-    have hbW : b ∈ W := mem_sup_right hb
+    have hbW : b ∈ W := Subgroup.mem_sup_right hb
     have hqN : q ∈ normalizer (W : Set G) := by
       have : q = (n : G) * b⁻¹ := by rw [← hqb, mul_inv_cancel_right]
       rw [this]
@@ -169,7 +147,7 @@ theorem exists_pgroup_le_normalizer {p : ℕ} [Fact p.Prime] {L Q B Z : Subgroup
       intro h
       apply hnW'
       rw [← hqb]
-      exact mul_mem (mem_sup_left h) hbW
+      exact mul_mem (Subgroup.mem_sup_left h) hbW
     refine ⟨zpowers q, zpowers_le.mpr (hQL hq), hQp.to_le (zpowers_le.mpr hq),
       zpowers_le.mpr hqN, fun h => hqZ (h (mem_zpowers q))⟩
 
@@ -217,7 +195,7 @@ theorem theta_plane_intersection_normalizes_prime_component {G : Type*} [Group G
   have hBZ : B ≤ normalizer (Z : Set G) := by
     rw [le_normalizer_iff]
     intro g hg z hz
-    rw [mem_map_center_iff] at hz ⊢
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype] at hz ⊢
     refine ⟨le_normalizer_iff.mp hBL g hg z hz.1, fun l hl => ?_⟩
     have hl' : g⁻¹ * l * g ∈ L := by
       have := le_normalizer_iff.mp hBL g⁻¹ (inv_mem hg) l hl
@@ -240,7 +218,7 @@ theorem theta_plane_intersection_normalizes_prime_component {G : Type*} [Group G
     normal_solvable_primeComplement_le_thetaCoreOf p I _ hIW hInW hIsolv hIp
   have hCWnormal : ((centralizer (W : Set G)).subgroupOf (normalizer (W : Set G))).Normal :=
     (normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).mpr
-      (normalizes_centralizer_of_normalizes _ W le_rfl)
+      (normalizer_normalizes_centralizer _ W le_rfl)
   have hI2 := thetaCoreOf_mono_of_normal p hp _ _ (centralizer_le_normalizer _) hCWnormal
   set D := thetaCoreOf p (normalizer (W : Set G)) with hDdef
   have hID : I ≤ D := hI1.trans hI2

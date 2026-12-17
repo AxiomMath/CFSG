@@ -17,33 +17,6 @@ section Mono
 variable {V : Type u} {H : Type v} [Group H] [MulAction H V] {Γ : SimpleGraph V}
   [GraphAction H Γ]
 
-private theorem snoc_noBack {n : ℕ} {p : GPath Γ n} {u : V} (hu : Γ.Adj (p n) u)
-    (hp : p.NoBack) (hne : u ≠ p (n - 1)) : (p.snoc u hu).NoBack := by
-  intro i hi
-  by_cases h : i + 2 ≤ n
-  · rw [GPath.snoc_of_le _ _ _ (by omega), GPath.snoc_of_le _ _ _ (by omega)]
-    exact hp i h
-  · have hi2 : i + 2 = n + 1 := by omega
-    have hin : i = n - 1 := by omega
-    rw [hi2, GPath.snoc_last, hin, GPath.snoc_of_le _ _ _ (by omega)]
-    exact fun h => hne h.symm
-
-private lemma exists_extend_forward (hne : ∀ v w : V, Γ.Adj v w → ∃ u, Γ.Adj v u ∧ u ≠ w)
-    {L : ℕ} {s : GPath Γ L} (hs : s.NoBack) (hL : 1 ≤ L) :
-    ∀ n, L ≤ n → ∃ p : GPath Γ n, p.NoBack ∧ ∀ i, i ≤ L → p i = s i := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => exact ⟨s, hs, fun i _ => rfl⟩
-  | succ n hn ih =>
-    obtain ⟨p, hp, hps⟩ := ih
-    have hadj : Γ.Adj (p n) (p (n - 1)) := by
-      have h := (p.adj (n - 1) (by omega)).symm
-      rwa [show n - 1 + 1 = n by omega] at h
-    obtain ⟨u, hu, hune⟩ := hne (p n) (p (n - 1)) hadj
-    exact ⟨p.snoc u hu, snoc_noBack hu hp hune, fun i hi => by
-      rw [GPath.snoc_of_le _ _ _ (by omega)]
-      exact hps i hi⟩
-
 theorem IsLocallyTrans.mono {s t : ℕ} (hts : t ≤ s)
     (hne : ∀ v w : V, Γ.Adj v w → ∃ u, Γ.Adj v u ∧ u ≠ w)
     (h : IsLocallyTrans H Γ s) : IsLocallyTrans H Γ t := by

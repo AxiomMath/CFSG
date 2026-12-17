@@ -33,7 +33,7 @@ theorem ggPresentsG0_of_surjective {G : Type} [Group G] {G₀ H : Subgroup G} (h
       rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top,
         MonoidHom.range_eq_top.2 hθ, commutator_def]
     rw [← h1, hQ.1.commutator_eq_top, Subgroup.map_top, MonoidHom.range_eq_top.2 hθ]
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact LieModel.of_mulEquiv
       (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hQ hθ hker) hmodel
 
 section Cell

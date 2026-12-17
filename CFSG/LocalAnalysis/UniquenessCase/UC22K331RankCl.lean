@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K331Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.Agl418Lower
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankClsIndex
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -11,8 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3
 open CFSG.Assembly.LowTwoRank CFSG.SectionRank.ClassicalEven TauCeti
 open CFSG.LieType.SeitzGeneration (Cat RankLE2 not_rankLE2_orthogonal_three
   exists_isElemAbelian_card_of_not_rankLE2)
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.ThreeRankCls (statedClassical_of_lieModel
-  not_three_dvd_pow)
 open CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank (psl_three_le_pRank_of_dvd
   psu_three_le_pRank_of_dvd)
 
@@ -55,7 +54,7 @@ theorem k331Idx_A {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.A r q).Valid) (
   have e' : S ≃* Cat ⟨.A r q, hv⟩ := e
   have hq : q.card = q.p ^ q.exponent := PrimePower.card_def q
   have hmodel : StatedClassicalModel S .PSL (r + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_A r q hv e')
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_A r q hv e')
   by_cases hp3 : q.p = 3
   · rw [hp3] at hmodel
     exact three_le_pRank_of_char_three hmodel (by omega)
@@ -76,7 +75,7 @@ theorem k331Idx_twistedA {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.twistedA
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA r q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA r q
   have hmodel : StatedClassicalModel S .PSU (r + 1) q.p q.exponent := by
-    have := statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_twistedA r q hv e')
+    have := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_twistedA r q hv e')
     rwa [hc, hf] at this
   by_cases hp3 : q.p = 3
   · rw [hp3] at hmodel
@@ -92,9 +91,9 @@ theorem k331Idx_B {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.B r q).Valid) (
   have e' : S ≃* Cat ⟨.B r q, hv⟩ := e
   have : Finite (Cat ⟨.B r q, hv⟩) := Finite.of_equiv S e'.toEquiv
   rcases CFSG.Models.lieModel_B r q hv e' with hm | hm
-  · obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := statedClassical_of_lieModel (by omega) hm
+  · obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) hm
     exact three_le_pRank_of_equiv eK (psp_three_le_pRank_of_three_le h3)
-  · obtain ⟨⟨-, -, hn, hp2⟩, -⟩ := statedClassical_of_lieModel (by omega) hm
+  · obtain ⟨⟨-, -, hn, hp2⟩, -⟩ := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) hm
     exact three_le_pRank_of_equiv e' (three_le_pRank_of_not_rankLE2
       (not_rankLE2_orthogonal_three ⟨.B r q, hv⟩ (Or.inl ⟨r, q, rfl, hn, hp2⟩)))
 
@@ -105,7 +104,7 @@ theorem k331Idx_C {r : ℕ} {q : PrimePower} (hv : (LieTypeIndex.C r q).Valid) :
   have hr : 3 ≤ r := by
     have := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
     omega
-  obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := statedClassical_of_lieModel (by omega)
+  obtain ⟨-, K, _, _, -, ⟨eK⟩⟩ := RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega)
     (CFSG.Models.lieModel_C r q hv e')
   exact three_le_pRank_of_equiv eK (psp_three_le_pRank_of_three_le hr)
 
@@ -142,7 +141,7 @@ theorem k331Idx_A_four_two {q : PrimePower} (hv : (LieTypeIndex.A 4 q).Valid)
         _ = 2 ^ 1 := by rw [hq2]; norm_num
     exact Nat.pow_right_injective (le_refl 2) h2
   have hmodel : StatedClassicalModel L .PSL (4 + 1) q.p q.exponent :=
-    statedClassical_of_lieModel (by omega) (CFSG.Models.lieModel_A 4 q hv e)
+    RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero (by omega) (CFSG.Models.lieModel_A 4 q hv e)
   rw [hp, hf] at hmodel
   exact Or.inl ⟨by decide, hmodel⟩
 

@@ -76,7 +76,7 @@ theorem GGSixCtxV2.isComponentOf_inf_of_ggNbr (h : GGSixCtxV2 p B Bs x L D J Δ 
     {K' : Subgroup G} (hnbr : GGNbr p B x D J y K') :
     IsComponentOf K' (ggG0 p B x L D J ⊓ Subgroup.centralizer {y}) := by
   have hc := (isComponentOf_of_isNeighborOf h.stdType (isNeighborOf_of_ggNbr h.stdSub hnbr)).1
-  exact CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hc
+  exact IsComponentOf.of_le_of_le hc
     (le_inf (le_ggG0_of_ggNbr hnbr) hc.1) inf_le_right
 
 theorem GGSixCtxV2.exists_ggNbr_le (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) {K : Subgroup G}

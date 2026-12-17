@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K133C.FlagRadical
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -146,10 +147,6 @@ theorem sglM_isometry [CharP K 2] (hJ : Jᵀ = J) (hJa : ∀ y, y ⬝ᵥ (J *ᵥ
     bf_comm J hJ w z, bf_comm J hJ v z]
   linear_combination (bf J y w * bf J z v + bf J y v * bf J z w) * h2
 
-theorem mulVec_inv_mulVec (h : GL ι K) (y : ι → K) :
-    (h : Matrix ι ι K) *ᵥ (((h⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) = y := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-
 theorem exists_bf_ne_zero (hJnd : ∀ w : ι → K, J *ᵥ w = 0 → w = 0) {v : ι → K} (hv : v ≠ 0) :
     ∃ y : ι → K, bf J y v ≠ 0 := by
   by_contra h
@@ -239,9 +236,9 @@ theorem conj_trvGL {h : GL ι K} (hh : h ∈ isoGrp J) (v : ι → K) (a : K) :
   rw [Matrix.ext_iff_mulVec]
   intro y
   have hiso := (mem_isoGrp_iff J).1 hh (((h⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) v
-  rw [mulVec_inv_mulVec] at hiso
+  rw [sec52b_GL_mulVec_inv] at hiso
   rw [Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec, coe_trvGL J hJa v a,
-    trvM_mulVec J v a, mulVec_add, mulVec_smul, mulVec_inv_mulVec,
+    trvM_mulVec J v a, mulVec_add, mulVec_smul, sec52b_GL_mulVec_inv,
     coe_trvGL J hJa ((h : Matrix ι ι K) *ᵥ v) a, trvM_mulVec J ((h : Matrix ι ι K) *ᵥ v) a y, ← hiso]
 
 end GLValued
@@ -275,9 +272,9 @@ theorem conj_sglGL {h : GL ι K} (hh : h ∈ isoGrp J) {v w : ι → K} (hvw : b
   intro y
   have h1 := hiso (((h⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) v
   have h2 := hiso (((h⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ y) w
-  rw [mulVec_inv_mulVec] at h1 h2
+  rw [sec52b_GL_mulVec_inv] at h1 h2
   rw [Units.val_mul, Units.val_mul, ← mulVec_mulVec, ← mulVec_mulVec, coe_sglGL J hJ hJa hvw,
-    sglM_mulVec, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, mulVec_inv_mulVec, ← h1, ← h2,
+    sglM_mulVec, mulVec_add, mulVec_add, mulVec_smul, mulVec_smul, sec52b_GL_mulVec_inv, ← h1, ← h2,
     coe_sglGL J hJ hJa hvw', sglM_mulVec]
 
 theorem sglGL_inj (hJnd : ∀ w : ι → K, J *ᵥ w = 0 → w = 0) {v w w' : ι → K} (hv : v ≠ 0)

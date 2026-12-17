@@ -316,14 +316,6 @@ private theorem f4g_sigma_injective {K K' : Subgroup (MulAut W)} {R : Subgroup W
       exact MonoidHom.mem_ker.mp hmem
     exact f4g_fix_of_sigma_one hKK' hKR hK'R ρ ψ hψ k' hk1 r hr
 
-private theorem f4g_card_GL : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  have hTop : CFSG.Open.StatedSL 3 (ZMod 2) = ⊤ :=
-    le_antisymm le_top (fun x _ => CFSG.Quasithin.FFC.mem_statedSL_zmod x)
-  let ιe : GL (Fin 3) (ZMod 2) ≃* ↥(CFSG.Open.StatedSL 3 (ZMod 2)) :=
-    Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop).symm
-  rw [← CFSG.Open.StatedAPI.card_statedSL_three_zmod_two]
-  exact Nat.card_congr ιe.toEquiv
-
 omit [Finite W] in
 theorem f4g_sigma_of_coords {K K' : Subgroup (MulAut W)} {R : Subgroup W}
     (hKK' : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a)
@@ -344,7 +336,7 @@ theorem f4g_sigma_of_coords {K K' : Subgroup (MulAut W)} {R : Subgroup W}
   have hinj : Function.Injective (f4g_sigma hKK' hKR hK'R ρ ψ hψ) :=
     f4g_sigma_injective hKK' hKR hK'R ρ ψ hψ hsimple hnt
   have hbij : Function.Bijective (f4g_sigma hKK' hKR hK'R ρ ψ hψ) :=
-    hinj.bijective_of_nat_card_le (by rw [f4g_card_GL, hcard])
+    hinj.bijective_of_nat_card_le (by rw [card_GL_three_two, hcard])
   let σe : ↥K' ≃* GL (Fin 3) (ZMod 2) := MulEquiv.ofBijective _ hbij
   exact ⟨σe, fun h r hr hhr => f4g_sigma_apply hKK' hKR hK'R ρ ψ hψ h r hr hhr⟩
 

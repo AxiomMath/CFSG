@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KLC.LayerData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,20 +14,6 @@ open Subgroup
 section Powers
 
 variable {G : Type} [Group G]
-
-theorem pow_apply_mem {α : MulAut G} {Q : Subgroup G} (hQ : ∀ g ∈ Q, α g ∈ Q) (k : ℕ) :
-    ∀ g ∈ Q, (α ^ k) g ∈ Q := by
-  induction k with
-  | zero => intro g hg; simpa using hg
-  | succ k ih =>
-    intro g hg
-    rw [pow_succ, MulAut.mul_apply]
-    exact ih _ (hQ g hg)
-
-theorem pow_apply_of_fixed {α : MulAut G} {g : G} (hg : α g = g) (k : ℕ) : (α ^ k) g = g := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, MulAut.mul_apply, hg, ih]
 
 theorem pow_apply_of_inner {α : MulAut G} {Q : Subgroup G} (hQ : ∀ g ∈ Q, α g ∈ Q) {e : G}
     (hall : ∀ g ∈ Q, α g = e * g * e⁻¹) (k : ℕ) :
@@ -46,7 +35,7 @@ theorem lieLayerData_of_power {p : ℕ} {α₁ α : MulAut G} (hα : ∃ t : ℕ
   have hstab₁ : ∀ g ∈ Q i, α₁ g ∈ Q i := by
     intro g hg
     rw [ht']
-    exact pow_apply_mem hstab t' g hg
+    exact pow_apply_mem_of_inv hstab t' g hg
   obtain ⟨hout, hmodel, hfix⟩ := hper i hstab₁
   refine ⟨?_, hmodel, ?_⟩
   · intro e he hall
@@ -56,9 +45,9 @@ theorem lieLayerData_of_power {p : ℕ} {α₁ α : MulAut G} (hα : ∃ t : ℕ
   · obtain ⟨t₁, ht₁, hf₁, t₂, ht₂, hf₂, o1, o2, hnc⟩ := hfix
     refine ⟨t₁, ht₁, ?_, t₂, ht₂, ?_, o1, o2, hnc⟩
     · rw [ht]
-      exact pow_apply_of_fixed hf₁ t
+      exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hf₁ t
     · rw [ht]
-      exact pow_apply_of_fixed hf₂ t
+      exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed hf₂ t
 
 end Powers
 

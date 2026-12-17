@@ -63,7 +63,7 @@ theorem gomInner_ok (ok : ℕ → Bool) : ∀ (n S : ℕ), (∀ k, k + 1 < S →
   | n + 1, S, h => by
     change ∀ k, k + 1 < strictN (Bool.rec (motive := fun _ => ℕ) 0 (Nat.succ S)
       (andB (Nat.blt 0 S) (ok (Nat.sub S 1)))) (gomInner ok n) → ok k = true
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     apply gomInner_ok ok n
     cases hc : andB (Nat.blt 0 S) (ok (Nat.sub S 1))
     · intro k hk
@@ -85,7 +85,7 @@ theorem gomRun_ok (ok : ℕ → Bool) : ∀ (Cs : List ℕ) (S : ℕ), (∀ k, k
   | [], _, h => h
   | C :: Cs, S, h => by
     change ∀ k, k + 1 < strictN (gomInner ok C S) (gomRun ok Cs) → ok k = true
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact gomRun_ok ok Cs _ (gomInner_ok ok C S h)
 
 theorem gomRun_spec {ok : ℕ → Bool} {Cs : List ℕ} {n : ℕ} (h : gomRun ok Cs 1 = n + 1) :
@@ -149,11 +149,11 @@ theorem covInnerP_inv {slot : ℕ → ℕ → ℕ → Bool} {NO AL : ℕ} (hNO :
     cases ha : aliveG AL D
     · rw [ha] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact ih _ _ (hnext (fun hal => absurd ((aliveG_iff AL D).2 hal) (by rw [ha]; decide)))
     · rw [ha] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       apply ih
       cases hs : slot D w (bitsG J (nat_lit 0) (nat_lit 21))
       · exact Or.inl rfl
@@ -168,7 +168,7 @@ theorem coverRunP_inv {slot : ℕ → ℕ → ℕ → Bool} {NO AL : ℕ} (hNO :
     change CovInv (slot4 slot) NO AL (strictN (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ S => S)
         (fun _ ih2 J S => covStepP slot NO AL ih2 J S)
         (Nat.land C (nat_lit 65535)) (Nat.shiftRight C (nat_lit 16)) S) (coverRunP slot NO AL Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact coverRunP_inv hNO hNO0 Cs _ (covInnerP_inv hNO hNO0 _ _ _ h)
 
 theorem coverRunP_spec {slot : ℕ → ℕ → ℕ → Bool} {NO AL ND : ℕ} {Cs : List ℕ}

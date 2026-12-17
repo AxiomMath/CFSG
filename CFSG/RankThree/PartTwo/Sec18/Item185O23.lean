@@ -10,7 +10,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem oTwoPAux_normal (p : ℕ) (H : Type*) [Group H] : (Sec4.oTwoP p H).Normal := by
+public theorem oTwoPAux_normal (p : ℕ) (H : Type*) [Group H] : (Sec4.oTwoP p H).Normal := by
   unfold Sec4.oTwoP
   exact Subgroup.Normal.comap CFSG.pCore_normal _
 

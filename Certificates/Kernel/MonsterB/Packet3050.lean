@@ -87,7 +87,12 @@ theorem genCheck_xi : Native.genCheck 46 = true := by
     row_eq (by omega)]
   obtain ⟨hs0, hk0, hk9, hmono⟩ := xi_pins
   have hlen : (lineOf CFSG.KD.PktBind.CH CFSG.KD.PktBind.S 46).2 / 3 = f16 XS 9 :=
-    Nat.eq_of_beq_eq_true CFSG.KC.Rep4371X.C.xiLen
+    by
+      have h := CFSG.KC.Rep4371X.C.xiLen
+      unfold CFSG.KC.Rep4371X.xiLenChk at h
+      generalize (lineOf CFSG.KD.PktBind.CH CFSG.KD.PktBind.S 46).2 = a at h ⊢
+      generalize f16 XS 9 = b at h ⊢
+      exact Nat.eq_of_beq_eq_true h
   have hsc := chunks_scan (f := actXiT CFSG.KD.KDF.TH) (TH := CFSG.KD.KDF.TH)
     (N := (lineOf CFSG.KD.PktBind.CH CFSG.KD.PktBind.S 46).1) (S := f16 XS) (K := f16 XK) hs0 hk0 9
     hmono xi_all

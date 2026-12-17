@@ -82,3 +82,13 @@ theorem u_zero : u 0 = z := by
 theorem z_mem_N : z ∈ N := u_zero ▸ u_mem_N 0
 
 end CFSG.Sporadic.J4Schreier
+
+end
+
+namespace CFSG.Quasithin.H13.J4
+open CFSG.Sporadic.J4Schreier
+
+public theorem genCols_lt : ∀ i < 4, ∀ j < 11, (generatorColumns[i]!)[j]?.getD 0 < 2 ^ 11 := by
+  decide
+
+end CFSG.Quasithin.H13.J4

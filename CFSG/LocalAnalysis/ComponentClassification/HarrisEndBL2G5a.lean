@@ -88,7 +88,7 @@ theorem beta_mem_of_normal (hc : L2Ctx hs W) (hV : ¬ IsSylowOf 2 V ⊤)
       fun g hg x hx => by
         have hgC : g ∈ centralizer ({t} : Set X) := hs.sylow.le (hs.setup.T_le hg)
         exact Subgroup.mem_inf.mpr ⟨hYn g (hTℰ hg) x hx.1, mul_mem (mul_mem hgC hx.2) (inv_mem hgC)⟩
-  have htY : ∀ a ∈ Y, t * a * t⁻¹ ∈ Y := fun a ha => hYn t (hTℰ (mem_sup_left (mem_sup_left
+  have htY : ∀ a ∈ Y, t * a * t⁻¹ ∈ Y := fun a ha => hYn t (hTℰ (Subgroup.mem_sup_left (Subgroup.mem_sup_left
     (mem_zpowers t)))) a ha
   have hsq := EndB.card_le_mul_self hYc hY2' ht2 htY
   rw [hY8] at hsq
@@ -104,7 +104,7 @@ theorem beta_mem_of_normal (hc : L2Ctx hs W) (hV : ¬ IsSylowOf 2 V ⊤)
   have hSC : V ⊓ centralizer ({t} : Set X) = S :=
     hs.sylow.eq_of_le (le_inf hs.le_V hs.sylow.le) inf_le_right
       (hs.sylow_V.isPGroup.to_le inf_le_left)
-  have htV : t ∈ V := hs.le_V (hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htV : t ∈ V := hs.le_V (hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   have htX : t ∈ X₈ := subset_closure (by simp)
   have hO4 : {y : X | ∃ a ∈ V, a * t * a⁻¹ = y}.ncard = 4 := by
     rw [ncard_conj_orbit V htV, ← Subgroup.inf_relIndex_right, inf_comm, hSC, hSV]

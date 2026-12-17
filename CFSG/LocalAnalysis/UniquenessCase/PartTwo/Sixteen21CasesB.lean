@@ -105,7 +105,7 @@ theorem one_le_pRank_of_case5 {D : Data G} (hSg : UC6S846.SigmaStd D) {V₀ V L 
   have hcard : ¬ 5 ^ 3 ∣ Nat.card (Mbar D.M V₀ V hV) := by
     intro hd
     exact not_five_pow_three_dvd_card_mulAut (W := Vtil V₀ V hV)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) (card_vTil_of_case5 hV hc)
+      (s15_LP_vtil_sq_eq_one V₀ V hV) (card_vTil_of_case5 hV hc)
       (hd.trans (Subgroup.card_subgroup_dvd_card (Mbar D.M V₀ V hV)))
   exact one_le_pRank_of_not_dvd_mbar hV h16 (p := 5) (k := 3) Nat.prime_five (by norm_num)
     (D.sig_rank 5 h5) (hSg.three_le 5 h5) hcard

@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate24920
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOnePrelude
 public import CFSG.Sporadic.Schreier.RuOrbLFacts
+import Certificates.Kernel.SporSch.Ru.Pair
+public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1Inputs
 
 public section
 
@@ -34,11 +35,11 @@ theorem ruRepZ15_eq_commutator :
   have hwh : ∀ z ∈ pairWordH, z ≠ 0 ∧ z.natAbs ≤ lGens.size := by rw [hsz]; decide
   obtain ⟨g, hg, rg⟩ := rep_wordTables hn ruL lGens_rep hwg
   obtain ⟨h, hh, rh⟩ := rep_wordTables hn ruL lGens_rep hwh
-  have hc := Certificates.certificate24920
+  have hc := CertificateChecks.KernelSporSch.RuPair.pairCheck
   simp only [ruPairCheck, Bool.and_eq_true] at hc
   obtain ⟨⟨hgi, hhi⟩, heq⟩ := hc
   have r := Rep.compT (Rep.compT (Rep.compT rg rh) (Rep.inv_of_invOK rg hgi))
     (Rep.inv_of_invOK rh hhi)
-  exact ⟨g, hg, h, hh, rep_unique r (rep_of_tblEq (rep_tblOfArr (rep_ruRepZ 15)) heq)⟩
+  exact ⟨g, hg, h, hh, TwoFi22.DS81.RouteP.Model.rep_unique r (rep_of_tblEq (rep_tblOfArr (rep_ruRepZ 15)) heq)⟩
 
 end CFSG.EvenSporadicStandard.RuStd

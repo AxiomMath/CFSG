@@ -84,3 +84,24 @@ theorem isPGroup_V : IsPGroup 2 V :=
 end Setting4
 
 end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.GH74.QTGen4
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open CFSG.Quasithin.H13.A6
+open CFSG.Open
+open scoped IsMulCommutative
+
+public theorem _root_.CFSG.Quasithin.H13.A6.Setting4.elemAbelian_V {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
+    (S : Setting4 G T L V) : IsElemAbelian 2 V := by
+  refine ⟨⟨⟨fun a b => S.frame.ψ.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩,
+    fun x hx => ?_⟩
+  have h : (⟨x, hx⟩ : ↥V) ^ 2 = 1 := by
+    apply S.frame.ψ.injective
+    rw [map_pow, map_one, pow_two]
+    exact Subtype.ext (A6.sq_W4 _)
+  simpa using congrArg Subtype.val h
+
+end CFSG.GH74.QTGen4

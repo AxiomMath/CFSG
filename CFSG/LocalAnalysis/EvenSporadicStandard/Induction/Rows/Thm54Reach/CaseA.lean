@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm54Reach.Inputs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 
@@ -24,7 +26,7 @@ theorem reach_of_catalog (I : CatInputs) {Y : Type} [Group Y] [Finite Y] {N' : S
   have hSimple := hN.isSimpleGroup
   have hna := hN.nonabelian
   have hO := I.arm.order
-  have hPN : P ≤ N' := Hyp.le_of_perfect_of_index_le_two hidx hq.1
+  have hPN : P ≤ N' := le_of_perfect_of_index_le_two hidx hq.1
   obtain ⟨t, ht2, hcomp⟩ := hP.exists_involution
   obtain ⟨σ, D, hσ, hD, hin, ⟨e⟩, hDP⟩ := exists_fixedComponent_conjNormal' hN ht2 hcomp hPN
   have eQ : ↥D ⧸ center ↥D ≃* ↥P ⧸ center ↥P := centerQuotientEquiv e
@@ -115,7 +117,7 @@ theorem reach_of_catalog (I : CatInputs) {Y : Type} [Group Y] [Finite Y] {N' : S
         rw [hPeq, hc29] at h
         omega
       have hZbot : center ↥P = ⊥ := Subgroup.eq_bot_of_card_eq _ hZ
-      exact ⟨suzukiModel_of_mulEquiv'
+      exact ⟨SectionRank.QTK.suzuki_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZbot).trans QuotientGroup.quotientBot) hSz, ⟨es⟩⟩
 
 end CFSG.EvenSporadicStandard.Induction.Thm54Reach

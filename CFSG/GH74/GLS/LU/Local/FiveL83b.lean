@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveWCfg
 public import CFSG.GH74.GLS.LU.Local.FiveL88f
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -83,12 +87,12 @@ theorem Cfg2W.card_TT (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : Nat.card
   have hdisj : zpowers z ⊓ zpowers t = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    rcases mem_zpowers_of_sq_eq_one hz2 hx1 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hx1 with h1 | h1
     · rw [h1]; exact Subgroup.one_mem _
-    · rcases mem_zpowers_of_sq_eq_one ht2 hx2 with h2 | h2
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hx2 with h2 | h2
       · rw [h2]; exact Subgroup.one_mem _
       · exact absurd (h2.symm.trans h1) c.t_ne_z
-  rw [TT, card_sup_of_commute_disjoint hcomm hdisj]
+  rw [TT, card_sup_eq_mul hcomm hdisj]
   have hz : Nat.card ↥(zpowers z) = 2 := by rw [Nat.card_zpowers]; exact c.hs.z_inv
   have ht : Nat.card ↥(zpowers t) = 2 := by
     rw [Nat.card_zpowers]
@@ -112,7 +116,7 @@ theorem Cfg2W.TT_comm (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact ((Commute.zpow_right (Commute.zpow_left (c.tz_comm.symm : Commute z t) i) j)).eq
-  exact commute_sup hz ht hzt
+  exact comm_sup_of hz ht hzt
 
 theorem Cfg2W.TT_sq (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : ∀ a ∈ TT z t, a * a = 1 := by
   have hzt : ∀ a ∈ zpowers z, ∀ b ∈ zpowers t, a * b = b * a := by
@@ -121,13 +125,13 @@ theorem Cfg2W.TT_sq (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : ∀ a ∈ 
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact ((Commute.zpow_right (Commute.zpow_left (c.tz_comm.symm : Commute z t) i) j)).eq
   intro a ha
-  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_commute hzt).mp ha
+  obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_forall_commute hzt).mp ha
   have hx2 : x * x = 1 := by
-    rcases mem_zpowers_of_sq_eq_one c.hs.z_sq hx with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.hs.z_sq hx with h | h
     · rw [h, one_mul]
     · rw [h]; exact c.hs.z_sq
   have hy2 : y * y = 1 := by
-    rcases mem_zpowers_of_sq_eq_one c.t_sq hy with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.t_sq hy with h | h
     · rw [h, one_mul]
     · rw [h]; exact c.t_sq
   have hxy := hzt x hx y hy

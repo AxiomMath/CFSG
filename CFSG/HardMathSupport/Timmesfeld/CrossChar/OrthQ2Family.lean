@@ -40,7 +40,7 @@ theorem crossCharFamAt_D_two_six : CrossCharFamAt .D regimeDTwoSix := by
   change d = _ at hd
   subst hd
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hK : Nat.card F = 2 := card_fixedField_eq_two_of_card (Or.inl rfl) hq2
   obtain ⟨hQ, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadPlus (n := r) (K := F)
     (by omega)
@@ -58,7 +58,7 @@ theorem crossCharFamAt_twistedD_two_six : CrossCharFamAt .twistedD regimeTwisted
   change d = _ at hd
   subst hd
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hK : Nat.card F = 2 := card_fixedField_eq_two_of_card (Or.inr rfl) hq2
   obtain ⟨b, c, hirr, ⟨e₁⟩⟩ := Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid r q hv
   obtain ⟨hQ, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadMinus (n := r) (K := F) (b := b)

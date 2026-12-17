@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Spor.SlpPlan
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -83,29 +85,6 @@ theorem chk_natRec (k : List (Nat × Nat) → Bool) (n x : Nat) (E : List (Nat �
       (fun v _ => k (List.cons (Prod.mk n (Nat.succ v)) E)) x = k ((n, x) :: E) := by
   cases x <;> rfl
 
-theorem chk_orB {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> simp_all [orB]
-
-theorem chk_notB {a : Bool} (h : notB a = true) : a = false := by
-  cases a <;> simp_all [notB]
-
-theorem chk_nIf (b : Bool) (x y : Nat) :
-    Bool.rec (motive := fun _ => Nat) y x b = if b = true then x else y := by
-  cases b <;> rfl
-
-theorem chk_shr (c : Nat) : Nat.shiftRight c 1 = c / 2 := by
-  change c >>> 1 = _
-  rw [Nat.shiftRight_eq_div_pow, pow_one]
-
-theorem chk_beq_false {x y : Nat} (h : x ≠ y) : Nat.beq x y = false := by
-  cases hb : Nat.beq x y
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-theorem chk_land (c : Nat) : Nat.land c 1 = c % 2 := by
-  change c &&& 1 = _
-  rw [Nat.and_one_is_mod]
-
 theorem chk_look_mem : ∀ {E : List (Nat × Nat)} {n : Nat}, has E n = true → (n, look E n) ∈ E
   | [], _, h => by simp [has] at h
   | p :: E, n, h => by
@@ -119,7 +98,7 @@ theorem chk_look_mem : ∀ {E : List (Nat × Nat)} {n : Nat}, has E n = true →
       exact List.mem_cons_self
     · have hb : Nat.beq p.1 n = false := chk_beq_false hp
       rw [hb] at h ⊢
-      rcases chk_orB h with h1 | h1
+      rcases Hall82K.orB_eq_true82 h with h1 | h1
       · exact absurd h1 (by simp)
       · exact List.mem_cons_of_mem _ (chk_look_mem h1)
 
@@ -304,7 +283,7 @@ theorem chk_letV (_hc : consts3OK d f N LO RM CI ONE UP = true)
   rw [hmem.2]
   have hk : bnd = true → 2 * (a - 3) + (if b = true then 1 else 0) < 2 * j := by
     intro hbnd
-    rcases chk_orB hbd with h | h
+    rcases Hall82K.orB_eq_true82 hbd with h | h
     · rw [hbnd] at h
       exact absurd (chk_notB h) (by simp)
     · have := Eq.mp Nat.blt_eq h
@@ -552,14 +531,8 @@ theorem chunkOK_spec {d f N LO RM CI ONE UP : Nat} (hc : consts3OK d f N LO RM C
   obtain ⟨he, hne⟩ := CFSG.KS.Mat3.andB_true3 h3
   exact ⟨chk_outs hE2 ho, chk_eqs hc hA hB hB2 hE2 he, chk_neqs hc hA hB hB2 hN hE2 hne⟩
 
-theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 theorem orB_iff (a b : Bool) : orB a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> simp [orB]
-
-theorem blt_true {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
 
 theorem allLt_spec {n : Nat} {f : Nat → Bool} (h : allLt n f = true) : ∀ k < n, f k = true := by
   induction n with
@@ -600,15 +573,15 @@ theorem planOK_spec {K nR base : Nat} {LY PC PN : Nat → Nat} {IN OU : Nat → 
   refine ⟨fun k hk p hp => ?_, fun r hr hr0 => ?_⟩
   · have := allL_spec (allLt_spec h1 k hk) p hp
     obtain ⟨⟨a1, a2⟩, a3, a4, a5⟩ := by simpa only [andB_iff] using this
-    refine ⟨blt_true a1, blt_true a2, Nat.eq_of_beq_eq_true a3, blt_true a4, ?_⟩
+    refine ⟨KS.Co2LE.blt_lt' a1, KS.Co2LE.blt_lt' a2, Nat.eq_of_beq_eq_true a3, KS.Co2LE.blt_lt' a4, ?_⟩
     rcases (orB_iff _ _).1 a5 with e | e
     · exact Or.inl (Nat.eq_of_beq_eq_true e)
-    · exact Or.inr (blt_true e)
+    · exact Or.inr (KS.Co2LE.blt_lt' e)
   · have := allLt_spec h2 r hr
     rcases (orB_iff _ _).1 this with h0 | h0
     · exact absurd (Nat.eq_of_beq_eq_true h0) (by omega)
     · obtain ⟨e1, e2⟩ := (andB_iff _ _).1 h0
-      exact ⟨blt_true e1, memP_spec e2⟩
+      exact ⟨KS.Co2LE.blt_lt' e1, memP_spec e2⟩
 
 theorem lenL_eq {α : Type} (l : List α) : lenL l = l.length := by
   induction l with
@@ -677,10 +650,10 @@ theorem slpC_spec : ∀ {W : List (List Nat)} {j0 : Nat}, slpC W j0 = true →
       dsimp only at this
       rw [hs] at this
       obtain ⟨a1, a2⟩ := (andB_iff _ _).1 this
-      refine ⟨blt_true a1, ?_⟩
+      refine ⟨KS.Co2LE.blt_lt' a1, ?_⟩
       rcases (orB_iff _ _).1 a2 with e | e
       · exact Or.inl (Nat.le_of_ble_eq_true e)
-      · exact Or.inr (by have := blt_true e; change c / 2 < j0 + 3 at this; omega)
+      · exact Or.inr (by have := KS.Co2LE.blt_lt' e; change c / 2 < j0 + 3 at this; omega)
     | succ i =>
       have := slpC_spec h2 i (by simpa using hi) c (by simpa using hc)
       change 0 < c / 2 ∧ (c / 2 ≤ 2 ∨ c / 2 < Nat.succ j0 + i + 3) at this

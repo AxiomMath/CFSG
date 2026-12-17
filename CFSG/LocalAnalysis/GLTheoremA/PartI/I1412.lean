@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,25 +32,6 @@ private noncomputable def i1412QuotEquiv {S S' : Type} [Group S] [Group S'] (p :
   QuotientGroup.congr _ _ (X.equivMapOfInjective e.toMonoidHom e.injective)
     (glaPPrimeCore_map_iso p (X.equivMapOfInjective e.toMonoidHom e.injective))
 
-private theorem i1412_map_subgroupOf {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (X K : Subgroup S) :
-    (K.subgroupOf X).map (X.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom =
-      (K.map e.toMonoidHom).subgroupOf (X.map e.toMonoidHom) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    exact ⟨x.1, Subgroup.mem_subgroupOf.1 hx, rfl⟩
-  · intro hy
-    rw [Subgroup.mem_subgroupOf] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    obtain ⟨w, hwX, hwy⟩ := y.2
-    have hzw : z = w := e.injective (hzy.trans hwy.symm)
-    have hzX : z ∈ X := by
-      rw [hzw]
-      exact hwX
-    exact ⟨⟨z, hzX⟩, Subgroup.mem_subgroupOf.2 hz, Subtype.ext hzy⟩
-
 private theorem i1412_barX_quotEquiv {S S' : Type} [Group S] [Group S'] (p : ℕ) (e : S ≃* S')
     (X K : Subgroup S) :
     ((K.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X))).map
@@ -63,23 +45,7 @@ private theorem i1412_barX_quotEquiv {S S' : Type} [Group S] [Group S'] (p : ℕ
     apply MonoidHom.ext
     intro x
     rfl
-  rw [Subgroup.map_map, hcomm, ← Subgroup.map_map, i1412_map_subgroupOf]
-
-private theorem i1412_map_map_symm {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (K : Subgroup S) : (K.map e.toMonoidHom).map e.symm.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have h : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id S := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-private theorem i1412_map_symm_map {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    (K : Subgroup S') : (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have h : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id S' := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
+  rw [Subgroup.map_map, hcomm, ← Subgroup.map_map, kdr_map_subgroupOf]
 
 private theorem i1412_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : ℕ} (e : S ≃* S')
     {X L : Subgroup S} (h : GLAPComponent p X L) :
@@ -98,7 +64,7 @@ private theorem i1412_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : 
     rw [htop, i1412_barX_quotEquiv] at h1
     exact h1
   · intro J' hJ' hJ'sn heq
-    have hJe : (J'.map e.symm.toMonoidHom).map e.toMonoidHom = J' := i1412_map_symm_map e J'
+    have hJe : (J'.map e.symm.toMonoidHom).map e.toMonoidHom = J' := WeakClosure81.w183finSp44Pair_map_map_symm e J'
     have hJL : J'.map e.symm.toMonoidHom < L := by
       refine lt_of_le_of_ne ?_ ?_
       · rintro _ ⟨y, hy, rfl⟩
@@ -112,7 +78,7 @@ private theorem i1412_glaPComponent_map {S S' : Type} [Group S] [Group S'] {p : 
       have h2 : IsSubnormal (J'.map e.symm.toMonoidHom)
           ((X.map e.toMonoidHom).map e.symm.toMonoidHom) :=
         CFSG.SignalizerFunctorTheorem.TransportA.isSubnormal_map e.symm hJ'sn
-      rwa [i1412_map_map_symm e X] at h2
+      rwa [map_symm_map_equiv e X] at h2
     refine hmin _ hJL hJsn ?_
     apply Subgroup.map_injective (f := (i1412QuotEquiv p e X).toMonoidHom)
       (i1412QuotEquiv p e X).injective
@@ -151,7 +117,7 @@ section Central
 
 variable {A B : Type} [Group A] [Group B] [Finite A] {p : ℕ}
 
-private theorem i1412_map_glaPPrimeCore_le (hp : p.Prime) (f : A →* B)
+public theorem i1412_map_glaPPrimeCore_le (hp : p.Prime) (f : A →* B)
     (hf : Function.Surjective f) : (GLAPPrimeCore p A).map f ≤ GLAPPrimeCore p B := by
   have : Fact p.Prime := ⟨hp⟩
   have : Finite B := Finite.of_surjective f hf
@@ -184,7 +150,7 @@ private theorem i1412PSimpleMap_surjective (hp : p.Prime) (π : A →* B) (J : S
   obtain ⟨x, rfl⟩ := i1412PQuotMap_surjective hp π J y
   exact ⟨QuotientGroup.mk x, rfl⟩
 
-private theorem i1412_nonempty_pSimple_equiv_map [Finite B] (hp : p.Prime) (π : A →* B)
+public theorem i1412_nonempty_pSimple_equiv_map [Finite B] (hp : p.Prime) (π : A →* B)
     {X : Subgroup A} {Y : Subgroup B} {J : Subgroup A} (hJ : GLAPComponent p X J)
     (hJπ : GLAPComponent p Y (J.map π)) :
     Nonempty (PSimple p J ≃* PSimple p (J.map π)) := by
@@ -210,17 +176,6 @@ private theorem i1412_nonempty_pSimple_equiv_map [Finite B] (hp : p.Prime) (π :
 
 end Central
 
-private theorem i1412_isCatalogGroup_center_quotient {Y : Type*} [Group Y]
-    (hY : CFSG.Open.IsKGroup Y) (hq : CFSG.Open.IsQuasisimple Y) :
-    IsCatalogGroup (Y ⧸ Subgroup.center Y) := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  refine hY.isCatalogGroup_of_surjective ⊤
-    (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq)
-    ((QuotientGroup.mk' (Subgroup.center Y)).comp (⊤ : Subgroup Y).subtype) ?_
-  intro q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
-  exact ⟨⟨y, Subgroup.mem_top y⟩, rfl⟩
-
 private theorem i1412_kLevel_le {p : ℕ} (hp : p.Prime) (h : KDLevel p) {Y : Type} [Group Y]
     [Finite Y] (hq : CFSG.Open.IsQuasisimple Y) (hcat : IsCatalogGroup (Y ⧸ Subgroup.center Y))
     {β : MulAut Y} (hβ : β ^ p = 1) {J : Subgroup Y} (hJ : GLAPComponent p (fixSubgroup β) J) :
@@ -239,7 +194,7 @@ private theorem i1412_kLevel_le {p : ℕ} (hp : p.Prime) (h : KDLevel p) {Y : Ty
   obtain ⟨f⟩ := i1412_nonempty_pSimple_equiv_map hp π hJ hJ'
   rwa [← kLevel_congr p f] at hle
 
-private theorem i1412_exists_conjAut {Q : Type} [Group Q] {K : Subgroup Q} {y : Q}
+public theorem i1412_exists_conjAut {Q : Type} [Group Q] {K : Subgroup Q} {y : Q}
     (hyN : y ∈ Subgroup.normalizer (K : Set Q)) {n : ℕ} (hy : y ^ n = 1) :
     ∃ β : MulAut ↥K, β ^ n = 1 ∧
       fixSubgroup β = (K ⊓ Subgroup.centralizer ({y} : Set Q)).subgroupOf K := by
@@ -268,16 +223,16 @@ private theorem i1412_exists_conjAut {Q : Type} [Group Q] {K : Subgroup Q} {y : 
 theorem i1412UsedAt_of_kdLevel {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (_hp2 : p ≠ 2) (h : KDLevel p) : I1412UsedAt G p := by
   intro X K y hX hK hyp hyN J hJ
-  have hy : IsPGroup p (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hy : IsPGroup p (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   obtain ⟨Q, _, _, K', y', ⟨eK⟩, hnorm, hpow, -, hcomp⟩ := exists_pQuot_transfer hp hy hyN
   obtain ⟨J', hJ', ⟨eJ⟩⟩ := hcomp J hJ
   have hq : CFSG.Open.IsQuasisimple (PQuot p K) := isQuasisimple_pQuot_of_glaPComponent hp hK
   have hq' : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hq
   have eS : (↥K' ⧸ Subgroup.center ↥K') ≃* PSimple p K :=
     QuotientGroup.congr _ _ eK (Subgroup.map_center_eq eK)
   have hcatK : IsCatalogGroup (PSimple p K) :=
-    i1412_isCatalogGroup_center_quotient ((hX.of_le hK.1).quotient _) hq
+    I2611.isCatalogGroup_center_quotient' ((hX.of_le hK.1).quotient _) hq
   have hcat' : IsCatalogGroup (↥K' ⧸ Subgroup.center ↥K') := by
     obtain ⟨i, ⟨f⟩⟩ := hcatK
     exact ⟨i, ⟨eS.trans f⟩⟩

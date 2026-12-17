@@ -20,13 +20,6 @@ open CFSG.LocalAnalysis.GLTheoremA
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem normalizer_le_normalizer_centralizer' (J : Subgroup Ω) :
-    Subgroup.normalizer (J : Set Ω) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (J : Set Ω) : Subgroup Ω) : Set Ω) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).1
-    (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-
 theorem exists_two_of_act {X₀ J P B : Subgroup Ω} (_hJX : J ≤ X₀) (_hJ : IsQuasisimple ↥J)
     (hP2 : IsPGroup 2 ↥P) (hPX : P ≤ X₀) (hinn : P ≤ J ⊔ (X₀ ⊓ Subgroup.centralizer (J : Set Ω)))
     (hact : ⁅P, J⁆ ≠ ⊥) (hBX : B ≤ Subgroup.normalizer (X₀ : Set Ω))
@@ -36,7 +29,7 @@ theorem exists_two_of_act {X₀ J P B : Subgroup Ω} (_hJX : J ≤ X₀) (_hJ : 
   set C : Subgroup Ω := Subgroup.centralizer (J : Set Ω)
   set M : Subgroup Ω := X₀ ⊓ C
   have hCN : Subgroup.normalizer (J : Set Ω) ≤ Subgroup.normalizer (C : Set Ω) :=
-    normalizer_le_normalizer_centralizer' J
+    normalizer_le_normalizer_CE J
   have hNM : ∀ A : Subgroup Ω, A ≤ Subgroup.normalizer (X₀ : Set Ω) →
       A ≤ Subgroup.normalizer (J : Set Ω) → A ≤ Subgroup.normalizer (M : Set Ω) :=
     fun A h1 h2 => (le_inf h1 (h2.trans hCN)).trans Subgroup.inf_normalizer_le_normalizer_inf

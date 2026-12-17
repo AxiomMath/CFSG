@@ -39,8 +39,8 @@ theorem mem_torusGroup_of_isUpperTriangular
     rw [height_single]
     omega
   have h0 := hup _ _ hprec
-  rw [← rootVec_eq_single_of_isRoot (isRoot_single τ i), hc, rootVec_eq_single_of_isRoot hroot,
-    Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ i), hc, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hroot,
+    smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
   exact c.ne_zero h0
 
 theorem isUpperTriangular_iff_mem_torusGroup

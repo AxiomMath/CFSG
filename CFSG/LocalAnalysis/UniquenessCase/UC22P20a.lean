@@ -8,6 +8,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_2
 
 public section
 
@@ -16,18 +18,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p20a_exists_max_ge {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  have : Finite (Subgroup G) := Finite.of_injective _ SetLike.coe_injective
-  have : WellFoundedGT (Subgroup G) := Finite.to_wellFoundedGT
-  obtain ⟨N, hge, hmax⟩ :=
-    exists_maximal_ge_of_wellFoundedGT (fun K : Subgroup G => IsTwoLocal K) H hH
-  exact ⟨N, ⟨hmax.1, fun K hK hle => le_antisymm (hmax.2 hK hle) hle⟩, hge⟩
-
-theorem uc22p20a_M_ne_top (D : Data G) : D.M ≠ ⊤ := by
-  have := D.standing.simple
-  exact CFSG.PreuniquenessRankFour.Helpers.twoLocal_ne_top D.standing.nonab D.maxLocal.1
 
 omit [Finite G] in
 theorem uc22p20a_pCoreOf_ne_bot {T M H : Subgroup G} (hH : H ∈ hSet T M) : pCoreOf 2 H ≠ ⊥ := by
@@ -52,7 +42,7 @@ theorem uc22p20a_exists_mem_calMOf (D : Data G) {H : Subgroup G} (hH : H ∈ hSe
     ⟨pCoreOf 2 H, uc22p20a_pCoreOf_ne_bot hH, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H, rfl⟩
   have hHle : H ≤ normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
-  obtain ⟨N, hN, hge⟩ := uc22p20a_exists_max_ge hloc
+  obtain ⟨N, hN, hge⟩ := Section12.NonTI.exists_max_above hloc
   exact ⟨N, ⟨hN, hH.1.trans (hHle.trans hge)⟩, hHle.trans hge⟩
 
 theorem s20_1_12 (D : Data G) (h66 : UC6.R6_6 D) :
@@ -82,16 +72,6 @@ theorem s20_1_12 (D : Data G) (h66 : UC6.R6_6 D) :
 @[expose] def ListBNonabelian : Prop :=
   ∀ (L : Type) [Group L], Asc1930ListB L → ∃ a b : L, a * b ≠ b * a
 
-omit [Finite G] in
-theorem uc22p20a_le_normalizer_oinf (H : Subgroup G) : H ≤ normalizer (OInf H : Set G) := by
-  have hle : OInf H ≤ H := Subgroup.map_subtype_le _
-  rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hle]
-  have h : (OInf H).subgroupOf H = CFSG.solvableRadical ↥H := by
-    unfold OInf
-    rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  rw [h]
-  exact CFSG.SignalizerFunctorTheorem.Nonsolvable.instNormalSolvableRadical
-
 theorem uc22p20a_isSolvable_oinf (H : Subgroup G) : Group.IsSolvable ↥(OInf H) := by
   have : Group.IsSolvable ↥(CFSG.solvableRadical ↥H) :=
     CFSG.SignalizerFunctorTheorem.Nonsolvable.isSolvable_solvableRadical
@@ -101,7 +81,7 @@ theorem uc22p20a_isSolvable_oinf (H : Subgroup G) : Group.IsSolvable ↥(OInf H)
 theorem uc22p20a_pCoreOf_le_oinf (H : Subgroup G) : pCoreOf 2 H ≤ OInf H := by
   have hp : IsPGroup 2 ↥(CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup
   have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥H) := hp.isNilpotent
-  exact Subgroup.map_mono (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+  exact Subgroup.map_mono (Timmesfeld.Bridge.le_solvableRadical'
     (CFSG.pCore_normal (p := 2) (G := ↥H)) inferInstance)
 
 theorem uc22p20a_isSolvable_sup (H T : Subgroup G) (hTH : T ≤ H) (hT : IsPGroup 2 T) :
@@ -189,5 +169,20 @@ theorem s20_1_124 (D : Data G) (h66 : UC6.R6_6 D) (hB : ListBNonabelian) : S20_1
   intro h1930 H hH
   obtain ⟨h1, h2⟩ := s20_1_12 D h66 H hH
   exact ⟨h1, h2, uc22p20a_oinf_le D hB h1930 hH⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem calC_ne_top {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M) : L ≠ ⊤ := by
+  intro htop
+  have hLM : L ≤ D.M := CFSG.Open.IsSubnormal.le hL.1
+  exact uc22br4_M_ne_top D (top_le_iff.mp (htop ▸ hLM))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -22,7 +22,7 @@ theorem not_le_normalizer_ch82I_82 {M V : Subgroup G} {h : G} (hV : IsElemAbelia
   apply star_ne_bot_82 hhI hker hnt
   have hVO : V ≤ pCoreOf 2 (ch82I V h) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_left hIN
-      (B2F.isPGroup_of_isElemAbelian hV)
+      (G92.isPGroup_two_of_elem hV)
   rw [eq_bot_iff]
   rintro _ ⟨v, hv, rfl⟩
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf,

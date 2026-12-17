@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineSUFi22
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.SporadicTableDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem sporadic_rows_he {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   refine ⟨fun hin => inner_row_of_centralizer hS hna hσ hD hin
       (P := fun c => c = 20160) (fun u hu B hB => ?_), fun hout => ?_⟩
   · have h := Sporadic.SmallOddCore.cti_he_involution_local_components_simple_quotient_order
-      ⟨e⟩ hu (isComponentOf_map_centralizer hB)
+      ⟨e⟩ hu (HarrisLit.T1.SporRow.isComponentOf_map hB)
     rwa [card_quotient_center_map_centralizer] at h
   · have h1 := SeitzReduction.SporadicRefine.he_outer_card_fixedSubgroup e hσ hout
     have h2 := SeitzReduction.SporadicRefine.card_quotient_center_dvd_card_fixedSubgroup D

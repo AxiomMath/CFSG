@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_3
 
 public section
 
@@ -20,26 +22,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.Com
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 
 section Aut
-
-theorem finite_mulAut (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun e : MulAut X => (e : X → X)) fun _a _b h => MulEquiv.ext (congrFun h)
-
-theorem card_mulAut_eq_of_center_bot {X : Type*} [Group X] [Finite X]
-    (hc : Subgroup.center X = ⊥) : Nat.card (MulAut X) = Nat.card (Outer X) * Nat.card X := by
-  have : Finite (MulAut X) := finite_mulAut X
-  have hinj : Function.Injective (MulAut.conj : X →* MulAut X) := by
-    refine (MonoidHom.ker_eq_bot_iff _).1 (eq_bot_iff.2 fun x hx => ?_)
-    have hcentral : x ∈ Subgroup.center X := by
-      refine Subgroup.mem_center_iff.mpr fun y => ?_
-      have hconj := congrArg (fun f : MulAut X => f y) hx
-      change x * y * x⁻¹ = y at hconj
-      have heq := congrArg (fun z : X => z * x) hconj
-      simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq.symm
-    rw [hc] at hcentral
-    exact hcentral
-  have h1 : Nat.card (inner X) = Nat.card X :=
-    (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (inner X), h1]
 
 theorem not_27_dvd_card_mulAut_of_outer {X : Type*} [Group X] [Finite X]
     (hc : Subgroup.center X = ⊥) (hO : ¬ 3 ∣ Nat.card (Outer X)) (hX : ¬ 27 ∣ Nat.card X) :
@@ -54,7 +36,7 @@ theorem not_27_dvd_card_mulAut_of_outer {X : Type*} [Group X] [Finite X]
 
 theorem card_mulAut_dvd_of_perfect (L : Type*) [Group L] [Finite L] [Group.IsPerfect L] :
     Nat.card (MulAut L) ∣ Nat.card (MulAut (L ⧸ Subgroup.center L)) := by
-  have : Finite (MulAut (L ⧸ Subgroup.center L)) := finite_mulAut _
+  have : Finite (MulAut (L ⧸ Subgroup.center L)) := finite_mulAut_of_finite _
   exact Subgroup.card_dvd_of_injective _
     (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective L)
 

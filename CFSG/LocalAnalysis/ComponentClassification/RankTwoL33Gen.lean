@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL33Cert
 public import CFSG.GH74.KGroups.L33Tables
 public import CFSG.GH74.E2.K0Simple
+public meta import CFSG.LocalAnalysis.ComponentClassification.RankTwoL33Check
+public import Certificates.Certificate8040
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -89,8 +91,8 @@ theorem sup_fixSubgroup_eq_top (hK : ShapeL33 K) {α β : MulAut K} (hα2 : α ^
   have := hfacts.1
   have : Finite K := L33.finite_K e
   have hcardK : Nat.card K = 5616 := by rw [L33.card_K e]; norm_num
-  have hcen : center K = ⊥ := center_eq_bot_of_simple_of_not_prime hfacts.2.2
-  have hsound := fourGenCheck_sound L33.QA L33.QP L33.QA_ok L33.QP_ok l33_fourgen_ok
+  have hcen : center K = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime hfacts.2.2
+  have hsound := fourGenCheck_sound L33.QA L33.QP L33.QA_ok L33.QP_ok Certificates.certificate8040
   have hPcard : ∀ σ : Equiv.Perm (Fin 26), Nat.card ↥(M.P ⊓ centralizer ({σ} : Set _)) =
       Nat.card ↥(L33.QP.originalSubgroup ⊓ centralizer ({σ} : Set _)) := fun σ => by rw [hP]
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := by
@@ -175,7 +177,7 @@ theorem sup_fixSubgroup_eq_top (hK : ShapeL33 K) {α β : MulAut K} (hα2 : α ^
         hex₂]
       exact orderOf_eq_prime h13 h1
     set H := fixSubgroup (MulAut.conj k) ⊔ fixSubgroup φ
-    have hx : x₁ * x₂ ∈ H := mul_mem (mem_sup_left hx₁F) (mem_sup_right hx₂F)
+    have hx : x₁ * x₂ ∈ H := mul_mem (Subgroup.mem_sup_left hx₁F) (Subgroup.mem_sup_right hx₂F)
     refine eq_top_of_dvd hcardK H ?_ ?_
     · rw [← hfix48]
       exact card_dvd_of_le le_sup_left

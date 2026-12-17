@@ -10,9 +10,6 @@ namespace CFSG.KC.Co1B
 
 open CFSG.KC.M1F2 CFSG.KC.Enum CFSG.KLie.CT
 
-theorem fixImp_andB (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
 theorem fixAllT_sound : ∀ {TQ : List Nat} {v : Nat}, fixAllT TQ v = true →
     ∀ t ∈ TQ, vmF 24 t v = v
   | [], _, _, t, ht => absurd ht List.not_mem_nil

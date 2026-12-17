@@ -13,19 +13,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.Torality CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem shapeModel_isComponentOf_of_map_map {H G : Type*} [Group H] [Group G]
-    (f : H →* G) (hf : Function.Injective f) (L K : Subgroup H)
-    (h : IsComponentOf (L.map f) (K.map f)) : IsComponentOf L K := by
-  obtain ⟨hle, hsub, hq⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨k, hk, hfk⟩ := Subgroup.mem_map.mp (hle (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩))
-    rwa [hf hfk] at hk
-  · have h' := hsub.comap f
-    rwa [Subgroup.comap_map_eq_self_of_injective hf L,
-      Subgroup.comap_map_eq_self_of_injective hf K] at h'
-  · exact (CFSG.Assembly.IsQuasisimple.congr (L.equivMapOfInjective f hf)).2 hq
-
 theorem ggE0ModelShape_holds {C : Type} [Group C] {I : Subgroup (MulAut C)}
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     (halg : letI := ZMod.algebra L 2; Algebra.IsAlgebraic (ZMod 2) L)
@@ -79,7 +66,7 @@ theorem ggE0ModelShape_holds {C : Type} [Group C] {I : Subgroup (MulAut C)}
         Subgroup.centralizer {β}).subgroupOf I).map I.subtype =
         (MulAut.conj : C →* MulAut C).range ⊓ Subgroup.centralizer {β} :=
       Subgroup.map_subgroupOf_eq_of_le hKsub
-    exact shapeModel_isComponentOf_of_map_map I.subtype I.subtype_injective X' _
+    exact isComponentOf_of_map_map I.subtype I.subtype_injective X' _
       (by rw [hXmap, hKmap]; exact hX)
   have hKmap_hat : (((MulAut.conj : C →* MulAut C).range ⊓
         Subgroup.centralizer {β}).subgroupOf I).map R.action =
@@ -125,7 +112,7 @@ theorem ggE0ModelShape_holds {C : Type} [Group C] {I : Subgroup (MulAut C)}
         exact hcφ
   have hXhat : IsComponentOf (X'.map R.action)
       (R.setup.Γ ⊓ Subgroup.centralizer {βhat}) := by
-    have h := isComponentOf_map_of_injective R.action R.action_injective hX'_comp
+    have h := E6ThreeModel.isComponentOf_map_of_injective R.action R.action_injective hX'_comp
     rwa [hKmap_hat] at h
   have hshape : GGE0Concl (E'.map R.action) (X'.map R.action) :=
     shape_action halg R.setup βhat (E'.map R.action) (X'.map R.action) hβhat_model hEhat_model

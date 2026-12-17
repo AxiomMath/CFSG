@@ -9,16 +9,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2Leaves
 
 open CFSG.Open CFSG.ComponentClassification.CatLeaf CFSG.ComponentClassification.CatLeafProof
 
-private theorem cl24_ppd_le_sub {j e k ℓ : ℕ}
-    (hk : ∀ i : ℕ, ℓ ∣ 3 ^ i - 1 ↔ k ∣ i) (h : ℓ ∣ (3 ^ j) ^ e - 1)
-    (hj : 0 < j) (he : 0 < e) : k ≤ j * e :=
-  Nat.le_of_dvd (Nat.mul_pos hj he) (cl24_dvd_of_dvd_sub hk h)
-
-private theorem cl24_ppd_le_add {j e k ℓ : ℕ}
-    (hk : ∀ i : ℕ, ℓ ∣ 3 ^ i - 1 ↔ k ∣ i) (h : ℓ ∣ (3 ^ j) ^ e + 1)
-    (hj : 0 < j) (he : 0 < e) : k ≤ 2 * (j * e) :=
-  Nat.le_of_dvd (by positivity) (cl24_dvd_of_dvd_add hk h)
-
 private theorem cl24_triality_factor_dvd (q : ℕ) : q ^ 8 + q ^ 4 + 1 ∣ q ^ 12 - 1 := by
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · simp

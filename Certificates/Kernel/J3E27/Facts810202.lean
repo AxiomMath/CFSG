@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.J3.Group
 public import CFSG.Certificates.Kernel.TabMatGrpSound
 public import Certificates.Kernel.J3E27.Chk810202
+import CFSG.Shared.Certificates.Kernel.TabMatGrpSound
 
 public section
 
@@ -10,16 +11,6 @@ namespace CertificateChecks.KernelJ3E27
 
 open CFSG.KC.TabMatGrp CFSG.Sporadic.J3 CFSG.Sporadic.J3.Native CFSG.Certificates
   CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen CertificateChecks.KernelLC.J3Ops
-
-theorem MatP_A : MatP 80 SA.M = mA j3Data := by
-  unfold MatP
-  rw [← CFSG.KC.Co1F2.bind_sound SA.bind, ← SA.eq]
-  exact CFSG.Sporadic.SmallF2.rowsMatrix_rowsOfPayload _ _
-
-theorem MatP_B : MatP 80 SB.M = mB j3Data := by
-  unfold MatP
-  rw [← CFSG.KC.Co1F2.bind_sound SB.bind, ← SB.eq]
-  exact CFSG.Sporadic.SmallF2.rowsMatrix_rowsOfPayload _ _
 
 theorem dets : (mA j3Data).det ≠ 0 ∧ (mB j3Data).det ≠ 0 := by
   rw [← MatP_A, ← MatP_B]
@@ -44,10 +35,6 @@ theorem signedProd_toF2 {G : Type*} [Group G] (x y : G) (w : List (ℕ × Bool))
     obtain ⟨g, e⟩ := l
     by_cases hg : g = 0 <;> simp [toF2, img2, hg, wordProd]
 
-theorem wordProd_append' {G : Type*} [Group G] (x : ℕ → G) (u v : List (ℕ × Bool)) :
-    wordProd x (u ++ v) = wordProd x u * wordProd x v := by
-  simp only [wordProd, List.map_append, List.prod_append]
-
 theorem wordProd_invW' {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × Bool)) :
     wordProd x (J3E27.invW w) = (wordProd x w)⁻¹ := by
   induction w with
@@ -55,7 +42,7 @@ theorem wordProd_invW' {G : Type*} [Group G] (x : ℕ → G) (w : List (ℕ × B
   | cons l w ih =>
     have e : J3E27.invW (l :: w) = J3E27.invW w ++ [(l.1, !l.2)] := by
       simp [J3E27.invW]
-    rw [e, wordProd_append', ih]
+    rw [e, CFSG.HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, ih]
     obtain ⟨i, s⟩ := l
     cases s <;> simp [wordProd]
 
@@ -107,7 +94,7 @@ theorem e27_facts : ∀ W₁ W₂ X₃ S T : J j3Data,
         W₁ ^ (v.1 : ℕ) * W₂ ^ (v.2.1 : ℕ) * X₃ ^ (v.2.2 : ℕ) := by
   intro W₁ W₂ X₃ S T h1 h2 h3 h4 h5
   have e2 : W₂ = tau 2 * tau 0 * (tau 2)⁻¹ := by
-    rw [h2, J3E27.wordW2, wordProd_append', wordProd_append', wordProd_invW', tau0, tau2]
+    rw [h2, J3E27.wordW2, CFSG.HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, CFSG.HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_invW', tau0, tau2]
   rw [← tau0] at h1
   rw [← tau1] at h3
   rw [← tau2] at h4

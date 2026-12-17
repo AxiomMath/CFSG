@@ -4,6 +4,9 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Algebra.BigOperators.Group.Finset.Lemmas
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,9 +28,6 @@ theorem delHom_apply (φ : MulAut W) (w : W) : delHom φ w = φ w * w⁻¹ := rf
 theorem mem_ker_delHom {φ : MulAut W} {w : W} : w ∈ (delHom φ).ker ↔ φ w = w := by
   rw [MonoidHom.mem_ker, delHom_apply]
   exact mul_inv_eq_one
-
-theorem inv_eq_self_of_sq (hsq : ∀ w : W, w * w = 1) (x : W) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (hsq x)
 
 theorem delHom_delHom (hsq : ∀ w : W, w * w = 1) (ψ : MulAut W) (w : W) :
     delHom ψ (delHom ψ w) = delHom (ψ * ψ) w := by
@@ -57,11 +57,6 @@ theorem pow_succ_apply (φ : MulAut W) (i : ℕ) (w : W) : (φ ^ (i + 1)) w = φ
 
 theorem pow_apply_succ (φ : MulAut W) (i : ℕ) (w : W) : (φ ^ (i + 1)) w = (φ ^ i) (φ w) := by
   rw [pow_succ, MulAut.mul_apply]
-
-theorem pow_apply_of_fixed {φ : MulAut W} {w : W} (h : φ w = w) (i : ℕ) : (φ ^ i) w = w := by
-  induction i with
-  | zero => simp
-  | succ i ih => rw [pow_succ_apply, ih, h]
 
 @[expose] def normHom (φ : MulAut W) (m : ℕ) : W →* W :=
   ∏ i ∈ Finset.range m, ((φ ^ i : MulAut W) : W ≃* W).toMonoidHom
@@ -100,7 +95,7 @@ theorem pow_odd_eq_self (hsq : ∀ w : W, w * w = 1) {m : ℕ} (hm : Odd m) (w :
 theorem normHom_of_fixed (hsq : ∀ w : W, w * w = 1) {φ : MulAut W} {m : ℕ} (hm : Odd m) {w : W}
     (h : φ w = w) : normHom φ m w = w := by
   rw [normHom_apply]
-  simp only [pow_apply_of_fixed h, Finset.prod_const, Finset.card_range]
+  simp only [pow_apply_of_fix h, Finset.prod_const, Finset.card_range]
   exact pow_odd_eq_self hsq hm w
 
 theorem normHom_delHom {φ : MulAut W} {m : ℕ} (hm : φ ^ m = 1) (w : W) :
@@ -207,7 +202,7 @@ theorem eq_of_iterate_delHom_eq_one_of_odd (hsq : ∀ w : W, w * w = 1) {φ : Mu
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
   rw [← hj]
-  exact pow_apply_of_fixed h2 j
+  exact pow_apply_of_fix h2 j
 
 end Generic
 

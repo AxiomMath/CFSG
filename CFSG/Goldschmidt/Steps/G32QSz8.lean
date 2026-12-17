@@ -4,6 +4,8 @@ import CFSG.Goldschmidt.Steps.GoldTypeBender
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingBender
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.Goldschmidt.Steps.G3aBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -40,7 +42,7 @@ theorem card_eq_of_dvd
   have hle : Nat.card Q ≤ 29120 := Nat.le_of_dvd (by norm_num) hdvd
   rcases hQ with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · exfalso
-    rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by omega)] at hdvd
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at hdvd
     have h4 : (2 ^ f) ^ 2 = 4 ^ f := by
       rw [← pow_mul, mul_comm, pow_mul]
       norm_num
@@ -102,7 +104,7 @@ theorem le_normalizer_of_sylowCenter_le
     M ≤ Subgroup.normalizer ((T : Subgroup X) : Set X) := by
   by_contra hMB
   obtain ⟨z₁, hz₁, z₂, hz₂, hz₁1, hz₂1, hz₁₂⟩ :=
-    GoldType.exists_ne_one_of_two_lt (S := sylowCenter (T : Subgroup X)) (by
+    exists_ne_one_of_two_lt (B := sylowCenter (T : Subgroup X)) (by
       have := h.four
       omega)
   have hord : ∀ z ∈ sylowCenter (T : Subgroup X), z ≠ 1 → orderOf z = 2 := fun z hz hz1 =>

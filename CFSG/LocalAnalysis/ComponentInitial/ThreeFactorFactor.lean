@@ -14,12 +14,8 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {A : Subgroup G} {u : G}
-    (hu : u ∈ normalizer (A : Set G)) : A.map (MulAut.conj u).toMonoidHom = A :=
-  conjSub_eq_of_mem_normalizer hu
-
 @[expose] def conjAut (A : Subgroup G) {u : G} (hu : u ∈ normalizer (A : Set G)) : MulAut A :=
-  restrictAut (MulAut.conj u) A (map_conj_eq_of_mem_normalizer hu)
+  restrictAut (MulAut.conj u) A (RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hu)
 
 theorem coe_conjAut {A : Subgroup G} {u : G} (hu : u ∈ normalizer (A : Set G)) (x : A) :
     ((conjAut A hu x : A) : G) = u * x * u⁻¹ := rfl
@@ -120,20 +116,11 @@ theorem quotient_center_simple_nonabelian (hA : CFSG.Assembly.IsQuasisimple A) :
   obtain ⟨-, hs, hnab⟩ := (AssemblyBPredicates.isQuasisimple_iff_native A).1 hA
   exact ⟨hs, hnab⟩
 
-theorem even_card_of_simple_nonabelian {S : Type*} [Group S] [Finite S] (hs : IsSimpleGroup S)
-    (hnab : ∃ x y : S, x * y ≠ y * x) : Even (Nat.card S) := by
-  rw [← Nat.not_odd_iff_even]
-  intro hodd
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  obtain ⟨x, y, hxy⟩ := hnab
-  have := hs
-  exact hxy ((IsSimpleGroup.comm_iff_isSolvable).2 hsolv x y)
-
 theorem even_card_fixed_quotientConjAut [Finite G] (hA : CFSG.Assembly.IsQuasisimple A) (hu : orderOf u = 2)
     (hnorm : u ∈ normalizer (A : Set G)) :
     Even (Nat.card (fixedSubgroup (quotientConjAut hnorm))) := by
   obtain ⟨hs, hnab⟩ := quotient_center_simple_nonabelian hA
-  have heven := even_card_of_simple_nonabelian hs hnab
+  have heven := SignalizerFunctorTheorem.CatalogBridge.even_card_of_simple_of_not_comm hs hnab
   have hmod := card_modEq_card_fixedSubgroup _ (quotientConjAut_sq hu hnorm)
   rw [Nat.even_iff] at heven ⊢
   rw [Nat.ModEq] at hmod

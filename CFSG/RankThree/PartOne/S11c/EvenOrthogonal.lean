@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11c.EvenOrthPairs
 public import CFSG.RankThree.PartOne.S11c.EvenClassical
 public import CFSG.RankThree.PartOne.S11c.PSU3InPSL2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,7 +22,7 @@ theorem four_le_localRank_of_cube_witness {H : Type} [Group H] [Finite H] {X : S
     (hAcard : Nat.card A = 3 ^ 6) (θ : A →* T) (hθ : Function.Injective θ) {s : T} (hs1 : s ≠ 1)
     (hs2 : s ^ 2 = 1) (hsθ : ∀ a, s * θ a = θ a * s) : 4 ≤ localRank 3 H := by
   have hel : IsElementaryAbelian 3 θ.range :=
-    isElementaryAbelian_of_mulEquiv_lift (MonoidHom.ofInjective hθ) hA
+    IsElementaryAbelian.of_mulEquiv (MonoidHom.ofInjective hθ) hA
   have hcard : Nat.card θ.range = 3 ^ 6 := by
     rw [← hAcard]
     exact (Nat.card_congr (MonoidHom.ofInjective hθ).toEquiv).symm
@@ -121,11 +123,6 @@ theorem blk_mem_isoGroup (b : Fin 4) (g : Matrix.GeneralLinearGroup (Fin 4) K)
     blockGL (blk P hm b) g ∈ isoGroup Q :=
   Subgroup.subset_closure fun v => P.blockGL_isometry (pa_ne_pb hm b) g hg v
 
-theorem inv_mul_inv_of_pow_three {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) :
-    g⁻¹ * g⁻¹ = g := by
-  calc g⁻¹ * g⁻¹ = g⁻¹ * g⁻¹ * g ^ 3 := by rw [h, mul_one]
-    _ = g := by group
-
 variable [CharP K 2]
 
 @[expose] def rhoB (b : Fin 4) :
@@ -143,7 +140,7 @@ theorem rhoB_mem_omega (b : Fin 4) (x : Multiplicative (ZMod 3 × ZMod 3)) :
   have hc : blockGL (blk P hm b) (Cg K) ∈ isoGroup Q := blk_mem_isoGroup P hm b _ (quad4_Cg K)
   have hcomm : rhoB P hm b x = ⁅blockGL (blk P hm b) (Cg K), rhoB P hm b x⁆ := by
     rw [rhoB, MonoidHom.comp_apply, ← map_commutatorElement, commutatorElement_def,
-      rho4_conj, inv_mul_inv_of_pow_three (rho4_pow_three K x)]
+      rho4_conj, inv_mul_inv_of_cube (rho4_pow_three K x)]
   rw [statedOmega_eq, hcomm]
   exact Subgroup.commutator_mem_commutator hc (rhoB_mem_isoGroup P hm b x)
 

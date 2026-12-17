@@ -67,7 +67,7 @@ theorem Xhat_le_Rbar (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠ 1) 
       exact mem_centralizer_singleton_iff.mp (D.Xhat_le_centralizer H haX)
     have := conj_mem_Rbar hkt hn'
     rwa [hk] at this
-  rcases commute_or_eq_of_normalized D.isQuasisimple_Z hN'Z hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq D.isQuasisimple_Z hN'Z hnorm with hcen | heq
   · exfalso
     have hsN : s ∈ N' := (hmemN' ⟨s, hsZ⟩).mpr (Lbar_le_Rbar D.mem_Lbar hsL)
     exact hs1 (eq_one_of_mem_center_of_pow S D.isComponentOf.2.1 hsZ (hcen s hsN) hks)
@@ -76,7 +76,7 @@ theorem Xhat_le_Rbar (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠ 1) 
 
 theorem isSolvable_of_le_Lbar (H : Hyp4 S g) {A : Subgroup S.O} (hA : A ≤ S.Lbar g) :
     Group.IsSolvable A :=
-  Group.isSolvable_of_comm fun a b => Subtype.ext (S4.Lbar_comm S H.conj_mem (hA a.2) (hA b.2))
+  Group.isSolvable_of_comm fun a b => Subtype.ext (Setting.Lbar_comm S H.conj_mem (hA a.2) (hA b.2))
 
 theorem not_Xhat_le_Nbar (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠ 1) {k : ℕ}
     (hks : s ^ (2 ^ k) = 1) (hsL : D.chi ⟨s, hsZ⟩ ∈ S.Lbar g) :
@@ -89,7 +89,7 @@ theorem not_Xhat_le_Nbar (H : Hyp4 S g) {s : S.O} (hsZ : s ∈ D.Z) (hs1 : s ≠
   have hnorm : ∀ a ∈ D.Xhat, ∀ n ∈ D.Xhat ⊓ S.Lbar g, a * n * a⁻¹ ∈ D.Xhat ⊓ S.Lbar g :=
     fun a ha n hn => ⟨D.Xhat.mul_mem (D.Xhat.mul_mem ha hn.1) (D.Xhat.inv_mem ha),
       (mem_normalizer_iff.mp (hnormL a ha) n).mp hn.2⟩
-  rcases commute_or_eq_of_normalized hXq inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq hXq inf_le_left hnorm with hcen | heq
   · have hcX : D.chi ⟨s, hsZ⟩ ∈ D.Xhat ⊓ S.Lbar g := ⟨D.chi_mem_Xhat _, hsL⟩
     have hc1 : D.chi ⟨s, hsZ⟩ = 1 := by
       refine D.eq_one_of_mem_center_Xhat (D.chi_mem_Xhat _) (hcen _ hcX) (k := k) ?_
@@ -148,7 +148,7 @@ theorem false (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) (Q : Hyp45Q H C)
     rintro _ ⟨b1, hb1, rfl⟩ _ ⟨b2, hb2, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (S4.Lbar_comm S haQ (hBL (mem_subgroupOf.mp hb1))
+    exact Subtype.ext (Setting.Lbar_comm S haQ (hBL (mem_subgroupOf.mp hb1))
       (hBL (mem_subgroupOf.mp hb2)))⟩
   have hLN : ∀ τ ∈ S.Lbar g ⊓ Nbar S g D.t, τ = 1 ∨ τ = D.t := by
     intro τ hτ

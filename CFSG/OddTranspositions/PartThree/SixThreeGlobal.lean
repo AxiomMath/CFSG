@@ -17,13 +17,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 import CFSG.Assembly.QuasithinDefs
 import CFSG.CGT.Timmesfeld75.Cfg214Gen
 import CFSG.CGT.Timmesfeld75.L2Real
-import CFSG.Foundations
 import CFSG.Goldschmidt75.Basic
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.LargeExtraspecial.S9TIXC
@@ -35,10 +33,8 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingOrderFormula
 import CFSG.LocalAnalysis.WeakClosure81.FiveDefs
 import CFSG.LocalAnalysis.WeakClosure81.SevenThree
 import CFSG.OddTranspositions.Blocks
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.Basic
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 import CFSG.Timmesfeld.Bridge.NoPolarConnected
@@ -47,6 +43,9 @@ import CFSG.Timmesfeld.Bridge.RootSetsGate
 import CFSG.Timmesfeld.Bridge.RootSetsSyl
 import CFSG.Timmesfeld.Bridge.RootSetsThird
 import CFSG.Timmesfeld.Exceptional.CaseTwo
+import CFSG.Foundations.Catalog
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -185,7 +184,7 @@ theorem commute_pCore_of_no_distinct_conj {G : Type} [Group G] [Finite G] {D : S
   have hoddπc : Odd (orderOf (π (d * (k * d * k⁻¹)))) :=
     hcodd.of_dvd_nat (orderOf_map_dvd π _)
   have hπc1 : π (d * (k * d * k⁻¹)) = 1 :=
-    CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_isPGroup_of_odd hQ2 hπcQ hoddπc
+    Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hπcQ hoddπc
   have hd2 : π d * π d = 1 := by
     rw [← map_mul, hS.oddT.mul_self_eq_one hd, map_one]
   have hcomm : Commute (π d) (π k) := by
@@ -271,7 +270,7 @@ theorem solvableRadical_map_le_center_of_no_distinct_conj {G : Type} [Group G] [
       Subgroup.sSup_normal _ fun _ hN => hN.1
     have hnorm : ((CFSG.solvableRadical G).map π).Normal :=
       hRnorm.map π (QuotientGroup.mk'_surjective N)
-    exact CFSG.Quasithin.A3.le_solvableRadical hnorm hsolv
+    exact Timmesfeld.Bridge.le_solvableRadical' hnorm hsolv
   simpa [N, π] using hmap.trans hHsolv
 
 theorem isSolvable_closure_three_of_mem_sup {G : Type} [Group G] [Finite G]
@@ -292,7 +291,7 @@ theorem isSolvable_closure_three_of_mem_sup {G : Type} [Group G] [Finite G]
   have hK : Group.IsSolvable K := isSolvable_comap_pCore_two_oddCore G
   have hNormK : K.Normal := Subgroup.Normal.comap inferInstance _
   have hKH : Group.IsSolvable (K ⊔ H : Subgroup G) :=
-    @CFSG.ComponentClassification.SolvableRadical.solvable_sup G _ K H hNormK hK hH
+    @OddStandard.HigherRank.YamadaG23.isSolvable_sup_of_normal_solvable G _ K H hNormK hK hH
   have hvKH : v ∈ K ⊔ H := by
     simpa [K, H] using hv
   have hle : Subgroup.closure ({d, e, v} : Set G) ≤ K ⊔ H := by

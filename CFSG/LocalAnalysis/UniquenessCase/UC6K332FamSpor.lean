@@ -21,13 +21,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
 
 open CFSG.RankThree.PartTwo.Sec4.RonanK432
 
-theorem isSimpleGroup_of_isAlt {X : Type} [Group X] {n : ℕ} (hn : 5 ≤ n) (h : UC22.IsAlt X n) :
-    IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSimpleGroup (by simpa using hn)
-  exact e.isSimpleGroup_congr.mpr inferInstance
-
 theorem goodRow_of_isAlt {S : Type} [Group S] [Finite S] {n : ℕ} (hn : 5 ≤ n)
     (h : UC22.IsAlt S n) : GoodRow S := by
   obtain ⟨e⟩ := h

@@ -18,35 +18,6 @@ open scoped commutatorElement
 
 section Central
 
-theorem centerQuot_equiv {J : Type*} [Group J] (hJ : commutator J = ⊤) (N : Subgroup J) [N.Normal]
-    (hN : N ≤ Subgroup.center J) :
-    Nonempty ((J ⧸ N) ⧸ Subgroup.center (J ⧸ N) ≃* J ⧸ Subgroup.center J) := by
-  have hk : (QuotientGroup.mk' N).ker ≤ Subgroup.center J := by
-    rw [QuotientGroup.ker_mk']
-    exact hN
-  obtain ⟨e⟩ := nonempty_centralQuotient_mulEquiv hJ (QuotientGroup.mk' N)
-    (QuotientGroup.mk'_surjective N) hk
-  exact ⟨e.symm⟩
-
-theorem pCore_two_le_center {J : Type*} [Group J] [Finite J] (hJ : CFSG.Open.IsQuasisimple J) :
-    CFSG.pCore 2 J ≤ Subgroup.center J := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases normal_eq_top_or_le_center hJ (inferInstance : (CFSG.pCore 2 J).Normal) with h | h
-  · exfalso
-    have h2 : IsPGroup 2 J := by
-      have hp : IsPGroup 2 (CFSG.pCore 2 J) := CFSG.pCore_isPGroup
-      intro g
-      obtain ⟨k, hk⟩ := hp ⟨g, h ▸ Subgroup.mem_top g⟩
-      exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-    have hsol : Group.IsSolvable J := by
-      have := h2.isNilpotent
-      infer_instance
-    obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isQuasisimple hJ
-    have : Group.IsPerfect J := ⟨hJ.1⟩
-    have : Nontrivial J := ⟨⟨a * b, b * a, hab⟩⟩
-    exact Group.IsPerfect.not_isSolvable J hsol
-  · exact h
-
 end Central
 
 section At
@@ -80,14 +51,14 @@ theorem noA5ONAt_of_data {β : MulAut S} {q : ℕ}
       exact hON3
   have h3 : 3 ∣ Nat.card J := h3Q.trans (Subgroup.card_quotient_dvd_card _)
   have hd := h J (glaPComponent_of_autFix hJ hq hsn h3)
-  obtain ⟨e₁⟩ := centerQuot_equiv hJo.1 (CFSG.Open.GLAPPrimeCore 3 ↥J)
-    (glaPPrimeCore_le_center hJo h3)
+  obtain ⟨e₁⟩ := LocalAnalysis.GLTheoremB.MovingAround.Claims126.nonempty_quot_center_quot hJo.1 (CFSG.Open.GLAPPrimeCore 3 ↥J)
+    (HardMathSupport.Solomon.Coordinator.i253_primeCore_le_center hJo h3)
   have hchev := hd.chev
   rcases hX with h5 | hO
   · obtain ⟨e⟩ := h5
-    exact hA5 (isChevSimple_congr (e₁.trans e) hchev)
+    exact hA5 (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (e₁.trans e) hchev)
   · obtain ⟨e⟩ := hO
-    exact hON (isChevSimple_congr (e₁.trans e) hchev)
+    exact hON (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' (e₁.trans e) hchev)
 
 end At
 
@@ -97,7 +68,7 @@ theorem centerQuot_A5 {K : Type*} [Group K] [Finite K] (hK : CFSG.Open.IsQuasisi
     (h : Nonempty (K ⧸ CFSG.pCore 2 K ≃* alternatingGroup (Fin 5))) :
     Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 5)) := by
   obtain ⟨e⟩ := h
-  obtain ⟨e₁⟩ := centerQuot_equiv hK.1 (CFSG.pCore 2 K) (pCore_two_le_center hK)
+  obtain ⟨e₁⟩ := LocalAnalysis.GLTheoremB.MovingAround.Claims126.nonempty_quot_center_quot hK.1 (CFSG.pCore 2 K) (Quasithin.L3Aut.pCore_le_center_of_quasisimple hK)
   have hZ : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ :=
     alternatingGroup.center_eq_bot (by simp)
   have hZ' : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := by
@@ -120,14 +91,14 @@ theorem centerQuot_ON {K : Type*} [Group K] [Finite K] (hK : CFSG.Open.IsQuasisi
     Nonempty (K ⧸ Subgroup.center K ≃* Blueprint.NativeSporadic.ON) := by
   have hk : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ Subgroup.center K := by
     rw [QuotientGroup.ker_mk']
-    exact pCore_two_le_center hK
+    exact Quasithin.L3Aut.pCore_le_center_of_quasisimple hK
   have hKn : CFSG.IsQuasisimple K :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).2 hK)
   have hM : CFSG.IsQuasisimple (K ⧸ CFSG.pCore 2 K) :=
-    (CFSG.LocalCores.quasisimple_central_quotient hKn _ (pCore_two_le_center hK)).1
+    (CFSG.LocalCores.quasisimple_central_quotient hKn _ (Quasithin.L3Aut.pCore_le_center_of_quasisimple hK)).1
   have hT := (isTripleCover_iff_isExtOf hM hZON).2 h
-  obtain ⟨e₁⟩ := centerQuot_equiv hK.1 (CFSG.pCore 2 K) (pCore_two_le_center hK)
+  obtain ⟨e₁⟩ := LocalAnalysis.GLTheoremB.MovingAround.Claims126.nonempty_quot_center_quot hK.1 (CFSG.pCore 2 K) (Quasithin.L3Aut.pCore_le_center_of_quasisimple hK)
   obtain ⟨e⟩ := hT.2
   exact ⟨e₁.symm.trans e⟩
 
@@ -152,7 +123,7 @@ theorem row427_of_noA5ON {S : Type} [Group S] [Finite S]
   have hK'o : CFSG.Open.IsQuasisimple ↥K' :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).1
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hK'q)
-  obtain ⟨a₀, b₀, hab₀⟩ := exists_ne_comm_of_isQuasisimple hK'o
+  obtain ⟨a₀, b₀, hab₀⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hK'o
   have hdN : d ∈ Subgroup.normalizer (L : Set G) := by
     by_contra hdN
     set L' : Subgroup G := L.map (MulAut.conj d).toMonoidHom with hL'def

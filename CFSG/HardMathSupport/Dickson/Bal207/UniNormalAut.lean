@@ -12,13 +12,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Dickson.Bal207.FirstClaim
 
-theorem uni_conj_inl_left {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
-    (x : N ⋊[φ] G) (m : N) :
-    (x * SemidirectProduct.inl m * x⁻¹).left = x.left * φ x.right m * x.left⁻¹ := by
-  rw [SemidirectProduct.mul_left, SemidirectProduct.mul_left, SemidirectProduct.inv_left,
-    SemidirectProduct.mul_right, SemidirectProduct.left_inl, SemidirectProduct.right_inl, mul_one,
-    ← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 theorem uni_conj_inl_eq {N G : Type*} [Group N] [Group G] {φ : G →* MulAut N}
     (x : N ⋊[φ] G) (m : N) :
     x * SemidirectProduct.inl m * x⁻¹ =

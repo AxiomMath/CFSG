@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU3c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4XA
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -208,10 +213,10 @@ theorem uc22r3e5_comm_inner_barImage {M L : Subgroup G}
     · intro α β
       set e' := (quotCenterEquivBar2 hL.2.2 (center_eq_bot_of_isSz hL.2.2 hSz)).symm with he'
       have h := uc22r3g_comm_of_isSz hL hSz (MulAut.congr e' α) (MulAut.congr e' β)
-      refine uc22p2214_out_mem_of_congr e' ?_
+      refine mem_range_conj_of_congr e' ?_
       convert h using 2; simp [MulAut.congr_apply, MulEquiv.map_mul, MulEquiv.map_inv]
   intro α β
-  refine uc22p2214_out_mem_of_congr e.symm ?_
+  refine mem_range_conj_of_congr e.symm ?_
   have h := hbar (MulAut.congr e.symm α) (MulAut.congr e.symm β)
   convert h using 2; simp [MulAut.congr_apply, MulEquiv.map_mul, MulEquiv.map_inv]
 
@@ -246,25 +251,6 @@ theorem uc22r3e5_pair_perm {M L K : Subgroup G} (hset : conjSetOf M L = {L, K}) 
   · exact uc22r3e5_perm_pair (uc22r3e5_map_conj_pair_L hset)
       (uc22r3e5_map_conj_pair_K hset) hne
 
-theorem uc22r3e5_map_conj_mul {Q : Type} [Group Q] (A : Subgroup Q) (x y : Q) :
-    A.map (MulAut.conj (x * y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [show (MulAut.conj (x * y)).toMonoidHom =
-      ((MulAut.conj x).toMonoidHom).comp ((MulAut.conj y).toMonoidHom) from by
-    ext z
-    simp [map_mul]]
-  exact (Subgroup.map_map A (MulAut.conj x).toMonoidHom (MulAut.conj y).toMonoidHom).symm
-
-theorem uc22r3e5_map_conj_inv {Q : Type} [Group Q] {A B : Subgroup Q} {x : Q}
-    (h : A.map (MulAut.conj x).toMonoidHom = B) :
-    B.map (MulAut.conj x⁻¹).toMonoidHom = A := by
-  rw [← h, uc22p22d_map_conj_map_conj A x x⁻¹, inv_mul_cancel]
-  have h1 : (MulAut.conj (1 : Q)).toMonoidHom = MonoidHom.id Q := by
-    rw [map_one (MulAut.conj : Q →* MulAut Q)]
-    rfl
-  rw [h1]
-  exact Subgroup.map_id A
-
 theorem uc22r3e5_map_conj_commutator {Q : Type} [Group Q] {F₀ F₁ : Subgroup Q}
     (hperm : ∀ g : Q,
       (F₀.map (MulAut.conj g).toMonoidHom = F₀ ∧ F₁.map (MulAut.conj g).toMonoidHom = F₁) ∨
@@ -272,23 +258,23 @@ theorem uc22r3e5_map_conj_commutator {Q : Type} [Group Q] {F₀ F₁ : Subgroup 
         F₁.map (MulAut.conj g).toMonoidHom = F₀))
     (u v : Q) : F₀.map (MulAut.conj ⁅u, v⁆).toMonoidHom = F₀ := by
   rw [commutatorElement_def]
-  rw [uc22r3e5_map_conj_mul, uc22r3e5_map_conj_mul, uc22r3e5_map_conj_mul]
+  rw [conj_map_mul, conj_map_mul, conj_map_mul]
   rcases hperm u with ⟨hu₀, hu₁⟩ | ⟨hu₀, hu₁⟩ <;> rcases hperm v with ⟨hv₀, hv₁⟩ | ⟨hv₀, hv₁⟩
   · rw [show F₀.map (MulAut.conj v⁻¹).toMonoidHom = F₀ from
-        uc22r3e5_map_conj_inv hv₀,
-      show F₀.map (MulAut.conj u⁻¹).toMonoidHom = F₀ from uc22r3e5_map_conj_inv hu₀,
+        map_conj_inv hv₀,
+      show F₀.map (MulAut.conj u⁻¹).toMonoidHom = F₀ from map_conj_inv hu₀,
       hv₀, hu₀]
   · rw [show F₀.map (MulAut.conj v⁻¹).toMonoidHom = F₁ from
-        uc22r3e5_map_conj_inv hv₁,
-      show F₁.map (MulAut.conj u⁻¹).toMonoidHom = F₁ from uc22r3e5_map_conj_inv hu₁,
+        map_conj_inv hv₁,
+      show F₁.map (MulAut.conj u⁻¹).toMonoidHom = F₁ from map_conj_inv hu₁,
       hv₁, hu₀]
   · rw [show F₀.map (MulAut.conj v⁻¹).toMonoidHom = F₀ from
-        uc22r3e5_map_conj_inv hv₀,
-      show F₀.map (MulAut.conj u⁻¹).toMonoidHom = F₁ from uc22r3e5_map_conj_inv hu₁,
+        map_conj_inv hv₀,
+      show F₀.map (MulAut.conj u⁻¹).toMonoidHom = F₁ from map_conj_inv hu₁,
       hv₁, hu₁]
   · rw [show F₀.map (MulAut.conj v⁻¹).toMonoidHom = F₁ from
-        uc22r3e5_map_conj_inv hv₁,
-      show F₁.map (MulAut.conj u⁻¹).toMonoidHom = F₀ from uc22r3e5_map_conj_inv hu₀,
+        map_conj_inv hv₁,
+      show F₁.map (MulAut.conj u⁻¹).toMonoidHom = F₀ from map_conj_inv hu₀,
       hv₀, hu₁]
 
 theorem uc22r3e5_commutator_le_pairNormalizer {Q : Type} [Group Q] {F₀ F₁ : Subgroup Q}
@@ -324,7 +310,7 @@ theorem uc22r3e5_commutator_mem_pairKernel {M L K : Subgroup G}
     ⁅u, v⁆ ∈ uc22r3e5_innerOn (barImage M L) ⊓ uc22r3e5_innerOn (barImage M K) := by
   obtain ⟨hu₀, hu₁⟩ := Subgroup.mem_inf.1 hu
   obtain ⟨hv₀, hv₁⟩ := Subgroup.mem_inf.1 hv
-  have hKS := uc22s21ru4e_shape_conj (K := K) (by rw [hset]; simp) hS
+  have hKS := shape_conj (K := K) (by rw [hset]; simp) hS
   have hN₀ : ⁅u, v⁆ ∈ Subgroup.normalizer (barImage M L : Set (Bar2 M)) := by
     rw [commutatorElement_def]
     let H := Subgroup.normalizer (barImage M L : Set (Bar2 M))
@@ -438,36 +424,12 @@ theorem uc22r3e5_normalizer_map_subtype {X : Type} [Group X] {F : Subgroup X}
       rw [h3]
       group
 
-theorem uc22r3e5_isSolvable_normalizer_sylow {X : Type} [Group X] [Finite X]
-    (Q : Sylow 2 X) : Group.IsSolvable ↥(Subgroup.normalizer ((Q : Subgroup X) : Set X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set NQ := Subgroup.normalizer ((Q : Subgroup X) : Set X) with hNQ
-  have hQle : (Q : Subgroup X) ≤ NQ := Subgroup.le_normalizer
-  have hrel : (Q : Subgroup X).relIndex NQ ∣ (Q : Subgroup X).index := by
-      have h := Subgroup.relIndex_mul_relIndex (Q : Subgroup X) NQ ⊤ hQle le_top
-      rw [Subgroup.relIndex_top_right (Q : Subgroup X), Subgroup.relIndex_top_right NQ] at h
-      exact ⟨NQ.index, h.symm⟩
-  have hodd : Odd (Nat.card (↥NQ ⧸ ((Q : Subgroup X)).subgroupOf NQ)) := by
-    have h2 : ¬ 2 ∣ (Q : Subgroup X).relIndex NQ :=
-      fun h => Q.not_dvd_index (h.trans hrel)
-    have h3 : (((Q : Subgroup X)).subgroupOf NQ).index = (Q : Subgroup X).relIndex NQ := rfl
-    rw [show Nat.card (↥NQ ⧸ ((Q : Subgroup X)).subgroupOf NQ) =
-      (((Q : Subgroup X)).subgroupOf NQ).index from rfl, h3]
-    exact Nat.odd_iff.2 (by omega)
-  have : Group.IsSolvable ↥(((Q : Subgroup X)).subgroupOf NQ) :=
-    CFSG.GorensteinWalter.isSolvable_of_isPGroup
-      (Q.isPGroup.comap_of_injective NQ.subtype NQ.subtype_injective)
-  have : Group.IsSolvable (↥NQ ⧸ ((Q : Subgroup X)).subgroupOf NQ) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range (((Q : Subgroup X)).subgroupOf NQ).subtype
-    (QuotientGroup.mk' (((Q : Subgroup X)).subgroupOf NQ)) (by simp)
-
 theorem uc22r3e5_isSolvable_normalizer_inf {X : Type} [Group X] [Finite X]
     {F : Subgroup X} [_hF : F.Normal] (Q : Sylow 2 ↥F) :
     Group.IsSolvable ↥(Subgroup.normalizer (((Q : Subgroup ↥F)).map F.subtype : Set X) ⊓ F) := by
   rw [uc22r3e5_normalizer_map_subtype (Q : Subgroup ↥F)]
   have hNQ : Group.IsSolvable ↥(Subgroup.normalizer ((Q : Subgroup ↥F) : Set ↥F)) :=
-    uc22r3e5_isSolvable_normalizer_sylow Q
+    GH74.Generic.S1.isSolvable_normalizer_sylow Q
   let φ : ↥(Subgroup.normalizer ((Q : Subgroup ↥F) : Set ↥F)) →*
       ↥((Subgroup.normalizer ((Q : Subgroup ↥F) : Set ↥F)).map F.subtype) :=
     { toFun := fun x => ⟨F.subtype x, Subgroup.mem_map.2 ⟨x, x.2, rfl⟩⟩
@@ -520,7 +482,7 @@ private theorem uc22r3e5_exists_solvable_normalizer {M : Subgroup G} {T : Subgro
 omit [Finite G] in
 private theorem uc22r3e5_card_dvd_barPreimage (M : Subgroup G) (N : Subgroup (Bar2 M)) :
     Nat.card ↥N ∣ Nat.card ↥(barPreimage M N) := by
-  let ι : ↥(barPreimage M N) →* ↥M := Subgroup.inclusion (uc22p21c_barPreimage_le M N)
+  let ι : ↥(barPreimage M N) →* ↥M := Subgroup.inclusion (PartTwo.s13_barPreimage_le M N)
   let φ : ↥(barPreimage M N) →* Bar2 M := (uc22p21cPi M).comp ι
   have hφrange : φ.range = N := by
     ext q
@@ -591,7 +553,7 @@ theorem uc22r3e5_inner_of_sig {D : Data G} {Ch : Choice2011 G}
   obtain ⟨N, hfrattini, hNsol, hTN⟩ :=
     uc22r3e5_exists_solvable_normalizer hQsol (u4x_isSylowOf_barImage D.sylowM)
   set YP : Subgroup G := barPreimage D.M N with hYPdef
-  have hYM : YP ≤ D.M := uc22p21c_barPreimage_le D.M N
+  have hYM : YP ≤ D.M := PartTwo.s13_barPreimage_le D.M N
   have hTY : D.T ≤ YP := by
     rw [hYPdef]
     exact fun t ht => uc22p21c_mem_barPreimage.2 ⟨D.sylowM.le ht,

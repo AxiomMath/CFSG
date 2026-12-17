@@ -108,7 +108,7 @@ theorem forall_conj_mem_of_orth (hp2 : p ≠ 2) (hGS : G ≤ StatedSp 2 K) (hq :
       cliffB ⟪g * t * g⁻¹⟫ ⟪g' * t * g'⁻¹⟫ = 0) :
     ∀ g : G, ⟪g * t * g⁻¹⟫ ∈ P := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hN : ∀ g : G, IsNCInv ((g * t * g⁻¹ : G) : GL V₄ K) := conj_isNCInv hGS ht
   have : Group.IsPerfect G := hq.1
   have : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2.1
@@ -164,7 +164,7 @@ theorem exists_conj_not_mem_span_three (hp2 : p ≠ 2) (hGS : G ≤ StatedSp 2 K
     ∃ g : G, (∀ a b c : K, ⟪g * t * g⁻¹⟫ ≠ a • ⟪t⟫ + b • ⟪e⟫ + c • ⟪f⟫) ∧
       (cliffB ⟪t⟫ ⟪g * t * g⁻¹⟫ ≠ 0 ∨ cliffB ⟪e⟫ ⟪g * t * g⁻¹⟫ ≠ 0) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hN : ∀ g : G, IsNCInv ((g * t * g⁻¹ : G) : GL V₄ K) := conj_isNCInv hGS ht
   have heN : IsNCInv (e : GL V₄ K) := by obtain ⟨g, hg⟩ := heD; rw [hg]; exact hN g
   have hfN : IsNCInv (f : GL V₄ K) := by obtain ⟨g, hg⟩ := hfD; rw [hg]; exact hN g

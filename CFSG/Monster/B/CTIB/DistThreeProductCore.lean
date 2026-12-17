@@ -55,15 +55,10 @@ theorem orderOf_clabelS_mul
     orderOf (clabelS p * clabelS q) = orderOf (clabel p * clabel q) :=
   (Subgroup.orderOf_coe (clabelS p * clabelS q)).symm
 
-theorem commute_clabelS_of_adj
-    {p q : CVert} (h : cgraph.Adj p q) :
-    Commute (clabelS p) (clabelS q) :=
-  Subtype.ext (clabel_adj h).2.1
-
 theorem sq_clabelS_mul_of_commute
     {p q : CVert} (h : Commute (clabelS p) (clabelS q)) :
     (clabelS p * clabelS q) ^ 2 = 1 := by
-  rw [h.mul_pow, sq, sq, clabelS_mul_clabelS, clabelS_mul_clabelS, one_mul]
+  rw [h.mul_pow, sq, sq, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS, one_mul]
 
 theorem commute_or_three_or_four
     (hdiam : ∀ v w : CVert, cgraph.dist v w ≤ 3)

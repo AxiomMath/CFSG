@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonalR
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonalDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaLinearInvolution
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 
 public section
 
@@ -16,48 +17,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (unitMultiplierPairs)
 open CFSG.ClassicalGroups.Orthogonal (elementaryGroup)
-
-theorem oddCore_eq_bot_of_normal {W : Type*} [Group W] [Finite W] {N G : Subgroup W}
-    (hNG : N ≤ G) (hn : (N.subgroupOf G).Normal) (hG : CFSG.oddCore ↥G = ⊥) :
-    CFSG.oddCore ↥N = ⊥ := by
-  have hconj : ∀ g ∈ G, ∀ x ∈ N, g * x * g⁻¹ ∈ N := fun g hg x hx => by
-    have h1 := hn.conj_mem ⟨x, hNG hx⟩ (mem_subgroupOf.mpr hx) ⟨g, hg⟩
-    rwa [mem_subgroupOf] at h1
-  set R := (CFSG.oddCore ↥N).map N.subtype with hR
-  have hRG : ∀ g ∈ G, ∀ r ∈ R, g * r * g⁻¹ ∈ R := by
-    intro g hg r hr
-    obtain ⟨m, hm, rfl⟩ := hr
-    set c : ↥N →* ↥N :=
-      { toFun := fun x => ⟨g * x * g⁻¹, hconj g hg x x.2⟩
-        map_one' := Subtype.ext (by simp)
-        map_mul' := fun x y => Subtype.ext (by simp only [coe_mul]; group) } with hc
-    have hcs : Function.Surjective c := fun y =>
-      ⟨⟨g⁻¹ * y * g⁻¹⁻¹, hconj g⁻¹ (G.inv_mem hg) y y.2⟩, Subtype.ext (by
-        simp only [hc, MonoidHom.coe_mk, OneHom.coe_mk, inv_inv]; group)⟩
-    have hle : (CFSG.oddCore ↥N).map c ≤ CFSG.oddCore ↥N :=
-      CFSG.ABGLocalTools.le_oddCore_of_normal ((CFSG.oddCore_normal ↥N).map c hcs)
-        (Odd.of_dvd_nat CFSG.ABGLocalTools.odd_card_oddCore (Subgroup.card_map_dvd _ c))
-    exact ⟨c m, hle ⟨m, hm, rfl⟩, rfl⟩
-  have hRle : R ≤ G := fun r hr => by
-    obtain ⟨m, -, rfl⟩ := hr
-    exact hNG m.2
-  set R' := R.subgroupOf G
-  have hR'n : R'.Normal := ⟨fun r hr g => by
-    rw [mem_subgroupOf] at hr ⊢
-    simpa using hRG g g.2 r hr⟩
-  have hR'odd : Odd (Nat.card R') := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hRle).toEquiv, hR,
-      Subgroup.card_map_of_injective N.subtype_injective]
-    exact CFSG.ABGLocalTools.odd_card_oddCore
-  have h1 : R' ≤ CFSG.oddCore ↥G := le_sSup ⟨hR'n, hR'odd⟩
-  rw [hG, le_bot_iff] at h1
-  have h2 : R = ⊥ := by
-    rw [eq_bot_iff]
-    intro r hr
-    have : (⟨r, hRle hr⟩ : ↥G) ∈ R' := hr
-    rw [h1, mem_bot] at this
-    exact (mem_bot).mpr (congrArg Subtype.val this)
-  exact (Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective).mp h2
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
   {Q : QuadraticForm K (Fin (2 * n) → K)}
@@ -132,7 +91,7 @@ theorem oddCore_centralizer_eq_bot {f : ℕ} (hK : Nat.card K = 2 ^ f) (hn : 4 �
   have hO := OmegaRadical.higherRankOddCore_of_regular hQ hT hE (matrixProjectiveImage Q)
     hinnerQ le_rfl A (hEQ hA) hord (two_le_rank_of_mem hQ hT hE hK hn h hEQ hA hA1)
   set C := centralizer ({α} : Set (MulAut (matrixProjectiveDerived Q)))
-  refine oddCore_eq_bot_of_normal (inf_le_inf_right C hinnerQ) ?_ hO
+  refine Sporadic.FischerOddCore.oddCore_eq_bot_of_normal_le (inf_le_inf_right C hinnerQ) ?_ hO
   have hXn := OuterAutomorphisms.inner_normal (matrixProjectiveDerived Q)
   refine ⟨fun y hy g => ?_⟩
   rw [mem_subgroupOf] at hy ⊢

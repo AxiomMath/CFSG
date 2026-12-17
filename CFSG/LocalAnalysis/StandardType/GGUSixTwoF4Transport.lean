@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
 public import CFSG.Fischer.F4
 public import Mathlib
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -25,22 +26,6 @@ theorem map_diagU {n : ℕ} (e : K →+* L) (v : Fin n → Kˣ) :
     Matrix.diagonal_map (map_zero e)]
   rfl
 
-theorem glMap_symm_glMap (e : K ≃+* L) (d : GL (Fin 6) K) :
-    Matrix.GeneralLinearGroup.map (e.symm : L →+* K)
-      (Matrix.GeneralLinearGroup.map (e : K →+* L) d) = d := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.val_map_apply]
-  ext i j
-  simp
-
-theorem glMap_glMap_symm (e : K ≃+* L) (d : GL (Fin 6) L) :
-    Matrix.GeneralLinearGroup.map (e : K →+* L)
-      (Matrix.GeneralLinearGroup.map (e.symm : L →+* K) d) = d := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.val_map_apply]
-  ext i j
-  simp
-
 theorem mem_torusSU_map_iff (e : K ≃+* L) (d : GL (Fin 6) K) :
     d ∈ torusSU 3 6 K ↔ Matrix.GeneralLinearGroup.map (e : K →+* L) d ∈ torusSU 3 6 L := by
   constructor
@@ -53,7 +38,7 @@ theorem mem_torusSU_map_iff (e : K ≃+* L) (d : GL (Fin 6) K) :
     · rw [← map_prod, hvprod, map_one]
   · intro hd
     obtain ⟨u, hu3, huprod, hu⟩ := mem_torusSU_iff.mp hd
-    rw [← glMap_symm_glMap e d, ← hu, map_diagU]
+    rw [← gl_symm_map_map e d, ← hu, map_diagU]
     refine mem_torusSU_iff.mpr ⟨_, ?_, ?_, rfl⟩
     · intro i
       rw [← map_pow, hu3 i, map_one]

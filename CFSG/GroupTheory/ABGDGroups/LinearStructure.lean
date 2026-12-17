@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
 public import CFSG.CharacterTheory.Semidihedral.SemilinearOuterQuotient
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public noncomputable section
 
@@ -22,17 +25,7 @@ variable (F : Type) [Field F] [Finite F]
 instance finite_ringEquiv : Finite (F ≃+* F) :=
   Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) fun _ _ h => RingEquiv.ext (congrFun h)
 
-theorem isCyclic_ringEquiv : IsCyclic (F ≃+* F) := by
-  let p := ringChar F
-  have : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
-  let : Algebra (ZMod p) F := ZMod.algebra F p
-  exact (CFSG.Semidihedral.FixedFieldData.primeFieldAutEquiv p F).isCyclic.mpr inferInstance
-
 variable {F}
-
-theorem ringEquiv_mul_comm (σ τ : F ≃+* F) : σ * τ = τ * σ := by
-  have := isCyclic_ringEquiv F
-  exact (IsCyclic.isMulCommutative (α := F ≃+* F)).is_comm.comm σ τ
 
 theorem ringEquiv_eq_of_sq_eq_one {σ τ : F ≃+* F} (hσ : σ ^ 2 = 1) (hτ : τ ^ 2 = 1)
     (hσ1 : σ ≠ 1) (hτ1 : τ ≠ 1) : σ = τ := by
@@ -114,7 +107,7 @@ end Layers
       x.right = 1)}
   mul_mem' := by
     rintro x y ⟨hx2, hx⟩ ⟨hy2, hy⟩
-    have hcomm : Commute x.right y.right := ringEquiv_mul_comm _ _
+    have hcomm : Commute x.right y.right := LocalAnalysis.GLTheoremA.commute_ringEquiv _ _
     refine ⟨?_, ?_⟩
     · rw [SemidirectProduct.mul_right, hcomm.mul_pow, hx2, hy2, one_mul]
     · rw [SemidirectProduct.mul_left, SemidirectProduct.mul_right, mul_mem_range_toPGL_iff,
@@ -167,7 +160,7 @@ theorem pGammaL2DetClass_apply (hF : IsOddPrimePower (Nat.card F)) (x : PGammaL2
 
 theorem squareClass_eq_of_ne_one (hF : IsOddPrimePower (Nat.card F)) {a b : SquareClass F}
     (ha : a ≠ 1) (hb : b ≠ 1) : a = b :=
-  CFSG.Semidihedral.SemilinearOuterQuotient.eq_of_nonone_of_card_two
+  eq_of_ne_one_of_card_two
     (squareClass_card_two F hF) ha hb
 
 theorem left_mem_range_toPGL_iff (hF : IsOddPrimePower (Nat.card F)) (x : PGammaL2 F) :
@@ -203,7 +196,7 @@ theorem pGammaL2PGLStar_normal (hF : IsOddPrimePower (Nat.card F)) :
   rintro x ⟨hx2, hx⟩ g
   have hright : (g * x * g⁻¹).right = x.right := by
     simp only [SemidirectProduct.mul_right, SemidirectProduct.inv_right]
-    rw [ringEquiv_mul_comm g.right x.right, mul_inv_cancel_right]
+    rw [LocalAnalysis.GLTheoremA.commute_ringEquiv g.right x.right, mul_inv_cancel_right]
   refine ⟨by rw [hright]; exact hx2, ?_⟩
   rw [hright, left_mem_range_toPGL_iff hF, map_mul, map_mul, map_inv, mul_inv_cancel_comm,
     ← left_mem_range_toPGL_iff hF]
@@ -215,7 +208,7 @@ theorem commutator_mem_pGammaL2PSLRange (hF : IsOddPrimePower (Nat.card F))
   refine ⟨?_, ?_⟩
   · rw [pGammaL2PGLRange, SemidirectProduct.range_inl_eq_ker_rightHom, MonoidHom.mem_ker,
       map_mul, map_mul, map_mul, map_inv, map_inv, SemidirectProduct.rightHom_eq_right,
-      ringEquiv_mul_comm x.right y.right]
+      LocalAnalysis.GLTheoremA.commute_ringEquiv x.right y.right]
     group
   · rw [map_mul, map_mul, map_mul, map_inv, map_inv,
       mul_comm (pGammaL2DetClass F hF x) (pGammaL2DetClass F hF y)]

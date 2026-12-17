@@ -118,8 +118,8 @@ theorem isElemAbelian_barImage {X : Subgroup G} (hX : IsPGroup 2 X) (hXM : X ≤
     Open.IsElemAbelian 2 (barImage M X) ∧ Nat.card (barImage M X) = Nat.card X := by
   refine ⟨?_, (Nat.card_congr (mulEquivBarImage M hX hXM).toEquiv).symm⟩
   rw [barImage_eq]
-  apply isElemAbelian_map
-  rw [SU1.isElemAbelian_iff] at hel ⊢
+  apply Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hel ⊢
   exact ⟨fun a ha b hb => Subtype.ext (hel.1 _ ha _ hb),
     fun a ha => Subtype.ext (by rw [Subgroup.coe_pow]; exact hel.2 _ ha)⟩
 
@@ -157,12 +157,12 @@ theorem caseB_false_of_transfer {S : Sylow 2 G} {U M : Subgroup G} (h : Hyp184Co
     have := SU1.le_pRank (p := 2) (by norm_num) hle hEbel
       (by rw [hEbcard, hEcard] : Nat.card (barImage M E) = 2 ^ 3)
     omega
-  obtain ⟨eb, hebE, hebY⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨eb, hebE, hebY⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨m₀, hm₀E, hm₀⟩ := (mem_barImage M).mp hebE
   have hsE : (m₀ : G) ∈ E := hm₀E
   have hsS : (m₀ : G) ∈ (S : Subgroup G) := hES hsE
   have hs2 : (m₀ : G) * (m₀ : G) = 1 := by
-    rw [← pow_two]; exact (SU1.isElemAbelian_iff.mp hEel).2 _ hsE
+    rw [← pow_two]; exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).2 _ hsE
   have hYnorm : Y.Normal := hYn
   let Qg : Subgroup G := (S : Subgroup G) ⊓ (Y.comap (proj M)).map M.subtype
   have hQmem : ∀ t : ↥M, (t : G) ∈ Qg ↔ (t : G) ∈ (S : Subgroup G) ∧ proj M t ∈ Y := by
@@ -196,7 +196,7 @@ theorem caseB_false_of_transfer {S : Sylow 2 G} {U M : Subgroup G} (h : Hyp184Co
     have hyE : g * y * g⁻¹ ∈ E := by simpa using hy
     have hcs : g * y * g⁻¹ ∈ (S : Subgroup G) ⊓ centralizer ({(m₀ : G)} : Set G) :=
       Subgroup.mem_inf.mpr ⟨hES hyE, Subgroup.mem_centralizer_singleton_iff.mpr
-        ((SU1.isElemAbelian_iff.mp hEel).1 _ hyE _ hsE)⟩
+        ((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1 _ hyE _ hsE)⟩
     have := (Subgroup.mem_inf.mp (hgc _ hcs)).1
     rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
   have hE'M : conjSub g⁻¹ E ≤ M := hE'S.trans hSM
@@ -222,7 +222,7 @@ theorem caseB_false_of_transfer {S : Sylow 2 G} {U M : Subgroup G} (h : Hyp184Co
     intro e he
     rw [Subgroup.mem_centralizer_iff]
     intro f hf
-    exact (SU1.isElemAbelian_iff.mp hEel).1 f hf e he
+    exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel).1 f hf e he
   have hnM : (m : G)⁻¹ * (c : G) * g⁻¹ ∈ M :=
     h.gamma_le (normalizer_le_gammaElem hES hEel hE2 hE3 hnN)
   have hgM : g ∈ M := by
@@ -251,7 +251,7 @@ theorem caseB_false (hKI2 : K.KI2) {S : Sylow 2 G} {U : Subgroup G} (h : Hyp184 
     False := by
   have hGH : SU0.GHGroup (Mbar M) :=
     SU0.GHGroup.of_kgh_quotient h.kgh h.maximal.1 (pPrimeCore 2 ↥M)
-  have hO : pPrimeCore 2 (Mbar M) = ⊥ := GLS.pPrimeCore_quotient_eq_bot (↥M)
+  have hO : pPrimeCore 2 (Mbar M) = ⊥ := pPrimeCore_quotient_pPrimeCore (↥M)
   obtain ⟨hYrank, ⟨hYn, hYcyc⟩, hE8⟩ :=
     hKI2 (Mbar M) hGH hO p f hp hp2 hL xb hxb2 hPGL
   exact caseB_false_of_transfer h.toHyp184Core hxb2 hYrank hYn hYcyc hE8

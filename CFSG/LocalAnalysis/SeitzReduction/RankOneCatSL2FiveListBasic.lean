@@ -19,17 +19,12 @@ open CFSG.ComponentClassification.CatLeaf (GLS3OddLieAutComponentsInput)
 
 namespace FiveList
 
-theorem lieModel_centerQuotient_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel (A ⧸ center A) t n p f) :
-    LieModel (B ⧸ center B) t n p f :=
-  LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) h
-
 theorem lieModel_centerQuotient_of_simple {L Y : Type} [Group L] [Group Y] [IsSimpleGroup Y]
     (hnab : ∃ a b : Y, a * b ≠ b * a) (E : L ≃* Y) {t : StatedLieTag} {n p e : ℕ}
     (hY : LieModel Y t n p e) : LieModel (L ⧸ center L) t n p e := by
-  have hZ : center Y = ⊥ := ComponentClassification.ExcSelector.center_eq_bot_of_isSimpleGroup' hnab
-  refine lieModel_centerQuotient_of_mulEquiv E.symm ?_
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  have hZ : center Y = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  refine LinearPilot.lieModel_quotient_center_congr E.symm ?_
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hY
 
 end FiveList
@@ -38,7 +33,7 @@ theorem FiveA5Group.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : FiveA5Group X) : FiveA5Group Y := by
   obtain ⟨⟨D, hD, hDm⟩, h2⟩ := h
   refine ⟨⟨D.map e.toMonoidHom, LocalCores.isComponent_map_mulEquiv e hD,
-    FiveList.lieModel_centerQuotient_of_mulEquiv
+    LinearPilot.lieModel_quotient_center_congr
       (D.equivMapOfInjective e.toMonoidHom e.injective) hDm⟩, fun Q hQ => ?_⟩
   have h1 := h2 (Q.map e.symm.toMonoidHom) (hQ.map _)
   rwa [Subgroup.card_map_of_injective e.symm.injective] at h1
@@ -74,7 +69,7 @@ theorem eq_five_of_lieModel_PSL_two_two
     {X : Type} [Group X] (hX : LieModel X .PSL 2 2 2) {t : StatedLieTag} {n p g : ℕ}
     (hp2 : p ≠ 2) (hadm : StatedLieAdmissible t n p g) (h : LieModel X t n p g) :
     t = .PSL ∧ n = 2 ∧ p ^ g = 5 := by
-  have hadm2 := CrossChar.statedLieAdmissible_of_lieModel hX
+  have hadm2 := LieModel.admissible hX
   have hT : t ≠ .Tits := by
     rintro rfl
     exact hp2 hadm.2.2.2.1

@@ -28,12 +28,6 @@ private theorem ffConjMono (hQ : Q.Nondegenerate) (fr : NFrame Q (Fin 6) 1)
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_omegaToProj]
   rw [← map_mul, ← map_inv, ← map_mul, ffMono_conj_signChange fr σ K J]
 
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ff_toProj_signChange_compl (fr : NFrame Q (Fin 6) 1) (J : Finset (Fin 6)) :
-    toProj Q (fr.signChange Jᶜ) = toProj Q (fr.signChange J) := by
-  rw [show Jᶜ = symmDiff Finset.univ J by ext i; simp [Finset.mem_symmDiff],
-    ← fr.signChange_mul, ← fr.piOrth_eq_signChange_univ, map_mul, toProj_piOrth, one_mul]
-
 private theorem ff_map_eq_or_compl_of_omega_eq (hQ : Q.Nondegenerate)
     (fr : NFrame Q (Fin 6) 1) (σ : Equiv.Perm (Fin 6)) {J : Finset (Fin 6)}
     (hJω : fr.signChange J ∈ omegaGroup hQ)

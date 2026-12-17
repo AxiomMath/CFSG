@@ -44,7 +44,7 @@ theorem rank2Pkg_exists_psl3 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 2 �
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   exact Rank2Pkg.exists_of_equiv (e.trans (statedSLEquivProjectiveSL 3 K))
     (rank2Pkg_proj3 hcard hn) hU₀ hU
 
@@ -64,7 +64,7 @@ theorem rank2Pkg_exists_sp4 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hn : 2 �
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   exact Rank2Pkg.exists_of_equiv e (rank2Pkg_sp4 hcard hn) hU₀ hU
 
 theorem rank2Pkg_exists_g2

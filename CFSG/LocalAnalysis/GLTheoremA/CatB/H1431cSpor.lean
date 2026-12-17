@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIII
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I66At
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.L3AutGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMTypeB2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -137,7 +142,7 @@ theorem typeHyp2_alt9
     | alternating n hn =>
       simp only [isAltN] at hi
       subst hi
-      rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hn e]
+      rw [card_alternating_of_iso hn e]
       decide
     | _ => exact hi.elim
   aut T _ _ h := by
@@ -146,7 +151,7 @@ theorem typeHyp2_alt9
     | alternating n hn =>
       simp only [isAltN] at hi
       subst hi
-      have ho := CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.card_outer_of_equiv e
+      have ho := StandardType.ggCard_outer_congr e
       have h9 : ¬ 9 ∣ Nat.card (Outer T) := by
         rw [ho]
         exact CFSG.AGLEmbedding.not_nine_dvd_card_outer_alt hn
@@ -194,7 +199,7 @@ theorem typeHyp2_sp4eight
   aut T _ _ h := by
     have h6 := CFSG.LocalAnalysis.GLTheoremA.CatB.I1015PSp4Out.card_outer_sp4eight_le h
     have hpos : 0 < Nat.card (Outer T) := by
-      have : Finite (MulAut T) := CFSG.HardMathSupport.Dickson.Sec6.BM2.finite_mulAut T
+      have : Finite (MulAut T) := quotFiniteMulAut T
       have : Finite (Outer T) :=
         Finite.of_surjective _ (QuotientGroup.mk'_surjective _ : Function.Surjective
           (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner T)))
@@ -222,12 +227,12 @@ theorem typeHyp2_j3
     obtain ⟨i, hi, ⟨e⟩⟩ := h
     simp only [S8.sporIs] at hi
     subst hi
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .J3
+    obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .J3
     have ho : Nat.card (Outer T) = Nat.card (Outer NativeSporadic.J3) :=
-      CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.card_outer_of_equiv (e.trans b.symm)
+      StandardType.ggCard_outer_congr (e.trans b.symm)
     have h2 : Nat.card (Outer T) ≤ 2 := ho ▸ CFSG.RankThree.PartTwo.Sec4.card_outer_J3
     have hpos : 0 < Nat.card (Outer T) := by
-      have : Finite (MulAut T) := CFSG.HardMathSupport.Dickson.Sec6.BM2.finite_mulAut T
+      have : Finite (MulAut T) := quotFiniteMulAut T
       have : Finite (Outer T) :=
         Finite.of_surjective _ (QuotientGroup.mk'_surjective _ : Function.Surjective
           (QuotientGroup.mk' (CFSG.ComponentClassification.OuterAutomorphisms.inner T)))
@@ -299,7 +304,7 @@ theorem typeRow2_M
   obtain ⟨-, hs, hfin⟩ := CFSG.Monster.Generated.generated_rational_group_finite_simple
   obtain ⟨b⟩ := CFSG.Blueprint.NativeSporadic.MonsterModel.iso_gmat_tauCeti
   have hnc : ∃ a c : CFSG.Monster.Generated.Gmat, a * c ≠ c * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by
       rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, CFSG.Open.monsterOrder]
       norm_num)
   exact @typeRow_of_model P .M CFSG.Monster.Generated.Gmat _ hfin hs
@@ -313,7 +318,7 @@ theorem cardRow_1430
     CardRow n s := by
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   rcases hn with rfl | rfl | rfl | rfl | rfl <;> cases s <;>
     first
     | exact absurd rfl hHN
@@ -366,7 +371,7 @@ theorem not_rkY_co1
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds
     inferInstance .Co1 e
   have hZ3 : IsPGroup 3 (Subgroup.center Y) :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
       Nat.prime_three hcore
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.1 hZ3
@@ -418,7 +423,7 @@ theorem i1431SporS_holds
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
   obtain ⟨eP⟩ := CFSG.LocalAnalysis.GLTheoremA.psimple_equiv_of_central_surj hq ψ hψs hψk
-  have hT' : catalogIs (PSimple 3 J') S8.L84.isType1430 := catalogIs_of_mulEquiv eP.symm hJT.1
+  have hT' : catalogIs (PSimple 3 J') S8.L84.isType1430 := MovingAround.Lemma1315b.catalogIs_of_equiv eP.symm hJT.1
   have hβ3 : inducedAut ξ ^ 3 = 1 := by
     rw [show inducedAut ξ = CFSG.HardMathSupport.Timmesfeld.Coordinator.autCenterQuot Y ξ from rfl,
       ← map_pow, hξ3, map_one]

@@ -13,7 +13,6 @@ public import CFSG.LieType.Universal.Spin.Generation.Eichler
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Basic
 public import CFSG.RankThree.PartOne.CTP.PhanBridge
 public import CFSG.Sporadic.ThSchreier.GlobalData
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LieType.SeitzGeneration.OuterSpPair
 public import CFSG.LieType.SeitzGeneration.RootPairOrthBlock
@@ -41,6 +40,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S11d.PSLDescent
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -192,7 +193,7 @@ theorem exists_conj_rLong_range_eq_stdNode {m : ℕ} (hm : 3 ≤ m) (ho : Odd (m
   have hle : (rLong (m + 1) b c hk).range.map (MulAut.conj v).toMonoidHom ≤
       (((stdFamilyΩ E m hm hK hq).map (omegaEquivSpinMinus E ho hn hirr).toMonoidHom).ι
         (Fin.castSucc ⟨0, by omega⟩)).range := by
-    rw [MonoidHom.range_eq_map, ← closure_sl2Upper_sl2Lower_eq_top (k := F₀), MonoidHom.map_closure,
+    rw [MonoidHom.range_eq_map, ← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top (k := F₀), MonoidHom.map_closure,
       MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨g, hg, rfl⟩, rfl⟩
     rcases hg with ⟨x, rfl⟩ | ⟨x, rfl⟩

@@ -70,7 +70,7 @@ theorem isComponentOf_codeComponent_of_occurs_F4 (hS : NegLangTwo S)
     CFSG.Assembly.IsComponentOf (codeComponent S d.γ c)
       (S.Γ ⊓ Subgroup.centralizer (A : Set (ModGL Tag.F4 L))) := by
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨a, ha, hT, hap⟩ := exists_excFamily d hA
   by_cases h1 : ∃ u, rootDiagUnit Tag.F4 (a u) ≠ 1
   · obtain ⟨j, hj⟩ := exists_kernelComponent_of_occurs d hA ha hc
@@ -117,7 +117,7 @@ theorem exists_code_of_isComponentOf_F4 (hS : NegLangTwo S)
     ∃ c : Finset (ExcRaw.Root 0), ExcRaw.admissible 0 c ∧
       ExcRaw.occurs 0 (ggLinImage (p := 3) d.coord A) c ∧ X = codeComponent S d.γ c := by
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨a, ha, hT, hap⟩ := exists_excFamily d hA
   by_cases h1 : ∃ u, rootDiagUnit Tag.F4 (a u) ≠ 1
   · have hX' : CFSG.Open.IsComponentOf X
@@ -168,7 +168,7 @@ theorem ggHasLabel_codeComponent_F4 (hS : NegLangTwo S)
     GGHasLabel (ExcRaw.label 0 c)
       (↥(codeComponent S d.γ c) ⧸ Subgroup.center ↥(codeComponent S d.γ c)) := by
   have hchar : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (hS.1.trans (pow_one 2).symm)
+    LangRat.orbitTwo_charP_two S (f := 1) (hS.1.trans (pow_one 2).symm)
   obtain ⟨a, ha, hT, hap⟩ := exists_excFamily d hA
   by_cases h1 : ∃ u, rootDiagUnit Tag.F4 (a u) ≠ 1
   · obtain ⟨j, hj⟩ := exists_kernelComponent_of_occurs d hA ha hc

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCaseAPropB
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCaseB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -38,28 +41,6 @@ theorem five_le_of_isPerfect_sl {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) 
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 3 1)) := hq
   exact not_isPerfect_sl2Three (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
 
-theorem isQuasisimple_sl_two {F : Type*} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have hperf := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4
-  have hsimple := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator (Matrix.SpecialLinearGroup (Fin 2) F) ≤
-      center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (center _)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (center _)) x), mul_inv_cancel_right, mul_inv_cancel]
-  rw [hperf.commutator_eq_top] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Matrix.SpecialLinearGroup (Fin 2) F ⧸
-    center (Matrix.SpecialLinearGroup (Fin 2) F))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (mem_top _)))
-
 theorem pPrimeCore_eq_bot_of_mulEquiv_sl {T : Type*} [Group T] [Finite T] {p n : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ n) (e : T ≃* SL(2, GaloisField p n)) :
     pPrimeCore 2 T = ⊥ := by
@@ -76,12 +57,12 @@ theorem pPrimeCore_eq_bot_of_mulEquiv_sl {T : Type*} [Group T] [Finite T] {p n :
   have hZ : Nat.card (center T) = 2 := by
     have h1 : Nat.card ((center T).map e.toMonoidHom) = Nat.card (center T) :=
       card_map_of_injective (by exact e.injective)
-    rw [map_center_mulEquiv e] at h1
+    rw [center_map_mulEquiv e] at h1
     rw [← h1]
     exact ABGLocalTools.card_center_sl2 hF
   have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 T)) := pPrimeCore_coprime_card
   have : (pPrimeCore 2 T).Normal := pPrimeCore_normal
-  rcases Quasisimple.normal_le_center_or_eq_top ⟨hq.1.commutator_eq_top, hq.2.1⟩
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple ⟨hq.1.commutator_eq_top, hq.2.1⟩
       (pPrimeCore 2 T) with hle | htop
   · have hd : Nat.card (pPrimeCore 2 T) ∣ 2 := by
       have h1 := card_dvd_of_le hle
@@ -108,7 +89,7 @@ theorem exists_central_involution {Q : Type*} [Group Q] {S : Subgroup Q} {p n : 
   have hcard : Nat.card (center S) = 2 := by
     have h1 : Nat.card ((center S).map e.toMonoidHom) = Nat.card (center S) :=
       card_map_of_injective (by exact e.injective)
-    rw [map_center_mulEquiv e] at h1
+    rw [center_map_mulEquiv e] at h1
     rw [← h1]
     exact ABGLocalTools.card_center_sl2 hF
   obtain ⟨z₀, hz₀, hz₀all⟩ := exists_involution_of_card_eq_two hcard
@@ -167,8 +148,8 @@ theorem eq_of_mem_sup_zpowers {G : Type*} [Group G] {u c : G} (hu : u ^ 2 = 1)
       rwa [h2] at hh
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hle] at hx
   obtain ⟨y, hy, w, hw, rfl⟩ := hx
-  rcases eq_one_or_eq_of_mem_zpowers hu hy with rfl | rfl <;>
-    rcases eq_one_or_eq_of_mem_zpowers hc hw with rfl | rfl <;> simp
+  rcases mem_zpowers_of_sq hu hy with rfl | rfl <;>
+    rcases mem_zpowers_of_sq hc hw with rfl | rfl <;> simp
 
 theorem mem_triple_of_klein {G : Type*} [Group G] {u c z₁ z₂ : G} (hc : c ^ 2 = 1)
     (huc : u * c = c * u) (h₁ : z₁ = 1 ∨ z₁ = u ∨ z₁ = c ∨ z₁ = u * c)
@@ -260,20 +241,11 @@ theorem sq_eq_one_of_mem_triple {δ γ w : X} (hδ : δ * δ = 1) (hγ : γ * γ
       _ = (δ * δ) * (γ * γ) := by group
       _ = 1 := by rw [hδ, hγ, one_mul]
 
-theorem mem_normalizer_of_forall_conj {N : Subgroup X} {g : X}
-    (h : ∀ x ∈ N, g * x * g⁻¹ ∈ N) : g ∈ normalizer (N : Set X) := by
-  have hle : N.map (MulAut.conj g).toMonoidHom ≤ N := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card (N.map (MulAut.conj g).toMonoidHom) = Nat.card N :=
-    card_map_of_injective (by exact (MulAut.conj g).injective)
-  exact mem_normalizer_iff_map_conj_eq.mpr (eq_of_le_of_card_ge hle hcard.ge)
-
 omit [Finite X] in
 theorem conjugate_le_of_le_of_mem {E K : Subgroup X} {g : X} (hE : E ≤ K) (hg : g ∈ K) :
     conjugate E g ≤ K := by
   intro x hx
-  rw [UnbalancedLayer.mem_conjugate_iff] at hx
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h := mul_mem (mul_mem (inv_mem hg) (hE hx)) hg
   rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
 
@@ -398,7 +370,7 @@ theorem exists_isPComponent_of_autFixed {M : Subgroup X} {b : X}
       rw [hfv] at h2
       exact h2
   · intro g hgM hgb hgT
-    apply mem_normalizer_of_forall_conj
+    apply mem_normalizer_of_forall_conj_mem
     have hle : closure s ≤ ((closure s).map (M ⊓ centralizer ({b} : Set X)).subtype).comap
         ((MulAut.conj g).toMonoidHom.comp (M ⊓ centralizer ({b} : Set X)).subtype) := by
       rw [closure_le]
@@ -539,7 +511,7 @@ theorem lift_component {a γ δ : X} {M E : Subgroup X} (ha : orderOf a = 2)
       (∀ x ∈ quotImage M N, oddQuotAction M ⟨g, hgM⟩ x ∈ quotImage M N) →
         g ∈ normalizer (P : Set X) := by
     intro g hgM hg
-    apply mem_normalizer_of_forall_conj
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     obtain ⟨m, hm, rfl⟩ := hx
     have hgm : g * (m : X) * g⁻¹ ∈ M := (mem_normalizer_iff.mp hgM _).mp m.2
@@ -576,7 +548,7 @@ theorem lift_component {a γ δ : X} {M E : Subgroup X} (ha : orderOf a = 2)
     obtain ⟨y, -, rfl⟩ := hFa hx
     exact mem_centralizer_singleton_iff.mp y.2
   have haE : a ∈ normalizer ((F ⊓ centralizer ({δ} : Set X) : Subgroup X) : Set X) := by
-    apply mem_normalizer_of_forall_conj
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     rwa [show a * x * a⁻¹ = x by rw [← hFC x (mem_inf.mp hx).1]; group]
   have hE'odd : Odd (Nat.card (F ⊓ centralizer ({δ} : Set X) : Subgroup X)) :=
@@ -596,7 +568,7 @@ theorem lift_component {a γ δ : X} {M E : Subgroup X} (ha : orderOf a = 2)
       exact one_mem _
     have hEntP : ∃ e ∈ F, ∃ s ∈ P, ⁅s, e⁆ ∉ oddCoreIn P := by
       obtain ⟨e, he, x, hx, hex⟩ := hent
-      refine ⟨e, mem_sup_left he, ?_⟩
+      refine ⟨e, Subgroup.mem_sup_left he, ?_⟩
       by_contra hall
       push Not at hall
       exact hex (forall_fixed_of_trivial hPM (hEM he) (hEP he) hOP hall x (hPq ▸ hx))

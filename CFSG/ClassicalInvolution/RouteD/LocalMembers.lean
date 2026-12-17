@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.ConsistencyA
 public import CFSG.ClassicalInvolution.Models.Transfer.Linear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -135,17 +138,6 @@ section Members
 
 variable {G : Type} [Group G]
 
-theorem card_map_of_inf_ker_eq_bot {Y Z : Type*} [Group Y] [Group Z] (φ : Y →* Z)
-    (A : Subgroup Y) (h : A ⊓ φ.ker = ⊥) : Nat.card (A.map φ) = Nat.card A := by
-  have hinj : Function.Injective (φ.comp A.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    have : (x : Y) ∈ A ⊓ φ.ker := ⟨x.2, hx⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact Subtype.ext this
-  have h1 : Nat.card (φ.comp A.subtype).range = Nat.card A := Nat.card_range_of_injective hinj
-  rwa [MonoidHom.range_comp, Subgroup.range_subtype] at h1
-
 theorem card_locImg [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f Ω) (hex : ExactMembers Ω)
     {x : G} {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {x}) :
     Nat.card (locImg Ω x L) = Nat.card SL(2, GaloisField p f) := by
@@ -159,38 +151,11 @@ theorem card_locImg [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f Ω) (h
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
   have hinf := inf_oddCore_eq_bot hO
   unfold locImg
-  rw [card_map_of_inf_ker_eq_bot _ _ (by rwa [QuotientGroup.ker_mk'])]
+  rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ _ (by rwa [QuotientGroup.ker_mk'])]
   rw [Nat.card_congr e.toEquiv]
   obtain ⟨e'⟩ := hz.nonempty_equiv_sl2 (hex L hL.1)
   exact Nat.card_congr e'.toEquiv
 
-
-theorem mem_center_of_comm_mem_center {S : Type*} [Group S] [Group.IsPerfect S] {r : S}
-    (h : ∀ s : S, ⁅r, s⁆ ∈ Subgroup.center S) : r ∈ Subgroup.center S := by
-  let φ : S →* Subgroup.center S :=
-    { toFun := fun s => ⟨⁅r, s⁆, h s⟩
-      map_one' := by apply Subtype.ext; simp
-      map_mul' := fun s t => by
-        apply Subtype.ext
-        have hs := Subgroup.mem_center_iff.mp (h t) s
-        simp only [Subgroup.coe_mul, commutatorElement_def]
-        calc r * (s * t) * r⁻¹ * (s * t)⁻¹
-            = (r * s * r⁻¹ * s⁻¹) * (s * (r * t * r⁻¹ * t⁻¹) * s⁻¹) := by group
-          _ = (r * s * r⁻¹ * s⁻¹) * (r * t * r⁻¹ * t⁻¹) := by
-            congr 1
-            have hs' : s * (r * t * r⁻¹ * t⁻¹) = (r * t * r⁻¹ * t⁻¹) * s := by
-              simpa [commutatorElement_def] using hs
-            calc s * (r * t * r⁻¹ * t⁻¹) * s⁻¹ = ((r * t * r⁻¹ * t⁻¹) * s) * s⁻¹ := by
-                  rw [hs']
-              _ = r * t * r⁻¹ * t⁻¹ := by group }
-  have hker : commutator S ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Subgroup.mem_center_iff]
-  intro s
-  have : s ∈ commutator S := by rw [Group.IsPerfect.commutator_eq_top]; trivial
-  have h1 : φ s = 1 := hker this
-  have h2 : ⁅r, s⁆ = 1 := congrArg Subtype.val h1
-  rw [commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h2
-  exact h2.symm
 
 theorem locImg_self_le_Q₀ [Finite G] {m : ℕ} (hm : 2 ≤ m) (hodd : Odd (Nat.card (GaloisField p f)))
     {Ω : Set (Subgroup G)} {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsClassicalMember p f K z)
@@ -219,7 +184,7 @@ theorem locImg_self_le_Q₀ [Finite G] {m : ℕ} (hm : 2 ≤ m) (hodd : Odd (Nat
     have hrc : r ∈ Subgroup.center SL(m + 1, GaloisField p f) := by
       have := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le
         (K := GaloisField p f) (n := m + 1) (by omega)
-      refine mem_center_of_comm_mem_center fun s => d.ker_le ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← hcentral (d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨i, hi⟩ := hR

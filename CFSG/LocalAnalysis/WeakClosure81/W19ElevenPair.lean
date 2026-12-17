@@ -14,12 +14,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem conjSubgroup_sup_aux (A B : Subgroup G) (t : G) :
-    conjSubgroup (A ⊔ B) t = conjSubgroup A t ⊔ conjSubgroup B t := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
 theorem pairSub_conjSubgroup_conj (A : Subgroup G) (k t : G) :
     pairSub (conjSubgroup A t) (t⁻¹ * k * t) = conjSubgroup (pairSub A k) t := by
   unfold pairSub
@@ -28,7 +22,7 @@ theorem pairSub_conjSubgroup_conj (A : Subgroup G) (k t : G) :
     rw [conjSubgroup_conjSubgroup, conjSubgroup_conjSubgroup]
     congr 1
     group
-  rw [h1, conjSubgroup_sup_aux]
+  rw [h1, nineThree_conj_sup]
 
 namespace Conf196
 

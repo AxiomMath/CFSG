@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRSmallMixed
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionGraphAlt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -175,7 +177,7 @@ theorem proj_transvection_mem_autFixSubgroup_blockSwap {r : ℕ} (hr : n = 2 * r
     rw [Units.val_mul, hC, UnitaryHigher.blockSwapJ_mul_self hrr, Units.val_one])
   have hCinv : C⁻¹ = C := inv_eq_of_mul_eq_one_right hCC
   have htt : SpecialLinearGroup.transvection h0r c * SpecialLinearGroup.transvection h0r c = 1 :=
-    InvPlacement.transvection_mul_self h0r c
+    StandardType.HypSixTypeA.transvection_mul_self h0r c
   have htinv : (SpecialLinearGroup.transvection h0r c)⁻¹ = SpecialLinearGroup.transvection h0r c :=
     inv_eq_of_mul_eq_one_right htt
   rw [mem_autFixSubgroup, MulAut.mul_apply, dualAut_proj, conjAut_proj]
@@ -287,8 +289,8 @@ theorem proj_conj_transvection_mem_autFixSubgroup_dualAut {i j : Fin n} (hij : i
       autFixSubgroup (dualAut n K) := by
   set h := SpecialLinearGroup.transvection hij (1 : K) with hh
   set t := SpecialLinearGroup.transvection hij.symm c with ht
-  have hhinv : h⁻¹ = h := inv_eq_of_mul_eq_one_right (InvPlacement.transvection_mul_self hij 1)
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (InvPlacement.transvection_mul_self _ c)
+  have hhinv : h⁻¹ = h := inv_eq_of_mul_eq_one_right (StandardType.HypSixTypeA.transvection_mul_self hij 1)
+  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right (StandardType.HypSixTypeA.transvection_mul_self _ c)
   rw [← map_inv, ← map_mul, ← map_mul, mem_autFixSubgroup, dualAut_proj]
   congr 1
   have hginv : (h * t * h⁻¹)⁻¹ = h * t * h⁻¹ := by

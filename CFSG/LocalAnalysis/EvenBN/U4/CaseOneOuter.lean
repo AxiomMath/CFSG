@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Layers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -15,42 +20,14 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
 
-theorem mem_normalizer_iff_map_conj_eq {X : Subgroup G} {g : G} :
-    g ∈ normalizer (X : Set G) ↔ X.map (MulAut.conj g).toMonoidHom = X := by
-  rw [mem_normalizer_iff_conj_image_eq, ← SetLike.coe_set_eq (p := X.map _), Subgroup.coe_map]
-  rfl
-
 theorem map_conj_zpowers_of_commute {g t : G} (hgt : g * t = t * g) :
     (zpowers t).map (MulAut.conj g).toMonoidHom = zpowers t := by
   rw [MonoidHom.map_zpowers, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgt,
     mul_inv_cancel_right]
 
-theorem map_symm_map_mulEquiv (X : Subgroup G) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  ext x
-  simp
-
-theorem map_mulEquiv_inf (X Y : Subgroup G) :
-    (X ⊓ Y).map e.toMonoidHom = X.map e.toMonoidHom ⊓ Y.map e.toMonoidHom :=
-  Subgroup.map_inf _ _ _ e.injective
-
-theorem map_mulEquiv_centralizer (S : Subgroup G) :
-    (centralizer (S : Set G)).map e.toMonoidHom =
-      centralizer ((S.map e.toMonoidHom : Subgroup G') : Set G') := by
-  ext x
-  rw [Subgroup.mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro hx _ ⟨s, hs, rfl⟩
-    have := congrArg e (hx s hs)
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-  · intro hx s hs
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx (e s) ⟨s, hs, rfl⟩
-
 theorem map_mulEquiv_centerIn (H : Subgroup G) :
     (CFSG.centerIn H).map e.toMonoidHom = CFSG.centerIn (H.map e.toMonoidHom) := by
-  rw [CFSG.centerIn, CFSG.centerIn, map_mulEquiv_inf, map_mulEquiv_centralizer]
+  rw [CFSG.centerIn, CFSG.centerIn, map_equiv_inf, map_centralizer_of_equiv]
 
 theorem map_mulEquiv_oTwo_le (X : Subgroup G) :
     (oTwo X).map e.toMonoidHom ≤ oTwo (X.map e.toMonoidHom) := by
@@ -301,7 +278,7 @@ theorem mem_normalizer_miyamotoPull_of_act_eq_bar {M : Subgroup (GL (Fin 4) K)}
 theorem map_conj_miyamotoPull_of_act_eq_bar {M : Subgroup (GL (Fin 4) K)}
     (hM : ∀ g ∈ M, glAut (miyamotoBarEquiv h) g ∈ M) :
     (miyamotoPull h L η M).map (MulAut.conj u).toMonoidHom = miyamotoPull h L η M :=
-  mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_miyamotoPull_of_act_eq_bar hu hact hM)
+  mem_normalizer_iff_map.1 (mem_normalizer_miyamotoPull_of_act_eq_bar hu hact hM)
 
 theorem mul_miyamotoR1G_of_act_eq_bar : u * miyamotoR1G h L η = miyamotoR1G h L η * u :=
   (commute_symm_iff_of_act_eq_bar hu hact _).2 (miyamotoR1_mem_Cu h)
@@ -355,32 +332,32 @@ variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {G : Type} 
 include hact hut
 
 theorem mem_normalizer_B1_of_act_eq_bar : u ∈ normalizer (miyamotoB1 h L η t : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoB1, Subgroup.map_sup,
+  rw [mem_normalizer_iff_map, miyamotoB1, Subgroup.map_sup,
     map_conj_zpowers_of_commute hut,
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoUnipotent h _ true false)]
 
 theorem mem_normalizer_D1_of_act_eq_bar : u ∈ normalizer (miyamotoD1 h L η t : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoD1, map_mulEquiv_pCoreIn,
+  rw [mem_normalizer_iff_map, miyamotoD1, map_mulEquiv_pCoreIn,
     Subgroup.map_equiv_normalizer_eq,
-    mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_B1_of_act_eq_bar hu hact hut)]
+    mem_normalizer_iff_map.1 (mem_normalizer_B1_of_act_eq_bar hu hact hut)]
 
 theorem mem_normalizer_F1G_of_act_eq_bar : u ∈ normalizer (miyamotoF1G h L η t : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoF1G, Subgroup.map_sup, Subgroup.map_commutator,
+  rw [mem_normalizer_iff_map, miyamotoF1G, Subgroup.map_sup, Subgroup.map_commutator,
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoI1 h _),
-    mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_D1_of_act_eq_bar hu hact hut),
+    mem_normalizer_iff_map.1 (mem_normalizer_D1_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoUnipotent h _ true false)]
 
 theorem mem_normalizer_H1G_of_act_eq_bar : u ∈ normalizer (miyamotoH1G h L η t : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoH1G, map_mulEquiv_inf,
-    Subgroup.map_equiv_normalizer_eq, map_mulEquiv_centralizer,
-    mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
+  rw [mem_normalizer_iff_map, miyamotoH1G, map_equiv_inf,
+    Subgroup.map_equiv_normalizer_eq, map_centralizer_of_equiv,
+    mem_normalizer_iff_map.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoI1 h _)]
 
 theorem mem_normalizer_M1G_of_act_eq_bar : u ∈ normalizer (miyamotoM1G h L η t : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoM1G]
+  rw [mem_normalizer_iff_map, miyamotoM1G]
   exact map_mulEquiv_normalClosure_subgroupOf _
     (map_conj_miyamotoPull_of_act_eq_bar hu hact fun g hg => glAut_mem_miyamotoN1 h _ hg)
-    (mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_H1G_of_act_eq_bar hu hact hut))
+    (mem_normalizer_iff_map.1 (mem_normalizer_H1G_of_act_eq_bar hu hact hut))
 
 end Local
 
@@ -419,49 +396,49 @@ include hact hut
 
 theorem mem_normalizer_Q_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, hS.Q_eq, Subgroup.map_sup,
+  rw [mem_normalizer_iff_map, hS.Q_eq, Subgroup.map_sup,
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoUnipotent h _ false false),
     map_conj_zpowers_of_commute hut]
 
 theorem mem_normalizer_M0_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (miyamotoM0 Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoM0, map_mulEquiv_pCoreIn,
+  rw [mem_normalizer_iff_map, miyamotoM0, map_mulEquiv_pCoreIn,
     Subgroup.map_equiv_normalizer_eq, map_mulEquiv_centerIn,
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_Q_of_act_eq_bar hu hact hut)]
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_Q_of_act_eq_bar hu hact hut)]
 
 theorem mem_normalizer_S_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (miyamotoS h L η t Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoS, map_mulEquiv_oTwo,
+  rw [mem_normalizer_iff_map, miyamotoS, map_mulEquiv_oTwo,
     Subgroup.map_equiv_normalizer_eq, Subgroup.map_sup,
-    mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_Q_of_act_eq_bar hu hact hut)]
+    mem_normalizer_iff_map.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_Q_of_act_eq_bar hu hact hut)]
 
 theorem mem_normalizer_RG_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (miyamotoRG h L η t Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoRG, Subgroup.map_sup, Subgroup.map_commutator,
+  rw [mem_normalizer_iff_map, miyamotoRG, Subgroup.map_sup, Subgroup.map_commutator,
     Subgroup.map_sup, map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoI h _),
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_S_of_act_eq_bar hu hact hut),
-    mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_S_of_act_eq_bar hu hact hut),
+    mem_normalizer_iff_map.1 (mem_normalizer_F1G_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoUnipotent h _ false false)]
 
 theorem mem_normalizer_YG_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (miyamotoYG h L η Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoYG, map_mulEquiv_inf, map_mulEquiv_centralizer,
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_M0_of_act_eq_bar hu hact hut),
+  rw [mem_normalizer_iff_map, miyamotoYG, map_equiv_inf, map_centralizer_of_equiv,
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_M0_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoUnipotent h _ false true)]
 
 theorem mem_normalizer_EG_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer (miyamotoEG h L η Q : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, miyamotoEG, Subgroup.map_sup, Subgroup.map_commutator,
+  rw [mem_normalizer_iff_map, miyamotoEG, Subgroup.map_sup, Subgroup.map_commutator,
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoI2 h _),
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_YG_of_act_eq_bar hu hact hut),
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_YG_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoZ h _)]
 
 theorem mem_normalizer_W_of_act_eq_bar (hS : Setting h L η t Q T) :
     u ∈ normalizer ((miyamotoRG h L η t Q ⊓ centralizer (miyamotoI1G h L η : Set G) :
       Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, map_mulEquiv_inf, map_mulEquiv_centralizer,
-    mem_normalizer_iff_map_conj_eq.1 (hS.mem_normalizer_RG_of_act_eq_bar hu hact hut),
+  rw [mem_normalizer_iff_map, map_equiv_inf, map_centralizer_of_equiv,
+    mem_normalizer_iff_map.1 (hS.mem_normalizer_RG_of_act_eq_bar hu hact hut),
     map_conj_miyamotoPull_of_act_eq_bar hu hact (glAut_mem_miyamotoI1 h _)]
 
 end Outer

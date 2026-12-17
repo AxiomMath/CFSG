@@ -16,18 +16,13 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c15t_rk_subgroupOf {Y : Type*} [Group Y] {E L₀ : Subgroup Y} (h : E ≤ L₀) :
-    rk ↥(E.subgroupOf L₀) = rk ↥E := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
 private theorem s16c15t_rk_le_three_of_isSym {Y : Type} [Group Y] {n : ℕ} (hn : n / 2 = 3)
     {L₀ E : Subgroup Y} (hsym : IsSym ↥L₀ n) (hEL : E ≤ L₀)
     (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a ^ 2 = 1) : rk ↥E ≤ 3 := by
   obtain ⟨e⟩ := hsym
   have h := s16c15t_rk_le_of_mulEquiv_perm e (E := E.subgroupOf L₀)
     (fun a ha b hb => Subtype.ext (hc _ ha _ hb)) (fun a ha => Subtype.ext (h2 _ ha))
-  rw [s16c15t_rk_subgroupOf hEL, hn] at h
+  rw [RonanD39.rk_subgroupOf_of_le hEL, hn] at h
   exact h
 
 private theorem s16c15t_rk_le_one_of_index_two {Y : Type*} [Group Y] [Finite Y]
@@ -71,7 +66,7 @@ theorem s16c15t_rk_le_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
   have h2 : Case168_2 D ⊥ V hV L := hS.case168_2
   have hS' := hS
   obtain ⟨hsym, ⟨L₀, hI, hfam⟩, -⟩ := hS
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hsq : ∀ e ∈ E, e * e = 1 := fun e he => by
     have h := hE2.2 e he
     rwa [pow_two] at h
@@ -120,7 +115,7 @@ theorem s16c15t_rk_le_three (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 
       s16c15t_mem_right_of_commute_oddBar D h2 hI (hE he) (hsq e he) (hcomm e he)
     have hZ : ∀ k ∈ kBar D.M ⊥ V hV L, (∀ k' ∈ kBar D.M ⊥ V hV L, k * k' = k' * k) → k = 1 := by
       intro κ hκ hc
-      have h1 := s16c167_center_of_isSym_three hsym ⟨κ, hκ⟩
+      have h1 := s16c2m_center_of_isSym_three hsym ⟨κ, hκ⟩
         (fun y => Subtype.ext (hc y y.2).symm)
       simpa using congrArg Subtype.val h1
     have hLL₀ : lBar ⊥ V hV L ≤ L₀ := by

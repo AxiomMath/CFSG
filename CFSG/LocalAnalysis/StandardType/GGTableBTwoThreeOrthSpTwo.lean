@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSpOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,16 +19,12 @@ section Supp
 
 variable {n : ℕ}
 
-theorem isSupp_mono {S T : Set (Fin n ⊕ Fin n)} (hST : S ⊆ T)
-    {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K} (h : IsSupp S M) : IsSupp T M :=
-  fun r t hrt => h r t fun h' => hrt ⟨hST h'.1, hST h'.2⟩
-
 theorem isSupp_inter_iff {A B : Set (Fin n ⊕ Fin n)}
     {M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K} :
     IsSupp (A ∩ B) M ↔ IsSupp A M ∧ IsSupp B M := by
   constructor
   · intro h
-    exact ⟨isSupp_mono Set.inter_subset_left h, isSupp_mono Set.inter_subset_right h⟩
+    exact ⟨SeitzReduction.SymplecticPilot.isSupp_mono Set.inter_subset_left h, SeitzReduction.SymplecticPilot.isSupp_mono Set.inter_subset_right h⟩
   · rintro ⟨hA, hB⟩ r t hrt
     by_cases h : r ∈ A ∧ t ∈ A
     · exact hB r t fun h' => hrt ⟨⟨h.1, h'.1⟩, ⟨h.2, h'.2⟩⟩
@@ -50,15 +49,13 @@ theorem form_plane (j : Fin n) (α β γ δ : K) :
   have hef := form_single_inl_inr (K := K) j
   have hfe : form (Pi.single (Sum.inr j) (1 : K) : Fin n ⊕ Fin n → K)
       (Pi.single (Sum.inl j) 1) = -1 := by rw [form_antisymm, hef]
-  simp only [form_add_left, form_add_right, form_smul_left, form_smul_right, form_self, hef,
+  simp only [form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_left, form_smul_right, form_self, hef,
     hfe]
   ring
 
 end Supp
 
 section Planes
-
-theorem zero_ne_one_fin : (0 : Fin (k + 2)) ≠ 1 := by simp
 
 theorem parClosed_coords_union : ParClosed (coords (0 : Fin (k + 2)) ∪ coords 1) := by
   rintro a (h | h)
@@ -67,13 +64,13 @@ theorem parClosed_coords_union : ParClosed (coords (0 : Fin (k + 2)) ∪ coords 
 
 theorem nsElt_mem_suppGroup_union {j : Fin (k + 2)} (hj : j = 0 ∨ j = 1) :
     nsElt (K := K) j ∈ suppGroup (coords (0 : Fin (k + 2)) ∪ coords 1) := by
-  refine isSupp_mono ?_ (isSupp_longBlock (K := K) j zThreeSL)
+  refine SeitzReduction.SymplecticPilot.isSupp_mono ?_ (isSupp_longBlock (K := K) j zThreeSL)
   rcases hj with rfl | rfl
   · exact Set.subset_union_left
   · exact Set.subset_union_right
 
 theorem commute_nsElt_zero_one : Commute (nsElt (K := K) (n := k + 2) 0) (nsElt 1) := by
-  have h := nsElt_mem_complSp (K := K) (k := (0 : Fin (k + 2))) (l := 1) zero_ne_one_fin.symm
+  have h := nsElt_mem_complSp (K := K) (k := (0 : Fin (k + 2))) (l := 1) Fin.zero_ne_one.symm
   rw [Commute, SemiconjBy]
   exact Subgroup.mem_centralizer_iff.mp (complSp_le_centralizer_nsTorusSp 0 h) _
     (nsElt_mem_nsTorusSp 0)
@@ -154,15 +151,15 @@ theorem mulVec_nsElt_zero_mul_one_of_supp {j : Fin (k + 2)} (hj : j = 0 ∨ j = 
     mat (k + 2) K (nsElt 0 * nsElt 1) *ᵥ v = mat (k + 2) K (nsElt j) *ᵥ v := by
   rw [map_mul, ← mulVec_mulVec]
   rcases hj with rfl | rfl
-  · rw [mat_nsElt_mulVec_of_eq_zero 1 (hv _ (inl_not_mem_coords zero_ne_one_fin.symm))
-      (hv _ (inr_not_mem_coords zero_ne_one_fin.symm))]
+  · rw [mat_nsElt_mulVec_of_eq_zero 1 (hv _ (inl_not_mem_coords Fin.zero_ne_one.symm))
+      (hv _ (inr_not_mem_coords Fin.zero_ne_one.symm))]
   · rw [mat_nsElt_mulVec_of_eq_zero 0
       (by rw [mulVec_apply_of_isSupp (M := mat (k + 2) K (nsElt 1))
-          (isSupp_longBlock (K := K) 1 zThreeSL) v (inl_not_mem_coords zero_ne_one_fin),
-        hv _ (inl_not_mem_coords zero_ne_one_fin)])
+          (isSupp_longBlock (K := K) 1 zThreeSL) v (inl_not_mem_coords Fin.zero_ne_one),
+        hv _ (inl_not_mem_coords Fin.zero_ne_one)])
       (by rw [mulVec_apply_of_isSupp (M := mat (k + 2) K (nsElt 1))
-          (isSupp_longBlock (K := K) 1 zThreeSL) v (inr_not_mem_coords zero_ne_one_fin),
-        hv _ (inr_not_mem_coords zero_ne_one_fin)])]
+          (isSupp_longBlock (K := K) 1 zThreeSL) v (inr_not_mem_coords Fin.zero_ne_one),
+        hv _ (inr_not_mem_coords Fin.zero_ne_one)])]
 
 theorem single_supp {n : ℕ} {b : Fin n ⊕ Fin n} {j : Fin n} (hb : b ∈ coords j) :
     ∀ r ∉ coords j, (Pi.single b (1 : K) : Fin n ⊕ Fin n → K) r = 0 := fun r hr =>
@@ -246,8 +243,8 @@ theorem mul_nsElt_zero_eq_of_supp {j : Fin (k + 2)} (hj : j = 0 ∨ j = 1)
     have hxu : form x u = 0 := by
       rw [hxdef, hudef, form_mulVec, form_single_right, par_inr,
         single_apply_of_not_mem ht (inl_mem_coords 0), zero_mul]
-    rw [hvd, form_add_right, form_smul_right, form_smul_right] at hxv
-    rw [hud, form_add_right, form_smul_right, form_smul_right] at hxu
+    rw [hvd, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right] at hxv
+    rw [hud, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right] at hxu
     have hX : form x (Pi.single (Sum.inl j) 1) = 0 := by
       linear_combination (α + β) * hxv + β * hxu - form x (Pi.single (Sum.inl j) 1) * hq -
         (β ^ 2 * form x (Pi.single (Sum.inl j) 1) +
@@ -262,8 +259,8 @@ theorem mul_nsElt_zero_eq_of_supp {j : Fin (k + 2)} (hj : j = 0 ∨ j = 1)
 
 theorem quad_eq_zero_iff (hK : Nat.card K = 2) (α β : K) :
     α * (α + β) - β * β = 0 ↔ α = 0 ∧ β = 0 := by
-  rcases eq_zero_or_eq_one_of_natCard_two hK α with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_natCard_two hK β with rfl | rfl <;>
+  rcases eq_zero_or_eq_one_of_card hK α with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hK β with rfl | rfl <;>
     simp [CharTwo.add_self_eq_zero]
 
 omit [CharP K 2] in
@@ -306,7 +303,7 @@ theorem exists_mul_nsElt_eq (hK : Nat.card K = 2) {s : StatedSp (k + 2) K}
     intro r hr
     rw [hv', Pi.sub_apply, mulVec_apply_of_isSupp (M := mat (k + 2) K (nsElt 0 * nsElt 1))
       nsElt_zero_mul_one_mem_suppGroup u hr, sub_self]
-  have h01 := zero_ne_one_fin (k := k)
+  have h01 := Fin.zero_ne_one (n := k)
   obtain ⟨a, ha⟩ : ∃ a, a = v (Sum.inl 0) := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = v (Sum.inr 0) := ⟨_, rfl⟩
   obtain ⟨c, hc⟩ : ∃ c, c = v (Sum.inl 1) := ⟨_, rfl⟩
@@ -326,11 +323,11 @@ theorem exists_mul_nsElt_eq (hK : Nat.card K = 2) {s : StatedSp (k + 2) K}
   have hq : (a * (a + b) - b * b) + (c * (c + d) - d * d) = 1 := by
     have h := form_mulVec s (Pi.single (Sum.inl 0) 1) (Pi.single (Sum.inr 0) 1)
     rw [form_single_inl_inr, ← hvdef, ← hudef, hv01, hu01] at h
-    simp only [form_add_right, form_smul_right, form_single_right, par_inl, par_inr, sgn_inl,
+    simp only [HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_single_right, par_inl, par_inr, sgn_inl,
       sgn_inr, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, Sum.inl.injEq,
       Sum.inr.injEq, reduceCtorEq, h01, h01.symm, ite_true, ite_false] at h
     linear_combination h
-  rcases eq_zero_or_eq_one_of_natCard_two hK (a * (a + b) - b * b) with h0 | h0
+  rcases eq_zero_or_eq_one_of_card hK (a * (a + b) - b * b) with h0 | h0
   · obtain ⟨ha0, hb0⟩ := (quad_eq_zero_iff hK _ _).mp h0
     refine ⟨1, Or.inr rfl, mul_nsElt_zero_eq_of_supp (Or.inr rfl) hs ?_⟩
     rw [← hvdef]
@@ -420,7 +417,7 @@ theorem exists_eq_mul_mul_of_commute (hK : Nat.card K = 2) {s : StatedSp (k + 2)
   obtain ⟨b, hb, y, hy, rfl⟩ := exists_eq_mul_of_commute_nsElt hK hy₀1
   have hb0 : b ∈ complSp K (0 : Fin (k + 2)) := by
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact zpow_mem (nsElt_mem_complSp zero_ne_one_fin.symm) m
+    exact zpow_mem (nsElt_mem_complSp Fin.zero_ne_one.symm) m
   have hy0 : y ∈ complSp K (0 : Fin (k + 2)) := by
     have := mul_mem (inv_mem hb0) hy₀
     rwa [inv_mul_cancel_left] at this
@@ -513,7 +510,7 @@ theorem conj_mem_commutator_inf (hK : Nat.card K = 2) {h : StatedSp (k + 2) K}
   obtain ⟨a, ha, b, hb, y, hy, rfl⟩ := exists_eq_mul_mul_of_commute hK h0 h1
   have hyd : y * d * y⁻¹ ∈ ⁅complSp K (0 : Fin (k + 2)) ⊓ complSp K 1,
       complSp K (0 : Fin (k + 2)) ⊓ complSp K 1⁆ := by
-    have hmap := TableBSymp.map_conj_eq_self hy
+    have hmap := map_conj_self_of_mem hy
     have : ⁅complSp K (0 : Fin (k + 2)) ⊓ complSp K 1,
         complSp K (0 : Fin (k + 2)) ⊓ complSp K 1⁆.map (MulAut.conj y).toMonoidHom =
         ⁅complSp K (0 : Fin (k + 2)) ⊓ complSp K 1,

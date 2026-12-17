@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterProjective
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumClauses
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,18 +16,6 @@ open CFSG.ComponentClassification.CatalogueSchreierLinearTwo CFSG.Semidihedral.U
 section Swap
 
 variable {K : Type} [Field K]
-
-theorem inversion_mul_self : inversion K * inversion K = 1 := by
-  classical
-  ext z
-  rcases z with _ | z
-  · simp [Equiv.Perm.mul_apply]
-  · by_cases hz : z = 0
-    · subst hz
-      simp [Equiv.Perm.mul_apply]
-    · rw [Equiv.Perm.mul_apply, inversion_nonzero K z hz,
-        inversion_nonzero K _ (neg_ne_zero.mpr (inv_ne_zero hz))]
-      simp
 
 theorem inversion_mul_multiplier_mul_self (μ : Kˣ) :
     inversion K * multiplier K μ * (inversion K * multiplier K μ) = 1 := by
@@ -66,7 +55,7 @@ theorem mul_self_eq_one_of_swap {x y : Omega K} (hxy : x ≠ y) {n : Equiv.Perm 
   obtain ⟨μ, hμ⟩ := eq_multiplier_of_fixes_infty_zero hm hm1 hm2
   have hn' : g⁻¹ * n * g = inversion K * multiplier K μ := by
     calc g⁻¹ * n * g = inversion K * inversion K * (g⁻¹ * n * g) := by
-          rw [inversion_mul_self, one_mul]
+          rw [AGLEmbedding.LieOut.inversion_mul_inversion, one_mul]
       _ = inversion K * multiplier K μ := by rw [mul_assoc, hμ]
   have hsq : g⁻¹ * n * g * (g⁻¹ * n * g) = 1 := by
     rw [hn']
@@ -170,7 +159,7 @@ theorem W_inf_B : torusW G t s₀ ⊓ (N t).map (C t).subtype = ⊥ := by
   rwa [hL.JB_disj] at this
 
 theorem d_mem_H : d ∈ torusH G t s₀ := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro w hw
   rw [h.d_inv_W w hw]
   exact (torusW G t s₀).inv_mem hw

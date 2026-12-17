@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -61,7 +62,7 @@ theorem Conf.false_of_rho (c : Conf T L I t w J)
     mem_normalizer_theta ρ hPJ hlift (d := ⟨d, hdJ⟩) (by rw [hdρ', P0_eq]; exact dS_mem_M1)
   have hd'R : t⁻¹ * (d : G) * t ∈ Subgroup.normalizer
       (theta (pre ρ (theta (CE t w)) (M 3)) : Set G) :=
-    mem_normalizer_of_conj_mem fun z hz => by
+    mem_normalizer_of_forall_conj_mem fun z hz => by
       have hz1 := hRt _ ((Subgroup.mem_normalizer_iff.mp hdR _).mp (hRt' z hz))
       rwa [show t⁻¹ * ((d : G) * (t * z * t⁻¹) * (d : G)⁻¹) * t =
         t⁻¹ * (d : G) * t * z * (t⁻¹ * (d : G) * t)⁻¹ by group] at hz1
@@ -69,7 +70,7 @@ theorem Conf.false_of_rho (c : Conf T L I t w J)
     rw [show t⁻¹ * (d : G) * t = t⁻¹ * (d : G) * t⁻¹⁻¹ by rw [inv_inv], conj_pow, hd3']
     group
   have hd'Lt : t⁻¹ * (d : G) * t ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff, show t * (t⁻¹ * (d : G) * t) * t⁻¹ = d by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, show t * (t⁻¹ * (d : G) * t) * t⁻¹ = d by group]
     exact d.2
   have hcomm : (d : G) * (t⁻¹ * d * t) * (d : G)⁻¹ * (t⁻¹ * d * t)⁻¹ ∈ pCoreOf 2 L := by
     have h1 := (pCoreOf 2 L).inv_mem (Conf.comm_mem_of_conjugate c h37 hd'Lt d d.2)

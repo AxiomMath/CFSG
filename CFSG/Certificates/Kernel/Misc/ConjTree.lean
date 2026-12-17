@@ -162,3 +162,12 @@ theorem rawChainOK_congrW {n : ℕ} {O S : Array (Array ℕ)} {base : Array ℕ}
 end CFSG.KC.Misc.ConjTree
 
 end
+
+namespace CertificateChecks.KernelNT44.Glue
+
+public theorem extract_get {α : Type} [Inhabited α] {a : Array α} {k i : ℕ} (hi : i < k)
+    (hk : k ≤ a.size) : (a.extract 0 k)[i]! = a[i]! := by
+  rw [getElem!_pos _ i (by simp; omega), getElem!_pos a i (by omega), Array.getElem_extract]
+  simp
+
+end CertificateChecks.KernelNT44.Glue

@@ -317,3 +317,31 @@ theorem range_le {X : Type*} [Group X] (ι : MB →* X) {H : Subgroup X}
 end MB
 
 end CFSG.ComponentClassification.HSFLit.Sec8
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.Sec8.MB
+
+public theorem conj_of_gens {p : MB → Bool}
+    (hp : ∀ g ∈ gens, ∀ x : MB, p x = true → p (g * x * g⁻¹) = true) (g x : MB)
+    (hx : p x = true) : p (g * x * g⁻¹) = true := by
+  have key : ∀ (gs : List MB), (∀ g ∈ gs, g ∈ gens) → ∀ bs x, p x = true →
+      p (nfProd gs bs * x * (nfProd gs bs)⁻¹) = true := by
+    intro gs
+    induction gs with
+    | nil => intro _ bs x hx; simpa [nfProd] using hx
+    | cons g gs ih =>
+      intro hgs bs x hx
+      cases bs with
+      | nil => simpa [nfProd] using hx
+      | cons b bs =>
+        have h' := ih (fun g hg => hgs g (List.mem_cons_of_mem _ hg)) bs x hx
+        simp only [nfProd]
+        cases b
+        · simpa using h'
+        · have := hp g (hgs g (List.mem_cons_self ..)) _ h'
+          simpa [mul_assoc] using this
+  rw [nf_spec g]
+  exact key gens (fun _ h => h) _ x hx
+
+end CFSG.ComponentClassification.HSFLit.Sec8.MB

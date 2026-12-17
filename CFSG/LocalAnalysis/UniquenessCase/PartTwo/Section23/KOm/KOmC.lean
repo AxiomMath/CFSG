@@ -37,7 +37,7 @@ private theorem mem_lineStabilizer_of_mem_statedOmega {K : Type} [Field K] {b c 
   rw [mem_lineStabilizer_iff]
   refine ⟨fun v => ?_, s, hs⟩
   have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-    (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore (StatedQuadMinus 2 K b c) hA) v
+    (RankFourTheoremC.crossExcCl_statedOmega_le (StatedQuadMinus 2 K b c) hA) v
   simpa only [CFSG.LieType.Universal.Spin.coe_quadMinus] using h
 
 theorem kOmC_holds : KOmC := by
@@ -133,7 +133,7 @@ theorem kOmC_holds : KOmC := by
       rw [KOm.mem_isoFix]
       refine ⟨fun v => ?_, hge1⟩
       have h := CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-        (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore (StatedQuadMinus 2 K b c)
+        (RankFourTheoremC.crossExcCl_statedOmega_le (StatedQuadMinus 2 K b c)
           (hB'Ω hg)) v
       simpa only [CFSG.LieType.Universal.Spin.coe_quadMinus] using h
     have hoddg : Odd (orderOf g) :=

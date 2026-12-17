@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.EvenBN.U5.CaseBGeneric
 public import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
 public import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -28,16 +35,6 @@ section Prod
 variable {J : Type*} [Group J] [Finite J]
 
 omit [Finite J] in
-theorem center_eq_bot_of_simple [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * x) :
-    center J = ⊥ := by
-  rcases (center J).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hJ
-    have hy : y ∈ center J := by rw [h]; exact mem_top y
-    exact hxy (mem_center_iff.1 hy x)
-
-omit [Finite J] in
 theorem hom_eq_one_or_injective [IsSimpleGroup J] {K : Type*} [Group K] (p : J →* K) :
     (∀ a, p a = 1) ∨ Function.Injective p := by
   rcases p.normal_ker.eq_bot_or_eq_top with h | h
@@ -47,7 +44,7 @@ theorem hom_eq_one_or_injective [IsSimpleGroup J] {K : Type*} [Group K] (p : J �
 theorem aut_prod_diag_odd [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * x)
     (β : MulAut (J × J)) (hdiag : ∀ a : J, β (a, a) = (a, a)) {m : ℕ} (hm : Odd m)
     (hβ : β ^ m = 1) : β = 1 := by
-  have hZ := center_eq_bot_of_simple hJ
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJ
   have hcent : ∀ x : J, (∀ y : J, y * x = x * y) → x = 1 := fun x hx => by
     have : x ∈ center J := mem_center_iff.2 hx
     rw [hZ] at this
@@ -130,20 +127,6 @@ theorem aut_prod_diag_odd [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * x)
 
 open scoped commutatorElement in
 omit [Finite J] in
-theorem commutator_eq_top_of_simple [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * x) :
-    ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ = ⊤ := by
-  have hn : (⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ : Subgroup J).Normal := inferInstance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hJ
-    have : ⁅x, y⁆ ∈ (⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ : Subgroup J) :=
-      Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact hxy this
-  · exact h
-
-open scoped commutatorElement in
-omit [Finite J] in
 theorem prod_normal_diag_top [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * x)
     (N : Subgroup (J × J)) [N.Normal] (hdiag : ∀ a : J, (a, a) ∈ N) : N = ⊤ := by
   have hc1 : ∀ a b : J, (⁅a, b⁆, (1 : J)) ∈ N := by
@@ -158,7 +141,7 @@ theorem prod_normal_diag_top [IsSimpleGroup J] (hJ : ∃ x y : J, x * y ≠ y * 
     have h2 := mul_mem h1 (inv_mem (hdiag b))
     convert h2 using 1
     ext <;> simp [commutatorElement_def]
-  have hperf := commutator_eq_top_of_simple hJ
+  have hperf := SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hJ
   have hl : ∀ c : J, (c, (1 : J)) ∈ N := by
     intro c
     have : (⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ : Subgroup J) ≤ N.comap (MonoidHom.inl J J) := by
@@ -297,16 +280,10 @@ end LayerProd
 open Subgroup
 open scoped MatrixGroups
 open CFSG.LocalAnalysis.EvenBN
-open CFSG.LocalAnalysis.EvenBN.GMSK (sl2_exists_mul_ne)
 
 section Sl2
 
 variable {F : Type*} [Field F]
-
-theorem eq_one_of_mul_self_eq_one_char_two (h2 : (2 : F) = 0) {a : F} (h : a * a = 1) :
-    a = 1 := by
-  have : (a - 1) * (a - 1) = 0 := by linear_combination h + (1 - a) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 this)
 
 theorem aux_comm_entries (h2 : (2 : F) = 0) (a b c d p q r s p' q' r' s' : F)
     (e00 : a * a + b * c = 1) (e01 : a * b + b * d = 0) (e10 : c * a + d * c = 0)
@@ -789,7 +766,7 @@ theorem layerSide_simple [CharP F 2] {e : ℕ} (he : 2 ≤ e) (hF : Nat.card F =
     Nat.card Λ = 2 ^ (2 * e) * ((2 ^ (2 * e)) ^ 2 - 1) := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hJnab : ∃ x y : J, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     refine ⟨φJ.symm x, φJ.symm y, fun h => hxy ?_⟩
     simpa using congrArg φJ h
   obtain ⟨ψ, hψ⟩ := simple_normal_form (by omega) hF ι hfaith ht2 hJΛ htJ hJnab
@@ -852,18 +829,6 @@ structure LayerSide (X : Type) [Group X] (J : Subgroup X) (t : X) (e : ℕ) : Pr
     (∀ g ∈ CFSG.layer X, ∀ n ∈ N, g * n * g⁻¹ ∈ N) → N = CFSG.layer X
   card : Nat.card (CFSG.layer X) = cardProd e ∨ Nat.card (CFSG.layer X) = cardSimple e
 
-theorem not_isSimpleGroup_prod' {G₁ G₂ : Type*} [Group G₁] [Group G₂] [Nontrivial G₁]
-    [Nontrivial G₂] : ¬ IsSimpleGroup (G₁ × G₂) := by
-  intro hs
-  obtain ⟨g₁, hg₁⟩ := exists_ne (1 : G₁)
-  obtain ⟨g₂, hg₂⟩ := exists_ne (1 : G₂)
-  rcases (MonoidHom.normal_ker (MonoidHom.snd G₁ G₂)).eq_bot_or_eq_top with h1 | h1
-  · have : ((g₁, 1) : G₁ × G₂) ∈ (MonoidHom.snd G₁ G₂).ker := MonoidHom.mem_ker.2 rfl
-    rw [h1, mem_bot] at this
-    exact hg₁ (congrArg Prod.fst this)
-  · have : ((1, g₂) : G₁ × G₂) ∈ (MonoidHom.snd G₁ G₂).ker := by rw [h1]; exact mem_top _
-    exact hg₂ (MonoidHom.mem_ker.1 this)
-
 open CFSG.CGT.Timmesfeld75 in
 theorem layerSide_of_conclusion {X : Type} [Group X] [Finite X] {J : Subgroup X} {t : X}
     {k : Type} [Field k] [Finite k] {e : ℕ} (he : 2 ≤ e) (hk : Nat.card k = 2 ^ e)
@@ -885,7 +850,7 @@ theorem layerSide_of_conclusion {X : Type} [Group X] [Finite X] {J : Subgroup X}
     have : IsSimpleGroup (SL(2, k)) := GMSK.sl2_isSimpleGroup h2k hk4
     exact φJ.isSimpleGroup
   have hJnab : ∃ x y : J, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     refine ⟨φJ.symm x, φJ.symm y, fun h => hxy ?_⟩
     simpa using congrArg φJ h
   have hinv : ∃ x : J, x * x = 1 ∧ x ≠ 1 := by
@@ -907,7 +872,7 @@ theorem layerSide_of_conclusion {X : Type} [Group X] [Finite X] {J : Subgroup X}
     · exfalso
       have : Nontrivial J := ⟨⟨hinv.choose, 1, hinv.choose_spec.2⟩⟩
       have hs : IsSimpleGroup (CFSG.layer X) := by rw [hlayer]; exact hDs
-      exact not_isSimpleGroup_prod' (e'.symm.isSimpleGroup)
+      exact not_isSimpleGroup_prod (e'.symm.isSimpleGroup)
     · rcases hL with ⟨-, -, F, hFf, hFfin, hFcard, ⟨eF⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
       swap
       · exact absurd h0 (by norm_num)
@@ -1100,7 +1065,7 @@ theorem sharp_of_input {H : Type} [Group H] [Finite H] {A : Subgroup H} {n : ℕ
     sl2_isSimpleGroup h2 (hk ▸ (Nat.pow_le_pow_right (by norm_num) hn : 2 ^ 2 ≤ 2 ^ n))
   have : IsSimpleGroup A := φ.isSimpleGroup
   have hnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
   have hE : ∃ E : Subgroup H, E ≤ A ∧ CFSG.Assembly.IsElemAbelian 2 E ∧ Nat.card E = 4 := by
     obtain ⟨E, hE, hE4⟩ := exists_elementaryAbelian_four h2
@@ -1271,14 +1236,14 @@ theorem odd_core_commutes_of_layer {A : Subgroup H} {t : H} (R : Subgroup H) [R.
         _ = u * v := huv.symm
   set Q := zpowers (θ t) ⊔ Ub with hQdef
   have hQ : IsPGroup 2 Q := htz.to_sup_of_normal_right' hUb2 hnorm
-  have htQ : θ t ∈ Q := mem_sup_left (mem_zpowers _)
+  have htQ : θ t ∈ Q := Subgroup.mem_sup_left (mem_zpowers _)
   obtain ⟨P, hP2, htP, hPQ⟩ := exists_two_subgroup_lift R htz' Q hQ htQ
   have hinjP : ∀ x ∈ P, ∀ y ∈ P, θ x = θ y → x = y := fun x hx y hy h =>
     eq_of_mk'_eq_of_pgroup R hR hP2 hx hy h
   have huUb : u ∈ Ub := by
     rw [hUb, mem_kleinSub_iff]
     right; left; rfl
-  have huQ : u ∈ Q := mem_sup_right huUb
+  have huQ : u ∈ Q := Subgroup.mem_sup_right huUb
   obtain ⟨u1, hu1P, hu1θ⟩ : ∃ u1 ∈ P, θ u1 = u := by
     rw [← hPQ] at huQ
     exact huQ
@@ -1417,7 +1382,7 @@ theorem hdata_of_input {A : Subgroup H} {t : H} {n : ℕ} (hn : 2 ≤ n) {k : Ty
   have : IsSimpleGroup (SL(2, k)) := sl2_isSimpleGroup h2 hk4
   have : IsSimpleGroup A := φ.isSimpleGroup
   have hAnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨φ.symm x, φ.symm y, fun e => hxy (by simpa using congrArg φ e)⟩
   have hAeven : Even (Nat.card A) := by
     rw [Nat.card_congr φ.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,

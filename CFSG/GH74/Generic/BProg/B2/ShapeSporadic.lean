@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.ShapeOrders
 public import CFSG.GH74.Generic.S1.KL5LyRee
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.Sporadic.SmallOddCore.McLAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_centralizer_ly {N : Type} [Group N] {H : Subgroup N} (hn : H.Normal
     CFSG.ComponentClassification.RestrictedStd.Spor.lyOuterTrivialInput hf t
   have h1 := CFSG.GH74.Generic.S1.kl5_card_centralizer_ly (S := ↥H) ⟨ψ⟩ (y := ⟨t, htH⟩)
     (by rw [← ht]; exact Subgroup.orderOf_mk t htH)
-  rw [CFSG.GH74.GLS.IVK.GHInv.card_centralizer_subtype H ⟨t, htH⟩] at h1
+  rw [card_centralizer_subgroup H ⟨t, htH⟩] at h1
   exact h1
 
 section McL

@@ -65,7 +65,7 @@ theorem no_third_member_rank3_of_ctx (C : ChainCtx p f Ω z) (hr : C.D.rank C.i�
     have heq := hU1.eq hU2
     have haC := C.involution_mem_centralizer hM ha
     have hza : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp haC
-    have ha2 : a * a = 1 := (isCentralInvolution_of_isClassicalMember ha).sq
+    have ha2 : a * a = 1 := (IsClassicalMember.isCentralInvolution ha).sq
     have hx2 : (⟨a * z, Subgroup.mul_mem _ haC hzC⟩ : ↥(Subgroup.centralizer ({z} : Set G))) *
         ⟨a * z, Subgroup.mul_mem _ haC hzC⟩ = 1 := by
       apply Subtype.ext

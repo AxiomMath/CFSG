@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36SporExc
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.CentGenPair
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,7 +30,7 @@ theorem eq_bot_of_closure_planeFix_eq_top [IsSimpleGroup K] (hZ : Subgroup.cente
   have hinn : ∀ k : K, MulAut.conj k ∈ normalizer (R : Set (MulAut K)) := fun k =>
     conj_mem_normalizer_of_mem_closure hfix (hgen ▸ Subgroup.mem_top k)
   set N : Subgroup K := R.comap MulAut.conj
-  have hN2 : IsPGroup 2 N := hR2.comap_of_injective _ (conj_injective hZ)
+  have hN2 : IsPGroup 2 N := hR2.comap_of_injective _ (conj_injective_of_center_bot hZ)
   have hNn : N.Normal := by
     refine ⟨fun n hn g => ?_⟩
     change MulAut.conj (g * n * g⁻¹) ∈ R
@@ -64,7 +66,7 @@ theorem not_sporPlaneConf_of_planeKill [IsSimpleGroup K] (hZ : Subgroup.center K
   · refine eq_bot_of_closure_planeFix_eq_top hZ hR2 hfix ?_
     rw [eq_top_iff, ← hT]
     exact Subgroup.closure_mono fun σ hσ => (hTfix σ hσ).2
-  · exact hns R ((Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_of_isPGroup_two hp hp2 hR2)) hER
+  · exact hns R ((Nat.Prime.coprime_iff_not_dvd hp).2 (ggNot_dvd_card_of_isPGroup_two hp hp2 hR2)) hER
 
 theorem planeGenOrExc_of_centGen (hZ : Subgroup.center K = ⊥) (hO : Nat.card (Outer K) ≤ 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hK : CentGen p K) : PlaneGenOrExc K p := by
@@ -91,7 +93,7 @@ theorem planeOK_of_onePair (hZ : Subgroup.center K = ⊥) {p : ℕ} (hp : p.Prim
       (∀ g ∈ Subgroup.centralizer ({a} : Set K), ∀ x ∈ S, g * x * g⁻¹ ∈ S) → S = ⊥ := by
     intro a ha ha1 S hS2 hSC hSn
     have hle := CFSG.HardMathSupport.Timmesfeld.Proving.le_GLAPPrimeCoreOf_of_normal hSC hSn
-      ((Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_of_isPGroup_two hp hp2 hS2))
+      ((Nat.Prime.coprime_iff_not_dvd hp).2 (ggNot_dvd_card_of_isPGroup_two hp hp2 hS2))
     rw [hO' a (orderOf_eq_prime (hA.2 a ha) ha1)] at hle
     exact eq_bot_iff.2 hle
   obtain ⟨a, ha, ha1⟩ : ∃ a ∈ A, a ≠ 1 := by
@@ -105,7 +107,7 @@ theorem planeOK_of_onePair (hZ : Subgroup.center K = ⊥) {p : ℕ} (hp : p.Prim
   right
   refine ⟨fun N _ hN2 hHN => ?_, fun α hα => ?_⟩
   ·
-    refine eq_bot_of_forall_commute_eq_one hA hAc (not_dvd_card_of_isPGroup_two hp hp2 hN2)
+    refine eq_bot_of_forall_commute_eq_one hA hAc (ggNot_dvd_card_of_isPGroup_two hp hp2 hN2)
       ((le_closure_centSet hcomm).trans hHN) fun b hb hb1 x hxN hbx => ?_
     have hS : N ⊓ Subgroup.centralizer ({b} : Set K) = ⊥ := by
       refine hcore b hb hb1 _ (hN2.to_le inf_le_left) inf_le_right fun g hg y hy => ?_
@@ -145,7 +147,7 @@ theorem planeOK_of_onePair (hZ : Subgroup.center K = ⊥) {p : ℕ} (hp : p.Prim
         rintro rfl
         exact hβ1 (by rw [← hk, map_one])
       have hksq : k ^ 2 = 1 := by
-        apply conj_injective hZ
+        apply conj_injective_of_center_bot hZ
         rw [map_pow, hk, hβ2, map_one]
       have hkcomm : ∀ h ∈ Subgroup.closure (centSet A), k * h = h * k := by
         intro h hh

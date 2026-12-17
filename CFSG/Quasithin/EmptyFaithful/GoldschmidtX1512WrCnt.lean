@@ -21,7 +21,7 @@ variable {G : Type} [Group G] {n : ℕ}
 theorem ineq_perm (hn : n = 3 ∨ n = 5) {B : Subgroup (Equiv.Perm (Fin n))}
     (hB : IsElemAbelian 2 B) : Nat.card B * Nat.card (fixΔ n B) ≤ 2 ^ (n - 1) := by
   obtain ⟨D, hD, hBD⟩ :=
-    A4.exists_isSylowTwoOf_ge (le_top : B ≤ ⊤) (B6.isPGroup_of_isElemAbelian hB)
+    Loc442Q.exists_sylowTwo_ge (le_top : B ≤ ⊤) (G92.isPGroup_two_of_elem hB)
   exact (fin_main hn (card_sylow_perm hn hD) hBD hB).1
 
 theorem eq_of_le_of_le_mul {a b r s : ℕ} (ha : a ≤ r) (hb : b ≤ s) (h : r * s ≤ a * b)

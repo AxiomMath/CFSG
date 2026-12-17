@@ -210,7 +210,7 @@ theorem toMatrix_cyclic (b : Module.Basis (Fin 11) (ZMod 2) V) (C : Module.End (
     by_cases hr : r.val = j.val + 1
     · have : (⟨j.val + 1, by omega⟩ : Fin 11) = r := Fin.ext hr.symm
       simp only [this, hr, ↓reduceIte]
-    · have : ¬ (⟨j.val + 1, by omega⟩ : Fin 11) = r := fun h => hr (by rw [← h])
+    · have : ¬ r = (⟨j.val + 1, by omega⟩ : Fin 11) := fun h => hr (by rw [h])
       simp only [this, hr, ↓reduceIte]
 
 theorem toMatrix_fixed (b : Module.Basis (Fin 11) (ZMod 2) V) (Y : Module.End (ZMod 2) V)
@@ -219,9 +219,10 @@ theorem toMatrix_fixed (b : Module.Basis (Fin 11) (ZMod 2) V) (Y : Module.End (Z
   rw [h0, Matrix.mulVec_single_one]
   ext r
   simp only [Matrix.col_apply]
-  rw [LinearMap.toMatrix_apply, h, Module.Basis.repr_self, Finsupp.single_apply, Pi.single_apply]
+  rewrite [LinearMap.toMatrix_apply, h, Module.Basis.repr_self, Finsupp.single_apply,
+    Pi.single_apply]
   rcases eq_or_ne r 0 with hr | hr
   · subst hr; simp
-  · simp [hr, hr.symm]
+  · simp [hr]
 
 end CFSG.EvenSporadicStandard.Wong77.Cls

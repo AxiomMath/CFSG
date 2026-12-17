@@ -5,6 +5,9 @@ public import Certificates.Kernel.U43Mod.InvChecks
 public import Certificates.Kernel.U43Mod.LieOddSep
 public import Certificates.Kernel.U43Mod.Glue
 public import CFSG.Certificates.Kernel.U43Mod.InvSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -19,28 +22,25 @@ open CFSG.KC.Enum CFSG.KC.U43Inv CFSG.KS CFSG.KS.U43Mod CFSG.KS.U43Inv CFSG.KS.U
 
 theorem bNot_iff {b : Bool} : bNot b = true ↔ b = false := by cases b <;> simp [bNot]
 
-theorem beq_false_iff {a b : ℕ} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, beq_iff]
-
 theorem base3_spec {f g : ℕ → ℕ} (h : base3 f g = true) : f 0 = g 0 ∧ f 1 = g 1 ∧ f 9 = g 9 := by
   unfold base3 at h
-  simp only [bAnd_iff, beq_iff] at h
+  simp only [bAnd_iff, CFSG.beq_eq_true] at h
   exact h
 
 theorem f2Rec_spec {E Ei : ℕ → ℕ → ℕ} {A : ℕ → ℕ} {n k x d : ℕ} (h : f2Rec E Ei A n k x d = true) :
     base3 (E k) (fun p => p) = true ∨ (∃ q < 820, E k (E k q) ≠ q) ∨ base3 (E k) A = true ∨
       (x < n ∧ ∃ q < 820, E k (E x (E k (Ei x q))) ≠ E x (E k (Ei x (E k q)))) := by
   unfold f2Rec at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   generalize fld(d, nat_lit 0, nat_lit 3) = t at h
   generalize fld(d, nat_lit 2, nat_lit 1023) = q at h
   cases h0 : Nat.beq t 0 <;> rw [h0] at h <;> dsimp only at h
   · cases h1 : Nat.beq t 1 <;> rw [h1] at h <;> dsimp only at h
     · cases h2 : Nat.beq t 2 <;> rw [h2] at h <;> dsimp only at h
-      · simp only [bAnd_iff, blt_iff, bNot_iff, beq_false_iff] at h
+      · simp only [bAnd_iff, CFSG.blt_eq_true, bNot_iff, CFSG.beqF_iff] at h
         exact Or.inr (Or.inr (Or.inr ⟨h.1, q, h.2.1, h.2.2⟩))
       · exact Or.inr (Or.inr (Or.inl h))
-    · simp only [bAnd_iff, blt_iff, bNot_iff, beq_false_iff] at h
+    · simp only [bAnd_iff, CFSG.blt_eq_true, bNot_iff, CFSG.beqF_iff] at h
       exact Or.inr (Or.inl ⟨q, h.1, h.2⟩)
   · exact Or.inl h
 
@@ -74,7 +74,7 @@ theorem LP_eq (l q : ℕ) (hq : q < 820) : LP l q = (psi (letElt l) ⟨q, hq⟩ 
     rw [(letRep_GA (by norm_num) q hq).2, CP_zero]
     simp [letElt]
   unfold LP
-  rw [beq_false h0, beq_false h1, beq_false h2]
+  rw [CFSG.nbeqF h0, CFSG.nbeqF h1, CFSG.nbeqF h2]
   dsimp only
   rw [(letRep_GA (by norm_num) q hq).2, CP_one]
   simp [letElt, h0, h1, h2]
@@ -97,7 +97,7 @@ theorem LT_eq {j : ℕ} (hj : j < 6) (q : ℕ) (hq : q < 820) :
       ∧ pg 10 1023 (LT (2 * j)) (pg 10 1023 (LT (2 * j + 1)) p) = p := by
     intro p hp
     have h1 := allN_spec hw p hp
-    rw [strictB_eq, bAnd_iff, beq_iff, beq_iff] at h1
+    rw [CFSG.KC.C690.gcSB, bAnd_iff, CFSG.beq_eq_true, CFSG.beq_eq_true] at h1
     have e : Nat.shiftLeft j 1 = 2 * j := by
       change j <<< 1 = 2 * j
       rw [Nat.shiftLeft_eq]
@@ -168,7 +168,7 @@ theorem gens_fact : ∀ j < hGens.length, isInvA 820 hGens[j]! (invCand 820 hGen
   have hr : Rep 820 hGens[j]! (psi (wordElt hGenWords[j]!)) := by
     rw [hGens, getElem!_map_lt _ _ hj', getElem!_pos hGenWords j hj']
     exact rep_wordTab _
-  refine ⟨isInvA_invCand hr, ?_⟩
+  refine ⟨CFSG.KC.Misc.RuInv.P.isInvA_invCand hr, ?_⟩
   rw [eqA_iff (rep_compA hr rep_tabA) (rep_compA rep_tabA hr), ← map_mul, ← map_mul]
   have hw := (lwalk_spec kGens).2 j (by rw [hGenWords_len] at hj'; exact hj')
   refine congrArg psi (sep_of_base3 (f := fun q => mwv LP hGenWords[j]! (GA 0 q))
@@ -176,24 +176,18 @@ theorem gens_fact : ∀ j < hGens.length, isInvA 820 hGens[j]! (invCand 820 hGen
   · rw [GA0_eq q hq, mwv_eq LP_eq _ _ (Fin.is_lt _), Fin.eta, map_mul, Equiv.Perm.mul_apply]
   · rw [mwv_eq LP_eq _ q hq, GA0_eq _ (Fin.is_lt _), Fin.eta, map_mul, Equiv.Perm.mul_apply]
 
-theorem rep_hGens' : ∀ j < hGensG.length, Rep 820 hGens[j]! (psi (hGensG.getD j 1)) := by
-  intro j hj
-  have hj' : j < hGenWords.length := by simpa [hGensG] using hj
-  rw [hGens, getElem!_map_lt _ _ hj', hGensG, getD_map_lt _ _ hj']
-  exact rep_wordTab _
-
 theorem rep_hTab' (k : ℕ) : Rep 820 (hTab k) (psi (hElt k)) := by
   have hnl : 0 < 2 * hGensG.length := by rw [hGensG_len]; norm_num
   unfold hTab hElt
   rw [hGens_length]
-  exact rep_treeG rep_one hnl (fun t g l hl h => rep_mulStep hGens_length rep_hGens'
+  exact rep_treeG rep_one hnl (fun t g l hl h => rep_mulStep hGens_length CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_hGens
     (fun j hj => (gens_fact j (by rw [hGens_length]; exact hj)).1) t g l hl h) hPar hLab fuel k
 
 theorem hclosed_fact : closedOK hTab hTbl 1152 (2 * hGens.length) (mulStep hGens) = true := by
   rw [hGens_len]
   refine closedOK_of (x := fun k => psi (hElt k)) (sG := fun p l => p * psi (sF hGensG l))
     (fun k _ => rep_hTab' k) (fun k _ l hl => ?_) (fun k hk l hl => ?_)
-  · have h := rep_mulStep hGens_length rep_hGens'
+  · have h := rep_mulStep hGens_length CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_hGens
       (fun j hj => (gens_fact j (by rw [hGens_length]; exact hj)).1) (hTab k) (hElt k) l
       (by rw [hGensG_len]; exact hl) (rep_hTab' k)
     rwa [mulStepG_eq, map_mul] at h
@@ -209,7 +203,7 @@ theorem hdist_fact : distinctOK hTab 1152 = true :=
   distinctOK_of_sep psi_sep (fun k _ => rep_hTab' k) hinj
 
 theorem card_hSub' : Nat.card hSub = 1152 := by
-  obtain ⟨hmem, hsurj, hinj'⟩ := enum_spec hGens_length rep_hGens'
+  obtain ⟨hmem, hsurj, hinj'⟩ := enum_spec hGens_length CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_hGens
     (fun j hj => (gens_fact j (by rw [hGens_length]; exact hj)).1)
     (by rw [hGensG_len]; norm_num) (by norm_num) hclosed_fact hdist_fact
   have : Function.Bijective (fun k : Fin 1152 => (⟨hElt k, hmem k⟩ : hSub)) := by
@@ -232,7 +226,7 @@ theorem hSub_le_centralizer' : hSub ≤ Subgroup.centralizer ({xElt} : Set X₀)
   rw [Set.mem_singleton_iff] at hh
   subst hh
   have hj' : j < hGens.length := by rw [hGens_length]; exact hj
-  have hr := rep_hGens' j hj
+  have hr := CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv.rep_hGens j hj
   rw [List.getD_eq_getElem _ _ hj] at hr
   have heq := (eqA_iff (rep_compA hr rep_tabA) (rep_compA rep_tabA hr)).1 (gens_fact j hj').2
   rw [← map_mul, ← map_mul] at heq
@@ -281,7 +275,7 @@ theorem rep_pGens' : ∀ j < pGensG.length, Rep 820 pGens[j]! (psi (pGensG.getD 
   exact rep_hTab' _
 
 theorem pinv_fact : ∀ j < pGens.length, isInvA 820 pGens[j]! (invCand 820 pGens[j]!) = true :=
-  fun j hj => isInvA_invCand (rep_pGens' j (by rw [← pGens_length]; exact hj))
+  fun j hj => CFSG.KC.Misc.RuInv.P.isInvA_invCand (rep_pGens' j (by rw [← pGens_length]; exact hj))
 
 theorem rep_pTab' (k : ℕ) : Rep 820 (pTab k) (psi (pElt k)) := by
   have hnl : 0 < 2 * pGensG.length := by rw [pGensG_len]; norm_num
@@ -405,7 +399,7 @@ theorem g0_fact : g0OK = true := by
   set z := xElt * (g0Elt * xElt * g0Elt⁻¹)
   have h := kG0
   unfold g0Chk at h
-  rw [bAnd_iff, blt_iff] at h
+  rw [bAnd_iff, CFSG.blt_eq_true] at h
   obtain ⟨hq0, hall⟩ := h
   have hz : ∀ q (hq : q < 820), GA 0 (mwv LP g0Word (GA 0 (mwvI LP g0Word q))) =
       (psi z ⟨q, hq⟩ : ℕ) := by
@@ -428,7 +422,7 @@ theorem g0_fact : g0OK = true := by
   have hpos : 0 < orderOf z := orderOf_pos _
   have h5 : orderOf z - 1 < 5 := by omega
   have h1 := allN_spec hall (orderOf z - 1) h5
-  rw [bNot_iff, beq_false_iff] at h1
+  rw [bNot_iff, CFSG.beqF_iff] at h1
   apply h1
   have e : Nat.succ (orderOf z - 1) = orderOf z := by omega
   rw [e, hit, pow_orderOf_eq_one, map_one]

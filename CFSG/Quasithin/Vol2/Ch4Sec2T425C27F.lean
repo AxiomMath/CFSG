@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreePar
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134EvenClassical
 public import CFSG.Quasithin.Vol2.Ch4Sec2T425C27B
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,24 +31,13 @@ theorem map_subgroupOf_le_normalizer {L X Y : Subgroup Γ}
     (hYX : Y ≤ Subgroup.normalizer (X : Set Γ)) (φ : ↥L →* H) (hφ : Function.Injective φ) :
     (Y.subgroupOf L).map φ ≤
       Subgroup.normalizer (((X.subgroupOf L).map φ : Subgroup H) : Set H) := by
-  rw [SBd3T.map_le_normalizer_map_iff φ hφ]
+  rw [SimsD1.TransGrp.le_normalizer_map_iff φ hφ]
   intro y hy
   rw [Subgroup.mem_normalizer_iff]
   intro x
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
   have := Subgroup.mem_normalizer_iff.mp (hYX (Subgroup.mem_subgroupOf.mp hy)) (x : Γ)
   simpa using this
-
-theorem card_sup_eq_of_le_normalizer {A B : Subgroup Γ}
-    (h : A ≤ Subgroup.normalizer (B : Set Γ)) :
-    Nat.card ↥(A ⊔ B) = B.relIndex A * Nat.card B := by
-  have hrel : B.relIndex (A ⊔ B) = B.relIndex A := by
-    have := Subgroup.normal_subgroupOf_of_le_normalizer h
-    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-    exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  rw [inf_eq_left.mpr le_sup_right, hrel] at h1
-  exact h1.symm
 
 noncomputable def subgroupOfMapEquiv {L X : Subgroup Γ} (hXL : X ≤ L) (φ : ↥L →* H)
     (hφ : Function.Injective φ) : ↥X ≃* ↥((X.subgroupOf L).map φ) :=
@@ -125,12 +116,12 @@ theorem three_dvd_of_binary {m : ℕ} (hm : 3 ≤ m)
         subst hij
         exact ⟨hi1, hin, hr⟩)⟩
     have hmul := Subgroup.relIndex_mul_relIndex _ _ _
-      (BinaryParabolic.unitriangular_le_flagStabilizer _) hMA
+      (KG1297.unitriangular_le_flag _) hMA
     rw [BinaryParabolic.relIndex_parabolic hj hjm] at hmul
     have h3A : 3 ∣ Nat.card A := by
       rw [← Subgroup.relIndex_mul_card (H := U) (K := A), ← hmul, mul_assoc]
       exact Dvd.intro _ rfl
-    rw [hA, card_sup_eq_of_le_normalizer hUJ] at h3A
+    rw [hA, card_sup_eq hUJ] at h3A
     have hrel : J'.relIndex U ∣ 2 ^ (m * (m - 1) / 2) := by
       have := Subgroup.relIndex_mul_card (H := J') (K := U)
       rw [hU, card_unitriangular, Nat.card_zmod] at this

@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage1.Thm2.Recip.IG327Proof
 public import CFSG.GH74.E2.Shapes
 public import CFSG.GH74.GLS.TwoThin.G.Reduction
 public import CFSG.GH74.GLS.C3.Layer1.St1Prop51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -123,7 +125,7 @@ theorem kBar_equiv_bar (hH : IsPCompIn 2 (centralizer ({u} : Set G)) H) :
     Nonempty (kBar H ≃* ↥(bar u H)) := by
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hH.1
   obtain ⟨e2⟩ := hat_equiv_map
-    (Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hH).2.1 Subgroup.IsSubnormal.top)
+    (Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hH).2.1 Subgroup.IsSubnormal.top)
   exact ⟨e1.trans e2⟩
 
 theorem isTwoComponent_lam (hΛ : IsLam z u J Λ) :
@@ -219,14 +221,6 @@ theorem sbar_central (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
   have hsolv := PumpL2.solvable_of_fixed_fm9 hL σ hσ hσ1 _ hF
   exact bar_lam_ne_bot hΛ (perfect_subgroupOf_eq_bot hΛL (bar_lam_perfect hΛ) hsolv)
 
-theorem exists_noncomm_of_isQuasisimple' {K : Type} [Group K] (hK : CFSG.IsQuasisimple K) :
-    ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hK.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', b', fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem stable_trivial (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
     (hzY : z ∈ centralizer ({u} : Set G)) (hzH : z ∈ normalizer (H : Set G))
     (hcen : ∀ l ∈ bar u H, sbar z hzY * l * (sbar z hzY)⁻¹ = l)
@@ -249,7 +243,7 @@ theorem stable_trivial (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
     have hΛ2 := isTwoComponent_centralizer_mk hΛ.pcW hzY
     have hmap2 := isTwoComponent_map_barMk hso hΛC hΛ2
     have hsubC : ((bar u Λ).subgroupOf (centralizer ({sbar z hzY} : Set _))).IsSubnormal :=
-      Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+      Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
     have hHC : bar u H ≤ centralizer ({sbar z hzY} : Set _) := fun l hl =>
       mem_centralizer_singleton_iff.mpr (by
         have := hcen l hl
@@ -259,7 +253,7 @@ theorem stable_trivial (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
     have hqs : CFSG.IsQuasisimple ↥(bar u H) :=
       (AssemblyBPredicates.isQuasisimple_iff_native _).1
         (assembly_isQuasisimple_of_isComponent (isComponent_bar hH))
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hqs hsubH with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqs hsubH with
       htop | hcent
     · refine le_antisymm hΛL fun l hl => ?_
       have : (⟨l, hl⟩ : ↥(bar u H)) ∈ (bar u Λ).subgroupOf (bar u H) := by rw [htop]; trivial
@@ -315,7 +309,7 @@ theorem stable_trivial (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u J Λ)
     rw [Set.mem_singleton_iff.mp hg]
     exact huq
   have hqX : q ∈ normalizer ((J ⊓ Y' : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
   have hΛq : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun a ha =>
     conj_mem_of_unique_isPCompIn hΛ.pc hΛ.uniq hqX ha
   have hstar : ∀ (a : G) (ha : a ∈ Λ),
@@ -374,22 +368,6 @@ theorem conj_mem_cSec {g c : G} {J : Subgroup G} (hg : g ∈ normalizer (J : Set
   have := (Subgroup.mem_normalizer_iff.mp hgO _).mp h1
   exact this
 
-theorem barMk_eq_one_of_mem_pPrimeCoreOf {Y' H : Subgroup G} (hHY : H ≤ Y')
-    (hsub : (H.subgroupOf Y').IsSubnormal) {k : G} (hk : k ∈ pPrimeCoreOf 2 H) (hkY : k ∈ Y') :
-    barMk ↥Y' ⟨k, hkY⟩ = 1 := by
-  rw [pPrimeCoreOf_eq_map_subgroupOf hHY] at hk
-  obtain ⟨y₁, hy₁, hy₁k⟩ := hk
-  obtain ⟨m, hm, hmy⟩ := hy₁
-  have hmker : m ∈ ((QuotientGroup.mk' (pPrimeCore 2 ↥Y')).comp (H.subgroupOf Y').subtype).ker := by
-    rw [ker_restrict_eq_pPrimeCore hsub]
-    exact hm
-  have h1 : barMk ↥Y' (m : ↥Y') = 1 := hmker
-  have h2 : (⟨k, hkY⟩ : ↥Y') = (m : ↥Y') := by
-    apply Subtype.ext
-    exact ((congrArg Subtype.val hmy).trans hy₁k).symm
-  rw [h2]
-  exact h1
-
 theorem map_eq_of_mem_cSec {u q : G} {H : Subgroup G}
     (hH : IsPCompIn 2 (centralizer ({u} : Set G)) H)
     (hq : q ∈ centralizer ({u} : Set G)) (hqH : q ∈ centralizerSection H (pPrimeCoreOf 2 H)) :
@@ -398,7 +376,7 @@ theorem map_eq_of_mem_cSec {u q : G} {H : Subgroup G}
         barMk ↥(centralizer ({u} : Set G)) m := by
   intro m hm
   have hsub : (H.subgroupOf (centralizer ({u} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hH).2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hH).2.1 Subgroup.IsSubnormal.top
   have hmH : (m : G) ∈ H := Subgroup.mem_subgroupOf.mp hm
   have h1 := hqH.2.2 _ hmH
   have hcY : ⁅(m : G), q⁆ ∈ centralizer ({u} : Set G) := by
@@ -429,7 +407,7 @@ theorem gsFixedLayer_le_sup_conjugate_of_pumpup
   have hzY : z ∈ Y := mem_centralizer_symm hlt.2.2.1
   have hMaY : conjugate H z ≤ Y := by
     intro y hy
-    rw [CFSG.ComponentClassification.UnbalancedLayer.mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 : z⁻¹ * (z * y * z⁻¹) * z ∈ Y :=
       Y.mul_mem (Y.mul_mem (Y.inv_mem hzY) (hMY hy)) hzY
     rwa [show z⁻¹ * (z * y * z⁻¹) * z = y by group] at h1
@@ -451,7 +429,7 @@ theorem gsFixedLayer_le_sup_conjugate_of_pumpup
   have hconjH : ((conjugate H z).subgroupOf Y).map (barMk Y) =
       conjSub (barMk Y s)⁻¹ ((H.subgroupOf Y).map (barMk Y)) := by
     rw [← CFSG.ComponentClassification.UnbalancedLayer.conjugate_subgroupOf_eq H Y s,
-      CFSG.ComponentClassification.UnbalancedLayer.map_conjugate]
+      Quasithin.H13.NQRigid.map_conjugate_hom]
     rfl
   have hsupH : ((H.subgroupOf Y ⊔ (conjugate H z).subgroupOf Y)).map (barMk Y) =
       L ⊔ conjSub (barMk Y s)⁻¹ L := by
@@ -503,7 +481,7 @@ theorem gsFixedLayer_le_sup_conjugate_of_pumpup
     have h2 : pPrimeCore 2 Y ≤ normalizer ((conjugate H z).subgroupOf Y : Set Y) :=
       CFSG.ComponentClassification.UnbalancedLayer.pPrimeCore_le_normalizer hMaP
     exact (le_inf h1 h2).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)
-  have hNodd : Odd (Nat.card (pPrimeCore 2 Y)) := odd_card_pPrimeCore Y
+  have hNodd : Odd (Nat.card (pPrimeCore 2 Y)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y
   have hΛY_M : Λ.subgroupOf Y ≤ H.subgroupOf Y ⊔ (conjugate H z).subgroupOf Y :=
     CFSG.ComponentClassification.UnbalancedLayer.le_of_perfect_le_sup_of_odd
       (K := H.subgroupOf Y ⊔ (conjugate H z).subgroupOf Y) (R := pPrimeCore 2 Y)
@@ -544,7 +522,7 @@ theorem unbal_pumpup {y : G} (hu : IsUnbalancingTriple z y J)
 theorem eq_of_perfect_subnormal {K : Type*} [Group K] {A D : Subgroup K} (hAD : A ≤ D)
     (hDq : CFSG.IsQuasisimple ↥D) (hA : ⁅A, A⁆ = A) (hne : A ≠ ⊥)
     (hsub : (A.subgroupOf D).IsSubnormal) : A = D := by
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hDq hsub with htop | hcent
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hDq hsub with htop | hcent
   · refine le_antisymm hAD fun d hd => ?_
     have : (⟨d, hd⟩ : ↥D) ∈ A.subgroupOf D := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.mp this
@@ -640,7 +618,7 @@ theorem kBar_equiv_quotient_of_diag (hlt : PumpUpLT 2 z J u H) (hΛ : IsLam z u 
     hΔC.trans inf_le_right
   have hmap2 := isTwoComponent_map_barMk hso hΛC hΛ2
   have hsubC : ((bar u Λ).subgroupOf (centralizer ({sbar z hzY} : Set _))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hmap2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hmap2.1 Subgroup.IsSubnormal.top
   have hsubΔ := isSubnormal_inf_subgroupOf hsubC hΔcent
   have hΔq' : CFSG.IsQuasisimple ↥(swapDiag hAB).range :=
     (AssemblyBPredicates.isQuasisimple_iff_native _).1 hΔq
@@ -703,16 +681,6 @@ theorem isSimple_of_hasL2Model {L : Type} [Group L] (h : HasL2Model L IsFM9) :
   obtain ⟨F₀, _, _, e0, hF₀, -⟩ := IVK.Proofs2.exists_l2Field_of_hasL2Model hq hmodel
   exact IVK.Proofs2.isSimpleGroup_of_l2 hF₀ e0
 
-theorem center_eq_bot_of_isSimple {Q : Type} [Group Q] (hs : IsSimpleGroup Q)
-    (hq : CFSG.IsQuasisimple Q) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple' hq
-    apply hab
-    have ha : a ∈ center Q := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem hasL2Model_bar (hgen4 : CFSG.GH74.Gen4 G) (T7 : St1Thm7 G) (hC2 : C2Facts) {u : G}
     (hu2 : orderOf u = 2) {H : Subgroup G} (hH : IsPCompIn 2 (centralizer ({u} : Set G)) H)
     (hU2 : InU2 (kBar H)) (hno : ¬ IsL34Quotient (kBar H)) :
@@ -750,7 +718,7 @@ theorem isTerminallyUnbalancing_of_maximal_twoPartCard {y z : G} {J : Subgroup G
     have hQrk : pRank 2 ↥Q = pRank 2 ↥(CxK z J) := pRank_eq_of_isSylowOf hQ
     have hrkH : pRank 2 ↥(CxK z J) ≤ pRank 2 ↥(CxK u H) := by
       rw [← hQrk]
-      exact Bg.pRank_subgroup_mono one_lt_two hQle
+      exact RankThree.PartOne.Quotient36.pRank_mono_subgroup one_lt_two hQle
     have hle := hmax u H hlt huy hunb hrkH
     have hcardQ : Nat.card ↥Q = 2 ^ (Nat.card ↥(CxK z J)).factorization 2 := hQ.card_eq
     have hle' : 2 ^ (Nat.card ↥(CxK u H)).factorization 2 ≤

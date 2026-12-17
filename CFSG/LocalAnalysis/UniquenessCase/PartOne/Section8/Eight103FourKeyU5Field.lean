@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -20,7 +21,7 @@ private theorem phi_pow_four (h : UnitaryFieldData 2 2 K) (φ : K ≃+* K) : φ 
   let : CharP K 2 := h.charP
   let : Algebra (ZMod 2) K := ZMod.algebra K 2
   let σ : K ≃ₐ[ZMod 2] K :=
-    AlgEquiv.ofRingEquiv (f := φ) (by
+    AlgEquiv.ofCommutes (e := φ) (by
       intro x
       have hcomm : (φ.toRingHom.comp (algebraMap (ZMod 2) K) : ZMod 2 →+* K) =
           algebraMap (ZMod 2) K := RingHom.ext_zmod _ _
@@ -178,7 +179,7 @@ theorem card_ker_uConjAut_five (h : UnitaryFieldData 2 2 K) :
   have hcard : Nat.card ((rootsOfUnityToUUScalars h).range) = Nat.card (rootsOfUnity 5 K) :=
     (Nat.card_congr (Equiv.ofInjective (rootsOfUnityToUUScalars h) hinj)).symm
   rw [hcard]
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd 5]
+  rw [natCard_rootsOfUnity_eq_gcd 5]
   rw [h.card]
   norm_num
 

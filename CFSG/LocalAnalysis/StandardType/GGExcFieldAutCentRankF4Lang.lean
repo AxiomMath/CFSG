@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
-public import Certificates.Certificate8064
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FieldCopy
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
@@ -11,7 +10,6 @@ import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-import CFSG.ClassicalGroups
 import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 import CFSG.Dihedral.DihedralFusionPrefixes
 import CFSG.GH74.GLS.Classes
@@ -19,7 +17,6 @@ import CFSG.GH74.Statements
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerSimple
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -82,7 +79,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -95,17 +91,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-import Certificates.Certificate1
 import Certificates.Certificate10
-import Certificates.Certificate10050
 import Certificates.Certificate11
 import Certificates.Certificate12
 import Certificates.Certificate13659
 import Certificates.Certificate13660
 import Certificates.Certificate18000
 import Certificates.Certificate1952
-import Certificates.Certificate2
-import Certificates.Certificate2265
 import Certificates.Certificate3
 import Certificates.Certificate3952
 import Certificates.Certificate4
@@ -119,8 +111,12 @@ import Certificates.Certificate8117
 import Certificates.Certificate9
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.Quasithin.Background.G2UGroupsInputs
+import Certificates.Certificate7014
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 

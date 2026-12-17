@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,12 +57,8 @@ theorem card_normalizer_fiveCycle_le :
     _ ≤ 10 := h
 
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem factorization_card_alt6 : (Nat.card (alternatingGroup (Fin 6))).factorization 5 = 1 := by
-  rw [card_alt6]
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h := Nat.Prime.factorization_pos_of_dvd Nat.prime_five (by norm_num : (360 : ℕ) ≠ 0)
     (by norm_num)
   have h2 : (360 : ℕ).factorization 5 ≤ 1 := by
@@ -165,23 +164,13 @@ variable {Γ : Type*} [Group Γ]
 theorem finite_of_equiv_alt6 (e : Γ ≃* alternatingGroup (Fin 6)) : Finite Γ :=
   Finite.of_equiv _ e.toEquiv.symm
 
-theorem card_of_equiv_alt6 (e : Γ ≃* alternatingGroup (Fin 6)) : Nat.card Γ = 360 := by
-  rw [Nat.card_congr e.toEquiv, card_alt6]
-
-theorem isSimpleGroup_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem isSimpleGroup_of_equiv_alt6 (e : Γ ≃* alternatingGroup (Fin 6)) : IsSimpleGroup Γ :=
-  haveI := isSimpleGroup_alt6
-  e.isSimpleGroup
-
 theorem orbit_card_cases {X : Type*} [MulAction Γ X] (e : Γ ≃* alternatingGroup (Fin 6)) (x : X) :
     (MulAction.orbit Γ x).ncard = 1 ∨
       (6 ≤ (MulAction.orbit Γ x).ncard ∧ (MulAction.orbit Γ x).ncard ∣ 360 ∧
         (MulAction.orbit Γ x).ncard ≠ 8 ∧ (MulAction.orbit Γ x).ncard ≠ 9 ∧
         (MulAction.orbit Γ x).ncard ≠ 18) := by
   have hfin : Finite Γ := finite_of_equiv_alt6 e
-  have hsimple : IsSimpleGroup Γ := isSimpleGroup_of_equiv_alt6 e
+  have hsimple : IsSimpleGroup Γ := isSimpleGroup_of_alt6 e
   rw [← MulAction.index_stabilizer Γ x]
   set K := MulAction.stabilizer Γ x with hK
   by_cases htop : K = ⊤
@@ -189,10 +178,10 @@ theorem orbit_card_cases {X : Type*} [MulAction Γ X] (e : Γ ≃* alternatingGr
     rw [htop, Subgroup.index_top]
   · right
     have hdvd : K.index ∣ 360 := by
-      rw [← card_of_equiv_alt6 e]
+      rw [← card_six e]
       exact Subgroup.index_dvd_card K
     have hmul : Nat.card K * K.index = 360 := by
-      rw [← card_of_equiv_alt6 e]
+      rw [← card_six e]
       exact Subgroup.card_mul_index K
     have h6 : 6 ≤ K.index := by
       by_contra hlt0
@@ -215,7 +204,7 @@ theorem orbit_card_cases {X : Type*} [MulAction Γ X] (e : Γ ≃* alternatingGr
           simpa using this
       have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hker
       have hle := Nat.card_le_card_of_injective φ hinj
-      rw [Nat.card_perm, card_of_equiv_alt6 e] at hle
+      rw [Nat.card_perm, card_six e] at hle
       have hq : Nat.card (Γ ⧸ K) = K.index := rfl
       rw [hq] at hle
       interval_cases (K.index) <;> simp [Nat.factorial] at hle

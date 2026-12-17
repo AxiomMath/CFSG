@@ -158,7 +158,7 @@ theorem mem_V1_of_comm
   have hur : ∀ x ∈ V, u * x * u⁻¹ = r * x * r⁻¹ := by
     intro x hx
     have := congrArg (fun f : MulAut ↥V => ((f ⟨x, hx⟩ : ↥V) : G)) hre
-    simp only [S127.Mod.conjAct_val] at this
+    simp only [SimsF5.tr_conjAct_apply] at this
     exact this.symm
   obtain ⟨-, -, -, hsq, hR, -⟩ := S127.Mod.lemma12_7_2_two h1222 h
   by_cases hrC : r ∈ Subgroup.centralizer (V : Set G)

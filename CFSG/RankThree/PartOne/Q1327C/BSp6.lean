@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327C.BSp6Matrix
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -37,7 +39,7 @@ theorem card_torusP [Finite K] {p : ℕ} (hp : p.Prime) (hrK : p ∣ Nat.card K�
     Nat.card (torusP p K) = p ^ 3 := by
   unfold torusP
   rw [← Nat.card_congr (MonoidHom.ofInjective (torusPhom_injective (K := K) p)).toEquiv]
-  exact card_fun_rootsOfUnity (card_rootsOfUnity_of_dvd hp hrK)
+  exact card_fun_rootsOfUnity (PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hp hrK)
 
 theorem sp3_signed_perm_data {Y : Type} [Group Y] [Finite Y] {p : ℕ} {ζ : Kˣ}
     (hζ : orderOf ζ = p) (E : Subgroup Y) (χ : Y ≃* StatedSp 3 K)
@@ -88,7 +90,7 @@ theorem sp3_signed_perm_data {Y : Type} [Group Y] [Finite Y] {p : ℕ} {ζ : Kˣ
       rwa [hζ] at this
     exact ⟨hdvd _ h0, hdvd _ h1', hdvd _ h2'⟩
   · intro i
-    apply mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro s hs
     rw [hmemE] at hs ⊢
     obtain ⟨t, ht, hts⟩ := mem_torusP.1 hs
@@ -102,7 +104,7 @@ theorem sp3_signed_perm_data {Y : Type} [Group Y] [Finite Y] {p : ℕ} {ζ : Kˣ
     by_cases hk : k = i
     · simp [hk, inv_pow, ht i]
     · simp [hk, ht k]
-  · apply mem_normalizer_of_conj_le
+  · apply mem_normalizer_of_forall_conj_mem
     intro s hs
     rw [hmemE] at hs ⊢
     obtain ⟨t, ht, hts⟩ := mem_torusP.1 hs
@@ -156,11 +158,5 @@ theorem not_dvd_index_of_val {M : Type} [Group M] [Finite M] {T : Subgroup M} {p
   have h3 : multiplicity p T.index = 0 := by omega
   intro hd
   exact (dvd_iff_multiplicity_ne_zero hI).1 hd h3
-
-theorem gcd_two_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f) : Nat.gcd 2 (2 ^ f - 1) = 1 := by
-  have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have hm : (2 ^ f - 1) % 2 = 1 := by omega
-  exact Nat.coprime_two_left.2 (Nat.odd_iff.2 hm)
 
 end CFSG.RankThree.PartOne.Q1327C

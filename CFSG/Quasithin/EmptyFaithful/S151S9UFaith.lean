@@ -39,7 +39,7 @@ theorem false_of_block_not_centralizing {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le Subgroup.le_normalizer hTMz))
   have hKH : IsSubnormal K (mZ1516 Mc Z₁ ⊔ (S₂ : Subgroup G)) :=
-    A3.subnormal_trans (A3.subnormal_of_normal hKM hKn) hmZH
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hKM hKn) hmZH
   have hKc : K ∈ cComp (mZ1516 Mc Z₁ ⊔ (S₂ : Subgroup G)) := cComp_mem_of_subnormal hKH hK
   have hzZ : Subgroup.zpowers z ≤ quasithinOmegaOneCenter (S₂ : Subgroup G) :=
     (Subgroup.zpowers_le).mpr hz

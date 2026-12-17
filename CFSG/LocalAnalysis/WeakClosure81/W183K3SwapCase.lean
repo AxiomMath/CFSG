@@ -116,7 +116,7 @@ theorem false_of_zeta_normalizes (c : SwapCfg Y T L₁ L₂ a) {D : Subgroup (LG
       rw [heq]
       exact c.inf_le_centre hmem
     have habel : L₁ ≤ quasiCentre L₁ :=
-      (le_of_eq (quasi_commutator_eq c.two.quasi₁).symm).trans hcomm
+      (le_of_eq (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple c.two.quasi₁).symm).trans hcomm
     obtain ⟨p, hp, q, hq, hpq⟩ := quasi_exists_noncomm c.two.quasi₁
     exact hpq ((mem_quasiCentre.mp (habel hp)).2 q hq)
 

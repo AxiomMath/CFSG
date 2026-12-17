@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,22 +13,14 @@ namespace CFSG.Quasithin.H13.S126P31
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
-private theorem psl34a_mem_zpowers_three_exists {G : Type*} [Group G] {g x : G} (hg : g ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers g) : ∃ i : ℕ, i < 3 ∧ g ^ i = x := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨(m % 3).toNat, by omega, ?_⟩
-  rw [zpow_eq_zpow_emod' m hg, ← zpow_natCast]
-  congr 1
-  omega
-
 private theorem psl34a_zpowers_inf_eq_bot {G : Type*} [Group G]
     (E : CFSG.RankThree.Asc83Table.E9Basis G) :
     Subgroup.zpowers E.a ⊓ Subgroup.zpowers E.b = ⊥ := by
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.mp hx
-  obtain ⟨i, hi, rfl⟩ := psl34a_mem_zpowers_three_exists E.ha hxa
-  obtain ⟨j, hj, hij⟩ := psl34a_mem_zpowers_three_exists E.hb hxb
+  obtain ⟨i, hi, rfl⟩ := modelB_exists_pow_lt_three E.ha hxa
+  obtain ⟨j, hj, hij⟩ := modelB_exists_pow_lt_three E.hb hxb
   have h1 : CFSG.RankThree.Asc83Table.basisProd E.vec ![(i : ZMod 3), 0] =
       CFSG.RankThree.Asc83Table.basisProd E.vec ![0, (j : ZMod 3)] := by
     rw [E.basisProd_vec, E.basisProd_vec]

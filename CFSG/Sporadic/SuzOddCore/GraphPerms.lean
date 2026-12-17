@@ -1,8 +1,9 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.GraphArraysCheck
 public import CFSG.Sporadic.SuzOddCore.Perms
 public import CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
+public import CFSG.Sporadic.SuzOddCore.GraphArraysCheckInputs
 
 public noncomputable section
 
@@ -82,14 +83,14 @@ theorem localGen_le_strong : localGenArrs.size ≤ localStrongArrs.size := by
   CFSG.Blueprint.NativeSporadic.decode 3 64 1 suzd2F3r64aM1Text
 
 theorem rep_suzOuter : Rep 22880 outerArr suzOuter :=
-  (rep_permC (Bool.and_eq_true_iff.1 graphArrays_check.1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 CertificateChecks.KernelSpor.OddCore.facts2295.1).2).1
 
 theorem rep_centerFull
     {r : ℕ} (hr : r < 9) : Rep 22880 (centerFull r) (centerFullPerm r) :=
-  (rep_permC (Bool.and_eq_true_iff.1 (graphArrays_check.2.2.1 r hr).1).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.facts2295.2.2.1 r hr).1).2).1
 
 theorem rep_centerCompact {r : ℕ} (hr : r < 9) :
     Rep 280 (centerCompact r) (centerCompactPerm r) :=
-  (rep_permC (Bool.and_eq_true_iff.1 (graphArrays_check.2.2.1 r hr).2).2).1
+  (rep_permC (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.facts2295.2.2.1 r hr).2).2).1
 
 end CFSG.Sporadic.SuzOddCore

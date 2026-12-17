@@ -73,7 +73,7 @@ theorem twinYSl4Small3_true : TwinYSl4Small3 := by
   have hone : ∀ j : ι, j = i := fun j => (hx₀ j).trans (hx₀ i).symm
   have hadm : StatedLieAdmissible t' n' 3 1 := by
     rcases hsmall with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Q3Z.statedLieAdmissible_psp2
+    · exact Q3Z.admissible_psp_two_three
     · exact Q3TC.statedLieAdmissible_sl4_three
     · exact ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide⟩
     · exact ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩

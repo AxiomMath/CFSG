@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasic
 public import CFSG.CharacterTheory.Wreathed.ReducedNoncentralInvolution
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -91,7 +92,7 @@ theorem eq_one_of_forall_commute {p f : ℕ} (hp : p.Prime) (hpodd : Odd p) (hf 
         (SemidirectProduct.inl (specialInclusion F b m hm heven w) * SemidirectProduct.inr σ)⁻¹ =
           SemidirectProduct.inl (specialInclusion F b m hm heven t) := by
       rw [hconj, mul_inv_cancel_right]
-    rw [semidirect_conj_inl] at hconj'
+    rw [conj_inl] at hconj'
     have h1 := SemidirectProduct.inl_injective hconj'
     simp only [SemidirectProduct.mul_left, SemidirectProduct.left_inl, SemidirectProduct.left_inr,
       SemidirectProduct.mul_right, SemidirectProduct.right_inl, SemidirectProduct.right_inr,

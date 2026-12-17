@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrWeylA
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveTypeA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -37,7 +39,7 @@ theorem ggDichotomy_refined_of_dvd (hL : GGLBalanceInput) {p : ℕ}
   have hxBs : x ∈ Bs := hBsB.1 hS.2.1
   have hJJ : ⁅J, J⁆ = J :=
     commutator_self_eq_of_isQuasisimple hDJ.1.2.2.2.2.2.1.2.2
-  have hBsL : Bs ≤ normalizer (L : Set G) := GGDichotomy.le_normalizer_of_innerDiagOn hInn.1
+  have hBsL : Bs ≤ normalizer (L : Set G) := ggInnerDiagOn_le_normalizer hInn.1
   have hBsJ : Bs ≤ normalizer (J : Set G) :=
     GGDichotomy.le_normalizer_stdSub hcomm hBsB.1 hDJ.1 hBsL
   have hEBs : ggFixG Bs t ≤ Bs := Subgroup.map_subtype_le _
@@ -45,7 +47,7 @@ theorem ggDichotomy_refined_of_dvd (hL : GGLBalanceInput) {p : ℕ}
     (CatalogueBAlternating.pComponent_subgroupOf_iff_lBalance p _ Jt hJC).mp hpc
   have hKGroup : ∀ d : G, d ≠ 1 →
       CFSG.Open.lBalanceIsKGroup ↥(centralizer ({d} : Set G)) := fun d hd =>
-    lBalanceIsKGroup_of_kProper hKP (centralizer_singleton_ne_top_of_isSimpleGroup hnab hd)
+    lBalanceIsKGroup_of_kProper hKP (centralizer_ne_top hnab hd)
   have step : ∀ (d : G) (X : Subgroup G), d ≠ 1 → d ∈ ggFixG Bs t →
       LargeEvenPComponent p (centralizer ({d} : Set G)) X → J ≤ X →
       Jt ≤ X ∨ ∀ a ∈ ggInduced J Bs, t * a = a * t := by
@@ -143,7 +145,7 @@ theorem swap_mul_swap_pow_two_or_three {α : Type*} [DecidableEq α] [Fintype α
               (Ne.symm hab) hbc hac
           simpa [h3.orderOf] using pow_orderOf_eq_one (Equiv.swap b a * Equiv.swap b c)
         · left
-          have hcomm := swap_commute_of_disjoint hac had hbc hbd
+          have hcomm := commute_swap_of_disjoint hac had hbc hbd
           calc (Equiv.swap a b * Equiv.swap c d) ^ 2
               = (Equiv.swap a b) ^ 2 * (Equiv.swap c d) ^ 2 := hcomm.mul_pow 2
             _ = 1 := by

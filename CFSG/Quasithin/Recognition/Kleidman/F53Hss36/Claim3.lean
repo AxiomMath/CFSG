@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.S7Fin
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.LemmaTV
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.Claim1
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.VecStab
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_nbr_sup_eq_top {β' : Geo H M} (hβ' : vtype β' = false) {y : G}
   obtain ⟨μ0, hμ0⟩ := exists_adj β'
   have hμ0' : μ0 ∈ nbrs β' := hμ0
   have hS := CFSG.Quasithin.F53.sylow_stab_inf_left C.hA hμ0'
-  have hT := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS θ
+  have hT := A38c7.isSylowTwoOf_map_hom_range hS θ
   rw [MonoidHom.range_eq_top.mpr hθs] at hT
   obtain ⟨g0, hg0⟩ := exists_conj_S5Syl (card_of_isSylowTwoOf_top hT)
   have hθy : θ ⟨y, hy⟩ ≠ 1 := by
@@ -150,7 +151,7 @@ theorem exists_nbr_sup_eq_top {β' : Geo H M} (hβ' : vtype β' = false) {y : G}
   have hQδ : Qv β' ≤ stab (k • μ0) := Qv_le_stab_of_mem_nbrs C.hA hδ
   have hker' : q⁻¹ * ⟨g, hg⟩ ∈ X'.subgroupOf (stab β') := by
     rw [Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_sup_left ⟨(CFSG.Quasithin.F53B3.N37.Qv_le_stab_self β') hker, hQδ hker⟩
+    exact Subgroup.mem_sup_left ⟨(S29.S29Step5.Qv_le_stab_self β') hker, hQδ hker⟩
   have hgX : (⟨g, hg⟩ : ↥(stab β')) ∈ X'.subgroupOf (stab β') := by
     have := mul_mem (hQle hq) hker'
     simpa using this
@@ -160,8 +161,8 @@ theorem false_of_comm_Wnn_le (hI : ⁅Wnn β, Vn α'⁆ ≤ Vn β) : False := by
   obtain ⟨y, hyV, hyQ⟩ := Set.not_subset.mp C.not_Vn_alpha'_le_Qv_beta
   have hys : y ∈ stab β := C.Vn_alpha'_le_stab hyV
   obtain ⟨δ, hδ, hX⟩ := C.exists_nbr_sup_eq_top C.vtype_beta hys hyQ
-  have hvδ : vtype δ = true := vtype_true_of_mem_nbrs_false hδ C.vtype_beta
-  have hβδ : β ∈ nbrs δ := mem_nbrs_comm hδ
+  have hvδ : vtype δ = true := Stellmacher.tabE_vtype_of_adj_false hδ C.vtype_beta
+  have hβδ : β ∈ nbrs δ := S42B1.nbrs_symm hδ
   have key : ∀ g ∈ Vn α', ∀ w ∈ Wn δ, g * w * g⁻¹ ∈ Wn δ := by
     intro g hg w hw
     have hw' : w ∈ Wnn β := Wn_le_Wnn hδ hw
@@ -187,7 +188,7 @@ theorem false_of_comm_Wnn_le (hI : ⁅Wnn β, Vn α'⁆ ≤ Vn β) : False := by
     refine eq_bot_of_normalizer_transitive_vertex C.hA (α := δ) (β := β)
       (show (graph (H ⊔ M) H M).Adj δ β from hβδ) (U := Wn δ) ?_ ?_ ?_
     · have hQ : Wn δ ≤ Qv δ := C.Wn_le_Qv hvδ
-      exact le_inf (hQ.trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self δ))
+      exact le_inf (hQ.trans (S29.S29Step5.Qv_le_stab_self δ))
         (hQ.trans (Qv_le_stab_of_mem_nbrs C.hA hβδ))
     · intro ε hε ε' hε'
       obtain ⟨g, hg, hgε⟩ := stab_transitive_on_nbrs hε hε'
@@ -204,7 +205,7 @@ theorem comm_Wnn_Vn_le (hW : Wnn β ≤ Vn β ⊔ Qv α') :
   refine (Subgroup.commutator_mono hW le_rfl).trans ?_
   refine comm_sup_le_of_normalizes (N := ⁅Vn β, Vn α'⁆ ⊔ Zv α') ?_ ?_ le_sup_left ?_
   · exact C.Vn_beta_le_stab.trans (stab_le_normalizer_Vn α')
-  · exact (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self α').trans (stab_le_normalizer_Vn α')
+  · exact (S29.S29Step5.Qv_le_stab_self α').trans (stab_le_normalizer_Vn α')
   · calc ⁅Qv α', Vn α'⁆ = ⁅Vn α', Qv α'⁆ := Subgroup.commutator_comm _ _
       _ = Zv α' := C.comm_Vn_Qv_eq C.vtype_alpha'
       _ ≤ _ := le_sup_right
@@ -244,7 +245,7 @@ theorem relIndex_ne_two_of_comm_eq_bot (hK : ⁅Vn β ⊓ Qv α', Vn α'⁆ = �
         have e1 : v = k⁻¹ * v0 := by simp [hkdef, mul_assoc]
         have hkV : k ∈ Vn β := hkK.1
         have hcomm : k⁻¹ * c * k = c := by
-          have := CFSG.Quasithin.F53B3.N37.elemAbelian_comm hVab (Subgroup.inv_mem _ hkV) hcV
+          have := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVab (Subgroup.inv_mem _ hkV) hcV
           rw [this, mul_assoc]; simp
         have e2 : ⁅v, y⁆ = k⁻¹ * c * k := by
           have hyk : y * k * y⁻¹ = k := by rw [← hky]; simp [mul_assoc]
@@ -263,7 +264,7 @@ theorem relIndex_ne_two_of_comm_eq_bot (hK : ⁅Vn β ⊓ Qv α', Vn α'⁆ = �
     (Subgroup.zpowers_le).mpr (stab_le_normalizer_Vn β hys)
   have hnorm : ⁅Vn β, Subgroup.zpowers y⁆ ≤ Subgroup.normalizer (F53B3.Cv β : Set G) :=
     (comm_le_of_le_normalizer hyN).trans
-      (((C.Vn_le_Qv_self C.vtype_beta).trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self β)).trans
+      (((C.Vn_le_Qv_self C.vtype_beta).trans (S29.S29Step5.Qv_le_stab_self β)).trans
         (CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv β))
   have h5 := relIndex_sup_le_natCard hnorm
   have h6 : (F53B3.Cv β).relIndex (commSec (Subgroup.zpowers y) (F53B3.Cv β) (Vn β)) ≤ 2 :=
@@ -276,7 +277,7 @@ theorem mem_oTwoRes_sup_of_relIndex_four {δ δ' : Geo H M} (hδ : vtype δ = fa
   obtain ⟨hN, θ, βm, hθs, hθk, hsd⟩ := C.exists_secData hδ
   obtain ⟨-, hAK, -, hq0⟩ := hss114_d C.hA C.hb3 hd
   have hVδs : Vn δ ≤ stab δ :=
-    (C.Vn_le_Qv_self hδ).trans (CFSG.Quasithin.F53B3.N37.Qv_le_stab_self δ)
+    (C.Vn_le_Qv_self hδ).trans (S29.S29Step5.Qv_le_stab_self δ)
   have hLX : F53B3.Cv δ ≤ Vn δ := inf_le_left
   have hstabN := CFSG.Quasithin.F53B3.N37.stab_le_normalizer_Cv (H := H) (M := M) δ
   have hXN : ⁅Vn δ, Vn δ'⁆ ≤ Subgroup.normalizer (F53B3.Cv δ : Set G) :=
@@ -346,7 +347,7 @@ theorem claim3 : ¬ Wnn β ≤ Vn β ⊔ Qv α' := by
     ?_ ?_
   · rw [sup_eq_left.mpr (Vn_le_Wnn_self β), Subgroup.relIndex_self, one_mul]
     have hDle : (Vn β ⊔ Zv α') ⊓ Wnn β ≤ Zv α' ⊔ Vn β := inf_le_left.trans (le_of_eq (sup_comm _ _))
-    have h5 := Subgroup.relIndex_le_of_le_right hDle (relIndex_ne_zero' (Vn β) (Zv α' ⊔ Vn β))
+    have h5 := Subgroup.relIndex_le_of_le_right hDle (Stroth.s1_relIndex_ne_zero (Vn β) (Zv α' ⊔ Vn β))
     have h6 := relIndex_sup_le_natCard hZnorm
     have h7 : Nat.card (Zv α') = 2 := C.card_Zv_false C.vtype_alpha'
     omega

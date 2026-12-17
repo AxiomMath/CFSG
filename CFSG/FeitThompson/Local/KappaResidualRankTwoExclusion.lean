@@ -19,6 +19,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -65,7 +66,7 @@ theorem isPlaneAt_of_mulEquiv_pi {p : ℕ} {B : Subgroup G}
   · exact congrArg (Subgroup.subtype B)
       (e.injective (a₁ := (⟨x, hx⟩ : ↥B) ^ p) (a₂ := 1)
         (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one]))
-  · rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+  · rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 omit [Finite G] in
 theorem nonempty_mulEquiv_of_isPlaneAt {p : ℕ} (hp : p.Prime) {B : Subgroup G}
@@ -91,7 +92,7 @@ theorem exists_isPlaneAt_le_of_two_le_elementaryAbelianPRank {p : ℕ} (hp : p.P
   have hfac : (Nat.card ↥V).factorization p = (Nat.card ↥M).factorization p := by
     have h3 : (V.index).factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hidxV
     have h4 := congrArg (fun n => n.factorization p) h1
-    simp only [Nat.factorization_mul h2 Nat.card_pos.ne', Finsupp.add_apply, h3, zero_add] at h4
+    simp only [Nat.factorization_mul h2 Nat.card_pos.ne', add_apply, h3, zero_add] at h4
     exact h4
   obtain ⟨T, -, hTV, hTcard⟩ :=
     exists_le_natCard_eq_pow_factorization (G := ↥M) hp (H := V) (R := ⊥) bot_le IsPGroup.of_bot
@@ -103,7 +104,7 @@ theorem exists_isPlaneAt_le_of_two_le_elementaryAbelianPRank {p : ℕ} (hp : p.P
       (mem_elementaryAbelianRanks.2 ⟨⊤, ⟨Subgroup.topEquiv.trans e⟩⟩)
   have hA'p : IsPGroup p ↥A' := by
     refine IsPGroup.of_card (n := 2) ?_
-    rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
   obtain ⟨g, hg⟩ := exists_le_conj_smul_of_isPGroup (P := T) hTcard hA'p
   have hTrank : 2 ≤ elementaryAbelianPRank p ↥T := by
     calc 2 ≤ elementaryAbelianPRank p ↥A' := hA'rank

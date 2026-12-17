@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieReduce
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalTightCommuting
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -124,9 +125,6 @@ theorem centralInv_mem_of_isSylowOf [Finite H] {J Q : Subgroup H} (e : J ≃* SL
   rw [← (eq_one_or_centralInv_of_sq e hF (hQ.le hw) hwsq).resolve_left hw1]
   exact hw
 
-private theorem sl2Three_exp_aux : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by
-  decide +kernel
-
 private theorem sl2Three_odd_aux : ∀ x : SL(2, ZMod 3), x ^ 3 = 1 → x ≠ 1 →
     ∃ g : SL(2, ZMod 3), (x * (g * x⁻¹ * g⁻¹)) ^ 4 = 1 ∧ x * (g * x⁻¹ * g⁻¹) ≠ 1 := by
   decide +kernel
@@ -155,7 +153,7 @@ theorem eq_bot_of_normal_odd {J N : Subgroup H} (e : J ≃* SL(2, F)) (hF : Odd 
     by_contra hx1
     have hx3 : x ^ 3 = 1 := by
       have h12 : (⟨x, hNJ hx⟩ : J) ^ 12 = 1 :=
-        e'.injective (by rw [map_pow, map_one]; exact sl2Three_exp_aux _)
+        e'.injective (by rw [map_pow, map_one]; exact sl2_three_pow_twelve _)
       have hx12 : x ^ 12 = 1 := by simpa using congrArg Subtype.val h12
       have hdvd : orderOf x ∣ Nat.card N := by
         have := orderOf_dvd_natCard (⟨x, hx⟩ : N)
@@ -226,7 +224,7 @@ theorem exists_conj_fixed_or_commute (h3 : SL2OuterComm) [Finite H] (hF : Odd (N
   obtain ⟨Ps, hPs⟩ := (hT.comap_subtype : IsPGroup 2 (T.subgroupOf M)).exists_le_sylow
   set P : Subgroup H := (Ps : Subgroup M).map M.subtype with hPdef
   have hP : IsSylowOf 2 P M := ⟨Ps, rfl⟩
-  have hTP : T ≤ P := fun x hx => ⟨⟨x, mem_sup_right hx⟩, hPs hx, rfl⟩
+  have hTP : T ≤ P := fun x hx => ⟨⟨x, Subgroup.mem_sup_right hx⟩, hPs hx, rfl⟩
   have hS : IsSylowOf 2 (P ⊓ K) K := hP.inf_of_le_normalizer le_sup_left hMN
   have hP2 : IsPGroup 2 P := hP.isPGroup
   have hSτ : ∀ τ ∈ T, conjSubgroup τ (P ⊓ K) = P ⊓ K := by
@@ -261,7 +259,7 @@ theorem exists_conj_fixed_or_commute (h3 : SL2OuterComm) [Finite H] (hF : Odd (N
   set e₁ := conjEquiv e k
   have hCZ₁ := centralizer_le_normalizer_conj e hCZ k
   have htight₁ := tightlyEmbedded_of_centralizer_le e₁ hF hCZ₁
-  have hQ₁J₁ : IsSylowOf 2 Q₁ J₁ := isSylowOf_map_hom hQ₀ (MulAut.conj k).toMonoidHom
+  have hQ₁J₁ : IsSylowOf 2 Q₁ J₁ := Quasithin.H13.NQBlock.isSylowOf_map' hQ₀ (MulAut.conj k).toMonoidHom
   have hQ₁S : Q₁ ≤ P ⊓ K := by
     intro x hx
     rw [mem_conjSubgroup] at hx
@@ -271,7 +269,7 @@ theorem exists_conj_fixed_or_commute (h3 : SL2OuterComm) [Finite H] (hF : Odd (N
   set Q₂ := conjSubgroup τ Q₁ with hQ₂
   set e₂ := conjEquiv e₁ τ
   have hCZ₂ := centralizer_le_normalizer_conj e₁ hCZ₁ τ
-  have hQ₂J₂ : IsSylowOf 2 Q₂ J₂ := isSylowOf_map_hom hQ₁J₁ (MulAut.conj τ).toMonoidHom
+  have hQ₂J₂ : IsSylowOf 2 Q₂ J₂ := Quasithin.H13.NQBlock.isSylowOf_map' hQ₁J₁ (MulAut.conj τ).toMonoidHom
   have hQ₂S : Q₂ ≤ P ⊓ K := by
     rw [← hSτ τ hτ]
     exact map_mono hQ₁S

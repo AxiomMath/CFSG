@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.NestedFamily
 public import CFSG.CGT.PushingUpLit.BHS6.NestedLinear
 public import CFSG.CGT.PushingUpLit.BHS6.NestedPerm
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -56,12 +58,12 @@ theorem exists_conj_baum_le_normalizer_of_symm (hG : CharTwo G) (hT : IsSylowOf 
   obtain ⟨s, hs, hFs⟩ := hF'
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS : IsSylowOf 2 (A1b.conjSub s T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
   have hcharF : CharTwo F := charTwo_of_isBTBlock hG hS hFs
   set W : Subgroup Γ := pCoreOf 2 E with hWdef
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hE.elemAbelian.1 hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hE.elemAbelian.1 hE.elemAbelian.2
   let _ : CommGroup ↥W := commGroupOfElemAbelian hWe
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hFW : F ≤ Subgroup.normalizer (W : Set Γ) := hFE.trans hEW
   obtain ⟨D, ψ, hψβ, hβbij, hψbij, -, -, k₀, hk₀1, -, hswap, -, -⟩ :=
     block_structure_symm hG hT hE hm hn hWdef hWe
@@ -82,7 +84,7 @@ theorem exists_conj_baum_le_normalizer_of_symm (hG : CharTwo G) (hT : IsSylowOf 
   have hW'W : pCoreOf 2 F ≤ W := pCoreOf_le_of_le_block hG hT hE hF hFE
   have hW'card : Nat.card ↥(pCoreOf 2 F) = Nat.card ↥(coreMod (2 * r + 1)) := by
     have hWe' : IsElemAbelian 2 (pCoreOf 2 F) :=
-      isElemAbelian_of_forall' hFs.elemAbelian.1 hFs.elemAbelian.2
+      LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hFs.elemAbelian.1 hFs.elemAbelian.2
     let _ : CommGroup ↥(pCoreOf 2 F) := commGroupOfElemAbelian hWe'
     obtain ⟨D', -, -, hβ'bij, -⟩ := block_structure_symm hG hS hFs hr hFr rfl hWe'
     exact Nat.card_congr (Equiv.ofBijective D'.β hβ'bij)
@@ -104,7 +106,7 @@ theorem exists_conj_baum_le_normalizer_of_symm (hG : CharTwo G) (hT : IsSylowOf 
       Subgroup.mem_inf.mpr ⟨CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 F hw,
         Subgroup.mem_centralizer_iff.mpr fun y hy => hW'ab y hy w hw⟩
   have hautF : Nat.card ↥(autOn F W) = Nat.card ↥(alternatingGroup (Fin (2 * r + 1))) := by
-    rw [card_autOn_eq_relIndex hFW, inf_centralizer_pCoreOf_nested hG hT hE hF hFE]
+    rw [AutOn.card_autOn_eq_relIndex hFW, inf_centralizer_pCoreOf_nested hG hT hE hF hFE]
     obtain ⟨hF1, -⟩ := relIndex_of_isNatBy hnatF
     rw [hcapF] at hF1
     exact hF1
@@ -135,7 +137,7 @@ theorem exists_conj_baum_le_normalizer_of_symm (hG : CharTwo G) (hT : IsSylowOf 
   have hbW : b ∈ Subgroup.normalizer (W : Set Γ) := hBW hb
   have hcb : conjAct W ⟨b, hbW⟩ ∈ autOn (baum T) W := mem_autOn_iff.mpr ⟨⟨b, hbW⟩, hb, rfl⟩
   have hbN : conjAct W ⟨b, hbW⟩ ∈ Subgroup.normalizer (autOn E W : Set (MulAut ↥W)) :=
-    autOn_le_normalizer_autOn hBW hBN hcb
+    H13.Ch9.autOn_le_normalizer hBW hBN hcb
   have hconj : conjAct W ⟨y, hyW⟩ =
       conjAct W ⟨g, hgW⟩ * conjAct W ⟨b, hbW⟩ * (conjAct W ⟨g, hgW⟩)⁻¹ := by
     rw [← map_inv, ← map_mul, ← map_mul]

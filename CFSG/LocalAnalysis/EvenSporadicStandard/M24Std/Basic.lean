@@ -3,6 +3,7 @@ module
 public import CFSG.Open.FusionDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.M24
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -45,7 +46,7 @@ theorem center_eq_bot_of_isSporadic_M24
     center Y = ⊥ := by
   obtain ⟨e⟩ := hY
   have e' : Y ≃* NativeSporadic.M24 := e
-  have hc := CFSG.Sporadic.Schreier.m24_center_eq_bot'
+  have hc := RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot
   refine eq_bot_iff.2 fun y hy => ?_
   have hmem : e' y ∈ center NativeSporadic.M24 := by
     rw [mem_center_iff] at hy ⊢
@@ -56,18 +57,13 @@ theorem center_eq_bot_of_isSporadic_M24
   rw [mem_bot]
   exact e'.injective (hmem.trans (map_one e').symm)
 
-theorem isSporadic_quotient_of_center_eq_bot {Y : Type} [Group Y] (h : center Y = ⊥)
-    {s : TauCeti.SporadicName} (hs : IsSporadic Y s) : IsSporadic (Y ⧸ center Y) s := by
-  obtain ⟨e⟩ := hs
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).trans e⟩
-
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 theorem card_sylow_eq_two_of_M24
     (h : StdHyp G L) (hL : IsSporadic L .M24) (S : Sylow 2 (centralizer (L : Set G))) :
     Nat.card S = 2 := by
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic_M24 hL
-  have hq : IsSporadic (L ⧸ center L) .M24 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M24 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   have hfull := HypOne.M24.fullRowData_of_isSporadic hq
   have hinn : ∀ α : MulAut (L ⧸ center L), ∃ q, α = MulAut.conj q :=
     HypOne.M24.allInner_of_isSporadic hq

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24CInner
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiGiven
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,7 +53,7 @@ theorem fi24NoStdFi22_proved : Fi24NoStdFi22 := by
     obtain ⟨B, hB, ⟨eB⟩⟩ :=
       CFSG.ComponentClassification.RestrictedStd.Spor.exists_isComponent_fixSub_of_le
         (W := N) (a := t) hLN hL'
-    have hα2 := CFSG.ComponentClassification.RestrictedStd.Spor.conjNormal_mul_self (W := N) ht2
+    have hα2 := conjNormal_mul_self (W := N) ht2
     have hαinn : (MulAut.conjNormal t : MulAut ↥N) ∉
         CFSG.ComponentClassification.OuterAutomorphisms.inner ↥N := by
       rintro ⟨w, hw⟩

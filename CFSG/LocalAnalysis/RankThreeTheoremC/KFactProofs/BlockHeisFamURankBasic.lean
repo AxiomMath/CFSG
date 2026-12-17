@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisCoreDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossDefs
 public import CFSG.Open.StatedDefs
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -15,6 +14,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.Open.StatedDefs
 
 public section
 
@@ -57,14 +58,6 @@ theorem heisU_diagGL_mem_statedSU {K : Type} [Field K] {n q : ℕ} (hq : q ≠ 0
     exact this
   unfold StatedSU
   exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
-theorem heisU_diagGL_mem_scalars {K : Type} [Field K] {n : ℕ} {u : Fin n → Kˣ}
-    (h : diagGL n u ∈ StatedScalars (Fin n) K) : ∃ s : Kˣ, ∀ i, u i = s := by
-  obtain ⟨s, hs⟩ := h
-  refine ⟨s, fun i => ?_⟩
-  have := congrArg (fun g : GL (Fin n) K => (g : Matrix (Fin n) (Fin n) K) i i) hs
-  simp [coe_diagGL, Matrix.GeneralLinearGroup.coe_scalar] at this
-  exact Units.ext this.symm
 
 def heisUVec {G : Type*} [CommGroup G] (m : ℕ) (c : Fin 4 → G) : Fin (5 + m) → G :=
   Fin.append (![c 0, c 1, c 2, c 3, (c 0 * c 1 * c 2 * c 3)⁻¹] : Fin 5 → G) (fun _ => 1)
@@ -128,7 +121,7 @@ theorem heisU_exists_torus {K : Type} [Field K] {n q r : ℕ} (hn : 5 ≤ n) (hq
     exact Subtype.ext (Units.ext h1)
   · intro hnr c hc
     rw [hψ] at hc
-    obtain ⟨s, hs⟩ := heisU_diagGL_mem_scalars hc
+    obtain ⟨s, hs⟩ := WeakClosureHeis.diagGL_mem_scalars hc
     have hsZ : s ∈ Z := hs (Fin.castAdd m 0) ▸ (heisUVec m c (Fin.castAdd m 0)).2
     have hall : ∀ i, heisUVec m c i = ⟨s, hsZ⟩ := fun i => Subtype.ext (hs i)
     have hs1 : (⟨s, hsZ⟩ : Z) = 1 := by

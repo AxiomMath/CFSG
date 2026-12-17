@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.LocalQTM24Snd.Tr
 public import CFSG.Certificates.Kernel.LocalQTM24Snd.TrHash
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Invo
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cert
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -20,7 +22,7 @@ private theorem aux_sub_length_rounds (f : ℕ → List ℕ) (r : ℕ) :
   | zero => intro S F; exact Nat.le_refl _
   | succ r ih =>
     intro S F
-    rw [rounds_succ]
+    rw [aux_sort_rounds_succ]
     refine le_trans ?_ (ih _ _)
     rw [(mergeK_permT S (newK f S F)).length_eq, List.length_append]
     omega
@@ -37,7 +39,7 @@ theorem rounds_sorted (PG : List ℕ) (n : ℕ) (r : ℕ) :
   | zero => intro S F hS _ _; exact hS
   | succ r ih =>
     intro S F hS hF hB
-    rw [rounds_succ] at hB ⊢
+    rw [aux_sort_rounds_succ] at hB ⊢
     set f : ℕ → List ℕ := fun x => PG.map (CFSG.KC.LQT.P.mul n x) with hf
     set l : List ℕ := List.flatten (List.map f F) with hl
     have hlen : l.length = F.length * PG.length := by
@@ -103,8 +105,8 @@ theorem sub_snd {n : ℕ} (hn : n ≤ 32) (gs : List (Perm (Fin n))) (pW : List 
   set S : List ℕ := (rounds (fun x => (L.map CFSG.KC.LQT.P.code).map (CFSG.KC.LQT.P.mul n x)) d
     [CFSG.KC.LQT.P.one n] [CFSG.KC.LQT.P.one n]).1 with hSdef
   have hlen' : S.length = size := by
-    have := CFSG.KC.LQT.P.beq_iff.1 hlen
-    rwa [CFSG.KC.LQT.S.lenL_eq] at this
+    have := beq_eq_true.1 hlen
+    rwa [Misc.M12Hyp.lenL_eq] at this
   have hsorted : S.Pairwise (· < ·) := by
     refine rounds_sorted (L.map CFSG.KC.LQT.P.code) n d _ _ (List.pairwise_singleton _ _)
       (Nat.le_refl _) ?_

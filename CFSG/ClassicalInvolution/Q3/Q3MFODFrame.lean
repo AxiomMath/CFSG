@@ -29,7 +29,7 @@ theorem exists_mul_of_commute_La (h2 : (2 : F) ≠ 0) (fr : Frame Q) {a : V ≃�
       rw [← hz, La_neg_one_of_mem_span fr hx, map_neg]
     have h2' : fr.La (-1) (a x) = -s + r := by
       conv_lhs => rw [hdec]
-      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, La_neg_one_of_mem_perp fr hr]
+      rw [map_add, La_neg_one_of_mem_span fr ⟨_, rfl⟩, Balance.Bootstrap.La_neg_one_of_mem_perp fr hr]
     have h3 : r = 0 := by
       have : r + r = 0 := by
         have e : -(a x) = -s + r := h1.symm.trans h2'

@@ -16,12 +16,6 @@ section Form
 
 variable {I : Type} [Fintype I] [DecidableEq I] {A : Matrix I I ℤ} (hA : TauCeti.IsFiniteType A)
 
-theorem symmetrizer_rel (i j : I) :
-    symmetrizer hA i * (A i j : ℚ) = symmetrizer hA j * (A j i : ℚ) := by
-  have h := form_comm hA (Pi.single i 1) (Pi.single j 1)
-  rw [form_single_left, form_single_left] at h
-  simpa [Pi.single_apply] using h
-
 end Form
 
 @[expose] def bF4 (θ δ : Fin 4 → ℤ) : ℤ :=
@@ -31,9 +25,9 @@ end Form
 theorem form_F4_explicit {A : Matrix (Fin 4) (Fin 4) ℤ} (hA : TauCeti.IsFiniteType A)
     (hAe : A = !![2, -1, 0, 0; -1, 2, -1, 0; 0, -2, 2, -1; 0, 0, -1, 2]) (θ δ : Fin 4 → ℤ) :
     form hA (toRat θ) (toRat δ) = symmetrizer hA 3 * ((bF4 θ δ : ℤ) : ℚ) := by
-  have r01 := symmetrizer_rel hA 0 1
-  have r12 := symmetrizer_rel hA 1 2
-  have r23 := symmetrizer_rel hA 2 3
+  have r01 := ModelFacts.symmetrizer_mul_apply hA 0 1
+  have r12 := ModelFacts.symmetrizer_mul_apply hA 1 2
+  have r23 := ModelFacts.symmetrizer_mul_apply hA 2 3
   subst hAe
   simp at r01 r12 r23
   rw [form_eq_sum]

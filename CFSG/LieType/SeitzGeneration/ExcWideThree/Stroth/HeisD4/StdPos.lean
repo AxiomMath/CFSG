@@ -53,17 +53,12 @@ theorem stdChar_shift_wBeta_check :
 theorem triPairingHom_apply (b : Fin Tag.E6.rank → ZMod 3) (v : Fin Tag.E6.rank → ℤ) :
     triPairingHom b v = triPairing b v := rfl
 
-theorem pi_eq_sum_single (v : Fin Tag.E6.rank → ℤ) :
-    v = ∑ i, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext j
-  simp [Finset.sum_apply, Pi.single_apply]
-
 theorem triPairing_smul_eq_of_basis {b b' : Fin Tag.E6.rank → ZMod 3} {w : WeylGroup Tag.E6}
     (h : ∀ i, triPairing b (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) =
       triPairing b' (Pi.single i 1)) (v : Fin Tag.E6.rank → ℤ) :
     triPairing b (w • v) = triPairing b' v := by
-  conv_lhs => rw [pi_eq_sum_single v, Finset.smul_sum]
-  conv_rhs => rw [pi_eq_sum_single v]
+  conv_lhs => rw [StandardType.NTPlane.pi_eq_sum v, Finset.smul_sum]
+  conv_rhs => rw [StandardType.NTPlane.pi_eq_sum v]
   rw [← triPairingHom_apply, ← triPairingHom_apply, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [smul_comm, map_zsmul, map_zsmul, triPairingHom_apply, triPairingHom_apply, h i]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec83UpperModule
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
-
-theorem sec7ctr_secHyp (hc : Ctx M Q Z B) {R : Subgroup G} (hRM : R ≤ M) : SecHyp R Q Z :=
-  ⟨hc.Z_le_Q, fun _x hx _y hy => hc.hyp.toHyp79.comm_mem_V hx hy,
-    fun _x hx => hc.hyp.toHyp79.sq_mem_V hx,
-    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hRM hr)) _x).mp hx,
-    fun _r hr _x hx => (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (hRM hr)) _x).mp hx⟩
 
 theorem sec7ctr_card_Ut_le (hc : Ctx M Q Z B) {R : Subgroup G} (hRM : R ≤ M) {s : G}
     (hsR : s ∈ R) (hsc : ∀ ρ ∈ R, ⁅ρ⁻¹, s⁆ ∈ Q) {W : Subgroup G} (hZW : Z ≤ W) (hWQ : W ≤ Q)
@@ -44,7 +39,7 @@ theorem sec7ctr_card_Ut_le (hc : Ctx M Q Z B) {R : Subgroup G} (hRM : R ≤ M) {
     exact (toAdd_mem_secSub_iff hκ hZU _).mp h1
   have hsNorm : s ∈ Subgroup.normalizer (U : Set G) :=
     Subgroup.mem_normalizer_fintype fun u hu => hRU s hsR u hu
-  have hUt : Ut Q Z s ≤ U := sup_le (commutator_zpowers_le hsNorm hsU) hZU
+  have hUt : Ut Q Z s ≤ U := sup_le (ggQ2x_commutator_zpowers_le hsNorm hsU) hZU
   have hcardU : Nat.card ↥(secSub κ U) * Nat.card ↥Z = Nat.card ↥U :=
     natCard_secSub_mul hZQ hκ hZU hUQ
   have hcardW : Nat.card ↥(secSub κ W) * Nat.card ↥Z = Nat.card ↥W :=

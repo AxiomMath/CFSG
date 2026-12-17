@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.ONOddCore.QuotBasics
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import CFSG.Shared.Certificates.Kernel.Sporadic.ON6.Final
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ private theorem sncon_image_bits {A B : ℕ} {L : List ℕ} {g : Equiv.Perm (Fin
     rw [key, Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
     exact hy
 
-private theorem sncon_getD_toList {t : Array ℕ} (i : ℕ) : t.toList.getD i 0 = t[i]! := by
+public theorem sncon_getD_toList {t : Array ℕ} (i : ℕ) : t.toList.getD i 0 = t[i]! := by
   by_cases hi : i < t.size
   · rw [getElem!_pos t i hi, List.getD_eq_getElem _ _ (by simpa using hi), Array.getElem_toList]
   · rw [getElem!_neg t i hi, List.getD_eq_default _ _ (by simpa using hi)]
@@ -232,7 +233,7 @@ private theorem sncon_gen_img
     sncon_Img (Data.PSL120Chain.generators[j]!).toList (sncon_gen j) := by
   have h := List.all_eq_true.1 sncon_inv_check j hj
   simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact sncon_img_of_prep (prep_smallGen small_chain_certs.2.2.2.2.1 j
+  exact sncon_img_of_prep (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.2.2.2.1 j
     (by rw [psl120_size]; exact sncon_J_lt hj)) h.2
 
 private theorem sncon_gen_image
@@ -340,7 +341,7 @@ private theorem sncon_r_img {j : ℕ}
     · exact hc.2.2.2.2.2.1
     · exact hc.2.2.2.2.2.2
   have hg := sncon_img_of_prep
-    (prep_smallGen small_chain_certs.2.1 j (by rw [m120_gens_size]; exact hj)) hsz
+    (prep_smallGen CertificateChecks.KernelSpor.ON6K.facts2215.2.1 j (by rw [m120_gens_size]; exact hj)) hsz
   have hchk : sncon_chkConj (if j = 0 then sncon_r0 else sncon_r1) Data.quotientConjugator.toList
       (Data.M120Chain.generators[j]!).toList 0 = true := by
     interval_cases j

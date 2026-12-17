@@ -47,7 +47,7 @@ theorem reeTitsModel_reeG2
 theorem suzukiModel_of_isoLie {S : Type} [Group S] (m : ℕ) (hiso : IsoLie S (.suzuki m)) :
     SuzukiModel S 2 (2 * m + 1) := by
   obtain ⟨hv, ⟨e0⟩⟩ := hiso
-  exact CFSG.SectionRank.suzukiModel_of_mulEquiv e0
+  exact EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e0
     (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
 
 end CFSG.RankThree.PartOne.CTP

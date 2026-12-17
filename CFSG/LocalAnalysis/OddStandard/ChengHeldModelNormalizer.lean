@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldChartStd
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSetupNormalizer
-public import Certificates.Certificate6136
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOutSquare
+import Certificates.Kernel.L34Cov.SigmaGlue
+import Certificates.Kernel.L34W.ChCoverGlue
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34 CFSG.CosetTable
 open CFSG.ComponentClassification.GrSLit.L34Facts CFSG.ComponentClassification.GrSLit.L34Facts.Real
 
 theorem dGL_pow_three : dGL ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val]; decide)
-
-theorem g₄_pow_three : g₄ ^ 3 = 1 := by
-  rw [g₄, ← map_pow, dGL_pow_three, map_one]
 
 theorem g₅_g₄ : g₅ * g₄ * g₅⁻¹ = g₄ ^ 2 := by
   rw [g₄, ← map_pow]
@@ -33,12 +31,6 @@ theorem invTranspose_dGL : invTranspose dGL = dGL ^ 2 :=
 
 theorem g₆_g₄ : g₆ * g₄ * g₆⁻¹ = g₄ ^ 2 := by
   rw [g₄, ← map_pow, ← invTranspose_dGL, rho_invTranspose]
-
-theorem g₅_g₆ : g₅ * g₆ = g₆ * g₅ := by
-  refine Equiv.ext fun i => ?_
-  show g5Fun (g6Fun i) = g6Fun (g5Fun i)
-  revert i
-  decide
 
 section Dihedral
 
@@ -124,7 +116,7 @@ theorem exists_mul_g₄_pow_of_pow_three_mem {r : Equiv.Perm (Fin 42)} (hr : r �
   set v := π ⟨g₆, g₆_mem_R⟩ with hv
   have hx3 : x ^ 3 = 1 := by
     rw [hx, ← map_pow]
-    have : (⟨g₄, g₄_mem_R⟩ : ↥R) ^ 3 = 1 := Subtype.ext g₄_pow_three
+    have : (⟨g₄, g₄_mem_R⟩ : ↥R) ^ 3 = 1 := Subtype.ext GH74.GLS.Stage2.Signalizer.Odd87L34Out.g₄_pow_three
     rw [this, map_one]
   have hu2 : u ^ 2 = 1 := by
     rw [hu, ← map_pow]
@@ -205,7 +197,7 @@ theorem exists_mul_g₄_pow_of_pow_three_mem {r : Equiv.Perm (Fin 42)} (hr : r �
   have hs : r * (g₄ ^ m)⁻¹ ∈ S := by
     have h1 := mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp hq)
     simpa using h1
-  have hm3 : g₄ ^ (m % 3) = g₄ ^ m := (pow_eq_pow_mod m g₄_pow_three).symm
+  have hm3 : g₄ ^ (m % 3) = g₄ ^ m := (pow_eq_pow_mod m GH74.GLS.Stage2.Signalizer.Odd87L34Out.g₄_pow_three).symm
   exact ⟨r * (g₄ ^ m)⁻¹, hs, m % 3, Nat.mod_lt _ (by norm_num), by rw [hm3]; group⟩
 
 end RmodS
@@ -327,7 +319,7 @@ theorem mact_four_cube (y : ZMod 4 × ZMod 4) : mact 4 (mact 4 (mact 4 y)) = y :
   obtain ⟨α₄, hα₄, hσα₄⟩ := exists_alpha (i := 4) (by norm_num)
   have h3 : α₄.comp (α₄.comp α₄) = MonoidHom.id Cover := lift_unique (ρ := 1) (fun c => by
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, hσα₄, hσα₄, hσα₄, repPerm_four]
-    have h3 : g₄ * g₄ * g₄ = 1 := by rw [← pow_three', g₄_pow_three]
+    have h3 : g₄ * g₄ * g₄ = 1 := by rw [← pow_three', GH74.GLS.Stage2.Signalizer.Odd87L34Out.g₄_pow_three]
     calc g₄ * (g₄ * (g₄ * sigma c * g₄⁻¹) * g₄⁻¹) * g₄⁻¹
         = g₄ * g₄ * g₄ * sigma c * (g₄ * g₄ * g₄)⁻¹ := by group
       _ = 1 * sigma c * 1⁻¹ := by rw [h3]) (fun c => by simp)
@@ -392,7 +384,7 @@ theorem h3OK_true :
   have h5 : mact 5 = fun x => mact 4 (mact 4 x) := funext mact_five
   have hc1 := mact_four_cube (1, 0)
   have hc2 := mact_four_cube (0, 1)
-  have ht := (M1b.chCoverParts Certificates.certificate6136).twist
+  have ht := (M1b.chCoverParts CertificateChecks.KernelL34W.chCover_true).twist
   rw [twistOK_eq, h0, h5, hM] at ht
   rw [hM] at hc1 hc2
   obtain ⟨h₄, h₅⟩ := noInvK_of_twist _ _ _ _ ht hc1 hc2
@@ -408,7 +400,7 @@ theorem false_of_diag (h : Hyp G A) (hF : h3OK = true) (d : Datum A) (P : M1b.Po
     (hβ : ∀ e, P.q (β e) = repPerm i * P.q e * (repPerm i)⁻¹) : False := by
   have hi36 : i < 36 := by rcases hi with rfl | rfl <;> norm_num
   have hβl : ∀ w, β (P.l (cv w)) = P.l (cv (substWord (aut i) w)) :=
-    beta_cv_of P.isQ.ker.le P.isQ.ql hβ (abPerm_uA hi36) (abPerm_uB hi36)
+    beta_cv_of P.isQ.ker.le P.isQ.ql hβ (CertificateChecks.KernelL34Cov.abPerm_uA_k hi36) (CertificateChecks.KernelL34Cov.abPerm_uB_k hi36)
   have hinv : ∀ a b : ZMod 4, zz P.l a b = 1 →
       zz P.l (mact i (a, b)).1 (mact i (a, b)).2 = 1 := by
     intro a b hab
@@ -508,7 +500,7 @@ theorem Hyp.hpow_of_finite_facts (h : Hyp G A) (hF : h3OK = true) :
         (MonoidHom.ext fun e => by simpa using hx e)
     have hxC := M1b.mem_centralizer_of_betaHat_eq h hxN fun e => DFunLike.congr_fun hid e
     rw [show n = n * a * a⁻¹ by group]
-    exact mul_mem (mem_sup_right hxC) (mem_sup_left (inv_mem ha))
+    exact mul_mem (Subgroup.mem_sup_right hxC) (Subgroup.mem_sup_left (inv_mem ha))
   · exact (false_of_diag h hF d P (Or.inl rfl) (β := betaHat A hxN)
       fun e => by rw [hx, repPerm_four, pow_one]).elim
   · exact (false_of_diag h hF d P (Or.inr rfl) (β := betaHat A hxN)

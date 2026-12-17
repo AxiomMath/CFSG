@@ -8,37 +8,6 @@ namespace CFSG.GH74.Uniqueness
 
 open Subgroup
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  by_contra hab
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  have ha1 : a ≠ 1 := by
-    rintro h
-    rw [h, orderOf_one] at ha
-    exact absurd ha (by norm_num)
-  have hb1 : b ≠ 1 := by
-    rintro h
-    rw [h, orderOf_one] at hb
-    exact absurd hb (by norm_num)
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter (fun x : G => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with h | h | h
-    · rw [h]
-      exact one_pow 2
-    · rw [h, ← ha]
-      exact pow_orderOf_eq_one a
-    · rw [h, ← hb]
-      exact pow_orderOf_eq_one b
-  have hcard : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp [ha1.symm, hb1.symm]
-  have := Finset.card_le_card hsub
-  omega
-
 theorem isCyclic_quotient_of_normal_complement {G : Type*} [Group G] [Finite G] (N : Subgroup G)
     [N.Normal] (hodd : Odd (Nat.card N)) {k : ℕ} (hk : Nat.card G = Nat.card N * 2 ^ k)
     (hcyc : ∀ P : Sylow 2 G, IsCyclic (P : Subgroup G)) : IsCyclic (G ⧸ N) := by
@@ -49,7 +18,7 @@ theorem isCyclic_quotient_of_normal_complement {G : Type*} [Group G] [Finite G] 
   have hcop : Nat.Coprime 2 (Nat.card N) := Nat.coprime_two_left.mpr hodd
   have hPcard : Nat.card P = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hk, Nat.factorization_mul hN0 (pow_ne_zero _ two_ne_zero),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (fun h => by
         have := Nat.Coprime.eq_one_of_dvd hcop h
         omega)]
@@ -100,28 +69,5 @@ theorem exists_pow_conj_of_inverted {G : Type*} [Group G] {w e : G} (hodd : Odd 
         rw [h2]
     _ = e ^ (m + 1) * (w * (e ^ (m + 1))⁻¹ * w⁻¹) * w := by rw [hconj']
     _ = e ^ (m + 1) * w * (e ^ (m + 1))⁻¹ := by group
-
-theorem ncard_conjOrbit_mul_card_cent {G : Type*} [Group G] (P : Subgroup G) [Finite P] (g : G) :
-    {y | ∃ x ∈ P, x * g * x⁻¹ = y}.ncard * Nat.card (P ⊓ centralizer {g} : Subgroup G) =
-      Nat.card P := by
-  let _ : MulAction P G :=
-    MulAction.compHom G ((ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom.comp P.subtype)
-  have hsmul : ∀ (x : P) (y : G), x • y = (x : G) * y * (x : G)⁻¹ := fun x y =>
-    ConjAct.toConjAct_smul (x : G) y
-  have horb : MulAction.orbit P g = {y | ∃ x ∈ P, x * g * x⁻¹ = y} := by
-    ext y
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨x, x.2, (hsmul x g).symm⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, hx⟩, hsmul _ g⟩
-  have hstab : MulAction.stabilizer P g = (centralizer {g}).subgroupOf P := by
-    ext x
-    rw [MulAction.mem_stabilizer_iff, hsmul, mem_subgroupOf, mem_centralizer_singleton_iff,
-      commute_iff_eq, mul_inv_eq_iff_eq_mul]
-  have h := (MulAction.stabilizer P g).index_mul_card
-  rw [MulAction.index_stabilizer, horb, hstab, ← inf_subgroupOf_left,
-    Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv] at h
-  exact h
 
 end CFSG.GH74.Uniqueness

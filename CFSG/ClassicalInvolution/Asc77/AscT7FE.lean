@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7FD
 public import CFSG.ClassicalInvolution.Asc77.AscT7FB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem c21_16_of_conj (hE : ThmEWithSylow p f) (h3 : C21_3 p f) (h4 : TwinNormA
     · have hN : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := fun n hn =>
         mem_normalizer_iff_conjSub_eq.mpr (hs.conj_alpha_of_mem_centralizer h
-          (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
+          (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
       exact h.exists_mem_conj_of_dstarComp heq ((h.mGrp_le_rLayer_tz heq).trans hD) hN
   have htop := thmE_apply hE h.std.stand h.std.hz h.std.hK' h.std.hne hstd htrans
   have hnormal : (alphaOf (Subgroup.closure ({u, z} : Set G))).Normal :=

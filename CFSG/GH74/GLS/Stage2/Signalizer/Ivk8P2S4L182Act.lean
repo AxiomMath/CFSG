@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P34Perf
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
 public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,7 +22,7 @@ variable {Q : Type} [Group Q] [Finite Q]
 theorem two_le_pRank_of_involutions {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) : 2 ≤ CFSG.pRank 2 Q := by
   obtain ⟨V, hV⟩ := hat_exists_isFourSubgroup_of_involutions ha hb hab ha1 hb1 hne
-  exact RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hV.1 (k := 2)
+  exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card one_lt_two hV.1 (k := 2)
     (by rw [hV.2]; norm_num)
 
 theorem exists_elem_card_pRank (p : ℕ) [Fact p.Prime] (H : Type) [Group H] [Finite H] :
@@ -39,33 +41,6 @@ theorem exists_elem_card_pRank (p : ℕ) [Fact p.Prime] (H : Type) [Group H] [Fi
   have hne : {r : ℕ | ∃ A : Subgroup H, IsElementaryAbelian p A ∧ Nat.card A = p ^ r}.Nonempty :=
     ⟨0, ⊥, h0, by simp⟩
   exact Nat.sSup_mem hne hbdd
-
-theorem pRank_le_of_le {G : Type} [Group G] [Finite G] {X Y : Subgroup G} (h : X ≤ Y) :
-    CFSG.pRank 2 ↥X ≤ CFSG.pRank 2 ↥Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨A, hA, hc⟩ := exists_elem_card_pRank 2 ↥X
-  let B : Subgroup ↥Y := A.map (Subgroup.inclusion h)
-  have hBel : IsElementaryAbelian 2 ↥B :=
-    { is_comm := ⟨fun x y => by
-        obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.1 x.2
-        obtain ⟨b, hb, hby⟩ := Subgroup.mem_map.1 y.2
-        apply Subtype.ext
-        have hab : a * b = b * a := congrArg Subtype.val
-          (hA.is_comm.comm (⟨a, ha⟩ : ↥A) ⟨b, hb⟩)
-        show (x : ↥Y) * (y : ↥Y) = (y : ↥Y) * (x : ↥Y)
-        rw [← hax, ← hby, ← map_mul, ← map_mul, hab]⟩
-      exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.mpr fun x => by
-        obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.1 x.2
-        apply Subtype.ext
-        have ha2 : a ^ 2 = 1 := by
-          have := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hA.exponent_dvd_p ⟨a, ha⟩
-          exact congrArg Subtype.val this
-        show (x : ↥Y) ^ 2 = 1
-        rw [← hax, ← map_pow, ha2, map_one] }
-  have hBcard : Nat.card ↥B = 2 ^ CFSG.pRank 2 ↥X := by
-    rw [Subgroup.card_map_of_injective (Subgroup.inclusion_injective h)]
-    exact hc
-  exact RankThree.Coprime.le_pRank_of_isElementaryAbelian one_lt_two hBel hBcard
 
 theorem exists_unique_order_two (hQ : IsPGroup 2 Q) (hr : CFSG.pRank 2 Q = 1) :
     ∃ U : Subgroup Q, Nat.card U = 2 ∧ ∀ V : Subgroup Q, Nat.card V = 2 → V = U := by
@@ -120,12 +95,6 @@ theorem exists_unique_order_two (hQ : IsPGroup 2 Q) (hr : CFSG.pRank 2 Q = 1) :
   · exfalso
     have h2 := two_le_pRank_of_involutions hvsq hcsq (hcc v).symm hv1' hc1 hvc
     omega
-
-theorem mulAut_solvable_of_card_le_four (V : Type) [Group V] [Finite V]
-    (h : Nat.card V ≤ 4) : Group.IsSolvable (MulAut V) := by
-  have := CFSG.OrderReductions.PermutationReduction.permutation_solvable_of_card_le_four V h
-  exact Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm V) (fun a b hab =>
-    MulEquiv.ext fun x => congrArg (fun σ : Equiv.Perm V => σ x) hab)
 
 def TwoGen (Q : Type) [Group Q] : Prop :=
   ∃ g h : Q, ∀ x : Q, ∃ k : ℕ, x = g ^ k ∨ x = h * g ^ k
@@ -192,7 +161,7 @@ theorem act_trivial_of_pRank_one (hQ : IsPGroup 2 Q) (hr : CFSG.pRank 2 Q = 1)
   have hcard := card_frattini_quotient_le_four hQ htg
   have hsolv := mulAut_solvable_of_card_le_four (Q ⧸ frattini Q) hcard
   have h1 : (quotientAutomorphism (frattini Q)).comp act = 1 :=
-    CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   have hker : ∀ a : A, act a ∈ (quotientAutomorphism (frattini Q)).ker := by
     intro a
     rw [MonoidHom.mem_ker]
@@ -200,7 +169,7 @@ theorem act_trivial_of_pRank_one (hQ : IsPGroup 2 Q) (hr : CFSG.pRank 2 Q = 1)
   have hK := (frattini_automorphism_kernel (p := 2) hQ).2
   have hnil : Group.IsNilpotent (quotientAutomorphism (frattini Q)).ker := hK.isNilpotent
   have h2 : act.codRestrict _ hker = 1 :=
-    CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one _
+    hom_eq_one _
   refine MonoidHom.ext fun a => ?_
   simpa using congrArg (fun φ => ((φ a : (quotientAutomorphism (frattini Q)).ker) : MulAut Q)) h2
 

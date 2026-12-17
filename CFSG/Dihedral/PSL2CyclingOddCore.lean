@@ -5,6 +5,7 @@ public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import all CFSG.Dihedral.BlueprintDefs
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 

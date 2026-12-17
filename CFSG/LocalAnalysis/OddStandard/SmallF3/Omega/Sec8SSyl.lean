@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +49,7 @@ private theorem sec8s_comm_of_conj {G : Type} [Group G] {t : G} {E : Subgroup G}
     (heE : e ∈ E) (hconj : IsConj t (t * e)) : e * t = t * e := by
   have hy2 : orderOf (t * e) = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff_inv_mul.mp hconj
-    rw [← hc, orderOf_conjugate_eq, htord]
+    rw [← hc, GF2Type.CenterFour.orderOf_conj_eq', htord]
   have hsq : (t * e) * (t * e) = 1 := by
     rw [← pow_two, ← hy2, pow_orderOf_eq_one]
   have hee : e * e = 1 := CFSG.Open.IsElemAbelian.mul_self_eq_one hEel heE
@@ -75,7 +77,7 @@ private theorem sec8s_class {G : Type} [Group G] {t z : G} {B E : Subgroup G}
       intro h
       have hy2 : orderOf y = 2 := by
         obtain ⟨c, hc⟩ := isConj_iff_inv_mul.mp hyconj
-        rw [← hc, orderOf_conjugate_eq, htord]
+        rw [← hc, GF2Type.CenterFour.orderOf_conj_eq', htord]
       rw [h, orderOf_one] at hy2
       omega
     exact hnotconj (IsConj.trans (h88bE y hyE hyconj hy1) (IsConj.symm hyconj))
@@ -238,7 +240,7 @@ theorem asc82FinkSylow_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (hM : Asc82T
       rw [← hCeq]; exact le_sup_right
     have hcommAO : ∀ a ∈ Asub8 t B, ∀ o ∈ oddCoreIn (Nsub8 t B), a * o = o * a :=
       fun a ha o ho => Subgroup.mem_centralizer_iff.mp (hOleA ho) a ha
-    obtain ⟨a, haA, o, hoO, hwo⟩ := exists_mul_of_mem_sup_of_commute hcommAO hwAO
+    obtain ⟨a, haA, o, hoO, hwo⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommAO hwAO
     have hAK : Asub8 t B ≤ zpowers t ⊔ E := by
       change zpowers t ⊔ B ≤ zpowers t ⊔ E
       exact sup_le le_sup_left (hBE.trans le_sup_right)

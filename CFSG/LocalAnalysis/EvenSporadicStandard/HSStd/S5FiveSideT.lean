@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5FiveSide
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem centralizer_five_t
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have htt : t * t = 1 := h.t_sq
-  have hto : orderOf t = 2 := orderOf_eq_two_of_sq htt h.t_ne_one
+  have hto : orderOf t = 2 := orderOf_eq_two' htt h.t_ne_one
   have htcomm : ∀ x ∈ L, x * t = t * x := fun x hx => mem_centralizer_iff.1 h.t_mem x hx
   have htL : t ∉ L := by
     intro htl

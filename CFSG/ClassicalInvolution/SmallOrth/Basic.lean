@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -64,7 +66,7 @@ theorem eichler_e_apply_f (ha : a ∈ P.perp) (s : K) :
 theorem eichler_e_apply_a (ha : a ∈ P.perp) (s : K) :
     eichler Q P.e (s • a) a = a - (2 * s * Q a) • P.e := by
   rw [eichler_apply P.Q_e (polar_e_smul_eq_zero P ha s), polar_comm Q a P.e,
-    (HypPair.mem_perp.mp ha).1, polar_smul_right_eq, polar_self_eq_two_mul]
+    (HypPair.mem_perp.mp ha).1, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   module
 
 theorem eichler_f_apply_f (a : V) (s : K) : eichler Q P.f (s • a) P.f = P.f :=
@@ -79,7 +81,7 @@ theorem eichler_f_apply_e (ha : a ∈ P.perp) (s : K) :
 theorem eichler_f_apply_a (ha : a ∈ P.perp) (s : K) :
     eichler Q P.f (s • a) a = a - (2 * s * Q a) • P.f := by
   rw [eichler_apply P.Q_f (polar_f_smul_eq_zero P ha s), polar_comm Q a P.f,
-    (HypPair.mem_perp.mp ha).2, polar_smul_right_eq, polar_self_eq_two_mul]
+    (HypPair.mem_perp.mp ha).2, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   module
 
 end Pair
@@ -193,7 +195,7 @@ theorem torus_apply_of_mem_perp (h2 : (2 : K) ≠ 0) (ha : a ∈ P.perp) (hc : Q
   set z : V := w - α • a with hz
   have hzP : z ∈ P.perp := P.perp.sub_mem hw (P.perp.smul_mem _ ha)
   have hza : polar Q z a = 0 := by
-    rw [hz, polar_sub_left, polar_smul_left_eq, polar_self_eq_two_mul, hα]
+    rw [hz, polar_sub_left, polar_smul_left_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hα]
     field_simp
     ring
   have hw' : w = α • a + z := by rw [hz]; abel

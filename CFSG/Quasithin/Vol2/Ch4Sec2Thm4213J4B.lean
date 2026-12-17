@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 namespace NoJ4
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem blockQ_map (f : A →* B) (hf : Function.Injective f) (X : Subgroup A) :
-    (blockQ X).map f = blockQ (X.map f) := by
-  have h := CFSG.pCore_map_iso 2 (X.equivMapOfInjective f hf)
-  simp only [blockQ, CFSG.Open.pCoreOf]
-  rw [← h, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem blockU_map (f : A →* B) (hf : Function.Injective f) (X : Subgroup A) :
     (blockU X).map f = blockU (X.map f) := by
@@ -159,24 +153,6 @@ theorem isPSL_of_mulEquiv (n p f : ℕ) (V W : Type) [Group V] [Group W] (e : V 
     (h : IsPSL n p f V) : IsPSL n p f W := by
   obtain ⟨hadm, K, hK, hKf, hcard, ⟨e'⟩⟩ := h
   exact ⟨hadm, K, hK, hKf, hcard, ⟨e.symm.trans e'⟩⟩
-
-theorem center_map_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q) :
-    (Subgroup.center P).map e.toMonoidHom = Subgroup.center Q := by
-  ext q
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    rw [Subgroup.mem_center_iff] at hp ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hp x]
-  · intro hq
-    refine ⟨e.symm q, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hq ⊢
-    intro x
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hq (e x)]
 
 theorem perfectCore_map (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
     (perfectCore H).map f = perfectCore (H.map f) := by

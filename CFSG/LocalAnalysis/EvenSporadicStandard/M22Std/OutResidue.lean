@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutRest4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.Input
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem not_mem_fusionZStar {X : Type} [Group X] [Finite X] {z : X} (h : OuterFu
   have hb : orderOf b = 2 := orderOf_eq_prime (by rw [pow_two]; exact hb2) hb1
   have hdvd : orderOf b ∣ Nat.card (fusionOddCore X) := Subgroup.orderOf_dvd_natCard _ hbO
   rw [hb] at hdvd
-  exact (Nat.not_even_iff_odd.2 (natCard_fusionOddCore_odd X)) (even_iff_two_dvd.2 hdvd)
+  exact (Nat.not_even_iff_odd.2 (CGT.Timmesfeld75.odd_card_fusionOddCore X)) (even_iff_two_dvd.2 hdvd)
 
 @[expose] def Fin77aOuterSit
     (P : (X : Type) → [Group X] → [Finite X] → X → Prop) : Prop :=

@@ -128,9 +128,6 @@ theorem stable6 : stableColor 6 = unpack 1755 11 (TitsGS.ST 46) := by
   rw [initEq kI6]
   exact h
 
-theorem unpack_size (P : Nat) : (unpack 1755 11 P).size = 1755 := by
-  simp [unpack]
-
 theorem cell {t i x c : Nat} (hi : titsIndiv[i]! = x) (hx : x < 1755)
     (h : Nat.beq (cntK 1755 11 (TitsGS.ST t) (pgW 11 (TitsGS.ST t) x)) c = true) :
     cellSize (unpack 1755 11 (TitsGS.ST t)) titsIndiv[i]! = c := by
@@ -140,49 +137,49 @@ theorem cell {t i x c : Nat} (hi : titsIndiv[i]! = x) (hx : x < 1755)
 theorem ok0 : refineOK 0 (stableColor 0) = true := by
   rw [stable0]
   unfold refineOK
-  rw [stepEq kR0, numK_sound kC0, numK_sound kC0', unpack_size,
+  rw [stepEq kR0, numK_sound kC0, numK_sound kC0', Batch27586.unpack_size',
     cell (i := 0) (x := 1) rfl (by norm_num) kS0]
   rfl
 
 theorem ok1 : refineOK 1 (stableColor 1) = true := by
   rw [stable1]
   unfold refineOK
-  rw [stepEq kR5, numK_sound kC1, numK_sound kC1', unpack_size,
+  rw [stepEq kR5, numK_sound kC1, numK_sound kC1', Batch27586.unpack_size',
     cell (i := 1) (x := 3) rfl (by norm_num) kS1]
   rfl
 
 theorem ok2 : refineOK 2 (stableColor 2) = true := by
   rw [stable2]
   unfold refineOK
-  rw [stepEq kR13, numK_sound kC2, numK_sound kC2', unpack_size,
+  rw [stepEq kR13, numK_sound kC2, numK_sound kC2', Batch27586.unpack_size',
     cell (i := 2) (x := 6) rfl (by norm_num) kS2]
   rfl
 
 theorem ok3 : refineOK 3 (stableColor 3) = true := by
   rw [stable3]
   unfold refineOK
-  rw [stepEq kR22, numK_sound kC3, numK_sound kC3', unpack_size,
+  rw [stepEq kR22, numK_sound kC3, numK_sound kC3', Batch27586.unpack_size',
     cell (i := 3) (x := 5) rfl (by norm_num) kS3]
   rfl
 
 theorem ok4 : refineOK 4 (stableColor 4) = true := by
   rw [stable4]
   unfold refineOK
-  rw [stepEq kR30, numK_sound kC4, numK_sound kC4', unpack_size,
+  rw [stepEq kR30, numK_sound kC4, numK_sound kC4', Batch27586.unpack_size',
     cell (i := 4) (x := 12) rfl (by norm_num) kS4]
   rfl
 
 theorem ok5 : refineOK 5 (stableColor 5) = true := by
   rw [stable5]
   unfold refineOK
-  rw [stepEq kR38, numK_sound kC5, numK_sound kC5', unpack_size,
+  rw [stepEq kR38, numK_sound kC5, numK_sound kC5', Batch27586.unpack_size',
     cell (i := 5) (x := 24) rfl (by norm_num) kS5]
   rfl
 
 theorem ok6 : refineOK 6 (stableColor 6) = true := by
   rw [stable6]
   unfold refineOK
-  rw [stepEq kR46, numK_sound kC6, numK_sound kC6', unpack_size]
+  rw [stepEq kR46, numK_sound kC6, numK_sound kC6', Batch27586.unpack_size']
   rfl
 
 theorem facts : ((∀ u < 1755, (titsNbr[u]!).size = 10 ∧ (titsNbrLine[u]!).size = 10 ∧

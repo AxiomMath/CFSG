@@ -158,7 +158,7 @@ theorem LeviData.exists_surjective_hom_pgl2_centralizer {L : Subgroup Q} {p : �
     CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.exists_hom_pgl2_centralizer hp5 hYC
       hY.centralizer_le_normalizer hY.sl2.some
   have hoddPP : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card (ZMod p)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.isOddPrimePower_zmod (by omega)
+    E2.E22N.E111L.isOddPrimePower_zmod (by omega)
   obtain ⟨g, hgLC, hgnot⟩ : ∃ g ∈ L ⊓ C, ∀ s ∈ Y, s⁻¹ * g ∉ centralizer (Y : Set Q) := by
     simpa [C] using hY.exists_not_mem
   have hgC : g ∈ C := hgLC.2
@@ -244,7 +244,7 @@ theorem LeviData.le_sup_iSup_calEi
       simpa [π] using hpi1
     exact hkerφ ⟨a, hDC haD⟩ hpi1'
   have hoddPP : CFSG.GorensteinWalter.IsOddPrimePower (Nat.card (ZMod p)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecU1.L3I.isOddPrimePower_zmod (by omega)
+    E2.E22N.E111L.isOddPrimePower_zmod (by omega)
   have hTC : IsSylowIn 2 T C := by
     refine ⟨hzT, hT.isPGroup, ?_⟩
     have hdiv : T.relIndex C ∣ T.relIndex ⊤ :=

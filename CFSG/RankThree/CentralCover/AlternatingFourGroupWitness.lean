@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralCover.FourGroupWitness
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.Permutation.Embedding
+public import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -12,11 +13,6 @@ open Equiv Equiv.Perm Subgroup
 open scoped Pointwise
 
 export CFSG.Permutation (viaEmbeddingHom_swap)
-
-theorem swap_mul_swap_mem_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α]
-    {x y z w : α} (hxy : x ≠ y) (hzw : z ≠ w) : swap x y * swap z w ∈ alternatingGroup α := by
-  rw [mem_alternatingGroup, sign_mul, sign_swap hxy, sign_swap hzw]
-  rfl
 
 variable {n : ℕ}
 
@@ -178,15 +174,8 @@ theorem mem_range_altExt (σ : alternatingGroup (Fin n)) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem card_alternatingGroup_fin_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 4)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have h24 : Nat.factorial 4 = 24 := rfl
-  omega
-
 theorem card_range_altExt (hn : 4 ≤ n) : Nat.card (altExt n).range = 12 := by
-  rw [← card_alternatingGroup_fin_four,
+  rw [← card_alternatingGroup_four,
     ← Nat.card_congr (MonoidHom.ofInjective (altExt_injective n)).toEquiv]
   exact Nat.card_congr (Equiv.altCongrHom (lowPoints hn)).toEquiv
 

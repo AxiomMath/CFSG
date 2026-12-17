@@ -2,6 +2,10 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,26 +16,6 @@ open scoped commutatorElement
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
-
-private lemma s888_mem_zpowers_iff_of_orderOf_eq_two {g x : G} (hg : orderOf g = 2) :
-    x ∈ zpowers g ↔ x = 1 ∨ x = g := by
-  refine ⟨fun hx => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_mod_orderOf g k, hg, Nat.cast_ofNat]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
-
-private lemma s888_commute_of_commutator_eq_one {x y : G}
-    (h : x * y * x⁻¹ * y⁻¹ = 1) : x * y = y * x :=
-  commutatorElement_eq_one_iff_mul_comm.mp (show ⁅x, y⁆ = 1 from h)
-
-private lemma s888_zpowers_commute {z w₁ w₂ : G} (h₁ : w₁ ∈ zpowers z)
-    (h₂ : w₂ ∈ zpowers z) : w₁ * w₂ = w₂ * w₁ := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp h₁
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp h₂
-  exact ((Commute.refl z).zpow_left i).zpow_right j
 
 private lemma s888_mul_zpow_comm {R : Subgroup G} {z x w : G} (hx : x ∈ R)
     (hw : w ∈ zpowers z) (hzcent : ∀ a ∈ R, a * z = z * a) : x * w = w * x := by
@@ -56,7 +40,7 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
         intro y hy
         have hc : x * y * x⁻¹ * y⁻¹ ∈ zpowers z := hcomm x hx y hy
         rw [hbot, Subgroup.mem_bot] at hc
-        exact s888_commute_of_commutator_eq_one hc
+        exact Harada75.caseIa_comm_of_eq_one hc
       rwa [hbot, Subgroup.mem_bot] at hxzp
     rw [hRbot] at hR
     have h1' : (1 : ℕ) = 32 := by simp at hR
@@ -67,7 +51,7 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
   have hzcent : ∀ x ∈ R, x * z = z * x := by
     intro x hx
     have hmem : ⁅x, z⁆ ∈ zpowers z := hcomm x hx z hz
-    rw [s888_mem_zpowers_iff_of_orderOf_eq_two hzord] at hmem
+    rw [mem_zpowers_iff_of_order hzord] at hmem
     rcases hmem with h1 | h1
     · exact commutatorElement_eq_one_iff_mul_comm.mp h1
     · exfalso
@@ -88,7 +72,7 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
   obtain ⟨y, hyR, hyne⟩ := hy
   have hyz : ⁅y, e⁆ = z := by
     have hmem : ⁅y, e⁆ ∈ zpowers z := hcomm y hyR e he
-    rw [s888_mem_zpowers_iff_of_orderOf_eq_two hzord] at hmem
+    rw [mem_zpowers_iff_of_order hzord] at hmem
     rcases hmem with h1 | h1
     · exact absurd (commutatorElement_eq_one_iff_mul_comm.mp h1).symm hyne
     · exact h1
@@ -110,7 +94,7 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
           rw [s888_mul_zpow_comm x.2 hwz hzcent]
           group
         rw [hxc]
-        exact s888_zpowers_commute (hcomm (y : G) y.2 e he) (hcomm (x : G) x.2 e he) }
+        exact sec4F_commute_mem_zpowers (hcomm (y : G) y.2 e he) (hcomm (x : G) x.2 e he) }
   have hker : φ.ker = (R ⊓ centralizer ({e} : Set G)).subgroupOf R := by
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
@@ -133,7 +117,7 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
     intro w _
     rw [MonoidHom.mem_range]
     have hwz : (w : G) ∈ zpowers z := w.2
-    rw [s888_mem_zpowers_iff_of_orderOf_eq_two hzord] at hwz
+    rw [mem_zpowers_iff_of_order hzord] at hwz
     rcases hwz with h1 | h1
     · refine ⟨1, ?_⟩
       apply Subtype.ext
@@ -155,22 +139,6 @@ theorem card_inf_centralizer_of_extra {R : Subgroup G} {z : G} (hR : Nat.card �
     _ = Nat.card ↥φ.ker := by rw [← hker]
     _ = 16 := hkercard
 
-private theorem s888_card_le_two_of_isCyclic {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    (T : Subgroup A) (hT : ∀ x ∈ T, x * x = 1) : Nat.card T ≤ 2 := by
-  classical
-  have := Fintype.ofFinite A
-  have h2 := IsCyclic.card_pow_eq_one_le (α := A) (n := 2) (by norm_num)
-  have hinj : Function.Injective
-      (fun t : T =>
-        (⟨(t : A), by simpa [pow_two] using hT t t.2⟩ : {x : A // x ^ 2 = 1})) := by
-    intro a b h
-    exact Subtype.ext (congrArg (fun x : {x : A // x ^ 2 = 1} => (x : A)) h)
-  have h3 := Nat.card_le_card_of_injective _ hinj
-  have h4 : Nat.card {x : A // x ^ 2 = 1} =
-      (Finset.univ.filter (fun x : A => x ^ 2 = 1)).card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  omega
-
 theorem card_le_two_of_sq_eq_one [Finite G] {C P : Subgroup G} (hPC : P ≤ C)
     (hcyc : ∀ S : Sylow 2 ↥C, IsCyclic (S : Subgroup ↥C)) (hsq : ∀ x ∈ P, x * x = 1) :
     Nat.card ↥P ≤ 2 := by
@@ -188,7 +156,7 @@ theorem card_le_two_of_sq_eq_one [Finite G] {C P : Subgroup G} (hPC : P ≤ C)
   have : IsCyclic ↥(S : Subgroup ↥C) := hcyc S
   have : IsCyclic ↥(P.subgroupOf C) := Subgroup.isCyclic_of_le hP'S
   have h1 : Nat.card ↥(P.subgroupOf C) ≤ 2 := by
-    have h := s888_card_le_two_of_isCyclic (⊤ : Subgroup ↥(P.subgroupOf C))
+    have h := CFSG.card_le_two_of_sq_eq_one (⊤ : Subgroup ↥(P.subgroupOf C))
       (fun x _ => by
         apply Subtype.ext
         simpa using hsq' (x : ↥C) x.2)

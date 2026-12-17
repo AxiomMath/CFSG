@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81BBridge
 public import CFSG.RankThree.GF2n.Smith81.ETables
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem eq_of_psi_image_eq (ψ : M₀.E ≃ₗ[K] V) {X Y : Subgroup G} (hXQ : X
     have hxQ : x ∈ Q := hXQ hx
     have hyQ : y ∈ Q := hYQ hy
     have h0 : M₀.π (x * y⁻¹) = 0 := by
-      rw [M₀.π_mul x hxQ y⁻¹ (Q.inv_mem hyQ), quadModel_pi_inv M₀ hyQ, hpi]
+      rw [M₀.π_mul x hxQ y⁻¹ (Q.inv_mem hyQ), Tim79.QuadModel.pi_inv M₀ hyQ, hpi]
       simp
     have hmemZ : x * y⁻¹ ∈ Z :=
       (M₀.π_ker (x * y⁻¹) (Q.mul_mem hxQ (Q.inv_mem hyQ))).mp h0
@@ -68,11 +70,11 @@ theorem psi_image_sup_Z (ψ : M₀.E ≃ₗ[K] V) {X : Subgroup G} (hXQ : X ≤ 
        inv_mem' := by
          rintro a ⟨ha, y, hy, hay⟩
          refine ⟨Q.inv_mem ha, y⁻¹, X.inv_mem hy, ?_⟩
-         rw [quadModel_pi_inv M₀ ha, quadModel_pi_inv M₀ (hXQ hy), map_neg, map_neg, hay] },
+         rw [Tim79.QuadModel.pi_inv M₀ ha, Tim79.QuadModel.pi_inv M₀ (hXQ hy), map_neg, map_neg, hay] },
      fun x => Iff.rfl⟩
   have hXT : X ≤ T := fun x hx => (hT x).mpr ⟨hXQ hx, x, hx, rfl⟩
   have hZT : Z ≤ T := fun z hz => (hT z).mpr
-    ⟨hZQ hz, 1, X.one_mem, by rw [(M₀.π_ker z (hZQ hz)).mpr hz, quadModel_pi_one M₀]⟩
+    ⟨hZQ hz, 1, X.one_mem, by rw [(M₀.π_ker z (hZQ hz)).mpr hz, Tim79.QuadModel.pi_one M₀]⟩
   have hsup : X ⊔ Z ≤ T := sup_le hXT hZT
   refine Set.Subset.antisymm ?_ ?_
   · rintro v ⟨a, ha, rfl⟩
@@ -148,7 +150,7 @@ theorem EGeom.EUniData.epos_Q_iff (d : EUniData M Q Z B M₀ ψ φ Γ p₀ U₀)
     obtain ⟨hyQ, hyQB⟩ := Subgroup.mem_inf.mp hy
     have hcQ : c ∈ Q := hC'.le hcC'
     have hpi : M₀.π (c * y⁻¹) = 0 := by
-      rw [M₀.π_mul c hcQ y⁻¹ (Q.inv_mem hyQ), quadModel_pi_inv M₀ hyQ, hπ]
+      rw [M₀.π_mul c hcQ y⁻¹ (Q.inv_mem hyQ), Tim79.QuadModel.pi_inv M₀ hyQ, hπ]
       abel
     have hzZ : c * y⁻¹ ∈ Z := (M₀.π_ker (c * y⁻¹) (Q.mul_mem hcQ (Q.inv_mem hyQ))).mp hpi
     have h := (QB B').mul_mem (hB'.Z_le_QB.1 hzZ) hyQB
@@ -174,7 +176,7 @@ theorem Ctx.le_normalizer_iff_comm {B' C' : Subgroup G} (hB' : Ctx M Q Z B') (hC
     rw [hZB, Subgroup.mem_bot] at hbot
     exact commutatorElement_eq_one_iff_mul_comm.mp hbot
   · intro h
-    exact CFSG.RankThree.GF2n.le_normalizer_of_comm h
+    exact shift_le_normalizer_of_comm h
 
 omit [Finite G] [Finite K] in
 theorem EGeom.EUniData.comm_iff_beta (hg : GlobalModelData M Q Z γ M₀)

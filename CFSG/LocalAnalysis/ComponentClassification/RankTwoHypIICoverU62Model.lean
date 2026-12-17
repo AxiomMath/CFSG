@@ -43,7 +43,7 @@ theorem yCensusII_of_sylowReps_inner {X : Subgroup W} (hX : X.Normal) (hXi : ¬ 
     push Not at hcon
     exact hEX hcon
   obtain ⟨a, haE, ha1, haX⟩ := exists_mem_of_not_four_dvd_index (X := X) hXi hE hE4
-  obtain ⟨Q, hQ⟩ := (isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W S Q
   have key : ∀ e ∈ E, g⁻¹ * e * g ∈ (S : Subgroup W) := by
     intro e he
@@ -236,13 +236,10 @@ theorem card_outer_T46_dvd :
     (Or.inr rfl) (by norm_num) Nat.prime_two le_rfl statedClassicalModel_T46).1
   simpa [CFSG.RankThree.OuterOrder.determinantParameter] using hout
 
-theorem finite_mulAut_T46 : Finite (MulAut T46) :=
-  Finite.of_injective (fun α : MulAut T46 => (α : T46 → T46)) DFunLike.coe_injective
-
 theorem card_u62AutW
     (hF : U62Facts) :
     Nat.card u62AutW = Nat.card (Outer T46) * 9196830720 := by
-  have := finite_mulAut_T46
+  have := EvenSmallLie.UnitarySix.YamadaHAut.finite_mulAut_T46
   rw [Nat.card_congr (u62AutEquiv hF).toEquiv, (inner T46).card_eq_card_quotient_mul_card_subgroup,
     ← CFSG.Fischer.card_T46]
   congr 1

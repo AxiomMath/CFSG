@@ -79,16 +79,4 @@ theorem card_isConj_image_mul_card_centralizer (S : Sylow 2 G) {Z : Subgroup G}
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_toFinset,
     ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj]
 
-omit [Fintype G] in
-theorem card_centralizer_subgroup_eq {H : Subgroup G} {v : G} (hv : v ∈ H) :
-    Nat.card (Subgroup.centralizer ({(⟨v, hv⟩ : H)} : Set H)) =
-      Nat.card (H ⊓ Subgroup.centralizer ({v} : Set G) : Subgroup G) := by
-  refine Nat.card_congr ⟨fun c => ⟨c.1.1, c.1.2, ?_⟩, fun c => ⟨⟨c.1, c.2.1⟩, ?_⟩, ?_, ?_⟩
-  · have := Subgroup.mem_centralizer_singleton_iff.mp c.2
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val this)
-  · have := Subgroup.mem_centralizer_singleton_iff.mp c.2.2
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext this)
-  · intro c; rfl
-  · intro c; rfl
-
 end CFSG.LyonsUnitaryFour

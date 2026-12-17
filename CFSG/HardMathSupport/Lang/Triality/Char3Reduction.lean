@@ -49,19 +49,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem fixedSubgroup_inv_eq {G : Type*} [Group G] (α : MulAut G) :
-    fixedSubgroup α⁻¹ = fixedSubgroup α := by
-  ext x
-  change α⁻¹ x = x ↔ α x = x
-  constructor
-  · intro h
-    have h' := congrArg α h
-    rw [MulAut.apply_inv_self] at h'
-    exact h'.symm
-  · intro h
-    calc α⁻¹ x = α⁻¹ (α x) := by rw [h]
-      _ = x := by simp
-
 
 theorem exists_conj_fieldActor_of_order_three {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
@@ -153,7 +140,7 @@ theorem exists_conj_fieldActor_of_order_three {p f : ℕ} (hp : p.Prime) (hp2 : 
       simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul]
       simp only [map_inv]
     refine ⟨fieldActor (t := TwistTag.D4) σ σ g⁻¹, ?_, ?_⟩
-    · rw [← hα', fixedSubgroup_inv_eq]
+    · rw [← hα', E6Descent.fixedSubgroup_inv_eq]
     · rw [← hα', inv_pow, hα3, inv_one]
 
 end CFSG.HardMathSupport.Lang.Triality

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SteinbergR3ECAEvenD4Centralizer
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,18 +19,6 @@ section Reflections
 variable {K V V' : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup V']
   [Module K V'] {Q : QuadraticForm K V} {Q' : QuadraticForm K V'}
 
-theorem reflect_mul_comm {a b : V} (hab : polar Q a b = 0) :
-    reflect Q a * reflect Q b = reflect Q b * reflect Q a := by
-  by_cases ha : Q a = 0
-  · rw [reflect_of_map_eq_zero ha, one_mul, mul_one]
-  by_cases hb : Q b = 0
-  · rw [reflect_of_map_eq_zero hb, one_mul, mul_one]
-  have hba : polar Q b a = 0 := by rw [polar_comm, hab]
-  refine LinearEquiv.ext fun x => ?_
-  simp only [mul_apply_eq_comp, reflect_apply ha, reflect_apply hb, polar_sub_right,
-    polar_smul_right, hab, hba, smul_eq_mul, mul_zero, sub_zero]
-  abel
-
 theorem reflect_mul_reflect_apply {u v : V} (hu : Q u = 1) (hv : Q v = 1)
     (huv : polar Q u v = 0) (x : V) :
     (reflect Q u * reflect Q v) x = x - polar Q u x • u - polar Q v x • v := by
@@ -43,7 +32,7 @@ theorem reflect_map_isometry (r : V ≃ₗ[K] V') (hr : ∀ x, Q' (r x) = Q x) (
   by_cases hw : Q w = 0
   · rw [reflect_of_map_eq_zero hw, reflect_of_map_eq_zero (by rw [hr, hw])]
     rfl
-  · rw [reflect_apply hw, reflect_apply (by rwa [hr]), polar_map_isometry r hr, hr, map_sub,
+  · rw [reflect_apply hw, reflect_apply (by rwa [hr]), polar_iso r hr, hr, map_sub,
       map_smul]
 
 end Reflections
@@ -118,11 +107,11 @@ theorem map_eq_of_eq_smul {M : Submodule K V} {c : K} (hc : c ≠ 0)
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    rw [LinearEquiv.coe_coe, h x hx]
+    rw [LinearEquiv.coe_toLinearMap, h x hx]
     exact M.smul_mem c hx
   · intro hy
     refine ⟨c⁻¹ • y, M.smul_mem _ hy, ?_⟩
-    rw [LinearEquiv.coe_coe, map_smul, h y hy, smul_smul, inv_mul_cancel₀ hc, one_smul]
+    rw [LinearEquiv.coe_toLinearMap, map_smul, h y hy, smul_smul, inv_mul_cancel₀ hc, one_smul]
 
 theorem apply_eq_smul_of_mem_range {ι : Type*} [Fintype ι] {w : ι → V} {c : K}
     (hw : ∀ j, g (w j) = c • w j) {x : V}
@@ -353,9 +342,9 @@ theorem twoReflection_mul_self :
       reflect (quadPlus 4 K) (Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1) *
         (reflect (quadPlus 4 K) (Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1) *
           reflect (quadPlus 4 K) (Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1)) = 1 := by
-  have hc := reflect_mul_comm (Q := quadPlus 4 K)
-    (a := Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1)
-    (b := Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1)
+  have hc := GH74.Filter.reflect_comm (Q := quadPlus 4 K)
+    (v := Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1)
+    (w := Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1)
     (by rw [polar_single_add_single]; simp)
   rw [mul_assoc, ← mul_assoc (reflect _ _) (reflect _ _) (reflect _ _), ← hc, mul_assoc,
     reflect_mul_self, mul_one, reflect_mul_self]
@@ -373,7 +362,7 @@ theorem reflect_sub_commute_twoReflection :
   have h2 : polar (quadPlus 4 K) (Pi.single (Sum.inl 0) 1 - Pi.single (Sum.inr 0) 1)
       (Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1) = 0 := by
     rw [polar_single_sub_single]; simp
-  rw [← mul_assoc, reflect_mul_comm h1, mul_assoc, reflect_mul_comm h2, ← mul_assoc]
+  rw [← mul_assoc, GH74.Filter.reflect_comm h1, mul_assoc, GH74.Filter.reflect_comm h2, ← mul_assoc]
 
 theorem exists_line_not_fixed_twoReflection (h2 : (2 : K) ≠ 0) :
     ∃ L ∈ singularSubspaces (quadPlus 4 K) 1,
@@ -414,7 +403,7 @@ theorem line_fixed_twoReflection :
   refine ⟨⟨finrank_span_singleton (by simp), fun y hy => ?_⟩, ?_⟩
   · obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hy
     rw [QuadraticMap.map_smul, quadPlus_single, smul_zero]
-  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, twoReflection_apply]
+  · rw [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, twoReflection_apply]
     simp
 
 theorem not_map_eq_twoReflection (hsq : ¬ IsSquare (-1 : K))
@@ -624,7 +613,7 @@ theorem not_map_eq_orbit_twoReflection (hsq : ¬ IsSquare (-1 : K))
           (Fin 4 ⊕ Fin 4 → K) →ₗ[K] (Fin 4 ⊕ Fin 4 → K)) ≠ M := by
   obtain ⟨a, ha, rfl⟩ := mem_orbit_elementary.1 hM
   exact not_map_eq_twoReflection hsq
-    (OrthogonalSplit.map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hY)
+    (ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces (orthElementaryGroup_le _ ha) hY)
 
 end Model
 
@@ -708,7 +697,7 @@ theorem odd_D4_two_reflection_full_centralizer_preserves_point_family (G : Type)
     have hst := conj_mk_smul_stabilizer A L₀
     rw [h1, one_smul, hA] at hst
     exact hL₀g (stabilizer_injOn_lines (K := K) (n := 4) h4
-      (OrthogonalSplit.map_mem_singularSubspaces
+      (ComponentClassification.UnbalancedCatalog.map_mem_singularSubspaces
         (orthElementaryGroup_le _ twoReflection_mem_elementary) hL₀) hL₀ hst.symm)
   have hc2 : MulAut.conj
       (QuotientGroup.mk' _ A : StatedProj (StatedOmega (StatedQuadPlus 4 K))) ^ 2 = 1 := by

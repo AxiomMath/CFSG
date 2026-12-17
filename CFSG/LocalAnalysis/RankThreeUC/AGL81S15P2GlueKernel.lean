@@ -31,7 +31,7 @@ theorem pCoreOf_le_gnImg_of_le_normalizer {X : Type} [Group X] [Finite X] {T : S
     (hTP : gnImg T T ≤ Subgroup.normalizer (P : Set (X ⧸ gnC T))) :
     pCoreOf 2 P ≤ gnImg T T := by
   have hSyl : CFSG.QuasithinUnique.IsSylowTwoOf (gnImg T T) ⊤ :=
-    isSylowTwoOf_map_top_of_surjective hT (QuotientGroup.mk'_surjective (gnC T))
+    H13.Ch4.L3M.isSylowTwoOf_map_top hT (QuotientGroup.mk'_surjective (gnC T))
   have hsup : IsPGroup 2 ↥(gnImg T T ⊔ pCoreOf 2 P) :=
     hSyl.2.1.to_sup_of_normal_right' (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P)
       (hTP.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P))

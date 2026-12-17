@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -44,7 +46,7 @@ theorem Mf_le_normalizer_Mbar [Finite G] [IsMulCommutative M₁] [Module (ZMod 3
     (hstab : ∀ g ∈ (rhoGL b).range, (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) 0 1 = 0 ∧
       (g : Matrix (Fin 3) (Fin 3) (ZMod 3)) 0 2 = 0) :
     Mf ≤ Subgroup.normalizer (Mbar b : Set G) := fun x hx =>
-  mem_normalizer_of_conj_le (fun y hy => Mbar_conj_mem b hstab x
+  od_mem_normalizer_of_conj_subset (fun y hy => Mbar_conj_mem b hstab x
     (Mf_le_normalizer_M₁ hst hx) y hy)
 
 theorem Mf_not_le_Mbar [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Additive M₁)]
@@ -57,7 +59,7 @@ theorem Mf_not_le_Mbar [Finite G] [IsMulCommutative M₁] [Module (ZMod 3) (Addi
   have hs2M : e 2 ∈ Mbar b := hle hst.s₂_mem
   have hc2 : Commute (e 2) (e 0) := ((hlet_comm hlet).1).symm
   have hs2N : e 2 ∈ Subgroup.normalizer (Subgroup.zpowers (e 0) : Set G) := by
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro x hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [(hc2.zpow_right j).eq, mul_inv_cancel_right]
@@ -92,7 +94,7 @@ theorem card_S_bounds [Finite G] (N M : Subgroup G) (hnot : ¬ N ≤ M)
     (hNnorm : N ≤ Subgroup.normalizer (M : Set G))
     (hN : Nat.card N = 243) (hM : Nat.card M = 243) :
     729 ≤ Nat.card ↥(N ⊔ M) ∧ Nat.card ↥(N ⊔ M) ∣ 3 ^ 10 := by
-  have hprod := card_sup_mul_card_inf N M hNnorm
+  have hprod := card_sup_mul_card_inf_of_normalizing N M hNnorm
   rw [hN, hM] at hprod
   have hI := card_Mf_inf_Mbar_le N M hnot hN
   have hpos : 0 < Nat.card ↥(N ⊓ M) := Nat.card_pos

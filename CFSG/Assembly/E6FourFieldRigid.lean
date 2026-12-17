@@ -43,8 +43,7 @@ namespace CFSG.Assembly
 
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.KD264Lie CFSG.StandardType
   CFSG.Assembly.LowTwoRank TauCeti
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (lieModel_typeA lieModel_lie
-  lieModel_of_classical)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (lieModel_typeA)
 
 theorem e6Four_subcompMark_model
     {X : Type} [Group X] (hX : E6FourSubcompMark X) :

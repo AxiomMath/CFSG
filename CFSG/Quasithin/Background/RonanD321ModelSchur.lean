@@ -282,26 +282,6 @@ theorem exists_fixed_vec [Finite K] (σ : K ≃+* K) {C : Matrix (Fin 2) (Fin 2)
     rw [← h]
     field_simp
 
-theorem isCyclic_ringEquiv [Finite K] : IsCyclic (K ≃+* K) := by
-  let _ : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp, -⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hp⟩
-  let : Algebra (ZMod (ringChar K)) K := ZMod.algebra K (ringChar K)
-  let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod (ringChar K)] K) :=
-    { toFun := fun σ =>
-        AlgEquiv.ofRingEquiv (f := σ) (by
-          intro x
-          have h : (σ.toRingHom.comp (algebraMap (ZMod (ringChar K)) K) :
-              ZMod (ringChar K) →+* K) = algebraMap (ZMod (ringChar K)) K :=
-            RingHom.ext_zmod _ _
-          exact DFunLike.congr_fun h x)
-      invFun := fun σ => σ.toRingEquiv
-      left_inv := by intro σ; ext x; rfl
-      right_inv := by intro σ; ext x; rfl
-      map_mul' := by intro σ τ; ext x; rfl }
-  exact e.isCyclic.mpr inferInstance
-
 theorem map_vecMulVec (σ : K ≃+* K) (v r : Fin 2 → K) :
     (vecMulVec v r).map σ = vecMulVec (σ ∘ v) (σ ∘ r) := by
   ext i j

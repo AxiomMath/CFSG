@@ -75,11 +75,11 @@ theorem exists_signChange_mem_ggDiagramSet {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     intro v a
     conv_lhs => rw [← b.sum_repr v]
     simp only [map_sum, map_smul, hg, Module.Basis.repr_self, Finsupp.smul_single,
-      Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
+      FunLike.coe_sum, Finset.sum_apply, Finsupp.single_apply, smul_eq_mul]
     rw [Finset.sum_eq_single a]
     · simp [mul_comm]
     · intro x _ hx
-      rw [ite_eq_right hx]
+      rw [ite_eq_right hx.symm]
     · intro ha
       exact absurd (Finset.mem_univ a) ha
   refine ⟨y, g, ⟨Equiv.swap i j, fun m => ⟨?_, fun v => ?_⟩⟩, ?_, fun a ha => ?_⟩

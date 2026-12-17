@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightCTrick
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem comm_mul_of_comm {x a b : X}
 omit [Finite X] in
 theorem conj_comm_eq_inv {w t : X} (hw2 : w ^ 2 = 1) :
     w⁻¹ * (w⁻¹ * (t⁻¹ * w * t)) * w = (w⁻¹ * (t⁻¹ * w * t))⁻¹ := by
-  have hw' : w⁻¹ = w := Elem47.inv_eq_of_sq hw2
+  have hw' : w⁻¹ = w := sq_eq_one_inv hw2
   have hww : w * w = 1 := by rw [← pow_two, hw2]
   have h1 : (w⁻¹ * (t⁻¹ * w * t))⁻¹ = t⁻¹ * w⁻¹ * t * w := by group
   calc w⁻¹ * (w⁻¹ * (t⁻¹ * w * t)) * w = (w * w)⁻¹ * (t⁻¹ * w * t * w) := by group
@@ -114,7 +115,7 @@ theorem comm_comm_T_eq_sq (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (h
     (w⁻¹ * (t⁻¹ * w * t))⁻¹ * (w⁻¹ * (w⁻¹ * (t⁻¹ * w * t)) * w) =
       (w⁻¹ * (t⁻¹ * w * t)) ^ 2 := by
   have hsq := c.sq_mem_Z (comm_mem_R c.elem hwS hwG ht)
-  rw [conj_comm_eq_inv hw2, ← mul_inv_rev, ← pow_two, Elem47.inv_eq_of_sq (sq_Z c.elem hsq)]
+  rw [conj_comm_eq_inv hw2, ← mul_inv_rev, ← pow_two, sq_eq_one_inv (sq_Z c.elem hsq)]
 
 theorem exists_comm_ne (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG : w ∈ G)
     (hwW : w ∉ rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) (hw2 : w ^ 2 = 1)
@@ -155,7 +156,7 @@ theorem exists_comm_ne (c : ElemCtx G T S Q H g y) {w : X} (hwS : w ∈ S) (hwG 
     rw [hzeq, c.sq_mul_Z (Subgroup.mul_mem _ (hρR t ht).1 (hρR t' ht').1) hz, hsq,
       hb t ht ht1, hb t' ht' ht'1, hbb, one_mul] at h1
     exact h1
-  have hTinv : ∀ t ∈ T, t⁻¹ = t := fun t ht => Elem47.inv_eq_of_sq (e.sq_T t ht)
+  have hTinv : ∀ t ∈ T, t⁻¹ = t := fun t ht => sq_eq_one_inv (e.sq_T t ht)
   have hne : ∀ t ∈ T, ∀ t' ∈ T, t ≠ t' → t' * t ≠ 1 := by
     intro t ht t' ht' hne h
     apply hne

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYStruct
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYComp
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -22,20 +23,20 @@ theorem W1_facts {K L : Subgroup G} (hKL : K ≤ L) (hLeq : L = pPrimeCoreOf 2 L
     pPrimeCoreOf 2 K ⊔ pPrimeCoreOf 2 L ≤ L ∧
     L ≤ normalizer ((pPrimeCoreOf 2 K ⊔ pPrimeCoreOf 2 L : Subgroup G) : Set G) ∧
     Odd (Nat.card ↥(pPrimeCoreOf 2 K ⊔ pPrimeCoreOf 2 L)) := by
-  have hOK : pPrimeCoreOf 2 K ≤ L := (TwoThin.pPrimeCoreOf_le K).trans hKL
-  have hOL : pPrimeCoreOf 2 L ≤ L := TwoThin.pPrimeCoreOf_le L
+  have hOK : pPrimeCoreOf 2 K ≤ L := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K).trans hKL
+  have hOL : pPrimeCoreOf 2 L ≤ L := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L
   have hKN : ∀ k ∈ K, k ∈ normalizer ((pPrimeCoreOf 2 L : Subgroup G) : Set G) := fun k hk =>
     TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer (hKL hk))
   have hOKN : pPrimeCoreOf 2 K ≤ normalizer ((pPrimeCoreOf 2 L : Subgroup G) : Set G) := fun o ho =>
-    hKN o ((TwoThin.pPrimeCoreOf_le K) ho)
+    hKN o ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K) ho)
   refine ⟨sup_le hOK hOL, ?_, ?_⟩
   · refine hLeq.le.trans (sup_le (le_sup_right.trans Subgroup.le_normalizer) (fun k hk => ?_))
     have h1 : k ∈ normalizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) :=
       TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hk)
-    exact mem_normalizer_sup h1 (hKN k hk)
-  · have h1 := card_sup_mul_card_inf_of_le_normalizer hOKN
+    exact mem_normalizer_sup_of_mem h1 (hKN k hk)
+  · have h1 := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hOKN
     have hodd : Odd (Nat.card ↥(pPrimeCoreOf 2 K) * Nat.card ↥(pPrimeCoreOf 2 L)) :=
-      (TwoThin.card_pPrimeCoreOf_odd K).mul (TwoThin.card_pPrimeCoreOf_odd L)
+      (Stage2.Signalizer.L52Two.odd_card_O K).mul (Stage2.Signalizer.L52Two.odd_card_O L)
     rw [← h1] at hodd
     exact (Nat.odd_mul.1 hodd).1
 
@@ -82,7 +83,7 @@ theorem Y_comm_K_of_cover {K V : Subgroup G}
     rw [h2] at h1
     exact hBodd.of_dvd_nat h1
   have hWodd : Odd (Nat.card ↥W) := hcardW hW1M hW1odd
-  have hŌodd : Odd (Nat.card ↥Ō) := hcardW hO (TwoThin.card_pPrimeCoreOf_odd _)
+  have hŌodd : Odd (Nat.card ↥Ō) := hcardW hO (Stage2.Signalizer.L52Two.odd_card_O _)
   have hLeven : ¬ Odd (Nat.card ↥Lt) := by
     intro hodd
     have hsolv : Group.IsSolvable ↥Lt := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
@@ -96,7 +97,7 @@ theorem Y_comm_K_of_cover {K V : Subgroup G}
     rintro _ ⟨l, hl, rfl⟩
     have hlL : (l : G) ∈ L := Subgroup.mem_subgroupOf.1 hl
     rw [hLeq'] at hlL
-    obtain ⟨k, hk, oL, hoL, hlk⟩ := (mem_sup_iff_mul_of_le_normalizer hKN').1 hlL
+    obtain ⟨k, hk, oL, hoL, hlk⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hKN').1 hlL
     obtain ⟨lam, hlam, oK, hoK, hkk⟩ := hcov k hk
     have hlamM : lam ∈ M := hKM (hLK' hlam)
     have hw1 : oK * oL ∈ pPrimeCoreOf 2 K ⊔ pPrimeCoreOf 2 L :=
@@ -155,7 +156,7 @@ theorem Y_comm_K_of_cover {K V : Subgroup G}
       simp only [mul_assoc, inv_mul_cancel, mul_one] at h5
       exact h5.symm
     exact commutatorElement_eq_one_iff_mul_comm.2 this
-  exact C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hm, (QuotientGroup.eq_one_iff _).1 h3⟩
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hm, (QuotientGroup.eq_one_iff _).1 h3⟩
 
 theorem Y_comm_K {x y : G} {K T S V : Subgroup G} (hS : HYSetup x y K T S V) {M L : Subgroup G}
     (hKM : K ≤ M) (hO : OV V ≤ M) (hLcomp : IsPCompIn 2 M L) (hLeq : L = pPrimeCoreOf 2 L ⊔ K)
@@ -174,7 +175,7 @@ theorem Q₁_sylow_YV (hG : C3Hyp G) {x y : G} {K T S V : Subgroup G} (hS : HYSe
   have hYC : YV K V ≤ normalizer (V : Set G) ⊓ CMbar M K := fun y' hy =>
     ⟨hy.1, mem_CMbar_of_comm hKM (hYM hy)
       (Y_comm_K hS hKM hO hLcomp hLeq hKL hy (hYM hy))⟩
-  exact isSylowOf_of_le_of_le hQ1 (hS.Q₁_le_YV hG) hYC
+  exact C3.Layer1.Thm1.isSylowOf_of_le hQ1 (hS.Q₁_le_YV hG) hYC
 
 end Main
 

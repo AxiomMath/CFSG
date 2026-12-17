@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtDual
 public import CFSG.CGT.PushingUpLit.CGT6X.ExtNatCoh
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,15 +105,13 @@ theorem polarW_zero_left (w : Wd (Fz n) (Fq (2 * n))) : polarW n 0 w = 0 := by
 theorem polarW_zero_right (w : Wd (Fz n) (Fq (2 * n))) : polarW n w 0 = 0 := by
   simp [polarW]
 
-theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 @[expose] noncomputable def bilVec (ε : Fz n →+ ZMod 2) : LinearMap.BilinForm (ZMod 2) (Vec n) :=
   LinearMap.mk₂ (ZMod 2) (fun w w' : Vec n => ε (polarW n w.toW w'.toW))
     (fun w₁ w₂ w' => by
       show ε (polarW n (w₁ + w₂).toW w'.toW) = _
       rw [Vec.toW_add, polarW_add_left, map_add])
     (fun c w w' => by
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp only [zero_smul]
         show ε (polarW n (0 : Vec n).toW w'.toW) = _
         rw [Vec.toW_zero, polarW_zero_left, map_zero]
@@ -121,7 +120,7 @@ theorem zmod_two_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
       show ε (polarW n w.toW (w₁ + w₂).toW) = _
       rw [Vec.toW_add, polarW_add_right, map_add])
     (fun c w w' => by
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · simp only [zero_smul]
         show ε (polarW n w.toW (0 : Vec n).toW) = _
         rw [Vec.toW_zero, polarW_zero_right, map_zero]
@@ -160,7 +159,7 @@ theorem exists_dual_repr (ε : Fz n →+ ZMod 2) (hε : ε 1 = 1)
     { toFun := f
       map_add' := hadd
       map_smul' := fun c w => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp only [RingHom.id_apply, zero_smul]
           exact hzero
         · simp only [RingHom.id_apply, one_smul] }

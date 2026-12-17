@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y52
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Defs
+import CFSG.Shared.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrBasic
 
 public section
 
@@ -13,37 +14,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem y54_V_le_F {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    cen s.fr.B ≤ s.fr.F := by
-  have hcen : cen s.fr.B = Subgroup.closure {s.fr.b₁ * s.fr.b₂, s.fr.z} :=
-    hH.hLF.fact14.2.2.1.1
-  rw [hcen, SFrame.F]
-  apply Subgroup.closure_mono
-  intro x hx
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-  rcases hx with rfl | rfl <;> simp
-
 theorem y54_F_le_B {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     s.fr.F ≤ s.fr.B := by
   calc s.fr.F ≤ s.fr.E ⊔ s.fr.F := le_sup_right
     _ = s.fr.A ⊓ s.fr.B := hH.hLF.fact14.2.2.2.1.1
     _ ≤ s.fr.B := inf_le_right
-
-theorem y54_B_le_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    s.fr.B ≤ s.C₂ :=
-  (le_sup_left : s.fr.B ≤ s.fr.B ⊔ zpowers s.t).trans (f3_P_le_C₂ hH)
-
-theorem y54_t_mem_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    s.t ∈ s.C₂ :=
-  f3_P_le_C₂ hH (Subgroup.mem_sup_right (Subgroup.mem_zpowers s.t))
-
-theorem y54_C2_cent_V {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    ∀ x ∈ s.C₂, ∀ v ∈ cen s.fr.B, x * v * x⁻¹ = v := by
-  intro x hx v hv
-  have hc := Subgroup.mem_centralizer_iff.mp
-    (Subgroup.mem_inf.mp (f3_C₂_le_Y hH hx)).2 v hv
-  rw [← hc]
-  group
 
 theorem y54_C2_norm_B {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ∀ _x ∈ s.C₂, ∀ b ∈ s.fr.B, _x * b * _x⁻¹ ∈ s.fr.B :=
@@ -182,60 +157,8 @@ theorem y54_M2_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     exact h ⟨hH1n, hnB⟩
   exact (Subgroup.mem_normalizer_iff.mp hM2n m).mp hm
 
-private theorem y54_F_le_L' (s : Setting3 G L) : s.fr.F ≤ L :=
-  (s3_F_le_A s).trans (s3_A_le_L s)
-
-private theorem y54_mem_P' (s : Setting3 G L) {p : G} (hp : p ∈ f4P s) :
-    p ∈ s.fr.F ∨ ∃ f ∈ s.fr.F, p = f * s.t := by
-  have htt : s.t * s.t = 1 := by rw [← pow_two, ← s.t_order]; exact pow_orderOf_eq_one s.t
-  rw [show f4P s = Subgroup.closure ((s.fr.F : Set G) ∪ (Subgroup.zpowers s.t : Set G)) from
-    Subgroup.sup_eq_closure _ _] at hp
-  refine Subgroup.closure_induction (p := fun p _ => p ∈ s.fr.F ∨ ∃ f ∈ s.fr.F, p = f * s.t)
-    ?_ ?_ ?_ ?_ hp
-  · intro x hx
-    rcases hx with hx | hx
-    · exact Or.inl hx
-    · obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      rcases Int.emod_two_eq_zero_or_one n with h2 | h2
-      · left
-        have h2' : n % ((2 : ℕ) : ℤ) = 0 := h2
-        rw [show s.t ^ n = 1 by rw [← zpow_mod_orderOf s.t n, s.t_order, h2']; simp]
-        exact s.fr.F.one_mem
-      · right
-        have h2' : n % ((2 : ℕ) : ℤ) = 1 := h2
-        exact ⟨1, s.fr.F.one_mem, by
-          rw [show s.t ^ n = s.t by rw [← zpow_mod_orderOf s.t n, s.t_order, h2']; simp,
-            one_mul]⟩
-  · exact Or.inl s.fr.F.one_mem
-  · intro x y _ _ hx hy
-    rcases hx with hx | ⟨b, hb, rfl⟩
-    · rcases hy with hy | ⟨c, hc, rfl⟩
-      · exact Or.inl (s.fr.F.mul_mem hx hy)
-      · exact Or.inr ⟨x * c, s.fr.F.mul_mem hx hc, by group⟩
-    · rcases hy with hy | ⟨c, hc, rfl⟩
-      · refine Or.inr ⟨b * y, s.fr.F.mul_mem hb hy, ?_⟩
-        calc b * s.t * y = b * (s.t * y) := by group
-          _ = b * (y * s.t) := by rw [← s3_comm_t_of_mem_L s (y54_F_le_L' s hy)]
-          _ = b * y * s.t := by group
-      · refine Or.inl ?_
-        rw [show b * s.t * (c * s.t) = b * c by
-          calc b * s.t * (c * s.t) = b * (s.t * c) * s.t := by group
-            _ = b * (c * s.t) * s.t := by rw [← s3_comm_t_of_mem_L s (y54_F_le_L' s hc)]
-            _ = b * c * (s.t * s.t) := by group
-            _ = b * c := by rw [htt, mul_one]]
-        exact s.fr.F.mul_mem hb hc
-  · intro x _ hx
-    rcases hx with hx | ⟨b, hb, rfl⟩
-    · exact Or.inl (s.fr.F.inv_mem hx)
-    · refine Or.inr ⟨b⁻¹, s.fr.F.inv_mem hb, ?_⟩
-      have htb : s.t * b⁻¹ = b⁻¹ * s.t :=
-        (s3_comm_t_of_mem_L s (y54_F_le_L' s (s.fr.F.inv_mem hb))).symm
-      calc (b * s.t)⁻¹ = s.t⁻¹ * b⁻¹ := mul_inv_rev b s.t
-        _ = s.t * b⁻¹ := by rw [inv_eq_of_mul_eq_one_right htt]
-        _ = b⁻¹ * s.t := htb
-
 theorem y54_C2_le_X (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : c.s.C₂ ≤ f4X c.s := by
-  have hVF : cen c.s.fr.B ≤ c.s.fr.F := y54_V_le_F hH
+  have hVF : cen c.s.fr.B ≤ c.s.fr.F := y5_V_le_F hH
   have hnorm : ∀ y ∈ c.s.C₂, ∀ q ∈ f4P c.s, y * q * y⁻¹ ∈ f4P c.s := by
     intro y hy q hq
     rcases y54_mem_P' c.s hq with hqF | ⟨f, hf, rfl⟩

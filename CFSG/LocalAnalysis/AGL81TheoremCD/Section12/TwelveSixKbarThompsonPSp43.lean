@@ -30,7 +30,7 @@ private theorem card_normalizer_siegel :
   have h40' : (projStabilizer 2 (ZMod 3) (flag 2 (ZMod 3) 2)).index = 40 := by
     exact_mod_cast h40
   have h := card_mul_index (projStabilizer 2 (ZMod 3) (flag 2 (ZMod 3) 2))
-  rw [h40', CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.card_PSp43] at h
+  rw [h40', CFSG.LieType.Multipliers.U42.card_PSp43] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 40) (h.trans (by norm_num))
 
 theorem psp43_facts {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Blueprint.LieModel Y .PSp 2 3 1)
@@ -44,7 +44,7 @@ theorem psp43_facts {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Blueprint.LieMode
   obtain ⟨e⟩ := CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.psp43_equiv_of_lieModel hY
   have hD := siegelRadicalData_psp4 3 (by norm_num)
   have hfac : (Nat.card (⊤ : Subgroup CFSG.GH74.Exceptional.PSp43)).factorization 3 = 4 := by
-    rw [card_top, CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.card_PSp43]
+    rw [card_top, CFSG.LieType.Multipliers.U42.card_PSp43]
     decide +kernel
   have hT₀ : CFSG.ABGLocalTools.IsSylowOf 3 (projUnipotent 2 (ZMod 3)) ⊤ :=
     CFSG.ABGLocalTools.isSylowOf_of_card le_top (by rw [hD.card_T, hfac])

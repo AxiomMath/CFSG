@@ -85,7 +85,7 @@ theorem card_dvd_of_preserves {α ι : Type*} [Fintype α] [DecidableEq α] [Fin
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem isThreeCycle_of_pow_three {σ : Perm α} (h1 : σ ≠ 1) (h3 : σ ^ 3 = 1)
-    (hs : #σ.support ≤ 4) : σ.IsThreeCycle := by
+    (hs : #σ.supportFinset ≤ 4) : σ.IsThreeCycle := by
   have hmem : ∀ m ∈ σ.cycleType, m = 3 := by
     intro m hm
     have h2 := two_le_of_mem_cycleType hm
@@ -110,18 +110,18 @@ theorem isThreeCycle_of_pow_three {σ : Perm α} (h1 : σ ≠ 1) (h3 : σ ^ 3 = 
 
 theorem mem_support_iff_of_mem_normalizer {c σ : Perm α}
     (hσ : σ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set (Perm α))) (x : α) :
-    σ x ∈ c.support ↔ x ∈ c.support := by
+    σ x ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
   have hmem : σ * c * σ⁻¹ ∈ Subgroup.zpowers c :=
     (Subgroup.mem_normalizer_iff.1 hσ c).1 (Subgroup.mem_zpowers c)
   obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.1 hmem
-  have hsub : (σ * c * σ⁻¹).support ⊆ c.support := by
+  have hsub : (σ * c * σ⁻¹).supportFinset ⊆ c.supportFinset := by
     rw [← hz]
-    exact support_zpow_le c z
-  have hcard : #(σ * c * σ⁻¹).support = #c.support := by
-    rw [support_conj, Finset.card_map]
-  have heq : (σ * c * σ⁻¹).support = c.support :=
+    exact supportFinset_zpow_subset c z
+  have hcard : #(σ * c * σ⁻¹).supportFinset = #c.supportFinset := by
+    rw [supportFinset_conj, Finset.card_map]
+  have heq : (σ * c * σ⁻¹).supportFinset = c.supportFinset :=
     Finset.eq_of_subset_of_card_le hsub (le_of_eq hcard.symm)
-  rw [support_conj] at heq
+  rw [supportFinset_conj] at heq
   constructor
   · intro hx
     rw [← heq] at hx
@@ -133,27 +133,27 @@ theorem mem_support_iff_of_mem_normalizer {c σ : Perm α}
     exact Finset.mem_map_of_mem _ hx
 
 theorem eq_or_eq_inv_of_support_eq {c d : Perm α} (hc : c.IsThreeCycle) (hd : d.IsThreeCycle)
-    (h : d.support = c.support) : d = c ∨ d = c⁻¹ := by
-  obtain ⟨x, hx⟩ : c.support.Nonempty := by
-    rw [← Finset.card_pos, hc.card_support]
+    (h : d.supportFinset = c.supportFinset) : d = c ∨ d = c⁻¹ := by
+  obtain ⟨x, hx⟩ : c.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hc.card_supportFinset]
     norm_num
-  have hxd : x ∈ d.support := h ▸ hx
-  have hcs := hc.support_eq_iff_mem_support.2 hx
-  have hds := hd.support_eq_iff_mem_support.2 hxd
-  have hcn := hc.nodup_iff_mem_support.2 hx
-  have hdn := hd.nodup_iff_mem_support.2 hxd
+  have hxd : x ∈ d.supportFinset := h ▸ hx
+  have hcs := hc.supportFinset_eq_iff_mem_supportFinset.2 hx
+  have hds := hd.supportFinset_eq_iff_mem_supportFinset.2 hxd
+  have hcn := hc.nodup_iff_mem_supportFinset.2 hx
+  have hdn := hd.nodup_iff_mem_supportFinset.2 hxd
   have hc3 : (c ^ 3) x = x := by rw [← hc.orderOf, pow_orderOf_eq_one]; rfl
   have hci : c⁻¹ x = c (c x) := by
     rw [Perm.inv_eq_iff_eq]
     simpa [pow_succ] using hc3.symm
-  have hdx : d x ∈ c.support := by
+  have hdx : d x ∈ c.supportFinset := by
     rw [← h]
-    exact (Perm.apply_mem_support).2 hxd
+    exact (Perm.apply_mem_supportFinset).2 hxd
   rw [hcs] at hdx
   simp only [Finset.mem_insert, Finset.mem_singleton] at hdx
-  have hddx : d (d x) ∈ c.support := by
+  have hddx : d (d x) ∈ c.supportFinset := by
     rw [← h]
-    exact (Perm.apply_mem_support).2 ((Perm.apply_mem_support).2 hxd)
+    exact (Perm.apply_mem_supportFinset).2 ((Perm.apply_mem_supportFinset).2 hxd)
   rw [hcs] at hddx
   simp only [Finset.mem_insert, Finset.mem_singleton] at hddx
   simp only [List.nodup_cons, List.mem_cons, not_or, List.not_mem_nil,
@@ -166,7 +166,7 @@ theorem eq_or_eq_inv_of_support_eq {c d : Perm α} (hc : c.IsThreeCycle) (hd : d
       · exact absurd (h2.trans h1.symm).symm hdn.2
       · exact h2
     left
-    rw [hd.eq_swap_mul_swap_iff_mem_support.2 hxd, hc.eq_swap_mul_swap_iff_mem_support.2 hx, h2,
+    rw [hd.eq_swap_mul_swap_iff_mem_supportFinset.2 hxd, hc.eq_swap_mul_swap_iff_mem_supportFinset.2 hx, h2,
       h1]
   · have h2 : d (d x) = c x := by
       rcases hddx with h2 | h2 | h2
@@ -175,10 +175,10 @@ theorem eq_or_eq_inv_of_support_eq {c d : Perm α} (hc : c.IsThreeCycle) (hd : d
       · exact absurd (h2.trans h1.symm).symm hdn.2
     right
     have hcinv : c⁻¹.IsThreeCycle := hc.inv
-    have hxi : x ∈ c⁻¹.support := by rwa [support_inv]
+    have hxi : x ∈ c⁻¹.supportFinset := by rwa [supportFinset_inv]
     have hcii : c⁻¹ (c⁻¹ x) = c x := by
       rw [hci, Perm.inv_eq_iff_eq]
-    rw [hd.eq_swap_mul_swap_iff_mem_support.2 hxd, hcinv.eq_swap_mul_swap_iff_mem_support.2 hxi,
+    rw [hd.eq_swap_mul_swap_iff_mem_supportFinset.2 hxd, hcinv.eq_swap_mul_swap_iff_mem_supportFinset.2 hxi,
       hcii, hci, h2, h1]
 
 theorem card_filter_add_card_filter {β : Type*} [Fintype β] {φ₁ φ₂ ψ : β → Prop}
@@ -208,9 +208,9 @@ theorem card_eq_of_sylow {n : ℕ} {P : Subgroup (Perm (Fin n))} (hP : IsPGroup 
 theorem false_of_three_cycle {n : ℕ} (hn : n = 5 ∨ n = 6 ∨ n = 8) {P : Subgroup (Perm (Fin n))}
     (hP : IsPGroup 2 P) (hi : ¬ 2 ∣ P.index) {c : Perm (Fin n)} (hc : c.IsThreeCycle)
     (hPc : P ≤ Subgroup.normalizer (Subgroup.zpowers c : Set (Perm (Fin n)))) : False := by
-  have hdvd := card_dvd_of_preserves (fun x : Fin n => decide (x ∈ c.support)) (P := P)
+  have hdvd := card_dvd_of_preserves (fun x : Fin n => decide (x ∈ c.supportFinset)) (P := P)
     (fun σ hσ x => by simp only [mem_support_iff_of_mem_normalizer (hPc hσ) x])
-  rw [Fintype.prod_bool, card_decide_mem, card_decide_mem, hc.card_support] at hdvd
+  rw [Fintype.prod_bool, card_decide_mem, card_decide_mem, hc.card_supportFinset] at hdvd
   simp only [↓reduceIte, Bool.false_eq_true, Fintype.card_fin] at hdvd
   obtain ⟨v, hv, m, hm, hvm⟩ := card_eq_of_sylow hP hi
   rw [hv] at hdvd
@@ -244,8 +244,8 @@ theorem normalizer_le_of_three_cycle {P : Subgroup (Perm (Fin 7))} (hP : IsPGrou
   intro g hg
   set d := g * c * g⁻¹ with hd
   have hdc : d.IsThreeCycle := by
-    rw [hd, ← card_support_eq_three_iff, support_conj, Finset.card_map]
-    exact hc.card_support
+    rw [hd, ← card_supportFinset_eq_three_iff, supportFinset_conj, Finset.card_map]
+    exact hc.card_supportFinset
   have hPd : P ≤ Subgroup.normalizer (Subgroup.zpowers d : Set (Perm (Fin 7))) := by
     intro σ hσ
     have hσ' : g⁻¹ * σ * g ∈ P := by
@@ -279,55 +279,55 @@ theorem normalizer_le_of_three_cycle {P : Subgroup (Perm (Fin 7))} (hP : IsPGrou
       simp only [conj_zpow]
       rw [hw]
       group
-  have hsup : d.support = c.support := by
+  have hsup : d.supportFinset = c.supportFinset := by
     by_contra hne
-    have hpres : ∀ σ ∈ P, ∀ x, (decide (σ x ∈ c.support), decide (σ x ∈ d.support)) =
-        (decide (x ∈ c.support), decide (x ∈ d.support)) := fun σ hσ x => by
+    have hpres : ∀ σ ∈ P, ∀ x, (decide (σ x ∈ c.supportFinset), decide (σ x ∈ d.supportFinset)) =
+        (decide (x ∈ c.supportFinset), decide (x ∈ d.supportFinset)) := fun σ hσ x => by
       simp only [mem_support_iff_of_mem_normalizer (hPc hσ) x,
         mem_support_iff_of_mem_normalizer (hPd hσ) x]
     have hdvd := card_dvd_of_preserves
-      (fun x : Fin 7 => (decide (x ∈ c.support), decide (x ∈ d.support))) hpres
+      (fun x : Fin 7 => (decide (x ∈ c.supportFinset), decide (x ∈ d.supportFinset))) hpres
     rw [Fintype.prod_prod_type, Fintype.prod_bool, Fintype.prod_bool, Fintype.prod_bool] at hdvd
     simp only [Fintype.card_subtype, Prod.mk.injEq] at hdvd
-    have hs3 : #c.support = 3 := hc.card_support
-    have ht3 : #d.support = 3 := hdc.card_support
+    have hs3 : #c.supportFinset = 3 := hc.card_supportFinset
+    have ht3 : #d.supportFinset = 3 := hdc.card_supportFinset
     have hAB : #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = true ∧ decide (a ∈ d.support) = true) +
+          decide (a ∈ c.supportFinset) = true ∧ decide (a ∈ d.supportFinset) = true) +
         #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = true ∧ decide (a ∈ d.support) = false) = 3 := by
-      rw [card_filter_add_card_filter (ψ := fun a => a ∈ c.support), Finset.filter_mem_eq_inter,
+          decide (a ∈ c.supportFinset) = true ∧ decide (a ∈ d.supportFinset) = false) = 3 := by
+      rw [card_filter_add_card_filter (ψ := fun a => a ∈ c.supportFinset), Finset.filter_mem_eq_inter,
         Finset.univ_inter, hs3]
       intro a
-      by_cases ha : a ∈ c.support <;> by_cases hb : a ∈ d.support <;> simp [ha, hb]
+      by_cases ha : a ∈ c.supportFinset <;> by_cases hb : a ∈ d.supportFinset <;> simp [ha, hb]
     have hAC : #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = true ∧ decide (a ∈ d.support) = true) +
+          decide (a ∈ c.supportFinset) = true ∧ decide (a ∈ d.supportFinset) = true) +
         #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = false ∧ decide (a ∈ d.support) = true) = 3 := by
-      rw [card_filter_add_card_filter (ψ := fun a => a ∈ d.support), Finset.filter_mem_eq_inter,
+          decide (a ∈ c.supportFinset) = false ∧ decide (a ∈ d.supportFinset) = true) = 3 := by
+      rw [card_filter_add_card_filter (ψ := fun a => a ∈ d.supportFinset), Finset.filter_mem_eq_inter,
         Finset.univ_inter, ht3]
       intro a
-      by_cases ha : a ∈ c.support <;> by_cases hb : a ∈ d.support <;> simp [ha, hb]
+      by_cases ha : a ∈ c.supportFinset <;> by_cases hb : a ∈ d.supportFinset <;> simp [ha, hb]
     have hCD : #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = false ∧ decide (a ∈ d.support) = true) +
+          decide (a ∈ c.supportFinset) = false ∧ decide (a ∈ d.supportFinset) = true) +
         #(univ.filter fun a : Fin 7 =>
-          decide (a ∈ c.support) = false ∧ decide (a ∈ d.support) = false) = 4 := by
-      rw [card_filter_add_card_filter (ψ := fun a => a ∉ c.support), Finset.filter_not,
+          decide (a ∈ c.supportFinset) = false ∧ decide (a ∈ d.supportFinset) = false) = 4 := by
+      rw [card_filter_add_card_filter (ψ := fun a => a ∉ c.supportFinset), Finset.filter_not,
         Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.card_sdiff_of_subset
           (Finset.subset_univ _), hs3, Finset.card_univ, Fintype.card_fin]
       intro a
-      by_cases ha : a ∈ c.support <;> by_cases hb : a ∈ d.support <;> simp [ha, hb]
+      by_cases ha : a ∈ c.supportFinset <;> by_cases hb : a ∈ d.supportFinset <;> simp [ha, hb]
     set A := #(univ.filter fun a : Fin 7 =>
-      decide (a ∈ c.support) = true ∧ decide (a ∈ d.support) = true) with hA
+      decide (a ∈ c.supportFinset) = true ∧ decide (a ∈ d.supportFinset) = true) with hA
     set B := #(univ.filter fun a : Fin 7 =>
-      decide (a ∈ c.support) = true ∧ decide (a ∈ d.support) = false)
+      decide (a ∈ c.supportFinset) = true ∧ decide (a ∈ d.supportFinset) = false)
     set C := #(univ.filter fun a : Fin 7 =>
-      decide (a ∈ c.support) = false ∧ decide (a ∈ d.support) = true)
+      decide (a ∈ c.supportFinset) = false ∧ decide (a ∈ d.supportFinset) = true)
     set D := #(univ.filter fun a : Fin 7 =>
-      decide (a ∈ c.support) = false ∧ decide (a ∈ d.support) = false)
+      decide (a ∈ c.supportFinset) = false ∧ decide (a ∈ d.supportFinset) = false)
     have hA3 : A ≠ 3 := by
       intro hA'
       apply hne
-      have hsub : c.support ⊆ d.support := by
+      have hsub : c.supportFinset ⊆ d.supportFinset := by
         intro a ha
         by_contra hb
         have hB : 0 < B := by

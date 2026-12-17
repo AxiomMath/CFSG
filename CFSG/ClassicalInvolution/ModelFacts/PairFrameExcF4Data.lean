@@ -38,25 +38,16 @@ theorem even_iform_single_of_long_F4 : ∀ σ ∈ rootFinset .F4, iform σ σ = 
 
 theorem even_iform_of_long_F4 {σ : Fin (Tag.rank .F4) → ℤ} (hσ : IsRoot .F4 σ)
     (hl : iform σ σ = 4) (v : Fin (Tag.rank .F4) → ℤ) : Even (iform σ v) := by
-  rw [iform_eq_sum_single]
+  rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   refine Finset.even_sum _ fun j _ => ?_
   exact (even_iform_single_of_long_F4 σ (mem_rootFinset.2 hσ) hl j).mul_left _
-
-theorem iform_self_isRoot_F4 {σ : Fin (Tag.rank .F4) → ℤ} (hσ : IsRoot .F4 σ) :
-    iform σ σ = 2 ∨ iform σ σ = 4 :=
-  iform_self_cases_F4 σ (mem_rootFinset.2 hσ)
 
 theorem abs_iform_le_four_F4 {ρ σ : Fin (Tag.rank .F4) → ℤ} (hρ : IsRoot .F4 ρ)
     (hσ : IsRoot .F4 σ) : |iform ρ σ| ≤ 4 := by
   have h := iform_sq_le ρ σ
   rw [abs_le]
-  rcases iform_self_isRoot_F4 hρ with h1 | h1 <;> rcases iform_self_isRoot_F4 hσ with h2 | h2 <;>
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hρ with h1 | h1 <;> rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hσ with h2 | h2 <;>
     rw [h1, h2] at h <;> constructor <;> nlinarith
-
-theorem iform_single_right_sum {τ : Tag} (x : Fin τ.rank → ℤ) (j : Fin τ.rank) :
-    iform x (Pi.single j 1) = ∑ i, x i * τ.symmetrizedCartan i j := by
-  simp only [iform, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
 
 theorem exists_eq_two_smul_F4 (x : Fin (Tag.rank .F4) → ℤ)
     (hx : ∀ j, (4 : ℤ) ∣ iform x (Pi.single j 1)) :
@@ -72,7 +63,7 @@ theorem exists_eq_two_smul_F4 (x : Fin (Tag.rank .F4) → ℤ)
   have hxev : ∀ i, (2 : ℤ) ∣ x i := by
     have h3 := h1 (fun i => (x i : ZMod 4)) (fun j => by
       have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).2 (hx j)
-      rw [iform_single_right_sum] at this
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.cen_iform_single] at this
       push_cast at this
       exact this)
     intro i
@@ -109,7 +100,7 @@ theorem exists_eq_two_smul_F4 (x : Fin (Tag.rank .F4) → ℤ)
         _ = 2 := by rw [h44, zero_mul, zero_add]
   have h4 := h2 (fun i => (y i : ZMod 4)) (fun j => by
     have := hsum j
-    rw [iform_single_right_sum] at this
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.cen_iform_single] at this
     push_cast at this
     exact this)
   have h5 : ((iform y y : ℤ) : ZMod 4) = 0 := by

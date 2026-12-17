@@ -33,7 +33,7 @@ theorem Hyp167.comm_conj_eSub_of_one_lt (hI : NamedInputs15 G)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm hEab hy hx
+    exact RankThreeTheoremC.parity_comm hEab hy hx
   have hBC : conjSubgroup V₀ g ⊓ centralizer (eSub V₀ X T : Set G) = ⊥ := by
     by_contra hc
     have hF : conjClosure V₀ X ≤ centralizer (conjSubgroup V₀ g : Set G) :=
@@ -120,7 +120,7 @@ theorem Hyp167.comm_conj_eSub_of_le_one (hI : NamedInputs15 G)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm hEab hy hx
+    exact RankThreeTheoremC.parity_comm hEab hy hx
   exact hEcent.trans (Subgroup.centralizer_le hBE)
 
 theorem Hyp167.comm_conj_eSub (hI : NamedInputs15 G)

@@ -83,13 +83,6 @@ private lemma d6_indep_witness_all :
           (d6PermAct σ (d6PairVec q) - d6PairVec q) := by
   decide +kernel
 
-private lemma d6_indep_witness (σ : Equiv.Perm (Fin 6)) (h1 : σ ≠ 1)
-    (ht : ¬ IsTransp σ) :
-    ∃ a : Fin 6, ∃ q : D6Pair, a ≠ σ a ∧
-      ggQ2d6l_pairIndepFun (d6PermAct σ (ggQ2d6l_vec a (σ a)) - ggQ2d6l_vec a (σ a))
-        (d6PermAct σ (d6PairVec q) - d6PairVec q) :=
-  d6_indep_witness_all σ h1 ht
-
 private lemma range_card_of_isRefl3 {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] [Finite V] (g : V ≃ₗ[ZMod 3] V) (h : IsRefl3 g) :
     Nat.card (LinearMap.range (g.toLinearMap - 1)) = 3 := by
@@ -138,7 +131,7 @@ theorem ggQ2d6l_refl_perm {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Finit
   have hnot : ¬ IsTransp σ := by
     intro ht
     exact hnotmem (by simpa [IsTransp, ggTransp] using ht)
-  obtain ⟨a, q, ha, hind⟩ := d6_indep_witness σ hσ1 hnot
+  obtain ⟨a, q, ha, hind⟩ := d6_indep_witness_all σ hσ1 hnot
   let u0 : d6SumZero := ⟨ggQ2d6l_vec a (σ a), d6Vec_mem a (σ a)⟩
   let v0 : d6SumZero := ⟨d6PairVec q, d6PairVec_mem q⟩
   let u1 : d6SumZero := ⟨d6PermAct σ (u0 : Fin 6 → ZMod 3), d6PermAct_mem σ u0.2⟩

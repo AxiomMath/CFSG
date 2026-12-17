@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,52 +22,32 @@ namespace S35.C56
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
-theorem conj_mem_of_le_normalizer {X N : Subgroup G} (h : X ≤ Subgroup.normalizer (N : Set G))
-    {x a : G} (hx : x ∈ X) (ha : a ∈ N) : x * a * x⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.mp (h hx) a).mp ha
-
-omit [Finite G] in
-theorem Qv_le_stab_self (β : Geo H M) : Qv β ≤ stab β := pCoreOf_le 2 _
-
-omit [Finite G] in
-theorem Qv_normal (β : Geo H M) : stab β ≤ Subgroup.normalizer (Qv β : Set G) :=
-  le_normalizer_pCoreOf 2 _
-
-omit [Finite G] in
 theorem Lr_le_stab (β : Geo H M) : Lr β ≤ stab β := oTwoRes_le _
 
 omit [Finite G] in
 theorem Lr_normal (β : Geo H M) : stab β ≤ Subgroup.normalizer (Lr β : Set G) :=
   le_normalizer_oTwoRes _
 
-theorem Vn_comm (hS : Sit H M S) (β : Geo H M) {u w : G} (hu : u ∈ Vn β) (hw : w ∈ Vn β) :
-    u * w = w * u :=
-  congrArg Subtype.val ((Std.Vn_isElemAbelian hS β).1.is_comm.comm (⟨u, hu⟩ : Vn β) ⟨w, hw⟩)
-
-theorem Vn_mul_self (hS : Sit H M S) (β : Geo H M) {u : G} (hu : u ∈ Vn β) : u * u = 1 := by
-  rw [← pow_two]
-  exact (Std.Vn_isElemAbelian hS β).2 u hu
-
 omit [Finite G] in
 theorem Q_conj (β : Geo H M) {x q : G} (hx : x ∈ stab β) (hq : q ∈ ⁅Qv β, Lr β⁆) :
     x * q * x⁻¹ ∈ ⁅Qv β, Lr β⁆ :=
-  conj_mem_commutator (fun _ ha => conj_mem_of_le_normalizer (Qv_normal β) hx ha)
-    (fun _ ha => conj_mem_of_le_normalizer (Lr_normal β) hx ha) q hq
+  tools_conj_comm_mem (fun _ ha => conj_mem_of_normalizes (S34.stab_le_normQv β) hx ha)
+    (fun _ ha => conj_mem_of_normalizes (Lr_normal β) hx ha) q hq
 
 omit [Finite G] in
 theorem Q_le_Qv (β : Geo H M) : ⁅Qv β, Lr β⁆ ≤ Qv β := by
   have := Subgroup.le_normalizer_iff_commutator_le_right.mp
-    ((Lr_le_stab β).trans (Qv_normal β))
+    ((Lr_le_stab β).trans (S34.stab_le_normQv β))
   rw [Subgroup.commutator_comm] at this
   exact this
 
 theorem comm_mem_Vn (hS : Sit H M S) {β : Geo H M} {E B : Subgroup G}
     (hE : stab β ≤ Subgroup.normalizer (E : Set G)) (hEW : E ≤ Wb β) (hEL : ⁅E, Lr β⁆ ≤ Vn β)
     (hBE : B ≤ E) {b q : G} (hb : b ∈ B) (hq : q ∈ ⁅Qv β, Lr β⁆) : ⁅b, q⁆ ∈ Vn β := by
-  have hBs : B ≤ stab β := hBE.trans (hEW.trans ((Std.Wb_le_Qv hS β).trans (Qv_le_stab_self β)))
+  have hBs : B ≤ stab β := hBE.trans (hEW.trans ((Std.Wb_le_Qv hS β).trans (S29.S29Step5.Qv_le_stab_self β)))
   have h := commutator_commutator_le (X := Qv β) (Y := Lr β) (Z := B) (N := Vn β) (E := E)
-    ((Qv_le_stab_self β).trans (Std.Vn_normal β)) ((Lr_le_stab β).trans (Std.Vn_normal β))
-    (hBs.trans (Std.Vn_normal β)) ((Qv_le_stab_self β).trans hE) hBE hEL
+    ((S29.S29Step5.Qv_le_stab_self β).trans (Std.Vn_normal β)) ((Lr_le_stab β).trans (Std.Vn_normal β))
+    (hBs.trans (Std.Vn_normal β)) ((S29.S29Step5.Qv_le_stab_self β).trans hE) hBE hEL
   have h1 : ⁅q, b⁆ ∈ Vn β := h (Subgroup.commutator_mem_commutator hq hb)
   rw [← commutatorElement_inv]
   exact (Vn β).inv_mem h1
@@ -101,3 +83,26 @@ end S35.C56
 end F53.Stellmacher
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.C56
+open CosetGeom
+open F53
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {M : Subgroup G} {S : Subgroup G}
+
+public theorem comm_mem_inter (hS : Sit H M S) {β l δ : Geo H M} (hlδ : l ∈ nbrs δ) {E : Subgroup G}
+    (hbV : ∀ b ∈ Vn δ ⊓ E, ∀ q ∈ ⁅Qv β, Lr β⁆, ⁅b, q⁆ ∈ Vn β) {b q : G}
+    (hb : b ∈ Vn δ ⊓ E) (hq : q ∈ ⁅Qv β, Lr β⁆) (hql : q ∈ Qv l) :
+    ⁅b, q⁆ ∈ Vn β ⊓ Vn δ := by
+  refine ⟨hbV b hb q hq, ?_⟩
+  have hqs : q ∈ stab δ := Std.Qv_le_stab hS (Std.mem_nbrs_symm.mpr hlδ) hql
+  have h1 : q * b⁻¹ * q⁻¹ ∈ Vn δ :=
+    conj_mem_of_normalizes (Std.Vn_normal δ) hqs ((Vn δ).inv_mem hb.1)
+  have e : ⁅b, q⁆ = b * (q * b⁻¹ * q⁻¹) := by
+    simp only [commutatorElement_def, mul_assoc]
+  rw [e]
+  exact (Vn δ).mul_mem hb.1 h1
+
+end CFSG.Quasithin.F53.Stellmacher.S35.C56

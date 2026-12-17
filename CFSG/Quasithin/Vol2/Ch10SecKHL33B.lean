@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKHL33A
 public import CFSG.Quasithin.Vol2.Ch10SecKHNine
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRad
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -57,16 +59,6 @@ theorem eq_of_comm (hD : Fin253.RadData Q) {x : Q} (hx : x ≠ 1) (hxo : Odd (or
     rw [h1, mul_inv_rev, inv_eq_of_mul_eq_one_left hss, inv_eq_of_mul_eq_one_left htt]
   exact hD.odd_noV x hx hxo t s ht1 hs1 hts htt hss hcomm htx hsx
 
-omit [Finite Q] in
-theorem le_normalizer_of_conj_mem {E R : Subgroup Q} (h : ∀ e ∈ E, ∀ w ∈ R, e * w * e⁻¹ ∈ R) :
-    E ≤ Subgroup.normalizer (R : Set Q) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h e he w, fun hw => ?_⟩
-  have h' := h e⁻¹ (E.inv_mem he) _ hw
-  simpa [mul_assoc] using h'
-
 theorem exists_not_mem_of_radData (hD : Fin253.RadData Q) {Y : Subgroup Q} {z : Q}
     (hz1 : z ≠ 1) (hzz : z * z = 1) (hzY : z ∈ Subgroup.normalizer (Y : Set Q))
     (h3 : ∀ y ∈ Y, y ^ 3 ∈ pCoreOf 2 Y) (h9 : (pCoreOf 2 Y).relIndex Y = 9) :
@@ -118,7 +110,7 @@ theorem exists_not_mem_of_radData (hD : Fin253.RadData Q) {Y : Subgroup Q} {z : 
       show (MulAut.conj e).toMonoidHom z ∈ R₁
       rw [he']
       exact R₁.mul_mem (Subgroup.mem_sup_left (Subgroup.inv_mem _ h1)) hzR
-  have hR₁2 := hkey R₁ hR₁ (le_normalizer_of_conj_mem hconjR₁)
+  have hR₁2 := hkey R₁ hR₁ (CFSG.le_normalizer_of_conj hconjR₁)
   have hcent : ∀ e ∈ E, e * z * e⁻¹ = z := by
     intro e he
     by_contra hne
@@ -152,7 +144,7 @@ theorem exists_not_mem_of_radData (hD : Fin253.RadData Q) {Y : Subgroup Q} {z : 
     · rw [h, hzz, one_mul]
     · rw [h, hzz]
   have hQ8n : E ≤ Subgroup.normalizer (Q8 : Set Q) := by
-    refine le_normalizer_of_conj_mem fun e he w hw => ⟨Subgroup.mem_top _, ?_⟩
+    refine CFSG.le_normalizer_of_conj fun e he w hw => ⟨Subgroup.mem_top _, ?_⟩
     obtain ⟨-, hw⟩ := hw
     rcases hw with h | h | h
     · left

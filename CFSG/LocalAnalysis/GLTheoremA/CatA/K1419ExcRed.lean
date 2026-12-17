@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1419Trans
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -70,10 +71,6 @@ theorem pQuot_equiv_of_center_eq_bot {A B : Type} [Group A] [Group B] [Finite A]
   exact ⟨MulEquiv.ofBijective _
     ⟨hinj, CFSG.LocalAnalysis.GLTheoremA.pQuotMapOfSurjective_surjective hp f hf⟩⟩
 
-theorem nonempty_quotCenter_equiv_of_bot {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
-    Nonempty ((X ⧸ Subgroup.center X) ≃* X) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
-
 theorem innDiagKind_of_i1419Inn {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.IsQuasisimple (PQ Q)) {β : MulAut Q} (h : I1419Inn β) :
     ∃ labK : GLALabel, CFSG.LocalAnalysis.GLTheoremA.Y10GField.InnDiagKind
@@ -135,7 +132,7 @@ theorem i1419ExcFact_of_S (h : I1419ExcS) : CFSG.LocalAnalysis.GLTheoremA.K1419.
     rw [Subsingleton.elim a b]
   obtain ⟨eJ⟩ := pQuot_equiv_of_center_eq_bot (π.subgroupMap J) (π.subgroupMap_surjective J) hqJ
     inferInstance hZ
-  obtain ⟨eZ⟩ := nonempty_quotCenter_equiv_of_bot hZ
+  obtain ⟨eZ⟩ := nonempty_quotCenter_mulEquiv hZ
   have hL : L3U3 (PQuot 3 (J.map π)) := (catalogIs_congr (eJ.symm.trans eZ.symm)).2 hcat
   obtain ⟨labK, hInnS⟩ := innDiagKind_of_i1419Inn hQ hInn
   exact h S inferInstance hnab hch hncl labK _ hInnS

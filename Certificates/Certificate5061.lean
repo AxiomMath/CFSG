@@ -26,11 +26,11 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem cr_cocycle_0 : ∀ (j k : Fin 8) (r : Fin 16),
+public theorem cr_cocycle_0 : ∀ (j k : Fin 8) (r : Fin 16),
     xor16 (xor16 (cr j r) (Dg j (cr k r))) (cr (mulIdx j k) r) = 0 := by
   decide +kernel
 
-private theorem fix_im_1 : ∀ z : Fin 16, xor16 z (Dg 1 z) = 0 → ∃ r : Fin 16, z = cr 1 r := by
+public theorem fix_im_1 : ∀ z : Fin 16, xor16 z (Dg 1 z) = 0 → ∃ r : Fin 16, z = cr 1 r := by
   decide +kernel
 
 end CertificateChecks.Batch5061

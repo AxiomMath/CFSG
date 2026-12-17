@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -17,7 +21,7 @@ variable {W : Type*} [CommGroup W] [Finite W]
 omit [Finite W] in
 theorem card_fixV_of_card_two {L J : Subgroup (MulAut W)} (hN : ActsAsNaturalL2 L (commV L))
     (htop : commV L = ⊤) (hJL : J ≤ L) (hJ2 : Nat.card J = 2) : Nat.card (fixV J) = 2 := by
-  obtain ⟨s, hsJ, hs1, hsu⟩ := exists_eq_of_card_eq_two hJ2
+  obtain ⟨s, hsJ, hs1, hsu⟩ := exists_of_card_two hJ2
   have hs2 : s ^ 2 = 1 := by
     have := pow_card_eq_one' (G := ↥J) (x := ⟨s, hsJ⟩)
     rw [hJ2] at this
@@ -99,11 +103,11 @@ theorem sq_mem_sup {X : Subgroup (MulAut W)} (hN₁ : ActsAsNaturalL2 L₁ (comm
     (hcv₂ : ∀ g ∈ X, (commV L₂).map g.toMonoidHom = commV (B1.conjAut g L₂)) {g : MulAut W}
     (hg : g ∈ X) : g * g ∈ L₁ ⊔ L₂ := by
   refine mem_sup_of_fix hN₁ hN₂ hc hinf hUtop hcv₁ hcv₂ (X.mul_mem hg hg) ?_ ?_
-  · rw [conjAut_mul]
+  · rw [H13.A6.A6Tv.conjAut_mul']
     rcases hperm g hg with ⟨h1, -⟩ | ⟨h1, h2⟩
     · rw [h1, h1]
     · rw [h1, h2]
-  · rw [conjAut_mul]
+  · rw [H13.A6.A6Tv.conjAut_mul']
     rcases hperm g hg with ⟨-, h2⟩ | ⟨h1, h2⟩
     · rw [h2, h2]
     · rw [h2, h1]
@@ -114,7 +118,7 @@ theorem eq_one_of_odd_of_fixed_pair (hN₁ : ActsAsNaturalL2 L₁ (commV L₁))
     (hLinf : L₁ ⊓ L₂ = ⊥) (hinf : commV L₁ ⊓ commV L₂ = ⊥) {a₁ a₂ : W} (ha₁ : a₁ ∈ commV L₁)
     (ha₂ : a₂ ∈ commV L₂) (ha₁1 : a₁ ≠ 1) (ha₂1 : a₂ ≠ 1) {g : MulAut W}
     (hgL : g ∈ L₁ ⊔ L₂) (hodd : Odd (orderOf g)) (hg : g (a₁ * a₂) = a₁ * a₂) : g = 1 := by
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hc hgL
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := mem_sup_of_comm hc hgL
   have hc' : ∀ a ∈ L₂, ∀ b ∈ L₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hinf' : commV L₂ ⊓ commV L₁ = ⊥ := by rw [inf_comm]; exact hinf
   have e1 : l₂ a₁ = a₁ := apply_eq_of_mem_commV_of_commute hc' hinf' hl₂ ha₁
@@ -125,7 +129,7 @@ theorem eq_one_of_odd_of_fixed_pair (hN₁ : ActsAsNaturalL2 L₁ (commV L₁))
       rw [MulAut.mul_apply, map_mul, e1, map_mul, e2]
     rw [← this]
     exact hg
-  obtain ⟨hl₁a, hl₂a⟩ := eq_of_mul_eq_of_inf_eq_bot hinf (commV_stable L₁ hl₁ ha₁) ha₁
+  obtain ⟨hl₁a, hl₂a⟩ := eq_of_mul_eq_mul hinf (commV_stable L₁ hl₁ ha₁) ha₁
     (commV_stable L₂ hl₂ ha₂) ha₂ hfix
   have hcomm : l₁ * l₂ = l₂ * l₁ := hc l₁ hl₁ l₂ hl₂
   set n := orderOf (l₁ * l₂) with hn

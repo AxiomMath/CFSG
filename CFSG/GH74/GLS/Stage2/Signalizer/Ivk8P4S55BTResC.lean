@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTResB
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinA
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -13,29 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ABGLocalTools
 open scoped commutatorElement
 
-theorem quat_mul_self_eq_one {n : ℕ} [NeZero n] (x : QuaternionGroup n) (hx : x * x = 1) :
-    x = 1 ∨ x = QuaternionGroup.a (n : ZMod (2 * n)) := by
-  rcases x with i | i
-  · rw [QuaternionGroup.a_mul_a, QuaternionGroup.one_def] at hx
-    have h2 : i + i = 0 := QuaternionGroup.a.inj hx
-    rcases CFSG.GH74.GLS.IVK.DihedralAux.two_mul_eq_zero_iff i h2 with h0 | h1
-    · left
-      rw [h0, QuaternionGroup.one_def]
-    · right
-      rw [h1]
-      congr 2
-      omega
-  · exfalso
-    have h5 : QuaternionGroup.xa i ^ 2 = 1 := by rw [sq]; exact hx
-    rw [QuaternionGroup.xa_sq, QuaternionGroup.one_def] at h5
-    have h6 : ((n : ℕ) : ZMod (2 * n)) ≠ 0 := by
-      intro h0
-      have hd := (ZMod.natCast_eq_zero_iff n (2 * n)).mp h0
-      have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-      have := Nat.le_of_dvd hn hd
-      omega
-    exact h6 (QuaternionGroup.a.inj h5)
-
 theorem card_le_two_of_quat {R : Type*} [Group R] {m : ℕ} [NeZero m]
     (e : R ≃* QuaternionGroup m) (E : Subgroup R) (hsq : ∀ x ∈ E, x * x = 1) :
     Nat.card E ≤ 2 := by
@@ -43,7 +21,7 @@ theorem card_le_two_of_quat {R : Type*} [Group R] {m : ℕ} [NeZero m]
   have hsub : ∀ x ∈ E, x ∈ ({1, e.symm (QuaternionGroup.a (m : ZMod (2 * m)))} : Finset R) := by
     intro x hx
     have h1 : e x * e x = 1 := by rw [← map_mul, hsq x hx, map_one]
-    rcases quat_mul_self_eq_one (e x) h1 with h | h
+    rcases quat_invol (e x) h1 with h | h
     · simp [e.injective (h.trans (map_one e).symm)]
     · simp [← h]
   calc Nat.card E ≤ Nat.card ({1, e.symm (QuaternionGroup.a (m : ZMod (2 * m)))} : Finset R) := by
@@ -56,25 +34,6 @@ theorem card_le_two_of_quat {R : Type*} [Group R] {m : ℕ} [NeZero m]
     _ ≤ 2 := by
         rw [Nat.card_eq_fintype_card, Fintype.card_coe]
         exact Finset.card_le_two
-
-theorem pPrimeCore_eq_center {A : Type} [Group A] [Finite A] {J : Subgroup A}
-    (hJ : IsQuasisimple ↥J) (hZ : Odd (Nat.card (center ↥J))) :
-    pPrimeCore 2 ↥J = center ↥J := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · rcases LocalCores.quasisimple_normal_subgroups hJ (pPrimeCore_normal (p := 2) (G := ↥J))
-      with h | h
-    · exfalso
-      have hodd : Odd (Nat.card ↥J) := by
-        have := pPrimeCore_coprime_card (p := 2) (G := ↥J)
-        rw [h, card_top] at this
-        exact Nat.coprime_two_left.mp this
-      have hsol := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-      have : Nontrivial ↥J := CFSG.LocalCores.isQuasisimple_nontrivial hJ
-      have : Group.IsPerfect ↥J := hJ.1
-      exact Group.IsPerfect.not_isSolvable (↥J) hsol
-    · exact h
-  · exact le_sSup ⟨inferInstance, Nat.coprime_two_left.mpr hZ⟩
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S T Tstar : Subgroup G} {p : ℕ}
   {H P : Subgroup G} {g : G} {X Y : Subgroup G} {t : G} {q : ℕ} {I Q₁ : Subgroup G}
@@ -150,14 +109,14 @@ theorem hat_type (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H P g X Y)
   rcases hconcl.2.1 hdih with he7 | hL2
   · obtain ⟨e7⟩ := he7
     exact Or.inl ⟨eH.symm.trans e7⟩
-  · exact Or.inr (Odd87.Transport.isL2_of_mulEquiv eH hL2)
+  · exact Or.inr (P27.QId.isL2_of_mulEquiv eH hL2)
 
 theorem odd_card_center (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H P g X Y)
     (hd : Data5A2 z k S T Tstar p H P t q I Q₁) {J : Subgroup (HBar H)} (hJ : IsComponent J)
     (hIJ : barIn H I ≤ centralizer (J : Set (HBar H))) : Odd (Nat.card (center ↥J)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQJ : barIn H Q₁ ≤ centralizer (J : Set (HBar H)) :=
-    (L52Two.barIn_mono hd.Q₁_le).trans hIJ
+    (Final.Thm6.barIn_mono hd.Q₁_le).trans hIJ
   by_contra hev
   rw [Nat.not_odd_iff_even] at hev
   obtain ⟨e, he⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥J)) 2 (even_iff_two_dvd.mp hev)
@@ -194,7 +153,7 @@ theorem odd_card_center (hL31 : Lemma31Narrow) (h : Cfg55E G z k S T Tstar p H P
     rintro y ⟨hyA, hyQ⟩
     rw [Subgroup.mem_bot]
     have hyJ : y ∈ J := (zpowers_le.mpr hxJ) hyA
-    refine eq_one_of_mem_barIn_comm hd (L52Two.barIn_mono hd.Q₁_le hyQ) (fun w hw => ?_)
+    refine eq_one_of_mem_barIn_comm hd (Final.Thm6.barIn_mono hd.Q₁_le hyQ) (fun w hw => ?_)
       (hAsq y hyA)
     exact (Subgroup.mem_centralizer_iff.mp (hIJ hw)) y hyJ
   have hbot := eq_bot_of_elem_le_centralizer hL31 h hd hJ hQJ hAJ hAQ hAsq hinf

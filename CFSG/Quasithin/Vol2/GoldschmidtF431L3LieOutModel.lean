@@ -19,13 +19,13 @@ theorem autStab_transport {D P : Type} [Group D] [Group P] (E : D ≃* P) {P' : 
   have hnS : (Subgroup.normalizer (r : Set P)).map E.symm.toMonoidHom =
       Subgroup.normalizer (S : Set D) := by
     ext g
-    rw [Subgroup.mem_map_equiv, hS, mem_normalizer_map_equiv E.symm r g]
+    rw [Subgroup.mem_map_equiv, hS, RankThree.PartOne.KCRootAxis.mem_normalizer_map E.symm r g]
   have hPS : P' = Subgroup.normalizer (S : Set D) := by
     rw [← hnS, ← hP, Subgroup.map_map]
     ext g
     simp
   have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-    rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+    rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
   have h1 := (mem_autStab_iff_of_normalizer hcoreS φ).mp (hPS ▸ hφ)
   intro p
   have h2 : p ∈ r ↔ E.symm p ∈ S := by
@@ -63,7 +63,7 @@ theorem f431L3OutLie (f : ℕ) : F431L3OutLie f := by
     · exact ⟨_, _, _, _, hdata.swap, Or.inr ⟨rfl, rfl⟩, h1, h2⟩
   have hfinD : Finite D := Finite.of_injective E E.injective
   have hfinX : Finite (projectiveSL 3 F) := Finite.of_equiv D E.toEquiv
-  have hfinAut : Finite (MulAut D) := finite_mulAut_of_finite
+  have hfinAut : Finite (MulAut D) := ggIE_finite_mulAut
   have hgen := f431Generation_psl3 f D hD A
   have hK : ∀ d : D, (MulAut.conj d : MulAut D) ∈ A.K := fun d => hgen ⟨d, rfl⟩
   have hcen := (f431ModelFacts_psl3 f D hD).2
@@ -116,13 +116,13 @@ theorem f431L3OutLie (f : ℕ) : F431L3OutLie f := by
     have hnS : (Subgroup.normalizer (r : Set (projectiveSL 3 F))).map E.symm.toMonoidHom =
         Subgroup.normalizer (S : Set D) := by
       ext g
-      rw [Subgroup.mem_map_equiv, hS, mem_normalizer_map_equiv E.symm r g]
+      rw [Subgroup.mem_map_equiv, hS, RankThree.PartOne.KCRootAxis.mem_normalizer_map E.symm r g]
     have hPS : P = Subgroup.normalizer (S : Set D) := by
       rw [← hnS, ← hP, Subgroup.map_map]
       ext g
       simp
     have hcoreS : pCoreOf 2 (Subgroup.normalizer (S : Set D)) = S := by
-      rw [← hnS, pCoreOf_map_of_injective E.symm.toMonoidHom E.symm.injective, hcore]
+      rw [← hnS, ASVolI.burnsideB46_pCoreOf_map E.symm.toMonoidHom E.symm.injective, hcore]
     have hrS : r.map Φ = S.map ΦD := by
       rw [hS, Subgroup.map_map]
     ext x

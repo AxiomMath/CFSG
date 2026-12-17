@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecFOblAlpha
 public import CFSG.Quasithin.Vol2.Ch11SecFBasic
 public import CFSG.Quasithin.Vol2.KGNatTI
 public import CFSG.Quasithin.Vol2.Ch11SecD551D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -33,11 +34,11 @@ theorem obl11_5_7Sp4Alpha_of (h1102 : Stmt11_0_2) (h1110 : Stmt11_1_0) (h1112 : 
       ((Subgroup.commutator_mono (SecA.pCoreOf_lOf_le_ROf h hV₁) le_rfl).trans hRX)
   have h2 : K ⊓ pCoreOf 2 (K ⊔ T) ≤ pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun k hk => SecD.mem_normalizer_inf (Subgroup.le_normalizer hk)
+      (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (le_sup_left (α := Subgroup G) hk)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
   have h3 : pCoreOf 2 K ≤ pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer (kOf_le_normalizer_V₁ L V₁)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes (kOf_le_normalizer_V₁ L V₁)
       (SecD.normalizer_le_normalizer_kOf L V₁ V₁)
   exact eq_bot_iff.mpr ((Subgroup.commutator_mono le_rfl (h1.trans (h2.trans h3))).trans hVQ.le)
 

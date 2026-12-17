@@ -29,24 +29,7 @@ theorem card_map_sylow (ρ : ↥AutPerm →* MulAut V)
     (hinj : Function.Injective ρ) (T : Subgroup ↥AutPerm) (hT : Nat.card ↥T = 2 ^ 10) :
     Nat.card ↥(T.map ρ) = 2 ^ (Nat.card ↥ρ.range).factorization 2 := by
   rw [Subgroup.card_map_of_injective hinj, hT,
-    ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, factor_AutPerm]
-
-theorem congrHom_twist_rho (ρ : ↥AutPerm →* MulAut V) (e : V ≃* W11)
-    (hcompat : ∀ (γ : ↥AutPerm) (v : V), e (ρ γ v) = rho11 AutPerm le_rfl γ (e v))
-    (g γ : ↥AutPerm) :
-    congrHom (twistEquiv e rhoM24 g⁻¹) (ρ γ) = rho11 AutPerm le_rfl (g⁻¹ * γ * g) := by
-  refine MulEquiv.ext fun w => ?_
-  have h1 : (rhoM24 g⁻¹).symm w = rhoM24 g w := by
-    rw [MulEquiv.symm_apply_eq, ← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
-    rfl
-  have h3 : ∀ x : W11, congrHom e (ρ γ) x = rho11 AutPerm le_rfl γ x := fun x =>
-    (congrHom_apply e (ρ γ) x).trans ((hcompat γ _).trans (congrArg _ (e.apply_symm_apply x)))
-  have h4 : rho11 AutPerm le_rfl (g⁻¹ * γ * g) = rhoM24 g⁻¹ * rhoM24 γ * rhoM24 g := by
-    rw [map_mul, map_mul]
-  refine (congrHom_twist_apply e rhoM24 g⁻¹ (ρ γ) w).trans ?_
-  rw [h1, h3, h4]
-  exact ((MulAut.mul_apply W11 (rhoM24 g⁻¹ * rhoM24 γ) (rhoM24 g) w).trans
-    (MulAut.mul_apply W11 (rhoM24 g⁻¹) (rhoM24 γ) (rhoM24 g w))).symm
+    ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Monster.B.TwoA.Census.factorization_card_AutPerm]
 
 section Generic
 
@@ -83,7 +66,7 @@ theorem hb_transport [Finite V] [Finite W] (eg : V ≃* W) {H X : Subgroup (MulA
   have hb : HBConcl H X z :=
     hbConcl_of_equiv eg hH hXU hstd hz1
       (fun s hs => ⟨hSH hs, mem_stabSub_fixV_of_twist eg hXU (hSst s hs)⟩) hS hzS
-  refine hb.1.trans (commV_le_iff.2 fun φ hφ v => mem_commV ?_ v)
+  refine hb.1.trans (commV_le_iff.2 fun φ hφ v => AGLEmbeddingD2.GN.mem_commV_gen' ?_ v)
   apply hA
   have hmapY : (H ⊓ stabSub (fixV X)).map (congrHom eg) = H₀ ⊓ stabSub U₀ := by
     rw [map_inf_stab_congrHom, hH, hXU]

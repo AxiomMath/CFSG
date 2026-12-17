@@ -27,7 +27,7 @@ theorem coreAbs_of_datumCore {D : Type} [Group D] [Finite D] (h : DatumCore D) :
     omega
   · rw [h]
     unfold twoPart
-    rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply, pow_add,
+    rw [Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply, pow_add,
       Nat.Prime.factorization_self Nat.prime_two]
     simp
 

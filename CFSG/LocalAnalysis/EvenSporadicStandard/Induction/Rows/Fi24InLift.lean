@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InBase
 public import CFSG.Fischer.Aut.Complete
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_4
 
 public section
 
@@ -13,13 +19,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {G : Type} [Group G]
-
-theorem fi24in_isPerfect_of_commutator_eq {K : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    Group.IsPerfect ↥K := by
-  have h2 : (commutator ↥K).map K.subtype = (⊤ : Subgroup ↥K).map K.subtype := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype,
-      hK]
-  exact Group.isPerfect_def.2 (Subgroup.map_injective K.subtype_injective h2)
 
 theorem fi24in_commutator_le_of_card_le [Finite G] {K C : Subgroup G} (hKC : K ≤ C)
     (hcard : Nat.card C ≤ 2 * Nat.card K) : ⁅C, C⁆ ≤ K := by
@@ -38,7 +37,7 @@ theorem fi24in_commutator_le_of_card_le [Finite G] {K C : Subgroup G} (hKC : K �
     have h3 : ⁅(⟨x, hx⟩ : ↥C), ⟨y, hy⟩⁆ ∈ commutator ↥C := by
       rw [_root_.commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    have h4 := CFSG.Fischer.commutator_le_of_index_two h1 h3
+    have h4 := Wreathed.BrauerWong.commutator_le_of_index_two h1 h3
     rw [Subgroup.mem_subgroupOf] at h4
     exact h4
 
@@ -52,7 +51,7 @@ theorem fi24in_exists_conj_of_outTwo {K C : Subgroup G} (hK : ⁅K, K⁆ = K)
     (hout : OutTwo (↥K ⧸ center ↥K)) (hKC : K ≤ C) (hNC : C ≤ normalizer (K : Set G))
     (hcent : ∀ z : G, (∀ k ∈ K, z * k = k * z) → z ∈ K) {σ : G} (hσ : σ ∈ C) (hσK : σ ∉ K)
     (α : MulAut ↥K) : ∃ y ∈ C, ∀ k : ↥K, ((α k : ↥K) : G) = y * k * y⁻¹ := by
-  have : Group.IsPerfect ↥K := fi24in_isPerfect_of_commutator_eq hK
+  have : Group.IsPerfect ↥K := isPerfect_of_comm_eq_self hK
   set ρ := CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom ↥K with hρ
   have hρinj : Function.Injective ρ :=
     CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective ↥K
@@ -165,7 +164,7 @@ theorem fi24in_exists_conj_of_aut_cover [Finite X] (hodd : Odd (Nat.card (center
     {K : Subgroup X} (hK : ⁅K, K⁆ = K) {u : X} (hu : u * u = 1)
     (hbase : Fi24InBase (X ⧸ center X) (u : X ⧸ center X) (bar K)) (α : MulAut ↥K) :
     ∃ y ∈ centralizer ({u} : Set X), ∀ k : ↥K, ((α k : ↥K) : X) = y * k * y⁻¹ := by
-  have hperf : Group.IsPerfect ↥K := fi24in_isPerfect_of_commutator_eq hK
+  have hperf : Group.IsPerfect ↥K := isPerfect_of_comm_eq_self hK
   let π : ↥K →* ↥(bar K) := ((QuotientGroup.mk' (center X)).comp K.subtype).codRestrict (bar K)
     (fun k => ⟨k, k.2, rfl⟩)
   have hπval : ∀ k : ↥K, ((π k : ↥(bar K)) : X ⧸ center X) = ((k : X) : X ⧸ center X) :=
@@ -284,7 +283,7 @@ theorem fi24in_sup_conj_eq_top {K : Subgroup X}
   rw [eq_top_iff]
   calc (⊤ : Subgroup X) = ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ := hX.symm
     _ = ⁅M ⊔ center X, M ⊔ center X⁆ := by rw [hMZ]
-    _ ≤ ⁅M, M⁆ := commutator_sup_central_le le_rfl
+    _ ≤ ⁅M, M⁆ := StandardType.ClassicalPosition.NbrLeaf.commutator_sup_central_le le_rfl
     _ ≤ M := Subgroup.commutator_le_self M
 
 end Generate
@@ -346,7 +345,7 @@ theorem fi24in_base_of_data {J K : Subgroup G} {a : G} (ha : a ∈ J) (hKJ : K �
         have := Subgroup.card_le_of_le hle
         omega
       exact fi24in_exists_conj_of_outTwo hperf' hout hKle
-        (fi24in_le_normalizer_of_card_le hKle hcardC.le)
+        (le_normalizer_of_card_le_two_mul hKle hcardC.le)
         (fun z hz => by
           rcases hcent' z hz with h | h
           · rw [h]
@@ -369,10 +368,6 @@ theorem le_of_perfect_le_centralizer (h : Fi24InBase Y uY KY) {P : Subgroup Y} (
 end Fi24InBase
 
 section Equiv
-
-theorem fi24in_card_subgroupOf {G : Type} [Group G] {J K : Subgroup G} (h : K ≤ J) :
-    Nat.card ↥(K.subgroupOf J) = Nat.card ↥K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem fi24in_base_of_equiv {Y Z : Type} [Group Y] [Group Z] [Finite Z] (e : Y ≃* Z) {a₀ : Z}
     {K₀ : Subgroup Z} (hbase : Fi24InBase Z a₀ K₀) {uY : Y} {KY : Subgroup Y} (c : Z)

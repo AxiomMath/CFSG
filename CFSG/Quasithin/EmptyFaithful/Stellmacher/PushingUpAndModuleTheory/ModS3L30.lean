@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3Class
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -8,27 +11,10 @@ namespace CFSG.Quasithin.F53Mod
 
 open Equiv
 
-theorem eq_of_card_le_two {G : Type*} [Group G] [Finite G] {H : Subgroup G}
-    (hH : Nat.card H ≤ 2) {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  by_contra hab
-  have hsub : ({1, a, b} : Set G) ⊆ (H : Set G) := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact H.one_mem
-    · exact ha
-    · exact hb
-  have h3 : ({1, a, b} : Set G).ncard = 3 := by
-    rw [Set.ncard_eq_three]
-    exact ⟨1, a, b, fun h => ha1 h.symm, fun h => hb1 h.symm, hab, rfl⟩
-  have h4 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h5 : Nat.card H = (H : Set G).ncard := Nat.card_coe_set_eq (H : Set G)
-  omega
-
 theorem act_eq_of_fixed_gens {M : Model 3} {v : M.W} (hd : M.act s3d v = v)
     (ht : M.act s3t v = v) (σ : Perm (Fin 3)) : M.act σ v = v := by
   obtain ⟨i, -, j, -, rfl⟩ := s3_gen σ
-  rw [act_mul_apply, act_pow_eq, act_pow_eq, pow_apply_of_fixed ht, pow_apply_of_fixed hd]
+  rw [act_mul_apply, act_pow_eq, act_pow_eq, pow_apply_of_fix ht, pow_apply_of_fix hd]
 
 theorem exists_fixed_t_mem (M : Model 3) {U : Subgroup M.W} (hU : ∀ x ∈ U, M.act s3t x ∈ U)
     {w : M.W} (hwU : w ∈ U) (hw : w ≠ 1) : ∃ v ∈ U, v ≠ 1 ∧ M.act s3t v = v := by
@@ -171,7 +157,7 @@ theorem s3_lemma30 (M : Model 3) (hA : fixW M (alternatingGroup (Fin 3)) ≠ ⊤
     obtain ⟨r, hrR, hrt⟩ := hD2
     have ha : M.act s3t c * c⁻¹ ∈ C := C.mul_mem (act_t_mem_fixW_d hc) (C.inv_mem hc)
     have hb : M.act s3t r * r⁻¹ ∈ R := R.mul_mem (hRt r hrR) (R.inv_mem hrR)
-    have hab := eq_of_card_le_two hHcard (hmemH c) (hmemH r) (fun h => hne (mul_inv_eq_one.mp h))
+    have hab := eq_of_mem_of_card_le_two hHcard (hmemH c) (hmemH r) (fun h => hne (mul_inv_eq_one.mp h))
       (fun h => hrt (mul_inv_eq_one.mp h))
     rw [hab] at ha
     exact hrt (mul_inv_eq_one.mp (hCR _ ha hb))
@@ -185,7 +171,7 @@ theorem s3_lemma30 (M : Model 3) (hA : fixW M (alternatingGroup (Fin 3)) ≠ ⊤
     · intro w
       by_cases h : M.act s3t w * w⁻¹ = 1
       · exact Or.inl h
-      · exact Or.inr (eq_of_card_le_two hHcard (hmemH w) (hmemH r₁) h
+      · exact Or.inr (eq_of_mem_of_card_le_two hHcard (hmemH w) (hmemH r₁) h
           (fun h' => hr₁t (mul_inv_eq_one.mp h')))
   have hspan : ∀ v ∈ R, v = 1 ∨ v = u ∨ v = M.act s3d u ∨ v = u * M.act s3d u := by
     intro v hv

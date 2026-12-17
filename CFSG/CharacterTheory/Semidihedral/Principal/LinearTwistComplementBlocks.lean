@@ -33,7 +33,7 @@ theorem residue_linear_value_ne_zero (ideal : Ideal ComplexAlgebraicIntegers) [i
       Units.val_one]
   have h := congrArg (localizedComplexIntegerResidue ideal) hone
   rw [map_mul, h0, zero_mul, map_one] at h
-  exact zero_ne_one h
+  exact (Ideal.Quotient.zero_ne_one_iff.mpr ‹ideal.IsMaximal›.ne_top) h
 
 theorem localCentralCharacterHom_twist (basis : FiniteIrreducibleCharacterBasis E)
     (ideal : Ideal ComplexAlgebraicIntegers) [ideal.IsPrime] (τ : E →* ℂˣ) (χ ψ : basis.index)
@@ -90,16 +90,6 @@ theorem sameCoefficientBlock_twist_iff (basis : FiniteIrreducibleCharacterBasis 
     rw [localCentralCharacterHom_twist basis ideal τ χ χ' hχ',
       localCentralCharacterHom_twist basis ideal τ ψ ψ' hψ', map_mul, map_mul] at hK
     exact mul_left_cancel₀ (residue_linear_value_ne_zero ideal τ _) hK
-
-theorem exists_twist_label (basis : FiniteIrreducibleCharacterBasis E) (τ : E →* ℂˣ)
-    (χ : basis.index) :
-    ∃ ψ : basis.index,
-      ∀ w, (basis.representation ψ).character w = τ w * (basis.representation χ).character w := by
-  obtain ⟨ψ, hψ⟩ := character_norm_one_basis_character basis
-    (linearTwist τ (basis.representation χ))
-    (by rw [linearTwist_characterPairing, characterPairing_irreducible _ _ (basis.irreducible χ)
-      (basis.irreducible χ), ite_eq_left rfl])
-  exact ⟨ψ, fun w => by rw [hψ, linearTwist_character]⟩
 
 end LinearTwistComplement
 

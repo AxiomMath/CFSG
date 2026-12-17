@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.Sec14.Item148HJRes2ProofYd
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -105,7 +106,7 @@ theorem isList46_of_mem_inf_centralizer (h46 : Sec4.Item4_6) (hG : TheoremFourHy
   have hHC : H ≤ C := sup_le inf_le_right (Subgroup.zpowers_le.mpr hdC)
   have hH4 : SectionFourHyp ↥H := hG.sectionFourHyp (fun h => by
     have : (⊤ : Subgroup G) ≤ C := h ▸ hHC
-    exact Sec6.centralizer_ne_top_of_ne_one hG hd1 (top_le_iff.mp this))
+    exact Sec17.Proof1711.centralizer_ne_top hG hd1 (top_le_iff.mp this))
   set d' : H := ⟨d, Subgroup.mem_sup_right (Subgroup.mem_zpowers d)⟩ with hd'
   have hd'Z : d' ∈ Subgroup.center H := by
     rw [Subgroup.mem_center_iff]
@@ -175,7 +176,7 @@ theorem isTripleCover_yd_of_res (Φ : ∀ (T : Type) [Group T], Prop)
   have hS := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hdS hSd
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     h.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top h.isSimpleGroup h.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -188,9 +189,9 @@ theorem isTripleCover_yd_of_res (Φ : ∀ (T : Type) [Group T], Prop)
   have hYdYC : Yd ≤ Y ⊓ C := le_of_mem_thetaComponentsIn hYd
   have hYdC : Yd ≤ C := hYdYC.trans inf_le_right
   have hYdp : Group.IsPerfect Yd := isPerfect_of_mem_thetaComponentsIn hYd
-  have hYdq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hYd
+  have hYdq := Sec18.quasisimple_of_mem_thetaComponentsIn hYd
   have hYBp : Group.IsPerfect YB := isPerfect_of_mem_thetaComponentsIn hYB
-  have hYBq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB
+  have hYBq := Sec18.quasisimple_of_mem_thetaComponentsIn hYB
   have hCBd : Subgroup.centralizer (B : Set G) ≤ C :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hdB)
   have hCBb : Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({b} : Set G) :=
@@ -250,11 +251,6 @@ theorem isTripleCover_yd_of_res (Φ : ∀ (T : Type) [Group T], Prop)
       (hA.1.2 d hdA)
       (fun t ht => Subgroup.mem_centralizer_singleton_iff.mp ((Subgroup.map_subtype_le _) ht))
       (hKYd hdK)
-
-theorem card_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 5)) = 120 := by
-    rw [two_mul_nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]; rfl
-  omega
 
 theorem step148HJTypeYdONA5_of_res (h131 : Item131) (h134 : Item134) (h48 : Sec4.Item4_8)
     (h46 : Sec4.Item4_6) (hres : Item464OneA5K) : Step148HJTypeYdONA5 := by

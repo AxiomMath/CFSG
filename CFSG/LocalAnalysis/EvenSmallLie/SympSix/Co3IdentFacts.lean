@@ -8,7 +8,6 @@ public meta import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentModel
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public meta import Certificates.Data.CFSGNative.Co3Schreier.Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentFactsInputs
-public import Certificates.Certificate3094
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentDataInputs
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentModelInputs
 public import CFSG.Sporadic.Schreier.Co3CentralizerCheckInputs
@@ -28,7 +27,9 @@ public meta import CFSG.Sporadic.Schreier.Co3Outer
 public meta import Mathlib.Data.Matrix.Block
 public import CFSG.Sporadic.Schreier.Co3SylowCheckInputs
 public meta import CFSG.Sporadic.Schreier.Co3OrderCheck
-public import Certificates.Certificate3094Base
+import CFSG.Mathlib.Data.Finset.Card
+import Certificates.Kernel.LocalComp.Co3IdentFactsK
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -37,33 +38,11 @@ namespace CFSG.EvenSmallLie.SympSix.Co3Ident
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.Co3
   CFSG.Sporadic.Schreier.Co3.Native Subgroup
 
-theorem fact_check :
-    relsV.all (fun r => eqA 276 (wordArr r) (idA 276)) = true ∧
-    commutesA 276 (genArr 3) (genArr 2) = true ∧ commutesA 276 (genArr 3) (genArr 5) = true ∧
-    eqA 276 (genArr 0) (genArr 4) = false ∧ eqA 276 (genArr 0) (idA 276) = false ∧
-    eqA 276 (compA 276 (genArr 0) (genArr 0)) (idA 276) = true ∧
-    (∀ j < 4608, (commutesA 276 hList[j]! gArrs[0]! && commutesA 276 hList[j]! gArrs[1]! &&
-      commutesA 276 hList[j]! gArrs[2]!) = true →
-      (eqA 276 hList[j]! (idA 276) || eqA 276 hList[j]! (genArr 4) ||
-        eqA 276 hList[j]! (genArr 0) || eqA 276 hList[j]! eaArr) = true) ∧
-    ((List.range 4608).filter fun j => commutesA 276 hList[j]! yArr).length = 128 ∧
-    (∀ k < 6, eqA 276 (compA 276 (genArr 3) (compA 276 (posArr (edgePairs.getD k ([], [])).1)
-      (genArr 3))) (posArr (edgePairs.getD k ([], [])).2) = true) ∧
-    eqA 276 (compA 276 bcbArr bcbArr) (idA 276) = true ∧
-    eqA 276 (compA 276 bcbArr (compA 276 (genArr 0) bcbArr)) yArr = true ∧
-    eqA 276 (compA 276 bcbArr (compA 276 yArr bcbArr)) (genArr 0) = true ∧
-    eqA 276 (compA 276 bcbArr (compA 276 (genArr 2) bcbArr)) (genArr 2) = true ∧
-    commutesA 276 kpArr (genArr 0) = true ∧ commutesA 276 kpArr yArr = true ∧
-    eqA 276 (compA 276 kpArr kpArr) (idA 276) = true ∧ eqA 276 kpArr (idA 276) = false ∧
-    eqA 276 (compA 276 uArr (compA 276 uArr uArr)) kpArr = true ∧
-    ((List.range 630).any fun j => eqA 276 cBFS.1[j]! eaArr) = true :=
-  Certificates.certificate3094
-
 theorem relsV_perm : ∀ r ∈ relsV,
     FreeGroup.lift
     (fun i : Fin 7 => gp i) (FreeGroup.mk r) = 1 := by
   intro r hr
-  have h := List.all_eq_true.1 fact_check.1 r hr
+  have h := List.all_eq_true.1 CertificateChecks.KernelLC.Co3Id.facts3094.1 r hr
   exact eq_of_eqA (rep_wordArr r) rep_idA h
 
 theorem relsC0_M :
@@ -80,14 +59,14 @@ theorem relsC0_M :
     exact FreeGroup.ext_hom _ _ fun i => by simp
   have h1 : FreeGroup.lift (fun i => co3M.subtype (mGen i)) (FreeGroup.mk r) =
       FreeGroup.lift (fun i : Fin 7 => gp i) (FreeGroup.mk r) :=
-    lift_mk_congr fun x hx => coe_mGen (mem_mLetters (relsC0_letters r hr x hx))
+    lift_mk_congr_fin7 fun x hx => coe_mGen (mem_mLetters (relsC0_letters r hr x hx))
   rw [coe_one, ← coe_subtype, hcomp, h1]
   exact relsV_perm r (by simp only [relsV, List.mem_append]; exact Or.inl (Or.inl (Or.inl hr)))
 
 theorem gp0_ne_z : gp 0 ≠ co3Z := by
   intro h
   have h' := (eqA_iff rep_g0 rep_g4).2 (h.trans gp_four.symm)
-  rw [fact_check.2.2.2.1] at h'
+  rw [CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.1] at h'
   exact Bool.false_ne_true h'
 
 theorem sP_facts :
@@ -95,8 +74,8 @@ theorem sP_facts :
     sP = gp 0 ∧
     sP * gp 0 * sP = co3Z ∧ sP * gp 2 = gp 2 * sP ∧ sP * gp 5 = gp 5 * sP := by
   refine ⟨sP_mem_P, fun h => gp0_ne_z ?_, sP_mul_self, sP_conj_z, sP_conj_a,
-    eq_of_eqA (rep_compA rep_g3 rep_g2) (rep_compA rep_g2 rep_g3) fact_check.2.1,
-    eq_of_eqA (rep_compA rep_g3 rep_g5) (rep_compA rep_g5 rep_g3) fact_check.2.2.1⟩
+    eq_of_eqA (rep_compA rep_g3 rep_g2) (rep_compA rep_g2 rep_g3) CertificateChecks.KernelLC.Co3Id.facts3094.2.1,
+    eq_of_eqA (rep_compA rep_g3 rep_g5) (rep_compA rep_g5 rep_g3) CertificateChecks.KernelLC.Co3Id.facts3094.2.2.1⟩
   have hc : sP * co3Z = co3Z * sP := mem_centralizer_singleton_iff.1 (co3M_le_centralizer h)
   rw [← sP_conj_z, hc, mul_assoc, sP_mul_self, mul_one]
 
@@ -106,14 +85,14 @@ theorem ma_ne_one :
   have h1 := congrArg Subtype.val h
   rw [coe_ma, coe_one] at h1
   have h' := (eqA_iff rep_g0 rep_idA).2 h1
-  rw [fact_check.2.2.2.2.1] at h'
+  rw [CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.1] at h'
   exact Bool.false_ne_true h'
 
 theorem ma_mul_self :
     ma * ma = 1 := by
   apply Subtype.ext
   rw [coe_mul, coe_ma, coe_one]
-  exact eq_of_eqA (rep_compA rep_g0 rep_g0) rep_idA fact_check.2.2.2.2.2.1
+  exact eq_of_eqA (rep_compA rep_g0 rep_g0) rep_idA CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.1
 
 theorem involutions :
     orderOf ma = 2 ∧ orderOf me = 2 ∧ ma ≠ me := by
@@ -132,7 +111,7 @@ theorem center_edgeGroup
     have hc : ∀ i < 3, commutesA 276 hList[j]! gArrs[i]! = true := fun i hi =>
       (commutesA_iff (rep_eltH hj) (rep_gArrs i (by simpa [gArrs] using hi))).2
         (mem_center_iff.1 hx (gH i)).symm
-    have h := fact_check.2.2.2.2.2.2.1 j hj
+    have h := CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.1 j hj
       (by simp only [hc 0 (by norm_num), hc 1 (by norm_num), hc 2 (by norm_num), Bool.and_self])
     simp only [Bool.or_eq_true] at h
     rcases h with ((h | h) | h) | h
@@ -169,7 +148,7 @@ theorem card_centralizer_y :
     exact eltH_injOn hi.1 hj.1 hij
   show Nat.card ((centralizer {yH} : Subgroup edgeGroup) : Set edgeGroup) = 128
   rw [Nat.card_coe_set_eq, hset, hinj.ncard_image, Set.ncard_coe_finset, card_filter_range]
-  exact fact_check.2.2.2.2.2.2.2.1
+  exact CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.1
 
 theorem psi_cH :
     psi cH = cH :=
@@ -193,7 +172,7 @@ theorem psi_edge :
   refine ⟨⟨_, hmem⟩, rfl, ?_⟩
   apply Subtype.ext
   have hl := edgePairs_letters _ (List.getElem_mem hk)
-  have h := fact_check.2.2.2.2.2.2.2.2.1 k hk
+  have h := CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.2.1 k hk
   rw [List.getD_eq_getElem _ _ hk] at h
   rw [show (((psi ⟨_, hmem⟩ : edgeGroup) : co3M) : Equiv.Perm (Fin 276)) =
     sP * (((mWord edgePairs[k].1 : co3M)) : Equiv.Perm (Fin 276)) * sP from by
@@ -205,7 +184,7 @@ theorem bcbM_mul_self :
     1 :=
   Subtype.ext (by
     rw [coe_mul, coe_one]
-    exact eq_of_eqA (rep_compA rep_bcb rep_bcb) rep_idA fact_check.2.2.2.2.2.2.2.2.2.1)
+    exact eq_of_eqA (rep_compA rep_bcb rep_bcb) rep_idA CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.2.2.1)
 
 theorem bcbM_inv :
     bcbM⁻¹ = bcbM :=
@@ -217,7 +196,7 @@ theorem bcb_facts :
     bcbM * ma * bcbM⁻¹ = yM ∧ bcbM
     * yM * bcbM⁻¹ = ma ∧
     bcbM * mc * bcbM⁻¹ = mc := by
-  have c := fact_check.2.2.2.2.2.2.2.2.2.2
+  have c := CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.2.2.2
   refine ⟨bcbM_mul_self, ?_, ?_, ?_⟩ <;> rw [bcbM_inv] <;> apply Subtype.ext <;>
     rw [coe_mul, coe_mul, mul_assoc]
   · exact eq_of_eqA (rep_compA rep_bcb (rep_compA (coe_ma ▸ rep_g0) rep_bcb)) rep_yM c.1
@@ -231,7 +210,7 @@ theorem kp_facts :
     kpM * yM = yM * kpM ∧ kpM * kpM
     = 1 ∧ kpM ≠ 1 ∧
     ((bcbM : Equiv.Perm (Fin 276)) * sP) ^ 3 = (kpM : Equiv.Perm (Fin 276)) := by
-  have c := fact_check.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have c := CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.2.2.2.2.2.2
   refine ⟨?_, ?_, ?_, fun h => ?_, ?_⟩
   · rw [mem_centralizer_singleton_iff]
     apply Subtype.ext
@@ -256,7 +235,7 @@ theorem classA_facts :
     Nat.card classA = 630 ∧ me * ma ∈ classA ∧ yM
     ∈ classA := by
   refine ⟨card_edgeGroup_classA.2, ?_, isConj_iff.2 ⟨bcbM, bcb_facts.2.1⟩⟩
-  obtain ⟨j, hj, h⟩ := List.any_eq_true.1 fact_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  obtain ⟨j, hj, h⟩ := List.any_eq_true.1 CertificateChecks.KernelLC.Co3Id.facts3094.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   rw [List.mem_range] at hj
   have e : (conjM j)⁻¹ * ma * conjM j = me * ma :=
     Subtype.ext (eq_of_eqA (rep_conjM hj) rep_eaM h)

@@ -51,7 +51,7 @@ theorem m11_pair_ab : M11Pair m11a m11b := by
 theorem m11_autInner
     : ∀ φ : NativeSporadic.M11 ≃* NativeSporadic.M11,
     ∃ s : NativeSporadic.M11, ∀ x, φ x = s * x * s⁻¹ := by
-  refine autInner_of_card_pairs m11_center_eq_bot m11_closure_eq_top M11Pair ?_ ?_
+  refine autInner_of_card_pairs ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot m11_closure_eq_top M11Pair ?_ ?_
   · intro φ
     obtain ⟨h1, h2, h3, h4⟩ := m11_pair_ab
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -60,7 +60,7 @@ theorem m11_autInner
     · rw [← map_mul, MulEquiv.orderOf_eq]; exact h3
     · simp only [← map_mul]
       rw [MulEquiv.orderOf_eq]; exact h4
-  · rw [m11_pair_card, m11_card]
+  · rw [m11_pair_card, CFSG.Sporadic.Mathieu.card_M11]
 
 theorem m11_mem_invs
     {w : NativeSporadic.M11} (hw2 : w * w = 1) (hw1 : w ≠ 1) :
@@ -186,10 +186,10 @@ theorem m11_weight_le
     (hE : E ≤ Subgroup.normalizer (L : Set (MulAut W))) (hEne : E ≠ ⊥) (hEel : IsElemAbelian2 E) :
     4 * (Nat.card E * Nat.card (fixV E)) ≤ Nat.card W := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  have hL : L ≠ ⊥ := ne_bot_of_isQuasisimple hq
+  have hL : L ≠ ⊥ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
   have e' : CQ L ≃* NativeSporadic.M11 := e
   have hrank := rank_of_generation hW hq.1 hirr hL e' (k := 3) (ρ := 4) (p := 11) (by norm_num)
-    (by rw [m11_card]; norm_num) (by norm_num [orderOf_two_zmod_11])
+    (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num) (by norm_num [orderOf_two_zmod_11])
     (fun t ht2 ht1 => m11_gen t ht2 ht1)
   have h := exclusion_of_autInner_le hW hq.1 hirr hE hEne hEel e' m11_autInner (r := 2) (ρ := 4)
     (by norm_num) m11_elemAbelian_le hrank

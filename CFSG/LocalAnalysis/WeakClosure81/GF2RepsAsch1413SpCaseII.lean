@@ -11,12 +11,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 open CFSG.Quasithin CFSG.Open CFSG.ComponentClassification.CatFactsSp4 CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial SymplecticHigher SymplecticFlag Subgroup
 
-private theorem a1413SpCaseII_spIota_injective {Q : Type} [Group Q] {L : Subgroup Q}
-    {K : Type} [Field K] (e : ↥L ≃* StatedProj (StatedSp 2 K)) :
-    Function.Injective (spIota e) := by
-  intro x y h
-  exact e.symm.injective (Subtype.ext h)
-
 private theorem a1413SpCaseII_eq_one_or_u1_of_central_E1 {K : Type} [Field K]
     (h2 : (2 : K) ≠ 0) {x : StatedProj (StatedSp 2 K)} (hx : x ∈ E1 K)
     (hc : ∀ y ∈ E1 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
@@ -59,7 +53,7 @@ private theorem a1413SpCaseII_center_map_E1 {Q : Type} [Group Q] {L : Subgroup Q
       intro y hy
       have h := hc (spIota e y) (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
       rw [← map_mul, ← map_mul] at h
-      exact a1413SpCaseII_spIota_injective e h
+      exact a1413SpData_spIota_injective e h
     rcases a1413SpCaseII_eq_one_or_u1_of_central_E1 h2 hx₀ hc₀ with h1 | h1
     · rw [h1, map_one]
       exact Subgroup.one_mem _
@@ -98,12 +92,12 @@ theorem asch1413_sp4_caseII_le (h64o : Asch6_4Odd) (h64s : Asch6_4Seven)
   let X₂ : Subgroup Q := (E2 K).map ι
   let X : Subgroup Q := (X0 K).map ι
   let G₀ : Subgroup Q := X ⊔ A
-  have hι : Function.Injective ι := a1413SpCaseII_spIota_injective e
+  have hι : Function.Injective ι := a1413SpData_spIota_injective e
   have hpne2 : p ≠ 2 := by omega
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact hp.odd_of_ne_two hpne2
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by rw [hK]; omega
   have h5 : 5 ≤ Nat.card K := by rw [hK]; omega
   have hp5 : 5 < p := by omega

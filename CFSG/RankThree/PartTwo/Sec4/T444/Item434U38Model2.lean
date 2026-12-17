@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U38Model1
+import Certificates.Kernel.SchreierFam.C188002G
 
 public section
 
@@ -80,11 +81,11 @@ theorem genElt_smul_symm (k : Fin 7) (j : Fin 513) :
     ptsE (genElt k • ptsE.symm j) = CFSG.Monster.B.Co2.permOfArr 513 gensO[k.val]! j := by
   obtain ⟨M, hg, hMg⟩ := genElt_matrix k
   have hvalid : CFSG.RankThree.Native.validA 513 gensO[k.val]! = true :=
-    CFSG.Monster.B.Co2.allLt_spec (i := k.val) Certificates.certificate188002.chain.2.1 (by have := k.isLt; omega)
+    CFSG.Monster.B.Co2.allLt_spec (i := k.val) CertificateChecks.KernelSchreierFam.U38.chain.2.1 (by have := k.isLt; omega)
   have hval : ((CFSG.Monster.B.Co2.permOfArr 513 gensO[k.val]! j : Fin 513) : ℕ) =
       (gensO[k.val]!)[j.val]! :=
     (CFSG.RankThree.Native.rep_of_validA hvalid j).symm
-  obtain ⟨hnz, t', ht'val, ht'pt⟩ := Certificates.certificate188002.gens.2 k j
+  obtain ⟨hnz, t', ht'val, ht'pt⟩ := CertificateChecks.KernelSchreierFam.U38.gens.2 k j
   have htt : t' = CFSG.Monster.B.Co2.permOfArr 513 gensO[k.val]! j :=
     Fin.ext (ht'val.trans hval.symm)
   obtain ⟨hvj, hq⟩ := ptsE_symm_coe j

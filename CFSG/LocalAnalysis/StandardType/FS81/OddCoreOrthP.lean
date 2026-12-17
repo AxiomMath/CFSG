@@ -20,9 +20,6 @@ theorem isSign_sgnOn {k : ℕ} (T : Finset (Fin k)) : IsSign (sgnOn T) := by
   · exact Or.inr rfl
   · exact Or.inl rfl
 
-theorem sign_mul_self {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) : s i * s i = 1 := by
-  rcases hs i with h | h <;> rw [h] <;> rfl
-
 theorem prod_sgnOn {k : ℕ} (T : Finset (Fin k)) : ∏ i, sgnOn T i = (-1) ^ T.card := by
   unfold sgnOn
   rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const_one, mul_one, Finset.filter_mem_eq_inter,
@@ -94,7 +91,7 @@ theorem orth_eq_one_of_fix {n : ℕ} (hn : 3 ≤ n) {Xg Mg : Subgroup (GL (Fin (
     have hxx : x * x = 1 := by
       apply Units.ext
       rw [Units.val_mul, hx, Units.val_one]
-      exact spMat_mul_self 1 _ (by rw [one_mul]) (fun j => sign_mul_self (isSign_sgnOn T) j)
+      exact spMat_mul_self 1 _ (by rw [one_mul]) (fun j => IsSign.mul_self (isSign_sgnOn T) j)
     have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
     set ε : Fin (n + 1) → ZMod 3 := fun i => sgnOn T i * sgnOn T (π.symm i) with hε
     set d := x * m * x⁻¹ * m⁻¹ with hd
@@ -115,8 +112,8 @@ theorem orth_eq_one_of_fix {n : ℕ} (hn : 3 ≤ n) {Xg Mg : Subgroup (GL (Fin (
       rw [Units.val_mul, hdmat, Units.val_one]
       refine spMat_mul_self 1 ε (by rw [one_mul]) (fun j => ?_)
       simp only [Equiv.Perm.coe_one, id, hε]
-      have h1 := sign_mul_self (isSign_sgnOn T) j
-      have h2 := sign_mul_self (isSign_sgnOn T) (π.symm j)
+      have h1 := IsSign.mul_self (isSign_sgnOn T) j
+      have h2 := IsSign.mul_self (isSign_sgnOn T) (π.symm j)
       calc sgnOn T j * sgnOn T (π.symm j) * (sgnOn T j * sgnOn T (π.symm j)) =
           (sgnOn T j * sgnOn T j) * (sgnOn T (π.symm j) * sgnOn T (π.symm j)) := by ring
         _ = 1 := by rw [h1, h2, one_mul]
@@ -125,7 +122,7 @@ theorem orth_eq_one_of_fix {n : ℕ} (hn : 3 ≤ n) {Xg Mg : Subgroup (GL (Fin (
     have hεi : ε i = 1 := by
       have := congrFun (congrFun hε1 i) i
       simpa [spMat_apply, Matrix.one_apply] using this
-    have h1 := sign_mul_self (isSign_sgnOn T) i
+    have h1 := IsSign.mul_self (isSign_sgnOn T) i
     calc sgnOn T i = sgnOn T i * (sgnOn T i * sgnOn T (π.symm i)) := by
           rw [show sgnOn T i * sgnOn T (π.symm i) = ε i from rfl, hεi, mul_one]
       _ = sgnOn T (π.symm i) := by rw [← mul_assoc, h1, one_mul]
@@ -163,7 +160,7 @@ theorem orth_eq_one_of_fix {n : ℕ} (hn : 3 ≤ n) {Xg Mg : Subgroup (GL (Fin (
     exact absurd this (by decide)
   refine hsq m hm (Units.ext ?_)
   rw [Units.val_mul, hmat, hπ, Units.val_one]
-  exact spMat_mul_self 1 s (by rw [one_mul]) (fun j => sign_mul_self hs j)
+  exact spMat_mul_self 1 s (by rw [one_mul]) (fun j => IsSign.mul_self hs j)
 
 theorem orth_inverts {n : ℕ} (hn : 3 ≤ n) {Xg Mg : Subgroup (GL (Fin (n + 1)) (ZMod 3))}
     (hC : ∀ x ∈ Xg, (x : Matrix (Fin (n + 1)) (Fin (n + 1)) (ZMod 3)) *ᵥ Pi.single 0 1 =

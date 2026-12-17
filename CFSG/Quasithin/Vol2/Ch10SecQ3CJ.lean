@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S8
 public import CFSG.Quasithin.Vol2.Ch10SecQ4S5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_le_autI_map' {V H T K : Subgroup G} (hel : IsElemAbelian 2 V)
     refine le_trans ?_ (SecF.C10P4F.le_normalizer_oTwoUpper K₀)
     by_cases h : L = K₀
     · rw [h]; exact Subgroup.le_normalizer
-    · exact SecE.le_normalizer_of_commute fun a ha b hb => hcomm L hL K₀ hK₀ h a ha b hb
+    · exact shift_le_normalizer_of_comm fun a ha b hb => hcomm L hL K₀ hK₀ h a ha b hb
   have hCO : C ≤ autI hel (oTwoUpper H) := by
     have hJH : thompsonJ H ≤ Subgroup.normalizer (V : Set G) := (thompsonJ_le_self H).trans hHN
     calc C ≤ oTwoUpper (autI hel (thompsonJ H)) :=
@@ -59,7 +61,7 @@ theorem exists_le_autI_map' {V H T K : Subgroup G} (hel : IsElemAbelian 2 V)
         Set G) := conjClosure_le fun s hs k hk =>
       le_normalizer_of_mem_cComp (hKs t ht) (hKs s hs) ⟨k, hk, rfl⟩
     have hCN : C ≤ Subgroup.normalizer (autI hel (K.map (MulAut.conj t).toMonoidHom) : Set _) :=
-      hCO.trans ((autI_mono hel hOH).trans (autI_le_normalizer hel hKtN))
+      hCO.trans ((autI_mono hel hOH).trans (H13.U3.GC137.autI_le_normalizer_autI_gc hel hKtN))
     have hKtJ : K.map (MulAut.conj t).toMonoidHom ≤ thompsonJ H := by
       have h1 := oTwoUpper_mono (le_of_mem_cComp (hKs t ht))
       rw [← eq_oTwoUpper_of_perfect (perfect_of_mem_cComp (hKs t ht))] at h1

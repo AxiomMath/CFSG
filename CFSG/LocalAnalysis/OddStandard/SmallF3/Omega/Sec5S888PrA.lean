@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Pair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,25 +15,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private lemma s888_conj_eq_of_comm {a x : G} (h : a * x = x * a) : x * a * x⁻¹ = a := by
-  rw [h.symm, mul_assoc, mul_inv_cancel, mul_one]
-
-private lemma s888_conj_mul_eq {a m : G} (h : Commute a m) : a * m * a⁻¹ = m := by
-  rw [h.eq, mul_assoc, mul_inv_cancel, mul_one]
-
-private lemma s888_comm_of_commutator {a x : G} (h : a * x * a⁻¹ * x⁻¹ = 1) :
-    a * x = x * a := by
-  have h1 : a * x * a⁻¹ = x := mul_inv_eq_one.mp h
-  have h2 := congrArg (· * a) h1
-  simpa [mul_assoc] using h2
-
-private lemma s888_commutator_eq {a b q : G} (hbq : b * q = q * b) :
-    a * b * q * (a * b)⁻¹ * q⁻¹ = a * q * a⁻¹ * q⁻¹ := by
-  rw [mul_inv_rev]
-  calc a * b * q * (b⁻¹ * a⁻¹) * q⁻¹
-      = a * (b * q * b⁻¹) * a⁻¹ * q⁻¹ := by group
-    _ = a * q * a⁻¹ * q⁻¹ := by rw [s888_conj_eq_of_comm hbq.symm]
-
 private lemma s888_commutator_eq_right {a b q : G} (hab : a * b = b * a) (haq : a * q = q * a) :
     a * b * q * (a * b)⁻¹ * q⁻¹ = b * q * b⁻¹ * q⁻¹ := by
   have habc : Commute a b := hab
@@ -42,12 +25,7 @@ private lemma s888_commutator_eq_right {a b q : G} (hab : a * b = b * a) (haq : 
   rw [show a * b * q * (b⁻¹ * a⁻¹) * q⁻¹ = a * (b * q * b⁻¹) * (a⁻¹ * q⁻¹) by group]
   rw [show a⁻¹ * q⁻¹ = q⁻¹ * a⁻¹ from haqc.inv_inv.eq]
   rw [show a * (b * q * b⁻¹) * (q⁻¹ * a⁻¹) = a * (b * q * b⁻¹ * q⁻¹) * a⁻¹ by group]
-  rw [s888_conj_mul_eq hN]
-
-private lemma s888_sl23_central_q8 (a : SL23)
-    (h : ∀ q : SL23, q ^ 4 = 1 → a * q = q * a) : a = 1 ∨ a = -1 := by
-  revert a
-  decide +kernel
+  rw [sec5b_conj_mul_eq hN]
 
 private lemma s888_comm_q8 {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz : z ∈ K)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hu : u ∈ K)
@@ -70,7 +48,7 @@ private lemma s888_comm_q8 {K : Subgroup G} (e : ↥K ≃* SL23) {z u : G} (hz :
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hh
-  rcases s888_sl23_central_q8 (e ⟨u, hu⟩) h' with h1 | h1
+  rcases sec5cn_centralizer_q8 (e ⟨u, hu⟩) h' with h1 | h1
   · left
     have hsub : (⟨u, hu⟩ : ↥K) = 1 := e.injective (by rw [h1]; exact (map_one e).symm)
     exact congrArg Subtype.val hsub
@@ -91,67 +69,10 @@ private lemma s888_commutator_pow4 {K : Subgroup G} (e : ↥K ≃* SL23) {x y : 
   have hyi4 : (y⁻¹) ^ 4 = 1 := by rw [inv_pow, hy4, inv_one]
   exact sec5b517_pow4_mul e hk (K.inv_mem hy) hk4 hyi4
 
-private lemma s888_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem s888_card_sup_mul_card_inf [Finite G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K := by
-  let f : ↥H × ↥K →* ↥(H ⊔ K) :=
-    { toFun := fun p => ⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-      map_one' := by ext; simp
-      map_mul' := by
-        intro p q
-        apply Subtype.ext
-        calc ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G))
-            = (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by group
-          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by
-                rw [hc q.1 q.1.2 p.2 p.2.2]
-          _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by group }
-  have hker : Nat.card f.ker = Nat.card ↥(H ⊓ K) := by
-    let e : ↥f.ker ≃ ↥(H ⊓ K) :=
-      { toFun := fun x =>
-          ⟨(x.1.1 : G), x.1.1.2, by
-            have hx : (x.1.1 : G) * (x.1.2 : G) = 1 := by
-              have := congrArg (fun y : ↥(H ⊔ K) => (y : G)) x.2
-              simpa [f] using this
-            exact (eq_inv_of_mul_eq_one_left hx) ▸ K.inv_mem x.1.2.2⟩
-        invFun := fun a =>
-          ⟨(⟨a.1, a.2.1⟩, ⟨a.1⁻¹, K.inv_mem a.2.2⟩), by
-            apply Subtype.ext
-            simp [f]⟩
-        left_inv := fun x => by
-          apply Subtype.ext
-          apply Prod.ext
-          · rfl
-          · apply Subtype.ext
-            have hx : (x.1.1 : G) * (x.1.2 : G) = 1 := by
-              have := congrArg (fun y : ↥(H ⊔ K) => (y : G)) x.2
-              simpa [f] using this
-            exact (eq_inv_of_mul_eq_one_right hx).symm
-        right_inv := fun a => by
-          apply Subtype.ext
-          rfl }
-    exact Nat.card_congr e
-  have hrange : f.range = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    obtain ⟨h, hh, k, hk, hkx⟩ := sec5b_mem_sup_of_comm hc x.2
-    exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hkx.symm⟩
-  have hquot : Nat.card ((↥H × ↥K) ⧸ f.ker) = Nat.card ↥(H ⊔ K) :=
-    (Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv).trans
-      (by rw [hrange, Subgroup.card_top])
-  have hcard := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  rw [Nat.card_prod, hquot, hker] at hcard
-  exact hcard.symm
-
 theorem Sec5Pair.two_elt {K₁ K₂ : Subgroup G} {z : G} (h : Sec5Pair K₁ K₂ z) {x : G}
     (hx : x ∈ K₁ ⊔ K₂) (hx4 : x ^ 4 = 1) :
     ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b ∧ a ^ 4 = 1 ∧ b ^ 4 = 1 := by
-  obtain ⟨a, ha, b, hb, hxab⟩ := sec5b_mem_sup_of_comm h.comm hx
+  obtain ⟨a, ha, b, hb, hxab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.comm hx
   have hab : Commute a b := h.comm a ha b hb
   have hp : a ^ 4 * b ^ 4 = 1 := by
     have h1 : (a * b) ^ 4 = 1 := by rw [← hxab]; exact hx4
@@ -223,7 +144,7 @@ theorem Sec5Pair.card_sup [Finite G] {K₁ K₂ : Subgroup G} {z : G} (h : Sec5P
     rw [hinf, Nat.card_zpowers]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by simpa [pow_two] using h.z_sq) h.z_ne
-  have hcard := s888_card_sup_mul_card_inf h.comm
+  have hcard := card_sup_mul_inf_of_comm h.comm
   rw [hcard1, hcard2, hcardinf] at hcard
   omega
 
@@ -231,12 +152,12 @@ theorem Sec5Pair.oddCore_bot [Finite G] {K₁ K₂ : Subgroup G} {z : G} (h : Se
     CFSG.oddCore ↥(K₁ ⊔ K₂) = ⊥ := by
   let M : Subgroup G := K₁ ⊔ K₂
   let R : Subgroup ↥M := CFSG.oddCore ↥M
-  have hRodd : Odd (Nat.card R) := s888_odd_card_oddCore ↥M
+  have hRodd : Odd (Nat.card R) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥M
   have hRnorm : R.Normal := CFSG.oddCore_normal (G := ↥M)
   have hbot : R = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro r hr
-    obtain ⟨a, ha, b, hb, hr_eq⟩ := sec5b_mem_sup_of_comm h.comm (x := (r : G)) r.2
+    obtain ⟨a, ha, b, hb, hr_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp h.comm (w := (r : G)) r.2
     have ha_comm : ∀ v ∈ K₁, v ^ 4 = 1 → a * v = v * a := by
       intro v hv hv4
       let vM : ↥M := ⟨v, Subgroup.mem_sup_left hv⟩
@@ -269,7 +190,7 @@ theorem Sec5Pair.oddCore_bot [Finite G] {K₁ K₂ : Subgroup G} {z : G} (h : Se
         have h1 : (c : G) = 1 := by rw [hc1]; rfl
         rw [hcG] at h1
         exact h1
-      exact s888_comm_of_commutator hv1
+      exact Harada75.caseIa_comm_of_eq_one hv1
     have ha_res : a = 1 ∨ a = z :=
       s888_comm_q8 (Classical.choice h.iso₁) h.z_mem₁ h.z_sq h.z_ne ha ha_comm
     have hb_comm : ∀ v ∈ K₂, v ^ 4 = 1 → b * v = v * b := by
@@ -305,7 +226,7 @@ theorem Sec5Pair.oddCore_bot [Finite G] {K₁ K₂ : Subgroup G} {z : G} (h : Se
         have h1 : (c : G) = 1 := by rw [hc1]; rfl
         rw [hcG] at h1
         exact h1
-      exact s888_comm_of_commutator hv1
+      exact Harada75.caseIa_comm_of_eq_one hv1
     have hb_res : b = 1 ∨ b = z :=
       s888_comm_q8 (Classical.choice h.iso₂) h.z_mem₂ h.z_sq h.z_ne hb hb_comm
     have hrG : (r : G) = 1 ∨ (r : G) = z := by

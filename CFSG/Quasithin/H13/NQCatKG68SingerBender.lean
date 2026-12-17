@@ -110,7 +110,7 @@ theorem cartanSingerCover_of_hasFieldScalarStructure [Finite S] (Q : Sylow 2 S)
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (hq.two_dvd.trans h1))
   obtain ⟨hcyc, -, hreg⟩ := hS.normalizer_action
   exact cartanSingerCover_of_sylow Q fun _ _ hG =>
-    cartanSingerConcl_of_regular (isSylowTwoOf_top_of_sylow Q) hV hcyc hreg hNVQ hG
+    cartanSingerConcl_of_regular (L32A.C.SkPf.isSylowTwoOf_sylow Q) hV hcyc hreg hNVQ hG
 
 theorem cartanSingerCover_psu3 {f : ℕ} (hf : 2 ≤ f) : CartanSingerCover ↥(PSU3 2 f) := by
   have := finite_psu3 f

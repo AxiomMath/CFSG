@@ -6,6 +6,8 @@ import CFSG.OddTranspositions.PartThree.Ten.WreathClass
 import CFSG.OddTranspositions.PartThree.Ten.WreathRigidity
 import CFSG.OddTranspositions.PartThree.Ten.SwapKlein
 import CFSG.Timmesfeld.Bridge.Asc72WreathConn
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -18,17 +20,6 @@ namespace TenTwoQ
 open Equiv SemidirectProduct WreathEndgame
 
 variable {f n : ℕ}
-
-theorem exists_two_off (hn : 5 ≤ n) (a b c : Fin n) :
-    ∃ k l : Fin n, k ≠ l ∧ k ≠ a ∧ k ≠ b ∧ k ≠ c ∧ l ≠ a ∧ l ≠ b ∧ l ≠ c := by
-  classical
-  have hc : 1 < (({a, b, c} : Finset (Fin n))ᶜ).card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_three (a := a) (b := b) (c := c)
-    omega
-  obtain ⟨k, hk, l, hl, hkl⟩ := Finset.one_lt_card.1 hc
-  simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or] at hk hl
-  exact ⟨k, l, hkl, hk.1, hk.2.1, hk.2.2, hl.1, hl.2.1, hl.2.2⟩
 
 theorem perm_eq_one_of_fix {i j : Fin n} (hij : i ≠ j) (σ : Perm (Fin n))
     (hfix : ∀ k, k ≠ i → k ≠ j → σ k = k) (hsign : Perm.sign σ = 1) : σ = 1 := by
@@ -64,16 +55,6 @@ theorem perm_eq_one_of_fix {i j : Fin n} (hij : i ≠ j) (σ : Perm (Fin n))
     rw [hσ, Perm.sign_swap hij] at hsign
     exact absurd hsign (by decide)
 
-theorem apply_mem_of_commute_swap {k l : Fin n} (hkl : k ≠ l) {σ : Perm (Fin n)}
-    (h : σ * swap k l = swap k l * σ) : σ k = k ∨ σ k = l := by
-  by_contra hne
-  push Not at hne
-  have h1 := congrArg (fun τ : Perm (Fin n) => τ k) h
-  simp only [Perm.mul_apply, swap_apply_left] at h1
-  rw [swap_apply_of_ne_of_ne hne.1 hne.2] at h1
-  have h2 : σ l = σ k := by rw [h1]
-  exact hkl (σ.injective h2).symm
-
 theorem fixes_and_left_of_commute_swaps (hf : 2 ≤ f) (hn : 5 ≤ n) {i j : Fin n}
     {c : L2Wreath f n}
     (hcommS : ∀ (k l : Fin n) (b : PSL2Model f), k ≠ l → k ≠ i → k ≠ j → l ≠ i → l ≠ j →
@@ -86,7 +67,7 @@ theorem fixes_and_left_of_commute_swaps (hf : 2 ≤ f) (hn : 5 ≤ n) {i j : Fin
     have h := (hcommS k m 1 hmk.symm hki hkj hmi hmj).eq
     have h' := congrArg SemidirectProduct.right h
     rw [SemidirectProduct.mul_right, SemidirectProduct.mul_right, swp_right] at h'
-    exact apply_mem_of_commute_swap hmk.symm h'
+    exact cbz_mem_pair_of_comm hmk.symm h'
   have hk : c.right k = k := by
     rcases hperm l hlk hli hlj with h | h
     · exact h

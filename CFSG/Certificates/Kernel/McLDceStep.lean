@@ -3,6 +3,8 @@ module
 import CFSG.Certificates.Kernel.Co1DceLemmas
 import Mathlib.Tactic.Group
 public import CFSG.Certificates.Kernel.McLDcePsi
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -49,10 +51,6 @@ theorem stepT_eq (HB GB TB : ℕ → ℕ) (nT R dir e S : ℕ) :
         S' = McL.Dce.mkSt (McL.Dce.rDp R) (mul25 (McL.Dce.rPi R) (McL.Dce.sPi S))) ∨
       (Nat.beq dir 1 = true ∧ McL.Dce.sD S = McL.Dce.rDp R ∧
         S' = McL.Dce.mkSt (McL.Dce.rD R) (mul25 (McL.Dce.rFI R) (McL.Dce.sPi S)))))
-
-theorem brfN (a b : ℕ) : Bool.rec (motive := fun _ => ℕ) a b false = a := rfl
-
-theorem brtN (a b : ℕ) : Bool.rec (motive := fun _ => ℕ) a b true = b := rfl
 
 theorem stepL_cases {HB GB TB : ℕ → ℕ} {TL nT c R dir e S : ℕ} :
     McL.Dce.stepL HB GB TB TL nT c R dir e S = McL.Dce.bad ∨
@@ -112,18 +110,7 @@ theorem stepL_cases {HB GB TB : ℕ → ℕ} {TL nT c R dir e S : ℕ} :
       · simp only [h2] at hS'
         exact Or.inr (Or.inr ⟨hc, hJ, Or.inr ⟨hd, Nat.eq_of_beq_eq_true h2, hS'.symm⟩⟩)
 
-theorem mul25_zero_r (B : ℕ) : mul25 B 0 = 0 :=
-  eq_of_toMat_eq (mul25_lt _ _) (Nat.two_pow_pos _) (by rw [toMat_mul25, toMat_zero, mul_zero])
-
 variable {LT TL NL : ℕ}
-
-theorem inM_ne_zero {A : ℕ} (h : InM LT TL NL A) : A ≠ 0 := by
-  rintro rfl
-  obtain ⟨y, -, hy⟩ := h
-  have e := y.mul_inv
-  rw [hy, toMat_zero, zero_mul] at e
-  apply ident_ne_zero
-  exact eq_of_toMat_eq ident_lt (Nat.two_pow_pos _) (by rw [toMat_ident, toMat_zero, e])
 
 theorem InM_cancel_left {A B : ℕ} (hA : InM LT TL NL A) (h : InM LT TL NL (mul25 A B)) :
     InM LT TL NL B := by
@@ -140,7 +127,7 @@ theorem InM_cancel_right {A B : ℕ} (hB : InM LT TL NL B) (h : InM LT TL NL (mu
   rw [Units.val_mul, ez, toMat_mul25, ← ey, mul_assoc, Units.mul_inv, mul_one]
 
 theorem mkSt_lt {D p : ℕ} (hD : D < 256) (hp : p < 2 ^ 625) : McL.Dce.mkSt D p < 2 ^ 640 := by
-  have e : McL.Dce.mkSt D p = D + p * 2 ^ 8 := Co1D.lor_shl (k := 8) hD
+  have e : McL.Dce.mkSt D p = D + p * 2 ^ 8 := lor_shl (o := 8) hD
   rw [e]
   calc D + p * 2 ^ 8 < 2 ^ 8 + p * 2 ^ 8 := by omega
     _ = (p + 1) * 2 ^ 8 := by ring
@@ -343,12 +330,12 @@ theorem step_zero
     {c R dir e S S' : ℕ} (hst : LStep HB GB TB TL nT c R dir e S S')
     (h0 : McL.Dce.sPi S = 0) : McL.Dce.sPi S' = 0 := by
   rcases hst with ⟨-, -, he, ⟨-, -, hTS, -⟩ | ⟨-, -, hTP, -⟩⟩ | ⟨-, -, ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩⟩
-  · rw [h0, mul25_zero_r] at hTS
-    exact absurd hTS (inM_ne_zero (hS e he).1)
-  · rw [h0, mul25_zero_r] at hTP
-    exact absurd hTP (inM_ne_zero (hS e he).2)
-  · rw [sPi_mkDp, h0, mul25_zero_r]
-  · rw [sPi_mkD, h0, mul25_zero_r]
+  · rw [h0, mul25_zero_right] at hTS
+    exact absurd hTS (InM_ne_zero (hS e he).1)
+  · rw [h0, mul25_zero_right] at hTP
+    exact absurd hTP (InM_ne_zero (hS e he).2)
+  · rw [sPi_mkDp, h0, mul25_zero_right]
+  · rw [sPi_mkD, h0, mul25_zero_right]
 
 end CFSG.Certificates.McLD
 

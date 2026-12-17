@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanG25Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.Quasithin.RonanG25
 section Restrict
 
 variable {G : Type} [Group G] {F : Type} [Field F] [Finite F] {X : Subgroup G}
-
-theorem conj_mem_of_sup {H A M : Subgroup G} {c : G} (hH : ∀ h ∈ H, c * h * c⁻¹ ∈ M)
-    (hA : ∀ a ∈ A, c * a * c⁻¹ ∈ M) {g : G} (hg : g ∈ H ⊔ A) : c * g * c⁻¹ ∈ M := by
-  have key : H ⊔ A ≤ M.comap (MulAut.conj c).toMonoidHom :=
-    sup_le (fun h hh => hH h hh) (fun a ha => hA a ha)
-  exact key hg
 
 theorem exists_mul_of_mem_sup {H A B : Subgroup G} (hHB : H ≤ B)
     (hA : ∀ y ∈ B, ∀ z ∈ A, y * z * y⁻¹ ∈ A) {g : G} (hg : g ∈ H ⊔ A) :
@@ -80,7 +75,7 @@ theorem sup_inf_eq_of_chief {Q A B : Subgroup G} (hQ : Inv X Q) (hs : ChiefStep 
   have hAM : A ≤ (Q ⊓ B) ⊔ A := le_sup_right
   have hInv : Inv X ((Q ⊓ B) ⊔ A) := by
     intro x hx g hg
-    refine conj_mem_of_sup (H := Q ⊓ B) (A := A) (fun h hh => ?_) (fun a ha => ?_) hg
+    refine conj_mem_of_sup (S := Q ⊓ B) (T := A) (fun h hh => ?_) (fun a ha => ?_) hg
     · exact Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨hQ x hx h (Subgroup.mem_inf.1 hh).1,
         hs.invB x hx h (Subgroup.mem_inf.1 hh).2⟩)
     · exact Subgroup.mem_sup_right (hs.invA x hx a ha)
@@ -116,7 +111,7 @@ theorem chiefStep_inf_of {Q A B : Subgroup G} (hQ : Inv X Q) (hs : ChiefStep X A
     have hQ'B : Q' ≤ B := (hH : Q' ≤ Q ⊓ B).trans inf_le_right
     have hInvM' : Inv X (Q' ⊔ A) := by
       intro x hx g hg
-      refine conj_mem_of_sup (H := Q') (A := A) (fun h hh => ?_) (fun a ha => ?_) hg
+      refine conj_mem_of_sup (S := Q') (T := A) (fun h hh => ?_) (fun a ha => ?_) hg
       · exact Subgroup.mem_sup_left (hInvQ' x hx h hh)
       · exact Subgroup.mem_sup_right (hs.invA x hx a ha)
     rcases hcl (Q' ⊔ A) le_sup_right (sup_le hQ'B hAB) hInvM' with h1 | h1

@@ -74,7 +74,7 @@ theorem pairConfinement_restricted_flip_intersection
     rw [QuotientGroup.rightRel_apply] at hrel
     exact hnH (H.inv_mem_iff.mp (by simpa only [one_mul] using hrel))
   have hlocal := (involution_point_subgroup_inheritance h N hzN hescape).1
-  obtain ⟨r, hr⟩ := original_pair_flip_exists hlocal beta hbeta
+  obtain ⟨r, hr⟩ := localPointHull_pair_flip_nonempty hlocal beta hbeta
   have hrambient := subgroup_flip_mem_ambient hzN hr
   have hcoset : rightCosetMk H (r : G) = rightCosetMk H n := by
     have hh := hrambient.2

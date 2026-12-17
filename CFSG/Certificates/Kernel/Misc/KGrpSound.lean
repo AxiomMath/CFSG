@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Misc.KGrp
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.GH74.KGroups.ClassCount
+import CFSG.Init.Core
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -12,39 +14,8 @@ open Equiv CFSG.KC.Ord CFSG.KC.LQT CFSG.KC.LQT.P CFSG.KC.Misc.Clos CFSG.GH74.KGr
 
 variable {n : ℕ}
 
-theorem beq_true_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
-theorem notB_iff {a : Bool} : notB a = true ↔ ¬ a = true := by
-  cases a <;> simp [notB]
-
-theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp [impB]
-
-theorem allL_iff (L : List ℕ) (f : ℕ → Bool) : allL L f = true ↔ ∀ x ∈ L, f x = true := by
-  induction L with
-  | nil => simp [allL]
-  | cons x L ih =>
-    change andB (f x) (allL L f) = true ↔ _
-    rw [andB_iff, ih]
-    simp
-
-theorem anyL_iff (L : List ℕ) (f : ℕ → Bool) : anyL L f = true ↔ ∃ x ∈ L, f x = true := by
-  induction L with
-  | nil => simp [anyL]
-  | cons x L ih =>
-    change orB (f x) (anyL L f) = true ↔ _
-    rw [orB_iff, ih]
-    simp
-
 theorem memL_iff (c : ℕ) (L : List ℕ) : memL c L = true ↔ c ∈ L := by
-  rw [memL, anyL_iff]
+  rw [memL, P.anyL_iff]
   simp
 
 theorem pcode_mul (hn : n ≤ 32) (a b : Perm (Fin n)) :
@@ -63,7 +34,7 @@ theorem pcode_pow (hn : n ≤ 32) (g : Perm (Fin n)) (k : ℕ) : P.pow n (pcode 
     rw [ih, pcode_mul hn, pow_succ]
 
 theorem beq_iff (hn : n ≤ 32) (a b : Perm (Fin n)) : Nat.beq (pcode a) (pcode b) = true ↔ a = b := by
-  rw [beq_true_iff, pcode_inj hn]
+  rw [beq_eq_true, pcode_inj hn]
 
 theorem isOne_iff (hn : n ≤ 32) (g : Perm (Fin n)) : isOne n (pcode g) = true ↔ g = 1 := by
   rw [isOne, pcode_one hn, beq_iff hn]
@@ -101,7 +72,7 @@ theorem ordGo_iff (hn : n ≤ 32) (g : Perm (Fin n)) (k j : ℕ) :
   | succ k ih =>
     change letB (pcode (g ^ j)) (fun a => andB (notB (isOne n a))
       (ordGo n (pcode g) k (P.mul n a (pcode g)))) = true ↔ _
-    rw [letB_eq, andB_iff, notB_iff, isOne_iff hn, pcode_mul hn, ← pow_succ, ih (j + 1)]
+    rw [E6Std.letB_eq', P.andB_iff, P.notB_iff, isOne_iff hn, pcode_mul hn, ← pow_succ, ih (j + 1)]
     constructor
     · rintro ⟨h0, h1, h2⟩
       refine ⟨fun i hi => ?_, by rwa [show j + (k + 1) = j + 1 + k by omega]⟩
@@ -148,7 +119,7 @@ theorem pairK_iff (hn : n ≤ 32) (a b : Perm (Fin n)) (ws : List (List Bool × 
     obtain ⟨w, m⟩ := p
     change andB (ordK n (evalWK n (pcode a) (pcode b) w) m) (pairK n (pcode a) (pcode b) ws) =
       true ↔ _
-    rw [andB_iff, evalWK_eq hn, ordK_iff hn _ (hws _ List.mem_cons_self),
+    rw [P.andB_iff, evalWK_eq hn, ordK_iff hn _ (hws _ List.mem_cons_self),
       ih fun wk h => hws wk (List.mem_cons_of_mem _ h)]
     simp [PairInv]
 
@@ -160,11 +131,6 @@ theorem exact_forall (hE : ExactList pcode H N E) (F : ℕ → Bool) (h : ∀ k 
   obtain ⟨k, hk, he⟩ := hE.2.1 g hg
   rw [he]
   exact h k hk
-
-theorem exact_mem (hn : n ≤ 32) (hE : ExactList pcode H N E) {k : ℕ} (hk : k < N)
-    {g : Perm (Fin n)} (h : pcode g = E k) : g ∈ H := by
-  obtain ⟨g', hg', he⟩ := hE.1 k hk
-  rwa [← (pcode_inj hn).1 (he.trans h.symm)]
 
 theorem cntN_eq_card (N : ℕ) (f : ℕ → Bool) :
     cntN N f = ((Finset.range N).filter fun k => f k = true).card := by
@@ -203,41 +169,13 @@ theorem exact_cnt (hn : n ≤ 32) (hE : ExactList pcode H N E) (F : ℕ → Bool
     have hs := (hE.2.1 g hg).choose_spec
     exact hE.2.2 _ hs.1 _ k.2.1 (hs.2.symm.trans he)
 
-theorem cnt_ord (hn : n ≤ 32) (hE : ExactList pcode H N E) {m : ℕ} (hm : 0 < m) :
-    cntN N (fun k => ordK n (E k) m) = Nat.card {g // g ∈ H ∧ orderOf g = m} :=
-  exact_cnt hn hE (fun c => ordK n c m) _ fun g _ => ordK_iff hn g hm
-
-theorem cnt_cent (hn : n ≤ 32) (hE : ExactList pcode H N E) {r : Perm (Fin n)} {R : ℕ}
-    (hr : pcode r = R) : cntN N (fun k => P.comm n (E k) R) = centCard H r := by
-  rw [← hr]
-  exact exact_cnt hn hE (fun c => P.comm n c (pcode r)) _ fun g _ => comm_iff hn g r
-
-theorem fib_card (hn : n ≤ 32) (hE : ExactList pcode H N E) {a : Perm (Fin n)} {A ob : ℕ}
-    (ha : pcode a = A) (hob : 0 < ob) {ws : List (List Bool × ℕ)} (hws : ∀ wk ∈ ws, 0 < wk.2) :
-    cntN N (fibAt n E A ob ws) = Nat.card {y // y ∈ H ∧ orderOf y = ob ∧ PairInv ws a y} := by
-  have e : fibAt n E A ob ws = fun k => andB (ordK n (E k) ob) (pairK n A (E k) ws) := by
-    funext k
-    rw [fibAt, letB_eq]
-  rw [e, ← ha]
-  refine exact_cnt hn hE (fun c => andB (ordK n c ob) (pairK n (pcode a) c ws)) _ fun g _ => ?_
-  rw [andB_iff, ordK_iff hn g hob, pairK_iff hn a g ws hws]
-
-theorem cent_sound (hn : n ≤ 32) (hE : ExactList pcode H N E) {a b : Perm (Fin n)} {A B : ℕ}
-    (ha : pcode a = A) (hb : pcode b = B) (h : ∀ k < N, centAt n E A B k = true) :
-    ∀ σ ∈ H, σ * a = a * σ → σ * b = b * σ → σ = 1 := by
-  intro σ hσ h1 h2
-  have := exact_forall hE (fun s => impB (andB (P.comm n s A) (P.comm n s B)) (isOne n s))
-    (fun k hk => by have := h k hk; rwa [centAt, letB_eq] at this) σ hσ
-  rw [impB_iff, andB_iff, ← ha, ← hb, comm_iff hn, comm_iff hn, isOne_iff hn] at this
-  exact this ⟨h1, h2⟩
-
 theorem mem_CL (hn : n ≤ 32) (hE : ExactList pcode H N E) {r : Perm (Fin n)} {R : ℕ}
     (hr : pcode r = R) {CL : List ℕ} (hc : ∀ k < N, inCAt n E R CL k = true) :
     ∀ g ∈ H, g * r = r * g → pcode g ∈ CL := by
   intro g hg hgr
   have := exact_forall hE (fun g => impB (P.comm n g R) (memL g CL))
-    (fun k hk => by have := hc k hk; rwa [inCAt, letB_eq] at this) g hg
-  rw [impB_iff, ← hr, comm_iff hn, memL_iff] at this
+    (fun k hk => by have := hc k hk; rwa [inCAt, E6Std.letB_eq'] at this) g hg
+  rw [P.impB_iff, ← hr, comm_iff hn, memL_iff] at this
   exact this hgr
 
 theorem mem_CL3 (hn : n ≤ 32) (hE : ExactList pcode H N E) {r : Perm (Fin n)} {R : ℕ}
@@ -245,40 +183,9 @@ theorem mem_CL3 (hn : n ≤ 32) (hE : ExactList pcode H N E) {r : Perm (Fin n)} 
     ∀ g ∈ H, g * r = r * g → g ^ 3 = 1 → pcode g ∈ CL := by
   intro g hg hgr hg3
   have := exact_forall hE (fun g => impB (andB (P.comm n g R) (cubeOne n g)) (memL g CL))
-    (fun k hk => by have := hc k hk; rwa [inC3At, letB_eq] at this) g hg
-  rw [impB_iff, andB_iff, ← hr, comm_iff hn, cubeOne_iff hn, memL_iff] at this
+    (fun k hk => by have := hc k hk; rwa [inC3At, E6Std.letB_eq'] at this) g hg
+  rw [P.impB_iff, P.andB_iff, ← hr, comm_iff hn, cubeOne_iff hn, memL_iff] at this
   exact this ⟨hgr, hg3⟩
-
-theorem e9_sound (hn : n ≤ 32) (hE : ExactList pcode H N E) {r : Perm (Fin n)} {R : ℕ}
-    (hr : pcode r = R) {CL : List ℕ} (hc : ∀ k < N, inC3At n E R CL k = true)
-    (h : e9K n CL = true) : E9At H r := by
-  intro X hX hX1 Y hY hX3 hY3 hXY hXr hYr
-  have h1 := (allL_iff _ _).1 h _ (mem_CL3 hn hE hr hc X hX hXr hX3)
-  have h2 := (allL_iff _ _).1 h1 _ (mem_CL3 hn hE hr hc Y hY hYr hY3)
-  rw [impB_iff, andB_iff, andB_iff, andB_iff, notB_iff, isOne_iff hn, cubeOne_iff hn,
-    cubeOne_iff hn, comm_iff hn, orB_iff, orB_iff, isOne_iff hn, beq_iff hn, pcode_pow hn,
-    beq_iff hn] at h2
-  exact h2 ⟨hX1, hX3, hY3, hXY⟩
-
-theorem e27_sound (hn : n ≤ 32) (hE : ExactList pcode H N E) {X : Perm (Fin n)} {XK : ℕ}
-    (hX : pcode X = XK) {CL : List ℕ} (hc : ∀ k < N, inC3At n E XK CL k = true)
-    (h : e27K n XK CL = true) : E27At H X := by
-  intro Y hY Z hZ hY3 hZ3 hXY hXZ hYZ
-  have h1 := (allL_iff _ _).1 h _ (mem_CL3 hn hE hX hc Y hY hXY.symm hY3)
-  have h2 := (allL_iff _ _).1 h1 _ (mem_CL3 hn hE hX hc Z hZ hXZ.symm hZ3)
-  rw [impB_iff, comm_iff hn, orB_iff, ← hX, pow2K_eq hn, pow3K_eq hn, memL_map_iff hn,
-    memL_map_iff hn] at h2
-  exact h2 hYZ
-
-theorem cent3_sound (hn : n ≤ 32) (hE : ExactList pcode H N E) {x : Perm (Fin n)} {XK : ℕ}
-    (hx : pcode x = XK) {CL : List ℕ} (hc : ∀ k < N, inCAt n E XK CL k = true)
-    (h : cent3K n XK CL = true) : Cent3At H x := by
-  intro y hy hy3 hxy hyn k hk hkx hky
-  have h1 := (allL_iff _ _).1 h _ (mem_CL hn hE hx hc y hy hxy.symm)
-  rw [impB_iff, andB_iff, notB_iff, cubeOne_iff hn, ← hx, pow2K_eq hn, memL_map_iff hn] at h1
-  have h2 := (allL_iff _ _).1 (h1 ⟨hy3, hyn⟩) _ (mem_CL hn hE hx hc k hk hkx)
-  rw [impB_iff, comm_iff hn, pow3K_eq hn, memL_map_iff hn] at h2
-  exact h2 hky
 
 end CFSG.KC.Misc.KG
 

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.PermCent.Sp6E4Twin
 public import CFSG.Certificates.Kernel.PermCent.Sp6BSound
 public import Certificates.Data.E189E4tCheck
+import CFSG.Shared.Certificates.Kernel.PermCent.CVSound
 
 public section
 

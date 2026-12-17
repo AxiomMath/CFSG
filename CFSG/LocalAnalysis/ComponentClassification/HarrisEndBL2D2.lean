@@ -134,7 +134,7 @@ theorem false_of_mem_center [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b *
     rintro d hd _ ⟨e, he, rfl⟩
     have hdW : d ∈ W ⊓ centralizer ({t} : Set X) := by
       rw [hc.inf_centralizer_t]
-      exact mem_sup_left (mem_sup_right hd)
+      exact Subgroup.mem_sup_left (Subgroup.mem_sup_right hd)
     refine ⟨(g⁻¹ * d * g) * e * (g⁻¹ * d * g)⁻¹, hEn _ (hcent d hdW) e he, ?_⟩
     rw [hconj, hconj]
     group

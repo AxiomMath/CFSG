@@ -12,7 +12,6 @@ public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.GF2Type.Smith1979.GammaU.Model210
 public import CFSG.GF2Type.Smith1979.IdxFourCoset
 public import CFSG.LargeExtraspecial.DWModelSplit
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S111ADisj
 public import CFSG.LargeExtraspecial.S111AExists
 public import CFSG.LargeExtraspecial.S12Cent
@@ -69,16 +68,10 @@ public import CFSG.Sporadic.Bridge.BSurjInputs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -87,31 +80,26 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_1
 public import CFSG.Walter.Defs
 public import Certificates.Certificate10027
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
-public import Certificates.Certificate10104
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate9201
 public import Certificates.Data.CFSGNative.GammaU.Frame
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2145
 
 public section
 
@@ -151,11 +139,11 @@ theorem map_commSpace_tr (ψ : W ≃ₗ[ZMod 2] V12) (m : W ≃ₗ[ZMod 2] W) :
   · rintro ⟨_, hv, rfl⟩
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hv
     refine mem_commSpace.mpr ⟨ψ v, ?_⟩
-    rw [LinearEquiv.coe_coe, trEquiv_apply_φ, map_sub]
+    rw [LinearEquiv.coe_toLinearMap, trEquiv_apply_φ, map_sub]
   · intro hy
     obtain ⟨u, rfl⟩ := mem_commSpace.mp hy
     refine ⟨m (ψ.symm u) - ψ.symm u, sub_mem_commSpace m _, ?_⟩
-    rw [LinearEquiv.coe_coe, map_sub, LinearEquiv.apply_symm_apply, trEquiv_apply]
+    rw [LinearEquiv.coe_toLinearMap, map_sub, LinearEquiv.apply_symm_apply, trEquiv_apply]
 
 theorem mem_map_equiv_iff (ψ : W ≃ₗ[ZMod 2] V12) {A : Submodule (ZMod 2) W} {v : W} :
     ψ v ∈ A.map (ψ : W →ₗ[ZMod 2] V12) ↔ v ∈ A := by
@@ -167,10 +155,6 @@ theorem mem_map_equiv_iff (ψ : W ≃ₗ[ZMod 2] V12) {A : Submodule (ZMod 2) W}
     exact ⟨v, hv, rfl⟩
 
 end Linear
-
-theorem thetaU_pow_three : thetaU ^ 3 = 1 :=
-  LinearEquiv.ext fun x => by
-    simp [pow_succ, theta0_theta0_theta0]
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
@@ -276,7 +260,7 @@ theorem exists_idxFourFacts_of_base (hw : S.width = 6) {g : G} (H : Hyp4 S g)
         rw [← f0_tr hq, hbase]
         exact hx
       refine ⟨(s : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v, Lbar_perp H C hs hv, ?_⟩
-      rw [LinearEquiv.coe_coe, map_sub, tau_apply_apply]
+      rw [LinearEquiv.coe_toLinearMap, map_sub, tau_apply_apply]
     refine (Submodule.eq_of_le_of_finrank_eq hle ?_).symm
     rw [hF.vt_rank, LinearEquiv.finrank_map_eq, finrank_Dt H C, hw]
   have hτθ : tau S ψ θ = thetaU ∨ tau S ψ θ = thetaU⁻¹ := tr_theta hθ
@@ -416,7 +400,7 @@ theorem exists_idxFourFacts_of_base (hw : S.width = 6) {g : G} (H : Hyp4 S g)
               · exact ⟨i, by rw [map_pow, h1]⟩
               · refine ⟨2 * i, ?_⟩
                 rw [map_pow, h1, inv_pow]
-                have h3' : thetaU ^ (3 * i) = 1 := by rw [pow_mul, thetaU_pow_three, one_pow]
+                have h3' : thetaU ^ (3 * i) = 1 := by rw [pow_mul, CFSG.GF2Type.Smith1979.GammaU.SigmaP.thetaU_pow_three, one_pow]
                 calc (thetaU ^ (2 * i))⁻¹ = (thetaU ^ (2 * i))⁻¹ * thetaU ^ (3 * i) := by
                       rw [h3', mul_one]
                   _ = thetaU ^ i := by

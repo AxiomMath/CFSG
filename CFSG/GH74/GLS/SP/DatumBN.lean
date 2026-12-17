@@ -8,6 +8,7 @@ import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import Mathlib.Tactic.Group
 import TauCeti.GroupTheory.Coxeter.Length
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,20 +17,6 @@ namespace CFSG.GH74.GLS.SP
 open CFSG.GH74.BNPair CFSG.GroupActions CFSG.LieType.Universal CFSG.LieType.Steinberg
   CFSG.LieType.RootSystem CFSG.LieType.CurtisTits
 open scoped Pointwise
-
-theorem mem_map_conj_inv_iff {K : Type*} [Group K] {B : Subgroup K} {m z : K} :
-    z ∈ B.map (MulAut.conj m⁻¹).toMonoidHom ↔ m * z * m⁻¹ ∈ B := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    have e : m * ((MulAut.conj m⁻¹).toMonoidHom b) * m⁻¹ = b := by
-      change m * (m⁻¹ * b * m⁻¹⁻¹) * m⁻¹ = b
-      group
-    rw [e]
-    exact hb
-  · intro h
-    refine ⟨m * z * m⁻¹, h, ?_⟩
-    change m⁻¹ * (m * z * m⁻¹) * m⁻¹⁻¹ = z
-    group
 
 theorem card_coxeterGroup_fin_two (M : CoxeterMatrix (Fin 2)) :
     Nat.card M.Group = 2 * M.M 0 1 := by
@@ -58,15 +45,6 @@ section Generic
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {H : Fin D.rank → Subgroup K}
-
-theorem commute_of_mem_iSup (hext : SteinbergExtras D n H) {x y : K} (hx : x ∈ ⨆ i, H i)
-    (hy : y ∈ ⨆ i, H i) : Commute x y := by
-  refine (Subgroup.iSup_induction H hx (C := fun x => ∀ y ∈ ⨆ i, H i, Commute x y)
-    (fun i x hx y hy => ?_) (fun y _ => Commute.one_left y)
-    (fun a b ha hb y hy => (ha y hy).mul_left (hb y hy))) y hy
-  exact Subgroup.iSup_induction H hy (C := fun y => Commute x y)
-    (fun j y hy => hext.torus_commute i j x hx y hy) (Commute.one_right x)
-    (fun a b ha hb => ha.mul_right hb)
 
 variable
   (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
@@ -222,15 +200,15 @@ theorem isSaturated_of_datum (hBE : BruhatExtras D H) :
   refine le_antisymm (le_iInf fun m => ?_) ?_
   · intro t ht
     rw [borel_inf_weylN hct hext] at ht
-    exact mem_map_conj_inv_iff.2 (iSup_le_borel (conj_mem_iSup_of_mem_weylN hct m.2 ht))
+    exact mem_conjMap.2 (iSup_le_borel (conj_mem_iSup_of_mem_weylN hct m.2 ht))
   · intro z hz
     have hz' := Subgroup.mem_iInf.1 hz
     have hzB : z ∈ borel D H := by
-      have := mem_map_conj_inv_iff.1 (hz' 1)
+      have := mem_conjMap.1 (hz' 1)
       simpa using this
     obtain ⟨w₀, hw₀⟩ := CFSG.LieType.TitsSimplicity.exists_forall_isRightDescent (D := D)
     have hconj : nrep hct w₀ * z * (nrep hct w₀)⁻¹ ∈ borel D H :=
-      mem_map_conj_inv_iff.1 (hz' ⟨nrep hct w₀, nrep_mem_weylN hct w₀⟩)
+      mem_conjMap.1 (hz' ⟨nrep hct w₀, nrep_mem_weylN hct w₀⟩)
     rw [← SetLike.mem_coe, coe_borel hct, Set.mem_mul] at hzB
     obtain ⟨t, ht, u, hu, rfl⟩ := hzB
     have ht' : nrep hct w₀ * t * (nrep hct w₀)⁻¹ ∈ ⨆ i, H i :=

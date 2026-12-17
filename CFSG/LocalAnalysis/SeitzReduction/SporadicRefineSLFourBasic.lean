@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatAlt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8RootTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,7 +33,7 @@ theorem center_eq_bot_of_mulEquiv_SL_four (hK : Nat.card K = 2)
     have h' := congrArg eD h
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
   obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hz'
-  rcases eq_zero_or_eq_one_of_card_two hK r with h0 | h1
+  rcases eq_zero_or_eq_one_of_card hK r with h0 | h1
   · rw [h0, Fintype.card_fin] at hr
     norm_num at hr
   · have h1' : eD z = 1 := by
@@ -83,15 +85,6 @@ theorem mem_or_mul_mem_of_conj (hinj : Function.Injective (MulAut.conj : S →* 
     have h : s' = s := hinj (hs'.trans hs.symm)
     exact .inr (h ▸ hks')
 
-theorem eq_one_of_mem_of_commute (hZ : center D = ⊥) {u : S} (huD : u ∈ D)
-    (hu : ∀ x ∈ D, x * u = u * x) : u = 1 := by
-  have h : (⟨u, huD⟩ : D) ∈ center D := by
-    rw [mem_center_iff]
-    intro y
-    exact Subtype.ext (hu y y.2)
-  rw [hZ, mem_bot] at h
-  exact congrArg Subtype.val h
-
 theorem exists_component_of_not_sporadicFixed [Finite S]
     (hinj : Function.Injective (MulAut.conj : S →* MulAut S)) (hσ : orderOf σ = 2)
     {K : Type} [Field K] (hK : Nat.card K = 2) (hfix : ∀ x ∈ D, σ x = x)
@@ -117,7 +110,7 @@ theorem exists_component_of_not_sporadicFixed [Finite S]
       _ = s * x := by group
   have hsnD : ∀ s : S, MulAut.conj s = σ → s ∉ D := by
     intro s hs hsD'
-    have h1 : s = 1 := eq_one_of_mem_of_commute hZD hsD' (hsD s hs)
+    have h1 : s = 1 := eq_one_of_center_eq_bot hZD hsD' (hsD s hs)
     rw [← hs, h1, map_one, orderOf_one] at hσ
     norm_num at hσ
   have hindex : ∀ s : S, MulAut.conj s = σ → D'.index = 2 := by
@@ -165,9 +158,9 @@ theorem exists_component_of_not_sporadicFixed [Finite S]
         have huC : ∀ x ∈ D, x * u = u * x := fun x hx =>
           mem_centralizer_iff.1 (hUC hu) x hx
         rcases mem_or_mul_mem_of_conj hinj hC hs (hUF hu) with h | h
-        · rw [eq_one_of_mem_of_commute hZD h huC]
+        · rw [eq_one_of_center_eq_bot hZD h huC]
           exact one_mem _
-        · have h1 : u * s = 1 := eq_one_of_mem_of_commute hZD h (fun x hx => by
+        · have h1 : u * s = 1 := eq_one_of_center_eq_bot hZD h (fun x hx => by
             calc x * (u * s) = u * (x * s) := by rw [← mul_assoc, huC x hx, mul_assoc]
               _ = u * s * x := by rw [hsD s hs x hx, mul_assoc])
           have : u = s⁻¹ := by
@@ -187,7 +180,7 @@ theorem exists_component_of_not_sporadicFixed [Finite S]
       have huC : ∀ x ∈ D, x * u = u * x := fun x hx =>
         mem_centralizer_iff.1 (hUC hu) x hx
       rw [mem_bot]
-      exact eq_one_of_mem_of_commute hZD huD huC
+      exact eq_one_of_center_eq_bot hZD huD huC
 
 end Config
 

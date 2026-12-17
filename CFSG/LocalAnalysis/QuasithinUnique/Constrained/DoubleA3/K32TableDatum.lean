@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSwap
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

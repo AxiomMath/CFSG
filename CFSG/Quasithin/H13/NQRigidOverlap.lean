@@ -27,7 +27,7 @@ theorem inf_le_normalizer_sylow (h : QTNQ T L M) {H : Subgroup G} (hTH : T ≤ H
   have hNL : N ≤ L := map_subtype_le _
   have hMN : M ≤ normalizer (N : Set G) := by
     rw [h.eq_normalizer]
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hTM : IsSylowOf 2 T M := CFSG.ABGLocalTools.isSylowOf_iff.mpr
     ⟨h.t_le, h.sylow.1, fun h2 => h.sylow.2 (h2.trans (relIndex_dvd_index_of_le h.t_le))⟩
   have hSN : IsSylowOf 2 S N := hTM.inf_of_le_normalizer (hNL.trans h.l_le) hMN

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourEnd
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.LieType.SeitzGeneration.SpHyperRad
 
 public section
 
@@ -48,7 +50,7 @@ theorem exists_ne_one_fixing {x : StatedSp m K} {G : Subgroup (StatedSp m K)}
   obtain ⟨k, -, u, huW, hu0, hzu⟩ := exists_fixed_of_commute (x := spEnd y₀) (y := spEnd z)
     (spEnd_comm_iff.mp (hGc y₀ hy₀G z hzG)) (spEnd_pow hy₀3) (spEnd_pow (hG3 z hzG))
     (U := LinearMap.ker (spEnd x - 1)) (hinv y₀ hy₀G) (hinv z hzG) hfp hW
-  rw [← spEnd_pow'] at hzu
+  rw [← LieType.SeitzGeneration.spEnd_pow] at hzu
   have hgG : (y₀ ^ k)⁻¹ * z ∈ G := G.mul_mem (G.inv_mem (G.pow_mem hy₀G k)) hzG
   have hg1 : (y₀ ^ k)⁻¹ * z ≠ 1 := by
     intro h
@@ -96,7 +98,7 @@ theorem spFixedDim_eq_six {x y₁ : StatedSp 4 K} (hx3 : x ^ 3 = 1) (hy₁3 : y�
   have hsum : finrank K (LinearMap.ker (spEnd y₁ - 1)) +
       finrank K (LinearMap.range (spEnd y₁ - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hy₁3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have h7 : 1 ≤ finrank K (LinearMap.range (spEnd y₁ - 1)) :=
     Submodule.one_le_finrank_iff.mpr (SpFin.rng_ne_bot hy₁1')
@@ -122,7 +124,7 @@ theorem false_of_four (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) +
       finrank K (LinearMap.range (spEnd x - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hx3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hfix : finrank K (LinearMap.ker (spEnd x - 1)) = spFixedDim x := by
     rw [← blocks.fixed_eq]

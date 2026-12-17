@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 public import CFSG.Quasithin.Vol2.Ch10SecKGA7b
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -59,7 +60,7 @@ theorem factA7SectionCent_holds : FactA7SectionCent := by
     have h1 : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one (hψ c h).2
     rw [hc5] at h1
     norm_num at h1
-  refine C10KG.perm_seven_orderOf_ne_fifteen (ψ x * ψ c) ?_
+  refine orderOf_ne_fifteen (ψ x * ψ c) ?_
   rw [(hxc.map ψ).orderOf_mul_eq_mul_orderOf_of_coprime (by rw [hψx, hψc]; norm_num), hψx, hψc]
 
 theorem factA7Cent_holds : FactA7Cent := factA7Cent_of factA7SectionCent_holds

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFE8CentModelAux1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGE16Conj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -98,7 +99,7 @@ theorem ffOutFFE8CentModel_diag (hε : ε = 1 ∨ ε = -1) (fr : PFrame Q FFE8Id
     · intro h
       exact absurd (Finset.mem_univ _) h
   have hμ : (μ : ZMod 3) = 1 :=
-    sq_eq_unit (by rcases aux_unit_eq_one_or_neg_one μ with h | h <;> simp [h])
+    sq_eq_unit (by rcases units_three μ with h | h <;> simp [h])
       (hinr 0)
   have hμ' : μ = 1 := Units.ext hμ
   subst hμ'

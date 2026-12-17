@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLargeE7
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFrameIrredF
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6Split
+import CFSG.Shared.LieType.Chevalley.RankOneGaussian
 
 public section
 
@@ -31,7 +32,7 @@ private theorem exists_conj_rho_E7_move
   · apply Subtype.ext
     have h := wordRep_conj_rootSL2 (τ := .E7) (L := K)
       (TableBExcTwo.frameE7.isRoot i) (ExcPlusLargeE7.moveTableE7 i).2 A
-    rw [CFSG.LieType.Chevalley.wordProd_smul] at h
+    rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at h
     have hroot' : (ExcPlusLargeE7.moveTableE7 i).2.foldr (reflect .E7)
         (TableBExcTwo.frameE7.root i) =
         TableBExcTwo.frameE7.root (ExcPlusLargeE7.moveTableE7 i).1 := hroot
@@ -78,7 +79,7 @@ theorem ggSCWeylIrred_E7Plus_largePrime
     rw [← pow_succ', Nat.sub_add_cancel hp.one_le, ← hs]
     exact pow_orderOf_eq_one s
   have hZ : Disjoint (Subgroup.zpowers s) (Subgroup.center (SL2 K)) := by
-    rw [ggSL2Center_eq_bot_of_charTwo]
+    rw [ComponentClassification.AS81.center_SL2_eq_bot_of_charTwo]
     exact disjoint_bot_right
   refine ggSCWeylIrred_of_sylowTorus_frameF (G₀ := SL2 K) (p := p) (N := 7)
     hp (-1) hu s n hs hn hZ hT

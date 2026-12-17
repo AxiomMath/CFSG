@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterLevelStage
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1Level
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem B_mul_right {x y y' : G} (hx : x ∈ U₁) (hy : y ∈ U₁) (hy' : y' �
   have hcA := h.conj_V₁ y hy _ hb'
   have e1 : y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹ = (y' * t * y'⁻¹ * t⁻¹) *
       ((y' * t * y'⁻¹ * t⁻¹)⁻¹ * (y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹)) := by group
-  rw [SzC1.comm_t_mul, h.chi_mul_right hx ha hb, e1, h.chi_mul_right hx hb' (h.le hcA),
+  rw [comm_t_mul, h.chi_mul_right hx ha hb, e1, h.chi_mul_right hx hb' (h.le hcA),
     h.chi_eq_one_of_mem_szA₁ hx hcA, mul_one,
     hc.mul _ (h.conj_V₁ x hx _ hb') _ (h.conj_V₁ x hx _ hb), add_comm]
 
@@ -111,10 +112,10 @@ theorem comm_mem_szA₁ (h : U3C1OuterStage G L f t T d V U U₁ k) :
   set P := (y * t * y⁻¹ * t⁻¹)⁻¹ * (x * (y * t * y⁻¹ * t⁻¹) * x⁻¹) with hP
   have hPV : P ∈ V := h.le hχx
   have e1 : x * y * t * (x * y)⁻¹ * t⁻¹ = (y * t * y⁻¹ * t⁻¹) * P * (x * t * x⁻¹ * t⁻¹) := by
-    rw [SzC1.comm_t_mul, hP]
+    rw [comm_t_mul, hP]
     group
   have e2 : y * x * t * (y * x)⁻¹ * t⁻¹ = (x * t * x⁻¹ * t⁻¹) * P * (y * t * y⁻¹ * t⁻¹) := by
-    rw [SzC1.comm_t_mul, hsym]
+    rw [comm_t_mul, hsym]
     group
   have e3 : (y * t * y⁻¹ * t⁻¹) * P * (x * t * x⁻¹ * t⁻¹) =
       (x * t * x⁻¹ * t⁻¹) * P * (y * t * y⁻¹ * t⁻¹) := by
@@ -122,7 +123,7 @@ theorem comm_mem_szA₁ (h : U3C1OuterStage G L f t T d V U U₁ k) :
       h.comm _ hσy P hPV, ← mul_assoc]
   have e4 : x * y * t * (x * y)⁻¹ * t⁻¹ =
       (y * x * t * (y * x)⁻¹ * t⁻¹) * (c * t * c⁻¹ * t⁻¹) := by
-    have h4 := SzC1.comm_t_mul c (y * x) t
+    have h4 := comm_t_mul c (y * x) t
     rw [show c * (y * x) = x * y by rw [hcdef]; group] at h4
     rw [h4, hcV _ (h.comm_t_mem (mul_mem hyU hxU))]
   rw [e1, e3, ← e2] at e4
@@ -194,7 +195,7 @@ theorem mu_eq_zero_or_one (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
   have hBuu := hμ' u₀ hu₀ u₀ hu₀
   rw [← hσu, hS1, one_mul, one_pow, mul_one] at hBuu
   have e1 : (u₀ ^ 2) ^ 2 = σu ^ 2 * (σu⁻¹ * (u₀ * σu * u₀⁻¹)) := by
-    rw [← h.comm_t_of_mem_V hsqV, sq u₀, SzC1.comm_t_mul, ← hσu]
+    rw [← h.comm_t_of_mem_V hsqV, sq u₀, comm_t_mul, ← hσu]
     rw [show u₀ * σu * u₀⁻¹ * σu = σu * (σu⁻¹ * (u₀ * σu * u₀⁻¹)) * σu by group, mul_assoc,
       h.comm _ (h.le hχA) σu hσuV, ← mul_assoc, ← sq]
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by have := h.one_le; omega⟩
@@ -281,8 +282,8 @@ theorem U_le_normalizer_sup : U ≤ normalizer ((szT₁ L T ⊔ V : Subgroup G) 
   fun x hx => mem_normalizer_of_forall_inv_mul_mul_mem fun z hz => by
     obtain ⟨y, hy, r, hr, rfl⟩ := h.exists_mul_of_mem_sup hz
     rw [show x⁻¹ * (y * r) * x = (x⁻¹ * y * x⁻¹⁻¹) * (x⁻¹ * r * x⁻¹⁻¹) by group]
-    exact mul_mem (mem_sup_left (h.conj_T₁_mem (inv_mem hx) hy))
-      (mem_sup_right (h.conj_V_of_mem_U (inv_mem hx) hr))
+    exact mul_mem (Subgroup.mem_sup_left (h.conj_T₁_mem (inv_mem hx) hy))
+      (Subgroup.mem_sup_right (h.conj_V_of_mem_U (inv_mem hx) hr))
 
 end Basic
 
@@ -308,7 +309,7 @@ theorem S_surj_V₁ (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
   obtain ⟨y, hy, w, hw, rfl⟩ := hx'
   refine ⟨w, hw, ?_⟩
   rw [← hxs, h.S_mul hK hc (h.T₁_le_U₁ hy) (mem_inf.mp hw).1,
-    h.S_eq_zero_of_mem_sup hK hc (mem_sup_left hy), zero_add]
+    h.S_eq_zero_of_mem_sup hK hc (Subgroup.mem_sup_left hy), zero_add]
 
 theorem V₁_comm' (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
     (hμV : U₁ ≤ centralizer (V : Set G))
@@ -380,7 +381,7 @@ theorem sq_mul_t_mem_szA₁ (hμV : U₁ ≤ centralizer (V : Set G)) {w : G} (h
       _ = w * (w * (w * t * w⁻¹ * t⁻¹)⁻¹) := by rw [hcw _ (inv_mem hσV)]
       _ = w ^ 2 * (w * t * w⁻¹ * t⁻¹)⁻¹ := by rw [sq]; group
   have e2 : (w ^ 2) ^ 2 = (w * t * w⁻¹ * t⁻¹) ^ 2 := by
-    rw [← h.comm_t_of_mem_V hw2, sq w, SzC1.comm_t_mul, ← hcw _ hσV, mul_inv_cancel_right, sq]
+    rw [← h.comm_t_of_mem_V hw2, sq w, comm_t_mul, ← hcw _ hσV, mul_inv_cancel_right, sq]
   refine h.omega _ (e1 ▸ mul_mem hw2 (inv_mem hσV)) ?_
   rw [e1, (Commute.mul_pow (h.comm _ hw2 _ (inv_mem hσV)) 2), e2, inv_pow, mul_inv_cancel]
 
@@ -451,7 +452,7 @@ theorem sq_sq_eq (h : U3C1OuterStage G L f t T d V U U₁ k)
     (hμV : U₁ ≤ centralizer (V : Set G)) {w : G} (hw : w ∈ U₁) :
     (w ^ 2) ^ 2 = (w * t * w⁻¹ * t⁻¹) ^ 2 := by
   have hσV := h.comm_t_mem (h.U₁_le hw)
-  rw [← h.comm_t_of_mem_V (h.sq_mem_V hw), sq w, SzC1.comm_t_mul,
+  rw [← h.comm_t_of_mem_V (h.sq_mem_V hw), sq w, comm_t_mul,
     ← mem_centralizer_iff.mp (hμV hw) _ hσV, mul_inv_cancel_right, sq]
 
 theorem card_V₁ (h : U3C1OuterStage G L f t T d V U U₁ k)

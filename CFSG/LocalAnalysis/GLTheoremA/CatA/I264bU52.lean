@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S9.L94Transport
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelGlobalAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Rank23
+import CFSG.Monster.B.Classical.UnitarySixInvolutions
 
 public section
 
@@ -21,10 +22,6 @@ namespace U52E81
 theorem card_units_F4 : Nat.card F4ˣ = 3 := by
   rw [Nat.card_units, hF4card]
   norm_num
-
-theorem unit_cube (u : F4ˣ) : u ^ 3 = 1 := by
-  have := pow_card_eq_one' (G := F4ˣ) (x := u)
-  rwa [card_units_F4] at this
 
 @[expose] def diagG : (Fin 5 → F4ˣ) →* GL (Fin 5) F4 where
   toFun d := ⟨diagonal fun i => (d i : F4), diagonal fun i => ((d i)⁻¹ : F4ˣ), by
@@ -65,7 +62,7 @@ theorem diag5_mem (s : Fin 4 → F4ˣ) : diag5 s ∈ StatedSU 5 (2 ^ 1) F4 := by
     rw [this, Units.val_one]
   · rw [hc, diagonal_map (f := fun x : F4 => x ^ 2 ^ 1) sq_zero_one.1, diagonal_transpose, diagonal_mul_diagonal, ← diagonal_one]
     refine congrArg diagonal (funext fun i => ?_)
-    have h3 := unit_cube (entries s i)
+    have h3 := KU6Cent.units_cube (entries s i)
     have h4 : ((entries s i : F4ˣ) : F4) ^ 3 = 1 := by
       rw [← Units.val_pow_eq_pow_val, h3, Units.val_one]
     rw [← h4]
@@ -95,7 +92,7 @@ theorem E81_isElemAbelian : IsElemAbelian 3 E81 := by
     rw [← hx, ← hy, ← map_mul, ← map_mul, mul_comm]
   · obtain ⟨v, rfl⟩ := hx
     rw [← map_pow]
-    have : v ^ 3 = 1 := funext fun i => unit_cube (v i)
+    have : v ^ 3 = 1 := funext fun i => KU6Cent.units_cube (v i)
     rw [this, map_one]
 
 theorem card_E81 : Nat.card E81 = 3 ^ 4 := by

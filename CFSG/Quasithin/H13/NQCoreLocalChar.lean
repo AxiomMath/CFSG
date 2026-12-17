@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch1Nine
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 

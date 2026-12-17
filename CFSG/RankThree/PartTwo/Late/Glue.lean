@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Late.Uniqueness
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -45,18 +47,6 @@ theorem mem_partTwoE_of_le {A M : Subgroup G} (hA : IsE27 A) (hM : IsMaximalTwoL
 
 variable [Finite G]
 
-theorem exists_map_conj_le_sylow {p : ℕ} [Fact p.Prime] {A : Subgroup G} (hA : IsPGroup p A)
-    (P : Sylow p G) : ∃ g : G, A.map (MulAut.conj g).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hA.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨a, ha, rfl⟩
-  have hmem : MulAut.conj g • a ∈ ((g • Q : Sylow p G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _ (hQ ha)
-  rw [hg] at hmem
-  simpa [MulAut.smul_def] using hmem
-
 theorem le_of_isPGroup_of_le (h : Hyp191 G) {A M Q : Subgroup G} (hA : IsE27 A)
     (hM : M ∈ scriptM (gamma 2 A : Set G)) (hQ : IsPGroup 3 Q) (hAQ : A ≤ Q) : Q ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -67,7 +57,7 @@ theorem le_of_isPGroup_of_le (h : Hyp191 G) {A M Q : Subgroup G} (hA : IsE27 A)
     refine mem_of_map_conj_le h hA hM ?_
     calc A.map (MulAut.conj y).toMonoidHom ≤ (Q ⊓ M).map (MulAut.conj y).toMonoidHom :=
           Subgroup.map_mono (le_inf hAQ (le_of_mem_scriptM_gamma hA hM))
-      _ = Q ⊓ M := map_conj_eq_of_mem_normalizer hyN
+      _ = Q ⊓ M := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyN
       _ ≤ M := inf_le_right
   exact hyQM ⟨hyQ, hyM⟩
 
@@ -84,7 +74,7 @@ theorem rank3II_19_20_of_gammaZeroLemma {G : Type} [Group G] [Finite G] (h : Sec
     (scriptM (gammaZero (P : Subgroup G) : Set G)).Nonempty := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨A₀, hA₀⟩ := (h.toTheoremFourHyp.partTwoF_eq_partTwoE h.partTwoS_eq).2
-  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow (isE27_of_mem_partTwoE hA₀).isPGroup P
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow (isE27_of_mem_partTwoE hA₀).isPGroup P
   have hA : A₀.map (MulAut.conj g).toMonoidHom ∈ partTwoE G :=
     map_mem_partTwoE hA₀ (MulAut.conj g)
   have hAE := isE27_of_mem_partTwoE hA

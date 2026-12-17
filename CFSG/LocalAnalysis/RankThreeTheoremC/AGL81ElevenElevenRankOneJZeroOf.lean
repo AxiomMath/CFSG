@@ -21,17 +21,6 @@ open CFSG.PreuniquenessRankFour.Helpers CFSG.AGLEmbeddingD2
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem AGL81CfgData.nineThreeList (h9 : AGL81NineCompetitorQ G) (hS : Setting G) {p : ℕ}
-    {P : Sylow p G} {M H Q : Subgroup G} {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}
-    (hd : AGL81CfgData p P M H Q K) : NineThreeListGroup p ↥K := by
-  have hk := hd.kbar
-  subst hk
-  obtain ⟨H₁, R₁, hesc⟩ := hd.escape
-  have hne : d1KBar p M H ≠ ⊥ := fun h => hd.not_le_X0 (by rw [h]; exact bot_le)
-  exact (h9 (aglGlobal_of_setting hS) p P M H (muAt_of_escape hesc) hd.maxH hd.not_le
-    (exists_component_of_d1KBar_ne_bot hne) Q H hd.base hd.le_H hd.maxH hd.not_le hd.le_H
-    (aglCovers_self H _)).1.list hne
-
 theorem agl81ElevenElevenRankOneJZeroCfg_of (h9 : AGL81NineCompetitorQ G)
     (h9N : AGL81NineThreeNormalCfg G) (hKL : KFactNineThreeListRankOne)
     (hSA : KFactCaseTwoSylowAut) (hCT : KFactCaseTwoLocal)

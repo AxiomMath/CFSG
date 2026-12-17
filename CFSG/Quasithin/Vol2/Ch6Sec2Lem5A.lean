@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch6SL2Fix
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -28,10 +32,6 @@ theorem det2_self_ch625 (x : Fin 2 → K) : det2 x x = 0 := by
 theorem det2_comm_ch625 (x y : Fin 2 → K) : det2 y x = - det2 x y := by
   simp only [det2]; ring
 
-theorem eq_basis_ch625 (v : Fin 2 → K) : v = v 0 • ![1, 0] + v 1 • ![0, 1] := by
-  funext i
-  fin_cases i <;> simp
-
 theorem det2_e_ch625 : det2 (![1, 0] : Fin 2 → K) ![0, 1] = 1 := by
   simp [det2]
 
@@ -56,40 +56,16 @@ variable [Finite K] (hK : Nat.card K = 4)
 include hK
 
 omit [Finite K] in
-theorem two_eq_zero_ch625 : (2 : K) = 0 := by
-  have h4 : ((Nat.card K : ℕ) : K) = 0 := by
-    have := (card_nsmul_eq_zero' : Nat.card K • (1 : K) = 0)
-    rwa [nsmul_eq_mul, mul_one] at this
-  rw [hK] at h4
-  have : (2 : K) * 2 = 0 := by
-    have e : ((4 : ℕ) : K) = 2 * 2 := by norm_num
-    rw [← e]
-    exact h4
-  exact mul_self_eq_zero.mp this
-
-omit [Finite K] in
 theorem add_self_ch625 (c : K) : c + c = 0 := by
-  rw [← two_mul, two_eq_zero_ch625 hK, zero_mul]
+  rw [← two_mul, two_eq_zero_of_natCard hK, zero_mul]
 
 omit [Finite K] in
 theorem neg_eq_ch625 (c : K) : -c = c := by
   rw [neg_eq_iff_add_eq_zero, add_self_ch625 hK]
 
-theorem pow_four_ch625 (c : K) : c ^ 4 = c := by
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have := FiniteField.pow_card c
-  rwa [hc] at this
-
-theorem pow_three_ch625 {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
-  have h := pow_four_ch625 hK c
-  have e : c ^ 4 = c ^ 3 * c := pow_succ c 3
-  rw [e] at h
-  exact mul_right_cancel₀ hc (h.trans (one_mul c).symm)
-
 theorem sq_add_self_ch625 (c : K) : c ^ 2 + c = 0 ∨ c ^ 2 + c = 1 := by
-  have h2 := two_eq_zero_ch625 hK
-  have h4 := pow_four_ch625 hK c
+  have h2 := two_eq_zero_of_natCard hK
+  have h4 := pow_four_eq_self hK c
   have hs : (c ^ 2 + c) * (c ^ 2 + c - 1) = 0 := by
     linear_combination h4 + c ^ 3 * h2
   rcases mul_eq_zero.mp hs with h | h
@@ -99,14 +75,14 @@ theorem sq_add_self_ch625 (c : K) : c ^ 2 + c = 0 ∨ c ^ 2 + c = 1 := by
 
 omit [Finite K] in
 theorem eq_zero_or_one_ch625 {c : K} (h : c ^ 2 + c = 0) : c = 0 ∨ c = 1 := by
-  have h2 := two_eq_zero_ch625 hK
+  have h2 := two_eq_zero_of_natCard hK
   have hc : c * (c - 1) = 0 := by linear_combination h - c * h2
   rcases mul_eq_zero.mp hc with hc | hc
   · exact Or.inl hc
   · exact Or.inr (by linear_combination hc)
 
 theorem ringAut_ch625 (σ : K ≃+* K) : (∀ c, σ c = c) ∨ (∀ c, σ c = c ^ 2) := by
-  have h2 := two_eq_zero_ch625 hK
+  have h2 := two_eq_zero_of_natCard hK
   have key : ∀ c : K, σ c = c ∨ (σ c = c + 1 ∧ c ^ 2 + c = 1) := by
     intro c
     have hs : σ (c ^ 2 + c) = c ^ 2 + c := by
@@ -154,10 +130,6 @@ theorem ringAut_ch625 (σ : K ≃+* K) : (∀ c, σ c = c) ∨ (∀ c, σ c = c 
           exact one_ne_zero this
     · rw [h]
       linear_combination -hq + c * h2
-
-theorem sq_sq_ch625 (c : K) : (c ^ 2) ^ 2 = c := by
-  rw [← pow_mul]
-  exact pow_four_ch625 hK c
 
 omit [Finite K] hK in
 theorem eq_inv_of_mul_sq_eq_ch625 {c d : K} (hc : c ≠ 0) (h : d * c ^ 2 = c) : c = d⁻¹ := by
@@ -263,7 +235,7 @@ theorem card_eq_four_cases_ch625 (P : AddSubgroup (Fin 2 → K)) (hP : Nat.card 
   zero_mem' := Or.inl rfl
   add_mem' := by
     have h2 : ∀ w : Fin 2 → K, w + w = 0 := fun w => by
-      rw [← two_smul K w, two_eq_zero_ch625 hK, zero_smul]
+      rw [← two_smul K w, two_eq_zero_of_natCard hK, zero_smul]
     intro a b ha hb
     simp only [Set.mem_ofPred_eq] at ha hb ⊢
     rcases ha with ha | ha | ha | ha <;> rw [ha]
@@ -285,7 +257,7 @@ theorem card_eq_four_cases_ch625 (P : AddSubgroup (Fin 2 → K)) (hP : Nat.card 
       · exact Or.inl (h2 _)
   neg_mem' := by
     have hneg : ∀ w : Fin 2 → K, -w = w := fun w => by
-      rw [neg_eq_iff_add_eq_zero, ← two_smul K w, two_eq_zero_ch625 hK, zero_smul]
+      rw [neg_eq_iff_add_eq_zero, ← two_smul K w, two_eq_zero_of_natCard hK, zero_smul]
     intro a ha
     simp only [Set.mem_ofPred_eq, hneg] at ha ⊢
     exact ha
@@ -293,21 +265,6 @@ theorem card_eq_four_cases_ch625 (P : AddSubgroup (Fin 2 → K)) (hP : Nat.card 
 omit [Finite K] in
 theorem mem_planeAddSub {x y w : Fin 2 → K} :
     w ∈ planeAddSub hK x y ↔ (w = 0 ∨ w = x ∨ w = y ∨ w = x + y) := Iff.rfl
-
-theorem exists_ne_zero_ne_one_ch625 : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have := Fintype.ofFinite K
-  have hcard : Fintype.card K ≤ 2 := by
-    calc Fintype.card K = (Finset.univ : Finset K).card := rfl
-      _ ≤ ({0, 1} : Finset K).card := Finset.card_le_card fun c _ => by
-          by_cases hc : c = 0
-          · simp [hc]
-          · simp [hcon c hc]
-      _ ≤ 2 := Finset.card_le_two
-  rw [← Nat.card_eq_fintype_card, hK] at hcard
-  omega
 
 omit [Finite K] in
 theorem card_planeAddSub {x y : Fin 2 → K} (hxy : det2 x y ≠ 0) :

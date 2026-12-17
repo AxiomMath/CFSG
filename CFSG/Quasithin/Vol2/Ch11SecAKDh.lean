@@ -19,7 +19,7 @@ theorem exists_model_action {D : FFModel} (h : D.IsActionModel) (hD : D.Faithful
     ∃ (π : D.Gam ≃* ↥H) (e : W ≃* D.Mod),
       ∀ γ w, e (((π γ : ↥H) : MulAut W) w) = h.modAct γ (e w) := by
   obtain ⟨π, hπ⟩ := hR
-  have hinj := FFC.injective_of_faithful_sec hD hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on hD hπ
   obtain ⟨hs, -, -, -, -, -, -, β, hβs, hβk, hβe⟩ := hπ
   have hβi : Function.Injective β := by
     rw [injective_iff_map_eq_one]
@@ -39,12 +39,6 @@ end ActionModel
 section Zorn
 
 variable (K : Type) [Field K]
-
-theorem g2D_le : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
-  Subgroup.commutator_le.mpr fun g hg h hh => by
-    rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hh)
-      (Subgroup.inv_mem _ hg)) (Subgroup.inv_mem _ hh)
 
 variable [CharP K 2]
 
@@ -99,8 +93,8 @@ theorem trace_gALin (A : Matrix (Fin 3) (Fin 3) K) :
       (LinearMap.prodMap (Matrix.toLin' (adjugate A)ᵀ) LinearMap.id)) :=
     LinearMap.ext fun x => rfl
   rw [h, LinearMap.trace_prodMap', LinearMap.trace_prodMap', LinearMap.trace_prodMap',
-    LinearMap.trace_id, Matrix.trace_toLin'_eq, Matrix.trace_toLin'_eq, Module.finrank_self,
-    Nat.cast_one]
+    LinearMap.trace_id, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq,
+    Matrix.trace_mulVecLin_eq, Module.finrank_self, Nat.cast_one]
 
 @[expose] def compM (t : K) : Matrix (Fin 3) (Fin 3) K := !![t, 0, 1; 1, 0, 0; 0, 1, 0]
 

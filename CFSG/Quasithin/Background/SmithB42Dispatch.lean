@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverFinal
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
 public import CFSG.Quasithin.Background.A3FactsA134
 import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -82,20 +84,9 @@ end B42FamilyType
 
 namespace B42Dispatch
 
-theorem statedClassicalModel_psl_three_two_of_psl_two_seven {S : Type} [Group S]
-    (h : StatedClassicalModel S .PSL 2 7 1) : StatedClassicalModel S .PSL 3 2 1 :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h
-
 section Ambient
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-theorem sqtkGroup_of_le {G L : Subgroup Ω} (hS : SQTKGroup ↥G) (hLG : L ≤ G) :
-    SQTKGroup ↥L := by
-  refine ⟨fun p hp hp2 => ?_,
-    (hS.2.subgroup (L.subgroupOf G)).of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLG).symm⟩
-  exact (CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (Subgroup.inclusion hLG)
-    (Subgroup.inclusion_injective hLG)).trans (hS.1 p hp hp2)
 
 theorem a23List_center_quotient
     {G L : Subgroup Ω} (hS : SQTKGroup ↥G) (hLG : L ≤ G) (hq : CFSG.IsQuasisimple ↥L) :
@@ -123,19 +114,10 @@ section Center
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem eq_bot_of_isPGroup_two_of_odd {H : Subgroup X} (h2 : IsPGroup 2 ↥H)
-    (hodd : Odd (Nat.card ↥H)) : H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-  rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · exact Subgroup.eq_bot_of_card_eq H (by rw [hk, pow_zero])
-  · rw [hk] at hodd
-    exact absurd ((Nat.even_pow' hk0.ne').2 even_two) (Nat.not_even_iff_odd.2 hodd)
-
 theorem center_eq_bot_of_a134 (hq : CFSG.IsQuasisimple X)
     (hodd : Odd (Nat.card (Subgroup.center X))) (h : A134TypesCentral X) :
     Subgroup.center X = ⊥ :=
-  eq_bot_of_isPGroup_two_of_odd (mult2Fact X hq h) hodd
+  eq_bot_of_two_group_odd (mult2Fact X hq h) hodd
 
 theorem center_eq_bot_of_linear_four_five
     (hS : SQTKGroup X) (hq : CFSG.IsQuasisimple X) (hodd : Odd (Nat.card (Subgroup.center X)))
@@ -207,7 +189,7 @@ theorem b42FamilyType_of_charTwoOrAlt
   have hl32 : StatedClassicalModel (X ⧸ Subgroup.center X) .PSL 3 2 1 → B42FamilyType X :=
     fun hm => .of_l32 ⟨center_eq_bot_of_a134 hq hodd (Or.inr <| Or.inr <| Or.inr
       ⟨7, 1, Nat.prime_seven, by norm_num, le_rfl, by norm_num,
-        A3Facts.statedPSL_two_seven_of_three_two hm⟩), hm⟩
+        Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two hm⟩), hm⟩
   rcases hD with ⟨n, h5, h8, ⟨e⟩⟩ | h251 | h271 | h232 | h331 | (⟨f, hf⟩ | hTits) |
     ⟨n, hn, hLn⟩
   · obtain rfl | rfl | rfl | rfl : n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
@@ -219,8 +201,8 @@ theorem b42FamilyType_of_charTwoOrAlt
     obtain ⟨e₅⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
       (Or.inr (by rw [hK, pow_one]))
     exact halt5 (e.trans e₅)
-  · exact hl32 (statedClassicalModel_psl_three_two_of_psl_two_seven h271)
-  · obtain ⟨e⟩ := Vol2Native.alternating_six_of_psl_two_nine h232
+  · exact hl32 (Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h271)
+  · obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine h232
     exact halt6 e
   · exact .of_u33 ⟨center_eq_bot_of_psu_three_three hS hq hodd h331, h331⟩
   · rcases hf with ⟨hf2, h⟩ | ⟨hf1, h⟩ | ⟨hf2, h⟩ | ⟨hf2, h⟩ | ⟨hf2, h⟩ | ⟨hf1, h⟩ |
@@ -269,13 +251,13 @@ theorem b42FamilyType_of_offender
   have hW : ∀ v : V, v * v = 1 := fun v => by
     rw [← pow_two]
     exact hV v
-  have hodd := Setup.Family.odd_card_center_of_irreducible hW (Bridge.TypeList.irr_of_isIrrSec hirr)
+  have hodd := Setup.Family.odd_card_center_of_irreducible hW (B42Ln.irr_of_isIrrSec hirr)
   have hoff : Nat.card V ≤ Nat.card A * Nat.card (fixV A) := by
     have h := hA.2.2.2 ⊥ bot_le
     rwa [B1.card_bot_mul_card_fixV] at h
   obtain ⟨hD, h7⟩ := Bridge.asB42DichotomyNat_proved V hW L hq hirr
     (a23List_center_quotient hSG hLG hq) A (hA.1.trans hGN) hA.2.1 hA.2.2.1 hoff
-  exact b42FamilyType_of_charTwoOrAlt (sqtkGroup_of_le hSG hLG) hq hodd hD h7
+  exact b42FamilyType_of_charTwoOrAlt (InternalSec.sqtkGroup_mono hSG hLG) hq hodd hD h7
 
 theorem asB42_of_families
     (hU3 : AsB42U3Even) (hSz : AsB42Sz) (hD4 : AsB42TrialityD4) (hF4 : AsB42ReeF4)

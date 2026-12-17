@@ -73,7 +73,7 @@ theorem linear4_involution_cases {F : Type} [Field F] [Finite F] {p f : ℕ} (hp
           · have hker : LinearMap.ker (toLin' ((-B' : GL (Fin 4) F).val) - 1) =
                 LinearMap.ker (toLin' B'.val + 1) := by
               ext v
-              simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+              simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
                 one_apply_eq_self, Units.val_neg, neg_mulVec]
               rw [← neg_add', neg_eq_zero]
             obtain ⟨ρ, hinj, hfix⟩ := exists_fixed_sl3_block_of_sq_gen (m := 1) le_rfl hK2 (-B')

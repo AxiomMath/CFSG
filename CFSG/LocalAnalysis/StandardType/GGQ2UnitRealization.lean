@@ -115,14 +115,6 @@ theorem UnitFrame.not_three_dvd_card_ker (fr : UnitFrame H E hEN K N ζ)
     (hC3 : ¬ 3 ∣ Nat.card ↥(Subgroup.centralizer (H : Set G))) : ¬ 3 ∣ Nat.card fr.π.ker :=
   fun h => not_three_dvd_card_center hC3 (h.trans (Subgroup.card_dvd_of_le fr.ker_le))
 
-private theorem ura_eq_one_of_pow_three {C : Subgroup G} (hC : ¬ 3 ∣ Nat.card ↥C) {c : G}
-    (hc : c ∈ C) (h3 : c ^ 3 = 1) : c = 1 := by
-  have hord3 : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hord : orderOf c ∣ Nat.card ↥C := Subgroup.orderOf_dvd_natCard C hc
-  rcases (Nat.dvd_prime Nat.prime_three).mp hord3 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ hord) hC
-
 theorem UnitCtx.mem_of_sum_eq_zero [Finite G] [Finite K] (ctx : UnitCtx H E hEN K N ζ)
     (hUF : UnitaryFieldData 2 1 K) (b : ↥E) {w : UnitRaw.W N}
     (hbw : (UnitRaw.oneLine N).mkQ w = ctx.fr.ι (Additive.ofMul b)) (hw : ∑ i, w i = 0) :

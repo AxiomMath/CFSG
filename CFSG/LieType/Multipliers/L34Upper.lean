@@ -4,6 +4,10 @@ public import CFSG.LieType.Multipliers.L34
 public import CFSG.LieType.Multipliers.L34UpperCheck
 import all CFSG.LieType.Multipliers.L34
 import all CFSG.LieType.Multipliers.L34Model
+import Certificates.Kernel.Multipliers.L34HRels
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -15,59 +19,6 @@ open scoped commutatorElement
 section Central
 
 variable {G E S : Type*} [Group G] [Group E] [Group S]
-
-private theorem eq_of_mem_commutator (q : E →* S) (hker : q.ker ≤ center E) (φ φ' : G →* E)
-    (h : q.comp φ = q.comp φ') {x : G} (hx : x ∈ commutator G) : φ x = φ' x := by
-  have hc : ∀ y, (φ y)⁻¹ * φ' y ∈ center E := fun y => hker <| by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, ← MonoidHom.comp_apply, h, MonoidHom.comp_apply,
-      inv_mul_cancel]
-  have hle : commutator G ≤ MonoidHom.eqLocus φ φ' := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    change φ ⁅a, b⁆ = φ' ⁅a, b⁆
-    rw [map_commutatorElement, map_commutatorElement]
-    have ha : φ' a = φ a * ((φ a)⁻¹ * φ' a) := by group
-    have hb : φ' b = φ b * ((φ b)⁻¹ * φ' b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hc a) (hc b)]
-  exact hle hx
-
-private theorem hom_ext_of_perfect [Group.IsPerfect G] (q : E →* S) (hker : q.ker ≤ center E)
-    {φ φ' : G →* E} (h : q.comp φ = q.comp φ') : φ = φ' :=
-  MonoidHom.ext fun _ => eq_of_mem_commutator q hker φ φ' h Group.IsPerfect.mem_commutator
-
-private theorem mem_center_of_map_mem_center [Group.IsPerfect E] (q : E →* S)
-    (hker : q.ker ≤ center E) {y : E} (hy : q y ∈ center S) : y ∈ center E := by
-  have h : q.comp (MulAut.conj y).toMonoidHom = q.comp (MonoidHom.id E) := by
-    ext z
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-      map_inv, MonoidHom.id_apply]
-    rw [← mem_center_iff.mp hy (q z), mul_inv_cancel_right]
-  rw [mem_center_iff]
-  intro z
-  have hz : y * z * y⁻¹ = z := by
-    simpa using eq_of_mem_commutator q hker _ _ h (x := z) Group.IsPerfect.mem_commutator
-  calc z * y = y * z * y⁻¹ * y := by rw [hz]
-    _ = y * z := by group
-
-private theorem surjective_of_comp [Group.IsPerfect E] (q : E →* S) (hker : q.ker ≤ center E)
-    (φ : G →* E) (hφ : Function.Surjective (q.comp φ)) : Function.Surjective φ := by
-  have hc : ∀ y, ∃ c, (φ c)⁻¹ * y ∈ center E := fun y => by
-    obtain ⟨c, hc⟩ := hφ (q y)
-    refine ⟨c, hker ?_⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, ← MonoidHom.comp_apply, hc, inv_mul_cancel]
-  have hle : commutator E ≤ φ.range := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    obtain ⟨c, hca⟩ := hc a
-    obtain ⟨d, hdb⟩ := hc b
-    have h : ⁅a, b⁆ = φ ⁅c, d⁆ := by
-      rw [map_commutatorElement]
-      calc ⁅a, b⁆ = ⁅φ c * ((φ c)⁻¹ * a), φ d * ((φ d)⁻¹ * b)⁆ := by
-            rw [mul_inv_cancel_left, mul_inv_cancel_left]
-        _ = ⁅φ c, φ d⁆ := CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hca hdb
-    rw [h]
-    exact ⟨_, rfl⟩
-  exact fun y => MonoidHom.mem_range.mp (hle Group.IsPerfect.mem_commutator)
 
 private theorem exists_mulEquiv_of_ker_eq {E' : Type*} [Group E'] (f : G →* E) (f' : G →* E')
     (hf : Function.Surjective f) (hf' : Function.Surjective f') (h : f.ker = f'.ker) :
@@ -87,27 +38,6 @@ section OrderTwo
 
 variable {E : Type*} [Group E] {K : Subgroup E}
 
-private theorem sq_eq_one_of_card_two (hK : Nat.card K = 2) {y : E} (hy : y ∈ K) : y ^ 2 = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have h := pow_card_eq_one' (G := K) (x := ⟨y, hy⟩)
-  rw [hK] at h
-  exact congrArg Subtype.val h
-
-private theorem eq_of_card_two (hK : Nat.card K = 2) {y y' : E} (hy : y ∈ K) (hy' : y' ∈ K)
-    (h1 : y ≠ 1) (h1' : y' ≠ 1) : y = y' := by
-  obtain ⟨a, b, -, hset⟩ := Nat.card_eq_two_iff.mp hK
-  have hmem : ∀ z : K, z = a ∨ z = b := fun z => by
-    have hz := Set.mem_univ z
-    rw [← hset] at hz
-    simpa using hz
-  have hval : ∀ {z z' : K}, z = z' → (z : E) = z' := fun h => congrArg Subtype.val h
-  rcases hmem 1 with h | h <;> rcases hmem ⟨y, hy⟩ with hya | hya <;>
-    rcases hmem ⟨y', hy'⟩ with hyb | hyb
-  all_goals first
-    | exact hval (hya.trans hyb.symm)
-    | exact absurd (hval (hya.trans h.symm)) h1
-    | exact absurd (hval (hyb.trans h.symm)) h1'
-
 private theorem eq_iff_of_card_two (hK : Nat.card K = 2) {y y' : E} (hy : y ∈ K)
     (hy' : y' ∈ K) : y = y' ↔ (y = 1 ↔ y' = 1) := by
   refine ⟨fun h => h ▸ Iff.rfl, fun h => ?_⟩
@@ -117,7 +47,7 @@ private theorem eq_iff_of_card_two (hK : Nat.card K = 2) {y y' : E} (hy : y ∈ 
 
 private theorem pow_eq_one_iff_of_card_two (hK : Nat.card K = 2) {y : E} (hy : y ∈ K) (i : ℕ) :
     y ^ i = 1 ↔ (i % 2 = 0 ∨ y = 1) := by
-  rw [pow_eq_pow_mod i (sq_eq_one_of_card_two hK hy)]
+  rw [pow_eq_pow_mod i (sq_eq_one_of_mem_card_two hK hy)]
   rcases Nat.mod_two_eq_zero_or_one i with h | h <;> simp [h]
 
 private theorem pow_mul_pow_eq_one_iff (hK : Nat.card K = 2) {u v : E} (hu : u ∈ K) (hv : v ∈ K)
@@ -125,7 +55,7 @@ private theorem pow_mul_pow_eq_one_iff (hK : Nat.card K = 2) {u v : E} (hu : u �
     u ^ i * v ^ j = 1 ↔ ((i % 2 = 0 ∨ u = 1) ↔ (j % 2 = 0 ∨ v = 1)) := by
   have hv2 : (v ^ j)⁻¹ = v ^ j := by
     rw [inv_eq_iff_mul_eq_one, ← sq]
-    exact sq_eq_one_of_card_two hK (pow_mem hv j)
+    exact sq_eq_one_of_mem_card_two hK (pow_mem hv j)
   rw [mul_eq_one_iff_eq_inv, hv2, eq_iff_of_card_two hK (pow_mem hu i) (pow_mem hv j),
     pow_eq_one_iff_of_card_two hK hu, pow_eq_one_iff_of_card_two hK hv]
 
@@ -184,7 +114,7 @@ end Conj
 
 theorem extraWs_eq_one :
     ∀ u ∈ extraWs, PresentedGroup.mk (wordSet hopfWs) (FreeGroup.mk u) = 1 :=
-  relations_check
+  CertificateChecks.KernelL34H.relations
 
 theorem lift_genSL_commWords (i : Fin 2) :
     FreeGroup.lift genSL (FreeGroup.mk (commWords (coverPairs i))) = genSL i := by
@@ -784,7 +714,7 @@ private theorem not_exists_mulEquiv_d
       coverLiftOf hπ hC (zHat zTwo) := by
     rw [← map_mul, ← map_inv, ← deltaHat_zTwo, hl _ zTwo_mem]
   have hu1 : coverLiftOf hπ hC (zHat zOne) = 1 := by
-    rw [e1, ← sq, sq_eq_one_of_card_two h2 hu, inv_one] at e2
+    rw [e1, ← sq, sq_eq_one_of_mem_card_two h2 hu, inv_one] at e2
     exact e2.symm
   exact not_both_one hπ hC h2 ⟨hu1, by rw [e1, hu1]⟩
 

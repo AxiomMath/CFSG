@@ -33,20 +33,6 @@ private theorem seven_dvd_card_centralizer {H : Type} [Group H] {S : Subgroup H}
     norm_num
   exact dvd_trans (by rw [h5040]; norm_num) (Subgroup.card_dvd_of_le hSle)
 
-private theorem card_of_isShapeTwoTwoTimesTwoFourA5_aux {X : Type*} [Group X]
-    (h : IsShapeTwoTwoTimesTwoFourA5 X) : Nat.card X = 3840 := by
-  obtain ⟨Y, _, ⟨N, hN, ⟨e⟩, ⟨f⟩⟩, ⟨g⟩⟩ := h
-  have hA5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num [Nat.factorial]
-  have hN16 : Nat.card ↥N = 16 := by
-    rw [Nat.card_congr e.toEquiv, card_Elem2_eq]
-    norm_num
-  have hY : Nat.card Y = 960 := by
-    rw [← Subgroup.card_mul_index N, hN16, Subgroup.index_eq_card, Nat.card_congr f.toEquiv, hA5]
-  rw [Nat.card_congr g.toEquiv, Nat.card_prod, hY, card_Elem2_eq]
-  norm_num
-
 theorem mem_zpowers_of_centralizes_sym7 {H : Type} [Group H] {a z b z₁ : H}
     (hT : TwoHSFacts H a z b z₁) {S : Subgroup H} (hS : IsShapeSym 7 ↥S) {y : H}
     (hy : ∀ s ∈ S, y * s = s * y) : y ∈ Subgroup.zpowers a := by
@@ -99,7 +85,7 @@ theorem mem_zpowers_of_centralizes_sym7 {H : Type} [Group H] {a z b z₁ : H}
       change IsConj z₁ y at hi
       have h7 := h7dvd
       rw [← card_centralizer_eq_of_isConj_aux hi,
-        card_of_isShapeTwoTwoTimesTwoFourA5_aux hT.cent_z₁] at h7
+        Section3.card_of_isShapeTwoTwoTimesTwoFourA5 hT.cent_z₁] at h7
       exact absurd h7 (by norm_num)
 
 variable {G : Type} [Group G] {a z : G}

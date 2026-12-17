@@ -64,7 +64,7 @@ theorem ttau_not_mem_union (hc : Ctx4 t L S x₁ x₂ lam rho tau) :
     exact hc.tau_not_mem (hf' ▸ Subgroup.mem_sup_right (hVL hf))
   · have h2 : tau * f = tau * t := by rw [hcomm]; exact h1
     have hf' : f = t := mul_left_cancel h2
-    exact S4A.t_not_mem_L hc.hyp (hf' ▸ hVL hf)
+    exact p12a_hyp_t_not_mem_L hc.hyp (hf' ▸ hVL hf)
 
 theorem false_of_tM_all (hc : Ctx10 t L S x₁ x₂ lam rho tau)
     (h : conjIn (ctxM t tau x₁ x₂) t =
@@ -94,7 +94,7 @@ theorem ctx11_exists (h411 : Lemma4_11Stmt) (h411c : Ctx11OfTMStmt) (hI : Sec4In
     ∃ tau' : G, Ctx11 t L S x₁ x₂ lam rho tau' := by
   have hne : (conjIn (ctxM t tau x₁ x₂) t).ncard ≠ 4 := h411 hG hB hc
   obtain ⟨h4, -, -⟩ := S4A.ncard_tF_cases hc.toCtx hc.l44.1
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq hc.hyp
   rcases hc.l49.2 with h | h | h | h
   · exact absurd (by rw [h]; exact h4) hne
   · refine ⟨t * tau, h411c (ctx10_of_ctx4 hI hG (S4A.ctx4_swap hc.toCtx4)) ?_⟩

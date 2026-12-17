@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Red
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,24 +17,6 @@ open scoped commutatorElement
 section Lift
 
 variable {Q : Type} [Group Q]
-
-theorem commutator_mul_central_p67 {a b wa wb : Q} (hwa : wa ∈ Subgroup.center Q)
-    (hwb : wb ∈ Subgroup.center Q) : ⁅a * wa, b * wb⁆ = ⁅a, b⁆ := by
-  have h1 := Subgroup.mem_center_iff.mp hwa
-  have h2 := Subgroup.mem_center_iff.mp hwb
-  simp only [commutatorElement_def, mul_inv_rev]
-  have e1 : a * wa * (b * wb) * (wa⁻¹ * a⁻¹) * (wb⁻¹ * b⁻¹) =
-      a * (wa * b) * wb * wa⁻¹ * a⁻¹ * wb⁻¹ * b⁻¹ := by group
-  rw [e1, ← h1 b]
-  have e2 : a * (b * wa) * wb * wa⁻¹ * a⁻¹ * wb⁻¹ * b⁻¹ =
-      a * b * (wa * wb * wa⁻¹) * a⁻¹ * wb⁻¹ * b⁻¹ := by group
-  rw [e2]
-  have h3 : wa * wb * wa⁻¹ = wb := by
-    rw [h2 wa]; group
-  rw [h3]
-  have e3 : a * b * wb * a⁻¹ * wb⁻¹ * b⁻¹ = a * b * (wb * a⁻¹) * wb⁻¹ * b⁻¹ := by group
-  rw [e3, ← h2 a⁻¹]
-  group
 
 theorem mem_fixSub_onCenterQuotient {α : MulAut Q} {a : Q} :
     QuotientGroup.mk' (Subgroup.center Q) a ∈ fixSub (onCenterQuotient α) ↔
@@ -55,7 +39,7 @@ theorem commutator_fixSub_le_map (α : MulAut Q) :
   have hαb : α b = b * (b⁻¹ * α b) := by group
   have : α ⁅a, b⁆ = ⁅α a, α b⁆ := by simp [commutatorElement_def]
   rw [this, hαa, hαb]
-  exact commutator_mul_central_p67 ha hb
+  exact sd_commutator_mul_central ha hb
 
 theorem fixSub_onCenterQuotient_le_map [Finite Q] (α : MulAut Q) {r : ℕ} (hr : r.Prime)
     (hαr : α ^ r = 1) (hcop : ¬ r ∣ Nat.card (Subgroup.center Q)) :
@@ -318,7 +302,7 @@ theorem false_of_inn_normalizes {Y : Type} [Group Y] (hY : IsSimpleGroup Y)
       apply hab₀
       have ha : a₀ ∈ Subgroup.center Y := h ▸ Subgroup.mem_top a₀
       exact (Subgroup.mem_center_iff.mp ha b₀).symm
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   let D : Subgroup Y := Z.comap (MulAut.conj : Y →* MulAut Y)
   have hDn : D.Normal := by
     refine ⟨fun d hd g => ?_⟩

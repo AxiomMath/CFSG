@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Co2Schreier.Kernel
 public import CFSG.Sporadic.Co2Schreier.QAut
 public import CFSG.Sporadic.Co2Schreier.SylowNode
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -52,8 +53,8 @@ theorem comm_of_fix_C (β : MulAut co2P) {g x : co2P} (hg : β g = g) (hx : g * 
 theorem factorization_card_co2P :
     (Nat.card co2P).factorization 2 = 18 := by
   rw [card_co2P, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
 
@@ -155,22 +156,10 @@ theorem range_conj_co2P :
     obtain ⟨g, hg⟩ := CTUC_Co2_full_automorphisms_inner α
     exact ⟨g, hg.symm⟩
 
-theorem forall_inner_of_mulEquiv {K H : Type*} [Group K] [Group H] (e : K ≃* H)
-    (h : ∀ α : MulAut H, ∃ g : H, α = MulAut.conj g) :
-    ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g := by
-  intro α
-  obtain ⟨g, hg⟩ := h ((e.symm.trans α).trans e)
-  refine ⟨e.symm g, MulEquiv.ext fun x => ?_⟩
-  have h1 := congrArg (fun β : MulAut H => β (e x)) hg
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem CTUC_Co2_full_automorphisms_inner_model
     (K : Type*) [Group K]
     (e : K ≃* CFSG.Blueprint.NativeSporadic.Co2) :
     ∀ α : MulAut K, ∃ g : K, α = MulAut.conj g :=
-  forall_inner_of_mulEquiv (e.trans co2PermEquiv) CTUC_Co2_full_automorphisms_inner
+  allInner_of_mulEquiv (e.trans co2PermEquiv) CTUC_Co2_full_automorphisms_inner
 
 end CFSG.Sporadic.Co2Schreier

@@ -62,9 +62,9 @@ theorem sylowNonabelian_of_dihedral {G : Type} [Group G] [Finite G] {u v : G} (h
     intro y hy
     rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
     exact ⟨y, hS' hy, rfl⟩
-  have hu_mem : u ∈ zpowers (u * v) ⊔ zpowers u := mem_sup_right (mem_zpowers u)
+  have hu_mem : u ∈ zpowers (u * v) ⊔ zpowers u := Subgroup.mem_sup_right (mem_zpowers u)
   have hv_mem : v ∈ zpowers (u * v) ⊔ zpowers u := by
-    have h1 : u * v ∈ zpowers (u * v) ⊔ zpowers u := mem_sup_left (mem_zpowers _)
+    have h1 : u * v ∈ zpowers (u * v) ⊔ zpowers u := Subgroup.mem_sup_left (mem_zpowers _)
     have := mul_mem (inv_mem hu_mem) h1
     simpa using this
   refine ⟨g * u * g⁻¹, hmem u hu_mem, g * v * g⁻¹, hmem v hv_mem, fun h => hne ?_⟩

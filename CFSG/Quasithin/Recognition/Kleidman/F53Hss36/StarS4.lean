@@ -67,8 +67,8 @@ include C
 
 theorem oTwoRes_sup_Qv_eq {δ l : Geo H M} (hδ : vtype δ = false) (hl : l ∈ nbrs δ) :
     oTwoRes (stab δ) ⊔ Qv l = stab δ := by
-  have hvl := vtype_true_of_mem_nbrs_false hl hδ
-  have hδl : δ ∈ nbrs l := mem_nbrs_comm hl
+  have hvl := Stellmacher.tabE_vtype_of_adj_false hl hδ
+  have hδl : δ ∈ nbrs l := S42B1.nbrs_symm hl
   have hLs : oTwoRes (stab δ) ≤ stab δ := oTwoRes_le _
   have hQls : Qv l ≤ stab l ⊓ stab δ := Qv_le_inf C.hA hδl
   have hQl_stδ : Qv l ≤ stab δ := fun x hx => (hQls hx).2
@@ -100,8 +100,8 @@ theorem inter_le_of_perfect {δ l : Geo H M} (hδ : vtype δ = false) (hl : l �
   classical
   by_contra hcon
   obtain ⟨t, ⟨htL, htQ⟩, htl⟩ := Set.not_subset.mp hcon
-  have hvl := vtype_true_of_mem_nbrs_false hl hδ
-  have hδl : δ ∈ nbrs l := mem_nbrs_comm hl
+  have hvl := Stellmacher.tabE_vtype_of_adj_false hl hδ
+  have hδl : δ ∈ nbrs l := S42B1.nbrs_symm hl
   have hLs : oTwoRes (stab δ) ≤ stab δ := oTwoRes_le _
   have hLn : stab δ ≤ Subgroup.normalizer ((oTwoRes (stab δ) : Subgroup G) : Set G) :=
     le_normalizer_oTwoRes _
@@ -112,7 +112,7 @@ theorem inter_le_of_perfect {δ l : Geo H M} (hδ : vtype δ = false) (hl : l �
   have hU := C.oTwoRes_sup_Qv_eq hδ hl
   have hdec : ∀ g ∈ stab δ, ∃ a ∈ oTwoRes (stab δ), ∃ b ∈ Qv l, g = a * b := by
     intro g hg
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_le_normalizer (N := oTwoRes (stab δ)) (K := Qv l)
+    obtain ⟨a, ha, b, hb, hab⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := oTwoRes (stab δ)) (B := Qv l)
       (fun x hx => hLn (hQl_stδ hx)) (hU ▸ hg)
     exact ⟨a, ha, b, hb, hab⟩
   have h1 := relIndex_eq_of_mul_eq hLs hQl_stδ hLn hdec
@@ -189,7 +189,7 @@ theorem inter_le_of_perfect {δ l : Geo H M} (hδ : vtype δ = false) (hl : l �
       have h1 := hnorm _ ((stab δ).inv_mem hxs) _ ((Qv δ ⊓ Qv l).inv_mem htt)
       have e : ((t' * t' * x)⁻¹ * x : ↥L) = x⁻¹ * (t' * t')⁻¹ * x := by group
       rw [e]
-      simpa [mul_assoc, ht'] using h1.2
+      simpa [mul_assoc, Subgroup.coe_inv, Subgroup.coe_mul, mul_inv_rev] using h1.2
   have hfp : Fintype.card (Function.fixedPoints (σ0 t')) = 0 := by
     rw [Fintype.card_eq_zero_iff]
     exact ⟨fun ⟨q, hq⟩ => hfix q hq⟩

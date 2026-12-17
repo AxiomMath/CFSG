@@ -127,7 +127,7 @@ theorem ctx_tau_exists (h : Ctx0 t L S x₁ x₂ lam rho) (hi : CtxIdxFacts t L 
       map_closure_yzl' L.subtype x₁' x₂' lam'
     have h1 := congrArg (Subgroup.map L.subtype) (hα.wreathGrp_inf_autFixed h.hyp.lieModel hw')
     rw [Subgroup.map_inf _ _ _ hf, hTmap, hfix, hm, ← inf_assoc,
-      inf_eq_left.mpr (wreathGrp_le_L_ctx0 h)] at h1
+      inf_eq_left.mpr (pt_wreath_le_L h)] at h1
     exact h1
   have hdih : Nonempty (↥(closure ({x₁ ^ 2, (x₁ * x₂) ^ 2, lam} : Set G)) ≃*
       DihedralGroup 4) := by

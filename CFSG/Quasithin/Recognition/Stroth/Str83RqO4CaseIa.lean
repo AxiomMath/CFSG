@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4SzSub
 import CFSG.Quasithin.Recognition.Stroth.Str83RqTorus
 import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Tools
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -118,7 +119,7 @@ theorem caseI_S_le {a f : ℕ} (hfr : Frame L1 L2 S a f)
     have hτX : τ ∈ (t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2) := by
       refine Subgroup.mem_inf.mpr ⟨?_, hτ⟩
       rw [hτy]
-      exact mul_mem (mem_sup_right (inv_mem hq)) (mem_sup_left hy)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hq)) (Subgroup.mem_sup_left hy)
     rw [hyqτ]
     exact mul_mem hq (hQ2le (hX hτX))
   have hKI : S ⊓ L2 ≤ ((t.Zv (-1) ⊔ t.Qv 1) ⊓ (S ⊓ L2)) ⊔ pCoreOf 2 L2 :=
@@ -198,14 +199,14 @@ theorem caseI_trichotomy {a f : ℕ} (hfr : Frame L1 L2 S a f)
     exact A4.mem_normalizer_inf (Subgroup.le_normalizer hg)
       ((t.Qv_one_le_normalizer_Qv hfr).2 hg)
   have hQ1X : t.Qv 1 ≤ normalizer ((t.Am ⊔ t.Qv 0 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hQ1Am (t.Qv_one_le_normalizer_Qv hfr).1
+    A1a.le_normalizer_sup hQ1Am (t.Qv_one_le_normalizer_Qv hfr).1
   have hQ0X : t.Qv 0 ≤ normalizer ((t.Am ⊔ t.Qv 0 : Subgroup G) : Set G) :=
     (le_sup_right : t.Qv 0 ≤ t.Am ⊔ t.Qv 0).trans Subgroup.le_normalizer
   have hKAm : t.K ≤ normalizer (t.Am : Set G) := by
     intro g hg
     exact A4.mem_normalizer_inf (t.K_le_normalizer_Qv 1 hg) (t.K_le_normalizer_Qv 2 hg)
   have hKX : t.K ≤ normalizer ((t.Am ⊔ t.Qv 0 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hKAm (t.K_le_normalizer_Qv 0)
+    A1a.le_normalizer_sup hKAm (t.K_le_normalizer_Qv 0)
   have htri := t.trichotomy_Qv_zero hfr (X := t.Am ⊔ t.Qv 0) (sup_le hAmS hQ0S)
     (hSQ.trans (sup_le hQ1X hQ0X)) hKX
   rcases htri with h | ⟨h1, h2⟩ | h

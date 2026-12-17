@@ -6,6 +6,7 @@ import CFSG.Holt.H78.Sec4CCL
 import CFSG.Holt.H78.Sec4Known
 import CFSG.Holt.H78.Sec4Box
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -119,22 +120,6 @@ theorem exists_coord_of_surjective [Fintype ι] {N : Type*} [Group N] [IsSimpleG
 
 end PiQuotient
 
-theorem closure_orderOf_eq_two_eq_top {M : Type*} [Group M] [IsSimpleGroup M] {x : M}
-    (hx : orderOf x = 2) : Subgroup.closure {y : M | orderOf y = 2} = ⊤ := by
-  have hconj : Group.conjugatesOfSet {y : M | orderOf y = 2} ⊆ {y : M | orderOf y = 2} := by
-    intro z hz
-    obtain ⟨a, ha, c, hc⟩ := Group.mem_conjugatesOfSet_iff.mp hz
-    exact (SemiconjBy.orderOf_eq _ hc).symm.trans ha
-  have hle : Subgroup.normalClosure {y : M | orderOf y = 2} ≤
-      Subgroup.closure {y : M | orderOf y = 2} := Subgroup.closure_mono hconj
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-      (Subgroup.normalClosure {y : M | orderOf y = 2}) with h | h
-  · have hx1 : x ∈ (⊥ : Subgroup M) := h ▸ Subgroup.subset_normalClosure hx
-    rw [Subgroup.mem_bot] at hx1
-    rw [hx1, orderOf_one] at hx
-    exact absurd hx (by norm_num)
-  · exact eq_top_iff.mpr (h ▸ hle)
-
 theorem exists_mem_pairProducts_apply_eq {Δ : Type*} [Finite Δ] {N : Subgroup (Perm Δ)}
     {a b c c' : Δ} (hc : c ∈ holtDelta N Δ a b) (hc' : c' ∈ holtDelta N Δ a b) :
     ∃ e ∈ pairProducts N a b, e c = c' := by
@@ -214,7 +199,7 @@ theorem exists_coord_kill {a b : X} (hne : (longInvSwap K X a b).Nonempty)
   have hφsurj : Function.Surjective φ := by
     intro n
     have hn : n ∈ Subgroup.closure {y : N | orderOf y = 2} := by
-      rw [closure_orderOf_eq_two_eq_top hn₀]
+      rw [CFSG.closure_orderOf_eq_two_eq_top hn₀]
       exact Subgroup.mem_top n
     have hle : Subgroup.closure {y : N | orderOf y = 2} ≤ φ.range := by
       rw [Subgroup.closure_le]
@@ -531,18 +516,6 @@ theorem exists_mem_centralizer_fix_rho_eq (hS : Sec4Setting G Ω) {α β : Ω} (
   exact (hcℓ δ ⟨δ, hδℓ, rfl⟩).trans (hc₀u δ).symm
 
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
-theorem coe_mul_pow_smul_centralizerImageElt {V : Subgroup G} {c c' : G}
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) (hc' : c' ∈ Subgroup.centralizer (V : Set G))
-    (m : ℕ) (ω : fixSet Ω V) :
-    (((centralizerImageElt (Ω := Ω) hc' * centralizerImageElt (Ω := Ω) hc) ^ m • ω :
-      fixSet Ω V) : Ω) = (c' * c) ^ m • (ω : Ω) := by
-  induction m generalizing ω with
-  | zero => rw [pow_zero, pow_zero, one_smul, one_smul]
-  | succ m ih =>
-    rw [pow_succ, pow_succ, mul_smul, mul_smul, ih, mul_smul, mul_smul]
-    rfl
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
 theorem coe_mul_pow_smul_twoPointElt {α β : Ω} {c c' : G}
     (hc : c ∈ stabilizer G ({α, β} : Set Ω)) (hc' : c' ∈ stabilizer G ({α, β} : Set Ω))
     (m : ℕ) (δ : holtDelta G Ω α β) :
@@ -617,7 +590,7 @@ theorem coord_eq_of_mem_orbit (hS : Sec4Setting G Ω) {α β : Ω} (hαβ : α �
   obtain ⟨m, hm, hmB⟩ := exists_odd_pow_smul_eq_of_mem_longInvAt
     (hS.star_centralizerImage hU h3) hcF hc'F
   have hfix : (c' * c) ^ m • (p' : Ω) = p' := by
-    rw [← coe_mul_pow_smul_centralizerImageElt hcU hc'U m p', hmB p' horb]
+    rw [← CaseAD.coe_mul_pow_smul hcU hc'U m p', hmB p' horb]
   have hcX := closure_longInvSwap_le_stabilizer_pair α β (Subgroup.subset_closure hc)
   have hc'X := closure_longInvSwap_le_stabilizer_pair α β (Subgroup.subset_closure hc')
   have hcH := twoPointElt_mem_jHull hS.star (Subgroup.subset_closure hc)

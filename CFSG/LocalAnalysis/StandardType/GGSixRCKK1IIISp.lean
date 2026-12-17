@@ -27,7 +27,7 @@ theorem rckRowK1_III_sp
       RCKK1Data rb Vb ∧ RCKPosShort Jb rb Vb := by
   obtain ⟨m, φ, hm, hsurj, hker⟩ := rckK1IIISp_model hcov hodd hmark
   have hZ : Subgroup.center ↥(StatedSp m (GaloisField 2 1)) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (by omega)
   let ψ : ↥(StatedSp m (GaloisField 2 1)) →* Jb := φ
   have hψsurj : Function.Surjective ψ := hsurj
   have hψker : ψ.ker ≤ Subgroup.center ↥(StatedSp m (GaloisField 2 1)) := hker

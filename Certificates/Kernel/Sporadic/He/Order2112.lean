@@ -7,10 +7,10 @@ public import Certificates.Kernel.Sporadic.He.RelB2112
 public import Certificates.Kernel.Sporadic.He.RelC2112
 public import Certificates.Kernel.Sporadic.He.RelD2112
 public import CFSG.Sporadic.Bridge.HeSurj
-public import Certificates.Certificate9118
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.He.Bridge
 
 public section
 
@@ -36,6 +36,7 @@ theorem rep_g (k : Nat) (hk : k < 9) : Rep 8330 (unpack 8330 14 (HeC.S k)) (g k)
     Rep 8330 (unpack 8330 14 (HeC.SI k)) (g k)⁻¹ :=
   rep_permOfArr (invEqK_sound (allN_spec perm k hk)).2
 
+set_option shiftLeft.threshold 131072 in
 theorem relators : ∀ v ∈ Sporadic.hePresentation.relatorLetters, wordProd (img2 (g 0) (g 1)) v = 1 := by
   rw [CFSG.KD.OrdHe.rels_eq]
   have hi : ∀ i, img2 (g 0) (g 1) i = g (if i = 0 then 0 else 1) := by
@@ -83,13 +84,13 @@ theorem card_le :
     Nat.card (Subgroup.closure (Set.range fun j : Fin 2 =>
       permOfArr 8330 heStrongArrs[j.val]!)) ≤ (rawOrbitSizes 8330 heStrongArrs heBase.toArray).prod := by
   have e : SporadicName.He.presentation = Sporadic.hePresentation := rfl
-  have hfin : Finite SporadicName.He.presentation.Group := Certificates.certificate9118.1
+  have hfin : Finite SporadicName.He.presentation.Group := KernelHe.he.1
   have hcard : Nat.card SporadicName.He.presentation.Group ≤ 4030387200 :=
-    Certificates.certificate9118.2
+    KernelHe.he.2
   rw [e] at hfin hcard
   rw [range_two (fun j => permOfArr 8330 heStrongArrs[j]!), strong_eq 0 (by norm_num),
     strong_eq 1 (by norm_num), orbits]
-  exact (card_closure_le Sporadic.hePresentation CFSG.Sporadic.Bridge.He.generatorCount_eq relators).trans
+  exact (card_closure_le Sporadic.hePresentation TauCeti.Sporadic.hePresentation_generatorCount relators).trans
     (hcard.trans (by norm_num))
 
 theorem facts :

@@ -33,7 +33,7 @@ theorem z4j_sylow_of_fusion {P D : Subgroup G} {s : G} (hP : IsPGroup 2 P) (hsP 
       exact Subgroup.mem_subgroupOf.1 this
     have hnil : Group.IsNilpotent Sy := Sy.isPGroup.isNilpotent
     have hnc := Group.normalizerCondition_of_isNilpotent (G := Sy)
-    obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+    obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
     have hyN' : (y : G) ∈ normalizer (P : Set G) := by
       rw [Subgroup.mem_set_normalizer_iff]
       intro w

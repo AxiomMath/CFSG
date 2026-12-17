@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddMu9F
 public import CFSG.ClassicalInvolution.Q3.TL4OddBadW
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26X
 public import CFSG.ClassicalInvolution.Q3.Q3T7K00
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -34,20 +35,6 @@ theorem TypeRFam.subfam {Φ Λ : Set (Subgroup X)} (h : TypeRFam r Φ) (hsub : �
   quat := fun L hL => h.quat L (hsub hL)
   tight := fun L hL => h.tight L (hsub hL)
   noTwins := fun L hL L' hL' => h.noTwins L (hsub hL) L' ⟨hsub hL'.1, hL'.2⟩
-
-theorem mem_USet_restrictFamily_of_sylow {Φ : Set (Subgroup X)} {H J T U : Subgroup X}
-    (hJ : J ∈ Φ) (hJH : J ≤ H) (hT : IsSylow2In T J) (hUT : U ≤ T) (hcyc : IsCyclic ↥U)
-    (hidx : U.relIndex T = 2) : U.subgroupOf H ∈ USet (restrictFamily Φ H) := by
-  have hTH : T ≤ H := hT.1.trans hJH
-  have hUH : U ≤ H := hUT.trans hTH
-  have hrel : (U.subgroupOf H).relIndex (T.subgroupOf H) = 2 := by
-    have h2 := Subgroup.relIndex_map_map_of_injective (U.subgroupOf H) (T.subgroupOf H)
-      H.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le hUH, Subgroup.map_subgroupOf_eq_of_le hTH] at h2
-    rw [← h2]
-    exact hidx
-  exact ⟨T.subgroupOf H, mem_RSet_restrict hJ hJH hT, Subgroup.subgroupOf_mono H hUT,
-    (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hUH)).mpr hcyc, hrel⟩
 
 end Fam
 
@@ -168,7 +155,7 @@ theorem omegaNbr_link_of_secFam (hL : TightLargeHypR r n Y R S t) {J K'' : Subgr
         ((secImg (CoreAssembly.conjClass (tightCore R)) t J).subgroupOf (linkGrp R t)) := by
   have hΦ := (TightLargeHypR.typeRFam hL).secFam (x := t)
   obtain ⟨-, hne, T, hT, hTK, hTN⟩ := h
-  have hTs := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp
+  have hTs := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp
     (secImg_mem (xMem_of_mem_omegaNbr_core hL hK)) hT hTK
   refine ⟨subgroupOf_mem_linkRestrict hK, subgroupOf_linkGrp_ne hJ hK hne,
     T.subgroupOf (linkGrp R t),
@@ -196,7 +183,7 @@ theorem omegaStarNbr_link_of_secFam (hL : TightLargeHypR r n Y R S t) {J K'' : S
   rw [hMK] at hTM
   refine ⟨subgroupOf_mem_linkRestrict hK, subgroupOf_linkGrp_ne hJ hK hne,
     U.subgroupOf (linkGrp R t),
-    mem_USet_restrictFamily_of_sylow ⟨K'', hK, rfl⟩ (le_linkGrp hK) hTM hUT hcyc hidx,
+    AscAET.mem_USet_restrict_of_sylow ⟨K'', hK, rfl⟩ (le_linkGrp hK) hTM hUT hcyc hidx,
     Subgroup.subgroupOf_mono _ hUK, ?_⟩
   intro y hy
   exact (mem_normalizer_subgroupOf_iff (le_linkGrp hJ)).mp (hUN (Subgroup.mem_subgroupOf.mp hy))
@@ -340,7 +327,7 @@ theorem tightStar289OrbR_of (hO : SecIdStarOrbId3) : TightStar289OrbR 3 n := by
       Nat.card ↥(Subgroup.closure ({t, u, w} : Set Y)) :=
     (Nat.card_congr (Subgroup.equivMapOfInjective (Subgroup.closure ({t, u, w} : Set Y))
       (MulAut.conj (g₀ : Y)).toMonoidHom (MulAut.conj (g₀ : Y)).injective).toEquiv).symm
-  obtain ⟨ν, hνO, hνB⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hBN
+  obtain ⟨ν, hνO, hνB⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hBN
     (oddCoreOf_odd_natCard _) hBO hB2 (isPGroup_conjSub _ hB2) hcard hle
   have hνLy : ν ∈ layerY (CoreAssembly.conjClass (tightCore R)) t :=
     Subgroup.map_subtype_le _ hνO
@@ -394,3 +381,28 @@ theorem alphaOf_eq_bot_of_star289_secId (hN : SecIdStarNbrId3) (hO : SecIdStarOr
 end Cit3
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.S289
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.natCard_linkGrp_lt_of_large {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y}
+    {S : Sylow 2 R} {t : Y} (hL : TightLargeHypR r n Y R S t) :
+    Nat.card ↥(linkGrp R t) < n := by
+  have hz := hL.datum.isUniqueInvolution_core
+  have hx : ∃ g : Y, g * t ≠ t * g := by
+    by_contra hcon
+    have htc : t ∈ Subgroup.center Y :=
+      Subgroup.mem_center_iff.mpr fun g => by
+        by_contra h
+        exact hcon ⟨g, h⟩
+    rw [hL.center, Subgroup.mem_bot] at htc
+    exact hz.ne_one htc
+  exact (Subgroup.card_le_card_group _).trans_lt
+    ((natCard_secQuot_lt (Ω := CoreAssembly.conjClass (tightCore R)) hx).trans_eq hL.card)
+
+end CFSG.ClassicalInvolution.Q3.TL4.S289

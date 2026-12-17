@@ -49,7 +49,7 @@ theorem local_point_outside_class_centralizing_normal_sylow
     dsimp only [U, S]
     rw [hallSylowSubgroupOfNormal_coe, Subgroup.comap_subtype,
       Subgroup.subgroupOf_map_subtype]
-  obtain ⟨g, hg⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr h.proper)
+  obtain ⟨g, hg⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr h.proper)
   have hgH : g ∉ H := hg.2
   have hgNM : g ∈ Subgroup.normalizer (U : Set G) ⊔ M := by
     rw [S.normalizer_sup_eq_top]

@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Core
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Statements
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.GH74.GLS.TwoThin.Struct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem mem_of_barMk_mem {J : Subgroup Y} (hJ : TwoComponents.IsTwoComponent J) 
   obtain ⟨n, hn⟩ := hv
   have hpg : IsPGroup 2 ↥(zpowers v') := by
     have : v' ^ (2 ^ n) = 1 := Subtype.ext hn
-    exact isPGroup_zpowers_of_pow_eq_one this
+    exact Quasithin.B2F.isPGroup_zpowers this
   have hv' : v' ∈ TwoResidual.subgroup ↥M :=
     TwoResidual.twoSubgroup_le (zpowers v') hpg (mem_zpowers v')
   rw [← hres]
@@ -50,29 +51,6 @@ theorem conjSub_map_eq {Y : Type} [Group Y] {M : Subgroup Y} {q : Y}
   rw [h]
   congr 1
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem hq)
-
-theorem map_centralizer_singleton_conj (t g : G) :
-    (centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * t * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w ∈ centralizer ({t} : Set G) := hw
-    rw [mem_centralizer_singleton_iff] at hw'
-    rw [mem_centralizer_singleton_iff]
-    have h1 : (MulAut.conj g).toMonoidHom w = g * w * g⁻¹ := by simp [MulAut.conj_apply]
-    rw [h1]
-    calc g * w * g⁻¹ * (g * t * g⁻¹) = g * (w * t) * g⁻¹ := by group
-      _ = g * (t * w) * g⁻¹ := by rw [hw']
-      _ = g * t * g⁻¹ * (g * w * g⁻¹) := by group
-  · intro hz
-    rw [mem_centralizer_singleton_iff] at hz
-    refine ⟨g⁻¹ * z * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    show g⁻¹ * z * g ∈ centralizer ({t} : Set G)
-    rw [mem_centralizer_singleton_iff]
-    calc g⁻¹ * z * g * t = g⁻¹ * (z * (g * t * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * t * g⁻¹) * z) * g := by rw [hz]
-      _ = t * (g⁻¹ * z * g) := by group
 
 theorem isPCompIn_map_conj [Finite G] {X K : Subgroup G} (h : IsPCompIn 2 X K) (g : G) :
     IsPCompIn 2 (X.map (MulAut.conj g).toMonoidHom) (K.map (MulAut.conj g).toMonoidHom) := by
@@ -123,3 +101,40 @@ theorem eq_or_eq_of_isComponent_le_sup {H : Type*} [Group H] [Finite H] {K A B :
 end Comp
 
 end CFSG.GH74.GLS.Stage1.Thm2.Recip
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S3Pump305
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.GH74.Generic.BProg.B3.S3Ctx29Layer.mem_normalizer_pLayerOf_of_mem_normalizer {X : Subgroup G} {g : G} (hg : g ∈ normalizer (X : Set G)) :
+    g ∈ normalizer ((pLayerOf 2 X : Subgroup G) : Set G) := by
+  have key : ∀ {g : G}, g ∈ normalizer (X : Set G) →
+      (pLayerOf 2 X).map (MulAut.conj g).toMonoidHom ≤ pLayerOf 2 X := by
+    intro g hg
+    rw [Subgroup.map_le_iff_le_comap]
+    refine sSup_le fun K hK => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    have hX : X.map (MulAut.conj g).toMonoidHom = X := Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
+    have h := Stage1.Thm2.Recip.isPCompIn_map_conj hK g
+    rw [hX] at h
+    exact le_sSup h
+  rw [Subgroup.mem_normalizer_iff]
+  intro z
+  constructor
+  · intro hz
+    have h1 : (MulAut.conj g).toMonoidHom z ∈ (pLayerOf 2 X).map (MulAut.conj g).toMonoidHom :=
+      Subgroup.mem_map_of_mem _ hz
+    simpa [MulAut.conj_apply] using key hg h1
+  · intro hz
+    have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * z * g⁻¹) ∈
+        (pLayerOf 2 X).map (MulAut.conj g⁻¹).toMonoidHom := Subgroup.mem_map_of_mem _ hz
+    have h2 := key (inv_mem hg) h1
+    simpa [MulAut.conj_apply, mul_assoc] using h2
+
+end CFSG.GH74.Generic.BProg.B3.S3Pump305

@@ -72,9 +72,6 @@ theorem conjSet_pointsOn (hR : IsRootClass R) (V : Subgroup G) (g : G) :
     have : conjSub E g⁻¹ ≤ conjSub (conjSub V g) g⁻¹ := Subgroup.map_mono hEV
     rwa [← conjSub_mul, inv_mul_cancel, conjSub_one] at this
 
-theorem conjSub_injective (g : G) : Function.Injective fun B : Subgroup G => conjSub B g :=
-  Subgroup.map_injective (MulAut.conj g).injective
-
 theorem ncard_lambdaSet_conjSub (hR : IsRootClass R) (A : Subgroup G) (g : G) :
     (lambdaSet R (conjSub A g)).ncard = (lambdaSet R A).ncard := by
   rw [← Set.ncard_image_of_injective (lambdaSet R A) (conjSub_injective g)]

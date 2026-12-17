@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Module.ZMod
 public import CFSG.LocalAnalysis.ComponentInitial.LinearIsometry
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -129,9 +130,6 @@ theorem mem_span_iff_orthogonal (x y w : V8) :
     · exact hy
     · rw [map_add, hx, hy, add_zero]
 
-theorem zmod2_eq_of_iff (a b : ZMod 2) (h : a = 0 ↔ b = 0) : a = b := by
-  revert a b; decide
-
 theorem polar_aut (φ : V8 → V8) (h0 : φ 0 = 0) (hinj : Function.Injective φ)
     (hperp : ∀ u v, Bf u v = 0 ↔ Bf (φ u) (φ v) = 0) :
     ∃ g : LinearMap.GeneralLinearGroup (ZMod 2) V8, g ∈ bilinIsometryGroup Bf ∧
@@ -174,6 +172,6 @@ theorem polar_aut (φ : V8 → V8) (h0 : φ 0 = 0) (hinj : Function.Injective φ
   refine ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv E, ?_, fun v => rfl⟩
   intro x y
   show Bf (φ x) (φ y) = Bf x y
-  exact (zmod2_eq_of_iff _ _ (hperp x y)).symm
+  exact (eq_of_eq_zero_iff _ _ (hperp x y)).symm
 
 end CFSG.Monster.Existence.Fi23Sp8

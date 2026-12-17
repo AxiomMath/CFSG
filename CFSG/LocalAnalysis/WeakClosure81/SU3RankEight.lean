@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
 import CFSG.LocalAnalysis.WeakClosure81.SU3RankPrimePower
 import CFSG.LocalAnalysis.WeakClosure81.TenFive
 import CFSG.SignalizerFunctorTheorem.Quadratic.Offenders
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.SignalizerFunctorTheorem.Quadratic
 
 variable {F : Type} [AddCommGroup F] [Module (ZMod 2) F] [Finite F]
-
-private theorem orderOf_two_zmod_nine : orderOf (2 : ZMod (3 ^ 2)) = 6 := by
-  rw [orderOf_eq_iff (by norm_num : 0 < 6)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-omit [Finite F] in
-private theorem mem_fixSub_zpowers_of_apply_eq {g : LGL 2 F} {w : F} (h : g w = w) :
-    w ∈ fixSub (Subgroup.zpowers g) := by
-  intro a ha
-  have hstab : g ∈ MulAction.stabilizer (LGL 2 F) w := by
-    rw [MulAction.mem_stabilizer_iff]
-    simpa [LinearEquiv.smul_def] using h
-  have hle : Subgroup.zpowers g ≤ MulAction.stabilizer (LGL 2 F) w :=
-    Subgroup.zpowers_le.mpr hstab
-  have := hle ha
-  rwa [MulAction.mem_stabilizer_iff, LinearEquiv.smul_def] at this
 
 omit [Finite F] in
 private theorem map_mem_range_sub_id_of_conj {g y z : LGL 2 F}
@@ -144,7 +128,7 @@ private theorem fixed_eq_bot_or_top {y s b : LGL 2 F} (hs : s ^ 3 = y) (hy3 : y 
     have hbw : b w = w :=
       (mem_fixSub (A := Subgroup.zpowers b)).mp hw.2 b (Subgroup.mem_zpowers b)
     refine ⟨hsW w hw.1, ?_⟩
-    apply mem_fixSub_zpowers_of_apply_eq
+    apply pgl_mem_fixSub_zpowers
     rw [← mul_apply_eq_comp, hbs, mul_apply_eq_comp, hbw]
   have hdvd := six_dvd_finrank_of_invariant hs hy3 hfixfree inf_le_left hsC
   by_cases hbot : commSub (Subgroup.zpowers y) ⊓ fixSub (Subgroup.zpowers b) = ⊥
@@ -168,7 +152,7 @@ private theorem fixfree_of_fixed_eq_bot {y b : LGL 2 F}
     (h : commSub (Subgroup.zpowers y) ⊓ fixSub (Subgroup.zpowers b) = ⊥) :
     ∀ w ∈ commSub (Subgroup.zpowers y), b w = w → w = 0 := by
   intro w hw hbw
-  have hwfix : w ∈ fixSub (Subgroup.zpowers b) := mem_fixSub_zpowers_of_apply_eq hbw
+  have hwfix : w ∈ fixSub (Subgroup.zpowers b) := pgl_mem_fixSub_zpowers hbw
   have : w ∈ commSub (Subgroup.zpowers y) ⊓ fixSub (Subgroup.zpowers b) := ⟨hw, hwfix⟩
   rw [h] at this
   simpa using this
@@ -223,7 +207,7 @@ theorem twelve_le_finrank_range_sub_of_cube {F : Type} [AddCommGroup F] [Module 
     isCompl_fixSub_commSub_of_odd (Subgroup.zpowers y) hodd
   have hfixfree : ∀ w ∈ W, y w = w → w = 0 := by
     intro w hw hyw
-    have hwfix : w ∈ fixSub (Subgroup.zpowers y) := mem_fixSub_zpowers_of_apply_eq hyw
+    have hwfix : w ∈ fixSub (Subgroup.zpowers y) := pgl_mem_fixSub_zpowers hyw
     have hbot : fixSub (Subgroup.zpowers y) ⊓ W = ⊥ := hcompl.inf_eq_bot
     have hmem : w ∈ fixSub (Subgroup.zpowers y) ⊓ W := ⟨hwfix, hw⟩
     rw [hbot] at hmem

@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bar2A5
 import CFSG.Quasithin.Vol2.F134J1
 import CFSG.Quasithin.Vol2.KGFactInspE16Base
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -41,7 +43,7 @@ theorem not_isAlt_five_of_perfect_eq_bot {S : Type} [Group S] [Finite S] {N K : 
 theorem kFactShape92NoFaithfulA5_holds : KFactShape92NoFaithfulA5 := by
   intro S _ _ hS Q K _ hQ2 hKQ hA5 hC
   have hcomm : IsMulCommutative Q := ⟨⟨fun a b => Subtype.ext
-    (CFSG.commute_of_sq_eq_one (hQ2 a a.2) (hQ2 b b.2) (hQ2 _ (Q.mul_mem a.2 b.2)))⟩⟩
+    (mul_comm_of_sq (hQ2 a a.2) (hQ2 b b.2) (hQ2 _ (Q.mul_mem a.2 b.2)))⟩⟩
   have hE : IsElemAbelian 2 Q := ⟨hcomm, hQ2⟩
   have : CFSG.IsElementaryAbelian 2 Q :=
     { toIsMulCommutative := hcomm

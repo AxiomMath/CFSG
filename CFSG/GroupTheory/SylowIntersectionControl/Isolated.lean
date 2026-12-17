@@ -7,6 +7,7 @@ import CFSG.Assembly.Subnormal
 import CFSG.GroupTheory.ComponentCovering
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -108,7 +109,7 @@ private theorem chain_of_eqvGen [Finite G] [Fact p.Prime] {𝓕 : Set (Subgroup 
     ⟨fun A B hh => ⟨hh.2.1, hh.1, by rw [inf_comm]; exact hh.2.2⟩⟩
   have hEqvRT : Relation.ReflTransGen rel (Q ⊓ normalizer (H : Set G))
       (R ⊓ normalizer (H : Set G)) :=
-    @Relation.EqvGen.eqvGen_eq_reflTransGen (Subgroup G) rel hsymm ▸ heqv
+    @Relation.eqvGen_eq_reflTransGen (Subgroup G) rel hsymm ▸ heqv
   exact chain_of_reflTransGen hH hlarger (Q ⊓ normalizer (H : Set G))
     (R ⊓ normalizer (H : Set G)) hEqvRT hP₁ hP₂ Q R hQ hR inf_le_left inf_le_left
 

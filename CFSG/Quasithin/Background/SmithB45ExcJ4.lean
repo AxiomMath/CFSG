@@ -3,7 +3,9 @@ module
 public import CFSG.Quasithin.Background.SmithB45ExcSylow
 public import CFSG.Quasithin.Background.SmithB45ExcOuter
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4OutFinal
-public import Certificates.Certificate260381
+import CFSG.Sporadic.Schreier.J4SNative
+import Certificates.Kernel.J4F2.Comm
+public import Certificates.Data.SmithB45ExcJ4C11
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.Quasithin CFSG.Blueprint CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Spo
   CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Setup.X1.J4Inv
   CFSG.QuasithinUnique.Setup.Family
 open scoped commutatorElement
-
-theorem j4C11_check : eqRows (powRows (C11 ()) 11) idRows = true ∧
-    eqRows (C11 ()) idRows = false ∧ wfRows (C11 ()) = true :=
-  Certificates.certificate260381
 
 @[expose] noncomputable def gW11 : J := a * b * a
 
@@ -38,15 +36,15 @@ theorem Mx_c11 (hF : J4Facts) : Mx c11 = rowsMatrix (C11 ()) := by
   simp only [rowsMatrix_mulRows]
   rfl
 
-theorem c11_pow (hF : J4Facts) : c11 ^ 11 = 1 := pow_eq_one_of_rows (Mx_c11 hF) j4C11_check.1
+theorem c11_pow (hF : J4Facts) : c11 ^ 11 = 1 := pow_eq_one_of_rows (Mx_c11 hF) CertificateChecks.KernelJ4F2.c260381.1
 
 theorem c11_ne (hF : J4Facts) : c11 ≠ 1 := by
   intro h1
   have h2 : rowsMatrix (C11 ()) = rowsMatrix idRows := by
     rw [← Mx_c11 hF, h1, map_one, rowsMatrix_idRows]
-  obtain ⟨hs1, hw1⟩ := wfRows_spec j4C11_check.2.2
+  obtain ⟨hs1, hw1⟩ := wfRows_spec CertificateChecks.KernelJ4F2.c260381.2.2
   obtain ⟨hs2, hw2⟩ := wfRows_spec Z11_wf.2
-  exact rowsMatrix_ne_of_eqRows_false hs1 hs2 hw1 hw2 j4C11_check.2.1 h2
+  exact rowsMatrix_ne_of_eqRows_false hs1 hs2 hw1 hw2 CertificateChecks.KernelJ4F2.c260381.2.1 h2
 
 section Moved
 
@@ -61,7 +59,7 @@ theorem two_pow_hundred_le_index_J
   have hz : ⁅xE, yE⁆ = zE := by rw [commutatorElement_def]; rfl
   have hzx : Commute ⁅xE, yE⁆ xE := by rw [hz]; exact h4.symm
   have hzy : Commute ⁅xE, yE⁆ yE := by rw [hz]; exact h5.symm
-  have hG : ¬ 11 ^ 4 ∣ Nat.card J := by rw [card_J hF]; norm_num
+  have hG : ¬ 11 ^ 4 ∣ Nat.card J := by rw [J4Facts.cardJ hF]; norm_num
   have h := two_pow_le_index_of_pow_eq_one (p := 11) (by norm_num) h1 (yE_pow hF)
     (by rw [hz]; exact h3) hzx hzy hG hW σ hσ hg hg1
   rw [orderOf_two_zmod_11] at h
@@ -79,7 +77,7 @@ theorem two_pow_fifty_le_index_eta1
       rw [c11, map_mul, map_mul, map_mul, map_inv, inv_inv]
     rw [h1]
     refine (index_fixV_mul_le _ _).trans ?_
-    rw [index_fixV_conj]
+    rw [HatM22.index_fixV_conj]
   by_contra hlt
   push Not at hlt
   have h2 : i * i < 2 ^ 50 * 2 ^ 50 := Nat.mul_lt_mul'' hlt hlt
@@ -97,7 +95,7 @@ theorem moved50_J
   · have hconj : IsConj a t := (isConj_eta_three_a hF).symm.trans h
     rw [index_conj_J σ hconj]
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := witness11 hF
-    have hsq := a_mul_a hF.mat
+    have hsq := Sporadic.J4Schreier.a_mul_self' hF.mat
     have hE := two_pow_hundred_le_index_sq hW (X := σ xE) (Y := σ yE) (Zm := σ zE) (T := σ a)
       (by rw [← map_pow, h1, map_one]) (by rw [← map_pow, h2, map_one])
       (fun h => h3 (hσ (by rw [h, map_one])))

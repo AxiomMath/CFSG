@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Stmt
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -27,10 +28,6 @@ theorem fzl59b_conj_mul {k w : G} (hk : k ∈ invCent t) :
     k * (t * w) * k⁻¹ = t * (k * w * k⁻¹) := by
   calc k * (t * w) * k⁻¹ = (k * t * k⁻¹) * (k * w * k⁻¹) := by group
     _ = t * (k * w * k⁻¹) := by rw [fzl59b_conj_fix hk]
-
-omit [Finite G] in
-theorem fzl59b_isConj_conj {a w : G} (k : G) : IsConj a (k * w * k⁻¹) ↔ IsConj a w :=
-  ⟨fun h => h.trans (isConj_iff.mpr ⟨k, rfl⟩).symm, fun h => h.trans (isConj_iff.mpr ⟨k, rfl⟩)⟩
 
 omit [Finite G] in
 theorem fzl59b_conj_pair {k w v : G} (hk : k ∈ invCent t) (hv : k * w * k⁻¹ = v) :

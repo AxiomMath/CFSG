@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndPerfect
 public import CFSG.RankThree.GF2n.Stroth80.Sec7EndGold
+import CFSG.Goldschmidt.Steps.Red2Basic
 
 public section
 
@@ -111,12 +112,12 @@ theorem endg_abelian_of (h : EndgameHyp X A R N H t)
   have hCjc : IsComponent Cj := hCj.1
   have hCjU : Cj ≤ U := hCj.2
   have hcen : Subgroup.center ↥Cj = ⊥ := h.comps Cj hCjc
-  have hCs : IsSimpleGroup ↥Cj := isSimpleGroup_of_center_eq_bot hCjc hcen
+  have hCs : IsSimpleGroup ↥Cj := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hCjc hcen
   have hCnc : ∃ a ∈ Cj, ∃ b ∈ Cj, a * b ≠ b * a := by
-    obtain ⟨a, b, hab'⟩ := exists_noncomm_of_isComponent hCjc
+    obtain ⟨a, b, hab'⟩ := LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hCjc
     exact ⟨a, a.2, b, b.2, fun he => hab' (Subtype.ext he)⟩
   have hKC' : ∀ k ∈ Kp, k ∈ Subgroup.normalizer (Cj : Set X) := fun k hk =>
-    conjSubgroup_eq_self_iff.mp (hfix k hk Cj hCj)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hfix k hk Cj hCj)
   by_cases hCz : ∀ c ∈ Cj, c * z = z * c
   · refine hC8 hKR hKperf hRK hKnorm hCs hCnc hKC' ?_ ⟨k0, hk0, c0, hc0, hkc⟩
     intro c hc
@@ -175,7 +176,7 @@ theorem endg_abelian_of (h : EndgameHyp X A R N H t)
     have := hCs
     have e : ↥Cj ≃* ↥Cj ⧸ Subgroup.center ↥Cj :=
       ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).symm
-    obtain ⟨hout, hdich⟩ := endg_gold_facts (endg_goldschmidtSimpleType_congr e hgold)
+    obtain ⟨hout, hdich⟩ := endg_gold_facts (ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e hgold)
     exact endg_lemmaP hCs hCnc hout hdich hKperf hKCe haCj ha1 ha2 hKa
       ⟨k0, hk0, c0, hc0, hkc⟩ hKidx
 

@@ -56,7 +56,7 @@ private theorem CFSG.section10_ambient_sylow_le_centralizer_of_not_mem_sigma
   rw [hy1]
   exact Subgroup.one_mem _
 
-private theorem CFSG.section10_pCore_commute_of_ne
+public theorem CFSG.section10_pCore_commute_of_ne
     {R : Type*} [Group R] {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q) :
     ∀ x ∈ pCore p R, ∀ y ∈ pCore q R, x * y = y * x := by
   intro x hx y hy
@@ -74,7 +74,7 @@ private theorem CFSG.section10_pCore_commute_of_ne
   rwa [commutatorElement_eq_one_iff_mul_comm] at h1
 
 omit [IsMinCE G] in
-private theorem CFSG.section10_nilpotent_sylow_le_centralizer_of_pSubgroup_ne
+public theorem CFSG.section10_nilpotent_sylow_le_centralizer_of_pSubgroup_ne
     {R : Type*} [Group R] [Finite R] [Group.IsNilpotent R]
     {p q : Nat.Primes} (hpq : p ≠ q) (P : Sylow p.val R)
     {Q : Subgroup R} (hQq : IsPGroup q.val Q) :
@@ -776,8 +776,8 @@ private theorem CFSG.section10_pair_hall_nilpotent_of_inf_derived_nilpotent
           exact ⟨⟨x, hP_le_AW hx⟩, hx, rfl⟩
       have hPAmap_le_core :
           (PA : Subgroup AW).map AW.subtype ≤ pCore p.val W :=
-        section10_sylow_map_le_pCore_of_nilpotent_normal
-          (H := W) (N := AW) hAWnormal hAWnil p.val PA
+        Sylow.map_le_pCore
+          (G := W) (N := AW) hAWnormal hAWnil p.val PA
       have hP_le_core : (P : Subgroup W) ≤ pCore p.val W := by
         intro x hx
         exact hPAmap_le_core (by simpa [hPAmap_eq] using hx)
@@ -837,7 +837,7 @@ private theorem CFSG.section10_exists_nilpotent_pair_hall_containing_of_lt
   have hXM_le_pPrimeCore : XM ≤ pPrimeCore p.val M := by
     exact section10_pSubgroup_le_pPrimeCore_of_largest_lt
       (H := M) (p := p) (q := q)
-      (lemma_10_8_c (G := G) hM hpM hpβ).2.2 hXMq hpq_lt
+      (CFSG.section10_normalPComplements_of_not_mem_beta (G := G) hM hpM hpβ).2.2 hXMq hpq_lt
   have hXMpair : IsPiSubgroup (G := M) ({p, q} : Set Nat.Primes) XM := by
     have : Fact q.val.Prime := ⟨q.property⟩
     intro r hr_dvd
@@ -868,7 +868,7 @@ private theorem CFSG.section10_exists_nilpotent_pair_hall_containing_of_lt
   refine ⟨W, hXW, hWHall, ?_⟩
   exact section10_pair_hall_nilpotent_of_inf_derived_nilpotent
     hM hpq hpσ hWHall hWinfDnil
-    (lemma_10_8_c (G := G) hM hpM hpβ).2.2 hpq_lt
+    (CFSG.section10_normalPComplements_of_not_mem_beta (G := G) hM hpM hpβ).2.2 hpq_lt
 
 /-- Corollary 10.9(a)(1). -/
 public theorem CFSG.corollary_10_9_a_1

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89D8
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -137,29 +138,6 @@ theorem Cfg89T.u_a_cases (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a
   · exact Or.inr h
 
 omit [Finite G] in
-theorem exists_inv_pow (hT2 : IsPGroup 2 ↥T) {g : G} (hg : g ∈ T) (hg1 : g ≠ 1) :
-    ∃ k : ℕ, (g ^ k) ^ 2 = 1 ∧ g ^ k ≠ 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT2) (⟨g, hg⟩ : ↥T)
-  have hk' : orderOf g = 2 ^ k := by rw [← hk]; exact (Subgroup.orderOf_mk g hg).symm
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    simp at hk'
-    exact hg1 hk'
-  have hdvd : 2 ^ (k - 1) ∣ orderOf g := by rw [hk']; exact pow_dvd_pow 2 (Nat.sub_le k 1)
-  have hord : orderOf (g ^ 2 ^ (k - 1)) = 2 := by
-    rw [orderOf_pow_of_dvd (by positivity) hdvd, hk']
-    have : 2 ^ k = 2 ^ (k - 1) * 2 := by
-      rw [← pow_succ]; congr 1; omega
-    rw [this]
-    exact Nat.mul_div_cancel_left 2 (by positivity)
-  refine ⟨2 ^ (k - 1), ?_, ?_⟩
-  · have h2 := pow_orderOf_eq_one (g ^ 2 ^ (k - 1))
-    rwa [hord] at h2
-  · intro h
-    rw [h, orderOf_one] at hord
-    omega
-
-omit [Finite G] in
 theorem commute_of_inf_trivial {H K : Subgroup G} (hHT : H ≤ T) (hKT : K ≤ T)
     (hH : ∀ t ∈ T, ∀ h ∈ H, t * h * t⁻¹ ∈ H) (hK : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K)
     (hinf : ∀ g : G, g ∈ H → g ∈ K → g = 1) {h k : G} (hh : h ∈ H) (hk : k ∈ K) :
@@ -173,7 +151,7 @@ theorem commute_of_inf_trivial {H K : Subgroup G} (hHT : H ≤ T) (hKT : K ≤ T
 theorem Cfg89T.Q_inf_Qa (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u S a) {g : G} (hg : g ∈ Q)
     (hga : g ∈ conjSub a Q) : g = 1 := by
   by_contra hg1
-  obtain ⟨k, hk2, hk1⟩ := exists_inv_pow c.T_two (c.Q_le hg) hg1
+  obtain ⟨k, hk2, hk1⟩ := exists_pow_sq_eq_one_ne_one c.T_two (c.Q_le hg) hg1
   have hgk : g ^ k ∈ Q := Q.pow_mem hg k
   have hgka : g ^ k ∈ conjSub a Q := (conjSub a Q).pow_mem hga k
   have hu : g ^ k = u := by
@@ -283,7 +261,7 @@ theorem Cfg89T.z_not_mem_Pa (c : Cfg89T G T P Q u z x f r s) (sc : Cfg89S G T u 
   have hQaP : ∀ g : G, g ∈ conjSub a Q → g ∈ P → g = 1 := by
     intro g hgQa hgP
     by_contra hg1
-    obtain ⟨k, hk2, hk1⟩ := exists_inv_pow c.T_two (sc.conjSub_le c.Q_le hgQa) hg1
+    obtain ⟨k, hk2, hk1⟩ := exists_pow_sq_eq_one_ne_one c.T_two (sc.conjSub_le c.Q_le hgQa) hg1
     have hgk : g ^ k ∈ conjSub a Q := (conjSub a Q).pow_mem hgQa k
     have hgkP : g ^ k ∈ P := P.pow_mem hgP k
     obtain ⟨q, hq, hqe⟩ := mem_conjSub.mp hgk

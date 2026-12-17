@@ -68,11 +68,9 @@ public import CFSG.Holt.CaseTwoBW
 public import CFSG.Holt.OddCoreTwoGroupBasic
 public import CFSG.Quasithin.H13.Sp62D3
 public import CFSG.RankThree.Holt.Basic
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4Syl3
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R34
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProof432
@@ -80,7 +78,6 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Sylow
 public import Certificates.Certificate8166
 import CFSG.GH74.GLS.Balance.SolvAPIDefs
 import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
-import CFSG.Walter.J1Props
 
 @[expose] public section
 
@@ -108,11 +105,6 @@ theorem card_of_model_sp8 {H : Type} [Group H] (h : StatedClassicalModel H .PSp 
   have : CharP K 2 := charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK]; rfl)
   rw [Nat.card_congr e.toEquiv,
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSp_of_charTwo, hK]
-  decide
-
-theorem card_of_model_f4 {H : Type} [Group H] (h : ChevalleyExceptionalModel H .F4 2 1) :
-    Nat.card H = 3311126603366400 := by
-  rw [CFSG.Timmesfeld.ExceptionalOrders.card_of_untwistedChevalleyModel_F4 h.2]
   decide
 
 theorem model_top_sp8 {G : Type} [Group G] {Y : Subgroup G} (hY : Y = ⊤)
@@ -310,7 +302,7 @@ theorem ff81TheoremAK_of_items (hCTSp : CurtisTitsConclusion.{0} Sp8.D .PSp 4 2 
     obtain ⟨h3, hS, hfix⟩ := S6.ff81_holtHyp6' hF4l G b L B b₁ b₂ b₃ t₀ s₀ h5 h58 Y hY
       hCt hBY hCb hNB hIIa
     exact model_top_f4 (ff81_eq_top hHolt hSE hnab Y B hB.mono.1
-      (Or.inr ⟨h3, card_of_model_f4 hY⟩) t₀ ht₀ hS hfix) hY
+      (Or.inr ⟨h3, S6.card_of_model_f4_s6 hY⟩) t₀ ht₀ hS hfix) hY
   ·
     exfalso
     obtain ⟨s₀, hs₀, hs₀L, hs₀A, hs₀b⟩ := ff81_s0 G b L B b₁ b₂ b₃ hB

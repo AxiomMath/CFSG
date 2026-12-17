@@ -59,11 +59,11 @@ theorem kl5_commute_of_fourgroup {ι : Type} [Fintype ι] [DecidableEq ι] (hι 
   let T : GL ι K → (V →ₗ[K] V) := fun x => Matrix.toLin' (x : Matrix ι ι K)
   have hT_mul : ∀ x y : GL ι K, T (x * y) = T x * T y := fun x y => by
     show Matrix.toLin' ((x * y : GL ι K) : Matrix ι ι K) = Matrix.toLin' (x : Matrix ι ι K) * Matrix.toLin' (y : Matrix ι ι K)
-    rw [Units.val_mul, Matrix.toLin'_mul]
+    rw [Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
   have hT_one : T 1 = 1 := by
     show Matrix.toLin' ((1 : GL ι K) : Matrix ι ι K) = 1
-    rw [Units.val_one, Matrix.toLin'_one]
+    rw [Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hTinj : Function.Injective T := fun x y h => Units.ext (Matrix.toLin'.injective h)
   let F : Fin 2 → End K V := ![T h₁, T h₂]
@@ -108,13 +108,13 @@ theorem kl5_commute_of_fourgroup {ι : Type} [Fintype ι] [DecidableEq ι] (hι 
     have h : (LinearMap.toMatrix b b (F 0)).det = 1 := by
       rw [LinearMap.det_toMatrix]
       show LinearMap.det (Matrix.toLin' (h₁ : Matrix ι ι K)) = 1
-      rw [LinearMap.det_toLin']; exact hd₁
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]; exact hd₁
     rw [hdiag, Matrix.det_diagonal] at h; exact h
   have hprod₁ : ∏ j, μ 1 j = 1 := by
     have h : (LinearMap.toMatrix b b (F 1)).det = 1 := by
       rw [LinearMap.det_toMatrix]
       show LinearMap.det (Matrix.toLin' (h₂ : Matrix ι ι K)) = 1
-      rw [LinearMap.det_toLin']; exact hd₂
+      rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]; exact hd₂
     rw [hdiag, Matrix.det_diagonal] at h; exact h
   have hscalar : ∀ (x : GL ι K) (c : K), (∀ j, T x (b j) = c • b j) →
       (x : Matrix ι ι K) = c • 1 := by
@@ -122,7 +122,7 @@ theorem kl5_commute_of_fourgroup {ι : Type} [Fintype ι] [DecidableEq ι] (hι 
     have h1 : T x = c • (1 : End K V) := b.ext fun j => by
       rw [hx j]; rfl
     have h' : Matrix.toLin' (x : Matrix ι ι K) = Matrix.toLin' (c • (1 : Matrix ι ι K)) := by
-      rw [map_smul, Matrix.toLin'_one]; exact h1
+      rw [map_smul, Matrix.toLin'_apply' (1 : Matrix ι ι K), Matrix.mulVecLin_one]; exact h1
     exact Matrix.toLin'.injective h'
   have hnonconst : ∀ (x : GL ι K) (ν : Fin (Module.finrank K V) → K),
       (∀ j, T x (b j) = ν j • b j) → (¬ ∃ c : K, (x : Matrix ι ι K) = c • 1) →

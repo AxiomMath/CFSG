@@ -10,23 +10,16 @@ namespace CFSG.ComponentClassification.CatLeafProof.OddInner
 
 open CFSG Subgroup
 
-theorem not_isComponent_of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G]
-    (L : Subgroup G) : ¬ IsComponent L := by
-  intro hL
-  have : Group.IsPerfect L := hL.1.1
-  have : Nontrivial L := LocalCores.isQuasisimple_nontrivial hL.1
-  exact Group.IsPerfect.not_isSolvable L inferInstance
-
 theorem oddLieCentralQuotient_of_centerQuotient_equiv {p : ℕ} {L M : Type} [Group L] [Group M]
     (e : L ⧸ center L ≃* M ⧸ center M) (h : OddLieCentralQuotient p M) :
     OddLieCentralQuotient p L := by
   obtain ⟨τ', n', f', hadm, hM⟩ := h
-  exact ⟨τ', n', f', hadm, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
+  exact ⟨τ', n', f', hadm, Blueprint.LieModel.of_mulEquiv e.symm hM⟩
 
 theorem oddLie_of_isQuasisimple {G : Type} [Group G] (hG : IsQuasisimple G) {p : ℕ}
     (h : OddLieCentralQuotient p G) {L : Subgroup G} (hL : IsComponent L) :
     OddLieCentralQuotient p L := by
-  obtain rfl := OddClassSelector.eq_top_of_isComponent_of_quasisimple hG hL
+  obtain rfl := OddSelector.eq_top_of_isComponent_quasisimple hG hL
   exact oddLieCentralQuotient_of_mulEquiv Subgroup.topEquiv h
 
 theorem oddLie_of_commutator_le {X : Type} [Group X] [Finite X] {S : Subgroup X}

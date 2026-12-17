@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTPipeEnum
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -9,19 +12,7 @@ namespace CFSG.KC.LQT.PPEd
 open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.PPB CFSG.KC.LQT.BW.Pf
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-private theorem allR_get {lo len : Nat} {f : Nat → Bool} (h : allR lo len f = true) :
-    ∀ j < len, f (lo + j) = true := by
-  induction len with
-  | zero => intro j hj; omega
-  | succ m ih =>
-    have e : allR lo (m + 1) f = CFSG.KC.Ord.andB (f (Nat.add lo m)) (allR lo m f) := rfl
-    rw [e, andB_iff] at h
-    intro j hj
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-    · exact ih h.2 j hj
-    · exact h.1
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 private theorem allR_blocks {K L N : Nat} {f : Nat → Bool} (hKL : K * L = N)
     (h : ∀ c < K, allR (c * L) L f = true) : ∀ i < N, f i = true := by
@@ -32,7 +23,7 @@ private theorem allR_blocks {K L N : Nat} {f : Nat → Bool} (hKL : K * L = N)
     · exact h0
   have hc : i / L < K := by
     rw [Nat.div_lt_iff_lt_mul hL]; omega
-  have := allR_get (h _ hc) (i % L) (Nat.mod_lt _ hL)
+  have := RW.Pf.allR_true (h _ hc) (i % L) (Nat.mod_lt _ hL)
   rwa [Nat.div_add_mod'] at this
 
 private theorem getD_push_lt {A : Array (Array Nat)} {x : Array Nat} {i : Nat} (hi : i < A.size) :
@@ -122,9 +113,6 @@ private theorem rep_range {n w : Nat} (hw : n ≤ 2 ^ w) : Rep n w (oneW n w) (A
   refine ⟨hi, ?_⟩
   rw [oneW, imgW_ofFnW (fun j hj => by omega) hi]
 
-private theorem beq_false' {x y : Nat} (h : x ≠ y) : Nat.beq x y = false :=
-  Bool.eq_false_iff.2 fun e => h (beq_iff.1 e)
-
 private theorem tree_rep {n w W N : Nat} (hw : n ≤ 2 ^ w)
     {ta tb par gen : Array Nat} {ca cb PK GK : Nat} (RF : Nat → Nat)
     (hca : Rep n w ca ta) (hcb : Rep n w cb tb)
@@ -142,20 +130,20 @@ private theorem tree_rep {n w W N : Nat} (hw : n ≤ 2 ^ w)
   by_cases h0 : i = 0
   · subst h0
     change Nat.beq (RF 0) (oneW n w) = true at h
-    rw [T0, beq_iff.1 h]
+    rw [T0, beq_eq_true.1 h]
     exact rep_range hw
-  · rw [beq_false' h0] at h
+  · rw [nbeqF h0] at h
     change Nat.beq (RF i) (mulW n w (Bool.rec (motive := fun _ => Nat) cb ca
       (Nat.beq (imgW W GK i) 0)) (RF (imgW W PK i))) = true at h
     have hp := (hv.2.2 i hi (by omega)).1
     rw [hPK i hi, hGK i hi] at h
-    rw [Tk i (by omega) hi, beq_iff.1 h]
+    rw [Tk i (by omega) hi, beq_eq_true.1 h]
     by_cases hg : gen.getD i 0 = 0
     · rw [hg]
       change Rep n w (mulW n w ca (RF (par.getD i 0))) _
       simp only [ite_true]
       exact rep_mul hca (ih _ hp (by omega))
-    · rw [beq_false' hg]
+    · rw [nbeqF hg]
       change Rep n w (mulW n w cb (RF (par.getD i 0))) _
       simp only [ite_eq_right hg]
       exact rep_mul hcb (ih _ hp (by omega))
@@ -166,10 +154,6 @@ private theorem tab_range (n : Nat) : Tab n (Array.range n) := by
   refine ⟨by simp, fun i hi => ?_⟩
   rw [img, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by simpa using hi)]
   simpa using hi
-
-private theorem img_range {n i : Nat} (hi : i < n) : img (Array.range n) i = i := by
-  rw [img, Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem (by simpa using hi)]
-  simp
 
 private theorem tab_comp {n : Nat} {s t : Array Nat} (hs : Tab n s) (ht : Tab n t) :
     Tab n (compArr s t) ∧ ∀ q < n, img (compArr s t) q = img s (img t q) := by
@@ -207,7 +191,7 @@ private theorem inv_tabs {n N : Nat} {ta tb tai tbi par gen : Array Nat}
   by_cases h0 : i = 0
   · subst h0
     rw [T0, U0]
-    exact ⟨tab_range n, tab_range n, fun q hq => by rw [img_range hq, img_range hq]⟩
+    exact ⟨tab_range n, tab_range n, fun q hq => by rw [FS.Reg.img_range' hq, FS.Reg.img_range' hq]⟩
   · have hp := (hv.2.2 i hi (by omega)).1
     obtain ⟨ih1, ih2, ih3⟩ := ih _ hp (by omega)
     rw [Tk i (by omega) hi, Uk i (by omega) hi]
@@ -246,7 +230,7 @@ private theorem imgW_invW {n w : Nat} (hw : n ≤ 2 ^ w) {c : Nat}
       have hlt : w * imgW w c i + q - w * imgW w c k < w := by
         apply Nat.lt_of_not_le
         intro hc
-        rw [testBit_lt (hk k hkn) hc] at hb
+        rw [bit_hi (hk k hkn) hc] at hb
         exact absurd hb (by decide)
       have hck : imgW w c k = imgW w c i := by
         rcases Nat.lt_trichotomy (imgW w c k) (imgW w c i) with h | h | h
@@ -265,7 +249,7 @@ private theorem imgW_invW {n w : Nat} (hw : n ≤ 2 ^ w) {c : Nat}
       refine ⟨i, hi, by omega, ?_⟩
       have e : w * imgW w c i + q - w * imgW w c i = q := by omega
       rwa [e]
-  · rw [testBit_lt (j := q) (hk i hi) (by omega)]
+  · rw [bit_hi (i := q) (hk i hi) (by omega)]
     simp [hq]
 
 private theorem tab_surj {n : Nat} {T : Array Nat} (hT : Tab n T) {U : Array Nat}
@@ -453,10 +437,10 @@ private theorem rl_mem {n w : Nat} (hw : n ≤ 2 ^ w) (a b : Array (Array Nat))
       (qp.map fun p => (slpTabsA (Array.flatten a) (Array.flatten b) prog)[p.1]!)).map
         (imgW w x) ∈ Ts.toList := by
   unfold enumK at hen
-  simp only [andB_eq, Bool.and_eq_true] at hen
+  simp only [Misc.E6Std.andB_eq', Bool.and_eq_true] at hen
   obtain ⟨hta, htb, hso, her⟩ := hen
   unfold enumR at her
-  simp only [andB_eq, Bool.and_eq_true, allBs_cons, allBs_nil, Bool.and_true] at her
+  simp only [Misc.E6Std.andB_eq', Bool.and_eq_true, allBs_cons, allBs_nil, Bool.and_true] at her
   obtain ⟨hq1, hq2, hcl, hsz, hfu, heq⟩ := her
   rw [gcodes_eq] at heq
   have hRL := (eqL_iff _ _).1 heq
@@ -628,7 +612,7 @@ theorem edge_sound_aux {n w W N : Nat} (hw : n ≤ 2 ^ w) (hW : N ≤ 2 ^ W)
   simp only [edgeOK, List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq]
   intro i hi
   have hE := hed i hi
-  simp only [edgeAt, letB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq] at hE
+  simp only [edgeAt, Misc.E6Std.letB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq] at hE
   obtain ⟨-, -, hm1, hm2⟩ := hE
   obtain ⟨hAi, hAlt⟩ := imgW_chunks hW hat hAK hi
   obtain ⟨hBi, hBlt⟩ := imgW_chunks hW hbt hBK hi

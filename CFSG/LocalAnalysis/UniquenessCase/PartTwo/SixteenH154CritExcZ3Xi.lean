@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Xbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UGroup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23ATwoConj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4136Input
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
-
-private theorem s16h_map_conj_one {G : Type*} [Group G] (L : Subgroup G) :
-    L.map (MulAut.conj (1 : G)).toMonoidHom = L := by
-  ext x
-  simp [Subgroup.mem_map]
 
 theorem s16h_z3_exists_xbar_irr {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {A L : Subgroup (MulAut W)} {t : MulAut W} (hc : Conc4_136W A t L)
@@ -37,7 +33,7 @@ theorem s16h_z3_exists_xbar_irr {W : Type} [CommGroup W] [Finite W] (hW : ∀ w 
   have hperm := (hpermAll x hxA hxL).2
   let L₂ : Subgroup (MulAut W) := L.map (MulAut.conj x).toMonoidHom
   have hmap_one : L.map (MulAut.conj (1 : MulAut W)).toMonoidHom = L :=
-    s16h_map_conj_one L
+    map_conj_one' L
   have hne : L.map (MulAut.conj (1 : MulAut W)).toMonoidHom ≠
       L.map (MulAut.conj x).toMonoidHom := by
     rw [hmap_one]

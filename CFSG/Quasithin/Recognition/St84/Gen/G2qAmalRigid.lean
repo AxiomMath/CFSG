@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -19,31 +23,14 @@ local notation "Qr" => ↥(parabolicRadical Tag.G2 K {i1})
 
 section Units
 
-private theorem exists_unit_pow_three_ne_one_of_card [Finite K] (hK : 8 ≤ Nat.card K) :
-    ∃ l : Kˣ, l ^ 3 ≠ 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  refine ⟨g, fun h => ?_⟩
-  have h1 := orderOf_dvd_of_pow_eq_one h
-  rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units] at h1
-  have := Nat.le_of_dvd (by norm_num) h1
-  omega
-
-private theorem eq_zero_of_val_mul_eq {u : Kˣ} (hu : u ≠ 1) {x : K} (h : (u : K) * x = x) :
-    x = 0 := by
-  have h' : ((u : K) - 1) * x = 0 := by linear_combination h
-  exact (mul_eq_zero.1 h').resolve_left (sub_ne_zero.2 fun e => hu (Units.val_eq_one.1 e))
-
 variable [CharP K 2]
-
-private theorem eq_one_of_sq_eq_one_unit {u : Kˣ} (h : u ^ 2 = 1) : u = 1 :=
-  Units.ext (eq_one_of_mul_self_eq_one_two (by simpa [sq] using congrArg Units.val h))
 
 private theorem zpow_ne_one_of {l : Kˣ} (h3 : l ^ 3 ≠ 1) {k : ℤ}
     (hk : k = 2 ∨ k = -2 ∨ k = 4 ∨ k = -4 ∨ k = 6 ∨ k = -6) : l ^ k ≠ 1 := by
   have h1 : l ≠ 1 := fun h => h3 (by rw [h, one_pow])
-  have h2 : l ^ 2 ≠ 1 := fun h => h1 (eq_one_of_sq_eq_one_unit h)
-  have h4 : l ^ 4 ≠ 1 := fun h => h2 (eq_one_of_sq_eq_one_unit (by rw [← pow_mul]; exact h))
-  have h6 : l ^ 6 ≠ 1 := fun h => h3 (eq_one_of_sq_eq_one_unit (by rw [← pow_mul]; exact h))
+  have h2 : l ^ 2 ≠ 1 := fun h => h1 (units_eq_one_of_sq_eq_one h)
+  have h4 : l ^ 4 ≠ 1 := fun h => h2 (units_eq_one_of_sq_eq_one (by rw [← pow_mul]; exact h))
+  have h6 : l ^ 6 ≠ 1 := fun h => h3 (units_eq_one_of_sq_eq_one (by rw [← pow_mul]; exact h))
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
   · simpa using h2
   · simpa using h2
@@ -127,9 +114,9 @@ private theorem vanish_of_fixed {s t : Kˣ} {B C D E F : K}
       (s * t ^ 3 ≠ 1 → E = 0) ∧ (s ^ 2 * t ^ 3 ≠ 1 → F = 0) := by
   rw [dT_conj_g2N] at h
   obtain ⟨-, h2, h3, h4, h5, h6⟩ := g2N_injective h
-  refine ⟨fun hs => eq_zero_of_val_mul_eq hs h2, fun hs => eq_zero_of_val_mul_eq hs ?_,
-    fun hs => eq_zero_of_val_mul_eq hs ?_, fun hs => eq_zero_of_val_mul_eq hs ?_,
-    fun hs => eq_zero_of_val_mul_eq hs ?_⟩
+  refine ⟨fun hs => units_eq_zero hs h2, fun hs => units_eq_zero hs ?_,
+    fun hs => units_eq_zero hs ?_, fun hs => units_eq_zero hs ?_,
+    fun hs => units_eq_zero hs ?_⟩
   · rw [Units.val_mul]; exact h3
   · rw [Units.val_mul, Units.val_pow_eq_pow_val]; exact h4
   · rw [Units.val_mul, Units.val_pow_eq_pow_val]; exact h5
@@ -272,7 +259,7 @@ include hH hT in
 private theorem rigid_scalars [Finite K] (hK : 8 ≤ Nat.card K) :
     ∃ κa κu κv κb : K, (∀ x, Ψ (xqA x) = xqB (κa * x)) ∧ (∀ x, Ψ (xqU x) = xqV (κu * x)) ∧
       (∀ x, Ψ (xqV x) = xqU (κv * x)) ∧ (∀ x, Ψ (xqB x) = xqA (κb * x)) := by
-  obtain ⟨l, hl⟩ := exists_unit_pow_three_ne_one_of_card hK
+  obtain ⟨l, hl⟩ := exists_units_pow_three_ne_one hK
   obtain ⟨κa, ha⟩ := scalars_a Ψ hH hT hl
   obtain ⟨κu, hu⟩ := scalars_u Ψ hH hT hl
   obtain ⟨κv, hv⟩ := scalars_v Ψ hH hT hl
@@ -316,7 +303,7 @@ private theorem rigid_kappa_ab {Ψ : Qr →* Qr} {κa κu κv κb : K}
     exact g2N_eq_g2N rfl rfl rfl rfl (by ring) rfl
   rw [h2] at h1
   have h3 := (g2N_injective h1).2.2.2.2.2
-  linear_combination (-1 : K) * h3 - two_eq_zero_K (K := K)
+  linear_combination (-1 : K) * h3 - RankThree.GF2n.Smith81.seg_two (K := K)
 
 private theorem rigid_kappa_uv {Ψ : Qr →* Qr} {κa κu κv κb : K}
     (sh : RigidShape Ψ κa κu κv κb) : κu * κv = 1 := by
@@ -335,7 +322,7 @@ private theorem rigid_kappa_uv {Ψ : Qr →* Qr} {κa κu κv κb : K}
     exact g2N_eq_g2N rfl rfl rfl (by ring) rfl rfl
   rw [h2] at h1
   have h3 := (g2N_injective h1).2.2.2.2.2
-  linear_combination (-1 : K) * h3 - two_eq_zero_K (K := K)
+  linear_combination (-1 : K) * h3 - RankThree.GF2n.Smith81.seg_two (K := K)
 
 private theorem image_cr {cr : Qr →* Qr}
     (hcr : ∀ x, (cr x : ModGL Tag.G2 K) = X g2r 1 * (x : ModGL Tag.G2 K) * X g2r 1)
@@ -366,7 +353,7 @@ private theorem rigid_cube {Ψ cr : Qr →* Qr}
   have hκb : κb = 1 := by linear_combination (-κb) * hab - hE
   subst hκb
   have hκa : κa = 1 := by linear_combination hab
-  have hκv : κv = 1 := by linear_combination (-1 : K) * hC - huv - two_eq_zero_K (K := K)
+  have hκv : κv = 1 := by linear_combination (-1 : K) * hC - huv - RankThree.GF2n.Smith81.seg_two (K := K)
   have hκu : κu = 1 := by linear_combination huv - κu * hκv
   exact ⟨hκa, hκu, hκv, rfl⟩
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLAbs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LL2
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_conj_cent {N : Subgroup H} [N.Normal] (hN : Odd (Nat.card N)) {R 
       exact commutatorElement_eq_one_iff_mul_comm.mpr (hc.zpow_left k).eq
     exact (QuotientGroup.eq_one_iff _).mp h1
   obtain ⟨T, hTJ, hTc⟩ := AscE184Sect.exists_isSylow2In_centralizer hA2 hcommJ
-  obtain ⟨x, hxJ, hxT⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hRJ hTJ
+  obtain ⟨x, hxJ, hxT⟩ := Thompson.exists_conj_of_isSylow2In hRJ hTJ
   have hxJ' : x ∈ N ⊔ R := by rwa [hJ, sup_comm] at hxJ
   obtain ⟨n, hn, r, hr, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hxJ'
   refine ⟨n, hn, ?_⟩
@@ -115,9 +116,9 @@ theorem hasS3Quot_secImage_of_cover {X E E₀ : Subgroup G} (hE₀X : E₀ ≤ X
     have hN'le : oddCoreOf X ⊓ E₀ ≤ oddCoreOf E := by
       refine F7L.le_oddCoreOf_of_cover hE₀E hcov inf_le_right ?_ ?_
       · intro g hg
-        exact mem_normalizer_inf' (Sec7.le_normalizer_oddCoreOf X (hE₀X hg))
+        exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Sec7.le_normalizer_oddCoreOf X (hE₀X hg))
           (Subgroup.le_normalizer hg)
-      · exact (odd_natCard_oddCoreOf X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+      · exact (Asc77.oddCoreOf_odd_natCard X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
     obtain ⟨hxE, hxEO⟩ := mem_oddCoreOf_iff.mp (hN'le ⟨hxO, hxE₀⟩)
     rw [hπ₀ x hxE]
     exact hπO hxEO

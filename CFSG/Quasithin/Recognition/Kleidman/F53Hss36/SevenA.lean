@@ -24,8 +24,8 @@ include C
 theorem of_crit {κ ρ δ : Geo H M} (hκρ : κ ∈ nbrs ρ) (hvκ : vtype κ = true)
     (hδ : vtype δ = false) (hd : dist κ δ = bMin H M) (hd' : dist ρ δ + 1 = bMin H M)
     (hZ : ¬ Zv κ ≤ Qv δ) : Ctx H M S κ ρ δ := by
-  have hvρ : vtype ρ = false := vtype_false_of_mem_nbrs_true (mem_nbrs_comm hκρ) hvκ
-  refine ⟨C.hA, C.h28, C.h32, ⟨mem_nbrs_comm hκρ, C.bAt_eq_of_true hvκ, hd, hd', hZ⟩, hvκ, ?_,
+  have hvρ : vtype ρ = false := F53B3.vtype_nbr_of_true (S42B1.nbrs_symm hκρ) hvκ
+  refine ⟨C.hA, C.h28, C.h32, ⟨S42B1.nbrs_symm hκρ, C.bAt_eq_of_true hvκ, hd, hd', hZ⟩, hvκ, ?_,
     C.card_Zv_true hvκ, C.card_Zv_false hvρ, C.isNatSec hvρ, C.hb5⟩
   have hZs : Zv κ ≤ stab δ := C.Zv_le_stab_of_true hvκ hd.le
   rw [eq_bot_iff, Subgroup.commutator_le]
@@ -40,8 +40,8 @@ theorem Wnn_le_of_claim4
     (hd : dist β' δ + 3 ≤ bMin H M) (hdμ : dist β' μ' + 4 ≤ bMin H M) :
     Wnn β' ≤ stab μ' ⊓ (oTwoRes (stab δ) ⊔ Qv δ) := by
   refine iSup₂_le fun ν hν => iSup₂_le fun ρ hρ => ?_
-  have hvν : vtype ν = true := vtype_true_of_mem_nbrs_false hν hβ'
-  have hvρ : vtype ρ = false := vtype_false_of_mem_nbrs_true hρ hvν
+  have hvν : vtype ν = true := Stellmacher.tabE_vtype_of_adj_false hν hβ'
+  have hvρ : vtype ρ = false := F53B3.vtype_nbr_of_true hρ hvν
   have hβρ : dist β' ρ ≤ 2 := by
     have h1 := dist_le_dist_nbr hρ β'
     rw [dist_eq_one_iff_adj.mpr hν] at h1
@@ -59,7 +59,7 @@ theorem Wnn_le_of_claim4
   · exact (iSup₂_le hall).trans le_sup_right
   push Not at hall
   obtain ⟨κ, hκ, hZκ⟩ := hall
-  have hvκ : vtype κ = true := vtype_true_of_mem_nbrs_false hκ hvρ
+  have hvκ : vtype κ = true := Stellmacher.tabE_vtype_of_adj_false hκ hvρ
   have hκδ : dist κ δ = bMin H M := by
     have h1 : dist κ δ ≤ dist ρ δ + 1 := by
       have := dist_le_dist_nbr hκ δ

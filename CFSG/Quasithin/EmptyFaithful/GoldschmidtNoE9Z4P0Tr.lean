@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P0Off
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,25 +18,13 @@ theorem mem_Qset_iff {V' : Type} [CommGroup V'] [Finite V'] {X Tb' P' : Subgroup
   rw [h.Qset_eq]
   exact ⟨fun hA => h.isA2_iff.mpr hA, fun hA => h.isA2_iff.mp hA⟩
 
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {y z : M} (hy2 : orderOf y = 2)
-    (hz : z ∈ Subgroup.zpowers y) : z = 1 ∨ z = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hmod : y ^ (k % (orderOf y : ℤ)) = y ^ k := zpow_mod_orderOf y k
-  rw [hy2] at hmod
-  push_cast at hmod
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← hmod, h0, zpow_zero]
-  · right
-    rw [← hmod, h1, zpow_one]
-
 omit [Finite V] in
 theorem isA2_zpowers_of_orderOf_two {x : MulAut V} (hxG : x ∈ G) (hx2 : orderOf x = 2) :
     IsA2 G (Subgroup.zpowers x) := by
   have hx1 : x ≠ 1 := fun e => by rw [e] at hx2; simp at hx2
   exact ⟨Subgroup.zpowers_le.mpr hxG,
     fun e => hx1 (Subgroup.mem_bot.mp (e ▸ Subgroup.mem_zpowers x)),
-    isElemAbelian2_zpowers_of_sq (by rw [← hx2]; exact pow_orderOf_eq_one x)⟩
+    ASVolI.burnsideK312_AS_zpowers_elem (by rw [← hx2]; exact pow_orderOf_eq_one x)⟩
 
 theorem isA2_iff_of_suppData (hS : SuppData G U W) (h : E9Z4Str (autSub G U) Tb P)
     {A : Subgroup (MulAut V)} :
@@ -51,7 +41,7 @@ theorem isA2_iff_of_suppData (hS : SuppData G U W) (h : E9Z4Str (autSub G U) Tb 
       have hmem : resHom U ⟨b, hS.stab (hAG hb)⟩ ∈ autSub A U :=
         mem_autSub.mpr ⟨⟨b, hS.stab (hAG hb)⟩, hb, rfl⟩
       rw [hAy] at hmem
-      exact eq_one_or_eq_of_mem_zpowers hy2 hmem
+      exact ProperTwoGeneratedCore.involution_zpowers_elements hy2 hmem
     have hres1 : ∀ (b : MulAut V) (hb : b ∈ A),
         resHom U ⟨b, hS.stab (hAG hb)⟩ = 1 → b = 1 := by
       intro b hb e

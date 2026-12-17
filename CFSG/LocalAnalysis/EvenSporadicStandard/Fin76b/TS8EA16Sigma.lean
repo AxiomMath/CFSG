@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8D8Spec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8D8Group
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EA16Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EA16Def
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +47,7 @@ theorem elAb16_of_sylow {G : Type} [Group G] [Finite G] {m : ℕ} (hG : Nat.card
     (A : Subgroup G) (hA : ∀ a ∈ A, a * a = 1) : Nat.card ↥A ≤ 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hS0p : IsPGroup 2 S0 := IsPGroup.of_card (n := 8) (by rw [hS0card]; norm_num)
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (ea16_isPGroup_two hA)
+  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (isPGroup_of_mul_self hA)
   have hPmax : ∀ R : Subgroup G, IsPGroup 2 R → R ≤ ⊤ → S0 ≤ R → R ≤ S0 :=
     fun R hR _ hle => max_of_card_odd hG hm hS0card hR hle
   have hQmax : ∀ R : Subgroup G, IsPGroup 2 R → R ≤ ⊤ → (Q : Subgroup G) ≤ R →

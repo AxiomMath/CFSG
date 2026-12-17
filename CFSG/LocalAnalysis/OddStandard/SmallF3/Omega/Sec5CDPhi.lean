@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CDVec
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

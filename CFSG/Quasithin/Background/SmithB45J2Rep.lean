@@ -13,21 +13,6 @@ open CFSG.CharacterTheory.SteinbergBY CFSG.Quasithin.B45Mat CFSG.Quasithin.J2Row
   CFSG.Quasithin.J2Bits FieldFour Matrix Module
 open scoped Kronecker
 
-theorem j2_module_checks :
-    subOK tAA tBB B14 P14 = true ∧
-    subOK tA14 tB14 B64 P64 = true ∧
-    subOK tAAb tBBb B160 P160 = true ∧
-    c6.check tA6 tB6 = true ∧
-    c14.check t14A t14B = true ∧
-    c36.check t36A t36B = true ∧
-    c64.check t64A t64B = true ∧
-    c84.check t84A t84B = true ∧
-    c160.check t160A t160B = true ∧
-    Matrix.trace (untab (wordT tA6 tB6 tw6)) = ω ∧
-    Matrix.trace (untab (wordT t14A t14B tw14)) = ω₂ ∧
-    Matrix.trace (untab (wordT t64A t64B tw64)) = ω₂ :=
-  Certificates.certificate260411
-
 abbrev G6 : Type := ↥Γ₆
 
 @[expose] noncomputable def ga : G6 := ⟨gA, gA_mem⟩
@@ -129,7 +114,7 @@ theorem untab_t36B : untab t36B = rep36 gb := by
 
 theorem inv14 : untab P14 * untab B14 = 1 ∧
     ∀ g, repAA g * untab B14 = untab B14 * (untab P14 * repAA g * untab B14) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec j2_module_checks.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260411.1
   refine ⟨hPB, subInv_of_closure closure_gab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩
   · intro h
     simpa only [untab_tAA] using h
@@ -165,7 +150,7 @@ theorem untab_tB14 : untab tB14 = repA14 gb := by
 
 theorem inv64 : untab P64 * untab B64 = 1 ∧
     ∀ g, repA14 g * untab B64 = untab B64 * (untab P64 * repA14 g * untab B64) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec j2_module_checks.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260411.2.1
   refine ⟨hPB, subInv_of_closure closure_gab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩
   · intro h
     simpa only [untab_tA14] using h
@@ -204,7 +189,7 @@ theorem untab_tBBb : untab tBBb = repAAb gb := by
 
 theorem inv160 : untab P160 * untab B160 = 1 ∧
     ∀ g, repAAb g * untab B160 = untab B160 * (untab P160 * repAAb g * untab B160) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec j2_module_checks.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260411.2.2.1
   refine ⟨hPB, subInv_of_closure closure_gab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩
   · intro h
     simpa only [untab_tAAb] using h
@@ -223,25 +208,25 @@ theorem untab_t160B : untab t160B = rep160 gb := by
 variable {K : Type*} [Field K]
 
 theorem isIrreducible_rep6a (φ : FieldFour →+* K) : (matrixBaseChange φ rep6a).IsIrreducible :=
-  c6.isIrreducible_of_check φ rep6a untab_tA6 untab_tB6 j2_module_checks.2.2.2.1
+  c6.isIrreducible_of_check φ rep6a untab_tA6 untab_tB6 Certificates.certificate260411.2.2.2.1
 
 theorem isIrreducible_rep14a (φ : FieldFour →+* K) :
     (matrixBaseChange φ rep14a).IsIrreducible :=
-  c14.isIrreducible_of_check φ rep14a untab_t14A untab_t14B j2_module_checks.2.2.2.2.1
+  c14.isIrreducible_of_check φ rep14a untab_t14A untab_t14B Certificates.certificate260411.2.2.2.2.1
 
 theorem isIrreducible_rep36 (φ : FieldFour →+* K) : (matrixBaseChange φ rep36).IsIrreducible :=
-  c36.isIrreducible_of_check φ rep36 untab_t36A untab_t36B j2_module_checks.2.2.2.2.2.1
+  c36.isIrreducible_of_check φ rep36 untab_t36A untab_t36B Certificates.certificate260411.2.2.2.2.2.1
 
 theorem isIrreducible_rep64 (φ : FieldFour →+* K) : (matrixBaseChange φ rep64).IsIrreducible :=
-  c64.isIrreducible_of_check φ rep64 untab_t64A untab_t64B j2_module_checks.2.2.2.2.2.2.1
+  c64.isIrreducible_of_check φ rep64 untab_t64A untab_t64B Certificates.certificate260411.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep84 (φ : FieldFour →+* K) : (matrixBaseChange φ rep84).IsIrreducible :=
-  c84.isIrreducible_of_check φ rep84 untab_t84A untab_t84B j2_module_checks.2.2.2.2.2.2.2.1
+  c84.isIrreducible_of_check φ rep84 untab_t84A untab_t84B Certificates.certificate260411.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep160 (φ : FieldFour →+* K) :
     (matrixBaseChange φ rep160).IsIrreducible :=
   c160.isIrreducible_of_check φ rep160 untab_t160A untab_t160B
-    j2_module_checks.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260411.2.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep6b (φ : FieldFour →+* K) : (matrixBaseChange φ rep6b).IsIrreducible := by
   rw [matrixBaseChange_twist]
@@ -265,45 +250,23 @@ noncomputable abbrev w64 : G6 := wordG ga gb tw64
 
 theorem trace_rep6a_w6 : Matrix.trace (rep6a w6) = ω := by
   rw [← untab_wordT rep6a untab_tA6 untab_tB6]
-  exact j2_module_checks.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260411.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep14a_w14 : Matrix.trace (rep14a w14) = ω₂ := by
   rw [← untab_wordT rep14a untab_t14A untab_t14B]
-  exact j2_module_checks.2.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260411.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep64_w64 : Matrix.trace (rep64 w64) = ω₂ := by
   rw [← untab_wordT rep64 untab_t64A untab_t64B]
-  exact j2_module_checks.2.2.2.2.2.2.2.2.2.2.2
+  exact Certificates.certificate260411.2.2.2.2.2.2.2.2.2.2.2
 
 end Reps
-
-theorem isIrreducible_of_finrank_eq_one {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (h : finrank k V = 1) : ρ.IsIrreducible := by
-  have hs : IsSimpleModule k V := isSimpleModule_iff_finrank_eq_one.2 h
-  have hnt : Nontrivial V := Module.nontrivial_of_finrank_eq_succ h
-  have hbt : (⊥ : Subrepresentation ρ) ≠ ⊤ := by
-    intro hbt
-    obtain ⟨v, hv⟩ := exists_ne (0 : V)
-    have hvtop : v ∈ (⊤ : Subrepresentation ρ) := Submodule.mem_top
-    rw [← hbt] at hvtop
-    exact hv ((Submodule.mem_bot k).mp hvtop)
-  have : Nontrivial (Subrepresentation ρ) := ⟨⟨⊥, ⊤, hbt⟩⟩
-  refine ⟨fun U => ?_⟩
-  rcases IsSimpleOrder.eq_bot_or_eq_top U.toSubmodule with h0 | h0
-  · left
-    ext v
-    rw [h0]
-    rfl
-  · right
-    ext v
-    rw [h0]
-    rfl
 
 @[expose] noncomputable def rep1 : G6 →* Matrix (Fin 1) (Fin 1) (ZMod 2) := 1
 
 theorem isIrreducible_rep1 {K : Type*} [Field K] (φ : ZMod 2 →+* K) :
     (matrixBaseChange φ rep1).IsIrreducible :=
-  isIrreducible_of_finrank_eq_one _ (Module.finrank_fin_fun K)
+  M12.isIrreducible_of_finrank_eq_one _ (Module.finrank_fin_fun K)
 
 section Closure
 

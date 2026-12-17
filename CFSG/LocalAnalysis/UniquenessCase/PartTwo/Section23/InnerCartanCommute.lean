@@ -26,8 +26,8 @@ theorem pCoreOf_L_le_T (D : Data G) (Ch : Choice2011 G) (c : Ctx23L D Ch) :
       ((sup_le (Subgroup.le_normalizer (H := c.L)) c.hL.1.1) hn) k).1 hk
   have hO2L_le_O2S : CFSG.Open.pCoreOf 2 c.L ≤
       CFSG.Open.pCoreOf 2 (c.L ⊔ D.T) :=
-    uc22main1_le_pCoreOf (K := c.L ⊔ D.T) (P := CFSG.Open.pCoreOf 2 c.L)
-      ((uc22main1_pCoreOf_le c.L).trans le_sup_left)
+    uc22main1_le_pCoreOf (Y := c.L ⊔ D.T) (W := CFSG.Open.pCoreOf 2 c.L)
+      ((uc22p20b_pCoreOf_le c.L).trans le_sup_left)
       (uc22main1_isPGroup_pCoreOf c.L)
       (fun n hn x hx => uc22main1_conj_mem_pCoreOf hnorm hn hx)
   exact hO2L_le_O2S.trans

@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.DceS5Model
 public import CFSG.Certificates.Kernel.DceWords
 public import Certificates.Data.Kernel.LceSTab
+import CFSG.Init.Core
 
 public section
 
@@ -35,7 +36,7 @@ theorem relsNorm_spec {RR : ℕ → ℕ} {NR : ℕ} (h : CFSG.Certificates.LCE.r
       have h' : Bool.rec (motive := fun _ => Bool) false (CFSG.Certificates.LCE.relsNorm RR n)
           (Nat.blt (Nat.shiftRight (RR n) 12)
             (Nat.shiftLeft 1 (Nat.mul 8 (Nat.land (Nat.shiftRight (RR n) 2) 1023)))) = true := h
-      rw [band_iff] at h'
+      rw [bAnd_eq_true] at h'
       rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hr | rfl
       · exact ih h'.2 r hr
       · exact h'.1

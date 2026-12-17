@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.AbelianComplementConjugacy
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.HallTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +22,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
     by_cases htrivial : Subsingleton G
     · have : Subsingleton G := htrivial
       refine ⟨1, ?_⟩
-      rw [subgroup_map_conj_one]
+      rw [map_conj_one']
       exact Subsingleton.elim _ _
     have : Nontrivial G := not_subsingleton_iff_nontrivial.mp htrivial
     obtain ⟨kernel, hminimal⟩ := exists_minimal_nontrivial_normal (G := G)
@@ -30,7 +32,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
     let quotient := QuotientGroup.mk' kernel
     have hquotientSmall : Nat.card (G ⧸ kernel) < size := by
       rw [← hsize]
-      exact quotient_card_lt_of_nontrivial_subgroup kernel hminimal.1.2
+      exact card_quotient_lt_of_ne_bot kernel hminimal.1.2
     obtain ⟨quotientConjugator, hquotientConjugacy⟩ :=
       ih (Nat.card (G ⧸ kernel)) hquotientSmall
         (G := G ⧸ kernel) (first.map quotient) (second.map quotient)
@@ -43,7 +45,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
       HallFor.map primes first (MulAut.conj firstConjugator).toMonoidHom
         (MulAut.conj firstConjugator).surjective hfirst
     have hmapEq : adjusted.map quotient = second.map quotient := by
-      rw [map_conjugate_subgroup_eq, hfirstConjugator]
+      rw [Timmesfeld.RankOne.map_map_conj, hfirstConjugator]
       exact hquotientConjugacy
     have hjoinEq : adjusted ⊔ kernel = second ⊔ kernel := by
       have heq := congrArg (fun subgroup : Subgroup (G ⧸ kernel) => subgroup.comap quotient) hmapEq
@@ -69,7 +71,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
         refine ⟨conjugator, ?_⟩
         have hmapped := congrArg (fun subgroup : Subgroup overgroup => subgroup.map overgroup.subtype)
           hconjugacy
-        rw [map_conjugate_subgroup_eq, Subgroup.map_subgroupOf_eq_of_le hadjustedLe,
+        rw [Timmesfeld.RankOne.map_map_conj, Subgroup.map_subgroupOf_eq_of_le hadjustedLe,
           Subgroup.map_subgroupOf_eq_of_le hsecondLe] at hmapped
         exact hmapped
       have hovergroupTop : overgroup = ⊤ := not_ne_iff.mp hovergroupNe
@@ -89,7 +91,7 @@ theorem hall_conjugacy_of_solvable {G : Type u} [Group G] [Finite G] [Group.IsSo
             _ = adjusted ⊔ kernel := hjoinEq.symm
             _ = ⊤ := hovergroupTop
         refine ⟨1, ?_⟩
-        rw [subgroup_map_conj_one, hadjustedTop, hsecondTop]
+        rw [map_conj_one', hadjustedTop, hsecondTop]
       have hkernelOrder : PrimeSetOrder primesᶜ (Nat.card kernel) := by
         rw [hkernelCard]
         exact PrimeSetOrder.prime_pow primesᶜ kernelPrime hkernelPrime hkernelMem dimension

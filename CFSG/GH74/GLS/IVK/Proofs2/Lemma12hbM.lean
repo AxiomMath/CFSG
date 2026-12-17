@@ -3,6 +3,7 @@ module
 public import CFSG.Dihedral.Glauberman.DicksonMaxTrace
 public import CFSG.GH74.GLS.IVK.L2.FixedSL
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -88,7 +89,7 @@ theorem exists_fixed_lift_of_odd (hF : ringChar F ≠ 2) {x : PSL(2, F)}
   rcases (mk_eq_mk_iff _ _).1 hx.symm with h | h
   · exact ⟨X, rfl, h⟩
   · exfalso
-    apply neg_one_ne_one_SL (Ring.two_ne_zero hF)
+    apply neg_one_ne_one_sl2 (Ring.two_ne_zero hF)
     have hm : mk X ^ orderOf (mk X) = 1 := pow_orderOf_eq_one _
     rcases CFSG.Glauberman.Dickson.MaxTrace.pow_lift hm with h1 | h1
     · have := congrArg (Matrix.SpecialLinearGroup.map σ.toRingHom) h1
@@ -164,7 +165,7 @@ theorem no_twist (hσ : σ * σ = 1) (hF : ringChar F ≠ 2) {X D : SL(2, F)}
         = D * (X * X) * D⁻¹ := by group
       _ = -1 := by rw [hXX, mul_neg, mul_one, neg_mul, mul_inv_cancel]
   rw [hσδ, hδδ] at key
-  exact neg_one_ne_one_SL (Ring.two_ne_zero hF) key.symm
+  exact neg_one_ne_one_sl2 (Ring.two_ne_zero hF) key.symm
 
 theorem exists_twist_sl (hσ : σ * σ = 1) (hσ1 : σ ≠ 1) (X : SL(2, F))
     (hX : X * Matrix.SpecialLinearGroup.map σ.toRingHom X = 1) :

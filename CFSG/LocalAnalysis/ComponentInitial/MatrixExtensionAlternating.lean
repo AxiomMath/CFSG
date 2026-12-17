@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionBasic
+import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,38 +15,6 @@ namespace MatrixExtension
 
 open Matrix
 open scoped commutatorElement
-
-theorem exists_ne_of_four {n : ℕ} (hn : 4 ≤ n) (a b c : Fin n) :
-    ∃ l : Fin n, l ≠ a ∧ l ≠ b ∧ l ≠ c := by
-  classical
-  by_contra! h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c} := fun z _ => by
-    by_cases hza : z = a
-    · simp [hza]
-    by_cases hzb : z = b
-    · simp [hzb]
-    simp [h z hza hzb]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have := Finset.card_le_three (a := a) (b := b) (c := c)
-  omega
-
-theorem exists_ne_of_five {n : ℕ} (hn : 5 ≤ n) (a b c d : Fin n) :
-    ∃ l : Fin n, l ≠ a ∧ l ≠ b ∧ l ≠ c ∧ l ≠ d := by
-  classical
-  by_contra! h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b, c, d} := fun z _ => by
-    by_cases hza : z = a
-    · simp [hza]
-    by_cases hzb : z = b
-    · simp [hzb]
-    by_cases hzc : z = c
-    · simp [hzc]
-    simp [h z hza hzb hzc]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have := Finset.card_le_four (a := a) (b := b) (c := c) (d := d)
-  omega
 
 section Off
 
@@ -82,7 +55,7 @@ theorem act_binaryTransvection_eq_of_ne (hn : 5 ≤ n)
       (g : Matrix (Fin n) (Fin n) (ZMod 2))ᵀ) (hC : ∀ g, ∀ c ∈ π.ker, act g c = c)
     {a b : Fin n} (hab : a ≠ b) {i j : Fin n} (hi : i ≠ b) (hj : j ≠ b) {x : M}
     (hx : π x = binaryOff i j) : act (𝕏 hab) x = x := by
-  obtain ⟨l, hla, hlb, hli, hlj⟩ := exists_ne_of_five hn a b i j
+  obtain ⟨l, hla, hlb, hli, hlj⟩ := exists_ne_four hn a b i j
   rw [← commutatorElement_binaryTransvection hla.symm hlb hab]
   refine act_commutatorElement_apply_eq act hC (act_sub_mem_ker hπact ?_)
     (act_sub_mem_ker hπact ?_)
@@ -121,8 +94,8 @@ theorem alt_defect_eq_of_commutator
   have hcomm : act (𝕏 hai) (o i j) =
       act (𝕏 hak) (act (𝕏 hki) (act (𝕏 hak) (act (𝕏 hki) (o i j)))) := by
     rw [← commutatorElement_binaryTransvection hak hki hai, commutatorElement_def,
-      binaryTransvection_inv, binaryTransvection_inv, act_mul_apply, act_mul_apply,
-      act_mul_apply]
+      binaryTransvection_inv, binaryTransvection_inv, rep_mul_apply, rep_mul_apply,
+      rep_mul_apply]
   rw [hcomm, e₁, e₂]
   simp only [map_add, f₁, e₁, e₂, f₂, f₃, f₄, k₁, k₂]
   linear_combination (norm := match_scalars <;> decide) (0 : ZMod 2) • (rfl : c₁ = c₁)
@@ -141,7 +114,7 @@ theorem alt_defect_eq_of_commute
   have k₁ : ∀ g, act g c₁ = c₁ := fun g => hC g _ hc₁
   have k₂ : ∀ g, act g c₂ = c₂ := fun g => hC g _ hc₂
   have h := congrArg (fun g => act g (o i j)) (binaryTransvection_commute hai hbj hib hja)
-  simp only [act_mul_apply, e₁, e₂, map_add, k₁, k₂] at h
+  simp only [rep_mul_apply, e₁, e₂, map_add, k₁, k₂] at h
   linear_combination (norm := match_scalars <;> decide) (1 : ZMod 2) • h
 
 theorem alt_defect_eq_add
@@ -175,8 +148,8 @@ theorem alt_defect_eq_add
   have hcomm : act (𝕏 haj) (o i j) =
       act (𝕏 hai) (act (𝕏 hij) (act (𝕏 hai) (act (𝕏 hij) (o i j)))) := by
     rw [← commutatorElement_binaryTransvection hai hij haj, commutatorElement_def,
-      binaryTransvection_inv, binaryTransvection_inv, act_mul_apply, act_mul_apply,
-      act_mul_apply]
+      binaryTransvection_inv, binaryTransvection_inv, rep_mul_apply, rep_mul_apply,
+      rep_mul_apply]
   rw [hcomm, e₁, e₃, e₄]
   simp only [map_add, e₁, e₂, e₃, e₄, f₁, k₁, k₂, k₃]
   linear_combination (norm := match_scalars <;> decide) (0 : ZMod 2) • (rfl : c₁ = c₁)
@@ -192,7 +165,7 @@ theorem alt_defect_symm (hn : 4 ≤ n)
     act (𝕏 hai) (o i j) - o i j - o a j = act (𝕏 hji') (o i' a) - o i' a - o j a := by
   by_cases hii' : i = i'
   · subst hii'
-    obtain ⟨k, hka, hki, hkj⟩ := exists_ne_of_four hn a i j
+    obtain ⟨k, hka, hki, hkj⟩ := exists_ne_three hn a i j
     have h1 := alt_defect_eq_of_commute hπact hC ho hai (Ne.symm hkj) hji.symm hka hki.symm
     have h2 := alt_defect_eq_of_commutator hπact hC hF1 ho (a := j) (i := k) (j := a) (k := i)
       hkj.symm hji hki.symm hka.symm hai
@@ -209,16 +182,13 @@ theorem alt_act_eq_self (hn : 4 ≤ n)
     {o : Fin n → Fin n → M} (ho : ∀ i j, π (o i j) = binaryOff i j)
     (hos : ∀ i j, o i j = o j i) (hod : ∀ i, o i i = 0) {a i : Fin n} (hai : a ≠ i) :
     act (𝕏 hai) (o a i) = o a i := by
-  obtain ⟨j, hja, hji⟩ := exists_ne_ne_of_three_le (by omega) a i
+  obtain ⟨j, hja, hji⟩ := exists_ne_ne (by omega) a i
   have h := alt_defect_eq_add hπact hC hF1 ho hod hai hji.symm hja.symm
   have h' := alt_defect_symm hn hπact hC hF1 ho hos (j := i) (i := j) (i' := j) hja.symm
     hji.symm hji.symm hja.symm
   rw [hos j i, hos j a, hos i a] at h'
   rw [h'] at h
   linear_combination (norm := match_scalars <;> decide) (1 : ZMod 2) • h
-
-theorem zmod_two_add_self (x : M) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem exists_off_equivariant_lifts (hn : 4 ≤ n)
     (hπact : ∀ g x, π (act g x) = (g : Matrix (Fin n) (Fin n) (ZMod 2)) * π x *
@@ -248,7 +218,7 @@ theorem exists_off_equivariant_lifts (hn : 4 ≤ n)
     · rfl
     · simp [ho₀, h, lt_asymm h]
   have ho₀d : ∀ i, o₀ i i = 0 := fun i => by simp [ho₀]
-  choose t ht using fun a j : Fin n => exists_ne_ne_of_three_le (by omega : 3 ≤ n) a j
+  choose t ht using fun a j : Fin n => exists_ne_ne (by omega : 3 ≤ n) a j
   set d : Fin n → Fin n → M := fun a j =>
     act (𝕏 (ht a j).1.symm) (o₀ (t a j) j) - o₀ (t a j) j - o₀ a j with hd
   have hdmem : ∀ a j, a ≠ j → d a j ∈ π.ker := fun a j haj =>
@@ -294,7 +264,7 @@ theorem exists_off_equivariant_lifts (hn : 4 ≤ n)
     · subst hib
       subst hjb
       simp only [↓reduceIte, ho₀d, map_zero, hdd, zero_add, ho₀s j a, hds j a]
-      exact (zmod_two_add_self _).symm
+      exact (f2_add_self _).symm
     · subst hib
       rw [ite_eq_left rfl, ite_eq_right hjb, add_zero]
       by_cases hja : j = a
@@ -442,7 +412,7 @@ theorem binaryAlt_commute (hn : 5 ≤ n) (act : GL (Fin n) (ZMod 2) →* MulAut 
       ((π x).toAdd : Matrix (Fin n) (Fin n) (ZMod 2)) = binaryOff i j →
       ((π y).toAdd : Matrix (Fin n) (Fin n) (ZMod 2)) = binaryOff i l → ⁅x, y⁆ = 1 := by
     intro x y i j l hij hil hjl hx hy
-    obtain ⟨k, hki, hkj, hkl⟩ := exists_ne_of_four (by omega) i j l
+    obtain ⟨k, hki, hkj, hkl⟩ := exists_ne_three (by omega) i j l
     refine key (binaryTransvection hkl.symm) x y (p i k) ?_ ?_
     · rw [hπact, hx, binaryTransvection_congr_binaryOff_of_ne _ (Ne.symm hki) (Ne.symm hkj)]
     · rw [hπact, hp, hy, binaryOff_comm i k, binaryTransvection_congr_binaryOff_left _ hki.symm,
@@ -451,7 +421,7 @@ theorem binaryAlt_commute (hn : 5 ≤ n) (act : GL (Fin n) (ZMod 2) →* MulAut 
       ((π x).toAdd : Matrix (Fin n) (Fin n) (ZMod 2)) = binaryOff i j →
       ((π y).toAdd : Matrix (Fin n) (Fin n) (ZMod 2)) = binaryOff k m → ⁅x, y⁆ = 1 := by
     intro x y i j k m _ hkm _ _ _ _ hx hy
-    obtain ⟨l, hli, hlj, hlk, hlm⟩ := exists_ne_of_five hn i j k m
+    obtain ⟨l, hli, hlj, hlk, hlm⟩ := exists_ne_four hn i j k m
     refine key (binaryTransvection hlm.symm) x y (p k l) ?_ ?_
     · rw [hπact, hx, binaryTransvection_congr_binaryOff_of_ne _ (Ne.symm hli) (Ne.symm hlj)]
     · rw [hπact, hp, hy, binaryOff_comm k l, binaryTransvection_congr_binaryOff_left _ hlk.symm,
@@ -465,7 +435,7 @@ theorem binaryAlt_commute (hn : 5 ≤ n) (act : GL (Fin n) (ZMod 2) →* MulAut 
       exact commutatorElement_eq_one_of_mem_center_left (hC (hzero hx)) y
     by_cases hkl : k = l
     · rw [hkl, binaryOff_self] at hy
-      exact commutatorElement_eq_one_of_mem_center_right x (hC (hzero hy))
+      exact ecp_comm_center_right x (hC (hzero hy))
     by_cases hki : k = i
     · subst hki
       by_cases hlj : l = j
@@ -541,14 +511,14 @@ theorem binaryAlt_sq_eq_one (hn : 3 ≤ n) (act : GL (Fin n) (ZMod 2) →* MulAu
       exact hC2 x (by
         rw [MonoidHom.mem_ker]
         exact Multiplicative.toAdd.injective (Subtype.ext hx))
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hn i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
     obtain ⟨y, hy⟩ := hlift i k
     have hysq : y ^ 2 ∈ π.ker := by
       rw [MonoidHom.mem_ker]
       apply Multiplicative.toAdd.injective
       apply Subtype.ext
       rw [map_pow, toAdd_pow, AddSubgroup.coe_nsmul, hy, two_nsmul]
-      exact binary_add_self _
+      exact mat_add_self _
     have hgy : π (act (binaryTransvection hkj.symm) y) = π (y * x) := hinj (by
       rw [hπact, hy, binaryOff_comm i k, binaryTransvection_congr_binaryOff_left _ hki.symm,
         map_mul, toAdd_mul, AddSubgroup.coe_add, hy, hx, binaryOff_comm k i, binaryOff_comm j i])

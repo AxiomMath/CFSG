@@ -8,6 +8,11 @@ import CFSG.RankThree.SteinbergBRThreeG2Noninner
 import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -18,13 +23,13 @@ open CFSG.RankThree.Chevalley.SteinbergBT (orderOf_entrywiseAdjointAut not_commu
   card_fixSubfield pow_card_eq_self_of_mem)
 open CFSG.ComponentClassification.UnbalancedCatalog (ringAut_commute mem_zpowers_of_fixed
   entrywiseFixedGroup_eq_fixedFieldImage even_G2_exact_automorphism_normal_form
-  entrywise_baseChangeGL_restrict units_map_entrywise_refl_k ringEquiv_eq_refl_of_card_two)
+  entrywise_baseChangeGL_restrict)
 open CFSG.LocalAnalysis.ComponentInitial (finite_field_prime_power_characteristic
   finite_field_automorphism_fixed_field_cardinality)
 open CFSG.RankThree.Chevalley (exists_mulEquiv_adjointGroup_of_untwisted
   three_G2_subfield_normalizer_and_pointwise_automorphism_centralizer)
 open CFSG.RankThree (three_G2_noninner_odd_prime_local_core_trivial)
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2 g2Two_derived)
+open CFSG.QuasithinUnique.Id2519 (g2Two_derived)
 open scoped commutatorElement
 
 namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
@@ -32,21 +37,8 @@ namespace CFSG.SignalizerFunctorTheorem.CatalogBridge
 theorem isSimpleGroup_fixedFieldImage_G2
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
     (hk : 3 ≤ Nat.card (fixSubfield σ)) : IsSimpleGroup (fixedFieldImage .G2 σ) := by
-  have : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) := isSimpleGroup_adjointGroup_g2 hk
+  have : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk
   exact (fixedFieldImageEquiv (τ := .G2) σ).symm.isSimpleGroup
-
-theorem g2Two_derived_nonabelian
-    {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
-    ∃ a b : ↥(commutator ↥(adjointGroup .G2 k)), a * b ≠ b * a := by
-  obtain ⟨hs, hcard⟩ := g2Two_derived hk
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup ↥(commutator ↥(adjointGroup .G2 k)) := hs
-  let _ : CommGroup ↥(commutator ↥(adjointGroup .G2 k)) :=
-    { (inferInstance : Group ↥(commutator ↥(adjointGroup .G2 k))) with mul_comm := hcon }
-  have hp := IsSimpleGroup.prime_card (α := ↥(commutator ↥(adjointGroup .G2 k)))
-  rw [hcard] at hp
-  exact absurd hp (by norm_num)
 
 theorem nonempty_mulEquiv_fixedGroup_G2
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) :
@@ -91,7 +83,7 @@ theorem fStarSimple_fixed_evenG2
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) hd2
-    have : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) := isSimpleGroup_adjointGroup_g2 hk3
+    have : IsSimpleGroup (adjointGroup .G2 (fixSubfield σ)) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk3
     have hnk : ∃ a b : adjointGroup .G2 (fixSubfield σ), a * b ≠ b * a := by
       by_contra hcon
       push Not at hcon
@@ -135,7 +127,7 @@ theorem threeG2_zpowers_of_fixes
     rw [MulAut.smul_def]
     exact hβ' y (Subgroup.mem_subgroupOf.1 hy)
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality Nat.prime_three hf hK
-  have hT : ∀ c, (fr ^ d) c = c ^ 3 ^ d := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, (fr ^ d) c = c ^ 3 ^ d := pow_apply_eq_pow_of_frobenius hfr d
   have hFr : ReeTag.G2.finiteFrobeniusAut K ^ d = entrywiseAdjointAut ReeTag.G2.tag (fr ^ d) := by
     rw [← exactNormalAut_one_eq_finiteFrobeniusAut_pow ReeTag.G2 (σ := fr ^ d) (j := d) hT,
       FieldGraphFieldPointwise.exactNormalAut_one_zero_eq]
@@ -241,7 +233,7 @@ theorem eq_one_of_forall_fixedFieldImage_evenG2
       have hc : (⟨g', hg'⟩ : adjointGroup .G2 k) ∈ Subgroup.center (adjointGroup .G2 k) := by
         refine Subgroup.mem_center_iff.2 fun j => Subtype.ext ?_
         have h1 := hid j j.2
-        rw [hψ1, units_map_entrywise_refl_k] at h1
+        rw [hψ1, ComponentClassification.UnbalancedCatalog.units_map_entrywise_refl] at h1
         change (j : ModGL .G2 k) * g' = g' * j
         rw [← mul_inv_eq_iff_eq_mul.1 h1]
       rw [hZ, Subgroup.mem_bot] at hc
@@ -293,7 +285,7 @@ theorem hS2_evenG2
         MulAut.conj g * (δ * entrywiseAdjointAut .G2 φ) := by
       calc MulAut.conj (δ g) * (δ * entrywiseAdjointAut .G2 φ) =
           δ * (MulAut.conj g * entrywiseAdjointAut .G2 φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * entrywiseAdjointAut .G2 φ * δ := hβδ'
         _ = MulAut.conj g * (δ * entrywiseAdjointAut .G2 φ) := by rw [mul_assoc, hcommδ]
     exact (hmemJ g).2 (hinj (mul_right_cancel e1))

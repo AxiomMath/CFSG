@@ -5,6 +5,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoChar2C0Basic
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -101,7 +109,7 @@ theorem map_oUpperTwo {P Q : Type*} [Group P] [Group Q] [Finite P] (f : P →* Q
     refine ⟨m, ⟨hm, ?_⟩, rfl⟩
     have h1 : m ^ orderOf (f m) ∈ f.ker := by
       rw [MonoidHom.mem_ker, map_pow, pow_orderOf_eq_one]
-    have h2 : Odd (orderOf (m ^ orderOf (f m))) := RankTwoL3Even.odd_orderOf_of_mem hker h1
+    have h2 : Odd (orderOf (m ^ orderOf (f m))) := ABGTheoremB.odd_orderOf_of_mem hker h1
     have h3 : orderOf m ∣ orderOf (f m) * orderOf (m ^ orderOf (f m)) := by
       refine orderOf_dvd_of_pow_eq_one ?_
       rw [pow_mul, pow_orderOf_eq_one]
@@ -146,13 +154,13 @@ theorem actsIn_iff {T : Subgroup G} {U : Subgroup C} :
 variable (hZC : center C = ⊥) (hψ : IsActionHom A (MulAut.conj : C →* MulAut C).range ψ)
 
 @[expose] noncomputable def toC : ↥A →* C :=
-  (MonoidHom.ofInjective (RankTwoHypIIY.conj_injective_of_center_eq_bot hZC)).symm.toMonoidHom.comp
+  (MonoidHom.ofInjective (conj_injective_of_center_bot hZC)).symm.toMonoidHom.comp
     ((ψ.comp (inclusion (le_normalizer : A ≤ normalizer (A : Set G)))).codRestrict _
       fun a => hψ.map_mem a a.2)
 
 theorem conj_toC (a : ↥A) :
     MulAut.conj (toC hZC hψ a) = ψ ⟨a, le_normalizer a.2⟩ := by
-  have h := MonoidHom.apply_ofInjective_symm (RankTwoHypIIY.conj_injective_of_center_eq_bot hZC)
+  have h := MonoidHom.apply_ofInjective_symm (conj_injective_of_center_bot hZC)
     (((ψ.comp (inclusion (le_normalizer : A ≤ normalizer (A : Set G)))).codRestrict _
       fun a => hψ.map_mem a a.2) a)
   exact h
@@ -160,7 +168,7 @@ theorem conj_toC (a : ↥A) :
 theorem toC_eq_iff {a : ↥A} {c : C} :
     toC hZC hψ a = c ↔ ψ ⟨a, le_normalizer a.2⟩ = MulAut.conj c := by
   rw [← conj_toC hZC hψ a]
-  exact (RankTwoHypIIY.conj_injective_of_center_eq_bot hZC).eq_iff.symm
+  exact (conj_injective_of_center_bot hZC).eq_iff.symm
 
 theorem toC_surjective : Function.Surjective (toC hZC hψ) := by
   intro c
@@ -172,7 +180,7 @@ theorem mem_ker_toC {a : ↥A} : a ∈ (toC hZC hψ).ker ↔ (a : G) ∈ central
   exact hψ.eq_one_iff _
 
 theorem card_ker_toC : Nat.card (toC hZC hψ).ker = Nat.card (center A) := by
-  rw [← RankTwoL3Even.card_inf_centralizer_eq]
+  rw [← card_inf_centralizer_eq_card_center]
   refine Nat.card_congr
     { toFun := fun a => ⟨a.1, mem_inf.2 ⟨a.1.2, (mem_ker_toC hZC hψ).1 a.2⟩⟩
       invFun := fun b => ⟨⟨b.1, (mem_inf.1 b.2).1⟩, (mem_ker_toC hZC hψ).2 (mem_inf.1 b.2).2⟩
@@ -199,7 +207,7 @@ theorem mem_of_toC_eq (hZA : Odd (Nat.card (center A))) {a b : ↥A} (ha : a * a
   have hz : z ∈ (toC hZC hψ).ker := by
     rw [hzdef, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
   have hzodd : Odd (orderOf z) :=
-    RankTwoL3Even.odd_orderOf_of_mem (by rw [card_ker_toC]; exact hZA) hz
+    ABGTheoremB.odd_orderOf_of_mem (by rw [card_ker_toC]; exact hZA) hz
   have hcomm : Commute a z := by
     have hzC := (mem_ker_toC hZC hψ).1 hz
     exact Subtype.ext (mem_centralizer_iff.1 hzC a a.2)
@@ -226,9 +234,9 @@ theorem not_mem_centralizer (hc : Sec3 A R T g) (h32 : Lemma32) {t : G} (ht : t 
   have hg : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [normalizer_centralizer_eq hc.hyp.standard]
     exact hc.not_mem
-  have hodd := (tightlyEmbedded_centralizer hc.hyp.standard).2 g hg
-  refine ht1 (RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hodd (mem_inf.2 ⟨htK, hc.sylowT.le ht⟩)) (k := 1) ?_)
+  have hodd := (Open.standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard).2 g hg
+  refine ht1 (eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hodd (mem_inf.2 ⟨htK, hc.sylowT.le ht⟩)) (n := 1) ?_)
   rw [pow_one]
   exact (hc.elemT h32).2 t ht
 
@@ -237,7 +245,7 @@ theorem sec3_rightConjugate (hc : Sec3 A R T g) {a : G} (ha : a ∈ A) :
   refine ⟨hc.hyp, hc.sylowR, fun h => hc.not_mem ?_, ?_, ?_⟩
   · have := mul_mem h (inv_mem (le_normalizer ha))
     rwa [mul_inv_cancel_right] at this
-  · have := AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowT a
+  · have := J2End.isSylowOf_conj hc.sylowT a
     rwa [rightConjugate_mul] at this
   · intro x hx
     rw [mem_rightConjugate_iff] at hx
@@ -271,7 +279,7 @@ theorem exists_conj_of_mem (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theore
 theorem involution_of_conj (hc : Sec3 A R T g) (h32 : Lemma32) {t : G} (ht : t ∈ T)
     (htN : t ∈ normalizer (A : Set G)) {x : C} (hx : ψ ⟨t, htN⟩ = MulAut.conj x) :
     x * x = 1 ∧ (t ≠ 1 → x ≠ 1) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   refine ⟨hinj ?_, fun ht1 hx1 => ?_⟩
   · have h1 : (⟨t * t, mul_mem htN htN⟩ : normalizer (A : Set G)) = 1 :=
       Subtype.ext (show t * t = 1 by rw [← sq]; exact (hc.elemT h32).2 t ht)
@@ -314,7 +322,7 @@ theorem img_centralizer_eq (hZA : Odd (Nat.card (center A))) {t : G}
     (htN : t ∈ normalizer (A : Set G)) (ht2 : t ^ 2 = 1) {x : C}
     (hx : ψ ⟨t, htN⟩ = MulAut.conj x) :
     img ψ (A ⊓ centralizer ({t} : Set G)) = cent x := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   ext c
   rw [mem_img, mem_centralizer_singleton_iff]
   constructor
@@ -425,10 +433,10 @@ theorem eq_one_of_residualMem (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08L
   have htK : t ∈ rightConjugate (centralizer (A : Set G)) g := hc.sylowT.le ht
   rw [mem_rightConjugate_iff] at htAg htK
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hodd : Odd (orderOf (g * t * g⁻¹)) :=
-    RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨htAg, htK⟩)
-  have h1 : g * t * g⁻¹ = 1 := RankTwoL3Even.eq_one_of_odd_of_pow_two hodd (k := 1)
+    ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨htAg, htK⟩)
+  have h1 : g * t * g⁻¹ = 1 := eq_one_of_odd_orderOf hodd (n := 1)
     (by rw [pow_one, conj_pow, ht2, mul_one, mul_inv_cancel])
   exact ht1 (by
     calc t = g⁻¹ * (g * t * g⁻¹) * g := by group
@@ -493,7 +501,7 @@ theorem exists_pow_mem_center (hZA : Odd (Nat.card (center A))) {t : G}
   obtain ⟨b, hb, rfl⟩ := ha
   obtain ⟨k, hk⟩ := RankTwoChar2C0.exists_two_pow_mem_ker φ hφs hker hchar hb
   refine ⟨k, ?_⟩
-  rw [RankTwoL3Even.map_center_eq_inf_centralizer]
+  rw [center_map_subtype_eq_inf_centralizer]
   have h1 : inclusion hle (b ^ 2 ^ k) ∈ (toC hZC hψ).ker := by
     rw [MonoidHom.mem_ker]
     exact congrArg Subtype.val (MonoidHom.mem_ker.1 hk)
@@ -507,7 +515,7 @@ theorem actsIn_zx (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
       ψ ⟨t, htN⟩ = MulAut.conj x → CharTwo x)
     {t₀ : G} (ht₀ : t₀ ∈ T) (ht₀1 : t₀ ≠ 1) (ht₀N : t₀ ∈ normalizer (A : Set G)) {x₀ : C}
     (hx₀ : ψ ⟨t₀, ht₀N⟩ = MulAut.conj x₀) : ActsIn ψ T (zx x₀) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hTel := hc.elemT h32
   have hF : ∀ t ∈ T, t ≠ 1 → ∀ a ∈ CFSG.inSubgroup CFSG.generalizedFitting
       (A ⊓ centralizer ({t} : Set G)), ∃ k : ℕ, a ^ 2 ^ k ∈ (center A).map A.subtype := by
@@ -552,7 +560,7 @@ theorem actsIn_zx (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
 
 theorem card_le_of_actsIn [Finite C] (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma34)
     (hc : Sec3 A R T g) {U : Subgroup C} (hT : ActsIn ψ T U) : Nat.card T ≤ Nat.card U := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have key : ∀ s : T, ∃ c : U, ψ ⟨s, hc.le_normalizer s.2⟩ = MulAut.conj (c : C) := by
     intro s
     obtain ⟨c, hc'⟩ := exists_conj_of_mem hψ hc h32 h4 h34 s.2 (hc.le_normalizer s.2)

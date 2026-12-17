@@ -8,24 +8,13 @@ public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open Module
-
-private theorem four_dvd_of_two_pow_modEq_one {n : ℕ} (h : 2 ^ n ≡ 1 [MOD 5]) : 4 ∣ n := by
-  have hz : (2 : ZMod 5) ^ n = 1 := by
-    have h' : ((2 ^ n : ℕ) : ZMod 5) = ((1 : ℕ) : ZMod 5) := by
-      rw [ZMod.natCast_eq_natCast_iff]
-      exact h
-    simpa [Nat.cast_pow] using h'
-  have hord : orderOf (2 : ZMod 5) = 4 := by
-    rw [orderOf_eq_iff (by norm_num)]
-    exact ⟨by decide, fun m hm hm0 => by interval_cases m <;> decide⟩
-  have hdvd := orderOf_dvd_iff_pow_eq_one.mpr hz
-  rwa [hord] at hdvd
 
 private theorem orbit_span_stable {K W : Type*} [CommRing K] [AddCommGroup W] [Module K W]
     (σ : W →ₗ[K] W) (u : W) :

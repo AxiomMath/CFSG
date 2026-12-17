@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413Classical
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -88,7 +89,7 @@ theorem card_le_27_of_mulAut_sp4 (B : Subgroup (MulAut (StatedProj (StatedSp 2 F
   have hcyc : IsCyclic C :=
     isCyclic_of_surjective (fieldAut 2 F).rangeRestrict (fieldAut 2 F).rangeRestrict_surjective
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut (StatedProj (StatedSp 2 F)))) :=
-    fun c _ => mem_normalizer_of_conj_mem fun x hx => hNn.conj_mem x hx c
+    fun c _ => mem_normalizer_of_forall_conj_mem fun x hx => hNn.conj_mem x hx c
   have hsq := sq_mem_sup_of_normal_form (N := N) (C := C) (t := tauAut)
     (fun c hc => by
       obtain ⟨σ, rfl⟩ := hc

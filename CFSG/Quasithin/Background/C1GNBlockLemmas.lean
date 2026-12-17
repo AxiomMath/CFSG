@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.A1a
 public import CFSG.Quasithin.Background.C1GNBlocks
 public import CFSG.Quasithin.Background.C2Blocks
 public import CFSG.Quasithin.EmptyFaithful.S14111
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -30,11 +32,6 @@ theorem isSylowTwoOf_of_le {X T U : Subgroup G} (hT : IsSylowTwoOf T X) (hTU : T
   have h1 : T.relIndex U * U.relIndex X = T.relIndex X :=
     Subgroup.relIndex_mul_relIndex T U X hTU hUX
   exact h.trans (Dvd.intro _ h1)
-
-theorem kGroup_of_injective {A B : Type} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (hB : CFSG.SectionRank.IsKGroupCat B) :
-    CFSG.SectionRank.IsKGroupCat A :=
-  (hB.subgroup f.range).of_mulEquiv (MonoidHom.ofInjective hf)
 
 theorem IsSQTKTC.mono {X U : Subgroup G} (hUX : U ≤ X) (hX : IsSQTKTC X) : IsSQTKTC U := by
   obtain ⟨hK, hS⟩ := hX
@@ -235,17 +232,10 @@ theorem isShort2_eq_bot_of_perfect_le_proper_normal {L K P : Subgroup G} (hL : I
   exact absurd hperf hlt.ne
 
 omit [Finite G] in
-theorem blockU_le_self (L : Subgroup G) : blockU L ≤ L := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  have haL : a ∈ L := pCoreOf_le 2 L ha
-  rw [commutatorElement_def]
-  exact L.mul_mem (L.mul_mem (L.mul_mem haL hb) (L.inv_mem haL)) (L.inv_mem hb)
-
-omit [Finite G] in
 theorem isShort2_ne_bot {L : Subgroup G} (hL : IsShort2 L) : L ≠ ⊥ := by
   intro h
   have h1 : blockZ L < blockU L := hL.2.2.2.2.1
-  have h2 : blockU L ≤ ⊥ := h ▸ blockU_le_self L
+  have h2 : blockU L ≤ ⊥ := h ▸ HardMathSupport.Curtis.Proving.blockU_le_L L
   exact absurd (lt_of_lt_of_le h1 h2) (not_lt_of_ge bot_le)
 
 theorem mem_cComp_of_short {L Y : Subgroup G} (hL : IsShort2 L)
@@ -277,17 +267,6 @@ theorem isSimpleGroup_alternating_of_odd {m : ℕ} (hm : Odd m) (hm3 : 3 ≤ m) 
       omega
     exact alternatingGroup.isSimpleGroup h5
 
-theorem three_dvd_card_alternating {m : ℕ} (hm : 3 ≤ m) :
-    3 ∣ Nat.card (alternatingGroup (Fin m)) := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  have h1 : 3 ∣ m.factorial := Nat.dvd_factorial (by norm_num) hm
-  have h2 : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
-  obtain ⟨c, hc⟩ := h2
-  rw [hc, Nat.mul_div_cancel_left c (by norm_num)]
-  rw [hc] at h1
-  exact Nat.Coprime.dvd_of_dvd_mul_left (by norm_num) h1
-
 theorem three_dvd_card_sl2 (F : Type) [Field F] :
     3 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
   let A : Matrix.SpecialLinearGroup (Fin 2) F :=
@@ -313,7 +292,7 @@ theorem three_dvd_card_of_isChiBlock {X L : Subgroup G} (h : IsChiBlock X L) :
     3 ∣ Nat.card L := by
   rcases h.2 with ⟨n, hn, F, hF, hFt, hcard, α, hα, -⟩ | ⟨m, hm, hm3, α, hα, -⟩
   · exact (three_dvd_card_sl2 F).trans (Subgroup.card_dvd_of_surjective hα)
-  · exact (three_dvd_card_alternating hm3).trans (Subgroup.card_dvd_of_surjective hα)
+  · exact (three_dvd_card_alternatingGroup hm3).trans (Subgroup.card_dvd_of_surjective hα)
 
 omit [Finite G] in
 theorem not_le_of_isAltQuotient {K C : Subgroup G} {n : ℕ} (h : IsAltQuotient K C n) (hn : 3 ≤ n) :
@@ -328,7 +307,7 @@ theorem not_le_of_isAltQuotient {K C : Subgroup G} {n : ℕ} (h : IsAltQuotient 
     have hx : φ x = 1 := MonoidHom.mem_ker.1 (h1 ▸ Subgroup.mem_top x)
     have hy : φ y = 1 := MonoidHom.mem_ker.1 (h1 ▸ Subgroup.mem_top y)
     rw [hx, hy]
-  have h2 := three_dvd_card_alternating hn
+  have h2 := three_dvd_card_alternatingGroup hn
   rw [Nat.card_of_subsingleton (1 : alternatingGroup (Fin n))] at h2
   omega
 
@@ -472,7 +451,7 @@ theorem three_blocks_false {X A B C : Subgroup G} (hX : IsSQTKTC X)
     rcases hi with rfl | rfl | rfl
     exacts [hAX, hBX, hCX]
   rw [hcard] at hEcard
-  have hrank : 3 ≤ CFSG.Open.pRank 3 X := le_pRank Nat.prime_three hEX hE hEcard
+  have hrank : 3 ≤ CFSG.Open.pRank 3 X := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three hEX hE hEcard
   have hX3 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) ≤ 2 := hX.2 3 Nat.prime_three (by norm_num)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have htop : CFSG.Open.pRank 3 (⊤ : Subgroup ↥X) = CFSG.Open.pRank 3 X :=
@@ -484,3 +463,31 @@ end Rank
 end C1GN
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
+
+omit [Finite G] in
+public theorem perfect_of_isAltType_five (hK : IsShort2 K) (h5 : IsAltType K 5) : ⁅K, K⁆ = K := by
+  obtain ⟨α, hα, hαk, -⟩ := h5
+  have hQ : commutator ↥(alternatingGroup (Fin 5)) = ⊤ :=
+    commutator_alternatingGroup_eq_top (by simp)
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
+  apply C1GN.isShort2_eq_top_of_sup_pCore hK (commutator ↥K)
+  have hmap : (commutator ↥K).map α = ⊤ := by
+    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hα]
+    exact hQ
+  have h := Subgroup.comap_map_eq α (commutator ↥K)
+  rw [hmap, Subgroup.comap_top, hαk] at h
+  exact h.symm
+
+end CFSG.Quasithin.Vol2.Ch10.SecF.C10E4

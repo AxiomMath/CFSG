@@ -31,17 +31,6 @@ theorem quotientConj_mk (x : X) (k : J) :
 
 variable {J}
 
-theorem conj_injective_of_center_eq_bot {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro a ha
-  rw [MonoidHom.mem_ker] at ha
-  refine Subgroup.mem_center_iff.mpr fun g => ?_
-  have h := DFunLike.congr_fun ha g
-  rw [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * a = a * g * a⁻¹ * a := by rw [h]
-    _ = a * g := by group
-
 variable (hodd : Odd (Nat.card (Outer (J ⧸ Subgroup.center J))))
   (hZ : Subgroup.center (J ⧸ Subgroup.center J) = ⊥) (P : Subgroup X) (hP : IsPGroup 2 P)
 
@@ -52,13 +41,13 @@ theorem quotientConj_mem_inner (w : P) :
     ⟨w, w.2, rfl⟩
 
 @[expose] noncomputable def innerPart : P →* J ⧸ Subgroup.center J :=
-  (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hZ)).symm.toMonoidHom.comp
+  (MonoidHom.ofInjective (conj_injective_of_center_bot hZ)).symm.toMonoidHom.comp
     (((quotientConj J).comp P.subtype).codRestrict _
       (quotientConj_mem_inner hodd P hP))
 
 theorem conj_innerPart (w : P) :
     MulAut.conj (innerPart hodd hZ P hP w) = quotientConj J w := by
-  rw [← MonoidHom.ofInjective_apply (conj_injective_of_center_eq_bot hZ)]
+  rw [← MonoidHom.ofInjective_apply (conj_injective_of_center_bot hZ)]
   simp only [innerPart, MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
     MulEquiv.apply_symm_apply]
   rfl
@@ -70,7 +59,7 @@ theorem innerPart_conj_mk (w : P) (k : J) :
 
 theorem innerPart_eq_mk (w : P) (hw : (w : X) ∈ J) :
     innerPart hodd hZ P hP w = ((⟨w, hw⟩ : J) : J ⧸ Subgroup.center J) := by
-  apply conj_injective_of_center_eq_bot hZ
+  apply conj_injective_of_center_bot hZ
   rw [conj_innerPart]
   ext q
   induction q using QuotientGroup.induction_on with

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Cpe2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem PA7.cpe_le_F0 (hb : PAB G L t E W z) (a : PA7 L t E z) {g : G} (hgC : g 
   have hubF0 : a.ub ∈ a.F₀ := by
     cases hdc : a.dcase
     · obtain ⟨-, -, -, -, hF, -⟩ := a.d8_props hdc
-      rw [hF]; exact mem_sup_left (mem_zpowers _)
+      rw [hF]; exact Subgroup.mem_sup_left (mem_zpowers _)
     · obtain ⟨hF, -⟩ := a.F₀_e4 hdc
       rw [hF]; exact mem_zpowers _
   by_cases hg1 : g = 1
@@ -49,11 +50,11 @@ theorem PA7.cpe_le_F0 (hb : PAB G L t E W z) (a : PA7 L t E z) {g : G} (hgC : g 
     have hsq : a.u₁ * a.u₁ = 1 := by
       have := pow_orderOf_eq_one a.u₁
       rwa [ho, pow_two] at this
-    have hu1F0 : a.u₁ ∈ a.F₀ := by rw [hF0]; exact mem_sup_right (mem_zpowers _)
+    have hu1F0 : a.u₁ ∈ a.F₀ := by rw [hF0]; exact Subgroup.mem_sup_right (mem_zpowers _)
     have hu1E : ∀ x ∈ a.E₁, a.u₁ * x = x * a.u₁ := fun x hx =>
       Subgroup.mem_centralizer_iff.1 (a.E₁_cent_F₀ hx) a.u₁ hu1F0
     have htF : t * g * t⁻¹ ∈ Open.pCoreOf 2 (Cen a.ub) :=
-      pCoreOf_normal (Cen a.ub) (mem_Cen.2 htub) hgF
+      Quasithin.SimsF5.mono_pCoreOf_conj (Cen a.ub) (mem_Cen.2 htub) hgF
     have h4 := four_elements (Open.pCoreOf 2 (Cen a.ub)) hF4 hubF hgF hubne hub2 hg1 hgub htF
     rcases h4 with h | h | h | h
     · exfalso; apply hg1
@@ -102,11 +103,11 @@ theorem PA7.cpe_le_F0 (hb : PAB G L t E W z) (a : PA7 L t E z) {g : G} (hgC : g 
       rw [hF0]
       rcases hV with h' | h' | h' | h'
       · rw [h', one_mul] at hg_eq
-        rw [hg_eq]; exact mem_sup_right (mem_zpowers _)
+        rw [hg_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
       · exfalso; exact hnotE fun x hx => by have := hcE x hx; rw [h'] at this; exact this
       · rw [h'] at hg_eq
         rw [hg_eq]
-        exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
       · exfalso
         exact hnotE fun x hx => cent_of_tub (by have := hcE x hx; rw [h'] at this; exact this)
           (hEub x hx)

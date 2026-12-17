@@ -7,6 +7,11 @@ public import CFSG.Assembly.OrderReductions.ReplacementGeometry
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.Quasithin.Background.SmithC27Setup
 public import CFSG.Quasithin.EmptyFaithful.S151bRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.GH74.QTGen4.DSGen4 (IsElemSec)
@@ -93,7 +98,7 @@ private theorem relIndex_inf_centralizer_le_of_isMaxElemAbelian {T A V D : Subgr
     hA.2.2 _ (sup_le (inf_le_left.trans hA.1) hVT) hCV
   have hCN : C ≤ Subgroup.normalizer (V : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
-  have e3 := CFSG.OrderReductions.ReplacementGeometry.card_product_mul_card_intersection C V hCN
+  have e3 := card_product_mul_card_intersection C V hCN
   have e1 : (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V *
       Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) = Nat.card V := by
     have := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (A : Set G)) V
@@ -127,22 +132,6 @@ private theorem relIndex_inf_centralizer_le_of_isMaxElemAbelian {T A V D : Subgr
     _ ≤ r₂ * c * w := Nat.mul_le_mul (Nat.mul_le_mul_left _ h6) h5
     _ = r₂ * (w * c) := by ring
 
-private theorem relIndex_ne_zero_of_finite (H K : Subgroup G) : H.relIndex K ≠ 0 := by
-  intro h
-  have := Subgroup.relIndex_mul_card H K
-  rw [h, zero_mul] at this
-  exact (Nat.card_pos (α := K)).ne' this.symm
-
-omit [Finite G] in
-private theorem le_normalizer_of_forall_conj_mem {L K : Subgroup G}
-    (h : ∀ l ∈ L, ∀ k ∈ K, l * k * l⁻¹ ∈ K) : L ≤ Subgroup.normalizer (K : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h l hl k, fun hk => ?_⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hk
-  simpa [mul_assoc] using this
-
 private theorem le_normalizer_thompsonJ_of_le_pCoreOf {L P : Subgroup G} (hP : IsSylowTwoOf P L)
     (hJ : thompsonJ P ≤ pCoreOf 2 L) : L ≤ Subgroup.normalizer (thompsonJ P : Set G) := by
   rw [← GammaExtra.thompsonJ_eq_of_le hJ (pCoreOf_le_of_isSylowTwoOf hP)]
@@ -157,8 +146,8 @@ private theorem commutator_eq_one_of_not_thompsonJ_le
   set V := omegaOneCenterOf E with hVdef
   have hEP : E ≤ P := pCoreOf_le_of_isSylowTwoOf hP
   have hEV : ∀ e ∈ E, ∀ v ∈ V, e * v = v * e := fun e he v hv =>
-    Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf E hv).2 e he
-  have hVE : V ≤ E := fun v hv => (A4.omegaOneCenterOf_le_centerOf E hv).1
+    Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le E hv).2 e he
+  have hVE : V ≤ E := fun v hv => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le E hv).1
   have hVel : IsElemAbelian 2 V := SmithC27.isElemAbelian_omegaOneCenterOf E
   have hLV : L ≤ Subgroup.normalizer (V : Set G) :=
     (le_normalizer_pCoreOf 2 L).trans (A4.normalizer_le_normalizer_omegaOneCenterOf E)
@@ -166,8 +155,8 @@ private theorem commutator_eq_one_of_not_thompsonJ_le
   obtain ⟨A, hA, hAE⟩ : ∃ A, IsMaxElemAbelian P A ∧ ¬ A ≤ E := by
     by_contra h
     push Not at h
-    exact hJ (GammaExtra.thompsonJ_le h)
-  obtain ⟨x, hxA, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hAE
+    exact hJ (Setup.Campbell.thompsonJ_le_of_forall h)
+  obtain ⟨x, hxA, hxE⟩ := not_le_iff_exists_mem_notMem.mp hAE
   have hxL : x ∈ L := hP.1 (hA.1 hxA)
   obtain ⟨e⟩ := hSz
   set N₀ := CFSG.pCore 2 ↥L with hN₀
@@ -239,7 +228,7 @@ private theorem commutator_eq_one_of_not_thompsonJ_le
       Subgroup.mem_inf.mpr
         ⟨hw.1.1.1, Subgroup.mem_centralizer_iff.mpr fun l hl => (hWL l hl w hw).symm⟩
     calc (V ⊓ Subgroup.centralizer (L : Set G)).relIndex V ≤ W.relIndex V :=
-          Subgroup.relIndex_le_of_le_left hWle (relIndex_ne_zero_of_finite W V)
+          Subgroup.relIndex_le_of_le_left hWle (s1_relIndex_ne_zero W V)
       _ ≤ ((V ⊓ Subgroup.centralizer (A : Set G)) ⊓
             (V ⊓ Subgroup.centralizer (A₁ : Set G))).relIndex V *
           (V ⊓ Subgroup.centralizer (A₂ : Set G)).relIndex V := Subgroup.relIndex_inf_le
@@ -261,7 +250,7 @@ private theorem commutator_eq_one_of_not_thompsonJ_le
     exact one_mem _
   have hLZ : L ≤ Subgroup.normalizer (V : Set G) ⊓
       Subgroup.normalizer ((V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
-    refine le_inf hLV (le_normalizer_of_forall_conj_mem fun l hl k hk => ?_)
+    refine le_inf hLV (CFSG.le_normalizer_of_conj fun l hl k hk => ?_)
     have hlk : l * k = k * l := Subgroup.mem_centralizer_iff.mp hk.2 l hl
     rwa [hlk, mul_inv_cancel_right]
   have hQZ : ∀ p ∈ pCoreOf 2 L, ∀ v ∈ V, ⁅p, v⁆ ∈ V ⊓ Subgroup.centralizer (L : Set G) :=
@@ -279,7 +268,7 @@ private theorem commutator_eq_one_of_not_thompsonJ_le
     exact one_mem _
   have hL0 : L ≤ Subgroup.normalizer (V : Set G) ⊓
       Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-    refine le_inf hLV (le_normalizer_of_forall_conj_mem fun l _ k hk => ?_)
+    refine le_inf hLV (CFSG.le_normalizer_of_conj fun l _ k hk => ?_)
     rw [Subgroup.mem_bot] at hk ⊢
     rw [hk, mul_one, mul_inv_cancel]
   have hQ0 : ∀ p ∈ pCoreOf 2 L, ∀ v ∈ V, ⁅p, v⁆ ∈ (⊥ : Subgroup G) := fun p hp v hv =>
@@ -388,7 +377,7 @@ theorem le_normalizer_centerOf_or_le_normalizer_thompsonJ
     have hzE : z ∈ Subgroup.centralizer (E : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun h hh => Subgroup.mem_centralizer_iff.mp hz'.2 h (hEP hh)
     exact Subgroup.mem_inf.mpr ⟨hC (Subgroup.mem_inf.mpr ⟨hP.1 hz'.1, hzE⟩), hzE⟩
-  refine le_normalizer_of_forall_conj_mem fun l hl z hz => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl z hz => ?_
   have hlN : (⟨l, hl⟩ : ↥L) ∈ N' := hN'top ▸ Subgroup.mem_top _
   have hcomm : z * l = l * z :=
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_subgroupOf.mp hlN) z (hZP hz)

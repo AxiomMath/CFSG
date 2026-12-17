@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp48Inner
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIIOuterE9
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_outer_sp48_le :
     Nat.card (Outer (StatedProj (StatedSp 2 (GaloisField 2 3)))) ≤ 6 := by
   have hR : Nat.card (GaloisField 2 3 ≃+* GaloisField 2 3) = 3 :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two
-      (GaloisField 2 3) (by rw [card_gf8]; norm_num : Nat.card (GaloisField 2 3) = 2 ^ 3)).1
+      (GaloisField 2 3) (by rw [card_galoisField_two_three]; norm_num : Nat.card (GaloisField 2 3) = 2 ^ 3)).1
   have : Finite (GaloisField 2 3 ≃+* GaloisField 2 3) :=
     Nat.finite_of_card_ne_zero (by rw [hR]; norm_num)
   set q := QuotientGroup.mk' (inner (StatedProj (StatedSp 2 (GaloisField 2 3)))) with hq

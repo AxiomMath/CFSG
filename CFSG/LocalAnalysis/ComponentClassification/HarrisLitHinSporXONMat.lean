@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -73,25 +74,11 @@ theorem orderOf_proj_onSL7 : orderOf (proj 3 F4 onSL7) = 7 := by
   · rw [Ne, proj_eq_one_iff]
     exact not_mem_scalars_of_entry rfl
 
-theorem natCard_F4 : Nat.card F4 = 2 ^ 2 := by
-  rw [Nat.card_eq_fintype_card, F4.card_eq]
-  norm_num
-
-theorem frob_ne_one : frob ≠ 1 := by
-  intro h
-  have h1 : frob F4.ω = F4.ω := by rw [h]; rfl
-  rw [frob_apply] at h1
-  exact absurd h1 (by decide)
-
-theorem conj_fixed {G : Type*} [Group G] (h β : MulAut G) {s : G} (hs : β s = s) :
-    (h * β * h⁻¹) (h s) = h s := by
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self, hs]
-
 theorem exists_fixed_five_of_graph (A : GL (Fin 3) F4)
     (hα : (conjAut 3 F4 A * dualAut 3 F4) * (conjAut 3 F4 A * dualAut 3 F4) = 1) :
     ∃ s : projectiveSL 3 F4, (conjAut 3 F4 A * dualAut 3 F4) s = s ∧ orderOf s = 5 := by
   obtain ⟨-, ⟨H, C, -, hHC, hC⟩, -⟩ :=
-    UnitaryHigher.even_linear_pure_graph_involution_normal_forms (by norm_num) natCard_F4
+    UnitaryHigher.even_linear_pure_graph_involution_normal_forms (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4'
       (le_refl 3) A (by rw [pow_two]; exact hα)
   have hC1 : C = 1 := by
     rcases hC with ⟨hC, -⟩ | ⟨r, hr, -⟩
@@ -105,7 +92,7 @@ theorem exists_fixed_five_of_graph (A : GL (Fin 3) F4)
 theorem exists_fixed_seven_of_field (A : GL (Fin 3) F4)
     (hα : (conjAut 3 F4 A * fieldAut 3 F4 frob) * (conjAut 3 F4 A * fieldAut 3 F4 frob) = 1) :
     ∃ s : projectiveSL 3 F4, (conjAut 3 F4 A * fieldAut 3 F4 frob) s = s ∧ orderOf s = 7 := by
-  obtain ⟨-, -, H, hH⟩ := even_linear_field_involution_descent (by norm_num) natCard_F4
+  obtain ⟨-, -, H, hH⟩ := even_linear_field_involution_descent (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4'
     (le_refl 3) A frob frob_ne_one (by rw [pow_two]; exact hα)
   rw [hH]
   refine ⟨conjAut 3 F4 H (proj 3 F4 onSL7), conj_fixed _ _ fieldAut_proj_onSL7, ?_⟩

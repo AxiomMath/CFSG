@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSimCode
-public import Certificates.Certificate15092
+import Certificates.Kernel.GMS78.S
 
 public section
 
@@ -10,16 +10,16 @@ namespace CFSG.ComponentClassification.GMS78
 open CFSG.GMS78Ru CFSG.GMS78RuSim
 
 theorem ruSim0_check : s0Check = true :=
-  Certificates.certificate15092.1
+  CertificateChecks.KernelGMS78.sChecks_eq.1
 
 theorem ruSim1_check : s1Check = true :=
-  Certificates.certificate15092.2.1
+  CertificateChecks.KernelGMS78.sChecks_eq.2.1
 
 theorem ruSim2a_check : s2aCheck = true :=
-  Certificates.certificate15092.2.2.1
+  CertificateChecks.KernelGMS78.sChecks_eq.2.2.1
 
 theorem ruSim2b_check : s2bCheck = true :=
-  Certificates.certificate15092.2.2.2
+  CertificateChecks.KernelGMS78.sChecks_eq.2.2.2
 
 namespace RuSimCode
 

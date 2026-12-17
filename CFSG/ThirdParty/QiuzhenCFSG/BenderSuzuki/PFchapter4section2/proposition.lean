@@ -26,102 +26,6 @@ open PFchapter1section1 PFAppendixIII PFchapter3section1 PFchapter3section3
 
 /-! # Peterfalvi, Part II, Chapter IV, Section 2 Proposition -/
 
-public theorem natCard_eq_cube_of_isSuzukiTwoTypeB
-    {G : Type*} [Group G] [Finite G]
-    (H Q Q0 S : Subgroup G)
-    (hB : IsSuzukiTwoTypeB S) (hSleQ : S ≤ Q) (hQleH : Q ≤ H)
-    (hQ0leQ : Q0 ≤ Q)
-    (hQ0def : ∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x))
-    (hSQ : S = Q) :
-    Nat.card Q = Nat.card Q0 ^ 3 := by
-  classical
-  rcases hB with ⟨r, hr, theta, epsilon, tripleLift, cocycle, hepsilon,
-    hperiod, hnonzero, haddLeft, haddRight, hdiag, hmem, hone,
-    hsurj, hinj, hmul⟩
-  let R := BinaryGaloisField r
-  let liftS : R × R × R → S := fun p ↦
-    ⟨tripleLift p.1 p.2.1 p.2.2, hmem p.1 p.2.1 p.2.2⟩
-  have hliftS_bijective : Function.Bijective liftS := by
-    constructor
-    · intro p q hpq
-      have hval := congrArg (fun z : S ↦ (z : G)) hpq
-      have hcoords := hinj p.1 p.2.1 p.2.2 q.1 q.2.1 q.2.2 hval
-      exact Prod.ext hcoords.1 (Prod.ext hcoords.2.1 hcoords.2.2)
-    · intro x
-      obtain ⟨c, a, b, hx⟩ := hsurj (x : G) x.property
-      exact ⟨(c, a, b), Subtype.ext hx.symm⟩
-  let eS : R × R × R ≃ S := Equiv.ofBijective liftS hliftS_bijective
-  have hcardS : Nat.card S = Nat.card R ^ 3 := by
-    calc
-      Nat.card S = Nat.card (R × R × R) := (Nat.card_congr eS).symm
-      _ = Nat.card R ^ 3 := by
-        rw [Nat.card_prod, Nat.card_prod]
-        ring
-  have hcocycle_zero : cocycle 0 0 0 0 = 0 := by
-    simpa using hdiag 0 0
-  have hcentral_mem_Q0 : ∀ c : R, tripleLift c 0 0 ∈ Q0 := by
-    intro c
-    have hsq : tripleLift c 0 0 ^ 2 = 1 := by
-      rw [pow_two, hmul, hcocycle_zero]
-      simp only [CharTwo.add_self_eq_zero]
-      exact hone
-    by_cases hone' : tripleLift c 0 0 = 1
-    · exact hone' ▸ Q0.one_mem
-    · exact (hQ0def _).2 (Or.inr
-        ⟨hQleH (hSleQ (hmem c 0 0)), hone', hsq⟩)
-  let liftQ0 : R → Q0 := fun c ↦ ⟨tripleLift c 0 0, hcentral_mem_Q0 c⟩
-  have hliftQ0_bijective : Function.Bijective liftQ0 := by
-    constructor
-    · intro c d hcd
-      have hval := congrArg (fun z : Q0 ↦ (z : G)) hcd
-      exact (hinj c 0 0 d 0 0 hval).1
-    · intro q
-      have hqS : (q : G) ∈ S := by
-        rw [hSQ]
-        exact hQ0leQ q.property
-      obtain ⟨c, a, b, hq⟩ := hsurj (q : G) hqS
-      have hab : a = 0 ∧ b = 0 := by
-        rcases (hQ0def (q : G)).1 q.property with hq_one | ⟨_hqH, hqI⟩
-        · have hcoords : c = 0 ∧ a = 0 ∧ b = 0 := by
-            apply hinj c a b 0 0 0
-            rw [← hq, hq_one, hone]
-          exact hcoords.2
-        · have hsquare :
-              tripleLift c a b * tripleLift c a b = tripleLift 0 0 0 := by
-            rw [← pow_two, ← hq, hqI.sq_eq_one, hone]
-          have hsquare' :
-              tripleLift (c + c + cocycle a b a b) (a + a) (b + b) =
-                tripleLift 0 0 0 := by
-            rw [← hmul]
-            exact hsquare
-          have hcoords := hinj _ _ _ 0 0 0 hsquare'
-          have hcocycle : cocycle a b a b = 0 := by
-            have hc := hcoords.1
-            rw [CharTwo.add_self_eq_zero, zero_add] at hc
-            exact hc
-          have hquad :
-              a * theta a + epsilon * a * theta b + b * theta b = 0 := by
-            rw [← hdiag]
-            exact hcocycle
-          by_cases ha : a = 0
-          · subst a
-            simp only [map_zero, zero_mul, mul_zero, add_zero, zero_add] at hquad
-            rcases mul_eq_zero.mp hquad with hb | htb
-            · exact ⟨rfl, hb⟩
-            · exact ⟨rfl, theta.injective (by simpa using htb)⟩
-          · by_cases hb : b = 0
-            · subst b
-              simp only [map_zero, mul_zero, add_zero] at hquad
-              rcases mul_eq_zero.mp hquad with ha' | hta
-              · exact ⟨ha', rfl⟩
-              · exact ⟨theta.injective (by simpa using hta), rfl⟩
-            · exact False.elim (hnonzero a b ha hb hquad)
-      refine ⟨c, Subtype.ext ?_⟩
-      simpa [liftQ0, hab.1, hab.2] using hq.symm
-  let eQ0 : R ≃ Q0 := Equiv.ofBijective liftQ0 hliftQ0_bijective
-  have hcardQ0 : Nat.card Q0 = Nat.card R := (Nat.card_congr eQ0).symm
-  rw [← hSQ, hcardS, hcardQ0]
-
 private theorem isZGroup_of_fixedPointFree_quotient
     {G : Type*} [Group G] [Finite G]
     (H D Q Q0 : Subgroup G)
@@ -356,7 +260,7 @@ public theorem proposition
     intro i hi_one hi_n
     have homega_S : omega i ∈ S := by
       simpa [hSQ] using (horbit_representatives.1 i hi_one hi_n).1
-    exact PFchapter4section2.IsSuzukiTwoTypeB.square_mem_Q0
+    exact PFchapter3section3.typeB_square_mem_Q0
       H Q Q0 S hC2.S_type_B hsec.S_le_Q hsec.hA.A1.Q_le_H
         hsec.Q0_def (omega i) homega_S
   rcases hC3 with
@@ -2203,7 +2107,7 @@ public theorem proposition
   let : MulDistribMulAction D (Q ⧸ Q0Q) :=
     quotientMulDistribMulAction (A := D) (G := Q) Q0Q hQ0Q_invariant
   have hquotient_card : Nat.card (Q ⧸ Q0Q) = Nat.card Q0 ^ 2 := by
-    have hcardQ := natCard_eq_cube_of_isSuzukiTwoTypeB H Q Q0 S
+    have hcardQ := PFchapter3section3.typeB_natCard_eq_cube H Q Q0 S
       hC2.S_type_B hsec.S_le_Q hsec.hA.A1.Q_le_H hsec.Q0_le_Q hsec.Q0_def hSQ
     have hcardQ0Q : Nat.card Q0Q = Nat.card Q0 :=
       Nat.card_congr

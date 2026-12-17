@@ -1,34 +1,12 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
 namespace CFSG.Quasithin.H13.L828SixLem
-
-private lemma gl2t_two_eq_zero (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) :
-    (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h4 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [hc] at h4
-  have h4' : (4 : K) = 0 := by exact_mod_cast h4
-  have h22 : (2 : K) * 2 = 0 := by linear_combination h4'
-  rcases mul_eq_zero.mp h22 with h | h <;> exact h
-
-private lemma gl2t_pow_four (K : Type) [Field K] [Finite K] (hK : Nat.card K = 4) (t : K) :
-    t ^ 4 = t := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h := FiniteField.pow_card t
-  rw [hc] at h
-  exact h
-
-private lemma gl2t_cayley_hamilton {K : Type} [CommRing K] (g : Matrix (Fin 2) (Fin 2) K) :
-    g * g = g.trace • g - g.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
 
 private lemma gl2t_scalar_det {K : Type} [Field K] (h2 : (2 : K) = 0) (a b c d : K)
     (e1 : 1 = a * b) (e2 : 1 = c * d) (e3 : c * a * d = b) : a = 1 := by
@@ -108,7 +86,7 @@ theorem gl2_trace_five {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     exact h
   have hG1 : (g : Matrix (Fin 2) (Fin 2) K) ≠ 1 := fun h => hg1 (Units.ext h)
   have hquad := gl2t_trace_quad h2 (g : Matrix (Fin 2) (Fin 2) K)
-    (g : Matrix (Fin 2) (Fin 2) K).trace (gl2t_pow_four K hK _) hCH hG5 hG1
+    (g : Matrix (Fin 2) (Fin 2) K).trace (HardMathSupport.Solomon.Proving.pow_four_eq_self K hK _) hCH hG5 hG1
   refine ⟨(g : Matrix (Fin 2) (Fin 2) K).trace, hquad, ?_⟩
   have hGH : (g : Matrix (Fin 2) (Fin 2) K)
       * ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 := by

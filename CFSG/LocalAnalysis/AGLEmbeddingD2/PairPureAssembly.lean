@@ -96,7 +96,7 @@ theorem AGLPair.false_of_two_weakSBlocks_of_center (h : AGLPair 3 M H R)
   have hy₂L : y₂ ∈ L₂b := barM_mono inf_le_right hy₂P
   have hrk1 : ∀ w : ↥M ⧸ CFSG.pCore 2 ↥M, w ^ 3 = 1 → w ≠ 1 →
       1 ≤ Open.pRank 3 (Subgroup.zpowers w) := fun w hw3 hw1 =>
-    one_le_pRank_of_dvd h3 (by rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1])
+    KFactProofs.GLBCoreNormalizer.one_le_pRank_of_dvd h3 (by rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1])
   have hdisj : ∀ (w : ↥M ⧸ CFSG.pCore 2 ↥M) (Y : Subgroup _), w ^ 3 = 1 → w ∉ Y →
       Subgroup.zpowers w ⊓ Y = ⊥ := by
     intro w Y hw3 hwY

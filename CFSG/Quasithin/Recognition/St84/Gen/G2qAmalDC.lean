@@ -10,17 +10,13 @@ public import CFSG.GH74.QTGen4.U42.AmalgamGen
 public import CFSG.GH74.QTGen4.U42.GSidePairCore
 public import CFSG.GH74.QTGen4.U42.GSidePairData
 public import CFSG.GH74.QTGen4.U42.MSplitB
-public import CFSG.GH74.QTGen4.U42.ModelP1
 public import CFSG.GH74.QTGen4.U42.ModelPairCore
-public import CFSG.GH74.QTGen4.U42.StubA4b
-public import CFSG.GH74.QTGen4.U42.StubA4h
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpSuzukiCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Recognition.F4Moufang
 public import CFSG.Quasithin.Recognition.F4Thirtyone
@@ -28,24 +24,13 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Model
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Pair5
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SLocalNodes
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
 namespace CFSG.Quasithin.F112R.St84
 
 open scoped Pointwise
-
-private theorem mem_iff_of_map_eq {Γ : Type*} [Group Γ] {H : Subgroup Γ} {α : MulAut Γ}
-    (h : H.map α.toMonoidHom = H) (b : Γ) : b ∈ H ↔ α b ∈ H := by
-  constructor
-  · intro hb
-    rw [← h]
-    exact ⟨b, hb, rfl⟩
-  · intro hb
-    rw [← h] at hb
-    obtain ⟨c, hc, hcb⟩ := hb
-    simp only [MulEquiv.coe_toMonoidHom] at hcb
-    rwa [← α.injective hcb]
 
 theorem exists_conj_mulAut_preserves_complement {Γ : Type*} [Group Γ] [Finite Γ]
     {U T : Subgroup Γ} [hUn : U.Normal] (hU : IsPGroup 2 U) (hT : Odd (Nat.card T))

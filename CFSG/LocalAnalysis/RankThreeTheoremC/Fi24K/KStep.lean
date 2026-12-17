@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoPairsBase
 public import CFSG.RankThree.CentralCover.FourGroupWitness
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockThreeFivesGroup
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupCyclingOddControlSupport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -38,7 +41,7 @@ theorem isSimpleGroup_normalClosure_map {G : Type} [Group G] {W H : Subgroup G}
   have hLW : L ≤ W := Subgroup.map_subtype_le K
   have : K.Normal := Subgroup.normalClosure_normal
   have hWnorm : W ≤ Subgroup.normalizer (L : Set G) :=
-    fun w hw => CFSG.Semidihedral.Local.mem_normalizer_map_of_normal K hw
+    fun w hw => mem_normalizer_map_of_normal K hw
   have hHne : H ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot H).mp inferInstance
   have : Nontrivial L := by
     rw [Subgroup.nontrivial_iff_ne_bot]
@@ -81,7 +84,7 @@ theorem isSimpleGroup_normalClosure_map {G : Type} [Group G] {W H : Subgroup G}
         have h := Subgroup.subgroupOf_eq_bot.mp hb
         rwa [disjoint_iff, inf_eq_left.mpr inf_le_right] at h
       have hcardSup : Nat.card (M' ⊔ Hw : Subgroup G) = Nat.card M' * Nat.card Hw :=
-        CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hHwN hdisj
+        inv_card_sup hHwN hdisj
       have hdiv : Nat.card M' * Nat.card Hw ∣ 7 ^ 3 * (Nat.card G / 7 ^ 3) := by
         rw [← hcardSup, ← hGm]
         exact Subgroup.card_subgroup_dvd_card (M' ⊔ Hw : Subgroup G)
@@ -162,7 +165,7 @@ theorem eq_of_isKGroup_of_le (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
   have : K.Normal := Subgroup.normalClosure_normal
   have hWnormH : W ≤ Subgroup.normalizer (H : Set G) := by
     rw [hHL']
-    exact fun w hw => CFSG.Semidihedral.Local.mem_normalizer_map_of_normal K hw
+    exact fun w hw => mem_normalizer_map_of_normal K hw
   have hHn : (H.subgroupOf W).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hHW).mpr hWnormH
   let N : Subgroup W := H.subgroupOf W
@@ -180,7 +183,7 @@ theorem eq_of_isKGroup_of_le (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHW).toEquiv, hHc]
   have hNfac : (Nat.card N).factorization 7 = 3 := by
     rw [hNcard, show (4030387200 : ℕ) = 7 ^ 3 * 11750400 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hPsubc : Nat.card (QW.subgroupOf N) = 7 ^ (Nat.card N).factorization 7 := by
@@ -235,7 +238,7 @@ theorem eq_of_isKGroup_of_le (hb : LieOrderBridge) (hOrd : SporadicOrdersTable)
       have : Group.IsSolvable (W ⧸ N) := hqSolv
       infer_instance
     have hK₂bot : K₂.map π = ⊥ :=
-      eq_bot_of_perfect_of_le_isSolvable (J := K₂.map π) (S := ⊤) le_top htopSolv hK₂π
+      eq_bot_of_commutator_eq_self_of_le (W := K₂.map π) (Z := ⊤) le_top htopSolv hK₂π
     have hK₂N : K₂ ≤ N := by
       have h := (Subgroup.map_eq_bot_iff (H := K₂) (f := π)).mp hK₂bot
       rwa [QuotientGroup.ker_mk'] at h

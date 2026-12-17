@@ -7,6 +7,8 @@ import CFSG.GH74.GLS.Stage2.Final.ModelOrd
 import CFSG.RankThree.PartOne.KC.UnitaryDefiningGramChange
 import CFSG.CGT.Stroth77.L4Sylow.Recognition
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -303,14 +305,10 @@ private lemma uc22s2112r34q35_C4mat_map_pow (K : Type) [Field K] [CharP K 5] :
 private def uc22s2112r34q35_G4 (K : Type) [Field K] : Matrix (Fin 4) (Fin 4) K :=
   uc22s2112r34q35_rho.permMatrix K
 
-private lemma uc22s2112r34q35_permMatrix_apply {K : Type} [Field K] (π : Perm (Fin 4))
-    (a b : Fin 4) : (π.permMatrix K) a b = if π a = b then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-
 private lemma uc22s2112r34q35_G4_apply (K : Type) [Field K] (i l : Fin 4) :
     uc22s2112r34q35_G4 K i l =
       if l = uc22s2112r34q35_rho i then 1 else 0 := by
-  rw [uc22s2112r34q35_G4, uc22s2112r34q35_permMatrix_apply]
+  rw [uc22s2112r34q35_G4, l4_permMatrix_apply]
   by_cases h : l = uc22s2112r34q35_rho i
   · rw [ite_eq_left h, ite_eq_left h.symm]
   · rw [ite_eq_right h, ite_eq_right fun h' => h h'.symm]
@@ -365,7 +363,7 @@ private lemma uc22s2112r34q35_permMatrix_map {K : Type} [Field K] [ExpChar K 5]
     (π : Perm (Fin 4)) :
     (π.permMatrix K).map (⇑(frobenius K 5)) = π.permMatrix K := by
   ext i j
-  rw [Matrix.map_apply, uc22s2112r34q35_permMatrix_apply]
+  rw [Matrix.map_apply, l4_permMatrix_apply]
   by_cases h : π i = j
   · simp [h]
   · simp [h]
@@ -527,30 +525,6 @@ private lemma uc22s2112r34q35_scalar_one_det {K : Type} [Field K] (c : K) :
     simp [Matrix.scalar]]
   simp
 
-private lemma uc22s2112r34q35_blk5_mul {K : Type} [Field K]
-    (A B : Matrix (Fin 4) (Fin 4) K) (c d : K) :
-    uc22s2112r34q35_blk5 A c * uc22s2112r34q35_blk5 B d =
-      uc22s2112r34q35_blk5 (A * B) (c * d) := by
-  simp only [uc22s2112r34q35_blk5]
-  rw [← Matrix.coe_reindexRingEquiv]
-  rw [← (Matrix.reindexRingEquiv K finSumFinEquiv).map_mul]
-  congr 1
-  rw [Matrix.fromBlocks_multiply]
-  simp [Matrix.mul_zero, Matrix.zero_mul]
-
-private lemma uc22s2112r34q35_blk5_one {K : Type} [Field K] :
-    uc22s2112r34q35_blk5 (1 : Matrix (Fin 4) (Fin 4) K) 1 = 1 := by
-  rw [uc22s2112r34q35_blk5,
-    show Matrix.scalar (Fin 1) (1 : K) = 1 by
-      ext i j
-      fin_cases i
-      fin_cases j
-      simp [Matrix.scalar],
-    Matrix.fromBlocks_one,
-    ← Matrix.toEquiv_reindexLinearEquiv (R := K) (A := K)
-      (eₘ := finSumFinEquiv) (eₙ := finSumFinEquiv)]
-  exact Matrix.reindexLinearEquiv_one (R := K) (A := K) finSumFinEquiv
-
 private lemma uc22s2112r34q35_blk5_transpose {K : Type} [Field K]
     (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
     Matrix.transpose (uc22s2112r34q35_blk5 A c) =
@@ -585,12 +559,6 @@ private lemma uc22s2112r34q35_blk5_map {K : Type} [Field K]
     uc22s2112r34q35_reindex_finSum_map, Matrix.fromBlocks_map,
     Matrix.diagonal_map (f := f) hf0]
   simp [Matrix.map_zero, hf0]
-
-private lemma uc22s2112r34q35_det_blk5 {K : Type} [Field K]
-    (A : Matrix (Fin 4) (Fin 4) K) (c : K) :
-    (uc22s2112r34q35_blk5 A c).det = A.det * c := by
-  rw [uc22s2112r34q35_blk5, Matrix.det_reindex_self,
-    Matrix.det_fromBlocks_zero₂₁, uc22s2112r34q35_scalar_one_det]
 
 private lemma uc22s2112r34q35_det_embed_eq_one_or_neg_one {K : Type} [Field K]
     (D : L4Data K 3) {a : L4Hat 3} (ha : a ∈ uc22s2112r34q35_RSD) :

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.UniqueCo1
 public import CFSG.Monster.Existence.Compat.Co1Iso
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Perf
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem co0LocalFacts_of_conway
       have : w = 1 := e.injective (h1.trans (map_one e).symm)
       rw [← hwz, this]; rfl)
     rw [center_monsterCo0] at hcen
-    rcases eq_one_or_eq_of_mem_zpowers hnegsq hcen with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hnegsq hcen with h1 | h1
     · exact absurd h1 hne
     · exact h1
   let φ : monsterCo0 →* G := L.subtype.comp e.symm.toMonoidHom

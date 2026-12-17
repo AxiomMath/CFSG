@@ -5,6 +5,8 @@ public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,10 +22,6 @@ theorem conjugate_eq_map_conj_inv (H : Subgroup G) (g : G) :
 theorem rightConjugate_eq_conjugate (H : Subgroup G) (g : G) :
     AschbacherTightEmbedding.rightConjugate H g = CFSG.conjugate H g := rfl
 
-theorem map_conj_eq_conjugate_inv (H : Subgroup G) (g : G) :
-    H.map (MulAut.conj g).toMonoidHom = CFSG.conjugate H g⁻¹ := by
-  rw [conjugate_eq_map_conj_inv, inv_inv]
-
 theorem forall_not_mem_map_conj_iff (N H : Subgroup G) (P : Subgroup G → Prop) :
     (∀ g : G, g ∉ N → P (H.map (MulAut.conj g).toMonoidHom)) ↔
       ∀ g : G, g ∉ N → P (CFSG.conjugate H g) := by
@@ -37,12 +35,6 @@ theorem forall_not_mem_map_conj_iff (N H : Subgroup G) (P : Subgroup G → Prop)
 theorem forall_map_conj_iff (H : Subgroup G) (P : Subgroup G → Prop) :
     (∀ g : G, P (H.map (MulAut.conj g).toMonoidHom)) ↔ ∀ g : G, P (CFSG.conjugate H g) :=
   ⟨fun h g => h g⁻¹, fun h g => by rw [map_conj_eq_conjugate_inv]; exact h g⁻¹⟩
-
-theorem exists_mem_orderOf_eq_two_of_even [Finite G] {Q : Subgroup G}
-    (h : Even (Nat.card Q)) : ∃ t ∈ Q, orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (even_iff_two_dvd.1 h)
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
 
 theorem standardComponentIsStandard_iff_assembly {L : Subgroup G} :
     Open.standardComponentIsStandard L ↔ Assembly.ComponentType.IsStandardSubgroup L :=
@@ -104,45 +96,9 @@ theorem standardComponentIsStandard_iff_tightlyEmbedded {L : Subgroup G} :
   exact ⟨fun ⟨hq, he, ht, hN, hc⟩ => ⟨hq, ⟨he, ht⟩, hN, hc⟩,
     fun ⟨hq, ⟨he, ht⟩, hN, hc⟩ => ⟨hq, he, ht, hN, hc⟩⟩
 
-theorem centralizer_subgroupOf {L H : Subgroup G} (hLH : L ≤ H) :
-    centralizer ((L.subgroupOf H : Subgroup H) : Set H) =
-      (centralizer (L : Set G)).subgroupOf H := by
-  ext c
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    have hl' : (⟨l, hLH hl⟩ : H) ∈ (L.subgroupOf H : Set H) := hl
-    simpa using congrArg Subtype.val (h _ hl')
-  · intro h l hl
-    apply Subtype.ext
-    simpa using h l hl
-
 section MulEquiv
 
 variable {K : Type*} [Group K]
-
-theorem centralizer_map_mulEquiv (e : G ≃* K) (L : Subgroup G) :
-    centralizer ((L.map e.toMonoidHom : Subgroup K) : Set K) =
-      (centralizer (L : Set G)).map e.toMonoidHom := by
-  ext x
-  obtain ⟨y, rfl⟩ := e.surjective x
-  rw [mem_map_equiv, MulEquiv.symm_apply_apply, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    apply e.injective
-    rw [_root_.map_mul, _root_.map_mul]
-    exact h (e s) ⟨s, hs, rfl⟩
-  · rintro h _ ⟨s, hs, rfl⟩
-    change e s * e y = e y * e s
-    rw [← _root_.map_mul, ← _root_.map_mul, h s hs]
-
-theorem map_conj_map_mulEquiv (e : G ≃* K) (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map e.toMonoidHom =
-      (H.map e.toMonoidHom).map (MulAut.conj (e g)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
-  ext x
-  simp
 
 end MulEquiv
 
@@ -150,13 +106,9 @@ end CFSG.StandardSubgroupAPI
 
 namespace CFSG
 
-theorem isStandardSubgroup_iff_standardComponentIsStandard {G : Type*} [Group G]
-    {L : Subgroup G} : IsStandardSubgroup L ↔ Open.standardComponentIsStandard L :=
-  StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard
-
 theorem IsStandardSubgroup.standardComponentIsStandard {G : Type*} [Group G] {L : Subgroup G}
     (h : IsStandardSubgroup L) : Open.standardComponentIsStandard L :=
-  isStandardSubgroup_iff_standardComponentIsStandard.1 h
+  StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 h
 
 theorem IsStandardSubgroup.tightlyEmbedded_centralizer {G : Type*} [Group G] {L : Subgroup G}
     (h : IsStandardSubgroup L) :
@@ -166,7 +118,7 @@ theorem IsStandardSubgroup.tightlyEmbedded_centralizer {G : Type*} [Group G] {L 
 
 theorem IsStandardSubgroup.assembly {G : Type*} [Group G] {L : Subgroup G}
     (h : IsStandardSubgroup L) : Assembly.ComponentType.IsStandardSubgroup L :=
-  isStandardSubgroup_iff_standardComponentIsStandard.1 h
+  StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.1 h
 
 end CFSG
 
@@ -176,7 +128,7 @@ variable {G : Type*} [Group G] {L : Subgroup G}
 
 theorem standardComponentIsStandard.isStandardSubgroup (h : standardComponentIsStandard L) :
     CFSG.IsStandardSubgroup L :=
-  isStandardSubgroup_iff_standardComponentIsStandard.2 h
+  StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.2 h
 
 theorem standardComponentIsStandard.ne_top (h : standardComponentIsStandard L)
     (hG : IsSimpleGroup G) (hGn : ∃ x y : G, x * y ≠ y * x) : L ≠ ⊤ := by
@@ -203,7 +155,7 @@ theorem standardComponentIsStandard.not_normal (h : standardComponentIsStandard 
 theorem standardComponentIsStandard.exists_involution_centralizer [Finite G]
     (h : standardComponentIsStandard L) :
     ∃ t ∈ Subgroup.centralizer (L : Set G), orderOf t = 2 :=
-  StandardSubgroupAPI.exists_mem_orderOf_eq_two_of_even h.2.1
+  exists_involution_mem_of_even h.2.1
 
 theorem standardComponentIsStandard.tightlyEmbedded_centralizer
     (h : standardComponentIsStandard L) :
@@ -236,14 +188,14 @@ theorem standardComponentIsStandard.map_mulEquiv {K : Type*} [Group K] (e : G �
       apply hg
       rw [hC, ← Subgroup.map_equiv_normalizer_eq]
       exact ⟨g', h, rfl⟩
-    rw [hC, ← CFSG.StandardSubgroupAPI.map_conj_map_mulEquiv,
+    rw [hC, ← map_conj_map_mulEquiv,
       ← Subgroup.map_inf_eq _ _ _ e.injective, Subgroup.card_map_of_injective e.injective]
     exact htight g' hg'
   · rw [hC, ← Subgroup.map_equiv_normalizer_eq, hnorm, Subgroup.map_equiv_normalizer_eq]
   · intro g h
     obtain ⟨g', rfl⟩ := e.surjective g
     apply hcomm g'
-    rw [← CFSG.StandardSubgroupAPI.map_conj_map_mulEquiv, ← Subgroup.map_commutator,
+    rw [← map_conj_map_mulEquiv, ← Subgroup.map_commutator,
       Subgroup.map_eq_bot_iff_of_injective _ e.injective] at h
     exact h
 
@@ -324,6 +276,6 @@ namespace CFSG.Assembly.ComponentType
 
 theorem IsStandardSubgroup.isStandardSubgroup {G : Type*} [Group G] {L : Subgroup G}
     (h : IsStandardSubgroup L) : CFSG.IsStandardSubgroup L :=
-  isStandardSubgroup_iff_standardComponentIsStandard.2 h
+  StandardSubgroupAPI.isStandardSubgroup_iff_standardComponentIsStandard.2 h
 
 end CFSG.Assembly.ComponentType

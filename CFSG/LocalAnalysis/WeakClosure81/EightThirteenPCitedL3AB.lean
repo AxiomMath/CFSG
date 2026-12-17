@@ -7,6 +7,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDescent
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -101,19 +102,6 @@ private theorem wccl_notElem {k : Type} [Field k] (hk : Nat.card k = 4) :
     · rcases hcase with ⟨⟨H, hH⟩, hcard⟩ | ⟨⟨H, hH⟩, hcard⟩
       · exact wccl_false_of_isPGroup_two_of_three_dvd hp (by rw [hcard]; norm_num)
       · exact wccl_false_of_isPGroup_two_of_three_dvd hp (by rw [hcard]; norm_num)
-
-private theorem wccl_isSimpleGroup_fieldAut {k : Type} [Field k] {σ : k ≃+* k}
-    (hk : Nat.card k = 4) (hσ : ∀ a : k, σ a = a ^ 2) :
-    IsSimpleGroup (autFixed (fieldAut 3 k σ)) := by
-  have : Finite k := LinearFieldFour.finite_of_card_eq_four hk
-  have : IsSimpleGroup (projectiveSL 3 (fixedField k σ)) := by
-    have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (fixedField k σ)) :=
-      (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := fixedField k σ)
-        (by norm_num) (Or.inl (by norm_num))).2.1
-    exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3
-      (fixedField k σ)).symm.isSimpleGroup
-  obtain ⟨e1⟩ := nonempty_autFixed_fieldAut_equiv hk hσ
-  exact e1.isSimpleGroup
 
 private theorem wccl_isSimpleGroup_dualAut {k : Type} [Field k] (hk : Nat.card k = 4) :
     IsSimpleGroup (autFixed (dualAut 3 k)) := by

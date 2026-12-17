@@ -45,14 +45,6 @@ theorem card_y0 : Nat.card y0 = 9 := by
 
 theorem isPGroup_y0 : IsPGroup 3 y0 := IsPGroup.of_card (n := 2) (by rw [card_y0]; norm_num)
 
-theorem not_dvd_index {P : Subgroup (Perm (Fin 7))} (hP : Nat.card P = 9) : ¬ 3 ∣ P.index := by
-  intro h
-  have e := Subgroup.card_mul_index P
-  rw [hP, Nat.card_perm, Nat.card_fin] at e
-  have h7 : Nat.factorial 7 = 5040 := by decide
-  rw [h7] at e
-  omega
-
 theorem exists_order_three : ∀ a b : Fin 7, a ≠ b → ∃ y ∈ y0L,
     (swap a b * (y * swap a b * y⁻¹)) ^ 3 = 1 ∧ swap a b * (y * swap a b * y⁻¹) ≠ 1 := by
   decide +kernel

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.PushingUpLit.A78S4.Nat
 public import CFSG.CGT.PushingUpLit.A78L3.Tori
 public import CFSG.CGT.PushingUpLit.T2K.Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem eq_one_of_fix_two {F : Type} [Field F] {M : SpecialLinearGroup (Fin 2) F
     {x y : Fin 2 → F} (hxy : det2 x y ≠ 0) (hx : (M : Matrix (Fin 2) (Fin 2) F) *ᵥ x = x)
     (hy : (M : Matrix (Fin 2) (Fin 2) F) *ᵥ y = y) : M = 1 := by
   have hy' : det2 x ((det2 x y)⁻¹ • y) = 1 := by rw [det2_smul_right, inv_mul_cancel₀ hxy]
-  refine CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec fun u => ?_
+  refine eq_of_forall_mulVec fun u => ?_
   rw [eq_det2_smul hy' u, mulVec_add, mulVec_smul, mulVec_smul, hx, mulVec_smul, hy]
   simp
 
@@ -92,10 +95,10 @@ theorem mem_Z_of_cent {v : G} (hv : v ∈ V) (hc : v ∈ Subgroup.centralizer (L
 
 theorem T_le_Z : T ≤ Subgroup.normalizer (Z : Set G) := by
   refine le_normalizer_of_conj fun t ht z hz => ?_
-  refine h.mem_Z_of_cent (conj_mem_of_mem_normalizer (h.T_le_V ht) (h.Z_le_V hz))
+  refine h.mem_Z_of_cent (conj_mem_of_mem_normalizer' (h.T_le_V ht) (h.Z_le_V hz))
     (Subgroup.mem_centralizer_iff.2 fun l hl => ?_)
   have htl : t⁻¹ * l * t ∈ L := by
-    have := conj_mem_of_mem_normalizer (inv_mem (h.T_le_L ht)) hl
+    have := conj_mem_of_mem_normalizer' (inv_mem (h.T_le_L ht)) hl
     simpa using this
   have hzl := Subgroup.mem_centralizer_iff.1 (h.Z_cent hz) _ htl
   calc l * (t * z * t⁻¹) = t * ((t⁻¹ * l * t) * z) * t⁻¹ := by group
@@ -441,10 +444,6 @@ theorem surj_ab (p q : GaloisField 2 e) : ∃ x ∈ V ⊔ W, fr.a x = p ∧ fr.b
   · rw [fr.a_vw hv hw, hvp, det2_smul_right, fr.hdet, mul_one]
   · rw [fr.b_vw hv hw, hwq]
 
-theorem det2_comb (α β γ δ : GaloisField 2 e) (x y : Fin 2 → GaloisField 2 e) :
-    det2 (α • x + β • y) (γ • x + δ • y) = (α * δ - β * γ) * det2 x y := by
-  simp only [det2, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
-
 theorem torus {t : GaloisField 2 e} (ht : t ≠ 0) :
     ∃ x ∈ L, (∀ j ∈ V ⊔ W, x * j * x⁻¹ ∈ V ⊔ W) ∧ (∀ w ∈ W, x * w * x⁻¹ ∈ W) ∧
       (∀ j ∈ V ⊔ W, fr.a (x * j * x⁻¹) = t⁻¹ * fr.a j ∧ fr.b (x * j * x⁻¹) = t ^ 2 * fr.b j) ∧
@@ -459,7 +458,7 @@ theorem torus {t : GaloisField 2 e} (ht : t ≠ 0) :
     ext i
     fin_cases i <;> simp [M, mulVec, dotProduct, Fin.sum_univ_two, det2] <;> ring
   have hdet : M.det = 1 := by
-    rw [L3Side.Frame.det_eq_det2_cols, hM, hM, det2_comb, hdet0, mul_one]
+    rw [L3Side.Frame.det_eq_det2_cols, hM, hM, CFSG.CGT.PushingUpLit.A78L3.L3Side.Frame.det2_comb, hdet0, mul_one]
     have key : det2 (Pi.single 0 1) fr.y₀ * det2 (D.κ fr.n₀) (Pi.single 1 1) -
         det2 (D.κ fr.n₀) (Pi.single 0 1) * det2 (Pi.single 1 1) fr.y₀ =
           det2 (D.κ fr.n₀) fr.y₀ := by

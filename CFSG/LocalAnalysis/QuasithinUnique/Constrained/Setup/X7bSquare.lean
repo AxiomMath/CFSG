@@ -700,3 +700,25 @@ theorem fundamental_tensor_square_filtration (i : ℕ) :
 end Rep
 
 end CFSG.QuasithinUnique.Setup.X7b
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.X7a
+open scoped MatrixGroups Matrix
+open scoped MonoidAlgebra
+open CFSG.Semidihedral.Principal
+variable {k : Type} {G : Type} [Field k] [Group G] {V : Type} [AddCommGroup V] [Module k V]
+
+public theorem exists_atom_subrep [Module.Finite k V] (ρ : Representation k G V) [Nontrivial V] :
+    ∃ U : Subrepresentation ρ, IsAtom U := by
+  have hA : IsArtinian k[G] ρ.asModule := isArtinian_of_finiteDimensional k
+  have : Nontrivial ρ.asModule :=
+    (Equiv.nontrivial_congr ρ.asModuleEquiv.toEquiv).mpr inferInstance
+  have : Nontrivial (Submodule k[G] ρ.asModule) :=
+    (Submodule.nontrivial_iff k[G]).mpr inferInstance
+  obtain ⟨N, hN, -⟩ := (IsAtomic.eq_bot_or_exists_atom_le (⊤ : Submodule k[G] ρ.asModule)).resolve_left
+    top_ne_bot
+  exact ⟨Subrepresentation.subrepresentationSubmoduleOrderIso.symm N,
+    (OrderIso.isAtom_iff _ _).mpr hN⟩
+
+end CFSG.QuasithinUnique.Setup.X7a

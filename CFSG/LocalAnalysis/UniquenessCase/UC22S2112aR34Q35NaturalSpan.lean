@@ -5,6 +5,7 @@ import CFSG.GroupTheory.ConjTransport
 import CFSG.CGT.PushingUpLit.SolKNA.R4.PMBasic
 public import CFSG.LieType.BorelTits.Flag
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.JacobsonDensity
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_conj_mem_of_sylow_le [Finite K] {p : ℕ} [Fact p.Prime] {G Q : S
   have : Finite G := inferInstance
   let E : Subgroup G := Q.subgroupOf G
   have hE : IsPGroup p E := hQ.of_equiv (Subgroup.subgroupOfEquivOfLe hQG).symm
-  obtain ⟨g, hg⟩ := CFSG.GroupTheory.exists_map_conj_le_sylow P hE
+  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow P hE
   refine ⟨g, fun x hx => ?_⟩
   have hxE : (⟨x, hQG hx⟩ : G) ∈ E := Subgroup.mem_subgroupOf.mpr hx
   have hmap : (MulAut.conj g) ⟨x, hQG hx⟩ ∈ E.map (MulAut.conj g).toMonoidHom :=

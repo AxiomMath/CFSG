@@ -202,7 +202,7 @@ theorem ggK1_cover_bij {D : GGKacDatum} {R L' : Type} [Group R] [Group L'] [Fini
   refine ⟨Φe.trans f, ?_⟩
   intro J
   obtain ⟨-, ⟨eqv⟩⟩ := TCJ.ggTCJ_descent ψ hψ hker e φ hφ J.1 J.2
-  simpa only [Equiv.trans_apply] using ggHasLabel_of_mulEquiv eqv.symm (hf (Φe J))
+  simpa only [Equiv.trans_apply] using ggTP_hasLabel_of_mulEquiv eqv.symm (hf (Φe J))
 
 end CFSG.StandardType
 

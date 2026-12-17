@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143IA
 public import CFSG.Quasithin.EmptyFaithful.S143ID
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -88,7 +89,7 @@ theorem Counter.exists_order_three_commute (c18a : Concl18a T M g) {t₀ s : G} 
   let ρ' : ↥(iTwo T M) := ⟨ρ, hRI hρ⟩
   have hρ'1 : (QuotientGroup.mk ρ' : OTwoQuot (iTwo T M)) = 1 := by
     rw [QuotientGroup.eq_one_iff]
-    exact (mem_pCore_iff ρ').mpr hρ
+    exact (szN4_mem_pCore_iff ρ').mpr hρ
   have hmk : (QuotientGroup.mk j' : OTwoQuot (iTwo T M)) = e.symm (finRotate 3) := by
     rw [← hi]
     have : i = ρ' * j' := Subtype.ext hij
@@ -119,7 +120,7 @@ theorem Counter.conj_mem_qOf_of_commute (c18a : Concl18a T M g) {t₀ s y z : G}
   have hI2V : ∀ i ∈ iTwo T M, ∀ v ∈ VZ T M, i * v * i⁻¹ ∈ VZ T M := fun i hi v hv =>
     (Subgroup.mem_normalizer_iff.mp (c.iTwo_le_normalizer_VZ hi) v).mp hv
   have hVab : ∀ a ∈ VZ T M, ∀ b ∈ VZ T M, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun w hw => c.VZ_sq hw) ha hb
+    comm_of_sq (fun w hw => c.VZ_sq hw) ha hb
   have hxpow : x * x * x = 1 := by
     have := pow_orderOf_eq_one x
     rwa [hx3, pow_three'] at this

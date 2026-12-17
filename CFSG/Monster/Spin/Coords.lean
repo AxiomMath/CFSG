@@ -2,19 +2,13 @@ module
 
 public import CFSG.Monster.Spin.Defs
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
 namespace CFSG.Monster.Spin
 
 open CFSG.Monster.Code Matrix
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-theorem add_self_cocode (δ : Cocode) : δ + δ = 0 := by
-  rw [← two_smul (ZMod 2) δ, two_eq_zero', zero_smul]
 
 @[simp] theorem pair_ΩC_zero : pair ΩC 0 = 0 := pair_zero_right _
 
@@ -30,7 +24,7 @@ variable (R : Type*) [CommRing R]
   spm R (qPerm a δ) (qSign s a δ)
 
 theorem qPerm_involutive (a : C) (δ : Cocode) : Function.Involutive (qPerm a δ) := fun i => by
-  simp only [qPerm, shift_shift, add_assoc, ← two_mul, two_eq_zero', zero_mul, add_zero]
+  simp only [qPerm, shift_shift, add_assoc, ← two_mul, CFSG.zmod_two_two, zero_mul, add_zero]
 
 variable {R}
 
@@ -47,7 +41,7 @@ theorem qmatR_mul (s t : ZMod 2) (a b : C) (δ ε : Cocode) :
   refine spm_congr (fun i => ?_) (fun i => ?_)
   · simp only [Function.comp_apply, qPerm, shift_add, pair_add_right, add_assoc]
   · simp only [qSign, qPerm, shift_add, pair_shift, map_add]
-    linear_combination (-pair b δ) * two_eq_zero'
+    linear_combination (-pair b δ) * zmod_two_two
 
 theorem qmatR_zero : qmatR R 0 0 0 = 1 := by
   refine spm_eq_one (fun i => ?_) (fun i => ?_)
@@ -87,7 +81,7 @@ theorem qmatR_transpose (s : ZMod 2) (a : C) (δ : Cocode) :
   rw [qmatR, spm_transpose_of_involutive (qPerm_involutive a δ), qmatR]
   refine spm_congr (fun _ => rfl) (fun i => ?_)
   simp only [qSign, qPerm, shift_shift, pair_shift]
-  linear_combination (-pair a δ) * two_eq_zero'
+  linear_combination (-pair a δ) * zmod_two_two
 
 theorem qmatR_transpose_mul_self (s : ZMod 2) (a : C) (δ : Cocode) :
     (qmatR R s a δ)ᵀ * qmatR R s a δ = 1 :=
@@ -168,7 +162,7 @@ theorem zmat_mul_transpose_self : zmat * zmatᵀ = 1 := by
   exact qmatR_mul_transpose_self _ _ _
 
 theorem zmat_pow_eq_qmatR (s : ZMod 2) : zmat ^ s.val = qmatR ℚ s 0 0 := by
-  rcases zmod2_cases s with rfl | rfl
+  rcases CFSG.zmod2_cases s with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, qmatR_zero]
   · rw [ZMod.val_one, pow_one, zmat_eq_qmatR]
 

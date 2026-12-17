@@ -8,7 +8,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.GLS.Bg.TwoGroups.Lemma21i
 public import CFSG.GH74.GLS.C3.Layer1.EvenAltConfig
 public import CFSG.GH74.GLS.C3.Layer1.EvenStd
-public import CFSG.GH74.GLS.C3.Layer1.Th2L83Gen
 public import CFSG.GH74.GLS.C3.Layer1.Th2L83GenCore
 public import CFSG.GH74.GLS.C3.Layer1.Th2L84
 public import CFSG.GH74.GLS.C3.Layer1.Th2P73
@@ -20,6 +19,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic6
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic7
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic8
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic9
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -41,29 +42,11 @@ section Conj
 
 variable {X : Type} [Group X]
 
-theorem isCompIn_map_conj' {H L : Subgroup X} (h : IsCompIn H L) (c : X) :
-    IsCompIn (H.map (MulAut.conj c).toMonoidHom) (L.map (MulAut.conj c).toMonoidHom) := by
-  obtain ⟨hLH, hcomp⟩ := h
-  refine ⟨Subgroup.map_mono hLH, ?_⟩
-  let e : ↥H ≃* ↥(H.map (MulAut.conj c).toMonoidHom) := (MulAut.conj c).subgroupMap H
-  have hmap : (L.subgroupOf H).map e.toMonoidHom =
-      (L.map (MulAut.conj c).toMonoidHom).subgroupOf (H.map (MulAut.conj c).toMonoidHom) := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨w, Subgroup.mem_subgroupOf.mp hw, rfl⟩
-    · intro hz
-      obtain ⟨k, hk, hkz⟩ := Subgroup.mem_subgroupOf.mp hz
-      have hkH : k ∈ H := hLH hk
-      exact ⟨⟨k, hkH⟩, Subgroup.mem_subgroupOf.mpr hk, Subtype.ext hkz⟩
-  have := CFSG.LocalCores.isComponent_map_mulEquiv e hcomp
-  rwa [hmap] at this
-
 theorem isCompIn_conj_fixed {K : Subgroup X} {w : X} (c : X) (hc : ∀ k ∈ K, c * k = k * c)
     (h : IsCompIn (centralizer ({w} : Set X)) K) :
     IsCompIn (centralizer ({c * w * c⁻¹} : Set X)) K := by
-  have h1 := isCompIn_map_conj' h c
-  rw [Stage1.Thm2.Recip.map_centralizer_singleton_conj] at h1
+  have h1 := LU.Local.isCompIn_map_conj h c
+  rw [map_centralizer_singleton_conj] at h1
   have hK : K.map (MulAut.conj c).toMonoidHom = K := by
     ext y
     constructor
@@ -242,7 +225,7 @@ theorem imgM_eq_of_cover {K Λ : Subgroup G} (hKM : K ≤ M) (hΛK : Λ ≤ K)
   refine le_antisymm (imgM_mono hΛK) ?_
   set Kb : Subgroup (Mb M) := imgM M K with hKb
   set Nb : Subgroup (Mb M) := imgM M (pPrimeCoreOf 2 K) with hNb
-  have hNK : Nb ≤ Kb := imgM_mono (TwoThin.pPrimeCoreOf_le K)
+  have hNK : Nb ≤ Kb := imgM_mono (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hNcent : ∀ n ∈ Nb, ∀ k ∈ Kb, n * k = k * n := by
     have hnorm : (Nb.subgroupOf Kb).Normal := by
       refine ⟨fun n hn k => ?_⟩
@@ -252,7 +235,7 @@ theorem imgM_eq_of_cover {K Λ : Subgroup G} (hKM : K ≤ M) (hΛK : Λ ≤ K)
       have hk₀' : (k₀ : G) * o * (k₀ : G)⁻¹ ∈ pPrimeCoreOf 2 K :=
         (Subgroup.mem_normalizer_iff.1
           (TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hk₀)) o).1 ho
-      refine mem_imgM_iff.2 ⟨k₀ * ⟨o, hKM (TwoThin.pPrimeCoreOf_le K ho)⟩ * k₀⁻¹, ?_, ?_⟩
+      refine mem_imgM_iff.2 ⟨k₀ * ⟨o, hKM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho)⟩ * k₀⁻¹, ?_, ?_⟩
       · simpa using hk₀'
       · simp only [map_mul, map_inv, hon, hk₀k]
         rfl
@@ -260,9 +243,9 @@ theorem imgM_eq_of_cover {K Λ : Subgroup G} (hKM : K ≤ M) (hΛK : Λ ≤ K)
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv]
       have h1 : Nat.card Nb ∣ Nat.card ((pPrimeCoreOf 2 K).subgroupOf M) := Subgroup.card_map_dvd _ _
       have h2 : Nat.card ((pPrimeCoreOf 2 K).subgroupOf M) = Nat.card (pPrimeCoreOf 2 K) :=
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((TwoThin.pPrimeCoreOf_le K).trans hKM)).toEquiv
+        Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K).trans hKM)).toEquiv
       rw [h2] at h1
-      exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K) h1
+      exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K) h1
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hKq hnorm with htop | hcen
     · exfalso
       have hcard : Nat.card (Nb.subgroupOf Kb) = Nat.card ↥Kb := by
@@ -285,16 +268,16 @@ theorem imgM_eq_of_cover {K Λ : Subgroup G} (hKM : K ≤ M) (hΛK : Λ ≤ K)
   obtain ⟨l', hl', o', ho', hb₀eq⟩ := hcover _ hb₀
   have hlM : l ∈ M := hKM (hΛK hl)
   have hl'M : l' ∈ M := hKM (hΛK hl')
-  have hoM : o ∈ M := hKM (TwoThin.pPrimeCoreOf_le K ho)
-  have ho'M : o' ∈ M := hKM (TwoThin.pPrimeCoreOf_le K ho')
+  have hoM : o ∈ M := hKM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho)
+  have ho'M : o' ∈ M := hKM (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho')
   have ha₀' : a₀ = ⟨l, hlM⟩ * ⟨o, hoM⟩ := Subtype.ext ha₀eq
   have hb₀' : b₀ = ⟨l', hl'M⟩ * ⟨o', ho'M⟩ := Subtype.ext hb₀eq
   have hoN : barMk ↥M ⟨o, hoM⟩ ∈ Nb := mem_imgM_iff.2 ⟨⟨o, hoM⟩, ho, rfl⟩
   have ho'N : barMk ↥M ⟨o', ho'M⟩ ∈ Nb := mem_imgM_iff.2 ⟨⟨o', ho'M⟩, ho', rfl⟩
   have hlK : barMk ↥M ⟨l, hlM⟩ ∈ Kb := mem_imgM_iff.2 ⟨⟨l, hlM⟩, hΛK hl, rfl⟩
   have hl'K : barMk ↥M ⟨l', hl'M⟩ ∈ Kb := mem_imgM_iff.2 ⟨⟨l', hl'M⟩, hΛK hl', rfl⟩
-  have e := commutator_mul_commuting (a := barMk ↥M ⟨l, hlM⟩) (b := barMk ↥M ⟨l', hl'M⟩)
-    (r := barMk ↥M ⟨o, hoM⟩) (s := barMk ↥M ⟨o', ho'M⟩)
+  have e := commutator_mul_commuting (x := barMk ↥M ⟨l, hlM⟩) (y := barMk ↥M ⟨l', hl'M⟩)
+    (k := barMk ↥M ⟨o, hoM⟩) (l := barMk ↥M ⟨o', ho'M⟩)
     (hNcent _ hoN _ hl'K) (hNcent _ hoN _ (hNK ho'N)) (hNcent _ ho'N _ hlK)
   rw [ha₀', hb₀', map_mul, map_mul, e, ← map_commutatorElement]
   refine mem_imgM_iff.2 ⟨⁅(⟨l, hlM⟩ : ↥M), ⟨l', hl'M⟩⁆, ?_, rfl⟩
@@ -340,7 +323,7 @@ theorem isCompIn_imgM_at_e_onePump
     rw [hW, Subgroup.mem_comap]
     show sbar g hg ∈ bar e Λ ↔ _
     rw [sbar_mem_bar_iff hg hΛC]
-    exact mem_sup_iff_mul_of_le_normalizer (le_normalizer_O hΛC)
+    exact OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux (le_normalizer_O hΛC)
   set D : Subgroup (Mb M) := centralizer ({eb M heM} : Set (Mb M)) with hD
   set Oe : Subgroup G := pPrimeCoreOf 2 (centralizer ({e} : Set G)) with hOe
   obtain ⟨Z, hZsub, hZmem⟩ := exists_subnormal_transport heM he2 hWsub
@@ -364,7 +347,7 @@ theorem isCompIn_imgM_at_e_onePump
     intro k hk
     rw [hD, mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.1 hecent k hk
-  have hOeC : Oe ≤ centralizer ({e} : Set G) := TwoThin.pPrimeCoreOf_le _
+  have hOeC : Oe ≤ centralizer ({e} : Set G) := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _
   have hObD : imgM M Oe ≤ D := by
     intro w hw
     obtain ⟨m, hm, rfl⟩ := mem_imgM_iff.1 hw
@@ -423,7 +406,7 @@ theorem isCompIn_imgM_at_e_onePump
         (Subgroup.card_map_of_injective M.subtype_injective).symm
       rw [h3]
       exact Subgroup.card_dvd_of_le (by rintro _ ⟨m, hm, rfl⟩; exact hm)
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (h1.trans h2)
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (h1.trans h2)
   have hR : R' ≤ pPrimeCore 2 ↥D := le_sSup ⟨hRnorm, Nat.coprime_two_left.2 hRodd⟩
   have hKperf : ⁅K, K⁆ = K :=
     commutator_self_of_isTwoComponent (isPCompIn_two_iff.1 hKc).1 (isPCompIn_two_iff.1 hKc).2

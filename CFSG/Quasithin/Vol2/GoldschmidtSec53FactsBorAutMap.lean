@@ -11,21 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {Y Y' C : Type} [Group Y] [Group Y'] [Group C]
 
-theorem mem_map_equiv_iff' (e : Y ≃* Y') (K : Subgroup Y) (x : Y) :
-    e x ∈ K.map e.toMonoidHom ↔ x ∈ K :=
-  Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective
-
-theorem isSylowTwoOf_top_map {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) (e : Y ≃* Y') :
-    IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact hU.2.1.of_equiv (Subgroup.equivMapOfInjective U e.toMonoidHom e.injective)
-  · have h := hU.2.2
-    have e1 : ((U.map e.toMonoidHom).subgroupOf ⊤).index = (U.subgroupOf ⊤).index := by
-      show (U.map e.toMonoidHom).relIndex ⊤ = U.relIndex ⊤
-      rw [Subgroup.relIndex_top_right, Subgroup.relIndex_top_right]
-      exact Subgroup.index_map_equiv U e
-    rwa [e1]
-
 namespace BorelAutData
 
 variable {U H : Subgroup Y} {F : Subgroup (MulAut Y)}
@@ -40,7 +25,7 @@ theorem map (D : BorelAutData U H F) (e : Y ≃* Y') :
       exact hy' _
     calc y' = e (e.symm y') := (e.apply_symm_apply y').symm
       _ = 1 := by rw [h1, map_one]
-  sylow := isSylowTwoOf_top_map D.sylow e
+  sylow := E9P2.ExCrit.isSylowTwoOf_map D.sylow e
   H_comm := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, D.H_comm a ha b hb]
@@ -60,8 +45,8 @@ theorem map (D : BorelAutData U H F) (e : Y ≃* Y') :
   F_U := by
     rintro _ ⟨σ, hσ, rfl⟩ x'
     show e (σ (e.symm x')) ∈ U.map e.toMonoidHom ↔ x' ∈ U.map e.toMonoidHom
-    rw [mem_map_equiv_iff', D.F_U σ hσ]
-    conv_rhs => rw [← e.apply_symm_apply x', mem_map_equiv_iff']
+    rw [mem_map_iff_symm, D.F_U σ hσ]
+    conv_rhs => rw [← e.apply_symm_apply x', mem_map_iff_symm]
   F_H := by
     rintro _ ⟨σ, hσ, rfl⟩ _ ⟨h, hh, rfl⟩
     show e (σ (e.symm (e h))) ∈ H.map e.toMonoidHom
@@ -86,7 +71,7 @@ theorem map (D : BorelAutData U H F) (e : Y ≃* Y') :
     have hαapp : ∀ x, α x = e.symm (α' (e x)) := fun x => rfl
     have hstab : ∀ x, α x ∈ U ↔ x ∈ U := by
       intro x
-      rw [hαapp, ← mem_map_equiv_iff' e, e.apply_symm_apply, hα', mem_map_equiv_iff']
+      rw [hαapp, ← mem_map_iff_symm e, e.apply_symm_apply, hα', mem_map_iff_symm]
     obtain ⟨g, hg, σ, hσ, hασ⟩ := D.normal_form α hstab
     refine ⟨e g, ?_, (MulAut.congr e) σ, ⟨σ, hσ, rfl⟩, ?_⟩
     · rw [← Subgroup.map_equiv_normalizer_eq U e]
@@ -102,7 +87,7 @@ theorem map (D : BorelAutData U H F) (e : Y ≃* Y') :
 theorem exists_of_equiv [Finite C] {U₀ H₀ : Subgroup C} {F₀ : Subgroup (MulAut C)}
     (D₀ : BorelAutData U₀ H₀ F₀) (e : Y ≃* C) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) :
     ∃ (H : Subgroup Y) (F : Subgroup (MulAut Y)), BorelAutData U H F := by
-  have hU' := isSylowTwoOf_top_map hU e
+  have hU' := E9P2.ExCrit.isSylowTwoOf_map hU e
   obtain ⟨k, -, hk⟩ := D₀.sylow.exists_conj hU'
   let e' : C ≃* Y := (MulAut.conj k).trans e.symm
   have hUe : U₀.map e'.toMonoidHom = U := by
@@ -132,3 +117,17 @@ theorem exists_of_equiv [Finite C] {U₀ H₀ : Subgroup C} {F₀ : Subgroup (Mu
 end BorelAutData
 
 end CFSG.Quasithin.H13.Sec53F.BA
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {Y : Type} [Group Y] {U : Subgroup Y}
+
+public theorem stab_iff {α : MulAut Y} (hα : U.map α.toMonoidHom = U) (x : Y) :
+    α x ∈ U ↔ x ∈ U := by
+  have : α x ∈ U ↔ α x ∈ U.map α.toMonoidHom := by rw [hα]
+  rw [this]
+  exact mem_map_iff_symm α U x
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

@@ -29,27 +29,16 @@ private theorem tauH_comm (x : Cm) : tauH * x = x * tauH := by
   · simp [tauH, mul_comm]
   · simp [tauH]
 
-private theorem inA_mul_tob (a b : Equiv.Perm (Fin 1755)) : inA a * inA b = inA (a * b) := by
-  refine Prod.ext ?_ rfl
-  simp [inA]
-
-private theorem inA_inv_tob (a : Equiv.Perm (Fin 1755)) : (inA a)⁻¹ = inA a⁻¹ := by
-  refine Prod.ext ?_ rfl
-  simp [inA]
-
-private theorem inA_mem_Am_tob {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA) : inA a ∈ Am :=
-  Subgroup.mem_prod.2 ⟨Subgroup.mem_top _, ha⟩
-
 private theorem inA_mem_gamma {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA)
     (hc : titsZ * a = a * titsZ) : inA a ∈ GammaH := by
-  refine Subgroup.mem_inf.2 ⟨inA_mem_Am_tob ha, ?_⟩
+  refine Subgroup.mem_inf.2 ⟨inA_mem_Am ha, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   rw [Set.mem_singleton_iff] at hh
   subst hh
-  rw [inA_mul_tob, inA_mul_tob, hc]
+  rw [inA_mul, inA_mul, hc]
 
-private theorem tauH_mem_gamma : tauH ∈ GammaH := by
+public theorem tauH_mem_gamma : tauH ∈ GammaH := by
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_prod.2 ⟨Subgroup.mem_top _, one_mem _⟩, ?_⟩
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
@@ -102,12 +91,12 @@ theorem SHyp.theta_mem_KH (hF : F6Facts zp y0) (hs : SHyp zp s) {θ : Cm → Cm}
       _ = tauH * s x * inA zp := by rw [tauH_comm (s x)]
       _ = tauH * (s x * inA zp) := mul_assoc _ _ _
   have hu1 : (inA y0)⁻¹ * inA titsZ * inA y0 = inA zp := by
-    rw [inA_inv_tob, inA_mul_tob, inA_mul_tob]
+    rw [inA_inv, inA_mul, inA_mul]
     congr 1
     rw [← hF.y0_zp]
     group
   have hu2 : (inA y0)⁻¹ * inA zp * inA y0 = inA titsZ := by
-    rw [inA_inv_tob, inA_mul_tob, inA_mul_tob]
+    rw [inA_inv, inA_mul, inA_mul]
     congr 1
     rw [← hF.y0_z]
     group
@@ -117,7 +106,7 @@ theorem SHyp.theta_mem_KH (hF : F6Facts zp y0) (hs : SHyp zp s) {θ : Cm → Cm}
     conj_comm_tob hu2 hZ
   rw [hθ x]
   have hAm : inA y0 * s x * (inA y0)⁻¹ ∈ Am :=
-    Am.mul_mem (Am.mul_mem (inA_mem_Am_tob hF.y0_mem) hsAm) (Am.inv_mem (inA_mem_Am_tob hF.y0_mem))
+    Am.mul_mem (Am.mul_mem (inA_mem_Am hF.y0_mem) hsAm) (Am.inv_mem (inA_mem_Am hF.y0_mem))
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hAm, ?_⟩, ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
     intro h hh

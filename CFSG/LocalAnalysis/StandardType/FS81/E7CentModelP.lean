@@ -63,7 +63,7 @@ private theorem e7CentP_L3  :
       have hrange : rootSL2 .E7 (ZMod 2) (e7CentPAlpha + e7CentPBeta) (uSL 1 * vSL 1) ∈
           (rootSL2 .E7 (ZMod 2) (e7CentPAlpha + e7CentPBeta)).range :=
         ⟨uSL 1 * vSL 1, rfl⟩
-      rw [range_rootSL2_of_isRoot e7CentP_hsum] at hrange
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq e7CentP_hsum] at hrange
       exact hPJ hrange
     exact hmemP
   exact ⟨P', hP'le, hiso, hb₁⟩

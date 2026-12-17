@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.LyI301.Defs
 public import CFSG.Sporadic.LyI301.Inputs
 public import CFSG.Certificates.Kernel.PermCent.CVSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -56,13 +57,6 @@ theorem s4_complete (y0 : Nat) (h0 : y0 < 4) (y1 : Nat) (h1 : y1 < 4) (y2 : Nat)
     (fun h => d13 (congrArg Fin.val h)) (fun h => d23 (congrArg Fin.val h))
   exact ⟨k.val, k.2, hk⟩
 
-theorem blt_t {a b : Nat} (h : a < b) : Nat.blt a b = true := cast Nat.blt_eq.symm h
-
-theorem blt_f {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases hc : Nat.blt a b
-  · rfl
-  · exact absurd (cast Nat.blt_eq hc) h
-
 theorem lyImg_lt3 {s e α β i : Nat} (h : i < 3) :
     lyImg s e α β i = fld(s, Nat.mul (nat_lit 4) i, nat_lit 15) := by
   unfold lyImg
@@ -72,7 +66,7 @@ theorem lyImg_A {s e α β i : Nat} (h : 3 ≤ i) (ht : ixOf i < 4) :
     lyImg s e α β i = lyPt (Nat.add (Nat.mul (nat_lit 4) e)
       fld(α, Nat.mul (nat_lit 4) (ixOf i), nat_lit 15)) := by
   unfold lyImg
-  rw [blt_f (by omega : ¬ i < 3), strictN_eqP]
+  rw [blt_false (by omega : ¬ i < 3), strictN_eqP]
   change Bool.rec (motive := fun _ => Nat) _ _ (Nat.blt (ixOf i) 4) = _
   rw [blt_t ht]
   rfl
@@ -82,9 +76,9 @@ theorem lyImg_B {s e α β i : Nat} (h : 3 ≤ i) (ht : ¬ ixOf i < 4) :
       fld(β, Nat.mul (nat_lit 4) (Nat.sub (ixOf i) (nat_lit 4)), nat_lit 15))
       (Nat.mul (nat_lit 4) e)) := by
   unfold lyImg
-  rw [blt_f (by omega : ¬ i < 3), strictN_eqP]
+  rw [blt_false (by omega : ¬ i < 3), strictN_eqP]
   change Bool.rec (motive := fun _ => Nat) _ _ (Nat.blt (ixOf i) 4) = _
-  rw [blt_f ht]
+  rw [blt_false ht]
   rfl
 
 theorem codes_exist (f : Nat → Nat) (hf3 : ∀ i < 3, f i < 3)

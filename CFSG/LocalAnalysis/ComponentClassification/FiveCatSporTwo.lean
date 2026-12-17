@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714SporM12J2
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenTwo
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpSporBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +56,7 @@ theorem fiveTwoLayerSpor_J2 :
   let eK := e.trans (ComponentClassification.J2Cover.nativeEquivP : NativeSporadic.Carrier .J2 ≃* _)
   rw [card_fixedSubgroup_congr eK σ] at h
   have hord : orderOf (MulAut.congr eK σ) = 2 := by
-    rw [Sporadic.HeldB.orderOf_congr, hσ2]
+    rw [gdf_orderOf_congr, hσ2]
   rcases GH74.GLS.IVK.Proofs2.j2_fixed_card_aut _ hord with h' | h' | h' <;> rw [h'] at h <;>
     exact absurd h (by decide)
 

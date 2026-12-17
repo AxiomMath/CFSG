@@ -17,7 +17,7 @@ variable {K : Type} [Field K] {ε : K}
 
 variable (K ε) in
 @[expose] def starAlgEquiv : QuadraticAlgebra K 1 ε ≃ₐ[K] QuadraticAlgebra K 1 ε :=
-  AlgEquiv.ofRingEquiv (f := starRingAut) fun x => by
+  AlgEquiv.ofCommutes (e := starRingAut) fun x => by
     ext <;> simp
 
 theorem starAlgEquiv_apply (z : QuadraticAlgebra K 1 ε) : starAlgEquiv K ε z = star z :=

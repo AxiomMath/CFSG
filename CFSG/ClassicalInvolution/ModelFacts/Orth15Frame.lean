@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Twin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -212,14 +213,6 @@ theorem eig_sup_eq_span (h2 : (2 : F) ≠ 0) (hA : (A : Matrix (Fin 2) (Fin 2) F
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := eig_decomp fr h2 hA hA' hx
   exact Submodule.add_mem_sup hx₁ hx₂
 
-theorem polar_perp_of_mem_span {x y : V} (hx : x ∈ fr.span) (hy : y ∈ fr.perp) :
-    polar Q x y = 0 := by
-  rw [polar_comm]
-  have h := (Frame.mem_perp_iff_forall_incl fr).mp hy
-  have : x = fr.incl (fr.coords x) := (Frame.mem_span_iff fr).mp hx
-  rw [this]
-  exact h _
-
 theorem finrank_span_eq_four : Module.finrank F fr.span = 4 := by
   have hinj : Function.Injective fr.incl := fun X Y h => by
     have := congrArg fr.coords h
@@ -232,9 +225,6 @@ theorem finrank_span_eq_four : Module.finrank F fr.span = 4 := by
 theorem La_neg_one_of_mem_span {x : V} (hx : x ∈ fr.span) : fr.La (-1) x = -x := by
   rw [Frame.La_neg_one_apply, ← (Frame.mem_span_iff fr).mp hx, two_smul]
   abel
-
-theorem La_neg_one_of_mem_perp {x : V} (hx : x ∈ fr.perp) : fr.La (-1) x = x :=
-  Frame.La_apply_of_coords_eq_zero fr (-1) ((Frame.mem_perp_iff fr).mp hx)
 
 theorem twinDatum_of_frame [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
     (hQ : (polarBilin Q).Nondegenerate)
@@ -273,7 +263,7 @@ theorem twinDatum_of_frame [FiniteDimensional F V] (h2 : (2 : F) ≠ 0)
   fix₂ := fun x hx => by
     obtain ⟨y₁, hy₁, y₃, hy₃, rfl⟩ := Submodule.mem_sup.mp hx
     rw [mul_apply_eq_comp, map_add, map_add, La_neg_one_of_mem_span fr (mem_eigIn_iff.mp hy₁).1,
-      La_neg_one_of_mem_perp fr hy₃, map_neg, (mem_eigIn_iff.mp hy₁).2, twinInv_perp fr A A' hy₃,
+      Balance.Bootstrap.La_neg_one_of_mem_perp fr hy₃, map_neg, (mem_eigIn_iff.mp hy₁).2, twinInv_perp fr A A' hy₃,
       neg_one_smul, neg_neg]
   mem₁ := twinInv_mem_elementaryGroup fr A A'
   mem₂ := mul_mem (twinInv_mem_elementaryGroup fr A A') (fr.La_mem_elementaryGroup (-1))
@@ -286,7 +276,7 @@ theorem alphaOf_frame_twin_eq_bot [Finite F] [FiniteDimensional F V] (hodd : Odd
     [e.range.Normal] (hcent : ∀ x : X, (∀ y ∈ e.range, x * y = y * x) → x = 1) :
     alphaOf (Subgroup.closure ({e ⟨twinInv fr A A', twinInv_mem_elementaryGroup fr A A'⟩,
       e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩} : Set X)) = ⊥ := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have T := twinDatum_of_frame fr h2 hQ hA hA' hV
   have key := alphaOf_twin_eq_bot hodd h5 hQ T e hker hcent
   set a₁ : ↥(elementaryGroup Q) := ⟨twinInv fr A A', twinInv_mem_elementaryGroup fr A A'⟩
@@ -316,3 +306,24 @@ end TwinFrame
 end Eigen
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open QuadraticMap
+open scoped MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} (fr : Frame Q)
+
+public theorem splitInv_frame (hQ : (polarBilin Q).Nondegenerate) :
+    SplitInv Q fr.span fr.perp (fr.La (-1)) where
+  ndS := polarNondegOn_of_isCompl hQ (Frame.isCompl_span_perp fr)
+    (fun x hx y hy => polar_perp_of_mem_span fr hx hy)
+  ndT := polarNondegOn_perp hQ fr
+  orth := fun x hx y hy => polar_perp_of_mem_span fr hx hy
+  top := by rw [(Frame.isCompl_span_perp fr).sup_eq_top]
+  negS := fun x hx => La_neg_one_of_mem_span fr hx
+  fixT := fun x hx => Balance.Bootstrap.La_neg_one_of_mem_perp fr hx
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.T7O

@@ -25,7 +25,7 @@ theorem relIndex_le_of_card_autI_le {V : Subgroup G} (hV : IsElemAbelian 2 V)
 
 theorem NonBorelK.not_le_kerIn (hK : NonBorelK T Mc M K N) {V : Subgroup G}
     (hV : IsElemAbelian 2 V) (hVK : ¬ V ≤ pCoreOf 2 K) : ¬ V ≤ kerIn N K := fun hle =>
-  hVK (hK.minParabolic.le_pCoreOf_of_isPGroup_of_le_kerIn (B6.isPGroup_of_isElemAbelian hV) hle)
+  hVK (hK.minParabolic.le_pCoreOf_of_isPGroup_of_le_kerIn (G92.isPGroup_two_of_elem hV) hle)
 
 theorem NonBorelK.hyp28 (h : quasithinQTFE14Cat G T Mc) (hMf : IsMf T Mc M)
     (h15 : Lemma1515Concl T Mc M) (hK : NonBorelK T Mc M K N) (hVK : ¬ V154 T Mc M ≤ pCoreOf 2 K)
@@ -34,7 +34,7 @@ theorem NonBorelK.hyp28 (h : quasithinQTFE14Cat G T Mc) (hMf : IsMf T Mc M)
   exact
     { minParabolic := hK.minParabolic
       sqtk := ⟨hsq.2, hsq.1⟩
-      le_T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMf.1.1).2
+      le_T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMf.1.1).2
       normal_T := hMf.1.1.2.trans (le_normalizer_V154 T Mc M)
       elem := h15.reduced.2.2.1
       le_pCoreOf := hL3
@@ -48,7 +48,7 @@ theorem NonBorelK.outcome1_false_solvable (h : quasithinQTFE14Cat G T Mc) (hMf :
   have hel : IsElemAbelian 2 (V154 T Mc M) := h15.reduced.2.2.1
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     hMf.1.1.2.trans (le_normalizer_V154 T Mc M)
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMf.1.1).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMf.1.1).2
   have hchar : CharTwo K := charTwo_of_inH' h.qtke h.sylow (hK.inH h)
   have h1 := E2_15_of_isSolvable hel hK.minParabolic hsolv hchar hVT hTV
     (hK.not_le_kerIn hel hVK)
@@ -56,7 +56,7 @@ theorem NonBorelK.outcome1_false_solvable (h : quasithinQTFE14Cat G T Mc) (hMf :
     rw [S152N.normalizer_V154_eq hs]
     exact inf_le_right
   have hAle : autI hel K ≤ autI hel M := SBc12.autI_le_of_inf_normalizer_le hel hKM
-  have h2 : qhatOf (autI hel M) ≤ qhatOf (autI hel K) := kq_le_kq_of_le216 hAle 3
+  have h2 : qhatOf (autI hel M) ≤ qhatOf (autI hel K) := kq_le_of_leE hAle 3
   have h3 : qhatOf (autI hel M) = ((2 : ℚ) : WithTop ℚ) := by
     rw [← qhatOn_eq_qhatOf151b hel, hq]
     norm_cast
@@ -68,7 +68,7 @@ theorem NonBorelK.false_of_autOn_eq (h : quasithinQTFE14Cat G T Mc) (hMf : IsMf 
   have hel : IsElemAbelian 2 (V154 T Mc M) := h15.reduced.2.2.1
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) :=
     hMf.1.1.2.trans (le_normalizer_V154 T Mc M)
-  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (isTwoReducedIn_VZ h hMf.1.1).2
+  have hVT : V154 T Mc M ≤ T := (V154_le_VZ T Mc M).trans (s14118_isTwoReducedIn h hMf.1.1).2
   have hWZ : vE T Mc M ≤ quasithinOmegaOneCenter T := by
     intro w hw
     refine Subgroup.subset_closure ⟨⟨hVT hw.1, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩,

@@ -20,6 +20,7 @@ public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 public import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -75,19 +76,15 @@ theorem ggOutdiagPrime_linear {d p : ℕ} {K : Type} [Field K] [Finite K] [CharP
   have hXA : conjAut d K (Matrix.SpecialLinearGroup.toGL X) = conjAut d K A := by
     have e : Matrix.SpecialLinearGroup.toGL X = A' := Units.ext rfl
     rw [e, hA', map_mul, conjAut_scalar, one_mul]
-  rw [← ggCongr_mem_range_conj_iff (TypeA.recipeEquiv d K), ← hA, ← hXA,
-    CFSG.LieType.SeitzGeneration.conjAut_toGL]
+  rw [← congr_mem_range_iff (TypeA.recipeEquiv d K), ← hA, ← hXA,
+    LocalAnalysis.RankFourTheoremC.l212in_conjAut_toGL]
   exact ⟨_, rfl⟩
-
-theorem charP_two_of_card_pow {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 :=
-  CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two hn hK
 
 theorem recipeSymplectic_outdiagPrime (p : ℕ) {l n : ℕ} (hn : 1 ≤ n) {Q : LargeEvenRawCont}
     (h : LargeEvenRecipeSymplectic l (2 ^ n) false Q) :
     LargeEvenRecipeSymplectic l (2 ^ n) false fun R _ I F => Q R I F ∧ GGOutdiagPrime p R I := by
   obtain ⟨K, _, _, hK, hq⟩ := h
-  have : CharP K 2 := charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hq, fun _ hφ _ => TableBSymp.sp_I_subset_inn hφ⟩
 
 theorem largeEvenLabelAll_outdiagPrime_sp (p : ℕ) {lab : LargeEvenLabel}
@@ -126,7 +123,7 @@ theorem largeEvenLabelAll_outdiagPrime_linear {p : ℕ} (hp : p.Prime) {lab : La
   have hn : 1 ≤ n := hlab.1
   intro Q hQ
   obtain ⟨K, _, _, hK, hq'⟩ := hQ
-  have : CharP K 2 := charP_two_of_card_pow hn hK
+  have : CharP K 2 := LocalAnalysis.UniqueFourCatalog.exc2t_charP_two hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hq',
     ggOutdiagPrime_linear hp (by rwa [hK]) (by omega)⟩
 
@@ -232,7 +229,7 @@ theorem not_markedModel_of_char_ne_two {X : Type} [Group X] {t : StatedLieTag} {
   refine CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two
     CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput hL h1 h2 h3
     ⟨markTag lab', markRank lab', markChar lab', markDeg lab', by rw [hc3]; exact Nat.prime_three,
-      hc, CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX', hX'⟩
+      hc, LieModel.admissible hX', hX'⟩
 
 theorem not_markedModel_char_ne_two_lin {lab : LargeEvenLabel} (ht : lab.tag = .A)
     (hl : 4 ≤ lab.rank) {X : Type} [Group X] (hX : MarkedModel lab X) {lab' : LargeEvenLabel}

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSylowField
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingFactor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,11 +17,6 @@ namespace U3RootCoords
 
 variable {G : Type*} [Group G] {E : Type*} [Field E] {T₁ : Subgroup G} {σ : E →+* E}
   {u v : G → E}
-
-theorem v_one_eq_zero (hc : U3RootCoords T₁ σ u v) : v 1 = 0 := by
-  have h := hc.mul_v 1 (one_mem _) 1 (one_mem _)
-  rw [mul_one, hc.u_one, zero_mul, sub_zero] at h
-  linear_combination -h
 
 theorem eq_one_of_u_eq_zero_of_v_eq_zero (hc : U3RootCoords T₁ σ u v) {y : G} (hy : y ∈ T₁)
     (hu : u y = 0) (hv : v y = 0) : y = 1 :=
@@ -71,17 +69,17 @@ theorem of_partner (hc : U3RootCoords T₁ σ u v) {U Y Y' : Subgroup G} {t : G}
       _ = x * (t * x * t⁻¹) * (x' * (t * x' * t⁻¹)) := by group
   have hφinj : ∀ x ∈ Y, ∀ x' ∈ Y, x * (t * x * t⁻¹) = x' * (t * x' * t⁻¹) → x = x' :=
     fun x hx x' hx' h =>
-      (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf hx hx' (ht x hx) (ht x' hx') h).1
+      (eq_of_mul_eq_mul hinf hx hx' (ht x hx) (ht x' hx') h).1
   have hφsurj : ∀ z ∈ T₁, ∃ y ∈ Y, y * (t * y * t⁻¹) = z := by
     intro z hz
     obtain ⟨hzU, hzt⟩ := hT₁ z hz
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm (hYU ▸ hzU)
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (hYU ▸ hzU)
     have e : (t * b * t⁻¹) * (t * a * t⁻¹) = a * b := by
       calc (t * b * t⁻¹) * (t * a * t⁻¹) = (t * a * t⁻¹) * (t * b * t⁻¹) :=
             hcomm _ (ht' b hb) _ (ht a ha)
         _ = t * (a * b) * t⁻¹ := by group
         _ = a * b := by rw [← hzt]; group
-    obtain ⟨e1, e2⟩ := eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf (ht' b hb) ha (ht a ha) hb e
+    obtain ⟨e1, e2⟩ := eq_of_mul_eq_mul hinf (ht' b hb) ha (ht a ha) hb e
     exact ⟨a, ha, by rw [← e2]⟩
   refine ⟨fun y hy => hc.rel _ (hφT y hy), fun y hy y' hy' => ?_, fun y hy y' hy' => ?_,
     fun y hy y' hy' h1 h2 => hφinj y hy y' hy' (hc.inj _ (hφT y hy) _ (hφT y' hy') h1 h2),
@@ -203,7 +201,7 @@ theorem conj_sq_eq_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Finite E
     intro g
     by_cases hg : g ∈ Y₁
     · obtain ⟨a, ha, b, hb, hab⟩ :=
-        exists_mul_eq_of_mem_sup_of_commute hcomm (hU ▸ (mem_inf.mp (hxM₁ g hg)).1)
+        mem_sup_of_comm hcomm (hU ▸ (mem_inf.mp (hxM₁ g hg)).1)
       exact ⟨a, fun _ => ⟨ha, by rw [← hab, inv_mul_cancel_left]; exact hb⟩⟩
     · exact ⟨1, fun h => absurd h hg⟩
   choose α hα using hdec
@@ -237,7 +235,7 @@ theorem conj_sq_eq_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Finite E
         _ = α g * (β g * α g') * β g' := by rw [hxg g, hxg g']; group
         _ = α g * (α g' * β g) * β g' := by rw [hb]
         _ = (α g * α g') * (β g * β g') := by group
-    exact (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf (hαY _ (mul_mem hg hg'))
+    exact (eq_of_mul_eq_mul hinf (hαY _ (mul_mem hg hg'))
       (mul_mem (hαY g hg) (hαY g' hg')) (hβY _ (mul_mem hg hg'))
       (mul_mem (hβY g hg) (hβY g' hg')) e).1
   have hαα : ∀ g ∈ Y₁, u₁ (α (α g)) = u₁ g := by
@@ -249,7 +247,7 @@ theorem conj_sq_eq_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Finite E
     have hc : x * (β g)⁻¹ * x⁻¹ ∈ U ⊓ centralizer (Y₁ : Set G) :=
       (mem_normalizer_iff.mp hx₂ _).mp (mem_inf.mp hβM).2
     obtain ⟨c₁, hc₁Y, c₂, hc₂', hc12⟩ :=
-      exists_mul_eq_of_mem_sup_of_commute hcomm (hU ▸ (mem_inf.mp hc).1)
+      mem_sup_of_comm hcomm (hU ▸ (mem_inf.mp hc).1)
     have e1 : x * α g * x⁻¹ = g * (x * (β g)⁻¹ * x⁻¹) := by
       have hag : α g = x * g * x⁻¹ * (β g)⁻¹ := by rw [hxg g]; group
       rw [hag]
@@ -259,7 +257,7 @@ theorem conj_sq_eq_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Finite E
       rw [← hxg, e1, ← hc12]
       group
     have hgc : α (α g) = g * c₁ :=
-      (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hinf (hαY _ (hαY g hg)) (mul_mem hg hc₁Y)
+      (eq_of_mul_eq_mul hinf (hαY _ (hαY g hg)) (mul_mem hg hc₁Y)
         (hβY _ (hαY g hg)) hc₂' e2).1
     have hc₁C : ∀ z ∈ Y₁, c₁ * z = z * c₁ := by
       intro z hz
@@ -288,7 +286,7 @@ theorem conj_sq_eq_of_mem_normalizer {E : Type*} [Field E] [CharP E 2] [Finite E
 theorem conj_sq_eq_of_mem_sup {Y₁ Y₂ : Subgroup G} (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a)
     {x : G} (h₁ : ∀ a ∈ Y₁, x * a ^ 2 * x⁻¹ = a ^ 2) (h₂ : ∀ b ∈ Y₂, x * b ^ 2 * x⁻¹ = b ^ 2)
     {w : G} (hw : w ∈ Y₁ ⊔ Y₂) : x * w ^ 2 * x⁻¹ = w ^ 2 := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm hw
   have hab : a * b = b * a := hcomm a ha b hb
   have e : (a * b) ^ 2 = a ^ 2 * b ^ 2 := by
     calc (a * b) ^ 2 = a * (b * a) * b := by rw [pow_two]; group

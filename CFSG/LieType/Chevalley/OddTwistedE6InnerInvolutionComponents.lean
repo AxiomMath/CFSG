@@ -10,14 +10,6 @@ namespace CFSG.LieType.Chevalley
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem pComponent_quasisimple_of_ambient {M : Type*} [Group M] {X : Subgroup M} {ℓ : ℕ}
-    (h : ∀ L : Subgroup M, L ≤ X → CFSG.IsPComponent ℓ (L.subgroupOf X) → CFSG.IsQuasisimple L)
-    (J : Subgroup X) (hJ : CFSG.IsPComponent ℓ J) : CFSG.IsQuasisimple J := by
-  have hJL : (J.map X.subtype).subgroupOf X = J :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective J
-  have hq := h (J.map X.subtype) (Subgroup.map_subtype_le J) (by rw [hJL]; exact hJ)
-  exact (isQuasisimple_congr (J.equivMapOfInjective X.subtype X.subtype_injective)).2 hq
-
 theorem odd_twisted_E6_conj_involution_fixed_p_components
     {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hodd : Odd (p ^ f)) (K : Type) [Field K] [Finite K] (hK : Nat.card K = (p ^ f) ^ 2)

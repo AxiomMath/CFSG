@@ -25,10 +25,6 @@ theorem card_map_of_coprime {p : ℕ} {Y Z : Type*} [Group Y] [Group Z] (g : Y �
   rw [← Subgroup.map_map, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   rw [h, Subgroup.card_top]
 
-theorem card_map_le {Y Z : Type*} [Group Y] [Group Z] [Finite Y] (g : Y →* Z) (Q : Subgroup Y) :
-    Nat.card (Q.map g) ≤ Nat.card Q :=
-  Nat.card_le_card_of_surjective _ (g.subgroupMap_surjective Q)
-
 theorem card_le_of_le_map {X W : Type*} [Group X] [Group W] [Finite X] {p t : ℕ} (φ : X →* W)
     {K : Subgroup X} (hinj : ∀ x ∈ K, φ x = 1 → x = 1)
     (ht : ∀ P : Subgroup X, P ≤ K → IsPGroup p P → Nat.card P ≤ t)

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSpContBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -76,7 +80,7 @@ theorem ggSpNsZeroContInput_holds : GGSpNsZeroContInput := by
     hL₁ hLfix t ht
   classical
   have hpp : p.Prime := Fact.out
-  have hpF : (p : F) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hpp hp2
+  have hpF : (p : F) ≠ 0 := natCast_ne_zero_of_odd hpp hp2
   have hprim := NSFrame.root_isPrimitiveRoot (g := g) hpp hpF hgd
   have hζ : AdjoinRoot.root g ^ p = 1 := hprim.pow_eq_one
   have : Nontrivial D := nontrivial_of_blockType hbt
@@ -85,7 +89,7 @@ theorem ggSpNsZeroContInput_holds : GGSpNsZeroContInput := by
     push Not at h
     exact hβ0 (funext h)
   obtain ⟨z₀, -, -, hz₀, -⟩ := hZ2
-  obtain ⟨f, hf, hK⟩ := exists_card_eq_two_pow (F := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   have blocks := spPrimaryBlocks_torElt hc hdec hcω hp2 hbt hζ hprim hi₁ hf hK
   rw [nsCoord_eq_torElt] at hL₁
   obtain ⟨hL', hmapL⟩ := isComponentOf_comap hψ hL₁
@@ -94,7 +98,7 @@ theorem ggSpNsZeroContInput_holds : GGSpNsZeroContInput := by
     by_contra hno
     obtain ⟨d, hd⟩ := exists_ne (0 : D)
     have hbot := CFSG.RankThree.Classical.primaryComponent_eq_bot_of_not_mem
-      CFSG.RankThree.Classical.irreducible_X_sub_one CFSG.RankThree.Classical.monic_X_sub_one hno
+      irreducible_X_sub_one monic_X_sub_one hno
     have hv : Φ (Pi.single z₀ d, 0) ∈
         primaryComponent (spEnd (torElt hc hdec hcω β)) (X - 1) :=
       single_mem_primaryComponent hc hdec hcω (by

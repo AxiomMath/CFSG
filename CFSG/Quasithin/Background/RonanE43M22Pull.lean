@@ -50,7 +50,7 @@ theorem m22_pull_data {T L : Subgroup H} (hT : IsSylowIn 2 T ⊤) (hK : L.Normal
   obtain ⟨e, he⟩ := exists_equiv_sylow e₀ hSK hS
   have hα : ∀ t ∈ T, Ugrp.map (autK e t).toMonoidHom = Ugrp := fun t ht => by
     rw [← he]
-    exact map_autK_of_mem_normalizer' e inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   let pull : Subgroup ↥Mgrp → Subgroup H := fun P => (P.map e.symm.toMonoidHom).map L.subtype
   have hpullS : pull Ugrp = T ⊓ L := by
     show (Ugrp.map e.symm.toMonoidHom).map L.subtype = T ⊓ L

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.J1.Coset
 public import CFSG.Walter.J1.BenderLemma
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,23 +20,6 @@ variable {G : Type*} [Group G]
 
 @[expose] noncomputable def kap (H : Subgroup G) (u : G) : ℕ :=
   {x | x ∈ H ∧ orderOf x = 3 ∧ u * x = x * u}.ncard
-
-theorem mem_zpowers_of_orderOf_eq_three {x z : G} (hx : orderOf x = 3)
-    (hz : z ∈ Subgroup.zpowers x) : z = 1 ∨ z = x ∨ z = x⁻¹ := by
-  have h3 : x ^ (3 : ℤ) = 1 := by
-    have := pow_orderOf_eq_one x
-    rw [hx] at this
-    rw [zpow_ofNat, this]
-  obtain ⟨k, rfl⟩ := hz
-  have hk : k = 3 * (k / 3) + k % 3 := by omega
-  have hmod : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  change x ^ k = 1 ∨ x ^ k = x ∨ x ^ k = x⁻¹
-  rw [hk, zpow_add, zpow_mul, h3, one_zpow, one_mul]
-  rcases hmod with h0 | h0 | h0 <;> rw [h0]
-  · left; exact zpow_zero x
-  · right; left; exact zpow_one x
-  · right; right
-    rw [show (2 : ℤ) = 3 + -1 by norm_num, zpow_add, h3, one_mul, zpow_neg_one]
 
 end Defs
 
@@ -76,14 +63,14 @@ theorem eq_or_eq_inv_of_three (Q : Sylow 2 G) {u : G}
     (hx : orderOf x = 3) (hx' : orderOf x' = 3) : x' = x ∨ x' = x⁻¹ := by
   set D := cosetD (Subgroup.normalizer ((Q : Subgroup G) : Set G)) u
   by_cases hmem : x' ∈ Subgroup.zpowers x
-  · rcases mem_zpowers_of_orderOf_eq_three hx hmem with h0 | h0 | h0
+  · rcases eq_of_mem_zpowers_three hx hmem with h0 | h0 | h0
     · rw [h0, orderOf_one] at hx'
       omega
     · exact Or.inl h0
     · exact Or.inr h0
   · exfalso
     have h6 : Nat.card D ∣ 6 := h.card_cosetD_dvd_6 Q huH h7
-    have hle := card_mul_card_le_of_inf_eq_bot (D := D) ((Subgroup.zpowers_le).mpr hxD)
+    have hle := card_mul_card_le_of_inf_eq_bot (A := D) ((Subgroup.zpowers_le).mpr hxD)
       ((Subgroup.zpowers_le).mpr hx'D) (zpowers_inf_eq_bot Nat.prime_three hx' hmem)
     rw [Nat.card_zpowers, Nat.card_zpowers, hx, hx'] at hle
     have := Nat.le_of_dvd (by norm_num) h6
@@ -112,7 +99,7 @@ theorem classify (Q : Sylow 2 G) {H : Subgroup G}
   set H := Subgroup.normalizer ((Q : Subgroup G) : Set G)
   set D := cosetD H u
   set S := {d | d ∈ H ∧ u * d * u⁻¹ = d⁻¹}
-  have hu2 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 := (orderOf_two_iff.mp hu).1
   have hSD : ∀ d ∈ S, d ∈ D := fun d hd => mem_cosetD.mpr ⟨hd.1, hd.2 ▸ H.inv_mem hd.1⟩
   have hinvS : ∀ k, invOrd H u k = {d | d ∈ S ∧ orderOf d = k}.ncard := fun k => rfl
   by_cases hA : ∃ y ∈ D, orderOf y = 7
@@ -223,7 +210,7 @@ theorem classify (Q : Sylow 2 G) {H : Subgroup G}
           (by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hs]) hs
         calc x * s = x * s * x⁻¹ * x := by group
           _ = s * x := by rw [h2]
-      have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_eq_two_iff.mp hs).1
+      have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_two_iff.mp hs).1
       have hmul : ∀ z ∈ S, orderOf z = 3 → z * s = s * z → z * s ∈ S ∧ orderOf (z * s) = 6 := by
         intro z hzS hz hzs
         refine ⟨⟨H.mul_mem hzS.1 hsS.1, ?_⟩, ?_⟩
@@ -307,7 +294,7 @@ theorem classify (Q : Sylow 2 G) {H : Subgroup G}
       constructor
       · intro hk
         have : K.Nonempty := by
-          rw [Set.nonempty_iff_ne_empty]
+          rw [← Set.ne_empty_iff_nonempty]
           intro h0
           rw [hkapK, h0, Set.ncard_empty] at hk
           omega
@@ -323,7 +310,7 @@ theorem classify (Q : Sylow 2 G) {H : Subgroup G}
           apply n2
           refine ⟨g, ⟨hgH, ?_⟩, h0⟩
           rw [← hgu, mul_inv_cancel_right, inv_eq_of_mul_eq_one_right
-            (orderOf_eq_two_iff.mp h0).1]
+            (orderOf_two_iff.mp h0).1]
         · have hgK : g ∈ K := ⟨hgH, h0, hgu.symm⟩
           rcases hk02 with hk | hk
           · exfalso
@@ -337,7 +324,7 @@ theorem classify (Q : Sylow 2 G) {H : Subgroup G}
             rw [orderOf_pow_of_dvd (by norm_num) (by rw [h0]; norm_num), h0]
           refine ⟨g ^ 3, ⟨H.pow_mem hgH 3, ?_⟩, hg3⟩
           rw [← conj_pow, ← hgu, mul_inv_cancel_right, inv_eq_of_mul_eq_one_right
-            (orderOf_eq_two_iff.mp hg3).1]
+            (orderOf_two_iff.mp hg3).1]
         · exact absurd h0 (hA g hgD)
     by_cases e2 : ∃ s ∈ S, orderOf s = 2 <;> by_cases e3 : ∃ x ∈ S, orderOf x = 3
     · right; right; right; left

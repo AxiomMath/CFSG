@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf19Sec6E4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,12 +66,12 @@ theorem e2_Yu {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (hE4 : E4SplitModel) (hG 
   have hKg'Y : conjSub g K' ≤ Yu := le_centLayer (S.mem_centMembers_of_pi hX hnb)
   have hzY : g * z * g⁻¹ ∈ Yu := S.zg_mem_centLayer hX
   have hcard : Nat.card ↥Yu < n :=
-    lt_of_lt_of_le (natCard_lt_of_ne_top (S.centLayer_ne_top hS hnab hu.2.2.2.1)) hG
+    lt_of_lt_of_le (card_lt_of_ne_top (S.centLayer_ne_top hS hnab hu.2.2.2.1)) hG
   set R : Subgroup ↥Yu := (conjSub g K).subgroupOf Yu with hR
   set R' : Subgroup ↥Yu := (conjSub g K').subgroupOf Yu with hR'
   set t : ↥Yu := ⟨g * z * g⁻¹, hzY⟩ with ht_def
   have hR2 : IsPGroup 2 ↥R := (S.hs.two _ hKgΩ).comap_subtype
-  have htc : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have htc : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have ht : IsUniqueInvolution R t := isUniqueInvolution_subgroupOf (S.hz.conj g) hKgY
   have ht' : IsUniqueInvolution R' t := isUniqueInvolution_subgroupOf (S.hz'.conj g) hKg'Y
   have hRmem : R ∈ CoreAssembly.conjClass R := CoreAssembly.mem_conjClass_self R

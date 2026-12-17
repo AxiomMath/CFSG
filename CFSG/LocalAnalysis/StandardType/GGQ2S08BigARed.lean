@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigDefs
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -42,25 +44,6 @@ private lemma ggQ2s08ar_res_unique {V : Type} [AddCommGroup V] [Module (ZMod 3) 
   ext h
   rw [hb h, hb' h]
 
-private lemma ggQ2s08ar_lift_closure_gen {A : Type} [Group A] {B : Type} [Group B]
-    (Rel : A → B → Prop) (hRel1 : Rel 1 1)
-    (hRelmul : ∀ {a a' : A} {b b' : B}, Rel a b → Rel a' b' → Rel (a * a') (b * b'))
-    (hRelinv : ∀ {a : A} {b : B}, Rel a b → Rel a⁻¹ b⁻¹)
-    (G : Set A) (Gbar : Set B)
-    (hgen : ∀ x ∈ G, ∃ b ∈ Subgroup.closure Gbar, Rel x b) :
-    ∀ a ∈ Subgroup.closure G, ∃ b ∈ Subgroup.closure Gbar, Rel a b := by
-  intro a ha
-  induction ha using Subgroup.closure_induction with
-  | mem x hx => exact hgen x hx
-  | one => exact ⟨1, (Subgroup.closure Gbar).one_mem, hRel1⟩
-  | mul x y _ _ ihx ihy =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      obtain ⟨byy, hby, hbyr⟩ := ihy
-      exact ⟨bx * byy, (Subgroup.closure Gbar).mul_mem hbx hby, hRelmul hbxr hbyr⟩
-  | inv x _ ihx =>
-      obtain ⟨bx, hbx, hbxr⟩ := ihx
-      exact ⟨bx⁻¹, (Subgroup.closure Gbar).inv_mem hbx, hRelinv hbxr⟩
-
 private lemma ggQ2s08ar_lift_fwd {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (H : Submodule (ZMod 3) V)
     (G : Set (V ≃ₗ[ZMod 3] V)) (Gbar : Set (↥H ≃ₗ[ZMod 3] ↥H))
@@ -70,31 +53,6 @@ private lemma ggQ2s08ar_lift_fwd {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (fun a b => ggQ2s08ar_res H b a) (ggQ2s08ar_res_one H)
     (fun h1 h2 => ggQ2s08ar_res_mul H h1 h2)
     (fun h1 => ggQ2s08ar_res_inv H h1) G Gbar hgen
-
-private lemma ggQ2s08ar_inv_le_line_absurd {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (R : Subgroup (V ≃ₗ[ZMod 3] V)) (xv : V)
-    (hxmove : ¬ ∀ a ∈ R, ∀ u ∈ Submodule.span (ZMod 3) {xv},
-      a u ∈ Submodule.span (ZMod 3) {xv})
-    (S : Submodule (ZMod 3) V) (hS0 : S ≠ ⊥)
-    (hSR : ∀ a ∈ R, ∀ u ∈ S, a u ∈ S)
-    (hSle : S ≤ Submodule.span (ZMod 3) {xv}) : False := by
-  obtain ⟨u, huS, hu0⟩ := (Submodule.ne_bot_iff S).mp hS0
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hSle huS)
-  have hc0 : c ≠ 0 := by
-    intro hc0
-    apply hu0
-    rw [← hc, hc0, zero_smul]
-  have hxvS : xv ∈ S := by
-    have hmem := S.smul_mem c⁻¹ huS
-    rw [← hc, smul_smul, inv_mul_cancel₀ hc0, one_smul] at hmem
-    exact hmem
-  have hspanle : Submodule.span (ZMod 3) {xv} ≤ S :=
-    (Submodule.span_singleton_le_iff_mem xv S).mpr hxvS
-  have hSeq : S = Submodule.span (ZMod 3) {xv} := le_antisymm hSle hspanle
-  apply hxmove
-  intro a ha u hu
-  rw [← hSeq]
-  exact hSR a ha u (by rw [hSeq]; exact hu)
 
 theorem ggQ2s08_bigA_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {n : ℕ} (hn : Module.finrank (ZMod 3) V = n) (h3 : 3 ∣ n) (h12 : 12 ≤ n)
@@ -149,10 +107,10 @@ theorem ggQ2s08_bigA_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       exact ⟨a, hWR haW, ha⟩
     have hcardWU : Nat.card WU = n.factorial := by
       let f : ↥W → ↥WU := fun a =>
-        ⟨Classical.choose (ggQ2s08core_res_mem U W hUW a.1 a.2),
-          (Classical.choose_spec (ggQ2s08core_res_mem U W hUW a.1 a.2)).1⟩
+        ⟨Classical.choose (ggQ2s08k11_res_mem_aux U W hUW a.1 a.2),
+          (Classical.choose_spec (ggQ2s08k11_res_mem_aux U W hUW a.1 a.2)).1⟩
       have hfspec : ∀ a : ↥W, ggQ2s08ar_res U (f a).1 a.1 := fun a =>
-        (Classical.choose_spec (ggQ2s08core_res_mem U W hUW a.1 a.2)).2
+        (Classical.choose_spec (ggQ2s08k11_res_mem_aux U W hUW a.1 a.2)).2
       have hfinj : Function.Injective f := by
         intro a a' hff
         have hval : (f a).1 = (f a').1 := congrArg Subtype.val hff
@@ -179,15 +137,15 @@ theorem ggQ2s08_bigA_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
       exact (le_antisymm hle2 hle1).trans hWcard
     have hcardRU : Nat.card RU ≤ Nat.card R := by
       let f : ↥R → ↥RU := fun a =>
-        ⟨Classical.choose (ggQ2s08core_res_mem U R hUR a.1 a.2),
-          (Classical.choose_spec (ggQ2s08core_res_mem U R hUR a.1 a.2)).1⟩
+        ⟨Classical.choose (ggQ2s08k11_res_mem_aux U R hUR a.1 a.2),
+          (Classical.choose_spec (ggQ2s08k11_res_mem_aux U R hUR a.1 a.2)).1⟩
       have hfsurj : Function.Surjective f := by
         intro b
         obtain ⟨a, haR, ha⟩ := b.2
         refine ⟨⟨a, haR⟩, ?_⟩
         apply Subtype.ext
         exact ggQ2s08ar_res_unique U
-          (Classical.choose_spec (ggQ2s08core_res_mem U R hUR a haR)).2 ha
+          (Classical.choose_spec (ggQ2s08k11_res_mem_aux U R hUR a haR)).2 ha
       exact Nat.card_le_card_of_surjective f hfsurj
     have hgenU : RU = Subgroup.closure {r | r ∈ RU ∧ GGLinRefl r} := by
       apply le_antisymm
@@ -242,7 +200,7 @@ theorem ggQ2s08_bigA_red (hKG : GGReflClassLargeThree) {V : Type} [AddCommGroup 
         have hS'R : ∀ a ∈ R, ∀ u ∈ S', a u ∈ S' := by
           intro a ha u hu
           obtain ⟨t, htT, rfl⟩ := Submodule.mem_map.mp hu
-          obtain ⟨b, hbRU, hbres⟩ := ggQ2s08core_res_mem U R hUR a ha
+          obtain ⟨b, hbRU, hbres⟩ := ggQ2s08k11_res_mem_aux U R hUR a ha
           exact Submodule.mem_map.mpr ⟨b t, hT b hbRU t htT, hbres t⟩
         have hS'W : ∀ w ∈ W, ∀ u ∈ S', w u ∈ S' := fun w hw => hS'R w (hWR hw)
         rcases hdich S' hS'W with hspan | hUS'

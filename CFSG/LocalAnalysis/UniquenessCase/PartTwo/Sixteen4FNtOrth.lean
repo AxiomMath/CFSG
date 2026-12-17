@@ -57,7 +57,7 @@ theorem s16nt_orth_h1_minus_two {K : Type} [Field K] [Finite K] [Algebra (ZMod 2
     (hr : 3 ≤ r) (hK : Nat.card K = 2) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1
       (s16ntNatRep (orthGroup (StatedQuadMinus r K b c)))) = 0 := by
-  obtain ⟨S, hcard, hS, hgen⟩ := s16nt_gen_minus (r := r) (by omega) hK hirr
+  obtain ⟨S, hcard, hS, hgen⟩ := s16nt_gen_minus_main (r := r) (by omega) hK hirr
   have h := s16nt_orth_h1_minus_of_gen hr hK hirr hS hgen
   omega
 

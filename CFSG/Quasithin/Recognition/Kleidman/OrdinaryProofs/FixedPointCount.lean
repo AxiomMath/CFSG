@@ -14,10 +14,10 @@ theorem natCard_fixed_modEq_three {X : Type*} [Finite X] (σ : Equiv.Perm X) (h�
   have := Fintype.ofFinite X
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h1 : σ ^ 3 ^ 1 = 1 := by rw [pow_one, hσ]
-  have h2 := Equiv.Perm.card_compl_support_modEq h1
-  have hc : σ.supportᶜ = Finset.univ.filter (fun x => σ x = x) := by
+  have h2 := Equiv.Perm.card_compl_supportFinset_modEq h1
+  have hc : σ.supportFinsetᶜ = Finset.univ.filter (fun x => σ x = x) := by
     ext x
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   have h3 : Nat.card (FixedSet σ) = (Finset.univ.filter (fun x => σ x = x)).card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   rw [hc] at h2

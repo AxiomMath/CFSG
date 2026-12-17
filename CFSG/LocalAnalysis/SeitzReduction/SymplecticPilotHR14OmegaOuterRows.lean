@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaOuterField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LUBasic
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_injective_of_perfect_le_fixedSubgroup_conj (hset : SeitzSetting G
     (hPc : commutator P = ⊤)
     (hPF : P ≤ fixedSubgroup (M.normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩)) :
     ∃ φ : P →* StatedSp n K, Function.Injective φ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hOut : Group.IsSolvable (CFSG.ComponentClassification.OuterAutomorphisms.Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp hn e)
   set ψ : M →* G := (MulAut.conj g).toMonoidHom.comp M.subtype with hψ
@@ -81,7 +83,7 @@ theorem exists_injective_of_congr {H : Type*} [Group H] (ε : X ≃* P) (θ : Mu
     ∃ φ : P'' →* H, Function.Injective φ := by
   set e' : P'' ≃* P''.map ε.symm.toMonoidHom :=
     P''.equivMapOfInjective ε.symm.toMonoidHom ε.symm.injective with he'
-  have hc : commutator (P''.map ε.symm.toMonoidHom) = ⊤ := commutator_top_transfer e' hPc
+  have hc : commutator (P''.map ε.symm.toMonoidHom) = ⊤ := commutator_eq_top_of_mulEquiv e' hPc
   have hle : P''.map ε.symm.toMonoidHom ≤ fixedSubgroup θ := by
     rintro _ ⟨y, hy, rfl⟩
     exact (mem_fixedSubgroup_congr_iff ε θ y).1 (hPF hy)

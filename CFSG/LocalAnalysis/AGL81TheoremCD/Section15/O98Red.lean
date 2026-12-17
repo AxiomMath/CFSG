@@ -19,12 +19,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -75,6 +71,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -87,24 +85,12 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_elemAbelian_nine {Q : Subgroup G} (hQ : IsPGroup 3 Q)
-    (hQc : ¬ IsCyclic ↥Q) : ∃ E : Subgroup G, E ≤ Q ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨B, hB, hBcard⟩ := CFSG.GroupTheory.SteinbergBK.odd_noncyclic_pgroup_rank_two
-    (p := 3) (by decide : Odd 3) hQ hQc
-  refine ⟨B.map Q.subtype, Subgroup.map_subtype_le B, ?_, ?_⟩
-  · exact CFSG.SectionRank.isElemAbelian_map
-      ((CFSG.Open.isElemAbelian_iff_isElementaryAbelian (p := 3) (E := B)).mpr hB) Q.subtype
-  · rw [Subgroup.card_map_of_injective Q.subtype_injective, hBcard]
-    norm_num
-
 private theorem three_not_mem_sigmaA {M Q : Subgroup G} (h3 : 3 ∉ S15.sigmaM G M) (hQM : Q ≤ M)
     (hQ : IsPGroup 3 Q) (hQc : ¬ IsCyclic ↥Q) : 3 ∉ rankThreeSigmaA G := by
   intro h3A
   apply h3
   refine ⟨h3A, ?_⟩
-  obtain ⟨E, hEQ, hE, hEcard⟩ := exists_elemAbelian_nine hQ hQc
+  obtain ⟨E, hEQ, hE, hEcard⟩ := RankThreeTheoremC.SmallRankE3.p622_exists_elemAbelian_nine hQ hQc
   have hle := CFSG.SectionRank.le_pRank (p := 3) (by norm_num : 1 < 3)
     (hEQ.trans hQM) hE (show Nat.card E = 3 ^ 2 by rw [hEcard]; norm_num)
   simpa using hle
@@ -288,7 +274,7 @@ theorem o98_red {G : Type} [Group G] [Finite G] (hC : CStarGen G) {M : Subgroup 
   have h3M : CFSG.Open.pRank 3 M ≤ 3 :=
     hC.pRank_le_three_of_not_mem_sigmaSet hM Nat.prime_three (by norm_num)
       (three_not_mem_sigmaSet h3)
-  obtain ⟨E, hEQ, hE, hEcard⟩ := exists_elemAbelian_nine hQ hQc
+  obtain ⟨E, hEQ, hE, hEcard⟩ := RankThreeTheoremC.SmallRankE3.p622_exists_elemAbelian_nine hQ hQc
   have hEM : E ≤ M := hEQ.trans hQM
   have hΓE : rankThreeGamma 1 3 E ≤ M :=
     (CFSG.HardMathSupport.Solomon.Proving.GLBCore_mono (p := 3) (k := 1) hEQ).trans hΓ

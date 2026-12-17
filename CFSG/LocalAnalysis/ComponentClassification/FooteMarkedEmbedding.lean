@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TBLitComponents
 public import CFSG.Quasithin.Background.F7TwoInvL2OddUnipGen
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -87,10 +90,10 @@ theorem footeFamilyType_top_rank {L : Subgroup G} (hFT : FooteFamilyType L) :
     2 ≤ CFSG.pRank 2 (L ⧸ Open.fusionZStar L) := by
   have : IsSimpleGroup (L ⧸ Open.fusionZStar L) := footeFamilyType_top_simple hFT
   have hq : CFSG.IsQuasisimple (L ⧸ Open.fusionZStar L) :=
-    CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple
       (footeFamilyType_top_nonabelian hFT)
   have hcenter : Odd (Nat.card (Subgroup.center (L ⧸ Open.fusionZStar L))) := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot
       (footeFamilyType_top_nonabelian hFT)]
     simp
   exact CFSG.LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq hcenter
@@ -142,15 +145,15 @@ theorem markedCount_conjugate {S : Set (Subgroup G)} {T : Type*} [Group T]
   { toFun := fun K => ⟨conjugate K.1 g, mem_markedComponents_conjugate (hFam := hFam) K.2 g⟩
     invFun := fun J => ⟨conjugate J.1 g⁻¹, by
       have h := mem_markedComponents_conjugate (hFam := hFam) J.2 g⁻¹
-      rwa [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one] at h⟩
+      rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'] at h⟩
     left_inv := fun K => by
       apply Subtype.ext
       change conjugate (conjugate K.1 g) g⁻¹ = K.1
-      rw [UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
     right_inv := fun J => by
       apply Subtype.ext
       change conjugate (conjugate J.1 g⁻¹) g = J.1
-      rw [UnbalancedLayer.conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       simp }
   have hcard : Nat.card ↥(markedComponents S T (conjugate M g)) =
       Nat.card ↥(markedComponents S T M) := (Nat.card_congr e).symm
@@ -210,7 +213,7 @@ theorem mem_coreActionKernel_of_centralizes_mod {D K : Subgroup G}
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       group
     rw [e]
-    refine mul_mem (mem_sup_left ?_) (mem_sup_right ha)
+    refine mul_mem (Subgroup.mem_sup_left ?_) (Subgroup.mem_sup_right ha)
     have h := htK a⁻¹ (inv_mem ha)
     rwa [inv_inv] at h
   have hinv' : ∃ b ∈ K', orderOf b = 2 := by
@@ -278,7 +281,7 @@ theorem markedFusionControl_of_cover_of_kernel
   have htD : t ∈ Subgroup.normalizer (D : Set G) := markedLayer_le_normalizer hFam M htM
   have htKernel : t ∈ UnbalancedLayer.coreActionKernel K :=
     mem_coreActionKernel_of_centralizes_mod hKtwo (inv_mem htD)
-      (fun a ha => htK a (mem_sup_left ha)) ⟨b, hbK, hb2⟩
+      (fun a ha => htK a (Subgroup.mem_sup_left ha)) ⟨b, hbK, hb2⟩
   have hker : oddCoreIn (centralizer ({t} : Set G)) ⊔
       twoLayerIn (centralizer ({t} : Set G)) ≤ M :=
     oddCore_sup_twoLayerIn_centralizer_le_of_marked_topRank hFam hK.1 hK.2
@@ -294,23 +297,23 @@ theorem markedFusionControl_of_cover_of_kernel
         oddCoreIn_conjugate]
       change oddCoreIn ((centralizer ({t} : Set G)).map
         (MulAut.conj g⁻¹).toMonoidHom) = oddCoreIn (centralizer ({g⁻¹ * t * g} : Set G))
-      rw [Subgroup.map_conj_centralizer_singleton, inv_inv]
+      rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, inv_inv]
     have eL : (twoLayerIn (centralizer ({t} : Set G))).map
         (MulAut.conj g⁻¹).toMonoidHom =
         twoLayerIn (centralizer ({g⁻¹ * t * g} : Set G)) := by
       rw [map_twoLayerIn]
-      rw [Subgroup.map_conj_centralizer_singleton, inv_inv]
+      rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, inv_inv]
     have hmap := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hker
     rw [Subgroup.map_sup, eO, eL] at hmap
     simpa only [conjugate] using hmap
   let U : Subgroup G := zpowers (g⁻¹ * t * g)
-  have hU2 : IsPGroup 2 U := isPGroup_zpowers_of_pow hk'
+  have hU2 : IsPGroup 2 U := HSFLit.Sec8.isPGroup_zpowers_of_pow hk'
   have hUne : U ≠ ⊥ := fun h => ht'1 (zpowers_eq_bot.mp h)
   have ht'D : g⁻¹ * t * g ∈ Subgroup.normalizer (D : Set G) :=
     markedLayer_le_normalizer hFam M htgM
   have ht'Kernel : g⁻¹ * t * g ∈ UnbalancedLayer.coreActionKernel K' :=
     mem_coreActionKernel_of_centralizes_mod hK'two (inv_mem ht'D)
-      (fun a ha => htK' a (mem_sup_left ha)) ⟨b', hb'K', hb'2⟩
+      (fun a ha => htK' a (Subgroup.mem_sup_left ha)) ⟨b', hb'K', hb'2⟩
   have hUK' : U ≤ UnbalancedLayer.coreActionKernel K' := zpowers_le.mpr ht'Kernel
   obtain ⟨H, hHcomp, -, hHclosure, hHcover⟩ :=
     markedST_of_isomorphicFamily hFam K' hK'.2 U hU2 hUK' hUne
@@ -336,7 +339,7 @@ theorem markedFusionControl_of_cover_of_kernel
     have hYO : Y ≤ Subgroup.normalizer (oddCoreIn K' : Set G) :=
       (fixedShadow_le K' U).trans (le_normalizer_oddCoreIn K')
     have ha'' : a ∈ oddCoreIn K' ⊔ Y := by rwa [sup_comm]
-    obtain ⟨o, ho, y, hy, rfl⟩ := exists_mul_of_mem_sup_normalizer hYO ha''
+    obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hYO ha''
     refine ⟨y, hy, y⁻¹ * o * y, ?_, by group⟩
     have h1 := (Subgroup.mem_normalizer_iff.mp (hYO (inv_mem hy)) o).mp ho
     rw [inv_inv] at h1
@@ -393,13 +396,13 @@ theorem false_of_markedEmbedding_of_controls
     fun i => ((K i).subgroupOf D).map (QuotientGroup.mk' _) with hAbar
   have hpre : ∀ i, aschbacherThm5Preimage D (Abar i) = K i ⊔ oddCoreIn D := fun i =>
     aschbacherThm5Preimage_map_subgroupOf (hKD i)
-  have hcore : aschbacherThm5Core D = oddCoreIn D := aschbacherThm5Core_eq_oddCoreIn D
+  have hcore : aschbacherThm5Core D = oddCoreIn D := aschbacherThm5Core_eq D
   have hq : ∀ i, CFSG.IsQuasisimple ↥(Abar i) := fun i =>
-    isQuasisimple_image (hKtwo i) _ (aschbacherThm5OddCore_eq_pPrimeCore' _)
+    isQuasisimple_image (hKtwo i) _ (GH74.GLS.PU3.Thm5.oddCore_eq _)
   have hcomm : ∀ i j, i ≠ j → ∀ x ∈ Abar i, ∀ y ∈ Abar j, x * y = y * x := by
     rintro i j hij _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq, aschbacherThm5OddCore_eq_pPrimeCore']
+      QuotientGroup.eq, GH74.GLS.PU3.Thm5.oddCore_eq]
     have hmem : ((a * b)⁻¹ * (b * a) : D) ∈ ((oddCoreIn D).subgroupOf D) := by
       rw [mem_subgroupOf]
       have h3 : (((a * b)⁻¹ * (b * a) : D) : G) = ⁅(b : G)⁻¹, (a : G)⁻¹⁆ := by
@@ -462,7 +465,7 @@ theorem false_of_markedEmbedding_of_controls
     have hX' : X ≤ conjugate M g := by
       rwa [hDnorm] at hX
     have hM := hcover (K i) (hKmem i) g X hX'
-      (fun a ha => hXa a (mem_sup_left ha))
+      (fun a ha => hXa a (Subgroup.mem_sup_left ha))
     rw [hDnorm]
     exact hM
   have hH : Subgroup.normalizer (D : Set G) ≠ ⊤ := by

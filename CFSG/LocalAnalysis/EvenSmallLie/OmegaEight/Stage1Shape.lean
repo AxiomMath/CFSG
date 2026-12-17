@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Defs
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernelSylow
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -11,13 +14,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage1
 open Subgroup CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem exists_involution_mem_centralizer (hset : StandardSetting G L) :
-    ∃ t ∈ centralizer (L : Set G), orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := centralizer (L : Set G)) 2
-    (even_iff_two_dvd.mp hset.standard.2.1)
-  exact ⟨c, c.2, by rwa [orderOf_coe]⟩
 
 theorem stepK (hset : StandardSetting G L) (hZ : center L = ⊥)
     (hI : HypothesisOne (L ⧸ center L)) (hFG : FoursGroupCondition L) {t : G}
@@ -29,7 +25,7 @@ theorem stepK (hset : StandardSetting G L) (hZ : center L = ⊥)
     fun l hl => mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htC l hl),
     centralizer_le_normalizer_of_standard hset.standard htC ht, fun htL => ?_⟩
   have h1 : t ∈ L ⊓ centralizer (L : Set G) := ⟨htL, htC⟩
-  rw [inf_centralizer_eq_center, hZ, Subgroup.map_bot, mem_bot] at h1
+  rw [inf_centralizer_self_eq, hZ, Subgroup.map_bot, mem_bot] at h1
   rw [h1, orderOf_one] at ht
   exact absurd ht (by decide)
 
@@ -91,7 +87,7 @@ theorem shapeA_or_exists_outer {t : G} (ht : orderOf t = 2) (htL : t ∉ L)
   · exact Or.inl ⟨ht, htL, hLt, le_antisymm hsh
       (sup_le hLt (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)))⟩
   · right
-    obtain ⟨h, hh, hout⟩ := IsConcreteLE.not_le_iff_exists.1 hsh
+    obtain ⟨h, hh, hout⟩ := not_le_iff_exists_mem_notMem.1 hsh
     obtain ⟨θ, hθ, -, hinn⟩ := exists_automizer hLt hHN hK
     refine ⟨h, hh, fun m hm => ?_⟩
     by_contra hcon

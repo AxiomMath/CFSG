@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Sp6A2K
 public import Certificates.Data.FF81Am6A2
 public import CFSG.Certificates.Kernel.Sp62Pk.Sound
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -11,9 +14,6 @@ namespace CFSG.KC.Sp6A2
 open CFSG.KD.Sp62 CFSG.KD.Sp6A2 CFSG.KC.Sp62 CFSG.Quasithin.G2U
   CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.RankThree.PartTwo.Sec21.FF81.Am6
   CFSG.RankThree.PartTwo.Sec21.FF81.Am6.A2Data
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem stepH_facts {st : ℕ → ℕ → ℕ} {X PA PB C POS : ℕ → ℕ} {H n k hi : ℕ}
     (h : stepH st X PA PB C POS H n k hi = true) (hm : H * k ≤ 64 * hi) :
@@ -59,7 +59,7 @@ theorem tableP {start : List ℕ} {mul : List ℕ → List ℕ → List ℕ} {ge
         (fun i => (PA i, PB i)))).getD t []) = true ∧
       pk ((build start mul gens ((List.range (n - 1)).map
         (fun i => (PA i, PB i)))).getD t []) = X t := by
-  have hBi := build_at6 hB hBm
+  have hBi := BfsK.buildG_at hB hBm
   obtain ⟨hC0, hCn, hSi⟩ := stepH_facts hS hSm
   have hX := CFSG.KC.G2Three.sort_inj hT hTm
   generalize hPL : (List.range (n - 1)).map (fun i => (PA i, PB i)) = PL
@@ -140,7 +140,7 @@ theorem isThree_eq {w : List ℕ} {W : ℕ} (hw : canon6 w = true ∧ pk w = W) 
     isThree w = threeF W := by
   have m := mulE (mulE hw hw) hw
   unfold isThree threeF
-  rw [strictB_eq, beq_pk hw.1 canon6_one6, hw.2, pk_one6, beq_pk m.1 canon6_one6, m.2, pk_one6]
+  rw [Misc.Sp6RefS.strictB_eq, beq_pk hw.1 canon6_one6, hw.2, pk_one6, beq_pk m.1 canon6_one6, m.2, pk_one6]
 
 theorem found_of_rec {O : Array (List ℕ)} {R : ℕ → ℕ} {o pos : ℕ} {u : List ℕ}
     (hO : O.size = 168 ∧
@@ -163,7 +163,7 @@ theorem scanOne_of {R8 R : ℕ → ℕ} {z hx o8 dk t o0 o1 o2 : ℕ} {τ : List
     (h : scanF R8 R z hx o8 dk t = true) :
     scanOne (indexMap (a2XTab 0)) (indexMap (a2XTab 1)) (indexMap (a2XTab 2)) τ = true := by
   unfold scanF at h
-  rw [strictB_eq] at h
+  rw [Misc.Sp6RefS.strictB_eq] at h
   generalize recX R8 o8 t = x at h hτ
   have hw := mulE hz hτ
   unfold scanOne
@@ -172,7 +172,7 @@ theorem scanOne_of {R8 R : ℕ → ℕ} {z hx o8 dk t o0 o1 o2 : ℕ} {τ : List
   · rfl
   rw [h3] at h
   dsimp only at h
-  rw [strictB_eq] at h
+  rw [Misc.Sp6RefS.strictB_eq] at h
   generalize R (Nat.add dk t) = d at h
   unfold capF at h
   generalize Nat.land (Nat.shiftRight d 0) 1048575 = o at h
@@ -254,7 +254,7 @@ theorem scan_orbit {O : Array (List ℕ)} {R8 R : ℕ → ℕ} {z hx o8 dk n o0 
 theorem inK_sound {R : ℕ → ℕ} {o n X : ℕ} (h : inK R o n X = true) :
     ∃ p < n, recX R o p = X := by
   unfold inK at h
-  rw [strictB_eq] at h
+  rw [Misc.Sp6RefS.strictB_eq] at h
   simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   exact ⟨_, h.1, h.2⟩
 
@@ -268,47 +268,6 @@ theorem found_of_inK {O : Array (List ℕ)} {R : ℕ → ℕ} {o n U : ℕ} {u :
   exact CFSG.KC.G2Three.found_indexMap.2
     ⟨p, by rw [hO]; exact hp, pk_inj c hu.1 (by rw [q, he, hu.2])⟩
 
-theorem nIf_eq' (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem sumBelow_eq_sum (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    CFSG.KC.Loop.sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have hgen : ∀ h, CFSG.KC.Loop.sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + CFSG.KC.Loop.sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, (rfl : (2 : ℕ) ^ 6 = 64)]
-        omega
-      simp only [e, nIf_eq', Nat.blt_eq]
-  rw [hgen hi, (by omega : 64 * hi = m + (64 * hi - m)), Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
 theorem countP_range (p : List ℕ → Bool) (es : Array (List ℕ)) :
     LSideData.countP p es =
       ∑ t ∈ Finset.range es.size, if p (es.getD t []) = true then 1 else 0 := by
@@ -321,22 +280,22 @@ theorem countP_comm {E : Array (List ℕ)} {R : ℕ → ℕ} {o n hi A : ℕ} {a
     (hr : ∀ t < n, canon6 (E.getD t []) = true ∧ pk (E.getD t []) = recX R o t)
     (ha : canon6 a = true ∧ pk a = A) (hm : n ≤ 64 * hi) :
     LSideData.countP (fun y => commutes6 y a) E = cntK R o n A hi := by
-  rw [countP_range, hE, cntK, sumBelow_eq_sum n hi _ hm]
+  rw [countP_range, hE, cntK, Co2HeavyK.sumBelow_eq_sum n hi _ hm]
   refine Finset.sum_congr rfl fun t ht => ?_
   have hx := hr t (Finset.mem_range.1 ht)
   have e : commutes6 (E.getD t []) a = commF (recX R o t) A := by
     unfold commutes6 commF
     rw [beq_pk (mulE hx ha).1 (mulE ha hx).1, (mulE hx ha).2, (mulE ha hx).2]
-  rw [nIf_eq', e]
+  rw [nIf_eq, e]
 
 theorem dRows_at {R8 R : ℕ → ℕ} {vb oK oD lo m : ℕ} (h : dRows R8 R vb oK oD lo m = true)
     (hm : m ≤ 64) :
     ∀ i < m, ∀ j < 36, dF R8 R vb oK (recX R oD (Nat.add lo i)) (recX R oD j) = true := by
   intro i hi j hj
   have h1 := CFSG.KC.G2Three.allBelow_g2 h (by omega) i hi
-  rw [strictB_eq] at h1
+  rw [Misc.Sp6RefS.strictB_eq] at h1
   have h2 := CFSG.KC.G2Three.allBelow_g2 h1 (by omega) j hj
-  rw [strictB_eq] at h2
+  rw [Misc.Sp6RefS.strictB_eq] at h2
   exact h2
 
 end CFSG.KC.Sp6A2

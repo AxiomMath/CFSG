@@ -15,18 +15,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem ggLe_pCoreOf_two {N Y : Subgroup G} (hYN : Y ≤ N)
-    (hNY : N ≤ Subgroup.normalizer (Y : Set G)) (hY : IsPGroup 2 Y) : Y ≤ pCoreOf 2 N := by
-  have hn : (Y.subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hYN).mpr hNY
-  have hsub : IsPGroup 2 (Y.subgroupOf N) := hY.of_equiv (Subgroup.subgroupOfEquivOfLe hYN).symm
-  have := Dichotomy.CentralizerContainment.le_pCore_assembly hn hsub
-  rw [← Subgroup.map_subgroupOf_eq_of_le hYN]
-  exact Subgroup.map_mono this
-
-theorem ggPCoreOf_two_isPGroup (N : Subgroup G) : IsPGroup 2 (pCoreOf 2 N) :=
-  (Dichotomy.CentralizerContainment.pCore_isPGroup_assembly 2 N).map N.subtype
-
 variable [Finite G]
 
 theorem le_pCoreOf_of_stability {N R Q : Subgroup G} (hNR : N ≤ Subgroup.normalizer (R : Set G))
@@ -34,7 +22,7 @@ theorem le_pCoreOf_of_stability {N R Q : Subgroup G} (hNR : N ≤ Subgroup.norma
     (hQN : Q ≤ N) (hQP : ∀ q ∈ Q, ∀ a ∈ pCoreOf 2 N, q * a * q⁻¹ * a⁻¹ ∈ R)
     (hQR : Q ≤ Subgroup.centralizer (R : Set G)) : Q ≤ pCoreOf 2 N := by
   set P := pCoreOf 2 N with hPdef
-  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun n hn => mem_normalizer_pCoreOf hn
+  have hNP : N ≤ Subgroup.normalizer (P : Set G) := fun n hn => ggMem_normalizer_pCoreOf hn
   have hconjR : ∀ n ∈ N, ∀ r ∈ R, n * r * n⁻¹ ∈ R := fun n hn r hr =>
     (Subgroup.mem_normalizer_iff.mp (hNR hn) r).mp hr
   have hconjP : ∀ n ∈ N, ∀ a ∈ P, n * a * n⁻¹ ∈ P := fun n hn a ha =>
@@ -87,7 +75,7 @@ theorem le_pCoreOf_of_stability {N R Q : Subgroup G} (hNR : N ≤ Subgroup.norma
     have := pow_card_eq_one' (x := (⟨c, hc⟩ : ↥R))
     rw [hm] at this
     exact congrArg Subtype.val this
-  have hPp : IsPGroup 2 P := ggPCoreOf_two_isPGroup N
+  have hPp : IsPGroup 2 P := Quasithin.H13.I1277.pcore_isPGroup N
   have hY2 : IsPGroup 2 Y := by
     rintro ⟨g, hgN, hgP, hgR⟩
     have hpow : ∀ k : ℕ, ∀ a ∈ P, g ^ k * a * (g ^ k)⁻¹ = (g * a * g⁻¹ * a⁻¹) ^ k * a := by
@@ -143,44 +131,6 @@ theorem ggLe_of_le_sup_of_odd {S Q C : Subgroup G} (hS : IsPGroup 2 S) (hQ : IsP
   have hc1 : c = 1 := (Subgroup.disjoint_def.mp hdisj) hcQS hc
   rw [hs', hc1, mul_one]
   exact hq
-
-theorem ggLe_of_inf_normalizer_le {P Q : Subgroup G} (hP : IsPGroup 2 P) (hQ : IsPGroup 2 Q)
-    (hQP : Q ≤ Subgroup.normalizer (P : Set G))
-    (hS : P ⊓ Subgroup.normalizer (Q : Set G) ≤ Q) : P ≤ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set T : Subgroup G := Q ⊔ P with hT
-  have hTp : IsPGroup 2 T := IsPGroup.to_sup_of_normal_right' hQ hP hQP
-  have hnil : Group.IsNilpotent ↥T := hTp.isNilpotent
-  have hcond := Group.normalizerCondition_of_isNilpotent (G := ↥T)
-  set Q' : Subgroup ↥T := Q.subgroupOf T with hQ'
-  have hself : Subgroup.normalizer (Q' : Set ↥T) = Q' := by
-    refine le_antisymm (fun t ht => ?_) Subgroup.le_normalizer
-    have htQ : (t : G) ∈ Subgroup.normalizer (Q : Set G) := by
-      refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg => ?_, fun hg => ?_⟩
-      · have hgT : g ∈ T := Subgroup.mem_sup_left hg
-        have := (Subgroup.mem_normalizer_iff.mp ht ⟨g, hgT⟩).mp
-          (Subgroup.mem_subgroupOf.mpr hg)
-        exact Subgroup.mem_subgroupOf.mp this
-      · have hgT : g ∈ T := by
-          have h1 : (t : G)⁻¹ * ((t : G) * g * (t : G)⁻¹) * (t : G) ∈ T :=
-            T.mul_mem (T.mul_mem (T.inv_mem t.2) (Subgroup.mem_sup_left hg)) t.2
-          simpa [mul_assoc] using h1
-        have := (Subgroup.mem_normalizer_iff.mp ht ⟨g, hgT⟩).mpr
-          (Subgroup.mem_subgroupOf.mpr hg)
-        exact Subgroup.mem_subgroupOf.mp this
-    have htT : (t : G) ∈ ((Q ⊔ P : Subgroup G) : Set G) := t.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right Q P hQP] at htT
-    obtain ⟨q, hq, a, ha, hqa⟩ := htT
-    have haN : a ∈ Subgroup.normalizer (Q : Set G) := by
-      have : a = q⁻¹ * t := by rw [← hqa]; group
-      rw [this]
-      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer hq)) htQ
-    have haQ := hS ⟨ha, haN⟩
-    exact Subgroup.mem_subgroupOf.mpr (hqa ▸ Q.mul_mem hq haQ)
-  have htop := (normalizerCondition_iff_only_full_group_self_normalizing.mp hcond) Q' hself
-  intro a ha
-  have : (⟨a, Subgroup.mem_sup_right ha⟩ : ↥T) ∈ Q' := htop ▸ Subgroup.mem_top _
-  exact Subgroup.mem_subgroupOf.mp this
 
 end General
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeInHatK
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeC
 public import CFSG.LocalAnalysis.WeakClosure81.EightThreeD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem inf_normalizer_le_normalizer_kGenIn (V H : Subgroup G) :
     rw [hconj]
     exact conjSubgroup_le_kGenIn hk'
   exact conjSubgroup_eq_iff_mem_normalizer.mp
-    (Subgroup.eq_of_le_of_card_ge h1 (E3.card_conjSubgroup (kGenIn V H) x).ge)
+    (Subgroup.eq_of_le_of_card_ge h1 (S153E.card_conjSubgroup153 (kGenIn V H) x).ge)
 
 namespace Hyp83
 
@@ -101,7 +102,7 @@ theorem conjSubgroup_kGenIn_le_centralizer (h : Hyp83 V H T) {x : G} (hx : x ∈
   have hKH : kGenIn V H ≤ H := kGenIn_le_H h.le_H
   have hxn : (⟨x, hx⟩ : ↥H) ∉
       Subgroup.normalizer ((kGenIn V H).subgroupOf H : Set ↥H) := by
-    rw [AmbientH.normalizer_eq hKH]
+    rw [normalizer_subgroupOf_eq hKH]
     intro hmem
     exact hxK (Subgroup.mem_subgroupOf.mp hmem)
   have hne : conjSubgroup ((kGenIn V H).subgroupOf H) (⟨x, hx⟩ : ↥H) ≠
@@ -141,8 +142,8 @@ theorem coe_inf_normalizer_kGenIn (h : Hyp83 V H T) :
     fun _ _ => le_top
   have hKH : kGenIn V H ≤ H := kGenIn_le_H h.le_H
   have key := h'.coe_inf_normalizer_kGen hOmH'
-  rw [AmbientH.kGen_eq h, top_inf_eq, AmbientH.normalizer_eq hKH, top_inf_eq,
-    AmbientH.normalizer_eq h.le_H] at key
+  rw [AmbientH.kGen_eq h, top_inf_eq, normalizer_subgroupOf_eq hKH, top_inf_eq,
+    normalizer_subgroupOf_eq h.le_H] at key
   ext x
   constructor
   · intro hx

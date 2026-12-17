@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL3GlueLayer
 public import CFSG.ClassicalInvolution.Q3.Q3NLExact
 public import CFSG.ClassicalInvolution.Q3.Q3NMInner
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -40,7 +43,7 @@ theorem mem_oddCoreIn_centralizer_subgroupOf {K : Subgroup X} {z : X} (hz : z �
     exact Subtype.ext h1
   have hnorm : Subgroup.centralizer ({(⟨z, hz⟩ : K)} : Set K) ≤
       Subgroup.normalizer ((O.subgroupOf K : Subgroup K) : Set K) := by
-    refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+    refine le_normalizer_of_conj fun c hc x hx => ?_
     have hcz : (c : X) * z = z * c :=
       congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hc)
     rw [Subgroup.mem_subgroupOf]
@@ -70,7 +73,7 @@ theorem exists_component_eq_of_member {X : Type} [Group X] [Finite X]
     rintro n _ ⟨g, rfl⟩
     exact ⟨n * g, conjSub_mul n g L⟩
   have hHn : H.Normal := normal_biSup hinv
-  have hHs : IsSubnormal H ⊤ := isSubnormal_of_normal_subgroupOf le_top inferInstance
+  have hHs : IsSubnormal H ⊤ := Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hle : ∀ L' ∈ 𝒮, L' ≤ H := fun L' hL' => le_iSup₂_of_le L' hL' le_rfl
   have hLH : L ≤ H := hle L ⟨1, conjSub_one L⟩
   have hzH : z ∈ H := hLH hL.mem
@@ -91,8 +94,8 @@ theorem exists_component_eq_of_member {X : Type} [Group X] [Finite X]
     rw [hLR]
     exact Subgroup.map_le_range _ _
   have hzN : (⟨z, hzH⟩ : H) ∈ N := hLN (Subgroup.mem_subgroupOf.mpr hL.mem)
-  have hNn : N.Normal := Q3W.range_normal3 D j
-  have hNs : IsSubnormal N ⊤ := isSubnormal_of_normal_subgroupOf le_top inferInstance
+  have hNn : N.Normal := LieSystemData3.range_normal D j
+  have hNs : IsSubnormal N ⊤ := Quasithin.A3.subnormal_of_normal le_top inferInstance
   refine ⟨N.map H.subtype, ⟨⟨z, hzH⟩, hzN, rfl⟩, fun x hx =>
     ⟨⟨x, hLH hx⟩, hLN (Subgroup.mem_subgroupOf.mpr hx), rfl⟩, ?_⟩
   intro K hK hKz
@@ -149,7 +152,7 @@ theorem rigid_of_member {X : Type} [Group X] [Finite X] (hBelow : CIT3Below (Nat
   have hXq : CFSG.Open.IsQuasisimple (K ⧸ Subgroup.center K) :=
     CFSG.ComponentClassification.Quasisimple.central_quotient hKq (Subgroup.center K) le_rfl
   have hXZ : Subgroup.center (K ⧸ Subgroup.center K) = ⊥ :=
-    Q3NM.center_quotient_center_eq_bot_of_isQuasisimple hKq
+    LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hKq
   have : IsSimpleGroup (K ⧸ Subgroup.center K) := hKq.2
   have hclK : IsClassicalMember3 (L.subgroupOf K) zK := hL.subgroupOf hLK
   have hzc : zK ∉ Subgroup.center K := hclK.not_mem_center_of_quasisimple hKq
@@ -175,7 +178,7 @@ theorem rigid_of_member {X : Type} [Group X] [Finite X] (hBelow : CIT3Below (Nat
   have hrigid : Q3TIY.centerQuotAut β = 1 :=
     Q3T.modelOddAutRigid_proved _ hXq hXZ _ hΛ hLie (φ zK) _ ⟨1, conjSub_one _⟩ hcl _ hodd hhyp
   have hβ1 : β = 1 := by
-    refine Q3TIY.eq_one_of_perfect_of_central_ratio hKq.1 _ fun q => ?_
+    refine eq_one_of_perfect_of_central_ratio hKq.1 _ fun q => ?_
     have h1 : Q3TIY.centerQuotAut β (φ q) = φ q := by
       rw [hrigid]
       rfl

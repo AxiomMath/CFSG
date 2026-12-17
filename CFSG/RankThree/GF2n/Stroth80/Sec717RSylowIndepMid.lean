@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec713O2XActsPlus6
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveRep
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -45,7 +46,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
   have hRH : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hQK : Q ≤ NormH0 M Z Z0 := fun q hq =>
     Subgroup.mem_inf.mpr ⟨hQH hq, Subgroup.le_normalizer (hQZ0 hq)⟩
   have hQM : ∀ y ∈ M, ∀ x ∈ Q, y * x * y⁻¹ ∈ Q := fun y hy x hx =>
@@ -54,7 +55,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
   obtain ⟨s, hsZ0, hsQ⟩ := sec7_exists_Z0_not_Q hZcard hc hs hZ0
   have hsM : s ∈ M := hZ0M hsZ0
   have hsbar : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q Z0 :=
-    (mk_mem_bar_iff_sec4 hQZ0 _).mpr hsZ0
+    (mk_mem_bar_iff hQZ0 _).mpr hsZ0
   have hsH : QuotientGroup.mk' (Q.subgroupOf M) ⟨s, hsM⟩ ∈ bar M Q (H0 M Z) := hVH hsbar
   have ha₀V : (⟨_, hsH⟩ : ↥(bar M Q (H0 M Z))) ∈ (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) :=
     Subgroup.mem_subgroupOf.mpr hsbar
@@ -94,7 +95,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
       exact pow_mem hyN k
     have hcR : conjSubgroup ((y ^ k : ↥M) : G) (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
       (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hykN).1
-    have hyRn := conjSubgroup_eq_self_iff.mp hcR
+    have hyRn := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcR
     have hcommR : ⁅r, ((y ^ k : ↥M) : G)⁆ ∈ Rt M (LB M Q B) t := by
       rw [commutatorElement_def]
       have h1 : ((y ^ k : ↥M) : G) * r⁻¹ * ((y ^ k : ↥M) : G)⁻¹ ∈ Rt M (LB M Q B) t :=
@@ -131,7 +132,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
         (bar M Q (Rt M (LB M Q B) t)).subgroupOf (bar M Q (H0 M Z)) :=
       Subgroup.mem_subgroupOf.mpr (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hcommR))
     have hN := Subgroup.mem_subgroupOf.mp (hRfix _ hmemR hfix)
-    exact (mk_mem_bar_iff_sec4 hQN _).mp hN
+    exact (mk_mem_bar_iff hQN _).mp hN
   obtain ⟨a, ha⟩ := hc2 ⟨c, Subgroup.mem_zpowers c⟩
   have hca : c ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
   have hyaQ : ((y ^ 2 ^ a : ↥M) : G) ∈ Q := by
@@ -167,7 +168,7 @@ theorem Ctx.opm_mem_of_two_fix_T (h34 : Stroth34Statement) (hA : Sec7AExistsStat
       have h1 := Subgroup.mem_centralizer_iff.mp hy'N.1.2 z hz
       rw [← h1, mul_inv_cancel_right]
     have hy'V : (y' : G) ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-      conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hy'N).2
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (sec7_normalizes_of_zt hZt hZcard hc hs hZ0 hy'N).2
     have hy'2W : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t),
         ⁅(y' : G) ^ 2, w⁆ ∈ Vt M (LB M Q B) B Z t := by
       intro w hw

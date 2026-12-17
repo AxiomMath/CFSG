@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

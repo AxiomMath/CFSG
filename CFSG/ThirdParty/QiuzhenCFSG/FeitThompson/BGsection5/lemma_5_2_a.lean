@@ -27,7 +27,7 @@ public theorem CFSG.lemma_5_2_a
     let Ωc : Subgroup (Subgroup.center R) := omega₁ (G := Subgroup.center R) (p := p)
     have hΩcelem : IsElementaryAbelian p Ωc := by
       let : IsMulCommutative (Subgroup.center R) := inferInstance
-      simpa [Ωc] using omega1_isElementaryAbelian_of_commutative (p := p) (Subgroup.center R)
+      simpa [Ωc] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) (Subgroup.center R)
     let : IsElementaryAbelian p Ωc := hΩcelem
     refine
       { toIsMulCommutative := by
@@ -61,7 +61,7 @@ public theorem CFSG.lemma_5_2_a
     exact (Subgroup.le_centralizer_iff).mp hZcentE
   have hZEelem : IsElementaryAbelian p ↥(Z ⊔ E : Subgroup R) := by
     let : IsElementaryAbelian p Z := hZelem
-    exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := E) hEcentZ
+    exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := E) hEcentZ
   have hEZ_eq : E = Z ⊔ E := by
     exact hEmax' (Z ⊔ E : Subgroup R) le_sup_right hZEelem
   have hZ_le_E : Z ≤ E := by
@@ -81,10 +81,10 @@ public theorem CFSG.lemma_5_2_a
     have hwcentE : Subgroup.zpowers (w : R) ≤ Subgroup.centralizer (E : Set R) := by
       exact (Subgroup.zpowers_le).2 (hWcentE hw)
     have hwzpowElem : IsElementaryAbelian p (Subgroup.zpowers (w : R)) :=
-      isElementaryAbelian_zpowers_of_pow_eq_one (p := p) (x := (w : R)) (hWpow ⟨w, hw⟩)
+      CFSG.isElementaryAbelian_zpowers_of_pow_eq_one_local (p := p) (x := (w : R)) (hWpow ⟨w, hw⟩)
     let : IsElementaryAbelian p (Subgroup.zpowers (w : R)) := hwzpowElem
     have hsupElem : IsElementaryAbelian p ↥(E ⊔ Subgroup.zpowers (w : R) : Subgroup R) := by
-      exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := E)
+      exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := E)
         (C := Subgroup.zpowers (w : R)) hwcentE
     have hsupEq : E ⊔ Subgroup.zpowers (w : R) = E :=
       (hEmax' (E ⊔ Subgroup.zpowers (w : R) : Subgroup R) le_sup_left hsupElem).symm

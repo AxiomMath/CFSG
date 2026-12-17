@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowIso
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHe
 public import CFSG.Sporadic.HeldB.InnerClass
 public import CFSG.Sporadic.HeldB.OuterCentQS
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -97,7 +101,7 @@ theorem he_outer_not_mem
   rw [hC] at hN'C hN'n
   have hCD : heOuterC ≤ normalizer (heOuterD : Set (Equiv.Perm (Fin 8330))) := by
     intro y hy
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     have hmap : heOuterC.map (MulAut.conj y).toMonoidHom = heOuterC := by
       refine eq_of_le_of_card_ge ?_ ?_
       · rintro _ ⟨w, hw, rfl⟩
@@ -123,7 +127,7 @@ theorem he_outer_not_mem
     decide
   have hle := le_centerIn_of_normal_odd (map_mono heOuterD_le_C) hD2 hs he hN'C hN'n hN'o
   have hZ3 : Nat.card (centerIn (heOuterD.map (MulAut.conj c).toMonoidHom)) = 3 := by
-    rw [← card_centerIn_eq_of_mulEquiv eD, centerIn_eq_map_center',
+    rw [← card_centerIn_eq_of_mulEquiv eD, Sec2.centerIn_eq_map,
       card_map_of_injective heOuterD.subtype_injective, card_center_heOuterD]
   intro hxN
   have h := Subgroup.orderOf_dvd_natCard _ (hle hxN)

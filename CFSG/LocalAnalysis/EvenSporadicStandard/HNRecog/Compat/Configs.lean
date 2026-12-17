@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCfgFour
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCfgS7
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCfgTrans
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpCfgTrans2
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 open Section3
 
 variable {G : Type} [Group G] {a z : G}
-
-private theorem isConj_conj' {c x : G} (hx : IsConj c x) (g : G) : IsConj c (g * x * g⁻¹) :=
-  hx.trans (isConj_iff.2 ⟨g, rfl⟩)
 
 private theorem eq_conj_inv_of {g t s : G} (h : g * t * g⁻¹ = s) : t = g⁻¹ * s * g := by
   rw [← h]; group
@@ -90,11 +88,11 @@ theorem config_AAAB (h : F5Std a z) {t t' : G} (ht : t ∈ orb2A a a) (ht' : t' 
     · refine ⟨ht.1, ?_⟩
       have e : (g⁻¹ * y * g) * t = g⁻¹ * (y * s) * g := by rw [ht_eq]; group
       rw [e]
-      simpa using isConj_conj' hs2A.2 g⁻¹
+      simpa using isConj_conj_of hs2A.2 g⁻¹
     · refine ⟨ht'.1, ?_⟩
       have e : (g⁻¹ * y * g) * t' = g⁻¹ * (y * s') * g := by rw [ht'_eq]; group
       rw [e]
-      simpa using isConj_conj' hs'2A.2 g⁻¹
+      simpa using isConj_conj_of hs'2A.2 g⁻¹
     · have hay : a * (g⁻¹ * y * g) = g⁻¹ * (a * y) * g := by
         calc a * (g⁻¹ * y * g) = (g⁻¹ * a * g) * (g⁻¹ * y * g) := by rw [hgai]
           _ = g⁻¹ * (a * y) * g := by group

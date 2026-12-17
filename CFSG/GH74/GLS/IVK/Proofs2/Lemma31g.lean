@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Prod.Basic
 public import CFSG.GH74.GLS.IVK.Lifted.Out
 public import CFSG.GH74.GLS.IVK.Proofs2.ConjComponent
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_2
 
 public section
 
@@ -25,26 +28,6 @@ section Abstract
 
 variable {H : Type} [Group H]
 
-theorem mem_conj_iff (K : Subgroup H) (g u : H) :
-    u ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * u * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  rfl
-
-theorem mem_normalizer_iff_conj_eq (K : Subgroup H) (g : H) :
-    g ∈ normalizer (K : Set H) ↔ K.map (MulAut.conj g).toMonoidHom = K := by
-  constructor
-  · intro hg
-    ext u
-    rw [mem_conj_iff]
-    have hg' := Subgroup.mem_normalizer_iff.mp (inv_mem hg) u
-    simpa [mul_assoc] using hg'.symm
-  · intro hg
-    rw [Subgroup.mem_normalizer_iff]
-    intro u
-    have h1 := mem_conj_iff K g (g * u * g⁻¹)
-    rw [hg] at h1
-    simpa [mul_assoc] using h1.symm
-
 theorem index_le_two_of_dichotomy {K₁ K₂ : Subgroup H}
     (hdich : ∀ g : H, K₁.map (MulAut.conj g).toMonoidHom = K₁ ∨
       K₁.map (MulAut.conj g).toMonoidHom = K₂) :
@@ -65,10 +48,10 @@ theorem index_le_two_of_dichotomy {K₁ K₂ : Subgroup H}
     rw [Subgroup.mem_normalizer_iff]
     intro u
     have hxu : u ∈ K₁ ↔ x * u * x⁻¹ ∈ K₂ := by
-      rw [← hx2, mem_conj_iff]
+      rw [← hx2, gamma_le_of_le_lift_aux_mem_map_conj]
       simp [mul_assoc]
     have hyu : y⁻¹ * (x * u * x⁻¹) * y ∈ K₁ ↔ x * u * x⁻¹ ∈ K₂ := by
-      rw [← hy2, mem_conj_iff]
+      rw [← hy2, gamma_le_of_le_lift_aux_mem_map_conj]
     rw [hxu, ← hyu]
     simp [mul_assoc]
   have h2 : (normalizer (K₁ : Set H)).index = 2 := by
@@ -128,43 +111,11 @@ theorem commutator_eq_self {S : Type} [Group S] {K : Subgroup H} (e : ↥K ≃* 
   rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype] at h5
   exact h5
 
-theorem normal_le_center_or_eq_top {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  let quotient := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map quotient).Normal :=
-    Subgroup.Normal.map inferInstance quotient (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ quotient.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq quotient N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (N := N)
-        (H := Subgroup.center Q) hsup
-    rw [hperf.1] at hderived
-    exact top_unique hderived
-
 end Abstract
 
 section Prod
 
 variable {H : Type} [Group H] {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field F₁] [Field F₂]
-
-omit [Field F₂] in
-theorem sl2_normal {F : Type} [Field F] [Finite F] (hF : 4 ≤ Nat.card F)
-    (N : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) [N.Normal] :
-    N ≤ Subgroup.center _ ∨ N = ⊤ := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hF)
-  exact normal_le_center_or_eq_top (CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩)
-    (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hF) N
 
 theorem exists_nontrivial_inter (h : ProdSL2 H K₁ K₂ F₁ F₂) : ∃ z ∈ K₁ ⊓ K₂, z ≠ 1 := by
   by_contra hcon
@@ -173,19 +124,6 @@ theorem exists_nontrivial_inter (h : ProdSL2 H K₁ K₂ F₁ F₂) : ∃ z ∈ 
   have h1 := h.card_inter
   rw [hbot] at h1
   simp at h1
-
-theorem odd_card_fst (h : ProdSL2 H K₁ K₂ F₁ F₂) [Finite F₁] {z : H} (hz : z ∈ K₁ ⊓ K₂)
-    (hz1 : z ≠ 1) : Odd (Nat.card F₁) := by
-  have hF : ringChar F₁ ≠ 2 := by
-    intro hc
-    apply (h.z_data₁ hz hz1).1
-    have := CharP.cast_eq_zero F₁ (ringChar F₁)
-    rw [hc] at this
-    exact_mod_cast this
-  have : Fintype F₁ := Fintype.ofFinite F₁
-  have h2 := FiniteField.odd_card_of_char_ne_two hF
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.mpr h2
 
 theorem normal_sub_le_z [Finite H] (h : ProdSL2 H K₁ K₂ F₁ F₂) (hF : 3 < Nat.card F₁) {z : H}
     (hz : z ∈ K₁ ⊓ K₂) (hz1 : z ≠ 1) (N : Subgroup H) (hNK : N ≤ K₁)

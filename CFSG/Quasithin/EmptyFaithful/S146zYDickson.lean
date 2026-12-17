@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134L2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Quasithin.Vol2.GoldschmidtF134OddDickson
 
 public section
 
@@ -49,9 +52,9 @@ theorem dvd_two_pow_sub_one_of_psl2_two
     rw [DihedralGroup.nat_card] at hc
     rw [hc] at h4
     exact (hodd z hz (by omega)).elim
-  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternating_four]; norm_num) h3
+  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]; norm_num) h3
   · exact absurd (by rw [Nat.card_congr e.toEquiv, card_perm_four]; norm_num) h3
-  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternating_five]; norm_num) h3
+  · exact absurd (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num) h3
   · have hHt : Nat.card H = t * 2 ^ m := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup P, hQt, hPc]
     rw [hHt] at hpH
@@ -63,7 +66,7 @@ theorem dvd_two_pow_sub_one_of_psl2_two
       rw [zero_dvd_iff] at hm
       omega
     have hc := Nat.card_congr e.toEquiv
-    rw [card_psl2_two hm0] at hc
+    rw [H13.NQCore.card_psl2_two_pow hm0] at hc
     exact absurd (by rw [hc]; exact Dvd.dvd.mul_left (h3dvd m) _) h3
   · have hm0 : m ≠ 0 := by
       rintro rfl

@@ -76,7 +76,7 @@ theorem str86_centralizer_z1_sup_eq_bot
   rw [eq_bot_iff]
   intro z hz
   obtain ⟨hzZ1, hzC⟩ := Subgroup.mem_inf.mp hz
-  have hzQ1 : z ∈ Q1 L1 L2 S := omegaOneCenterOf_le (Q1 L1 L2 S) hzZ1
+  have hzQ1 : z ∈ Q1 L1 L2 S := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S) hzZ1
   have hzS : z ∈ S := hQ1S hzQ1
   have hz2 : z ^ 2 = 1 :=
     (SmithC27.isElemAbelian_omegaOneCenterOf (Q1 L1 L2 S)).2 z hzZ1
@@ -206,7 +206,7 @@ theorem Str86AtomIn.not_isCentralStep_bot {H U N : Subgroup G} (h : Str86AtomIn 
 theorem str86_z1_le_sup {L1 L2 S : Subgroup G}
     (hF : F112Hyp L1 L2 S) :
     Z1 L1 L2 S ≤ L1 ⊔ S :=
-  ((omegaOneCenterOf_le (Q1 L1 L2 S)).trans
+  ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S)).trans
     (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW))).trans
     (le_sup_right : S ≤ L1 ⊔ S)
 
@@ -395,7 +395,7 @@ theorem str86_atom_normalizer_P1 {L1 L2 S : Subgroup G}
     P1 L1 L2 S ≤ Subgroup.normalizer (N : Set G) := by
   have hP1H : P1 L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ S : Subgroup G) : Set G) :=
     sup_le ((le_sup_left : L1 ≤ L1 ⊔ S).trans Subgroup.le_normalizer)
-      (F1.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hSB)
+      (A1a.le_normalizer_sup (bigB_le_normalizer_of_hyp111 hF.1) hSB)
   have hP1Z1 : P1 L1 L2 S ≤ Subgroup.normalizer (Z1 L1 L2 S : Set G) := by
     refine sup_le ?_ ?_
     · exact (le_sup_left : L1 ≤ P1 L1 L2 S).trans
@@ -437,7 +437,7 @@ theorem str86_inf_centralizer_atom_eq_q1 {L1 L2 S : Subgroup G}
   have hQ1S : Q1 L1 L2 S ≤ S :=
     CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF.toW)
   have hQ1H : Q1 L1 L2 S ≤ L1 ⊔ S := hQ1S.trans le_sup_right
-  have hNS : N ≤ S := h1.1.1.trans (omegaOneCenterOf_le (Q1 L1 L2 S) |>.trans hQ1S)
+  have hNS : N ≤ S := h1.1.1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q1 L1 L2 S) |>.trans hQ1S)
   have hQ1N : Q1 L1 L2 S ≤ Subgroup.centralizer (N : Set G) :=
     Subgroup.le_centralizer_iff.mpr
       (h1.1.1.trans (Z1_le_centralizer_Q1 L1 L2 S))
@@ -445,9 +445,9 @@ theorem str86_inf_centralizer_atom_eq_q1 {L1 L2 S : Subgroup G}
   have hKH : K ≤ L1 ⊔ S := inf_le_left
   have hKcentralizer : L1 ⊔ S ≤ Subgroup.normalizer (Subgroup.centralizer (N : Set G) : Set G) :=
     (D14.le_normalizer_of_isNormalIn h1.1).trans
-      (normalizer_le_normalizer_centralizer N)
+      (normalizer_le_centralizer_normalizer N)
   have hKnormal : L1 ⊔ S ≤ Subgroup.normalizer (K : Set G) :=
-    Subgroup.le_normalizer_inf (Subgroup.le_normalizer (H := L1 ⊔ S)) hKcentralizer
+    section13_le_normalizer_inf (Subgroup.le_normalizer (H := L1 ⊔ S)) hKcentralizer
   have hQ1K : pCoreOf 2 (L1 ⊔ S) ≤ K := by
     rw [hpCoreH]
     exact le_inf hQ1H hQ1N

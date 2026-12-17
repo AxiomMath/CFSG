@@ -55,9 +55,6 @@ theorem e8_core_le_range_conj (K : Type) [Field K] [Finite K] (M : Type) [Field 
   exact (ordinary_E_descended_root_SL2_pointwise_automorphisms_field_free .E8
     (Or.inr (Or.inr rfl)) K M i A h hU Z hZ).2.2.2 rfl η hη'
 
-theorem conjGL_one {M : Type*} [Field M] (Z : SL2 M) : conjGL (1 : GL (Fin 2) M) Z = Z :=
-  Subtype.ext (by simp [conjGL])
-
 theorem e8_core_le_range_conj_of_embedding (K : Type) [Field K] [Finite K] (L : Type) [Field L]
     [Algebra K L] {p : ℕ} (hp : p.Prime) {B : Subgroup (MulAut (adjointGroup .E8 K))}
     (hB : (MulAut.conj : adjointGroup .E8 K →* MulAut (adjointGroup .E8 K)).range ≤ B)

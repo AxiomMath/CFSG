@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13826h
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,9 +14,9 @@ open scoped commutatorElement
 theorem relIndex_le_of_inf_le {G : Type} [Group G] [Finite G] {C C' X Y : Subgroup G}
     (hYX : Y ≤ X) (h : C ⊓ Y ≤ C') : C'.relIndex Y ≤ C.relIndex X := by
   calc C'.relIndex Y ≤ (C ⊓ Y).relIndex Y :=
-        Subgroup.relIndex_le_of_le_left h (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_left h (Stroth.s1_relIndex_ne_zero _ _)
     _ = C.relIndex Y := Subgroup.inf_relIndex_right C Y
-    _ ≤ C.relIndex X := Subgroup.relIndex_le_of_le_right hYX (relIndex_ne_zero' _ _)
+    _ ≤ C.relIndex X := Subgroup.relIndex_le_of_le_right hYX (Stroth.s1_relIndex_ne_zero _ _)
 
 namespace Setting4
 
@@ -124,7 +125,7 @@ theorem relIndex_DH_le_two (h13314 : Stmt13_3_14)
       rw [e₁]
       exact ha₀
   have h2 := hd.relIndex_le_two_of_VH h13315 h1356two h13314 hαs hαk hFH hFs hzF
-  have hc := F9.relIndex_conjSub (g : G) (F ⊓ pCoreOf 2 H) F
+  have hc := F6.GoldAmLab6.relIndex_conjSub_eq (g : G) (F ⊓ pCoreOf 2 H) F
   rw [conjSub_inf, hFdef, conjSub_inv_conjSub, ← pCoreOf_conjSub, ← hstab] at hc
   have hD : F8.DH S.V3 (fsuV1 T V) H (g : G) = conjClosure S.V3 H ⊓ pCoreOf 2 (stab γ) := by
     rw [hF.pCoreOf_stab_eq_centralizerMod s]

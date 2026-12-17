@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutB
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutD
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutK
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutR
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -55,7 +56,7 @@ theorem PEl.rho_iso {g : GL6 F} (h : PEl b c g) (p q : F) :
   have hn1 := h.coordN (nvec F p q) 1
   rw [nvec_inr_inl, nvec_inr_inl, nvec_n0, nvec_n1] at hn0 hn1
   have hQ := h.iso (nvec F p q)
-  rw [Q_coords, hy0, hy1, hn0, hn1, quad_nvec] at hQ
+  rw [quadMinus_three_apply, hy0, hy1, hn0, hn1, quad_nvec] at hQ
   simp only [Nf]
   linear_combination hQ
 

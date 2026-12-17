@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C1PackC129Solv
 public import CFSG.Quasithin.Background.E6SevenTwo
 public import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -21,33 +23,10 @@ section Solvable
 
 variable {G : Type} [Group G]
 
-theorem isSolvable_sup_pGroup [Finite G] {K Q : Subgroup G} (hQ : IsPGroup 2 Q)
-    (hQK : Q ≤ Subgroup.normalizer (K : Set G)) (hK : Group.IsSolvable ↥K) :
-    Group.IsSolvable ↥(K ⊔ Q) := by
-  have hQs : Group.IsSolvable ↥Q := by
-    have := hQ.isNilpotent
-    infer_instance
-  have hnorm : (K.subgroupOf (Q ⊔ K)).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer hQK
-  have hnormD : (K.subgroupOf Q).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hQK
-  have hker : (QuotientGroup.mk' (K.subgroupOf (Q ⊔ K))).ker ≤
-      (K.subgroupOf (Q ⊔ K)).subtype.range := by
-    rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-  let e₁ := Subgroup.subgroupOfEquivOfLe (le_sup_right : K ≤ Q ⊔ K)
-  have h1 : Group.IsSolvable ↥(K.subgroupOf (Q ⊔ K)) :=
-    Group.isSolvable_of_surjective (f := e₁.symm.toMonoidHom) e₁.symm.surjective
-  let e₂ := QuotientGroup.quotientInfEquivProdNormalizerQuotient Q K hQK
-  have h2 : Group.IsSolvable (↥(Q ⊔ K) ⧸ K.subgroupOf (Q ⊔ K)) := by
-    have : Group.IsSolvable (↥Q ⧸ K.subgroupOf Q) :=
-      Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
-    exact Group.isSolvable_of_surjective (f := e₂.toMonoidHom) e₂.surjective
-  have := Group.isSolvable_of_ker_le_range _ _ hker
-  rwa [sup_comm] at this
-
 theorem mem_of_orderOf_three_of_mem_sup {K Q : Subgroup G} (hQ : IsPGroup 2 Q)
     (hQK : Q ≤ Subgroup.normalizer (K : Set G)) {c : G} (hc : c ∈ K ⊔ Q)
     (h3 : orderOf c = 3) : c ∈ K := by
-  obtain ⟨n, hn⟩ := exists_pow_mem_of_mem_sup hQ hQK hc
+  obtain ⟨n, hn⟩ := exists_pow_mem hQ hQK hc
   have hcop : Nat.Coprime (2 ^ n) (orderOf c) := by
     rw [h3]
     exact Nat.Coprime.pow_left n (by norm_num)
@@ -129,7 +108,7 @@ theorem block_dichotomy_solv (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
   have hcgs : cgsIn K' Q ≤ K' ⊓ M := by
     refine le_inf (iSup_le fun C => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
       inf_le_left) ?_
-    exact (cgsIn_mono_left hK'H).trans ((e6_5_two h hU).1.trans inf_le_right)
+    exact (AGLEmbedding.AscEightFour.cgsIn_mono hK'H).trans ((e6_5_two h hU).1.trans inf_le_right)
   have hO2 : pCoreOf 2 K' ≠ ⊥ := by
     intro h0
     apply h.Q_ne_bot

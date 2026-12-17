@@ -20,9 +20,6 @@ namespace CFSG.GH74.GLS.C3.Prop121
 
 open Equiv Perm
 
-theorem searchAll5_true : searchAll5 a4C5 oddC5 evenC5 :=
-  Certificates.certificate5093.1
-
 theorem moore_finite_five
     (c : Perm (Fin 6)) (hc : c = cEnd5) (s1 sg s2 s3 : Perm (Fin 6))
     (h1 : s1 * s1 = 1 ∧ sign s1 = 1 ∧ s1 ≠ 1 ∧ (c * s1) ^ 3 = 1)
@@ -37,11 +34,8 @@ theorem moore_finite_five
   have e3 : s3 ∈ (evenC5.filter fun s => sg * s = s * sg).filter fun s => s * s1 = s1 * s :=
     Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨mem_evenC5.2 ⟨h3.1, h3.2.1, h3.2.2.1⟩, h3.2.2.2.1⟩,
       h3.2.2.2.2.1⟩
-  exact searchAll5_true s1 (mem_a4C5.2 h1) sg (mem_oddC5.2 ⟨hs.1, hs.2.1, hs.2.2.1⟩) hs.2.2.2
+  exact CertificateChecks.Batch5093.searchAll5_true_0 s1 (mem_a4C5.2 h1) sg (mem_oddC5.2 ⟨hs.1, hs.2.1, hs.2.2.1⟩) hs.2.2.2
     s2 e2 s3 e3 h3.2.2.2.2.2.1 h3.2.2.2.2.2.2
-
-theorem searchAll6_true : searchAll6 a4C6 oddC6 evenC6 :=
-  Certificates.certificate5093.2
 
 theorem moore_finite_six
     (c : Perm (Fin 7)) (hc : c = cEnd6) (s1 sg s2 s3 s4 : Perm (Fin 7))
@@ -62,7 +56,7 @@ theorem moore_finite_six
   have e4 : s4 ∈ (evenC6.filter fun s => sg * s = s * sg).filter fun s => s * s1 = s1 * s :=
     Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨mem_evenC6.2 ⟨h4.1, h4.2.1, h4.2.2.1⟩, h4.2.2.2.1⟩,
       h4.2.2.2.2.1⟩
-  exact searchAll6_true s1 (mem_a4C6.2 h1) sg (mem_oddC6.2 ⟨hs.1, hs.2.1, hs.2.2.1⟩) hs.2.2.2
+  exact CertificateChecks.Batch5093.searchAll6_true_1 s1 (mem_a4C6.2 h1) sg (mem_oddC6.2 ⟨hs.1, hs.2.1, hs.2.2.1⟩) hs.2.2.2
     s2 e2 s3 e3 h3.2.2.2.2.2.1 h3.2.2.2.2.2.2 s4 e4 h4.2.2.2.2.2.1 h4.2.2.2.2.2.2.1
     h4.2.2.2.2.2.2.2
 

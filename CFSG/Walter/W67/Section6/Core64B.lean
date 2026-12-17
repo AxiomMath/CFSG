@@ -4,6 +4,9 @@ public import CFSG.Walter.W67.Section6.Std62
 public import CFSG.Walter.W67.Section6.Core64A
 public import CFSG.Walter.W67.Section4.Prop41C
 public import CFSG.Walter.W67.Section6.JRSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -74,7 +77,7 @@ theorem lemma_6_4_i
     intro e he
     rw [Subgroup.mem_centralizer_iff]
     intro e' he'
-    exact E_comm s e' he' e he
+    exact Std.E_comm_all s e' he' e he
   have hℓ7 : ℓ = 7 := by
     have h168 : (168 : ℕ) = 2 ^ 3 * 3 * 7 := by norm_num
     rw [h168] at hℓ168
@@ -131,7 +134,7 @@ theorem nonempty_sol
   · rw [Subgroup.card_map_of_injective (s.L s.fr.E).subtype_injective]
     exact hL.card_sylow S₀
   · intro l hl
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨⟨l, hl⟩ * y * ⟨l, hl⟩⁻¹, hS₀n.conj_mem y hy ⟨l, hl⟩, rfl⟩
   · rintro l ⟨hl, hlC⟩
@@ -269,7 +272,7 @@ theorem no_real_seven
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hxr) ⟨x, Subgroup.mem_zpowers x⟩
   rw [Subgroup.orderOf_mk] at hk
   have hodd : Odd (orderOf (g * x * g⁻¹)) := by
-    rw [orderOf_conj_mul, hk]; exact (by decide : Odd 7).pow
+    rw [Monster.GMS.orderOf_conj_aux, hk]; exact (by decide : Odd 7).pow
   have hx'H : g * x * g⁻¹ ∈ Subgroup.zpowers s.J ⊔ (s.K ⊔ s.fr.E) := by rw [hIDP.1]; exact hx'
   have hx'KE := mem_of_odd_of_mem_zpowers_sup' s.orderOf_J hKE hJKE hx'H hodd
   have ht'H : g * t * g⁻¹ ∈ (s.K ⊔ s.fr.E) ⊔ Subgroup.zpowers s.J := by
@@ -325,7 +328,7 @@ theorem no_real_seven
       _).mp (s.K.mul_mem hk₁ hk₂))) (s.K.mul_mem (s.K.inv_mem hk₂) hk₁)
   rw [he₂1, mul_one] at hx'eq
   have hdvd : orderOf x ∣ Nat.card s.K := by
-    rw [← orderOf_conj_mul g x, ← hx'eq]
+    rw [← Monster.GMS.orderOf_conj_aux g x, ← hx'eq]
     exact Subgroup.orderOf_dvd_natCard _ hk₂
   have hk0 : k = 0 := by
     by_contra hk0

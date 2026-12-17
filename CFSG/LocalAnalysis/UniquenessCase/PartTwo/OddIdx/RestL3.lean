@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OddIdx.RestSl2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Surj
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.GL2Max
 import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -79,7 +80,7 @@ theorem oddIdxProp_psl3_rest {K : Type} [Group K] [Finite K]
     OddIdxProp K := by
   apply oddIdxProp_of_none
   obtain ⟨F, hFld, hFfin, hFcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   let := hFld
   have := hFfin
   have hq' : Nat.card F % 3 = 2 := by rw [hFcard]; exact hq

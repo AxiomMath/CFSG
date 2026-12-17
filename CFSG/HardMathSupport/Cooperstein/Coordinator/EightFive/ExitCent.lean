@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolRestrict
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleFaith
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.NineFix
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
 open CFSG.Quasithin Equiv Equiv.Perm
 
 section Perm
-
-theorem isThreeCycle_conj {α : Type*} [Fintype α] [DecidableEq α] {π : Perm α}
-    (h : π.IsThreeCycle) (g : Perm α) : (g * π * g⁻¹).IsThreeCycle := by
-  unfold IsThreeCycle at h ⊢
-  rw [cycleType_conj]
-  exact h
 
 theorem cycleType_viaEmbedding {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     [DecidableEq β] (σ : Perm α) (ι : α ↪ β) : (viaEmbedding σ ι).cycleType = σ.cycleType := by
@@ -52,35 +48,35 @@ theorem exists_isThreeCycle_commute_commute_of_fix (Δ : Finset (Fin n)) (hn : �
     {σ τ : Perm (Fin n)} (hσ : σ.IsThreeCycle) (hτ : τ.IsThreeCycle) (hσΔ : ∀ i ∈ Δ, σ i = i) :
     ∃ ρ : Perm (Fin n), ρ.IsThreeCycle ∧ (∀ i ∈ Δ, ρ i = i) ∧ Commute ρ σ ∧ Commute ρ τ := by
   classical
-  by_cases hd : _root_.Disjoint σ.support τ.support
-  · exact ⟨σ, hσ, hσΔ, Commute.refl σ, (disjoint_iff_disjoint_support.2 hd).commute⟩
+  by_cases hd : _root_.Disjoint σ.supportFinset τ.supportFinset
+  · exact ⟨σ, hσ, hσΔ, Commute.refl σ, (disjoint_iff_disjoint_supportFinset.2 hd).commute⟩
   · obtain ⟨i, hi⟩ := Finset.not_disjoint_iff_nonempty_inter.1 hd
-    have hcard : (σ.support ∪ τ.support).card ≤ 5 := by
-      have h1 := Finset.card_union_add_card_inter σ.support τ.support
-      have h2 : 1 ≤ (σ.support ∩ τ.support).card := Finset.card_pos.2 ⟨i, hi⟩
-      rw [hσ.card_support, hτ.card_support] at h1
+    have hcard : (σ.supportFinset ∪ τ.supportFinset).card ≤ 5 := by
+      have h1 := Finset.card_union_add_card_inter σ.supportFinset τ.supportFinset
+      have h2 : 1 ≤ (σ.supportFinset ∩ τ.supportFinset).card := Finset.card_pos.2 ⟨i, hi⟩
+      rw [hσ.card_supportFinset, hτ.card_supportFinset] at h1
       omega
-    have hcompl : 2 < (σ.support ∪ τ.support ∪ Δ)ᶜ.card := by
+    have hcompl : 2 < (σ.supportFinset ∪ τ.supportFinset ∪ Δ)ᶜ.card := by
       rw [Finset.card_compl, Fintype.card_fin]
-      have := Finset.card_union_le (σ.support ∪ τ.support) Δ
+      have := Finset.card_union_le (σ.supportFinset ∪ τ.supportFinset) Δ
       omega
     obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := Finset.two_lt_card_iff.1 hcompl
     simp only [Finset.mem_compl, Finset.mem_union, not_or] at ha hb hc
-    have hsub : ∀ x, x ∈ (swap a b * swap a c).support → x = a ∨ x = b ∨ x = c := by
+    have hsub : ∀ x, x ∈ (swap a b * swap a c).supportFinset → x = a ∨ x = b ∨ x = c := by
       intro x hx
-      have hx' := support_mul_le (swap a b) (swap a c) hx
-      rw [support_swap hab, support_swap hac] at hx'
+      have hx' := supportFinset_mul_subset (swap a b) (swap a c) hx
+      rw [supportFinset_swap hab, supportFinset_swap hac] at hx'
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx'
       rcases hx' with (h | h) | (h | h) <;> simp [h]
     have hdσ : (swap a b * swap a c).Disjoint σ := by
-      rw [disjoint_iff_disjoint_support]
+      rw [disjoint_iff_disjoint_supportFinset]
       refine Finset.disjoint_left.2 fun x hx hxσ => ?_
       rcases hsub x hx with rfl | rfl | rfl
       · exact ha.1.1 hxσ
       · exact hb.1.1 hxσ
       · exact hc.1.1 hxσ
     have hdτ : (swap a b * swap a c).Disjoint τ := by
-      rw [disjoint_iff_disjoint_support]
+      rw [disjoint_iff_disjoint_supportFinset]
       refine Finset.disjoint_left.2 fun x hx hxτ => ?_
       rcases hsub x hx with rfl | rfl | rfl
       · exact ha.1.2 hxτ
@@ -103,7 +99,7 @@ theorem mem_of_mul_inv_mem (hX : ∀ v : X, v ^ 2 = 1) {x : MulAut X} (hx3 : x ^
     {C : Subgroup X} (hC : fixV (Subgroup.zpowers x) = C) {v : X} (hv : x v * v⁻¹ ∈ C) :
     v ∈ C := by
   set c := x v * v⁻¹ with hc_def
-  have hxc : x c = c := mem_fixV_zpowers_iff.1 (hC ▸ hv)
+  have hxc : x c = c := Quasithin.mem_fixV_zpowers_iff_apply.1 (hC ▸ hv)
   have hxv : x v = c * v := by rw [hc_def, inv_mul_cancel_right]
   have hcc : c * c = 1 := by rw [← pow_two]; exact hX c
   have hx2 : x (x v) = v := by
@@ -115,7 +111,7 @@ theorem mem_of_mul_inv_mem (hX : ∀ v : X, v ^ 2 = 1) {x : MulAut X} (hx3 : x ^
     calc x v = x (x (x v)) := by rw [hx2]
       _ = v := hx3v
   rw [← hC]
-  exact mem_fixV_zpowers_iff.2 hfix
+  exact Quasithin.mem_fixV_zpowers_iff_apply.2 hfix
 
 theorem fixV_zpowers_eq_of_exotic {G : Subgroup (MulAut X)} {m : ℕ} {φ : ↥G →* Perm (Fin m)}
     (hE1 : commV (altPre φ) ⊔ fixV (altPre φ) = ⊤)
@@ -129,12 +125,12 @@ theorem fixV_zpowers_eq_of_exotic {G : Subgroup (MulAut X)} {m : ℕ} {φ : ↥G
   obtain ⟨u, hu, c, hc, rfl⟩ := Subgroup.mem_sup.1 hvt
   have hxc : (x : MulAut X) c = c := hc _ hxL
   have hxu : (x : MulAut X) u = u := by
-    have h1 : (x : MulAut X) (u * c) = u * c := mem_fixV_zpowers_iff.1 hv
+    have h1 : (x : MulAut X) (u * c) = u * c := Quasithin.mem_fixV_zpowers_iff_apply.1 hv
     rw [map_mul, hxc] at h1
     exact mul_right_cancel h1
   have hu1 : u = 1 := by
     have : u ∈ fixV (Subgroup.zpowers (x : MulAut X)) ⊓ commV (altPre φ) :=
-      ⟨mem_fixV_zpowers_iff.2 hxu, hu⟩
+      ⟨Quasithin.mem_fixV_zpowers_iff_apply.2 hxu, hu⟩
     rw [hE2 x h3] at this
     exact this
   rw [hu1, one_mul]
@@ -174,8 +170,8 @@ theorem fixV_zpowers_eq_of_fix (hA : alternatingGroup (Fin n) ≤ ψ.range) (Δ 
       fixV (Subgroup.zpowers (x : MulAut V)) = C₀)
     {y : ↥H} (hy : (ψ y).IsThreeCycle) : fixV (Subgroup.zpowers (y : MulAut V)) = C₀ := by
   classical
-  set T := (ψ y).support with hT
-  have hTc : T.card = 3 := hy.card_support
+  set T := (ψ y).supportFinset with hT
+  have hTc : T.card = 3 := hy.card_supportFinset
   have hc1 : 2 < (Δ ∪ T)ᶜ.card := by
     rw [Finset.card_compl, Fintype.card_fin]
     have := Finset.card_union_le Δ T
@@ -202,8 +198,8 @@ theorem fixV_zpowers_eq_of_fix (hA : alternatingGroup (Fin n) ≤ ψ.range) (Δ 
       rw [hψ']
       simpa using isThreeCycle_conj hw3 g⁻¹
     have hfix : ∀ i ∈ Δ, ψ (gH⁻¹ * w * gH) i = i := fun i hi => by
-      rw [hψ', Perm.mul_apply, Perm.mul_apply, hwΔ _ (hgΔ i hi), perm_inv_apply_apply]
-    rw [← hC _ h3 hfix, mem_fixV_zpowers_iff]
+      rw [hψ', Perm.mul_apply, Perm.mul_apply, hwΔ _ (hgΔ i hi), ComponentClassification.SolMax.NFOrb.perm_inv_apply]
+    rw [← hC _ h3 hfix, Quasithin.mem_fixV_zpowers_iff_apply]
     change _ ↔ (gH : MulAut V)⁻¹ ((w : MulAut V) ((gH : MulAut V) ((gH : MulAut V)⁻¹ v))) =
       (gH : MulAut V)⁻¹ v
     rw [MulAut.apply_inv_self]
@@ -218,12 +214,12 @@ theorem fixV_zpowers_eq_of_fix (hA : alternatingGroup (Fin n) ≤ ψ.range) (Δ 
       (fun h => hc.1 (h ▸ hi))
   have hz2 := key z hz3 fun i hi => hzfix i (hΔ' i hi).2.1 (hΔ' i hi).2.2.1 (hΔ' i hi).2.2.2
   have hg0 : ∀ v, (gH : MulAut V)⁻¹ v ∈ C₀ ↔ v ∈ C₀ := fun v => by
-    rw [← hz2 v, ← mem_fixV_zpowers_iff, hz1]
+    rw [← hz2 v, ← Quasithin.mem_fixV_zpowers_iff_apply, hz1]
   have hyΔ' : ∀ i ∈ Δ', ψ y i = i := fun i hi => by
     by_contra h
-    exact (hΔ' i hi).1 (Perm.mem_support.2 h)
+    exact (hΔ' i hi).1 (Perm.mem_supportFinset_iff.2 h)
   ext v
-  rw [mem_fixV_zpowers_iff, key y hy hyΔ' v, hg0]
+  rw [Quasithin.mem_fixV_zpowers_iff_apply, key y hy hyΔ' v, hg0]
 
 theorem fixV_altPre_eq_of_forall (h3n : 3 ≤ n) (hψ : Function.Injective ψ)
     (hA : alternatingGroup (Fin n) ≤ ψ.range) {C₀ : Subgroup V}
@@ -242,7 +238,7 @@ theorem fixV_altPre_eq_of_forall (h3n : 3 ≤ n) (hψ : Function.Injective ψ)
       rw [coe_altPreEquiv] at h3x
       have hv' : v ∈ fixV (Subgroup.zpowers
           ((Subgroup.inclusion altPre_le ⟨x, hx⟩ : ↥H) : MulAut V)) := (hC _ h3x).symm ▸ hv
-      exact MulAction.mem_stabilizer_iff.2 (mem_fixV_zpowers_iff.1 hv')
+      exact MulAction.mem_stabilizer_iff.2 (Quasithin.mem_fixV_zpowers_iff_apply.1 hv')
   exact fun g hg => MulAction.mem_stabilizer_iff.1 (hle hg)
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive

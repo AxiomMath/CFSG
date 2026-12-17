@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtThreeDLocKer
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.QuasithinUnique.K1.SporadicPerm
 section Enum
 
 variable {Lab : Type} [DecidableEq Lab] [Hashable Lab] [Inhabited Lab]
-
-theorem arr_ofFn_getElem! {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi)]
-  simp
 
 @[expose] def EnumInv (act : Array ℕ → Lab → Lab) (letters : Array (Array ℕ)) (Δ : Lab)
     (labs : Set Lab) (m : ℕ) (lb : ℕ → Lab) (par via : ℕ → ℕ) : Prop :=
@@ -113,23 +110,23 @@ theorem exists_omegaSpec (hfin : labs.Finite) (hΔ : Δ ∈ labs)
             par := Array.ofFn (n := m) fun i => par i,
             via := Array.ofFn (n := m) fun i => via i }, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only
-    rw [arr_ofFn_getElem! _ hm]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
     exact h0
   · simpa using hm
   · intro l hl i hi
     have hi' : i < m := by simpa using hi
     dsimp only
-    rw [arr_ofFn_getElem! _ hl, arr_ofFn_getElem! _ hi']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hl, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi']
     refine ⟨by simpa using hf l hl i hi', ?_⟩
-    rw [arr_ofFn_getElem! _ (hf l hl i hi'), arr_ofFn_getElem! _ hi']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hf l hl i hi'), GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi']
     exact hfe l hl i hi'
   · intro i hi hpos
     have hi' : i < m := by simpa using hi
     obtain ⟨h1, h2, h3⟩ := htree i hi' hpos
     dsimp only
-    rw [arr_ofFn_getElem! _ hi', arr_ofFn_getElem! _ hi']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi', GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi']
     refine ⟨h1, h2, ?_⟩
-    rw [arr_ofFn_getElem! _ h2, arr_ofFn_getElem! _ (by omega : par i < m)]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ h2, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : par i < m)]
     exact hinj _ (hf _ h2 _ (by omega)) i hi' (by rw [hfe, h3])
   · apply CFSG.Quasithin.GoldD3.distinctB_of_nodup
     rw [Array.toList_ofFn, List.nodup_ofFn]
@@ -418,13 +415,13 @@ theorem atoms_ok : AtomsOK F.A.act n F.ta F.tb F.Δ F.D := by
       exact List.mem_range.mp (List.mem_filter.mp hr).1
     refine ⟨r, by simpa [D] using hr', ?_⟩
     change (Array.ofFn F.atom)[r]!.root = r
-    rw [arr_ofFn_getElem! _ hr']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr']
     rfl
   · intro i hi
     have hi' : i < F.O.lbl.size := by simpa [D] using hi
     change AtomOK' F.A.act F.Δ F.D i (Array.ofFn F.atom)[i]!
       (rcLetters n F.ta F.tb F.D (Array.ofFn F.atom)[i]!.root)
-    rw [arr_ofFn_getElem! _ hi']
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi']
     exact F.atom_ok ⟨i, hi'⟩
 
 theorem gensIn {X : List Γ} {j jj : ℕ}

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,33 +16,19 @@ variable {C S : Type} [CommGroup C] [Group S]
 
 theorem sh_mul (x y : Fin 3 → C) : sh (x * y) = sh x * sh y := rfl
 
-theorem conj_pow_mem {B : Subgroup S} {s : S} (hn : ∀ b ∈ B, s * b * s⁻¹ ∈ B) (k : ℕ) :
-    ∀ c ∈ B, s ^ k * c * (s ^ k)⁻¹ ∈ B := by
-  induction k with
-  | zero => intro c hc; simpa using hc
-  | succ k ih =>
-    intro c hc
-    have e : s ^ (k + 1) * c * (s ^ (k + 1))⁻¹ = s * (s ^ k * c * (s ^ k)⁻¹) * s⁻¹ := by group
-    rw [e]
-    exact hn _ (ih c hc)
-
-theorem inv_pow_eq {s : S} (hs3 : s ^ 3 = 1) (k : ℕ) : (s ^ k)⁻¹ = s ^ (2 * k) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [← pow_add, show k + 2 * k = 3 * k by ring, pow_mul, hs3, one_pow]
-
 @[expose] def extSub (B : Subgroup S) (s : S) (hs3 : s ^ 3 = 1)
     (hn : ∀ b ∈ B, s * b * s⁻¹ ∈ B) : Subgroup S where
   carrier := {u | ∃ b ∈ B, ∃ k : ℕ, k < 3 ∧ u = b * s ^ k}
   one_mem' := ⟨1, B.one_mem, 0, by norm_num, by simp⟩
   mul_mem' := by
     rintro _ _ ⟨b, hb, i, hi, rfl⟩ ⟨b', hb', j, hj, rfl⟩
-    refine ⟨b * (s ^ i * b' * (s ^ i)⁻¹), B.mul_mem hb (conj_pow_mem hn i b' hb'),
+    refine ⟨b * (s ^ i * b' * (s ^ i)⁻¹), B.mul_mem hb (WeakClosure81.OddCentral.pow_conj_mem' hn i b' hb'),
       (i + j) % 3, Nat.mod_lt _ (by norm_num), ?_⟩
     rw [← pow_eq_pow_mod _ hs3, pow_add]
     group
   inv_mem' := by
     rintro _ ⟨b, hb, k, hk, rfl⟩
-    refine ⟨s ^ (2 * k) * b⁻¹ * (s ^ (2 * k))⁻¹, conj_pow_mem hn _ _ (B.inv_mem hb),
+    refine ⟨s ^ (2 * k) * b⁻¹ * (s ^ (2 * k))⁻¹, WeakClosure81.OddCentral.pow_conj_mem' hn _ _ (B.inv_mem hb),
       (2 * k) % 3, Nat.mod_lt _ (by norm_num), ?_⟩
     rw [← pow_eq_pow_mod _ hs3, mul_inv_rev, inv_pow_eq hs3, ← inv_pow_eq hs3]
     group

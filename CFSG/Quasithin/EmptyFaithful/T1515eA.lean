@@ -9,14 +9,15 @@ public import CFSG.Quasithin.EmptyFaithful.T1515cF
 public import CFSG.Quasithin.Vol2.Ch11SecA02Card
 public import CFSG.Quasithin.Vol2.Ch1Inputs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
-open CFSG.Quasithin.Vol2.Ch11.SecA (le_center_of_normal_ne_top card_range_dvd quotPCore_subgroupOf_equiv
-  pRank_subgroupOf_eq map_oPrimeResidualOf_top)
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
 
 section Consumer
 
@@ -74,20 +75,6 @@ theorem exists_central_order_three_of_scalar1515e {K : Type} [Field K] (H : Subg
       rw [this, orderOf_one] at hω
       omega
 
-theorem exists_unit_orderOf_three1515e {K : Type} [Field K] [Finite K] (h : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hc : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  exact exists_prime_orderOf_dvd_card' 3 (by rw [hc]; exact h)
-
-theorem scalar_mem_statedSL1515e {K : Type} [Field K] (ω : Kˣ) (h : ω ^ 3 = 1) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈ CFSG.Assembly.LowTwoRank.StatedSL 3 K := by
-  refine Subgroup.subset_closure ?_
-  show (((Matrix.GeneralLinearGroup.scalar (Fin 3) ω : GL (Fin 3) K)) :
-    Matrix (Fin 3) (Fin 3) K).det = 1
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal]
-  simpa [Finset.prod_const] using congrArg Units.val h
-
 open scoped Matrix in
 theorem scalar_mem_statedSU1515e {K : Type} [Field K] (q : ℕ) (hq : q ≠ 0) (ω : Kˣ)
     (h : ω ^ 3 = 1) (hq1 : 3 ∣ q + 1) :
@@ -139,7 +126,7 @@ theorem exists_central_order_three_of_a318Case3Group1515e {X : Type} [Group X] [
         have h2 : q % 3 = 2 := by omega
         have h3 : q ^ 2 % 3 = 1 := by rw [Nat.pow_mod, h2]
         omega
-      obtain ⟨ω, hω⟩ := exists_unit_orderOf_three1515e (K := K) (by rw [hK]; exact hq2)
+      obtain ⟨ω, hω⟩ := exists_unit_orderOf_three (K := K) (by rw [hK]; exact hq2)
       have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
       exact exists_central_order_three_of_equiv1515e e
         (exists_central_order_three_of_scalar1515e _ ω hω
@@ -149,7 +136,7 @@ theorem exists_central_order_three_of_a318Case3Group1515e {X : Type} [Group X] [
         have := hmod
         simp only [ite_true, Int.ModEq] at this
         omega
-      obtain ⟨ω, hω⟩ := exists_unit_orderOf_three1515e (K := K) (by rw [hK]; exact hq1)
+      obtain ⟨ω, hω⟩ := exists_unit_orderOf_three (K := K) (by rw [hK]; exact hq1)
       have hω3 : ω ^ 3 = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
       exact exists_central_order_three_of_equiv1515e e
         (exists_central_order_three_of_scalar1515e _ ω hω (scalar_mem_statedSL1515e ω hω3))
@@ -190,11 +177,11 @@ theorem exists_starHom1515e {H : Type} [Group H] [Finite H] {L : Subgroup H}
       intro htop
       have h1 : Nat.card (ρ.ker.map φ₀) ∣ Nat.card ρ.ker := by
         rw [← MonoidHom.domRestrict_range]
-        exact card_range_dvd _
+        exact ComponentClassification.GSThmB.SecInner.card_range_dvd _
       rw [htop, Subgroup.card_top] at h1
       exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_right h1 hN3) h3)
         (by norm_num)
-    have hle := le_center_of_normal_ne_top hQ hne
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
     rw [hZ] at hle
     exact le_bot_iff.mp hle
   have hle : ρ.ker ≤ φ₀.ker := by
@@ -396,5 +383,82 @@ theorem exists_exclusion_model_of_case15122 (hK : KnownFacts15122Types)
     · exact exists_model_of_exclusion_self (hK.l52 _ h1)
 
 end Consumer
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Quasithin.Vol2.Ch11.SecA (quotPCore_subgroupOf_equiv pRank_subgroupOf_eq
+  map_oPrimeResidualOf_top)
+
+public theorem lred_starImage_equiv {H : Type} [Group H] [Finite H] {L : Subgroup H} [L.Normal]
+    (hQ : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L))
+    (hZ : IsPGroup 3 ↥(Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)))
+    (h3 : 3 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L)) :
+    Nonempty (↥(starImage 3 L) ≃* (↥L ⧸ CFSG.pCore 2 ↥L)) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have : (CFSG.pCore 2 ↥L).Normal := CFSG.pCore_normal
+  set φ₀ : ↥L →* (↥L ⧸ CFSG.pCore 2 ↥L) := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hφ₀
+  set π₃ := QuotientGroup.mk' (CFSG.pPrimeCore 3 H) with hπ₃
+  let ρ : ↥L →* ↥(starImage 3 L) :=
+    (π₃.comp L.subtype).codRestrict (starImage 3 L) (fun x => ⟨x, x.2, rfl⟩)
+  have hρ : Function.Surjective ρ := by
+    rintro ⟨y, x, hx, rfl⟩
+    exact ⟨⟨x, hx⟩, rfl⟩
+  have hker : ∀ x : ↥L, x ∈ ρ.ker → (x : H) ∈ CFSG.pPrimeCore 3 H := by
+    intro x hx
+    have h1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
+    change π₃ (x : H) = 1 at h1
+    rwa [hπ₃, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
+  have hN3 : Nat.Coprime 3 (Nat.card ρ.ker) := by
+    have hle : ρ.ker.map L.subtype ≤ CFSG.pPrimeCore 3 H := by
+      rintro _ ⟨x, hx, rfl⟩
+      exact hker x hx
+    have h1 := Subgroup.card_dvd_of_le hle
+    rw [Subgroup.card_map_of_injective L.subtype_injective] at h1
+    exact Nat.Coprime.coprime_dvd_right h1 CFSG.pPrimeCore_coprime_card
+  have hNX : ρ.ker.map φ₀ = ⊥ := by
+    have hn : (ρ.ker.map φ₀).Normal :=
+      Subgroup.Normal.map inferInstance φ₀ (QuotientGroup.mk'_surjective _)
+    have hdvd : Nat.card (ρ.ker.map φ₀) ∣ Nat.card ρ.ker := by
+      rw [← MonoidHom.domRestrict_range]
+      exact ComponentClassification.GSThmB.SecInner.card_range_dvd _
+    have hne : ρ.ker.map φ₀ ≠ ⊤ := by
+      intro htop
+      rw [htop, Subgroup.card_top] at hdvd
+      exact absurd (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_right hdvd hN3) h3)
+        (by norm_num)
+    have hle := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ hne
+    have hP : IsPGroup 3 ↥(ρ.ker.map φ₀) := hZ.to_le hle
+    obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 hP
+    have hm0 : m = 0 := by
+      by_contra hm0
+      have h3m : 3 ∣ Nat.card (ρ.ker.map φ₀) := by
+        rw [hm]
+        exact dvd_pow_self 3 hm0
+      have := (Nat.Coprime.coprime_dvd_right hdvd hN3)
+      exact absurd (Nat.Coprime.eq_one_of_dvd this h3m) (by norm_num)
+    rw [hm0, pow_zero] at hm
+    exact Subgroup.card_eq_one.mp hm
+  have hle : ρ.ker ≤ φ₀.ker := by
+    intro x hx
+    have : φ₀ x ∈ ρ.ker.map φ₀ := Subgroup.mem_map_of_mem φ₀ hx
+    rw [hNX, Subgroup.mem_bot] at this
+    exact this
+  have hle' : φ₀.ker ≤ ρ.ker := by
+    intro x hx
+    rw [hφ₀, QuotientGroup.ker_mk'] at hx
+    rw [MonoidHom.mem_ker]
+    refine Subtype.ext ?_
+    change π₃ (x : H) = 1
+    rw [hπ₃, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
+    have h1 : (x : H) ∈ (CFSG.pCore 2 ↥L).map L.subtype := ⟨x, hx, rfl⟩
+    exact A318.pCore_two_le_pPrimeCore (p := 3) (by norm_num) (AGLEmbeddingD2.map_pCore_le_pCore_of_normal L h1)
+  have hkereq : ρ.ker = CFSG.pCore 2 ↥L := by
+    refine le_antisymm (hle.trans ?_) (by rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 ↥L)]; exact hle')
+    rw [hφ₀, QuotientGroup.ker_mk']
+  exact ⟨((QuotientGroup.quotientKerEquivOfSurjective ρ hρ).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq hkereq)⟩
 
 end CFSG.Quasithin

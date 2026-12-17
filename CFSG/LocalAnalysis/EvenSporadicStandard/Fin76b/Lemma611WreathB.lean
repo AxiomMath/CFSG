@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WreathInner
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

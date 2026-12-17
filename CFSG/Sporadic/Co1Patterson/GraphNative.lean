@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.GraphInputs
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
+import Certificates.Kernel.Co1B.C2044
 
 public section
 
@@ -44,22 +45,6 @@ theorem rows_eq (hR : NRep R x) (hS : NRep S x) (hRv : validRows R = true)
 
 end NRep
 
-theorem validRows_mul {X Y : Rows} (hX : validRows X = true) (hY : validRows Y = true) :
-    validRows (Native.mul X Y) = true := by
-  have hXs := validRows_size hX
-  have hYlt : ∀ j : ℕ, Y[j]?.getD 0 < 2 ^ 24 := by
-    intro j
-    rcases Nat.lt_or_ge j Y.size with hj | hj
-    · rw [Array.getElem?_eq_getElem hj, Option.getD_some]
-      exact validRows_lt hY (Array.getElem_mem_toList hj)
-    · rw [Array.getElem?_eq_none hj, Option.getD_none]
-      exact Nat.two_pow_pos 24
-  unfold validRows Native.mul mulRows
-  rw [Bool.and_eq_true, Array.all_eq_true]
-  refine ⟨by rw [Array.size_map, hXs]; rfl, fun i hi => ?_⟩
-  rw [Array.getElem_map]
-  exact decide_eq_true (vecMulN_lt Y hYlt _)
-
 noncomputable abbrev brayGL : List GL24 := brayEltsG aG twoAD1 twoABray
 
 @[expose] noncomputable def brayNC (l : ℕ) : NativeSporadic.Co1 :=
@@ -82,11 +67,11 @@ theorem nrep_brayNC
     (l : ℕ) : NRep (brayG.getD l Native.one) (brayNC l) := by
   refine nrep_of_mrep ?_
   rw [nativeEmb_brayNC]
-  exact getD_rep (rep_brayElts rep_iotaA (centCheck_parts twoA_cent_check).1) MRep.one l
+  exact getD_rep (rep_brayElts rep_iotaA (centCheck_parts CertificateChecks.KernelCo1B.C2044.twoA_cent_check).1) MRep.one l
 
 theorem brayG_length :
     brayG.length = 8 := by
-  have h := (rep_brayElts (bidx := twoABray) rep_iotaA (centCheck_parts twoA_cent_check).1)
+  have h := (rep_brayElts (bidx := twoABray) rep_iotaA (centCheck_parts CertificateChecks.KernelCo1B.C2044.twoA_cent_check).1)
   unfold brayG
   rw [h.length_eq]
   simp [brayEltsG, twoABray]
@@ -147,7 +132,7 @@ theorem rep_gBase :
   · unfold twoAQRows
     rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
     exact List.forall₂_same.2 fun k _ => rep_iotaQ k
-  · exact rep_brayElts rep_iotaA (centCheck_parts twoA_cent_check).1
+  · exact rep_brayElts rep_iotaA (centCheck_parts CertificateChecks.KernelCo1B.C2044.twoA_cent_check).1
 
 theorem gBaseGL_mem : ∀ g ∈ gBaseGL, g ∈ GA := by
   intro g hg

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AC32a
 public import CFSG.Quasithin.H13.L32AC33h
 public import CFSG.Quasithin.H13.L32AC51a
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +18,7 @@ theorem not_nine_dvd_card_L (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A
     (S : Setting147 G T L V H) : ¬ 9 ∣ Nat.card ↥L := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, ha⟩ := (pCoreOf_isPGroup 2 L).exists_card_eq
@@ -31,7 +32,7 @@ theorem isSylowIn_szS1_of (S : Setting147 G T L V H) {K : Subgroup G} (hK : K �
     IsSylowIn 2 (szS1 T H K) (modO2Image H K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact F6.isSylowIn_inf_of_isSubnormal (modO2Image_mem_cComp hK).2.2.1
-    (isSylowIn_modO2Image (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow
+    (isSylowIn_modO2Image (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow
       (Setting147.TH' S)))
 
 theorem false_of_l32_core (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
@@ -63,10 +64,10 @@ theorem false_of_l32_core (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
   have hcomm : ∀ a ∈ Kb, ∀ b ∈ Kb', a * b = b * a := fun a ha b hb =>
     commute_of_conj hA37 S hK ht₀H ht₀N ha (hKb'e ▸ hb)
   have hKK : ∀ z ∈ Kb, z ∈ Kb' → z = 1 := fun z hz hz' =>
-    eq_one_of_mem_of_commute hZ hz fun n hn => (hcomm n hn z hz').symm
+    eq_one_of_comm_of_center hZ hz fun n hn => (hcomm n hn z hz').symm
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
   have hl1 : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
@@ -86,7 +87,7 @@ theorem false_of_l32_core (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
     intro h
     apply hxO
     refine pCoreOf_inf_le_of_le (Setting147.l1H' S) ⟨?_, hx⟩
-    rw [hxb, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rw [hxb, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h
     exact h
   have hxb3 : xb ^ 3 = 1 := by
@@ -198,7 +199,7 @@ theorem false_of_l32_core (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.
   have hxnK : xb ∉ Kb := by
     intro h
     apply hk₂1
-    refine eq_one_of_mem_of_commute hZ' hk₂K fun n hn => ?_
+    refine eq_one_of_comm_of_center hZ' hk₂K fun n hn => ?_
     have h1 := hk₂ n hn
     have h3 : xb * n * xb⁻¹ = n := by rw [hcomm xb h n hn, mul_inv_cancel_right]
     rw [h3] at h1

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,7 +75,7 @@ theorem eq_commutator_of_isPGroup_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {
     P = ⁅⁅H₁, H₂⁆, P⁆ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hΦc, hcomm, hpow, -, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hP
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (W := ↥P ⧸ frattini ↥P) (fun a b => hcomm.is_comm.comm a b) hpow hV
   set Nn := Subgroup.normalizer (P : Set G) with hNn
   set σ : Nn →* MulAut ↥P := P.normalizerMonoidHom with hσ
@@ -128,7 +129,7 @@ theorem eq_commutator_of_isPGroup_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {
     intro x hx
     have := congrArg (fun τ : MulAut ↥P => ((τ ⟨x, hx⟩ : ↥P) : G)) h1
     simp only [hσ, MulAut.one_apply] at this
-    rw [Sec4.normalizerMonoidHom_apply_coe] at this
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     calc x * u = u * x * u⁻¹ * u := by rw [this]
       _ = u * x := by group
   have hCP : P ⊓ Subgroup.centralizer (Subgroup.zpowers u : Set G) ≤
@@ -140,7 +141,7 @@ theorem eq_commutator_of_isPGroup_two {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {
         _ = y := by group
     have hfix : σ ⟨u, huN⟩ ⟨y, hy.1⟩ = ⟨y, hy.1⟩ := by
       apply Subtype.ext
-      rw [hσ, Sec4.normalizerMonoidHom_apply_coe]
+      rw [hσ, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hyu
     set w : ↥P ⧸ frattini ↥P := ((⟨y, hy.1⟩ : ↥P) : ↥P ⧸ frattini ↥P) with hw
     have hwfix : CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism (frattini ↥P)

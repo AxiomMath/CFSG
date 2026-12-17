@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MElem
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +43,7 @@ theorem ord_b : orderOf b = 3 := h.hyp.ord
 
 theorem ord_b₁ : orderOf b₁ = 3 := by
   obtain ⟨n, -, hn, -, -⟩ := h.mono.2.2.2.2.1
-  rw [← hn, m42_orderOf_conj, h.ord_b]
+  rw [← hn, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.ord_b]
 
 theorem b₂_not_mem : b₂ ∉ Subgroup.closure ({b, b₁} : Set G) := by
   intro hmem
@@ -95,7 +97,7 @@ theorem Cen_β_ne_top : Cen (b₁ * b₂) ≠ ⊤ := by
     rw [Subgroup.mem_center_iff]
     intro g
     have : g ∈ Cen (b₁ * b₂) := by rw [htop]; exact Subgroup.mem_top _
-    exact (m42_cen_comm this).symm
+    exact (cen_comm this).symm
   have := h.simple
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h0 | h0
   · rw [h0, Subgroup.mem_bot] at hcen

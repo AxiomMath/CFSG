@@ -66,10 +66,7 @@ private theorem reach_check : ∀ y : Fin 10, ∃ k : Fin 5,
 private theorem p₁_isCycle : p₁.IsCycle :=
   List.isCycle_formPerm (l := [0, 1, 2, 3, 4]) (by decide) (by decide)
 
-private theorem p₁_support : p₁.support.card = 5 := by decide
-
-private theorem ν₂_mem' : ν₂ ∈ normalizer (S₀ : Set A10) :=
-  mem_normalizer_of_mem_list (by simp)
+private theorem p₁_support : p₁.supportFinset.card = 5 := by decide
 
 private theorem stab_S₀ {s : A10} (hs : s ∈ S₀) : ∀ i ∈ B₀, (s : Perm (Fin 10)) i ∈ B₀ := by
   obtain ⟨i, j, rfl⟩ := hs
@@ -138,7 +135,7 @@ private theorem isBlock_B₀ (Y : Subgroup A10) (hN : normalizer (S₀ : Set A10
   have hmem : ∀ y ∈ Y, ((y : A10) : Perm (Fin 10)) ∈ Y' := fun y hy => ⟨y, hy, rfl⟩
   have h1 : p₁ ∈ Y' := hmem a₁ (hN (Subgroup.le_normalizer a₁_mem))
   have h2 : p₂ ∈ Y' := hmem a₂ (hN (Subgroup.le_normalizer a₂_mem))
-  have h3 : pν ∈ Y' := hmem ν₂ (hN ν₂_mem')
+  have h3 : pν ∈ Y' := hmem ν₂ (hN Generic41Spor.A10Perm.spt_ν₂_mem)
   have hreach : ∀ y : Fin 10, ∃ g ∈ Y', g 0 = y := by
     intro y
     obtain ⟨k, hk⟩ := reach_check y
@@ -218,7 +215,7 @@ private theorem conj_mem_normalizer {S : Subgroup A10} {x : A10}
     group]
   exact Subgroup.mem_normalizer_iff.1 hn (x⁻¹ * h * x)
 
-private theorem holds : KFactAltTenOvergroup := by
+public theorem holds : KFactAltTenOvergroup := by
   intro S
   obtain ⟨x, hx⟩ := exists_conj S
   refine ⟨B₀.map (x : Perm (Fin 10)).toEmbedding, ?_, ?_, ?_, ?_⟩
@@ -228,7 +225,7 @@ private theorem holds : KFactAltTenOvergroup := by
     rw [Finset.mem_map_equiv] at hi ⊢
     have h := stab_S₀ ((hx s).1 hs) _ hi
     simpa [Perm.mul_apply] using h
-  · refine ⟨x * ν₂ * x⁻¹, conj_mem_normalizer hx ν₂_mem', ?_⟩
+  · refine ⟨x * ν₂ * x⁻¹, conj_mem_normalizer hx Generic41Spor.A10Perm.spt_ν₂_mem, ?_⟩
     intro i hi
     rw [Finset.mem_map_equiv] at hi ⊢
     have h := pν_swap _ hi
@@ -259,7 +256,5 @@ private theorem holds : KFactAltTenOvergroup := by
       simpa [Perm.mul_apply] using h _ hi
 
 end AltTen
-
-theorem kFactAltTenOvergroup_holds : KFactAltTenOvergroup := AltTen.holds
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent

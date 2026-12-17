@@ -30,7 +30,7 @@ theorem eq_of_normalizer_le {K : Type} [Group K] [Finite K]
       Group.normalizerCondition_of_isNilpotent (G := (T : Subgroup C)) H hHlt
     obtain ⟨hle, hne'⟩ := lt_iff_le_and_ne.mp hHnorm
     have hnotle : ¬ normalizer H ≤ H := fun hHle => hne' (le_antisymm hle hHle)
-    obtain ⟨t, ht_norm, ht_not⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+    obtain ⟨t, ht_norm, ht_not⟩ := not_le_iff_exists_mem_notMem.mp hnotle
     have ht_norm' : (t : C) ∈ normalizer (E' : Set C) := by
       have : t ∈ (normalizer E').subgroupOf (T : Subgroup C) := by
         rw [Subgroup.subgroupOf_normalizer_eq hE'T]

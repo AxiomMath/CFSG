@@ -38,7 +38,7 @@ theorem rankOneGroupOne_le_reeLocalParabolic (hK : Nat.card K = 2 ^ (2 * a + 1))
   rintro g ((hg | hT) | rfl)
   · exact borel_le_reeLocalParabolic _
       (reeFixedPosUnipotent_le_reeFixedBorel (reeFixedOrbitUnipotent_le_reeFixedPosUnipotent _ hg))
-  · exact borel_le_reeLocalParabolic _ (reeFixedTorus_le_reeFixedBorel (rankOneTorusOne_le hK hT))
+  · exact borel_le_reeLocalParabolic _ (reeFixedTorus_le_reeFixedBorel (Setup.X6.rankOneTorusOne_le_reeFixedTorus hK hT))
   · exact canonicalRep_mem_reeLocalParabolic _
 
 theorem rankOneGroupTwo_le_reeLocalParabolic (hK : Nat.card K = 2 ^ (2 * a + 1)) :

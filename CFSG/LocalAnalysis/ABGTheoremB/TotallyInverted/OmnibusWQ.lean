@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusWN
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.QCover
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusWBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
 
 public section
 
@@ -15,13 +20,13 @@ variable {G : Type} [Group G] [Finite G] {σ : Setting G} {r : ℕ}
 
 theorem a_mem_normalizer_T (hσ : σ.IsValid) (Δ : Data σ r) :
     Δ.a ∈ Subgroup.normalizer (σ.T : Set G) := by
-  apply mem_normalizer_of_conj_le
+  apply od_mem_normalizer_of_conj_subset
   intro t ht
   rcases (mem_T_iff hσ).mp ht with rfl | ⟨j, rfl⟩
   · rw [mul_one, mul_inv_cancel]
     exact σ.T.one_mem
   · rw [Δ.a_cycle j]
-    exact xs_mem_T _
+    exact Conjugacy.xs_mem_T _
 
 section Maximal
 
@@ -83,12 +88,12 @@ theorem exists_swap (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (Δ : Data σ r
   set B : Subgroup G := K ⊓ (σ.T ⊔ σ.ON) with hBdef
   have hTB : σ.T ≤ B := le_inf hTK le_sup_left
   have hkT : conjSub k σ.T ≤ B := by
-    refine le_inf ((conjSub_mono hTK).trans (conjSub_eq_self_of_mem hk).le) ?_
+    refine le_inf ((Conjugacy.conjSub_mono hTK).trans (Conjugacy.conjSub_eq_self_of_mem hk).le) ?_
     have hzTON : conjSub z (σ.T ⊔ σ.ON) = σ.T ⊔ σ.ON := by
-      rw [conjSub_sup, conjSub_eq_self hzT, conjSub_eq_self (σ.N_le_normalizer_ON hzN)]
+      rw [Conjugacy.conjSub_sup, conjSub_eq_self hzT, conjSub_eq_self (σ.N_le_normalizer_ON hzN)]
     rw [hko', conjSub_mul, ← hzTON]
-    exact conjSub_mono ((conjSub_mono le_sup_left).trans
-      (conjSub_eq_self_of_mem (Subgroup.mem_sup_right (σ.ON.inv_mem ho))).le)
+    exact Conjugacy.conjSub_mono ((Conjugacy.conjSub_mono le_sup_left).trans
+      (Conjugacy.conjSub_eq_self_of_mem (Subgroup.mem_sup_right (σ.ON.inv_mem ho))).le)
   have hTsyl : IsSylowOf 2 σ.T B := by
     refine isSylowOf_iff.mpr ⟨hTB, T_isPGroup hσ, fun h2 => ?_⟩
     have h1 : σ.T.relIndex B ∣ σ.T.relIndex (σ.T ⊔ σ.ON) :=
@@ -98,9 +103,9 @@ theorem exists_swap (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (Δ : Data σ r
       σ.odd_card_ON.of_dvd_nat (Subgroup.relIndex_dvd_card _ _)
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (h2.trans h1))
   obtain ⟨b, hbB, hle⟩ :=
-    exists_le_conjSub_of_isSylowOf hTsyl hkT (isPGroup_conjSub (T_isPGroup hσ))
+    DataConstruction.exists_le_conjSub_of_isSylowOf hTsyl hkT (isPGroup_conjSub (T_isPGroup hσ))
   have heq : conjSub k σ.T = conjSub b σ.T :=
-    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [card_conjSub, card_conjSub]))
+    Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [Conjugacy.card_conjSub, Conjugacy.card_conjSub]))
   refine ⟨b⁻¹ * k, ⟨K.mul_mem (K.inv_mem hbB.1) hk, ?_⟩, ?_⟩
   · apply mem_normalizer_of_conjSub_eq
     rw [conjSub_mul, heq, conjSub_inv_conjSub]
@@ -132,17 +137,17 @@ theorem exists_conj_of_mem_maximals (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
     · exact ⟨m₀, ⟨hm₀K, hm₀T⟩, hm₀⟩
     · exact ⟨1, ⟨K.one_mem, Subgroup.one_mem _⟩, conjSub_one _⟩
   have hmP : conjSub m (σ.Ps r 0) = σ.Ps r 0 :=
-    conjSub_eq_self (le_normalizer_pCoreIn r σ.N (hKN hmK))
+    conjSub_eq_self (Conjugacy.le_normalizer_pCoreIn r σ.N (hKN hmK))
   have hR'' : IsSylowOf r (conjSub m (U' ⊓ σ.C)) σ.C := by
     have := isSylowOf_conjSub m hR'
     rwa [conjSub_eq_self (normalizer_T_le_M hmT)] at this
   obtain ⟨c, hc, hcR⟩ := exists_conjSub_eq_of_isSylowOf hR'' hR
   have hcY : conjSub c Y = Y := conjSub_eq_self (hCY hc)
   have hcP : conjSub c (σ.Ps r 0) = σ.Ps r 0 :=
-    conjSub_eq_self (le_normalizer_pCoreIn r σ.N (σ.C_le_N hc))
-  refine ⟨c * m, ⟨K.mul_mem (hCK hc) hmK, Subgroup.mul_mem _ (C_le_normalizer_T hc) hmT⟩, ?_⟩
+    conjSub_eq_self (Conjugacy.le_normalizer_pCoreIn r σ.N (σ.C_le_N hc))
+  refine ⟨c * m, ⟨K.mul_mem (hCK hc) hmK, Subgroup.mul_mem _ (DataConstruction.C_le_normalizer_T hc) hmT⟩, ?_⟩
   rw [hU'eq, hUeq]
-  simp only [conjSub_mul, conjSub_sup]
+  simp only [conjSub_mul, Conjugacy.conjSub_sup]
   rw [hcR, hm, hmP, hcY, hcP]
 
 theorem sup_ON_inf_mem (hσ : σ.IsValid) (hKN : K ≤ σ.N) (hCK : σ.C ≤ K)
@@ -168,7 +173,7 @@ theorem sup_ON_inf_mem (hσ : σ.IsValid) (hKN : K ≤ σ.N) (hCK : σ.C ≤ K)
       _ = (σ.C * U) * σ.ON := by rw [← mul_assoc, hperm]
       _ = σ.C * (U ⊔ σ.ON : Subgroup G) := by rw [mul_assoc, hcoe]
   refine ⟨le_inf (hOK.trans le_sup_right) (oddCoreIn_le K), inf_le_right, fun g hg => ?_,
-    fun t ht => mem_normalizer_inf (mem_normalizer_sup (hTU ht)
+    fun t ht => mem_normalizer_inf (b5_mem_normalizer_sup (hTU ht)
       (σ.N_le_normalizer_ON (σ.T_le_N hσ ht)))
       (Subgroup.le_normalizer (((σ.T_le_C hσ).trans hCK) ht)),
     inf_mul_comm_of_le hCK hpermON⟩
@@ -192,14 +197,14 @@ theorem exists_le_sup_ON_inf (hσ : σ.IsValid) (Δ : Data σ r) (hN : ABG_II_4_
   have hTO : σ.T ≤ Subgroup.normalizer ((oddCoreIn X : Subgroup G) : Set G) :=
     ((σ.T_le_C hσ).trans le_sup_right).trans (le_normalizer_oddCoreIn X)
   have hV'O : V' ≤ oddCoreIn X := le_oddCoreIn_of_hasNormalPComplement hX
-    (hV'.le.trans le_sup_left) (odd_card_of_isPGroup Δ.prime Δ.ne_two hV'.isPGroup)
+    (hV'.le.trans le_sup_left) (odd_card_of_pgroup_ne_two Δ.prime Δ.ne_two hV'.isPGroup)
   obtain ⟨V, hV, hV'V, hTV⟩ := exists_isSylowOf_le_normalizer_of_le (T_isPGroup hσ)
     (odd_card_oddCoreIn X) hTO hV'O hV'.isPGroup hTV'
   have hVX := isSylowOf_of_isSylowOf_oddCoreIn Δ.prime Δ.ne_two hX hV
   have hVmem : V ∈ signalizersPerm σ.N σ.T σ.C r :=
     mem_signalizersPerm hσ Δ (hVX.le.trans (hXK.trans hKN)) hVX.isPGroup hTV
       (mul_comm_of_isSylowOf hσ Δ hN hYodd hTY hperm hVX hTV)
-  obtain ⟨U, hU, hVU⟩ := exists_le_mem_maximals hVmem
+  obtain ⟨U, hU, hVU⟩ := Conjugacy.exists_le_mem_maximals hVmem
   refine ⟨U, hU, le_inf ((le_sup_of_isSylowOf Δ.prime hOY
     (hYK.trans (le_normalizer_oddCoreIn K)) hYr hV').trans
     (sup_le (hOK.trans le_sup_right) ((hV'V.trans hVU).trans le_sup_left))) hYK⟩
@@ -220,8 +225,8 @@ theorem conjugate_of_le_N (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (Δ : Dat
   obtain ⟨U', hU', rfl⟩ := exists_eq_sup_ON_inf hσ Δ hN hKN hCK hOK hY'
   obtain ⟨m, ⟨hmK, hmT⟩, hm⟩ := exists_conj_of_mem_maximals hσ hII Δ hKN hCK hcover hU hU'
   refine ⟨m, ⟨hmK, hmT⟩, ?_⟩
-  rw [conjSub_inf, conjSub_sup, hm, conjSub_eq_self (σ.N_le_normalizer_ON (hKN hmK)),
-    conjSub_eq_self_of_mem hmK]
+  rw [Conjugacy.conjSub_inf, Conjugacy.conjSub_sup, hm, conjSub_eq_self (σ.N_le_normalizer_ON (hKN hmK)),
+    Conjugacy.conjSub_eq_self_of_mem hmK]
 
 end Maximal
 
@@ -239,7 +244,7 @@ theorem exists_le_oddCoreIn_sup_inf_Ns (hσ : σ.IsValid) (Δ : Data σ r)
   obtain ⟨z, hzS, hzZ, hz2⟩ : ∃ z ∈ S₁, z ∈ Subgroup.centralizer (S₁ : Set G) ∧
       orderOf z = 2 := by
     have hS₁p : IsPGroup 2 S₁ := hS₁.isPGroup
-    have : Nontrivial S₁ := ⟨⟨1, ⟨σ.x, hTS₁ σ.x_mem_T⟩, fun h => x_ne_one hσ
+    have : Nontrivial S₁ := ⟨⟨1, ⟨σ.x, hTS₁ σ.x_mem_T⟩, fun h => DataConstruction.x_ne_one hσ
       (congrArg Subtype.val h).symm⟩⟩
     have hZ := hS₁p.center_nontrivial
     have hZp : IsPGroup 2 (Subgroup.center S₁) := hS₁p.to_subgroup _
@@ -296,10 +301,10 @@ theorem qConjugacy (hσ : σ.IsValid) (hh : σ.height ≠ 1) (hII : σ.ChapterII
   refine conjugate_of_conjSub hm (conjugate_of_le_sup_inf_N hσ hII hQC Δ hN ?_
     (IsQGroup.of_mulEquiv (conjSubEquiv m H) hHQ) ?_)
   · rw [← conjSub_C hm]
-    exact conjSub_mono hCH
-  · calc conjSub m H ≤ conjSub m (oddCoreIn H ⊔ H ⊓ σ.Ns i) := conjSub_mono hdec
+    exact Conjugacy.conjSub_mono hCH
+  · calc conjSub m H ≤ conjSub m (oddCoreIn H ⊔ H ⊓ σ.Ns i) := Conjugacy.conjSub_mono hdec
       _ = oddCoreIn (conjSub m H) ⊔ conjSub m H ⊓ σ.N := by
-        rw [conjSub_sup, conjSub_inf, hmN, oddCoreIn_conjSub]
+        rw [Conjugacy.conjSub_sup, Conjugacy.conjSub_inf, hmN, oddCoreIn_conjSub]
 
 end QGroup
 

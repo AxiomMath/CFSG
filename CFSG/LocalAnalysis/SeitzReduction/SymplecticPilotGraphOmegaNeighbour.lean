@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCores
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -43,10 +45,10 @@ theorem isSolvable_outer_of_sp2mKindType_omega {S : Type} [Group S] {m f : ℕ} 
   rcases hκ with rfl | rfl
   · exact (CFSG.ComponentClassification.CatalogueBOrthogonalPointSchreier.orthogonal_geometry_classical_model_Schreier
       .POmegaPlus (Or.inr (Or.inl rfl))
-      (CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide) h)).2.2
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2.2
   · exact (CFSG.ComponentClassification.CatalogueBOrthogonalPointSchreier.orthogonal_geometry_classical_model_Schreier
       .POmegaMinus (Or.inr (Or.inr rfl))
-      (CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide) h)).2.2
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2.2
 
 end Kinds
 
@@ -66,7 +68,7 @@ theorem neighbourCore_omega_facts {m f : ℕ} (hset : SeitzSetting G L)
         (MulAut.conj : centralizerPerfectCore X →* MulAut (centralizerPerfectCore X)).range ∧
       LieModel (fixedSubgroup ((centralizerPerfectCore X).normalizerMonoidHom ⟨t, hN⟩))
         .PSp m 2 f := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -179,7 +181,7 @@ theorem neighbourCore_omega_facts {m f : ℕ} (hset : SeitzSetting G L)
   ·
     have h1 := hov.2.2.2
     rw [← hθη] at h1
-    exact LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ηe _).symm h1
+    exact LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ηe _).symm h1
 
 end Lift
 
@@ -205,10 +207,10 @@ theorem exists_mulEquiv_comm_symmetryAut {E : Type} [Group E] {θ : MulAut E} (h
   set α := MulAut.congr ε θ with hαdef
   have hαα : α * α = 1 := by rw [hαdef, ← map_mul, hθθ, map_one]
   have hαo : α ∉ inner (matrixProjectiveDerived Q) := by
-    rw [hαdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hαdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hαfix : LieModel (fixedSubgroup α) .PSp m 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   obtain ⟨Ψ, hΨ⟩ :=
     exists_conj_eq_symmetryAut_of_lieModel_PSp hf hK' hn hQ hT hE hconj hv α hαα hαo hαfix
   refine ⟨Ψ.trans ε.symm, fun x => ?_⟩
@@ -238,7 +240,7 @@ theorem exists_mulEquiv_neighbourCore_plus {m f : ℕ} (hset : SeitzSetting G L)
   obtain ⟨hty, hout, hfix⟩ := neighbourCore_omega_facts hset hKc hf hm e htC ht k rfl rfl
     (Or.inl rfl) h hN
   have hty' : LieModel (neighbourCore e k) .POmegaPlus (m + 1) 2 f := hty
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty'
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image (neighbourCore e k)
     .POmegaPlus (Or.inl rfl) (m + 1) f hC).1
@@ -278,7 +280,7 @@ theorem exists_mulEquiv_neighbourCore_minus {m f : ℕ} (hset : SeitzSetting G L
   obtain ⟨hty, hout, hfix⟩ := neighbourCore_omega_facts hset hKc hf hm e htC ht k rfl rfl
     (Or.inr rfl) h hN
   have hty' : LieModel (neighbourCore e k) .POmegaMinus (m + 1) 2 f := hty
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty'
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image (neighbourCore e k)
     .POmegaMinus (Or.inr rfl) (m + 1) f hC).1

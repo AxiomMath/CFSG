@@ -84,7 +84,7 @@ theorem ggRankOne_commute_ggRankOne (hBs : IsElemAbelian 3 Bs)
       ggRankOne_le_normalizer_ggHyperplane hBs hSC hr hrI h6 hr' hcomm hne huS
     have huNC : u ∈ Subgroup.normalizer
         (Subgroup.centralizer (ggHyperplane Bs r' : Set G) : Set G) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+      normalizer_le_centralizer_normalizer
         (ggHyperplane Bs r') huN
     have huU : u ∈ Subgroup.normalizer (ggRankOne Bs r' : Set G) := by
       rw [ggRankOne]
@@ -127,7 +127,7 @@ theorem ggRankOne_commute_ggRankTwo {K : Type} [Field K] [Finite K] [CharP K 2]
     have huNC : u ∈ Subgroup.normalizer
         (Subgroup.centralizer
           ((ggHyperplane Bs r₁ ⊓ ggHyperplane Bs r₂ : Subgroup G) : Set G) : Set G) :=
-      CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+      normalizer_le_centralizer_normalizer
         (ggHyperplane Bs r₁ ⊓ ggHyperplane Bs r₂) huNinf
     have huW : u ∈ Subgroup.normalizer (ggRankTwo Bs r₁ r₂ : Set G) := by
       rw [ggRankTwo]

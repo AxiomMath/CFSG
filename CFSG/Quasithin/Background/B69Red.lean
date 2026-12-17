@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B1MoreElevenE
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -13,14 +14,6 @@ open scoped commutatorElement
 namespace B69
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem isFFStarMin_mono {X X' A : Subgroup (MulAut V)} (h : IsFFStarMin X A) (hAX' : A ≤ X')
-    (hXX' : X' ≤ X) : IsFFStarMin X' A := by
-  refine ⟨⟨hAX', h.1.2.1, h.1.2.2.1, h.1.2.2.2⟩, fun B hB hBA => ?_⟩
-  refine h.2 B ⟨hB.1.trans hXX', hB.2.1, hB.2.2.1, hB.2.2.2⟩ ?_
-  obtain ⟨⟨hB1, hB2, hB3⟩, ⟨hA1, hA2, hA3⟩, hle, heq⟩ := hBA
-  exact ⟨⟨hB1.trans hXX', hB2, hB3⟩, ⟨hA1.trans hXX', hA2, hA3⟩, hle, heq⟩
 
 omit [Finite V] in
 theorem commutator_le_stabSub {L A : Subgroup (MulAut V)} {U : Subgroup V} (hL : L ≤ stabSub U)
@@ -52,7 +45,7 @@ theorem rAV_autSub_lt_one (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)
   by_contra hnot
   have hns : ¬ IsStrongFFStarOffender (autSub X U) (autSub A U) := fun h => hnot h.2
   obtain ⟨hsup, hcent⟩ := hfaith hns
-  have hAst : A ≤ stabSub U := B1.le_stabSub_of_invariant hAU
+  have hAst : A ≤ stabSub U := le_stabSub_of_forall hAU
   have hcardA : Nat.card (autSub A U) = Nat.card A := by
     have := card_autSub_mul hAst
     rw [hcent, Subgroup.card_bot, mul_one] at this
@@ -84,7 +77,7 @@ theorem sqtk_of_surj (hA21 : AsA21SQTKSection) {H₀ : Type} [Group H₀] [Finit
     (hH₀ : SQTKGroup H₀) {Hs : Subgroup H₀} {Q : Type} [Group Q] [Finite Q] (π : ↥Hs →* Q)
     (hπ : Function.Surjective π) (hQ : CFSG.IsQuasisimple Q) : SQTKGroup Q := by
   refine hA21 H₀ hH₀ Hs Q π hπ (⊤ : Subgroup Q) ?_ ?_
-  · exact B5.layer_eq_top_of_quasisimple
+  · exact WholeGroup.layer_eq_top_of_isQuasisimple
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ)
   · intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
@@ -135,7 +128,7 @@ theorem exists_red (hV : ∀ v : V, v ^ 2 = 1) {X A L : Subgroup (MulAut V)}
   have hH₀X : H₀ ≤ X := sup_le hLX hAoff.1
   have hH₀n : ∀ x ∈ H₀, ∀ l ∈ L, x * l * x⁻¹ ∈ L := by
     intro x hx l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hx
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hx
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')

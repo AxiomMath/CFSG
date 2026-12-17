@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I2018Trans
 import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6
 import CFSG.HardMathSupport.Solomon.Coordinator.FixSubgroupInf
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +34,7 @@ theorem i2610FactF4_holds : I2610FactF4 := by
     have h1 : MulAut.conj (x ^ 3) = 1 := by
       rw [map_pow]
       exact hA.2 _ haA
-    have h2 := LevelLieSp6.mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rwa [CFSG.LieType.Chevalley.center_adjointGroup_eq_bot, Subgroup.mem_bot] at h2
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -43,7 +44,7 @@ theorem i2610FactF4_holds : I2610FactF4 := by
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_perfect hI
   obtain ⟨L, hLc, hIL, hT, hnorm⟩ := exists_component_of_perfect_le hF hxo
     (hI.1.trans inf_le_left) hperf (glaPComponent_ne_bot' hI)
-  have hLb : L.map b.toMonoidHom = L := hnorm b (isElemAbelian_commute hA hbA haA)
+  have hLb : L.map b.toMonoidHom = L := hnorm b (RankThreeUC.S15.tiPair_comm hA hbA haA)
   have hI' := glaPComponent_subgroupOf_restrictAut Nat.prime_three hLc.1 hLb hI hIL
   have hβ : (CFSG.LocalAnalysis.ComponentInitial.restrictAut b L hLb) ^ 3 = 1 := by
     refine MulEquiv.ext fun y => Subtype.ext ?_

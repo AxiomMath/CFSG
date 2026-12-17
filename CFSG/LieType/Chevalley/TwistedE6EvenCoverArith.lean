@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.ExceptionalLargeEvenCoverArith
 public import CFSG.LieType.Chevalley.FoldedRootOrbits
+import CFSG.Mathlib.Algebra.Group.Int.Defs
 
 public section
 
@@ -149,7 +150,7 @@ theorem not_forall_dvd_of_foldMinor {f : ℕ} (hf : 3 ≤ f) {v w : Fin TwistTag
     rw [e]
     exact dvd_sub (dvd_mul_of_dvd_left (hd a) _) (dvd_mul_of_dvd_left (hd b) _)
   have hD' := (isCoprime_two_pow_sub_one (by omega) i).dvd_of_dvd_mul_left hdvd
-  have h7 := le_two_pow_sub_one hf
+  have h7 := seven_le hf
   have habs := Int.le_of_dvd (abs_pos.2 hne) ((dvd_abs _ _).2 hD')
   omega
 

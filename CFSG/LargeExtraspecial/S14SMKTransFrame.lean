@@ -131,13 +131,6 @@ theorem eq_one_of_frame {ρ : Equiv.Perm (Fin 693)} (hρ : ρ ∈ T46) {fx : Lis
 
 end Frame
 
-theorem decode_two_pow_smk (t : Fin 20) : decode (2 ^ t.val) = fun j => if t = j then 1 else 0 := by
-  funext j
-  rw [decode_apply, Nat.testBit_two_pow]
-  by_cases h : t = j
-  · simp [h]
-  · simp [h, Fin.val_ne_of_ne h]
-
 theorem span_eq_top_of_units_smk {ws : List ℕ} (h : ∀ t < 20, ∃ m, xorSel ws m = 2 ^ t) :
     Submodule.span (ZMod 2) {u | ∃ w ∈ ws, u = decode w} = ⊤ := by
   rw [eq_top_iff]
@@ -178,7 +171,7 @@ theorem fp_of_frame (h : InvHyp A π) {bs : List ℕ} (hbs : bs.length ≤ 8) {p
       obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hw
       obtain ⟨hi, hi', himg, m, hm⟩ := hpl q hq
       have e : A (decode wtArr[q.1]!) - decode wtArr[q.1]! = decode (wtArr[q.2]! ^^^ wtArr[q.1]!) := by
-        rw [decode_xor, sub_eq_add_V, wtArr_get hi, wtArr_get hi']
+        rw [decode_xor, GF2Type.SmithTypeE.L6.sub_eq_add_V, CFSG.SmithE.K.wtArr_get hi, CFSG.SmithE.K.wtArr_get hi']
         change A (wtV q.1) + wtV q.1 = wtV q.2 + wtV q.1
         rw [h.wtV_eq hi hi' himg]
       rw [e, ← hm]

@@ -8,6 +8,7 @@ import CFSG.GH74.Generic.GKFBridge
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeLow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFSimCard
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OmegaProj
+import CFSG.Models.Blueprint
 
 public section
 
@@ -195,6 +196,6 @@ theorem fg_asc82SchurU43_of_index_two_unique
 theorem fg_asc82SchurU43 (hGA : CFSG.Open.GriessAllModelsStatement) : Asc82SchurU43 :=
   fg_asc82SchurU43_of_index_two_unique fun hS =>
     fg_hopf_index_two_unique_u43 hGA
-      (CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hS)
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hS)
 
 end CFSG.OddStandard.SmallF3.Omega

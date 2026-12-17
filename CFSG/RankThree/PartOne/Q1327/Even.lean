@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.Q1327.Datum
 public import CFSG.RankThree.PartOne.N143.Inspect613
 import CFSG.RankThree.PartOne.N143.CaseB1Theta
 public import CFSG.RankThree.PartOne.N143.Weyl613List
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -140,11 +144,11 @@ theorem listEven_Jc (hS : SchreierFor InCatalog) (hSLB : N143.SectionListBound)
   have h613 := N143.item613With_listEven hSLB hI613 hS ↥(Subgroup.centralizer (R : Set G)) hK he p
     hp hp7 (Jc.subgroupOf (Subgroup.centralizer (R : Set G))) hJ.mem
     (A₀.subgroupOf (Subgroup.centralizer (R : Set G))) hel hcard hA₀L
-    ⟨S.subgroupOf (Subgroup.centralizer (R : Set G)), N143.subgroupOf_ne_bot hSM hS1,
-      N143.isPGroup_subgroupOf hSM hS2, hSL, hnot, N143.normalizer_subgroupOf_of_le hA₀S,
-      (N143.commutator_subgroupOf hSM hA₀M).trans (by rw [hSA₀])⟩
+    ⟨S.subgroupOf (Subgroup.centralizer (R : Set G)), subgroupOf_ne_bot_of_ne_bot hSM hS1,
+      LieType.Ree.isPGroup_subgroupOf hSM hS2, hSL, hnot, normalizer_subgroupOf_of_le hA₀S,
+      (rcs_commutator_subgroupOf hSM hA₀M).trans (by rw [hSA₀])⟩
   have hLK : CFSG.IsKGroup ↥(Jc.subgroupOf (Subgroup.centralizer (R : Set G))) :=
-    N143.isKGroup_subgroup hK _
+    IsKGroup.subgroup hK _
   have hLe : CFSG.Assembly.evenRank ↥(Jc.subgroupOf (Subgroup.centralizer (R : Set G))) ≤ 3 :=
     (CFSG.RankThree.PartOne.Sec9A.evenRank_subgroup_le _).trans he
   obtain ⟨hZ', -⟩ := N143.thetaQuotient_center_bot_and_list hSLB hLK hLe p hp hp7 hJ.mem.2.2

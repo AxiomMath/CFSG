@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8Assembly
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8SpDesc
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowF8SpCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,9 +31,9 @@ theorem kerSp_model {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     (CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedSp (K := ZMod 2) (n := 3)
       (r := 3) Nat.prime_three (by rw [Nat.card_zmod]; norm_num))
   refine F8Asm.datum_of_core (P := StatedProj (StatedSp 3 K))
-    (G₀ := ↥(LinearMap.BilinForm.isometryGroup (stdForm 3)))
+    (G₀ := ↥(LinearMap.isometryGroup (stdForm 3)))
     (center_sp_eq_bot h3) A hA hnot (sp_outCyc h3 A hA) ?_ hout 3
-    (E0S.map stdIso.toMonoidHom) (isElemAbelian_map_gen _ hE0S) ?_ ?_ ?_
+    (E0S.map stdIso.toMonoidHom) (StandardType.ExcFrames.isElemAbelian_map_frame _ hE0S) ?_ ?_ ?_
   · intro a ha
     have := ha.2
     rw [sp_innAutDerived_eq_inner h3] at this
@@ -45,7 +46,7 @@ theorem kerSp_model {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     exact ι.range.mul_mem (ι.range.mul_mem (hιrange x hx) ⟨v, rfl⟩) (ι.range.inv_mem (hιrange x hx))
   · intro E hE hcard
     have : Fintype E := Fintype.ofFinite E
-    have := sp_core_c (stdForm 3) (stdForm_isAlt 3) (stdForm_nondeg 3) (stdForm_finrank 3) E hE
+    have := sp_core_c (stdForm 3) (stdForm_isAlt 3) (stdForm_nondeg 3) (finrank_sp 3) E hE
       (by rw [← Nat.card_eq_fintype_card]; exact hcard)
     obtain ⟨c, hcE, hc1, L, hLc, hLs, hLq, hLd⟩ := this
     exact ⟨c, hcE, hc1, L, hLc, hLs, hLq, hLd⟩
@@ -68,7 +69,7 @@ theorem KD264F8KerSp_holds : KD264F8KerSp := by
         exact dvd_pow_self q.p (Nat.pos_iff_ne_zero.1 q.exponent_pos)
       exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1
         (q.prime_p.dvd_of_dvd_pow hdvd)
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
       (⟨TauCeti.LieTypeIndex.B 3 q, hd1⟩ : TauCeti.ValidLieTypeIndex)
     let e := typeBGroupEquivStatedProj 3 q hd1 hp2 le_rfl
     have hcardK : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField

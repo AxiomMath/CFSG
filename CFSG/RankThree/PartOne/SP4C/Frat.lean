@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartOne.S12.Sec12FusSplit
 import CFSG.RankThree.PartOne.S12.Sec12FusGen
 import CFSG.RankThree.PartOne.S11d.FiveClaimAux
 import CFSG.RankThree.PartOne.S12K.Class
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 

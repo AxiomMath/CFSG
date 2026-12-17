@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Orth3Mod
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitL3U3
 public import CFSG.GH74.Generic.S3.L3Class
 public import CFSG.GH74.KGroups.L3EpsUniInv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -114,7 +116,7 @@ theorem exists_sl2_block {A : Type} [Group A] {K : Subgroup A} {ℓ f : ℕ} (h�
   · have hodd : Odd (Nat.card ↥(LieType.Steinberg.fixedSubfield F ℓ f)) := by
       rw [LieType.Steinberg.card_fixedSubfield hF]
       exact (hℓ.odd_of_ne_two hℓ2).pow
-    have h2 := two_ne_zero_of_odd_card hodd
+    have h2 := two_ne_zero_of_odd_card' hodd
     set x : SL(2, ↥(LieType.Steinberg.fixedSubfield F ℓ f)) := eY ⟨w, hwY⟩ with hx
     have hx2 : x * x = 1 := by
       rw [hx, ← map_mul]
@@ -300,23 +302,6 @@ theorem fu3_inner_def {A : Type} [Group A] [Finite A] {K : Subgroup A} {ℓ f : 
 end InnerDef
 
 section Three
-
-theorem commutator_mem_centralizer_of_cyclic {A : Type} [Group A] {X : Subgroup A} (hX : IsCyclic ↥X)
-    {a b : A} (ha : a ∈ normalizer (X : Set A)) (hb : b ∈ normalizer (X : Set A)) :
-    ⁅a, b⁆ ∈ centralizer (X : Set A) := by
-  classical
-  let φ : ↥(normalizer (X : Set A)) →* (ZMod (Nat.card ↥X))ˣ :=
-    (IsCyclic.mulAutMulEquiv ↥X).toMonoidHom.comp X.normalizerMonoidHom
-  have h1 : φ ⁅(⟨a, ha⟩ : ↥(normalizer (X : Set A))), ⟨b, hb⟩⁆ = 1 := by
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
-  have h2 : X.normalizerMonoidHom ⁅(⟨a, ha⟩ : ↥(normalizer (X : Set A))), ⟨b, hb⟩⁆ = 1 := by
-    apply (IsCyclic.mulAutMulEquiv ↥X).injective
-    rw [map_one]
-    exact h1
-  have h3 : ⁅(⟨a, ha⟩ : ↥(normalizer (X : Set A))), ⟨b, hb⟩⁆ ∈ X.normalizerMonoidHom.ker := h2
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at h3
-  exact h3
 
 theorem coe_uElt_SL {k : Type} [Field k] :
     ((uElt : SL(2, k)) : Matrix (Fin 2) (Fin 2) k) = !![1, 1; 0, 1] := rfl

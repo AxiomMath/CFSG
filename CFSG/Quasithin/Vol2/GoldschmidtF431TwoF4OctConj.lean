@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctDefs
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -31,26 +32,6 @@ theorem mem_octKeys_iff {k : ℤ} : k ∈ octKeys ↔ (1 ≤ k ∧ k ≤ 8) ∨ 
   simp only [octKeys, List.mem_cons, List.not_mem_nil, or_false]
   omega
 
-theorem subgroupOf_map_conj {G : Type*} [Group G] (Γ X : Subgroup G) (n : Γ) :
-    (X.subgroupOf Γ).map (MulAut.conj n).toMonoidHom =
-      (X.map (MulAut.conj (n : G)).toMonoidHom).subgroupOf Γ := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨(x : G), hx, rfl⟩
-  · rintro ⟨x, hx, hxy⟩
-    have hx' : x = (n : G)⁻¹ * (y : G) * n := by
-      rw [← hxy]
-      change x = (n : G)⁻¹ * ((n : G) * x * (n : G)⁻¹) * n
-      group
-    refine ⟨(n⁻¹ * y * n : Γ), ?_, ?_⟩
-    · rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hx']
-      exact hx
-    · apply Subtype.ext
-      change (n : G) * ((n : G)⁻¹ * (y : G) * n) * (n : G)⁻¹ = y
-      group
-
 theorem fixedRelElt_zero : F4.fixedRelElt (⟨0, by decide⟩ : Fin F4.fixedWeylOrder) = 1 := rfl
 
 theorem octBlock_pos {k : ℤ} (hk : 0 < k) : octBlock k = octPos k := by
@@ -68,10 +49,6 @@ theorem octPos_eight : octPos 8 = F4.fixedOrbitRoots (⟨0, by decide⟩ : Fin F
 
 theorem height_octLP_pos : ∀ k ∈ [1, 2, 3, 4, 5, 6, 7, 8], ∀ x ∈ octLP k, 0 < height x := by
   decide +kernel
-
-theorem subgroupOf_mono' {G : Type*} [Group G] {Γ X Y : Subgroup G} (h : X ≤ Y) :
-    X.subgroupOf Γ ≤ Y.subgroupOf Γ := fun _ hx => Subgroup.mem_subgroupOf.2
-  (h (Subgroup.mem_subgroupOf.1 hx))
 
 theorem octLP_ne_nil : ∀ k ∈ [1, 2, 3, 4, 5, 6, 7, 8], octLP k ≠ [] := by
   decide +kernel
@@ -150,7 +127,7 @@ theorem image_smul_octBlock {j : Fin F4.fixedOrbitCount} {k k' : ℤ}
     (h : (octL k).map (zAct j) ⊆ octL k' ∧ octL k' ⊆ (octL k).map (zAct j)) :
     (fun α => F4.fixedOrbitElement j • α) '' octBlock k = octBlock k' := by
   have hz : ∀ α, F4.fixedOrbitElement j • α = zAct j α := fun α =>
-    CFSG.LieType.Ree.wordProd_smul (F4.fixedOrbitWord j) α
+    HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (F4.fixedOrbitWord j) α
   rw [octBlock_eq, octBlock_eq]
   ext x
   simp only [Set.mem_image, Set.mem_ofPred_eq, hz]
@@ -175,7 +152,7 @@ theorem largeReeBlockGroup_map_conj {w : WeylGroup F4.tag} (hw : w ∈ F4.relWey
   rw [largeReeBlockGroup, largeReeBlockGroup,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport F4.tag K).1 w S hS,
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hn)]
 
 theorem conjBy_octRoot {w : WeylGroup F4.tag} (hw : w ∈ F4.relWeylRee) {n : Gm K a}
     (hn : (n : ModGL F4.tag K) = canonicalRep (coxeterSystem F4.tag) K w) {k k' : ℤ}

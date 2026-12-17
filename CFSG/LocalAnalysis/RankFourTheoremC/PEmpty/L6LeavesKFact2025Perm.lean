@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025Core
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -253,7 +254,7 @@ theorem permSet_le_normalizer (ht : Pent R u t) (hm1 : (-1 : (Module.End k V)ˣ)
             rw [this]
             exact R.mul_mem hm1 (ht.mem _)
       | one => simp
-      | mul x y _ _ hx hy => rw [conj_mul]; exact R.mul_mem hx hy
+      | mul x y _ _ hx hy => rw [aux_conj_mul]; exact R.mul_mem hx hy
       | inv x _ hx =>
         have : w * x⁻¹ * w⁻¹ = (w * x * w⁻¹)⁻¹ := by group
         rw [this]; exact R.inv_mem hx
@@ -322,7 +323,7 @@ theorem alt_section (h2 : (2 : k) ≠ 0) (h : Min32 R u) (ht : Pent R u t) :
   obtain ⟨hx', hrel2⟩ := gam_pair_rel h2 ht (i := 1) (j := 2) (by decide)
   have hm1 : (-1 : (Module.End k V)ˣ) ∈ R := h.facts.1
   have hxu : t 1 * t 2 = u * (t 0 * t 1) * u⁻¹ := by
-    rw [conj_mul, ht.conj 0, ht.conj 1]; rfl
+    rw [aux_conj_mul, ht.conj 0, ht.conj 1]; rfl
   refine ⟨t 0 * t 1, t 1 * t 2, hx, hx', R.mul_mem (ht.mem 0) (ht.mem 1), hxu, ?_⟩
   obtain ⟨w, hw⟩ : ∃ w : (Module.End k V)ˣ,
       w = half h2 * gam h2 (t 0 * t 1) hx * gam h2 (t 1 * t 2) hx' := ⟨_, rfl⟩

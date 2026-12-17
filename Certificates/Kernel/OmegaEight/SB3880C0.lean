@@ -23,15 +23,7 @@ open CFSG.KC.Enum CFSG.KC.SB CFSG.EvenSmallLie.OmegaEight.SpBranch CertificateCh
   O3 := recMB (t1Mul (s2F 0) (s2Z 0)) (t1Inv (s2F 0) (s2Z 0)) t1Gens 32 3
   LW := lw0
 
-private theorem all_range_65536 {P : ℕ → Bool}
-    (h : ∀ s < 8, (List.range' (8192 * s) 8192).all P = true) : (List.range 65536).all P = true :=
-  all_range_chunks 8192 8 h
-
 namespace C0
-
-theorem hmul : t1Mul (s2F 0) (s2Z 0) = MK 0 16 0 := by
-  rw [s2F_eq (k := 0) (m := 16) rfl rfl]
-  exact t1Mul_eq 0 V0.hw V0.hl
 
 theorem hinv : t1Inv (s2F 0) (s2Z 0) = IK 0 16 0 := by
   rw [s2F_eq (k := 0) (m := 16) rfl rfl]
@@ -44,7 +36,7 @@ theorem hF1 (c : ℕ) : (s2F 0)[c]! = FK 0 16 c := by
 theorem iota : l2eIotaOK 0 (t1Vec vSArr) = true := by
   unfold l2eIotaOK l2eIL l2eIW
   dsimp only
-  rw [hmul, hinv]
+  rw [CertificateChecks.KernelO8.SB3880.H0.hmul, hinv]
   simp only [iotaTab_get _ V0.hio, s2InSp, vec_get, cb_eq, a9K_co, a9K_lin, sMul_eqK,
     Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
@@ -59,7 +51,7 @@ theorem enum : l2eEnumOK 0 (t1Vec vSArr) rs0 cent0_4.2.1
     (recMB (t1Mul (s2F 0) (s2Z 0)) (t1Inv (s2F 0) (s2Z 0)) t1Gens 32 3) lw0 = true := by
   unfold l2eEnumOK l2eRecsOK l2eCentOK l2eLeafOK l2eActOK l2eActR
   dsimp only
-  rw [hmul, hinv]
+  rw [CertificateChecks.KernelO8.SB3880.H0.hmul, hinv]
   simp only [iotaTab_get _ V0.hio, s2InSp, vec_get, sFm_eqD, chiS_get, hF1, s2B]
   decide +kernel
 

@@ -3,7 +3,11 @@ module
 public import Certificates.Data.Kernel.DcK
 public import CFSG.Certificates.Kernel.Common.StrSplit
 import all Init.Data.String.Slice
+import Std.Data.String.ToNat
 import all Init.Data.String.Search
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.String.Bootstrap
+import CFSG.Init.Data.Char.Basic
 
 public section
 
@@ -23,21 +27,6 @@ theorem splitGo_eq (c : Char) : ∀ (l acc : List Char),
 
 theorem splitGo_nil (c : Char) (l : List Char) : splitGo c l [] = l.splitOn c := by
   rw [splitGo_eq, List.splitOn_eq_splitOnP, List.splitOnPPrepend_nil_right]
-
-theorem comma_eq : ("," : String) = String.singleton ',' := by decide
-
-theorem space_eq : (" " : String) = String.singleton ' ' := by decide
-
-theorem ofList_ne_empty (l : List Char) :
-    decide (String.ofList l ≠ "") = !l.isEmpty := by
-  cases l with
-  | nil => simp
-  | cons x xs =>
-    have : String.ofList (x :: xs) ≠ "" := by
-      intro h
-      have := congrArg String.toList h
-      simp at this
-    simp
 
 theorem digits_ofList (l : List Char) : digits (String.ofList l) = digitsK l := by
   simp [digits, digitsK]
@@ -62,21 +51,16 @@ theorem isNum_spec {p : List Char} (h : isNum p = true) :
 theorem toNat?_num {p : List Char} (h : isNum p = true) :
     (String.ofList p).toNat? = some (decK p) := by
   obtain ⟨hne, hd⟩ := isNum_spec h
-  open String in
-  simp only [String.toNat?, Slice.toNat?, Slice.isNat]
-  open String in
-  simp only [Slice.forIn_eq_forIn_toList, Slice.foldl_eq_foldl_toList, copy_toSlice, toList_ofList]
-  rw [CFSG.KC.Str.forIn_yield (y := ((none : Option Bool), true)) p]
-  · simp only [hne, ↓reduceIte]
-    split
-    · congr 1
-      exact CFSG.KC.Str.foldl_congr _ _ p 0 fun x hx n => by
-        simp [CFSG.KC.Str.ne_underscore (hd x hx)]
-    · rename_i h
-      exact absurd rfl h
-  · intro c hc x
-    simp [CFSG.KC.Str.ne_underscore (hd c hc), hd c hc]
-    rfl
+  have hnat : (String.ofList p).isNat = true := by
+    cases p with
+    | nil => exact absurd rfl hne
+    | cons c L =>
+      exact String.isNat_of_isDigit (s := String.ofList (c :: L)) (by simp) (by simpa using hd)
+  rw [String.toNat?_eq_some_ofDigitChars hnat]
+  simp only [String.toList_ofList]
+  rw [List.filter_eq_self.mpr (fun x hx => by simpa using ne_underscore (hd x hx)),
+    Nat.ofDigitChars_eq_foldl]
+  simp [decK, Nat.mul_comm 10]
 
 theorem numsK_spec : ∀ (ps : List (List Char)) (L : List Nat), numsK ps = some L →
     (ps.map String.ofList).filterMap String.toNat? = L

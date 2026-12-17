@@ -15,14 +15,14 @@ open scoped Matrix
 variable {F : Type} [Field F] {M : gsp 2 F}
 
 theorem form_sub_right' (v a b : Fin 2 ⊕ Fin 2 → F) : form v (a - b) = form v a - form v b := by
-  rw [sub_eq_add_neg, form_add_right, form_neg_right', ← sub_eq_add_neg]
+  rw [sub_eq_add_neg, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, RankThree.PartOne.CTP.form_neg_right, ← sub_eq_add_neg]
 
 @[expose] def piProj (M : gsp 2 F) (u y : Fin 2 ⊕ Fin 2 → F) : Fin 2 ⊕ Fin 2 → F :=
   y - form y (gm M *ᵥ u) • u + form y u • (gm M *ᵥ u)
 
 theorem form_u_piProj {u : Fin 2 ⊕ Fin 2 → F} (hu : form u (gm M *ᵥ u) = 1)
     (y : Fin 2 ⊕ Fin 2 → F) : form u (piProj M u y) = 0 := by
-  rw [piProj, form_add_right, form_sub_right', form_smul_right, form_smul_right, form_self', hu,
+  rw [piProj, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_sub_right', form_smul_right, form_smul_right, form_self', hu,
     form_antisymm y u]
   ring
 
@@ -30,8 +30,8 @@ theorem form_u_gm_piProj (hN : gm M * gm M = (-mu M) • 1) {u : Fin 2 ⊕ Fin 2
     (hu : form u (gm M *ᵥ u) = 1) (y : Fin 2 ⊕ Fin 2 → F) :
     form u (gm M *ᵥ piProj M u y) = 0 := by
   rw [piProj, Matrix.mulVec_add, Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_smul,
-    gm_gm_mulVec_of_minus hN, form_add_right, form_sub_right', form_smul_right, form_smul_right,
-    form_neg_right', form_smul_right, form_self', hu, form_gm_symm_of_minus hN y u]
+    gm_gm_mulVec_of_minus hN, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_sub_right', form_smul_right, form_smul_right,
+    RankThree.PartOne.CTP.form_neg_right, form_smul_right, form_self', hu, form_gm_symm_of_minus hN y u]
   ring
 
 theorem piProj_add (u y z : Fin 2 ⊕ Fin 2 → F) :
@@ -60,7 +60,7 @@ theorem exists_piProj_ne (h2 : (2 : F) ≠ 0) (hN : gm M * gm M = (-mu M) • 1)
   have hπ : ∀ y z, form (piProj M u y) (gm M *ᵥ piProj M u z) = 0 := by
     intro y z
     have h := hcon (y + z)
-    rw [piProj_add, Matrix.mulVec_add, form_add_left, form_add_right, form_add_right, hcon y,
+    rw [piProj_add, Matrix.mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hcon y,
       hcon z] at h
     have hs := form_gm_symm_of_minus hN (piProj M u z) (piProj M u y)
     have : (2 : F) * form (piProj M u y) (gm M *ᵥ piProj M u z) = 0 := by
@@ -79,8 +79,8 @@ theorem exists_piProj_ne (h2 : (2 : F) ≠ 0) (hN : gm M * gm M = (-mu M) • 1)
       exact form_u_gm_piProj hN hu y
     have e3 : form (piProj M u y) u = 0 := by
       rw [form_antisymm u (piProj M u y), form_u_piProj hu, neg_zero]
-    rw [hNz, form_sub_right', form_add_right, form_smul_right, form_smul_right, hπ,
-      gm_gm_mulVec_of_minus hN, form_neg_right', form_smul_right, e2, e3]
+    rw [hNz, form_sub_right', HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, hπ,
+      gm_gm_mulVec_of_minus hN, RankThree.PartOne.CTP.form_neg_right, form_smul_right, e2, e3]
     ring
   have hzero : ∀ y, piProj M u y = 0 := fun y =>
     eq_zero_of_gm_mulVec hN (C25W.Sp.eq_zero_of_form_left (m := 1) _ (fun z => hall y z))
@@ -129,12 +129,12 @@ theorem exists_conj_nMinus [Finite F] (h2 : (2 : F) ≠ 0) (hN : gm M * gm M = (
   have o1 : form u₁ x₂ = 0 := form_u_piProj hαβ y
   have o2 : form u₁ (gm M *ᵥ x₂) = 0 := form_u_gm_piProj hN hαβ y
   have p1 : form u₁ u₂ = 0 := by
-    rw [hu₂, form_add_right, form_smul_right, form_smul_right, o1, o2]
+    rw [hu₂, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right, o1, o2]
     ring
   have p2 : form u₁ (gm M *ᵥ u₂) = 0 := by
     rw [hu₂, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul,
-      gm_gm_mulVec_of_minus hN, form_add_right, form_smul_right, form_smul_right,
-      form_neg_right', form_smul_right, o1, o2]
+      gm_gm_mulVec_of_minus hN, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_smul_right, form_smul_right,
+      RankThree.PartOne.CTP.form_neg_right, form_smul_right, o1, o2]
     ring
   have p3 : form (gm M *ᵥ u₁) u₂ = 0 := by
     rw [form_gm_left_of_minus hN, p2, neg_zero]

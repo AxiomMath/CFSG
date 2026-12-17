@@ -139,7 +139,7 @@ theorem s6 : False := by
   have hG₀Y : G₀ ≤ Subgroup.normalizer (Y : Set G) := by
     rw [hG]; exact sup_le hG₁Y hG₂Y
   have hYG₀ : Y ≤ G₀ := (hYY3.trans hYG).trans C.hyp.le₂
-  have hYp : IsPGroup 2 Y := isPGroup_of_isElemAbelian (isElemAbelian_mono hYab hYY3)
+  have hYp : IsPGroup 2 Y := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (RankThree.PartTwo.Sec5.isElemAbelian_of_le hYab hYY3)
   have hYO := le_pCoreOf_of_le_normalizer 2 hYG₀ hG₀Y hYp
   rw [C.hyp.o2_trivial] at hYO
   have hVY : V ≤ Y := by

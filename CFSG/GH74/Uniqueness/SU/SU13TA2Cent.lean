@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Basic
 public import CFSG.GH74.Uniqueness.SU.SU13TA1Three
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,12 +67,6 @@ theorem card_centralizer_singleton (hπ : TwoCover π) {x : H} (hx : Odd (orderO
     Nat.card (centralizer ({x} : Set H)) =
       2 * Nat.card (centralizer ({π x} : Set (alternatingGroup (Fin n)))) := by
   rw [hπ.centralizer_singleton_eq_comap hx, hπ.card_comap]
-
-theorem odd_orderOf_of_mem_isPGroup_three {Q : Subgroup H} (hQ : IsPGroup 3 Q) {x : H}
-    (hx : x ∈ Q) : Odd (orderOf x) := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have h : x ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact Odd.of_dvd_nat (Odd.pow (by decide)) (orderOf_dvd_of_pow_eq_one h)
 
 theorem card_map_of_isPGroup_three (hπ : TwoCover π) {Q : Subgroup H} (hQ : IsPGroup 3 Q) :
     Nat.card (Q.map π) = Nat.card Q := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 section
 
@@ -37,24 +38,9 @@ theorem range_le_normalizer_map {N : Subgroup ↥L} (hN : N.Normal) :
     rw [map_mul, map_mul, map_inv, hny]
     group
 
-theorem normal_subgroupOf {A : Subgroup G} (hA : L ≤ Subgroup.normalizer (A : Set G)) :
-    (A.subgroupOf L).Normal := by
-  constructor
-  intro n hn l
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  simpa using (Subgroup.mem_normalizer_iff.mp (hA l.2) n).mp hn
-
 theorem range_le_normalizer_imgL {A : Subgroup G} (hA : L ≤ Subgroup.normalizer (A : Set G)) :
     f.range ≤ Subgroup.normalizer (imgL f A : Set Y) :=
-  range_le_normalizer_map f (normal_subgroupOf hA)
-
-theorem isPGroup_subgroupOf {A : Subgroup G} (hA : IsPGroup 2 A) :
-    IsPGroup 2 (A.subgroupOf L) := by
-  intro x
-  obtain ⟨n, hn⟩ := hA ⟨((x : ↥L) : G), x.2⟩
-  refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg Subtype.val hn
-  simpa using this
+  range_le_normalizer_map f (subgroupOf_normal_of_le hA)
 
 variable (hkQ : ∀ x : ↥L, f x = 1 → (x : G) ∈ blockQ L)
 include hkQ
@@ -105,7 +91,7 @@ theorem blockQ_range : blockQ f.range = imgL f (blockQ L) := by
         group
     exact (mem_imgL f).mpr ⟨x, hle ⟨x, hy, rfl⟩, rfl⟩
   · refine le_pCoreOf_of_normalized (imgL_le_range f _) (range_le_normalizer_imgL f hQn) ?_
-    exact (isPGroup_subgroupOf (L := L) hQ2).map f
+    exact (LocalAnalysis.GLTheoremB.Prop95Parts.L97.isPGroup_subgroupOf (M := L) hQ2).map f
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 
@@ -120,10 +106,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
 
 variable {G Y : Type} [Group G] [Group Y] {L : Subgroup G} (f : ↥L →* Y)
-
-omit [Group Y] in
-theorem mem_blockQ_of_mem_pCore {x : ↥L} (hx : x ∈ CFSG.pCore 2 ↥L) : (x : G) ∈ blockQ L := by
-  exact ⟨x, hx, rfl⟩
 
 omit [Group Y] in
 theorem mem_pCore_of_mem_blockQ {x : ↥L} (hx : (x : G) ∈ blockQ L) : x ∈ CFSG.pCore 2 ↥L := by
@@ -196,7 +178,7 @@ theorem inf_centralizer_blockU_le (hL : IsShort2 L) (h5 : IsAltType L 5) :
   obtain ⟨α, hα, hαk, -⟩ := h5
   have hQL : blockQ L ≤ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L
   set N : Subgroup ↥L := (L ⊓ Subgroup.centralizer (blockU L : Set G)).subgroupOf L
-  have hNn : N.Normal := normal_subgroupOf (fun l hl => Subgroup.mem_normalizer_iff.mpr
+  have hNn : N.Normal := subgroupOf_normal_of_le (fun l hl => Subgroup.mem_normalizer_iff.mpr
     fun x => by
       have hUn := le_normalizer_blockU L hl
       constructor
@@ -229,7 +211,7 @@ theorem inf_centralizer_blockU_le (hL : IsShort2 L) (h5 : IsAltType L 5) :
       have : α ⟨x, hx.1⟩ ∈ N.map α := ⟨_, hxN, rfl⟩
       rwa [h, Subgroup.mem_bot] at this
     rw [← MonoidHom.mem_ker, hαk] at hαx
-    exact mem_blockQ_of_mem_pCore hαx
+    exact CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hαx
   · exfalso
     apply (lt_irrefl (blockU L))
     refine lt_of_le_of_lt ?_ hL.2.2.2.2.1
@@ -240,7 +222,7 @@ theorem inf_centralizer_blockU_le (hL : IsShort2 L) (h5 : IsAltType L 5) :
       have : n⁻¹ * ⟨l, hl⟩ ∈ α.ker := by
         rw [MonoidHom.mem_ker, map_mul, map_inv, hnl, inv_mul_cancel]
       rw [hαk] at this
-      exact mem_blockQ_of_mem_pCore this
+      exact CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore this
     have hnc : (n : G) * u = u * n := (Subgroup.mem_centralizer_iff.mp hn.2 u hu).symm
     obtain ⟨q, hqd⟩ : ∃ q : G, q = ((n⁻¹ * ⟨l, hl⟩ : ↥L) : G) := ⟨_, rfl⟩
     rw [← hqd] at hq

@@ -105,9 +105,9 @@ theorem factorization_normalizer (H : Hyp S R) :
   have h2 : Nat.card C = Nat.card (centralizer (I.E : Set X)) :=
     Nat.card_congr (subgroupOfEquivOfLe I.centralizer_le_normalizer).toEquiv
   have hpos : Nat.card (centralizer (I.E : Set X)) ≠ 0 := Nat.card_pos.ne'
-  rw [h1, h2, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+  rw [h1, h2, Nat.factorization_mul hpos (by norm_num), add_apply,
     I.factorization_centralizer, show (48 : ℕ) = 2 ^ 4 * 3 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [Nat.factorization_eq_zero_of_not_dvd]
 

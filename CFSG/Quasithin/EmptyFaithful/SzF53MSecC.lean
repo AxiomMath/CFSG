@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53MSecA
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,7 +72,7 @@ theorem relIndex_fixSecIn_zpowers_mul_le [Finite G] {A B : Subgroup G}
     exact (mem_fixer_iff.mp (Subgroup.mul_mem _ h1 h2)).2
   have hdvd := Subgroup.relIndex_dvd_of_le_left B hle
   have hne : (fixSecIn (Subgroup.zpowers a) A B ⊓ fixSecIn (Subgroup.zpowers a') A B).relIndex B
-      ≠ 0 := D15Proof.relIndex_ne_zero _ _
+      ≠ 0 := relIndex_ne_zero_of_finite' _ _
   exact (Nat.le_of_dvd (Nat.pos_of_ne_zero hne) hdvd).trans Subgroup.relIndex_inf_le
 
 theorem mk_eq_mk_iff {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Set G))

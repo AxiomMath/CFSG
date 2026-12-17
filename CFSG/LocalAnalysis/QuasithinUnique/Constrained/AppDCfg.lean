@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDPi
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -11,33 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta
 open CFSG.QuasithinUnique.AppC (FixΔ card_mul_fix_le)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem PiS.isElemAbelian_U {S U : Subgroup G} (D : PiS S U) : IsElemAbelian 2 U := by
-  rw [C5.isElemAbelian_two_iff]
-  have hw : ∀ w : evenWeight 5, w + w = 0 := by
-    intro w
-    refine Subtype.ext (funext fun i => ?_)
-    show w.1 i + w.1 i = 0
-    generalize w.1 i = a
-    revert a
-    decide
-  have hsq : ∀ a ∈ U, a ^ 2 = 1 := by
-    intro a ha
-    have : (⟨a, ha⟩ : ↥U) ^ 2 = 1 := by
-      apply D.β.injective
-      rw [map_pow, map_one, pow_two]
-      apply Multiplicative.toAdd.injective
-      simpa using hw (Multiplicative.toAdd (D.β ⟨a, ha⟩))
-    exact congrArg Subtype.val this
-  exact ⟨fun a ha b hb => by
-    have : (⟨a, ha⟩ : ↥U) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := by
-      apply D.β.injective
-      rw [map_mul, map_mul]
-      apply Multiplicative.toAdd.injective
-      simp only [toAdd_mul]
-      exact add_comm _ _
-    exact congrArg Subtype.val this, hsq⟩
 
 @[expose] def gaU (U A : Subgroup G) : Subgroup G :=
   (A ⊓ Subgroup.centralizer (U : Set G)) ⊔ U
@@ -78,15 +53,15 @@ theorem aU_spec {A : Subgroup G} (hA : IsElemAbelian 2 A) (hAS : A ≤ S) :
     IsElemAbelian 2 (gaU C.U A) ∧ Nat.card A ≤ Nat.card ↥(gaU C.U A) ∧
       gaU C.U A ≤ pCoreOf 2 H ∧ C.U ≤ gaU C.U A := by
   set K := A ⊓ Subgroup.centralizer (C.U : Set G) with hK
-  have hKe : IsElemAbelian 2 K := B2F.isElemAbelian_mono inf_le_left hA
+  have hKe : IsElemAbelian 2 K := Fan86.Sigma3.elem_mono inf_le_left hA
   have hcomm : ∀ k ∈ K, ∀ u ∈ C.U, k * u = u * k := fun k hk u hu =>
     (Subgroup.mem_centralizer_iff.1 hk.2 u hu).symm
   have hB1e := B2F.isElemAbelian_sup_of_commute hKe C.hU hcomm
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : Nat.card ↥(K ⊓ C.U) ≤
       Nat.card ↥(C.U ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun a ha => ?_⟩
-    exact B2F.isElemAbelian_comm hA ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA ha hx.1.1
   have h4 := C.P.card_im_mul hAS
   have h5 := C.P.card_fix hAS
   have h6 := C.card_U

@@ -5,6 +5,10 @@ import CFSG.Quasithin.EmptyFaithful.S1565M7
 import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 import CFSG.Open.MatrixFixedVectors
 import CFSG.Quasithin.EmptyFaithful.S146zUC2Alg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -16,28 +20,8 @@ namespace S153M
 
 section Strong2
 
-private theorem card_eq_card_ker_mul_card_range' {G Q : Type} [Group G] [Group Q] (f : G →* Q) :
-    Nat.card G = Nat.card ↥f.ker * Nat.card ↥f.range := by
-  rw [← Subgroup.card_mul_index f.ker, Subgroup.index_ker]
-
-private theorem card_multiplicative_fin_two_fun (K : Type) [Finite K] :
-    Nat.card (Multiplicative (Fin 2 → K)) = Nat.card K ^ 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun]
-  simp
-
 private abbrev FixNat (K : Type) [Field K] (B : Subgroup ↥(StatedSL 2 K)) : Type :=
   {x : Multiplicative (Fin 2 → K) // ∀ g ∈ B, natAct (StatedSL 2 K) g x = x}
-
-private theorem card_natAct_fixed_le' {K : Type} [Field K] [Finite K] (g : ↥(StatedSL 2 K))
-    (hg : g ≠ 1) :
-    Nat.card {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) g x = x} ≤ Nat.card K :=
-  (Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)).le.trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le fun h => hg (Subtype.ext (Units.ext h)))
-
-private theorem card_exp_two_le_field {K : Type} [Field K] [Finite K] {m : ℕ}
-    (hK : Nat.card K = 2 ^ m) (B : Subgroup ↥(StatedSL 2 K)) (hB : ∀ x ∈ B, x ^ 2 = 1) :
-    Nat.card ↥B ≤ Nat.card K :=
-  CFSG.Quasithin.S146zU.UC2.card_le_field_of_exp_two hK B hB
 
 private theorem card_mul_card_fixNat_le {K : Type} [Field K] [Finite K] {m : ℕ}
     (hK : Nat.card K = 2 ^ m) (B : Subgroup ↥(StatedSL 2 K)) (hB : ∀ x ∈ B, x ^ 2 = 1) :
@@ -54,73 +38,15 @@ private theorem card_mul_card_fixNat_le {K : Type} [Field K] [Finite K] {m : ℕ
       refine le_trans (Nat.card_le_card_of_injective
         (fun x : FixNat K B => (⟨x.1, x.2 (a : ↥(StatedSL 2 K)) a.2⟩ :
           {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x}))
-        ?_) (card_natAct_fixed_le' _ hg1)
+        ?_) (R3c23.card_fixed_le_field _ hg1)
       intro x y h
       have h1 : (x : Multiplicative (Fin 2 → K)) = (y : Multiplicative (Fin 2 → K)) :=
         congrArg (fun z : {x : Multiplicative (Fin 2 → K) //
           natAct (StatedSL 2 K) (a : ↥(StatedSL 2 K)) x = x} => (z : Multiplicative (Fin 2 → K))) h
       exact Subtype.ext h1
     calc Nat.card ↥B * Nat.card (FixNat K B) ≤ Nat.card K * Nat.card K :=
-          Nat.mul_le_mul (card_exp_two_le_field hK B hB) hfix
+          Nat.mul_le_mul (S146zU.UC2.card_le_field_of_exp_two hK B hB) hfix
       _ = Nat.card K ^ 2 := (sq _).symm
-
-private theorem exists_theta {V M₁ M₂ : Type} [CommGroup V] [Group M₁] [Group M₂]
-    {W₁ W₂ C : Subgroup V} (hsup : W₁ ⊔ W₂ = ⊤) (hinf : W₁ ⊓ W₂ ≤ C) (hC₁ : C ≤ W₁)
-    (β₁ : ↥W₁ →* M₁) (β₂ : ↥W₂ →* M₂) (hk₁ : ∀ u : ↥W₁, β₁ u = 1 ↔ (u : V) ∈ C)
-    (hk₂ : ∀ u : ↥W₂, β₂ u = 1 ↔ (u : V) ∈ C) (hs₁ : Function.Surjective β₁)
-    (hs₂ : Function.Surjective β₂) :
-    ∃ Θ : V →* M₁ × M₂, Function.Surjective Θ ∧ (∀ v, Θ v = 1 ↔ v ∈ C) ∧
-      ∀ (x : V) (hx : x ∈ W₁) (y : V) (hy : y ∈ W₂), Θ (x * y) = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) := by
-  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ↥W₁ × ↥W₂ →* V, ∀ p, Ψ p = (p.1 : V) * (p.2 : V) :=
-    ⟨W₁.subtype.coprod W₂.subtype, fun p => rfl⟩
-  have hΨs : Function.Surjective Ψ := by
-    intro v
-    have hv : v ∈ W₁ ⊔ W₂ := by rw [hsup]; trivial
-    obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.mp hv
-    exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), hΨ _⟩
-  have hker : Ψ.ker ≤ (β₁.prodMap β₂).ker := by
-    rintro ⟨x, y⟩ hxy
-    rw [MonoidHom.mem_ker, hΨ] at hxy
-    have hxy' : (x : V) * (y : V) = 1 := hxy
-    have hx : (x : V) ∈ C := by
-      refine hinf ⟨x.2, ?_⟩
-      rw [eq_inv_of_mul_eq_one_left hxy']
-      exact W₂.inv_mem y.2
-    have hy : (y : V) ∈ C := by
-      rw [eq_inv_of_mul_eq_one_right hxy']
-      exact C.inv_mem hx
-    rw [MonoidHom.mem_ker]
-    exact Prod.ext ((hk₁ x).mpr hx) ((hk₂ y).mpr hy)
-  obtain ⟨Θ, hΘ⟩ : ∃ Θ : V →* M₁ × M₂, ∀ p, Θ (Ψ p) = (β₁ p.1, β₂ p.2) :=
-    ⟨MonoidHom.liftOfSurjective Ψ hΨs ⟨β₁.prodMap β₂, hker⟩, fun p =>
-      MonoidHom.liftOfRightInverse_comp_apply Ψ (Function.surjInv hΨs)
-        (Function.rightInverse_surjInv hΨs) ⟨β₁.prodMap β₂, hker⟩ p⟩
-  have hform : ∀ (x : V) (hx : x ∈ W₁) (y : V) (hy : y ∈ W₂),
-      Θ (x * y) = (β₁ ⟨x, hx⟩, β₂ ⟨y, hy⟩) := fun x hx y hy => by
-    have := hΘ (⟨x, hx⟩, ⟨y, hy⟩)
-    rw [hΨ] at this
-    exact this
-  refine ⟨Θ, ?_, ?_, hform⟩
-  · rintro ⟨a, b⟩
-    obtain ⟨x, rfl⟩ := hs₁ a
-    obtain ⟨y, rfl⟩ := hs₂ b
-    exact ⟨(x : V) * (y : V), hform x x.2 y y.2⟩
-  · intro v
-    constructor
-    · intro hv
-      obtain ⟨⟨x, y⟩, rfl⟩ := hΨs v
-      rw [hΘ] at hv
-      have hx : (x : V) ∈ C := (hk₁ x).mp (congrArg Prod.fst hv)
-      have hy : (y : V) ∈ C := (hk₂ y).mp (congrArg Prod.snd hv)
-      rw [hΨ]
-      exact C.mul_mem hx hy
-    · intro hv
-      have h1 := hform v (hC₁ hv) 1 W₂.one_mem
-      rw [mul_one] at h1
-      rw [h1]
-      refine Prod.ext ?_ ?_
-      · exact (hk₁ ⟨v, hC₁ hv⟩).mpr hv
-      · exact map_one β₂
 
 private theorem core_count {V : Type} [CommGroup V] [Finite V]
     {L₁ L₂ : Subgroup (MulAut V)} {W₁ W₂ C : Subgroup V}
@@ -256,7 +182,7 @@ private theorem core_count {V : Type} [CommGroup V] [Finite V]
     have h1 := congrArg (fun p : ↥A₁ × ↥A₂ =>
       ((p.1 : ↥(StatedSL 2 K₁)), (p.2 : ↥(StatedSL 2 K₂)))) hgh
     exact Subtype.ext h1
-  obtain ⟨Θ, hΘs, hΘk, hΘf⟩ := exists_theta htop hinf hC₁ β₁ β₂ hβk₁ hβk₂ hβs₁ hβs₂
+  obtain ⟨Θ, hΘs, hΘk, hΘf⟩ := S146zU.UC2.exists_theta htop hinf hC₁ β₁ β₂ hβk₁ hβk₂ hβs₁ hβs₂
   have hΘeq : ∀ (g : ↥(StatedSL 2 K₁) × ↥(StatedSL 2 K₂)) (v : V),
       Θ (Φ g v) = (natAct (StatedSL 2 K₁) g.1 (Θ v).1, natAct (StatedSL 2 K₂) g.2 (Θ v).2) := by
     intro g v
@@ -306,7 +232,7 @@ private theorem core_count {V : Type} [CommGroup V] [Finite V]
         rw [← hw, hθF]
       rw [hx]
       exact hfixΘ (w : V) w.2
-    rw [card_eq_card_ker_mul_card_range' θF]
+    rw [elation_count_card θF]
     refine Nat.mul_le_mul ?_ ?_
     · refine Nat.card_le_card_of_injective
         (fun c : ↥θF.ker => (⟨((c : ↥(fixV A)) : V), hker c⟩ : ↥C)) ?_
@@ -324,7 +250,7 @@ private theorem core_count {V : Type} [CommGroup V] [Finite V]
       obtain ⟨h1, h2⟩ := Prod.mk.inj h
       exact Subtype.ext (Prod.ext (congrArg Subtype.val h1) (congrArg Subtype.val h2))
   have hVcard : Nat.card V = Nat.card ↥C * (Nat.card K₁ ^ 2 * Nat.card K₂ ^ 2) := by
-    rw [card_eq_card_ker_mul_card_range' Θ]
+    rw [elation_count_card Θ]
     have hker : Θ.ker = C := by
       ext v
       rw [MonoidHom.mem_ker, hΘk]

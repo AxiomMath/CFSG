@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.S4Free.Stellmacher29
 public import CFSG.Quasithin.Background.AutOnBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -14,36 +15,6 @@ universe u
 section Transport
 
 variable {V V' : Type*} [CommGroup V] [CommGroup V']
-
-theorem fixV_map_congr (φ : V ≃* V') (B : Subgroup (MulAut V)) :
-    fixV (B.map (MulAut.congr φ).toMonoidHom) = (fixV B).map φ.toMonoidHom := by
-  ext v
-  constructor
-  · intro hv
-    refine ⟨φ.symm v, fun b hb => φ.injective ?_, by simp⟩
-    have := hv _ ⟨b, hb, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.trans_apply] at this
-    rw [this, MulEquiv.apply_symm_apply]
-  · rintro ⟨w, hw, rfl⟩ _ ⟨b, hb, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.congr_apply, MulEquiv.trans_apply,
-      MulEquiv.symm_apply_apply, hw b hb]
-
-theorem isElemAbelian2_map_congr_iff (φ : V ≃* V') {B : Subgroup (MulAut V)} :
-    IsElemAbelian2 (B.map (MulAut.congr φ).toMonoidHom) ↔ IsElemAbelian2 B := by
-  have hinj : Function.Injective (MulAut.congr φ).toMonoidHom := (MulAut.congr φ).injective
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨fun a ha b hb => hinj ?_, fun a ha => hinj ?_⟩
-    · rw [map_mul, map_mul]
-      exact h1 _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    · rw [map_pow, map_one]
-      exact h2 _ ⟨a, ha, rfl⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      rw [← map_mul, ← map_mul, h1 a ha b hb]
-    · rintro _ ⟨a, ha, rfl⟩
-      rw [← map_pow, h2 a ha, map_one]
 
 variable [Finite V] [Finite V']
 
@@ -60,7 +31,7 @@ theorem agt_top_map_congr_iff (φ : V ≃* V') {T : Subgroup (MulAut V)} {e : �
     rw [Subgroup.card_map_of_injective hinj]
   have hcodim : ∀ B : Subgroup (MulAut V), codimOn (B.map Φ) ⊤ = codimOn B ⊤ := by
     intro B
-    rw [codimOn_top, codimOn_top, hΦ, fixV_map_congr]
+    rw [codimOn_top, codimOn_top, hΦ, Quasithin.fixV_map_congr_equiv]
     unfold rkIdx
     rw [MulEquiv.toMonoidHom_eq_coe, Subgroup.index_map_equiv]
   have hoff : ∀ B : Subgroup (MulAut V), IsOff (T.map Φ) (B.map Φ) ⊤ ↔ IsOff T B ⊤ := by
@@ -280,7 +251,7 @@ variable {𝒦 : HostClass} {S : Type u} [Group S]
   U.Normal ∧ ∀ [IsMulCommutative U], AGt (autOn (⊤ : Subgroup S) U) ⊤ 1
 
 theorem agtOne_omegaOneCenterOf : AGtOne (omegaOneCenterOf (⊤ : Subgroup S)) := by
-  refine ⟨normal_omegaOneCenterOf' ⊤, fun B hB => ?_⟩
+  refine ⟨PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_normal ⊤, fun B hB => ?_⟩
   exfalso
   apply hB.2.1
   have hc : (⊤ : Subgroup S) ≤ centralizer ((omegaOneCenterOf (⊤ : Subgroup S) : Subgroup S) :
@@ -288,11 +259,11 @@ theorem agtOne_omegaOneCenterOf : AGtOne (omegaOneCenterOf (⊤ : Subgroup S)) :
     intro g _
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
-    have hu' := (omegaOneCenterOf_le_centerOf (⊤ : Subgroup S) hu)
+    have hu' := (PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (⊤ : Subgroup S) hu)
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hu').2 g (Subgroup.mem_top g)).symm
   have hbot := AutOn.autOn_eq_bot_of_le_centralizer hc
   have : B = ⊥ := eq_bot_iff.mpr (hB.1.trans hbot.le)
-  rw [this, B1.fixV_bot]
+  rw [this, S146zU.UF0.fixV_bot]
 
 theorem AGtOne.step (h24 : Hyp29.{u} 𝒦) [Finite S] {U : Subgroup S} (hU : AGtOne U)
     (hUW : U ≤ stellW 𝒦 S) {X : Type u} [Group X] {ι : S →* X} (hι : F1Host 𝒦 ι) :

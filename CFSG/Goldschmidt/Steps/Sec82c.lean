@@ -7,6 +7,7 @@ import CFSG.Goldschmidt.Steps.G73Basic
 import CFSG.Goldschmidt.Steps.AxB
 import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,12 +33,12 @@ theorem le_centralizer_qCoreOf_of_coprime (c : Ctx S A a H p M L) {X : Subgroup 
     X ≤ Subgroup.centralizer (qCoreOf H p : Set G) := by
   have : Fact p.Prime := ⟨c.hp⟩
   set P := qCoreOf H p ⊓ Subgroup.centralizer (A : Set G) with hP
-  have hHO := le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+  have hHO := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   have hXP : X ≤ Subgroup.normalizer (P : Set G) := fun x hx =>
-    Sec8.mem_normalizer_inf (hHO (hXH hx)) (Subgroup.le_normalizer (hXA hx))
+    mem_normalizer_inf_of_mem (hHO (hXH hx)) (Subgroup.le_normalizer (hXA hx))
   set N₀ := qCoreOf H p ⊓ Subgroup.normalizer (P : Set G) with hN₀
   have hXN₀ : X ≤ Subgroup.normalizer (N₀ : Set G) := fun x hx =>
-    Sec8.mem_normalizer_inf (hHO (hXH hx)) (Subgroup.le_normalizer (hXP hx))
+    mem_normalizer_inf_of_mem (hHO (hXH hx)) (Subgroup.le_normalizer (hXP hx))
   have hN₀X : N₀ ≤ Subgroup.normalizer (X : Set G) := (inf_le_right.trans c.hPM).trans hMX
   have hpN₀ : IsPGroup p N₀ := (qCoreOf_isPGroup H p).to_le inf_le_left
   have hdisj : X ⊓ N₀ = ⊥ := by
@@ -51,7 +52,7 @@ theorem le_centralizer_qCoreOf_of_coprime (c : Ctx S A a H p M L) {X : Subgroup 
     have h3 : Nat.Coprime (p ^ k) (Nat.card X) := Nat.Coprime.pow_left k hcop.symm
     exact Subgroup.mem_bot.mpr (orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes h3 h1 h2))
   have hXC : X ≤ Subgroup.centralizer (N₀ : Set G) :=
-    Sec82.le_centralizer_of_inf_eq_bot hXN₀ hN₀X hdisj
+    TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot hXN₀ hN₀X hdisj
   have hPN₀ : P ≤ N₀ := le_inf inf_le_left Subgroup.le_normalizer
   have hfix : qCoreOf H p ⊓ Subgroup.centralizer (P : Set G) ≤
       Subgroup.centralizer (X : Set G) :=
@@ -66,8 +67,8 @@ theorem le_centralizer_qCoreOf_of_coprime (c : Ctx S A a H p M L) {X : Subgroup 
 theorem le_centralizer_qCoreOf_of_ne (c : Ctx S A a H p M L) {X : Subgroup G} (hXH : X ≤ H)
     (hMX : M ≤ Subgroup.normalizer (X : Set G)) {q : ℕ} (hq : q.Prime) (hqp : q ≠ p)
     (hdisj : X ⊓ qCoreOf H q = ⊥) : X ≤ Subgroup.centralizer (qCoreOf H q : Set G) :=
-  Sec82.le_centralizer_of_inf_eq_bot
-    (hXH.trans (le_normalizer_of_isNormalIn (qCoreOf_normal_in H q)))
+  TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot
+    (hXH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H q)))
     (((qCoreOf_centralizer_of_ne H c.hp hq (Ne.symm hqp)).trans c.hCOM).trans hMX) hdisj
 
 theorem oddCoreOf_le_centralizer_of_qCoreOf (H : Subgroup G) {X : Subgroup G} (hXH : X ≤ H)
@@ -77,9 +78,9 @@ theorem oddCoreOf_le_centralizer_of_qCoreOf (H : Subgroup G) {X : Subgroup G} (h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := oddCoreOf H with hO
   have hodd : Odd (Nat.card O) := Sec8.odd_card_oddCoreOf H
-  have hOH : O ≤ H := Sec8.oddCoreOf_le H
+  have hOH : O ≤ H := G310.oddCoreOf_le H
   have hOn : (O.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hOH).mpr (Sec8.le_normalizer_oddCoreOf H)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hOH).mpr (Completion.le_normalizer_oddCoreOf H)
   have hFO : CFSG.fittingSubgroupOf O ≤ CFSG.fittingSubgroupOf H :=
     Walter.fittingSubgroupOf_le_of_isSubnormal hOH hOn.isSubnormal
   have hF : CFSG.fittingSubgroupOf O ≤ Subgroup.centralizer (X : Set G) := by
@@ -99,7 +100,7 @@ theorem oddCoreOf_le_centralizer_of_qCoreOf (H : Subgroup G) {X : Subgroup G} (h
     rw [hk]
     exact Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   exact Sec82.le_centralizer_of_coprime_of_fitting (G73.isSolvable_oddCoreOf H)
-    (hXH.trans (Sec8.le_normalizer_oddCoreOf H)) hcop hF
+    (hXH.trans (Completion.le_normalizer_oddCoreOf H)) hcop hF
 
 theorem qCoreOf_two_eq_bot (c : Ctx S A a H p M L) : qCoreOf M 2 = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -108,7 +109,7 @@ theorem qCoreOf_two_eq_bot (c : Ctx S A a H p M L) : qCoreOf M 2 = ⊥ := by
     (qCoreOf_le_fittingSubgroupOf M 2 Nat.prime_two).trans (fittingSubgroupOf_le_centralizer_A c)
   have hRH : R ≤ H := hRA.trans c.hCH
   have hMR : M ≤ Subgroup.normalizer (R : Set G) :=
-    le_normalizer_of_isNormalIn (qCoreOf_normal_in M 2)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in M 2)
   have hR2 : IsPGroup 2 R := qCoreOf_isPGroup M 2
   have hRq : ∀ q : ℕ, q.Prime → q ≠ 2 → R ≤ Subgroup.centralizer (qCoreOf H q : Set G) := by
     intro q hq hq2

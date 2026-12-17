@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoOmCent
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -19,13 +21,6 @@ section Blocks
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {A : Subgroup (V ≃ₗ[K] V)} (C : OmCoord K Q A)
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem tor_mem_O (f : Fin C.s → ZMod 3) : C.tor f ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
-  obtain ⟨⟨d, x⟩, rfl⟩ := C.Φ.surjective v
-  rw [C.tor_acts, C.form, C.form]
-  simp only [torC_apply, nrm_zpow]
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem tor_pow_three (f : Fin C.s → ZMod 3) : C.tor f ^ 3 = 1 := by

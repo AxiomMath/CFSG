@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergBID4Restrict
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -140,19 +141,9 @@ theorem not_precedes_of_apply_eq_borel {n b : ModGL Tag.E6 K} (hb : b ∈ borelG
   intro hp
   obtain ⟨c, hc⟩ := hn β hβ
   have h0 := (triangular_borel_structure.{0, 0} Tag.E6 K).2.2.2.2.2.2.2.2.2.1 b hb _ _ hp
-  rw [← rootVec_eq_single_of_isRoot hβ, ← h, hc, rootVec_eq_single_of_isRoot (IsRoot.smul hβ w),
-    Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, ← h, hc, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (IsRoot.smul hβ w),
+    smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
   exact c.ne_zero h0
-
-theorem smul_eq_of_mem_parabolicWeylGroup_of_pair {J : Set (Fin Tag.E6.rank)}
-    {w : WeylGroup Tag.E6} (hw : w ∈ parabolicWeylGroup Tag.E6 J) {v : Fin Tag.E6.rank → ℤ}
-    (hv : ∀ j ∈ J, ∑ k, Tag.E6.cartan j k * v k = 0) : w • v = v := by
-  have hle : parabolicWeylGroup Tag.E6 J ≤ MulAction.stabilizer (WeylGroup Tag.E6) v := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨j, hj, rfl⟩
-    rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, simple_smul, reflect, hv j hj, zero_smul,
-      sub_zero]
-  exact hle hw
 
 @[expose] def d4OrthoFirst : Fin Tag.E6.rank → ℤ := (![2, 1, 2, 2, 1, 0] : Fin 6 → ℤ)
 
@@ -181,9 +172,9 @@ theorem eq_one_of_fix_d4Support {w : WeylGroup Tag.E6}
   have h3 : w • (Pi.single 3 1 : Fin Tag.E6.rank → ℤ) = Pi.single 3 1 := h 2
   have h4 : w • (Pi.single 4 1 : Fin Tag.E6.rank → ℤ) = Pi.single 4 1 := h 3
   have hJ : ∀ j ∈ d4Support, j ≠ 0 ∧ j ≠ 5 := fun j hj => hj
-  have hF : w • d4OrthoFirst = d4OrthoFirst := smul_eq_of_mem_parabolicWeylGroup_of_pair hw
+  have hF : w • d4OrthoFirst = d4OrthoFirst := C2E6Std.smul_eq_of_mem_parabolicWeylGroup hw
     fun j hj => (pair_d4Ortho j (hJ j hj).1 (hJ j hj).2).1
-  have hL : w • d4OrthoLast = d4OrthoLast := smul_eq_of_mem_parabolicWeylGroup_of_pair hw
+  have hL : w • d4OrthoLast = d4OrthoLast := C2E6Std.smul_eq_of_mem_parabolicWeylGroup hw
     fun j hj => (pair_d4Ortho j (hJ j hj).1 (hJ j hj).2).2
   have half : ∀ v : Fin Tag.E6.rank → ℤ, w • (v + v) = v + v → w • v = v := fun v e => by
     rw [smul_add] at e
@@ -350,7 +341,7 @@ theorem d4TorusHom_sign_comp_d4Emb {a b d : Kˣ} (ha : a ^ 2 = 1) (hb : b ^ 2 = 
     rcases x with k | ⟨β, hβ⟩
     · rw [← hVec, d4Emb_hVec]
       exact ((triangular_borel_structure.{0, 0} Tag.E6 K).2.1 _ hT).1 _
-    · rw [← rootVec_eq_single_of_isRoot hβ, d4Emb_rootVec, apply_rootVec_of_mem_torusGroup hT
+    · rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, d4Emb_rootVec, apply_rootVec_of_mem_torusGroup hT
         (isRoot_d4Lat_iff.2 hβ), torusRootChar_d4TorusHom_sign_d4Lat ha hb hd habd hβ, one_smul]
   exact LinearMap.congr_fun h v
 
@@ -570,13 +561,9 @@ theorem zmodTwoSign_zero : (zmodTwoSign (0 : ZMod 2) : Kˣ) = 1 := ite_eq_left r
 
 theorem zmodTwoSign_one : (zmodTwoSign (1 : ZMod 2) : Kˣ) = -1 := ite_eq_right (by decide)
 
-theorem zmodTwo_cases (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
 theorem zmodTwoSign_add (x y : ZMod 2) :
     (zmodTwoSign (x + y) : Kˣ) = zmodTwoSign x * zmodTwoSign y := by
-  rcases zmodTwo_cases x with rfl | rfl <;> rcases zmodTwo_cases y with rfl | rfl
+  rcases zmod2_cases x with rfl | rfl <;> rcases zmod2_cases y with rfl | rfl
   · rw [add_zero, zmodTwoSign_zero, one_mul]
   · rw [zero_add, zmodTwoSign_zero, one_mul]
   · rw [add_zero, zmodTwoSign_zero, mul_one]
@@ -584,7 +571,7 @@ theorem zmodTwoSign_add (x y : ZMod 2) :
       neg_neg]
 
 theorem zmodTwoSign_sq (x : ZMod 2) : (zmodTwoSign x : Kˣ) ^ 2 = 1 := by
-  rcases zmodTwo_cases x with rfl | rfl
+  rcases zmod2_cases x with rfl | rfl
   · rw [zmodTwoSign_zero, one_pow]
   · rw [zmodTwoSign_one, neg_one_sq]
 
@@ -593,7 +580,7 @@ theorem zmodTwoSign_eq_one_iff (h2 : ringChar K ≠ 2) {x : ZMod 2} :
   have hne : (-1 : Kˣ) ≠ 1 := fun h => h2 (neg_one_eq_one_iff.1 (by
     have := congrArg Units.val h
     simpa using this))
-  rcases zmodTwo_cases x with rfl | rfl
+  rcases zmod2_cases x with rfl | rfl
   · exact ⟨fun _ => rfl, fun _ => zmodTwoSign_zero⟩
   · rw [zmodTwoSign_one]
     exact ⟨fun h => absurd h hne, fun h => absurd h (by decide)⟩

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepF1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -88,12 +92,6 @@ theorem mem_oTwoRes_sup_of_alt {F Q : Subgroup G} {θ : ↥F →* Perm (Fin 5)}
   rw [sup_comm, this]
   exact Subgroup.mul_mem_sup hcf hoF
 
-
-omit [Finite G] in
-theorem conj_eq_of_mem_centralizer {R : Subgroup G} {k r : G}
-    (hk : k ∈ Subgroup.centralizer (R : Set G)) (hr : r ∈ R) : k * r * k⁻¹ = r := by
-  have := Subgroup.mem_centralizer_iff.mp hk r hr
-  rw [mul_inv_eq_iff_eq_mul, this]
 
 section SecLemmas
 
@@ -192,7 +190,7 @@ theorem offender_cases_map (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h113a : 
     exact ⟨x.2, hδμ hx⟩
   have hbot : ((Zv δ).subgroupOf (stab u)).map V.Ψ ≠ ⊥ := by
     intro h
-    obtain ⟨z, hz, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp hδQ
+    obtain ⟨z, hz, hzQ⟩ := not_le_iff_exists_mem_notMem.mp hδQ
     have hmem : V.Ψ ⟨z, hδu hz⟩ ∈ ((Zv δ).subgroupOf (stab u)).map V.Ψ :=
       ⟨⟨z, hδu hz⟩, Subgroup.mem_subgroupOf.mpr hz, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
@@ -325,7 +323,7 @@ theorem stepF_D2 (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h28 : Hss28At H M)
   obtain ⟨hRα, hRα', hRu⟩ := P.R_le_Zv hA h28 h113a hc hcomm hb2
   obtain ⟨hQu, hD, hZc⟩ := P.cent_facts hA h28 h113a hc hcomm hb2
   have hRN := P.R_not_le_Nu hA h28 h113a hc hcomm hb2 V hRnot
-  obtain ⟨r0, hr0R, hr0N⟩ := IsConcreteLE.not_le_iff_exists.mp hRN
+  obtain ⟨r0, hr0R, hr0N⟩ := not_le_iff_exists_mem_notMem.mp hRN
   have hr0u : r0 ∈ Zv u := hRu hr0R
   have := V.norm
   obtain ⟨w0, hw0⟩ := V.secData.surj (QuotientGroup.mk (⟨r0, hr0u⟩ : ↥(Zv u)))
@@ -338,11 +336,11 @@ theorem stepF_D2 (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h28 : Hss28At H M)
     rw [← V.sylow] at hd
     obtain ⟨k, hk, rfl⟩ := hd
     exact V.secData.act_eq_of_comm k.2 hw0
-      (conj_eq_of_mem_centralizer (hD (Subgroup.mem_subgroupOf.mp hk)) hr0R)
-  obtain ⟨xc, hxcZ, hxcn⟩ := IsConcreteLE.not_le_iff_exists.mp P.c_not_le
+      (conj_self_eq_of_centralizes (hD (Subgroup.mem_subgroupOf.mp hk)) hr0R)
+  obtain ⟨xc, hxcZ, hxcn⟩ := not_le_iff_exists_mem_notMem.mp P.c_not_le
   have hxcu : xc ∈ stab u := (P.Zc_le_stab_u hA).1 hxcZ
   have hzw0 : V.M5.act (V.Ψ ⟨xc, hxcu⟩) w0 = w0 :=
-    V.secData.act_eq_of_comm hxcu hw0 (conj_eq_of_mem_centralizer (hZc hxcZ) hr0R)
+    V.secData.act_eq_of_comm hxcu hw0 (conj_self_eq_of_centralizes (hZc hxcZ) hr0R)
   have hzS : V.Ψ ⟨xc, hxcu⟩ ∉ S5Syl := by
     intro h
     rw [← V.sylow] at h
@@ -365,7 +363,7 @@ theorem stepF_D2 (hA : F53Amalgam H M S) (h27 : Hss27At H M) (h28 : Hss28At H M)
   obtain ⟨r, hr, hrX, hβ⟩ := V.secData.exists_comm_elt hb u₀
   rw [P.star_comm] at hr
   exact V.secData.act_eq_of_comm hxcu hβ
-    (conj_eq_of_mem_centralizer (hR₁ (hZcQ hxcZ)) hr)
+    (conj_self_eq_of_centralizes (hR₁ (hZcQ hxcZ)) hr)
 
 end Assembly
 

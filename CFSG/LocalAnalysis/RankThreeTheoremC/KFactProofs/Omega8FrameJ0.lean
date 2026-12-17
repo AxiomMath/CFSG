@@ -206,7 +206,7 @@ theorem mem_of_mem_J0_of_commute_c {x : Equiv.Perm (Fin 136)}
   · exact Or.inl (eq_of_eqA hx' rep_idA h)
   · exact Or.inr (Or.inl (eq_of_eqA hx' rep_z h))
   · exact Or.inr (Or.inr (eq_of_eqA hx'
-      (EvenSporadicStandard.HSStd.PumpTC7.rep_invCand_of_rep rep_z) h))
+      (ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand rep_z) h))
 
 theorem card_inf_le_three {J' : Subgroup (Equiv.Perm (Fin 136))}
     (hJ' : IsElemAbelian 3 J') (hsup : J0 ⊔ J' = T0) : Nat.card ↥(J0 ⊓ J') ≤ 3 := by

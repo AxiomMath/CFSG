@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Spor.BaseSep
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.NativeSchreierCard
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -279,12 +280,12 @@ theorem rep_of_siftA (hb : Binds 1755 11 PS kS 5 BP S base)
     have rI := Raw.Orb.rep_trInv hd' hlb hk
     have rT := Raw.Orb.rep_tr hd' hlb hk
     obtain ⟨γ', hγ'⟩ := ih (l + 1) (by omega) _ (fun i hi => by
-      rw [compA_get hi]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hi]
       exact rI.lt (hg i hi)) h
     refine ⟨Raw.Orb.trP 1755 S base l
       ((ChainArrays.lev 1755 S base l).pos[g[base[l]!]!]!) * γ', fun x => ?_⟩
     have e1 := hγ' x
-    rw [compA_get x.2] at e1
+    rw [CertificateChecks.KernelSpor.OddCore.compA_get x.2] at e1
     have e2 : γ' x = (Raw.Orb.trP 1755 S base l
         ((ChainArrays.lev 1755 S base l).pos[g[base[l]!]!]!))⁻¹ ⟨g[(x : Nat)]!, hg x x.2⟩ :=
       Fin.ext (by rw [← e1, rI.apply (hg x x.2)])

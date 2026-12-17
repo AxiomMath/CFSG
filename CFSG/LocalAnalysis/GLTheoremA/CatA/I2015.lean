@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Local
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Field
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015Data
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -31,9 +33,9 @@ theorem i2015At_of_facts {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime
     exact glaPComponent_subgroupOf inf_le_left h3
   have hI0' : I₀.subgroupOf J ≤ I.subgroupOf J := Subgroup.subgroupOf_mono J hI0
   have hcov' := covering_subgroupOf hIJ hI0 hcov
-  have hS' : IsPGroup 2 (S.subgroupOf J) := isPGroup_subgroupOf hS2 (J := J)
+  have hS' : IsPGroup 2 (S.subgroupOf J) := sec31_isPGroup_subgroupOf hS2 (J := J)
   have hN' : I₀.subgroupOf J ≤ Subgroup.normalizer (((S.subgroupOf J : Subgroup ↥J)) : Set ↥J) :=
-    normalizer_le_subgroupOf hN (J := J)
+    le_normalizer_subgroupOf hN (H := J)
   have hfin := local_reduction hp hp2 hodd hlie hpar hδ hperf h2 hfield hI' hI0' hcov' hS' hN'
   exact le_primeCoreOf_of_subgroupOf hSJ hfin
 

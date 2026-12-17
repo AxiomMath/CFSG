@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6FrE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -43,27 +47,6 @@ theorem eq_id_of_comm (μ : D8 →* D8) (hinj : Function.Injective μ)
 
 variable {G : Type} [Group G] {T L V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-theorem conj_mem_centralizer {x v : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
-    (hv : v ∈ Subgroup.centralizer (L : Set G)) :
-    x * v * x⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : x⁻¹ * l * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hxL) l).1 hl
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.1 hv _ hl'
-  calc l * (x * v * x⁻¹) = x * ((x⁻¹ * l * x) * v) * x⁻¹ := by group
-    _ = x * (v * (x⁻¹ * l * x)) * x⁻¹ := by rw [h1]
-    _ = x * v * x⁻¹ * l := by group
-
-omit [IsMulCommutative ↥V] in
-theorem conj_inv_mem_centralizer {x v : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
-    (hv : x * v * x⁻¹ ∈ Subgroup.centralizer (L : Set G)) :
-    v ∈ Subgroup.centralizer (L : Set G) := by
-  have h := conj_mem_centralizer (Subgroup.inv_mem _ hxL) hv
-  rwa [show x⁻¹ * (x * v * x⁻¹) * x⁻¹⁻¹ = v by group] at h
-
 theorem pi_bijective [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) :
     Function.Bijective F.π := by
   have hcardA := card_autOn hH hH.hyp.irrPlus.2.2.1
@@ -78,9 +61,9 @@ theorem exists_actsAs [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) {x :
     MulEquiv.ofBijective F.π (pi_bijective F hH)
   set a : MulAut ↥V := conjAct V ⟨x, hxV⟩ with ha
   have haN : a ∈ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-    autOn_le_normalizer_autOn
+    autOn_le_normalizer
       (T := Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G)) hLV inf_le_right
-      inf_le_left (mem_autOn_iff_exists.mpr ⟨x, hxV, ⟨hxL, hxV⟩, rfl⟩)
+      inf_le_left (FLc.mem_autOn_iff.mpr ⟨x, hxV, ⟨hxL, hxV⟩, rfl⟩)
   set ρ := CFSG.QuasithinUnique.Claim2526.thetaHom (autOn L V) πE.symm ⟨a, haN⟩ with hρ
   have hρA : ∀ σ : ↥(alternatingGroup (Fin 8)), ρ * σ * ρ⁻¹ ∈ alternatingGroup (Fin 8) := by
     intro σ
@@ -110,7 +93,7 @@ theorem exists_actsAs [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) {x :
     rw [MonoidHom.mem_ker] at hv ⊢
     change F.β (a v) = 1
     rw [F.β_ker] at hv ⊢
-    exact conj_mem_centralizer hxL hv
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxL hv
   let eβ := QuotientGroup.quotientKerEquivOfSurjective F.β F.β_surj
   let τ : D8 →* D8 := (QuotientGroup.lift F.β.ker f hker).comp eβ.symm.toMonoidHom
   have hτ : ∀ v, τ (F.β v) = F.β (a v) := by
@@ -131,7 +114,7 @@ theorem exists_actsAs [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) {x :
       rwa [map_one, show dAct ρ (μ (F.β v)) = τ (F.β v) from dAct_dAct_inv ρ _] at this
     rw [hτ, F.β_ker] at h1
     rw [F.β_ker]
-    exact conj_inv_mem_centralizer hxL h1
+    exact mem_centralizer_of_conj hxL h1
   have hμc : ∀ σ ∈ alternatingGroup (Fin 8), ∀ y, μ (dAct σ y) = dAct σ (μ y) := by
     intro σ hσ y
     obtain ⟨v, rfl⟩ := F.β_surj y
@@ -176,11 +159,11 @@ theorem exists_sylow_pi [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) :
       exact ⟨σ, by simp [f, hσ]⟩
   have hsylTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow (le_sup_right : T ≤ L ⊔ T)) le_sup_left
       (sup_le Subgroup.le_normalizer hyp.normalizes)
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hsylTL hLV
+  have hS := AutOn.isSylowTwoOf_autOn hsylTL hLV
   have hS64 : Nat.card ↥(autOn (T ⊓ L) V) = 2 ^ 6 :=
-    card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_A8]; norm_num) (by decide)
+    card_of_isSylowTwoOf hS (m := 315) (by rw [hcardA, card_alt8]; norm_num) (by decide)
   let P₀ : Subgroup ↥(alternatingGroup (Fin 8)) := (autOn (T ⊓ L) V).comap f
   have hP₀ : Nat.card P₀ = 64 := by
     have h1 : P₀.map f = autOn (T ⊓ L) V := by
@@ -197,7 +180,7 @@ theorem exists_sylow_pi [Finite G] (F : Frame126 T L V) (hH : Hyp126 G T L V) :
     norm_num
   · rw [← Nat.card_congr (Subgroup.equivMapOfInjective P₀ _ Subtype.val_injective).toEquiv, hP₀]
   · rintro _ ⟨σ, hσ, rfl⟩
-    obtain ⟨t, ht, htTL, hta⟩ := mem_autOn_iff_exists.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
+    obtain ⟨t, ht, htTL, hta⟩ := FLc.mem_autOn_iff.mp (show f σ ∈ autOn (T ⊓ L) V from hσ)
     exact ⟨σ.2, t, htTL.1, ht, hta⟩
 
 @[expose] def e4567 : Fin 8 → ZMod 2 := ![0, 0, 0, 0, 1, 1, 1, 1]
@@ -368,8 +351,8 @@ theorem not_two_central [Finite G] (h1262 : Theorem12_6_2) (h1222 : Stmt12_2_2)
   have hTM : T ≤ Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V : Set G) :=
     le_inf hyp.normalizes hTV
   obtain ⟨h, hhM, hh⟩ := A4.exists_conj_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTM)
-    (isSylowTwoOf_of_quasithinIsSylowTwo hS hSM)
+    (isSylowTwoOf_of_isSylowTwo hyp.sylow hTM)
+    (isSylowTwoOf_of_isSylowTwo hS hSM)
   have hwV : h⁻¹ * v * h ∈ V := by
     have := conj_mem (Subgroup.inv_mem _ hhM.2) ⟨v, hvV⟩
     simpa using this

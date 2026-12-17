@@ -4,6 +4,7 @@ public import Certificates.Data.TwinE4Sp62S
 import Certificates.Kernel.PermCent.K416001
 public import Certificates.Data.Kernel.PermCent.CV
 import CFSG.Certificates.Kernel.PermCent.CVSound
+import CFSG.Shared.Certificates.Kernel.PermCent.CVSound
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.EvenSmallLie.Sp6 CFSG.Sporadic.Schreier CFSG.GH74.KGroups CFSG.Certifi
 namespace Certificates
 
 open CertificateChecks
-
-private theorem enum_ev416001 (Q : RawSchreierDatum 36) : enumeration Q = (elemsC Q).map ev :=
-  (elemsT_eq Q).symm.trans (elemsT_eq_elemsC Q)
 
 private theorem sqRoots_ev416001 (c : CV 36) (L : List (CV 36)) :
     sqRoots (ev c) (L.map ev) = (sqRootsC c L).map ev := by
@@ -34,8 +32,8 @@ private theorem sqCheck_ev416001 (c : CV 36) (L : List (CV 36)) :
     one_eq_ev, decide_ev_eq]
 
 theorem certificate416001 : CFSG.ClassicalInvolution.Q3.TL4.Z2W.Sp62S.sPropCheck () = true := by
-  rw [sPropCheck.eq_1, tab_eq, tab_eq, tab_eq, tab_eq, enum_ev416001, enum_ev416001,
-    enum_ev416001, enum_ev416001, eq_ev_cOf sp6Rep1, eq_ev_cOf sp6Rep2, eq_ev_cOf sp6Rep3,
+  rw [sPropCheck.eq_1, tab_eq, tab_eq, tab_eq, tab_eq, Sp6B.enum_ev, Sp6B.enum_ev,
+    Sp6B.enum_ev, Sp6B.enum_ev, eq_ev_cOf sp6Rep1, eq_ev_cOf sp6Rep2, eq_ev_cOf sp6Rep3,
     eq_ev_cOf sp6Rep4, sqCheck_ev416001, sqCheck_ev416001, sqCheck_ev416001, sqCheck_ev416001]
   have h1 := KernelPermCent.k416001_1
   have h2 := KernelPermCent.k416001_2

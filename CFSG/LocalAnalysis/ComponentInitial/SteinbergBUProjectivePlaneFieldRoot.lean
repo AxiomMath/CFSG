@@ -61,7 +61,7 @@ theorem eq_smul_of_conjAut_eq (hn : 3 ≤ n) {A X' : GL (Fin n) K}
     (h : conjAut n K X' = conjAut n K A) :
     ∃ a : Kˣ, (X' : Matrix (Fin n) (Fin n) K) = (a : K) • (A : Matrix (Fin n) (Fin n) K) := by
   have h1 : conjAut n K (A⁻¹ * X') = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
-  obtain ⟨a, ha⟩ := (conjAut_eq_one_iff hn _).1 h1
+  obtain ⟨a, ha⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hn _).1 h1
   refine ⟨a, ?_⟩
   rw [← val_mul_scalar, ← ha, mul_inv_cancel_left]
 

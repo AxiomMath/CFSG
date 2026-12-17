@@ -34,37 +34,6 @@ open CFSG
 
 section
 
-set_option maxHeartbeats 800000 in
-private theorem CFSG.elementaryAbelian_card_ge_pow_generatorRank
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsElementaryAbelian p G] :
-    p ^ generatorRank G ≤ Nat.card G := by
-  let : CommGroup G := IsMulCommutative.instCommGroup
-  have hcard : Nat.card G = p ^ Module.finrank (ZMod p) (Additive G) := by
-    calc
-      Nat.card G = Nat.card (Additive G) := (Nat.card_congr Additive.toMul).symm
-      _ = Nat.card (ZMod p) ^ Module.finrank (ZMod p) (Additive G) :=
-        Module.natCard_eq_pow_finrank (K := ZMod p) (V := Additive G)
-      _ = p ^ Module.finrank (ZMod p) (Additive G) := by simp [ZMod.card]
-  have hgr_le_finrank : generatorRank G ≤ Module.finrank (ZMod p) (Additive G) :=
-    generatorRank_le_finrank_of_elementaryAbelian (p := p) G
-  rw [hcard]
-  exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hgr_le_finrank
-
-public theorem CFSG.generatorRank_at_least_three_of_elementaryAbelian_card_p3
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hA : Nat.card A = p ^ 3) :
-    3 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  rw [hA] at hcard_dvd
-  have hle_rank : 3 ≤ Group.rank A := by
-    exact (Nat.pow_dvd_pow_iff_le_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).mp hcard_dvd
-  simpa [generatorRank_eq_group_rank] using hle_rank
-
 
 private theorem CFSG.generatorRank_at_least_of_elementaryAbelian_subgroup_card_p3
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
@@ -82,7 +51,7 @@ private theorem CFSG.generatorRank_at_least_of_elementaryAbelian_subgroup_card_p
     let : IsCyclic G := hcyc
     have : IsCyclic B := isCyclic_of_injective B.subtype B.subtype_injective
     have hB_rank : 3 ≤ generatorRank B :=
-      generatorRank_at_least_three_of_elementaryAbelian_card_p3 (p := p) (A := B) hBcard
+      CFSG.generatorRank_at_least_three_of_elementaryAbelian_card_p3_for_415 (p := p) (A := B) hBcard
     have hB_le_one : generatorRank B ≤ 1 := by
       exact generatorRank_le_one_of_isCyclic (G := B) (by infer_instance)
     exact (by decide : ¬ 3 ≤ (1 : ℕ)) (hB_rank.trans hB_le_one)
@@ -111,7 +80,7 @@ private theorem CFSG.scnSubgroup_contains_of_normal_elementaryAbelian_card_p3
     exact le_antisymm hAself_le ((Subgroup.le_centralizer_iff_isMulCommutative (K := A)).2 hAcomm)
   let Bsub : Subgroup A := B.subgroupOf A
   have hBsub_card : Nat.card Bsub = p ^ 3 := by
-    exact (natCard_subgroupOf_eq B A hBA).trans hBcard
+    exact (CFSG.rankThree_card_subgroupOf_eq B A hBA).trans hBcard
   have hBsub_elem : IsElementaryAbelian p Bsub := by
     refine { exponent_dvd_p := ?_ }
     exact Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
@@ -427,116 +396,6 @@ public theorem CFSG.scnSubgroup_generatorRank_at_least_three
     rw [hBtop, htop_rank]
   exact hB_rank ▸ hBgen
 
-public theorem CFSG.omega1_isElementaryAbelian_of_commutative
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [IsMulCommutative G] :
-    IsElementaryAbelian p (omega₁ (G := G) (p := p)) := by
-  let : CommGroup G := IsMulCommutative.instCommGroup
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  exact
-    Subgroup.closure_induction (k := {y : G | y ^ (p ^ 1) = 1})
-      (p := fun z _hz => z ^ p = 1) (x := x) (by
-        intro y hy
-        simpa [pow_one] using hy) (by simp) (by
-        intro y z _ _ hy hz
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by
-            simpa using mul_pow y z p
-          _ = 1 := by simp [hy, hz]) (by
-        intro y _ hy
-        simp [hy]) x.property
-
-private theorem CFSG.omega1_card_eq_card_quotient_frattini_of_commutative
-    {p : ℕ} [Fact p.Prime]
-    (G : Type*) [Group G] [Finite G] [IsMulCommutative G] [Fact (IsPGroup p G)] :
-    Nat.card (omega₁ (G := G) (p := p)) = Nat.card (G ⧸ frattini G) := by
-  classical
-  let : CommGroup G := IsMulCommutative.instCommGroup
-  let φ : G →* G := powMonoidHom p
-  have hφker : φ.ker = omega₁ (G := G) (p := p) := by
-    ext x
-    constructor
-    · intro hx
-      change x ∈ Subgroup.closure {y : G | y ^ (p ^ 1) = 1}
-      refine Subgroup.subset_closure ?_
-      simpa [φ, pow_one] using hx
-    · intro hx
-      refine
-        Subgroup.closure_induction (k := {y : G | y ^ (p ^ 1) = 1})
-          (p := fun z _hz => z ∈ φ.ker) (x := x) (by
-            intro y hy
-            simpa [φ, pow_one] using hy) (by simp [φ]) (by
-            intro y z _ _ hy hz
-            have hy' : y ^ p = 1 := by simpa [φ] using hy
-            have hz' : z ^ p = 1 := by simpa [φ] using hz
-            simp [φ, mul_pow, hy', hz']) (by
-            intro y _ hy
-            exact φ.ker.inv_mem hy) hx
-  have hφrange : φ.range = frattini G := by
-    have hcomm_top :
-        (⊤ : Subgroup G) ≤ Subgroup.centralizer (((⊤ : Subgroup G) : Set G)) := by
-      intro x _hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro y _hy
-      exact mul_comm y x
-    have hcomm_bot : _root_.commutator G = ⊥ := by
-      have htop_comm_bot : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊥ :=
-        (Subgroup.commutator_eq_bot_iff_le_centralizer).2 hcomm_top
-      simpa [_root_.commutator_def] using htop_comm_bot
-    have hderived_bot : derivedSubgroup G = ⊥ := by
-      change Subgroup.derivedSeries G 1 = ⊥
-      rw [Subgroup.derivedSeries_one]
-      exact hcomm_bot
-    have hrange :
-        Set.range (fun x : G => x ^ p) = ((φ.range : Subgroup G) : Set G) := by
-      ext y
-      constructor
-      · rintro ⟨x, rfl⟩
-        exact ⟨x, by simp [φ]⟩
-      · rintro ⟨x, hx⟩
-        exact ⟨x, by simpa [φ] using hx⟩
-    have hfrattini : frattini G = φ.range := by
-      calc
-        frattini G =
-            Subgroup.closure ((derivedSubgroup G : Set G) ∪ Set.range (fun x : G => x ^ p)) := by
-              simpa using (lemma_1_7_d (R := G) (p := p))
-        _ = Subgroup.closure (Set.range (fun x : G => x ^ p)) := by
-              rw [hderived_bot]
-              simp
-        _ = Subgroup.closure ((φ.range : Subgroup G) : Set G) := by rw [hrange]
-        _ = φ.range := by simpa using (Subgroup.closure_eq (K := φ.range))
-    exact hfrattini.symm
-  have hcard_range :
-      Nat.card (G ⧸ φ.ker) = Nat.card φ.range := by
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv
-  have hmul_ker :
-      Nat.card G = Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) := by
-    calc
-      Nat.card G = Nat.card (G ⧸ φ.ker) * Nat.card φ.ker :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup (s := φ.ker)
-      _ = Nat.card φ.range * Nat.card φ.ker := by rw [hcard_range]
-      _ = Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) := by
-        rw [hφrange, hφker]
-  have hmul_frattini :
-      Nat.card G = Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-    calc
-      Nat.card G = Nat.card (G ⧸ frattini G) * Nat.card (frattini G) :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup (s := frattini G)
-      _ = Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-        rw [Nat.mul_comm]
-  have hΦpos : 0 < Nat.card (frattini G) := by
-    exact Nat.card_pos (α := frattini G)
-  have hmul_eq :
-      Nat.card (frattini G) * Nat.card (omega₁ (G := G) (p := p)) =
-        Nat.card (frattini G) * Nat.card (G ⧸ frattini G) := by
-    exact hmul_ker.symm.trans hmul_frattini
-  exact Nat.eq_of_mul_eq_mul_left hΦpos hmul_eq
-
 public theorem CFSG.isElementaryAbelian_of_le
     {p : ℕ} [Fact p.Prime]
     {G : Type*} [Group G] {H K : Subgroup G}
@@ -628,78 +487,6 @@ private theorem CFSG.isElementaryAbelian_sup_of_le_centralizer
     _ = e ^ p * c ^ p := by simpa using hec.mul_pow p
     _ = 1 := by simp [hepow', hcpow']
 
-public theorem CFSG.isElementaryAbelian_sup_of_le_centralizer'
-    {p : ℕ} [Fact p.Prime]
-    {G : Type*} [Group G]
-    {E C : Subgroup G}
-    [IsElementaryAbelian p E] [IsElementaryAbelian p C]
-    (hCE : C ≤ Subgroup.centralizer (E : Set G)) :
-    IsElementaryAbelian p ↥(E ⊔ C) := by
-  classical
-  let s : Set G := (E : Set G) ∪ (C : Set G)
-  have hcomm_s : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x := by
-    intro x hx y hy
-    rcases hx with hxE | hxC
-    · rcases hy with hyE | hyC
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := E)).comm ⟨x, hxE⟩ ⟨y, hyE⟩)
-      · exact (Subgroup.mem_centralizer_iff.mp (hCE hyC)) x hxE
-    · rcases hy with hyE | hyC
-      · exact ((Subgroup.mem_centralizer_iff.mp (hCE hxC)) y hyE).symm
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := C)).comm ⟨x, hxC⟩ ⟨y, hyC⟩)
-  have hsup : E ⊔ C = Subgroup.closure s := by
-    simpa [s] using (Subgroup.sup_eq_closure E C)
-  let : IsMulCommutative ↥(Subgroup.closure s) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hcomm_s x hx y hy
-  refine
-    { toIsMulCommutative := by
-        rw [hsup]
-        infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  have hxcl : (x : G) ∈ Subgroup.closure s := by
-    simpa [hsup] using x.property
-  exact
-    Subgroup.closure_induction (k := s)
-      (p := fun z hz => z ^ p = 1) (x := (x : G)) (by
-        intro y hy
-        rcases hy with hyE | hyC
-        · have hypow : (⟨y, hyE⟩ : E) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p E) ⟨y, hyE⟩
-          simpa using congrArg Subtype.val hypow
-        · have hypow : (⟨y, hyC⟩ : C) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p C) ⟨y, hyC⟩
-          simpa using congrArg Subtype.val hypow) (by simp) (by
-        intro y z hy hz hypow hzpow
-        have hyz_comm : Commute y z := by
-          show y * z = z * y
-          exact setLike_mul_comm (s := Subgroup.closure s) hy hz
-        · calc
-            (y * z) ^ p = y ^ p * z ^ p := by simpa using hyz_comm.mul_pow p
-            _ = 1 := by simp [hypow, hzpow]
-        ) (by
-        intro y hy hypow
-        simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
-
-public theorem CFSG.isElementaryAbelian_zpowers_of_pow_eq_one
-    {p : ℕ} [Fact p.Prime]
-    {G : Type*} [Group G] {x : G} (hxpow : x ^ p = 1) :
-    IsElementaryAbelian p (Subgroup.zpowers x) := by
-  refine
-    { toIsMulCommutative := by infer_instance
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro y
-  apply Subtype.ext
-  have hy_dvd : orderOf ((y : Subgroup.zpowers x) : G) ∣ p := by
-    exact (orderOf_dvd_of_mem_zpowers y.2).trans (orderOf_dvd_of_pow_eq_one hxpow)
-  simpa using (orderOf_dvd_iff_pow_eq_one.mp hy_dvd)
-
 
 private theorem CFSG.exists_normal_elementaryAbelian_card_p3_of_scn_three_checked
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
@@ -721,7 +508,7 @@ private theorem CFSG.exists_normal_elementaryAbelian_card_p3_of_scn_three_checke
     simpa [Ω] using (Subgroup.map_subtype_le Ωsub)
   have hΩsub_elem : IsElementaryAbelian p Ωsub := by
     let : IsMulCommutative A := hAcomm
-    simpa [Ωsub] using omega1_isElementaryAbelian_of_commutative (p := p) A
+    simpa [Ωsub] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := p) A
   let : IsElementaryAbelian p Ωsub := hΩsub_elem
   have hΩelem : IsElementaryAbelian p Ω := by
     refine
@@ -748,7 +535,7 @@ private theorem CFSG.exists_normal_elementaryAbelian_card_p3_of_scn_three_checke
   have hΩsub_card :
       Nat.card Ωsub = Nat.card (A ⧸ frattini A) := by
     let : IsMulCommutative A := hAcomm
-    simpa [Ωsub] using omega1_card_eq_card_quotient_frattini_of_commutative (p := p) A
+    simpa [Ωsub] using CFSG.omega₁_card_eq_card_quotient_frattini_of_commutative_local (p := p) A
   have hquot_rank : 3 ≤ generatorRank (A ⧸ frattini A) := by
     exact hArank.trans (generatorRank_le_generatorRank_quotient_frattini (p := p) A)
   have hpow_le_quot : p ^ 3 ≤ Nat.card (A ⧸ frattini A) := by
@@ -758,7 +545,7 @@ private theorem CFSG.exists_normal_elementaryAbelian_card_p3_of_scn_three_checke
       p ^ 3 ≤ p ^ generatorRank (A ⧸ frattini A) := by
         exact Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hquot_rank
       _ ≤ Nat.card (A ⧸ frattini A) := by
-        exact elementaryAbelian_card_ge_pow_generatorRank (p := p) (G := A ⧸ frattini A)
+        exact CFSG.elementaryAbelian_card_ge_pow_generatorRank_local (p := p) (G := A ⧸ frattini A)
   have hpow_le_Ωsub : p ^ 3 ≤ Nat.card Ωsub := by
     rw [hΩsub_card]
     exact hpow_le_quot
@@ -878,7 +665,7 @@ public theorem CFSG.exists_normal_elementaryAbelian_card_p3_containing_rank_two_
   have hCsub_card :
       Nat.card Csub = Nat.card C := by
     exact
-      (natCard_subgroupOf_eq C B₀ hC_le_B₀)
+      (CFSG.rankThree_card_subgroupOf_eq C B₀ hC_le_B₀)
   have hCcard_ge : p ^ 2 ≤ Nat.card C := by
     rw [← hCsub_card]
     exact hCsub_card_ge

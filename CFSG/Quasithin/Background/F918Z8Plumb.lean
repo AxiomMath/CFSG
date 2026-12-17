@@ -17,18 +17,10 @@ section Basic
 
 variable {W : Type} [CommGroup W]
 
-theorem d321p_normalizer_le_stabSub_commV (L : Subgroup (MulAut W)) :
-    Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L) :=
-  d321a_le_stabSub_of_inv fun _ hx _ hw => d321a_commV_stable hx hw
-
 theorem d321p_normalizer_le_stabSub_fixV (P : Subgroup (MulAut W)) :
     Subgroup.normalizer (P : Set (MulAut W)) ≤ stabSub (fixV P) := fun _ hg =>
   mem_stabSub_fixV (fun p hp => (Subgroup.mem_normalizer_iff.mp hg p).mp hp)
     (fun p hp => (Subgroup.mem_normalizer_iff''.mp hg p).mp hp)
-
-theorem d321p_le_stabSub_inf {X : Subgroup (MulAut W)} {A B : Subgroup W} (hA : X ≤ stabSub A)
-    (hB : X ≤ stabSub B) : X ≤ stabSub (A ⊓ B) := fun g hg u => by
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA hg u, hB hg u]
 
 theorem d321p_le_fixV_of_comm_le {L : Subgroup (MulAut W)} (hL : Group.IsPerfect ↥L)
     {X Y : Subgroup W} (hY : Y ≤ fixV L) (h : ∀ l ∈ L, ∀ x ∈ X, l x * x⁻¹ ∈ Y) :
@@ -63,7 +55,7 @@ variable {G : Type*} [CommGroup G]
 theorem d321p_quotHom_stab_map {N X : Subgroup G} (g : stabSub N)
     (hgX : (g : MulAut G) ∈ stabSub X) :
     quotHom N g ∈ stabSub (X.map (QuotientGroup.mk' N)) := by
-  rw [mem_stabSub_iff_map_eq] at hgX ⊢
+  rw [StabLat.mem_stabSub_iff_map] at hgX ⊢
   have hcomp : (quotHom N g).toMonoidHom.comp (QuotientGroup.mk' N) =
       (QuotientGroup.mk' N).comp (g : MulAut G).toMonoidHom := by
     ext v
@@ -93,7 +85,7 @@ theorem d321p_ML_stab_U (M L : Subgroup (MulAut W)) :
 
 theorem d321p_ML_stab_Z (hstd : D3Std M Mp T L V) :
     M ⊓ Subgroup.normalizer (L : Set (MulAut W)) ≤ stabSub (commV L ⊓ fixV Mp) :=
-  d321p_le_stabSub_inf (d321p_ML_stab_U M L)
+  d321d_stabSub_inf (d321p_ML_stab_U M L)
     ((inf_le_left.trans hstd.hyp.Mp_normal).trans (d321p_normalizer_le_stabSub_fixV Mp))
 
 theorem d321p_L_stab_U (hstd : D3Std M Mp T L V) : L ≤ stabSub (commV L) :=
@@ -119,18 +111,6 @@ theorem d321p_VS (hL38 : D3L38) (hstd : D3Std M Mp T L V) (htT : t ∈ T)
       (commV L)) (V.subgroupOf (commV L)) :=
   (orbSup_eq_of_stab fun _ hφ => autSub_le_stabSub_subgroupOf
     (d321_stab_V hL38 hstd htT htL hMp hVT) hφ).symm
-
-theorem d321p_V_ne_bot (hstd : D3Std M Mp T L V) : V ≠ ⊥ := by
-  intro h
-  have h1 := hstd.hyp.irr.2.2.2.1
-  rw [h] at h1
-  exact not_lt_bot h1
-
-theorem d321p_V_le_commV (hstd : D3Std M Mp T L V) (hMp : Mp = L ⊔ conjAutSub t L)
-    (htriv : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v) : V ≤ commV L :=
-  calc V = commSub V L := (d321_comm_eq hstd hMp htriv).symm
-    _ ≤ commSub ⊤ L := commSub_mono le_top le_rfl
-    _ = commV L := (commV_eq_commSub L).symm
 
 theorem d321_faithful_tilde (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))
@@ -161,7 +141,7 @@ theorem d321_faithful_tilde (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     have h3 : commV L = ⊥ := by
       rw [commV_eq_commSub]
       exact commSub_eq_bot_iff.2 h2
-    exact d321p_V_ne_bot hstd (le_bot_iff.1 (h3 ▸ d321p_V_le_commV hstd hMp htriv))
+    exact d321p_V_ne_bot hstd (le_bot_iff.1 (h3 ▸ d321h_le_commV hstd hMp htriv))
 
 theorem d321_stab_tilde (hL38 : D3L38) (hstd : D3Std M Mp T L V)
     (htT : t ∈ T) (htL : t ∉ Subgroup.normalizer (L : Set (MulAut W)))

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.F106.ThreeRankGen
 public import CFSG.RankThree.PartOne.F106.U6Mono
 public import CFSG.Timmesfeld.Orders.Classical
 public import Certificates.Certificate271061
+import CFSG.Mathlib.Data.Fin.Basic
 
 set_option linter.unusedSectionVars false
 

@@ -20,7 +20,7 @@ theorem l3TwoPowProperFixedCatalog_of_inputs
   have : IsSimpleGroup S := hs
   have h : CatLeaf.ProperFixedComponent σ P := ⟨hσ, hPF, hP, hPne⟩
   have hR : ∀ (X Y : Type) [Group X] [Group Y], (X ≃* Y) → LieModel X .PSL 3 2 n →
-      LieModel Y .PSL 3 2 n := fun _ _ _ _ e hX => LieType.CurtisTits.lieModel_of_mulEquiv e hX
+      LieModel Y .PSL 3 2 n := fun _ _ _ _ e hX => LieModel.of_mulEquiv e hX
   have hsmall : ∀ M : ℕ, 0 < M → ¬ 2 ^ 12 ∣ M → ∀ (X : Type) [Group X] [Finite X],
       LieModel X .PSL 3 2 n → ¬ Nat.card X ∣ M := fun M _ h12 X _ _ hX hd =>
     h12 (((Nat.pow_dvd_pow 2 (by omega : 12 ≤ 3 * n)).trans

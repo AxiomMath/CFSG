@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspPSLLin
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLCaseA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -49,7 +54,7 @@ theorem resGL_eq_one_iff (hW : IsInv ρ W) (γ : Γ) :
     rw [h] at this
     exact this.symm
   · intro h
-    refine tv_ext fun w => Subtype.ext ?_
+    refine i285_ext fun w => Subtype.ext ?_
     rw [resGL_apply]
     exact h w w.2
 
@@ -72,11 +77,11 @@ theorem isF2Transvection_resGL (hW : IsInv ρ W) {γ : Γ} {c : V} (hc : c ∈ W
       · left
         apply Subtype.ext
         change (w : V) + ρ γ w = 0
-        rw [sub_eq_zero.mp h, zmod2_add_self]
+        rw [sub_eq_zero.mp h, f2_add_self]
       · right
         apply Subtype.ext
         change (w : V) + ρ γ w = c
-        rw [← h, sub_eq_add_neg, zmod2_neg, add_comm]
+        rw [← h, sub_eq_add_neg, neg_eq_self', add_comm]
     · rw [span_le, Set.singleton_subset_iff]
       have h := hcomm w₀ hw₀
       rw [mem_span_singleton_iff] at h
@@ -84,7 +89,7 @@ theorem isF2Transvection_resGL (hW : IsInv ρ W) {γ : Γ} {c : V} (hc : c ∈ W
       · exact absurd (sub_eq_zero.mp h) hne₀
       · refine ⟨⟨w₀, hw₀⟩, Subtype.ext ?_⟩
         change w₀ + ρ γ w₀ = c
-        rw [← h, sub_eq_add_neg, zmod2_neg, add_comm]
+        rw [← h, sub_eq_add_neg, neg_eq_self', add_comm]
   rw [hspan, finrank_span_singleton]
   intro h
   exact hc0 (congrArg Subtype.val h)
@@ -159,10 +164,10 @@ theorem range_eq_top_of_dihedral [FiniteDimensional (ZMod 2) V] (hW : IsInv ρ W
   have hirr' := isIrreducibleOn_range hW hirr
   have hφa : InG (resGL ρ W hW).range φ a := ⟨ha, hγ ▸ ⟨γ, rfl⟩⟩
   have hψb : InG (resGL ρ W hW).range ψ b := ⟨hb, hδ ▸ ⟨δ, rfl⟩⟩
-  rcases zmod2_eq_zero_or_one (φ b) with h0 | h1
-  · have h1 : ψ a = 1 := zmod2_eq_one_of_ne_zero (fun h => hd (h0.trans h.symm))
+  rcases zmod2_cases (φ b) with h0 | h1
+  · have h1 : ψ a = 1 := zmod_two_eq_one (fun h => hd (h0.trans h.symm))
     exact eq_top_of_dihedral hgen hirr' hb0 hφ hψb hφa h1 h0
-  · have h0 : ψ a = 0 := (zmod2_eq_zero_or_one _).resolve_right (fun h => hd (h1.trans h.symm))
+  · have h0 : ψ a = 0 := (zmod2_cases _).resolve_right (fun h => hd (h1.trans h.symm))
     exact eq_top_of_dihedral hgen hirr' ha0 hψ hφa hψb h1 h0
 
 end CFSG.LargeExtraspecial.S12InspPSL

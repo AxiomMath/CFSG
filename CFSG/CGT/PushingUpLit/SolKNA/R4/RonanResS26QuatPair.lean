@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -8,30 +9,20 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.RonanRes
 
 open QuaternionGroup
 
-theorem quatPair_a_pow {n : ℕ} (i : ZMod (2 * n)) (k : ℕ) :
-    (a i : QuaternionGroup n) ^ k = a ((k : ZMod (2 * n)) * i) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
-
 theorem quatPair_a_pow_n {n : ℕ} [NeZero n] (i : ZMod (2 * n))
     (ho : orderOf (a i : QuaternionGroup n) = 2 * n) :
     (a i : QuaternionGroup n) ^ n = a (n : ZMod (2 * n)) := by
   have : NeZero (2 * n) := ⟨by have := NeZero.ne n; omega⟩
   have hi : (n : ZMod (2 * n)) * i = ((n * i.val : ℕ) : ZMod (2 * n)) := by
     rw [Nat.cast_mul, ZMod.natCast_zmod_val]
-  rw [quatPair_a_pow, hi]
+  rw [a_pow_nat, hi]
   rcases Nat.even_or_odd i.val with ⟨j, hj⟩ | ⟨j, hj⟩
   ·
     exfalso
     have h0 : ((n * i.val : ℕ) : ZMod (2 * n)) = 0 := by
       rw [hj, show n * (j + j) = j * (2 * n) by ring, Nat.cast_mul, ZMod.natCast_self, mul_zero]
     have hpow : (a i : QuaternionGroup n) ^ n = 1 := by
-      rw [quatPair_a_pow, hi, h0, a_zero]
+      rw [a_pow_nat, hi, h0, a_zero]
     have hdvd : orderOf (a i : QuaternionGroup n) ∣ n := orderOf_dvd_of_pow_eq_one hpow
     rw [ho] at hdvd
     have hpos : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)

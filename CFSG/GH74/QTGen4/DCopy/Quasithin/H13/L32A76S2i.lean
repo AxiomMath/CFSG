@@ -10,6 +10,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2g
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A76S2h
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -74,7 +77,7 @@ theorem K_le_centralizer_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClo
       rw [← hj]
       have hw : C.piU_F4 z ∈ cw e₁ := D.cw_le hz
       have h1 : ∀ n : ℕ, (e₂ ^ n) (C.piU_F4 z) = C.piU_F4 z := fun n =>
-        pow_apply_eq_self (D.lines.fix₁ _ hw) n
+        pow_apply_of_fix (D.lines.fix₁ _ hw) n
       rcases Int.eq_nat_or_neg j with ⟨n, rfl | rfl⟩
       · rw [zpow_natCast, h1]
       · rw [zpow_neg, zpow_natCast]
@@ -216,7 +219,7 @@ theorem comm_mem_V₁_of_comm_F4 [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (co
     rw [eq_bot_iff]
     intro w hw
     rw [Subgroup.mem_bot]
-    exact hℓfix w (mem_fixV_zpowers_iff.mp hw.2)
+    exact hℓfix w (mem_fixV_zpowers_iff_apply.mp hw.2)
   have htrivb := trivial_of_comm hV hx2 hxℓ hℓ3 hcwb hℓcw hℓfix' (rk_cond_three D.rk_cw)
 
   intro a ha

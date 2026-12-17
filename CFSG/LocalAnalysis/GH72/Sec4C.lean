@@ -4,6 +4,12 @@ public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
 public import CFSG.CGT.Foote81L6.Basic
 public import CFSG.LocalAnalysis.GH72.Vocabulary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -107,33 +113,22 @@ theorem map_cj_inf (g : G) (K L : Subgroup G) :
 theorem card_map_cj (g : G) (K : Subgroup G) : Nat.card (K.map (cj g)) = Nat.card K :=
   card_map_of_injective (cj_injective g)
 
-theorem O_le (H : Subgroup G) : O H ≤ H := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem card_O (H : Subgroup G) : Nat.card (O H) = Nat.card (CFSG.oddCore H) :=
   card_map_of_injective H.subtype_injective
-
-theorem odd_card_O [Finite G] (H : Subgroup G) : Odd (Nat.card (O H)) := by
-  rw [card_O]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
-
-theorem le_normalizer_O (H : Subgroup G) : H ≤ normalizer (O H : Set G) :=
-  CFSG.ABGLocalTools.le_normalizer_map_subtype H (CFSG.oddCore H)
 
 theorem le_O_of_le_normalizer {H K : Subgroup G} (hKH : K ≤ H)
     (hHK : H ≤ normalizer (K : Set G)) (hK : Odd (Nat.card K)) : K ≤ O H := by
   have hn : (K.subgroupOf H).Normal := normal_subgroupOf_of_le_normalizer hHK
   have hc : Odd (Nat.card (K.subgroupOf H)) := by
     rwa [Nat.card_congr (subgroupOfEquivOfLe hKH).toEquiv]
-  have h := CFSG.ABGLocalTools.le_oddCore_of_normal hn hc
+  have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hn hc
   calc K = (K.subgroupOf H).map H.subtype := (map_subgroupOf_eq_of_le hKH).symm
     _ ≤ O H := map_mono h
 
 theorem map_cj_O_le [Finite G] (g : G) (H : Subgroup G) :
     (O H).map (cj g) ≤ O (H.map (cj g)) :=
-  le_O_of_le_normalizer (map_mono (O_le H)) (map_cj_le_normalizer (le_normalizer_O H))
-    (by rw [card_map_cj]; exact odd_card_O H)
+  le_O_of_le_normalizer (map_mono (G4b.O_le_self H)) (map_cj_le_normalizer (le_normalizer_O H))
+    (by rw [card_map_cj]; exact card_O_odd H)
 
 theorem map_cj_O [Finite G] (g : G) (H : Subgroup G) :
     (O H).map (cj g) = O (H.map (cj g)) := by
@@ -145,7 +140,7 @@ theorem map_cj_O [Finite G] (g : G) (H : Subgroup G) :
 
 theorem O_le_O [Finite G] {H K : Subgroup G} (hKH : K ≤ H) (hHK : H ≤ normalizer (K : Set G)) :
     O K ≤ O H := by
-  refine le_O_of_le_normalizer ((O_le K).trans hKH) ?_ (odd_card_O K)
+  refine le_O_of_le_normalizer ((G4b.O_le_self K).trans hKH) ?_ (card_O_odd K)
   intro h hh
   refine mem_normalizer_of_map_cj_eq ?_
   rw [map_cj_O, map_cj_eq_of_mem_normalizer (hHK hh)]
@@ -157,31 +152,6 @@ theorem conj_mem_O {H : Subgroup G} {h x : G} (hh : h ∈ H) (hx : x ∈ O H) :
 theorem odd_card_of_le [Finite G] {K L : Subgroup G} (hKL : K ≤ L) (hL : Odd (Nat.card L)) :
     Odd (Nat.card K) :=
   hL.of_dvd_nat (card_dvd_of_le hKL)
-
-theorem odd_orderOf_of_mem [Finite G] {K : Subgroup G} (hK : Odd (Nat.card K)) {x : G}
-    (hx : x ∈ K) : Odd (orderOf x) := by
-  have h : orderOf (⟨x, hx⟩ : K) ∣ Nat.card K := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h
-  exact hK.of_dvd_nat h
-
-theorem inf_eq_bot_of_odd_of_isPGroup [Finite G] {K P : Subgroup G} (hK : Odd (Nat.card K))
-    (hP : IsPGroup 2 P) : K ⊓ P = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← card_eq_one]
-  have h₁ : Nat.card (K ⊓ P : Subgroup G) ∣ Nat.card K := card_dvd_of_le inf_le_left
-  have h₂ : IsPGroup 2 (K ⊓ P : Subgroup G) := hP.to_le inf_le_right
-  obtain ⟨n, hn⟩ := h₂.exists_card_eq
-  rw [hn] at h₁ ⊢
-  rcases n with _ | n
-  · rfl
-  · exact absurd (hK.of_dvd_nat (dvd_trans (dvd_pow_self 2 (Nat.succ_ne_zero n)) h₁))
-      (by decide)
-
-theorem card_dvd_of_surjective {H K : Type*} [Group H] [Group K] [Finite H] (f : H →* K)
-    (hf : Function.Surjective f) : Nat.card K ∣ Nat.card H := by
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv] at h
-  exact ⟨_, h⟩
 
 theorem odd_card_sup [Finite G] {K N : Subgroup G} (hN : Odd (Nat.card N))
     (hK : Odd (Nat.card K)) (hKN : K ≤ normalizer (N : Set G)) :
@@ -195,7 +165,7 @@ theorem odd_card_sup [Finite G] {K N : Subgroup G} (hN : Odd (Nat.card N))
   have hsurj : Function.Surjective f := by
     intro q
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk'_surjective (N.subgroupOf L) q
-    obtain ⟨n, hn, k, hk, rfl⟩ := (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer hKN).mp hl
+    obtain ⟨n, hn, k, hk, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hKN).mp hl
     refine ⟨⟨k, hk⟩, ?_⟩
     simp only [f, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
     rw [QuotientGroup.eq, mem_subgroupOf]
@@ -218,14 +188,14 @@ theorem mem_O2_of_odd [Finite G] {H : Subgroup G} {x : G} (hx : x ∈ H) (hodd :
     (Nat.coprime_two_left.mpr hodd)
 
 theorem le_O2_of_odd [Finite G] {H K : Subgroup G} (hKH : K ≤ H) (hK : Odd (Nat.card K)) :
-    K ≤ O2 H := fun _ hx => mem_O2_of_odd (hKH hx) (odd_orderOf_of_mem hK hx)
+    K ≤ O2 H := fun _ hx => mem_O2_of_odd (hKH hx) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hK hx)
 
-theorem O_le_O2 [Finite G] (H : Subgroup G) : O H ≤ O2 H := le_O2_of_odd (O_le H) (odd_card_O H)
+theorem O_le_O2 [Finite G] (H : Subgroup G) : O H ≤ O2 H := le_O2_of_odd (G4b.O_le_self H) (card_O_odd H)
 
 theorem le_normalizer_O2 [Finite G] (H : Subgroup G) : H ≤ normalizer (O2 H : Set G) := by
   have : ((O2 H).subgroupOf H).Normal :=
     CFSG.GorensteinWalter.pResidualOf_subgroupOf_normal H 2
-  have h := CFSG.ABGLocalTools.le_normalizer_map_subtype H ((O2 H).subgroupOf H)
+  have h := le_normalizer_map_subtype' H ((O2 H).subgroupOf H)
   rwa [map_subgroupOf_eq_of_le (O2_le H)] at h
 
 theorem O2_le_of_relIndex [Finite G] {H N : Subgroup G} (hNH : N ≤ H)
@@ -239,10 +209,6 @@ theorem exists_relIndex_O2 [Finite G] (H : Subgroup G) : ∃ n : ℕ, (O2 H).rel
   obtain ⟨n, hn⟩ :=
     (CFSG.GorensteinWalter.isPGroup_quotient_pResidualOf H 2 Nat.prime_two).exists_card_eq
   exact ⟨n, by rw [relIndex, index_eq_card]; exact hn⟩
-
-theorem exists_eq_two_pow_of_dvd {m n : ℕ} (h : m ∣ 2 ^ n) : ∃ k : ℕ, m = 2 ^ k := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
-  exact ⟨k, hk⟩
 
 theorem O2_mono [Finite G] {H K : Subgroup G} (hKH : K ≤ H) : O2 K ≤ O2 H := by
   obtain ⟨n, hn⟩ := exists_relIndex_O2 H
@@ -264,13 +230,6 @@ theorem subsingleton_of_isPGroup_of_commutator_eq_top {Q : Type*} [Group Q] [Fin
   have : Group.IsPerfect Q := ⟨hc⟩
   exact Group.IsPerfect.not_isNilpotent Q hQ.isNilpotent
 
-theorem map_subtype_commutator (K : Subgroup G) :
-    (commutator K).map K.subtype = ⁅K, K⁆ := by
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-
-theorem commutator_subgroupOf (K : Subgroup G) : (⁅K, K⁆ : Subgroup G).subgroupOf K = commutator K := by
-  rw [← map_subtype_commutator, subgroupOf, comap_map_eq_self_of_injective K.subtype_injective]
-
 theorem O2_eq_self_of_odd_relIndex [Finite G] {K : Subgroup G}
     (hK : Odd ((⁅K, K⁆ : Subgroup G).relIndex K)) : O2 K = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -290,7 +249,7 @@ theorem O2_eq_self_of_odd_relIndex [Finite G] {K : Subgroup G}
     exact index_map_dvd _ hsurj
   have hodd : Odd (commutator (K ⧸ N)).index := by
     refine Odd.of_dvd_nat ?_ hidx
-    rwa [← commutator_subgroupOf, ← relIndex]
+    rwa [← subgroupOf_commutator_self, ← relIndex]
   have h2 : (commutator (K ⧸ N)).index ∣ 2 ^ n := by
     rw [← hn, relIndex, index_eq_card]
     exact index_dvd_card _
@@ -322,43 +281,22 @@ theorem subgroupOf_le_iff_le_map {H K : Subgroup G} (hKH : K ≤ H) {N : Subgrou
     have : y = x := Subtype.ext hyx
     exact this ▸ hy
 
-theorem bar_mono {H K L : Subgroup G} (h : K ≤ L) : bar H K ≤ bar H L :=
-  map_mono (comap_mono h)
-
 theorem bar_eq_bot_iff {H K : Subgroup G} (hKH : K ≤ H) : bar H K = ⊥ ↔ K ≤ O H := by
   rw [bar, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk', subgroupOf_le_iff_le_map hKH]
 
-theorem bar_O (H : Subgroup G) : bar H (O H) = ⊥ := (bar_eq_bot_iff (O_le H)).mpr le_rfl
+theorem bar_O (H : Subgroup G) : bar H (O H) = ⊥ := (bar_eq_bot_iff (G4b.O_le_self H)).mpr le_rfl
 
 theorem bar_self (H : Subgroup G) : bar H H = ⊤ := by
   rw [bar, subgroupOf_self, ← MonoidHom.range_eq_map,
     MonoidHom.range_eq_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
 
-theorem subgroupOf_sup_of_le {H K L : Subgroup G} (hK : K ≤ H) (hL : L ≤ H) :
-    (K ⊔ L).subgroupOf H = K.subgroupOf H ⊔ L.subgroupOf H := by
-  apply map_injective H.subtype_injective
-  rw [Subgroup.map_sup, map_subgroupOf_eq_of_le hK, map_subgroupOf_eq_of_le hL,
-    map_subgroupOf_eq_of_le (sup_le hK hL)]
-
 theorem bar_sup {H K L : Subgroup G} (hK : K ≤ H) (hL : L ≤ H) :
     bar H (K ⊔ L) = bar H K ⊔ bar H L := by
-  rw [bar, subgroupOf_sup_of_le hK hL, Subgroup.map_sup]
+  rw [bar, sup_subgroupOf hK hL, Subgroup.map_sup]
   rfl
 
 theorem bar_sup_O {H K : Subgroup G} (hK : K ≤ H) : bar H (K ⊔ O H) = bar H K := by
-  rw [bar_sup hK (O_le H), bar_O, sup_bot_eq]
-
-theorem commutator_le_of_le {H K L : Subgroup G} (hK : K ≤ H) (hL : L ≤ H) : ⁅K, L⁆ ≤ H := by
-  rw [commutator_le]
-  intro k hk l hl
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem (hK hk) (hL hl)) (H.inv_mem (hK hk))) (H.inv_mem (hL hl))
-
-theorem subgroupOf_commutator_of_le {H K L : Subgroup G} (hK : K ≤ H) (hL : L ≤ H) :
-    (⁅K, L⁆ : Subgroup G).subgroupOf H = ⁅K.subgroupOf H, L.subgroupOf H⁆ := by
-  apply map_injective H.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hK, map_subgroupOf_eq_of_le hL,
-    map_subgroupOf_eq_of_le (commutator_le_of_le hK hL)]
+  rw [bar_sup hK (G4b.O_le_self H), bar_O, sup_bot_eq]
 
 theorem bar_commutator {H K L : Subgroup G} (hK : K ≤ H) (hL : L ≤ H) :
     bar H ⁅K, L⁆ = ⁅bar H K, bar H L⁆ := by
@@ -379,9 +317,6 @@ theorem card_subgroupOf_dvd (H K : Subgroup G) : Nat.card (K.subgroupOf H) ∣ N
     rw [← subgroupOf_map_subtype, card_map_of_injective H.subtype_injective]
   rw [h]
   exact card_dvd_of_le inf_le_left
-
-theorem odd_card_bar {H K : Subgroup G} (hK : Odd (Nat.card K)) : Odd (Nat.card (bar H K)) :=
-  (hK.of_dvd_nat (card_subgroupOf_dvd H K)).of_dvd_nat (card_map_dvd _ _)
 
 theorem isPGroup_bar {p : ℕ} {H P : Subgroup G} (hP : IsPGroup p P) : IsPGroup p (bar H P) :=
   (hP.comap_subtype (K := H)).map _
@@ -449,9 +384,9 @@ theorem oddCore_bar_eq_bot [Finite G] (H : Subgroup G) : CFSG.oddCore (Bar H) = 
     exact h
   have hNp : Odd (Nat.card Np) := by
     rw [hcard]
-    exact CFSG.ABGLocalTools.odd_card_oddCore.mul CFSG.ABGLocalTools.odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore.mul GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hNpn : Np.Normal := (inferInstance : N.Normal).comap f
-  have hle : Np ≤ CFSG.oddCore H := CFSG.ABGLocalTools.le_oddCore_of_normal hNpn hNp
+  have hle : Np ≤ CFSG.oddCore H := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hNpn hNp
   rw [eq_bot_iff]
   intro y hy
   obtain ⟨x, rfl⟩ := hf y
@@ -462,7 +397,7 @@ theorem oddCore_bar_eq_bot [Finite G] (H : Subgroup G) : CFSG.oddCore (Bar H) = 
 
 theorem eq_bot_of_normal_of_odd_bar [Finite G] {H : Subgroup G} {N : Subgroup (Bar H)}
     (hN : N.Normal) (hodd : Odd (Nat.card N)) : N = ⊥ := by
-  have h := CFSG.ABGLocalTools.le_oddCore_of_normal hN hodd
+  have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN hodd
   rwa [oddCore_bar_eq_bot, le_bot_iff] at h
 
 theorem isPGroup_of_forall_le_centralizer {X : Type*} [Group X] [Finite X]
@@ -500,7 +435,7 @@ theorem isPGroup_of_forall_le_centralizer {X : Type*} [Group X] [Finite X]
   have hNn : N.Normal := MonoidHom.normal_ker _
   have hall : ∀ K : Subgroup T, Odd (Nat.card K) → K ≤ N := by
     intro K hK x hx
-    have hxo : Odd (orderOf x) := odd_orderOf_of_mem hK hx
+    have hxo : Odd (orderOf x) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hK hx
     set y := MonoidHom.transferSylow P hPc x
     have hy2 : IsPGroup 2 (P : Subgroup T) := P.isPGroup
     obtain ⟨k, hk⟩ := hy2 y
@@ -538,7 +473,7 @@ theorem isPGroup_of_forall_le_centralizer {X : Type*} [Group X] [Finite X]
       exact ⟨n, hn, rfl⟩
     exact ⟨_, hle this, rfl⟩
   have hN'bot : N' = ⊥ := by
-    have h := CFSG.ABGLocalTools.le_oddCore_of_normal hN'n hN'odd
+    have h := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN'n hN'odd
     rwa [hO, le_bot_iff] at h
   have hNbot : N = ⊥ := by
     rw [hN'] at hN'bot

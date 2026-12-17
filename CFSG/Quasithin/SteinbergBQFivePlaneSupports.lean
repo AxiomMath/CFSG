@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.SteinbergBQCyclicFiveSupport
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -185,7 +186,7 @@ theorem irreducibly_normalized_five_plane_rank_four_supports_fill_whole_module {
       (∀ x ∈ P₁, ∀ v ∈ commSpan P₂, (x : V →ₗ[ZMod 2] V) v = v) := by
   classical
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have hPcomm : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((inferInstance : IsMulCommutative P).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)

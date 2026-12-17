@@ -79,7 +79,7 @@ theorem false_of_S5_small (hF204 : He9.Input15204F112)
       rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card]
     · right
       rw [Nat.card_congr e.toEquiv]
-      exact card_sz_zero_eq_twenty
+      exact CFSG.Quasithin.card_sz_zero
   have hlist : IsRankOneListed (OTwoQuot (Y₁ ⊔ rcOf Mc M)) := by
     rcases hq with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨e⟩)))

@@ -210,26 +210,6 @@ theorem isRoot_of_coordCheck {τ : Tag} {n : ℕ} {C : RootCertificate τ} (hC :
   rw [← RootCertificate.eq_of_ofFn_beq h₂]
   exact RootCertificate.isRoot_root hC _ h₁
 
-theorem rootVec_eq_single {τ : Tag} {R : Type*} [CommRing R] {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) : rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 := by
-  rw [rootVec, dite_eq_left_of_eq_true (eq_true hβ)]
-
-theorem rootVec_apply_inl {τ : Tag} {R : Type*} [CommRing R] (β : Fin τ.rank → ℤ)
-    (a : Fin τ.rank) : rootVec τ R β (.inl a) = 0 := by
-  unfold rootVec
-  split <;> simp
-
-theorem rootVec_apply_inr {τ : Tag} {R : Type*} [CommRing R] (β : Fin τ.rank → ℤ)
-    (γ : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
-    rootVec τ R β (.inr γ) = if γ.1 = β then 1 else 0 := by
-  unfold rootVec
-  by_cases h : IsRoot τ β
-  · rw [dite_eq_left_of_eq_true (eq_true h)]
-    simp [Finsupp.single_apply, Subtype.ext_iff, eq_comm]
-  · rw [dite_eq_right_of_eq_false (eq_false h)]
-    have hγ : γ.1 ≠ β := fun h' => h (h' ▸ γ.2)
-    simp [hγ]
-
 theorem rootVec_apply_inr_mk {τ : Tag} {R : Type*} [CommRing R] (β γ : Fin τ.rank → ℤ)
     (hγ : IsRoot τ γ) : rootVec τ R β (.inr ⟨γ, hγ⟩) = if γ = β then 1 else 0 :=
   rootVec_apply_inr β ⟨γ, hγ⟩
@@ -239,7 +219,7 @@ theorem natAbs_cast (n : ℤ) : ((n.natAbs : ℕ) : ℚ) = ((|n| : ℤ) : ℚ) :
 
 theorem hVec_apply {τ : Tag} {R : Type*} [CommRing R] (i : Fin τ.rank) (a : Label τ) :
     hVec τ R i a = if a = .inl i then 1 else 0 := by
-  simp [hVec, Finsupp.single_apply, eq_comm]
+  simp [hVec, Finsupp.single_apply]
 
 namespace RootData
 
@@ -325,20 +305,20 @@ theorem e_apply
   rcases y with b | j
   · obtain ⟨j', rfl⟩ := (t.simpleSupportEquiv ht).surjective b
     rw [D.labelEquiv_inl, show Finsupp.single (Sum.inl (D.node j')) (1 : ℚ) =
-      hVec τ ℚ (D.node j') from rfl, infE_hVec, Finsupp.smul_apply, smul_eq_mul]
+      hVec τ ℚ (D.node j') from rfl, infE_hVec, smul_apply, smul_eq_mul]
     rcases x with a | k
     · obtain ⟨a', rfl⟩ := (t.simpleSupportEquiv ht).surjective a
-      rw [D.labelEquiv_inl, e_inl_inl, rootVec_apply_inl, mul_zero]
+      rw [D.labelEquiv_inl, e_inl_inl, LieType.Chevalley.rootVec_apply_inl, mul_zero]
     · rw [D.labelEquiv_inr, e_inr_inl, rootVec_apply_inr_mk,
         DynkinType.cartanMatrix_rationalBase, ← D.cartan, natAbs_cast]
       by_cases hk : k = t.simpleSupportEquiv ht i
       · rw [ite_eq_left hk, ite_eq_left ((D.coord_eq_simple_iff k i).2 hk), mul_one]
       · rw [ite_eq_right hk, ite_eq_right fun h => hk ((D.coord_eq_simple_iff k i).1 h),
           mul_zero]
-  · rw [D.labelEquiv_inr, ← rootVec_eq_single (D.isRoot j)]
+  · rw [D.labelEquiv_inr, ← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (D.isRoot j)]
     by_cases h₁ : D.coord j = Pi.single (D.node i) 1
     · have hj := (D.coord_eq_simple_iff j i).1 h₁
-      rw [h₁, infE_rootVec_single, Finsupp.zero_apply]
+      rw [h₁, infE_rootVec_single, zero_apply]
       subst hj
       rcases x with a | k
       · rw [e_inl_inr, ite_eq_right fun h => D.simple_ne_neg i h.2]
@@ -366,10 +346,10 @@ theorem e_apply
             ← zero_smul ℤ (Pi.single (D.node i) (1 : ℤ))]
           exact D.coord_ne_smul_single k i 0 (by decide) (by decide)
         rw [D.labelEquiv_inr, e_inr_inr, ite_eq_right hk, ite_eq_right Sum.inr_ne_inl]
-    rw [infE_rootVec_of_ne _ (D.isRoot j) h₁ h₂, Finsupp.smul_apply, smul_eq_mul]
+    rw [infE_rootVec_of_ne _ (D.isRoot j) h₁ h₂, smul_apply, smul_eq_mul]
     rcases x with a | k
     · obtain ⟨a', rfl⟩ := (t.simpleSupportEquiv ht).surjective a
-      rw [D.labelEquiv_inl, e_inl_inr, rootVec_apply_inl, mul_zero,
+      rw [D.labelEquiv_inl, e_inl_inr, LieType.Chevalley.rootVec_apply_inl, mul_zero,
         ite_eq_right fun h => h₂ ((D.coord_eq_neg_simple_iff j i).2 h.2)]
     · rw [D.labelEquiv_inr, e_inr_inr, rootVec_apply_inr_mk, D.chainBotCoeff_eq i j h₁ h₂]
       by_cases hk : D.coord k = D.coord j + Pi.single (D.node i) 1
@@ -395,10 +375,10 @@ theorem f_apply
   rcases y with b | j
   · obtain ⟨j', rfl⟩ := (t.simpleSupportEquiv ht).surjective b
     rw [D.labelEquiv_inl, show Finsupp.single (Sum.inl (D.node j')) (1 : ℚ) =
-      hVec τ ℚ (D.node j') from rfl, infF_hVec, Finsupp.smul_apply, smul_eq_mul]
+      hVec τ ℚ (D.node j') from rfl, infF_hVec, smul_apply, smul_eq_mul]
     rcases x with a | k
     · obtain ⟨a', rfl⟩ := (t.simpleSupportEquiv ht).surjective a
-      rw [D.labelEquiv_inl, f_inl_inl, rootVec_apply_inl, mul_zero]
+      rw [D.labelEquiv_inl, f_inl_inl, LieType.Chevalley.rootVec_apply_inl, mul_zero]
     · rw [D.labelEquiv_inr, f_inr_inl, rootVec_apply_inr_mk,
         DynkinType.cartanMatrix_rationalBase, ← D.cartan, natAbs_cast]
       by_cases hk : k = (t.rationalRootSystem ht).reflectionPerm (t.simpleSupportEquiv ht i)
@@ -406,10 +386,10 @@ theorem f_apply
       · rw [ite_eq_left hk, ite_eq_left ((D.coord_eq_neg_simple_iff k i).2 hk), mul_one]
       · rw [ite_eq_right hk, ite_eq_right fun h => hk ((D.coord_eq_neg_simple_iff k i).1 h),
           mul_zero]
-  · rw [D.labelEquiv_inr, ← rootVec_eq_single (D.isRoot j)]
+  · rw [D.labelEquiv_inr, ← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (D.isRoot j)]
     by_cases h₂ : D.coord j = -Pi.single (D.node i) 1
     · have hj := (D.coord_eq_neg_simple_iff j i).1 h₂
-      rw [h₂, infF_rootVec_neg_single, Finsupp.zero_apply]
+      rw [h₂, infF_rootVec_neg_single, zero_apply]
       rcases x with a | k
       · have hne : ¬ (a = t.simpleSupportEquiv ht i ∧ j = t.simpleSupportEquiv ht i) :=
           fun h => D.simple_ne_neg i (h.2.symm.trans hj)
@@ -438,10 +418,10 @@ theorem f_apply
             ← zero_smul ℤ (Pi.single (D.node i) (1 : ℤ))]
           exact D.coord_ne_smul_single k i 0 (by decide) (by decide)
         rw [D.labelEquiv_inr, f_inr_inr, ite_eq_right hk, ite_eq_right Sum.inr_ne_inl]
-    rw [infF_rootVec_of_ne _ (D.isRoot j) h₁ h₂, Finsupp.smul_apply, smul_eq_mul]
+    rw [infF_rootVec_of_ne _ (D.isRoot j) h₁ h₂, smul_apply, smul_eq_mul]
     rcases x with a | k
     · obtain ⟨a', rfl⟩ := (t.simpleSupportEquiv ht).surjective a
-      rw [D.labelEquiv_inl, f_inl_inr, rootVec_apply_inl, mul_zero,
+      rw [D.labelEquiv_inl, f_inl_inr, LieType.Chevalley.rootVec_apply_inl, mul_zero,
         ite_eq_right fun h => h₁ ((D.coord_eq_simple_iff j i).2 h.2)]
     · rw [D.labelEquiv_inr, f_inr_inr, rootVec_apply_inr_mk, D.chainTopCoeff_eq i j h₁ h₂]
       by_cases hk : D.coord k = D.coord j - Pi.single (D.node i) 1

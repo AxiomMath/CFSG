@@ -36,7 +36,7 @@ theorem Pi_le_oTwoUpper {cx : Ctx15350 T Mc M V₁ V₂ t} (d : Dat61 cx N N' g 
   have hI : Igp153 T M V₁ Mc g = Y153 Mc M ⊔ UH153 T M V₁ Mc := d.c54.h54.one
   have h1 : Pgp153 T M V₁ Mc g ≤ T ⊓ oTwoUpper Mc := by
     rw [S153E55.P_eq hI]
-    exact pCoreOf_two_le_of_isSylowTwoOf d.h59.two
+    exact F53Push.pCoreOf_le_of_sylow d.h59.two
   exact d.pd.symm.P₂_le_P.trans (h1.trans inf_le_right)
 
 theorem exists_E {cx : Ctx15350 T Mc M V₁ V₂ t} (hD : S153E61.Data61 cx) (d : Dat61 cx N N' g s)

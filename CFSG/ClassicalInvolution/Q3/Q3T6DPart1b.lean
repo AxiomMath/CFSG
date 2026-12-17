@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem mem_omegaNbr_of_trivialOnQuotGen (hΩ : HypOmegaGen Ω) {K J : Subgroup 
   obtain ⟨R, hR, hRc⟩ :=
     AscE184Sect.exists_isSylow2In_centralizer hz2 (ExactLayer.commutator_zpowers_le_iff.mpr htq)
   have hRc' : R ≤ Subgroup.centralizer ({z} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hRc
+    rwa [centralizer_zpowers'] at hRc
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hJ hR
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRset
   exact ⟨hJ, hne, R, hRset, hR.1,

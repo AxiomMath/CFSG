@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
 public import CFSG.Quasithin.H13.NQCatT513PSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,7 +43,7 @@ theorem eq_one_or_card_iPart (hcen : Subgroup.center P = ⊥) (hinn : FiveInner 
       obtain ⟨x, hx⟩ := hinn' α hα
       exact ⟨x, hx.symm⟩
     rw [← h, ← Subgroup.map_comap_eq_self hle,
-      Subgroup.card_map_of_injective (conj_injective_of_center hcen)]
+      Subgroup.card_map_of_injective (conj_inj_of_center_bot hcen)]
     rfl
 
 theorem le_normalizer_of_iPart_le {B : Subgroup Y} (hBL : B ≤ L) (hB : ⁅B, B⁆ = B)
@@ -76,7 +77,7 @@ theorem le_normalizer_of_fiveRigid (hP : FiveRigid P) (hT : IsSylowTwoOf T ⊤)
     have hmax : ∀ X : Subgroup P, IsPGroup 2 X → pImg L e (T ⊓ L) ≤ X →
         X = pImg L e (T ⊓ L) := fun X hX hle =>
       le_antisymm ((A4.isSylowTwoOf_iff_maximal.mp hsyl).2.2 X le_top hX hle) hle
-    have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_injective_of_center hcen) hmax
+    have hperm := inner_perm L e hTN hDN hDT hT.2.1 hinn' (conj_inj_of_center_bot hcen) hmax
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hsyl.2.1
     have hcop : Nat.Coprime (Nat.card (iPart L e D)) (Nat.card (pImg L e (T ⊓ L))) := by
       rw [h5, hk]
@@ -90,7 +91,7 @@ theorem toP_commute_iPart (hcen : Subgroup.center P = ⊥) {b : Y} (hbL : b ∈ 
     (hbD : ∀ d ∈ D, d * b = b * d) {x : P} (hx : x ∈ iPart L e D) :
     x * toP L e ⟨b, hbL⟩ = toP L e ⟨b, hbL⟩ * x := by
   obtain ⟨d, hdN, hdD, hd⟩ := (mem_aImg L e).1 (show MulAut.conj x ∈ aImg L e D from hx)
-  apply conj_injective_of_center hcen
+  apply conj_inj_of_center_bot hcen
   rw [map_mul, map_mul, ← autOf_of_mem L e hbL, ← hd, ← map_mul (autOf L e),
     ← map_mul (autOf L e)]
   congr 1

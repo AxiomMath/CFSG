@@ -13,25 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 namespace X11
 
-theorem odd_orderOf_of_mem_core {L : Type*} [Group L] [Finite L] {u : L}
-    (hu : u ∈ pPrimeCore 2 L) : Odd (orderOf u) := by
-  have h1 := orderOf_dvd_natCard (⟨u, hu⟩ : ↥(pPrimeCore 2 L))
-  rw [Subgroup.orderOf_mk] at h1
-  have h2 : ¬ 2 ∣ Nat.card (pPrimeCore 2 L) :=
-    (Nat.prime_two.coprime_iff_not_dvd).mp (pPrimeCore_coprime_card (p := 2) (G := L))
-  rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-  exact fun h3 => h2 (h3.trans h1)
-
-theorem eq_one_of_mem_core {L : Type*} [Group L] [Finite L] {u : L} (hu : u ∈ pPrimeCore 2 L)
-    {n : ℕ} (hn : u ^ 2 ^ n = 1) : u = 1 := by
-  have hodd := odd_orderOf_of_mem_core hu
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hn)
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact orderOf_eq_one_iff.mp hk
-  · rw [hk] at hodd
-    exact absurd hodd (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, k.succ_ne_zero⟩))
-
 end X11
 
 namespace Hyp59
@@ -47,11 +28,11 @@ namespace Data
 variable {d : Data H₁}
 
 theorem a_mem_Lc (I : In81) (F : d.Facts) : h.a ∈ conjugate h.K (h.x * d.g) := by
-  rw [mem_conjugate_iff, conj_c_a I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F]
+  rw [SolAltLit.mem_conjugate_iff_conj, conj_c_a I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F]
   exact d.tau_K
 
 theorem z_mem_Lc (F : d.Facts) : d.z ∈ conjugate h.K (h.x * d.g) := by
-  rw [mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj]
   have h1 : d.g * d.z * d.g⁻¹ = d.z := by
     calc d.g * d.z * d.g⁻¹ = d.g * (d.g⁻¹ * d.z * d.g) * d.g⁻¹ := by rw [F.z_g]
       _ = d.z := by group
@@ -64,9 +45,9 @@ theorem z_mem_Lc (F : d.Facts) : d.z ∈ conjugate h.K (h.x * d.g) := by
 theorem Lc_le_centralizer :
     conjugate h.K (h.x * d.g) ≤ centralizer ({h.a * d.sigma} : Set H) := by
   intro y hy
-  rw [mem_conjugate_iff] at hy
+  rw [SolAltLit.mem_conjugate_iff_conj] at hy
   rw [mem_centralizer_singleton_iff, ← conj_b]
-  have h1 := d.comm_b_of_mem_M3 (mem_sup_left hy : h.x * d.g * y * (h.x * d.g)⁻¹ ∈ h.M3)
+  have h1 := d.comm_b_of_mem_M3 (Subgroup.mem_sup_left hy : h.x * d.g * y * (h.x * d.g)⁻¹ ∈ h.M3)
   calc y * ((h.x * d.g)⁻¹ * d.b * (h.x * d.g)) =
         (h.x * d.g)⁻¹ * ((h.x * d.g * y * (h.x * d.g)⁻¹) * d.b) * (h.x * d.g) := by group
     _ = (h.x * d.g)⁻¹ * (d.b * (h.x * d.g * y * (h.x * d.g)⁻¹)) * (h.x * d.g) := by rw [h1]
@@ -122,23 +103,23 @@ theorem exists_w
     have h2 : h.a * d.z = 1 := congrArg Subtype.val h1
     apply d.z_ne_a
     rw [eq_inv_of_mul_eq_one_right h2, inv_eq_of_mul_eq_one_right (Six.a_mul_a_self h.toHyp52)]
-  have haR : h.a ∈ R := mem_inf.mpr ⟨mem_sup_left h.toHyp52.a_mem_S,
+  have haR : h.a ∈ R := mem_inf.mpr ⟨Subgroup.mem_sup_left h.toHyp52.a_mem_S,
     mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp (mem_inf.mp (asigma_mem_ZF I F)).2 _ (a_mem_F I F))⟩
-  have hzR : d.z ∈ R := mem_inf.mpr ⟨mem_sup_left (h.toHyp52.D_le_S d.z_D),
+  have hzR : d.z ∈ R := mem_inf.mpr ⟨Subgroup.mem_sup_left (h.toHyp52.D_le_S d.z_D),
     mem_centralizer_singleton_iff.mpr
       (d.comm_z_of_mem_S (mul_mem h.toHyp52.a_mem_S d.sigma_mem_S)).symm⟩
   have hsaT : φ aL ∈ (T : Subgroup _) := (hTmem _).mpr ⟨aL, (hmemR' aL).mpr haR, rfl⟩
   have hszT : φ zL ∈ (T : Subgroup _) := (hTmem _).mpr ⟨zL, (hmemR' zL).mpr hzR, rfl⟩
   have hsq : ∀ x : ↥L, x * x = 1 → φ x * φ x = 1 := fun x hx => by rw [← map_mul, hx, map_one]
   have hne1 : ∀ x : ↥L, x * x = 1 → x ≠ 1 → φ x ≠ 1 := fun x hx hx1 h1 =>
-    hx1 (X11.eq_one_of_mem_core (hφone x h1) (n := 1) (by rw [pow_one, pow_two, hx]))
+    hx1 (GrSLit.L34HeldCenter.eq_one_of_mem_pPrimeCore (hφone x h1) (k := 1) (by rw [pow_one, pow_two, hx]))
   have hsa1 : φ aL ≠ 1 := hne1 aL haa fun h1 => ha1 (congrArg Subtype.val h1)
   have hsz1 : φ zL ≠ 1 := hne1 zL hzz fun h1 => hz1 (congrArg Subtype.val h1)
   have hne : φ aL ≠ φ zL := fun h1 => by
     have h2 : aL⁻¹ * zL ∈ pPrimeCore 2 ↥L := QuotientGroup.eq.mp (hφeq _ _ h1)
     rw [inv_eq_of_mul_eq_one_right haa] at h2
-    exact haz1 (X11.eq_one_of_mem_core h2 (n := 1) (by rw [pow_one, pow_two, hazaz]))
+    exact haz1 (GrSLit.L34HeldCenter.eq_one_of_mem_pPrimeCore h2 (k := 1) (by rw [pow_one, pow_two, hazaz]))
   obtain ⟨t, htT, ht2, ht1, htc⟩ : ∃ t ∈ (T : Subgroup _), t * t = 1 ∧ t ≠ 1 ∧
       ¬ (φ aL * t = t * φ aL ∧ φ zL * t = t * φ zL) := by
     by_contra hno
@@ -149,7 +130,7 @@ theorem exists_w
   have hr2 : r * r = 1 := by
     have h1 : φ (r * r) = 1 := by rw [map_mul]; exact ht2
     obtain ⟨n, hn⟩ := R'.isPGroup ⟨r * r, mul_mem hrR' hrR'⟩
-    refine X11.eq_one_of_mem_core (hφone _ h1) (n := n) ?_
+    refine GrSLit.L34HeldCenter.eq_one_of_mem_pPrimeCore (hφone _ h1) (k := n) ?_
     have := congrArg Subtype.val hn
     simpa using this
   refine ⟨(r : H), (mem_inf.mp hrR).1, fun hrS => htc ⟨?_, ?_⟩, congrArg Subtype.val hr2,
@@ -204,8 +185,8 @@ theorem not_conj_w_asigma {w ℓ : H} (hℓC : ℓ ∈ centralizer ({h.a * d.sig
     have h1 := conj_a_of_mem_ZF hv I F (c := ℓ * s⁻¹ * ℓ⁻¹) (by rw [key]; exact sigma_mem_ZF I F)
     rw [key] at h1
     rcases h1 with h1 | h1
-    · exact hσ (h1 ▸ mem_sup_right h.toHyp52.a_mem_P)
-    · exact hσ (h1 ▸ mem_sup_left d.z_D)
+    · exact hσ (h1 ▸ Subgroup.mem_sup_right h.toHyp52.a_mem_P)
+    · exact hσ (h1 ▸ Subgroup.mem_sup_left d.z_D)
   · have key : (ℓ * s⁻¹ * ℓ⁻¹)⁻¹ * (h.a * d.z) * (ℓ * s⁻¹ * ℓ⁻¹) = d.z * d.sigma := by
       calc (ℓ * s⁻¹ * ℓ⁻¹)⁻¹ * (h.a * d.z) * (ℓ * s⁻¹ * ℓ⁻¹) =
             ℓ * (s * (ℓ⁻¹ * (h.a * d.z) * ℓ) * s⁻¹) * ℓ⁻¹ := by group
@@ -217,7 +198,7 @@ theorem not_conj_w_asigma {w ℓ : H} (hℓC : ℓ ∈ centralizer ({h.a * d.sig
     have h1 := conj_az_of_mem_ZF hv I F (c := ℓ * s⁻¹ * ℓ⁻¹)
       (by rw [key]; exact mul_mem (z_mem_ZF I F) (sigma_mem_ZF I F))
     rw [key, ← d.z_comm_a] at h1
-    exact hσ (mul_left_cancel h1 ▸ mem_sup_right h.toHyp52.a_mem_P)
+    exact hσ (mul_left_cancel h1 ▸ Subgroup.mem_sup_right h.toHyp52.a_mem_P)
 
 end Data
 

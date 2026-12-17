@@ -2,6 +2,8 @@ module
 
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F429.Base
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,21 +14,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem burnsideF429b_oTwoRes_mono {A B : Subgroup G} (h : A ≤ B) : oTwoRes A ≤ oTwoRes B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
-theorem burnsideF429b_oTwoRes_map {N : Type} [Group N] (θ : N →* G) (hθ : Function.Injective θ)
-    (X : Subgroup N) : oTwoRes (X.map θ) = (oTwoRes X).map θ := by
-  unfold oTwoRes
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, m, hm, hxm⟩
-    exact ⟨x, ⟨hx, m, hm, hθ (by rw [map_pow, hxm, map_one])⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, m, hm, hxm⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, m, hm, by rw [← map_pow, hxm, map_one]⟩
 
 theorem burnsideF429b_mem_oTwoRes_of_pow_three {P : Subgroup G} {g : G} (hg : g ∈ P)
     (h3 : g ^ 3 = 1) : g ∈ oTwoRes P :=
@@ -128,7 +115,7 @@ theorem burnsideF429b_c8sbar_of_inj {Gp M₁ M₂ : Subgroup G} {C : Type} [Grou
     exact burnsideF4gG2TwoInv_pCoreOf_eq_self (hB2.map φ)
   have hO : oTwoRes Gp = (oTwoRes ⊤).map φ := by
     rw [hG]
-    exact burnsideF429b_oTwoRes_map φ hφ ⊤
+    exact burnsideF4m_oTwoRes_map φ hφ ⊤
   have hSO : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) ⊓ oTwoRes Gp = (B ⊓ oTwoRes ⊤).map φ := by
     rw [hS, hO, Subgroup.map_inf _ _ _ hφ]
   have hBM : B.map φ ≤ M₁ ⊓ M₂ := by
@@ -137,7 +124,7 @@ theorem burnsideF429b_c8sbar_of_inj {Gp M₁ M₂ : Subgroup G} {C : Type} [Grou
   have hpiece : ∀ {M : Subgroup G} {P : Subgroup C}, Gp ⊓ M = P.map φ →
       (B ⊓ oTwoRes P).map φ ≤ (M₁ ⊓ M₂) ⊓ oTwoRes (Gp ⊓ M) := by
     intro M P hM
-    rw [Subgroup.map_inf _ _ _ hφ, hM, burnsideF429b_oTwoRes_map φ hφ]
+    rw [Subgroup.map_inf _ _ _ hφ, hM, burnsideF4m_oTwoRes_map φ hφ]
     exact inf_le_inf_right _ hBM
   refine ⟨?_, ?_⟩
   · rw [hSO]
@@ -241,8 +228,8 @@ theorem burnsideF429b_G2two_model :
       (g2IndexTwoData h2 hk2).index_range ⊤)).trans (burnsideF429b_G2two_S_inf_range h2 hk2)
   refine ⟨hle.trans hTp, ?_⟩
   have hTO : Model.TpSub h2 hk2 ≤ (F6.G22Shape.lat h2 hk2).S ⊓ oTwoRes ⊤ :=
-    hTp.trans (sup_le (inf_le_inf_left _ (burnsideF429b_oTwoRes_mono le_top))
-      (inf_le_inf_left _ (burnsideF429b_oTwoRes_mono le_top)))
+    hTp.trans (sup_le (inf_le_inf_left _ (burnsideF4j_oTwoRes_mono le_top))
+      (inf_le_inf_left _ (burnsideF4j_oTwoRes_mono le_top)))
   refine (Subgroup.relIndex_dvd_of_le_left _ hTO).trans ?_
   have h : (Model.TpSub h2 hk2).relIndex (F6.G22Shape.lat h2 hk2).S *
       Nat.card ↥(Model.TpSub h2 hk2 ⊓ (F6.G22Shape.lat h2 hk2).S) =
@@ -274,7 +261,7 @@ theorem burnsideF429b_G2_chart3 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   · exact absurd hk (by cases c' <;> decide)
   · let := fK
     have := finK
-    have : CharP K 2 := burnsideF4f_charP_of_card hd card
+    have : CharP K 2 := burnsideB49_charP_two hd card
     let Ψ : H13.F431.G2.C K ≃* ↥Gp := (H13.F431.G2.mk K).trans marking
     have hΨ : ∀ L : Subgroup (G2Native.Parent K),
         G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by
@@ -331,13 +318,13 @@ theorem burnsideF429b_c8sbar_G2two {E : Type} [Group E] {Gp M₁ M₂ : Subgroup
       Subgroup.range_subtype]
   have hM1 : Gp ⊓ M₁ = (F6.G22Shape.lat h2 hk2).P₂.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp (MulAut.conj h⁻¹).toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ h1, ← hP, burnsideF429b_map_conj_comp]
+    rw [burnsideF4m_inf_eq_map Ψ h1, ← hP, burnsideF429b_map_conj_comp]
   have hM2 : Gp ⊓ M₂ = (F6.G22Shape.lat h2 hk2).P₁.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp (MulAut.conj h⁻¹).toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ h2', ← hQ, burnsideF429b_map_conj_comp]
+    rw [burnsideF4m_inf_eq_map Ψ h2', ← hQ, burnsideF429b_map_conj_comp]
   have hM12 : Gp ⊓ (M₁ ⊓ M₂) = (F6.G22Shape.lat h2 hk2).S.map
       ((Gp.subtype.comp Ψ.toMonoidHom).comp (MulAut.conj h⁻¹).toMonoidHom) := by
-    rw [burnsideF429_inf_eq_map Ψ hB, ← hBS, burnsideF429b_map_conj_comp]
+    rw [burnsideF4m_inf_eq_map Ψ hB, ← hBS, burnsideF429b_map_conj_comp]
   obtain ⟨ha, hb⟩ := burnsideF429b_G2two_model h2 hk2
   exact burnsideF429b_c8sbar_of_inj _ hφ hG hM1 hM2 hM12 (F6.G22Shape.lat h2 hk2).sylow.1 ha hb
 

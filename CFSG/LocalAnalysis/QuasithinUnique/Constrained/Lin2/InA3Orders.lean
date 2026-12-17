@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -71,58 +75,6 @@ theorem card_le_sq_card_inf_centralizer [Finite G] {A : Subgroup G} (hA : IsElem
     Subgroup.card_le_of_le hrange
   rw [← hcard, h1, pow_two]
   exact Nat.mul_le_mul_left _ h2
-
-theorem card_mul_set_mul_card_inf [Finite G] (A B : Subgroup G) :
-    Nat.card ((A : Set G) * (B : Set G)) * Nat.card (A ⊓ B : Subgroup G) =
-      Nat.card A * Nat.card B := by
-  classical
-  let product : Set G := (A : Set G) * (B : Set G)
-  let : Fintype product := Fintype.ofFinite _
-  let mulMap : A × B → product := fun p => ⟨(p.1 : G) * p.2, Set.mul_mem_mul p.1.2 p.2.2⟩
-  have hfiber : ∀ g : product,
-      Nat.card {p : A × B // mulMap p = g} = Nat.card (A ⊓ B : Subgroup G) := by
-    intro g
-    obtain ⟨a₀, ha₀, b₀, hb₀, hg⟩ := g.2
-    refine Nat.card_congr
-      { toFun := fun p => ⟨(a₀⁻¹ * p.1.1 : G), ?_⟩
-        invFun := fun c => ⟨(⟨a₀ * c, A.mul_mem ha₀ c.2.1⟩, ⟨(c : G)⁻¹ * b₀,
-          B.mul_mem (B.inv_mem c.2.2) hb₀⟩), ?_⟩
-        left_inv := ?_
-        right_inv := ?_ }
-    · obtain ⟨⟨a, b⟩, hp⟩ := p
-      have hab : (a : G) * b = a₀ * b₀ := by
-        have := congrArg Subtype.val hp
-        simpa [mulMap, ← hg] using this
-      refine ⟨A.mul_mem (A.inv_mem ha₀) a.2, ?_⟩
-      have : a₀⁻¹ * (a : G) = b₀ * (b : G)⁻¹ := by
-        calc a₀⁻¹ * (a : G) = a₀⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = b₀ * (b : G)⁻¹ := by rw [hab]; group
-      rw [this]
-      exact B.mul_mem hb₀ (B.inv_mem b.2)
-    · apply Subtype.ext
-      simp only [mulMap]
-      calc (a₀ * (c : G)) * ((c : G)⁻¹ * b₀) = a₀ * b₀ := by group
-        _ = g := hg
-    · rintro ⟨⟨a, b⟩, hp⟩
-      have hab : (a : G) * b = a₀ * b₀ := by
-        have := congrArg Subtype.val hp
-        simpa [mulMap, ← hg] using this
-      apply Subtype.ext
-      apply Prod.ext
-      · apply Subtype.ext
-        simp
-      · apply Subtype.ext
-        have : (b : G) = (a : G)⁻¹ * (a₀ * b₀) := by rw [← hab]; group
-        simp [this]
-        group
-    · rintro ⟨c, hc⟩
-      apply Subtype.ext
-      simp
-  have hcard := Nat.card_congr (Equiv.sigmaFiberEquiv mulMap)
-  rw [Nat.card_sigma, Nat.card_prod] at hcard
-  simp only [hfiber, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-    ← Nat.card_eq_fintype_card] at hcard
-  exact hcard
 
 theorem card_sq_eq_and_mul_eq [Finite G] {U V R : Subgroup G} (hU : IsElemAbelian 2 U) {f : G}
     (hfU : f ∈ Subgroup.normalizer (U : Set G)) (hf2 : f ^ 2 = 1)
@@ -227,23 +179,23 @@ theorem card_inf_centralizer_sup_le [Finite G] {A B : Subgroup G} {f : G}
       Nat.card (A ⊓ Subgroup.centralizer ({f} : Set G) : Subgroup G) *
         Nat.card (B ⊓ Subgroup.centralizer ({f} : Set G) : Subgroup G) := by
   set C := Subgroup.centralizer ({f} : Set G) with hC
-  have hBA : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_commute hAB
+  have hBA : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_elementwise_commute hAB
   have hXY : ∀ y ∈ B ⊓ C, ∀ x ∈ A ⊓ C, y * x = x * y := fun y hy x hx => (hAB x hx.1 y hy.1).symm
   have hXN : A ⊓ C ≤ Subgroup.normalizer ((B ⊓ C : Subgroup G) : Set G) :=
-    le_normalizer_of_commute hXY
+    le_normalizer_of_elementwise_commute hXY
   have hXYinf : (A ⊓ C) ⊓ (B ⊓ C) = ⊥ := by
     rw [eq_bot_iff, ← hinf]
     exact inf_le_inf inf_le_left inf_le_left
   have hle : (A ⊔ B) ⊓ C ≤ (A ⊓ C) ⊔ (B ⊓ C) := by
     rintro k ⟨hk, hkC⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hBA).mp hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hBA).mp hk
     have hkf : f * (a * b) * f⁻¹ = a * b := by
       have := Subgroup.mem_centralizer_singleton_iff.mp hkC
       calc f * (a * b) * f⁻¹ = (a * b) * f * f⁻¹ := by rw [← this]
         _ = a * b := by group
     have ha' : f * a * f⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hfA a).mp ha
     have hb' : f * b * f⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hfB b).mp hb
-    obtain ⟨h1, h2⟩ := unique_decomp hinf ha' ha hb' hb
+    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul hinf ha' ha hb' hb
       (by rw [← hkf]; group)
     refine Subgroup.mul_mem_sup ⟨ha, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       ⟨hb, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
@@ -251,7 +203,7 @@ theorem card_inf_centralizer_sup_le [Finite G] {A B : Subgroup G} {f : G}
         _ = f * a := by group
     · calc b * f = (f * b * f⁻¹) * f := by rw [h2]
         _ = f * b := by group
-  have h1 := card_sup_mul_card_inf hXN
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hXN
   rw [hXYinf, Subgroup.card_bot, mul_one] at h1
   calc Nat.card ((A ⊔ B) ⊓ C : Subgroup G) ≤ Nat.card ((A ⊓ C) ⊔ (B ⊓ C) : Subgroup G) :=
         Subgroup.card_le_of_le hle

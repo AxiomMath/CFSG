@@ -63,7 +63,7 @@ theorem exists_mem_normalizer_of_mem_normalizer_sup
   set A : Subgroup G := conjugate D g with hA
   have hA_le_H : A ≤ H := by
     intro x hx
-    rw [hA, mem_conjugate_iff] at hx
+    rw [hA, ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
     exact (Subgroup.mem_normalizer_iff.mp hg x).mpr (hDHle hx)
   let AH : Subgroup ↥H := A.subgroupOf H
   have hAHodd : Odd (Nat.card AH) := by
@@ -80,7 +80,7 @@ theorem exists_mem_normalizer_of_mem_normalizer_sup
   have hqQ : q ∈ Q := hqQH
   have hqA : conjugate A q⁻¹ ≤ D := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff', inv_inv] at hx
     have hxH : q⁻¹ * x * q ∈ H := hA_le_H hx
     have hxAH : (⟨q⁻¹ * x * q, hxH⟩ : ↥H) ∈ AH := hx
     have hthis : ((qH * ⟨q⁻¹ * x * q, hxH⟩ * qH⁻¹ : ↥H) : G) ∈ D := hq _ hxAH
@@ -95,7 +95,7 @@ theorem exists_mem_normalizer_of_mem_normalizer_sup
     rw [hcard1, hcard2]
   have hconj : conjugate A q⁻¹ = D := hqAeq
   have hnconj : conjugate D (g * q⁻¹) = D := by
-    rw [← conjugate_conjugate, ← hA, hconj]
+    rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hA, hconj]
   let n : G := g * q⁻¹
   have hnN : n ∈ Subgroup.normalizer (D : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -103,9 +103,9 @@ theorem exists_mem_normalizer_of_mem_normalizer_sup
     constructor
     · intro hx
       have hx' : x ∈ conjugate D n := by rw [hnconj]; exact hx
-      exact (mem_conjugate_iff D n x).mp hx'
+      exact (ComponentClassification.LiteratureLocal.mem_conjugate_iff' D n x).mp hx'
     · intro hx
-      have hx' : x ∈ conjugate D n := (mem_conjugate_iff D n x).mpr hx
+      have hx' : x ∈ conjugate D n := (ComponentClassification.LiteratureLocal.mem_conjugate_iff' D n x).mpr hx
       rwa [hnconj] at hx'
   refine ⟨n, hnN, ?_⟩
   have hnq : n⁻¹ * g = q := by

@@ -43,3 +43,13 @@ open CFSG.Monster.B.Co2.Native
 @[expose] def co3FiveKeyPts : List Nat := [0, 1, 2, 3, 4, 5, 6]
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CertificateChecks.KernelCo3Five
+open CFSG.RankThree.Native
+set_option maxRecDepth 400000
+
+public theorem keysOK : ∀ p ∈ co3FiveKeyPts, p < 276 := by decide
+
+end CertificateChecks.KernelCo3Five

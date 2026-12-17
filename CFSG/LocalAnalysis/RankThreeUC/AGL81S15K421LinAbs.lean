@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421MonoGood
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinGL
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,15 +20,13 @@ theorem smul_one_V3 : ∀ u : V3, (1 : ZMod 3) • u = u := by decide +kernel
 
 theorem smul_two_V3 : ∀ u : V3, (2 : ZMod 3) • u = u + u := by decide +kernel
 
-theorem zmod3_cases : ∀ a : ZMod 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-
 variable {G : Type} [Group G] (D : Mono81 G)
 
 @[expose] def IsType (e : G) (t : Fin 3) : Prop := ∃ n : G, n * e * n⁻¹ = D.av (rep t)
 
 theorem av_smul_mem {H : Subgroup G} {u : V3} (hu : D.av u ∈ H) (c : ZMod 3) :
     D.av (c • u) ∈ H := by
-  rcases zmod3_cases c with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl
   · rw [smul_zero_V3, D.av_zero]
     exact H.one_mem
   · rw [smul_one_V3]
@@ -66,7 +66,7 @@ theorem exists_indep [Finite G] {H : Subgroup G} (hHA : H ≤ D.A0) (h9 : Nat.ca
     have h3 := Subgroup.card_le_of_le hle
     rw [Nat.card_zpowers, orderOf_av D hu0, h9] at h3
     omega
-  obtain ⟨h', hh'H, hh'n⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨h', hh'H, hh'n⟩ := not_le_iff_exists_mem_notMem.1 hnot
   obtain ⟨v, rfl⟩ := D.mem_A0_iff.1 (hHA hh'H)
   have hv0 : v ≠ 0 := fun h0 => hh'n (av_mem_zpowers D (Or.inl h0))
   have hvu : v ≠ u := fun h0 => hh'n (av_mem_zpowers D (Or.inr (Or.inl h0)))

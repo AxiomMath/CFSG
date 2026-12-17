@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveCover
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalClass
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -86,16 +88,16 @@ theorem fieldRow_global_class_five (hset : SeitzSetting G L) {f : ℕ} {K : Type
     (by omega) (by omega : 1 ≤ 2 * f) hF hF4 (plusNode e) hG₀ hcomm
     (fun i j hij => exists_theta_plusNode (by omega) hC hq (by omega) hij)
   have hZ : center G₀ = ⊥ := by
-    rw [hcen, center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
+    rw [hcen, SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
   have hG₀L : LieModel G₀ .POmegaPlus (4 + 1) 2 (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   obtain ⟨-, -, -, hG₀q, -, -, htN⟩ :=
     exists_weakCT_plus_of_forall_cover (by omega) hKc hq hF hC hG₀ htC
   have hG₀perf : ⁅G₀, G₀⁆ = G₀ := Subgroup.isPerfect_iff.mp hG₀q.1
   have hLG : L ≤ G₀ := hG₀ ▸ le_iSup_plusNode e (by omega) hKc hq
   have hLmodel : LieModel L .POmegaPlus (4 + 1) 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+    LieModel.of_mulEquiv e.symm
       (E7Pilot.lieModel_coordinatePlus (by omega) hKc (by omega))
   have hLq : CFSG.IsQuasisimple L :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
@@ -142,7 +144,7 @@ theorem fieldRow_global_class_five (hset : SeitzSetting G L) {f : ℕ} {K : Type
       have hEq : G₀ = L :=
         le_antisymm (std_perfect_le hset.standardSetting hOut htC ht hG₀perf hG₀t) hLG
       have hLG₀ : LieModel G₀ .POmegaPlus (4 + 1) 2 f :=
-        LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.subgroupCongr hEq.symm) hLmodel
+        LieModel.of_mulEquiv (MulEquiv.subgroupCongr hEq.symm) hLmodel
       obtain ⟨-, -, h⟩ := lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq (Or.inl rfl)
         hG₀L (Or.inl (by decide)) hLG₀ rfl
       omega
@@ -190,21 +192,21 @@ theorem fieldRow_global_class_five (hset : SeitzSetting G L) {f : ℕ} {K : Type
   have hcomp0 := isComponent_perfectCore_subgroupOf hLq eP
   have hcomp0m : LieModel ((perfectCore (fixedSubgroup τ₀)).subgroupOf (fixedSubgroup τ₀))
       .POmegaPlus (4 + 1) 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       ((Subgroup.subgroupOfEquivOfLe (CFSG.Quasithin.perfectCore_le _)).trans eP).symm hLmodel
   have hfix : fixedSubgroup β = (fixedSubgroup τ₀).map ψ.toMonoidHom :=
-    CFSG.ComponentClassification.ExcSelector.fixedSubgroup_congr ψ τ₀
+    ComponentClassification.CatFC.fixedSubgroup_congr_eq ψ τ₀
   let Φ : fixedSubgroup τ₀ ≃* fixedSubgroup β :=
     ((fixedSubgroup τ₀).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)
-  have hD := CFSG.ComponentClassification.CatLeaf.isComponent_map_mulEquiv Φ hcomp0
-  have hDm := LieType.CurtisTits.lieModel_of_mulEquiv
+  have hD := Quasithin.E6.Spor.isComponent_map_mulEquiv' Φ hcomp0
+  have hDm := LieModel.of_mulEquiv
     (((perfectCore (fixedSubgroup τ₀)).subgroupOf (fixedSubgroup τ₀)).equivMapOfInjective
       Φ.toMonoidHom Φ.injective) hcomp0m
   obtain ⟨ψ', hψ'⟩ := exists_conj_eq_fieldAutT_of_component hσ (by omega : 5 ≤ 4 + 1) hβ hβ1
     hD hDm
   refine ⟨ψ.trans ψ', ?_⟩
-  rw [mulAut_congr_trans, mulAut_congr_self, ← hβdef, hψ']
+  rw [congr_trans_apply, mulAut_congr_eq, ← hβdef, hψ']
 
 theorem fieldRow_global_of_HR8_five (hset : SeitzSetting G L) {f : ℕ} {K : Type} [Field K]
     [Finite K] [CharP K 2] (hKc : Nat.card K = 2 ^ f) (hq : 4 ≤ Nat.card K)

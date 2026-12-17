@@ -17,21 +17,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup
   {J : Subgroup G} {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
   {Shape : ∀ {X : Type} [Group X], Subgroup X → Subgroup X → Subgroup X → Prop}
 
-private theorem zin_eq_inf_centralizer_aux {K : Type} [Group K] (S : Subgroup K) :
-    Zin S = S ⊓ Subgroup.centralizer (S : Set K) := by
-  ext y
-  constructor
-  · rintro ⟨⟨z, hz⟩, hzc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨hz, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro h hh
-    have := Subgroup.mem_center_iff.mp hzc ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · intro hy
-    obtain ⟨hyS, hyc⟩ := Subgroup.mem_inf.1 hy
-    refine Subgroup.mem_map.2 ⟨⟨y, hyS⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hyc g g.2)
-
 private theorem normalizer_le_normalizer_of_conj_mem {K : Type} [Group K] {S A : Subgroup K}
     (h : ∀ n ∈ Subgroup.normalizer (S : Set K), ∀ a ∈ A, n * a * n⁻¹ ∈ A) :
     Subgroup.normalizer (S : Set K) ≤ Subgroup.normalizer (A : Set K) := by
@@ -124,7 +109,7 @@ theorem typeAutPCard_of_extra [Fact p.Prime] (hX : ExtraFacts Typ p Shape) : Typ
 
 theorem typeTorusIrred_of_extra (hX : ExtraFacts Typ p Shape) : TypeTorusIrred Typ p := by
   intro K _ _ hK T A hAT hZA hinv
-  have hZ := zin_eq_inf_centralizer_aux (T : Subgroup K)
+  have hZ := spt_zin_eq (T : Subgroup K)
   have hNA : Subgroup.normalizer ((T : Subgroup K) : Set K) ≤ Subgroup.normalizer (A : Set K) :=
     normalizer_le_normalizer_of_conj_mem hinv
   rw [← hZ] at hZA ⊢
@@ -139,7 +124,7 @@ theorem typeTorusOnCenter_of_extra [Fact p.Prime] (hX : ExtraFacts Typ p Shape) 
     TypeTorusOnCenter Typ p := by
   intro K _ _ hK T c hcT hcC hc1 k hk
   have hcZ : c ∈ Zin (T : Subgroup K) := by
-    rw [zin_eq_inf_centralizer_aux]
+    rw [spt_zin_eq]
     exact Subgroup.mem_inf.mpr ⟨hcT, hcC⟩
   have hord : orderOf c = p := orderOf_eq_prime ((hX.sylow K hK T).2.2 c hcT) hc1
   have hck : c ^ k ≠ 1 := by

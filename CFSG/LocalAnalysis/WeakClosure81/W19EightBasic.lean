@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19EBridge
 public import CFSG.LocalAnalysis.WeakClosure81.W19K
 public import CFSG.LocalAnalysis.WeakClosure81.W19KSeries
 public import CFSG.LocalAnalysis.WeakClosure81.W19SixSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -40,8 +41,8 @@ theorem mem_gammaSet_one_iff (c : MinCex193 D V₀ V p X) {g : G} {B : Subgroup 
   refine ⟨fun ⟨hBA, g', hBg', hm⟩ => ⟨hBA, ?_⟩, fun ⟨hBA, hm⟩ => ⟨hBA, g, hBA, hm⟩⟩
   have h1 := E3.card_eq_two_pow_mul (E3.isPGroup_conjSubgroup c.isPGroup_V g') hBg'
   have h2 := E3.card_eq_two_pow_mul (E3.isPGroup_conjSubgroup c.isPGroup_V g) hBA
-  rw [E3.card_conjSubgroup, hm] at h1
-  rw [E3.card_conjSubgroup] at h2
+  rw [S153E.card_conjSubgroup153, hm] at h1
+  rw [S153E.card_conjSubgroup153] at h2
   have hpos : 0 < Nat.card B := Nat.card_pos
   have h3 : 2 ^ E3.mQuot (conjSubgroup V g) B * Nat.card B = 2 ^ 1 * Nat.card B := by
     rw [← h1, ← h2]
@@ -126,7 +127,7 @@ theorem X_inf_conj_M (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G) (h : Hy
 theorem normalizer_centralizerQuot (h : Hyp197 D V X E F g) :
     X ⊔ D.T ≤ normalizer (centralizerQuot (X ⊔ D.T) E F : Set G) := by
   intro k hk
-  refine E1.mem_normalizer_of_conj_mem fun c hc => ?_
+  refine mem_normalizer_of_forall fun c hc => ?_
   obtain ⟨hcH, hcF, hce⟩ := hc
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hk hcH) (Subgroup.inv_mem _ hk),
     Subgroup.mul_mem _ (Subgroup.mul_mem _ (h.normalizer_F hk) hcF)

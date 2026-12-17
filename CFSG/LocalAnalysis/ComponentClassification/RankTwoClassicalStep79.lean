@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockPermutationSylowLi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalStep75
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -23,7 +22,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -42,10 +44,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def O76 (Y : Subgroup G) : Subgroup G :=
   (standardComponentOddCore ↥(centralizer (Y : Set G))).map (centralizer (Y : Set G)).subtype
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf' {p : ℕ} {V X : Subgroup G} (hV : IsElemAbelian p V) :
-    IsElemAbelian p (V.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hV X
-
 namespace Cfg76
 
 variable {A R Y L : Subgroup G} (hc : Cfg76 A R Y L)
@@ -62,7 +60,7 @@ theorem center_eq_bot : center ↥(L.subgroupOf (centralizer (Y : Set G))) = ⊥
 
 theorem isElemAbelian_R (h32 : Lemma32) :
     IsElemAbelian 2 (R.subgroupOf (centralizer (Y : Set G))) :=
-  isElemAbelian_subgroupOf' (h32 G A hc.hyp R hc.sylowR)
+  LocalAnalysis.RankThreeTheoremC.thg_isElemAbelian_subgroupOf (h32 G A hc.hyp R hc.sylowR)
 
 theorem four_le_R : 4 ≤ Nat.card (R.subgroupOf (centralizer (Y : Set G))) := by
   rw [Nat.card_congr (subgroupOfEquivOfLe hc.R_le_centralizer_Y).toEquiv]
@@ -71,7 +69,7 @@ theorem four_le_R : 4 ≤ Nat.card (R.subgroupOf (centralizer (Y : Set G))) := b
 theorem R_le_centralizer' : R.subgroupOf (centralizer (Y : Set G)) ≤
     centralizer ((L.subgroupOf (centralizer (Y : Set G)) : Subgroup ↥(centralizer (Y : Set G))) :
       Set ↥(centralizer (Y : Set G))) := by
-  rw [Lemma37.centralizer_subgroupOf hc.L_le_centralizer]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hc.L_le_centralizer]
   intro r hr
   exact mem_subgroupOf.mpr (hc.R_le_centralizer_L (mem_subgroupOf.mp hr))
 
@@ -88,7 +86,7 @@ theorem exists_conj
   refine ⟨c, mem_inf.mpr ⟨c.2, ?_⟩, r, mem_subgroupOf.mp hr, fun hmem => hcr ?_⟩
   · rw [mem_centralizer_singleton_iff] at hcx ⊢
     exact congrArg Subtype.val hcx
-  · rw [Lemma37.centralizer_subgroupOf hc.L_le_centralizer, mem_subgroupOf]
+  · rw [StandardSubgroupAPI.centralizer_subgroupOf hc.L_le_centralizer, mem_subgroupOf]
     simpa using hmem
 
 omit [Finite G] hc in
@@ -159,7 +157,7 @@ theorem conj_mem_E
   have hH₂ : RankTwoHyp ↥CZ (L.subgroupOf CZ) :=
     ⟨LocalAnalysis.ComponentInitial.kProper_subgroup
         (fun e h => SectionRank.catalog_of_mulEquiv e h) hc.kProper _, hstd, hnn,
-      two_le_pRank_centralizer_subgroupOf' hZA hc.L_le_A hc.rank⟩
+      RankTwoL3Even.two_le_pRank_centralizer_subgroupOf hZA hc.L_le_A hc.rank⟩
   set e := subgroupOfEquivOfLe hLCZ
   obtain ⟨f⟩ := hc.a5
   have hX : Nat.card (rankTwoX ((L.subgroupOf CZ).map
@@ -168,7 +166,7 @@ theorem conj_mem_E
       ⟨(QuotientGroup.congr (center _) (center _) e (Subgroup.map_center_eq e)).trans f⟩ ?_ ?_ ?_
     · rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv]
       exact hc.oddCenter
-    · rw [Lemma37.centralizer_subgroupOf hLCZ,
+    · rw [StandardSubgroupAPI.centralizer_subgroupOf hLCZ,
         ← Subgroup.inf_subgroupOf_left (centralizer (L : Set G)) CZ,
         Lemma37.isSylowOf_subgroupOf_iff hRZ inf_le_left]
       exact Lemma37.isSylowOf_of_isSylowOf_inf_normalizer hRL
@@ -221,13 +219,13 @@ theorem conj_mem_E
   have hN := normal_sup_of_card hEZ hX hcard
   intro c hc' r hr hr2
   have hrZ : (⟨r, hEC hr⟩ : ↥CZ) ∈ EZ := mem_subgroupOf.mpr hr
-  have h1 := hN.conj_mem _ (mem_sup_left hrZ) ⟨c, hc'⟩
+  have h1 := hN.conj_mem _ (Subgroup.mem_sup_left hrZ) ⟨c, hc'⟩
   have h2 : (⟨c, hc'⟩ * ⟨r, hEC hr⟩ * (⟨c, hc'⟩ : ↥CZ)⁻¹) ^ 2 ^ 1 = 1 := by
     apply Subtype.ext
     simp only [Subgroup.coe_pow, Subgroup.coe_mul, Subgroup.coe_inv, OneMemClass.coe_one, pow_one]
     rw [sq, show c * r * c⁻¹ * (c * r * c⁻¹) = c * (r * r) * c⁻¹ by group, ← sq, hr2]
     group
-  have h3 := mem_of_mem_sup odd_card_standardComponentOddCore hOE h1 h2
+  have h3 := mem_of_mem_sup GMS78.odd_card_standardComponentOddCore' hOE h1 h2
   exact mem_subgroupOf.mp h3
 
 end Cfg76

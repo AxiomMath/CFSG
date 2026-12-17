@@ -41,14 +41,6 @@ theorem hasNormalPComplement_of_map {X Y : Type*} [Group X] [Group Y] [Finite X]
     exact hnK
   exact hker (hord ▸ orderOf_dvd_natCard _)
 
-theorem isSylowOf_map_hom {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf p P K) (f : X →* Y) :
-    CFSG.ABGLocalTools.IsSylowOf p (P.map f) (K.map f) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (f.subgroupMap_surjective K), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 theorem eq_top_of_isPGroup_quotient {X : Type*} [Group X] [Finite X]
     (hno : ∀ N : Subgroup X, N.Normal → N.index ≠ 3) (N : Subgroup X) [N.Normal]
     (hN : IsPGroup 3 (X ⧸ N)) : N = ⊤ := by
@@ -95,7 +87,7 @@ theorem l62_bar_point {X : Type} [Group X] [Finite X] {S : Sylow 3 X} {x z : X}
       ¬ 3 ∣ Nat.card ↥(centralizer ({x} : Set X) ⊓ (barMk X).ker) ∧
       CFSG.Open.pRank 3 (centralizer ({barMk X x} : Set (Bar X))) = 2 := by
   have hxord : orderOf x = 3 := orderOf_eq_prime h.x_pow h.x_ne
-  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := K2.qs_not_dvd_core
+  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := GL83P3L28Red.not_dvd_core
   have hx1 : barMk X x ≠ 1 := by
     intro h1
     have hk : x ∈ primeComplementCore (G := X) 3 := (QuotientGroup.eq_one_iff x).mp h1
@@ -109,7 +101,7 @@ theorem l62_bar_point {X : Type} [Group X] [Finite X] {S : Sylow 3 X} {x z : X}
     intro hdvd
     have h1 : Nat.card ↥(centralizer ({x} : Set X) ⊓ (barMk X).ker) ∣
         Nat.card ↥(primeComplementCore (G := X) 3) :=
-      Subgroup.card_dvd_of_le (inf_le_right.trans K2.qs_ker.le)
+      Subgroup.card_dvd_of_le (inf_le_right.trans K2.pa_ker.le)
     exact hO (hdvd.trans h1)
   have hcent2 : CFSG.Open.pRank 3 (centralizer ({x} : Set X)) = 2 :=
     T29.pRank_centralizer_eq_two_of_sylow h.rank.ge h.x_mem hxord h.cent

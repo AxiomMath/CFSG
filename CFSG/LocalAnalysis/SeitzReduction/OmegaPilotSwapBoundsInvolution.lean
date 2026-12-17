@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsRadical
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -64,11 +65,6 @@ section Extension
 variable {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem polar_eq_zero_of_totallySingular {U : Submodule K V} (hU : ∀ u ∈ U, Q u = 0) {x y : V}
-    (hx : x ∈ U) (hy : y ∈ U) : polar Q x y = 0 := by
-  rw [polar, hU _ (U.add_mem hx hy), hU x hx, hU y hy, sub_zero, sub_zero]
-
 theorem exists_totallySingular_succ {p : ℕ} [Fact p.Prime] [CharP K p]
     (hQ : (polarBilin Q).Nondegenerate) {a : V} {U : Submodule K V} (hU : ∀ u ∈ U, Q u = 0)
     (hUa : ∀ u ∈ U, polar Q u a = 0) (hd : 2 * Module.finrank K U + 4 ≤ Module.finrank K V) :
@@ -88,7 +84,7 @@ theorem exists_totallySingular_succ {p : ℕ} [Fact p.Prime] [CharP K p]
       change polar Q (u + c • a) v = 0
       rw [polar_add_left, polar_smul_left, h1 u hu, h2, smul_zero, add_zero]
   have hUX : U ≤ X := fun u hu => (hmemX u).mpr
-    ⟨fun u' hu' => polar_eq_zero_of_totallySingular hU hu' hu, by rw [polar_comm]; exact hUa u hu⟩
+    ⟨fun u' hu' => polar_eq_zero_of_singular hU hu' hu, by rw [polar_comm]; exact hUa u hu⟩
   have hXdim : Module.finrank K V - (Module.finrank K U + 1) ≤ Module.finrank K X := by
     rw [hX, LinearMap.BilinForm.finrank_orthogonal hQ]
     have h1 := Submodule.finrank_add_le_finrank_add_finrank U (K ∙ a)
@@ -253,11 +249,11 @@ theorem exists_twoSubgroup_of_totallySingular (hQ : (polarBilin Q).Nondegenerate
       obtain ⟨c', rfl⟩ := Submodule.mem_span_singleton.mp hz
       change polarBilin Q (t v - v) x = 0
       rw [polarBilin_apply_apply, ← hyz, polar_add_left, polar_smul_left,
-        polar_eq_zero_of_totallySingular hTsing hy hx, polar_comm, hTa x hx, smul_zero, add_zero]
+        polar_eq_zero_of_singular hTsing hy hx, polar_comm, hTa x hx, smul_zero, add_zero]
     exact mem_fixSpace.mp hmem
   obtain ⟨R, hR2, hRle, hRrad, hRcard⟩ := exists_twoSubgroup_centralizer_of_setup (a := a)
     (f := f) hQ hE hs hss hind (fun i => hTsing _ (heT i))
-    (fun i j => polar_eq_zero_of_totallySingular hTsing (heT i) (heT j)) hef
+    (fun i j => polar_eq_zero_of_singular hTsing (heT i) (heT j)) hef
     (fun i => hTfix _ (heT i)) (fun v => by rw [hspan]; exact hW v)
   refine ⟨R, hR2, hRle, hspan ▸ hRrad, le_trans (Nat.pow_le_pow_right Nat.card_pos ?_) hRcard⟩
   have hN : c ≤ Module.finrank K (radicalKer Q e f a) := by

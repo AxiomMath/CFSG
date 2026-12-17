@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -15,25 +16,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecA
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open CFSG.Assembly.LowTwoRank (StatedSL)
 open scoped IsMulCommutative commutatorElement
-
-theorem isQuasisimple_of_simple {X : Type} [Group X] [hs : IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  have hcen : Subgroup.center X = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have hc : ⁅a, b⁆ ∈ commutator X :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).isSimpleGroup
 
 theorem exists_ne_of_mulEquiv_slThree {X : Type} [Group X]
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) : ∃ a b : X, a * b ≠ b * a := by
@@ -115,11 +97,6 @@ section Internal
 
 variable {G : Type} [Group G]
 
-theorem autOn_le_normalizer_autOn {V H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    autOn H V ≤ Subgroup.normalizer (autOn K V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hHK
-
 variable [Finite G]
 
 theorem eq_bot_of_le_centralizer_autOn {V M L₀ : Subgroup G}
@@ -137,7 +114,7 @@ theorem eq_bot_of_le_centralizer_autOn {V M L₀ : Subgroup G}
     have h1 : x ∈ Subgroup.normalizer (autOn M V : Set (MulAut ↥V)) := Subgroup.le_normalizer hx
     have h2 : x ∈ Subgroup.normalizer
         (Subgroup.centralizer (autOn L₀ V : Set (MulAut ↥V)) : Set (MulAut ↥V)) :=
-      le_normalizer_centralizer (autOn_le_normalizer_autOn (V := V) hML) hx
+      le_normalizer_centralizer (H13.autOn_le_normalizer_82 (V := V) hML) hx
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   have hQ1 := CFSG.LieType.BorelTits.le_pCoreOf 2 hQY hQn hQ2
   have hQ3 := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -210,28 +187,28 @@ theorem not_isFFModule_of_case_six (h37 : Vol2Native.A37ForSQTKCat)
     exact hsum
   have hc₂ : commV (autOn (CFSG.conjugate L t) (fsuVM T L I)) =
       (commV (autOn L (fsuVM T L I))).map σ.toMonoidHom := by
-    rw [hK₂, commV_map_conj]
+    rw [hK₂, CGT.PushingUpLit.CGT6.nrr_commV_map_conj]
   have hsum₂ : DirectSumOfCopies (autOn (CFSG.conjugate L t) (fsuVM T L I))
       (commV (autOn (CFSG.conjugate L t) (fsuVM T L I))) ⊥
       (FFModel.nat (StatedSL 3 (ZMod 2))) 4 := by
     rw [hc₂, hK₂]
     exact directSumOfCopies_map_conj hsum₁ σ
-  have := Vol2Native.A312L.Seven.slThree_isSimple
+  have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hs₁ : IsSimpleGroup ↥(autOn L (fsuVM T L I)) := e₁.isSimpleGroup
   have hs₂ : IsSimpleGroup ↥(autOn (CFSG.conjugate L t) (fsuVM T L I)) := e₂.isSimpleGroup
   have hK₁X : IsComponentOf (autOn L (fsuVM T L I)) (autOn (fsuL0 T L ⊔ T) (fsuVM T L I)) :=
     ⟨A4.autOn_mono ((le_fsuL0 T L).trans le_sup_left),
       A4.autOn_subnormal (isSubnormal_sup (le_fsuL0 T L) (normal_fsuL0 hloc)),
-      isQuasisimple_of_simple (exists_ne_of_mulEquiv_slThree e₁)⟩
+      LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple (exists_ne_of_mulEquiv_slThree e₁)⟩
   have hK₂X : IsComponentOf (autOn (CFSG.conjugate L t) (fsuVM T L I))
       (autOn (fsuL0 T L ⊔ T) (fsuVM T L I)) :=
     ⟨A4.autOn_mono ((conjugate_le_fsuL0 ht).trans le_sup_left),
       A4.autOn_subnormal (isSubnormal_sup (conjugate_le_fsuL0 ht)
         (normal_fsuL0_conjugate hloc ht)),
-      isQuasisimple_of_simple (exists_ne_of_mulEquiv_slThree e₂)⟩
+      LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple (exists_ne_of_mulEquiv_slThree e₂)⟩
   have hK₁₂ : autOn L (fsuVM T L I) ⊔ autOn (CFSG.conjugate L t) (fsuVM T L I) =
       autOn (fsuL0 T L) (fsuVM T L I) := by
-    rw [← autOn_sup_eq hLV hLtV, ← fsuL0_eq_sup h37 h38 hyp ht htn]
+    rw [← S127.Mod.autOn_sup hLV hLtV, ← fsuL0_eq_sup h37 h38 hyp ht htn]
   have hC : fixV (autOn L (fsuVM T L I) ⊔ autOn (CFSG.conjugate L t) (fsuVM T L I)) =
       (fsuCVM T L I).subgroupOf (fsuVM T L I) := by
     rw [hK₁₂]
@@ -245,7 +222,7 @@ theorem not_isFFModule_of_case_six (h37 : Vol2Native.A37ForSQTKCat)
   obtain ⟨hsupV, hinfV, -⟩ := ha t ht htn
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hUtV : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
-    have h := conjugate_mono hUV t
+    have h := GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' hUV t
     rwa [conjugate_fsuVM (le_fsuM T L ht)] at h
   have hCV : fsuCVM T L I ≤ fsuVM T L I := inf_le_left
   have hsup' : (fsuUL T L I).subgroupOf (fsuVM T L I) ⊔
@@ -308,3 +285,20 @@ theorem not_isFFModule_of_case_six (h37 : Vol2Native.A37ForSQTKCat)
 end CaseSix
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem pCore_le_subgroupOf_oTwoZIn (J : Subgroup G) :
+    CFSG.pCore 2 ↥J ≤ (oTwoZIn J).subgroupOf J := by
+  intro x hx
+  rw [Subgroup.mem_subgroupOf]
+  refine ⟨x, ?_, rfl⟩
+  show QuotientGroup.mk' (CFSG.pCore 2 ↥J) x ∈ Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J)
+  rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).2 hx]
+  exact Subgroup.one_mem _
+
+end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

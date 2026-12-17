@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsLines
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -87,7 +88,7 @@ theorem tauLine_commute_iff {L M : NonisoLine F} (hLM : L ≠ M) :
       rw [add_smul, one_smul, hc', sub_add_cancel]
     have h0 := eq_zero_of_smul_eq_smul hLM L.gen_mem L.gen_ne_zero M.gen_mem hab
     rcases mul_eq_zero.mp h0 with h0 | h0
-    · exact absurd h0 (two_ne_zero' h)
+    · exact absurd h0 (OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h)
     · exact (div_eq_zero_iff.mp h0).resolve_right hu
   · intro h0
     have h0' : gramForm h (1 : Matrix (Fin 3) (Fin 3) F) M.gen L.gen = 0 := by
@@ -108,7 +109,7 @@ theorem tauLin_tauLin_eq_self_iff {L M : NonisoLine F} (hLM : L ≠ M) (y : Fin 
         gramForm h (1 : Matrix (Fin 3) (Fin 3) F) M.gen y = 0 := by
   have hu := L.gramForm_gen (h := h)
   have hu' := M.gramForm_gen (h := h)
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   constructor
   · intro hy
     have h1 : tauLin h M.gen y = tauLin h L.gen y := by

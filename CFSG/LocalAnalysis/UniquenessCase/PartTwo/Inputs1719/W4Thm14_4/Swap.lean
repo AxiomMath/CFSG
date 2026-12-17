@@ -107,15 +107,15 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
     exact sup_le (hL₁cent.trans (Subgroup.centralizer_le_normalizer (L₂ : Set (MulAut W))))
       Subgroup.le_normalizer
   have hconj₁ : ∀ x ∈ X, ∀ l ∈ L₁, x * l * x⁻¹ ∈ L₁ :=
-    conj_mem_of_normal_subgroupOf hL₁X hL₁nX
+    CFSG.LocalAnalysis.WeakClosure81.conj_mem_of_normal_subgroupOf hL₁X hL₁nX
   have hconj₂ : ∀ x ∈ X, ∀ l ∈ L₂, x * l * x⁻¹ ∈ L₂ :=
-    conj_mem_of_normal_subgroupOf hL₂X hL₂nX
+    CFSG.LocalAnalysis.WeakClosure81.conj_mem_of_normal_subgroupOf hL₂X hL₂nX
   have key : ∀ K : Subgroup (MulAut W), IsComponentOf K Y → K ≤ X → K = L₁ ∨ K = L₂ :=
     fun K hK hKX => component_eq_left_or_right_of_le_sup hc₁ hc₂ hK hKX hX
   have hgen₁ : (⨆ g ∈ Y, L₁.map (MulAut.conj g).toMonoidHom) = X :=
     iSup_conj_eq_of_swap hc₁ hc₂ ha₁ ha₂ hne hX hXn hsw
   have hHc₁ : X = ⨆ X' ∈ conjSet L₁ Y, X' := by
-    rw [iSup_conjSet_eq_biSup_conj]
+    rw [Thm14_5.iSup_conjSet_eq]
     exact hgen₁.symm
   obtain ⟨hbi, -, hHY, -, hnormH, hXne⟩ := h_facts hc₁ hHc₁
   have htop : (⨆ I ∈ irrSet X, I) = ⊤ :=
@@ -126,7 +126,7 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
   have hsw' : ∃ g ∈ Y, L₁ = L₂.map (MulAut.conj g).toMonoidHom := by
     obtain ⟨g, hg, hg2⟩ := hsw
     refine ⟨g⁻¹, Y.inv_mem hg, ?_⟩
-    rw [hg2, CFSG.Quasithin.B19.map_conj_map_conj, inv_mul_cancel]
+    rw [hg2, Asc81c.Pf.map_conj_map_conj, inv_mul_cancel]
     rw [show (MulAut.conj (1 : MulAut W)).toMonoidHom = MonoidHom.id (MulAut W) by
       ext x
       simp]
@@ -134,7 +134,7 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
   have hgen₂ : (⨆ g ∈ Y, L₂.map (MulAut.conj g).toMonoidHom) = X :=
     iSup_conj_eq_of_swap hc₂ hc₁ ha₂ ha₁ (Ne.symm hne) (by rw [hX, sup_comm]) hXn hsw'
   have hHc₂ : X = ⨆ X' ∈ conjSet L₂ Y, X' := by
-    rw [iSup_conjSet_eq_biSup_conj]
+    rw [Thm14_5.iSup_conjSet_eq]
     exact hgen₂.symm
   have hL₁mem : L₁ ∈ conjSet L₂ Y := by
     obtain ⟨g, hg, hg2⟩ := hsw'
@@ -156,13 +156,13 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
   have hXmap : X.map (MulAut.conj t).toMonoidHom = X :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hnormX htY)
   have hK₁comp : IsComponentOf (L₁.map (MulAut.conj t).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hc₁ htY
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hc₁ htY
   have hK₁le : L₁.map (MulAut.conj t).toMonoidHom ≤ X := by
     have hle : L₁.map (MulAut.conj t).toMonoidHom ≤ X.map (MulAut.conj t).toMonoidHom :=
       Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hL₁X
     rwa [hXmap] at hle
   have hK₂comp : IsComponentOf (L₂.map (MulAut.conj t).toMonoidHom) Y :=
-    isComponentOf_map_conj_of_mem hc₂ htY
+    HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hc₂ htY
   have hK₂le : L₂.map (MulAut.conj t).toMonoidHom ≤ X := by
     have hle : L₂.map (MulAut.conj t).toMonoidHom ≤ X.map (MulAut.conj t).toMonoidHom :=
       Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hL₂X
@@ -199,7 +199,7 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
         · rfl
       have hforall := forall_unique_of_unique hW hO2 hB hc₂ hHc₂ hU huniq
       have hbot := commSub_commSub_eq_bot_of_unique hW hO2 hB hc₂ hHc₂ hfix hforall
-        (self_mem_conjSet L₂ Y) hL₁mem (Ne.symm hne)
+        (s15_T7_mem_conjSet_self L₂ Y) hL₁mem (Ne.symm hne)
       refine ⟨hsw, ?_⟩
       have hcommut : ⁅L₁, L₂⁆ = ⊥ := by
         rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -219,7 +219,7 @@ theorem w4Thm14_4_swap (hKI : KInvolGen) (hKS : KSimpleGen2) (hPair : KA5PairIrr
           exact absurd (by rw [hUL₂]; exact bot_le) hnot
       have hforall := forall_unique_of_unique hW hO2 hB hc₁ hHc₁ hU huniq
       exact ⟨hsw, commSub_commSub_eq_bot_of_unique hW hO2 hB hc₁ hHc₁ hfix hforall
-        (self_mem_conjSet L₁ Y) hsw hne⟩
+        (s15_T7_mem_conjSet_self L₁ Y) hsw hne⟩
   by_cases hcase : ∃ U ∈ irrSet X, commSub U L₁ = ⊥ ∨ commSub U L₂ = ⊥
   · exact Or.inl (support_case hcase)
   · push Not at hcase

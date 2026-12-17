@@ -17,13 +17,6 @@ private theorem tqq_ker_comp_mk'_center {X R : Type*} [Group X] [Group R]
   rw [MonoidHom.ker_comp_of_injective _ _ (MulEquiv.injective θ),
     QuotientGroup.ker_mk']
 
-private theorem tqq_map_commutator_eq {G H : Type*} [Group G] [Group H]
-    (ρ : G →* H) (hρ : Function.Surjective ρ) :
-    (commutator G).map ρ = commutator H := by
-  rw [commutator_def G, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective ρ hρ,
-    commutator_def H]
-
 private theorem tqq_center_comap {G H : Type*} [Group G] [Group H]
     (ρ : G →* H) (hρ : Function.Surjective ρ) (hG : commutator G = ⊤)
     (hK : ρ.ker ≤ Subgroup.center G) :
@@ -107,7 +100,7 @@ theorem ggTorsion_quasisimple_image {X : Type} [Group X] {R : Type} [Group R]
   let ρ : ↥J →* ↥Jb := π.subgroupMap J
   have hρ : Function.Surjective ρ := MonoidHom.subgroupMap_surjective π J
   constructor
-  · rw [← tqq_map_commutator_eq ρ hρ, hJ.1, Subgroup.map_top_of_surjective ρ hρ]
+  · rw [← map_commutator_top ρ hρ, hJ.1, Subgroup.map_top_of_surjective ρ hρ]
   · obtain ⟨e⟩ := ggTorsion_centerQuot_image_equiv θ hJ.1
     exact (MulEquiv.isSimpleGroup_congr e).mp hJ.2
 

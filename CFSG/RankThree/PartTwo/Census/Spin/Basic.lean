@@ -12,12 +12,9 @@ open TauCeti
 
 variable {M : Type*} [Group M] (H : Subgroup M)
 
-theorem map_subtype_commutator : (commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 noncomputable def commutatorEquiv : ↥(commutator H) ≃* ↥⁅H, H⁆ :=
   (Subgroup.equivMapOfInjective (commutator H) H.subtype Subtype.val_injective).trans
-    (MulEquiv.subgroupCongr (map_subtype_commutator H))
+    (MulEquiv.subgroupCongr (Subgroup.map_subtype_commutator H))
 
 noncomputable def toQuotient : ↥⁅H, H⁆ →* DerivedCentralQuotient H :=
   (QuotientGroup.mk' _).comp (commutatorEquiv H).symm.toMonoidHom
@@ -158,7 +155,7 @@ theorem unique {T : Module.End ℚ V} {X X' : Matrix η η ℤ} (h : HasIntMatri
     apply Subtype.ext
     simpa only [AddSubmonoidClass.coe_finsetSum, AddSubgroup.coe_zsmul] using hs
   have := congrArg (fun x => b.repr x r) hM
-  simpa [map_sum, Finsupp.smul_apply, Module.Basis.repr_self, Finsupp.single_apply] using this
+  simpa [map_sum, smul_apply, Module.Basis.repr_self, Finsupp.single_apply] using this
 
 theorem mul [DecidableEq η] {T T' : Module.End ℚ V} {X X' : Matrix η η ℤ} (h : HasIntMatrix b T X)
     (h' : HasIntMatrix b T' X') : HasIntMatrix b (T * T') (X * X') := by

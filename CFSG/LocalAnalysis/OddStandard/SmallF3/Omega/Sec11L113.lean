@@ -25,7 +25,7 @@ theorem asc82Lemma113_of (hp : Asc82Pre11) : Asc82Lemma113 := by
   have htA : t ∈ secA t S L := by
     have h := hm.perm.mem (Pi.single 0 1)
     rwa [← hm.t_eq] at h
-  rcases Sec11Model.cent_T_Q hp hctx hm with ⟨hAlt, hC⟩ | ⟨hAlt, r, hr2, hC, -, hract⟩
+  rcases sec11_cent_T_Q hp hctx hm with ⟨hAlt, hC⟩ | ⟨hAlt, r, hr2, hC, -, hract⟩
   ·
     obtain ⟨x0, hx0T, hx02, hx0ty⟩ := sec113_exists_x0_A hp hctx hm hAlt
     obtain ⟨x, hxT, hx2, hρx, h1, h2⟩ := sec113_correct hp hctx hm hx0T hx02 hx0ty.shape

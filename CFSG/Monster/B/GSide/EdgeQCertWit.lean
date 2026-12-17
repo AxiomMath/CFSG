@@ -45,30 +45,22 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate120
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
 public import Certificates.Certificate3054
 public import Certificates.Certificate3055
-public import Certificates.Certificate3056
 public import Certificates.Certificate3058
 public import Certificates.Certificate3059
 public import Certificates.Certificate3062
 public import Certificates.Certificate3063
-public import Certificates.Certificate3072
 public import Certificates.Certificate3073
 public import Certificates.Certificate3074
 public import Certificates.Certificate3075
@@ -80,15 +72,9 @@ public import Certificates.Certificate3080
 public import Certificates.Certificate3081
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3124
@@ -107,14 +93,11 @@ public import Certificates.Certificate16033
 public import Certificates.Certificate16035
 public import Certificates.Certificate16036
 public import Certificates.Certificate16040
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
 public import Certificates.Certificate16003
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
@@ -122,10 +105,7 @@ public import Certificates.Certificate16042
 public import Certificates.Certificate16951
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate3066
-public import Certificates.Certificate3067
 public import Certificates.Certificate3032
-public import Certificates.Certificate3068
 public import Certificates.Certificate3069
 
 public noncomputable section
@@ -199,16 +179,11 @@ theorem lamU0_mem_edgeL :
       (congrArg (fun a : cEdgeFix => ((a : Shat) : Dfull)) h).symm
     exact cw0_ne_cu 0 (hinj e)
 
-theorem wit_checks :
-    Co2.Native.vectors.contains 1023447 = true ∧ bWcode 6144 1023447 = 1 ∧
-    bWcode (6144 ^^^ 31) 1023447 = 0 :=
-  Certificates.certificate3134
-
 theorem bV_u0_wit :
     bV (Unitary.sigmaW + wFr)
     (decW 1023447) = 0 :=
     by
-  rw [Unitary.sigmaW_eq_decW, wFr_eq_decW, ← Co2.decW_xor, bV_decW, wit_checks.2.2]
+  rw [Unitary.sigmaW_eq_decW, wFr_eq_decW, ← Co2.decW_xor, bV_decW, Certificates.certificate3134.2.2]
   rfl
 
 @[expose] def witE : Ehat := (psiW_surjective (decW 1023447)).choose
@@ -220,7 +195,7 @@ theorem exists_clabel_eq_witE :
     CVert, clabel y₀ = witE := by
   have hΩ : psiW witE ∈ Unitary.OmegaW := by
     rw [psiW_witE]
-    exact Unitary.decW_mem_OmegaW wit_checks.1
+    exact Unitary.decW_mem_OmegaW Certificates.certificate3134.1
   obtain ⟨s, hs⟩ := exists_label_of_psiW_mem_OmegaW hΩ
   refine ⟨cvMul cv0 s, ?_⟩
   rw [clabel_cvMul, clabel_cv0, hs]
@@ -240,7 +215,7 @@ theorem witE_not_mem_cEdgeFix :
   have h := (not_mem_cEdgeFix_iff_of_edgeQ (x := edgeQOf witE.2) witE.2).2 (by
     have e : qToEhat (x := edgeQOf witE.2) witE.2 = witE := rfl
     rw [e, psiW_witE]
-    exact bV_sigma_decW_one wit_checks.2.1)
+    exact bV_sigma_decW_one Certificates.certificate3134.2.1)
   exact h
 
 theorem conj_mem_cEdgeFix_iff
@@ -264,7 +239,7 @@ theorem edgeQCert_hWit :
   obtain ⟨a, ha⟩ := edgeL_conj edgeU0_mem_edgeL lamU0_mem_edgeL
   have hb₀ : clabelS y₀ = elS witE.2 := Subtype.ext hy₀
   have hy : clabelS (cvMul y₀ (a : Shat)⁻¹) = (a : Shat) * clabelS y₀ * (a : Shat)⁻¹ := by
-    rw [clabelS_cvMul, inv_inv]
+    rw [Amalgam.clabelS_cvMul, inv_inv]
   have haE : (a : Shat) ∈ cEdgeStab := cEdgeFix_le_cEdgeStab a.2
   have hb₀E : clabelS y₀ ∈ cEdgeStab := hb₀ ▸ mem_cEdgeStab_of_mem_Ehat witE.2
   have hs : clabelS (cvMul y₀ (a : Shat)⁻¹) ∈ cvSetStab {cv0, cw0} := by

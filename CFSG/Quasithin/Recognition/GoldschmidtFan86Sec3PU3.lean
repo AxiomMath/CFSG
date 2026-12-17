@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec3PU
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec3Sym3
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec3Norm
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Stmt
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -119,7 +121,7 @@ theorem exists_quot_equiv_perm3 (L : LocalFacts F) (hp3 : pval Γ α = 3)
         CFSG.LieType.BorelTits.pCore_isPGroup 2
       have hN : (Subgroup.map φ' (CFSG.Open.pCore 2 ↥H)).Normal := hMn.map φ' hsurj
       have hNp : IsPGroup 2 (Subgroup.map φ' (CFSG.Open.pCore 2 ↥H)) := hM2.map φ'
-      have hbot := Sym3.eq_bot_of_normal_isPGroup _ hNp
+      have hbot := normal_isPGroup_perm_three_eq_bot _ hNp
       exact (Subgroup.map_eq_bot_iff _).1 hbot hh
   have : φ'.ker.Normal := MonoidHom.normal_ker φ'
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerEq.symm).trans

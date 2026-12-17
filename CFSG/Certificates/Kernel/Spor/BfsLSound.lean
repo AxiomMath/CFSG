@@ -5,6 +5,12 @@ public import CFSG.Sporadic.HNOddCore.SCheckInputs
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.PWord
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.Basic_3
 
 public section
 
@@ -14,15 +20,9 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PEnum
 
 private def Lex (a b c d : Nat) : Prop := a < c ∨ (a = c ∧ b < d)
 
-private theorem blt_dec' (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-private theorem beq_dec' (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
-
 private theorem lexLtK_iff {a b c d : Nat} : lexLtK a b c d = true ↔ Lex a b c d := by
   unfold lexLtK Lex
-  rw [CFSG.KS.Raw.Orb.bIf_eq, CFSG.KS.Raw.Orb.bAnd_eq, blt_dec', beq_dec', blt_dec']
+  rw [CFSG.KS.Raw.Orb.bIf_eq, CFSG.KS.Raw.Orb.bAnd_eq, blt_eq_decide, cen_beq, blt_eq_decide]
   by_cases h : a < c <;> simp [h]
 
 private theorem hd_spec {m root cnt : Nat} {PTS POS PAR LAB : Nat → Nat}
@@ -134,67 +134,6 @@ private theorem Facts.order_lt (F : Facts m k cnt L T pos par lab) {i i' : Nat} 
 
 end Facts
 
-private theorem forIn_range'_yield' {β : Type} (n s : Nat) (init : β)
-    (f : Nat → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) := by
-  induction n generalizing s init P with
-  | zero => simpa using h0
-  | succ n ih =>
-    rw [List.range'_succ, List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by omega) init h0
-    rw [Nat.add_zero] at hb
-    rw [hb]
-    have := ih (s + 1) b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by omega) b hbj
-      exact ⟨b'', by rw [show s + 1 + j = s + (j + 1) by omega]; exact e, p⟩) hP
-    simpa using this
-
-private theorem forIn_list_yield {α β : Type} (l : List α) (init : β)
-    (f : α → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j (hj : j < l.length), ∀ b, P j b →
-      ∃ b', f l[j] b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P l.length (Id.run (forIn l init f)) := by
-  induction l generalizing init P with
-  | nil => simpa using h0
-  | cons a l ih =>
-    rw [List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by simp) init h0
-    rw [List.getElem_cons_zero] at hb
-    rw [hb]
-    have := ih b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by simp only [List.length_cons]; omega) b hbj
-      rw [List.getElem_cons_succ] at e
-      exact ⟨b'', e, p⟩) hP
-    simpa using this
-
-private theorem forIn_array_yield {α β : Type} (A : Array α) (init : β)
-    (f : α → β → Id (ForInStep β)) (P : Nat → β → Prop)
-    (h : ∀ j (hj : j < A.size), ∀ b, P j b →
-      ∃ b', f A[j] b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P A.size (Id.run (forIn A init f)) := by
-  have := forIn_list_yield A.toList init f P (fun j hj b hb => by
-    obtain ⟨b', e, p⟩ := h j (by simpa using hj) b hb
-    exact ⟨b', by rw [Array.getElem_toList]; exact e, p⟩) h0
-  rwa [Array.length_toList, Array.forIn_toList] at this
-
-private theorem push_lt' {a : Array Nat} {x : Nat} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-private theorem push_eq' {a : Array Nat} {x : Nat} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
-
-private theorem set_get' {α : Type} [Inhabited α] {a : Array α} {y z : Nat} {v : α}
-    (hz : z < a.size) : (a.set! y v)[z]! = if y = z then v else a[z]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds y v) z (by simp; omega),
-    Array.getElem_setIfInBounds hz, getElem!_pos a z hz]
-
-private theorem ofFn_get {cnt : Nat} {f : Nat → Nat} {i : Nat} (hi : i < cnt) :
-    (Array.ofFn (n := cnt) fun j => f j.val)[i]! = f i := by
-  rw [getElem!_pos (Array.ofFn (n := cnt) fun j => f j.val) i (by simp; omega),
-    Array.getElem_ofFn]
-
 private abbrev BSt := Array Nat × Array Bool
 
 private def innerB (m h : Nat) (g : Array Nat) (st : BSt) : Id (ForInStep BSt) :=
@@ -284,13 +223,13 @@ private theorem inner_step (F : Facts m k cnt L T pos par lab) {h j : Nat} (hh :
         omega
       · rw [Array.size_push] at hi
         rcases Nat.lt_or_ge i st.1.size with a | a
-        · rw [push_lt' a]
+        · rw [KC.Fi22Snd.push_get_lt a]
           exact hget i a
         · have e : i = st.1.size := by omega
           subst e
           rw [push_eq', ← hqm, hx]
       · simp [hsz]
-      · rw [Array.size_push, set_get' (by omega)]
+      · rw [Array.size_push, set!_get' (by omega)]
         by_cases e : L j (T h) = z
         · rw [ite_eq_left e]
           exact iff_of_true rfl ⟨st.1.size, by omega, by rw [← hqm, hx, e]⟩
@@ -382,7 +321,7 @@ private theorem outer_spec (F : Facts m k cnt L T pos par lab) {gens : Array (Ar
     (hroot : T 0 = root) :
     BInv m cnt T par lab m 0 (Id.run (forIn (List.range' 0 m)
       (#[root], (Array.replicate m false).set! root true) (outerB m gens))) := by
-  refine forIn_range'_yield' m 0 _ (outerB m gens) (fun h st => BInv m cnt T par lab h 0 st)
+  refine forIn_range'_yield m 0 _ (outerB m gens) (fun h st => BInv m cnt T par lab h 0 st)
     (fun h _ st hI => ?_) ?_
   · rw [Nat.zero_add]
     rcases Nat.lt_or_ge h cnt with a | a
@@ -419,7 +358,7 @@ private theorem outer_spec (F : Facts m k cnt L T pos par lab) {gens : Array (Ar
       subst this
       rw [getElem!_pos (#[root] : Array Nat) 0 (by simp)]
       simp [hroot]
-    · rw [set_get' (by simp; omega)]
+    · rw [set!_get' (by simp; omega)]
       by_cases e : root = z
       · rw [ite_eq_left e]
         exact iff_of_true rfl ⟨0, by simp, by rw [hroot, e]⟩
@@ -520,8 +459,8 @@ private theorem rec_step {gens : Array (Array Nat)} {Q P : Array Nat}
     dsimp only
     refine ⟨by simp [h1], by simp [h2], by simp [h3], fun kk hkk hd => ?_,
       fun j s hl hs hlt hjl => ?_⟩
-    · rw [set_get' (by omega)] at hd
-      rw [set_get' (by omega), set_get' (by omega)]
+    · rw [set!_get' (by omega)] at hd
+      rw [set!_get' (by omega), set!_get' (by omega)]
       by_cases e : kk0 = kk
       · rw [ite_eq_left e, ite_eq_left e]
         subst e
@@ -529,7 +468,7 @@ private theorem rec_step {gens : Array (Array Nat)} {Q P : Array Nat}
       · rw [ite_eq_right e] at hd
         rw [ite_eq_right e, ite_eq_right e]
         exact hv kk hkk hd
-    · rw [set_get' (by omega)]
+    · rw [set!_get' (by omega)]
       rcases hmove j s hl with hl' | ⟨rfl, rfl⟩
       · by_cases e : kk0 = P[(gens[s]!)[Q[j]!]!]!
         · rw [ite_eq_left e]
@@ -552,11 +491,11 @@ private theorem rec_spec {gens : Array (Array Nat)} {Q P : Array Nat}
       Q[P[(gens[s]!)[Q[j]!]!]!]! = (gens[s]!)[Q[j]!]!) :
     RInv gens Q P Q.size 0 (recRun gens Q P) := by
   unfold recRun
-  refine forIn_range'_yield' Q.size 0 _ (recOuter gens Q P) (fun j st => RInv gens Q P j 0 st)
+  refine forIn_range'_yield Q.size 0 _ (recOuter gens Q P) (fun j st => RInv gens Q P j 0 st)
     (fun j hj st hI => ?_) ?_
   · rw [Nat.zero_add]
     refine ⟨_, rfl, ?_⟩
-    have := forIn_range'_yield' gens.size 0 (st.1, st.2.1, st.2.2) (recInner gens Q P j)
+    have := forIn_range'_yield gens.size 0 (st.1, st.2.1, st.2.2) (recInner gens Q P j)
       (fun s st' => RInv gens Q P j s st') (fun s hs st' hP => by
         rw [Nat.zero_add]
         exact rec_step hval hj hs hP) hI
@@ -645,7 +584,7 @@ theorem orbitOK_sound {m root cnt k : Nat} {L : Nat → Nat → Nat} {PTS POS PA
     (hp : ∀ i < cnt, bfsLPtK m cnt k L PTS POS PAR LAB i = true) :
     CFSG.Sporadic.HNOddCore.Native.orbitOK m gens (Array.ofFn (n := cnt) fun i => r32 PTS i.val) =
       true :=
-  orbitOK_of (facts_of hh hp) hg.1 hg.2 himg Array.size_ofFn fun _ hi => ofFn_get hi
+  orbitOK_of (facts_of hh hp) hg.1 hg.2 himg Array.size_ofFn fun _ hi => CH.getD_ofFn hi
 
 end CFSG.KS.BfsL
 

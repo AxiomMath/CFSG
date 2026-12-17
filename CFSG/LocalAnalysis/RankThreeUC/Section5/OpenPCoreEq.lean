@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Section5.Context
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Wielandt
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.Unfold
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -41,24 +42,6 @@ theorem odd_of_pCore_bot {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.pCore 2 Q = 
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem pCore_quot_bot : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := CFSG.pCore 2 X
-  have : N.Normal := CFSG.pCore_normal
-  set K := CFSG.pCore 2 (X ⧸ N)
-  have : K.Normal := CFSG.pCore_normal
-  have hK : IsPGroup 2 K := CFSG.pCore_isPGroup
-  have hN : IsPGroup 2 N := CFSG.pCore_isPGroup
-  have hc : IsPGroup 2 (K.comap (QuotientGroup.mk' N)) := by
-    exact hK.comap_of_ker_isPGroup (QuotientGroup.mk' N) (by rwa [QuotientGroup.ker_mk'])
-  have hle : K.comap (QuotientGroup.mk' N) ≤ N := le_sSup ⟨inferInstance, hc⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-  have : x ∈ N := hle hy
-  simpa using (QuotientGroup.eq_one_iff x).mpr this
-
 theorem solvable_of_sup {Bx Tx : Subgroup X}
     (hBab : ∀ a ∈ Bx, ∀ b ∈ Bx, a * b = b * a) (hBodd : Odd (Nat.card Bx)) (hT : IsPGroup 2 Tx)
     (hperm : (Bx : Set X) * Tx = Tx * Bx) (hsup : Bx ⊔ Tx = ⊤) : Group.IsSolvable X := by
@@ -67,33 +50,6 @@ theorem solvable_of_sup {Bx Tx : Subgroup X}
   have := h
   exact Group.isSolvable_of_isSolvable_injective (f := (Subgroup.topEquiv (G := X)).symm.toMonoidHom)
     (Subgroup.topEquiv (G := X)).symm.injective
-
-omit [Finite X] in
-theorem mem_sup_mul {Bx Tx : Subgroup X} (hperm : (Bx : Set X) * Tx = Tx * Bx) {x : X}
-    (hx : x ∈ Bx ⊔ Tx) : ∃ b ∈ Bx, ∃ t ∈ Tx, x = b * t := by
-  let S : Subgroup X :=
-    { carrier := (Bx : Set X) * Tx
-      one_mem' := ⟨1, Bx.one_mem, 1, Tx.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨b, hb, t, ht, rfl⟩ ⟨b', hb', t', ht', rfl⟩
-        have : t * b' ∈ (Tx : Set X) * Bx := ⟨t, ht, b', hb', rfl⟩
-        rw [← hperm] at this
-        obtain ⟨b'', hb'', t'', ht'', h⟩ := this
-        refine ⟨b * b'', Bx.mul_mem hb hb'', t'' * t', Tx.mul_mem ht'' ht', ?_⟩
-        calc b * b'' * (t'' * t') = b * (b'' * t'') * t' := by group
-          _ = b * (t * b') * t' := by rw [show b'' * t'' = t * b' from h]
-          _ = _ := by group
-      inv_mem' := by
-        rintro _ ⟨b, hb, t, ht, rfl⟩
-        have : t⁻¹ * b⁻¹ ∈ (Tx : Set X) * Bx := ⟨t⁻¹, Tx.inv_mem ht, b⁻¹, Bx.inv_mem hb, rfl⟩
-        rw [← hperm] at this
-        obtain ⟨b'', hb'', t'', ht'', h⟩ := this
-        exact ⟨b'', hb'', t'', ht'', by rw [h]; group⟩ }
-  have hle : Bx ⊔ Tx ≤ S :=
-    sup_le (fun b hb => ⟨b, hb, 1, Tx.one_mem, mul_one b⟩)
-      (fun t ht => ⟨1, Bx.one_mem, t, ht, one_mul t⟩)
-  obtain ⟨b, hb, t, ht, h⟩ := hle hx
-  exact ⟨b, hb, t, ht, h.symm⟩
 
 theorem fittingQuotient_eq_actor_image {Bx Tx : Subgroup X}
     (hBab : ∀ a ∈ Bx, ∀ b ∈ Bx, a * b = b * a) (hBodd : Odd (Nat.card Bx)) (hT : IsPGroup 2 Tx)

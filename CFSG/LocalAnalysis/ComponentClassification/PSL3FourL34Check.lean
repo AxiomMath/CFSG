@@ -19,7 +19,7 @@ theorem TabRep.pow {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (ht : TabRep t g
     exact ht.comp ih
 
 theorem memTab_iff {T : Array Tab} {x : Tab} : memTab T x = true ↔ ∃ k < T.size, T[k]! = x := by
-  simp [memTab, anyBelow_eq_true]
+  simp [memTab, KS.MaxD2.anyBelow_iff]
 
 section Checks
 
@@ -29,13 +29,13 @@ theorem centScanOK_spec {T D L : Array Tab} (hH : Enumerates H T.toList)
     (h : centScanOK n T D L = true) {g : Equiv.Perm (Fin n)} (hg : g ∈ H)
     (hcomm : ∀ i < D.size, ∃ a, TabRep D[i]! a ∧ a * g = g * a) : ∃ t ∈ L.toList, TabRep t g := by
   obtain ⟨k, hk, hrep⟩ := hH.exists_pos hg
-  simp only [centScanOK, allBelow_eq_true] at h
+  simp only [centScanOK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hk'
   rcases hk' with hk' | hk'
   · have hall : allBelow D.size
         (fun a => Native.comp n D[a]! T[k]! == Native.comp n T[k]! D[a]!) = true := by
-      rw [allBelow_eq_true]
+      rw [KS.BfsReplay.allBelow_iff]
       intro i hi
       obtain ⟨a, ha, hga⟩ := hcomm i hi
       exact ((ha.comp hrep).beq_iff (hrep.comp ha)).2 hga
@@ -47,7 +47,7 @@ theorem centScanOK_spec {T D L : Array Tab} (hH : Enumerates H T.toList)
 theorem expOK_spec {T : Array Tab} (hH : Enumerates H T.toList) (h : expOK n T = true)
     {g : Equiv.Perm (Fin n)} (hg : g ∈ H) (h27 : g ^ 27 = 1) : g ^ 3 = 1 := by
   obtain ⟨k, hk, hrep⟩ := hH.exists_pos hg
-  simp only [expOK, allBelow_eq_true] at h
+  simp only [expOK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hk'
   rcases hk' with hk' | hk'
@@ -61,7 +61,7 @@ theorem witness_spec {p : ℕ} {D Di : Array Tab} {K : Subgroup (Equiv.Perm (Fin
     (hy : TabRep yT y) (h : witness n p D Di yT = true) :
     (∃ d ∈ K, (y * (d * y * d⁻¹)) ^ p ≠ 1) ∨
       (∃ d ∈ K, ∃ d' ∈ K, (y * (d * y * d⁻¹) * (d' * y * d'⁻¹)) ^ p ≠ 1) := by
-  simp only [witness, Bool.or_eq_true, anyBelow_eq_true, Bool.not_eq_true'] at h
+  simp only [witness, Bool.or_eq_true, KS.MaxD2.anyBelow_iff, Bool.not_eq_true'] at h
   rcases h with ⟨a, ha, h⟩ | ⟨a, ha, b, hb, h⟩
   · left
     obtain ⟨d, hdK, hd⟩ := hD.exists_elt ha
@@ -91,7 +91,7 @@ theorem witOK_spec {p : ℕ} {T D Di exc : Array Tab} {K : Subgroup (Equiv.Perm 
     Exc y ∨ (∃ d ∈ K, (y * (d * y * d⁻¹)) ^ p ≠ 1) ∨
       (∃ d ∈ K, ∃ d' ∈ K, (y * (d * y * d⁻¹) * (d' * y * d'⁻¹)) ^ p ≠ 1) := by
   obtain ⟨k, hk, hrep⟩ := hH.exists_pos hy
-  simp only [witOK, allBelow_eq_true] at h
+  simp only [witOK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   have hA0 : (T[k]! == idTab n) = false := by
     rw [← Bool.not_eq_true]

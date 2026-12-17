@@ -29,7 +29,7 @@ theorem u42Layer_entrywise_exc {τ : Tag} {t : StatedLieTag} (ht : t ≠ .PSU) {
     (hs : IsSimpleGroup ↥(adjointGroup τ (fixSubfield σ)))
     (hZ : Subgroup.center ↥(adjointGroup τ (fixSubfield σ)) = ⊥) :
     U42Layer (entrywiseAdjointAut τ σ) False :=
-  u42Layer_entrywise σ hs (exists_noncomm_of_center_bot hZ) fun h =>
+  u42Layer_entrywise σ hs (exists_ne_comm_of_center_eq_bot hZ) fun h =>
     ht (eq_of_catalogIs_u4two_lieModel h hX).1
 
 theorem u42Layer_entrywise_G2 {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {d : ℕ} (hd : 1 ≤ d)
@@ -83,22 +83,13 @@ theorem u42Layer_entrywise_E8 {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {
   exact u42Layer_entrywise_exc (t := .E8) (by decide) σ (Or.inr (Or.inl ⟨rfl, by decide, hM⟩))
     hsimp center_adjointGroup_eq_bot
 
-theorem u42Exc_chevalleyExceptionalModel {S : Type} [Group S] {t : StatedLieTag} {p f : ℕ}
-    (hm : Blueprint.LieModel S t 0 p f) (hc : t ∉ classicalTags) (hr : t ∉ reeTitsTags)
-    (hs : t ≠ .twistedB2) : ChevalleyExceptionalModel S t p f := by
-  rcases hm with ⟨ht, -⟩ | ⟨-, -, hE⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact absurd ht hc
-  · exact hE
-  · exact absurd ht hr
-  · exact absurd ht hs
-
 theorem u42Exc_setup {S : Type} [Group S] [Finite S] {τ : Tag} {q : ℕ}
     (hU : UntwistedChevalleyModel S τ q) {α : MulAut S} (hα : α ∉ innAutDerived S)
     (hp : U42Pumpup S α) :
     ∃ (F : Type) (_ : Field F) (_ : Finite F) (θ : S ≃* ↥(adjointGroup τ F)),
       Nat.card F = q ∧ MulAut.congr θ α ^ 3 = 1 ∧
         MulAut.congr θ α ∉ inner ↥(adjointGroup τ F) := by
-  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+  obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
   refine ⟨F, hFf, hFin, θ, hFcard, ?_, fun hin => ?_⟩
   · rw [← map_pow, hp.1, map_one]
   · exact not_mem_range_conj_of_not_mem_innAutDerived hα

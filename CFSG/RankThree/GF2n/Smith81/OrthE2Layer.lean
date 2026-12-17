@@ -12,11 +12,6 @@ namespace CFSG.RankThree.GF2n.Smith81
 open CFSG CFSG.RankThree.GF2n CFSG.RankThree.GF2n.Stroth80
 open scoped commutatorElement
 
-theorem layer_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : layer A = ⊤) : layer B = ⊤ := by
-  rw [← CFSG.WholeGroup.layer_map_mulEquiv e, h]
-  exact Subgroup.map_top_of_surjective _ e.surjective
-
 private theorem range_inl_normal (A B : Type) [Group A] [Group B] :
     ((MonoidHom.inl A B).range).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -36,7 +31,7 @@ theorem layer_prod_eq_top {A B : Type} [Group A] [Group B] (hA : layer A = ⊤)
     have hinj : Function.Injective (MonoidHom.inl A B) := fun x y h => by
       simpa using congrArg Prod.fst h
     have hl : layer ↥(MonoidHom.inl A B).range = ⊤ :=
-      layer_eq_top_of_mulEquiv (MonoidHom.ofInjective hinj) hA
+      ComponentClassification.Sol78.layer_eq_top_of_mulEquiv (MonoidHom.ofInjective hinj) hA
     have h := CFSG.GH74.GLS.Stage2.Bender.Thm2.L102.map_layer_le_layer_of_normal
       (W := (MonoidHom.inl A B).range)
     rwa [hl, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
@@ -45,7 +40,7 @@ theorem layer_prod_eq_top {A B : Type} [Group A] [Group B] (hA : layer A = ⊤)
     have hinj : Function.Injective (MonoidHom.inr A B) := fun x y h => by
       simpa using congrArg Prod.snd h
     have hl : layer ↥(MonoidHom.inr A B).range = ⊤ :=
-      layer_eq_top_of_mulEquiv (MonoidHom.ofInjective hinj) hB
+      ComponentClassification.Sol78.layer_eq_top_of_mulEquiv (MonoidHom.ofInjective hinj) hB
     have h := CFSG.GH74.GLS.Stage2.Bender.Thm2.L102.map_layer_le_layer_of_normal
       (W := (MonoidHom.inr A B).range)
     rwa [hl, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
@@ -58,7 +53,7 @@ theorem layer_prod_eq_top {A B : Type} [Group A] [Group B] (hA : layer A = ⊤)
 theorem layer_eq_top_of_isSLModel_two {q : ℕ} (hq : 4 ≤ q) {A : Type} [Group A]
     (h : IsSLModel 2 q A) : layer A = ⊤ := by
   obtain ⟨K, _, _, hK, ⟨eA⟩⟩ := h
-  exact layer_eq_top_of_mulEquiv eA.symm (CFSG.WholeGroup.layer_eq_top_of_isQuasisimple
+  exact ComponentClassification.Sol78.layer_eq_top_of_mulEquiv eA.symm (CFSG.WholeGroup.layer_eq_top_of_isQuasisimple
     (statedSL_quasisimple_of_card 2 K le_rfl (hq.trans_eq hK.symm)))
 
 end CFSG.RankThree.GF2n.Smith81

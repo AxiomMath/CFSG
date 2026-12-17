@@ -119,9 +119,4 @@ theorem ivk93Pair2_of_leaves (hl : Ivk93Leaves2) : Ivk93Pair2 := by
     · exact (hl.u34 J hm x hx q₁ q₂ L₁ L₂ hc).elim
     · exact (hl.sz8 J hm x hx q₁ q₂ L₁ L₂ hc).elim
 
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h2 := hp.two_le
-  have h3 : 3 ≤ p := by omega
-  exact h3.trans (Nat.le_self_pow (by omega) p)
-
 end CFSG.GH74.GLS.IVK.Proofs2

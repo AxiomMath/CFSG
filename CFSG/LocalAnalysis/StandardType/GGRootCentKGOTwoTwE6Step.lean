@@ -68,20 +68,12 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8Five
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerResiduals
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6
@@ -106,7 +98,6 @@ import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KE.StabGeneral
 import CFSG.RankThree.PartOne.N143.Weyl613Defs
 import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -114,7 +105,8 @@ import CFSG.RankThree.PartOne.S11d.OutExceptional
 import CFSG.RankThree.PartOne.S11d.OutLinear
 import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -178,7 +170,7 @@ theorem exists_conj_normalActor_pinnedX_fixed (hf : 1 ≤ f) (hk : Nat.card k = 
     rw [hΔcoe u t, htcoe, rootDiagUnit_conj_pinnedX d isRoot_e6HighestRoot 1, mul_one]
   have hδt : fieldActor (t := TwistTag.E6) σ δ t = t := by
     refine Subtype.ext ?_
-    rw [hfield δ t, htcoe, CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units,
+    rw [hfield δ t, htcoe, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX,
       map_one]
   have hμfix : σ ((rootChar d e6HighestRoot : Kˣ) : K) =
       ((rootChar d e6HighestRoot : Kˣ) : K) := by
@@ -253,7 +245,7 @@ theorem normalActor_mapsTo_su6Levi (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
           (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u))⁻¹ := by
       rw [MulAut.mul_apply, hΔcoe u (fieldActor (t := TwistTag.E6) σ δ x), hfield δ x]
     rw [hcoe]
-    exact CFSG.LieType.Chevalley.RootTorus.conj_rootDiagUnit_mem_subsystemGroup _
+    exact LocalAnalysis.GLTheoremA.K155X.rootDiagUnit_conj_mem_subsystemGroup _
       (compatDiag TwistTag.E6 σ.toRingHom u)
       (CFSG.RankThree.Chevalley.EvenF4QPlus.units_map_entrywiseHom_mem_subsystemGroup
         δ.toRingHom hx.1)
@@ -382,8 +374,8 @@ theorem delta_eq_one_of_fix_su6Levi_one {f : ℕ} (hf : f = 1) (hk : Nat.card k 
     induction hx using Subgroup.closure_induction with
     | mem z hz =>
         rcases hz with ⟨c, rfl⟩ | ⟨c, rfl⟩
-        · rw [CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units, hfixk]
-        · rw [CFSG.HardMathSupport.Timmesfeld.LangTorus.entrywise_pinnedX_units, hfixk]
+        · rw [RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hfixk]
+        · rw [RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX, hfixk]
     | one => simp
     | mul a b _ _ ha hb => rw [map_mul, ha, hb]
     | inv a _ ha => rw [map_inv, ha]
@@ -519,7 +511,7 @@ private theorem pCoreOf_centralizer_stdRepC (hf : 1 ≤ f) (hk : Nat.card k = 2 
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun a b => hc a b⟩⟩
     have hZsu : Subgroup.center (su6Levi σ.toRingHom) = ⊥ :=
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
-    exact CFSG.SeitzReduction.F4Pilot.center_eq_bot_congr
+    exact center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (su6Levi_le_graphFixedRootGroup σ.toRingHom)).symm hZsu
   refine ggRCST_pCoreOf_eq hCx hQ2 hLQ ?_
   intro N hNL hN2 hNN
@@ -560,7 +552,7 @@ theorem pCoreOf_le_range_of_highRoot_twE6 (hf : 1 ≤ f)
   let C₀ := graphFixedRootGroup TwistTag.E6 K σ.toRingHom
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓ Subgroup.centralizer {ψ t} :=
-    GGRootNorm.pCoreOf_le _ ha
+    RCKC1.rckGL1_pCoreOf_le _ ha
   have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
   obtain ⟨α, hα, hαord⟩ := exists_mulAut_conj_of_mem_normalizer hψ ha_norm
   obtain ⟨-, -, -, -, -, hΔcoe, hfield, hnf, ⟨Θ, hΘ, -, hker, -, hexp, -⟩, -, -, -, -, -⟩ :=
@@ -660,7 +652,7 @@ theorem pCoreOf_le_range_of_highRoot_twE6 (hf : 1 ≤ f)
       exact MonoidHom.mem_ker.2 (by rw [hΘα, hδeq])
     obtain ⟨na, hna⟩ : ∃ na, orderOf a ∣ 2 ^ na := by
       have hP : IsPGroup 2 ↥(pCoreOf 2 (Subgroup.normalizer (ψ.range : Set G) ⊓
-          Subgroup.centralizer {ψ t})) := GGRootNorm.isPGroup_pCoreOf _
+          Subgroup.centralizer {ψ t})) := ASVolI.burnsideI23x_pCoreOf_isPGroup _
       obtain ⟨k, hk⟩ := hP ⟨a, ha⟩
       refine ⟨k, ?_⟩
       have h2 : orderOf (⟨a, ha⟩ : ↥(pCoreOf 2 (Subgroup.normalizer (ψ.range : Set G) ⊓

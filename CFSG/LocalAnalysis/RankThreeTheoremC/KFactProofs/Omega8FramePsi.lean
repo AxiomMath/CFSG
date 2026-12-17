@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Omega8FrameJ0
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -44,18 +45,13 @@ theorem psiP_mul (σ τ : Equiv.Perm (Fin 5)) :
     alternatingGroup (Fin 5) →* Equiv.Perm (Fin 136) :=
   psiHom.comp (alternatingGroup (Fin 5)).subtype
 
-theorem threeCycle_mem :
-    (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 5) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  decide
-
 theorem psiA_injective : Function.Injective psiA := by
   rw [← MonoidHom.ker_eq_bot_iff]
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (MonoidHom.ker psiA) with h | h
   · exact h
   · exfalso
-    have hmem : (⟨_, threeCycle_mem⟩ : alternatingGroup (Fin 5)) ∈ MonoidHom.ker psiA := by
+    have hmem : (⟨_, mem_alt_c1⟩ : alternatingGroup (Fin 5)) ∈ MonoidHom.ker psiA := by
       rw [h]
       exact Subgroup.mem_top _
     have h1 : psiP (Equiv.swap 0 1 * Equiv.swap 1 2) = 1 := hmem
@@ -72,13 +68,6 @@ theorem psiA_injective : Function.Injective psiA := by
   ∃ W : Subgroup (Equiv.Perm (Fin 136)), W ≤ omegaT ⊓ Subgroup.centralizer ({x} : Set _) ∧
     IsSimpleGroup W ∧ (∃ a b : W, a * b ≠ b * a) ∧ 3 ∣ Nat.card W
 
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  have h := two_mul_card_alternatingGroup (α := Fin 5)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  simp only [Nat.factorial] at h
-  omega
-
 theorem hasW_beta_zero :
     HasW (betaP 0) := by
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
@@ -92,7 +81,7 @@ theorem hasW_beta_zero :
         (psi_ok.2.2.1 σ)
     rw [Subgroup.mem_centralizer_singleton_iff, hψ]
     exact hc
-  · set a : alternatingGroup (Fin 5) := ⟨_, threeCycle_mem⟩
+  · set a : alternatingGroup (Fin 5) := ⟨_, mem_alt_c1⟩
     have hb : (Equiv.swap (1 : Fin 5) 2 * Equiv.swap 2 3) ∈ alternatingGroup (Fin 5) := by
       rw [Equiv.Perm.mem_alternatingGroup]
       decide
@@ -103,7 +92,7 @@ theorem hasW_beta_zero :
     have hne : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2) * (Equiv.swap 1 2 * Equiv.swap 2 3) ≠
         (Equiv.swap 1 2 * Equiv.swap 2 3) * (Equiv.swap 0 1 * Equiv.swap 1 2) := by decide
     exact hne h'
-  · rw [← Nat.card_congr W0Equiv.toEquiv, card_alternatingGroup_five]
+  · rw [← Nat.card_congr W0Equiv.toEquiv, card_alternatingGroup_fin_five]
     norm_num
 
 theorem hasW_conj {x g : Equiv.Perm (Fin 136)} (hx : HasW x)

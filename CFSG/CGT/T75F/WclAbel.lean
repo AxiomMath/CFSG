@@ -14,7 +14,7 @@ variable {G : Type} [Group G] [Finite G] {T T₁ : Subgroup G}
 theorem exists_central_of_secA (hy : StepHyp T T₁) (hA : secA T T₁ ≠ ⊥) :
     ∃ (S : Sylow 2 G) (τ : G), T ≤ (S : Subgroup G) ∧ τ ∈ secA T T₁ ∧ τ ≠ 1 ∧ τ * τ = 1 ∧
       τ ∈ (S : Subgroup G) ∧ ∀ x ∈ (S : Subgroup G), x * τ = τ * x := by
-  obtain ⟨S, hTS⟩ := (isPGroup_two_of_isElemAbelian hy.pair.wc.1).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (Quasithin.G92.isPGroup_two_of_elem hy.pair.wc.1).exists_le_sylow
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer (T : Set G) := fun s hs =>
     mem_normalizer_of_conjSubgroup_eq
       (eq_of_conj_le_pGroup hy.pair.wc S.isPGroup hTS (conjSubgroup_le_of_le_of_mem hTS hs))
@@ -37,7 +37,7 @@ theorem exists_central_of_secA (hy : StepHyp T T₁) (hA : secA T T₁ ≠ ⊥) 
   obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
   have hxA : (x : G) ∈ secA T T₁ := Subgroup.mem_subgroupOf.1 hx.1
   refine ⟨S, (x : G), hTS, hxA, fun h => hx1 (Subtype.ext (Subtype.ext h)),
-    elemAbelian_mul_self hy.pair.wc.1 (secA_le_left hxA), x.2, fun y hy' => ?_⟩
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian hy.pair.wc.1 (secA_le_left hxA), x.2, fun y hy' => ?_⟩
   exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hx.2 ⟨y, hy'⟩)
 
 theorem wclSet_subset_sup (hy : StepHyp T T₁) (hS : Sec3Global T)

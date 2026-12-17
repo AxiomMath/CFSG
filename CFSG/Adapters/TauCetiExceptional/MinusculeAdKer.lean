@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Adapters.TauCetiExceptional.MinusculeAdCarrier
+import CFSG.Mathlib.Algebra.Group.Units.Defs
 
 public noncomputable section
 
@@ -57,7 +58,7 @@ theorem commute_adjMap_of_simple
     · rw [show (Finsupp.single (Sum.inl j) 1 : RootModule τ K) = hVec τ K j from rfl, adjMap_hVec,
         ← rootOp_single_comm_neg_single hV K j]
       exact (((hE j).mul_right (hF j)).sub_right ((hF j).mul_right (hE j))).smul_right _
-    · rw [← rootVec_eq_single K hα, adjMap_rootVec]
+    · rw [← LieType.Ree.rootVec_eq_single K hα, adjMap_rootVec]
       exact (commute_rootOp_of_simple hV K hE hF hα).smul_right _
 
 theorem eq_of_sRoot_smul_eq (S : AdjSigns τ) (γ : Fin τ.rank → ℤ)
@@ -105,10 +106,6 @@ section Carrier
 theorem commute_one_add_iff {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (g E : Module.End R M) : Commute g (1 + E) ↔ Commute g E := by
   simp only [commute_iff_eq, mul_add, add_mul, mul_one, one_mul, add_right_inj]
-
-theorem commute_units_iff {M : Type*} [Monoid M] (u v : Mˣ) :
-    Commute u v ↔ Commute (u : M) (v : M) := by
-  rw [commute_iff_eq, commute_iff_eq, Units.ext_iff, Units.val_mul, Units.val_mul]
 
 theorem commute_map_iff {A B : Type*} [Monoid A] [Monoid B] (e : A ≃* B) (x y : A) :
     Commute (e x) (e y) ↔ Commute x y := by

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGD4OddCentJLevel
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentKLocal
 import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
 import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -107,7 +108,7 @@ theorem ggTablePThree_datum {B : Subgroup G} {x y : G} {L D J : Subgroup G}
         rw [hba, hfix ⟨j, hJL hj⟩ hjm]
       have h2 : b * j * b⁻¹ = j := by
         have h2' := congrArg (fun t : ↥L => (t : G)) h1
-        rw [normalizerMonoidHom_apply_coe] at h2'
+        rw [GGRootNorm.coe_normalizerMonoidHom] at h2'
         simpa using h2'
       have h3 : b * j = j * b := by
         calc b * j = (b * j * b⁻¹) * b := by group
@@ -160,9 +161,9 @@ theorem ggTablePThree_datum {B : Subgroup G} {x y : G} {L D J : Subgroup G}
       (inf_le_left : L ⊓ Subgroup.centralizer ({y} : Set G) ≤ L), ← hLD] at hQ'
     have hle : Q.map L.subtype ≤ J := by
       rw [hpre.2.2.2.2.1]
-      exact le_largeEvenLayer hQ'
+      exact ggLe_layer hQ'
     have hJeq : Q.map L.subtype = J :=
-      (CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_of_le hQ'.2.2
+      (LieKnownR2.ExcPos.strictNbr_component_eq hQ'.2.2
         hpre.2.2.2.2.2.1 hQ' hle le_rfl).symm
     have hQcomap : Q = (Q.map L.subtype).comap L.subtype :=
       (Subgroup.comap_map_eq_self_of_injective L.subtype_injective Q).symm
@@ -207,9 +208,9 @@ theorem center_subgroupOf_eq_bot_iff {L J : Subgroup G} (hJL : J ≤ L) :
     Subgroup.center ↥(J.subgroupOf L) = ⊥ ↔ Subgroup.center ↥J = ⊥ := by
   constructor
   · intro h
-    exact center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJL).symm h
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJL).symm h
   · intro h
-    exact center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJL) h
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJL) h
 
 end GGTablePThree
 

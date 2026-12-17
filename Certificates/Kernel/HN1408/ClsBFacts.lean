@@ -6,6 +6,7 @@ public import Certificates.Kernel.HN1408.InvWordChk
 public import Certificates.Kernel.HN1408.GensCommChk
 public import Certificates.Kernel.HN1408.ClsRFacts
 public import Certificates.Kernel.HN1408.Tr2Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +34,7 @@ theorem gens_le_cent {ws : List (List Nat)} {Zw : List Nat} (hlen : ws.length = 
   rw [Subgroup.mem_centralizer_iff]
   rintro _ rfl
   unfold CzInv.gensCommK at h
-  rw [strictB_app] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   have hc := Nat.eq_of_beq_eq_true (allN_spec h l hl2)
   have hZ : RepC (WK Zw) (elemW Zw) := repC_word hz
   have hG : RepC (WK (ws.getD l [])) (elemW (ws.getD l [])) := repC_word (hl l hl2)
@@ -64,8 +65,8 @@ theorem wordsIn_mem {gs hs : List (List Nat)} {w0 w1 : List Nat} (hgl : 2 ≤ gs
     (hg : ∀ l < 2, lettersOK (gs.getD l []) = true) (hh : ∀ l < 2, lettersOK (hs.getD l []) = true)
     (h : CzInv.wordsInK gs hs w0 w1 = true) : ∀ l < 2, elemW (hs.getD l []) ∈ genC gs := by
   unfold CzInv.wordsInK at h
-  simp only [strictB_app] at h
-  obtain ⟨h0, h1⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨h0, h1⟩ := SporSch.Pf.band_t h
   have e0 := Nat.eq_of_beq_eq_true h0
   have e1 := Nat.eq_of_beq_eq_true h1
   unfold CzInv.wordG at e0 e1
@@ -73,8 +74,8 @@ theorem wordsIn_mem {gs hs : List (List Nat)} {w0 w1 : List Nat} (hgl : 2 ≤ gs
   have hG1 := repC_word (hg 1 (by norm_num))
   have m0 : elemW (gs.getD 0 []) ∈ genC gs := gen_mem (by omega)
   have m1 : elemW (gs.getD 1 []) ∈ genC gs := gen_mem (by omega)
-  obtain ⟨x, hx, hxR⟩ := wordG_mem hG0 hG1 m0 m1 w0 idK 1 Tr2.repC_idK (one_mem _)
-  obtain ⟨y, hy, hyR⟩ := wordG_mem hG0 hG1 m0 m1 w1 idK 1 Tr2.repC_idK (one_mem _)
+  obtain ⟨x, hx, hxR⟩ := wordG_mem hG0 hG1 m0 m1 w0 idK 1 Cent3.repC_idK (one_mem _)
+  obtain ⟨y, hy, hyR⟩ := wordG_mem hG0 hG1 m0 m1 w1 idK 1 Cent3.repC_idK (one_mem _)
   rw [e0] at hxR
   rw [e1] at hyR
   intro l hl
@@ -100,8 +101,8 @@ theorem cb_card_ge : 80640 ≤ Nat.card (genC classb.centGens) := by
   obtain ⟨-, ht3, ht5, -, -, -⟩ := t2_parts
   obtain ⟨hoA, hoB, hcA, hbA, hbB⟩ := basic_ab
   obtain ⟨φ, -, hrange, hker⟩ := blkData_spec dat2
-  have ha2 : elemA * elemA = 1 := mul_self_eq_one_of_orderOf_eq_two hoA
-  have hb2 : elemB * elemB = 1 := mul_self_eq_one_of_orderOf_eq_two hoB
+  have ha2 : elemA * elemA = 1 := mul_self_of_orderOf_eq_two hoA
+  have hb2 : elemB * elemB = 1 := mul_self_of_orderOf_eq_two hoB
   have hab : elemA * elemB = elemB * elemA := hcA _ elemB_mem
   have hA1 : elemA ≠ 1 := fun h => by rw [h, orderOf_one] at hoA; cases hoA
   have hB1 : elemB ≠ 1 := fun h => by rw [h, orderOf_one] at hoB; cases hoB
@@ -125,10 +126,10 @@ theorem cb_card_ge : 80640 ≤ Nat.card (genC classb.centGens) := by
         blkTrivOK_eq (tabW_eq (wd := wordB) (by decide)).2]
       exact ht5
     rintro t (rfl | ht)
-    · exact fun p => blkTrivOK_spec rA eA p
+    · exact fun p => blkTrivOK_spec CFSG.EvenSporadicStandard.HNRecog.rep_elemA eA p
     · rw [Set.mem_singleton_iff] at ht
       subst ht
-      exact fun p => blkTrivOK_spec rB eB p
+      exact fun p => blkTrivOK_spec CFSG.EvenSporadicStandard.HNRecog.rep_elemB eB p
   have hVker : ∀ (v : Equiv.Perm (Fin 1408))
       (h : v ∈ closure ({elemA, elemB} : Set (Equiv.Perm (Fin 1408)))), φ ⟨v, hVX h⟩ = 1 :=
     fun v h => (hker ⟨v, hVX h⟩).2 (blkTriv_closure_set hfixV v h)

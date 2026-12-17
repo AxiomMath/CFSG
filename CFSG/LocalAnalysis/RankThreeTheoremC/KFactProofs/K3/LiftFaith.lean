@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 
 public section
@@ -222,14 +223,6 @@ theorem cr_eq_one_of_mem_isPGroup {G : Type} [Group G] {q : ℕ} [Fact q.Prime] 
     Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one hk')
   rw [Nat.Coprime.gcd_eq_one hcop, Nat.dvd_one, orderOf_eq_one_iff] at hd
   exact hd
-
-theorem cr_mem_centralizer_of_ker {X : Type} [Group X] {D : Subgroup X} {b : X}
-    (hb : b ∈ Subgroup.normalizer (D : Set X)) (h : D.normalizerMonoidHom ⟨b, hb⟩ = 1) :
-    b ∈ Subgroup.centralizer (D : Set X) := by
-  have hmem : (⟨b, hb⟩ : Subgroup.normalizer (D : Set X)) ∈ D.normalizerMonoidHom.ker :=
-    MonoidHom.mem_ker.mpr h
-  rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at hmem
-  exact hmem
 
 theorem cr_not_dvd_card_zpowers {X : Type} [Group X] {q : ℕ} (hq5 : 5 ≤ q) {b : X}
     (hb3 : b ^ 3 = 1) : ¬ q ∣ Nat.card (Subgroup.zpowers b) := by

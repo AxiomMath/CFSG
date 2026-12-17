@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedBlocks
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -227,3 +230,85 @@ theorem coe_fixedBlockEquiv (hx : OddOrderIsometry Q p x) (g : ↥(supportedBloc
 end Fixed
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open scoped commutatorElement Pointwise
+open Polynomial
+open Module
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
+
+omit [Finite K] in
+public theorem X_sub_one_mem_rep (hx : OddOrderIsometry Q p x) {Rep : Finset K[X]}
+    (hRep : IsOrbitRepresentatives x Rep) (h1 : 1 ≤ finrank K (fixedSpace x)) :
+    (X - 1 : K[X]) ∈ Rep := by
+  have hmem : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap := by
+    by_contra hnot
+    have := fixedSpace_eq_bot_of_not_mem hnot
+    rw [this, finrank_bot] at h1
+    omega
+  obtain ⟨r, ⟨hr, hXr⟩, -⟩ := hRep.2 _ hmem
+  rcases hXr with h | h
+  · rw [h]
+    exact hr
+  · have h2 := hx.reciprocal_reciprocal_eq (hRep.1 hr)
+    rw [← h, reciprocalPolynomial_X_sub_one] at h2
+    rw [h2]
+    exact hr
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+namespace CFSG.StandardType.RelDNs
+open Module
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+
+omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
+public theorem restrictEquiv_pow_coe {W : Submodule F V} {g : V ≃ₗ[F] V}
+    (h1 : ∀ w ∈ W, g w ∈ W) (h2 : ∀ w ∈ W, g.symm w ∈ W) (n : ℕ) (w : W) :
+    ((CFSG.RankThree.PartOne.KCOrthogonal.restrictEquiv W g h1 h2 ^ n) w : V) = (g ^ n) (w : V) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [pow_succ', mul_apply_eq_comp,
+        CFSG.RankThree.PartOne.KCOrthogonal.coe_restrictEquiv, ih, pow_succ',
+        mul_apply_eq_comp]
+
+end CFSG.StandardType.RelDNs
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open Module
+open QuadraticMap
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V] [FiniteDimensional F V] {Q : QuadraticForm F V}
+
+omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
+public theorem i167COrth_partial_rotation_aux2 {W : Submodule F V} {E : V ≃ₗ[F] V}
+    (hE : E ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (h1 : ∀ x ∈ W, E x ∈ W)
+    (h2 : ∀ x ∈ W, E.symm x ∈ W) :
+    restrictEquiv W E h1 h2 ∈ TauCeti.QuadraticMap.orthogonalGroup (Q.comp W.subtype) := by
+  rw [TauCeti.QuadraticMap.mem_orthogonalGroup_iff]
+  intro u
+  change Q ((restrictEquiv W E h1 h2 u : W) : V) = Q (u : V)
+  rw [coe_restrictEquiv]
+  exact TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup hE (u : V)
+
+end CFSG.LocalAnalysis.GLTheoremA.I167
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10F.LinEngine
+open CFSG.RankThree.PartOne.KCOrthogonal (glue glue_apply glue_mul glue_one restrictEquiv exists_coe_add_of_isCompl)
+variable {F : Type*} {V : Type*} [Field F] [AddCommGroup V] [Module F V]
+
+public theorem det_glue [FiniteDimensional F V] {U W : Submodule F V} (hc : IsCompl U W)
+    (a : U ≃ₗ[F] U) (b : W ≃ₗ[F] W) :
+    LinearEquiv.det (glue hc a b) = LinearEquiv.det a * LinearEquiv.det b := by
+  have : Module.Free F U := Module.Free.of_divisionRing F U
+  have : Module.Free F W := Module.Free.of_divisionRing F W
+  rw [glue, ← LinearEquiv.trans_assoc, LinearEquiv.det_conj]
+  apply Units.ext
+  rw [Units.val_mul, LinearEquiv.coe_det, LinearEquiv.coe_det, LinearEquiv.coe_det,
+    LinearEquiv.coe_prodCongr, LinearMap.det_prodMap]
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10F.LinEngine

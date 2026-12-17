@@ -31,7 +31,7 @@ theorem sec5pk_oddCoreIn_cent {M K' O : Subgroup G} (hKM : K' ≤ M) (_hOM : O �
   have hN : ((K' ⊓ oddCoreIn M : Subgroup G).subgroupOf K').Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hK'norm
   have hodd : Odd (Nat.card (K' ⊓ oddCoreIn M : Subgroup G)) :=
-    (odd_card_oddCoreIn M).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
+    (s888GT3_odd_card_oddCoreIn M).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hle : K' ⊓ oddCoreIn M ≤ oddCoreIn K' := le_oddCoreIn_of_normal inf_le_left hN hodd
   have hVM : oddCoreIn K' ≤ M := (oddCoreIn_normal K').1.trans hKM
   have hMnorm : M ≤ Subgroup.normalizer (oddCoreIn K' : Subgroup G) := by
@@ -57,7 +57,7 @@ theorem sec5pk_oddCoreIn_cent {M K' O : Subgroup G} (hKM : K' ≤ M) (_hOM : O �
   refine le_antisymm ?_ hle
   refine le_inf (oddCoreIn_normal K').1 ?_
   exact le_oddCoreIn_of_normal hVM
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer hVM).mpr hMnorm) (odd_card_oddCoreIn K')
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer hVM).mpr hMnorm) (s888GT3_odd_card_oddCoreIn K')
 
 theorem sec5pk_isSL23Mod_cent {M K' O : Subgroup G} (hKM : K' ≤ M) (hOM : O ≤ M)
     (hO : Odd (Nat.card O)) (hOc : ∀ o ∈ O, ∀ m ∈ M, m * o * m⁻¹ = o)
@@ -155,7 +155,7 @@ theorem sec5pk_oddCoreIn_sup {K O : Subgroup G} (hO : Odd (Nat.card O))
     exact (le_inf (le_sup_left.trans hVn) Subgroup.le_normalizer).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hVKodd : Odd (Nat.card ↥(oddCoreIn (K ⊔ O) ⊓ K)) :=
-    (odd_card_oddCoreIn (K ⊔ O)).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+    (s888GT3_odd_card_oddCoreIn (K ⊔ O)).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   have hVK : oddCoreIn (K ⊔ O) ⊓ K ≤ oddCoreIn K :=
     le_oddCoreIn_of_normal inf_le_right hVKn hVKodd
   have hkO : k ∈ O := hOK (hVK ⟨hkV, hkK⟩)
@@ -168,13 +168,13 @@ theorem sec5pk_twoCoreIn_cent {K K' O : Subgroup G} (_hO : Odd (Nat.card O))
     (hQ : Nonempty (↥(twoCoreIn K) ≃* QuaternionGroup 2)) (hQK' : twoCoreIn K ≤ K') :
     twoCoreIn K' = twoCoreIn K := by
   have hKnQ : K ≤ Subgroup.normalizer (twoCoreIn K : Subgroup G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (twoCoreIn_le_self K)).mp
-      (normal_subgroupOf_twoCoreIn K)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (twoCoreIn_le K)).mp
+      (twoCoreIn_normal_in K)
   have hOnQ : O ≤ Subgroup.normalizer (twoCoreIn K : Subgroup G) := by
     rw [Subgroup.le_normalizer_iff]
     intro o ho q hq
     have hcomm : q * o = o * q := by
-      have h := hOc o ho q (twoCoreIn_le_self K hq)
+      have h := hOc o ho q (twoCoreIn_le K hq)
       calc q * o = (q * o * q⁻¹) * q := by group
         _ = o * q := by rw [h]
     have hoq : o * q * o⁻¹ = q := by rw [← hcomm]; group
@@ -212,22 +212,22 @@ theorem sec5pk_twoCoreIn_cent {K K' O : Subgroup G} (_hO : Odd (Nat.card O))
       have hdvdo : orderOf x ∣ Nat.card (oddCoreIn K') :=
         Subgroup.orderOf_dvd_natCard _ hxO
       have hcop2 : Nat.Coprime (2 ^ n) (Nat.card (oddCoreIn K')) :=
-        (Nat.coprime_two_left.mpr (odd_card_oddCoreIn K')).pow_left n
+        (Nat.coprime_two_left.mpr (s888GT3_odd_card_oddCoreIn K')).pow_left n
       have hcop : Nat.Coprime (orderOf x) (Nat.card (oddCoreIn K')) :=
         Nat.Coprime.coprime_dvd_left hdvd2 hcop2
       exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop hdvdo)
     let g : ↥(twoCoreIn K') →* (↥K' ⧸ CFSG.oddCore ↥K') :=
       (QuotientGroup.mk' (CFSG.oddCore ↥K')).comp
-        (Subgroup.inclusion (twoCoreIn_le_self K'))
+        (Subgroup.inclusion (twoCoreIn_le K'))
     have hginj : Function.Injective g := by
       intro a b hab
       apply Subtype.ext
-      have hmem : ((Subgroup.inclusion (twoCoreIn_le_self K') (a * b⁻¹) : ↥K') :
+      have hmem : ((Subgroup.inclusion (twoCoreIn_le K') (a * b⁻¹) : ↥K') :
           ↥K' ⧸ CFSG.oddCore ↥K') = 1 := by
         show g (a * b⁻¹) = 1
         rw [map_mul, map_inv, hab, mul_inv_cancel]
       have hOab : ((a : G) * (b : G)⁻¹) ∈ oddCoreIn K' := by
-        have h1 : (Subgroup.inclusion (twoCoreIn_le_self K') (a * b⁻¹) : ↥K') ∈
+        have h1 : (Subgroup.inclusion (twoCoreIn_le K') (a * b⁻¹) : ↥K') ∈
             CFSG.oddCore ↥K' := (QuotientGroup.eq_one_iff _).mp hmem
         have h2 := (hmemK' _).mp h1
         simpa [Subgroup.coe_inclusion] using h2

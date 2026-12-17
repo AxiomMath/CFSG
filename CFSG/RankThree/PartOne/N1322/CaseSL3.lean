@@ -47,7 +47,7 @@ theorem tvGL_rank : (((tvGL K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) - 1).r
       refine ⟨Pi.single 1 1, ?_⟩
       rw [Matrix.mulVecLin_apply, tvGL_mulVec]
       simp
-  rw [Matrix.rank, hrange]
+  rw [← Matrix.finrank_range_mulVecLin, hrange]
   refine finrank_span_singleton ?_
   intro h
   have := congrFun h 0

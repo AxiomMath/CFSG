@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightC
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36V
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -26,22 +30,6 @@ theorem odd_orderOf_of_rho_eq_one [Finite X] {M : Subgroup X}
   · exact absurd ((even_iff_two_dvd.mp he).trans h4)
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two |>.mp pPrimeCore_coprime_card)
   · exact ho
-
-theorem odd_card_of_forall_mem_odd_orderOf [Finite X] {N : Subgroup X}
-    (h : ∀ n ∈ N, Odd (orderOf n)) : Odd (Nat.card N) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases Nat.even_or_odd (Nat.card N) with he | ho
-  · obtain ⟨⟨n, hn⟩, hn2⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp he)
-    rw [Subgroup.orderOf_mk] at hn2
-    have := h n hn
-    rw [hn2] at this
-    exact absurd this (by decide)
-  · exact ho
-
-theorem zmodTwo_eq_one_or_eq_ofAdd_one (x : Multiplicative (ZMod 2)) :
-    x = 1 ∨ x = Multiplicative.ofAdd 1 := by
-  revert x
-  decide
 
 theorem exists_surjective_alt_prod_two [Finite X] {M H : Subgroup X}
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
@@ -150,7 +138,7 @@ theorem exists_surjective_alt_prod_two [Finite X] {M H : Subgroup X}
     intro h
     change ε (h : ↥H ⧸ L) = 1 ↔ h ∈ L
     rw [map_eq_one_iff _ ε.injective, QuotientGroup.eq_one_iff]
-  have hz2 := zmodTwo_eq_one_or_eq_ofAdd_one
+  have hz2 := zmodTwo_cases
   have hφ₂t : φ₂ t' = Multiplicative.ofAdd 1 :=
     (hz2 _).resolve_left fun h => ht'L ((hφ₂ t').mp h)
   let φ₁ : ↥H →* alternatingGroup (Fin 9) :=
@@ -164,7 +152,7 @@ theorem exists_surjective_alt_prod_two [Finite X] {M H : Subgroup X}
     rintro ⟨a, z⟩
     obtain ⟨m, hm, hma⟩ := hsurjM a
     have hm1 : φ₁ ⟨m, hMH hm⟩ = a := Subtype.ext (by rw [hφ₁]; exact hma)
-    have hm2 : φ₂ ⟨m, hMH hm⟩ = 1 := (hφ₂ _).mpr (mem_sup_left (show _ ∈ M' from hm))
+    have hm2 : φ₂ ⟨m, hMH hm⟩ = 1 := (hφ₂ _).mpr (Subgroup.mem_sup_left (show _ ∈ M' from hm))
     rcases hz2 z with rfl | rfl
     · exact ⟨⟨m, hMH hm⟩, Prod.ext hm1 hm2⟩
     · refine ⟨⟨m, hMH hm⟩ * t', Prod.ext ?_ ?_⟩
@@ -194,7 +182,7 @@ theorem exists_surjective_alt_prod_two [Finite X] {M H : Subgroup X}
       rw [← hmn']
       exact mul_mem (hMN m hm' hmK) hn'
     have hN'odd : Odd (Nat.card N') := by
-      have h2 : Odd (Nat.card N) := odd_card_of_forall_mem_odd_orderOf fun n hn =>
+      have h2 : Odd (Nat.card N) := GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun n hn =>
         (hNodd n (hNK hn)).mp hn
       have h3 : Nat.card N' = Nat.card N := by
         rw [hN'def]

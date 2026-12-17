@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,13 +15,6 @@ namespace CFSG.GH74.GLS.PU3.Pack
 open Subgroup CFSG.ABGLocalTools
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open scoped commutatorElement
-
-theorem even_card_of_nonabelian_simple {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Even (Nat.card G) := by
-  by_contra hodd
-  have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.mp hodd)
-  obtain ⟨a, b, hab⟩ := hnonab
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
 
 theorem subsingleton_of_odd_perfect {G : Type*} [Group G] [Finite G] [Group.IsPerfect G]
     (h : Odd (Nat.card G)) : Subsingleton G := by
@@ -117,7 +114,7 @@ theorem NonabSimple.eq_one_of_central {A : Subgroup X} (hA : NonabSimple A) {a :
 theorem NonabSimple.even_card {A : Subgroup X} (hA : NonabSimple A) : Even (Nat.card ↥A) := by
   have := hA.1
   obtain ⟨a, ha, b, hb, h⟩ := hA.2
-  exact even_card_of_nonabelian_simple ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h' => h (congrArg Subtype.val h')⟩
+  exact Walter.even_card_of_isSimpleGroup ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h' => h (congrArg Subtype.val h')⟩
 
 omit [Finite X] in
 theorem inf_eq_bot_of_commute (hA : NonabSimple A) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
@@ -125,16 +122,6 @@ theorem inf_eq_bot_of_commute (hA : NonabSimple A) (hcomm : ∀ a ∈ A, ∀ b �
   rw [Subgroup.eq_bot_iff_forall]
   intro x hx
   exact hA.eq_one_of_central hx.1 fun a ha => (hcomm a ha x hx.2).symm
-
-omit [Finite X] in
-theorem exists_mul_of_mem_sup (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {u : X}
-    (hu : u ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, u = a * b := by
-  have hrange := MonoidHom.noncommCoprod_range A.subtype B.subtype
-    (fun (a : ↥A) (b : ↥B) => hcomm a a.2 b b.2)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange] at hu
-  obtain ⟨⟨a, b⟩, rfl⟩ := hu
-  exact ⟨a, a.2, b, b.2, rfl⟩
 
 omit [Finite X] in
 theorem exists_prod_lift (hAB : A ⊓ B = ⊥) (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
@@ -171,30 +158,6 @@ theorem IsDiag.cov_right {A B Y : Subgroup X} (hcomm : ∀ a ∈ A, ∀ b ∈ B,
 end Product
 
 section Perfect
-
-omit [Finite X] in
-theorem map_conj_mul_eq (A : Subgroup X) (x y : X) :
-    A.map (MulAut.conj (x * y)).toMonoidHom =
-      (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [mul_assoc]
-
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq {A : Subgroup X} {x : X}
-    (h : A.map (MulAut.conj x).toMonoidHom = A) : x ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [← h]
-    exact ⟨a, ha, by simp [MulAut.conj_apply]⟩
-  · intro ha
-    rw [← h] at ha
-    obtain ⟨a', ha', h'⟩ := ha
-    have : a' = a := by simpa [MulAut.conj_apply] using h'
-    rwa [← this]
 
 omit [Finite X] in
 theorem exists_parity_hom {A B : Subgroup X} (hAB : A ≠ B)
@@ -303,9 +266,9 @@ theorem perfect_le_sup {A B : Subgroup X} (hA : NonabSimple A) (hB : NonabSimple
       exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm _ _)
     rwa [hY] at this
   have hYA : Y ≤ Subgroup.normalizer (A : Set X) := fun y hy =>
-    mem_normalizer_of_map_conj_eq (hε y (hYε hy)).1
+    mem_normalizer_of_map_conj_eq' (hε y (hYε hy)).1
   have hYB : Y ≤ Subgroup.normalizer (B : Set X) := fun y hy =>
-    mem_normalizer_of_map_conj_eq (hε y (hYε hy)).2
+    mem_normalizer_of_map_conj_eq' (hε y (hYε hy)).2
   intro y hy
   obtain ⟨a, ha, haconj⟩ := exists_inner_of_perfect hY hYA hOA y hy
   obtain ⟨b, hb, hbconj⟩ := exists_inner_of_perfect hY hYB hOB y hy
@@ -358,7 +321,7 @@ theorem perfect_trichotomy {A B : Subgroup X} (hA : NonabSimple A) (hB : NonabSi
   have hfin : Finite S₀ := Finite.of_surjective θ hθ
   have hperfY : Group.IsPerfect Y := Group.isPerfect_def.mpr hperf
   have hAB : A ⊓ B = ⊥ := inf_eq_bot_of_commute hA hcomm
-  have hS₀even : Even (Nat.card S₀) := even_card_of_nonabelian_simple hS₀n
+  have hS₀even : Even (Nat.card S₀) := Walter.even_card_of_isSimpleGroup hS₀n
   obtain ⟨F, hF⟩ := exists_prod_lift hAB hcomm f hf
   let gA : Y →* ↥A := (MonoidHom.fst ↥A ↥B).comp F
   let gB : Y →* ↥B := (MonoidHom.snd ↥A ↥B).comp F
@@ -554,7 +517,7 @@ theorem not_subnormal_diag {A B : Subgroup X} (hA : NonabSimple A) (hB : NonabSi
         intro h hh
         rw [Set.mem_singleton_iff.1 hh, hz1, one_mul, mul_one]
       exact ⟨hH ▸ le_top, hH ▸ le_top⟩
-    · obtain ⟨az, haz, bz, hbz, hzab⟩ := exists_mul_of_mem_sup hcomm (hYle hzY)
+    · obtain ⟨az, haz, bz, hbz, hzab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hYle hzY)
       have haz1 : az ≠ 1 := by
         rintro rfl
         apply hz1

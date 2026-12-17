@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Lemma2Three
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -39,7 +41,7 @@ theorem mem_T₀_of_mem_normalizer_of_symm {E : Subgroup G} (hE : IsE64 T E)
   have h := D.typ_map_conj_T₁ h₀ h₁ hxt
   have ht := D.typ_tConj hE
   rw [tConj] at ht
-  rw [← e, map_conj_eq_self_of_mem_normalizer hxN, ht] at h
+  rw [← e, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxN, ht] at h
   generalize D.typ E = τ at h hsym
   obtain ⟨a, b⟩ := τ
   revert h hsym
@@ -112,9 +114,9 @@ theorem mul_not_mem_E64 {E : Subgroup G} (hE : IsE64 T E) {d₀ d₁ : G} (hd₀
   intro h
   obtain ⟨u, hu, w₀, hw₀, w₁, hw₁, huw⟩ := (D.mem_E64_iff hE).1 h
   have hw : w₀ * w₁ ∈ D.B₀ ⊔ D.B₁ :=
-    mul_mem (mem_sup_left (mem_inf.1 hw₀).2) (mem_sup_right (mem_inf.1 hw₁).2)
+    mul_mem (Subgroup.mem_sup_left (mem_inf.1 hw₀).2) (Subgroup.mem_sup_right (mem_inf.1 hw₁).2)
   obtain ⟨-, h2⟩ := eq_and_eq_of_mul_eq_mul D.A_inf_B₀B₁ (one_mem _) (mem_inf.1 hu).2
-    (mul_mem (mem_sup_left hd₀) (mem_sup_right hd₁)) hw ((one_mul _).trans huw)
+    (mul_mem (Subgroup.mem_sup_left hd₀) (Subgroup.mem_sup_right hd₁)) hw ((one_mul _).trans huw)
   obtain ⟨h3, -⟩ := D.eq_of_mul_eq_mul_B₀B₁ hd₀ (mem_inf.1 hw₀).2 hd₁ (mem_inf.1 hw₁).2 h2
   exact hd₀E (h3 ▸ (mem_inf.1 hw₀).1)
 
@@ -240,7 +242,7 @@ theorem card_centralizer_E64_of_not_mem_T₀ (hm : m = 2) {E : Subgroup G} (hE :
     have hle : (E ⊓ D.B₀) ⊔ (E ⊓ D.B₀).map (MulAut.conj u).toMonoidHom ≤ E ⊓ (D.B₀ ⊔ D.B₁) :=
       sup_le (inf_le_inf_left _ le_sup_left) (le_inf hV'E (hV'B.trans D.B₀t_le_B₀B₁))
     have h16 : Nat.card ↥((E ⊓ D.B₀) ⊔ (E ⊓ D.B₀).map (MulAut.conj u).toMonoidHom) = 4 * 4 := by
-      rw [card_sup_of_le_normalizer (le_normalizer_of_comm hc) hd, card_map_conj, hB₀.2.2]
+      rw [inv_card_sup (le_normalizer_of_elementwise_commute hc) hd, card_map_conj, hB₀.2.2]
     exact (eq_of_le_of_card_ge hle ((hP.2.2.trans (by norm_num)).trans h16.symm).le).symm
   have hrange : (wreathDiag hc u hXY).range ≤ E ⊓ centralizer ({u} : Set G) := by
     intro y hy
@@ -252,7 +254,7 @@ theorem card_centralizer_E64_of_not_mem_T₀ (hm : m = 2) {E : Subgroup G} (hE :
     intro y hy
     obtain ⟨v, rfl⟩ := MonoidHom.mem_range.1 hy
     rw [wreathDiag_apply]
-    exact mul_mem (mem_sup_left (hVB v.2)) (D.B₀t_le_B₀B₁ (hV'B (hXY v v.2)))
+    exact mul_mem (Subgroup.mem_sup_left (hVB v.2)) (D.B₀t_le_B₀B₁ (hV'B (hXY v v.2)))
   have hCeq : E ⊓ centralizer ({u} : Set G) =
       (D.A ⊓ centralizer ({u} : Set G)) ⊔ (wreathDiag hc u hXY).range := by
     apply le_antisymm
@@ -263,18 +265,18 @@ theorem card_centralizer_E64_of_not_mem_T₀ (hm : m = 2) {E : Subgroup G} (hE :
       obtain ⟨α, hα, w₀, hw₀, w₁, hw₁, rfl⟩ := (D.mem_E64_iff hE).1 heE
       have hαA := (mem_inf.1 hα).2
       have hpB : w₀ * w₁ ∈ D.B₀ ⊔ D.B₁ :=
-        mul_mem (mem_sup_left (mem_inf.1 hw₀).2) (mem_sup_right (mem_inf.1 hw₁).2)
+        mul_mem (Subgroup.mem_sup_left (mem_inf.1 hw₀).2) (Subgroup.mem_sup_right (mem_inf.1 hw₁).2)
       have hp : w₀ * w₁ ∈ E ⊓ (D.B₀ ⊔ D.B₁) :=
         mem_inf.2 ⟨mul_mem (mem_inf.1 hw₀).1 (mem_inf.1 hw₁).1, hpB⟩
       obtain ⟨h1, h2⟩ := eq_and_eq_of_mul_eq_mul D.A_inf_B₀B₁ (D.A_normal_T hu α hαA) hαA
         (D.conj_mem_B₀B₁ hu hpB) hpB (by rw [← heu]; group)
-      refine mul_mem (mem_sup_left (mem_inf.2 ⟨hαA, mem_centralizer_singleton_iff.2 ?_⟩))
-        (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hαA, mem_centralizer_singleton_iff.2 ?_⟩))
+        (Subgroup.mem_sup_right ?_)
       · calc α * u = (u * α * u⁻¹) * u := by rw [h1]
           _ = u * α := by group
       · rw [hPeq] at hp
         obtain ⟨v, hv, v', hv', hvv'⟩ :=
-          (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)).1 hp
+          (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)).1 hp
         obtain ⟨v₂, hv₂, rfl⟩ := hv'
         have huv : u * ((MulAut.conj u).toMonoidHom v₂) * u⁻¹ = v₂ := by
           show u * (u * v₂ * u⁻¹) * u⁻¹ = v₂
@@ -326,7 +328,7 @@ theorem card_centralizer_E64_of_not_mem_T₀ (hm : m = 2) {E : Subgroup G} (hE :
     eq_bot_iff.2 ((inf_le_inf inf_le_left hrangeB).trans D.A_inf_B₀B₁.le)
   have hrc : Nat.card ↥(wreathDiag hc u hXY).range = 4 :=
     (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm.trans hB₀.2.2
-  rw [hCeq, card_sup_of_le_normalizer (le_normalizer_of_comm hcomm) hinf, hCA2, hrc]
+  rw [hCeq, inv_card_sup (le_normalizer_of_elementwise_commute hcomm) hinf, hCA2, hrc]
   norm_num
 
 end FooteCore

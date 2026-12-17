@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCLocalComponents
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCInnerPlaneDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -90,7 +91,7 @@ theorem orthogonal_inner_plane_local_core_centralization3
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   set xe : V ≃ₗ[K] V := (x : V ≃ₗ[K] V) with hxe
   set N : Subgroup (ProjOrthDerived Q) := Subgroup.centralizer ({a} : Set (ProjOrthDerived Q))
     with hN
@@ -158,7 +159,7 @@ theorem orthogonal_inner_plane_local_core_centralization3
         ⟨w₀, Subgroup.mem_subgroupOf.mpr hmem, rfl⟩)
   refine ⟨fun hlist => ⟨hx.supportedFixedDerived_le_orthDerived, ?_⟩, ?_, ?_, ?_⟩
   · obtain ⟨n, C, hn1, hn2, hsup, hC, hcomm⟩ := hlayer hlist
-    refine ⟨n, C, hn1, hn2, hsup, fun i => ⟨ne_bot_of_isQuasisimple (hC i).1, (hC i).1,
+    refine ⟨n, C, hn1, hn2, hsup, fun i => ⟨LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot (hC i).1, (hC i).1,
       (hC i).2.1, (hC i).2.2, ?_⟩, hcomm⟩
     exact isComponent_conj_subgroupOf_of_subnormal hB a hinj (hC i).2.1 (hC i).2.2 (hC i).1
   · intro hdim w₀ hw₀p hw₀B

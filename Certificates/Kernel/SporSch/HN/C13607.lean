@@ -29,7 +29,7 @@ theorem nat_u : ∀ x < 12, elevenWord.foldr (GZ natF natFI) x = (natArr cyc11)[
 theorem nat_ok : elevenNatCheck () = true := by
   unfold elevenNatCheck natOK
   rw [pl_u, Bool.true_and]
-  exact peq_maps fun x hx => by rw [natWord_pt letters_ok.2 hx, nat_u x hx]
+  exact KernelSpor.ON.peq_of fun x hx => by rw [natWord_pt letters_ok.2 hx, nat_u x hx]
 
 theorem natWord_u : natWord elevenWord = sigma11 := by
   have hn := nat_ok
@@ -48,7 +48,7 @@ noncomputable abbrev uP : HP := hjEquiv ⟨elevenJ, elevenJ_mem⟩
 theorem phiP_u : phiP uP = sigma11 := by
   change (thetaJ ⟨elevenJ, elevenJ_mem⟩ : Perm (Fin 12)) = sigma11
   rw [← natWord_u]
-  exact thetaJ_hWordH elevenWord
+  exact CFSG.Sporadic.HNSchreier.thetaJ_hWord elevenWord
 
 theorem orderOf_uP : orderOf uP = 11 := by
   rw [← orderOf_injective phiP phiP_inj, phiP_u, sigma11_isCycle.orderOf, sigma11_support_card]

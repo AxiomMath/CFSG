@@ -27,24 +27,6 @@ theorem i183v_barX_gLBConj {G : Type*} [Group G] {p : ℕ} {X : Subgroup G} {g :
   rw [e, gLBConj_one] at h2
   exact h2
 
-theorem i183v_isQuasisimple {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q :=
-  ⟨⟨hQ.1⟩, hQ.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Q hQ⟩
-
-theorem i183v_eq_or_le_center {G : Type*} [Group G] {A B : Subgroup G} (h : IsSubnormal A B)
-    (hB : CFSG.Open.IsQuasisimple B) : A = B ∨ A ≤ (Subgroup.center B).map B.subtype := by
-  induction h with
-  | refl A => exact Or.inl rfl
-  | step hAM hn _ ih =>
-    rename_i A M
-    rcases ih hB with hMB | hM
-    · subst hMB
-      rcases CFSG.LocalCores.quasisimple_normal_subgroups (i183v_isQuasisimple hB) hn with h | h
-      · exact Or.inl (le_antisymm hAM (Subgroup.subgroupOf_eq_top.mp h))
-      · refine Or.inr fun x hx => ⟨⟨x, hAM hx⟩, h ?_, rfl⟩
-        exact hx
-    · exact Or.inr (hAM.trans hM)
-
 theorem i183v_center_quotient_trivial {A : Type*} [Group A] [Finite A]
     (hA : CFSG.Open.IsQuasisimple A) (hcore : GLAPPrimeCore 3 A = ⊥) (N : Subgroup A) [N.Normal]
     (hN : N ≤ Subgroup.center A) {q : A ⧸ N} (hq : q ∈ Subgroup.center (A ⧸ N))

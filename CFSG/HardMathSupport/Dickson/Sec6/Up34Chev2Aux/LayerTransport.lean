@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.LayerMore
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Transport
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4Aux.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,7 +22,7 @@ namespace Up34Chev2
 theorem noL34Layer_inv_iff {P : Type} [Group P] (ψ : MulAut P) :
     NoL34Layer ψ⁻¹ ↔ NoL34Layer ψ := by
   unfold NoL34Layer
-  rw [fixSubgroup_inv_eq]
+  rw [Parrott.BGLOffEps.U38.fixSubgroup_inv]
 
 theorem noL34Layer_of_conj {P : Type} [Group P] [Finite P] (γ f : MulAut P)
     (h : NoL34Layer (γ * f * γ⁻¹)) : NoL34Layer f := by
@@ -57,7 +58,7 @@ theorem noL34Layer_of_equiv_normal_simple {P R : Type} [Group P] [Finite P] [Gro
   let eJ : ↥J ≃* ↥S := (Subgroup.equivMapOfInjective S' X.subtype X.subtype_injective).symm.trans eS'
   have := hs
   refine noL34Layer_of_normal_simple δ J hJC hsolX eJ.isSimpleGroup ?_ fun hT =>
-    hL34 (IsLThreeFour.of_mulEquiv eJ hT)
+    hL34 (I28_8.isLThreeFour_of_equiv eJ hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨eJ.symm a, eJ.symm b, fun h => hab (by
     have := congrArg eJ h
@@ -73,7 +74,7 @@ theorem noL34Layer_of_fixed_commutator_equiv {P : Type} [Group P] [Finite P] (ψ
   let e' : ↥⁅fixSubgroup ψ, fixSubgroup ψ⁆ ≃* X := eS.trans e
   have : IsSimpleGroup ↥⁅fixSubgroup ψ, fixSubgroup ψ⁆ := e'.isSimpleGroup
   refine noL34Layer_of_simple_commutator ψ _ rfl inferInstance ?_ fun hT =>
-    hL34 (IsLThreeFour.of_mulEquiv e' hT)
+    hL34 (I28_8.isLThreeFour_of_equiv e' hT)
   obtain ⟨a, b, hab⟩ := hnab
   exact ⟨e'.symm a, e'.symm b, fun h => hab (e'.symm.injective (by simpa using h))⟩
 
@@ -92,7 +93,7 @@ theorem noL34Sub_of_equiv {G G' : Type} [Group G] [Finite G] [Group G'] [Finite 
     (Subgroup.subgroupOfEquivOfLe hA.1).symm.trans
       ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
         (Subgroup.equivMapOfInjective _ D'.subtype D'.subtype_injective))
-  exact h _ h3 (IsLThreeFour.of_mulEquiv (barOfEquiv 3 eA) hT)
+  exact h _ h3 (I28_8.isLThreeFour_of_equiv (barOfEquiv 3 eA) hT)
 
 theorem noL34Layer_of_fixEquiv {P P' : Type} [Group P] [Finite P] [Group P'] [Finite P']
     {ψ : MulAut P} {ψ' : MulAut P'} (e : ↥(fixSubgroup ψ) ≃* ↥(fixSubgroup ψ'))

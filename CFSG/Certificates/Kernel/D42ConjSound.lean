@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.D42ConjP
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineThreeD42ConjData
 import CFSG.Certificates.Kernel.D4PlaneSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -53,7 +55,7 @@ theorem elem_eq (x : Array GF8) (hx : x.size = 64) :
     intro w _
     simp only [Function.comp, hitW, hitP, isKP, beq_pack (size_mulArr _ _) (size_wordArr _),
       packA_mulArr, packA_wordArr hL]
-  rw [List.any_map, any_congr_mem hw, beq_pack hx size_oneArr,
+  rw [List.any_map, KTabPack.any_congr_mem hw, beq_pack hx size_oneArr,
     beq_pack (size_mulArr _ _) size_oneArr, packA_oneArr, packA_mulArr, packA_mulArr]
 
 theorem d42ConjCheck_of {es ix : List Nat}

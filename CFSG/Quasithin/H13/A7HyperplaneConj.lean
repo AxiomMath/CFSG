@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7Hyperplane
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 

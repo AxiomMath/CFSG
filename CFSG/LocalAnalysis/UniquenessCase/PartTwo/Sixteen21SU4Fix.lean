@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21Inputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -12,22 +15,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen21
 
 variable {K : Type} [Field K]
 
-private theorem cube_eq_one [Finite K] (hK : Nat.card K = 4) {a : K} (ha : a ≠ 0) :
-    a ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h4 : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rw [h4] at h
-  rw [show 4 - 1 = 3 by norm_num] at h
-  exact h
-
-private lemma permMatrix_apply' (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
-    σ.permMatrix K i j = if σ i = j then (1 : K) else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
 private lemma diag_perm_apply (σ : Equiv.Perm (Fin 4)) (μ : Fin 4 → K) (i j : Fin 4) :
     (Matrix.diagonal μ * σ.permMatrix K) i j = if σ i = j then μ i else 0 := by
-  rw [Matrix.diagonal_mul, permMatrix_apply']
+  rw [Matrix.diagonal_mul, l4_permMatrix_apply]
   by_cases h : σ i = j <;> simp [h]
 
 private lemma diag_perm_mul_self_apply (σ : Equiv.Perm (Fin 4)) (μ : Fin 4 → K)
@@ -84,7 +74,7 @@ private lemma diag_perm_unitary [Finite K] (hK : Nat.card K = 4)
     · rw [h]
       simp only
       rw [← pow_succ, show 2 + 1 = 3 by norm_num]
-      exact cube_eq_one hK (hμ _)
+      exact StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK (hμ _)
     · simp [h]
   · intro r _ hr
     simp only [Matrix.transpose_apply, Matrix.map_apply, diag_perm_apply]
@@ -192,7 +182,7 @@ private lemma diag_exists [Finite K] (hK : Nat.card K = 4)
   have hcyc : ∀ r, μ r * μ r * μ r = 1 := by
     intro r
     have h : μ r * μ r * μ r = μ r ^ 3 := by ring
-    rw [h, cube_eq_one hK (hμ r)]
+    rw [h, StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK (hμ r)]
   have hfix : ∀ r, μ r * x r = x r := by
     intro r
     by_cases hri : r = i

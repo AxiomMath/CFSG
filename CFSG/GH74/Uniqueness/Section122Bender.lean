@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section12Transport
 public import CFSG.GH74.Uniqueness.Section12BenderSub
 public import CFSG.GH74.Uniqueness.Section12Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -110,12 +111,12 @@ theorem ZDSetup.benderSub_L_ne_three
   have hLle : c.L ≤ (H.comap π).map c.L.subtype := by
     refine sup_le (sup_le ?_ ?_) ?_
     · rw [zpowers_le]
-      exact ⟨c.zL, mem_sup_left (subset_closure (Set.mem_insert _ _)), rfl⟩
+      exact ⟨c.zL, Subgroup.mem_sup_left (subset_closure (Set.mem_insert _ _)), rfl⟩
     · rw [zpowers_le]
-      exact ⟨c.tL, mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl)), rfl⟩
+      exact ⟨c.tL, Subgroup.mem_sup_left (subset_closure (Set.mem_insert_of_mem _ rfl)), rfl⟩
     · rw [commutator_le]
       intro g₁ hg₁ g₂ hg₂
-      rcases eq_one_or_eq_of_mem_zpowers ht2 hg₁ with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hg₁ with rfl | rfl
       · rw [commutatorElement_one_left]
         exact one_mem _
       · have hg₂D : g₂ ∈ c.D := pPrimeCoreIn_le _ hg₂
@@ -131,7 +132,7 @@ theorem ZDSetup.benderSub_L_ne_three
             _ = g₂ * c.t⁻¹ * g₂⁻¹ * c.t := by rw [ht2, one_mul]
             _ = g₂ * c.t * g₂⁻¹ * c.t⁻¹ := by rw [hti]
             _ = (c.t * g₂ * c.t⁻¹ * g₂⁻¹)⁻¹ := by group
-        refine ⟨⟨_, hkL⟩, mem_sup_right ?_, rfl⟩
+        refine ⟨⟨_, hkL⟩, Subgroup.mem_sup_right ?_, rfl⟩
         rw [hc.mem_commutator_cartan_iff]
         constructor
         · change π ⟨_, hkL⟩ ∈ Bender.borel (T : Subgroup (↥c.L ⧸ center ↥c.L)) ⊓

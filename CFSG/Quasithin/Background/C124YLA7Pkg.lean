@@ -15,7 +15,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -28,7 +27,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1More13A
@@ -37,7 +35,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B4ModelsWitness
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.Background.C124B51Hyp
@@ -56,8 +53,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 set_option linter.unusedSectionVars false
 set_option maxRecDepth 100000
@@ -71,20 +66,6 @@ open scoped MatrixGroups
 
 local notation "cjS" => CFSG.QuasithinUnique.L246.C123.conjSub
 
-
-theorem isSylowTwoOf_of_card_mul {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
-    (hAB : A ≤ B) {a m : ℕ} (ha : Nat.card A = 2 ^ a) (hb : Nat.card B = 2 ^ a * m)
-    (hm : ¬ 2 ∣ m) : IsSylowTwoOf A B := by
-  refine ⟨hAB, IsPGroup.of_card ha, ?_⟩
-  have h := Subgroup.index_mul_card (A.subgroupOf B)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAB).toEquiv, ha, hb] at h
-  have hpos : 0 < 2 ^ a := by positivity
-  have : (A.subgroupOf B).index = m := by
-    have h' : (A.subgroupOf B).index * 2 ^ a = m * 2 ^ a := by rw [h, mul_comm]
-    exact Nat.eq_of_mul_eq_mul_right hpos h'
-  show ¬ 2 ∣ (A.subgroupOf B).index
-  rw [this]
-  exact hm
 
 theorem coord_mul_inv_mem_iff {W : Type*} [CommGroup W] {Q : Type*} [CommGroup Q]
     {U Z : Subgroup W} {c : ↥U →* Q} (h : IsCoord U Z c) (u v : ↥U) :
@@ -210,7 +191,7 @@ include C in
 theorem tight (hw : WOff U Z (kleinA.map C.phi)) :
     Nat.card U = Nat.card (kleinA.map C.phi) * Nat.card (liftFix U Z (kleinA.map C.phi)) := by
   obtain ⟨c, hc, hequiv⟩ := C.coord
-  have hZB := Z_le_liftFix_real' C.real (C.map_phi_le kleinA)
+  have hZB := H6.Z_le_liftFix_real C.real (C.map_phi_le kleinA)
   rw [hc.card_U, hc.card_liftFix hZB, C.card_fixImg hc hequiv kleinA, C.card_fixU_kleinA hw,
     Subgroup.card_map_of_injective C.phi_injective, card_kleinA, card_Q7]
   ring

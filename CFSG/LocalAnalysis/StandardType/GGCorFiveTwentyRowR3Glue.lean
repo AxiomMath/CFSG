@@ -70,7 +70,7 @@ theorem ggRowR3_false_of_marking (hRig : GGLabelRigidInput) {G : Type} [Group G]
     (hhas : GGHasLabel labJ (↥J ⧸ Subgroup.center ↥J)) : False := by
   obtain ⟨lab5, hΛ5, hhas5, -, -, -, -, -, hbig5⟩ := largeEvenMarking_exists_hasLabel hM
   have hhas5' : GGHasLabel lab5 (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
+    ggTP_hasLabel_of_mulEquiv (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJK)
       (Subgroup.map_center_eq _)) hhas5
   have hiso : GGLabelIso lab5 labJ :=
     hRig lab5 labJ (↥J ⧸ Subgroup.center ↥J) hΛ5 hΛ hhas5' hhas

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecEE3V
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Helpers
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,44 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-    have h2 := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h2]
-      _ = g * c * g⁻¹ * s := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun h => ?_⟩
-  have h1 := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using h1
-
-theorem exists_involution_of_ne_bot' {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ b ∈ P, b ≠ 1 ∧ b ^ 2 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hP.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    apply hne
-    rw [pow_zero] at hk
-    exact Subgroup.card_eq_one.mp hk
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := P) 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
-  refine ⟨x, x.2, fun h1 => ?_, ?_⟩
-  · have h3 : orderOf (x : G) = 1 := by rw [h1]; exact orderOf_one
-    rw [Subgroup.orderOf_coe, hx] at h3
-    omega
-  · have h3 : (x : G) ^ orderOf (x : G) = 1 := pow_orderOf_eq_one _
-    rwa [Subgroup.orderOf_coe, hx] at h3
 
 theorem eq_bot_of_omegaOneCenter_inf {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N ≤ T)
     (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hZ : quasithinOmegaOneCenter T ⊓ N = ⊥) :
@@ -61,7 +25,7 @@ theorem eq_bot_of_omegaOneCenter_inf {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT
       have h1 : z ∈ N ⊓ Subgroup.centralizer (T : Set G) := ⟨hzN, hzC⟩
       rw [h] at h1
       exact h1)
-  obtain ⟨b, ⟨hbN, hbC⟩, hb1, hb2⟩ := exists_involution_of_ne_bot' hP hPne
+  obtain ⟨b, ⟨hbN, hbC⟩, hb1, hb2⟩ := exists_involution_of_ne_bot hP hPne
   have hbZ : b ∈ quasithinOmegaOneCenter T := Subgroup.subset_closure ⟨⟨hNT hbN, hbC⟩, hb2⟩
   have h1 : b ∈ quasithinOmegaOneCenter T ⊓ N := ⟨hbZ, hbN⟩
   rw [hZ] at h1
@@ -76,7 +40,7 @@ theorem inf_centralizer_fsuL0_eq_bot (hyp : Hyp10 G T L I)
   · intro x hx
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    have hxC := normalizer_le_normalizer_centralizer' (fsuL0 T L) (SecA.le_fsuM T L hx)
+    have hxC := normalizer_le_normalizer_CE (fsuL0 T L) (SecA.le_fsuM T L hx)
     constructor
     · intro hy
       exact ⟨T.mul_mem (T.mul_mem hx hy.1) (T.inv_mem hx),
@@ -137,7 +101,7 @@ theorem centralizer_le_fsuVM_case2
   obtain ⟨u, hu, c, hc, hcL, rfl⟩ := hdec x hx
   have hc' : t⁻¹ * c * t ∈ T ⊓ Subgroup.centralizer (fsuVM T L I : Set G) := by
     refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hc.1) ht, ?_⟩
-    have hN := normalizer_le_normalizer_centralizer' (fsuVM T L I)
+    have hN := normalizer_le_normalizer_CE (fsuVM T L I)
       (SecA.le_normalizer_fsuVM T L I (T.inv_mem ht))
     have h1 := (Subgroup.mem_normalizer_iff.mp hN c).mp hc.2
     simpa using h1
@@ -148,7 +112,7 @@ theorem centralizer_le_fsuVM_case2
     refine Subgroup.mul_mem _ (Subgroup.inv_mem _ (hV₁ hu')) ?_
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    have hy' : t * y * t⁻¹ ∈ L := SecA.mem_conjugate_iff.mp hy
+    have hy' : t * y * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
     have h1 := Subgroup.mem_centralizer_iff.mp hcL _ hy'
     calc y * (t⁻¹ * c * t) = t⁻¹ * ((t * y * t⁻¹) * c) * t := by group
       _ = t⁻¹ * (c * (t * y * t⁻¹)) * t := by rw [h1]

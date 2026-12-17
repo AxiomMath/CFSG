@@ -32,8 +32,8 @@ theorem candP_eq : (fun m => !(candFilter wP.c2E Plus.samples m) || repOK wP.cE 
   have hsC : sortedK (decE EnCP.D EnCP.m).keys = true := (Enum.of_enumOK cE_ok).2.1
   have hs2 : sortedK (decE EnC2.D EnC2.m).keys = true := (Enum.of_enumOK c2E_ok).2.1
   funext m
-  simp only [candFilter, repOK, wP, fpowK_eq, mulK_eq, idK_eq,
-    memK_decE_eq hsC (by decide +kernel), memK_decE_eq hs2 (by decide +kernel), candP]
+  simp only [candFilter, repOK, wP, fpowK_eq, CFSG.KC.O8.mulK_eq_proved, idK_eq,
+    CFSG.KC.O8.memK_decE_eq_proved hsC (by decide +kernel), CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel), candP]
 
 set_option maxHeartbeats 0 in
 theorem chunks00 : ∀ k < 2 ^ 4, candChunk 0 0 k = true := by
@@ -60,7 +60,7 @@ theorem cand_okP : candChk wP = true := by
   simp only [candChk, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · have ht : (tuples wP).length = 2 := by
-      simp only [tuples, wP, decE_toList, idK_eq]
+      simp only [tuples, wP, CFSG.KC.O8.decE_toList_proved, idK_eq]
       decide +kernel
     have hc : Plus.cases.length = 2 := rfl
     rw [candCheckW, List.all_eq_true]
@@ -72,7 +72,7 @@ theorem cand_okP : candChk wP = true := by
     rw [Bool.and_eq_true, candP_eq]
     constructor
     · apply linCheckWith_of_P
-      simp only [tuples, wP, decE_toList, idK_eq, Plus.cases, mulK_eq]
+      simp only [tuples, wP, CFSG.KC.O8.decE_toList_proved, idK_eq, Plus.cases, CFSG.KC.O8.mulK_eq_proved]
       interval_cases a <;> interval_cases b <;> decide +kernel
     · have h16 : ∀ b < 2, (wP.lin 0 b).2.2.length = 16 := by decide
       have h12 : ∀ b < 2, (wP.lin 1 b).2.2.length = 12 := by decide
@@ -92,7 +92,7 @@ theorem cand_okP : candChk wP = true := by
       · exact spanAll_of_sqChunkK (s := 12) hQ (by rw [q12 1 (by norm_num), h12 1 (by norm_num)])
           (by rw [h12 1 (by norm_num)])
           fun k hk => chunks11 k (by rwa [h12 1 (by norm_num)] at hk)
-  · simp only [invPair, mulK_eq, idK_eq]
+  · simp only [invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq]
     decide +kernel
   · simp only [wP]
     decide +kernel

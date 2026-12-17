@@ -59,7 +59,7 @@ theorem Cfg.exists_mulEquiv_of_simple_core (c : Cfg L K a b)
       ∀ y : K ⧸ aschbacherSolvableCore 3 K,
         ((Ψ (Sec4.thetaQuotMulAut K (Sec4.compAction K ⟨a, c.haK⟩) y) : ↥Q) :
           L ⧸ aschbacherSolvableCore 3 L) = c.alpha (Ψ y : L ⧸ aschbacherSolvableCore 3 L) := by
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hle : Sec8.imageModTheta L K ≤ Sec8.barCentralizer (Subgroup.zpowers b) L :=
     imageModTheta_le_barCentralizer_of_le c.hbL c.hb3 c.hKL c.hKb
   have hP := isPerfect_imageModTheta hK

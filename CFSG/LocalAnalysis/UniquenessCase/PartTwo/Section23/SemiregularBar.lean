@@ -78,7 +78,7 @@ theorem natCard_barPreimage_coprime {M : Subgroup G} {Y : Subgroup (Bar2 M)} {q 
   have : Fact q.Prime := ⟨hq⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [uc22p22u_card_barPreimage M Y]
-  obtain ⟨k, hk⟩ := (uc22p21c_isPGroup_pCoreOf M).exists_card_eq
+  obtain ⟨k, hk⟩ := (Quasithin.H13.I1277.pcore_isPGroup M).exists_card_eq
   obtain ⟨l, hl⟩ := hYq.exists_card_eq
   rw [hk, hl]
   exact Nat.Coprime.mul_right
@@ -91,9 +91,9 @@ theorem barPreimage_le_relPPrimeCore {M : Subgroup G} {Y : Subgroup (Bar2 M)} {q
   have : Y.Normal := hY
   change barPreimage M Y ≤
     sSup {N : Subgroup G | N ≤ M ∧ (N.subgroupOf M).Normal ∧ Nat.Coprime p (Nat.card N)}
-  refine le_sSup ⟨uc22p21c_barPreimage_le M Y, ?_,
+  refine le_sSup ⟨PartTwo.s13_barPreimage_le M Y, ?_,
     natCard_barPreimage_coprime hYq hp hq hpq hp2⟩
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (uc22p21c_barPreimage_le M Y)).mpr
+  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (PartTwo.s13_barPreimage_le M Y)).mpr
     uc22p22u_barPreimage_normalizes
 
 namespace Ctx23L
@@ -114,7 +114,7 @@ theorem mem_uniqueSet_of_le_barPreimage (c : Ctx23L D Ch) (h1930 : H1930 D)
   have hp2 : p ≠ 2 := (D.sig_prime p hp).2
   have hpq : p ≠ q := fun h => hqsig (h ▸ hp)
   let P : Subgroup G := barPreimage D.M Dbar
-  have hPM : P ≤ D.M := uc22p21c_barPreimage_le D.M Dbar
+  have hPM : P ≤ D.M := PartTwo.s13_barPreimage_le D.M Dbar
   have hPn : (P.subgroupOf D.M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPM).mpr
       (uc22p22u_barPreimage_normalizes (M := D.M) (D := Dbar))

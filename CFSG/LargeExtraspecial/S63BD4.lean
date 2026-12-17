@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S63BBasic
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

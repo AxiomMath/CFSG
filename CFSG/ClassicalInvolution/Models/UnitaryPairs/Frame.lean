@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Frame
 public import CFSG.ClassicalInvolution.Phan.Frames.Action
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -55,15 +56,10 @@ theorem herm_eq_zero_of_eigen (x : SUid σ n) {v w : Fin n → K} {a b : K}
 theorem map_signOf_eq_self (b : Bool) : σ (signOf K b) = signOf K b := by
   cases b <;> simp
 
-theorem neg_one_ne_one_of_two_ne_zero (h2 : (2 : K) ≠ 0) : (-1 : K) ≠ 1 := by
-  intro h
-  apply h2
-  linear_combination -h
-
 theorem map_signOf_mul_signOf_ne_one (h2 : (2 : K) ≠ 0) {a b : Bool} (hab : a ≠ b) :
     σ (signOf K a) * signOf K b ≠ 1 := by
   rw [map_signOf_eq_self]
-  cases a <;> cases b <;> simp_all [neg_one_ne_one_of_two_ne_zero h2]
+  cases a <;> cases b <;> simp_all [neg_one_ne_one_of_two h2]
 
 theorem orth_eigSpace_neg_one_one (h2 : (2 : K) ≠ 0) (x : SUid σ n) :
     Orth σ (eigSpace (suMat x) (-1)) (eigSpace (suMat x) 1) := by
@@ -71,7 +67,7 @@ theorem orth_eigSpace_neg_one_one (h2 : (2 : K) ≠ 0) (x : SUid σ n) :
   rw [mem_eigSpace] at hv hw
   refine herm_eq_zero_of_eigen x hv hw ?_
   rw [map_neg, map_one, neg_mul, one_mul]
-  exact neg_one_ne_one_of_two_ne_zero h2
+  exact neg_one_ne_one_of_two h2
 
 theorem orth_jointEig (h2 : (2 : K) ≠ 0) (i₁ i₂ : SUid σ n) {s t : Bool × Bool} (hst : s ≠ t) :
     Orth σ (jointEig (suMat i₁) (suMat i₂) s) (jointEig (suMat i₁) (suMat i₂) t) := by
@@ -206,3 +202,147 @@ theorem exists_su_frame (hσ : IsUnitaryInvolution σ) (h2 : (2 : K) ≠ 0) (hn 
     simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, mul_comm] using this
 
 end CFSG.ClassicalInvolution.Models
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.SCRSu4
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.Models
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem conjTr_eq_neg_of_sq (B : Su K p f 2) (hB : suMat B * suMat B = -1) :
+    conjTr (unitaryInvolution K p f) (suMat B) = -suMat B := by
+  have h1 : conjTr (unitaryInvolution K p f) (suMat B) * suMat B = 1 := B.2.2
+  calc conjTr (unitaryInvolution K p f) (suMat B) =
+      conjTr (unitaryInvolution K p f) (suMat B) * (suMat B * suMat B) * (-1) := by
+        rw [hB]; simp
+    _ = -suMat B := by
+        rw [← Matrix.mul_assoc, h1, Matrix.one_mul, mul_neg_one]
+
+end CFSG.ClassicalInvolution.RouteD.SCRSu4
+
+namespace CFSG.ClassicalInvolution.RouteD.SCRSu4
+open Matrix
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.Models
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem exists_witt_pair (h2 : (2 : K) ≠ 0) {ι : K} (hι : ι * ι = -1)
+    (hσι : unitaryInvolution K p f ι = ι) (B : Su K p f 2) (hB : suMat B * suMat B = -1) :
+    ∃ fp fm : Fin 2 → K, suMat B *ᵥ fp = ι • fp ∧ suMat B *ᵥ fm = (-ι) • fm ∧
+      unitaryInvolution K p f (fp 0) * fp 0 + unitaryInvolution K p f (fp 1) * fp 1 = 0 ∧
+      unitaryInvolution K p f (fm 0) * fm 0 + unitaryInvolution K p f (fm 1) * fm 1 = 0 ∧
+      unitaryInvolution K p f (fp 0) * fm 0 + unitaryInvolution K p f (fp 1) * fm 1 = 1 := by
+  set σ := unitaryInvolution K p f with hσdef
+  set Bm := suMat B with hBm
+  have hB' : conjTr σ Bm = -Bm := conjTr_eq_neg_of_sq B hB
+  have hdet : Bm.det = 1 := B.2.1
+  set Xp : Matrix (Fin 2) (Fin 2) K := Bm + ι • 1 with hXp
+  set Xm : Matrix (Fin 2) (Fin 2) K := Bm - ι • 1 with hXm
+  set Y : Matrix (Fin 2) (Fin 2) K := 1 + ι • Bm with hY
+  have hBe : ∀ i j, σ (Bm j i) = -Bm i j := by
+    intro i j
+    have := congrFun (congrFun hB' i) j
+    simpa [conjTr] using this
+  have hone : ∀ i j, σ ((1 : Matrix (Fin 2) (Fin 2) K) j i) =
+      (1 : Matrix (Fin 2) (Fin 2) K) i j := by
+    intro i j
+    by_cases h : i = j
+    · subst h; simp
+    · simp [Matrix.one_apply_ne h, Matrix.one_apply_ne (Ne.symm h)]
+  have hcXp : conjTr σ Xp = -Bm + ι • 1 := by
+    ext a b
+    simp only [hXp, conjTr, Matrix.transpose_apply, Matrix.map_apply, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.neg_apply, map_add, map_mul, hσι, smul_eq_mul, hBe, hone]
+  have hcXm : conjTr σ Xm = -Bm - ι • 1 := by
+    ext a b
+    simp only [hXm, conjTr, Matrix.transpose_apply, Matrix.map_apply, Matrix.sub_apply,
+      Matrix.smul_apply, Matrix.neg_apply, map_sub, map_mul, hσι, smul_eq_mul, hBe, hone]
+  have P1 : conjTr σ Xp * Xp = 0 := by
+    rw [hcXp, hXp]
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.one_mul, Matrix.mul_one, hB]
+    match_scalars <;> first | ring1 | linear_combination hι
+  have P2 : conjTr σ Xm * Xm = 0 := by
+    rw [hcXm, hXm]
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul,
+      Matrix.one_mul, Matrix.mul_one, hB]
+    match_scalars <;> first | ring1 | linear_combination hι
+  have P3 : conjTr σ Xp * Xm = (2 : K) • Y := by
+    rw [hcXp, hXm, hY]
+    simp only [Matrix.add_mul, Matrix.mul_sub, Matrix.neg_mul, Matrix.smul_mul,
+      Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hB]
+    match_scalars <;> first | ring1 | linear_combination hι | linear_combination (-1 : K) * hι
+  have P4 : Bm * Xp = ι • Xp := by
+    rw [hXp]
+    simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one, smul_add, smul_smul, hB, hι]
+    match_scalars <;> ring1
+  have P5 : Bm * Xm = (-ι) • Xm := by
+    rw [hXm]
+    simp only [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, smul_sub, smul_smul, hB]
+    match_scalars <;> first | ring1 | linear_combination hι | linear_combination (-1 : K) * hι
+  have hι0 : ι ≠ 0 := by
+    rintro rfl
+    simp at hι
+  have hY0 : Y ≠ 0 := by
+    intro h0
+    have e00 : 1 + ι * Bm 0 0 = 0 := by
+      have := congrFun (congrFun h0 0) 0
+      simpa [hY] using this
+    have e11 : 1 + ι * Bm 1 1 = 0 := by
+      have := congrFun (congrFun h0 1) 1
+      simpa [hY] using this
+    have e01 : ι * Bm 0 1 = 0 := by
+      have := congrFun (congrFun h0 0) 1
+      simpa [hY] using this
+    have e10 : ι * Bm 1 0 = 0 := by
+      have := congrFun (congrFun h0 1) 0
+      simpa [hY] using this
+    have b01 : Bm 0 1 = 0 := (mul_eq_zero.mp e01).resolve_left hι0
+    have b10 : Bm 1 0 = 0 := (mul_eq_zero.mp e10).resolve_left hι0
+    have b00 : Bm 0 0 = ι := by linear_combination (-ι) * e00 + (Bm 0 0) * hι
+    have b11 : Bm 1 1 = ι := by linear_combination (-ι) * e11 + (Bm 1 1) * hι
+    have := hdet
+    rw [Matrix.det_fin_two, b00, b11, b01, b10] at this
+    apply h2
+    linear_combination hι - this
+  obtain ⟨i, j, hij⟩ : ∃ i j, Y i j ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    exact hY0 (by ext a b; exact hcon a b)
+  set c : K := (2 * Y i j)⁻¹ with hc
+  have h2Y : 2 * Y i j ≠ 0 := mul_ne_zero h2 hij
+  have h4 : Bm *ᵥ (fun r => Xp r i) = ι • fun r => Xp r i := by
+    ext r
+    have := congrFun (congrFun P4 r) i
+    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using this
+  have h5 : Bm *ᵥ (fun r => Xm r j) = (-ι) • fun r => Xm r j := by
+    ext r
+    have := congrFun (congrFun P5 r) j
+    simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using this
+  have g1 : σ (Xp 0 i) * Xp 0 i + σ (Xp 1 i) * Xp 1 i = 0 := by
+    have := congrFun (congrFun P1 i) i
+    simpa [conjTr, Matrix.mul_apply, Fin.sum_univ_two] using this
+  have g2 : σ (Xm 0 j) * Xm 0 j + σ (Xm 1 j) * Xm 1 j = 0 := by
+    have := congrFun (congrFun P2 j) j
+    simpa [conjTr, Matrix.mul_apply, Fin.sum_univ_two] using this
+  have g3 : σ (Xp 0 i) * Xm 0 j + σ (Xp 1 i) * Xm 1 j = 2 * Y i j := by
+    have := congrFun (congrFun P3 i) j
+    simpa [conjTr, Matrix.mul_apply, Fin.sum_univ_two] using this
+  refine ⟨fun r => Xp r i, c • fun r => Xm r j, h4, ?_, g1, ?_, ?_⟩
+  · rw [Matrix.mulVec_smul, h5, smul_comm]
+  · show σ (c * Xm 0 j) * (c * Xm 0 j) + σ (c * Xm 1 j) * (c * Xm 1 j) = 0
+    simp only [map_mul]
+    linear_combination (σ c * c) * g2
+  · show σ (Xp 0 i) * (c * Xm 0 j) + σ (Xp 1 i) * (c * Xm 1 j) = 1
+    have : c * (2 * Y i j) = 1 := by rw [hc]; exact inv_mul_cancel₀ h2Y
+    linear_combination c * g3 + this
+
+end CFSG.ClassicalInvolution.RouteD.SCRSu4

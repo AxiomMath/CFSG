@@ -38,7 +38,7 @@ theorem pRank_inf_centralizer_component_le_one {X : Type} [Group X] [Finite X] {
   have huAc : ∀ e ∈ A, e * u = u * e := fun e he =>
     (Subgroup.mem_centralizer_iff.mp (hAC he) u huL).symm
   obtain ⟨hE, hEcard⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hA hAcard hup' huA huAc
+    GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hA hAcard hup' huA huAc
   have hEle : A ⊔ Subgroup.zpowers u ≤ R ⊓ Subgroup.centralizer (A : Set X) := by
     refine le_inf (sup_le hAR (Subgroup.zpowers_le.mpr huR)) ?_
     have hAc : A ≤ Subgroup.centralizer (A : Set X) := by
@@ -103,7 +103,7 @@ theorem le_normalizer_all_components {X : Type} [Group X] [Finite X] {p : ℕ} (
     intro L' hL' hne' x hx
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
-    exact KFactProofs.K3.component_commute hL₀ hL' hne' hl hx
+    exact RankFourTheoremC.PEmpty.P64Asm.component_commute hL₀ hL' hne' hl hx
   have hu₁p' : u₁ ^ p = 1 := by rw [← hu₁p, pow_orderOf_eq_one]
   have hu₂p' : u₂ ^ p = 1 := by rw [← hu₂p, pow_orderOf_eq_one]
   have hE₁ : IsElemAbelian p (Subgroup.zpowers u₁) :=
@@ -116,11 +116,11 @@ theorem le_normalizer_all_components {X : Type} [Group X] [Finite X] {p : ℕ} (
     intro h
     apply hu₂nc
     have hu₂L₁ : u₂ ∈ L := (Subgroup.zpowers_le.mpr hu₁L) h
-    exact (KFactProofs.K3.component_commute hL hL₂c hne hu₂L₁ hc₂)
+    exact (RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL₂c hne hu₂L₁ hc₂)
   have hcomm : ∀ e ∈ Subgroup.zpowers u₁, e * u₂ = u₂ * e := fun e he =>
-    KFactProofs.K3.component_commute hL hL₂c hne ((Subgroup.zpowers_le.mpr hu₁L) he) hu₂L
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hL hL₂c hne ((Subgroup.zpowers_le.mpr hu₁L) he) hu₂L
   obtain ⟨hA, hAcard⟩ :=
-    CFSG.StandardType.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hu₂p' hu₂E hcomm
+    GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hE₁ hcard₁ hu₂p' hu₂E hcomm
   have hAle : Subgroup.zpowers u₁ ⊔ Subgroup.zpowers u₂ ≤
       R ⊓ Subgroup.centralizer (L₀ : Set X) :=
     le_inf (sup_le (Subgroup.zpowers_le.mpr hu₁R) (Subgroup.zpowers_le.mpr hu₂R))

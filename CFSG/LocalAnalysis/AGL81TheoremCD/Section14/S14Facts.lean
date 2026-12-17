@@ -101,7 +101,7 @@ theorem mem_H2StarFam_of_isMaxTwoLocal_of_ne (hC : CStarGen G) {M E H : Subgroup
     H ∈ CFSG.LocalAnalysis.RankThreeUC.AGL81C.H2StarFam M E := by
   have := hC.simple
   have hHmem : H ∈ CFSG.LocalAnalysis.RankThreeUC.AGL81C.H2Fam M E :=
-    ⟨CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.nonab H hH.1, hEH,
+    ⟨RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.nonab H hH.1, hEH,
       fun hle => hHM (hH.2 M hM.1 hle).symm, hC.charTwo H hH.1⟩
   refine ⟨hHmem, fun N' hN' hHN' => ?_⟩
   have hO2ne : CFSG.Open.pCoreOf 2 N' ≠ ⊥ := by

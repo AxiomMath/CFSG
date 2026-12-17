@@ -39,8 +39,8 @@ theorem relIndex_pCoreOf_T (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hS : IsNatura
   have hTG₁ : T ≤ G₁ := hyp.sylow₁.1
   have hT2 : IsPGroup 2 T := hyp.sylow₁.2.1
   have hQ : pCoreOf 2 G₁ = T ⊓ Subgroup.centralizer (V : Set G) := pCoreOf_eq_inf_centralizer hyp
-  have hcardT := card_autOn_eq_relIndex (hTG₁.trans hN)
-  have hcardG := card_autOn_eq_relIndex hN
+  have hcardT := AutOn.card_autOn_eq_relIndex (hTG₁.trans hN)
+  have hcardG := AutOn.card_autOn_eq_relIndex hN
   have hdvd : Nat.card (autOn T V) ∣ Nat.card (autOn G₁ V) :=
     Subgroup.card_dvd_of_le (autOn_le_autOn V hTG₁)
   rw [hcardT, hcardG, hS.index_eq] at hdvd
@@ -137,7 +137,7 @@ theorem exists_conj_of_critDist_eq_two (hyp : AmalgamHypV G₀ G₁ G₂ T V) (h
   rw [hVγ] at hnt hle hG1 hquad
   refine ⟨(g : G), hgG₂, ?_, hG1, hnt, hle, hquad⟩
   have e : conjSub (g : G) (pCoreOf 2 G₂) = pCoreOf 2 G₂ :=
-    F1.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 G₂ hgG₂)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 G₂ hgG₂)
   rw [← e]
   exact conjSub_mono _ hVQ
 
@@ -208,7 +208,7 @@ theorem inf_conj_eq_inf_centralizer (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hS :
     refine le_inf inf_le_left fun w hw => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact (isElemAbelian_comm hWab hy hw.2)
+    exact (StandardType.a8nr_comm_of_mem hWab hy hw.2)
   have hEq : V ⊓ W = V ⊓ Subgroup.centralizer (W : Set G) :=
     Subgroup.eq_of_le_of_card_ge hle' (by rw [← hCW, hc2, h2])
   refine ⟨hEq.trans hCW.symm, ?_, h2⟩
@@ -235,7 +235,7 @@ theorem critDist_two_structure (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hS : IsNa
   have hVQ := le_pCoreOf_G₂_of_critDist_eq_two hyp hV hb
   obtain ⟨x, hxG₂, hWQ, hWG, hnt, hle, hquad⟩ := exists_conj_of_critDist_eq_two hyp hV hb
   have hWab : IsElemAbelian 2 (conjSub x V) := F7.isElemAbelian_conjSub hyp.elemAbelian
-  have hWcard : Nat.card (conjSub x V) = 4 := (card_conjSub x V).trans hS.card_eq
+  have hWcard : Nat.card (conjSub x V) = 4 := (Loc442Q.card_conjSub_eq x V).trans hS.card_eq
   obtain ⟨hVW, hcomm, hc2⟩ := inf_conj_eq_inf_centralizer hyp hS hWab hWcard hWQ hnt hle
   have hWU : conjSub x V ≤ conjClosure V G₂ := by
     intro y hy
@@ -254,7 +254,7 @@ theorem critDist_two_structure (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hS : IsNa
     exact sup_le_sup_left hWU _
   have hUN : conjClosure V G₂ ≤ Subgroup.normalizer ((pCoreOf 2 G₁ : Subgroup G) : Set G) :=
     (hUT.trans hyp.sylow₁.1).trans (le_normalizer_pCoreOf 2 G₁)
-  have := F1.relIndex_sup_eq_of_le_normalizer hUN
+  have := Lin2.relIndex_sup_of_le_normalizer hUN
   rw [sup_comm, hsup] at this
   rw [← this]
   exact relIndex_pCoreOf_T hyp hS

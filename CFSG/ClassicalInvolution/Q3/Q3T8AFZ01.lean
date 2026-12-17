@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.Uniform.U5Glue
 public import CFSG.ClassicalInvolution.Uniform.U5ModelA
 public import CFSG.GH74.Generic.S1.KL3SL3
 public import CFSG.LieType.HighestRoot.ModelCenter
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.AscIH8Bridge
 
 public section
 
@@ -19,8 +21,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77
 open CFSG.Open (classicalInvolutionOddCore)
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Uniform CFSG.Assembly.LowTwoRank
-open CFSG.ClassicalInvolution.Asc77.T3CII (StdDich3 conj_eq_of_normalizes_image
-  neg_one_eq_commutator_sl2)
+open CFSG.ClassicalInvolution.Asc77.T3CII (StdDich3 conj_eq_of_normalizes_image)
 open scoped MatrixGroups commutatorElement
 
 
@@ -36,17 +37,6 @@ theorem zLink3_exists_sylow (hcard : ∀ L ∈ Ψ, Nat.card L = 24) {M₁ M₂ :
   refine ⟨_, hRJ, ?_, hRN⟩
   rw [Subgroup.card_map_of_injective J'.subtype_injective, Sylow.card_eq_multiplicity,
     hcard J' hJ'Ω, two_pow_factorization_24]
-
-theorem zLink3_exact (hΩ : HypOmegaModU (.sl2 3 1) Ψ) (hcard : ∀ L ∈ Ψ, Nat.card L = 24) :
-    ExactMembers Ψ := by
-  intro L hL
-  obtain ⟨z, hz⟩ := hΩ.classical L hL
-  obtain ⟨e⟩ := hz.nonempty_equiv_sl2
-  have h1 : Nat.card (↥L ⧸ classicalInvolutionOddCore ↥L) = 24 :=
-    (Nat.card_congr e.toEquiv).trans natCard_sl2_galoisField_three
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (classicalInvolutionOddCore ↥L)
-  rw [hcard L hL, h1] at h2
-  exact Subgroup.eq_bot_of_card_eq _ (by omega)
 
 theorem zLink3_not_twin (hnt : ∀ M ∈ Ψ, ∀ M' ∈ twinSet Ψ M, M' = M) {M₁ M₂ : Subgroup Z}
     (h1 : M₁ ∈ Ψ) (h2 : M₂ ∈ omegaNbr Ψ M₁) {u : Z} (hu : IsUniqueInvolution M₁ u) :
@@ -109,7 +99,7 @@ theorem zLink3_model_range {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag t)
     norm_num
   have hodd : Odd (Nat.card (GaloisField 3 1)) := by rw [hFcard]; decide
   have hMfin : Finite (compModel 3 1 t k).G :=
-    ModelFacts.finite_modelUniv hp2 Nat.prime_three (ih8_isFundTag_mf hfund) hadm
+    ModelFacts.finite_modelUniv hp2 Nat.prime_three (Asc77.isFundTag_modelFacts hfund) hadm
   obtain ⟨eR₁⟩ :=
     ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp2 hfund hadm hG2 hD4 hR₁
   obtain ⟨eR₂⟩ :=
@@ -202,7 +192,7 @@ theorem zLink3_model_range {t : StatedLieTag} {k : ℕ} (hfund : IsFundTag t)
     have hdvd : Nat.card ↥(Q ⊔ R₁.map ψ) ∣ Nat.card SL(3, GaloisField 3 1) :=
       (Subgroup.card_dvd_of_le hle).trans (Subgroup.card_dvd_of_surjective
         (f := (ψ.comp θ).rangeRestrict) (MonoidHom.rangeRestrict_surjective _))
-    rw [h192, CFSG.GH74.Generic.S1.kl3_card_sl3 hFcard] at hdvd
+    rw [h192, GH74.Generic.S1.card_sl3_three hFcard] at hdvd
     norm_num at hdvd
   ·
     exfalso

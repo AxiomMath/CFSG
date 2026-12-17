@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSeventeen
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenMod
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

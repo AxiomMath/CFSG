@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Center
 public import CFSG.ClassicalInvolution.RouteD.TWS8Geo1
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthConj
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,12 +21,6 @@ section Eichler
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   {Q : QuadraticForm F V}
-
-omit [FiniteDimensional F V] in
-theorem isRefl_polarBilin3 (Q : QuadraticForm F V) : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rw [polar_comm]
-  exact h
 
 theorem exists_smul_of_commute_eichler (hQ : (polarBilin Q).Nondegenerate)
     (h4 : 4 ≤ Module.finrank F V) {u : V} (hu : Q u = 0) (hu0 : u ≠ 0) {g : V ≃ₗ[F] V}
@@ -61,7 +57,7 @@ theorem exists_smul_of_commute_eichler (hQ : (polarBilin Q).Nondegenerate)
       intro z hz
       rw [polarBilin_apply_apply]
       exact hcon z hz
-    rwa [hUp, LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin3 Q)] at h1
+    rwa [hUp, LinearMap.BilinForm.orthogonal_orthogonal hQ (polarBilin_isRefl Q)] at h1
   have hQgu : Q (g u) = 0 := by rw [map_of_mem hg, hu]
   have hx₀u : polar Q x₀ u = 0 := by rw [polar_comm]; exact (hmemUp x₀).mp hx₀
   have hmem : ∀ v ∈ Up, g v ∈ Submodule.span F {g u, u} := by
@@ -167,7 +163,7 @@ theorem exists_scalar_of_forall_singular (fr : OFrame Q) {g : V ≃ₗ[F] V}
     obtain ⟨q, hq⟩ : ∃ q : F, q = Q a := ⟨_, rfl⟩
     obtain ⟨s, hs⟩ : ∃ s : V, s = fr.e₁ + (-q) • fr.f₁ + a := ⟨_, rfl⟩
     have hQs : Q s = 0 := by
-      rw [hs, QuadraticMap.map_add Q, QuadraticMap.map_add Q, map_smul_eq_sq, fr.Q_e₁, fr.Q_f₁,
+      rw [hs, QuadraticMap.map_add Q, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, fr.Q_e₁, fr.Q_f₁,
         polar_add_left, polar_smul_left_eq, polar_smul_right_eq, fr.polar_e₁_f₁, hae, haf, ← hq]
       ring
     have hsf : polar Q s fr.f₁ = 1 := by

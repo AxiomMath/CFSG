@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BlockFusion
 public import CFSG.LocalAnalysis.ComponentClassification.BlockComplementInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.CommonCentralizerComponent
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryLocalPumpUp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +131,7 @@ theorem fixes_factors {G : Type*} [Group G] [Finite G]
     have hle := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)
       (UniversalOrbitBlock.involution_centralizer_le component heven huniversal hquasisimple
         anchorFactor hanchorFactor element helementOrder hanchorCentral)
-    rwa [UniversalComponentBlock.singleton_centralizer_map] at hle
+    rwa [map_centralizer_singleton_eq] at hle
   let factors : Index → Subgroup G := fun index => UniversalOrbitBlock.conjugate index.val actor
   have hfamilyInjective : Function.Injective factors := by
     intro first second heq
@@ -148,13 +149,13 @@ theorem fixes_factors {G : Type*} [Group G] [Finite G]
   have hanchorLe : factors anchor ≤ centralizer := by
     have hle := Subgroup.map_mono (f := (MulAut.conj actor).toMonoidHom)
       (UniversalComponentBlock.component_le_involution_centralizer anchorFactor element hanchorCentral)
-    rwa [UniversalComponentBlock.singleton_centralizer_map] at hle
+    rwa [map_centralizer_singleton_eq] at hle
   have hanchor : IsComponentOf ((factors anchor).subgroupOf centralizer) ⊤ := by
     have hlocal := OrdinaryComponentTransport.map_nested (MulAut.conj actor) anchorFactor
       (Subgroup.centralizer {element})
       (UniversalOrbitBlock.orbit_universal component huniversal anchorFactor hanchorFactor.1
         element helementOrder hanchorCentral)
-    rwa [UniversalComponentBlock.singleton_centralizer_map] at hlocal
+    rwa [map_centralizer_singleton_eq] at hlocal
   have hpreserves : ∀ index : Index, ∃ imageIndex,
       (factors index).map (MulAut.conj fixedInvolution).toMonoidHom = factors imageIndex := by
     obtain ⟨preimage, hpreimage, hpreimageEq⟩ := Subgroup.mem_map.mp (hcentralizerLe hfixedCentralizer)

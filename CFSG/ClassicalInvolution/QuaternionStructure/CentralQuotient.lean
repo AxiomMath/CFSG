@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -20,13 +23,6 @@ structure QuaternionSetting (G : Type u) [Group G] (z : G) (r : ℕ) : Prop wher
   eq_of_orderOf_eq_two : ∀ t : G, orderOf t = 2 → t = z
   sylow_equiv : ∀ P : Sylow 2 G, Nonempty ((P : Subgroup G) ≃* QuaternionGroup (2 ^ (r - 2)))
   oddCore_eq_bot : oddCore G = ⊥
-
-theorem nonempty_mulEquiv_of_ker_eq {P A B : Type*} [Group P] [Group A] [Group B] (ψ : P →* A)
-    (φ : P →* B) (hψ : Function.Surjective ψ) (hφ : Function.Surjective φ)
-    (hker : ψ.ker = φ.ker) : Nonempty (A ≃* B) :=
-  ⟨((QuotientGroup.quotientKerEquivOfSurjective ψ hψ).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hker)).trans
-      (QuotientGroup.quotientKerEquivOfSurjective φ hφ)⟩
 
 namespace QuaternionSetting
 
@@ -126,7 +122,7 @@ theorem pPrimeCore_quotient_eq_bot [(Subgroup.zpowers z).Normal] :
   let N : Subgroup G := Nbar.comap π
   have hNnormal : N.Normal := hNbar_normal.comap π
   have hcard : Nat.card N = 2 * Nat.card Nbar := by
-    rw [natCard_comap_eq π hπ, hker, h.natCard_zpowers]
+    rw [natCard_comap_eq_card_ker_mul π hπ, hker, h.natCard_zpowers]
   have hπz : π z = 1 := (QuotientGroup.eq_one_iff z).mpr (Subgroup.mem_zpowers z)
   have hzN : z ∈ N := by
     rw [Subgroup.mem_comap, hπz]

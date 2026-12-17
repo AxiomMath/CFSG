@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Co2.Dist
 public import CFSG.RankThree.Co2.X9FuseCert
 public import CFSG.RankThree.Co2.Fusion2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Conj
+import Certificates.Kernel.Co2Fuse.Final
 
 public noncomputable section
 
@@ -23,22 +26,14 @@ theorem inB_iff {c : ℕ} : inB c = true ↔ c ∈ ({1, 3, 5} : Finset ℕ) := b
 theorem inC_iff {c : ℕ} : inC c = true ↔ c ∈ ({4, 6, 8} : Finset ℕ) := by
   simp only [inC, Bool.or_eq_true, beq_iff_eq, Finset.mem_insert, Finset.mem_singleton, or_assoc]
 
-theorem pWords3_letters : ∀ k < pWords3.size, ∀ l ∈ pWords3[k]!, l < 42 := by
-  decide +kernel
-
 theorem mem_matGrp3_iff {m : Matrix (Fin 22) (Fin 22) (ZMod 2)} :
     m ∈ matGrp pWords3 ↔ ∃ y ∈ subW pWords3, crMat y = m := by
   constructor
   · intro hm
-    obtain ⟨y, hy, e⟩ := Submonoid.mem_map.1 (matGrp_le_map pWords3_letters hm)
+    obtain ⟨y, hy, e⟩ := Submonoid.mem_map.1 (matGrp_le_map CFSG.RankThree.Co2.sylLetters3 hm)
     exact ⟨y, hy, e⟩
   · rintro ⟨y, hy, rfl⟩
-    exact map_subW_le pWords3_letters (Submonoid.mem_map.2 ⟨y, hy, rfl⟩)
-
-theorem isConj_conj_right {G : Type} [Group G] (a x y : G) :
-    IsConj a (y * x * y⁻¹) ↔ IsConj a x := by
-  have hx : IsConj x (y * x * y⁻¹) := isConj_iff.2 ⟨y, rfl⟩
-  exact ⟨fun h' => h'.trans hx.symm, fun h' => h'.trans hx⟩
+    exact map_subW_le CFSG.RankThree.Co2.sylLetters3 (Submonoid.mem_map.2 ⟨y, hy, rfl⟩)
 
 namespace Co2CentHyp
 
@@ -273,7 +268,7 @@ theorem exists_swap_Q : ∃ y : G, y * h.z * y⁻¹ = h.rG 2 ∧ y * h.rG 2 * y�
   have := h.finite
   obtain ⟨y, hy1, hy2⟩ := h.exists_swap
   refine exists_swap_normalizing (p := 2) hy1 hy2 h.le_inf_C2 ?_
-  rw [h.card_inf_C2, factorization_two_eq (by norm_num : 589824 = 2 ^ 16 * 9) (by decide),
+  rw [h.card_inf_C2, OddStandard.AltStdSmall4.factorization_two_of_eq (by norm_num : 589824 = 2 ^ 16 * 9) (by decide),
     card_liftG, sylCard3]
 
 theorem isConj_eight_nine : IsConj (h.rG 8) (h.rG 9) := by
@@ -301,9 +296,9 @@ theorem isConj_eight_nine : IsConj (h.rG 8) (h.rG 9) := by
       · rw [h.isConj_rG_one_iff hc hc9, inB_iff]
         simp [hc9]
     have hs := card_swap_eq hy1 hy2 hyQ (IsConj h.z) (IsConj (h.rG 8)) (IsConj (h.rG 1))
-      (isConj_conj_right _ · y) (isConj_conj_right _ · y) (isConj_conj_right _ · y)
+      (isConj_conj_iff _ · y) (isConj_conj_iff _ · y) (isConj_conj_iff _ · y)
     have h68 := (h.card_triple hA hC hB).symm.trans (hs.trans (h.card_triple' hA hC hB))
-    exact absurd (fuseCounts_cert.2.2.1.symm.trans (h68.trans fuseCounts_cert.2.2.2))
+    exact absurd (CertificateChecks.KernelSpor.Co2Fuse.fuse_counts_final.2.2.1.symm.trans (h68.trans CertificateChecks.KernelSpor.Co2Fuse.fuse_counts_final.2.2.2))
       (by norm_num)
   · have h9 : h.ClassPred (IsConj (h.rG 9)) {9} := by
       refine h.classPred_isConj (h.rG_mul_self (by norm_num)) (h.rG_ne_one (by norm_num))
@@ -318,9 +313,9 @@ theorem isConj_eight_nine : IsConj (h.rG 8) (h.rG 9) := by
         · exact h19 ((h.isConj_rG_of_inB hB).trans h9c.symm)
         · exact h89 ((h.isConj_rG_of_inC hC').trans h9c.symm)
     have hs := card_swap_eq hy1 hy2 hyQ (IsConj h.z) (IsConj (h.rG 8)) (IsConj (h.rG 9))
-      (isConj_conj_right _ · y) (isConj_conj_right _ · y) (isConj_conj_right _ · y)
+      (isConj_conj_iff _ · y) (isConj_conj_iff _ · y) (isConj_conj_iff _ · y)
     have h32 := (h.card_triple hA hC h9).symm.trans (hs.trans (h.card_triple' hA hC h9))
-    exact absurd (fuseCounts_cert.1.symm.trans (h32.trans fuseCounts_cert.2.1)) (by norm_num)
+    exact absurd (CertificateChecks.KernelSpor.Co2Fuse.fuse_counts_final.1.symm.trans (h32.trans CertificateChecks.KernelSpor.Co2Fuse.fuse_counts_final.2.1)) (by norm_num)
 
 end Co2CentHyp
 

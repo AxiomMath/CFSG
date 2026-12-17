@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreJ4Row
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreON
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanD2CoreThRow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SporadicRowData
+import CFSG.Shared.Blueprint.NativeSporadic_2
 
 public section
 
@@ -33,7 +34,7 @@ theorem d2VacuousAt_of_rows {s : TauCeti.SporadicName} (hs : s ≠ .M) {p : ℕ}
 
 theorem d2VacuousAt_J2_three : D2VacuousAt (.sporadic .J2) 3 := by
   have : Finite (NativeSporadic.Carrier .J2) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .J2 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .J2 (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_three (by norm_num)
     (by norm_num [d2SporadicOrder])
     (d2IndexDatumPlus_carrier_of_coreSup (s := .J2) (by decide) Nat.prime_three (by norm_num)
@@ -41,7 +42,7 @@ theorem d2VacuousAt_J2_three : D2VacuousAt (.sporadic .J2) 3 := by
 
 theorem d2VacuousAt_He_three : D2VacuousAt (.sporadic .He) 3 := by
   have : Finite (NativeSporadic.Carrier .He) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .He (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .He (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_three (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_carrier_of_core (s := .He) (by decide) Nat.prime_three
@@ -49,7 +50,7 @@ theorem d2VacuousAt_He_three : D2VacuousAt (.sporadic .He) 3 := by
 
 theorem d2VacuousAt_He_seven : D2VacuousAt (.sporadic .He) 7 := by
   have : Finite (NativeSporadic.Carrier .He) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .He (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .He (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_seven (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_carrier_of_core (s := .He) (by decide) Nat.prime_seven
@@ -57,7 +58,7 @@ theorem d2VacuousAt_He_seven : D2VacuousAt (.sporadic .He) 7 := by
 
 theorem d2VacuousAt_ONan_seven : D2VacuousAt (.sporadic .ONan) 7 := by
   have : Finite (NativeSporadic.Carrier .ONan) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .ONan (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .ONan (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_seven (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_carrier_of_core (s := .ONan) (by decide) Nat.prime_seven
@@ -65,7 +66,7 @@ theorem d2VacuousAt_ONan_seven : D2VacuousAt (.sporadic .ONan) 7 := by
 
 theorem d2VacuousAt_Ru_five : D2VacuousAt (.sporadic .Ru) 5 := by
   have : Finite (NativeSporadic.Carrier .Ru) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Ru (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Ru (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_five (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_carrier_of_core (s := .Ru) (by decide) Nat.prime_five
@@ -73,7 +74,7 @@ theorem d2VacuousAt_Ru_five : D2VacuousAt (.sporadic .Ru) 5 := by
 
 theorem d2VacuousAt_Ru_three : D2VacuousAt (.sporadic .Ru) 3 := by
   have : Finite (NativeSporadic.Carrier .Ru) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Ru (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Ru (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_three (by norm_num)
     (by norm_num [d2SporadicOrder])
     (d2IndexDatumPlus_carrier_of_coreSup (s := .Ru) (by decide) Nat.prime_three (by norm_num)
@@ -81,7 +82,7 @@ theorem d2VacuousAt_Ru_three : D2VacuousAt (.sporadic .Ru) 3 := by
 
 theorem d2VacuousAt_Co2_five : D2VacuousAt (.sporadic .Co2) 5 := by
   have : Finite (NativeSporadic.Carrier .Co2) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Co2 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Co2 (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_five (by norm_num)
     (by norm_num [d2SporadicOrder])
     (d2IndexDatumPlus_carrier_of_coreSup (s := .Co2) (by decide) Nat.prime_five (by norm_num)
@@ -89,7 +90,7 @@ theorem d2VacuousAt_Co2_five : D2VacuousAt (.sporadic .Co2) 5 := by
 
 theorem d2VacuousAt_Co3_five : D2VacuousAt (.sporadic .Co3) 5 := by
   have : Finite (NativeSporadic.Carrier .Co3) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Co3 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Co3 (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_five (by norm_num)
     (by norm_num [d2SporadicOrder])
     (d2IndexDatumPlus_carrier_of_coreSup (s := .Co3) (by decide) Nat.prime_five (by norm_num)
@@ -97,14 +98,14 @@ theorem d2VacuousAt_Co3_five : D2VacuousAt (.sporadic .Co3) 5 := by
 
 theorem d2VacuousAt_J4_three : D2VacuousAt (.sporadic .J4) 3 := by
   have : Finite (NativeSporadic.Carrier .J4) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .J4 (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .J4 (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_three (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_J4_three L he))
 
 theorem d2VacuousAt_Th_five : D2VacuousAt (.sporadic .Th) 5 := by
   have : Finite (NativeSporadic.Carrier .Th) :=
-    CFSG.Sporadic.finite_carrier_of_ne_M .Th (by decide)
+    Sporadic.Catalog.finite_carrier_of_ne_M .Th (by decide)
   exact d2VacuousAt_of_rows (by decide) Nat.prime_five (by norm_num)
     (by norm_num [d2SporadicOrder])
     (fun L _ _ he => Or.inl (d2IndexDatum_Th_five L he))

@@ -6,6 +6,7 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -34,9 +35,6 @@ theorem land_split {s a c : Nat} (ha : a < 2 ^ s) (hc : c < 2 ^ s) (b d : Nat) :
   rw [Nat.testBit_and, Nat.testBit_two_pow_mul_add _ ha, Nat.testBit_two_pow_mul_add _ hc,
     Nat.testBit_two_pow_mul_add _ (Nat.and_lt_two_pow a hc), Nat.testBit_and, Nat.testBit_and]
   split <;> rfl
-
-theorem pow_two_mul (w : Nat) : 2 ^ (2 * w) = 2 ^ w * 2 ^ w := by
-  rw [Nat.two_mul, Nat.pow_add]
 
 theorem low_lt (w : Nat) : 2 ^ w - 1 < 2 ^ (2 * w) := by
   have h1 : 2 ^ w ≤ 2 ^ (2 * w) := Nat.pow_le_pow_right (by decide) (by omega)
@@ -71,7 +69,7 @@ theorem stp_spec {w c : Nat} (hc : 2 * c < 2 ^ (2 * w)) :
   | n + 1, x, h => by
     rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring] at h ⊢
     obtain ⟨h0, h1, h2⟩ := h
-    have e : x / 2 ^ w / 2 ^ w = x / 2 ^ (2 * w) := by rw [Nat.div_div_eq_div_mul, ← pow_two_mul]
+    have e : x / 2 ^ w / 2 ^ w = x / 2 ^ (2 * w) := by rw [Nat.div_div_eq_div_mul, ← r4c_two_pow_mul]
     rw [e] at h2
     obtain ⟨i1, i2, i3⟩ := stp_spec hc n _ h2
     have hs : x % 2 ^ w + x / 2 ^ w % 2 ^ w < 2 ^ (2 * w) := by omega
@@ -142,11 +140,8 @@ theorem lowM_eq {k n : Nat} : lowM (2 * 2 ^ k * n) k = MM (2 ^ k) n := by
   change (2 ^ (2 * 2 ^ k * n) - 1) / (2 ^ (2 * 2 ^ k) - 1) * (2 ^ 2 ^ k - 1) = _
   rw [hd, GS_low]
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem runF_succ (W n i x : Nat) : runF W (n + 1) i x = runF W n (i + 1) (stepF W i x) :=
-  strictN_eq _ _
+  Ord.strictN_eqO _ _
 
 theorem stepF_eq {k n : Nat} (x : Nat) : stepF (2 * 2 ^ k * n) k x = stp (2 ^ k) n x := by
   unfold stepF

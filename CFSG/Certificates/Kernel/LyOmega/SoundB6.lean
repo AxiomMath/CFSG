@@ -1,54 +1,23 @@
 module
 
 public import CFSG.Certificates.Kernel.LyOmega.SoundB6Trunc
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 namespace CFSG.KS.LyOm.SB6
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KS.LyOm CFSG.KC.Loop
 
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem nIf_eq (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-private theorem fldW_eq (r o w : ℕ) : fldW r o w = r / 2 ^ o % 2 ^ w := by
-  change (r >>> o) &&& (1 <<< w - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem shr6 (i : ℕ) : Nat.shiftRight i 6 = i / 64 := by
-  change i >>> 6 = _
-  rw [Nat.shiftRight_eq_div_pow]
-
-private theorem land63 (i : ℕ) : Nat.land i 63 = i % 64 := by
-  change i &&& 63 = _
-  have : (63 : ℕ) = 2 ^ 6 - 1 := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem land20 (e : ℕ) : Nat.land e 1048575 = e % 2 ^ 20 := by
-  change e &&& 1048575 = _
-  have : (1048575 : ℕ) = 2 ^ 20 - 1 := rfl
-  rw [this, Nat.and_two_pow_sub_one_eq_mod]
-
-private theorem shr20 (e : ℕ) : Nat.shiftRight e 20 = e / 2 ^ 20 := by
-  change e >>> 20 = _
-  rw [Nat.shiftRight_eq_div_pow]
-
-private theorem shl6 (b : ℕ) : Nat.shiftLeft b 6 = 64 * b := by
-  change b <<< 6 = _
-  rw [Nat.shiftLeft_eq]; omega
-
 private theorem getRec_eq (blk : ℕ → ℕ) (RB i : ℕ) :
     getRec blk RB i = blk (i / 64) / 2 ^ ((i % 64) * RB) % 2 ^ RB := by
   unfold getRec
-  rw [strictN_eq', fldW_eq, shr6, land63]
+  rw [Ord.strictN_eqO, SporSch.HNXP.fldW_eq, shiftRight_one_eq_six, KC.FzZ8.land63]
   rfl
 
 private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
@@ -60,7 +29,7 @@ private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
     change Bool.rec (motive := fun _ => Bool) false
       (Nat.rec (motive := fun _ => Bool) true
         (fun l ih => Bool.rec (motive := fun _ => Bool) false ih (g l)) n) (g n) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, recAnd_iff g n]
+    rw [KC.C690.gcBA, Bool.and_eq_true, recAnd_iff g n]
     constructor
     · rintro ⟨h1, h2⟩ l hl
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
@@ -68,17 +37,6 @@ private theorem recAnd_iff (g : ℕ → Bool) : ∀ n,
       · exact h ▸ h1
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun l hl => h l (Nat.lt_succ_of_lt hl)⟩
-
-private theorem lane_mod (Y N b c : ℕ) (h : b + c ≤ N) :
-    (Y % 2 ^ N) / 2 ^ b % 2 ^ c = Y / 2 ^ b % 2 ^ c := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hi : i < c
-  · have h1 : b + i < N := by omega
-    have h2 : i + b < N := by omega
-    simp [hi, h2]
-  · simp [hi]
 
 private noncomputable def cntB (c : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
@@ -234,9 +192,9 @@ private theorem core {C : SConsts} (hC : sConstsOK C = true)
       have key : gF % 2 ^ (539 * (q + 1)) / 2 ^ (11 * 49 * t + 11 * j) % 2 ^ 11 =
           vF r' / 2 ^ (11 * j) % 2 ^ 11 := by
         have e3 : 11 * 49 * t + 11 * j = 539 * t + 11 * j := by ring
-        rw [e3, lane_mod gF (539 * (q + 1)) (539 * t + 11 * j) 11 (by omega), pow_add,
+        rw [e3, HNLocal.GatPf.mod_div_mod gF (539 * (q + 1)) (539 * t + 11 * j) 11 (by omega), pow_add,
           ← Nat.div_div_eq_div_mul,
-          ← lane_mod (gF / 2 ^ (539 * t)) 539 (11 * j) 11 (by omega), hrow]
+          ← HNLocal.GatPf.mod_div_mod (gF / 2 ^ (539 * t)) 539 (11 * j) 11 (by omega), hrow]
       rw [key]
       have e4 : 11 * 49 * 0 + 11 * j = 11 * j := by ring
       rw [e4] at hpc
@@ -298,7 +256,7 @@ private theorem GS_eq (E : ℕ → ℕ) (cc : ℕ → ℕ → Bool) (vv : ℕ �
           (GS E cc vv T (Nat.lor acc (Nat.shiftLeft (vv (Nat.sub (nat_lit 63) T) e)
             (Nat.mul (nat_lit 539) cnt))) (Nat.succ cnt))
           (cc (Nat.sub (nat_lit 63) T) e)) := rfl
-    rw [h, strictN_eq', GR_succ, GS_eq E cc vv T, GS_eq E cc vv T]
+    rw [h, Ord.strictN_eqO, GR_succ, GS_eq E cc vv T, GS_eq E cc vv T]
 
 private noncomputable def GSX (KX PT : Nat → Nat) (n b s : Nat) (self : Bool) (T : Nat) : Nat :=
   strictN (PT b) (fun P => strictN (KX b) (fun K =>
@@ -322,7 +280,7 @@ private theorem sGather_GSX (KX PT : ℕ → ℕ) (n b s : ℕ) (self : Bool) :
 private theorem GSX_eq (KX PT : ℕ → ℕ) (n b s : ℕ) (self : Bool) (T : ℕ) :
     GSX KX PT n b s self T = GR (cF PT n b s) (vG KX PT b self) T 0 0 := by
   unfold GSX
-  rw [strictN_eq', strictN_eq']
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   exact GS_eq (fun r => fldW (PT b) (Nat.mul (nat_lit 22) r) (nat_lit 22))
     (fun r e => bAnd(isChild n (Nat.add (Nat.shiftLeft b (nat_lit 6)) r),
       Nat.beq (Nat.shiftRight e (nat_lit 20)) s))
@@ -345,14 +303,14 @@ private noncomputable def BadR (P m n b T : Nat) : Nat :=
 private theorem sBad_eq (PT : ℕ → ℕ) (m n b : ℕ) :
     sBad PT m n b = BadR (PT b) m n b (nat_lit 64) := by
   have h : sBad PT m n b = strictN (PT b) (fun P => BadR P m n b (nat_lit 64)) := rfl
-  rw [h, strictN_eq']
+  rw [h, Ord.strictN_eqO]
 
 private theorem isChild_iff (n b r : ℕ) :
     isChild n (Nat.add (Nat.shiftLeft b 6) r) = true ↔ 0 < 64 * b + r ∧ 64 * b + r < n := by
   unfold isChild
-  rw [bAnd_eq, Bool.and_eq_true, blt_iff, blt_iff]
+  rw [KC.C690.gcBA, Bool.and_eq_true, blt_eq_true, blt_eq_true]
   have : Nat.add (Nat.shiftLeft b 6) r = 64 * b + r := by
-    rw [shl6]; rfl
+    rw [opShl6]; rfl
   rw [this]
 
 private noncomputable def badStep (P m n b r acc : ℕ) : ℕ :=
@@ -370,15 +328,15 @@ private theorem BadR_spec (P m n b : ℕ) : ∀ T, BadR P m n b T = 0 → ∀ r 
   | T + 1, h, r, hr, hch => by
     have h' : badStep P m n b T (BadR P m n b T) = 0 := h
     unfold badStep at h'
-    have hsh : Nat.add (Nat.shiftLeft b 6) T = 64 * b + T := by rw [shl6]; rfl
-    simp only [nIf_eq, bAnd_eq] at h'
+    have hsh : Nat.add (Nat.shiftLeft b 6) T = 64 * b + T := by rw [opShl6]; rfl
+    simp only [nIf_eq, KC.C690.gcBA] at h'
     generalize hacc : BadR P m n b T = acc at h'
     have hz : acc = 0 ∧ (isChild n (Nat.add (Nat.shiftLeft b 6) T) = true →
         (Nat.land (fldW P (Nat.mul 22 T) 22) 1048575 < 64 * b + T ∧
           Nat.shiftRight (fldW P (Nat.mul 22 T) 22) 20 < m)) := by
       split_ifs at h' with hc hg
       · exact ⟨h', fun _ => by
-          rw [Bool.and_eq_true, blt_iff, blt_iff, hsh] at hg
+          rw [Bool.and_eq_true, blt_eq_true, blt_eq_true, hsh] at hg
           exact hg⟩
       · exact ⟨h', fun hc' => absurd hc' hc⟩
     obtain ⟨hz0, hz1⟩ := hz
@@ -390,12 +348,9 @@ set_option exponentiation.threshold 539 in
 private theorem getRec_lt (KX : ℕ → ℕ) (j : ℕ) : getRec KX 539 j < 2 ^ 539 := by
   rw [getRec_eq]; exact Nat.mod_lt _ (Nat.two_pow_pos _)
 
-private theorem fldW_lt (r o w : ℕ) : fldW r o w < 2 ^ w := by
-  rw [fldW_eq]; exact Nat.mod_lt _ (Nat.two_pow_pos _)
-
 private theorem fldW_leaf (KX : ℕ → ℕ) (b r : ℕ) (hr : r < 64) :
     fldW (KX b) (Nat.mul 539 r) 539 = getRec KX 539 (64 * b + r) := by
-  rw [getRec_eq, fldW_eq]
+  rw [getRec_eq, SporSch.HNXP.fldW_eq]
   have e1 : (64 * b + r) / 64 = b := by omega
   have e2 : (64 * b + r) % 64 = r := by omega
   rw [e1, e2, Nat.mul_comm r]
@@ -417,26 +372,26 @@ theorem sLeaf_sound_of {C : SConsts} (hC : sConstsOK C = true)
           (kM (pickL Ks (fldW (sRec PT (64 * b + r)) 20 2)))) := by
   have h' := h
   unfold sLeaf at h'
-  rw [bAnd_eq, Bool.and_eq_true] at h'
+  rw [KC.C690.gcBA, Bool.and_eq_true] at h'
   obtain ⟨hbad, hlab⟩ := h'
   have hbad0 : BadR (PT b) m n b 64 = 0 := by
     rw [← sBad_eq]
-    exact beq_iff.1 hbad
+    exact beq_eq_true.1 hbad
   have hlab' := (recAnd_iff (fun s => Nat.beq (sBlk C (sGather KX PT n b s false) (pickL Ks s))
     (sGather KX PT n b s true)) m).1 hlab
   have hchild : isChild n (Nat.add (Nat.shiftLeft b 6) r) = true := (isChild_iff n b r).2 ⟨hi0, hin⟩
   obtain ⟨hpar, hlabm⟩ := BadR_spec (PT b) m n b 64 hbad0 r hr hchild
   have hsrec : sRec PT (64 * b + r) = fldW (PT b) (Nat.mul 22 r) 22 := by
     change getRec PT 22 (64 * b + r) = _
-    rw [getRec_eq, fldW_eq]
+    rw [getRec_eq, SporSch.HNXP.fldW_eq]
     have e1 : (64 * b + r) / 64 = b := by omega
     have e2 : (64 * b + r) % 64 = r := by omega
     rw [e1, e2, Nat.mul_comm r]
     rfl
   have hfpar : fldW (sRec PT (64 * b + r)) 0 20 = Nat.land (fldW (PT b) (Nat.mul 22 r) 22) 1048575 := by
-    rw [hsrec, fldW_eq, land20, Nat.pow_zero, Nat.div_one]
+    rw [hsrec, SporSch.HNXP.fldW_eq, Fi24Pc.land_20, Nat.pow_zero, Nat.div_one]
   have hflab : fldW (sRec PT (64 * b + r)) 20 2 = Nat.shiftRight (fldW (PT b) (Nat.mul 22 r) 22) 20 := by
-    rw [hsrec, fldW_eq, shr20]
+    rw [hsrec, SporSch.HNXP.fldW_eq, Fi24Pc.shr_20]
     refine Nat.mod_eq_of_lt ?_
     have h1 := fldW_lt (PT b) (Nat.mul 22 r) 22
     rw [show (2 : ℕ) ^ 2 = 4 from rfl]
@@ -446,9 +401,9 @@ theorem sLeaf_sound_of {C : SConsts} (hC : sConstsOK C = true)
   have hsm := hlabm
   have hcr : cF PT n b (Nat.shiftRight (fldW (PT b) (Nat.mul 22 r) 22) 20) r = true := by
     unfold cF
-    rw [bAnd_eq, Bool.and_eq_true]
-    exact ⟨hchild, beq_iff.2 rfl⟩
-  have hEq := beq_iff.1 (hlab' _ hsm)
+    rw [KC.C690.gcBA, Bool.and_eq_true]
+    exact ⟨hchild, beq_eq_true.2 rfl⟩
+  have hEq := beq_eq_true.1 (hlab' _ hsm)
   rw [sGather_eq, sGather_eq] at hEq
   have hvF : ∀ r, vG KX PT b false r < 2 ^ 539 := fun r => getRec_lt KX _
   have hvT : ∀ r, vG KX PT b true r < 2 ^ 539 := fun r => fldW_lt _ _ _
@@ -456,7 +411,7 @@ theorem sLeaf_sound_of {C : SConsts} (hC : sConstsOK C = true)
       LCanon 11 1 49 (vG KX PT b false r') := by
     intro r' hr' hc'
     unfold cF at hc'
-    rw [bAnd_eq, Bool.and_eq_true] at hc'
+    rw [KC.C690.gcBA, Bool.and_eq_true] at hc'
     obtain ⟨hch', -⟩ := hc'
     obtain ⟨hp1, -⟩ := BadR_spec (PT b) m n b 64 hbad0 r' (by omega) hch'
     exact hKXi (Nat.land (fldW (PT b) (Nat.mul 22 r') 22) 1048575) (by omega)

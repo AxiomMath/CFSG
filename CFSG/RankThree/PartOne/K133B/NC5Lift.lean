@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.Census3.Interface
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.Dihedral.OriginalSylowControl
 public import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,23 +14,6 @@ namespace CFSG.RankThree.PartOne.K133B
 
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Torsion37
 open CFSG.Assembly.RankThreeEven (localRank)
-
-theorem card_comap_of_surjective {X H : Type} [Group X] [Finite X] [Group H] (ρ : X →* H)
-    (hρ : Function.Surjective ρ) (B : Subgroup H) :
-    Nat.card (B.comap ρ) = Nat.card ρ.ker * Nat.card B := by
-  have hker_le : ρ.ker ≤ B.comap ρ := fun x hx => by
-    show ρ x ∈ B
-    rw [MonoidHom.mem_ker.1 hx]
-    exact B.one_mem
-  have h1 := Subgroup.card_ker_mul_card_range (ρ.comp (B.comap ρ).subtype)
-  have hrange : (ρ.comp (B.comap ρ).subtype).range = B := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact Subgroup.map_comap_eq_self_of_surjective hρ B
-  have hker' : (ρ.comp (B.comap ρ).subtype).ker = ρ.ker.subgroupOf (B.comap ρ) := by
-    ext x
-    simp [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-  rw [hrange, hker'] at h1
-  rw [← h1, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker_le).toEquiv]
 
 theorem four_le_twoLocalOddRank_of_quotient_frame {X H : Type} [Group X] [Finite X] [Group H]
     (ρ : X →* H) (hρ : Function.Surjective ρ) (hN : ¬ 5 ∣ Nat.card ρ.ker) {A : Subgroup H}
@@ -75,7 +60,7 @@ theorem four_le_twoLocalOddRank_of_quotient_frame {X H : Type} [Group X] [Finite
     intro u hu
     have hmem : ρ u ∈ A ⊔ Subgroup.zpowers y := hFmap ▸ Subgroup.mem_map_of_mem _ hu
     obtain ⟨a, ha, z, hz, hu'⟩ :=
-      exists_mul_of_mem_sup_of_commute (fun k hk l hl => hcommAy k hk l hl) hmem
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k hk l hl => hcommAy k hk l hl) hmem
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     rw [hu']
     have hya : Commute y r := hyr
@@ -87,7 +72,7 @@ theorem four_le_twoLocalOddRank_of_quotient_frame {X H : Type} [Group X] [Finite
       _ = r * (a * y ^ i) := by rw [mul_assoc]
   set R : Subgroup X := (Subgroup.zpowers r).comap ρ with hR
   have hRcard : Nat.card R = Nat.card ρ.ker * 2 := by
-    rw [hR, card_comap_of_surjective ρ hρ, Nat.card_zpowers, hr]
+    rw [hR, card_comap_eq_card_ker_mul ρ hρ, Nat.card_zpowers, hr]
   have hRnorm : F ≤ Subgroup.normalizer (R : Set X) := by
     intro u hu
     rw [Subgroup.mem_normalizer_iff]

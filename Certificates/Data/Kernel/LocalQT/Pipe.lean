@@ -227,3 +227,24 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.K
 end CFSG.KC.LQT.PP
 
 end
+
+namespace CFSG.KC.LQT.PPC
+open CFSG.KC.LQT.PP
+
+public theorem nthP_eq (l : List (Nat × Nat)) (i : Nat) : nthP l i = l.getD i (0, 0) := by
+  induction l generalizing i with
+  | nil => rfl
+  | cons x t ih =>
+    have e : nthP (x :: t) i = Bool.rec (motive := fun _ => Nat × Nat) (nthP t (Nat.sub i 1)) x
+        (Nat.beq i 0) := rfl
+    rw [e]
+    cases i with
+    | zero => rfl
+    | succ i =>
+      have e1 : Nat.beq (i + 1) 0 = false := rfl
+      rw [e1]
+      dsimp only
+      rw [ih, List.getD_cons_succ]
+      rfl
+
+end CFSG.KC.LQT.PPC

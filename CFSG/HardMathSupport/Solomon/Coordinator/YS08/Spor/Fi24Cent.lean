@@ -26,28 +26,26 @@ noncomputable abbrev yB : J := g7 fi24SevenData.ic
 
 theorem exists_conj_seven (s : J) (hs : orderOf s = 7) :
     ∃ t : J, t * s * t⁻¹ = yA ∨ t * s * t⁻¹ = yB :=
-  fi24Seven_parts.conj s hs
+  Certificates.certificate16952.conj s hs
 
 section Cert
 
 
-theorem cert_parts : CentFacts := Certificates.certificate214035
-
 theorem three_fix_y {x : J} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hc : x * yA = yA * x) :
     (fixS x : Finset (Fin 306936)).card = 3240 ∨ (fixS x : Finset (Fin 306936)).card = 0 :=
-  cert_parts.three_y x hx3 hx1 hc
+  Certificates.certificate214035.three_y x hx3 hx1 hc
 
 theorem three_fix_c {x : J} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hc : x * yB = yB * x) :
     (fixS x : Finset (Fin 306936)).card = 378 :=
-  cert_parts.three_c x hx3 hx1 hc
+  Certificates.certificate214035.three_c x hx3 hx1 hc
 
-theorem no_root_y (g : J) : g ^ 7 ≠ yA := cert_parts.root_y g
+theorem no_root_y (g : J) : g ^ 7 ≠ yA := Certificates.certificate214035.root_y g
 
-theorem no_root_c (g : J) : g ^ 7 ≠ yB := cert_parts.root_c g
+theorem no_root_c (g : J) : g ^ 7 ≠ yB := Certificates.certificate214035.root_c g
 
-theorem card_fixS_yA : (fixS yA : Finset (Fin 306936)).card = 21 := cert_parts.fix_y
+theorem card_fixS_yA : (fixS yA : Finset (Fin 306936)).card = 21 := Certificates.certificate214035.fix_y
 
-theorem card_fixS_yB : (fixS yB : Finset (Fin 306936)).card = 0 := cert_parts.fix_c
+theorem card_fixS_yB : (fixS yB : Finset (Fin 306936)).card = 0 := Certificates.certificate214035.fix_c
 
 theorem three_seven {x s : J} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hs : orderOf s = 7)
     (hc : x * s = s * x) :

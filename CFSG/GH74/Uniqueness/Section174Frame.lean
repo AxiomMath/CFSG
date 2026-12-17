@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,36 +27,6 @@ theorem Sec174.eq_add_one_of_dvd_three_mul {q c : ℕ} (hq : 4 ≤ q) (hc : c �
   have hk3 : k ≤ 3 := by nlinarith
   have hm3 : m ≤ 3 := by nlinarith
   interval_cases k <;> interval_cases m <;> omega
-
-theorem Sec174.exists_pgroup_lt_normalizer {G : Type*} [Group G] [Finite G] (p : ℕ)
-    [Fact (Nat.Prime p)] (R Q : Subgroup G) (hQ : IsPGroup p Q) (hlt : R < Q) :
-    ∃ E : Subgroup G, R < E ∧ IsPGroup p E ∧ E ≤ Q ⊓ normalizer (R : Set G) := by
-  let W := R.subgroupOf Q
-  let N := normalizer (W : Set Q)
-  have hmap : W.map Q.subtype = R := Subgroup.map_subgroupOf_eq_of_le hlt.le
-  have _ : Group.IsNilpotent Q := hQ.isNilpotent
-  have hstrict : W < N := by
-    apply lt_of_le_of_ne Subgroup.le_normalizer
-    intro heq
-    have htop : W = ⊤ :=
-      normalizerCondition_iff_only_full_group_self_normalizing.mp
-        Group.normalizerCondition_of_isNilpotent W heq.symm
-    have hequal : R = Q := by
-      apply le_antisymm hlt.le
-      intro x hx
-      have hW : (⟨x, hx⟩ : Q) ∈ W := by rw [htop]; trivial
-      exact hW
-    exact hlt.ne hequal
-  refine ⟨N.map Q.subtype, ?_, (hQ.to_subgroup N).map Q.subtype, ?_⟩
-  · rw [← hmap]
-    exact Subgroup.map_subtype_lt_map_subtype.mpr hstrict
-  · refine le_inf (Subgroup.map_subtype_le N) ?_
-    have h := Subgroup.le_normalizer_map Q.subtype (H := W)
-    rw [hmap] at h
-    exact h
-
-theorem Sec174.card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; rfl
 
 theorem Sec174.le_of_card_dvd {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     (hTc : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x)
@@ -135,14 +107,14 @@ theorem Sec174.le_of_card_dvd {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     obtain ⟨j, hj⟩ := (Q.isPGroup.map π).exists_card_eq
     have h6 : Nat.card ↥((Q : Subgroup G).map π) ∣ 6 := by
       have := Subgroup.card_subgroup_dvd_card ((Q : Subgroup G).map π)
-      rwa [Sec174.card_perm_fin_three] at this
+      rwa [card_perm_three] at this
     rw [hj] at h6 ⊢
     have : j ≤ 1 := by
       by_contra hj1
       have h9 : 3 ^ 2 ∣ 6 := (pow_dvd_pow 3 (by omega : 2 ≤ j)).trans h6
       norm_num at h9
     interval_cases j <;> norm_num
-  obtain ⟨E, hRE, hEp, hEle⟩ := Sec174.exists_pgroup_lt_normalizer 3 R' Q Q.isPGroup hRQlt
+  obtain ⟨E, hRE, hEp, hEle⟩ := exists_pgroup_lt_normalizer 3 R' Q Q.isPGroup hRQlt
   have hEA : E ≤ A := by
     intro y hy
     have hyQ : y ∈ (Q : Subgroup G) := (Subgroup.mem_inf.mp (hEle hy)).1
@@ -222,7 +194,7 @@ theorem Sec174.frame_contra {G : Type*} [Group G] [Finite G] {T : Subgroup G} [T
   have hG : Nat.card G = 6 * Nat.card T := by
     have h1 : Nat.card (G ⧸ π.ker) = 6 := by
       rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπs).toEquiv,
-        Sec174.card_perm_fin_three]
+        card_perm_three]
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker
     rw [h1, hπk] at h2
     exact h2
@@ -231,7 +203,7 @@ theorem Sec174.frame_contra {G : Type*} [Group G] [Finite G] {T : Subgroup G} [T
       rw [← hπk]; exact Subgroup.relIndex_ker A π
     have h6 : Nat.card ↥(A.map π) ∣ 2 * 3 := by
       have := Subgroup.card_subgroup_dvd_card (A.map π)
-      rwa [Sec174.card_perm_fin_three] at this
+      rwa [card_perm_three] at this
     have hcop : Nat.Coprime (Nat.card ↥(A.map π)) 2 := by
       have hodd : Odd (Nat.card ↥(A.map π)) := Odd.of_dvd_nat hA (Subgroup.card_map_dvd A π)
       exact Nat.Coprime.symm (Nat.prime_two.coprime_iff_not_dvd.mpr (by

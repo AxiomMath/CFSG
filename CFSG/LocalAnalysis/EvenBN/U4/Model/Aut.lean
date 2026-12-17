@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -38,13 +39,6 @@ theorem isPrimeFormGram_miyamotoJ4GL : IsPrimeFormGram (miyamotoJ4GL K) where
 end Gram
 
 section Scalars
-
-theorem eq_one_of_pow_four_eq_one [CharP K 2] {x : K} (hx : x ^ 4 = 1) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (x - 1) ^ 2 ^ 2 = x ^ 2 ^ 2 - 1 ^ 2 ^ 2 := sub_pow_char_pow x 1 2
-  norm_num at h1
-  rw [hx, sub_self] at h1
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
 
 theorem normOneScalars_miyamoto_eq_bot :
     normOneScalars h (gramSU h (miyamotoJ4 K)) 4 = ⊥ := by

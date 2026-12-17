@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S17
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4Elem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,16 +17,6 @@ open Subgroup CFSG.Open CFSG.Sporadic.Schreier.Tits
 section Generic
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_normalizer_commutator {A B : Subgroup Γ} {g : Γ} (hA : g ∈ normalizer (A : Set Γ))
-    (hB : g ∈ normalizer (B : Set Γ)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-theorem mem_normalizer_sup' {A B : Subgroup Γ} {g : Γ} (hA : g ∈ normalizer (A : Set Γ))
-    (hB : g ∈ normalizer (B : Set Γ)) : g ∈ normalizer ((A ⊔ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem isF20_of_data {U : Subgroup Γ} {x v : Γ} (hU : IsElemAbelian 2 U) (hcard : Nat.card U = 16)
     (hxn : x ∈ normalizer (U : Set Γ)) (hvn : v ∈ normalizer (U : Set Γ)) (hx5 : x ^ 5 = 1)
@@ -59,10 +52,7 @@ theorem star_mem_normalizer_Us (h49 : d.Thm49Statement) (hd : d.Hyp) {g : G} (hg
   have hcomm : Us d = imgIn d.s56V ⁅pCoreOf 2 (CMt d), Xg d⁆ :=
     (imgIn_commutator d.s56V hOle hXle).symm
   rw [hcomm]
-  exact actFun_mem_normalizer_imgIn d.s56V _ (CMt_le_Hg h49 hd hg) (mem_normalizer_commutator hO hgX)
-
-theorem img_Xg (h49 : d.Thm49Statement) (hd : d.Hyp) : img d (Xg d) = zpowers (star d d.x₅) :=
-  imgIn_zpowers d.s56V (x5_mem_Hg h49 hd)
+  exact actFun_mem_normalizer_imgIn d.s56V _ (CMt_le_Hg h49 hd hg) (mem_normalizer_commutator' hO hgX)
 
 theorem x5_mem_normalizer_Xg : d.x₅ ∈ normalizer ((Xg d : Subgroup G) : Set G) :=
   Subgroup.le_normalizer (mem_zpowers d.x₅)

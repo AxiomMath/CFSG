@@ -12,29 +12,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
 
 omit [Finite Y] in
-theorem mem_normalizer_of_conjSub_eq {p : Y} {K : Subgroup Y} (h : conjSub p K = K) :
-    p ∈ Subgroup.normalizer (K : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact conj_mem_conjSub hx
-  · intro hx
-    rw [← h, mem_conjSub_iff] at hx
-    have e : p⁻¹ * (p * x * p⁻¹) * p = x := by group
-    rwa [e] at hx
-
-omit [Finite Y] in
-theorem card_conjSub_eq (g : Y) (H : Subgroup Y) : Nat.card ↥(conjSub g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
-omit [Finite Y] in
-theorem card_map_mk_eq {N : Subgroup Y} [N.Normal] {H : Subgroup Y} (h : H ⊓ N = ⊥) :
-    Nat.card ↥(H.map (QuotientGroup.mk' N)) = Nat.card ↥H :=
-  (Nat.card_congr (TwistQ.mapEquiv h).toEquiv).symm
-
-omit [Finite Y] in
 theorem conjSub_inf_eq_bot {N : Subgroup Y} [N.Normal] {H : Subgroup Y} (h : H ⊓ N = ⊥)
     (g : Y) : conjSub g H ⊓ N = ⊥ := by
   rw [eq_bot_iff]
@@ -107,7 +84,7 @@ theorem not_edgeless_of_mem_omegaNbr_map {N : Subgroup Y} [N.Normal] (hd : Tight
   by_cases hall : ∀ p ∈ P, conjSub p (conjSub a (tightCore R)) = conjSub a (tightCore R)
   ·
     have hPN : P ≤ Subgroup.normalizer ((conjSub a (tightCore R) : Subgroup Y) : Set Y) :=
-      fun p hp => mem_normalizer_of_conjSub_eq (hall p hp)
+      fun p hp => Sec13.e4_mem_normalizer_of_conjSub_eq (hall p hp)
     obtain ⟨Mb, hMb, Pb₀, rfl⟩ := hPb
     obtain ⟨gb, rfl⟩ := hMb
     obtain ⟨c, rfl⟩ := QuotientGroup.mk'_surjective N gb
@@ -117,11 +94,11 @@ theorem not_edgeless_of_mem_omegaNbr_map {N : Subgroup Y} [N.Normal] (hd : Tight
     have hPinf : P ⊓ N = ⊥ :=
       le_bot_iff.mp ((inf_le_inf_right N hPJ).trans (conjSub_inf_eq_bot hK0N b).le)
     have hP : Nat.card ↥P = Nat.card ↥Pb₀.toSubgroup := by
-      rw [← card_map_mk_eq hPinf, hPmap]
+      rw [← card_map_of_inf_eq_bot hPinf, hPmap]
       exact Subgroup.card_map_of_injective (Subgroup.subtype_injective _)
     have hJM : Nat.card ↥(conjSub b (tightCore R)) = Nat.card ↥(conjSub (QuotientGroup.mk' N c)
         (tightCore (R.map (QuotientGroup.mk' N)))) := by
-      rw [hMeq, card_map_mk_eq (conjSub_inf_eq_bot hK0N c), card_conjSub_eq, card_conjSub_eq]
+      rw [hMeq, card_map_of_inf_eq_bot (conjSub_inf_eq_bot hK0N c), NDB.NDBG.card_conjSub, NDB.NDBG.card_conjSub]
     obtain ⟨Q, hQ⟩ := exists_sylow_of_card hPJ Pb₀ hP hJM
     have hPR : P ∈ RSet (CoreAssembly.conjClass (tightCore R)) := ⟨_, hJΩ, Q, hQ⟩
     have hadj : Disconnected.dAdj (CoreAssembly.conjClass (tightCore R))

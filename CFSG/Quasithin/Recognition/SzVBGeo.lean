@@ -83,7 +83,7 @@ theorem odd_critDist_false_of_amalgam {G₀ G₁ G₂ T V : Subgroup G} {z : G}
     apply hγ.not_le
     rw [← hstab] at hle
     exact hle.trans (pCoreOf_stab_le_ballStab_one hyp.toAmalgamHyp _)
-  obtain ⟨v, hv, hvn⟩ := IsConcreteLE.not_le_iff_exists.mp hnV
+  obtain ⟨v, hv, hvn⟩ := not_le_iff_exists_mem_notMem.mp hnV
   have hVP : V ≤ conjSub (g : G) G₂ := by
     have hVstab : V ≤ stab (g • γ₁ G₀ G₁ G₂) := V_le_stab_of_dist_le hyp hV hγ.dist_eq.le
     rwa [hstab] at hVstab

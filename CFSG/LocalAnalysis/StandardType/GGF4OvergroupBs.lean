@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.StandardType.GGF4CrossPair
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
 import CFSG.LocalAnalysis.StandardType.GGF4FrameData
 import CFSG.LocalAnalysis.StandardType.GGF4ReflGroup
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -38,7 +40,7 @@ theorem refl_mul_pow {w w' : W} (hw : R.IsRefl w) (hw' : R.IsRefl w') :
     rw [h, M4.toMat_one]
   · right
     apply R.inj
-    rw [map_pow, hρ, map_one, pow_four_eq, ← M4.toMat_mul, ← M4.toMat_mul]
+    rw [map_pow, hρ, map_one, kl_pow_four, ← M4.toMat_mul, ← M4.toMat_mul]
     change (pw4 ((Rm x).mul (Rm y))).toMat = 1
     rw [h, M4.toMat_one]
 
@@ -96,7 +98,7 @@ theorem ggF4_eq_stdF4_of_signedB4_le {G : Type} [Group G] [Finite G] {Bs : Subgr
   obtain ⟨e, he⟩ := hA
   have hF4W : GGIsWeylMatrix CoxeterMatrix.F₄ :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨Equiv.refl _, (ggCoxeterMatrix_reindex_refl _).symm⟩))))
+      ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
   have hnotG2 : ¬ ∃ e' : Fin 2 ≃ Fin 4, CoxeterMatrix.F₄ = CoxeterMatrix.G₂.reindex e' := by
     rintro ⟨e', -⟩
     simpa using Fintype.card_congr e'

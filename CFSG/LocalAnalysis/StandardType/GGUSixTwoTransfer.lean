@@ -13,9 +13,6 @@ open scoped commutatorElement
 
 variable {L' : Type} [Group L'] [Finite L'] {A : Subgroup (MulAut L')}
 
-theorem qAutHom_compat (a : MulAut L') : ∀ l, qAutHom L' a (qmk L' l) = qmk L' (a l) :=
-  fun l => qAutHom_mk a l
-
 omit [Finite L'] in
 theorem mul_comm_of_mem (hA : CFSG.Open.IsElemAbelian 3 A) {a a' : MulAut L'} (ha : a ∈ A)
     (ha' : a' ∈ A) : a * a' = a' * a :=
@@ -38,7 +35,7 @@ theorem cent_iff (hperf : commutator L' = ⊤) (a a' : MulAut L') :
     ((∀ j ∈ LargeEvenLayer (ggFix a), a' j = j) ↔ a' ∈ Subgroup.zpowers a) ↔
       ((∀ jb ∈ LargeEvenLayer (ggFix (qAutHom L' a)), qAutHom L' a' jb = jb) ↔
         qAutHom L' a' ∈ Subgroup.zpowers (qAutHom L' a)) := by
-  rw [fix_layer_iff qmk_surjective qmk_ker_le_center (qAutHom_compat a) (qAutHom_compat a'),
+  rw [fix_layer_iff qmk_surjective qmk_ker_le_center (qAutHom_mk a) (qAutHom_mk a'),
     mem_zpowers_iff_qAutHom hperf a' a]
 
 theorem isEndNode_iff (hperf : commutator L' = ⊤) {a : MulAut L'} :
@@ -46,14 +43,14 @@ theorem isEndNode_iff (hperf : commutator L' = ⊤) {a : MulAut L'} :
   constructor
   · rintro ⟨haA, ha1, hcomp, hcent⟩
     refine ⟨⟨a, haA, rfl⟩, fun h => ha1 (qAutHom_injective hperf (by rw [h, map_one])),
-      isComponentOf_layer_down qmk_surjective qmk_ker_le_center (qAutHom_compat a) hcomp, ?_⟩
+      isComponentOf_layer_down qmk_surjective qmk_ker_le_center (qAutHom_mk a) hcomp, ?_⟩
     rintro _ ⟨a', ha', rfl⟩
     exact (cent_iff hperf a a').mp (hcent a' ha')
   · rintro ⟨⟨a₁, ha₁, ha₁a⟩, ha1, hcomp, hcent⟩
     have hea : a₁ = a := qAutHom_injective hperf ha₁a
     subst hea
     refine ⟨ha₁, fun h => ha1 (by rw [h, map_one]),
-      (layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_compat a₁) hcomp).2,
+      (layer_eq_commutator_comap qmk_surjective qmk_ker_le_center (qAutHom_mk a₁) hcomp).2,
       fun a' ha' => ?_⟩
     exact (cent_iff hperf a₁ a').mpr (hcent (qAutHom L' a') ⟨a', ha', rfl⟩)
 
@@ -61,8 +58,8 @@ theorem smallHyp_down (hperf : commutator L' = ⊤) (hA : CFSG.Open.IsElemAbelia
     {a : MulAut L'} (haA : a ∈ A) (h : GGStdSubSmallHyp 3 A a) :
     GGStdSubSmallHyp 3 (A.map (qAutHom L')) (qAutHom L' a) := by
   intro Eb hEb hEbL hEbfix hcase
-  have hA3 : IsPGroup 3 A := isPGroup_three_of_isElemAbelian hA
-  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_compat a)
+  have hA3 : IsPGroup 3 A := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hA
+  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_mk a)
   obtain ⟨E, hEL, hE, hEmap, hEfix, hEcard⟩ := exists_elemAbelian_lift_fixed hA3
     (layer_invariant_A hA haA) hEb (by rw [hmap]; exact hEbL)
     (fun a' ha' x hx => hEbfix _ ⟨a', ha', rfl⟩ x hx)
@@ -114,8 +111,8 @@ theorem concl_up (_hperf : commutator L' = ⊤) (hA : CFSG.Open.IsElemAbelian 3 
     (h : GGStdSubTwoTorusConcl 3 (A.map (qAutHom L')) (qAutHom L' a)) :
     GGStdSubTwoTorusConcl 3 A a := by
   obtain ⟨Ub, hUb1, hUb2, hUbL, hUbA, tb, htbL, htb3, htbfix, htbN, jb, hjbL, hjbc⟩ := h
-  have hA3 : IsPGroup 3 A := isPGroup_three_of_isElemAbelian hA
-  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_compat a)
+  have hA3 : IsPGroup 3 A := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hA
+  have hmap := layer_map_eq (π := qmk L') qmk_surjective qmk_ker_le_center (qAutHom_mk a)
   set E := LargeEvenLayer (ggFix a) with hE
   have hlift : ∀ xb ∈ LargeEvenLayer (ggFix (qAutHom L' a)), ∃ x ∈ E, qmk L' x = xb :=
     fun xb hxb => by

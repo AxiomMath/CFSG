@@ -183,7 +183,7 @@ theorem exists_node_members3 (S : D4Ctx3 G K z 4) {N₀ : Subgroup G} (hN₀ : N
     rw [← hc'img, huniq k c' hc'R hc'z hc'1]
   refine ⟨M, z', hMout, hz', ?_, ?_⟩
   · intro j k
-    have hsq : ∀ m, z' m * z' m = 1 := fun m => mul_self_of_isClassicalMember3 (hz' m)
+    have hsq : ∀ m, z' m * z' m = 1 := fun m => mul_self_eq_one_of_isClassicalMember3 (hz' m)
     set Zj : ↥(locLayer Ω w) := ⟨z' j, hzY j⟩
     set Zk : ↥(locLayer Ω w) := ⟨z' k, hzY k⟩
     have hmk : locMk Ω w (Zj * Zk * Zj⁻¹ * Zk⁻¹) = 1 := by
@@ -215,7 +215,7 @@ theorem exists_node_members3 (S : D4Ctx3 G K z 4) {N₀ : Subgroup G} (hN₀ : N
         group
       rw [h2] at h1
       exact mul_eq_one_iff_eq_inv.mpr h1
-    have hA1 := eq_one_of_mem_oddCore_of_sq hO hAA
+    have hA1 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO hAA
     have hcomm' : Zj * Zk = Zk * Zj := by
       have h3 : (Zj * Zk) * (Zj * Zk) = 1 := by
         have h4 := hA1
@@ -397,7 +397,7 @@ theorem exists_lift_data3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
     have hO : T' ^ 4 ∈ classicalInvolutionOddCore ↥(locLayer Ω w) :=
       (QuotientGroup.eq_one_iff _).mp hmk
     have hcent : T' ^ 4 ∈ Subgroup.center ↥(locLayer Ω w) := hP1 hO
-    have hZ2 : Z₀ * Z₀ = 1 := Subtype.ext (mul_self_of_isClassicalMember3 hz₀)
+    have hZ2 : Z₀ * Z₀ = 1 := Subtype.ext (mul_self_eq_one_of_isClassicalMember3 hz₀)
     have hZi : Z₀⁻¹ = Z₀ := inv_eq_of_mul_eq_one_right hZ2
     have hinv : Z₀ * T' * Z₀⁻¹ = T'⁻¹ := by
       rw [hT']
@@ -410,7 +410,7 @@ theorem exists_lift_data3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
         group
       rw [h2] at h1
       exact mul_eq_one_iff_eq_inv.mpr h1
-    have := eq_one_of_mem_oddCore_of_sq hO hsq
+    have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hO hsq
     exact congrArg Subtype.val this
   refine ⟨Ta, Tb, ya, yb, P, x', hTa𝒯.1, hTb𝒯.1, hTa𝒯.2, hTb𝒯.2, hTaN, hTbN, hTab, hyaT,
     hybT, hsqya, hsqyb, ?_, ?_, hne1, hPcorr.1.1, hx'P, hPcomm, hT4, hTne⟩

@@ -176,9 +176,9 @@ theorem psi_mul
   ext γ
   have h3 := (Finsupp.mem_supported' K _).1 h2 (lab γ) (by simp [lblDeg_lab])
   have h4 : v0 K (lab γ) = 0 := by
-    rw [v0_eq, Finsupp.single_apply, ite_eq_right (lab_ne_lab0 γ).symm]
+    rw [v0_eq, Finsupp.single_apply, ite_eq_right (lab_ne_lab0 γ)]
   simp only [psi_apply, Units.val_mul, mul_apply_eq_comp, Pi.add_apply]
-  simp only [map_sub, Finsupp.coe_sub, Pi.sub_apply, h4] at h3
+  simp only [map_sub, FunLike.coe_sub, Pi.sub_apply, h4] at h3
   linear_combination h3
 
 theorem psi_inv

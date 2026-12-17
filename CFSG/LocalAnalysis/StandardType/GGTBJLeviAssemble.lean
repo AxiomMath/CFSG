@@ -42,52 +42,6 @@ theorem ggDeletedConnectedS_of_reach {n : ℕ} {M : CoxeterMatrix (Fin n)} {S : 
     GGDeletedConnectedS M S :=
   fun i j => ggLeviDiagReachN_mem_rtg n (h i j)
 
-theorem ggLeviDatum_ggIntCartan_parMatrix {ι : Type} (M : CoxeterMatrix ι) (C : Matrix ι ι ℤ)
-    (T : Set ι) (h : GGIntCartan M C) :
-    GGIntCartan (parMatrix M T) (C.submatrix Subtype.val Subtype.val) := by
-  constructor
-  · intro i
-    exact h.1 i.val
-  · intro i j hij
-    exact h.2 i.val j.val (fun hh => hij (Subtype.ext hh))
-
-theorem ggLeviDatum_isReflection_conj {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
-    {φ : MulAut ↥Bs} (h : GGIsReflection p φ) (ψ : MulAut ↥Bs) :
-    GGIsReflection p (ψ * φ * ψ⁻¹) := by
-  refine ⟨by rw [conj_pow, h.1, mul_one, mul_inv_cancel], ?_⟩
-  rw [← h.2]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquiv (ψ⁻¹ : MulAut ↥Bs).toEquiv fun b => ?_)
-  show ψ (φ (ψ⁻¹ b)) = b ↔ φ (ψ⁻¹ b) = ψ⁻¹ b
-  constructor
-  · intro hb
-    have h1 := congrArg (ψ⁻¹ : MulAut ↥Bs) hb
-    rwa [MulAut.inv_apply_self] at h1
-  · intro hb
-    rw [hb, MulAut.apply_inv_self]
-
-theorem ggLeviDatum_ggLin_conj {p : ℕ} [Fact p.Prime] {E : Type*} [Group E] {V : Type*}
-    [AddCommGroup V] [Module (ZMod p) V] (ι : Additive E ≃+ V) (u φ : MulAut E)
-    {g : Module.Dual (ZMod p) V} {z : V}
-    (hφ : ∀ v, ggLin (p := p) ι φ v = v - g v • z) (v : V) :
-    ggLin (p := p) ι (u * φ * u⁻¹) v =
-      v - g ((ggLin (p := p) ι u).symm v) • ggLin (p := p) ι u z := by
-  rw [map_mul, map_mul, map_inv]
-  show ggLin (p := p) ι u (ggLin (p := p) ι φ ((ggLin (p := p) ι u).symm v)) = _
-  rw [hφ, map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-theorem ggLeviDatum_map_conj {E : Type*} [Group E] (S : Subgroup E) (u : E)
-    (hu : u ∈ S) : Subgroup.map (MulAut.conj u).toMonoidHom S = S := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hy) (Subgroup.inv_mem _ hu)
-  · intro x hx
-    refine Subgroup.mem_map.mpr ⟨u⁻¹ * x * u, ?_, ?_⟩
-    · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hu) hx) hu
-    · show u * (u⁻¹ * x * u) * u⁻¹ = x
-      group
-
 theorem ggLeviDatum_range_ne_eq {n : ℕ} {β : Type*} (f : Fin n → β) {S : Finset (Fin n)}
     {b : Fin n} (hSb : S = {b}) :
     Set.range (fun j : {j : Fin n // j ≠ b} => f j) =
@@ -108,7 +62,7 @@ theorem ggLeviDatum_side_weyl {n : ℕ} {M : CoxeterMatrix (Fin n)} {b : Fin n}
     ext i j
     rfl
   rw [hmat]
-  exact l05nBL_weyl_reindex h _
+  exact l05nTn_weyl_reindex h _
 
 theorem ggLeviDatum_linearIndependent_of_pair {p : ℕ} [Fact p.Prime] {V : Type}
     [AddCommGroup V] [Module (ZMod p) V] {n : ℕ} {C : Matrix (Fin n) (Fin n) ℤ}
@@ -146,7 +100,7 @@ theorem ggResSideDatum_of_indep {G : Type} [Group G] [Finite G] {p : ℕ} [Fact 
     (hWMJ : GGIsWeylMatrix (parMatrix M {j : Fin n | j ≠ b})) :
     GGResSideDatum p Bs X J := by
   have hCJ : GGIntCartan (parMatrix M {j : Fin n | j ≠ b})
-      (C.submatrix Subtype.val Subtype.val) := ggLeviDatum_ggIntCartan_parMatrix M C _ hMC
+      (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Fin n // j ≠ b}, α (i : Fin n) (h (j : Fin n)) =
       ((C.submatrix Subtype.val Subtype.val) i j : ZMod p) := fun i j => hpair i.val j.val
   have hFT : TauCeti.IsFiniteType
@@ -182,7 +136,7 @@ theorem ggResLeviSideDatumLE3_of_indep {G : Type} [Group G] [Finite G] {p : ℕ}
     (hWMJ : GGIsWeylMatrix (parMatrix M {j : Fin n | j ∉ S})) :
     GGResLeviSideDatumLE3 p Bs X J := by
   have hCJ : GGIntCartan (parMatrix M {j : Fin n | j ∉ S})
-      (C.submatrix Subtype.val Subtype.val) := ggLeviDatum_ggIntCartan_parMatrix M C _ hMC
+      (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Fin n // j ∉ S}, α (i : Fin n) (h (j : Fin n)) =
       ((C.submatrix Subtype.val Subtype.val) i j : ZMod p) := fun i j => hpair i.val j.val
   have hFT : TauCeti.IsFiniteType
@@ -228,9 +182,9 @@ theorem ggLeviDatum_conj {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs X : S
   let α' : Λ → Module.Dual (ZMod p) V :=
     fun i => (α i).comp (W.symm : V ≃ₗ[ZMod p] V).toLinearMap
   let f' : M.Group ≃* ↥(ggAutomizer X Bs) := (MulAut.conj u).trans f
-  refine ⟨h', α', f', fun i v => ?_, fun i => ggLeviDatum_isReflection_conj (hrefl i) g,
+  refine ⟨h', α', f', fun i v => ?_, fun i => FrameRoute.ggIsReflection_mul_inv (hrefl i) g,
     fun i j => ?_, fun i => ?_, ?_, fun hind => ?_⟩
-  · have h1 := ggLeviDatum_ggLin_conj (p := p) ι g (φ i) (hlin i) v
+  · have h1 := ggLin_conj_apply (p := p) ι g (φ i) (hlin i) v
     simpa only [α', h', W, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using h1
   · simpa only [α', h', W, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply] using hpair i j

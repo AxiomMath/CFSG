@@ -11,6 +11,7 @@ import CFSG.Quasithin.Background.F918Z4c1Sz
 import CFSG.LocalAnalysis.WeakClosure81.W15SixC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsFive
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -30,7 +31,7 @@ theorem uc22r3e5c_barImage_eq_top_of_sup {C L : Subgroup G} (hCL : C ≤ L)
   have hO : CFSG.Open.pCoreOf 2 L ≤ L := Subgroup.map_subtype_le _
   have hOXeq : (CFSG.Open.pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := by
     ext o
-    rw [Subgroup.mem_subgroupOf, CFSG.mem_openPCoreOf_iff]
+    rw [Subgroup.mem_subgroupOf, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   have : ((CFSG.Open.pCoreOf 2 L).subgroupOf L).Normal := by
     rw [hOXeq]
     exact CFSG.pCore_normal
@@ -103,7 +104,7 @@ theorem uc22r3e5c_derInf8_sup_pCore {C L : Subgroup G} (hCL : C ≤ L)
     rw [map_mul, map_inv, hjl]
     simp
   have hmemG : (j : G)⁻¹ * l ∈ CFSG.Open.pCoreOf 2 L :=
-    (CFSG.mem_openPCoreOf_iff _).mpr hmem
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mpr hmem
   have hle : l = (j : G) * ((j : G)⁻¹ * l) := by group
   rw [hle]
   exact Subgroup.mul_mem_sup hj hmemG
@@ -155,16 +156,6 @@ theorem uc22r3e5c_sec7Hyp
     omega
   exact uc22s13xm_sec7Hyp hpp hp2 hsp hB1 hBM hN hrank
 
-omit [Finite G] in
-theorem uc22r3e5c_derInf8_le (X : Subgroup G) : F08.DerInf8 X ≤ X := by
-  rw [show F08.DerInf8 X = (CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual ↥X).map
-    X.subtype from rfl]
-  exact Subgroup.map_subtype_le _
-
-theorem uc22r3e5c_derInf8_perfect (X : Subgroup G) :
-    ⁅F08.DerInf8 X, F08.DerInf8 X⁆ = F08.DerInf8 X :=
-  Subgroup.isPerfect_iff.mp (isPerfect_derInf8 X)
-
 theorem uc22r3e5c_sup_pCore_centralizer
     {D : Data G} {Ch : Choice2011 G} (h5 : S21_5 D Ch) (h1930 : H1930 D) (c : Ctx21 D Ch)
     {L : Subgroup G} (hL : L ∈ calC D.M) {n : ℕ} (hSz : IsSz (Bar2 L) n)
@@ -185,7 +176,7 @@ theorem uc22r3e5c_derInf8_le_normalizer_inf {D : Data G} {L : Subgroup G} {a : G
       normalizer (Subgroup.zpowers a : Set G) ⊓ D.M := by
   intro x hx
   have hxC : x ∈ L ⊓ centralizer (Subgroup.zpowers a : Set G) :=
-    uc22r3e5c_derInf8_le _ hx
+    PartOne.Section8.k891hnorm_derInf8_le _ hx
   exact ⟨Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hxC).2,
     hL.1.le (Subgroup.mem_inf.mp hxC).1⟩
 
@@ -207,7 +198,7 @@ theorem uc22r3e5c_core_setup
   have hsup := uc22r3e5c_sup_pCore_centralizer h5 h1930 c hL hSz h5n haB ha5 haT
   have hperf : Group.IsPerfect (Bar2 L) := isPerfect_bar2_of_isSz hSz
   obtain ⟨_eJ⟩ := uc22r3e5c_bar2_derInf8_equiv inf_le_left hsup hperf
-  have hJperf := uc22r3e5c_derInf8_perfect (L ⊓ centralizer (Subgroup.zpowers a : Set G))
+  have hJperf := PartOne.Section8.commutator_derInf8_self (L ⊓ centralizer (Subgroup.zpowers a : Set G))
   have hJN := uc22r3e5c_derInf8_le_normalizer_inf (a := a) hL
   have hsimpJ : IsSimpleGroup
       (Bar2 (F08.DerInf8 (L ⊓ centralizer (Subgroup.zpowers a : Set G)))) := by
@@ -232,7 +223,7 @@ theorem uc22r3e5c_dvd_card_derInf8
   have hperf : Group.IsPerfect (Bar2 L) := isPerfect_bar2_of_isSz hSz
   have hbarJ := uc22r3e5c_barImage_derInf8_eq_top inf_le_left hsup hperf
   have hJL : F08.DerInf8 (L ⊓ centralizer (Subgroup.zpowers a : Set G)) ≤ L :=
-    (uc22r3e5c_derInf8_le _).trans inf_le_left
+    (PartOne.Section8.k891hnorm_derInf8_le _).trans inf_le_left
   let fJ : ↥(F08.DerInf8 (L ⊓ centralizer (Subgroup.zpowers a : Set G))) →* Bar2 L :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hJL)
   have hfJ : Function.Surjective fJ := by

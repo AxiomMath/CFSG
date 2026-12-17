@@ -6,6 +6,11 @@ public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.ClassicalInvolution.Orders.Twisted
 public import CFSG.ClassicalInvolution.Orders.Ree
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -69,32 +74,11 @@ open CFSG.Assembly.LowTwoRank CFSG.Open CFSG.Blueprint
   [.PSL, .PSU, .PSp, .POmegaOdd, .POmegaPlus, .POmegaMinus, .G2, .F4, .E6, .E7, .E8,
     .twistedE6, .trialityD4, .twistedB2, .twistedG2]
 
-theorem dvd_mul_div_of_dvd {a P d : ℕ} (h : d ∣ P) : a ∣ a * P / d := by
-  rw [Nat.mul_div_assoc a h]
-  exact dvd_mul_right a _
-
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow q 1 2
-
-theorem add_one_dvd_sq_sub_one (q : ℕ) : q + 1 ∣ q ^ 2 - 1 :=
-  ⟨q - 1, by
-    rcases Nat.eq_zero_or_pos q with rfl | hq
-    · simp
-    · zify [Nat.one_le_pow 2 q hq, hq]
-      ring⟩
-
-theorem toNat_sq_sub_neg_one_sq (q : ℕ) : ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2).toNat = q ^ 2 - 1 := by
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · simp
-  · have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-    rw [show ((q : ℤ) ^ 2 - (-1 : ℤ) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) by push_cast [h1]; ring]
-    exact Int.toNat_natCast _
-
 theorem pow_dvd_ordA {n : ℕ} (hn : 2 ≤ n) (q : ℕ) : q ^ ((n - 1) * n / 2) ∣ ordA (n - 1) q := by
   have hn1 : n - 1 + 1 = n := Nat.sub_add_cancel (by omega)
   unfold ordA
   rw [hn1]
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans ?_))
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_))
   exact Finset.dvd_prod_of_mem (fun i => q ^ i - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
 
 theorem pow_dvd_ordTwistedA {n : ℕ} (hn : 2 ≤ n) (q : ℕ) :
@@ -102,44 +86,15 @@ theorem pow_dvd_ordTwistedA {n : ℕ} (hn : 2 ≤ n) (q : ℕ) :
   have hn1 : n - 1 + 1 = n := Nat.sub_add_cancel (by omega)
   unfold ordTwistedA
   rw [hn1]
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((add_one_dvd_sq_sub_one q).trans ?_))
-  rw [← toNat_sq_sub_neg_one_sq]
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans ?_))
+  rw [← toNat_sq]
   exact Finset.dvd_prod_of_mem (fun i => ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat)
     (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
 
 theorem pow_dvd_ordBC {n : ℕ} (hn : 1 ≤ n) (q : ℕ) : q ^ (n * n) ∣ ordBC n q := by
   unfold ordBC
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((sub_one_dvd_sq_sub_one q).trans ?_))
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ((LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_))
   exact Finset.dvd_prod_of_mem (fun i => q ^ (2 * i) - 1) (Finset.mem_Icc.mpr ⟨le_rfl, hn⟩)
-
-theorem pow_dvd_ordD (n q : ℕ) : q ^ (n * (n - 1)) ∣ ordD n q := by
-  unfold ordD
-  rw [mul_assoc (q ^ (n * (n - 1)))]
-  exact dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
-
-theorem pow_dvd_ordTwistedD (n q : ℕ) : q ^ (n * (n - 1)) ∣ ordTwistedD n q := by
-  unfold ordTwistedD
-  rw [mul_assoc (q ^ (n * (n - 1)))]
-  exact dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
-
-theorem pow_dvd_ordE6 (q : ℕ) : q ^ 36 ∣ ordE6 q := by
-  unfold ordE6
-  simp only [mul_assoc]
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact (((((sub_one_dvd_sq_sub_one q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _
-
-theorem pow_dvd_ordTwistedE6 (q : ℕ) : q ^ 36 ∣ ordTwistedE6 q := by
-  unfold ordTwistedE6
-  simp only [mul_assoc]
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact (((((add_one_dvd_sq_sub_one q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _
-
-theorem pow_dvd_ordE7 (q : ℕ) : q ^ 63 ∣ ordE7 q := by
-  unfold ordE7
-  simp only [mul_assoc]
-  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
-  exact ((((((sub_one_dvd_sq_sub_one q).mul_left _).mul_left _).mul_left _).mul_left _).mul_left
-    _).mul_left _
 
 theorem pow_lieExp_dvd {t : StatedLieTag} {n : ℕ} (hn : lieMin t ≤ n) (q : ℕ) :
     q ^ lieExp t n ∣ lieOrd t n q := by
@@ -148,14 +103,14 @@ theorem pow_lieExp_dvd {t : StatedLieTag} {n : ℕ} (hn : lieMin t ≤ n) (q : �
   · exact pow_dvd_ordTwistedA (by omega) q
   · exact pow_dvd_ordBC (by omega) q
   · exact pow_dvd_ordBC (by omega) q
-  · exact pow_dvd_ordD n q
-  · exact pow_dvd_ordTwistedD n q
+  · exact AGLEmbedding.pow_dvd_ordD n q
+  · exact AGLEmbedding.pow_dvd_ordTwistedD n q
   · unfold ordG2; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordF4; simp only [mul_assoc]; exact dvd_mul_right _ _
   · exact pow_dvd_ordE6 q
   · exact pow_dvd_ordE7 q
   · unfold ordE8; simp only [mul_assoc]; exact dvd_mul_right _ _
-  · exact pow_dvd_ordTwistedE6 q
+  · exact StandardType.ggoPowDvdOrdTwistedE6 q
   · unfold ordTrialityD4; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordSuzuki; simp only [mul_assoc]; exact dvd_mul_right _ _
   · unfold ordRee; simp only [mul_assoc]; exact dvd_mul_right _ _
@@ -307,3 +262,15 @@ theorem card_eq_lieOrd_of_ree
   exact ⟨rfl, ⟨a, ha, hfa⟩, hc⟩
 
 end CFSG.EvenSmallLie.CatalogOrders
+
+end
+
+namespace CFSG.StandardType.FF81.CatQ1
+open CFSG.Open
+open CFSG.EvenSmallLie.CatalogOrders
+
+public theorem lieMin_le_of_admissible {t : StatedLieTag} {n p f : ℕ}
+    (h : StatedLieAdmissible t n p f) : lieMin t ≤ n := by
+  cases t <;> simp only [StatedLieAdmissible, lieMin] at h ⊢ <;> omega
+
+end CFSG.StandardType.FF81.CatQ1

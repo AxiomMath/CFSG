@@ -129,7 +129,7 @@ theorem d4_caseA_big {ℓ f e : ℕ} [Fact ℓ.Prime] {K : Type} [Field K] [Fini
   have hβ3 : (α * ι) ^ 3 = 1 :=
     CFSG.elemPow_eq_one_of_isElementaryAbelian (α * ι) (E.mul_mem hαE hιE)
   obtain ⟨g₃, a₃, hαι⟩ := normalForm_mul g g' a b σ 1 0
-  simp only [d4Graph_zero, mul_one] at hαι
+  simp only [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαι
   rw [← rootDiagAut_eq_normalAut, ← hα, ← hι] at hαι
   set L := AlgebraicClosure K
   obtain ⟨ψa, hψa, hFa⟩ := exists_conj_fixedSubgroup_D4_field hK hK4 he hef T σ hT hT3 hσ L g a α

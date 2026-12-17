@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.QuadAlg
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,16 +43,6 @@ theorem frobQ_eq_inv {x : Qext K} (hx : x ^ (Nat.card K + 1) = 1) : frobQ K x = 
   rw [← pow_succ', hx]
 
 variable {p : ℕ}
-
-omit [CharP K 2] in
-theorem not_dvd_pred (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) :
-    ¬ p ∣ Nat.card K - 1 := by
-  intro h
-  have hq : 1 ≤ Nat.card K := Nat.card_pos
-  have h2 : p ∣ (Nat.card K + 1) - (Nat.card K - 1) := Nat.dvd_sub hpq h
-  have : (Nat.card K + 1) - (Nat.card K - 1) = 2 := by omega
-  rw [this] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
 
 theorem eq_one_of_mem_range {x : Qext K} (hp : p.Prime) (hnd : ¬ p ∣ Nat.card K - 1)
     (hxp : x ^ p = 1) (hxK : x ∈ Set.range (algebraMap K (Qext K))) : x = 1 := by
@@ -98,7 +89,7 @@ theorem exists_root_not_mem (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card
       have := pow_orderOf_eq_one u
       rw [hu] at this
       simpa using congrArg Units.val this
-    have h1 := eq_one_of_mem_range hp (not_dvd_pred hp hp2 hpq) hpow hK
+    have h1 := eq_one_of_mem_range hp (not_dvd_card_sub_one hp hp2 hpq) hpow hK
     have : u = 1 := Units.ext h1
     rw [this, orderOf_one] at hu
     exact hp.one_lt.ne hu

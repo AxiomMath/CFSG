@@ -27,14 +27,14 @@ theorem Sec17Y1.claim1719W_of_j2 (h1715 : Item1715) (h : Sec17Y1 G A c L Y₀ Y�
   obtain ⟨hwA, hwL⟩ := Subgroup.mem_inf.mp hwm
   obtain ⟨-, hne⟩ := h.orbit_of_j2 hJ hwA hwL hwnA hw3
   refine ⟨w, Subgroup.mem_inf.mpr ⟨hwA, h.le_y0 hwL⟩,
-    le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hwL)) (Subgroup.mem_zpowers w),
     fun hwS => hne ?_⟩
   have hSL : S ⊓ L = (S ⊓ Y₀) ⊓ L := by
     rw [inf_assoc, inf_eq_right.mpr h.le_y0]
   rw [hSL, Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective,
-    Late.map_conj_eq_of_mem_normalizer hwS,
-    Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hwL)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwS,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hwL)]
 
 end Claims
 

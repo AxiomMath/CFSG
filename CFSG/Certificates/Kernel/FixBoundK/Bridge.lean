@@ -10,29 +10,12 @@ namespace CFSG.KC.FixBoundK.Pair
 
 open CFSG.Monster.B.TwoA.Census CFSG.KC.SortTree CFSG.KLie.CT CFSG.KC.FixBoundK
 
-theorem bit_eq_testBit (X i : ℕ) : bit X i = X.testBit i := by
-  change Nat.beq ((X >>> i) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (X / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
-theorem pw2_eq (w : ℕ) : pw2 w = 2 ^ w := by
-  change 1 <<< w = _
-  rw [Nat.shiftLeft_eq, one_mul]
-
-theorem fget_lt (X i w : ℕ) : fget X i w < 2 ^ w := by
-  have h : fget X i w ≤ 2 ^ w - 1 := by
-    change (X >>> (i * w)) &&& (pw2 w - 1) ≤ _
-    rw [pw2_eq]
-    exact Nat.and_le_right
-  have := Nat.one_le_two_pow (n := w)
-  omega
-
 theorem xorSel_eq (mp s m : ℕ) : xorSel mp s m = xorL (fun j => fget mp j 6) s m := by
   induction m with
   | zero => rfl
   | succ m ih =>
     change Nat.xor (nIf(bit s m, fget mp m 6, 0)) (xorSel mp s m) = _
-    rw [ih, xorL, bit_eq_testBit]
+    rw [ih, xorL, F2Mat.bit_eq_testBit]
     cases s.testBit m <;> rfl
 
 @[expose] noncomputable def cperm (X : ℕ) : Equiv.Perm (Fin 24) := decode (decP X)
@@ -70,7 +53,7 @@ theorem pA_apply {IV R μ : ℕ}
         simp [prodL, List.range_succ]
       have harg : nIf(bit μ k, ap (ivc IV (gI R k)) q, q) =
           ((if μ.testBit k then h k else 1) q : ℕ) := by
-        rw [bit_eq_testBit]
+        rw [F2Mat.bit_eq_testBit]
         cases hb : μ.testBit k
         · rfl
         · rw [ite_eq_left rfl]
@@ -102,7 +85,7 @@ theorem mem_sylowSub_iff
     obtain ⟨i, hi, e⟩ := Array.mem_iff_getElem.1 hs
     exact ⟨i, hi, by rw [pt, getElem!_pos sylowCert.pts i hi, e, cperm]⟩
 
-theorem fget_IR_lt (IR i : ℕ) : fget IR i 10 < 1024 := fget_lt IR i 10
+theorem fget_IR_lt (IR i : ℕ) : fget IR i 10 < 1024 := Orb14.fget_lt IR i 10
 
 theorem IR_strictMono {IV IR : ℕ} (hinv : ∀ i < 191, invOK IV IR rec 191 i = true) {i j : ℕ}
     (hij : i < j) (hj : j < 191) : fget IR i 10 < fget IR j 10 := by

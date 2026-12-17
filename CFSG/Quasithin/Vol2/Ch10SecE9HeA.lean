@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Fix
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5Core
 public import CFSG.Quasithin.Vol2.Ch1Eight
 public import CFSG.Quasithin.Vol2.Ch10SecHeLDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,23 +43,6 @@ theorem pCoreOf_le_of_he (hyp : Hyp10 G T L I) {H J : Subgroup G} (hTH : T ≤ H
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J)
   exact h1.trans (CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le hyp hTH))
 
-omit [Finite G] in
-theorem pCoreOf_ne_bot_of_charTwo {J : Subgroup G} (hJc : CharTwo J) (hJ : J ≠ ⊥) :
-    pCoreOf 2 J ≠ ⊥ := by
-  intro h0
-  apply hJ
-  have h1 := hJc
-  unfold CharTwo at h1
-  rw [h0] at h1
-  rw [eq_bot_iff]
-  intro j hj
-  have hjc : j ∈ Subgroup.centralizer ((⊥ : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hx
-    rw [hx, one_mul, mul_one]
-  exact h1 ⟨hj, hjc⟩
-
 theorem quasithinIsLocal_of_he (hyp : Hyp10 G T L I) {H J : Subgroup G} (hTH : T ≤ H)
     (hH : pCoreOf 2 H ≠ ⊥) (hJ : J ∈ cComp H) (hHJ : H ≤ Subgroup.normalizer (J : Set G)) :
     quasithinIsLocal T J := by
@@ -68,7 +53,7 @@ theorem quasithinIsLocal_of_he (hyp : Hyp10 G T L I) {H J : Subgroup G} (hTH : T
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 J).trans le_sup_left)
       ((hJT.trans hHJ).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 J)
-  have hne := pCoreOf_ne_bot_of_charTwo (charTwo_of_he hyp hTH hH hJ) (ne_bot_of_mem_cComp hJ)
+  have hne := H13.pCoreOf_ne_bot_of_charTwo (charTwo_of_he hyp hTH hH hJ) (ne_bot_of_mem_cComp hJ)
   exact SecD.quasithinIsLocal_of_mem_cComp hJ rfl hJT (isSylowTwoOf_of_le hyp le_sup_right)
     fun h => hne (eq_bot_iff.mpr (h ▸ hO))
 
@@ -183,7 +168,7 @@ theorem fsuCVM_eq_bot_of_he (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H J : Subg
   have hCT : fsuCVM T L I ≤ T := inf_le_left.trans (SecA.fsuVM_le_T hyp)
   have hTn : T ≤ Subgroup.normalizer (fsuCVM T L I : Set G) :=
     (SecA.le_fsuM T L).trans (SecA.le_normalizer_fsuCVM T L I)
-  obtain ⟨u, huC, hu1, huT⟩ := SecA.exists_ne_one_mem_centralizer hyp.fsu.sylow.1 hCT hTn hne
+  obtain ⟨u, huC, hu1, huT⟩ := exists_ne_one_mem_centralizer hyp.fsu.sylow.1 hCT hTn hne
   have hu2 : u ^ 2 = 1 := (SecA.isElemAbelian_fsuVM hyp).2 u huC.1
   have huZ : u ∈ quasithinOmegaOneCenter T := Subgroup.subset_closure ⟨⟨hCT huC, huT⟩, hu2⟩
   have huH : u ∈ conjClosure (quasithinOmegaOneCenter T) H := le_conjClosure _ _ huZ
@@ -199,6 +184,6 @@ theorem fsuCVM_eq_bot_of_he (h331 : Stmt3_3_1) (hyp : Hyp10 G T L I) {H J : Subg
         (Subgroup.mem_centralizer_iff.mp huC.2 l hl)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp huT s hs)
-  exact hJM (hJu.trans (le_fsuM_of_le h331 hyp hL0T (SecC.pCoreOf_centralizer_ne_bot hu1 hu2)))
+  exact hJM (hJu.trans (le_fsuM_of_L0T h331 hyp hL0T (H13.kzPCoreCentralizerNeBot_kz3 hu1 hu2)))
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.E9He

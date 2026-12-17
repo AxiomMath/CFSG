@@ -47,7 +47,7 @@ theorem inf_conjSub_conjClosure_le (hU : Nat.card (conjClosure V B) = 8) {y : D}
   intro x hx
   by_contra hxV
   have hVy : V ≤ conjSub y (conjClosure V B) := by
-    have h1 : conjSub y V = V := conjSub_eq_of_mem_normalizer (h.natural.reduced.2.1 hyA)
+    have h1 : conjSub y V = V := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.natural.reduced.2.1 hyA)
     have h2 : conjSub y V ≤ conjSub y (conjClosure V B) :=
       conjSub_mono y (le_conjClosure V B)
     rwa [h1] at h2
@@ -60,8 +60,8 @@ theorem inf_conjSub_conjClosure_le (hU : Nat.card (conjClosure V B) = 8) {y : D}
       rw [e]
       exact Subgroup.mul_mem _ (hVy hv) hx.2
   have hEq : conjSub y (conjClosure V B) = conjClosure V B :=
-    (Subgroup.eq_of_le_of_card_ge hUle (by rw [card_conjSub])).symm
-  exact h.not_mem_normalizer_conjClosure hyA hy3 (mem_normalizer_of_conjSub_eq hEq)
+    (Subgroup.eq_of_le_of_card_ge hUle (by rw [Loc442Q.card_conjSub_eq])).symm
+  exact h.not_mem_normalizer_conjClosure hyA hy3 (SBc13.mem_normalizer_of_conjSub_eq_self hEq)
 
 theorem thirty_two_le_card_coreIn_of_four_le (hU : Nat.card (conjClosure V B) = 8)
     (h4 : 4 ≤ critDist (A ⊔ B) A B V) :
@@ -82,8 +82,8 @@ theorem thirty_two_le_card_coreIn_of_four_le (hU : Nat.card (conjClosure V B) = 
         Subgroup.eq_of_le_of_card_ge (le_sup_left : U ≤ U ⊔ conjSub y U) (by omega)
       have hle : conjSub y U ≤ U := le_sup_right.trans heq.symm.le
       have hEq : conjSub y U = U :=
-        Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
-      exact h.not_mem_normalizer_conjClosure hyA hy3 (mem_normalizer_of_conjSub_eq hEq)
+        Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
+      exact h.not_mem_normalizer_conjClosure hyA hy3 (SBc13.mem_normalizer_of_conjSub_eq_self hEq)
     have hm0 : m ≠ 0 := by
       rintro rfl
       have : 0 < Nat.card ↥(U ⊔ conjSub y U) := Nat.card_pos

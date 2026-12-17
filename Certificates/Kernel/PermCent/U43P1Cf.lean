@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.PermCent.U43P1Rep
 public import Certificates.Kernel.PermCent.U43P1Cfg
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -88,15 +89,9 @@ theorem conj_outer {U : Equiv.Perm (Fin 820)} (hUU : U * U = 1) (hU : U ∉ psi.
   have h1 := (mem_normalizer_iff.mp (inv_mem dK_mem_normalizer) _).mp h
   rwa [show dK⁻¹ * (dK * U * dK⁻¹) * dK⁻¹⁻¹ = U by group] at h1
 
-theorem fac720 : (720 : ℕ).factorization 2 = 4 := by
-  have h : (720 : ℕ) = 2 ^ 4 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem fac1440 : (2 * 720 : ℕ).factorization 2 = 5 := by
   have h : (2 * 720 : ℕ) = 2 ^ 5 * 45 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -151,7 +146,7 @@ theorem cfg_coset {c : ℕ} (hc : c < 6)
       centralizer ({tRep c} : Set (Equiv.Perm (Fin 820))) ⊔ zpowers (eK kw εw))).factorization 2 := by
     rw [hcard]
     rcases hw with ⟨hwA, hN16⟩ | ⟨hwA, hww, hN32⟩
-    · rw [sup_eq_left.2 ((zpowers_le).2 (mem_inf.mpr ⟨hwA, hwc⟩)), hCcard, fac720, hN16]
+    · rw [sup_eq_left.2 ((zpowers_le).2 (mem_inf.mpr ⟨hwA, hwc⟩)), hCcard, CFSG.factorization_720, hN16]
       norm_num
     · have hwC : eK kw εw ∉ psi.range ⊓ centralizer ({tRep c} : Set (Equiv.Perm (Fin 820))) :=
         fun h => hwA (mem_inf.mp h).1

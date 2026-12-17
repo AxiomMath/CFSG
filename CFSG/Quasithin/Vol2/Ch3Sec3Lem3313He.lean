@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313Pre
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem comm_mem_pCoreOf_of_he (hF : FactAutHeSylow) {K X : Subgroup G}
     {y : G} (hy : y ∈ K) : d * y * d⁻¹ * y⁻¹ ∈ pCoreOf 2 K := by
   set φ := Vol2.Ch10.SecB.conjLBar K X hEN with hφ
   set S : Subgroup (MulAut (↥K ⧸ CFSG.pCore 2 ↥K)) := (T.subgroupOf (K ⊔ X)).map φ with hS
-  have hSyl : IsSylowTwoOf S φ.range := Vol2.Ch10.SecB.isSylowTwoOf_map_range hTE φ
+  have hSyl : IsSylowTwoOf S φ.range := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hTE φ
   have hInn : (MulAut.conj : (↥K ⧸ CFSG.pCore 2 ↥K) →* MulAut (↥K ⧸ CFSG.pCore 2 ↥K)).range ≤
       φ.range := by
     rintro _ ⟨q, rfl⟩

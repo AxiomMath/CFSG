@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Statements.SigmaNormalizerTauStatements
 import CFSG.FeitThompson.Local.FiveTypeLocalClassification
 import CFSG.FeitThompson.Local.SigmaCoreNormalHallDerived
 import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements
 
 public section
 
@@ -16,9 +17,6 @@ namespace CFSG.FeitThompson
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem prep09_hallCoreIn_eq (M : Subgroup G) :
-    CFSG.FeitThompson.Prep09.hallCoreIn M = CFSG.FeitThompson.hallCoreIn M := (rfl)
 
 theorem isFBGAmbient_of_isMinimalSimpleOddOrder [Finite G]
     (hG : CFSG.FeitThompson.Prep09.IsMinimalSimpleOddOrder G) : CFSG.FeitThompson.IsFBGAmbient G :=
@@ -66,7 +64,7 @@ theorem FTS_type_I_core_kappa_identity
   obtain ⟨K, V, hKM, -, hKhall, hVM, hsemiM, hsemiVK, -, -⟩ := h₁ G hamb M hM
   have hsetup : IsLocalKappaSetup M K V :=
     ⟨hM, hKM, hKhall, hVM, hsemiVK.right_le_normalizer, hsemiM, hsemiVK⟩
-  have hcls := (Proofs.FBG_five_type_local_classification.{u}
+  have hcls := (FBG_five_type_local_classification_aux.{u}
     h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ G hamb).2 M K V hsetup
   have hKbot : K = ⊥ := hcls.1.1 hMI
   have hκ : kappaPrimes M = ∅ := by

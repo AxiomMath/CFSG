@@ -250,7 +250,7 @@ theorem frobRootMap_langDatumF4
       (by simpa [hn] using hconj) γ
     change rootChar a (w • γ) = rootChar a γ ^
       (langDatumF4 (K := K) (L := L) Fr hFr w hg0C hg0).q
-    rw [hchar, CFSG.StandardType.F4ExplicitPos.LangPosition.rootChar_pow_no117]
+    rw [hchar, LieType.Chevalley.rootChar_pow]
     rfl
 
 theorem iterateFrobenius_card_F4 [CharP L 2] (f : ℕ) (hf : 1 ≤ f) :

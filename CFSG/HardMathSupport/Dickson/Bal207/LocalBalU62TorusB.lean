@@ -174,7 +174,7 @@ theorem u62lb_torus_tau_scalar (h : UnitaryFieldData 2 1 K) {ω : Kˣ} (hω : ω
   have h2 := u62lb_two_eq_zero h
   have h4 : (4 : K) = 0 := by linear_combination 2 * h2
   have hω3 : (ω : K) ^ 3 = 1 := by
-    simpa using congrArg (fun u : Kˣ => (u : K)) (u62lb_units_pow_three h ω)
+    simpa using congrArg (fun u : Kˣ => (u : K)) (Foote.E27.Uni.unit_cube h ω)
   have hω1 : (ω : K) ≠ 1 := fun e => hω (Units.ext e)
   have a1 := u62lb_torus_add_inv h2 hω3 hω1
   have hφ3 : φ (ω : K) ^ 3 = 1 := by rw [← map_pow, hω3, map_one]
@@ -190,10 +190,6 @@ theorem u62lb_torus_tau_scalar (h : UnitaryFieldData 2 1 K) {ω : Kˣ} (hω : ω
     linear_combination e + a2 + h4
   rw [s1, s2, one_mul] at htr
   exact htr.symm
-
-theorem u62lb_torus_pow_three_of_ne (h : UnitaryFieldData 2 1 K) {x : K} (hx : x ≠ 0) :
-    x ^ 3 = 1 := by
-  simpa using congrArg (fun u : Kˣ => (u : K)) (u62lb_units_pow_three h (Units.mk0 x hx))
 
 theorem u62lb_torus_rigid {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
     (g : MulAut (primeFormP h (idGram K 6))) (hg : Nat.Coprime 3 (orderOf g))
@@ -245,7 +241,7 @@ theorem u62lb_torus_rigid {K : Type} [Field K] (h : UnitaryFieldData 2 1 K)
         rw [← diagonal_one]
         congr 1
         funext x
-        exact u62lb_torus_pow_three_of_ne h (hdiag_ne x)
+        exact LocalAnalysis.GLTheoremA.HDescUniRes.u6cPow3 h (hdiag_ne x)
   have hA3 : A ^ 3 = 1 := Subtype.ext hA3'
   have hg3 : g ^ 3 = 1 := by rw [hgA, ← map_pow, hA3, map_one]
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hg.symm (orderOf_dvd_of_pow_eq_one hg3))

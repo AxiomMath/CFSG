@@ -35,7 +35,7 @@ private theorem nbr_wZero : ∀ t₁ : V6, bil t₁ wZero = 0 → qm t₁ = 1 �
     ∃ x : V6, bil x wZero = 0 ∧ qm x = 1 ∧ bil t₁ x = 1 ∧ bil x t₂ = 1 := by
   decide +kernel
 
-private theorem add_add_self_V6 (x y : V6) : x + (x + y) = y := by
+public theorem add_add_self_V6 (x y : V6) : x + (x + y) = y := by
   funext i
   simp only [Pi.add_apply]
   rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add]

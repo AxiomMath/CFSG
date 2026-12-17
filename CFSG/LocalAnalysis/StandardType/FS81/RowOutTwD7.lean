@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthModels
 public import CFSG.LocalAnalysis.StandardType.FS81.RowCent
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,12 +16,6 @@ private def wtSupp {k : ℕ} (v : Coords k) : Finset (Fin k) :=
   Finset.univ.filter fun i => v i ≠ 0
 
 private lemma wt_eq_wtSupp_card {k : ℕ} (v : Coords k) : wt v = (wtSupp v).card := rfl
-
-private lemma zmod3_one_ne_zero : (1 : ZMod 3) ≠ 0 := by decide
-
-private lemma zmod3_eq_one_or_neg_one : ∀ x : ZMod 3, x ≠ 0 → x = 1 ∨ x = -1 := by decide
-
-private lemma zmod3_mul_self : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
 
 private lemma wtSupp_single_one {i : Fin 8} :
     wtSupp (Pi.single i (1 : ZMod 3) : Coords 8) = {i} := by
@@ -234,7 +230,7 @@ theorem mem_evenFix0_of_mulVec_mapsTo_twD7 (M : Matrix (Fin 8) (Fin 8) (ZMod 3))
       · by_cases hab' : a = b
         · exact hab'
         · exfalso
-          have hsq : s b * s b = 1 := zmod3_mul_self (s b) (hs_ne b)
+          have hsq : s b * s b = 1 := zmod3_sq_eq_one (s b) (hs_ne b)
           have hMv : M.mulVec (Pi.single a 1 - (s a * s b) • Pi.single b 1) = 0 := by
             rw [Matrix.mulVec_sub, Matrix.mulVec_smul, hs_eq a, hs_eq b, hab, smul_smul,
               show s a * s b * s b = s a by rw [mul_assoc, hsq, mul_one]]
@@ -253,7 +249,7 @@ theorem mem_evenFix0_of_mulVec_mapsTo_twD7 (M : Matrix (Fin 8) (Fin 8) (ZMod 3))
   have hσ0 : σ 0 = 0 := by
     change i 0 = 0
     exact hi0
-  have hsign : IsSign s := fun j => zmod3_eq_one_or_neg_one (s j) (hs_ne j)
+  have hsign : IsSign s := fun j => LargeExtraspecial.AS35W.nonzero_three (s j) (hs_ne j)
   have hM : M = spMat σ s := by
     apply Matrix.ext_of_mulVec_single
     intro j
@@ -298,18 +294,6 @@ theorem mem_evenFix0_of_mulVec_mapsTo_twD7 (M : Matrix (Fin 8) (Fin 8) (ZMod 3))
     exact h.symm
   rw [evenFix0, spSet]
   exact ⟨σ, s, hsign, ⟨hσ0, hs0, hs_prod7⟩, hM⟩
-
-private theorem vec_nsmul_aux {G : Type} [Group G] {k : ℕ} (B : Basis3 G k) (m : ℕ)
-    (e : Coords k) : B.vec (m • e) = B.vec e ^ m := by
-  induction m with
-  | zero => rw [zero_nsmul, pow_zero, B.vec_zero]
-  | succ m ih => rw [succ_nsmul, B.vec_add, ih, pow_succ]
-
-private theorem vec_smul_single_aux {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
-    (c : ZMod 3) (i : Fin k) : B.vec (c • Pi.single i 1) = B.b i ^ c.val := by
-  rw [show c • (Pi.single i 1 : Coords k) = c.val • Pi.single i 1 by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val],
-    vec_nsmul_aux, B.vec_single]
 
 private theorem zpowers_conj_aux {G : Type} [Group G] {g x y : G}
     (h : Subgroup.zpowers x = Subgroup.zpowers y) :
@@ -377,7 +361,7 @@ theorem realized_centralizer_subset_evenFix0_of_recOutTwD7 {G : Type} [Group G] 
     have hsplit : B.vec f = B.vec (f 0 • Pi.single 0 1) * B.vec e' := by
       rw [← B.vec_add, hsum]
     have hpow : b₀ ^ (f 0).val = B.vec f * (B.vec e')⁻¹ := by
-      rw [← hb0, ← vec_smul_single_aux B (f 0) 0, hsplit]; group
+      rw [← hb0, ← Basis3.vec_smul_single B (f 0) 0, hsplit]; group
     have hpowK : b₀ ^ (f 0).val ∈ K := by
       rw [hpow]; exact K.mul_mem hfK (K.inv_mem he'K)
     have hpowE : b₀ ^ (f 0).val ∈ B.span :=
@@ -428,22 +412,6 @@ theorem Basis3.card_realized_eq_of_span_eq {G : Type} [Group G] [Finite G] {k : 
       = Nat.card ↥(ggInduced H B.span) := card_realized_eq_card_ggInduced B H
     _ = Nat.card ↥(ggInduced H B'.span) := by rw [h]
     _ = Nat.card ↥(B'.realized H) := (card_realized_eq_card_ggInduced B' H).symm
-
-theorem disjoint_zpowers_of_center {G : Type} [Group G] {b₀ : G} {K : Subgroup G}
-    (hKC : K ≤ Subgroup.centralizer ({b₀} : Set G)) (hcenter : Subgroup.center K = ⊥) :
-    Disjoint (Subgroup.zpowers b₀) K := by
-  rw [Subgroup.disjoint_def]
-  intro x hx hxK
-  have hxcenter : (⟨x, hxK⟩ : K) ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hcomm : Commute b₀ (y : G) :=
-      (Subgroup.mem_centralizer_singleton_iff.mp (hKC y.2)).symm
-    exact (hcomm.zpow_left m).eq.symm
-  rw [hcenter] at hxcenter
-  simpa using hxcenter
 
 theorem centralizer_eq_sup_of_recOutTwD7 {G : Type} [Group G] [Finite G] {b₀ : G}
     {K E : Subgroup G} (hstd : StdAssumptions b₀ K E Row.twD7) {B : Basis3 G (Row.twD7.n + 1)}

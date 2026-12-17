@@ -32,16 +32,6 @@ theorem aParam_le_autSub {W : Type} [CommGroup W] [Finite W]
     exact Nat.zero_le _
 
 omit [Finite G] in
-private theorem conjClosure_eq_iSup_translates (H S : Subgroup G) :
-    conjClosure H S = ⨆ l : ↥H, S.map (MulAut.conj (l : G)).toMonoidHom := by
-  refine le_antisymm ?_ ?_
-  · refine iSup₂_le fun K hK => ?_
-    obtain ⟨l, hl, rfl⟩ := hK
-    exact le_iSup_of_le ⟨l, hl⟩ le_rfl
-  · refine iSup_le fun l => ?_
-    exact le_iSup₂_of_le _ ⟨(l : G), l.2, rfl⟩ le_rfl
-
-omit [Finite G] in
 private theorem actTriv_of_fix_imgTil {W₁ W₂ : Subgroup G} (_hW₁ : IsElemAbelian 2 W₁)
     (hW₂ : IsElemAbelian 2 W₂) (h12 : W₁ ≤ W₂) {x : G} (hx : x ∈ stabTil (⊥ : Subgroup G) W₂)
     (hfix : ∀ u ∈ imgTil (⊥ : Subgroup G) W₂ hW₂ W₁,
@@ -140,7 +130,7 @@ private theorem le_centralizer_W23_1_of_isPGroup {D : Data G} {Ch : Choice2011 G
     (hpR.trans (CFSG.Quasithin.E1.pCoreOf_two_le_of_isSylowIn hTsyl)).trans
       (uc22main1_T_le_centralizer D)
   rw [show W23_1 c = ⨆ l : ↥c.L0, D.Z.map (MulAut.conj (l : G)).toMonoidHom from
-    conjClosure_eq_iSup_translates c.L0 D.Z]
+    uc22br4_conjClosure_eq c.L0 D.Z]
   refine CFSG.subgroup_le_centralizer_iSup_of_le_centralizer _ fun l => ?_
   intro r hr
   rw [Subgroup.mem_centralizer_iff]

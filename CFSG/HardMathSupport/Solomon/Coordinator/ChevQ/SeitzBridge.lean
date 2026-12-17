@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen
 import CFSG.LieType.SeitzGeneration.UnitaryHyperDiag
 import CFSG.Adapters.TauCetiLieModels
 public import CFSG.LieType.SeitzGeneration.HyperLeaf
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -141,32 +143,6 @@ section Simple
 
 variable {S : Type} [Group S]
 
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
-    Subgroup.center S = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem isQuasisimple_of_simple (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple S := by
-  have hZ := center_eq_bot_of_simple hs hnab
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have h1 : ⁅a, b⁆ ∈ commutator S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot] at h1
-      exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-    · exact h
-  · have e : S ≃* (S ⧸ Subgroup.center S) :=
-      (QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-    have := hs
-    exact MulEquiv.isSimpleGroup e.symm
-
 end Simple
 
 section HolData
@@ -183,12 +159,12 @@ noncomputable def holEEquiv (S : Type) [Group S] (E : Subgroup (MulAut S)) :
 
 theorem holK_isQuasisimple (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
     CFSG.Open.IsQuasisimple ↥(holK S E) :=
-  CFSG.Open.IsQuasisimple.of_mulEquiv (holKEquiv S E).symm (isQuasisimple_of_simple hs hnab)
+  CFSG.Open.IsQuasisimple.of_mulEquiv (holKEquiv S E).symm (LocalAnalysis.GLTheoremA.K144I.openQuasisimple_of_simple hs hnab)
 
 theorem holK_center_eq_bot (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
     Subgroup.center ↥(holK S E) = ⊥ := by
   have h := Subgroup.map_center_eq (holKEquiv S E)
-  rw [center_eq_bot_of_simple hs hnab, Subgroup.map_bot] at h
+  rw [center_eq_bot_of_simple' hs hnab, Subgroup.map_bot] at h
   exact h.symm
 
 theorem holK_quot_equiv (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a)
@@ -344,20 +320,6 @@ section Residual
 
 variable {S : Type} [Group S]
 
-theorem conj_injective_of_simple' (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  have hZ := center_eq_bot_of_simple hs hnab
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxz : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut S => φ g) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    exact (mul_inv_eq_iff_eq_mul.1 h).symm
-  rwa [hZ] at hxz
-
 theorem no_cube_in_inner_u38 [Finite S] (hs : IsSimpleGroup S)
     (hnab : ∃ a b : S, a * b ≠ b * a) (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.PrimePower)
     (hq : IsTwoPow q 3) (hd : d.1 = .twistedA 2 q) (e : S ≃* (TauCeti.CFSGIndex.lie d).Group)
@@ -381,7 +343,7 @@ theorem no_cube_in_inner_u38 [Finite S] (hs : IsSimpleGroup S)
   have hrank := pRank_three_projSU_three_le hU (by norm_num : 3 ∣ 2 ^ 3 + 1)
   have hS3 : CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 2 :=
     (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) eS).trans_le hrank
-  have hinj := conj_injective_of_simple' hs hnab
+  have hinj := conj_injective_of_isSimpleGroup hs hnab
   have hE0 : IsElemAbelian 3 (E.comap (MulAut.conj : S →* MulAut S)) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
     · apply Subtype.ext
@@ -404,24 +366,6 @@ theorem no_cube_in_inner_u38 [Finite S] (hs : IsSimpleGroup S)
 end Residual
 
 section Good
-
-theorem exists_noncomm_quot {K : Type} [Group K] (hq : CFSG.Open.IsQuasisimple K) :
-    ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := by
-  by_contra hall
-  push Not at hall
-  have h1 : commutator K ≤ Subgroup.center K := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [← QuotientGroup.eq_one_iff]
-    have := map_commutatorElement (QuotientGroup.mk' (Subgroup.center K)) g₁ g₂
-    change (QuotientGroup.mk ⁅g₁, g₂⁆ : K ⧸ Subgroup.center K) = _ at this
-    rw [this]
-    exact commutatorElement_eq_one_iff_mul_comm.2 (hall _ _)
-  have hctop : Subgroup.center K = ⊤ := top_le_iff.1 (hq.1 ▸ h1)
-  have := hq.2.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : K ⧸ Subgroup.center K)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff g).2 (hctop ▸ Subgroup.mem_top g))
 
 variable {S : Type} [Group S] [Finite S]
 

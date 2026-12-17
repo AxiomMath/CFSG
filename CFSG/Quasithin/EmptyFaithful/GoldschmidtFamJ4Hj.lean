@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Def
 public import CFSG.Quasithin.EmptyFaithful.T1515M11
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Perf
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -14,12 +17,6 @@ namespace CFSG.Quasithin.J4Fam
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Quasithin.J4Loc CFSG.Quasithin.A312M24
 open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
-
-theorem isPGroup_of_isE2 {n : ℕ} {V : Type} [Group V] (h : IsE2 n V) : IsPGroup 2 V := by
-  obtain ⟨e⟩ := h
-  refine IsPGroup.of_card (n := n) ?_
-  rw [Nat.card_congr e.toEquiv]
-  simp
 
 theorem isPGroup_of_isExtraspecial2 {m : ℕ} {V : Type} [Group V] (h : IsExtraspecial2 m V) :
     IsPGroup 2 V :=
@@ -37,12 +34,12 @@ theorem exists_modO2_equiv_of_ext {B C : Type} [Group B] [Finite B] [Group C] (g
   have hψ : Function.Surjective ψ :=
     (QuotientGroup.mk'_surjective V).comp (MonoidHom.rangeRestrict_surjective g)
   have hker : IsPGroup 2 ψ.ker := by
-    refine isPGroup_ker_comp g.rangeRestrict (QuotientGroup.mk' V) ?_ ?_
+    refine cSide_isPGroup_ker_comp g.rangeRestrict (QuotientGroup.mk' V) ?_ ?_
     · rw [MonoidHom.ker_rangeRestrict]
       exact hg
     · rw [QuotientGroup.ker_mk']
       exact hV _ hPV
-  exact ⟨_, inferInstance, hPY, nonempty_modO2_equiv ψ hψ hker (hY _ hPY)⟩
+  exact ⟨_, inferInstance, hPY, RankThree.PartTwo.Sec15.Proof15Res7.nonempty_quot_pCore_two_equiv ψ hψ hker (hY _ hPY)⟩
 
 theorem pCore_eq_bot_of_isPSL42 {S : Type} [Group S] [Finite S] (h : IsPSL 4 2 1 S) :
     CFSG.pCore 2 S = ⊥ := by
@@ -50,7 +47,7 @@ theorem pCore_eq_bot_of_isPSL42 {S : Type} [Group S] [Finite S] (h : IsPSL 4 2 1
   have hc : Nat.card S = 20160 := by
     rw [CFSG.Quasithin.card_of_isPSL_two1522 4 h]
     decide
-  refine pCore_eq_bot_of_simple (nonabelian_of_card_not_prime (S := S) ?_)
+  refine pCore_eq_bot_of_simple (exists_noncomm_of_simple_not_prime (S := S) ?_)
   rw [hc]
   norm_num
 
@@ -68,30 +65,22 @@ theorem J4Shape_of_c14 {B C : Type} [Group B] [Finite B] [Group C] (g : B →* C
       IsExt ↥g.range (fun V _ => IsE2 6 V) (fun Y _ => IsHat Y (alternatingGroup (Fin 6)))) :
     J4Shape B := by
   rcases h with h | h | h | h
-  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => isPGroup_of_isE2)
+  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => C48Spor.isPGroup_of_isE2)
       (fun S _ _ hS => pCore_eq_bot_of_isPSL42 hS) h
     exact J4Shape.of_psl42 e hS
-  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => isPGroup_of_isE2)
+  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => C48Spor.isPGroup_of_isE2)
       (fun S _ _ hS => pCore_eq_bot_of_isPSL32 hS) h
     exact J4Shape.of_psl32 e hS
   · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg
       (fun _ _ => isPGroup_of_isExtraspecial2)
       (fun S _ _ hS => pCore_eq_bot_of_isPSL32 hS) h
     exact J4Shape.of_psl32 e hS
-  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => isPGroup_of_isE2)
+  · obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hg (fun _ _ => C48Spor.isPGroup_of_isE2)
       (fun S _ _ hS => pCore_eq_bot_of_isHat hS.1 hS.2.1) h
     exact J4Shape.of_hat6 e hS
 
 section Case
 
-
-theorem isQuasisimple_G24 : CFSG.IsQuasisimple G24 := by
-  have hs : IsSimpleGroup G24 := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
-  have hna : ∃ a b : G24, a * b ≠ b * a := by
-    refine nonabelian_of_card_not_prime (S := G24) ?_
-    rw [show Nat.card G24 = 244823040 from CFSG.Sporadic.Mathieu.card_M24]
-    norm_num
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna).1
 
 theorem J4Shape_Hj : J4Shape ↥Hj := by
   have hM := j4Facts.mat

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57J
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57I
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,17 +18,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers_sq {v x : G} (hv2 : v * v = 1) (hx : x ∈ zpowers v) :
-    x = 1 ∨ x = v := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
-  have hvo : v ^ (2 : ℤ) = 1 := by rw [zpow_two, hv2]
-  rcases Int.even_or_odd' k with ⟨j, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hvo, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hvo, one_zpow, one_mul, zpow_one]
 
 namespace Sec5
 
@@ -87,9 +81,9 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
   have hKcent : ∀ k ∈ K, ∀ p ∈ Q ⊔ zpowers v, p * k = k * p := fun k hk p hp =>
     mem_centralizer_iff.mp (mem_inf.mp hk).2 p hp
   have hKv : ∀ k ∈ K, k * v = v * k := fun k hk =>
-    (hKcent k hk v (mem_sup_right (mem_zpowers v))).symm
+    (hKcent k hk v (Subgroup.mem_sup_right (mem_zpowers v))).symm
   have hKQ : ∀ k ∈ K, ∀ q ∈ Q, q * k = k * q := fun k hk q hq =>
-    hKcent k hk q (mem_sup_left hq)
+    hKcent k hk q (Subgroup.mem_sup_left hq)
   obtain ⟨hL₁, hL₁F, hQsC, hQsSyl⟩ := h.footeF_conjugate_data hQ4 hQsq hv hv1
   set L₁ := footeF L₀ v with hL₁def
   have hCvN : centralizer ({v} : Set G) ≤ normalizer (L₁ : Set G) :=
@@ -110,31 +104,31 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
     have hqQ := (mem_inf.mp hqm).1
     have hcq : ∀ c ∈ conjugate Q s, ∀ d ∈ zpowers q, c * d = d * c := by
       intro c hc d hd
-      rcases eq_one_or_eq_of_mem_zpowers_sq (hQsq q hqQ) hd with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hQsq q hqQ) hd with rfl | rfl
       · rw [mul_one, one_mul]
       · exact (hcomm d hqQ c hc).symm
     have hdisj : conjugate Q s ⊓ zpowers q = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers_sq (hQsq q hqQ) (mem_inf.mp hx).2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self (hQsq q hqQ) (mem_inf.mp hx).2 with rfl | rfl
       · exact one_mem _
       · have h1 : x ∈ Q ⊓ conjugate Q s := mem_inf.mpr ⟨hqQ, (mem_inf.mp hx).1⟩
         rwa [hbot] at h1
     have hq2 : orderOf q = 2 := orderOf_eq_prime (by rw [sq]; exact hQsq q hqQ) hq1'
     have hF8 : Nat.card ↥(conjugate Q s ⊔ zpowers q) = 8 := by
       rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer (conjugate Q s)
-        (zpowers q) (le_normalizer_of_commute hcq) (disjoint_iff.mpr hdisj),
-        card_conjugate_eq_card, hQ4, Nat.card_zpowers, hq2]
+        (zpowers q) (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcq) (disjoint_iff.mpr hdisj),
+        GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4, Nat.card_zpowers, hq2]
     have hFS : conjugate Q s ⊔ zpowers q ≤ S :=
       sup_le (h.conjugate_Q_le hsN) (zpowers_le.mpr (h.QS hqQ))
     have h1 := card_le_twoPart (h.isPGroup_S.to_le hFS)
       (sup_le hQsC (zpowers_le.mpr (mem_inf.mp hqm).2))
-    rw [hF8, twoPart, ← hQsSyl.card_eq, card_conjugate_eq_card, hQ4] at h1
+    rw [hF8, twoPart, ← hQsSyl.card_eq, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4] at h1
     omega
   have hQt : IsKleinFour (actImage L₁ ε₁ Q) := by
     have h1 := card_eq_card_inf_mul_card_actImage ε₁ hQN
     rw [hQC, card_bot, one_mul, hQ4] at h1
-    refine isKleinFour_of_card_four_sq h1.symm fun α hα => ?_
+    refine SolMax.isKleinFour_of_card_four h1.symm fun α hα => ?_
     obtain ⟨q, hq, rfl⟩ := (mem_actImage ε₁ hQN).mp hα
     rw [← actG_mul ε₁ (hQN hq) (hQN hq), hQsq q hq, actG_one]
   have hW₁C : ∀ w ∈ W₁, w ∈ coreActionKernel L₁ → w = 1 := by
@@ -157,23 +151,23 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
       · exact one_mem _
     have hcv : ∀ c ∈ W₁, ∀ d ∈ zpowers v, c * d = d * c := by
       intro c hc d hd
-      rcases eq_one_or_eq_of_mem_zpowers_sq hv2 hd with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 hd with rfl | rfl
       · rw [mul_one, one_mul]
       · exact hKv c (hW₁K hc)
     have hdisj : W₁ ⊓ zpowers v = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
-      rcases eq_one_or_eq_of_mem_zpowers_sq hv2 (mem_inf.mp hx).2 with rfl | rfl
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 (mem_inf.mp hx).2 with rfl | rfl
       · exact one_mem _
       · exact absurd (mem_inf.mp (hW₁K (mem_inf.mp hx).1)).1 hvL
     have hvo : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hv2) hv1
     have hF8 : Nat.card ↥(W₁ ⊔ zpowers v) = 8 := by
       rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer W₁ (zpowers v)
-        (le_normalizer_of_commute hcv) (disjoint_iff.mpr hdisj), hW₁4, Nat.card_zpowers, hvo]
+        (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcv) (disjoint_iff.mpr hdisj), hW₁4, Nat.card_zpowers, hvo]
     have hFsq : ∀ x ∈ W₁ ⊔ zpowers v, x ^ 2 = 1 := by
       intro x hx
-      obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup_commute hcv hx
-      rcases eq_one_or_eq_of_mem_zpowers_sq hv2 hd with rfl | rfl
+      obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_comm hcv hx
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 hd with rfl | rfl
       · rw [mul_one, sq]
         exact hW₁sq c hc
       · rw [sq, show c * d * (c * d) = c * (d * c) * d by group, ← hcv c hc d hd,
@@ -221,14 +215,14 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
     obtain ⟨w, hw, hwx⟩ := hconjW x hx
     apply hinj
     rw [map_mul, hwx, ← actG_mul ε₁ (hW₁N hw) (hW₁N hw), hW₁sq w hw, actG_one, map_one]
-  have hW₀K : IsKleinFour W₀ := isKleinFour_of_card_four_sq hW₀4 hW₀sq
+  have hW₀K : IsKleinFour W₀ := SolMax.isKleinFour_of_card_four hW₀4 hW₀sq
   set γ := actG L₁ ε₁ y₁ with hγ
   have hy₁N1 := hKN hy₁K
   have hγW : ∀ x ∈ W₀, γ x ∈ W₀ := by
     intro x hx
     obtain ⟨w, hw, hwx⟩ := hconjW x hx
     show MulAut.conj (γ x) ∈ Wt
-    rw [← mulAut_mul_conj_mul_inv, hwx, hγ, ← actG_inv ε₁ hy₁N1, ← actG_mul ε₁ hy₁N1 (hW₁N hw),
+    rw [← Fischer.mul_conj_mul_inv, hwx, hγ, ← actG_inv ε₁ hy₁N1, ← actG_mul ε₁ hy₁N1 (hW₁N hw),
       ← actG_mul ε₁ (mul_mem hy₁N1 (hW₁N hw)) (inv_mem hy₁N1)]
     exact actG_mem_actImage ε₁ hW₁N (hy₁N w hw)
   have hγfix : ∀ x ∈ W₀, γ x = x → x = 1 := by
@@ -236,7 +230,7 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
     obtain ⟨w, hw, hwx⟩ := hconjW x hx
     have h1 : actG L₁ ε₁ (y₁ * w * y₁⁻¹) = actG L₁ ε₁ w := by
       rw [actG_mul ε₁ (mul_mem hy₁N1 (hW₁N hw)) (inv_mem hy₁N1), actG_mul ε₁ hy₁N1 (hW₁N hw),
-        actG_inv ε₁ hy₁N1, ← hγ, ← hwx, mulAut_mul_conj_mul_inv, hγx]
+        actG_inv ε₁ hy₁N1, ← hγ, ← hwx, Fischer.mul_conj_mul_inv, hγx]
     have h2 : actG L₁ ε₁ (y₁ * w * y₁⁻¹ * w⁻¹) = 1 := by
       rw [actG_mul ε₁ (mul_mem (mul_mem hy₁N1 (hW₁N hw)) (inv_mem hy₁N1)) (inv_mem (hW₁N hw)),
         h1, actG_inv ε₁ (hW₁N hw), mul_inv_cancel]
@@ -254,7 +248,7 @@ theorem lin_of_mem_conjugate_Q (hFC : Foote5FieldCentralizer) (h𝕊 : FooteSimp
     · rw [hγ, ← actG_mul ε₁ (hQN hq) hy₁N1, ← actG_mul ε₁ hy₁N1 (hQN hq), hKQ y₁ hy₁K q hq]
     · obtain ⟨w, hw, hwx⟩ := hconjW x hx
       apply hinj
-      rw [← mulAut_mul_conj_mul_inv, hwx, ← actG_inv ε₁ (hQN hq),
+      rw [← Fischer.mul_conj_mul_inv, hwx, ← actG_inv ε₁ (hQN hq),
         ← actG_mul ε₁ (hQN hq) (hW₁N hw), ← actG_mul ε₁ (mul_mem (hQN hq) (hW₁N hw))
           (inv_mem (hQN hq)), hKQ w (hW₁K hw) q hq, mul_inv_cancel_right]
   exact (hFC 𝕊 h𝕊).2 W₀ hW₀K γ hγW hγfix _ hE hQt

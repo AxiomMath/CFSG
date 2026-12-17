@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E27
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LU45
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSU4Two
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LH1Five
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 

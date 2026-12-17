@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

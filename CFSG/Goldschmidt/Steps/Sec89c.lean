@@ -6,6 +6,9 @@ import CFSG.Goldschmidt.Steps.Sec89a
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,7 +43,7 @@ theorem sq_eq_one_of_sup_eq (hset : GoldSetting G S A) (h4 : Nat.card A = 4) {t 
     {z : G} (hz : z ∈ (S : Subgroup G) ⊓ Subgroup.centralizer ({t} : Set G)) (hz2 : z ^ 2 ∈ A) :
     z ^ 2 = 1 := by
   have hle : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-    mem_normalizer_of_forall_comm fun b hb => (comm_of_mem hset h4 (hB hb).1 ha).symm
+    mem_normalizer_of_commute_all fun b hb => (comm_of_mem hset h4 (hB hb).1 ha).symm
   have hz' : z ∈ (A : Set G) * (B : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right A B hle, hsup]
     exact hz
@@ -117,7 +120,7 @@ theorem exists_mem_normalizer_pow (hset : GoldSetting G S A) (h4 : Nat.card A = 
   obtain ⟨x₀, hx₀S, -, hx₀a⟩ := Sec8.exists_mem_normalizer_sylow hset h4 ha ha1
   have hx₀A := Sec8.normalizer_le_normalizer hset hx₀S
   have hx₀C : x₀ ∉ Subgroup.centralizer (A : Set G) := fun h => hx₀a (by
-    have := Sec8.conj_eq_of_mem_centralizer (Subgroup.inv_mem _ h) ha
+    have := pg1_cen_le (Subgroup.inv_mem _ h) ha
     simpa using this)
   obtain ⟨b, m, hm3, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos x₀).ne' 3
     (by norm_num)
@@ -153,15 +156,15 @@ theorem false_of_mul_conj_mem (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
   obtain ⟨u, hu⟩ : ∃ u, x⁻¹ * t * x = u := ⟨_, rfl⟩
   obtain ⟨v, hv⟩ : ∃ v, x⁻¹ * u * x = v := ⟨_, rfl⟩
   rw [hu, hv] at hm
-  have huS : u ∈ (S : Subgroup G) := hu ▸ conj_mem_of_mem_normalizer hxS ht
-  have hvS : v ∈ (S : Subgroup G) := hv ▸ conj_mem_of_mem_normalizer hxS huS
+  have huS : u ∈ (S : Subgroup G) := hu ▸ Quasithin.Asc94.conj_mem_of_normalizer hxS ht
+  have hvS : v ∈ (S : Subgroup G) := hv ▸ Quasithin.Asc94.conj_mem_of_normalizer hxS huS
   have hu2 : u ^ 2 = 1 := hu ▸ conj_sq_eq_one ht2
   have hv2 : v ^ 2 = 1 := hv ▸ conj_sq_eq_one hu2
   have ht1 : t * t = 1 := by rw [← pow_two]; exact ht2
   have hu1 : u * u = 1 := by rw [← pow_two]; exact hu2
   have hv1 : v * v = 1 := by rw [← pow_two]; exact hv2
   have huA : u ∉ A := fun h => htA (by
-    have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hxA) h
+    have := Quasithin.Asc94.conj_mem_of_normalizer (Subgroup.inv_mem _ hxA) h
     rw [← hu] at this
     simpa [mul_assoc] using this)
   have hav : t * u * v * v = v * (t * u * v) := comm_of_mem hset h4 hvS hm
@@ -177,7 +180,7 @@ theorem false_of_mul_conj_mem (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
       _ = u * t := by
         rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hu1, inv_eq_of_mul_eq_one_right ht1]
   have htuA : t * u ∉ A := fun h => htA (by
-    have hc' : x⁻¹ * (t * u) * x ∈ A := conj_mem_of_mem_normalizer hxA h
+    have hc' : x⁻¹ * (t * u) * x ∈ A := Quasithin.Asc94.conj_mem_of_normalizer hxA h
     have e1 : x⁻¹ * (t * u) * x = u * v := by
       calc x⁻¹ * (t * u) * x = (x⁻¹ * t * x) * (x⁻¹ * u * x) := by group
         _ = u * v := by rw [hu, hv]

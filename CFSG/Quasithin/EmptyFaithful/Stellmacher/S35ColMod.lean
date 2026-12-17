@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C1b4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -189,15 +190,6 @@ theorem inf_comm_le_of_orth {F V C Z : Subgroup G}
   rw [hlC c hcC, h0c] at this
   exact one_ne_zero this
 
-omit [Finite G] in
-theorem le_normalizer_comm {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hh)]
-
 theorem sup_comm_eq_of_orth {F V C : Subgroup G}
     (_hq : Nonempty (OTwoQuot F ≃* Equiv.Perm (Fin 5))) (hCV : C ≤ V)
     (ho : IsOrthSec F C V) : ⁅V, oTwoRes F⁆ ⊔ C = V := by
@@ -207,7 +199,7 @@ theorem sup_comm_eq_of_orth {F V C : Subgroup G}
   have hLF : oTwoRes F ≤ F := oTwoRes_le F
   have hn : F ≤ Subgroup.normalizer ((⁅V, oTwoRes F⁆ ⊔ C : Subgroup G) : Set G) := by
     intro g hg
-    have h1 := le_normalizer_comm (X := F) hFV (le_normalizer_oTwoRes F) hg
+    have h1 := le_normalizer_commutator_of (H := F) hFV (le_normalizer_oTwoRes F) hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [Subgroup.map_sup, h1, Subgroup.mem_normalizer_iff_map_conj_eq.mp (hFC hg)]
   have hVU : ⁅V, oTwoRes F⁆ ≤ V := by

@@ -30,7 +30,7 @@ theorem v2g_ffBridge {W : Type} [CommGroup W] [Finite W] {M : Subgroup (MulAut W
   have hA2 := isA2_autSec hIsA2 hAV hAC hf
   have hrk : rk ↥(autSec A VT (VT ⊓ fixV L)) = rk ↥A := B5.rk_autSec_eq hAV hAC hf
   have hexpS : ∀ s : Sec VT (VT ⊓ fixV L), s ^ 2 = 1 :=
-    CFSG.QuasithinUnique.Bridge.sec_sq_eq_one hexp _ _
+    CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp _ _
   rw [← rAV_le_one_iff hexpS hA2]
   unfold rAV
   rw [hrk]

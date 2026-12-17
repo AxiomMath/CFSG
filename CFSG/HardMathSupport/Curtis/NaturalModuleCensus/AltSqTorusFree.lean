@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.EvenCentre
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.AGLEmbedding
 open CFSG.AGLEmbedding.ParabPrime (perfectJoin perfectJoin_le perfectJoin_perfect)
-
-theorem not_pow_three_dvd_card_alt_sq {p : ℕ} (hp : p.Prime) :
-    ¬ p ^ 3 ∣ Nat.card (alternatingGroup (Fin p) × alternatingGroup (Fin p)) := by
-  intro h
-  rw [Nat.card_prod] at h
-  have : Nontrivial (Fin p) := Fin.nontrivial_iff_two_le.2 hp.two_le
-  have h2a := two_mul_nat_card_alternatingGroup (α := Fin p)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin p)), Fintype.card_perm,
-    Fintype.card_fin] at h2a
-  set a := Nat.card (alternatingGroup (Fin p)) with ha
-  have h3 : p ^ 3 ∣ p.factorial * p.factorial := by
-    rw [← h2a]
-    exact h.trans ⟨4, by ring⟩
-  have hfac : p.factorial = p * (p - 1).factorial := (Nat.mul_factorial_pred hp.pos.ne').symm
-  rw [hfac] at h3
-  have h3' : p ^ 2 * p ∣ p ^ 2 * ((p - 1).factorial * (p - 1).factorial) := by
-    calc p ^ 2 * p = p ^ 3 := by ring
-      _ ∣ p * (p - 1).factorial * (p * (p - 1).factorial) := h3
-      _ = p ^ 2 * ((p - 1).factorial * (p - 1).factorial) := by ring
-  have h4 : p ∣ (p - 1).factorial * (p - 1).factorial := Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos 2) h3'
-  rcases (Nat.Prime.dvd_mul hp).1 h4 with h5 | h5 <;>
-    · have := (hp.dvd_factorial).1 h5
-      have := hp.pos
-      omega
 
 theorem false_of_pow_three_of_altSq {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime)
     {J : Subgroup Y} (hAlt : PerfectSectionsAltSq p J) {E : Subgroup Y}
@@ -66,7 +43,7 @@ theorem false_of_pow_three_of_altSq {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (
     exact Subtype.ext (Subtype.ext h5)
   have hdvd := Subgroup.card_dvd_of_injective _ hinj
   rw [hE'] at hdvd
-  exact not_pow_three_dvd_card_alt_sq hp hdvd
+  exact not_dvd_card_alt_prod hp hdvd
 
 theorem no_pow_three_of_altSq_hub {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y} {p : ℕ}
     (h : CompParabE L J) (hp : p.Prime) (hpZ : ¬ p ∣ Nat.card (Subgroup.center ↥L))

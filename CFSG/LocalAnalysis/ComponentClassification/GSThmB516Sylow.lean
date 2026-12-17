@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOrbitContainmentTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -35,17 +38,6 @@ theorem eq_of_sq_eq_one_of_isCyclic {G : Type*} [Group G] [Finite G] {C : Subgro
   have := Finset.card_le_card h3
   omega
 
-theorem commute_of_mem_isCyclic {G : Type*} [Group G] {B : Subgroup G} (hB : IsCyclic B)
-    {u v : G} (hu : u ∈ B) (hv : v ∈ B) : u * v = v * u := by
-  obtain ⟨g, hg⟩ := hB.exists_generator
-  obtain ⟨m, hm⟩ := hg ⟨u, hu⟩
-  obtain ⟨n, hn⟩ := hg ⟨v, hv⟩
-  have hu' : u = (g : G) ^ m := by
-    rw [← SubgroupClass.coe_zpow]; exact (congrArg Subtype.val hm).symm
-  have hv' : v = (g : G) ^ n := by
-    rw [← SubgroupClass.coe_zpow]; exact (congrArg Subtype.val hn).symm
-  rw [hu', hv', ← zpow_add, ← zpow_add, add_comm]
-
 theorem card_le_of_isPGroup_of_sylow {G : Type*} [Group G] [Finite G] {C B Y : Subgroup G}
     (hBC : B ≤ C) (hBsyl : ∃ R : Sylow 2 ↥C, (R : Subgroup ↥C) = B.subgroupOf C)
     (hYC : Y ≤ C) (hY : IsPGroup 2 Y) : Nat.card Y ≤ Nat.card B := by
@@ -68,20 +60,6 @@ theorem isPGroup_of_sylow {G : Type*} [Group G] {C B : Subgroup G} (hBC : B ≤ 
   have h1 : IsPGroup 2 (B.subgroupOf C) := hR ▸ R.isPGroup
   exact h1.of_equiv (subgroupOfEquivOfLe hBC)
 
-theorem isPGroup_zpowers_of_sq_eq_one {G : Type*} [Group G] {e : G} (he2 : e ^ 2 = 1) :
-    IsPGroup 2 (zpowers e) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have hd : orderOf (⟨e ^ k, hg⟩ : zpowers e) ∣ 2 ^ 1 := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    have h1 : (e ^ k) ^ 2 ^ 1 = 1 := by
-      rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he2, one_zpow]
-    simpa using h1
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-  exact ⟨m, hm⟩
-
 theorem eq_of_involution_of_isCyclic_sylow {G : Type*} [Group G] [Finite G] {C B : Subgroup G}
     (hBC : B ≤ C) (hBsyl : ∃ R : Sylow 2 ↥C, (R : Subgroup ↥C) = B.subgroupOf C)
     (hBc : IsCyclic B) {b w : G} (hbB : b ∈ B) (hb2 : b ^ 2 = 1) (hb1 : b ≠ 1)
@@ -89,7 +67,7 @@ theorem eq_of_involution_of_isCyclic_sylow {G : Type*} [Group G] [Finite G] {C B
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X : Subgroup G := C ⊓ centralizer ({b} : Set G) with hX
   have hBX : B ≤ X := fun y hy => mem_inf.mpr ⟨hBC hy,
-    mem_centralizer_singleton_iff.mpr (commute_of_mem_isCyclic hBc hy hbB)⟩
+    mem_centralizer_singleton_iff.mpr (cyc_comm hBc hy hbB)⟩
   have hwX : w ∈ X := mem_inf.mpr ⟨hwC, mem_centralizer_singleton_iff.mpr hwb⟩
   obtain ⟨P, hP⟩ := ((isPGroup_of_sylow hBC hBsyl).comap_subtype (K := X)).exists_le_sylow
   replace hP : B.subgroupOf X ≤ P := hP
@@ -104,7 +82,7 @@ theorem eq_of_involution_of_isCyclic_sylow {G : Type*} [Group G] [Finite G] {C B
         inf_of_le_left hBX]
     exact (Subgroup.eq_of_le_of_card_ge hP (by rw [hc2, ← hc1]; exact hcard)).symm.le
   have hw2' : IsPGroup 2 (zpowers (⟨w, hwX⟩ : ↥X)) :=
-    isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by simpa using hw2))
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by simpa using hw2))
   obtain ⟨Q, hQ⟩ := hw2'.exists_le_sylow
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq ↥X P Q
   have hwQ : (⟨w, hwX⟩ : ↥X) ∈ (Q : Subgroup ↥X) := hQ (mem_zpowers _)
@@ -139,13 +117,13 @@ theorem centralizer_le_normalizer_of_isPComponent {G : Type*} [Group G] [Finite 
   by_contra hyN
   set K' := conjugate K y with hK'
   have hK'C : K' ≤ C := fun v hv => by
-    rw [hK', mem_conjugate_iff] at hv
+    rw [hK', SolAltLit.mem_conjugate_iff_conj] at hv
     have h1 := mul_mem (mul_mem (inv_mem hy) (hKC hv)) hy
     rwa [show y⁻¹ * (y * v * y⁻¹) * y = v by group] at h1
   have hne : K.subgroupOf C ≠ K'.subgroupOf C := by
     intro he
     apply hyN
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have h1 : K ⊓ C = K' ⊓ C := (subgroupOf_inj).mp he
     rw [inf_of_le_left hKC, inf_of_le_left hK'C] at h1
     exact h1.symm
@@ -156,7 +134,7 @@ theorem centralizer_le_normalizer_of_isPComponent {G : Type*} [Group G] [Finite 
       hK1').2 hne
   set v := y⁻¹ * u * y with hv
   have hvK' : v ∈ K' := by
-    rw [hK', mem_conjugate_iff, hv, show y * (y⁻¹ * u * y) * y⁻¹ = u by group]
+    rw [hK', SolAltLit.mem_conjugate_iff_conj, hv, show y * (y⁻¹ * u * y) * y⁻¹ = u by group]
     exact huK
   have hvC : v ∈ C := hK'C hvK'
   have hvN : (⟨v, hvC⟩ : ↥C) ∈ normalizer ((K.subgroupOf C : Subgroup ↥C) : Set ↥C) :=
@@ -229,7 +207,7 @@ theorem exists_conj_mem_normalizer_of_sylow {G : Type*} [Group G] [Finite G]
       · have h1 := hYA r⁻¹ (inv_mem hrY) _ hg2
         rwa [inv_inv, show r⁻¹ * (r * g * r⁻¹) * r = g by group] at h1
   have he2' : IsPGroup 2 (zpowers (⟨e, heY⟩ : ↥Y)) :=
-    isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by simpa using he2))
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by simpa using he2))
   obtain ⟨Q, hQ⟩ := he2'.exists_le_sylow
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq ↥Y P Q
   have heQ : (⟨e, heY⟩ : ↥Y) ∈ (Q : Subgroup ↥Y) := hQ (mem_zpowers _)

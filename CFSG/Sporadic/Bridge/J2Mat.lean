@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Sporadic.Bridge.Common
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -56,16 +59,6 @@ theorem getD_of_wfM {X : List (List ℕ)} (h : wfM X = true) (i : ℕ) (hi : i <
   rw [List.getD_eq_getElem _ _ (by omega)]
   exact h.2 _ (List.getElem_mem _)
 
-private theorem natCast_mod_five (n : ℕ) : ((n % 5 : ℕ) : ZMod 5) = (n : ZMod 5) :=
-  ZMod.natCast_mod n 5
-
-private theorem nat_mod_eq' (x y : ℕ) : Nat.mod x y = x % y := rfl
-
-private theorem getD_map_lt {α β : Type*} (f : α → β) {l : List α} {n : ℕ} (d : β) (d' : α)
-    (h : n < l.length) : (l.map f).getD n d = f (l.getD n d') := by
-  rw [List.getD_eq_getElem (l.map f) d (by simpa using h), List.getElem_map,
-    List.getD_eq_getElem l d' h]
-
 theorem toV_mvL {X : List (List ℕ)} {v : List ℕ} (hX : wfM X = true) (hv : v.length = 14) :
     toV (mvL X v) = toM X *ᵥ toV v := by
   funext i
@@ -73,7 +66,7 @@ theorem toV_mvL {X : List (List ℕ)} {v : List ℕ} (hX : wfM X = true) (hv : v
   have hrow := getD_of_wfM hX i.val i.isLt
   have hi : i.val < X.length := by rw [hlen]; exact i.isLt
   simp only [toV, mvL, mulVec, dotProduct, toM, of_apply]
-  rw [getD_map_lt _ 0 [] hi, nat_mod_eq', natCast_mod_five, dotL_eq_sum 14 _ _ hrow hv]
+  rw [getD_map_lt _ 0 [] hi, nmod_eq, k7_cast_mod, dotL_eq_sum 14 _ _ hrow hv]
   push_cast
   exact (Fin.sum_univ_eq_sum_range
     (fun k => (((X.getD i.val []).getD k 0 : ℕ) : ZMod 5) * ((v.getD k 0 : ℕ) : ZMod 5)) 14).symm
@@ -85,7 +78,7 @@ theorem mulL_getD {X Y : List (List ℕ)} (hX : wfM X = true) {i j : ℕ} (hi : 
   have hcl : (colsL Y).length = 14 := by simp [colsL]
   unfold mulL
   rw [getD_map_lt _ [] [] (show i < X.length by omega),
-    getD_map_lt _ 0 [] (show j < (colsL Y).length by omega), nat_mod_eq']
+    getD_map_lt _ 0 [] (show j < (colsL Y).length by omega), nmod_eq]
   unfold colsL
   rw [getD_map_lt _ [] 0 (show j < (List.range 14).length by simpa using hj),
     List.getD_eq_getElem (List.range 14) 0 (by simpa using hj), List.getElem_range]
@@ -96,7 +89,7 @@ theorem toM_mulL {X Y : List (List ℕ)} (hX : wfM X = true) (hY : wfM Y = true)
   have hlenY : Y.length = 14 := (wfM_iff.mp hY).1
   have hrow := getD_of_wfM hX i.val i.isLt
   simp only [toM, of_apply, Matrix.mul_apply]
-  rw [mulL_getD hX i.isLt j.isLt, natCast_mod_five, dotL_eq_sum 14 _ _ hrow (by simp [hlenY])]
+  rw [mulL_getD hX i.isLt j.isLt, k7_cast_mod, dotL_eq_sum 14 _ _ hrow (by simp [hlenY])]
   push_cast
   rw [← Fin.sum_univ_eq_sum_range
     (fun k => (((X.getD i.val []).getD k 0 : ℕ) : ZMod 5) *

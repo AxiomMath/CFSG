@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.CommutingFamily
 public import CFSG.ClassicalInvolution.TwoGroupCase.SylowOf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -82,7 +85,7 @@ theorem natCard_normalizer_eq (hR : R ≤ Subgroup.normalizer (K' : Set G))
     (hRK : K' ⊓ R = ⊥) (hRS : R ≤ S) (hS : S ≤ K' ⊔ R) :
     Nat.card (S ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) =
       Nat.card (S ⊓ K' ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) * Nat.card R := by
-  refine natCard_eq_mul_of_inf_eq_bot (fun x hx => ⟨hx.1.1, hx.2⟩)
+  refine card_eq_mul_of_factor (fun x hx => ⟨hx.1.1, hx.2⟩)
     (fun x hx => ⟨hRS hx, Subgroup.le_normalizer hx⟩) ?_ fun m hm => ?_
   · refine le_bot_iff.mp ?_
     rw [← hRK]
@@ -143,7 +146,7 @@ theorem tightData (hR1 : R ≠ ⊥) : TightData K (conjSubgroup g K ⊔ R) R S :
   exact d.sylowR.2.2 P' (fun x hx => ⟨hP'A hx |>.2, d.le_normalizer_sup (hP'A hx).1⟩) hP'2 hle
 
 theorem natCard_S : Nat.card S = Nat.card (S ⊓ conjSubgroup g K : Subgroup G) * Nat.card R :=
-  natCard_eq_mul_of_inf_eq_bot (inf_le_left) d.le
+  card_eq_mul_of_factor (inf_le_left) d.le
     (le_bot_iff.mp (d.inf_eq_bot ▸ inf_le_inf inf_le_right le_rfl))
     fun m hm => by
       obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem d.R_le_normalizer d.le d.S_le hm
@@ -151,7 +154,7 @@ theorem natCard_S : Nat.card S = Nat.card (S ⊓ conjSubgroup g K : Subgroup G) 
 
 theorem natCard_sup : Nat.card (conjSubgroup g K ⊔ R : Subgroup G) =
     Nat.card (conjSubgroup g K) * Nat.card R := by
-  refine natCard_eq_mul_of_inf_eq_bot le_sup_left le_sup_right d.inf_eq_bot fun m hm => ?_
+  refine card_eq_mul_of_factor le_sup_left le_sup_right d.inf_eq_bot fun m hm => ?_
   have hmul := Subgroup.coe_mul_of_right_le_normalizer_left (conjSubgroup g K) R d.R_le_normalizer
   have : m ∈ ((conjSubgroup g K ⊔ R : Subgroup G) : Set G) := hm
   rw [hmul] at this
@@ -303,7 +306,7 @@ theorem exists_complement (hR1 : R ≠ ⊥) (hne : ¬ S ≤ Subgroup.normalizer 
   have hd := d.tightData hR1
   have hMS : S ⊓ Subgroup.normalizer (R : Set G) ≤ S := inf_le_left
   have hMne : S ⊓ Subgroup.normalizer (R : Set G) ≠ S := fun e => hne (e ▸ inf_le_right)
-  obtain ⟨x, hxS, hxM, hxnot⟩ := exists_mem_normalizer_not_mem d.S_two hMS hMne
+  obtain ⟨x, hxS, hxM, hxnot⟩ := AGLEmbeddingD2.McLaughlin.OrdinaryProofs.exists_mem_normalizer_not_mem d.S_two hMS hMne
   have hxR : conjSubgroup x R ≠ R := fun e => hxnot ⟨hxS, conjSubgroup_eq_self_iff.mp e⟩
   have hle : conjSubgroup x R ≤ S ⊓ Subgroup.normalizer (R : Set G) := by
     rw [← conjSubgroup_eq_self_iff.mpr hxM]
@@ -455,7 +458,7 @@ theorem S₁_normal_of_not_elementary (hR1 : R ≠ ⊥) (hΦ : ∃ r ∈ R, r * 
     intro t ht y hy z hz
     have hy' : y ∈ conjSubgroup 1 R := by rwa [conjSubgroup_one]
     exact d.conj_commute hR1 hΦ hlt S.one_mem ht y hy' z hz
-  refine le_normalizer_of_conj_mem fun t ht u hu => ?_
+  refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun t ht u hu => ?_
   have htS : t ∈ S := ht.1
   have huM : u ∈ S ⊓ Subgroup.normalizer (R : Set G) := ⟨hu.1.1, hu.2⟩
   obtain ⟨a, ha, c, hc, rfl⟩ := hM u huM
@@ -562,7 +565,7 @@ theorem card_two_structure (hR1 : R ≠ ⊥) (hR2 : Nat.card R = 2) :
   have hS₁2 : Nat.card (S ⊓ conjSubgroup g K ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) = 2 := by
     rw [d.card_S₁ hR1, hR2]
   have hRcomm : ∀ r ∈ R, ∀ r' ∈ R, r * r' = r' * r := fun r hr r' hr' =>
-    commute_of_mul_self_eq_one (mul_self_eq_one_of_natCard_eq_two hR2 r hr)
+    Monster.GMS.mul_comm_of_mul_self_eq_one (mul_self_eq_one_of_natCard_eq_two hR2 r hr)
       (mul_self_eq_one_of_natCard_eq_two hR2 r' hr')
       (mul_self_eq_one_of_natCard_eq_two hR2 (r * r') (R.mul_mem hr hr'))
   refine ⟨hS₁2, ?_, ?_, ?_, ?_⟩
@@ -609,7 +612,7 @@ theorem S₁_normal (hR1 : R ≠ ⊥) (hR : (∃ r ∈ R, r * r ≠ 1) ∨ Nat.c
   rcases hR with hΦ | hR2
   · exact d.S₁_normal_of_not_elementary hR1 hΦ
   · obtain ⟨-, -, -, -, z, hz, -, hzc, hS₁⟩ := d.card_two_structure hR1 hR2
-    refine le_normalizer_of_conj_mem fun t ht u hu => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun t ht u hu => ?_
     rcases hS₁ u hu with rfl | rfl
     · simp
     · have : t * u * t⁻¹ = u := by

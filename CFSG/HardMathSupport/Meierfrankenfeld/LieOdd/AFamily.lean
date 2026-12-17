@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFFrontier
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.Ln
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Bar
 public import CFSG.GH74.GLS.Stage2.Local.Basic
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -47,14 +48,14 @@ theorem Fs_ne_bot_of_mem (ctx : Stage2Ctx G z k S) {M : Subgroup G} (hM : M ∈ 
   intro hb
   have hzM : z ∈ M := hM.2 (mem_Cen_self z)
   have hgf : generalizedFitting ↥M = ⊥ := Subgroup.map_injective M.subtype_injective (by
-    rw [← Fs_eq_map, hb, Subgroup.map_bot])
+    rw [← Thm1.Fs_def, hb, Subgroup.map_bot])
   have hz : (⟨z, hzM⟩ : ↥M) ∈ centralizer ((generalizedFitting ↥M : Subgroup ↥M) : Set ↥M) := by
     rw [hgf]
     refine Subgroup.mem_centralizer_iff.mpr fun h hh => ?_
     have : h = 1 := hh
     rw [this]
     simp
-  have h1 := centralizer_generalizedFitting_le_fitting'' ↥M hz
+  have h1 := Thm1.centralizer_generalizedFitting_le_fitting' ↥M hz
   have h2 : fittingSubgroup ↥M ≤ generalizedFitting ↥M := le_sup_left
   have h3 := h2 h1
   rw [hgf, Subgroup.mem_bot] at h3
@@ -84,7 +85,7 @@ theorem hyp9A_of_odd (ctx : Stage2Ctx G z k S)
     exact (Nat.not_even_iff_odd.mpr (hodd N hN)) h2
   have hone : Nat.card ↥(generalizedFitting ↥N) = 1 := by rw [hn, h1]; rfl
   apply Fs_ne_bot_of_mem ctx hN
-  rw [Fs_eq_map]
+  rw [Thm1.Fs_def]
   have : generalizedFitting ↥N = ⊥ := (Subgroup.card_eq_one).mp (by simpa using hone)
   rw [this, Subgroup.map_bot]
 
@@ -99,7 +100,7 @@ theorem not_Op_le_Cen (ctx : Stage2Ctx G z k S) {M : Subgroup G} (hzM : z ∈ M)
     have hmem : (h : G) ∈ Op p M := ⟨h, hh, rfl⟩
     have := Subgroup.mem_centralizer_singleton_iff.mp (hle hmem)
     exact Subtype.ext this
-  have h1 := centralizer_generalizedFitting_le_fitting'' ↥M hz
+  have h1 := Thm1.centralizer_generalizedFitting_le_fitting' ↥M hz
   have h2 : fittingSubgroup ↥M ≤ generalizedFitting ↥M := le_sup_left
   have h3 := h2 h1
   rw [hD] at h3

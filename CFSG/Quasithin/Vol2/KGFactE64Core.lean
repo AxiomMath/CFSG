@@ -254,7 +254,7 @@ theorem exists_conj_pow {G : Type*} [Group G] [Finite G] {N : Subgroup G}
   have hm7 : ¬ 7 ∣ m := fun h => h49 (by rw [hm]; exact Nat.mul_dvd_mul_left 7 h)
   have hf : (Nat.card N).factorization 7 = 1 := by
     rw [hm, Nat.factorization_mul (by norm_num) (by rintro rfl; simp at hm7),
-      Finsupp.add_apply, Nat.Prime.factorization_self (by norm_num),
+      add_apply, Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd hm7]
   have hcard : ∀ v : N, orderOf v = 7 →
       Nat.card (Subgroup.zpowers v) = 7 ^ (Nat.card N).factorization 7 := fun v hv => by

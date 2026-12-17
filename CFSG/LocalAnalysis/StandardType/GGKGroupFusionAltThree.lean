@@ -202,17 +202,17 @@ theorem ggAltIn_of_commute {a : Perm V} (hNa : ∀ k ∈ alternatingGroup V, k *
     {X : Finset V} (hX : ∀ v ∈ X, a v = v) : GGAltIn N X := by
   intro x hx y hy z hz hxy hyz hxz
   have hnd : [x, y, z].Nodup := by simp [hxy, hyz, hxz]
-  have hsupp := Equiv.Perm.support_swap_mul_swap hnd
+  have hsupp := Equiv.Perm.supportFinset_swap_mul_swap hnd
   apply hNa
   · have h3 : (swap x y * swap y z).IsThreeCycle := by
-      rw [← card_support_eq_three_iff, hsupp]
+      rw [← card_supportFinset_eq_three_iff, hsupp]
       simp [hxy, hyz, hxz]
     exact h3.mem_alternatingGroup
   · have hd : Disjoint (swap x y * swap y z) a := by
-      rw [disjoint_iff_disjoint_support, hsupp, Finset.disjoint_left]
+      rw [disjoint_iff_disjoint_supportFinset, hsupp, Finset.disjoint_left]
       intro v hv
       simp only [Finset.mem_insert, Finset.mem_singleton] at hv
-      rw [Equiv.Perm.notMem_support]
+      rw [Equiv.Perm.notMem_supportFinset_iff]
       rcases hv with rfl | rfl | rfl
       · exact hX _ hx
       · exact hX _ hy
@@ -223,11 +223,11 @@ theorem ggAlternatingGroup_le_of_altIn (h : GGAltIn N Finset.univ) : alternating
   rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
   intro σ hσ
   have hσ3 : σ.IsThreeCycle := hσ
-  obtain ⟨c, hc⟩ : σ.support.Nonempty := by
-    rw [← Finset.card_pos, hσ3.card_support]
+  obtain ⟨c, hc⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hσ3.card_supportFinset]
     norm_num
-  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_support (a := c)).mpr hc
-  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_support.mpr hc)
+  have h1 := (hσ3.eq_swap_mul_swap_iff_mem_supportFinset (a := c)).mpr hc
+  obtain ⟨hc1, hc2⟩ := List.nodup_cons.mp (hσ3.nodup_iff_mem_supportFinset.mpr hc)
   obtain ⟨hc3, -⟩ := List.nodup_cons.mp hc2
   simp only [List.mem_cons, not_or, List.not_mem_nil, or_false] at hc1 hc3
   have h3 := h (Finset.mem_univ c) (Finset.mem_univ (σ c)) (Finset.mem_univ (σ (σ c)))

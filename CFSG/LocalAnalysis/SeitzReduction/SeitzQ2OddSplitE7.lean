@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplit
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLevi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

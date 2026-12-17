@@ -5,6 +5,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LieType.SeitzGeneration.ClassicalAssemblyClosed
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisCoreMain
 public import CFSG.LieType.SeitzGeneration.OuterSpData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,12 +20,6 @@ noncomputable def statedProjSpCongr {r : ℕ} {k k' : Type} [Field k] [Field k']
     StatedProj (StatedSp r k) ≃* StatedProj (StatedSp r k') :=
   statedProjCongr (ι := Fin r ⊕ Fin r) (glCongr φ)
     (CFSG.Blueprint.EvenSource.glCongr_statedSp φ r) (glCongr_statedScalars φ)
-
-theorem rankLE2_of_injective {M X : Type*} [Group M] [Group X] {p : ℕ} (ψ : M →* X)
-    (hψ : Function.Injective ψ) (h : RankLE2 p X) : RankLE2 p M := by
-  intro F hF
-  have := h (F.map ψ) (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hF ψ)
-  rwa [Subgroup.card_map_of_injective hψ] at this
 
 theorem closure_comm_of_planeGen_conj {K : Type*} [Group K] {E₀ : Subgroup K}
     (h : PlaneGen (E₀.map (MulAut.conj : K →* MulAut K))) :

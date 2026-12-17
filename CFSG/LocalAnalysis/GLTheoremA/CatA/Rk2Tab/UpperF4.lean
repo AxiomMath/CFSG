@@ -50,7 +50,7 @@ theorem rk2_up_F4 {K : Type} [Group K] [Finite K] {lab : GLALabel} (hK : Rk2IsLa
   have hL : CFSG.StandardType.F4Rest.GGF4LeviRankInput F p :=
     CFSG.StandardType.F4Rest.ggF4LeviRankInput_holds (K := F) hp hp2 hpq
   have hle : GLATwoLocalRank p (adjointGroup .F4 F) ≤ 3 := by
-    refine glaTwoLocalRank_le_of_card_le hp ?_
+    refine twoLocalRank_le_of_elemAbelian_bound hp ?_
     intro R E hR hR2 hER hE
     exact CFSG.StandardType.F4Rest.twoLocal_card_le_of_levi (K := F) hp hp2 hpq hL hR hR2 hER hE
   let χ : CFSG.Blueprint.AdjointQuotient .F4 F ≃* adjointGroup .F4 F :=

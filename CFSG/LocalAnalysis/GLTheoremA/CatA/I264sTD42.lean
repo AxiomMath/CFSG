@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bLoc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bArith
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TD4
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityQ2Model
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -43,7 +44,7 @@ theorem card_mulAut_fTD42 {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (h :
     Nat.card (MulAut S) = 3 * 211341312 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isTD4two h
   obtain ⟨h1, h2⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
   obtain ⟨⟨eT⟩, -, hA⟩ :=
     CFSG.RankThree.PartTwo.Sec19.lineGroup_facts_of_isoLie q h1 h2 ⟨hv, ⟨e⟩⟩
   rw [Nat.card_congr (MulAut.congr eT).toEquiv, hA]
@@ -60,7 +61,7 @@ theorem card_fTD42 {S : Type} [Group S] [Finite S] (h : catalogIs S fTD42) :
     Nat.card S = 211341312 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isTD4two h
   obtain ⟨h1, h2⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num) (hq2.trans (by norm_num))
   have hc := CFSG.AGLEmbedding.card_catGroup_trialityD4_even
     (d := ⟨TauCeti.LieTypeIndex.trialityD4 q, hv⟩) h1 rfl
   rw [Nat.card_congr e.toEquiv, hc, h2]

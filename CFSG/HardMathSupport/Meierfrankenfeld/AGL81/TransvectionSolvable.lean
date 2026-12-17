@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1Transvection
 import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,30 +15,6 @@ section Commute
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← h a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-          _ = a⁻¹ * b⁻¹ := by
-            have := h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-            exact this.symm }
-  have hle : A ⊔ B ≤ S :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hx
-
 theorem isSolvable_sup_of_commute {A B : Subgroup G}
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hA : Group.IsSolvable ↥A)
     (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥(A ⊔ B) := by
@@ -46,7 +24,7 @@ theorem isSolvable_sup_of_commute {A B : Subgroup G}
       (fun a b => Subtype.ext (h a.1 a.2 b.1 b.2))
   have hf : Function.Surjective f := by
     rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute h hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := Solomon.Coordinator.i224_mem_sup_of_comm h hx
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext rfl⟩
   exact Group.isSolvable_of_surjective hf
 
@@ -59,7 +37,7 @@ variable {V : Type*} [CommGroup V]
 theorem isSolvable_of_faithful_on_four (hV : ∀ v : V, v ^ 2 = 1) {M : Subgroup V}
     (h4 : Nat.card M = 4) {S : Subgroup (MulAut V)} (hS : ∀ g ∈ S, ∀ m ∈ M, g m ∈ M)
     (hfaith : ∀ g ∈ S, (∀ m ∈ M, g m = m) → g = 1) : Group.IsSolvable ↥S := by
-  have hst : S ≤ stabSub M := le_stabSub_of_invariant hS
+  have hst : S ≤ stabSub M := Quasithin.le_stabSub_of_forall hS
   have h6 : Nat.card (MulAut ↥M) = 6 := card_mulAut_of_card_four hV h4
   have hsolv : Group.IsSolvable (MulAut ↥M) := by
     have hfin : Finite (MulAut ↥M) := Nat.finite_of_card_ne_zero (by rw [h6]; norm_num)
@@ -330,7 +308,7 @@ theorem isSolvable_of_transvections_move_aux (hV : ∀ v : V, v ^ 2 = 1) (n : �
       have hsD : s ∈ transvectionsIn D := ⟨hD0D hs.1, hs.2⟩
       obtain ⟨q, hq, hsq⟩ := hmove s hsD
       have hqD : q ∈ D0 ⊔ D1 := by rw [← hDeq']; exact hQD hq
-      obtain ⟨d, hd, b, hb, hqdb⟩ := exists_mul_of_mem_sup_of_commute hcomm10 hqD
+      obtain ⟨d, hd, b, hb, hqdb⟩ := Solomon.Coordinator.i224_mem_sup_of_comm hcomm10 hqD
       refine ⟨d, ⟨hd, q, hq, b, hb, hqdb⟩, fun hsd => hsq ?_⟩
       rw [hqdb]
       calc s * (d * b) = (s * d) * b := by group

@@ -9,21 +9,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 
 open CFSG.Open CFSG.Assembly
 
-private theorem mem_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {t x : G}
-    (ht : orderOf t = 2) : x ∈ Subgroup.zpowers t ↔ x = 1 ∨ x = t := by
-  constructor
-  · intro hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_mod_orderOf, ht, Nat.cast_ofNat]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem exists_mul_of_card_ggAutomizer_eq {G : Type} [Group G] [Finite G] {Y B : Subgroup G}
     (hcard : Nat.card (ggAutomizer Y B) = Nat.card (ggAutomizer ⊤ B)) {g : G}
     (hg : g ∈ Subgroup.normalizer (B : Set G)) :
@@ -118,7 +103,7 @@ theorem centralizer_inf_le_pCoreOf_of_isCharTwoType {G : Type} [Group G] (hG : I
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : g * t * g⁻¹ ∈ Subgroup.zpowers t :=
         (Subgroup.mem_set_normalizer_iff.mp hg t).mp (Subgroup.mem_zpowers t)
-      rcases (mem_zpowers_of_orderOf_eq_two ht).mp h1 with h | h
+      rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two ht).mp h1 with h | h
       · exfalso
         apply ht1
         calc t = g⁻¹ * (g * t * g⁻¹) * g := by group

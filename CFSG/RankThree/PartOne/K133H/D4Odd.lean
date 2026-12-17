@@ -55,7 +55,7 @@ theorem factorization_card_adjointGroup_D4 {K : Type} [Field K] [Finite K] {p : 
     intro h0
     exact hS (h0 ▸ dvd_zero p)
   rw [card_adjointGroup, Nat.factorization_mul (mul_ne_zero hT0 hqN0) hS0,
-    Nat.factorization_mul hT0 hqN0, Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul hT0 hqN0, add_apply, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hqN, Nat.factorization_eq_zero_of_not_dvd hS, add_zero,
     add_zero]
 

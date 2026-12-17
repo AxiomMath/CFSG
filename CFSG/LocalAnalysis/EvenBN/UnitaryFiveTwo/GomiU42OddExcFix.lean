@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedCells
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -32,13 +33,6 @@ theorem gomi_card_fixedRootSpan_thetaOrbit {α : Fin τ.rank → ℤ} (hα : α 
     rw [← hwO]
     exact (Set.ncard_image_of_injective _ (MulAction.injective w)).symm
   rw [h1, h2, D.card_orbitField hOo, h4]
-
-theorem gomi_fixedRootSpan_mono {Q S : Set (Fin τ.rank → ℤ)} (h : Q ⊆ S) :
-    D.fixedRootSpan Q ≤ D.fixedRootSpan S := fun x hx => by
-  obtain ⟨hxU, hxF⟩ := D.mem_fixedRootSpan.1 hx
-  refine D.mem_fixedRootSpan.2 ⟨?_, hxF⟩
-  have : rootSpan τ k Q ≤ rootSpan τ k S := iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
-  exact this hxU
 
 theorem gomi_card_fixedRootSpan {S : Set (Fin τ.rank → ℤ)} (hSΨ : S ⊆ D.posRootsJ)
     (hθS : ∀ α ∈ S, thetaOrbit D.θ α ⊆ S)
@@ -112,7 +106,7 @@ theorem gomi_card_fixedRootSpan {S : Set (Fin τ.rank → ℤ)} (hSΨ : S ⊆ D.
     have hQ𝒪 : Q ∈ 𝒪 := (h𝒪L Q).2 hQ'
     obtain ⟨γ, hγ, rfl⟩ := hQ Q hQ'
     simp only [blk, dite_eq_left hQ𝒪]
-    exact gomi_fixedRootSpan_mono D (hθS γ hγ) (y ⟨_, hQ𝒪⟩).2
+    exact OrthogonalSemilinearFixedRootDatum.fixedRootSpan_mono D (hθS γ hγ) (y ⟨_, hQ𝒪⟩).2
   let Φ : G → ↥(D.fixedRootSpan S) := fun y => ⟨(L.map (blk y)).prod, hblkmem y⟩
   have hsurj : Function.Surjective Φ := by
     rintro ⟨x, hx⟩

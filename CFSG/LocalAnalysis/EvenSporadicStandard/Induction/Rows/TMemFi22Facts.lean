@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuCore
-public import Certificates.Certificate27101
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtBase
+import Certificates.Kernel.Sporadic.Fi22.TMem27101
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemFi22Check
 
 public noncomputable section
 
@@ -10,22 +11,6 @@ namespace CFSG.EvenSporadicStandard.Induction.TMemFi22Cert
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
   CFSG.Sporadic.FischerOddCore CFSG.Sporadic.RuSchreier CFSG.Certificates
-
-theorem rep_getD_two {n : Nat} {t₀ t₁ : Array Nat} {g₀ g₁ : Equiv.Perm (Fin n)}
-    (h₀ : Rep n t₀ g₀) (h₁ : Rep n t₁ g₁) :
-    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1) := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
-
-theorem rep_getD_two_inv {n : Nat} {t₀ t₁ : Array Nat} {g₀ g₁ : Equiv.Perm (Fin n)}
-    (h₀ : Rep n t₀ g₀⁻¹) (h₁ : Rep n t₁ g₁⁻¹) :
-    ∀ h < 2, Rep n #[t₀, t₁][h]! ([g₀, g₁].getD h 1)⁻¹ := by
-  intro h hh
-  interval_cases h
-  · simpa using h₀
-  · simpa using h₁
 
 theorem eq_of_forest {α : Type*} {c₁ c₂ x y : Equiv.Perm α} {isRoot : α → Prop} {par : α → α}
     {dep lab : α → Nat}
@@ -58,7 +43,7 @@ theorem eq_of_forest {α : Type*} {c₁ c₂ x y : Equiv.Perm α} {isRoot : α �
 
 theorem tmFi22Check_parts :
     fcBasicCheck = true ∧ fcTreeCheck = true ∧ fcConsCheck = true := by
-  have h := Certificates.certificate27101
+  have h := CertificateChecks.KernelSpor.TMem27101.check
   simp only [tmFi22Check, Bool.and_eq_true] at h
   obtain ⟨⟨hb, ht⟩, hc⟩ := h
   exact ⟨hb, ht, hc⟩
@@ -109,16 +94,11 @@ def fcc1 : Equiv.Perm (Fin 3510) := evalSigned [fi22GenPerm 0, fi22GenPerm 1] fc
 
 def fcc2 : Equiv.Perm (Fin 3510) := evalSigned [fi22GenPerm 0, fi22GenPerm 1] fcWord2
 
-theorem fi22GenPerm_mem {k : Nat} (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
-  have h : fi22Chain.original.get ⟨k, hk⟩ ∈ fi22P :=
-    Subgroup.subset_closure (schreier_vector_get_mem_toList fi22Chain.original ⟨k, hk⟩)
-  rwa [fi22Chain_original_get] at h
-
 theorem mem_gens_fi22 : ∀ g ∈ [fi22GenPerm 0, fi22GenPerm 1], g ∈ fi22P := by
   intro g hg
   rcases List.mem_pair.1 hg with rfl | rfl
-  · exact fi22GenPerm_mem (by norm_num)
-  · exact fi22GenPerm_mem (by norm_num)
+  · exact CertificateChecks.KernelSpor.Fi22Nine.pPerm_mem (by norm_num)
+  · exact CertificateChecks.KernelSpor.Fi22Nine.pPerm_mem (by norm_num)
 
 theorem fcc1_mem : fcc1 ∈ fi22P := evalSigned_mem mem_gens_fi22 _
 

@@ -86,17 +86,6 @@ theorem tor_mulVec_e0 (a b : F) (ha : a ≠ 0) (hb : b ≠ 0) :
   funext k
   fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
-theorem sl3_ext {g g' : SL3 F}
-    (h : ∀ v : Fin 3 → F, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      ((g' : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) : g = g' :=
-  Subtype.ext (Matrix.ext_of_mulVec_single fun _ => h _)
-
-theorem coe_mul_mulVec (g h : SL3 F) (v : Fin 3 → F) :
-    ((g * h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
-      ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
-        (((h : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v) := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVec_mulVec]
-
 theorem rootElt_mulVec {i j : Fin 3} (hij : i ≠ j) (c : F) (v : Fin 3 → F) :
     ((rootElt i j c : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
       fun k => v k + if k = i then c * v j else 0 := by
@@ -252,14 +241,11 @@ theorem rho_mem_fixV (ρ : SL3 F →* MulAut V) (g : SL3 F) {v : V} (hv : v ∈ 
   intro k
   rw [hv, hv]
 
-theorem rho_mul (ρ : SL3 F →* MulAut V) (g k : SL3 F) (v : V) : ρ (g * k) v = ρ g (ρ k v) := by
-  rw [map_mul, MulAut.mul_apply]
-
 theorem rho_inv_rho (ρ : SL3 F →* MulAut V) (g : SL3 F) (v : V) : ρ g⁻¹ (ρ g v) = v := by
-  rw [← rho_mul, inv_mul_cancel, map_one, MulAut.one_apply]
+  rw [← ML3.rho_mul_apply, inv_mul_cancel, map_one, MulAut.one_apply]
 
 theorem rho_rho_inv (ρ : SL3 F →* MulAut V) (g : SL3 F) (v : V) : ρ g (ρ g⁻¹ v) = v := by
-  rw [← rho_mul, mul_inv_cancel, map_one, MulAut.one_apply]
+  rw [← ML3.rho_mul_apply, mul_inv_cancel, map_one, MulAut.one_apply]
 
 theorem mem_map_rho {ρ : SL3 F →* MulAut V} {A : Subgroup V} {g : SL3 F} {v : V} :
     v ∈ A.map (ρ g).toMonoidHom ↔ ρ g⁻¹ v ∈ A := by
@@ -333,7 +319,7 @@ theorem map_rho_eq_self {ρ : SL3 F →* MulAut V} {Z : Subgroup V}
     induction q using QuotientGroup.induction_on with
     | H v =>
       change (QuotientGroup.mk (ρ (g * k) v) : V ⧸ Z) = QuotientGroup.mk (ρ g (ρ k v))
-      rw [rho_mul]
+      rw [ML3.rho_mul_apply]
 
 end Module
 

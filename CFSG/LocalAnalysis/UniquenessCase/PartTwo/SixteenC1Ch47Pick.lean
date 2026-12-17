@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Ch47Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1Ne47A
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBYNonfusedCoreInvolution
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -79,7 +81,7 @@ theorem s16c1_inter_ne_bot (D : Data G) {V₀ V : Subgroup G} (hV : InCalV D.M V
     rw [inf_eq_left.2 hUV] at h
     rw [hcard] at h
     exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥(V ⊓ conjSubgroup D.M g))) h
-  rcases CFSG.LocalAnalysis.GorensteinLyons.NonfusedCore.eq_or_eq_of_relIndex_eq_two
+  rcases eq_or_eq_of_relIndex_eq_two
     hU hle hrel with h | h
   · exact hne' (by rw [hbot, bot_sup_eq, h])
   · exact hne h
@@ -89,7 +91,7 @@ theorem s16c1_not_centralizer_le_M {D : Data G} {V : Subgroup G} (hV : IsElemAbe
     ¬ centralizer ({z} : Set G) ≤ D.M := by
   intro hC
   have hVg : IsMulCommutative ↥(conjSubgroup V g) :=
-    (CFSG.LocalAnalysis.WeakClosure81.isElemAbelian_conjSubgroup' hV g).1
+    (Quasithin.conjSubgroup_isElemAbelian hV g).1
   have hsub : conjSubgroup V g ≤ Subgroup.centralizer (conjSubgroup V g : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hVg
   have hsing : ({z} : Set G) ⊆ (conjSubgroup V g : Set G) := by
@@ -107,7 +109,7 @@ theorem s16c1_exists_sylow_conj (D : Data G) (z : G) :
   obtain ⟨S, hS, -⟩ := exists_isSylowIn_ge 2
     (bot_le : (⊥ : Subgroup G) ≤ D.M ⊓ centralizer ({z} : Set G)) hbot
   obtain ⟨k, hkM, hk⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf D.sylowM
+    RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM
       (hS.le.trans inf_le_left) hS.isPGroup
   have hH' : D.M ⊓ centralizer ({k⁻¹ * z * k} : Set G) =
       conjSubgroup (D.M ⊓ centralizer ({z} : Set G)) k := by
@@ -134,7 +136,7 @@ theorem s16c1_exists_sylow_conj (D : Data G) (z : G) :
   have hS'H' : IsSylowIn 2 (conjSubgroup S k)
       (conjSubgroup (D.M ⊓ centralizer ({z} : Set G)) k) :=
     isSylowIn_of_card_eq (E3.conjSubgroup_mono_left k hS.le)
-      (by rw [E3.card_conjSubgroup, E3.card_conjSubgroup]; exact hS.card_eq)
+      (by rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153]; exact hS.card_eq)
   have hS'T : conjSubgroup S k ≤ D.T := by
     intro x hx
     rw [mem_conjSubgroup_iff] at hx
@@ -158,7 +160,7 @@ theorem s16c1_exists_pick (D : Data G) (h45 : R16_45 D) (hO1 : R16_47_O1_ne D)
     (hc : Case167_1 D V₀ V hV L) (hL : L ∈ calC D.M) (hU4 : IsU4 (Bar2 L) 1) :
     ∃ x : IntMod V hV, Setup1645 D V hV x ∧ Chosen1647 D V₀ V x.val := by
   have hP := hS.setting.hyp151.hyp125.pairFacts
-  have hVc : InCalV D.M V := hyp123_inCalV hS.setting.hyp151.hyp125.1
+  have hVc : InCalV D.M V := inCalV_of_hyp123 hS.setting.hyp151.hyp125.1
   obtain ⟨X, hX⟩ := hO1 V₀ V L hV hS hc hL hU4
   have hXs : X ∈ calOStar 1 D.M V₀ V := by
     rw [← h45 V₀ V L hV hS hc]

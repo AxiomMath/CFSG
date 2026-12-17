@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KFOUT3.Hexagon
 public import CFSG.RankThree.PartOne.KFOUT3.Involution
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
 
 public section
 
@@ -13,9 +16,6 @@ variable {Γ : Type} [Group Γ]
 
 @[expose] def IsRoot (T : Subgroup Γ) (u : Γ) : Prop :=
   u ≠ 1 ∧ u * u = 1 ∧ (∀ t ∈ T, Commute u (t * u * t⁻¹)) ∧ ∃ t ∈ T, t ≠ 1 ∧ Commute t u
-
-theorem commute_map_iff (φ : Γ ≃* Γ) {a b : Γ} : Commute (φ a) (φ b) ↔ Commute a b :=
-  ⟨fun h => φ.injective (by rw [map_mul, map_mul]; exact h.eq), fun h => h.map φ⟩
 
 theorem isRoot_map {T : Subgroup Γ} (φ : Γ ≃* Γ) (hφ : ∀ t, t ∈ T ↔ φ t ∈ T) (u : Γ) :
     IsRoot T (φ u) ↔ IsRoot T u := by
@@ -129,8 +129,6 @@ theorem commute_RB_iff (b b' : Blk) {s s' : K} (hs : s ≠ 0) (hs' : s' ≠ 0) :
   · intro hbc
     exact (commute_rt hij hkl hbc.1 hbc.2 s s').map (QuotientGroup.mk' _)
 
-theorem exists_third' : ∀ i j : Fin 3, i ≠ j → ∃ c : Fin 3, c ≠ i ∧ c ≠ j := by decide
-
 theorem isRoot_iff {p : ℕ} {ζ : Kˣ} (hζ : IsZeta p ζ) (u : PSL3 K) :
     IsRoot (Tbar p K) u ↔ ∃ (b : Blk) (s : K), s ≠ 0 ∧ u = RB b s := by
   constructor
@@ -169,7 +167,7 @@ theorem isRoot_iff {p : ℕ} {ζ : Kˣ} (hζ : IsZeta p ζ) (u : PSL3 K) :
       rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
         diagSL_conj_rt]
       exact (commute_rt_same b.2 s _).map (QuotientGroup.mk' _)
-    · obtain ⟨c, hci, hcj⟩ := exists_third' b.1.1 b.1.2 b.2
+    · obtain ⟨c, hci, hcj⟩ := exists_third b.1.1 b.1.2 b.2
       refine ⟨QuotientGroup.mk (tNon ζ c), mem_Tbar_iff.2 ⟨_, tNon_mem hζ c, rfl⟩, ?_, ?_⟩
       · intro h
         exact tNon_not_center hζ c ((QuotientGroup.eq_one_iff _).1 h)

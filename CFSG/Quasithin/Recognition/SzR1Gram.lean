@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Data.Nat.Choose.Basic
 
 public section
 
@@ -41,11 +42,6 @@ theorem countP_ne_add_count [DecidableEq Ω] (j : Ω) (l : List Ω) :
       omega
     · simp [hij] at ih ⊢
       omega
-
-theorem choose_two_succ (n : ℕ) : Nat.choose (n + 1) 2 = Nat.choose n 2 + n := by
-  have h := Nat.choose_succ_succ' n 1
-  norm_num [Nat.choose_one_right] at h
-  omega
 
 namespace GramRel
 
@@ -178,7 +174,7 @@ theorem gprod_sq [DecidableEq Ω] {l : List Ω} (hl : l.Nodup) :
       rw [List.count_eq_zero_of_not_mem hnd.1] at this
       omega
     rw [hc] at h1
-    rw [List.length_cons, choose_two_succ, pow_add, gprod_cons]
+    rw [List.length_cons, cent_choose_two_succ, pow_add, gprod_cons]
     calc w i * gprod w l * (w i * gprod w l)
         = (w i * gprod w l) * w i * gprod w l := by simp only [mul_assoc]
       _ = (z ^ l.length * (gprod w l * w i)) * w i * gprod w l := by rw [h1]

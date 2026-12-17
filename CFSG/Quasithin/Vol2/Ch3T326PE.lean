@@ -12,17 +12,6 @@ open CFSG.Quasithin CFSG.Quasithin.SmithD321 CFSG.Quasithin.SmithD39Two CFSG.Qua
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-theorem mem_normalizer_of_comm {X : Subgroup (MulAut W)} {y : MulAut W}
-    (hyX : ∀ l ∈ X, y * l = l * y) : y ∈ Subgroup.normalizer (X : Set (MulAut W)) := by
-  refine Subgroup.mem_normalizer_iff.2 fun l => ⟨fun hl => ?_, fun hl => ?_⟩
-  · rw [hyX l hl, mul_inv_cancel_right]
-    exact hl
-  · have h1 := hyX _ hl
-    have h2 : y * l * y⁻¹ = l := mul_left_cancel (h1.trans (by group))
-    rw [h2] at hl
-    exact hl
-
 theorem eq_two_pow_mul_five_pow {n : ℕ} (hn : n ≠ 0)
     (h : ∀ q : ℕ, q.Prime → q ∣ n → q = 2 ∨ q = 5) :
     n = 2 ^ n.factorization 2 * 5 ^ n.factorization 5 := by
@@ -72,14 +61,14 @@ theorem eq_five {x : MulAut W} (hx : x ∈ M ⊓ Subgroup.centralizer (Mp : Set 
       by_contra hcon
       push Not at hcon
       exact hx1 (h.eq_one_of_triv hU hcon)
-    have hmove := move_tilde hM h.inf_fixV_Lt hx.1 (mem_normalizer_of_comm (h.comm_Lt hx)) hU'
+    have hmove := move_tilde hM h.inf_fixV_Lt hx.1 (yc_mem_normalizer_of_comm (h.comm_Lt hx)) hU'
     rcases prime_of_side h.hB.exp h.side' hx.1 (h.comm_Lt hx) hp hp2 (hyp _) hmove with
       h3 | h7 | ⟨h5, -⟩
     · exact (h.not_three_seven hx hp hxp hx1 (Or.inl h3)).elim
     · exact (h.not_three_seven hx hp hxp hx1 (Or.inr h7)).elim
     · exact h5
   · push Not at hU
-    have hmove := move_tilde hM h.hZ hx.1 (mem_normalizer_of_comm (h.comm_L hx)) hU
+    have hmove := move_tilde hM h.hZ hx.1 (yc_mem_normalizer_of_comm (h.comm_L hx)) hU
     rcases prime_of_side h.hB.exp h.side hx.1 (h.comm_L hx) hp hp2 (hyp _) hmove with
       h3 | h7 | ⟨h5, -⟩
     · exact (h.not_three_seven hx hp hxp hx1 (Or.inl h3)).elim

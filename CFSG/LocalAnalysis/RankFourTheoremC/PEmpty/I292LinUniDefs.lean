@@ -90,3 +90,43 @@ structure LinUniShape (p : ℕ) {Y : Type} [Group Y] [Finite Y] (x : Y) (L : Sub
         GLAPLayer p (normalizer (omegaOneTwo T L : Set Y)) = ⊥
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292
+open CFSG
+open Subgroup
+variable {Y : Type} [Group Y]
+
+public theorem conj_mem_omegaOneTwo {T L : Subgroup Y} [L.Normal] {g : Y}
+    (hg : g ∈ normalizer (T : Set Y)) {h : Y} (hh : h ∈ omegaOneTwo T L) :
+    g * h * g⁻¹ ∈ omegaOneTwo T L := by
+  have hsub : (omegaOneTwo T L).map (MulAut.conj g).toMonoidHom ≤ omegaOneTwo T L := by
+    unfold omegaOneTwo
+    rw [MonoidHom.map_closure]
+    refine Subgroup.closure_mono ?_
+    rintro _ ⟨s, ⟨hsTL, hs2⟩, rfl⟩
+    refine ⟨?_, ?_⟩
+    · refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
+      · exact (Subgroup.mem_normalizer_iff.1 hg s).1 (Subgroup.mem_inf.1 hsTL).1
+      · exact ‹L.Normal›.conj_mem s (Subgroup.mem_inf.1 hsTL).2 g
+    · show ((MulAut.conj g).toMonoidHom s) ^ 2 = 1
+      rw [← map_pow, hs2, map_one]
+  exact hsub ⟨h, hh, rfl⟩
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292
+open CFSG
+open Subgroup
+variable {Y : Type} [Group Y]
+
+public theorem mem_normalizer_omegaOneTwo {T L : Subgroup Y} [L.Normal] {g : Y}
+    (hg : g ∈ normalizer (T : Set Y)) : g ∈ normalizer (omegaOneTwo T L : Set Y) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro h
+  refine ⟨fun hh => conj_mem_omegaOneTwo hg hh, fun hh => ?_⟩
+  have := conj_mem_omegaOneTwo (Subgroup.inv_mem _ hg) hh
+  simpa [mul_assoc] using this
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292

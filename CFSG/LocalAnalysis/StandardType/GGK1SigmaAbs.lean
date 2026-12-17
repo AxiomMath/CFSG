@@ -1,28 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKacK0V2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private lemma ggK1Sa_conj_injective {R : Type} [Group R]
-    (hZ : ∀ z : R, (∀ g : R, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  intro s t hst
-  have h1 : MulAut.conj (t⁻¹ * s) = 1 := by
-    rw [map_mul, map_inv, hst, inv_mul_cancel]
-  have h2 : ∀ g : R, (t⁻¹ * s) * g = g * (t⁻¹ * s) := by
-    intro g
-    have h3 : (t⁻¹ * s) * g * (t⁻¹ * s)⁻¹ = g := by
-      have h := congrFun (congrArg (fun e : MulAut R => (e : R → R)) h1) g
-      rw [MulAut.conj_apply] at h
-      simpa using h
-    calc (t⁻¹ * s) * g = ((t⁻¹ * s) * g * (t⁻¹ * s)⁻¹) * (t⁻¹ * s) := by group
-      _ = g * (t⁻¹ * s) := by rw [h3]
-  exact (inv_mul_eq_one.mp (hZ _ (fun g => (h2 g).symm))).symm
 
 private lemma ggK1Sa_comap_le_centralizer {R : Type} [Group R]
     (hZ : ∀ z : R, (∀ g : R, g * z = z * g) → z = 1)
@@ -31,7 +16,7 @@ private lemma ggK1Sa_comap_le_centralizer {R : Type} [Group R]
     A.comap (MulAut.conj : R →* MulAut R) ≤ Subgroup.centralizer ({x} : Set R) := by
   intro s hs
   rw [Subgroup.mem_centralizer_singleton_iff]
-  apply ggK1Sa_conj_injective hZ
+  apply conj_injective_of_center_trivial hZ
   rw [map_mul, map_mul]
   have hcomm := congrArg Subtype.val
     (hA.1.is_comm.comm ⟨MulAut.conj s, hs⟩ ⟨MulAut.conj x, hxA⟩)
@@ -44,12 +29,12 @@ private lemma ggK1Sa_isElemAbelian_comap {R : Type} [Group R]
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
   · apply Subtype.ext
     show (a : R) * (b : R) = (b : R) * (a : R)
-    apply ggK1Sa_conj_injective hZ
+    apply conj_injective_of_center_trivial hZ
     rw [map_mul, map_mul]
     have hcomm := congrArg Subtype.val
       (hA.1.is_comm.comm ⟨MulAut.conj (a : R), a.2⟩ ⟨MulAut.conj (b : R), b.2⟩)
     simpa using hcomm
-  · apply ggK1Sa_conj_injective hZ
+  · apply conj_injective_of_center_trivial hZ
     rw [map_pow, map_one]
     exact hA.2 (MulAut.conj a) ha
 
@@ -273,20 +258,6 @@ private lemma ggK1Sa_isElemAbelian_subgroupOf {p : ℕ} {G : Type} [Group G]
     simpa only [Subgroup.coe_pow, Subgroup.coe_one] using
       (hH.2 (a : G) (Subgroup.mem_subgroupOf.mp ha))
 
-private lemma ggK1Sa_isElemAbelian_map {p : ℕ} {G N : Type} [Group G] [Group N]
-    (f : G →* N) {H : Subgroup G} (hH : IsElemAbelian p H) :
-    IsElemAbelian p (H.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    show (a : N) * (b : N) = (b : N) * (a : N)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul]
-    have hxy : x * y = y * x := congrArg Subtype.val (hH.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [hxy]
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp ha
-    rw [← hxa, ← map_pow, hH.2 x hx, map_one]
-
 theorem ggK1_sigma_abstract {p : ℕ} {R : Type} [Group R]
     (hZ : ∀ z : R, (∀ g : R, g * z = z * g) → z = 1)
     (I : Set (MulAut R)) (hI : ∀ φ ∈ I, ∃ s : R, φ = MulAut.conj s)
@@ -376,7 +347,7 @@ theorem ggK1_sigma_abstract {p : ℕ} {R : Type} [Group R]
       obtain ⟨k, hk⟩ := hmem
       have hk' : MulAut.conj (x ^ k) = MulAut.conj (ggK1Sa_u hSC (s : R)) := by
         rw [map_zpow]; exact hk
-      have htx : x ^ k = ggK1Sa_u hSC (s : R) := ggK1Sa_conj_injective hZ hk'
+      have htx : x ^ k = ggK1Sa_u hSC (s : R) := conj_injective_of_center_trivial hZ hk'
       apply hs
       rw [Subgroup.mem_zpowers_iff]
       have hx'eq : ggK1Sa_u hSC (x ^ k) = (ggK1Sa_u hSC x) ^ k :=
@@ -419,7 +390,7 @@ theorem ggK1_sigma_abstract {p : ℕ} {R : Type} [Group R]
       rw [Subgroup.mem_zpowers_iff] at hmem
       obtain ⟨k, hk⟩ := hmem
       have hk' : MulAut.conj (x ^ k) = MulAut.conj t₀ := by rw [map_zpow]; exact hk
-      have htx : x ^ k = t₀ := ggK1Sa_conj_injective hZ hk'
+      have htx : x ^ k = t₀ := conj_injective_of_center_trivial hZ hk'
       have ha₀cent : a₀ ∈ Subgroup.centralizer ({x} : Set R) := by
         rw [← hsup]; exact Subgroup.mem_sup_left ha₀
       have hxa : Commute x a₀ := (Subgroup.mem_centralizer_singleton_iff.mp ha₀cent).symm
@@ -487,7 +458,7 @@ theorem ggK1_sigma_abstract_hom {p : ℕ} {R : Type} [Group R]
     rw [Subgroup.mem_zpowers_iff] at hmem
     obtain ⟨k, hk⟩ := hmem
     have hk' : MulAut.conj (x ^ k) = MulAut.conj (t : R) := by rw [map_zpow]; exact hk
-    have htx : x ^ k = (t : R) := ggK1Sa_conj_injective hZ hk'
+    have htx : x ^ k = (t : R) := conj_injective_of_center_trivial hZ hk'
     have htcentral : ∀ g : ↥(Subgroup.centralizer ({x} : Set R)), g * t = t * g := by
       intro g
       apply Subtype.ext

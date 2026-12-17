@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwoConfig
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Dichotomy.Generic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.I43Dihedral.CharTwoCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.GammaFamilies
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,24 +20,10 @@ namespace A3Dich
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G}
 
-theorem isSylowTwoOf_normalizer (hcs : ConstrainedSetting G T M H S L) {S₀ : Subgroup G}
-    (hS₀ : S₀ ≠ ⊥) (hS₀S : S₀ ≤ S) (hHN : H ≤ normalizer (S₀ : Set G)) :
-    IsSylowTwoOf S (normalizer (S₀ : Set G)) := by
-  have hS₀2 : IsPGroup 2 S₀ := hcs.sylow.isPGroup.to_le hS₀S
-  have hΓ : IsGamma M (normalizer (S₀ : Set G)) := by
-    refine ⟨fun hbot => hS₀ ?_, ?_⟩
-    · have : S₀ ≤ pCoreOf 2 (normalizer (S₀ : Set G)) :=
-        le_pCoreOf_of_normalizes Subgroup.le_normalizer le_rfl hS₀2
-      rw [hbot] at this
-      exact le_bot_iff.mp this
-    · obtain ⟨-, U, HU, hp, hle⟩ := hcs.gamma0.isGamma
-      exact ⟨U, HU, hp, hle.trans hHN⟩
-  exact (hcs.gamma0.overgroup_of_le hcs.setting hcs.sylow_inf hΓ hHN).2.1
-
 theorem mem_of_mem_normalizer (hcs : ConstrainedSetting G T M H S L) {S₀ : Subgroup G}
     (hS₀ : S₀ ≠ ⊥) (hS₀S : S₀ ≤ S) (hHN : H ≤ normalizer (S₀ : Set G)) {t : G} (ht : t ∈ T)
     (htN : t ∈ normalizer (S₀ : Set G)) : t ∈ S := by
-  have hSyl := isSylowTwoOf_normalizer hcs hS₀ hS₀S hHN
+  have hSyl := ConstrainedSetting.isSylowTwoOf_normalizer hcs hS₀ hS₀S hHN
   have hEq := hSyl.eq_of_le (le_inf hcs.le_T hSyl.le) inf_le_right
     (hcs.setting.isPGroup.to_le inf_le_left)
   exact hEq.le ⟨ht, htN⟩
@@ -90,7 +81,7 @@ theorem single_A3_dichotomy {G : Type} [Group G] [Finite G] {T M H S L : Subgrou
     refine ⟨U, hl.card_U, hl.U_exp, hl.U_le_S.trans hcs.le_T, ?_, ?_⟩
     · intro t ht
       have htN : t ∈ normalizer (U : Set G) :=
-        A3Dich.mem_normalizer_of_forall_comm fun u hu =>
+        normalizer_of_commute fun u hu =>
           (Subgroup.mem_centralizer_iff.mp ht.2 u hu).symm
       have htS : t ∈ S ⊓ centralizer (U : Set G) := ⟨hN_U t ht.1 htN, ht.2⟩
       rw [hl.S_cent_U, hD, sup_bot_eq] at htS
@@ -140,7 +131,7 @@ theorem single_A3_dichotomy {G : Type} [Group G] [Finite G] {T M H S L : Subgrou
       Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hyD)
         (by rw [Nat.card_zpowers, hy2, hDcard])
     subst hDy
-    have hcent := I43Dihedral.normalizer_zpowers_eq_centralizer_of_orderOf_eq_two hy2
+    have hcent := CFSG.normalizer_zpowers_eq_centralizer hy2
     have hQne : U ⊔ zpowers y ≠ ⊥ := fun h => hUne (le_bot_iff.mp (le_sup_left.trans h.le))
     refine ⟨U, U ⊔ conjSubgroup U x, y, x, c, ?_⟩
     exact
@@ -175,9 +166,9 @@ theorem single_A3_dichotomy {G : Type} [Group G] [Finite G] {T M H S L : Subgrou
         N_U := hN_U
         N_Q := fun t ht htN =>
           A3Dich.mem_of_mem_normalizer hcs hQne (sup_le hl.U_le_S hl.D_le_S)
-            (fun h hh => A3Gen.mem_normalizer_sup (hHU hh) (hHD hh)) ht htN
+            (fun h hh => mem_normalizer_sup' (hHU hh) (hHD hh)) ht htN
         sylow_Cy := by
           rw [← hcent]
-          exact A3Dich.isSylowTwoOf_normalizer hcs hD hl.D_le_S hHD }
+          exact ConstrainedSetting.isSylowTwoOf_normalizer hcs hD hl.D_le_S hHD }
 
 end CFSG.QuasithinUnique

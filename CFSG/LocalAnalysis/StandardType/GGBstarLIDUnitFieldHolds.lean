@@ -59,7 +59,7 @@ theorem ggBstarInnerDiagLInputOn_of_le_unitDvdCoprimeN {S : ℕ → LargeEvenLab
   obtain ⟨R, _, I, F, -, -, θ, -, r, hr2, hlift⟩ := largeEvenRawDatum_exists hraw
   exact CorFourTwoOpen.ggInnerDiagOnLab_bstar_of_pow
     (fun _ lab hp hlab hs => largeEvenLabelAll_pow_mem_vac hp hlab
-      ⟨TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 (hS _ _ hs).1.1.2.2.1,
+      ⟨ne_two_of_dvd_two_pow_add_one hlab.1 (hS _ _ hs).1.1.2.2.1,
         Or.inr (Or.inr ⟨Or.inl (hS _ _ hs).1.1.1, (hS _ _ hs).2⟩)⟩)
     hC (UnitTB.exists_noncyclic_of_torusLift hp hr2 hL θ hlift) hM
 

@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutGenSu2b
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutGenDb
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4Eich
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutGenBase
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -113,12 +114,6 @@ section Blocks
 
 variable {K : Type} [Field K] {p f : ℕ}
 
-theorem blockMat4_zero_eq (Y : Matrix (Fin 2) (Fin 2) K) :
-    blockMat 4 0 Y = !![Y 0 0, Y 0 1, 0, 0; Y 1 0, Y 1 1, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1] := by
-  ext i j
-  rw [blockMat_apply]
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem fixIn_xi_block0 (Y : Matrix (Fin 2) (Fin 2) K) (h : !![0, 1; -1, 0] * Y = Y * !![0, 1; -1, 0]) :
     (xi : Matrix (Fin 4) (Fin 4) K) * blockMat 4 0 Y = blockMat 4 0 Y * xi := by
   have e00 := congrFun (congrFun h 0) 0
@@ -126,7 +121,7 @@ theorem fixIn_xi_block0 (Y : Matrix (Fin 2) (Fin 2) K) (h : !![0, 1; -1, 0] * Y 
   have e10 := congrFun (congrFun h 1) 0
   have e11 := congrFun (congrFun h 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [blockMat4_zero_eq]
+  rw [ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [xi, Matrix.mul_apply, Fin.sum_univ_four]
   all_goals first
@@ -143,7 +138,7 @@ theorem fixOut_B_block0 {q : ℕ} (hq0 : q ≠ 0) (c0 d0 c1 d1 : K) (Y : Matrix 
   have e10 := congrFun (congrFun h 1) 0
   have e11 := congrFun (congrFun h 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [blockMat4_zero_eq]
+  rw [ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [bMat, Matrix.mul_apply, Fin.sum_univ_four, zero_pow hq0]
   all_goals first
@@ -161,7 +156,7 @@ theorem fixOut_Bxi_block0 {q : ℕ} (hq0 : q ≠ 0) (c0 d0 c1 d1 : K) (Y : Matri
   have e10 := congrFun (congrFun h 1) 0
   have e11 := congrFun (congrFun h 1) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  rw [blockMat4_zero_eq]
+  rw [ModelFacts.L6C.blockMat_four_zero]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [bMat, xi, Matrix.mul_apply, Fin.sum_univ_four, zero_pow hq0]
   all_goals first
@@ -198,7 +193,7 @@ theorem block0_mem
     ∀ x : Su K p f 2, GenLocU4Gen.frameBlock hK (1 : GL (Fin 4) K) hP 0 x ∈ Γ := by
   have hp : p.Prime := Fact.out
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2' : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2' : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq0 : p ^ f ≠ 0 := hodd.pos.ne'
   obtain ⟨hU00, hU01, -, -⟩ := bMat_unitary hU
@@ -257,7 +252,7 @@ theorem block0_mem
   have hA0det : ∀ lam : K, lam ^ (p ^ f) * lam = 1 → lam * lam ≠ (s • !![-d0, c0; c0, d0]).det := by
     intro lam hl hlam
     rw [hdet] at hlam
-    have := GenLocU4ExtBd.pow_eq_self_of_sq_neg_one hq hlam
+    have := pow_eq_self_of_sq_neg_one hq hlam
     rw [this, hlam] at hl
     exact h2' (by linear_combination -hl)
   have hNdet : (!![0, 1; -1, 0] : Matrix (Fin 2) (Fin 2) K).det = 1 := by
@@ -506,9 +501,9 @@ theorem outDa_core
     (h3 : ∀ g, FixOut (p ^ f) B g → FixIn (xi : Matrix (Fin 4) (Fin 4) K) g → g ∈ Γ)
     (h6 : ∀ g, FixOut (p ^ f) (B * xi) g → FixIn (tT : Matrix (Fin 4) (Fin 4) K) g → g ∈ Γ) : Γ = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h : UnitaryFieldData p f K := GenLocDiagU.unitaryFieldData_of_card hp hK
-  have h2' : (2 : K) ≠ 0 := two_ne_zero_of_card hp hp2 hK
+  have h2' : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   have hodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq0 : p ^ f ≠ 0 := hodd.pos.ne'
   have hP : (((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)))ᵀ *

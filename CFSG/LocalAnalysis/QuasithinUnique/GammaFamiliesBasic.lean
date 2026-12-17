@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -160,20 +163,6 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem map_equiv_symm_map_equiv (f : G ≃* G) (H : Subgroup G) :
-    (H.map f.toMonoidHom).map f.symm.toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have : f.symm.toMonoidHom.comp f.toMonoidHom = MonoidHom.id G := by ext x; simp
-  rw [this, Subgroup.map_id]
-
-theorem map_equiv_map_equiv_symm (f : G ≃* G) (H : Subgroup G) :
-    (H.map f.symm.toMonoidHom).map f.toMonoidHom = H := by
-  simpa using map_equiv_symm_map_equiv f.symm H
-
-theorem card_map_equiv (f : G ≃* G) (H : Subgroup G) :
-    Nat.card (H.map f.toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective f.injective
-
 theorem twoPart_map_equiv (f : G ≃* G) (H : Subgroup G) :
     twoPart (H.map f.toMonoidHom) = twoPart H := by
   unfold twoPart
@@ -184,35 +173,9 @@ theorem isPGroup_map_equiv_iff (p : ℕ) (f : G ≃* G) (H : Subgroup G) :
   ⟨fun h => h.of_equiv (H.equivMapOfInjective f.toMonoidHom f.injective).symm,
     fun h => h.of_equiv (H.equivMapOfInjective f.toMonoidHom f.injective)⟩
 
-theorem map_equiv_le_map_equiv_iff (f : G ≃* G) {H K : Subgroup G} :
-    H.map f.toMonoidHom ≤ K.map f.toMonoidHom ↔ H ≤ K :=
-  Subgroup.map_le_map_iff_of_injective f.injective
-
 theorem map_equiv_eq_bot_iff (f : G ≃* G) (H : Subgroup G) :
     H.map f.toMonoidHom = ⊥ ↔ H = ⊥ :=
   Subgroup.map_eq_bot_iff_of_injective H f.injective
-
-theorem map_equiv_inf (f : G ≃* G) (H K : Subgroup G) :
-    (H ⊓ K).map f.toMonoidHom = H.map f.toMonoidHom ⊓ K.map f.toMonoidHom :=
-  Subgroup.map_inf H K f.toMonoidHom f.injective
-
-theorem normalizer_map_equiv (f : G ≃* G) (H : Subgroup G) :
-    Subgroup.normalizer ((H.map f.toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (H : Set G)).map f.toMonoidHom :=
-  (Subgroup.map_equiv_normalizer_eq H f).symm
-
-theorem centralizer_map_equiv (f : G ≃* G) (K : Subgroup G) :
-    Subgroup.centralizer ((K.map f.toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (K : Set G)).map f.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h k hk
-    apply f.injective
-    simpa using h (f k) ⟨k, hk, rfl⟩
-  · rintro h _ ⟨k, hk, rfl⟩
-    have := congrArg f (h k hk)
-    simpa using this
 
 theorem map_pCoreOf_le_pCoreOf_map (p : ℕ) (f : G ≃* G) (H : Subgroup G) :
     (pCoreOf p H).map f.toMonoidHom ≤ pCoreOf p (H.map f.toMonoidHom) := by
@@ -229,14 +192,14 @@ theorem pCoreOf_map_equiv (p : ℕ) (f : G ≃* G) (H : Subgroup G) :
     pCoreOf p (H.map f.toMonoidHom) = (pCoreOf p H).map f.toMonoidHom := by
   refine le_antisymm ?_ (map_pCoreOf_le_pCoreOf_map p f H)
   have h1 := map_pCoreOf_le_pCoreOf_map p f.symm (H.map f.toMonoidHom)
-  rw [map_equiv_symm_map_equiv] at h1
+  rw [SignalizerFunctorTheorem.Glauberman.map_map_symm] at h1
   have h2 := Subgroup.map_mono (f := f.toMonoidHom) h1
   rwa [map_equiv_map_equiv_symm] at h2
 
 theorem charTwo_map_equiv_iff (f : G ≃* G) (H : Subgroup G) :
     CharTwo (H.map f.toMonoidHom) ↔ CharTwo H := by
   unfold CharTwo
-  rw [pCoreOf_map_equiv 2 f H, centralizer_map_equiv, ← map_equiv_inf, map_equiv_le_map_equiv_iff]
+  rw [pCoreOf_map_equiv 2 f H, Quasithin.H13.NQCore.L3Odd.centralizer_map_equiv, ← Literature.GL52.map_inf_equiv, map_le_map_mulEquiv_iff]
 
 theorem IsTwoLocal.map_equiv {K : Subgroup G} (hK : IsTwoLocal K) (f : G ≃* G) :
     IsTwoLocal (K.map f.toMonoidHom) := by
@@ -252,20 +215,9 @@ theorem quasithinIsMaxTwoLocal_map_equiv {K : Subgroup G}
   have h1 : IsTwoLocal (H.map f.symm.toMonoidHom) := IsTwoLocal.map_equiv hH f.symm
   have h2 : K ≤ H.map f.symm.toMonoidHom := by
     have := Subgroup.map_mono (f := f.symm.toMonoidHom) hle
-    rwa [map_equiv_symm_map_equiv] at this
+    rwa [SignalizerFunctorTheorem.Glauberman.map_map_symm] at this
   have h3 := hK.2 _ h1 h2
   rw [← h3, map_equiv_map_equiv_symm]
-
-theorem map_conj_eq_self_of_mem {M : Subgroup G} {m : G} (hm : m ∈ M) :
-    M.map (MulAut.conj m).toMonoidHom = M := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    have := M.mul_mem (M.mul_mem hm h) (M.inv_mem hm)
-    simpa [mul_assoc] using this
-  · intro hx
-    exact M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm
 
 end Transport
 
@@ -391,3 +343,30 @@ theorem maxTwoLocal_centralizer_transfer {A : Set E} {Z M : Subgroup E} (hZ : Z 
 end CentralizerTransfer
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.Quasithin.C126.Nat
+open CFSG.QuasithinUnique
+open scoped Pointwise
+variable {Γ : Type} [Group Γ] [Finite Γ]
+
+public theorem le_normalizer_of_normal_sylow {N P : Subgroup Γ} (hP : IsSylowTwoOf P N)
+    (hPN : N ≤ Subgroup.normalizer (P : Set Γ)) {x : Γ}
+    (hx : x ∈ Subgroup.normalizer (N : Set Γ)) : x ∈ Subgroup.normalizer (P : Set Γ) := by
+  have hle : P.map (MulAut.conj x).toMonoidHom ≤ N := by
+    rintro _ ⟨y, hy, rfl⟩
+    have := (Subgroup.mem_normalizer_iff.1 hx y).1 (hP.1 hy)
+    simpa [MulAut.conj_apply] using this
+  have hP' : IsSylowTwoOf (P.map (MulAut.conj x).toMonoidHom) N := by
+    refine isSylowTwoOf_of_card_eq hle ?_ ?_
+    · exact hP.isPGroup.map _
+    · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
+      exact hP.card_eq
+  obtain ⟨h, hh, hPh⟩ := hP.exists_conj hP'
+  have hhP : P.map (MulAut.conj h).toMonoidHom = P :=
+    Subgroup.mem_normalizer_iff_map_conj_eq.1 (hPN hh)
+  rw [hhP] at hPh
+  exact Subgroup.mem_normalizer_iff_map_conj_eq.2 hPh
+
+end CFSG.Quasithin.C126.Nat

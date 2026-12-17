@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeBasis
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndNode
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,19 +14,13 @@ open CFSG.Assembly CFSG.StandardType.TypeA
 
 variable {d : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem units_eq_one (hK : Nat.card K = 2) (u : Kˣ) : u = 1 := by
-  apply Units.ext
-  rcases eq_zero_or_eq_one_of_card hK (u : K) with h | h
-  · exact absurd h u.ne_zero
-  · rw [h, Units.val_one]
-
 theorem conjAut_injective (hK : Nat.card K = 2) (hd : 0 < d) :
     Function.Injective (conjAut d K) := by
   rw [injective_iff_map_eq_one]
   intro A hA
   obtain ⟨c, hc⟩ := exists_scalar_of_conjAut_eq_one hA
   obtain ⟨u, hu⟩ := exists_unit_of_scalar hd hc
-  rw [hu, units_eq_one hK u, map_one]
+  rw [hu, unit_eq_one_of_card_two hK u, map_one]
 
 theorem card_le_pow_half {G : Type*} [Group G] {X : Subgroup G} (hX : IsElemAbelian 3 X)
     (h : Nat.card X ^ 2 ≤ 3 ^ d) : Nat.card X ≤ 3 ^ (d / 2) := by
@@ -34,7 +29,7 @@ theorem card_le_pow_half {G : Type*} [Group G] {X : Subgroup G} (hX : IsElemAbel
   swap
   · rw [Nat.card_eq_zero_of_infinite]
     exact Nat.zero_le _
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (TableB.isPGroup_of_isElemAbelian hX)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX)
   rw [hk, ← pow_mul] at h
   rw [hk]
   have h2 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).mp h
@@ -80,7 +75,7 @@ theorem ggBstarBound_two (hK : Nat.card K = 2) (hd : 3 ≤ d) :
   exfalso
   have h1 := card_le_mul_card_inf_linear Nat.prime_three (by norm_num) hd hEh
   have hD : IsElemAbelian 3 (Eh ⊓ linearAutGroup d K : Subgroup _) :=
-    TableB.isElemAbelian_mono hEh inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left
   have h2 : Nat.card (Eh ⊓ linearAutGroup d K : Subgroup _) ≤ 3 ^ (d / 2) :=
     card_le_pow_half hD (card_sq_le_of_subset_conjAut hK (by omega) hD
       (fun x hx => mem_linearAutGroup_iff.mp hx.2))

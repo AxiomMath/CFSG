@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S63CD4Kit
 public import CFSG.LargeExtraspecial.S63CD4Inputs
 public import CFSG.Quasithin.Recognition.CertTriality
 public import CFSG.Quasithin.Recognition.CertTrialityFaithful
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -38,7 +40,7 @@ theorem validR_mulR {X Y : Array ℕ} (hX : X.size = 24) (hY : validR Y = true) 
   rw [validR_iff] at hY ⊢
   have hY' : ∀ j < 24, Y[j]?.getD 0 < 2 ^ 24 := by
     intro j hj
-    rw [getElem?_getD_of_lt (by omega)]
+    rw [getD_eq_getElem! (by omega)]
     exact hY.2 j hj
   refine ⟨by simp [mulR, mulRows, hX], fun i hi => ?_⟩
   rw [getElem!_pos _ i (by simp [mulR, mulRows, hX]; omega)]
@@ -169,14 +171,6 @@ theorem validR_t0R : validR t0R = true := validR_d4Word (by decide)
 @[expose] noncomputable def d4U : Subgroup trialityGroup8 :=
   Subgroup.closure (genSet uGH uGens.size)
 
-theorem uGens_size : uGens.size = 4 := rfl
-
-theorem lGens_size : lGens.size = 6 := rfl
-
-theorem qGens_size : qGens.size = 8 := rfl
-
-theorem cGens_size : cGens.size = 4 := rfl
-
 theorem uGens_getElem {i : ℕ} (hi : i < 4) : uGens[i]! = d4Gens[uIdx.getD i 0]! := by
   interval_cases i <;> simp [uGens, uIdx]
 
@@ -262,7 +256,7 @@ theorem repE_inv_of_invOK {D : EnumData} {n : ℕ} {S : Subgroup trialityGroup8}
 theorem pow_4096_eq_one {x : trialityGroup8} {k : ℕ}
     (hk : x ^ 2 ^ k = 1) : x ^ 4096 = 1 := by
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  have h2 : orderOf x ∣ 211341312 := card_trialityGroup8 ▸ _root_.orderOf_dvd_natCard x
+  have h2 : orderOf x ∣ 211341312 := CertificateChecks.KernelD4.card8078 ▸ _root_.orderOf_dvd_natCard x
   rw [hj] at h2
   have hj12 : j ≤ 12 := by
     by_contra hc
@@ -272,3 +266,31 @@ theorem pow_4096_eq_one {x : trialityGroup8} {k : ℕ}
   exact (Nat.pow_dvd_pow 2 hj12).trans (by norm_num)
 
 end CFSG.LargeExtraspecial.S63
+
+end
+
+namespace CFSG.LargeExtraspecial.A2Mod
+open CFSG.Quasithin
+open CFSG.LargeExtraspecial.S63
+
+public theorem d4Word_append (l₁ l₂ : List ℕ) : d4Word (l₁ ++ l₂) = d4Word l₁ * d4Word l₂ := by
+  simp only [d4Word, List.map_append, List.prod_append]
+
+end CFSG.LargeExtraspecial.A2Mod
+
+namespace CFSG.Quasithin.D4Hex
+open CFSG.LargeExtraspecial.S63
+open CFSG.Quasithin
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+
+public theorem gen_mem_d4U {k : ℕ} (hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 6) : d4GenG k ∈ d4U := by
+  have key : ∀ i < 4, uGH i ∈ d4U := fun i hi =>
+    Subgroup.subset_closure ⟨i, by rw [uGens_size]; exact hi, rfl⟩
+  rcases hk with rfl | rfl | rfl | rfl
+  · exact key 0 (by norm_num)
+  · exact key 1 (by norm_num)
+  · exact key 2 (by norm_num)
+  · exact key 3 (by norm_num)
+
+end CFSG.Quasithin.D4Hex

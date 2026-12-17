@@ -19,15 +19,6 @@ theorem rightConjugate_subgroupOf {X C : Subgroup G} (h : ↥C) :
   ext y
   simp only [mem_rightConjugate_iff, mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
 
-omit [Finite G] in
-theorem rightConjugate_le_of_le {X C : Subgroup G} (hXC : X ≤ C) {h : G} (hh : h ∈ C) :
-    rightConjugate X h ≤ C := by
-  intro y hy
-  rw [mem_rightConjugate_iff] at hy
-  have : y = h⁻¹ * (h * y * h⁻¹) * h := by group
-  rw [this]
-  exact C.mul_mem (C.mul_mem (C.inv_mem hh) (hXC hy)) hh
-
 theorem Hyp19.hyp19K {z : G} {X T : Subgroup G} (hH : Hyp19 G z X T) :
     Hyp19K ↥(centralizer ({z} : Set G))
       ⟨z, mem_centralizer_singleton_iff.mpr rfl⟩
@@ -56,7 +47,7 @@ theorem Hyp19.hyp19K {z : G} {X T : Subgroup G} (hH : Hyp19 G z X T) :
   refine ⟨?_, ⟨?_, ?_, ?_⟩, ?_, fun x hx => mem_subgroupOf.mpr (hH.le_T (mem_subgroupOf.mp hx)),
     ?_, ?_⟩
   · exact mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
-  · exact CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (subgroupOfEquivOfLe hH.le).symm hH.extraspecial
   · rw [Subgroup.orderOf_mk]
     exact hH.order
@@ -68,7 +59,7 @@ theorem Hyp19.hyp19K {z : G} {X T : Subgroup G} (hH : Hyp19 G z X T) :
   · intro h hle
     rw [rightConjugate_subgroupOf] at hle ⊢
     have hle' : rightConjugate X (h : G) ≤ T := fun y hy => by
-      have := hle (mem_subgroupOf.mpr (show ((⟨y, rightConjugate_le_of_le hH.le h.2 hy⟩ : ↥C) :
+      have := hle (mem_subgroupOf.mpr (show ((⟨y, AschbacherTheorem3.rightConjugate_le_of_mem hH.le h.2 hy⟩ : ↥C) :
         G) ∈ rightConjugate X (h : G) from hy))
       exact mem_subgroupOf.mp this
     rw [hH.weak h h.2 hle']

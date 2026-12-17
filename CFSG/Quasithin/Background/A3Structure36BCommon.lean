@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3Structure36BCommonBase
 
 public import CFSG.Quasithin.Background.A3Structure36BElem
 public import CFSG.Quasithin.Background.A3Structure36BHeis
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem pCore_le_commutator_radical (hF : A36CaseBFacts) (h : A36BHyp X) {K : Su
     have h3 : x ^ 2 ∈ ⁅CFSG.solvableRadical X, CFSG.solvableRadical X⁆ := by
       have := inv_mem (h2 ▸ hcomm)
       simpa using this
-    refine mem_of_sq_mem_of_odd_orderOf h3 ?_
+    refine qp_mem_of_sq_mem_of_odd h3 ?_
     have := hodd ⟨x, hx⟩
     rwa [← Subgroup.orderOf_coe] at this
   · have hP : D.P = ⊤ := eq_top_of_isPOnePlusTwo h hK hF.l2mult hq D hDK hH

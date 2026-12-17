@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.OuterInvolutionPairs
 public import CFSG.Quasithin.Vol2.Ch11SecE3L0
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFieldComponentBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -19,7 +21,7 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane (linearFieldPart)
 open CFSG.Quasithin.Vol2.Ch11
-open CFSG.Quasithin.Vol2.Ch11.SecU1.L3I (conjAut_inner_of_pow_inner mem_of_congr_eq_conj)
+open CFSG.Quasithin.Vol2.Ch11.SecU1.L3I (conjAut_inner_of_pow_inner)
 open CFSG.SeitzReduction.LinearPilot (linearFieldPart_eq_one_iff linearFieldPart_mulAut_conj)
 open Subgroup
 open scoped MatrixGroups
@@ -40,7 +42,7 @@ theorem isCyclic_map_outer_psl3_of_statedModel {X : Type} [Group X] [Finite X]
     CFSG.GH74.KGroups.L3Eps.lin_outer_two_le hp2 hX h3
   have hcardB : Nat.card Bbar ≤ 2 :=
     (Nat.le_of_dvd (Nat.ordProj_pos (Nat.card (Outer X)) 2) hdiv).trans hle
-  exact CFSG.GH74.Generic.isCyclic_of_card_le_two hcardB
+  exact isCyclic_of_natCard_le_two hcardB
 
 theorem outer_pair_psl3_of_statedModel {L : Subgroup G} [L.Normal]
     (hC : Subgroup.centralizer (L : Set G) = ⊥)
@@ -60,7 +62,7 @@ theorem outer_pair_psl3 {L : Subgroup G} [L.Normal]
       orderOf t₁ = 2 → orderOf t₂ = 2 → t₁ * t₂ = t₂ * t₁ → t₁ * t₂ ∈ L := by
   have : Finite ↥L := Subtype.finite
   exact outer_pair_psl3_of_statedModel hC hp2
-    (CFSG.GH74.Generic.stated_of_lieModel_PSL hL) h3
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL) h3
 
 theorem outer_pair_psl3_of_almostSimple {L : Subgroup G}
     (hAS : CFSG.Quasithin.Vol2.Ch11.SecE3.AlmostSimple L)
@@ -90,7 +92,7 @@ theorem conjNormal_transport_eq_conjAut_mul_dualAut
     rw [hα, ← map_pow (MulAut.congr e), ← map_pow (MulAut.conjNormal (H := L))]
     rw [show MulAut.conjNormal (H := L) (g ^ 2 ^ k) = MulAut.conj l from
       MulAut.conjNormal_val (h := l)]
-    exact CFSG.mulAut_congr_conj e l
+    exact congr_conj_eq e l
   have hn : 3 ≤ 3 := by norm_num
   have hfc : linearFieldPart K hn α = 1 := by
     have hpow : (linearFieldPart K hn α) ^ (2 ^ k) = 1 := by
@@ -114,7 +116,7 @@ theorem conjNormal_transport_eq_conjAut_mul_dualAut
       rw [← hαconj]
       exact hαpow
     obtain ⟨z', hz'⟩ := conjAut_inner_of_pow_inner A hpowA
-    exact absurd (mem_of_congr_eq_conj hAS.centralizer_eq e (by
+    exact absurd (PSpOuter.mem_of_congr_eq_conj hAS.centralizer_eq e (by
       rw [← hα, hαconj, hz'])) hgL
   · refine ⟨A, ?_⟩
     rw [← hα]

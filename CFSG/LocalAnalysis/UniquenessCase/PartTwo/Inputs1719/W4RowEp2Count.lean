@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HyperplaneOrbit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowEp2Lines
 import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -36,10 +38,10 @@ private theorem fixV_eq_sup_inf_ker {W : Type} [CommGroup W] [Finite W]
     have hkD : k ∈ fixV D := by
       have hk_eq : k = u⁻¹ * w := by rw [← huk, inv_mul_cancel_left]
       rw [hk_eq]
-      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (fixV_anti hDA hu)) hw
+      exact Subgroup.mul_mem _ (Subgroup.inv_mem _ (s16t_blk_fixV_anti hDA hu)) hw
     rw [← huk]
     exact Subgroup.mem_sup.2 ⟨u, hu, k, Subgroup.mem_inf.2 ⟨hkD, hk⟩, rfl⟩
-  · exact sup_le (fixV_anti hDA) inf_le_left
+  · exact sup_le (s16t_blk_fixV_anti hDA) inf_le_left
 
 theorem index_mul_card_inf_ker_normHom_eq {W : Type} [CommGroup W] [Finite W]
     {A D : Subgroup (MulAut W)} (hDA : D ≤ A)
@@ -172,14 +174,6 @@ theorem ep2_lines_mem_iff {W : Type} [CommGroup W] [Finite W]
       Finset.card_range]
   exact ⟨h𝒟, hcard𝒟⟩
 
-private theorem eq_of_mul_eq_of_index_eq {i j d e K : ℕ} (hi : 0 < i)
-    (h1 : i * d = K) (h2 : j * e = K) (hij : i = j) : d = e := by
-  have h : i * d = i * e := by
-    calc i * d = K := h1
-      _ = j * e := h2.symm
-      _ = i * e := by rw [hij]
-  exact Nat.mul_left_cancel hi h
-
 private theorem ep2_index_pow {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w * w = 1) {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {A : Subgroup (MulAut W)} (hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
@@ -231,10 +225,10 @@ private theorem ep2_c_pow {W : Type} [CommGroup W] [Finite W]
     intro v hv
     obtain ⟨hvD, hvK⟩ := Subgroup.mem_inf.1 hv
     refine Subgroup.mem_inf.2 ⟨?_, hKinv b hbA v hvK⟩
-    rw [mem_fixV_zpowers]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     have habv : a (b v) = b (a v) := by
       simpa [MulAut.mul_apply] using congrArg (fun f : MulAut W => f v) hab
-    rw [habv, mem_fixV_zpowers.1 hvD]
+    rw [habv, Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hvD]
   have hbpV : ∀ v ∈ V, (b ^ p) v = v := by
     intro v _
     rw [hb, MulAut.one_apply]
@@ -242,10 +236,10 @@ private theorem ep2_c_pow {W : Type} [CommGroup W] [Finite W]
     intro v hv hbv
     obtain ⟨hvD, hvK⟩ := Subgroup.mem_inf.1 hv
     have hvDb : v ∈ fixV (Subgroup.zpowers b) := by
-      rw [mem_fixV_zpowers]
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       exact hbv
     have hvA : v ∈ fixV A := by
-      rw [hA, fixV_sup]
+      rw [hA, RankThreeUC.fixV_sup_RT]
       exact Subgroup.mem_inf.2 ⟨hvD, hvDb⟩
     have hmem : v ∈ fixV A ⊓ (normHom A).ker := Subgroup.mem_inf.2 ⟨hvA, hvK⟩
     rw [hfix, Subgroup.mem_bot] at hmem

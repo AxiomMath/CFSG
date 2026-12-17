@@ -3,7 +3,11 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.AbelianSylow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
-public import Certificates.Certificate13635
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Co3T.Facts
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -15,20 +19,6 @@ open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving CFSG.Monster.B.Co2 CFSG.M
   CFSG.Sporadic.Schreier.Co3.Native
 
 section Checks
-
-theorem qCheck_eq : qCheck () = true := Certificates.certificate13635.1
-
-theorem dCheck_eq : dCheck () = true := Certificates.certificate13635.2.1
-
-theorem hypCheck_eq : hypCheck () = true := Certificates.certificate13635.2.2.1
-
-theorem fusCheck_eq : fusCheck () = true := Certificates.certificate13635.2.2.2.1
-
-theorem transCheck_eq : transCheck () = true := Certificates.certificate13635.2.2.2.2.1
-
-theorem cCheck_eq : cCheck () = true := Certificates.certificate13635.2.2.2.2.2.1
-
-theorem classCheck_eq : classCheck () = true := Certificates.certificate13635.2.2.2.2.2.2
 
 end Checks
 
@@ -58,8 +48,6 @@ theorem eq_one_of_fixes_base {c : Equiv.Perm (Fin 276)} (hc : c ∈ co3P)
 
 end Chain
 
-theorem keys_lt : ∀ q ∈ keys, q < 276 := by decide
-
 @[expose] noncomputable def Qg : Subgroup (Equiv.Perm (Fin 276)) :=
   Subgroup.closure (permsA 276 (qGens ()))
 
@@ -69,7 +57,7 @@ section Q
 
 theorem qCheck_parts : enumOK 276 (qGens ()) keys (qCert ()) = true ∧
     (qCert ()).pts.size = 2187 ∧ ∀ k < 4, inP (levels ()) (qGens ())[k]! = true := by
-  have h := qCheck_eq
+  have h := CertificateChecks.KernelCo3T.qCheck_eq
   simp only [qCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, fun k hk => allLt_spec h3 hk⟩
@@ -88,7 +76,7 @@ end Q
 theorem factorization_card_co3P_three :
     (Nat.card co3P).factorization 3 = 7 := by
   rw [card_co3P, show (495766656000 : ℕ) = 3 ^ 7 * 226688000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -143,7 +131,7 @@ theorem dCheck_parts :
       eqA 276 (powArr 276 (dGens ())[i]! 3) (idA 276) = true) ∧
     (∀ i < 5, ∀ j < 5, CFSG.RankThree.Native.commA 276 (dGens ())[i]! (dGens ())[j]! = true) ∧
     (∀ k < 243, ∀ k' < 243, k = k' ∨ eqA 276 (dElts ())[k]! (dElts ())[k']! = false) := by
-  have h := dCheck_eq
+  have h := CertificateChecks.KernelCo3T.dCheck_eq
   simp only [dCheck, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun i hi => ?_, fun i hi j hj => allLt_spec (allLt_spec h2 hi) hj,
@@ -208,7 +196,7 @@ theorem φ_injective : Function.Injective φ := by
 
 theorem card_Dg : Nat.card Dg = 243 := by
   rw [Dg, MonoidHom.range_eq_map, Subgroup.card_map_of_injective φ_injective, Subgroup.card_top,
-    card_vec]
+    ggKGTr_card_multiplicative]
   norm_num
 
 theorem Dg_comm : ∀ x ∈ Dg, ∀ y ∈ Dg, x * y = y * x := by
@@ -237,12 +225,6 @@ theorem Dg_le : Dg ≤ co3P := by
 
 end D
 
-theorem anyLt_true {n : ℕ} {p : ℕ → Bool} (h : anyLt n p = true) : ∃ i < n, p i = true := by
-  unfold anyLt at h
-  rw [Nat.any_eq_finRange_any, List.any_eq_true] at h
-  obtain ⟨⟨i, hi⟩, -, h⟩ := h
-  exact ⟨i, hi, h⟩
-
 @[expose] def hypG : Array (Array Nat) := hypTuples.map (rebuild (levels ()))
 
 @[expose] def hypC : Array (Array Nat) :=
@@ -267,7 +249,7 @@ theorem hypCheck_parts : hypG.size = 121 ∧
       ∀ l < 7, (hypC[j]!)[l]! < 243 ∧
         ((dElts ())[(hypC[j]!)[l]!]!)[(hypG[j]!)[0]!]! = (hypG[j]!)[l]!) ∧
     (∀ m < 243, m = 0 ∨ ∃ j < 121, ∀ l < 7, dot3 m (hypC[j]!)[l]! = 0) := by
-  have h : hypCheck () = true := hypCheck_eq
+  have h : hypCheck () = true := CertificateChecks.KernelCo3T.hypCheck_eq
   unfold hypCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -283,7 +265,7 @@ theorem hypCheck_parts : hypG.size = 121 ∧
     rcases h4 with h0 | h0
     · exact Or.inl h0
     · right
-      obtain ⟨j, hj, hjl⟩ := anyLt_true h0
+      obtain ⟨j, hj, hjl⟩ := Co2T.anyLt_true h0
       refine ⟨j, hj, fun l hl => ?_⟩
       have h5 := allLt_spec hjl hl
       rw [beq_iff_eq] at h5
@@ -446,7 +428,7 @@ theorem cCheck_parts : validA 276 (yArr ()) = true ∧ inP (levels ()) (yArr ())
     eqA 276 (powArr 276 (yArr ()) 3) (idA 276) = true ∧ eqA 276 (yArr ()) (idA 276) = false ∧
     centOKP 3 276 co3ChainArrs co3ChainBaseArr (yArr ()) yRels (cGens ()) keys (cCert ()) 4536 =
       true := by
-  have h : cCheck () = true := cCheck_eq
+  have h : cCheck () = true := CertificateChecks.KernelCo3T.cCheck_eq
   unfold cCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
     Bool.not_eq_true'] at h
@@ -471,7 +453,7 @@ theorem classCheck_parts : ∀ i < (cCert ()).pts.size,
         eqA 276 (powArr 276 (cCert ()).pts[i]! 7) (idA 276) = false) ∨
       commCount (cCert ()).pts (cCert ()).pts[i]! < 81 := by
   intro i hi
-  have h : classCheck () = true := classCheck_eq
+  have h : classCheck () = true := CertificateChecks.KernelCo3T.classCheck_eq
   unfold classCheck at h
   have h1 := allLt_spec h hi
   simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.or_eq_false_iff, decide_eq_true_eq] at h1
@@ -545,7 +527,7 @@ theorem gLAPPrimeCoreOf_eq_bot_of_y {s : ↥co3P}
       exact centralizer_y_sq
   have hmap := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_glaPPrimeCoreOf_of_injective 3
     co3P.subtype co3P.subtype_injective (Subgroup.centralizer ({s} : Set ↥co3P))
-  have hc := CFSG.HardMathSupport.Timmesfeld.Coordinator.map_inf_centralizer_of_injective
+  have hc := map_inf_centralizer_singleton
     co3P.subtype co3P.subtype_injective ⊤ s
   rw [top_inf_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hc
   have hsub : co3P.subtype s = (s : Equiv.Perm (Fin 276)) := rfl
@@ -573,7 +555,7 @@ theorem fusCheck_parts : ∀ k < 2187,
         eqA 276 (conjA 276 (qCert ()).pts[u]! (qCert ()).pts[k]!)
           (compA 276 (lineArr j) (lineArr j)) = true := by
   intro k hk
-  have h : fusCheck () = true := fusCheck_eq
+  have h : fusCheck () = true := CertificateChecks.KernelCo3T.fusCheck_eq
   unfold fusCheck at h
   rw [Bool.and_eq_true] at h
   have h1 := allLt_spec h.2 hk
@@ -583,8 +565,8 @@ theorem fusCheck_parts : ∀ k < 2187,
   · exact Or.inr (Or.inl h1)
   · exact Or.inr (Or.inr (Or.inl h1))
   · right; right; right
-    obtain ⟨u, hu, hj⟩ := anyLt_true h1
-    obtain ⟨j, hj', hjj⟩ := anyLt_true hj
+    obtain ⟨u, hu, hj⟩ := Co2T.anyLt_true h1
+    obtain ⟨j, hj', hjj⟩ := Co2T.anyLt_true hj
     rw [Bool.or_eq_true, getElem!_lines hj', getElem!_lines2 hj'] at hjj
     exact ⟨u, hu, j, hj', hjj⟩
 
@@ -594,7 +576,7 @@ theorem transCheck_parts : ∀ j < 12, validA 276 (transArr j) = true ∧
       eqA 276 (conjA 276 (transArr j) (lineArr j)) (yArr ()) = true ∨
       eqA 276 (conjA 276 (transArr j) (lineArr j)) (compA 276 (yArr ()) (yArr ())) = true) := by
   intro j hj
-  have h : transCheck () = true := transCheck_eq
+  have h : transCheck () = true := CertificateChecks.KernelCo3T.transCheck_eq
   unfold transCheck at h
   have h1 := allLt_spec h hj
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h1
@@ -608,14 +590,14 @@ theorem transCheck_parts : ∀ j < 12, validA 276 (transArr j) = true ∧
 theorem mem_Dg_of_inD {a : Array ℕ} {A : Equiv.Perm (Fin 276)} (ha : Rep 276 a A)
     (h : inD (dElts ()) a = true) : A ∈ Dg := by
   unfold inD at h
-  obtain ⟨i, hi, hai⟩ := anyLt_true h
+  obtain ⟨i, hi, hai⟩ := Co2T.anyLt_true h
   rw [(eqA_iff ha (rep_dElts hi)).1 hai]
   exact ⟨_, rfl⟩
 
 theorem exists_conj_D_or_y {x : Equiv.Perm (Fin 276)} (hx : x ∈ co3P) (hxo : orderOf x = 3) :
     ∃ h ∈ co3P, h * x * h⁻¹ ∈ Dg ∨ h * x * h⁻¹ = yPerm ∨ h * x * h⁻¹ = yPerm ^ 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hgP, hgQ⟩ := exists_conj_mem_of_full Qg_le
+  obtain ⟨g, hgP, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card Qg_le
     (by rw [card_Qg, factorization_card_co3P_three]; norm_num) hx hxo
   set t := g⁻¹ * x * g with htdef
   have hto : orderOf t = 3 := by

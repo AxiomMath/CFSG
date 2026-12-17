@@ -71,7 +71,7 @@ theorem move_of_frame {P : Type} [Group P] {Yh : Subgroup P} {K : Type} [Field K
       Subtype.ext (hsV x (Subgroup.mem_subgroupOf.mp hx))
     rw [← map_inv φ, ← map_mul φ, ← map_mul φ, hx', map_inv]
   have hd1 : ProjGenLinGroup.mk (Sec4.diagTau hτ) ≠ 1 := fun h =>
-    Sec4.diagTau_not_mem_statedScalars hτ hτ1 (Sec4.mk_eq_one_iff_mem_statedScalars.mp h)
+    Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1 (Sec4.mk_eq_one_iff_mem_statedScalars.mp h)
   have hord : orderOf (ProjGenLinGroup.mk (Sec4.diagTau hτ)) = 3 :=
     orderOf_eq_prime (hWe.2 _ hdW) hd1
   obtain ⟨w, hwW, hwd⟩ :

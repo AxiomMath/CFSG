@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOther
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelOrders
 public import CFSG.LocalAnalysis.StandardType.GGQTwoUnitaryFullComponent
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangQ1DSmall
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem card_sq_le_of_elemAbelian_linear_two
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (d : ℕ)
     (E : Subgroup (LargeEvenProj (LargeEvenSLGroup (Fin d) K)))
     (hE : CFSG.Open.IsElemAbelian 3 E) : Nat.card E ^ 2 ≤ 3 ^ d := by
-  let : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  let : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   have hsc : (LargeEvenScalars (Fin d) K).subgroupOf (LargeEvenSLGroup (Fin d) K) = ⊥ := by
     rw [largeEvenSLGroup_eq_statedSL]
@@ -81,7 +82,7 @@ theorem not_full_linear_of_marking
   have hβ := beta_image_of_index hS.1.1.2.1.2.1 hL θ hN hidx
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin (lab.rank + 1)) K)) = ⊥ :=
     center_largeEvenProj_largeEvenSLGroup_eq_bot (by omega)
-  have hconj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   let E := (ggBeta L θ hN).range.comap (MulAut.conj :
     LargeEvenProj (LargeEvenSLGroup (Fin (lab.rank + 1)) K) →* MulAut _)
   have hinner : (ggBeta L θ hN).range ≤ (MulAut.conj :
@@ -142,7 +143,7 @@ theorem not_full_triality_of_marking
     exact hab (h.is_comm.comm a b)
   have hZ : Subgroup.center R = ⊥ :=
     TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
-  have hconj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hβ := beta_image_of_index hS.1.1.2.1.2.1 hS.2.1.1 θ hN hidx
   let E := (ggBeta L θ hN).range.comap (MulAut.conj : R →* MulAut R)
   have hinner : (ggBeta L θ hN).range ≤ (MulAut.conj : R →* MulAut R).range := by
@@ -188,7 +189,7 @@ theorem not_full_tits_of_marking
   let : Field K := hField
   let : Finite K := hFinite
   have hK : Nat.card K = 2 := by simpa using hcard
-  let : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  let : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 1) (by simpa using hK)
   let R := LargeEvenCenterQuot (LargeEvenTwF4H 0 K)
   let : IsSimpleGroup R := hs
@@ -201,9 +202,9 @@ theorem not_full_tits_of_marking
     exact hab (h.is_comm.comm a b)
   have hZ : Subgroup.center R = ⊥ :=
     TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
-  have hconj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hβ := beta_image_of_index hS.1.1.2.1.2.1 hL θ hN hidx
-  have hI := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4)
+  have hI := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4)
     (LargeEvenTwF4H 0 K)
   have hinner : (ggBeta L θ hN).range ≤ (MulAut.conj : R →* MulAut R).range := by
     rintro φ ⟨b, rfl⟩

@@ -72,7 +72,7 @@ theorem exc3core_out_twoD {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP
       2 * compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) - 1) := by
     rcases hA with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp [h1, h2]
-  obtain ⟨e, -, hm⟩ := excRec_twoD SL Nat.prime_three hT hap ha1 i h5 hn hout
+  obtain ⟨e, -, hm⟩ := excRec_twoD_of_root_data SL Nat.prime_three hT hap ha1 i h5 hn hout
   rw [ringChar.eq L 2] at hm
   exact ⟨.POmegaMinus, compRank (componentRoots (rootCharHom a) i), e, hm,
     by rcases hA with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1] <;> decide⟩

@@ -10,6 +10,9 @@ import CFSG.GroupTheory.PCore.InfPCoreOf
 import CFSG.GroupTheory.PCore.NormalPCoreOf
 import CFSG.RankThree.GroupTheory.SteinbergBMSmallTwoSylowOddKernel
 import CFSG.Quasithin.Background.SmithC27Setup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -129,7 +132,7 @@ theorem inf_centralizer_gomiV_le (h : GomiThm45Counterexample c G S) {M : Subgro
   have hGN : G ≤ Subgroup.normalizer (gomiV M : Set Ω) :=
     le_normalizer_gomiV_of_le_normalizer hGM
   have hDnorm : G ≤ Subgroup.normalizer (D : Set Ω) :=
-    (le_inf hGM (hGN.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+    (le_inf hGM (hGN.trans (normalizer_le_centralizer_normalizer
       (gomiV M)))).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hD2 : IsPGroup 2 (autOn D (gomiV G)) := by
     refine isPGroup_iff_pow_pow_eq_one.mpr fun φ => ?_
@@ -175,7 +178,7 @@ theorem odd_card_autOn_inf_centralizer (h : GomiThm45Counterexample c G S) {M : 
     le_normalizer_gomiV_of_le_normalizer hGM
   have hC'norm : G ≤ Subgroup.normalizer (C' : Set Ω) :=
     (le_inf hGM ((gomiV_moduleSetting G).2.trans
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+      (normalizer_le_centralizer_normalizer
         (gomiV G)))).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hR_sylow : IsSylowTwoOf R C' := by
     have hQ_sylow : IsSylowTwoOf Q (G ⊓ Subgroup.centralizer (gomiV G : Set Ω)) :=
@@ -198,7 +201,7 @@ theorem odd_card_autOn_inf_centralizer (h : GomiThm45Counterexample c G S) {M : 
   have hR_bot : autOn R W = ⊥ :=
     AutOn.autOn_eq_bot_of_le_centralizer
       (Subgroup.le_centralizer_iff.mp
-        ((CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf R).trans
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R).trans
           (CFSG.Quasithin.A4.centerOf_le_centralizer R)))
   rw [hR_bot] at hAut_sylow
   have hodd : ¬ 2 ∣ Nat.card (autOn C' W) := by
@@ -214,7 +217,7 @@ theorem le_normalizer_autOn_inf_centralizer {M G : Subgroup Ω} (hMG : M ≤ G)
   have hMC : M ≤ Subgroup.normalizer
       (Subgroup.centralizer (gomiV G : Set Ω) : Set Ω) :=
     hMG.trans (hVG.trans
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup (gomiV G)))
+      (normalizer_le_centralizer_normalizer (gomiV G)))
   have hMinf : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (gomiV G : Set Ω) : Subgroup Ω) : Set Ω) :=
     (le_inf Subgroup.le_normalizer hMC).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -281,7 +284,7 @@ theorem o2Trivial_autOn_gomiV (h : GomiThm45Counterexample c G S) {M : Subgroup 
     exact AutOn.conjAct_mem_autOn_of_mem hxN ⟨x.2, hxCV⟩
   have hodd : Odd (Nat.card (autOn (M ⊓ Subgroup.centralizer (V : Set Ω)) W)) :=
     odd_card_autOn_inf_centralizer h hMG hGM
-  exact CFSG.RankThree.GroupTheory.SteinbergBM.eq_bot_of_isPGroup_two_of_le_odd
+  exact eq_bot_of_isPGroup_two_of_le_odd
     hP2 hPleOdd hodd
 
 theorem pset_autOn_gomiV_nonempty (h : GomiThm45Counterexample c G S) {M : Subgroup Ω}
@@ -299,7 +302,7 @@ theorem pset_autOn_gomiV_nonempty (h : GomiThm45Counterexample c G S) {M : Subgr
         h.isSylowTwoOf).inf_of_le_normalizer hMG hGM)
   have hWS : gomiV M ≤ S :=
     ((CFSG.Quasithin.A4.omegaOneCenterOf_le (pCoreOf 2 M)).trans
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT)).trans inf_le_left
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf hT)).trans inf_le_left
   have hJW : thompsonJ S ≤ Subgroup.centralizer (gomiV M : Set Ω) := by
     rw [thompsonJ]
     refine iSup₂_le fun A hA => ?_

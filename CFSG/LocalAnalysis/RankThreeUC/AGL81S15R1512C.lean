@@ -18,11 +18,6 @@ section Row12
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem equiv_of_centre_bot {S G' : Type*} [Group S] [Group G'] (h : Subgroup.center S = ⊥)
-    (e : (S ⧸ Subgroup.center S) ≃* G') : Nonempty (S ≃* G') :=
-  ⟨(QuotientGroup.quotientBot (G := S)).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq h.symm).trans e)⟩
-
 theorem centre_eq_bot_of_in1512 (hKSMOdd : KSMOdd) (hKSMU4 : KSMU4) {S : Type} [Group S] [Finite S]
     (hS : CFSG.Open.IsQuasisimple S) {d : TauCeti.ValidLieTypeIndex} (hd : In1512 d.1)
     (h2 : ∀ Q, d.1 ≠ .A 2 Q) (h4 : ∀ Q, d.1 ≠ .twistedA 4 Q)

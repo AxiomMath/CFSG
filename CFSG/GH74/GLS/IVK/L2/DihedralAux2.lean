@@ -2,25 +2,13 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.DihedralAux
 
 open DihedralGroup
-
-theorem two_mul_eq_zero_iff' {k : ℕ} [NeZero k] (i : ZMod k) (h : i + i = 0) :
-    i = 0 ∨ i = ((k / 2 : ℕ) : ZMod k) := by
-  have hneg : -i = i := neg_eq_of_add_eq_zero_right h
-  rcases (ZMod.neg_eq_self_iff i).mp hneg with h0 | h1
-  · left; exact h0
-  · right
-    have hk2 : k % 2 = 0 := by
-      have := ZMod.val_lt i
-      omega
-    rw [← ZMod.natCast_zmod_val i]
-    congr 1
-    omega
 
 theorem exists_mul_of_involutions {D : Type*} [Group D] {n : ℕ} (φ : D ≃* DihedralGroup n)
     (x : D) :

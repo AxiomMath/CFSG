@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,7 +57,7 @@ theorem nonempty_mulEquiv_fin_of_card_two_pow {Q : Type} [CommGroup Q] [Finite Q
     (hQ : ∀ q : Q, q ^ 2 = 1) {n : ℕ} (hcard : Nat.card Q = 2 ^ n) :
     Nonempty (Q ≃* Multiplicative (Fin n → ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := Q)
+  exact nonempty_mulEquiv_of_elementary (p := 2) (W := Q)
     (fun a b => mul_comm a b) hQ hcard
 
 end CFSG.Quasithin.H13.L8211G

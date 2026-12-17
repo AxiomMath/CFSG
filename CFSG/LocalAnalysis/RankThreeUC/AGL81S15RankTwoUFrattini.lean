@@ -123,7 +123,7 @@ theorem normalizer_le_gnImg_normalizer_thompsonJ {X : Type} [Group X] [Finite X]
     (hST : S ≤ gnImg T T) (hJS : gnImg T (CFSG.Quasithin.thompsonJ T) ≤ S) :
     Subgroup.normalizer (S : Set (X ⧸ gnC T)) ≤
       gnImg T (Subgroup.normalizer (CFSG.Quasithin.thompsonJ T : Set X)) :=
-  normalizer_le_gnImg_normalizer hT (CFSG.Quasithin.C1GN.thompsonJ_le T)
+  normalizer_le_gnImg_normalizer hT (QuasithinUnique.Setup.Campbell.thompsonJ_le_self' T)
     (Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ T))
     (fun R hWR hRT =>
       (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ R).trans

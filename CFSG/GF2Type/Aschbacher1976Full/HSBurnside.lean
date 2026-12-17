@@ -10,28 +10,6 @@ section Aux
 
 variable {G : Type*} [Group G]
 
-private theorem mem_conjugate_iff_aux {A : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [this] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private theorem conjugate_conjugate_aux (A : Subgroup G) (g h : G) :
-    CFSG.conjugate (CFSG.conjugate A g) h = CFSG.conjugate A (g * h) := by
-  ext x
-  simp only [mem_conjugate_iff_aux]
-  have : g * (h * x * h⁻¹) * g⁻¹ = (g * h) * x * (g * h)⁻¹ := by group
-  rw [this]
-
-private theorem conjugate_eq_iff_mem_normalizer_aux {A : Subgroup G} {g : G} :
-    CFSG.conjugate A g = A ↔ g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff, SetLike.ext_iff]
-  simp only [mem_conjugate_iff_aux, SetLike.mem_coe]
-  exact forall_congr' fun x => Iff.comm
-
 private theorem exists_conj_le_sylow_aux [Finite G] {p : ℕ} [Fact p.Prime] (T : Sylow p G)
     {N Q₁ Q₂ : Subgroup G} (hQ₁N : Q₁ ≤ N) (hQ₂N : Q₂ ≤ N) (hQ₁ : IsPGroup p Q₁)
     (hQ₂ : IsPGroup p Q₂) :
@@ -54,7 +32,7 @@ private theorem exists_conj_le_sylow_aux [Finite G] {p : ℕ} [Fact p.Prime] (T 
     simpa [MulAut.conj_apply] using this
   refine ⟨c, c.2, y, ?_, ?_⟩
   · intro x hx
-    rw [mem_conjugate_iff_aux] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h1 : (⟨y * x * y⁻¹, hQ₁N hx⟩ : N) ∈ (P₁ : Subgroup N) :=
       hP₁ (Subgroup.mem_subgroupOf.2 hx)
     have h2 : y * x * y⁻¹ ∈ (T' : Subgroup G) := hT' ⟨_, h1, rfl⟩
@@ -62,7 +40,7 @@ private theorem exists_conj_le_sylow_aux [Finite G] {p : ℕ} [Fact p.Prime] (T 
     have h4 : y⁻¹ * (y * x * y⁻¹) * y = x := by group
     rwa [h4] at h3
   · intro x hx
-    rw [mem_conjugate_iff_aux] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     have h0 : (⟨(c * y) * x * (c * y)⁻¹, hQ₂N hx⟩ : N) ∈ (P₂ : Subgroup N) :=
       hP₂ (Subgroup.mem_subgroupOf.2 hx)
     have h1 : (c : N)⁻¹ * ⟨(c * y) * x * (c * y)⁻¹, hQ₂N hx⟩ * c ∈ (P₁ : Subgroup N) := by
@@ -91,7 +69,7 @@ theorem burnside_fusion {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hab x hx _ hg
   have hBC : CFSG.conjugate A g⁻¹ ≤ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := fun x hx => by
-    rw [mem_conjugate_iff_aux] at hx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h := hab _ hx a ha
     calc x * (g * a * g⁻¹) = g * ((g⁻¹ * x * g⁻¹⁻¹) * a) * g⁻¹ := by group
@@ -101,10 +79,10 @@ theorem burnside_fusion {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime
   have hBp : IsPGroup p (CFSG.conjugate A g⁻¹) := hAp.map _
   obtain ⟨c, hcC, y, hy1, hy2⟩ := exists_conj_le_sylow_aux P hAC hBC hAp hBp
   have hyN : y ∈ Subgroup.normalizer (A : Set G) :=
-    conjugate_eq_iff_mem_normalizer_aux.1 (hweak y hy1)
-  rw [conjugate_conjugate_aux] at hy2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 (hweak y hy1)
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hy2
   have hxN : g⁻¹ * (c * y) ∈ Subgroup.normalizer (A : Set G) :=
-    conjugate_eq_iff_mem_normalizer_aux.1 (hweak _ hy2)
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 (hweak _ hy2)
   have hgc : g⁻¹ * c ∈ Subgroup.normalizer (A : Set G) := by
     have := Subgroup.mul_mem _ hxN (Subgroup.inv_mem _ hyN)
     simpa [mul_assoc] using this

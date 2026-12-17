@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.FFC8A
 public import CFSG.Quasithin.Background.G64ExtSq
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,13 +14,6 @@ namespace CFSG.Quasithin.B5.G2D
 
 open CFSG.Quasithin CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Explicit
-
-theorem two_pow_inj {a b : ℕ} (h : (2 : ℕ) ^ a = 2 ^ b) : a = b :=
-  Nat.pow_right_injective le_rfl h
-
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem g2_num_ge {q : ℕ} (hq : 4 ≤ q) : 6048 ≤ q ^ 6 * ((q ^ 6 - 1) * (q ^ 2 - 1)) := by
   have h1 : 4 ^ 6 ≤ q ^ 6 := Nat.pow_le_pow_left hq 6
@@ -77,13 +74,6 @@ theorem card_eq_mod {D : FFModel} {H : Subgroup (MulAut S)} {π : D.Gam →* ↥
   have := G64.RealizesVia.card_eq h
   rwa [Subgroup.card_top, Subgroup.card_bot, mul_one] at this
 
-theorem card_natMod_fin {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K]
-    (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
-    Nat.card (FFModel.nat Γ).Mod = Nat.card K ^ Fintype.card ι := by
-  rw [← Nat.card_congr (MulEquiv.ofBijective (G64.natQuot Γ)
-    ⟨G64.natQuot_injective, G64.natQuot_surjective⟩).toEquiv, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_fun, Nat.card_eq_fintype_card (α := ι)]
-
 theorem card_zornQMod {K : Type} [Field K] [Finite K] [CharP K 2]
     (Γ : Subgroup (quasithinZorn K ≃ₗ[K] quasithinZorn K)) :
     Nat.card (FFModel.zornQ Γ).Mod = Nat.card K ^ 6 := by
@@ -91,18 +81,7 @@ theorem card_zornQMod {K : Type} [Field K] [Finite K] [CharP K 2]
     Nat.card_congr (zornSecEquiv (F := K) Γ).toEquiv, Nat.card_congr Multiplicative.toAdd,
     Nat.card_fun, Nat.card_eq_fintype_card (α := Ix3), Fintype.card_sum, Fintype.card_fin]
 
-theorem card_eq_gam {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut S)} {U Z : Subgroup S}
-    {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) : Nat.card H = Nat.card D.Gam :=
-  (Nat.card_congr (FFC.equivOfRealizes hD h).toEquiv).symm
-
 end Cards
-
-theorem one_le_of_card {K : Type} [Field K] [Finite K] {m : ℕ} (h : Nat.card K = 2 ^ m) :
-    1 ≤ m := by
-  by_contra h0
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [h, show m = 0 by omega, pow_zero] at h1
-  exact lt_irrefl _ h1
 
 theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     (hS2 : ∀ s : S, s ^ 2 = 1) {Γ Λ B : Subgroup (MulAut S)} (hHyp : B4Hyp Γ Λ)
@@ -129,9 +108,9 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     exfalso
     obtain ⟨-, ⟨m, K₁, _, _, hK₁, π, hπ⟩, -, -⟩ := h1
     have hc1 := card_eq_of_nat_realizes1527d hπ
-    rw [card_statedSL_two1527d, hK₁] at hc1
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hK₁] at hc1
     have hs := card_eq_mod hπ
-    rw [card_natMod_fin, Fintype.card_fin, hK₁, ← pow_mul] at hs
+    rw [H13.card_mod_nat, Fintype.card_fin, hK₁, ← pow_mul] at hs
     have hm : m * 2 = 6 * n := hS6 _ hs
     rcases hΛ with ⟨rfl, h⟩ | ⟨h2, h⟩
     · have hm3 : m = 3 := by omega
@@ -148,7 +127,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     have hc1 := card_eq_of_nat_realizes1527d hπ
     rw [card_statedSL_three1527d, hK₁] at hc1
     have hs := card_eq_mod hπ
-    rw [card_natMod_fin, Fintype.card_fin, hK₁, ← pow_mul] at hs
+    rw [H13.card_mod_nat, Fintype.card_fin, hK₁, ← pow_mul] at hs
     have hm : m * 3 = 6 * n := hS6 _ hs
     rcases hΛ with ⟨rfl, h⟩ | ⟨h2, h⟩
     · have hm2 : m = 2 := by omega
@@ -163,11 +142,11 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     exfalso
     obtain ⟨⟨m, ⟨K₁, _, _, hK₁, π, hπ⟩, hmJ⟩, -⟩ := h3
     have hs := card_eq_mod hπ
-    rw [card_natMod_fin, hK₁, ← pow_mul] at hs
+    rw [H13.card_mod_nat, hK₁, ← pow_mul] at hs
     have hι : Fintype.card (Fin 2 ⊕ Fin 2) = 4 := rfl
     rw [hι] at hs
     have hm : m * 4 = 6 * n := hS6 _ hs
-    have hm1 : 1 ≤ m := one_le_of_card hK₁
+    have hm1 : 1 ≤ m := one_le_of_card_field hK₁
     have hJ : ffJ Γ = Λ := hmJ (by omega)
     have hc1 := card_eq_of_nat_realizes1527d hπ
     rw [hJ, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK₁] at hc1
@@ -205,7 +184,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
       omega
   ·
     obtain ⟨⟨m, ⟨K₁, _, _, hK₁, π, hπ⟩, hrk, -⟩, hq⟩ := h4
-    have hK₁2 : CharP K₁ 2 := FFC.charP_two_of_card_pow hK₁
+    have hK₁2 : CharP K₁ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK₁
     have hs := card_eq_mod hπ
     rw [card_zornQMod, hK₁, ← pow_mul] at hs
     have hm : m * 6 = 6 * n := hS6 _ hs
@@ -235,7 +214,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     obtain ⟨-, ⟨π, hπ⟩, -⟩ := h6
     have h1 := card_eq_gam (FFC.altDn_faithful (by norm_num)) hπ
     change Nat.card Λ = Nat.card ↥(alternatingGroup (Fin 6)) at h1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
@@ -249,7 +228,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     have h1 := card_eq_gam (FFModel.nat_faithful Γ₀) hπ
     have h2 : Nat.card ↥Γ₀ = 1080 :=
       card_of_isHat1527d hhat (by
-        rw [card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         norm_num [Nat.factorial])
     change Nat.card Λ = Nat.card ↥Γ₀ at h1
     omega
@@ -257,7 +236,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     exfalso
     obtain ⟨-, m, hm45, ⟨K₁, _, _, hK₁, π, hπ⟩, -⟩ := h9
     have hs := card_eq_mod hπ
-    rw [card_natMod_fin, Fintype.card_fin, hK₁, pow_one] at hs
+    rw [H13.card_mod_nat, Fintype.card_fin, hK₁, pow_one] at hs
     have := hS6 _ hs
     omega
   ·
@@ -265,7 +244,7 @@ theorem case4_of_b42 (hIdent : AsB42Ident) {S : Type} [CommGroup S] [Finite S]
     obtain ⟨⟨π, hπ⟩, -⟩ := h10
     have h1 := card_eq_gam (G64.extSq_faithful (by norm_num)) hπ
     change Nat.card Λ = Nat.card ↥(Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) at h1
-    rw [card_statedSL_four_zmod1527d] at h1
+    rw [StatedAPI.card_statedSL_four_zmod_two] at h1
     exact hΛ20160 h1
   ·
     exfalso

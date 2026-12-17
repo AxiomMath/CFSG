@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.BAux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Generic
 public import CFSG.Monster.B.GSide.TwoDNativeOrderFinal
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -37,7 +39,7 @@ theorem fixes_T9S_of_few_conjugates
   have hfin : Finite ↥(Subgroup.centralizer ({t2DS} : Set Shat)) := inferInstance
   have hfinΩ : Finite ↥OmegaPlus := inferInstance
   have hcenΩ : Subgroup.center ↥OmegaPlus = ⊥ :=
-    center_eq_bot_of_isSimpleGroup not_prime_card_omegaPlus
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime not_prime_card_omegaPlus
   have hΩcard : 24 < Nat.card ↥OmegaPlus := by
     have hd : 2 ^ 12 * 3 ^ 5 * 5 ^ 2 * 7 ∣ Nat.card ↥OmegaPlus := dvd_natCard_OmegaPlus
     have := Nat.le_of_dvd Nat.card_pos hd

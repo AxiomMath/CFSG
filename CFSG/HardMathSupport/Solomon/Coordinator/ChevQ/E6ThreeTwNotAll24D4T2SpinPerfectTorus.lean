@@ -14,6 +14,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartOne.KE.D4TranspositionInterface
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 

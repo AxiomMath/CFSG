@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L11b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_mem_Delta_central (h1222 : Stmt12_2_2) {F : Frame126 T L V} (hH :
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hH.hyp.normalizes ht.1, Subgroup.le_normalizer ht.2⟩
     have hwv : t * u * t⁻¹ ∈ Vv L V v :=
-      (Subgroup.mem_normalizer_iff.1 (le_normalizer_commutator_of_le
+      (Subgroup.mem_normalizer_iff.1 (le_normalizer_commutator_of
         (show Subgroup.zpowers t ≤ _ from (Subgroup.zpowers_le).2 htV)
         ((Subgroup.zpowers_le).2 htLv) (Subgroup.mem_zpowers t)) u).1 huv
     have hβw : F.β ⟨_, hwV⟩ = F.β ⟨u, huV⟩ := by
@@ -96,7 +97,7 @@ theorem pCoreOf_le_Hv {v : G} (hGL : Gv v ≤ Subgroup.normalizer (Lv L v : Set 
   have hOG : pCoreOf 2 (Gv v) ≤ Gv v := pCoreOf_le 2 _
   have hN : Lv L v ⊓ pCoreOf 2 (Gv v) ≤ pCoreOf 2 (Lv L v) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (B2F.le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         ((Lv_le_Gv L v).trans (le_normalizer_pCoreOf 2 _)))
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
   intro y hy
@@ -123,7 +124,7 @@ theorem Qv_le_Hv (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V) {v : G} (hv : v ∈ 
   have hLQ : Lv L v ≤ Subgroup.normalizer (Qv T V : Set G) :=
     ((Lv_le_L L v).trans le_sup_left).trans (LT_le_normalizer_Qv h1222 hH)
   have hN : Lv L v ⊓ Qv T V ≤ pCoreOf 2 (Lv L v) :=
-    le_pCoreOf_of_le_normalizer 2 inf_le_left (B2F.le_normalizer_inf Subgroup.le_normalizer hLQ)
+    le_pCoreOf_of_le_normalizer 2 inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hLQ)
       (hH.hyp.sylow.1.to_le (inf_le_right.trans inf_le_left))
   intro q hq
   refine ⟨Qv_le_Gv hv hq, hQN hq, normalizer_le_normalizer_pCoreOf 2 _ (hQN hq),

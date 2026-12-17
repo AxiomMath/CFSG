@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L32Pe
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32NoFF
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32Pc
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32Pd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -18,7 +21,7 @@ theorem noFF12632_of (h56 : AsB56) : NoFF12632 := by
   have hKH : K ≤ H := le_of_mem_cComp h918.K_cComp
   have hXH : K ⊔ T ≤ H := sup_le hKH h918.T_le_H
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := by
-    refine le_normalizer_of_conj fun x hx k hk => ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun x hx k hk => ?_
     rw [← h1.1]
     exact mem_conjClosure hx hk
   have hXK : ∀ x ∈ K ⊔ T, ∀ k ∈ K, x * k * x⁻¹ ∈ K := fun x hx k hk =>
@@ -26,7 +29,7 @@ theorem noFF12632_of (h56 : AsB56) : NoFF12632 := by
   have hT2 : IsPGroup 2 ↥T := h.sylow.2.1
   have hO2 : pCoreOf 2 H ≠ ⊥ := fun h0 => h.V₁_ne_bot (le_bot_iff.1 (h0 ▸
     h.V₁_le_Vp.trans ((le_conjClosure _ _).trans h.conjClosure_Vp_le_pCoreOf)))
-  have hSQX : SQTKGroup ↥(K ⊔ T) := Vol2.Ch10.SecB.C11AmS.K8.sqtkGroup_of_le
+  have hSQX : SQTKGroup ↥(K ⊔ T) := InternalSec.sqtkGroup_mono
     (sqtkGroup_of_pCoreOf_ne_bot hH.hyp.qtke hH.hyp.simple hH.hyp.nonabelian hO2) hXH
   have hQ : G64.IsQuotientOfSQTKCat ↥ρ.range :=
     ⟨↥(K ⊔ T), inferInstance, inferInstance, ρ.ker, inferInstance, SQTKGroup.isSQTKCat hSQX,
@@ -81,12 +84,12 @@ theorem noFF12632_of (h56 : AsB56) : NoFF12632 := by
     refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hq hθs ?_
     by_contra hno
     push Not at hno
-    obtain ⟨a, b, hab⟩ := G64.IsQuasisimple.exists_ne hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
     have ha : a ∈ Subgroup.center ↥(S126.star H K) := hθk (hno a)
     exact hab (Subgroup.mem_center_iff.1 ha b).symm
   rcases h1.2.1 with ⟨F', _, _, hF', ⟨e₁⟩, -⟩ | ⟨F', _, _, hF', ⟨e₁⟩, hidx, hsq⟩
   ·
-    have : IsSimpleGroup (PSL3Model F') := E54.isSimpleGroup_of_lieModel (lieModel_psl3Model hF')
+    have : IsSimpleGroup (PSL3Model F') := OddStandard.Seitz77.CaseB45.isSimpleGroup_of_lieModel_psl_three_four (lieModel_psl3Model hF')
     have hKs : IsSimpleGroup ↥(S126.star H K) := e₁.isSimpleGroup
     have hnc : ∃ a b : ↥(S126.star H K), a * b ≠ b * a := by
       by_contra hc
@@ -111,11 +114,11 @@ theorem noFF12632_of (h56 : AsB56) : NoFF12632 := by
     set eS : ↥(S126.star H K) ≃* SpecialLinearGroup (Fin 3) F' :=
       e₁.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F').symm with heS
     have hKq : CFSG.IsQuasisimple ↥(S126.star H K) :=
-      EmptyFaithfulMultiple.FFL.isQuasisimple_of_mulEquiv e₁.symm
-        (EmptyFaithfulMultiple.FFL.isQuasisimple_statedSL (m := 2) le_rfl F')
+      LocalCores.isQuasisimple_of_mulEquiv e₁.symm
+        (StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) le_rfl F')
     have hZ3 : Nat.card ↥(Subgroup.center ↥(S126.star H K)) = 3 := by
       rw [Nat.card_congr (Subgroup.centerCongr eS).toEquiv]
-      exact Ch9.KGFF.card_center_sl3_four hF'
+      exact card_center_slThree hF'
     have hk3 : Nat.card θ.ker ∣ 3 := by
       have := Subgroup.card_dvd_of_le hθk
       rwa [hZ3] at this

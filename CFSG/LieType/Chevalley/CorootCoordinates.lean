@@ -11,22 +11,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem corootPair_eq_sum
-    {τ : Tag} {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (δ : Fin τ.rank → ℤ) :
-    corootPair β δ = ∑ i, δ i * corootPair β (Pi.single i 1) := by
-  have hN := iform_self_pos_of_isRoot hβ
-  have hδ : δ = ∑ i, δ i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    funext j
-    simp [Finset.sum_apply, Pi.single_apply]
-  have h1 : corootPair β δ * iform β β =
-      (∑ i, δ i * corootPair β (Pi.single i 1)) * iform β β := by
-    rw [corootPair_mul hβ, Finset.sum_mul]
-    conv_lhs => rw [hδ, iform_finset_sum_right, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [iform_smul_right, mul_assoc, corootPair_mul hβ]
-    ring
-  exact mul_right_cancel₀ hN.ne' h1
-
 end CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 namespace CFSG.StandardType.LangRat

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecB5Three
 public import CFSG.Quasithin.Vol2.Ch10SecA1011C
 public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10StatementsC
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,20 +29,11 @@ theorem T1_le_normalizer_conjugate (h37 : Vol2Native.A37ForSQTKCat)
     (Subgroup.mem_normalizer_iff.mp (T1_normal h37 h38 hyp ht) s).mp hs
   rw [Subgroup.mem_normalizer_iff]
   intro h
-  rw [SecA.mem_conjugate_iff, SecA.mem_conjugate_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hN := Subgroup.mem_normalizer_iff.mp hts.2 (t * h * t⁻¹)
   have e : t * (s * h * s⁻¹) * t⁻¹ = t * s * t⁻¹ * (t * h * t⁻¹) * (t * s * t⁻¹)⁻¹ := by group
   rw [e]
   exact hN
-
-omit [Finite G] in
-theorem pCoreOf_normalizer_ne_bot' {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) :
-    pCoreOf 2 (Subgroup.normalizer (P : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h
-  apply hP1
-  refine le_bot_iff.mp (h ▸ ?_)
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hP
 
 theorem two_of_unique (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h1011 : Stmt10_1_1) (hyp : Hyp10 G T L I)
@@ -66,16 +58,16 @@ theorem two_of_unique (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
       Subgroup.normalizer ((⁅fsuVM T L I, L⁆ : Subgroup G) : Set G) := by
     rw [hL0]
     refine sup_le (sup_le ?_ ?_) ?_
-    · exact SecA.le_normalizer_commutator hLN Subgroup.le_normalizer
+    · exact A5.le_normalizer_commutator hLN Subgroup.le_normalizer
     · exact (Subgroup.le_centralizer_iff.mp hV1).trans (Subgroup.centralizer_le_normalizer _)
-    · exact SecA.le_normalizer_commutator hT1V inf_le_right
+    · exact A5.le_normalizer_commutator hT1V inf_le_right
   have hN2 : fsuL0 T L ⊔ T1 T L ≤
       Subgroup.normalizer ((⁅fsuVM T L I, CFSG.conjugate L t⁆ : Subgroup G) : Set G) := by
     rw [hL0]
     refine sup_le (sup_le ?_ ?_) ?_
     · exact (Subgroup.le_centralizer_iff.mp hV2).trans (Subgroup.centralizer_le_normalizer _)
-    · exact SecA.le_normalizer_commutator hLtN Subgroup.le_normalizer
-    · exact SecA.le_normalizer_commutator hT1V (T1_le_normalizer_conjugate h37 h38 hyp ht)
+    · exact A5.le_normalizer_commutator hLtN Subgroup.le_normalizer
+    · exact A5.le_normalizer_commutator hT1V (T1_le_normalizer_conjugate h37 h38 hyp ht)
   have hV1ne : ⁅fsuVM T L I, L⁆ ≠ ⊥ := SecA.commutator_fsuVM_ne_bot hyp.fsu
   have hV2ne : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≠ ⊥ := by
     rw [← SecA.conjugate_commutator_fsuVM htM]
@@ -96,7 +88,7 @@ theorem two_of_unique (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
       exact le_fsuM_of_unique hU hN2 (pCoreOf_normalizer_ne_bot' (hp _ hLtM) hV2ne)
   · refine le_fsuM_of_unique hU (sup_le (SecA.fsuL0_le_normalizer hloc) inf_le_right) ?_
     intro h
-    apply SecA.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful
+    apply Ch11.SecE.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful
     refine le_bot_iff.mp (h ▸ ?_)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans Subgroup.le_normalizer)

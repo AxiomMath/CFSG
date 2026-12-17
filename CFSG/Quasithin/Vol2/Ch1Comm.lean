@@ -4,6 +4,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem A38Types.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h 
   rcases h with ⟨n, hn⟩ | ⟨n, hn⟩ | hJ | ⟨p, hp, hp3, hPSL⟩
   · exact Or.inl ⟨n, IsPSL.of_mulEquiv e hn⟩
   · exact Or.inr (Or.inl ⟨n, IsSz.of_mulEquiv e hn⟩)
-  · exact Or.inr (Or.inr (Or.inl (IsSporadic.of_mulEquiv e hJ)))
+  · exact Or.inr (Or.inr (Or.inl (isSporadic_congr e hJ)))
   · exact Or.inr (Or.inr (Or.inr ⟨p, hp, hp3, IsPSL.of_mulEquiv e hPSL⟩))
 
 section Abstract
@@ -57,12 +58,6 @@ end Abstract
 section Ambient
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_pCoreOf_two (H : Subgroup G) : Group.IsSolvable ↥(pCoreOf 2 H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : IsPGroup 2 (pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have : Group.IsNilpotent ↥(pCoreOf 2 H) := h.isNilpotent
-  infer_instance
 
 theorem commutator_le_pCoreOf_of_ne {H L₁ L₂ : Subgroup G}
     (h37 : A37Statement (↥H ⧸ CFSG.pCore 2 ↥H)) (h₁ : L₁ ∈ cComp H) (h₂ : L₂ ∈ cComp H)
@@ -127,7 +122,7 @@ omit [Finite G] in
 theorem map_conj_mem_cComp {H L : Subgroup G} (hL : L ∈ cComp H) {h : G} (hh : h ∈ H) :
     L.map (MulAut.conj h).toMonoidHom ∈ cComp H := by
   have h1 := cComp_map_mulEquiv (MulAut.conj h) hL
-  have h2 : H.map (MulAut.conj h).toMonoidHom = H := A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer hh)
+  have h2 : H.map (MulAut.conj h).toMonoidHom = H := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer hh)
   rwa [h2] at h1
 
 omit [Finite G] in
@@ -138,7 +133,7 @@ theorem modO2Image_conj {H L : Subgroup G} (h : ↥H) :
   have h1 : (L.map (MulAut.conj (h : G)).toMonoidHom).subgroupOf H =
       (L.subgroupOf H).map (MulAut.conj h).toMonoidHom := by
     ext x
-    rw [Subgroup.mem_subgroupOf, A38.mem_map_conj, A38.mem_map_conj, Subgroup.mem_subgroupOf]
+    rw [Subgroup.mem_subgroupOf, burnsideJ27_mem_map_conj, burnsideJ27_mem_map_conj, Subgroup.mem_subgroupOf]
     rfl
   rw [h1, Subgroup.map_map, Subgroup.map_map]
   congr 1
@@ -168,7 +163,7 @@ theorem lemma_1_2_1_three_of_a3_sq {H L : Subgroup G}
         apply ht'n
         have : Lb.map (MulAut.conj t').toMonoidHom = Lb := by
           rw [← hL₂b, ← h]
-        exact A38.map_conj_eq_iff.mp this
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp this
       have hset : conjSubgroupsBy H L = {L, L.map (MulAut.conj (th : G)).toMonoidHom} := by
         ext K'
         constructor
@@ -183,7 +178,7 @@ theorem lemma_1_2_1_three_of_a3_sq {H L : Subgroup G}
           have hle : Lb.map (MulAut.conj g).toMonoidHom ≤ Lb ⊔ Lb.map (MulAut.conj t').toMonoidHom := by
             rw [← hcl']
             intro x hx
-            rw [A38.mem_map_conj] at hx
+            rw [burnsideJ27_mem_map_conj] at hx
             have := mem_conjClosure (Subgroup.mem_top g) hx
             simpa [mul_assoc] using this
           rcases A38.eq_or_eq_of_le_sup h37 hLg hLb hLt' hle with h1 | h1
@@ -215,7 +210,7 @@ theorem lemma_1_2_4_unique {H S B L₁ L₂ : Subgroup G}
   have hB' : B ∈ cComp (B ⊔ S) := hB
   have hBB : ⁅B, B⁆ ≤ pCoreOf 2 H := (Subgroup.commutator_mono hB₁ hB₂).trans hc
   rw [perfect_of_mem_cComp hB'] at hBB
-  have := isSolvable_pCoreOf_two H
+  have := Vol2.Ch11.SecS.isSolvable_pCoreOf_two H
   exact not_isSolvable_of_mem_cComp hB'
     (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hBB)
       (Subgroup.inclusion_injective hBB))
@@ -236,12 +231,12 @@ theorem lemma_1_2_4_normal_of_a3_sq {H S B L : Subgroup G}
   have hSL : S ≤ Subgroup.normalizer (L : Set G) := by
     intro s hs'
     have hLs : L.map (MulAut.conj s).toMonoidHom ∈ cComp H := map_conj_mem_cComp hL (hS.1 hs')
-    have hBs : B.map (MulAut.conj s).toMonoidHom = B := A38.map_conj_eq_iff.mpr (hSB hs')
+    have hBs : B.map (MulAut.conj s).toMonoidHom = B := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hSB hs')
     have hBLs : B ≤ L.map (MulAut.conj s).toMonoidHom := by
       rw [← hBs]
       exact Subgroup.map_mono hBL
     have := lemma_1_2_4_unique h37 hB hL hLs hBL hBLs
-    exact A38.map_conj_eq_iff.mp this.symm
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp this.symm
   have hLb := modO2Image_mem_cComp hL
   have hTb := isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hS)
     (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) (QuotientGroup.mk'_surjective _)
@@ -273,3 +268,20 @@ theorem lemma_1_2_4_normal (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
 end Ambient
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.P134
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LieType.BorelTits
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
+
+public theorem pCoreOf_le_normalizer_of_mem_cComp {L : Subgroup G} (hL : L ∈ cComp H) :
+    pCoreOf 2 H ≤ Subgroup.normalizer (L : Set G) := by
+  have hLH : L ≤ H := le_of_mem_cComp hL
+  have h := (cComp_commutator_perfectCore hL (pCoreOf_le 2 H) (Vol2.Ch11.SecS.isSolvable_pCoreOf_two H)
+    (hLH.trans (le_normalizer_pCoreOf 2 H))).1
+  exact Subgroup.le_normalizer_iff_commutator_le_left.mpr h
+
+end CFSG.Quasithin.P134

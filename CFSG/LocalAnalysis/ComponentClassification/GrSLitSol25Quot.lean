@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSol25Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -77,17 +79,6 @@ theorem odd_card_imageD : Odd (Nat.card (imageD S T)) := by
   refine (card_map_dvd _ _).trans ?_
   rw [← card_map_of_injective (centralizer (T : Set G)).subtype_injective, subgroupOf_map_subtype]
   exact card_dvd_of_le inf_le_left
-
-theorem eq_one_of_mem_odd_of_pow {X : Type*} [Group X] [Finite X] {Y : Subgroup X}
-    (hY : Odd (Nat.card Y)) {x : X} (hx : x ∈ Y) {n : ℕ} (hn : x ^ (2 ^ n) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : Odd (orderOf x) := odd_orderOf_of_mem hY hx
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rcases k with _ | k
-  · rwa [pow_zero, orderOf_eq_one_iff] at hk
-  · exfalso
-    rw [hk] at h2
-    exact (Nat.not_even_iff_odd.mpr h2) (even_iff_two_dvd.mpr (dvd_pow_self 2 (Nat.succ_ne_zero k)))
 
 theorem exists_lift_centralizer (hS2 : ∀ s ∈ S, s * s = 1)
     (hST : S ≤ centralizer (T : Set G)) {h : QC T}
@@ -174,8 +165,8 @@ theorem commutator_pCore_imageD (hS2 : ∀ s ∈ S, s * s = 1) (hST : S ≤ cent
       exact mul_mem (inv_mem hbB) (hBn.conj_mem _ hbB _)
     obtain ⟨n, hn⟩ := pCore_isPGroup (p := 2) (G := Q) ⟨_, hzB⟩
     have h1 : solπ T (c⁻¹ * d⁻¹ * c * d) = 1 :=
-      eq_one_of_mem_odd_of_pow odd_card_imageD (mem_map_of_mem _ hz)
-        (n := n) (congrArg Subtype.val hn)
+      eq_one_of_two_elem odd_card_imageD (mem_map_of_mem _ hz)
+        (a := n) (congrArg Subtype.val hn)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h1
     calc solπ T d * solπ T c = solπ T d * solπ T c *
           ((solπ T c)⁻¹ * (solπ T d)⁻¹ * solπ T c * solπ T d) := by rw [h1, mul_one]
@@ -190,8 +181,8 @@ theorem imageD_commute_center_layer (hS2 : ∀ s ∈ S, s * s = 1)
   have hWab : ∀ a ∈ (center (layer (QC T))).map (layer (QC T)).subtype,
       ∀ b ∈ (center (layer (QC T))).map (layer (QC T)).subtype, a * b = b * a := by
     intro a ha b hb
-    exact ((LocalAnalysis.ComponentInitial.mem_map_center_iff.mp ha).2 b
-      (LocalAnalysis.ComponentInitial.mem_map_center_iff.mp hb).1).symm
+    exact ((Quasithin.SteinbergBQ.mem_map_center_subtype.mp ha).2 b
+      (Quasithin.SteinbergBQ.mem_map_center_subtype.mp hb).1).symm
   have hW2 := isPGroup_two_of_normal_comm hO hWab
   have hWB : (center (layer (QC T))).map (layer (QC T)).subtype ≤ pCore 2 (QC T) :=
     le_sSup ⟨hWn, hW2⟩
@@ -220,14 +211,14 @@ theorem mem_normalizer_of_image {L : Subgroup G} (hLC : L ≤ centralizer (T : S
       (((L.subgroupOf (centralizer (T : Set G))).map (solπ T) : Subgroup (QC T)) : Set (QC T))) :
     (g : G) ∈ normalizer (L : Set G) := by
   have hJC : conjugate L (g : G)⁻¹ ≤ centralizer (T : Set G) := fun x hx => by
-    rw [UnbalancedLayer.mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     have h := mul_mem (mul_mem g.2 (hLC hx)) (inv_mem g.2)
     rwa [show (g : G) * ((g : G)⁻¹ * x * (g : G)) * (g : G)⁻¹ = x by group] at h
   have hJ : IsPComponent 2 ((conjugate L (g : G)⁻¹).subgroupOf (centralizer (T : Set G))) :=
     UnbalancedCorr.isPComponent_conjugate_subgroupOf (inv_mem g.2) hL
   have hle : conjugate L (g : G)⁻¹ ≤ oddIn (centralizer (T : Set G)) ⊔ L := fun x hx => by
     have hx' := hx
-    rw [UnbalancedLayer.mem_conjugate_iff, inv_inv] at hx'
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx'
     set l₁ : ↥(centralizer (T : Set G)) := ⟨(g : G)⁻¹ * x * g, hLC hx'⟩
     have h1 : solπ T g * solπ T l₁ * (solπ T g)⁻¹ ∈
         (L.subgroupOf (centralizer (T : Set G))).map (solπ T) :=
@@ -241,9 +232,9 @@ theorem mem_normalizer_of_image {L : Subgroup G} (hLC : L ≤ centralizer (T : S
       simp only [l₁, coe_mul, coe_inv]
       group
     rw [e]
-    exact mul_mem (mem_sup_right (mem_subgroupOf.mp hl')) (mem_sup_left ⟨_, h2, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mp hl')) (Subgroup.mem_sup_left ⟨_, h2, rfl⟩)
   have heq := GrS4.eq_of_le_oddIn_sup hJC hLC hJ hL hle
-  have h := UnbalancedLayer.mem_normalizer_of_conjugate_eq heq
+  have h := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq
   simpa using inv_mem h
 
 end CFSG.ComponentClassification.GrSLit.Sol25

@@ -37,10 +37,10 @@ theorem pRank_add_le_pRank_sup_add_pRank_inf {Y : Type} [Group Y] [Finite Y] {A 
       obtain ⟨a', ha', b', hb', hye⟩ := hmem y y.2
       apply Subtype.ext
       change (x : Y) * y = y * x
-      have c1 : Commute a a' := pRank_add_le_pRank_sup_aux_comm hE₁ ha ha'
+      have c1 : Commute a a' := tiPair_comm hE₁ ha ha'
       have c2 : Commute a b' := hcomm a ha b' hb'
       have c3 : Commute b a' := (hcomm a' ha' b hb).symm
-      have c4 : Commute b b' := pRank_add_le_pRank_sup_aux_comm hE₂ hb hb'
+      have c4 : Commute b b' := tiPair_comm hE₂ hb hb'
       have c : Commute (a * b) (a' * b') :=
         Commute.mul_left (Commute.mul_right c1 c2) (Commute.mul_right c3 c4)
       rw [hxe, hye]
@@ -49,7 +49,7 @@ theorem pRank_add_le_pRank_sup_add_pRank_inf {Y : Type} [Group Y] [Finite Y] {A 
       have c : Commute a b := hcomm a ha b hb
       rw [c.mul_pow, hE₁.2 a ha, hE₂.2 b hb, one_mul]
   have hinfEA : CFSG.Open.IsElemAbelian q (E₁ ⊓ E₂) :=
-    ⟨⟨⟨fun x y => Subtype.ext (pRank_add_le_pRank_sup_aux_comm hE₁ x.2.1 y.2.1)⟩⟩,
+    ⟨⟨⟨fun x y => Subtype.ext (tiPair_comm hE₁ x.2.1 y.2.1)⟩⟩,
       fun x hx => hE₁.2 x hx.1⟩
   have hinfAB : E₁ ⊓ E₂ ≤ A ⊓ B := inf_le_inf hE₁A hE₂B
   have hdvd1 : Nat.card ↥(E₁ ⊓ E₂) ∣ q ^ CFSG.Open.pRank q A := by

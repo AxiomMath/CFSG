@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -214,7 +215,7 @@ theorem ggTorusNbr_of_secElt {p r : ℕ} (hp : p.Prime) {R : Type} [Group R]
         have : 1 < p ^ 3 := Nat.one_lt_pow (by norm_num) hp.one_lt
         omega
       obtain ⟨a, ha, ha1, hac⟩ :=
-        exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+        exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
       have haA' : a ∈ A' := ⟨ha, Subgroup.mem_centralizer_iff.mpr hac⟩
       have hmem : χ ⟨a, ha⟩ ∈ E' := ⟨⟨a, ha⟩, Subgroup.mem_subgroupOf.mpr haA', rfl⟩
       rw [hbot, Subgroup.mem_bot] at hmem

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3TA
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3TD
 import CFSG.ClassicalInvolution.Q3.TL4Q8HomEng
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3T
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic QuaternionGroup
 open scoped commutatorElement
-
-theorem q8_hom_eq_one_of_aut3 {A : Type*} [CommGroup A] (f : QuaternionGroup 2 →* A)
-    {φ : MulAut (QuaternionGroup 2)} (h3 : φ ^ 3 = 1) (h1 : φ ≠ 1)
-    (hf : ∀ y, f (φ y) = f y) (y : QuaternionGroup 2) : f y = 1 :=
-  CFSG.ClassicalInvolution.Q3.TL4.E3.q8_hom_eq_one_of_aut3_gen f h3 h1 hf y
-
-theorem q8_sq_eq_one : ∀ y : QuaternionGroup 2, y ^ 2 = 1 → y = 1 ∨ y = a 2 := by decide
 
 theorem q8_conj_eq_inv : ∀ q q' : QuaternionGroup 2, q ^ 2 ≠ 1 → q' ≠ q → q' ≠ q⁻¹ →
     q' ^ 2 ≠ 1 → q' * q * q'⁻¹ = q⁻¹ := by decide
@@ -206,7 +201,7 @@ theorem commutator_eq_top_of_acts3 (hd : TightDatum R S t)
     | H r =>
       rw [hθdef, tl3Act_mk]
       show ψ ((R.normalizerMonoidHom ⟨x, hxN⟩ r : R) : Y) = ψ (r : Y)
-      rw [tl3_normalizerMonoidHom_coe, map_mul, map_mul, map_inv, mul_comm (ψ x), mul_assoc,
+      rw [nmh_coe, map_mul, map_mul, map_inv, mul_comm (ψ x), mul_assoc,
         mul_inv_cancel, mul_one]
   set θ' : MulAut (QuaternionGroup 2) := MulAut.congr eM θ with hθ'
   have hθ'3 : θ' ^ 3 = 1 := by rw [hθ', ← map_pow, hθ3, map_one]
@@ -218,7 +213,7 @@ theorem commutator_eq_top_of_acts3 (hd : TightDatum R S t)
     simp only [f, hθ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.congr_apply,
       MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
     exact hρθ _
-  have hall := q8_hom_eq_one_of_aut3 f hθ'3 hθ'1 hf
+  have hall := E3.q8_hom_eq_one_of_aut3_gen f hθ'3 hθ'1 hf
   have hR : ∀ r ∈ R, ψ r = 1 := by
     intro r hr
     have h1 := hall (eM ((⟨r, hr⟩ : R) : R ⧸ oddCore R))
@@ -248,7 +243,7 @@ theorem twSwap_of_sq (hd : TightDatum R S t)
     exact (Nat.not_even_iff_odd.mpr (odd_natCard_oddCoreImg R)) (even_iff_two_dvd.mpr hdvd)
   have htt : t * t = 1 := by rw [← pow_two, ← hd.order, pow_orderOf_eq_one]
   have hφt : φ ⟨t, htR⟩ = a 2 := by
-    rcases q8_sq_eq_one (φ ⟨t, htR⟩) (by rw [← map_pow, pow_two]; exact (by
+    rcases quaternionGroup_two_sq_eq_one (φ ⟨t, htR⟩) (by rw [← map_pow, pow_two]; exact (by
       rw [show (⟨t, htR⟩ : R) * ⟨t, htR⟩ = 1 from Subtype.ext htt, map_one])) with h | h
     · exact absurd ((hφ _).mp h) htO
     · exact h
@@ -256,7 +251,7 @@ theorem twSwap_of_sq (hd : TightDatum R S t)
     rw [← map_pow, hφ]
     simpa using hmem
   obtain ⟨e, he, hde⟩ : ∃ e ∈ oddCoreImg R, ⁅g, σ⁆ = e ∨ ⁅g, σ⁆ = t * e := by
-    rcases q8_sq_eq_one _ hφd with h | h
+    rcases quaternionGroup_two_sq_eq_one _ hφd with h | h
     · exact ⟨_, (hφ _).mp h, Or.inl rfl⟩
     · refine ⟨t⁻¹ * ⁅g, σ⁆, ?_, Or.inr (by group)⟩
       have h1 : φ (⟨t, htR⟩⁻¹ * ⟨_, hdR⟩) = 1 := by

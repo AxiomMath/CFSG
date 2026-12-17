@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIBE7Adj
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2E7Bridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -35,7 +37,7 @@ theorem rckIIPair_E7
     CFSG.StandardType.LieKnownR2.E7.map_e7MinEquivAdjoint_rootGroup
       (K := GaloisField 2 1) hβroot
   have hsymm : (rckp7_D.rootGroup β).map e.symm.toMonoidHom = (ggU .E7 n 1).D.rootGroup β := by
-    rw [← hmap, CFSG.StandardType.GGRootNorm.map_symm_map e ((ggU .E7 n 1).D.rootGroup β)]
+    rw [← hmap, map_symm_map_mulEquiv e ((ggU .E7 n 1).D.rootGroup β)]
   have hroot : (ggU .E7 n 1).D.rootGroup β = Subgroup.zpowers x := by
     apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
     rw [hmap, hroot']
@@ -58,9 +60,9 @@ theorem rckIIPair_E7
   have hpc : (pCoreOf 2 (Subgroup.normalizer (rckp7_D.rootGroup β))).map e.symm.toMonoidHom =
       pCoreOf 2 (Subgroup.normalizer
         (((ggU .E7 n 1).D.rootGroup β : Subgroup (ggU .E7 n 1).K) : Set (ggU .E7 n 1).K)) := by
-    rw [← CFSG.StandardType.GGRootNorm.pCoreOf_map_mulEquiv e.symm
+    rw [← SporadicShape.l937z_rd_pCoreOf_map_mulEquiv e.symm
         (Subgroup.normalizer (rckp7_D.rootGroup β)),
-      ← CFSG.StandardType.GGRootNorm.normalizer_map_mulEquiv e.symm (rckp7_D.rootGroup β),
+      ← normalizer_map_equiv e.symm (rckp7_D.rootGroup β),
       hsymm]
   have hVN : V ≤ pCoreOf 2 (Subgroup.normalizer
       (((ggU .E7 n 1).D.rootGroup β : Subgroup (ggU .E7 n 1).K) : Set (ggU .E7 n 1).K)) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O1Alg
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasD
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,16 +57,10 @@ theorem exists_tri (hA : F53Amalgam H M S) (hv : vtype β = true) (ha : a ∈ nb
       fun w hw => by rw [hs] at hw; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
                      tauto⟩
 
-omit [Finite G] in
-theorem smul_mem_nbrs_of_mem_stab {g : ↥(H ⊔ M)} (hg : (g : G) ∈ stab β) {μ : Geo H M}
-    (hμ : μ ∈ nbrs β) : g • μ ∈ nbrs β := by
-  have := (smul_adj g).mpr (show (graph (H ⊔ M) H M).Adj β μ from hμ)
-  rwa [smul_eq_of_mem_stab hg] at this
-
 theorem Tri.mem_Qv_of_fix (hA : F53Amalgam H M S) (T : Tri β a b c) {g : ↥(H ⊔ M)}
     (hg : (g : G) ∈ stab β) (ha : g • a = a) (hb : g • b = b) : (g : G) ∈ Qv β := by
   have hc : g • c = c := by
-    have hmem := smul_mem_nbrs_of_mem_stab hg T.hc
+    have hmem := smul_mem_nbrs hg T.hc
     rcases T.all _ hmem with h | h | h
     · exact absurd (MulAction.injective g (h.trans ha.symm)) T.hac.symm
     · exact absurd (MulAction.injective g (h.trans hb.symm)) T.hbc.symm
@@ -81,8 +76,8 @@ theorem Tri.mem_Qv_of_fix (hA : F53Amalgam H M S) (T : Tri β a b c) {g : ↥(H 
 theorem Tri.swap (hA : F53Amalgam H M S) (T : Tri β a b c) {g : ↥(H ⊔ M)}
     (hg : (g : G) ∈ stab β) (ha : g • a = a) (hgQ : (g : G) ∉ Qv β) :
     g • b = c ∧ g • c = b := by
-  have h1 := smul_mem_nbrs_of_mem_stab hg T.hb
-  have h2 := smul_mem_nbrs_of_mem_stab hg T.hc
+  have h1 := smul_mem_nbrs hg T.hb
+  have h2 := smul_mem_nbrs hg T.hc
   have hb : g • b = c := by
     rcases T.all _ h1 with h | h | h
     · exact absurd (MulAction.injective g (h.trans ha.symm)) T.hab.symm
@@ -127,19 +122,6 @@ theorem not_Zv_le_Qv_of_nbr {a μ : Geo H M} (ha : a ∈ nbrs β) (hμ : μ ∈ 
   have h2 := (conjSub_le_iff (g : G)).mp h1
   rwa [conjSub_conjSub_inv] at h2
 
-omit [Finite G] in
-theorem nbrs_symm {a : Geo H M} (h : a ∈ nbrs β) : β ∈ nbrs a :=
-  (show (graph (H ⊔ M) H M).Adj β a from h).symm
-
-omit [Finite G] in
-theorem vtype_false_of_nbr {a : Geo H M} (hβ : vtype β = true) (h : a ∈ nbrs β) :
-    vtype a = false := by
-  have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj β a from h)
-  rw [hβ] at this
-  cases hv : vtype a
-  · rfl
-  · exact absurd hv.symm this
-
 theorem Zv_le_edge (hA : F53Amalgam H M S) {a : Geo H M} (h : a ∈ nbrs β) :
     Zv a ≤ stab β ⊓ stab a := by
   have := Qv_le_inf hA (nbrs_symm h)
@@ -154,7 +136,7 @@ theorem edge_eq_mul (hA : F53Amalgam H M S) (hv : vtype β = true) {a : Geo H M}
   by_cases hsQ : s ∈ Qv β
   · exact ⟨s, hsQ, 1, Subgroup.one_mem _, (mul_one s).symm⟩
   · have h2 := relIndex_Qv_inf_true hA ha hv
-    refine ⟨s * z₀⁻¹, F53B3.O1.mul_inv_mem_of_relIndex_two h2 hs (Zv_le_edge hA ha hz₀) hsQ hz₀Q,
+    refine ⟨s * z₀⁻¹, mul_inv_mem_of_relIndex_two h2 hs (Zv_le_edge hA ha hz₀) hsQ hz₀Q,
       z₀, hz₀, by group⟩
 
 theorem three_dvd_card_stab (hA : F53Amalgam H M S) (hv : vtype β = true) :

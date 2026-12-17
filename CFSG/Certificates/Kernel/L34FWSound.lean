@@ -34,7 +34,7 @@ theorem tree_sound (hc : ∀ j < 315, canonK 42 6 (mask 6) (42 * 6) (T j) = true
         cases hb : Nat.beq j 0
         · rfl
         · exact absurd (Nat.eq_of_beq_eq_true hb) (by omega)
-      rw [hne, strictB_eq] at hj'
+      rw [hne, CFSG.KS.PF.strictB_eqP] at hj'
       simp only [bAnd_iff] at hj'
       obtain ⟨⟨hp, hdp⟩, hcm⟩ := hj'
       have hp' := Nat.blt_eq.mp hp

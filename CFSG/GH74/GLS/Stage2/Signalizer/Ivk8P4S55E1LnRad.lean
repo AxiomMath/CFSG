@@ -83,14 +83,6 @@ theorem radSL_le_stabilizer (W : Submodule K (Fin n → K)) : radSL W ≤ stabil
     exact hw
   · rw [mulVecLin_apply, hg2 w hw]
 
-theorem mulVec_mem_of_mem_stabilizer {W : Submodule K (Fin n → K)}
-    {s : SpecialLinearGroup (Fin n) K} (hs : s ∈ stabilizer W) {w : Fin n → K} (hw : w ∈ W) :
-    (s : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W := by
-  have hs' : W.map (mulVecLin (s : Matrix (Fin n) (Fin n) K)) = W := hs
-  have : (s : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ W.map (mulVecLin (s : Matrix (Fin n) (Fin n) K)) :=
-    ⟨w, hw, mulVecLin_apply _ _⟩
-  rwa [hs'] at this
-
 theorem conj_mem_radSL {W : Submodule K (Fin n → K)} {s : SpecialLinearGroup (Fin n) K}
     (hs : s ∈ stabilizer W) {g : SpecialLinearGroup (Fin n) K} (hg : g ∈ radSL W) :
     s * g * s⁻¹ ∈ radSL W := by
@@ -127,7 +119,7 @@ theorem pow_eq_one_of_mem_radSL {r : ℕ} [Fact r.Prime] [CharP K r] (hn : 1 ≤
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, hN0 _ (hNW x), map_zero,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, hN0 _ (hNW x), map_zero,
       LinearMap.zero_apply]
   have hNr : N ^ r = 0 := by
     have hr2 : 2 ≤ r := (Fact.out : r.Prime).two_le

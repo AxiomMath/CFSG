@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section6Lemma61
 public import CFSG.GH74.Uniqueness.Section6Lemma62
 public import CFSG.GH74.Uniqueness.Section5Lemma51
 public import CFSG.GH74.Uniqueness.Theorem1Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,23 +17,9 @@ section Lemma73
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 omit [Finite X] in
-private theorem conjugate_le_conjugate_of_le' {A B : Subgroup X} (h : A ≤ B) (g : X) :
-    conjugate A g ≤ conjugate B g := by
-  intro x hx
-  rw [mem_conjugate_iff] at hx ⊢
-  exact h hx
-
-omit [Finite X] in
-private theorem card_conjugate_eq' {A : Subgroup X} (g : X) :
+public theorem card_conjugate_eq' {A : Subgroup X} (g : X) :
     Nat.card (conjugate A g) = Nat.card A :=
   Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite X] in
-private theorem exists_isSylowOf_ge' {p : ℕ} [Fact p.Prime] {P K : Subgroup X} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ R : Subgroup X, ABGLocalTools.IsSylowOf p R K ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (show (⟨x, hPK hx⟩ : K) ∈ P.subgroupOf K from hx), rfl⟩
 
 theorem IsProductDisconnected.exists_invariant_sylow_inf_conjugate
     (hZ : IsInvariantInvolutionSet Z) (h : IsProductDisconnected Z M) {z : X} (hz : z ∈ Z)
@@ -48,7 +35,7 @@ theorem IsProductDisconnected.exists_invariant_sylow_inf_conjugate
     mem_normalizer_inf_conjugate (M := β) (hZ.mul_self_eq_one hz)
   have hzE : z ∈ normalizer ((M ⊓ β ⊓ conjugate β z : Subgroup X) : Set X) := by
     rw [inf_assoc]
-    exact mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hzM) hF
   exact h.prop37a_omega hZ hz hβ hβz hp hp2 hEF hzE hQE hQp hzQ
 
 theorem exists_swap_of_isSylowOf_inf_conjugate (hZ : IsInvariantInvolutionSet Z)
@@ -64,9 +51,9 @@ theorem exists_swap_of_isSylowOf_inf_conjugate (hZ : IsInvariantInvolutionSet Z)
   have hwM : w ∈ M := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hw).1).1
   have hwβ : w ∈ β := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hw).1).2
   refine ⟨w⁻¹ * t₀ * w, hZ.2 t₀ ht₀ w, ?_, ?_⟩
-  · rw [← conjugate_eq_iff_mem_normalizer, ← hwP, conjugate_conjugate,
-      show w * (w⁻¹ * t₀ * w) = t₀ * w by group, ← conjugate_conjugate,
-      conjugate_eq_iff_mem_normalizer.mpr ht₀P]
+  · rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hwP, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      show w * (w⁻¹ * t₀ * w) = t₀ * w by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr ht₀P]
   · rw [conjugate_mul_mul, (h.conjugate_eq_iff_mem (self_mem_omega M)).mpr (M.inv_mem hwM), ht₀β,
       (h.conjugate_eq_iff_mem hβ).mpr hwβ]
 
@@ -108,7 +95,7 @@ theorem ZDSetup.exists_sylow_swap_of_not_normalized
     exact hno (h31.mp ⟨P, hP.le.trans hEMβ, hP.isPGroup, hzP, hcard⟩)
   have hNM : ¬ normalizer (P : Set X) ≤ M := by
     intro hNM
-    obtain ⟨P', hP', hPP'⟩ := exists_isSylowOf_ge' (hP.le.trans hEF) hP.isPGroup
+    obtain ⟨P', hP', hPP'⟩ := stage2_exists_isSylowOf_ge (hP.le.trans hEF) hP.isPGroup
     have hlt : P < P' := lt_of_le_of_ne hPP' (fun heq => hPF (heq ▸ hP'))
     obtain ⟨R₁, hR₁p, hPR₁, hR₁P', hR₁N⟩ :=
       CFSG.BenderSuzuki.exists_larger_normalizer_pSubgroup hp hP'.isPGroup hlt
@@ -152,7 +139,7 @@ theorem ZDSetup.exists_sylow_swap_of_not_normalized
       _ = z * u := by rw [hu1]
   have hMz : conjugate M z = M := (h.conjugate_eq_iff_mem (self_mem_omega M)).mpr hzM
   have hγs : conjugate (conjugate M u) s = conjugate M u := by
-    rw [conjugate_conjugate, hus, ← conjugate_conjugate, hMz]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hus, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hMz]
   have hγM : conjugate M u ≠ M := by
     intro heq
     apply hsM
@@ -167,30 +154,30 @@ theorem ZDSetup.exists_sylow_swap_of_not_normalized
   have hsg : s * g = g * z := by rw [← hg3]; group
   have hPM : P ≤ M := hP.le.trans hEM
   have hPγ : P ≤ conjugate M u := by
-    have := conjugate_le_conjugate_of_le' hPM u
-    rwa [conjugate_eq_iff_mem_normalizer.mpr huP] at this
+    have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hPM u
+    rwa [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr huP] at this
   have hPMs : P ≤ conjugate M s := by
-    have := conjugate_le_conjugate_of_le' hPM s
-    rwa [conjugate_eq_iff_mem_normalizer.mpr hsP] at this
+    have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hPM s
+    rwa [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsP] at this
   have hP'E : conjugate P g ≤ M ⊓ β ⊓ conjugate β z := by
-    have h1 := conjugate_le_conjugate_of_le' (le_inf (le_inf hPγ hPM) hPMs) g
-    rw [conjugate_inf, conjugate_inf, hg1, hg2, conjugate_conjugate, hsg, ← conjugate_conjugate,
+    have h1 := GLS.C3.Layer1.Back.conjugate_le_conjugate' (le_inf (le_inf hPγ hPM) hPMs) g
+    rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hg1, hg2, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsg, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       hg2] at h1
     exact h1
   have hP'syl : ABGLocalTools.IsSylowOf p (conjugate P g) (M ⊓ β ⊓ conjugate β z) :=
     ABGLocalTools.isSylowOf_of_card hP'E (by rw [card_conjugate_eq']; exact hP.card_eq)
   have hzP' : z ∈ normalizer (conjugate P g : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, conjugate_conjugate, ← hsg, ← conjugate_conjugate,
-      conjugate_eq_iff_mem_normalizer.mpr hsP]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hsg, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsP]
   have htP' : g⁻¹ * u * g ∈ normalizer (conjugate P g : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, conjugate_conjugate,
-      show g * (g⁻¹ * u * g) = u * g by group, ← conjugate_conjugate,
-      conjugate_eq_iff_mem_normalizer.mpr huP]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      show g * (g⁻¹ * u * g) = u * g by group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr huP]
   have hMg : conjugate M g⁻¹ = conjugate M u :=
     calc conjugate M g⁻¹ = conjugate (conjugate (conjugate M u) g) g⁻¹ := by rw [hg1]
-      _ = conjugate M u := by rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      _ = conjugate M u := by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   have htM : conjugate M (g⁻¹ * u * g) = β := by
-    rw [conjugate_mul_mul, hMg, conjugate_conjugate M u u, hu2, conjugate_one, hg2]
+    rw [conjugate_mul_mul, hMg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M u u, hu2, ComponentClassification.LiteratureLocal.conjugate_one', hg2]
   exact ⟨conjugate P g, hP'syl, hzP', g⁻¹ * u * g, hZ.2 u huZ g, htP', htM⟩
 
 theorem ZDSetup.lemma73

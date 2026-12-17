@@ -145,7 +145,7 @@ theorem not_lieModel_psp_of_card_ZQ_eq_four (S : Setting z E F) {a : G} {w : ℕ
   have hτ : (ψ α' : LinearMap.GeneralLinearGroup (ZMod 2) (Fin m ⊕ Fin m → ZMod 2)) =
       binarySymplecticTransvection B hBa (π aT) := by
     refine BinaryPointFix.eq_transvection_of_forall_fix hBa hBn
-      (by rw [finrank_spSpace]; omega) (ψ α').2 ?_ ?_ hv₀ ?_
+      (by rw [OrthogonalSplit.finrank_split]; omega) (ψ α').2 ?_ ?_ hv₀ ?_
     · rw [sq, ← Subgroup.coe_mul, ← map_mul, hD.mul_self hαD, map_one, Subgroup.coe_one]
     · intro h1
       apply hα1

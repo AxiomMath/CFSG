@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.F2MatGroup
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
 public import Certificates.Data.Kernel.Misc.F2BfsRec2
 import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Certificates.Kernel.BenesSound
 
 public section
 
@@ -12,24 +13,6 @@ namespace CFSG.KC.F2BfsRec
 
 open CFSG.KLie.CT CFSG.KC.M1F2 CFSG.KC.F2Mat CFSG.KC.Misc.Spec
 open CFSG.KC.Misc.G24 (mulF2)
-
-private theorem andB_tt' {a b : Bool} (h : CFSG.KLie.CT.andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-private theorem allN_tt' {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) : ∀ i < m, f i = true := by
-  induction m with
-  | zero => exact fun i hi => absurd hi (Nat.not_lt_zero i)
-  | succ m ih =>
-    obtain ⟨h1, h2⟩ := andB_tt' (h : CFSG.KLie.CT.andB (f m) (allN m f) = true)
-    intro i hi
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-    · exact ih h2 i hi
-    · exact h1
-
-private theorem strictB_eq3 (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem matOfF_eq_pkMat (d M : ℕ) : CFSG.KC.WordPts.matOfF d M = pkMat d M := by
   ext r c
@@ -64,7 +47,7 @@ theorem mulF_lt (d A B : ℕ) : mulF d A B < 2 ^ (d * d) := by
   intro h
   change (CFSG.KC.Loop.strictN A fun A => CFSG.KC.Loop.strictN B fun B =>
     orN d fun i => (vmF d B (rowF d A i)) <<< (d * i)).testBit q = true at h
-  simp only [strictN_eq] at h
+  simp only [KS.Ord.strictN_eqO] at h
   rw [testBit_orN] at h
   obtain ⟨i, hi, h⟩ := h
   rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_iff] at h
@@ -173,13 +156,13 @@ theorem genR_eq (hh : headK d w lb ng CF = true) (h0 : recK2 d w lb ng CF G N 0 
     {j : ℕ} (hj : j < ng) (hG : G j < 2 ^ (d * d)) : genR d w lb ng CF j = G j := by
   have hE : elemAt d w lb ng CF 0 = idF d := by
     unfold headK at hh
-    rw [strictB_eq3] at hh
-    exact Nat.eq_of_beq_eq_true (andB_tt' hh).1
+    rw [SurjK.Pf.strictB_m] at hh
+    exact Nat.eq_of_beq_eq_true (Co1LeafP.lp_andB hh).1
   unfold recK2 at h0
-  simp only [strictB_eq3] at h0
-  have h1 := allN_tt' (andB_tt' h0).1 j hj
-  rw [strictB_eq3] at h1
-  have h2 := Nat.eq_of_beq_eq_true (andB_tt' h1).2
+  simp only [SurjK.Pf.strictB_m] at h0
+  have h1 := WordPts.allN_tt (Co1LeafP.lp_andB h0).1 j hj
+  rw [SurjK.Pf.strictB_m] at h1
+  have h2 := Nat.eq_of_beq_eq_true (Co1LeafP.lp_andB h1).2
   change elemAt d w lb ng CF (fldOf d w (recAt d w lb ng CF 0) j) = G j
   rw [h2, mulF2_eq_mulF]
   change mulF d (elemAt d w lb ng CF 0) (G j) = G j
@@ -187,16 +170,16 @@ theorem genR_eq (hh : headK d w lb ng CF = true) (h0 : recK2 d w lb ng CF G N 0 
 
 theorem memK_spec {t X : ℕ} (h : memK d w lb ng CF N t X = true) :
     t < N ∧ elemAt d w lb ng CF t = X := by
-  obtain ⟨h1, h2⟩ := andB_tt' h
+  obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
 private theorem sort_of_recK2 {k : ℕ} (h : recK2 d w lb ng CF G N k = true) :
     fldOf d w (recAt d w lb ng CF k) (Nat.succ ng) < N ∧ (k + 1 < N →
       sortedAt d w lb ng CF k < sortedAt d w lb ng CF (k + 1)) := by
   unfold recK2 at h
-  simp only [strictB_eq3] at h
-  have hs := (andB_tt' (andB_tt' (andB_tt' h).2).2).2
-  obtain ⟨h1, h2⟩ := andB_tt' hs
+  simp only [SurjK.Pf.strictB_m] at h
+  have hs := (Co1LeafP.lp_andB (Co1LeafP.lp_andB (Co1LeafP.lp_andB h).2).2).2
+  obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB hs
   refine ⟨Nat.le_of_ble_eq_true h1, fun hk => ?_⟩
   have e : Nat.blt (Nat.succ k) N = true := Nat.ble_eq_true_of_le hk
   rw [e] at h2
@@ -243,8 +226,8 @@ theorem ne_of_gapK (h : ∀ k < N, recK2 d w lb ng CF G N k = true) {p X : ℕ}
   unfold gapK at hg
   cases hpN : Nat.beq p N
   · rw [hpN] at hg
-    obtain ⟨h1, h2⟩ := andB_tt' hg
-    obtain ⟨h3, h4⟩ := andB_tt' h2
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB hg
+    obtain ⟨h3, h4⟩ := Co1LeafP.lp_andB h2
     have hp : p < N := Nat.le_of_ble_eq_true h1
     have hpX : sortedAt d w lb ng CF p < X := Nat.le_of_ble_eq_true h3
     by_cases hkp : (k : ℕ) ≤ p

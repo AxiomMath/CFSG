@@ -127,7 +127,7 @@ theorem FF81Hyp.exists_Data_Mono (h : FF81Hyp b L) (hT : KF_Sp6Torus)
         have hc : Commute g b := Subgroup.mem_centralizer_singleton_iff.mp (h.hLC hg)
         rw [hc.eq, mul_assoc, mul_inv_cancel, mul_one]
       have hnor₁ : n₁ ∈ Nor B := by
-        refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+        refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
         intro x hx
         rcases hx with rfl | rfl | rfl | rfl
         · rw [hfixb n₁ hn₁]
@@ -139,7 +139,7 @@ theorem FF81Hyp.exists_Data_Mono (h : FF81Hyp b L) (hT : KF_Sp6Torus)
         · rw [hn₁b₃]
           exact Subgroup.subset_closure (by simp)
       have hnor₂ : n₂ ∈ Nor B := by
-        refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+        refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
         intro x hx
         rcases hx with rfl | rfl | rfl | rfl
         · rw [hfixb n₂ hn₂]
@@ -151,7 +151,7 @@ theorem FF81Hyp.exists_Data_Mono (h : FF81Hyp b L) (hT : KF_Sp6Torus)
         · rw [hn₂b₃]
           exact Subgroup.subset_closure (by simp)
       have hnor₃ : n₃ ∈ Nor B := by
-        refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+        refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
         intro x hx
         rcases hx with rfl | rfl | rfl | rfl
         · rw [hfixb n₃ hn₃]
@@ -163,7 +163,7 @@ theorem FF81Hyp.exists_Data_Mono (h : FF81Hyp b L) (hT : KF_Sp6Torus)
         · rw [hn₃b₃]
           exact Subgroup.subset_closure (by simp)
       have hnor₂₃ : n₂₃ ∈ Nor B := by
-        refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+        refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
         intro x hx
         rcases hx with rfl | rfl | rfl | rfl
         · rw [hfixb n₂₃ hn₂₃]
@@ -808,7 +808,7 @@ theorem FF81Hyp.exists_Data_Mono (h : FF81Hyp b L) (hT : KF_Sp6Torus)
   have hnor_of (g : G) (hgL : g ∈ L)
       (h₁ : g * b₁ * g⁻¹ ∈ B) (h₂ : g * b₂ * g⁻¹ ∈ B) (h₃ : g * b₃ * g⁻¹ ∈ B) :
       g ∈ Nor B := by
-    refine mem_nor_of_gen (S := ({b, b₁, b₂, b₃} : Set G)) ?_
+    refine StandardType.GGFF.mem_nor_of_closure (S := ({b, b₁, b₂, b₃} : Set G)) ?_
     intro x hx
     rcases hx with rfl | rfl | rfl | rfl
     · rw [hfixb g hgL]

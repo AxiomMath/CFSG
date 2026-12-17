@@ -57,7 +57,7 @@ private theorem wedgeLin_injective : Function.Injective (wedgeLin d) := by
   intro x hx
   apply ((Pi.basisFun (ZMod 2) (Fin d)).exteriorPower 2).ext_elem
   intro s
-  rw [map_zero, Finsupp.zero_apply, exteriorPower.basis_repr_apply]
+  rw [map_zero, zero_apply, exteriorPower.basis_repr_apply]
   have key : exteriorPower.ιMultiDual (ZMod 2) 2 (Pi.basisFun (ZMod 2) (Fin d)) s =
       (Matrix.entryLinearMap (ZMod 2) (ZMod 2) (Set.powersetCard.ofFinEmbEquiv.symm s 0)
         (Set.powersetCard.ofFinEmbEquiv.symm s 1)) ∘ₗ (altMat d).subtype ∘ₗ wedgeLin d := by
@@ -103,7 +103,7 @@ private theorem wedgeLin_map (M : Matrix (Fin d) (Fin d) (ZMod 2))
   | mem y hy =>
     obtain ⟨v, rfl⟩ := hy
     rw [exteriorPower.map_apply_ιMulti, wedgeLin_ιMulti, wedgeLin_ιMulti]
-    simp only [Function.comp_apply, Matrix.toLin'_apply, Matrix.mul_add, Matrix.add_mul,
+    simp only [Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mul_add, Matrix.add_mul,
       Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_transpose]
   | zero => simp
   | add y z _ _ hy hz =>

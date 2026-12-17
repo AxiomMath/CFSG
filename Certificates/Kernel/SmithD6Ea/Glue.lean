@@ -5,6 +5,10 @@ public import Certificates.Kernel.SmithD6Nc.Glue
 public import CFSG.Certificates.Kernel.SmithD6EaSound
 import all Certificates.Data.SmithD6Model
 public import CFSG.Certificates.Kernel.SmithD6StabTreeSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -28,8 +32,8 @@ theorem keyAt_eq {p : Nat} (hp : p < 365211) : J.lineKeysC.flatten[p]! = keyAt p
   have hi' : 2048 * (p / 2048) + p % 2048 = p := Nat.div_add_mod p 2048
   rw [hi'] at hfi
   obtain ⟨hv, hx⟩ := lineKeys_facts.2.2.2 _ _ hfi
-  rw [getElem!_pos _ p hv, hx, keyAt, nthC_eq, getD_eq hc]
-  exact (getD_eq hj).symm
+  rw [getElem!_pos _ p hv, hx, keyAt, nthC_eq, CFSG.KC.U6Three.getD_lt hc]
+  exact (CFSG.KC.U6Three.getD_lt hj).symm
 
 theorem key_31899 : J.lineKeysC.flatten[31899]! = 262272 := by
   rw [keyAt_eq (by decide)]
@@ -66,13 +70,10 @@ theorem find_key {p : Nat} (hp : p < 365211) :
     rw [h]
     rfl
 
-theorem xor_lt4096 {x y : Nat} (hx : x < 4096) (hy : y < 4096) : x ^^^ y < 4096 :=
-  Nat.xor_lt_two_pow (n := 12) hx hy
-
 theorem sglK_lt {u w x : Nat} (hu : u < 4096) (hw : w < 4096) (hx : x < 4096) :
     sglK u w x < 4096 := by
   unfold sglK
-  apply xor_lt4096 (xor_lt4096 hx ?_) ?_
+  apply CFSG.xor_lt_4096 (CFSG.xor_lt_4096 hx ?_) ?_
   · split_ifs
     · exact hu
     · decide
@@ -82,13 +83,13 @@ theorem sglK_lt {u w x : Nat} (hu : u < 4096) (hw : w < 4096) (hx : x < 4096) :
 
 theorem key3OK_of {x y : Nat} (hx : x < 4096) (hy : y < 4096)
     (hm : lineTree.memB (key3 x y (x ^^^ y)) = true) : key3OK x y (x ^^^ y) = true := by
-  have hz := xor_lt4096 hx hy
+  have hz := CFSG.xor_lt_4096 hx hy
   have hlo : min x (min y (x ^^^ y)) < 4096 := lt_of_le_of_lt (min_le_left _ _) hx
   have hhi : max x (max y (x ^^^ y)) < 4096 := max_lt hx (max_lt hy hz)
   unfold key3 at hm
   unfold key3OK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨⟨hlo, xor_lt4096 hlo hhi⟩, hm⟩
+  exact ⟨⟨hlo, CFSG.xor_lt_4096 hlo hhi⟩, hm⟩
 
 theorem imgOK_of {a b : Nat} (ha : a < 16777216) (hb : b < 16777216)
     (hm : lineTree.memB (imgKey a b) = true) : imgOK a b = true := by
@@ -104,7 +105,7 @@ theorem eaKC_eq : JEA.eaKC = J.lineKeysC.map (List.filter eaInK) := by
   intro c h1 h2
   have hc : c < 179 := by rw [eaKC_length] at h1; exact h1
   have h := eaGo_sound _ _ (eaChunks_ok c hc)
-  rw [nthC_eq, nthC_eq, getD_eq h1, getD_eq (by rw [hl]; exact hc)] at h
+  rw [nthC_eq, nthC_eq, CFSG.KC.U6Three.getD_lt h1, CFSG.KC.U6Three.getD_lt (by rw [hl]; exact hc)] at h
   rw [h, List.getElem_map]
 
 theorem cbw_facts : eaPivotP (1, 2) = true ∧ eaPivotP (64, 128) = true ∧
@@ -205,7 +206,7 @@ theorem ea7I_map : ea7I.map (fun p => J.lineKeysC.flatten[p]!) = JEA.eaKC.flatte
       Function.comp_apply]
   have e2 := List.filter_map (f := fun p => J.lineKeysC.flatten[p]!) (p := eaInK)
     (l := List.range J.lineKeysC.flatten.length)
-  rw [map_range_getElem!] at e2
+  rw [CFSG.map_range_getElem!] at e2
   rw [e1, ← e2, List.filter_flatten, eaKC_eq]
 
 theorem ea7I_length : ea7I.length = 1578 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfMain
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_perfect_fix_of_perfect (hx : x ∈ TauCeti.QuadraticMap.orthogona
     have h := LinearEquiv.congr_fun hST ((fixSpace x).subtype a)
     rw [extHom_apply, extHom_apply, extEquiv_apply', extEquiv_apply'] at h
     have hc1 : fixProj hx3 ((fixSpace x).subtype a) = a := LinearMap.congr_fun hcψ a
-    rw [hc1, add_self_eq_zero', zero_add, zero_add] at h
+    rw [hc1, f2_add_self, zero_add, zero_add] at h
     exact Subtype.ext h
   refine ⟨D₀.map (extHom hcψ), ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨T, hT', rfl⟩
@@ -51,11 +53,6 @@ theorem exists_perfect_fix_of_perfect (hx : x ∈ TauCeti.QuadraticMap.orthogona
   · rw [← Subgroup.map_commutator, hperf]
   · rw [Subgroup.card_map_of_injective hinj]
     exact h3
-
-theorem commutator_self_le {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
 
 theorem exists_perfect_of_minus_six [FiniteDimensional (ZMod 2) V]
     (hQ : (polarBilin Q).Nondegenerate) (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -75,7 +72,7 @@ theorem exists_perfect_of_minus_six [FiniteDimensional (ZMod 2) V]
         Subgroup (↥(fixSpace x) ≃ₗ[ZMod 2] ↥(fixSpace x))) := by
     rw [← hrange, hcard, Nat.card_zmod]
     exact ⟨2 ^ 6 * 3 * 9 * 5, by norm_num⟩
-  exact exists_perfect_fix_of_perfect hx hx3 _ (commutator_self_le _)
+  exact exists_perfect_fix_of_perfect hx hx3 _ (Subgroup.commutator_le_self _)
     (Subgroup.isPerfect_iff.1 hperf) hJcard
 
 theorem exists_perfect_cent_ne_three [FiniteDimensional (ZMod 2) V]

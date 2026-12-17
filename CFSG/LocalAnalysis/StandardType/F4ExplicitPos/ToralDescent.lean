@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Torality.DescentCongruence
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.FixedTorus
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.FiniteCountsPart2
+import CFSG.Mathlib.Algebra.CharP.Basic
 
 @[expose] public section
 
@@ -87,13 +88,6 @@ theorem isPGroup_comap {K₁ L : Type} [Field K₁] [Field L] (ι : K₁ →+* L
   apply bcGL_injective ι hι
   rw [pow_one]
   simpa using hexp _ hy
-
-theorem not_dvd_of_modEq_pow {p q M : ℕ} (hp : p.Prime) (hM : 1 ≤ M) (hq : q ≡ 1 [MOD p ^ M]) :
-    ¬ p ∣ q := by
-  intro h
-  have h1 : q % p = 1 % p := Nat.ModEq.of_dvd (dvd_pow_self p (by omega)) hq
-  rw [Nat.mod_eq_zero_of_dvd h, Nat.mod_eq_of_lt hp.one_lt] at h1
-  exact zero_ne_one h1
 
 theorem exists_descent_subgroup
     {L : Type} [Field L] [IsAlgClosed L] {ℓ r : ℕ} [Fact ℓ.Prime]

@@ -198,10 +198,6 @@ theorem uniHom_neg (X : Matrix a b F) :
   rw [← map_inv]
   rfl
 
-theorem commutator_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun _ hx _ hy =>
-    H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
 theorem uniHom_single_mem_commutator_parJR [Nontrivial b] (i : a) (j : b) (c : F) :
     uniHom F a b (Multiplicative.ofAdd (single i j c)) ∈ ⁅parJR F a b, parJR F a b⁆ := by
   obtain ⟨k, hkj⟩ := exists_ne j
@@ -232,7 +228,7 @@ theorem uniHom_single_mem_commutator_parJL [Nontrivial a] (i : a) (j : b) (c : F
 
 theorem commutator_parJR [Nontrivial b] (hSL : commutator (SpecialLinearGroup b F) = ⊤) :
     ⁅parJR F a b, parJR F a b⁆ = parJR F a b := by
-  refine le_antisymm (commutator_le_self _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   rintro _ ⟨⟨x, D⟩, rfl⟩
   change uniHom F a b x * levR F a D ∈ _
   refine mul_mem (uniHom_mem_of_single (uniHom_single_mem_commutator_parJR (a := a)) _) ?_
@@ -246,7 +242,7 @@ theorem commutator_parJR [Nontrivial b] (hSL : commutator (SpecialLinearGroup b 
 
 theorem commutator_parJL [Nontrivial a] (hSL : commutator (SpecialLinearGroup a F) = ⊤) :
     ⁅parJL F a b, parJL F a b⁆ = parJL F a b := by
-  refine le_antisymm (commutator_le_self _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   rintro _ ⟨⟨x, A⟩, rfl⟩
   change uniHom F a b x * levL F b A ∈ _
   refine mul_mem (uniHom_mem_of_single (uniHom_single_mem_commutator_parJL (b := b)) _) ?_

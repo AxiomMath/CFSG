@@ -4,6 +4,8 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddModule
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,7 +95,7 @@ theorem natCard_quotient_le_weight [Finite V] {B : Type*} [Group B]
 
 theorem commutator_normal_in_left {L A : Subgroup X}
     (hAL : A ≤ Subgroup.normalizer (L : Set X)) : (⁅L, A⁆.subgroupOf L).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (commutator_le_left hAL)]
+  rw [Subgroup.normal_subgroupOf_iff (comm_le_of_le_normalizer hAL)]
   intro d l hd hl
   induction hd using Subgroup.closure_induction with
   | mem y hy =>
@@ -118,7 +120,7 @@ theorem comm_eq_of_quasisimple {L A : Subgroup X} (hL : CFSG.IsQuasisimple ↥L)
     (hAL : A ≤ Subgroup.normalizer (L : Set X)) (hne : ⁅L, A⁆ ≠ ⊥) : ⁅L, A⁆ = L := by
   have hN := commutator_normal_in_left hAL
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hL hN with htop | hcen
-  · apply le_antisymm (commutator_le_left hAL)
+  · apply le_antisymm (comm_le_of_le_normalizer hAL)
     intro l hl
     have : (⟨l, hl⟩ : ↥L) ∈ ⁅L, A⁆.subgroupOf L := by rw [htop]; trivial
     exact this
@@ -127,7 +129,7 @@ theorem comm_eq_of_quasisimple {L A : Subgroup X} (hL : CFSG.IsQuasisimple ↥L)
     apply CFSG.LocalCores.perfect_double_commutator hL.1
     rw [eq_bot_iff, Subgroup.commutator_le]
     intro d hd l hl
-    have hc := hcen (show (⟨d, commutator_le_left hAL hd⟩ : ↥L) ∈ ⁅L, A⁆.subgroupOf L from hd)
+    have hc := hcen (show (⟨d, comm_le_of_le_normalizer hAL hd⟩ : ↥L) ∈ ⁅L, A⁆.subgroupOf L from hd)
     rw [Subgroup.mem_center_iff] at hc
     have := hc ⟨l, hl⟩
     rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]

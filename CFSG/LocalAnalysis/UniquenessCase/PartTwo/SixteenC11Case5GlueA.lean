@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5Tensor
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case5TorusSyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -105,7 +107,7 @@ theorem s16c11_case5_card_natOmegaPlus {W : Type} [CommGroup W] {H : Subgroup (M
   let : Field K := hKf
   let : Finite K := hKfin
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := s16c11_case5_charP hKcard
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hKcard
   have hH : Nat.card ↥H = Nat.card ↥((rho (K := K)).range) := by
     have hcard := Subgroup.card_map_of_injective (K := H)
       (f := (MulAut.congr β).toMonoidHom) (MulAut.congr β).injective
@@ -193,7 +195,7 @@ theorem s16c11_case5_normalizer_le_normalizer_scal {K : Type} [Field K] [Finite 
     (hK : Nat.card K = 4) :
     Subgroup.normalizer ((rho (K := K)).range : Set (MulAut (VM K))) ≤
       Subgroup.normalizer (s16c11C5Scal K : Set (MulAut (VM K))) := by
-  have : CharP K 2 := s16c11_case5_charP hK
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   rw [s16c11C5Scal, Subgroup.le_normalizer_closure_iff]
   intro x hx z hz
   obtain ⟨c, rfl⟩ := hz
@@ -211,7 +213,7 @@ theorem s16c11_case5_scal_le_of_dvd {K : Type} [Field K] [Finite K] (hK : Nat.ca
     (hYN : Y ≤ Subgroup.normalizer ((rho (K := K)).range : Set (MulAut (VM K))))
     (h27 : 3 ^ 3 ∣ Nat.card ↥Y) : s16c11C5Scal K ≤ Y := by
   classical
-  have : CharP K 2 := s16c11_case5_charP hK
+  have : CharP K 2 := ComponentInitial.FieldFourCover.charP_two_of_card hK
   let N : Subgroup (MulAut (VM K)) :=
     Subgroup.normalizer ((rho (K := K)).range : Set (MulAut (VM K)))
   let Z : Subgroup (MulAut (VM K)) := s16c11C5Scal K

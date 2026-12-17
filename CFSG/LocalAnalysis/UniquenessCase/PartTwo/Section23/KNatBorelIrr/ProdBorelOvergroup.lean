@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151S4B
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bOmega4
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

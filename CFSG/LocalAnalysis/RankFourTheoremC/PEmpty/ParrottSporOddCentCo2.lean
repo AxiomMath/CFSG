@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottSporOddCent
 public import CFSG.Sporadic.Co2HeavyRank
 public import CFSG.Sporadic.Co2Schreier.InvolClasses
 public import CFSG.Sporadic.Presentation.Co2Exact
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem co2P_inv_not_commute
         (t : Equiv.Perm (Fin 2300)) * (c : Equiv.Perm (Fin 2300))⁻¹ := by
       rw [← hc]
       rfl
-    rw [hxc, card_inf_centralizer_conj c.2]
+    rw [hxc, ru_card_inf_centralizer_conj c.2]
   have hzmem : (z : Equiv.Perm (Fin 2300)) ∈
       co2P ⊓ Subgroup.centralizer {(t : Equiv.Perm (Fin 2300))} :=
     ⟨z.2, Subgroup.mem_centralizer_singleton_iff.mpr (congrArg Subtype.val htz).symm⟩

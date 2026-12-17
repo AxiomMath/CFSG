@@ -92,7 +92,7 @@ theorem card_le_eight_of_pgl2 (hodd : IsOddPrimePower (Nat.card F)) (D : Sylow 2
   have h1 := Sylow.card_eq_multiplicity D
   have h2 := Sylow.card_eq_multiplicity S
   have hne : Nat.card (PSL2 F) ≠ 0 := Nat.card_pos.ne'
-  rw [pgl2_card_eq_two_mul hodd, Nat.factorization_mul two_ne_zero hne, Finsupp.add_apply,
+  rw [pgl2_card_eq_two_mul hodd, Nat.factorization_mul two_ne_zero hne, add_apply,
     Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one, ← h1, hD] at h2
   calc Nat.card P₀ ≤ Nat.card S := card_le_of_le hS
     _ = 8 := by omega
@@ -123,7 +123,7 @@ theorem two_generated_l2 {p f : ℕ}
       P.map (autEquiv e).toMonoidHom := by
     apply le_antisymm (map_comap_le _ _)
     rintro _ ⟨x, hx, rfl⟩
-    have hx' := eq_inl_of_right_eq_one (hPr x hx)
+    have hx' := HSDihedral.Model.eq_inl_of_right (hPr x hx)
     refine ⟨(autEquiv e x).left, ?_, hx'.symm⟩
     show SemidirectProduct.inl (autEquiv e x).left ∈ P.map (autEquiv e).toMonoidHom
     rw [← hx']

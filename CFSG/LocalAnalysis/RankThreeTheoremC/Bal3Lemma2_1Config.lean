@@ -73,7 +73,7 @@ theorem Lemma212Config.of_extremal (hS : Setting G) {p : ℕ} (hp : p ∈ rankTh
     rw [hPsub]
     exact fun x hx => hDP hx
   ·
-    exact CFSG.AGLEmbedding.isElemAbelian_subgroupOf hDe H
+    exact RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hDe H
   ·
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDH).toEquiv, hDc]
   ·

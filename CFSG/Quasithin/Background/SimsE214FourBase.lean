@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MKer
 public import CFSG.Quasithin.Background.E2TwoProofY
 public import CFSG.Quasithin.Background.E3Defs
 public import CFSG.Quasithin.EmptyFaithful.S153XPgrp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_fpf_of_pair [Finite Γ] {X P Z : Subgroup Γ} {v e : Γ} (hvX : v
     ∃ x ∈ Subgroup.zpowers (v * e), Odd (orderOf x) ∧
       ∀ p ∈ P, x * p * x⁻¹ * p⁻¹ ∈ Z → p ∈ Z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, x, hc, ha, hx, ⟨n, han⟩, hxo⟩ := E2.exists_two_part_odd_part (v * e)
+  obtain ⟨a, x, hc, ha, hx, ⟨n, han⟩, hxo⟩ := exists_two_part_odd_part (v * e)
   refine ⟨x, hx, hxo, ?_⟩
   have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
   have heinv : e⁻¹ = e := inv_eq_of_mul_eq_one_right he
@@ -97,7 +98,7 @@ theorem exists_fpf_of_pair [Finite Γ] {X P Z : Subgroup Γ} {v e : Γ} (hvX : v
   have hZfix : ∀ y ∈ X, ∀ z ∈ Z, y * z * y⁻¹ = z := fun y hy z hz => by
     rw [← hZc z hz y hy, mul_inv_cancel_right]
   have hXZ : X ≤ Subgroup.normalizer (Z : Set Γ) := fun y hy =>
-    B6.mem_normalizer_of_forall_mem (fun z hz => by rw [hZfix y hy z hz]; exact hz)
+    r5e_mem_normalizer_of_conj (fun z hz => by rw [hZfix y hy z hz]; exact hz)
       (fun z hz => by
         have := hZfix y⁻¹ (X.inv_mem hy) z hz
         rw [inv_inv] at this
@@ -171,13 +172,13 @@ theorem exists_fpf_of_pair [Finite Γ] {X P Z : Subgroup Γ} {v e : Γ} (hvX : v
       _ = a⁻¹ * (x * a) * a⁻¹ := by rw [hxa]
       _ = a⁻¹ * x := by group
   have hv2 : IsPGroup 2 (Subgroup.zpowers v) :=
-    E2.isPGroup_zpowers_of_pow (k := 1) (by rw [pow_one, pow_two, hv])
-  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := E2.isPGroup_zpowers_of_pow han
+    B2F.isPGroup_zpowers (k := 1) (by rw [pow_one, pow_two, hv])
+  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := B2F.isPGroup_zpowers han
   have hva : ∀ j : ℤ, v * a ^ j * v⁻¹ = (a ^ j)⁻¹ := fun j =>
     hvc _ (Subgroup.zpow_mem _ ha j)
   have hvna : Subgroup.zpowers v ≤ Subgroup.normalizer (Subgroup.zpowers a : Set Γ) := by
     rw [Subgroup.zpowers_le]
-    refine B6.mem_normalizer_of_forall_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine r5e_mem_normalizer_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
       rw [hva j]
       exact Subgroup.inv_mem _ (Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) j)
@@ -191,9 +192,9 @@ theorem exists_fpf_of_pair [Finite Γ] {X P Z : Subgroup Γ} {v e : Γ} (hvX : v
   have hQX : Q ≤ X := sup_le (Subgroup.zpowers_le.mpr hvX) (Subgroup.zpowers_le.mpr haX)
   have hQU : Q ≤ Subgroup.normalizer (U : Set Γ) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
-    · exact B6.mem_normalizer_of_forall_mem (hconj v hvX (Or.inr hxv))
+    · exact r5e_mem_normalizer_of_conj (hconj v hvX (Or.inr hxv))
         (fun p hp => by simpa using hconj v⁻¹ (X.inv_mem hvX) (Or.inr hxv') p hp)
-    · exact B6.mem_normalizer_of_forall_mem (hconj a haX (Or.inl hxa))
+    · exact r5e_mem_normalizer_of_conj (hconj a haX (Or.inl hxa))
         (fun p hp => by simpa using hconj a⁻¹ (X.inv_mem haX) (Or.inl hxa') p hp)
   set S : Subgroup Γ := Q ⊔ U with hS
   have hS2 : IsPGroup 2 S := IsPGroup.to_sup_of_normal_right' hQ2 (hP2.to_le hUP) hQU
@@ -255,7 +256,7 @@ theorem fixed_of_sup [Finite Γ] {X P Z J L : Subgroup Γ} (hJ2 : IsPGroup 2 J) 
   have hZfix : ∀ y ∈ X, ∀ z ∈ Z, y * z * y⁻¹ = z := fun y hy z hz => by
     rw [← hZc z hz y hy, mul_inv_cancel_right]
   have hXZ : X ≤ Subgroup.normalizer (Z : Set Γ) := fun y hy =>
-    B6.mem_normalizer_of_forall_mem (fun z hz => by rw [hZfix y hy z hz]; exact hz)
+    r5e_mem_normalizer_of_conj (fun z hz => by rw [hZfix y hy z hz]; exact hz)
       (fun z hz => by
         have := hZfix y⁻¹ (X.inv_mem hy) z hz
         rw [inv_inv] at this
@@ -294,7 +295,7 @@ theorem fixed_of_sup [Finite Γ] {X P Z J L : Subgroup Γ} (hJ2 : IsPGroup 2 J) 
     rw [hZfix j (hJX hj) _ h2]
     exact h2
   have hJN : J ≤ Subgroup.normalizer (U : Set Γ) := fun j hj =>
-    B6.mem_normalizer_of_forall_mem (hJU j hj)
+    r5e_mem_normalizer_of_conj (hJU j hj)
       (fun u hu => by simpa using hJU j⁻¹ (J.inv_mem hj) u hu)
   intro p hp hpl
   by_contra hpZ
@@ -347,7 +348,7 @@ theorem mem_kerIn_of_forall_commutator_mem [Finite Γ] {I MI Y₁ Y₂ : Subgrou
           j * (k * (j⁻¹ * y * j⁻¹⁻¹) * k⁻¹ * (j⁻¹ * y * j⁻¹⁻¹)⁻¹) * j⁻¹ := by group
       rw [e1]
       exact (Subgroup.mem_normalizer_iff.mp (hIY₂ hj) _).mp (hky _ hy')
-    exact fun j hj => B6.mem_normalizer_of_forall_mem (key j hj)
+    exact fun j hj => r5e_mem_normalizer_of_conj (key j hj)
       (fun k hk => by simpa using key j⁻¹ (I.inv_mem hj) k hk)
   have hKn : (K.subgroupOf I).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hKI).2 hIK
   set π := E2P.starMap MI I with hπ
@@ -386,13 +387,6 @@ theorem mem_kerIn_of_forall_commutator_mem [Finite Γ] {I MI Y₁ Y₂ : Subgrou
         (Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hxo))
     obtain ⟨y, hy, hxy⟩ := hx
     exact hxy (hxK.2 y hy)
-
-theorem exists_relIndex_eq_two_pow [Finite Γ] {X : Subgroup Γ} (hX : IsPGroup 2 X)
-    (U : Subgroup Γ) : ∃ a : ℕ, U.relIndex X = 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp hX
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (hv ▸ Subgroup.relIndex_dvd_card U X)
-  exact ⟨a, ha⟩
 
 theorem exists_dvd_two_pow_sub_one_le [Finite Γ] {Y₁ Y₂ : Subgroup Γ} {c : Γ} {r : ℕ}
     (hr : r.Prime) (hr2 : r ≠ 2) (hc : orderOf c = r) (hY₁2 : IsPGroup 2 Y₁) (hY : Y₂ ≤ Y₁)
@@ -474,8 +468,8 @@ theorem exists_dvd_two_pow_sub_one_le [Finite Γ] {Y₁ Y₂ : Subgroup Γ} {c :
   have hCcard : Nat.card ↑C = Nat.card F :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFY₁).toEquiv
   rw [hCcard] at hdvd
-  obtain ⟨e, he⟩ := exists_relIndex_eq_two_pow (hY₁2.to_le hFY₁) Y₂
-  obtain ⟨f, hf⟩ := exists_relIndex_eq_two_pow hY₁2 F
+  obtain ⟨e, he⟩ := E213M.exists_relIndex_eq_two_pow (hY₁2.to_le hFY₁) Y₂
+  obtain ⟨f, hf⟩ := E213M.exists_relIndex_eq_two_pow hY₁2 F
   have hF : Nat.card F = 2 ^ e * Nat.card Y₂ := by
     have h1 := Subgroup.relIndex_mul_card Y₂ F
     rw [inf_eq_left.2 hY₂F, he] at h1

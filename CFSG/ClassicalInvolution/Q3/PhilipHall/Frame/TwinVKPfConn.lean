@@ -38,7 +38,7 @@ theorem twinSetSectionOutcome {n : ℕ} (hT : Thm1RTwinLiftSetBelow n)
               (secInv (conjSub g (piGen π)) ⟨z, hKX hz.mem⟩) ∨
             ∀ M N : Subgroup G, MaxAdj (nbrAdj (CoreAssembly.conjClass K₀)) M N →
               ThinAt (CoreAssembly.conjClass K₀) M N := by
-  have hZ := InductionBridge.center_eq_bot_of_fstar_simple hS hnab
+  have hZ := TL4.center_eq_bot_of_fstar_simple hS hnab
   have hO2 : ∀ P : Subgroup G, P.Normal → IsPGroup 2 ↥P → P = ⊥ := fun _ hPn hP =>
     TwinSecXg.normalTwo_eq_bot_of_fstar_simple hS hnab hPn hP
   obtain ⟨π, h1, -, hH1⟩ := twin_noCentralInv hs hZ hK hK'.1 hne hz
@@ -90,7 +90,7 @@ theorem longFundSetE3_of_conn {Y : Type} [Group Y] [Finite Y] {n : ℕ} {R : Sub
     LongFundSetE3 R t := by
   classical
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hK₀Ω : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
     CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := h.ht
@@ -144,7 +144,7 @@ theorem longFundSetE3_of_conn {Y : Type} [Group Y] [Finite Y] {n : ℕ} {R : Sub
     obtain ⟨hJX, hLX, -, hL⟩ := hΛ1 J (hVfam J hJ)
     have hsubL := TwinConnT.isSubnormal_of_on hLX hL
     exact (TwinPairOdd.oddCoreIn_eq_bot_of_isSubnormal htw hw.sq hw.ne_one h1 hAut hXw hXn
-      (CFSG.RankThreeEvenClassification.Helpers.subnormal_le hsubL) hsubL).2
+      (IsSubnormal.le hsubL) hsubL).2
   have hOC : classicalInvolutionOddCore
       ↥(conjSub g (piGen π) ⊓ Subgroup.centralizer ({t} : Set Y)) = ⊥ :=
     TwinConnT.classicalOddCore_eq_bot_of_oddCoreIn

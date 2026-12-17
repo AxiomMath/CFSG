@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalNormPlaneAlgebra
 public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitCoordinates
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,7 +16,7 @@ section Determinant
 variable {K : Type*} [Field K]
 
 theorem determinantForm_nondegenerate : (polarBilin (determinantForm K)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun X hX => ?_
+  refine nondegenerate_polarBilin fun X hX => ?_
   have h00 := hX (Matrix.of ![![0, 0], ![0, 1]])
   have h11 := hX (Matrix.of ![![1, 0], ![0, 0]])
   have h01 := hX (Matrix.of ![![0, 0], ![1, 0]])
@@ -29,7 +30,7 @@ theorem nondegenerate_polarBilin_of_isometryEquiv_univ {V V' : Type*} [AddCommGr
     [Module K V] [AddCommGroup V'] [Module K V'] {Q : QuadraticForm K V}
     {Q' : QuadraticForm K V'} (e : Q.IsometryEquiv Q') (hQ : (polarBilin Q).Nondegenerate) :
     (polarBilin Q').Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun x hx => ?_
+  refine nondegenerate_polarBilin fun x hx => ?_
   have key : ∀ a b, polar Q a b = polar Q' (e a) (e b) := fun a b => by
     simp only [polar, ← map_add, e.map_app]
   have h : e.symm x = 0 := hQ.1 _ fun y => by

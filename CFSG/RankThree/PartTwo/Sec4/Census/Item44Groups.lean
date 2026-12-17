@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.SL2Facts
 import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeRecognition
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -48,18 +50,6 @@ theorem card_SL2 : Nat.card SL(2, ZMod p) = p * (p ^ 2 - 1) := by
     rw [this]
     ring
   rw [h, Nat.mul_div_cancel _ (by have := hp.out.two_le; omega)]
-
-theorem two_dvd_card_PSL2 (F : Type*) [Field F] [Finite F] :
-    2 ∣ Nat.card (ProjectiveSpecialLinearGroup (Fin 2) F) := by
-  set w := CFSG.Semidihedral.OddLinearNormals.quarterTurn F
-  set x : ProjectiveSpecialLinearGroup (Fin 2) F := QuotientGroup.mk w
-  have hx1 : x ≠ 1 := fun h => CFSG.Semidihedral.OddLinearNormals.quarterTurn_not_mem_center F
-    ((QuotientGroup.eq_one_iff w).mp h)
-  have hx2 : x ^ 2 = 1 := by
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact CFSG.Semidihedral.OddLinearNormals.quarterTurn_square_mem_center F
-  have := orderOf_dvd_natCard x
-  rwa [orderOf_eq_prime hx2 hx1] at this
 
 theorem two_dvd_card_PGL2 (F : Type*) [Field F] [Finite F] :
     2 ∣ Nat.card (Matrix.ProjGenLinGroup (Fin 2) F) := by
@@ -189,28 +179,12 @@ section SL3
 theorem isQuasisimple_SL3_three : IsQuasisimple SL(3, ZMod 3) :=
   CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (by norm_num)
 
-theorem card_SL3_three : Nat.card SL(3, ZMod 3) = 5616 := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
-theorem center_SL3_three : Subgroup.center SL(3, ZMod 3) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨c, hc, hcA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hc
-  have key : ∀ c : ZMod 3, c ^ 3 = 1 → c = 1 := by decide
-  have hc1 : c = 1 := key c hc
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hcA, hc1, Matrix.SpecialLinearGroup.coe_one]
-  exact (Matrix.scalar (Fin 3)).map_one
-
 theorem isCyclic_sylow_SL3_three {r : ℕ} [hr : Fact r.Prime] (hr2 : r ≠ 2) (hr3 : r ≠ 3)
     (Q : Sylow r SL(3, ZMod 3)) : IsCyclic Q := by
   obtain ⟨k, hk⟩ := Q.isPGroup.exists_card_eq
   have hdvd : r ^ k ∣ 13 := by
     have h1 : r ^ k ∣ 432 * 13 := by
-      rw [← hk, show 432 * 13 = 5616 by norm_num, ← card_SL3_three]
+      rw [← hk, show 432 * 13 = 5616 by norm_num, ← card_specialLinearGroup_fin_three_zmod_three]
       exact Subgroup.card_subgroup_dvd_card _
     have h2 : Nat.Coprime r 2 := (Nat.coprime_primes hr.out Nat.prime_two).mpr hr2
     have h3 : Nat.Coprime r 3 := (Nat.coprime_primes hr.out Nat.prime_three).mpr hr3
@@ -250,7 +224,7 @@ theorem exists_sylow_two_PSL25 :
     rw [Sylow.card_eq_multiplicity, hcard]
     have : (60 : ℕ).factorization 2 = 2 := by
       rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two]
+        add_apply, Nat.Prime.factorization_pow Nat.prime_two]
       simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
     rw [this]
     norm_num

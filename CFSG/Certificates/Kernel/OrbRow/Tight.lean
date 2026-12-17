@@ -121,3 +121,26 @@ theorem tight_chain (P : Subgroup (Equiv.Perm α)) [Finite P] (b : ℕ → α) (
 end CFSG.KC.OrbRow
 
 end
+
+namespace CFSG.KC.M24Three
+open Subgroup
+open CFSG.KC.OrbRow
+variable {α : Type*}
+
+public theorem finite_stabB (P : Subgroup (Equiv.Perm α)) [Finite P] (c : ℕ → α) (i : ℕ) :
+    Finite (stabB P c i) :=
+  Finite.of_injective (Subgroup.inclusion (fun _ hg => hg.1 : stabB P c i ≤ P))
+    (Subgroup.inclusion_injective _)
+
+end CFSG.KC.M24Three
+
+namespace CertificateChecks.KernelCo2Cent
+open CFSG.KC.OrbRow
+open Subgroup
+
+public theorem closure_fixes {α : Type*} {X : Set (Equiv.Perm α)} {p : ℕ → α} {i : ℕ}
+    (h : ∀ g ∈ X, ∀ t < i, g (p t) = p t) : ∀ g ∈ closure X, ∀ t < i, g (p t) = p t := by
+  have hle : closure X ≤ stabB ⊤ p i := (closure_le _).2 fun g hg => ⟨mem_top g, h g hg⟩
+  exact fun g hg => (hle hg).2
+
+end CertificateChecks.KernelCo2Cent

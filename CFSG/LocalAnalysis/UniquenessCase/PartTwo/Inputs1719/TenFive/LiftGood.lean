@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Map
 import CFSG.GroupTheory.Frattini.PSubgroupLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -75,7 +78,7 @@ private theorem exists_pSubgroup_lift {L : Type*} [Group L] [Finite L] {p : ℕ}
     exact (hσ l).symm
   have hcardR : Nat.card ↥(R.comap (QuotientGroup.mk' (center L))) =
       Nat.card (center L) * Nat.card ↥R := by
-    rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card _ (QuotientGroup.mk'_surjective _) R,
+    rw [Semidihedral.FixedFieldCentralizer.preimage_card _ (QuotientGroup.mk'_surjective _) R,
       hker]
   have hidx : A.relIndex (R.comap (QuotientGroup.mk' (center L))) = Nat.card (center L) := by
     have h1 := Subgroup.relIndex_mul_card A (R.comap (QuotientGroup.mk' (center L)))
@@ -124,12 +127,6 @@ private theorem exists_pSubgroup_lift {L : Type*} [Group L] [Finite L] {p : ℕ}
     have heq : σ (x : L) = (σ (x : L) * (x : L)) * (x : L)⁻¹ := by group
     rw [heq, hz1, one_mul]
 
-private theorem map_conj_le_of_le_normalizer {G : Type*} [Group G] {U H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (U : Set G)) (hH : H ≤ U) :
-    H.map (MulAut.conj g).toMonoidHom ≤ U := by
-  rw [← Subgroup.mem_normalizer_iff_map_conj_eq.mp hg]
-  exact Subgroup.map_mono hH
-
 private theorem map_conj_eq_of_le_isMulCommutative {G : Type*} [Group G] {U H : Subgroup G}
     (hH : H ≤ U) (hcomm : IsMulCommutative U) {u : G} (hu : u ∈ U) :
     H.map (MulAut.conj u).toMonoidHom = H := by
@@ -156,14 +153,6 @@ private theorem map_conj_mul_eq_of_le {G : Type*} [Group G] {U H : Subgroup G} (
       (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom from rfl,
     ← Subgroup.map_map]
   exact map_conj_eq_of_le_isMulCommutative hb hcomm ha
-
-private theorem map_map_conj {G H : Type*} [Group G] [Group H] (π : G →* H) (E : Subgroup G)
-    (g : G) : (E.map (MulAut.conj g).toMonoidHom).map π =
-      (E.map π).map (MulAut.conj (π g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem exists_lift_special {L : Type*} [Group L] [Finite L] {p : ℕ} (hp : p.Prime)
     (hZp : Nat.Coprime (Nat.card (center L)) p) (σ : MulAut L) (σ' : MulAut (L ⧸ center L))
@@ -269,7 +258,7 @@ private theorem exists_lift_orbit {L : Type*} [Group L] [Finite L] {p : ℕ} (hp
           exact Subgroup.map_mono hE₀A
         have himg : (E₀.map (MulAut.conj m).toMonoidHom).map (QuotientGroup.mk' (center L)) =
             D := by
-          rw [map_map_conj, hπm]
+          rw [Timmesfeld.RankOne.map_map_conj, hπm]
           refine (map_conj_mul_eq_of_le hle hU.1 ?_ ?_).trans hD.symm
           · exact U.inv_mem (Subgroup.mem_comap.mp hn)
           · exact map_conj_le_of_le_normalizer hgbN hle

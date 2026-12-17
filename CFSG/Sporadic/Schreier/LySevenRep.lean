@@ -4,6 +4,8 @@ module
 public import CFSG.Sporadic.Schreier.LyCover
 public import CFSG.Sporadic.Schreier.LyCheckSeven
 public import CFSG.Sporadic.Schreier.LyOperatorBase
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -11,7 +13,6 @@ namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.Ly.Native CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.He.Native Matrix
-open CFSG.Sporadic.Th (allIn_eq_true)
 
 theorem restr7_of_eq (hseed : LySeed)
     {g : J hseed} {R : Matrix (Fin 7) (Fin 7) (ZMod 5)} (h : mat hseed g * lyU = lyU * R) :
@@ -102,13 +103,9 @@ theorem rhoP_eq_one (hseed : LySeed)
 @[expose] def toMatU (Y : Array (Array ℕ)) : Matrix (Fin 111) (Fin 7) (ZMod 5) :=
   Matrix.of fun i m => ((Y[i.val]!)[m.val]! : ZMod 5)
 
-theorem ofFn_get!' {α : Type*} [Inhabited α] {n : ℕ} (f : Fin n → α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
 theorem toMatU_uArr : toMatU uArr = lyU := by
   ext j m
-  simp only [toMatU, uArr, of_apply, lyU, ofFn_get!' _ j.isLt, ofFn_get!' _ m.isLt]
+  simp only [toMatU, uArr, of_apply, lyU, getElem!_ofFn_lt _ j.isLt, getElem!_ofFn_lt _ m.isLt]
 
 theorem uArr_get (k : ℕ) (hk : k < 111) (m : ℕ) (hm : m < 7) :
     ((uArr[k]!)[m]! : ZMod 5) = lyU ⟨k, hk⟩ ⟨m, hm⟩ := by
@@ -117,18 +114,18 @@ theorem uArr_get (k : ℕ) (hk : k < 111) (m : ℕ) (hm : m < 7) :
 
 theorem toMatU_mulXU (X : Mat) : toMatU (mulXU X) = toMat 5 111 X * lyU := by
   ext i m
-  simp only [toMatU, mulXU, of_apply, ofFn_get!' _ i.isLt, ofFn_get!' _ m.isLt, Matrix.mul_apply,
+  simp only [toMatU, mulXU, of_apply, getElem!_ofFn_lt _ i.isLt, getElem!_ofFn_lt _ m.isLt, Matrix.mul_apply,
     toMat_apply]
-  rw [ZMod.natCast_mod, fold_add_eq_sum, Nat.cast_sum,
+  rw [ZMod.natCast_mod, fold_sum, Nat.cast_sum,
     ← Fin.sum_univ_eq_sum_range (fun k => (((X[i.val]!)[k]! * (uArr[k]!)[m.val]! : ℕ) : ZMod 5))]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Nat.cast_mul, uArr_get k.val k.isLt m.val m.isLt]
 
 theorem toMatU_mulUR (R : Array ℕ) : toMatU (mulUR R) = lyU * mat7 R := by
   ext i c
-  simp only [toMatU, mulUR, of_apply, ofFn_get!' _ i.isLt, ofFn_get!' _ c.isLt, Matrix.mul_apply,
+  simp only [toMatU, mulUR, of_apply, getElem!_ofFn_lt _ i.isLt, getElem!_ofFn_lt _ c.isLt, Matrix.mul_apply,
     mat7]
-  rw [ZMod.natCast_mod, fold_add_eq_sum, Nat.cast_sum,
+  rw [ZMod.natCast_mod, fold_sum, Nat.cast_sum,
     ← Fin.sum_univ_eq_sum_range (fun m => (((uArr[i.val]!)[m]! * R[7 * m + c.val]! : ℕ) : ZMod 5))]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [Nat.cast_mul, uArr_get i.val i.isLt m.val m.isLt]
@@ -138,7 +135,7 @@ theorem mat7_restrArr (hseed : LySeed)
   ext r c
   have e := congrFun (congrFun (toMatU_mulXU X) ⟨r.val, by omega⟩) c
   simp only [mat7, restrArr, of_apply, restr7]
-  rw [ofFn_get!' _ (by omega)]
+  rw [getElem!_ofFn_lt _ (by omega)]
   simp only
   rw [show (7 * r.val + c.val) / 7 = r.val by omega,
     show (7 * r.val + c.val) % 7 = c.val by omega, ← hX]
@@ -157,14 +154,14 @@ theorem mem_stabU_of_stabOK (hseed : LySeed)
 
 theorem toVec7_mv7 (R v : Array ℕ) : toVec7 (mv7 R v) = mat7 R *ᵥ toVec7 v := by
   funext r
-  simp only [toVec7, mv7, ofFn_get!' _ r.isLt, Matrix.mulVec, dotProduct, mat7, of_apply]
-  rw [ZMod.natCast_mod, fold_add_eq_sum, Nat.cast_sum,
+  simp only [toVec7, mv7, getElem!_ofFn_lt _ r.isLt, Matrix.mulVec, dotProduct, mat7, of_apply]
+  rw [ZMod.natCast_mod, fold_sum, Nat.cast_sum,
     ← Fin.sum_univ_eq_sum_range (fun c => ((R[7 * r.val + c]! * v[c]! : ℕ) : ZMod 5))]
   simp only [Nat.cast_mul]
 
 theorem toVec7_stdVec (i : Fin 7) : toVec7 (stdVec i) = Pi.single i 1 := by
   funext r
-  simp only [toVec7, stdVec, ofFn_get!' _ r.isLt]
+  simp only [toVec7, stdVec, getElem!_ofFn_lt _ r.isLt]
   by_cases h : r = i
   · subst h; simp
   · rw [ite_eq_right (fun e => h (Fin.ext e)), Pi.single_eq_of_ne h]; rfl
@@ -195,7 +192,7 @@ theorem mat7_inj {X Y : Array ℕ} (hX : X.size = 49 ∧ ∀ x ∈ X, x < 5)
 theorem mat7_id7 : mat7 id7 = 1 := by
   ext i j
   simp only [mat7, of_apply, Matrix.one_apply, id7]
-  rw [ofFn_get!' _ (by omega)]
+  rw [getElem!_ofFn_lt _ (by omega)]
   simp only
   rw [show (7 * i.val + j.val) / 7 = i.val by omega,
     show (7 * i.val + j.val) % 7 = j.val by omega]

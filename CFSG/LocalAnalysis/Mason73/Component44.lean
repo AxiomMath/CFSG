@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.Mason73.Quotient44
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallCover
 public import CFSG.Walter.FinalNative
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,45 +17,6 @@ open scoped MatrixGroups commutatorElement
 section General
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem commutator_eq_top_of_mulEquiv (e : A ≃* B) (h : commutator A = ⊤) :
-    commutator B = ⊤ := by
-  have hs : Function.Surjective e.toMonoidHom := e.surjective
-  rw [eq_top_iff, ← map_top_of_surjective _ hs, ← h, _root_.commutator_def,
-    _root_.commutator_def, map_commutator, map_top_of_surjective _ hs]
-
-theorem center_eq_bot_of_commutator_eq_top [IsSimpleGroup A] (h : commutator A = ⊤) :
-    center A = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center A) with hc | hc
-  · exact hc
-  · exfalso
-    have hb : commutator A = ⊥ := (commutator_eq_bot_iff_center_eq_top A).2 hc
-    rw [h] at hb
-    obtain ⟨a, b, hab⟩ := (inferInstance : Nontrivial A)
-    exact hab ((mem_bot.1 (hb ▸ mem_top a)).trans (mem_bot.1 (hb ▸ mem_top b)).symm)
-
-theorem commutator_eq_top_of_inf_eq_bot_of_sup_eq_top (hperf : commutator A = ⊤)
-    {L₁ L₂ : Subgroup A} [L₂.Normal] (hinf : L₁ ⊓ L₂ = ⊥) (hsup : L₁ ⊔ L₂ = ⊤) :
-    commutator L₁ = ⊤ := by
-  let ρ : L₁ →* A ⧸ L₂ := (QuotientGroup.mk' L₂).comp L₁.subtype
-  have hρi : Function.Injective ρ := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff] at hx
-    have : (x : A) ∈ L₁ ⊓ L₂ := ⟨x.2, hx⟩
-    rw [hinf, mem_bot] at this
-    exact (mem_bot).2 (Subtype.ext this)
-  have hρs : Function.Surjective ρ := by
-    intro y
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective L₂ y
-    obtain ⟨b, hb, c, hc, rfl⟩ := mem_sup_of_normal_right.1 (hsup ▸ mem_top a :
-      a ∈ L₁ ⊔ L₂)
-    refine ⟨⟨b, hb⟩, ?_⟩
-    change (QuotientGroup.mk' L₂) b = (QuotientGroup.mk' L₂) (b * c)
-    rw [map_mul, show QuotientGroup.mk' L₂ c = 1 from (QuotientGroup.eq_one_iff c).2 hc, mul_one]
-  exact commutator_eq_top_of_mulEquiv (MulEquiv.ofBijective ρ ⟨hρi, hρs⟩).symm
-    (commutator_quotient_eq_top hperf)
 
 theorem commutator_sup_eq_of_le_center {H Z : Subgroup A} [H.Normal] [Z.Normal]
     (hZ : Z ≤ center A) : ⁅H ⊔ Z, H ⊔ Z⁆ = ⁅H, H⁆ := by
@@ -86,7 +50,7 @@ variable {N : Subgroup X} [N.Normal] {z : X}
 omit [Finite X] [N.Normal] in
 theorem eq_one_of_mem_zpowers_of_not_mem (hzN : N = zpowers z) (hz2 : orderOf z = 2)
     {K : Subgroup X} (hzK : z ∉ K) {x : X} (hxK : x ∈ K) (hxN : x ∈ N) : x = 1 := by
-  rw [hzN, mem_zpowers_iff_of_orderOf_eq_two hz2] at hxN
+  rw [hzN, Subgroup.mem_zpowers_iff_of_orderOf_eq_two hz2] at hxN
   rcases hxN with h | h
   · exact h
   · exact absurd (h ▸ hxK) hzK
@@ -240,7 +204,7 @@ omit [Finite X] [N.Normal] in
 theorem card_subgroupOf_zpowers (hzN : N = zpowers z) (hz2 : orderOf z = 2) {K : Subgroup X}
     (hzK : z ∈ K) : Nat.card (N.subgroupOf K) = 2 := by
   rw [Nat.card_congr (subgroupOfEquivOfLe (le_commutator_comap_of_mem hzN hzK)).toEquiv, hzN,
-    card_zpowers_of_orderOf_eq_two hz2]
+    card_zpowers_eq_two hz2]
 
 end Component
 
@@ -264,7 +228,7 @@ theorem exists_classical_component_of_quaternion_central_product
         (CFSG.Open.IsQuasisimple K ∧ Nat.card (center K) = 2 ∧
           Nonempty (K ⧸ center K ≃* alternatingGroup (Fin 7)))) := by
   classical
-  have hNn : (zpowers z).Normal := zpowers_normal_of_mem_center hz
+  have hNn : (zpowers z).Normal := normal_zpowers_of_mem_center hz
   have hNc : zpowers z ≤ center X := (zpowers_le (H := center X)).2 hz
   have hπs : Function.Surjective (QuotientGroup.mk' (zpowers z)) :=
     QuotientGroup.mk'_surjective _
@@ -300,10 +264,10 @@ theorem exists_classical_component_of_quaternion_central_product
   have hL₂ : ⁅L₂, L₂⁆ = L₂ := Subgroup.isPerfect_iff.1 ⟨hperf₂⟩
   have hc₁ : center L₁ = ⊥ := by
     have := hsimple L₁ (Set.mem_insert _ _)
-    exact center_eq_bot_of_commutator_eq_top hperf₁
+    exact center_eq_bot_of_simple_perfect_d4cls hperf₁
   have hc₂ : center L₂ = ⊥ := by
     have := hsimple L₂ (Set.mem_insert_of_mem _ rfl)
-    exact center_eq_bot_of_commutator_eq_top hperf₂
+    exact center_eq_bot_of_simple_perfect_d4cls hperf₂
   have key : ∀ L ∈ ({L₁, L₂} : Set (Subgroup (X ⧸ zpowers z))), L.Normal → ⁅L, L⁆ = L →
       center L = ⊥ →
       z ∈ ⁅L.comap (QuotientGroup.mk' (zpowers z)), L.comap (QuotientGroup.mk' (zpowers z))⁆ →

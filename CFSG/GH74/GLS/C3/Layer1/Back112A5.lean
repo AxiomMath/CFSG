@@ -29,7 +29,7 @@ theorem a5_aut_centralizer_inner
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card H).factorization 2 = 2 := by
     rw [hH, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num,
-      Nat.factorization_mul_apply_of_coprime (by decide), Nat.factorization_pow, Finsupp.coe_smul,
+      Nat.factorization_mul_apply_of_coprime (by decide), Nat.factorization_pow, FunLike.coe_smul,
       Pi.smul_apply, smul_eq_mul, Nat.prime_two.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
   let S : Sylow 2 H := Sylow.ofCard P (by rw [hP, hfac]; norm_num)

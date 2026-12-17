@@ -13,6 +13,7 @@ public import Certificates.Kernel.ONSeven.BX0
 public import Certificates.Kernel.ONSeven.BX1
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -36,7 +37,7 @@ namespace CertificateChecks.KernelSpor.ONS
 open CFSG.KC.Enum CFSG.KS CFSG.KS.TW CFSG.KS.CB CFSG.ONSchreier CFSG.ONSchreier.Native
   CFSG.Sporadic.ON.Native CFSG.RankThree.Native
 open CertificateChecks.KernelSpor.ON (TT UU stepF invF PARf LABf Mf small' rec_get parlab parlab2
-  st1 st2 allBelowN_iff')
+  st1 st2)
 open CertificateChecks.KernelSpor.ON3 (LetM letM_invW)
 open CertificateChecks.KernelSpor.ON8 (L)
 
@@ -123,7 +124,7 @@ theorem count_split {x : Array Nat} {Z A : Nat → Nat} (hz : ∀ p < 245520, x[
     onSevenCount x = ∑ s ∈ Finset.range 26, ∑ l ∈ Finset.range 2048, ccZ Z A (2048 * s + l) := by
   have ht : ∀ i, 52136 ≤ i → ccZ Z A i = 0 := fun i hi => ccF_ge hi
   rw [count_eq' hz h0 hA hZ, sum_range_tail (f := ccZ Z A) (T := 2048 * 26) ht (by norm_num),
-    sum_slices]
+    CFSG.sum_slices]
 
 theorem count_slices {x : Array Nat} {Z A V : Nat → Nat} (hz : ∀ p < 245520, x[p]! = Z p)
     (h0 : Z 0 = 0) (hA : ∀ k < 36, A k = trK (stepF 2) (PARf 2) (LABf 2) 36 k (Z 227759))
@@ -232,7 +233,7 @@ theorem good_slices {r : Nat} (hr : r < 5) {V : Nat → Nat}
       omega
     unfold fxT
     rw [hb]
-  rw [good_eq hr, sum_range_tail (T := 30720 * 8) ht (by norm_num), sum_slices]
+  rw [good_eq hr, sum_range_tail (T := 30720 * 8) ht (by norm_num), CFSG.sum_slices]
   refine Finset.sum_congr rfl fun s hs' => ?_
   have h' := Nat.eq_of_beq_eq_true (hs s (Finset.mem_range.1 hs'))
   rw [sumR2_eq, Nat.mul_eq] at h'

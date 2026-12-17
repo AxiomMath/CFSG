@@ -35,8 +35,8 @@ theorem pow_four_dvd_card_of_types {W : Type} [Group W] [Finite W]
     have hN : U ≤ Subgroup.normalizer (V : Set W) := by
       rw [@Subgroup.normalizer_eq_top _ _ V hVn]
       exact le_top
-    have key := card_sup_mul_card_inf hN
-    rw [hUV, hint, Subgroup.card_top, Subgroup.card_bot, HJRes2.card_of_isTripleCover_six hU,
+    have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
+    rw [hUV, hint, Subgroup.card_top, Subgroup.card_bot, Res7DescFix.card_eq_of_isTripleCover_a6 hU,
       Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at key
     rw [show Nat.card W = 64800 by omega]
     norm_num
@@ -68,7 +68,7 @@ theorem step148HJNormalInnerA6Cent2_holdsQ
     have : Group.IsPerfect J := isPerfect_of_mem_thetaComponentsIn hJ
     exact isPerfect_img148 hJM
   have hJc : IsComponent (img148 A Y J) := isComponent_img148_of_three_dvd hY.2 hJ h3J
-  have hJcard : Nat.card (img148 A Y J) = 1080 := HJRes2.card_of_isTripleCover_six hJ6
+  have hJcard : Nat.card (img148 A Y J) = 1080 := Res7DescFix.card_eq_of_isTripleCover_a6 hJ6
   have h3Jα : 3 ∣ Nat.card (img148 A Y J) := by rw [hJcard]; norm_num
   have hAE := img148_isE27 (Y := Y) hA
   have hAab : ∀ x ∈ img148 A Y A, ∀ y ∈ img148 A Y A, x * y = y * x := fun x hx y hy =>
@@ -127,14 +127,14 @@ theorem step148HJNormalInnerA6Cent2_holdsQ
   have hXle := img148_deltaZero_le_sup_centPre148 (LB := lB A) hA hAJ hJc hjJ hjA hjnc hCD
   have h3YB : 3 ∣ Nat.card YB := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 ↥YB),
-      HJRes2.card_of_isTripleCover_six hYB6]
+      Res7DescFix.card_eq_of_isTripleCover_a6 hYB6]
     exact Dvd.dvd.mul_right (by norm_num) _
   have hYBα : img148 A Y YB = img148 A Y J := by
     refine Subgroup.eq_of_le_of_card_ge (heq ▸ img148_mono hYBYd) ?_
     have h1 := card_theta_quot_le_card_img148 (A := A) (Y := Y) hYBM
-      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hYB)
+      (isPerfect_of_mem_thetaComponentsIn hYB) (Sec18.quasisimple_of_mem_thetaComponentsIn hYB)
       h3YB
-    rw [HJRes2.card_of_isTripleCover_six hYB6] at h1
+    rw [Res7DescFix.card_eq_of_isTripleCover_a6 hYB6] at h1
     rw [hJcard]
     exact h1
   have hJb : img148 A Y J ≤ img148 A Y (Y ⊓ Subgroup.centralizer ({b} : Set G)) := by
@@ -217,7 +217,7 @@ theorem step148HJNormalInnerA6Cent2_holdsQ
     intro v hv
     exact (hUV u hu v hv).symm
   have hcardX : Nat.card Xα * 3 = 1080 * Nat.card Zα := by
-    have key := card_sup_mul_card_inf hJNZ
+    have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hJNZ
     rw [← hXeq, hJZ, hJcard, Nat.card_zpowers, orderOf_eq_prime (hA3 _ hdαA) hdα1] at key
     exact key
   obtain ⟨e⟩ := nonempty_img148_deltaZero_centPre148_equiv hY.2 hAJ hJY hJc h3Jα (lB A)

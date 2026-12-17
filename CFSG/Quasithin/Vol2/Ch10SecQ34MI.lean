@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4ModelsLie
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10P34
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank Matrix Polynomial
 
 variable {K : Type} [Field K] [CharP K 2] (a : ℕ)
-
-theorem frob_add (x y : K) : (x + y) ^ 2 ^ a = x ^ 2 ^ a + y ^ 2 ^ a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow x y 2 a
 
 omit [CharP K 2] in
 theorem frob_mul (x y : K) : (x * y) ^ 2 ^ a = x ^ 2 ^ a * y ^ 2 ^ a := mul_pow x y _
@@ -49,7 +46,7 @@ theorem exists_trace_eq_one (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a)) :
   obtain ⟨t₀, ht₀⟩ := exists_frob_ne a ha hK
   set τ := t₀ + t₀ ^ 2 ^ a with hτ
   have hστ : τ ^ 2 ^ a = τ := by
-    rw [hτ, frob_add, frob_frob a hK, add_comm]
+    rw [hτ, add_pow_two_pow, frob_frob a hK, add_comm]
   refine ⟨t₀ * τ⁻¹, ?_⟩
   rw [frob_mul, inv_pow, hστ, ← add_mul, ← hτ, mul_inv_cancel₀ ht₀]
 
@@ -74,7 +71,7 @@ omit [Finite K] in
 theorem isHerm_add {X Y : Matrix (Fin 2) (Fin 2) K} (hX : IsHerm a X) (hY : IsHerm a Y) :
     IsHerm a (X + Y) := by
   rw [isHerm_iff] at hX hY ⊢
-  simp only [Matrix.add_apply, frob_add]
+  simp only [Matrix.add_apply, add_pow_two_pow]
   exact ⟨by rw [hX.1, hY.1], by rw [hX.2.1, hY.2.1], by rw [hX.2.2.1, hY.2.2.1],
     by rw [hX.2.2.2, hY.2.2.2]⟩
 
@@ -83,7 +80,7 @@ theorem isHerm_tw (hK : Nat.card K = 2 ^ (2 * a)) (M : Matrix (Fin 2) (Fin 2) K)
   have hmap : ∀ A B : Matrix (Fin 2) (Fin 2) K, frobPow a (A * B) = frobPow a A * frobPow a B :=
     fun A B => by
       ext i j
-      simp only [frobPow, Matrix.map_apply, Matrix.mul_apply, Fin.sum_univ_two, frob_add,
+      simp only [frobPow, Matrix.map_apply, Matrix.mul_apply, Fin.sum_univ_two, add_pow_two_pow,
         frob_mul]
   have htr : ∀ A : Matrix (Fin 2) (Fin 2) K, frobPow a Aᵀ = (frobPow a A)ᵀ := fun A => rfl
   have hff : frobPow a (frobPow a M) = M := by

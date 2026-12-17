@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End9b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End11a
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

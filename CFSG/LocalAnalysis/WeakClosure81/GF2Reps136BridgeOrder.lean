@@ -21,11 +21,6 @@ private theorem w1369_mQuot_eq_of_card {U Z : Subgroup W} {k : ℕ}
     (hk : Nat.card (Sect U Z) = 2 ^ k) : E3.mQuot U Z = k :=
   Nat.pow_right_injective (le_refl 2) (hcard.symm.trans hk)
 
-private theorem w1369_isSpn_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {n a : ℕ}
-    (h : IsSpn X n a) : IsSpn Y n a := by
-  obtain ⟨hn, K, hKf, hKfin, hKcard, ⟨e'⟩⟩ := h
-  exact ⟨hn, K, hKf, hKfin, hKcard, ⟨e.symm.trans e'⟩⟩
-
 private theorem w1369_isSpor_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {s : TauCeti.SporadicName} (h : IsSpor X s) : IsSpor Y s := by
   obtain ⟨f⟩ := h
@@ -71,7 +66,7 @@ theorem bridge_rows_order (hw2 : ∀ w : W, w ^ 2 = 1) {U Z : Subgroup W}
       w1369_mQuot_eq_of_card hcard hc12⟩
   · obtain ⟨hSp, hc8⟩ := hSp6
     iterate 7 right
-    exact Or.inl ⟨w1369_isSpn_congr e.symm hSp, w1369_mQuot_eq_of_card hcard hc8⟩
+    exact Or.inl ⟨UniquenessCase.UC22.isSpn_of_mulEquiv e.symm hSp, w1369_mQuot_eq_of_card hcard hc8⟩
   · obtain ⟨hSL, hc10⟩ := hSL5
     iterate 8 right
     refine Or.inl ⟨?_, w1369_mQuot_eq_of_card hcard hc10⟩

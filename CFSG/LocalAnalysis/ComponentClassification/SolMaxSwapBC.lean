@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBB
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_typed_pump (hPump : Sol78.AlternatingPumpUpInput)
   have he₀r : e₀ ∈ centralizer ({r} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀.symm
   have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
   have hK : SectionRank.IsKGroupCat ↥(centralizer ({r} : Set X)) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top S.kProper (centralizer_ne_top_of_ne_one S.nonab hd.r1)
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux S.kProper (centralizer_ne_top S.nonab hd.r1)
   have hkodd : Odd (n - 4) := by
     obtain ⟨a, ha⟩ := S.pair.2.1
     exact ⟨a - 2, by omega⟩
@@ -48,7 +50,7 @@ theorem exists_typed_pump (hPump : Sol78.AlternatingPumpUpInput)
   refine ⟨N, hNC, hNpc, hAN, hNN₁, ?_⟩
   have hT : zpowers r ≠ ⊥ := fun h => hd.r1 (zpowers_eq_bot.mp h)
   have hCr : centralizer ((zpowers r : Subgroup X) : Set X) = centralizer ({r} : Set X) :=
-    centralizer_zpowers_eq' r
+    centralizer_zpowers' r
   have hNC' : N ≤ centralizer ((zpowers r : Subgroup X) : Set X) := by rw [hCr]; exact hNC
   have hNpc' : IsPComponent 2 (N.subgroupOf (centralizer ((zpowers r : Subgroup X) : Set X))) := by
     rw [hCr]
@@ -57,7 +59,7 @@ theorem exists_typed_pump (hPump : Sol78.AlternatingPumpUpInput)
       ∃ θN : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin m), m ≤ n := by
     intro m hmo hm9 eN
     have hZ := hN1 X S.nonab S.kProper S.unbal S.notU (zpowers r) m N hT
-      (isPGroup_zpowers_of_mul_self hd.r2) hmo hm9 hNC' hNpc' ⟨eN⟩
+      (isPGroup_two_zpowers_of_mul_self hd.r2) hmo hm9 hNC' hNpc' ⟨eN⟩
     let θN : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin m) :=
       (QuotientGroup.quotientMulEquivOfEq hZ).symm.trans eN
     exact ⟨θN, S.pair.2.2.2.1 r N m ⟨hr2, hNC, hNpc, ⟨θN⟩⟩ hmo⟩

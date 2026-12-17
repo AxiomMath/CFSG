@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33b
 import CFSG.HardMathSupport.Dickson.Bal207.Closed
 import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1LieOrd
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -16,7 +18,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB.I2610
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.S9
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA.LevelLieSp6
-open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula add_one_dvd_sq_sub_one)
+open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (IsTwoPow)
 open CFSG.HardMathSupport.Dickson.Bal207 (CompShapeOn OrthCompIdx OrthCompType
   isoInvariant_orthCompType)
@@ -79,7 +81,7 @@ private theorem sixteen_dvd_orderTwistedA {n q : ℕ} (hn : 1 ≤ n) (hq : Even 
   have hmem : 2 ∈ Finset.Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Finset.Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -273,7 +275,7 @@ theorem not_catalogIs_isL2prime_of_quot_o8plus {L : Type} [Group L] [Finite L]
       CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33.card_pSimple_dvd 3 J'
   have hM : StatedClassicalModel S .POmegaPlus 4 2 1 := by
     have : Finite (TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     have hK : Nat.card (TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ 1 := by
       rw [TauCeti.ValidLieTypeIndex.card_fixedField]
       simp [TauCeti.ValidLieTypeIndex.fieldOrder, TauCeti.PrimePower.card_def, hq.1, hq.2]
@@ -289,7 +291,7 @@ theorem not_catalogIs_isL2prime_of_quot_o8plus {L : Type} [Group L] [Finite L]
       rwa [hfix] at hJ'
     have hnc : ∃ a b : S, a * b ≠ b * a :=
       exists_noncomm_of_simple_not_prime (by rw [hS]; norm_num)
-    obtain ⟨eTop⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv
+    obtain ⟨eTop⟩ := rtd_nonempty_pSimple_equiv_top
       Nat.prime_three hnc hJtop
     have hcardTop : Nat.card (PSimple 3 J') = Nat.card S :=
       Nat.card_congr eTop.toEquiv

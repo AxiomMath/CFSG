@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 public import CFSG.ClassicalInvolution.WeakCT.Spin
 public import CFSG.ClassicalInvolution.WeakCT.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -14,20 +15,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Uni
 section PresDLeviAux
 
 variable {G : Type} [Group G]
-
-private theorem range_subtype_comp {K : Type} [Group K] {H : Subgroup G} (Ψ : K →* ↥H)
-    (hs : Function.Surjective Ψ) : (H.subtype.comp Ψ).range = H := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hs, Subgroup.map_top,
-    Subgroup.range_subtype]
-
-private theorem ker_subtype_comp {K : Type} [Group K] {H : Subgroup G} (Ψ : K →* ↥H) :
-    (H.subtype.comp Ψ).ker = Ψ.ker :=
-  MonoidHom.ker_comp_of_injective Ψ H.subtype (Subgroup.subtype_injective H)
-
-private theorem map_subtype_comp {K : Type} [Group K] {H : Subgroup G} (Ψ : K →* ↥H)
-    (S : Subgroup K) (T : Subgroup ↥H) (h : S.map Ψ = T) :
-    S.map (H.subtype.comp Ψ) = T.map H.subtype := by
-  rw [← Subgroup.map_map, h]
 
 end PresDLeviAux
 
@@ -69,7 +56,7 @@ theorem ggPresentsG0_typeD_of_system_levi {n f : ℕ} (hn : 4 ≤ n) (hq : 4 ≤
   · show 2 ≤ (Spin.plusDatum n (GaloisField 2 f) hn3).rank
     simp only [Spin.plusDatum]
     omega
-  · exact range_subtype_comp Ψ₀ hsurj
+  · exact CFSG.range_subtype_comp Ψ₀ hsurj
   · exact (le_of_eq (ker_subtype_comp Ψ₀)).trans hker
   · exact hqs.1.commutator_eq_top
   · exact map_subtype_comp Ψ₀ _ _ (hlevi k)

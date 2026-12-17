@@ -3,29 +3,14 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128WrMap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L129JWr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12InputsS8
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private lemma sec128_even_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
-private lemma sec128_even_add {u v : Fin 5 → ZMod 2} (hu : IsEvenVec u) (hv : IsEvenVec v) :
-    IsEvenVec (u + v) := by
-  unfold IsEvenVec at hu hv ⊢
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hu, hv, add_zero]
-
-private lemma sec128_coord_zero {V : Type} [Group V] {V1 : Subgroup V}
-    {φ : (Fin 5 → ZMod 2) → V} (hc : Sec128Coord V1 φ) : φ 0 = 1 := by
-  have h : φ 0 = φ 0 * φ 0 := by
-    simpa using hc.mul 0 0 sec128_even_zero sec128_even_zero
-  have h2 : φ 0 * 1 = φ 0 * φ 0 := by rw [mul_one]; exact h
-  have : (1 : V) = φ 0 := mul_left_cancel h2
-  exact this.symm
 
 private lemma sec128_coord_inj {V : Type} [Group V] {V1 : Subgroup V}
     {φ : (Fin 5 → ZMod 2) → V} (hc : Sec128Coord V1 φ) (hsq : ∀ x : V, x * x = 1)
@@ -34,7 +19,7 @@ private lemma sec128_coord_inj {V : Type} [Group V] {V1 : Subgroup V}
   have h1 : φ (u + v) = 1 := by
     rw [hc.mul u v hu hv, h]
     exact hsq (φ v)
-  have hzero : u + v = 0 := hc.inj (u + v) (sec128_even_add hu hv) h1
+  have hzero : u + v = 0 := hc.inj (u + v) (kl_even_add hu hv) h1
   funext i
   have hi : u i + v i = 0 := by
     simpa using congrFun hzero i
@@ -82,7 +67,7 @@ theorem sec128_V_coord_hom {G : Type} [Group G] {V : Subgroup G}
   have hg : (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2)) ≠ 1 := by decide
   have hphi0 : φ₀ 0 = 1 := by
     have h : φ₀ 0 = φ₀ 0 * φ₀ 0 := by
-      simpa using hP.1 0 0 sec128_even_zero sec128_even_zero
+      simpa using hP.1 0 0 kl_even_zero kl_even_zero
     have h2 : φ₀ 0 * 1 = φ₀ 0 * φ₀ 0 := by rw [mul_one]; exact h
     have : (1 : G) = φ₀ 0 := mul_left_cancel h2
     exact this.symm
@@ -161,14 +146,14 @@ theorem sec128_V_coord_hom {G : Type} [Group G] {V : Subgroup G}
     have h2 : coord x (Multiplicative.ofAdd 1) = u (Multiplicative.ofAdd 1) :=
       sec128_coord_inj (hcoord (Multiplicative.ofAdd 1)) hsq (hx.1 _) (hu _) hright
     funext r
-    rcases sec12W_two_pts r with rfl | rfl
+    rcases zmodTwo_cases r with rfl | rfl
     · exact h1
     · exact h2
   have coord_add : ∀ x y : ↥V, coord (x * y) = coord x + coord y := by
     intro x y
     have hx := coord_spec x
     have hy := coord_spec y
-    refine coord_unique (x * y) (coord x + coord y) (fun q => sec128_even_add (hx.1 q) (hy.1 q)) ?_
+    refine coord_unique (x * y) (coord x + coord y) (fun q => kl_even_add (hx.1 q) (hy.1 q)) ?_
     have e1 := (hcoord 1).mul (coord x 1) (coord y 1) (hx.1 1) (hy.1 1)
     have eg := (hcoord (Multiplicative.ofAdd 1)).mul (coord x (Multiplicative.ofAdd 1))
       (coord y (Multiplicative.ofAdd 1)) (hx.1 _) (hy.1 _)
@@ -176,13 +161,13 @@ theorem sec128_V_coord_hom {G : Type} [Group G] {V : Subgroup G}
     rw [mul_mul_mul_comm, ← e1, ← eg]
     rfl
   have coord_one : coord 1 = 0 := by
-    refine coord_unique 1 (fun _ => 0) (fun _ => sec128_even_zero) ?_
-    simp [sec128_coord_zero (hcoord 1), sec128_coord_zero (hcoord (Multiplicative.ofAdd 1))]
+    refine coord_unique 1 (fun _ => 0) (fun _ => kl_even_zero) ?_
+    simp [Sec128Coord.map_zero' (hcoord 1), Sec128Coord.map_zero' (hcoord (Multiplicative.ofAdd 1))]
   have coord_eq_zero : ∀ x : ↥V, coord x = 0 → x = 1 := by
     intro x hx0
     have hx := coord_spec x
     rw [hx0] at hx
-    simpa [sec128_coord_zero (hcoord 1), sec128_coord_zero (hcoord (Multiplicative.ofAdd 1))]
+    simpa [Sec128Coord.map_zero' (hcoord 1), Sec128Coord.map_zero' (hcoord (Multiplicative.ofAdd 1))]
       using hx.2
   have coord_phi : ∀ (q : Multiplicative (ZMod 2)) (w : Fin 5 → ZMod 2), IsEvenVec w →
       coord (φ q w) = fun r => if r = q then w else 0 := by
@@ -190,10 +175,10 @@ theorem sec128_V_coord_hom {G : Type} [Group G] {V : Subgroup G}
     refine coord_unique (φ q w) (fun r => if r = q then w else 0) (fun r => ?_) ?_
     · by_cases hr : r = q
       · simp [hr, hw]
-      · simp [hr, sec128_even_zero]
-    · rcases sec12W_two_pts q with rfl | rfl
-      · simp [hg, sec128_coord_zero (hcoord (Multiplicative.ofAdd 1))]
-      · simp [hg.symm, sec128_coord_zero (hcoord 1)]
+      · simp [hr, kl_even_zero]
+    · rcases zmodTwo_cases q with rfl | rfl
+      · simp [hg, Sec128Coord.map_zero' (hcoord (Multiplicative.ofAdd 1))]
+      · simp [hg.symm, Sec128Coord.map_zero' (hcoord 1)]
   let bfun : ↥V → Multiplicative (ZMod 2) → ↥D := fun x q =>
     ⟨φ₀ (coord x q), hBD ((hP.2.2.1 (φ₀ (coord x q))).mpr
       ⟨coord x q, (coord_spec x).1 q, rfl⟩)⟩

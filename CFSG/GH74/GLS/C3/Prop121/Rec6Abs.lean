@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.C3.Prop121.A6Class
 public import CFSG.GH74.GLS.C3.Prop121.GW56
 public import CFSG.GH74.GLS.C3.Prop121.A7Cover
 public import CFSG.GH74.GLS.C3.Layer3.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,7 +56,7 @@ theorem isConj_of_involutions_alt6
     decide
   have hfac : (360 : ℕ).factorization 2 = 3 := by
     have h : (360 : ℕ) = 2 ^ 3 * 45 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by decide)]
   obtain ⟨Q₀⟩ : Nonempty (Sylow 2 ↥K₀) := inferInstance
   have hQcard : Nat.card ↥(Q₀ : Subgroup ↥K₀) = 8 := by
@@ -86,7 +90,7 @@ theorem isConj_of_involutions_alt6
   have hconj : IsConj (eK₀ a') (eK₀ b') :=
     isConj_of_involutions_alt_six _ _ (by rw [MulEquiv.orderOf_eq]; exact ha2')
       (by rw [MulEquiv.orderOf_eq]; exact hb2')
-  have hconj' : IsConj a' b' := (CFSG.GH74.GLS.Layer3.isConj_map_iff eK₀).1 hconj
+  have hconj' : IsConj a' b' := (isConj_map_iff eK₀).1 hconj
   exact (K₀.subtype).map_isConj hconj'
 
 theorem exists_hom_alt7
@@ -104,7 +108,7 @@ theorem exists_hom_alt7
     intro m hm
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hm
     rw [← zpow_natCast, ← zpow_mul, Int.mul_comm, zpow_mul, zpow_natCast, ht₃, one_zpow]
-  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_three ht₃ ht₁
+  have hN3 : Nat.card ↥(zpowers t₀) = 3 := card_zpowers_of_cube_one ht₃ ht₁
   have hO : CFSG.pPrimeCore 2 (M ⧸ zpowers t₀) = ⊥ := pPrimeCore_eq_bot_of_forall _ hN hodd
   have hPcard : Nat.card ↥(P : Subgroup M) = 8 := by
     rw [Nat.card_congr eP.toEquiv, DihedralGroup.nat_card]
@@ -161,7 +165,7 @@ theorem exists_complement_six {t₀ : M} (hc : ∀ m : M, m * t₀ = t₀ * m) (
     exact ((show Commute m' t₀ from hc m').zpow_right i).eq
   have hk3 : IsPGroup 3 ↥η.ker := by
     rw [hker]
-    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_three ht₃ ht₁]; norm_num)
+    exact IsPGroup.of_card (n := 1) (by rw [card_zpowers_of_cube_one ht₃ ht₁]; norm_num)
   have hηK : ∀ k : ↥K₀, η (k : M) = 1 → k = 1 := by
     intro k hk
     have h1 : (k : M) ∈ η.ker := hk

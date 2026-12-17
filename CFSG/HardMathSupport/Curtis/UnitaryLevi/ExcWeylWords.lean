@@ -63,3 +63,32 @@ theorem matrix_eq_of_wordW_eq (l l' : List (Fin τ.rank)) (h : wordW τ l = word
 end CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest6.Aux
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.UnitaryLevi
+set_option linter.unusedSectionVars false
+
+public theorem wordW_smul_foldr_E8 (l : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
+    wordW Tag.E8 l • v = l.foldr (reflect Tag.E8) v := by
+  induction l with
+  | nil => simp [wordW]
+  | cons i l ih =>
+    have e : wordW Tag.E8 (i :: l) = simple Tag.E8 i * wordW Tag.E8 l := by
+      simp [wordW, List.prod_cons]
+    rw [e, mul_smul, ih, simple_smul, List.foldr_cons]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest6.Aux
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Curtis.UnitaryLevi
+
+public theorem wordW_reverseC (l : List (Fin Tag.E6.rank)) :
+    wordW Tag.E6 l.reverse = (wordW Tag.E6 l)⁻¹ :=
+  (coxeterSystem Tag.E6).wordProd_reverse l
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross

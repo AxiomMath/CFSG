@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DeterminantSquare
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 import CFSG.GroupTheory.OrderBelowSixtySolvable
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -159,7 +160,7 @@ theorem kFactL2PerfectSelfNormalizing_holds :
       rw [hzc] at this
       simp at this
     have : NeZero z := ⟨hz⟩
-    have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have := isSolvable_dihedralGroup z
     exact hNns (Group.isSolvable_of_surjective (f := hd.symm.toMonoidHom) (MulEquiv.surjective _))
   · exfalso
     have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)

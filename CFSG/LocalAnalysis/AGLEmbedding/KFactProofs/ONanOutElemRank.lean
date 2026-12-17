@@ -18,7 +18,7 @@ theorem kFactOutElemRankOdd : KFactOutElemRankOdd := by
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2
   exact OutElemRank.card_le_of_elementaryRankAtMostOne
     (OutElemRank.elementaryRankAtMostOne_of_catalogGroup
-      (OutElemRank.exists_noncomm_of_quasisimple hq) hcat hp hp2
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) hcat hp hp2
       (OutElemRank.not_dvd_card_quotient_center hpL)) hEN hE hEC
 
 end CFSG.AGLEmbedding

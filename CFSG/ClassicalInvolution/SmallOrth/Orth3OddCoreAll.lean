@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.SmallOrth.Orth3OddCore
 public import CFSG.ClassicalInvolution.SmallOrth.PlusFourMain
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,30 +26,6 @@ theorem eq_one_of_mem_elementaryGroup_of_finrank_le_two [FiniteDimensional K V]
     rw [eichler_eq_one_of_finrank_le_two hQ hdim hu hw]
     exact one_mem _
   simpa using this hg
-
-theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {L R : Subgroup G}
-    (hcomm : ∀ l ∈ L, ∀ r ∈ R, l * r = r * l) {x : G} (hx : x ∈ L ⊔ R) :
-    ∃ l ∈ L, ∃ r ∈ R, x = l * r := by
-  let M : Subgroup G :=
-    { carrier := {x | ∃ l ∈ L, ∃ r ∈ R, x = l * r}
-      mul_mem' := by
-        rintro _ _ ⟨l₁, hl₁, r₁, hr₁, rfl⟩ ⟨l₂, hl₂, r₂, hr₂, rfl⟩
-        refine ⟨l₁ * l₂, mul_mem hl₁ hl₂, r₁ * r₂, mul_mem hr₁ hr₂, ?_⟩
-        have := hcomm l₂ hl₂ r₁ hr₁
-        calc l₁ * r₁ * (l₂ * r₂) = l₁ * (r₁ * l₂) * r₂ := by group
-          _ = l₁ * (l₂ * r₁) * r₂ := by rw [this]
-          _ = l₁ * l₂ * (r₁ * r₂) := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨l, hl, r, hr, rfl⟩
-        refine ⟨l⁻¹, inv_mem hl, r⁻¹, inv_mem hr, ?_⟩
-        have := hcomm l⁻¹ (inv_mem hl) r hr
-        calc (l * r)⁻¹ = r⁻¹ * l⁻¹ := by group
-          _ = l⁻¹ * r⁻¹ := by
-            have h2 : r⁻¹ * l⁻¹ = (l * r)⁻¹ := by group
-            rw [h2, show l * r = r * l from (hcomm l hl r hr), mul_inv_rev] }
-  exact (sup_le (fun l hl => ⟨l, hl, 1, one_mem _, (mul_one l).symm⟩)
-    (fun r hr => ⟨1, one_mem _, r, hr, (one_mul r).symm⟩) : L ⊔ R ≤ M) hx
 
 theorem comap_eq_bot_of_odd_normal {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3)
     {G : Type*} [Group G] (θ : SL(2, F) →* G) (hθ : Function.Injective θ) (N : Subgroup G)
@@ -72,19 +51,6 @@ theorem central_sq_eq_one {F : Type} [Field F] {A : SL(2, F)}
   refine Subtype.ext ?_
   rw [Matrix.SpecialLinearGroup.coe_pow, ← hrA, ← map_pow, hr', map_one,
     Matrix.SpecialLinearGroup.coe_one]
-
-theorem eq_one_of_mul_self_eq_one_of_odd {G : Type*} [Group G] (N : Subgroup G)
-    (hodd : Odd (Nat.card N)) {n : G} (hn : n ∈ N) (h : n * n = 1) : n = 1 := by
-  set m : N := ⟨n, hn⟩ with hm
-  have hm2 : m ^ 2 = 1 := Subtype.ext (by simpa [pow_two] using h)
-  have h1 : orderOf m ∣ 2 := orderOf_dvd_of_pow_eq_one hm2
-  have h2 : Odd (orderOf m) := Odd.of_dvd_nat hodd (orderOf_dvd_natCard m)
-  have h3 : orderOf m = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-    · exact h
-    · rw [h] at h2
-      exact absurd h2 (by decide)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h3)
 
 section PlusFour
 
@@ -149,7 +115,7 @@ theorem eq_bot_of_odd_normal_plusFour [Finite K] (hK : Nat.card K = 3)
   have hnmem : (n : V ≃ₗ[K] V) ∈ (thetaL h hdim).range ⊔ (thetaR h hdim).range := by
     rw [← hE]
     exact n.2
-  obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, hnlr⟩ := exists_mul_of_mem_sup_of_commute hcomm hnmem
+  obtain ⟨_, ⟨A, rfl⟩, _, ⟨B, rfl⟩, hnlr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hnmem
   have hA : ∀ X : SL(2, K), X * A * X⁻¹ * A⁻¹ = 1 := by
     intro X
     have hmem : (X * A * X⁻¹ * A⁻¹) ∈ N.comap θL := by
@@ -192,7 +158,7 @@ theorem eq_bot_of_odd_normal_plusFour [Finite K] (hK : Nat.card K = 3)
       _ = thetaL h hdim A * (thetaL h hdim A * thetaR h hdim B) * thetaR h hdim B := by rw [hc]
       _ = (thetaL h hdim A * thetaL h hdim A) * (thetaR h hdim B * thetaR h hdim B) := by group
       _ = 1 := by rw [e1, e2, one_mul]
-  exact eq_one_of_mul_self_eq_one_of_odd N hodd hn hnn
+  exact caseES_eq_one_of_odd N hodd hn hnn
 
 end PlusFour
 

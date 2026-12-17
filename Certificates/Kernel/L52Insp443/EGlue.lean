@@ -43,13 +43,13 @@ theorem e64_ok_of {w : ℕ} (hu : ch725109u w = true) (hs : ch725109sw w = true)
     (hl0 : (e64a0.getD w []).length = 3) (hl1 : (e64a1.getD w []).length = 3) :
     e64OK w = true := by
   obtain ⟨hW, hWu⟩ := f2_wB hu
-  obtain ⟨u0, u1⟩ := and2 hu
+  obtain ⟨u0, u1⟩ := CFSG.KS.Mat3.andB_true3 hu
   obtain ⟨h0, h0u⟩ := forall₂_of_tabsK u0
   obtain ⟨h1, h1u⟩ := forall₂_of_tabsK u1
   obtain ⟨hd, hdu⟩ := forall₂_zip h0 h0u h1 h1u
-  obtain ⟨s1, s2⟩ := and2 hs
-  obtain ⟨s2, s3⟩ := and2 s2
-  obtain ⟨s3, s4⟩ := and2 s3
+  obtain ⟨s1, s2⟩ := CFSG.KS.Mat3.andB_true3 hs
+  obtain ⟨s2, s3⟩ := CFSG.KS.Mat3.andB_true3 s2
+  obtain ⟨s3, s4⟩ := CFSG.KS.Mat3.andB_true3 s3
   unfold e64OK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨hl0, hl1⟩, subOK_of hW hWu hW hWu s1⟩, ?_⟩
@@ -100,8 +100,8 @@ theorem k1_ok {k z w : ℕ} (hzw : D.k1zw.getD k (0, 0) = (z, w)) (hs : ch725109
     candOK (invT 31 x7T) (cands7.getD (k1idx k) []) (1, z, w) = true := by
   unfold ch725109sk at hs
   rw [hzw] at hs
-  obtain ⟨s1, s2⟩ := and2 hs
-  obtain ⟨s2, s3⟩ := and2 s2
+  obtain ⟨s1, s2⟩ := CFSG.KS.Mat3.andB_true3 hs
+  obtain ⟨s2, s3⟩ := CFSG.KS.Mat3.andB_true3 s2
   obtain ⟨hQ, hQu⟩ := forall₂_of_tabsK (hq : tabsK (D.k1B.getD k []) (cands7.getD (k1idx k) []) = true)
   obtain ⟨hZ, hZu⟩ := forall₂_of_tabsK (ht : tabsK (D.zB.getD z []) (e16.getD z []) = true)
   obtain ⟨hW, hWu⟩ := f2_wB hu
@@ -114,7 +114,7 @@ theorem k2_ok {k w : ℕ} (hkw : D.k2w.getD k 0 = w) (hs : ch725109sc k = true)
     candOK (invT 31 x7T) (cands7.getD (k + 12) []) (2, 0, w) = true := by
   unfold ch725109sc at hs
   rw [hkw] at hs
-  obtain ⟨s1, s2⟩ := and2 hs
+  obtain ⟨s1, s2⟩ := CFSG.KS.Mat3.andB_true3 hs
   obtain ⟨hQ, hQu⟩ := forall₂_of_tabsK (hr : tabsK (D.k2B.getD k []) (cands7.getD (k + 12) []) = true)
   obtain ⟨hW, hWu⟩ := f2_wB hu
   exact cand2 hw hl (subOK_of hQ hQu hW hWu s1) (irr_of hQ hQu hW hWu s2)

@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,45 +16,6 @@ open Subgroup CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
 open scoped commutatorElement Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem commutator_sup_le_of_normalizes (T X : Subgroup G)
-    (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) (hN : T ≤ normalizer (X : Set G)) :
-    ⁅T ⊔ X, T ⊔ X⁆ ≤ X := by
-  have hXN : X ≤ normalizer (X : Set G) := le_normalizer
-  have hmem : ∀ a ∈ T ⊔ X, ∃ x ∈ X, ∃ t ∈ T, a = x * t := by
-    intro a ha
-    have : a ∈ ((X ⊔ T : Subgroup G) : Set G) := by rw [sup_comm]; exact ha
-    rw [coe_mul_of_right_le_normalizer_left X T hN] at this
-    obtain ⟨x, hx, t, ht, rfl⟩ := this
-    exact ⟨x, hx, t, ht, rfl⟩
-  rw [commutator_le]
-  intro a ha b hb
-  obtain ⟨x, hx, t, ht, rfl⟩ := hmem a ha
-  obtain ⟨x', hx', t', ht', rfl⟩ := hmem b hb
-  have hc : Commute t t' := hT t ht t' ht'
-  have hn : ∀ s ∈ T, ∀ y ∈ X, s * y * s⁻¹ ∈ X := fun s hs y hy =>
-    (mem_normalizer_iff.1 (hN hs) y).1 hy
-  have e : ⁅x * t, x' * t'⁆ = x * (t * x' * t⁻¹) * (t' * x⁻¹ * t'⁻¹) * x'⁻¹ := by
-    have e1 : t' * t⁻¹ = t⁻¹ * t' := (hc.inv_left.eq).symm
-    rw [commutatorElement_def]
-    calc x * t * (x' * t') * (x * t)⁻¹ * (x' * t')⁻¹
-        = x * t * x' * (t' * t⁻¹) * x⁻¹ * t'⁻¹ * x'⁻¹ := by group
-      _ = x * t * x' * (t⁻¹ * t') * x⁻¹ * t'⁻¹ * x'⁻¹ := by rw [e1]
-      _ = x * (t * x' * t⁻¹) * (t' * x⁻¹ * t'⁻¹) * x'⁻¹ := by group
-  rw [e]
-  exact X.mul_mem (X.mul_mem (X.mul_mem hx (hn t ht x' hx')) (hn t' ht' x⁻¹ (X.inv_mem hx)))
-    (X.inv_mem hx')
-
-theorem perfect_subgroup_commutator (X : Subgroup G) (hX : Group.IsPerfect X) : ⁅X, X⁆ = X := by
-  have htop : (⊤ : Subgroup X).map X.subtype = X := by
-    ext x
-    simp
-  have h1 : (⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆).map X.subtype = ⁅X, X⁆ := by
-    rw [Subgroup.map_commutator, htop]
-  have h2 : (⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆) = ⊤ := by
-    have := hX.commutator_eq_top
-    rwa [_root_.commutator_def] at this
-  rw [← h1, h2, htop]
 
 theorem normalizes_of_forall_conj_le (H Γ X₁ X₂ T : Subgroup G)
     (hHΓ : H ≤ Γ) (hX₁ : X₁ ≤ H) (hX₂ : X₂ ≤ H)
@@ -94,9 +60,9 @@ theorem normalizes_of_forall_conj_le (H Γ X₁ X₂ T : Subgroup G)
     simpa using h1⟩
   have hmulX : (X : Set G) = X₁ * X₂ := by
     have hN : X₂ ≤ normalizer (X₁ : Set G) := fun y hy =>
-      mem_normalizer_of_forall_mul_eq fun x hx => (hcomm x hx y hy).symm
+      mem_normalizer_of_commutes fun x hx => (hcomm x hx y hy).symm
     exact coe_mul_of_right_le_normalizer_left X₁ X₂ hN
-  rcases le_center_or_eq_top_of_isQuasisimple hqs U with hcen | htop
+  rcases Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqs U with hcen | htop
   ·
     have hZc : ∀ z ∈ N₀ ⊓ X₂, ∀ y ∈ X₂, z * y = y * z := by
       intro z hz y hy
@@ -130,7 +96,7 @@ theorem normalizes_of_forall_conj_le (H Γ X₁ X₂ T : Subgroup G)
         _ = ⁅conjSub h N₀, conjSub h N₀⁆ := Subgroup.map_commutator _ _ _
         _ = ⁅N₀, N₀⁆ := by rw [hN₀eq h hh]
         _ = X₁ := hcomN
-    have hX₂perf : ⁅X₂, X₂⁆ = X₂ := perfect_subgroup_commutator X₂ hqs.1
+    have hX₂perf : ⁅X₂, X₂⁆ = X₂ := comm_eq_self_of_isPerfect X₂ hqs.1
     have hX₂conj : ∀ h ∈ H, conjSub h X₂ ≤ X₂ := by
       intro h hh
       have hY : conjSub h X₂ ≤ T ⊔ X₂ := by

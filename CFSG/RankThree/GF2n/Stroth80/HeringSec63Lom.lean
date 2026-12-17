@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Minus4
 public import CFSG.RankThree.GF2n.Stroth80.Sec7RootLemma
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaFacts
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

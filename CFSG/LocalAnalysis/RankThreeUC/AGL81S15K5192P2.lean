@@ -31,8 +31,6 @@ public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

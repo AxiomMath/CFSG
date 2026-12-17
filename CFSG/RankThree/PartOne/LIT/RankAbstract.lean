@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -132,12 +134,7 @@ theorem mem_fixedSpace {x : V ≃ₗ[K] V} {v : V} : v ∈ fixedSpace x ↔ x v 
   simp [fixedSpace, LinearMap.mem_ker, sub_eq_zero]
 
 theorem mem_commSpace {x : V ≃ₗ[K] V} {w : V} : w ∈ commSpace x ↔ ∃ y, x y - y = w := by
-  simp [commSpace, LinearMap.mem_range]
-
-theorem coe_pow_eq (x : V ≃ₗ[K] V) (n : ℕ) :
-    ((x ^ n : V ≃ₗ[K] V) : V →ₗ[K] V) = (x : V →ₗ[K] V) ^ n := by
-  ext v
-  simp [pow_apply_eq_iterate]
+  simp [commSpace]
 
 theorem isCompl_fixedSpace_commSpace [FiniteDimensional K V] {r : ℕ} (hrK : (r : K) ≠ 0)
     {x : V ≃ₗ[K] V} (hx : x ^ r = 1) : IsCompl (fixedSpace x) (commSpace x) := by
@@ -490,3 +487,22 @@ theorem card_le_pow_half_of_alt {r : ℕ} (hr : r.Prime) (hrK : (r : K) ≠ 0) :
         _ ≤ r ^ (n / 2) := Nat.pow_le_pow_right hr.pos (by omega)
 
 end CFSG.RankThree.PartOne.LIT
+
+end
+
+namespace CFSG.StandardType.OrthRestOdd
+open Module
+open CFSG.RankThree.PartOne.LIT
+universe u v
+variable {K : Type u} [Field K] {X : Type v} [AddCommGroup X] [Module K X]
+
+public theorem commSpace_ne_bot {x : X ≃ₗ[K] X} (hx : x ≠ 1) : commSpace x ≠ ⊥ := by
+  intro h
+  apply hx
+  apply LinearEquiv.ext
+  intro y
+  have hy : x y - y ∈ commSpace x := mem_commSpace.mpr ⟨y, rfl⟩
+  rw [h, Submodule.mem_bot, sub_eq_zero] at hy
+  exact hy
+
+end CFSG.StandardType.OrthRestOdd

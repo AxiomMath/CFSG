@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.UniqueFourCatalog.Glue
 public import CFSG.Open.StatedDefs
 import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureSymplectic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -108,7 +107,7 @@ theorem closureTop_of_proj {G : Type} [Group G]
     show e.symm (QuotientGroup.mk z) = 1 ↔ _
     rw [map_eq_one_iff _ e.symm.injective, QuotientGroup.eq_one_iff]
   exact closureTop_of_lift φ hφ
-    (hker ▸ CFSG.LocalAnalysis.RankThreeUC.statedScalars_subgroupOf_le_center A)
+    (hker ▸ StatedAPI.statedScalars_subgroupOf_le_center A)
     (fun z hz h2 => CFSG.LocalAnalysis.RankThreeUC.eq_one_of_sq_eq_one_of_mem_statedScalars
       A (hker ▸ hz) h2) h
 
@@ -128,7 +127,7 @@ theorem closureTop_of_proj_gen {G : Type} [Group G] [IsSimpleGroup G]
     rw [map_eq_one_iff _ e.symm.injective, QuotientGroup.eq_one_iff]
   obtain ⟨t, ht, htn⟩ := hnt
   exact closureTop_of_lift_gen φ hφ
-    (hker ▸ CFSG.LocalAnalysis.RankThreeUC.statedScalars_subgroupOf_le_center A)
+    (hker ▸ StatedAPI.statedScalars_subgroupOf_le_center A)
     (fun z hz h2 => CFSG.LocalAnalysis.RankThreeUC.eq_one_of_sq_eq_one_of_mem_statedScalars
       A (hker ▸ hz) h2) 𝒯 hconj
     ⟨t, ht, fun h1 => htn (hker ▸ h1)⟩ h

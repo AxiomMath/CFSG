@@ -48,7 +48,7 @@ theorem sec5_oddCore_trivial (h34a : Asc82Lemma34a) (hy : Sec5B59Hyp) (h52a : As
     hm.type_one (Pi.single a 1) (Or.inl (sec5b6_vecWeight_single a))
   have hy₁N : y₁ ∈ normalizer (L : Set G) := by
     obtain ⟨α, hα⟩ := hy₁type
-    exact sec5o_mem_normalizer_of_type hα
+    exact inducesTypeSome_mem_normalizer hα
   have hct' : c * t = t * c := mul_inv_eq_iff_eq_mul.mp hct
   have hc_cent : c ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hct'

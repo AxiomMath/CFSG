@@ -71,9 +71,9 @@ theorem false_of_isSL25Case_w155 (h142 : Item142AllS14) (h134 : Item134) (h48 : 
           (card_range_le_three_of_tripleCover hA hAX hΔX hXp htc)⟩
   have h3X : 3 ∣ Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) := by
     rcases hXtype with ⟨⟨e⟩⟩ | ⟨htc, -⟩
-    · rw [Proof15Res8Diag.card_five e]
+    · rw [Semidihedral.Principal.FiveKernel.card_eq_sixty e]
       norm_num
-    · rw [Proof15Res8Diag.card_tripleCover htc]
+    · rw [Res7DescFix.card_eq_of_isTripleCover_a6 htc]
       norm_num
   obtain ⟨b₁, d₁, L₁, hc₁⟩ := exists_lbConfig_of_hyperplane h hΔX hB₁ hB₁3 hB₁X h3X
   obtain ⟨hb₁Ω, -, -, -, hb₁A, -⟩ := Ronan152SL25.lbConfig_facts hA hB₁ hc₁
@@ -148,7 +148,7 @@ theorem isQuasisimple_w155 (h142 : Item142AllS14)
   have h14 := h.toSec14Std
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := hf.a_le_normalizer_w
   have hJp : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hWM
-  have hJq := isQuasisimple_theta_of_mem_thetaComponentsIn hWM
+  have hJq := Sec18.quasisimple_of_mem_thetaComponentsIn hWM
   have hJM' : J ≤ M := le_of_mem_thetaComponentsIn hWM
   have hJtop : J ≠ ⊤ := fun h' => hf.mem_m2.1.1 (top_le_iff.mp (h' ▸ hJM'))
   have hJY : J ∈ scriptY A := ⟨hJtop, hAJ⟩

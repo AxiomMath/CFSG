@@ -138,7 +138,7 @@ theorem ybar_prod (H : HypsA cx N₁ N₂ g s y) (w : IntMod (VZ T M) cx.c.hyp.e
     rw [map_mul, map_mul, ybar_cube H]
     ac_rfl
   have hmem : (w * ybar H w * ybar H (ybar H w)) ∈ fixV (Subgroup.zpowers (ybar H)) :=
-    mem_fixV_zpowers_iff.2 hu
+    mem_fixV_zpowers_iff_apply.2 hu
   rw [ybar_fixV H, Subgroup.mem_bot] at hmem
   exact hmem
 
@@ -146,7 +146,7 @@ theorem y_fpf (H : HypsA cx N₁ N₂ g s y) {v : G} (hv : v ∈ VZ T M) (h : y 
     v = 1 := by
   have hV := cx.c.hyp.elemAbelian
   have hw : IntMod.mk hV ⟨v, hv⟩ ∈ fixV (Subgroup.zpowers (ybar H)) := by
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     refine IntMod.val_injective ?_
     rw [ybar_apply]
     exact h
@@ -229,7 +229,7 @@ theorem zp_mem_U (H : HypsA cx N₁ N₂ g s y) {z : G} (hz : S153E56e.ZGen T z)
     rcases hz.mem_Z_iff.1 ha with rfl | rfl
     · have h1 : quadPolar (qW cx) (1 : IntMod (VZ T M) cx.c.hyp.elemAbelian)
           (IntMod.mk cx.c.hyp.elemAbelian ⟨y⁻¹ * z * y, zp_memV H hz⟩) = 0 :=
-        quadPolar_one_left (qW_spec cx).1 _
+        S153.polar_one_left (qW_spec cx).1 _
       exact ⟨Subgroup.one_mem _, zp_memV H hz, h1⟩
     · exact orth_z_zp H hz
   rw [← hVU] at hzpP

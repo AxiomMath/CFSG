@@ -16,6 +16,7 @@ public import CFSG.Blueprint.Chevalley
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291OuterLieDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,7 +34,6 @@ open CFSG.SectionRank (pRank_top_eq_of_mulEquiv pRank_eq_open_pRank_top)
 
 open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross (five_dvd_cases)
 
-open CFSG.LieType.SeitzGeneration (not_dvd_pow_of_ne)
 
 open CFSG.LieType.Chevalley (two_le_pRank_G2_of_dvd)
 
@@ -74,7 +74,7 @@ theorem two_le_pRank_five_E6 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
     2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup K) := by
   obtain ⟨F, _, _, hFcard, ⟨eF⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted
     (untwistedModel_of_bridge chevalleyBridges.e6 q hv hq2 e)
-  have h5q : ¬ 5 ∣ q.p ^ q.exponent := not_dvd_pow_of_ne Nat.prime_five q.prime_p hq5.symm
+  have h5q : ¬ 5 ∣ q.p ^ q.exponent := pn_pow Nat.prime_five q.prime_p hq5.symm
   have hpK1 : 1 ≤ Nat.card F := by
     rw [hFcard]; exact Nat.one_le_pow _ _ q.prime_p.pos
   have hpK : ¬ 5 ∣ Nat.card F := by rw [hFcard]; exact h5q
@@ -87,7 +87,7 @@ theorem two_le_pRank_five_E7 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
     2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup K) := by
   obtain ⟨F, _, _, hFcard, ⟨eF⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted
     (untwistedModel_of_bridge chevalleyBridges.e7 q hv hq2 e)
-  have h5q : ¬ 5 ∣ q.p ^ q.exponent := not_dvd_pow_of_ne Nat.prime_five q.prime_p hq5.symm
+  have h5q : ¬ 5 ∣ q.p ^ q.exponent := pn_pow Nat.prime_five q.prime_p hq5.symm
   have hpK1 : 1 ≤ Nat.card F := by
     rw [hFcard]; exact Nat.one_le_pow _ _ q.prime_p.pos
   have hpK : ¬ 5 ∣ Nat.card F := by rw [hFcard]; exact h5q
@@ -100,7 +100,7 @@ theorem two_le_pRank_five_E8 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
     2 ≤ CFSG.Open.pRank 5 (⊤ : Subgroup K) := by
   obtain ⟨F, _, _, hFcard, ⟨eF⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted
     (untwistedModel_of_bridge chevalleyBridges.e8 q hv hq2 e)
-  have h5q : ¬ 5 ∣ q.p ^ q.exponent := not_dvd_pow_of_ne Nat.prime_five q.prime_p hq5.symm
+  have h5q : ¬ 5 ∣ q.p ^ q.exponent := pn_pow Nat.prime_five q.prime_p hq5.symm
   have hpK1 : 1 ≤ Nat.card F := by
     rw [hFcard]; exact Nat.one_le_pow _ _ q.prime_p.pos
   have hpK : ¬ 5 ∣ Nat.card F := by rw [hFcard]; exact h5q
@@ -116,7 +116,7 @@ theorem two_le_pRank_five_twistedE6 (q : TauCeti.PrimePower)
     exists_mulEquiv_graphFixedRootGroup_of_twisted_prime q.prime_p q.exponent_pos
       (twistedModel_of_bridge chevalleyBridges.twistedE6 q hv hq2 (by decide) e)
   have hq1 : 1 ≤ q.p ^ q.exponent := Nat.one_le_pow _ _ q.prime_p.pos
-  have h5q : ¬ 5 ∣ q.p ^ q.exponent := not_dvd_pow_of_ne Nat.prime_five q.prime_p hq5.symm
+  have h5q : ¬ 5 ∣ q.p ^ q.exponent := pn_pow Nat.prime_five q.prime_p hq5.symm
   have hFcard2 : Nat.card F = (q.p ^ q.exponent) ^ 2 := by
     rw [hFcard, show TwistTag.E6.order = 2 from rfl]
   have hbij : Function.Bijective σ := ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
@@ -141,7 +141,7 @@ theorem two_le_pRank_five_F4 (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeInde
   obtain ⟨F, _, _, hFcard, ⟨eF⟩⟩ := exists_mulEquiv_adjointGroup_of_untwisted
     (untwistedModel_of_bridge chevalleyBridges.f4 q hv (by rw [h31]; norm_num) e)
   have h5q : ¬ 5 ∣ q.p ^ q.exponent :=
-    not_dvd_pow_of_ne Nat.prime_five q.prime_p (by rw [h31]; norm_num)
+    pn_pow Nat.prime_five q.prime_p (by rw [h31]; norm_num)
   have hpK : ¬ 5 ∣ Nat.card F := by rw [hFcard]; exact h5q
   have hphi : (5 : ℤ) ∣ (exhaustionPhi 1).eval (Nat.card F : ℤ) := by
     rw [hFcard, h31]

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S19
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -40,17 +44,6 @@ theorem isCyclic_of_forall_pow_eq_one_mem {P : Type} [Group P] [Finite P] {p : �
       _ < p ^ 2 := Nat.pow_lt_pow_right hp.out.one_lt (by norm_num)
   omega
 
-theorem MulAut.mul_comm_of_isCyclic {P : Type} [Group P] [hc : IsCyclic P] (α β : MulAut P) :
-    α * β = β * α := by
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have hpow : ∀ γ : MulAut P, ∃ k : ℤ, γ g = g ^ k := fun γ => (hg (γ g)).imp fun k hk => hk.symm
-  obtain ⟨a, ha⟩ := hpow α
-  obtain ⟨b, hb⟩ := hpow β
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨n, rfl⟩ := hg x
-  simp only [MulAut.mul_apply, map_zpow, hb, ha, ← zpow_mul, mul_comm a b]
-
 end N588
 
 namespace Mz614
@@ -75,20 +68,20 @@ theorem H_eq_sup_of {W : Subgroup G} (hWH : W ≤ m.H) (hHW : m.H ≤ normalizer
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime htr ht1
   have hZt : m.Z ⊓ zpowers t = ⊥ := by
-    have h := inf_eq_bot_of_not_le_of_card_prime m.hr htcard
+    have h := inf_eq_bot_of_natCard_eq_prime m.hr htcard
       (fun h => htZ (h (mem_zpowers t)))
     rw [inf_comm] at h
     exact h
   have hcommZt : ∀ z ∈ m.Z, ∀ s ∈ zpowers t, z * s = s * z := fun z hz s hs =>
     mem_centralizer_iff.1 (hWH ((zpowers_le.2 htW) hs)) z hz
   have hX : Nat.card ↥(m.Z ⊔ zpowers t) = m.r ^ 2 := by
-    rw [card_sup_of_commute_of_disjoint hcommZt hZt, m.card_Z, htcard, pow_two]
+    rw [card_sup_of_comm hcommZt hZt, m.card_Z, htcard, pow_two]
   have hXA : m.Z ⊔ zpowers t ≤ m.A := sup_le m.Z_le_A (zpowers_le.2 htA)
   have hXE : (m.Z ⊔ zpowers t) ⊓ m.E ≠ ⊥ := by
     intro hbot
     have hcomm : ∀ a ∈ m.Z ⊔ zpowers t, ∀ e ∈ m.E, a * e = e * a := fun a ha e he =>
       congrArg Subtype.val (hel.1.is_comm.comm ⟨a, hXA ha⟩ ⟨e, m.E_le_A he⟩)
-    have hcard := card_sup_of_commute_of_disjoint hcomm hbot
+    have hcard := card_sup_of_comm hcomm hbot
     rw [hX, m.d.E_card] at hcard
     have hle : Nat.card ↥(m.Z ⊔ zpowers t ⊔ m.E) ≤ Nat.card ↥m.A :=
       Subgroup.card_le_of_le (sup_le hXA m.E_le_A)
@@ -98,7 +91,7 @@ theorem H_eq_sup_of {W : Subgroup G} (hWH : W ≤ m.H) (hHW : m.H ≤ normalizer
       exact Nat.pow_lt_pow_right m.hr.one_lt (by norm_num)
     omega
   have htp : IsPGroup m.r (zpowers t) := IsPGroup.of_card (n := 1) (by rw [htcard, pow_one])
-  obtain ⟨T, hT, htT⟩ := exists_isSylowOf_ge (zpowers_le.2 htW) htp
+  obtain ⟨T, hT, htT⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (zpowers_le.2 htW) htp
   have hfr := frattini_of_isSylowOf hWH hHW hT
   have hZT : ∀ z ∈ m.Z, ∀ s ∈ T, z * s = s * z := fun z hz s hs =>
     mem_centralizer_iff.1 (hWH (hT.le hs)) z hz
@@ -110,12 +103,12 @@ theorem H_eq_sup_of {W : Subgroup G} (hWH : W ≤ m.H) (hHW : m.H ≤ normalizer
   have hNT : m.H ⊓ normalizer (T : Set G) ≤ normalizer ((m.Z ⊔ T : Subgroup G) : Set G) := by
     rintro h ⟨hhH, hhT⟩
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-    obtain ⟨z, hz, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_commute hZT hx
+    obtain ⟨z, hz, s, hs, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZT hx
     have hzh : h * z * h⁻¹ = z := by
       rw [← mem_centralizer_iff.1 hhH z hz, mul_inv_cancel_right]
     have hsh : h * s * h⁻¹ ∈ T := (mem_normalizer_iff.1 hhT s).1 hs
     rw [show h * (z * s) * h⁻¹ = (h * z * h⁻¹) * (h * s * h⁻¹) by group, hzh]
-    exact (m.Z ⊔ T).mul_mem (mem_sup_left hz) (mem_sup_right hsh)
+    exact (m.Z ⊔ T).mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_right hsh)
   have hNM := m.d.normalizer_le_of_le_pGroup m.hC (X := (m.Z ⊔ zpowers t) ⊓ m.E)
     (S := m.Z ⊔ T) inf_le_right hXE
     ((inf_le_left).trans (sup_le_sup_left htT _)) hZTp

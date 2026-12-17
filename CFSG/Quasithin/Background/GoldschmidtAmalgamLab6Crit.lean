@@ -96,8 +96,8 @@ theorem exists_commutator (h : TwoNat A B z V c V₂) {x y p q : CosetGeom (A �
       (dist_eq_one_iff_adj.mpr hp).le (hyp ha)
   have hxq' : Nm A B V V₂ x ≤ stab q := fun a ha => ballStab_le_stab 1 q (hxq ha)
   have hnot' : ¬ Nm A B V V₂ y ≤ ballStab 1 x := not_nm_le_symm hVx hVy hxy hnot
-  obtain ⟨f, hfx, hfn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
-  obtain ⟨g, hgy, hgn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot'
+  obtain ⟨f, hfx, hfn⟩ := not_le_iff_exists_mem_notMem.mp hnot
+  obtain ⟨g, hgy, hgn⟩ := not_le_iff_exists_mem_notMem.mp hnot'
   have hfE : f ∈ stab y ⊓ stab q := ⟨hxy hfx, hxq' hfx⟩
   have hNy : ∀ w ∈ Nm A B V V₂ y, ∀ k ∈ stab y, k * w * k⁻¹ ∈ Nm A B V V₂ y := fun w hw k hk =>
     (Subgroup.mem_normalizer_iff.mp (hVy.norm hk) w).mp hw

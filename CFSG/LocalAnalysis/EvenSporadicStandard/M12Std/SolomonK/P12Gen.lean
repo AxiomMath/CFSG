@@ -141,14 +141,14 @@ theorem sylowData_nine {G : Type} [Group G] [Finite G]
 private theorem factorization_half_factorial_twelve :
     ((12 : ℕ).factorial / 2).factorization 2 = 9 := by
   have h : (12 : ℕ).factorial / 2 = 2 ^ 9 * 467775 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 467775)]
 
 private theorem factorization_half_factorial_thirteen :
     ((13 : ℕ).factorial / 2).factorization 2 = 9 := by
   have h : (13 : ℕ).factorial / 2 = 2 ^ 9 * 6081075 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 6081075)]
 

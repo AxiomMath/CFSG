@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152O4Facts
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -23,7 +26,7 @@ theorem le_sup_conjSub_of_klein {Zs Z Z₁ : Subgroup G} {t : G} (hZs4 : Nat.car
   have hZ₁s : Z₁ ≤ Zs := hsup ▸ le_sup_left
   have hZs : Z ≤ Zs := hsup ▸ le_sup_right
   have hZ₁2 : Nat.card Z₁ = 2 := by
-    have h := B2F.card_sup_mul_card_inf_of_commute (A := Z₁) (B := Z)
+    have h := card_sup_mul_card_inf_of_comm (A := Z₁) (B := Z)
       fun a ha b hb => hZc a (hZ₁s ha) b (hZs hb)
     rw [hsup, hinf, Subgroup.card_bot, hZs4, hZ2] at h
     omega
@@ -42,7 +45,7 @@ theorem le_sup_conjSub_of_klein {Zs Z Z₁ : Subgroup G} {t : G} (hZs4 : Nat.car
       rw [← hZe, ← h]
       exact ⟨a, haZ, by simp [MulAut.conj_apply]⟩
     have h2 : t * a * t⁻¹ = a := by
-      rcases S152O4.eq_one_or_eq_of_mem_zpowers_two ha2 h1 with h3 | h3
+      rcases mem_zpowers_involution ha2 h1 with h3 | h3
       · exfalso
         apply ha1
         have := congrArg (fun x => t⁻¹ * x * t) h3

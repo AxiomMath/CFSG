@@ -223,7 +223,7 @@ theorem s16c167_cfg10_four (F : Cfg10Mod X Fs I₁ I₂) :
         rcases hI with hI | hI
         · rw [hI]; exact ⟨x, hx, rfl⟩
         · rw [hI]
-          exact s16c167_cfg4_map_mem hx (by rw [F.orb]; simp)
+          exact SevenCfg.map_mem hx (by rw [F.orb]; simp)
       rw [F.orb] at hmem
       simpa using hmem
     rcases hI' with hI' | hI'

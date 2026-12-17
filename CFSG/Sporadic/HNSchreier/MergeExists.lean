@@ -88,7 +88,7 @@ theorem exists_validInvariantMerge (S : Fin m → Equiv.Perm (Fin n)) (b x : Fin
           | zero => exact id
           | succ k ihk =>
             intro h0
-            exact CFSG.Certificates.mergeRel_mono (ihk h0)
+            exact KC.MTree.rel_succ (ihk h0)
         exact mono _ h0
       have hninv : ¬ ∀ i u v, mergeRel S b x L L.length u v →
           mergeRel S b x L L.length (S i u) (S i v) := fun hinv =>

@@ -26,7 +26,7 @@ theorem two_le_of_orderOf_eq_eight {P q : ℕ} (hq : 1 ≤ q) (he : orderOf (q :
 theorem factorization_mul_eq_left {P a b : ℕ} (ha : a ≠ 0) (hb : ¬ P ∣ b) :
     (a * b).factorization P = a.factorization P := by
   have hb0 : b ≠ 0 := fun h => hb (h ▸ dvd_zero P)
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hb,
+  rw [Nat.factorization_mul ha hb0, add_apply, Nat.factorization_eq_zero_of_not_dvd hb,
     add_zero]
 
 section
@@ -70,7 +70,7 @@ theorem factorization_ordE8_eq :
   rw [e, factorization_mul_eq_left (mul_ne_zero (pow_sub_one_ne_zero hq he (by norm_num))
     (pow_sub_one_ne_zero hq he (by norm_num))) hR,
     Nat.factorization_mul (pow_sub_one_ne_zero hq he (by norm_num))
-      (pow_sub_one_ne_zero hq he (by norm_num)), Finsupp.add_apply,
+      (pow_sub_one_ne_zero hq he (by norm_num)), add_apply,
     factorization_pow_24 hP hq he]
   ring
 
@@ -89,7 +89,7 @@ theorem factorization_N8_eq : (N8 q).factorization P = 2 * (q ^ 8 - 1).factoriza
       hnd 6 (by norm_num)⟩, hnd 10 (by norm_num)⟩, hnd 12 (by norm_num)⟩, hnd 14 (by norm_num)⟩
   have h8 := pow_sub_one_ne_zero hq he (k := 8) (by norm_num)
   rw [e, factorization_mul_eq_left (mul_ne_zero h8 h8) hR, Nat.factorization_mul h8 h8,
-    Finsupp.add_apply]
+    add_apply]
   ring
 
 theorem factorization_ordE8_le_N8 :

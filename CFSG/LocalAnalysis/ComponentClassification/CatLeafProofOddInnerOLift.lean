@@ -51,6 +51,6 @@ theorem oddLie_inner_omega {K : Type} [Field K] [Finite K] {d p f : ℕ}
       (fun N hN => OddInner.oddLie_orthogonalOperatorCentralizer hO hp hp2 hf hK Q hQ A c
         (multiplier Q g) hsq (polar_similarity Q A (multiplier Q g) hsim) hnonscalar hN) hM
   exact oddLieCentralQuotient_of_mulEquiv (L.equivMapOfInjective Φ.toMonoidHom Φ.injective)
-    (oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
+    (OddInner.oddLieCentralQuotient_of_centerQuotient_equiv eLM hMo)
 
 end CFSG.ComponentClassification.CatLeafProof

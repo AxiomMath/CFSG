@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open CFSG.Open CFSG.HardMathSupport.Timmesfeld.Proving CFSG.HardMathSupport.Timmesfeld.Coordinator
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {x y : G} (hx : x * x = 1) (hy : y ∈ Subgroup.zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem eq_one_of_conj_eq_mul {a b g : G} (hab : a * b = b * a) (ha : a * a = 1)
     (hb : b * b * b = 1) (h : g * b * g⁻¹ = a * b) : a = 1 := by
@@ -41,7 +32,7 @@ theorem conj_mem_gLAPPrimeCoreOf_centralizer {p : ℕ} (g s x : G)
     (MulAut.conj g : G ≃* G).injective
   have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj g : G ≃* G).toMonoidHom hψ
     (Subgroup.centralizer ({s} : Set G))
-  have hc := map_inf_centralizer_of_injective (MulAut.conj g : G ≃* G).toMonoidHom hψ ⊤ s
+  have hc := map_inf_centralizer_singleton (MulAut.conj g : G ≃* G).toMonoidHom hψ ⊤ s
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g : G ≃* G).surjective,
     top_inf_eq] at hc
   rw [hc] at hmap

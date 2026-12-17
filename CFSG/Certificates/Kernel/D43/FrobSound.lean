@@ -22,7 +22,7 @@ theorem frobV_apply (v : RootModule .D4 K) (l : Label .D4) : frobV v l = v l ^ 3
 
 theorem frobV_smul (c : K) (v : RootModule .D4 K) : frobV (c • v) = c ^ 3 • frobV v := by
   ext l
-  rw [frobV_apply, Finsupp.smul_apply, Finsupp.smul_apply, frobV_apply, smul_eq_mul, smul_eq_mul,
+  rw [frobV_apply, smul_apply, smul_apply, frobV_apply, smul_eq_mul, smul_eq_mul,
     mul_pow]
 
 theorem frobV_e (l : ℕ) : frobV (burnsideF48d_e K l) = burnsideF48d_e K l := by
@@ -33,7 +33,7 @@ variable [CharP K 3]
 theorem frobV_add (v w : RootModule .D4 K) : frobV (v + w) = frobV v + frobV w := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   ext l
-  rw [frobV_apply, Finsupp.add_apply, Finsupp.add_apply, frobV_apply, frobV_apply,
+  rw [frobV_apply, add_apply, add_apply, frobV_apply, frobV_apply,
     add_pow_char]
 
 @[expose] noncomputable def frobH : RootModule .D4 K →+ RootModule .D4 K where

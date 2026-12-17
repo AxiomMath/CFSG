@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Mirror
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +25,7 @@ theorem mul_conj_mem_of_mem_S {J T S : Subgroup G} (hS : SylowFrame J T S)
   have huTJ : u ∈ T ⊔ J := by
     rw [sup_comm]
     exact hS.sylow.le huS
-  obtain ⟨t₁, ht₁, d, hd, htd⟩ := exists_mul_of_mem_sup hTN huTJ
+  obtain ⟨t₁, ht₁, d, hd, htd⟩ := mem_sup_prod hTN huTJ
   have hc1 : t₁⁻¹ * t * t₁ = t := by
     have := hTc t ht t₁ ht₁
     calc t₁⁻¹ * t * t₁ = t₁⁻¹ * (t * t₁) := by group
@@ -162,7 +164,7 @@ theorem exists_swap_le (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) {g : 
   have hc'inv : c'⁻¹ ∈ T ⊔ J := by
     rw [sup_comm]
     exact (J ⊔ T).inv_mem (Subgroup.mem_inf.1 hc'L).1
-  obtain ⟨t₂, ht₂, j₂, hj₂, hc'eq⟩ := exists_mul_of_mem_sup hTN hc'inv
+  obtain ⟨t₂, ht₂, j₂, hj₂, hc'eq⟩ := mem_sup_prod hTN hc'inv
   set j' : G := j₂⁻¹ with hj'
   set t' : G := t₂⁻¹ with ht'
   have hc'e : c' = j' * t' := by

@@ -46,7 +46,7 @@ theorem anyUnitary {p : ℕ} (hp1 : p ≠ 1) {lab : LargeEvenLabel} (hlab : Larg
     (hS : GGInndiagUnitaryLabel lab) :
     CFSG.StandardType.LargeEvenLabelAll lab (GGRawInnField p) :=
   largeEvenLabelAll_unitary hlab hS fun _ _ _ _ _ hn hd hq hK =>
-    ggRawInnField_unitary (unitaryFieldData_of_card hn hK) hK hd hq hp1
+    ggRawInnField_unitary (SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK) hK hd hq hp1
 
 theorem anySymplectic {p : ℕ} (hp1 : p ≠ 1) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (hS : GGSymplecticRecipeLabel lab) :

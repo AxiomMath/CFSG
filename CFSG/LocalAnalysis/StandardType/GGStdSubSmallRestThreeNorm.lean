@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,14 +87,14 @@ theorem mem_of_conj_mem_range {p : ℕ} (hp : p.Prime) {B : Subgroup G} {x : G} 
   set c := (e : G)⁻¹ * b with hcdef
   have hxp : x ^ p = 1 := hBe.2 x hxB
   have hSe : IsElemAbelian p (Subgroup.zpowers x ⊔ Subgroup.zpowers c) :=
-    isElemAbelian_sup (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hcp) (by
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hxp) (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hcp) (by
       intro u hu v hv
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
       exact (hxc.zpow_zpow i j).eq)
   have hSC : Subgroup.zpowers x ⊔ Subgroup.zpowers c ≤ Subgroup.centralizer (L : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hxC) (Subgroup.zpowers_le.mpr hcL)
-  have hScyc := hcyc _ hSC (isPGroup_of_isElemAbelian hSe)
+  have hScyc := hcyc _ hSC (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hSe)
   have hScard := card_le_of_isCyclic hp.pos hScyc hSe.2
   have hSx : Subgroup.zpowers x ⊔ Subgroup.zpowers c = Subgroup.zpowers x :=
     (Subgroup.eq_of_le_of_card_ge le_sup_left (by
@@ -131,7 +132,7 @@ theorem map_le_of_twoGroup {p : ℕ} (hp : p.Prime) {B : Subgroup G} (hBmax : La
     calc b * (e : G) = b * (e : G) * b⁻¹ * b := by group
       _ = (e : G) * b := by rw [h2']
   have hEe : IsElemAbelian p (B ⊔ E.map L.subtype) :=
-    isElemAbelian_sup hBmax.1 (isElemAbelian_map hE _) hBE
+    HardMathSupport.Solomon.LocalBalance.Lemma513Ns.isElemAbelian_sup_comm hBmax.1 (isElemAbelian_map hE _) hBE
   have hcard := card_le_of_twoLocal hp ⟨T, hT1, hT2, rfl⟩ (sup_le hBT hET) hEe
   rw [← hBmax.2.1] at hcard
   have hBE' := Subgroup.eq_of_le_of_card_ge (le_sup_left : B ≤ B ⊔ E.map L.subtype) hcard

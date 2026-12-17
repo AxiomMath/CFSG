@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26q
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -112,7 +118,7 @@ theorem not_cent_V5 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
   have hpC := mem_centralizer_of_actsAs_one' hinj hpV hact
   obtain ⟨n, hn⟩ := S126T2.isPGroup_CL h1222 hH ⟨p, hpL', hpC⟩
   have h2 : p ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  exact hp1 (S126L26.eq_one_of_two_three' h2 hp3)
+  exact hp1 (cube_two_pow_eq_one h2 hp3)
 
 theorem le_sup_comm (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) = ⊥) {H : Subgroup G}
@@ -263,43 +269,6 @@ theorem mem_centralizer_of_comm {V₁ Vp H : Subgroup G} (h : HypF91 T V L V₁ 
   intro y hy
   exact Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
 
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem conj_mem_centralizer {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) {c : G}
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    x * c * x⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : x⁻¹ * y * x ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) y).mp hy
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hc _ hy'
-  calc y * (x * c * x⁻¹) = x * ((x⁻¹ * y * x) * c) * x⁻¹ := by group
-    _ = x * (c * (x⁻¹ * y * x)) * x⁻¹ := by rw [h1]
-    _ = x * c * x⁻¹ * y := by group
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem le_normalizer_O {X : Subgroup G} (hXL : X ≤ Subgroup.normalizer (L : Set G))
-    (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
-    X ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  have key : ∀ y ∈ X, ∀ c ∈ L ⊓ Subgroup.centralizer (V : Set G),
-      y * c * y⁻¹ ∈ L ⊓ Subgroup.centralizer (V : Set G) := fun y hy c hc =>
-    ⟨(Subgroup.mem_normalizer_iff.mp (hXL hy) c).mp hc.1, conj_mem_centralizer (hXV hy) hc.2⟩
-  refine ⟨fun hc => key x hx c hc, fun hc => ?_⟩
-  have := key x⁻¹ (X.inv_mem hx) _ hc
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem actsAs_one_of_mem (F : Frame126 T L V) {x : G}
-    (hx : x ∈ Subgroup.centralizer (V : Set G)) : ActsAs F x 1 := by
-  intro v w hw
-  have hwv : w = v := Subtype.ext (by
-    rw [hw, (Subgroup.mem_centralizer_iff.1 hx v v.2).symm]
-    group)
-  rw [hwv, dAct_one]
-
 theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V)
     (hZ : V ⊓ Subgroup.centralizer (L : Set G) = ⊥) {H : Subgroup G}
     (h : HypF91 T V L F.V1 F.V5 H)
@@ -325,7 +294,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
   set O := L ⊓ Subgroup.centralizer (V : Set G) with hO
   have hO2 : IsPGroup 2 O := S126T2.isPGroup_CL h1222 hH
   have hON : L ⊔ T ≤ Subgroup.normalizer (O : Set G) :=
-    le_normalizer_O (sup_le Subgroup.le_normalizer hTL) (sup_le hLV hTV)
+    le_normalizer_inf_centralizer_c118 (sup_le Subgroup.le_normalizer hTL) (sup_le hLV hTV)
   have hOT : O ≤ T := by
     have h1 : O ≤ pCoreOf 2 (L ⊔ T) :=
       le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left) hON hO2
@@ -401,7 +370,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
         (E16.mul_mem (E16.inv_mem (tau_mem _ _)) (tau_mem _ _))).2.2
     have hρC := mem_centralizer_of_comm h hC5 hpH hpV hfpf (hR1H hρR) hρ5 hρpC
     have h4 : (tau uv'.1 uv'.2)⁻¹ * tau uv.1 uv.2 = 1 :=
-      hρa.unique (actsAs_one_of_mem F hρC) hρV
+      hρa.unique (S126L1e.actsAs_one_of_mem F hρC) hρV
     have h5 : tau uv.1 uv.2 = tau uv'.1 uv'.2 := by
       rw [← mul_left_cancel_iff (a := (tau uv'.1 uv'.2)⁻¹), h4, inv_mul_cancel]
     obtain ⟨hu, hv⟩ := tau_inj h5
@@ -433,7 +402,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
   have hVC : V ≤ Subgroup.centralizer (V : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact S126L1b.comm_of_mem hw hv
+    exact comm_of_mem_M₁ hw hv
   have hX₀X : X₀ ≤ X := Subgroup.commutator_mono (le_inf hVL hVC) le_rfl
   have hX₀16 : 16 ≤ Nat.card X₀ := by
     have hY := Subgroup.commutator_mono h.Vp_le_V (le_refl (Subgroup.zpowers p))
@@ -467,7 +436,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
         have e : z * y * z⁻¹ = y := by rw [hzH y hyH]; group
         rw [← e]
         exact hy
-    have h1 := card_sup_le_mul hV1N
+    have h1 := card_sup_le_mul_of_le_normalizer_count33 hV1N
     have h2 := Subgroup.card_le_of_le hfpf
     rw [S126L24.card_V5 hinj, h.card_V₁] at *
     have h3 : Nat.card ↥⁅F.V5, Subgroup.zpowers p⁆ ≤ Nat.card X₀ := Subgroup.card_le_of_le hY
@@ -501,7 +470,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
     · exact X₀.mul_mem hx0 ((Subgroup.mem_normalizer_iff.mp (hpX₀ hy) _).mp (X₀.inv_mem hx0))
     · rcases hidx with h2 | h2
       · exact absurd (Subgroup.relIndex_eq_one.mp h2 hx) hx0
-      · rcases S126L26.mem_or_inv_mul_mem h2 hx hx0 hyX with h3 | h3
+      · rcases mem_or_inv_mul_mem h2 hx hx0 hyX with h3 | h3
         · exfalso
           apply hx0
           have h4 := X₀.inv_mem h3
@@ -524,7 +493,7 @@ theorem comm_O_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L
       rw [hn, Nat.card_zpowers]
       exact Nat.Coprime.pow_right n (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hp3)
         (by norm_num))
-    exact S126Cop.comm_comm_eq hpO hcop
+    exact coprime_commutator_commutator_eq hpO hcop
   have hX₀V : X₀ ≤ V := (Subgroup.le_normalizer_iff_commutator_le_left).mp
     (Subgroup.zpowers_le.mpr hpV)
   rw [← hidem]
@@ -540,7 +509,7 @@ theorem comm_O_L_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hyp.irrPlus.2.2.1
   set O := L ⊓ Subgroup.centralizer (V : Set G) with hO
   have hO2 : IsPGroup 2 O := S126T2.isPGroup_CL h1222 hH
-  have hLO : L ≤ Subgroup.normalizer (O : Set G) := le_normalizer_O Subgroup.le_normalizer hLV
+  have hLO : L ≤ Subgroup.normalizer (O : Set G) := le_normalizer_inf_centralizer_c118 Subgroup.le_normalizer hLV
   set C := centralizerMod V L O with hC
   have hpC : p ∈ C := by
     refine ⟨hpL, hLV hpL, fun u hu => ?_⟩
@@ -576,7 +545,7 @@ theorem comm_O_L_le_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T
     have hpC' := (S126L19a.psi_eq_one_iff F hH _).mp h1
     obtain ⟨n, hn⟩ := hO2 ⟨p, hpL, hpC'⟩
     have h2 : p ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    exact hp1 (S126L26.eq_one_of_two_three' h2 hp3)
+    exact hp1 (cube_two_pow_eq_one h2 hp3)
   have hA8 : IsSimpleGroup ↥(alternatingGroup (Fin 8)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hN'top : N' = ⊤ := by

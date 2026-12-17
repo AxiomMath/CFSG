@@ -61,19 +61,19 @@ theorem burnsideMS93R_s45data
       c.commutator_qv_ltil_le_top hZV hp hp' ha h34 haN hpp' hU3⟩
   obtain ⟨p, hp⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   obtain ⟨-, -, -, hHc, hF4, -, -, -, -, -⟩ :=
     c.exists_case13_of_isGoodPath ms14AS_holds sqtkQuot_holds hZV hQ2b
       (hp.smul g) (by omega) hg
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hA := isMVtx_baseA (puAmalgam h.le)
+  have hA := PU.isMVtx_baseA (puAmalgam h.le)
   have hT : (pCoreOf 2 M).relIndex T = Fintype.card F ^ 2 := by
     have := c.relIndex_qv hA hab
     rwa [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, puAmalgam.qv_baseB,
-      S46.relIndex_imM h.le h.le] at this
+      S33.relIndex_imM h.le h.le] at this
   have hHZ : Hloc h.le L (baseA _) ≤ Zloc h.le L (baseA _) :=
     (Subgroup.commutator_mono (c.vcirc_le_vv _) le_rfl).trans (c.commutator_vv_qv_le_zloc hA)
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hZqM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
   have hCLM : Vq M L ⊓ Subgroup.centralizer (L : Set G) ≤ M := inf_le_left.trans (Vq_le h.L_le)
   have hQ : Qv (puAmalgam h.le) (baseA _) = imM h.le (pCoreOf 2 M) :=
@@ -88,7 +88,7 @@ theorem burnsideMS93R_s45data
   have eCL : imM h.le (Vq M L ⊓ Subgroup.centralizer (L : Set G)) = Hloc h.le L (baseA _) := by
     rw [imM_inf_centralizer h.le (Vq M L) h.L_le, ← hV, ← hLt, hF4]
   refine ⟨hT, ?_, ?_⟩
-  · rw [← S45.card_imM h.le hCLM, eCL, hHc]
+  · rw [← S33.card_imM h.le hCLM, eCL, hHc]
   · rw [← imM_le_imM_iff h.le hCLM, eCL, ← hZl]
     exact hHZ
 

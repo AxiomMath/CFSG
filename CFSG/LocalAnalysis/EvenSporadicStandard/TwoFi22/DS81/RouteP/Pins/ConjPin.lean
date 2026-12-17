@@ -3,6 +3,8 @@ module
 public import Mathlib.Algebra.Group.Commute.Hom
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,19 +16,11 @@ section Range
 
 variable {Q M : Type*} [Group Q] [Group M]
 
-theorem exists_mulEquiv_comp_eq_of_range_eq {f g : Q →* M}
-    (hf : Function.Injective f) (hg : Function.Injective g) (h : f.range = g.range) :
-    ∃ α : Q ≃* Q, ∀ a, f (α a) = g a := by
-  refine ⟨(MonoidHom.ofInjective hg).trans
-    ((MulEquiv.subgroupCongr h.symm).trans (MonoidHom.ofInjective hf).symm), fun a => ?_⟩
-  simp only [MulEquiv.trans_apply, MonoidHom.apply_ofInjective_symm,
-    MulEquiv.subgroupCongr_apply, MonoidHom.ofInjective_apply]
-
 theorem eq_of_range_eq_of_rigid {f g : Q →* M}
     (hf : Function.Injective f) (hg : Function.Injective g) (h : f.range = g.range)
     {S : Set Q} (hS : ∀ s ∈ S, f s = g s)
     (hrigid : ∀ β : Q ≃* Q, (∀ s ∈ S, β s = s) → β = MulEquiv.refl Q) : f = g := by
-  obtain ⟨α, hα⟩ := exists_mulEquiv_comp_eq_of_range_eq hf hg h
+  obtain ⟨α, hα⟩ := exists_mulEquiv_of_range_eq hf hg h
   have hfix : ∀ s ∈ S, α s = s := fun s hs => hf (by rw [hα, hS s hs])
   have hαid : α = MulEquiv.refl Q := hrigid α hfix
   ext a
@@ -39,31 +33,12 @@ section Centralizer
 
 variable {M : Type*} [Group M]
 
-theorem map_conj_centralizer_inf_centralizer (n a b : M) :
-    (centralizer ({a} : Set M) ⊓ centralizer ({b} : Set M)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * a * n⁻¹} : Set M) ⊓ centralizer ({n * b * n⁻¹} : Set M) := by
-  ext y
-  obtain ⟨z, rfl⟩ := (MulAut.conj n).surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  exact and_congr (Commute.conj_iff n).symm (Commute.conj_iff n).symm
-
-theorem centralizer_inf_centralizer_mul (a b : M) :
-    centralizer ({a} : Set M) ⊓ centralizer ({a * b} : Set M) =
-      centralizer ({a} : Set M) ⊓ centralizer ({b} : Set M) := by
-  ext y
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  refine and_congr_right fun (ha : Commute y a) =>
-    ⟨fun (hab : Commute y (a * b)) => ?_, ha.mul_right⟩
-  have hb : Commute y b := by simpa using ha.inv_right.mul_right hab
-  exact hb
-
 theorem map_conj_centralizer_inf_centralizer_of_swap {n t t' : M}
     (h₁ : n * t * n⁻¹ = t * t') (h₂ : n * t' * n⁻¹ = t) :
     (centralizer ({t} : Set M) ⊓ centralizer ({t'} : Set M)).map (MulAut.conj n).toMonoidHom =
       centralizer ({t} : Set M) ⊓ centralizer ({t'} : Set M) := by
-  rw [map_conj_centralizer_inf_centralizer, h₁, h₂]
-  exact (inf_comm _ _).trans (centralizer_inf_centralizer_mul t t')
+  rw [map_conj_inf, h₁, h₂]
+  exact (inf_comm _ _).trans (centralizer_inf_mul_eq t t')
 
 end Centralizer
 

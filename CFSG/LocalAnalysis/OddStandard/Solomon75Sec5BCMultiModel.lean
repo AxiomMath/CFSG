@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75StdPermLift
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnSL23
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,14 +13,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
 
 section AltFour
-
-private theorem alt4M_a4_two_cubes : ∀ a : alternatingGroup (Fin 4),
-    ∃ x y : alternatingGroup (Fin 4), x ^ 3 = 1 ∧ y ^ 3 = 1 ∧ a = x * y := by
-  decide +kernel
-
-private theorem alt4M_a4_klein_mul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 →
-    (a * b) * (a * b) = 1 := by
-  decide +kernel
 
 private theorem alt4M_a4_two_involutions : ∃ a b : alternatingGroup (Fin 4), a * a = 1 ∧ b * b = 1 ∧
     a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -32,7 +25,7 @@ private theorem alt4M_a4_klein_card :
 
 private def alt4M_V4 : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {a | a * a = 1}
-  mul_mem' := fun {a b} ha hb => alt4M_a4_klein_mul a b ha hb
+  mul_mem' := fun {a b} ha hb => ComponentClassification.SolMax.altFour_sq_mul a b ha hb
   one_mem' := mul_one 1
   inv_mem' := fun {a} ha => by
     have h : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
@@ -52,7 +45,7 @@ private theorem alt4M_sq_ne_one {W₀ : Subgroup (Perm (Fin n))} (C : AhatData.C
     (hn : 8 ≤ n) (hinv : ∀ a ∈ W₀, a ≠ 1 → a * a = 1 → a.cycleType = {2, 2}) {x : K}
     (hx : C.ρ x ∈ W₀) (hx1 : C.ρ x ≠ 1) (hx2 : C.ρ x * C.ρ x = 1) : x * x ≠ 1 := by
   have hct := hinv _ hx hx1 hx2
-  have hcard : (C.ρ x).support.card = 4 := by
+  have hcard : (C.ρ x).supportFinset.card = 4 := by
     rw [← Equiv.Perm.sum_cycleType, hct]
     rfl
   exact C.dblI_sq_ne_one hn ⟨hx2, hcard⟩
@@ -75,7 +68,7 @@ private theorem alt4M_exists_lift_pow_three (C : AhatData.CoverSetup n K) {w : P
 private theorem alt4M_exists_two_cubes {W₀ : Subgroup (Perm (Fin n))}
     (eA : ↥W₀ ≃* alternatingGroup (Fin 4)) {w : Perm (Fin n)} (hw : w ∈ W₀) :
     ∃ u ∈ W₀, ∃ v ∈ W₀, u ^ 3 = 1 ∧ v ^ 3 = 1 ∧ w = u * v := by
-  obtain ⟨x, y, hx, hy, hxy⟩ := alt4M_a4_two_cubes (eA ⟨w, hw⟩)
+  obtain ⟨x, y, hx, hy, hxy⟩ := a4_gen_odd (eA ⟨w, hw⟩)
   refine ⟨((eA.symm x : ↥W₀) : Perm (Fin n)), (eA.symm x).2,
     ((eA.symm y : ↥W₀) : Perm (Fin n)), (eA.symm y).2, ?_, ?_, ?_⟩
   · have h : (eA.symm x) ^ 3 = 1 := by rw [← map_pow, hx, map_one]
@@ -138,28 +131,6 @@ private theorem alt4M_klein_card {W₀ : Subgroup (Perm (Fin n))}
     Subtype.val_injective.comp eA.symm.injective
   rw [alt4M_klein, Subgroup.card_map_of_injective hinj]
   exact alt4M_V4_card
-
-private theorem alt4M_card_comap_ρ (C : AhatData.CoverSetup n K) {E : Subgroup (Perm (Fin n))}
-    (hE : E ≤ alternatingGroup (Fin n)) : Nat.card (E.comap C.ρ) = 2 * Nat.card E := by
-  set B : Subgroup K := E.comap C.ρ with hB
-  let Mρ : ↥B →* Perm (Fin n) := C.ρ.comp B.subtype
-  have hrange : Mρ.range = E := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact C.map_comap_eq_of_le hE
-  have hker : Nat.card Mρ.ker = 2 := by
-    have hZE : center K ≤ B := fun x hx => by
-      rw [hB, Subgroup.mem_comap, (C.ρ_eq_one_iff).2 hx]
-      exact E.one_mem
-    have hk : Mρ.ker = (center K).subgroupOf B := by
-      ext x
-      rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← C.ρ_eq_one_iff]
-      rfl
-    rw [hk, ← C.center_card]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZE).toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup Mρ.ker
-  have h3 : Nat.card ↥Mρ.range = Nat.card ↥E := by rw [hrange]
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange Mρ).toEquiv, h3, hker] at h1
-  omega
 
 private theorem alt4M_oddGenerated {W₀ : Subgroup (Perm (Fin n))} (C : AhatData.CoverSetup n K)
     (hn : 8 ≤ n) (hW₀A : W₀ ≤ alternatingGroup (Fin n)) (eA : ↥W₀ ≃* alternatingGroup (Fin 4))
@@ -312,7 +283,7 @@ theorem exists_sl23_model_of_alt4 (C : AhatData.CoverSetup n K) (hn : 8 ≤ n) {
     exact (Subgroup.mem_bot).2 (congrArg Subtype.val hx'')
   have hQP : V.comap C.ρ ≤ P := Subgroup.comap_mono (fun w hw => (hVW w hw).1)
   have hQcard : Nat.card ↥(V.comap C.ρ) = 8 := by
-    rw [alt4M_card_comap_ρ C hVA, hVcard]
+    rw [AhatData.CoverSetup.card_comap C hVA, hVcard]
   have hQnorm : ∀ g ∈ AhatData.fixSub α, ∀ q ∈ V.comap C.ρ, g * q * g⁻¹ ∈ V.comap C.ρ := by
     intro g hg q hq
     have hq' : C.ρ q ∈ V := hq

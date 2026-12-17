@@ -1,14 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34Ei
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HarrisU33.L34E
-
-private lemma card_subgroupOf_of_le {G : Type*} [Group G] {H L : Subgroup G} (h : H ≤ L) :
-    Nat.card ↥(H.subgroupOf L) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 private lemma centralizer_inf_subgroupOf {G : Type*} [Group G] {L H : Subgroup G} {σ : G}
     (hσ : σ ∈ L) :
@@ -63,7 +60,7 @@ theorem crit_of_surj {G : Type} [Group G] [Finite G] {Λ : Type} [Group Λ] [Fin
     apply Subtype.ext
     simpa using hσρ
   ·
-    rw [card_subgroupOf_of_le hPL]
+    rw [natCard_subgroupOf_eq_natCard_of_le hPL]
     exact hcard
   ·
     intro p hp hmem
@@ -79,11 +76,11 @@ theorem crit_of_surj {G : Type} [Group G] [Finite G] {Λ : Type} [Group Λ] [Fin
     exact Subgroup.mem_subgroupOf.mpr hσW
   ·
     rw [centralizer_inf_subgroupOf hσL,
-      card_subgroupOf_of_le (le_trans inf_le_right hWL)]
+      natCard_subgroupOf_eq_natCard_of_le (le_trans inf_le_right hWL)]
     exact hD
   ·
     rw [hker, centralizer_inf_subgroupOf hσL,
-      card_subgroupOf_of_le (le_trans inf_le_right (le_trans hKP hPL))]
+      natCard_subgroupOf_eq_natCard_of_le (le_trans inf_le_right (le_trans hKP hPL))]
     exact hDK
   ·
     intro w hw hmem

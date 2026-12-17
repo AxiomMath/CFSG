@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.Orthogonal.RootGroupNormalizer
 public import CFSG.LieType.Universal.Spin.Chevalley.Odd
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Shared.LieType.Universal.Spin.Twisted.Frame
 
 public section
 
@@ -17,15 +18,6 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Universal.S
   CFSG.ClassicalGroups.Orthogonal QuadraticMap CFSG.Open
 
 variable {K : Type} [Field K] {m : ℕ} {b c : K}
-
-theorem rckSOmM_spinAction_twShortRoot_eq_eichler
-    (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) (i : Fin (m - 1)) (s : Bool) (p : Fin 2 → K) :
-    spinAction (quadMinus m K b c) (twShortRoot m hirr i s (.ofAdd p)) =
-      eichler (quadMinus m K b c) (minusVec m i s) (planeVec m p) := by
-  refine LinearEquiv.ext fun v => ?_
-  rw [spinAction_twShortRoot, eichler_apply (quadMinus_minusVec m b c i s)
-    (polar_minusVec_planeVec m b c i s p), quadMinus_planeVec']
-  module
 
 theorem rckSOmM_spinAction_injective [Finite K] [CharP K 2]
     (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) :
@@ -38,7 +30,7 @@ private theorem rckSOmM_spinAction_twShortRoot_mem_rootGroup
     spinAction (quadMinus m K b c) (twShortRoot m hirr i s (.ofAdd p)) ∈
       rootGroup (quadMinus m K b c) (minusVec m i s) :=
   mem_rootGroup.mpr ⟨planeVec m p, polar_minusVec_planeVec m b c i s p,
-    (rckSOmM_spinAction_twShortRoot_eq_eichler hirr i s p).symm⟩
+    (ClassicalInvolution.ModelFacts.OrthAut.spinAction_twShortRoot_eq_eichler hirr i s p).symm⟩
 
 private theorem rckSOmM_shortRootRange_le_comap
     (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) (i : Fin (m - 1)) (s : Bool) :

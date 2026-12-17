@@ -87,13 +87,6 @@ section SimplyLaced
 variable {τ : Tag} {K : Type} [Field K] {M : Type*} [CommGroup M]
   {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-theorem iform_self_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have : τ.symmetrizer j j = 1 := by
-    rcases hτ with rfl | rfl | rfl | rfl <;> simp [Tag.symmetrizer]
-  omega
-
 theorem pinnedX_mem_commutator_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     (i : KernelComponent χ)
     (hbig : ∃ α ∈ componentRoots χ i, ∃ δ ∈ componentRoots χ i, δ ≠ α ∧ δ ≠ -α)
@@ -110,8 +103,8 @@ theorem pinnedX_mem_commutator_simplyLaced (hτ : τ = .D4 ∨ τ = .E6 ∨ τ =
         fun e => hne1 (by rw [← neg_neg δ, e, neg_neg]), ?_⟩
       rw [iform_neg_right_eq]; omega
   have hδ'r : IsRoot τ δ' := hΨ.isRoot δ' hδ'Ψ
-  have h2α := iform_self_simplyLaced hτ hαr
-  have h2δ := iform_self_simplyLaced hτ hδ'r
+  have h2α := Dickson.Sec6.I1431.excOth_iform_self hτ hαr
+  have h2δ := Dickson.Sec6.I1431.excOth_iform_self hτ hδ'r
   have hsq := iform_sq_lt hαr hδ'r hne1'.symm (fun e => hne2' (by rw [e, neg_neg]))
   have hm1 : iform α δ' = -1 := by
     rw [h2α, h2δ] at hsq

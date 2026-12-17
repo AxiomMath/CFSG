@@ -7,6 +7,7 @@ public import CFSG.Quasithin.H13.U3HullAbs
 public import CFSG.Quasithin.H13.A6F91General
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,13 +78,6 @@ theorem mem_subSpace {X : Subgroup G} {x : G} (hx : x ∈ V) :
   rw [subSpace, Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
   exact mem_subOf
 
-theorem phi_conj' {n : G} (hn : n ∈ normalizer (V : Set G)) {k : GL (Fin 6) (ZMod 2)}
-    (hk : linConj Φ (u3ConjLin V (normalizer (V : Set G)) le_rfl ⟨n, hn⟩) = glLin k)
-    {x : G} (hx : x ∈ V) :
-    Φ (Additive.ofMul (⟨n * x * n⁻¹, (mem_normalizer_iff.1 hn x).1 hx⟩ : V)) =
-      glLin k (Φ (Additive.ofMul (⟨x, hx⟩ : V))) :=
-  phi_conj hn hk hx
-
 theorem comm_mem_pullSub {n : G} (hn : n ∈ normalizer (V : Set G)) {k : GL (Fin 6) (ZMod 2)}
     (hk : linConj Φ (u3ConjLin V (normalizer (V : Set G)) le_rfl ⟨n, hn⟩) = glLin k)
     {v : G} (hv : v ∈ V) (P : Submodule (ZMod 2) W6) :
@@ -97,7 +91,7 @@ theorem comm_mem_pullSub {n : G} (hn : n ∈ normalizer (V : Set G)) {k : GL (Fi
       -(glLin k (Φ (Additive.ofMul (⟨v, hv⟩ : V))) - Φ (Additive.ofMul (⟨v, hv⟩ : V))) := by
     have h1 : (⟨v * n * v⁻¹ * n⁻¹, hmem⟩ : V) = ⟨v * (n * v⁻¹ * n⁻¹), V.mul_mem hv hnv⟩ :=
       Subtype.ext e
-    rw [h1, phi_mul' hv hnv, phi_conj' hn hk hv', phi_inv' hv, map_neg]
+    rw [h1, phi_mul' hv hnv, phi_conj hn hk hv', phi_inv' hv, map_neg]
     abel
   rw [mem_pullSub]
   constructor
@@ -115,9 +109,9 @@ theorem conj_mem_pullSub {n : G} (hn : n ∈ normalizer (V : Set G)) {k : GL (Fi
   rw [mem_pullSub]
   constructor
   · rintro ⟨h, hP⟩
-    rwa [phi_conj' hn hk hx] at hP
+    rwa [phi_conj hn hk hx] at hP
   · intro hP
-    exact ⟨(mem_normalizer_iff.1 hn x).1 hx, by rw [phi_conj' hn hk hx]; exact hP⟩
+    exact ⟨(mem_normalizer_iff.1 hn x).1 hx, by rw [phi_conj hn hk hx]; exact hP⟩
 
 theorem mem_centralizer_pullSub_iff {n : G} (hn : n ∈ normalizer (V : Set G))
     {k : GL (Fin 6) (ZMod 2)}
@@ -130,13 +124,13 @@ theorem mem_centralizer_pullSub_iff {n : G} (hn : n ∈ normalizer (V : Set G))
     have hx := elOf_mem (Φ := Φ) w
     have h1 := h _ (elOf_mem_pullSub.2 hw)
     have h2 : n * elOf Φ w * n⁻¹ = elOf Φ w := by rw [← h1, mul_inv_cancel_right]
-    have h3 := phi_conj' hn hk hx
+    have h3 := phi_conj hn hk hx
     rw [show (⟨n * elOf Φ w * n⁻¹, (mem_normalizer_iff.1 hn _).1 hx⟩ : V) = ⟨elOf Φ w, hx⟩ from
       Subtype.ext h2, phi_elOf] at h3
     exact h3.symm
   · intro h x hx
     obtain ⟨hxV, hxP⟩ := mem_pullSub.1 hx
-    have h3 := phi_conj' hn hk hxV
+    have h3 := phi_conj hn hk hxV
     rw [h _ hxP] at h3
     have h4 := phi_injective' _ hxV h3
     calc x * n = n * x * n⁻¹ * n := by rw [h4]
@@ -162,7 +156,7 @@ theorem mem_normalizer_pullSub {n : G} (hn : n ∈ normalizer (V : Set G))
     n ∈ normalizer (pullSub Φ P : Set G) := by
   have h := pullSub_map_glLin hn hk P
   rw [hP] at h
-  have := mem_normalizer_of_conjugate_eq h.symm
+  have := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h.symm
   exact inv_inv n ▸ (normalizer (pullSub Φ P : Set G)).inv_mem this
 
 theorem subSpace_invariant {X : Subgroup G} {n : G}
@@ -174,16 +168,12 @@ theorem subSpace_invariant {X : Subgroup G} {n : G}
   have hwX : elOf Φ w ∈ X := by
     rw [← mem_subSpace hx, phi_elOf]
     exact hw
-  have h1 := phi_conj' hn hk hx
+  have h1 := phi_conj hn hk hx
   rw [phi_elOf] at h1
   rw [← h1, mem_subSpace]
   exact (mem_normalizer_iff.1 hnX _).1 hwX
 
 theorem J6_le_N6 : J6 ≤ N6 := le_sup_right
-
-omit [IsElementaryAbelian 2 V] in
-theorem isElemAbelian_of_isElementaryAbelian' (V : Subgroup G) [IsElementaryAbelian 2 V] :
-    IsElemAbelian 2 V := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mpr inferInstance
 
 theorem sq_eq_one_of_fixes
     {k : GL (Fin 6) (ZMod 2)} (hk : k ∈ N6)
@@ -290,7 +280,7 @@ theorem phi_z
         (mem_normalizer_iff.1 (S.hTV ht) g15).1 hg15V⟩) = vecOf 15 := by
       rw [phi_conj (S.hTV ht) hst hg15V, hg, glLin_apply, coe_s0GL hi, colMat_mulVec_vecOf,
         s0c_fix_fifteen _ (by
-          rw [s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; exact hi)]
+          rw [s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hi)]
           exact List.getElem_mem _)]
     have h4 : t * g15 * t⁻¹ = g15 := phi_injective' _ hg15V (h2.trans hg.symm)
     calc t * g15 = t * g15 * t⁻¹ * t := by group
@@ -351,7 +341,7 @@ theorem mem_H_iff
     (hk : linConj S.Φ (u3ConjLin V (normalizer (V : Set G)) le_rfl ⟨n, hn⟩) = glLin k) :
     n ∈ S.H ↔ glLin k (vecOf 15) = vecOf 15 := by
   rw [H_eq, mem_centralizer_singleton_iff]
-  have h1 := phi_conj' hn hk S.hzV
+  have h1 := phi_conj hn hk S.hzV
   rw [S.phi_z] at h1
   constructor
   · intro h
@@ -594,7 +584,7 @@ theorem normalizer_V_le : normalizer (V : Set G) ≤ normalizer (L : Set G) :=
 
 theorem pCoreOf_L_le : pCoreOf 2 L ≤ T ⊓ centralizer (V : Set G) := by
   rw [S.hF.2.2.2.2.2.2.2.2.2.2.1]
-  exact A6.pCoreOf_le_pCoreOf_sup S.hTL
+  exact pCoreOf_le_pCoreOf_sup_of_le S.hTL
 
 theorem isSimple_quot : IsSimpleGroup (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨e1⟩ := CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel S.hU3
@@ -610,7 +600,7 @@ theorem inf_centralizer_le : L ⊓ centralizer (V : Set G) ≤ pCoreOf 2 L := by
     constructor
     intro k hk l
     rw [mem_subgroupOf] at hk ⊢
-    exact (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (S.hLV l.2)) k).1 hk
+    exact (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (S.hLV l.2)) k).1 hk
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hmapn : (K.map π).Normal := hKn.map π (QuotientGroup.mk'_surjective _)
   have hO2C : ∀ o : ↥L, o ∈ CFSG.pCore 2 ↥L → (o : G) ∈ centralizer (V : Set G) := fun o ho =>
@@ -640,7 +630,7 @@ theorem comm_mem_pCoreOf_L : ∀ y ∈ normalizer (L : Set G) ⊓ centralizer (V
   · rw [show l * y * l⁻¹ * y⁻¹ = l * (y * l⁻¹ * y⁻¹) by group]
     exact L.mul_mem hl ((mem_normalizer_iff.1 hyM _).1 (L.inv_mem hl))
   · have h1 : l * y * l⁻¹ ∈ centralizer (V : Set G) :=
-      (mem_normalizer_iff.1 (normalizer_le_normalizer_centralizer V (S.hLV hl)) y).1 hyC
+      (mem_normalizer_iff.1 (normalizer_le_normalizer_CE V (S.hLV hl)) y).1 hyC
     exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hyC)
 
 theorem odd_centralizes (hB : centralizer (S.V₃ : Set G) ≤ normalizer (V : Set G)) :
@@ -831,11 +821,11 @@ theorem H_inf_normalizer_V₃_le
   obtain ⟨j, hj, hj15, hj18, hj39⟩ := exists_real ha hb ha3 ha1 hb3 hb0 hb15 hba hba'
   obtain ⟨l, -, hlN, hlj⟩ := S.exists_lift hj
   have hl18 : l * x18 * l⁻¹ = g * x18 * g⁻¹ :=
-    phi_injective' _ he18V (by rw [phi_conj' hlN hlj (elOf_mem _), hp18, hj18, hav])
+    phi_injective' _ he18V (by rw [phi_conj hlN hlj (elOf_mem _), hp18, hj18, hav])
   have hl39 : l * x39 * l⁻¹ = g * x39 * g⁻¹ :=
-    phi_injective' _ he39V (by rw [phi_conj' hlN hlj (elOf_mem _), hp39, hj39, hbv])
+    phi_injective' _ he39V (by rw [phi_conj hlN hlj (elOf_mem _), hp39, hj39, hbv])
   have hlz : l * z * l⁻¹ = z :=
-    phi_injective' _ S.hzV (by rw [phi_conj' hlN hlj S.hzV, hzv, hj15])
+    phi_injective' _ S.hzV (by rw [phi_conj hlN hlj S.hzV, hzv, hj15])
   have hfix : ∀ {x : G}, l * x * l⁻¹ = g * x * g⁻¹ → (l⁻¹ * g) * x = x * (l⁻¹ * g) := by
     intro x h
     calc l⁻¹ * g * x = l⁻¹ * (g * x * g⁻¹) * g := by group
@@ -938,7 +928,7 @@ theorem hypF91
   A6.hypF91_of S.hH.sylow S.hH.faithful S.hH.qtke.2.1 S.hTL S.isTwoReducedIn
     S.hF.2.2.2.2.2.2.2.2.2.2.1 S.uniqueM S.card_V₁ S.V₁_lt_V₃ S.le3 S.T_le_N_V₁ S.inH le_rfl hHM
     (A6.coreIn_le_pCoreOf_of S.uniqueM S.T_le_H hHM S.charTwo_H le_rfl
-      (F7.isElemAbelian_mono (isElemAbelian_of_isElementaryAbelian' V) S.le3) S.V₁_le_V₃
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le (isElemAbelian_of_isElementaryAbelian' V) S.le3) S.V₁_le_V₃
       ((Subgroup.centralizer_le_normalizer _).trans S.normalizer_V_le)
       (S.pCoreOf_L_le.trans inf_le_left) S.comm_mem_pCoreOf_L (S.odd_centralizes hB))
     S.L₁T_normalizes_V₃ S.irred (S.H_inf_normalizer_V₃_le hB) (S.weak_e h1317)

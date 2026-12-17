@@ -42,31 +42,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem tiPair_conj_conj (g h : G) (T : Subgroup G) :
-    conjSubgroup g (conjSubgroup h T) = conjSubgroup (g * h) T := by
-  ext x
-  simp only [mem_conjSubgroup]
-  constructor <;> intro hx <;> simpa [mul_assoc] using hx
-
-theorem tiPair_conj_one (T : Subgroup G) : conjSubgroup 1 T = T := by
-  ext x
-  simp [mem_conjSubgroup]
-
-theorem tiPair_card_conj (g : G) (T : Subgroup G) :
-    Nat.card (conjSubgroup g T) = Nat.card T :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-theorem tiPair_conj_inf (g : G) (S T : Subgroup G) :
-    conjSubgroup g (S ⊓ T) = conjSubgroup g S ⊓ conjSubgroup g T :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective
-
-theorem tiPair_conj_bot (g : G) : conjSubgroup g (⊥ : Subgroup G) = ⊥ :=
-  Subgroup.map_bot _
-
-theorem tiPair_conj_mono (g : G) {S T : Subgroup G} (h : S ≤ T) :
-    conjSubgroup g S ≤ conjSubgroup g T :=
-  Subgroup.map_mono h
-
 theorem tiPair_conj_mem (g : G) {x : G} {T : Subgroup G} (hx : x ∈ T) :
     g * x * g⁻¹ ∈ conjSubgroup g T := by
   rw [mem_conjSubgroup]
@@ -78,13 +53,13 @@ theorem tiPair_conj_eq_of_inf_ne_bot [Finite G] {V : Subgroup G} (hti : IsTI V) 
     intro h0
     apply h
     have h2 := congrArg (conjSubgroup a) h0
-    rwa [tiPair_conj_inf, tiPair_conj_conj, mul_inv_cancel_left, tiPair_conj_bot] at h2
+    rwa [tiPair_conj_inf, Tim77.sec414_conj_conj, mul_inv_cancel_left, tiPair_conj_bot] at h2
   rcases hti (a⁻¹ * b) with h2 | h2
   · exact absurd h2 h1
   · have heq : V = conjSubgroup (a⁻¹ * b) V :=
-      Subgroup.eq_of_le_of_card_ge (inf_eq_left.1 h2) (tiPair_card_conj _ _).le
+      Subgroup.eq_of_le_of_card_ge (inf_eq_left.1 h2) (Stroth80.endgC_card _ _).le
     calc conjSubgroup a V = conjSubgroup a (conjSubgroup (a⁻¹ * b) V) := by rw [← heq]
-      _ = conjSubgroup b V := by rw [tiPair_conj_conj, mul_inv_cancel_left]
+      _ = conjSubgroup b V := by rw [Tim77.sec414_conj_conj, mul_inv_cancel_left]
 
 namespace TIPairData
 
@@ -153,18 +128,18 @@ theorem Aj_inf_V (D : TIPairData M V P A E Y Aj) [Finite G] {y : G} (hy : y ∈ 
     exact le_inf inf_le_right (inf_le_left.trans (D.AjleV y hy))
   · exfalso
     have heq : V = conjSubgroup y V :=
-      Subgroup.eq_of_le_of_card_ge (inf_eq_left.1 h) (tiPair_card_conj _ _).le
+      Subgroup.eq_of_le_of_card_ge (inf_eq_left.1 h) (Stroth80.endgC_card _ _).le
     exact hA ((D.AjleV y hy).trans heq.symm.le)
 
 theorem conj_Aj_eq (D : TIPairData M V P A E Y Aj) {h y : G} (hh : h ∈ M) (hy : y ∈ Y)
     (hA : ¬ Aj y ≤ V) : conjSubgroup h (Aj y) = conjSubgroup (h * y) V ⊓ P := by
-  rw [D.AjeqP y hy hA, tiPair_conj_inf, tiPair_conj_conj, D.normP h hh]
+  rw [D.AjeqP y hy hA, tiPair_conj_inf, Tim77.sec414_conj_conj, D.normP h hh]
 
 theorem conj_Aj_TI (D : TIPairData M V P A E Y Aj) [Finite G] {h y : G} (hh : h ∈ M)
     (hy : y ∈ Y) (hA : ¬ Aj y ≤ V) {m : G} (hm : m ∈ M)
     (hne : conjSubgroup m (conjSubgroup h (Aj y)) ⊓ conjSubgroup h (Aj y) ≠ ⊥) :
     conjSubgroup m (conjSubgroup h (Aj y)) = conjSubgroup h (Aj y) := by
-  rw [tiPair_conj_conj] at hne ⊢
+  rw [Tim77.sec414_conj_conj] at hne ⊢
   rw [D.conj_Aj_eq (M.mul_mem hm hh) hy hA, D.conj_Aj_eq hh hy hA] at hne ⊢
   have h1 : conjSubgroup (m * h * y) V ⊓ conjSubgroup (h * y) V ≠ ⊥ := by
     intro h0
@@ -216,9 +191,9 @@ theorem exists_conj_Aj_not_le (D : TIPairData M V P A E Y Aj) [Finite G] {h : G}
       _ = h⁻¹ * ((h * α * h⁻¹) * (h * x * h⁻¹)) * h := by rw [h1]
       _ = α * x := by group
   have heq : conjSubgroup h⁻¹ (V ⊔ E) = V ⊔ E :=
-    Subgroup.eq_of_le_of_card_ge hsub (tiPair_card_conj _ _).ge
+    Subgroup.eq_of_le_of_card_ge hsub (Stroth80.endgC_card _ _).ge
   calc conjSubgroup h (V ⊔ E) = conjSubgroup h (conjSubgroup h⁻¹ (V ⊔ E)) := by rw [heq]
-    _ = V ⊔ E := by rw [tiPair_conj_conj, mul_inv_cancel, tiPair_conj_one]
+    _ = V ⊔ E := by rw [Tim77.sec414_conj_conj, mul_inv_cancel, Stroth80.endgC_conj_one]
 
 theorem pairing (D : TIPairData M V P A E Y Aj) [Finite G] :
     ∃ B : Subgroup G, (∃ h ∈ M, ∃ y ∈ Y, B = conjSubgroup h (Aj y)) ∧ B ≤ P ∧ ¬ B ≤ V ⊔ E ∧
@@ -233,7 +208,7 @@ theorem pairing (D : TIPairData M V P A E Y Aj) [Finite G] :
   have hBTI : ∀ m ∈ M, conjSubgroup m (conjSubgroup h (Aj y)) ⊓ conjSubgroup h (Aj y) ≠ ⊥ →
       conjSubgroup m (conjSubgroup h (Aj y)) = conjSubgroup h (Aj y) :=
     fun m hm hne' => D.conj_Aj_TI hh hy hyV hm hne'
-  obtain ⟨b₁, hb₁B, hb₁L⟩ := IsConcreteLE.not_le_iff_exists.1 hBL
+  obtain ⟨b₁, hb₁B, hb₁L⟩ := not_le_iff_exists_mem_notMem.1 hBL
   have hb₁P := hBP hb₁B
   obtain ⟨y', hy', α₁, hα₁, hne1⟩ : ∃ y' ∈ Y, ∃ α₁ ∈ Aj y', b₁ * α₁ ≠ α₁ * b₁ := by
     by_contra hc
@@ -245,7 +220,7 @@ theorem pairing (D : TIPairData M V P A E Y Aj) [Finite G] :
   have hA'TI : ∀ m ∈ M, conjSubgroup m (Aj y') ⊓ Aj y' ≠ ⊥ → conjSubgroup m (Aj y') = Aj y' := by
     intro m hm hne'
     have h1 := D.conj_Aj_TI M.one_mem hy' hy'V hm
-    rw [tiPair_conj_one] at h1
+    rw [Stroth80.endgC_conj_one] at h1
     exact h1 hne'
   have hnocent : ∀ α ∈ Aj y', α ≠ 1 → (∀ t ∈ conjSubgroup h (Aj y), α * t = t * α) → False := by
     intro α hα hα1 hcent
@@ -309,7 +284,7 @@ theorem tiEnd (D : TIPairData M V P A E Y Aj) [Finite G]
     ∃ b ∈ P, b ∉ V ⊔ E ∧ ∀ x ∈ P, ⁅b, x⁆ ∈ A := by
   obtain ⟨B, ⟨h, hh, y, hy, hB⟩, hBP, hBL, hBV, hBTI, y', hy', -, hpair⟩ := D.pairing
   have hBcard : Nat.card B = Nat.card A := by
-    rw [hB, tiPair_card_conj, D.Ajcard y hy]
+    rw [hB, Stroth80.endgC_card, D.Ajcard y hy]
   have key : ∀ g ∈ P, ∀ b ∈ B, ⁅b, g⁆ ∈ A := by
     intro g hg
     obtain ⟨b₀, hb₀, hb₀1, hb₀A⟩ := D.exists_comm_mem_A hBP (by rwa [hBcard]) hg
@@ -329,7 +304,7 @@ theorem tiEnd (D : TIPairData M V P A E Y Aj) [Finite G]
           rw [commutatorElement_eq_one_iff_mul_comm.2 (hcent b hb).symm, one_mul]
     rw [h1]
     exact D.Ajcomm y' hy' b (hBP hb) α hα
-  obtain ⟨b₁, hb₁B, hb₁L⟩ := IsConcreteLE.not_le_iff_exists.1 hBL
+  obtain ⟨b₁, hb₁B, hb₁L⟩ := not_le_iff_exists_mem_notMem.1 hBL
   exact ⟨b₁, hBP hb₁B, hb₁L, fun x hx => key x hx b₁ hb₁B⟩
 
 end TIPairData
@@ -367,8 +342,8 @@ theorem card_le_of_summand (D : TIPairData M V P A E Y Aj) [Finite G] {A₁ S₁
     Nat.card A ≤ Nat.card A₁ := by
   obtain ⟨B, ⟨h, hh, y, hy, hB⟩, hBP, hBL, hBV, hBTI, -⟩ := D.pairing
   have hBcard : Nat.card B = Nat.card A := by
-    rw [hB, tiPair_card_conj, D.Ajcard y hy]
-  obtain ⟨b₁, hb₁B, hb₁L⟩ := IsConcreteLE.not_le_iff_exists.1 hBL
+    rw [hB, Stroth80.endgC_card, D.Ajcard y hy]
+  obtain ⟨b₁, hb₁B, hb₁L⟩ := not_le_iff_exists_mem_notMem.1 hBL
   obtain ⟨f, hf, hne⟩ : ∃ f ∈ S₁, b₁ * f ≠ f * b₁ := by
     by_contra hc
     push Not at hc

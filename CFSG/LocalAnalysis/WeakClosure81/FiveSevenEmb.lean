@@ -31,7 +31,7 @@ theorem exists_embedding_of_forall_mem_range {H A : Subgroup G} {n : ℕ} (hn : 
     have hle' : Fstar H ⊔ A ≤ (R.comap φ).map H.subtype := by
       refine sup_le ?_ ?_
       · intro f hf
-        exact Subgroup.mem_map.2 ⟨⟨f, fstar_le_group H hf⟩, hFR _ hf, rfl⟩
+        exact Subgroup.mem_map.2 ⟨⟨f, GF2Reps86.fstar_le H hf⟩, hFR _ hf, rfl⟩
       · intro a ha
         exact Subgroup.mem_map.2 ⟨⟨a, hAH ha⟩, hA _ ha, rfl⟩
     have hle : H ≤ (R.comap φ).map H.subtype := hHA.le.trans hle'
@@ -68,7 +68,7 @@ theorem exists_embedding_of_forall_mem_range {H A : Subgroup G} {n : ℕ} (hn : 
     rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, key l hl]
     exact (e ⟨(l : G), hl⟩).2
   · intro hp
-    refine ⟨⟨(e.symm ⟨p, hp⟩ : G), fstar_le_group H (e.symm ⟨p, hp⟩).2⟩, ?_, ?_⟩
+    refine ⟨⟨(e.symm ⟨p, hp⟩ : G), GF2Reps86.fstar_le H (e.symm ⟨p, hp⟩).2⟩, ?_, ?_⟩
     · rw [Subgroup.mem_subgroupOf]
       exact (e.symm ⟨p, hp⟩).2
     · rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, key _ (e.symm ⟨p, hp⟩).2]
@@ -80,7 +80,7 @@ theorem exists_embedding_of_ne_six {H : Subgroup G} {n : ℕ} (hn : 5 ≤ n) (hn
       ((Fstar H).subgroupOf H).map ι = alternatingGroup (Fin n) := by
   obtain ⟨φ, hφinj, hφ, -⟩ := exists_injective_conj_apply_of_fstar_alt hn e
   exact exists_embedding_of_forall_mem_range (A := H) (by omega)
-    (sup_eq_right.2 (fstar_le_group H)).symm e φ hφinj hφ
+    (sup_eq_right.2 (GF2Reps86.fstar_le H)).symm e φ hφinj hφ
     (fun a _ => (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn
       hn6).2 (φ a))
 

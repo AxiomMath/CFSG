@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T517.WAut
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Sections
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T517.Key
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -127,9 +128,9 @@ theorem card_inf_centralizer_le {b : Γ} (hb : b ∈ B) (hb1 : b ≠ 1) :
     intro J hJ
     obtain ⟨c, hc, rfl⟩ := S.trans J₀ hJ₀ J hJ
     have hc' : c ∈ Subgroup.zpowers b ⊔ F := hsup ▸ hc
-    obtain ⟨e, he, f, hf, rfl⟩ := (mem_sup_iff_of_commute (fun x hx y hy =>
-      comm_of_mem_of_isMulCommutative hB.1 (hEB hx) (hFB hy))).mp hc'
-    exact ⟨e, he, f, hf, (map_conj_map_conj J₀ f e).symm⟩
+    obtain ⟨e, he, f, hf, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (fun x hx y hy =>
+      szb_comm_of_isMulComm hB.1 (hEB hx) (hFB hy))).mp hc'
+    exact ⟨e, he, f, hf, (Subgroup.map_conj_map_conj J₀ f e).symm⟩
   set C := S.thetaAut.range ⊓ Subgroup.centralizer
     ({autH H ⟨b, S.le hb⟩} : Set (MulAut ↥(kOf H))) with hC
   have hact : ∀ (φ : ↥C) (f : ↥F), ∃ w ∈ thetaOf θ B,

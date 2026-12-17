@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.IsolatedVertex
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.InvariantRankTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

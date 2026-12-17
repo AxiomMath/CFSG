@@ -84,7 +84,7 @@ theorem k1419e_hasTriple_F4 {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p�
         (compRank (componentRoots (rootCharHom a) i) + 1))) :
     k1419eHasTriple Tag.F4 (componentRoots (rootCharHom a) i) := by
   classical
-  have hT3 : rootDiagUnit Tag.F4 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hT3 : rootDiagUnit Tag.F4 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, μ, x, c, hμ, hc, hcomp, hlen, hroots, hrank, hncard⟩ :=
     exists_cand_of_class kacF4 facts_F4 f4_tree f4_adj f4_check f4_lt f4_card S Nat.prime_three
       (k1419e_natCast_three_ne_zero L) hT3 i

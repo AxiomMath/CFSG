@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 import CFSG.GH74.Uniqueness.Bender.Dickson
 import CFSG.Timmesfeld.RankOne.SL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -123,7 +125,7 @@ theorem sl2_subgroup_cases {F : Type} [Field F] [Finite F]
     have h := Finite.one_lt_card (α := F)
     rw [hn, show n = 0 by omega, pow_zero] at h
     exact lt_irrefl 1 h
-  have hodd1 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_sub_one n hn1
+  have hodd1 := k328dpl2_odd_two_pow_sub_one n hn1
   have hodd2 := CFSG.GH74.Uniqueness.Bender.odd_two_pow_add_one n hn1
   have hg : Nat.gcd (2 ^ n - 1) 2 = 1 :=
     Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd1.not_two_dvd_nat)
@@ -156,7 +158,7 @@ theorem sl2_subgroup_cases {F : Type} [Field F] [Finite F]
     exact Or.inr (Or.inl ⟨z, hz.elim (Odd.of_dvd_nat hodd1) (Odd.of_dvd_nat hodd2), hz.symm,
       ⟨eM.trans hD⟩⟩)
   ·
-    exact Or.inl (hcomm (eM.trans hA4) CFSG.GH74.Uniqueness.Bender.A4_involutions_commute)
+    exact Or.inl (hcomm (eM.trans hA4) commute_altFour)
   ·
     exact absurd h16 (CFSG.GH74.Uniqueness.Bender.not_sixteen_dvd n hn1)
   ·

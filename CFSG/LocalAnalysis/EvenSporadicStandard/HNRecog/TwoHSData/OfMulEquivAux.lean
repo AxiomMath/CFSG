@@ -3,6 +3,10 @@ module
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Blueprint.Chevalley
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,40 +17,6 @@ open scoped commutatorElement
 
 
 variable {H H' : Type} [Group H] [Group H']
-
-theorem mem_map_iff {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (N : Subgroup G) (x : G) : e x ∈ N.map e.toMonoidHom ↔ x ∈ N := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hxy⟩
-    rwa [e.injective hxy] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-theorem isConj_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    {x y : G} (h : IsConj x y) : IsConj (e x) (e y) := by
-  rw [isConj_iff] at h ⊢
-  obtain ⟨c, hc⟩ := h
-  exact ⟨e c, by rw [← map_mul, ← map_inv, ← map_mul, hc]⟩
-
-theorem isConj_of_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    {x y : G} (h : IsConj (e x) (e y)) : IsConj x y := by
-  rw [isConj_iff] at h ⊢
-  obtain ⟨c', hc'⟩ := h
-  exact ⟨e.symm c',
-    e.injective (by simpa only [map_mul, map_inv, e.apply_symm_apply] using hc')⟩
-
-theorem mem_center_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (g : G) : e g ∈ Subgroup.center G' ↔ g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro hg k
-    have := hg (e k)
-    rw [← map_mul, ← map_mul] at this
-    exact e.injective this
-  · intro hg k
-    obtain ⟨k', rfl⟩ := e.surjective k
-    rw [← map_mul, ← map_mul, hg k']
 
 theorem map_sup_zpowers {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
     (Subgroup.zpowers x ⊔ Subgroup.zpowers y).map e.toMonoidHom
@@ -77,25 +47,6 @@ theorem vec_apply_map (e : H ≃* H') (a z b z₁ : H) (i : Fin 5) :
     (![e a, e z, e a * e z, e b, e z₁] : Fin 5 → H') i
       = e (![a, z, a * z, b, z₁] i) := by
   fin_cases i <;> simp
-
-theorem map_centralizer_singleton (e : H ≃* H') (x : H) :
-    (centralizer ({x} : Set H)).map e.toMonoidHom = centralizer ({e x} : Set H') := by
-  ext y
-  constructor
-  · intro hy
-    rw [Subgroup.mem_map] at hy
-    obtain ⟨w, hw, rfl⟩ := hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hw
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simpa only [MulEquiv.coe_toMonoidHom] using hw.map e
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_map]
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy
 
 @[expose] noncomputable def mapSubgroupMulEquiv (e : H ≃* H') (K : Subgroup H) :
     K ≃* K.map e.toMonoidHom where
@@ -141,20 +92,11 @@ theorem centralizerMulEquiv'_coe (e : H ≃* H') (x' : H')
   simp only [centralizerMulEquiv', MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply]
   exact centralizerMulEquiv_coe e (e.symm x') y
 
-theorem nonempty_centralizer_mulEquiv (e : H ≃* H') (x : H) :
-    Nonempty (↥(centralizer ({x} : Set H)) ≃* ↥(centralizer ({e x} : Set H'))) :=
-  ⟨centralizerMulEquiv e x⟩
-
-theorem map_commutator_mulEquiv (e : H ≃* H') :
-    (commutator H).map e.toMonoidHom = commutator H' := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator]
-  simp
-
 theorem map_K_eq (e : H ≃* H') (z : H) :
     (commutator H ⊓ centralizer ({z} : Set H)).map e.toMonoidHom
       = commutator H' ⊓ centralizer ({e z} : Set H') := by
   rw [Subgroup.map_inf_eq (commutator H) (centralizer ({z} : Set H)) e.toMonoidHom e.injective,
-    map_commutator_mulEquiv e, map_centralizer_singleton e z]
+    commutator_map_equiv e, lmap_centralizer e z]
 
 theorem center_K_of_mulEquiv (e : H ≃* H') (a z : H)
     (h : ∀ g : ↥(commutator H ⊓ centralizer ({z} : Set H)),
@@ -174,7 +116,7 @@ theorem center_K_of_mulEquiv (e : H ≃* H') (a z : H)
   have hφcoe : ∀ g : K, (φ g : H') = e (g : H) := fun g => mapSubgroupMulEquiv_coe e K g
   intro g'
   have h1 : g' ∈ center K' ↔ φ.symm g' ∈ center K := by
-    simpa using mem_center_mulEquiv φ (φ.symm g')
+    simpa using mem_center_iff_equiv φ (φ.symm g')
   have h2 := h (φ.symm g')
   have hcoe : e ((φ.symm g' : K) : H) = (g' : H') := by
     rw [← hφcoe (φ.symm g'), φ.apply_symm_apply]
@@ -183,7 +125,7 @@ theorem center_K_of_mulEquiv (e : H ≃* H') (a z : H)
     _ ↔ ((φ.symm g' : K) : H) ∈ zpowers a ⊔ zpowers z := h2
     _ ↔ e ((φ.symm g' : K) : H) ∈ zpowers (e a) ⊔ zpowers (e z) := by
           rw [← map_sup_zpowers e a z]
-          exact (mem_map_iff e _ _).symm
+          exact (mem_map_equiv_iff e _ _).symm
     _ ↔ (g' : H') ∈ zpowers (e a) ⊔ zpowers (e z) := by rw [hcoe]
 
 theorem isSectionOf_of_mulEquiv {X : Type*} [Group X] (e : H ≃* H')

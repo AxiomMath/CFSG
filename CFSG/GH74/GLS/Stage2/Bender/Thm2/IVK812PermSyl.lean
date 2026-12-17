@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812PermDefs
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -124,14 +125,10 @@ private lemma syl_iota_injective : Function.Injective syl_iota := by
   rw [h1] at h
   exact h.symm
 
-private lemma syl_card_perm8 : Nat.card (Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_perm]
-  simp [Nat.factorial]
-
 private lemma syl_exists_sub : ∃ T₁ : Subgroup (Perm (Fin 8)), Nat.card T₁ = 2 ^ 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine Sylow.exists_subgroup_card_pow_prime 2 ?_
-  rw [syl_card_perm8]
+  rw [card_perm8]
   norm_num
 
 private lemma syl_trans (T₁ : Subgroup (Perm (Fin 8))) (h : Nat.card T₁ = 2 ^ 7) (x y : Fin 8) :
@@ -140,7 +137,7 @@ private lemma syl_trans (T₁ : Subgroup (Perm (Fin 8))) (h : Nat.card T₁ = 2 
     rw [← MulAction.index_stabilizer, Subgroup.card_mul_index, h]
   have h2 : Nat.card (MulAction.stabilizer (Perm (Fin 8)) x) * 8 = 40320 := by
     have := Subgroup.card_mul_index (MulAction.stabilizer (Perm (Fin 8)) x)
-    rwa [MulAction.index_stabilizer_of_transitive, Nat.card_fin, syl_card_perm8] at this
+    rwa [MulAction.index_stabilizer_of_transitive, Nat.card_fin, card_perm8] at this
   have h3 : Nat.card (MulAction.stabilizer T₁ x) ∣
       Nat.card (MulAction.stabilizer (Perm (Fin 8)) x) := by
     have hK : (MulAction.stabilizer T₁ x).map T₁.subtype ≤

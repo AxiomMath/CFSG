@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSFuse
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobLemma39N
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -44,7 +47,7 @@ theorem generate_conj_reduce {L K : Subgroup G} {c l₀ : G} (hcL : c ∈ L)
   calc K ⊔ K.map (conjHom (c * l₀)) = K.map (conjHom c) ⊔ (K.map (conjHom l₀)).map (conjHom c) := by
         rw [e, hKc]
     _ = (K ⊔ K.map (conjHom l₀)).map (conjHom c) := (Subgroup.map_sup _ _ _).symm
-    _ = L := by rw [hgen]; exact map_conj_eq_of_mem' hcL
+    _ = L := by rw [hgen]; exact map_conj_eq_of_mem hcL
 
 omit [Finite G] in
 theorem mem_vMaximal_of_oneClass {K : Subgroup G} {u v : G} (huK : u ∈ K)
@@ -54,8 +57,8 @@ theorem mem_vMaximal_of_oneClass {K : Subgroup G} {u v : G} (huK : u ∈ K)
   have hvK : v ∈ K := hKsup ▸ hv.1
   have hv'K : v' ∈ K := hKsup ▸ hv'.1
   obtain ⟨c, hcK, hc⟩ := hone v' hv'K v hvK
-    (mul_self_eq_one_of_orderOf hv'.2.2) (mul_self_eq_one_of_orderOf hv.2.2)
-    (ne_one_of_orderOf hv'.2.2) (ne_one_of_orderOf hv.2.2) hv'.2.1 hv.2.1
+    (mul_self_eq_one_of_orderOf_eq_two hv'.2.2) (mul_self_eq_one_of_orderOf_eq_two hv.2.2)
+    (OddStandard.Solomon75.sca_ne_one hv'.2.2) (OddStandard.Solomon75.sca_ne_one hv.2.2) hv'.2.1 hv.2.1
   rw [← hc, twoAdic_inf_centralizer_conj (map_conj_eq_of_mem hcK) v']
 
 end CFSG.EvenSporadicStandard.Solomon78

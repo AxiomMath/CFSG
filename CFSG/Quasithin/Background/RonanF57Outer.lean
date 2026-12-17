@@ -40,17 +40,6 @@ theorem mem_sylow_of_central {G : Type*} [Group G] {x : G} (hx : x * x = 1)
   have h2 : Subgroup.zpowers x ≤ (Q : Subgroup G) := inf_eq_left.mp h1.symm
   exact h2 (Subgroup.mem_zpowers x)
 
-theorem central_mem_sylowOf {E : Type} [Group E] {C S : Subgroup E} (_hSC : S ≤ C)
-    (hSp : IsPGroup 2 S) (hidx : ¬ 2 ∣ S.relIndex C) {x : E} (hxC : x ∈ C) (hx : x * x = 1)
-    (hcent : ∀ c ∈ C, c * x = x * c) : x ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 (S.subgroupOf C) := hSp.comap_subtype
-  let Q : Sylow 2 ↥C := hP.toSylow hidx
-  have := mem_sylow_of_central (G := ↥C) (x := ⟨x, hxC⟩)
-    (Subtype.ext hx) (fun g => Subtype.ext (hcent g g.2)) Q
-  have h3 : (⟨x, hxC⟩ : ↥C) ∈ S.subgroupOf C := this
-  exact h3
-
 section Transport
 
 variable {K₁ : Type} [Field K₁]

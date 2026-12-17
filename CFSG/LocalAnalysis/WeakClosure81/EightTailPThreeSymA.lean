@@ -10,6 +10,8 @@ import CFSG.Mathlib.GroupTheory.PermCenter
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -102,7 +104,7 @@ def w85g_zero : Perm (Fin 6) :=
   Equiv.swap 0 1 * Equiv.swap 2 3 * Equiv.swap 4 5
 
 theorem w85g_totalPerm_zero_swap : (totalPermHom w85g_zero).IsSwap := by
-  apply Equiv.Perm.card_support_eq_two.mp
+  apply Equiv.Perm.card_supportFinset_eq_two.mp
   decide +kernel
 
 theorem w85g_zero_cycleType : w85g_zero.cycleType = Multiset.replicate 3 2 := by
@@ -122,7 +124,7 @@ theorem w85g_zero_cycleType : w85g_zero.cycleType = Multiset.replicate 3 2 := by
   rfl
 
 theorem w85g_totalPerm_card {z : Perm (Fin 6)} (hz : z * z = 1) (hz1 : z ≠ 1)
-    (hcard : z.support.card = 6) : (totalPermHom z).IsSwap := by
+    (hcard : z.supportFinset.card = 6) : (totalPermHom z).IsSwap := by
   have hzord : orderOf z = 2 := orderOf_eq_prime (by rwa [pow_two]) hz1
   obtain ⟨n, hn⟩ := cycleType_prime_order (σ := z) (by rw [hzord]; norm_num)
   have hsum : (n + 1) * 2 = 6 := by
@@ -211,13 +213,13 @@ theorem w85g_exists_equiv_isSwap {Y : Type} [Group Y] [Finite Y] {m : ℕ} (hm :
         have hsign := w85g_sign_symPi e hD (by omega)
         rw [h1, Perm.sign_one] at hsign
         exact absurd hsign (by decide)
-      have hcard6 : (w85g_symPi e t).support.card = 6 := by
+      have hcard6 : (w85g_symPi e t).supportFinset.card = 6 := by
         have h2 : j ≠ 1 := by
           intro hj1
-          exact hswap (Equiv.Perm.card_support_eq_two.mp (by rw [hj, hj1, mul_one]))
+          exact hswap (Equiv.Perm.card_supportFinset_eq_two.mp (by rw [hj, hj1, mul_one]))
         obtain ⟨k, hk⟩ := hoddj
-        have hle : (w85g_symPi e t).support.card ≤ 6 := by
-          simpa using Finset.card_le_univ (w85g_symPi e t).support
+        have hle : (w85g_symPi e t).supportFinset.card ≤ 6 := by
+          simpa using Finset.card_le_univ (w85g_symPi e t).supportFinset
         omega
       refine ⟨e.trans w85g_totalPermEquiv, ?_⟩
       show (w85g_totalPermEquiv (w85g_symPi e t)).IsSwap
@@ -257,14 +259,14 @@ theorem w85g_fusionOddCore_map_mulEquiv {A B : Type} [Group A] [Finite A] [Group
       Subgroup.Normal.map inferInstance e.toMonoidHom e.surjective
     have hodd : Odd (Nat.card ((fusionOddCore A).map e.toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective e.injective]
-      exact CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore A
-    exact CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+      exact CGT.Timmesfeld75.odd_card_fusionOddCore A
+    exact EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   · have : ((fusionOddCore B).map e.symm.toMonoidHom).Normal :=
       Subgroup.Normal.map inferInstance e.symm.toMonoidHom e.symm.surjective
     have hodd : Odd (Nat.card ((fusionOddCore B).map e.symm.toMonoidHom)) := by
       rw [Subgroup.card_map_of_injective e.symm.injective]
-      exact CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore B
-    have hle := CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore
+      exact CGT.Timmesfeld75.odd_card_fusionOddCore B
+    have hle := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd
       (N := (fusionOddCore B).map e.symm.toMonoidHom) hodd
     calc fusionOddCore B
         = ((fusionOddCore B).map e.symm.toMonoidHom).map e.toMonoidHom := by
@@ -284,7 +286,7 @@ theorem w85g_isSymGp_quot_fusionOddCore_of_surjective {X Y : Type} [Group X] [Fi
     (hodd : Odd (Nat.card ψ.ker)) {m : ℕ} (h : IsSymGp (Y ⧸ fusionOddCore Y) m) :
     IsSymGp (X ⧸ fusionOddCore X) m := by
   have hkerle : ψ.ker ≤ fusionOddCore X :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   let H : Subgroup X := (fusionOddCore Y).comap ψ
   have hHnormal : H.Normal := by
     dsimp [H]; infer_instance
@@ -306,16 +308,16 @@ theorem w85g_isSymGp_quot_fusionOddCore_of_surjective {X Y : Type} [Group X] [Fi
     have hcard := Subgroup.card_ker_mul_card_range f
     rw [hrange, hker] at hcard
     rw [← hcard]
-    exact hodd.mul (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+    exact hodd.mul (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
   have hHle : H ≤ fusionOddCore X :=
-    CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hHodd
+    EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hHodd
   have hOle : fusionOddCore X ≤ H := by
     have : ((fusionOddCore X).map ψ).Normal :=
       Subgroup.Normal.map inferInstance ψ hψ
     have hodd' : Odd (Nat.card ((fusionOddCore X).map ψ)) :=
-      Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore X)
+      Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore X)
         (Subgroup.card_map_dvd (fusionOddCore X) ψ)
-    have hle := CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore
+    have hle := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd
       (N := (fusionOddCore X).map ψ) hodd'
     intro x hx
     exact Subgroup.mem_comap.mpr (hle (Subgroup.mem_map_of_mem ψ hx))
@@ -331,28 +333,17 @@ theorem w85g_isSymGp_quot_fusionOddCore_of_surjective {X Y : Type} [Group X] [Fi
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hπker.symm).trans
     ((QuotientGroup.quotientKerEquivOfSurjective (φ := π) hπsurj).trans e')⟩
 
-theorem w85g_conj_pow_mul_eq_inv {G : Type*} [Group G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (n : ℕ) :
-    a * (a * b) ^ n * a⁻¹ = ((a * b) ^ n)⁻¹ := by
-  have hconj : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
-    calc a * (a * b) * a = (a * a) * (b * a) := by group
-      _ = b * a := by rw [ha, one_mul]
-  have h := conj_pow (a := a) (b := a * b) (i := n)
-  rw [hconj, inv_pow] at h
-  exact h.symm
-
 theorem w85g_exists_conj_mem_fusionOddCore {Y : Type} [Group Y] [Finite Y] {t b : Y}
     (ht : t * t = 1) (hb : b * b = 1) (hc : t * b ∈ fusionOddCore Y) :
     ∃ o ∈ fusionOddCore Y, o * t * o⁻¹ = b := by
   have hodd : Odd (orderOf (t * b)) :=
-    Odd.of_dvd_nat (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+    Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
       (Subgroup.orderOf_dvd_natCard (fusionOddCore Y) hc)
   obtain ⟨m, hm⟩ := hodd
   set c := t * b with hc_def
   have hcmem : c ∈ fusionOddCore Y := hc
   have hc_pow : c ^ (2 * m + 1) = 1 := hm ▸ pow_orderOf_eq_one c
-  have h1 : t * c ^ (m + 1) * t⁻¹ = (c ^ (m + 1))⁻¹ := w85g_conj_pow_mul_eq_inv ht hb (m + 1)
+  have h1 : t * c ^ (m + 1) * t⁻¹ = (c ^ (m + 1))⁻¹ := conj_pow_mul_left ht hb (m + 1)
   have h2 : t * c ^ (m + 1) = (c ^ (m + 1))⁻¹ * t := by
     calc t * c ^ (m + 1) = (t * c ^ (m + 1) * t⁻¹) * t := by group
       _ = (c ^ (m + 1))⁻¹ * t := by rw [h1]

@@ -37,13 +37,6 @@ theorem rfRefl_ofFn (i : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ℤ) :
     · have hne : ¬ (⟨n, hn⟩ : Fin Tag.E6.rank) = i := fun h => hin (by rw [← h])
       simp [reflect, hne, hin]
 
-theorem rf_wordProd_smul_eq_foldr (ω : List (Fin Tag.E6.rank)) (v : Fin Tag.E6.rank → ℤ) :
-    ((coxeterSystem Tag.E6).wordProd ω) • v = ω.foldr (fun j x => reflect Tag.E6 j x) v := by
-  induction ω with
-  | nil => simp
-  | cons j ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, List.foldr_cons, simple_smul]
-
 theorem rfWordApply_ofFn (ω : List (Fin Tag.E6.rank)) (y : Fin Tag.E6.rank → ℤ) :
     rfWordApply (ω.map fun i : Fin Tag.E6.rank => (i : ℕ)) (List.ofFn y) =
       List.ofFn (((coxeterSystem Tag.E6).wordProd ω) • y) := by

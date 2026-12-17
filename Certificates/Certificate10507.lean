@@ -9,7 +9,6 @@ public import Certificates.Data.Kernel.SporLatDc2Check
 import Certificates.Kernel.Co1K105.Final
 import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Co1K105.LettersGlue
-public import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
 
 public section

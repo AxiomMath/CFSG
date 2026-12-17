@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63Om6M
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -34,7 +35,7 @@ theorem sec63P_not_pocket [Finite G] (h35 : Asc82Lemma35) {t : G} {L : Subgroup 
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       ((hVc.commute_of_ne hWc hne.symm b hbV c hc).symm)
   refine h35 G t L hS y Y b K v hdata hv hvb W ⟨?_, hWF⟩
-  rw [centralizer_pair_eq_inf]
+  rw [l5_centralizer_pair]
   exact hWc.mono (le_inf hWc.1 hWb) inf_le_left
 
 end CFSG.OddStandard.SmallF3.Omega

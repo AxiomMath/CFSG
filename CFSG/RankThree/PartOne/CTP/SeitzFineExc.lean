@@ -9,6 +9,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.LieType.Ree.LargeReeModelSchreier
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 open CFSG.RankThree.PartOne.Census3 (IsoLie)
-
-theorem card_outer_eq_of_hom {X C : Type*} [Group X] [Group C] (Θ : MulAut X →* C)
-    (hsurj : Function.Surjective Θ) (hker : Θ.ker = inner X) :
-    Nat.card (Outer X) = Nat.card C :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)).toEquiv
 
 theorem not_sq_dvd_G2_small {r p : ℕ} (hr : r = 3 ∨ r = 5 ∨ r = 7) (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpr : p ≠ r) : ¬ p ^ 2 ∣ r ^ 6 * (r ^ 6 - 1) * (r ^ 2 - 1) := by
@@ -108,7 +103,7 @@ theorem extSeitzAtOuter_trialityD4_of_lt_five {q : TauCeti.PrimePower} (hq : q.p
   rw [hq] at hcardX hσ
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .D4 Nat.prime_two hf1 X hcardX
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, ⟨Θ, -, hsurj, hker, -⟩, hcyc, hord, -, -, ⟨E'⟩⟩ :=
     even_triality_exact_automorphism_normal_form hf1 X hcardX σ' hσ'
@@ -248,7 +243,7 @@ theorem extSeitzAtInner_G2_odd_small {q : TauCeti.PrimePower} (hq : q.p ≠ 2)
   have hK : Nat.card K = q.p ^ 6 * (q.p ^ 6 - 1) * (q.p ^ 2 - 1) := by
     rw [Nat.card_congr e.toEquiv]
     exact (exact_G2_finite_order X hXr).2.1
-  have hinj := conj_injective_of_simple hnab
+  have hinj := CFSG.conj_injective_of_simple hnab
   obtain ⟨hE₀, hmap⟩ := inner_preimage_data (p := p) hinj E hinner
   have hcard₀ : Nat.card (E.comap (MulAut.conj : K →* MulAut K)) = p ^ 2 := by
     rw [← Subgroup.card_map_of_injective hinj, hmap]

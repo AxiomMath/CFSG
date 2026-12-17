@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3312A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312F
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 namespace CFSG.Quasithin.H13
@@ -42,7 +43,7 @@ theorem j1_case_F4 (h14 : Stmt3_3_14_F4) (h37 : A37ForSQTK) (h128 : Lemma128One)
     apply htype.isPSL_two_two_two_of_card
     rcases htype.card with ⟨n, hn, hcn⟩ | hcn | hcn
     · rw [hcn] at hdvd ⊢
-      have h4 := Type3312R.three_le_pow hn
+      have h4 := four_le_two_pow hn
       have hle := Nat.le_of_dvd (by norm_num) hdvd
       have hn2 : n = 2 := by
         by_contra hne

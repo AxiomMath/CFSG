@@ -261,7 +261,7 @@ theorem not_nonempty_mulEquiv_alternating (hodd : Nat.card (timmesfeldOddCore S.
     (fun z hz => pow_three_of_mem_center hodd hz) (Kbar S g t) ⁅NLbar S g, NLbar S g⁆
     (Kbar_le_commutator_NLbar hCE H hNo C ht ht1 hVQ hΩ hN h6 hΔ) (hperf _ hM hper) ?_ ?_ ?_ ?_
   · exact fun x hx => mul_self_of_mem_Lbar S H.conj_mem (Kbar_le_Lbar ht hx)
-  · exact fun x hx y hy => Lbar_comm S H.conj_mem (Kbar_le_Lbar ht hx) (Kbar_le_Lbar ht hy)
+  · exact fun x hx y hy => Setting.Lbar_comm S H.conj_mem (Kbar_le_Lbar ht hx) (Kbar_le_Lbar ht hy)
   · rw [card_Kbar hCE H hNo C ht ht1 hVQ hΩ hN h6 hΔ]
     norm_num
   · exact htrans

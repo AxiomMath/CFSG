@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.A3Lie
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -167,10 +169,6 @@ theorem s9_aut_form (α : MulAut SL(3, ZMod 2)) :
             ((A⁻¹ : SL(3, ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
           rw [hAm, hAinv, hcoe]
 
-theorem s9_card_SL3_F2 : Nat.card SL(3, ZMod 2) = 168 := by
-  rw [Matrix.card_SL_field, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 private abbrev s9e1 : Fin 3 → ZMod 2 := ![1, 0, 0]
 
 private theorem s9_vec_eq_e1 (w : Fin 3 → ZMod 2) (hw : w ≠ 0) (h1 : w 1 = 0) (h2 : w 2 = 0) :
@@ -278,7 +276,7 @@ theorem s9_exists_parabolic (S : Subgroup SL(3, ZMod 2))
     ∃ P : Subgroup SL(3, ZMod 2), IsMaxParabolic2 ⊤ P ∧
       ⊤ ⊓ Subgroup.normalizer (S : Set SL(3, ZMod 2)) ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hG : Nat.card SL(3, ZMod 2) = 168 := s9_card_SL3_F2
+  have hG : Nat.card SL(3, ZMod 2) = 168 := E9P2.FinL3.card_sl3
   have : Finite SL(3, ZMod 2) := Nat.finite_of_card_ne_zero (by rw [hG]; norm_num)
   have hdvd : ¬ 2 ∣ S.index := by
     have h := hS.2.2

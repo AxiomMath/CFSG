@@ -53,7 +53,7 @@ theorem typeII_seitzHyperGamma_layer (hgold : CFSG.Goldschmidt.TopStatement) (P 
   have hcl₁ := classX_of_no_conj_tau hgold P hn hE hcard hno hx₁E hx₁1
   have hcl₂ := classX_of_no_conj_tau hgold P hn hE hcard hno hx₂E hx₂1
   have hc : x₁ * x₂ = x₂ * x₁ :=
-    hinj (by rw [map_mul, map_mul]; exact comm_of_isElemAbelian hE hx₁E hx₂E)
+    hinj (by rw [map_mul, map_mul]; exact StandardType.a8nr_comm_of_mem hE hx₁E hx₂E)
   have hne : Subgroup.zpowers x₁ ≠ Subgroup.zpowers x₂ := fun h =>
     hx₂z (h ▸ Subgroup.mem_zpowers x₂)
   have hgen : ⁅Subgroup.centralizer ({x₁} : Set (C0 σ)), Subgroup.centralizer ({x₁} : Set (C0 σ))⁆ ⊔
@@ -64,8 +64,8 @@ theorem typeII_seitzHyperGamma_layer (hgold : CFSG.Goldschmidt.TopStatement) (P 
   exact seitzHyperGamma_eq_top_of_two_fixed_lines hE hcard hx₁E hx₂E hc₁ hc₂
     (L₁ := ⁅Subgroup.centralizer ({x₁} : Set (C0 σ)), Subgroup.centralizer ({x₁} : Set (C0 σ))⁆)
     (L₂ := ⁅Subgroup.centralizer ({x₂} : Set (C0 σ)), Subgroup.centralizer ({x₂} : Set (C0 σ))⁆)
-    (fun l hl => (fixed_conj_iff x₁ l).mpr (commutator_self_le _ hl))
-    (fun l hl => (fixed_conj_iff x₂ l).mpr (commutator_self_le _ hl))
+    (fun l hl => (conj_apply_eq_iff_mem_centralizer x₁ l).mpr (Subgroup.commutator_le_self _ hl))
+    (fun l hl => (conj_apply_eq_iff_mem_centralizer x₂ l).mpr (Subgroup.commutator_le_self _ hl))
     (hA E hE hcard hno x₁ hx₁E hx₁1) (hA E hE hcard hno x₂ hx₂E hx₂1) hgen
 
 end TypeII

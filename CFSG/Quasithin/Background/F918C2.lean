@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B5Part3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,21 +10,11 @@ namespace CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank
 open Matrix
 
-theorem eq_zero_or_one_of_card_two_F {F : Type} [Field F] (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  by_cases h0 : c = 0
-  · exact Or.inl h0
-  · right
-    obtain ⟨x, hx⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-    have h1 : c = x := hx.2 c h0
-    have h2 : (1 : F) = x := hx.2 1 one_ne_zero
-    rw [h1, h2]
-
 theorem exists_stated_of_mulEquiv {F : Type} [Field F] (hF : Nat.card F = 2)
     (g : Multiplicative (Fin 3 → F) ≃* Multiplicative (Fin 3 → F)) :
     ∃ G : ↥(StatedSL 3 F), ∀ a, g a = natAct (StatedSL 3 F) G a := by
   classical
-  have hc := eq_zero_or_one_of_card_two_F hF
+  have hc := eq_zero_or_eq_one_of_card hF
   let gl : (Fin 3 → F) →ₗ[F] (Fin 3 → F) :=
     { toFun := fun v => Multiplicative.toAdd (g (Multiplicative.ofAdd v))
       map_add' := fun v w => by simp

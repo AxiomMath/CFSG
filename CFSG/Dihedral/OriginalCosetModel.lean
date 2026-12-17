@@ -4,6 +4,7 @@ public import CFSG.Adapters.QiuzhenLegacy.Compat.G7.ASeven
 public import CFSG.Dihedral.GorensteinWalter.ASevenNormalizerCosetData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCentralizerThreeCycle
 public import CFSG.Dihedral.OriginalFourgroupsGeneral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -25,19 +26,13 @@ theorem aSeven_equiv_aligned (e : G ≃* alternatingGroup (Fin 7)) :
   obtain ⟨g, hg⟩ := aSeven_involutions_conjugate (e d.t) a7t hte a7t_involution
   exact ⟨e.trans (MulAut.conj g), hg⟩
 
-omit [Finite G] in
-theorem group_card_of_aSeven_model (e : G ≃* alternatingGroup (Fin 7)) :
-    Nat.card G = 2520 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
 theorem n_eq_three_of_aSeven_model (e : G ≃* alternatingGroup (Fin 7)) : d.n = 3 := by
   have h := d.S.card_eq_multiplicity
   change Nat.card (d.S : Subgroup G) = _ at h
-  rw [d.order_S, group_card_of_aSeven_model e] at h
+  rw [d.order_S, card_of_iso e] at h
   have hfactor : (2520 : ℕ).factorization 2 = 3 := by
     have hprod : 2520 = 2 ^ 3 * 315 := by decide
-    rw [hprod, Nat.factorization_mul (by decide) (by decide), Finsupp.add_apply,
+    rw [hprod, Nat.factorization_mul (by decide) (by decide), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide : ¬2 ∣ 315)]
   rw [hfactor] at h

@@ -106,7 +106,7 @@ theorem star_mono {X P P' : Subgroup G} (h : P ≤ P') : star X P ≤ star X P' 
 omit [Finite G] in
 theorem isSylowTwoOf_star {X A : Subgroup G} (hA : IsSylowTwoOf A X) :
     IsSylowTwoOf (star X A) ⊤ := by
-  have h := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hA
+  have h := A38c7.isSylowTwoOf_map_hom_range hA
     (QuotientGroup.mk' (CFSG.pCore 2 ↥X))
   rwa [QuotientGroup.range_mk'] at h
 

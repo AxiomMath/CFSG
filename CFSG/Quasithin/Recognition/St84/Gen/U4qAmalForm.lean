@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import CFSG.Quasithin.Background.G2SL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -98,25 +100,10 @@ section Commutator
 
 variable {G : Type*} [Group G]
 
-private lemma commutatorElement_mul_left_of_commute {a b z : G} (hb : Commute z b) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  calc ⁅a * z, b⁆ = a * (z * b * z⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by rw [hb.mul_inv_cancel]; group
-
 private lemma commutatorElement_mul_right_of_commute {a b z : G} (ha : Commute z a) :
     ⁅a, b * z⁆ = ⁅a, b⁆ := by
   calc ⁅a, b * z⁆ = a * b * (z * a⁻¹ * z⁻¹) * b⁻¹ := by group
     _ = ⁅a, b⁆ := by rw [ha.inv_right.mul_inv_cancel]; group
-
-private lemma commutatorElement_mul_left_eq {x y z : G} (h : Commute x ⁅y, z⁆) :
-    ⁅x * y, z⁆ = ⁅y, z⁆ * ⁅x, z⁆ := by
-  calc ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by group
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by rw [h.mul_inv_cancel]
-
-private lemma commutatorElement_mul_right_eq {x y z : G} (h : Commute y ⁅x, z⁆) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  calc ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by group
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by rw [h.mul_inv_cancel]
 
 private lemma mul_mul_mul_self_of_commute {a b : G} (ha : Commute ⁅b, a⁆ a)
     (hb : Commute ⁅b, a⁆ b) : a * b * (a * b) = a * a * (b * b) * ⁅b, a⁆ := by

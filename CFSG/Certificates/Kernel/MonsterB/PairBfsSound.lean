@@ -3,6 +3,9 @@ module
 public import Certificates.Data.CFSGNative.MonsterB.Orth8BFS
 public import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import Mathlib.Data.Finset.Card
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -39,17 +42,6 @@ theorem pairBFS_eq (tab : Array (Array Nat)) (root : Nat) :
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Id.run, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one]
   rfl
-
-theorem get_set {a : Array Nat} {i j v : Nat} (hi : i < a.size) :
-    (a.set! i v)[j]! = if i = j then v else a[j]! := by
-  rw [Array.set!_eq_setIfInBounds]
-  by_cases hj : j < a.size
-  · rw [getElem!_pos (a.setIfInBounds i v) j (by simpa using hj), Array.getElem_setIfInBounds hj,
-      getElem!_pos a j hj]
-  · rw [getElem!_neg (a.setIfInBounds i v) j (by simpa using hj), getElem!_neg a j hj]
-    split
-    · omega
-    · rfl
 
 theorem size_set {a : Array Nat} {i v : Nat} : (a.set! i v).size = a.size := by
   simp
@@ -95,7 +87,7 @@ theorem inv_init (hr : root < 65536) :
   have hd : ∀ x, ((Array.replicate 65536 100000).set! root 0)[x]! =
       if root = x then 0 else (if x < 65536 then 100000 else 0) := by
     intro x
-    rw [get_set (by simpa using hr)]
+    rw [get_set! (by simpa using hr)]
     split
     · rfl
     · by_cases hx : x < 65536
@@ -150,9 +142,9 @@ theorem inner_step {i kk : Nat} {s : SP} (hI : Inv tab root i kk s) (hi : i < s.
     have hdp := hdlt p hpQ
     have hpq : p ≠ q := fun e => hqn (e ▸ hpQ)
     have hdep : ∀ x, (s.2.1.set! q (s.2.1[p]! + 1))[x]! =
-        if q = x then s.2.1[p]! + 1 else s.2.1[x]! := fun x => get_set (by omega)
+        if q = x then s.2.1[p]! + 1 else s.2.1[x]! := fun x => get_set! (by omega)
     have hpar : ∀ x, (s.1.set! q (65536 * kk + p))[x]! =
-        if q = x then 65536 * kk + p else s.1[x]! := fun x => get_set (by omega)
+        if q = x then 65536 * kk + p else s.1[x]! := fun x => get_set! (by omega)
     refine ⟨(s.1.set! q (65536 * kk + p), s.2.1.set! q (s.2.1[p]! + 1), s.2.2.push q),
       by rw [innerP, hq, ite_eq_left hnew], ?_, by simp, fun j hj => push_lt hj⟩
     refine ⟨by simp [hps], by simp [hds], fun j hj => ?_, fun a ha b hb e => ?_, fun x hx => ?_,

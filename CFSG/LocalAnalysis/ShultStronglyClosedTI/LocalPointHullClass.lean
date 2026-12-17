@@ -15,36 +15,14 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem localPointHullClass_eq_conjugatesOf (z : G) :
-    involutionPointClass z = conjugatesOf z := by
-  ext x
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact isConj_iff.mpr ⟨g⁻¹, by simp [rightConjugateElem]⟩
-  · intro hx
-    obtain ⟨g, hg⟩ := isConj_iff.mp hx
-    exact ⟨g⁻¹, by simpa [rightConjugateElem] using hg⟩
-
 theorem localPointHull_eq_closure_conjugatesOf (z : G) :
     involutionPointHull z = Subgroup.closure (conjugatesOf z) := by
-  rw [involutionPointHull, localPointHullClass_eq_conjugatesOf]
+  rw [involutionPointHull, localInduction_pointClass_eq_conjugatesOf]
 
 theorem localPointHull_distinguished_mem (z : G) : z ∈ involutionPointHull z :=
   Subgroup.subset_closure (distinguished_mem_pointClass z)
 
 variable [Finite G]
-
-theorem localPointHull_pair_flip_nonempty {H : Subgroup G} {z : G}
-    (h : InvolutionPointLocalEmbedding H z) (beta : rightCosetSpace H)
-    (hbeta : beta ≠ rightCosetMk H 1) :
-    (rightPairFlipFiber H z beta).Nonempty := by
-  have hpositive : 0 < Nat.card (rightPairFlipFiber H z beta) := by
-    rw [(involution_point_uniform_pair_flips h beta hbeta).1]
-    let : Nonempty (conjugacyWithin H z) :=
-      ⟨⟨z, ⟨1, by simp⟩⟩⟩
-    exact Nat.card_pos
-  obtain ⟨t, ht⟩ := (Nat.card_pos_iff.mp hpositive).1
-  exact ⟨t, ht⟩
 
 theorem localPointHull_base_coset_reached {H : Subgroup G} {z : G}
     (h : InvolutionPointLocalEmbedding H z) (beta : rightCosetSpace H) :
@@ -189,8 +167,8 @@ theorem localPointHull_conjugatesOf_eq_internal_class {H : Subgroup G} {z : G}
     let zL : L := ⟨z, localPointHull_distinguished_mem z⟩
     conjugatesOf z = L.subtype '' conjugatesOf zL := by
   dsimp only
-  rw [← localPointHullClass_eq_conjugatesOf z,
-    ← localPointHullClass_eq_conjugatesOf]
+  rw [← localInduction_pointClass_eq_conjugatesOf z,
+    ← localInduction_pointClass_eq_conjugatesOf]
   exact localPointHull_pointClass_eq_internal_class h
 
 theorem localPointHull_eq_closure_internal_class {H : Subgroup G} {z : G}

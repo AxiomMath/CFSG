@@ -12,7 +12,6 @@ open CFSG Subgroup CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley
   CFSG.Assembly.LowTwoRank CFSG.LieType.CurtisTits CFSG.Timmesfeld
 open CFSG.LieType.Chevalley.E6SignedGraph
-open CFSG.ComponentClassification.CatLeafProof (rootChar_single')
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit rootChar)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.LieType.HighestRoot (rankOneGroup rankOneGroup_adjDatum)
@@ -67,7 +66,7 @@ theorem rootSubgroup_le_rootGenerated {K : Type} [Field K] {γ : E6Vec}
     exact absurd hc (by decide)
   · intro g hg
     have hg' : g ∈ rootSpan TwistTag.E6.tag K (orbitImage w a : Set E6Vec) := by
-      rw [he, Finset.coe_singleton, CFSG.LieType.Chevalley.rootSpan_singleton]
+      rw [he, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
       exact hg
     rw [rootSpan_orbitImage] at hg'
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hg'
@@ -124,7 +123,7 @@ theorem eq_one_of_rootDiagAut_fix_pair {K : Type} [Field K]
           group
       _ = _ := by
           rw [hd, rootDiagUnit_conj_pinnedX e (isRoot_single _ i),
-            rootDiagUnit_conj_pinnedX e (isRoot_single _ j), rootChar_single', rootChar_single',
+            rootDiagUnit_conj_pinnedX e (isRoot_single _ j), RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single,
             mul_one, mul_one, pinnedX_single, pinnedX_single]
   rw [hconj] at h1
   rcases orbit_pair_or_single a with ⟨-, -, hword⟩ | ⟨h', -, -⟩
@@ -185,7 +184,7 @@ theorem burgCoreFor_E6_signedGraph {K : Type} [Field K] [Finite K] (hK : ringCha
     refine rootChar_eq_one_of_fix_pinnedX hγr (hfixS _ (rootPair_le_rootGenerated hγ ?_))
     exact le_sup_left (a := rootSubgroup TwistTag.E6.tag K γ) (Subgroup.subset_closure ⟨1, rfl⟩)
   have he4 : e k4 = 1 := by
-    rw [← rootChar_single' e k4]
+    rw [← RankThree.PartOne.KE.CTTorus.rootChar_single e k4]
     exact hchar _ e6Alpha4_check
   have hθ := hchar _ e6Theta_check
   have hpair : ∀ j : Fin TwistTag.E6.tag.rank, j ≠ ⟨1, by decide⟩ → j ≠ k4 → e j = 1 := by

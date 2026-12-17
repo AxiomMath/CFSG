@@ -9,15 +9,10 @@ namespace CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
 
 open CFSG.ClassicalInvolution.PhanB3.S.Std
 
-theorem getElem!_map_range {n : Nat} (f : Nat → Nat) {i : Nat} (hi : i < n) :
-    ((Array.range n).map f)[i]! = f i := by
-  rw [getElem!_pos _ _ (by simpa using hi)]
-  simp
-
 theorem getElem!_map_range_lt {n : Nat} (f : Nat → Nat) (hf : ∀ i, f i < 49) (i : Nat) :
     ((Array.range n).map f)[i]! < 49 := by
   by_cases hi : i < n
-  · rw [getElem!_map_range f hi]
+  · rw [KS.PK.getElem!_map_range_of_lt f hi]
     exact hf i
   · rw [getElem!_neg _ _ (by simpa using hi)]
     simp
@@ -29,7 +24,7 @@ theorem gfConj_lt (a : Nat) : gfConj a < 49 := mk_lt _ _
 theorem fMul_eq {a b : Nat} (ha : a < 49) (hb : b < 49) : fMul a b = gfMul a b := by
   have h : a * 49 + b < 2401 := by omega
   unfold fMul tMul
-  rw [getElem!_map_range _ h]
+  rw [KS.PK.getElem!_map_range_of_lt _ h]
   have h1 : (a * 49 + b) / 49 = a := by omega
   have h2 : (a * 49 + b) % 49 = b := by omega
   rw [h1, h2]
@@ -37,22 +32,22 @@ theorem fMul_eq {a b : Nat} (ha : a < 49) (hb : b < 49) : fMul a b = gfMul a b :
 theorem fAdd_eq {a b : Nat} (ha : a < 49) (hb : b < 49) : fAdd a b = gfAdd a b := by
   have h : a * 49 + b < 2401 := by omega
   unfold fAdd tAdd
-  rw [getElem!_map_range _ h]
+  rw [KS.PK.getElem!_map_range_of_lt _ h]
   have h1 : (a * 49 + b) / 49 = a := by omega
   have h2 : (a * 49 + b) % 49 = b := by omega
   rw [h1, h2]
 
 theorem fNeg_eq {a : Nat} (ha : a < 49) : fNeg a = gfNeg a := by
   unfold fNeg tNeg
-  rw [getElem!_map_range _ ha]
+  rw [KS.PK.getElem!_map_range_of_lt _ ha]
 
 theorem fConj_eq {a : Nat} (ha : a < 49) : fConj a = gfConj a := by
   unfold fConj tConj
-  rw [getElem!_map_range _ ha]
+  rw [KS.PK.getElem!_map_range_of_lt _ ha]
 
 theorem fNorm_eq {a : Nat} (ha : a < 49) : fNorm a = gfMul a (gfConj a) := by
   unfold fNorm tNorm
-  rw [getElem!_map_range _ ha]
+  rw [KS.PK.getElem!_map_range_of_lt _ ha]
 
 theorem fMul_lt (a b : Nat) : fMul a b < 49 :=
   getElem!_map_range_lt _ (fun _ => gfMul_lt _ _) _

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvAutWrap
 public import CFSG.GH74.Uniqueness.Bender.Commuting
 public import CFSG.GH74.Uniqueness.Section4Bender
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,7 +54,7 @@ theorem invAutGen_conj_of_two_adjacent_commute [Finite L] (hs : IsSimpleGroup L)
     (hdih : ∀ x : L, IsPGroup 2 ↥(Subgroup.closure ({g, x * g * x⁻¹} : Set L)) →
       g * (x * g * x⁻¹) = (x * g * x⁻¹) * g) : InvAutGen L (MulAut.conj g) := by
   have := hs
-  have hZ := center_eq_bot_of_isSimpleGroup hs hnonab
+  have hZ := sd_center_eq_bot_of_simple hs hnonab
   rw [invAutGen_iff_invGen_range (f := MonoidHom.id L) Function.injective_id (a := g)
     (φ := MulAut.conj g) (fun x => by simp [MulAut.conj_apply]),
     MonoidHom.range_eq_top.mpr Function.surjective_id]

@@ -71,3 +71,17 @@ theorem ggUnitaryCommLifts_ggGamma_of_le {G : Type} [Group G] {Bs K L J : Subgro
 end CFSG.StandardType
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265.SG
+open CFSG.Open
+open CFSG.StandardType
+
+public theorem labelAll_torusLift_four {lab : GLALabel} {r : ℕ} (hr : 4 ≤ r)
+    (h : CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
+      CFSG.StandardType.GGTorusLift 3 r R) :
+    CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
+      CFSG.StandardType.GGTorusLift 3 4 R := fun Q hQ =>
+  largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, ggTorusLift_mono Nat.prime_three hq.2 hr⟩)
+    (h Q hQ)
+
+end CFSG.LocalAnalysis.GLTheoremA.S265.SG

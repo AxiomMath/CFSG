@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeU52Models
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.Census.Witness46
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,70 +47,11 @@ theorem lem1025_comm_le_of_split {G : Type} [Group G] {L H Y : Subgroup G} (hY :
   rw [key]
   exact Y.mul_mem (Y.mul_mem (Y.mul_mem hy hw) (Y.inv_mem hy)) (Y.inv_mem hw)
 
-theorem lem1025_mem_normalizer_comm {G : Type} [Group G] {H : Subgroup G} {b : G}
-    (hb : b ∈ normalizer (H : Set G)) : b ∈ normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  have key : ∀ b ∈ normalizer (H : Set G), ∀ z ∈ ⁅H, H⁆, b * z * b⁻¹ ∈ ⁅H, H⁆ := by
-    intro b hb z hz
-    have hle : H.map (MulAut.conj b).toMonoidHom ≤ H := by
-      rintro _ ⟨h, hh, rfl⟩
-      exact (mem_normalizer_iff.1 hb h).1 hh
-    have := commutator_mono hle hle
-    rw [← map_commutator] at this
-    exact this ⟨z, hz, rfl⟩
-  rw [mem_normalizer_iff]
-  intro z
-  refine ⟨key b hb z, fun h => ?_⟩
-  have := key b⁻¹ (inv_mem hb) _ h
-  simpa [mul_assoc] using this
-
-theorem lem1025_mem_normalizer_cent {G : Type} [Group G] {L : Subgroup G} {z b : G}
-    (hb : b ∈ normalizer (L : Set G)) (hbz : b * z = z * b) :
-    b ∈ normalizer ((L ⊓ centralizer ({z} : Set G) : Subgroup G) : Set G) := by
-  have hc : b⁻¹ * z = z * b⁻¹ := (Commute.inv_left hbz).eq
-  rw [mem_normalizer_iff]
-  intro h
-  rw [mem_inf, mem_inf, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff,
-    ← mem_normalizer_iff.1 hb h]
-  refine and_congr_right fun _ => ?_
-  have e1 : b * h * b⁻¹ * z = b * (h * z) * b⁻¹ := by
-    calc b * h * b⁻¹ * z = b * h * (b⁻¹ * z) := by group
-      _ = b * h * (z * b⁻¹) := by rw [hc]
-      _ = b * (h * z) * b⁻¹ := by group
-  have e2 : z * (b * h * b⁻¹) = b * (z * h) * b⁻¹ := by
-    calc z * (b * h * b⁻¹) = (z * b) * h * b⁻¹ := by group
-      _ = (b * z) * h * b⁻¹ := by rw [hbz]
-      _ = b * (z * h) * b⁻¹ := by group
-  rw [commute_iff_eq, commute_iff_eq, e1, e2]
-  constructor
-  · intro h1
-    rw [h1]
-  · intro h1
-    simpa using h1
-
-theorem lem1025_exists_mul_of_mem_sup {G : Type} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {b : G} (hb : b ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, b = h * k := by
-  have hle : H ≤ normalizer (K : Set G) := fun h hh => by
-    have hconj : ∀ k ∈ K, h * k * h⁻¹ = k := fun k hk => by
-      rw [mul_inv_eq_iff_eq_mul]; exact hc h hh k hk
-    rw [mem_normalizer_iff]
-    intro k
-    refine ⟨fun hk => by rw [hconj k hk]; exact hk, fun hk => ?_⟩
-    have := hc h⁻¹ (H.inv_mem hh) _ hk
-    have e : h⁻¹ * (h * k * h⁻¹) * h = k := by group
-    rw [← e, this]
-    simpa using hk
-  have hmul : ((H ⊔ K : Subgroup G) : Set G) = (H : Set G) * (K : Set G) :=
-    coe_mul_of_left_le_normalizer_right H K hle
-  have hb' : b ∈ (H : Set G) * (K : Set G) := by rw [← hmul]; exact hb
-  obtain ⟨h, hh, k, hk, hbk⟩ := Set.mem_mul.1 hb'
-  exact ⟨h, hh, k, hk, hbk.symm⟩
-
 theorem lem1025_card_sup {G : Type} [Group G] {H K : Subgroup G}
     (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) (hd : ∀ g ∈ H, g ∈ K → g = 1) :
     Nat.card (H ⊔ K : Subgroup G) = Nat.card H * Nat.card K := by
   let f : H × K → (H ⊔ K : Subgroup G) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨p.1 * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Bijective f := by
     refine ⟨fun p q hpq => ?_, fun s => ?_⟩
     · have h1 : (p.1 : G) * p.2 = q.1 * q.2 := congrArg Subtype.val hpq
@@ -121,7 +63,7 @@ theorem lem1025_card_sup {G : Type} [Group G] {H K : Subgroup G}
       have h4 : (p.1 : G) = q.1 := (inv_mul_eq_one.1 h3).symm
       have h5 : (p.2 : G) = q.2 := by rw [h4] at h1; exact mul_left_cancel h1
       exact Prod.ext (Subtype.ext h4) (Subtype.ext h5)
-    · obtain ⟨h, hh, k, hk, hs⟩ := lem1025_exists_mul_of_mem_sup hc s.2
+    · obtain ⟨h, hh, k, hk, hs⟩ := exists_mul_of_mem_sup_of_comm hc s.2
       exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), Subtype.ext hs.symm⟩
   rw [← Nat.card_prod]
   exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
@@ -157,7 +99,7 @@ private theorem lem1025_le_comm_U52 {G : Type} [Group G] {X : Subgroup G}
     (hX : LieModel X .PSU 5 2 1) : X ≤ ⁅X, X⁆ := by
   have hm := classicalModel_of_PSU (by omega) hX
   have hcard := lem1025_card_U52 hX
-  have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+  have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact le_comm_of_simple (exists_noncomm_of_simple Nat.prime_two (by rw [hcard]; norm_num)
     (by rw [hcard]; norm_num))
@@ -166,7 +108,7 @@ theorem lem1025_le_comm_U42 {G : Type} [Group G] {X : Subgroup G} (hX : LieModel
     X ≤ ⁅X, X⁆ := by
   have hm := classicalModel_of_PSU (by omega) hX
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hm
-  have : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm
+  have : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   exact le_comm_of_simple (exists_noncomm_of_simple Nat.prime_two (by rw [hcard]; norm_num)
     (by rw [hcard]; norm_num))

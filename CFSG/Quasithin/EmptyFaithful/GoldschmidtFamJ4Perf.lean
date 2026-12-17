@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4Red
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -113,10 +117,6 @@ theorem solvable_of_ne_top_card168 {S : Type*} [Group S] [Finite S] [IsSimpleGro
   push Not at hlt
   interval_cases i <;> simp [Nat.factorial] at hi
 
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem isPerfect_perm_five {R : Subgroup (Equiv.Perm (Fin 5))} (hR : Group.IsPerfect R) :
     R = ⊥ ∨ R = alternatingGroup (Fin 5) := by
   have hle : R ≤ alternatingGroup (Fin 5) := by
@@ -128,11 +128,11 @@ theorem isPerfect_perm_five {R : Subgroup (Equiv.Perm (Fin 5))} (hR : Group.IsPe
     rw [h2] at h1
     have h3 : (⟨x, hx⟩ : R) ∈ f.ker := h1 trivial
     exact h3
-  have := alt5_simple
+  have := isSimpleGroup_alt5
   have hperf : Group.IsPerfect (R.subgroupOf (alternatingGroup (Fin 5))) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hle).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hle).symm.surjective
-  rcases eq_bot_or_top_of_isPerfect (fun H hH => solvable_of_ne_top_card60 card_alt5 hH) hperf with
+  rcases eq_bot_or_top_of_isPerfect (fun H hH => solvable_of_ne_top_card60 card_alternatingGroup_fin_five hH) hperf with
     h | h
   · left
     rw [eq_bot_iff]
@@ -152,7 +152,7 @@ theorem isPerfect_perm_five {R : Subgroup (Equiv.Perm (Fin 5))} (hR : Group.IsPe
 
 theorem nonabelian_of_card168 {Q : Type} [Group Q] [IsSimpleGroup Q] (hQ : Nat.card Q = 168) :
     ∃ a b : Q, a * b ≠ b * a :=
-  nonabelian_of_card_not_prime (S := Q) (by rw [hQ]; norm_num)
+  exists_noncomm_of_simple_not_prime (S := Q) (by rw [hQ]; norm_num)
 
 theorem modO2_of_two_actions {B : Type} [Group B] [Finite B] (hperf : Group.IsPerfect B)
     (hnsolv : ¬ Group.IsSolvable B)
@@ -200,7 +200,7 @@ theorem modO2_of_two_actions {B : Type} [Group B] [Finite B] (hperf : Group.IsPe
       rw [hρ, Subgroup.mem_bot] at this
       exact this
     rw [hρ1, top_inf_eq] at hK
-    exact nonempty_modO2_equiv α (MonoidHom.range_eq_top.1 hα) hK
+    exact RankThree.PartTwo.Sec15.Proof15Res7.nonempty_quot_pCore_two_equiv α (MonoidHom.range_eq_top.1 hα) hK
       (pCore_eq_bot_of_simple hQna)
   ·
     left
@@ -225,9 +225,9 @@ theorem modO2_of_two_actions {B : Type} [Group B] [Finite B] (hperf : Group.IsPe
       constructor
       · intro h; exact congrArg Subtype.val h
       · intro h; exact Subtype.ext h
-    have := alt5_simple
-    exact nonempty_modO2_equiv ρ' hρ's (by rw [hker]; exact hK)
-      (pCore_eq_bot_of_simple alt5_nonabelian)
+    have := isSimpleGroup_alt5
+    exact RankThree.PartTwo.Sec15.Proof15Res7.nonempty_quot_pCore_two_equiv ρ' hρ's (by rw [hker]; exact hK)
+      (pCore_eq_bot_of_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian)
   ·
     exfalso
     have hαs : Function.Surjective α := MonoidHom.range_eq_top.1 hα
@@ -252,7 +252,7 @@ theorem modO2_of_two_actions {B : Type} [Group B] [Finite B] (hperf : Group.IsPe
         rw [this]
         exact Subgroup.one_mem _
       rw [hρ] at this
-      have h60 := card_alt5
+      have h60 := card_alternatingGroup_fin_five
       have h1 : Nat.card (alternatingGroup (Fin 5)) = 1 := by
         rw [this]
         simp
@@ -289,7 +289,7 @@ theorem modO2_of_two_actions {B : Type} [Group B] [Finite B] (hperf : Group.IsPe
       have e1 : α.ker.index = 168 := by
         rw [Subgroup.index_ker, hα, Subgroup.card_top, hQ]
       have e2 : ρ.ker.index = 60 := by
-        rw [Subgroup.index_ker, hρ, card_alt5]
+        rw [Subgroup.index_ker, hρ, card_alternatingGroup_fin_five]
       rw [e1, e2] at hdvd
       omega
     ·

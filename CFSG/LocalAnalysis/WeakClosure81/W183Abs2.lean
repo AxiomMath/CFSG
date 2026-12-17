@@ -287,3 +287,23 @@ end Assumption131
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.SignalizerFunctorTheorem.Quadratic
+open CFSG.Open
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
+
+public theorem w183_master2_card_eq_four_of_mRank_eq_two {D : Subgroup (LGL 2 V)}
+    (hel : IsElemAbelian 2 D) (h : mRank D = 2) : Nat.card D = 4 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hel.isPGroup)
+  have hlog : Nat.log 2 (2 ^ n) = 2 := by rw [← hn]; simpa only [mRank] using h
+  have hn2 : n = 2 := by
+    have := hlog
+    rw [Nat.log_pow (by norm_num : 1 < 2)] at this
+    exact this
+  rw [hn, hn2]
+  norm_num
+
+end CFSG.LocalAnalysis.WeakClosure81

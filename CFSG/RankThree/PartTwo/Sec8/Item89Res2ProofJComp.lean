@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec8.Standing
 import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
 public import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -143,9 +144,9 @@ theorem kF89JCompNe_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hGW : Sec6.GWLBalan
   set C := barCentralizer (Subgroup.zpowers a) X with hC
   set J := sec8J X a with hJdef
   have hJeq : J = inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({a} : Set G)) := rfl
-  have hJX : J ≤ X := (Item87Proof.residual_le _).trans inf_le_left
+  have hJX : J ≤ X := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJa : J ≤ Subgroup.centralizer ({a} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hJperf : Group.IsPerfect J := Item87Proof.isPerfect_residual _
   have himg : imageModTheta X J = inSubgroup perfectResidual C :=
     KFacts.imageModTheta_perfectResidual_centralizer_eq haN ⟨1, by rwa [pow_one]⟩
@@ -190,7 +191,7 @@ theorem kF89JCompNe_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hGW : Sec6.GWLBalan
     le_inf inf_le_right (inf_le_left.trans hYH)
   have hJYbmem := PartOne.subgroupOf_mem_thetaComponents_of_le Nat.prime_three hJYb hYbCab
     (mem_thetaComponentsIn_iff.mp hJmem).2
-  have hS4 : SectionFourHyp ↥H := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG ha1)
+  have hS4 : SectionFourHyp ↥H := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG ha1)
   have hB3 := Sec6.bThreeProperty_of_three_dvd hGW hS4 (X := Y) ⟨Y₀, hY₀, rfl⟩ hb hb3 hJYb
     hJperf hJYbmem.2.1 hJq hJ3
   have hθY : inSubgroup (aschbacherSolvableCore 3) Y ≤ inSubgroup (aschbacherSolvableCore 3) H := by
@@ -264,10 +265,10 @@ theorem kF89JCompNe_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hGW : Sec6.GWLBalan
     exact (mul_inv_eq_iff_eq_mul.mp h1).symm
   have hcop : Nat.Coprime (Nat.card g.ker) 6 := by
     have hAb : A ≤ Subgroup.centralizer ({b} : Set G) :=
-      Item87Proof.le_centralizer_of_isElemAbelian hAel hbA
+      LocalAnalysis.RankThreeTheoremC.rk2_le_centralizer_of_mem hAel hbA
     have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
       Sec6.le_normalizer_of_mem_thetaComponentsIn_of_item4_5 h45
-        (hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hb1)) hAb hAel
+        (hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hb1)) hAb hAel
         ⟨4, by norm_num, by rw [h.card_eq]; norm_num⟩ X h.pairRel.2.2.1
     have hAθ := PartOne.le_normalizer_theta_of_le_normalizer Nat.prime_three hAX
     have hθ3 : ¬ 3 ∣ Nat.card (aschbacherSolvableCore 3 X) :=
@@ -295,7 +296,7 @@ theorem kF89JCompNe_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hGW : Sec6.GWLBalan
   set b' : H := ⟨b, hb⟩ with hb'
   set M₀ := Subgroup.centralizer ({b'} : Set H) with hM₀
   have hM₀map : M₀.map H.subtype = Subgroup.centralizer {b} ⊓ Subgroup.centralizer {a} := by
-    rw [hM₀, GroupTheory.SteinbergBY.map_subtype_centralizer_singleton H b', inf_comm]
+    rw [hM₀, map_subtype_centralizer H b', inf_comm]
   have hJ'mem : J.subgroupOf H ∈ thetaComponentsIn M₀ :=
     Item87Proof.subgroupOf_mem_thetaComponentsIn hM₀map hJmem
   have hK'mem := Sec4.Item419ThetaProof.map_mem_thetaComponentsIn_quotient N hNs hN3 hJ'mem
@@ -311,9 +312,9 @@ theorem kF89JCompNe_of (h45 : Sec4.Item4_5) (h84 : Pair84A) (hGW : Sec6.GWLBalan
     have h' :=
       RankThreeEvenClassification.Helpers.centralizer_map_eq_of_pGroup_prime_complement_kernel
         3 Nat.prime_three π (QuotientGroup.mk'_surjective _) hkerπ _ hpg
-    rwa [← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers,
+    rwa [← centralizer_singleton_eq_centralizer_zpowers,
       MonoidHom.map_zpowers,
-      ← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at h'
+      ← centralizer_singleton_eq_centralizer_zpowers] at h'
   rw [hCmap] at hK'mem
   obtain ⟨hK'C, hK'C'⟩ := mem_thetaComponentsIn_iff.mp hK'mem
   have hK'Y : K' ≤ Y₀.map π := by

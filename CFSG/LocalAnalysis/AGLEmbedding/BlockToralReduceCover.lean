@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReducePSL
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFourCover
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +40,7 @@ theorem center_eq_bot_of_not_dvd [Finite K] (hX : commutator X = ⊤) (h : ¬ 3 
     intro a _ b _
     rw [show a = σ (π a) * ((σ (π a))⁻¹ * a) by group,
       show b = σ (π b) * ((σ (π b))⁻¹ * b) by group,
-      ParabPrime.commutatorElement_mul_central (hz a) (hz b)]
+      commutatorElement_mul_center (hz a) (hz b)]
     exact ⟨⁅π a, π b⁆, by rw [map_commutatorElement]⟩
   rw [eq_bot_iff]
   intro z hz'
@@ -74,7 +76,7 @@ theorem false_of_card_eq_of_three_dvd
   by_cases hK3 : 3 ∣ Nat.card K - 1
   · obtain ⟨ψ⟩ := nonempty_mulEquiv_specialLinear hX hK3 φ hodd hz
     have hle := card_le_sq_of_commute (K := K) (P := E.map ψ.symm.toMonoidHom) Nat.prime_three
-      (by norm_num) three_ne_zero_of_charTwo
+      (by norm_num) three_ne_zero_char_two
       (by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         change ψ.symm a * ψ.symm b = ψ.symm b * ψ.symm a

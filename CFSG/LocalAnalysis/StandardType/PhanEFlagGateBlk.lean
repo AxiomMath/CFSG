@@ -11,23 +11,6 @@ open Module CFSG.Monster.B.Geometry CFSG.LieType.Chevalley.CosetBuilding
 
 variable {K : Type} [Field K] {n m : ℕ} {d : List ℕ}
 
-theorem q2cFG_mono (hd : IsCut n d) {i j : ℕ} (hij : i ≤ j) (hj : j < d.length) :
-    d.getD i 0 ≤ d.getD j 0 := by
-  induction j with
-  | zero =>
-      have h : i = 0 := Nat.eq_zero_of_le_zero hij
-      subst h
-      rfl
-  | succ j ih =>
-      rcases Nat.eq_or_lt_of_le hij with heq | hlt
-      · subst heq; rfl
-      · exact le_trans (ih (by omega) (by omega)) (le_of_lt (hd.strict j (by omega)))
-
-theorem q2cFG_le_n (hd : IsCut n d) {i : ℕ} (hi : i < d.length) :
-    d.getD i 0 ≤ n := by
-  have h := q2cFG_mono hd (show i ≤ d.length - 1 by omega) (by omega)
-  rwa [hd.last] at h
-
 theorem q2cFG_hmono (hd : IsCut n d) :
     ∀ i, i + 1 < d.length → d.getD i 0 ≤ d.getD (i + 1) 0 :=
   fun i hi => le_of_lt (hd.strict i hi)
@@ -84,10 +67,10 @@ private theorem q2cFG_block_unique (hd : IsCut n d) {p b b' : ℕ}
     (hb' : b' + 1 < d.length) (hb'₁ : d.getD b' 0 ≤ p) (hb'₂ : p < d.getD (b' + 1) 0) :
     b = b' := by
   rcases lt_trichotomy b b' with h | h | h
-  · have hmono := q2cFG_mono hd (show b + 1 ≤ b' by omega) (by omega)
+  · have hmono := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_getD_le hd (show b + 1 ≤ b' by omega) (by omega)
     omega
   · exact h
-  · have hmono := q2cFG_mono hd (show b' + 1 ≤ b by omega) (by omega)
+  · have hmono := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_getD_le hd (show b' + 1 ≤ b by omega) (by omega)
     omega
 
 noncomputable def q2cFG_blkFin (hd : IsCut n d) (k : Fin n) : ℕ :=
@@ -111,7 +94,7 @@ theorem q2cFG_blkFin_window (hd : IsCut n d) (k : Fin n) :
   have h₁ := q2cFG_blkFin_le hd k
   have h₂ := q2cFG_blkFin_lt' hd k
   have hb := q2cFG_blkFin_lt hd k
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   have hk := k.isLt
   have hrev : (Fin.revPerm k).val = n - (k.val + 1) := rfl
   rw [hrev] at h₁ h₂
@@ -121,7 +104,7 @@ theorem q2cFG_blkFin_unique (hd : IsCut n d) (k : Fin n) {b : ℕ}
     (hb : b + 1 < d.length) (hk₁ : n - d.getD (b + 1) 0 ≤ k.val)
     (hk₂ : k.val < n - d.getD b 0) :
     q2cFG_blkFin hd k = b := by
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   have hk := k.isLt
   have hrev : (Fin.revPerm k).val = n - (k.val + 1) := rfl
   have hb₁ : d.getD b 0 ≤ (Fin.revPerm k).val := by rw [hrev]; omega
@@ -135,7 +118,7 @@ theorem q2cFG_blkFin_unique (hd : IsCut n d) (k : Fin n) {b : ℕ}
 theorem q2cFG_r_pos (hd : IsCut n d) (k : Fin n) : 1 ≤ q2cFG_r hd k := by
   have h := (q2cFG_blkFin_window hd k).1
   have hb := q2cFG_blkFin_lt hd k
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   unfold q2cFG_r
   omega
 
@@ -143,7 +126,7 @@ theorem q2cFG_r_spec (hd : IsCut n d) (k : Fin n) :
     n - d.getD (q2cFG_blkFin hd k + 1) 0 + q2cFG_r hd k = k.val + 1 := by
   have h := (q2cFG_blkFin_window hd k).1
   have hb := q2cFG_blkFin_lt hd k
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   unfold q2cFG_r
   omega
 
@@ -153,7 +136,7 @@ private noncomputable def q2cFG_rho (hd : IsCut n d) (p : Fin n) : Fin n :=
     have hb := q2cFG_blk_lt hd p.val p.isLt
     have h₁ := q2cFG_blk_le hd p.val p.isLt
     have h₂ := q2cFG_blk_lt_level hd p.val p.isLt
-    have h₃ := q2cFG_le_n hd hb
+    have h₃ := q2cFPt_le_last hd hb
     have hmono := q2cFG_hmono hd (q2cFG_blk hd p.val p.isLt) hb
     have hp := p.isLt
     omega⟩
@@ -201,7 +184,7 @@ theorem q2cFG_tau_val (hd : IsCut n d) (k : Fin n) :
   unfold q2cFG_r
   have hwin := (q2cFG_blkFin_window hd k).1
   have hb := q2cFG_blkFin_lt hd k
-  have hle := q2cFG_le_n hd hb
+  have hle := q2cFPt_le_last hd hb
   have hk := k.isLt
   omega
 

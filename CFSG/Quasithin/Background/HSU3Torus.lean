@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HSU3NPrime
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -155,11 +156,6 @@ theorem mem_borGL_of_normalizes (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     · exact absurd h h00
     · exact h
   exact Tri.mem_borGL_three.mpr ⟨h10, h20, h21⟩
-
-omit [Finite K] [CharP K 2] in
-theorem det_of_mem_statedSU {q : ℕ} {l : GL (Fin 3) K} (hl : l ∈ StatedSU 3 q K) :
-    (l : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hl
 
 theorem exists_torJ_mul (hK : Nat.card K = (2 ^ n) ^ 2) {δ : GL (Fin 3) K}
     (hδB : δ ∈ Tri.borGL 3 K) (hδ : wittGL * δ * wittGL⁻¹ ∈ StatedSU 3 (2 ^ n) K) :
@@ -389,7 +385,7 @@ theorem le_nPrime (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
   have hinj : Function.Injective (ν.comp (torI (n := n) hK)) := hνinj.comp (torI_injective hK)
   have hBc : Nat.card B = 2 ^ (2 * n) - 1 := by
     rw [hB, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_units,
-      card_eq_two_pow hK]
+      card_eq_two_pow_of_card hK]
   have hBodd : Odd (Nat.card B) := by
     rw [hBc]
     exact Nat.Even.sub_odd (Nat.one_le_two_pow) (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
@@ -410,7 +406,7 @@ theorem H2_SU3_nPrime {V : Type*} [CommGroup V] [Finite V] {L M : Subgroup (MulA
     (hMN : M ≤ Subgroup.normalizer (L : Set (MulAut V))) : E3.nPrime M = 2 * n := by
   obtain ⟨K, _, _, hK, hreal⟩ := hL
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    Nat.prime_two (by omega : 1 ≤ 2 * n) (SU3.card_eq_two_pow hK)
+    Nat.prime_two (by omega : 1 ≤ 2 * n) (card_eq_two_pow_of_card hK)
   obtain ⟨e, h1, h2⟩ := exists_transport_natural hreal hLM hMN
   rw [← nPrime_map_congrHom e M]
   exact nPrime_eq hn hK h1 h2

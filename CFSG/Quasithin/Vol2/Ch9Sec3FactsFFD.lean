@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3FactsFF
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFDB51
 public import CFSG.Quasithin.Vol2.Ch9Sec3FFDMod
 public import CFSG.Walter.Bender1970.S3.CoreExchangeTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,10 +29,10 @@ theorem a7FFNoA5Fact_of (h51 : AsB51) (h56 : AsB56) : A7FFNoA5Fact := by
     hJ (FFD.commutator_le_centralizer h hJT)
   have h60 := FFD.card_autOn_dvd hKN hperf hA5 hKV
   set U := ⁅V, KY⁆ with hU
-  have hUV : U ≤ V := A7ZK.commutator_le_left_of_le_normalizer hKYN
+  have hUV : U ≤ V := commutator_le_left_of_le_normalizer hKYN
   have hKYU : KY ≤ Subgroup.normalizer (U : Set G) :=
-    A7ZK.le_normalizer_commutator hKYN Subgroup.le_normalizer
-  have hUKU : ⁅U, K⁆ ≤ U := A7ZK.commutator_le_left_of_le_normalizer (hKKY.trans hKYU)
+    A5.le_normalizer_commutator hKYN Subgroup.le_normalizer
+  have hUKU : ⁅U, K⁆ ≤ U := commutator_le_left_of_le_normalizer (hKKY.trans hKYU)
   have hUK : ⁅U, K⁆ ≠ ⊥ := by
     intro h
     apply hKV
@@ -38,9 +40,9 @@ theorem a7FFNoA5Fact_of (h51 : AsB51) (h56 : AsB56) : A7FFNoA5Fact := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h
     exact Subgroup.le_centralizer_iff.mp h
   have hTU : T ≤ Subgroup.normalizer (U : Set G) :=
-    A7ZK.le_normalizer_commutator (hT.1.trans hYV) (hT.1.trans hYKY)
+    A5.le_normalizer_commutator (hT.1.trans hYV) (hT.1.trans hYKY)
   have hTUK : T ≤ Subgroup.normalizer ((⁅U, K⁆ : Subgroup G) : Set G) :=
-    A7ZK.le_normalizer_commutator hTU hTK
+    A5.le_normalizer_commutator hTU hTK
   have hUK2 : IsPGroup 2 ↥⁅U, K⁆ := by
     intro x
     refine ⟨1, Subtype.ext ?_⟩

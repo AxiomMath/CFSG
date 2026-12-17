@@ -45,13 +45,6 @@ private theorem d2_le_normalizer_s (hfr : Str83G4Frame L1 L2 S a)
     (le_sup_right : borelOf L2 S ≤ borelOf L1 S ⊔ borelOf L2 S).trans le_sup_left
   exact fun δ hδ => hB (hle (d.hD2hall.1 hδ))
 
-omit [Finite G] in
-private theorem s_le_normalizer_q2 :
-    S ≤ Subgroup.normalizer (Q2 L1 L2 S : Set G) :=
-  (le_sup_right : S ≤ bigB L1 L2 S).trans
-    ((le_sup_right : bigB L1 L2 S ≤ P2 L1 L2 S).trans
-      (le_normalizer_pCoreOf 2 (P2 L1 L2 S)))
-
 private theorem q2_orbitMap_injective
     (hfr : Str83G4Frame L1 L2 S a) (d : Str83G4Data L1 L2 S) {J : Subgroup G} {x : G}
     (hxJ : x ∈ J) (hxQ : x ∉ Q2 L1 L2 S) (hJS : J ≤ S)
@@ -74,7 +67,7 @@ private theorem q2_orbitMap_injective
       y * q * y⁻¹ ∈ Q2 L1 L2 S :=
     Subgroup.le_normalizer_iff.mp (d2_le_normalizer_q2 hfr d)
   have hSconj : ∀ y ∈ S, ∀ q ∈ Q2 L1 L2 S, y * q * y⁻¹ ∈ Q2 L1 L2 S :=
-    Subgroup.le_normalizer_iff.mp s_le_normalizer_q2
+    Subgroup.le_normalizer_iff.mp le_normalizer_q2_of_sylow
   let E : G := ↑(δ⁻¹ * δ')
   have h1 : x⁻¹ * E * x * E⁻¹ ∈ Q2 L1 L2 S := by
     have h := hD2conj δ⁻¹ (d.D2.inv_mem δ.2) _
@@ -108,9 +101,9 @@ private theorem q2_card_le_of_cartan
     Nat.card d.D2 ≤ Nat.card (↥J ⧸ (Q2 L1 L2 S).subgroupOf J) - 1 := by
   classical
   have hlt : Q2 L1 L2 S < J := lt_of_le_of_ne hQJ (Ne.symm hJQ)
-  obtain ⟨x, hxJ, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxJ, hxQ⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hQn : ((Q2 L1 L2 S).subgroupOf J).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (hJS.trans s_le_normalizer_q2)
+    Subgroup.normal_subgroupOf_of_le_normalizer (hJS.trans le_normalizer_q2_of_sylow)
   have hmemJ : ∀ δ ∈ d.D2, δ * x * δ⁻¹ ∈ J := fun δ hδ =>
     (Subgroup.mem_normalizer_iff.mp (hDJ hδ) x).mp hxJ
   have hmemQ : ∀ δ ∈ d.D2, δ * x * δ⁻¹ ∉ Q2 L1 L2 S := by
@@ -203,7 +196,7 @@ private theorem isYSimple_q2_of_cartan
     (hfr : Str83G4Frame L1 L2 S a) (d : Str83G4Data L1 L2 S)
     (hcard : Nat.card d.D2 = 2 ^ (2 * a + 1) - 1) :
     IsYSimple d.D2 (Q2 L1 L2 S) S := by
-  refine ⟨q2_lt_s hfr, s_le_normalizer_q2, d2_le_normalizer_q2 hfr d,
+  refine ⟨q2_lt_s hfr, le_normalizer_q2_of_sylow, d2_le_normalizer_q2 hfr d,
     d2_le_normalizer_s hfr d, ?_⟩
   intro J hQJ hJS _ hDJ
   exact q2_maximal_of_cartan hfr d hcard hQJ hJS hDJ
@@ -269,7 +262,7 @@ private theorem isUnit_label_of_chiEmb
     rw [← hg]
     exact Subgroup.mem_zpowers g
   have hS1 : g ∈ Subgroup.normalizer (S : Set G) := d2_le_normalizer_s hfr d hgD2
-  obtain ⟨s, hsS, hsQ⟩ := _root_.IsConcreteLE.exists_of_lt (q2_lt_s hfr)
+  obtain ⟨s, hsS, hsQ⟩ := _root_.exists_mem_notMem_of_lt (q2_lt_s hfr)
   have hβe : ∀ t ∈ S, β (g ^ e * t * (g ^ e)⁻¹) = β t := by
     intro t ht
     have h := (hβ.conj₁_pow hS1 e t ht).2

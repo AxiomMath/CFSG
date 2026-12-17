@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -14,7 +18,7 @@ variable {G : Type} [Group G] {ε : Eps} {t : G} {L H₀ U Q P : Subgroup G} {a 
 include hS hρ
 
 omit hρ in
-theorem x₀_commute_t : x₀ * t = t * x₀ := hS.commute_of_mem_K (mem_sup_right (mem_zpowers x₀))
+theorem x₀_commute_t : x₀ * t = t * x₀ := hS.commute_of_mem_K (Subgroup.mem_sup_right (mem_zpowers x₀))
 
 theorem rho_sq : ρ * ρ = 1 := by
   rcases hρ with rfl | rfl
@@ -53,19 +57,19 @@ theorem zpow_rho (n : ℤ) : ρ ^ n = 1 ∨ ρ ^ n = ρ := by
 theorem mem_Urho_iff {x : G} : x ∈ U ⊔ zpowers ρ ↔ ∃ y ∈ U, x = y ∨ x = y * ρ := by
   constructor
   · intro hx
-    obtain ⟨y, hy, n, rfl⟩ := (Stage0.mem_sup_zpowers_iff (Stage0.mem_normalizer_of_mul_self
+    obtain ⟨y, hy, n, rfl⟩ := (Stage0.mem_sup_zpowers_iff (normalizer_of_stable
       (hS.rho_sq hρ) (hS.rho_normalizes_U hρ))).1 hx
     rcases hS.zpow_rho hρ n with h | h <;> rw [h]
     · exact ⟨y, hy, Or.inl (mul_one y)⟩
     · exact ⟨y, hy, Or.inr rfl⟩
   · rintro ⟨y, hy, rfl | rfl⟩
-    · exact mem_sup_left hy
-    · exact mul_mem (mem_sup_left hy) (mem_sup_right (mem_zpowers ρ))
+    · exact Subgroup.mem_sup_left hy
+    · exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right (mem_zpowers ρ))
 
 theorem rho_mem_TH : ρ ∈ U ⊔ zpowers x₀ ⊔ zpowers t := by
   rcases hρ with rfl | rfl
-  · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-  · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (mem_sup_right (mem_zpowers _)))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
+  · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem Urho_le_TH : U ⊔ zpowers ρ ≤ U ⊔ zpowers x₀ ⊔ zpowers t :=
   sup_le (le_sup_left.trans le_sup_left) (zpowers_le.2 (hS.rho_mem_TH hρ))
@@ -76,7 +80,7 @@ theorem t_not_mem_Urho : t ∉ U ⊔ zpowers ρ := by
   · exact hS.shape.not_mem (h ▸ hS.rad.U_le_L hy)
   · rcases hρ with rfl | rfl
     · exact hS.t_not_mem_H₀ (h ▸ mul_mem (hS.L_le_H₀ (hS.rad.U_le_L hy))
-        (hS.K_le_H₀ (mem_sup_right (mem_zpowers _))))
+        (hS.K_le_H₀ (Subgroup.mem_sup_right (mem_zpowers _))))
     · have hyt := hS.shape.commute_of_mem (hS.rad.U_le_L hy)
       have : y * x₀ = 1 := by
         have e : t * (y * x₀) = t := by
@@ -104,32 +108,32 @@ theorem Urho_le_normalizerX [Finite G] : U ⊔ zpowers ρ ≤ normalizer (A : Se
 theorem t_not_mem_MX [Finite G] : t ∉ A ⊔ (U ⊔ zpowers ρ) := by
   intro ht
   obtain ⟨c, hc, y, hy, hcy⟩ :=
-    exists_mul_of_mem_sup_normalizer (hC.Urho_le_normalizerX hS hρ) ht
+    exists_mul_of_sup (hC.Urho_le_normalizerX hS hρ) ht
   have hyt := hS.commute_of_mem_TH (hS.Urho_le_TH hρ hy)
   have hct : c * t = t * c := by
     have hc' : c = t * y⁻¹ := by rw [hcy]; group
     rw [hc', mul_assoc, (Commute.inv_left hyt), ← mul_assoc]
   have hcQ := (hC.commute_iffX hS hc).1 hct
-  exact hS.t_not_mem_Urho hρ (hcy ▸ mul_mem (mem_sup_left (hS.rad.Q_le_U hcQ)) hy)
+  exact hS.t_not_mem_Urho hρ (hcy ▸ mul_mem (Subgroup.mem_sup_left (hS.rad.Q_le_U hcQ)) hy)
 
 theorem relIndex_MX [Finite G] :
     (A ⊔ (U ⊔ zpowers ρ)).relIndex (A ⊔ (U ⊔ zpowers x₀ ⊔ zpowers t)) = 2 := by
   have htn := hC.t_not_mem_MX hS hρ
-  have hρM : ρ ∈ A ⊔ (U ⊔ zpowers ρ) := mem_sup_right (mem_sup_right (mem_zpowers ρ))
+  have hρM : ρ ∈ A ⊔ (U ⊔ zpowers ρ) := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers ρ))
   have hx₀t : x₀ * t = t * x₀ := hS.x₀_commute_t
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_sup_right (mem_zpowers t)), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers t)), fun b hb => ?_⟩
   set M : Subgroup G := A ⊔ (U ⊔ zpowers ρ)
   have htM : t ∈ normalizer (M : Set G) := by
-    refine mem_normalizer_sup hC.t_mem_normalizer (mem_normalizer_of_conj_mem fun y hy => ?_)
+    refine mem_normalizer_sup' hC.t_mem_normalizer (mem_normalizer_of_forall fun y hy => ?_)
     rw [← hS.commute_of_mem_TH (hS.Urho_le_TH hρ hy), mul_inv_cancel_right]
     exact hy
   have hx₀M : x₀ ∈ M ⊔ zpowers t := by
     rcases hρ with rfl | rfl
-    · exact mem_sup_left hρM
+    · exact Subgroup.mem_sup_left hρM
     · have : x₀ = t * (t * x₀) := by rw [← mul_assoc, hS.shape.mul_self, one_mul]
       rw [this]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hρM)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hρM)
   have hle : A ⊔ (U ⊔ zpowers x₀ ⊔ zpowers t) ≤ M ⊔ zpowers t :=
     sup_le (le_sup_left.trans le_sup_left) (sup_le (sup_le
       ((le_sup_left.trans le_sup_right).trans le_sup_left) (zpowers_le.2 hx₀M)) le_sup_right)
@@ -154,7 +158,7 @@ theorem exists_conj_decompX [Finite G] (hG : IsSimpleGroup G)
     (hC.relIndex_MX hS hρ) ht2 (fun K hK => mem_of_index_two hG hnab hK t)
   refine ⟨g, hodd, ?_⟩
   obtain ⟨b, hb, h, hh, hbh⟩ :=
-    exists_mul_of_mem_sup_normalizer (hC.Urho_le_normalizerX hS hρ) hgM
+    exists_mul_of_sup (hC.Urho_le_normalizerX hS hρ) hgM
   have hu2 : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
     rw [show g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ by group, hS.shape.mul_self]
     group

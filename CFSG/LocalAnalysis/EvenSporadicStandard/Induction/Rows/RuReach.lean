@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuConfig
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuInputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuInputsHered
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuStage2
-public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFive
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
 public import CFSG.LocalAnalysis.EvenSporadicStandard.StdKGroup
@@ -34,7 +33,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -47,7 +45,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -56,7 +53,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -67,10 +63,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Th.Max3.Relations
-public import CFSG.Walter.J1
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 
@@ -89,22 +82,17 @@ abbrev RuKnown : GroupClass := fun X _ =>
 
 section Types
 
-theorem suzukiModel_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {p f : ℕ}
-    (h : SuzukiModel X p f) : SuzukiModel Y p f := by
-  obtain ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK, hKf, hf, hcard, ⟨e.symm.trans e'⟩⟩
-
 theorem thm54Types_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : Sol78Thm54Types X) : Sol78Thm54Types Y := by
   rcases h with ⟨n, hn, h⟩ | ⟨m, hm, h⟩
-  · exact Or.inl ⟨n, hn, suzukiModel_of_mulEquiv' e h⟩
+  · exact Or.inl ⟨n, hn, SectionRank.QTK.suzuki_mulEquiv e h⟩
   · refine Or.inr ⟨m, hm, ?_⟩
     rcases h with h | h | h | h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-    · exact Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h))
-    · exact Or.inr (Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h))))
+    · exact Or.inl (LieModel.of_mulEquiv e h)
+    · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+    · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h))))
 
 end Types
 
@@ -113,19 +101,6 @@ section Cases
 @[expose] def LieFam (X : Type) [Group X] (m : ℕ) : Prop :=
   LieModel X .PSp 2 2 m ∨ LieModel X .PSU 4 2 m ∨ LieModel X .PSL 4 2 m ∨
     LieModel X .PSU 5 2 m ∨ LieModel X .PSL 5 2 m
-
-theorem center_eq_bot_of_simple_isQuasisimple_row {X : Type} [Group X] [IsSimpleGroup X]
-    (hq : CFSG.IsQuasisimple X) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    congr 1
-    exact Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b') a'
 
 theorem card_quotient_center_of_simple {X : Type} [Group X] [IsSimpleGroup X]
     (hq : CFSG.IsQuasisimple X) : Nat.card (X ⧸ center X) = Nat.card X := by

@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLSideTransport
 public import CFSG.LocalAnalysis.StandardType.GGInducedCentralizerComponents
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixETwisted
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKU33Transport
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -34,13 +35,13 @@ lemma sl2_map_upper {F K : Type*} [Field F] [Field K] (e : F →+* K) (c : F) :
     Matrix.SpecialLinearGroup.map e (sl2Upper c) = sl2Upper (e c) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, coe_sl2Upper]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 lemma sl2_map_lower {F K : Type*} [Field F] [Field K] (e : F →+* K) (c : F) :
     Matrix.SpecialLinearGroup.map e (sl2Lower c) = sl2Lower (e c) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.map_apply_coe, coe_sl2Lower]
+    simp [Matrix.SpecialLinearGroup.map_apply_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem exists_sl2Hom_fixed {F K : Type*} [Field F] [Field K]
     (theta : K →+* K) (e : F →+* K) (he : ∀ c, theta (e c) = e c)
@@ -56,7 +57,7 @@ theorem exists_sl2Hom_fixed {F K : Type*} [Field F] [Field K]
   have hfixed : ∀ M, Phi M ∈ fixedGroup K theta := by
     have hle : (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) ≤
         (fixedGroup K theta).comap Phi := by
-      rw [← closure_sl2Upper_sl2Lower_eq_top]
+      rw [← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       rw [Subgroup.closure_le]
       rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
       · change Phi (sl2Upper c) ∈ fixedGroup K theta
@@ -134,7 +135,7 @@ theorem exists_sl2Hom_fixed_root_pair {F K : Type*} [Field F] [Field K]
   have hle : (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) ≤
       (twistedRootGroup K theta (proj (Pi.single i 1)) ⊔
         twistedRootGroup K theta (-proj (Pi.single i 1))).comap phi := by
-    rw [← closure_sl2Upper_sl2Lower_eq_top, Subgroup.closure_le]
+    rw [← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top, Subgroup.closure_le]
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · apply Subgroup.mem_comap.mpr
       refine Subgroup.mem_sup_left ?_
@@ -237,7 +238,7 @@ theorem ggConfig_L_eq_ggG0_of_twistedE6_central {G : Type} [Group G] [Finite G]
   have hU : CFSG.IsQuasisimple (ggU .twistedE6 0 f).K :=
     CFSG.LieType.CurtisTits.isQuasisimple_twistedE6 2 f hpsi.1.1.2.1
   have hG0 : CFSG.Assembly.IsQuasisimple (ggG0 3 B x L D J) := by
-    have h := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+    have h := GH74.Generic.S1.isQuasisimple_range_of_ker
       hU psi hpsi.2.1.2
     erw [hpsi.2.1.1] at h
     exact ⟨h.1.commutator_eq_top, h.2.1⟩

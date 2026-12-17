@@ -3,6 +3,9 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -11,57 +14,6 @@ namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big.QuatAutH
 open QuaternionGroup
 
 variable {n : ℕ}
-
-theorem n_add_n : (n : ZMod (2 * n)) + n = 0 := by
-  rw [← Nat.cast_add, ← two_mul, ZMod.natCast_self]
-
-theorem n_ne_zero [NeZero n] : (n : ZMod (2 * n)) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  intro h
-  have := Nat.le_of_dvd (NeZero.pos n) h
-  have := NeZero.pos n
-  omega
-
-theorem add_self_eq_zero_iff [NeZero n] (i : ZMod (2 * n)) :
-    i + i = 0 ↔ i = 0 ∨ i = n := by
-  constructor
-  · intro h
-    have hv := ZMod.val_lt i
-    rw [← ZMod.natCast_zmod_val i, ← Nat.cast_add, ZMod.natCast_eq_zero_iff] at h
-    obtain ⟨k, hk⟩ := h
-    have hk2 : k < 2 := by
-      by_contra hk2
-      have : 2 * n * 2 ≤ 2 * n * k := Nat.mul_le_mul_left _ (not_lt.mp hk2)
-      omega
-    interval_cases k
-    · left
-      rw [← ZMod.natCast_zmod_val i]
-      have : i.val = 0 := by omega
-      rw [this, Nat.cast_zero]
-    · right
-      rw [← ZMod.natCast_zmod_val i]
-      have : i.val = n := by omega
-      rw [this]
-  · rintro (rfl | rfl)
-    · exact add_zero 0
-    · exact n_add_n
-
-theorem mul_self_eq_one_iff [NeZero n] (w : QuaternionGroup n) :
-    w * w = 1 ↔ w = a 0 ∨ w = a n := by
-  rcases w with i | i
-  · rw [a_mul_a, one_def, a.injEq, add_self_eq_zero_iff, a.injEq, a.injEq]
-  · rw [xa_mul_xa, one_def, a.injEq, add_sub_cancel_right]
-    simp only [reduceCtorEq, or_self, iff_false]
-    exact n_ne_zero
-
-theorem a_pow' (κ : ZMod (2 * n)) (m : ℕ) : (a κ : QuaternionGroup n) ^ m = a ((m : ZMod (2 * n)) * κ) := by
-  induction m with
-  | zero => rw [pow_zero, one_def, Nat.cast_zero, zero_mul]
-  | succ m ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
 
 theorem coords (hn : 2 < n) (φ : MulAut (QuaternionGroup n)) :
     ∃ κ γ : ZMod (2 * n), ∀ i, φ (a i) = a (κ * i) ∧ φ (xa i) = xa (γ + κ * i) := by
@@ -75,7 +27,7 @@ theorem coords (hn : 2 < n) (φ : MulAut (QuaternionGroup n)) :
       omega
   have ha : ∀ i, φ (a i) = a (κ * i) := by
     intro i
-    rw [← ZMod.natCast_zmod_val i, ← a_one_pow, map_pow, hκ, a_pow', mul_comm]
+    rw [← ZMod.natCast_zmod_val i, ← a_one_pow, map_pow, hκ, a_pow_nat, mul_comm]
   obtain ⟨γ, hγ⟩ : ∃ γ, φ (xa 0) = xa γ := by
     rcases h : φ (xa 0) with j | j
     · exfalso

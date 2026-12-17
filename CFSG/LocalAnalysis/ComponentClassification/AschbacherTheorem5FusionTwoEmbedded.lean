@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Fusio
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingSolvable
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5FusionTwoBasic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.Helpers
 
 public section
 
@@ -30,36 +33,6 @@ namespace FusionTwo
 theorem quotAut_mk {X : Type*} [Group X] (O : Subgroup X) [O.Characteristic] (α : MulAut X)
     (x : X) : quotAut O α (x : X ⧸ O) = (α x : X ⧸ O) :=
   rfl
-
-theorem exists_derivedSeries_succ_eq (Y : Type*) [Group Y] [Finite Y] :
-    ∃ n, Subgroup.derivedSeries Y (n + 1) = Subgroup.derivedSeries Y n := by
-  by_contra h
-  push Not at h
-  have hlt : ∀ n, Nat.card (Subgroup.derivedSeries Y (n + 1)) <
-      Nat.card (Subgroup.derivedSeries Y n) := fun n =>
-    Subgroup.card_lt_of_lt
-      (lt_of_le_of_ne (Subgroup.derivedSeries_antitone Y (Nat.le_succ n)) (h n))
-  have hbound : ∀ n, Nat.card (Subgroup.derivedSeries Y n) + n ≤ Nat.card Y := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have := hlt n
-      omega
-  have h1 := hbound (Nat.card Y + 1)
-  have h2 : 0 < Nat.card (Subgroup.derivedSeries Y (Nat.card Y + 1)) := Nat.card_pos
-  omega
-
-theorem two_le_twoRank_of_four {X : Type*} [Group X] [Finite X] (h : TwoRankAtLeastTwo X) :
-    2 ≤ twoRank X := by
-  obtain ⟨E, hcard, hsq⟩ := h
-  have hE : IsElemAbelian 2 E := by
-    refine ⟨isMulCommutative_of_forall_sq_one hsq, ?_⟩
-    intro e he
-    exact congrArg Subtype.val (hsq ⟨e, he⟩)
-  exact CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary X E hE 2 (by
-    rw [hcard]
-    norm_num)
 
 theorem mem_of_conj_mem_of_involution {X : Type*} [Group X] [Finite X] {M : Subgroup X}
     (hM : fusionStronglyEmbedded M) {w y : X} (hw : orderOf w = 2) (hwM : w ∈ M)

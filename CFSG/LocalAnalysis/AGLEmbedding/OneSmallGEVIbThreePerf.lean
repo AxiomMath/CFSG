@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbAltCover
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

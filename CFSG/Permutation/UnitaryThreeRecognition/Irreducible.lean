@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.UnitaryThreeRecognition.RootNormal
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 

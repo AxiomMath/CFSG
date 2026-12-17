@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67NeF
 public import CFSG.Quasithin.H13.VolIF956Core
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -18,33 +19,6 @@ namespace Cfg1667Ne
 variable {M V₀ V W₁ W₂ : Subgroup G} {g : G}
 
 omit [Finite G] in
-private theorem card_image_mul_card_inf {X H N : Subgroup G} [(N.subgroupOf X).Normal]
-    (hH : H ≤ X) :
-    Nat.card ((H.subgroupOf X).map (QuotientGroup.mk' (N.subgroupOf X))) *
-      Nat.card ↥(H ⊓ N) = Nat.card H := by
-  set φ := (QuotientGroup.mk' (N.subgroupOf X)).comp (H.subgroupOf X).subtype with hφ
-  have hrange : φ.range = (H.subgroupOf X).map (QuotientGroup.mk' (N.subgroupOf X)) := by
-    rw [hφ, MonoidHom.range_comp, Subgroup.range_subtype]
-  have hφ1 : ∀ y : ↥(H.subgroupOf X), φ y = 1 ↔ ((y : ↥X) : G) ∈ N := fun y => by
-    rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Subgroup.mem_subgroupOf]
-    rfl
-  have hker : Nat.card φ.ker = Nat.card ↥(H ⊓ N) :=
-    Nat.card_congr
-      { toFun := fun y => ⟨(((y : ↥(H.subgroupOf X)) : ↥X) : G), Subgroup.mem_inf.mpr
-          ⟨Subgroup.mem_subgroupOf.mp (y : ↥(H.subgroupOf X)).2, (hφ1 _).mp y.2⟩⟩
-        invFun := fun z => ⟨⟨⟨(z : G), hH (Subgroup.mem_inf.mp z.2).1⟩,
-          Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp z.2).1⟩,
-          (hφ1 _).mpr (Subgroup.mem_inf.mp z.2).2⟩
-        left_inv := fun y => rfl
-        right_inv := fun z => rfl }
-  have h1 := Subgroup.card_mul_index φ.ker
-  rw [Subgroup.index_ker, hrange, hker,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hH).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
-
-omit [Finite G] in
 private theorem mem_map_mk'_subgroupOf {X E A : Subgroup G} [(E.subgroupOf X).Normal]
     {q : ↥X ⧸ E.subgroupOf X} :
     q ∈ (A.subgroupOf X).map (QuotientGroup.mk' (E.subgroupOf X)) ↔
@@ -57,21 +31,6 @@ private theorem mem_map_mk'_subgroupOf {X E A : Subgroup G} [(E.subgroupOf X).No
     exact ⟨⟨a, haX⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
 
 omit [Finite G] in
-private theorem mk'_eq_one_iff' {X E : Subgroup G} [(E.subgroupOf X).Normal]
-    {x : G} (hx : x ∈ X) :
-    QuotientGroup.mk' (E.subgroupOf X) ⟨x, hx⟩ = 1 ↔ x ∈ E := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
-omit [Finite G] in
-private theorem mk'_eq_mk'_of_inv_mul_mem {X E : Subgroup G} [(E.subgroupOf X).Normal]
-    {a b : G} (ha : a ∈ X) (hb : b ∈ X) (h : a⁻¹ * b ∈ E) :
-    QuotientGroup.mk' (E.subgroupOf X) ⟨a, ha⟩ =
-      QuotientGroup.mk' (E.subgroupOf X) ⟨b, hb⟩ := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using h
-
-omit [Finite G] in
 private theorem map_subgroupOf_eq_bot_of_le {X E A : Subgroup G} [(E.subgroupOf X).Normal]
     (hAE : A ≤ E) :
     (A.subgroupOf X).map (QuotientGroup.mk' (E.subgroupOf X)) = ⊥ := by
@@ -79,7 +38,7 @@ private theorem map_subgroupOf_eq_bot_of_le {X E A : Subgroup G} [(E.subgroupOf 
   intro q hq
   obtain ⟨a, haA, haX, rfl⟩ := mem_map_mk'_subgroupOf.mp hq
   rw [Subgroup.mem_bot]
-  exact (mk'_eq_one_iff' haX).mpr (hAE haA)
+  exact (H13.S3320.mk_eq_one_iff haX).mpr (hAE haA)
 
 omit [Finite G] in
 private theorem zpowers_subgroupOf' {X : Subgroup G} (z : ↥X) :
@@ -157,7 +116,7 @@ theorem f956Data [((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgroup
       Subgroup.zpowers (QuotientGroup.mk' (E.subgroupOf X) z) := by
     rw [hNsub, MonoidHom.map_zpowers]
   have hNcard : Nat.card ((N.subgroupOf X).map (QuotientGroup.mk' (E.subgroupOf X))) = 2 := by
-    have hcard := card_image_mul_card_inf (X := X) (N := E) (H := N) hNX
+    have hcard := card_map_mk_mul (X := X) (N := E) (H := N) hNX
     rw [N_inf_E h hs, Subgroup.card_bot, mul_one, card_U_inf_B h hs] at hcard
     exact hcard
   have horder : orderOf (QuotientGroup.mk' (E.subgroupOf X) z) = 2 := by
@@ -199,7 +158,7 @@ theorem f956Data [((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgroup
     intro t
     exact Subgroup.mem_zpowers_iff_of_orderOf_eq_two horder
   · intro hz1
-    have hzE : (z : G) ∈ E := (mk'_eq_one_iff' z.2).mp hz1
+    have hzE : (z : G) ∈ E := (H13.S3320.mk_eq_one_iff z.2).mp hz1
     have hzbot : (z : G) ∈ (⊥ : Subgroup G) := by
       rw [← N_inf_E h hs]
       exact ⟨hzN, hzE⟩
@@ -225,12 +184,12 @@ theorem f956Data [((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgroup
     obtain ⟨n, hnN, hnE⟩ := exists_mem_N_of_inv_mul_mem_E h hs huU hbB hEub
     have hnX : n ∈ X := hNX hnN
     exact (mem_map_mk'_subgroupOf).mpr ⟨n, hnN, hnX,
-      (mk'_eq_mk'_of_inv_mul_mem huX hnX hnE).symm⟩
-  · have hcard := card_image_mul_card_inf (X := X) (N := E) (H := U) hUX
+      (OddStandard.SmallF3.HarrisU33.S4B.mk'_eq_mk'_of_inv_mul_mem huX hnX hnE).symm⟩
+  · have hcard := card_map_mk_mul (X := X) (N := E) (H := U) hUX
     rw [U_inf_E h hs, card_U h hs.1] at hcard
     exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := V₀)) hcard
-  · have hcard := card_image_mul_card_inf (X := X) (N := E) (H := B) hBX
-    rw [B_inf_E h hs, E3.card_conjSubgroup, card_B h hs.1] at hcard
+  · have hcard := card_map_mk_mul (X := X) (N := E) (H := B) hBX
+    rw [B_inf_E h hs, S153E.card_conjSubgroup153, card_B h hs.1] at hcard
     exact Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := V₀)) hcard
   · intro a ha
     simpa [pow_two] using hUq.2 a ha
@@ -337,7 +296,7 @@ theorem f956Data [((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgroup
       have hπ1 : QuotientGroup.mk' (E.subgroupOf X) ⟨⁅u, b⁆, hcX⟩ = 1 := by
         rw [← commutator_mk' u b huX hbX hcX, hcomm]
         group
-      have hcE : ⁅u, b⁆ ∈ E := (mk'_eq_one_iff' hcX).mp hπ1
+      have hcE : ⁅u, b⁆ ∈ E := (H13.S3320.mk_eq_one_iff hcX).mp hπ1
       have hcbot : ⁅u, b⁆ = 1 := by
         have hbot : ⁅u, b⁆ ∈ (⊥ : Subgroup G) := by
           rw [← N_inf_E h hs]
@@ -384,7 +343,7 @@ theorem card_U_quot [((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgr
     (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar 1 M V₀ V g) :
     Nat.card (((V ⊓ conjSubgroup M g).subgroupOf (V ⊔ conjSubgroup V g)).map
       (QuotientGroup.mk' ((V₀ ⊔ conjSubgroup V₀ g).subgroupOf (V ⊔ conjSubgroup V g)))) = 8 := by
-  have hcard := card_image_mul_card_inf (X := V ⊔ conjSubgroup V g)
+  have hcard := card_map_mk_mul (X := V ⊔ conjSubgroup V g)
     (N := V₀ ⊔ conjSubgroup V₀ g) (H := V ⊓ conjSubgroup M g)
     (inf_le_left.trans le_sup_left)
   rw [U_inf_E h hs, card_U h hs.1] at hcard
@@ -489,7 +448,7 @@ theorem cube_commutator_mem_E (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOSta
   let x : ↥X := (⟨v, hvX⟩ * ⟨i, hiX⟩) ^ 3 * ⟨k, hkX⟩ *
     ((⟨v, hvX⟩ * ⟨i, hiX⟩) ^ 3)⁻¹ * ⟨k, hkX⟩⁻¹
   change (x : G) ∈ E
-  rw [← (mk'_eq_one_iff' x.2)]
+  rw [← (H13.S3320.mk_eq_one_iff x.2)]
   have hconv : QuotientGroup.mk' (E.subgroupOf X) x =
       (QuotientGroup.mk' (E.subgroupOf X) ⟨v, hvX⟩ *
         QuotientGroup.mk' (E.subgroupOf X) ⟨i, hiX⟩) ^ 3 *

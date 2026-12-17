@@ -63,7 +63,7 @@ theorem trace_bdHomU_gens {R : GL (Fin 4) K} {t : K}
     (hx : x ∈ bdGens) :
     (((bdHomU h hR x : unitarySU p f K 4) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace =
       4 := by
-  rw [val_bdHomU, trace_conj']
+  rw [val_bdHomU, trace_conj]
   obtain ⟨g1, g2, g3, g4⟩ := bdK_gens h
   have h1 : (1 : Matrix (Fin 2) (Fin 2) K).trace = 2 := by
     rw [Matrix.trace_one, Fintype.card_fin]
@@ -129,7 +129,7 @@ theorem inner_or_psp_t (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {R : GL (Fin 4) K} {
         Blueprint.LieModel ↥M .PSp 2 p f := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     have : (4 : K) = 2 * 2 := by norm_num
     rw [this]
@@ -157,7 +157,7 @@ theorem inner_or_psp_t (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {R : GL (Fin 4) K} {
   ·
     have htrψ : ∀ g, ((ψ g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace =
         ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace := fun g => by
-      rw [hψv, trace_conj']
+      rw [hψv, trace_conj]
     have e : ∀ x ∈ bdGens, (A : Matrix (Fin 4) (Fin 4) K) *
         (((bdHomU h hR x : unitarySU p f K 4) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
           (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) =
@@ -252,7 +252,7 @@ theorem inner_or_psp_t (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {R : GL (Fin 4) K} {
     right; right
     have htrψ : ∀ g, ((ψ g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace =
         h.bar ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).trace := fun g => by
-      rw [hψv, trace_conj', trace_map_bar]
+      rw [hψv, trace_conj, trace_map_bar]
     have h4' : h.bar 4 = 4 := map_ofNat h.bar 4
     have e : ∀ x ∈ bdGens, (A : Matrix (Fin 4) (Fin 4) K) *
         (((bdHomU h hR x : unitarySU p f K 4) : GL (Fin 4) K) :

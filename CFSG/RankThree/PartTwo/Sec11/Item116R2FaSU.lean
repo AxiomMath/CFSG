@@ -65,7 +65,7 @@ theorem exists_heisenberg_statedSU {K : Type} [Field K] [Finite K] {q : ℕ} (hK
   have hq0 : q ≠ 0 := by omega
   have hsq : q ^ 2 % 3 = 1 := by
     rw [Nat.pow_mod, hq]
-  obtain ⟨ω, hω3, hω1⟩ := exists_cube_root_of_three_dvd (K := K) (by rw [hK]; omega)
+  obtain ⟨ω, hω3, hω1⟩ := rcfa_cube_root (K' := K) (by rw [hK]; omega)
   have hω0 : ω ≠ 0 := by
     rintro rfl
     simp at hω3

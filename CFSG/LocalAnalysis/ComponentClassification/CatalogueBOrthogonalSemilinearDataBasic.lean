@@ -114,3 +114,50 @@ theorem mem_linearSimilarityPairs_iff (Q : QuadraticForm K (Fin d → K))
     (g : similarityPairs Q) : g ∈ linearSimilarityPairs Q ↔ g.val.right = 1 := Iff.rfl
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.POmegaOuter
+open Subgroup
+open Matrix
+open QuadraticMap
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+variable {K : Type} [Field K] [Finite K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+
+omit [Finite K] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.POmegaOuter.polar_coordinateSemilinearMap' {g : similarityPairs Q} (u v : Fin d → K) :
+    polar Q (coordinateSemilinearMap g.val u) (coordinateSemilinearMap g.val v) =
+      (multiplier Q g : K) * g.val.right (polar Q u v) := by
+  have hu := multiplier_spec Q g u
+  have hv := multiplier_spec Q g v
+  have h := multiplier_spec Q g (u + v)
+  rw [map_add] at h
+  rw [QuadraticMap.map_add Q (coordinateSemilinearMap g.val u)
+    (coordinateSemilinearMap g.val v)] at h
+  rw [QuadraticMap.map_add Q u v] at h
+  rw [map_add] at h
+  rw [map_add] at h
+  rw [hu, hv, mul_add, mul_add] at h
+  linear_combination h
+
+end CFSG.LocalAnalysis.WeakClosure81.POmegaOuter
+
+namespace CFSG.LocalAnalysis.WeakClosure81.POmegaOuter
+open Subgroup
+open Matrix
+open QuadraticMap
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+public theorem polar_similarity {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+    (g : similarityPairs Q) (x y : Fin d → K) :
+    polar Q (coordinateSemilinearMap g.val x) (coordinateSemilinearMap g.val y) =
+      (multiplier Q g : K) * g.val.right (polar Q x y) := by
+  have h1 := QuadraticMap.map_add Q x y
+  have h2 := QuadraticMap.map_add Q (coordinateSemilinearMap g.val x)
+    (coordinateSemilinearMap g.val y)
+  rw [← map_add] at h2
+  rw [multiplier_spec Q g (x + y), h1, multiplier_spec Q g x, multiplier_spec Q g y] at h2
+  simp only [map_add] at h2
+  linear_combination -h2
+
+end CFSG.LocalAnalysis.WeakClosure81.POmegaOuter

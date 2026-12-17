@@ -6,6 +6,8 @@ import CFSG.Walter.ReeOrder.Ward.Order
 import CFSG.Walter.AStar.Basic
 import CFSG.Walter.ReeOrder.JT.Section4I
 import CFSG.Walter.ReeOrder.JT.Section7ZB
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -238,18 +240,6 @@ theorem phi6_torus_eq_of_dvd {k m n : ℕ} (hk : 1 ≤ k) (hm3 : 3 ≤ m) (hm : 
       have hle := Nat.le_of_dvd hpos hnA
       omega
 
-private lemma nine_pow_mod_eight (i : ℕ) : 9 ^ i % 8 = 1 := by
-  rw [Nat.pow_mod]
-  norm_num
-
-private lemma eight_one_pow_mod_sixteen (i : ℕ) : 81 ^ i % 16 = 1 := by
-  rw [Nat.pow_mod]
-  norm_num
-
-private lemma eight_one_pow_mod_five (i : ℕ) : 81 ^ i % 5 = 1 := by
-  rw [Nat.pow_mod]
-  norm_num
-
 theorem psl2_three_subgroup_cases {p f : ℕ} [Fact p.Prime]
     (hp3 : p = 3) (hf : Odd f) (R : Subgroup PSL(2, GaloisField p f)) (h12 : 12 ∣ Nat.card R) :
     Nat.card R = 12 ∨ ∃ m : ℕ, 3 ≤ m ∧ m ∣ f ∧ Nonempty (R ≃* PSL(2, GaloisField p m)) := by
@@ -351,7 +341,7 @@ theorem psl2_three_subgroup_cases {p f : ℕ} [Fact p.Prime]
     left
     obtain ⟨e⟩ := h4'.2
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Walter.JT.card_alternatingGroup_four
+    exact card_alternatingGroup_four
   ·
     obtain ⟨h16, ⟨e⟩⟩ := h5
     rw [h2pow] at h16

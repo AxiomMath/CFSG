@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOnePair
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCIndependentNormPlanes
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem pair_fix3 (hQ : (polarBilin Q).Nondegenerate)
       (∀ z, (∀ w, QuadraticMap.polar Q (φ z) (φ w) = 0) → z = 0) →
       (polarBilin (Q.comp (LinearMap.range φ).subtype)).Nondegenerate := by
     intro φ hφ
-    refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => ?_
+    refine nondegenerate_polarBilin fun v hv => ?_
     obtain ⟨z, hz⟩ := LinearMap.surjective_rangeRestrict φ v
     have hz0 : z = 0 := by
       refine hφ z fun w => ?_
@@ -109,7 +111,7 @@ theorem pair_fix3 (hQ : (polarBilin Q).Nondegenerate)
           Set (MulAut (ProjOrthDerived Q)))) ≤ Subgroup.centralizer ({κ} : Set (MulAut _)) :=
       sup_le (fun d hd => hcommκ a ha1 d hd) (fun d hd => hcommκ b hb1 d hd)
     have := Subgroup.mem_centralizer_singleton_iff.mp (hle hmem)
-    exact fix_of_commute_conj hinj κ _ this.symm
+    exact apply_eq_of_comm_conj hinj κ _ this.symm
   obtain ⟨hu1, hv1, huv, hgR, -, heich, hg, hgord, -⟩ := hinv
   refine ⟨⟨(supportedOrthDerived_eq_supportedDerived (Q := Q) (U₁ ⊔ U₂)) ▸ hperf, hreg4, hfin4,
     hκ⟩, hu1, hv1, huv, hg, hgord, heich, ?_⟩

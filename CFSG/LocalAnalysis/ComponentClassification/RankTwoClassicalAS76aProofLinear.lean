@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSplit
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSquareZero
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -10,16 +11,9 @@ namespace CFSG.ComponentClassification.RankTwoClassical
 open Subgroup CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem eq_one_of_sq_eq_one_of_charTwo {K : Type} [Field K] [CharP K 2] {x : K} (h : x ^ 2 = 1) :
-    x = 1 := by
-  have h1 : (x - 1) ^ 2 = 0 := by
-    rw [sub_sq, h, mul_one, CharTwo.two_eq_zero, zero_mul, sub_zero, one_pow,
-      CharTwo.add_self_eq_zero]
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h1)
-
 theorem det_unipGL {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [CharP K 2]
     {E : Matrix ι ι K} (hE : E * E = 0) (a : K) : (unipGL E hE a : Matrix ι ι K).det = 1 := by
-  apply eq_one_of_sq_eq_one_of_charTwo
+  apply eq_one_of_sq_eq_one
   rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, unipGL_sq, Units.val_one, Matrix.det_one]
 
 theorem sub_one_mul_self_eq_zero {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [CharP K 2]
@@ -41,7 +35,7 @@ theorem linearSplit :
   intro G _ _ A D hD _ hZ _ p ℓ hℓ hp
   cases D with
   | linear n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨-, M, hpM, hM2, hr⟩ := hp
     have hN := sub_one_mul_self_eq_zero hM2
     have hrank : ((M : Matrix (Fin n) (Fin n) K) - 1).rank = ℓ := hr

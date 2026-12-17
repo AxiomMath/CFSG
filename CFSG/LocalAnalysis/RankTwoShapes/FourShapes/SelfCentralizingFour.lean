@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.FourShapes.CyclicNormal
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,52 +29,6 @@ theorem top_eq_sup_zpowers_of_index_two {G : Type*} [Group G] {H : Subgroup G}
     · exact h
     · exact absurd h hK2
   exact (Subgroup.index_eq_one.mp hK1).symm
-
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {z g : G} (hoz : orderOf z = 2)
-    (hg : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, hoz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 by rfl, h, zpow_one]
-
-theorem eq_of_mem_card_four {G : Type*} [Group G] {V : Subgroup G} (hV : Nat.card V = 4)
-    {a b : G} (ha : a ∈ V) (hb : b ∈ V) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b)
-    (hab1 : a * b ≠ 1) (haba : a * b ≠ a) (habb : a * b ≠ b) {g : G} (hg : g ∈ V) :
-    g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hg1, hga, hgb, hgab⟩ := hcon
-  have hsub : (({1, a, b, a * b, g} : Finset G) : Set G) ⊆ (V : Set G) := by
-    intro k hk
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hk
-    rcases hk with rfl | rfl | rfl | rfl | rfl
-    · exact V.one_mem
-    · exact ha
-    · exact hb
-    · exact V.mul_mem ha hb
-    · exact hg
-  have h5 : ({1, a, b, a * b, g} : Finset G).card = 5 := by
-    have h1 : (1 : G) ∉ ({a, b, a * b, g} : Finset G) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨ha1.symm, hb1.symm, hab1.symm, hg1.symm⟩
-    have h2 : a ∉ ({b, a * b, g} : Finset G) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hab, haba.symm, hga.symm⟩
-    have h3 : b ∉ ({a * b, g} : Finset G) := by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨habb.symm, hgb.symm⟩
-    rw [Finset.card_insert_of_notMem h1, Finset.card_insert_of_notMem h2,
-      Finset.card_insert_of_notMem h3, Finset.card_pair hgab.symm]
-  have : Finite V := Nat.finite_of_card_ne_zero (by omega)
-  have hcard := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, h5, ← Nat.card_coe_set_eq,
-    show Nat.card (V : Set G) = Nat.card V from rfl, hV] at hcard
-  omega
 
 open CFSG.Open in
 theorem semidihedral_of_generators {P : Type*} [Group P] [Finite P] {a : ℕ} (ha : 3 ≤ a)
@@ -276,7 +233,7 @@ theorem selfCentralizing_four_shapes {P : Type*} [Group P] [Finite P] (hP : IsPG
     have hne : Subgroup.zpowers v₀ ≠ ⊤ := fun h => by
       rw [h, Subgroup.index_top] at hidx
       norm_num at hidx
-    obtain ⟨σ, -, hσ⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne)
+    obtain ⟨σ, -, hσ⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne)
     have hrel : σ * v₀ * σ⁻¹ = v₀⁻¹ := by
       rw [hPab σ v₀, mul_inv_cancel_right]
       exact (inv_eq_of_mul_eq_one_right (by rw [← pow_two, hPexp])).symm
@@ -313,7 +270,7 @@ theorem selfCentralizing_four_shapes {P : Type*} [Group P] [Finite P] (hP : IsPG
     apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ)
     rw [hZcard, Nat.card_zpowers, hoz]
   have hzc : ∀ g : P, g * z = z * g := fun g => Subgroup.mem_center_iff.mp hzZ g
-  obtain ⟨t, htV, htZ⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hZV hZne)
+  obtain ⟨t, htV, htZ⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hZV hZne)
   have ht2 : t ^ 2 = 1 := hVexp t htV
   have ht1 : t ≠ 1 := fun h => htZ (h ▸ Subgroup.one_mem _)
   have hzt : z ≠ t := fun h => htZ (h ▸ hzZ)
@@ -491,7 +448,7 @@ theorem selfCentralizing_four_shapes {P : Type*} [Group P] [Finite P] (hP : IsPG
       obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp h1
       have hg1' : g ≠ 1 := fun h => hg1 (Subtype.ext h)
       have hgZ : g ∈ Subgroup.zpowers z := hZeq ▸ hg.2
-      rcases eq_one_or_eq_of_mem_zpowers hoz hgZ with h2 | h2
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hoz hgZ with h2 | h2
       · exact absurd h2 hg1'
       · exact h2 ▸ hg.1
     obtain ⟨hH4, hHexp, hHtop⟩ : Nat.card H = 4 ∧ (∀ k ∈ H, k ^ 2 = 1) ∧ H ≠ ⊤ := by

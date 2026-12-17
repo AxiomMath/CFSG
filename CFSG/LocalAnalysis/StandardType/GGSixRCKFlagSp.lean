@@ -18,28 +18,12 @@ open scoped Matrix
 
 variable {K : Type} [Field K] {n : ℕ}
 
-private lemma rckFlagSp_form_self (u : Fin n ⊕ Fin n → K) : form (K := K) (n := n) u u = 0 := by
-  rw [form_apply, Fintype.sum_sum_type]
-  simp only [par_inl, par_inr, sgn_inl, sgn_inr]
-  rw [← Finset.sum_add_distrib]
-  exact Finset.sum_eq_zero fun i _ => by ring
-
 private lemma rckFlagSp_gram_transpose [CharP K 2] :
     Matrix.transpose (gram K n) = gram K n := by
   rw [gram_eq_neg_J, Matrix.transpose_neg, Matrix.J_transpose, neg_neg]
   ext i j
   rw [Matrix.neg_apply]
   exact (CharTwo.neg_eq (Matrix.J (Fin n) K i j)).symm
-
-private lemma rckFlagSp_exists_form_ne {x : Fin n ⊕ Fin n → K} (hx : x ≠ 0) :
-    ∃ m : Fin n ⊕ Fin n → K, form (K := K) (n := n) x m ≠ 0 := by
-  obtain ⟨a, ha⟩ : ∃ a, x a ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hx (funext h)
-  refine ⟨Pi.single (par a) 1, ?_⟩
-  rw [form_single_right, par_par]
-  exact mul_ne_zero ha (sgn_ne_zero a)
 
 private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
     FlagIrredW (CFSG.Open.StatedSp n K).subtype
@@ -58,13 +42,13 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
     have hJ : Matrix.transpose (gram K n) = gram K n :=
       rckFlagSp_gram_transpose (K := K) (n := n)
     have hJa : ∀ y : Fin n ⊕ Fin n → K, y ⬝ᵥ ((gram K n).mulVec y) = 0 :=
-      fun y => rckFlagSp_form_self (K := K) (n := n) y
+      fun y => ClassicalInvolution.Models.SymplecticPairs.form_self (K := K) (n := n) y
     let R : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K) := Matrix.toLin' (mat n K r)
     let N : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K) := R - 1
     have hbf : ∀ y z : Fin n ⊕ Fin n → K, bf (gram K n) y z = form y z := fun _ _ => rfl
     have hN_eq : N = Matrix.toLin' (mat n K r - 1) := by
       show R - 1 = Matrix.toLin' (mat n K r - 1)
-      rw [map_sub, Matrix.toLin'_one]
+      rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
       rfl
     have hNrange : N.range = W := by rw [hN_eq]; exact (hv r hr hr1).1
     have hNker : N.ker = H := by rw [hN_eq]; exact (hv r hr hr1).2
@@ -72,7 +56,7 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
       intro z
       have h := (hB (fun u v => u ⬝ᵥ ((gram K n).mulVec v)) (by simp)).resolve_right hdimne
       have hz := h r hr z
-      simpa [CFSG.RankThree.PartOne.K133C.bf, N, R, Matrix.toLin'_apply,
+      simpa [CFSG.RankThree.PartOne.K133C.bf, N, R, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         Matrix.sub_mulVec, Matrix.one_mulVec, mat_apply] using hz
     have hF1 : ∀ x y : Fin n ⊕ Fin n → K,
         bf (gram K n) x (N y) = bf (gram K n) (N x) y := by
@@ -88,7 +72,7 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
         bf (gram K n) (R x) (R y) = bf (gram K n) x y := by
       intro x y
       have h := form_mulVec (K := K) (n := n) r x y
-      simpa [hbf, R, Matrix.toLin'_apply] using h
+      simpa [hbf, R, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
     have hF2 : ∀ x y : Fin n ⊕ Fin n → K, bf (gram K n) (N x) (N y) = 0 := by
       intro x y
       have hRxy := hR x y
@@ -155,10 +139,10 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
               Matrix.toLin' (mat n K G) (N z) = N (Matrix.toLin' (mat n K G) z) := by
             intro z
             have hz : Matrix.toLin' (mat n K G) z = sglM (gram K n) m' u' *ᵥ z := by
-              rw [hmatG, Matrix.toLin'_apply]
+              rw [hmatG, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
             have hz' : Matrix.toLin' (mat n K G) (N z) =
                 sglM (gram K n) m' u' *ᵥ (N z) := by
-              rw [hmatG, Matrix.toLin'_apply]
+              rw [hmatG, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
             have h1 : bf (gram K n) (N z) u' = 0 := by rw [hu']; exact hF2 z m'
             have h2 : bf (gram K n) (N z) m' = bf (gram K n) z u' := by
               rw [← hF1 z m', hu']
@@ -170,8 +154,8 @@ private theorem rckFlagSp_irredW_general [CharP K 2] (n : ℕ) :
             intro z
             simpa only [mul_apply_eq_comp] using hMN_pt z
           rw [hR_eq, mul_add, add_mul, mul_one, one_mul, hMN]
-        apply Matrix.toLin'.injective
-        rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+        apply Matrix.mulVecLin_injective
+        rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
         exact hcomm_lin
       have hxG : mat n K G *ᵥ x = x + bf (gram K n) x m' • u' := by
         rw [hmatG, sglM_mulVec]

@@ -29,7 +29,7 @@ theorem isSylow_S_of_caseA (hSa : IsSylowIn h.S (centralizer ({h.a} : Set X)))
     have : (⟨x, hx⟩ : ↥(V : Subgroup X)) ∈ h.S.subgroupOf (V : Subgroup X) := htop ▸ mem_top _
     exact mem_subgroupOf.mp this
   have : Group.IsNilpotent ↥(V : Subgroup X) := V.isPGroup.isNilpotent
-  obtain ⟨g, hgN, hgS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hgN' : (g : X) ∈ normalizer (h.S : Set X) := by
     rw [mem_normalizer_iff]
     intro x
@@ -49,12 +49,12 @@ theorem isSylow_S_of_caseA (hSa : IsSylowIn h.S (centralizer ({h.a} : Set X)))
   have hle : (R : Subgroup ↥(centralizer ({h.a} : Set X))) ≤
       (h.S ⊔ zpowers (g : X)).subgroupOf (centralizer ({h.a} : Set X)) := by
     rw [hR]
-    exact fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+    exact fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
   have heq := R.maximal_isPGroup.eq_of_ge hW2 hle
   have hgC : (g : X) ∈ centralizer ({h.a} : Set X) := hN hgN'
   have hg : (⟨g, hgC⟩ : ↥(centralizer ({h.a} : Set X))) ∈
       (h.S ⊔ zpowers (g : X)).subgroupOf (centralizer ({h.a} : Set X)) :=
-    mem_subgroupOf.mpr (mem_sup_right (mem_zpowers _))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers _))
   rw [heq, hR] at hg
   exact hgS (mem_subgroupOf.mpr (mem_subgroupOf.mp hg))
 
@@ -75,16 +75,16 @@ namespace Setting3
 variable (s : Setting3 X)
 
 theorem conj_z_mem_Dt (Z : ZData s.h) : s.t⁻¹ * Z.z * s.t ∈ s.Dt := by
-  rw [mem_conjugate_iff, show s.t * (s.t⁻¹ * Z.z * s.t) * s.t⁻¹ = Z.z by group]
+  rw [SolAltLit.mem_conjugate_iff_conj, show s.t * (s.t⁻¹ * Z.z * s.t) * s.t⁻¹ = Z.z by group]
   exact Z.hzD
 
 theorem center_Dt (Z : ZData s.h) {w : X} (hw : w ∈ s.Dt) (hwc : ∀ e ∈ s.Dt, w * e = e * w) :
     w = 1 ∨ w = s.t⁻¹ * Z.z * s.t := by
-  rw [mem_conjugate_iff] at hw
+  rw [SolAltLit.mem_conjugate_iff_conj] at hw
   have hc : ∀ d ∈ s.h.D, s.t * w * s.t⁻¹ * d = d * (s.t * w * s.t⁻¹) := by
     intro d hd
     have hd' : s.t⁻¹ * d * s.t ∈ s.Dt := by
-      rw [mem_conjugate_iff, show s.t * (s.t⁻¹ * d * s.t) * s.t⁻¹ = d by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show s.t * (s.t⁻¹ * d * s.t) * s.t⁻¹ = d by group]
       exact hd
     have h1 := hwc _ hd'
     calc s.t * w * s.t⁻¹ * d = s.t * (w * (s.t⁻¹ * d * s.t)) * s.t⁻¹ := by group
@@ -104,7 +104,7 @@ theorem exists_b (Z : ZData s.h) :
   have haG : s.h.a ∈ s.h.secSub s.y := s.secCond.a_mem_secSub
   have hzt := s.conj_z_mem_Dt Z
   have hztG : s.t⁻¹ * Z.z * s.t ∈ s.h.secSub s.y := s.Dt_le_secSub hzt
-  have hinj := secQ_injOn s.isPGroup_Dt s.Dt_inf_B0
+  have hinj := Hyp52.subQ_injOn s.isPGroup_Dt s.Dt_inf_B0
   have haD := (mem_inf.mp s.a_mem_Dt).1
   rw [← s.map_Dt_eq] at haD
   obtain ⟨e, he, hea⟩ := mem_map.mp haD
@@ -151,7 +151,7 @@ theorem exists_b (Z : ZData s.h) :
     have : (⟨b, hbG⟩ : ↥(s.h.secSub s.y)) = ⟨s.h.a, haG⟩ * ⟨s.t⁻¹ * Z.z * s.t, hztG⟩ := rfl
     rw [this, map_mul, h1, ← map_mul,
       show (⟨s.h.a, haG⟩ : ↥(s.h.secSub s.y)) * ⟨s.h.a, haG⟩ = 1 from Subtype.ext haa, map_one]
-  have hbB := secQ_eq_one_of_two (w := ⟨b, hbG⟩) (k := 1) (by rw [pow_one, pow_two]; exact hbb)
+  have hbB := Hyp52.subQ_eq_one_of_two (w := ⟨b, hbG⟩) (k := 1) (by rw [pow_one, pow_two]; exact hbb)
     hbθ
   refine ⟨b, hbB, hbb, ?_⟩
   rw [hb, ← mul_assoc, haa, one_mul]

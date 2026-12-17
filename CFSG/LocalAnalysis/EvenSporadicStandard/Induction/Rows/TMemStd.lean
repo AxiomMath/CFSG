@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Standard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSStd
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -45,38 +46,11 @@ theorem conj_centralizes {A : Subgroup H} {x u z : H} (hz : x * u * x⁻¹ = z)
     _ = x⁻¹ * ((x * u * x⁻¹) * k) * x := by rw [h1]
     _ = u * (x⁻¹ * k * x) := by group
 
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
-
-omit [Finite H] in
-theorem card_centralizer_subgroupOf {N K : Subgroup H} (hKN : K ≤ N) :
-    Nat.card ↥(centralizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N)) =
-      Nat.card ↥(N ⊓ centralizer (K : Set H)) := by
-  have h : (centralizer ((K.subgroupOf N : Subgroup ↥N) : Set ↥N)).map N.subtype =
-      N ⊓ centralizer (K : Set H) := by
-    ext x
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.coe_subtype, mem_centralizer_iff,
-      SetLike.mem_coe]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, fun k hk => ?_⟩
-      have := hy ⟨k, hKN hk⟩ (by simpa [mem_subgroupOf] using hk)
-      exact congrArg Subtype.val this
-    · rintro ⟨hxN, hx⟩
-      refine ⟨⟨x, hxN⟩, fun k hk => ?_, rfl⟩
-      exact Subtype.ext (hx k (mem_subgroupOf.1 hk))
-  rw [← h, Subgroup.card_map_of_injective N.subtype_injective]
-
 theorem lt_two_pow_twoAdic {K : Subgroup H} {m n : ℕ} (hdvd : 2 ^ m ∣ Nat.card ↥K)
     (hn : n < 2 ^ m) : n < 2 ^ twoAdic K := by
   have h1 : m ≤ twoAdic K :=
     (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').1 hdvd
   exact hn.trans_le (Nat.pow_le_pow_right (by norm_num) h1)
-
-omit [Finite H] in
-theorem inL_of_solStd' {X : Type} [Group X] {M : Subgroup X} (h : SolStd M) : InL M :=
-  h.inL
 
 structure TMemData (H : Type) [Group H] [Finite H] (N L K : Subgroup H) (u : H) : Prop where
   LN : L ≤ N
@@ -168,7 +142,7 @@ theorem standard_subgroupOf (hKq : CFSG.Open.IsQuasisimple ↥K)
   have hcardK : Nat.card ↥(K.subgroupOf N) = Nat.card ↥K :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKN).toEquiv
   refine standard_of_unique (u := ⟨u, huN⟩)
-    (isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKN).symm hKq)
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKN).symm hKq)
     (by rw [Subgroup.orderOf_mk]; exact D.u_order) ?_ ?_ ?_
   · refine mem_centralizer_iff.2 fun k hk => Subtype.ext ?_
     exact D.Ku k (mem_subgroupOf.1 hk)
@@ -215,7 +189,7 @@ theorem maximal (hKq : CFSG.Open.IsQuasisimple ↥K)
     K ≤ N ∧ Maximal (K.subgroupOf N) := by
   have hsol : SolStd (K.subgroupOf N) :=
     solStd_of_standardComponentIsStandard (D.standard_subgroupOf hKq hsmall)
-  exact ⟨D.KL.trans D.LN, maximal_of_stdBare (inL_of_solStd' hsol) hsol.stdBare⟩
+  exact ⟨D.KL.trans D.LN, maximal_of_stdBare (SolStd.inL hsol) hsol.stdBare⟩
 
 end TMemData
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public noncomputable section
 
@@ -18,7 +21,7 @@ theorem mem_of_mem_sup_zpowers_of_odd {G : Type*} [Group G] {U : Subgroup G} {w 
     (hwU : w ∉ U) (hw : w * w = 1) (hinv : ∀ x ∈ U, w * x * w⁻¹ = x⁻¹) {x : G}
     (hx : x ∈ U ⊔ Subgroup.zpowers w) (hxo : Odd (orderOf x)) : x ∈ U := by
   obtain ⟨u, hu, rfl | rfl⟩ :=
-    (CFSG.GorensteinWalter.mem_sup_zpowers_of_involution_inverts hwU hw hinv).mp hx
+    (mem_sup_zpowers_of_involution_inverts hwU hw hinv).mp hx
   · exact hu
   · have h2 : (u * w) ^ 2 = 1 := by
       have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
@@ -259,7 +262,7 @@ theorem pgl2_le_centralizer_of_inf_ne_bot (hF : IsOddPrimePower (Nat.card F))
     have hφ : Function.Injective φ := (MulAut.conj c).injective
     set Y' := Y.map φ
     have hY'J : Y' ≤ J := by
-      rw [← map_conj_eq_of_normal hJn c]
+      rw [← map_conj_of_normal hJn c]
       exact Subgroup.map_mono hYJ
     have hY'odd : Odd (Nat.card Y') := by
       rwa [Subgroup.card_map_of_injective hφ]
@@ -366,7 +369,7 @@ theorem mem_linearCore_of_map_eq_pGLStar (hd : IsLinearDecomposition ι L E S)
 theorem inf_centralizer_kleinFour
     (hd : IsLinearDecomposition ι L E S) {T : Subgroup H}
     (hT : IsKleinFour T) : L ⊓ Subgroup.centralizer (T : Set H) = T := by
-  obtain ⟨P, hTP⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+  obtain ⟨P, hTP⟩ := (isPGroup_two hT).exists_le_sylow
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq H S P
   exact ((hd.conj g).centralizer_kleinFour hT hTP).2
 
@@ -453,7 +456,7 @@ theorem exists_le_centralizer_of_kleinFour
     rw [hT.exponent_two] at h
     simpa using congrArg Subtype.val h
   have hTL : T ≤ L := by
-    obtain ⟨P, hTP⟩ := (isPGroup_two_of_isKleinFour hT).exists_le_sylow
+    obtain ⟨P, hTP⟩ := (isPGroup_two hT).exists_le_sylow
     exact hTP.trans (hd.sylow_le P)
   have hTP : T.map ι ≤ pGammaL2PGLRange F := by
     rintro _ ⟨t, ht, rfl⟩

@@ -4,6 +4,7 @@ public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.StandardType.FF81.TransvectionAut
 import Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -96,20 +97,6 @@ private theorem o2c_conjAut_mul_inv_mem {G : Type*} [Group G] {L P : Subgroup G}
     rw [o2c_conjAut_apply, map_mul, map_inv]
   rw [himg]
   exact Subgroup.mem_map_of_mem e.toMonoidHom hmem
-
-private theorem o2c_mem_centralizer_of_conj {G : Type*} [Group G] {L : Subgroup G} {p l : G}
-    (hlconj : ∀ x ∈ L, p * x * p⁻¹ = l * x * l⁻¹) :
-    l⁻¹ * p ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h := hlconj y hy
-  have hy' : p * y = l * y * l⁻¹ * p := by
-    calc p * y = (p * y * p⁻¹) * p := by group
-      _ = (l * y * l⁻¹) * p := by rw [h]
-  exact (show l⁻¹ * p * y = y * (l⁻¹ * p) by
-    calc l⁻¹ * p * y = l⁻¹ * (p * y) := by group
-      _ = l⁻¹ * (l * y * l⁻¹ * p) := by rw [hy']
-      _ = y * (l⁻¹ * p) := by group).symm
 
 private theorem o2c_exists_conj_four {G : Type*} [Group G] {L P : Subgroup G} {s : G}
     {m : ℕ} (hm : 5 ≤ m) (e : ↥L ≃* SpecialLinearGroup (Fin m) (ZMod 2)) (hs : s ∈ L)

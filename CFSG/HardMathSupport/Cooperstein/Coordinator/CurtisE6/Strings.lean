@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.StringsAbstract
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Rank1
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.CoverTypeE6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -21,25 +22,10 @@ open scoped MatrixGroups
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
 
-theorem lElt_eq' (c : K) : (lElt c : SL(2, K)) = WSL * uElt (-c) * WSL⁻¹ := by
-  rw [eq_mul_inv_iff_mul_eq]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  simp [lElt, uElt, WSL]
-
-theorem uElt_inv' (c : K) : (uElt c : SL(2, K))⁻¹ = uElt (-c) := by
-  rw [inv_eq_iff_mul_eq_one, ← uElt_add, add_neg_cancel, uElt_zero]
-
-theorem lElt_inv' (c : K) : (lElt c : SL(2, K))⁻¹ = lElt (-c) := by
-  rw [inv_eq_iff_mul_eq_one]
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  simp [lElt, Matrix.one_fin_two]
-
 theorem yr_eq (s : N6) (c : K) :
     e6Data_valid.xm K (-Pi.single s 1) c =
       e6Data_valid.nm K s * e6Data_valid.xm K (Pi.single s 1) (-c) * (e6Data_valid.nm K s)⁻¹ := by
-  rw [← rankOne6_l, lElt_eq', map_mul, map_mul, map_inv, rankOne6_u, rankOne6_w]
+  rw [← rankOne6_l, CurtisExc.lElt_eq, map_mul, map_mul, map_inv, rankOne6_u, rankOne6_w]
 
 @[expose] noncomputable def D6 (K : Type) [Field K] [Finite K] [CharP K 2] :
     CurtisDatum ↥(e6Data_valid.minGroup K) (coxeterSystem TwistTag.E6.tag) 2 :=

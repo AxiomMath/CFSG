@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.LieOver.Orthogonal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -94,23 +98,11 @@ theorem lh_mem_rad_iff {Q : QuadraticForm K V} {W : Submodule K V} {g : V ≃ₗ
     g ∈ lh_rad Q W ↔ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q ∧ (∀ w ∈ W, g w = w) ∧
       (∀ x, g x - x ∈ lh_perp Q W) ∧ (∀ x ∈ lh_perp Q W, g x - x ∈ W) := Iff.rfl
 
-theorem lh_app_inv (X : V ≃ₗ[K] V) (w : V) : X (X⁻¹ w) = w := X.apply_symm_apply w
-
-theorem lh_inv_app (X : V ≃ₗ[K] V) (w : V) : X⁻¹ (X w) = w := X.symm_apply_apply w
-
 theorem lh_mul_apply (f g : V ≃ₗ[K] V) (x : V) : (f * g) x = f (g x) := rfl
-
-theorem lh_polar_eq_zero_of_mem {Q : QuadraticForm K V} {W : Submodule K V}
-    (hW : ∀ w ∈ W, Q w = 0) {w w' : V} (hw : w ∈ W) (hw' : w' ∈ W) :
-    polar Q w w' = 0 := by
-  have h := hW (w + w') (W.add_mem hw hw')
-  have h1 := hW w hw
-  have h2 := hW w' hw'
-  simp only [polar, h, h1, h2, sub_zero]
 
 theorem lh_mem_perp_self {Q : QuadraticForm K V} {W : Submodule K V} (hW : ∀ w ∈ W, Q w = 0)
     {w : V} (hw : w ∈ W) : w ∈ lh_perp Q W :=
-  lh_mem_perp.2 (fun _w' hw' => lh_polar_eq_zero_of_mem hW hw hw')
+  lh_mem_perp.2 (fun _w' hw' => polar_eq_zero_of_singular hW hw hw')
 
 theorem lh_eichler_mem_rad {Q : QuadraticForm K V} {W : Submodule K V} (hW : ∀ w ∈ W, Q w = 0)
     {u y : V} (hu : u ∈ W) (hy : y ∈ lh_perp Q W) : eichler Q u y ∈ lh_rad Q W := by
@@ -119,7 +111,7 @@ theorem lh_eichler_mem_rad {Q : QuadraticForm K V} {W : Submodule K V} (hW : ∀
   have huP : u ∈ lh_perp Q W := lh_mem_perp_self hW hu
   refine lh_mem_rad_iff.2 ⟨eichler_mem_orthogonalGroup Q u y, fun w hw => ?_, fun x => ?_,
     fun x hx => ?_⟩
-  · have h1 : polar Q w u = 0 := lh_polar_eq_zero_of_mem hW hw hu
+  · have h1 : polar Q w u = 0 := polar_eq_zero_of_singular hW hw hu
     have h2 : polar Q w y = 0 := by rw [polar_comm]; exact lh_mem_perp.1 hy w hw
     rw [eichler_apply hQu hpol w, h1, h2]
     simp
@@ -326,7 +318,7 @@ theorem lh_central {Q : QuadraticForm K V} {W : Submodule K V} [CharP K 2]
       obtain ⟨cv', hcv'⟩ := claimL u hu (a u) hu0 (ha u hu hu0) v' hv'
       have P1 : a u • g v = cv • u + v := eq_add_of_sub_eq hcv
       have P2 : a u • g v' = cv' • u + v' := eq_add_of_sub_eq hcv'
-      have huu : polar Q u u = 0 := lh_polar_eq_zero_of_mem hW hu hu
+      have huu : polar Q u u = 0 := polar_eq_zero_of_singular hW hu hu
       have hvu : polar Q v u = 0 := lh_mem_perp.1 hv u hu
       have huv' : polar Q u v' = 0 := by rw [polar_comm]; exact lh_mem_perp.1 hv' u hu
       have key : polar Q (a u • g v) (a u • g v') = polar Q (cv • u + v) (cv' • u + v') := by
@@ -417,7 +409,7 @@ theorem lh_charTwo_of_rad {Q : QuadraticForm K V} {W : Submodule K V} [CharP K 2
       obtain ⟨v, hv, hvw⟩ := Submodule.mem_map.1 hw'
       rw [← hvw]
       show (x : V ≃ₗ[K] V)⁻¹ ((x : V ≃ₗ[K] V) v) ∈ W
-      rw [lh_inv_app]
+      rw [LinearEquiv.inv_apply_apply']
       exact hv
     refine Subgroup.mem_subgroupOf.2 ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -520,7 +512,7 @@ theorem lh_lam_W {n : ℕ} {K : Type} [Field K] (hn : 3 ≤ n)
 
 theorem lh_single_mem_flag {n : ℕ} {K : Type} [Field K] (i : ℕ) (j : Fin n) (hj : (j : ℕ) < i) :
     Pi.single (Sum.inl j) (1 : K) ∈ OrthogonalSplit.flag n K i := by
-  rw [OrthogonalSplit.mem_flag_iff_coord]
+  rw [OrthogonalSplit.mem_flag]
   refine ⟨fun k => by simp, fun k hk => ?_⟩
   have hjk : j ≠ k := fun h => by subst h; omega
   simp [hjk]
@@ -536,17 +528,6 @@ theorem lh_single_inr_mem_Xstar {n : ℕ} {K : Type} [Field K] (hr : 0 < n) :
   rw [OrthogonalSplit.mem_Xstar hr]
   refine ⟨by simp, fun k hk => ?_⟩
   simp [hk]
-
-theorem lh_quadPlus_Xstar {n : ℕ} {K : Type} [Field K] (hr : 0 < n) :
-    ∀ w ∈ OrthogonalSplit.Xstar n K hr, quadPlus n K w = 0 := by
-  intro w hw
-  obtain ⟨h1, h2⟩ := (OrthogonalSplit.mem_Xstar hr).1 hw
-  rw [quadPlus_apply]
-  apply Finset.sum_eq_zero
-  intro m _
-  by_cases hm : m = ⟨n - 1, by omega⟩
-  · rw [hm, h1, zero_mul]
-  · rw [h2 m hm, mul_zero]
 
 theorem lh_frameS {n : ℕ} {K : Type} [Field K] (hn : 4 ≤ n) {u : Fin n ⊕ Fin n → K}
     (hu : u ∈ OrthogonalSplit.Xstar n K (by omega)) (hu0 : u ≠ 0) :
@@ -614,9 +595,9 @@ theorem lh_charTwo_flag_lt {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     CharTwo (lh_stab (quadPlus n K) (OrthogonalSplit.flag n K i)) := by
   have : Finite (orthElementaryGroup (quadPlus n K)) := finite_orthElementaryGroup
   have hWin : ∀ w ∈ OrthogonalSplit.flag n K i, ∀ k, w (Sum.inr k) = 0 :=
-    fun w hw k => ((OrthogonalSplit.mem_flag_iff_coord).1 hw).1 k
+    fun w hw k => ((OrthogonalSplit.mem_flag).1 hw).1 k
   have hWl : ∀ w ∈ OrthogonalSplit.flag n K i, w (Sum.inl (⟨n - 1, by omega⟩ : Fin n)) = 0 :=
-    fun w hw => ((OrthogonalSplit.mem_flag_iff_coord).1 hw).2 _ (by show i ≤ n - 1; omega)
+    fun w hw => ((OrthogonalSplit.mem_flag).1 hw).2 _ (by show i ≤ n - 1; omega)
   have hne : ∃ u ∈ OrthogonalSplit.flag n K i, u ≠ 0 := by
     refine ⟨Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : K),
       lh_single_mem_flag i _ (by show 0 < i; omega), ?_⟩
@@ -634,7 +615,7 @@ theorem lh_charTwo_flag_top {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ
     CharTwo (lh_stab (quadPlus n K) (OrthogonalSplit.flag n K n)) := by
   have : Finite (orthElementaryGroup (quadPlus n K)) := finite_orthElementaryGroup
   have hWin : ∀ w ∈ OrthogonalSplit.flag n K n, ∀ k, w (Sum.inr k) = 0 :=
-    fun w hw k => ((OrthogonalSplit.mem_flag_iff_coord).1 hw).1 k
+    fun w hw k => ((OrthogonalSplit.mem_flag).1 hw).1 k
   have hWe : ∀ j : Fin n, Pi.single (Sum.inl j) (1 : K) ∈ OrthogonalSplit.flag n K n :=
     fun j => lh_single_mem_flag n j j.isLt
   have hne : ∃ u ∈ OrthogonalSplit.flag n K n, u ≠ 0 := by
@@ -650,7 +631,7 @@ theorem lh_charTwo_Xstar {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (
     CharTwo (lh_stab (quadPlus n K) (OrthogonalSplit.Xstar n K (by omega))) := by
   have : Finite (orthElementaryGroup (quadPlus n K)) := finite_orthElementaryGroup
   have hr : 0 < n := by omega
-  have hW : ∀ w ∈ OrthogonalSplit.Xstar n K hr, quadPlus n K w = 0 := lh_quadPlus_Xstar hr
+  have hW : ∀ w ∈ OrthogonalSplit.Xstar n K hr, quadPlus n K w = 0 := StandardType.Xstar_singular hr
   have hne : ∃ u ∈ OrthogonalSplit.Xstar n K hr, u ≠ 0 := by
     refine ⟨Pi.single (Sum.inl (⟨0, by omega⟩ : Fin n)) (1 : K),
       lh_single_inl_mem_Xstar hr (⟨0, by omega⟩ : Fin n) (by show (0 : ℕ) ≠ n - 1; omega), ?_⟩
@@ -711,7 +692,7 @@ theorem lh_charTwo_of_faithful {Γ : Type*} [Group Γ] [Finite Γ] {Q : Quadrati
       obtain ⟨v, hv, hvw⟩ := Submodule.mem_map.1 hw'
       rw [← hvw]
       show (ρ x)⁻¹ (ρ x v) ∈ W
-      rw [lh_inv_app]
+      rw [LinearEquiv.inv_apply_apply']
       exact hv
     refine Subgroup.mem_comap.2 ?_
     rw [map_mul, map_mul, map_inv]
@@ -734,21 +715,14 @@ theorem lh_commutator_le_orth {V : Type*} [AddCommGroup V] [Module K V] (Q : Qua
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
 
-theorem lh_toLin_mem_orth {ι : Type} [Fintype ι] [DecidableEq ι] {Q : QuadraticForm K (ι → K)}
-    {Q0 : (ι → K) → K} (hQ : ⇑Q = Q0) {g : Matrix.GeneralLinearGroup ι K}
-    (hg : g ∈ StatedOmega Q0) :
-    toLinEquiv ι K g ∈ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  rw [statedOmega_eq_comap hQ] at hg
-  exact lh_commutator_le_orth Q (Subgroup.mem_comap.1 hg)
-
 theorem lh_omega_scalar_one [CharP K 2] {ι : Type} [Fintype ι] [DecidableEq ι]
     {Q : QuadraticForm K (ι → K)} {Q0 : (ι → K) → K} (hQ : ⇑Q = Q0) {v0 : ι → K}
     (hv0 : Q v0 ≠ 0) {g : Matrix.GeneralLinearGroup ι K} (hg : g ∈ StatedOmega Q0)
     (hs : g ∈ StatedScalars ι K) : g = 1 := by
-  have hO := lh_toLin_mem_orth hQ hg
+  have hO := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.toLinEquiv_mem_orthogonalGroup_of_mem_statedOmega hQ hg
   obtain ⟨c, hc⟩ := mem_scalars.1 ((mem_statedScalars_iff g).1 hs)
   have h1 := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hO v0
-  rw [hc v0, map_smul_eq_sq] at h1
+  rw [hc v0, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h1
   have h2 : (c ^ 2 - 1) * Q v0 = 0 := by linear_combination h1
   have h3 : c ^ 2 - 1 = 0 := (mul_eq_zero.1 h2).resolve_right hv0
   have hc1 : c = 1 := by
@@ -849,19 +823,6 @@ theorem lh_minus_nd {n : ℕ} [CharP K 2] {b c : K} (hb : b ≠ 0)
   · fin_cases j
     · exact hU
     · exact hV
-
-theorem lh_minus_b_ne [Finite K] [CharP K 2] {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    b ≠ 0 := by
-  intro hb
-  have hinj : Function.Injective (fun s : K => s ^ 2) := by
-    intro s t hst
-    have hst' : s ^ 2 = t ^ 2 := hst
-    have h : (s - t) * (s - t) = 0 := by
-      linear_combination hst' + (t * (t - s)) * (CharTwo.two_eq_zero : (2 : K) = 0)
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 h)
-  obtain ⟨s, hs⟩ := (Finite.injective_iff_surjective.1 hinj) c
-  have hs' : s ^ 2 = c := hs
-  exact hirr s (by rw [hb, zero_mul, add_zero, hs', CharTwo.add_self_eq_zero])
 
 theorem lh_minus_v0_ne {n : ℕ} (b c : K) (hn : 4 ≤ n) :
     quadMinus n K b c (Pi.single (Sum.inl (⟨0, by omega⟩ : Fin (n - 1))) (1 : K) +
@@ -964,7 +925,7 @@ theorem pOmegaMinusCharTwo_char2 {K : Type} [Field K] [Finite K] [CharP K 2] {n 
     (hn : 4 ≤ n) (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (i : Fin (n - 1)) :
     CharTwo (statedProjectiveSubspaceStabilizer (StatedQuadMinus n K b c)
       (OrthogonalTail.tailModelFlag (n - 1) K (Fin 2) i)) := by
-  have hb : b ≠ 0 := lh_minus_b_ne hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   have hQ : ⇑(quadMinus n K b c) = StatedQuadMinus n K b c := coe_quadMinus n K b c
   have hv0 := lh_minus_v0_ne (K := K) b c hn
   have : Finite (StatedProj (StatedOmega (StatedQuadMinus n K b c))) := inferInstance
@@ -983,7 +944,7 @@ theorem pOmegaMinusCharTwo_char2 {K : Type} [Field K] [Finite K] [CharP K 2] {n 
     (lh_rho_injective hQ hv0) ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro γ
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ γ
-    exact lh_toLin_mem_orth hQ g.2
+    exact LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.OmSeven.toLinEquiv_mem_orthogonalGroup_of_mem_statedOmega hQ g.2
   · intro u hu y hy
     have hmem : (toLinEquiv (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) K).symm
         (eichler (quadMinus n K b c) u y) ∈ StatedOmega (StatedQuadMinus n K b c) := by

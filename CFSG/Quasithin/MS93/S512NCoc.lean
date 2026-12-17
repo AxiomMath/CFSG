@@ -21,7 +21,7 @@ variable {F : Type} [Field F] [Fintype F] [CharP F 2]
 
 theorem sqf_mul (g g' : MSP.Sp4 F) :
     S5.sqf (MSP.mat (g * g')) = S5.sqf (MSP.mat g) + MSP.mat g *ᵥ S5.sqf (MSP.mat g') := by
-  have hsp := S5.statedSp_eq_jpSp4 (F := F)
+  have hsp := statedSp_eq_sp4' (F := F)
   let ι : MSP.Sp4 F → ↥(Explicit.sp4 F) := fun g => ⟨g, by rw [← hsp]; exact g.2⟩
   exact JonesParshall.spF0_mem (ι g) (ι g')
 

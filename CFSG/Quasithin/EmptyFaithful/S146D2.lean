@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.S146C3
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationTwelveOut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
 public import CFSG.Quasithin.EmptyFaithful.S146T11
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -103,7 +107,7 @@ theorem eq_one_of_commute_components (hrad : CFSG.solvableRadical Y = ⊥) {y : 
   have hcomp := cComp_top_eq_components hrad
   have hfit : CFSG.fittingSubgroup Y = ⊥ := by
     have hsolv : Group.IsSolvable ↥(CFSG.fittingSubgroup Y) := inferInstance
-    have h := A3.le_solvableRadical (inferInstance : (CFSG.fittingSubgroup Y).Normal) hsolv
+    have h := Timmesfeld.Bridge.le_solvableRadical' (inferInstance : (CFSG.fittingSubgroup Y).Normal) hsolv
     rw [hrad] at h
     exact le_bot_iff.mp h
   have hlayer : (CFSG.layer Y).Normal := by
@@ -119,7 +123,7 @@ theorem eq_one_of_commute_components (hrad : CFSG.solvableRadical Y = ⊥) {y : 
     refine Group.isSolvable_of_comm fun a b => ?_
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.mp b.2 a (hCle a.2)
-  have hCbot := A3.le_solvableRadical hCn hCs
+  have hCbot := Timmesfeld.Bridge.le_solvableRadical' hCn hCs
   rw [hrad] at hCbot
   have hyC : y ∈ Subgroup.centralizer (CFSG.layer Y : Set Y) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -196,19 +200,6 @@ theorem eq_one_of_commute_modO2Image {H : Subgroup G} (h : OddCoreModTwoTrivial 
   obtain ⟨L, hL, rfl⟩ := exists_cComp_modO2Image_eq hK
   exact hy L hL r hr
 
-omit [Finite G] in
-theorem mk_mem_normalizer_modO2Image {H K : Subgroup G} {x : G} (hxH : x ∈ H)
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ ∈
-      Subgroup.normalizer (modO2Image H K : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  have h1 : (⟨x, hxH⟩ : ↥H) ∈ Subgroup.normalizer ((K.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro z
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    have := Subgroup.mem_normalizer_iff.mp hx (z : G)
-    simpa using this
-  exact Subgroup.le_normalizer_map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) ⟨_, h1, rfl⟩
-
 theorem exists_inner_of_odd {H L : Subgroup G} (hL : L ∈ cComp H)
     (hLt : KbarIsL3Two L ∨ KbarIsA6 L) {x : G} (hxH : x ∈ H)
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hxo : Odd (orderOf x)) :
@@ -227,7 +218,7 @@ theorem exists_inner_of_odd {H L : Subgroup G} (hL : L ∈ cComp H)
     exact hK.of_mulEquiv e
   set xs := QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ with hxs
   have hn : xs ∈ Subgroup.normalizer (R : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
-    mk_mem_normalizer_modO2Image hxH hxL
+    Vol2.Ch10.SecB.mk_mem_normalizer hxH hxL
   have hodd : Odd (orderOf (R.normalizerMonoidHom ⟨xs, hn⟩)) := by
     have h1 : orderOf (R.normalizerMonoidHom ⟨xs, hn⟩) ∣ orderOf (⟨xs, hn⟩ :
         ↥(Subgroup.normalizer (R : Set (↥H ⧸ CFSG.pCore 2 ↥H)))) := orderOf_map_dvd _ _
@@ -250,7 +241,7 @@ theorem odd_mem_normalizer_of_mem_cComp (hK : quasithinIsQTKECat G) (hs : IsSimp
   · exact ((Subgroup.normal_subgroupOf_iff_le_normalizer (le_of_mem_cComp hL)).mp hn) hxH
   · by_contra hxn
     have hM : conjSub x L ∈ cComp H := map_conj_mem_cComp hL hxH
-    have hML : conjSub x L ≠ L := fun h => hxn (A38.map_conj_eq_iff.mp h)
+    have hML : conjSub x L ≠ L := fun h => hxn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hmemS : ∀ y ∈ H, conjSub y L ∈ conjSubgroupsBy H L := fun y hy => ⟨y, hy, rfl⟩
     have hLS : L ∈ conjSubgroupsBy H L := ⟨1, H.one_mem, (conjSub_one L).symm⟩
     have hNL : conjSub x (conjSub x L) = L := by
@@ -271,7 +262,7 @@ theorem odd_mem_normalizer_of_mem_cComp (hK : quasithinIsQTKECat G) (hs : IsSimp
       have := Set.ncard_le_ncard hsub hfin
       omega
     have hxx : x * x ∈ Subgroup.normalizer (L : Set G) := by
-      apply A38.map_conj_eq_iff.mp
+      apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
       have : conjSub (x * x) L = L := by rw [conjSub_mul]; exact hNL
       exact this
     obtain ⟨c, hc⟩ := hxo
@@ -316,7 +307,7 @@ theorem cComp_subset_pair (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
       have := (hLC ha).2.2 b hb
       simpa [commutatorElement_def] using this
     rwa [perfect_of_mem_cComp hL] at hcomm'
-  have : Group.IsSolvable ↥(pCoreOf 2 H) := isSolvable_pCoreOf_two H
+  have : Group.IsSolvable ↥(pCoreOf 2 H) := Vol2.Ch11.SecS.isSolvable_pCoreOf_two H
   exact not_isSolvable_of_mem_cComp hL
     (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hLQ)
       (Subgroup.inclusion_injective hLQ))
@@ -334,7 +325,7 @@ theorem mem_perfectCore_of_odd_of_inv_mul_mem [Finite G] {H : Subgroup G} {x a :
     x ∈ perfectCore H := by
   have haH' : a ∈ H := perfectCore_le H haH
   obtain ⟨j, hj⟩ : ∃ j : ℕ, (x⁻¹ * a) ^ 2 ^ j = 1 :=
-    exists_pow_two_pow_eq_one_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hq
+    exists_pow_two_pow_eq_one (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hq
   have hN := perfectCore_normal H
   let f : ↥H →* ↥H ⧸ (perfectCore H).subgroupOf H := QuotientGroup.mk' _
   have hfa : f ⟨a, haH'⟩ = 1 := (QuotientGroup.eq_one_iff _).mpr (by
@@ -435,7 +426,7 @@ theorem conc14623_one_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) {T M : Subgrou
   have hTH : T ≤ mcOf T := hHTM.1.1
   have hTsyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTH
   have hsup : mcOf T = oTwoUpper (mcOf T) ⊔ T := by
-    rw [sup_comm, ← F6.twoResidual_eq_oTwoUpper]
+    rw [sup_comm, ← H13.twoResidual_eq_oTwoUpper_bridge]
     exact (sup_twoResidual_eq hTsyl).symm
   have hge : oTwoUpper (mcOf T) ≤ perfectCore (mcOf T) := by
     refine (Subgroup.closure_le _).mpr fun x hx => ?_

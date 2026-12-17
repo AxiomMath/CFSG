@@ -112,13 +112,6 @@ theorem isSubnormal_iSup_blocks {H : Subgroup G} {ι : Type} [Finite ι] {B : ι
   rwa [h2]
 
 omit [Finite G] in
-theorem mem_normalizer_iSup_of_forall {ι : Type*} {A : ι → Subgroup G} {g : G}
-    (h : ∀ i, g ∈ Subgroup.normalizer (A i : Set G)) :
-    g ∈ Subgroup.normalizer ((⨆ i, A i : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => Subgroup.mem_normalizer_iff_map_conj_eq.1 (h i)
-
-omit [Finite G] in
 theorem le_normalizer_of_commute {A B C : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hCB : C ≤ B) : A ≤ Subgroup.normalizer (C : Set G) := by
   intro a ha

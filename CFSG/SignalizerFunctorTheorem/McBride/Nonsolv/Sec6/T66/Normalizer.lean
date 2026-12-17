@@ -4,6 +4,10 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KBasic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KHat
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.CentralizerK.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,10 +31,10 @@ theorem map_conj_mem_mcalA {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set Γ
   refine ⟨map_conj_mem_mcal hM.1 hgX, fun hs => hM.2 ?_⟩
   rcases inv_mem_or hg with hg' | hg'
   · have h := smear_map_conj_of_mem (J := M.map (MulAut.conj g).toMonoidHom) (A := A) hg'
-    rw [L514.map_conj_map_conj_inv] at h
+    rw [conj_conj_inv] at h
     rwa [h]
   · have h := isSolvable_smear_map_conj_of_mem_centralizer hg' hs
-    rwa [L514.map_conj_map_conj_inv] at h
+    rwa [conj_conj_inv] at h
 
 theorem mem_normalizer_kUp {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set Γ))
     (hg : g ∈ A ∨ g ∈ Subgroup.centralizer (A : Set Γ)) :
@@ -39,7 +43,7 @@ theorem mem_normalizer_kUp {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set Γ
     unfold kUp
     rw [sSup_eq_iSup]
   rw [hkUp]
-  exact L514.mem_normalizer_sSup (fun _ hJ => map_conj_mem_mcalA hgX hg hJ)
+  exact mem_normalizer_sSup_of_map_mem_gn (fun _ hJ => map_conj_mem_mcalA hgX hg hJ)
     fun _ hJ => map_conj_mem_mcalA (inv_mem hgX) (inv_mem_or hg) hJ
 
 theorem mem_normalizer_kDown {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set Γ))
@@ -61,7 +65,7 @@ theorem mem_normalizer_kDown {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set 
 theorem mem_normalizer_kDown_inf_kOf {g : Γ} (hgX : g ∈ Subgroup.normalizer (X : Set Γ))
     (hg : g ∈ A ∨ g ∈ Subgroup.centralizer (A : Set Γ)) :
     g ∈ Subgroup.normalizer ((kDown X A ⊓ kOf X : Subgroup Γ) : Set Γ) :=
-  L514.mem_normalizer_inf (mem_normalizer_kDown hgX (mem_normalizer_kUp hgX hg))
+  mem_normalizer_inf_of_mem (mem_normalizer_kDown hgX (mem_normalizer_kUp hgX hg))
     (mem_normalizer_kOf_of_mem_normalizer hgX)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.T66

@@ -12,6 +12,7 @@ import CFSG.Assembly.GL83StatedBridge
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Shared.Quasithin.EmptyFaithful.S146zMListCl
 
 public section
 
@@ -44,28 +45,6 @@ theorem hdRo7CKCoordAux_spLift
     rwa [hnK] at h
   obtain ⟨φ, hinj, hrange⟩ := ggSpLiftInput_holds G K labK.rank 1 hfour hperf hmodel
   exact ⟨labK.rank, φ, hfour, hinj, hrange⟩
-
-private theorem hdRo7CKCoordAux_three_dvd_quotient {X : Type} [Group X] [Finite X]
-    (tag : LargeEvenLieTag) (r n : ℕ)
-    (h : CFSG.Assembly.LargeEvenRawDatum ⟨tag, r, n⟩
-      (fun R _ _ _ => Nonempty (X ≃* R)))
-    (htag : tag = .B ∨ tag = .C) (_hn : n = 1) (hr : 1 ≤ r) :
-    3 ∣ Nat.card X := by
-  rcases htag with hB | hC
-  · subst hB
-    dsimp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeSymplectic] at h
-    obtain ⟨K, hf, hfin, hK, ⟨e⟩⟩ := h
-    have e' : X ≃* LargeEvenProj (LargeEvenSpGroup K r) := by simpa using e
-    rw [Nat.card_congr e'.toEquiv]
-    rw [largeEvenProj_eq_statedProj, largeEvenSpGroup_eq_statedSp]
-    exact CFSG.Quasithin.three_dvd_card_psp hr
-  · subst hC
-    dsimp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeSymplectic] at h
-    obtain ⟨K, hf, hfin, hK, ⟨e⟩⟩ := h
-    have e' : X ≃* LargeEvenProj (LargeEvenSpGroup K r) := by simpa using e
-    rw [Nat.card_congr e'.toEquiv]
-    rw [largeEvenProj_eq_statedProj, largeEvenSpGroup_eq_statedSp]
-    exact CFSG.Quasithin.three_dvd_card_psp hr
 
 theorem hdRo7CKCoordAux_x_decomp
     (hRig : GGLabelRigidInput)
@@ -123,7 +102,7 @@ theorem hdRo7CKCoordAux_component_K_z (hLB : GGLBalanceInput)
       · rw [hC] at hΛJ; exact hΛJ.2.1
     omega
   have h3Q : 3 ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) :=
-    hdRo7CKCoordAux_three_dvd_quotient labJ.tag labJ.rank labJ.n hJlab hBCJ hnJ hrJ
+    hdRo7CAJAux_three_dvd_quotient labJ.tag labJ.rank labJ.n hJlab hBCJ hnJ hrJ
   have h3J : 3 ∣ Nat.card ↥J :=
     h3Q.trans (Subgroup.card_quotient_dvd_card (Subgroup.center ↥J))
   have hpJ : p ∣ Nat.card J := by rw [hp3]; exact h3J
@@ -214,7 +193,7 @@ theorem hdRo7CKCoordAux_support_of_statedSp
     rw [hlab_eq]
     exact hJlab
   rw [← hc] at hJ'
-  have hsupp_c := hdRo7CKCoordAux_supp_frame (hRig := hRig) (ζ := ζ) hζ hdim (m := m) hm5
+  have hsupp_c := hdRo7CKCoordAux_supp_frame_core (hRig := hRig) (ζ := ζ) hζ hdim (m := m) hm5
     F c (J.comap φ) hJ' htagJ hlabel
   exact hdRo7CKCoordAux_coord_transfer_core hRig n hy hz τ hp3 hn h0 hmodel hmem φ hinj hrange
     F c t hc ht rfl hsupp_c

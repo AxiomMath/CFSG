@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestW
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterRestCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -43,9 +45,9 @@ theorem outerRest_exists_centralizing_of_ne_three (hc : U3C1OuterConf G L f t T 
     normalizer_le_normalizer_inf_centralizer _ (hc.normalizer_szR_le h hS2 hk hy).2.2.1
   have hN₀V : N₀ ≤ V := outerRestOmega_le hc.comm _
   have hVW : V ≤ W := le_sup_left
-  have htW : t ∈ W := mem_sup_right (mem_zpowers t)
+  have htW : t ∈ W := Subgroup.mem_sup_right (mem_zpowers t)
   have hN₀W : N₀ ≤ W := hN₀V.trans hVW
-  have htV : t ∉ V := fun ht => hc.outerRest_t_not_mem h hS2 hk (mem_sup_right ht)
+  have htV : t ∉ V := fun ht => hc.outerRest_t_not_mem h hS2 hk (Subgroup.mem_sup_right ht)
   have : (N₀.subgroupOf W).Normal :=
     (normal_subgroupOf_iff_le_normalizer hN₀W).mpr (hc.outerRest_W_le_normalizer_powKer h)
   set N := N₀.subgroupOf W with hNdef
@@ -126,7 +128,7 @@ theorem outerRest_exists_centralizing_of_ne_three (hc : U3C1OuterConf G L f t T 
     · rw [disjoint_iff, eq_bot_iff]
       intro x hx
       obtain ⟨hxU, hxt⟩ := mem_inf.mp hx
-      rcases mem_zpowers_involution_eq_one_or_eq (hV t') hxt with rfl | rfl
+      rcases mem_zpowers_of_sq (hV t') hxt with rfl | rfl
       · exact one_mem _
       · exact absurd hxU ht'U
     · rw [codisjoint_iff, eq_top_iff]
@@ -135,7 +137,7 @@ theorem outerRest_exists_centralizing_of_ne_three (hc : U3C1OuterConf G L f t T 
       obtain ⟨r, hr, hx | hx⟩ := hc.outerRest_mem_W h x.2
       · have : x = ⟨r, hVW hr⟩ := Subtype.ext hx
         rw [this]
-        exact mem_sup_left ((memU _).mpr hr)
+        exact Subgroup.mem_sup_left ((memU _).mpr hr)
       · have : x = ⟨r, hVW hr⟩ * ⟨t, htW⟩ := Subtype.ext hx
         rw [this, QuotientGroup.mk_mul]
         exact mul_mem_sup ((memU _).mpr hr) (mem_zpowers t')

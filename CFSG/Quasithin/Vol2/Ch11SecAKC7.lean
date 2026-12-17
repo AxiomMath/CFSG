@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8RadLift
 public import CFSG.Quasithin.Vol2.KGNatSL3LineFacts
 public import CFSG.Quasithin.Background.C118NoOuterAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -128,7 +129,7 @@ theorem exists_scalar [Finite K] (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0
       rw [hsecf, upart_q6, hfs, hsecf, upart_act _ (q6_mem_two _ _), upart_q6, hA])
     simp only [hT]
     rw [hθf _ (hsecU _) _ hsU h1, hθS _ hγS _ (hsecU x), hfs, upart_act _ (hθF _ (hsecU x)), hA]
-  obtain ⟨d, hd⟩ := commutant_sl2 T hadd hcomm
+  obtain ⟨d, hd⟩ := schur_vec T hadd hcomm
   refine ⟨d, fun u hu => ?_⟩
   have hsecu : f u = f (sec (upart (g2Act g⁻¹ (f u)))) :=
     hdet u hu _ (hsecU _) (by rw [hsecf, upart_q6])
@@ -136,7 +137,7 @@ theorem exists_scalar [Finite K] (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0
     apply eq_of_upart_eq (hθF u hu) ((stdF K 2).smul_mem d (mem_gmapG.mp hu))
     rw [upart_smul, ← hd, hT, hθf _ hu _ (hsecU _) hsecu]
   have h3 := congrArg (g2Act g) h2
-  rwa [g2Act_apply_inv, G2Q8.g2Act_smul, g2Act_apply_inv] at h3
+  rwa [g2Act_apply_inv, JonesParshall.g2Act_smul, g2Act_apply_inv] at h3
 
 theorem lineFacts [Finite K] [Finite (MulAut W)] (hW : ∀ w : W, w ^ 2 = 1)
     (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c₀ ≠ 0) (hc1 : c₀ ≠ 1)

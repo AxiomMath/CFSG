@@ -31,16 +31,6 @@ end CFSG.LocalAnalysis.EvenBN.LinearThree.CaseBNotation
 
 namespace CFSG.ComponentClassification.GS79bSec5
 
-private theorem exists_mul_ne_mul_of_isQuasisimple {H : Type*} [Group H]
-    (hq : CFSG.Open.IsQuasisimple H) : ∃ x y : H, x * y ≠ y * x := by
-  have hnt : Nontrivial H := CFSG.ComponentClassification.Quasisimple.nontrivial hq
-  have hperf : Group.IsPerfect H := ⟨hq.1⟩
-  have hnon : ¬ IsMulCommutative H :=
-    @Group.IsPerfect.not_isMulCommutative H _ hnt hperf
-  rw [isMulCommutative_iff] at hnon
-  push Not at hnon
-  exact hnon
-
 omit [Finite G]
   in
 private theorem mem_center_of_mul_conj_eq_one {P : Subgroup G} {t : G} (ht : t * t = 1)
@@ -169,7 +159,7 @@ theorem exists_seitz43_product {K : Type} [Field K] [Finite K] [CharP K 2]
     exact isCyclic_of_surjective (hH := d.sector.cyclic) (Sylow.equiv d.R S).toMonoidHom
       (Sylow.equiv d.R S).surjective
   have hnab : ∃ x ∈ G₁, ∃ y ∈ G₁, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_of_isQuasisimple hq
+    obtain ⟨x, y, hxy⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hq
     refine ⟨x, x.2, y, y.2, fun h => ?_⟩
     exact hxy (Subtype.ext h)
   have hne : G₁.map (MulAut.conj d.t).toMonoidHom ≠ G₁ :=

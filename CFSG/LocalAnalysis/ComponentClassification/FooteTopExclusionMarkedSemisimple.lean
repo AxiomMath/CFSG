@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedEmbedding
 public import CFSG.LocalAnalysis.ComponentClassification.FooteMarkedSignalizer
 public import CFSG.Adapters.CatalogAgree
 public import CFSG.Assembly.OpenBridges
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +74,7 @@ theorem choiceSemisimple_of_vanishing {T : Type} [Group T] [IsSimpleGroup T]
       hB₀K'.trans (GSThmB.B5a.le_coreActionKernel_of_ne hK.1.1 hK'.1.1 hK.1.2 hK'.1.2
         (Ne.symm hK'K))
     obtain ⟨hcov, -, -⟩ := FooteMarked.fixedShadow_cover_quotient
-      (FooteMarked.Marked.quotient_quasisimple hFam hK.2) (FooteMarked.isPGroup_of_isKleinFour hB₀)
+      (FooteMarked.Marked.quotient_quasisimple hFam hK.2) (isPGroup_of_isKleinFour hB₀)
       hB₀C
     obtain ⟨e⟩ := hK.2.2.1
     obtain ⟨V, hVP, hV4⟩ := FooteMarked.exists_isKleinFour_le_of_sup_oddCoreIn
@@ -83,7 +87,7 @@ theorem choiceSemisimple_of_vanishing {T : Type} [Group T] [IsSimpleGroup T]
       intro b hb hb1
       have hbK : b ∈ UnbalancedLayer.coreActionKernel K := hB₀C hb
       obtain ⟨J, hJ, hJm, -, hJcov⟩ := hST K hK.2 (zpowers b)
-        ((FooteMarked.isPGroup_of_isKleinFour hB₀).to_le (zpowers_le.mpr hb)) (zpowers_le.mpr hbK)
+        ((isPGroup_of_isKleinFour hB₀).to_le (zpowers_le.mpr hb)) (zpowers_le.mpr hbK)
         (zpowers_ne_bot.mpr hb1)
       rw [FooteMarked.fixedShadow_zpowers] at hJcov
       rw [UnbalancedLayer.centralizer_zpowers_eq] at hJ
@@ -121,7 +125,7 @@ theorem choiceSemisimple_of_vanishing {T : Type} [Group T] [IsSimpleGroup T]
         (le_normalizer ((map_subtype_le _) hx.1))
         (mem_centralizer_singleton_iff.mp hx.2).symm
     have hKP := FooteMarked.eq_of_sup_oddCoreIn_eq_of_le_normalizer hK.2.1 hcov hOK
-    obtain ⟨b, hb, hb1⟩ := FooteMarked.exists_ne_one_of_isKleinFour hB₀
+    obtain ⟨b, hb, hb1⟩ := exists_ne_one_of_isKleinFour hB₀
     rw [← hKP, ← (hshadow b hb hb1).1]
     exact (hshadow b hb hb1).2
   refine ⟨hquasi, ?_⟩
@@ -143,7 +147,7 @@ theorem choiceSemisimple_of_vanishing {T : Type} [Group T] [IsSimpleGroup T]
     intro y hy
     exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hKK' hy) b hbK).symm
   obtain ⟨J, hJ, hJm, -, hJcov⟩ := hST K' hK'.2 (zpowers b)
-    ((FooteMarked.isPGroup_of_isKleinFour hE4).to_le (zpowers_le.mpr hbE))
+    ((isPGroup_of_isKleinFour hE4).to_le (zpowers_le.mpr hbE))
     (GSLit.mem_coreActionKernel_of_le_centralizer
       (by rw [← UnbalancedLayer.centralizer_zpowers_eq]; exact hK'b) |> zpowers_le.mpr)
     (zpowers_ne_bot.mpr hb1)
@@ -220,8 +224,8 @@ theorem footeMarkedVanishing_of_absorption_of_factorCover
     exact Nat.coprime_two_left.mp
       (wGroup_spec_of_isomorphicFamily hFam hK1.2 hK2.2 hE4 hV4 hEB hBF hB
         hVK1 hEK2 hBKi hVK2kern h8).1
-  obtain ⟨e0, he0E, he01⟩ := Sol76.Sig.exists_mem_ne_one_of_isKleinFour hE4
-  have he02 : orderOf e0 = 2 := FooteMarked.orderOf_eq_two_of_isKleinFour hE4 he0E he01
+  obtain ⟨e0, he0E, he01⟩ := exists_ne_one_of_isKleinFour hE4
+  have he02 : orderOf e0 = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE4 he0E he01
   have hWbot : W = ⊥ := by
     by_contra hWne
     have hHproper : H < ⊤ := by
@@ -251,12 +255,12 @@ theorem footeMarkedVanishing_of_absorption_of_factorCover
         (CFSG.ComponentClassification.Foote5.SolMax.le_coreActionKernel_of_ne
           hKopp.1 hKx.1 hOppNe) hxKx
       obtain ⟨J, hJ⟩ := exists_fixedShadowHull hST hKopp.2
-        (isPGroup_zpowers_of_orderOf_eq_two hx2) (Subgroup.zpowers_le.mpr hxKopp)
-        (FooteMarked.zpowers_ne_bot_of_orderOf_eq_two hx2)
+        (isPGroup_zpowers_of_two hx2) (Subgroup.zpowers_le.mpr hxKopp)
+        (zpowers_ne_bot_of_orderOf_eq_two hx2)
       have hJC : J ∈ markedComponents S T (centralizer ({x} : Set G)) := by
         refine ⟨?_, hJ.marked⟩
         have hcomp := hJ.isTwoComponentIn
-        rwa [CFSG.GroupTheory.centralizer_zpowers_eq] at hcomp
+        rwa [UnbalancedLayer.centralizer_zpowers_eq] at hcomp
       have hJCg : CFSG.conjugate J g ∈ markedComponents S T (centralizer ({x} : Set G)) :=
         (markedComponents_conjugate_iff hFam (centralizer ({x} : Set G)) ⟨g, hg⟩ J).mp hJC
       have hJH : J ≤ H :=
@@ -304,7 +308,7 @@ theorem footeMarkedVanishing_of_absorption_of_factorCover
         (K := J) (X := J) le_rfl (sup_eq_left.mpr (map_subtype_le _)) eJ hT4
       have hAKm : A ≤ Km := hAJ.trans hJKm
       have hAgJg : CFSG.conjugate A g ≤ CFSG.conjugate J g :=
-        CFSG.GroupTheory.conjugate_mono g hAJ
+        LiteratureLocal.conjugate_mono' g hAJ
       have hAgKmG : CFSG.conjugate A g ≤ KmG := hAgJg.trans hJgKmG
       have hxA : x ∈ centralizer (A : Set G) := by
         rw [Subgroup.mem_centralizer_iff]

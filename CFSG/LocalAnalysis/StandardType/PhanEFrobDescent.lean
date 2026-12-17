@@ -51,7 +51,7 @@ private theorem p9uFD_phi_ε (F : FrobData D n H w₀) {n₀ : K} (L : StdLevi F
     (hop : ∀ i, F.op i = i) (i : Fin D.rank) (A : SL(2, L.Fld)) :
     F.φ (L.ε i A) = L.ε i (Matrix.SpecialLinearGroup.map L.θ A) := by
   have h : (F.φ).comp (L.ε i) = (L.ε i).comp (Matrix.SpecialLinearGroup.map L.θ) := by
-    apply sl2_hom_ext
+    apply SectionRank.EvenCover.sl2_hom_ext
     · intro c
       simp only [MonoidHom.coe_comp, Function.comp_apply, L.phi_upper i c, hop i,
         p9uFD_map_sl2Upper F L c]

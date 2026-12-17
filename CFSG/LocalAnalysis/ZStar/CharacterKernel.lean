@@ -44,7 +44,7 @@ private theorem matrix_eq_one_of_mul_self_eq_one_of_trace_eq
     rw [IsIdempotentElem, ← map_mul, hE2]
   have hetrace : LinearMap.trace K (Fin n → K) e = 0 := by
     change LinearMap.trace K (Fin n → K) (Matrix.toLin' E) = 0
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     dsimp only [E]
     rw [Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_one, htrace]
     simp

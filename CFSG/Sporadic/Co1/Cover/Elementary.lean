@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -199,10 +200,6 @@ theorem Cf_add_right (v w w' : Fin n → ZMod 2) : E.Cf v (w + w') = E.Cf v w + 
 
 theorem Cf_self (v : Fin n → ZMod 2) : E.Cf v v = 0 := E.kappa_self _
 
-theorem zmod_two_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b
-  decide
-
 theorem Cf_comm (v w : Fin n → ZMod 2) : E.Cf v w = E.Cf w v := by
   have h := E.Cf_self (v + w)
   rw [E.Cf_add_left, E.Cf_add_right, E.Cf_add_right, E.Cf_self, E.Cf_self, zero_add, add_zero] at h
@@ -267,9 +264,9 @@ theorem comm_of_forms {A B : Matrix (Fin n) (Fin n) (ZMod 2)} (a : E.Act A) (b :
     rw [hc, LinearMap.BilinForm.toMatrix'_apply]; rfl
   have hinv : ∀ (M : Matrix (Fin n) (Fin n) (ZMod 2)) (x : E.Act M), Mᵀ * c * M = c := by
     intro M x
-    have h1 : (Matrix.toBilin' c).comp M.toLin' M.toLin' = Matrix.toBilin' c := by
+    have h1 : (Matrix.toBilin' c).comp M.mulVecLin M.mulVecLin = Matrix.toBilin' c := by
       refine LinearMap.ext₂ fun v w => ?_
-      rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, hform]
+      rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hform]
       exact x.Cf v w
     apply Matrix.toBilin'.injective
     rw [← Matrix.toBilin'_comp, h1]

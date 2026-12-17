@@ -7,7 +7,6 @@ import CFSG.Quasithin.Vol2.GoldschmidtF431D4qModel
 public import CFSG.Quasithin.H13.NQCatD4Irred
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualTriality
 public import CFSG.Quasithin.Vol2.Ch9Sec3FactsF112
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Recognition.F4Moufang
 import CFSG.Quasithin.Recognition.F4Thirtyone
 
@@ -159,7 +158,7 @@ theorem hasModelFacts_d4 (f : ℕ) (hf : 2 ≤ f) :
   · rw [hT', ← map_perfectCore]
     apply Subgroup.map_mono
     intro x hx
-    rw [mem_perfectCore_subgroupOf hPC]
+    rw [H13.Sec53F.ReeF4.mem_perfectCore_subgroupOf hPC]
     have hj : d4Index j = fa0 ∨ d4Index j = fa1 := by
       have h2 : ∀ a : Fin TwistTag.D4.foldedTag.rank, a = fa0 ∨ a = fa1 := by decide
       exact h2 _

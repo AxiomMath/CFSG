@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1SpRad
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -71,10 +73,6 @@ theorem comm_of_fix_sp (h4 : (4 : F) ≠ 0) {A : gsp 2 F} {σ : F ≃+* F}
   have h5 := congrArg (fun M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F =>
     M * ((A : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)) hc
   rw [h5, Matrix.mul_assoc, Matrix.mul_assoc, hA', Matrix.mul_one]
-
-theorem trace_fromBlocks_two (A B C D : Matrix (Fin 2) (Fin 2) F) :
-    Matrix.trace (fromBlocks A B C D) = Matrix.trace A + Matrix.trace D := by
-  simp [Matrix.trace, Matrix.diag, Fintype.sum_sum_type]
 
 theorem comm_blocks {P Q R T C : Matrix (Fin 2) (Fin 2) F}
     (h : fromBlocks P Q R T * fromBlocks 0 C 0 0 = fromBlocks 0 C 0 0 * fromBlocks P Q R T) :
@@ -314,13 +312,6 @@ theorem conjAut_pow_eq_one {r : ℕ} [Fact r.Prime] [CharP F r] {A : gsp 2 F} {l
   refine conjAut_eq_one_of_scalar_sp (c := l ^ r) ?_
   rw [Subgroup.coe_pow, Units.val_pow_eq_pow_val, hA, pow_of_sq_zero hM]
 
-theorem trace_siegel (C : Matrix (Fin 2) (Fin 2) F) :
-    Matrix.trace (fromBlocks (1 : Matrix (Fin 2) (Fin 2) F) C (0 : Matrix (Fin 2) (Fin 2) F)
-      (1 : Matrix (Fin 2) (Fin 2) F)) = 4 := by
-  rw [trace_fromBlocks_two]
-  simp [Matrix.trace]
-  norm_num
-
 theorem trace_siegel_map (σ : F ≃+* F) (C : Matrix (Fin 2) (Fin 2) F) :
     Matrix.trace ((fromBlocks (1 : Matrix (Fin 2) (Fin 2) F) C (0 : Matrix (Fin 2) (Fin 2) F)
       (1 : Matrix (Fin 2) (Fin 2) F)).map σ) = 4 := by
@@ -392,10 +383,6 @@ private theorem sym_e11 : (!![(1 : F), 0; 0, 0] : Matrix (Fin 2) (Fin 2) F)ᵀ =
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
-private theorem sym_e22 : (!![(0 : F), 0; 0, 1] : Matrix (Fin 2) (Fin 2) F)ᵀ = !![0, 0; 0, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 private theorem sym_sig : (!![(0 : F), 1; 1, 0] : Matrix (Fin 2) (Fin 2) F)ᵀ = !![0, 1; 1, 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp
@@ -436,7 +423,7 @@ theorem pow_eq_one_of_fix_spRad2 {r : ℕ} [Fact r.Prime] [CharP F r] [Finite F]
     (comm_nB_of_comm_siegel hσ _ _
       (comm_siegel_of_fix h4 _ sym_e11 (hfix _ (siegelElt_mem_spRad2 _ sym_e11))))
     (comm_nB_of_comm_siegel hσ _ _
-      (comm_siegel_of_fix h4 _ sym_e22 (hfix _ (siegelElt_mem_spRad2 _ sym_e22))))
+      (comm_siegel_of_fix h4 _ burnsideF48_E_transpose (hfix _ (siegelElt_mem_spRad2 _ burnsideF48_E_transpose))))
     (comm_nB_of_comm_siegel hσ _ _
       (comm_siegel_of_fix h4 _ sym_sig (hfix _ (siegelElt_mem_spRad2 _ sym_sig))))
   rw [hbeq, hσ1, map_one, mul_one]

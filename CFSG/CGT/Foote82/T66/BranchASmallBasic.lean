@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ZStar
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.G11Basic
 public import CFSG.CGT.Foote82.T66.MC1Steps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -161,21 +164,11 @@ theorem commutator_sup_zpowers_le (N : Subgroup Γ) [N.Normal]
     map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, ← hi, ← hj]
   exact (Commute.zpow_zpow_self _ i j).eq
 
-theorem orderOf_conj (k x : Γ) : orderOf (k * x * k⁻¹) = orderOf x := by
-  have : k * x * k⁻¹ = MulAut.conj k x := rfl
-  rw [this, MulEquiv.orderOf_eq]
-
 end Conj
 
 section CommSpace
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem glv_mul_apply (a b : GLV V) (v : V) : (a * b) v = a (b v) := rfl
-
-theorem glv_inv_apply_apply (a : GLV V) (v : V) : a⁻¹ (a v) = v := a.symm_apply_apply v
-
-theorem glv_apply_inv_apply (a : GLV V) (v : V) : a (a⁻¹ v) = v := a.apply_symm_apply v
 
 theorem commSpace_conjSg (g : GLV V) (K : Subgroup (GLV V)) (U : Submodule (ZMod 2) V) :
     commSpace (conjSg g K) (conjSub g U) = conjSub g (commSpace K U) := by
@@ -324,7 +317,7 @@ theorem conj_z_mem {g : GLV V} (hg : g ∈ G) : g * z * g⁻¹ ∈ G :=
   G.mul_mem (G.mul_mem hg hc.z_mem) (G.inv_mem hg)
 
 theorem orderOf_conj_z (g : GLV V) : orderOf (g * z * g⁻¹) = 2 := by
-  rw [orderOf_conj, hc.orderOf_z]
+  rw [Monster.GMS.orderOf_conj_aux, hc.orderOf_z]
 
 theorem component_conj {g : GLV V} (hg : g ∈ G) :
     IsComponentOf (conjSg g L) (G ⊓ Subgroup.centralizer ({g * z * g⁻¹} : Set (GLV V))) := by
@@ -351,14 +344,14 @@ theorem eq_of_isComponentOf {a b : GLV V} (ha : a ∈ G) (hb : b ∈ G) {H : Sub
     conjSg a L = conjSg b L := by
   by_contra hne
   exact hc.commutator_conj_ne_bot ha hb
-    (CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hA hB hne)
+    (LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hA hB hne)
 
 theorem component_of_inv_conj {g t : GLV V} (hg : g ∈ G) (htG : t ∈ G) (ht : orderOf t = 2)
     (htc : t ∈ Subgroup.centralizer (conjSg g L : Set (GLV V))) :
     IsComponentOf (conjSg g L) (G ⊓ Subgroup.centralizer ({t} : Set (GLV V))) := by
   have h1 : g⁻¹ * t * g ∈ G := G.mul_mem (G.mul_mem (G.inv_mem hg) htG) hg
   have h2 : orderOf (g⁻¹ * t * g) = 2 := by
-    have := orderOf_conj g⁻¹ t
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ t
     rwa [inv_inv, ht] at this
   have h3 : g⁻¹ * t * g ∈ Subgroup.centralizer (L : Set (GLV V)) :=
     mem_centralizer_conjSg.1 htc
@@ -371,7 +364,7 @@ theorem normalizer_of_centralizer {g t : GLV V} (hg : g ∈ G) (htG : t ∈ G) (
     G ⊓ Subgroup.centralizer ({t} : Set (GLV V)) ≤ Subgroup.normalizer (conjSg g L : Set (GLV V)) := by
   intro x hx
   have hcomp := hc.component_of_inv_conj hg htG ht htc
-  have hcomp' := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcomp hx
+  have hcomp' := BranchAAux.isComponentOf_conj hcomp hx
   have hxg : x * g ∈ G := G.mul_mem hx.1 hg
   have heq : conjSg (x * g) L = conjSg g L := by
     refine hc.eq_of_isComponentOf hxg hg ?_ hcomp
@@ -411,7 +404,7 @@ theorem eq_of_normalizes {a b : GLV V} (ha : a ∈ G) (hb : b ∈ G)
     intro x hx n hn
     refine ⟨A.mul_mem (A.mul_mem hx hn.1) (A.inv_mem hx), ?_⟩
     exact (Subgroup.mem_normalizer_iff.1 (hab hx) n).1 hn.2
-  rcases CFSG.LargeExtraspecial.S5.commute_or_eq_of_normalized (hc.quasisimple_conj a)
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq (hc.quasisimple_conj a)
       inf_le_left hnorm with hcent | heq
   ·
     exfalso
@@ -445,7 +438,7 @@ theorem eq_of_normalizes {a b : GLV V} (ha : a ∈ G) (hb : b ∈ G)
       exact hx'.2
     have hnorm' : ∀ x ∈ B, ∀ n ∈ A, x * n * x⁻¹ ∈ A := fun x hx n hn =>
       (Subgroup.mem_normalizer_iff.1 (hba hx) n).1 hn
-    rcases CFSG.LargeExtraspecial.S5.commute_or_eq_of_normalized (hc.quasisimple_conj b)
+    rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq (hc.quasisimple_conj b)
         hAB hnorm' with hcent | heq'
     · exact absurd (eq_bot_of_le_center (hc.perfect_conj a) hcent hAB) (hc.conj_ne_bot a)
     · exact heq'
@@ -464,7 +457,7 @@ theorem eq_conj_z_of_commute {g u : GLV V} (hg : g ∈ G) (huG : u ∈ G)
   have h1 : g⁻¹ * u * g ∈ G ⊓ Subgroup.centralizer (L : Set (GLV V)) :=
     ⟨G.mul_mem (G.mul_mem (G.inv_mem hg) huG) hg, mem_centralizer_conjSg.1 hu⟩
   have h2 : orderOf (g⁻¹ * u * g) = 2 := by
-    have := orderOf_conj g⁻¹ u
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ u
     rwa [inv_inv, hu2] at this
   have h3 : (g⁻¹ * u * g) * z = z * (g⁻¹ * u * g) := by
     calc (g⁻¹ * u * g) * z = g⁻¹ * (u * (g * z * g⁻¹)) * g := by group

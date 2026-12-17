@@ -43,6 +43,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.CharP.Basic
 
 public section
 
@@ -107,7 +108,7 @@ theorem exists_conj_torusGroup_of_odd_order_lift
       funext i
       exact Units.ext rfl
     have hda : baseChangeGL ι (rootDiagUnit Tag.E6 a') = rootDiagUnit Tag.E6 a := by
-      rw [baseChangeGL_rootDiagUnit, ha']
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha']
     obtain ⟨y, hyA, hyx⟩ := hdesc x₀ (Subgroup.mem_zpowers x₀)
     have hy_pow : y ^ p = rootDiagUnit Tag.E6 a' := by
       apply baseChangeGL_injective (τ := Tag.E6) ι

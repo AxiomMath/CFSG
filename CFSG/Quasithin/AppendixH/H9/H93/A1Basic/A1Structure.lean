@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.AppendixH.H9.H93.A1Basic.A1Param
 public import CFSG.Quasithin.AppendixH.H9.H93.A1Basic.A1Finite
 import CFSG.Quasithin.AppendixH.H9.F2Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.AppendixH.H9.ModelBasic
 
 public section
 
@@ -29,7 +31,7 @@ theorem A1elt_single_two : A1elt (Pi.single 2 1) = pairActN 4 gZJ := by
   apply MulEquiv.ext
   intro x
   obtain ⟨a, b, rfl⟩ := pairVec_surj x
-  rw [A1elt_pairVec, A1_pairActN_gZJ_pairVec]
+  rw [A1elt_pairVec, A1FixedPoints.pairActN_gZJ_pairVec]
   exact congrArg₂ pairVec (A1fst_snd_single_two a b).1 (A1fst_snd_single_two a b).2
 
 theorem A1elt_single_three : A1elt (Pi.single 3 1) = swapN 4 := by
@@ -50,7 +52,7 @@ theorem A1elt_eq_prod (ε : Fin 4 → ZMod 2) :
 
 theorem A1elt_single_mem {K : Subgroup (MulAut (PairN 4))} {i : Fin 4}
     (hi : A1elt (Pi.single i 1) ∈ K) (c : ZMod 2) : A1elt (Pi.single i c) ∈ K := by
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [Pi.single_zero, A1elt_zero]
     exact K.one_mem
   · exact hi

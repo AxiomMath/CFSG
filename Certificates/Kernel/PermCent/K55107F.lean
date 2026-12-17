@@ -6,6 +6,8 @@ public import CFSG.Sporadic.SmallOddCore.Normalizing
 public import CFSG.GH74.KGroups.U33
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -122,7 +124,7 @@ theorem mem_P {p : ℕ} {σ : Equiv.Perm (Fin 28)} (hm : memP p = true) (hp : PR
   obtain ⟨i, hi, e⟩ := List.any_eq_true.1 hm
   obtain ⟨τ, hτ, hτp⟩ := pe_facts.2.1 i (List.mem_range.1 hi)
   rw [Nat.eq_of_beq_eq_true e] at hτp
-  rwa [prep_eq hp hτp]
+  rwa [Suz27216.suzPrep_eq hp hτp]
 
 theorem ex_P {p : ℕ} (hm : memP p = true) : ∃ σ ∈ P, PRep 28 5 p σ := by
   obtain ⟨i, hi, e⟩ := List.any_eq_true.1 hm
@@ -194,7 +196,7 @@ theorem syl_facts : Nat.card (closure (sylP '' {k | k < 6})) = 64 ∧
 
 theorem card_factorization : 2 ^ (Nat.card R).factorization 2 = 64 := by
   rw [card_R, show (12096 : ℕ) = 2 ^ 6 * 189 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   norm_num
@@ -210,11 +212,11 @@ theorem class_facts {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : Equiv.Perm (Fi
     (prep_gP h0 h1) hcl htr hr ht baseL_lt hK
   rw [closure_gP] at hreach
   have hn := ncard_conjClass_of_reps (ng := 2) gP c (by rw [closure_gP]; exact hreach) hcl'
-    ⟨r, hr, prep_eq (hc r hr) ht⟩ hinj
+    ⟨r, hr, Suz27216.suzPrep_eq (hc r hr) ht⟩ hinj
   rw [closure_gP] at hn
   refine ⟨?_, fun y ⟨i, hi, hy⟩ => ?_⟩
   · rw [← hn, ncard_conjClass_mul_card, pe_facts.1]
-  · rw [← prep_eq (hc i hi) hy]
+  · rw [← Suz27216.suzPrep_eq (hc i hi) hy]
     exact hreach i hi
 
 theorem classA : Nat.card ↥(P ⊓ centralizer ({sylP 0} : Set (Equiv.Perm (Fin 28)))) = 96 ∧
@@ -256,7 +258,7 @@ theorem inClasses_spec {p : ℕ} {σ : Equiv.Perm (Fin 28)} (h : inClasses true 
 theorem invol_conj {t : Equiv.Perm (Fin 28)} (htR : t ∈ R) (ht : orderOf t = 2) :
     ∃ g ∈ P, t = g * sylP 0 * g⁻¹ ∨ t = g * U * g⁻¹ := by
   obtain ⟨hS, hSR, hSmem⟩ := syl_facts
-  obtain ⟨x, hxR, hxS⟩ := CFSG.Sporadic.SmallOddCore.exists_conj_mem_of_card hSR
+  obtain ⟨x, hxR, hxS⟩ := CFSG.exists_conj_mem_of_le hSR
     (by rw [hS, card_factorization]) htR ht
   obtain ⟨i, hi, hy⟩ := hSmem _ hxS
   have ht2 : t * t = 1 := by
@@ -295,7 +297,7 @@ theorem invol_conj {t : Equiv.Perm (Fin 28)} (htR : t ∈ R) (ht : orderOf t = 2
     have et : t = (x * h) * r * (x * h)⁻¹ := by
       calc t = x * (x⁻¹ * t * x) * x⁻¹ := by group
         _ = (x * h) * r * (x * h)⁻¹ := by rw [e]; group
-    rcases (mem_sup_zpowers_iff U_sq U_normalizes).1 (R.mul_mem hxR (mem_sup_left hh)) with
+    rcases (mem_sup_zpowers_iff U_sq U_normalizes).1 (R.mul_mem hxR (Subgroup.mem_sup_left hh)) with
       hp | hp
     · exact ⟨x * h, hp, Or.inl et⟩
     · refine ⟨x * h * U, hp, Or.inr ?_⟩

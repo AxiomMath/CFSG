@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13dI2a0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13b2a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,57 +14,12 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-omit [Finite G] in
-private lemma dI2a_closure_pair_iff {a b u : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    u ∈ closure ({a, b} : Set G) ↔ u = 1 ∨ u = a ∨ u = b ∨ u = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-
-private lemma dI2a_y_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) : x₁ ^ 2 * x₁ ^ 2 = 1 := by
-  have h4 : x₁ ^ 4 = 1 := by
-    have := pow_orderOf_eq_one x₁
-    rwa [h.c11.wreath.ord_x₁] at this
-  rw [← pow_add, show (2 : ℕ) + 2 = 4 from rfl, h4]
-
-private lemma dI2a_y_z_comm (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    x₁ ^ 2 * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * x₁ ^ 2 :=
-  CFSG.Open.IsElemAbelian.comm (WreathRel.fourGrp_eq_omega h.c11.wreath).2.1
-    (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-
 private lemma dI2a_mem_V (h : Q13Om t L S x₁ x₂ lam rho tau om) (u : G) :
     u ∈ fourGrp x₁ x₂ ↔
       u = 1 ∨ u = x₁ ^ 2 ∨ u = (x₁ * x₂) ^ 2 ∨ u = x₁ ^ 2 * (x₁ * x₂) ^ 2 := by
   rw [fourGrp]
-  exact dI2a_closure_pair_iff (dI2a_y_sq h) h.c11.wreath.sq_x₁x₂_mul_self
-    (dI2a_y_z_comm h)
-
-private lemma dI2a_z4pow2_pow_four (x : Outside.Z4pow 2) : x ^ 4 = 1 := by
-  revert x
-  decide +kernel
+  exact m11_mem_closure_pair_iff (e0a_y_sq h) h.c11.wreath.sq_x₁x₂_mul_self
+    (e0a_y_z_comm h)
 
 private lemma dI2a_A_pow_four (h : Q13Om t L S x₁ x₂ lam rho tau om) {a : G}
     (ha : a ∈ q13A t tau x₁ x₂ rho) : a ^ 4 = 1 := by
@@ -184,7 +140,7 @@ private lemma dI2a_sq_ker_card (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDC).toEquiv]
   exact dI2a_D_card h
 
-private theorem dI2a_C_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+public theorem dI2a_C_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     Nat.card ↥(q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G)) ≤ 4 := by
   let A := q13A t tau x₁ x₂ rho
   let C := A ⊓ centralizer ({lam} : Set G)
@@ -208,7 +164,7 @@ private theorem dI2a_C_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     _ ≤ 2 * 2 := Nat.mul_le_mul_left 2 hrange
     _ = 4 := by norm_num
 
-private theorem dI2a_exists (h : Q13Om t L S x₁ x₂ lam rho tau om) :
+public theorem dI2a_exists (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ∃ a ∈ q13A t tau x₁ x₂ rho, lam * a * lam⁻¹ = a ∧ a * a = (x₁ * x₂) ^ 2 := by
   let A := q13A t tau x₁ x₂ rho
   let C := A ⊓ centralizer ({lam} : Set G)
@@ -241,13 +197,5 @@ private theorem dI2a_exists (h : Q13Om t L S x₁ x₂ lam rho tau om) :
   calc lam * (c : G) * lam⁻¹ = (lam * (c : G)) * lam⁻¹ := rfl
     _ = ((c : G) * lam) * lam⁻¹ := by rw [← hcomm]
     _ = (c : G) := by group
-
-theorem q13d_card_CA_lam_le (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    Nat.card ↥(q13A t tau x₁ x₂ rho ⊓ centralizer ({lam} : Set G)) ≤ 4 :=
-  dI2a_C_le h
-
-theorem q13d_exists_a_sq_z (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    ∃ a ∈ q13A t tau x₁ x₂ rho, lam * a * lam⁻¹ = a ∧ a * a = (x₁ * x₂) ^ 2 :=
-  dI2a_exists h
 
 end CFSG.OddStandard.SmallF3.HarrisU33.S4B

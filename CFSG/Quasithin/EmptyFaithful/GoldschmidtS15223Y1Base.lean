@@ -72,7 +72,7 @@ omit [Finite G] in
 theorem autOn_oPrimeResidual_le {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hNM : N ≤ M) : autOn (oPrimeResidualOf 3 N) V ≤ oTwoUpper (autOn M V) := by
   intro a ha
-  obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
   have hXP : oPrimeResidualOf 3 N ≤ preOn M V (oTwoUpper (autOn M V)) := by
     refine (Subgroup.closure_le _).mpr ?_
     rintro g ⟨hgN, k, hk⟩
@@ -87,17 +87,12 @@ theorem autOn_oPrimeResidual_le {M V N : Subgroup G} (hMV : M ≤ Subgroup.norma
   exact hxE
 
 omit [Finite G] in
-theorem autOn_sup {X Y V : Subgroup G} (hX : X ≤ Subgroup.normalizer (V : Set G))
-    (hY : Y ≤ Subgroup.normalizer (V : Set G)) : autOn (X ⊔ Y) V = autOn X V ⊔ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_sup_eq hX hY
-
-omit [Finite G] in
 theorem autOn_conjSub_eq {M V Y : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G)) {t : G}
     (htM : t ∈ M) (hYM : Y ≤ M) :
     autOn (conjSub t Y) V =
       (autOn Y V).map (MulAut.conj (conjAct V ⟨t, hMV htM⟩)).toMonoidHom := by
   ext a
-  rw [mem_autOn_iff_exists, Subgroup.mem_map]
+  rw [FLc.mem_autOn_iff, Subgroup.mem_map]
   constructor
   · rintro ⟨x, hx, hxY, rfl⟩
     have hy : t⁻¹ * x * t ∈ Y := mem_conjSub.mp hxY
@@ -110,7 +105,7 @@ theorem autOn_conjSub_eq {M V Y : Subgroup G} (hMV : M ≤ Subgroup.normalizer (
     rw [← h]
     congr 2
   · rintro ⟨d, hd, rfl⟩
-    obtain ⟨y, hy, hyY, rfl⟩ := mem_autOn_iff_exists.mp hd
+    obtain ⟨y, hy, hyY, rfl⟩ := FLc.mem_autOn_iff.mp hd
     have hyM : y ∈ M := hYM hyY
     have hxM : t * y * t⁻¹ ∈ M := M.mul_mem (M.mul_mem htM hyM) (M.inv_mem htM)
     have hxV : t * y * t⁻¹ ∈ Subgroup.normalizer (V : Set G) := hMV hxM

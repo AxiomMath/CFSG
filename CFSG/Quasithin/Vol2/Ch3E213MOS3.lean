@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MOS1
 public import CFSG.GH74.GLS.IVK.Statements.Sec1
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.Quasithin.Background.E2TwoProofFam
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -67,7 +68,7 @@ theorem eq_or_eq (h12d : IVK_1_2d) (hF : L2Field F) (N : L2Notation e) {T₀ : S
     have hy' : y ∈ N.P ⊔ Subgroup.zpowers N.t := hPt.symm ▸ hTPt hy
     have htn : Subgroup.zpowers N.t ≤ Subgroup.normalizer (N.P : Set (MulAut K)) :=
       (Subgroup.zpowers_le).mpr (le_normalizer_P N N.t_mem)
-    obtain ⟨a, ha, b, hb, rfl⟩ := E2P.exists_mul_of_mem_sup_of_le_normalizer' htn hy'
+    obtain ⟨a, ha, b, hb, rfl⟩ := sixK_mem_sup_factor htn hy'
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have h2 : N.t ^ n = 1 ∨ N.t ^ n = N.t := by
       rw [← zpow_mod_orderOf, N.t_order, Nat.cast_ofNat]

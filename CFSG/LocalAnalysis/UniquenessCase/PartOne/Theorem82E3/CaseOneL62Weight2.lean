@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInne
 import CFSG.GroupTheory.PGroup.LtInfNormalizer
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneL62Frame
 import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -57,24 +59,9 @@ theorem normalizes_of_weight_two_of_fix (a b d : Fin 3 → ZMod 3) (hab : a + b 
   revert a d
   decide +kernel
 
-private theorem centralizer_ne_top_of_ne_bot {G : Type} [Group G]
-    (hG : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a) {X : Subgroup G}
-    (hX : X ≠ ⊥) : Subgroup.centralizer (X : Set G) ≠ ⊤ := by
-  obtain ⟨a, b, hab⟩ := hnonab
-  intro htop
-  have hsub : X ≤ Subgroup.center G := (Subgroup.centralizer_eq_top_iff_subset).mp htop
-  have hcenter : Subgroup.center G = ⊥ := by
-    rcases hG.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-  exact hX (eq_bot_iff.mpr (by simpa [hcenter] using hsub))
-
 namespace Case811Sylow.SignedLift
 
 variable {c : Ctx82E3 D} {h : Case811Sylow c} (s : SignedLift h)
-
-private theorem pt_injective : Function.Injective s.pt := fun u v huv =>
-  Multiplicative.ofAdd.injective (s.ptHom_injective (by simpa [ptHom_apply] using huv))
 
 private theorem pt_nsmul (n : ℕ) (v : Fin 3 → ZMod 3) :
     s.pt (n • v) = s.pt v ^ n := by
@@ -82,12 +69,6 @@ private theorem pt_nsmul (n : ℕ) (v : Fin 3 → ZMod 3) :
   | zero => simp [pt_zero]
   | succ n ih =>
       rw [succ_nsmul, pt_add, ih, pow_succ]
-
-private theorem eq_sum_basis (u : Fin 3 → ZMod 3) :
-    u = (u 0).val • (![1, 0, 0] : Fin 3 → ZMod 3) + (u 1).val • (![0, 1, 0] : Fin 3 → ZMod 3) +
-      (u 2).val • (![0, 0, 1] : Fin 3 → ZMod 3) := by
-  revert u
-  decide +kernel
 
 private theorem signed_e0_not_weight_two (σ : Equiv.Perm (Fin 3)) (ε : Fin 3 → ZMod 3)
     (hε : ∀ i, ε i ≠ 0) :
@@ -136,10 +117,6 @@ private theorem weight2_ne_zero {v : Fin 3 → ZMod 3} (hv : Weight2 v) : v ≠ 
   unfold Weight2 at hv
   revert v
   decide +kernel
-
-private theorem zmod_smul_eq_nsmul (c : ZMod 3) (v : Fin 3 → ZMod 3) :
-    c • v = c.val • v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 3), ZMod.natCast_zmod_val]
 
 private theorem eq_sum_basis_smul (u : Fin 3 → ZMod 3) :
     u = u 0 • (![1, 0, 0] : Fin 3 → ZMod 3) + u 1 • (![0, 1, 0] : Fin 3 → ZMod 3) +
@@ -913,7 +890,7 @@ private theorem centralizer_pt_ne_top (v : Fin 3 → ZMod 3) (hv : v ≠ 0) :
   have hzpne : Subgroup.zpowers (s.pt v) ≠ ⊥ := by
     rw [Ne, Subgroup.zpowers_eq_bot]
     exact s.pt_ne_one hv
-  have hCtop := centralizer_ne_top_of_ne_bot D.standing.simple D.standing.nonab hzpne
+  have hCtop := HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b6_centralizer_ne_top D.standing.simple D.standing.nonab hzpne
   simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hCtop
 
 end Case811Sylow.SignedLift

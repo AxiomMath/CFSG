@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWSm77Nine
 public import CFSG.LargeExtraspecial.DWSm77Count
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

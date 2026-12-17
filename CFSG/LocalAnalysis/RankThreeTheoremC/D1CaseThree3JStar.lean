@@ -34,7 +34,7 @@ theorem pRank_mulAut_le_two_of_isCyclic3 {p : ℕ} {X : Type} [Group X] [Finite 
   have hcat : IsCatalogGroup L :=
     IsCatalogGroup.of_mulEquiv e (hX.isCatalogGroup_center_quotient hL)
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   have hTcyc : IsCyclic (T : Subgroup L) := by
     rw [← hT] at hcyc

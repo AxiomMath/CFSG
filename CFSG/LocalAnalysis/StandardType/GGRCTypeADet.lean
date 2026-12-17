@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGResLeaf
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
 import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.GGResLeaf
 
 public section
 
@@ -42,7 +44,7 @@ theorem ggRC_det_cast_eq_zero_of_common_kernel_of_finrank_eq_card {p : ℕ} [Fac
     have h1 : Module.finrank (ZMod p) (a.comp f).range =
         Matrix.rank (C.map (Int.castRingHom (ZMod p))) := by
       rw [hcomp]
-      rfl
+      exact Matrix.finrank_range_mulVecLin _
     rw [h1]
     exact hfull
   have hle : Module.finrank (ZMod p) (a.comp f).range ≤
@@ -62,69 +64,6 @@ theorem ggRC_det_cast_eq_zero_of_common_kernel_of_finrank_eq_card {p : ℕ} [Fac
       (LinearMap.range_eq_top.mp hrangeTop)
   have hz0 : a z = a 0 := by simpa using hzker
   exact hz (hinj hz0)
-
-private theorem l05nC2d_det_eq_of_reindex {n : ℕ} {M₀ : CoxeterMatrix (Fin n)}
-    {C₀ : Matrix (Fin n) (Fin n) ℤ} (hC₀ : GGIntCartan M₀ C₀)
-    (hone : GGAtMostOneMultipleEdge M₀) {ι : Type} [Fintype ι] [DecidableEq ι]
-    (e : Fin n ≃ ι) {C : Matrix ι ι ℤ} (hC : GGIntCartan (M₀.reindex e) C) :
-    C.det = C₀.det := by
-  rcases hC.eq_or_eq_transpose (hC₀.reindex e) (hone.reindex e) with rfl | h
-  · rw [Matrix.det_reindex_self]
-  · rw [h, Matrix.det_transpose, Matrix.det_reindex_self]
-
-private theorem l05nC2d_det_of_weyl {ι : Type} [Fintype ι] [DecidableEq ι] {M : CoxeterMatrix ι}
-    {C : Matrix ι ι ℤ} (hM : GGIsWeylMatrix M) (hC : GGIntCartan M C) :
-    GGIsTypeA M ∨ (GGIsTypeE6 M ∧ C.det = 3) ∨ C.det = 1 ∨ C.det = 2 ∨ C.det = 4 := by
-  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ |
-    ⟨e, h⟩
-  · exact Or.inl ⟨n, e, hn, h⟩
-  · subst h
-    have hd : C.det = 2 := by
-      rw [l05nC2d_det_eq_of_reindex (ggIntCartan_B n) (ggAtMostOneMultipleEdge_B n) e hC,
-        CartanMatrix.B_det (by omega)]
-    exact Or.inr (Or.inr (Or.inr (Or.inl hd)))
-  · subst h
-    have hd : C.det = 4 := by
-      rw [l05nC2d_det_eq_of_reindex (ggIntCartan_D n) (ggAtMostOneMultipleEdge_D n) e hC,
-        CartanMatrix.D_det (by omega)]
-    exact Or.inr (Or.inr (Or.inr (Or.inr hd)))
-  · subst h
-    have hd : C.det = 3 := by
-      rw [l05nC2d_det_eq_of_reindex ggIntCartan_E₆ ggAtMostOneMultipleEdge_E₆ e hC,
-        CartanMatrix.E₆_det]
-    exact Or.inr (Or.inl ⟨⟨e, rfl⟩, hd⟩)
-  · subst h
-    have hd : C.det = 2 := by
-      rw [l05nC2d_det_eq_of_reindex ggIntCartan_E₇ ggAtMostOneMultipleEdge_E₇ e hC,
-        CartanMatrix.E₇_det]
-    exact Or.inr (Or.inr (Or.inr (Or.inl hd)))
-  · subst h
-    have hd : C.det = 1 := by
-      rw [l05nC2d_det_eq_of_reindex ggIntCartan_E₈ ggAtMostOneMultipleEdge_E₈ e hC,
-        CartanMatrix.E₈_det]
-    exact Or.inr (Or.inr (Or.inl hd))
-  · subst h
-    have hd : C.det = 1 := by
-      rw [l05nC2d_det_eq_of_reindex ggIntCartan_F₄ ggAtMostOneMultipleEdge_F₄ e hC,
-        CartanMatrix.F₄_det]
-    exact Or.inr (Or.inr (Or.inl hd))
-  · subst h
-    have hd : C.det = 1 := by
-      rw [l05nC2d_det_eq_of_reindex ggIntCartan_G₂ ggAtMostOneMultipleEdge_G₂ e hC,
-        CartanMatrix.G₂_det]
-    exact Or.inr (Or.inr (Or.inl hd))
-
-private theorem l05nC2d_not_dvd_one_two_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {c : ℤ}
-    (hc : c = 1 ∨ c = 2 ∨ c = 4) : ¬ (p : ℤ) ∣ c := by
-  rintro h
-  rcases hc with rfl | rfl | rfl
-  · exact hp.ne_one (Nat.dvd_one.1 (Int.natCast_dvd_natCast.1 h))
-  · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (Int.natCast_dvd_natCast.1 h))
-  · have h4 : p ∣ 4 := Int.natCast_dvd_natCast.1 h
-    have h22 : p ∣ 2 * 2 := by norm_num at h4 ⊢; exact h4
-    rcases hp.dvd_mul.1 h22 with h2 | h2
-    · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-    · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
 
 theorem ggRC_det_cast_eq_zero_of_kernel {p : ℕ} [Fact p.Prime] {Λ : Type} [Fintype Λ]
     [DecidableEq Λ] {V : Type} [AddCommGroup V] [Module (ZMod p) V] (h : Λ → V)
@@ -162,7 +101,7 @@ theorem ggRC_singular_typeA_or_E6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   rcases l05nC2d_det_of_weyl hM hC with hA | ⟨hE6, hdet3⟩ | hdet1 | hdet2 | hdet4
   · obtain ⟨n, e, hn, hMeq⟩ := hA
     have hCdet : C.det = (n : ℤ) + 1 := by
-      rw [l05nC2d_det_eq_of_reindex (ggIntCartan_A n) (ggAtMostOneMultipleEdge_A n)
+      rw [l05nL3_det_eq_of_reindex (ggIntCartan_A n) (ggAtMostOneMultipleEdge_A n)
         e (hMeq ▸ hC), CartanMatrix.A_det]
     have hdiv : p ∣ n + 1 := by
       rw [hCdet] at hdvd
@@ -174,9 +113,9 @@ theorem ggRC_singular_typeA_or_E6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       rw [hdet3] at hdvd
       exact_mod_cast hdvd
     exact Or.inr ⟨(Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hdiv, hE6⟩
-  · exact absurd hdvd (l05nC2d_not_dvd_one_two_four hp hp2 (Or.inl hdet1))
-  · exact absurd hdvd (l05nC2d_not_dvd_one_two_four hp hp2 (Or.inr (Or.inl hdet2)))
-  · exact absurd hdvd (l05nC2d_not_dvd_one_two_four hp hp2 (Or.inr (Or.inr hdet4)))
+  · exact absurd hdvd (ggTor_not_dvd_small hp hp2 (Or.inl hdet1))
+  · exact absurd hdvd (ggTor_not_dvd_small hp hp2 (Or.inr (Or.inl hdet2)))
+  · exact absurd hdvd (ggTor_not_dvd_small hp hp2 (Or.inr (Or.inr hdet4)))
 
 theorem ggRC_singular_typeA_or_E6_of_rank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ} {C : Matrix Λ Λ ℤ}

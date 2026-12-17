@@ -20,6 +20,9 @@ public import CFSG.Certificates.Kernel.SporSch.RuZWitSound
 import CFSG.Certificates.Kernel.SporSch.MathieuBTSplit
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -31,21 +34,10 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch CFSG.KS.Ru225
   CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.RuG Finset
 
-theorem beq_nat (x y : Nat) : (x == y) = Nat.beq x y := by
-  cases e : Nat.beq x y
-  · simp only [beq_eq_false_iff_ne]
-    exact fun h => absurd (Nat.beq_eq.mpr h) (by simp [e])
-  · exact beq_iff_eq.mpr (Nat.eq_of_beq_eq_true e)
-
-theorem and_bAnd (a b : Bool) : (a && b) = Bool.rec (motive := fun _ => Bool) false b a := by
-  cases a <;> rfl
-
-theorem invsS : ruSGensA.map ruInv = rawInvs 4060 ruSGensA := rfl
-
 theorem lev_eq : ruLevS = rawLevels 4060 (ruField4060 4) (ruBaseArr 4060 ruS4060ChainBase) := rfl
 
-theorem c0 : rcnt (RuSS.LR 0) = 2048 := Nat.eq_of_beq_eq_true cnt0
-theorem c1 : rcnt (RuSS.LR 1) = 8 := Nat.eq_of_beq_eq_true cnt1
+theorem c0 : rcnt (RuSS.LR 0) = 2048 := Nat.eq_of_beq_eq_true CertificateChecks.KernelSporSch.RuSF2.cS0
+theorem c1 : rcnt (RuSS.LR 1) = 8 := Nat.eq_of_beq_eq_true CertificateChecks.KernelSporSch.RuSF2.cS1
 
 theorem lt0 {a : Nat} (ha : a < 2048) : a < rcnt (RuSS.LR 0) := by
   rw [c0]
@@ -82,7 +74,7 @@ theorem rng_of_prep {P : Nat} {g : Equiv.Perm (Fin 4060)} (h : Orb.PRep 4060 12 
 
 theorem prep_of {a : Array Nat} {P : Nat} {g : Equiv.Perm (Fin 4060)} (ha : a = unpack 4060 12 P)
     (h : Rep 4060 a g) : Orb.PRep 4060 12 P g := fun x => by
-  rw [← Orb.unpack_get x.2, ← ha]
+  rw [← SporSch.unpack_getT x.2, ← ha]
   exact h x
 
 theorem tr_prep {i k : Nat} (hi : i < 2) (hk : k < rcnt (RuSS.LR i)) :
@@ -97,7 +89,7 @@ theorem x_eq {i : Nat} (hi : i < 3) : ruFusXA (i + 1) = unpack 4060 12 (X i) := 
     exacts [xW0, xW1, xW2, absurd hi (by omega)]
   have hS : ruSGensA.size = 4 ∧ ∀ j < 4, ruSGensA[j]! = unpack 4060 12 (SG j) :=
     ⟨by simp [ruSGensA, ruSWords], fun j hj => sg_eq hj⟩
-  rw [ruFusXA, invsS]
+  rw [ruFusXA, RuB1K.sginv]
   exact (wordEqK_sound hS pSG hw).1
 
 theorem x_rng {i : Nat} (hi : i < 3) : ∀ x < 4060, pg 12 (mask 12) (X i) x < 4060 :=
@@ -200,7 +192,7 @@ theorem f92 (a b : Nat) (ha : a < 2048) (hb : b < 8) :
         (unpack 4060 12 (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 1)) b)))) == 92) =
     pF92 a b (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 0)) a))
       (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 1)) b)) := by
-  rw [invol a b ha hb, fixc a b hb, beq_nat, and_bAnd]
+  rw [invol a b ha hb, fixc a b hb, CFSG.KC.NatBuckets.beqN, CFSG.and_bAnd]
   rfl
 
 theorem f0 (a b : Nat) (ha : a < 2048) (hb : b < 8) :
@@ -211,7 +203,7 @@ theorem f0 (a b : Nat) (ha : a < 2048) (hb : b < 8) :
         (unpack 4060 12 (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 1)) b)))) == 0) =
     pF0 a b (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 0)) a))
       (RuSS.TR (Nat.add (roff 4060 (4060 * 12) (RuSS.LR 1)) b)) := by
-  rw [invol a b ha hb, fixc a b hb, beq_nat, and_bAnd]
+  rw [invol a b ha hb, fixc a b hb, CFSG.KC.NatBuckets.beqN, CFSG.and_bAnd]
   rfl
 
 theorem tot_of {f v : Nat} (h : Nat.beq (tot f) v = true) : tot f = v := Nat.eq_of_beq_eq_true h

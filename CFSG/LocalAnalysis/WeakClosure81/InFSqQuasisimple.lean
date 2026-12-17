@@ -118,7 +118,7 @@ theorem not_inFSq_zero_of_perfect_bar2 {H X : Subgroup G}
     rw [hbot] at h2
     exact ha1 (by simpa using Subgroup.mem_bot.mp h2)
   exact not_inFSq_zero hnot2 ⟨(Subgroup.zpowers a).map K.subtype, hAne,
-    (CFSG.Open.isElemAbelian_zpowers (p := 2) ha2).map K.subtype⟩
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ha2).map K.subtype⟩
 
 theorem not_inFSq_zero_of_isQuasisimple_bar2 {H X : Subgroup G} (hXH : X ≤ H)
     (hX : CFSG.Open.IsQuasisimple (Bar2 X)) : ¬ InFSq 0 H := by

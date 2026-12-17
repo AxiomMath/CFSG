@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.PRankZeroOfPrimeNotDvd
 public import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 public import CFSG.HardMathSupport.Timmesfeld.Proving.PRankCore
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenBasics
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem normalizer_inter_le_Y_of_nontrivial_le {I D P Y A : Subgroup H} {p d : �
     rw [CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_subgroupOf d
       (hAD.trans le_sup_right)]
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
-    exact CFSG.one_le_pRank_of_dvd_card hd hdvd
+    exact UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd hd hdvd
   intro x hx
   have hxT : x ∈ I ⊔ D := hx.2
   let y : ↥(I ⊔ D) := ⟨x, hxT⟩

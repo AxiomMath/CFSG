@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Syl
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Frm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -77,10 +80,6 @@ theorem kdata_V (h34 : R34Stmt b b₁ b₂) : S.KData J6.V1 J6.c0 (J6.e1 * J6.pp
 
 end Std
 
-omit [Finite H] in
-theorem conj_hom_apply (g x : H) : (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := by
-  simp [MulAut.conj_apply]
-
 theorem abgSylow_to_ff79 {G : Type} [Group G] [Finite G] {P K : Subgroup G}
     (h : CFSG.ABGLocalTools.IsSylowOf 3 P K) : IsSylowOf 3 P K := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -132,8 +131,8 @@ theorem not_conj_TV (h34 : R34Stmt b b₁ b₂) (g : H) :
       simp [hw]
     rw [h2, h1]
     group
-  have hXp : IsPGroup 3 (Subgroup.zpowers w) := isPGroup_zpowers_of_pow_three hw3
-  obtain ⟨n, -, hn⟩ := L14.exists_conj_le_sylowOf hV
+  have hXp : IsPGroup 3 (Subgroup.zpowers w) := CFSG.isPGroup_three_zpowers hw3
+  obtain ⟨n, -, hn⟩ := FF79.exists_conj_le_sylowOf hV
     (Subgroup.zpowers_le.mpr hwN) hXp
   have hnw : n * w * n⁻¹ ∈ Subgroup.zpowers (S.ι J6.c0) := hn w (Subgroup.mem_zpowers w)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hnw
@@ -144,7 +143,7 @@ theorem not_conj_TV (h34 : R34Stmt b b₁ b₂) (g : H) :
     rw [hk, hw]
     group
   obtain ⟨γ, hγ⟩ := J6.conj_c0_d
-  have hcases := zpow_three_cases J6.c0_pow_three k
+  have hcases := zpow_cases J6.c0_pow_three k
   have hB : ∃ x₀ : J6.S6, (x₀ = J6.c₁ * J6.c₂ ∨ x₀ = (J6.c₁ * J6.c₂)⁻¹) ∧
       ∃ g'' : H, g'' * S.ι J6.c₂ * g''⁻¹ = S.ι x₀ := by
     rcases hcases with h1 | h1 | h1

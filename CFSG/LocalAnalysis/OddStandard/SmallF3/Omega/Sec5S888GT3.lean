@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements3
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,25 +11,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
-
-private theorem s888GT3_odd_card_oddCoreIn [Finite G] (H : Subgroup G) :
-    Odd (Nat.card (oddCoreIn H)) := by
-  unfold oddCoreIn CFSG.inSubgroup
-  rw [Subgroup.card_map_of_injective H.subtype_injective]
-  exact CFSG.ABGLocalTools.odd_card_oddCore
-
-private theorem s888GT3_pow_mul {Q : Subgroup G} {o : G}
-    (ho : o ∈ normalizer (Q : Set G)) {q : G} (hq : q ∈ Q) (m : ℕ) :
-    ∃ q' ∈ Q, (q * o) ^ m = q' * o ^ m := by
-  induction m with
-  | zero => exact ⟨1, Q.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨q', hq', h⟩ := ih
-    have hom : o ^ m ∈ normalizer (Q : Set G) := (normalizer (Q : Set G)).pow_mem ho m
-    have hc : o ^ m * q * (o ^ m)⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hom q).mp hq
-    refine ⟨q' * (o ^ m * q * (o ^ m)⁻¹), Q.mul_mem hq' hc, ?_⟩
-    rw [pow_succ, h]
-    group
 
 theorem centS_of_516a (h516a : Asc82Lemma516a) {G : Type} [Group G] [Finite G] {t : G}
     {L S : Subgroup G} {z r : G} {B A K₁ K₂ : Subgroup G} {h : G}
@@ -92,7 +74,7 @@ theorem centS_of_516a (h516a : Asc82Lemma516a) {G : Type} [Group G] [Finite G] {
     simpa using h2.of_dvd_nat h1
   have hsk : s ^ orderOf (o : G) ∈ Qsub K₁ K₂ h := by
     obtain ⟨q', hq', hpow⟩ :=
-      s888GT3_pow_mul (hO_le hoG) hqG (orderOf (o : G))
+      pow_mul_mem_coset (hO_le hoG) hqG (orderOf (o : G))
     rw [← hqoG, hpow, pow_orderOf_eq_one, mul_one]
     exact hq'
   have hcop : Nat.Coprime (orderOf (o : G)) (orderOf s) := by

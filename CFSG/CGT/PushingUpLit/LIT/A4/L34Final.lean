@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Def
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Main
 public import CFSG.CGT.PushingUpLit.LIT.A4.Unique
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,16 +19,6 @@ variable {G : Type} [Group G]
 
 @[expose] def twoOf (M X : Subgroup G) (m a : G) : Two G :=
   ⟨M, X, conjSub m X, a, m * a * m⁻¹⟩
-
-theorem centralizer_single_le_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤
-      Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_centralizer_iff]
-  intro p hp
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
-  have hcz : Commute c z := Subgroup.mem_centralizer_singleton_iff.1 hc
-  exact (hcz.zpow_right n).symm.eq
 
 variable [Finite G] {M X : Subgroup G}
 
@@ -46,7 +37,7 @@ theorem cent_of_a4cfg (c : A4Cfg G M X) {z : G} (hz1 : z ≠ 1) (hz2 : z * z = 1
     exact (hzk x hx).symm
   have hPX : Subgroup.zpowers z ≤ Subgroup.centralizer ((conjSub k X : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2 hzc
-  exact le_trans (centralizer_single_le_zpowers z) (c.centralizer_le hP hP1 hk hPX)
+  exact le_trans (cen_le_centralizer_zpowers z) (c.centralizer_le hP hP1 hk hPX)
 
 theorem cfg_twoOf (c : A4Cfg G M X) {m : G} (h2 : TwoConj M X m) {a : G} (ha : Blk3 X a) :
     (twoOf M X m a).Cfg where

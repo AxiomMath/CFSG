@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2LinTorusAutBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2LinBlocksBasic
 import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneSignedPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
 
 public section
 
@@ -16,41 +18,10 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {K : Type} [Field K]
 
-private theorem planeExt_apply_mat (t : ℕ) (ε : Fin 2) (A : GL (Fin t ⊕ Fin t) K) :
+public theorem planeExt_apply_mat (t : ℕ) (ε : Fin 2) (A : GL (Fin t ⊕ Fin t) K) :
     ((planeExt t ε A : GL (LinIdx t ε) K) : Matrix (LinIdx t ε) (LinIdx t ε) K) =
       Matrix.fromBlocks (A : Matrix (Fin t ⊕ Fin t) (Fin t ⊕ Fin t) K) 0 0 1 :=
   rfl
-
-private theorem tau_apply_mat (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
-    (t : ℕ) (ε : Fin 2) (u : PlaneRaw.V t) :
-    ((tau ζ t ε u : GL (LinIdx t ε) K) : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks
-        (WitSpNs.planeMat fun j =>
-          ((ζ (Multiplicative.ofAdd (u j)) : SpecialLinearGroup (Fin 2) K) :
-            Matrix (Fin 2) (Fin 2) K)) 0 0 1 := by
-  rw [tau_eq_planeExt, planeExt_apply_mat, SpBlocks.coe_tau]
-
-private theorem planeIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (SpBlocks.planeIdem t S) 0 0 0 := by
-  ext x y
-  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
-    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply]
-
-private theorem one_sub_planeIdem_apply_mat (t : ℕ) (ε : Fin 2) (S : Finset (Fin t)) :
-    (1 - planeIdem t ε S false : Matrix (LinIdx t ε) (LinIdx t ε) K) =
-      Matrix.fromBlocks (1 - SpBlocks.planeIdem t S) 0 0 1 := by
-  ext x y
-  rcases x with (i | i) | k <;> rcases y with (j | j) | l <;>
-    simp [planeIdem, SpBlocks.planeIdem, Matrix.fromBlocks, Matrix.diagonal_apply,
-      Matrix.one_apply]
-
-private theorem tau_linear_injective (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K)
-    (t : ℕ) (ε : Fin 2) (hζ : Function.Injective ζ) : Function.Injective (tau ζ t ε) := by
-  intro u v h
-  apply SpBlocks.tau_injective hζ t
-  apply Subtype.ext
-  exact planeExt_injective (K := K) t ε (by simpa only [tau_eq_planeExt] using h)
 
 private theorem planeExt_mem_levi (t : ℕ) (ε : Fin 2) {S : Finset (Fin t)}
     {g : ↥(StatedSp t K)} (hg : g ∈ SpBlocks.levi t S) :
@@ -156,7 +127,7 @@ private theorem commute_tau_of_mem_levi_linear
   have hTP : T * P = P := by
     rw [show T = Matrix.fromBlocks (WitSpNs.planeMat fun j =>
         ((ζ (Multiplicative.ofAdd (u j)) : SpecialLinearGroup (Fin 2) K) :
-          Matrix (Fin 2) (Fin 2) K)) 0 0 1 by simpa [hT] using tau_apply_mat ζ t ε u,
+          Matrix (Fin 2) (Fin 2) K)) 0 0 1 by simpa [hT] using coe_tau_eq_fromBlocks_planeMat ζ t ε u,
       show P = Matrix.fromBlocks (SpBlocks.planeIdem t S) 0 0 0 by
         simpa [hP] using planeIdem_apply_mat (K := K) t ε S,
       Matrix.fromBlocks_multiply]
@@ -165,7 +136,7 @@ private theorem commute_tau_of_mem_levi_linear
   have hPT : P * T = P := by
     rw [show T = Matrix.fromBlocks (WitSpNs.planeMat fun j =>
         ((ζ (Multiplicative.ofAdd (u j)) : SpecialLinearGroup (Fin 2) K) :
-          Matrix (Fin 2) (Fin 2) K)) 0 0 1 by simpa [hT] using tau_apply_mat ζ t ε u,
+          Matrix (Fin 2) (Fin 2) K)) 0 0 1 by simpa [hT] using coe_tau_eq_fromBlocks_planeMat ζ t ε u,
       show P = Matrix.fromBlocks (SpBlocks.planeIdem t S) 0 0 0 by
         simpa [hP] using planeIdem_apply_mat (K := K) t ε S,
       Matrix.fromBlocks_multiply]
@@ -208,57 +179,36 @@ private theorem commute_tau_of_mem_levi_linear
   apply Units.ext
   exact hGT.trans hTG.symm
 
-private theorem linExt_orientCoeff_of_ne_zero {x : ZMod 3} (h : x ≠ 0) :
-    (if x = -1 then (-1 : ZMod 3) else 1) = x := by
-  revert x
-  decide
-
-private theorem linExt_orientCoeff_mul_self (x : ZMod 3) :
-    (if x = -1 then (-1 : ZMod 3) else 1) * (if x = -1 then (-1 : ZMod 3) else 1) = 1 := by
-  revert x
-  decide
-
 private theorem linExt_orientEquiv_apply {t : ℕ} (e v : PlaneRaw.V t) (k : Fin t) :
     PlaneRaw.orientEquiv t e v k = (if e k = -1 then (-1 : ZMod 3) else 1) * v k := by
   simp only [PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
   split_ifs <;> simp
 
-private theorem linExt_swapEquiv_apply {t : ℕ} (i j : Fin t) (v : PlaneRaw.V t) (k : Fin t) :
-    PlaneRaw.swapEquiv t i j v k = v (Equiv.swap i j k) := by
-  simp [PlaneRaw.swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
-
-private theorem linExt_orientEquiv_mul_self {t : ℕ} (e : PlaneRaw.V t) :
-    PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
-  ext w k
-  rw [mul_apply_eq_comp, linExt_orientEquiv_apply, linExt_orientEquiv_apply, ← mul_assoc,
-    linExt_orientCoeff_mul_self, one_mul]
-  rfl
-
 private theorem linExt_swapVec_eq_swapTwist {t : ℕ} (e : PlaneRaw.V t) {i j : Fin t}
     (hij : i ≠ j) (hi : e i ≠ 0) (hj : e j ≠ 0) (u : PlaneRaw.V t) :
     SpBlocks.swapVec e i j u = PlaneRaw.swapTwist t e i j u := by
   have h_inv : (PlaneRaw.orientEquiv t e)⁻¹ = PlaneRaw.orientEquiv t e :=
-    inv_eq_of_mul_eq_one_left (linExt_orientEquiv_mul_self e)
+    inv_eq_of_mul_eq_one_left (cpl_orient_mul_self e)
   funext k
   rw [PlaneRaw.swapTwist, h_inv, mul_apply_eq_comp, mul_apply_eq_comp,
-    linExt_orientEquiv_apply, linExt_swapEquiv_apply, linExt_orientEquiv_apply]
+    linExt_orientEquiv_apply, OrthBlocks.otb_swapEquiv_apply, linExt_orientEquiv_apply]
   by_cases hki : k = i
   · subst hki
     rw [SpBlocks.swapVec_apply_fst e hij, Equiv.swap_apply_left,
-      linExt_orientCoeff_of_ne_zero hi, linExt_orientCoeff_of_ne_zero hj, mul_assoc]
+      pcg_orientCoeff hi, pcg_orientCoeff hj, mul_assoc]
   · by_cases hkj : k = j
     · subst hkj
       rw [SpBlocks.swapVec_apply_snd, Equiv.swap_apply_right,
-        linExt_orientCoeff_of_ne_zero hi, linExt_orientCoeff_of_ne_zero hj]
+        pcg_orientCoeff hi, pcg_orientCoeff hj]
       ring
     · rw [SpBlocks.swapVec_apply_of_ne e hki hkj, Equiv.swap_apply_of_ne_of_ne hki hkj,
-        ← mul_assoc, linExt_orientCoeff_mul_self, one_mul]
+        ← mul_assoc, orientCoeff_mul_self, one_mul]
 
 private theorem linExt_swapTwist_self {t : ℕ} (e : PlaneRaw.V t) (i : Fin t) :
     PlaneRaw.swapTwist t e i i = 1 := by
   have h : PlaneRaw.swapEquiv t i i = 1 := by
     ext u k
-    rw [linExt_swapEquiv_apply, Equiv.swap_self, Equiv.refl_apply]
+    rw [OrthBlocks.otb_swapEquiv_apply, Equiv.swap_self, Equiv.refl_apply]
     rfl
   rw [PlaneRaw.swapTwist, h, mul_one, inv_mul_cancel]
 
@@ -282,7 +232,7 @@ theorem torusAut_blockGroup_extension_eq (h : LinTorusAutSubsetSignedPerm) {K : 
     · have h := hyφ e
       have hτ : tau ζ t ε (φ e) = tau ζ t ε e := by
         rw [← h, hyC, mul_inv_cancel_right]
-      exact tau_linear_injective ζ t ε hζ hτ
+      exact tau_injective_lin ζ t ε hζ hτ
     · intro l hl
       have hu : ∀ i ∈ PlaneRaw.Code.extSupport e, (Pi.single l 1 : PlaneRaw.V t) i = 0 := by
         intro i hi
@@ -293,7 +243,7 @@ theorem torusAut_blockGroup_extension_eq (h : LinTorusAutSubsetSignedPerm) {K : 
       have h := hyφ (Pi.single l 1)
       have hτ : tau ζ t ε (φ (Pi.single l 1)) = tau ζ t ε (Pi.single l 1) := by
         rw [← h, hcomm, mul_inv_cancel_right]
-      exact tau_linear_injective ζ t ε hζ hτ
+      exact tau_injective_lin ζ t ε hζ hτ
   · refine closure_subset_torusAut ζ t ε ?_
     rintro φ ⟨i, j, hi, hj, rfl⟩
     by_cases hij : i = j

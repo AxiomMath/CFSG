@@ -22,19 +22,6 @@ private theorem a11rc_TV_of_ne {i j : Fin 9} (h : i ≠ j) :
 
 private theorem a11rc_TV_self (i : Fin 9) : a11rc_TV i i = 1 := dite_eq_right (fun h => h rfl)
 
-private theorem a11rc_blk_ne_three (a : Fin 12) (ha : a.val < 9) : blk a ≠ 3 := by
-  revert ha; fin_cases a <;> decide
-
-private theorem a11rc_swapBlocks_three : swapBlocks 3 = 1 := by decide
-
-private theorem a11rc_swapBlocks_apply_self (l : Fin 4) (a : Fin 12) :
-    swapBlocks l (swapBlocks l a) = a := by
-  revert l a; decide
-
-private theorem a11rc_val_lt_of_blk_ne (l : Fin 4) (a : Fin 12) (h : blk a ≠ l) :
-    (swapBlocks l a).val < 9 := by
-  revert h; fin_cases l <;> fin_cases a <;> decide
-
 private theorem a11rc_TV_congr {i j i' j' : Fin 9} (hi : i = i') (hj : j = j') :
     a11rc_TV i j = a11rc_TV i' j' := by
   subst hi; subst hj; rfl
@@ -218,14 +205,6 @@ private theorem a11rc_conj_tvAt {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G
   rw [a11rc_phi_swap l p q r hpq hlp hlq hlr hpr,
     a11rc_phi_swap l p q s hpq hlp hlq hls hps]
 
-private theorem a11rc_exists_block_two (a b : Fin 12) :
-    ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l := by
-  revert a b; decide
-
-private theorem a11rc_exists_block_three (a b c : Fin 12) :
-    ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l ∧ blk c ≠ l := by
-  revert a b c; decide
-
 private theorem a11rc_exists_base_pair (a b : Fin 12) (hab : a ≠ b) :
     ∃ a0 b0 : Fin 12, a0.val < 8 ∧ b0.val < 8 ∧ a0 ≠ b0 ∧ a0 ≠ a ∧ a0 ≠ b ∧ b0 ≠ b := by
   revert a b; decide
@@ -309,28 +288,10 @@ private theorem a11rc_root_mem {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G)
   have hX2 : Φ m2 (tvAt m2 a b) ∈ Clos (Φ 3) ρ := hmove2 ▸ hL2
   exact (hcoh m2 l a b hab hm2A hm2B hla hlb) ▸ hX2
 
-private theorem a11rc_F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype F2 := Fintype.ofFinite F2
-  have hcard : Fintype.card F2 = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact GaloisField.card 2 1 (by omega)
-  have h01 : (0 : F2) ≠ 1 := zero_ne_one
-  have huniv : ({0, 1} : Finset F2) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_insert_of_notMem (by simp [h01]), Finset.card_singleton]
-    omega
-  have : c ∈ ({0, 1} : Finset F2) := by rw [huniv]; exact Finset.mem_univ c
-  simpa using this
-
 private theorem a11rc_transvection_zero {i j : Fin 9} (hij : i ≠ j) :
     SpecialLinearGroup.transvection hij (0 : F2) = 1 := by
   have h := map_one (SpecialLinearGroup.transvectionHom (A := F2) hij)
   simp
-
-private theorem a11rc_blk_swapBlocks (l : Fin 4) (a : Fin 12) :
-    blk (swapBlocks l a) = Equiv.swap l 3 (blk a) := by
-  revert l a; decide
 
 private theorem a11rc_tvGens_closure :
     Subgroup.closure (a11rc_tvGens) = ⊤ := by
@@ -341,13 +302,13 @@ private theorem a11rc_tvGens_closure :
   | false =>
     obtain ⟨c, rfl⟩ := (mem_rootSubgroup (F := F2) (i := k.succ) (j := k.castSucc)
       (k.castSucc_lt_succ.ne') x).mp hx
-    rcases a11rc_F2_eq_zero_or_one c with hc | hc
+    rcases F2_eq_zero_or_one c with hc | hc
     · subst hc; rw [a11rc_transvection_zero]; exact Subgroup.one_mem _
     · subst hc; exact Subgroup.subset_closure ⟨k.succ, k.castSucc, k.castSucc_lt_succ.ne', rfl⟩
   | true =>
     obtain ⟨c, rfl⟩ := (mem_rootSubgroup (F := F2) (i := k.castSucc) (j := k.succ)
       (k.castSucc_lt_succ.ne) x).mp hx
-    rcases a11rc_F2_eq_zero_or_one c with hc | hc
+    rcases F2_eq_zero_or_one c with hc | hc
     · subst hc; rw [a11rc_transvection_zero]; exact Subgroup.one_mem _
     · subst hc; exact Subgroup.subset_closure ⟨k.castSucc, k.succ, k.castSucc_lt_succ.ne, rfl⟩
 
@@ -365,13 +326,13 @@ private theorem a11rc_range_gen {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G
     intro hh
     have h2 := congrArg (Equiv.swap l 3) hh
     rw [show a = swapBlocks l (Fin.castLE (by omega : 9 ≤ 12) i) from rfl,
-      a11rc_blk_swapBlocks, Equiv.swap_apply_self, Equiv.swap_apply_left] at h2
+      a11cc_blk_swapBlocks, Equiv.swap_apply_self, Equiv.swap_apply_left] at h2
     exact hblka h2
   have hlb : blk b ≠ l := by
     intro hh
     have h2 := congrArg (Equiv.swap l 3) hh
     rw [show b = swapBlocks l (Fin.castLE (by omega : 9 ≤ 12) j) from rfl,
-      a11rc_blk_swapBlocks, Equiv.swap_apply_self, Equiv.swap_apply_left] at h2
+      a11cc_blk_swapBlocks, Equiv.swap_apply_self, Equiv.swap_apply_left] at h2
     exact hblkb h2
   have hab : a ≠ b := by
     intro hh

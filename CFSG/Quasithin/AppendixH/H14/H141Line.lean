@@ -356,7 +356,7 @@ theorem clause26_std :
     exact pCoreOf_octStab hO2
   rw [pCore_S, hKO]
   unfold Clause26
-  exact ⟨GF4, inferInstance, card_gf4, OmegaH, tab64Equiv tabS_ok coordF4, actS,
+  exact ⟨GF4, inferInstance, LocalAnalysis.WeakClosure81.Sp44.w183finSp44_rad_card_GF4, OmegaH, tab64Equiv tabS_ok coordF4, actS,
     isHyperoval_OmegaH, stdMS_conjIso, actS_perfectCore_linear, isE2k_line, line_isF4line,
     ncard_conjugates_line⟩
 

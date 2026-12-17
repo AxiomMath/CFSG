@@ -57,7 +57,7 @@ public theorem secondCase_psl2_quotient_torus_reflection
         simpa [pow_two] using c.t_involution.2
     change IsInvolution
       (QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩)
-    exact quotient_involution_of_involution
+    exact quotient_involution_of_odd_kernel
       (Subgroup.center d.E) d.center_odd htE
   let e : Q ≃* PSL2 K := torus.modelEquiv.some
   let tP : PSL2 K := e tQ

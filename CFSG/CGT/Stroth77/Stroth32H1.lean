@@ -459,3 +459,27 @@ theorem t100_conj_u_mul_inv_mem (h : F.IsD D dD) (hS : Local.Setting (F.S : Subg
 end StrothFrame.IsD
 
 end CFSG.CGT.Stroth77
+
+end
+
+namespace CFSG.CGT.Stroth77.Stroth32Normal
+open Stroth32H1
+variable {m : ℕ}
+
+public theorem φρ_ca : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 0]) =
+    Torus.ofInt _ ![1, 0, 1] := by
+  rw [t100_φρ_vec, t100_vec_eq_iff]
+  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
+
+end CFSG.CGT.Stroth77.Stroth32Normal
+
+namespace CFSG.CGT.Stroth77.Stroth32Normal
+open Stroth32H1
+variable {m : ℕ}
+
+public theorem φρ_cab : (StrothTypeIndex.t100 m).action.φρ (Torus.ofInt _ ![1, 1, 1]) =
+    -Torus.ofInt _ ![1, 1, 0] := by
+  rw [t100_φρ_vec, t100_neg_vec, t100_vec_eq_iff]
+  exact ⟨⟨0, by ring⟩, ⟨0, by ring⟩, ⟨0, by ring⟩⟩
+
+end CFSG.CGT.Stroth77.Stroth32Normal

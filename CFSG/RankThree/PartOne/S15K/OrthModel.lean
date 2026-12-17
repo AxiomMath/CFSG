@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.Sec1511Model
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
 public import CFSG.RankThree.PartOne.S11d.OutOrthogonal
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus nondegenerate_polarBil
 
 noncomputable def projOmegaMinusEquivOrth (K : Type) [Field K] (b c : K) :
     projOmegaMinus 3 K b c ≃* ProjOrthDerived (quadMinus 4 K b c) :=
-  (statedProjEquivRefl (projImage_statedOmegaMinus_eq_projOmegaMinus 4 K b c)).symm.trans
+  (statedProjEquivRefl (PGLModel.projImage_statedOmegaMinus 4 K b c)).symm.trans
     (statedProjOrthEquiv (coe_quadMinus 4 K b c))
 
 theorem polar_nondegenerate_quadMinus {K : Type} [Field K] [Finite K] {b c : K}
@@ -68,7 +69,7 @@ theorem statedClassicalModel_of_projOmegaMinus {X : Type} [Group X] {f : ℕ} (h
     (e : X ≃* projOmegaMinus 3 (GaloisField 2 f) b c) : StatedClassicalModel X .POmegaMinus 4 2 f :=
   ⟨⟨Nat.prime_two, hf, by norm_num⟩, GaloisField 2 f, inferInstance, inferInstance,
     GaloisField.card 2 f (by omega), b, c, hbc,
-    ⟨e.trans (statedProjEquivRefl (projImage_statedOmegaMinus_eq_projOmegaMinus 4 _ b c)).symm⟩⟩
+    ⟨e.trans (statedProjEquivRefl (PGLModel.projImage_statedOmegaMinus 4 _ b c)).symm⟩⟩
 
 theorem outPNice_of_projOmegaMinus {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) {b c : GaloisField 2 f} (hbc : ∀ s : GaloisField 2 f, s ^ 2 + b * s + c ≠ 0)

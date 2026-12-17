@@ -12,15 +12,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (S622IsSimpleSection)
 
 variable {m : ℕ} {K : Type} [Field K]
 
-theorem card_sub_one_eq (h : UnitaryFieldData 2 m K) :
-    Nat.card K - 1 = (2 ^ m - 1) * (2 ^ m + 1) := by
-  have hq : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  obtain ⟨r, hr⟩ : ∃ r, 2 ^ m = r + 1 := ⟨2 ^ m - 1, by omega⟩
-  rw [h.card, pow_mul', hr]
-  have : (r + 1) ^ 2 = r * (r + 1 + 1) + 1 := by ring
-  simp only [Nat.add_sub_cancel]
-  omega
-
 theorem exists_prime_two_le_pRank_hypSU (h : UnitaryFieldData 2 m K) :
     ∃ f : ℕ, f.Prime ∧ f ≠ 2 ∧ f ∣ Nat.card K - 1 ∧
       2 ≤ CFSG.Open.pRank f (⊤ : Subgroup (hypSU h 2 0)) := by
@@ -39,7 +30,7 @@ theorem exists_prime_two_le_pRank_hypSU (h : UnitaryFieldData 2 m K) :
     omega
   have : Fact f.Prime := ⟨hf⟩
   have hdiv : f ∣ (2 ^ m - 1) * (2 ^ m + 1) := by
-    rw [← card_sub_one_eq h]
+    rw [← UniquenessCase.UC22.uc22s2114r3f_card_sub_one h]
     exact hfd
   rcases (Nat.Prime.dvd_mul hf).1 hdiv with h1 | h1
   · exact ⟨f, hf, hf2, hfd, hypSU_two_le_pRank_of_dvd_sub h hf2 h1⟩

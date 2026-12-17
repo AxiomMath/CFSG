@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.F112Crit.BenderLocalOf
 public import CFSG.Quasithin.Background.RonanF13CoverAux
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,7 +16,7 @@ variable {K : Type*} [Group K] {q i e : ℕ} {P : Subgroup K} {t : K}
 
 theorem BenderCore.commute_of_mem_cartan (h : BenderCore q i e P t) {p d : K} (hp : p ∈ P)
     (hd : d ∈ cartan P t) (hfix : (p * t)⁻¹ * d * (p * t) ∈ borel P) : p * d = d * p := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have hdM : d ∈ borel P := hd.1
   have hpM : p ∈ borel P := le_borel P hp
   have h1 : p⁻¹ * d * p ∈ cartan P t := by
@@ -96,7 +99,7 @@ theorem BenderCore.mem_borel_or_of_forall [Finite K] (h : BenderCore q i e P t) 
     (hP : IsPGroup 2 P) {x y : K} (hx : x ∉ borel P)
     (hy : ∀ d ∈ borel P, x⁻¹ * d * x ∈ borel P → y⁻¹ * d * y ∈ borel P) :
     y ∈ borel P ∨ x⁻¹ * y ∈ borel P := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   obtain ⟨p₀, hp₀, m₀, hm₀, rfl⟩ := h.bruhat hx
   have hp₀M : p₀ ∈ borel P := le_borel P hp₀
   have key : ∀ d ∈ cartan P t, (p₀⁻¹ * y)⁻¹ * d * (p₀⁻¹ * y) ∈ borel P := by
@@ -134,7 +137,7 @@ theorem BenderCore.eq_one_of_mem_borel_inf [Finite K] (h : BenderCore q i e P t)
     refine Subgroup.mem_inf.mpr ⟨hg, ?_⟩
     rw [mem_conjugate_iff_mul_inv, inv_inv]
     exact hxg
-  exact CFSG.Quasithin.RonanF13.eq_one_of_odd_orderOf_of_pow'
+  exact eq_one_of_odd_orderOf
     (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ hmem)) hk
 
 end CFSG.GH74.Uniqueness.Bender
@@ -200,7 +203,7 @@ theorem IsCartanQuot.of_surjective {K K' : Type*} [Group K] [Group K'] [Finite K
   · have h1 : f g = 1 := h.two_elt (P.mapSurjective hf) (f x) (f g)
       (fun hx' => hx ((hN P x).mpr hx')) ((hN P g).mp hg)
       (by simpa [map_mul, map_inv] using (hN P _).mp hxg) k (by rw [← map_pow, hk, map_one])
-    exact RonanF13.eq_one_of_odd_orderOf_of_pow' (hodd g h1) hk
+    exact eq_one_of_odd_orderOf (hodd g h1) hk
 
 theorem IsCartanQuot.of_mulEquiv {K K' : Type*} [Group K] [Group K'] [Finite K] (e : K ≃* K')
     (h : IsCartanQuot K') : IsCartanQuot K := by
@@ -281,7 +284,7 @@ theorem lift_two_elt {x g : G} (hx : x ∈ X) (hg : g ∈ X)
     (fun h => hxN ((hmem _).mp h)) ((hmem _).mpr hgN)
     (by simpa [map_mul, map_inv] using hxg') k (by rw [← map_pow, hk', map_one])
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact (F1.mem_pCore_iff_coe _).mp h1
+  exact (A38c8.mem_pCore_iff_coe' _).mp h1
 
 end CartanLift
 
@@ -348,13 +351,6 @@ theorem mem_stab_smul_γ₁_iff (hs : Setting L₁ L₂ S Z) {a : ↥(L₁ ⊔ L
   rw [CosetGeom.stab_smul, mem_conjSub, stab_γ₁_eq hs]
   exact mem_P₁_iff hs (L₂.mul_mem (L₂.mul_mem (L₂.inv_mem ha) hw) ha)
 
-theorem smul_γ₁_eq_smul_iff (hs : Setting L₁ L₂ S Z) {a c : ↥(L₁ ⊔ L₂ ⊔ S)} (ha : (a : G) ∈ L₂)
-    (hc : (c : G) ∈ L₂) :
-    a • ν₁ = c • ν₁ ↔
-      (a : G)⁻¹ * c ∈ Subgroup.normalizer ((S ⊓ L₂ : Subgroup G) : Set G) := by
-  rw [smul_eq_smul_iff_mem_stab, stab_γ₁_eq hs]
-  exact mem_P₁_iff hs (L₂.mul_mem (L₂.inv_mem ha) hc)
-
 variable {q i : ℕ} (hK : IsBenderQuot (oTwoQuot ↥L₂) q i) (hC : IsCartanQuot (oTwoQuot ↥L₂))
 include hK hC
 
@@ -370,7 +366,7 @@ theorem cartan_fix_two (hs : Setting L₁ L₂ S Z) {δ δ' ε : CosetGeom (L₁
   have hab : (a : G)⁻¹ * b ∈ L₂ := L₂.mul_mem (L₂.inv_mem ha₂) hb₂
   have hac : (a : G)⁻¹ * c ∈ L₂ := L₂.mul_mem (L₂.inv_mem ha₂) hc₂
   have hxN : (a : G)⁻¹ * b ∉ Subgroup.normalizer ((S ⊓ L₂ : Subgroup G) : Set G) := fun h =>
-    hne ((smul_γ₁_eq_smul_iff hs ha₂ hb₂).mpr h)
+    hne ((TorusLocalOf.smul_γ₁_eq_smul_iff hs ha₂ hb₂).mpr h)
   have hker : ∀ {o : G}, o ∈ pCoreOf 2 L₂ → ∀ {μ}, μ ∈ nbrs ν₀ → o ∈ stab μ := fun ho _ hμ =>
     CosetGeom.ballStab_le_stab_of_dist_le (CosetGeom.dist_eq_one_iff_adj.mpr hμ).le
       (pCoreOf_le_ballStab hs ho)
@@ -405,9 +401,9 @@ theorem cartan_fix_two (hs : Setting L₁ L₂ S Z) {δ δ' ε : CosetGeom (L₁
     rw [e2]
     exact h1)
   rcases key with h1 | h1
-  · exact Or.inl ((smul_γ₁_eq_smul_iff hs ha₂ hc₂).mpr h1).symm
+  · exact Or.inl ((TorusLocalOf.smul_γ₁_eq_smul_iff hs ha₂ hc₂).mpr h1).symm
   · right
-    refine ((smul_γ₁_eq_smul_iff hs hb₂ hc₂).mpr ?_).symm
+    refine ((TorusLocalOf.smul_γ₁_eq_smul_iff hs hb₂ hc₂).mpr ?_).symm
     have e3 : ((a : G)⁻¹ * b)⁻¹ * ((a : G)⁻¹ * c) = (b : G)⁻¹ * c := by group
     rw [← e3]
     exact h1
@@ -423,7 +419,7 @@ theorem cartan_two_elt (hs : Setting L₁ L₂ S Z) {δ δ' : CosetGeom (L₁ �
   have hg₂ : g ∈ L₂ := MS93.oddGen_le L₂ hg.1.1
   have hab : (a : G)⁻¹ * b ∈ L₂ := L₂.mul_mem (L₂.inv_mem ha₂) hb₂
   have hxN : (a : G)⁻¹ * b ∉ Subgroup.normalizer ((S ⊓ L₂ : Subgroup G) : Set G) := fun h =>
-    hne ((smul_γ₁_eq_smul_iff hs ha₂ hb₂).mpr h)
+    hne ((TorusLocalOf.smul_γ₁_eq_smul_iff hs ha₂ hb₂).mpr h)
   have hg'₂ : (a : G)⁻¹ * g * a ∈ L₂ := L₂.mul_mem (L₂.mul_mem (L₂.inv_mem ha₂) hg₂) ha₂
   have hgN := (mem_stab_smul_γ₁_iff hs ha₂ hg₂).mp hg.1.2
   have hbg : ((a : G)⁻¹ * b)⁻¹ * ((a : G)⁻¹ * g * a) * ((a : G)⁻¹ * b) ∈

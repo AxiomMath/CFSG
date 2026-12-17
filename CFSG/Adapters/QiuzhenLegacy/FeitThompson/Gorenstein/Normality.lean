@@ -4,6 +4,11 @@ public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.Gorenstein.Replacement
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Residual
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem4_1
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 
 public section
 
@@ -195,7 +200,7 @@ theorem inf_thompsonCenter_normal
           intro x hx
           exact (hBcomm_le_N hx).2
         have hB_le_cent_Bcomm : B ≤ Subgroup.centralizer (Bcomm : Set G) := by
-          let : IsMulCommutative Z := rzj_thompsonCenter_isMulCommutative (G := G) U
+          let : IsMulCommutative Z := thompsonCenter_isMulCommutative (G := G) U
           let C : Subgroup G := Subgroup.centralizer (Bcomm : Set G)
           have hC_normal : C.Normal := by
             apply (Subgroup.normalizer_eq_top_iff).mp
@@ -306,7 +311,7 @@ theorem inf_thompsonCenter_normal
           let R : Subgroup G := U ⊓ L
           have hJ_le_R : thompsonSubgroup (G := G) U ≤ R := by
             intro x hx
-            exact ⟨rzj_thompsonSubgroup_le (G := G) U hx, hJ_le_L hx⟩
+            exact ⟨thompsonSubgroup_le (G := G) U hx, hJ_le_L hx⟩
           have hZ_eq_R : thompsonCenter (G := G) R = Z := by
             simpa [Z, R] using
               (rzj_thompsonCenter_eq_of_le (G := G) (P := U) (R := R)
@@ -346,7 +351,7 @@ theorem inf_thompsonCenter_normal
               A ∈ thompsonAbelianSubgroups (G := G) U ∧
                 ⁅⁅B, A⁆, A⁆ = ⊥ ∧ A ≤ L := by
           obtain ⟨A, hA, hB_norm_A⟩ :=
-            rzj_theorem_8_2_9 (G := G) (P := U) (B := B) (by
+            theorem_8_2_9 (G := G) (P := U) (B := B) (by
               intro A hA hB_not_norm_A
               have hx_exists : ∃ x ∈ B, x ∉ Subgroup.normalizer (A : Set G) := by
                 by_contra hx_not_exists
@@ -416,7 +421,7 @@ theorem inf_thompsonCenter_normal
                     Subgroup.centralizer
                       (((rzj_replacementCommChain B A 1 : Subgroup G) : Set G)) := by
                 simpa [Bcomm, rzj_replacementCommChain_succ, rzj_replacementCommChain_zero] using
-                  (rzj_inf_le_centralizer_commutator_of_commutator_le
+                  (inf_le_centralizer_commutator_of_commutator_le
                     (G := G) (P := U) (B := B) (A := A) hA hBcomm_le_A)
               have hAinfB_cent_Di :
                   ∀ i, 1 ≤ i →
@@ -607,10 +612,10 @@ theorem inf_thompsonCenter_normal
                         (setLike_mul_comm
                           (s := Asub.map qH) ha1 ha2)
                   have hleft_mem : ⁅b1 * a1, b2⁆ ∈ Dbar 1 := by
-                    rw [commutator_mul_left, hbb2]
+                    rw [commutatorElement_mul_left_eq_conj_mul, hbb2]
                     simpa [hb1_conj_ha1b2, mul_assoc] using ha1b2_mem
                   have hright_mem : ⁅b1 * a1, a2⁆ ∈ Dbar 1 := by
-                    rw [commutator_mul_left, haa2]
+                    rw [commutatorElement_mul_left_eq_conj_mul, haa2]
                     simpa [mul_assoc] using hb1a2_mem
                   have hright_B : ⁅b1 * a1, a2⁆ ∈ Bsub.map qH := hDbar_le_Bbar 1 hright_mem
                   have hright_conj :
@@ -623,7 +628,7 @@ theorem inf_thompsonCenter_normal
                       b2 * ⁅b1 * a1, a2⁆ * b2⁻¹ = (⁅b1 * a1, a2⁆ * b2) * b2⁻¹ := by
                         rw [hcomm]
                       _ = ⁅b1 * a1, a2⁆ := by simp [mul_assoc]
-                  rw [commutator_mul_right]
+                  rw [commutatorElement_mul_right_eq_mul_conj]
                   simpa [hright_conj, mul_assoc] using (Dbar 1).mul_mem hleft_mem hright_mem
                 have hLq_le_Dbar :
                     ∀ i, (⊤ : Subgroup (H ⧸ Nsub)).lowerCentralSeries (i + 1) ≤
@@ -669,7 +674,7 @@ theorem inf_thompsonCenter_normal
                           b * ⁅x, a⁆ * b⁻¹ = (⁅x, a⁆ * b) * b⁻¹ := by
                             rw [hcomm]
                           _ = ⁅x, a⁆ := by simp [mul_assoc]
-                      rw [commutator_mul_right, hxb]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hxb]
                       simpa [hconj, mul_assoc] using hxa_mem
                 have hLmap_le :
                     ∀ i, ((⊤ : Subgroup H).lowerCentralSeries i).map qH ≤
@@ -741,7 +746,7 @@ theorem inf_thompsonCenter_normal
                               (⊤ : Subgroup H).lowerCentralSeries
                                 ((nA - 1) + (nA - 1) + 1) := by
                                 simpa using
-                                  (CFSG.Glauberman.lowerCentralSeries_commutator_le
+                                  (lowerCentralSeries_commutator_le
                                     (G := H) (nA - 1) (nA - 1))
                           _ ≤ (⊤ : Subgroup H).lowerCentralSeries (nA + 2) := by
                                 apply Subgroup.lowerCentralSeries_antitone
@@ -1022,11 +1027,11 @@ theorem inf_thompsonCenter_normal
                         _ = (qH d1H)⁻¹ * qH aH := by rw [hq_d2_inv]
                     have hleft :
                         ⁅qH xH, qH uH * qH vH⁆ = qH aH * (qH d2H)⁻¹ * qH bH := by
-                      rw [commutator_mul_right, hqa, hqb]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hqa, hqb]
                       simpa [mul_assoc] using hconj_u_b
                     have hright :
                         ⁅qH xH, qH vH * qH uH⁆ = qH bH * (qH d1H)⁻¹ * qH aH := by
-                      rw [commutator_mul_right, hqb, hqa]
+                      rw [commutatorElement_mul_right_eq_mul_conj, hqb, hqa]
                       simpa [mul_assoc] using hconj_v_a
                     have hEq :
                         qH aH * (qH d2H)⁻¹ * qH bH = qH bH * (qH d1H)⁻¹ * qH aH := by
@@ -1099,7 +1104,7 @@ theorem inf_thompsonCenter_normal
                   have hd2a : Commute d2 a := by
                     exact ((Subgroup.mem_centralizer_iff.mp hd2_cent_D1 a) haD1).symm
                   have hd1_inv_v : ⁅a, v⁻¹⁆ = d1⁻¹ := by
-                    rw [commutator_inv_right]
+                    rw [commutatorElement_inv_right']
                     calc
                       v⁻¹ * d1⁻¹ * v = v⁻¹ * (d1⁻¹ * v) := by
                         simp [mul_assoc]
@@ -1107,7 +1112,7 @@ theorem inf_thompsonCenter_normal
                         rw [(hd1v.inv_left).eq]
                       _ = d1⁻¹ := by simp
                   have hd2_inv_u : ⁅b, u⁻¹⁆ = d2⁻¹ := by
-                    rw [commutator_inv_right]
+                    rw [commutatorElement_inv_right']
                     calc
                       u⁻¹ * d2⁻¹ * u = u⁻¹ * (d2⁻¹ * u) := by
                         simp [mul_assoc]
@@ -1165,7 +1170,7 @@ theorem inf_thompsonCenter_normal
                         ((Subgroup.mem_centralizer_iff.mp (hBcomm_le_cent_A haxBcomm) d1)
                           hd1A).symm
                     have hax_inv : ⁅a, x⁻¹⁆ = ⁅a, x⁆⁻¹ := by
-                      rw [commutator_inv_right]
+                      rw [commutatorElement_inv_right']
                       calc
                         x⁻¹ * ⁅a, x⁆⁻¹ * x = x⁻¹ * (x * ⁅a, x⁆⁻¹) := by
                           rw [(hax_x.inv_left).symm.eq, mul_assoc]
@@ -1185,7 +1190,7 @@ theorem inf_thompsonCenter_normal
                         dsimp [b]
                         simp [commutatorElement_def, mul_assoc]
                       _ = ⁅a, x * v * x⁻¹⁆ * d1⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                         calc
                           ⁅a, x * v * x⁻¹⁆ * (x * v * x⁻¹) * ⁅a, v⁻¹⁆ * (x * v * x⁻¹)⁻¹ =
                               ⁅a, x * v * x⁻¹⁆ *
@@ -1195,10 +1200,10 @@ theorem inf_thompsonCenter_normal
                                 rw [hd1_inv_v, hd1_conj_xv]
                       _ = (⁅a, x⁆ * x * ⁅a, v * x⁻¹⁆ * x⁻¹) * d1⁻¹ := by
                         rw [show x * v * x⁻¹ = x * (v * x⁻¹) by simp [mul_assoc]]
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (⁅a, x⁆ * x * (d1 * ⁅a, x⁆⁻¹) * x⁻¹) * d1⁻¹ := by
                         have hinner : ⁅a, v * x⁻¹⁆ = d1 * ⁅a, x⁆⁻¹ := by
-                          rw [commutator_mul_right]
+                          rw [commutatorElement_mul_right_eq_mul_conj]
                           calc
                             ⁅a, v⁆ * v * ⁅a, x⁻¹⁆ * v⁻¹ = ⁅a, v⁆ * (v * ⁅a, x⁻¹⁆ * v⁻¹) := by
                               simp [mul_assoc]
@@ -1230,7 +1235,7 @@ theorem inf_thompsonCenter_normal
                         ((Subgroup.mem_centralizer_iff.mp (hBcomm_le_cent_A hbxBcomm) d2)
                           hd2A).symm
                     have hbx_inv : ⁅b, x⁻¹⁆ = ⁅b, x⁆⁻¹ := by
-                      rw [commutator_inv_right]
+                      rw [commutatorElement_inv_right']
                       calc
                         x⁻¹ * ⁅b, x⁆⁻¹ * x = x⁻¹ * (x * ⁅b, x⁆⁻¹) := by
                           rw [(hbx_x.inv_left).symm.eq, mul_assoc]
@@ -1250,7 +1255,7 @@ theorem inf_thompsonCenter_normal
                         dsimp [a]
                         simp [commutatorElement_def, mul_assoc]
                       _ = ⁅b, x * u * x⁻¹⁆ * d2⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                         calc
                           ⁅b, x * u * x⁻¹⁆ * (x * u * x⁻¹) * ⁅b, u⁻¹⁆ * (x * u * x⁻¹)⁻¹ =
                               ⁅b, x * u * x⁻¹⁆ *
@@ -1260,10 +1265,10 @@ theorem inf_thompsonCenter_normal
                                 rw [hd2_inv_u, hd2_conj_xu]
                       _ = (⁅b, x⁆ * x * ⁅b, u * x⁻¹⁆ * x⁻¹) * d2⁻¹ := by
                         rw [show x * u * x⁻¹ = x * (u * x⁻¹) by simp [mul_assoc]]
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (⁅b, x⁆ * x * (d2 * ⁅b, x⁆⁻¹) * x⁻¹) * d2⁻¹ := by
                         have hinner : ⁅b, u * x⁻¹⁆ = d2 * ⁅b, x⁆⁻¹ := by
-                          rw [commutator_mul_right]
+                          rw [commutatorElement_mul_right_eq_mul_conj]
                           calc
                             ⁅b, u⁆ * u * ⁅b, x⁻¹⁆ * u⁻¹ = ⁅b, u⁆ * (u * ⁅b, x⁻¹⁆ * u⁻¹) := by
                               simp [mul_assoc]
@@ -1289,7 +1294,7 @@ theorem inf_thompsonCenter_normal
                       ⁅x, d1⁆ = ⁅x, (d1 / d2) * d2⁆ := by
                         simp [div_eq_mul_inv, mul_assoc]
                       _ = ⁅x, d1 / d2⁆ * (d1 / d2) * ⁅x, d2⁆ * (d1 / d2)⁻¹ := by
-                        rw [commutator_mul_right]
+                        rw [commutatorElement_mul_right_eq_mul_conj]
                       _ = (d1 / d2) * ⁅x, d2⁆ * (d1 / d2)⁻¹ := by
                         rw [hxdiff_one]
                         simp
@@ -1308,7 +1313,7 @@ theorem inf_thompsonCenter_normal
                   have habBcomm : ⁅a, b⁆ ∈ Bcomm := by
                     exact Subgroup.commutator_mem_commutator haB hbB
                   exact
-                    rzj_eq_one_of_mem_pGroup_sq_eq_one
+                    eq_one_of_mem_pGroup_sq_eq_one
                       (G := G) (p := p) hpodd Bcomm hBcomm_p habBcomm hcomm_sq
                 let M : Subgroup G := Subgroup.closure {g : G | ∃ v ∈ A, ⁅x, v⁆ = g}
                 let C : Subgroup G := rzj_subgroupCentralizerIn' A M
@@ -1380,7 +1385,7 @@ theorem inf_thompsonCenter_normal
                         ((Subgroup.le_centralizer_iff_isMulCommutative (K := A)).2 hA.2.1))
                 have hM_le_norm_A : M ≤ Subgroup.normalizer (A : Set G) := by
                   exact
-                    (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+                    (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                       (G := G) (P := U) (A := A) (B := M) hA hM_le_P).2
                       hM_comm2
                 have hAstar_le_norm_A : Astar ≤ Subgroup.normalizer (A : Set G) := by
@@ -1511,7 +1516,7 @@ theorem inf_thompsonCenter_normal
                         ((Subgroup.le_centralizer_iff_isMulCommutative (K := A)).2 hA.2.1))
                 have hM_le_norm_A : M ≤ Subgroup.normalizer (A : Set G) := by
                   exact
-                    (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+                    (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                       (G := G) (P := U) (A := A) (B := M) hA hM_le_P).2
                       hM_comm2
                 have hAstar_le_norm_A : Astar ≤ Subgroup.normalizer (A : Set G) := by
@@ -1525,7 +1530,7 @@ theorem inf_thompsonCenter_normal
                 exact ⟨Astar, hAstar, hAstar_lt, hAstar_le_norm_A⟩)
           refine ⟨A, hA, ?_, ?_⟩
           · exact
-              (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+              (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                 (G := G) (P := U) (A := A) (B := B) hA hB_le_P).1 hB_norm_A
           · have hP_le_norm_Z : U ≤ Subgroup.normalizer (Z : Set G) := by
               exact
@@ -1641,7 +1646,7 @@ theorem inf_thompsonCenter_normal
                 ((A.subgroupOf N).map (QuotientGroup.mk' (C.subgroupOf N))) ≤
                   pCore p (N ⧸ C.subgroupOf N) := by
               have hA' := hstable B A hBnormal hBp hBne hA.1
-                ((rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+                ((thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                   (G := G) (P := U) (A := A) (B := B) hA hB_le_P).1 hB_norm_A)
               rintro _ ⟨a, ha, rfl⟩
               obtain ⟨n, hn', hna⟩ := hA' ha
@@ -1712,7 +1717,7 @@ theorem inf_thompsonCenter_normal
           obtain ⟨A, hA, hcomm2, hA_le_L⟩ := hA_exists
           have hB_norm_A : B ≤ Subgroup.normalizer (A : Set G) := by
             exact
-              (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+              (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                 (G := G) hA hB_le_P).2 hcomm2
           let R : Subgroup G := U ⊓ L
           let X : Subgroup G := thompsonCenter (G := G) R
@@ -1722,7 +1727,7 @@ theorem inf_thompsonCenter_normal
           have hZ_le_A : Z ≤ A := rzj_thompsonCenter_le_of_mem hA
           have hZ_le_X : Z ≤ X := by
             exact
-              rzj_thompsonCenter_le_of_mem_thompsonAbelianSubgroups
+              thompsonCenter_le_of_mem_thompsonAbelianSubgroups
                 (G := G) (P := U) (R := R) inf_le_left hA hZ_le_A hA_le_R
           have hB0_le_X : B0 ≤ X := by
             intro x hx
@@ -1759,7 +1764,7 @@ theorem inf_thompsonCenter_normal
             dsimp [B1]
             rw [Subgroup.normalClosure, Subgroup.closure_le]
             exact hconj_B0_le_X
-          let : IsMulCommutative X := rzj_thompsonCenter_isMulCommutative (G := G) R
+          let : IsMulCommutative X := thompsonCenter_isMulCommutative (G := G) R
           refine (Subgroup.le_centralizer_iff_isMulCommutative (K := B)).1 ?_
           intro x hx
           rw [Subgroup.mem_centralizer_iff]
@@ -1853,7 +1858,7 @@ theorem inf_thompsonCenter_normal
           let R : Subgroup G := U ⊓ L
           have hJ_le_R : thompsonSubgroup (G := G) U ≤ R := by
             intro x hx
-            exact ⟨rzj_thompsonSubgroup_le (G := G) U hx, hJ_le_L hx⟩
+            exact ⟨thompsonSubgroup_le (G := G) U hx, hJ_le_L hx⟩
           have hZ_eq_R : thompsonCenter (G := G) R = Z := by
             simpa [Z, R] using
               (rzj_thompsonCenter_eq_of_le (G := G) (P := U) (R := R)
@@ -2012,7 +2017,7 @@ theorem inf_thompsonCenter_normal
           have hB_not_norm_A1 : ¬ B ≤ Subgroup.normalizer (A1 : Set G) := by
             intro hB_norm_A1
             exact htriple_ne_bot <|
-              (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+              (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                 (G := G) (P := U) (A := A1) (B := B) hA1 hB_le_P).1 hB_norm_A1
           let N : Subgroup G := B ⊓ Subgroup.normalizer (A1 : Set G)
           let H : Subgroup G := A1 ⊔ B
@@ -2261,7 +2266,7 @@ theorem inf_thompsonCenter_normal
             obtain ⟨A, hA, hcomm2, hA_le_L⟩ := hA_exists
             have hB_norm_A : B ≤ Subgroup.normalizer (A : Set G) := by
               exact
-                (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+                (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                   (G := G) hA hB_le_P).2 hcomm2
             have hA_le_R : A ≤ R := by
               intro x hx
@@ -2271,7 +2276,7 @@ theorem inf_thompsonCenter_normal
             have hZ_le_X :
                 thompsonCenter (G := G) U ≤ X := by
               exact
-                rzj_thompsonCenter_le_of_mem_thompsonAbelianSubgroups
+                thompsonCenter_le_of_mem_thompsonAbelianSubgroups
                   (G := G) (P := U) (R := R) inf_le_left hA hZ_le_A hA_le_R
             have hB0_le_X : B0 ≤ X := by
               intro x hx
@@ -2328,13 +2333,13 @@ theorem inf_thompsonCenter_normal
                 z ∈ Subgroup.centralizer (thompsonSubgroup (G := G) R : Set G) := by
                 simpa [X, thompsonCenter, centerIn] using hz.2
               exact hJcent_le_centAstar hzcent
-            · exact rzj_thompsonCenter_le (G := G) R hz
+            · exact ABGLocalTools.thompsonCenter_le_self (G := G) R hz
           have hX_le_Astar : X ≤ Astar := by
             simpa [rzj_thompsonAbelianSubgroups_centralizer_eq
               (G := G) (P := R) (A := Astar) hAstar_in_R] using hX_le_subcent
           have hcomm2_Astar : ⁅⁅Astar, A1⁆, A1⁆ = ⊥ := by
             exact
-              (rzj_thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
+              (thompsonAbelianSubgroups_normalizer_iff_commutator_eq_bot
                 (G := G) (P := U) (A := A1) (B := Astar) hA1 hAstar.1).1
                 hAstar_norm
           have htriple_bot : ⁅⁅B, A1⁆, A1⁆ = ⊥ := by

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Lang.AnisoE6.F4GraphFixed
 public import CFSG.LieType.SeitzGeneration.ExcTorusF4
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.HardMathSupport.Lang.AnisoE6.ClGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -117,21 +118,6 @@ theorem coe_orbitY_three (c : orbitField TwistTag.E6 K σ ⟨3, by decide⟩) :
 
 end Orbits
 
-theorem dvd_sq_add_add_one_of_orderOf_eq_three {p q : ℕ} (hp : p.Prime)
-    (hord : orderOf (q : ZMod p) = 3) : p ∣ q ^ 2 + q + 1 := by
-  have := Fact.mk hp
-  have h3 : (q : ZMod p) ^ 3 = 1 := by
-    rw [← hord]
-    exact pow_orderOf_eq_one _
-  have h1 : (q : ZMod p) - 1 ≠ 0 := by
-    intro h
-    have : (q : ZMod p) = 1 := sub_eq_zero.1 h
-    rw [this, orderOf_one] at hord
-    omega
-  have hm : ((q : ZMod p) - 1) * ((q : ZMod p) ^ 2 + q + 1) = 0 := by linear_combination h3
-  have hz : (q : ZMod p) ^ 2 + q + 1 = 0 := (mul_eq_zero.1 hm).resolve_left h1
-  exact (ZMod.natCast_eq_zero_iff (q ^ 2 + q + 1) p).1 (by push_cast; exact hz)
-
 @[expose] def F4Closing (k : Type) [Field k] (p ℓ : ℕ) : Prop :=
   ∀ E : Subgroup (twistedFixedGroup TwistTag.E6 k (RingHom.id k)), CFSG.Open.IsElemAbelian p E →
     Nat.card E = p ^ 2 → ¬ NormRSub ℓ E → cl E = ⊤
@@ -158,7 +144,7 @@ theorem closure_centralizers_twistedE6_phi3 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + Nat.card k + 1 := by
     rw [hk]
-    exact dvd_sq_add_add_one_of_orderOf_eq_three hp he
+    exact dvd_sq_add_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_three hℓ hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=

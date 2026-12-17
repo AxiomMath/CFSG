@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82ResidueDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporLie
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAutCore
 public import CFSG.LocalAnalysis.OddStandard.GlueL34
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -32,7 +34,7 @@ theorem cTypeOrder_of_typC {K : Type} [Group K] (h : TypC K) :
       card_alternatingGroup, Fintype.card_fin]
   · exact Or.inr (Or.inr (by
       rw [card_fusionZStar_eq]
-      exact OddStandard.GlueL34.card_eq_of_lieModel_psl34 hL))
+      exact Blueprint.LieModel.card_psl_three_four hL))
 
 
 structure Setting (Y : Type) [Group Y] (β : MulAut Y) (T : Subgroup Y) : Prop where
@@ -81,7 +83,7 @@ theorem eq_top_of_eq_one [Finite Y] (h : Setting Y β T) (hβ : β = 1) : T = �
   have hF : fixedSubgroup β = ⊤ := by
     subst hβ
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+    rw [CatFC.nfdc_mem_fixedSubgroup]
     simp
   have hsub : T.IsSubnormal := by
     have h1 : (T.subgroupOf (fixedSubgroup β)).IsSubnormal := h.comp.choose_spec.2.1
@@ -102,7 +104,7 @@ theorem eq_top_of_eq_one [Finite Y] (h : Setting Y β T) (hβ : β = 1) : T = �
     intro a ha b hb'
     rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
     exact mem_center_iff.mp (hTZ hb') a
-  · apply GrSLit.eq_top_of_sup_center_eq_top (Group.isPerfect_def.1 h.quasisimple.1)
+  · apply eq_top_of_sup_center (Group.isPerfect_def.1 h.quasisimple.1)
     rw [eq_top_iff]
     intro y _
     have hy : QuotientGroup.mk' (center Y) y ∈ T.map (QuotientGroup.mk' (center Y)) := by
@@ -112,7 +114,7 @@ theorem eq_top_of_eq_one [Finite Y] (h : Setting Y β T) (hβ : β = 1) : T = �
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hty
     have : y = t * (t⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ht') (mem_sup_right hty)
+    exact mul_mem (Subgroup.mem_sup_left ht') (Subgroup.mem_sup_right hty)
 
 theorem isQuasisimple_quot [Finite Y] (h : Setting Y β T) :
     IsQuasisimple (T ⧸ pPrimeCore 2 T) := by
@@ -208,34 +210,11 @@ theorem pPrimeCore_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite 
   rw [h, le_bot_iff] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective).1 h1
 
-theorem isPGroup_center_of_pPrimeCore_eq_bot {X : Type*} [Group X] [Finite X]
-    (hO : pPrimeCore 2 X = ⊥) : IsPGroup 2 (center X) := by
-  intro z
-  obtain ⟨i, m, hm, him⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨i, ?_⟩
-  set w := z ^ 2 ^ i with hw
-  have hwo : orderOf w = m := by
-    rw [hw, orderOf_pow_of_dvd (by positivity) (by rw [him]; exact dvd_mul_right _ _), him,
-      Nat.mul_div_cancel_left _ (by positivity)]
-  have hwN : (zpowers ((w : center X) : X)).Normal := by
-    constructor
-    intro n hn g
-    obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hn
-    have hc := Subgroup.mem_center_iff.mp (zpow_mem w.2 k) g
-    rw [hc, mul_inv_cancel_right]
-    exact zpow_mem (mem_zpowers _) k
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers ((w : center X) : X))) := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hwo, Nat.coprime_two_left]
-    exact hm
-  have hle : zpowers ((w : center X) : X) ≤ CFSG.pPrimeCore 2 X := le_sSup ⟨hwN, hcop⟩
-  rw [hO] at hle
-  exact Subtype.ext (mem_bot.mp (hle (mem_zpowers _)))
-
 theorem pPrimeCore_eq_bot_of_isPComponent {H : Type*} [Group H] [Finite H] {L : Subgroup H}
     (hL : IsPComponent 2 L) (hcore : CFSG.oddCore H = ⊥) : pPrimeCore 2 L = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hL.choose_spec.2.1,
-    ← Sporadic.HeldB.oddCore_eq_pPrimeCore_two', hcore, bot_subgroupOf]
+    ← BMCase.gmat_oddCore_eq_pPrimeCore_two, hcore, bot_subgroupOf]
 
 theorem isQuasisimple_of_isPComponent {H : Type*} [Group H] [Finite H] {L : Subgroup H}
     (hL : IsPComponent 2 L) (hO : pPrimeCore 2 L = ⊥) : IsQuasisimple L := by
@@ -277,7 +256,7 @@ theorem exists_image_of_oddCore {Y : Type} [Group Y] [Finite Y] {β : MulAut Y} 
     have h1 := GrSLit.map_pPrimeCore_le_pPrimeCore ((rho Y).subgroupMap T)
       ((rho Y).subgroupMap_surjective T)
     rw [hOP, le_bot_iff, Subgroup.map_eq_bot_iff] at h1
-    have hZ2 : IsPGroup 2 (center Y) := isPGroup_center_of_pPrimeCore_eq_bot h.oddCore
+    have hZ2 : IsPGroup 2 (center Y) := Sol78.center_isPGroup_two h.oddCore
     rw [eq_bot_iff]
     intro x hx
     have hxk : x ∈ ((rho Y).subgroupMap T).ker := h1 hx

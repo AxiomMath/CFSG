@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.PairExistence
 import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,10 +18,10 @@ theorem mem_normalizer_elemThompson [Finite G] {P : Subgroup G} {g : G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hchar := CFSG.Quasithin.BlueprintB2.elemThompson_characteristic (↥P) 3
   let φ : ↥P ≃* ↥P := ((MulAut.conj g).subgroupMap P).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer hg))
+    (MulEquiv.subgroupCongr (map_conj_eq_self hg))
   have hJ : (CFSG.elemThompson ↥P 3).map φ.toMonoidHom = CFSG.elemThompson ↥P 3 :=
     (Subgroup.characteristic_iff_map_eq.mp hchar) φ
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self
   conv_rhs => rw [← hJ]
   rw [Subgroup.map_map, Subgroup.map_map]
   rfl
@@ -42,7 +43,7 @@ theorem rank3II_23_2_four [Finite G] {A N : Subgroup G} (P : Sylow 3 N)
     exact Subgroup.mem_subgroupOf.mp hs'
   have hnil : Group.IsNilpotent S := S.isPGroup.isNilpotent
   obtain ⟨x, hxN, hxP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hxNG : (x : G) ∈ Subgroup.normalizer (P' : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y

@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Fi24.ExtGroup
 public import CFSG.Sporadic.Fi24.ExtOrbitCert
 public import CFSG.Blueprint.FischerDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +66,7 @@ theorem lt_nPts (k : Fin 306936) : k.val < nPts := by rw [nPts_eq]; exact k.isLt
 
 theorem eq_of_pt_eq
     {k k' : Fin 306936} (h : pt k.val = pt k'.val) : k = k' :=
-  Fin.ext (pt_inj (lt_nPts k) (lt_nPts k') h)
+  Fin.ext (CFSG.Sporadic.Fi24.form_rows_inj (lt_nPts k) (lt_nPts k') h)
 
 theorem tPt_tPt
     (k : Fin 306936) : tPt (tPt k) = k :=
@@ -210,13 +213,10 @@ theorem tR_mul_cls_smul
   calc tR * (jR h * cls k * (jR h)⁻¹) = (tR * jR h) * cls k * (jR h)⁻¹ := by group
     _ = jR h * (tR * cls k) * (jR h)⁻¹ := by rw [← jR_comm_tR hh]; group
 
-theorem orderOf_conj' {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 theorem orderOf_tR_mul_cls_smul
     {h : J} (hh : h ∈ MulAction.stabilizer J root)
     (k : Fin 306936) : orderOf (tR * cls (h • k)) = orderOf (tR * cls k) := by
-  rw [tR_mul_cls_smul hh, orderOf_conj']
+  rw [tR_mul_cls_smul hh, Monster.GMS.orderOf_conj_aux]
 
 theorem val_tR_mul_cls (g : J) :
     (((tR * cls (g • root) : R) : GL (Fin 781) (ZMod 3)) : Matrix (Fin 781) (Fin 781) (ZMod 3)) =
@@ -301,11 +301,6 @@ theorem orderOf_tR_mul_cls_p2 :
     rw [letterOK_P2.mat, ← val_tR_mul_cls_p2, h]
     rfl
 
-theorem eq_of_sq_cube {G : Type*} [Group G] {x : G} (h2 : x * x = 1) (h3 : x ^ 3 = 1) :
-    x = 1 := by
-  calc x = x ^ 3 * (x * x)⁻¹ := by group
-    _ = 1 := by rw [h3, h2, inv_one, mul_one]
-
 theorem tPerm_eq_self_iff_commute
     (k : Fin 306936) :
     tPerm k = k ↔ tR * cls k = cls k * tR := by
@@ -338,7 +333,7 @@ theorem tPerm_p2 : tPerm p2 ≠ p2 := by
       _ = tR * (tR * cls p2) * cls p2 := by rw [h]
       _ = (tR * tR) * (cls p2 * cls p2) := by group
       _ = 1 := by rw [tR_mul_tR, cls_mul_cls, one_mul]
-  have := eq_of_sq_cube (G := R) h2 h3
+  have := eq_one_of_sq_cube (G := R) h2 h3
   have h1 := orderOf_tR_mul_cls_p2
   rw [this, orderOf_one] at h1
   exact absurd h1 (by norm_num)
@@ -446,7 +441,7 @@ theorem card_moved_tPerm :
 theorem orderOf_mem_D24
     {x : R} (hx : x ∈ D24) : orderOf x = 2 := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 hx
-  rw [orderOf_conj', orderOf_tR]
+  rw [Monster.GMS.orderOf_conj_aux, orderOf_tR]
 
 theorem orderOf_mul_mem_D24
     {x y : R} (hx : x ∈ D24) (hy : y ∈ D24) :
@@ -456,7 +451,7 @@ theorem orderOf_mul_mem_D24
     (show IsConj tR y from hy).trans (isConj_iff.2 ⟨c⁻¹, rfl⟩)
   obtain ⟨k, hk⟩ := exists_cls hy'
   have e : c * tR * c⁻¹ * y = c * (tR * cls k) * c⁻¹ := by rw [hk]; group
-  rw [e, orderOf_conj', orderOf_tR_mul_cls]
+  rw [e, Monster.GMS.orderOf_conj_aux, orderOf_tR_mul_cls]
   split_ifs <;> simp
 
 theorem conj_mem_closure_D24

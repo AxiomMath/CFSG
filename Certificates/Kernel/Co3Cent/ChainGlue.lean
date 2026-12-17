@@ -26,14 +26,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -42,13 +34,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -58,15 +45,14 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -95,7 +81,7 @@ theorem inP3K_spec {S : List ℕ} {j : ℕ} (h : inP3K S j = true) :
       siftR 276 9 CertificateChecks.KernelSpor.Co3C.LR CertificateChecks.KernelSpor.Co3C.TRI
         CertificateChecks.KernelSpor.Co3C.BP 7 (getS S j) = true := by
   unfold inP3K at h
-  rw [strictB_apply] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact (bAnd_iff _ _).1 h
 
 theorem pv_mem {S : List ℕ} {j : ℕ}
@@ -141,17 +127,12 @@ theorem Gv_zero {i : ℕ} (hM : getS M i = 0) : Gv S M k i = ⊥ := by
     exact ⟨fun h => not_lvOk_zero j h, fun h => h.elim⟩
   rw [this, Subgroup.closure_empty]
 
-theorem closure_fixes {α : Type*} {X : Set (Equiv.Perm α)} {p : ℕ → α} {i : ℕ}
-    (h : ∀ g ∈ X, ∀ t < i, g (p t) = p t) : ∀ g ∈ closure X, ∀ t < i, g (p t) = p t := by
-  have hle : closure X ≤ stabB ⊤ p i := (closure_le _).2 fun g hg => ⟨mem_top g, h g hg⟩
-  exact fun g hg => (hle hg).2
-
 include hS in
 theorem Gv_fix (hf : ∀ i < nl, fixLvK 9 511 S k (getS M i) B i = true) (hM : getS M nl = 0) :
     ∀ i ≤ nl, ∀ g ∈ Gv S M k i, ∀ t < i, g (bv B hB t) = bv B hB t := by
   intro i hi
   rcases Nat.lt_or_ge i nl with hi' | hi'
-  · refine closure_fixes ?_
+  · refine KernelCo2Cent.closure_fixes ?_
     rintro _ ⟨j, hj, rfl⟩ t ht
     exact fix_of_fixLvK (hf i hi') (sv S) (sv_apply hS) hj ht (hB t)
   · have : i = nl := by omega
@@ -165,7 +146,7 @@ theorem maskDec_sound {nl : ℕ} (h : maskDec3K M nl = true) {i : ℕ} (hi : i +
     {j : ℕ} (hj : (getS M (i + 1)).testBit j = true) : (getS M i).testBit j = true := by
   have h1 := allN_spec h i (by change i < nl - 1; omega)
   change strictB (getS M (Nat.succ i)) (fun a => Nat.beq (Nat.land a (getS M i)) a) = true at h1
-  rw [strictB_apply] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have h2 : getS M (i + 1) &&& getS M i = getS M (i + 1) := Nat.eq_of_beq_eq_true h1
   have h3 := congrArg (fun a => a.testBit j) h2
   simp only [Nat.testBit_land, hj, Bool.true_and] at h3
@@ -193,7 +174,7 @@ theorem orbD {K D : List ℕ} {R : List (List ℕ)}
   intro i hi
   have h : levelK 276 9 511 S k B K M D R i = true := allN_spec ht i hi
   rw [levelK_eq] at h
-  obtain ⟨hc, hr⟩ := rowsK_dep h
+  obtain ⟨hc, hr⟩ := CFSG.KC.OrbRow.rowsK_depth h
   refine ⟨?_, fun x hx => ?_⟩
   · rw [← hc]
     refine Finset.card_bij (fun x _ => x.val) (fun x hx => ?_) (fun x _ y _ he => Fin.ext he)

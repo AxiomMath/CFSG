@@ -4,6 +4,8 @@ public import Certificates.Kernel.HN1408.R0KChk
 public import Certificates.Kernel.HN1408.AKFacts
 public import Certificates.Kernel.HN1408.TableIGlue
 public import Certificates.Kernel.HN1408.CayleyGlue
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -76,14 +78,12 @@ theorem itq (k x : Nat) (hx : x < 1408) :
   itP_eq (rU 0 (by norm_num)) (rU 1 (by norm_num)) (rU 2 (by norm_num)) (rU 3 (by norm_num))
     (rU 4 (by norm_num)) (rU 5 (by norm_num)) k x hx
 
-theorem cnt1 : TI1.cnt = 256 := (headI_spec kH1).2.2.1
-
 theorem nW_len : nWords1.length = 7 := (headI_spec kH1).1
 
 theorem gi1 {j : Nat} (hj : j < 7) : TI1.GI j = WK (nWords1.getD j []) :=
   ((headI_spec kH1).2.1 j hj).1
 
-theorem cn1 {p : Nat} (hp : p < 256) : Cn (TI1.T p) := r1.2.2 p (by rw [cnt1]; exact hp)
+theorem cn1 {p : Nat} (hp : p < 256) : Cn (TI1.T p) := r1.2.2 p (by rw [Lift.hcnt]; exact hp)
 
 theorem enum1 : IsEnumSet 1408 (hRec 1408 11 TI1.cnt TI1.T TI1.PL).1
     (wordSubgroup nWords1 : Set (Equiv.Perm (Fin 1408))) := by
@@ -91,7 +91,7 @@ theorem enum1 : IsEnumSet 1408 (hRec 1408 11 TI1.cnt TI1.T TI1.PL).1
   exact (enumW_spec' r1.1).2.1
 
 theorem rec_mem {p : Nat} (hp : p < 256) : ∃ g ∈ wordSubgroup nWords1, RepC (TI1.T p) g := by
-  have hp' : p < TI1.cnt := by rw [cnt1]; exact hp
+  have hp' : p < TI1.cnt := by rw [Lift.hcnt]; exact hp
   obtain ⟨g, hg, hr⟩ := enum1.rep p (by rw [hRec_size]; exact hp')
   rw [hRec_get hp'] at hr
   exact ⟨g, hg, cn1 hp, hr⟩
@@ -101,7 +101,7 @@ theorem rec_cov {g : Equiv.Perm (Fin 1408)} (hg : g ∈ wordSubgroup nWords1) :
   obtain ⟨k, hk, hr⟩ := enum1.cov g hg
   rw [hRec_size] at hk
   rw [hRec_get hk] at hr
-  rw [cnt1] at hk
+  rw [Lift.hcnt] at hk
   exact ⟨k, hk, cn1 hk, hr⟩
 
 theorem r0_card : Nat.card ↥(wordSubgroup nWords1) = 256 := (enumW_spec' r1.1).1
@@ -141,14 +141,14 @@ theorem sq_parts : ∀ p < 256,
         (pt (WK wordZ) 0) (pt (WK wordZ) 1)) = true := by
   have h := ch441665sq
   unfold sqK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun p hp => allN_spec h p hp
 
 theorem r0_sq (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)}
     (hg : g ∈ wordSubgroup nWords1) : g * g = 1 ∨ g * g = elemZ := by
   obtain ⟨p, hp, hr⟩ := rec_cov hg
   have hgC := r0_le hg
-  rcases mkIf (sq_parts p hp) with ⟨hb, -⟩ | ⟨-, hb⟩
+  rcases bIf_cases (sq_parts p hp) with ⟨hb, -⟩ | ⟨-, hb⟩
   · left
     obtain ⟨b0, b1⟩ := isBase_of hb
     rw [pt2 hr hr (x := 0) (by norm_num)] at b0
@@ -163,7 +163,7 @@ theorem r0_sq (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)}
 theorem norm_parts : ∀ l < 2, ∀ j < 7, normRow TI1.T (CzT.G l) (TI1.GI j) = true := by
   have h := ch441665norm
   unfold normK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   intro l hl j hj
   exact allN_spec (allN_spec h l hl) j hj
 
@@ -173,8 +173,8 @@ theorem normRow_parts {T : Nat → Nat} {C X : Nat} (h : normRow T C X = true) :
     (∃ q < 256, isBase (pt C (pt (T q) 0)) (pt C (pt (T q) 1)) (pt X (pt C 0))
       (pt X (pt C 1)) = true) := by
   unfold normRow at h
-  simp only [strictB_app] at h
-  obtain ⟨a, b⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t h
   exact ⟨anyK_spec a, anyK_spec b⟩
 
 theorem norm_conj (hP : Nat.card ↥P1408 = 177408000) {l j : Nat} (hl : l < 2) (hj : j < 7) :
@@ -256,12 +256,12 @@ theorem inter_parts : ∀ k < 64,
       Nat.beq (bilC k 1) 0, bIf(Nat.beq (bilC k 1) 0, false, true)) = true := by
   have h := ch441665inter
   unfold withU interK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact fun k hk => allN_spec h k hk
 
 theorem inter_iff (hP : Nat.card ↥P1408 = 177408000) {k : Nat} (hk : k < 64) :
     itE k ∈ wordSubgroup nWords1 ↔ bilC k 1 = 0 := by
-  rcases mkIf (inter_parts k hk) with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  rcases bIf_cases (inter_parts k hk) with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · refine ⟨fun _ => Nat.eq_of_beq_eq_true hb, fun _ => ?_⟩
     obtain ⟨p, hp, hbs⟩ := anyK_spec ha
     obtain ⟨t, ht, hrt⟩ := rec_mem hp
@@ -270,7 +270,7 @@ theorem inter_iff (hP : Nat.card ↥P1408 = 177408000) {k : Nat} (hk : k < 64) :
     rw [repC_pt hrt (x := 1) (by norm_num), itq k 1 (by norm_num)] at b1
     rw [← eqB hP (r0_le ht) (itE_cent k) b0 b1]
     exact ht
-  · have hne := mkNot hb
+  · have hne := MaxD2.bnot_e hb
     refine ⟨fun hm => ?_, fun h0 => ?_⟩
     · obtain ⟨p, hp, hr⟩ := rec_cov hm
       have : (anyK 256 fun p => isBase (pt (TI1.T p) 0) (pt (TI1.T p) 1)
@@ -289,19 +289,19 @@ theorem eich_parts : ∀ p < 256, ∃ u < 64, etaB u = true ∧
     eichB (U 0) (U 1) (U 2) (U 3) (U 4) (U 5) 1 (TI1.T p) u = true := by
   have h := ch441665eich
   unfold withU eichK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   intro p hp
   obtain ⟨u, hu, hb⟩ := anyK_spec (allN_spec h p hp)
-  obtain ⟨a, b⟩ := mkA hb
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t hb
   exact ⟨u, hu, a, b⟩
 
 theorem surj_parts : ∀ u < 64, etaB u = true → ∃ p < 256,
     eichB (U 0) (U 1) (U 2) (U 3) (U 4) (U 5) 1 (TI1.T p) u = true := by
   have h := ch441665surj
   unfold withU surjK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   intro u hu he
-  rcases mkIf (allN_spec h u hu) with ⟨-, h2⟩ | ⟨h2, -⟩
+  rcases bIf_cases (allN_spec h u hu) with ⟨-, h2⟩ | ⟨h2, -⟩
   · exact anyK_spec h2
   · rw [he] at h2
     exact absurd h2 (by decide)
@@ -310,9 +310,9 @@ theorem eichB_parts {X0 X1 X2 X3 X4 X5 w R u : Nat} (h : eichB X0 X1 X2 X3 X4 X5
     ∀ k < 64, pt R (itP X0 X1 X2 X3 X4 X5 k 0) = itP X0 X1 X2 X3 X4 X5 (eichC w u k) (pt R 0) ∧
       pt R (itP X0 X1 X2 X3 X4 X5 k 1) = itP X0 X1 X2 X3 X4 X5 (eichC w u k) (pt R 1) := by
   unfold eichB at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   intro k hk
-  obtain ⟨a, b⟩ := mkA (allN_spec h k hk)
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec h k hk)
   exact ⟨Nat.eq_of_beq_eq_true a, Nat.eq_of_beq_eq_true b⟩
 
 theorem eich_rel (hP : Nat.card ↥P1408 = 177408000) {r : Equiv.Perm (Fin 1408)}
@@ -343,7 +343,7 @@ theorem faith_parts : czScan T0 T1 (faithRow (TI1.GI 0) (TI1.GI 1) (TI1.GI 2) (T
     (TI1.GI 4) (TI1.GI 5) (TI1.GI 6) (WK wordZ) 256 TI1.T) = true := by
   have h := ch441665faith
   unfold faithK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   exact h
 
 theorem mzB_of {A B H : Nat} {g h : Equiv.Perm (Fin 1408)}
@@ -362,7 +362,7 @@ theorem mzB_of {A B H : Nat} {g h : Equiv.Perm (Fin 1408)}
     intro x hx
     rw [← ptv repZ, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
   unfold mzB
-  simp only [strictB_app]
+  simp only [CFSG.KS.Raw.strictB_eq]
   rw [l0 0 (by norm_num), l0 1 (by norm_num), r0 0 (by norm_num), r0 1 (by norm_num),
     z0 0 (by norm_num), z0 1 (by norm_num)]
   rcases hc with hc | hc
@@ -383,8 +383,8 @@ theorem faith (hP : Nat.card ↥P1408 = 177408000) {c : Equiv.Perm (Fin 1408)} (
   have hev : ∀ x (hx : x < 1408), pt (T0 i) (pt (T1 jj) x) = ((t0P i * t1P jj) ⟨x, hx⟩).val :=
     fun x hx => ev_eq hi hjj hx
   unfold faithRow at hrow
-  simp only [strictB_app] at hrow
-  rcases mkIf hrow with ⟨-, hany⟩ | ⟨hf, -⟩
+  simp only [CFSG.KS.Raw.strictB_eq] at hrow
+  rcases bIf_cases hrow with ⟨-, hany⟩ | ⟨hf, -⟩
   · obtain ⟨p, hp, hb⟩ := anyK_spec hany
     obtain ⟨t, ht, hrt⟩ := rec_mem hp
     have e : t0P i * t1P jj = t := base_eq hP ((mem_iff hP).2 ⟨i, hi, jj, hjj, rfl⟩) (r0_le ht)

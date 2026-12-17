@@ -68,7 +68,7 @@ theorem GoodAllFor.of_mulEquiv_centralizer (e : S ≃* G') {s : S}
     (h : GoodAllFor J (Subgroup.centralizer ({e s} : Set G'))) :
     GoodAllFor J (Subgroup.centralizer ({s} : Set S)) := by
   refine GoodAllFor.of_map e.toMonoidHom e.injective ?_
-  have hm := RonanK429H.map_centralizer_singleton e.toMonoidHom e.injective s
+  have hm := k329o3f_centralizer_map e.toMonoidHom e.injective s
   rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at hm
   rw [hm]
   exact h
@@ -115,7 +115,7 @@ theorem k150_rowAll_of_inner_model {X : Type} [Group X] (hout : ¬ 3 ∣ Nat.car
     RowAllOfK150 J X := by
   intro S _ _ hs hna ⟨e⟩
   have := hs
-  exact k150_noCfgAll_of_model e (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  exact k150_noCfgAll_of_model e (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) h
 
 end Inner

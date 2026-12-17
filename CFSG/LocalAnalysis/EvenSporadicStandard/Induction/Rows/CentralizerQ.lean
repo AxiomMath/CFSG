@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Setting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem vPairs_nonempty_of_centralizer_of_mem {L K : Subgroup H} {u : H} (hu2 : 
     exact ⟨huL, mem_centralizer_singleton_iff.2 rfl⟩
   let u' : ↥K := ⟨u, huK⟩
   have hu'2 : u' * u' = 1 := Subtype.ext huu
-  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers hu'2).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_zpowers_of_mul_self hu'2).exists_le_sylow
   have huP : u' ∈ (P : Subgroup ↥K) := hP (mem_zpowers u')
   set S : Subgroup H := (P : Subgroup ↥K).map K.subtype with hS
   have hSK : S ≤ K := Subgroup.map_subtype_le _

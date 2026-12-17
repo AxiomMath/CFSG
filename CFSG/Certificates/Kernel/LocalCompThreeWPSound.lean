@@ -9,6 +9,11 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporWitness
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -29,11 +34,6 @@ private theorem cn_of_canonK {n w P : Nat} (h : canonK n w (mask w) (n * w) P = 
     Cn n w P :=
   ⟨(CFSG.KS.PF.canon_facts h).2.2.1, (CFSG.KS.PF.canon_facts h).2.2.2⟩
 
-private theorem unpack_get {n w P i : Nat} (hi : i < n) :
-    (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos _ i (by simpa [unpack] using hi)]
-  simp [unpack]
-
 private theorem arrTable_get (a : Array Nat) (i : Nat) :
     (arrTable a)[i]! = UInt32.ofNat a[i]! := by
   by_cases hs : i < a.size
@@ -44,7 +44,7 @@ private theorem arrTable_get (a : Array Nat) (i : Nat) :
 
 private theorem tab_ap {n w P i : Nat} (hn : n < 2 ^ 32) (hP : Cn n w P) (hi : i < n) :
     ap (arrTable (unpack n w P)) i = pg w (mask w) P i := by
-  rw [ap, arrTable_get, unpack_get hi, UInt32.toNat_ofNat', Nat.mod_eq_of_lt]
+  rw [ap, arrTable_get, SporSch.unpack_getT hi, UInt32.toNat_ofNat', Nat.mod_eq_of_lt]
   exact Nat.lt_trans (hP.2 i hi) hn
 
 private theorem compT_tab {n w P P' : Nat} (hn : n < 2 ^ 32)
@@ -57,10 +57,10 @@ private theorem compT_tab {n w P P' : Nat} (hn : n < 2 ^ 32)
     have hi : i < n := by simpa [compT] using h1
     simp only [compT, Array.getElem_ofFn]
     have e1 : ((arrTable (unpack n w P'))[i]!).toNat = pg w (mask w) P' i := by
-      rw [arrTable_get, unpack_get hi, UInt32.toNat_ofNat',
+      rw [arrTable_get, SporSch.unpack_getT hi, UInt32.toNat_ofNat',
         Nat.mod_eq_of_lt (Nat.lt_trans (hP' i hi) hn)]
-    rw [← getElem!_pos _ i h2, e1, arrTable_get, arrTable_get, unpack_get (hP' i hi),
-      unpack_get hi, CFSG.KS.PF.pg_pcomp hn hi]
+    rw [← getElem!_pos _ i h2, e1, arrTable_get, arrTable_get, SporSch.unpack_getT (hP' i hi),
+      SporSch.unpack_getT hi, CFSG.KS.PF.pg_pcomp hn hi]
 
 private theorem idT_tab {n w : Nat} (hn : szOK n w = true) :
     idT n = arrTable (unpack n w (pidn n w)) := by
@@ -70,7 +70,7 @@ private theorem idT_tab {n w : Nat} (hn : szOK n w = true) :
   · intro i h1 h2
     have hi : i < n := by simpa [idT] using h1
     simp only [idT, Array.getElem_ofFn]
-    rw [← getElem!_pos _ i h2, arrTable_get, unpack_get hi, CFSG.KS.PF.pg_pidn hf.1 hf.2 hi]
+    rw [← getElem!_pos _ i h2, arrTable_get, SporSch.unpack_getT hi, CFSG.KS.PF.pg_pidn hf.1 hf.2 hi]
 
 private theorem cn_pidn {n w : Nat} (hn : szOK n w = true) : Cn n w (pidn n w) := by
   have hf := szOK_facts hn
@@ -82,18 +82,10 @@ private theorem cn_pcomp {n w P P' : Nat} (hn : n < 2 ^ 32) (hw : 0 < w) (hP : C
     rw [CFSG.KS.PF.pg_pcomp hn hi]
     exact hP.2 _ (hP'.2 i hi)⟩
 
-private theorem wordT_size (n : Nat) (f : Int → Table) :
-    ∀ wd : List Int, (wordT n f wd).size = n
-  | [] => by simp [wordT, idT]
-  | z :: zs => by
-    have ih := wordT_size n f zs
-    have e : wordT n f (z :: zs) = (wordT n f zs).map fun t => (f z)[t.toNat]! := rfl
-    rw [e, Array.size_map, ih]
-
 private theorem wordT_cons (n : Nat) (f : Int → Table) (z : Int) (zs : List Int) :
     wordT n f (z :: zs) = compT n (f z) (wordT n f zs) := by
   have e : wordT n f (z :: zs) = (wordT n f zs).map fun t => (f z)[t.toNat]! := rfl
-  have hs := wordT_size n f zs
+  have hs := Sporadic.Th.wordT_size n f zs
   rw [e]
   apply Array.ext
   · rw [Array.size_map, hs]
@@ -153,11 +145,6 @@ section Search
 
 open CFSG.Sporadic.Schreier.Native
 
-private theorem bIf_false_true {c : Bool} (h : bIf(c, false, true) = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
-
 private theorem head_facts {n w m nc Q Y : Nat} {E : Nat → Nat}
     (hh : headWP n w E m Q Y nc = true) :
     0 < m ∧ E 0 = Q ∧ canonK n w (mask w) (n * w) Q = true ∧ canonK n w (mask w) (n * w) Y = true ∧
@@ -167,7 +154,7 @@ private theorem head_facts {n w m nc Q Y : Nat} {E : Nat → Nat}
   simp only [bAnd_iff] at hh
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hh
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, h3, h4, Nat.eq_of_beq_eq_true h5, ?_,
-    Nat.blt_eq.mp h7, bIf_false_true h8⟩
+    Nat.blt_eq.mp h7, MaxD2.bnot_e h8⟩
   intro e
   rw [e] at h6
   simp at h6
@@ -247,27 +234,6 @@ private theorem cn_conjP {n w g gi x : Nat} (hn : n < 2 ^ 32) (hw : 0 < w)
     rw [CFSG.KS.PF.pg_pcomp hn hi]
     exact h1 _ (hgi i hi)⟩
 
-private theorem foldr_digits_inj (f f' : ℕ → ℕ) (n : ℕ) :
-    ∀ s len, (∀ i, s ≤ i → i < s + len → f i < n ∧ f' i < n) →
-      (List.range' s len).foldr (fun i acc => f i + n * acc) 0 =
-        (List.range' s len).foldr (fun i acc => f' i + n * acc) 0 →
-      ∀ i, s ≤ i → i < s + len → f i = f' i
-  | _, 0, _, _, _, h1, h2 => absurd h2 (by omega)
-  | s, len + 1, hlt, he, i, h1, h2 => by
-    simp only [List.range'_succ, List.foldr_cons] at he
-    have hs := hlt s le_rfl (by omega)
-    have e1 : f s = f' s := by
-      have := congrArg (· % n) he
-      simp only [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hs.1, Nat.mod_eq_of_lt hs.2] at this
-      exact this
-    rcases Nat.eq_or_lt_of_le h1 with rfl | h1
-    · exact e1
-    · rw [e1] at he
-      have hn : 0 < n := by omega
-      have e2 := Nat.eq_of_mul_eq_mul_left hn (Nat.add_left_cancel he)
-      exact foldr_digits_inj f f' n (s + 1) len (fun j hj1 hj2 => hlt j (by omega) (by omega)) e2 i
-        (by omega) (by omega)
-
 private theorem key_tab_inj {n w P P' : Nat} (hn : n < 2 ^ 32) (hw : 0 < w) (hP : Cn n w P)
     (hP' : Cn n w P')
     (h : key n (arrTable (unpack n w P)) = key n (arrTable (unpack n w P'))) : P = P' := by
@@ -306,11 +272,6 @@ private def Prog (n : Nat) (gens gensInv : Array Table) (h l₀ : Nat) (st : Clo
   ∀ k < st.1.size, ∀ l < gens.size, (k < h ∨ (k = h ∧ l < l₀)) →
     st.2.2.2.contains (key n (conjT n gens[l]! gensInv[l]! st.1[k]!)) = true
 
-private theorem push_get_eq {α : Type} [Inhabited α] {xs : Array α} {x : α} :
-    (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by simp)]
-  exact Array.getElem_push_eq
-
 private theorem inner_step {n : Nat} {gens gensInv : Array Table} {x : Table} {st : ClosSt}
     {h l : Nat} (hl : l < gens.size) (hI : BI n gens gensInv x st)
     (hP : Prog n gens gensInv h l st) (hh : h < st.1.size) :
@@ -333,29 +294,29 @@ private theorem inner_step {n : Nat} {gens gensInv : Array Table} {x : Table} {s
   · rw [ite_eq_right hc]
     obtain ⟨hps, hls, hpos, hfirst, htree, hseen, hreach, hdist⟩ := hI
     set z := conjT n gens[l]! gensInv[l]! st.1[h]! with hz
-    have hget : ∀ k < st.1.size, (st.1.push z)[k]! = st.1[k]! := fun k hk => spec_getElem!_push _ _ hk
+    have hget : ∀ k < st.1.size, (st.1.push z)[k]! = st.1[k]! := fun k hk => get!_push_lt _ _ hk
     have hsz : (st.1.push z).size = st.1.size + 1 := Array.size_push _
     refine ⟨⟨by simp [hps], by simp [hls], by simp, ?_, ?_, ?_, ?_, ?_⟩, ?_, by simp; omega, hget h hh⟩
     · rw [hget 0 hpos, hfirst]
     · intro k hk0 hk
       simp only [Array.size_push] at hk ⊢
       rcases Nat.lt_or_ge k st.1.size with hk1 | hk1
-      · rw [spec_getElem!_push _ _ (by omega), spec_getElem!_push _ _ (by omega), hget k hk1]
+      · rw [get!_push_lt _ _ (by omega), get!_push_lt _ _ (by omega), hget k hk1]
         obtain ⟨a, b, c⟩ := htree k hk0 hk1
         refine ⟨a, b, ?_⟩
         rw [hget _ (by omega)]
         exact c
       · have hk2 : k = st.1.size := by omega
         subst hk2
-        have e1 : (st.2.1.push h)[st.1.size]! = h := by rw [← hps]; exact push_get_eq
-        have e2 : (st.2.2.1.push l)[st.1.size]! = l := by rw [← hls]; exact push_get_eq
-        rw [e1, e2, push_get_eq, hget h hh]
+        have e1 : (st.2.1.push h)[st.1.size]! = h := by rw [← hps]; exact BfsReplay.push_eq
+        have e2 : (st.2.2.1.push l)[st.1.size]! = l := by rw [← hls]; exact BfsReplay.push_eq
+        rw [e1, e2, BfsReplay.push_eq, hget h hh]
         exact ⟨hh, hl, rfl⟩
     · intro kk
       rw [List.contains_cons, Bool.or_eq_true, beq_iff_eq, hseen kk]
       constructor
       · rintro (e | ⟨k, hk, e⟩)
-        · exact ⟨st.1.size, by simp, by rw [push_get_eq]; exact e.symm⟩
+        · exact ⟨st.1.size, by simp, by rw [BfsReplay.push_eq]; exact e.symm⟩
         · exact ⟨k, by simp; omega, by rw [hget k hk]; exact e⟩
       · rintro ⟨k, hk, e⟩
         simp only [Array.size_push] at hk
@@ -363,7 +324,7 @@ private theorem inner_step {n : Nat} {gens gensInv : Array Table} {x : Table} {s
         · exact Or.inr ⟨k, hk1, by rw [← hget k hk1]; exact e⟩
         · have : k = st.1.size := by omega
           subst this
-          rw [push_get_eq] at e
+          rw [BfsReplay.push_eq] at e
           exact Or.inl e.symm
     · intro k hk
       simp only [Array.size_push] at hk
@@ -372,7 +333,7 @@ private theorem inner_step {n : Nat} {gens gensInv : Array Table} {x : Table} {s
         exact hreach k hk1
       · have : k = st.1.size := by omega
         subst this
-        rw [push_get_eq]
+        rw [BfsReplay.push_eq]
         exact Reach.step l hl (hreach h hh)
     · intro k hk k' hk' e
       simp only [Array.size_push] at hk hk'
@@ -384,11 +345,11 @@ private theorem inner_step {n : Nat} {gens gensInv : Array Table} {x : Table} {s
         exact hdist k hk1 k' hk1' e
       · have : k' = st.1.size := by omega
         subst this
-        rw [hget k hk1, push_get_eq] at e
+        rw [hget k hk1, BfsReplay.push_eq] at e
         exact absurd e (hnot k hk1)
       · have : k = st.1.size := by omega
         subst this
-        rw [hget k' hk1', push_get_eq] at e
+        rw [hget k' hk1', BfsReplay.push_eq] at e
         exact absurd e.symm (hnot k' hk1')
       · omega
     · intro k hk l' hl' hkl
@@ -694,7 +655,7 @@ private theorem threeWitnessK_of_P {n w k m nc cap Q Y : Nat} {G GI E R : Nat �
     (fun u v hu hv e => by rw [(hφ u hu).2, (hφ v hv).2, e])
   have hmem1 : ∀ s ∈ st.1.toList, ∃ j < m, s = arrTable (unpack n w (E j)) := by
     intro s hs
-    obtain ⟨k', hk', rfl⟩ := exists_getElem!_of_mem hs
+    obtain ⟨k', hk', rfl⟩ := CertificateChecks.KernelLyTr.mem_toList_get hs
     exact hReachE _ (hb.reach k' hk')
   have hmem2 : ∀ j < m, ∃ s ∈ st.1.toList, s = arrTable (unpack n w (E j)) := by
     intro j hj

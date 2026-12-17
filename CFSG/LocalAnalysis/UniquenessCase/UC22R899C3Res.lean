@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Res2
 import CFSG.LocalAnalysis.UniquenessCase.UC22R899C3Three
 import CFSG.LocalAnalysis.UniquenessCase.UC22R899C3Sz
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem r899C2_of_res3 {D : Data G} (hSg : UC6S846.SigmaStd D)
       have h3d : 3 ∣ 2 ^ n + 1 := by
         obtain ⟨k, hk⟩ := hno
         have h1 : 2 ^ n = 4 ^ k * 2 := by rw [hk, pow_succ, pow_mul]; norm_num
-        have h2 := uc22r899c2_four_pow_mod k
+        have h2 := ggNbrLSideRSExc_four_pow_mod k
         omega
       obtain ⟨r, hr, hrs, hnr⟩ := hprime hmo hm1 hmn
       exact absurd (uc22r899c3_sp_three_of_odd_factor hSg (hfour he) h614 h76 hL hc3 hL2 hmo hmn

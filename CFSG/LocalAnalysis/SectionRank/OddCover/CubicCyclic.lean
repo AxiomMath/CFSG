@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 
 public section
 
@@ -21,7 +22,7 @@ theorem isCyclic_of_isPGroup_of_card_eq_mul {r : ℕ} [hr : Fact r.Prime] {Z : S
   obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow r Z))
   have hS₀ := Sylow.card_eq_multiplicity S₀
   have hfact : (Nat.card G).factorization r = (Nat.card Z).factorization r := by
-    rw [hG, Nat.factorization_mul Nat.card_pos.ne' hm, Finsupp.add_apply,
+    rw [hG, Nat.factorization_mul Nat.card_pos.ne' hm, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrm, add_zero]
   let S : Sylow r G := Sylow.ofCard ((S₀ : Subgroup Z).map Z.subtype) (by
     rw [Subgroup.card_map_of_injective Z.subtype_injective, hS₀, hfact])
@@ -81,14 +82,6 @@ theorem exists_isCyclic_card_sq_GL_three :
   rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv, Nat.card_units,
     FiniteField.natCard_extension]
 
-variable (k) in
-theorem card_GL_three :
-    Nat.card (GL (Fin 3) k) =
-      (Nat.card k ^ 3 - 1) * (Nat.card k ^ 3 - Nat.card k) * (Nat.card k ^ 3 - Nat.card k ^ 2) := by
-  have := Fintype.ofFinite k
-  rw [Matrix.card_GL_field, Fin.prod_univ_three, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one]
-
 theorem isCyclic_of_isPGroup_GL_three {r : ℕ} [hr : Fact r.Prime] (hrQ : ¬ r ∣ Nat.card k)
     (hr1 : ¬ r ∣ Nat.card k - 1) {R : Subgroup (GL (Fin 3) k)} (hR : IsPGroup r R) :
     IsCyclic R := by
@@ -119,14 +112,14 @@ theorem isCyclic_of_isPGroup_GL_three {r : ℕ} [hr : Fact r.Prime] (hrQ : ¬ r 
           this))
       exact hr'.not_dvd_mul (hr'.not_dvd_mul (hr'.not_dvd_mul hq hrQ3) hr1) hr1
     refine isCyclic_of_isPGroup_of_card_eq_mul (Z := Z) (m := _) ?_ hm hR
-    rw [card_GL_three, hZcard, e3, eQ, eQ2, e2]
+    rw [HardMathSupport.GuralnickMalle.card_GL_three, hZcard, e3, eQ, eQ2, e2]
     ring
   · obtain ⟨Z, hZ, hZcard⟩ := exists_isCyclic_card_GL k 3
     have hm : ¬ r ∣ (Q * ((Q - 1) * (Q + 1))) * (Q ^ 2 * (Q - 1)) :=
       hr'.not_dvd_mul (hr'.not_dvd_mul hrQ (hr'.not_dvd_mul hr1 hrQp))
         (hr'.not_dvd_mul hrQ2 hr1)
     refine isCyclic_of_isPGroup_of_card_eq_mul (Z := Z) (m := _) ?_ hm hR
-    rw [card_GL_three, hZcard, eQ, eQ2]
+    rw [HardMathSupport.GuralnickMalle.card_GL_three, hZcard, eQ, eQ2]
     ring
 
 theorem finite_field_cubic_cyclic_linear_subgroup (k : Type) [Field k] [Finite k] :

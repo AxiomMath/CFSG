@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.D14Normal
 public import CFSG.Quasithin.Background.E2Frattini
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -25,12 +28,12 @@ theorem inputD14Solvable_holds :
   set R := pCoreOf 2 G₁ with hRdef
   set R₂ := pCoreOf 2 G₂ with hR₂def
   set P := oTwoUpper G₂ with hPdef
-  have hRT : R ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₁
+  have hRT : R ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₁
   have hRG₂ : R ≤ G₂ := hRT.trans h.sylow₂.1
   have hR2 : IsPGroup 2 R := pCoreOf_isPGroup 2 G₁
   have hVR : V ≤ R :=
     le_pCoreOf_of_le_normalizer 2 h.reduced.1 h.reduced.2.1
-      (B6.isPGroup_of_isElemAbelian h.reduced.2.2.1)
+      (G92.isPGroup_two_of_elem h.reduced.2.2.1)
   have hRR₂ : ¬ R ≤ R₂ := by
     intro hle
     have hCR : R ⊓ R₂ = R := inf_eq_left.mpr hle
@@ -42,7 +45,7 @@ theorem inputD14Solvable_holds :
   have hmp : MinParabolic G₂ T M₂ := by
     refine ⟨h.sylow₂, fun hle => hRR₂ (hRT.trans ?_), h.unique_max⟩
     exact le_pCoreOf_of_le_normalizer 2 h.sylow₂.1 hle h.sylow₂.2.1
-  have hPres : P = twoResidual G₂ := (F6.twoResidual_eq_oTwoUpper G₂).symm
+  have hPres : P = twoResidual G₂ := (H13.twoResidual_eq_oTwoUpper_bridge G₂).symm
   have hR₂P : ⁅R₂, P⁆ ≤ R ⊓ R₂ := by
     have hYG₂ : conjClosure R G₂ ≤ G₂ := conjClosure_le fun g hg r hr =>
       G₂.mul_mem (G₂.mul_mem hg (hRG₂ hr)) (G₂.inv_mem hg)
@@ -57,7 +60,7 @@ theorem inputD14Solvable_holds :
     have hx' : g⁻¹ * x * g ∈ R₂ :=
       (Subgroup.mem_normalizer_iff''.mp (le_normalizer_pCoreOf 2 G₂ hg) x).mp hx
     have hxG₁ : g⁻¹ * x * g ∈ G₁ :=
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂).trans h.sylow₁.1) hx'
+      ((pCoreOf_le_of_isSylowTwoOf h.sylow₂).trans h.sylow₁.1) hx'
     have hc : ⁅g⁻¹ * x * g, r⁆ ∈ R ⊓ R₂ := by
       refine ⟨?_, ?_⟩
       · have h1 : (g⁻¹ * x * g) * r * (g⁻¹ * x * g)⁻¹ ∈ R :=

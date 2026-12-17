@@ -100,7 +100,7 @@ theorem on25_core {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimple 
     exact hle hm
   have hnormal : H.Normal :=
     ⟨fun n hn g => (Subgroup.mem_normalizer_iff.1 (hNtop ▸ Subgroup.mem_top g) n).1 hn⟩
-  rcases on25_normal_le_center_or_top hY H with hle | htop'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hY H with hle | htop'
   · exfalso
     obtain ⟨a, ha, haz⟩ := hnonz
     obtain ⟨n, h1, h2⟩ := hlayer a ha haz

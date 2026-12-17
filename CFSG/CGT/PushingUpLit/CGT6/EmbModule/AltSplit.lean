@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.AltBasic
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -84,9 +87,9 @@ theorem alt_retraction {Γ : Type*} [Group Γ] {V : Type*} [CommGroup V] (ρ : �
         rw [← Finset.prod_mul_distrib]
         refine Finset.prod_congr rfl fun x _ => ?_
         have hsq : bB x * bB x = 1 := Subtype.ext (hbb_sq x)
-        rcases zmod_two_cases (Multiplicative.toAdd v x) with h1 | h1 <;>
-        rcases zmod_two_cases (Multiplicative.toAdd w x) with h2 | h2 <;>
-        simp [h1, h2, hsq, zmod_two_one_add_one] }
+        rcases zmod2_cases (Multiplicative.toAdd v x) with h1 | h1 <;>
+        rcases zmod2_cases (Multiplicative.toAdd w x) with h2 | h2 <;>
+        simp [h1, h2, hsq, one_add_one_zmod_two] }
   have hΦapp : ∀ v, Φ v = ∏ x : Fin n, if Multiplicative.toAdd v x = 1 then bB x else 1 :=
     fun v => rfl
   have hΦe : ∀ g v, ρ g (Φ v : V) = (Φ (permAct n (θ g) v) : V) := by
@@ -164,10 +167,6 @@ theorem alt_exists_ker {V : Type*} [CommGroup V] {n : ℕ} (A B : Subgroup V) (h
   · rw [map_mul, map_inv, hβa', inv_one, mul_one, hb']
   · rw [map_mul, map_inv, hra', mul_inv_cancel]
 
-theorem zmod_two_neg (a : ZMod 2) : -a = a := by
-  revert a
-  decide
-
 theorem zmod_two_aux (a d s : ZMod 2) : (a + s) + (d + s) = d + a := by
   revert a d s
   decide
@@ -224,7 +223,7 @@ theorem alt_fixed_lift {Γ : Type*} [Group Γ] {V : Type*} [CommGroup V] (ρ : �
       have h2 : (2 : ZMod 2) = 0 := by decide
       rw [h2, zero_mul, zero_add]
     rw [h1, one_mul]
-    exact zmod_two_add_self s
+    exact two_add_self s
   let mN : ↥(coreMod n) := ⟨Multiplicative.ofAdd (fun y => m y + s), by
     rw [mem_coreMod]; exact hmN⟩
   obtain ⟨b', hb'⟩ := hβs mN
@@ -249,7 +248,7 @@ theorem alt_fixed_lift {Γ : Type*} [Group Γ] {V : Type*} [CommGroup V] (ρ : �
     rw [hy, Subgroup.coe_mul, toAdd_mul, Pi.add_apply, coreAct_coe, permAct_apply,
       Subgroup.coe_inv, toAdd_inv, Pi.neg_apply]
     show (m ((θ g)⁻¹ y) + s) + -(m y + s) = m y + m ((θ g)⁻¹ y)
-    simp only [zmod_two_neg]
+    simp only [neg_zmod2]
     exact zmod_two_aux _ _ _
   have hrw : r w₁ = 1 := by
     rw [show w₁ = ⟨ρ g (b : V), hB g b b.2⟩ * b⁻¹ from rfl, map_mul, map_inv, hrg, hrb]

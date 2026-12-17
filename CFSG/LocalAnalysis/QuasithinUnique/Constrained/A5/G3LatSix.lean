@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3A314Direct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSixCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLatAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,14 +23,6 @@ section Transport
 
 variable {A C : Type} [Group A] [Group C]
 
-theorem mem_map_iff_symm (f : A ≃* C) (B : Subgroup A) (c : C) :
-    c ∈ B.map f.toMonoidHom ↔ f.symm c ∈ B := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa using ha
-  · intro h
-    exact ⟨f.symm c, h, by simp⟩
-
 theorem delta5_pullback (e : C ≃* A) {T B : Subgroup A}
     (hTB : T ≤ Subgroup.normalizer (B : Set A)) (hD : IsDelta5Group ↥B) :
     T.map e.symm.toMonoidHom ≤ Subgroup.normalizer ((B.map e.symm.toMonoidHom : Subgroup C) :
@@ -40,7 +34,7 @@ theorem delta5_pullback (e : C ≃* A) {T B : Subgroup A}
   have h1 := Subgroup.mem_normalizer_iff.mp (hTB ht) (e b)
   have hm : ∀ z : C, z ∈ B.map e.symm.toMonoidHom ↔ e z ∈ B := by
     intro z
-    rw [mem_map_iff_symm]
+    rw [uc22pwlie_mem_map_iff]
     simp
   rw [hm, hm]
   have : e (e.symm.toMonoidHom t * b * (e.symm.toMonoidHom t)⁻¹) = t * e b * t⁻¹ := by
@@ -58,30 +52,12 @@ theorem NoDelta5Norm.of_mulEquiv (e : C ≃* A) (h : NoDelta5Norm C) : NoDelta5N
 
 end Transport
 
-theorem exists_conj_eq_of_isSylowTwoOf {M : Type*} [Group M] [Finite M] {U T : Subgroup M}
-    (hU : IsSylowTwoOf U ⊤) (hT : IsSylowTwoOf T ⊤) :
-    ∃ g : M, U.map (MulAut.conj g).toMonoidHom = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hUi : ¬ 2 ∣ U.index := by
-    have h1 : (U.subgroupOf (⊤ : Subgroup M)).index = U.index := Subgroup.relIndex_top_right U
-    rw [← h1]
-    exact hU.2.2
-  have hTi : ¬ 2 ∣ T.index := by
-    have h1 : (T.subgroupOf (⊤ : Subgroup M)).index = T.index := Subgroup.relIndex_top_right T
-    rw [← h1]
-    exact hT.2.2
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M (hU.2.1.toSylow hUi) (hT.2.1.toSylow hTi)
-  refine ⟨g, ?_⟩
-  have hg' := congrArg (fun P : Sylow 2 M => (P : Subgroup M)) hg
-  simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at hg'
-  exact hg'
-
 theorem noDelta5Norm_of_sylow {M : Type} [Group M] [Finite M] {U : Subgroup M}
     (hU : IsSylowTwoOf U ⊤)
     (h : ∀ B : Subgroup M, U ≤ Subgroup.normalizer (B : Set M) → ¬ IsDelta5Group ↥B) :
     NoDelta5Norm M := by
   intro T B hT hTB hD
-  obtain ⟨g, hg⟩ := exists_conj_eq_of_isSylowTwoOf hU hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.F431.U42.exists_conj_isSylowTwoOf_top hU hT
   obtain ⟨h1, h2⟩ := delta5_pullback (MulAut.conj g) hTB hD
   have hU' : T.map (MulAut.conj g).symm.toMonoidHom = U := by
     rw [← hg, Subgroup.map_map]
@@ -143,7 +119,7 @@ theorem not_isDelta5_of_latCert {n : ℕ} (c : LatCert (Perm (Fin n))) (hck : c.
   have hY₀card : Nat.card (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]}) =
       2 * Nat.card (B.map (Subgroup.closure {g | g ∈ c.mGens}).subtype) := by
     rw [hLcard, hB₀card]
-  have hcomm := commutator_le_of_card_eq_two_mul hB₀Y₀ hY₀card
+  have hcomm := commutator_le_of_card_two_mul hB₀Y₀ hY₀card
   have hAB : A ≤ B.map (Subgroup.closure {g | g ∈ c.mGens}).subtype := by
     calc A = ⁅A, A⁆ := hAperf.symm
       _ ≤ ⁅Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]},
@@ -172,7 +148,7 @@ theorem not_isDelta5_of_latCert_amb {n : ℕ} (c : LatCert (Perm (Fin n)))
     (hTB : Subgroup.closure {g | g ∈ c.tGens} ≤ Subgroup.normalizer (B : Set (Perm (Fin n)))) :
     False :=
   not_isDelta5_of_latCert c hck htle hk hm hodd hA (B.subgroupOf (Subgroup.closure {g | g ∈ c.mGens}))
-    (hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBM).symm) (subgroupOf_le_normalizer hTB)
+    (hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBM).symm) (subgroupOf_le_normalizer_subgroupOf hTB)
 
 theorem card_mem_sizes_of_latCert {n : ℕ} (c : LatCert (Perm (Fin n)))
     (hck : c.check RN.enc = true) (Z : Subgroup (Perm (Fin n)))

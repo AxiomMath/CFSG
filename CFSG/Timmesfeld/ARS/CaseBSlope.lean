@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseBB2
 public import CFSG.Timmesfeld.RankTwo.LevisBRankOne
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -64,8 +65,8 @@ theorem piT_conj_hid (h : Hyp G R) (hS : Skel R Ψ) {n : G} (hn : n ∈ hid R Ψ
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
   have hmem : piT Ψ ∈ xg Ψ 0 1 ⊔ xg Ψ 1 0 ⊔ (xg Ψ 2 3 ⊔ xg Ψ 3 2) := by
     rw [piT, ← pm_mul, map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup ne01))
-      (Subgroup.mem_sup_right (pm_swap_mem_sup ne23))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup fin4_zero_ne_one))
+      (Subgroup.mem_sup_right (pm_swap_mem_sup fin4_two_ne_three))
   rw [(hc hmem).eq]
   group
 
@@ -92,7 +93,7 @@ theorem xU'_zero : xU' R Ψ ι 0 = 1 := by
 
 omit [Finite F] hS hP hι in
 theorem hU_perm_T' : hU R (perm Ψ σT) = conjSub (hU R Ψ) (piT Ψ) := by
-  rw [hU_perm_T, conjSub_hidAt h.root σT ne03 ne12 ne02 ne31]
+  rw [hU_perm_T, conjSub_hidAt h.root σT zsna_zero_ne_three zsna_one_ne_two ne02 zsna_three_ne_one]
   congr 1
 
 omit hS hP in

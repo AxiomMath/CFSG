@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S13Dich
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,21 +14,6 @@ open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.S10
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G} {K : Subgroup S.O}
-
-theorem exists_pair_of_two_le {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V} (hU : 2 ≤ finrank (ZMod 2) U) :
-    ∃ v₁ ∈ U, ∃ v₂ ∈ U, v₁ ≠ 0 ∧ v₂ ≠ 0 ∧ v₁ ≠ v₂ := by
-  have hne : U ≠ ⊥ := fun h => by rw [h, finrank_bot] at hU; omega
-  obtain ⟨v₁, hv₁, hv₁0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  have hlt : (ZMod 2) ∙ v₁ < U := by
-    refine lt_of_le_of_ne ((Submodule.span_singleton_le_iff_mem _ _).mpr hv₁) fun h => ?_
-    have := finrank_span_singleton (K := ZMod 2) hv₁0
-    rw [h] at this
-    omega
-  obtain ⟨v₂, hv₂, hv₂n⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨v₁, hv₁, v₂, hv₂, hv₁0, fun h => hv₂n (h ▸ zero_mem _), fun h => hv₂n ?_⟩
-  rw [← h]
-  exact Submodule.mem_span_singleton_self _
 
 theorem two_le_finrank_fix {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {U : Submodule (ZMod 2) V} (hU : 3 ≤ finrank (ZMod 2) U)

@@ -6,6 +6,10 @@ public import CFSG.CharacterTheory.Wreathed.LinearCharacterBlockDefect
 public import CFSG.CharacterTheory.TwoRankLowerBound.PrincipalBrauerDefectGrowth
 public import CFSG.CharacterTheory.TwoRankLowerBound.CommutingSubgroupProduct
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -335,7 +339,7 @@ theorem normalizer_decomposition_conj (S : Subgroup G)
     have hmap : (S.map (MulAut.conj g).toMonoidHom).map (MulAut.conj x).toMonoidHom =
         S.map (MulAut.conj g).toMonoidHom := Subgroup.mem_normalizer_iff_map_conj_eq.mp hx
     have hback := congrArg (fun K : Subgroup G => K.map (MulAut.conj g⁻¹).toMonoidHom) hmap
-    simp only [conjugation_subgroup_map_mul, inv_mul_cancel, conjugation_subgroup_map_one] at hback
+    simp only [Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one'] at hback
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     change S.map (MulAut.conj (g⁻¹ * x * g)).toMonoidHom = S
     rw [show g⁻¹ * x * g = g⁻¹ * (x * g) by group]
@@ -374,7 +378,7 @@ theorem linearWeightedResidue_conj {p : ℕ} {P : Subgroup G}
           ((Q.map (MulAut.conj g⁻¹).toMonoidHom : Subgroup G) : Set G) :=
         conj_mem_centralizer_map Q g⁻¹ c'.property
       have hback : Q.map (MulAut.conj g⁻¹).toMonoidHom = S := by
-        rw [hQ, conjugation_subgroup_map_mul, inv_mul_cancel, conjugation_subgroup_map_one]
+        rw [hQ, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one']
       rw [hback] at hmem
       refine ⟨⟨_, hmem⟩, Subtype.ext ?_⟩
       change g * (g⁻¹ * c' * g⁻¹⁻¹) * g⁻¹ = c'
@@ -620,7 +624,7 @@ theorem family_local_blocks_weighted (basis : FiniteIrreducibleCharacterBasis G)
       defect_normalizer_brauer_image_defect basis ideal p Q hQp normalizerBasis hDN hβNB
     obtain ⟨g, hg⟩ := coefficientBlockDefect_conjugate basis ideal hBdef hBQ
     have hQcard : Nat.card Q = p ^ (Nat.card G).factorization p := by
-      rw [← hg, conjugation_subgroup_card, Sylow.card_eq_multiplicity]
+      rw [← hg, card_map_conj, Sylow.card_eq_multiplicity]
     subst hg
     have hdecomposition := normalizer_decomposition_conj (S : Subgroup G) hNS g
     have hSp : IsPGroup p (S : Subgroup G) := S.isPGroup
@@ -727,7 +731,7 @@ theorem family_local_blocks_weighted (basis : FiniteIrreducibleCharacterBasis G)
     rw [centralCoefficientTransport_coeff, centralNormalizerCoefficientProjection_coeff]
     have hmem : ((Subgroup.subgroupOfEquivOfLe hJN).symm (Subgroup.inclusion hCJ c)).val ∈
         Subgroup.centralizer (D.subgroupOf N : Set N) :=
-      (relativeCentralizer_mem_iff D N hDN' _).mpr c.property
+      (centralizer_subgroupOf_iff D N hDN' _).mpr c.property
     rw [ite_eq_left hmem]
     rfl
 
@@ -1042,3 +1046,28 @@ theorem compatible_family_unique_local_blocks [Fintype G]
         hprincipal⟩
 
 end CFSG.Wreathed
+
+end
+
+namespace CFSG.Semidihedral.Principal.KleinFourFiber
+open scoped BigOperators Classical Pointwise
+open CFSG.TwoRankLowerBound.Helpers
+open CFSG.Wreathed
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem coefficientBlockDefect_of_normal_sylow [Fintype G]
+    (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
+    [ideal.IsMaximal] (p : ℕ) [Fact p.Prime] [CharP (ComplexAlgebraicIntegers ⧸ ideal) p]
+    (P : Sylow p G) [(P : Subgroup G).Normal] (χ : basis.index) :
+    coefficientBlockDefect basis ideal p χ P := by
+  obtain ⟨D, hD⟩ := coefficientBlockDefect_exists basis ideal p χ
+  have hPD := normal_p_le_coefficientBlockDefect basis ideal p P P.isPGroup hD
+  have hDP := CompatibleFamily.pSubgroup_subconjugate_sylow P
+    (coefficientBlockDefect_isPGroup basis ideal hD)
+  have heq : (P : Subgroup G) = D :=
+    Subgroup.eq_of_le_of_card_ge hPD (subgroupSubconjugate_card_le hDP)
+  rw [heq]
+  exact hD
+
+end CFSG.Semidihedral.Principal.KleinFourFiber

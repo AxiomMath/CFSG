@@ -31,7 +31,7 @@ theorem centralizes_of_idxBTwo (hZ : OddCenterRest) {A : Type} [Group A] [Finite
       have h := hW (p : A) hpP (by simpa [q, QuotientGroup.mk'_apply] using hw)
       rwa [hconj (p : A) (hPY hpP)] at h
     have hzP : (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P) ∈ CFSG.pCore 2 ↥P := by
-      rw [← CFSG.mem_openPCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨y, hyP⟩ * p * ⟨y, hyP⟩⁻¹ * p⁻¹ : ↥P)]
       simpa [Subgroup.coe_mul, Subgroup.coe_inv] using hz
     have h1 : ŷ * q p * ŷ⁻¹ * (q p)⁻¹ = 1 := by
       have h := (QuotientGroup.eq_one_iff

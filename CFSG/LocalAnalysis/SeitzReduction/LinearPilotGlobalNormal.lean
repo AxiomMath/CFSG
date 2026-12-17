@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalSubfield
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalDescent
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -27,7 +28,7 @@ theorem isQuasisimple_projectiveSL (hn : 3 ≤ n) : CFSG.IsQuasisimple (projecti
   have hperf : Group.IsPerfect (projectiveSL n K) :=
     ⟨by rw [commutator_def]; exact commutator_projectiveSL_eq_top hn⟩
   have hZ : center (projectiveSL n K) = ⊥ :=
-    CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn
+    center_projectiveSL_eq_bot' hn
   let e : projectiveSL n K ⧸ center (projectiveSL n K) ≃* projectiveSL n K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   obtain ⟨a, b, hab⟩ : ∃ a b : projectiveSL n K, a * b ≠ b * a := by
@@ -75,7 +76,7 @@ theorem exists_mulEquiv_projMap_eq (hn : 3 ≤ n) (ι : K →+* F) {σ : F ≃+*
       ∀ y, ψ (θ y) = fieldAut n F σ (ψ y) := by
   have : CharP K 2 := ι.charP ι.injective 2
   have : Finite M := Finite.of_equiv _ ψ₀.symm.toEquiv
-  obtain ⟨f, hf, hK⟩ := exists_natCard_eq_two_pow_of_charP K
+  obtain ⟨f, hf, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have hF : Nat.card F = 2 ^ (2 * f) := by
     rw [natCard_eq_sq_of_fixedField ι hσ1 hσσ hfix, hK, ← pow_mul, mul_comm]
   have hσι : ∀ c, σ (ι c) = ι c := fun c => (hfix _).mpr ⟨c, rfl⟩
@@ -95,7 +96,7 @@ theorem exists_mulEquiv_projMap_eq (hn : 3 ≤ n) (ι : K →+* F) {σ : F ≃+*
   let Ψ := fixedSubgroupCongrEquiv ψ₀ θ
   obtain ⟨H, hH⟩ := eq_conj_fieldAut_conj_inv_of_isComponent hn hf hF hσ1 hσσ hβ₀
     (CFSG.LocalCores.isComponent_map_mulEquiv Ψ hcomp)
-    (LieType.CurtisTits.lieModel_of_mulEquiv
+    (LieModel.of_mulEquiv
       ((D₀.subgroupOf Fx).equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hm)
   set ψ₁ : M ≃* projectiveSL n F := ψ₀.trans (conjAut n F H)⁻¹ with hψ₁
   have hψ₁θ : ∀ y, ψ₁ (θ y) = fieldAut n F σ (ψ₁ y) := by

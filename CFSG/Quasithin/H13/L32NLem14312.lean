@@ -44,7 +44,7 @@ theorem lemma14312One_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   have H := L14312.g101Hyp h1222 h12213 hs hgP hgN haV₂ ha1 D
   have : Module.Finite (ZMod 2) D.V := Module.Finite.of_finite
   set d := Module.finrank (ZMod 2) D.V with hd

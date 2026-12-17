@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22m
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -35,29 +36,6 @@ private lemma flag_succ_one_eq_span_singleton_C01 (m : ℕ) {K : Type} [Field K]
       exact ⟨0, by simp, hv.symm⟩
   rw [SymplecticFlag.flag, ite_eq_left (show 1 ≤ m + 1 by omega), SymplecticFlag.isoFlag,
     hset]
-
-private lemma gl_mulVec_injective_C01 {n : Type} [Fintype n] [DecidableEq n] {K : Type} [Field K]
-    (u : GL n K) : Function.Injective (((u : GL n K) : Matrix n n K).mulVec) :=
-  Matrix.mulVec_injective_iff_isUnit.mpr ⟨u, rfl⟩
-
-private lemma mem_stabilizer_span_singleton_iff_C01 {r : ℕ} {K : Type} [Field K]
-    {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} (hA : Function.Injective A.mulVec)
-    {v : Fin r ⊕ Fin r → K} (hv : v ≠ 0) :
-    (Submodule.span K {v}).map (Matrix.mulVecLin A) = Submodule.span K {v} ↔
-      ∃ c : K, A *ᵥ v = c • v := by
-  rw [Submodule.map_span, Set.image_singleton, Matrix.mulVecLin_apply]
-  have hAv : A *ᵥ v ≠ 0 := fun h => hv (hA (by rw [h, Matrix.mulVec_zero]))
-  constructor
-  · intro h
-    have hmem : A *ᵥ v ∈ Submodule.span K {v} := by
-      rw [← h]
-      exact Submodule.mem_span_singleton_self (A *ᵥ v)
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
-    exact ⟨c, hc.symm⟩
-  · rintro ⟨c, hc⟩
-    have hc0 : c ≠ 0 := fun hcz => hAv (by rw [hc, hcz, zero_smul])
-    rw [hc]
-    exact Submodule.span_singleton_smul_eq (IsUnit.mk0 c hc0) v
 
 private lemma lineStab_statedSp_succ_eq_flagStabilizer_C01 (m : ℕ) {K : Type} [Field K] :
     lineStab (StatedSp (m + 1) K) (Pi.single (Sum.inl (0 : Fin (m + 1))) (1 : K))

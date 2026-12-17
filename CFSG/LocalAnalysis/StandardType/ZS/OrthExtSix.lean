@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ReflAxis
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameRefl
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.LocalAnalysis.StandardType.ZS.SubgroupSpaces
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -2198,7 +2199,7 @@ private theorem finish_cases (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   · exact finish_cases_high hp h4 hG hHG hH hT hpair hfC hCeq hK0 hA1 hA12 hbK0 hXeq
       hXa1 hXb hatom2 hXc hatomf hinv he2not hXneA
 
-private theorem exists_fix_of_not_irredOnSection_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
+public theorem exists_fix_of_not_irredOnSection_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     (h4 : Module.finrank (ZMod p) U = 4) (hG : QTwoLin.TransvectionFree G) (hHG : H ≤ G)
     (hH : SplitSupport H 3) {r : Fin 3 → U ≃ₗ[ZMod p] U} {e : Fin 3 → U} {s b : U ≃ₗ[ZMod p] U}
     (hT : IsCyclicRootTriple p H r e s) (hpair : IsCommIrredPair p G H (r 0) b)
@@ -2245,20 +2246,6 @@ private theorem exists_fix_of_not_irredOnSection_aux (hp : p ≠ 2) [Module.Fini
   exact finish_cases hp h4 hG hHG hH hT hpair hfC hf0 hCeq hK0 hA1 hA2 hA12 hbK0
     (fun x hx => hXinvB b (Subgroup.subset_closure (Set.mem_insert _ _)) x hx)
     ⟨Xa, Xb, Xc, hXa, hXb, hXc, hXeq⟩ hXne hXneA
-
-theorem exists_fix_of_not_irredOnSection (hp : p ≠ 2) [Module.Finite (ZMod p) U]
-    (h4 : Module.finrank (ZMod p) U = 4) (hG : QTwoLin.TransvectionFree G) (hHG : H ≤ G)
-    (hH : SplitSupport H 3) {r : Fin 3 → U ≃ₗ[ZMod p] U} {e : Fin 3 → U} {s b : U ≃ₗ[ZMod p] U}
-    (hT : IsCyclicRootTriple p H r e s) (hpair : IsCommIrredPair p G H (r 0) b)
-    (hred : ¬ IrredOnSection (Subgroup.closure (insert b
-      (reflSubgroupIn p H (LinearMap.ker ((r 0 : U →ₗ[ZMod p] U) - 1)) :
-        Set (U ≃ₗ[ZMod p] U)))) ⊥ (HardMathSupport.Kantor79.commutatorSpace
-          (Subgroup.closure (insert b (reflSubgroupIn p H
-            (LinearMap.ker ((r 0 : U →ₗ[ZMod p] U) - 1)) : Set (U ≃ₗ[ZMod p] U)))))) :
-    ∃ i j : Fin 3, i ≠ 0 ∧ j ≠ 0 ∧ i ≠ j ∧ b (e j) = e j ∧
-      HardMathSupport.Kantor79.movedSpace b ≤
-        Submodule.span (ZMod p) {e i} ⊔ centralizerSpace H := by
-  exact exists_fix_of_not_irredOnSection_aux hp h4 hG hHG hH hT hpair hred
 
 private theorem movedSpace_eq_span_of_apply_neg (h2 : (2 : ZMod p) ≠ 0)
     {t : U ≃ₗ[ZMod p] U} (ht : IsRefl p t) {v : U} (hv : v ≠ 0) (htv : t v = -v) :
@@ -3735,7 +3722,7 @@ theorem exists_isCentralizingSplit_four (hp : p ≠ 2) [Module.Finite (ZMod p) U
       simpa [sub_eq_add_neg, add_assoc] using hsum
     · rw [finrank_reflSubgroupIn_r0 hp hH hT, h4]
   · obtain ⟨i, j, hi, hj, hij, hbj, hbi⟩ :=
-      exists_fix_of_not_irredOnSection hp h4 hG hHG hH hT hpair hirr
+      exists_fix_of_not_irredOnSection_aux hp h4 hG hHG hH hT hpair hirr
     by_cases hα : b (e i) ∈ centralizerSpace H
     · exact ⟨i, H.map (MulAut.conj b).toMonoidHom,
         isCentralizingSplit_map_conj hp h4 hG hHG hHr hH hT hpair hi hj hij hbj hbi hα⟩

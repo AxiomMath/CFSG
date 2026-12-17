@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMinParabolic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate7
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +34,7 @@ theorem top_le_normalizer_odd_sup {T R : Subgroup H} (hT : IsSylowTwoOf T ⊤)
   have hle : oddOrderSubgroup (⊤ : Subgroup H) ⊔ T ≤
       normalizer ((oddOrderSubgroup (⊤ : Subgroup H) ⊔ R : Subgroup H) : Set H) := by
     refine sup_le (fun n hn => Subgroup.le_normalizer (le_sup_left (b := R) hn)) fun t ht => ?_
-    refine C1.mem_normalizer_sup ?_ (hRTn ht)
+    refine mem_normalizer_sup' ?_ (hRTn ht)
     rw [odd_normalizer_eq_top]
     exact Subgroup.mem_top t
   intro g _
@@ -96,8 +99,8 @@ theorem exists_block_family (hsolv : Group.IsSolvable H) (hchar : CharTwo (⊤ :
   have : Group.IsSolvable ↥P := inferInstance
   obtain ⟨r, I, W, F, Pm, hw, Kf, -, -, -, hKf⟩ :=
     solvable_reduced_action_produces_A3_family (H := ↥P) (R := R.subgroupOf P)
-      (M := (P ⊓ M).subgroupOf P) (V := V.subgroupOf P) (charTwo_top_of_charTwo hcharP)
-      (Layer.isSylowTwoOf_subgroupOf_top' hRsylP)
+      (M := (P ⊓ M).subgroupOf P) (V := V.subgroupOf P) (C58.charTwo_top_of_charTwo hcharP)
+      (isSylowTwoOf_subgroupOf_top'' hRsylP)
       (fun hn => hPnn ((normal_subgroupOf_iff_le_normalizer hRP).mp hn))
       (fun x hx => mem_subgroupOf.mpr (hRPM (mem_subgroupOf.mp hx)))
       (by
@@ -121,12 +124,12 @@ theorem exists_block_family (hsolv : Group.IsSolvable H) (hchar : CharTwo (⊤ :
         intro y hy
         exact mem_subgroupOf.mpr (hPmax _ hRY' hYP ⟨y, hy, rfl⟩))
       (noCharNormal_top_of hRP fun C hC0 hCR hCc => hPchar C hCR hC0 hCc)
-      (isTwoReducedIn_top_of hred)
+      (C58.isTwoReducedIn_top_subgroupOf hred)
       (by
         intro htop
         apply hnc
         intro y hy
-        exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVP ⟨y, hy⟩).mp (htop (mem_top _)))
+        exact (mem_centralizer_subgroupOf_iff_coe_mem hVP ⟨y, hy⟩).mp (htop (mem_top _)))
       (solvable_autOn_top hPN hVP (isSolvable_autOn hPN))
   have hf : Function.Injective P.subtype := P.subtype_injective
   have hK12 : ∀ i, Nat.card ↥(Kf i) = 12 := fun i => by

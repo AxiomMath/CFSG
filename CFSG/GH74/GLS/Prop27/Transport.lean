@@ -7,6 +7,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -23,7 +25,7 @@ theorem card_quotient_center_eq_of_surjective {K Kb : Type} [Group K] [Group Kb]
 theorem center_eq_bot_of_lieModel
     {K : Type} [Group K] {t : StatedLieTag} {n p f : ℕ}
     (hq : IsQuasisimple K) (hL : LieModel K t n p f) : center K = ⊥ := by
-  have := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
+  have := Evidence.isSimpleGroup_of_lieModel hL
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h | h
   · exact h
   · exfalso
@@ -33,14 +35,6 @@ theorem center_eq_bot_of_lieModel
     refine hab ?_
     have hy : y ∈ center K := h ▸ Subgroup.mem_top y
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.mp hy x]
-
-private theorem even_card_of_quasisimple_aux {K : Type*} [Group K] [Finite K]
-    (hK : IsQuasisimple K) : Even (Nat.card K) := by
-  obtain ⟨-, hs, hnab⟩ := hK
-  have heven := (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (center K)
-  rw [hk]
-  exact heven.mul_right k
 
 theorem exists_component_bar {G : Type} [Group G] [Finite G] {x : G} (_hx : orderOf x = 2)
     {K : Subgroup G} (hK : IsCompIn (centralizer ({x} : Set G)) K) :
@@ -67,7 +61,7 @@ theorem exists_component_bar {G : Type} [Group G] [Finite G] {x : G} (_hx : orde
     have h2 : Nat.card ↥K' = Nat.card ↥(pPrimeCore 2 ↥K') := by rw [h1, Subgroup.card_top]
     have h3 : Nat.Coprime 2 (Nat.card ↥K') := h2 ▸ pPrimeCore_coprime_card
     exact Nat.not_even_iff_odd.mpr (Nat.coprime_two_left.mp h3)
-      (even_card_of_quasisimple_aux hcomp.1)
+      (even_card_of_quasisimple hcomp.1)
   have hker : φ.ker ≤ center ↥K' := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hcomp.1 (MonoidHom.normal_ker φ) with
       h | h

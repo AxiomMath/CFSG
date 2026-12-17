@@ -35,14 +35,6 @@ structure IV9UV (d : σ.IV7Data r) where
 @[expose] def IV9UV.H₁ {d : σ.IV7Data r} (e : IV9UV d) : Subgroup G :=
   Subgroup.normalizer ((d.P ⊓ e.U : Subgroup G) : Set G)
 
-omit [Finite G] in
-private theorem iv9uv_normalizer_le_normalizer_centerOf (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (centerOf H : Set G) :=
-  (le_inf le_rfl ((Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.centralizer_le_normalizer _)).mp
-      (Subgroup.normal_subgroupOf_centralizer_normalizer _))).trans
-    Subgroup.inf_normalizer_le_normalizer_inf
-
 theorem IV9UV.nonempty (d : σ.IV7Data r)
     (hR : Subgroup.normalizer (d.R : Set G) ⊓ Subgroup.centralizer (d.R : Set G) ≤
       solvRadIn (Subgroup.normalizer (d.R : Set G)))

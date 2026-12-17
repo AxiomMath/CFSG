@@ -95,7 +95,7 @@ theorem inverted_data (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y �
   have h3' := D2_11_3 hV ht hxX hx1 hodd hinv (by rw [hrk4, hrkt])
   refine ⟨hord, hrk4, ?_, ?_, h3'.1⟩
   · intro w hw
-    exact mem_fixV_zpowers_iff.mp (commSub_eq_bot_iff.mp h3'.2.1 hw)
+    exact mem_fixV_zpowers_iff_apply.mp (commSub_eq_bot_iff.mp h3'.2.1 hw)
   · intro y hyX hyx hyU
     exact h3'.2.2 y hyX (Subgroup.mem_centralizer_singleton_iff.mpr hyx) hyU
 
@@ -159,7 +159,7 @@ theorem card_pCoreOf_three_of_rk_four (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
     by_contra h0
     have : rk (fixV (Subgroup.zpowers q)) = 0 := by omega
     have hbot := (rk_eq_zero_iff hV).mp this
-    have : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff.mpr hqv
+    have : v ∈ fixV (Subgroup.zpowers q) := mem_fixV_zpowers_iff_apply.mpr hqv
     rw [hbot, Subgroup.mem_bot] at this
     exact hv1 this
   have hc1 := one_le_rk_commV_zpowers hV hq1

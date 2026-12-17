@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassesChe
 public import CFSG.Blueprint.Catalog
 public import CFSG.LieType.Chevalley.C2E6StandardLevi
 public import Certificates.Certificate3951
-public import Certificates.Certificate15074
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Rigidity
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Two
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassList
@@ -28,20 +27,17 @@ import CFSG.LieType.Chevalley.C2E6A5ExteriorCubeModel
 import CFSG.LieType.Chevalley.C2E6D4NaturalOrthogonal
 import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
 import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeData
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
 import CFSG.Monster.B.Geometry.CoxeterWords
-import CFSG.Sporadic.M23.M23Group
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.LocalComp.PairE6
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -55,10 +51,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 local notation "C₀" => graphFixedRootGroup TwistTag.E6 C2E6Overlap.K C2E6Std.barEquiv.toRingHom
 
 theorem twistedE6TwoPairU_check : pairCheckU = true :=
-  Certificates.certificate15074.1
+  CertificateChecks.KernelLC.PairE6.cert15074.1
 
 theorem twistedE6TwoPairV_check : pairCheckV = true :=
-  Certificates.certificate15074.2
+  CertificateChecks.KernelLC.PairE6.cert15074.2
 
 theorem bar_omega : barEquiv.toRingHom (ofBits false true) = ofBits true true := by
   rw [barEquiv_toRingHom, barHom_apply, bar, ← ofBits_sq]
@@ -242,15 +238,15 @@ theorem exists_coeff_of_mem
       (L.map (permLattice TwistTag.E6.perm)).map g := by
     rw [List.map_map]
     refine List.map_congr_left fun α _ => ?_
-    simp only [hg, Function.comp_apply, permLattice_twistedE6_perm_perm]
+    simp only [hg, Function.comp_apply, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
   have hinj : Function.Injective (permLattice (τ := TwistTag.E6.tag) TwistTag.E6.perm) :=
     Function.LeftInverse.injective (g := permLattice TwistTag.E6.perm)
-      fun α => permLattice_twistedE6_perm_perm α
+      fun α => HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm α
   have hperm : (L.map (permLattice TwistTag.E6.perm)).Perm L := by
     refine (List.perm_ext_iff_of_nodup (hnd.map hinj) hnd).2 fun β => ⟨fun hβ => ?_, fun hβ => ?_⟩
     · obtain ⟨α, hα, rfl⟩ := List.mem_map.1 hβ
       exact hρ α hα
-    · exact List.mem_map.2 ⟨_, hρ β hβ, permLattice_twistedE6_perm_perm β⟩
+    · exact List.mem_map.2 ⟨_, hρ β hβ, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β⟩
   have hcomm : ((L.map (permLattice TwistTag.E6.perm)).map g).Pairwise Commute := by
     refine List.pairwise_of_forall_mem_list fun a ha b hb => ?_
     obtain ⟨β, hβ, rfl⟩ := List.mem_map.1 ha
@@ -268,7 +264,7 @@ theorem exists_coeff_of_mem
     rw [hc, ← hF, hFz, hmap, (hperm.map g).prod_eq' hcomm]
   have key := pinnedX_list_prod_injective L hnd hpos c _ heq
   intro α hα
-  rw [key _ (hρ α hα), permLattice_twistedE6_perm_perm]
+  rw [key _ (hρ α hα), HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
 
 theorem omega_add_bar : ofBits false true + barEquiv.toRingHom (ofBits false true) = 1 := by
   rw [bar_omega, ← ofBits_add]
@@ -306,7 +302,7 @@ theorem mem_posUnipotent_of_commute
     card_K_eq (σ := C2E6Std.barEquiv) barEquiv_eq_pow h1 h7 (MulAut.conj y)
     (fun x hx => by rw [MulAut.conj_apply, ← hy x hx, mul_inv_cancel_right])
   have hZ := exceptional_fixed_center_trivial TwistTag.E6 C2E6Overlap.K C2E6Std.barEquiv
-  have hyu : y = ⟨u, hu⟩ := UnbalancedCatalog.conj_injective hZ he
+  have hyu : y = ⟨u, hu⟩ := conj_injective_of_center_bot hZ he
   rw [hyu]
   exact huU
 

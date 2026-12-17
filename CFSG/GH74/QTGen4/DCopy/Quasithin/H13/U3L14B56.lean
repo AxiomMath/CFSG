@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3L14B56
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14Q
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -34,7 +35,7 @@ theorem b51Part1_KT_F4 (h1332 : Stmt13_3_2_F4) (hC58 : TheoremC58) (h317 : AS317
   have hKW : K ≤ normalizer (W : Set G) := le_sup_left.trans hred.2.1
   have hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).symm
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm
       (A3.isQuasisimple_iff_open.2 hD.quasi)
   have hnt : ¬ K ≤ centralizer (W : Set G) := (S.reduced_K_F4 h1332 hD.faithful hD.quasi).1
 

@@ -77,26 +77,6 @@ theorem card_mul_card_centralizer_le [Finite G] (y t : G) (hyt : ∀ h : G, Comm
   have := Nat.card_le_card_of_injective f hf
   rwa [Nat.card_prod, Nat.card_coe_set_eq] at this
 
-theorem card_centralizer_conj (c t : G) :
-    Nat.card (Subgroup.centralizer ({c * t * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({t} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun h => ⟨c⁻¹ * h.1 * c, ?_⟩
-      invFun := fun h => ⟨c * h.1 * c⁻¹, ?_⟩
-      left_inv := fun h => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun h => Subtype.ext (by simp [mul_assoc]) }
-  · obtain ⟨h, hh⟩ := h
-    rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    have e : c⁻¹ * (h * (c * t * c⁻¹)) * c = c⁻¹ * ((c * t * c⁻¹) * h) * c := by rw [hh]
-    calc c⁻¹ * h * c * t = c⁻¹ * (h * (c * t * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * t * c⁻¹) * h) * c := e
-      _ = t * (c⁻¹ * h * c) := by group
-  · obtain ⟨h, hh⟩ := h
-    rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    calc c * h * c⁻¹ * (c * t * c⁻¹) = c * (h * t) * c⁻¹ := by group
-      _ = c * (t * h) * c⁻¹ := by rw [hh]
-      _ = c * t * c⁻¹ * (c * h * c⁻¹) := by group
-
 theorem card_centralizer_le_of_orbit [Finite G] (t : G) {n m : ℕ}
     (hn : n ≤ Nat.card (orbit (ConjAct G) t)) (hG : Nat.card G ≤ n * m) :
     Nat.card (Subgroup.centralizer ({t} : Set G)) ≤ m := by

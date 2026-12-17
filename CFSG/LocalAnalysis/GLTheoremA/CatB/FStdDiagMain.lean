@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcOrdMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ClsExcOut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ClsLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.List93RkTits
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -19,10 +22,6 @@ open CFSG.LocalAnalysis.GLTheoremA.HStdExcl (SmallOrd)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 open CFSG.ComponentClassification.OuterAutomorphisms renaming inner → innerAut
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
-
-theorem fstd_cq_dvd_card {S : Type} [Group S] [Finite S] (I : Subgroup S) :
-    Nat.card (↥I ⧸ Subgroup.center ↥I) ∣ Nat.card S :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card I)
 
 theorem fstd_not_smallOrd_of_card {S : Type} [Group S] [Finite S] (I : Subgroup S)
     (h1 : ¬ 25920 ∣ Nat.card S) (h2 : ¬ 360 ∣ Nat.card S) : ¬ SmallOrd I := by
@@ -174,7 +173,7 @@ theorem fstd_false_of_famExc (hExc : SmallExcRes) {S : Type} [Group S] [Finite S
     {I : Subgroup S} (hI : CFSG.Open.IsComponentOf I (coordFix α)) (hsm : SmallOrd I) :
     False := by
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hα3 : α ^ 3 = 1 := hA.2 α hαA
   have hin := hAk α hαA
   rcases hch with ⟨i, hi, ⟨e⟩⟩ | hamb
@@ -187,7 +186,7 @@ theorem fstd_false_of_famExc (hExc : SmallExcRes) {S : Type} [Group S] [Finite S
       have hc : d.characteristic = 2 := hi
       have hcls : ¬ CFSG.LocalAnalysis.GLTheoremA.K1419.I1419ClassLie d := by
         intro hcl
-        obtain ⟨eZ⟩ := CFSG.LocalAnalysis.GLTheoremA.K1419E.nonempty_quotCenter_equiv_of_bot hcen
+        obtain ⟨eZ⟩ := nonempty_quotCenter_mulEquiv hcen
         exact CFSG.LocalAnalysis.GLTheoremA.K1419.k1419ClsExcOut_of_rigid
           CFSG.StandardType.ggLabelRigidInput_holds
           CFSG.LocalAnalysis.GLTheoremA.K1419.k1419ClsClassLabel_holds S labK
@@ -245,7 +244,7 @@ theorem fstd_false_of_famExc (hExc : SmallExcRes) {S : Type} [Group S] [Finite S
           (Or.inr (Or.inr (Or.inr (Or.inr trivial))))
       | suzuki m =>
         have hcard := CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨_, hv⟩ S ⟨e⟩
-        apply CFSG.LocalAnalysis.GLTheoremA.K1419E.l3u3Ord_not_three_dvd_orderSuzuki m
+        apply GLTheoremB.MovingAround.Claims1110m.not_three_dvd_orderSuzuki_d4cls m
         have h3 := fstd_three_dvd_of_smallOrd hsm
         rwa [hcard] at h3
       | tits =>
@@ -261,7 +260,7 @@ theorem smallCentreS_of_res (hLin : SmallFam FamLin) (hUni : SmallFam FamUni)
     SmallCentreS := by
   intro S _ _ hs hnab hch labK A hA hAc hAk α hαA hα1 I hI hsm
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hα3 : α ^ 3 = 1 := hA.2 α hαA
   have hin := hAk α hαA
   rcases fam_cover labK with hL | hU | hSp | hO | hE

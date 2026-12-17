@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenZTwoA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenZTwoB
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.SevenRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +46,7 @@ theorem not_two_pow_five_dvd_MGriess
       calc c * v * c⁻¹ * (c * z * c⁻¹) = c * (v * z) * c⁻¹ := by group
         _ = c * (z * v) * c⁻¹ := by rw [hzv]
         _ = c * z * c⁻¹ * (c * v * c⁻¹) := by group
-    have hyz : orderOf (c * z * c⁻¹) = 7 := by rw [orderOf_conj_eq, hz]
+    have hyz : orderOf (c * z * c⁻¹) = 7 := by rw [GMS.orderOf_conj_aux, hz]
     obtain ⟨g, m, hg⟩ := exists_conj_pow_of_twoA hE ht htc hd htd hyz hty
     exact hzd (g * c) m (by rw [← hg]; group)
   ·
@@ -77,7 +80,7 @@ theorem tabMSeven_not_two_pow_five_dvd
     CFSG.Milestones.cl_lit_monster_existence_griess_conway
   have hB := card_nativeB
   let e : MGriess ≃* ↥Gmat :=
-    CFSG.YGroups.Y443.griessEquivGmat CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   have hdG : orderOf dG = 7 := by
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     exact orderOf_eq_prime CFSG.AGLEmbedding.Norton.MON5_7.dG_pow
@@ -92,18 +95,18 @@ theorem tabMSeven_not_two_pow_five_dvd
       obtain ⟨t, ht, htd, htc⟩ := htA
       refine ⟨e.symm t, by rw [MulEquiv.orderOf_eq]; exact ht, ?_, ?_⟩
       · rw [← map_mul, ← map_mul, htd]
-      · rw [← natCard_centralizer_map e, MulEquiv.apply_symm_apply]
+      · rw [← card_centralizer_equiv e, MulEquiv.apply_symm_apply]
         exact htc)
     (by
       obtain ⟨u, hu, hud, huc, hud'⟩ := huB
       refine ⟨e.symm u, by rw [MulEquiv.orderOf_eq]; exact hu, ?_, ?_, ?_⟩
       · rw [← map_mul, ← map_mul, hud]
-      · rw [← natCard_centralizer_map e, MulEquiv.apply_symm_apply]
+      · rw [← card_centralizer_equiv e, MulEquiv.apply_symm_apply]
         exact huc
-      · rw [← natCard_centralizer_inf_map e, MulEquiv.apply_symm_apply,
+      · rw [← card_cent_inf_mulEquiv e, MulEquiv.apply_symm_apply,
           MulEquiv.apply_symm_apply]
         exact hud')
-  rwa [← natCard_centralizer_map e, MulEquiv.apply_symm_apply] at h
+  rwa [← card_centralizer_equiv e, MulEquiv.apply_symm_apply] at h
 
 end Gmat
 

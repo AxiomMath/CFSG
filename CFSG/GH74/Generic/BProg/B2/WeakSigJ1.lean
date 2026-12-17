@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.WeakSigGen
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,26 +18,6 @@ section Gen
 
 variable {X : Type} [Group X]
 
-theorem mem_zpowers_of_two {u a : X} (hu : orderOf u = 2) (ha : a ∈ zpowers u) : a = 1 ∨ a = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  have h2 : ((orderOf u : ℕ) : ℤ) = 2 := by rw [hu]; rfl
-  have hk := zpow_mod_orderOf u k
-  rw [h2] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left; rw [← hk, h0, zpow_zero]
-  · right; rw [← hk, h1, zpow_one]
-
-theorem mem_sup_of_commute {A B : Subgroup X}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : X} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  have hA : A ≤ Subgroup.normalizer (B : Set X) := fun a ha =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun b hb => (h a ha b hb).symm)
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hA
-  rw [← SetLike.mem_coe, this] at hz
-  obtain ⟨a, ha, b, hb, rfl⟩ := hz
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem mem_sup_zpowers_of_two {u : X} (hu2 : orderOf u = 2) {L : Subgroup X}
     (hLu : L ≤ centralizer ({u} : Set X)) {g : X} (hg : g ∈ zpowers u ⊔ L) :
     (∃ l ∈ L, g = l) ∨ ∃ l ∈ L, g = u * l := by
@@ -44,8 +26,8 @@ theorem mem_sup_zpowers_of_two {u : X} (hu2 : orderOf u = 2) {L : Subgroup X}
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hbu : b * u = u * b := Subgroup.mem_centralizer_singleton_iff.1 (hLu hb)
     exact ((Commute.zpow_left (show Commute u b from hbu.symm) k).eq)
-  obtain ⟨a, ha, l, hl, rfl⟩ := mem_sup_of_commute hcomm hg
-  rcases mem_zpowers_of_two hu2 ha with rfl | rfl
+  obtain ⟨a, ha, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hg
+  rcases eq_one_or_eq_of_mem_zpowers_two hu2 ha with rfl | rfl
   · exact Or.inl ⟨l, hl, by simp⟩
   · exact Or.inr ⟨l, hl, rfl⟩
 
@@ -351,7 +333,7 @@ theorem a5_fact : ∀ f g : alternatingGroup (Fin 5), f * f = 1 → f ≠ 1 → 
 theorem walterJ1_center' :
     ∀ z : walterJ1, (∀ g : walterJ1, g * z = z * g) → z = 1 := by
   intro z hz
-  have hs : IsSimpleGroup walterJ1 := J1_simple
+  have hs : IsSimpleGroup walterJ1 := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
   have hZ : Subgroup.center walterJ1 = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center walterJ1) with h | h
     · exact h
@@ -368,7 +350,7 @@ theorem walterJ1_center' :
   rwa [hZ, Subgroup.mem_bot] at this
 
 theorem splitCent_walterJ1 : SplitCent walterJ1 := by
-  refine ⟨J1_simple, ?_, walterJ1_center', J3_aut, ?_⟩
+  refine ⟨CFSG.Walter.J1Props.isSimpleGroup_walterJ1, ?_, walterJ1_center', J3_aut, ?_⟩
   · rw [J1_card]; norm_num
   · intro u hu
     obtain ⟨g, hg⟩ := jankoHyp.exists_conj_eq_t hu

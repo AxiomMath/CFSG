@@ -14,19 +14,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem isElementaryAbelian_iff (p : ℕ) (E : Subgroup G) :
-    IsElementaryAbelian p E ↔ (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) ∧ ∀ x ∈ E, x ^ p = 1 := by
-  rw [CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian]
-  constructor
-  · rintro ⟨hc, hp⟩
-    exact ⟨fun x hx y hy => congrArg Subtype.val (mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩), hp⟩
-  · rintro ⟨hc, hp⟩
-    exact ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem isElementaryAbelian_of_le {p : ℕ} {E F : Subgroup G} (hEF : E ≤ F)
-    (hF : IsElementaryAbelian p F) : IsElementaryAbelian p E :=
-  CFSG.IsElementaryAbelian.of_le hF hEF
-
 theorem not_isCyclic_of_isElementaryAbelian [Finite G] {p : ℕ} (hp : p.Prime) {E H : Subgroup G}
     (hEH : E ≤ H) (hE : IsElementaryAbelian p E) (hcard : p ^ 2 ≤ Nat.card E) :
     ¬ IsCyclic H := by
@@ -71,37 +58,11 @@ theorem pow_dvd_card_of_le_card [Finite G] {p : ℕ} (hp : p.Prime) {W : Subgrou
   rw [hm]
   exact pow_dvd_pow p hkm
 
-theorem mem_conjugate_iff {Y : Subgroup G} {g x : G} :
-    x ∈ conjugate Y g ↔ g * x * g⁻¹ ∈ Y := by
-  rw [conjugate, Subgroup.mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-theorem mem_normalizer_of_conjugate_eq {Y : Subgroup G} {g : G} (h : conjugate Y g = Y) :
-    g ∈ normalizer (Y : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff, h]
-
-theorem conjugate_one (Y : Subgroup G) : conjugate Y 1 = Y := by
-  ext x
-  rw [mem_conjugate_iff]
-  simp
-
 theorem isElementaryAbelian_conjugate {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hE : IsElementaryAbelian p E) (g : G) : IsElementaryAbelian p (conjugate E g) := by
   have : Fact p.Prime := ⟨hp⟩
   have := hE
   exact IsElementaryAbelian.map (MulAut.conj g⁻¹).toMonoidHom
-
-theorem card_conjugate (E : Subgroup G) (g : G) : Nat.card (conjugate E g) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem conjugate_le_of_mem_normalizer {E U : Subgroup G} (hEU : E ≤ U) {g : G}
-    (hg : g ∈ normalizer (U : Set G)) : conjugate E g ≤ U := by
-  intro x hx
-  rw [mem_conjugate_iff] at hx
-  have := hEU hx
-  have hU : x ∈ U ↔ g * x * g⁻¹ ∈ U := mem_normalizer_iff.1 hg x
-  exact hU.2 this
 
 theorem card_sup_zpowers [Finite G] {p : ℕ} (hp : p.Prime) (E : Subgroup G) {f : G}
     (hfp : f ^ p = 1) (hfE : f ∉ E) (hcomm : ∀ e ∈ E, e * f = f * e) :
@@ -130,3 +91,65 @@ theorem card_sup_zpowers [Finite G] {p : ℕ} (hp : p.Prime) (E : Subgroup G) {f
     hdisj, hcardz]
 
 end CFSG.RankThree.PartOne.Planes
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem p65r2_sup_zpowers {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E)
+    {w : G} (hw : w ^ p = 1) (hwE : w ∉ E) (hc : ∀ e ∈ E, e * w = w * e) :
+    IsElemAbelian p (E ⊔ zpowers w) ∧ Nat.card (E ⊔ zpowers w : Subgroup G) = Nat.card E * p := by
+  refine ⟨?_, CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp E hw hwE hc⟩
+  have : CFSG.IsElementaryAbelian p E :=
+    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E).2 hE
+  have : CFSG.IsElementaryAbelian p (zpowers w) :=
+    CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hw
+  exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).1
+    (CFSG.IsElementaryAbelian.sup_of_le_centralizer (zpowers_le.2 (mem_centralizer_iff.2 hc)))
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem rk2_sup_zpowers {E : Subgroup G} (hE : IsElemAbelian 3 E) {w : G} (hw : w ^ 3 = 1)
+    (hwE : w ∉ E) (hc : ∀ e ∈ E, e * w = w * e) :
+    IsElemAbelian 3 (E ⊔ zpowers w) ∧ Nat.card (E ⊔ zpowers w : Subgroup G) = Nat.card E * 3 := by
+  refine ⟨?_, CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hw hwE hc⟩
+  have : CFSG.IsElementaryAbelian 3 E :=
+    (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
+  have : CFSG.IsElementaryAbelian 3 (zpowers w) :=
+    CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hw
+  exact (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
+    (CFSG.IsElementaryAbelian.sup_of_le_centralizer (zpowers_le.2 (mem_centralizer_iff.2 hc)))
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+public lemma isElemAbelian_sup_zpowers_aux {E : Subgroup X} {f : X} {k : ℕ}
+    (hE : CFSG.Open.IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hf : f ^ 3 = 1)
+    (hfE : f ∉ E) (hcomm : ∀ e ∈ E, e * f = f * e) :
+    CFSG.Open.IsElemAbelian 3 (E ⊔ zpowers f) ∧
+      Nat.card (E ⊔ zpowers f : Subgroup X) = 3 ^ (k + 1) := by
+  refine ⟨?_, ?_⟩
+  · have : CFSG.IsElementaryAbelian 3 E :=
+      (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
+    have : CFSG.IsElementaryAbelian 3 (zpowers f) :=
+      CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hf
+    refine (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
+      (CFSG.IsElementaryAbelian.sup_of_le_centralizer ?_)
+    rw [zpowers_le, mem_centralizer_iff]
+    exact hcomm
+  · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hf hfE hcomm, hcard,
+      pow_succ]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

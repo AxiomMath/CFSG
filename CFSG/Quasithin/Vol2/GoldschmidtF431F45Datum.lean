@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Setting
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45Transfer
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,26 +19,6 @@ open SpOut2
 section Stabilizers
 
 variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
-
-theorem smul_xv_iff (c : α.Completion Y) (k : c.G0) :
-    k • c.xv = c.xv ↔ (k : Y) ∈ c.φ1.range := by
-  constructor
-  · intro h
-    have := CosetGeom.mem_stab_of_smul_eq h
-    rwa [CosetGeom.stab_γ₀ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_left] at this
-  · intro h
-    apply CosetGeom.smul_eq_of_mem_stab
-    rwa [CosetGeom.stab_γ₀ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_left]
-
-theorem smul_lv_iff (c : α.Completion Y) (k : c.G0) :
-    k • c.lv = c.lv ↔ (k : Y) ∈ c.φ2.range := by
-  constructor
-  · intro h
-    have := CosetGeom.mem_stab_of_smul_eq h
-    rwa [CosetGeom.stab_γ₁ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_right] at this
-  · intro h
-    apply CosetGeom.smul_eq_of_mem_stab
-    rwa [CosetGeom.stab_γ₁ (G₀ := c.φ1.range ⊔ c.φ2.range) le_sup_right]
 
 end Stabilizers
 
@@ -68,18 +49,6 @@ theorem mem_range_φ2_iff (k : ↥A.K) : k ∈ (A.setting hfin pm hpm).ι.φ2.ra
   · intro h
     exact ⟨⟨k.1, h⟩, rfl⟩
 
-theorem mem_normalizer_map_iff {X H : Type*} [Group X] [Group H] (Φ : X →* H)
-    (hΦ : Function.Injective Φ) (R : Subgroup X) (y : X) :
-    Φ y ∈ Subgroup.normalizer ((R.map Φ : Subgroup H) : Set H) ↔
-      y ∈ Subgroup.normalizer (R : Set X) := by
-  constructor
-  · intro h
-    have h' : Φ y ∈ Subgroup.normalizer ((R.map Φ : Subgroup H) : Set H) ⊓ Φ.range := ⟨h, y, rfl⟩
-    rw [normalizer_map_inf_range Φ hΦ R] at h'
-    obtain ⟨z, hz, hzy⟩ := h'
-    rwa [← hΦ hzy]
-  · exact fun h => map_mem_normalizer_map Φ h
-
 theorem xdatum_of_ctx {F : Type} [Field F] [Finite F] [CharP F 2] (Φ : antiSp F →* ↥A.K)
     (ψ : ↥A.K) (k₀ : ℕ) (R : Fin 2 → Subgroup (antiSp F)) (hP : OutProps Φ ψ k₀)
     (hN : ∀ j : Fin 2, (![A.Mb1, A.Mb2] : Fin 2 → Subgroup ↥A.K) j =
@@ -104,7 +73,7 @@ theorem xdatum_of_ctx {F : Type} [Field F] [Finite F] [CharP F 2] (Φ : antiSp F
     refine (mem_range_φ1_iff A hfin pm hpm (Φ y)).trans ?_
     have h1 : ((Φ y : ↥A.K) : MulAut D) ∈ A.N1 ↔ Φ y ∈ A.Mb1 := Subgroup.mem_subgroupOf.symm
     rw [h1, hN0]
-    exact mem_normalizer_map_iff Φ hP.inj (R 0) y
+    exact map_mem_normalizer_iff Φ hP.inj (R 0) y
   have hs2 : ∀ y, phiG0 A hfin pm hpm Φ y • (A.setting hfin pm hpm).ι.lv =
       (A.setting hfin pm hpm).ι.lv ↔ y ∈ Subgroup.normalizer (R 1 : Set (antiSp F)) := by
     intro y
@@ -112,7 +81,7 @@ theorem xdatum_of_ctx {F : Type} [Field F] [Finite F] [CharP F 2] (Φ : antiSp F
     refine (mem_range_φ2_iff A hfin pm hpm (Φ y)).trans ?_
     have h1 : ((Φ y : ↥A.K) : MulAut D) ∈ A.N2 ↔ Φ y ∈ A.Mb2 := Subgroup.mem_subgroupOf.symm
     rw [h1, hN1]
-    exact mem_normalizer_map_iff Φ hP.inj (R 1) y
+    exact map_mem_normalizer_iff Φ hP.inj (R 1) y
   refine ⟨?_, ?_, ?_, fun y => (hs1 y).trans (s1 y).symm, fun y => (hs2 y).trans (s2 y).symm,
     disj, noadj1, noadj2, adj12⟩
   · intro a b h

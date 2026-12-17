@@ -58,7 +58,7 @@ theorem nlAct_of_nl (hp : p.Prime) {X J B D : Subgroup Ω} (hB : IsElemAbelian p
   norm := hN
   ker e heB he := by
     refine ⟨fun h1 => ?_, fun heD =>
-      (chevAut_eq_one_iff hp hJ he).2 (centMod_of_mem_centralizer (hD heD).2)⟩
+      (chevAut_eq_one_iff hp hJ he).2 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hD heD).2)⟩
     by_contra heD
     exact glaPComponent_ne_bot' (glaPLayer_inf_centralizer hp hJ (isPGroup_zpowers_of_mem hB heB)
       ((chevAut_eq_one_iff hp hJ he).1 h1)).1 (hnl e heB heD)
@@ -85,7 +85,7 @@ theorem QUNL.nlAct {S B T : Subgroup Ω} {x b : Ω} (h : QUNL p S B T x b) :
     (hc.elem.2 b hc.hb) hc.prop hc.ipart
   have hBb : B ≤ cx b := fun g hg => Subgroup.mem_centralizer_iff.2 fun y hy => by
     rw [Set.mem_singleton_iff.1 hy]
-    exact isElemAbelian_commute hc.elem hc.hb hg
+    exact RankThreeUC.S15.tiPair_comm hc.elem hc.hb hg
   have hBX : B ≤ Subgroup.normalizer ((S ⊓ cx b : Subgroup Ω) : Set Ω) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨(Subgroup.normalizer_eq_top_iff.2 hc.normal) ▸ Subgroup.mem_top g,
@@ -101,3 +101,28 @@ end Certificates
 end CFSG.LocalAnalysis.GLTheoremA.S265
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S265A
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S265
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem card_eq_mul_card_map {X J B D : Subgroup Ω} (hN : NLAct 3 X J B D) :
+    Nat.card B = Nat.card D *
+      Nat.card ((B.subgroupOf (Subgroup.normalizer (J : Set Ω))).map (chevAut 3 J)) := by
+  set N : Subgroup Ω := Subgroup.normalizer (J : Set Ω)
+  have hker : (chevAut 3 J).ker ⊓ B.subgroupOf N = D.subgroupOf N := by
+    ext ⟨e, he⟩
+    simp only [Subgroup.mem_inf, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
+    exact ⟨fun h => (hN.ker e h.2 he).1 h.1,
+      fun hd => ⟨(hN.ker e (hN.le hd) he).2 hd, hN.le hd⟩⟩
+  have h1 := Subgroup.relIndex_mul_card (H := (chevAut 3 J).ker) (K := B.subgroupOf N)
+  rw [Subgroup.relIndex_ker, hker, toAConfig_aux_card (hN.le.trans hN.norm),
+    toAConfig_aux_card hN.norm] at h1
+  rw [← h1, mul_comm]
+
+end CFSG.LocalAnalysis.GLTheoremA.S265A

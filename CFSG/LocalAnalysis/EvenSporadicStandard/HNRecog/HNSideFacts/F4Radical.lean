@@ -38,11 +38,6 @@ theorem qb_inj {a b : ℕ} (ha : a < 256) (hb : b < 256) (h : qb a = qb b) : a =
   have := qb_injective (a₁ := ⟨a, ha⟩) (a₂ := ⟨b, hb⟩) (Subtype.ext h)
   exact congrArg Fin.val this
 
-theorem pinvs_eq_pinvCand {n : ℕ} {S : Array (Array ℕ)} {g : ℕ} (hg : g < S.size) :
-    (pinvs n S)[g]! = pinvCand n S[g]! := by
-  unfold pinvs
-  rw [getElem!_pos _ g (by simpa using hg), Array.getElem_map, getElem!_pos _ g hg]
-
 theorem TZ_conj {g : ℕ} (hg : g < 10) {m : ℕ} (hm : m < 256) (hmT : m ∈ TZ) :
     (colPerms[g]!)[m]! ∈ TZ := by
   obtain ⟨z, hz, hzm⟩ := Subgroup.mem_map.1 (mem_TZ.1 hmT).2
@@ -55,7 +50,7 @@ theorem TZ_conj_inv {g : ℕ} (hg : g < 10) {m : ℕ} (hm : m < 256) (hmT : m �
     ((pinvs 256 colPerms)[g]!)[m]! ∈ TZ := by
   have hcs : colPerms.size = 11 := q_parts.2.2.2.1
   have hinv : pisInv 256 colPerms[g]! (pinvs 256 colPerms)[g]! = true := by
-    rw [pinvs_eq_pinvCand (by rw [hcs]; omega)]
+    rw [KS.HNArr.pinvs_get (by rw [hcs]; omega)]
     exact (q_parts.2.2.2.2.2.2.2.2.2.1 g (by omega)).1
   obtain ⟨hp1, hp2⟩ := prep_permOfArr hinv
   set π := permOfArr 256 colPerms[g]! with hπ
@@ -125,7 +120,7 @@ theorem centre_QJ_le (hnc : ∃ x ∈ QJ, ∃ y ∈ QJ, x * y ≠ y * x) :
     ∀ x ∈ QJ, (∀ y ∈ QJ, x * y = y * x) → x ∈ Subgroup.zpowers t4G := by
   intro x hx hxc
   have hxZ : x ∈ ZJ := ⟨hx, Subgroup.mem_centralizer_iff.2 fun y hy => (hxc y hy).symm⟩
-  rcases class_trichotomy sideF4ClassOK_true TZ (fun m hm => (mem_TZ.1 hm).1) zero_mem_TZ
+  rcases class_trichotomy CertificateChecks.Batch26777.class_ok TZ (fun m hm => (mem_TZ.1 hm).1) zero_mem_TZ
       TZ_closed card_TZ_dvd with h | h
   · have hmem : rhoJ x ∈ ZJ.map rhoJ := Subgroup.mem_map_of_mem _ hxZ
     obtain ⟨m, hm⟩ := Qbar_subset (mem_QJ.1 hx)

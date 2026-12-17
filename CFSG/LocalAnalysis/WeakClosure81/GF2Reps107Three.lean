@@ -4,6 +4,7 @@ import CFSG.GH74.Orders.LieType
 import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
 import CFSG.RankThree.FFModules.BinaryTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 

@@ -16,7 +16,7 @@ private lemma toLin'_scalar_mulVec {F : Type*} [Field F] {n : Type*} [Fintype n]
     (a : F) (w : n → F) : Matrix.toLin' (Matrix.scalar n a) w = a • w := by
   rw [show Matrix.scalar n a = a • (1 : Matrix n n F) by
         rw [Matrix.scalar_apply, smul_eq_diagonal_mul, mul_one],
-    Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
 
 private lemma toLin'_scalar {F : Type*} [Field F] {n : Type*} [Fintype n] [DecidableEq n]
     (a : F) :
@@ -42,10 +42,10 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
     exact lam.ne_zero hμ.symm
   have h2μ : 2 * μ ≠ 0 := mul_ne_zero h2 hμ0
   have hT2 : T * T = (μ ^ 2) • (1 : (n → F) →ₗ[F] (n → F)) := by
-    rw [hT, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← sq, hlam,
+    rw [hT, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← sq, hlam,
       show (lam : F) • (1 : Matrix n n F) = Matrix.scalar n (lam : F) by
         rw [Matrix.scalar_apply, smul_eq_diagonal_mul, mul_one],
-      toLin'_scalar, ← hμ]
+      ← Matrix.toLin'_apply', toLin'_scalar, ← hμ]
   have hTT : ∀ v : n → F, T (T v) = (μ ^ 2) • v := by
     intro v
     have := congrArg (fun f : (n → F) →ₗ[F] (n → F) => f v) hT2
@@ -107,7 +107,7 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
       rfl
     have hmat : (g₀ : Matrix n n F) = Matrix.scalar n (-μ) := by
       have h2' := congrArg (LinearMap.toMatrix' (R := F)) hT_eq
-      rw [hT, LinearMap.toMatrix'_toLin', hneg] at h2'
+      rw [hT, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, hneg] at h2'
       rwa [LinearMap.toMatrix'_algebraMap] at h2'
     have hcenter : g₀ ∈ Subgroup.center (GL n F) := by
       rw [GeneralLinearGroup.mem_center_iff_val_mem_range_scalar]
@@ -119,7 +119,7 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
       rwa [sub_eq_zero] at h
     have hmat : (g₀ : Matrix n n F) = Matrix.scalar n μ := by
       have h2' := congrArg (LinearMap.toMatrix' (R := F)) hT_eq
-      rw [hT, LinearMap.toMatrix'_toLin'] at h2'
+      rw [hT, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at h2'
       rw [show μ • (1 : (n → F) →ₗ[F] (n → F)) = algebraMap F _ μ by
             rw [Module.algebraMap_end_eq_smul_id, Module.End.one_eq_id]] at h2'
       rwa [LinearMap.toMatrix'_algebraMap] at h2'
@@ -147,7 +147,7 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
     rw [h2μP, add_sub_cancel_right]
   have htrace : (g₀ : Matrix n n F).trace = μ * (2 * (finrank F Vp : F) - 4) := by
     have htrT : (g₀ : Matrix n n F).trace = LinearMap.trace F (n → F) T := by
-      rw [hT, Matrix.trace_toLin'_eq]
+      rw [hT, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     have h1 : LinearMap.trace F (n → F) ((2 * μ) • P)
         = (2 * μ) • LinearMap.trace F (n → F) P :=
       map_smul (LinearMap.trace F (n → F)) (2 * μ) P
@@ -196,7 +196,8 @@ private lemma exists_invariant_line {F : Type*} [Field F] [IsAlgClosed F] (h2 : 
         = T * Matrix.toLin' (y : Matrix n n F) := by
       rw [hT]
       simp only [Module.End.mul_eq_comp]
-      rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hmat]
+      rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
+        hmat]
     have key : T (Matrix.toLin' (y : Matrix n n F) v)
         = Matrix.toLin' (y : Matrix n n F) (T v) := by
       rw [← mul_apply_eq_comp, ← hcommT, mul_apply_eq_comp]
@@ -300,9 +301,9 @@ theorem exists_section_of_trace_ne_zero {F : Type*} [Field F] [IsAlgClosed F] (h
       have hleft : Function.LeftInverse (Matrix.toLin' ((y⁻¹ : GL n F) : Matrix n n F))
           (Matrix.toLin' (y : Matrix n n F)) := by
         intro w
-        rw [← Matrix.toLin'_mul_apply, ← GeneralLinearGroup.coe_mul, inv_mul_cancel,
-          GeneralLinearGroup.coe_one, Matrix.toLin'_one]
-        rfl
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, ← GeneralLinearGroup.coe_mul, inv_mul_cancel,
+          GeneralLinearGroup.coe_one, Matrix.one_mulVec]
       exact hleft.injective
     have hc0 : c ≠ 0 := by
       intro hc0
@@ -312,7 +313,8 @@ theorem exists_section_of_trace_ne_zero {F : Type*} [Field F] [IsAlgClosed F] (h
     let u : Fˣ := Units.mk0 c⁻¹ (inv_ne_zero hc0)
     have hnorm : Matrix.toLin' ((y * GeneralLinearGroup.scalar n u : GL n F) : Matrix n n F)
         (v₀ : n → F) = (v₀ : n → F) := by
-      rw [GeneralLinearGroup.coe_mul, GeneralLinearGroup.coe_scalar, Matrix.toLin'_mul_apply,
+      rw [GeneralLinearGroup.coe_mul, GeneralLinearGroup.coe_scalar, Matrix.toLin'_apply',
+        Matrix.mulVecLin_mul, LinearMap.comp_apply, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply',
         toLin'_scalar_mulVec, map_smul, ← hc', smul_smul]
       rw [show (u : F) = c⁻¹ by rfl, inv_mul_cancel₀ hc0, one_smul]
     refine ExistsUnique.intro (y * GeneralLinearGroup.scalar n u) ⟨?_, hnorm⟩ ?_
@@ -325,7 +327,8 @@ theorem exists_section_of_trace_ne_zero {F : Type*} [Field F] [IsAlgClosed F] (h
       obtain ⟨u', hu'⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp hsame
       have hcomputed : Matrix.toLin' (y' : Matrix n n F) (v₀ : n → F)
           = (u' : F) • (v₀ : n → F) := by
-        rw [← hu', GeneralLinearGroup.coe_mul, Matrix.toLin'_mul_apply,
+        rw [← hu', GeneralLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+          LinearMap.comp_apply, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply',
           GeneralLinearGroup.coe_scalar, toLin'_scalar_mulVec, map_smul, hnorm]
       have hu'1 : u' = 1 := by
         have hfix : (u' : F) • (v₀ : n → F) = (v₀ : n → F) := by
@@ -346,7 +349,8 @@ theorem exists_section_of_trace_ne_zero {F : Type*} [Field F] [IsAlgClosed F] (h
     refine ⟨?_, ?_⟩
     · rw [map_mul, (hf a).1, (hf b).1]
       rfl
-    · rw [GeneralLinearGroup.coe_mul, Matrix.toLin'_mul_apply, (hf b).2, (hf a).2]
+    · rw [GeneralLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+        ← Matrix.toLin'_apply', ← Matrix.toLin'_apply', (hf b).2, (hf a).2]
   exact ⟨MonoidHom.mk' f hf_mul, fun e => (hf e).1⟩
 
 end CFSG.LieType.TwoRank

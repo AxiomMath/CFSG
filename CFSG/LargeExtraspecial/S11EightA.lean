@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S11Six
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -38,7 +39,7 @@ theorem Conf.exists_sub_eq_cl {k : G} (hk : k * S.z * k⁻¹ ∈ S.QG ⊓ S.Qa u
   push Not at h
   apply K.ne_one
   refine hyk.cons.faithful t htk fun v hv => ?_
-  rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' hk.1 hv htk) with h0 | h0
+  rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' hk.1 hv htk) with h0 | h0
   · exact sub_eq_zero.mp h0
   · exact absurd h0 (h v hv)
 
@@ -103,7 +104,7 @@ theorem Conf.apply_sub_mem_Vt_of_mem_fixSpace {x : S.O} (hx : x ∈ Nbar S g t) 
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Vt S g t := by
   rw [K.fixSpace_eq hy hCE hn] at hw
   obtain ⟨c, hcX, hcQ, rfl⟩ := S.mem_clSub_iff.mp hw
-  obtain ⟨x0, hx0, rfl⟩ := (S4.mem_Lbar S).mp (K.timmesfeld_11_5 hy hCE hx)
+  obtain ⟨x0, hx0, rfl⟩ := (Setting.mem_Lbar_iff S).mp (K.timmesfeld_11_5 hy hCE hx)
   have hx0u : (x0 : G) ∈ S.Qa u := (mem_inf.mp hx0).1
   have hcτ : c * (u * S.z * u⁻¹) = u * S.z * u⁻¹ * c := by
     rw [← K.conj_eq]
@@ -166,7 +167,7 @@ theorem Conf.exists_apply_sub_eq {x : S.O} {k : G} (hk : k * S.z * k⁻¹ ∈ S.
   rw [mem_fixSub] at hσfix
   push Not at hσfix
   obtain ⟨ℓ, hℓ, hℓσ⟩ := hσfix
-  rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' hk.1 hxp hℓ.1) with h0 | h0
+  rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' hk.1 hxp hℓ.1) with h0 | h0
   · exact absurd (sub_eq_zero.mp h0) hℓσ
   · have hpW : p ∈ Wt S g t := K.clSub_le_Wt hy hk hp
     refine ⟨(ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) p - p,

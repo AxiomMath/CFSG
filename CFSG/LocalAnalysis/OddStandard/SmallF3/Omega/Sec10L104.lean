@@ -88,7 +88,7 @@ theorem asc82Lemma104_of (h36 : Asc82Lemma36) (hK0 : Asc82Lemma10K0) (hb : Asc82
     have hfwd : ∀ y ∈ K1 ⊔ oddCoreIn (secK0 t z),
         s * y * s⁻¹ ∈ K1 ⊔ oddCoreIn (secK0 t z) := by
       intro y hy
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm1 hy
+      obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm1 hy
       obtain ⟨n, hn, k, hk, hxe⟩ := hcase a ha
       have e : s * (a * b) * s⁻¹ = (s * a * s⁻¹) * (s * b * s⁻¹) := by group
       rw [e, hxe]

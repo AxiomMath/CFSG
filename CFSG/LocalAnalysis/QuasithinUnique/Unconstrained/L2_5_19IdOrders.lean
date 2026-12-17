@@ -22,20 +22,6 @@ namespace CFSG.QuasithinUnique.Id2519
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint
 
-theorem card_of_psl_three {X : Type} [Group X] {p f : ℕ}
-    (h : StatedClassicalModel X .PSL 3 p f) :
-    Nat.card X = ((p ^ f) ^ (3 * (3 - 1) / 2) * ∏ index ∈ Finset.Icc 2 3, ((p ^ f) ^ index - 1)) /
-      Nat.gcd 3 (p ^ f - 1) :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (by norm_num) h
-
-theorem card_of_psl_three_four {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
-
-theorem card_of_psl_three_two {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 2 1) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
-
 theorem card_of_g2_four
     {X : Type} [Group X] (h : ChevalleyExceptionalModel X .G2 2 2) :
     Nat.card X = 251596800 := by
@@ -43,16 +29,6 @@ theorem card_of_g2_four
   rw [this]
   unfold CFSG.Open.ordG2
   norm_num
-
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin]
-  decide
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin]
-  decide
 
 theorem sporadic_data
     {s : TauCeti.SporadicName} (hs : Ch1.IsLemma115SporadicName s) :
@@ -136,7 +112,7 @@ theorem not_card_isL2pType {K : Type} [Group K] (hK : IsL2pType K) {N : ℕ}
     · exact no_psl_two_order (c := 445) (by norm_num) (by norm_num) hf
     · exact no_psl_two_order (c := 2005) (by norm_num) (by norm_num) hf
     · exact no_psl_two_order (c := 6633) (by norm_num) (by norm_num) hf
-  · have h168 := card_of_psl_three_two hmodel
+  · have h168 := StatedAPI.card_of_statedClassicalModel_psl_three_two hmodel
     rw [h168] at hc
     subst hc
     omega

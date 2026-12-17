@@ -7,6 +7,7 @@ public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588D1
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588D2
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -24,7 +25,7 @@ namespace K318
 theorem five_dvd_and_le_ordA {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) :
     5 ∣ ordA 1 (r ^ 2) ∧ 7800 ≤ ordA 1 (r ^ 2) := by
   have hodd : Odd (r ^ 2) := (hr.odd_of_ne_two (by omega)).pow
-  have h2 := N588.two_mul_ordA_one hodd
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
   have hx : 25 ≤ r ^ 2 := by nlinarith
   have hx4 : 1 ≤ (r ^ 2) ^ 2 := Nat.one_le_pow _ _ (by omega)
   refine ⟨?_, ?_⟩
@@ -54,7 +55,7 @@ theorem simple_card_of_list620
     IsSimpleGroup X ∧ ((r ≠ 3 ∧ Nat.card X = ordA 1 (r ^ 2)) ∨ Nat.card X = 7920 ∨
       Nat.card X = 20160 ∨ Nat.card X = 17971200 ∨ Nat.card X = 1814400) := by
   rcases hX with ⟨hr3, h⟩ | ⟨-, h | h⟩ | ⟨-, h | h⟩
-  · exact ⟨LieModel.isSimpleGroup_psl_two h, Or.inl ⟨hr3, N588.card_of_psl_two h⟩⟩
+  · exact ⟨LieModel.isSimpleGroup_psl_two h, Or.inl ⟨hr3, GH74.GLS.EvenSelP.card_of_lieModel_psl2' h⟩⟩
   · obtain ⟨hs, hc⟩ := N588.simple_card_of_isSpor_M11 h
     exact ⟨hs, Or.inr (Or.inl hc)⟩
   · exact ⟨LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h,

@@ -3,6 +3,8 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam.FixedAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.GenPi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -92,8 +94,8 @@ theorem smear_family [Finite G] (hΩ : IsRegFam A H Ω N) (hA : IsMulCommutative
         rw [← hΩ.stabilizer L hL]
         refine Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem (hFA hf)) haA, ?_⟩
         have h2 : L.map (MulAut.conj (f⁻¹ * a)).toMonoidHom = L := by
-          rw [← Near.Thm210.map_conj_map_conj, hfa, Near.Thm210.map_conj_map_conj,
-            inv_mul_cancel, Near.Thm210.map_conj_one]
+          rw [← Subgroup.map_conj_map_conj, hfa, Subgroup.map_conj_map_conj,
+            inv_mul_cancel, map_conj_one']
         exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h2
       have : a = f * (f⁻¹ * a) := by group
       rw [this]
@@ -185,15 +187,15 @@ theorem IsWreath.isRegFam [Finite G] {X A L N C : Subgroup G} (hW : IsWreath (X 
     rintro _ ⟨l, hl, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp (hWX hg) l).mp (hLX hl)
   have hWM : X ⊔ A ≤ Subgroup.normalizer (M : Set G) := by
-    refine Near.Thm210.le_normalizer_of_conj_mem fun c hc x hx => ?_
+    refine le_normalizer_of_forall_conj fun c hc x hx => ?_
     have hle : M ≤ M.comap (MulAut.conj c).toMonoidHom := by
       refine iSup₂_le fun g hg => ?_
-      rw [← Subgroup.map_le_iff_le_comap, Near.Thm210.map_conj_map_conj]
+      rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_conj_map_conj]
       exact le_iSup₂_of_le (c * g) (mul_mem hc hg) le_rfl
     simpa using hle hx
   have hAM : A ≤ Subgroup.normalizer (M : Set G) := le_sup_right.trans hWM
   have hLM : L ≤ M := by
-    refine le_trans (Near.Thm210.map_conj_one L).symm.le ?_
+    refine le_trans (map_conj_one' L).symm.le ?_
     exact le_iSup₂_of_le (1 : G) (one_mem (X ⊔ A)) le_rfl
   have hXA : X ⊓ A = ⊥ := by
     have h1 : Nat.card ↥(X ⊓ A) ∣ Nat.card A := Subgroup.card_dvd_of_le inf_le_right
@@ -230,21 +232,21 @@ theorem IsWreath.isRegFam [Finite G] {X A L N C : Subgroup G} (hW : IsWreath (X 
       have h1 : (L.map (MulAut.conj a).toMonoidHom).map (MulAut.conj x).toMonoidHom =
           L.map (MulAut.conj a).toMonoidHom :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp (hdp.le_normalizer hJ (hMeq ▸ hxX))
-      rw [← h1, Near.Thm210.map_conj_map_conj]
+      rw [← h1, Subgroup.map_conj_map_conj]
     · rintro ⟨a, ha, rfl⟩
       exact ⟨a, Subgroup.mem_sup_right ha, rfl⟩
   have hdp' : IsDirectProduct {Y | ∃ a ∈ A, Y = L.map (MulAut.conj a).toMonoidHom} X := by
     have h := hdp
     rw [hMeq, hset] at h
     exact h
-  refine ⟨hdp', ⟨L, 1, one_mem A, (Near.Thm210.map_conj_one L).symm⟩, ?_, ?_, ?_, ?_⟩
+  refine ⟨hdp', ⟨L, 1, one_mem A, (map_conj_one' L).symm⟩, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩ h
     exact hL1 ((Subgroup.map_eq_bot_iff_of_injective L (MulAut.conj a).injective).mp h)
   · rintro a ha _ ⟨b, hb, rfl⟩
-    exact ⟨a * b, mul_mem ha hb, Near.Thm210.map_conj_map_conj L b a⟩
+    exact ⟨a * b, mul_mem ha hb, Subgroup.map_conj_map_conj L b a⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     refine ⟨b * a⁻¹, mul_mem hb (inv_mem ha), ?_⟩
-    rw [Near.Thm210.map_conj_map_conj, inv_mul_cancel_right]
+    rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
   · rintro _ ⟨a, ha, rfl⟩
     rw [hW.N_eq]
     ext b

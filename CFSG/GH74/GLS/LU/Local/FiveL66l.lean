@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -31,7 +32,7 @@ theorem ModelPic.card_PP (pic : ModelPic z t u K₁ K₂ ht hu z' S' K₁' K₂'
     · intro y hy
       obtain ⟨c1, c2⟩ := mem_PP.mp hy
       have hyC : y ∈ Cz z' := Subgroup.mem_centralizer_singleton_iff.mpr c1
-      obtain ⟨x, hxC, hψ⟩ := exists_psi_eq ψ hyC
+      obtain ⟨x, hxC, hψ⟩ := exists_elt ψ hyC
       have h1 : pe ψ x hxC = y := hψ
       have hx : x ∈ PP z u := by
         refine mem_PP.mpr ⟨pic.comm_z_of_pe hxC ?_, pic.comm_u_of_pe hxC ?_⟩

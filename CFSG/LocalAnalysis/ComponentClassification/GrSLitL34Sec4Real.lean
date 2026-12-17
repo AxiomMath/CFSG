@@ -33,7 +33,7 @@ theorem exists_realization_betaHat {J : Subgroup G} {x : G}
     ∃ r ∈ R, ∀ e, q (betaHat J hxN e) = r * q e * r⁻¹ :=
   exists_realization q hqS hqsurj (betaHat J hxN) fun e => by
     rw [hqker]
-    exact mulEquiv_mem_center_iff _ e
+    exact CFSG.ComponentClassification.GrSLit.L34Facts.mulEquiv_mem_center_iff _ e
 
 theorem betaHat_mul_apply {J : Subgroup G} {x y : G} (hx : x ∈ normalizer (J : Set G))
     (hy : y ∈ normalizer (J : Set G)) (e : Jhat J) :

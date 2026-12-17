@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagA
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -37,7 +40,7 @@ theorem omegaLagSwap_apply (y : V) :
     polar_of_mem_omegaInvSpace hs hss (omegaInvNil_mem_omegaInvSpace s y)
       (omegaInvNil_mem_omegaInvSpace s _)
   rw [omegaLagSwap, eichler_apply hQ0 hp0, hyu, zero_smul, add_zero, mul_zero, add_zero,
-    polar_add_right, omegaInv_sub_eq_add K]
+    polar_add_right, OrthogonalLagrangian.vec_sub_eq_add K]
 
 include hs hss ha hb in
 theorem omegaLagSwap_props :
@@ -142,9 +145,9 @@ theorem reflect_mul_reflect_mem_omegaO2Cent [Finite K] [CharP K 2] [FiniteDimens
   have hpow : ∀ v, h v = ((h₀ ^ 3) ^ q) (h₀ v) := fun v => by
     rw [hh, hq, pow_succ, pow_mul, mul_apply_eq_comp]
   have hh2 : h (omegaInvNil s x₂) = omegaInvNil s x₃ := by
-    rw [hpow, f2, omegaPlane_pow_apply_of_apply_eq g3]
+    rw [hpow, f2, pow_apply_of_mem_fixSub g3]
   have hh3 : h (omegaInvNil s x₃) = omegaInvNil s x₁ := by
-    rw [hpow, f3, omegaPlane_pow_apply_of_apply_eq g1]
+    rw [hpow, f3, pow_apply_of_mem_fixSub g1]
   have hr : ∀ z, reflect Q (omegaInvNil s z) * s = s * reflect Q (omegaInvNil s z) := fun z =>
     reflect_mul_comm_of_mem_omegaInvSpace hs hss (omegaInvNil_mem_omegaInvSpace s z)
   have hgO : reflect Q (omegaInvNil s x₂) * reflect Q (omegaInvNil s x₃) ∈
@@ -157,7 +160,7 @@ theorem reflect_mul_reflect_mem_omegaO2Cent [Finite K] [CharP K 2] [FiniteDimens
   have hc := commutatorElement_mem_omegaO2Cent hhΩ hhs hho hgO hgs
   have c31 : reflect Q (omegaInvNil s x₃) * reflect Q (omegaInvNil s x₁) =
       reflect Q (omegaInvNil s x₁) * reflect Q (omegaInvNil s x₃) :=
-    reflect_mul_comm_of_polar_eq_zero (polar_of_mem_omegaInvSpace hs hss
+    GH74.Filter.reflect_comm (polar_of_mem_omegaInvSpace hs hss
       (omegaInvNil_mem_omegaInvSpace s x₃) (omegaInvNil_mem_omegaInvSpace s x₁))
   have key : ⁅h, reflect Q (omegaInvNil s x₂) * reflect Q (omegaInvNil s x₃)⁆ =
       reflect Q (omegaInvNil s x₁) * reflect Q (omegaInvNil s x₂) := by

@@ -29,7 +29,7 @@ theorem Sec6Hyp.jOddCore_eq_bot (hS : Sec6Hyp M V) (Ω : Type) [MulAction G Ω] 
     obtain ⟨hzO, hzV⟩ := Subgroup.mem_inf.mp hz
     have hodd : Odd (orderOf z) :=
       odd_card_jOddCore.of_dvd_nat (Subgroup.orderOf_dvd_natCard (jOddCore G Ω) hzO)
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_isPGroup hroot.isPGroup_V hzV hodd)
+    exact Subgroup.mem_bot.mpr (Quasithin.F53Push.eq_one_of_odd_of_mem hroot.isPGroup_V hzV hodd)
   exact hS.eq_bot_of_normal_of_inf_eq_bot jOddCore_normal (disjoint_iff.mp hdisj)
 
 theorem Sec7Hyp.gammaStab_ne_top (hS : Sec7Hyp M V n f) (h75 : Sec7.Stmt75 V)

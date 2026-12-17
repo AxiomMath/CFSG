@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14325d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,10 +26,6 @@ theorem s3_inv : ∀ σ τ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → τ * τ = 1 → 
 
 theorem s3_comm : ∀ τ₁ τ₂ : Equiv.Perm (Fin 3), τ₁ * τ₁ = 1 ∧ τ₁ ≠ 1 ∧ τ₂ * τ₂ = 1 ∧ τ₂ ≠ 1 ∧
     τ₁ * τ₂ = τ₂ * τ₁ → τ₁ = τ₂ := by
-  decide +kernel
-
-theorem s3_cent : ∀ τ π : Equiv.Perm (Fin 3), τ * τ = 1 → τ ≠ 1 → π * τ = τ * π →
-    π = 1 ∨ π = τ := by
   decide +kernel
 
 theorem s3_elem : ∀ π : Equiv.Perm (Fin 3), π ^ 3 = 1 ∨ π * π = 1 := by
@@ -96,32 +93,6 @@ def stabV : Subgroup (D.V ≃ₗ[ZMod 2] D.V) where
     rw [e1]
     exact v.2
 
-omit [Finite G] in
-theorem le_normalizer_centralizer {X : Subgroup G} {h : G}
-    (hh : h ∈ Subgroup.normalizer (X : Set G)) :
-    h ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : h⁻¹ * w * h⁻¹⁻¹ ∈ X :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hh) w).mp hw
-    have hc := Subgroup.mem_centralizer_iff.mp hk _ hw'
-    rw [inv_inv] at hc
-    calc w * (h * k * h⁻¹) = h * ((h⁻¹ * w * h) * k) * h⁻¹ := by group
-      _ = h * (k * (h⁻¹ * w * h)) * h⁻¹ := by rw [hc]
-      _ = h * k * h⁻¹ * w := by group
-  · intro hk
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : h * w * h⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hh w).mp hw
-    have hc := Subgroup.mem_centralizer_iff.mp hk _ hw'
-    calc w * k = h⁻¹ * ((h * w * h⁻¹) * (h * k * h⁻¹)) * h := by group
-      _ = h⁻¹ * ((h * k * h⁻¹) * (h * w * h⁻¹)) * h := by rw [hc]
-      _ = k * w := by group
-
 namespace CtxI
 
 variable (C : CtxI G T L V V₂ g D)
@@ -156,7 +127,7 @@ theorem false_of_maps (h : D.img (l32nH T V) ≤ stabV (D := D)) : False := by
       rw [← D.ρ_π ⟨k, hkN⟩ v (C.ctx.V_U hv)]
       exact h (L128A.HatU.rho_mem_img D hk hkN) _
         (L128A.HatU.π_mem_hat D hv (C.ctx.V_U hv))
-    | one => rw [L128A.HatU.π_one]; exact Submodule.zero_mem _
+    | one => rw [HatModelU.π_one]; exact Submodule.zero_mem _
     | mul y y' hy hy' ih ih' =>
       rw [D.π_mul y hy y' hy']
       exact Submodule.add_mem _ ih ih'
@@ -289,7 +260,7 @@ theorem mem_cHat_of_three {S : Subgroup G} (hS : l32nH T V ≤ Subgroup.normaliz
 
 theorem mem_cHat_of_mem_centralizer {k : G} (hk : k ∈ kI T V g)
     (hkc : k ∈ Subgroup.centralizer (vH T L V : Set G)) : k ∈ l32nCHat T V :=
-  C.mem_cHat_of_three (fun _ hh => le_normalizer_centralizer (le_normalizer_conjClosure _ _ hh))
+  C.mem_cHat_of_three (fun _ hh => mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_conjClosure _ _ hh))
     (fun _ hy hyc hyN hy3 hy1 => C.false_of_three (L128A.HatU.rho_mem_img D hy hyN) hy3 hy1
       (fun _ hw => C.ctx.rho_mem_hatV (C.kI_le hy) hyc hw)) hk hkc
 

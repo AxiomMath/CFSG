@@ -110,7 +110,7 @@ theorem isCompIn_map_subtype (J : Subgroup X) {A K : Subgroup ↥J}
       · apply Subtype.ext
         exact hay
   rw [← hmap]
-  exact CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e h.2
+  exact LocalCores.isComponent_map_mulEquiv e h.2
 
 theorem isCompIn_Y {J : Subgroup X} [J.Normal] {z' : X} (hzJ : z' ∈ J) {Y : Subgroup X}
     (hY : Subgroup.centralizer ({z'} : Set X) = Y) {K : Subgroup ↥J}

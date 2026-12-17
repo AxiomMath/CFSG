@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native38
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspNotRankLie
 public import CFSG.Quasithin.Background.KnownMultTypes
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -39,7 +40,7 @@ theorem sqtkSimpleList_xCls
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     have := congrArg e h
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
-  exact Ch1.sqtkSimpleList_of_mulEquiv e.symm
+  exact F6.sqtkSimpleList_of_mulEquiv e.symm
     (Milestones.cl_lit_sqtk_simple_list_section (JBar J) hJ3 ⊤ _ hnonab)
 
 theorem factCCompTorus_of_dispatch

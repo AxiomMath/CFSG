@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Endgame
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Datum
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -76,7 +78,7 @@ theorem lemma2525 : Lemma2525 := by
   have hSCsq : ∀ a : ↥N.SC, a * a = 1 := by
     intro a
     have hmem : N.x⁻¹ * (a : G) * N.x ∈ CFSG.conjugate N.SC N.x := by
-      rw [mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       have e : N.x * (N.x⁻¹ * (a : G) * N.x) * N.x⁻¹ = a := by group
       rw [e]; exact a.2
     have h1 := hsq _ hmem
@@ -87,7 +89,7 @@ theorem lemma2525 : Lemma2525 := by
     rw [e, h1]
     group
   have : Fact (IsPGroup 2 ↥N.SC) := ⟨hS2.to_le N.SC_le_S⟩
-  exact h.concl2524 (frattini_eq_bot_of_exponent_two (fun a b => comm_of_exponent_two hSCsq a b)
+  exact h.concl2524 (frattini_eq_bot_of_exponent_two (fun a b => SzN31.comm_of_sq_eq_one hSCsq a b)
     (fun y => by rw [sq]; exact hSCsq y))
 
 end CFSG.QuasithinUnique

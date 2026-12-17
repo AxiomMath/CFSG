@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHomBase
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGaussian
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public noncomputable section
 
@@ -21,15 +22,6 @@ abbrev IsoSub (i : ℕ) : Type :=
 theorem natCard_inf_eq_subgroupOf (H K : Subgroup Dfull) :
     Nat.card ↥(K ⊓ H) = Nat.card (H.subgroupOf K) := by
   rw [inf_comm, ← Subgroup.subgroupOf_map_subtype, Subgroup.card_subtype]
-
-theorem factorization_two_pow_mul_of_not_dvd {n b : ℕ} (hb : ¬ 2 ∣ b) :
-    (2 ^ n * b).factorization 2 = n := by
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    exact hb (dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero n two_ne_zero) hb0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hb, add_zero]
 
 theorem exists_sylow_le_of_card {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K)
     {n a b : ℕ} (hH : Nat.card H = 2 ^ n * a) (hK : Nat.card K = 2 ^ n * b) (hb : ¬ 2 ∣ b) :

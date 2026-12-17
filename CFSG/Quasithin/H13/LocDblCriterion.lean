@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.LocDblCComp
 public import CFSG.Quasithin.Background.A3Structure312Embed
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,47 +13,6 @@ namespace CFSG.Quasithin.H13.LocDbl
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_bot_or_eq_of_subnormal {K B : Subgroup X} (hK : IsSimpleGroup ↥K)
-    (hB : IsSubnormal B K) : B = ⊥ ∨ B = K := by
-  by_cases hBK : B = K
-  · exact Or.inr hBK
-  · left
-    obtain ⟨P, hPK, hPn, hBP⟩ :=
-      A3.subnormal_exists_normal_of_lt hB (lt_of_le_of_ne (A3.subnormal_le hB) hBK)
-    rcases hK.eq_bot_or_eq_top_of_normal (P.subgroupOf K) with h | h
-    · rw [eq_bot_iff]
-      intro x hx
-      have hxK : x ∈ K := hPK.le (hBP hx)
-      have : (⟨x, hxK⟩ : ↥K) ∈ P.subgroupOf K := hBP hx
-      rw [h, Subgroup.mem_bot] at this
-      rw [Subgroup.mem_bot]
-      exact congrArg Subtype.val this
-    · exfalso
-      refine hPK.ne (le_antisymm hPK.le fun x hx => ?_)
-      have : (⟨x, hx⟩ : ↥K) ∈ P.subgroupOf K := by rw [h]; trivial
-      exact this
-
-omit [Finite X] in
-theorem eq_bot_or_eq_of_le_normalizer {K B : Subgroup X} (hK : IsSimpleGroup ↥K) (hBK : B ≤ K)
-    (hn : K ≤ Subgroup.normalizer (B : Set X)) : B = ⊥ ∨ B = K :=
-  eq_bot_or_eq_of_subnormal hK
-    (A3.subnormal_of_normal hBK ((Subgroup.normal_subgroupOf_iff_le_normalizer hBK).mpr hn))
-
-omit [Finite X] in
-theorem conj_mem_normalizer_map {H : Subgroup X} {g r : X}
-    (hr : r ∈ Subgroup.normalizer (H : Set X)) :
-    g * r * g⁻¹ ∈
-      Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X) := by
-  rw [← map_conj_eq_iff] at hr ⊢
-  calc (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (g * r * g⁻¹)).toMonoidHom
-      = (H.map (MulAut.conj r).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp [mul_assoc]
-    _ = H.map (MulAut.conj g).toMonoidHom := by rw [hr]
 
 theorem normalizer_le_of_no_conj_double {T K B : Subgroup X} (hK : IsSimpleGroup ↥K)
     (hBK : B ≤ K) (hB : B ∈ cComp (B ⊔ T))
@@ -74,7 +35,7 @@ theorem normalizer_le_of_no_conj_double {T K B : Subgroup X} (hK : IsSimpleGroup
   have hY₀ne : Y₀ ≠ K := by
     intro h
     have hsub : IsSubnormal B K := h ▸ subnormal_of_mem_cComp hBY₀
-    rcases eq_bot_or_eq_of_subnormal hK hsub with h1 | h1
+    rcases eq_bot_or_eq_of_subnormal_simple hK hsub with h1 | h1
     · exact hBne h1
     · exact hBeq h1
   have hRN : R ≤ Subgroup.normalizer (B : Set X) := by
@@ -101,7 +62,7 @@ theorem normalizer_le_of_no_conj_double {T K B : Subgroup X} (hK : IsSimpleGroup
     intro r hr
     rw [← huR] at hr
     obtain ⟨r', hr', rfl⟩ := hr
-    exact conj_mem_normalizer_map (hRN hr')
+    exact conj_mem_normalizer_map_conj (hRN hr')
   set Y₁ : Subgroup X := B ⊔ C ⊔ R with hY₁
   have hY₁le : Y₁ ≤ B ⊔ T :=
     sup_le (sup_le le_sup_left (le_of_mem_cComp hCc)) (hRT.trans le_sup_right)
@@ -264,20 +225,12 @@ theorem SylowNoDouble.of_mulEquiv {A A' : Type*} [Group A] [Group A'] [Finite A]
   rwa [Subgroup.map_map, show e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id A' by
     ext; simp, Subgroup.map_id] at this
 
-omit [Finite X] in
-theorem isSylowTwoOf_subgroupOf_top {S H : Subgroup X} (hS : IsSylowTwoOf S H) :
-    IsSylowTwoOf (S.subgroupOf H) ⊤ := by
-  refine ⟨le_top, hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  rw [show ((S.subgroupOf H).subgroupOf ⊤).index = (S.subgroupOf H).index from
-    Subgroup.relIndex_top_right _]
-  exact hS.2.2
-
 theorem normalizer_le_of_sylowNoDouble {Γ : Type} [Group Γ] [Finite Γ] {T K B : Subgroup Γ}
     (hT : IsSylowTwoOf T ⊤) (hK : IsSimpleGroup ↥K) (hKsub : IsSubnormal K ⊤)
     (hND : SylowNoDouble ↥K) (hBK : B ≤ K) (hB : B ∈ cComp (B ⊔ T)) :
     T ⊓ Subgroup.normalizer (K : Set Γ) ≤ Subgroup.normalizer (B : Set Γ) := by
   have hTK' : IsSylowTwoOf ((T ⊓ K).subgroupOf K) ⊤ :=
-    isSylowTwoOf_subgroupOf_top (A312.isSylowTwoOf_inf_of_subnormal hKsub hT)
+    isSylowTwoOf_subgroupOf_top'' (L246C127.isSylowTwoOf_inf_of_isSubnormal' hKsub hT)
   refine normalizer_le_of_no_conj_double hK hBK hB fun Y hRY hYK hYne g hBY hBg => ?_
   have hYne' : Y.subgroupOf K ≠ ⊤ := by
     intro h

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelFrame
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,32 +25,6 @@ private lemma mult_zmod3_eq_one_of_sq_eq_one (x : Multiplicative (ZMod 3)) (h : 
   · exact absurd h2 (by decide)
   · apply Multiplicative.toAdd.injective
     rw [hx, toAdd_one]
-
-private lemma conj_injective_of_center_eq_bot {R : Type} [Group R]
-    (hZ : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R → MulAut R) := by
-  intro r r' h
-  have hc : r'⁻¹ * r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx := congrArg (fun f : MulAut R => f x) h
-    simp only [MulAut.conj_apply] at hx
-    have hxc : x = (r'⁻¹ * r) * x * (r'⁻¹ * r)⁻¹ := by
-      have := congrArg (fun y => r'⁻¹ * y * r') hx
-      simpa [mul_assoc] using this.symm
-    have hxc2 : x * (r'⁻¹ * r) = (r'⁻¹ * r) * x := by
-      calc x * (r'⁻¹ * r) = ((r'⁻¹ * r) * x * (r'⁻¹ * r)⁻¹) * (r'⁻¹ * r) := by
-            conv_lhs => rw [hxc]
-        _ = (r'⁻¹ * r) * x := by group
-    exact hxc2
-  rw [hZ] at hc
-  have h1 : r'⁻¹ * r = 1 := by simpa using hc
-  exact (inv_mul_eq_one.mp h1).symm
-
-private lemma mulAut_conj_apply_aut {R : Type} [Group R] (φ : MulAut R) (n : R) :
-    MulAut.conj (φ n) = φ * MulAut.conj n * φ⁻¹ := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 private lemma mem_tor_d {R : Type} [Group R] {D : FrameData R} {S : Type} [CommGroup S]
     (G : CartanGen D S) (j : Fin 6) (s : S) : G.d j s ∈ D.Tor := by
@@ -266,7 +241,7 @@ private theorem v0_func_eq_one {R : Type} [Group R] (D : FrameData R)
     intro x y h
     exact Multiplicative.ofAdd.injective (hF h)
   have hconj : Function.Injective (MulAut.conj : R → MulAut R) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   let eVec : D.V0 → (Fin Tag.E6.rank → ZMod 3) := fun r => Classical.choose r.2.2
   have heVec_mem : ∀ r : D.V0, eVec r ∈ NoOffRest.hypE6 :=
     fun r => (Classical.choose_spec r.2.2).1
@@ -318,7 +293,7 @@ private theorem v0_func_eq_one {R : Type} [Group R] (D : FrameData R)
           = MulAut.conj (D.nb i) * (MulAut.conj (D.ad x (D.nb i)))⁻¹ := by
             rw [map_mul, map_inv]
         _ = MulAut.conj (D.nb i) * (D.ad x * MulAut.conj (D.nb i) * (D.ad x)⁻¹)⁻¹ := by
-            rw [mulAut_conj_apply_aut]
+            rw [conj_apply_mulAut]
         _ = MulAut.conj (D.nb i) * D.ad x * (MulAut.conj (D.nb i))⁻¹ * (D.ad x)⁻¹ := by
             group
         _ = D.ad (adRefl .E6 3 i x) * (D.ad x)⁻¹ := by rw [hW.2.2.1 i x]

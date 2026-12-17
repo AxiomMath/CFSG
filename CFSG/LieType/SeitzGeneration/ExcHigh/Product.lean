@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Generic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,17 +12,6 @@ open scoped MatrixGroups
 open CFSG.Open
 
 section SL2
-
-theorem natCast_ne_zero_of_not_dvd_card {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hpK : ¬ p ∣ Nat.card K) : (p : K) ≠ 0 := by
-  classical
-  intro h0
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  have hK : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hn
-  have hd : ringChar K ∣ p := ringChar.dvd h0
-  have hℓp : ringChar K = p := (Nat.prime_dvd_prime_iff_eq hℓ hp).1 hd
-  exact hpK (by rw [hK, ← hℓp]; exact dvd_pow_self _ n.ne_zero)
 
 variable {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
 
@@ -124,7 +114,7 @@ theorem closure_centralizers_prod_of_plane
       intro x hx hx1
       by_contra hne
       exact hcon x hx hne (MonoidHom.mem_ker.1 hx1)
-    have hcard := card_map_eq_of_disjoint_ker (MonoidHom.fst A B) hdis
+    have hcard := card_map_of_disjoint_ker (MonoidHom.fst A B) hdis
     have hle := hA _ (hF.map (MonoidHom.fst A B))
     rw [hcard, hc] at hle
     have hp2 := (Fact.out : p.Prime).two_le
@@ -144,7 +134,7 @@ theorem closure_centralizers_prod_of_plane
         exact hx x hx' hne (MonoidHom.mem_ker.1 hx1)
       have hFB : IsElemAbelian p (F.map (MonoidHom.snd A B)) := hF.map _
       have hcardFB : Nat.card (F.map (MonoidHom.snd A B)) = p ^ 2 := by
-        rw [card_map_eq_of_disjoint_ker _ hdis, hc]
+        rw [card_map_of_disjoint_ker _ hdis, hc]
       have htop := hB _ hFB hcardFB
       intro b
       have hb : b ∈ Subgroup.closure {b : B | ∃ f ∈ F.map (MonoidHom.snd A B), f ≠ 1 ∧

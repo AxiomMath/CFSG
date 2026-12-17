@@ -177,7 +177,7 @@ theorem hcard_ON :
   intro A _ _ L ⟨e⟩
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
   rw [Nat.card_congr (e.trans b.symm).toEquiv]
-  exact CFSG.Sporadic.ON.card_ON
+  exact CFSG.Sporadic.ON.card_ON_eq
 
 theorem row_ON_11 :
     KFactSporLocalRow .ONan 11 :=
@@ -221,7 +221,7 @@ theorem hcard_Ly :
   intro A _ _ L ⟨e⟩
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv
   rw [Nat.card_congr (e.trans b.symm).toEquiv]
-  exact CFSG.Sporadic.Ly.card_Ly
+  exact CFSG.Sporadic.Ly.card_Ly'
 
 theorem row_Ly_11 :
     KFactSporLocalRow .Ly 11 :=
@@ -244,7 +244,7 @@ theorem hcard_Th :
   intro A _ _ L ⟨e⟩
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv
   rw [Nat.card_congr (e.trans b.symm).toEquiv]
-  exact CFSG.RankThree.OddKernel.card_Th_eq
+  exact CFSG.Sporadic.Th.card_nativeTh_kernel
 
 theorem row_Th_19 :
     KFactSporLocalRow .Th 19 :=

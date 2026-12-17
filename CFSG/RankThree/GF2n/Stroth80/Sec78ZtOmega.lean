@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 theorem sec7ctr_not_B_le_Z (hc : Ctx M Q Z B) : ¬ B ≤ Z := by
   intro h
   obtain ⟨g, hg⟩ := hc.conj
-  exact hc.ne (Subgroup.eq_of_le_of_card_ge h (by rw [hg, card_conjSubgroup]))
+  exact hc.ne (Subgroup.eq_of_le_of_card_ge h (by rw [hg, natCard_conjSubgroup]))
 
 theorem sec7ctr_Vgen_of_irred (hirr : Sec7VtIrredStatement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec7Hyp hc n t) :
@@ -28,7 +28,7 @@ theorem sec7ctr_Vgen_of_irred (hirr : Sec7VtIrredStatement) (hc : Ctx M Q Z B) {
     refine le_sup_of_le_right (le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) ?_)
     rw [conjSubgroup_one]
   have hUV : U ≤ Vt M (LB M Q B) B Z t :=
-    sup_le sec39_Z_le_Vt (iSup₂_le fun ρ hρ => le_sup_left.trans (hc.conj_Rt_le_Vt ht hρ))
+    sup_le aux_Z_le_Vt (iSup₂_le fun ρ hρ => le_sup_left.trans (hc.conj_Rt_le_Vt ht hρ))
   have hinv : ∀ r ∈ Rt M (LB M Q B) t, ∀ u ∈ U, r * u * r⁻¹ ∈ U := by
     intro r hr
     have hrM : r ∈ M := hc.Rt_le_M t hr

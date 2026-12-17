@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC33f
 public import CFSG.Quasithin.Background.SzAutBorel
 public import CFSG.Quasithin.H13.L32AC33d
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -54,7 +57,7 @@ theorem mem_szS1_of_szB1 (hA37 : A37ForSQTK) (h29 : Thm14_7_29)
   have hcop : Nat.Coprime 3 (orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨_, hlH⟩)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hK)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-        (H13.A5.ConfSz.three_not_dvd_card hKsz))
+        (A6.SzCase.not_three_dvd_of_isSz hKsz))
   rw [e1]
   exact ⟨mk_mem_T_of_coprime h1222 h1332 h1334 C.S (l := ⟨_, hlH⟩) hl hcop, hK⟩
 
@@ -112,7 +115,7 @@ theorem centralizes (hSzB : SzAutBorelThree) (hA37 : A37ForSQTK)
       b⁻¹ * α b ∈ (hS.toSylow : Subgroup ↥(modO2Image H K)) := by
     intro b hb
     have hbB : (b : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ szB1 T H K := by
-      refine ⟨mem_normalizer_of_conj_mem_fin fun s hs => ?_, b.2⟩
+      refine ⟨mem_normalizer_of_forall_conj_mem fun s hs => ?_, b.2⟩
       have hsK : s ∈ modO2Image H K := hS.le hs
       have h1 := (Subgroup.mem_normalizer_iff.mp hb ⟨s, hsK⟩).mp
         (Subgroup.mem_subgroupOf.mpr hs)
@@ -138,7 +141,7 @@ theorem comm (hSzB : SzAutBorelThree) (hA37 : A37ForSQTK)
     (h29 : Thm14_7_29) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4)
     {e : ℕ} (hSz : IsSz e (cStar K)) {y : G} (hy : y ∈ l1 T L V) (hy3 : y ^ 3 = 1) {k : G}
     (hk : k ∈ K) : y * k * y⁻¹ * k⁻¹ ∈ pCoreOf 2 H :=
-  mem_O2H_of_commute ⟨y, Setting147.l1H' C.S hy⟩ ⟨k, C.hKH hk⟩ (comm_of_conj_eq
+  mem_O2H_of_commute ⟨y, Setting147.l1H' C.S hy⟩ ⟨k, C.hKH hk⟩ (mul_comm_of_conj_eq
     (C.centralizes hSzB hA37 h29 h1222 h1332 h1334 hSz hy hy3
       (mem_modO2Image'.mpr ⟨⟨k, C.hKH hk⟩, hk, rfl⟩)))
 

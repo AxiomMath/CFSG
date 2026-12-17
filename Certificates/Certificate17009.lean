@@ -11,36 +11,36 @@ namespace CertificateChecks.Batch17009
 
 open CFSG CFSG.Quasithin Subgroup Equiv
 
-private theorem sign_pa_0 : Equiv.Perm.sign pa = 1 := by
+public theorem sign_pa_0 : Equiv.Perm.sign pa = 1 := by
   decide +kernel
 
-private theorem sign_sig3_1 : Equiv.Perm.sign sig3 = 1 := by
+public theorem sign_sig3_1 : Equiv.Perm.sign sig3 = 1 := by
   decide +kernel
 
-private theorem pa_not_norm_2 : NormDb pa = false := by
+public theorem pa_not_norm_2 : NormDb pa = false := by
   decide +kernel
 
-private theorem sig3_not_norm_3 : NormDb sig3 = false := by
+public theorem sig3_not_norm_3 : NormDb sig3 = false := by
   decide +kernel
 
-private theorem pa_sig3_not_norm_4 : NormDb (pa⁻¹ * sig3) = false := by
+public theorem pa_sig3_not_norm_4 : NormDb (pa⁻¹ * sig3) = false := by
   decide +kernel
 
-private theorem stab_D_5 : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormDb τ = true →
+public theorem stab_D_5 : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormDb τ = true →
     NormDb (pa⁻¹ * τ * pa) = true → NormDb (sig3⁻¹ * τ * sig3) = true → τ = 1 := by
   decide +kernel
 
-private theorem stab_E_6 : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormEb τ = true →
+public theorem stab_E_6 : ∀ τ : Perm (Fin 6), Equiv.Perm.sign τ = 1 → NormEb τ = true →
     NormEb (pa⁻¹ * τ * (TA 2 * TA 4)) = true → NormEb (sig3⁻¹ * τ * (TA 3 * TA 2)) = true →
     False := by
   decide +kernel
 
-private theorem card_H_D_7 : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormDb τ = true ∧
+public theorem card_H_D_7 : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormDb τ = true ∧
     NormDb (pa⁻¹ * τ * pa) = true} = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
-private theorem card_H_E_8 : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormEb τ = true ∧
+public theorem card_H_E_8 : Nat.card {τ : Perm (Fin 6) // Equiv.Perm.sign τ = 1 ∧ NormEb τ = true ∧
     NormEb (pa⁻¹ * τ * (TA 2 * TA 4)) = true} = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel

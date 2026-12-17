@@ -38,11 +38,6 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2236
-public import Certificates.Certificate2237
-public import Certificates.Certificate2239
-public import Certificates.Certificate2281
-public import Certificates.Certificate3169
 public import Certificates.Certificate8150
 import CFSG.LocalAnalysis.SectionRank.QTK.CentreFact.Small
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
@@ -59,14 +54,11 @@ public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.QTK.Section
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -79,6 +71,12 @@ import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.Sporadic.SmallOddCore.J3CentFacts
+public import CFSG.Sporadic.Schreier.PairJ3CheckInputs
+public import CFSG.Sporadic.Schreier.PairJ3FaithfulCheckInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.LocalAnalysis.SectionRank.QTK.CentreFact.Defs
 
 public section
 
@@ -100,7 +98,7 @@ theorem oddBound_three_of_g2_three
   obtain ⟨b₁⟩ := CFSG.TauCetiBridge.untwistedBridge_G2 q hv (by decide) K (by rw [hq, hK]; rfl)
   obtain ⟨b₂⟩ := CFSG.TauCetiBridge.untwistedBridge_G2 q hv (by decide) (ZMod 3)
     (by rw [hq, Nat.card_zmod])
-  exact small_oddBound_of_mulEquiv (by norm_num) (e.trans (b₁.trans b₂.symm))
+  exact OddBound.of_mulEquiv (by norm_num) (e.trans (b₁.trans b₂.symm))
     (small_oddBound_of_localRank (by norm_num)
       CFSG.RankThree.PartTwo.Census.Carrier.G2Three.localRank_three_adjointQuotient)
 
@@ -108,7 +106,7 @@ theorem oddBound_three_of_u4_three {S : Type} [Group S] [Finite S]
     (h : StatedClassicalModel S .PSU 4 3 1) : OddBound 3 S := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
   have hK9 : Nat.card K = 9 := by rw [hK]; norm_num
-  exact small_oddBound_of_mulEquiv (by norm_num) e
+  exact OddBound.of_mulEquiv (by norm_num) e
     (small_oddBound_of_localRank (by norm_num)
       (CFSG.RankThree.PartTwo.Census.localRankThreeU43 K hK9))
 
@@ -122,7 +120,7 @@ theorem localRank_three_j3P_le_two :
 theorem oddBound_three_of_J3
     {S : Type} [Group S] [Finite S]
     (e : S ≃* NativeSporadic.Carrier .J3) : OddBound 3 S :=
-  small_oddBound_of_mulEquiv (by norm_num) (e.trans CFSG.Sporadic.Schreier.j3PermEquiv)
+  OddBound.of_mulEquiv (by norm_num) (e.trans CFSG.Sporadic.Schreier.j3PermEquiv)
     (small_oddBound_of_localRank (by norm_num) localRank_three_j3P_le_two)
 
 theorem oddBound_of_J3_of_ne_three {S : Type} [Group S] [Finite S]

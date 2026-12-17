@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Ex
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -46,7 +47,7 @@ theorem false_of_four_dvd {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤
         have h2 : x ^ 2 = 1 := Subtype.ext (by
           rw [Subgroup.coe_pow, hx, ← map_pow, sq, sq_eq_one_of_not_mem_torus hK hc hmem,
             map_one, Subgroup.coe_one])
-        rcases q8_inv_eq (eS x) (by rw [← map_pow, h2, map_one]) with h | h
+        rcases quaternionGroup_two_sq_eq_one (eS x) (by rw [← map_pow, h2, map_one]) with h | h
         · have : x = 1 := eS.injective (by rw [h, map_one])
           apply hmem
           rw [this]
@@ -138,7 +139,7 @@ theorem false_of_four_dvd {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤
         = (weylPGL K * pGammaL2FullSplitTorus K c * (weylPGL K)⁻¹) * weylPGL K := by group
       _ = _ := by rw [weylPGL_conj_torus]
   have hy2 : y ^ 2 = z8 := (hsqS y).resolve_left fun h => by
-    rcases q8_inv_eq (eS y) (by rw [← map_pow, h, map_one]) with h' | h'
+    rcases quaternionGroup_two_sq_eq_one (eS y) (by rw [← map_pow, h, map_one]) with h' | h'
     · exact hy1 h'
     · exact hyz h'
   have hbq : b ^ q = -b := by

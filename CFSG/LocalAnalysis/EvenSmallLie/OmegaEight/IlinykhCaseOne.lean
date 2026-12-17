@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhFrame
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.IlinykhGL
 public import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -183,12 +184,6 @@ theorem even_orbit_full :
   left_inv v := Subtype.ext (permVec_inv_permVec σ v)
   right_inv v := Subtype.ext (permVec_permVec_inv σ v)
 
-theorem card_alternatingGroup_fin_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_eq_fintype_card (α := Fin 8), Fintype.card_fin] at h
-  have : Nat.factorial 8 = 40320 := by decide
-  omega
-
 theorem normalizer_fixes_evenZ_of_alternating {N : Type*} [Group N] [MulAction N evenSub]
     (hadd : ∀ (n : N) (x y : evenSub), n • (x + y) = n • x + n • y)
     (hup : ∀ n : N, n • evenZ = evenZ → ∃ σ ∈ alternatingGroup (Fin 8),
@@ -316,7 +311,7 @@ theorem normalizer_fixes_evenZ_of_alternating {N : Type*} [Group N] [MulAction N
       fun x y => MulAction.exists_smul_eq Γ x y
     set ω : MulAction.orbit Γ evenZ := ⟨evenZ, MulAction.mem_orbit_self evenZ⟩
     have hstab : Nat.card (MulAction.stabilizer Γ ω) = 20160 := by
-      rw [← card_alternatingGroup_fin_eight]
+      rw [← card_alt8]
       symm
       have hmemΓ : ∀ σ ∈ alternatingGroup (Fin 8), evenPerm σ ∈ Γ := by
         intro σ hσ
@@ -464,3 +459,40 @@ theorem normalizer_fixes_evenZ_of_frame {N : Type*} [Group N] [MulAction N evenS
   exact absurd hdvd (by decide)
 
 end CFSG.EvenSmallLie.OmegaEight
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Fi24FiveRows
+
+public theorem alt9_data {G : Type} [Group G] {L : Subgroup G}
+    (e : ↥(alternatingGroup (Fin 9)) ≃* ↥L) :
+    IsSimpleGroup ↥L ∧ (∃ a b : ↥L, a * b ≠ b * a) ∧ Nat.card ↥L = 181440 := by
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
+  refine ⟨e.symm.isSimpleGroup, ?_, ?_⟩
+  · obtain ⟨a, c, hac⟩ := exists_noncomm_alt9
+    exact ⟨e a, e c, fun h => hac (e.injective (by rw [map_mul, map_mul]; exact h))⟩
+  · rw [← Nat.card_congr e.toEquiv, card_alt9]
+
+end CFSG.LocalAnalysis.GLTheoremA.Fi24FiveRows
+
+namespace CFSG.EvenSmallLie.OmegaEight.Child8
+
+public theorem frameVec_add_self (v : FrameVec) : v + v = 0 :=
+  funext fun i => by
+    change v i + v i = 0
+    generalize v i = x
+    revert x
+    decide
+
+end CFSG.EvenSmallLie.OmegaEight.Child8
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1
+open CFSG.EvenSmallLie.OmegaEight
+set_option linter.unusedSectionVars false
+
+public theorem evenSub_mask {m : ℕ} (hm : m < 256) (he : framePop m % 2 = 0) :
+    frameDecode m ∈ evenSub := by
+  rw [mem_evenSub_iff_frameWt, frameWt_frameDecode m hm]
+  exact he
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1

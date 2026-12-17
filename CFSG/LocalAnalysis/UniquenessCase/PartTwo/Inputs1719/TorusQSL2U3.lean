@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQSL2U3Th
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQSL2U3Torus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQSL2U3SU3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFourFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -32,46 +36,6 @@ namespace TorusQS
 
 section Generic
 
-private theorem commutator_eq_top_of_commutator_eq_self' {G : Type*} [Group G] {H : Subgroup G}
-    (h : ⁅H, H⁆ = H) : commutator ↥H = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    h]
-
-private theorem commutator_range_eq_self' {G Y : Type*} [Group G] [Group Y]
-    (hG : commutator G = ⊤) (f : G →* Y) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def, hG]
-
-private theorem injective_of_isPGroup_ker_of_odd' {G Y : Type*} [Group G] [Group Y] [Finite G]
-    (f : G →* Y) (hk : IsPGroup 2 f.ker) (hG : Odd (Nat.card G)) : Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk'⟩ := hk.exists_card_eq
-  have hdvd : Nat.card f.ker ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
-  rw [hk'] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr hG) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hk0).trans hdvd))
-  rw [hk0, pow_zero] at hk'
-  exact Subgroup.eq_bot_of_card_eq _ hk'
-
-private theorem odd_card_of_isZModSq' {X : Type} [Group X] [Finite X] {A : Subgroup X} {n : ℕ}
-    (hn : 1 ≤ n) (hA : IsZModSq A n) : Odd (Nat.card A) := by
-  rw [S19.card_eq_of_isZModSq hA]
-  have h2 : 2 ≤ 2 ^ n := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hodd : Odd (2 ^ n - 1) := by
-    obtain ⟨m, hm⟩ : Even (2 ^ n) := Nat.even_pow.mpr ⟨even_two, by omega⟩
-    exact ⟨m - 1, by omega⟩
-  exact hodd.mul hodd
-
-private theorem eq_bot_of_normal_isPGroup_of_mulEquiv' {G Y : Type*} [Group G] [Group Y]
-    (e : G ≃* Y) (hY : ∀ P : Subgroup Y, P.Normal → IsPGroup 2 P → P = ⊥) {P : Subgroup G}
-    (hP : P.Normal) (h2 : IsPGroup 2 P) : P = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp
-    (hY (P.map e.toMonoidHom) (hP.map e.toMonoidHom e.surjective) (h2.map e.toMonoidHom))
-
 theorem exists_normalClosure_bar2_equiv_of_le {X Y : Type} [Group X] [Group Y]
     {I J : Subgroup X} (hJI : J ≤ I) (φ : ↥I →* Y) (hφ : Function.Surjective φ)
     (hk : IsPGroup 2 φ.ker) (hJ : commutator ↥J = ⊤) {N : Subgroup Y} [N.Normal]
@@ -90,7 +54,7 @@ theorem exists_normalClosure_bar2_equiv_of_le {X Y : Type} [Group X] [Group Y]
   have hJK : J ≤ M.map I.subtype := fun x hx =>
     ⟨⟨x, hJI hx⟩, hJM (by rw [Subgroup.mem_subgroupOf]; exact hx), rfl⟩
   have hJ'J' : ⁅J.subgroupOf I, J.subgroupOf I⁆ = J.subgroupOf I := by
-    rw [← Subgroup.inclusion_range hJI]; exact commutator_range_eq_self' hJ _
+    rw [← Subgroup.inclusion_range hJI]; exact commutator_range_eq_self hJ _
   have hMM : ⁅M, M⁆ = M := by
     refine le_antisymm (Subgroup.commutator_le_self M) ?_
     have h : Subgroup.normalClosure ((J.subgroupOf I : Subgroup ↥I) : Set ↥I) ≤ ⁅M, M⁆ :=
@@ -181,7 +145,7 @@ theorem exists_mulEquiv_statedSU_of_isU3 {Y : Type} [Group Y] {n : ℕ} (hY : Is
       Nonempty (Y ≃* StatedSU 3 (2 ^ n) K) := by
   obtain ⟨-, K, _, _, hK, ⟨e0⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hY (by decide)
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 := by
-    have hmod : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+    have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
     have hnot : ¬ 3 ∣ 2 ^ n + 1 := by
       rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, hmod]
       norm_num
@@ -200,7 +164,7 @@ theorem two_le_pRank_u3_of_even {X : Type} [Group X] [Finite X] {n p : ℕ} (hX 
     2 ≤ CFSG.Open.pRank p (⊤ : Subgroup X) := by
   have hp3 : p ≠ 3 := by
     rintro rfl
-    have hmod : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even heven
+    have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even heven
     omega
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
   have : Fact p.Prime := ⟨hp⟩
@@ -225,7 +189,7 @@ theorem perfect_eq_bot_or_top_of_isL2_of_card {Y : Type} [Group Y] [Finite Y] {n
     (hn : 2 ≤ n) (hY : IsL2 Y n) {T Q : Subgroup Y} (hTc : IsMulCommutative T)
     (hT : Nat.card T = 2 ^ n - 1) (hQ : ⁅Q, Q⁆ = Q)
     (hTQ : T ≤ Subgroup.normalizer (Q : Set Y)) : Q = ⊥ ∨ Q = ⊤ := by
-  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := exists_sl2_of_isL2 hY
+  obtain ⟨F, _, _, _, hF, ⟨e⟩⟩ := S19.tcpr_exists_sl2 hY
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -354,13 +318,13 @@ theorem eq_prod_bot_of_map_snd_eq_bot {P₁ P₂ : Type} [Group P₁] [Group P�
 
 theorem simple_facts_of_isL2 {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n) (hY : IsL2 Y n) :
     IsSimpleGroup Y ∧ Subgroup.center Y = ⊥ ∧ ¬ IsPGroup 2 Y :=
-  ⟨isSimpleGroup_of_isL2 hn hY, center_eq_bot_of_isL2 hY, not_isPGroup_two_of_isL2 hn hY⟩
+  ⟨isSimpleGroup_of_isL2 hn hY, UC22.uc22p22g_center_bot hY, not_isPGroup_two_of_isL2 hn hY⟩
 
 theorem simple_facts_of_isU3 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : IsU3 Y n) :
     IsSimpleGroup Y ∧ Subgroup.center Y = ⊥ ∧ ¬ IsPGroup 2 Y := by
   have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_PSU3 hY
   exact ⟨this, S17.center_eq_bot_of_isU3 hY,
-    not_isPGroup_two_of_simple (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hY)⟩
+    Quasithin.H13.NQRigid.not_isPGroup_two_of_simple (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hY)⟩
 
 theorem map_perfect_normalizer {G Y : Type*} [Group G] [Group Y] (f : G →* Y)
     {T R : Subgroup G} (hRR : ⁅R, R⁆ = R) (hTR : T ≤ Subgroup.normalizer (R : Set G)) :
@@ -407,12 +371,12 @@ theorem l2u3_image_cases (hU : K_19_19_su3TorusIrred) {P₁ P₂ : Type} [Group 
   rcases htri _ hR₂ hT₂ with h2 | h2 | h2
   · exact Or.inl ((eq_prod_bot_of_map_snd_eq_bot h2).trans (by rw [h1]))
   · obtain ⟨hLs, hLZ, hLp⟩ := simple_facts_of_isL2 hn2 hL
-    exact absurd hq (not_isQuasisimple_bar2_of_fst_eq_top (center_eq_bot_of_isL2 h₁)
+    exact absurd hq (not_isQuasisimple_bar2_of_fst_eq_top (UC22.uc22p22g_center_bot h₁)
       (not_isPGroup_two_of_isL2 hn2 h₁) hLZ hLp h1 h2 hh1 hN)
   · obtain ⟨hTs, hTZ, hTp2⟩ := simple_facts_of_isU3
       (CFSG.Blueprint.LieModel.of_mulEquiv Subgroup.topEquiv.symm h₂ :
         IsU3 ↥(⊤ : Subgroup P₂) n)
-    exact absurd hq (not_isQuasisimple_bar2_of_fst_eq_top (center_eq_bot_of_isL2 h₁)
+    exact absurd hq (not_isQuasisimple_bar2_of_fst_eq_top (UC22.uc22p22g_center_bot h₁)
       (not_isPGroup_two_of_isL2 hn2 h₁) hTZ hTp2 h1 h2 hh1 hN)
 
 noncomputable def botProdEquiv {P₁ P₂ : Type} [Group P₁] [Group P₂] (S : Subgroup P₂) :
@@ -455,7 +419,7 @@ theorem torusQS_l2u3_qs_bot_prod {X P₁ P₂ : Type} [Group X] [Group P₁] [Gr
   obtain ⟨K, hKI, hKn, hKK, ⟨eK⟩, hJK⟩ := exists_normalClosure_bar2_equiv_of_le hJI φ hφ hk hJ hNp
     (by rw [hRL]; exact Subgroup.prod_mono le_rfl le_top) (map_ne_bot_of_isQuasisimple hJI φ hk hq)
   exact ⟨CFSG.Blueprint.LieModel.of_mulEquiv (eJ.trans (botProdEquiv L)).symm hL, K, hKI, hKn,
-    hKK, (isQuasisimple_of_simple'
+    hKK, (RankThreeTheoremC.zja_isQuasisimple_of_simple
       (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hU3)).of_mulEquiv eK, hJK,
     CFSG.Blueprint.LieModel.of_mulEquiv eK.symm hU3⟩
 
@@ -484,7 +448,7 @@ theorem torusQS_l2u3_qs_of_coords (hU : K_19_19_su3TorusIrred) {X P₁ P₂ : Ty
   obtain ⟨eJ⟩ := CFSG.nonempty_quotient_pCore_equiv_of_surjective_of_isPGroup_ker (p := 2)
     ψ.rangeRestrict ψ.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hkψ)
   obtain ⟨L, hL, h | h | h⟩ := l2u3_image_cases hU hn heven h₁ h₂ hT
-    (commutator_range_eq_self' hJ ψ) hTR (hq.of_mulEquiv eJ.symm)
+    (commutator_range_eq_self hJ ψ) hTR (hq.of_mulEquiv eJ.symm)
   · have : ((⊤ : Subgroup P₁).prod (⊥ : Subgroup P₂)).Normal := by
       rw [← MonoidHom.ker_snd]; exact MonoidHom.normal_ker _
     obtain ⟨hL2, K, hKI, hKn, hKK, hKq, hJK, hJO⟩ := conclusion_of_normal_image hJI φ hφ hk hJ hn2
@@ -534,7 +498,7 @@ theorem k_19_19_torusQS_l2u3_of_irred (hU : K_19_19_su3TorusIrred) : K_19_19_tor
     (fun a b h => congrArg Prod.fst h)
   have : Finite P₂ := Finite.of_injective (fun b : P₂ => ((1, b) : P₁ × P₂))
     (fun a b h => congrArg Prod.snd h)
-  have hJ : commutator ↥J = ⊤ := commutator_eq_top_of_commutator_eq_self'
+  have hJ : commutator ↥J = ⊤ := Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect
     (commutator_eq_self_of_oUpperTwo hO (by have := hq.1; exact Group.IsPerfect.commutator_eq_top))
   set φ : ↥I →* P₁ × P₂ := eI.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥I)) with hφdef
   have hk : IsPGroup 2 φ.ker := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).to_le fun x hx => by
@@ -543,12 +507,12 @@ theorem k_19_19_torusQS_l2u3_of_irred (hU : K_19_19_su3TorusIrred) : K_19_19_tor
     exact (QuotientGroup.eq_one_iff x).mp h1
   have hginj : Function.Injective (restr φ hAI) :=
     injective_of_isPGroup_ker_of_odd' _ (isPGroup_ker_restr φ hk hAI)
-      (odd_card_of_isZModSq' (by omega) hA)
+      (TorusQS.odd_card_of_isZModSq (by omega) hA)
   have hTZ : IsZModSq ↥((A.subgroupOf I).map φ) n := by
     obtain ⟨e⟩ := hA
     exact ⟨(MulEquiv.subgroupCongr (range_restr φ hAI)).symm.trans
       ((MonoidHom.ofInjective hginj).symm.trans e)⟩
-  exact torusQS_l2u3_qs_of_coords hU hn4 heven hp hp2 (P2214R.dvd_of_cong hcong) h₁ h₂ φ
+  exact torusQS_l2u3_qs_of_coords hU hn4 heven hp hp2 (dvd_of_cong hcong) h₁ h₂ φ
     (eI.surjective.comp (QuotientGroup.mk'_surjective _)) hk hTZ hJI hAJ hJ hq
     (by rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]; exact hpr)
 

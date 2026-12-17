@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.LyStd.Ly
 public import CFSG.Sporadic.Recognition.JankoWongSylow
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LyMultThreeAux
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -45,49 +50,9 @@ theorem rtg_symm {U V : Subgroup G} (h : Relation.ReflTransGen E8Adj U V) :
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih => exact Relation.ReflTransGen.head hbc.symm ih
 
-theorem rtg_map_of {α β : Type*} {r : α → α → Prop} {p : β → β → Prop} (f : α → β)
-    (hf : ∀ a b, r a b → p (f a) (f b)) {a b : α} (h : Relation.ReflTransGen r a b) :
-    Relation.ReflTransGen p (f a) (f b) := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (hf _ _ hbc)
-
-theorem comm_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_isElemAbelian hE (hFE a.2) (hFE b.2))⟩⟩,
-    fun x hx => hE.2 x (hFE hx)⟩
-
-theorem isPGroup_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) : IsPGroup 2 E :=
-  fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-
-theorem isElemAbelian_map' {G' : Type*} [Group G'] (f : G →* G') {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hE f
-
-theorem orderOf_eq_two_of_mem {E : Subgroup G} (hE : IsElemAbelian 2 E) {x : G} (hx : x ∈ E)
-    (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (hE.2 x hx) hx1
-
 theorem le_cen_of_isElemAbelian {E : Subgroup G} (hE : IsElemAbelian 2 E) {x : G} (hx : x ∈ E) :
     E ≤ centralizer ({x} : Set G) := fun _y hy =>
-  Subgroup.mem_centralizer_singleton_iff.2 (comm_of_isElemAbelian hE hy hx)
-
-theorem isElemAbelian_of_sq {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, h⟩
-  obtain ⟨x, hx⟩ := a
-  obtain ⟨y, hy⟩ := b
-  show x * y = y * x
-  have hxx : x * x = 1 := by simpa [pow_two] using h x hx
-  have hyy : y * y = 1 := by simpa [pow_two] using h y hy
-  have hxy : x * y * (x * y) = 1 := by simpa [pow_two] using h _ (E.mul_mem hx hy)
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
-  have h1 : x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-  rw [h1, mul_inv_rev, hxi, hyi]
+  Subgroup.mem_centralizer_singleton_iff.2 (QuasithinUnique.Lin2.IsElemAbelian.comm hE hy hx)
 
 @[expose] def pairSub (u v : G) (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) (huv : u * v = v * u) :
     Subgroup G where
@@ -135,7 +100,7 @@ theorem pairSub_le {u v : G} {hu : u ^ 2 = 1} {hv : v ^ 2 = 1} {huv : u * v = v 
 
 theorem isElemAbelian_pairSub {u v : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) (huv : u * v = v * u) :
     IsElemAbelian 2 (pairSub u v hu hv huv) := by
-  refine isElemAbelian_of_sq fun x hx => ?_
+  refine EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun x hx => ?_
   rcases hx with rfl | rfl | rfl | rfl
   · simp
   · exact hu
@@ -180,26 +145,13 @@ section Lift
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem eq_of_inf_ker {f : G →* G'} {P : Subgroup G} (h : P ⊓ f.ker = ⊥) {x y : G} (hx : x ∈ P)
-    (hy : y ∈ P) (hxy : f x = f y) : x = y := by
-  have hmem : x * y⁻¹ ∈ P ⊓ f.ker := Subgroup.mem_inf.mpr ⟨P.mul_mem hx (P.inv_mem hy),
-    MonoidHom.mem_ker.mpr (by rw [map_mul, map_inv, hxy, mul_inv_cancel])⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact mul_inv_eq_one.mp hmem
-
-theorem card_map_of_inf_ker {f : G →* G'} {P : Subgroup G} (h : P ⊓ f.ker = ⊥) :
-    Nat.card (P.map f) = Nat.card P :=
-  (Nat.card_congr (Equiv.ofBijective (f.subgroupMap P)
-    ⟨fun a b hab => Subtype.ext (eq_of_inf_ker h a.2 b.2 (congrArg Subtype.val hab)),
-      f.subgroupMap_surjective P⟩)).symm
-
 theorem isElemAbelian_of_map {f : G →* G'} {P : Subgroup G} (h : P ⊓ f.ker = ⊥)
     (hE : IsElemAbelian 2 (P.map f)) : IsElemAbelian 2 P := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
   · refine eq_of_inf_ker h (P.mul_mem a.2 b.2) (P.mul_mem b.2 a.2) ?_
     show f (↑a * ↑b) = f (↑b * ↑a)
     rw [map_mul, map_mul]
-    exact comm_of_isElemAbelian hE (mem_map_of_mem f a.2) (mem_map_of_mem f b.2)
+    exact QuasithinUnique.Lin2.IsElemAbelian.comm hE (mem_map_of_mem f a.2) (mem_map_of_mem f b.2)
   · refine eq_of_inf_ker h (P.pow_mem hx 2) P.one_mem ?_
     rw [map_pow, map_one]
     exact hE.2 _ (mem_map_of_mem f hx)
@@ -210,7 +162,7 @@ theorem isFour_of_map {f : G →* G'} {P : Subgroup G} (h : P ⊓ f.ker = ⊥)
 
 theorem isFour_map {f : G →* G'} {P : Subgroup G} (h : P ⊓ f.ker = ⊥) (hP : IsFour P) :
     IsFour (P.map f) :=
-  ⟨isElemAbelian_map' f hP.1, (card_map_of_inf_ker h).trans hP.2⟩
+  ⟨Quasithin.H13.NQCat.LieThompson.isElemAbelian_map f hP.1, (card_map_of_inf_ker h).trans hP.2⟩
 
 theorem map_subtype_conj_smul {H : Subgroup G} (c : H) (K : Subgroup H) :
     (MulAut.conj c • K).map H.subtype =
@@ -323,10 +275,10 @@ theorem lift_rtg {f : G →* G'} (hf : Function.Surjective f) (hker : Odd (Nat.c
     obtain ⟨W, hW, hWf, hUW⟩ := ih
     obtain ⟨E', hE', hE'8, hbE', hcE', hb4, hc4⟩ := hstep
     obtain ⟨E, hWE, hEf, hEker⟩ :=
-      exists_lift hf hker (isPGroup_of_isElemAbelian hE') hW (hWf ▸ hbE')
+      exists_lift hf hker (Quasithin.G92.isPGroup_two_of_elem hE') hW (hWf ▸ hbE')
     have hEab : IsElemAbelian 2 E := isElemAbelian_of_map hEker (hEf ▸ hE')
     have hcp : IsPGroup 2 (E ⊓ c.comap f : Subgroup G) :=
-      (isPGroup_of_isElemAbelian hEab).to_le inf_le_left
+      (Quasithin.G92.isPGroup_two_of_elem hEab).to_le inf_le_left
     have hcmap : (E ⊓ c.comap f).map f = c := by
       apply le_antisymm
       · exact (Subgroup.map_mono inf_le_right).trans (Subgroup.map_comap_le f _)
@@ -348,8 +300,8 @@ theorem exists_conj_rtg_of_quot {f : G →* G'} (hf : Function.Surjective f)
     (hconn : ∀ U V : Subgroup G', IsFour U → IsFour V → Relation.ReflTransGen E8Adj U V)
     {U V : Subgroup G} (hU : IsFour U) (hV : IsFour V) :
     ∃ k ∈ f.ker, Relation.ReflTransGen E8Adj U (V.map (MulAut.conj k).toMonoidHom) := by
-  have hUp := isPGroup_of_isElemAbelian hU.1
-  have hVp := isPGroup_of_isElemAbelian hV.1
+  have hUp := Quasithin.G92.isPGroup_two_of_elem hU.1
+  have hVp := Quasithin.G92.isPGroup_two_of_elem hV.1
   obtain ⟨W, hW, hWf, hUW⟩ := lift_rtg hf hker hUp
     (hconn _ _ (isFour_map (inf_ker_eq_bot hker hUp) hU) (isFour_map (inf_ker_eq_bot hker hVp) hV))
   obtain ⟨k, hk, hWk⟩ := exists_conj_of_map_eq hker hVp hW hWf.symm
@@ -361,9 +313,9 @@ theorem exists_e8_of_quot {f : G →* G'} (hf : Function.Surjective f)
       ∃ E : Subgroup G', IsElemAbelian 2 E ∧ 8 ≤ Nat.card E ∧ U ≤ E)
     {U : Subgroup G} (hU : IsFour U) :
     ∃ E : Subgroup G, IsElemAbelian 2 E ∧ 8 ≤ Nat.card E ∧ U ≤ E := by
-  have hUp := isPGroup_of_isElemAbelian hU.1
+  have hUp := Quasithin.G92.isPGroup_two_of_elem hU.1
   obtain ⟨E', hE', hE'8, hUE'⟩ := hE8 _ (isFour_map (inf_ker_eq_bot hker hUp) hU)
-  obtain ⟨E, hUE, hEf, hEker⟩ := exists_lift hf hker (isPGroup_of_isElemAbelian hE') hUp hUE'
+  obtain ⟨E, hUE, hEf, hEker⟩ := exists_lift hf hker (Quasithin.G92.isPGroup_two_of_elem hE') hUp hUE'
   refine ⟨E, isElemAbelian_of_map hEker (hEf ▸ hE'), ?_, hUE⟩
   rw [← card_map_of_inf_ker hEker, hEf]
   exact hE'8
@@ -379,7 +331,7 @@ theorem exists_four_mem_of_quot {f : G →* G'} (hf : Function.Surjective f)
     rw [← Nat.card_zpowers, ← MonoidHom.map_zpowers, card_map_of_inf_ker hinf, Nat.card_zpowers,
       hx]
   obtain ⟨U', hU', hxU'⟩ := hinv _ hfx
-  obtain ⟨U, hxU, hUf, hUker⟩ := exists_lift hf hker (isPGroup_of_isElemAbelian hU'.1) hxp
+  obtain ⟨U, hxU, hUf, hUker⟩ := exists_lift hf hker (Quasithin.G92.isPGroup_two_of_elem hU'.1) hxp
     (by rw [MonoidHom.map_zpowers]; exact (Subgroup.zpowers_le).2 hxU')
   exact ⟨U, isFour_of_map hUker (hUf ▸ hU'), hxU (Subgroup.mem_zpowers x)⟩
 
@@ -387,7 +339,7 @@ theorem exists_four_of_quot {f : G →* G'} (hf : Function.Surjective f)
     (hker : Odd (Nat.card f.ker)) (hex : ∃ U : Subgroup G', IsFour U) :
     ∃ U : Subgroup G, IsFour U := by
   obtain ⟨U', hU'⟩ := hex
-  obtain ⟨U, -, hUf, hUker⟩ := exists_lift hf hker (isPGroup_of_isElemAbelian hU'.1)
+  obtain ⟨U, -, hUf, hUker⟩ := exists_lift hf hker (Quasithin.G92.isPGroup_two_of_elem hU'.1)
     IsPGroup.of_bot (by simp)
   exact ⟨U, isFour_of_map hUker (hUf ▸ hU')⟩
 
@@ -398,34 +350,24 @@ section Prod
 
 theorem isElemAbelian_zpowers {G : Type*} [Group G] {a : G} (ha : orderOf a = 2) :
     IsElemAbelian 2 (zpowers a) :=
-  isElemAbelian_of_sq fun y hy => orderOf_dvd_iff_pow_eq_one.mp (by
+  EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian fun y hy => orderOf_dvd_iff_pow_eq_one.mp (by
     have := Subgroup.orderOf_dvd_natCard (zpowers a) hy
     rwa [Nat.card_zpowers, ha] at this)
 
 variable {A B : Type*} [Group A] [Group B]
 
-theorem isElemAbelian_prod {H : Subgroup A} {K : Subgroup B} (hH : IsElemAbelian 2 H)
-    (hK : IsElemAbelian 2 K) : IsElemAbelian 2 (H.prod K) :=
-  isElemAbelian_of_sq fun x hx =>
-    Prod.ext (by rw [Prod.pow_fst, Prod.fst_one]; exact hH.2 _ hx.1)
-      (by rw [Prod.pow_snd, Prod.snd_one]; exact hK.2 _ hx.2)
-
-theorem card_prod_eq (H : Subgroup A) (K : Subgroup B) :
-    Nat.card (H.prod K) = Nat.card H * Nat.card K := by
-  rw [Nat.card_congr (H.prodEquiv K).toEquiv, Nat.card_prod]
-
 theorem isFour_prod_bot {U : Subgroup A} (hU : IsFour U) : IsFour (U.prod (⊥ : Subgroup B)) :=
-  ⟨isElemAbelian_prod hU.1 (CFSG.SectionRank.isElemAbelian_bot 2), by
-    rw [card_prod_eq, hU.2, Subgroup.card_bot, mul_one]⟩
+  ⟨isElemAbelian_prod hU.1 (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2), by
+    rw [card_subgroup_prod, hU.2, Subgroup.card_bot, mul_one]⟩
 
 theorem e8Adj_prod_bot {U V : Subgroup A} (h : E8Adj U V) :
     E8Adj (U.prod (⊥ : Subgroup B)) (V.prod ⊥) := by
   obtain ⟨E, hE, hE8, hUE, hVE, hU4, hV4⟩ := h
-  exact ⟨E.prod ⊥, isElemAbelian_prod hE (CFSG.SectionRank.isElemAbelian_bot 2),
-    by rw [card_prod_eq, Subgroup.card_bot, mul_one]; exact hE8,
+  exact ⟨E.prod ⊥, isElemAbelian_prod hE (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2),
+    by rw [card_subgroup_prod, Subgroup.card_bot, mul_one]; exact hE8,
     Subgroup.prod_mono hUE le_rfl, Subgroup.prod_mono hVE le_rfl,
-    by rw [card_prod_eq, Subgroup.card_bot, mul_one]; exact hU4,
-    by rw [card_prod_eq, Subgroup.card_bot, mul_one]; exact hV4⟩
+    by rw [card_subgroup_prod, Subgroup.card_bot, mul_one]; exact hU4,
+    by rw [card_subgroup_prod, Subgroup.card_bot, mul_one]; exact hV4⟩
 
 theorem rtg_prod_bot {U V : Subgroup A} (h : Relation.ReflTransGen E8Adj U V) :
     Relation.ReflTransGen E8Adj (U.prod (⊥ : Subgroup B)) (V.prod ⊥) :=
@@ -471,22 +413,22 @@ theorem prod_props
     set Ua := U.map (MonoidHom.fst A B) with hUa_def
     set Ub := U.map (MonoidHom.snd A B) with hUb_def
     have hUab : U ≤ Ua.prod Ub := Subgroup.le_prod_iff.mpr ⟨le_rfl, le_rfl⟩
-    have hUa : IsElemAbelian 2 Ua := isElemAbelian_map' _ hU.1
-    have hUb : IsElemAbelian 2 Ub := isElemAbelian_map' _ hU.1
+    have hUa : IsElemAbelian 2 Ua := Quasithin.H13.NQCat.LieThompson.isElemAbelian_map _ hU.1
+    have hUb : IsElemAbelian 2 Ub := Quasithin.H13.NQCat.LieThompson.isElemAbelian_map _ hU.1
     have hUa4 : Nat.card Ua ∣ 4 := hU.2 ▸ Subgroup.card_map_dvd U _
     by_cases hb : Ub = ⊥
     · have hle : U ≤ Ua.prod ⊥ := hb ▸ hUab
       have hcard : Nat.card (Ua.prod (⊥ : Subgroup B)) ≤ Nat.card U := by
-        rw [card_prod_eq, Subgroup.card_bot, mul_one]
+        rw [card_subgroup_prod, Subgroup.card_bot, mul_one]
         exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_map_dvd U _)
       have heq : U = Ua.prod ⊥ := Subgroup.eq_of_le_of_card_ge hle hcard
       have hUa4' : IsFour Ua := ⟨hUa, by
         have h := hU.2
-        rw [heq, card_prod_eq, Subgroup.card_bot, mul_one] at h
+        rw [heq, card_subgroup_prod, Subgroup.card_bot, mul_one] at h
         exact h⟩
       obtain ⟨EA, hEA, hEA8, hUaEA⟩ := hA1 Ua hUa4'
-      exact ⟨Ua, hUa4', EA.prod ⊥, isElemAbelian_prod hEA (CFSG.SectionRank.isElemAbelian_bot 2),
-        by rw [card_prod_eq, Subgroup.card_bot, mul_one]; exact hEA8,
+      exact ⟨Ua, hUa4', EA.prod ⊥, isElemAbelian_prod hEA (LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2),
+        by rw [card_subgroup_prod, Subgroup.card_bot, mul_one]; exact hEA8,
         (le_of_eq heq).trans (Subgroup.prod_mono hUaEA le_rfl), Subgroup.prod_mono hUaEA le_rfl⟩
     · obtain ⟨UA, hUA, hUaUA⟩ := exists_four_ge hA3 hA4 hUa hUa4
       have hUb2 : 2 ≤ Nat.card Ub := by
@@ -494,7 +436,7 @@ theorem prod_props
         omega
       refine ⟨UA, hUA, UA.prod Ub, isElemAbelian_prod hUA.1 hUb, ?_,
         hUab.trans (Subgroup.prod_mono hUaUA le_rfl), Subgroup.prod_mono le_rfl bot_le⟩
-      rw [card_prod_eq, hUA.2]
+      rw [card_subgroup_prod, hUA.2]
       omega
   refine ⟨fun U V hU hV => ?_, fun U hU => ?_, fun x hx => ?_, ?_⟩
   · obtain ⟨UA, hUA, E, hE, hE8, hUE, hUAE⟩ := key U hU
@@ -537,7 +479,7 @@ theorem prod_props
       refine ⟨(zpowers a).prod (zpowers x.2),
         ⟨isElemAbelian_prod (isElemAbelian_zpowers hao) (isElemAbelian_zpowers hbo), ?_⟩,
         Subgroup.mem_prod.mpr ⟨hxa, Subgroup.mem_zpowers _⟩⟩
-      rw [card_prod_eq, Nat.card_zpowers, Nat.card_zpowers, hao, hbo]
+      rw [card_subgroup_prod, Nat.card_zpowers, Nat.card_zpowers, hao, hbo]
   · obtain ⟨UA, hUA⟩ := hA4
     exact ⟨UA.prod ⊥, isFour_prod_bot hUA⟩
 
@@ -555,30 +497,10 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem map_conj_map_conj (a b : G) (U : Subgroup G) :
-    (U.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      U.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one' (U : Subgroup G) : U.map (MulAut.conj (1 : G)).toMonoidHom = U := by
-  ext x
-  simp
-
-theorem map_conj_inv_map_conj (a : G) (U : Subgroup G) :
-    (U.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom = U := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one']
-
-theorem map_conj_map_conj_inv (a : G) (U : Subgroup G) :
-    (U.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = U := by
-  rw [map_conj_map_conj, mul_inv_cancel, map_conj_one']
-
 theorem e8Adj_map_of_injective {G' : Type*} [Group G'] (f : G →* G') (hf : Function.Injective f)
     {U V : Subgroup G} (h : E8Adj U V) : E8Adj (U.map f) (V.map f) := by
   obtain ⟨E, hE, hE8, hUE, hVE, hU4, hV4⟩ := h
-  exact ⟨E.map f, isElemAbelian_map' f hE, by rw [Subgroup.card_map_of_injective hf]; exact hE8,
+  exact ⟨E.map f, Quasithin.H13.NQCat.LieThompson.isElemAbelian_map f hE, by rw [Subgroup.card_map_of_injective hf]; exact hE8,
     Subgroup.map_mono hUE, Subgroup.map_mono hVE,
     by rw [Subgroup.card_map_of_injective hf]; exact hU4,
     by rw [Subgroup.card_map_of_injective hf]; exact hV4⟩
@@ -595,7 +517,7 @@ theorem rtg_conj (g : G) {U V : Subgroup G} (h : Relation.ReflTransGen E8Adj U V
 
 theorem isFour_map_of_injective {G' : Type*} [Group G'] (f : G →* G') (hf : Function.Injective f)
     {U : Subgroup G} (hU : IsFour U) : IsFour (U.map f) :=
-  ⟨isElemAbelian_map' f hU.1, by rw [Subgroup.card_map_of_injective hf]; exact hU.2⟩
+  ⟨Quasithin.H13.NQCat.LieThompson.isElemAbelian_map f hU.1, by rw [Subgroup.card_map_of_injective hf]; exact hU.2⟩
 
 theorem isFour_conj (g : G) {U : Subgroup G} (hU : IsFour U) :
     IsFour (U.map (MulAut.conj g).toMonoidHom) :=
@@ -607,7 +529,7 @@ theorem isFour_subgroupOf {U H : Subgroup G} (hU : IsFour U) (hUH : U ≤ H) :
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUH).toEquiv).trans hU.2
   refine ⟨⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext (hU.1.2 _ hx)⟩,
     hcard⟩
-  exact comm_of_isElemAbelian hU.1 a.2 b.2
+  exact QuasithinUnique.Lin2.IsElemAbelian.comm hU.1 a.2 b.2
 
 @[expose] def compStab (U : Subgroup G) : Subgroup G where
   carrier := {g | Relation.ReflTransGen E8Adj U (U.map (MulAut.conj g).toMonoidHom)}
@@ -618,13 +540,13 @@ theorem isFour_subgroupOf {U H : Subgroup G} (hU : IsFour U) (hUH : U ≤ H) :
     intro a b ha hb
     show Relation.ReflTransGen E8Adj U (U.map (MulAut.conj (a * b)).toMonoidHom)
     have h := rtg_conj a hb
-    rw [map_conj_map_conj] at h
+    rw [ct2_map_map] at h
     exact (ha : Relation.ReflTransGen E8Adj U _).trans h
   inv_mem' := by
     intro a ha
     show Relation.ReflTransGen E8Adj U (U.map (MulAut.conj a⁻¹).toMonoidHom)
     have h := rtg_conj a⁻¹ (ha : Relation.ReflTransGen E8Adj U _)
-    rw [map_conj_inv_map_conj] at h
+    rw [map_conj_inv_map_conj_eq] at h
     exact rtg_symm h
 
 theorem mem_compStab {U : Subgroup G} {g : G} :
@@ -645,7 +567,7 @@ theorem exists_four_le_of_pRank {E : Subgroup K} (hE : 2 ≤ CFSG.Open.pRank 2 E
     exact Nat.pow_dvd_pow 2 hE
   obtain ⟨W, hW, -, hWE'⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
     (H := (⊥ : Subgroup K)) (by simp) h4 bot_le
-  exact ⟨W, hWE'.trans hE'E, isElemAbelian_of_le hE' hWE', by rw [hW]; norm_num⟩
+  exact ⟨W, hWE'.trans hE'E, LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hE' hWE', by rw [hW]; norm_num⟩
 
 theorem rtg_of_doubleCover {n : ℕ} (hD : CoverSylowData n) {K : Type} [Group K] [Finite K]
     (hK : IsDoubleCoverOfAlt K n)
@@ -653,7 +575,7 @@ theorem rtg_of_doubleCover {n : ℕ} (hD : CoverSylowData n) {K : Type} [Group K
       (_ : IsMulCommutative E) (_ : 2 ≤ CFSG.Open.pRank 2 E), normalizer (E : Set K)) = ⊤)
     {U V : Subgroup K} (hU : IsFour U) (hV : IsFour V) : Relation.ReflTransGen E8Adj U V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hUS⟩ := (isPGroup_of_isElemAbelian hU.1).exists_le_sylow
+  obtain ⟨S, hUS⟩ := (Quasithin.G92.isPGroup_two_of_elem hU.1).exists_le_sylow
   have hS : ∀ W W' : Subgroup K, IsFour W → IsFour W' → W ≤ S → W' ≤ S →
       Relation.ReflTransGen E8Adj W W' := by
     intro W W' hW hW' hWS hW'S
@@ -674,7 +596,7 @@ theorem rtg_of_doubleCover {n : ℕ} (hD : CoverSylowData n) {K : Type} [Group K
     have h1 := hS U W hU hW hUS (hWE.trans hES)
     have h2 := hS U _ hU (isFour_conj g hW) hUS hWg
     exact h2.trans (rtg_symm (rtg_conj g h1))
-  obtain ⟨S', hVS'⟩ := (isPGroup_of_isElemAbelian hV.1).exists_le_sylow
+  obtain ⟨S', hVS'⟩ := (Quasithin.G92.isPGroup_two_of_elem hV.1).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K S S'
   have hV' : V.map (MulAut.conj g⁻¹).toMonoidHom ≤ S := by
     rintro _ ⟨v, hv, rfl⟩
@@ -683,7 +605,7 @@ theorem rtg_of_doubleCover {n : ℕ} (hD : CoverSylowData n) {K : Type} [Group K
     simpa [MulAut.smul_def, MulAut.conj_apply] using hv'
   have h1 := hS U _ hU (isFour_conj g⁻¹ hV) hUS hV'
   have h2 := rtg_conj g h1
-  rw [map_conj_map_conj_inv] at h2
+  rw [map_conj_map_conj_inv_self] at h2
   have hgU : Relation.ReflTransGen E8Adj U (U.map (MulAut.conj g).toMonoidHom) :=
     mem_compStab.mp (htop ▸ Subgroup.mem_top g)
   exact hgU.trans h2
@@ -709,7 +631,7 @@ theorem commGraph_preconnected {Q : Type} [Group Q] [Finite Q]
     have heq : CFSG.conjugate (componentStabilizer t) g =
         conjugateSubgroup (componentStabilizer t) g⁻¹ := by
       ext x
-      rw [GH74.GLS.Stage12.McLRec.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       simp [conjugateSubgroup, MulAut.conj_apply]
     rw [heq]
     exact h3 g⁻¹ hg'
@@ -819,9 +741,9 @@ theorem simple_props {Q : Type} [Group Q] [Finite Q]
     have hUc := le_cen_of_isElemAbelian hU.1 hsU
     set C := centralizer ({s} : Set Q)
     have hU' := isFour_subgroupOf hU hUc
-    obtain ⟨S, hS⟩ := (isPGroup_of_isElemAbelian hU'.1).exists_le_sylow
+    obtain ⟨S, hS⟩ := (Quasithin.G92.isPGroup_two_of_elem hU'.1).exists_le_sylow
     obtain ⟨E, -, hE, hE8, hUE⟩ := hD.four_in_E8 _ (hcov s hs2) S _ hS hU'.1 hU'.2
-    refine ⟨E.map C.subtype, isElemAbelian_map' _ hE,
+    refine ⟨E.map C.subtype, Quasithin.H13.NQCat.LieThompson.isElemAbelian_map _ hE,
       by rw [Subgroup.card_map_of_injective C.subtype_injective]; exact hE8, ?_⟩
     rw [← Subgroup.map_subgroupOf_eq_of_le hUc]
     exact Subgroup.map_mono hUE
@@ -858,7 +780,7 @@ theorem mcl_props
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (by rw [hcard]; norm_num)
   have hnab : ∃ a b : Q, a * b ≠ b * a :=
-    GH74.GLS.Stage2.Bender.Thm1.LyMult.exists_noncomm_of_simple (by rw [hcard]; norm_num)
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcard]; norm_num)
   obtain ⟨hzc, hone⟩ :=
     CFSG.Sporadic.Recognition.JankoWong.isCentralInvolution_and_oneClass_of_doubleCover hs hnab hz
       (hcov z hz)
@@ -1046,20 +968,6 @@ theorem sigV_map_conj (g : X) (B : Subgroup X) :
     rw [oddCoreOf_map_mulEquiv', cen_map] at h
     exact h
 
-omit [Finite X] in
-theorem map_conj_eq_of_mem_centralizer {B : Subgroup X} {c : X}
-    (hc : c ∈ centralizer (B : Set X)) : B.map (MulAut.conj c).toMonoidHom = B := by
-  have hcb : ∀ b ∈ B, c * b * c⁻¹ = b := fun b hb => by
-    rw [← Subgroup.mem_centralizer_iff.mp hc b hb, mul_inv_cancel_right]
-  ext x
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    show c * b * c⁻¹ ∈ B
-    rw [hcb b hb]
-    exact hb
-  · intro hx
-    exact ⟨x, hx, hcb x hx⟩
-
 theorem sigV_eq_W {M : Subgroup X}
     (hbal : ∀ a ∈ M, ∀ b ∈ M, orderOf a = 2 → orderOf b = 2 → a * b = b * a →
       oddCoreOf (cen a) ⊓ cen b ≤ oddCoreOf (cen b))
@@ -1068,7 +976,7 @@ theorem sigV_eq_W {M : Subgroup X}
     sigV B = ⨆ (a : X) (_ : a ∈ E) (_ : a ≠ 1), oddCoreOf (cen a) :=
   (sec6_lambda2 hE hE8 (fun a ha ha1 b hb hb1 => hbal a (hEM ha) b (hEM hb)
     (orderOf_eq_two_of_mem hE ha ha1) (orderOf_eq_two_of_mem hE hb hb1)
-    (comm_of_isElemAbelian hE ha hb))).2.2 B hBE hB4
+    (QuasithinUnique.Lin2.IsElemAbelian.comm hE ha hb))).2.2 B hBE hB4
 
 theorem odd_W {M : Subgroup X}
     (hbal : ∀ a ∈ M, ∀ b ∈ M, orderOf a = 2 → orderOf b = 2 → a * b = b * a →
@@ -1077,7 +985,7 @@ theorem odd_W {M : Subgroup X}
     Odd (Nat.card ↥(⨆ (a : X) (_ : a ∈ E) (_ : a ≠ 1), oddCoreOf (cen a))) :=
   (sec6_lambda2 hE hE8 (fun a ha ha1 b hb hb1 => hbal a (hEM ha) b (hEM hb)
     (orderOf_eq_two_of_mem hE ha ha1) (orderOf_eq_two_of_mem hE hb hb1)
-    (comm_of_isElemAbelian hE ha hb))).1
+    (QuasithinUnique.Lin2.IsElemAbelian.comm hE ha hb))).1
 
 theorem sigOdd_of_quot {M : Subgroup X}
     (hbal : ∀ a ∈ M, ∀ b ∈ M, orderOf a = 2 → orderOf b = 2 → a * b = b * a →
@@ -1099,7 +1007,7 @@ theorem sigOdd_of_quot {M : Subgroup X}
       sigV (U.map M.subtype) = sigV (V.map M.subtype) := by
     intro U V h
     obtain ⟨E, hE, hE8, hUE, hVE, hU4, hV4⟩ := h
-    have hEX := isElemAbelian_map' M.subtype hE
+    have hEX := Quasithin.H13.NQCat.LieThompson.isElemAbelian_map M.subtype hE
     have hEX8 : 8 ≤ Nat.card (E.map M.subtype) := by rw [hcardM]; exact hE8
     rw [sigV_eq_W hbal (Subgroup.map_subtype_le E) hEX hEX8 (Subgroup.map_mono hUE)
         (by rw [hcardM]; exact hU4),
@@ -1115,7 +1023,7 @@ theorem sigOdd_of_quot {M : Subgroup X}
       φ.ker.map M.subtype ≤ normalizer (sigV (V.map M.subtype) : Set X) := by
     intro V hV
     obtain ⟨E, hE, hE8, hVE⟩ := exists_e8_of_quot hφ hker hP2 hV
-    obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
+    obtain ⟨k, hk⟩ := (Quasithin.G92.isPGroup_two_of_elem hE).exists_card_eq
     have h8 : 2 ^ 3 ∣ Nat.card E := by
       rw [hk]
       apply Nat.pow_dvd_pow
@@ -1124,8 +1032,8 @@ theorem sigOdd_of_quot {M : Subgroup X}
       interval_cases k <;> rw [hk] at hE8 <;> norm_num at hE8
     obtain ⟨E₀, hE₀8, hVE₀, hE₀E⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
       (H := V) (L := E) (by rw [hV.2]; norm_num) h8 hVE
-    have hE₀ : Open.IsElemAbelian 2 E₀ := isElemAbelian_of_le hE hE₀E
-    have hE₀X : Open.IsElemAbelian 2 (E₀.map M.subtype) := isElemAbelian_map' _ hE₀
+    have hE₀ : Open.IsElemAbelian 2 E₀ := LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hE hE₀E
+    have hE₀X : Open.IsElemAbelian 2 (E₀.map M.subtype) := Quasithin.H13.NQCat.LieThompson.isElemAbelian_map _ hE₀
     have hE₀Xc : Nat.card (E₀.map M.subtype) = 8 := by rw [hcardM, hE₀8]; norm_num
     have hNXodd : Odd (Nat.card (φ.ker.map M.subtype)) := by rw [hcardM]; exact hker
     have hE₀N : E₀.map M.subtype ≤ normalizer ((φ.ker.map M.subtype : Subgroup X) : Set X) := by
@@ -1151,7 +1059,7 @@ theorem sigOdd_of_quot {M : Subgroup X}
     have hcB : Bh.map (MulAut.conj c).toMonoidHom = Bh :=
       map_conj_eq_of_mem_centralizer (Subgroup.mem_inf.mp hc).2
     rw [← hWB]
-    apply mem_normalizer_of_map_conj_eq
+    apply Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
     rw [sigV_map_conj, hcB]
   have hconst : ∀ U V : Subgroup ↥M, IsFour U → IsFour V →
       sigV (U.map M.subtype) = sigV (V.map M.subtype) := by
@@ -1188,11 +1096,11 @@ theorem sigOdd_of_quot {M : Subgroup X}
     · refine iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_
       have hbM : b ∈ M := Subgroup.map_subtype_le F₀ hb
       exact le_iSup_of_le b (le_iSup_of_le hbM
-        (le_iSup_of_le (orderOf_eq_two_of_mem (isElemAbelian_map' _ hF₀.1) hb hb1) le_rfl))
+        (le_iSup_of_le (orderOf_eq_two_of_mem (Quasithin.H13.NQCat.LieThompson.isElemAbelian_map _ hF₀.1) hb hb1) le_rfl))
   refine ⟨?_, fun B' hBM hB' hB4 => (hB B' hBM hB' hB4).trans hsig.symm⟩
   rw [hsig]
   obtain ⟨E, hE, hE8, hF₀E⟩ := exists_e8_of_quot hφ hker hP2 hF₀
-  have hEX := isElemAbelian_map' M.subtype hE
+  have hEX := Quasithin.H13.NQCat.LieThompson.isElemAbelian_map M.subtype hE
   have hEX8 : 8 ≤ Nat.card (E.map M.subtype) := by rw [hcardM]; exact hE8
   rw [sigV_eq_W hbal (Subgroup.map_subtype_le E) hEX hEX8 (Subgroup.map_mono hF₀E)
     (by rw [hcardM]; exact hF₀.2)]

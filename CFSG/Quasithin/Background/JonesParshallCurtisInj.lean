@@ -145,11 +145,11 @@ theorem y_sub_mem_augQ
       rw [e]
       exact sub_mem (gen_mem_augQ ρ (Qm_conj_yE q h) _) (gen_mem_augQ ρ h _)
     · set q₀ := yE s * q
-      have hq0 : q = yE s * q₀ := by rw [← mul_assoc, yE_mul_self, one_mul]
+      have hq0 : q = yE s * q₀ := by rw [← mul_assoc, CertificateChecks.Batch17000.yE_mul_self_1, one_mul]
       have e : ρ (yE s) (ρ q w - w) - (ρ q w - w) =
           (ρ q₀ w - w) - (ρ (yE s * q₀ * (yE s)⁻¹) (ρ (yE s) w) - ρ (yE s) w) +
             ((w - ρ (yE s) w) + (w - ρ (yE s) w)) := by
-        rw [act_act, inv_mul_cancel_right, map_sub, act_act, hq0, ← mul_assoc, yE_mul_self,
+        rw [act_act, inv_mul_cancel_right, map_sub, act_act, hq0, ← mul_assoc, CertificateChecks.Batch17000.yE_mul_self_1,
           one_mul]
         abel
       rw [e, add_self_zmod2, add_zero]
@@ -284,7 +284,7 @@ theorem hW_mem_fixU
 theorem sE_sub_mem_augL
     (s : Fin 4) {m : V} (hm : m ∈ fixU ρ) :
     ρ (sE s) m - (m + Th ρ s m) ∈ augL ρ := by
-  have hxy : xE s * yE s = sE s * xE s := (order_three_checks s).2.2
+  have hxy : xE s * yE s = sE s * xE s := (CertificateChecks.Batch17022.order_three_checks_3 s).2.2
   have e : ρ (xE s * yE s) m = ρ (sE s) m := by rw [hxy, ← act_act, hm _ (xE_mem s)]
   have e2 : ρ (sE s) m - (m + Th ρ s m) = -(ρ (yE s) m - m) - (m + m) := by
     rw [Th_apply, e]
@@ -309,7 +309,7 @@ theorem coinv_formula
     have h2 := sE_sub_mem_augL ρ (headS j) hm
     have e : ρ (wE j) v - hW ρ (canW j) v =
         ρ (sE (headS j)) (n - m) + (ρ (sE (headS j)) m - (m + Th ρ (headS j) m)) := by
-      rw [wE_eq_cons hj, canW_cons j hj, hW_cons, map_sub, ← act_act]
+      rw [wE_eq_cons hj, CertificateChecks.Batch17026.canW_cons_3 j hj, hW_cons, map_sub, ← act_act]
       abel
     rw [e]
     exact add_mem h1 h2

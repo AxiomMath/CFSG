@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPC3
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONanS6.WPS2a
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.CaseOneL227Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,7 +32,7 @@ theorem pCoreInfCentralizer_normal' (c : Ctx82E3 D)
   have hWNW : W ≤ Subgroup.normalizer (W : Set G) := Subgroup.le_normalizer
   have hnorm : W ≤ Subgroup.normalizer
       ((CFSG.Open.pCoreOf 2 c.L ⊓ W : Subgroup G) : Set G) :=
-    CFSG.RankThree.PartOne.le_normalizer_inf_of_le_normalizer hWNQ hWNW
+    le_normalizer_inf_of_le hWNQ hWNW
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr hnorm
 
 theorem thetaComponent_le_C_of_ne_Lz_core'

@@ -40,7 +40,7 @@ theorem sec86MinOrder_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
   have hL2 : ((LB M Q (conjSubgroup r B)).subgroupOf (Rt M (LB M Q B) t)).map φ = LspGL m K u' := by
     rw [hc.LB_conj hrM]
     exact hL'
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   obtain ⟨hd', a, ha⟩ := sec8_invariant_section (R := Rt M (LB M Q B) t) (N := hc.CN t)
     (P := hc.CN t) (I := Z0) (L₁ := LB M Q B) (L₂ := LB M Q (conjSubgroup r B))
     (A₁ := LB M Q B ⊓ hc.CN t) (A₂ := LB M Q (conjSubgroup r B) ⊓ hc.CN t) (U := A) φ hφ

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Gl7
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L410Param
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_9
 
 public section
 
@@ -10,40 +13,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec4L410_relIndex_ne_zero_of_finite {G : Type} [Group G] [Finite G]
-    (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
-private theorem sec4L410_zpowers_eq_one_or_of_orderOf_two {H : Type} [Group H] {t : H}
-    (ht : orderOf t = 2) {p : H} (hp : p ∈ Subgroup.zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← ht]
-    exact pow_orderOf_eq_one t
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem sec4L410_mem_sup_zpowers_cases {G : Type} [Group G] {t u x : G}
-    (ht : orderOf t = 2) (hu : orderOf u = 2) (hut : u * t = t * u)
-    (hx : x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers t) :
-    x = 1 ∨ x = u ∨ x = t ∨ x = t * u := by
-  have hcomm : ∀ a ∈ Subgroup.zpowers u, ∀ b ∈ Subgroup.zpowers t, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact ((Commute.zpow_left (show Commute u t from hut) i).zpow_right j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (CFSG.OddStandard.SmallF3.HarrisU33.mem_sup_iff_of_commute hcomm).mp hx
-  rcases sec4L410_zpowers_eq_one_or_of_orderOf_two hu ha with rfl | rfl <;>
-    rcases sec4L410_zpowers_eq_one_or_of_orderOf_two ht hb with rfl | rfl
-  · exact Or.inl (by simp)
-  · exact Or.inr (Or.inr (Or.inl (by simp)))
-  · exact Or.inr (Or.inl (by simp))
-  · exact Or.inr (Or.inr (Or.inr hut))
 
 theorem sec4_relIndex_le_two [Finite G] {A : Subgroup G} {t u : G} (ht : orderOf t = 2)
     (hu : orderOf u = 2) (htu : t ≠ u) (htA : t ∈ A) (huA : u ∈ A)
@@ -100,7 +69,7 @@ theorem sec4_relIndex_le_two [Finite G] {A : Subgroup G} {t u : G} (ht : orderOf
         calc t = m⁻¹ * (m * t * m⁻¹) * m := by group
           _ = m⁻¹ * u * m := by rw [h1]
           _ = u := by rw [mul_assoc, ← hmc, inv_mul_cancel_left]
-      rcases sec4L410_mem_sup_zpowers_cases ht hu hut hsD with h1 | h2 | h3 | h4
+      rcases mem_sup_zpowers_cases ht hu hut hsD with h1 | h2 | h3 | h4
       · exact absurd h1 hs1
       · exact absurd h2 hsu
       · rw [h3]
@@ -127,9 +96,9 @@ theorem sec4_counting_contradiction [Finite G] {M X Y U : Subgroup G} (hUX : U �
   have h2 : U.relIndex Y * Y.relIndex M = U.relIndex M :=
     Subgroup.relIndex_mul_relIndex (H := U) (K := Y) (L := M) hUY hYM
   have hk : 0 < U.relIndex X :=
-    Nat.pos_of_ne_zero (sec4L410_relIndex_ne_zero_of_finite U X)
+    Nat.pos_of_ne_zero (Quasithin.Stroth.s1_relIndex_ne_zero U X)
   have hj : 0 < U.relIndex Y :=
-    Nat.pos_of_ne_zero (sec4L410_relIndex_ne_zero_of_finite U Y)
+    Nat.pos_of_ne_zero (Quasithin.Stroth.s1_relIndex_ne_zero U Y)
   rcases hX with hX | hX <;> rcases hY with hY | hY <;>
     · rw [hX] at h1
       rw [hY] at h2

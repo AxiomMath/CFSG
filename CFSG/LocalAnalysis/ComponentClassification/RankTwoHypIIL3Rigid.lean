@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.RankThree.PartTwo.Sec21.Item228Census4ProofCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -81,10 +82,6 @@ theorem center_projectiveSL_three_eq_bot (k : Type*) [Field k] :
     rw [Group.IsPerfect.commutator_eq_top] at h1
     exact top_ne_bot h1
 
-theorem isSimpleGroup_SL2 [Finite K] [CharP K 2] (h4 : 4 ≤ Nat.card K) :
-    IsSimpleGroup (SpecialLinearGroup (Fin 2) K) :=
-  CFSG.RankThree.PartTwo.Sec21.Item228Census4Proof.isSimpleGroup_SL_two_of_charTwo h4
-
 theorem rigidInvolution_fieldAut [Finite K] [CharP K 2] (σ : K ≃+* K)
     (hX : fieldAut 3 K σ ∉
       (MulAut.conj : projectiveSL 3 K →* MulAut (projectiveSL 3 K)).range)
@@ -135,7 +132,7 @@ theorem rigidInvolution_dualAut [Finite K] {f : ℕ} (hf : 2 ≤ f) (hK : Nat.ca
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have := isSimpleGroup_SL2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   have hsimple : IsSimpleGroup (O.map (conjAut 3 K)) :=
     ((MulEquiv.subgroupCongr hNO).symm.trans
       ((MonoidHom.ofInjective hinj).symm.trans eSL)).isSimpleGroup

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CyclicSylow
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,13 +30,6 @@ theorem inf_ker_eq_bot_of_injective {π : E →* J} {N : Subgroup E}
   rintro g ⟨hgN, hgk⟩
   have : (⟨g, hgN⟩ : N) = 1 := h (by simpa using hgk)
   exact Subgroup.mem_bot.2 (congrArg Subtype.val this)
-
-theorem card_map_eq_of_injective {π : E →* J} {N : Subgroup E}
-    (h : Function.Injective (π.comp N.subtype)) : Nat.card (N.map π) = Nat.card N := by
-  have hmap : N.map π = (π.comp N.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [hmap]
-  exact Nat.card_congr (MonoidHom.ofInjective h).toEquiv.symm
 
 theorem sylow_kernel_eq_bot_of_faithful [Finite E] [Group.IsPerfect E] {r : ℕ}
     [hr : Fact r.Prime] (π : E →* J) (hπ : Function.Surjective π)
@@ -76,7 +72,7 @@ theorem sylow_kernel_eq_bot_of_faithful [Finite E] [Group.IsPerfect E] {r : ℕ}
     obtain ⟨q₁, hq₁, hk₁⟩ := hdecomp g₁ hg₁
     obtain ⟨q₂, hq₂, hk₂⟩ := hdecomp g₂ hg₂
     rw [show g₁ = q₁ * (q₁⁻¹ * g₁) by group, show g₂ = q₂ * (q₂⁻¹ * g₂) by group,
-      commutatorElement_mul_central_left (hC hk₁), commutatorElement_mul_central_right (hC hk₂),
+      commutatorElement_mul_center_left (hC hk₁), commutator_mul_central_right (hC hk₂),
       commutatorElement_def]
     exact Q.mul_mem (Q.mul_mem (Q.mul_mem hq₁ hq₂) (Q.inv_mem hq₁)) (Q.inv_mem hq₂)
   have hP'Q : (commutator (P : Subgroup E)).map (P : Subgroup E).subtype ≤ Q := by
@@ -216,7 +212,7 @@ theorem isPerfect_prime_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ε : ℤ
       (ε = -1 ∧ Nat.card K = p ^ 2 ∧ H = StatedSU 3 p K)) :
     Group.IsPerfect H := by
   rcases hH with ⟨-, -, rfl⟩ | ⟨-, hK, rfl⟩
-  · have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3)
+  · have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3)
       le_rfl
     exact Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
       (specialLinearGroupEquivStatedSL 3 K).surjective
@@ -280,8 +276,8 @@ theorem prime_classical_three_central_odd_extension_splitting {p : ℕ} (hp : p.
     · rintro _ ⟨x, y, rfl⟩
       rw [map_commutatorElement, map_commutatorElement,
         show s x = s₀ x * ((s₀ x)⁻¹ * s x) by group, show s y = s₀ y * ((s₀ y)⁻¹ * s y) by group,
-        commutatorElement_mul_central_left (hC (hdiff x)),
-        commutatorElement_mul_central_right (hC (hdiff y))]
+        commutatorElement_mul_center_left (hC (hdiff x)),
+        commutator_mul_central_right (hC (hdiff y))]
   refine ⟨⟨s₀, hs₀, huniq⟩, fun s hs => ⟨?_, ?_, ?_⟩⟩
   · rw [eq_bot_iff]
     rintro c ⟨hck, ⟨h, rfl⟩⟩

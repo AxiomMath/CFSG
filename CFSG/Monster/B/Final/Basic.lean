@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Cbar.Simple
 public import CFSG.Monster.B.Pinned.GeneratorDeterminants
+public import Certificates.Kernel.BabyMonster.Seeds
 
 public section
 
@@ -54,12 +55,12 @@ theorem genA₂_mem :
   Submonoid.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 @[expose] noncomputable def bA₁ : NativeSporadic.B :=
-  ⟨⟨genA₁, genA₁_mem⟩, ⟨genA₁, genA₁_mem⟩, Subtype.ext genA₁_mul_self, Subtype.ext genA₁_mul_self⟩
+  ⟨⟨genA₁, genA₁_mem⟩, ⟨genA₁, genA₁_mem⟩, Subtype.ext CertificateChecks.KernelBM.genA₁_mul_self, Subtype.ext CertificateChecks.KernelBM.genA₁_mul_self⟩
 
 @[expose] noncomputable def bA₂ : NativeSporadic.B :=
   ⟨⟨genA₂, genA₂_mem⟩, ⟨genA₂ * genA₂, Submonoid.mul_mem _ genA₂_mem genA₂_mem⟩,
-    Subtype.ext (by rw [Submonoid.coe_mul, ← Matrix.mul_assoc]; exact genA₂_cube),
-    Subtype.ext (by rw [Submonoid.coe_mul]; exact genA₂_cube)⟩
+    Subtype.ext (by rw [Submonoid.coe_mul, ← Matrix.mul_assoc]; exact CertificateChecks.KernelBM.genA₂_cube),
+    Subtype.ext (by rw [Submonoid.coe_mul]; exact CertificateChecks.KernelBM.genA₂_cube)⟩
 
 @[expose] noncomputable def bMat : NativeSporadic.B →* Matrix (Fin 4370) (Fin 4370) (ZMod 2) :=
   (NativeSporadic.seedMonoid 2 4370 1 NativeSporadic.BSeed1 NativeSporadic.BSeed2).subtype.comp
@@ -74,7 +75,7 @@ theorem bMat_bA₂ : bMat bA₂ = genA₂ := rfl
 theorem bMat_bA₂_inv : bMat bA₂⁻¹ = genA₂ * genA₂ := by
   have h : bMat bA₂ * bMat bA₂⁻¹ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
   rw [bMat_bA₂] at h
-  calc bMat bA₂⁻¹ = (genA₂ * genA₂ * genA₂) * bMat bA₂⁻¹ := by rw [genA₂_cube, Matrix.one_mul]
+  calc bMat bA₂⁻¹ = (genA₂ * genA₂ * genA₂) * bMat bA₂⁻¹ := by rw [CertificateChecks.KernelBM.genA₂_cube, Matrix.one_mul]
     _ = genA₂ * genA₂ * (genA₂ * bMat bA₂⁻¹) := by simp only [Matrix.mul_assoc]
     _ = genA₂ * genA₂ := by rw [h, Matrix.mul_one]
 

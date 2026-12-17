@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.LinCore
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.LinAux
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.LinLift
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -137,7 +140,7 @@ theorem eq_one_of_two_blocks_trivial {I : Set ℕ}
     (hall : ∀ a b (h : IsConsecutiveCut n I a b), b - a = 2 →
       blockHomGL h ⟨g, hVQ hg⟩ = 1) : g = 1 := by
   set Q := flagStabilizer n K I with hQ
-  have hV' : ⁅V.subgroupOf Q, V.subgroupOf Q⁆ = V.subgroupOf Q := commutator_subgroupOf_eq hVQ hV
+  have hV' : ⁅V.subgroupOf Q, V.subgroupOf Q⁆ = V.subgroupOf Q := commutator_subgroupOf_eq_of_commutator_eq hVQ hV
   have hperf : ∀ {κ : Type} [Fintype κ] [DecidableEq κ] (ρ : ↥Q →* GL κ K),
       ⁅(V.subgroupOf Q).map ρ, (V.subgroupOf Q).map ρ⁆ = (V.subgroupOf Q).map ρ := by
     intro κ _ _ ρ
@@ -192,9 +195,9 @@ theorem false_of_tz {I : Set ℕ} (hne : I.Nonempty) (hI : ∀ i ∈ I, 1 ≤ i 
   have hp : p.Prime := by rcases hp57 with rfl | rfl <;> norm_num
   have hp2 : p ≠ 2 := by rcases hp57 with rfl | rfl <;> norm_num
   have hpodd : Odd p := hp.odd_of_ne_two hp2
-  have hp0 : (p : K) ≠ 0 := natCast_ne_zero_of_odd_charTwo hpodd
+  have hp0 : (p : K) ≠ 0 := cast_ne_zero_of_odd hpodd
   have hK4 : 4 ≤ Nat.card K := by
-    rcases card_eq_two_or_four_le (K := K) with h2 | h4
+    rcases spFlag_card_eq_two_or_four_le (K := K) with h2 | h4
     · rw [h2] at hpq
       have : p ≤ 1 := Nat.le_of_dvd one_pos (by simpa using hpq)
       rcases hp57 with rfl | rfl <;> omega
@@ -208,7 +211,7 @@ theorem false_of_tz {I : Set ℕ} (hne : I.Nonempty) (hI : ∀ i ∈ I, 1 ≤ i 
     rw [Set.mem_singleton_iff] at hh
     rw [hh])
   set x' : ↥Q := ⟨x, hxQ⟩ with hx'
-  have hV' : ⁅V.subgroupOf Q, V.subgroupOf Q⁆ = V.subgroupOf Q := commutator_subgroupOf_eq hVQ hV
+  have hV' : ⁅V.subgroupOf Q, V.subgroupOf Q⁆ = V.subgroupOf Q := commutator_subgroupOf_eq_of_commutator_eq hVQ hV
   have hγ0 : γ ≠ 0 := by
     intro h0
     have h1 := congrArg Matrix.det hxγ
@@ -402,6 +405,7 @@ theorem card_center_SL_le {n : ℕ} (hn : 0 < n) :
         rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     _ ≤ n := card_filter_pow_eq_le hn 1
 
+omit [Finite K] in
 theorem dvd_of_dvd_card_center_SL {n p : ℕ} (hp : p.Prime) (hn : 0 < n)
     (h : p ∣ Nat.card (Subgroup.center (SpecialLinearGroup (Fin n) K))) :
     p ∣ n ∧ p ∣ Nat.card K - 1 := by
@@ -626,7 +630,7 @@ theorem false_of_tz_cell {p : ℕ} (hp57 : p = 5 ∨ p = 7)
   have hpV : ¬ p ∣ Nat.card V := fun hpV => hpW (hpV.trans (hWmap ▸ Subgroup.card_map_dvd W σ'))
   have hEZ := le_inf_centralizer_of_not_dvd hp (hVJ.trans hJL) hpV hE hEV
   have hZc : IsCyclic ↥(L ⊓ Subgroup.centralizer (L : Set Y)) := by
-    rw [inf_centralizer_eq_map_center]
+    rw [r871shp_inf_centralizer_eq_center_map]
     have := isCyclic_center_of_cover hσs hker hLperf
     exact isCyclic_of_surjective (L.subtype.subgroupMap (Subgroup.center ↥L))
       (MonoidHom.subgroupMap_surjective _ _)

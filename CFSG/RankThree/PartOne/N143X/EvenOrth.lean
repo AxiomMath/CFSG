@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.N143X.EvenSmall
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyEvenOrthogonal
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,18 +15,11 @@ section Helpers
 
 variable {ι : Type} [Fintype ι] {K : Type} [Field K]
 
-theorem pairing_transpose (A J : Matrix ι ι K) (v w : ι → K) :
-    (A *ᵥ v) ⬝ᵥ (J *ᵥ (A *ᵥ w)) = v ⬝ᵥ ((Aᵀ * J * A) *ᵥ w) := by
-  calc (A *ᵥ v) ⬝ᵥ (J *ᵥ (A *ᵥ w)) = v ⬝ᵥ (Aᵀ *ᵥ (J *ᵥ (A *ᵥ w))) := by
-        rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_comm]
-    _ = v ⬝ᵥ ((Aᵀ * J * A) *ᵥ w) := by
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, mul_assoc]
-
 theorem transpose_mul_eq_of_pairing [DecidableEq ι] {J A : Matrix ι ι K}
     (h : ∀ v w : ι → K, (A *ᵥ v) ⬝ᵥ (J *ᵥ (A *ᵥ w)) = v ⬝ᵥ (J *ᵥ w)) : Aᵀ * J * A = J := by
   ext i j
   have := h (Pi.single i 1) (Pi.single j 1)
-  rw [pairing_transpose] at this
+  rw [dotProduct_conj] at this
   simpa using this
 
 variable [DecidableEq ι]
@@ -115,11 +110,6 @@ theorem quadPlus_polar (n : ℕ) (v w : Fin n ⊕ Fin n → K) :
   rw [h]
   ring
 
-theorem quadPlus_smul (n : ℕ) (c : K) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n K (c • v) = c ^ 2 * StatedQuadPlus n K v := by
-  simp only [StatedQuadPlus, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
-
 theorem quadPlus_one (n : ℕ) (hn : 1 ≤ n) :
     StatedQuadPlus n K (Pi.single (Sum.inl ⟨0, hn⟩) 1 + Pi.single (Sum.inr ⟨0, hn⟩) 1) = 1 := by
   simp [StatedQuadPlus, Pi.single_apply]
@@ -153,10 +143,6 @@ theorem quadMinus_polar [CharP K 2] (n : ℕ) (b c : K)
   rw [hs]
   linear_combination (v (Sum.inr (Sum.inr 0)) * w (Sum.inr (Sum.inr 0)) +
     c * v (Sum.inr (Sum.inr 1)) * w (Sum.inr (Sum.inr 1))) * h2
-
-theorem quadMinus_smul (n : ℕ) (b c d : K) (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
-    StatedQuadMinus n K b c (d • v) = d ^ 2 * StatedQuadMinus n K b c v :=
-  CFSG.QuasithinUnique.Setup.Family.quadMinus_smul n b c d v
 
 theorem quadMinus_one (n : ℕ) (b c : K) (hn : 2 ≤ n) :
     StatedQuadMinus n K b c (Pi.single (Sum.inl ⟨0, by omega⟩) 1 +
@@ -196,7 +182,7 @@ theorem factorization_three_pomegaPlus_le {T : Type} [Group T] {n f : ℕ} (hn :
     (fun g hg => transpose_mul_eq_of_isoQ (quadPlus_polar n) (statedOmega_le_isoQ _ hg)) hE
     (by simp; omega)
   · intro c hc
-    exact sq_eq_one_of_scalar_mem_isoQ (quadPlus_smul n) (quadPlus_one n (by omega))
+    exact sq_eq_one_of_scalar_mem_isoQ (GF2n.Smith81.Smith23E1.statedQuadPlus_hom n) (quadPlus_one n (by omega))
       (statedOmega_le_isoQ _ hc)
   · intro h
     have := Nat.le_of_dvd (by norm_num) h
@@ -208,7 +194,7 @@ theorem factorization_three_pomegaMinus_le {T : Type} [Group T] {n f : ℕ} (hn 
     (Nat.card E.normalizerMonoidHom.range).factorization 3 ≤ 1 := by
   obtain ⟨hadm, K, _, _, hK, b, c, hbc, ⟨e⟩⟩ := hmod
   have hn4 : 4 ≤ n := hadm.2.2
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow hK hp (by omega)
   have hp2 : p % 2 = 1 := hp.eq_two_or_odd.resolve_left (by omega)
   have hb : b ≠ 0 := by
@@ -224,7 +210,7 @@ theorem factorization_three_pomegaMinus_le {T : Type} [Group T] {n f : ℕ} (hn 
     (fun g hg => transpose_mul_eq_of_isoQ (quadMinus_polar n b c) (statedOmega_le_isoQ _ hg)) hE
     (by simp; omega)
   · intro d hd
-    exact sq_eq_one_of_scalar_mem_isoQ (quadMinus_smul n b c) (quadMinus_one n b c (by omega))
+    exact sq_eq_one_of_scalar_mem_isoQ (LocalAnalysis.RankFourTheoremC.quadMinus_smul n b c) (quadMinus_one n b c (by omega))
       (statedOmega_le_isoQ _ hd)
   · intro h
     have := Nat.le_of_dvd (by norm_num) h

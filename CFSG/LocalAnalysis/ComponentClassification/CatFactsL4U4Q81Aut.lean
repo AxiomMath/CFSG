@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagUf
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CLift
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitAction
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -250,7 +251,7 @@ theorem pow_eight_mem_range_conj_of_lieModel {P : Type} [Group P]
     rw [← hy, ← map_pow]
     exact ⟨_, rfl⟩
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hU
+      T1.F3FG.lieModel_classical (by decide) hU
     have h : UnitaryFieldData 3 1 K := ⟨Nat.prime_three, le_rfl, by rw [hK]; norm_num⟩
     exact pow_mem_range_conj_of_mulEquiv e 8 (pow_eight_mem_range_conj_U h) α
 

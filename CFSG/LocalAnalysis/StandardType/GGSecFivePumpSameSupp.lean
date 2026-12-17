@@ -60,7 +60,7 @@ theorem ggDk_pumpup_sameSupp
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hpre.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-      (mem_normalizer_inf_centralizer (GGInnerDiagOn.le_normalizer hcfg.1.2.2.1.1 hg) (hBsD hg))
+      (l94_normalizes_inf (GGInnerDiagOn.le_normalizer hcfg.1.2.2.1.1 hg) (hBsD hg))
   have hb' : ((((e tδ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) *
       ((e t₁ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) *
       ((e tδ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs)⁻¹)

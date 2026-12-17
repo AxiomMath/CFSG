@@ -7,6 +7,9 @@ public import CFSG.RankThree.SubgroupLists.LinearTwoCongruences
 public import CFSG.RankThree.SubgroupLists.AlternatingFiveNormalizer
 public import CFSG.RankThree.SubgroupLists.DicksonGL2
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,17 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial
   (unique_field_nine_projective_linear_alternating_six_isomorphism)
 
 variable {p : ℕ} [Fact p.Prime]
-
-theorem eq_three_of_pow_lt_four {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f)
-    (h : r ^ f < 4) : r = 3 ∧ f = 1 := by
-  have hr3 : 3 ≤ r := by have := hr.two_le; omega
-  have hrf : r ≤ r ^ f := Nat.le_self_pow (by omega) r
-  have hr' : r = 3 := by omega
-  subst hr'
-  refine ⟨rfl, ?_⟩
-  by_contra hf1
-  have : 3 ^ 2 ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
 
 theorem quasisimple_cases (hp2 : p ≠ 2) {G H : Subgroup (GL (Fin 3) (ZMod p))} (hHG : H ≤ G)
     (hnorm : ∀ g ∈ G, ∀ x ∈ H, g * x * g⁻¹ ∈ H) (hq : CFSG.IsQuasisimple H)
@@ -52,7 +44,7 @@ theorem quasisimple_cases (hp2 : p ≠ 2) {G H : Subgroup (GL (Fin 3) (ZMod p))}
   have hZ3 : ∀ z ∈ Subgroup.center H, z ^ 3 = 1 := fun z hz =>
     pow_three_eq_one_of_mem_center hZ hz
   have : Group.IsPerfect H := hq.1
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hne : ∀ {n : ℕ}, n.Prime → n ≠ p → (n : ZMod p) ≠ 0 := by
     intro n hn hnp h
     have := (ZMod.natCast_eq_zero_iff n p).mp h
@@ -93,7 +85,7 @@ theorem quasisimple_cases (hp2 : p ≠ 2) {G H : Subgroup (GL (Fin 3) (ZMod p))}
               Matrix.scalar (Fin 3) c := by
             rw [Units.val_mul, hc, ← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel,
               Units.val_one, Matrix.one_mul]
-          exact (commute_of_coe_eq_scalar hz y).symm
+          exact (central_of_scalar hz y).symm
         · intro z hz hzc
           have hzZ : (⟨z, hz⟩ : H) ∈ Subgroup.center H := by
             rw [Subgroup.mem_center_iff]

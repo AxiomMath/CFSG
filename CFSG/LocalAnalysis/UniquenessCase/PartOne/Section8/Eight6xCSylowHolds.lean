@@ -23,19 +23,13 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.SupDecomposition
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.UpperCentralTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.InnerActionOut
 public import Certificates.Certificate2195
-public import Certificates.Certificate2202
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
-public import Certificates.Certificate2235
-public import Certificates.Certificate3029
-public import Certificates.Certificate3139
 public import Certificates.Certificate3157
 public import Certificates.Certificate5133
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
-public import Certificates.Certificate10019
 public import Certificates.Certificate14953
 public import Certificates.Certificate19953
 import CFSG.Adapters.LieModelSimple
@@ -86,13 +80,7 @@ import CFSG.Blueprint.Catalog
 import CFSG.GH74.KGroups.L33
 import Certificates.Data.CFSGNative.SectionRank.Local
 import Certificates.Certificate3084
-import Certificates.Certificate3168
-import Certificates.Certificate3172
-import Certificates.Certificate3017
-import Certificates.Certificate3086
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
-public import Certificates.Certificate5171
 public import Certificates.Certificate8033
 public import Certificates.Certificate8117
 import CFSG.RankThree.PartOne.N143X.G2Rank
@@ -139,14 +127,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.Background.B15P4LayerDict
@@ -154,7 +134,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -201,27 +180,13 @@ public import CFSG.Sporadic.Schreier.Fi22Schreier
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate13950
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
@@ -238,8 +203,6 @@ import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 import CFSG.LieType.Simplicity.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.CoverPerfectFree
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
@@ -297,8 +260,17 @@ import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.S4Free.SuzukiEight
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import Certificates.Certificate2246
 import Certificates.Certificate8166
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCTitsInputs
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -396,7 +368,7 @@ private theorem k1513b_g2_roots (Kf : Type) [Field Kf] [Finite Kf]
   set q := Nat.card Kf with hq
   have hqK : ((q : ℕ) : Kf) = 0 := by
     rw [hq, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero Kf
+    exact Nat.cast_card_eq_zero Kf
   have hdK : ((q + 1 : ℕ) : Kf) = 1 := by
     push_cast
     rw [hqK, zero_add]

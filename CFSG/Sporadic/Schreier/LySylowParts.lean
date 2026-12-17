@@ -7,7 +7,6 @@ public noncomputable section
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier.Native
-open CFSG.Sporadic.Th (allIn_eq_true)
 open CFSG.Sporadic.Th.Native (allIn)
 
 @[expose] def stinv (i : ℕ) : ℕ := tinv sTab 256 i
@@ -127,9 +126,9 @@ theorem tableFacts : TableFacts := by
       dZero := List.contains_iff_mem.1 h7
       dSix := List.contains_iff_mem.1 h8
       dComm := fun a ha b hb => List.contains_iff_mem.1
-        ((allIn_eq_true.1 ((allIn_eq_true.1 h9) a (Nat.zero_le _) ha)) b (Nat.zero_le _) hb)
+        ((KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h9) a (Nat.zero_le _) ha)) b (Nat.zero_le _) hb)
       dTree := fun k hk1 hk2 => ?_
-      dSq := fun i hi => List.contains_iff_mem.1 ((allIn_eq_true.1 h14) i (Nat.zero_le _) hi)
+      dSq := fun i hi => List.contains_iff_mem.1 ((KS.PK.mth_allIn_iff.1 h14) i (Nat.zero_le _) hi)
       dLt := fun d hd => of_decide_eq_true ((List.all_eq_true.1 h15) d hd)
       dInv := fun d hd => List.contains_iff_mem.1 ((List.all_eq_true.1 h16) d hd)
       ext1 := h17
@@ -156,15 +155,15 @@ theorem tableFacts : TableFacts := by
       i0Out := fun hmem => ?_
       i0Ord := fun d hd => (List.all_eq_true.1 h39) d hd
       i0Uniq := fun i hi => ?_ }
-  · have := (allIn_eq_true.1 h1) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 h1) i (Nat.zero_le _) hi
     rw [Bool.and_eq_true_iff, decide_eq_true_iff, beq_iff_eq] at this
     exact this
-  · have e := (allIn_eq_true.1 h2) i (Nat.zero_le _) hi
+  · have e := (KS.PK.mth_allIn_iff.1 h2) i (Nat.zero_le _) hi
     rw [beq_iff_eq] at e
     constructor
     · intro hc
       have hc' : (allIn 0 256 fun j => tm sTab i j == tm sTab j i) = true :=
-        allIn_eq_true.2 fun j _ hj => beq_iff_eq.2 (hc j hj)
+        KS.PK.mth_allIn_iff.2 fun j _ hj => beq_iff_eq.2 (hc j hj)
       rw [hc'] at e
       have := List.contains_iff_mem.1 e.symm
       simpa using this
@@ -172,10 +171,10 @@ theorem tableFacts : TableFacts := by
       have hc' : [0, 6].contains i = true := by rcases hi' with rfl | rfl <;> rfl
       rw [← e] at hc'
       intro j hj
-      exact beq_iff_eq.1 ((allIn_eq_true.1 hc') j (Nat.zero_le _) hj)
+      exact beq_iff_eq.1 ((KS.PK.mth_allIn_iff.1 hc') j (Nat.zero_le _) hj)
   · unfold closedOK at h6
     exact List.contains_iff_mem.1 ((List.all_eq_true.1 ((List.all_eq_true.1 h6) a ha)) b hb)
-  · have := (allIn_eq_true.1 h13) k hk1 hk2
+  · have := (KS.PK.mth_allIn_iff.1 h13) k hk1 hk2
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
   · have := (List.all_eq_true.1 ((List.all_eq_true.1 h22) E hE)) x (List.mem_range.2 hx)
@@ -225,7 +224,7 @@ theorem tableFacts : TableFacts := by
   · have h' : sDT.1.toList.contains 38 = true := List.contains_iff_mem.2 hmem
     rw [h'] at h38
     exact absurd h38 (by decide)
-  · have := (allIn_eq_true.1 h40) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 h40) i (Nat.zero_le _) hi
     simp only [Bool.or_eq_true, Bool.not_eq_true', List.all_eq_false] at this
     rcases this with (h | h) | h
     · exact Or.inl (List.contains_iff_mem.1 h)

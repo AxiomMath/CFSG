@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1AlgU
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -32,6 +33,6 @@ theorem card_subgroup_unitarySet (hf : 1 ≤ f) (U : Subgroup (GL (Fin 3) Ω))
     rw [← SetLike.mem_coe, hU]
     exact (hφrange Y).symm
   rw [hUφ, ← Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv]
-  exact card_unitarySU_three hF
+  exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hF
 
 end CFSG.RankThree.PartTwo.Sec4.E27

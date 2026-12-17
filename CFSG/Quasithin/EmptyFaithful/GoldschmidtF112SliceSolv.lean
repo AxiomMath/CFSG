@@ -14,7 +14,7 @@ variable {G : Type} [Group G]
 theorem isSolvable_vertex_of_oTwoQuot [Finite G] {L : Subgroup G}
     (h : Group.IsSolvable (oTwoQuot ↥L)) : Group.IsSolvable ↥L := by
   have : Group.IsSolvable ↥(CFSG.Open.pCore 2 ↥L) :=
-    F1.isSolvable_of_isPGroup_two (CFSG.LieType.BorelTits.pCore_isPGroup 2)
+    H13.S126T2.isSolvable_of_isPGroup (CFSG.LieType.BorelTits.pCore_isPGroup 2)
   refine Group.isSolvable_of_ker_le_range (CFSG.Open.pCore 2 ↥L).subtype
     (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥L)) ?_
   rw [QuotientGroup.ker_mk', Subgroup.range_subtype]

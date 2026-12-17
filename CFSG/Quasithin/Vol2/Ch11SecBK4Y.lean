@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK4X
 public import CFSG.Quasithin.H13.NQCatParabolicSp4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -185,11 +186,13 @@ theorem cartanPower_sp4 [Finite G] [IsMulCommutative ↥V] [Finite K] [CharP K 2
     B6.isSylowTwoOf_inf_normal hTS le_sup_left (sup_le Subgroup.le_normalizer hTL)
   obtain ⟨g, hg⟩ := KGNat.exists_sylow_eq_conj_Usp hK (by omega) hf
     (SecA.isSylowTwoOf_autOn hLV hTL')
-  have hK4 := exists_finset_card_four (four_le_of_card hK hn)
+  have hK4 := exists_finset_four (four_le_of_card hK hn)
   have hΨΦ : ∀ x, Matrix.toLin' (mat 2 K g⁻¹) (Matrix.toLin' (mat 2 K g) x) = x := fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, KGNat.mat_inv_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      KGNat.mat_inv_mulVec]
   have hΦΨ : ∀ x, Matrix.toLin' (mat 2 K g) (Matrix.toLin' (mat 2 K g⁻¹) x) = x := fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, KGNat.mat_mulVec_inv]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      KGNat.mat_mulVec_inv]
   refine cartanPower_of_flag hf hLV (fun T hT => KGNat.commutant_statedSp T hT)
     (x₀ := KGNat.vec4 (1 : K) 0 0 0) (fun h => one_ne_zero (congrFun h (.inl 0)))
     (fun x hxV hxL hx => mem_centralizer_of_sp4 hLV hVL hf hxV hxL hx) hTS.2.1 hTV hTL

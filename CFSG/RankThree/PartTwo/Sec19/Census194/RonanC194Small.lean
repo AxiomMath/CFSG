@@ -26,7 +26,6 @@ import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.Adapters.LinearFieldTransport
 import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.Certificates.CosetTableShort
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
@@ -47,6 +46,10 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -57,33 +60,6 @@ open CFSG.Open
 open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.LieType.Steinberg.CentralExt.GriessClassical
 
-theorem card_eq_one_of_dvd_two {m : ℕ} (hodd : Odd m) (hd : m ∣ 2) : m = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
-  · exact h
-  · subst h
-    exact absurd hodd (by decide)
-
-theorem card_eq_one_or_three_of_dvd_six {m : ℕ} (hodd : Odd m) (hd : m ∣ 6) :
-    m = 1 ∨ m = 3 := by
-  have hle : m ≤ 6 := Nat.le_of_dvd (by norm_num) hd
-  obtain ⟨k, rfl⟩ := hodd
-  have hk : k ≤ 2 := by omega
-  interval_cases k <;> revert hd <;> decide
-
-theorem pe_of_card_prime {r : ℕ} (hr : r.Prime) (q : TauCeti.PrimePower) (h : q.card = r) :
-    q.p = r ∧ q.exponent = 1 := by
-  have hc : q.p ^ q.exponent = r := (TauCeti.PrimePower.card_def q).symm.trans h
-  have hdvd : q.p ∣ r := by
-    rw [← hc]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  have hpr : q.p = r := (Nat.prime_dvd_prime_iff_eq q.prime_p hr).1 hdvd
-  rw [hpr] at hc
-  have h1 : r ^ q.exponent = r ^ 1 := by rw [hc, pow_one]
-  exact ⟨hpr, Nat.pow_right_injective hr.two_le h1⟩
-
-theorem card_multiplicative_zmod (a : ℕ) : Nat.card (Multiplicative (ZMod a)) = a :=
-  Nat.card_zmod a
-
 theorem card_generic_exceptional_psl_two_three_two :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSL 2 3 2 ×
       CFSG.Blueprint.Multiplier.exceptional .PSL 2 3 2) = 6 := by
@@ -91,12 +67,6 @@ theorem card_generic_exceptional_psl_two_three_two :
   have he : CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 2 3 2 = (3, 1) := by decide
   simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hg, he,
     Nat.card_prod, card_multiplicative_zmod]
-
-theorem statedPSL_four_two_of_eight {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8)) :
-    StatedClassicalModel X .PSL 4 2 1 := by
-  refine ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, ZMod 2, inferInstance,
-    inferInstance, by rw [Nat.card_zmod, pow_one], ?_⟩
-  exact CFSG.GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight e
 
 theorem card_center_dvd_six {Y : Type} [Group Y] [Finite Y] (hY : CFSG.IsQuasisimple Y)
     (e : Y ⧸ Subgroup.center Y ≃* alternatingGroup (Fin 6)) :
@@ -173,7 +143,7 @@ theorem isList194_of_eight {Y : Type} [Group Y] [Finite Y] (hY : CFSG.IsQuasisim
     (e : Y ⧸ Subgroup.center Y ≃* alternatingGroup (Fin 8)) :
     IsList194 Y := by
   have hc1 : Nat.card (Subgroup.center Y) = 1 :=
-    card_eq_one_of_dvd_two hodd (card_center_dvd_two_of_eight hY e)
+    odd_dvd_two hodd (card_center_dvd_two_of_eight hY e)
   have hbot : Subgroup.center Y = ⊥ := Subgroup.eq_bot_of_card_eq _ hc1
   obtain ⟨eP⟩ := CFSG.RankThree.PartOne.projSL_of_statedClassicalModel
     (statedPSL_four_two_of_eight e)
@@ -184,7 +154,7 @@ theorem isList194_of_L27 {Y : Type} [Group Y] [Finite Y] (hY : CFSG.IsQuasisimpl
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) (hq : q.card = 7)
     (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.lie ⟨.A 1 q, hv⟩).Group) :
     IsList194 Y := by
-  have hm0 := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm0 := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   obtain ⟨hp7, hf1⟩ := pe_of_card_prime (by norm_num : Nat.Prime 7) q hq
   have hm : StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSL 2 7 1 := by
     rw [hp7, hf1] at hm0
@@ -196,7 +166,7 @@ theorem isList194_of_L27 {Y : Type} [Group Y] [Finite Y] (hY : CFSG.IsQuasisimpl
     simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hg, he,
       Nat.card_prod, card_multiplicative_zmod]
   have hc1 : Nat.card (Subgroup.center Y) = 1 :=
-    card_eq_one_of_dvd_two hodd (card_center_dvd_of_row hY (MulEquiv.refl _) (psl_row hm).2 hG)
+    odd_dvd_two hodd (card_center_dvd_of_row hY (MulEquiv.refl _) (psl_row hm).2 hG)
   have hbot : Subgroup.center Y = ⊥ := Subgroup.eq_bot_of_card_eq _ hc1
   obtain ⟨eL⟩ := nonempty_projSL_three_two_of_psl_two_seven hm
   exact Or.inl ⟨1, le_rfl, Or.inr (Or.inl ⟨(mulEquivQuotientCenterOfEqBot hbot).trans eL⟩)⟩
@@ -227,12 +197,12 @@ theorem idSmall_holds :
     Census194IdSmall := by
   intro Y _ _ J T hH hS
   have hR : Census194RankHyp Y := hH.toCensus194RankHyp
-  have hodd : Odd (Nat.card (Subgroup.center Y)) := odd_card_center_of_pCore_eq_bot hR.pCore_two
+  have hodd : Odd (Nat.card (Subgroup.center Y)) := GroupTheory.odd_card_center_of_pCore hR.pCore_two
   have hY : CFSG.IsQuasisimple Y := hR.quasisimple
   rcases hS with ⟨n, hn, ⟨e⟩⟩ | ⟨⟨idx, hv⟩, hd, ⟨e⟩⟩
   · rcases hn with rfl | rfl | rfl
     · exact ((rankOne_holds Y J T hH).2.2.false e).elim
-    · rcases card_eq_one_or_three_of_dvd_six hodd (card_center_dvd_six hY e) with h1 | h3
+    · rcases eq_one_or_three_of_odd_dvd_six hodd (card_center_dvd_six hY e) with h1 | h3
       · exact Or.inr (Or.inl (Or.inl ⟨(mulEquivQuotientCenterOfEqBot
           (Subgroup.eq_bot_of_card_eq _ h1)).trans e⟩))
       · exact Or.inr (Or.inr ⟨h3, ⟨e⟩⟩)

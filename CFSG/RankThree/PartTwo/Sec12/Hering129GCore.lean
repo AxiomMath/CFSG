@@ -4,6 +4,7 @@ import CFSG.ClassicalInvolution.SubnormalCommutator
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem commutator_eq_self_of_not_mem_thetaQuotCentralizer {x c : G} {Y : Subgro
   have hMY : M ≤ Y := by
     rw [hM, Subgroup.commutator_le]
     intro u hu g hg
-    exact CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer hu (hzY hg)
+    exact commutator_mem_of_left hu (hzY hg)
   have hMn : ∀ y ∈ Y, ∀ m ∈ M, y * m * y⁻¹ ∈ M := by
     intro y hy m hm
     have hgen : ∀ (u : G) (hu : u ∈ Y) (k : G) (hk : k ∈ Subgroup.zpowers c), ⁅u, k⁆ ∈ M :=

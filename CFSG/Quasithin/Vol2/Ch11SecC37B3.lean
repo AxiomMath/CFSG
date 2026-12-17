@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecC37B2
 public import CFSG.Quasithin.Vol2.Ch11SecCB51
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,28 +25,6 @@ theorem isXSectionIso₂_symm {X J C K D : Subgroup G} (h : IsXSectionIso₂ X J
   have h1 : e (j : ↥J ⧸ C.subgroupOf J) = (k : ↥K ⧸ D.subgroupOf K) := by
     rw [← hkj, MulEquiv.apply_symm_apply]
   rw [← he x hx j k hj hk h1, MulEquiv.symm_apply_apply]
-
-omit [Finite G] in
-theorem fix_of_mul_fix {W₁ W₂ : Subgroup G} (h12 : W₁ ⊓ W₂ = ⊥) {x : G}
-    (h1 : x ∈ Subgroup.normalizer (W₁ : Set G)) (h2 : x ∈ Subgroup.normalizer (W₂ : Set G))
-    {a b : G} (ha : a ∈ W₁) (hb : b ∈ W₂) (hx : x * (a * b) * x⁻¹ = a * b) :
-    x * a * x⁻¹ = a ∧ x * b * x⁻¹ = b := by
-  have ha' : x * a * x⁻¹ ∈ W₁ := (Subgroup.mem_normalizer_iff.mp h1 a).mp ha
-  have hb' : x * b * x⁻¹ ∈ W₂ := (Subgroup.mem_normalizer_iff.mp h2 b).mp hb
-  have e : a⁻¹ * (x * a * x⁻¹) = b * (x * b * x⁻¹)⁻¹ := by
-    have : (x * a * x⁻¹) * (x * b * x⁻¹) = a * b := by rw [← hx]; group
-    calc a⁻¹ * (x * a * x⁻¹) = a⁻¹ * ((x * a * x⁻¹) * (x * b * x⁻¹)) * (x * b * x⁻¹)⁻¹ := by
-          group
-      _ = b * (x * b * x⁻¹)⁻¹ := by rw [this]; group
-  have hmem : a⁻¹ * (x * a * x⁻¹) ∈ W₁ ⊓ W₂ :=
-    ⟨W₁.mul_mem (W₁.inv_mem ha) ha', e ▸ W₂.mul_mem hb (W₂.inv_mem hb')⟩
-  rw [h12, Subgroup.mem_bot] at hmem
-  have hxa : x * a * x⁻¹ = a := by
-    have := congrArg (a * ·) hmem
-    simpa using this
-  refine ⟨hxa, ?_⟩
-  rw [hmem] at e
-  exact (mul_inv_eq_one.mp e.symm).symm
 
 omit [Finite G] in
 theorem transfer_fix {L P W₁ W₂ : Subgroup G} (hPL : P ≤ L)
@@ -100,7 +82,7 @@ theorem commutator_le_W (T L : Subgroup G) : ⁅VZ T (L ⊔ T), L⁆ ≤ VZ T (L
 omit [Finite G] in
 theorem L_le_normalizer_U (T L : Subgroup G) :
     L ≤ Subgroup.normalizer ((⁅VZ T (L ⊔ T), L⁆ : Subgroup G) : Set G) :=
-  le_sup_right.trans (A3.sup_le_normalizer_commutator _ L)
+  le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized _ L)
 
 namespace Set37
 
@@ -155,10 +137,10 @@ theorem perDich (h51 : AsB51) (h1102 : Stmt11_0_2) (hKF : KindModuleFacts)
     · refine Or.inr fun u hu hfix hdu => ?_
       have := h u hu hfix (by rw [hdu, mul_inv_cancel]; exact Subgroup.one_mem _)
       rwa [Subgroup.mem_bot] at this
-  have hW21 : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := le_normalizer_of_commute
+  have hW21 : W₂ ≤ Subgroup.normalizer (W₁ : Set G) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm
     fun a ha b hb => s.comm_W a (commutator_le_W T L (h1U ha)) b (commutator_le_W T L (h2U hb))
   have hdec : ∀ u ∈ ⁅VZ T (L ⊔ T), L⁆, ∃ a ∈ W₁, ∃ b ∈ W₂, u = a * b := fun u hu =>
-    mem_sup_of_le_normalizer hW21 (h12U ▸ hu)
+    SBd8.mem_sup_of_le_normalizer hW21 (h12U ▸ hu)
   have hfix2 : ∀ x ∈ L, ∀ a ∈ W₁, ∀ b ∈ W₂, x * (a * b) * x⁻¹ = a * b →
       x * a * x⁻¹ = a ∧ x * b * x⁻¹ = b :=
     fun x hx a ha b hb h => fix_of_mul_fix h12 (hL1 hx) (hL2 hx) ha hb h

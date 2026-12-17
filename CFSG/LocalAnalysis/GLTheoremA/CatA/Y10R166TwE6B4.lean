@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B3
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27TwistedE6Normalizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -14,13 +16,6 @@ open CFSG.HardMathSupport.Lang.E6Descent
 namespace TwE6B
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2]
-
-private theorem eq_one_of_mul_self_eq_one {ε : Ω} (h : ε * ε = 1) : ε = 1 := by
-  have hsq : ε ^ 2 = 1 := by rw [pow_two]; exact h
-  rcases (sq_eq_one_iff.mp hsq) with h1 | h1
-  · exact h1
-  · rw [h1]
-    exact CharTwo.neg_eq 1
 
 end TwE6B
 
@@ -37,7 +32,7 @@ theorem theta_pinnedX {Fr : Ω →+* Ω} {n : ℕ} (hFr : ∀ c, Fr c = c ^ (2 ^
   obtain ⟨ε₁, h₁, hF⟩ := exists_twistHom_pinnedX TwistTag.E6 Fr (α := α) hα
   have hρα : IsRoot Tag.E6 (permLattice e6Rho α) := hα.permLattice TwistTag.E6.cartan_perm
   obtain ⟨ε₂, h₂, hN⟩ := exists_canonicalRep_mul_pinnedX_mul_inv Ω twE6W0 hρα
-  have hε : ε₂ * ε₁ = 1 := eq_one_of_mul_self_eq_one (by
+  have hε : ε₂ * ε₁ = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by
     rw [mul_mul_mul_comm, h₂, h₁, one_mul])
   have hF' : ∀ c : Ω, twistE6 Ω Fr (pinnedX Tag.E6 Ω α c) =
       pinnedX Tag.E6 Ω (permLattice e6Rho α) (ε₁ * Fr c) := by
@@ -45,7 +40,7 @@ theorem theta_pinnedX {Fr : Ω →+* Ω} {n : ℕ} (hFr : ∀ c, Fr c = c ^ (2 ^
     exact hF c
   rw [TwistedDiag.theta_apply, hF' c,
     show TwistedDiag.n0 Ω = canonicalRep (coxeterSystem Tag.E6) Ω twE6W0 from rfl,
-    hN (ε₁ * Fr c), twE6W0_smul, TwistedDiag.permLattice_permLattice']
+    hN (ε₁ * Fr c), twE6W0_smul, CFSG.RankThree.E6.permLattice_e6Rho_e6Rho]
   congr 1
   rw [hFr c, ← mul_assoc, hε, one_mul]
 

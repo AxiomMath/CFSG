@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSeventeenSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.PerfectFullLocalFusion
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,7 +31,7 @@ theorem simple_local_parameter_five_excludes_seventeen_order_alternative
     let X : ℕ × ℕ := (Nat.card G, (C t).index)
     (X = (68400 * a₀ * b₀ ^ 3, 285 * b₀ ^ 2) ∨ X = (126000 * a₀ * b₀ ^ 3, 525 * b₀ ^ 2)) ∧
       Nat.card G ≠ 85680 * a₀ * b₀ ^ 3 := by
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.ClassInv
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.QuadExt
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.StdTransport
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.SylowCentral
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -28,8 +29,6 @@ theorem fin3_mem_span : ∀ j₂ j : Fin 3, j₂ ≠ 0 → j = 0 ∨ j = j₂ �
 theorem fin3_shear : ∀ i j : Fin 3, i ≠ 0 → ∃ k : Fin 3, j + k * i = i := by decide
 
 theorem fin3_double_ne : ∀ i : Fin 3, i ≠ 0 → i + i ≠ 0 := by decide
-
-theorem fin3_ne_zero : ∀ j : Fin 3, j ≠ 0 → j = 1 ∨ j = 2 := by decide
 
 end Fin3
 
@@ -219,10 +218,5 @@ theorem g2SylowPairNormalForm :
   obtain ⟨M⟩ := hM
   obtain ⟨x, hx1, hx2⟩ := M.sylow_pair_normal_form hdeg hσ h3 P hzP hzc hz1 hz3 heP he1 he3 hez
   exact ⟨x, Or.inl hx1, Or.inl hx2⟩
-
-omit [Finite K] [Field K₂] [Algebra K K₂] [Finite K₂] in
-theorem g2SylowPairNormalForm_of_instances :
-    G2SylowPairNormalForm :=
-  g2SylowPairNormalForm
 
 end CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding

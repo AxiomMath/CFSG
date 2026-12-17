@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7ModP
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModO
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,14 +19,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normalizer_sup' {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun a ha => le_sup_left (a := A) ((Subgroup.mem_normalizer_iff.1 hA a).1 ha))
-      (fun b hb => le_sup_right (b := B) ((Subgroup.mem_normalizer_iff.1 hB b).1 hb))
-  exact normalizer_of_maps fun w hw => hle hw
 
 theorem two6_of_pow2 {W : Type} [CommGroup W] (C : Coding W)
     {a : MulAut W} (ha : C.cB a ∈ gm6) {k : ℕ} (hk : a ^ 2 ^ k = 1) : two6 (C.cB a) = true := by
@@ -32,31 +30,17 @@ theorem two6_of_pow2 {W : Type} [CommGroup W] (C : Coding W)
 
 variable {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem_centralizer {g c : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) v).1 hv
-    simpa using this
-  have := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * v := by group
-
 theorem normalizer_oTwoZIn (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) {g : G}
     (hgL : g ∈ Subgroup.normalizer (L : Set G)) (hgV : g ∈ Subgroup.normalizer (V : Set G)) :
     g ∈ Subgroup.normalizer (oTwoZIn L : Set G) := by
-  apply normalizer_of_maps
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   obtain ⟨hxL, hxc⟩ := (mem_oTwoZIn h1222 h).1 hx
   refine (mem_oTwoZIn h1222 h).2 ⟨(Subgroup.mem_normalizer_iff.1 hgL x).1 hxL, fun m hm => ?_⟩
   have hm' : g⁻¹ * m * g ∈ L := by
     have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hgL) m).1 hm
     simpa using this
-  have hc := conj_mem_centralizer hgV (hxc _ hm')
+  have hc := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hgV (hxc _ hm')
   have e : (g * x * g⁻¹)⁻¹ * m⁻¹ * (g * x * g⁻¹) * m =
       g * (x⁻¹ * (g⁻¹ * m * g)⁻¹ * x * (g⁻¹ * m * g)) * g⁻¹ := by group
   rw [e]
@@ -73,18 +57,10 @@ theorem pof_le_normalizer_L (h : Hyp1271 G T L V) (W : Subgroup G) :
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le Subgroup.le_normalizer
       h.hyp.normalizes)))
 
-omit [Finite G] in
-theorem pCoreOf_normal' (I : Subgroup G) : ((pCoreOf 2 I).subgroupOf I).Normal := by
-  have e : (pCoreOf 2 I).subgroupOf I = CFSG.Open.pCore 2 ↥I := by
-    show (Subgroup.map I.subtype (CFSG.Open.pCore 2 ↥I)).comap I.subtype = _
-    exact Subgroup.comap_map_eq_self_of_injective I.subtype_injective _
-  rw [e]
-  exact CFSG.LieType.BorelTits.pCore_normal 2
-
 theorem pCoreOf_le_T (h : Hyp1271 G T L V) {J : Subgroup G}
     (hTJ : T ≤ Subgroup.normalizer (J : Set G)) : pCoreOf 2 J ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact le_of_isPGroup_of_le_normalizer h.hyp.sylow
+  exact le_of_le_normalizer_82 h.hyp.sylow
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     (hTJ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
 
@@ -107,7 +83,7 @@ theorem eq_of_lift (h : Hyp1271 G T L V) {P I J : Subgroup G}
   rw [← hJO]
   apply oTwoUpper_le_of_pow
   intro j hj
-  have hNn := pCoreOf_normal' J
+  have hNn := LocalAnalysis.RankThreeTheoremC.normal_subgroupOf_pCoreOf_two J
   obtain ⟨k, hk⟩ := idx3_coset (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hJ3 (hIJ hyI)
     hy3 hj
   set u := j * (y ^ k)⁻¹ with hu
@@ -136,7 +112,7 @@ theorem Coding.gc_of (C : Coding ↥V) {x : G} (hx : x ∈ Subgroup.normalizer (
 omit [Finite G] in
 theorem Coding.gc_mul (C : Coding ↥V) {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
     (hy : y ∈ Subgroup.normalizer (V : Set G)) : C.gc (x * y) = (C.gc x).comp (C.gc y) := by
-  rw [C.gc_of hx, C.gc_of hy, C.gc_of (Subgroup.mul_mem _ hx hy), conjAct_mul' hx hy, C.cB_mul]
+  rw [C.gc_of hx, C.gc_of hy, C.gc_of (Subgroup.mul_mem _ hx hy), N1246.conjAct_mul_mem hx hy, C.cB_mul]
 
 omit [Finite G] in
 theorem Coding.gc_pow (C : Coding ↥V) {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
@@ -200,7 +176,7 @@ theorem five_generic
     normalizer_XOf h1222 h (pof_le_normalizer_L h W hg) (hPN hg)
   have hTX : T ≤ Subgroup.normalizer (X : Set G) := fun g hg =>
     normalizer_XOf h1222 h (h.hyp.normalizes hg) (T_le_normalizer h1222 h hg)
-  have hXO : oTwoUpper X = X := oTwoUpper_idem _
+  have hXO : oTwoUpper X = X := S15221.oTwoUpper_idem_eq _
   have hKN : ∀ {J : Subgroup G}, P ≤ Subgroup.normalizer (J : Set G) →
       P ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer (J : Set G) :=
     fun hPJ _ hc => hPJ (Subgroup.mem_inf.1 hc).1
@@ -238,26 +214,26 @@ theorem five_generic
       have hc : (y1 * y2)⁻¹ * g ^ 2 ∈ P ⊓ Subgroup.centralizer (V : Set G) := by
         apply inv_mul_mem_of_conj_eq hPN hnP hg2P
         apply C.cB_injective
-        rw [conjAct_mul' (hPN (hLiP hy1)) (hPN (hXP hy2)), C.cB_mul, hc1, hc2, ← he]
+        rw [N1246.conjAct_mul_mem (hPN (hLiP hy1)) (hPN (hXP hy2)), C.cB_mul, hc1, hc2, ← he]
         have e : conjAct V ⟨g ^ 2, hPN hg2P⟩ = conjAct V ⟨g, hPN hg⟩ ^ 2 := by
           rw [← map_pow]
           rfl
         rw [e, C.cB_pow]
         show _ = (C.cB (conjAct V ⟨g, hPN hg⟩)).comp ((C.cB (conjAct V ⟨g, hPN hg⟩)).comp B6.id)
         rw [B6.comp_id]
-      obtain ⟨k, hk⟩ := pow_mem_of_mul hK2 (hKN fun x hx => normalizer_sup' (hPLi hx) (hPX hx))
+      obtain ⟨k, hk⟩ := pow_mem_of_mul hK2 (hKN fun x hx => mem_normalizer_sup_of (hPLi hx) (hPX hx))
         (Subgroup.mul_mem _ (le_sup_left (a := Li) hy1) (le_sup_right (b := X) hy2)) hc
       refine ⟨k + 1, ?_⟩
       rw [mul_inv_cancel_left] at hk
       rw [Nat.pow_succ', pow_mul]
       exact hk
-    · exact sup_le (hLiO ▸ oTwoUpper_mono hLiP) (hXO ▸ oTwoUpper_mono hXP)
+    · exact sup_le (hLiO ▸ A6.L32HatStep.oTwoUpper_mono_gen hLiP) (hXO ▸ A6.L32HatStep.oTwoUpper_mono_gen hXP)
   refine ⟨h5a, ?_⟩
   ext I
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hIP, hTI, hIO, hI3⟩
-    have hNn := pCoreOf_normal' I
+    have hNn := LocalAnalysis.RankThreeTheoremC.normal_subgroupOf_pCoreOf_two I
     have hN2 : IsPGroup 2 (pCoreOf 2 I) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
     obtain ⟨y, hyI, hy3⟩ := idx3_exists hI3
     have hyP := hIP hyI
@@ -272,7 +248,7 @@ theorem five_generic
       have hne : gy ≠ B6.id := by
         intro e
         have h1 := (conjAct_eq_one' (hPN hyP)).1 (C.cB_eq_one.1 e)
-        exact not_mem_of_orderOf_three hK2 hy3 (Subgroup.mem_inf.2 ⟨hyP, h1⟩)
+        exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two hK2 hy3 (Subgroup.mem_inf.2 ⟨hyP, h1⟩)
       simp [ord3, h3, hne]
     have htwoN : ∀ u (hu : u ∈ pCoreOf 2 I), two6 (C.cB (conjAct V ⟨u, hPN (hIP
         (CFSG.LieType.BorelTits.pCoreOf_le 2 I hu))⟩)) = true := by
@@ -387,7 +363,7 @@ theorem five_generic
       obtain ⟨x, hxN, hxTL, rfl⟩ := mem_autOn'.1 ha
       have hxT := (Subgroup.mem_inf.1 hxTL).1
       have hy'I : x * y * x⁻¹ ∈ I := (Subgroup.mem_normalizer_iff.1 (hTI hxT) y).1 hyI
-      have hy'3 : orderOf (x * y * x⁻¹) = 3 := by rw [orderOf_conj']; exact hy3
+      have hy'3 : orderOf (x * y * x⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hy3
       have hsx : C.gc x = s := by rw [C.gc_of hxN]; exact hac
       have hsgm : s ∈ gm6 := s0_sub_gm6 s hs
       have hcy' : C.gc (x * y * x⁻¹) = (s.comp gy).comp (inv6 s) := by

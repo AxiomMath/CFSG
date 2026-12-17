@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.OuterFiveSylow
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -28,16 +29,6 @@ variable {G : Type*} [Group G]
 
 theorem normalizerConj_apply (M : Subgroup G) (g : Subgroup.normalizer (M : Set G)) :
     normalizerConj M g = conjAut g.2 := rfl
-
-theorem mulAut_mul_conj {M : Type*} [Group M] (σ : MulAut M) (m : M) :
-    σ * MulAut.conj m = MulAut.conj (σ m) * σ := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem mulAut_smul_smul {M : Type*} [Group M] {p : ℕ} (σ : MulAut M) (m : M) (Q : Sylow p M) :
-    σ • (m • Q) = σ m • (σ • Q) := by
-  change σ • (MulAut.conj m • Q) = MulAut.conj (σ m) • (σ • Q)
-  rw [← mul_smul, ← mul_smul, mulAut_mul_conj]
 
 namespace OuterFiveData
 
@@ -91,10 +82,10 @@ theorem card_fixed_mul_card_centralizer [Finite G] {K M : Subgroup G}
     rw [MulAction.mem_orbit_iff, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨r, rfl⟩
-      rw [hsmul, mulAut_smul_smul, hαι, hαP']
+      rw [hsmul, smul_smul_sylow, hαι, hαP']
     · intro hQ
       obtain ⟨m, rfl⟩ := MulAction.exists_smul_eq M P' Q
-      rw [mulAut_smul_smul, hαP'] at hQ
+      rw [smul_smul_sylow, hαP'] at hQ
       have hmem : m⁻¹ * α m ∈ Subgroup.normalizer (P' : Set M) := by
         rw [← Sylow.smul_eq_iff_mem_normalizer, mul_smul, hQ, inv_smul_smul]
       rw [hPset, ← Subgroup.subgroupOf_normalizer_eq hPM, Subgroup.mem_subgroupOf] at hmem

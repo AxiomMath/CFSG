@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Interfaces
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -19,11 +21,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
 section Inner
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem mulAut_mul_conj' {G : Type*} [Group G] (φ : MulAut G) (x : G) :
-    φ * MulAut.conj x = MulAut.conj (φ x) * φ :=
-  MulEquiv.ext fun y => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem rootDiagUnit_pow_card (a : Fin Tag.E6.rank → Kˣ) (j : ℕ) :
     ((CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit .E6 a :
@@ -80,7 +77,7 @@ theorem e6InnerOfSqOne_core (α : MulAut ↥(adjointGroup .E6 K)) (hα : α * α
     have e : MulAut.conj (g * δ g) * (δ * δ) = 1 := by
       calc MulAut.conj (g * δ g) * (δ * δ) = MulAut.conj g * (MulAut.conj (δ g) * δ) * δ := by
             rw [map_mul]; simp only [mul_assoc]
-        _ = MulAut.conj g * (δ * MulAut.conj g) * δ := by rw [mulAut_mul_conj']
+        _ = MulAut.conj g * (δ * MulAut.conj g) * δ := by rw [aut_mul_conj]
         _ = α * α := by
             rw [hδdef]; simp only [mul_assoc, mul_inv_cancel_left]
         _ = 1 := hα

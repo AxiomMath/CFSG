@@ -5,6 +5,7 @@ public import CFSG.Open.StatedDefs
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCoverModel
 public import CFSG.LieType.Multipliers.U42
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -111,7 +112,7 @@ theorem forceRealPair_psp43 : ForceRealPair PSp43 := by
   have hc' : (a * b) * Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c = b * a := by
     have : Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c = (a * b)⁻¹ * (b * a) := hc
     rw [this, mul_inv_cancel_left]
-  rcases units_zmod_three c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · rw [map_one, mul_one] at hc'
     exact h6 (congrArg Units.val hc')
   · rw [scalar_neg_one, mul_neg_one] at hc'

@@ -18,7 +18,7 @@ theorem setting_ofMulEquivT46 [Finite G] (hset : StandardSetting G L) (hZ : cent
   have hL : LieModel L .PSU 6 2 1 := by
     have e' : (L ⧸ center L) ≃* L :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact LieType.CurtisTits.lieModel_of_mulEquiv e' hQ
+    exact LieModel.of_mulEquiv e' hQ
   exact ⟨hset, hZ, Yamada.yamadaFacts_ofMulEquivT46 hL e, htL, ht⟩
 
 

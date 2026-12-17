@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139E
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -15,32 +18,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
-
-private theorem w1369_commutator_eq_self_of_isQuasisimple {B : Type*} [Group B]
-    {K : Subgroup B} (hq : CFSG.Open.IsQuasisimple K) : ⁅K, K⁆ = K := by
-  have : Group.IsPerfect ↥K := ⟨hq.1⟩
-  exact Subgroup.commutator_eq_self
-
-private theorem w1369_commSub_invariant_of_normalizes {V : Type*} [CommGroup V]
-    {R : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ r ∈ R, g * r * g⁻¹ ∈ R) :
-    ∀ u ∈ commSub ⊤ R, g u ∈ commSub ⊤ R := by
-  intro u hu
-  rw [commSub] at hu ⊢
-  refine Subgroup.closure_induction (p := fun c _ =>
-    g c ∈ Subgroup.closure {c | ∃ x ∈ R, ∃ w ∈ (⊤ : Subgroup V), x w * w⁻¹ = c})
-    ?_ ?_ ?_ ?_ hu
-  · rintro c ⟨r, hr, w, -, rfl⟩
-    refine Subgroup.subset_closure ⟨g * r * g⁻¹, hg r hr, g w, Subgroup.mem_top _, ?_⟩
-    rw [show (g * r * g⁻¹) (g w) = g (r w) from by
-      rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]]
-    simp
-  · simp
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact (Subgroup.closure _).mul_mem ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact (Subgroup.closure _).inv_mem ha
 
 private theorem w1369_conj_eq_self_of_comm {V : Type*} [CommGroup V] {a b : MulAut V}
     (h : a * b = b * a) {y : MulAut V} (hy : y ∈ Subgroup.zpowers a) : b * y * b⁻¹ = y := by
@@ -74,9 +51,9 @@ private theorem w1369_commSub_le_fixV_of_commute {V : Type*} [CommGroup V] {s e 
     commSub U (Subgroup.zpowers e) ≤ fixV (Subgroup.zpowers s) := by
   rw [commSub, Subgroup.closure_le]
   rintro c ⟨y, hy, w, hw, rfl⟩
-  refine mem_fixV_zpowers_iff.mpr ?_
+  refine Quasithin.mem_fixV_zpowers_iff_apply.mpr ?_
   have hsy : s * y * s⁻¹ = y := w1369_conj_eq_self_of_comm hes.symm hy
-  have hsw : s w = w := mem_fixV_zpowers_iff.mp (hU hw)
+  have hsw : s w = w := Quasithin.mem_fixV_zpowers_iff_apply.mp (hU hw)
   have key : s (y w * w⁻¹) = (s * y * s⁻¹) (s w) * (s w)⁻¹ := by
     rw [map_mul, map_inv]
     congr 1
@@ -88,7 +65,7 @@ private theorem w1369_norm_mul (hw2 : ∀ w : W, w ^ 2 = 1) {x : MulAut W} (hx3 
   have h := mulAut_norm_mul_eq_one hx3 hfixX w
   have h1 : (x ^ 2) w * x w = w⁻¹ := by
     simpa [pow_two] using mul_eq_one_iff_eq_inv.mp h
-  rwa [inv_eq_self_of_sq_eq_one hw2 w] at h1
+  rwa [inv_eq_self_of hw2 w] at h1
 
 private theorem w1369_eq_on_of_eq_on_inf_fixV (hw2 : ∀ w : W, w ^ 2 = 1) {x s e : MulAut W}
     {V : Subgroup W} (hx3 : x ^ 3 = 1) (hfixX : fixV (Subgroup.zpowers x) = ⊥)
@@ -148,10 +125,10 @@ private theorem w1369_eq_on_of_eq_on_inf_fixV (hw2 : ∀ w : W, w ^ 2 = 1) {x s 
   intro u hu
   have ha : u * s u ∈ V ⊓ fixV (Subgroup.zpowers s) := by
     refine Subgroup.mem_inf.mpr ⟨V.mul_mem hu (hVs u hu), ?_⟩
-    exact mem_fixV_zpowers_iff.mpr (by rw [map_mul, hssu u]; exact mul_comm (s u) u)
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mpr (by rw [map_mul, hssu u]; exact mul_comm (s u) u)
   have hb : x u * (x ^ 2) (s u) ∈ V ⊓ fixV (Subgroup.zpowers s) := by
     refine Subgroup.mem_inf.mpr ⟨V.mul_mem (hVx u hu) (hVx2 (s u) (hVs u hu)), ?_⟩
-    exact mem_fixV_zpowers_iff.mpr
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mpr
       (by rw [map_mul, hsx_apply u, hsx2_apply (s u), hssu u]; exact mul_comm _ _)
   have hcancel : (x ^ 2) (s u) * (x ^ 2) (s u) = 1 := by
     have h := hw2 ((x ^ 2) (s u))
@@ -183,7 +160,7 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
     (hKD : ¬ K ≤ Subgroup.centralizer (D : Set (MulAut W))) :
     commSub ⊤ K = ⊤ ∧ fixV K = ⊥ := by
   classical
-  have hKperf : ⁅K, K⁆ = K := w1369_commutator_eq_self_of_isQuasisimple hK.2.2
+  have hKperf : ⁅K, K⁆ = K := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hK.2.2
   have hKX : ∀ k ∈ K, ∀ x ∈ X, k * x = x * k := Std139.component_commutes_X S hK
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hK.2.2.2
   have : Nontrivial ↥K := (QuotientGroup.mk'_surjective (Subgroup.center ↥K)).nontrivial
@@ -197,7 +174,7 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   have hsKmap : K.map (MulAut.conj s).toMonoidHom = K := by
     by_contra hne
     have hKscomp : IsComponentOf (K.map (MulAut.conj s).toMonoidHom) G :=
-      CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK S.sG
+      CGT.Foote82.BranchAAux.isComponentOf_conj hK S.sG
     have hKsnotcent : ¬ K.map (MulAut.conj s).toMonoidHom ≤
         Subgroup.centralizer (D : Set (MulAut W)) := by
       intro hle
@@ -245,7 +222,7 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
       Subgroup.mem_map_of_mem _ hr
     have hmem' : MulAut.conj s r ∈ K := by rwa [hsKmap] at hmem
     simpa [MulAut.conj_apply] using hmem'
-  have hUs : ∀ u ∈ U, s u ∈ U := w1369_commSub_invariant_of_normalizes hsKmem
+  have hUs : ∀ u ∈ U, s u ∈ U := Quasithin.commSub_top_stable151b hsKmem
   have hUX : StableUnder X U :=
     CFSG.Quasithin.B1.commSub_invariant_of_commute (Y := K) (B := X) (M := ⊤)
       (fun y hy b hb => hKX y hy b hb) (fun b _ m _ => Subgroup.mem_top m)
@@ -307,10 +284,10 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
         Subgroup.mem_map_of_mem _ hr
       have hmem' : MulAut.conj e r ∈ K := by rw [hC K hK e he] at hmem; exact hmem
       simpa [MulAut.conj_apply] using hmem'
-    exact w1369_commSub_invariant_of_normalizes heKmem
+    exact Quasithin.commSub_top_stable151b heKmem
   have hefix : ∀ e ∈ D, ∀ u ∈ fixV (Subgroup.zpowers s), e u ∈ fixV (Subgroup.zpowers s) := by
     intro e he u hu
-    rw [mem_fixV_zpowers_iff] at hu ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hu ⊢
     calc s (e u) = (s * e) u := rfl
       _ = (e * s) u := by rw [(S.Dcs e he).symm]
       _ = e (s u) := rfl
@@ -331,7 +308,7 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   have hMrk : rk ↥M = 2 := (Std139.commSub_axis hw2 S he₀D he₀1).1
   have hMX : StableUnder X M := (Std139.commSub_axis hw2 S he₀D he₀1).2.2
   have hMs : ∀ u ∈ M, s u ∈ M :=
-    w1369_commSub_invariant_of_normalizes (R := Subgroup.zpowers e₀) (g := s)
+    Quasithin.commSub_top_stable151b (X := Subgroup.zpowers e₀) (g := s)
       (fun r hr => by rw [w1369_conj_eq_self_of_comm hes₀.symm hr]; exact hr)
   have hcostM : rk ↥M = 2 * rk ↥(commSub M (Subgroup.zpowers s)) :=
     s13_cost_inverted (W := W) (fun w => by rw [← pow_two]; exact hw2 w) S.s2
@@ -353,12 +330,12 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
   have hneU₀e : commSub U₀ (Subgroup.zpowers e₀) ≠ ⊥ := by
     intro hbot
     have hU₀fix : U₀ ≤ fixV (Subgroup.zpowers e₀) := commSub_eq_bot_iff.mp hbot
-    have he₀U₀ : ∀ u ∈ U₀, e₀ u = u := fun u hu => mem_fixV_zpowers_iff.mp (hU₀fix hu)
+    have he₀U₀ : ∀ u ∈ U₀, e₀ u = u := fun u hu => Quasithin.mem_fixV_zpowers_iff_apply.mp (hU₀fix hu)
     have heqU : ∀ u ∈ U, e₀ u = u :=
       w1369_eq_on_of_eq_on_inf_fixV hw2 hx3 hfixXz hs2 hsx (S.DX e₀ he₀D x hxX)
         (fun u hu => hUX x hxX u hu) hUs he₀U₀
     have hbotU : commSub U (Subgroup.zpowers e₀) = ⊥ :=
-      commSub_eq_bot_iff.mpr (fun u hu => mem_fixV_zpowers_iff.mpr (heqU u hu))
+      commSub_eq_bot_iff.mpr (fun u hu => Quasithin.mem_fixV_zpowers_iff_apply.mpr (heqU u hu))
     have hbotM : commSub ⊤ (Subgroup.zpowers e₀) = ⊥ := hMeq ▸ hbotU
     exact hMne hbotM
   have hrkU₀e : rk ↥(commSub U₀ (Subgroup.zpowers e₀)) = 1 := by
@@ -382,7 +359,7 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
       · have h : commSub U₀ (Subgroup.zpowers (1 : MulAut W)) = ⊥ := by
           rw [commSub_eq_bot_iff]
           intro u hu
-          exact mem_fixV_zpowers_iff.mpr rfl
+          exact Quasithin.mem_fixV_zpowers_iff_apply.mpr rfl
         rw [h]
         exact bot_le
       · exact (commSub_mono le_top le_rfl).trans (Std139.commSub_axis hw2 S he he1).2.1
@@ -392,14 +369,14 @@ theorem Std139.lemmaG (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n) (hn 
     rcases eq_or_ne e 1 with rfl | he1
     · rfl
     · have hY := Std139.fixV_eq_axis hw2 S he he1
-      exact mem_fixV_zpowers_iff.mp (hY ▸ ha.2)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hY ▸ ha.2)
   have hfaith : ∀ e ∈ D, (∀ u ∈ U₀, e u = u) → e = 1 := by
     intro e he hfix
     by_contra he1
     have hY := Std139.fixV_eq_axis hw2 S he he1
     have hU₀le : U₀ ≤ fixV (Subgroup.zpowers e) := by
       intro u hu
-      rw [mem_fixV_zpowers_iff]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       exact hfix u hu
     have hAeq : A₀ = U₀ := by
       apply le_antisymm inf_le_left

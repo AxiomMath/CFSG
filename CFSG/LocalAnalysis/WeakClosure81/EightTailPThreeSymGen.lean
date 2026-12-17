@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymSwaps
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymHyper
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymA
 import CFSG.LocalAnalysis.WeakClosure81.ThreeOneMatching
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -118,7 +119,7 @@ theorem fusionOddCore_le_closure {Y : Type} [Group Y] [Finite Y] {m : ℕ}
         (Subgroup.normalizer (symT t (P : Subgroup Y)) : Set Y))
   change fusionOddCore Y ≤ R
   have hgen := le_iSup_inf_centralizer_of_index_two (O := fusionOddCore Y) (Q := Q)
-    (CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y)
+    (CGT.Timmesfeld75.odd_card_fusionOddCore Y)
     (isElemAbelian_closure_symT h) (closure_symT_ne_bot h)
   refine hgen.trans ?_
   refine iSup_le fun B => ?_

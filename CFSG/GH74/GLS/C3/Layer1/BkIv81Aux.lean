@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -13,23 +16,9 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.Back
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_orderOf_two_of_ne_bot {H : Type*} [Group H] [Finite H] {E : Subgroup H}
-    (hE : IsPGroup 2 E) (hne : E ≠ ⊥) : ∃ y ∈ E, orderOf y = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hE
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    apply hne
-    exact Subgroup.eq_bot_of_card_eq E (by simpa using hn)
-  have h2 : 2 ∣ Nat.card E := by
-    rw [hn]
-    exact dvd_pow_self 2 hn0
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  exact ⟨y, y.2, by rw [Subgroup.orderOf_coe]; exact hy⟩
-
 theorem one_le_pRank_of_ne_bot {E : Subgroup G} (hE : IsPGroup 2 E) (hne : E ≠ ⊥) :
     1 ≤ pRank 2 ↥E := by
-  obtain ⟨y, hyE, hy⟩ := exists_orderOf_two_of_ne_bot hE hne
+  obtain ⟨y, hyE, hy⟩ := ABGTheoremB.exists_orderOf_eq_two hE hne
   exact (U1a.one_le_pRank_zpowers hy).trans (pRank_mono' (zpowers_le.mpr hyE))
 
 theorem exists_involution_central {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hR : IsPGroup 2 R)
@@ -54,7 +43,7 @@ theorem exists_involution_central {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hR : I
     exact h
   have hW : Q.subgroupOf P ⊓ center ↥P ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
   have hWp : IsPGroup 2 ↥(Q.subgroupOf P ⊓ center ↥P) := hPpP.to_subgroup _
-  obtain ⟨w, hw, hw2⟩ := exists_orderOf_two_of_ne_bot hWp hW
+  obtain ⟨w, hw, hw2⟩ := ABGTheoremB.exists_orderOf_eq_two hWp hW
   have hwQ : (w : G) ∈ Q := hw.1
   have hwc : ∀ y : ↥P, y * w = w * y := fun y => (Subgroup.mem_center_iff.mp hw.2 y)
   refine ⟨(w : G), hwQ, by rw [Subgroup.orderOf_coe]; exact hw2, fun r hr => ?_, fun q hq => ?_⟩
@@ -62,25 +51,6 @@ theorem exists_involution_central {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hR : I
     exact (congrArg Subtype.val this).symm
   · have := hwc ⟨q, hQP hq⟩
     exact (congrArg Subtype.val this).symm
-
-theorem isPCompIn_of_le {H H' K : Subgroup G} (h : IsPCompIn 2 H K) (hKH' : K ≤ H') (hH'H : H' ≤ H) :
-    IsPCompIn 2 H' K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hKH', ?_⟩
-  have h2 : K.subgroupOf H ≤ H'.subgroupOf H := fun x hx => hKH' hx
-  have h3 := CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_restrict_overgroup 2 h.2 h2
-  exact (CFSG.ComponentClassification.UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hH'H 2
-    Nat.prime_two).mp h3
-
-omit [Finite G] in
-theorem perfect_of_isPCompIn {H K : Subgroup G} (h : IsPCompIn 2 H K) : ⁅K, K⁆ = K := by
-  have hp : Group.IsPerfect (K.subgroupOf H) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h.2
-  have hp' : Group.IsPerfect K := by
-    have e := Subgroup.subgroupOfEquivOfLe h.1
-    have := hp
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
 
 theorem le_of_perfect_of_le_sup_odd {A N O : Subgroup G} (hA : ⁅A, A⁆ = A)
     (hO : Odd (Nat.card O)) (hON : O ≤ normalizer (N : Set G)) (hAle : A ≤ N ⊔ O) : A ≤ N := by
@@ -132,13 +102,6 @@ theorem le_of_perfect_of_le_sup_odd {A N O : Subgroup G} (hA : ⁅A, A⁆ = A)
     exact this
   have h2 : (Subgroup.inclusion hAle ⟨a, ha⟩ : ↥J) ∈ N.subgroupOf J := (QuotientGroup.eq_one_iff _).mp h1
   exact h2
-
-theorem inf_pPrimeCoreOf_le' {L M : Subgroup G} (hLM : L ≤ M) :
-    L ⊓ pPrimeCoreOf 2 M ≤ pPrimeCoreOf 2 L := by
-  refine Back.Setup91.le_pPrimeCoreOf_of_normalized inf_le_left (fun c hc w hw => ?_) ?_
-  · exact ⟨L.mul_mem (L.mul_mem hc hw.1) (L.inv_mem hc),
-      TwoThin.pPrimeCoreOf_normalized M (hLM hc) hw.2⟩
-  · exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem isSylowOf_of_cover {K L O S : Subgroup G} (hKL : K ≤ L) (hOL : O ≤ L)
     (hO : Odd (Nat.card O)) (hOn : ∀ l ∈ L, ∀ o ∈ O, l * o * l⁻¹ ∈ O) (hcov : L ≤ K ⊔ O)

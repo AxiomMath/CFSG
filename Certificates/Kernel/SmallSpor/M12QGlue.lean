@@ -7,6 +7,7 @@ import Certificates.Kernel.SporSch.Mathieu.M12Facts
 import CFSG.Certificates.Kernel.ListBridge.TwinSound
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.ClassicalInvolution.SmallCases.Sporadic.M12Inputs
+import CFSG.Shared.Certificates.Kernel.SmallSpor.M12Checks
 
 namespace CertificateChecks.KernelSmallSpor.M12Q
 
@@ -19,38 +20,20 @@ open CertificateChecks.KernelSmallSpor.M12 CertificateChecks.KernelSporSch
 open CFSG.KLie.CT (notB)
 open CFSG.KC.BfsPin (bfsK_canon allN_intro)
 
-theorem notB_eq {b : Bool} (h : notB b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h (by decide)
-
-theorem bIf_or {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) t true c = true) :
-    c = true ∨ t = true := by
-  cases c
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-theorem k1_eq : m12KGens1 = m12CentWords1.map (evalCodes [m12gA, m12gB]) := by
-  simp only [m12KGens1, tabWords, tab_eq]
-
-theorem lenK1 : m12KGens1.length = EK1.ng := by
-  rw [Nat.eq_of_beq_eq_true nums.1, k1_eq, List.length_map]
-  rfl
-
 theorem prepK1 : ∀ j < EK1.ng, PRep 12 4 (EK1.G j) (m12KGens1.getD j 1) := by
   intro j hj
   rw [Nat.eq_of_beq_eq_true (allN_spec bindK1 j (by rwa [← Nat.eq_of_beq_eq_true nums.1]))]
-  rw [k1_eq]
+  rw [M12.k1_eq]
   have hj' : j < (m12CentWords1.map (evalCodes [m12gA, m12gB])).length := by
-    rw [← k1_eq, lenK1]
+    rw [← M12.k1_eq, M12.lenK1]
     exact hj
   exact prep_of_imageList (M12OC.chainC1.2.2.2.1 j hj')
 
 theorem memK (g : Equiv.Perm (Fin 12)) :
     g ∈ enumerationTab m12CentQ1 ↔ ∃ i < EK1.N, PRep 12 4 (EK1.T i) g := by
   rw [mem_enumerationTab_iff m12CentQ1 M12OC.cent1.1, m12CentQ1, certificate_originalSubgroup,
-    ← k1_eq]
-  exact (enum_closure EK1.ok lenK1 prepK1).1 g
+    ← M12.k1_eq]
+  exact (enum_closure EK1.ok M12.lenK1 prepK1).1 g
 
 theorem crK {i : Nat} {g : Equiv.Perm (Fin 12)} (hi : i < EK1.N) (hp : PRep 12 4 (EK1.T i) g) :
     CR 12 4 (EK1.T i) g := ⟨bfsK_canon EK1.ok i hi, hp⟩
@@ -66,8 +49,6 @@ theorem wordB {wd : List Int} (hw : abOK wd = true) :
     PRep 12 4 (wB wd) (evalCodes [m12gA, m12bp] wd) :=
   prep_of_imageList (abWordK_rep' M12OC.szOK' M12OC.imgA imgBp M12OC.pA bindBp.2 hw)
 
-theorem eqB {P Q : Nat} (h : Nat.beq P Q = true) : P = Q := Nat.eq_of_beq_eq_true h
-
 theorem shape_of {Q : Nat → Nat} (h : q8K Q = true) :
     Q 0 = pidn 12 4 ∧ Q 2 = pcomp 12 4 (mask 4) (Q 1) (Q 1) ∧
       Q 3 = pcomp 12 4 (mask 4) (Q 2) (Q 1) ∧ Q 5 = pcomp 12 4 (mask 4) (Q 1) (Q 4) ∧
@@ -78,7 +59,7 @@ theorem shape_of {Q : Nat → Nat} (h : q8K Q = true) :
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h
-  exact ⟨eqB h0, eqB h2, eqB h3, eqB h5, eqB h6, eqB h7⟩
+  exact ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6, Nat.eq_of_beq_eq_true h7⟩
 
 theorem twin_of {Q : Nat → Nat} {i j : Equiv.Perm (Fin 12)} (hs : q8K Q = true)
     (hc : allN 8 (fun k => canonK 12 4 (mask 4) (12 * 4) (Q k)) = true)
@@ -90,22 +71,22 @@ theorem twin_of {Q : Nat → Nat} {i j : Equiv.Perm (Fin 12)} (hs : q8K Q = true
 
 theorem prepQ0 : PRep 12 4 (Q0 1) (evalCodes [m12gA, m12gB] wI0) ∧
     PRep 12 4 (Q0 4) (evalCodes [m12gA, m12gB] wJ0) := by
-  rw [eqB binds.1, eqB binds.2.1]
+  rw [Nat.eq_of_beq_eq_true binds.1, Nat.eq_of_beq_eq_true binds.2.1]
   exact ⟨wordA words.1, wordA words.2.1⟩
 
 theorem prepQ1 : PRep 12 4 (Q1 1) (evalCodes [m12gA, m12gB] wI1) ∧
     PRep 12 4 (Q1 4) (evalCodes [m12gA, m12gB] wJ1) := by
-  rw [eqB binds.2.2.1, eqB binds.2.2.2.1]
+  rw [Nat.eq_of_beq_eq_true binds.2.2.1, Nat.eq_of_beq_eq_true binds.2.2.2.1]
   exact ⟨wordA words.2.2.1, wordA words.2.2.2.1⟩
 
 theorem prepB0 : PRep 12 4 (B0 1) (evalCodes [m12gA, m12bp] wI0) ∧
     PRep 12 4 (B0 4) (evalCodes [m12gA, m12bp] wJ0) := by
-  rw [eqB binds.2.2.2.2.1, eqB binds.2.2.2.2.2.1]
+  rw [Nat.eq_of_beq_eq_true binds.2.2.2.2.1, Nat.eq_of_beq_eq_true binds.2.2.2.2.2.1]
   exact ⟨wordB words.1, wordB words.2.1⟩
 
 theorem prepB1 : PRep 12 4 (B1 1) (evalCodes [m12gA, m12bp] wI1) ∧
     PRep 12 4 (B1 4) (evalCodes [m12gA, m12bp] wJ1) := by
-  rw [eqB binds.2.2.2.2.2.2.1, eqB binds.2.2.2.2.2.2.2.1]
+  rw [Nat.eq_of_beq_eq_true binds.2.2.2.2.2.2.1, Nat.eq_of_beq_eq_true binds.2.2.2.2.2.2.2.1]
   exact ⟨wordB words.2.2.1, wordB words.2.2.2.1⟩
 
 @[reducible] def TW (S : List (Equiv.Perm (Fin 12))) (Q : Nat → Nat) (wi wj : List Int) : Prop :=
@@ -135,7 +116,7 @@ theorem crR : CR 12 4 M12OC.R0 m12Rep1 := ⟨canon.2.2.2.2.1, prep_of_imageList 
 
 theorem crG : CR 12 4 (WV 2) (evalCodes [m12gA, m12gB] wG) := by
   refine ⟨canon.2.2.2.2.2, ?_⟩
-  rw [eqB binds.2.2.2.2.2.2.2.2]
+  rw [Nat.eq_of_beq_eq_true binds.2.2.2.2.2.2.2.2]
   exact wordA words.2.2.2.2
 
 theorem crOne : CR 12 4 (pidn 12 4) 1 := CR.one M12OC.szOK'
@@ -187,18 +168,18 @@ theorem c3 : chkRoots () = true := by
   rw [Orb.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hA : x ∈ quatL0 () ∨ x ∈ quatL1 () := by
-    rcases bIf_or h1 with h | h
+    rcases MaxD2.bor_e h1 with h | h
     · exact Or.inl ((L0.mem_iff hck).2 h)
     · exact Or.inr ((L1.mem_iff hck).2 h)
   refine ⟨hA, fun y hy => ?_⟩
   obtain ⟨l, hl, hcl⟩ := root_cr hy
   have h3 := allN_spec h2 l hl
   rw [Orb.strictB_eq] at h3
-  rcases bIf_or h3 with h | h
+  rcases MaxD2.bor_e h3 with h | h
   · have : x * y = y * x := ((hck.mul hcl).beq_iff (hcl.mul hck)).2 h
     first
       | exact Or.inl (Or.inl this)
-  · rcases bIf_or h with h | h
+  · rcases MaxD2.bor_e h with h | h
     · obtain ⟨ha, hb⟩ := (bAnd_iff _ _).1 h
       have : x ∈ quatL0 () ∧ y ∈ quatL0 () := ⟨(L0.mem_iff hck).2 ha, (L0.mem_iff hcl).2 hb⟩
       first
@@ -259,16 +240,16 @@ theorem c6 : chkWit () = true := by
   obtain ⟨w1, w2, w3, w4⟩ := wit
   refine ⟨⟨⟨fun e => ?_, fun e => ?_⟩, fun a ha => ?_⟩, ?_⟩
   · have := (crU.beq_iff crOne).1 e
-    rw [notB_eq w1] at this
+    rw [KernelCo2W11.ob_notB w1] at this
     exact Bool.noConfusion this
   · have := ((crU.mul crU).beq_iff crOne).1 e
-    rw [notB_eq w2] at this
+    rw [KernelCo2W11.ob_notB w2] at this
     exact Bool.noConfusion this
   · obtain ⟨k, hk, hck⟩ := L0.cr ha
     exact (L0.mem_iff ((crU.mul hck).mul crU.inv)).2 (allN_spec w3 k hk)
   · rw [Bool.eq_false_iff]
     intro hall
-    have h4 := notB_eq w4
+    have h4 := KernelCo2W11.ob_notB w4
     have hall' : allN 8 (fun a => inK 8 Q0 (cj (cj (WV 2) (Q1 6)) (Q0 a))) = true := by
       refine allN_intro fun k hk => ?_
       obtain ⟨x, hx, hcx⟩ := L0.exists_cr hk
@@ -308,7 +289,7 @@ theorem c7 : chkMeet () = true := by
   · rw [hin] at h
     have h' : Bool.rec (motive := fun _ => Bool) (Nat.beq (Q0 k) M12OC.R0) true
         (Nat.beq (Q0 k) (pidn 12 4)) = true := h
-    rcases bIf_or h' with h | h
+    rcases MaxD2.bor_e h' with h | h
     · have : a = 1 := (hck.beq_iff crOne).2 h
       first
         | exact Or.inl (Or.inr this)

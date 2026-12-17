@@ -15,25 +15,6 @@ private theorem j9poly_natDegree : j9poly.natDegree = 3 := by
   unfold j9poly
   compute_degree!
 
-private theorem F2_eq_zero_or_one (x : F2) : x = 0 ∨ x = 1 := by
-  have : Fintype F2 := Fintype.ofFinite F2
-  have hcard : Fintype.card F2 = 2 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 1 (by norm_num)]
-    norm_num
-  have hx2 : x ^ 2 = x := by
-    have := FiniteField.pow_card (K := F2) x
-    rwa [hcard] at this
-  have hzero : x * (x + 1) = 0 := by
-    rw [mul_add, mul_one, ← pow_two, hx2]
-    exact CharTwo.add_self_eq_zero x
-  rcases mul_eq_zero.mp hzero with h | h
-  · exact Or.inl h
-  · refine Or.inr ?_
-    calc x = x + (1 + 1) := by rw [CharTwo.add_self_eq_zero, add_zero]
-      _ = (x + 1) + 1 := by rw [add_assoc]
-      _ = 0 + 1 := by rw [h]
-      _ = 1 := by rw [zero_add]
-
 private theorem j9poly_irreducible : Irreducible j9poly := by
   apply Polynomial.irreducible_of_degree_le_three_of_not_isRoot
   · rw [j9poly_natDegree]

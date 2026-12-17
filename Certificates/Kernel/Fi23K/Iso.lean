@@ -27,7 +27,7 @@ theorem card_Xc_eq : Nat.card Xc = 4089470473293004800 :=
   le_antisymm card_Xc (card_T23_ge.trans (Subgroup.card_le_of_le T23_le))
 
 theorem phiX_injective : Function.Injective phiX := by
-  obtain ⟨hf, hc⟩ := CFSG.Sporadic.Presentation.Fi23.finite_card_le
+  obtain ⟨hf, hc⟩ := Certificates.certificate9111
   have hf' : Finite (PresentedGroup P23.relatorSet) := hf
   have hsurj := phiX.rangeRestrict_surjective
   have hcard : Nat.card phiX.range = Nat.card (PresentedGroup P23.relatorSet) := by

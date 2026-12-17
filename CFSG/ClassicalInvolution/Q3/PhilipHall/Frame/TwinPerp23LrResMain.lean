@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LrResLift
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LrResSL4Inv
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LrResSL4Gauss
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LrResSp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -103,17 +104,6 @@ noncomputable def spCongr {K L : Type} [Field K] [Field L] (e : K ≃+* L) :
         refine ⟨(glMapEquiv e).symm B, (glMapEquiv_mem_statedSp e _).mp ?_, by simp⟩
         simpa using hB))
 
-theorem central_kernel_comp {K K' L : Type*} [Group K] [Group K'] [Group L] (τ : K ≃* K')
-    (φ : K' →* L) (hk : φ.ker ≤ Subgroup.center K') :
-    (φ.comp τ.toMonoidHom).ker ≤ Subgroup.center K := by
-  intro x hx
-  have h1 : τ x ∈ Subgroup.center K' := hk (show φ (τ x) = 1 from MonoidHom.mem_ker.mp hx)
-  rw [← Subgroup.map_center_eq τ] at h1
-  obtain ⟨z, hz, hzx⟩ := h1
-  have : z = x := τ.injective hzx
-  rw [← this]
-  exact hz
-
 theorem res_sl4 {L : Type} [Group L] [Finite L] (φ : SL(4, ZMod 3) →* L)
     (hs : Function.Surjective φ) (hk : φ.ker ≤ Subgroup.center SL(4, ZMod 3)) {y : L}
     (hy2 : y * y = 1) (hyc : y ∉ Subgroup.center L) :
@@ -156,9 +146,9 @@ theorem luResFact_proved : LuResFact := by
   rcases hL with ⟨φ, hφs, hφk⟩ | ⟨φ, hφs, hφk⟩
   · let τ := Res.slCongr e 4
     exact Res.res_sl4 (φ.comp τ.toMonoidHom) (hφs.comp τ.surjective)
-      (Res.central_kernel_comp τ φ hφk) hy2 hyc
+      (central_kernel_comp τ φ hφk) hy2 hyc
   · let τ := Res.spCongr e
     exact Res.res_sp4 (φ.comp τ.toMonoidHom) (hφs.comp τ.surjective)
-      (Res.central_kernel_comp τ φ hφk) hy2 hyc
+      (central_kernel_comp τ φ hφk) hy2 hyc
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc

@@ -17,10 +17,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointPlusBorel
 open CFSG.LocalAnalysis.ComponentInitial
 open scoped MatrixGroups
 
-theorem isSubnormal_map_hom {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    {H K : Subgroup G} (h : IsSubnormal H K) : IsSubnormal (H.map f) (K.map f) :=
-  h.map f
-
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {z : Y}
 
 omit [Finite Y] in
@@ -162,7 +158,7 @@ theorem oddCoreIn_eq_bot_of_root : oddCoreIn (Subgroup.centralizer ({z} : Set Y)
     have h1 : orderOf α ∣ orderOf o :=
       orderOf_map_dvd ((MulAut.congr e).toMonoidHom.comp MulAut.conjNormal) o
     exact (odd_card_oddCoreIn C).of_dvd_nat (h1.trans (Subgroup.orderOf_dvd_natCard O ho))
-  have hF := smul_eq_of_fix_block natCard_galoisField_three g hg2 hc horth h hdim hw hw0 hwQ α
+  have hF := smul_eq_of_fix_block Q3Z.natCard_galoisField_three g hg2 hc horth h hdim hw hw0 hwQ α
     hαodd (fun A => hαfix _ (rhoL_comm_mk g hc horth h hdim A))
     (fun B => hαfix _ (rhoR_comm_mk g hc horth h hdim B))
   obtain ⟨y, hy⟩ := exists_eq_conj_of_smul_statedPointFamily α hF hαodd
@@ -197,15 +193,15 @@ theorem mem_of_root (hz : IsClassicalMember3 L z) :
       IsSubnormal R (Subgroup.centralizer ({QuotientGroup.mk g} : Set _)) →
         IsSubnormal (R.map j) (Subgroup.centralizer ({z} : Set Y)) := by
     intro R hR
-    have h1 := isSubnormal_map_hom j hR
+    have h1 := Open.IsSubnormal.map j hR
     rw [hC] at h1
-    exact isSubnormal_trans h1 (isSubnormal_of_normal_subgroupOf inf_le_right
+    exact Open.IsSubnormal.trans h1 (Quasithin.A3.subnormal_of_normal inf_le_right
       (inf_centralizer_normal T z))
   have hequiv : ∀ ρ : SL(2, GaloisField 3 1) →*
       StatedProj (StatedOmega (StatedQuadPlus 4 (GaloisField 3 1))), Function.Injective ρ →
         Nonempty (↥(ρ.range.map j) ≃* SL(2, ZMod 3)) := by
     intro ρ hρ
-    obtain ⟨e₃⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three natCard_galoisField_three
+    obtain ⟨e₃⟩ := nonempty_mulEquiv_sl2Three_of_natCard_eq_three Q3Z.natCard_galoisField_three
     rw [MonoidHom.map_range]
     exact ⟨(MonoidHom.ofInjective (f := j.comp ρ) (hjinj.comp hρ)).symm.trans e₃⟩
   have hzJ : ∀ ρ : SL(2, GaloisField 3 1) →*
@@ -247,7 +243,7 @@ theorem mem_of_root (hz : IsClassicalMember3 L z) :
       orderOf_map_dvd ((MulAut.congr e).toMonoidHom.comp MulAut.conjNormal) x
     rw [hk] at h3
     exact (Odd.pow (by decide : Odd 3)).of_dvd_nat h3
-  have hF := smul_eq_of_fix_block natCard_galoisField_three g hg2 hc horth h hdim hw hw0 hwQ α
+  have hF := smul_eq_of_fix_block Q3Z.natCard_galoisField_three g hg2 hc horth h hdim hw hw0 hwQ α
     hαodd (hfix _ h1 x hx) (hfix _ h2 x hx)
   obtain ⟨y, hy⟩ := exists_eq_conj_of_smul_statedPointFamily α hF hαodd
   exact mem_of_congr_mem_inner hCT e ⟨y, hy.symm⟩

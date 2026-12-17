@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6Index
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6Dim
 public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaConsumers
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -16,14 +17,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 namespace HS6
 
-theorem Vt_le_Wt (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
-    (hs : Sec5Hyp hc n t) : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := by
-  have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
-  have hel := hc.Vt_isElemAbelian h35 hs.mem hs.notQ
-  intro v hv
-  refine ⟨hc.Vt_le_Q t hv, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-  exact congrArg Subtype.val (hel.1.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩)
-
 theorem card_Vt_sq_le (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec5Hyp hc n t) :
     Nat.card ↥(Vt M (LB M Q B) B Z t) * Nat.card ↥(Vt M (LB M Q B) B Z t) ≤
@@ -36,7 +29,7 @@ theorem card_Vt_sq_le (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t 
 theorem four_le_of_omegaPlus_two (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec5Hyp hc n t) (h : OmegaPlusNat hc t 2) : 4 ≤ n := by
   obtain ⟨K, fK, finK, hK, hnat⟩ := h
-  have hV := card_of_naturalRep hnat sec39_Z_le_Vt hK
+  have hV := card_of_naturalRep hnat aux_Z_le_Vt hK
   have hsq := card_Vt_sq_le h34 hc hs
   have hcardι : Fintype.card (Fin 2 ⊕ Fin 2) = 4 := by simp
   have hw : Nat.card Q = Nat.card Z ^ (2 * n + 1) := hs.width

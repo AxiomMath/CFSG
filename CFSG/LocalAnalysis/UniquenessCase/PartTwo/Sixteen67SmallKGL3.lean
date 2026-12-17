@@ -7,6 +7,8 @@ import CFSG.Quasithin.Vol2.Ch11SecOE7F
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Orders
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.RankThree.PartTwo.Sec15.Sylow155R1OddL3Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -86,7 +88,7 @@ theorem k67_l3u3_elemAbelian_le {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q)
     (hBn : ∀ t ∈ J ⊓ centralizer ({x} : Set Q), t ∈ normalizer (B : Set Q)) : B ≤ J := by
   have := hJ
   obtain ⟨hcyc, hcard⟩ := s1667_kg_l3u3_centralizer J hC1 h hx hx3
-  obtain ⟨g, hgT, hgen⟩ := s1667_kg_exists_generator hcyc
+  obtain ⟨g, hgT, hgen⟩ := exists_gen_of_cyclic hcyc
   have hgJ : g ∈ J := (Subgroup.mem_inf.mp hgT).1
   have hgx : g ∈ centralizer ({x} : Set Q) := (Subgroup.mem_inf.mp hgT).2
   have hzT : zpowers g = J ⊓ centralizer ({x} : Set Q) :=
@@ -149,7 +151,7 @@ theorem k67CaseIIIAt_l3u3 {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q) (hJ :
     K67CaseIIIAt Q J := by
   intro x hxJ hx3 E hE hE4 hEJ hEx W hW hW1 hWx hWE hN
   have hTn : ∀ t ∈ J ⊓ centralizer ({x} : Set Q), t ∈ normalizer (W : Set Q) := fun t ht =>
-    (hN t (s1667_kg_mem_normalizer_zpowers_of_mem_centralizer (Subgroup.mem_inf.mp ht).2)).2
+    (hN t (mem_normalizer_zpowers_of_mem_centralizer (Subgroup.mem_inf.mp ht).2)).2
   have hWJ : W ≤ J := k67_l3u3_elemAbelian_le J hJ hC hC1 hC2 hq h hxJ hx3 hW hWx hTn
   obtain ⟨-, hcard⟩ := s1667_kg_l3u3_centralizer J hC1 h hxJ hx3
   obtain ⟨w, hwW, hw1⟩ : ∃ w ∈ W, w ≠ 1 := by

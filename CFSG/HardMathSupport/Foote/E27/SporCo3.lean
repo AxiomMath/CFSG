@@ -1,11 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.Kill
-public import Certificates.Certificate131000
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
 public import CFSG.Sporadic.Schreier.Co3Faithful
 public import Certificates.Data.TripleCoverLift.HN
+import Certificates.Kernel.E27Lie.Co3Facts
 
 public section
 
@@ -20,7 +20,7 @@ theorem E27Config.false_of_co3 {X : Type} [Group X] [Finite X] {K R T : Subgroup
     (h : E27Config X K R T z) (hz : z ∈ K) (e : ↥K ≃* CFSG.Blueprint.NativeSporadic.Co3) :
     False := by
   have e' : ↥K ≃* ↥co3P := e.trans co3PermEquiv
-  obtain ⟨S, hS, hprop⟩ := Certificates.certificate131000
+  obtain ⟨S, hS, hprop⟩ := CertificateChecks.KernelE27Lie.Co3.co3_sylow
   exact h.false_of_sylow_table hz e' S hS hprop
 
 theorem E27Config.false_of_sporadic_co3 {X : Type} [Group X] [Finite X] {K R T : Subgroup X}

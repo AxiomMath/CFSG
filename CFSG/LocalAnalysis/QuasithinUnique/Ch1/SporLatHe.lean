@@ -18,6 +18,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBase
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRep
 public import CFSG.Sporadic.He
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHeInputs
+import Certificates.Kernel.LocalQT.Base.C4141
+import Certificates.Kernel.LocalQT.Base.C4141H
 
 public section
 
@@ -44,10 +46,6 @@ theorem he_tb
     simp [heTb, CFSG.Sporadic.He.orb]
   rw [this, Array.toArray_toList]
 
-theorem he_card
-    : Nat.card CFSG.Sporadic.He.J = 2 ^ 10 * 3935925 := by
-  rw [CFSG.Sporadic.He.card_J]; norm_num
-
 theorem he_cert' : BaseCertS 8330 heB
     (slpTabsA (tab 8330 (CFSG.Sporadic.He.a : CFSG.Sporadic.He.J)).toArray
       (tab 8330 (CFSG.Sporadic.He.b : CFSG.Sporadic.He.J)).toArray heProg) heQp
@@ -55,7 +53,7 @@ theorem he_cert' : BaseCertS 8330 heB
   rw [he_ta, he_tb]
   have : slpTabsA heTa heTb heProg = heSLP := by simp [heSLP]
   rw [this]
-  exact he_cert
+  exact KD.LQT.C4141.cert
 
 @[expose] noncomputable def heSg : List CFSG.Sporadic.He.J :=
   heQp.map fun p => (slpElts CFSG.Sporadic.He.a CFSG.Sporadic.He.b heProg).getD p.1 1
@@ -63,7 +61,7 @@ theorem he_cert' : BaseCertS 8330 heB
 theorem he_sGens :
     genTabs 8330 heSg = heSTabsC ∧ Nat.card (Subgroup.closure {x | x ∈ heSg}) = 2 ^ 10 := by
   have := sGens_of_baseCertS (n := 8330) heB he_base_lt he_base_property CFSG.Sporadic.He.a
-    CFSG.Sporadic.He.b heProg he_valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
+    CFSG.Sporadic.He.b heProg KD.LQT.C4141.valid heQp 170 249 253 251 255 heEnum.1 heEnum.2.1
     heEnum.2.2 10 he_cert'
   refine ⟨?_, this.2⟩
   rw [heSg, this.1, he_ta, he_tb]
@@ -76,7 +74,7 @@ theorem heLatK_mw_size : heLatK.mw.size = 11 := rfl
     : LatCtx CFSG.Sporadic.He.J 8330 (List ℕ) :=
   LatCtx.ofFacts ptLab (PtValid 8330) ptLab_lawful heDelta he_delta_valid CFSG.Sporadic.He.a
     CFSG.Sporadic.He.b heTa heTb he_ta he_tb CFSG.Sporadic.He.closure_ab heLatK heSg 10
-    he_sGens.1 he_sGens.2 3935925 (by rw [he_card, mul_comm]) hHe.facts.1 hHe.facts.2.2.2.1
+    he_sGens.1 he_sGens.2 3935925 (by rw [KD.HeDc.he_card, mul_comm]) hHe.facts.1 hHe.facts.2.2.2.1
     (fun Z hZ => by
       obtain ⟨j, hj, e⟩ := hHe.facts.2.2.2.2 Z hZ
       exact ⟨j, by rw [heLatK_mw_size]; exact hj, e⟩)
@@ -195,7 +193,7 @@ theorem he_S_sylow
     : IsSylowTwoOf (heCtx hHe).S ⊤ := by
   refine K1.isSylowTwoOf_top_iff.mpr ⟨(heCtx hHe).S_isPGroup, ?_⟩
   have h1 := Subgroup.card_mul_index (heCtx hHe).S
-  rw [(heCtx hHe).S_card, he_card] at h1
+  rw [(heCtx hHe).S_card, KD.HeDc.he_card] at h1
   have h2 : (heCtx hHe).S.index = 3935925 := by
     have : (heCtx hHe).k = 10 := rfl
     rw [this] at h1

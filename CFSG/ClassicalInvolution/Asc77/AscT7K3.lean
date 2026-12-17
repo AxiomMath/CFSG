@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7K2
 public import CFSG.ClassicalInvolution.Asc77.AscE187Img
 public import CFSG.ClassicalInvolution.Asc77.AscT7BThmE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -90,10 +91,10 @@ theorem le_gamma2_of_sylow (hs : Hyp23Setting p f Ω K K' z) (hd : Hyp23bData Ω
     have hiz : i ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hzi.symm
     have hie : e * i = i * e := (Subgroup.mem_centralizer_singleton_iff.mp hiC).symm
-    exact le_gamma2 hAB hA ⟨hiz, T7B.mem_centralizer_closure_pair hzi hie⟩
+    exact le_gamma2 hAB hA ⟨hiz, mem_centralizer_closure_pair hzi hie⟩
   · exact oddCore_le_gamma2 hs hd
       (CFSG.ClassicalInvolution.Balance.oddCoreIn_le_of_isSubnormal
-        (T7A.isSubnormal_centralizer hΩ hLΩ hzL) hn)
+        (AscE184Sect.isSubnormal_member hΩ hLΩ hzL) hn)
 
 
 theorem centralizer_z_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
@@ -118,7 +119,7 @@ theorem centralizer_z_le_gamma2 (hs : Hyp23Setting p f Ω K K' z)
     · exact huB
     · exact hzB
   have hcz : z * c₀ = c₀ * z := (Subgroup.mem_centralizer_singleton_iff.mp hc₀).symm
-  exact le_gamma2 hAB hA ⟨hc₀, T7B.mem_centralizer_closure_pair hcomm.symm hcz⟩
+  exact le_gamma2 hAB hA ⟨hc₀, mem_centralizer_closure_pair hcomm.symm hcz⟩
 
 end T7K
 

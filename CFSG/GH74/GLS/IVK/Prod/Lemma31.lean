@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Prod.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem invol_coset (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁
     simpa [mul_assoc] using this
   set a' := t * a * t⁻¹ with ha'
   set b' := t * b * t⁻¹ with hb'
-  have ha'K : a' ∈ K₂ := swap_mem₁ hK ha
+  have ha'K : a' ∈ K₂ := mem_of_map hK ha
   have hb'K : b' ∈ K₁ := swap_mem₂ ht2 hK hb
   have h1 : a * b * a' * b' = 1 := by
     have : (a * b * t) * (a * b * t) = a * b * a' * b' * (t * t) := by
@@ -97,7 +98,7 @@ theorem invol_coset (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁
   map_one' := by simp
   map_mul' a a' := by
     have hc : (a' : H) * (t * a * t⁻¹) = (t * a * t⁻¹) * a' :=
-      h.comm a' a'.2 _ (swap_mem₁ hK a.2)
+      h.comm a' a'.2 _ (mem_of_map hK a.2)
     calc ((a * a' : ↥K₁) : H) * (t * ((a * a' : ↥K₁) : H) * t⁻¹)
         = (a : H) * ((a' : H) * (t * a * t⁻¹)) * (t * a' * t⁻¹) := by
           simp only [Subgroup.coe_mul]; group
@@ -157,7 +158,7 @@ theorem centralizer_equiv (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z �
     ⟨zHom z hzo, fun _ => rfl⟩
   have hzK : ∀ x ∈ K₁ ⊔ K₂, Commute x z := fun x hx => (h.z_comm hz hx).symm
   have hNmem : ∀ a : ↥K₁, h.normHom t hK a ∈ K₁ ⊔ K₂ := fun a =>
-    Subgroup.mul_mem_sup a.2 (swap_mem₁ hK a.2)
+    Subgroup.mul_mem_sup a.2 (mem_of_map hK a.2)
   have hzpow : ∀ k : ℕ, z ^ k ∈ K₁ ⊔ K₂ := fun k =>
     pow_mem (Subgroup.mem_sup_left hz.1) k
   have hcomm : ∀ (a : ↥K₁) (ε : Multiplicative (ZMod 2)), Commute (h.normHom t hK a) (ζ ε) := by
@@ -178,7 +179,7 @@ theorem centralizer_equiv (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z �
         _ = a := by rw [← mul_inv_rev, ht2]; group
     have e3 : t * z ^ k * t⁻¹ = z ^ k := by
       rw [← conj_pow, hzt]
-    rw [e1, e2, e3, ← h.comm a a.2 _ (swap_mem₁ hK a.2)]
+    rw [e1, e2, e3, ← h.comm a a.2 _ (mem_of_map hK a.2)]
   have hmem : ∀ p, Φ p ∈ centralizer ({t} : Set H) ⊓ (K₁ ⊔ K₂) := by
     intro p
     refine ⟨?_, ?_⟩
@@ -201,7 +202,7 @@ theorem centralizer_equiv (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z �
         _ = a * b := by group
     set a' := t * a * t⁻¹ with ha'
     set b' := t * b * t⁻¹ with hb'
-    have ha'K : a' ∈ K₂ := swap_mem₁ hK ha
+    have ha'K : a' ∈ K₂ := mem_of_map hK ha
     have hb'K : b' ∈ K₁ := swap_mem₂ ht2 hK hb
     have hexp : t * (a * b) * t⁻¹ = a' * b' := by simp only [ha', hb']; group
     have hc' : a' * b' = b' * a' := (h.comm b' hb'K a' ha'K).symm
@@ -286,7 +287,7 @@ theorem centralizer_equiv (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z �
           rw [← mul_assoc]
           exact h1'
         rw [this]
-        exact K₂.inv_mem (K₂.mul_mem (swap_mem₁ hK a.2) (pow_mem hz.2 k))
+        exact K₂.inv_mem (K₂.mul_mem (mem_of_map hK a.2) (pow_mem hz.2 k))
       have hacase := hcases a ⟨a.2, haK₂⟩
       have hε : ε = 1 := by
         rw [← zHom_eq_one_iff z hz1 hzo ε]

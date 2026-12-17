@@ -3,6 +3,8 @@ module
 public import Certificates.Data.CFSGNative.Co2Rank.Dfs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,11 +43,6 @@ theorem Setting.adj_symm (h : Setting n v adj pr) {i j : ℕ} (hij : adj i j = t
   rw [h.adj_iff] at hij ⊢
   obtain ⟨hi, hj, hc, k, hk, hkv⟩ := hij
   exact ⟨hj, hi, hc.symm, k, hk, by rw [hkv]; exact hc⟩
-
-theorem mul_eq_one_imp {x y : G} (hy : y * y = 1) (h : x * y = 1) : x = y := by
-  calc x = x * (y * y) := by rw [hy, mul_one]
-    _ = (x * y) * y := by rw [mul_assoc]
-    _ = y := by rw [h, one_mul]
 
 theorem card_le_Sset (S : List ℕ) {F : Finset G} (h : ∀ x ∈ F, x ∈ Sset v S) :
     F.card ≤ S.length + 1 := by

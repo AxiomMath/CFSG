@@ -24,8 +24,8 @@ theorem laurent_T_injective : Function.Injective (LaurentPolynomial.T (R := k)) 
   intro m n hmn
   have h := congrArg (fun z : LaurentPolynomial k => z.coeff m) hmn
   simp only [LaurentPolynomial.T_apply] at h
-  by_cases hnm : n = m
-  · exact hnm.symm
+  by_cases hnm : m = n
+  · exact hnm
   · rw [ite_eq_right hnm] at h
     simp at h
 

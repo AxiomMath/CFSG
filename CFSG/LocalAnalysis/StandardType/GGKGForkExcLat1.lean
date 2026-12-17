@@ -26,24 +26,11 @@ theorem ggKGEl_mat_mulVec {τ : Tag} (v : WeylGroup τ) (y : Fin τ.rank → ℤ
   funext i
   simp only [Matrix.mulVec, ggKGEl_mat_apply, dotProduct]
 
-theorem ggKGEl_smul_eq_sum_smul {τ : Tag} (v : WeylGroup τ) (γ : Fin τ.rank → ℤ) :
-    (v • γ : Fin τ.rank → ℤ) =
-      ∑ i, γ i • (v • (Pi.single i 1 : Fin τ.rank → ℤ)) := by
-  conv_lhs => rw [smul_def, pi_eq_sum_univ γ]
-  rw [map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hs : (fun j => if i = j then (1 : ℤ) else 0) = (Pi.single i 1 : Fin τ.rank → ℤ) := by
-    funext j
-    rw [Pi.single_apply]
-    by_cases h : i = j <;> simp [h, eq_comm]
-  rw [map_zsmul, hs]
-  rfl
-
 theorem ggKGEl_dot_mat_mulVec {τ : Tag} (v : WeylGroup τ) (γ y : Fin τ.rank → ℤ) :
     γ ⬝ᵥ (ggKGEl_mat v).mulVec y = (v⁻¹ • γ) ⬝ᵥ y := by
   rw [ggKGEl_mat_mulVec]
   simp only [dotProduct]
-  rw [ggKGEl_smul_eq_sum_smul]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -54,7 +41,7 @@ theorem ggKGEl_mat_mul {τ : Tag} (v w : WeylGroup τ) :
     ggKGEl_mat v * ggKGEl_mat w = ggKGEl_mat (v * w) := by
   ext i j
   simp only [Matrix.mul_apply, ggKGEl_mat, Matrix.of_apply, mul_inv_rev]
-  rw [mul_smul, ggKGEl_smul_eq_sum_smul w⁻¹ (v⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ))]
+  rw [mul_smul, LieType.Chevalley.smul_eq_sum_smul_single w⁻¹ (v⁻¹ • (Pi.single i 1 : Fin τ.rank → ℤ))]
   rw [Finset.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [Pi.smul_apply, smul_eq_mul]

@@ -25,12 +25,12 @@ noncomputable def ee (i : ℕ) : CFSG.Sporadic.Fi24.J := aE i
 section Parts
 
 theorem ee_mem_lvl_two {i : ℕ} (hi : i < 8) : ee i ∈ lvl 2 :=
-  mem_lvl_two_of_fix (tf24_parts.2.2.2.1 i hi).2.1 (tf24_parts.2.2.2.1 i hi).2.2
+  mem_lvl_two_of_fix (Certificates.certificate17353.2.2.2.1 i hi).2.1 (Certificates.certificate17353.2.2.2.1 i hi).2.2
 
 theorem comm_nodes {a b : ℕ} (h : (a, b) ∈ [(0, 2), (0, 3), (2, 3)]) :
     ∀ u ∈ ({ee (2 * a), ee (2 * a + 1)} : Set CFSG.Sporadic.Fi24.J), ∀ v ∈ ({ee (2 * b), ee (2 * b + 1)} : Set CFSG.Sporadic.Fi24.J),
       u * v = v * u := by
-  have hc := tf24_parts.2.2.2.2.2.2.2 (a, b) h
+  have hc := Certificates.certificate17353.2.2.2.2.2.2.2 (a, b) h
   rintro u (rfl | rfl) v (rfl | rfl)
   · exact hc 0 (by norm_num) 0 (by norm_num)
   · exact hc 0 (by norm_num) 1 (by norm_num)
@@ -54,7 +54,7 @@ theorem nonadj4_cases : ∀ a b : Fin 4, a ≠ b → ¬ edgeD 4 a b → ¬ edgeD
 
 theorem d4_hrel : ∀ a b : Fin 4, edgeD 4 a b →
     RelsHold (edgeSix (dx a) (dy a) (dx b) (dy b)) a2Words := by
-  have he := tf24_parts.2.2.2.2.2.2.1
+  have he := Certificates.certificate17353.2.2.2.2.2.2.1
   intro a b h
   rcases edgeD4_cases a b h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact he (0, 1) (by simp)
@@ -62,7 +62,7 @@ theorem d4_hrel : ∀ a b : Fin 4, edgeD 4 a b →
   · exact he (1, 3) (by simp)
 
 theorem d4_hne : ∀ a b : Fin 4, edgeD 4 a b → dx a ≠ 1 := by
-  obtain ⟨-, -, -, -, hm0, hm2, -, -⟩ := tf24_parts
+  obtain ⟨-, -, -, -, hm0, hm2, -, -⟩ := Certificates.certificate17353
   intro a b h
   rcases edgeD4_cases a b h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact hm0

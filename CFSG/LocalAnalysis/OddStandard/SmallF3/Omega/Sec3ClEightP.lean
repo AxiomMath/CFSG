@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutAut
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3ClKL2
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3ClEightProj
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapesAux
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -71,7 +72,7 @@ theorem cl_closureFix_omegaProj_eight_plus (hA : Asc82OmegaPlusAutInvolutions)
     have hodd := hp.odd_of_ne_two (by norm_num)
     exact Nat.not_even_iff_odd.mpr hodd (by norm_num : Even 4952179814400)
   have hnc : ∃ a b : ↥(omegaProj hQ), a * b ≠ b * a :=
-    ff_noncomm_of_simple_card hsimple (by rw [hcard]; exact hnotprime)
+    nonab_of_simple hsimple (by rw [hcard]; exact hnotprime)
   have hqcenter :=
     CFSG.LocalCores.isQuasisimple_of_isSimpleGroup (Q := ↥(omegaProj hQ)) hnc
   have hq : CFSG.IsQuasisimple ↥(omegaProj hQ) := hqcenter.1

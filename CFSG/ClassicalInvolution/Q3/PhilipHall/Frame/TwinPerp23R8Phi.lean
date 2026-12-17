@@ -5,6 +5,11 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8Z
 import CFSG.ClassicalInvolution.Asc77.AscT8YC6
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R56Zstar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,18 +64,10 @@ theorem conj_comm_of_cent [Finite Q] {A B : Subgroup Q} {eb : Q}
       · right; rw [← h1]; exact hmem B x hx
       · left; rw [← h1]; exact hmem B x hx
   have h := hMB _ (hcent (γ⁻¹ * δ)).1 (hcent (γ⁻¹ * δ)).2
-  have h' := (F7E.conj_comm_iff γ ((γ⁻¹ * δ) * eb * (γ⁻¹ * δ)⁻¹) eb).mpr h
+  have h' := (comm_conj_iff γ ((γ⁻¹ * δ) * eb * (γ⁻¹ * δ)⁻¹) eb).mpr h
   have e : γ * ((γ⁻¹ * δ) * eb * (γ⁻¹ * δ)⁻¹) * γ⁻¹ = δ * eb * δ⁻¹ := by group
   rw [e] at h'
   exact h'.symm
-
-theorem closure_comm {X : Set Q} (hXc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) :
-    ∀ a ∈ Subgroup.closure X, ∀ b ∈ Subgroup.closure X, a * b = b * a := by
-  have hc : X.Pairwise Commute := fun x hx y hy _ => hXc x hx y hy
-  have hab := Subgroup.isMulCommutative_closure hc
-  intro a ha b hb
-  have := hab.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val this
 
 theorem eq_one_of_odd_normalized [Finite Q]
     (hO : ∀ N : Subgroup Q, N.Normal → Odd (Nat.card N) → N = ⊥)
@@ -91,7 +88,7 @@ theorem eq_one_of_odd_normalized [Finite Q]
       have e : m⁻¹ * (m * h * m⁻¹) * m = h := by group
       rwa [e] at this
   have hSO : P ⊓ M ≤ oddCoreOf M :=
-    AscFusion.le_oddCoreOf_of_normal_odd inf_le_right hMS hSodd
+    S1911.le_oddCoreOf_of_le_of_odd inf_le_right hMS hSodd
   have hON : (oddCoreOf M).Normal := by
     constructor
     intro x hx q
@@ -182,7 +179,7 @@ theorem p23E8Phi_of_steps (hT : Thm4RTwinBelow 3 n) (hMB : P23MBar n) (hAE : P23
     · right; rw [h1, h2]; exact ⟨rfl, rfl⟩
   have hMB' := hMB hcit hP Y R S t K' W u e g hc hZ' ⟨e, heC⟩ rfl
   have hcc := F7I.conj_comm_of_cent hperm heA heB hMB'
-  apply F7I.closure_comm
+  apply GH74.GLS.Stage2.Signalizer.Odd87.closure_comm
   rintro _ ⟨x, ⟨c, hcC, hx⟩, rfl⟩ _ ⟨y, ⟨d, hdC, hy⟩, rfl⟩
   have ex : x = ⟨c, hcC⟩ * ⟨e, heC⟩ * ⟨c, hcC⟩⁻¹ := Subtype.ext (by rw [hx, one_mul]; rfl)
   have ey : y = ⟨d, hdC⟩ * ⟨e, heC⟩ * ⟨d, hdC⟩⁻¹ := Subtype.ext (by rw [hy, one_mul]; rfl)
@@ -290,7 +287,7 @@ theorem p23MBar_proved : P23MBar n := by
     have hx2 : ((c : Y) * u * (c : Y)⁻¹) * (c * u * c⁻¹) = 1 := by
       calc ((c : Y) * u * (c : Y)⁻¹) * (c * u * c⁻¹) = c * (u * u) * c⁻¹ := by group
         _ = 1 := by rw [hd.hu2, mul_one]; simp
-    obtain ⟨k, hk⟩ := T3Core.exists_conj_of_mul_mem_odd hd.hu2 hx2 hodd
+    obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hd.hu2 hx2 hodd
     have hgO : (u * ((c : Y) * u * (c : Y)⁻¹)) ^ k ∈ oddCoreOf C := (oddCoreOf C).pow_mem hO1 k
     have hgC : (u * ((c : Y) * u * (c : Y)⁻¹)) ^ k ∈ C := oddCoreOf_le_self C hgO
     refine ⟨⟨_, C.inv_mem hgC⟩ * c, ?_, ?_⟩
@@ -330,7 +327,7 @@ theorem p23MBar_proved : P23MBar n := by
   obtain ⟨m', hm'u, rfl⟩ := hlift m hmM
   have hm'U : (m' : Y) ∈ Subgroup.centralizer ({u} : Set Y) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hm'u
-  have hw0 := ((T8YY.mem_zStarOf_iff _).mp hZ).2 _ hm'U
+  have hw0 := ((C25W.mem_zStarOf_iff _).mp hZ).2 _ hm'U
   set w1 : ↥C := (⟨e, heC⟩ : ↥C)⁻¹ * m'⁻¹ * ⟨e, heC⟩ * m' with hw1
   have hw1X : (w1 : Y) ∈ X := by
     refine ⟨?_, w1.2⟩

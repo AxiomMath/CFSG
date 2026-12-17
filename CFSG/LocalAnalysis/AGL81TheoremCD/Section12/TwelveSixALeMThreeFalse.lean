@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenTrans
 import CFSG.GroupTheory.PrimeOrderSubgroupCount
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixWConj
+import CFSG.Shared.LocalAnalysis.RankThreeUC.AGL81CNineTen
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -61,11 +63,6 @@ private theorem mulAut_fix_of_fixes_sup {X : Type} [Group X] {A B : Subgroup X}
     CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hAB hx
   rw [map_mul, hA a ha, hB b hb]
 
-private theorem commute_of_conj_eq {X : Type} [Group X] {t x : X}
-    (h : t * x * t⁻¹ = x) : t * x = x * t := by
-  calc t * x = t * x * t⁻¹ * t := by group
-    _ = x * t := by rw [h]
-
 private theorem mulAut_eq_of_agree_sup {X : Type*} [Group X] {A B C : Subgroup X}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
@@ -89,9 +86,9 @@ private theorem IsE27InvConfig.eq_W_of_invariant_two
     rw [hbot, Subgroup.card_bot] at hDcard
     omega
   have hD1inv : ∀ x ∈ D, t₁⁻¹ * x * t₁ ∈ D :=
-    CFSG.Quasithin.Vol2.Ch11.G2Q8.inv_conj_mem_of_conj_mem' hD1
+    conj_inv_mem_of_conj_mem hD1
   have hD2inv : ∀ x ∈ D, t₂⁻¹ * x * t₂ ∈ D :=
-    CFSG.Quasithin.Vol2.Ch11.G2Q8.inv_conj_mem_of_conj_mem' hD2
+    conj_inv_mem_of_conj_mem hD2
   have hD3 : ∀ x ∈ D, t₃ * x * t₃⁻¹ ∈ D := by
     intro x hx
     have hτ : (t₁ * t₂ * t₃) * x * (t₁ * t₂ * t₃)⁻¹ ∈ D := by
@@ -136,7 +133,7 @@ private theorem starPreimageData_exists (H : Subgroup G) :
   have hHN : H ≤ Subgroup.normalizer (R : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRH).mp hRnorm
   have hOleR : relPPrimeCore 3 H ≤ R := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     dsimp [R]
     refine Subgroup.map_mono ?_
     intro x hx
@@ -222,7 +219,7 @@ private theorem setupData_exists
   have hS' : CFSG.ABGLocalTools.IsSylowOf 3 (V ⊓ R) R :=
     hVsylH.inf_of_le_normalizer hRH hHN
   have hRsup : R ≤ relPPrimeCore 3 H ⊔ (V ⊓ R) :=
-    nineTenGen_le_sup_of_starImg_isPGroup Nat.prime_three hRH hOleR hUp hS'
+    RankThreeUC.AGL81C.le_sup_of_starImg_isPGroup Nat.prime_three hRH hOleR hUp hS'
   have hV0star : starImg 3 H D.V ≤ CFSG.pCore 3 (StarGroup 3 H) :=
     hc.starImg_V_le_pCore D rfl hn hY
   have hV0R : D.V ≤ R := by
@@ -283,7 +280,7 @@ private theorem pCore_le_starImg_V0_of_inf_le
   have hRle : R ≤ relPPrimeCore 3 H ⊔ D.V :=
     hRsup.trans (sup_le le_sup_left (hle.trans le_sup_right))
   have hstarO : starImg 3 H (relPPrimeCore 3 H) = ⊥ := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     dsimp only [starImg, Subgroup.subgroupOf]
     rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
@@ -483,9 +480,9 @@ private theorem conj_comm_of_mem_sup {X : Type} [Group X] {t : X} {A B : Subgrou
   obtain ⟨a, ha, b, hb, rfl⟩ :=
     CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hAB hx
   calc t * (a * b) = (t * a) * b := by group
-    _ = (a * t) * b := by rw [commute_of_conj_eq (hA a ha)]
+    _ = (a * t) * b := by rw [comm_of_conj' (hA a ha)]
     _ = a * (t * b) := by group
-    _ = a * (b * t) := by rw [commute_of_conj_eq (hB b hb)]
+    _ = a * (b * t) := by rw [comm_of_conj' (hB b hb)]
     _ = (a * b) * t := by group
 
 omit [Finite G] in
@@ -659,7 +656,7 @@ private theorem le_of_starImg_le_of_le_V0
     rw [map_mul, map_inv, hyx, inv_mul_cancel]
   have hmemO : y⁻¹ * ⟨x, hAH hx⟩ ∈ O := (QuotientGroup.eq_one_iff _).mp hker
   have hmemO' : (y : G)⁻¹ * x ∈ relPPrimeCore 3 H := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     exact Subgroup.mem_map_of_mem H.subtype hmemO
   have hmemV : (y : G)⁻¹ * x ∈ D.V :=
     D.V.mul_mem (D.V.inv_mem hyV) (hA hx)
@@ -724,30 +721,6 @@ private theorem card_smul_subgroup {X : Type} [Group X] {P : Subgroup X} [hP : P
   rw [MulAction.compHom_smul_def, Subgroup.pointwise_smul_def]
   change Nat.card (A.map (MulAut.conjNormal (H := P) y).toMonoidHom) = Nat.card A
   exact Subgroup.card_map_of_injective (MulAut.conjNormal (H := P) y).injective
-
-private theorem subgroupOf_map_subtype_self {X : Type} [Group X] {P : Subgroup X}
-    (A : Subgroup ↥P) : (A.map P.subtype).subgroupOf P = A := by
-  apply Subgroup.map_injective (f := P.subtype) P.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le (Subgroup.map_subtype_le A)]
-
-private theorem ncard_modEq_ncard_fixedPoints_of_invariant {P X : Type*} [Group P]
-    [MulAction P X] {p : ℕ} [Fact p.Prime] (hP : IsPGroup p P) {O : Set X} (hOf : O.Finite)
-    (hO : ∀ g : P, ∀ x ∈ O, g • x ∈ O) :
-    O.ncard ≡ (O ∩ MulAction.fixedPoints P X).ncard [MOD p] := by
-  let T : SubMulAction P X := ⟨O, fun {g x} hx => hO g x hx⟩
-  have : Finite T := hOf.to_subtype
-  have h := hP.card_modEq_card_fixedPoints T
-  have e1 : Nat.card T = O.ncard := rfl
-  have e2 : Nat.card (MulAction.fixedPoints P T) =
-      (O ∩ MulAction.fixedPoints P X).ncard := by
-    rw [← Nat.card_coe_set_eq]
-    exact Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, x.1.2, fun g => congrArg Subtype.val (x.2 g)⟩
-        invFun := fun x => ⟨⟨x.1, x.2.1⟩, fun g => Subtype.ext (x.2.2 g)⟩
-        left_inv := fun x => rfl
-        right_inv := fun x => rfl }
-  rw [e1, e2] at h
-  exact h
 
 private theorem exists_mem_starImg_M_smul_eq_of_map_conj
     (hc : TwelveSixKCtx G M 3 Q H d L₁ L₂ L₃ n₁ n₂ n₃)
@@ -1429,19 +1402,19 @@ private theorem mem_three_of_fixed
   · left
     calc y • starW H D.W₁ =
           ((y • starW H D.W₁).map (starP H).subtype).subgroupOf (starP H) :=
-          (subgroupOf_map_subtype_self (y • starW H D.W₁)).symm
+          (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq (y • starW H D.W₁)).symm
       _ = (starImg 3 H D.W₁).subgroupOf (starP H) := by rw [h]
       _ = starW H D.W₁ := rfl
   · right; left
     calc y • starW H D.W₁ =
           ((y • starW H D.W₁).map (starP H).subtype).subgroupOf (starP H) :=
-          (subgroupOf_map_subtype_self (y • starW H D.W₁)).symm
+          (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq (y • starW H D.W₁)).symm
       _ = (starImg 3 H D.W₂).subgroupOf (starP H) := by rw [h]
       _ = starW H D.W₂ := rfl
   · right; right
     calc y • starW H D.W₁ =
           ((y • starW H D.W₁).map (starP H).subtype).subgroupOf (starP H) :=
-          (subgroupOf_map_subtype_self (y • starW H D.W₁)).symm
+          (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq (y • starW H D.W₁)).symm
       _ = (starImg 3 H D.W₃).subgroupOf (starP H) := by rw [h]
       _ = starW H D.W₃ := rfl
 
@@ -1487,7 +1460,7 @@ private theorem orbit_ncard_modEq_three
     (h3card : ({starW H D.W₁, starW H D.W₂, starW H D.W₃} :
         Set (Subgroup ↥(starP H))).ncard = 3) :
     (MulAction.orbit (StarGroup 3 H) (starW H D.W₁)).ncard ≡ 3 [MOD 2] := by
-  have hpar := ncard_modEq_ncard_fixedPoints_of_invariant (P := E) hE2
+  have hpar := GH72.ncard_modEq_ncard_inter_fixedPoints (P := E) hE2
     (O := MulAction.orbit (StarGroup 3 H) (starW H D.W₁)) (Set.toFinite _) hO
   rw [hfixset, h3card] at hpar
   exact hpar
@@ -1527,7 +1500,7 @@ private theorem le_of_starImg_M_eq_top
   have hmemO : m⁻¹ * ⟨h, hh⟩ ∈ primeComplementCore (G := ↥H) 3 :=
     (QuotientGroup.eq_one_iff _).mp hker
   have hmemP : (m : G)⁻¹ * h ∈ relPPrimeCore 3 H := by
-    rw [nineTenGen_relPPrimeCore_eq_map Nat.prime_three H]
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self Nat.prime_three H]
     exact Subgroup.mem_map_of_mem H.subtype hmemO
   have hmemM : (m : G)⁻¹ * h ∈ M := relPPrimeCore_three_le_M hc hmemP
   have hprod : (m : G) * ((m : G)⁻¹ * h) ∈ M := M.mul_mem hmM hmemM

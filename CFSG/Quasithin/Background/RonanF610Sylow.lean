@@ -82,24 +82,13 @@ theorem four_le_relIndex_center {K : Type*} [Group K] [Finite K] (hK : CFSG.IsQu
   refine four_le_card_of_isPGroup P'.isPGroup hne1 fun h2' => hnc ?_
   exact isCyclic_of_prime_card h2'
 
-theorem centerOf_subgroupOf {D : Type*} [Group D] (K : Subgroup D) :
-    (centerOf K).subgroupOf K = Subgroup.center ↥K := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hx.2) g g.2)
-  · intro hx
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val (hx ⟨g, hg⟩)
-
 variable {D : Type*} [Group D] [Finite D]
 
 theorem four_le_relIndex_centerOf {K S : Subgroup D} (hK : CFSG.IsQuasisimple ↥K)
     (hS : IsSylowIn 2 S K) : 4 ≤ (centerOf K).relIndex S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h := four_le_relIndex_center hK hS.toSylow
-  rwa [IsSylowIn.coe_toSylow, ← centerOf_subgroupOf, Subgroup.relIndex_subgroupOf hS.le] at h
+  rwa [IsSylowIn.coe_toSylow, ← C1GN.centerOf_subgroupOf, Subgroup.relIndex_subgroupOf hS.le] at h
 
 theorem not_isCyclic_of_isSylowIn {K S : Subgroup D} (hK : CFSG.IsQuasisimple ↥K)
     (hS : IsSylowIn 2 S K) (hS1 : Nat.card ↥S ≠ 1) : ¬ IsCyclic ↥S := by

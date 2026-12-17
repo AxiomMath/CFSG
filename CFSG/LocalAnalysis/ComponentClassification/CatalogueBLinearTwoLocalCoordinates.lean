@@ -52,7 +52,7 @@ theorem between_involution_fixed_pComponent (K : Type u) [Field K] [Finite K]
     hf hcard hsize a ha 2 (L.map e.toMonoidHom) hmap).1
   let r := L.equivMapOfInjective e.toMonoidHom e.injective
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv r
+    (Open.IsQuasisimple.of_mulEquiv r
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem between_inner_involution_fixed_solvable (K : Type u) [Field K] [Finite K]

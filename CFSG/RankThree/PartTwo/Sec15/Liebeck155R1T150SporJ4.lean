@@ -25,7 +25,7 @@ theorem k150s_j4 {J : Type} [Group J] (hJ : K150sTgt J) :
   have f : S ≃* ↥CFSG.Sporadic.J4.J :=
     e'.trans (CFSG.Sporadic.J4.seedEquiv CFSG.Sporadic.J4.j4Facts.mat)
   refine @k150s_noCfg_of_model J _ S ↥CFSG.Sporadic.J4.J _ (Subgroup.toGroup _) f
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (RonanK429H.not_three_dvd_outer_of_mulEquiv e hout) ?_
   intro y hy
   have hy3 : y ^ 3 = 1 := by

@@ -4,6 +4,7 @@ public import CFSG.RankThree.Chevalley.SteinbergBUF4A2SL3Restriction
 public import CFSG.RankThree.Chevalley.SteinbergCAF4NonregularSL3
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusTorus
 public import CFSG.RankThree.Classical2.SLnSemilinearRigidity
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -61,8 +62,8 @@ theorem subsystemGroup_le_centralizer_of_forall_torusRootChar
   obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hz
   have hneg : ∀ j, torusRootChar (rootDiagUnit Tag.F4 c) (Pi.single j 1) = 1 →
       torusRootChar (rootDiagUnit Tag.F4 c) (-Pi.single j 1) = 1 := fun j hj => by
-    rw [torusRootChar_rootDiagUnit c (isRoot_single Tag.F4 j)] at hj
-    rw [torusRootChar_rootDiagUnit c (IsRoot.neg (isRoot_single Tag.F4 j)), rootChar_neg',
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c (isRoot_single Tag.F4 j)] at hj
+    rw [ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c (IsRoot.neg (isRoot_single Tag.F4 j)), ClassicalInvolution.G2D4Models.rootChar_neg_inv,
       Units.val_inv_eq_inv_val, hj, inv_one]
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨j, hj, a, rfl | rfl⟩

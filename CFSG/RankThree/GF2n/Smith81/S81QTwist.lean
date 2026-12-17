@@ -156,14 +156,6 @@ theorem map_rootRad0 (e : K ≃+* K') :
       show eAut0Congr e ⟨vAut0 K (xuWUnit hγ (e.symm c')), _⟩ = _
       rw [eAut0Congr_xuWUnit, e.apply_symm_apply]
 
-omit [CharP K 2] in
-private theorem hm_single (i : Fin (Tag.rank .E7)) (c : Kˣ) (a : Fin e7Data.d) :
-    (((e7Data_valid.hm K i c : ↥(e7Data_valid.minGroup K)) : (Module.End K (V K))ˣ) :
-        Module.End K (V K)) (Finsupp.single a 1) =
-      ((c ^ e7Data.wt a i : Kˣ) : K) • Finsupp.single a 1 := by
-  change e7Data_valid.endo K (e7Data_valid.hm K i c) (Finsupp.single a 1) = _
-  rw [e7Data_valid.endo_hm, e7Data.hDiag_single]
-
 theorem d0Hom_apply_single (c : Kˣ) (a : Idx0) :
     ((d0Hom K c : ↥(EAut0 K)) : W K ≃ₗ[K] W K) (Finsupp.single a 1) =
       ((c ^ e7Data.wt (a : Fin e7Data.d) nodeQ2 : Kˣ) : K) • Finsupp.single a 1 := by
@@ -173,7 +165,7 @@ theorem d0Hom_apply_single (c : Kˣ) (a : Idx0) :
     emb K (((c ^ e7Data.wt (a : Fin e7Data.d) nodeQ2 : Kˣ) : K) • Finsupp.single a 1)
   change emb K ((resV0 K (d0Lam K c) : Module.End K (W K)) (Finsupp.single a 1)) = _ at hind ⊢
   rw [hind, map_smul, emb_single]
-  exact hm_single nodeQ2 c a
+  exact S81Z.hm_apply_single nodeQ2 c a
 
 theorem eAut0Congr_d0Hom (e : K ≃+* K') (c : Kˣ) :
     eAut0Congr e (d0Hom K c) = d0Hom K' (Units.map e.toMonoidHom c) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L210Defs
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,23 +12,6 @@ open Subgroup CFSG.Open
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X] {T : Sylow 2 X} {A : Subgroup X}
-
-omit [Finite X] in
-private lemma mem_map_conj_inv {A : Subgroup X} {g₀ x : X} :
-    x ∈ A.map (MulAut.conj g₀⁻¹).toMonoidHom ↔ g₀ * x * g₀⁻¹ ∈ A := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    change g₀ * (MulAut.conj g₀⁻¹) a * g₀⁻¹ ∈ A
-    have h : g₀ * (MulAut.conj g₀⁻¹) a * g₀⁻¹ = a := by
-      rw [MulAut.conj_apply, inv_inv]
-      group
-    rwa [h]
-  · rintro hx
-    refine ⟨g₀ * x * g₀⁻¹, hx, ?_⟩
-    change (MulAut.conj g₀⁻¹) (g₀ * x * g₀⁻¹) = x
-    rw [MulAut.conj_apply, inv_inv]
-    group
 
 omit [Finite X] in
 private lemma conj_eq_self_of_mem_map_conj_inv {A : Subgroup X} (hA : IsElemAbelian 2 A)

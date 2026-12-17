@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.A8Nbr476K
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.KC.A8N476
 
 open Certificates.A8Nbr476
 
-theorem nadd (x y : ℕ) : Nat.add x y = x + y := rfl
-theorem nmul (x y : ℕ) : Nat.mul x y = x * y := rfl
-theorem nmod (x y : ℕ) : Nat.mod x y = x % y := rfl
-theorem ndiv (x y : ℕ) : Nat.div x y = x / y := rfl
 theorem npow (x y : ℕ) : Nat.pow x y = x ^ y := rfl
 
 theorem dec_mk (a0 a1 a2 a3 b0 b1 b2 b3 c0 c1 c2 c3 d0 d1 d2 d3 : ℕ) :
@@ -26,13 +23,13 @@ theorem dec_eta (A : Q) : A = ⟨⟨A.r0.x0, A.r0.x1, A.r0.x2, A.r0.x3⟩, ⟨A.
     ⟨A.r2.x0, A.r2.x1, A.r2.x2, A.r2.x3⟩, ⟨A.r3.x0, A.r3.x1, A.r3.x2, A.r3.x3⟩⟩ := rfl
 
 theorem cast_mod7 (x : ℕ) : ((Nat.mod x 7 : ℕ) : ZMod 7) = x := by
-  rw [nmod, ZMod.natCast_mod]
+  rw [nmod_eq, ZMod.natCast_mod]
 
 theorem dot4_cast (c0 c1 c2 c3 y0 y1 y2 y3 : ℕ) :
     ((dot4 c0 c1 c2 c3 y0 y1 y2 y3 : ℕ) : ZMod 7) =
       c0 * y0 + c1 * y1 + c2 * y2 + c3 * y3 := by
   rw [dot4, cast_mod7]
-  simp only [nadd, nmul]
+  simp only [CFSG.r_add, CFSG.r_mul]
   push_cast
   ring
 
@@ -56,12 +53,12 @@ theorem four_eq : (4 : ZMod 7) = -3 := by decide
 
 theorem dec_subI (A : Q) : dec (subI A) = dec A - 1 := by
   rw [dec_eta A]
-  simp only [subI, dec_mk, nadd]
+  simp only [subI, dec_mk, CFSG.r_add]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [six_eq, sub_eq_add_neg]
 
 theorem z7_iff (x : ℕ) : z7 x = true ↔ (x : ZMod 7) = 0 := by
-  rw [z7, Nat.beq_eq, nmod]
+  rw [z7, Nat.beq_eq, nmod_eq]
   constructor
   · intro h
     rw [← ZMod.natCast_mod, h, Nat.cast_zero]
@@ -75,7 +72,7 @@ theorem zQ_iff (A : Q) : zQ A = true ↔ dec A = 0 := by
   simp [and_assoc]
 
 theorem e2_iff (p q r s : ℕ) : e2 p q r s = true ↔ (p : ZMod 7) * s = q * r := by
-  rw [e2, Nat.beq_eq, nmod, nmod, nmul, nmul, ← ZMod.natCast_eq_natCast_iff']
+  rw [e2, Nat.beq_eq, nmod_eq, nmod_eq, r_mul, r_mul, ← ZMod.natCast_eq_natCast_iff']
   push_cast
   rfl
 
@@ -147,7 +144,7 @@ theorem dec_basQ (c : Case) : dec (basQ c.2.1.val c.2.2.1.val) = bas c := by
 
 theorem dec_basInvQ (c : Case) : dec (basInvQ c.2.1.val c.2.2.1.val) = basInv c := by
   rw [basInvQ, basInvSD, dec_mk, basInv]
-  simp only [dQ, nadd, nmul]
+  simp only [dQ, CFSG.r_add, CFSG.r_mul]
   push_cast
   simp only [inv7_cast]
   push_cast
@@ -172,7 +169,7 @@ theorem dec_psiQ (c : Case) : dec (psiQ c.1 c.2.2.2.val) = blk (psi c) := by
 
 theorem dec_psiInvQ (c : Case) : dec (psiInvQ c.1 c.2.2.2.val) = blk (psiInv c) := by
   obtain ⟨t, a, b, m⟩ := c
-  cases t <;> simp only [psiInvQ, psiInvN, dec_mk, blk_eq, psiInv, nmul] <;> ext i j <;>
+  cases t <;> simp only [psiInvQ, psiInvN, dec_mk, blk_eq, psiInv, CFSG.r_mul] <;> ext i j <;>
     fin_cases i <;> fin_cases j <;> simp [inv7_cast]
 
 theorem dec_wQ (t : Bool) (i : Fin 3) : dec (wQ t i.val) = blk (wgen t i) := by
@@ -215,10 +212,6 @@ theorem wordsB_sound (L : List (Case × List (Fin 6))) (h : wordsB L = true) :
     · rw [← dec_prodQ]
       exact transvB_sound _ h.1
     · exact ih h.2 e' he'
-
-theorem mem_vals (x : ZMod 7) : x ∈ vals := by
-  revert x
-  decide
 
 theorem mem_allCases (c : Case) : c ∈ allCases ↔ c.2.2.2 ≠ 0 ∧ c.2.1 * c.2.2.1 ≠ 1 := by
   obtain ⟨t, a, b, m⟩ := c
@@ -314,7 +307,7 @@ theorem coverB_sound (h : coverB (codesL wordData) (codesC excCases) = true) (c 
     exact hc.1
   have h2 : Nat.beq (Nat.mod (Nat.mul (Nat.mod (Nat.div (caseCode (t, a, b, m)) 49) 7)
       (Nat.mod (Nat.div (caseCode (t, a, b, m)) 7) 7)) 7) 1 = false := by
-    rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq, nmod, nmod, nmod, ndiv, ndiv, nmul, d1, d2]
+    rw [Bool.eq_false_iff, ne_eq, Nat.beq_eq, nmod_eq, nmod_eq, nmod_eq, ndiv_eq, ndiv_eq, r_mul, d1, d2]
     intro h1
     have : Fact (1 < 7) := ⟨by decide⟩
     apply hc.2
@@ -324,7 +317,7 @@ theorem coverB_sound (h : coverB (codesL wordData) (codesC excCases) = true) (c 
   have hv : validN (caseCode (t, a, b, m)) = true := by
     rw [validN, h1, h2]
     rfl
-  simp only [okN, hv, Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.or_eq_true, nmod, ndiv,
+  simp only [okN, hv, Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.or_eq_true, nmod_eq, ndiv_eq,
     d0, d1, d2, d3] at hn
   obtain ⟨hi, hw⟩ := hn
   refine ⟨?_, ?_⟩

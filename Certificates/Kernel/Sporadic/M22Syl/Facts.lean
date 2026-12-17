@@ -142,7 +142,6 @@ theorem pk_ca2i : pkw 5 ca2⁻¹ = CA2i := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem pk_fr2 : pkw 5 fr2 = FR2 := Nat.eq_of_beq_eq_true (by quickRfl)
 theorem pk_fr3 : pkw 5 fr3 = FR3 := Nat.eq_of_beq_eq_true (by quickRfl)
 
-theorem gA_mem : m22gA ∈ NativeSporadic.M22 := m22a.2
 theorem gB_mem : m22gB ∈ NativeSporadic.M22 := m22b.2
 
 theorem ca1_mem : ca1 ∈ NativeSporadic.M22 := ca1M.2
@@ -222,7 +221,7 @@ theorem inv_len : Nat.beq (conjDFS 22 5 (mask 5) A Ai B Bi A 1155).length 1155 =
 theorem inv_conj : ∀ x : NativeSporadic.M22, orderOf x = 2 → ∃ g, x = g * m22a * g⁻¹ := by
   have hw : (22 : Nat) ≤ 2 ^ 5 := by norm_num
   have hn32 : (22 : Nat) < 2 ^ 32 := by norm_num
-  have h := conjDFS_mem_w hw hn32 NativeSporadic.M22 gA_mem gB_mem (ρ := m22gA) 1155
+  have h := conjDFS_mem_w hw hn32 NativeSporadic.M22 CFSG.Quasithin.HatM22.m22gA_mem gB_mem (ρ := m22gA) 1155
   rw [pk_a, pk_ai, pk_b, pk_bi] at h
   generalize hKd : conjDFS 22 5 (mask 5) A Ai B Bi A 1155 = K at h
   obtain ⟨hnd, hK⟩ := h
@@ -230,7 +229,7 @@ theorem inv_conj : ∀ x : NativeSporadic.M22, orderOf x = 2 → ∃ g, x = g * 
   have hmem : ∀ y ∈ K.map (upkw 22 5), y ∈ NativeSporadic.M22 := by
     intro y hy
     obtain ⟨c, hcM, rfl⟩ := hc y hy
-    exact mul_mem (mul_mem hcM gA_mem) (inv_mem hcM)
+    exact mul_mem (mul_mem hcM CFSG.Quasithin.HatM22.m22gA_mem) (inv_mem hcM)
   let L : List NativeSporadic.M22 := (K.map (upkw 22 5)).pmap Subtype.mk hmem
   have hLnd : L.Nodup := by
     have h1 : (K.map (upkw 22 5)).Nodup := by

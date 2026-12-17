@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.Closed
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,28 +11,6 @@ namespace CFSG.GH74.GLS.IVK.Lifted
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage1.Thm4
 
 section AutCover
-
-theorem mulAut_eq_one_of_central_diff {K : Type} [Group K] (hK : commutator K = ⊤) (φ : MulAut K)
-    (h : ∀ k : K, φ k * k⁻¹ ∈ Subgroup.center K) : φ = 1 := by
-  let lam : K →* Subgroup.center K :=
-    { toFun := fun k => ⟨φ k * k⁻¹, h k⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        have hb := Subgroup.mem_center_iff.1 (h b)
-        show φ (a * b) * (a * b)⁻¹ = (φ a * a⁻¹) * (φ b * b⁻¹)
-        calc φ (a * b) * (a * b)⁻¹ = φ a * ((φ b * b⁻¹) * a⁻¹) := by rw [map_mul]; group
-          _ = φ a * (a⁻¹ * (φ b * b⁻¹)) := by rw [← hb a⁻¹]
-          _ = (φ a * a⁻¹) * (φ b * b⁻¹) := by group }
-  have hker : commutator K ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
-  rw [hK] at hker
-  ext k
-  have h1 : lam k = 1 := hker (Subgroup.mem_top k)
-  have h2 : φ k * k⁻¹ = 1 := congrArg Subtype.val h1
-  show φ k = k
-  exact mul_inv_eq_one.1 h2
 
 noncomputable def autQuotCenter (K : Type) [Group K] : MulAut K →* MulAut (K ⧸ center K) where
   toFun φ := QuotientGroup.congr (center K) (center K) φ (Subgroup.map_center_eq φ)

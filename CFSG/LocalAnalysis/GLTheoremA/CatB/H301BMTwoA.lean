@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M5AssemblyInv
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BGenHypAux
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -23,7 +25,7 @@ omit [Finite G] in
 private theorem orderOf_eq_two_of_mem_center {R : Subgroup G} (hR : timmesfeldIsExtraspecial ↥R)
     {z : G} (hz : z ∈ (Subgroup.center ↥R).map R.subtype) (hz1 : z ≠ 1) : orderOf z = 2 := by
   have hdvd := Subgroup.orderOf_dvd_natCard _ hz
-  rw [card_center_map_eq_two hR rfl] at hdvd
+  rw [card_center_map hR rfl] at hdvd
   exact ((Nat.dvd_prime Nat.prime_two).1 hdvd).resolve_left fun h => hz1 (orderOf_eq_one_iff.1 h)
 
 omit [Finite G] in
@@ -46,7 +48,7 @@ private theorem false_of_quot_center {K : Type*} [Group K] [Finite K] {p r : ℕ
   have hBz : B ≤ cent z := fun b hb => Subgroup.mem_centralizer_singleton_iff.2
     (Subgroup.mem_centralizer_iff.1 (normalizer_le_centralizer_center hR0 rfl (hBR0 hb)) z hz).symm
   have hRz : R0 ≤ cent z := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.2 ((mem_center_map_iff.1 hz).2 x hx)
+    Subgroup.mem_centralizer_singleton_iff.2 ((Quasithin.SteinbergBQ.mem_map_center_subtype.1 hz).2 x hx)
   have hN : IsPGroup 2 (Subgroup.center (cent z)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [← Subgroup.card_map_of_injective (cent z).subtype_injective, hZ, Nat.card_zpowers, hz2,

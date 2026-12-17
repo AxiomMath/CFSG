@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8Rest
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,7 +35,7 @@ theorem OuterConfig.odd_mem_A (h : OuterConfig G A z t T) {n : G}
     exact pow_mem hsq' _
   obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer
     (zpowers_le.2 h.z_cent) hK
-  rcases mem_zpowers_sq_eq_one h.z_sq hc with hc1 | hc1
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.z_sq hc with hc1 | hc1
   · subst hc1
     simpa using ha
   · subst hc1
@@ -150,7 +152,7 @@ theorem outer_cent_U (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup 
   have hEt : t ∈ E := h.econfig.t_mem
   have hSt : ∀ s ∈ S, s * t = t * s := fun s hs => (mem_centralizer_iff.1 (hSC hs) t hEt).symm
   have hcCE : c ∈ centralizer (E : Set G) :=
-    mem_centralizer_iff.2 fun e he => (hc e (mem_sup_right he)).symm
+    mem_centralizer_iff.2 fun e he => (hc e (Subgroup.mem_sup_right he)).symm
   have hmem : (⟨c, hcCE⟩ : ↥(centralizer (E : Set G))) ∈
       (N : Set ↥(centralizer (E : Set G))) *
         (S.subgroupOf (centralizer (E : Set G)) : Set ↥(centralizer (E : Set G))) := by
@@ -163,7 +165,7 @@ theorem outer_cent_U (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup 
   set n : G := (n' : G) with hn_def
   set s : G := (s' : G) with hs_def
   let zc : ↥(centralizer (E : Set G)) := ⟨z, hSC hzS⟩
-  have hcz : c * z = z * c := hc z (mem_sup_left hzS)
+  have hcz : c * z = z * c := hc z (Subgroup.mem_sup_left hzS)
   have hm1 : (zc⁻¹ * n'⁻¹ * zc⁻¹⁻¹) * n' ∈ N :=
     mul_mem (hNn.conj_mem _ (inv_mem hn') _) hn'
   have hmG : z⁻¹ * n⁻¹ * z * n = z⁻¹ * s * z * s⁻¹ := by
@@ -211,7 +213,7 @@ theorem outer_cent_U (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup 
       exact absurd hn_odd (by decide)
   have hcs : c = s := by rw [← hcns, hn1, one_mul]
   have hcS : c ∈ S := hcs ▸ hs
-  exact center_S_gen hD8 htS hSt hcfg.t_sq hcfg.t_ne hcS (fun u hu => hc u (mem_sup_left hu))
+  exact center_S_gen hD8 htS hSt hcfg.t_sq hcfg.t_ne hcS (fun u hu => hc u (Subgroup.mem_sup_left hu))
 
 end CentU
 

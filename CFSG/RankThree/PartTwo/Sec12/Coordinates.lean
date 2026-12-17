@@ -116,7 +116,7 @@ theorem coordHom_isTransvection {c : A} (hc : c ≠ 1) {σ : MulAut A}
       D.codRestrict (Submodule.span (ZMod 3) {u}) hD
   have hφ : ∀ x, D x = φ x • u := fun x => by
     have h := LinearEquiv.toSpanNonzeroSingleton_apply (ZMod 3) V u hu (φ x)
-    simp only [φ, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [φ, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       LinearEquiv.apply_symm_apply] at h
     exact congrArg Subtype.val h
   have hφ0 : φ ≠ 0 := by

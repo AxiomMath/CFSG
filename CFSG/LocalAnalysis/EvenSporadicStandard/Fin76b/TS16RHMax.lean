@@ -16,7 +16,7 @@ theorem maximal_two_sup_central {G : Type} [Group G] [Finite G] {Y C A V0 : Subg
     ∀ R : Subgroup G, IsPGroup 2 R → R ≤ Y → V0 ⊔ A ≤ R → R ≤ V0 ⊔ A := by
   intro R hR2 hRY hV0AR
   have hAcC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a := fun a ha c hc =>
-    hAc a ha c (by rw [hYCA]; exact mem_sup_left hc)
+    hAc a ha c (by rw [hYCA]; exact Subgroup.mem_sup_left hc)
   let R' : Subgroup G :=
     { carrier := {c | c ∈ C ∧ ∃ a ∈ A, c * a ∈ R}
       mul_mem' := by
@@ -53,7 +53,7 @@ theorem maximal_two_sup_central {G : Type} [Group G] [Finite G] {Y C A V0 : Subg
       exact e.symm
     exact ⟨m + n, Subtype.ext (by simpa using h3)⟩
   have hV0R' : V0 ≤ R' := fun v hv =>
-    ⟨hV0C hv, 1, A.one_mem, by rw [mul_one]; exact hV0AR (mem_sup_left hv)⟩
+    ⟨hV0C hv, 1, A.one_mem, by rw [mul_one]; exact hV0AR (Subgroup.mem_sup_left hv)⟩
   have hR'C : R' ≤ C := fun c hc => hc.1
   have hR'V0 : R' ≤ V0 := hV0max R' hR'2 hR'C hV0R'
   intro r hr
@@ -62,6 +62,6 @@ theorem maximal_two_sup_central {G : Type} [Group G] [Finite G] {Y C A V0 : Subg
     mem_centralizer_iff.2 fun c hc => (hAcC a ha c hc).symm
   obtain ⟨c, hcC, a, ha, rfl⟩ := exists_mul_of_mem_sup_comm' hAcent hrY
   have hcR' : c ∈ R' := ⟨hcC, a, ha, hr⟩
-  exact (V0 ⊔ A).mul_mem (mem_sup_left (hR'V0 hcR')) (mem_sup_right ha)
+  exact (V0 ⊔ A).mul_mem (Subgroup.mem_sup_left (hR'V0 hcR')) (Subgroup.mem_sup_right ha)
 
 end CFSG.EvenSporadicStandard.Fin76b

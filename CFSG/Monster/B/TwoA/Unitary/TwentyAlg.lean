@@ -11,19 +11,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.JacobsonDensity
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import CFSG.Monster.B.TwoA.Unitary.TwentyAlgInputs
 public import Certificates.Certificate3082
+import Certificates.Kernel.MonsterB.U20.Final
 
 public section
 
 namespace CFSG.Monster.B.TwoA.Unitary
 
 open CFSG.Monster.Code
-
-theorem recordsOK :
-    ∀ j < 400, wordRows u20Words[j]! = u20RecRows[j]! :=
-  Certificates.certificate3082.1
-
-theorem certOK : ∀ c < 400, combRows unitCert[c]! = eRows c :=
-  Certificates.certificate3082.2
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (b : Module.Basis (Fin 20) (ZMod 2) V)
 
@@ -130,7 +124,7 @@ theorem endOf_eRows (a a' : Fin 20) : endOf b (eRows (20 * a + a')) = matUnit b 
 theorem matUnit_mem_span (a a' : Fin 20) :
     matUnit b a a' ∈
       Submodule.span (ZMod 2) (Set.range fun j : Fin 400 => endOf b u20RecRows[(j : ℕ)]!) := by
-  rw [← endOf_eRows, ← certOK _ (by omega), endOf_combRows]
+  rw [← endOf_eRows, ← KC.U20.cert_ok _ (by omega), endOf_combRows]
   refine list_sum_mem fun x hx => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
   split_ifs

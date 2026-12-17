@@ -2,8 +2,12 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23.Inspect
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowG23
-public import Certificates.Certificate543001
 import CFSG.Sporadic.Recognition.LyonsAS44Quat
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import Certificates.Kernel.G2Three.Final
+import Certificates.Kernel.G2Three.InspFinal
+public import Certificates.Data.S7G23Insp
 
 public section
 
@@ -16,10 +20,6 @@ open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 local notation "M14" => Matrix (Fin 14) (Fin 14) (ZMod 3)
 local notation "GL14" => GL (Fin 14) (ZMod 3)
-
-theorem s7g23Checks_holds :
-    c0 () = true ∧ c1 () = true ∧ c2 () = true ∧ c3 () = true ∧ c4 () = true :=
-  Certificates.certificate543001
 
 section Generic
 
@@ -56,29 +56,6 @@ theorem inv_mem_of_mul_closed [Finite G] {S : Set G} (hne : S.Nonempty)
   one_mem' := one_mem_of_mul_closed hne hmul
   inv_mem' := fun {_x} hx => inv_mem_of_mul_closed hne hmul hx
 
-theorem mem_normalizer_of_conj_mem [Finite G] {K : Subgroup G} {n : G}
-    (h : ∀ k ∈ K, n * k * n⁻¹ ∈ K) : n ∈ Subgroup.normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj n).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have heq : K.map (MulAut.conj n).toMonoidHom = K :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨k, hk, hkx⟩ := hx
-  have : k = x := (MulAut.conj n).injective (by simpa using hkx)
-  rw [← this]
-  exact hk
-
-theorem card_conjSub_eq (a : G) (K : Subgroup G) : Nat.card (conjSub a K) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj a).injective
-
-theorem q8_sq_eq_one : ∀ w : QuaternionGroup 2, w * w = 1 → w = 1 ∨ w = QuaternionGroup.a 2 := by
-  decide
-
 theorem isUniqueInvolution_of_mulEquiv {K : Subgroup G} (e : ↥K ≃* QuaternionGroup 2) {z : G}
     (hz : z ∈ K) (hz1 : z ≠ 1) (hzz : z * z = 1) : IsUniqueInvolution K z := by
   have hz' : e ⟨z, hz⟩ = QuaternionGroup.a 2 := by
@@ -86,7 +63,7 @@ theorem isUniqueInvolution_of_mulEquiv {K : Subgroup G} (e : ↥K ≃* Quaternio
       rw [← map_mul, ← map_one e]
       congr 1
       exact Subtype.ext hzz
-    rcases q8_sq_eq_one _ h1 with h | h
+    rcases quat_mul_self _ h1 with h | h
     · exfalso
       apply hz1
       have := e.injective (h.trans (map_one e).symm)
@@ -97,7 +74,7 @@ theorem isUniqueInvolution_of_mulEquiv {K : Subgroup G} (e : ↥K ≃* Quaternio
     rw [← map_mul, ← map_one e]
     congr 1
     exact Subtype.ext hyy
-  rcases q8_sq_eq_one _ h1 with h | h
+  rcases quat_mul_self _ h1 with h | h
   · left
     have := e.injective (h.trans (map_one e).symm)
     exact congrArg Subtype.val this
@@ -349,8 +326,8 @@ theorem coe_sE {k : ℕ} (hk : k < elemsS.size) : (((sE k : H3) : GL14) : M14) =
 theorem sE_inj {a b : ℕ} (ha : a < elemsS.size) (hb : b < elemsS.size) (h : sE a = sE b) :
     a = b := by
   have e : dec14 (es a) = dec14 (es b) := by rw [← coe_sE ha, ← coe_sE hb, h]
-  exact distinctCheck_spec certS.2.2.1 ha hb
-    (dec14_injective (allCheck_spec certS.2.2.2 ha) (allCheck_spec certS.2.2.2 hb) e)
+  exact distinctCheck_spec KD.G2Three.okS.2.2.1 ha hb
+    (dec14_injective (allCheck_spec KD.G2Three.okS.2.2.2 ha) (allCheck_spec KD.G2Three.okS.2.2.2 hb) e)
 
 theorem exists_sE_eq {x : H3} (hx : x ∈ S2H) : ∃ k < elemsS.size, x = sE k := by
   obtain ⟨k, hk, hcode⟩ := exists_code_S2 (Subgroup.mem_subgroupOf.mp hx)
@@ -362,22 +339,22 @@ end Elements
 
 section Checks
 
-theorem closedL_k1s : closedL k1s = true := (c0_spec s7g23Checks_holds.1).1
+theorem closedL_k1s : closedL k1s = true := (c0_spec KD.G2Three.ok543001.1).1
 
-theorem closedL_k2s : closedL k2s = true := (c0_spec s7g23Checks_holds.1).2.1
+theorem closedL_k2s : closedL k2s = true := (c0_spec KD.G2Three.ok543001.1).2.1
 
-theorem q8RelC_one_two : q8RelC (es 1) (es 2) = true := (c0_spec s7g23Checks_holds.1).2.2.1
+theorem q8RelC_one_two : q8RelC (es 1) (es 2) = true := (c0_spec KD.G2Three.ok543001.1).2.2.1
 
 theorem q8RelC_three_four : q8RelC (es 3) (es 4) = true :=
-  (c0_spec s7g23Checks_holds.1).2.2.2.1
+  (c0_spec KD.G2Three.ok543001.1).2.2.2.1
 
-theorem sq14_es_one : sq14 (es 1) = tc := (c0_spec s7g23Checks_holds.1).2.2.2.2.1
+theorem sq14_es_one : sq14 (es 1) = tc := (c0_spec KD.G2Three.ok543001.1).2.2.2.2.1
 
-theorem sq14_es_three : sq14 (es 3) = tc := (c0_spec s7g23Checks_holds.1).2.2.2.2.2.1
+theorem sq14_es_three : sq14 (es 3) = tc := (c0_spec KD.G2Three.ok543001.1).2.2.2.2.2.1
 
-theorem k1s_lt : ∀ k ∈ k1s, k < elemsS.size := (c0_spec s7g23Checks_holds.1).2.2.2.2.2.2.1
+theorem k1s_lt : ∀ k ∈ k1s, k < elemsS.size := (c0_spec KD.G2Three.ok543001.1).2.2.2.2.2.2.1
 
-theorem k2s_lt : ∀ k ∈ k2s, k < elemsS.size := (c0_spec s7g23Checks_holds.1).2.2.2.2.2.2.2
+theorem k2s_lt : ∀ k ∈ k2s, k < elemsS.size := (c0_spec KD.G2Three.ok543001.1).2.2.2.2.2.2.2
 
 end Checks
 
@@ -449,7 +426,7 @@ theorem X0H_le_normalizer {ks : List ℕ} (hk : KData ks)
           (Units.coeHom M14) '' ({gX 1, gY 1, uU, vU, h0U} : Set GL14) := ⟨g, hg, rfl⟩
       rw [image_gens_X0] at h
       exact h
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨k, hkm, hxk⟩ := mem_kSubgroup.mp hx
     rw [hxk]
     obtain ⟨k', hk', hmul⟩ := hc2 c hc k hkm
@@ -482,10 +459,10 @@ theorem kData1 : KData k1s := ⟨k1s_lt, closedL_k1s, ⟨0, by decide⟩⟩
 theorem kData2 : KData k2s := ⟨k2s_lt, closedL_k2s, ⟨0, by decide⟩⟩
 
 theorem conj_k1s : ∀ y ∈ gensX, ∀ k ∈ k1s, ∃ k' ∈ k1s, mul14 y (es k) = mul14 (es k') y :=
-  fun _ hy _ hk => c2_spec s7g23Checks_holds.2.2.1 (Or.inl rfl) hy hk
+  fun _ hy _ hk => c2_spec KD.G2Three.ok543001.2.2.1 (Or.inl rfl) hy hk
 
 theorem conj_k2s : ∀ y ∈ gensX, ∀ k ∈ k2s, ∃ k' ∈ k2s, mul14 y (es k) = mul14 (es k') y :=
-  fun _ hy _ hk => c2_spec s7g23Checks_holds.2.2.1 (Or.inr rfl) hy hk
+  fun _ hy _ hk => c2_spec KD.G2Three.ok543001.2.2.1 (Or.inr rfl) hy hk
 
 end KDataK
 
@@ -510,7 +487,7 @@ theorem q8Rel_sE {a b : ℕ} (ha : a < elemsS.size) (hb : b < elemsS.size)
 
 theorem q8RelC_sE {a b : ℕ} (ha : a < elemsS.size) (hb : b < elemsS.size)
     (h : Q8Rel (sE a) (sE b)) : q8RelC (es a) (es b) = true := by
-  have hcanon := allCheck_spec certS.2.2.2 hb
+  have hcanon := allCheck_spec KD.G2Three.okS.2.2.2 hb
   exact q8RelC_of_q8Rel hcanon (coe_sE ha) (coe_sE hb) (q8Rel_coe h)
 
 theorem sE_one_mul_self : sE 1 * sE 1 = tH := by
@@ -563,14 +540,14 @@ theorem conjSub_eq_of_le_S2 {T : Subgroup H3} (hT : T ∈ q8Fam H3) {g : H3}
     rw [← hia, ← hjb]
     exact hq
   have hqc : q8RelC (es a) (es b) = true := q8RelC_sE ha hb hq'
-  have h64 := certS.1
+  have h64 := KD.G2Three.okS.1
   have key : ∀ K : Subgroup H3, Nat.card K = 8 → sE a ∈ K → sE b ∈ K → conjSub g K = T := by
     intro K hK haK hbK
     have hiK : i ∈ conjSub g K := mem_conjSub_iff.mpr (by rw [hia]; exact haK)
     have hjK : j ∈ conjSub g K := mem_conjSub_iff.mpr (by rw [hjb]; exact hbK)
     have hle : T ≤ conjSub g K := fun t ht => mem_of_mem_q8Span hiK hjK (hspan t ht)
-    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub_eq, hK, hcard])).symm
-  rcases c1_spec s7g23Checks_holds.2.1 (by omega) (by omega) hqc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    exact (Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub, hK, hcard])).symm
+  rcases c1_spec KD.G2Three.ok543001.2.1 (by omega) (by omega) hqc with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact Or.inl (key K1 card_K1 (sE_mem_K1 h1) (sE_mem_K1 h2))
   · exact Or.inr (key K2 card_K2 (sE_mem_K2 h1) (sE_mem_K2 h2))
 
@@ -638,7 +615,7 @@ theorem orderOf_sE {k : ℕ} (hk : k < elemsS.size) (h2 : sq14 (es k) ≠ one14)
   simpa using this
 
 theorem edgeIn_R3 : ∃ c ∈ K2, orderOf c = 4 ∧ gE * c * gE⁻¹ ∈ X0H := by
-  obtain ⟨h1, h2, h3, h4, -⟩ := c3_spec s7g23Checks_holds.2.2.2.1
+  obtain ⟨h1, h2, h3, h4, -⟩ := c3_spec KD.G2Three.ok543001.2.2.2.1
   have hlt : 4 < elemsS.size := kData2.lt 4 (by decide)
   refine ⟨sE 4, sE_mem_K2 (by decide), orderOf_sE hlt h2 h3, ?_⟩
   obtain ⟨t, ht, hcode⟩ := exists_getD_of_mem h4
@@ -655,21 +632,21 @@ theorem edgeIn_R3 : ∃ c ∈ K2, orderOf c = 4 ∧ gE * c * gE⁻¹ ∈ X0H := 
   exact hyX
 
 theorem edgeOut_R3 : ∃ k ∈ K2, gE * k * gE⁻¹ ∉ X0H := by
-  obtain ⟨h1, -, -, -, h5⟩ := c3_spec s7g23Checks_holds.2.2.2.1
+  obtain ⟨h1, -, -, -, h5⟩ := c3_spec KD.G2Three.ok543001.2.2.2.1
   have hlt : 25 < elemsS.size := kData2.lt 25 (by decide)
   refine ⟨sE 25, sE_mem_K2 (by decide), fun hmem => h5 ?_⟩
   obtain ⟨t, ht, hcode⟩ := exists_code_X0 (Subgroup.mem_subgroupOf.mp hmem)
   have e : dec14 (elemsX.getD t []) = dec14 (mul14 (mul14 (gc ()) (es 25)) (gic ())) := by
     rw [hcode, coe_conj_sE hlt h1]
-  have hcanon := allCheck_spec certX.2.2.2.1 ht
+  have hcanon := allCheck_spec KD.G2Three.okX.2.2.2.1 ht
   have := dec14_injective hcanon (canon14_mul14 _ _) e
   rw [← this]
   exact getD_mem_of_lt ht
 
 theorem gen_R3 : ∀ N : Subgroup H3, X0H ≤ N → gE ∈ N → N = ⊤ := by
   intro N hXN hgN
-  obtain ⟨hinv, -, -, -, -⟩ := c3_spec s7g23Checks_holds.2.2.2.1
-  obtain ⟨hx0, hy0⟩ := c4_spec s7g23Checks_holds.2.2.2.2
+  obtain ⟨hinv, -, -, -, -⟩ := c3_spec KD.G2Three.ok543001.2.2.2.1
+  obtain ⟨hx0, hy0⟩ := c4_spec KD.G2Three.ok543001.2.2.2.2
   obtain ⟨h1, h2, hu, hv, hh⟩ := gens_mem_X0
   have hmemN : ∀ z : GL14, z ∈ X0 → z ∈ N.map R3.subtype := fun z hz =>
     ⟨⟨z, X0_le_R3 hz⟩, hXN (Subgroup.mem_subgroupOf.mpr hz), rfl⟩
@@ -701,15 +678,6 @@ theorem gen_R3 : ∀ N : Subgroup H3, X0H ≤ N → gE ∈ N → N = ⊤ := by
 end Model
 
 section Full
-
-theorem centralizer_tH_eq_X0H : Subgroup.centralizer {tH} = X0H := by
-  have h : Nat.card (Subgroup.centralizer {tH}) * 7371 ≤ Nat.card H3 :=
-    card_centralizer_mul_le orbitElt orbitElt_injective orbitElt_conj
-  have hR : Nat.card H3 = 4245696 := card_R3
-  have hX : Nat.card X0H = 576 := card_X0H
-  exact (Subgroup.eq_of_le_of_card_ge X0H_le_centralizer (by
-    rw [hX]
-    exact Nat.le_of_mul_le_mul_right (h.trans (hR.le.trans (by norm_num))) (by norm_num))).symm
 
 theorem census_R3 : ∀ T ∈ q8Fam H3, ∃ a : H3, conjSub a K1 = T ∨ conjSub a K2 = T := by
   intro T hT

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage1Q8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage1Z
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,21 +38,6 @@ theorem P_commZ : ∀ v ∈ Evens, v 4 = 0 → ∀ σ ∈ Vset, ∀ v' ∈ Evens
 theorem csW : ∀ v ∈ Evens, ∀ σ ∈ Dset, commZ (v, σ) (w04 + pact sa w04, 1) →
     commZ (v, σ) (w04 + pact sc w04, 1) → commZ (v, σ) (w04 + pact s3 w04, 1) →
     commZ (v, σ) (0, s1) → v 4 = 0 ∧ σ ∈ Vset := by decide +kernel
-
-theorem conj_mem_commutator {G : Type*} [Group G] {S : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (S : Set G)) {c : G} (hc : c ∈ ⁅S, S⁆) :
-    y * c * y⁻¹ ∈ ⁅S, S⁆ := by
-  have h : ⁅S, S⁆ ≤ (⁅S, S⁆).comap (MulAut.conj y).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    show y * ⁅g₁, g₂⁆ * y⁻¹ ∈ ⁅S, S⁆
-    have e : y * ⁅g₁, g₂⁆ * y⁻¹ = ⁅y * g₁ * y⁻¹, y * g₂ * y⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hy g₁).mp hg₁)
-      ((Subgroup.mem_normalizer_iff.mp hy g₂).mp hg₂)
-  exact h hc
 
 namespace Sec
 
@@ -158,7 +144,7 @@ theorem conj_P_mem {y : G} (hy : y ∈ Subgroup.normalizer (S : Set G))
   have hcomm : ∀ f ∈ ⁅S, S⁆, (y * p * y⁻¹) * f = f * (y * p * y⁻¹) ∨
       (y * p * y⁻¹) * f = f * (y * p * y⁻¹) * C.zU := by
     intro f hf
-    have hf' : y⁻¹ * f * y⁻¹⁻¹ ∈ ⁅S, S⁆ := conj_mem_commutator hyi hf
+    have hf' : y⁻¹ * f * y⁻¹⁻¹ ∈ ⁅S, S⁆ := conj_mem_commutator_of_mem_normalizer hyi hf
     rcases X.P_comm hp (X.comm_S_le_P hf') with h | h
     · left
       calc y * p * y⁻¹ * f = y * (p * (y⁻¹ * f * y⁻¹⁻¹)) * y⁻¹ := by group

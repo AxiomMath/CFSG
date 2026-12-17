@@ -134,13 +134,13 @@ variable {G : Type} [Group G] [Finite G]
 theorem noE32_of_pRank_le_four (h : pRank 2 G ≤ 4) : NoE32 G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro E hcomm hsq
-  have hel : IsElementaryAbelian 2 ↥E := isElementaryAbelian_two_of hcomm hsq
+  have hel : IsElementaryAbelian 2 ↥E := Odd87.isElementaryAbelian_two_of_forall hcomm hsq
   have hE2 : IsPGroup 2 ↥E := fun g => ⟨1, by
     have := hsq g g.2
     simpa [pow_two] using Subtype.ext this⟩
   obtain ⟨n, hn⟩ := hE2.exists_card_eq
   have hn4 : n ≤ 4 :=
-    (CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) E hel hn).trans h
+    (RankThree.PartOne.le_pRank_of_elementaryAbelian (by norm_num) E hel hn).trans h
   rw [hn]
   calc 2 ^ n ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) hn4
     _ = 16 := by norm_num

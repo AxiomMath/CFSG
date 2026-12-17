@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGTorsionQuotComp
 import CFSG.LocalAnalysis.StandardType.GGTorsionLinear
 import CFSG.LocalAnalysis.StandardType.GGTorsionTwA
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,15 +16,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 section TorsionOrth
-
-private theorem tor_center_eq_bot {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
 
 theorem ggTorsionKnownOver_typeD :
     GGTorsionKnownOver fun lab => lab.tag = .D := by
@@ -64,7 +56,7 @@ theorem ggTorsionKnownOver_typeD :
     have hJ' := ggTorsion_isComponentOf_image θ hcomp
     obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
     obtain ⟨t', n', f', hL⟩ := ggTorsion_pomega_components (Or.inl rfl) hM'
-      (tor_center_eq_bot hs hna) hp hp2 hδp' hI hJ'
+      (center_eq_bot_of_simple' hs hna) hp hp2 hδp' hI hJ'
     exact ggTorsion_not_marking_of_classical
       (Or.inl ⟨t', n', f', CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e₂.symm hL⟩) hJ
 
@@ -122,7 +114,7 @@ theorem ggTorsionKnownOver_typeTwD :
       have hJ' := ggTorsion_isComponentOf_image θ hcomp
       obtain ⟨e₂⟩ := ggTorsion_centerQuot_image_equiv θ hcomp.2.2.1
       obtain ⟨t', n', f', hL⟩ := ggTorsion_pomega_components (Or.inr rfl) hM'
-        (tor_center_eq_bot hs hna) hp hp2 hδp' hI hJ'
+        (center_eq_bot_of_simple' hs hna) hp hp2 hδp' hI hJ'
       exact ggTorsion_not_marking_of_classical
         (Or.inl ⟨t', n', f', CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e₂.symm hL⟩) hJ
 

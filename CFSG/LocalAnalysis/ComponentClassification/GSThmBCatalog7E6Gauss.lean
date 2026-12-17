@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Gauss
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -139,16 +140,6 @@ theorem exists_orderOf_eq_two_pow {G : Type*} [Group G] [Finite G] [IsCyclic G] 
   have hog : orderOf g = 2 ^ k * t := by rw [orderOf_eq_card_of_forall_mem_zpowers hg, hG]
   exact ⟨g ^ (orderOf g / 2 ^ k), orderOf_pow_orderOf_div (by rw [hog]; positivity)
     (by rw [hog]; exact dvd_mul_right _ _)⟩
-
-theorem two_ne_zero_of_odd' [Finite K] (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  intro h
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have := (CharP.cast_eq_zero_iff K p 2).mp (by exact_mod_cast h)
-  let _ := Fintype.ofFinite K
-  obtain ⟨n, hpn, hcard⟩ := FiniteField.card K p
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpn Nat.prime_two).mp this
-  rw [Nat.card_eq_fintype_card, hcard, hp2] at hodd
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, n.ne_zero⟩)
 
 theorem exists_uv_split [Fintype K] (h2 : (2 : K) ≠ 0) (hodd : Odd (Fintype.card K)) {s : K}
     (hs' : s * s = -1) :
@@ -310,7 +301,7 @@ theorem exists_uv [Finite K] (hodd : Odd (Nat.card K)) :
       orderOf (rho u) = 2 ^ (m - 1) ∧ QuadraticAlgebra.norm (v : Gauss K) = -1 ∧
       v ^ 2 ∈ zpowers (rho u) := by
   let _ := Fintype.ofFinite K
-  have h2 := two_ne_zero_of_odd' hodd
+  have h2 := two_ne_zero_of_odd_card' hodd
   rw [Nat.card_eq_fintype_card]
   by_cases hsq : IsSquare (-1 : K)
   · obtain ⟨s, hs⟩ := hsq

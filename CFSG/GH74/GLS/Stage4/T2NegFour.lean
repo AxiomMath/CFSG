@@ -50,7 +50,7 @@ theorem w₀_u : (w₁ * w₂) * u = u * (w₁ * w₂) := by
     _ = u * (w₁ * w₂) := by rw [h1]
 
 theorem Y1 : ∀ y ∈ C₁, y * u = u * y → y ∈ H ∨ ∃ x ∈ H, y = x * (w₁ * w₂) := by
-  obtain ⟨s₀, hs₀H, hs₀K⟩ := IsConcreteLE.not_le_iff_exists.1 h.H_not_le_K
+  obtain ⟨s₀, hs₀H, hs₀K⟩ := not_le_iff_exists_mem_notMem.1 h.H_not_le_K
   exact t2C_Y1 (C₁ := C₁) (H := H) (z := z) (u := u) (w₁ := w₁) (w₂ := w₂) h.K_comm h.K_inter h.zz
     h.C_comm h.K_le_C h.u_mem_C h.C_norm₁ h.C_norm₂ h.uu h.w₁_mem h.w₂_mem h.w₁_u h.w₂_u h.H₁_iff
     h.H₂_iff h.H_comm h.u_mem_H h.H_le_C h.w₀_inv h.C_idx hs₀H hs₀K

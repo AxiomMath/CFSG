@@ -11,13 +11,13 @@ namespace CertificateChecks.Batch17036
 
 open CFSG CFSG.Quasithin Subgroup Equiv
 
-private theorem D6l_nodup_0 : D6l.Nodup := by
+public theorem D6l_nodup_0 : D6l.Nodup := by
   decide +kernel
 
-private theorem D6l_mul_1 : ∀ d ∈ D6l, ∀ d' ∈ D6l, d * d' ∈ D6l := by
+public theorem D6l_mul_1 : ∀ d ∈ D6l, ∀ d' ∈ D6l, d * d' ∈ D6l := by
   decide +kernel
 
-private theorem D6l_inv_2 : ∀ d ∈ D6l, d⁻¹ ∈ D6l := by
+public theorem D6l_inv_2 : ∀ d ∈ D6l, d⁻¹ ∈ D6l := by
   decide +kernel
 
 end CertificateChecks.Batch17036

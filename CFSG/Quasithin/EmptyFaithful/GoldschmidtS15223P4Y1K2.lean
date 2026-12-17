@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Y1Cnt
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Y1Canon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -30,14 +35,14 @@ theorem le_normalizer_oPrimeResidualOf (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4
     (h3 : IsThreePrimeGroup (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)))
     {K₂ : Subgroup G} (hKX : ⁅X, K₂⁆ ≤ pCoreOf 2 X) :
     K₂ ≤ Subgroup.normalizer (oPrimeResidualOf 3 (M ⊓ I) : Set G) := by
-  refine le_normalizer_of_forall_conj fun k hk y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun k hk y hy => ?_
   have key : oPrimeResidualOf 3 (M ⊓ I) ≤
       (oPrimeResidualOf 3 (M ⊓ I)).comap (MulAut.conj k).toMonoidHom := by
     refine oPrimeResidualOf_le_of_forall fun x hx j hj => ?_
     have h1 := conj_mem_inf c hN hKX hk (mem_inf_of_orderOf c hN h3 hx hj)
     refine mem_oPrimeResidualOf_three (inf_le_inf_N c h1) (k := j) ?_
     show orderOf (k * x * k⁻¹) = 3 ^ j
-    rw [orderOf_conj_eq]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hj
   exact key hy
 
@@ -46,7 +51,7 @@ theorem commutator_le (c : P4Ctx T Mc M H B₀ I X) (hN : D1.P4N1 T Mc M H B₀ 
     {K₂ : Subgroup G} (hKX : ⁅X, K₂⁆ ≤ pCoreOf 2 X)
     (hXK : X ≤ Subgroup.normalizer (K₂ : Set G)) :
     ⁅oPrimeResidualOf 3 (M ⊓ I), K₂⁆ ≤ oPrimeResidualOf 3 (M ⊓ I) ⊓ K₂ :=
-  S15223.commutator_le_inf_of_normalizes
+  commutator_le_inf_of_le_normalizer
     ((oPrimeResidualOf_le_inf c hN h3).trans (inf_le_left.trans hXK))
     (le_normalizer_oPrimeResidualOf c hN h3 hKX)
 

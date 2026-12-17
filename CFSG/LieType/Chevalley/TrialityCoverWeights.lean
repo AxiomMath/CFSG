@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Chevalley.TrialityCoverTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public noncomputable section
 
@@ -119,9 +121,6 @@ local notation "fu" => trialityFixedUnit K σ
 
 theorem units_map_fu (b : (trialityFixedField K σ.toRingHom)ˣ) : σu (fu b) = fu b :=
   units_map_trialityFixedUnit b
-
-theorem fu_injective : Function.Injective (trialityFixedUnit K σ) := fun _ _ h =>
-  Units.ext (Subtype.ext (congrArg (fun u : Kˣ => (u : K)) h))
 
 theorem weights_normOne {a : Kˣ} (ha : a * σu a * σu (σu a) = 1) :
     rootChar K (trialityRoot 0) (torusParam σ (a, 1)) = a ^ 2 ∧

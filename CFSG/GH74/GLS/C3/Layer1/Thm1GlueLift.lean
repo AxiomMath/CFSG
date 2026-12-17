@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1GlueAut
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_mul_mem_cmk_of_centralizes {G : Type} [Group G] [Finite G] {C K P
       exact hφp
     have h3 := hcen h2
     have h4 : (⟨(p : G), hPK' hp'⟩ : ↥K) ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff _).1 h3
-    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨hPK' hp', h4⟩
+    have h5 : (p : G) ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hPK' hp', h4⟩
     have h6 := Back.Setup91.inf_pPrimeCoreOf_eq_bot K hP2
     have h7 : (p : G) ∈ P ⊓ pPrimeCoreOf 2 K := ⟨hp', h5⟩
     rw [h6, Subgroup.mem_bot] at h7
@@ -46,7 +47,7 @@ theorem exists_mul_mem_cmk_of_centralizes {G : Type} [Group G] [Finite G] {C K P
     exact hPK
   set Pb := (P.subgroupOf C).map φ with hPb
   have hSyl : IsSylowOf 2 Pb (innAut (kBar K)) := by
-    have := isSylowOf_map_hom φ hSylK
+    have := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map φ hSylK
     rwa [hφ, map_actHom_K hKC hKN] at this
   have hPinn : Pb ≤ innAut (kBar K) := hSyl.le
   have hinj : Function.Injective (φ.comp (P.subgroupOf C).subtype) := by
@@ -60,7 +61,7 @@ theorem exists_mul_mem_cmk_of_centralizes {G : Type} [Group G] [Finite G] {C K P
       ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange))
   have hdih : ∃ n : ℕ, 3 ≤ n ∧ IsDihedralTwoGroup ↥Pb n := by
     obtain ⟨n, hn3, hn⟩ := hPdih
-    exact ⟨n, hn3, isDihedralTwoGroup_of_equiv eP.symm hn⟩
+    exact ⟨n, hn3, P34Real.isDihedralTwoGroup_of_equiv' eP.symm hn⟩
   set σ := φ ⟨f, hfC⟩ with hσdef
   set γ := φ ⟨d, hdC⟩ with hγdef
   have hfsq : (⟨f, hfC⟩ : ↥C) * ⟨f, hfC⟩ = 1 := Subtype.ext (by
@@ -98,7 +99,7 @@ theorem exists_mul_mem_cmk_of_centralizes {G : Type} [Group G] [Finite G] {C K P
     have hc : Commute σ zb := by
       rw [← hmz]; exact hσc _ ⟨m, hm, rfl⟩
     exact (Commute.zpow_zpow (show Commute zb σ from hc.symm) i j).eq
-  obtain ⟨u, hu, w, hw, hγeq⟩ := Thm1P310.exists_mul_of_mem_sup hcomm hγz
+  obtain ⟨u, hu, w, hw, hγeq⟩ := exists_mul_of_mem_sup_of_comm hcomm hγz
   obtain ⟨a, rfl⟩ := mem_zpowers_iff.1 hu
   obtain ⟨b, rfl⟩ := mem_zpowers_iff.1 hw
   refine ⟨(m : G), hm, -a, -b, ?_⟩

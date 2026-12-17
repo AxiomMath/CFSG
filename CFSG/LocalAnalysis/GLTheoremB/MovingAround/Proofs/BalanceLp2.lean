@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.WeakModel
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.BalanceFromYS
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -40,10 +43,10 @@ variable {K : Type} [Field K] {p : ℕ}
 theorem pow_eq_one_of_conj_eq_scalar_mul (hp0 : 0 < p) {g A : GL (Fin p) K} {u c : Kˣ}
     (h : g * A * g⁻¹ = GeneralLinearGroup.scalar (Fin p) u * A) {n : ℕ}
     (hn : g ^ n = GeneralLinearGroup.scalar (Fin p) c) : u ^ n = 1 := by
-  have h1 := BalanceFromYS.conj_pow_eq h (GeneralLinearGroup.scalar_commute u g).symm n
+  have h1 := pow_conj_eq_of_conj_eq h (GeneralLinearGroup.scalar_commute u g).symm n
   rw [hn, GeneralLinearGroup.scalar_commute c A, mul_inv_cancel_right, ← map_pow] at h1
   have h2 : GeneralLinearGroup.scalar (Fin p) (u ^ n) * A = 1 * A := by rw [one_mul]; exact h1.symm
-  exact CFSG.HardMathSupport.Timmesfeld.CrossChar.glScalar_injective hp0
+  exact scalar_injective_fin hp0
     ((mul_right_cancel h2).trans (map_one _).symm)
 
 theorem pow_eq_one_of_conj_eq_scalar_mul' (hp0 : 0 < p) {g A : GL (Fin p) K} {u a : Kˣ}
@@ -57,7 +60,7 @@ theorem pow_eq_one_of_conj_eq_scalar_mul' (hp0 : 0 < p) {g A : GL (Fin p) K} {u 
   rw [h, e2, ha, (GeneralLinearGroup.scalar_commute a g).symm, mul_inv_cancel_right] at e1
   have h2 : GeneralLinearGroup.scalar (Fin p) (u ^ p) * GeneralLinearGroup.scalar (Fin p) a =
       1 * GeneralLinearGroup.scalar (Fin p) a := by rw [one_mul]; exact e1
-  exact CFSG.HardMathSupport.Timmesfeld.CrossChar.glScalar_injective hp0
+  exact scalar_injective_fin hp0
     ((mul_right_cancel h2).trans (map_one _).symm)
 
 theorem eq_scalar_of_heis_two (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (p : K) ≠ 0) {A B g : GL (Fin p) K}
@@ -292,7 +295,7 @@ theorem mem_primeFormD_of_heis_two (hp : p.Prime) (hp2 : p ≠ 2) (hne : ¬(p = 
       (fun g => GeneralLinearGroup.scalar_commute v g), hAB, coe_primeFormFieldU] at e2
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at e2
     rw [hAB, glAut_scalar, ← GeneralLinearGroup.scalar_commute _ _, mul_inv_cancel_right] at e2
-    have e3 := CFSG.HardMathSupport.Timmesfeld.CrossChar.glScalar_injective hp0 e2
+    have e3 := scalar_injective_fin hp0 e2
     have e4 := congrArg Units.val e3
     simpa using e4.symm
   · rw [← hΦt, ← map_pow, ht, map_one]
@@ -316,7 +319,7 @@ theorem localDeltaTwoIn_eq_bot_unitary_heis (hp : p.Prime) (hp2 : p ≠ 2) (hne 
     have h1 : p ∣ ℓ ^ f := hd.trans (dvd_pow_self ℓ (by have := h.one_le; omega))
     exact hp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h1).1 hpq))
   have hpK : ((p : ℕ) : K) ≠ 0 := by
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [h.card]
     exact fun hd => hpℓ (hp.dvd_of_dvd_pow hd)
   obtain ⟨z, hz⟩ := exists_scalar_of_conjHom_eq_one h hn hne (X := A * B * A⁻¹ * B⁻¹)
@@ -369,12 +372,6 @@ section Poly
 open Polynomial
 
 variable {K : Type} [Field K] {p : ℕ}
-
-theorem geom_sum_eq_zero_of_pow {x : K} (hx : x ^ p = 1) (hx1 : x ≠ 1) :
-    ∑ k ∈ Finset.range p, x ^ k = 0 := by
-  have h := geom_sum_mul x p
-  rw [hx, sub_self] at h
-  exact (mul_eq_zero.1 h).resolve_right (sub_ne_zero.2 hx1)
 
 @[expose] noncomputable def conjLin : GL (Fin p) K →* Module.End K (Matrix (Fin p) (Fin p) K) where
   toFun g := (LinearMap.mulLeft K (g : Matrix (Fin p) (Fin p) K)).comp
@@ -467,7 +464,7 @@ theorem sum_fourier (hp0 : 0 < p) (hω : IsPrimitiveRoot (ω : K) p) :
     have h2 : ((ω : K) ^ k) ^ p = 1 := by rw [← pow_mul, mul_comm, pow_mul, hω.pow_eq_one, one_pow]
     have h3 : (ω : K) ^ k ≠ 1 := fun h =>
       hk0 (Nat.eq_zero_of_dvd_of_lt ((hω.pow_eq_one_iff_dvd k).1 h) (Finset.mem_range.1 hk))
-    rw [h1, geom_sum_eq_zero_of_pow h2 h3, zero_smul]
+    rw [h1, sum_range_pow_eq_zero h2 h3, zero_smul]
   · intro h
     exact absurd (Finset.mem_range.2 hp0) h
 
@@ -486,7 +483,7 @@ theorem fourier_A_pow (hω : IsPrimitiveRoot (ω : K) p)
   · subst hij
     rw [← mul_pow, mul_inv_cancel₀ hω0, one_pow]
     simp
-  · apply geom_sum_eq_zero_of_pow
+  · apply sum_range_pow_eq_zero
     · rw [mul_pow, ← pow_mul, ← pow_mul, mul_comm j p, mul_comm i p, pow_mul, pow_mul, hω.pow_eq_one, inv_pow,
         hω.pow_eq_one, one_pow, inv_one, one_pow, one_mul]
     · intro h1
@@ -757,7 +754,7 @@ theorem exists_odd_conjAut_pow_eq_one (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p �
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpQ
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpQ
   have hcardU : Nat.card Fˣ = Nat.card F - 1 := by
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
   have hQs : Nat.card F = p * ((Nat.card F - 1) / p) + 1 := by
@@ -878,7 +875,7 @@ theorem commute_conjAut_of_outer (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpQ
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpQ
   have hdetA : GeneralLinearGroup.det A = μ :=
     Units.ext (by rw [GeneralLinearGroup.val_det_apply]; exact det_eq_of_pow_eq_scalar hp hp2 hω hAB hpK hμ)
   obtain ⟨hζ, hdec⟩ := units_pow_facts hp hpF hμp
@@ -933,13 +930,6 @@ theorem lin_three {A : Matrix (Fin p) (Fin p) F}
   have := Fintype.linearIndependent_iff.1 h3 ![s, t, u] (by simpa [Fin.sum_univ_three] using h)
   exact ⟨this 0, this 1, this 2⟩
 
-omit [Finite F] in
-theorem coe_map_GL (σ : F →+* F) (g : GL (Fin p) F) :
-    ((GeneralLinearGroup.map σ g : GL (Fin p) F) : Matrix (Fin p) (Fin p) F) =
-      (g : Matrix (Fin p) (Fin p) F).map σ := by
-  ext i j
-  rfl
-
 theorem localDeltaTwoIn_eq_bot_linear_outer (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.card F - 1)
     {A B : GL (Fin p) F} (hAB : A * B ≠ B * A) (hA : conjAut p F A ^ p = 1) (hB : conjAut p F B ^ p = 1)
     (hcomm : conjAut p F A * conjAut p F B = conjAut p F B * conjAut p F A) (hA1 : conjAut p F A ≠ 1)
@@ -957,7 +947,7 @@ theorem localDeltaTwoIn_eq_bot_linear_outer (hp : p.Prime) (hp2 : p ≠ 2) (hpF 
     have h1 : p ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hd hpF
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpQ
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpQ
   obtain ⟨z, hz⟩ := CFSG.HardMathSupport.Timmesfeld.LocalTwo.Heis.exists_comm_scalar hn hcomm
   have hzrel : A * B * A⁻¹ * B⁻¹ = GeneralLinearGroup.scalar (Fin p) z := by
     rw [hz]

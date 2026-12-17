@@ -185,7 +185,7 @@ theorem ggTPNRankB_atL (hc : GGConfig p B Bs x L D J)
         obtain ⟨e₀, he₀, rfl⟩ := he
         exact Subgroup.mem_centralizer_singleton_iff.mp (hxLc e₀.2)
       obtain ⟨hEGx_el, hEGx_card⟩ :=
-        isElemAbelian_sup_zpowers_of_card hp hEGel hEGcard hxpow hxEG hcomm_x
+        LocalAnalysis.GLTheoremA.isElemAbelian_sup_zpowers_of_card hp hEGel hEGcard hxpow hxEG hcomm_x
       have hEGx_le_N : EG ⊔ Subgroup.zpowers x ≤ Subgroup.normalizer (PG : Set G) :=
         sup_le hEG_le_N hFG_le_N
       have hle := le_twoLocalRank_of_normalizes hp hPGne hPG2 hEGx_el hEGx_le_N

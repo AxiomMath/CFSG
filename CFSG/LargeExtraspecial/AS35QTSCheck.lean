@@ -34,9 +34,6 @@ theorem mem_lineIn {t c : Cd} : c ∈ lineIn dl t ↔ c ∈ dl ∧ mulC t c = mu
 section
 
 
-theorem qts_small : unitB I3 = true ∧ mulC e0 e0 = e0 ∧ ∀ g ∈ cgens, unitB g.m = true :=
-  Certificates.certificate21280.1
-
 theorem qts_lists : gu3s.length = 648 ∧ gu3s.Nodup ∧ sl.length = 36 ∧ sl.Nodup :=
   Certificates.certificate21280.2.1
 

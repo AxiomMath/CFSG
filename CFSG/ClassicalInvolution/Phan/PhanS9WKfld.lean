@@ -10,19 +10,7 @@ open CFSG.LieType.Universal.Spin QuadraticMap
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
 
-theorem emb_add (a b : W7 F) : emb (K := K) (a + b) = emb a + emb b := by
-  funext s
-  simp [emb]
-
-theorem emb_sub (a b : W7 F) : emb (K := K) (a - b) = emb a - emb b := by
-  funext s
-  simp [emb]
-
 theorem emb_neg (a : W7 F) : emb (K := K) (-a) = -emb a := by
-  funext s
-  simp [emb]
-
-theorem emb_smul (c : F) (a : W7 F) : emb (K := K) (c • a) = algebraMap F K c • emb a := by
   funext s
   simp [emb]
 
@@ -38,12 +26,6 @@ theorem theta_mul_self : D.θ * D.θ = -1 := by
   rw [← _root_.sq]
   exact D.theta_sq
 
-theorem kdat_theta_ne_zero : D.θ ≠ 0 := by
-  intro h
-  have := D.theta_sq
-  rw [h] at this
-  simp at this
-
 theorem theta_indep (h2 : (2 : K) ≠ 0) {u v : F}
     (h : algebraMap F K u + D.θ * algebraMap F K v = 0) : u = 0 ∧ v = 0 := by
   have h' := congrArg D.τ h
@@ -53,31 +35,16 @@ theorem theta_indep (h2 : (2 : K) ≠ 0) {u v : F}
     rcases mul_eq_zero.1 h3 with h5 | h5
     · exact absurd h5 h2
     · rcases mul_eq_zero.1 h5 with h6 | h6
-      · exact absurd h6 (kdat_theta_ne_zero D)
+      · exact absurd h6 (A0.theta_ne D)
       · exact h6
   have hv : v = 0 := (map_eq_zero_iff _ (algebraMap F K).injective).1 h4
   refine ⟨?_, hv⟩
   rw [hv, map_zero, mul_zero, add_zero] at h
   exact (map_eq_zero_iff _ (algebraMap F K).injective).1 h
 
-theorem exists_re_im (h2 : (2 : K) ≠ 0) (μ : K) :
-    ∃ m₁ m₂ : F, μ = algebraMap F K m₁ + D.θ * algebraMap F K m₂ := by
-  have hθ := kdat_theta_ne_zero D
-  have h2τ : D.τ (2 : K) = 2 := map_ofNat D.τ 2
-  obtain ⟨m₁, hm₁⟩ := D.fixed ((μ + D.τ μ) / 2) (by
-    rw [map_div₀, map_add, D.tau_tau, h2τ, add_comm])
-  obtain ⟨m₂, hm₂⟩ := D.fixed ((μ - D.τ μ) / (2 * D.θ)) (by
-    rw [map_div₀, map_sub, map_mul, D.tau_tau, h2τ, D.tau_theta]
-    have : (2 * -D.θ : K) = -(2 * D.θ) := by ring
-    rw [this, div_neg, ← neg_div, neg_sub])
-  refine ⟨m₁, m₂, ?_⟩
-  rw [hm₁, hm₂]
-  field_simp
-  ring
-
 theorem exists_re_im_vec (h2 : (2 : K) ≠ 0) (x : W7 K) :
     ∃ a b : W7 F, x = emb a + D.θ • emb b := by
-  choose m₁ m₂ hm using fun s => exists_re_im D h2 (x s)
+  choose m₁ m₂ hm using fun s => A0.exists_comp D h2 (x s)
   refine ⟨m₁, m₂, ?_⟩
   funext s
   simp only [Pi.add_apply, Pi.smul_apply, emb, smul_eq_mul]

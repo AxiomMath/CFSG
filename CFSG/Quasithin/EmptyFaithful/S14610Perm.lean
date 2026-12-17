@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14610P0
 public import CFSG.Quasithin.EmptyFaithful.S1422Facts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -32,7 +34,7 @@ theorem wOf1469_le_T {I K : Subgroup G} (hKI : K ≤ I) (hKn : I ≤ Subgroup.no
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans hKI)
       (hKn.trans (normalizer_le_normalizer_pCoreOf 2 K)) (pCoreOf_isPGroup 2 K)
   exact ((wOf1469_le_pCoreOf K).trans h1).trans
-    ((B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans inf_le_left)
+    ((pCoreOf_le_of_isSylowTwoOf hsyl).trans inf_le_left)
 
 theorem Setting146.odd_mem_i1_of_tI_eq_tZero (S : Setting146 G T M) {H : Subgroup G} {u : G}
     {I : Subgroup G} (hu : IsInvU T M H u) (hT0 : T ⊓ I = tZero T u)
@@ -40,7 +42,7 @@ theorem Setting146.odd_mem_i1_of_tI_eq_tZero (S : Setting146 G T M) {H : Subgrou
     (hx : x ∈ yOfL22 T M ⊔ T) (hxo : Odd (orderOf x)) : x ∈ i1Of1469 T M I := by
   have hTLT : IsSylowTwoOf T (yOfL22 T M ⊔ T) :=
     B6.isSylowTwoOf_mono S.isSylowTwoOf_top le_sup_right le_top
-  have hRT : pCoreOf 2 (yOfL22 T M ⊔ T) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTLT
+  have hRT : pCoreOf 2 (yOfL22 T M ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf hTLT
   have hXO : i1Of1469 T M I ≤ Subgroup.normalizer (pCoreOf 2 (yOfL22 T M ⊔ T) : Set G) :=
     (i1Of1469_le_yOfL22_sup T M I).trans (le_normalizer_pCoreOf 2 _)
   have hTI1 : T ⊓ I ≤ i1Of1469 T M I := le_sup_right

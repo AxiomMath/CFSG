@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Q11
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -59,12 +60,12 @@ theorem actMat_of_conj
   have hcx : Q11.normalizerMonoidHom n ⟨qx, qx_mem⟩ =
       ⟨qx, qx_mem⟩ ^ a * ⟨qy, qy_mem⟩ ^ b * ⟨qz, qz_mem⟩ ^ c := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe]
     simpa using hx
   have hcy : Q11.normalizerMonoidHom n ⟨qy, qy_mem⟩ =
       ⟨qx, qx_mem⟩ ^ d * ⟨qy, qy_mem⟩ ^ e * ⟨qz, qz_mem⟩ ^ f := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe]
     simpa using hy
   have hcol0 : Multiplicative.toAdd (heisData.π (Q11.normalizerMonoidHom n heisData.x)) =
       ![(a : ZMod 11), (b : ZMod 11)] := by
@@ -127,7 +128,7 @@ theorem card_range_actHom_Q11 :
   rw [card_Q11] at hN
   have h240 : Nat.card heisData.actHom.range ∣ 240 := by
     have h1 := Subgroup.card_subgroup_dvd_card (Subgroup.normalizer (Q11 : Set J))
-    rw [hN, card_J_eq] at h1
+    rw [hN, QT2.card_J_factored] at h1
     have h2 : Nat.card heisData.actHom.range ∣
         2 ^ 21 * 3 ^ 3 * 5 * 7 * 23 * 29 * 31 * 37 * 43 := by
       have : 11 ^ 3 * Nat.card heisData.actHom.range ∣

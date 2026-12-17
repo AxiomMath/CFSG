@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi24Sev.SevenB
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -28,10 +30,6 @@ theorem conjYC_of_semiconj {h g g' : G} (hs : h * g = g' * h) (hP : ConjYC y c g
       _ = t * g' * t⁻¹ := by group
   rw [e]
   exact ht
-
-theorem inv_conj_pow (t g : G) : ∀ n : ℕ, (t⁻¹ * g * t) ^ n = t⁻¹ * g ^ n * t
-  | 0 => by simp
-  | n + 1 => by rw [pow_succ, inv_conj_pow t g n, pow_succ]; group
 
 theorem conjYC_of_rep {M g : G} (r : G) (hr : r = y ∨ r = c) (hs : M * g = r * M) :
     ConjYC y c g := by
@@ -280,7 +278,7 @@ instance : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.car
 theorem factorization_card_J : (Nat.card J).factorization 7 = 3 := by
   rw [CFSG.Sporadic.Fi24.card_J,
     show (1255205709190661721292800 : ℕ) = 7 ^ 3 * 3659491863529626009600 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -407,7 +405,7 @@ theorem pow_seven {g : J} (hg : g ^ 49 = 1) : g ^ 7 = 1 := by
         · rw [hu, hc7]
       calc (t⁻¹ * g * t) ^ 7 = u⁻¹ * (u * (t⁻¹ * g * t) ^ 7 * u⁻¹) * u := by group
         _ = 1 := by rw [h1]; group
-  rw [inv_conj_pow] at h7
+  rw [Wreathed.BrauerWong.inv_conj_pow] at h7
   calc g ^ 7 = t * (t⁻¹ * g ^ 7 * t) * t⁻¹ := by group
     _ = 1 := by rw [h7]; group
 

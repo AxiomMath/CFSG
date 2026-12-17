@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26h.Glue
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -41,26 +43,6 @@ theorem triD4_exists_sl2_map_eq {E F : Type*} [Field E] [Field F] (ι : E →+* 
     apply ι.injective
     rw [RingHom.map_det, hNB, B.2, map_one]
   exact ⟨⟨Matrix.of c, hdet⟩, Subtype.ext hNB⟩
-
-theorem triD4_three_dvd_sq_sub_one {Q : ℕ} (hQ3 : ¬ 3 ∣ Q) : 3 ∣ Q ^ 2 - 1 := by
-  have hQ : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ (Nat.pos_of_ne_zero (by
-    rintro rfl
-    exact hQ3 (dvd_zero 3)))
-  refine (Nat.modEq_iff_dvd' hQ).1 ?_
-  have h : Q % 3 = 1 ∨ Q % 3 = 2 := by omega
-  unfold Nat.ModEq
-  rw [Nat.pow_mod]
-  rcases h with h | h <;> simp [h]
-
-theorem triD4_sigma_cube {K : Type} [Field K] [Finite K] {Q : ℕ} (hK : Nat.card K = Q ^ 3)
-    {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ Q) : σ ^ 3 = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  refine RingEquiv.ext fun c => ?_
-  change σ (σ (σ c)) = c
-  have h1 : Q * (Q * Q) = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    ring
-  rw [hσ, hσ, hσ, ← pow_mul, ← pow_mul, h1, FiniteField.pow_card]
 
 theorem triD4_card_fixField {K : Type} [Field K] [Finite K] {Q : ℕ} (hK : Nat.card K = Q ^ 3)
     {δ : K ≃+* K} (hδ3 : δ ^ 3 = 1) (hδ1 : δ ≠ 1) :
@@ -101,15 +83,6 @@ theorem triD4_card_fixField {K : Type} [Field K] [Finite K] {Q : ℕ} (hK : Nat.
       have h' := hstab hτ
       rwa [MulAction.mem_stabilizer_iff, RingAut.smul_def] at h'
   rw [← hSE, hcard]
-
-theorem triD4_mem_orbitField {K : Type} [Field K] {σ : K ≃+* K} (hσ : σ ^ 3 = 1) (c : K) :
-    c ∈ orbitField TwistTag.D4 K σ.toRingHom d4Outer := by
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by
-    change (σ ^ 3) c = c
-    rw [hσ]
-    rfl
-  rw [orbitField_D4_zero_eq_top σ h3]
-  exact Subfield.mem_top c
 
 section Entrywise
 
@@ -195,7 +168,7 @@ theorem triD4_nonempty_mulEquiv_short_fix {K : Type} [Field K] [Finite K] {σ δ
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (fieldActor σ δ))) := by
   obtain ⟨ι, hι⟩ : ∃ ι : E →+* orbitField TwistTag.D4 K σ.toRingHom d4Outer,
       ∀ c, (ι c : K) = c :=
-    ⟨Subfield.inclusion fun c _ => triD4_mem_orbitField hσ c, fun c => rfl⟩
+    ⟨Subfield.inclusion fun c _ => RankThree.PartTwo.Sec11.KS11Lie4Proof.mem_orbitField_d4Outer hσ c, fun c => rfl⟩
   obtain ⟨φ, hφ⟩ : ∃ φ : SL2 E →* graphFixedRootGroup TwistTag.D4 K σ.toRingHom,
       ∀ g, (φ g : ModGL TwistTag.D4.tag K) =
         orbitRankOneHom TwistTag.D4 K σ.toRingHom d4Outer (Matrix.SpecialLinearGroup.map ι g) :=
@@ -269,7 +242,7 @@ theorem triD4_glaPLayer_short_fix {K : Type} [Field K] [Finite K] {Q : ℕ} {σ 
   have h3 : 3 ∣ Nat.card ↥(d4ShortSL2 K σ.toRingHom ⊓
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (fieldActor σ δ)) := by
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hE]
-    exact dvd_mul_of_dvd_right (triD4_three_dvd_sq_sub_one hQ3) _
+    exact dvd_mul_of_dvd_right (rest_three_dvd_sq_sub_one hQ3) _
   exact CFSG.LocalAnalysis.GLTheoremA.glaPLayer_ne_bot_of_block Nat.prime_three le_rfl hq
     (fun g hg f hf => mul_mem (mul_mem hg hf) (inv_mem hg)) h3
 

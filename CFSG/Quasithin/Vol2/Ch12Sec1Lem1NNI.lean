@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNH
 public import CFSG.Quasithin.Background.C2Seven
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNC
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -49,7 +53,7 @@ theorem c27_caseH (h331 : Stmt3_3_1) (hC27 : ASC27Statement G) (hG2 : Lem1211NNG
   have hCV : Subgroup.centralizer (V : Set G) ≤ H :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr S.v_mem)
   have hQMv : Q ≤ Mv := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hyp0 := S.hypC23_of_le h331 F hm le_rfl (Sec1216Lv.lv_le_centralizer L _) hR
     (hR.1.trans inf_le_right) hQR
   have hyp : HypC23 H Q Mv := by
@@ -146,12 +150,6 @@ theorem c27_caseH (h331 : Stmt3_3_1) (hC27 : ASC27Statement G) (hG2 : Lem1211NNG
   ·
     exact h
 
-omit [Finite G] in
-theorem autOn_le_normalizer_autOn {A B U : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    autOn A U ≤ Subgroup.normalizer (autOn B U : Set (MulAut ↥U)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hAB
-
 theorem swap_not_inner_autOn (F : Frame S m) (hm : 3 ≤ m) {U : Subgroup G}
     (hLvU : Sec1216Lv.lv L (a₀ * c₀) ≤ Subgroup.normalizer (U : Set G))
     (π : ↥(autOn (Sec1216Lv.lv L (a₀ * c₀)) U) →* Matrix.SpecialLinearGroup (Fin m) (ZMod 2))
@@ -231,17 +229,17 @@ theorem caseH_of_c27 (h331 : Stmt3_3_1) (hC27 : ASC27Statement G) (hParab : Lem1
   have htK : t ∈ Subgroup.normalizer (K : Set G) := hKn htH
   have htU : t ∈ Subgroup.normalizer (U : Set G) :=
     A4.normalizer_le_normalizer_omegaOneCenterOf _
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup htK htQ))
+      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ (mem_normalizer_sup_of_mem htK htQ))
   have hMvLv : Mv ≤ Subgroup.normalizer (Lv : Set G) :=
     Sec1216Lv.le_normalizer_lv inf_le_left inf_le_right
   have htMv : t ∈ Mv := ⟨htM, htH⟩
   have htLv : t ∈ Subgroup.normalizer (Lv : Set G) := hMvLv htMv
   have hτX := conjAct_mem_normalizer_autOn ⟨t, htU⟩ htK
   have hτP := conjAct_mem_normalizer_autOn ⟨t, htU⟩
-    (Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer htMv) htK)
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer htMv) htK)
   have hτD := conjAct_mem_normalizer_autOn ⟨t, htU⟩ htLv
   have hPD : autOn (Mv ⊓ K) U ≤ Subgroup.normalizer (autOn Lv U : Set (MulAut ↥U)) :=
-    autOn_le_normalizer_autOn (inf_le_left.trans hMvLv)
+    SzN15.autOn_le_normalizer (inf_le_left.trans hMvLv)
   have hout := S.swap_not_inner_autOn F hm hLvU π hπ htM hta htc htU htLv hτD
   rcases hiso with he4 | he5
   · rcases hParab _ (autOn K U) (autOn (Mv ⊓ K) U) (autOn Lv U) 4 m (conjAct U ⟨t, htU⟩)

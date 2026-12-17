@@ -53,11 +53,11 @@ theorem exists_commute_of_odd {M Ω : Type*} [Group M] [MulAction M Ω] {K : Sub
   obtain ⟨s, hs⟩ : ∃ s : S, σ s = s := by
     by_contra hno
     push Not at hno
-    have hsupp : σ.support = Finset.univ := by
+    have hsupp : σ.supportFinset = Finset.univ := by
       ext s
-      simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+      simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
       exact hno s
-    have h2 := Equiv.Perm.two_dvd_card_support hσ2
+    have h2 := Equiv.Perm.two_dvd_card_supportFinset hσ2
     rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at h2
     exact (Nat.not_even_iff_odd.mpr hSodd) (even_iff_two_dvd.mpr h2)
   have hs' : a * (l * (s : M) * l⁻¹) = s := congrArg Subtype.val hs

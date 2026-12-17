@@ -310,13 +310,13 @@ theorem exists_mem_trace_eq (h : UnitaryFieldData 2 m K) {v : Fin 3 → K}
         ((gf : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
     rw [show (k : GL (Fin 3) K) = (ge : GL (Fin 3) K) * (gf : GL (Fin 3) K) from rfl,
       Units.val_mul]
-  have hlin : Matrix.toLin' (((ge : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      ((gf : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) =
+  have hlin : (((ge : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
+      ((gf : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)).mulVecLin =
       hermTransvection (stdHermForm h 3) e 1 * hermTransvection (stdHermForm h 3) f t := by
-    rw [Matrix.toLin'_mul, Matrix.toLin'_apply', Matrix.toLin'_apply', hge, hgf,
+    rw [Matrix.mulVecLin_mul, hge, hgf,
       Module.End.mul_eq_comp]
   exact (show Matrix.trace ((k : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 + t by
-    rw [hkmat, ← Matrix.trace_toLin'_eq, hlin, htraceT])
+    rw [hkmat, ← Matrix.trace_mulVecLin_eq, hlin, htraceT])
 
 theorem exists_norm_one_orderOf_eq_succ (h : UnitaryFieldData 2 m K) :
     ∃ μ : K, orderOf μ = 2 ^ m + 1 ∧ h.norm μ = 1 := by

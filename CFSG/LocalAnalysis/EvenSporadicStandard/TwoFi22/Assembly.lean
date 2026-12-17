@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.AssemblyLocal
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.AssemblySylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.HiiMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameCondMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,9 +23,9 @@ theorem isThreeTranspositionSet_t
   obtain ⟨ε, hε⟩ := Dt_eq_starSet M hF hnonab ht
   have hclass : ∃ d₀ : G, {g : G | IsConj t g} = {g | IsConj d₀ g} := ⟨t, rfl⟩
   have hD2 : ∀ x ∈ {g : G | IsConj t g}, orderOf x = 2 := fun x hx =>
-    orderOf_eq_two_of_isConj ht hx
+    y4aTypes_orderOf ht hx
   have hD2' : ∀ x ∈ {g : G | IsConj t g}, x * x = 1 := fun x hx =>
-    mul_self_of_orderOf_two (hD2 x hx)
+    mul_self_eq_one_of_orderOf_eq_two (hD2 x hx)
   have hinv : ∀ g : G, ∀ x ∈ {g : G | IsConj t g}, g * x * g⁻¹ ∈ {g : G | IsConj t g} :=
     fun g x hx => IsConj.trans hx (isConj_iff.2 ⟨g, rfl⟩)
   obtain ⟨Lj⟩ := nonempty_localPoints_J

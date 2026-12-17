@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi24.Involutions
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fi23
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,16 +15,6 @@ open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Fi24
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section Transport
-
-theorem comm_of_mem_centralizer_singleton {G : Type*} [Group G] {g k : G}
-    (h : k ∈ Subgroup.centralizer ({g} : Set G)) : k * g = g * k := by
-  have h' := Subgroup.mem_centralizer_singleton_iff.1 h
-  exact h'
-
-theorem mem_centralizer_singleton_of_comm {G : Type*} [Group G] {g k : G}
-    (h : k * g = g * k) : k ∈ Subgroup.centralizer ({g} : Set G) := by
-  have h' := Subgroup.mem_centralizer_singleton_iff.2 h
-  exact h'
 
 theorem comm_of_mem_centralizer_val {G : Type*} [Group G] {K : Subgroup G} {a b : K}
     (h : a ∈ Subgroup.centralizer ({b} : Set K)) : (a : G) * (b : G) = (b : G) * (a : G) := by
@@ -51,29 +42,6 @@ theorem fourClassesLarge_of_surjective_hom {L H : Type*} [Group L] [Finite L] [G
   apply Subtype.ext
   show ψ (g * x * g⁻¹) = h
   simpa only [map_mul, map_inv] using hc
-
-theorem map_centralizer_singleton_conj {G : Type*} [Group G] (c s : G) :
-    (Subgroup.centralizer ({s} : Set G)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * s * c⁻¹} : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show c * y * c⁻¹ * (c * s * c⁻¹) = c * s * c⁻¹ * (c * y * c⁻¹)
-    calc c * y * c⁻¹ * (c * s * c⁻¹) = c * (y * s) * c⁻¹ := by group
-      _ = c * (s * y) * c⁻¹ := by rw [hy]
-      _ = c * s * c⁻¹ * (c * y * c⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine Subgroup.mem_map.2 ⟨c⁻¹ * x * c, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc c⁻¹ * x * c * s = c⁻¹ * (x * (c * s * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * s * c⁻¹) * x) * c := by rw [hx]
-        _ = s * (c⁻¹ * x * c) := by group
-    · show c * (c⁻¹ * x * c) * c⁻¹ = x
-      group
 
 theorem fourClassesLarge_of_map_conj {G : Type*} [Group G] (c : G) (K K' : Subgroup G)
     (h : K.map (MulAut.conj c).toMonoidHom = K') (hK' : FourClassesLarge ↥K') :
@@ -212,11 +180,11 @@ theorem fourClassesLarge_leaf_tR {r : R} (hr2 : r * r = 1) (hrT : r * tR = tR * 
     · exact hrt (by rw [e, h', one_mul])
   have hxC : ∀ x : ↥(Subgroup.centralizer ({r} : Set R) ⊓ Subgroup.centralizer ({tR} : Set R)),
       x.1 * tR = tR * x.1 := fun x => by
-    have h := comm_of_mem_centralizer_singleton (Subgroup.mem_inf.1 x.2).2
+    have h := comm_of_mem_centralizer (Subgroup.mem_inf.1 x.2).2
     exact h
   have hxr : ∀ x : ↥(Subgroup.centralizer ({r} : Set R) ⊓ Subgroup.centralizer ({tR} : Set R)),
       x.1 * r = r * x.1 := fun x => by
-    have h := comm_of_mem_centralizer_singleton (Subgroup.mem_inf.1 x.2).1
+    have h := comm_of_mem_centralizer (Subgroup.mem_inf.1 x.2).1
     exact h
   have hψmem : ∀ x : ↥(Subgroup.centralizer ({r} : Set R) ⊓ Subgroup.centralizer ({tR} : Set R)),
       (⟨tProj x.1, tProj_mem (hxC x)⟩ : MR) ∈ Subgroup.centralizer ({ρ} : Set MR) := by
@@ -281,9 +249,9 @@ theorem fourClassesLarge_leaf_tR_J {r : R} (hrJ : r ∈ JR) (hr2 : r * r = 1)
     · intro hx
       obtain ⟨hxRJ, hxt⟩ := Subgroup.mem_inf.1 hx
       obtain ⟨hxr, hxJ⟩ := Subgroup.mem_inf.1 hxRJ
-      have hxt' := comm_of_mem_centralizer_singleton hxt
+      have hxt' := comm_of_mem_centralizer hxt
       have hxM : x ∈ MR := mem_MR_of_JR_of_commute hxJ hxt'
-      have hxr' := comm_of_mem_centralizer_singleton hxr
+      have hxr' := comm_of_mem_centralizer hxr
       have hmem : (⟨x, hxM⟩ : MR) ∈ Subgroup.centralizer ({ρ} : Set MR) :=
         mem_centralizer_of_val_comm hxr'
       exact Subgroup.mem_map.2 ⟨⟨x, hxM⟩, hmem, rfl⟩
@@ -315,7 +283,7 @@ theorem fourClassesLarge_leaf_D24 {r u : R} (hu : u ∈ D24) (hr2 : r * r = 1)
       (MulAut.conj c).toMonoidHom =
         Subgroup.centralizer ({c * r * c⁻¹} : Set R) ⊓ Subgroup.centralizer ({tR} : Set R) := by
     rw [Subgroup.map_inf _ _ (MulAut.conj c).toMonoidHom (MulAut.conj c).injective,
-      map_centralizer_singleton_conj, map_centralizer_singleton_conj, hg]
+      map_conj_cen, map_conj_cen, hg]
   have hr2' : c * r * c⁻¹ * (c * r * c⁻¹) = 1 := by
     calc c * r * c⁻¹ * (c * r * c⁻¹) = c * (r * r) * c⁻¹ := by group
       _ = 1 := by rw [hr2]; group
@@ -349,7 +317,7 @@ theorem fourClassesLarge_leaf_D24_J {r u : R} (hu : u ∈ D24) (hrJ : r ∈ JR) 
         Subgroup.centralizer ({c * r * c⁻¹} : Set R) ⊓ JR ⊓ Subgroup.centralizer ({tR} : Set R) := by
     rw [Subgroup.map_inf _ _ (MulAut.conj c).toMonoidHom (MulAut.conj c).injective,
       Subgroup.map_inf _ _ (MulAut.conj c).toMonoidHom (MulAut.conj c).injective,
-      map_centralizer_singleton_conj, map_centralizer_singleton_conj,
+      map_conj_cen, map_conj_cen,
       map_conj_of_normal JR normal_JR c, hg]
   have hrJ' : c * r * c⁻¹ ∈ JR := normal_JR.conj_mem r hrJ c
   have hr2' : c * r * c⁻¹ * (c * r * c⁻¹) = 1 := by

@@ -31,7 +31,7 @@ theorem sec8Outer_of_close82 {hc : Ctx M Q Z B} {n : ℕ} {t r : G} (h : Close82
     have h1 := hxt
     rw [hxe] at h1
     exact (sec8_comm_mul_Q_mem_iff hc hx₀M htM hq').mp h1
-  have hZV₁ : Z ≤ Sec8V1 M Q Z B t r := sec39_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
+  have hZV₁ : Z ≤ Sec8V1 M Q Z B t r := aux_Z_le_Vt.trans (le_inf le_sup_right le_sup_right)
   refine ⟨g, hs, hr, hna, hg, hx₀t, hvan _ (sec8_conjMod_conj htM hg) hx₀t, w, hw, fun h' => hxw ?_⟩
   rw [hxe]
   exact (comm_mul_Q_mem_iff hc hZV₁ hx₀M hq' hw.1).mpr h'

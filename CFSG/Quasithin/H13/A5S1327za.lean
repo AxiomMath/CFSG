@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5S1327z
 public import CFSG.Quasithin.H13.A5S1327w
 public import CFSG.Quasithin.H13.A5S1327x
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -207,7 +210,7 @@ theorem quotient_G1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
     have hcz : ∀ a ∈ Subgroup.zpowers (convI hU ⟨c₁, hc₁N⟩), ∀ b ∈ Subgroup.zpowers y₂,
         a * b = b * a := fun a ha b hb =>
       B.comm a ((Subgroup.zpowers_le).2 hc₁K ha) b ((Subgroup.zpowers_le).2 hy₂ hb)
-    obtain ⟨p, hp, q, hq, hpq⟩ := S1417.exists_mul_of_mem_sup_of_commute hcz hφL
+    obtain ⟨p, hp, q, hq, hpq⟩ := mem_sup_of_comm hcz hφL
     have hpK : p ∈ K₁ := (Subgroup.zpowers_le).2 hc₁K hp
     have hqK : q ∈ K₂ := (Subgroup.zpowers_le).2 hy₂ hq
     have hp3 : p ^ 3 = 1 := by

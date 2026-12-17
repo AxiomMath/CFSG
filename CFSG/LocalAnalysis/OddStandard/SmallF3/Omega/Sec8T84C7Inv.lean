@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C7Adj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B5Cent
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011Au
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84B3Abar
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -68,11 +69,11 @@ private theorem two_part_mem_B (F : Sec8T84Base) (hE : Sec8E G t L S z g B E)
   have hcomm_BC : ∀ x ∈ B, ∀ y ∈ centerIn L, x * y = y * x := by
     intro x hx y hy
     exact (((sec4_mem_centerIn_iff y).mp hy).2 x (hE.ctx.B_le hx).1).symm
-  obtain ⟨b', hb', c', hc', hbc⟩ := A3.exists_mul_of_comm hcomm_BC hmem
+  obtain ⟨b', hb', c', hc', hbc⟩ := exists_mul_of_mem_sup_of_comm hcomm_BC hmem
   have hc'O : c' ∈ oddCoreIn (Nsub8 t B) :=
     A3.centerIn_le_oddCoreIn_N F.h8A hE.ctx (A3.isOm6M_ctx hE.ctx) hc'
   have hc'odd : Odd (orderOf c') :=
-    Odd.of_dvd_nat (odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ hc'O)
+    Odd.of_dvd_nat (s888GT3_odd_card_oddCoreIn _) (Subgroup.orderOf_dvd_natCard _ hc'O)
   have hm₁sq_pow : ((m₀ ^ q) * (m₀ ^ q)) ^ (2 ^ k) = 1 := by
     rw [← sq, ← pow_mul, mul_comm 2 (2 ^ k), pow_mul, hm₁pow, one_pow]
   have hb'sq : b' * b' = 1 := B89.E_sq hE (B89.B_le_E hE hb')

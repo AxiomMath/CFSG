@@ -9,6 +9,7 @@ public import CFSG.LargeExtraspecial.S14W4LocNoA2
 public import CFSG.LargeExtraspecial.S14W4LocOrd
 public import CFSG.LargeExtraspecial.S14W4LocRed
 public import CFSG.LargeExtraspecial.S14W4LocTI
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -87,7 +88,7 @@ theorem dvd_card_Mbar_of_minus (A : Act T R π) [FiniteDimensional (ZMod 2) V]
   have hle : omegaGroup q hq ≤ (πbar T π A.Q_le_ker).range := by
     rw [← hR]
     rintro _ ⟨r, -, rfl⟩
-    exact ⟨⟨T.ρ r, ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
+    exact ⟨⟨T.ρ r, GLR.Config.ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
   rw [← card_omegaGroup_of_not_isPlus hV hq hm]
   exact (Subgroup.card_dvd_of_le hle).trans (Subgroup.card_range_dvd _)
 
@@ -113,10 +114,10 @@ theorem false_of_minus_of_insp4 (hM8 : WeaklyClosedE8Stmt)
     rcases Setting.timmesfeld_12_16_of_insp4 hRI hARS hTri hFischer hInsp h36 hSL hw hP
       (dvd_card_Mbar_of_minus A hV hq hR hm) haQ hne ht hαA with hred | h8 | hΓ | hSp
     · exact hirr hred
-    · exact false_of_two_pow_dvd hP (two_pow_dvd_of_omegaPlusEight T h8)
+    · exact false_of_two_pow_eight_dvd hP (two_pow_dvd_of_omegaPlusEight T h8)
     · obtain ⟨x, hx⟩ := exists_orderOf_nine A.Q_le_ker hV hq hR hm
       exact false_of_gammaL_of_orderOf T hΓ hw x hx
-    · exact false_of_two_pow_dvd hP (two_pow_dvd_of_spSixSpin T hSp)
+    · exact false_of_two_pow_eight_dvd hP (two_pow_dvd_of_spSixSpin T hSp)
   · exact hm (isPlus_of_cons311 hM8 A hcard hL hV hq hR hO haQ
       (cons311_of_w4 hTI (by omega) haQ hne hA hirr) hw)
 

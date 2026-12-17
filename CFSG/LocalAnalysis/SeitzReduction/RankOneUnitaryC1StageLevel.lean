@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageLevelBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1Level
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -40,7 +42,7 @@ theorem B_mul_right {x y y' : G} (hx : x ∈ U₁) (hy : y ∈ U₁) (hy' : y' �
   have hcA := h.conj_V₁ y hy _ hb'
   have e1 : y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹ = (y' * t * y'⁻¹ * t⁻¹) *
       ((y' * t * y'⁻¹ * t⁻¹)⁻¹ * (y * (y' * t * y'⁻¹ * t⁻¹) * y⁻¹)) := by group
-  rw [SzC1.comm_t_mul, h.chi_mul_right hx ha hb, e1, h.chi_mul_right hx hb' (h.le hcA),
+  rw [comm_t_mul, h.chi_mul_right hx ha hb, e1, h.chi_mul_right hx hb' (h.le hcA),
     h.chi_eq_one_of_mem_szA₁ hx hcA, mul_one,
     hc.mul _ (h.conj_V₁ x hx _ hb') _ (h.conj_V₁ x hx _ hb), add_comm]
 
@@ -111,10 +113,10 @@ theorem comm_mem_szA₁ (h : U3C1Stage G L f t T d V U U₁ k) :
   set P := (y * t * y⁻¹ * t⁻¹)⁻¹ * (x * (y * t * y⁻¹ * t⁻¹) * x⁻¹) with hP
   have hPV : P ∈ V := h.le hχx
   have e1 : x * y * t * (x * y)⁻¹ * t⁻¹ = (y * t * y⁻¹ * t⁻¹) * P * (x * t * x⁻¹ * t⁻¹) := by
-    rw [SzC1.comm_t_mul, hP]
+    rw [comm_t_mul, hP]
     group
   have e2 : y * x * t * (y * x)⁻¹ * t⁻¹ = (x * t * x⁻¹ * t⁻¹) * P * (y * t * y⁻¹ * t⁻¹) := by
-    rw [SzC1.comm_t_mul, hsym]
+    rw [comm_t_mul, hsym]
     group
   have e3 : (y * t * y⁻¹ * t⁻¹) * P * (x * t * x⁻¹ * t⁻¹) =
       (x * t * x⁻¹ * t⁻¹) * P * (y * t * y⁻¹ * t⁻¹) := by
@@ -122,7 +124,7 @@ theorem comm_mem_szA₁ (h : U3C1Stage G L f t T d V U U₁ k) :
       h.comm _ hσy P hPV, ← mul_assoc]
   have e4 : x * y * t * (x * y)⁻¹ * t⁻¹ =
       (y * x * t * (y * x)⁻¹ * t⁻¹) * (c * t * c⁻¹ * t⁻¹) := by
-    have h4 := SzC1.comm_t_mul c (y * x) t
+    have h4 := comm_t_mul c (y * x) t
     rw [show c * (y * x) = x * y by rw [hcdef]; group] at h4
     rw [h4, hcV _ (h.comm_t_mem (mul_mem hyU hxU))]
   rw [e1, e3, ← e2] at e4
@@ -195,7 +197,7 @@ theorem false_of_isSylow (h : U3C1Stage G L f t T d V U U₁ k)
     (hU : ∃ S : Sylow 2 G, (S : Subgroup G) = U) : False := by
   have : IsSimpleGroup G := h.start.setting.1
   obtain ⟨S, hS⟩ := hU
-  exact RankOne.Endings.not_exists_normal_index_two h.start.setting.2.1
+  exact not_exists_normal_index_two h.start.setting.2.1
     (CFSG.SeitzReduction.exists_normal_index_two_of_not_fused_of_sylow_le h.start.inv
       h.t_mem_normalizer_U₁ h.t_not_mem ⟨S, by rw [hS, h.sup_eq]⟩
       fun g hg => h.conj_not_mem_U₁ g⁻¹ (by simpa using hg))
@@ -256,7 +258,7 @@ theorem mu_eq_zero_or_one (hμ : ∀ w : K, w ≠ 0 → ∃ m : ℕ, μ ^ m = w)
   have hBuu := hμ' u₀ hu₀ u₀ hu₀
   rw [← hσu, hS1, one_mul, one_pow, mul_one] at hBuu
   have e1 : (u₀ ^ 2) ^ 2 = σu ^ 2 * (σu⁻¹ * (u₀ * σu * u₀⁻¹)) := by
-    rw [← h.comm_t_of_mem_V hsqV, sq u₀, SzC1.comm_t_mul, ← hσu]
+    rw [← h.comm_t_of_mem_V hsqV, sq u₀, comm_t_mul, ← hσu]
     rw [show u₀ * σu * u₀⁻¹ * σu = σu * (σu⁻¹ * (u₀ * σu * u₀⁻¹)) * σu by group, mul_assoc,
       h.comm _ (h.le hχA) σu hσuV, ← mul_assoc, ← sq]
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by have := h.one_le; omega⟩

@@ -191,10 +191,10 @@ theorem owR35g_e6_bridge {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p = 3) 
       exact hm
   subst hp3
   obtain ⟨f, hf⟩ := ggCoxeterIso_of_E6_three_reindex (Equiv.refl (Fin 6))
-    (by ext i j; simp [CoxeterMatrix.reindex_apply]) ggIntCartan_E₆ roots
+    (by ext i j; simp) ggIntCartan_E₆ roots
     (fun i => owR35g_alphaLinP 3 W (roots i)) hP s hs
   refine ⟨Fin 6, CoxeterMatrix.E₆, ?_, ?_⟩
-  · exact Or.inr (Or.inl ⟨Equiv.refl (Fin 6), by ext i j; simp [CoxeterMatrix.reindex_apply]⟩)
+  · exact Or.inr (Or.inl ⟨Equiv.refl (Fin 6), by ext i j; simp⟩)
   · refine ⟨f.trans (MulEquiv.subgroupCongr hgen), ?_⟩
     intro i
     rw [MulEquiv.trans_apply, MulEquiv.subgroupCongr_apply, hf i]

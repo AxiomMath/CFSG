@@ -203,7 +203,7 @@ theorem sec84NA_core (h34 : Stroth34Statement) (h51 : Stroth51Statement)
           _ ≤ Nat.card Z ^ 8 := Nat.le_self_pow (by norm_num) _
       omega
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZ0V : ∀ z ∈ Z0, ∀ y ∈ Q, ⁅z, y⁆ ∈ Vt M (LB M Q B) B Z t := by
     intro z hz y hy
     by_cases hzQ : z ∈ Q

@@ -4,6 +4,12 @@ public import CFSG.Walter.W67.W2Local
 import CFSG.Walter.W67.Prop24
 import CFSG.Walter.W67.Prop23
 import CFSG.Walter.W67.W1Prop24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,67 +19,6 @@ open scoped MatrixGroups Pointwise
 open CFSG.GorensteinWalter
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem index_ne_two_of_perfect {X : Type} [Group X] (hperf : commutator X = ⊤) :
-    ∀ N : Subgroup X, N.Normal → N.index ≠ 2 := by
-  intro N hN h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (X ⧸ N) :=
-    isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
-  rw [QuotientGroup.ker_mk', hperf, top_le_iff] at h1
-  rw [h1, Subgroup.index_top] at h2
-  omega
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have hnX := Subgroup.mem_normalizer_iff.mp hn
-  constructor
-  · intro hz
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro w hw
-    have hw' : n⁻¹ * w * n ∈ X := by
-      refine (hnX (n⁻¹ * w * n)).mpr ?_
-      rw [show n * (n⁻¹ * w * n) * n⁻¹ = w by group]
-      exact hw
-    have := hz _ hw'
-    calc w * (n * z * n⁻¹) = n * ((n⁻¹ * w * n) * z) * n⁻¹ := by group
-      _ = n * (z * (n⁻¹ * w * n)) * n⁻¹ := by rw [this]
-      _ = n * z * n⁻¹ * w := by group
-  · intro hz
-    rw [Subgroup.mem_centralizer_iff] at hz ⊢
-    intro w hw
-    have hw' : n * w * n⁻¹ ∈ X := (hnX w).mp hw
-    have := hz _ hw'
-    have e1 : w * z = n⁻¹ * ((n * w * n⁻¹) * (n * z * n⁻¹)) * n := by group
-    have e2 : z * w = n⁻¹ * ((n * z * n⁻¹) * (n * w * n⁻¹)) * n := by group
-    rw [e1, e2, this]
-
-omit [Finite G] in
-theorem le_normalizer_of_normal_subgroupOf {L M : Subgroup G} (hLM : L ≤ M)
-    (hn : (L.subgroupOf M).Normal) : M ≤ Subgroup.normalizer (L : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact hn.conj_mem ⟨x, hLM hx⟩ hx ⟨y, hy⟩
-  · intro hx
-    have h1 : y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ ∈ L :=
-      hn.conj_mem ⟨y * x * y⁻¹, hLM hx⟩ hx ⟨y⁻¹, M.inv_mem hy⟩
-    simpa [mul_assoc] using h1
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_le_normalizer {L M : Subgroup G}
-    (hM : M ≤ Subgroup.normalizer (L : Set G)) : (L.subgroupOf M).Normal :=
-  ⟨fun x hx m => by
-    rw [Subgroup.mem_subgroupOf] at hx ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hM m.2) x).mp hx⟩
 
 namespace Frame
 
@@ -132,7 +77,7 @@ theorem lspec_of_three
   have hKXC : h.KX X ≤ Subgroup.centralizer ({h.J} : Set G) := inf_le_left.trans h.K_le_H
   have hKn : ∀ x ∈ NX, x * h.J = h.J * x → ∀ k ∈ h.KX X, x * k * x⁻¹ ∈ h.KX X :=
     fun x hx hxJ k hk => ⟨h.conj_mem_K (h.mem_H_iff.mpr hxJ) hk.1,
-      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_centralizer X hx) k).mp hk.2⟩
+      (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_CE X hx) k).mp hk.2⟩
   have hcovN : Subgroup.normalizer ((fr.S : Subgroup G) : Set G) ⊓
       Subgroup.centralizer (fr.E : Set G) ≤ NX := (fr.cover_le_centralizer hXE).trans hCN
   let hN : Hyp NX := h.ofSubgroup ⟨fr.S, hSN⟩ (hSN fr.J_mem) h.orderOf_J hKXN hKXC hKn h.p
@@ -171,7 +116,7 @@ theorem lspec_of_three
     have := CFSG.pPrimeCore_coprime_card (p := 2) (G := NX)
     rwa [Nat.coprime_two_left] at this
   have hL'idx : L'.index = Nat.card O' := by
-    have h1 := card_sup_mul_card_inf_of_normal L' O'
+    have h1 := pu_card_sup_mul_card_inf L' O'
     rw [hsup, hinf, Subgroup.card_bot, mul_one, Subgroup.card_top] at h1
     have h2 := L'.card_mul_index
     have hpos : 0 < Nat.card L' := Nat.card_pos
@@ -181,7 +126,7 @@ theorem lspec_of_three
     have := hL'n
     have hS' : IsPGroup 2 ((fr.S : Subgroup G).subgroupOf NX) :=
       fr.S.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hSN).symm
-    have h1 := le_of_odd_index (hL'idx ▸ hO'odd) hS'
+    have h1 := le_of_isPGroup_of_odd_index (hL'idx ▸ hO'odd) hS'
     intro s hs
     exact ⟨⟨s, hSN hs⟩, h1 hs, rfl⟩
   have hOE : O ≤ fr.E := by
@@ -246,7 +191,7 @@ theorem lspec_of_three
     have hk1 : k ≠ 1 := by
       rintro rfl
       rw [one_mul] at hkj
-      rcases eq_one_or_eq_of_mem_zpowers h.orderOf_J hj with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_J hj with h1 | h1
       · exact ht1 (hkj ▸ h1)
       · rw [← hkj, h1] at htT
         exact fr.J_not_mem_T htT
@@ -256,7 +201,7 @@ theorem lspec_of_three
       (by norm_num) hk hn
     have hkL : k ∈ ⁅L, L⁆ :=
       Subgroup.commutator_mono (hK''L.trans inf_le_left) (hK''L.trans inf_le_left) hkc
-    have hcovL := hcovN.trans (le_normalizer_of_normal_subgroupOf hLN hLn)
+    have hcovL := hcovN.trans (normalizer_of_normal_subgroupOf hLN hLn)
     exact index_ne_two_of_sylow_le_commutator fr.S (fr.S_le_commutator' hidx hcovL hkS hk1 hkL)
   have hJR : IsJRSubgroup L h.J K'' h.p (h.f / h.eX X) :=
     ⟨hSL fr.J_mem, h.orderOf_J, hK''L, hJK'', hCL, ⟨eK3⟩, hLidx,

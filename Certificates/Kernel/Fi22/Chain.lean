@@ -35,7 +35,7 @@ theorem gX_eq (k : ℕ) : gX k = PresentedGroup.mk relsX (gF k) := by
 
 theorem xrel {r : ℕ} (hr : r < 27) :
     bval gX (wWord (CFSG.KD.Fi22KM.XRs r)) (wLen (CFSG.KD.Fi22KM.XRs r)) = 1 := by
-  rw [bval_congr gX_eq, ← bval_map]
+  rw [bval_congr gX_eq, ← McLD.bval_map]
   exact PresentedGroup.one_of_mem ⟨⟨r, hr⟩, rfl⟩
 
 theorem xr_ok : ∀ r < 27, HO.entOK (CFSG.KD.Fi22KM.XRs r) (nat_lit 12) (nat_lit 1023) = true := by

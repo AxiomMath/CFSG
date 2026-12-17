@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.ExcThreeD4Final
 public import CFSG.Quasithin.Background.SmithB45TorD4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,7 +24,7 @@ theorem trialityD4_dim_bound {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Fini
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ
   let L : Subgroup (MulAut W) := τ.range
   let e0 : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ≃* L := MonoidHom.ofInjective hτ
-  have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_mulEquiv_generic e0.symm hZ
+  have hZL : Subgroup.center L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e0.symm hZ
   let e : (↥L ⧸ Subgroup.center ↥L) ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
     ((QuotientGroup.quotientMulEquivOfEq hZL).trans (QuotientGroup.quotientBot (G := ↥L))).trans
       e0.symm

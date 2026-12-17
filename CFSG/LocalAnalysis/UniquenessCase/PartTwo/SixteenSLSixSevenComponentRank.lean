@@ -35,7 +35,7 @@ theorem s15_eq_one_of_sl_six_seven_component_at_three
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   have _ : CharP K 2 := charP_of_card_eq_prime_pow (R := K) (p := 2) (f := 1) (by
     simpa [Nat.card_eq_fintype_card] using hKcard)
-  obtain ⟨fproj⟩ := s15k_jp_projEquiv hK2 (StatedSL (m + 1) K)
+  obtain ⟨fproj⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK2 (StatedSL (m + 1) K)
   let eSLPSL : ↥(lBar V₀ V hV L) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin (m + 1)) K :=
     eSL.trans (((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj
       (m + 1) K).trans fproj).symm)

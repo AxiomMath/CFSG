@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4B
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem10
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -19,7 +24,7 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨W, W', hTW, hLW, hLW', hdisj, hsup, hW, hW'⟩ := h.exists_invariant_sum hsum
   have hV := h.isElemAbelian
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hWV : W ≤ V := hsup ▸ le_sup_left
   have hW'V : W' ≤ V := hsup ▸ le_sup_right
   have hker := h.iff_of_nat hW hW' hWV hW'V
@@ -41,9 +46,9 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
     intro a haA
     by_contra haC
 
-    obtain ⟨E, hET, hEe, hEc⟩ := H.exists_isElemAbelian_card_pRank T
+    obtain ⟨E, hET, hEe, hEc⟩ := ComponentClassification.TwoRankTransport.witness T
     have hAE := hAmax E hET hEe
-    have hAle := H.card_le_two_pow_pRank hAT hAe
+    have hAle := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hAT hAe
     obtain ⟨k, hk⟩ := H.exists_card_eq_two_pow_of_isElemAbelian hAe
     set m := CFSG.Open.pRank 2 T with hm
     have hkm : k ≤ m := by
@@ -72,7 +77,7 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
         exact ⟨hxA, hx.2⟩
     have hcardA := hWnat.card_le_two_pow_mul hAT hAe
     rw [hAW] at hcardA
-    have hrel := card_mul_relIndex_of_le
+    have hrel := card_mul_relIndex'
       (inf_le_left : A ⊓ Subgroup.centralizer (V : Set G) ≤ A)
     have hrelle : (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A ≤ q := by
       have hpos : 0 < Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) := Nat.card_pos
@@ -125,12 +130,12 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
     exact absurd h2 (by norm_num)
 
   have hcardU : Nat.card U * 2 = Nat.card V := by
-    have := card_mul_relIndex_of_le hUV
+    have := card_mul_relIndex' hUV
     rwa [hUi] at this
   have hinter : ∀ X : Subgroup G, X ≤ V →
       Nat.card X ≤ 2 * Nat.card ↥(U ⊓ X) := by
     intro X hXV
-    have h1 := B2F.card_sup_mul_card_inf_of_commute
+    have h1 := card_sup_mul_card_inf_of_comm
       (fun a ha b hb => hVc a (hUV ha) b (hXV hb) : ∀ a ∈ U, ∀ b ∈ X, a * b = b * a)
     have h2 : Nat.card ↥(U ⊔ X) ≤ Nat.card V := Subgroup.card_le_of_le (sup_le hUV hXV)
     have hpos : 0 < Nat.card U := Nat.card_pos
@@ -159,15 +164,15 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
       have hsub : ((U ⊓ X : Subgroup G) : Set G) ⊆ (U : Set G) :=
         SetLike.coe_subset_coe.mpr (inf_le_left : U ⊓ X ≤ U)
       exact Subgroup.centralizer_le hsub hc
-    apply mem_normalizer_of_map_conj_eq_natSum
-    rw [← hsup, Subgroup.map_sup, map_conj_eq_of_mem_normalizer_ch6 (hcN W hW hWV),
-      map_conj_eq_of_mem_normalizer_ch6 (hcN W' hW' hW'V)]
+    apply mem_normalizer_of_map_conj_eq_self
+    rw [← hsup, Subgroup.map_sup, map_conj_eq_self (hcN W hW hWV),
+      map_conj_eq_self (hcN W' hW' hW'V)]
 
-  have hWe : IsElemAbelian 2 W := B2F.isElemAbelian_mono hWV hV
+  have hWe : IsElemAbelian 2 W := Fan86.Sigma3.elem_mono hWV hV
   have hWne : W ≠ ⊥ := hWnat.toHyp611.ne_bot
   have hNW : Subgroup.normalizer (W : Set G) ≤ M :=
     le_of_isUniqueM_of_le_twoLocal (h.isUniqueM_F4 h432) (sup_le hLW hTW)
-      ⟨W, hWne, B2F.isPGroup_of_isElemAbelian hWe, rfl⟩
+      ⟨W, hWne, G92.isPGroup_two_of_elem hWe, rfl⟩
   have hrW : rParam W ≤ 1 := by
     unfold rParam
     refine (iInf₂_le (U ⊓ W) ⟨inf_le_right, fun hle => hCUM
@@ -182,7 +187,7 @@ theorem false_of_sumTwo_F4 (h311 : Theorem311Stmt) (h331 : Stmt3_3_1_F4) (h432 :
       unfold mQuot
       rw [hj, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     rw [hmq]
-    have h1 := card_mul_relIndex_of_le (inf_le_right : U ⊓ W ≤ W)
+    have h1 := card_mul_relIndex' (inf_le_right : U ⊓ W ≤ W)
     have h2 := hinter W hWV
     rw [← h1, hj] at h2
     have hpos : 0 < Nat.card ↥(U ⊓ W) := Nat.card_pos

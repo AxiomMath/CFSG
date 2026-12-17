@@ -2,17 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 public import CFSG.HardMathSupport.Foote.SPLScalar.UnitaryAltSixModel
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.HardMathSupport.Foote.SPLScalar
 
 open CFSG.AGLEmbedding CFSG.AGLEmbedding.UnitaryModel CFSG.UnitaryThreeRecognition.Model
-
-theorem three_pow_mod_eight_of_even {f : ℕ} (hev : Even f) : 3 ^ f % 8 = 1 := by
-  obtain ⟨m, rfl⟩ := hev
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 theorem exists_singer_of_unitary {K : Type} [Group K] [Finite K] {d : TauCeti.ValidLieTypeIndex}
     (hd : CFSG.AGLEmbedding.IsUnitaryIndex 3 d) (_hn : 2 ≤ d.1.fieldExponent)
@@ -50,7 +47,7 @@ theorem exists_singer_of_unitary {K : Type} [Group K] [Finite K] {d : TauCeti.Va
     intro a ha
     have h1 := h ⟨a, ha, rfl⟩
     rw [← he'] at h1
-    exact (mem_centralizer_map_iff e _ a).1 h1
+    exact (ReeModel.mem_centralizer_map_iff e _ a).1 h1
   · rw [← mem_normalizer_map_iff e E (e w), MulEquiv.symm_apply_apply]
     exact hw
   · rintro _ ⟨a, ha, rfl⟩

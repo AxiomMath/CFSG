@@ -130,9 +130,6 @@ theorem reeCenter_le_reeGamma : reeCenter K a ≤ F4.reeGamma K a :=
   reeCenter_le_posUnipotent.trans
     (ReeTag.reeFixedPosUnipotent_le_reeFixedBorel.trans ReeTag.reeFixedBorel_le_reeGamma)
 
-theorem reeFixedTorus_le_reeGamma : F4.reeFixedTorus K a ≤ F4.reeGamma K a :=
-  ReeTag.reeFixedTorus_le_reeFixedBorel.trans ReeTag.reeFixedBorel_le_reeGamma
-
 theorem ree_normalTwo (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (R : Subgroup ↥(F4.reeGamma K a))
     (hR : (reeCenter K a).subgroupOf (F4.reeGamma K a) ≤ R) :
@@ -189,7 +186,7 @@ theorem ree_normalTwo (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     have := (Subgroup.mem_normalizer_iff.mp hnorm (h : ModGL F4.tag K)).mp hhT.1
     simpa using this
   exact normalTwo_of_BT_bruhat hBT hU hBU hHB hBA hbruhat
-    (dichotomy_subgroupOf reeFixedTorus_le_reeGamma reeCenter_le_reeGamma
+    (dichotomy_subgroupOf LargeReeInvolution.reeFixedTorus_le_reeGamma' reeCenter_le_reeGamma
       fun O hO => reeCenter_torus_dichotomy ha hK hO) R hR
 
 end Main
@@ -226,17 +223,6 @@ theorem card_reeCenter (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card (reeCenter K a) = 2 ^ (2 * a + 1) := by
   rw [reeCenter, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   exact (CFSG.ComponentClassification.UnbalancedCatalog.large_Ree_Sylow_center a ha K hK).2.2.2
-
-theorem isElemAbelian_subgroupOf {M : Type} [Group M] {Γ Y : Subgroup M}
-    (h : IsElemAbelian 2 Y) : IsElemAbelian 2 (Y.subgroupOf Γ) := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    exact B2F.isElemAbelian_comm h x.2 y.2
-  · apply Subtype.ext
-    have := h.2 (x : M) hx
-    simpa using this
 
 theorem reeBlock_le_reeGamma (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rankOneGroupOne K a ≤ F4.reeGamma K a := by
@@ -275,7 +261,7 @@ theorem le_nParam_of_is2F4 {T : Subgroup G} {n : ℕ}
   have hn : n = 2 * a + 1 := hfa
   have hn2 : 2 ≤ n := by omega
   refine le_nParam_of_normalTwo_model hn2 hs hT hFT e (ree_nonabelian ha hK')
-    (isElemAbelian_subgroupOf (isElemAbelian_reeCenter ha hK')) ?_
+    (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf (isElemAbelian_reeCenter ha hK')) ?_
     fun R hR => ree_normalTwo ha hK' R hR
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe reeCenter_le_reeGamma).toEquiv,
     card_reeCenter ha hK', hn]

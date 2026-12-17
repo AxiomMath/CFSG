@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B5Part3
 public import CFSG.Quasithin.Background.B5NonA
 public import CFSG.Quasithin.Background.FFC5Piece
 public import CFSG.Quasithin.Background.FFC5T1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,18 +18,6 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 section T4
 
 variable {V : Type} [CommGroup V]
-
-omit [CommGroup V] in
-theorem mem_zpowers_of_sq {M : Type*} [Group M] {u : M} (hu : u ^ 2 = 1) {y : M}
-    (hy : y ∈ Subgroup.zpowers u) : y = 1 ∨ y = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h2 : u ^ (2 : ℤ) = 1 := by simpa using hu
-  have : u ^ k = u ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rw [this]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h]
-  · left; simp
-  · right; simp
 
 theorem sup_zpowers_eq_top {X : Subgroup V} (hX : X.index = 2) {u : V} (hu : u ∉ X) :
     X ⊔ Subgroup.zpowers u = ⊤ := by
@@ -50,12 +39,6 @@ theorem sup_zpowers_eq_top {X : Subgroup V} (hX : X.index = 2) {u : V} (hu : u �
     rw [this]
     exact Subgroup.mul_mem_sup h1 (Subgroup.mem_zpowers u)
 
-omit [CommGroup V] in
-theorem card_zpowers_of_sq {M : Type*} [Group M] {u : M} (hu : u ^ 2 = 1) (hne : u ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers u) = 2 := by
-  have h1 : orderOf u = 2 := orderOf_eq_prime hu hne
-  rw [Nat.card_zpowers, h1]
-
 theorem U1_facts [Finite V] {W V₂ : Subgroup V} {u : V} (hbot : V₂ ⊓ W = ⊥) (huX : u ∉ W ⊔ V₂)
     (hu : u ^ 2 = 1) :
     (W ⊔ Subgroup.zpowers u) ⊓ V₂ = ⊥ ∧ Nat.card ↥(W ⊔ Subgroup.zpowers u) = 2 * Nat.card ↥W := by
@@ -64,14 +47,14 @@ theorem U1_facts [Finite V] {W V₂ : Subgroup V} {u : V} (hbot : V₂ ⊓ W = �
   have hWz : W ⊓ Subgroup.zpowers u = ⊥ := by
     rw [eq_bot_iff]
     intro x ⟨hxW, hxz⟩
-    rcases mem_zpowers_of_sq hu hxz with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu hxz with h | h
     · exact Subgroup.mem_bot.2 h
     · exact absurd (h ▸ hxW) huW
   refine ⟨?_, ?_⟩
   · rw [eq_bot_iff]
     rintro x ⟨hx, hxV⟩
     obtain ⟨w, hw, y, hy, rfl⟩ := Subgroup.mem_sup.1 hx
-    rcases mem_zpowers_of_sq hu hy with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu hy with h1 | h1
     · rw [h1, mul_one] at hxV ⊢
       have : w ∈ V₂ ⊓ W := ⟨hxV, hw⟩
       rw [hbot, Subgroup.mem_bot] at this
@@ -102,7 +85,7 @@ theorem perfect_of_natural3 {M : Type} [CommGroup M] {L : Subgroup (MulAut M)} {
     (hnat : BinaryNaturalSL L U ⊥ 3 1) : ⁅L, L⁆ = L := by
   obtain ⟨D⟩ := exists_natQuot3 hnat
   have hp : Group.IsPerfect SL3F2 :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 3) (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 3) (le_refl 3)
   have : Group.IsPerfect ↥L := Group.IsPerfect.ofSurjective (f := D.ρ) D.surj
   exact Subgroup.isPerfect_iff.mp this
 
@@ -156,9 +139,9 @@ theorem case3_of [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hnat : BinaryNaturalSL 
   have hinvG : ∀ g ∈ G, ∀ x ∈ W₁, g x ∈ W₁ := by
     intro g hg x hx
     have h1 : G₁ ≤ stabSub W₁ :=
-      le_stabSub_of_invariant (fun g hg x hx => hsub g (Or.inl hg) x hx)
+      le_stabSub_of_forall (fun g hg x hx => hsub g (Or.inl hg) x hx)
     have h2 : G₂ ≤ stabSub W₁ :=
-      le_stabSub_of_invariant (fun g hg x hx => hsub g (Or.inr hg) x hx)
+      le_stabSub_of_forall (fun g hg x hx => hsub g (Or.inr hg) x hx)
     have h3 : G ≤ stabSub W₁ := by rw [← h.sup]; exact sup_le h1 h2
     exact ((h3 hg) x).2 hx
   have hinvV₂ : ∀ g ∈ G, ∀ x ∈ fixV G₁, g x ∈ fixV G₁ := fun g hg x hx => (h.stab_G hg x).2 hx
@@ -209,7 +192,7 @@ theorem case3_of [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hnat : BinaryNaturalSL 
     rintro ⟨A, B, hA, hB, hAi, hBi, hAB, hABC⟩
     have hclaim : ∀ X : Subgroup V, fixV G < X → XMod.IsInv ↥G₁ X → X ≤ W₁ → X ⊓ commV G₁ ≠ ⊥ := by
       intro X hCX hXi hXW₁ hbotX
-      obtain ⟨x, hxX, hxC⟩ := IsConcreteLE.exists_of_lt hCX
+      obtain ⟨x, hxX, hxC⟩ := exists_mem_notMem_of_lt hCX
       apply hxC
       have hx₁ : x ∈ fixV G₁ := by
         intro g hg
@@ -238,7 +221,7 @@ theorem case3_of [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hnat : BinaryNaturalSL 
   have hiso : Nonempty (↥G₁ ≃* ↥(StatedSL 3 (ZMod 2))) := (natural3_facts ⟨K, hK, hf, hc, π, hπ⟩).1
   have hF₁ : B56FactorList ↥G₁ :=
     Or.inr (Or.inr ⟨1, K, hK, hf, le_rfl, odd_one, hc,
-      ⟨(MulEquiv.ofBijective π ⟨injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩).symm⟩⟩)
+      ⟨(MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩).symm⟩⟩)
   refine ⟨G₁, G₂, h.sup, h.inf, h.comm, hF₁, hF₂, W₁, fixV G₁, hCW₁, hCV₂,
     fun a l hl => hinvG a a.2 l hl, fun a l hl => hinvV₂ a a.2 l hl, hsupTop, hW₁V₂, ?_, hP₂⟩
   refine Or.inr (Or.inr ⟨hiso, hWW₁, hcard, hindec, ?_⟩)

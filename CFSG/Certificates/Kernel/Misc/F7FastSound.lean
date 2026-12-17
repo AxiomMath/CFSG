@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.Misc.F7Fast
 public import CFSG.Certificates.Kernel.Misc.F7Echelon
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -14,9 +18,6 @@ theorem f7S_m001 : ∀ k < 360, m001.testBit (3 * k) = true := by decide +kernel
 theorem f7S_lt_of_shl {c n : ℕ} (h : c.succ ≤ Nat.shiftLeft 1 n) : c < 2 ^ n := by
   have h2 : Nat.shiftLeft 1 n = 2 ^ n := Nat.one_shiftLeft n
   omega
-
-theorem f7S_testBit_high {c n b : ℕ} (hc : c < 2 ^ n) (hb : n ≤ b) : c.testBit b = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hc (Nat.pow_le_pow_right (by decide) hb))
 
 theorem f7S_canon_tail {c pw : ℕ} (h : f7Canon c pw = true) :
     Nat.land (Nat.land c (Nat.land (Nat.shiftRight c 1) (Nat.shiftRight c 2))) m001 = 0 ∧
@@ -74,7 +75,7 @@ theorem f7Canon_inj {c c' pw pw' : ℕ} (h : f7Canon c pw = true) (h' : f7Canon 
       Nat.mod_eq_of_lt (f7S_field_lt hm' hk)] at he
     rw [hbk, f7S_testBit_field c k _ (Nat.mod_lt _ (by decide)),
       f7S_testBit_field c' k _ (Nat.mod_lt _ (by decide)), he]
-  · rw [f7S_testBit_high hc (by omega), f7S_testBit_high hc' (by omega)]
+  · rw [bit_hi hc (by omega), bit_hi hc' (by omega)]
 
 theorem f7S_colMask3 : ∀ q < 1080, colMask3.testBit q = decide (q % 135 < 3) := by decide +kernel
 
@@ -84,9 +85,9 @@ theorem f7S_field_eq {c m v : ℕ} (hv : v < 8) (h : ∀ r < 3, c.testBit (3 * m
   intro r
   by_cases hr : r < 3
   · rw [← f7S_testBit_field c m r hr, h r hr]
-  · rw [f7S_testBit_high (c := c / 2 ^ (3 * m) % 8) (n := 3)
+  · rw [bit_hi (x := c / 2 ^ (3 * m) % 8) (n := 3)
         (Nat.lt_of_lt_of_eq (Nat.mod_lt _ (by decide)) rfl) (by omega),
-      f7S_testBit_high (c := v) (n := 3) (Nat.lt_of_lt_of_eq hv rfl) (by omega)]
+      bit_hi (x := v) (n := 3) (Nat.lt_of_lt_of_eq hv rfl) (by omega)]
 
 theorem f7S_nthF : ∀ (l : List ℕ) (i : ℕ), nthF l i = l.getD i 0
   | [], _ => rfl
@@ -213,27 +214,8 @@ section Fast
 
 open Finset
 
-theorem f7S_add_eq_or {a b : ℕ} (h : a &&& b = 0) : a + b = a ||| b := by
-  have ha : a < 2 ^ (a + b) :=
-    Nat.lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_right (by decide) (by omega))
-  have hb : b < 2 ^ (a + b) :=
-    Nat.lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_right (by decide) (by omega))
-  have hxy : BitVec.ofNat (a + b) a &&& BitVec.ofNat (a + b) b = 0#(a + b) := by
-    apply BitVec.eq_of_toNat_eq
-    simp [BitVec.toNat_and, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb, h]
-  have h1 := BitVec.toNat_add_of_and_eq_zero hxy
-  rw [BitVec.add_eq_or_of_and_eq_zero _ _ hxy, BitVec.toNat_or, BitVec.toNat_ofNat,
-    BitVec.toNat_ofNat, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h1
-  exact h1.symm
-
 theorem f7S_tb_iff {x y : ℕ} (h : ∀ b, x.testBit b = true ↔ y.testBit b = true) : x = y :=
   Nat.eq_of_testBit_eq fun b => Bool.eq_iff_iff.2 (h b)
-
-theorem f7S_tb_lt {x w t : ℕ} (hx : x < 2 ^ w) (h : x.testBit t = true) : t < w := by
-  by_contra hc
-  rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) (by omega)))]
-    at h
-  exact Bool.false_ne_true h
 
 theorem f7S_mul_tb {x e b : ℕ} : (x * 2 ^ e).testBit b = true ↔ e ≤ b ∧ x.testBit (b - e) = true := by
   rw [Nat.testBit_mul_two_pow, Bool.and_eq_true, decide_eq_true_iff]
@@ -252,7 +234,7 @@ theorem f7S_testBit_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (f e : ι 
   have hwin : ∀ i ∈ insert j s, ∀ b', (f i * 2 ^ e i).testBit b' = true → e i ≤ b' ∧ b' < e i + w :=
     fun i hi b' hb => by
       rw [f7S_mul_tb] at hb
-      exact ⟨hb.1, by have := f7S_tb_lt (hf i hi) hb.2; omega⟩
+      exact ⟨hb.1, by have := bit_lt (hf i hi) hb.2; omega⟩
   have hand : (f j * 2 ^ e j) &&& (∑ i ∈ s, f i * 2 ^ e i) = 0 := by
     apply Nat.eq_of_testBit_eq
     intro b'
@@ -264,7 +246,7 @@ theorem f7S_testBit_sum {ι : Type*} [DecidableEq ι] (s : Finset ι) (f e : ι 
     have w2 := hwin i (mem_insert_of_mem hi) b' (f7S_mul_tb.2 ⟨hle, hbit⟩)
     have hne : j ≠ i := fun h => hj (h ▸ hi)
     rcases hd j (mem_insert_self j s) i (mem_insert_of_mem hi) hne with h | h <;> omega
-  rw [sum_insert hj, f7S_add_eq_or hand, Nat.testBit_or, Bool.or_eq_true, ih hf' hd' b,
+  rw [sum_insert hj, add_eq_or hand, Nat.testBit_or, Bool.or_eq_true, ih hf' hd' b,
     f7S_mul_tb]
   constructor
   · rintro (h | ⟨i, hi, h⟩)
@@ -279,9 +261,6 @@ theorem f7S_fld_tb (c k t : ℕ) :
     (c / 2 ^ (3 * k) % 8).testBit t = (decide (t < 3) && c.testBit (3 * k + t)) := by
   rw [show (8 : ℕ) = 2 ^ 3 from rfl, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow,
     Nat.add_comm t]
-
-theorem f7S_seven_tb (t : ℕ) : (7 : ℕ).testBit t = decide (t < 3) := by
-  rw [show (7 : ℕ) = 2 ^ 3 - 1 from rfl, Nat.testBit_two_pow_sub_one]
 
 theorem f7S_fld_lt (c k : ℕ) : c / 2 ^ (3 * k) % 8 < 2 ^ 3 := Nat.mod_lt _ (by decide)
 
@@ -427,7 +406,7 @@ theorem f7S_wMaskC (c r : ℕ) :
   · rintro ⟨hc, m, hm, hle, hb⟩
     refine ⟨m, hm, hle, ?_⟩
     by_cases h : r + 13 * m < 360
-    · rw [ite_eq_left h, f7S_seven_tb, decide_eq_true_iff] at hb
+    · rw [ite_eq_left h, testBit_seven, decide_eq_true_iff] at hb
       rw [f7S_g, ite_eq_left h, f7S_fld_tb, show 3 * (r + 13 * m) + (b - 3 * (r + 13 * m)) = b by omega,
         hc, decide_eq_true hb]
       rfl
@@ -438,7 +417,7 @@ theorem f7S_wMaskC (c r : ℕ) :
     · rw [f7S_g, ite_eq_left h, f7S_fld_tb, Bool.and_eq_true, decide_eq_true_iff,
         show 3 * (r + 13 * m) + (b - 3 * (r + 13 * m)) = b by omega] at hb
       refine ⟨hb.2, m, hm, hle, ?_⟩
-      rw [ite_eq_left h, f7S_seven_tb, decide_eq_true_iff]
+      rw [ite_eq_left h, testBit_seven, decide_eq_true_iff]
       exact hb.1
     · rw [f7S_g, ite_eq_right h, Nat.zero_testBit] at hb
       exact absurd hb (by decide)
@@ -493,8 +472,8 @@ theorem f7S_wTerm (c r : ℕ) (_hr : r < 13) : ((c &&& wMaskC r) * wSpread r) &&
     have hn' := mem_range.1 hn
     dsimp only at hle hb hle' hb'
     by_cases h : r + 13 * n < 360
-    · rw [ite_eq_left h, f7S_seven_tb, decide_eq_true_iff] at hb'
-      have hlt := f7S_tb_lt (f7S_g_lt c r m) hb
+    · rw [ite_eq_left h, testBit_seven, decide_eq_true_iff] at hb'
+      have hlt := bit_lt (f7S_g_lt c r m) hb
       have hmn : m = n ∧ m' = n := by omega
       refine ⟨n, hn, hle', ?_⟩
       have e : 32 * r + 39 * m + 377 * m' = 32 * (r + 13 * n) := by omega
@@ -504,7 +483,7 @@ theorem f7S_wTerm (c r : ℕ) (_hr : r < 13) : ((c &&& wMaskC r) * wSpread r) &&
       exact absurd hb' (by decide)
   · rintro ⟨n, hn, hle, hb⟩
     have hn' := mem_range.1 hn
-    have hlt := f7S_tb_lt (f7S_g_lt c r n) hb
+    have hlt := bit_lt (f7S_g_lt c r n) hb
     have h : r + 13 * n < 360 := by
       by_contra h
       rw [f7S_g, ite_eq_right h, Nat.zero_testBit] at hb
@@ -514,7 +493,7 @@ theorem f7S_wTerm (c r : ℕ) (_hr : r < 13) : ((c &&& wMaskC r) * wSpread r) &&
     · dsimp only
       rw [e]
       exact hb
-    · rw [ite_eq_left h, f7S_seven_tb, decide_eq_true_iff]
+    · rw [ite_eq_left h, testBit_seven, decide_eq_true_iff]
       exact hlt
 
 theorem f7S_widenSum (c : ℕ) :
@@ -642,21 +621,21 @@ theorem f7S_spread (f : ℕ → ℕ) (hf : ∀ k, f k < 2 ^ 3) :
     simp only [mem_product, mem_range] at hi
     have hn' := mem_range.1 hn
     dsimp only at hle hb hle' hb'
-    rw [f7S_seven_tb, decide_eq_true_iff] at hb'
-    have hlt := f7S_tb_lt (hf k) hb
+    rw [testBit_seven, decide_eq_true_iff] at hb'
+    have hlt := bit_lt (hf k) hb
     have hkn : k = n ∧ t = n := by omega
     refine ⟨n, hn, hle', ?_⟩
     have e : 3 * k + 1437 * t = 1440 * n := by omega
     rw [e, hkn.1] at hb
     exact hb
   · rintro ⟨n, hn, hle, hb⟩
-    have hlt := f7S_tb_lt (hf n) hb
+    have hlt := bit_lt (hf n) hb
     have e : 3 * n + 1437 * n = 1440 * n := by ring
     refine ⟨⟨(n, n), mem_product.2 ⟨hn, hn⟩, by dsimp only; omega, ?_⟩, n, hn, hle, ?_⟩
     · dsimp only
       rw [e]
       exact hb
-    · rw [f7S_seven_tb, decide_eq_true_iff]
+    · rw [testBit_seven, decide_eq_true_iff]
       exact hlt
 
 theorem f7S_revM (B : ℕ) : revM B = ∑ k ∈ range 45, row B k * 2 ^ (1440 * (44 - k)) := by

@@ -52,6 +52,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -130,7 +132,7 @@ theorem sl3_four_core {G : Type} [Group G] [Finite G] (hq : CFSG.Assembly.IsQuas
   have hσhatmk : ∀ g : G, σhat (g : X) = σ g :=
     fun g => QuotientGroup.lift_mk K (fun _ h => h) g
   have hirrHat : σhat.IsIrreducible := by
-    rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff] at hirr ⊢
+    rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff] at hirr ⊢
     refine ⟨hirr.1, fun U hU => hirr.2 U (fun g u hu => ?_)⟩
     have h := hU (g : X) u hu
     rwa [hσhatmk g] at h

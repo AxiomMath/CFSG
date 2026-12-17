@@ -32,7 +32,7 @@ private theorem factorization_card_inf_centralizer_z1
     apply Nat.factorization_eq_zero_of_not_dvd
     norm_num
   have hsplit : (2 ^ 16 * 3 ^ 4 * 5 : ℕ) = 2 ^ 16 * (3 ^ 4 * 5) := by ring
-  rw [hsplit, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [hsplit, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self Nat.prime_two, h35, add_zero]
 
 theorem centerIn_eq_of_isSylowOf_inf_centralizer_z1 (h : Tim79a.ParrottHyp z) {z₁ : G}

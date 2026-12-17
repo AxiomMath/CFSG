@@ -18,12 +18,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
     IsElemAbelian 2 L →
     Nat.card L ≤ 4 * Nat.card ↥(L ⊓ (S ⊔ Subgroup.centralizer (S : Set Y)))
 
-theorem sec93f_isElemAbelian_of_le {Y : Type} [Group Y] {E F : Subgroup Y} (h : E ≤ F)
-    (hF : IsElemAbelian 2 F) : IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hF.2 x (h hx)⟩
-  have h2 := congrArg (fun z : ↥F => (z : Y)) (hF.1.is_comm.comm ⟨a, h a.2⟩ ⟨b, h b.2⟩)
-  exact Subtype.ext h2
-
 theorem listWCBound_of_parts (hmax : ListMaxElemAbStatement) (hout : ListOutRankStatement)
     (hsimple : ∀ (D : Type) [Group D] [Finite D], ListGroup D → IsSimpleGroup D)
     (hnc : ∀ (D : Type) [Group D] [Finite D], ListGroup D → ∃ a b : D, a * b ≠ b * a) :
@@ -94,7 +88,7 @@ theorem listWCBound_of_parts (hmax : ListMaxElemAbStatement) (hout : ListOutRank
             _ = y * x := by rw [h5, one_mul]
         exact h6
       · have hle : T ≤ conjSubgroup g T := inf_eq_left.mp h1
-        exact (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+        exact (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
     have hTnorm : T.Normal := ⟨fun t ht g => by
       have : g * t * g⁻¹ ∈ conjSubgroup g T := ⟨t, ht, rfl⟩
       rwa [hTg g] at this⟩
@@ -105,7 +99,7 @@ theorem listWCBound_of_parts (hmax : ListMaxElemAbStatement) (hout : ListOutRank
     have h2 := congrArg (fun z : ↥T => (z : Y)) (hTel.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
     exact Subtype.ext h2
   have hLS : L ⊓ S = T :=
-    hmax Y T (L ⊓ S) hT0 hCor hList (sec93f_isElemAbelian_of_le inf_le_left hLel)
+    hmax Y T (L ⊓ S) hT0 hCor hList (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_left hLel)
       (le_inf hTL hTS) inf_le_right
   have hLC : L ⊓ C = ⊥ := by
     by_contra hne
@@ -146,8 +140,8 @@ theorem listWCBound_of_parts (hmax : ListMaxElemAbStatement) (hout : ListOutRank
       · exact h1
     have hle : T ≤ conjSubgroup h T := inf_eq_left.mp hTI
     have heq : conjSubgroup h T = T :=
-      (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
-    exact conjSubgroup_eq_self_iff.mp heq
+      (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq
   have hcomm : ∀ s ∈ S, ∀ c ∈ C, c * s = s * c := fun s hs c hc =>
     (Subgroup.mem_centralizer_iff.mp hc s hs).symm
   let E₀ : Subgroup Y :=

@@ -1,13 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.Stroth77.MnsBfs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.KC.Stroth77MN
 
 open Equiv Equiv.Perm CFSG.CGT.Stroth77
-open CFSG.KC.Stroth77SP (vb mulK invK conjK rd l16 l32 mem_l16 zval_add zval_lt fin6_lt)
+open CFSG.KC.Stroth77SP (vb mulK invK conjK rd l16 l32 mem_l16 fin6_lt)
 
 theorem rels_of (h : relOK = true) :
     StrothRel mnsX1 mnsY1 mnsUV mnsT mnsX mnsY mnsU mnsW ∧

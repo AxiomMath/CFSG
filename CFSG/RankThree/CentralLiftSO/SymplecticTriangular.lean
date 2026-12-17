@@ -17,33 +17,11 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (unipotent borelSubgroup
   diagHom coe_diagHom_apply ker_diagHom card_unipotent)
 open CFSG.LieType.Chevalley (uSL vSL coe_uSL coe_vSL)
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit (pairMat_upper pairMat_lower)
-open CFSG.RankThree.CentralLift.LinearRoots (uSL_add uSL_zero)
+open CFSG.RankThree.CentralLift.LinearRoots (uSL_add)
 
 section Matrices
 
 variable {r : ℕ} {k : Type} [Field k]
-
-theorem conj_apply_of_isLinePerm {ι : Type*} [Fintype ι] [DecidableEq ι] {g : GL ι k}
-    {σ : Equiv.Perm ι} (hg : IsLinePerm σ (g : Matrix ι ι k)) (X : Matrix ι ι k) (a b : ι) :
-    ((g : Matrix ι ι k) * X * ((g⁻¹ : GL ι k) : Matrix ι ι k)) (σ a) (σ b) =
-      (g : Matrix ι ι k) (σ a) a * X a b * ((g : Matrix ι ι k) (σ b) b)⁻¹ := by
-  have hginv := hg.inv
-  have h1 : ((g⁻¹ : GL ι k) : Matrix ι ι k) b (σ b) = ((g : Matrix ι ι k) (σ b) b)⁻¹ := by
-    have hmul : (((g⁻¹ : GL ι k) : Matrix ι ι k) * (g : Matrix ι ι k)) b b = 1 := by
-      rw [← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq]
-    rw [Matrix.mul_apply, Finset.sum_eq_single (σ b)] at hmul
-    · exact eq_inv_of_mul_eq_one_left hmul
-    · intro c _ hc
-      rw [hg.apply_eq_zero (x := b) (y := c) hc, mul_zero]
-    · simp
-  rw [Matrix.mul_apply, Finset.sum_eq_single b]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single a, h1]
-    · intro c _ hca
-      rw [hg.apply_eq_zero (x := c) (y := σ a) (fun h => hca (σ.injective h).symm), zero_mul]
-    · simp
-  · intro d _ hdb
-    rw [hginv.apply_eq_zero (x := σ b) (y := d) (by simpa using hdb), mul_zero]
-  · simp
 
 theorem flagOrder_swap (c : Fin r ⊕ Fin r) :
     (flagOrder r c.swap : ℕ) = 2 * r - 1 - flagOrder r c := by
@@ -249,22 +227,6 @@ theorem etaS_of_lt {i : Fin r} (h : i.val + 1 < r) :
 theorem etaS_of_not_lt {i : Fin r} (h : ¬i.val + 1 < r) : etaS k i = lam i :=
   dite_eq_right h
 
-theorem vSL_add (a b : k) : vSL (a + b) = vSL a * vSL b := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_vSL, coe_vSL, coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem vSL_zero : vSL (0 : k) = 1 := by
-  refine Matrix.SpecialLinearGroup.ext _ _ fun x y => ?_
-  rw [coe_vSL]
-  fin_cases x <;> fin_cases y <;> simp
-
-theorem uSL_inv (t : k) : (uSL t)⁻¹ = uSL (-t) :=
-  inv_eq_of_mul_eq_one_right (by rw [← uSL_add, add_neg_cancel, uSL_zero])
-
-theorem vSL_inv (t : k) : (vSL t)⁻¹ = vSL (-t) :=
-  inv_eq_of_mul_eq_one_right (by rw [← vSL_add, add_neg_cancel, vSL_zero])
-
 theorem transpose_upper (t : k) :
     (!![1, t; 0, 1] : Matrix (Fin 2) (Fin 2) k)ᵀ = !![1, 0; t, 1] := by
   ext i j
@@ -286,7 +248,7 @@ theorem coe_etaS_uSL_of_lt {i : Fin r} (h : i.val + 1 < r) (t : k) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
       1 + single (Sum.inl i) (Sum.inl ⟨i.val + 1, h⟩) t +
         single (Sum.inr ⟨i.val + 1, h⟩) (Sum.inr i) (-t) := by
-  rw [etaS_of_lt h, coe_rho', uSL_inv, coe_uSL, coe_uSL, transpose_upper,
+  rw [etaS_of_lt h, coe_rho', ClassicalInvolution.ModelFacts.E7Model.uSL_inv_eq, coe_uSL, coe_uSL, transpose_upper,
     pairMat_upper (succ_ne h), pairMat_lower (succ_ne h), fromBlocks_one_add_single]
 
 theorem coe_etaS_vSL_of_lt {i : Fin r} (h : i.val + 1 < r) (t : k) :
@@ -294,7 +256,7 @@ theorem coe_etaS_vSL_of_lt {i : Fin r} (h : i.val + 1 < r) (t : k) :
       Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) =
       1 + single (Sum.inl ⟨i.val + 1, h⟩) (Sum.inl i) t +
         single (Sum.inr i) (Sum.inr ⟨i.val + 1, h⟩) (-t) := by
-  rw [etaS_of_lt h, coe_rho', vSL_inv, coe_vSL, coe_vSL, transpose_lower,
+  rw [etaS_of_lt h, coe_rho', HardMathSupport.Dickson.Sec6.I1431.excOth_vSL_inv, coe_vSL, coe_vSL, transpose_lower,
     pairMat_lower (succ_ne h), pairMat_upper (succ_ne h), fromBlocks_one_add_single]
 
 theorem coe_etaS_uSL_of_not_lt {i : Fin r} (h : ¬i.val + 1 < r) (t : k) :
@@ -730,28 +692,16 @@ variable {r : ℕ} {k : Type} [Field k] [Finite k] {E : Type*} [Group E] [Finite
   {π : E →* StatedSp r k}
 
 omit [Finite k] [Finite E] in
-theorem uSL_pow (t : k) (n : ℕ) : uSL t ^ n = uSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, uSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← uSL_add, Nat.cast_succ, add_mul, one_mul]
-
-omit [Finite k] [Finite E] in
-theorem vSL_pow (t : k) (n : ℕ) : vSL t ^ n = vSL ((n : k) * t) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, vSL_zero]
-  | succ n ih => rw [pow_succ, ih, ← vSL_add, Nat.cast_succ, add_mul, one_mul]
-
-omit [Finite k] [Finite E] in
 theorem exists_orderOf_etaSLift_uSL [Fact (ringChar k).Prime] (i : Fin r) (t : k) :
     ∃ n : ℕ, orderOf (etaSLift π i (uSL t)) = ringChar k ^ n := by
   refine exists_orderOf_eq_pow_of_pow_eq_one (n := 1) ?_
-  rw [pow_one, ← map_pow, uSL_pow, CharP.cast_eq_zero, zero_mul, uSL_zero, map_one]
+  rw [pow_one, ← map_pow, ComponentClassification.ExcSelector.uSL_pow, CharP.cast_eq_zero, zero_mul, ClassicalInvolution.G2D4Models.uSL_zero_tt, map_one]
 
 omit [Finite k] [Finite E] in
 theorem exists_orderOf_etaSLift_vSL [Fact (ringChar k).Prime] (i : Fin r) (t : k) :
     ∃ n : ℕ, orderOf (etaSLift π i (vSL t)) = ringChar k ^ n := by
   refine exists_orderOf_eq_pow_of_pow_eq_one (n := 1) ?_
-  rw [pow_one, ← map_pow, vSL_pow, CharP.cast_eq_zero, zero_mul, vSL_zero, map_one]
+  rw [pow_one, ← map_pow, Lift.vSL_pow, CharP.cast_eq_zero, zero_mul, Lift.vSL_zero, map_one]
 
 omit [Finite E] in
 theorem isPGroup_unipotent : IsPGroup (ringChar k) (unipotent r k) := by

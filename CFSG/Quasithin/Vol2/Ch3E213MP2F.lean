@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP2E
 public import CFSG.Quasithin.H13.QRCPairedHigh
 public import CFSG.Quasithin.Vol2.Ch3E213MP2C
 public import CFSG.Quasithin.Vol2.Ch3E213MP2D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +51,7 @@ theorem paired_suzuki_quotient
     hdSz.isPGroup hdSz.not_dvd_index
   have hD : H13.QRC.BenderData K₁ (U₁ : Subgroup K₁) (2 * a + 1) := by
     have h := hdSz.map θ.symm
-    rwa [H13.QRC.map_symm_eq_of_map_eq θ hθU] at h
+    rwa [QuasiDihedralFusion.map_symm_eq_of_map_eq θ hθU] at h
   have hBK₁ := borel_inf_left hc hd hKn hS2 hU₁ hD h₁ h₂ hKS hs hsK hSB hBtop hBmax
   obtain ⟨h', hh', p, hp, hp2, hh'p⟩ := exists_prime_orderOf_mem_normalizer hD (by omega)
   have hhB : (h' : A) ∈ B ⊓ K₁ := hBK₁ ▸ ⟨h', hh', rfl⟩
@@ -131,12 +132,12 @@ theorem paired_suzuki_quotient
       dihedral_pair hℓ hℓ2 hE₁z hoe hox hex hx₁B (hE₁U.trans inf_le_left) hSB
     have hL₁K : E₁ ⊔ conjugate E₁ (x' : A) ≤ K₁ := by
       refine sup_le hE₁K fun y hy => ?_
-      rw [mem_conjugate_iff] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       have h1 : y = (x' : A)⁻¹ * ((x' : A) * y * (x' : A)⁻¹) * (x' : A) := by group
       rw [h1]
       exact K₁.mul_mem (K₁.mul_mem (K₁.inv_mem hx₁K) (hE₁K hy)) hx₁K
     have hcard12 : Nat.card ↥(E₁ ⊔ E₂) = 4 := by
-      rw [H13.QRC.card_sup_of_commute (fun a ha b hb => hc a (hE₁K ha) b (hE₂K hb))
+      rw [reduce_card_sup (fun a ha b hb => hc a (hE₁K ha) b (hE₂K hb))
         (eq_bot_iff.2 ((inf_le_inf hE₁K hE₂K).trans hd.le)), hE₁c, ← hcardE, hE₁c]
     have hE12 : E = E₁ ⊔ E₂ := eq_of_le_of_card_ge hEE (by rw [hcard12]; exact hE4)
     have hE₁E : E₁ ≤ E := hE12 ▸ le_sup_left

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S2SixSpAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -26,8 +30,8 @@ theorem spSiegel_mul (hf : f.IsAlt) {p u u' : V} (hpu : f p u = 0) (hpu' : f p u
     (c c' : ZMod 2) :
     spSiegel f hf p u c * spSiegel f hf p u' c' = spSiegel f hf p (u + u') (c + c' + f u' u) := by
   have hpuu : f p (u + u') = 0 := by rw [map_add, hpu, hpu', add_zero]
-  have hup : f u p = 0 := by rw [isAlt_symm hf, hpu]
-  have hu'p : f u' p = 0 := by rw [isAlt_symm hf, hpu']
+  have hup : f u p = 0 := by rw [alt_comm hf, hpu]
+  have hu'p : f u' p = 0 := by rw [alt_comm hf, hpu']
   ext x
   rw [mul_apply_eq_comp, spSiegel_apply hf hpu', spSiegel_apply hf hpu,
     spSiegel_apply hf hpuu]
@@ -42,7 +46,7 @@ theorem sp_eq_of_spSiegel_eq (hf : f.IsAlt) {F : Submodule (ZMod 2) V} {p p₁ u
     (h : spSiegel f hf p u c = spSiegel f hf p u' c') : u = u' ∧ c = c' := by
   obtain ⟨-, hpu, hp₁u⟩ := mem_spPerp_sup_span_pair.mp hu
   obtain ⟨-, hpu', hp₁u'⟩ := mem_spPerp_sup_span_pair.mp hu'
-  have hp₁p : f p₁ p = 1 := by rw [isAlt_symm hf, hpp₁]
+  have hp₁p : f p₁ p = 1 := by rw [alt_comm hf, hpp₁]
   have e := congrArg (fun g : V ≃ₗ[ZMod 2] V => g p₁) h
   rw [spSiegel_apply hf hpu, spSiegel_apply hf hpu', hp₁p, one_smul, one_smul, mul_one,
     mul_one, hp₁u, hp₁u', zero_add, zero_add, add_assoc, add_assoc] at e
@@ -50,7 +54,7 @@ theorem sp_eq_of_spSiegel_eq (hf : f.IsAlt) {F : Submodule (ZMod 2) V} {p p₁ u
   have hc := congrArg (fun x => f x p₁) e'
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hpp₁,
     mul_one] at hc
-  rw [isAlt_symm hf u p₁, hp₁u, isAlt_symm hf u' p₁, hp₁u', zero_add, zero_add] at hc
+  rw [alt_comm hf u p₁, hp₁u, alt_comm hf u' p₁, hp₁u', zero_add, zero_add] at hc
   refine ⟨?_, hc⟩
   rw [hc] at e'
   exact add_right_cancel e'
@@ -64,8 +68,8 @@ theorem sp_exists_eq_spSiegel_perp (hf : f.IsAlt) (hnd : f.Nondegenerate)
   rw [mem_spPerp_sup_span_pair]
   refine ⟨Submodule.add_mem _ huF (Submodule.smul_mem _ _ hpF), ?_, ?_⟩
   · rw [map_add, map_smul, hpu, hf.self_eq_zero, smul_zero, add_zero]
-  · rw [map_add, map_smul, isAlt_symm hf p₁ p, hpp₁, smul_eq_mul, mul_one, isAlt_symm hf p₁ u,
-      zmod2_add_self]
+  · rw [map_add, map_smul, alt_comm hf p₁ p, hpp₁, smul_eq_mul, mul_one, alt_comm hf p₁ u,
+      Quasithin.G11.g12_add_self]
 
 variable [FiniteDimensional (ZMod 2) V]
 
@@ -113,11 +117,11 @@ theorem eq_self_of_finrank_two (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
     rw [spSiegel_apply hf (map_zero _)]
     simp
   obtain ⟨c, hc⟩ := hform t ht
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · have ht1 : t = 1 := Subtype.ext (by rw [hc, h00]; rfl)
     rw [ht1, hα.map_one]
   · obtain ⟨c', hc'⟩ := hform (α t) ((hαp t ht.2).mp ht)
-    rcases zmod2_eq_zero_or_eq_one c' with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c' with rfl | rfl
     · exfalso
       have h1 : α t = α 1 := by
         rw [hα.map_one]
@@ -205,7 +209,7 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
       rw [hconj y hy 0 h0K 1, map_zero, h₁, hconj y hy u₁ hu₁ c₁, hyu] at e
       exact hwu (huniq u₁ hu₁ w hwK c₁ c₁ e).1.symm
     rw [hu₁0] at h₁
-    rcases zmod2_eq_zero_or_eq_one c₁ with hc | hc
+    rcases A2Mod.zmodTwo_eq_zero_or_one c₁ with hc | hc
     · exfalso
       rw [hc, hT00, ← hα.map_one] at h₁
       have := huniq 0 h0K 0 h0K 1 0 (by rw [hT00]; exact hα.inj _ _ (hTF 0 h0K 1) (one_mem _) h₁)
@@ -213,7 +217,7 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
     · rw [h₁, hc]
   have hα0c : ∀ c, α (T 0 c) = T 0 c := by
     intro c
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [hT00, hα.map_one]
     · exact hα01
   have hex : ∀ v : V, ∃ u : V, ∃ c : ZMod 2, v ∈ spPerp f K →
@@ -249,11 +253,11 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
     exact huniq _ (hφK _ (hyK y hy v hv)) _ (hyK y hy _ (hφK v hv)) _ _ e
   have hφ0 : φ 0 = 0 := by
     have := (hadd 0 h0K 0 h0K).1
-    rwa [add_zero, vec_add_self] at this
+    rwa [add_zero, f2_add_self] at this
   obtain ⟨c, hc⟩ := sp_timmesfeld_2_4_of_map_zero hf hnd hK hφ0 hφK fun g hg x hx =>
     (hequiv ⟨g, hg.1⟩ hg.2 x hx).1
   have hc1 : c = 1 := by
-    rcases zmod2_eq_zero_or_eq_one c with h0 | h1
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with h0 | h1
     · exfalso
       obtain ⟨v, hvK, hv0⟩ : ∃ v ∈ spPerp f K, v ≠ 0 :=
         Submodule.exists_mem_ne_zero_of_ne_bot fun h => by
@@ -271,7 +275,7 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
     by_cases hv0 : v = 0
     · have := (hadd 0 h0K 0 h0K).2
       rw [hv0]
-      simp only [add_zero, map_zero, hφ0, zmod2_add_self] at this
+      simp only [add_zero, map_zero, hφ0, Quasithin.G11.g12_add_self] at this
       exact this
     obtain ⟨w, hwK, hw⟩ := sp_exists_partner hf hnd hK hv hv0
     have hw0 : w ≠ 0 := by
@@ -280,7 +284,7 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
       exact zero_ne_one hw
     have hvw0 : v + w ≠ 0 := by
       intro h
-      rw [add_eq_zero_iff_eq_neg, vec_neg] at h
+      rw [add_eq_zero_iff_eq_neg, neg_eq_self'] at h
       rw [h, hf.self_eq_zero] at hw
       exact zero_ne_one hw
     have hvwK := Submodule.add_mem _ hv hwK
@@ -289,7 +293,7 @@ theorem eq_self_of_forall_levi (hα : SpAutOn F α) (hf : f.IsAlt) (hnd : f.Nond
     have h1 : lam w = lam v := by rw [← hy₁v]; exact (hequiv y₁ hy₁ v hv).2
     have h2 : lam (v + w) = lam v := by rw [← hy₂v]; exact (hequiv y₂ hy₂ v hv).2
     have h3 := (hadd v hv w hwK).2
-    rw [hφid v hv, hφid w hwK, add_left_inj, h1, h2, zmod2_add_self] at h3
+    rw [hφid v hv, hφid w hwK, add_left_inj, h1, h2, Quasithin.G11.g12_add_self] at h3
     exact h3
   obtain ⟨u, hu, c', rfl⟩ := hform t ht
   have e : T u c' = T u 0 * T 0 c' := by

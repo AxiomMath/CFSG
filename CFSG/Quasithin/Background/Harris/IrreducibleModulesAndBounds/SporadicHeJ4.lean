@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.AutRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeWrap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4OutFinal
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -20,16 +21,6 @@ theorem false_of_He
   exact false_of_cover_rank_dim h e
     (fun E _ _ _ π hπ hC hodd => he_cover E π hπ hC hodd) (r := 6) heTwoRankProp
     (ρ := 21) (fun W _ _ hW σ hσ => he_dim W hW σ hσ) (by norm_num)
-
-theorem center_eq_bot_of_simple_not_prime {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  rcases (inferInstance : (Subgroup.center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact hp IsSimpleGroup.prime_card
 
 theorem dim_of_extraspecial11 {S : Type} [Group S] {x y : S} (hx : x ^ 11 = 1) (hz : ⁅x, y⁆ ≠ 1)
     (hzx : Commute ⁅x, y⁆ x) (hzy : Commute ⁅x, y⁆ y) (W : Type) [CommGroup W] [Finite W]
@@ -97,7 +88,7 @@ theorem j4_autRank
     Nat.card B ≤ 2 ^ 17 := by
   have hsimple : IsSimpleGroup (NativeSporadic.Carrier .J4) := CFSG.Sporadic.J4.isSimpleGroup_J4
   have hcen : Subgroup.center (NativeSporadic.Carrier .J4) = ⊥ := by
-    refine center_eq_bot_of_simple_not_prime ?_
+    refine center_eq_bot_of_isSimpleGroup_of_not_prime ?_
     show ¬ (Nat.card NativeSporadic.J4).Prime
     rw [CFSG.Sporadic.J4.card_J4]
     norm_num

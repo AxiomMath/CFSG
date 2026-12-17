@@ -49,7 +49,7 @@ theorem claim1724Delta_of (h1721 : Item1721) (hmeet : Claim1724DeltaMeet)
     h.toSec17Std.le_normalizer_y0.trans Subgroup.le_normalizer
   have hDmem : D ∈ scriptQPi A (lB A) ⊤ (piOf p) :=
     mem_scriptQPi_of_le h.mem_qStar_G.prop inf_le_left
-      (le_normalizer_inf h.mem_qStar_G.prop.1.1.1.2.2 hAM)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_G.prop.1.1.1.2.2 hAM)
   obtain ⟨R, hDR, hR⟩ := Finite.exists_le_maximal (p := fun R : Subgroup G =>
       R ∈ scriptQPi A (lB A) ⊤ (piOf p) ∧ R ≠ ⊥ ∧
         Y₀ = (Y₀ ⊓ Subgroup.centralizer (R : Set G)) ⊔ CFSG.Open.pCoreOf 2 Y₀)

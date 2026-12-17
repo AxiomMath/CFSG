@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.SporSch.RuTreeIdxSound
 import CFSG.Certificates.Kernel.SporSch.RuTreeSetsSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,14 +19,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Nati
   CFSG.Certificates.Native CFSG.Sporadic.RuSchreier
 
 variable {PL : Nat → Nat} {G0 G1 Z : Nat}
-
-theorem nIf_eq' (c : Bool) (a b : Nat) :
-    Bool.rec (motive := fun _ => Nat) b a c = if c = true then a else b := by
-  cases c <;> rfl
-
-theorem bIf_eq' (c a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) b a c = if c = true then a else b := by
-  cases c <;> rfl
 
 theorem treePar_get {j : Nat} (h1 : 1 ≤ j) (h2 : j < 593775) : ruTreePar[j]! = ruTreeParent j := by
   rw [ruTreePar, getElem!_pos _ j (by simpa using h2), Array.getElem_ofFn]
@@ -41,16 +34,11 @@ theorem tree_facts {j : Nat} (h1 : 1 ≤ j) (h2 : j < 593775) :
   rw [treePar_get h1 h2, treeLab_get h1 h2]
   exact h j h1 h2
 
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem pathK_succ (f j : Nat) (hj : j ≠ 0) :
     pathK PL (f + 1) j = PL j % 2 + 2 * pathK PL f (PL j / 16) := by
   change Bool.rec (motive := fun _ => Nat) (strictN (PL j) (fun pl => Nat.add (Nat.land pl 1)
     (Nat.mul 2 (pathK PL f (Nat.shiftRight pl 4))))) 1 (Nat.beq j 0) = _
-  rw [beq_false hj, PackFld.strictN_eqP]
+  rw [nbeqF hj, QMdlK.strictN_q]
   have h1 : Nat.land (PL j) 1 = PL j % 2 := Nat.and_one_is_mod (PL j)
   have h2 : Nat.shiftRight (PL j) 4 = PL j / 16 := Nat.shiftRight_eq_div_pow (PL j) 4
   have e : Nat.add (Nat.land (PL j) 1) (Nat.mul 2 (pathK PL f (Nat.shiftRight (PL j) 4))) =
@@ -63,7 +51,7 @@ theorem reachK_succ {f j : Nat} (hj : j ≠ 0) :
     reachK PL (f + 1) j = reachK PL f (PL j / 16) := by
   change Bool.rec (motive := fun _ => Bool) (strictB (PL j) (fun pl => reachK PL f
     (Nat.shiftRight pl 4))) true (Nat.beq j 0) = _
-  rw [beq_false hj, PackFld.strictB_eqP]
+  rw [nbeqF hj, PackFld.strictB_eqP]
   have h2 : Nat.shiftRight (PL j) 4 = PL j / 16 := Nat.shiftRight_eq_div_pow (PL j) 4
   have e : reachK PL f (Nat.shiftRight (PL j) 4) = reachK PL f (PL j / 16) := by rw [h2]
   exact e
@@ -99,7 +87,7 @@ theorem pwK_succ (f P : Nat) (hP : 2 ≤ P) :
     cases e : Nat.ble P 1
     · rfl
     · exact absurd (Nat.le_of_ble_eq_true e) (by omega)
-  rw [e, PackFld.strictN_eqP, nIf_eq']
+  rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf]
   have h1 : Nat.land P 1 = P % 2 := Nat.and_one_is_mod P
   have h2 : Nat.shiftRight P 1 = P / 2 := Nat.shiftRight_eq_div_pow P 1
   have e2 : pcomp 4060 12 (mask 12) (if Nat.beq (Nat.land P 1) 0 = true then G0 else G1)
@@ -123,10 +111,6 @@ theorem ruTElt_root (f : Nat) : ruTElt f 0 = 1 := by
   cases f
   · rfl
   · rw [ruTElt, ite_eq_left rfl]
-
-theorem imgSorted_mem {g : Array Nat} {l : List Nat} {p : Nat} :
-    p ∈ imgSorted g l ↔ ∃ q ∈ l, g[q]! = p := by
-  rw [imgSorted, List.mem_mergeSort, List.mem_map]
 
 theorem imgSorted_lt {g : Array Nat} {l : List Nat} (hl : l.Pairwise (· < ·))
     (hg : ∀ p ∈ l, ∀ q ∈ l, g[p]! = g[q]! → p = q) : (imgSorted g l).Pairwise (· < ·) := by
@@ -223,7 +207,7 @@ theorem sets_spec :
       · have e' := e
         rw [hgen ⟨p, hlt p hp⟩, hgen ⟨q, hlt q hq⟩] at e'
         exact congrArg Fin.val ((ruTGen ruTreeLab[j]!).injective (Fin.ext e'))
-      · rw [imgSorted_mem]
+      · rw [Certificates.mem_imgSorted]
         constructor
         · rintro ⟨p, hp', rfl⟩
           obtain ⟨x, hx, rfl⟩ := (IM p).1 hp'

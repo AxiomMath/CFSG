@@ -520,9 +520,9 @@ theorem false_of_R1_lt (h : F.IsD D dD) (hS : Local.Setting (F.S : Subgroup G) D
       MatEq (Type200.k p) (M * Type200.uvM) (Type200.uvM * M) := by
     intro p hp1 hpm
     have hU := uvM_matEq_type200 (m := m) (p := p) (by omega)
-    exact Stroth34T201Levels.MatEq.trans
-      (Stroth34T201Levels.MatEq.mul_left (hc p hp1 hpm) (Stroth34T201Levels.MatEq.symm' hU))
-      (Stroth34T201Levels.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) huv0)
+    exact CFSG.CGT.Stroth77.MatEq.trans
+      (Stroth34T201Levels.MatEq.mul_left (hc p hp1 hpm) (CFSG.CGT.Stroth77.MatEq.symm hU))
+      (CFSG.CGT.Stroth77.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) huv0)
         (Stroth34T201Levels.MatEq.mul_right hU M))
   have ht : ∀ p, 1 ≤ p → p ≤ m - 1 →
       MatEq (Type200.k p) (M * Type200.tM) (Type200.tM * M) := by
@@ -533,26 +533,26 @@ theorem false_of_R1_lt (h : F.IsD D dD) (hS : Local.Setting (F.S : Subgroup G) D
     have hE : MatEq (Type200.k p) (Type201.tM m * M * eMat m) (Type201.tM m * M) := by
       have := Stroth34T201Levels.MatEq.mul_left hTM (eMat_matEq_one (m := m) (p := p) (by omega))
       rwa [Matrix.mul_one] at this
-    exact Stroth34T201Levels.MatEq.trans
-      (Stroth34T201Levels.MatEq.mul_left (hc p hp1 hpm) (Stroth34T201Levels.MatEq.symm' hT))
-      (Stroth34T201Levels.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) ht0)
-        (Stroth34T201Levels.MatEq.trans hE (Stroth34T201Levels.MatEq.mul_right hT M)))
+    exact CFSG.CGT.Stroth77.MatEq.trans
+      (Stroth34T201Levels.MatEq.mul_left (hc p hp1 hpm) (CFSG.CGT.Stroth77.MatEq.symm hT))
+      (CFSG.CGT.Stroth77.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) ht0)
+        (CFSG.CGT.Stroth77.MatEq.trans hE (Stroth34T201Levels.MatEq.mul_right hT M)))
   have hnat : ∀ p, 1 ≤ p → p ≤ m - 1 → NatCond (Type200.k p) M := by
     intro p hp1 hpm
     refine ⟨?_, Or.inl ?_⟩
     · rcases hρ0 with hρ | hρ
       · exact Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hρ
-      · exact Stroth34T201Levels.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hρ)
+      · exact CFSG.CGT.Stroth77.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hρ)
           (eMat_matEq_one (by omega))
     · rcases hu0 with hu | hu
       · exact Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hu
-      · exact Stroth34T201Levels.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hu)
+      · exact CFSG.CGT.Stroth77.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hu)
           (hMone p hp1 hpm)
   have hsq : ∀ p, 1 ≤ p → p ≤ m - 1 → MatEq (Type200.k p) (M * M) 1 := by
     intro p hp1 hpm
     rcases hsq0 with hs | hs
     · exact Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hs
-    · exact Stroth34T201Levels.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hs)
+    · exact CFSG.CGT.Stroth77.MatEq.trans (Stroth34T201Levels.MatEq.mono (hkle p (by omega)) hs)
         (eMat_matEq_one (by omega))
   have hN := matEq_one_of_levels hm2 exists_wMat_one exists_wMat_of_two_le hc h1 huv ht hnat hsq
     hsq0

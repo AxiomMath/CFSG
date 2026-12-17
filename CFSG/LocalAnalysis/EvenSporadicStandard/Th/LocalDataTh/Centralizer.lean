@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.Orbit
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.ABasis
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalDataTh.Assembly
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +34,7 @@ theorem mem_zpowers_z_iff {u : J} : u ∈ Subgroup.zpowers z ↔ u = 1 ∨ u = z
   rw [CFSG.Certificates.ExtraspecialNF.mem_zpowers_iff_exists symplectic_rel]
   constructor
   · rintro ⟨b, rfl⟩
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases b with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one b with rfl | rfl
     · left
       simp
     · right

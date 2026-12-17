@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.Defs
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
 public import CFSG.ClassicalInvolution.Q3.TL4VtxDich
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrTSetup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -78,7 +79,7 @@ variable {H : Type} [Group H] {M : Subgroup H} {z : H}
 theorem normal_of_twinFree (h : OrbitHyp H M z)
     (htf : ∀ M' ∈ twinSet (CoreAssembly.conjClass M) M, M' = M) :
     (M.subgroupOf (Subgroup.centralizer ({z} : Set H))).Normal := by
-  have hle : M ≤ Subgroup.centralizer ({z} : Set H) := le_centralizer_of_isUniqueInvolution h.inv
+  have hle : M ≤ Subgroup.centralizer ({z} : Set H) := Frame.le_centralizer_of_unique h.inv
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun c hc => ?_
   rw [mem_normalizer_iff_conjSub_eq]
   have hcz : c * z * c⁻¹ = z := by
@@ -88,7 +89,7 @@ theorem normal_of_twinFree (h : OrbitHyp H M z)
   exact htf _ ⟨⟨c, rfl⟩, z, h.inv, hU⟩
 
 theorem center_eq_bot [Finite H] (h : OrbitHyp H M z) : Subgroup.center H = ⊥ :=
-  h.two _ inferInstance (TL4.Vtx.isPGroup_two_of_le_center h.odd le_rfl)
+  h.two _ inferInstance (Proving.isPGroup_two_of_le_center_of_classicalInvolutionOddCore_eq_bot h.odd le_rfl)
 
 end Group
 
@@ -103,7 +104,7 @@ theorem orbitLie_of_lieSystem (h : OrbitHyp H M z) {Λ : Subgroup H} (hMΛ : M �
   obtain ⟨ι, _, ⟨D₀⟩⟩ := hL
   set L := genFittingFStar H with hLdef
   have : IsSimpleGroup ↥L := h.fstar.1
-  have hLn : L.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal H
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal H
   have hle : ∀ N : Subgroup H, N.Normal → N ≠ ⊥ → L ≤ N := by
     intro N hN hN1
     have := hN
@@ -146,7 +147,7 @@ theorem orbitLie_of_lieSystem (h : OrbitHyp H M z) {Λ : Subgroup H} (hMΛ : M �
   have h24 : Nat.card Λ = 24 := D.card_eq Λ hΛmem
   have hrange : ∀ i, L ≤ (D.hom i).range := by
     intro i
-    refine hle _ (Q3W.range_normal3 D i) fun hb => ?_
+    refine hle _ (LieSystemData3.range_normal D i) fun hb => ?_
     obtain ⟨R, -, hRm⟩ := D.meets i
     have h24' := D.card_eq _ hRm
     have hRb : R.map (D.hom i) = ⊥ := by
@@ -192,7 +193,7 @@ theorem orbitIdent_of_pkg {n : ℕ} (hA : CIT3Below n) (hP : TL4.TightBelowRPlus
         (le_trans (by norm_num) (Sec6Gen.eight_le_of_mem_RSet h.hyp.hyp
           (mem_RSet_of_isSylow2In hMΦ (isSylow2In_map_subtype M S))))
       order := orderOf_eq_prime (by rw [pow_two]; exact h.inv.sq) h.inv.ne_one
-      cent := le_centralizer_of_isUniqueInvolution h.inv
+      cent := Frame.le_centralizer_of_unique h.inv
       twoGroup := h.hyp.twoGroup M hMΦ }
   have hsg : TightSelfGen M := by
     show (⨆ g : H, conjSub g (tightCore M)) = ⊤

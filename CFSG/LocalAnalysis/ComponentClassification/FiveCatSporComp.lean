@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35SporDataB
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35SporX
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3Main
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,9 +18,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 theorem noFive_of_card_quotient_center {Y : Type} [Group Y] {c : ℕ} (hc : c ≠ 60)
     (h : Nat.card (Y ⧸ center Y) = c) : NoFive Y := by
   refine ⟨fun e => hc ?_⟩
-  have hZ : center Y = ⊥ := Even.center_eq_bot_of_equiv_alt_five e
+  have hZ : center Y = ⊥ := center_eq_bot_five e
   rw [← h, hZ, Nat.card_congr (QuotientGroup.quotientBot : Y ⧸ (⊥ : Subgroup Y) ≃* Y).toEquiv]
-  exact Even.card_alt_five e
+  exact Semidihedral.Principal.FiveKernel.card_eq_sixty e
 
 theorem fiveSpor_M11 :
     FiveSporClauseFor .M11 :=

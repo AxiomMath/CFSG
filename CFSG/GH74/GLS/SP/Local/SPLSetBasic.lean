@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLStages
 public import CFSG.GH74.GLS.SP.Local.Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -111,7 +113,7 @@ theorem cen_K₂ [Finite G] (hs : SPLSetup D) {a : G} (ha : a ∈ D.K₂)
 
 theorem cen_K [Finite G] (hs : SPLSetup D) {x : G} (hx : x ∈ D.K)
     (hc : ∀ s ∈ D.S₁, x * s = s * x) : x ∈ zpowers D.z := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hx
   have haz : a ∈ zpowers D.z := by
     refine cen_K₁ hs ha (fun y hy => ?_)
     have h1 : a * b * y = y * (a * b) := hc y ((show (D.S : Subgroup G) ⊓ D.K₁ ≤ D.S₁ from inf_le_inf_left _ le_sup_left) hy)
@@ -142,7 +144,7 @@ theorem F_le_centralizer_S₁ (D : SPLNot0 G) : D.F ≤ centralizer (D.S₁ : Se
 theorem F_odd [Finite G] (D : SPLNot0 G) {f : G} (hf : f ∈ D.F) : Odd (orderOf f) := by
   have h1 : orderOf (⟨f, hf⟩ : ↥D.F) ∣ Nat.card ↥D.F := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk] at h1
-  exact (TwoThin.card_pPrimeCoreOf_odd (centralizer (D.S₁ : Set G))).of_dvd_nat h1
+  exact (Stage2.Signalizer.L52Two.odd_card_O (centralizer (D.S₁ : Set G))).of_dvd_nat h1
 
 theorem F_le_C (hs : SPLSetup D) : D.F ≤ D.C := by
   intro f hf

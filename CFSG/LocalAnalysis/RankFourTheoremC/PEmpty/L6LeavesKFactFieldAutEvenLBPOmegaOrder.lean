@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_mul_lieOrderDivisor_of_orthogonalModel {X : Type} [Group X] {t : St
     · obtain ⟨-, -, hn, hp2⟩ := hadm
       have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 h).2.2.2.1 rfl
       have hodd : Odd (p ^ f) := (hp.eq_two_or_odd'.resolve_left hp2).pow
-      rw [hc, CFSG.Open.ordBC, CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd hodd, ← sq]
+      rw [hc, CFSG.Open.ordBC, gcd_two_sub_one_of_odd hodd, ← sq]
       rfl
     · obtain ⟨-, -, hn⟩ := hadm
       have hc : Nat.card X = CFSG.Open.ordD n (p ^ f) := by

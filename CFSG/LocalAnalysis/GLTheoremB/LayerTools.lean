@@ -14,19 +14,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-theorem isSubnormal_trans' {A B C : Subgroup G} (h1 : IsSubnormal A B) (h2 : IsSubnormal B C) :
-    IsSubnormal A C :=
-  h1.trans h2
-
-theorem isSubnormal_inf {A B : Subgroup G} (h : IsSubnormal A B) (L : Subgroup G) :
-    IsSubnormal (A ⊓ L) (B ⊓ L) :=
-  h.inf L
-
-theorem isSubnormal_of_le_of_le {A B L : Subgroup G} (h : IsSubnormal A B) (hAL : A ≤ L)
-    (hLB : L ≤ B) : IsSubnormal A L := by
-  have := isSubnormal_inf h L
-  rwa [inf_eq_left.2 hAL, inf_eq_right.2 hLB] at this
-
 end Subnormal
 
 section Conj
@@ -76,10 +63,6 @@ section Layer
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem isSubnormal_of_normal {F : Subgroup Q} (hF : F.Normal) : IsSubnormal F ⊤ :=
-  IsSubnormal.step le_top (hF.subgroupOf ⊤) (IsSubnormal.refl ⊤)
-
 theorem mem_pCore_of_centralizes {p : ℕ} (hp : p.Prime) (hcore : GLAPPrimeCore p Q = ⊥) {x : Q}
     (hF : x ∈ Subgroup.centralizer (CFSG.Open.pCore p Q : Set Q))
     (hK : ∀ K : Subgroup Q, IsComponentOf K ⊤ → x ∈ Subgroup.centralizer (K : Set Q)) :
@@ -124,7 +107,7 @@ theorem isSubnormal_iSup_components (𝒜 : Set (Subgroup Q))
   have hEA : IsSubnormal A E :=
     IsSubnormal.step hAE ((Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hEN)
       (IsSubnormal.refl E)
-  exact isSubnormal_trans' hEA (isSubnormal_of_normal (CFSG.ComponentClassification.Layer.normal Q))
+  exact GLTheoremA.I142N.isSubnormal_trans' hEA (isSubnormal_of_normal (CFSG.ComponentClassification.Layer.normal Q))
 
 omit [Finite Q] in
 theorem le_of_perfect_le_sup_centralizer {A B' Y : Subgroup Q}
@@ -133,8 +116,8 @@ theorem le_of_perfect_le_sup_centralizer {A B' Y : Subgroup Q}
   calc Y = ⁅Y, Y⁆ := hY.symm
     _ ≤ A := by
       refine Subgroup.commutator_le.2 fun y₁ hy₁ y₂ hy₂ => ?_
-      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup hAB (h hy₁)
-      obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup hAB (h hy₂)
+      obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB (h hy₁)
+      obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB (h hy₂)
       have hc1 : b₁ * a₂ = a₂ * b₁ := (Subgroup.mem_centralizer_iff.1 (hAB ha₂)) b₁ hb₁
       have hc2 : b₂ * a₁ = a₁ * b₂ := (Subgroup.mem_centralizer_iff.1 (hAB ha₁)) b₂ hb₂
       have hc3 : b₁ * b₂ = b₂ * b₁ := by

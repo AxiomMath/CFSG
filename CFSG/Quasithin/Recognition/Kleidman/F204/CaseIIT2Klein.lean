@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalPath
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIBase
 public import CFSG.Quasithin.Recognition.Kleidman.F204.CaseIIT2Alg
 public import CFSG.Quasithin.Recognition.Kleidman.F204.LocalT2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem fpf_Qv (F : Frame L1 L2 S D X) {w γ x : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     exact ⟨hs, hP2⟩
   have hq2 := Q1_inf_conj_le_Q2 F hpP hpB hqQ1 hconj
   rw [hQw]
-  have := mem_conjSub_of_mem' (h := (h : G)) hq2
+  have := Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub (g := (h : G)) hq2
   have e : (h : G) * ((h : G)⁻¹ * g * h) * (h : G)⁻¹ = g := by group
   rwa [e] at this
 
@@ -147,8 +148,8 @@ theorem edge_trivial_mod (F : Frame L1 L2 S D X)
   have hwx : w ∈ nbrs x := (show (graph _ _ _).Adj w x from hx).symm
   have hW0n : ∀ k ∈ stab w, ∀ y ∈ ⁅Vn w, Qv w⁆, k * y * k⁻¹ ∈ ⁅Vn w, Qv w⁆ := by
     intro k hk y hy
-    refine conj_mem_commutator (fun a ha => ?_) (fun b hb => ?_) hy
-    · exact (Subgroup.mem_normalizer_iff.mp (Amal.stab_le_normalizer_Vn' w hk) a).mp ha
+    refine conj_mem_commutator_VL (fun a ha => ?_) (fun b hb => ?_) hy
+    · exact (Subgroup.mem_normalizer_iff.mp (F53.stab_le_normalizer_Vn w hk) a).mp ha
     · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (stab w) hk) b).mp hb
   have hZn : ∀ k ∈ stab x, ∀ u ∈ Zv x, k * u * k⁻¹ ∈ Zv x := fun k hk u hu =>
     (Subgroup.mem_normalizer_iff.mp (hA.stab_le_normalizer_Zv x hk) u).mp hu
@@ -290,16 +291,16 @@ theorem klein_key {w γ x : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
   have hbb : b * b ∈ Qv w := sq_mem_Qv_of_mem_nbrs F hw hγ hb
   have hMab := hA.isElemAbelian_Vn hb3 w
   have hcomm : ∀ u ∈ Vn w, ∀ v ∈ Vn w, u * v = v * u := fun u hu v hv =>
-    isElemAbelian_comm hMab hu hv
+    StandardType.a8nr_comm_of_mem hMab hu hv
   have hsq : ∀ u ∈ Vn w, u * u = 1 := fun u hu => by
     have := isElemAbelian_pow_eq_one hMab hu; simpa [sq] using this
   have hMn : ∀ g ∈ stab w, ∀ u ∈ Vn w, g * u * g⁻¹ ∈ Vn w := fun g hg u hu =>
-    (Subgroup.mem_normalizer_iff.mp (Amal.stab_le_normalizer_Vn' w hg) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (F53.stab_le_normalizer_Vn w hg) u).mp hu
   have hQn : ∀ g ∈ stab w, ∀ u ∈ Qv w, g * u * g⁻¹ ∈ Qv w := fun g hg u hu =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (stab w) hg) u).mp hu
   have hQs : Qv w ≤ stab w := pCoreOf_le 2 _
   have hW0n : ∀ k ∈ stab w, ∀ y ∈ ⁅Vn w, Qv w⁆, k * y * k⁻¹ ∈ ⁅Vn w, Qv w⁆ := fun k hk y hy =>
-    conj_mem_commutator (fun u hu => hMn k hk u hu) (fun u hu => hQn k hk u hu) hy
+    conj_mem_commutator_VL (fun u hu => hMn k hk u hu) (fun u hu => hQn k hk u hu) hy
   have hW0M : ⁅Vn w, Qv w⁆ ≤ Vn w := by
     rw [Subgroup.commutator_le]
     intro u hu q hq
@@ -380,8 +381,8 @@ theorem klein_key {w γ x : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
       obtain ⟨a', ha'⟩ : ∃ a' : G, a' = (k : G) * a * (k : G)⁻¹ := ⟨_, rfl⟩
       obtain ⟨b', hb'⟩ : ∃ b' : G, b' = (k : G) * b * (k : G)⁻¹ := ⟨_, rfl⟩
       have hQγ' : Qv γ'.1 = conjSub (k : G) (Qv γ) := by rw [← hkγ, Qv_smul]
-      have ha'Q : a' ∈ Qv γ'.1 := by rw [hQγ', ha']; exact mem_conjSub_of_mem' ha
-      have hb'Q : b' ∈ Qv γ'.1 := by rw [hQγ', hb']; exact mem_conjSub_of_mem' hb
+      have ha'Q : a' ∈ Qv γ'.1 := by rw [hQγ', ha']; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub ha
+      have hb'Q : b' ∈ Qv γ'.1 := by rw [hQγ', hb']; exact Stellmacher.S29.S29Step7.mul_mul_inv_mem_conjSub hb
       have hnot : ∀ y : G, (k : G) * y * (k : G)⁻¹ ∈ Qv w → y ∈ Qv w := by
         intro y hy
         have := hQn ((k : G)⁻¹) ((stab w).inv_mem hk) _ hy
@@ -517,7 +518,7 @@ theorem klein_false {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     have h2 : Zv p = conjSub (g : G) (Zv x) := by
       calc Zv p = Zv (g • x) := by rw [hgx]
         _ = conjSub (g : G) (Zv x) := Zv_smul _ _
-    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [h2]; exact (card_conjSub (g : G) (Zv x)).ge)
+    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [h2]; exact (Loc442Q.card_conjSub_eq (g : G) (Zv x)).ge)
   have hnp : stab w ≤ Subgroup.normalizer (Zv x : Set G) := by
     intro k hk
     obtain ⟨hG0, hfix⟩ := mem_stab.mp hk
@@ -526,7 +527,7 @@ theorem klein_false {w γ : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
       rwa [hfix] at this
     have e := Zv_smul (⟨k, hG0⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) x
     rw [hall _ hku] at e
-    exact mem_normalizer_of_conjSub_eq e.symm
+    exact mem_normalizer_of_conjSub_eq152 e.symm
   have hwx : w ∈ nbrs x := hxw.symm
   have hU : Zv x ≤ stab w ⊓ stab x :=
     le_inf ((Zv_le_Qv_of_mem_nbrs F hwx).trans (pCoreOf_le 2 _))

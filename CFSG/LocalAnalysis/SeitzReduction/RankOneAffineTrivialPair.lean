@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergBXGMSEvenPairAffinePlane
 public import CFSG.Adapters.FrobeniusKernel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,9 +39,9 @@ theorem exists_regular_normal_frobeniusKernel {Ω : Type} [Finite Ω]
     constructor
     · intro h1
       have h2 := congrArg (g : Equiv.Perm Ω) h1
-      rwa [GMSAffine.perm_apply_inv] at h2
+      rwa [perm_apply_inv_self] at h2
     · intro h1
-      rw [h1, GMSAffine.perm_inv_apply]
+      rw [h1, pinv_apply_self]
   obtain ⟨x₀, hx₀, hx₀1, hx₀α⟩ := hα
   have hH1 : H ≠ ⊥ := by
     intro hb
@@ -98,13 +101,13 @@ theorem exists_regular_normal_frobeniusKernel {Ω : Type} [Finite Ω]
     obtain ⟨k₂, hk₂, hk₂α⟩ := hKα γ
     refine ⟨⟨((k₂ * k₁⁻¹ : N) : Equiv.Perm Ω), ⟨_, mul_mem hk₂ (inv_mem hk₁), rfl⟩⟩, ?_, ?_⟩
     · change ((k₂ : Equiv.Perm Ω) * (k₁ : Equiv.Perm Ω)⁻¹) β = γ
-      rw [← hk₁α, ← hk₂α, Equiv.Perm.mul_apply, GMSAffine.perm_inv_apply]
+      rw [← hk₁α, ← hk₂α, Equiv.Perm.mul_apply, pinv_apply_self]
     · rintro ⟨_, ⟨k, hk, rfl⟩⟩ hkβ
       have hkβ' : (k : Equiv.Perm Ω) β = γ := hkβ
       have h1 : k₂⁻¹ * k * k₁ = 1 := by
         refine hKfree _ (mul_mem (mul_mem (inv_mem hk₂) hk) hk₁) α ?_
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, Equiv.Perm.mul_apply, hk₁α, hkβ', ← hk₂α,
-          GMSAffine.perm_inv_apply]
+          pinv_apply_self]
       have h2 : k = k₂ * k₁⁻¹ := by
         calc k = k₂ * (k₂⁻¹ * k * k₁) * k₁⁻¹ := by group
           _ = k₂ * k₁⁻¹ := by rw [h1, mul_one]
@@ -158,7 +161,7 @@ theorem gms_pairStabilizer_structure [Finite D] (h : GMSNormalRootData J R X U P
     obtain ⟨t, ht, htβ⟩ := GMSDichotomy.exists_mem_gmsSingerPermImage_apply_eq h h3 hβ hxβ
     refine ⟨t, ht, t⁻¹ * x, mem_inf.2 ⟨mul_mem (inv_mem (hTle ht)) hx, ?_⟩, by group⟩
     rw [MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def, Equiv.Perm.mul_apply, ← htβ,
-      GMSAffine.perm_inv_apply]
+      pinv_apply_self]
   have hTB : gmsSingerPermImage X U R ⊓ gmsPairStabilizer U R β = ⊥ := by
     rw [eq_bot_iff]
     intro b hb
@@ -246,9 +249,9 @@ theorem gms_frobenius_of_pairStabilizer_eq_bot [Finite D] (h : GMSNormalRootData
     have hb : τ * σ * τ⁻¹ ∈ gmsPairStabilizer U R β := by
       refine mem_inf.2 ⟨GMSDichotomy.mem_gmsPermStabilizer.2
         ⟨mul_mem (mul_mem hτ hσ) (inv_mem hτ), ?_⟩, ?_⟩
-      · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hτQ, GMSAffine.perm_inv_apply, hQ]
+      · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ← hτQ, pinv_apply_self, hQ]
       · rw [MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def, Equiv.Perm.mul_apply,
-          Equiv.Perm.mul_apply, ← hτZ, GMSAffine.perm_inv_apply, hZ]
+          Equiv.Perm.mul_apply, ← hτZ, pinv_apply_self, hZ]
     rw [hd, mem_bot] at hb
     apply hσ1
     calc σ = τ⁻¹ * (τ * σ * τ⁻¹) * τ := by group
@@ -331,7 +334,7 @@ theorem gms_normal_root_trivial_pair_completion [Finite D]
     obtain ⟨k, hk, y, hy, hyR, rfl⟩ := hEdec x hx
     have hyH : y ∈ gmsPermStabilizer U R := GMSDichotomy.mem_gmsPermStabilizer.2 ⟨hy, hyR⟩
     rw [hHT] at hyH
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hyH)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hyH)
   have hET : E ⊓ gmsSingerPermImage X U R = ⊥ := by
     rw [eq_bot_iff]
     intro a ha
@@ -359,9 +362,9 @@ theorem gms_normal_root_trivial_pair_completion [Finite D]
           refine GMSDichotomy.mem_gmsPermStabilizer.2
             ⟨mul_mem (mul_mem (inv_mem hτ) hσ) (inv_mem (inv_mem hτ)), ?_⟩
           rw [inv_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hτQ, hQ, ← hτQ,
-            GMSAffine.perm_inv_apply]
+            pinv_apply_self]
         have hdvd := (gmsSingerPermImage X U R).orderOf_dvd_natCard hc
-        rw [GMSAffine.orderOf_conj_eq, h2, hTcard] at hdvd
+        rw [Monster.GMS.orderOf_conj_aux, h2, hTcard] at hdvd
         omega
   have hcomapN : (E.comap (gmsRootConjugateAction (U ⊔ R) R)).Normal := by
     constructor

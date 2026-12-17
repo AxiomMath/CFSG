@@ -78,7 +78,7 @@ theorem statedClassicalModel_quotient_of_statedSU {X : Type} [Group X] {e : ℕ}
     exact ⟨Nat.prime_two, by omega, le_refl 3, hnq⟩
   refine ⟨hadm, K, inferInstance, inferInstance, hK, ⟨?_⟩⟩
   exact (QuotientGroup.congr _ _ e0
-    (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e0)).trans
+    (ComponentClassification.OuterAutomorphisms.center_map_equiv e0)).trans
     (QuotientGroup.quotientMulEquivOfEq hiso.2)
 
 theorem card_statedSU_three_two_of_card_four {K : Type} [Field K] [Finite K]

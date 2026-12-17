@@ -394,3 +394,67 @@ theorem F918_5_inv'
 end Final
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SmithD321
+
+public theorem iso_of_iso_map_injOn {A : Type*} [Group A] {Q₁ Q₂ : Type*} [CommGroup Q₁]
+    [CommGroup Q₂] [MulDistribMulAction A Q₁] [MulDistribMulAction A Q₂] (θ : Q₁ →* Q₂)
+    (hθ : ∀ (a : A) (x : Q₁), θ (a • x) = a • θ x) {S : Subgroup Q₁} (hS : XMod.IsInv A S)
+    (hinj : ∀ x ∈ S, ∀ y ∈ S, θ x = θ y → x = y) {L₁ L₂ : Subgroup Q₁} (h₁ : L₁ ≤ S)
+    (h₂ : L₂ ≤ S) (h : XMod.Iso A (L₁.map θ) (L₂.map θ)) : XMod.Iso A L₁ L₂ := by
+  obtain ⟨φ, hφ⟩ := h
+  obtain ⟨e₁, he₁⟩ := exists_equivMap_of_injOn θ hinj h₁
+  obtain ⟨e₂, he₂⟩ := exists_equivMap_of_injOn θ hinj h₂
+  refine ⟨e₁.trans (φ.trans e₂.symm), fun a l l' hll' => ?_⟩
+  have hx : ∀ y : ↥(L₂.map θ), θ ((e₂.symm y : ↥L₂) : Q₁) = (y : Q₂) := fun y => by
+    rw [← he₂, MulEquiv.apply_symm_apply]
+  have h1 : a • ((e₁ l : ↥(L₁.map θ)) : Q₂) = ((e₁ l' : ↥(L₁.map θ)) : Q₂) := by
+    rw [he₁, he₁, ← hθ, hll']
+  have h2 := hφ a _ _ h1
+  apply hinj _ (hS a _ (h₂ (e₂.symm (φ (e₁ l))).2)) _ (h₂ (e₂.symm (φ (e₁ l'))).2)
+  show θ (a • ((e₂.symm (φ (e₁ l)) : ↥L₂) : Q₁)) = θ ((e₂.symm (φ (e₁ l')) : ↥L₂) : Q₁)
+  rw [hθ, hx, hx, h2]
+
+end CFSG.Quasithin.SmithD321
+
+namespace CFSG.Quasithin.SmithD321
+open scoped Pointwise
+variable {G : Type*} [Group G] {V : Type*} [CommGroup V] [MulDistribMulAction G V]
+
+public theorem mem_irrPlusOn_of_le {X T : Subgroup G} {W W' : Subgroup V}
+    (hTX : T ≤ Subgroup.normalizer (X : Set G)) (hWT : ∀ t ∈ T, ∀ w ∈ W, t • w ∈ W)
+    (hWX : IsModInv X W) (hW'T : ∀ t ∈ T, ∀ w ∈ W', t • w ∈ W') (hWW' : W ≤ W')
+    {I : Subgroup V} (hI : I ∈ IrrPlusOn X W T) : I ∈ IrrPlusOn X W' T := by
+  have hI' : I ∈ IrrPlus X W' := ⟨hI.1.1.trans hWW', hI.1.2⟩
+  refine (forall_smul_eq_iff_mem_irrPlusOn hTX hW'T hI').1 ?_
+  rintro t ⟨ht, hiso⟩
+  refine (forall_smul_eq_iff_mem_irrPlusOn hTX hWT hI.1).2 hI t ⟨ht, ?_⟩
+  have hle : modFix X W ≤ modFix X W' := XMod.fixed_mono hWW'
+  let θ : V ⧸ modFix X W →* V ⧸ modFix X W' := QuotientGroup.map _ _ (MonoidHom.id V) hle
+  have hθ : ∀ (a : ↥X) (x : V ⧸ modFix X W), θ (a • x) = a • θ x := by
+    intro a x
+    induction x using QuotientGroup.induction_on with
+    | H v => rfl
+  have hmap : ∀ J : Subgroup V, tilde X W' J = (tilde X W J).map θ := by
+    intro J
+    unfold tilde
+    rw [Subgroup.map_map]
+    rfl
+  have hinj : ∀ x ∈ tilde X W W, ∀ y ∈ tilde X W W, θ x = θ y → x = y := by
+    intro x hx y hy hxy
+    obtain ⟨v, hv, rfl⟩ := mem_tilde_iff.1 hx
+    obtain ⟨u, hu, rfl⟩ := mem_tilde_iff.1 hy
+    have h1 : (QuotientGroup.mk v : V ⧸ modFix X W') = QuotientGroup.mk u := hxy
+    rw [QuotientGroup.eq] at h1 ⊢
+    exact ⟨W.mul_mem (W.inv_mem hv) hu, h1.2⟩
+  have hItW : t • I ≤ W := by
+    intro x hx
+    obtain ⟨i, hi, rfl⟩ := (Subgroup.mem_smul_pointwise_iff_exists x t I).1 hx
+    exact hWT t ht i (hI.1.1 hi)
+  rw [hmap, hmap] at hiso
+  exact iso_of_iso_map_injOn θ hθ (isInv_tilde hWX) hinj (tilde_mono hItW)
+    (tilde_mono hI.1.1) hiso
+
+end CFSG.Quasithin.SmithD321

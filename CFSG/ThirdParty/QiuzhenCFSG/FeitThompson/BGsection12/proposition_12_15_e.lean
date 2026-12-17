@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.proposition_12_15_d
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG
 end CFSG
@@ -91,7 +93,7 @@ private theorem CFSG.section12_prop1215e_complement
     rcases section12_rankTwo_elementary hA_Pamb with ⟨hAcard, hAelem⟩
     have : IsElementaryAbelian q.val A := hAelem
     have hgen : 2 ≤ generatorRank A :=
-      section12_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
+      CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
         (p := q.val) hAcard
     have hle : generatorRank A ≤ 1 :=
       generatorRank_le_one_of_isCyclic (G := A) hcyc
@@ -100,7 +102,7 @@ private theorem CFSG.section12_prop1215e_complement
     intro r hrA
     have hr_eq_q : r = q := by
       simpa using
-        (section8_isPiSubgroup_singleton_of_isPGroup (G := G) hAq r hrA)
+        (CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hAq r hrA)
     subst r
     simpa using hqτstar.1
   rcases section12_exists_EData_containing_sigma_compl_piSubgroup
@@ -150,7 +152,7 @@ private theorem CFSG.section12_notConjugate_symm
           · simp [mul_assoc]
   exact hnot g⁻¹ hH
 
-private theorem CFSG.section12_not_betaG_of_tau2
+public theorem CFSG.section12_not_betaG_of_tau2
     {M : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G)
     (hpτ2 : p ∈ section12Tau2Primes M) :
@@ -160,7 +162,7 @@ private theorem CFSG.section12_not_betaG_of_tau2
     simpa [section12BetaPrimesOfGroup] using
       (lemma_10_4_c (G := G) hM hpσ hrank).1
 
-private theorem CFSG.section12_not_beta_of_tau2
+public theorem CFSG.section12_not_beta_of_tau2
     {M : Subgroup G} {p : Nat.Primes}
     (hM : M ∈ section9MaximalSubgroups G)
     (hpτ2 : p ∈ section12Tau2Primes M) :
@@ -248,15 +250,6 @@ private theorem CFSG.section12_conjBy_le_centralizer_conjBy
   simpa [MulAut.conj_apply, mul_assoc] using congrArg (fun t : G => g * t * g⁻¹) hcomm
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section12_le_centralizer_symm
-    {A B : Subgroup G} (hA : A ≤ Subgroup.centralizer (B : Set G)) :
-    B ≤ Subgroup.centralizer (A : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact (Subgroup.mem_centralizer_iff.mp (hA ha) b hb).symm
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section12_conjBy_ne_bot
     {H : Subgroup G} (hH : H ≠ ⊥) (g : G) :
     H.conjBy g ≠ ⊥ := by
@@ -335,7 +328,7 @@ private theorem CFSG.section12_prop1215e_beta_subset
     intro r hrA
     have hr_eq_q : r = q := by
       simpa using
-        (section8_isPiSubgroup_singleton_of_isPGroup (G := G) hAq r hrA)
+        (CFSG.isPiSubgroup_singleton_of_isPGroup (G := G) hAq r hrA)
     subst r
     simpa using hqτstar.1
   rcases section12_exists_EData_containing_sigma_compl_piSubgroup
@@ -433,7 +426,7 @@ private theorem CFSG.section12_prop1215e_beta_subset
           Qamb.conjBy (m : G) := by
       rw [← hm]
       simpa [Qamb] using
-        section12_ambientSylowSubgroup_smul_local
+        CFSG.section10AmbientSylowSubgroup_smul
           (G := G) (M := section10Msigma M) (p := q) Qσ m
     have hA_le_Qconj : A ≤ Qamb.conjBy (m : G) := by
       intro a ha
@@ -450,7 +443,7 @@ private theorem CFSG.section12_prop1215e_beta_subset
         (G := G) (B := PG) (C := Qamb) hQσ_cent_PG (m : G)
     have hPGconj_le_cent_Qconj :
         PG.conjBy (m : G) ≤ Subgroup.centralizer (Qamb.conjBy (m : G) : Set G) :=
-      section12_le_centralizer_symm hQconj_le_cent_PGconj
+      FeitThompson.Proofs.le_centralizer_comm hQconj_le_cent_PGconj
     have hPGconj_le_cent_A :
         PG.conjBy (m : G) ≤ Subgroup.centralizer (A : Set G) :=
       hPGconj_le_cent_Qconj.trans

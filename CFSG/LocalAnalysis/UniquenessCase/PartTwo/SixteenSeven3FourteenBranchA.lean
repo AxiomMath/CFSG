@@ -16,10 +16,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c1614_one_le_k (D : Data G) : 1 ≤ D.k := by
-  unfold Data.k CFSG.LocalAnalysis.RankThreeUC.kParam
-  split_ifs <;> omega
-
 theorem s16c1614_lt_rMV_of_counterex (D : Data G) (hSg : UC6S846.SigmaStd D)
     (h1219 : D.sig = D.sig1) (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
     {V L : Subgroup G} {hV : IsElemAbelian 2 V} (hc : Counterex16 D ⊥ V L hV) :
@@ -28,20 +24,6 @@ theorem s16c1614_lt_rMV_of_counterex (D : Data G) (hSg : UC6S846.SigmaStd D)
   have h0 : mSub (⊥ : Subgroup G) = 0 := rk_bot
   rw [h0, Nat.add_zero] at h
   exact h
-
-theorem s16c1614_exists_mQuot_eq_rMV (D : Data G) {V : Subgroup G}
-    (hne : ∃ U : Subgroup G, U ≤ V ∧ ¬ centralizer (U : Set G) ≤ D.M) :
-    ∃ U : Subgroup G, U ≤ V ∧ ¬ centralizer (U : Set G) ≤ D.M ∧
-      (E3.mQuot V U : ℕ∞) = rMV D.M V := by
-  classical
-  set S : Set (Subgroup G) := {U | U ≤ V ∧ ¬ centralizer (U : Set G) ≤ D.M} with hSdef
-  obtain ⟨U, hUS, hmin⟩ :=
-    Set.exists_min_image S (fun U => (E3.mQuot V U : ℕ∞)) (Set.toFinite S) hne
-  refine ⟨U, hUS.1, hUS.2, ?_⟩
-  unfold rMV
-  refine le_antisymm ?_ ?_
-  · exact le_iInf₂ fun U' hU' => hmin U' hU'
-  · exact iInf₂_le U hUS
 
 theorem s16c1614_rMV_eq_top (D : Data G) {V : Subgroup G}
     (hempty : ∀ U : Subgroup G, U ≤ V → centralizer (U : Set G) ≤ D.M) : rMV D.M V = ⊤ := by
@@ -79,7 +61,7 @@ theorem s16c1614_cartan_of_mem_gamma (D : Data G)
   have hr : 1 < rMV D.M V := by
     have hk := s16c1614_lt_rMV_of_counterex D hSg h1219 hx h61 h127 hc
     have h1 : ((1 : ℕ) : ℕ∞) < rMV D.M V :=
-      lt_of_le_of_lt (by exact_mod_cast s16c1614_one_le_k D) hk
+      lt_of_le_of_lt (by exact_mod_cast TwelveShort.one_le_k D) hk
     simpa using h1
   have hKproper : CFSG.Assembly.KProper CFSG.Assembly.InCatalog G := D.standing.kProper
   obtain ⟨K, hK⟩ := exists_mem_elevenBlocks (Q := D.T ⊓ centralizer (V : Set G)) hset

@@ -10,39 +10,11 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma t_mem_S_of_center (h : Ctx t L S x₁ x₂ lam rho tau) : t ∈ S :=
-  (h.center_ge (Subgroup.subset_closure
-    (show t ∈ ({t, (x₁ * x₂) ^ 2} : Set G) from by simp))).1
-
-private lemma t_commute_S_of_center (h : Ctx t L S x₁ x₂ lam rho tau) {g : G} (hg : g ∈ S) :
-    t * g = g * t :=
-  ((Subgroup.mem_centralizer_iff.mp
-    (h.center_ge (Subgroup.subset_closure
-      (show t ∈ ({t, (x₁ * x₂) ^ 2} : Set G) from by simp))).2) g hg).symm
-
-private lemma zpowers_t_eq_one_or_t_of_center (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht : t * t = 1 := t_mul_self h.hyp
-  have ht2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private lemma zpowers_t_commute_S_of_center (h : Ctx t L S x₁ x₂ lam rho tau) {p : G}
-    (hp : p ∈ zpowers t) {g : G} (hg : g ∈ S) : p * g = g * p := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have hc : Commute t g := t_commute_S_of_center h hg
-  rw [← hk]
-  exact (hc.zpow_left k).eq
-
 private lemma commute_E_zpowers_t_of_center (h : Ctx t L S x₁ x₂ lam rho tau)
     {E : Subgroup G} (hES : E ≤ S) : ∀ a ∈ E, ∀ b ∈ zpowers t, a * b = b * a := by
   intro a ha b hb
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have hta : Commute t a := t_commute_S_of_center h (hES ha)
+  have hta : Commute t a := t_commute_S h (hES ha)
   rw [← hk]
   exact (hta.symm.zpow_right k).eq
 
@@ -65,10 +37,10 @@ private lemma conj_mem_sup_zpowers_of_center (h : Ctx t L S x₁ x₂ lam rho ta
     exact Subgroup.mem_subgroupOf.mp
       (hEn.conj_mem ⟨e, he𝒮⟩ (by rwa [Subgroup.mem_subgroupOf]) ⟨β, hβ𝒮⟩)
   have hconjt : β * p * β⁻¹ ∈ closure {t, (x₁ * x₂) ^ 2} := by
-    rcases zpowers_t_eq_one_or_t_of_center h hp with h1 | h1
+    rcases zpowers_t_eq_one_or_t h hp with h1 | h1
     · rw [h1]; simp
     · rw [h1]
-      have htS : t ∈ S := t_mem_S_of_center h
+      have htS : t ∈ S := t_mem_S h
       have hmemS : β * t * β⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hβN t).mp htS
       have hmemC : β * t * β⁻¹ ∈ centralizer (S : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
@@ -78,7 +50,7 @@ private lemma conj_mem_sup_zpowers_of_center (h : Ctx t L S x₁ x₂ lam rho ta
           have := (Subgroup.mem_normalizer_iff.mp hβinvN s).mp hs
           simpa using this
         have hts : t * (β⁻¹ * s * β) = (β⁻¹ * s * β) * t :=
-          t_commute_S_of_center h hs'
+          t_commute_S h hs'
         calc s * (β * t * β⁻¹)
             = β * ((β⁻¹ * s * β) * t) * β⁻¹ := by group
           _ = β * (t * (β⁻¹ * s * β)) * β⁻¹ := by rw [← hts]
@@ -104,21 +76,21 @@ theorem false_of_E_le_S (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
     rw [Subgroup.mem_inf] at hx
-    rcases zpowers_t_eq_one_or_t_of_center h hx.2 with h1 | h1
+    rcases zpowers_t_eq_one_or_t h hx.2 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.1) htE
   have hcardEs : Nat.card Es = 16 := by
     rw [hEs_def, card_sup_of_commute hcomm hinf, hEc, Nat.card_zpowers, h.hyp.ord_t]
   have hEs_le_S : Es ≤ S := by
     rw [hEs_def]
-    exact sup_le hES (Subgroup.zpowers_le.mpr (t_mem_S_of_center h))
+    exact sup_le hES (Subgroup.zpowers_le.mpr (t_mem_S h))
   have hEs_ea : CFSG.Open.IsElemAbelian 2 Es := by
     rw [hEs_def]
     exact isElemAbelian_sup_zpowers h hES hEe
   have hEs16 : IsE16In S Es := ⟨hEs_le_S, hEs_ea, hcardEs⟩
   have hEsN : NormalIn Es S := by
     rw [hEs_def]
-    refine ⟨sup_le hES (Subgroup.zpowers_le.mpr (t_mem_S_of_center h)), ?_⟩
+    refine ⟨sup_le hES (Subgroup.zpowers_le.mpr (t_mem_S h)), ?_⟩
     intro g hg x hx
     obtain ⟨e, he, p, hp, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hx
     have hconjE : g * e * g⁻¹ ∈ E := by
@@ -127,7 +99,7 @@ theorem false_of_E_le_S (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
       exact Subgroup.mem_subgroupOf.mp
         (hEn.conj_mem ⟨e, he𝒮⟩ (by rwa [Subgroup.mem_subgroupOf]) ⟨g, hg𝒮⟩)
     have hconjp : g * p * g⁻¹ = p := by
-      rw [← zpowers_t_commute_S_of_center h hp hg, mul_assoc, mul_inv_cancel, mul_one]
+      rw [← zpowers_t_commute_S h hp hg, mul_assoc, mul_inv_cancel, mul_one]
     rw [show (g) * (e * p) * g⁻¹ = (g * e * g⁻¹) * (g * p * g⁻¹) by group, hconjp]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hconjE) (Subgroup.mem_sup_right hp)
   have hcl : closure {t, (x₁ * x₂) ^ 2} ≤ Es :=

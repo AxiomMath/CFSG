@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622r
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622t
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1623b
 public import CFSG.Quasithin.H13.A5W1623b
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,7 +48,7 @@ theorem kbar_isQuasisimple_of_sl_F4 (h1222 : Stmt12_2_2_F4)
   have hπX : Function.Surjective πX := hπ.comp eX.symm.surjective
 
   have : IsSimpleGroup (SpecialLinearGroup (Fin m) (ZMod 2)) :=
-    sl_isSimple_of_card_two Ln2P.card_zmod_two (by omega)
+    sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (by omega)
   have hsP : IsSimpleGroup ↥(S.plus K) := e.isSimpleGroup
   have hZP := center_eq_bot_of_isSimple_of_isQuasisimple hsP hq
   have hN : Nat.card (↥(S.plus K) ⧸ Subgroup.center ↥(S.plus K)) = 20160 ∨

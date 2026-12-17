@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153LNdTrans
 public import CFSG.Quasithin.Background.FLc2Sum
 public import CFSG.Quasithin.Background.FLc3Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -52,7 +54,7 @@ theorem lambda2_of_extSq (h1222 : Stmt12_2_2)
   set φ' : ↥K →* MulAut ↥W := (autOn K W).subtype.comp (InternalSec.autOnHom hKW) with hφ'
   obtain ⟨D⟩ := FLc.vmodelExtSq hπ (fun g hg z hz => hz.1 g hg)
   have hρi : Function.Injective (FLc.rhoOf π) :=
-    rhoOf_injective_of (FFC.injective_of_faithful_sec (FFC.extSq_faithful (by norm_num)) hπ)
+    rhoOf_injective_of (FFModel.RealizesVia.injective_of_faithful_on (FFC.extSq_faithful (by norm_num)) hπ)
   set ρ := FLc.rhoOf π with hρ
   obtain ⟨g, u', hu', hcase⟩ := exists_conj_form hKW hαs hαC (FLc.rhoOf_mem π)
     (FLc.rhoOf_surj hπ.1) hρi
@@ -103,7 +105,7 @@ theorem lambda2_of_extSq (h1222 : Stmt12_2_2)
         Subgroup.normalizer (P' : Set (SpecialLinearGroup (Fin 4) (ZMod 2))) := by
       rw [← hEq]
       rintro _ ⟨c, hc, rfl⟩
-      apply L3316.mem_normalizer_of_map_le
+      apply mem_normalizer_of_map_le
       rintro _ ⟨_, ⟨m, hm, rfl⟩, rfl⟩
       refine ⟨c * m * c⁻¹, ?_, by simp [map_mul, map_inv]⟩
       have hm' : ((m : ↥K) : G) ∈ pCoreOf 2 (K ⊓ Subgroup.centralizer ({S.z} : Set G)) := hm
@@ -175,7 +177,7 @@ theorem lambda2_of_extSq (h1222 : Stmt12_2_2)
           | exact absurd (hd2 (by decide)) (by decide))
     hA
   rw [hAmap, Subgroup.card_map_of_injective (MulAut.conj (ρ g)⁻¹).injective,
-    card_fixV_map_conj, hAB, card_autOn_eq_relIndex hBN, card_fixV_autOn hBN] at hmain
+    B42A57.card_fixV_map_conj, hAB, AutOn.card_autOn_eq_relIndex hBN, card_fixV_autOn hBN] at hmain
   have h1 := Subgroup.relIndex_mul_card (W ⊓ Subgroup.centralizer (B : Set G)) W
   rw [show W ⊓ Subgroup.centralizer (B : Set G) ⊓ W = W ⊓ Subgroup.centralizer (B : Set G) from
     inf_eq_left.mpr inf_le_left] at h1
@@ -214,7 +216,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
           Nat.card_congr e.toEquiv
       _ = Nat.card ↥(StatedSL 4 (ZMod 2)) :=
           Nat.card_congr (specialLinearGroupEquivStatedSL 4 (ZMod 2)).toEquiv
-      _ = 20160 := card_statedSL_four_zmod1527d
+      _ = 20160 := Open.StatedAPI.card_statedSL_four_zmod_two
   have hN : Nat.card ↥(S.plus K) = 20160 ∨ Nat.card ↥(S.plus K) = 9999360 := Or.inl hcardN
   have hzW : S.z ∈ S.WK K := le_conjClosure _ _ (Subgroup.mem_zpowers _)
   have hsylH : IsSylowTwoOf S.Tv (K ⊔ S.Tv) :=
@@ -222,7 +224,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       (sup_le hKG S.Tv_le_Gv)
   have hSK : IsSylowTwoOf (S.Tv ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hsylH le_sup_left (sup_le Subgroup.le_normalizer hT)
-  have hSN := Setup.Wreath.isSylowTwoOf_map_hom hSK φ'
+  have hSN := A38c7.isSylowTwoOf_map_hom_range hSK φ'
   have hrange : φ'.range = autOn K (S.WK K) := by
     rw [hφ', MonoidHom.range_comp, MonoidHom.range_eq_top.mpr
       (InternalSec.autOnHom_surjective hKW), ← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -288,7 +290,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       exfalso
       obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
       obtain ⟨D⟩ := FLc.vmodelNat hπ (fun g hg z hz => hz.1 g hg)
-      have hπi := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+      have hπi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       refine hnat (FLc.rhoOf_mem π) (FLc.rhoOf_surj hπ.1) (rhoOf_injective_of hπi)
         fun g hvf => ?_
       exact D.fix_reflection_conj hV2 (by norm_num) FLc.fix_nat g hu hvf
@@ -297,7 +299,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       exfalso
       obtain ⟨π, hπ⟩ := FFC.BinaryNaturalSL.exists_zmod h
       have := card_eq_of_nat_realizes1527d hπ
-      rw [hcardN, card_statedSL_five_zmod1527d] at this
+      rw [hcardN, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
     ·
       obtain ⟨π, hπ⟩ := h
@@ -305,10 +307,10 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     ·
       exfalso
       obtain ⟨π, hπ⟩ := h
-      have hπi := FFC.injective_of_faithful_sec (FFC.extSq_faithful (by norm_num)) hπ
+      have hπi := FFModel.RealizesVia.injective_of_faithful_on (FFC.extSq_faithful (by norm_num)) hπ
       have : Nat.card ↥(StatedSL 5 (ZMod 2)) = Nat.card ↥(S.plus K) :=
         Nat.card_congr (Equiv.ofBijective π ⟨hπi, hπ.1⟩)
-      rw [card_statedSL_five_zmod1527d, hcardN] at this
+      rw [Open.StatedAPI.card_statedSL_five_zmod_two, hcardN] at this
       omega
   ·
     exfalso
@@ -321,7 +323,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
     rcases hn45 with rfl | rfl
     · obtain ⟨D₁⟩ := FLc.vmodelNat h₁ hbot
       obtain ⟨D₂⟩ := FLc.vmodelDual h₂ hbot
-      have hπi := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) h₁
+      have hπi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h₁
       refine hnat (FLc.rhoOf_mem π) (FLc.rhoOf_surj h₁.1) (rhoOf_injective_of hπi)
         fun g hvf => ?_
       rw [← hsup] at hu
@@ -351,7 +353,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
       rw [map_mul (FLc.rhoOf π (g * reflection 4 (ZMod 2) 2 (by norm_num) (by norm_num) * g⁻¹))
         u₁ u₂, hf₁, hf₂]
     · have := card_eq_of_nat_realizes1527d h₁
-      rw [hcardN, card_statedSL_five_zmod1527d] at this
+      rw [hcardN, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
   ·
     exfalso
@@ -366,7 +368,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
         rw [bot_sup_eq] at this
         exact disjoint_iff.2 this
       have hsup' : commV (S.plus K) = ⨆ j, I j := by rw [← hsup, bot_sup_eq]
-      have hπi := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal ⟨0, hk1⟩)
+      have hπi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal ⟨0, hk1⟩)
       refine hnat (FLc.rhoOf_mem π) (FLc.rhoOf_surj (hreal ⟨0, hk1⟩).1)
         (rhoOf_injective_of hπi) fun g hvf => ?_
       rw [hsup'] at hu
@@ -374,7 +376,7 @@ theorem graph_lambda2 (h1222 : Stmt12_2_2) (h517 : Stmt5_1_7_one)
         (fun a ha i hi hic => FLc.fix_nat a ha i hi hic) g hu hvf ⟨by norm_num, by norm_num⟩
         (by norm_num)
     · have := card_eq_of_nat_realizes1527d (hreal ⟨0, hk1⟩)
-      rw [hcardN, card_statedSL_five_zmod1527d] at this
+      rw [hcardN, Open.StatedAPI.card_statedSL_five_zmod_two] at this
       omega
 
 end Setting

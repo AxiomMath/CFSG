@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KE.A1Quasi
 public import CFSG.RankThree.PartOne.KE.NativeCyclicAbstract
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,17 +14,12 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.Chevalley CFSG.RankThree.GroupTh
 open CFSG.RankThree.LocalRank CFSG.ComponentClassification.OuterAutomorphisms
 open scoped Pointwise commutatorElement
 
-theorem aut_mul_conj_mul_inv {C : Type*} [Group C] (η : MulAut C) (g : C) :
-    η * MulAut.conj g * η⁻¹ = MulAut.conj (η g) := by
-  ext h
-  simp [MulAut.conj_apply]
-
 theorem fixes_of_commute_conj {C : Type*} [Group C] (hC : Subgroup.center C = ⊥) (m : MulAut C)
     (x : C) (hm : m * MulAut.conj x = MulAut.conj x * m) : m x = x := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   apply hinj
-  rw [← aut_mul_conj_mul_inv, hm, mul_assoc, mul_inv_cancel, mul_one]
+  rw [← Fischer.mul_conj_mul_inv, hm, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem core_le_range_conj_of_quasisimple {C : Type*} [Group C] [Finite C] {p : ℕ}
     (hp : p.Prime) (hC : Subgroup.center C = ⊥) {B : Subgroup (MulAut C)}
@@ -36,7 +34,7 @@ theorem core_le_range_conj_of_quasisimple {C : Type*} [Group C] [Finite C] {p : 
         (MulAut.conj : C →* MulAut C).range := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set D : Subgroup C := Subgroup.centralizer ({x} : Set C) with hD
   set D₀ : Subgroup C := ⁅D, D⁆ with hD₀
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
@@ -108,7 +106,7 @@ theorem core_le_range_conj_of_quasisimple {C : Type*} [Group C] [Finite C] {p : 
     rintro ⟨m, hm⟩ _ ⟨d, hd, rfl⟩
     refine ⟨m d, hmD₀ m hm d hd, ?_⟩
     change MulAut.conj (m d) = m * MulAut.conj d * m⁻¹
-    rw [aut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
   have hVn : (S.subgroupOf M).Normal := ⟨fun s hs m => by
     rw [Subgroup.mem_subgroupOf] at hs ⊢
     exact hSnorm m m.2 s hs⟩
@@ -121,7 +119,7 @@ theorem core_le_range_conj_of_quasisimple {C : Type*} [Group C] [Finite C] {p : 
   have h1 : ψ ⟨s, hSM hs⟩ * MulAut.conj d = MulAut.conj d * ψ ⟨s, hSM hs⟩ :=
     hcomm ⟨s, hSM hs⟩ (Subgroup.mem_subgroupOf.2 hs) _ ⟨d, hd, rfl⟩
   apply hinj
-  rw [← aut_mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   have h2 : s * MulAut.conj d = MulAut.conj d * s := h1
   rw [h2, mul_assoc, mul_inv_cancel, mul_one]
 

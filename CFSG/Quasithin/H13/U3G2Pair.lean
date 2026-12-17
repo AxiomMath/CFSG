@@ -28,7 +28,7 @@ theorem V_ne_bot
 theorem blockU_le
     (S : HullSetting G T L V z) (hL : IsShort2 L) (hVL : ⁅V, L⁆ = V) : blockU L ≤ V :=
   blockU_le_of_irr hL S.hLV
-    (le_blockQ_of (B2F.isPGroup_of_isElemAbelian (isElemAbelian_of_isElementaryAbelian' V))
+    (le_blockQ_of (G92.isPGroup_two_of_elem (isElemAbelian_of_isElementaryAbelian' V))
       (S.hVT.trans S.hTL) S.hLV hVL)
     hVL (inf_centralizer_L_eq_bot S.hF) S.V_ne_bot
 
@@ -36,7 +36,7 @@ theorem blockU_eq
     (S : HullSetting G T L V z) (hL : IsShort2 L) (hVL : ⁅V, L⁆ = V) : blockU L = V := by
   refine le_antisymm (S.blockU_le hL hVL) ?_
   rw [← hVL]
-  exact commutator_mono (le_blockQ_of (B2F.isPGroup_of_isElemAbelian
+  exact commutator_mono (le_blockQ_of (G92.isPGroup_two_of_elem
     (isElemAbelian_of_isElementaryAbelian' V)) (S.hVT.trans S.hTL) S.hLV hVL) le_rfl
 
 theorem normalizer_L_le
@@ -72,7 +72,7 @@ theorem normalizer_le_of
     (S : HullSetting G T L V z) (hL : IsShort2 L) (hVL : ⁅V, L⁆ = V) {W : Subgroup G}
     (hVW : V ≤ W) (hWT : W ≤ T) (hWC : W ≤ centralizer (V : Set G))
     (hTW : T ≤ normalizer (W : Set G)) : normalizer (W : Set G) ≤ normalizer (L : Set G) :=
-  normalizer_le_of_isUniqueM S.uniqueM (S.hH.sylow.1.to_le hWT)
+  S15223.normalizer_le_of_normal S.uniqueM (S.hH.sylow.1.to_le hWT)
     (fun h => S.V_ne_bot (le_bot_iff.1 (h ▸ hVW)))
     (sup_le (S.le_normalizer_of hL hVL hVW hWT hWC) hTW)
 

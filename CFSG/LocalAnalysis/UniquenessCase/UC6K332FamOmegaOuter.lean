@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrderArith
 import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.ClassicalInvolution.Orders.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -67,13 +69,13 @@ theorem outerRow_of_lieModel_pomegaOdd {S : Type} [Group S] [Finite S] {n p f : 
   have hn : 1 ≤ n := by have := hcl.1.2.2.1; omega
   have hodd : Odd (p ^ f) := (hcl.1.1.eq_two_or_odd'.resolve_left hcl.1.2.2.2).pow
   refine outerRow_of_bound outerFixedOrderBoundAt_POmegaOdd (by decide) (by decide) (by decide)
-    hcl.1 h (center_eq_bot_of_mulEquiv (coordinateOddWitnessEquiv K e)
+    hcl.1 h (center_bot_of_mulEquiv (coordinateOddWitnessEquiv K e)
       (center_matrix_eq_bot (by omega) hnd hT)) (show ¬ 3 ∣ 2 by decide) ?_
     (fun x hx => Nat.pos_of_ne_zero (lieOrderNumerator_ne_zero (by decide)
       (Nat.one_le_pow _ _ hn) hx)) (three_mul_lieOrderNumerator_pomegaOdd_dvd hn)
   rw [card_eq_lieOrd_of_classical hcl]
   show ordBC n (p ^ f) * 2 = _
-  rw [ordBC, CFSG.ClassicalInvolution.gcd_two_sub_one_of_odd hodd, ← sq]
+  rw [ordBC, gcd_two_sub_one_of_odd hodd, ← sq]
   exact Nat.div_mul_cancel (lieOrderDivisor_dvd_numerator hcl.1)
 
 theorem outerRow_of_lieModel_pomegaMinus {S : Type} [Group S] [Finite S] {n p f : ℕ}
@@ -83,7 +85,7 @@ theorem outerRow_of_lieModel_pomegaMinus {S : Type} [Group S] [Finite S] {n p f 
   obtain ⟨-, hnd, hT, -⟩ := coordinate_model_witness_minus hcl K hK b c hirr e
   have hn : 4 ≤ n := hcl.1.2.2
   refine outerRow_of_bound outerFixedOrderBoundAt_POmegaMinus (by decide) (by decide)
-    (by decide) hcl.1 h (center_eq_bot_of_mulEquiv (coordinateMinusWitnessEquiv K (by omega) b c e)
+    (by decide) hcl.1 h (center_bot_of_mulEquiv (coordinateMinusWitnessEquiv K (by omega) b c e)
       (center_matrix_eq_bot (by omega) hnd hT)) (fun h3 => by
         have := h3.trans (Nat.gcd_dvd_left 4 _)
         omega) ?_

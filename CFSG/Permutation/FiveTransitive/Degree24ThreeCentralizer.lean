@@ -21,7 +21,7 @@ private theorem order_five_support_eq_twenty_of_stabilizer_card_not_dvd_five
     (hnotFive :
       ¬5 ∣ Nat.card (fixingSubgroup P s))
     (u : P) (huorder : orderOf u = 5) :
-    (u : Equiv.Perm X).support.card = 20 := by
+    (u : Equiv.Perm X).supportFinset.card = 20 := by
   classical
   let g : Equiv.Perm X := u
   have hgorder : orderOf g = 5 := by
@@ -36,12 +36,12 @@ private theorem order_five_support_eq_twenty_of_stabilizer_card_not_dvd_five
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 24 := by
+  have hsupportLe : g.supportFinset.card ≤ 24 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 24 := hcard
-  have hnotSupportLe : ¬g.support.card ≤ 15 := by
+  have hnotSupportLe : ¬g.supportFinset.card ≤ 15 := by
     intro hsupport
     have hfixedCard :
         5 ≤ Fintype.card (Function.fixedPoints g) := by
@@ -82,7 +82,7 @@ private theorem order_five_support_eq_twenty_of_stabilizer_card_not_dvd_five
     rw [hequal]
     exact hfiveT
   have hsupportEq :
-      (k + 1) * 5 = g.support.card :=
+      (k + 1) * 5 = g.supportFinset.card :=
     hsum
   have hkFour : k + 1 = 4 := by
     omega
@@ -115,7 +115,7 @@ theorem five_not_dvd_centralizer_of_subgroup_card_nine
     calc
       orderOf uP = orderOf u := Subgroup.orderOf_coe _
       _ = 5 := huorder
-  have hgsupport : g.support.card = 20 := by
+  have hgsupport : g.supportFinset.card = 20 := by
     simpa only [g, uP] using
       order_five_support_eq_twenty_of_stabilizer_card_not_dvd_five
         X P hcard h5 s hs hnotFive uP huPorder
@@ -241,21 +241,21 @@ theorem five_not_dvd_centralizer_of_subgroup_card_nine
     change Commute (baseMap vS) c at hcomm
     exact hcomm
   have hvSupport :
-      vPerm.support ⊆ g.supportᶜ := by
+      vPerm.supportFinset ⊆ g.supportFinsetᶜ := by
     intro x hx
     rw [Finset.mem_compl]
     intro hxg
     obtain ⟨c, hc, hxc⟩ :=
-      Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp
+      Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp
         hxg
     have hcCycle : c.IsCycle :=
       (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
     have hcTypeLe :=
       Equiv.Perm.cycleType_le_of_mem_cycleFactorsFinset hc
     rw [hcCycle.cycleType, hcycleType] at hcTypeLe
-    have hcSupport : c.support.card = 5 := by
+    have hcSupport : c.supportFinset.card = 5 := by
       have hmem :
-          c.support.card ∈
+          c.supportFinset.card ∈
             ({5, 5, 5, 5} : Multiset ℕ) :=
         Multiset.mem_of_le hcTypeLe (by simp)
       simpa using hmem
@@ -269,9 +269,9 @@ theorem five_not_dvd_centralizer_of_subgroup_card_nine
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hcCycle (hvCommutes c hc) hcoprime hx
     exact (Finset.mem_compl.mp houtside) hxc
-  have hvSupportCard : vPerm.support.card ≤ 4 := by
+  have hvSupportCard : vPerm.supportFinset.card ≤ 4 := by
     calc
-      vPerm.support.card ≤ g.supportᶜ.card :=
+      vPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
         Finset.card_le_card hvSupport
       _ = 4 := by
         rw [Finset.card_compl, hcard, hgsupport]
@@ -282,7 +282,7 @@ theorem five_not_dvd_centralizer_of_subgroup_card_nine
   exact hnotAlt
     (alternatingGroup_le_of_nontrivial_support_le_seven
       X P hcard h5 vS.1.prop hvNe (by
-        change vPerm.support.card ≤ 7
+        change vPerm.supportFinset.card ≤ 7
         omega))
 
 end FiveTransitive.Degree24

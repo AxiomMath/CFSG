@@ -56,7 +56,7 @@ theorem Hyp.isSylowOf_tP (hd : d.Hyp) : IsSylowOf 2 d.tP (d.L ⊔ zpowers d.t) :
   have hL0 : Nat.card d.L ≠ 0 := Nat.card_pos.ne'
   have hf2 : (Nat.card (d.L ⊔ zpowers d.t : Subgroup G)).factorization 2 =
       (Nat.card d.L).factorization 2 + 1 := by
-    rw [h2, Nat.factorization_mul (by norm_num) hL0, Finsupp.add_apply,
+    rw [h2, Nat.factorization_mul (by norm_num) hL0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two]
     ring
   rw [Data.tP, sup_comm, h1, hf2, hS]

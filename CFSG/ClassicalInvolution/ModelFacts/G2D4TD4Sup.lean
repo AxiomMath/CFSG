@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Normal
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Gen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -38,7 +40,7 @@ theorem slLong_mem_centralizer_tauL (A : SL(2, fixedField σ)) :
     slLong σ hσ A ∈ Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   show slLong σ hσ A * slLong σ hσ (-1) = slLong σ hσ (-1) * slLong σ hσ A
-  rw [← map_mul, ← map_mul, ← neg_one_mul_comm_SL2]
+  rw [← map_mul, ← map_mul, ← neg_one_comm]
 
 include hσ in
 theorem slShort_le_sup_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h7 : 7 ≤ Nat.card K)
@@ -58,7 +60,7 @@ theorem slShort_le_sup_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h7 : 7 ≤ Nat.ca
   have hyτS : y * slShort σ hσ (-1) = slShort σ hσ (-1) * y := by
     have h1 := hinvT _ hτS
     have h2 : (slShort σ hσ (-1))⁻¹ = slShort σ hσ (-1) := by
-      rw [← map_inv, inv_eq_of_mul_eq_one_right neg_one_mul_neg_one_SL2]
+      rw [← map_inv, inv_eq_of_mul_eq_one_right neg_one_mul_neg_one_sl2]
     rw [h2, mul_inv_eq_iff_eq_mul] at h1
     exact h1
   obtain ⟨D, hD⟩ := linAct_of_centralizes_short hσ hK h2K hC₀ hgF hyτS
@@ -94,19 +96,6 @@ theorem centralizer_sup_eq_top_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h7 : 7 �
 end Generation
 
 section Conjugate
-
-theorem sup_centralizer_conj_eq_top_iff_td4 {G : Type*} [Group G] (g u v : G) :
-    Subgroup.centralizer ({g * u * g⁻¹} : Set G) ⊔ Subgroup.centralizer ({g * v * g⁻¹} : Set G) =
-        ⊤ ↔ Subgroup.centralizer ({u} : Set G) ⊔ Subgroup.centralizer ({v} : Set G) = ⊤ := by
-  rw [← conjSub_centralizer_singleton_g2d4, ← conjSub_centralizer_singleton_g2d4,
-    ← Subgroup.map_sup]
-  constructor
-  · intro h
-    exact Subgroup.map_injective (MulAut.conj g).injective
-      (h.trans (Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective).symm)
-  · intro h
-    rw [h]
-    exact Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
 
 variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 
@@ -154,7 +143,7 @@ theorem sup_centralizer_eq_top_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h7 : 7 �
     calc (x * g) * v * (x * g)⁻¹ = x * v' * x⁻¹ := by rw [hv']; group
       _ = t * m0 hσ := hxv
   have key := centralizer_sup_eq_top_td4 hσ hK h7 hC₀ hgF ht
-  rw [← sup_centralizer_conj_eq_top_iff_td4 (x * g) u v, h1, h2]
+  rw [← sup_centralizer_conj_eq_top_iff (x * g) u v, h1, h2]
   exact key
 
 end Conjugate

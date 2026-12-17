@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofSplitSp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsLieOrders
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoSpFour
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -24,23 +29,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
         (K.subgroupOf (Sec4.autFix σ)).IsSubnormal → IsTypeEps (K ⧸ CFSG.pCore 2 K) →
           IsTypeEpsCube (K ⧸ CFSG.pCore 2 K) → False
 
-theorem isSimpleGroup_unitarySU_four' {k : ℕ} {F : Type} [Field F] (h₀ : UnitaryFieldData 2 k F) :
-    IsSimpleGroup (unitarySU 2 k F 4) := by
-  have := h₀.finite
-  have hbot : unitaryScalars h₀ 4 = ⊥ := by
-    rw [unitaryScalars_eq h₀ (by norm_num)]
-    have hodd : Odd (2 ^ k + 1) :=
-      (Nat.even_pow.mpr ⟨even_two, by have := h₀.one_le; omega⟩).add_one
-    have hcop : Nat.Coprime 4 (2 ^ k + 1) := by
-      rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
-      exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.mpr hodd)
-    exact CFSG.RankThree.PartOne.KFU.scalars_subgroupOf_eq_bot
-      (by rw [h₀.card, ← pow_mul, mul_comm]) (by norm_num) hcop
-  have := CFSG.SeitzReduction.UnitaryPilot.isSimpleGroup_unitaryPSU_of_three_le h₀
-    (n := 4) (by norm_num) (by simp)
-  exact ((QuotientGroup.quotientMulEquivOfEq hbot).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem CfgSEps.false_of_autFix_su4 {S : Type} [Group S] [Finite S] {A : Subgroup (MulAut S)}
     {σ : MulAut S} {K : Subgroup S} (hc : CfgSEps S A σ K) {k : ℕ} {F : Type} [Field F]
     (h₀ : UnitaryFieldData 2 k F) (eC : autFix σ ≃* unitarySU 2 k F 4) : False := by
@@ -56,7 +44,7 @@ theorem CfgSEps.false_of_autFix_su4 {S : Type} [Group S] [Finite S] {A : Subgrou
     have := Nat.le_of_dvd (by norm_num) h2
     norm_num at this
     omega
-  · have hs := isSimpleGroup_unitarySU_four' h₀
+  · have hs := RonanK429Lie.isSimpleGroup_unitarySU_four h₀
     have hna : ∃ a b : unitarySU 2 k F 4, a * b ≠ b * a := by
       by_contra h
       push Not at h
@@ -70,7 +58,7 @@ theorem CfgSEps.false_of_autFix_su4 {S : Type} [Group S] [Finite S] {A : Subgrou
       exact Group.IsPerfect.not_isSolvable K (Group.isSolvable_of_comm hKab)
     obtain ⟨hq, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna
     have hcube := hc.isTypeEpsCube_of_le hc.le_autFix le_rfl
-      (CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hq) (center_eq_bot_of_mulEquiv eC hZ)
+      (CFSG.LocalCores.isQuasisimple_of_mulEquiv eC.symm hq) (GorensteinWalter.center_eq_bot_of_mulEquiv eC hZ)
     exact not_isTypeEpsCube_of_card_u4_even hk1 hcardC hcube
 
 section Row
@@ -84,8 +72,8 @@ theorem rowSEpsOf_seven_SU4_of (hU4 : U4OddInnerEps) :
   · rcases Nat.even_or_odd n with hev | hodd
     ·
       obtain ⟨s, rfl⟩ := hin
-      have hZ := center_eq_bot_of_isSimpleGroup hs hna
-      have hinj := conj_injective_of_center_eq_bot hZ
+      have hZ := center_eq_bot_of_simple' hs hna
+      have hinj := conj_inj_of_center_bot hZ
       have hs3 : s ^ 3 = 1 := hinj (by rw [map_pow, hc.pow_three, map_one])
       have hs1 : s ≠ 1 := fun h => hc.ne_one (by rw [h, map_one])
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -126,12 +114,12 @@ theorem rowSEpsOf_seven_SU4_of (hU4 : U4OddInnerEps) :
             _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
         have : CharP (GaloisField 2 m) 2 := inferInstance
         have hNq : IsQuasisimple N := CFSG.LocalCores.isQuasisimple_of_mulEquiv ι'.symm
-          (RonanKChevTwo.SpFour.isQuasisimple_sl2 h4)
+          (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
         have hNZ : Subgroup.center N = ⊥ :=
-          center_eq_bot_of_mulEquiv ι' Sec19.Item19Res2Proof.center_sl2_eq_bot
+          GorensteinWalter.center_eq_bot_of_mulEquiv ι' center_SL2_eq_bot'
         have hcube := hc.isTypeEpsCube_of_le hKN hNC hNq hNZ
         refine not_isTypeEpsCube_of_card_sl2_even (n := m) (by omega) ?_ hcube
-        rw [Nat.card_congr ι'.toEquiv, card_SL_two, hFm]
+        rw [Nat.card_congr ι'.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hFm]
       have hn2 : 2 ≤ n := by obtain ⟨j, rfl⟩ := hev; omega
       rcases hres with h | h
       · exact key n hn2 h

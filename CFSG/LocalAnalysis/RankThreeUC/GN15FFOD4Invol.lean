@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOD4Eta
 public import CFSG.RankThree.GF2n.Smith81.Orth28Omega
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_17
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.Quasithin.SmithCurtis CFSG.Quasithin.SmithCurtis.Chev CFSG.Blueprint.C
   CFSG.RankThree.OrthogonalInvolutions QuadraticMap
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-private lemma funCongrLeft_single {ι : Type*} [DecidableEq ι] (π : Equiv.Perm ι) (j : ι) :
-    LinearEquiv.funCongrLeft K K π (Pi.single j (1:K) : ι → K) =
-      Pi.single (π.symm j) 1 := by
-  ext i
-  rw [LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply, Pi.single_apply,
-    Pi.single_apply]
-  by_cases h : π i = j
-  · have h' : i = π.symm j := by rw [← h, Equiv.symm_apply_apply]
-    rw [ite_eq_left h, ite_eq_left h']
-  · have h' : i ≠ π.symm j := fun hh => h (by rw [hh, Equiv.apply_symm_apply])
-    rw [ite_eq_right h, ite_eq_right h']
 
 omit [Finite K] [CharP K 2] in
 private theorem funCongrLeft_mul (π σ : Equiv.Perm (Fin 4 ⊕ Fin 4)) :
@@ -42,7 +31,7 @@ private theorem commSpace_funCongrLeft_of_involution {ι : Type*} [Fintype ι] [
   have hsingle : ∀ j : ι, LinearEquiv.funCongrLeft K K π (Pi.single j (1:K) : ι → K) =
       Pi.single (π j) 1 := by
     intro j
-    rw [funCongrLeft_single, hπ']
+    rw [CFSG.funCongrLeft_single, hπ']
   rw [commSpace, LinearMap.range_eq_map, ← Module.Basis.span_eq (Pi.basisFun K ι),
     Submodule.map_span, ← Set.range_comp]
   congr 1
@@ -488,24 +477,6 @@ private theorem funCongrLeft_one {ι : Type*} [DecidableEq ι] :
     LinearEquiv.funCongrLeft K K (1 : Equiv.Perm ι) = 1 := by
   ext y i
   rfl
-
-omit [Finite K] [CharP K 2] in
-private theorem funCongrLeft_injective {ι : Type*} [DecidableEq ι] :
-    Function.Injective (fun π : Equiv.Perm ι => LinearEquiv.funCongrLeft K K π) := by
-  intro π σ h
-  have h2 : ∀ j : ι, π.symm j = σ.symm j := by
-    intro j
-    have h1 : (Pi.single (π.symm j) (1:K) : ι → K) = Pi.single (σ.symm j) 1 := by
-      have hh := congrArg (fun e : (ι → K) ≃ₗ[K] (ι → K) => e (Pi.single j 1)) h
-      rwa [funCongrLeft_single, funCongrLeft_single] at hh
-    have h3 := congrFun h1 (π.symm j)
-    simp only [Pi.single_apply] at h3
-    rw [ite_true] at h3
-    by_contra hne
-    rw [ite_eq_right hne] at h3
-    exact one_ne_zero h3
-  have hsymm : π.symm = σ.symm := Equiv.ext h2
-  simpa using congrArg Equiv.symm hsymm
 
 private theorem invPerm_pair (i : Fin 5) :
     ∀ k : Fin 4, invPerm i (Sum.inr k) = (invPerm i (Sum.inl k)).swap := by

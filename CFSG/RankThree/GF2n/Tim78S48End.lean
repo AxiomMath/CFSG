@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S48EndFrame
 public import CFSG.RankThree.GF2n.Tim78S48EndAsm
 public import CFSG.RankThree.GF2n.Tim78S45
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -58,10 +61,10 @@ theorem false_of_normalizing (h45 : Meet45 B Q P)
   have hnat' := inducesNaturalSL2_conj hnat r₁
   have e₁ : conjSubgroup r₁ (T ⊔ conjSubgroup (r₁⁻¹ * r₂) T) =
       conjSubgroup r₁ T ⊔ conjSubgroup r₂ T := by
-    rw [conj_sup, ← conjSubgroup_mul, mul_inv_cancel_left]
+    rw [Tim77.conjSubgroup_sup_t77, ← conjSubgroup_mul, mul_inv_cancel_left]
   have e₂ : conjSubgroup r₁ (B ⊔ conjSubgroup (r₁⁻¹ * r₂) B) =
       conjSubgroup r₁ B ⊔ conjSubgroup r₂ B := by
-    rw [conj_sup, ← conjSubgroup_mul, mul_inv_cancel_left]
+    rw [Tim77.conjSubgroup_sup_t77, ← conjSubgroup_mul, mul_inv_cancel_left]
   rw [e₁, e₂] at hnat'
   obtain ⟨b', hb', hb'1⟩ : ∃ b' ∈ conjSubgroup g B, b' ≠ 1 := by
     obtain ⟨⟨b', hb'⟩, h1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (CFSG.RankThree.GF2n.Tim78.EndgameData.Bg_ne_bot H)
@@ -69,34 +72,34 @@ theorem false_of_normalizing (h45 : Meet45 B Q P)
   obtain ⟨hB₁, hBg₁⟩ := E.perp_of_le_L₀ H h45 hg hr₁ hD₁
   obtain ⟨hB₂, hBg₂⟩ := E.perp_of_le_L₀ H h45 hg hr₂ hD₂
   have hXB : ∀ x ∈ conjSubgroup r₁ T ⊔ conjSubgroup r₂ T, ∀ β ∈ B, x * β = β * x :=
-    sup_comm_of (fun x hx y hy => E.conjT_comm_conjC H hx (hB₁ hy))
+    comm_sup_left (fun x hx y hy => E.conjT_comm_conjC H hx (hB₁ hy))
       (fun x hx y hy => E.conjT_comm_conjC H hx (hB₂ hy))
   have hXBg : ∀ x ∈ conjSubgroup r₁ T ⊔ conjSubgroup r₂ T, ∀ β ∈ conjSubgroup g B,
       x * β = β * x :=
-    sup_comm_of (fun x hx y hy => E.conjT_comm_conjC H hx (hBg₁ hy))
+    comm_sup_left (fun x hx y hy => E.conjT_comm_conjC H hx (hBg₁ hy))
       (fun x hx y hy => E.conjT_comm_conjC H hx (hBg₂ hy))
   have hXL : conjSubgroup r₁ T ⊔ conjSubgroup r₂ T ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (E.conjT_le_normalizer_L H hr₁) (E.conjT_le_normalizer_L H hr₂)
   have hXM : conjSubgroup r₁ T ⊔ conjSubgroup r₂ T ≤ M := by
     rw [← H.normalizer_B]
-    exact le_normalizer_of_comm hXB
+    exact shift_le_normalizer_of_comm hXB
   have hXMg : conjSubgroup r₁ T ⊔ conjSubgroup r₂ T ≤ conjSubgroup g M := by
     rw [← H.normalizer_conj_eq g]
-    exact le_normalizer_of_comm hXBg
+    exact shift_le_normalizer_of_comm hXBg
   have hXL₀ : conjSubgroup r₁ T ⊔ conjSubgroup r₂ T ≤
       Subgroup.normalizer ((C ⊓ conjSubgroup g C : Subgroup G) : Set G) := by
     intro x hx
     have hxQ : x ∈ Subgroup.normalizer (Q : Set G) := H.M_le_normalizer_Q (hXM hx)
     have hxQg : x ∈ Subgroup.normalizer (conjSubgroup g Q : Set G) := by
-      rw [normalizer_conjSubgroup]
+      rw [Stroth80.normalizer_conj_aux]
       exact Subgroup.map_mono H.M_le_normalizer_Q (hXMg hx)
     have hxC : x ∈ Subgroup.normalizer (C : Set G) := by
       rw [← E.L_inf_Q H]
-      exact mem_normalizer_inf (hXL hx) hxQ
+      exact ABGLocalTools.mem_normalizer_inf (hXL hx) hxQ
     have hxCg : x ∈ Subgroup.normalizer (conjSubgroup g C : Set G) := by
       rw [← E.conj_inf_Q H hg]
-      exact mem_normalizer_inf (hXL hx) hxQg
-    exact mem_normalizer_inf hxC hxCg
+      exact ABGLocalTools.mem_normalizer_inf (hXL hx) hxQg
+    exact ABGLocalTools.mem_normalizer_inf hxC hxCg
   have hN₀ : conjSubgroup r₁ B ⊔ conjSubgroup r₂ B ≤ C ⊓ conjSubgroup g C := sup_le hD₁ hD₂
   have hN₀L : conjSubgroup r₁ B ⊔ conjSubgroup r₂ B ≤ L :=
     sup_le (conj_le_of_mem_normalizer hr₁ E.B_le_L) (conj_le_of_mem_normalizer hr₂ E.B_le_L)
@@ -106,7 +109,7 @@ theorem false_of_normalizing (h45 : Meet45 B Q P)
       (fun x hx => E.conjT_normalizes hr₂ hx hN₀L le_sup_right)
   have hXL₁ : ∀ x ∈ conjSubgroup r₁ T ⊔ conjSubgroup r₂ T,
       ∀ l ∈ C ⊓ conjSubgroup g C ⊓ conjSubgroup r₁ C ⊓ conjSubgroup r₂ C, x * l = l * x :=
-    sup_comm_of (fun x hx y hy => E.conjT_comm_conjC H hx hy.1.2)
+    comm_sup_left (fun x hx y hy => E.conjT_comm_conjC H hx hy.1.2)
       (fun x hx y hy => E.conjT_comm_conjC H hx hy.2)
   exact E.false_of_frame H hb' hb'1 hn2 S hXB (fun x hx => hXBg x hx b' hb') hXL₀ hN₀
     (inf_le_left.trans inf_le_left) (E.L₀_le_sup H h45 hg hr₁ hr₂ hD₁ hD₂ hnp) hXN₀ hXL₁ hnat'

@@ -5,6 +5,13 @@ public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 public import CFSG.LocalAnalysis.ABGTheoremB.SettingAPI
 public import CFSG.GroupTheory.QuasiDihedralFusion.SemidihedralAutomizers
 public import CFSG.GroupTheory.ABGLocalTools.Criteria
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -92,7 +99,7 @@ theorem sd_centerOf_normalizer_four (hn : 4 ≤ n) :
       rw [← hC]
       exact Subgroup.centralizer_le (fun x hx => Subgroup.le_normalizer hx) hgC
     have hgv := Subgroup.mem_centralizer_iff.mp hgC _ hvN
-    rw [sdFourSubgroup, Local.closure_pair_eq_sup] at hgV
+    rw [sdFourSubgroup, closure_pair_eq] at hgV
     change g ∈ KleinFourOddKernel.fourSubgroup (z n) (s n) at hgV
     rw [KleinFourOddKernel.mem_fourSubgroup _ _ _ hzc (orderOf_z n (by omega))
       (orderOf_s n (by omega))] at hgV
@@ -114,7 +121,7 @@ theorem sd_quarter_mem_of_normal (hn : 4 ≤ n) (X : Subgroup (SemidihedralGroup
     obtain ⟨⟨i, e⟩, rfl⟩ := (coordinateEquiv n hn3).symm.surjective x
     change element n hn3 i e ∈ X at hxX
     change element n hn3 i e ∉ Subgroup.zpowers (z n) at hxz
-    rcases exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact ⟨i, hxX, hxz⟩
     · refine ⟨1 - twist n, ?_, ?_⟩
       · have hc := hX.conj_mem _ hxX (element n hn3 1 0)
@@ -203,14 +210,6 @@ theorem centerOf_map_of_injective {ι : A →* G} (hι : Function.Injective ι) 
     exact ⟨a, ⟨ha, (mem_centralizer_map_iff hι P a).mp hc⟩, rfl⟩
   · rintro ⟨a, ⟨ha, hc⟩, rfl⟩
     exact ⟨⟨a, ha, rfl⟩, (mem_centralizer_map_iff hι P a).mpr hc⟩
-
-theorem range_inf_normalizer_map {ι : A →* G} (hι : Function.Injective ι) (P : Subgroup A) :
-    ι.range ⊓ Subgroup.normalizer ((P.map ι : Subgroup G) : Set G) =
-      (Subgroup.normalizer (P : Set A)).map ι := by
-  have h := Subgroup.comap_normalizer_eq_of_le_range (f := ι) (H := P.map ι)
-    (Subgroup.map_le_range ι P)
-  rw [Subgroup.comap_map_eq_self_of_injective hι] at h
-  rw [← h, Subgroup.map_comap_eq]
 
 theorem centerOf_eq_zpowers_of_model {n : ℕ} (hn : 4 ≤ n) (P : Subgroup G)
     (f : SemidihedralGroup n ≃* P) :
@@ -443,30 +442,6 @@ theorem le_N_of_odd_of_layer_le_normalizer [Finite G] (t : G) (ht : orderOf t = 
         pow_zero]
     have : Subsingleton U := (Nat.card_eq_one_iff_unique.mp hU).1
     infer_instance
-
-private theorem commutatorElement_mul_left_of_commute {Q : Type*} [Group Q] {a c y : Q}
-    (h : Commute c y) : ⁅a * c, y⁆ = ⁅a, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * c * y * (c⁻¹ * a⁻¹) * y⁻¹ = a * (c * y * c⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = a * y * a⁻¹ * y⁻¹ := by rw [h.eq, mul_inv_cancel_right]
-
-private theorem commutatorElement_mul_right_of_commute {Q : Type*} [Group Q] {x b d : Q}
-    (h : Commute d x) : ⁅x, b * d⁆ = ⁅x, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc x * (b * d) * x⁻¹ * (d⁻¹ * b⁻¹) = x * b * (d * x⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = x * b * x⁻¹ * b⁻¹ := by rw [h.inv_right.eq, mul_inv_cancel_right]
-
-theorem eq_top_of_sup_center_eq_top_of_perfect {Q : Type*} [Group Q] [Group.IsPerfect Q]
-    {M : Subgroup Q} (h : M ⊔ Subgroup.center Q = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := Q), commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨m, hm, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨m', hm', c', hc', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  rw [commutatorElement_mul_left_of_commute (Subgroup.mem_center_iff.mp hc _).symm,
-    commutatorElement_mul_right_of_commute (Subgroup.mem_center_iff.mp hc' _).symm,
-    commutatorElement_def]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hm hm') (M.inv_mem hm)) (M.inv_mem hm')
 
 theorem layer_le_sup_N_of_le_sup_NZ (t : G) {F : Type} [Field F] [Finite F]
     (hF : 4 ≤ Nat.card F)
@@ -888,7 +863,7 @@ theorem frontier_N_constraint_criterion {G : Type} [Group G] [Finite G] [IsSimpl
   have hrad : CFSG.solvableRadical (C t) = CFSG.oddCore (C t) ⊔
       (Subgroup.center SH).map (SH : Subgroup (C t)).subtype := by
     rw [solvableRadical_C_eq t hnonab hcentral, hZ,
-      QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+      ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
   have hP : IsSylowOf ℓ P (CFSG.oddCore (C t)) := by
     rw [← isSylowOf_map_subtype_iff (C t), hPR]
     exact hR
@@ -903,7 +878,7 @@ theorem frontier_N_constraint_criterion {G : Type} [Group G] [Finite G] [IsSimpl
   have key := pConstrainedWithin_solvableRadical_iff_of_solvableRadical_eq hℓ2 SH hrad hP hSP
   have hcent : (Subgroup.centralizer (P : Set (C t))).map (C t).subtype =
       C t ⊓ Subgroup.centralizer (R : Set G) := by
-    rw [← centralizer_of_original_subtype_image (C t) P, hPR, Subgroup.subgroupOf_map_subtype,
+    rw [← centralizer_map_subtype (C t) P, hPR, Subgroup.subgroupOf_map_subtype,
       inf_comm]
   have hZt : (Z t).map (C t).subtype = Subgroup.zpowers t := MonoidHom.map_zpowers _ _
   have hinf : Subgroup.zpowers t ⊓ (C t ⊓ Subgroup.centralizer (R : Set G)) =

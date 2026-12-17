@@ -268,7 +268,7 @@ theorem orderOf_Jg : orderOf R.Jg = 2 := by
   · intro h
     have := congrArg (fun z => R.act (some (1, 0, 0)) z) h
     simp only [act_J, act_one, Option.some.injEq, Prod.mk.injEq] at this
-    exact two_ne_zero' (by linear_combination -this.1)
+    exact two_ne_zero_of_charThree (by linear_combination -this.1)
 
 theorem K_not_conj_JK
     {x : G} (hx : x * R.Jg = R.Jg * x) : x⁻¹ * R.K * x ≠ R.Jg * R.K := by

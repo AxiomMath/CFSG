@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoInnerQAux
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -23,7 +25,7 @@ private theorem beta_apply {G : Type} [Group G] {K : Type} [Field K]
       θ (QuotientGroup.mk' (Subgroup.center L) ⟨(b : G) * l * (b : G)⁻¹,
         (Subgroup.mem_normalizer_iff.mp (hNL b.2) (l : G)).mp l.2⟩) := by
   classical
-  rw [hβ_eq b, e6QTwoMulAutCongrApply, e6QTwoQuotCenterAutHom_mk]
+  rw [hβ_eq b, CFSG.mulAut_congr_apply_apply, e6QTwoQuotCenterAutHom_mk]
   exact congrArg θ (congrArg (QuotientGroup.mk' (Subgroup.center L))
     (Subtype.ext (e6QTwoBstarConjAction_apply hNL b l)))
 
@@ -253,7 +255,7 @@ private theorem frame_torus_fixed {G : Type} [Group G] {K : Type} [Field K] [Fin
           (l₀ * ((e6QTwoBstarConjAction hNL b)⁻¹ l₀)⁻¹) ∈
           (Subgroup.center L).map ((e6QTwoBstarConjAction hNL b) : L →* L) :=
         Subgroup.mem_map_of_mem ((e6QTwoBstarConjAction hNL b) : L →* L) hmem
-      rwa [e6QTwoCenterMapMulAut] at hmap
+      rwa [map_center_eq_self] at hmap
     rwa [map_mul, map_inv, MulAut.apply_inv_self] at h'
   have hmk : QuotientGroup.mk' (Subgroup.center L)
       (e6QTwoBstarConjAction hNL b l₀) = QuotientGroup.mk' (Subgroup.center L) l₀ :=
@@ -341,7 +343,7 @@ private theorem image_card_eq {G : Type} [Group G] {K : Type} [Field K]
     have hy2 : y ^ 2 ^ k = 1 := by
       have h' := congrArg (fun z : Subgroup.center L => (z : L)) hk
       simpa using h'
-    exact e6QTwoEqOneOfPowThreeOfPowTwo hy3 hy2
+    exact pow_three_pow_two_eq_one_cv hy3 hy2
   have hcard_sub : Nat.card ↥((Bs ⊓ L).subgroupOf L) = Nat.card ↥(Bs ⊓ L) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : Bs ⊓ L ≤ L)).toEquiv
   have hcardmap : Nat.card ↥(((Bs ⊓ L).subgroupOf L).map
@@ -410,7 +412,7 @@ private theorem disjoint_zpowers {G : Type} [Group G]
   have hy2 : y ^ 2 ^ k = 1 := by
     have h' := congrArg (fun z : Subgroup.center L => ((z : L) : G)) hk
     simpa using h'
-  exact e6QTwoEqOneOfPowThreeOfPowTwo hy3G hy2
+  exact pow_three_pow_two_eq_one_cv hy3G hy2
 
 private theorem upper_bound {G : Type} [Group G] [Finite G]
     {Bs L : Subgroup G} {x : G} (hBs : IsElemAbelian 3 Bs)

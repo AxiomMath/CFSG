@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,21 +17,6 @@ theorem card_le_pow_factorization {G : Type*} [Group G] [Finite G] {p : ℕ} [Fa
   rw [hK] at hM ⊢
   exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos
     ((Nat.Prime.pow_dvd_iff_le_factorization (Fact.out : p.Prime) hM0).mp hM)
-
-theorem exists_mem_normalizer_not_mem {Q H : Subgroup N} (hQ : IsPGroup p Q) (hHQ : H ≤ Q)
-    (hne : H ≠ Q) :
-    ∃ x ∈ Q, x ∈ Subgroup.normalizer (H : Set N) ∧ x ∉ H := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hnc : NormalizerCondition Q := Group.normalizerCondition_of_isNilpotent
-  have htop : H.subgroupOf Q ≠ ⊤ := by
-    intro h
-    exact hne (le_antisymm hHQ (Subgroup.subgroupOf_eq_top.mp h))
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ (lt_of_le_of_ne le_top htop))
-  refine ⟨x, x.2, ?_, fun hxH => hxnot (Subgroup.mem_subgroupOf.mpr hxH)⟩
-  have : x ∈ (Subgroup.normalizer (H : Set N)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hHQ]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp this
 
 theorem exists_sylow_le_of_glbStronglyEmbedded {N₀ : Subgroup N} (h : GLBStronglyEmbedded p N₀) :
     ∃ Q : Sylow p N, (Q : Subgroup N) ≤ N₀ := by
@@ -84,29 +70,6 @@ theorem not_dvd_index_of_glbStronglyEmbedded {N₀ : Subgroup N} (h : GLBStrongl
   intro hd
   exact (Sylow.not_dvd_index Q) (hd.trans (Subgroup.index_dvd_of_le hQ))
 
-theorem exists_sylow_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {H : Subgroup G} (h : ¬ p ∣ H.index) : ∃ Q : Sylow p G, (Q : Subgroup G) ≤ H := by
-  classical
-  have hp : p.Prime := Fact.out
-  let P0 : Sylow p H := default
-  let P : Subgroup G := (P0 : Subgroup H).map H.subtype
-  have hPH : P ≤ H := Subgroup.map_subtype_le _
-  have hidx : H.index.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd h
-  have hfact : (Nat.card H).factorization p = (Nat.card G).factorization p := by
-    rw [← H.card_mul_index, Nat.factorization_mul (Nat.card_pos (α := H)).ne'
-      H.index_ne_zero_of_finite, Finsupp.add_apply, hidx, add_zero]
-  have hPcard : Nat.card P = p ^ (Nat.card G).factorization p := by
-    rw [Subgroup.card_map_of_injective H.subtype_injective, Sylow.card_eq_multiplicity, hfact]
-  have hPpg : IsPGroup p P := IsPGroup.iff_card.mpr ⟨_, hPcard⟩
-  obtain ⟨Q, hPQ⟩ := hPpg.exists_le_sylow
-  refine ⟨Q, ?_⟩
-  have hQcard : Nat.card (Q : Subgroup G) = p ^ (Nat.card G).factorization p :=
-    Sylow.card_eq_multiplicity Q
-  have hQP : (Q : Subgroup G) = P :=
-    (Subgroup.eq_of_le_of_card_ge hPQ (le_of_eq (by rw [hQcard, hPcard]))).symm
-  rw [hQP]
-  exact hPH
-
 theorem relIndex_sup_eq_of_normal {X : Subgroup N} (hX : X.Normal) (H : Subgroup N) :
     H.relIndex (X ⊔ H) = H.relIndex X := by
   have := hX
@@ -133,7 +96,7 @@ theorem sup_eq_top_of_normal {N₀ X : Subgroup N} (h : GLBStronglyEmbedded p N�
     intro hd
     apply not_dvd_index_of_glbStronglyEmbedded h
     exact hd.trans ⟨_, (Subgroup.relIndex_mul_index le_sup_right).symm⟩
-  obtain ⟨Q, hQ⟩ := exists_sylow_le_of_not_dvd_index (G := X) (H := N₀.subgroupOf X) hc
+  obtain ⟨Q, hQ⟩ := exists_sylow_le_of_not_dvd_index (G := X) (T := N₀.subgroupOf X) hc
   have hQcard : Nat.card (Q : Subgroup X) = p ^ (Nat.card X).factorization p :=
     Sylow.card_eq_multiplicity Q
   have hQ1 : Nat.card (Q : Subgroup X) ≠ 1 := by

@@ -11,6 +11,9 @@ import Certificates.Kernel.McLAS.NoThreeBase
 import Certificates.Kernel.McLAS.NoThreeChk0
 import Certificates.Kernel.McLAS.NoThreeChk1
 import Certificates.Kernel.McLAS.NoThreeChk2
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -45,7 +48,7 @@ theorem rp_id : RP idP 1 := by
 theorem beq_iff {p q : Nat} {g h : Equiv.Perm (Fin 275)} (hp : Cn p) (hq : Cn q) (hg : RP p g)
     (hh : RP q h) : Nat.beq p q = true ↔ g = h := by
   rw [← tblEq_unpack hp hq]
-  exact CFSG.Sporadic.SmallOddCore.tblEq_iff_eq hg hh
+  exact Tbl.tblEq_iff_eq hg hh
 
 theorem rp_perm {p r : Nat} (hp : Cn p) (hr : Cn r) (h : invEqK 275 9 (mask 9) (275 * 9) p r = true) :
     RP p (tp 275 (tabT (unpack 275 9 p))) ∧ RP r (tp 275 (tabT (unpack 275 9 p)))⁻¹ := by
@@ -54,13 +57,9 @@ theorem rp_perm {p r : Nat} (hp : Cn p) (hr : Cn r) (h : invEqK 275 9 (mask 9) (
   have h2 := rep_invT h1 (by rw [invT_unpack (by norm_num) h]; exact invOK_unpack hp hr h)
   rwa [invT_unpack (by norm_num) h] at h2
 
-theorem blt_lt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
-theorem lt_blt {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.ble_eq_true_of_le h
-
 theorem pwK_succ (e x : Nat) : pwK (e + 1) x = pc x (pwK e x) := by
   change strictN (pwK e x) (fun a => pc x a) = _
-  rw [strictN_app']
+  rw [QMdlK.strictN_q]
 
 theorem rp_pwK {x : Nat} {g : Equiv.Perm (Fin 275)} (hx : Cn x) (hg : RP x g) :
     ∀ e, Cn (pwK e x) ∧ RP (pwK e x) (g ^ e)
@@ -80,7 +79,7 @@ theorem witK_sound {G GI X A AI e m : Nat} {g x a : Equiv.Perm (Fin 275)} (hG : 
     (rX : RP X x) (rA : RP A a) (rAI : RP AI a⁻¹) (h : witK G GI X A AI e m = true) :
     ¬ (g * x * g⁻¹ * (a * (g * x * g⁻¹) * a⁻¹)) ^ 729 = 1 := by
   unfold witK at h
-  simp only [strictB_eq''] at h
+  simp only [PackFld.strictB_eqP] at h
   have cY := cn_pc hG (cn_pc hX hGI)
   have rY := rp_pc hG (cn_pc hX hGI) rG (rp_pc hX hGI rX rGI)
   have cZ := cn_pc cY (cn_pc hA (cn_pc cY hAI))
@@ -116,9 +115,9 @@ theorem noThrK_spec {j i : Nat} (h : noThrK j i = true) :
     ∃ a e m : Nat, a < 128 ∧
       witK (NoThrG j) (NoThrGI j) (xi i) (McLTwoS.T a) (McLTwoEI a) e m = true := by
   unfold noThrK ntItemK at h
-  simp only [strictB_eq''] at h
+  simp only [PackFld.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  exact ⟨_, _, _, blt_lt h1, h2⟩
+  exact ⟨_, _, _, CFSG.lt_of_blt h1, h2⟩
 
 theorem base_facts : r32 NoThrJ 0 < 128 ∧ r32 NoThrJ 1 < 128 ∧ MN.Q1a.cnt = 112 ∧
     MN.Q1e.cnt = 1120 ∧ ∀ j < 3, Cn (NoThrG j) ∧ Cn (NoThrGI j) ∧
@@ -130,7 +129,7 @@ theorem base_facts : r32 NoThrJ 0 < 128 ∧ r32 NoThrJ 1 < 128 ∧ MN.Q1a.cnt = 
   have h := noThr_base
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  refine ⟨blt_lt h1, blt_lt h2, Nat.eq_of_beq_eq_true h3,
+  refine ⟨CFSG.lt_of_blt h1, CFSG.lt_of_blt h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, fun j hj => ?_⟩
   have := allN_spec h5 j hj
   simp only [bAnd_iff] at this
@@ -138,14 +137,14 @@ theorem base_facts : r32 NoThrJ 0 < 128 ∧ r32 NoThrJ 1 < 128 ∧ MN.Q1a.cnt = 
 
 theorem xi_lo {i : Nat} (hi : i < 112) : xi i = MN.Q1a.T i := by
   unfold xi
-  rw [show Nat.blt i 112 = true from lt_blt hi]
+  rw [show Nat.blt i 112 = true from CFSG.blt_t hi]
 
 theorem xi_hi (k : Nat) : xi (112 + k) = MN.Q1e.T k := by
   unfold xi
   have h : Nat.blt (112 + k) 112 = false := by
     cases hb : Nat.blt (112 + k) 112
     · rfl
-    · exact absurd (blt_lt hb) (by omega)
+    · exact absurd (CFSG.lt_of_blt hb) (by omega)
   rw [h]
   change MN.Q1e.T (112 + k - 112) = _
   rw [Nat.add_sub_cancel_left]
@@ -248,35 +247,25 @@ theorem uj_1 : uj 1 = sa (r32 NoThrJ 1) :=
 theorem uj_2 : uj 2 = sa (r32 NoThrJ 0) * sa (r32 NoThrJ 1) :=
   (ite_eq_right (show (2 : Nat) ≠ 0 by decide)).trans (ite_eq_right (show (2 : Nat) ≠ 1 by decide))
 
-theorem nIf_tt {c : Bool} (x y : Nat) (h : c = true) :
-    Bool.rec (motive := fun _ => Nat) y x c = x := by
-  subst h
-  rfl
-
-theorem nIf_ff {c : Bool} (x y : Nat) (h : c = false) :
-    Bool.rec (motive := fun _ => Nat) y x c = y := by
-  subst h
-  rfl
-
 theorem noThrU_0 : noThrU 0 = CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)) :=
-  nIf_tt (c := Nat.beq 0 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 0 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
+  CFSG.nIf_tt (c := Nat.beq 0 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 0 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
       pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
         (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1))))) rfl
 
 theorem noThrU_1 : noThrU 1 = CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)) :=
-  (nIf_ff (c := Nat.beq 1 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 1 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
+  (CFSG.nIf_ff (c := Nat.beq 1 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 1 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
       pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
         (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1))))) rfl).trans
-    (nIf_tt (c := Nat.beq 1 (nat_lit 1)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))
+    (CFSG.nIf_tt (c := Nat.beq 1 (nat_lit 1)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))
       (pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
         (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))) rfl)
 
 theorem noThrU_2 : noThrU 2 = pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
     (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1))) :=
-  (nIf_ff (c := Nat.beq 2 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 2 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
+  (CFSG.nIf_ff (c := Nat.beq 2 (nat_lit 0)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0))) (nIf(Nat.beq 2 (nat_lit 1), CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)),
       pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
         (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1))))) rfl).trans
-    (nIf_ff (c := Nat.beq 2 (nat_lit 1)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))
+    (CFSG.nIf_ff (c := Nat.beq 2 (nat_lit 1)) (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))
       (pc (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 0)))
         (CertificateChecks.KernelSpor.McLTwoS.T (r32 NoThrJ (nat_lit 1)))) rfl)
 

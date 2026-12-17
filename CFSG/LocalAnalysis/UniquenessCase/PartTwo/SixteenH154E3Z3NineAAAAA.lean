@@ -15,7 +15,7 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LinearAlgebra
 open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
-private theorem s16h_e3_Z3NineAAAAA_cent_le_normalizer
+public theorem s16h_e3_Z3NineAAAAA_cent_le_normalizer
     {W : Type} [CommGroup W] [Finite W]
     {A L L₂ : Subgroup (MulAut W)} {x : MulAut W} (hB : s16h_Z3Blocks A L L₂ x)
     (hrk : rk ↥(commSub (⊤ : Subgroup W) L) = 6) :

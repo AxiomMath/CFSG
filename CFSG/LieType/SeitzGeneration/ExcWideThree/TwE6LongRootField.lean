@@ -10,11 +10,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley Polynomial
 
 section Field
 
-theorem pow_pow_card_sq' {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2)
-    (c : K) : (c ^ q) ^ q = c := by
-  have := Fintype.ofFinite K
-  rw [← pow_mul, ← sq, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
-
 theorem exists_pow_ne {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 2 ≤ q)
     (hK : Nat.card K = q ^ 2) : ∃ c : K, c ^ q ≠ c := by
   by_contra h
@@ -30,19 +25,6 @@ theorem exists_pow_ne {K : Type} [Field K] [Finite K] {q : ℕ} (hq : 2 ≤ q)
   have := Polynomial.card_le_degree_of_subset_roots hsub
   rw [hdeg, Finset.card_univ, ← Nat.card_eq_fintype_card, hK] at this
   nlinarith
-
-theorem two_le_of_card_sq {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) :
-    2 ≤ q := by
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  rw [hK] at h1
-  by_contra h
-  push Not at h
-  interval_cases q <;> simp at h1
-
-theorem card_orbit_zero : (TwistTag.E6.orbit 0).card = 2 := by decide
-theorem card_orbit_one : (TwistTag.E6.orbit 1).card = 2 := by decide
-theorem card_orbit_two : (TwistTag.E6.orbit 2).card = 1 := by decide
-theorem card_orbit_a2 : (TwistTag.E6.orbit a2).card = 1 := by decide
 
 variable {K : Type} [Field K]
 

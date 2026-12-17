@@ -1,5 +1,6 @@
 module
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCoefficientSquare
+import CFSG.Mathlib.GroupTheory.IsPerfect
 public noncomputable section
 
 namespace CFSG.StandardType.GGFinModel
@@ -64,7 +65,7 @@ theorem qTwo_corrected_source_action_eq_toral_lift
         ((c * d * c⁻¹) * twFinEmbedding 0 1 u * (c * d * c⁻¹)⁻¹)
     rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, hc, hd, hi, hi]
     exact hconj
-  have hf := CFSG.RankThree.PartOne.hom_eq_of_div_central
+  have hf := hom_eq_of_perfect
     isPerfect_twistedE6Group f1 f2 fun u => by
       rw [← ker_e6IsogenyAlgebraic_eq_center]
       change e6IsogenyAlgebraic (f1 u * (f2 u)⁻¹) = 1

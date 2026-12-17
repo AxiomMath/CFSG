@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.I1.WrModel
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,11 +12,6 @@ open Equiv CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 theorem card_stab_weight_four :
     ∀ v : Fin 6 → ZMod 2, (Finset.univ.filter fun i => v i = 1).card = 4 →
       Fintype.card {σ : Perm (Fin 6) // ∀ i, v (σ.symm i) = v i} = 48 := by
-  decide +kernel
-
-private theorem card_even_vectors_six :
-    Nat.card {v : Fin 6 → ZMod 2 // ∑ i, v i = 0} = 32 := by
-  rw [Nat.card_eq_fintype_card]
   decide +kernel
 
 theorem odd_index_centralizer_vec (v : Fin 6 → ZMod 2)

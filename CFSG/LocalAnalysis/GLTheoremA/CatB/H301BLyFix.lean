@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H301B.LyA11
 open Equiv Equiv.Perm MulAction Subgroup
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
-
-omit [Fintype X] [DecidableEq X] in
-private theorem inv_apply' (f : Perm X) (x : X) : f⁻¹ (f x) = x := f.symm_apply_apply x
 
 omit [Fintype X] [DecidableEq X] in
 theorem card_eq_orbit_mul (T : Subgroup (Perm X)) (x : X) :
@@ -62,7 +60,7 @@ theorem not_three_dvd_fiber {W : Subgroup (Perm X)} (hW : IsPGroup 2 W) {x y : X
         right_inv := fun u => Subtype.ext (inv_mul_cancel_left w1 u.1) }
     · show (w1⁻¹ * w.1) x = x
       rw [Perm.mul_apply, w.2.2, ← h1]
-      exact inv_apply' w1 x
+      exact pinv_apply_self w1 x
     · have hu : u.1 x = x := u.2.2
       show (w1 * u.1) x = y
       rw [Perm.mul_apply, hu, h1]
@@ -106,8 +104,8 @@ private theorem pow_apply_eq {w a : Perm X} (hc : w * a = a * w) {z : X} {m : �
       _ = (a ^ (m * (k + 1))) z := by
         rw [h, ← Perm.mul_apply, ← pow_add, mul_add, mul_one]
 
-theorem support_eq_of_three {a : Perm X} (h3 : a ^ 3 = 1) (hs : a.support.card = 3) {z : X}
-    (hz : a z ≠ z) : a.support = {z, a z, a (a z)} := by
+theorem support_eq_of_three {a : Perm X} (h3 : a ^ 3 = 1) (hs : a.supportFinset.card = 3) {z : X}
+    (hz : a z ≠ z) : a.supportFinset = {z, a z, a (a z)} := by
   have h1 : a (a z) ≠ a z := fun h => hz (a.injective h)
   have h2 : a (a z) ≠ z := by
     intro h
@@ -122,12 +120,12 @@ theorem support_eq_of_three {a : Perm X} (h3 : a ^ 3 = 1) (hs : a.support.card =
   intro v hv
   simp only [Finset.mem_insert, Finset.mem_singleton] at hv
   rcases hv with rfl | rfl | rfl
-  · exact mem_support.2 hz
-  · exact mem_support.2 h1
-  · exact mem_support.2 (fun h => h1 (a.injective h))
+  · exact mem_supportFinset_iff.2 hz
+  · exact mem_supportFinset_iff.2 h1
+  · exact mem_supportFinset_iff.2 (fun h => h1 (a.injective h))
 
 theorem fix_of_comm {W : Subgroup (Perm X)} (hW : IsPGroup 2 W) {w a : Perm X} (hw : w ∈ W)
-    (h3 : a ^ 3 = 1) (hs : a.support.card = 3) (hc : w * a = a * w) {z : X} (hz : a z ≠ z) :
+    (h3 : a ^ 3 = 1) (hs : a.supportFinset.card = 3) (hc : w * a = a * w) {z : X} (hz : a z ≠ z) :
     w z = z := by
   obtain ⟨n, hn⟩ := hW ⟨w, hw⟩
   have hwn : w ^ 2 ^ n = 1 := congrArg Subtype.val hn
@@ -139,8 +137,8 @@ theorem fix_of_comm {W : Subgroup (Perm X)} (hW : IsPGroup 2 W) {w a : Perm X} (
       simpa [pow_succ] using this
     exact hz ((congrArg a h).symm.trans h')
   have hsup := support_eq_of_three h3 hs hz
-  have hwz : w z ∈ a.support := by
-    rw [mem_support]
+  have hwz : w z ∈ a.supportFinset := by
+    rw [mem_supportFinset_iff]
     intro h
     have : a (w z) = w (a z) := by
       rw [← Perm.mul_apply, ← hc, Perm.mul_apply]

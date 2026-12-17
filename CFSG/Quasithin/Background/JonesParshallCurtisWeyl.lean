@@ -9,15 +9,6 @@ namespace CFSG.Quasithin.JonesParshall.Curtis
 
 open Matrix
 
-theorem sM_eq_toMat : ∀ s, sM s = toMat (sB s) :=
-  Certificates.certificate17026.1
-
-theorem xM_eq_toMat : ∀ s, xM s = toMat (xB s) :=
-  Certificates.certificate17026.2.1
-
-theorem yM_eq_toMat : ∀ s, yM s = toMat (yB s) :=
-  Certificates.certificate17026.2.2.1
-
 @[expose] def wordProd (l : List (Fin 4)) : G5 := l.foldr (fun s g => sE s * g) 1
 
 theorem wordProd_cons (s : Fin 4) (l : List (Fin 4)) :
@@ -29,7 +20,7 @@ theorem wordProd_coe (l : List (Fin 4)) :
   | nil => exact toMat_bone.symm
   | cons s l ih =>
     change sM s * (wordProd l : Matrix (Fin 5) (Fin 5) (ZMod 2)) = toMat (bmul (sB s) (bword l))
-    rw [ih, toMat_bmul, sM_eq_toMat]
+    rw [ih, toMat_bmul, CertificateChecks.Batch17026.sM_eq_toMat_0]
 
 theorem wordProd_append (l l' : List (Fin 4)) :
     wordProd (l ++ l') = wordProd l * wordProd l' := by
@@ -44,7 +35,7 @@ theorem wordProd_reverse_mul
   | cons s l ih =>
     rw [List.reverse_cons, wordProd_append, wordProd_cons s l]
     have e : wordProd [s] = sE s := by simp [wordProd]
-    rw [e, mul_assoc, ← mul_assoc (sE s), sE_mul_self, one_mul, ih]
+    rw [e, mul_assoc, ← mul_assoc (sE s), CertificateChecks.Batch17000.sE_mul_self_2, one_mul, ih]
 
 theorem wordProd_inv
     (l : List (Fin 4)) : (wordProd l)⁻¹ = wordProd l.reverse :=
@@ -56,32 +47,20 @@ theorem canW_zero : canW 0 = [] := rfl
 
 theorem wE_zero : wE 0 = 1 := rfl
 
-theorem canW_cons : ∀ k : Fin 120, k ≠ 0 → canW k = headS k :: canW (tailIdx k) :=
-  Certificates.certificate17026.2.2.2.1
-
 theorem wE_eq_cons
     {k : Fin 120} (hk : k ≠ 0) : wE k = sE (headS k) * wE (tailIdx k) := by
-  rw [wE, wE, canW_cons k hk, wordProd_cons]
+  rw [wE, wE, CertificateChecks.Batch17026.canW_cons_3 k hk, wordProd_cons]
 
 theorem length_tailIdx {k : Fin 120} (hk : k ≠ 0) :
     (canW (tailIdx k)).length + 1 = (canW k).length := by
-  rw [canW_cons k hk, List.length_cons]
-
-theorem sE_mul_wE_bits : ∀ (s : Fin 4) (k : Fin 120),
-    bmul (sB s) (bword (canW k)) = bword (canW (mulTab s k)) :=
-  Certificates.certificate17026.2.2.2.2.1
+  rw [CertificateChecks.Batch17026.canW_cons_3 k hk, List.length_cons]
 
 theorem sE_mul_wE
     (s : Fin 4) (k : Fin 120) : sE s * wE k = wE (mulTab s k) := by
   apply Subtype.ext
   change sM s * (wordProd (canW k) : Matrix (Fin 5) (Fin 5) (ZMod 2)) =
     (wordProd (canW (mulTab s k)) : Matrix (Fin 5) (Fin 5) (ZMod 2))
-  rw [wordProd_coe, wordProd_coe, sM_eq_toMat, ← toMat_bmul, sE_mul_wE_bits]
-
-theorem wE_conj_bits : ∀ (k : Fin 120) (s : Fin 4),
-    IsUpU (toMat (bmul (bmul (bword (canW k).reverse) (xB s)) (bword (canW k)))) ∨
-      IsUpU (toMat (bmul (bmul (bword (canW k).reverse) (yB s)) (bword (canW k)))) :=
-  Certificates.certificate17026.2.2.2.2.2.1
+  rw [wordProd_coe, wordProd_coe, CertificateChecks.Batch17026.sM_eq_toMat_0, ← toMat_bmul, CertificateChecks.Batch17026.sE_mul_wE_bits_4]
 
 theorem conj_coe (l : List (Fin 4)) (g : G5) :
     ((wordProd l.reverse * g * wordProd l : G5) : Matrix (Fin 5) (Fin 5) (ZMod 2)) =
@@ -94,20 +73,15 @@ theorem wE_conj
     (wE k)⁻¹ * xE s * wE k ∈ Ugrp ∨ (wE k)⁻¹ * yE s * wE k ∈ Ugrp := by
   rw [wE, wordProd_inv, mem_Ugrp, mem_Ugrp, conj_coe, conj_coe, wordProd_coe, wordProd_coe]
   change IsUpU (_ * xM s * _) ∨ IsUpU (_ * yM s * _)
-  rw [xM_eq_toMat, yM_eq_toMat, ← toMat_bmul, ← toMat_bmul, ← toMat_bmul, ← toMat_bmul]
-  exact wE_conj_bits k s
-
-theorem wE_tail_conj_bits : ∀ k : Fin 120, k ≠ 0 →
-    IsUpU (toMat (bmul (bmul (bword (canW (tailIdx k)).reverse) (xB (headS k)))
-      (bword (canW (tailIdx k))))) :=
-  Certificates.certificate17026.2.2.2.2.2.2
+  rw [CertificateChecks.Batch17026.xM_eq_toMat_1, CertificateChecks.Batch17026.yM_eq_toMat_2, ← toMat_bmul, ← toMat_bmul, ← toMat_bmul, ← toMat_bmul]
+  exact CertificateChecks.Batch17026.wE_conj_bits_5 k s
 
 theorem wE_tail_conj
     {k : Fin 120} (hk : k ≠ 0) :
     (wE (tailIdx k))⁻¹ * xE (headS k) * wE (tailIdx k) ∈ Ugrp := by
   rw [wE, wordProd_inv, mem_Ugrp, conj_coe, wordProd_coe, wordProd_coe]
   change IsUpU (_ * xM (headS k) * _)
-  rw [xM_eq_toMat, ← toMat_bmul, ← toMat_bmul]
-  exact wE_tail_conj_bits k hk
+  rw [CertificateChecks.Batch17026.xM_eq_toMat_1, ← toMat_bmul, ← toMat_bmul]
+  exact CertificateChecks.Batch17026.wE_tail_conj_bits_6 k hk
 
 end CFSG.Quasithin.JonesParshall.Curtis

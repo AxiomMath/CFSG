@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import CFSG.Permutation.FiveTransitive.Helpers
 import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -20,7 +21,7 @@ theorem sevenCycle_isCycle : sevenCycle.IsCycle := by
   · decide
   · norm_num
 
-theorem sevenCycle_card_support : sevenCycle.support.card = 7 := by
+theorem sevenCycle_card_support : sevenCycle.supportFinset.card = 7 := by
   decide
 
 @[expose] def sourceTuple : Fin 5 → Fin 25 :=
@@ -49,7 +50,7 @@ private def candidateWords (x y z : Fin 25) : List (Perm (Fin 25)) :=
   [g * h⁻¹, g ^ 2 * h⁻¹ ^ 2, g * h * g⁻¹ * h⁻¹, (g * h⁻¹) ^ 2]
 
 private def HasSmallCandidate (x y z : Fin 25) : Prop :=
-  ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.support.card ≤ 5
+  ∃ w ∈ candidateWords x y z, w ≠ 1 ∧ w.supportFinset.card ≤ 5
 
 private theorem smallCandidate_5_6_7 : HasSmallCandidate 5 6 7 := by
   refine ⟨sevenCycle * (comparisonCycle 5 6 7)⁻¹, ?_, by decide +kernel, by decide +kernel⟩
@@ -215,11 +216,11 @@ private theorem exists_relabel
         _ = triple x' y' z' i := (hint i hilow).symm
 
 private theorem card_support_permCongr (e : Perm (Fin 25)) (w : Perm (Fin 25)) :
-    (e.permCongr w).support.card = w.support.card := by
+    (e.permCongr w).supportFinset.card = w.supportFinset.card := by
   have hsupport :
-      (e.permCongr w).support = w.support.map e.toEmbedding := by
+      (e.permCongr w).supportFinset = w.supportFinset.map e.toEmbedding := by
     ext a
-    simp [Perm.mem_support]
+    simp [Perm.mem_supportFinset_iff]
   rw [hsupport, Finset.card_map]
 
 private theorem smallCandidate_of_relabel
@@ -238,12 +239,12 @@ private theorem smallCandidate_of_relabel
     have h4 := hbase (4 : Fin 7)
     have h5 := hbase (5 : Fin 7)
     have h6 := hbase (6 : Fin 7)
-    rw [sevenCycle, FiveTransitive.Helpers.permCongr_formPerm]
+    rw [sevenCycle, permCongr_formPerm]
     simp_all [basePoint]
   have hcomparison :
       e.permCongr (comparisonCycle x y z) = comparisonCycle x' y' z' := by
     rw [comparisonCycle, comparisonCycle,
-      FiveTransitive.Helpers.permCongr_formPerm]
+      permCongr_formPerm]
     have h0 := hbase (0 : Fin 7)
     have h1 := hbase (1 : Fin 7)
     have h2 := hbase (2 : Fin 7)
@@ -289,7 +290,7 @@ private theorem smallCandidate_of_relabel
     apply hwne
     apply F.injective
     simpa only [map_one] using hwone
-  · change (e.symm.permCongr w).support.card ≤ 5
+  · change (e.symm.permCongr w).supportFinset.card ≤ 5
     rwa [card_support_permCongr]
 
 private theorem triple_injective
@@ -439,7 +440,7 @@ theorem exists_small_mem_closure
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     ∃ w ∈ Subgroup.closure
         ({sevenCycle, comparisonCycle x y z} : Set (Perm (Fin 25))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate x y z hx hy hz hxy hxz hyz
   exact ⟨w, candidates_mem_closure x y z w hw, hsmall⟩

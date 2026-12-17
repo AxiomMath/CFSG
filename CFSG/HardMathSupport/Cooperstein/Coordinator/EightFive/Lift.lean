@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.AltCocycle
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
 open Equiv Equiv.Perm
 
 variable {m n : ℕ}
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-theorem perm_apply_inv_apply {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
-
-theorem perm_inv_apply_apply {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
 
 theorem inv_apply_of_apply {α : Type*} {σ : Perm α} {a b : α} (h : σ a = b) : σ⁻¹ b = a := by
   rw [Perm.inv_eq_iff_eq, h]
@@ -74,14 +66,6 @@ theorem altLift_trans {k : ℕ} (ι₁ : Fin k ↪ Fin m) (ι₂ : Fin m ↪ Fin
     rintro ⟨i, rfl⟩
     exact hx ⟨ι₁ i, rfl⟩
 
-theorem exists_notMem_of_card_lt (s : Finset (Fin n)) (h : s.card < n) : ∃ x, x ∉ s := by
-  by_contra hx
-  push Not at hx
-  have h1 : (Finset.univ : Finset (Fin n)) ⊆ s := fun x _ => hx x
-  have h2 := Finset.card_le_card h1
-  rw [Finset.card_univ, Fintype.card_fin] at h2
-  omega
-
 theorem exists_range_iff_ne (ι : Fin m ↪ Fin n) (hmn : m + 1 = n) :
     ∃ ω : Fin n, ∀ x, x ∈ Set.range ι ↔ x ≠ ω := by
   classical
@@ -133,10 +117,6 @@ theorem exists_altLift_eq (ι : Fin m ↪ Fin n) {ω : Fin n} (hι : ∀ x, x �
     exact g.2
   exact ⟨⟨σ₀, hσA⟩, Subtype.ext hσ₀g⟩
 
-theorem swap_mul_swap_apply_left {α : Type*} [DecidableEq α] {a b c : α} (hab : a ≠ b)
-    (hac : a ≠ c) : (swap a b * swap b c) a = b := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne hab hac, swap_apply_left]
-
 theorem swap_mul_swap_apply_mid {α : Type*} [DecidableEq α] {a b c : α} (hac : a ≠ c)
     (hbc : b ≠ c) : (swap a b * swap b c) b = c := by
   rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc)]
@@ -149,16 +129,6 @@ theorem swap_mul_swap_mem (α : Type*) [Fintype α] [DecidableEq α] {a b c : α
     (hbc : b ≠ c) : swap a b * swap b c ∈ alternatingGroup α := by
   rw [mem_alternatingGroup, map_mul, sign_swap hab, sign_swap hbc]
   decide
-
-theorem exists_alt_apply_eq (hn : 3 ≤ n) (a b : Fin n) :
-    ∃ g : alternatingGroup (Fin n), (g : Perm (Fin n)) a = b := by
-  by_cases hab : a = b
-  · exact ⟨1, hab⟩
-  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt ({a, b} : Finset (Fin n))
-    (lt_of_le_of_lt Finset.card_le_two (by omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc
-  refine ⟨⟨swap a b * swap b c, swap_mul_swap_mem _ hab (Ne.symm hc.2)⟩, ?_⟩
-  exact swap_mul_swap_apply_left hab (Ne.symm hc.1)
 
 theorem exists_alt_apply_eq_apply_eq (hn : 5 ≤ n) {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
     ∃ g : alternatingGroup (Fin n), (g : Perm (Fin n)) a = c ∧ (g : Perm (Fin n)) b = d := by

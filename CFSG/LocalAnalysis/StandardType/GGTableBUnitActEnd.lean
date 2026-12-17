@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdMod
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdNbr
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -63,7 +65,7 @@ theorem heart_end_pow [Finite K] (hM : UnitTB.Model φ) (hp : p.Prime) (_hp2 : p
   obtain ⟨D₁, hD₁m⟩ := exists_diagSU hM.field hpq hζp (prod_ggPairVec ζ hζ0)
   set a₁ : MulAut L' := MulAut.conj (φ D₁) with ha₁def
   have ha₁H : a₁ ∈ H := Subgroup.subset_closure ⟨D₁, _, hD₁m, hζp, rfl⟩
-  have ha₁act : ActsDiagU φ a₁ (ggPairVec i₀ j₀ ζ) := actsDiagU_conj hD₁m
+  have ha₁act : ActsDiagU φ a₁ (ggPairVec i₀ j₀ ζ) := LineU.actsDiagU_conj hD₁m
   obtain ⟨w, hw⟩ := hdiag (f a₁) (hHA (hfH a₁ ha₁H))
   have hbp : (f a₁) ^ p = 1 := hAp _ (hHA (hfH a₁ ha₁H))
   have hstab : ∀ σ : Equiv.Perm (Fin d), σ i₀ = i₀ → σ j₀ = j₀ →
@@ -163,7 +165,7 @@ theorem heart_end_pow [Finite K] (hM : UnitTB.Model φ) (hp : p.Prime) (_hp2 : p
       ∃ a ∈ H, ActsDiagU φ a t := by
     intro t ht htp
     obtain ⟨D, hD⟩ := exists_diagSU hM.field hpq ht htp
-    exact ⟨_, Subgroup.subset_closure ⟨D, t, hD, ht, rfl⟩, actsDiagU_conj hD⟩
+    exact ⟨_, Subgroup.subset_closure ⟨D, t, hD, ht, rfl⟩, LineU.actsDiagU_conj hD⟩
   refine ⟨c, fun a ha => ?_⟩
   induction ha using Subgroup.closure_induction with
   | mem x hx =>
@@ -173,7 +175,7 @@ theorem heart_end_pow [Finite K] (hM : UnitTB.Model φ) (hp : p.Prime) (_hp2 : p
       rwa [hD, det_diagonal] at h1
     obtain ⟨a', -, ha'P, ha'E⟩ := exists_actsDiagU_of_gen (A := H) hfull hζ hp (by omega)
       (fun e => f e = e ^ c) hP1 hPmul hPv hu hDp
-    rw [actsDiagU_unique hM.surj (actsDiagU_conj hD) ha'E]
+    rw [actsDiagU_unique hM.surj (LineU.actsDiagU_conj hD) ha'E]
     exact ha'P
   | one => rw [hf1, one_pow]
   | mul x y hxm hym hx hy =>

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.TS8WrKSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8WrSylow
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -15,16 +17,10 @@ theorem orB_eq_true {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := b
 theorem notB_eq_true {a : Bool} : notB a = true ↔ a = false := by
   cases a <;> decide
 
-theorem beq_eq_true {x y : Nat} : Nat.beq x y = true ↔ x = y :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by rw [h]; exact Nat.beq_refl y⟩
-
 theorem beq_false {x y : Nat} (h : x ≠ y) : Nat.beq x y = false := by
   cases hb : Nat.beq x y
   · rfl
   · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-theorem blt_eq_true {x y : Nat} : Nat.blt x y = true ↔ x < y :=
-  ⟨Nat.le_of_ble_eq_true, Nat.ble_eq_true_of_le⟩
 
 theorem allL_eq_true {l : List Nat} {f : Nat → Bool} :
     allL l f = true ↔ ∀ x ∈ l, f x = true := by

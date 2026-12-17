@@ -36,6 +36,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -77,24 +79,13 @@ variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] (S : TwoInv E)
 
 @[expose] def ni : Module.End (ZMod 2) E := S.i + 1
 
-theorem vec_self_add (x : E) : x + x = 0 := by
-  have h2 : (1 + 1 : ZMod 2) = 0 := by decide
-  calc x + x = (1 + 1 : ZMod 2) • x := by rw [add_smul, one_smul]
-    _ = 0 := by rw [h2, zero_smul]
-
 theorem vec_eq_of_add_eq_zero (a b : E) (h : a + b = 0) : a = b := by
-  have hbb : b + b = 0 := vec_self_add b
+  have hbb : b + b = 0 := f2_add_self b
   calc a = a + 0 := (add_zero a).symm
     _ = a + (b + b) := by rw [hbb]
     _ = a + b + b := (add_assoc a b b).symm
     _ = 0 + b := by rw [h]
     _ = b := zero_add b
-
-theorem char_two : (2 : Module.End (ZMod 2) E) = 0 := by
-  have h : (2 : Module.End (ZMod 2) E) = algebraMap (ZMod 2) (Module.End (ZMod 2) E) 2 :=
-    (map_ofNat (algebraMap (ZMod 2) (Module.End (ZMod 2) E)) 2).symm
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h, h2, map_zero]
 
 theorem one_add_one_zero : (1 : Module.End (ZMod 2) E) + 1 = 0 := by
   rw [one_add_one_eq_two, char_two]
@@ -218,7 +209,7 @@ theorem nv_inj_Y (y : E) (hy : y ∈ S.Y) (h : S.nv y = 0) : y = 0 := by
 
 theorem nv_ni_X (x : E) (hx : x ∈ S.X) : S.nv (S.ni x) = S.D x := by
   have hvx : S.v x = x := (S.hXv x).1 hx
-  have hxx : x + x = 0 := vec_self_add x
+  have hxx : x + x = 0 := f2_add_self x
   show S.v (S.i x + x) + (S.i x + x) = S.v (S.i x) + S.i (S.v x)
   rw [map_add, hvx]
   calc S.v (S.i x) + x + (S.i x + x) = S.v (S.i x) + S.i x + (x + x) := by abel

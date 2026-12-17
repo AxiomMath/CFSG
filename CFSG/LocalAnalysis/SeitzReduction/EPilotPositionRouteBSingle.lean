@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteBAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -172,7 +173,7 @@ theorem exists_le_centralizer_mulEquiv_of_conj_eq_mul_single (hset : StandardSet
         Mz.subtype : Subgroup C) : Set C)) ≃* D)) :
     ∃ P : Subgroup G, P ≤ centralizer (((J.map e.symm.toMonoidHom).map L.subtype : Subgroup G) :
         Set G) ⊓ centralizer ({g⁻¹ * t * g} : Set G) ∧ Nonempty (P ≃* D) := by
-  have htC := mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨c, hc⟩ := hinner
   obtain ⟨φ', hφ', hφ'r, hφ'z⟩ := exists_coords_conjugate e g (x' := c * z₀ * c⁻¹) (y' := z₀)
     (c' := c⁻¹) (by group)

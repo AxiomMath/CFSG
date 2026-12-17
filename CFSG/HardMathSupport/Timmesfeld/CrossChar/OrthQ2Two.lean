@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Rank
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2SpComm
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -50,8 +53,8 @@ variable (hK : Nat.card K = 2)
 include hK
 
 theorem two_smul_eq_zero_of_card (v : V) : v + v = 0 := by
-  have : CharP K 2 := charP_two_of_card hK
-  exact two_smul_eq_zero K v
+  have : CharP K 2 := charP_two_of_card_two' hK
+  exact add_self_eq_zero_mod K v
 
 theorem eq_of_add_eq_zero_of_card {a b : V} (h : a + b = 0) : a = b := by
   have h2 := two_smul_eq_zero_of_card hK b
@@ -72,7 +75,7 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     exact Submodule.exists_mem_ne_zero_of_ne_bot this
   have hXw₀ : ∀ c : K, X w₀ ≠ c • w₀ := by
     intro c hc
-    rcases eq_zero_or_one_of_card hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · rw [zero_smul] at hc
       have h := hXX w₀ hw₀
       rw [hc, map_zero, zero_add] at h
@@ -92,8 +95,8 @@ theorem eq_of_commute_of_cyc3 {W : Submodule K V} (hW : finrank K W = 2) {X G : 
     intro w hw
     have hXw := hXW w hw
     have hXXw := hXW _ hXw
-    rcases eq_zero_or_one_of_card hK a with rfl | rfl <;>
-      rcases eq_zero_or_one_of_card hK b with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl <;>
+      rcases eq_zero_or_eq_one_of_card hK b with rfl | rfl
     · exfalso
       apply hw₀0
       refine hGinj w₀ hw₀ ?_
@@ -159,14 +162,14 @@ theorem cyc3_of_no_fixed {W : Submodule K V} (hW : finrank K W = 2) {G : V →�
   have hGGw := hGW _ hGw
   have hne : ∀ c : K, G w ≠ c • w := by
     intro c hc
-    rcases eq_zero_or_one_of_card hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · rw [zero_smul] at hc
       exact hw0 (hGinj w hw hc)
     · rw [one_smul] at hc
       exact hw0 (hfix w hw hc)
   obtain ⟨a, b, hab⟩ := eq_add_smul_of_not_mem hW hw hGw hw0 hne _ hGGw
-  rcases eq_zero_or_one_of_card hK a with rfl | rfl <;>
-    rcases eq_zero_or_one_of_card hK b with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK a with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hK b with rfl | rfl
   · rw [zero_smul, zero_smul, add_zero] at hab
     exact absurd (hGinj w hw (hGinj _ hGw hab)) hw0
   · rw [zero_smul, one_smul, zero_add] at hab

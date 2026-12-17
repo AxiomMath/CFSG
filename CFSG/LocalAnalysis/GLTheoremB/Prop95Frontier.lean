@@ -23,6 +23,6 @@ theorem lemma97_holds : Lemma97 :=
 
 theorem prop95_of_iv (hC : Prop95IvChev) (hA : Prop95IvAlt) : Prop95 :=
   prop95_of lemma96_holds lemma97_holds (prop95i_of lemma97_holds) prop95ii_holds
-    prop95iii_holds hC hA
+    CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.prop95iii_of_two hC hA
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Parts

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofU3Inn
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,47 +27,6 @@ variable {M : Type*} [Group M]
 
 @[expose] def threeClosureIn (I T : Subgroup M) : Subgroup M :=
   Subgroup.closure {τ | τ ∈ I ⊓ Subgroup.centralizer (T : Set M) ∧ τ ^ 3 = 1}
-
-theorem conj_mem_closure_of_gen {s : Set M} {g : M} (hs : ∀ x ∈ s, g * x * g⁻¹ ∈ s)
-    {y : M} (hy : y ∈ Subgroup.closure s) : g * y * g⁻¹ ∈ Subgroup.closure s := by
-  have hle : Subgroup.closure s ≤ (Subgroup.closure s).comap (MulAut.conj g).toMonoidHom :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.subset_closure (hs x hx)
-  exact hle hy
-
-theorem eq_one_of_mem_two_of_cube' {Q : Subgroup M} (hQ : IsPGroup 2 Q) {x : M} (hx : x ∈ Q)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨e, he⟩ := hQ ⟨x, hx⟩
-  have he' : x ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  have h1 := orderOf_dvd_of_pow_eq_one he'
-  have h2 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ e) 3 := Nat.Coprime.pow_left e (by norm_num)
-  rw [← orderOf_eq_one_iff]
-  exact Nat.eq_one_of_dvd_coprimes hcop h1 h2
-
-theorem conj_mem_range_conj' {X : Type*} [Group X] (τ : MulAut X) {x : MulAut X}
-    (hx : x ∈ (MulAut.conj : X →* MulAut X).range) :
-    τ * x * τ⁻¹ ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨y, rfl⟩ := hx
-  refine ⟨τ y, ?_⟩
-  ext m
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
-theorem eq_of_sq_eq_one_of_isCyclic {α : Type*} [Group α] [Finite α] [IsCyclic α] {x y : α}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have := Fintype.ofFinite α
-  have h := IsCyclic.card_pow_eq_one_le (α := α) (n := 2) (by norm_num)
-  by_contra hxy
-  have hsub : ({1, x, y} : Finset α) ⊆ Finset.univ.filter (fun a : α => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    rcases ha with rfl | rfl | rfl <;> simp [*]
-  have hcard : ({1, x, y} : Finset α).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx1, Ne.symm hy1⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem eq_bot_of_threeClosure [Finite M] {I D T V W : Subgroup M}
     (hI : ∀ g x : M, x ∈ I → g * x * g⁻¹ ∈ I) (hDodd : Odd (Nat.card D)) (hVi : V ≤ I)
@@ -99,7 +64,7 @@ theorem eq_bot_of_threeClosure [Finite M] {I D T V W : Subgroup M}
   have hWN : ∀ w ∈ W, ∀ y ∈ N, w * y * w⁻¹ ∈ N := fun w hw y hy =>
     conj_mem_closure_of_gen (hgen w hw) hy
   have hP₀N : N ≤ Subgroup.normalizer ((W ⊓ N : Subgroup M) : Set M) := fun n hn =>
-    CFSG.RankThree.GroupTheory.SteinbergBY.mem_normalizer_inf (hNW hn) (Subgroup.le_normalizer hn)
+    mem_normalizer_inf_of_mem (hNW hn) (Subgroup.le_normalizer hn)
   have hcen := ha (W ⊓ N) inf_le_right (hW2.to_le inf_le_left) hP₀N
   have hWC : W ≤ Subgroup.centralizer (N : Set M) := by
     intro w hw
@@ -122,7 +87,7 @@ theorem eq_bot_of_threeClosure [Finite M] {I D T V W : Subgroup M}
         have e : w * τ * w⁻¹ = c * τ := by rw [hc]; group
         rw [e, (show Commute c τ from hcτ).mul_pow, hτs.2, mul_one] at h4
         exact h4
-      have hc1 : c = 1 := eq_one_of_mem_two_of_cube' hW2 hcW h3
+      have hc1 : c = 1 := S4Free.eq_one_of_pow_three hW2 hcW h3
       have e : w * τ * w⁻¹ = τ := by
         calc w * τ * w⁻¹ = c * τ := by rw [hc]; group
           _ = τ := by rw [hc1, one_mul]

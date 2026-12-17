@@ -14,7 +14,7 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 
 theorem sec7nt2_of (hB : Sec3Inputs) : Sec7NT2 := by
   intro G _ _ L hS hL c h5 h7 hRT L1 P1 P0 hcfg
-  refine y7n_isSylowIn_top_of_normalizer_le hcfg.syl fun n hn => ?_
+  refine y63_sylow_of_normalizer_le hcfg.syl fun n hn => ?_
   have hconj : conjSub n P1 = P1 :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hn
   have hM : conjSub n (M3 c.s) = M3 c.s := y7n_char_M3 hB hS hL c h5 h7 hRT hcfg hconj

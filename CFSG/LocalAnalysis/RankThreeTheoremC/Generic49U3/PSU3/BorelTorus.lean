@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Sylow
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelBasic
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,26 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
 open CFSG.Open
 
 section Counting
-
-private theorem cube_eq_one_of_eq {E : Type} [Field E] (σ : E ≃+* E) (hσ : Function.Involutive σ)
-    {x y : E} (hx : x ≠ 0) (hy : y ≠ 0)
-    (h : x * (σ x)⁻¹ ^ 2 = y * (σ y)⁻¹ ^ 2) : (x / y) ^ 3 = 1 := by
-  have hx' : σ x ≠ 0 := (map_ne_zero σ).2 hx
-  have hy' : σ y ≠ 0 := (map_ne_zero σ).2 hy
-  have h1 : x * σ y ^ 2 = y * σ x ^ 2 := by
-    field_simp at h
-    linear_combination h
-  have h2 : σ x * y ^ 2 = σ y * x ^ 2 := by
-    have := congrArg σ h1
-    simpa [map_mul, map_pow, hσ x, hσ y] using this
-  have h3 : σ x ^ 2 * x * y * (y ^ 3 - x ^ 3) = 0 := by
-    linear_combination x * (σ x * y ^ 2 + σ y * x ^ 2) * h2 + x ^ 4 * h1
-  have h4 : y ^ 3 - x ^ 3 = 0 := by
-    rcases mul_eq_zero.1 h3 with h | h
-    · exact absurd h (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hx') hx) hy)
-    · exact h
-  rw [div_pow, div_eq_one_iff_eq (pow_ne_zero 3 hy)]
-  linear_combination -h4
 
 private theorem addSubgroup_eq_top_of_closed {E : Type} [Field E] [Finite E] {p : ℕ} [Fact p.Prime]
     (hp : 4 ≤ p) (hE : Nat.card E = p ^ 2) (σ : E ≃+* E) (hσ : Function.Involutive σ)
@@ -91,18 +74,6 @@ open CFSG.UnitaryThreeRecognition.Model
 variable {E : Type} [Field E] (J : HermitianForm 3 E)
   (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
 
-private theorem coord_comm_of_fst_zero (z w : Coord J) (hz : z.1.1 = 0) : z * w = w * z := by
-  apply Subtype.ext
-  rw [coord_mul_val, coord_mul_val]
-  ext <;> simp [hz, add_comm]
-
-private theorem root_mem_center_of_fst_zero (z : Coord J) (hz : z.1.1 = 0) :
-    root J hJ z ∈ rootGroup J hJ ⊓
-      Subgroup.centralizer (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J)) := by
-  refine ⟨root_mem_rootGroup J hJ z, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
-  obtain ⟨w, rfl⟩ := (mem_rootGroup J hJ).1 hg
-  rw [← map_mul, ← map_mul, coord_comm_of_fst_zero J z w hz]
-
 private def fstSet (A : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) : AddSubgroup E where
   carrier := {a | ∃ w : Coord J, w.1.1 = a ∧ root J hJ w ∈ A}
   zero_mem' := ⟨1, rfl, by rw [map_one]; exact A.one_mem⟩
@@ -139,9 +110,9 @@ private theorem model_torus_irreducible [Finite E] {p : ℕ} [Fact p.Prime] (hp5
       Subgroup.centralizer (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J))
   · exact Or.inl (le_antisymm hA hZA)
   right
-  obtain ⟨x, hxA, hxZ⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  obtain ⟨x, hxA, hxZ⟩ := not_le_iff_exists_mem_notMem.1 hA
   obtain ⟨z, rfl⟩ := (mem_rootGroup J hJ).1 (hAR hxA)
-  have hz : z.1.1 ≠ 0 := fun h => hxZ (root_mem_center_of_fst_zero J hJ z h)
+  have hz : z.1.1 ≠ 0 := fun h => hxZ (GL83P3U3RemarkAux.root_mem_center_of_fst_zero J hJ z h)
   have hz1 : z.1.1 ∈ fstSet J hJ A := ⟨z, rfl, hxA⟩
   have htop : fstSet J hJ A = ⊤ :=
     addSubgroup_eq_top_of_closed (by omega) hE J.conj J.conj_involutive (fstSet J hJ A) hz1 hz
@@ -153,7 +124,7 @@ private theorem model_torus_irreducible [Finite E] {p : ℕ} [Fact p.Prime] (hp5
   have h0 : (w⁻¹ * w').1.1 = 0 := by
     rw [coord_mul_val, coord_inv_val]
     simp [hw1]
-  have h1 := hZA (root_mem_center_of_fst_zero J hJ (w⁻¹ * w') h0)
+  have h1 := hZA (GL83P3U3RemarkAux.root_mem_center_of_fst_zero J hJ (w⁻¹ * w') h0)
   have h2 : root J hJ w' = root J hJ w * root J hJ (w⁻¹ * w') := by
     rw [← map_mul, mul_inv_cancel_left]
   rw [h2]
@@ -172,7 +143,7 @@ theorem u3_torus_irreducible {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {K : Type}
     CFSG.AGLEmbedding.UnitaryModel.exists_equiv_psu
       (CFSG.AGLEmbedding.UnitaryModel.statedClassicalModel hd he)
   obtain ⟨S, hS⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_sylow_eq_rootGroup J hJ hK' hfix hf
-  obtain ⟨e', he'⟩ := CFSG.AGLEmbedding.UnitaryModel.exists_equiv_map_eq e T S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e T S
   have hU : (T : Subgroup K).map e'.toMonoidHom =
       CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((T : Subgroup K) : Set K)).map e'.toMonoidHom =
@@ -185,9 +156,9 @@ theorem u3_torus_irreducible {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {K : Type}
           (CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ : Set _) := by
     ext y
     obtain ⟨x, rfl⟩ := e'.surjective y
-    rw [CFSG.AGLEmbedding.UnitaryModel.mem_map_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU,
-      CFSG.AGLEmbedding.UnitaryModel.mem_map_iff,
-      CFSG.AGLEmbedding.UnitaryModel.mem_centralizer_map_iff]
+    rw [mem_map_equiv_iff, Subgroup.mem_inf, Subgroup.mem_inf, ← hU,
+      mem_map_equiv_iff,
+      AGLEmbedding.ReeModel.mem_centralizer_map_iff]
   have hAR : A.map e'.toMonoidHom ≤ CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ :=
     hU ▸ Subgroup.map_mono hAT
   have hZA' : CFSG.UnitaryThreeRecognition.Model.rootGroup J hJ ⊓

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -15,7 +16,7 @@ section Group
 variable {Y : Type} [Group Y] [Finite Y]
 
 theorem eq_top_of_isL3_of_dvd (h : IsL3 Y 1) {R : Subgroup Y} (h42 : 42 ∣ Nat.card R) : R = ⊤ := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   have hmul : Nat.card R * R.index = 168 := by
     rw [R.card_mul_index, card_eq_of_isL3 h]
   obtain ⟨k, hk⟩ := h42
@@ -118,7 +119,7 @@ theorem two_dvd_orderOf_of_inverts (h : IsL3 Y 1) {P : Subgroup Y} (hP : Nat.car
 theorem eq_top_of_isL3_of_mem_normalizer (h : IsL3 Y 1) {K P : Subgroup Y} (hPK : P ≤ K)
     (hP : Nat.card P = 3) {a b : Y} (ha : a ∈ normalizer (K : Set Y)) (ha7 : 7 ∣ orderOf a)
     (hb : b ∈ normalizer (K : Set Y)) (hbP : ∀ x ∈ P, b * x * b⁻¹ = x⁻¹) : K = ⊤ := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   let N := normalizer (K : Set Y)
   have h3dvd : 3 ∣ Nat.card N := by
     have hle : P ≤ N := hPK.trans K.le_normalizer
@@ -147,7 +148,7 @@ theorem eq_top_of_isL3_of_mem_normalizer (h : IsL3 Y 1) {K P : Subgroup Y} (hPK 
 omit [Finite Y] in
 theorem exists_inner_of_isL3_of_odd (h : IsL3 Y 1) (φ : MulAut Y) (hφ : Odd (orderOf φ)) :
     ∃ y : Y, orderOf y = orderOf φ ∧ ∀ z : Y, φ z = y * z * y⁻¹ := by
-  have hs : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have hs : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   let conj : Y →* MulAut Y := MulAut.conj
   have hker : conj.ker = Subgroup.center Y := by
     ext g

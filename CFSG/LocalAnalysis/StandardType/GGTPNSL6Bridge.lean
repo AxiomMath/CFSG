@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaCard
 public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.RankThree.PartOne.KFCL.BlockSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -53,26 +56,6 @@ private theorem sl6b_disjoint_map_conj {G : Type*} [Group G] {X Y : Subgroup G}
   subst hba
   rw [Subgroup.disjoint_def.mp hXY ha hb, map_one]
 
-private theorem sl6b_map_conj_inv {G : Type*} [Group G] (g : G) (X : Subgroup G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom = MonoidHom.id G := by
-    ext x
-    change (MulAut.conj g⁻¹) ((MulAut.conj g) x) = x
-    rw [MulAut.conj_apply, MulAut.conj_apply]
-    group
-  rw [h, Subgroup.map_id]
-
-private theorem sl6b_map_inv_conj {G : Type*} [Group G] (g : G) (X : Subgroup G) :
-    (X.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom = MonoidHom.id G := by
-    ext x
-    change (MulAut.conj g) ((MulAut.conj g⁻¹) x) = x
-    rw [MulAut.conj_apply, MulAut.conj_apply]
-    group
-  rw [h, Subgroup.map_id]
-
 theorem sl6b_centralizer_blocks_equiv {n : ℕ}
     {t : SpecialLinearGroup (Fin (n + 1)) F2} (ht3 : t ^ 3 = 1) :
     ∃ Z Λ : Subgroup (SpecialLinearGroup (Fin (n + 1)) F2),
@@ -114,7 +97,7 @@ theorem sl6b_centralizer_blocks_equiv {n : ℕ}
     rw [card_zeroCoords ε k' hbin, ← hsupp]
   have hΛcard : (classSet (fun i => (k' i : ZMod 3)) 1).card = supp t / 2 := by
     rw [card_classSet k' hbin, hsupp2]
-  have : Finite (AdjoinRoot phi3) := finite_adjoinRoot
+  have : Finite (AdjoinRoot phi3) := AGLEmbedding.ToralCensus.finite_adjoinRoot
   refine ⟨(zeroBlk ε k').map (MulAut.conj A).toMonoidHom,
     (classBlk ε k').map (MulAut.conj A).toMonoidHom, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
@@ -148,9 +131,9 @@ theorem sl6b_centralizer_blocks_equiv {n : ℕ}
         (Subgroup.centralizer ({Y'} : Set (SpecialLinearGroup (Fin (n + 1)) F2))) := by
       have h := isComponentOf_map_conj hJ A⁻¹
       rw [hcent] at h
-      rwa [sl6b_map_conj_inv A (Subgroup.centralizer ({Y'} : Set _))] at h
+      rwa [map_conj_inv_map_conj_eq A (Subgroup.centralizer ({Y'} : Set _))] at h
     have hJJ : J = (J.map (MulAut.conj A⁻¹).toMonoidHom).map (MulAut.conj A).toMonoidHom := by
-      rw [sl6b_map_inv_conj A J]
+      rw [map_conj_map_conj_inv_self A J]
     rcases comp_eq_zeroBlk_or_classBlk ε k' hbin hJ' with h | h
     · left
       rw [hJJ, h]
@@ -170,15 +153,10 @@ private theorem sl6b_card_quotCenter_of_iso_sl {G : Type} [Group G] {K : Type} [
     Nat.card (G ⧸ Subgroup.center G) = Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL a K)) :=
   Nat.card_congr (sl6b_quotCenter_equiv_projSL e).toEquiv
 
-private theorem sl6b_subsingleton_quotient {G : Type*} [Group G] [Subsingleton G]
-    (N : Subgroup G) : Subsingleton (G ⧸ N) := by
-  change Subsingleton (Quotient (QuotientGroup.leftRel N))
-  infer_instance
-
 private theorem sl6b_card_projSL_zero :
     Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F2)) = 1 := by
   have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 F2)) :=
-    sl6b_subsingleton_quotient (G := CFSG.Open.StatedSL 0 F2) _
+    subsingleton_quot (G := CFSG.Open.StatedSL 0 F2) _
   exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
 
 private theorem sl6b_card_psl_two_eq {a : ℕ} (ha : a ≤ 6)
@@ -208,7 +186,7 @@ private theorem sl6b_card_psl_four_eq {b : ℕ} (hb : b ≤ 3)
   interval_cases b
   · have h1 : Nat.card (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 (GaloisField 2 2))) = 1 := by
       have : Subsingleton (CFSG.Open.StatedProj (CFSG.Open.StatedSL 0 (GaloisField 2 2))) :=
-        sl6b_subsingleton_quotient (G := CFSG.Open.StatedSL 0 (GaloisField 2 2)) _
+        subsingleton_quot (G := CFSG.Open.StatedSL 0 (GaloisField 2 2)) _
       exact Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
     rw [h1] at h; norm_num at h
   · rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL
@@ -220,18 +198,6 @@ private theorem sl6b_card_psl_four_eq {b : ℕ} (hb : b ≤ 3)
       GaloisField.card 2 2 (by norm_num)] at h
     norm_num at h
   · rfl
-
-private theorem sl6b_eq_A22_of_ggLabelIso {lab : LargeEvenLabel}
-    (hiso : GGLabelIso lab ⟨.A, 2, 2⟩) : lab = ⟨.A, 2, 2⟩ := by
-  rcases hiso with h | h | h | h | h | h | h | h
-  · exact h
-  · exact absurd h.2.1 (by decide)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd (congrArg LargeEvenLabel.tag h.1) (by decide)
 
 theorem sl6b_supp_six
     {t : SpecialLinearGroup (Fin 6) F2} (ht3 : t ^ 3 = 1)
@@ -282,7 +248,7 @@ theorem sl6b_supp_six
       simp [LargeEvenInLambda2]
     have hiso := ggLabelRigidInput_holds ⟨.A, 3, 1⟩ ⟨.A, 2, 2⟩ _
       hΛ31 hΛ22 hlab31 hJ
-    exact absurd (sl6b_eq_A22_of_ggLabelIso hiso) (by simp)
+    exact absurd (ltqSl_iso_A22 hiso) (by simp)
   ·
     rw [hJΛ] at hcardJ
     have hcard : Nat.card
@@ -430,7 +396,7 @@ private theorem sl6b_classBlk_commutant
     exact one_ne_zero h1
   have hm_exists : ∃ m : ℕ, μ 0 = AdjoinRoot.root phi3 ^ m := by
     have hμpow : μ 0 ^ 3 = 1 := by
-      have : Finite (AdjoinRoot phi3) := CoordSL.finite_adjoinRoot
+      have : Finite (AdjoinRoot phi3) := AGLEmbedding.ToralCensus.finite_adjoinRoot
       let : Fintype (AdjoinRoot phi3) := Fintype.ofFinite _
       have hcard : Fintype.card (AdjoinRoot phi3) = 4 := by
         rw [← Nat.card_eq_fintype_card, natCard_adjoinRoot_phi3]
@@ -545,7 +511,7 @@ theorem sl6b_component_commutant
         Set (SpecialLinearGroup (Fin 6) F2))) := by
     have h := isComponentOf_map_conj hcomp A⁻¹
     rw [hcent] at h
-    rwa [sl6b_map_conj_inv A (Subgroup.centralizer
+    rwa [map_conj_inv_map_conj_eq A (Subgroup.centralizer
       ({SLNS.nsSL ε (C := rootMat phi3) det_rootMat_phi3 k'} : Set _))] at h
   have hJ'class : J.map (MulAut.conj A⁻¹).toMonoidHom =
       classBlk (n := 5) (s := 3) (r := 0) ε (fun _ : Fin 3 => 1) := by

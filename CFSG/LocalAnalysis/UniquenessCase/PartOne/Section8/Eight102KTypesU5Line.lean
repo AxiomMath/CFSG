@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF.R6LeviA
 public import CFSG.RankThree.PartOne.KF.R56Final
 import CFSG.GroupTheory.ConjTransport
 import CFSG.RankThree.PartTwo.KFacts.KS222U5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -131,23 +132,23 @@ theorem u5_conj_line (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
     · subst ζ'
       refine ⟨(suQ 5 hK h)⁻¹, Or.inl ?_⟩
       rw [zpowers_suQ_eq_of_eq hK hxy hcase, hYy,
-        ← CFSG.GroupTheory.map_conj_zpowers (suQ 5 hK h) y,
-        CFSG.GroupTheory.map_conj_map_conj_inv (suQ 5 hK h) (Subgroup.zpowers y)]
+        ← map_conj_zpowers (suQ 5 hK h) y,
+        map_conj_inv_map_conj_eq (suQ 5 hK h) (Subgroup.zpowers y)]
     · subst ζ'
       refine ⟨(suQ 5 hK h)⁻¹, Or.inl ?_⟩
       rw [zpowers_suQ_eq_of_inv hK hxy (by rw [hcase, bA6_inv hζ hζ']), hYy,
-        ← CFSG.GroupTheory.map_conj_zpowers (suQ 5 hK h) y,
-        CFSG.GroupTheory.map_conj_map_conj_inv (suQ 5 hK h) (Subgroup.zpowers y)]
+        ← map_conj_zpowers (suQ 5 hK h) y,
+        map_conj_inv_map_conj_eq (suQ 5 hK h) (Subgroup.zpowers y)]
   · rcases eq_or_eq_inv_of_cube hK h3 h1 hζ'3 hζ'1 with hζ'eq | hζ'eq
     · subst ζ'
       refine ⟨(suQ 5 hK h)⁻¹, Or.inr ?_⟩
       rw [zpowers_suQ_eq_of_eq hK hxy hcase, hYy,
-        ← CFSG.GroupTheory.map_conj_zpowers (suQ 5 hK h) y,
-        CFSG.GroupTheory.map_conj_map_conj_inv (suQ 5 hK h) (Subgroup.zpowers y)]
+        ← map_conj_zpowers (suQ 5 hK h) y,
+        map_conj_inv_map_conj_eq (suQ 5 hK h) (Subgroup.zpowers y)]
     · subst ζ'
       refine ⟨(suQ 5 hK h)⁻¹, Or.inr ?_⟩
       rw [zpowers_suQ_eq_of_inv hK hxy (by rw [hcase, b6_inv hζ hζ']), hYy,
-        ← CFSG.GroupTheory.map_conj_zpowers (suQ 5 hK h) y,
-        CFSG.GroupTheory.map_conj_map_conj_inv (suQ 5 hK h) (Subgroup.zpowers y)]
+        ← map_conj_zpowers (suQ 5 hK h) y,
+        map_conj_inv_map_conj_eq (suQ 5 hK h) (Subgroup.zpowers y)]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KTypes

@@ -36,7 +36,7 @@ theorem fixedWords_twist : ∀ ω ∈ fixedWords, ∀ i : Fin TwistTag.E6.tag.ra
 theorem negAlpha2Word_smul :
     (coxeterSystem TwistTag.E6.tag).wordProd negAlpha2Word • e6HighestRoot =
       -Pi.single (e6Idx 1) 1 := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide
 
 theorem weylTwist_negAlpha2Word :
@@ -107,23 +107,19 @@ theorem exists_alpha2_split
       List.map_nil, List.prod_cons, List.prod_cons, List.prod_nil, mul_one, ← pinnedX_single,
       ← hc, mul_assoc, theta_mul_comm (pinnedX_mem_parabolicRadical hα2 _) (c e6HighestRoot)]
 
-theorem diagramMap_mul_self' :
-    diagramMap TwistTag.E6 E * diagramMap TwistTag.E6 E = 1 :=
-  diagramMap_E6_mul_self
-
 theorem sq_mul_diagramMap'
     (a : ModGL TwistTag.E6.tag E) :
     (a * diagramMap TwistTag.E6 E) ^ 2 =
       a * (diagramMap TwistTag.E6 E * a * (diagramMap TwistTag.E6 E)⁻¹) := by
   have hPinv : (diagramMap TwistTag.E6 E)⁻¹ = diagramMap TwistTag.E6 E :=
-    (eq_inv_of_mul_eq_one_left diagramMap_mul_self').symm
+    (eq_inv_of_mul_eq_one_left diagramMap_E6_mul_self).symm
   rw [sq, hPinv]
   calc a * diagramMap TwistTag.E6 E * (a * diagramMap TwistTag.E6 E) =
         a * (diagramMap TwistTag.E6 E * a * diagramMap TwistTag.E6 E) *
           (diagramMap TwistTag.E6 E * diagramMap TwistTag.E6 E) := by
-        rw [diagramMap_mul_self', mul_one]
+        rw [diagramMap_E6_mul_self, mul_one]
         group
-    _ = _ := by rw [diagramMap_mul_self', mul_one]
+    _ = _ := by rw [diagramMap_E6_mul_self, mul_one]
 
 theorem radCoord_invariant_of_sq
     (h2 : (2 : E) = 0) {a : ModGL TwistTag.E6.tag E}
@@ -203,7 +199,7 @@ theorem twistHom_pinnedX_of_two
     {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) (d : E) :
     twistHom TwistTag.E6 E σ (pinnedX TwistTag.E6.tag E α d) =
       pinnedX TwistTag.E6.tag E (permLattice TwistTag.E6.perm α) (σ d) := by
-  rw [twistHom_apply, units_map_entrywiseHom_pinnedX', diagramMap_conj_pinnedX_of_two h2 hα]
+  rw [twistHom_apply, LocalAnalysis.WeakClosure81.units_map_entrywiseHom_pinnedX_E6, diagramMap_conj_pinnedX_of_two h2 hα]
 
 theorem exists_fixed_lift
     (h2 : (2 : E) = 0) {σ : E →+* E} (hσσ : ∀ c, σ (σ c) = c)
@@ -424,7 +420,7 @@ theorem detector_case
   refine ⟨ω, hω, ?_⟩
   have hperm : (radList.map fun α =>
       (coxeterSystem TwistTag.E6.tag).wordProd ω • α).Perm radList := by
-    simp only [wordProd_smul]
+    simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact fixedWords_perm ω hω
   obtain ⟨ha', hc'⟩ := radCoord_wordElt_conj h2 ω hperm ha
   have hα2 : (Pi.single (e6Idx 1) 1 : Fin TwistTag.E6.tag.rank → ℤ) ∈ degOneList := by decide
@@ -432,7 +428,7 @@ theorem detector_case
       radCoord a f := by
     rw [hc' _ hα2]
     congr 1
-    rw [inv_smul_eq_iff, wordProd_smul, hωf]
+    rw [inv_smul_eq_iff, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', hωf]
   obtain ⟨q, hq, hqa⟩ := exists_alpha2_split ha'
   rw [hcf] at hqa
   have hnP : diagramMap TwistTag.E6 E * wordElt E ω * (diagramMap TwistTag.E6 E)⁻¹ =

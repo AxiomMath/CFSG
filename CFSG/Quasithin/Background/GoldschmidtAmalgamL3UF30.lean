@@ -31,7 +31,7 @@ theorem exists_ne_one_mem_Vv_inf {m : ℕ} (hU : Nat.card (conjClosure V B) = 8)
   have hmt : vtype (p m) = false := hp.vtype_false_of_even_start rfl hv0 (by omega) hev
   have hbt : vtype (p (m + 1)) = true := hp.vtype_true_of_odd_start rfl hv0 le_rfl hev.add_one
   have h2t : vtype (p 2) = false := hp.vtype_false_of_even_start rfl hv0 (by omega) (by decide)
-  obtain ⟨x₀, hx₀V, hx₀Q⟩ := IsConcreteLE.not_le_iff_exists.1 hcrit
+  obtain ⟨x₀, hx₀V, hx₀Q⟩ := not_le_iff_exists_mem_notMem.1 hcrit
   have hx₀m : x₀ ∈ stab (p m) :=
     h.Vv_le_stab_A hb hv0 (by rw [hp 0 m (Nat.zero_le _) (by omega)]; omega) hx₀V
   have hx₀b : x₀ ∈ stab (p (m + 1)) :=
@@ -77,7 +77,7 @@ theorem exists_swap {m : ℕ} (hb : critDist (A ⊔ B) A B V = m + 1) (hm : 2 �
     have h2 := CosetGeom.dist_triangle (rfl : A ⊔ B = A ⊔ B) v (p 0) (p (m - 2))
     have h3 := hp 0 (m - 2) (Nat.zero_le _) (by omega)
     omega
-  obtain ⟨g, hgV, hgQ⟩ := IsConcreteLE.not_le_iff_exists.1 hbad
+  obtain ⟨g, hgV, hgQ⟩ := not_le_iff_exists_mem_notMem.1 hbad
   have hg2 : g ∈ ballStab 1 (p (m - 2)) := hd1 hgV
   have hgu : g ∈ stab (p (m - 1)) := ballStab_le_stab_of_dist_le
     (by rw [hp (m - 2) (m - 1) (by omega) (by omega)]; omega) hg2

@@ -317,7 +317,7 @@ theorem relIndex_centralizerMod_centralizer_eq_card {H Q Z T : Subgroup G} {c : 
   change K.relIndex C = Nat.card ↥(Z ⊓ Subgroup.centralizer (T : Set G))
   have hKn : IsNormalIn H Q K := isNormalIn_centralizer hZc hHQ hQH hcQ hc
   have hNK : H ≤ Subgroup.normalizer (K : Set G) := fun g hg =>
-    B6.mem_normalizer_of_forall_mem (fun x hx => hKn.2 g hg x hx)
+    r5e_mem_normalizer_of_conj (fun x hx => hKn.2 g hg x hx)
       (fun x hx => by simpa using hKn.2 g⁻¹ (H.inv_mem hg) x hx)
   have hKC : K ≤ C := by
     intro k hk
@@ -451,7 +451,7 @@ theorem mem_omegaOneCenterOf_of_central_fixed {H Q : Subgroup G} {c : G} (hQ : I
     have hzΩ : z ∈ omegaOneCenterOf Q := hc g hg
     have hz2 : z ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf hzΩ
     have hzc : z * c = c * z :=
-      ((Subgroup.mem_centralizer_iff.mp (A4.omegaOneCenterOf_le_centerOf Q hzΩ).2) c hcQ).symm
+      ((Subgroup.mem_centralizer_iff.mp (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q hzΩ).2) c hcQ).symm
     have hgc : g * c * g⁻¹ = z * c := by rw [hzdef]; group
     have hconj : g * c ^ 2 * g⁻¹ = c ^ 2 := by
       calc

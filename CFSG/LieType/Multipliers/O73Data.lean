@@ -43,3 +43,65 @@ theorem beta_check :
   Certificates.certificate10006.2.2.2
 
 end CFSG.LieType.Multipliers.O73
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.LieType.Multipliers.O73
+
+public theorem dec_injective
+    : Function.Injective fun x : Fin 2187 => dec x := by
+  intro x y h
+  have hx := code_dec_check x
+  have hy := code_dec_check y
+  simp only at h
+  rw [h] at hx
+  exact Fin.ext (hx.symm.trans hy)
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.YGroups
+open CFSG.YGroups.ModelNative
+open CFSG.LieType.Multipliers.O73
+open Matrix
+
+public theorem rMat_mul_self
+    (i : Fin 8) : rMat (vecs i) * rMat (vecs i) = 1 :=
+  (vecs_check.2.2.2.1 i).2
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.YGroups
+open CFSG.YGroups.ModelNative
+open CFSG.LieType.Multipliers.O73
+open Matrix
+
+public theorem tMat_mul_self
+    (i : Fin 8) : tMat (vecs i) * tMat (vecs i) = 1 :=
+  (vecs_check.2.2.2.1 i).1
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+
+namespace CFSG.LieType.Multipliers.O73
+
+public theorem dec_surjective
+    : Function.Surjective fun x : Fin 2187 => dec x := by
+  have hcard : Nat.card (Idx → ZMod 3) ≤ Nat.card (Fin 2187) := by
+    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_fun]
+    simp
+  exact (HardMathSupport.Dickson.I271.TabFi23O7.dec_injective.bijective_of_nat_card_le hcard).2
+
+end CFSG.LieType.Multipliers.O73
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabFi23O7
+open CFSG.LieType.Multipliers.O73
+
+public theorem dec_code (v : Idx → ZMod 3) :
+    dec (code v) = v := by
+  obtain ⟨x, rfl⟩ := LieType.Multipliers.O73.dec_surjective v
+  simp only
+  rw [code_dec_check x]
+
+end CFSG.HardMathSupport.Dickson.I271.TabFi23O7

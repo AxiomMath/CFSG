@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModFixNative
 import CFSG.Certificates.Kernel.Cnum.XorCols
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -29,7 +30,7 @@ private theorem root_eq (r : Nat) : chkFixRoot r =
         (fixWords r).all (fun s => decide (ca (wc s) d 11 0 < 2048)) &&
           (!(fixWords r).all (fun s => ca (wc s) d 11 0 == d) || d == 0 || d == r)) := by
   unfold chkFixRoot
-  refine band_congr_right (all_congr' fun d hd => ?_)
+  refine band_congr_right (all_congr_memF fun d hd => ?_)
   have hd' : d < 2 ^ 11 := by
     show d < 2048
     exact List.mem_range.1 hd
@@ -37,7 +38,7 @@ private theorem root_eq (r : Nat) : chkFixRoot r =
     fun s => lin_eq (g := fun x => s.foldr act x) (word_xor s) hd'
   simp only [key]
 
-private theorem chkFix_true : chkFix = true := by
+public theorem chkFix_true : chkFix = true := by
   unfold chkFix
   rw [root_eq, root_eq]
   decide +kernel
@@ -45,9 +46,5 @@ private theorem chkFix_true : chkFix = true := by
 end CFSG.EvenSporadicStandard.J4Std.DataMod
 
 namespace Certificates
-
-open CFSG.EvenSporadicStandard.J4Std.DataMod in
-theorem certificate25140 : chkFix = true :=
-  CFSG.EvenSporadicStandard.J4Std.DataMod.chkFix_true
 
 end Certificates

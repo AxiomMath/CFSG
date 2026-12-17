@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F918Z2Model
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Quasithin.Background.F918Z0Def
 
 public section
 

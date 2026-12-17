@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14328d
 public import CFSG.Quasithin.H13.L32NLem14330a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_m_F4 : ∃ m ∈ L, m * z * m⁻¹ = z ∧ m * (g⁻¹ * z * g) *
 
 theorem mem_normalizer_V1_F4 {m : G} (hmz : m * z * m⁻¹ = z) :
     m ∈ Subgroup.normalizer (fsuV1 T V : Set G) := by
-  refine mem_normalizer_of_maps fun w hw => ?_
+  refine mem_normalizer_of_forall_conj_mem fun w hw => ?_
   rcases C.S.eq_of_mem_V1_F4 C.z_mem C.z_ne hw with rfl | rfl
   · rw [mul_one, mul_inv_cancel]
     exact one_mem _
@@ -55,7 +56,7 @@ theorem exists_second_F4 (h1222 : Stmt12_2_2_F4) : ∃ (T' V₂' : Subgroup G) (
   have hmN := C.mem_normalizer_V1_F4 hmz
   have hmV := C.L_le_F4 hmL
   have hV1' : CFSG.conjugate (fsuV1 T V) m⁻¹ = fsuV1 T V :=
-    conjugate_eq_self ((Subgroup.normalizer _).inv_mem hmN)
+    CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hmN)
   have hs' := setting1282One_conj C.setting C.S.TV_F4 hmL
   rw [hV1'] at hs'
   have hzz := C.mul_self_V_F4 C.z_V_F4

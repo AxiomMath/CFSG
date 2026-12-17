@@ -74,9 +74,9 @@ theorem ggSpJoinEndNodeSomeInput_of_inputs (hMp : GGInnerDiagMpInput) (hlift : G
   have hx1 : x ≠ 1 := (hcfg.1.2.2.2.2.2.2.1).2.2.1
   have hxp : x ^ p = 1 := hBs.2.1.2 x hxBs
   have hcomp₁inj : Function.Injective (ψ₁.comp (lam (0 : Fin (m + 1)))) :=
-    hψ₁inj.comp (lam_injective (0 : Fin (m + 1)))
+    hψ₁inj.comp (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin (m + 1)))
   have hcomp₂inj : Function.Injective (φ₂.comp (lam (0 : Fin (m + 1)))) :=
-    hφ₂inj.comp (lam_injective (0 : Fin (m + 1)))
+    hφ₂inj.comp (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin (m + 1)))
   have hg : g ^ p = 1 := by
     apply hcomp₁inj
     show ψ₁ (lam (0 : Fin (m + 1)) (g ^ p)) = ψ₁ (lam (0 : Fin (m + 1)) 1)

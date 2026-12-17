@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyHypG0
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcReflLinear
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -117,7 +118,7 @@ theorem apply_conj_coroot_eq_zero (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs) 
     mem_ggAutomizer_iff.mp (ggAutomizer_mono Bs le_top hrA)
   have hgz : ((T.root i).comp ((ggLin (p := p) T.model u).symm : T.V →ₗ[ZMod p] T.V))
       (ggLin (p := p) T.model u (T.coroot i)) = 2 := by
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     exact T.root_coroot_self i
   have hLr : ggLin (p := p) T.model (u * T.simple i * u⁻¹) = reflection hgz :=
     ggLin_eq_reflection T.model hgz (T.conj_simple_apply u i)
@@ -186,7 +187,7 @@ theorem mem_ggFixedSubmodule_of_commute (hp2 : p ≠ 2)
   rw [hfφ] at h1
   have h3 : (2 : ZMod p) • ggLin (p := p) T.model φ y = (2 : ZMod p) • y := by
     linear_combination (norm := module) h1
-  exact smul_right_injective T.V (zmod_two_ne_zero hp2) h3
+  exact smul_right_injective T.V (two_ne_zero_of_ne_two hp2) h3
 
 include T in
 theorem unique [Finite G] (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)

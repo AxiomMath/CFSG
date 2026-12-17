@@ -11,6 +11,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResOutF4
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutG2
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdx
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,7 +49,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
       rw [hwg, mul_smul, mul_smul, inv_smul_smul, simple_smul, reflect_single_self, smul_neg]
     have h1 : (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ =
         rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) := by
-      rw [← rootChar_neg_eq_inv, ← hwα, hw']
+      rw [← ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, ← hwα, hw']
     have h2 : rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) ^ (2 : ℤ) = 1 := by
       rw [zpow_two]
       calc _ = (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ *
@@ -75,21 +76,21 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
       rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
       exact rootChar_pow_of_pow_eq_one hap g2r
     rw [hb, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add,
-      CFSG.LieType.Chevalley.rootChar_zsmul, ha0, h3, one_mul]
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ha0, h3, one_mul]
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   ·
-    have hw1 : w = 1 := weyl_G2_ext (by rw [h1, one_smul]) (by rw [h2, one_smul])
+    have hw1 : w = 1 := ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (by rw [h1, one_smul]) (by rw [h2, one_smul])
     rw [hw1]
     exact one_mem _
   ·
-    refine hrefl 1 g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl 1 g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
@@ -103,13 +104,13 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
         by decide]
       norm_num)
   ·
-    refine hrefl (simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
@@ -117,7 +118,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
   ·
     have hwe : w = (simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) *
         simple .G2 g2ia := by
-      refine weyl_G2_ext ?_ ?_
+      refine ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_
       · rw [h1]
         simp only [hinv, mul_smul, simple_smul]
         exact List.ofFn_injective (by decide +kernel)
@@ -129,7 +130,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
   ·
     have hwe : w = simple .G2 g2ia *
         (simple .G2 g2ir * simple .G2 g2ia * (simple .G2 g2ir)⁻¹) := by
-      refine weyl_G2_ext ?_ ?_
+      refine ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_
       · rw [h1]
         simp only [hinv, mul_smul, simple_smul]
         exact List.ofFn_injective (by decide +kernel)
@@ -139,7 +140,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
     rw [hwe]
     exact mul_mem hsa hsb
   ·
-    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
@@ -147,7 +148,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three_kd264alg
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
@@ -229,14 +230,6 @@ end E6Defs
 section Adjoint
 
 
-private theorem natCast_three_ne_zero_kd264alg {L : Type} [Field L] [CharP L 2] :
-    ((3 : ℕ) : L) ≠ 0 := by
-  have h2 : ((2 : ℕ) : L) = 0 := CharP.cast_eq_zero L 2
-  have h3 : ((3 : ℕ) : L) = 1 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, Nat.cast_add, h2, zero_add, Nat.cast_one]
-  rw [h3]
-  exact one_ne_zero
-
 theorem mem_inner_of_mem_innAutDerived_E_eight_kd264alg {τ : Tag}
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 8)
     {β : MulAut ↥(adjointGroup τ K)} (hβmem : β ∈ innAutDerived ↥(adjointGroup τ K))
@@ -251,7 +244,7 @@ theorem mem_inner_of_mem_innAutDerived_E_eight_kd264alg {τ : Tag}
     refine (hker _).2 ⟨g, 1, fun h => ?_⟩
     simp [rootDiagUnit_one, MulAut.conj_apply]
   have hle : innAutDerived ↥(adjointGroup τ K) ≤ Θ.ker :=
-    sup_le hinner (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ hcomm)
+    sup_le hinner (excres_commutator_le_ker Θ hcomm)
   obtain ⟨g, a, hga⟩ := (hker β).1 (hle hβmem)
   have hβeq : β = MulAut.conj g * rootDiagAut τ K a := by
     refine MulEquiv.ext fun h => Subtype.ext ?_
@@ -306,7 +299,7 @@ theorem compAlgAt_adjointGroup_kd264alg
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hq8 : S.D.q = 8 := by rw [hSq, hK]
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three natCast_three_ne_zero_kd264alg
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three ggTw_cast_three_ne_zero
     (fun _ => Or.inr (by rw [hq8]; norm_num)) hT hap h1
   have hN := card_eq_of_compAlgEight_kd264alg e he hiso
   exact centerQuotientHom_mem_innAutDerived_of_langSetup_kd264alg S hq8 ι hinj hrange hT hap h1
@@ -377,7 +370,7 @@ theorem not_card_compAlgEight_of_inner_kd264alg {τ : Tag} {L : Type} [Field L] 
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN4 : 4 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
   rw [hVcard, D.hKcard, he3, ← pow_mul] at hdvd
   have hdvd' : 2 ^ (3 * D.s * (posRoots (componentRoots (rootCharHom a) i)).ncard) ∣
@@ -656,8 +649,8 @@ set_option linter.unusedSectionVars false
 theorem excAlgTypeAAt_F4_kd264alg : ExcAlgTypeAAt .F4 := by
   intro L _ _ _ p₀ S hq8 a hT hap h1 i _ hN
   by_contra hnA
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-  rcases f4_nonA_casesP Nat.prime_three (by norm_num) S natCast_three_ne_zero_kd264alg hTp h1 i
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  rcases f4_nonA_casesP Nat.prime_three (by norm_num) S ggTw_cast_three_ne_zero hTp h1 i
     hnA with ⟨hr, hn⟩ | ⟨v, J, -, -, hr, hn⟩
   · exact not_card_compAlgEight_of_inner_kd264alg S hq8 hT i
       (twistInner_of_shape S hT i 2 8 hr hn (by omega) (by omega) (by omega) (by omega))
@@ -670,8 +663,8 @@ theorem excAlgTypeAAt_E8_kd264alg : ExcAlgTypeAAt .E8 := by
   intro L _ _ _ p₀ S hq8 a hT hap h1 i _ hN
   classical
   by_contra hnA
-  have h3L := natCast_three_ne_zero_kd264alg (L := L)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have h3L := ggTw_cast_three_ne_zero (K := L)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have := finite_rationalComponent S a i
   obtain ⟨v, μ, x, c, -, hc, -, hlen, -, hrank, hncard⟩ :=
     exists_cand_of_class kacE8 facts_E8 e8_tree e8_adj e8_check e8_lt e8_card S Nat.prime_three
@@ -727,8 +720,8 @@ theorem excAlgTypeAAt_E7_kd264alg : ExcAlgTypeAAt .E7 := by
   intro L _ _ _ p₀ S hq8 a hT hap h1 i _ hN
   classical
   by_contra hnA
-  have h3L := natCast_three_ne_zero_kd264alg (L := L)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have h3L := ggTw_cast_three_ne_zero (K := L)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have := finite_rationalComponent S a i
   obtain ⟨v, μ, x, c, -, hc, -, hlen, -, hrank, hncard⟩ :=
     exists_cand_of_class kacE7 facts_E7 e7_tree e7_adj e7_check e7_lt e7_card S Nat.prime_three
@@ -781,8 +774,8 @@ theorem excAlgTypeAAt_E6_of_kd264alg (hR1 : E6D4OuterNotEight) : ExcAlgTypeAAt .
   intro L _ _ _ p₀ S hq8 a hT hap h1 i hqs hN
   classical
   by_contra hnA
-  have h3L := natCast_three_ne_zero_kd264alg (L := L)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have h3L := ggTw_cast_three_ne_zero (K := L)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have := finite_rationalComponent S a i
   obtain ⟨v, μ, x, c, -, hc, -, hlen, -, hrank, hncard⟩ :=
     exists_cand_of_class kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt e6_card S Nat.prime_three
@@ -822,8 +815,8 @@ set_option linter.unusedSectionVars false
 theorem excAlgTypeAAt_G2_kd264alg : ExcAlgTypeAAt .G2 := by
   intro L _ _ _ p₀ S _ a _ hap h1 i _ _
   by_contra hnA
-  exact false_of_g2Class_nonAP Nat.prime_three S natCast_three_ne_zero_kd264alg
-    (rootDiagUnit_pow_eq_one_of_forall hap) h1 i hnA
+  exact false_of_g2Class_nonAP Nat.prime_three S ggTw_cast_three_ne_zero
+    (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1 i hnA
 
 private theorem ne_one_of_rootDiagUnit_ne_one_kd264alg {τ : Tag} {L : Type} [Field L]
     {a : Fin τ.rank → Lˣ} (h1 : rootDiagUnit τ a ≠ 1) : a ≠ 1 := fun h =>
@@ -920,7 +913,7 @@ theorem compAlgAt_adjointGroup_E6_kd264alg {K : Type} [Field K] [Finite K] (hK :
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hq8 : S.D.q = 8 := by rw [hSq, hK]
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three natCast_three_ne_zero_kd264alg
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S Nat.prime_three ggTw_cast_three_ne_zero
     (fun h => absurd h (by decide)) hT hap h1
   have hN := card_eq_of_compAlgEight_kd264alg e he hiso
   have hβ : ∀ c, ι (MulAut.conj x c) = rootDiagUnit .E6 a * ι c * (rootDiagUnit .E6 a)⁻¹ :=

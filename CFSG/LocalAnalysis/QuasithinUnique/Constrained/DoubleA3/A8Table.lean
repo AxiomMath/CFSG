@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Transpor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -139,7 +141,7 @@ theorem tabA8_of_model {G : Type} [Group G] {J K : Subgroup G} {t : G}
     exact hψalt y
   have hKcard : Nat.card (modelImg J ψ K) = 360 := by
     rw [card_modelImg hψinj hKJ, Nat.card_congr e₀.toEquiv]
-    exact card_alt6'
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hKperf0 : ⁅K, K⁆ = K :=
     Subgroup.isPerfect_iff.mp (BenderBranch.isQuasisimple_of_isComponentIn hKcomp).1
   have hKperf : ⁅modelImg J ψ K, modelImg J ψ K⁆ = modelImg J ψ K := by

@@ -75,22 +75,10 @@ theorem lemma12_7_5K_of (hK41 : Lemma12_7_5K41) (hK31 : Lemma12_7_5K31) : Lemma1
 
 namespace S127.L5
 
-theorem det_eq_one {n : ℕ} {F : Type} [Field F] (g : ↥(CFSG.Assembly.LowTwoRank.StatedSL n F)) :
-    ((g : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).det = 1 := by
-  obtain ⟨g, hg⟩ := g
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hx
-  | one => simp
-  | mul x y _ _ hx hy => simp [Matrix.det_mul, hx, hy]
-  | inv x _ hx =>
-    have h1 := congrArg Matrix.det (Units.inv_mul x)
-    rw [Matrix.det_mul, hx, mul_one, Matrix.det_one] at h1
-    exact h1
-
 theorem sq_eq_one_of_mulVec_eq {F : Type} [Field F] [CharP F 2]
     (g : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F)) {w : Fin 2 → F} (hw : w ≠ 0)
     (hg : ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec w = w) : g ^ 2 = 1 := by
-  have hdet := det_eq_one g
+  have hdet := B5.P5.det_statedSL g
   set A : Matrix (Fin 2) (Fin 2) F := ((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) with hA
   rw [Matrix.det_fin_two] at hdet
   have e0 := congrFun hg 0

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.KF.F1322OmegaIdx
 public import CFSG.RankThree.PartOne.KF.F1322OmegaRefl
 public import CFSG.RankThree.PartOne.KF.F1322OmegaInv
 public import CFSG.RankThree.PartOne.S12.OmegaFiveAlt
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 
@@ -18,9 +21,6 @@ open Matrix CFSG.RankThree.SubgroupLists CFSG.RepresentationTheory
 theorem alt_five_involution_inverts :
     ∀ z : alternatingGroup (Fin 5), z * z = 1 → z ≠ 1 →
       ∃ u : alternatingGroup (Fin 5), u ^ 5 = 1 ∧ u ≠ 1 ∧ z * u * z = u⁻¹ := by
-  decide +kernel
-
-theorem alt_five_orders : ∀ z : alternatingGroup (Fin 5), z ^ 2 = 1 ∨ z ^ 3 = 1 ∨ z ^ 5 = 1 := by
   decide +kernel
 
 theorem neg_mem_soGL_of_isometry {K : Type*} [Field K] {M : Matrix (Fin 3) (Fin 3) K}
@@ -57,12 +57,12 @@ theorem five_case {M : Matrix (Fin 3) (Fin 3) (ZMod 5)} (hMt : Mᵀ = M)
     ∀ s ∈ D, ∀ t ∈ D, orderOf (s * t) ≤ 3 := by
   obtain ⟨e⟩ := OmegaAlt.omegaGL_equiv_alternating M hMt hdet
   have hp5 : 5 ≤ 5 := le_refl 5
-  have h2 : (2 : ZMod 5) ≠ 0 := two_ne_zero_zmod (by norm_num)
+  have h2 : (2 : ZMod 5) ≠ 0 := CFSG.two_ne_zero_of_ne_two (by norm_num)
   have hiso : ∀ t ∈ D, (t : Matrix (Fin 3) (Fin 3) (ZMod 5))ᵀ * M *
       (t : Matrix (Fin 3) (Fin 3) (ZMod 5)) = M := fun t ht =>
     refl_isometry hp5 hMt hdet hirr (hDrefl t ht) (hnorm t ht)
   have hsoNeg : ∀ t ∈ D, -t ∈ soGL M := fun t ht =>
-    neg_mem_soGL_of_isometry (hiso t ht) (det_refl (hDrefl t ht))
+    neg_mem_soGL_of_isometry (hiso t ht) (N1322.IsRefl.det_eq (hDrefl t ht))
   have htt : ∀ t ∈ D, t * t = 1 := fun t ht => (hDrefl t ht).sq
   have hnot : ∀ t ∈ D, -t ∉ omegaGL M := by
     intro t ht hmem

@@ -108,6 +108,11 @@ import CFSG.RankThree.PartTwo.Sec8.Standing
 import CFSG.RankThree.S4Free.SuzukiEight
 import Certificates.Certificate14953
 import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -134,7 +139,7 @@ namespace Item89Res2
 
 theorem perfectResidual_eq_commutator {Q : Type} [Group Q] (h : Group.IsPerfect (commutator Q)) :
     perfectResidual Q = commutator Q := by
-  refine le_antisymm ?_ (Item87Res2Proof.le_perfectResidual_of_isPerfect h)
+  refine le_antisymm ?_ (Sec4.Res4Seven.le_perfectResidual_of_isPerfect h)
   have h1 : perfectResidual Q ≤ Subgroup.derivedSeries Q 1 := iInf_le _ 1
   rwa [Subgroup.derivedSeries_one] at h1
 
@@ -151,11 +156,11 @@ theorem perfectResidual_perm_six :
 noncomputable def perfectResidualEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) :
     perfectResidual A ≃* perfectResidual B :=
   ((perfectResidual A).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (KFacts.perfectResidual_map_mulEquiv e))
+    (MulEquiv.subgroupCongr (perfectResidual_map_mulEquiv e))
 
 noncomputable def perfectResidualEquivSelf {A : Type} [Group A] (h : Group.IsPerfect A) :
     perfectResidual A ≃* A :=
-  (MulEquiv.subgroupCongr (KFacts.perfectResidual_eq_top_of_isPerfect h)).trans Subgroup.topEquiv
+  (MulEquiv.subgroupCongr (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect h)).trans Subgroup.topEquiv
 
 theorem type_of_projSp {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m)
     (e : C ≃* projSp 2 (GaloisField 2 m)) :
@@ -171,7 +176,7 @@ theorem type_of_projSp {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m)
     set eR : perfectResidual C ≃* alternatingGroup (Fin 6) :=
       (perfectResidualEquiv ψ).trans (MulEquiv.subgroupCongr perfectResidual_perm_six) with heR
     refine ⟨Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨eR⟩))))), ?_⟩
-    rw [Nat.card_congr eR.toEquiv, KFacts.card_alternatingGroup_six]
+    rw [Nat.card_congr eR.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · have h4 : 4 ≤ Nat.card (GaloisField 2 m) := by
       rw [hF]
@@ -196,7 +201,7 @@ theorem type_of_projSp {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m)
     refine Dvd.dvd.mul_left (Dvd.dvd.mul_right ?_ _) _
     have h4 : (2 ^ m) ^ 2 = 4 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
     rw [h4]
-    exact Item87Proof.three_dvd_four_pow_sub_one m
+    exact three_dvd_four_pow_sub_one m
 
 section Types
 
@@ -253,7 +258,7 @@ theorem type_of_isoGTwoEven {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m) (h : I
       have := congrArg (MulEquiv.subgroupCongr (commutator_def Q)) h'
       simpa using this
     have hcp : Group.IsPerfect (commutator Q) :=
-      Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     have hres : perfectResidual Q = commutator Q := perfectResidual_eq_commutator hcp
     set eR : perfectResidual C ≃* projSU 3 3 1 :=
       ((perfectResidualEquiv e).trans (MulEquiv.subgroupCongr hres)).trans eU with heR
@@ -287,7 +292,7 @@ theorem type_of_isoGTwoEven {C : Type} [Group C] {m : ℕ} (hm : 1 ≤ m) (h : I
     refine Dvd.dvd.mul_left ?_ _
     have h4 : (2 ^ m) ^ 2 = 4 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
     rw [h4]
-    exact Item87Proof.three_dvd_four_pow_sub_one m
+    exact three_dvd_four_pow_sub_one m
 
 end Types
 

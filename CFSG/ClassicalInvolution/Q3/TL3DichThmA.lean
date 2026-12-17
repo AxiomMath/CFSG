@@ -38,10 +38,6 @@ theorem TightDatum.comm_mem (hd : TightDatum R S t) {g r : Y} (hg : g * t = t * 
     (Subgroup.mem_normalizer_iff.mp (hd.mem_normalizer_R_of_comm hg) r).mp hr
   exact R.mul_mem h1 (R.inv_mem hr)
 
-theorem comm_of_ne {A B : Subgroup Y} (hA : CFSG.IsComponent A) (hB : CFSG.IsComponent B)
-    (hne : A ≠ B) {x y : Y} (hx : x ∈ A) (hy : y ∈ B) : x * y = y * x :=
-  AscThmA.mul_comm_of_ne hA hB hne hx hy
-
 theorem TightDatum.conjSub_t_eq (hd : TightDatum R S t)
     (hq8 : Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2)) {A : Subgroup Y}
     (hA : CFSG.IsComponent A) : conjSub t A = A := by
@@ -89,7 +85,7 @@ theorem TightDatum.conjSub_t_eq (hd : TightDatum R S t)
   set d : Y := x * (t * x * t⁻¹) with hd_def
   have hxt : t * x * t⁻¹ ∈ conjSub t A := conj_mem_conjSub hx
   have hdt : d * t = t * d := by
-    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (comm_of_ne hAt hA htA hxt hx)
+    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt hx)
     rw [hd_def]
     calc x * (t * x * t⁻¹) * t = (t * x * t⁻¹) * x * t := by rw [hc]
       _ = t * (x * (t * x * t⁻¹)) := by rw [htinv]; group
@@ -98,9 +94,9 @@ theorem TightDatum.conjSub_t_eq (hd : TightDatum R S t)
     have := conj_mem_conjSub (n := r * t) (A.inv_mem hx)
     simpa [mul_assoc] using this
   have hu2 : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-  have hc1 := comm_of_ne hArt hA hrtne hu1 ha
-  have hc2 := comm_of_ne hAr hA hrA hu2 ha
-  have hc3 := comm_of_ne hAt hA htA hxt ha
+  have hc1 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hArt hA hrtne hu1 ha
+  have hc2 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu2 ha
+  have hc3 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt ha
   have e : d * r * d⁻¹ * r⁻¹ =
       x * (t * x * t⁻¹) * (r * (t * x⁻¹ * t⁻¹) * r⁻¹) * (r * x⁻¹ * r⁻¹) := by
     rw [hd_def]; group
@@ -126,7 +122,7 @@ theorem TightDatum.not_centralizes (hd : TightDatum R S t) {A : Subgroup Y}
   refine TightA.false_of_solvable_covers hA.1 hd.isSolvable (W := R) fun x hx => ?_
   refine ⟨x * r * x⁻¹ * r⁻¹, hd.comm_mem (htA x hx) hrR, fun a ha => ?_⟩
   have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-  have hc := comm_of_ne hAr hA hrA hu ha
+  have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu ha
   calc x * r * x⁻¹ * r⁻¹ * a * (x * r * x⁻¹ * r⁻¹)⁻¹
       = x * ((r * x⁻¹ * r⁻¹) * a) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
     _ = x * a * x⁻¹ := by rw [hc]; group

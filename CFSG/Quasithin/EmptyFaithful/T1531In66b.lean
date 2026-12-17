@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1531In66a
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,10 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.S1417 CFSG.Quasithin.T1531O4
 open CFSG.LieType.BorelTits
 
 section Helpers
-
-theorem perm_three_key : ∀ g : Equiv.Perm (Fin 3), g ^ 2 = 1 →
-    (∀ c : Equiv.Perm (Fin 3), (g * (c * g * c⁻¹)) ^ 2 = 1) → g = 1 := by
-  decide +kernel
 
 theorem mulAut_key {E : Type*} [Group E] [IsKleinFour E] (σ : MulAut E) (h1 : σ ^ 2 = 1)
     (h2 : ∀ τ : MulAut E, (σ * (τ * σ * τ⁻¹)) ^ 2 = 1) : σ = 1 := by
@@ -28,36 +29,14 @@ theorem sq_eq_one_of_pow {E : Type*} [Group E] [IsKleinFour E] {σ : MulAut E} {
     (h : σ ^ 2 ^ n = 1) : σ ^ 2 = 1 := by
   have h6 : orderOf σ ∣ 2 * 3 := by
     have := orderOf_dvd_natCard σ
-    rw [CFSG.kleinFour_automorphism_card] at this
+    rw [kleinFourAut_card] at this
     simpa using this
   have hn : orderOf σ ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h
   have hcop : Nat.Coprime (orderOf σ) 3 :=
     Nat.Coprime.coprime_dvd_left hn (Nat.Coprime.pow_left n (by norm_num))
   exact orderOf_dvd_iff_pow_eq_one.mp (hcop.dvd_of_dvd_mul_right h6)
 
-theorem dvd_card_of_mem {α : Type*} [Group α] {A : Subgroup α} {a : α} (ha : a ∈ A) :
-    orderOf a ∣ Nat.card A := by
-  have := orderOf_dvd_natCard (⟨a, ha⟩ : A)
-  rwa [Subgroup.orderOf_mk] at this
-
 variable {G : Type*} [Group G]
-
-theorem conjAct_apply_coe''' (W : Subgroup G) (g : Subgroup.normalizer (W : Set G)) (w : W) :
-    ((conjAct W g w : W) : G) = g * w * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply W g w
-
-theorem conjAct_eq_one_iff''' (W : Subgroup G) (x : Subgroup.normalizer (W : Set G)) :
-    conjAct W x = 1 ↔ (x : G) ∈ Subgroup.centralizer (W : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff x
-
-theorem mem_autOn_iff''' {X V : Subgroup G} {a : MulAut V} :
-    a ∈ autOn X V ↔ ∃ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ X ∧
-      conjAct V ⟨x, hx⟩ = a :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff_exists
-
-theorem conjAct_mem_autOn {X V : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hxX : x ∈ X) : conjAct V ⟨x, hx⟩ ∈ autOn X V :=
-  mem_autOn_iff'''.mpr ⟨x, hx, hxX, rfl⟩
 
 end Helpers
 
@@ -94,7 +73,7 @@ theorem induces_GL (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
   have hTEN : TE153 T E ≤ Subgroup.normalizer (E : Set G) := inf_le_right
   have hyN : y ∈ Subgroup.normalizer (E : Set G) := hYEN hyYE
   have hyH : y ∈ YE153 Mc M E ⊔ TE153 T E := Subgroup.mem_sup_left hyYE
-  have hσ₃ : conjAct E ⟨y, hyN⟩ ∈ autOn (YE153 Mc M E ⊔ TE153 T E) E := conjAct_mem_autOn hyN hyH
+  have hσ₃ : conjAct E ⟨y, hyN⟩ ∈ autOn (YE153 Mc M E ⊔ TE153 T E) E := AutOn.conjAct_mem_autOn_of_mem hyN hyH
   have hσ₃ne : conjAct E ⟨y, hyN⟩ ≠ 1 := fun h => by
     have h0 := (conjAct_eq_one_iff''' E ⟨y, hyN⟩).1 h
     apply hye
@@ -115,7 +94,7 @@ theorem induces_GL (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     hMN (c.hyp.T_le ht₀TE.1)
   have ht₀H : t₀ ∈ YE153 Mc M E ⊔ TE153 T E := Subgroup.mem_sup_right ht₀TE
   have hσ₂ : conjAct E ⟨t₀, ht₀N⟩ ∈ autOn (YE153 Mc M E ⊔ TE153 T E) E :=
-    conjAct_mem_autOn ht₀N ht₀H
+    AutOn.conjAct_mem_autOn_of_mem ht₀N ht₀H
   have hσ₂ne : conjAct E ⟨t₀, ht₀N⟩ ≠ 1 := fun h => by
     have h0 := (conjAct_eq_one_iff''' E ⟨t₀, ht₀N⟩).1 h
     apply hte'
@@ -124,7 +103,7 @@ theorem induces_GL (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     group
   have hσ₂2 : conjAct E ⟨t₀, ht₀N⟩ ^ 2 = 1 := by
     have hsqV : conjAct (VZ T M) ⟨t₀ * t₀, (Subgroup.normalizer _).mul_mem ht₀V ht₀V⟩ = 1 := by
-      have hmem := c2 _ (conjAct_mem_autOn ht₀V ht₀TE)
+      have hmem := c2 _ (AutOn.conjAct_mem_autOn_of_mem ht₀V ht₀TE)
       rw [← map_mul] at hmem
       exact hmem
     have hC : t₀ * t₀ ∈ Subgroup.centralizer (VZ T M : Set G) :=
@@ -138,16 +117,16 @@ theorem induces_GL (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     exact Subgroup.centralizer_le L.le_V hC
   have hord₂ : orderOf (conjAct E ⟨t₀, ht₀N⟩) = 2 := orderOf_eq_prime hσ₂2 hσ₂ne
   have h3 : 3 ∣ Nat.card (autOn (YE153 Mc M E ⊔ TE153 T E) E) := by
-    have := dvd_card_of_mem hσ₃
+    have := orderOf_dvd_card_of_mem hσ₃
     rwa [hord₃] at this
   have h2 : 2 ∣ Nat.card (autOn (YE153 Mc M E ⊔ TE153 T E) E) := by
-    have := dvd_card_of_mem hσ₂
+    have := orderOf_dvd_card_of_mem hσ₂
     rwa [hord₂] at this
   have h6 : 6 ∣ Nat.card (autOn (YE153 Mc M E ⊔ TE153 T E) E) :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 2 3) h2 h3
   have hdvd : Nat.card (autOn (YE153 Mc M E ⊔ TE153 T E) E) ∣ 6 := by
     have := Subgroup.card_subgroup_dvd_card (autOn (YE153 Mc M E ⊔ TE153 T E) E)
-    rwa [CFSG.kleinFour_automorphism_card] at this
+    rwa [kleinFourAut_card] at this
   exact CFSG.kleinFour_automorphism_subgroup_eq_top_of_card_six E _ (Nat.dvd_antisymm hdvd h6)
 
 omit [Finite G] in
@@ -166,7 +145,7 @@ theorem le_centralizer_of_normal {E K Q : Subgroup G} [IsKleinFour ↥E]
   have hqN : q ∈ Subgroup.normalizer (E : Set G) := hKN (hQK hq)
   have h1 := mulAut_key (conjAct E ⟨q, hqN⟩) (hsq q hq hqN) (fun τ => by
     have hτ : τ ∈ autOn K E := hK ▸ Subgroup.mem_top τ
-    obtain ⟨k, hkN, hkK, rfl⟩ := mem_autOn_iff'''.mp hτ
+    obtain ⟨k, hkN, hkK, rfl⟩ := AutOn.mem_autOn_iff_exists.mp hτ
     have hkq : k * q * k⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hnorm hkK) q).mp hq
     have hqq : q * (k * q * k⁻¹) ∈ Q := Q.mul_mem hq hkq
     have hqqN : q * (k * q * k⁻¹) ∈ Subgroup.normalizer (E : Set G) := hKN (hQK hqq)
@@ -184,37 +163,6 @@ section Final
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem le_normalizer_inf_centralizer {H : Subgroup G} (hHN : H ≤ Subgroup.normalizer (E : Set G)) :
-    H ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ H, ∀ x ∈ Subgroup.centralizer (E : Set G), g * x * g⁻¹ ∈
-      Subgroup.centralizer (E : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro e he
-    have hgN := hHN hg
-    have h1 : g⁻¹ * e * g ∈ E := by
-      have := (Subgroup.mem_normalizer_iff.mp (hHN (H.inv_mem hg)) e).mp he
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.mp hx (g⁻¹ * e * g) h1
-    calc e * (g * x * g⁻¹) = g * ((g⁻¹ * e * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * e * g)) * g⁻¹ := by rw [h2]
-      _ = (g * x * g⁻¹) * e := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxH, hxC⟩
-    exact ⟨H.mul_mem (H.mul_mem hg hxH) (H.inv_mem hg), key g hg x hxC⟩
-  · rintro ⟨hxH, hxC⟩
-    have h1 : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-    refine ⟨?_, ?_⟩
-    · rw [h1]
-      exact H.mul_mem (H.mul_mem (H.inv_mem hg) hxH) hg
-    · rw [h1]
-      have := key g⁻¹ (H.inv_mem hg) _ hxC
-      simpa using this
-
 theorem isPGroup_inf_centralizer (c : Ctx153 G T Mc M V₁ V₂ t) (r49 : Res15349 T Mc M V₁)
     (L : LineData153 T M V₁ V₂ E) :
     IsPGroup 2 ↥((YE153 Mc M E ⊔ TE153 T E) ⊓ Subgroup.centralizer (E : Set G)) := by
@@ -225,7 +173,7 @@ theorem isPGroup_inf_centralizer (c : Ctx153 G T Mc M V₁ V₂ t) (r49 : Res153
     sup_le_sup ((oTwoUpper_le _).trans inf_le_left) inf_le_left
   have hHM : YE153 Mc M E ⊔ TE153 T E ≤ M := hHYT.trans (sup_le (Y153_le Mc M) c.hyp.T_le)
   have hdvd1 : Nat.card ↥(Y153 Mc M ⊔ T) ∣ Nat.card (Y153 Mc M) * Nat.card T := by
-    have := S143.card_sup_mul_card_inf_of_le_normalizer (R := Y153 Mc M) (U := T)
+    have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Y153 Mc M) (B := T)
       (c.hyp.T_le.trans (le_normalizer_Y153 Mc M))
     exact Dvd.intro _ this
   have hNY : Nat.card ↥N ∣ Nat.card (Y153 Mc M) * Nat.card T :=
@@ -267,7 +215,7 @@ theorem isPGroup_inf_centralizer (c : Ctx153 G T Mc M V₁ V₂ t) (r49 : Res153
       c9 x (hHM hxN.1) hx3 hxN.2
     have hxMC : (x : G) ∈ M ⊓ Subgroup.centralizer (VZ T M : Set G) := ⟨hHM hxN.1, hxC⟩
     apply r49.threePrime_C
-    have := dvd_card_of_mem hxMC
+    have := orderOf_dvd_card_of_mem hxMC
     rwa [hxo] at this
   have hpos : Nat.card ↥N ≠ 0 := Nat.card_pos.ne'
   exact IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd hpos fun {q} hq hqd => hprime q hq hqd)
@@ -293,7 +241,7 @@ theorem stage15366B (h11 : StageLemma14111) (h113 : StageLemma14113) : Stage1536
     refine le_antisymm (le_inf (pCoreOf_le 2 _) ?_) ?_
     · exact le_centralizer_of_normal hHN hGL (pCoreOf_le 2 _) (le_normalizer_pCoreOf 2 _)
         (pCoreOf_isPGroup 2 _)
-    · exact le_pCoreOf_of_le_normalizer 2 inf_le_left (le_normalizer_inf_centralizer hHN) hN2
+    · exact le_pCoreOf_of_le_normalizer 2 inf_le_left (CFSG.le_normalizer_inf_centralizer' hHN) hN2
   refine ⟨c5, ?_, ⟨⟨c1, c3, fun a ha => by rw [pow_two]; exact c2 a ha⟩, c4⟩, c7, ?_, hYV, ?_,
     hpCoreH, hGL, ?_, ?_⟩
   ·
@@ -331,7 +279,7 @@ theorem stage15366B (h11 : StageLemma14111) (h113 : StageLemma14113) : Stage1536
     have hφsurj : Function.Surjective φ := by
       intro σ
       have hσ : σ ∈ autOn H E := hGL ▸ Subgroup.mem_top σ
-      obtain ⟨x, hxN, hxH, rfl⟩ := mem_autOn_iff'''.mp hσ
+      obtain ⟨x, hxN, hxH, rfl⟩ := AutOn.mem_autOn_iff_exists.mp hσ
       exact ⟨⟨x, hxH⟩, rfl⟩
     have hkerφ : φ.ker = CFSG.Open.pCore 2 ↥H := by
       have h1 : CFSG.Open.pCore 2 ↥H = (H ⊓ Subgroup.centralizer (E : Set G)).subgroupOf H := by
@@ -354,7 +302,7 @@ theorem stage15366B (h11 : StageLemma14111) (h113 : StageLemma14113) : Stage1536
   ·
     refine le_antisymm (fun g hg => ?_) (sup_le hHN hCEN)
     have hσ : conjAct E ⟨g, hg⟩ ∈ autOn (YE153 Mc M E ⊔ TE153 T E) E := hGL ▸ Subgroup.mem_top _
-    obtain ⟨h, hhN, hhH, hhg⟩ := mem_autOn_iff'''.mp hσ
+    obtain ⟨h, hhN, hhH, hhg⟩ := AutOn.mem_autOn_iff_exists.mp hσ
     have h1 : conjAct E ⟨h⁻¹ * g, (Subgroup.normalizer _).mul_mem ((Subgroup.normalizer _).inv_mem hhN) hg⟩ = 1 := by
       have e1 : (⟨h⁻¹ * g, (Subgroup.normalizer _).mul_mem ((Subgroup.normalizer _).inv_mem hhN) hg⟩ :
           ↥(Subgroup.normalizer (E : Set G))) = ⟨h, hhN⟩⁻¹ * ⟨g, hg⟩ := Subtype.ext rfl

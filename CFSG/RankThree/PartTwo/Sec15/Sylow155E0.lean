@@ -8,6 +8,7 @@ import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.LocalAnalysis.QuasithinUnique.CompNormSylow
 public import CFSG.RankThree.PartTwo.Sec15.Gagen155W315xQ
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155StepDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,14 +28,6 @@ private theorem odd_orderOf_of_coprime' {X : Type} [Group X] [Finite X] {K : Sub
     rwa [Subgroup.orderOf_mk] at this
   exact Nat.coprime_two_left.mp (hK.coprime_dvd_right h1)
 
-private theorem eq_one_of_odd_of_isPGroup' {X : Type} [Group X] {T : Subgroup X}
-    (hT : IsPGroup 2 T) {t : X} (ht : t ∈ T) (hto : Odd (orderOf t)) : t = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_orderOf.mp hT ⟨t, ht⟩
-  rw [Subgroup.orderOf_mk] at hn
-  have hcop : Nat.Coprime (orderOf t) (2 ^ n) := (Nat.coprime_two_right.mpr hto).pow_right n
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop (hn ▸ dvd_refl _))
-
 private theorem fusionIsSylowIn_sup_of_coprime {X : Type} [Group X] [Finite X]
     {T K : Subgroup X} [K.Normal] (hT : IsPGroup 2 T) (hK : Nat.Coprime 2 (Nat.card K)) :
     CFSG.Open.fusionIsSylowIn 2 T (T ⊔ K) := by
@@ -47,7 +40,7 @@ private theorem fusionIsSylowIn_sup_of_coprime {X : Type} [Group X] [Finite X]
     have := S.mul_mem (S.inv_mem (hTS ht)) hs
     simpa using this
   show t * k ∈ T
-  rw [eq_one_of_odd_of_isPGroup' hS2 hkS (odd_orderOf_of_coprime' hK hk), mul_one]
+  rw [Quasithin.F53Push.eq_one_of_odd_of_mem hS2 hkS (odd_orderOf_of_coprime' hK hk), mul_one]
   exact ht
 
 theorem le_layerOddPreimage_sup (hst : StellmacherKP) (hT4 : TheoremFourHyp G)
@@ -62,7 +55,7 @@ theorem le_layerOddPreimage_sup (hst : StellmacherKP) (hT4 : TheoremFourHyp G)
   set π : ↥V →* ↥V ⧸ O := QuotientGroup.mk' O with hπdef
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective O
   have hker : π.ker = O := QuotientGroup.ker_mk' O
-  obtain ⟨PV, hPV⟩ := Sec16.Proof165.sylow_of_fusionIsSylowIn hsyl
+  obtain ⟨PV, hPV⟩ := Proof1424Steps.sylow_of_fusionIsSylowIn hsyl
   set Sb : Sylow 2 (↥V ⧸ O) := PV.mapSurjective hπs with hSbdef
   have hSb : (Sb : Subgroup (↥V ⧸ O)) = (R.subgroupOf V).map π := by
     rw [hSbdef, Sylow.coe_mapSurjective, hPV]
@@ -90,7 +83,7 @@ theorem le_layerOddPreimage_sup (hst : StellmacherKP) (hT4 : TheoremFourHyp G)
       have h1 := odd_orderOf_of_coprime' hOc hm
       rw [← Subgroup.orderOf_coe, Subgroup.coe_inclusion] at h1
       exact h1
-    exact Subtype.ext (eq_one_of_odd_of_isPGroup' hR2 r.2 ho)
+    exact Subtype.ext (Quasithin.F53Push.eq_one_of_odd_of_mem hR2 r.2 ho)
   have hrange : ι.range = (Sb : Subgroup (↥V ⧸ O)).subgroupOf Nb := by
     ext x
     rw [MonoidHom.mem_range, Subgroup.mem_subgroupOf, hSb, Subgroup.mem_map]
@@ -182,7 +175,7 @@ theorem layerOddPreimage_eq_bot_of_isCharacteristicP {V : Subgroup G}
     MulEquiv.ofBijective (QuotientGroup.mk' (pPrimeCore 2 ↥V))
       ⟨hinj, QuotientGroup.mk'_surjective _⟩
   have hEq : layer (↥V ⧸ pPrimeCore 2 ↥V) = ⊥ := by
-    have hmap := CFSG.WholeGroup.layer_map_mulEquiv e
+    have hmap := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e
     rw [hE, Subgroup.map_bot] at hmap
     exact hmap.symm
   rw [layerOddPreimage, hEq, MonoidHom.comap_bot, QuotientGroup.ker_mk', hO, Subgroup.map_bot]
@@ -203,7 +196,7 @@ theorem le_n155_of_layerOddPreimage_le (hst : StellmacherKP) {A : Subgroup G} {c
   have hVW : V ⊓ Subgroup.normalizer (Sec16.Proof165.stellmacherSub R : Set G) ∈
       scriptQ A (lB A) :=
     mem_scriptQ_of_le hV inf_le_left
-      (Late.le_normalizer_inf hV.1.2.2 ((hAR.trans hNC).trans Subgroup.le_normalizer))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hV.1.2.2 ((hAR.trans hNC).trans Subgroup.le_normalizer))
   have hVWN : V ⊓ Subgroup.normalizer (Sec16.Proof165.stellmacherSub R : Set G) ≤ n155 A K :=
     (le_delta hVW inf_le_right).trans (hE.claim _ hCne hCR
       (Proof155Wx.stellmacherSub_subgroupOf_characteristic R))

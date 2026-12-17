@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46NQ0
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NQ0T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -78,7 +79,7 @@ theorem E0_central_one (hε : ε = 0) {e : X} (he : e ∈ S.E0 I.yi I.ki) :
 theorem comm_one (hε : ε = 0) (hγ : γ = (0, 0, 0, 0)) :
     ∀ a ∈ S.Q0 I.yi I.ki w₁ w₂, ∀ b ∈ S.Q0 I.yi I.ki w₁ w₂, a * b = b * a := by
   intro a ha b hb
-  refine comm_of_mem_closure ?_ (I.Q0_le_closure w₁ w₂ ha) (I.Q0_le_closure w₁ w₂ hb)
+  refine closure_comm ?_ (I.Q0_le_closure w₁ w₂ ha) (I.Q0_le_closure w₁ w₂ hb)
   have h12 : w₁ * w₂ = w₂ * w₁ := by
     have e := R.comm
     rw [hγ, I.wV_zero] at e

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P2
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -16,7 +19,7 @@ omit [Finite G] in
 theorem mem_normalizer_inf_coreActionKernel {X : Subgroup G} {t g : G}
     (hgX : g ∈ normalizer (X : Set G)) (hgt : g ∈ centralizer ({t} : Set G)) :
     g ∈ normalizer ((centralizer ({t} : Set G) ⊓ coreActionKernel X : Subgroup G) : Set G) :=
-  mem_normalizer_inf' (le_normalizer hgt) (mem_normalizer_coreActionKernel hgX)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hgt) (mem_normalizer_coreActionKernel hgX)
 
 omit [Finite G] in
 theorem isSylowOf_conjugate [Finite G] {T Y : Subgroup G} (hT : IsSylowOf 2 T Y) (g : G) :
@@ -52,11 +55,11 @@ theorem inf_centralizer_facts (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z :
   refine ⟨h1, h2, ?_⟩
   set Q := T ⊓ centralizer ({t} : Set G) with hQ
   have hQp : IsPGroup 2 Q := hT.isPGroup.to_le inf_le_left
-  obtain ⟨Q₁, hQ₁, hQQ₁⟩ := exists_isSylowOf_ge_of_le (le_inf inf_le_right h1) hQp
+  obtain ⟨Q₁, hQ₁, hQQ₁⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_inf inf_le_right h1) hQp
   suffices hQ₁eq : Q₁ = Q by rw [← hQ₁eq]; exact hQ₁
   by_contra hne
   have hlt : Q < Q₁ := lt_of_le_of_ne hQQ₁ (Ne.symm hne)
-  obtain ⟨x, hxQ₁, hxQ, hxN⟩ := exists_mem_normalizer_of_lt hQ₁.isPGroup hlt
+  obtain ⟨x, hxQ₁, hxQ, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hQ₁.isPGroup hlt
   have hNz := hd.normalizer_le_centralizer (by rw [← sq, ← hv.ht]; exact pow_orderOf_eq_one t)
   have hY : Q₁ ⊓ normalizer ((Q : Subgroup G) : Set G) = Q := by
     refine hQX.eq_of_le (le_inf hQQ₁ le_normalizer) (fun y hy => ?_)
@@ -105,7 +108,7 @@ theorem exists_conf (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z : G} (hv : 
   have hCtF : centralizer ({t} : Set G) ≤ normalizer (footeF L t : Set G) := by
     obtain ⟨-, -, hBmax, hBF⟩ := foote_lemma_4_5_i h hv.hM hv.ht hv.htC
     exact le_normalizer_of_mem_footeFamilyOf h.huniq hBmax.1 hBF
-  obtain ⟨P, hP, hQP⟩ := exists_isSylowOf_ge_of_le (inf_le_right : Q ≤ centralizer ({t} : Set G))
+  obtain ⟨P, hP, hQP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (inf_le_right : Q ≤ centralizer ({t} : Set G))
     hQp
   have hPF : P ⊓ coreActionKernel (footeF L t) = Q := by
     have h1 := hP.inf_of_le_normalizer (inf_le_left : centralizer ({t} : Set G) ⊓
@@ -118,7 +121,7 @@ theorem exists_conf (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z : G} (hv : 
     exact hQsylF.eq_of_le (le_inf hQP hQF) h1.le h1.isPGroup
   have hPz : P ≤ centralizer ({z} : Set G) := fun g hg => hNz (by
     rw [← hPF]
-    exact mem_normalizer_inf' (le_normalizer hg)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hg)
       (mem_normalizer_coreActionKernel (hCtF (hP.le hg))))
   obtain ⟨E, hET, hE2, hE8⟩ := exists_card_eight_le_of_isSylowOf h hv.hM hT
   have hEC : E ≤ coreActionKernel M ⊓ centralizer ({z} : Set G) :=
@@ -127,12 +130,12 @@ theorem exists_conf (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z : G} (hv : 
   set Y := normalizer (M : Set G) ⊓ centralizer ({z} : Set G) with hY
   have hP₀Y : IsSylowOf 2 P₀ Y := hP₀.of_le (le_inf hP₀N hP₀.le) inf_le_right
   have hTY : T ≤ Y := le_inf (fun x hx => (hT.le hx).1) hTz
-  obtain ⟨S₀, hS₀Y, hTS₀⟩ := exists_isSylowOf_ge_of_le hTY hT.isPGroup
+  obtain ⟨S₀, hS₀Y, hTS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hTY hT.isPGroup
   have hS₀z : IsSylowOf 2 S₀ (centralizer ({z} : Set G)) := by
     refine isSylowOf_of_card (hS₀Y.le.trans inf_le_right) ?_
     rw [hS₀Y.card_eq, ← hP₀Y.card_eq, hP₀.card_eq]
   have hCMN : coreActionKernel M ≤ normalizer (M : Set G) := fun x hx => hx.1
-  obtain ⟨S₂, hS₂, hS₀S₂⟩ := exists_isSylowOf_ge_of_le (hS₀Y.le.trans inf_le_left)
+  obtain ⟨S₂, hS₂, hS₀S₂⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hS₀Y.le.trans inf_le_left)
     hS₀Y.isPGroup
   have hT₂ := hS₂.inf_of_le_normalizer hCMN fun g hg => mem_normalizer_coreActionKernel hg
   have hT₂eq : S₂ ⊓ coreActionKernel M = T :=
@@ -168,32 +171,32 @@ theorem exists_conf (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z : G} (hv : 
       _ = z * s := by rw [hsz]
   have hS₂eq : S₂ = S₀ := hS₀z.eq_of_le hS₀S₂ hS₂z hS₂.isPGroup
   rw [hS₂eq] at hS₂ hT₂eq
-  obtain ⟨k, hkz, hk⟩ := exists_conj_le_of_isSylowOf hS₀z hPz hP.isPGroup
+  obtain ⟨k, hkz, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS₀z hPz hP.isPGroup
   set c := k⁻¹ with hc
   set M₁ := conjugate M c with hM₁
   set S₁ := conjugate S₀ c with hS₁
   set T₁ := conjugate T c with hT₁
   have hmemS₁ : ∀ x, x ∈ S₁ ↔ k⁻¹ * x * k ∈ S₀ := fun x => by
-    rw [hS₁, mem_conjugate_iff, hc, inv_inv]
+    rw [hS₁, SolAltLit.mem_conjugate_iff_conj, hc, inv_inv]
   have hPS₁ : P ≤ S₁ := fun x hx => (hmemS₁ x).mpr (hk x hx)
   have hcz : c ∈ centralizer ({z} : Set G) := inv_mem hkz
   have hCz : conjugate (centralizer ({z} : Set G)) c = centralizer ({z} : Set G) :=
     conjugate_eq_of_mem_normalizer (le_normalizer hcz)
   have hM₁F : IsFooteM L M₁ := isFooteM_conjugate h hv.hM c
   have hS₁N : IsSylowOf 2 S₁ (normalizer (M₁ : Set G)) := by
-    rw [hM₁, ← GSThmB.conjugate_normalizer]
+    rw [hM₁, ← UnbalancedCorr.conjugate_normalizer]
     exact isSylowOf_conjugate hS₂ c
   have hS₁z : IsSylowOf 2 S₁ (centralizer ({z} : Set G)) := by
     rw [← hCz]
     exact isSylowOf_conjugate hS₀z c
   have hT₁eq : T₁ = S₁ ⊓ coreActionKernel M₁ := by
-    rw [hT₁, hS₁, hM₁, coreActionKernel_conjugate, ← GSThmB.conjugate_inf, hT₂eq]
+    rw [hT₁, hS₁, hM₁, coreActionKernel_conjugate, ← OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hT₂eq]
   have hT₁C : IsSylowOf 2 T₁ (coreActionKernel M₁) := by
     rw [hT₁, hM₁, coreActionKernel_conjugate]
     exact isSylowOf_conjugate hT c
   have hT₁z : T₁ ≤ centralizer ({z} : Set G) := hT₁eq ▸ inf_le_left.trans hS₁z.le
   have hzT₁ : z ∈ T₁ := by
-    rw [hT₁, mem_conjugate_iff, hc, inv_inv,
+    rw [hT₁, SolAltLit.mem_conjugate_iff_conj, hc, inv_inv,
       show k⁻¹ * z * k = z by rw [mul_assoc, ← mem_centralizer_singleton_iff.mp hkz,
         inv_mul_cancel_left]]
     exact hd.hzT
@@ -211,11 +214,11 @@ theorem exists_conf (h : FooteSec4 G L) {M T Q₀ : Subgroup G} {t z : G} (hv : 
   have htT₁ : t ∈ T₁ := hQT₁ (mem_inf.mpr ⟨htT, mem_centralizer_singleton_iff.mpr rfl⟩)
   have hQM₁ : Q ≤ coreActionKernel M₁ ⊓ centralizer ({t} : Set G) := fun x hx =>
     mem_inf.mpr ⟨hT₁C.le (hQT₁ hx), (mem_inf.mp hx).2⟩
-  obtain ⟨Q'', hQ'', hQQ''⟩ := exists_isSylowOf_ge_of_le hQM₁ hQp
+  obtain ⟨Q'', hQ'', hQQ''⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hQM₁ hQp
   have hQ''eq : Q'' = Q := by
     by_contra hne
     have hlt : Q < Q'' := lt_of_le_of_ne hQQ'' (Ne.symm hne)
-    obtain ⟨x, hxQ'', hxQ, hxN⟩ := exists_mem_normalizer_of_lt hQ''.isPGroup hlt
+    obtain ⟨x, hxQ'', hxQ, hxN⟩ := RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hQ''.isPGroup hlt
     have hY' : Q'' ⊓ normalizer ((Q : Subgroup G) : Set G) = Q := by
       refine hQX.eq_of_le (le_inf hQQ'' le_normalizer) (fun y hy => ?_)
         (hQ''.isPGroup.to_le inf_le_left)

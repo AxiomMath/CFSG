@@ -31,9 +31,9 @@ theorem factorization_Pre (H : Hyp S R) : (Nat.card (I.Pre H)).factorization 2 =
   have h1 := (I.Pre H).card_mul_index
   rw [I.index_Pre H] at h1
   have h2 := I.factorization_normalizer H
-  rw [← h1, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+  rw [← h1, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
     show (6 : ℕ) = 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
+    add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
   have h3 : (3 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
   omega
 

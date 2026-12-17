@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -141,10 +142,6 @@ theorem exists_mul_of_conj_mem_center_D4 (ht : t * t = 1) (htX : t ∈ normalize
       _ = t * (b * w) := by rw [mul_assoc, ht, mul_one]
   · rw [mul_assoc, hZ w hw, mul_one]
 
-theorem mul_mul_mul_comm_D4 {M : Type*} [Group M] (hc : ∀ a b : M, a * b = b * a) (a b c d : M) :
-    b * a * (c * d) = a * c * (b * d) := by
-  rw [hc b a, mul_assoc, ← mul_assoc b c d, hc b c, mul_assoc c b d, ← mul_assoc a c]
-
 theorem exists_conj_eq_of_sq_eq_one_D4 (ht : t * t = 1) (htX : t ∈ normalizer (X : Set G))
     (hZ : ∀ z ∈ X ⊓ centralizer (X : Set G), z * z = 1)
     (hX : ∀ x ∈ X, x * x ∈ X ⊓ centralizer (X : Set G))
@@ -249,7 +246,7 @@ theorem exists_conj_eq_of_sq_eq_one_D4 (ht : t * t = 1) (htX : t ∈ normalizer 
     rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, QuotientGroup.ker_mk'] at h
     have hZK : Z' ≤ K := fun z hz => by
       rw [hK, mem_subgroupOf]
-      exact mem_sup_right hz
+      exact Subgroup.mem_sup_right hz
     have h1 : Nat.card (Z'.subgroupOf K) = Nat.card Z :=
       (Nat.card_congr (subgroupOfEquivOfLe hZK).toEquiv).trans
         (Nat.card_congr (subgroupOfEquivOfLe hZX).toEquiv)
@@ -757,7 +754,7 @@ theorem sylowShape_of_swap [Finite G] {A B : Subgroup G} {s : G} (hs : s * s = 1
       obtain ⟨a, ha, b, hb, rfl⟩ := hdec x hx
       have haZ : a ∈ A ⊓ centralizer (A : Set G) := by
         refine ⟨ha, mem_centralizer_iff.2 fun a' ha' => ?_⟩
-        have h1 := mem_centralizer_iff.1 hxc a' (mem_sup_left ha')
+        have h1 := mem_centralizer_iff.1 hxc a' (Subgroup.mem_sup_left ha')
         have h2 : (a' * a) * b = (a * a') * b := by
           calc (a' * a) * b = a' * (a * b) := by group
             _ = a * b * a' := h1
@@ -767,7 +764,7 @@ theorem sylowShape_of_swap [Finite G] {A B : Subgroup G} {s : G} (hs : s * s = 1
         exact mul_right_cancel h2
       have hbZ : b ∈ B ⊓ centralizer (B : Set G) := by
         refine ⟨hb, mem_centralizer_iff.2 fun b' hb' => ?_⟩
-        have h1 := mem_centralizer_iff.1 hxc b' (mem_sup_right hb')
+        have h1 := mem_centralizer_iff.1 hxc b' (Subgroup.mem_sup_right hb')
         have h2 : a * (b' * b) = a * (b * b') := by
           calc a * (b' * b) = (a * b') * b := by group
             _ = (b' * a) * b := by rw [hAB a ha b' hb']

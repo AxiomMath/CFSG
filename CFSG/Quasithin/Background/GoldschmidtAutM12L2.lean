@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Fam
 public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -95,7 +97,7 @@ theorem excl_psl_two_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤ 
     have hf4 : f ≤ 4 := by omega
     have hcardK : Nat.card S = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
       rw [Nat.card_congr ε.toEquiv]
-      exact CFSG.Walter.psl2_even_card hf0
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0
     have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) = f := by
       let e1 : S ≃* CFSG.RankThree.PartOne.KCRootAxis.SL₂ (GaloisField 2 f) :=
         ε.trans (CFSG.RankThree.PartOne.KCRootAxis.slEquivPSL _).symm

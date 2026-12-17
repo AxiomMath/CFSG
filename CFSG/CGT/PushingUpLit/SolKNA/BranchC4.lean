@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.BranchC4Step1
 public import CFSG.CGT.PushingUpLit.SolKNA.Dichotomy
 public import CFSG.CGT.PushingUpLit.SolKNA.Lemma18Final
 import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -20,14 +21,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open C4Aux
 
 variable {G : Type} [Group G]
-
-private theorem isSylowOf_self_two [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) :
-    IsSylowOf 2 P P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  refine isSylowOf_of_card le_rfl ?_
-  rw [hk, Nat.Prime.factorization_pow Nat.prime_two]
-  simp
 
 section Certs
 
@@ -62,7 +55,7 @@ theorem basic_conj {R T : Subgroup G} {g : G} (cfg : NAConfig G R R T g) {x : G}
       have h1 : Nat.card ↥T' ≤ Nat.card ↥(conjSubgroup x R) := Subgroup.card_le_of_le hT'R
       have h3 : Nat.card ↥T' ≠ Nat.card ↥(conjSubgroup x R) := fun h =>
         hne (Subgroup.eq_of_le_of_card_ge hT'R (le_of_eq h.symm))
-      rw [card_conjSubgroup] at h1 h3
+      rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup] at h1 h3
       exact lt_of_le_of_ne h1 h3
     · rw [hrc]
       exact hT'R
@@ -99,7 +92,7 @@ theorem caseII5_not_normal_false_of {K R T H : Subgroup G} {g : G}
     rw [← this]
     exact ⟨hy, hyN⟩
   obtain ⟨x, hxP, hxR⟩ := exists_x_normalizer_P A hT4 tight
-    (CFSG.ComponentClassification.AS76b.tightlyEmbedded_rightConjugate tight g) h2₁ hRR₁
+    (LIT.Foote.tightlyEmbedded_conj tight g) h2₁ hRR₁
     cfg'.T_le (rightConjugate_card R g) hR₁N
   have D : C4Data R T W (R ⊓ Subgroup.normalizer (T : Set G))
       ((R ⊓ Subgroup.normalizer (T : Set G)) ⊔ T) c x :=

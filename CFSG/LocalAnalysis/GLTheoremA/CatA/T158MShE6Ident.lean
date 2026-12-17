@@ -76,7 +76,7 @@ theorem t158IdentTwE6Pre_of
         h360 ((Nat.card_congr e.toEquiv).trans h)
       have hmain := hK (τ := Tag.E6) (L := Lf) S Nat.prime_five (by norm_num) Nat.prime_three (by norm_num)
         (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hT hap
-        (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap) h1
+        (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1
         (fun h => by cases h) i hqs hR360 hyM hyF hyStab
       exact not_fgOn_of_innAutDerived d4InnAutDerivedNotFG_holds hP.pcomp hP.chevJ hb3 hP.b_norm
         (Or.inl (hInn hmain)) hFG

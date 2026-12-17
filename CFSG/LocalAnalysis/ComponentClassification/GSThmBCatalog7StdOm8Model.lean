@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSchreier
 public import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
 public import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -34,21 +35,9 @@ structure InvData {H : Type} [Group H] (G : Subgroup H) [G.Normal] {K : Type} [F
 theorem outer_solvable {G : Type} [Group G] {n p f : ℕ}
     (hm : Blueprint.LieModel G .POmegaMinus n p f) (hn : n ≠ 0) :
     Group.IsSolvable (OuterAutomorphisms.Outer G) := by
-  have hC := GH74.statedClassicalModel_of_lieModel hn hm
+  have hC := Blueprint.LieModel.statedClassicalModel_of_ne_zero hn hm
   exact ⟨⟨3, CatalogueBOrthogonalPointSchreier.orthogonal_geometry_tail_classical_model_Schreier
     .POmegaMinus (.inr rfl) hC⟩⟩
-
-theorem conjNormal_injective {H : Type} [Group H] (G : Subgroup H) [G.Normal]
-    (hC : centralizer (G : Set H) = ⊥) :
-    Function.Injective (MulAut.conjNormal : H →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro t ht
-  rw [← hC, mem_centralizer_iff]
-  intro g hg
-  have h1 := congrArg (fun φ : MulAut G => ((φ ⟨g, hg⟩ : G) : H)) (MonoidHom.mem_ker.mp ht)
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-  calc g * t = t * g * t⁻¹ * t := by rw [h1]
-    _ = t * g := by group
 
 open LocalAnalysis.ComponentInitial.OrthogonalTail in
 theorem exists_model {H : Type} [Group H] [Finite H] [(generalizedFitting H).Normal]
@@ -60,7 +49,7 @@ theorem exists_model {H : Type} [Group H] [Finite H] [(generalizedFitting H).Nor
       Nat.card K = r ^ e ∧ Q.polarBilin.Nondegenerate ∧ ¬ IsPlusType Q ∧
         ∀ t : H, orderOf t = 2 → Nonempty (InvData (generalizedFitting H) Q Θ t) := by
   set G := generalizedFitting H
-  have hstated := GH74.statedClassicalModel_of_lieModel (by norm_num) hm
+  have hstated := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hm
   obtain ⟨hadm, K, _, _, hK, b, c, hirr, ⟨φ⟩⟩ := id hstated
   have hn : 1 ≤ 4 := by norm_num
   set Q := coordinateQuadMinus 4 K hn b c with hQdef
@@ -81,7 +70,7 @@ theorem exists_model {H : Type} [Group H] [Finite H] [(generalizedFitting H).Nor
     rw [hg, hαdef]
     have h1 := orderOf_injective (MulAut.congr ψc).toMonoidHom (MulAut.congr ψc).injective
       (MulAut.conjNormal t)
-    have h2 := orderOf_injective _ (conjNormal_injective G hC) t
+    have h2 := orderOf_injective _ (conjNormal_injective_of_centralizer_eq_bot G hC) t
     exact h1.trans (h2.trans ht)
   have hgg : matrixProjectiveConjugationHom Q (g * g) = 1 := by
     rw [map_mul, ← pow_two]

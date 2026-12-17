@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,16 +11,6 @@ open CFSG.Open CFSG.ComponentClassification.CatFactsSp4 CFSG.Assembly.LowTwoRank
   CFSG.LocalAnalysis.ComponentInitial SymplecticHigher SymplecticFlag Subgroup
 
 variable {K : Type} [Field K]
-
-private theorem a1413SpEndLift_two_ne_zero [Finite K] (hodd : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 := by
-  let : Fintype K := Fintype.ofFinite K
-  have hm : Fintype.card K % 2 = 1 :=
-    Nat.odd_iff.mp (by simpa only [Nat.card_eq_fintype_card] using hodd)
-  apply Ring.two_ne_zero
-  intro hc
-  have he := FiniteField.even_card_of_char_two hc
-  omega
 
 private theorem a1413SpEndLift_involution_type (h2 : (2 : K) ≠ 0)
     {a : StatedProj (StatedSp 2 K)} (haX : a ∈ X0 K) (ha2 : a * a = 1) :
@@ -125,46 +116,6 @@ private theorem a1413SpEndLift_sq_mul_of_proj_eq
       rw [Matrix.SpecialLinearGroup.coe_mul, hx, neg_mul_neg,
         ← Matrix.SpecialLinearGroup.coe_mul, hk2]
 
-private theorem a1413SpEndLift_mem_four {G : Type*} [Group G] {A : Subgroup G} [Finite G]
-    (hA : IsElemAbelian 2 A) (h4 : Nat.card A = 4) {a b x : G}
-    (ha : a ∈ A) (hb : b ∈ A) (hx : x ∈ A) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  classical
-  have hsq : ∀ y ∈ A, y * y = 1 := fun y hy => by rw [← pow_two]; exact hA.2 y hy
-  have hab1 : a * b ≠ 1 := fun h => hab (by
-    have := hsq a ha
-    calc a = a * (a * b) := by rw [h, mul_one]
-      _ = b := by rw [← mul_assoc, this, one_mul])
-  have haba : a * b ≠ a := fun h => hb1 (by simpa using h)
-  have habb : a * b ≠ b := fun h => ha1 (by simpa using h)
-  by_contra hne
-  simp only [not_or] at hne
-  obtain ⟨hx1, hxa, hxb, hxab⟩ := hne
-  have hsub : (({1, a, b, a * b, x} : Finset G) : Set G) ⊆ A := by
-    intro y hy
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hy
-    rcases hy with rfl | rfl | rfl | rfl | rfl
-    · exact A.one_mem
-    · exact ha
-    · exact hb
-    · exact A.mul_mem ha hb
-    · exact hx
-  have hcard : ({1, a, b, a * b, x} : Finset G).card = 5 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using Ne.symm hxab
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm habb, Ne.symm hxb⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hab, Ne.symm haba, Ne.symm hxa⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm ha1, Ne.symm hb1, Ne.symm hab1, Ne.symm hx1⟩
-  have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, hcard, ← Nat.card_coe_set_eq] at hle
-  change 5 ≤ Nat.card A at hle
-  omega
-
 theorem sp4_four_group_lifts {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     {A : Subgroup (StatedProj (StatedSp 2 K))} (hA : Nat.card A = 4) (hAe : IsElemAbelian 2 A)
     (hAX : A ≤ X0 K) (hu : u1 K ∉ A) :
@@ -173,7 +124,7 @@ theorem sp4_four_group_lifts {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.ca
       g₁ * h₁ = negOneSL * (h₁ * g₁) ∧ g₂ * h₂ = negOneSL * (h₂ * g₂) ∧
       A = Subgroup.closure {proj 2 K (blkSL K (g₁, g₂)), proj 2 K (blkSL K (h₁, h₂))} := by
   classical
-  have h2 := a1413SpEndLift_two_ne_zero (K := K) hodd
+  have h2 := two_ne_zero_of_odd_card' (F := K) hodd
   have : Fintype A := Fintype.ofFinite A
   obtain ⟨a, ha1⟩ : ∃ a : A, a ≠ 1 := by
     by_contra h

@@ -27,7 +27,7 @@ private theorem tStar_sylow_inf_oddHull_of_isC118Pair {X : Type} [Group X] [Fini
       (gnImg T T ≤ Subgroup.normalizer (oddHull P : Set (X ⧸ gnC T))) ∧
       CFSG.QuasithinUnique.IsSylowTwoOf (gnImg T T ⊓ oddHull P) (oddHull P) := by
   have hT₁cen : T₁ ≤ Subgroup.centralizer (T : Set X) :=
-    hc.2.1.trans ((CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf T).trans
+    hc.2.1.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T).trans
       (CFSG.Quasithin.A4.centerOf_le_centralizer T))
   have hT₁N : T ≤ Subgroup.normalizer (T₁ : Set X) := by
     have hsub : T ≤ Subgroup.centralizer (T₁ : Set X) := by
@@ -46,7 +46,7 @@ private theorem tStar_sylow_inf_oddHull_of_isC118Pair {X : Type} [Group X] [Fini
     simpa [gnImg] using Subgroup.map_mono (f := QuotientGroup.mk' (gnC T)) hT₂N
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf (gnImg T T) ⊤ := by
     simpa [gnImg] using
-      isSylowTwoOf_map_top_of_surjective hT (QuotientGroup.mk'_surjective (gnC T))
+      H13.Ch4.L3M.isSylowTwoOf_map_top hT (QuotientGroup.mk'_surjective (gnC T))
   have hSK : gnImg T T ≤ Subgroup.normalizer (oddHull P : Set (X ⧸ gnC T)) :=
     hTP.trans (normalizer_le_normalizer_oddHull P)
   have hSylSup : CFSG.QuasithinUnique.IsSylowTwoOf (gnImg T T) (oddHull P ⊔ gnImg T T) :=

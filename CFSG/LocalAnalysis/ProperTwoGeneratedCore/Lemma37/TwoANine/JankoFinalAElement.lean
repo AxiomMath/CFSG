@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +32,7 @@ theorem card_E_sup_m (hm : JankoChoiceM fr m) :
   have hbot : zpowers m ⊓ fr.E = ⊥ := by
     rw [eq_bot_iff, ← fr.E_inf_K, inf_comm]
     exact inf_le_inf_left _ (zpowers_le.mpr hm.mem_K)
-  rw [sup_comm, card_sup_of_inf_eq_bot hle hbot, Nat.card_zpowers, hm.orderOf_m, fr.card_E]
+  rw [sup_comm, card_sup_mul hle hbot, Nat.card_zpowers, hm.orderOf_m, fr.card_E]
 
 omit [Finite G] in
 theorem dvd_card_of_mem (hm : JankoChoiceM fr m) {x : G}
@@ -123,7 +127,7 @@ theorem s_not_mem_P₁ : s ∉ fr.P₁ := by
   intro hsP
   rw [fr.P₁_eq] at hsP
   have hinv : IsConj fr.s₁ fr.s₁⁻¹ := isConj_iff.mpr ⟨fr.t, fr.t_mul_s₁⟩
-  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₁ hsP with h1 | h1 | h1
+  rcases mem_zpowers_three fr.orderOf_s₁ hsP with h1 | h1 | h1
   · exact s_ne_one hs hs3 h1
   · exact h.p7.not_isConj_s₁_s₃ (h1 ▸ isConj_s h hm hs hs3)
   · exact h.p7.not_isConj_s₁_s₃ (hinv.trans (h1 ▸ isConj_s h hm hs hs3))
@@ -132,9 +136,9 @@ include h hm in
 theorem t_mul_s : fr.t * s * fr.t⁻¹ = s⁻¹ := by
   have htN : fr.t ∈ normalizer (zpowers s : Set G) := by
     rw [← hs]
-    exact inf_mem_normalizer (fr.K_le_normalizer h.t_mem_K)
+    exact mem_normalizer_inf_of_mem (fr.K_le_normalizer h.t_mem_K)
       (mem_normalizer_centralizer_of_inv hm.t_mul_m)
-  refine (conj_eq_or_eq_inv hs3 htN).resolve_left fun hts => ?_
+  refine (CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve.conj_eq_or_eq_inv hs3 htN).resolve_left fun hts => ?_
   have hsP : s ∈ fr.P₂ := by
     rw [← fr.E_inf_centralizer_t]
     refine ⟨s_mem_E hs, mem_centralizer_singleton_iff.mpr ?_⟩
@@ -144,7 +148,7 @@ theorem t_mul_s : fr.t * s * fr.t⁻¹ = s⁻¹ := by
   obtain ⟨b, -, -, hb⟩ := fr.exists_invert fr.s₂ (by simp)
   have hinv : IsConj fr.s₂ fr.s₂⁻¹ := isConj_iff.mpr ⟨b, hb⟩
   have hc := isConj_s h hm hs hs3
-  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₂ hsP with h1 | h1 | h1
+  rcases mem_zpowers_three fr.orderOf_s₂ hsP with h1 | h1 | h1
   · exact s_ne_one hs hs3 h1
   · exact h.p7.not_isConj_s₂_s₃ (h1 ▸ hc)
   · exact h.p7.not_isConj_s₂_s₃ (hinv.trans (h1 ▸ hc))

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.R76Sig
 import CFSG.LocalAnalysis.UniquenessCase.UC22R8107Odd
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22rs
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -76,8 +77,8 @@ theorem false_of_loss (D : Data G) (hx : DataExt D) (he : 3 < CFSG.Open.evenRank
       (hx.four_le he p hp) (hloss₁ p hpp hp5) (hloss₂ p hpp hp5)
   have hΓ := h76 p hp hp2 (UC6S846.sp_of_mem_sig hSg hns hp) 3 Nat.prime_three E
     (hEZ.trans (inf_le_left.trans hR.le)) hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp hA hAel hAc))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp hA hAel hAc))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (hA.trans (inf_le_inf_left _ ((centralizer_le hXE).trans (centralizer_le_normalizer _))))
       hAel hAc))
   exact hnsp (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,46 +12,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_zpowers_of_normalizer {B : Subgroup G} {s : G}
-    (hs : s ∈ normalizer (B : Set G)) (hs2 : s * s ∈ B) {x : G} :
-    x ∈ B ⊔ zpowers s ↔ x ∈ B ∨ x * s⁻¹ ∈ B := by
-  have hconj : ∀ b ∈ B, s * b * s⁻¹ ∈ B := fun b hb => (mem_normalizer_iff.mp hs b).mp hb
-  have hconj' : ∀ b ∈ B, s⁻¹ * b * s ∈ B := fun b hb => (mem_normalizer_iff''.mp hs b).mp hb
-  have hsi : s⁻¹ * s⁻¹ ∈ B := by rw [← mul_inv_rev]; exact inv_mem hs2
-  let T : Subgroup G :=
-    { carrier := {x | x ∈ B ∨ x * s⁻¹ ∈ B}
-      mul_mem' := by
-        rintro x y (hx | hx) (hy | hy)
-        · exact Or.inl (mul_mem hx hy)
-        · right; rw [mul_assoc]; exact mul_mem hx hy
-        · right
-          have e : x * y * s⁻¹ = (x * s⁻¹) * (s * y * s⁻¹) := by group
-          rw [e]; exact mul_mem hx (hconj y hy)
-        · left
-          have e : x * y = (x * s⁻¹) * (s * (y * s⁻¹) * s⁻¹) * (s * s) := by group
-          rw [e]; exact mul_mem (mul_mem hx (hconj _ hy)) hs2
-      one_mem' := Or.inl (one_mem _)
-      inv_mem' := by
-        rintro x (hx | hx)
-        · exact Or.inl (inv_mem hx)
-        · right
-          have e : x⁻¹ * s⁻¹ = (s⁻¹ * (x * s⁻¹)⁻¹ * s) * (s⁻¹ * s⁻¹) := by group
-          rw [e]; exact mul_mem (hconj' _ (inv_mem hx)) hsi }
-  constructor
-  · intro hx
-    have hle : B ⊔ zpowers s ≤ T := by
-      refine sup_le (fun b hb => Or.inl hb) ?_
-      rw [zpowers_le]
-      right
-      rw [mul_inv_cancel]
-      exact one_mem _
-    exact hle hx
-  · rintro (hx | hx)
-    · exact mem_sup_left hx
-    · have e : x = (x * s⁻¹) * s := by group
-      rw [e]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers s))
-
 theorem card_sup_zpowers_le [Finite G] {B : Subgroup G} {s : G}
     (hs : s ∈ normalizer (B : Set G)) (hs2 : s * s ∈ B) :
     Nat.card (B ⊔ zpowers s : Subgroup G) ≤ 2 * Nat.card B := by
@@ -57,7 +19,7 @@ theorem card_sup_zpowers_le [Finite G] {B : Subgroup G} {s : G}
   have hsub : ((B ⊔ zpowers s : Subgroup G) : Set G) ⊆
       (B : Set G) ∪ (fun b => b * s) '' (B : Set G) := by
     intro x hx
-    rcases (mem_sup_zpowers_of_normalizer hs hs2).mp hx with h1 | h1
+    rcases (mem_sup_zpowers_of_sq_mem hs hs2).mp hx with h1 | h1
     · exact Or.inl h1
     · exact Or.inr ⟨x * s⁻¹, h1, by group⟩
   calc Nat.card (B ⊔ zpowers s : Subgroup G)
@@ -88,19 +50,19 @@ theorem card_sup_closure_le [Finite G] {A : Subgroup G} (S : Finset G)
       rw [sup_comm (zpowers s), sup_assoc]
     have hsA := hA s (Finset.mem_insert_self s S)
     have hsB : s ∈ normalizer (B : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       have hle : B ≤ B.comap (MulAut.conj s).toMonoidHom := by
         refine sup_le (fun a ha => ?_) ?_
-        · exact mem_sup_left ((mem_normalizer_iff.mp hsA a).mp ha)
+        · exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp hsA a).mp ha)
         · rw [closure_le]
           intro s' hs'
           change s * s' * s⁻¹ ∈ B
           have e : s * s' * s⁻¹ = (s * s' * s⁻¹ * s'⁻¹) * s' := by group
           rw [e]
-          exact mul_mem (mem_sup_left (hcomm s (Finset.mem_insert_self s S) s'
-            (Finset.mem_insert_of_mem hs'))) (mem_sup_right (subset_closure hs'))
+          exact mul_mem (Subgroup.mem_sup_left (hcomm s (Finset.mem_insert_self s S) s'
+            (Finset.mem_insert_of_mem hs'))) (Subgroup.mem_sup_right (subset_closure hs'))
       exact fun b hb => hle hb
-    have hs2 : s * s ∈ B := mem_sup_left (hsq s (Finset.mem_insert_self s S))
+    have hs2 : s * s ∈ B := Subgroup.mem_sup_left (hsq s (Finset.mem_insert_self s S))
     rw [heq, Finset.card_insert_of_notMem hsS, pow_succ]
     calc Nat.card (B ⊔ zpowers s : Subgroup G) ≤ 2 * Nat.card B := card_sup_zpowers_le hsB hs2
       _ ≤ 2 * (Nat.card A * 2 ^ S.card) := Nat.mul_le_mul_left _ ih'

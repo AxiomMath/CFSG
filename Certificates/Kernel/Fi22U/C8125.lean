@@ -7,6 +7,7 @@ public import Certificates.Kernel.Sporadic.Fi22.C3150
 public import CFSG.RankThree.Native.Fi22UCentralizerBase
 public import CFSG.Certificates.Kernel.Fi22U.WordSound
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.F1OuterT
 
 public section
 
@@ -46,7 +47,7 @@ theorem seed_mem_X {k : Nat} (hk : k < 3) : fi22OuterPerm693 (64 + k) ∈ fi22Ou
 
 theorem sift3 : ∀ k < 3, siftA 693 (rawLevels 693 (fi22OuterStrong693 2) #[0, 1, 3, 9, 45])
     #[0, 1, 3, 9, 45] 0 (fi22OuterArr693 (64 + k)) = true := fun k hk =>
-  (siftA_iff_mem_originalSubgroup fi22OuterChainUnitary_arrays (by norm_num) fi22U_chainOK
+  (siftA_iff_mem_originalSubgroup fi22OuterChainUnitary_arrays (by norm_num) C8126.chain
     (rep_fi22OuterPerm693 (L := 64 + k) (by omega))).2 (seed_mem_X hk)
 
 theorem bindsM : Binds 693 10 Fi22MO.S 15 5 Fi22MO.BP (fi22OuterStrong693 3) #[0, 1, 3, 9, 45] := by
@@ -88,7 +89,7 @@ theorem mp_eq : fi22OuterMPointsNat =
   have e : (hexTable3 693 0 fi22OuterMPointsHex)[i]! =
       CFSG.Monster.B.Max2.Native.hexAt fi22OuterMPointsHex.toUTF8 (3 * i) 3 := by
     simp [hexTable3, hi']
-  rw [← e, Fi22F1O.mTab, Orb.unpack_get hi']
+  rw [← e, Fi22F1O.mTab, SporSch.unpack_getT hi']
 
 theorem mp_get {i : Nat} (hi : i < 693) :
     fi22OuterMPointsNat.getD i 0 = pg 12 (mask 12) (Fi22OMP.F 0) i := by
@@ -129,7 +130,7 @@ theorem cuinv_gen {A : Array ℕ} {σ : Equiv.Perm (Fin 693)} {L I : ℕ}
 theorem cuinv {y : Nat} (hy : y < 693) :
     (invCand 693 (fi22OuterArr693 0))[y]! = pg 10 (mask 10) Inv693.inv0 y :=
   cuinv_gen (rep_fi22OuterPerm693 (L := 0) (by norm_num))
-    (fun i => by rw [← Orb.unpack_get i.2, ← Fi22F1O.arr693_eq (by norm_num)])
+    (fun i => by rw [← SporSch.unpack_getT i.2, ← Fi22F1O.arr693_eq (by norm_num)])
     (fun i hi => Nat.eq_of_beq_eq_true (allN_spec MK.inv i hi)) hy
 
 theorem restrict : ∀ k < 3, ∀ j < 693,
@@ -140,13 +141,13 @@ theorem restrict : ∀ k < 3, ∀ j < 693,
   have r0 := rep_fi22OuterPerm693 (L := 0) (by norm_num)
   have rk := rep_fi22OuterPerm693 (L := 64 + k) (by omega)
   have a0 : (fi22OuterArr693 0)[j]! = pg 10 (mask 10) (Fi22O693T.L 0) j := by
-    rw [Fi22F1O.arr693_eq (by norm_num), Orb.unpack_get hj]
+    rw [Fi22F1O.arr693_eq (by norm_num), SporSch.unpack_getT hj]
   have hx : pg 10 (mask 10) (Fi22O693T.L 0) j < 693 := by
     rw [← a0]
     exact r0.lt hj
   have a1 : (fi22OuterArr693 (64 + k))[pg 10 (mask 10) (Fi22O693T.L 0) j]! =
       pg 10 (mask 10) (Fi22O693T.L (64 + k)) (pg 10 (mask 10) (Fi22O693T.L 0) j) := by
-    rw [Fi22F1O.arr693_eq (by omega), Orb.unpack_get hx]
+    rw [Fi22F1O.arr693_eq (by omega), SporSch.unpack_getT hx]
   have hy : pg 10 (mask 10) (Fi22O693T.L (64 + k)) (pg 10 (mask 10) (Fi22O693T.L 0) j) < 693 := by
     rw [← a1]
     exact rk.lt hx
@@ -154,17 +155,15 @@ theorem restrict : ∀ k < 3, ∀ j < 693,
       (pg 10 (mask 10) (Fi22O693T.L (64 + k)) (pg 10 (mask 10) (Fi22O693T.L 0) j)) < 693 := by
     rw [← cuinv hy]
     exact (rep_invCand r0).lt hy
-  rw [a0, a1, cuinv hy, mp_get hz, mp_get hj, Fi22F1O.arr3510_eq (by omega),
-    Orb.unpack_get (mp_lt hj)]
+  rw [a0, a1, cuinv hy, mp_get hz, mp_get hj, Fi22C3151.arr_eq (by omega),
+    SporSch.unpack_getT (mp_lt hj)]
   exact Nat.eq_of_beq_eq_true (allN_spec (MK.restrict k hk) j hj)
 
 theorem zfix : ∀ j < 693, (fi22OuterArr3510 1)[fi22OuterMPointsNat.getD j 0]! =
     fi22OuterMPointsNat.getD j 0 := by
   intro j hj
-  rw [mp_get hj, Fi22F1O.arr3510_eq (by norm_num), Orb.unpack_get (mp_lt hj)]
+  rw [mp_get hj, Fi22C3151.arr_eq (by norm_num), SporSch.unpack_getT (mp_lt hj)]
   exact Nat.eq_of_beq_eq_true (allN_spec MK.fix j hj)
-
-theorem sizeM : (fi22OuterStrong3510 3).size = 17 := Fi22C3150.sizeM
 
 theorem genM_le : Orb.Gen 3510 (fi22OuterStrong3510 3) 3 ≤ fi22OuterM := by
   rw [Orb.Gen, Subgroup.closure_le]
@@ -185,13 +184,13 @@ theorem evM {i : Nat} (hi : i < 4) :
     fi22OuterPerm3510 (147 + i) = evalWord (fun h : Fin 17 => permOfArr 3510 (fi22OuterStrong3510 3)[h.val]!)
         (CFSG.Monster.B.Co2.toLetters 17 (wOf (wM i))) ∧
       fi22OuterPerm3510 (147 + i) ∈ Orb.Gen 3510 (fi22OuterStrong3510 3) 3 :=
-  mem_Gen_of_wordEqK Fi22C3150.hdM ⟨sizeM, Fi22C3150.bindsM.2.2.2.2.1⟩
-    (Orb.head_facts Fi22MR.head).1 (wordM hi) (Fi22F1O.arr3510_eq (by omega))
+  mem_Gen_of_wordEqK Fi22C3150.hdM ⟨CertificateChecks.KernelSpor.Fi22C3150.sizeM, Fi22C3150.bindsM.2.2.2.2.1⟩
+    (Orb.head_facts Fi22MR.head).1 (wordM hi) (Fi22C3151.arr_eq (by omega))
     (rep_fi22OuterPerm3510 (by omega))
 
 theorem sift4 : ∀ i < 4, siftA 3510 (rawLevels 3510 (fi22OuterStrong3510 3) #[0, 1, 2, 6, 4, 3])
     #[0, 1, 2, 6, 4, 3] 0 (fi22OuterArr3510 (147 + i)) = true := fun i hi =>
-  (siftA_iff_mem_originalSubgroup fi22OuterChainM_arrays (by norm_num) fi22Local_check.1
+  (siftA_iff_mem_originalSubgroup fi22OuterChainM_arrays (by norm_num) Fi22C3150.facts3150.1
     (rep_fi22OuterPerm3510 (L := 147 + i) (by omega))).2 (genM_le (evM hi).2)
 
 theorem codesOK : (W3510.w0.all fun x => decide (x / 2 < 17)) &&
@@ -207,8 +206,8 @@ theorem central : eqA 3510 (compA 3510 (commA 3510 (fi22OuterArr3510 147) (fi22O
     (commA 3510 (fi22OuterArr3510 149) (fi22OuterArr3510 150))) (fi22OuterArr3510 1) = true := by
   refine (eqA_iff (rep_compA (rep_commA (by norm_num) (by norm_num))
     (rep_commA (by norm_num) (by norm_num))) (rep_fi22OuterPerm3510 (L := 1) (by norm_num))).2 ?_
-  have hz := (mem_Gen_of_wordEqK Fi22C3150.hdM ⟨sizeM, Fi22C3150.bindsM.2.2.2.2.1⟩
-    (Orb.head_facts Fi22MR.head).1 MK.mz (Fi22F1O.arr3510_eq (by norm_num))
+  have hz := (mem_Gen_of_wordEqK Fi22C3150.hdM ⟨CertificateChecks.KernelSpor.Fi22C3150.sizeM, Fi22C3150.bindsM.2.2.2.2.1⟩
+    (Orb.head_facts Fi22MR.head).1 MK.mz (Fi22C3151.arr_eq (by norm_num))
     (rep_fi22OuterPerm3510 (L := 1) (by norm_num))).1
   rw [hz, commC]
   simp only [toLetters_append, evalWord_append]

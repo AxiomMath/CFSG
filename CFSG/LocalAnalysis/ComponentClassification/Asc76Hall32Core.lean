@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Dihedral
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Hall32Main
 public import CFSG.Goldschmidt75.CorollaryB3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -45,7 +46,7 @@ theorem hall32Core :
     rw [e] at hT4
     simp at hT4
   obtain ⟨⟨z, hz⟩, hz1⟩ :=
-    Subgroup.ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot' hS2 hTS hSN hT1)
+    Subgroup.ne_bot_iff_exists_ne_one.mp (inf_center_ne_bot hS2 hTS hSN hT1)
   have hzT : z ∈ T := (mem_inf.mp hz).1
   have hzc : ∀ s ∈ S, s * z = z * s :=
     fun s hs => mem_centralizer_iff.mp (mem_inf.mp (mem_inf.mp hz).2).2 s hs
@@ -68,7 +69,7 @@ theorem hall32Core :
       rw [e]
       exact mul_mem (hTS hx) hs.v_mem
   have hTD : (T : Set G) ⊆ D := fun x hx => mem_dihedral.mpr (Or.inl hx)
-  obtain ⟨S', hS'⟩ := exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨S', hS'⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hsc : fusionStronglyClosed (D : Set G) S' := by
     intro a ha g hg
     rw [hS'] at hg

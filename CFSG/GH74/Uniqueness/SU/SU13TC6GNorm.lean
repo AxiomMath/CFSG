@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,26 +55,23 @@ theorem comm_inv_inv {Y : Subgroup G}
     {a b : G} (ha : a ∈ Y) (hb : b ∈ Y) : ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
   rw [comm_inv_left hcl ha (Y.inv_mem hb), comm_inv_right hcl ha hb, inv_inv]
 
-theorem conj_comm (r a b : G) : r * ⁅a, b⁆ * r⁻¹ = ⁅r * a * r⁻¹, r * b * r⁻¹⁆ := by
-  simp only [commutatorElement_def]; group
-
 theorem conj_comm_pm {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆)
     {r a b : G} (haY : a ∈ Y) (hbY : b ∈ Y) (ha : r * a * r⁻¹ = a) (hb : r * b * r⁻¹ = b⁻¹) :
     r * ⁅a, b⁆ * r⁻¹ = ⁅a, b⁆⁻¹ := by
-  rw [conj_comm, ha, hb, comm_inv_right hcl haY hbY]
+  rw [conj_commutatorElement_eq, ha, hb, comm_inv_right hcl haY hbY]
 
 theorem conj_comm_mp {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆)
     {r a b : G} (haY : a ∈ Y) (hbY : b ∈ Y) (ha : r * a * r⁻¹ = a⁻¹) (hb : r * b * r⁻¹ = b) :
     r * ⁅a, b⁆ * r⁻¹ = ⁅a, b⁆⁻¹ := by
-  rw [conj_comm, ha, hb, comm_inv_left hcl haY hbY]
+  rw [conj_commutatorElement_eq, ha, hb, comm_inv_left hcl haY hbY]
 
 theorem conj_comm_mm {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆)
     {r a b : G} (haY : a ∈ Y) (hbY : b ∈ Y) (ha : r * a * r⁻¹ = a⁻¹) (hb : r * b * r⁻¹ = b⁻¹) :
     r * ⁅a, b⁆ * r⁻¹ = ⁅a, b⁆ := by
-  rw [conj_comm, ha, hb, comm_inv_inv hcl haY hbY]
+  rw [conj_commutatorElement_eq, ha, hb, comm_inv_inv hcl haY hbY]
 
 theorem commutator_comm {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆) :
@@ -84,19 +84,6 @@ theorem commutator_comm {Y : Subgroup G}
     exact (hcl a ha b hb c hc).symm
   intro u hu v hv
   exact ((Subgroup.mem_centralizer_iff.mp (hle hu)) v (Subgroup.commutator_le_self Y hv)).symm
-
-theorem conj_mem_commutator {Y : Subgroup G} {r : G}
-    (hr : ∀ a ∈ Y, r * a * r⁻¹ ∈ Y) {x : G} (hx : x ∈ ⁅Y, Y⁆) : r * x * r⁻¹ ∈ ⁅Y, Y⁆ := by
-  have hle : ⁅Y, Y⁆ ≤ (⁅Y, Y⁆).comap (MulAut.conj r).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have e : (MulAut.conj r).toMonoidHom ⁅a, b⁆ = ⁅r * a * r⁻¹, r * b * r⁻¹⁆ := by simp
-    rw [e]
-    exact Subgroup.commutator_mem_commutator (hr a ha) (hr b hb)
-  have := hle hx
-  rw [Subgroup.mem_comap] at this
-  simpa using this
 
 end ClassTwo
 
@@ -143,15 +130,15 @@ theorem nu_mul_commutator {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆) {t z : G}
     (hYt : ∀ a ∈ Y, t * a * t⁻¹ ∈ Y) (hYz : ∀ a ∈ Y, z * a * z⁻¹ ∈ Y) {c c' : G}
     (hc : c ∈ ⁅Y, Y⁆) (hc' : c' ∈ ⁅Y, Y⁆) : nu t z (c * c') = nu t z c * nu t z c' :=
-  nu_mul (commutator_comm hcl) (fun _ ha => conj_mem_commutator hYt ha)
-    (fun _ ha => conj_mem_commutator hYz ha) hc hc'
+  nu_mul (commutator_comm hcl) (fun _ ha => commutator_conj_mem hYt ha)
+    (fun _ ha => commutator_conj_mem hYz ha) hc hc'
 
 theorem nu_inv_commutator {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆) {t z : G}
     (hYt : ∀ a ∈ Y, t * a * t⁻¹ ∈ Y) (hYz : ∀ a ∈ Y, z * a * z⁻¹ ∈ Y) {c : G}
     (hc : c ∈ ⁅Y, Y⁆) : nu t z c⁻¹ = (nu t z c)⁻¹ :=
-  nu_inv (commutator_comm hcl) (fun _ ha => conj_mem_commutator hYt ha)
-    (fun _ ha => conj_mem_commutator hYz ha) hc
+  nu_inv (commutator_comm hcl) (fun _ ha => commutator_conj_mem hYt ha)
+    (fun _ ha => commutator_conj_mem hYz ha) hc
 
 theorem nu_comm_swap {Y : Subgroup G}
     (hcl : ∀ a ∈ Y, ∀ b ∈ Y, ∀ c ∈ Y, ⁅a, b⁆ * c = c * ⁅a, b⁆) {t z : G}
@@ -163,12 +150,6 @@ theorem nu_comm_swap {Y : Subgroup G}
 end Norm
 
 section Eigen
-
-theorem mul_comm_of_conj_eq {r a : G} (h : r * a * r⁻¹ = a) : a * r = r * a := by
-  have : r * a = a * r := by
-    calc r * a = r * a * r⁻¹ * r := by group
-      _ = a * r := by rw [h]
-  exact this.symm
 
 def Eig₁ (t z a : G) : Prop :=
   t * a * t⁻¹ = a ∧ z * a * z⁻¹ = a⁻¹ ∧ (t * z) * a * (t * z)⁻¹ = a⁻¹
@@ -263,7 +244,7 @@ theorem nu_comm_base {Y : Subgroup G}
     · exact one_of_comm ((hS₀ b hb).2 a haY).symm
     · obtain ⟨-, ea⟩ := hS₁ a ha
       obtain ⟨-, eb⟩ := hS₁ b hb
-      exact one_of_comm (hab₁ a haY b hbY (mul_comm_of_conj_eq ea.1) (mul_comm_of_conj_eq eb.1))
+      exact one_of_comm (hab₁ a haY b hbY (eq_of_conj_eq ea.1) (eq_of_conj_eq eb.1))
     · exact nu_comm_12 hcl haY hbY (hS₁ a ha).2 (hS₂ b hb).2
     · exact nu_comm_13 hcl haY hbY (hS₁ a ha).2 (hS₃ b hb).2
   · rcases hb with hb | hb | hb | hb
@@ -272,7 +253,7 @@ theorem nu_comm_base {Y : Subgroup G}
     · obtain ⟨-, ea⟩ := hS₂ a ha
       obtain ⟨-, eb⟩ := hS₂ b hb
       exact one_of_comm
-        (hab₂ a haY b hbY (mul_comm_of_conj_eq ea.2.1) (mul_comm_of_conj_eq eb.2.1))
+        (hab₂ a haY b hbY (eq_of_conj_eq ea.2.1) (eq_of_conj_eq eb.2.1))
     · exact nu_comm_23 hcl haY hbY (hS₂ a ha).2 (hS₃ b hb).2
   · rcases hb with hb | hb | hb | hb
     · exact one_of_comm ((hS₀ b hb).2 a haY).symm
@@ -281,7 +262,7 @@ theorem nu_comm_base {Y : Subgroup G}
     · obtain ⟨-, ea⟩ := hS₃ a ha
       obtain ⟨-, eb⟩ := hS₃ b hb
       exact one_of_comm
-        (hab₃ a haY b hbY (mul_comm_of_conj_eq ea.2.2) (mul_comm_of_conj_eq eb.2.2))
+        (hab₃ a haY b hbY (eq_of_conj_eq ea.2.2) (eq_of_conj_eq eb.2.2))
 
 theorem forall_of_decomp {Y : Subgroup G} {S₀ S₁ S₂ S₃ : Set G}
     (hdec : (Y : Set G) = S₀ * S₁ * S₂ * S₃) (h₀ : S₀ ⊆ Y) (h₁ : S₁ ⊆ Y) (h₂ : S₂ ⊆ Y)

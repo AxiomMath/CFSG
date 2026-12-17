@@ -30,7 +30,7 @@ theorem ffChevModuleTheorem_of
   | lie d =>
     by_cases hc : IsClassicalTwoOrG2 (TauCeti.CFSGIndex.lie d).Group
     · exact Or.inl (isChevTwo_of_classicalTwoOrG2
-        (CFSG.HardMathSupport.Cooperstein.Proving.isClassicalTwoOrG2_of_mulEquiv e.symm hc))
+        (AGLEmbedding.isClassicalTwoOrG2_of_iso e.symm hc))
     · by_cases hd : d.1.characteristic = 2
       · exact Or.inl (Or.inl ⟨d, isChevIndexTwo_of_characteristic hd, ⟨e⟩⟩)
       · by_cases hq : IsSQTKOddLieIndex d.1

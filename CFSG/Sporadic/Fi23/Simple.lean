@@ -8,6 +8,7 @@ public import CFSG.Sporadic.Fi23.Class
 public import CFSG.Sporadic.Fi23.SlpSpec
 public import CFSG.Perm.ChainSpec
 public import CFSG.F3.SepSpec
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -66,7 +67,7 @@ theorem eq_one_of_isIdT
   apply eq_one_of_fix_all
   intro i
   apply Fin.ext
-  have := (allIn_eq_true.1 h) i.val (Nat.zero_le _) i.isLt
+  have := (KS.PK.mth_allIn_iff.1 h) i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq, hT i.val i.isLt, idx_of_lt g i.isLt] at this
   exact this
 
@@ -75,7 +76,7 @@ theorem ne_one_of_isIdT
     g ≠ 1 := by
   rintro rfl
   unfold isIdT at h
-  rw [← Bool.not_eq_true, allIn_eq_true] at h
+  rw [← Bool.not_eq_true, KS.PK.mth_allIn_iff] at h
   apply h
   intro i _ hi
   rw [beq_iff_eq, hT i hi, idx_one]
@@ -280,7 +281,7 @@ theorem lvl_one_eq : lettersGroup lv1 (pairG gs) = lvl 1 := rfl
 
 theorem cover
     (p : ℕ) (hp : p < 31671) : p = 0 ∨ InTree trees[1]! p ∨ InTree T2 p := by
-  have := (allIn_eq_true.1 actionFacts.cover) p (Nat.zero_le _) hp
+  have := (KS.PK.mth_allIn_iff.1 actionFacts.cover) p (Nat.zero_le _) hp
   simp only [Bool.or_eq_true, beq_iff_eq, inTreeB_iff] at this
   rcases this with (h | h) | h
   · exact Or.inl h
@@ -456,11 +457,11 @@ theorem isPreprimitive : MulAction.IsPreprimitive J (Fin 31671) := by
 theorem a_sq : a ^ 2 = 1 := by
   apply mat_injective
   rw [mat_pow, mat_one, mat_a, pow_two]
-  exact matrixFacts.A_sq
+  exact CertificateChecks.KernelFi23M.matrixFacts.A_sq
 
 theorem a_ne_one : a ≠ 1 := by
   intro h
-  apply matrixFacts.A_ne
+  apply CertificateChecks.KernelFi23M.matrixFacts.A_ne
   rw [← mat_a, h, mat_one]
 
 theorem rep_y :
@@ -509,3 +510,61 @@ theorem card_Fi23 :
   rw [Nat.card_congr fi23EquivJ.toEquiv, card_J]
 
 end CFSG.Sporadic.Fi23
+
+end
+
+namespace CFSG.Monster.Existence.Fi23Sp8
+open CFSG.Sporadic.Fi23
+
+public theorem genG_neg
+    {z : ℤ} (hz : z = 1 ∨ z = -1 ∨ z = 2 ∨ z = -2) : genG (-z) = (genG z)⁻¹ := by
+  rcases hz with rfl | rfl | rfl | rfl <;> simp [genG]
+
+end CFSG.Monster.Existence.Fi23Sp8
+
+namespace CFSG.KD.Fi23Cov
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.I271.fi23J_card_five : (Nat.card ↥CFSG.Sporadic.Fi23.J).factorization 5 = 2 := by
+  rw [CFSG.Sporadic.Fi23.card_J, Nat.factorization_def 4089470473293004800 (p := 5) (by norm_num)]
+  have hc : multiplicity 5 163578818931720192 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 163578818931720192)
+  have e1 : (4089470473293004800 : ℕ) = 5 * (5 * 163578818931720192) := by norm_num
+  rw [e1, multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), hc]
+
+end CFSG.KD.Fi23Cov
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.EvenSporadicStandard.Induction.Fi.pinCard23 : Nat.card (Carrier .Fi23) = 4089470473293004800 :=
+  CFSG.Sporadic.Fi23.card_Fi23
+
+end CFSG.EvenSporadicStandard.Induction.Fi
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+set_option linter.unusedSectionVars false
+
+public theorem fi23_simple : IsSimpleGroup (Carrier .Fi23) := CFSG.Sporadic.Fi23.isSimpleGroup_Fi23
+
+end CFSG.EvenSporadicStandard.Induction.Fi
+
+namespace CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Fi23.Native
+open CFSG.Sporadic.Th
+open CFSG.Perm
+
+public theorem card_lvl_two : Nat.card (lvl 2) = 36787322880 := by
+  rw [chain_facts'.2.2 2 (by rw [chainBase_size]; norm_num), chainBase_size]
+  have hs : ∀ l ∈ Finset.Ico 2 6, trees[l]!.pts.size =
+      [31671, 3510, 25344, 288, 1260, 4].getD l 0 := fun l hl =>
+    tree_size_of (by have := (Finset.mem_Ico.mp hl).2; interval_cases l <;> rfl)
+  rw [Finset.prod_congr rfl hs]
+  decide
+
+end CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist

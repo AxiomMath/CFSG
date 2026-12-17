@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenThreeDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Families
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -125,7 +127,7 @@ theorem kl5_mk_mem_centralizer_pCore {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {s
   refine oddCore_centralized_of_hyperplane hs hs2 hp hp5 hsp Sg (barM M X) (mk ⟨σ, hσM⟩)
     (mk ⟨z, hzM⟩) CFSG.pCore_isPGroup (kl5_pRank_pCore_le hrank hph.maxTwoLocal_M.1 hs hs2)
     (le_top.trans hSgN) (hSgN (Subgroup.mem_top _)) (isElemAbelian_barM hpkg.elem)
-    (mem_normalizer_barM hσM (hpkg.le_normalizer hpkg.σ_mem)) (fun x _ => by
+    (TenThreeThree.mem_normalizer_barM hσM (hpkg.le_normalizer hpkg.σ_mem)) (fun x _ => by
       rw [hσp, one_mul, inv_one, mul_one])
     ⟨⟨z, hzM⟩, Subgroup.mem_subgroupOf.mpr hpkg.z_mem, rfl⟩ ?_
   intro F _ hF hσF
@@ -240,7 +242,7 @@ theorem stmtKlingenMSideFive3_of (hmod : StmtKlingenModel) (hk5 : KFactKlingenFi
     · exact Subgroup.zpowers_le.mpr (kl5_mk_mem_centralizer_component hOut hK7 h84 h85 h86 h93 hD2
         hp5 hcfg hph hpkg hYB hCle hLb)
     · by_cases hl2 : l = 2
-      · rw [hl2, pCore_quotient_pCore_eq_bot']
+      · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
         exact Subgroup.le_centralizer_iff.mp bot_le
       by_cases hlp : l = p
       · rw [hlp, hO]

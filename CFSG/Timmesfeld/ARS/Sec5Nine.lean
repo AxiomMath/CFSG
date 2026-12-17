@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec5Conj
 public import CFSG.Timmesfeld.ARS.Sec5Seven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

@@ -13,21 +13,6 @@ open CFSG.Open
 
 namespace F918V3T3
 
-theorem exists_noncomm_quotient_center {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  have hle : commutator K ≤ Subgroup.center K := by
-    refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  have hcen : ∀ g : K, g ∈ Subgroup.center K := fun g => hle (hK.1 ▸ Subgroup.mem_top g)
-  have := hK.2.toNontrivial
-  obtain ⟨x, hx⟩ := exists_ne (1 : K ⧸ Subgroup.center K)
-  induction x using QuotientGroup.induction_on with
-  | H g => exact hx ((QuotientGroup.eq_one_iff g).2 (hcen g))
-
 end F918V3T3
 
 theorem d392_three_dvd_component
@@ -51,7 +36,7 @@ theorem d392_three_dvd_component
   have hsimple : IsSimpleGroup (↥(K'.comap φ) ⧸ q.ker) :=
     (MulEquiv.isSimpleGroup_congr e).2 hq.2
   have hnonab : ∃ a b : ↥(K'.comap φ) ⧸ q.ker, a * b ≠ b * a := by
-    obtain ⟨u, v, huv⟩ := F918V3T3.exists_noncomm_quotient_center hq
+    obtain ⟨u, v, huv⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq
     obtain ⟨a, rfl⟩ := e.surjective u
     obtain ⟨b, rfl⟩ := e.surjective v
     exact ⟨a, b, fun h => huv (by rw [← map_mul, ← map_mul, h])⟩

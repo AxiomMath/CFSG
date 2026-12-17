@@ -31,12 +31,12 @@ theorem vE_le_omegaOneCenter_J1 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G 
     le_centralizer_of_commutator_eq_bot h159.one_commute
   have hJV : thompsonJ (S : Subgroup G) ≤
       M ⊓ Subgroup.centralizer (V154 (S : Subgroup G) Mc M : Set G) :=
-    le_inf ((thompsonJ_le_self151 _).trans hTM) hJcent
+    le_inf ((S152Fin.thompsonJ_le_left _).trans hTM) hJcent
   have hVE : V154 (S : Subgroup G) Mc M ≤ omegaOneCenterOf (thompsonJ (S : Subgroup G)) :=
     (lemma_14_1_2_one S hTM hred hJV).1
   intro x hx
   exact Subgroup.subset_closure
-    ⟨⟨hJT (omegaOneCenterOf_le_self _ (hVE hx.1)), hx.2⟩, hVelem.2 x hx.1⟩
+    ⟨⟨hJT (LocalAnalysis.RankThreeUC.S15.omegaOneCenterOf_le_subgroup _ (hVE hx.1)), hx.2⟩, hVelem.2 x hx.1⟩
 
 end Gap6R2
 

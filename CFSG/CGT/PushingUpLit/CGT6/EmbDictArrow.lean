@@ -70,7 +70,7 @@ theorem embDictArrow_holds : EmbDictArrow := by
     refine ⟨a, b, SX.e.trans φ, F, ?_, SX.altModule hXa, hF, ?_, hYX, ?_⟩
     · obtain ⟨ψ⟩ := hYb
       exact ⟨SY.e.trans ψ⟩
-    · rw [SixThree.map_shortU Y, SixThree.map_shortU X, ← hUY, ← hUX]
+    · rw [map_shortU Y, map_shortU X, ← hUY, ← hUX]
       exact Subgroup.commutator_mono le_rfl hYX
     · rw [← himg, ← image_phi_eq hV hYX hDX.hK, Subgroup.map_map]
       congr 1

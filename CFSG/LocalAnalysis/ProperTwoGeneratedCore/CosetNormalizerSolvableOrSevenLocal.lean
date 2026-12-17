@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionNumeratorRightOrbit
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RankOnePairOddFactor
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

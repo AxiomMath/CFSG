@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldTorus
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2FieldStep3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -91,7 +93,7 @@ theorem rootPairE6_swap (a b : Fin 6) : rootPairE6 K (a5Root b a) = rootPairE6 K
 theorem slToAdjointE6_transvection_mem_rootPairE6 {a b : Fin 6} (hab : a ≠ b) (c : K) :
     slToAdjointE6 K (Matrix.SpecialLinearGroup.transvection hab c) ∈ rootPairE6 K (a5Root a b) := by
   rw [mem_subgroupOf, coe_slToAdjointE6_transvection hab c]
-  exact mem_sup_left (mem_rootSubgroup.2 ⟨c, rfl⟩)
+  exact Subgroup.mem_sup_left (mem_rootSubgroup.2 ⟨c, rfl⟩)
 
 theorem map_perfectCore_comap_slToAdjointE6 {P : Subgroup (adjointGroup .E6 K)}
     (hP : ⁅P, P⁆ = P) (hPD : P ≤ a5Levi K) :
@@ -142,7 +144,7 @@ theorem perfectCore_comap_le_blockSpecialLinear {P : Subgroup (adjointGroup .E6 
     rw [← ker_slToAdjointE6, MonoidHom.mem_ker, map_commutatorElement,
       commutatorElement_eq_one_iff_mul_comm]
     exact (mem_centralizer_iff.1 (hPc (hQP A hA)) _ (hTJ B hB)).symm
-  have hQC := LinearPilot.le_centralizer_of_commutator_le_center_of_perfect hQp hQT
+  have hQC := le_centralizer_of_commutator_le_center_of_perfect hQp hQT
   have hcomm : ∀ A ∈ Q, ∀ a ∈ ({i, j} : Finset (Fin 6)), ∀ b ∈ ({i, j} : Finset (Fin 6)),
       ∀ hab : a ≠ b, A * Matrix.SpecialLinearGroup.transvection hab 1 =
         Matrix.SpecialLinearGroup.transvection hab 1 * A := fun A hA a ha b hb hab =>
@@ -179,7 +181,7 @@ theorem rootPairE6_root_le_levi {M N : E6Neighbour} (h : M ≠ N) :
   · exact le_iSup₂_of_le (f := fun α (_ : α ∈ orthRoots N.root) => rootSubgroup .E6 K α) M.root
       ⟨M.isRoot_root, by rw [iform_comm, E6Neighbour.iform_root_root_eq_zero h]⟩ le_rfl
   · exact le_iSup₂_of_le (f := fun α (_ : α ∈ orthRoots N.root) => rootSubgroup .E6 K α) (-M.root)
-      ⟨IsRoot.neg M.isRoot_root, by rw [iform_neg_right_E6, iform_comm,
+      ⟨IsRoot.neg M.isRoot_root, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, iform_comm,
         E6Neighbour.iform_root_root_eq_zero h, neg_zero]⟩ le_rfl
 
 theorem a5Root_cover_check : E6Neighbour.six.root = a5Root 4 5 ∧
@@ -320,7 +322,7 @@ theorem map_range_section_eq_tripleCoreG (hk : Nat.card (fixSubfield σ) = 2)
           (fixedFieldInclusion σ (M.rep (fixSubfield σ) * a * (M.rep (fixSubfield σ))⁻¹))
           ⟨_, ⟨a, ha, rfl⟩, rfl⟩
         exact (congrArg Subtype.val h1).symm
-      have hC := LinearPilot.le_centralizer_of_commutator_le_center_of_perfect
+      have hC := le_centralizer_of_commutator_le_center_of_perfect
         (by rw [MonoidHom.range_eq_map, ← map_commutator, top_commutator_tripleRootSL2 hK4]) hCJ
       rintro _ ⟨y, hy, rfl⟩
       rw [mem_centralizer_iff]
@@ -383,8 +385,8 @@ theorem map_range_section_eq_tripleCoreG (hk : Nat.card (fixSubfield σ) = 2)
     intro a ha b hb
     obtain ⟨ya, za, hza, rfl⟩ := hdec a ha
     obtain ⟨yb, zb, hzb, rfl⟩ := hdec b hb
-    rw [commutatorElement_mul_left_of_mem_center hza,
-      commutatorElement_mul_right_of_mem_center hzb, ← map_commutatorElement]
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hza,
+      StandardType.TwoLocalAt.commutatorElement_mul_center_right hzb, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   rw [← hT'map]
   exact Subgroup.map_mono hT's

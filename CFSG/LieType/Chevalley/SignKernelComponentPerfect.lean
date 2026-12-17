@@ -71,25 +71,18 @@ theorem pinnedX_mem_commutator_of_odd
   rw [canonicalRep_conj_torusElt_conj_pinnedX w k (-1) hαr d, hm, hn.neg_one_zpow,
     Units.val_neg, Units.val_one, neg_one_mul]
 
-theorem wordProd_smul_eq_foldr_reflect
-    (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd ω • v = ω.foldr (fun i v => reflect τ i v) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] def f4PairWord
     : WeylGroup .F4 :=
   (coxeterSystem .F4).wordProd (toFinWord [3, 2, 0, 1, 2, 3, 1, 2, 0, 1, 2])
 
 theorem f4PairWord_smul_25
     : f4PairWord • orbitCertRoot .F4 25 = f4Rho := by
-  rw [f4PairWord, wordProd_smul_eq_foldr_reflect]
+  rw [f4PairWord, StandardType.pnx_wordProd_smul]
   exact List.ofFn_injective (by decide +kernel)
 
 theorem f4PairWord_smul_28
     : f4PairWord • orbitCertRoot .F4 28 = f4Sigma := by
-  rw [f4PairWord, wordProd_smul_eq_foldr_reflect]
+  rw [f4PairWord, StandardType.pnx_wordProd_smul]
   exact List.ofFn_injective (by decide +kernel)
 
 theorem orbitCertRoot_30 : orbitCertRoot .F4 30 = orbitCertRoot .F4 25 + orbitCertRoot .F4 28 :=

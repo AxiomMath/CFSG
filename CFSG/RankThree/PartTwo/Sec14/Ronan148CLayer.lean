@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRow
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTools
 import CFSG.RankThree.GroupTheory.CentralLineDetection
 import CFSG.RankThree.PartTwo.Sec4.T444.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,15 +85,6 @@ theorem aBar_mono {W₁ W₂ : Subgroup M} (h₁ : W₁ ≤ Subgroup.normalizer 
   exact Subgroup.map_mono (Subgroup.subgroupOf_mono _ h)
 
 omit [Finite M] in
-theorem commutator_subgroupOf {N Q A : Subgroup M} (hQ : Q ≤ N) (hA : A ≤ N) :
-    ⁅Q, A⁆.subgroupOf N = ⁅Q.subgroupOf N, A.subgroupOf N⁆ := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQ, inf_eq_left.mpr hA,
-    inf_eq_left.mpr (Subgroup.commutator_le.mpr fun q hq a ha =>
-      N.mul_mem (N.mul_mem (N.mul_mem (hQ hq) (hA ha)) (N.inv_mem (hQ hq))) (N.inv_mem (hA ha)))]
-
-omit [Finite M] in
 theorem aBar_sup {B C : Subgroup M} (hB : B ≤ Subgroup.normalizer (J : Set M))
     (hC : C ≤ Subgroup.normalizer (J : Set M)) (hBC : B ⊔ C ≤ Subgroup.normalizer (J : Set M)) :
     aBar hBC = aBar hB ⊔ aBar hC := by
@@ -133,36 +127,6 @@ end Image
 section Normalizers
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf {H K : Subgroup G} {g : G} (hH : g ∈ Subgroup.normalizer (H : Set G))
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) : g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun ⟨h1, h2⟩ => ⟨(hH y).mp h1, (hK y).mp h2⟩, fun ⟨h1, h2⟩ => ⟨(hH y).mpr h1, (hK y).mpr h2⟩⟩
-
-theorem mem_normalizer_centralizer {U : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  have key : ∀ x : G, x ∈ Subgroup.normalizer (U : Set G) → ∀ y ∈ Subgroup.centralizer (U : Set G),
-      x * y * x⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-    intro x hx y hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro u hu
-    have hu' : x⁻¹ * u * x⁻¹⁻¹ ∈ U :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) u).mp hu
-    rw [inv_inv] at hu'
-    have := hy _ hu'
-    calc u * (x * y * x⁻¹) = x * ((x⁻¹ * u * x) * y) * x⁻¹ := by group
-      _ = x * (y * (x⁻¹ * u * x)) * x⁻¹ := by rw [this]
-      _ = x * y * x⁻¹ * u := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key g hg y
-  · intro h
-    have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-    simpa [mul_assoc] using this
 
 end Normalizers
 
@@ -269,7 +233,7 @@ theorem le_centralizer_of_mem_centralizer {A B Q J : Subgroup M} (hJ : IsCompone
         _ = (⁅Q, A⁆.subgroupOf (Subgroup.normalizer (J : Set M))).map (descAut J) := by
             rw [← hQA]
         _ = ⁅aBar hQN, aBar hAN⁆ := by
-            rw [commutator_subgroupOf hQN hAN, Subgroup.map_commutator, ← aBar_eq_map,
+            rw [commutator_subgroupOf_insp hQN hAN, Subgroup.map_commutator, ← aBar_eq_map,
               ← aBar_eq_map]
         _ = ⁅aBar hQN, aBar hBN⁆ := by rw [hρA]
     rw [hcomm, Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -365,7 +329,7 @@ theorem le_core_aux (hM : CFSG.pPrimeCore 3 M = ⊥) {J Q : Subgroup M} (hJ : Is
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hbU)
     refine (le_inf hQb hQU).trans (Sec14.le_pPrimeCoreOf inf_le_right ?_ ?_)
     · intro x hx
-      exact mem_normalizer_inf
+      exact mem_normalizer_inf_of_mem
         (Sec14.le_normalizer_pPrimeCoreOf 3 _ (hCUb hx)) (Subgroup.le_normalizer hx)
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (Sec14.coprime_card_pPrimeCoreOf 3 _)
@@ -385,7 +349,7 @@ theorem le_core_aux (hM : CFSG.pPrimeCore 3 M = ⊥) {J Q : Subgroup M} (hJ : Is
     exact hρq q hq
   have hCeN : Ce ≤ Subgroup.normalizer (P : Set (MulAut (J ⧸ Subgroup.center J))) := by
     intro x hx
-    refine mem_normalizer_inf ?_ (Subgroup.le_normalizer hx)
+    refine mem_normalizer_inf_of_mem ?_ (Subgroup.le_normalizer hx)
     obtain ⟨d, hd, rfl⟩ := (mem_aBar_iff hDN).mp hx.1
     have hd' : d ∈ ((J ⊔ Q : Subgroup M) : Set M) := hd
     rw [Subgroup.coe_mul_of_right_le_normalizer_left J Q hQN] at hd'
@@ -425,9 +389,9 @@ theorem le_core_aux (hM : CFSG.pPrimeCore 3 M = ⊥) {J Q : Subgroup M} (hJ : Is
         have := k2 _ h
         rwa [show j⁻¹ * (j * u * j⁻¹) * j⁻¹⁻¹ = u by group] at this
     have hdT : j * q ∈ Subgroup.normalizer ((T ⊓ N : Subgroup M) : Set M) := by
-      refine mem_normalizer_inf ?_ (Subgroup.le_normalizer (hDN hd))
+      refine mem_normalizer_inf_of_mem ?_ (Subgroup.le_normalizer (hDN hd))
       exact Subgroup.mul_mem _
-        (Sec14.normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_centralizer hjU))
+        (Sec14.normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_centralizer_of_mem hjU))
         (Subgroup.le_normalizer (hQT hq))
     exact descAut_mem_normalizer_aBar hTN (hDN hd) hdT
   have hPcop : Nat.Coprime 3 (Nat.card P) := by
@@ -478,7 +442,7 @@ theorem cfgS148_of_component (hM : CFSG.pPrimeCore 3 M = ⊥) {A B Q J : Subgrou
       _ = (⁅Q, A⁆.subgroupOf (Subgroup.normalizer (J : Set M))).map (descAut J) := by
           rw [← hQA]
       _ = ⁅aBar hQN, aBar hAN⁆ := by
-          rw [commutator_subgroupOf hQN hAN, Subgroup.map_commutator, ← aBar_eq_map,
+          rw [commutator_subgroupOf_insp hQN hAN, Subgroup.map_commutator, ← aBar_eq_map,
             ← aBar_eq_map]
 
 theorem layer_le_centralizer_of_rows (hM : CFSG.pPrimeCore 3 M = ⊥) {A B Q : Subgroup M}

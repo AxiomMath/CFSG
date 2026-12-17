@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.He7222.StackSound
 import CFSG.Certificates.Kernel.OrbRow.LevelSound
 import CFSG.Certificates.Kernel.He7222.ChainSound
+import CFSG.Init.Core
 
 public section
 
@@ -48,7 +49,7 @@ theorem clsW_sound {w m : ℕ} {Ts TIs : List (List ℕ)} {rs : List ℕ} {KC : 
     intro pos hL hp h
     have hK : KC.length ≤ pos := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq pos (lenS keys) = true := h
-    rw [lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have := Nat.eq_of_beq_eq_true h'
     exact ⟨by omega, fun i hi hi' => absurd hi' (by omega)⟩
   | cons ix L ih =>

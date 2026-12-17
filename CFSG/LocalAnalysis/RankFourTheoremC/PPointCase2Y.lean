@@ -141,10 +141,10 @@ theorem centralizes_of_le_centralizer (h : Case2Hyp Y x) {Z O : Subgroup Y}
   have hcK : z * k * z⁻¹ * k⁻¹ ∈ K :=
     K.mul_mem ((mem_normalizer_iff.mp (hZN z hz) k).mp hk) (K.inv_mem hk)
   have hcL : z * k * z⁻¹ * k⁻¹ ∈ L := by
-    have h1 := (mem_normalizer_iff.mp (hCZO (hKC hk)) z⁻¹).mp (mem_sup_left (Z.inv_mem hz))
+    have h1 := (mem_normalizer_iff.mp (hCZO (hKC hk)) z⁻¹).mp (Subgroup.mem_sup_left (Z.inv_mem hz))
     have h2 : z * k * z⁻¹ * k⁻¹ = z * (k * z⁻¹ * k⁻¹) := by group
     rw [h2]
-    exact L.mul_mem (mem_sup_left hz) h1
+    exact L.mul_mem (Subgroup.mem_sup_left hz) h1
   have h3 : (⟨z * k * z⁻¹ * k⁻¹, hcK⟩ : K) ∈ (K ⊓ L).subgroupOf K := mem_subgroupOf.mpr ⟨hcK, hcL⟩
   rw [hbot, mem_bot] at h3
   have h4 : z * k * z⁻¹ * k⁻¹ = 1 := congrArg Subtype.val h3

@@ -4,16 +4,15 @@ public import Certificates.Data.ParrottSpin
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Certificates.Data.ParrottSpin
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 open scoped Matrix
 
 namespace CFSG.RankThree.GF2n.Parrott
-
-private lemma V_add_self (v : V) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
 
 private lemma q_zero : q (0 : V) = 0 := by
   unfold q
@@ -32,7 +31,7 @@ private lemma kappa_inv {G : Type*} [Group G] {J : Subgroup G} {κ : G → V}
   have h1 : κ 1 = 0 := kappa_one hadd
   have h2 := hadd j hj j⁻¹ (J.inv_mem hj)
   rw [mul_inv_cancel, h1] at h2
-  have h3 : κ j + κ j = 0 := V_add_self (κ j)
+  have h3 : κ j + κ j = 0 := v_add_self (κ j)
   exact add_left_cancel (h2.symm.trans h3.symm)
 
 private lemma kappa_z {G : Type*} [Group G] {J : Subgroup G} {z : G} {κ : G → V}
@@ -46,13 +45,6 @@ private lemma z_sq {G : Type*} [Group G] {J : Subgroup G} {z : G} {κ : G → V}
   have hq : q (κ z) = 0 := by rw [hκz, q_zero]
   rw [ite_eq_left hq] at h
   exact h
-
-private lemma b_comm (v w : V) : b v w = b w v := by
-  unfold b
-  rw [add_comm w v]
-  calc q (v + w) + q v + q w = q (v + w) + (q v + q w) := add_assoc _ _ _
-    _ = q (v + w) + (q w + q v) := by rw [add_comm (q v) (q w)]
-    _ = q (v + w) + q w + q v := (add_assoc _ _ _).symm
 
 private lemma kappa_commutator {G : Type*} [Group G] {J : Subgroup G} {a : G} {κ : G → V}
     {σ : Matrix (Fin 8) (Fin 8) (ZMod 2)}
@@ -74,7 +66,7 @@ private lemma eq_or_eq_mul_z_of_kappa_eq {G : Type*} [Group G] {J : Subgroup G} 
   have hmem : j⁻¹ * k ∈ J := J.mul_mem (J.inv_mem hj) hk
   have hκ0 : κ (j⁻¹ * k) = 0 := by
     rw [hadd j⁻¹ (J.inv_mem hj) k hk, kappa_inv hadd hj, hκ]
-    exact V_add_self (κ k)
+    exact v_add_self (κ k)
   rcases (hker (j⁻¹ * k) hmem).mp hκ0 with h | h
   · left
     have := congrArg (fun t => j * t) h
@@ -158,15 +150,6 @@ private lemma commute_iff_aux {G : Type*} [Group G] {J : Subgroup G} {z a : G}
         _ = (a * k * a⁻¹ * k⁻¹) * (z * a) := by rw [hza]
         _ = ((a * k * a⁻¹ * k⁻¹) * z) * a := by group
 
-private lemma zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  have hx0 : x.val ≠ 0 := by rwa [ZMod.val_ne_zero]
-  have hxle : x.val ≤ 1 := by
-    have h := ZMod.val_lt x
-    simpa using h
-  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hxle with h0 | h1
-  · exact absurd h0 hx0
-  · exact ZMod.val_injective 2 (by rw [h1, ZMod.val_one])
-
 private lemma commutator_mul_z {G : Type*} [Group G] {a z j : G}
     (hza : z * a = a * z) (hz2 : z * z = 1) :
     a * (j * z) * a⁻¹ * (j * z)⁻¹ = a * j * a⁻¹ * j⁻¹ := by
@@ -239,7 +222,7 @@ private lemma exists_char_separating {G : Type*} [Group G] {C N : Subgroup G}
   refine ⟨MonoidHom.mk' (fun x : C => Multiplicative.ofAdd (f (Additive.ofMul x))) ?_, ?_, ?_⟩
   · intro x y
     rw [ofMul_mul, map_add, ofAdd_add]
-  · have hf1 : f v = 1 := zmod2_eq_one_of_ne_zero hfz
+  · have hf1 : f v = 1 := zmod_two_eq_one hfz
     exact congrArg Multiplicative.ofAdd hf1
   · intro x hx
     have hxS : Additive.ofMul x ∈ S := by
@@ -255,7 +238,7 @@ private lemma toAdd_chi_if {G : Type*} [Group G] {C : Subgroup G} {z : G} (hzC :
     Multiplicative.toAdd (χ (if β = 0 then 1 else ⟨z, hzC⟩)) = β := by
   by_cases hβ : β = 0
   · rw [ite_eq_left hβ, map_one, hβ, toAdd_one]
-  · rw [ite_eq_right hβ, hχz, zmod2_eq_one_of_ne_zero hβ, toAdd_ofAdd]
+  · rw [ite_eq_right hβ, hχz, zmod_two_eq_one hβ, toAdd_ofAdd]
 
 theorem spinCoord_mul_self_of_commute {G : Type*} [Group G] {J : Subgroup G} {z a : G}
     {κ : G → V} {σ : Matrix (Fin 8) (Fin 8) (ZMod 2)}

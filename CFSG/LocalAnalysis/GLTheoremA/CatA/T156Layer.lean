@@ -43,36 +43,11 @@ theorem gLBConj_glaPLayer_le {p : ℕ} {X : Subgroup G} {g : G}
   have h4 := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g key
   rwa [gLBConj_gLBConj_inv] at h4
 
-omit [Finite G] in
-theorem normalizes_glaPLayer {p : ℕ} {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer ((GLAPLayer p X : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_gLBConj_eq]
-  apply le_antisymm
-  · exact gLBConj_glaPLayer_le hg
-  · have h := gLBConj_glaPLayer_le (p := p) (Subgroup.inv_mem _ hg)
-    have h2 := CFSG.LocalAnalysis.GLTheoremB.gLBConj_mono g h
-    rwa [gLBConj_gLBConj_inv] at h2
-
 end Layer
 
 section Centralizer
 
 variable {Q : Type} [Group Q]
-
-theorem centralizer_zpowers_eq (x : Q) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup Q) : Set Q) =
-      Subgroup.centralizer ({x} : Set Q) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro H h hh
-    rw [Set.mem_singleton_iff.1 hh]
-    exact H x (Subgroup.mem_zpowers x)
-  · intro H h hh
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    have hc : Commute x g := H x rfl
-    exact (hc.zpow_left n).eq
 
 end Centralizer
 

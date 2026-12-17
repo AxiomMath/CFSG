@@ -87,7 +87,7 @@ theorem orthPlus_core [Finite K] [CharP K 2] (Q : QuadraticForm K W)
       exact reflK_isometry Q (hR1 r hr) x
     exact fun g hg => TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hle hg)
   obtain ⟨r₀, hr₀R⟩ : R.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hR
     apply not_isIrredOnV_bot_of_finrank h1
     have hG : G = ⊥ := by

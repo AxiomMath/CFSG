@@ -6,6 +6,16 @@ import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Walter.Bender1970.S3.PGroupFStar
 public import CFSG.Walter.Bender1970.S3.TransitivityTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Walter.Bender1970.S3.FStar
 
 public section
 
@@ -17,26 +27,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_normalizer_subgroupOf {X U : Subgroup G} (hUX : U ≤ X) :
-    (Subgroup.normalizer ((U.subgroupOf X : Subgroup X) : Set X)).map X.subtype =
-      X ⊓ Subgroup.normalizer (U : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUX, Subgroup.subgroupOf_map_subtype, inf_comm]
-
-theorem isPGroup_generalizedFitting_inf_normalizer {X U : Subgroup G} {p : ℕ} (hp : p.Prime)
-    (hX : IsPGroup p (generalizedFittingSubgroupOf X)) (hUX : U ≤ X) (hU : IsPGroup p U) :
-    IsPGroup p (generalizedFittingSubgroupOf (X ⊓ Subgroup.normalizer (U : Set G))) := by
-  have hX' : IsPGroup p (generalizedFittingSubgroupOf (⊤ : Subgroup X)) := by
-    have e : generalizedFittingSubgroupOf (⊤ : Subgroup X) ≃* generalizedFittingSubgroupOf X :=
-      ((generalizedFittingSubgroupOf (⊤ : Subgroup X)).equivMapOfInjective X.subtype
-        X.subtype_injective).trans
-        (MulEquiv.subgroupCongr (generalizedFittingSubgroupOf_subgroup_top_eq X))
-    exact hX.of_equiv e.symm
-  have hU' : IsPGroup p (U.subgroupOf X) := hU.of_equiv (Subgroup.subgroupOfEquivOfLe hUX).symm
-  have h := (bender1970_1_8_centralizerNormalizer_pGroup (G := X) p hp hX' _ hU').2
-  have hmap := h.map X.subtype
-  rwa [generalizedFittingSubgroupOf_map_subtype', map_subtype_normalizer_subgroupOf hUX] at hmap
 
 omit [Finite G] in
 theorem lowerCentralSeries_le_self (R : Subgroup G) (i : ℕ) : R.lowerCentralSeries i ≤ R := by
@@ -64,7 +54,7 @@ theorem le_of_commutator_zpowers_eq_self {N R V : Subgroup G} {r : G}
       have hv' : v ∈ R.lowerCentralSeries i ⊔ N := by
         rw [sup_comm]
         exact ih hv
-      obtain ⟨l, hl, m, hm, rfl⟩ := mem_sup_of_le_normalizer (hLR.trans hRN) hv'
+      obtain ⟨l, hl, m, hm, rfl⟩ := gmh_exists_mul_of_mem_sup (hLR.trans hRN) hv'
       have h1 : ⁅l * m, s⁆ = (l * ⁅m, s⁆ * l⁻¹) * ⁅l, s⁆ := by
         simp only [commutatorElement_def]
         group
@@ -80,14 +70,6 @@ theorem le_of_commutator_zpowers_eq_self {N R V : Subgroup G} {r : G}
       · exact Subgroup.commutator_mem_commutator hl hsR
   have := key n
   rwa [hn, sup_bot_eq] at this
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {a : G} (ha : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem eq_bot_of_commutator_eq_self_of_isPGroup_two {V : Subgroup G} {a : G} (ha : a * a = 1)
     (hVp : IsPGroup 2 V) (haV : a ∈ Subgroup.normalizer (V : Set G))
@@ -182,7 +164,7 @@ theorem exists_ne_one_mem_of_le_zpowers_sup {V C : Subgroup G} {y : G}
   have hcyc : IsCyclic (K ⧸ C.subgroupOf K) := by
     refine ⟨⟨QuotientGroup.mk ⟨y, hyK⟩, fun q => ?_⟩⟩
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨b, hb, c, hc, hbc⟩ := mem_sup_of_le_normalizer hyN k.2
+    obtain ⟨b, hb, c, hc, hbc⟩ := gmh_exists_mul_of_mem_sup hyN k.2
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     refine ⟨j, ?_⟩
     show (QuotientGroup.mk ⟨y, hyK⟩ : K ⧸ C.subgroupOf K) ^ j = QuotientGroup.mk k
@@ -204,14 +186,6 @@ theorem exists_ne_one_mem_of_le_zpowers_sup {V C : Subgroup G} {y : G}
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hmem
   exact hmem
 
-theorem eq_of_le_isCyclic_of_card_eq {Z Y₁ Y₂ : Subgroup G} (hZ : IsCyclic Z) (h1 : Y₁ ≤ Z)
-    (h2 : Y₂ ≤ Z) (hc : Nat.card Y₁ = Nat.card Y₂) : Y₁ = Y₂ := by
-  have h : Y₁.subgroupOf Z = Y₂.subgroupOf Z := by
-    rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_congr (Subgroup.subgroupOfEquivOfLe h1).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe h2).toEquiv]
-    exact hc
-  rw [← Subgroup.map_subgroupOf_eq_of_le h1, ← Subgroup.map_subgroupOf_eq_of_le h2, h]
-
 theorem le_of_isCyclic_of_card_eq_prime {Z Y W : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hZ : IsCyclic Z) (hZp : IsPGroup p Z) (hYZ : Y ≤ Z) (hY : Nat.card Y = p) (hWZ : W ≤ Z)
     (hW : W ≠ ⊥) : Y ≤ W := by
@@ -226,7 +200,7 @@ theorem le_of_isCyclic_of_card_eq_prime {Z Y W : Subgroup G} {p : ℕ} (hp : p.P
   have hwW : Subgroup.zpowers (w : G) ≤ W := Subgroup.zpowers_le.mpr w.2
   have hcard : Nat.card (Subgroup.zpowers (w : G)) = p := by
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hw]
-  rw [eq_of_le_isCyclic_of_card_eq hZ hYZ (hwW.trans hWZ) (hY.trans hcard.symm)]
+  rw [eq_of_card_eq_of_le_cyclic hZ hYZ (hwW.trans hWZ) (hY.trans hcard.symm)]
   exact hwW
 
 omit [Finite G] in
@@ -246,7 +220,7 @@ theorem exists_orderOf_eq_conj_eq_inv {D : Subgroup G} {p : ℕ} (hp : p.Prime)
   have hw1 : w ≠ 1 := by
     rw [hw, Ne, commutatorElement_eq_one_iff_mul_comm]
     exact hxa
-  have hwinv : a * w * a⁻¹ = w⁻¹ := conj_commutatorElement_eq_inv ha x
+  have hwinv : a * w * a⁻¹ = w⁻¹ := inverted_commutator ha x
   have hwp : IsPGroup p (Subgroup.zpowers w) := hDp.to_le (Subgroup.zpowers_le.mpr hwD)
   have hfin : Finite (Subgroup.zpowers w) := by
     obtain ⟨k, hk⟩ := hDp ⟨w, hwD⟩
@@ -329,46 +303,35 @@ section Fitting
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem goldOddCoreOf_eq (H : Subgroup G) :
-    Goldschmidt.oddCoreOf H = GorensteinWalter.oddCoreOf H := by
-  unfold Goldschmidt.oddCoreOf GorensteinWalter.oddCoreOf
-  rw [goldschmidtOddCore_eq_pPrimeCore]
-
-omit [Finite G] in
 theorem mem_normalizer_fittingSubgroupOf {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (CFSG.fittingSubgroupOf X : Set G) :=
-  normalizer_le_normalizer_map_of_characteristic (CFSG.fittingSubgroup X) hg
+  fit3_normalizer_le_of_characteristic (CFSG.fittingSubgroup X) hg
 
 omit [Finite G] in
 theorem mem_normalizer_oddFitting {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) : Set G) := by
-  rw [goldOddCoreOf_eq]
-  exact normalizer_le_normalizer_map_of_characteristic (CFSG.pPrimeCore 2 _)
+  rw [G55.oddCoreOf_eq]
+  exact fit3_normalizer_le_of_characteristic (CFSG.pPrimeCore 2 _)
     (mem_normalizer_fittingSubgroupOf hg)
 
 theorem mem_normalizer_qCoreOf {X : Subgroup G} {g : G} (p : ℕ)
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (qCoreOf X p : Set G) :=
-  normalizer_le_normalizer_map_of_characteristic (CFSG.pCore p X) hg
+  fit3_normalizer_le_of_characteristic (CFSG.pCore p X) hg
 
 omit [Finite G] in
 theorem mem_normalizer_layer_sup_oddFitting {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer ((componentLayerOf X ⊔
       Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) : Subgroup G) : Set G) :=
-  mem_normalizer_sup (mem_normalizer_componentLayerOf hg) (mem_normalizer_oddFitting hg)
-
-omit [Finite G] in
-theorem oddFitting_le (X : Subgroup G) :
-    Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) ≤ X :=
-  (Subgroup.map_subtype_le _).trans (fittingSubgroupOf_isNormalIn X).1
+  mem_normalizer_sup' (mem_normalizer_componentLayerOf hg) (mem_normalizer_oddFitting hg)
 
 omit [Finite G] in
 theorem layer_sup_oddFitting_le (X : Subgroup G) :
     componentLayerOf X ⊔ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) ≤ X :=
-  sup_le (componentLayerOf_isNormalIn X).1 (oddFitting_le X)
+  sup_le (componentLayerOf_isNormalIn X).1 (G37.oddFit_le X)
 
 theorem layer_le_and_oddFitting_le (X : Subgroup G) :
     componentLayerOf X ≤
@@ -380,14 +343,14 @@ theorem layer_le_and_oddFitting_le (X : Subgroup G) :
   have hX₁X : X₁ ≤ X := layer_sup_oddFitting_le X
   refine ⟨sSup_le fun K hK => le_sSup (IsComponentOf.of_le hK ((le_sSup hK).trans le_sup_left)
     hX₁X), ?_⟩
-  rw [goldOddCoreOf_eq, goldOddCoreOf_eq]
+  rw [G55.oddCoreOf_eq, G55.oddCoreOf_eq]
   have hOn := oddCoreOf_fittingSubgroupOf_isNormalIn X
   have hOX₁ : GorensteinWalter.oddCoreOf (CFSG.fittingSubgroupOf X) ≤ X₁ := by
-    rw [← goldOddCoreOf_eq]
+    rw [← G55.oddCoreOf_eq]
     exact le_sup_right
   refine le_oddCoreOf_fittingSubgroupOf ⟨hOX₁, fun h hh k hk => hOn.2 h (hX₁X hh) k hk⟩ ?_
     (odd_card_oddCoreOf _)
-  exact isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent X) (Subgroup.map_subtype_le _)
+  exact isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent X) (Subgroup.map_subtype_le _)
 
 theorem layer_sup_oddFitting_eq (X : Subgroup G) :
     componentLayerOf X ⊔ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) =
@@ -396,20 +359,6 @@ theorem layer_sup_oddFitting_eq (X : Subgroup G) :
           (componentLayerOf X ⊔ Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X))) := by
   obtain ⟨h1, h2⟩ := layer_le_and_oddFitting_le X
   exact le_antisymm (sup_le_sup h1 h2) (layer_sup_oddFitting_le _)
-
-theorem oddFitting_eq_of_isPGroup {X : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hX : IsPGroup p X) : Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf X) = X := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hF : CFSG.fittingSubgroupOf X = X := fittingSubgroupOf_eq_self_of_isNilpotent hX.isNilpotent
-  have hodd : Odd (Nat.card X) := by
-    obtain ⟨k, hk⟩ := hX.exists_card_eq
-    rw [hk]
-    exact (hp.odd_of_ne_two hp2).pow
-  rw [hF]
-  unfold Goldschmidt.oddCoreOf
-  have htop : CFSG.Open.goldschmidtOddCore X = ⊤ :=
-    eq_top_iff.mpr (le_sSup ⟨Subgroup.normal_top, by rw [Subgroup.card_top]; exact hodd⟩)
-  rw [htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem eq_layer_sup_oddFitting_of_isPGroup {X : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hX : IsPGroup p X) :
@@ -442,9 +391,9 @@ theorem le_layer_sup_oddFitting {X V : Subgroup G} {a : G}
       · rw [hq2]
         exact le_sup_left
       · refine le_sup_of_le_right ?_
-        rw [goldOddCoreOf_eq]
+        rw [G55.oddCoreOf_eq]
         have : Fact q.Prime := ⟨hq⟩
-        refine le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent X)
+        refine le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent X)
           (qCoreOf_le_fittingSubgroupOf X q hq) ?_
         obtain ⟨k, hk⟩ := (qCoreOf_isPGroup X q).exists_card_eq
         rw [hk]
@@ -533,7 +482,7 @@ theorem isPGroup_generalizedFitting_of_normalizer (hsimple : IsSimpleGroup G)
   have hUO : U ≤ PM := sup_le (Subgroup.map_subtype_le _) hP₀
   have hNZ : Subgroup.normalizer (Z : Set G) = M :=
     normalizer_eq_of_nontrivial_normal_in_coatom hsimple hM hZn.1 hZ1
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hZn.1).mpr (le_normalizer_of_isNormalIn hZn))
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hZn.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hZn))
   have hCM : Subgroup.centralizer (U : Set G) ≤ M :=
     ((Subgroup.centralizer_le (le_sup_left : Z ≤ U)).trans
       (Subgroup.centralizer_le_normalizer _)).trans hNZ.le
@@ -569,7 +518,7 @@ theorem commutator_ne_bot_of_isPGroup {H X : Subgroup G} {a : G} {p : ℕ} (hp :
   have : Fact p.Prime := ⟨hp⟩
   set F := generalizedFittingSubgroupOf H with hFdef
   have hFn := generalizedFittingSubgroupOf_isNormalIn H
-  have haF : a ∈ Subgroup.normalizer (F : Set G) := le_normalizer_of_isNormalIn hFn haH
+  have haF : a ∈ Subgroup.normalizer (F : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hFn haH
   have ha2' : orderOf a = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
@@ -578,7 +527,7 @@ theorem commutator_ne_bot_of_isPGroup {H X : Subgroup G} {a : G} {p : ℕ} (hp :
     rw [Nat.card_zpowers, ha2'] at hdvd
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hdvd
   have hcent := bender1970_1_1_thompson p hp X (Subgroup.zpowers a) F (hFp.to_le hXF) hFp hres
-    (fun x hx => le_normalizer_of_isNormalIn hFn (generalizedFittingSubgroupOf_le H (hXF hx)))
+    (fun x hx => GorensteinWalter.le_normalizer_of_isNormalIn_local hFn (generalizedFittingSubgroupOf_le H (hXF hx)))
     (Subgroup.zpowers_le.mpr haF) h
     (le_bot_iff.mp (h ▸ Subgroup.commutator_mono hCX le_rfl))
   have haC : a ∈ Subgroup.centralizer (F : Set G) := hcent (Subgroup.mem_zpowers a)
@@ -615,7 +564,7 @@ theorem four_le_card_of_goldSetting {S : Sylow 2 G} {A : Subgroup G} (hG : GoldS
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr haA) ?_
     rw [hk, hk1, Nat.card_zpowers, ha2, pow_one]
   have hb : ∀ b ∈ A, b ≠ 1 → b = a := fun b hb hb1 => by
-    rcases eq_one_or_eq_of_mem_zpowers ha2 (hzA ▸ hb) with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 (hzA ▸ hb) with h | h
     · exact absurd h hb1
     · exact h
   have hC : Subgroup.centralizer ({a} : Set G) = ⊤ := by
@@ -693,7 +642,7 @@ theorem exists_ne_one_le_centralizer_of_isComponentOf (h37 : S_G37) {M A₁ X : 
         (sup_le Subgroup.le_normalizer (inf_le_right.trans (Subgroup.centralizer_le_normalizer _)))
           (hYLC hyY)
       have hyC : y ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-        normalizer_le_normalizer_centralizer_subgroup L hyN
+        normalizer_le_centralizer_normalizer L hyN
       exact exists_ne_one_mem_of_le_zpowers_sup hyC (hVX.trans hyle) hVc
   obtain ⟨v, hv, hv1, hvL⟩ := key
   refine ⟨v, hv, hv1, fun l hl => ?_⟩

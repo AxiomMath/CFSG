@@ -44,7 +44,7 @@ theorem gap19_3At_holds
           Nat.prime_five (by norm_num) (by norm_num)
       have hLK : ⁅L, K⁆ ≤ pCoreOf 2 D.M :=
         ((calC_commutator_le_of_ne hLc h.hK (Ne.symm h.hne)).trans inf_le_left).trans
-          (UC22.P22s.pCoreOf_le_of_isSubnormal hLc.1)
+          (H13.A5.pCoreOf_two_le_of_subnormal hLc.1)
       exact ⟨A, hAL.trans hLM, hA5, hAT, (Subgroup.commutator_mono hAL le_rfl).trans hLK⟩
   · rw [hJL]
     exact hL2case hL2 L hLc

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.D4RC.OrdKill
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

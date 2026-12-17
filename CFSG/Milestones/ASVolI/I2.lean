@@ -13,8 +13,6 @@ public import CFSG.Milestones.ASVolI.I1
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.G2OddCover
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J3LocalDet
 public import CFSG.LocalAnalysis.SectionRank.LocalDet
 public import CFSG.LocalAnalysis.SectionRank.SQT
@@ -35,7 +33,6 @@ public import CFSG.LieType.Universal.SymplecticExtras.Unipotent
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSp
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSL
 public import CFSG.LieType.Universal.SpecialLinearExtras
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LieType.Universal.Unitary.Extras.Unipotent
 public import CFSG.LieType.Universal.Unitary.Extras.Torus
 public import CFSG.LieType.Steinberg.CentralExt.SUBruhatExtras
@@ -52,13 +49,18 @@ public import CFSG.LieType.Chevalley.GraphFixedSimpleBruhat
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.CurtisTits.Spin
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionRestSpinPlus
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusPosLift
 import all CFSG.LieType.Universal.Spin.Structure.TypeB
 import CFSG.LieType.Universal.Spin.Structure.Levels
 import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -413,15 +415,6 @@ theorem IsSplitBNPair.exists_sylow_normalizer [Finite G] {p : ℕ} (hp : p.Prime
       simpa [mul_assoc] using this
   rw [burnsideI2BN_normalizer_borel (burnsideI2BN_toPre hBN)] at hnorm
   exact B.mul_mem (B.mul_mem hb hnorm) hb'
-
-theorem burnsideI2BN_mem_conjugate {B : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate B g ↔ g * x * g⁻¹ ∈ B := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem burnsideI2BN_mem_iInf_conjugate {B N : Subgroup G} {x : G} :
     x ∈ (⨅ n ∈ N, CFSG.conjugate B n) ↔ ∀ n ∈ N, n * x * n⁻¹ ∈ B := by
@@ -994,19 +987,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem burnsideI2BN_charP_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hf : 1 ≤ f) (hK : Nat.card K = p ^ f) : CharP K p := by
-  have : Fintype K := Fintype.ofFinite K
-  have := ringChar.charP K
-  obtain ⟨n, hp', hn⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card, hK] at hn
-  have hdvd : p ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hn]
-    exact dvd_pow_self p (by omega)
-  have : p = ringChar K := (Nat.prime_dvd_prime_iff_eq hp hp').mp (hp.dvd_of_dvd_pow hdvd)
-  rw [this]
-  infer_instance
-
 theorem burnsideI2BN_pow_eq_one_of_triangular {κ : Type*} [Fintype κ] [DecidableEq κ]
     {F : Type*} [Field F] {p : ℕ} [Fact p.Prime] [CharP F p] (s : κ → ℤ)
     {M : Matrix κ κ F} (hM : ∀ a b, s b - s a < 1 → M a b = (1 : Matrix κ κ F) a b) :
@@ -1076,13 +1056,6 @@ theorem burnsideI2BN_not_dvd_card_sub_one {F : Type} [Field F] [Finite F] {p : �
   have h2 := Nat.dvd_sub hdvd h
   rw [Nat.sub_sub_self h1] at h2
   exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
-theorem burnsideI2BN_units_pow_card_sub_one {F : Type} [Field F] [Finite F] (u : Fˣ) :
-    u ^ (Nat.card F - 1) = 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card_sub_one_eq_one _ u.ne_zero
 
 theorem burnsideI2BN_rankOne_conj_inv {H : Subgroup G} {w : G}
     (hwH : ∀ h ∈ H, w * h * w⁻¹ ∈ H) (hw2 : w * w ∈ H) {h : G} (hh : h ∈ H) :
@@ -1323,7 +1296,7 @@ theorem statedSp_has_splitBNPair {p f d : ℕ} (hp : p.Prime) (hf : 0 < f)
     (_hd : 1 ≤ d) (F : Type) [Field F] [Finite F] (hF : Nat.card F = p ^ f) :
     ∃ B N : Subgroup ↥(StatedSp d F), IsSplitBNPair p B N := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := burnsideI2BN_charP_of_card hp hf hF
+  have : CharP F p := burnsideTA11_charP_of_card hp hf hF
   refine ⟨_, _, burnsideI2BN_of_datum hp (D := Symplectic.rootDatum d F)
     (n := Symplectic.weylRep d F) (H := Symplectic.torus d F) (Symplectic.isCTGroupDatum d F)
     (Symplectic.steinbergExtras d F) CFSG.StandardType.GGRootSp.bruhatExtras ?_ ?_⟩
@@ -1342,7 +1315,7 @@ theorem statedSp_has_splitBNPair {p f d : ℕ} (hp : p.Prime) (hf : 0 < f)
       have ht : t ^ (Nat.card F - 1) = 1 := by
         funext i
         rw [Pi.pow_apply, Pi.one_apply]
-        exact burnsideI2BN_units_pow_card_sub_one (t i)
+        exact GroupTheory.WeirSylow.units_pow_card_sub_one (t i)
       rw [← map_pow, ← map_pow, ht, map_one, map_one]
     exact burnsideI2BN_not_dvd_card_of_pow_eq_one hT
       (burnsideI2BN_not_dvd_card_sub_one hp (hF ▸ dvd_pow_self p hf.ne'))
@@ -1402,7 +1375,7 @@ theorem statedSL_has_splitBNPair {p f d : ℕ} (hp : p.Prime) (hf : 0 < f)
     (hd : 2 ≤ d) (F : Type) [Field F] [Finite F] (hF : Nat.card F = p ^ f) :
     ∃ B N : Subgroup ↥(StatedSL d F), IsSplitBNPair p B N := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := burnsideI2BN_charP_of_card hp hf hF
+  have : CharP F p := burnsideTA11_charP_of_card hp hf hF
   obtain ⟨m, rfl⟩ : ∃ m, d = m + 1 := ⟨d - 1, by omega⟩
   have hSL := burnsideI2BN_of_datum hp (D := SpecialLinear.rootDatum m F)
     (n := SpecialLinear.weylRep m F) (H := SpecialLinear.torus m F)
@@ -1428,7 +1401,7 @@ theorem statedSU_has_splitBNPair {p f d : ℕ} (hp : p.Prime) (hf : 0 < f)
     (hd : 3 ≤ d) (F : Type) [Field F] [Finite F] (hF : Nat.card F = (p ^ f) ^ 2) :
     ∃ B N : Subgroup ↥(StatedSU d (p ^ f) F), IsSplitBNPair p B N := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := burnsideI2BN_charP_of_card hp (f := f * 2) (by omega) (by rw [hF, pow_mul])
+  have : CharP F p := burnsideTA11_charP_of_card hp (f := f * 2) (by omega) (by rw [hF, pow_mul])
   obtain ⟨ζ, hζ⟩ := exists_traceZero_ne_zero hF
   have hd2 : 2 ≤ d := by omega
   have hσ := unitaryInvolution_involutive hF
@@ -1495,7 +1468,7 @@ theorem adjointGroup_has_splitBNPair {p f : ℕ} (hp : p.Prime) (hf : 0 < f)
     ∃ B N : Subgroup ↥(CFSG.Blueprint.Chevalley.adjointGroup t F),
       IsSplitBNPair p B N := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP F p := burnsideI2BN_charP_of_card hp hf hF
+  have : CharP F p := burnsideTA11_charP_of_card hp hf hF
   obtain ⟨hsb, hBN, -, -, -, -, -, hpg⟩ := chevalley_split_bn_pair t F
   have hfinG : Finite (adjointGroup t F) := inferInstance
   obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element t
@@ -1522,7 +1495,7 @@ theorem adjointGroup_has_splitBNPair {p f : ℕ} (hp : p.Prime) (hf : 0 < f)
     have h1 := not_dvd_card_torusGroup (τ := t) (K := F) p
     have h2 : torusGroup t F ≤ adjointGroup t F :=
       torusGroup_le_borelGroup.trans borelGroup_le_adjointGroup'
-    rwa [torusSub, card_subgroupOf_of_le h2]
+    rwa [torusSub, natCard_subgroupOf_eq_natCard_of_le h2]
   exact ⟨_, _, burnsideI2BN_of_splitBN hp hsb (hpg p).2 hsat hT⟩
 
 end AdjointGroup
@@ -1946,7 +1919,7 @@ theorem burnsideI2BN_not_dvd_card_iSup_range_units {U : Type} [Group U] [Finite 
   exact CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.pow_eq_one_of_mem_iSup
     (fun i h hh => by
       obtain ⟨t, rfl⟩ := hh
-      rw [← map_pow, burnsideI2BN_units_pow_card_sub_one, map_one]) hc hx
+      rw [← map_pow, GroupTheory.WeirSylow.units_pow_card_sub_one, map_one]) hc hx
 
 theorem burnsideI2BN_spinPlus {p n : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
     (hdvd : p ∣ Nat.card K) [CharP K p] (hn : 3 ≤ n) :
@@ -1964,13 +1937,6 @@ theorem burnsideI2BN_spinPlus {p n : ℕ} (hp : p.Prime) {K : Type} [Field K] [F
       isPGroup_of_isParametrization (SpinPlus.isParametrization hn) hγ) ?_⟩
   exact burnsideI2BN_not_dvd_card_iSup_range_units hdvd (fun i => torusD K hn i)
     fun i j h hh h' hh' => hext.torus_commute i j h hh h' hh'
-
-theorem burnsideI2BN_not_dvd_sub_one {p M : ℕ} (hp : p.Prime) (hM : 1 ≤ M) (hdvd : p ∣ M) :
-    ¬ p ∣ M - 1 := by
-  intro h
-  have h2 := Nat.dvd_sub hdvd h
-  rw [Nat.sub_sub_self hM] at h2
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
 
 open CFSG.LieType.Steinberg.CentralExt CFSG.LieType.Universal.Spin.Twisted in
 theorem burnsideI2BN_spinMinus {p n : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
@@ -1990,7 +1956,7 @@ theorem burnsideI2BN_spinMinus {p n : ℕ} (hp : p.Prime) {K : Type} [Field K] [
   exact SpinMinusClosed.pow_eq_one_of_mem_iSup
     (fun i h hh => by
       have := SpinMinusClosed.pow_eq_one_of_mem_minusTorus hirr i hh
-      rwa [SpinMinusClosed.card_shortField] at this)
+      rwa [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField] at this)
     (fun i j h hh h' hh' => hext.torus_commute i j h hh h' hh') hx
 
 theorem burnsideI2BN_POmegaPlus {G : Type} [Group G] {p n f : ℕ} (hp : p.Prime)
@@ -1998,7 +1964,7 @@ theorem burnsideI2BN_POmegaPlus {G : Type} [Group G] {p n f : ℕ} (hp : p.Prime
     ∃ B N : Subgroup G, IsSplitBNPair p B N := by
   obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := h
   obtain ⟨-, hf, hn⟩ := hadm
-  have : CharP K p := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP K p := burnsideTA11_charP_of_card hp hf hcard
   have hn3 : 3 ≤ n := by omega
   exact burnsideI2BN_exists_of_mulEquiv ((spinQuotientCenterEquivQuadPlus hn3).trans e.symm)
     (burnsideI2BN_exists_quotient_center
@@ -2010,7 +1976,7 @@ theorem burnsideI2BN_POmegaMinus {G : Type} [Group G] {p n f : ℕ} (hp : p.Prim
     ∃ B N : Subgroup G, IsSplitBNPair p B N := by
   obtain ⟨-, K, hK, hKf, hcard, b, c, hirr, ⟨e⟩⟩ := h
   obtain ⟨-, hf, hn⟩ := hadm
-  have : CharP K p := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP K p := burnsideTA11_charP_of_card hp hf hcard
   exact burnsideI2BN_exists_of_mulEquiv ((spinQuotientCenterEquivQuadMinus hn hirr).trans e.symm)
     (burnsideI2BN_exists_quotient_center
       (burnsideI2BN_spinMinus hp (hcard ▸ dvd_pow_self p (by omega)) hirr hn))
@@ -2117,7 +2083,7 @@ theorem burnsideI2BN_POmegaOdd {G : Type} [Group G] {p n f : ℕ} (hp : p.Prime)
     ∃ B N : Subgroup G, IsSplitBNPair p B N := by
   obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := h
   obtain ⟨-, hf, hn, hp2⟩ := hadm
-  have : CharP K p := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP K p := burnsideTA11_charP_of_card hp hf hcard
   have h2 : (2 : K) ≠ 0 := by
     intro h0
     have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).1 (by exact_mod_cast h0)
@@ -2155,7 +2121,7 @@ theorem burnsideI2BN_twistedG2
   obtain ⟨-, a, hfa, K, hK, hKf, hcard, ⟨e⟩⟩ := h
   obtain ⟨hp, -, -, hp3, -, h3f⟩ := hadm
   subst hp3 hfa
-  have : CharP K 3 := burnsideI2BN_charP_of_card Nat.prime_three (by omega) hcard
+  have : CharP K 3 := burnsideTA11_charP_of_card Nat.prime_three (by omega) hcard
   have : CharP K ReeTag.G2.prime := ‹CharP K 3›
   exact burnsideI2BN_exists_of_mulEquiv e.symm
     (burnsideI2BN_ree_derived ReeTag.G2 a (by omega) K Nat.prime_three hcard)
@@ -2167,7 +2133,7 @@ theorem burnsideI2BN_twistedF4
   obtain ⟨-, a, hfa, K, hK, hKf, hcard, ⟨e⟩⟩ := h
   obtain ⟨hp, -, -, hp2, -, h3f⟩ := hadm
   subst hp2 hfa
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two (by omega) hcard
+  have : CharP K 2 := burnsideTA11_charP_of_card Nat.prime_two (by omega) hcard
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   exact burnsideI2BN_exists_of_mulEquiv e.symm
     (burnsideI2BN_ree_derived ReeTag.F4 a (by omega) K Nat.prime_two hcard)
@@ -2406,7 +2372,7 @@ theorem burnsideI2BN_twisted_model
     ∃ B N : Subgroup G, IsSplitBNPair p B N := by
   obtain ⟨K, hK, hKf, hcard, σ, hσ, ⟨e⟩⟩ := h
   have hord := two_le_order_twistTag t
-  have : CharP K p := burnsideI2BN_charP_of_card hp (f := f * t.order)
+  have : CharP K p := burnsideTA11_charP_of_card hp (f := f * t.order)
     (Nat.mul_pos hf (by omega)) (by rw [hcard, pow_mul])
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   obtain ⟨σ', rfl⟩ : ∃ σ' : K ≃+* K, σ'.toRingHom = σ :=
@@ -2799,7 +2765,7 @@ theorem as_I_2_1 : I_2_1 := by
   ·
     obtain ⟨e⟩ := hON
     exact burnsideI2a_two_lt_pRank_of_central_quotient φ hφ hker
-      (burnsideI2a_four_le_pRank_of_elem e CFSG.SectionRank.ON_elementary_three_rank_four)
+      (burnsideI2a_four_le_pRank_of_elem e CertificateChecks.KernelLocalQT.on_elem)
   ·
     obtain ⟨e⟩ := hJ3
     obtain ⟨K, hKp, Q, x, y, h, cc, a, b, c, d, -, hQ, hQcard, hcyc, hhK, hgen, hx, hy, hdet, hcK,
@@ -2824,7 +2790,7 @@ theorem as_I_2_1 : I_2_1 := by
   ·
     obtain ⟨e⟩ := hMcL
     exact burnsideI2a_two_lt_pRank_of_central_quotient φ hφ hker
-      (burnsideI2a_four_le_pRank_of_elem e CFSG.SectionRank.McL_elementary_three_rank_four)
+      (burnsideI2a_four_le_pRank_of_elem e CertificateChecks.KernelLocalQT.mcl_elem)
 
 end
 
@@ -3011,3 +2977,62 @@ open scoped MatrixGroups
 end I2bProps
 
 end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.ASVolI.ChIJK
+open scoped MatrixGroups
+variable {G : Type} [Group G]
+
+open CFSG.ASVolI.ChIJK in
+public theorem burnsideJ3b_twoResidual_le (X : Subgroup G) : twoResidual X ≤ X :=
+  Subgroup.map_subtype_le _
+
+end CFSG.ASVolI
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK
+open CFSG.ASVolI.ChIJK (IsGraphFieldAut F4)
+open scoped MatrixGroups
+
+public theorem card_F4 : Nat.card F4 = 4 := by
+  have h := GaloisField.card 2 2 (by norm_num)
+  simpa using h
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UCK
+open CFSG.ASVolI.ChIJK (IsGraphFieldAut F4)
+open scoped MatrixGroups
+
+public theorem sl3F4_isQuasisimple : CFSG.IsQuasisimple SL(3, F4) :=
+  CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F4 le_rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.UCK
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem isGraphFieldAut_conj {K K' : Type} [Group K] [Group K'] (φ : K ≃* K')
+    {β : K ≃* K} (h : CFSG.ASVolI.ChIJK.IsGraphFieldAut β) :
+    CFSG.ASVolI.ChIJK.IsGraphFieldAut (φ.symm.trans (β.trans φ)) := by
+  obtain ⟨e, c, he⟩ := h
+  let q := QuotientGroup.congr (Subgroup.center K) (Subgroup.center K') φ
+    (Subgroup.map_center_eq φ)
+  refine ⟨q.symm.trans e, c, fun k' => ?_⟩
+  have h1 : ((φ.symm.trans (β.trans φ)) k' : K' ⧸ Subgroup.center K') =
+      q (((β (φ.symm k') : K) : K ⧸ Subgroup.center K)) := by
+    rw [QuotientGroup.congr_apply]
+    rfl
+  have hq : q.symm = QuotientGroup.congr (Subgroup.center K') (Subgroup.center K) φ.symm
+      ((Subgroup.map_symm_eq_iff_map_eq _).mpr (Subgroup.map_center_eq φ)) := by
+    rw [QuotientGroup.congr_symm]
+  have hL : (q.symm.trans e) (((φ.symm.trans (β.trans φ)) k' : K') : K' ⧸ Subgroup.center K') =
+      e (((β (φ.symm k') : K) : K ⧸ Subgroup.center K)) := by
+    rw [MulEquiv.trans_apply, h1, MulEquiv.symm_apply_apply]
+  have hR : (q.symm.trans e) (k' : K' ⧸ Subgroup.center K') =
+      e ((φ.symm k' : K) : K ⧸ Subgroup.center K) := by
+    rw [MulEquiv.trans_apply, hq, QuotientGroup.congr_apply]
+    rfl
+  rw [hL, he (φ.symm k'), hR]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

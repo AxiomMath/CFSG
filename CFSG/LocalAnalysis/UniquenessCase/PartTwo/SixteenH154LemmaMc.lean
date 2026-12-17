@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,33 +18,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16h_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_bot]
-  constructor
-  · intro h
-    have hx : x ∈ modNull ⊥ V hV := (QuotientGroup.eq_one_iff (N := modNull ⊥ V hV) x).1 h
-    rw [mem_modNull] at hx
-    exact IntMod.val_injective (by simpa using hx)
-  · rintro rfl
-    exact map_one _
-
-private theorem s16h_map_conj_one {A : Type*} [Group A] (H : Subgroup A) :
-    H.map (MulAut.conj (1 : A)).toMonoidHom = H := by
-  ext x
-  simp [Subgroup.mem_map]
-
-private theorem s16h_map_conj_mul {A : Type*} [Group A] (H : Subgroup A) (a b : A) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext t
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 private theorem s16h_mem_preTil_inf_iff {V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -159,7 +133,7 @@ private theorem s16h_preTil_Z₁_eq (D : Data G) {V L : Subgroup G}
   have hK := s16h_map_conj_eq_preTil D h hMs (m := 1) D.M.one_mem
   have hact1 : actTil ⊥ V h.hyp151.isElemAbelian
       (⟨1, hMs D.M.one_mem⟩ : stabTil ⊥ V) = 1 := map_one _
-  simpa only [hact1, s16h_map_conj_one] using hK
+  simpa only [hact1, map_conj_one'] using hK
 
 private theorem s16h_Z₁x_map_conj_eq_preTil (D : Data G) {V L : Subgroup G}
     (h : Setting16 D ⊥ V L) (hMs : D.M ≤ stabTil ⊥ V) {x : G} (hxM : x ∈ D.M)
@@ -178,9 +152,9 @@ private theorem s16h_Z₁x_map_conj_eq_preTil (D : Data G) {V L : Subgroup G}
       actTil ⊥ V hV ⟨m, hMs hm⟩ * actTil ⊥ V hV ⟨x, hMs hxM⟩ := by
     simpa using map_mul (actTil ⊥ V hV) (⟨m, hMs hm⟩ : stabTil ⊥ V)
       (⟨x, hMs hxM⟩ : stabTil ⊥ V)
-  rw [s16h_map_conj_mul (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) x m,
+  rw [Subgroup.map_conj_map_conj (wSub ⊥ V hV L ⊓ centralizer (L : Set G)) x m,
     s16h_map_conj_eq_preTil D h hMs (D.M.mul_mem hm hxM), hact,
-    ← s16h_map_conj_mul (lBar ⊥ V hV L) (actTil ⊥ V hV ⟨x, hMs hxM⟩)
+    ← Subgroup.map_conj_map_conj (lBar ⊥ V hV L) (actTil ⊥ V hV ⟨x, hMs hxM⟩)
       (actTil ⊥ V hV ⟨m, hMs hm⟩)]
 
 omit [Finite G] in
@@ -206,7 +180,7 @@ theorem s16h_mem_centralizer_preTil_iff {V M : Subgroup G} (hV : IsElemAbelian 2
     have h1 : actTil ⊥ V hV ⟨g, hM hg⟩ (mkTil ⊥ V hV x) = mkTil ⊥ V hV x :=
       hfix (mkTil ⊥ V hV x) hxS
     rw [actTil_mk] at h1
-    have h2 : actStab ⊥ V hV ⟨g, hM hg⟩ x = x := s16h_mkTil_bot_injective hV h1
+    have h2 : actStab ⊥ V hV ⟨g, hM hg⟩ x = x := s16c167_mkTil_bot_injective hV h1
     have h3 : g * x.val * g⁻¹ = x.val := by
       have h := congrArg IntMod.val h2
       rwa [actStab_apply_val] at h
@@ -214,17 +188,6 @@ theorem s16h_mem_centralizer_preTil_iff {V M : Subgroup G} (hV : IsElemAbelian 2
       calc g * x.val = (g * x.val * g⁻¹) * g := by group
         _ = x.val * g := by rw [h3]
     exact h4.symm
-
-theorem s16h_wSub_inf_centralizer_eq_preTil (D : Data G) {V L : Subgroup G}
-    (h : Setting16 D ⊥ V L) :
-    wSub ⊥ V h.hyp151.isElemAbelian L ⊓ centralizer (L : Set G) =
-      preTil ⊥ V h.hyp151.isElemAbelian
-        (commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
-          fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) := by
-  have hMs : D.M ≤ stabTil ⊥ V :=
-    le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer h.hyp151.hyp125.pairFacts.le_normalizer₀
-  simpa [lBar] using
-    s16h_wSub_inf_centralizer_eq_preTil_of_le h.hyp151.isElemAbelian (h.hyp151.le.trans hMs)
 
 theorem s16h_v1Sub_eq_sup_of_s_two (D : Data G) {V L : Subgroup G} (h : Setting16 D ⊥ V L)
     (hs : s15 D.M ⊥ V h.hyp151.isElemAbelian L = 2) {x : G} (hxM : x ∈ D.M)
@@ -340,9 +303,9 @@ theorem s16h_mixedCfg_of_s_two (D : Data G) {V L : Subgroup G} (h : Setting16 D 
     le_stabTil h125.pairFacts.le_normalizer h125.pairFacts.le_normalizer₀
   have h3 := s16h_v1Sub_eq_sup_of_s_two D h hs hxM hx
   refine ⟨hxM, ?_, ?_, ?_, h3.1, h3.2, ?_, ?_⟩
-  · exact (s15_Infra_v1Sub_le h125 hV).trans h125.pairFacts.le_M
-  · exact s15_Infra_le_normalizer_v1Sub h125 hV
-  · exact hV.mono (s15_Infra_v1Sub_le h125 hV)
+  · exact (s15_LP_v1Sub_le h125 hV).trans h125.pairFacts.le_M
+  · exact s15_LP_le_normalizer_v1Sub h125 hV
+  · exact hV.mono (s15_LP_v1Sub_le h125 hV)
   · intro g hg
     exact ((mem_preBarSub D.M ⊥ V hV _).1 hg).1
   · intro m hm
@@ -384,5 +347,16 @@ theorem s16h_mixedCfg_of_s_two (D : Data G) {V L : Subgroup G} (h : Setting16 D 
             rw [s16h_map_conj_eq_preTil D h hMs hm,
               s16h_map_conj_eq_preTil D h hMs hxM, hLb]
           exact hz.symm.trans hfix)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtC137KMod1
 public import CFSG.Quasithin.Background.SmithB42Alt6Norm
 public import CFSG.Quasithin.Background.B3ThreeChief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -200,13 +201,6 @@ theorem exists_induced_aut (g : MulAut (Mod.V 6 Mod.u0))
     show φ (φ' (projU0 6 w)) = projU0 6 w
     rw [hφ', hφ, MulAut.apply_inv_self]
 
-theorem mem_normalizer_of_conj_gc {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S) (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
 theorem normalizer_preserves_ker {g : MulAut (Mod.V 6 Mod.u0)}
     (hg : g ∈ Subgroup.normalizer
       (((alternatingGroup (Fin 6)).map (Mod.act 6 Mod.u0) :
@@ -271,7 +265,7 @@ theorem normalizer_alt_act_u0 :
   have hg'n : g' ∈ Subgroup.normalizer
       (((alternatingGroup (Fin 6)).map (Mod.act 6 Mod.ut0) :
         Subgroup (MulAut (Mod.V 6 Mod.ut0))) : Set (MulAut (Mod.V 6 Mod.ut0))) := by
-    refine mem_normalizer_of_conj_gc (induced_conj_mem hrel fun l hl => (hg1 l).1 hl) ?_
+    refine mem_normalizer_of_both (induced_conj_mem hrel fun l hl => (hg1 l).1 hl) ?_
     intro l hl
     have := induced_conj_mem (g := g⁻¹) (g' := g'⁻¹) hrel' (fun l hl => (hg2 l).1 hl) l hl
     simpa using this

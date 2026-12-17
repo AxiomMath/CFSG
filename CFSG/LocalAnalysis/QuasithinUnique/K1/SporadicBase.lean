@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicCert
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -386,25 +387,6 @@ theorem compArr_toList (s t : Array ℕ) : (compArr s t).toList = compTab s.toLi
   · simp [getElem!_pos s j h, Array.getElem?_eq_getElem h]
   · simp [getElem!_neg s j h, Array.getElem?_eq_none (by omega : s.size ≤ j)]
 
-theorem getD_push_lt {α : Type*} (a : Array α) (x d : α) {i : ℕ} (hi : i < a.size) :
-    (a.push x).getD i d = a.getD i d := by
-  rw [Array.getD_eq_getD_getElem?, Array.getD_eq_getD_getElem?, Array.getElem?_push_lt hi]
-  simp [Array.getElem?_eq_getElem hi]
-
-theorem getD_push_self {α : Type*} (a : Array α) (x d : α) : (a.push x).getD a.size d = x := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_push_size]
-  rfl
-
-theorem getElem!_push_lt' {α : Type*} [Inhabited α] (a : Array α) (x : α) {i : ℕ}
-    (hi : i < a.size) : (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), getElem!_pos a i hi]
-  exact Array.getElem_push_lt hi
-
-theorem getElem!_push_self' {α : Type*} [Inhabited α] (a : Array α) (x : α) :
-    (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp)]
-  simp
-
 @[expose] def eltStep (acc : Array Γ) (p : ℕ × ℕ) : Array Γ :=
   acc.push (acc.getD p.1 1 * acc.getD p.2 1)
 
@@ -429,7 +411,7 @@ theorem slp_foldl_inv (prog : List (ℕ × ℕ)) (E : Array Γ) (T : Array (Arra
       rw [hTs] at hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | hi
       · simp only [eltStep, slpStepA]
-        rw [getD_push_lt E _ 1 (by omega), getElem!_push_lt' T _ hi]
+        rw [getD_push_of_lt E _ 1 (by omega), arr_getElem!_push_lt T _ hi]
         exact hT i hi
       · subst hi
         simp only [eltStep, slpStepA]
@@ -437,7 +419,7 @@ theorem slp_foldl_inv (prog : List (ℕ × ℕ)) (E : Array Γ) (T : Array (Arra
             E.getD p.1 1 * E.getD p.2 1 := by
           rw [← hE]; exact getD_push_self E _ 1
         have e2 : (T.push (compArr T[p.1]! T[p.2]!))[T.size]! = compArr T[p.1]! T[p.2]! :=
-          getElem!_push_self' T _
+          KS.PK.push_getElem!_eq T _
         rw [e1, e2, tab_mul, compArr_toList, hT p.1 hp.1, hT p.2 hp.2]
 
 theorem noStronglyClosedElemAbelian_of_baseCertS [Finite Γ] (B : List ℕ) (hB : ∀ b ∈ B, b < n)
@@ -478,3 +460,145 @@ theorem noStronglyClosedElemAbelian_of_baseCertS [Finite Γ] (B : List ℕ) (hB 
 end SporadicPerm
 
 end CFSG.QuasithinUnique.K1
+
+end
+
+namespace CFSG.KC.ConjCount
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+public theorem tab_length (g : Γ) : (tab n g).length = n := by simp [tab]
+
+end CFSG.KC.ConjCount
+
+namespace CFSG.QuasithinUnique.Lin2.FusionCert
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+public theorem _root_.CFSG.Quasithin.A312M24.tab_one_L : tab n (1 : Γ) = List.range n := by
+  simp [tab, one_smul]
+
+end CFSG.QuasithinUnique.Lin2.FusionCert
+
+namespace CFSG.Quasithin.A312S
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {G : Type} [Group G] {n : ℕ} [MulAction G (Fin n)]
+
+public theorem tabArr_mul (x y : G) :
+    (tab n (x * y)).toArray = compArr (tab n x).toArray (tab n y).toArray := by
+  apply Array.ext'
+  rw [compArr_toList, List.toList_toArray, List.toList_toArray, List.toList_toArray, tab_mul]
+
+end CFSG.Quasithin.A312S
+
+namespace CFSG.Quasithin.H13.LocDbl.Dc
+open CFSG.QuasithinUnique.K1.SporadicPerm hiding img keyNat
+variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+public theorem _root_.CFSG.QuasithinUnique.Ch1.SporLat.eq_of_act_eq_base {B : List ℕ} (hB : ∀ b ∈ B, b < n)
+    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {g h : Γ}
+    (H : ∀ b ∈ B, act n g b = act n h b) : g = h := by
+  have : g⁻¹ * h = 1 := by
+    apply hbase
+    intro b hb
+    rw [act_mul _ _ (hB b hb), ← H b hb, ← act_mul _ _ (hB b hb), inv_mul_cancel,
+      act_one (hB b hb)]
+  exact inv_mul_eq_one.mp this
+
+end CFSG.Quasithin.H13.LocDbl.Dc
+
+namespace CFSG.QuasithinUnique.Setup.X1
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+public theorem _root_.CFSG.KC.ConjCount.eq_of_tab [FaithfulSMul Γ (Fin n)] {x y : Γ} (h : tab n x = tab n y) : x = y := by
+  have hact : ∀ p, act n x p = act n y p := fun p => by simp only [act, h]
+  have h1 : x⁻¹ * y = 1 := by
+    apply base_of_faithful (n := n)
+    intro b hb
+    have hb' : b < n := List.mem_range.mp hb
+    rw [act_mul _ _ hb', ← hact b, ← act_mul _ _ hb', inv_mul_cancel, act_one hb']
+  exact inv_mul_eq_one.mp h1
+
+end CFSG.QuasithinUnique.Setup.X1
+
+namespace CFSG.QuasithinUnique.Ch1.SporLat
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+public theorem sGens_of_baseCertS [Finite Γ] (B : List ℕ) (hB : ∀ b ∈ B, b < n)
+    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) (a b : Γ) (prog : List (ℕ × ℕ))
+    (hv : slpValidAux prog 2 = true) (qp : List (ℕ × ℕ)) (zn gn gin hn hin : ℕ)
+    (Ts : Array (List ℕ)) (par cl : Array ℕ) (k : ℕ)
+    (hcert : BaseCertS n B (slpTabsA (tab n a).toArray (tab n b).toArray prog) qp zn gn gin hn hin
+      Ts par cl k) :
+    genTabs n (qp.map fun p => (slpElts a b prog).getD p.1 1) =
+      qp.map (fun p => (slpTabsA (tab n a).toArray (tab n b).toArray prog)[p.1]!) ∧
+    Nat.card (Subgroup.closure {x | x ∈ qp.map fun p => (slpElts a b prog).getD p.1 1}) =
+      2 ^ k := by
+  obtain ⟨hqp, hz, hg, hgi, hh, hhi, hc⟩ := hcert
+  obtain ⟨hinvq, -, -, hEnum, hsize, -⟩ := hc
+  set T := slpTabsA (tab n a).toArray (tab n b).toArray prog with hT
+  have hinv := slp_foldl_inv (n := n) prog #[a, b] #[(tab n a).toArray, (tab n b).toArray]
+    (by simp) (by
+      intro i hi
+      have hi' : i < 2 := by simpa using hi
+      interval_cases i <;> simp) hv
+  have hE : ∀ i < T.size, tab n ((slpElts a b prog).getD i 1) = (T[i]!).toList := hinv.2
+  have hE' : ∀ i < T.size, (tab n ((slpElts a b prog).getD i 1)).toArray = T[i]! := by
+    intro i hi
+    rw [hE i hi, Array.toArray_toList]
+  have hsg : genTabs n (qp.map fun p => (slpElts a b prog).getD p.1 1) =
+      qp.map (fun p => T[p.1]!) := by
+    simp only [genTabs, List.map_map]
+    apply List.map_congr_left
+    intro p hp
+    exact hE' p.1 (hqp p hp).1
+  have hinv_of : ∀ x y : Γ,
+      (∀ q < n, img (tab n y).toArray (img (tab n x).toArray q) = q) → y = x⁻¹ := by
+    intro x y hxy
+    apply eq_inv_of_mul_eq_one_left
+    apply hbase
+    intro b hb
+    rw [act_mul _ _ (hB b hb)]
+    have := hxy b (hB b hb)
+    simpa only [img_tab] using this
+  have hsgi : genTabsInv n (qp.map fun p => (slpElts a b prog).getD p.1 1) =
+      qp.map (fun p => T[p.2]!) := by
+    simp only [genTabsInv, List.map_map]
+    apply List.map_congr_left
+    intro p hp
+    have h1 := hE' p.1 (hqp p hp).1
+    have h2 := hE' p.2 (hqp p hp).2
+    have h3 : (slpElts a b prog).getD p.2 1 = ((slpElts a b prog).getD p.1 1)⁻¹ := by
+      apply hinv_of
+      intro q hq
+      have := hinvq (T[p.1]!, T[p.2]!) (List.mem_map.mpr ⟨p, hp, rfl⟩) q hq
+      simpa only [← h1, ← h2] using this
+    simp only [Function.comp_apply]
+    rw [← h2, h3]
+  refine ⟨hsg, ?_⟩
+  have hEnum' : BaseEnumOK n B (genTabs n (qp.map fun p => (slpElts a b prog).getD p.1 1))
+      (genTabsInv n (qp.map fun p => (slpElts a b prog).getD p.1 1)) Ts par cl := by
+    rw [hsg, hsgi]
+    simpa only [List.map_map, Function.comp_def] using hEnum
+  rw [benum_card hB hbase _ Ts par cl hEnum', hsize]
+
+end CFSG.QuasithinUnique.Ch1.SporLat
+
+namespace CFSG.KC.SLDc.DcSoundCtx
+open CFSG.QuasithinUnique.K1.SporadicPerm
+variable {Γ : Type} [Group Γ] [Finite Γ] {n : ℕ} [MulAction Γ (Fin n)]
+
+omit [Finite Γ] in
+public theorem act_inj {g : Γ} {p q : ℕ} (hp : p < n) (hq : q < n)
+    (h : act n g p = act n g q) : p = q := by
+  have e1 : (g • (⟨p, hp⟩ : Fin n)) = (g • (⟨q, hq⟩ : Fin n)) := by
+    apply Fin.ext
+    exact (act_eq g ⟨p, hp⟩).symm.trans (h.trans (act_eq g ⟨q, hq⟩))
+  have h2 := MulAction.injective g e1
+  simpa using h2
+
+end CFSG.KC.SLDc.DcSoundCtx

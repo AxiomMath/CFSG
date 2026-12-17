@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S36SpQP
 public import CFSG.Quasithin.MS93.S36Sp5c
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -99,50 +100,50 @@ theorem endSide (hp' : PairHyp d χ⁻¹) : ∃ Y : Subgroup G, EndSide M T L d.
   have hYcT : Yc d χ v ≤ T := Yc_le.trans (inf_le_right.trans (tImage_le _ _))
   set Y := tImage χ⁻¹ (Yc d χ v) with hYdef
   have hYT : Y ≤ T := tImage_le _ _
-  have hYQT : ⁅Y, pCoreOf 2 M⁆ ≤ T := commutator_le_of_le hYT h.pCore_le
+  have hYQT : ⁅Y, pCoreOf 2 M⁆ ≤ T := commutator_le_M hYT h.pCore_le
   have hcommY : tImage χ ⁅Y, pCoreOf 2 M⁆ = ⁅Yc d χ v, tImage χ (pCoreOf 2 M)⁆ := by
     rw [tImage_commutator χ hYT h.pCore_le, hYdef, tImage_tImage_inv χ hYcT]
   have hCT : Uq M T L ⊓ Zq M L ≤ T :=
-    inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h))
-  have hKcT : Kc d χ v ≤ T := Kc_le_Uq.trans ((Uq_le_Z0q h.L_le).trans (Z0q_le_T h))
+    inf_le_left.trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h))
+  have hKcT : Kc d χ v ≤ T := Kc_le_Uq.trans ((Uq_le_Z0q h.L_le).trans (PUHyp.Z0q_le_T h))
   refine ⟨Y, hp'.crit', hp'.crit, hp'.idx'_eq, fun hk => (hp'.Kc_eq hk hx').2.2.2,
     fun hk => (hp'.Kc_eq hk hx').2.2.1, ?_, ?_, fun hk => ?_, hp.not_le_normalClosure hx,
     fun K hKT hK => ?_, fun K hKT _ hK hidx => ?_, fun hk t ht => ?_, fun hk => ?_⟩
   · rw [← tImage_omegaOneCenterOf χ⁻¹]
-    exact S36SP.tImage_mono χ⁻¹ omegaOneCenterOf_le_Yc
-  · have := S36SP.tImage_mono χ⁻¹ (Yc_le (d := d) (χ := χ) (v := v))
-    rwa [tImage_inf, tImage_inv_tImage χ h.pCore_le] at this
+    exact S36.tImage_mono χ⁻¹ omegaOneCenterOf_le_Yc
+  · have := S36.tImage_mono χ⁻¹ (Yc_le (d := d) (χ := χ) (v := v))
+    rwa [tImage_inf, S36.tImage_inv_tImage χ h.pCore_le] at this
   · refine (tImage_le_tImage_iff χ hYQT).1 ?_
     rw [hcommY, ← (hp.Kc_eq hk hx).1]
     exact commutator_Yc_le
   · have h1 : ⁅tImage χ (pCoreOf 2 M), tImage χ K⁆ ≤ tImage χ (Z0q M T) := by
       rw [← tImage_commutator χ h.pCore_le hKT]
-      exact S36SP.tImage_mono χ hK
+      exact S36.tImage_mono χ hK
     rw [relIndex_tImage_inv_eq h hKT]
     exact hp.relIndex_le hx (tImage_le χ K) h1
   · have h1 : ⁅tImage χ (pCoreOf 2 M), tImage χ K⁆ ≤ tImage χ (Z0q M T) := by
       rw [← tImage_commutator χ h.pCore_le hKT]
-      exact S36SP.tImage_mono χ hK
+      exact S36.tImage_mono χ hK
     rw [relIndex_tImage_inv_eq h hKT] at hidx
-    have h2 := S36SP.tImage_mono χ⁻¹ (hp.commutator_le_of_relIndex hx (tImage_le χ K) h1 hidx)
-    rwa [tImage_commutator χ⁻¹ (tImage_le _ _) (Z0q_le_T h), tImage_inv_tImage χ h.pCore_le,
-      tImage_commutator χ⁻¹ (tImage_le _ _) (Z0q_le_T h), tImage_inv_tImage χ hKT] at h2
+    have h2 := S36.tImage_mono χ⁻¹ (hp.commutator_le_of_relIndex hx (tImage_le χ K) h1 hidx)
+    rwa [tImage_commutator χ⁻¹ (tImage_le _ _) (PUHyp.Z0q_le_T h), S36.tImage_inv_tImage χ h.pCore_le,
+      tImage_commutator χ⁻¹ (tImage_le _ _) (PUHyp.Z0q_le_T h), S36.tImage_inv_tImage χ hKT] at h2
   · obtain ⟨g, hg⟩ := actsMat_P hx' t ht
     exact d.key hk t (tImage_le_M h χ⁻¹ _ ht) (pow_eq_one_of_mem_T h (tImage_le _ _ ht)) g hg
   · obtain ⟨hKcen, hKC, -⟩ := hp.Kc_two hk hx
-    refine ⟨tImage χ⁻¹ (Kc d χ v), ?_, S36SP.tImage_mono χ⁻¹ Kc_le_Uq, ?_, ?_⟩
+    refine ⟨tImage χ⁻¹ (Kc d χ v), ?_, S36.tImage_mono χ⁻¹ Kc_le_Uq, ?_, ?_⟩
     · refine (tImage_le_iff χ hYQT hKcT).1 ?_
       rw [hcommY]
       exact commutator_Yc_le
     ·
       have hDT : Dq M L ≤ T := inf_le_left.trans h.pCore_le
       have hL : tImage χ⁻¹ (Kc d χ v) ≤ Subgroup.centralizer (L : Set G) := by
-        have := S36SP.tImage_mono χ⁻¹ (Kc_le_tImage_Dq (d := d) (χ := χ) (v := v))
-        rw [tImage_inv_tImage χ hDT] at this
+        have := S36.tImage_mono χ⁻¹ (Kc_le_tImage_Dq (d := d) (χ := χ) (v := v))
+        rw [S36.tImage_inv_tImage χ hDT] at this
         exact this.trans inf_le_right
       have hT : tImage χ⁻¹ (Kc d χ v) ≤ Subgroup.centralizer (T : Set G) := by
         have h1 : Kc d χ v ≤ T ⊓ Subgroup.centralizer (T : Set G) := le_inf hKcT hKcen
-        have h2 := S36SP.tImage_mono χ⁻¹ h1
+        have h2 := S36.tImage_mono χ⁻¹ h1
         rw [← tImage_centralizer χ⁻¹ le_rfl, tImage_self] at h2
         exact h2.trans inf_le_right
       intro x hx₁

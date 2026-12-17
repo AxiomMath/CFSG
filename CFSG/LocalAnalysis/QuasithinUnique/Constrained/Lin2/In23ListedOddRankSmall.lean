@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKSmall
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankL4
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -27,25 +29,6 @@ theorem le_two_of_two_pow_dvd {n c : ℕ} (h : 2 ^ (3 * n) ∣ c) (hc : ¬ 512 �
   push Not at hlt
   have h9 : 2 ^ 9 ∣ 2 ^ (3 * n) := pow_dvd_pow 2 (by omega)
   exact hc (by simpa using h9.trans h)
-
-theorem card_of_openPSL {X : Type} [Group X] {n p f : ℕ} (hn : 2 ≤ n)
-    (h : CFSG.Open.StatedClassicalModel X .PSL n p f) :
-    Nat.card X = ((p ^ f) ^ (n * (n - 1) / 2) * ∏ index ∈ Finset.Icc 2 n, ((p ^ f) ^ index - 1)) /
-      Nat.gcd n (p ^ f - 1) :=
-  CFSG.QuasithinUnique.Lin2.card_of_statedPSL hn h
-
-theorem card_L33 {X : Type} [Group X] (h : CFSG.Open.StatedClassicalModel X .PSL 3 3 1) :
-    Nat.card X = 5616 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_three h
-
-theorem card_L42 {X : Type} [Group X] (h : CFSG.Open.StatedClassicalModel X .PSL 4 2 1) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two h
-
-theorem card_of_alt {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m) (e : X ≃* alternatingGroup (Fin m)) :
-    Nat.card X = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
 
 theorem card_of_cover_alt {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m)
     (hc : Nat.card (Subgroup.center X) = 3)
@@ -82,7 +65,7 @@ theorem false_cover_seven (hn : 2 ≤ n) (hd : 2 ^ (3 * n) ∣ Nat.card K)
 
 theorem false_L33 (hn : 2 ≤ n) (hd : 2 ^ (3 * n) ∣ Nat.card K)
     (h : CFSG.Open.StatedClassicalModel ↥K .PSL 3 3 1) : False := by
-  rw [card_L33 h] at hd
+  rw [StatedAPI.card_of_statedClassicalModel_psl_three_three h] at hd
   exact false_of_two_pow_dvd hn hd (by decide)
 
 theorem false_M11 (hn : 2 ≤ n) (hd : 2 ^ (3 * n) ∣ Nat.card K)
@@ -119,9 +102,6 @@ theorem two_le_pRank_of_quot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   rw [pRank_quotient_eq (CFSG.pCore 2 ↥K) hN] at h
   exact le_pRank_of_equiv (MulEquiv.refl ↥K) hp.one_lt h
 
-theorem isPGroup_two_of_isElemAbelian {X : Type} [Group X] {U : Subgroup X}
-    (h : IsElemAbelian 2 U) : IsPGroup 2 U := CFSG.Open.IsElemAbelian.isPGroup h
-
 end Rank
 
 section Families
@@ -130,9 +110,9 @@ variable {G : Type} [Group G] [Finite G] {K L : Subgroup G} {n : ℕ}
 
 theorem false_bender (hs : IsShort2 L) (hl : IsLin2Type L n) (hZ : blockZ L = ⊥) (hn : 2 ≤ n)
     (hLK : L ≤ K) (h : fusionIsBenderGroup ↥K) : False := by
-  obtain ⟨q, k, hB⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup h
+  obtain ⟨q, k, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel h
   obtain ⟨Ub, hU1, hUe, -, hnorm, hns⟩ := exists_blockU_K hs hl hZ hn hLK
-  exact false_of_benderBorel hB hU1 (isPGroup_two_of_isElemAbelian hUe) hnorm hns
+  exact false_of_benderBorel hB hU1 (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUe) hnorm hns
 
 theorem ne_two_of_fermat_or_mersenne {p : ℕ} (h : Ch1.IsFermatOrMersennePrime p) : p ≠ 2 := by
   rcases h.2 with ⟨k, rfl⟩ | ⟨k, hk, rfl⟩
@@ -153,7 +133,7 @@ theorem false_L2p
     exact ne_two_of_fermat_or_mersenne hp
   obtain ⟨Ub, -, hUe, hcard, -, -⟩ := exists_blockU_K hs hl hZ hn hLK
   have h4 : Nat.card (Ub.map e.toMonoidHom) ≤ 4 :=
-    card_le_four_psl2 hF2 (isElemAbelian_map' hUe e.toMonoidHom)
+    card_le_four_psl2 hF2 (LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hUe e.toMonoidHom)
   have h5 : Nat.card (Ub.map e.toMonoidHom) = Nat.card Ub :=
     card_map_of_inf_ker_eq_bot Ub e.toMonoidHom fun x _ hx =>
       e.injective ((show e x = 1 from hx).trans (map_one e).symm)
@@ -204,7 +184,7 @@ theorem concl_L42 (hn : 2 ≤ n) (hd : 2 ^ (3 * n) ∣ Nat.card K)
     (h : CFSG.Open.StatedClassicalModel ↥K .PSL 4 2 1) :
     ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 ∧ 2 ≤ CFSG.Open.pRank p K := by
   have hn2 : n = 2 := by
-    rw [card_L42 h] at hd
+    rw [StatedAPI.card_of_statedClassicalModel_psl_four_two h] at hd
     exact le_antisymm (le_two_of_two_pow_dvd hd (by decide)) hn
   subst hn2
   obtain ⟨-, F, _, _, -, ⟨e⟩⟩ := h

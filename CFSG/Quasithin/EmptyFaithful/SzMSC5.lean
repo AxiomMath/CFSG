@@ -18,6 +18,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151WH
 public import CFSG.Quasithin.EmptyFaithful.S151YJ
 public import CFSG.Quasithin.EmptyFaithful.S151ZY
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -112,7 +113,7 @@ theorem lemma15129InputU_of_named_inputs_corrM
   have hPG : ∀ i, pPar15129 T Z₁ L n W i ≤ g1_1516 Z₁ := fun i =>
     (flagParab_le _ n W i).trans (sup_le hLG hSG)
   have hPSyl : ∀ i, IsSylowTwoOf (s1516 T Z₁) (pPar15129 T Z₁ L n W i) := fun i =>
-    FLc.isSylowTwoOf_restrict hSyl (hSP i) (hPG i)
+    ya7_isSylowTwoOf_restrict hSyl (hSP i) (hPG i)
   have hLN : L ⊔ s1516 T Z₁ ≤ Subgroup.normalizer (L : Set G) :=
     sup_le Subgroup.le_normalizer hF.normalizes
   have hO2L : oTwoUpper (L ⊔ s1516 T Z₁) ≤ L :=
@@ -132,7 +133,7 @@ theorem lemma15129InputU_of_named_inputs_corrM
       (hF.flag.2 1 le_rfl (by rcases hF.n_eq with h | h <;> omega)).2.2.1
     exact (eq_oTwoUpper_sup_of_isSylowTwoOf (hPSyl 1)).le.trans (sup_le hYN hSN)
   have hT2 : IsPGroup 2 T := hq.sylow.1
-  have hZT : quasithinOmegaOneCenter T ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+  have hZT : quasithinOmegaOneCenter T ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hT1 : T ≠ ⊥ := fun hbot => hq.omegaOneCenter_ne_bot (le_bot_iff.mp (hZT.trans hbot.le))
   have hJM : Subgroup.normalizer (thompsonJ T : Set G) ≤ M :=
     (S1414.normalizer_thompsonJ_le_CGS hT2 hT1).trans h19'.one_cgs
@@ -147,7 +148,7 @@ theorem lemma15129InputU_of_named_inputs_corrM
   have hQS : pCoreOf 2 (pPar15129 T Z₁ L n W 1) ≤ s1516 T Z₁ := by
     rw [hP1b]; exact inf_le_left
   have hJQ : thompsonJ (pCoreOf 2 (pPar15129 T Z₁ L n W 1)) = thompsonJ (s1516 T Z₁) :=
-    B6.thompsonJ_eq_of_le hJle hQS
+    GammaExtra.thompsonJ_eq_of_le hJle hQS
   have hP1J : pPar15129 T Z₁ L n W 1 ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     intro x hx
     have h1 : x ∈ Subgroup.normalizer (pCoreOf 2 (pPar15129 T Z₁ L n W 1) : Set G) :=
@@ -157,14 +158,14 @@ theorem lemma15129InputU_of_named_inputs_corrM
     exact h2
   have hP1M : pPar15129 T Z₁ L n W 1 ≤ M := fun x hx => hJM (hP1J hx)
   have hY₀Y : oTwoUpper (pPar15129 T Z₁ L n W 1) ≤ oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) :=
-    hP1c.trans (oPrimeResidualOf_mono1516 3 (le_inf hP1M (hPG 1)))
+    hP1c.trans (S152U.oPrimeResidualOf_mono_aux 3 (le_inf hP1M (hPG 1)))
   have hY₀V : ⁅V₂, oTwoUpper (pPar15129 T Z₁ L n W 1)⁆ = V₂ :=
-    (h24.three _ (oTwoUpper_idem _) hY₀Y hP1d).1
+    (h24.three _ (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _) hY₀Y hP1d).1
   have hTM : T ≤ M := hM.1.1.2
   have hQT : T ≤ Subgroup.normalizer (pCoreOf 2 (pPar15129 T Z₁ L n W 1) : Set G) := by
     rw [hP1b, hQCS]
     have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := hTM.trans (le_normalizer_V154 T Mc M)
-    have hTC := hTV.trans (normalizer_le_normalizer_centralizer (V154 T Mc M))
+    have hTC := hTV.trans (normalizer_le_centralizer_normalizer (V154 T Mc M))
     exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx, hTC hx⟩
   have hY2 : ∀ t ∈ T, conjByElt t (oTwoUpper (pPar15129 T Z₁ L n W 2)) =
       oTwoUpper (pPar15129 T Z₁ L n W 2) := by
@@ -207,8 +208,8 @@ theorem lemma15129InputU_of_named_inputs_corrM
     exact n8 G T Mc M Z₁ Z₂ V₁ V₂ L n W hc hF hms i hi
   obtain ⟨C, hCQ, hCne, hCchar, hCK⟩ := hCex
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
-    have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := pCoreOf 2 (pPar15129 T Z₁ L n W 2)) (C.subgroupOf (pCoreOf 2 (pPar15129 T Z₁ L n W 2)))
+    have := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := pCoreOf 2 (pPar15129 T Z₁ L n W 2)) (C.subgroupOf (pCoreOf 2 (pPar15129 T Z₁ L n W 2)))
     rw [Subgroup.map_subgroupOf_eq_of_le hCQ] at this
     exact hTQ2.trans this
   have hKC : kPar15129 T Z₁ L n W ≤ Subgroup.normalizer (C : Set G) := le_sup_left.trans hCK
@@ -225,10 +226,10 @@ theorem lemma15129InputU_of_named_inputs_corrM
     sup_le hTJ ((oTwoUpper_le _).trans hP1J)
   have hXpc : pCoreOf 2 (T ⊔ oTwoUpper (pPar15129 T Z₁ L n W 1)) ≠ ⊥ := by
     intro hb
-    apply S1414.thompsonJ_ne_bot hT2 hT1
+    apply H13.thompsonJ_ne_bot' hT2 hT1
     refine le_bot_iff.mp (hb ▸ ?_)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((C1GN.thompsonJ_le T).trans le_sup_left) hXJ (IsPGroup.to_le hT2 (C1GN.thompsonJ_le T))
+      ((Setup.Campbell.thompsonJ_le_self' T).trans le_sup_left) hXJ (IsPGroup.to_le hT2 (Setup.Campbell.thompsonJ_le_self' T))
   have hXM : T ⊔ oTwoUpper (pPar15129 T Z₁ L n W 1) ≤ M :=
     sup_le hTM ((oTwoUpper_le _).trans hP1M)
   have hU : IsUniqueM (T ⊔ oTwoUpper (pPar15129 T Z₁ L n W 1)) M :=

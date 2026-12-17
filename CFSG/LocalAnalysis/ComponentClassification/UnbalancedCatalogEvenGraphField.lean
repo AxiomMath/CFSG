@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenLi
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -55,9 +56,6 @@ theorem inner_le_map_conj {G : Type*} [Group G] {H : Subgroup (MulAut G)} (hH : 
 
 end Conj
 
-theorem finite_mulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun e : MulAut G => (e : G → G)) fun _ _ hab => MulEquiv.ext (congrFun hab)
-
 end EvenCatalog
 
 open EvenCatalog
@@ -79,7 +77,7 @@ theorem even_linear_graph_field_involution_odd_core_exception {n f : ℕ} (hn : 
     have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := finite_mulAut (projectiveSL n K)
+    have := finite_mulAut_of_finite (projectiveSL n K)
     have hα2 : (conjAut n K A * fieldAut n K σ * dualAut n K) ^ 2 = 1 := by
       rw [← hα]
       exact pow_orderOf_eq_one _
@@ -147,8 +145,8 @@ theorem even_linear_graph_field_involution_odd_core_exception {n f : ℕ} (hn : 
         refine Subtype.ext ?_
         rw [Subgroup.coe_pow, hc, ← map_pow]
         have htt : (t : GL (Fin n) K) ^ 2 = 1 := by
-          refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => ?_))
-          rw [Units.val_pow_eq_pow_val, sq, Matrix.toLin'_apply, Matrix.toLin'_apply,
+          refine Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_))
+          rw [Units.val_pow_eq_pow_val, sq, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
             ← mulVec_mulVec, htx, htx, map_add, map_smul, hvv, smul_eq_mul, mul_zero, add_zero,
             Units.val_one, one_mulVec, add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul,
             add_zero]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32A726i
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -12,10 +14,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem charTwo_of_no_component_726 {X : Subgroup G}
-    (hE : ∀ K : Subgroup G, ¬ IsComponentIn K X) (hodd : oddCoreIn X = ⊥) : CharTwo X :=
-  CFSG.QuasithinUnique.charTwo_of_forall_not_isComponentIn hE hodd
 
 omit [Finite G] in
 theorem eq_bot_of_oddCoreIn_eq_bot_726 {X : Subgroup G} (h : oddCoreIn X = ⊥) {N : Subgroup G}
@@ -63,7 +61,7 @@ theorem lemma115Hyp_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   have hdo : orderOf d = 2 := orderOf_eq_prime (by rw [pow_two]; exact hd2) hd1
   have hT := hc.setting.hyp.hyp.h13.sylow
   refine lemma116 hc.setting.hyp.fsu.qtke.2.1 (B := Subgroup.zpowers d) ?_ ?_ ?_
-    (centralizer_le_normalizer_zpowers_726 d) (isSylowTwoOf_td_726 hc hdD hdV htT htd)
+    (ggCentralizer_le_normalizer_zpowers d) (isSylowTwoOf_td_726 hc hdD hdV htT htd)
     ⟨le_top, hT.1, ?_⟩ inf_le_left hzT hzc hz1 (by rw [pow_two]; exact hz2) hc.max_two_local
     hzH.le
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hdo, pow_one])
@@ -78,7 +76,7 @@ theorem isElemAbelian_u_726 (hc : Ctx726 G T L V H D) : IsElemAbelian 2 (fsuU T 
   have hab := hc.setting.hyp.abelian
   have hcomm : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hab.is_comm.comm (⟨a, ha⟩ : ↥(fsuU T V)) ⟨b, hb⟩)
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨hcomm, fun x hx => ?_⟩
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
@@ -90,7 +88,7 @@ theorem isElemAbelian_u_726 (hc : Ctx726 G T L V H D) : IsElemAbelian 2 (fsuU T 
   | inv a _ iha => rw [inv_pow, iha, inv_one]
 
 theorem u_le_h_726 (hc : Ctx726 G T L V H D) : fsuU T V ≤ H := by
-  have hcomm := (F7.isElemAbelian_iff.mp (isElemAbelian_u_726 hc)).1
+  have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_u_726 hc)).1
   have hV1U : fsuV1 T V ≤ fsuU T V := (inf_le_left : fsuV1 T V ≤ V).trans (le_conjClosure V _)
   rw [hc.eq_hz]
   intro u hu
@@ -125,8 +123,8 @@ theorem oddCoreIn_eq_bot_726 (hc : Ctx726 G T L V H D) {d : G} (hdD : d ∈ D)
   have hUe := isElemAbelian_u_726 hc
   have hUc : fsuU T V ≤
       Subgroup.centralizer (oddCoreIn (Subgroup.centralizer ({d} : Set G)) : Set G) :=
-    a126_one hL1Gd (by rw [hc.l1_eq]; exact opResidual_two_oTwoUpper1516 _)
-      ((u_le_l1_726 hc).trans hL1Gd) (B2F.isPGroup_of_isElemAbelian hUe) hc.u_eq
+    a126_one hL1Gd (by rw [hc.l1_eq]; exact opResidual_two_oTwoUpper152 _)
+      ((u_le_l1_726 hc).trans hL1Gd) (G92.isPGroup_two_of_elem hUe) hc.u_eq
       (pRank_pCoreOf_le_two_726 hc (pCoreOf_g0_ne_bot_726 hc hdD hdV hd2 inf_le_right le_rfl))
       (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hUe)
   have hzU : z ∈ fsuU T V := le_conjClosure V _ (Subgroup.mem_inf.mp hzV).1
@@ -171,7 +169,7 @@ theorem exists_component_726 (hC129 : ASC129Statement G) (h121 : Id2519.Prop121T
   push Not at hne
   exact false_of_charTwo_726 hC129 h121 hC27 hc hdD hdV hd2 htT htd inf_le_right le_rfl hGdH
     (pCoreOf_h_le_td_of_g0_726 h3x hc hdD hdV hd2 htT htd inf_le_right le_rfl hGdH)
-    (charTwo_of_no_component_726 hne (oddCoreIn_eq_bot_726 hc hdD hdV hd2 htT htd))
+    (Sec1216Gen.charTwo_of_no_component hne (oddCoreIn_eq_bot_726 hc hdD hdV hd2 htT htd))
 
 end Ctx
 

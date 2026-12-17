@@ -120,3 +120,19 @@ theorem rckExcRelOne_of_split
   · exact hQ X t n f ψ p G₀ A B₁ D J L R Rm K e ht
 
 end CFSG.StandardType.RCKRP
+
+end
+
+namespace CFSG.StandardType.RCKRP
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+public theorem rckIo_coord_rootDiagUnit
+    {τ : Tag} {L : Type} [Field L]
+    (a : Fin τ.rank → Lˣ) : rckTorusCoord (rootDiagUnit τ a) = a := by
+  refine HardMathSupport.C14W1.rootDiagUnit_injective' ?_
+  exact Function.invFun_eq (f := rootDiagUnitHom τ L) ⟨a, rfl⟩
+
+end CFSG.StandardType.RCKRP

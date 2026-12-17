@@ -1,9 +1,13 @@
 module
 
-public import CFSG.Sporadic.Co2Schreier.QCheck
 public import CFSG.Sporadic.Co2Schreier.SixGroup
 public import CFSG.Sporadic.Schreier.RuSylowB
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.SporSch.Co2M.QMod
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
 
 public noncomputable section
 
@@ -32,7 +36,7 @@ structure QModFacts : Prop where
   theta218 : (thetaN witRec 218 == 0) = true
 
 theorem qmodFacts : QModFacts := by
-  have h := qmod_check
+  have h := CertificateChecks.KernelSporSch.Co2M.qmod_check
   simp only [qmodCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h4b⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h4b, h5, h6, h7⟩
@@ -142,7 +146,7 @@ theorem mem_qcGens
   exact ⟨k, hk, Subtype.ext (Subtype.ext h.symm)⟩
 
 theorem qcGen_mem_qcGens {k : ℕ} (hk : k < 8) : qcGen k ∈ qcGens :=
-  getD_mem (by rw [qTuple_length]; exact hk)
+  getD_mem_listT (by rw [qTuple_length]; exact hk)
 
 theorem mem_center_qc_iff (x : locQ.subgroupOf locC) :
     x ∈ Subgroup.center (locQ.subgroupOf locC) ↔
@@ -224,12 +228,9 @@ theorem quotCenter_sq :
     exact mem_center_qc_of_isOneOrZ (rep_compA (rep_qcGen hk) (rep_qcGen hk))
       (qmod_sq hk)
 
-theorem card_qc :
-    Nat.card (locQ.subgroupOf locC) = 512 := card_locQ_subgroupOf
-
 theorem isPGroup_qc :
     IsPGroup 2 (locQ.subgroupOf locC) :=
-  IsPGroup.of_card (n := 9) (by rw [card_qc]; norm_num)
+  IsPGroup.of_card (n := 9) (by rw [CFSG.Sporadic.Co2Schreier.card_locQ_subgroupOf]; norm_num)
 
 theorem commutator_qc_le :
     commutator (locQ.subgroupOf locC) ≤
@@ -248,11 +249,11 @@ theorem commutator_qc_ne_bot :
   have htop : Subgroup.center (locQ.subgroupOf locC) = ⊤ := by
     refine eq_top_iff.2 fun x _ => Subgroup.mem_center_iff.2 fun y => ?_
     have hc : ⁅y, x⁆ ∈ commutator (locQ.subgroupOf locC) :=
-      CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixed.commutatorElement_mem_commutator y x
+      commutatorElement_mem_commutator y x
     rw [h, Subgroup.mem_bot] at hc
     exact commutatorElement_eq_one_iff_mul_comm.1 hc
   have := card_center_qc
-  rw [htop, Subgroup.card_top, card_qc] at this
+  rw [htop, Subgroup.card_top, CFSG.Sporadic.Co2Schreier.card_locQ_subgroupOf] at this
   norm_num at this
 
 theorem commutator_qc :

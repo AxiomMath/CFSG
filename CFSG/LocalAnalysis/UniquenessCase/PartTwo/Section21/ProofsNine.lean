@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I713.Basic
 public import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecAS
 public import CFSG.LocalAnalysis.UniquenessCase.UC22InE229N
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -30,7 +31,7 @@ private theorem isSolvable_sup_of_prime_le_normalizer {X T : Subgroup G}
   have hXsolv : Group.IsSolvable ↥X :=
     Group.isSolvable_of_comm fun a b => (IsCyclic.commGroup).mul_comm a b
   have hTsolv : Group.IsSolvable ↥T := CFSG.GorensteinWalter.isSolvable_of_isPGroup hT2
-  have h := CFSG.Quasithin.A3.isSolvable_sup_of_le_normalizer (M := T) (N := X) hXT
+  have h := Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (M := T) (N := X) hXT
   rw [sup_comm X T]
   exact h
 
@@ -178,9 +179,9 @@ theorem not_lieModel_psl2_of_isSU3 {X : Type} [Group X] [Finite X] {n ℓ f : �
     exact uc22p21k_not_isL2 hX.1 (Or.inr ⟨n, hX.2⟩) f hL
   · have : IsSimpleGroup X :=
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hL
-    have hZ : Subgroup.center X = ⊥ := uc22p21k_center_eq_bot hX.1
+    have hZ : Subgroup.center X = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hX.1
     have hU : CFSG.Blueprint.LieModel X .PSU 3 2 n :=
-      CFSG.Blueprint.LieModel.of_quotient_center hZ hX.2
+      GH74.E2.lieModel_of_center_bot hZ hX.2
     have hℓadm := CFSG.Blueprint.LieModel.admissible hL
     simp only [CFSG.Open.StatedLieAdmissible] at hℓadm
     have hℓprime : ℓ.Prime := hℓadm.1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.NineCoverU43
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.NineCover
 
 public section
 
@@ -54,21 +55,21 @@ theorem mat_mul_cmat_zero_two : ∀ a b : ZMod 3, (mat a b * cmat) 0 2 = 1 := by
 
 theorem u3_pow_three : u3 ^ 3 = 1 := by
   rw [u3, ← QuotientGroup.mk_pow]
-  have h : cSU ^ 3 = 1 := ext_matrix (by
+  have h : cSU ^ 3 = 1 := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (by
     rw [pow_three, ← mul_assoc]
     exact cmat_cube)
   rw [h, QuotientGroup.mk_one]
 
 theorem commute_theta_u3 (x : Multiplicative (ZMod 3 × ZMod 3)) : Commute (theta x) u3 := by
   show QuotientGroup.mk (theta0 x * cSU) = (QuotientGroup.mk (cSU * theta0 x) : X₀)
-  have h : theta0 x * cSU = cSU * theta0 x := ext_matrix (mat_mul_cmat _ _)
+  have h : theta0 x * cSU = cSU * theta0 x := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (mat_mul_cmat _ _)
   rw [h]
 
 theorem gBar_conj_theta (x : Multiplicative (ZMod 3 × ZMod 3)) :
     gBar * theta x * gBar⁻¹ = theta x := by
   rw [mul_inv_eq_iff_eq_mul]
   show QuotientGroup.mk (gSU * theta0 x) = (QuotientGroup.mk (theta0 x * gSU) : X₀)
-  have h : gSU * theta0 x = theta0 x * gSU := ext_matrix (gmat_mul_mat _ _)
+  have h : gSU * theta0 x = theta0 x * gSU := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (gmat_mul_mat _ _)
   rw [h]
 
 theorem gBar_conj_u3 : gBar * u3 * gBar⁻¹ = u3⁻¹ := by
@@ -78,7 +79,7 @@ theorem gBar_conj_u3 : gBar * u3 * gBar⁻¹ = u3⁻¹ := by
     exact h3
   rw [hinv, mul_inv_eq_iff_eq_mul]
   show QuotientGroup.mk (gSU * cSU) = (QuotientGroup.mk (cSU * cSU * gSU) : X₀)
-  have h : gSU * cSU = cSU * cSU * gSU := ext_matrix gmat_mul_cmat
+  have h : gSU * cSU = cSU * cSU * gSU := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix gmat_mul_cmat
   rw [h]
 
 theorem u3_not_mem_range : u3 ∉ theta.range := by

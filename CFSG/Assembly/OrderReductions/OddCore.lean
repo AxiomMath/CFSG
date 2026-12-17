@@ -18,6 +18,9 @@ public import CFSG.Assembly.OrderReductions.InvolutionGraph
 public import CFSG.Assembly.OrderReductions.StrongEmbedding
 public import CFSG.Assembly.OrderReductions.StrongEmbeddingInheritance
 public import CFSG.Assembly.OrderReductions.RankTwoContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem odd_sup {group : Type*} [Group group] [Finite group]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show first ≤ first ⊔ second from le_sup_left)).toEquiv]
     exact first_odd
   have product_odd := image_odd.mul kernel_odd
-  rwa [CFSG.OrderReductions.StrongEmbeddingInheritance.map_card_mul_kernel_card projection] at product_odd
+  rwa [map_card_mul_kernel_card projection] at product_odd
 
 theorem exists_greatest_odd_normal {group : Type*} [Group group] [Finite group] :
     ∃ core : Subgroup group, OddNormal core ∧
@@ -103,25 +106,6 @@ instance oddCore_characteristic (group : Type*) [Group group] [Finite group] :
     (oddCore group).Characteristic :=
   Subgroup.characteristic_iff_map_eq.mpr map_oddCore_eq_of_equiv
 
-theorem odd_preimage {source target : Type*} [Group source] [Finite source] [Group target]
-    (homomorphism : source →* target) (surjective : Function.Surjective homomorphism)
-    (odd_kernel : Odd (Nat.card homomorphism.ker))
-    (subgroup : Subgroup target) (odd_subgroup : Odd (Nat.card subgroup)) :
-    Odd (Nat.card (subgroup.comap homomorphism)) := by
-  have image_eq := Subgroup.map_comap_eq_self_of_surjective surjective subgroup
-  have image_odd : Odd (Nat.card ((subgroup.comap homomorphism).map homomorphism)) := by
-    rwa [image_eq]
-  have kernel_le : homomorphism.ker ≤ subgroup.comap homomorphism := by
-    intro element element_mem
-    change homomorphism element ∈ subgroup
-    rw [MonoidHom.mem_ker.mp element_mem]
-    exact subgroup.one_mem
-  have kernel_odd : Odd (Nat.card (homomorphism.ker.subgroupOf (subgroup.comap homomorphism))) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe kernel_le).toEquiv]
-    exact odd_kernel
-  have product_odd := image_odd.mul kernel_odd
-  rwa [CFSG.OrderReductions.StrongEmbeddingInheritance.map_card_mul_kernel_card homomorphism] at product_odd
-
 theorem oddCore_quotient_eq_bot (group : Type*) [Group group] [Finite group] :
     oddCore (group ⧸ oddCore group) = ⊥ := by
   let projection := QuotientGroup.mk' (oddCore group)
@@ -150,30 +134,11 @@ theorem oddCore_eq_normalCore_of_four_involutions {group : Type*}
       subgroup strong (oddCore group) (oddCore_odd group) first second distinct commutes
   · exact normal_le_oddCore subgroup.normalCore (CFSG.OrderReductions.StrongEmbedding.normalCore_odd subgroup strong)
 
-theorem characteristic_subgroup_map_normal {group : Type*} [Group group]
-    (normal : Subgroup group) [normal.Normal]
-    (characteristic : Subgroup normal) [characteristic.Characteristic] :
-    (characteristic.map normal.subtype).Normal := by
-  constructor
-  intro element mem_image conjugator
-  obtain ⟨original, original_mem, image_eq⟩ := Subgroup.mem_map.mp mem_image
-  let automorphism : MulAut normal := MulAut.conjNormal conjugator
-  have invariant : characteristic.map automorphism.toMonoidHom = characteristic :=
-    Subgroup.characteristic_iff_map_eq.mp inferInstance automorphism
-  have moved_mem : automorphism original ∈ characteristic := by
-    rw [← invariant]
-    exact Subgroup.mem_map_of_mem automorphism.toMonoidHom original_mem
-  refine Subgroup.mem_map.mpr ⟨automorphism original, moved_mem, ?_⟩
-  change ((MulAut.conjNormal conjugator) original).val = conjugator * element * conjugator⁻¹
-  rw [MulAut.conjNormal_apply]
-  change conjugator * normal.subtype original * conjugator⁻¹ = conjugator * element * conjugator⁻¹
-  rw [image_eq]
-
 theorem normal_subgroup_oddCore_map_le {group : Type*} [Group group] [Finite group]
     (normal : Subgroup group) [normal.Normal] :
     (oddCore normal).map normal.subtype ≤ oddCore group := by
   have : ((oddCore normal).map normal.subtype).Normal :=
-    characteristic_subgroup_map_normal normal (oddCore normal)
+    normal_map_subtype_of_characteristic normal (oddCore normal)
   apply normal_le_oddCore
   rw [Subgroup.card_map_of_injective Subtype.val_injective]
   exact oddCore_odd normal

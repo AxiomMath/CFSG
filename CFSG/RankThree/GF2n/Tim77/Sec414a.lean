@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Tim77.Sec413
 public import CFSG.RankThree.GF2n.Tim77.Sec49
 public import CFSG.RankThree.GF2n.Tim77.Sec48
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,18 +116,18 @@ theorem sec414Comm_conj_iff (g : G) (C D : Subgroup G) :
   · intro hc a ha b hb
     have h1 := hc (g * a * g⁻¹) ((mem_conjSubgroup_conj_t77 g a C).2 ha) (g * b * g⁻¹)
       ((mem_conjSubgroup_conj_t77 g b D).2 hb)
-    exact (conj_mul_comm_t77 g a b).1 h1
+    exact (comm_conj_iff g a b).1 h1
   · intro hc a ha b hb
     obtain ⟨a', ha', rfl⟩ := (mem_conjSubgroup_exists_t77 g C a).1 ha
     obtain ⟨b', hb', rfl⟩ := (mem_conjSubgroup_exists_t77 g D b).1 hb
-    exact (conj_mul_comm_t77 g a' b').2 (hc a' ha' b' hb')
+    exact (comm_conj_iff g a' b').2 (hc a' ha' b' hb')
 
 omit [Finite G] in
 theorem Sec414Sys.conj {A A0 : Subgroup G} (S : Sec414Sys A A0) (g : G) :
     Sec414Sys (conjSubgroup g A) (conjSubgroup g A0) where
   elem := isElemAbelian_conj S.elem g
   ti := isTI_conjSubgroup S.ti g
-  a0_le := sec49_conjSubgroup_mono S.a0_le
+  a0_le := Stroth80.aux_conj_mono S.a0_le
   a0_ne := fun e => S.a0_ne ((conjSubgroup_eq_bot_t77 g A0).1 e)
   a0_idx := by rw [relIndex_conjSubgroup_t77]; exact S.a0_idx
   a0_norm := by
@@ -141,7 +145,7 @@ theorem Sec414Sys.conj {A A0 : Subgroup G} (S : Sec414Sys A A0) (g : G) :
     rw [normalizerIn_conjSubgroup_t77] at hN ⊢
     rw [sec414Comm_conj_iff] at hnc
     have hN' : normalizerIn A (conjSubgroup (g⁻¹ * k * g) A) ≠ ⊥ :=
-      fun e => hN (by rw [e, conjSubgroup_bot_t77])
+      fun e => hN (by rw [e, Tim79a.tiPair_conj_bot])
     rw [S.linked _ hN' hnc]
   four := by
     intro a ha ha0 h y hy hy0
@@ -151,7 +155,7 @@ theorem Sec414Sys.conj {A A0 : Subgroup G} (S : Sec414Sys A A0) (g : G) :
     have hy0' : y' ∉ A0 := fun h0 => hy0 ((mem_conjSubgroup_conj_t77 g y' A0).2 h0)
     have e : g * a' * g⁻¹ * (h * (g * y' * g⁻¹) * h⁻¹) =
         g * (a' * ((g⁻¹ * h * g) * y' * (g⁻¹ * h * g)⁻¹)) * g⁻¹ := by group
-    rw [e, orderOf_conjugate_t77]
+    rw [e, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact S.four a' ha' ha0' _ y' hy' hy0'
   four12 := by
     intro a ha ha0 k x hx h4
@@ -160,14 +164,14 @@ theorem Sec414Sys.conj {A A0 : Subgroup G} (S : Sec414Sys A A0) (g : G) :
     rw [conjSubgroup_conj_twist g k A] at hx
     obtain ⟨x', hx', rfl⟩ := (mem_conjSubgroup_exists_t77 g _ x).1 hx
     rw [show g * a' * g⁻¹ * (g * x' * g⁻¹) = g * (a' * x') * g⁻¹ by group,
-      orderOf_conjugate_t77] at h4
+      ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq] at h4
     have := S.four12 a' ha' ha0' (g⁻¹ * k * g) x' hx' h4
     rw [sec49_mem_normalizer_conj, show g⁻¹ * (g * x' * g⁻¹) * g = x' by group]
     exact this
   rootCent := by
     intro k hk
     rw [conjSubgroup_conj_twist g k A, centralizer_conjSubgroup_eq] at hk ⊢
-    exact isRootTypeIn_conjSubgroup_t77 g (S.rootCent _ ((conjSubgroup_le_conj_iff g).1 hk))
+    exact isRootTypeIn_conjSubgroup_t77 g (S.rootCent _ ((Tim78.EndHelp.conj_le_conj_iff g).1 hk))
 
 theorem sec414_prop24 {A C : Subgroup G} (hA : IsElemAbelian 2 A) (hti : IsTI A)
     (hC : ∃ g : G, C = conjSubgroup g A)
@@ -225,10 +229,7 @@ theorem a0_ne_A : A0 ≠ A := by
 
 omit [Finite G] in
 theorem exists_not_mem : ∃ a ∈ A, a ∉ A0 :=
-  _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.a0_le S.a0_ne_A)
-
-omit [Finite G] S in
-theorem ne_one_of_not_mem {a : G} (ha0 : a ∉ A0) : a ≠ 1 := fun h => ha0 (h ▸ A0.one_mem)
+  _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.a0_le S.a0_ne_A)
 
 omit [Finite G] in
 theorem closure_diff : Subgroup.closure {x | x ∈ A ∧ x ∉ A0} = A := by
@@ -269,7 +270,7 @@ theorem rel (g : G) :
   · exact Or.inl hc
   right
   have hSg := S.conj g
-  have hAeq : conjSubgroup g⁻¹ (conjSubgroup g A) = A := conjSubgroup_inv_conj_cancel g A
+  have hAeq : conjSubgroup g⁻¹ (conjSubgroup g A) = A := Tim78.EndHelp.conj_inv_conj g A
   have hnc2 : ¬ Sec414Comm (conjSubgroup g A) (conjSubgroup g⁻¹ (conjSubgroup g A)) := by
     rw [hAeq]
     exact fun h => hc (fun a ha b hb => (h b hb a ha).symm)
@@ -307,7 +308,7 @@ theorem comm_of_commute {a e : G} (ha : a ∈ A) (ha0 : a ∉ A0) (g : G) (he : 
       unfold normalizerIn
       exact Subgroup.mem_inf.mpr ⟨ha, haN⟩
     rw [hfree, Subgroup.mem_bot] at this
-    exact CFSG.RankThree.GF2n.Tim77.Sec414Sys.ne_one_of_not_mem ha0 this
+    exact ne_one_of_not_mem ha0 this
 
 omit [Finite G] in
 theorem conj_a0 {m : G} (hm : m ∈ normalizer (A : Set G)) : conjSubgroup m A0 = A0 := by
@@ -332,7 +333,7 @@ theorem sec414_exists_partner (h47 : Tim77Sec47Statement)
         ∀ x ∈ conjSubgroup k A, (f * x = x * f ↔ x ∈ conjSubgroup k (Section3.A0 A Abar)) := by
   have hPN : P ≤ normalizer (A : Set G) := hPA.trans (Subgroup.centralizer_le_normalizer _)
   obtain ⟨n, hn, hnP⟩ := sec48_exists_conj_le_S0 h hP hPN
-  have hAe : conjSubgroup n⁻¹ A = A := conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hn)
+  have hAe : conjSubgroup n⁻¹ A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.inv_mem _ hn)
   have h' := h.conj n⁻¹
   rw [hAe] at h'
   set Ab' := conjSubgroup n⁻¹ Abar with hAb'
@@ -378,12 +379,12 @@ theorem sec414_exists_partner (h47 : Tim77Sec47Statement)
       exact (hcomm b hb c hc).symm
     obtain ⟨x, hxX, hxeq⟩ := hS'.exists_conj_eq
     have hxC : x ∈ centralizer (C : Set G) := (sup_le hAC hAbC) hxX
-    have hrt := hSk.rootCent k⁻¹ (by rw [conjSubgroup_inv_conj_cancel]; exact hAC)
-    rw [conjSubgroup_inv_conj_cancel] at hrt
+    have hrt := hSk.rootCent k⁻¹ (by rw [Tim78.EndHelp.conj_inv_conj]; exact hAC)
+    rw [Tim78.EndHelp.conj_inv_conj] at hrt
     have hN : normalizerIn A (conjSubgroup x A) ≠ ⊥ := by
       rw [← hxeq]; exact h'.a0_ne_bot
     have h4 := hrt.2.2.2 x hxC hN
-    obtain ⟨a₁, ha₁, ha₁L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hS'.L_le hS'.ne)
+    obtain ⟨a₁, ha₁, ha₁L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hS'.L_le hS'.ne)
     obtain ⟨⟨b₁, hb₁⟩, hb₁1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hS'.Ab_ne_bot
     have hb₁1 : b₁ ≠ 1 := fun e => hb₁1' (Subtype.ext e)
     exact ha₁L (hS'.mem_L_of_commute ha₁ hb₁ hb₁1 (h4 a₁ ha₁ b₁ (hxeq ▸ hb₁)))

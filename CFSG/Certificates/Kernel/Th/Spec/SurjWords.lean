@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Th.Spec.SurjText
 import CFSG.Certificates.Kernel.Common.StrSplit
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.KC.Th.Spec
 open CFSG.KC.Th CFSG.KC.Th.SurjS CFSG.Sporadic.Bridge.Th
 
 @[expose] def lettOfCode (x : ℕ) : ℕ × Bool := (x / 2, decide (x % 2 = 0))
-
-private theorem swAndB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-private theorem swBeq {a b : ℕ} : Nat.beq a b = true ↔ a = b := iff_of_eq Nat.beq_eq
-
-private theorem swBlt {a b : ℕ} : Nat.blt a b = true ↔ a < b := iff_of_eq Nat.blt_eq
 
 private theorem swCodesEq (l : List Char) :
     ∀ m : List ℕ, codesEq l m = true ↔ l.map Char.toNat = m := by
@@ -36,7 +31,7 @@ private theorem swCodesEq (l : List Char) :
         fun h => absurd h (by simp)⟩
     | cons y t =>
       show andB (Nat.beq ch.toNat y) (codesEq l t) = true ↔ _
-      rw [swAndB, swBeq, ih t, List.map_cons, List.cons.injEq]
+      rw [stAndB, beq_eq_true, ih t, List.map_cons, List.cons.injEq]
 
 private theorem swNonempty (w : List ℕ) :
     (List.rec (motive := fun _ => Bool) false (fun _ _ _ => true) w) = true ↔ w ≠ [] := by
@@ -51,7 +46,7 @@ private theorem swAll8 (w : List ℕ) :
   | cons x w ih =>
     have e : Nat.shiftRight x 1 = x / 2 := Nat.shiftRight_one x
     show andB _ (Nat.blt (Nat.shiftRight x 1) 8) = true ↔ _
-    rw [swAndB, ih, swBlt, List.forall_mem_cons, e, and_comm]
+    rw [stAndB, ih, blt_eq_true, List.forall_mem_cons, e, and_comm]
 
 private theorem swLettersOK : ∀ ws : List (List ℕ), lettersOK ws = true ↔
     ∀ w ∈ ws, w ≠ [] ∧ ∀ x ∈ w, x / 2 < 8
@@ -61,7 +56,7 @@ private theorem swLettersOK : ∀ ws : List (List ℕ), lettersOK ws = true ↔
     show andB (lettersOK ws) (andB (List.rec (motive := fun _ => Bool) false (fun _ _ _ => true) w)
       (List.rec (motive := fun _ => Bool) true
         (fun x _ ih2 => andB ih2 (Nat.blt (Nat.shiftRight x 1) 8)) w)) = true ↔ _
-    rw [swAndB, swAndB, ih, swNonempty, swAll8, List.forall_mem_cons]
+    rw [stAndB, stAndB, ih, swNonempty, swAll8, List.forall_mem_cons]
     tauto
 
 private theorem swWordsChars (ws : List (List ℕ)) :
@@ -107,12 +102,12 @@ private theorem swLetterChars (x : ℕ) :
   unfold letterChars
   rw [e1, e2]
   by_cases h : x % 2 = 1
-  · have : Nat.beq (x % 2) 1 = true := swBeq.2 h
+  · have : Nat.beq (x % 2) 1 = true := beq_eq_true.2 h
     simp [h]
   · have : Nat.beq (x % 2) 1 = false := by
       cases hh : Nat.beq (x % 2) 1
       · rfl
-      · exact absurd (swBeq.1 hh) h
+      · exact absurd (beq_eq_true.1 hh) h
     simp [this, h]
 
 private theorem swDigit {g : ℕ} (hg : g < 8) :
@@ -276,7 +271,7 @@ private theorem swLines (ws : List (List ℕ)) :
 theorem parseWords_spec {ws : List (List ℕ)} {l : List Char} (h : wordsOK l ws = true) :
     (∀ w ∈ ws, w ≠ [] ∧ ∀ x ∈ w, x / 2 < 8) ∧
       parseWords (String.ofList l) = ws.map (List.map lettOfCode) := by
-  obtain ⟨h1, h2⟩ := swAndB.1 h
+  obtain ⟨h1, h2⟩ := stAndB.1 h
   have hws := (swLettersOK ws).1 h1
   refine ⟨hws, ?_⟩
   have hl : l = (wordsChars ws).map Char.ofNat := by

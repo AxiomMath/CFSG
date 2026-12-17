@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71bRigidity
 public import CFSG.RankThree.PartTwo.Sec11.Item112
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -94,7 +95,7 @@ theorem exists_mul_pow_mem_thetaQuotCentralizer_of_list {L : Subgroup G} {a t : 
         L ⧸ aschbacherSolvableCore 3 L) = 1 := hker
     rw [e3, one_mul]
     rfl
-  obtain ⟨i, hi⟩ := exists_pow_eq_of_mem_zpowers hα3
+  obtain ⟨i, hi⟩ := mem_zpowers_iff_pow hα3
     (mem_zpowers_of_fixes_of_isList1016 hL hα3 hαout hfix)
   refine ⟨2 * i, ?_⟩
   have hmem : t * a ^ (2 * i) ∈ Subgroup.normalizer (L : Set G) :=

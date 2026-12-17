@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -94,8 +98,8 @@ theorem xA_le_normalizer_of_mem_lA {A L : Subgroup G} {c : G} (h : Sec14Std G A 
   have haA : a ∈ A := (zpowers_mem_omegaA_iff.mp ha).1
   have hxa : x ∈ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr haA) (pPrimeCoreOf_le 3 _ hx)
-  refine mem_normalizer_of_map_conj_eq
-    ((h.chosen136.2 a ha La hLa).2 _ (Sec6.map_conj_mem_thetaComponentsAt hxa hLa.1) ?_)
+  refine mem_normalizer_of_map_conj_eq_self
+    ((h.chosen136.2 a ha La hLa).2 _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hxa hLa.1) ?_)
   rwa [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 theorem map_conj_mem_scriptQPiStar_of_xA {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
@@ -109,7 +113,7 @@ theorem map_conj_mem_scriptQPiStar_of_xA {A L : Subgroup G} {c : G} (h : Sec14St
   have hnat := isNaturalFamily_lB A
   refine maximal_map_conj (W := xA A) (fun V hV y hy => ?_) hU hx
   refine ⟨⟨rank3II_14_4_5 hnat (hXA hy) hV.1.1, ?_⟩, ?_⟩
-  · rw [← Late.map_conj_eq_of_mem_normalizer (hXL hy)]
+  · rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXL hy)]
     exact Subgroup.map_mono hV.1.2
   · intro q hq
     exact hV.2 q (by rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq)
@@ -155,7 +159,7 @@ theorem xA_le_normalizer_of_injective {A L : Subgroup G} {c : G} (h : Sec14Std G
       A ⊓ Subgroup.centralizer (R₁ : Set G) = A ⊓ Subgroup.centralizer (R₂ : Set G) → R₁ = R₂)
     {U : Subgroup G} (hU : U ∈ scriptQPiStar A (lB A) La (piOf 2)) :
     xA A ≤ Subgroup.normalizer (U : Set G) := fun _ hx =>
-  mem_normalizer_of_map_conj_eq (hinj _ (map_conj_mem_scriptQPiStar_of_xA h ha hLa h3 hU hx) U hU
+  mem_normalizer_of_map_conj_eq_self (hinj _ (map_conj_mem_scriptQPiStar_of_xA h ha hLa h3 hU hx) U hU
     (inf_centralizer_map_conj_of_mem_xA hx))
 
 theorem map_conj_eq_of_zpowers_eq_map {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
@@ -169,7 +173,7 @@ theorem map_conj_eq_of_zpowers_eq_map {A L : Subgroup G} {c : G} (h : Sec14Std G
   have h2 : Subgroup.zpowers (w * b * w⁻¹) = Subgroup.zpowers c := by
     rw [hcb, MonoidHom.map_zpowers]
     rfl
-  rw [lA_eq_of_zpowers_eq h2] at h1
+  rw [Sec13.lA_congr h2] at h1
   refine (h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).2 _ h1.1 ?_
   rwa [Subgroup.card_map_of_injective (MulAut.conj w).injective]
 
@@ -184,21 +188,11 @@ theorem three_dvd_card_of_mulEquiv {L : Subgroup G} {X : Type*} [Group X]
   rw [Nat.card_congr φ.toEquiv] at h1
   exact h3.trans h1
 
-theorem center_eq_bot_of_isSimpleGroup' {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  rcases (inferInstance : (Subgroup.center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact hp IsSimpleGroup.prime_card
-
 theorem not_mem_of_mulEquiv_simple {A L : Subgroup G} {c : G} (hD : Sec13Data G A c L)
     {X : Type*} [Group X] [IsSimpleGroup X] (hX : ¬ (Nat.card X).Prime)
     (φ : ↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* X) : c ∉ L :=
   Sec13.not_mem_of_center_eq_bot hD
-    (Sec13.center_eq_bot_of_mulEquiv φ (center_eq_bot_of_isSimpleGroup' hX))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ (EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hX))
 
 section NF
 

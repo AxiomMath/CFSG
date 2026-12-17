@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
 import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalOrthogonal
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,16 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.RankThree.Classical2 (orthDerived)
 
 section Transport
-
-private theorem center_eq_bot_of_mulEquiv_aux {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (h : center B = ⊥) : center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : φ x ∈ center B := by
-    rw [← map_center_eq φ]
-    exact ⟨x, hx, rfl⟩
-  rw [h, mem_bot] at hx'
-  rw [mem_bot, ← φ.symm_apply_apply x, hx', map_one]
 
 end Transport
 
@@ -137,7 +129,7 @@ noncomputable def pairPerpProjEquiv (hn : 4 ≤ n) (k : Fin n) :
 
 theorem center_pairPerp (hn : 4 ≤ n) (k : Fin n) : center (pairPerp (K := K) k) = ⊥ := by
   have hreg := regular_coordinateQuadPlus (n - 1) K (by omega)
-  exact center_eq_bot_of_mulEquiv_aux (pairPerpEquiv hn k)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (pairPerpEquiv hn k)
     (center_orthDerived_eq_bot' hreg.1 hreg.2
       (isHypCoord_coordinateQuadPlus (K := K) (⟨0, by omega⟩ : Fin (n - 1))).exists_ne_zero)
 
@@ -162,13 +154,13 @@ theorem neighbour_data_pairTorus {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hq : 4 �
     (LinearPilot.card_map_symm e _).symm ▸ odd_card_pairTorus hKc k,
     (F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e (centralizer_pairTorus hq k)
       (isHypCoord_coordinateQuadPlus k).pairTorusOf_le_centralizer_pairPerpOf
-      (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_pairTorus k)) hDk).symm,
+      (le_centralizer_self_of_isCyclic (isCyclic_pairTorus k)) hDk).symm,
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e
       ((isHypCoord_coordinateQuadPlus k).pairPerpOf_le_centralizer hq))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
     CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm hDk,
-    center_eq_bot_of_mulEquiv_aux ψ (center_pairPerp (by omega) k),
-    lieModel_of_mulEquiv ψ.symm (lieModel_pairPerp hKc hn k),
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ (center_pairPerp (by omega) k),
+    Blueprint.LieModel.of_mulEquiv ψ.symm (lieModel_pairPerp hKc hn k),
     isSolvable_outer_of_mulEquiv_plus (by omega) (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc
       (ψ.trans (pairPerpProjEquiv (by omega) k))⟩
 
@@ -197,7 +189,7 @@ theorem neighbour_standard_pairTorus (hL : standardComponentIsStandard L) {t : G
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) :=
   neighbour_standard_of_mulEquiv hL htC ht hK e (centralizer_pairTorus hq k)
     (isHypCoord_coordinateQuadPlus k).pairTorusOf_le_centralizer_pairPerpOf
-    (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_pairTorus k))
+    (le_centralizer_self_of_isCyclic (isCyclic_pairTorus k))
     (isQuasisimple_pairPerp (by omega) k)
     (fun _ hX hD _ hβ => eq_one_of_two_pow_fix_pairTorus hq hn k hβ hX hD) hX htX hDe
 
@@ -225,7 +217,7 @@ noncomputable def minusPairPerpProjEquiv (hn : 5 ≤ n) {b c : K}
 theorem center_minusPairPerp (hn : 5 ≤ n) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (k : Fin (n - 1)) : center (minusPairPerp (K := K) (by omega : 1 ≤ n) b c k) = ⊥ := by
   have hreg := regular_coordinateQuadMinus (n - 1) K b c (by omega) hirr
-  exact center_eq_bot_of_mulEquiv_aux (minusPairPerpEquiv hn hirr k)
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (minusPairPerpEquiv hn hirr k)
     (center_orthDerived_eq_bot' hreg.1 hreg.2
       (isHypCoord_coordinateQuadMinus (K := K) (by omega : 1 ≤ n - 1) b c
         (⟨0, by omega⟩ : Fin (n - 1 - 1))).exists_ne_zero)
@@ -255,13 +247,13 @@ theorem neighbour_data_minusPairTorus {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hq :
     (LinearPilot.card_map_symm e _).symm ▸ odd_card_minusPairTorus hKc _ b c k,
     (F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e (centralizer_minusPairTorus hq _ b c k)
       (isHypCoord_coordinateQuadMinus _ b c k).pairTorusOf_le_centralizer_pairPerpOf
-      (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k)) hDk).symm,
+      (le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k)) hDk).symm,
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e
       ((isHypCoord_coordinateQuadMinus _ b c k).pairPerpOf_le_centralizer hq))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
     CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm hDk,
-    center_eq_bot_of_mulEquiv_aux ψ (center_minusPairPerp hn hirr k),
-    lieModel_of_mulEquiv ψ.symm (lieModel_minusPairPerp hKc hn hirr k),
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ (center_minusPairPerp hn hirr k),
+    Blueprint.LieModel.of_mulEquiv ψ.symm (lieModel_minusPairPerp hKc hn hirr k),
     isSolvable_outer_of_mulEquiv_minus (by omega) (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc
       hirr (ψ.trans (minusPairPerpProjEquiv hn hirr k))⟩
 
@@ -291,7 +283,7 @@ theorem neighbour_standard_minusPairTorus (hL : standardComponentIsStandard L) {
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) :=
   neighbour_standard_of_mulEquiv hL htC ht hK e (centralizer_minusPairTorus hq _ b c k)
     (isHypCoord_coordinateQuadMinus _ b c k).pairTorusOf_le_centralizer_pairPerpOf
-    (F4Pilot.le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k))
+    (le_centralizer_self_of_isCyclic (isCyclic_minusPairTorus _ b c k))
     (isQuasisimple_minusPairPerp hn hirr k)
     (fun _ hX hD _ hβ => eq_one_of_two_pow_fix_minusPairTorus hq (by omega) hirr k hβ hX hD)
     hX htX hDe
@@ -309,7 +301,7 @@ theorem inf_centralizer_eq_zpowers_plus (hset : SeitzSetting G L) {n f : ℕ} (h
     (e : L ≃* matrixProjectiveDerived (coordinateQuadPlus n K)) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) :
     centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have hI : HypothesisOne L := CFSG.EvenSmallLie.hypothesisOne_of_mulEquiv e.symm
     (OmegaAssembly.hypothesisOne_coordinatePlus (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc hn)
   exact inf_centralizer_eq_zpowers_of_standard_of_center_eq_bot hset.standardSetting
@@ -322,7 +314,7 @@ theorem inf_centralizer_eq_zpowers_minus (hset : SeitzSetting G L) {n f : ℕ} (
     (e : L ≃* matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c)) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2) :
     centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have hI : HypothesisOne L := CFSG.EvenSmallLie.hypothesisOne_of_mulEquiv e.symm
     (OmegaAssembly.hypothesisOne_coordinateMinus (LinearPilot.one_le_of_card_eq_two_pow hKc) hKc
       hn hirr)
@@ -350,7 +342,7 @@ theorem neighbour_standard_pairTorus_of_seitzSetting (hset : SeitzSetting G L) {
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_pairTorus hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_plus hset (by omega) hKc e htC ht) hq hn k e hX htX hDe
@@ -376,7 +368,7 @@ theorem neighbour_standard_minusPairTorus_of_seitzSetting (hset : SeitzSetting G
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_minusPairTorus hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_minus hset (by omega) hKc hirr e htC ht) hq hn hirr k e hX htX hDe
@@ -404,7 +396,7 @@ theorem exists_neighbour_standard_plus_of_seitzSetting (hset : SeitzSetting G L)
             Nat.card U ≤ 2) ∧
           standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   set k : Fin n := ⟨0, by omega⟩
   obtain ⟨hXL, htX, hcyc, hcard, hodd, hD, hDC, hDq, hZ, hLie, hOut⟩ :=
@@ -436,7 +428,7 @@ theorem exists_neighbour_standard_minus_of_seitzSetting (hset : SeitzSetting G L
             Nat.card U ≤ 2) ∧
           standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
             (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   set k : Fin (n - 1) := ⟨0, by omega⟩
   obtain ⟨hXL, htX, hcyc, hcard, hodd, hD, hDC, hDq, hZ, hLie, hOut⟩ :=

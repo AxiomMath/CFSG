@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNsComp
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -40,21 +44,13 @@ theorem phi3_ne_X_sub_one : phi3 K ≠ X - 1 := by
 
 variable [Finite K]
 
-theorem eq_zero_or_eq_one (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  by_cases ha : a = 0
-  · exact Or.inl ha
-  · right
-    have h := FiniteField.pow_card_sub_one_eq_one a ha
-    rwa [← Nat.card_eq_fintype_card, hK, show 2 - 1 = 1 by rfl, pow_one] at h
-
 variable [CharP K 2]
 
 theorem phi3_irreducible (hK : Nat.card K = 2) : Irreducible (phi3 K) := by
   refine irreducible_of_degree_le_three_of_not_isRoot (by rw [natDegree_phi3]; decide)
     fun a ha => ?_
   rw [IsRoot, phi3, eval_add, eval_add, eval_pow, eval_X, eval_one] at ha
-  rcases eq_zero_or_eq_one hK a with rfl | rfl
+  rcases eq_zero_or_one_of_card_two hK a with rfl | rfl
   · norm_num at ha
   · rw [one_pow, CharTwo.add_self_eq_zero, zero_add] at ha
     exact one_ne_zero ha
@@ -107,7 +103,7 @@ theorem mem_spSupported_of (hK : Nat.card K = 2) {x g : StatedSp n K} (hx3 : x ^
     (h2 : phi3 K ∉ O → ∀ v, spEnd x (spEnd x v) + spEnd x v + v = 0 → spEnd g v = v) :
     g ∈ spSupported x O := by
   refine mem_spSupported.mpr ⟨hgx, fun k hk hkO v hv => ?_⟩
-  have hT3 : spEnd x ^ 3 = 1 := by rw [← spEnd_pow, hx3, spEnd_one]
+  have hT3 : spEnd x ^ 3 = 1 := by rw [← WitSpNs.spEnd_pow, hx3, spEnd_one]
   have hv' := mem_primaryComponent.mp hv
   rcases primaryFactor_cases hK hT3 hk with rfl | rfl
   · rw [aeval_X_sub_one_apply, sub_eq_zero] at hv'
@@ -132,7 +128,7 @@ theorem commute_of_mem_spFixedFactor (hK : Nat.card K = 2) {x g g' : StatedSp n 
   have h2 : ∀ w, T (T w) + T w + w = 0 → spEnd g w = w := fun w hw =>
     fix_of_mem_spSupported hg (phi3_irreducible hK) monic_phi3 hnot
       (by rw [aeval_phi3_apply, ← hTdef, hw])
-  refine eq_of_spEnd_eq' fun v => ?_
+  refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
   have hc2 : ∀ w : Fin n ⊕ Fin n → K, w + w = 0 := add_self_eq_zero_of_charTwo (K := K)
   obtain ⟨a, ha⟩ : ∃ a, a = T v := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = T a := ⟨_, rfl⟩
@@ -286,3 +282,33 @@ end Frame
 end ChoiceTwo
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.A6InsideSp
+open Polynomial
+open Module
+open CFSG.RankThree.Classical
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne
+open CFSG.RankThree.PartOne.KCUnitary
+open CFSG.RankThree.PartOne.KCSpIsotypic
+open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} {L : Type} [Field L] [Algebra K L] {ζ : L} {E : Subgroup (StatedSp n K)} (F : ChoiceTwo.SpFrame K n ζ E)
+
+omit [Finite K] [CharP K 2] in
+public theorem tor_smul (hζ : ζ ^ 3 = 1) (k : ZMod 3) (f : Fin F.s → ZMod 3) :
+    F.tor (k • f) = F.tor f ^ k.val := by
+  have h : ∀ m : ℕ, F.tor ((m : ZMod 3) • f) = F.tor f ^ m := by
+    intro m
+    induction m with
+    | zero => rw [Nat.cast_zero, zero_smul, F.tor_zero, pow_zero]
+    | succ m ih => rw [Nat.cast_succ, add_smul, one_smul, F.tor_add hζ, ih, pow_succ]
+  calc F.tor (k • f) = F.tor ((k.val : ZMod 3) • f) := by rw [ZMod.natCast_zmod_val]
+    _ = F.tor f ^ k.val := h k.val
+
+end CFSG.StandardType.A6InsideSp

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.DictFix
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.ModelDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -13,60 +16,11 @@ open scoped commutatorElement
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
   [Module (ZMod 2) (Additive (Group.Abelianization Q))]
 
-omit hQn [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
-theorem cSide_centerOf_eq_map_center :
-    centerOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxQ, hxc⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxQ⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hxc) y y.2)
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)
-
 omit hQn [Module (ZMod 2) (Additive (Group.Abelianization Q))] in
 theorem cSide_card_centerOf [Finite Q] (hE : IsExtraspecialPGroup 2 Q) :
     Nat.card ↥(centerOf Q) = 2 := by
-  rw [cSide_centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective,
+  rw [dictFix_centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective,
     hE.2.2.2]
-
-omit [Module (ZMod 2) (Additive (Group.Abelianization ↥Q))] in
-theorem cSide_centerOf_le_cent (hE : IsExtraspecialPGroup 2 Q) (ρ : C) :
-    centerOf Q ≤ Q ⊓ Subgroup.centralizer ({ρ} : Set C) := by
-  intro c hc
-  obtain ⟨hcQ, _⟩ := Subgroup.mem_inf.mp hc
-  refine Subgroup.mem_inf.mpr ⟨hcQ, ?_⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  by_cases hc1 : c = 1
-  · rw [hc1]; exact Commute.one_left ρ
-  have hccenter : (⟨c, hcQ⟩ : ↥Q) ∈ Subgroup.center ↥Q :=
-    (mem_centerOf_iff ⟨c, hcQ⟩).mp hc
-  have hycenter : conjAut hQn ρ ⟨c, hcQ⟩ ∈ Subgroup.center ↥Q := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    calc z * conjAut hQn ρ ⟨c, hcQ⟩
-        = conjAut hQn ρ ((conjAut hQn ρ).symm z * ⟨c, hcQ⟩) := by
-          rw [map_mul, MulEquiv.apply_symm_apply]
-      _ = conjAut hQn ρ (⟨c, hcQ⟩ * (conjAut hQn ρ).symm z) := by
-          rw [Subgroup.mem_center_iff.mp hccenter ((conjAut hQn ρ).symm z)]
-      _ = conjAut hQn ρ ⟨c, hcQ⟩ * z := by
-          rw [map_mul, MulEquiv.apply_symm_apply]
-  have hcne : (⟨c, hcQ⟩ : ↥Q) ≠ 1 := fun h => hc1 (congrArg Subtype.val h)
-  have hyne : conjAut hQn ρ ⟨c, hcQ⟩ ≠ 1 := fun h =>
-    hcne ((conjAut hQn ρ).injective (h.trans (map_one (conjAut hQn ρ)).symm))
-  have hceq : conjAut hQn ρ ⟨c, hcQ⟩ = ⟨c, hcQ⟩ :=
-    eq_of_mem_center hE hycenter hccenter hyne hcne
-  have hconj : ρ * c * ρ⁻¹ = c := by
-    have := congrArg (fun t : ↥Q => (t : C)) hceq
-    simpa [conjAut_apply] using this
-  calc c * ρ = (ρ * c * ρ⁻¹) * ρ := by rw [hconj]
-    _ = ρ * c := by group
 
 theorem cSide_mem_R_iff [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ : C}
     (hρ : Odd (orderOf ρ)) (x : ↥Q) :
@@ -133,18 +87,6 @@ theorem cSide_mul_self_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   apply Multiplicative.toAdd.injective
   simpa using h
 
-theorem cSide_zpow_mem_pair {α : Type*} [Group α] {a : α} (ha : a * a = 1) (m : ℤ) :
-    a ^ m = 1 ∨ a ^ m = a := by
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  have hmod : a ^ m = a ^ (m % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv m 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rw [hmod]
-  have hlt : m % 2 = 0 ∨ m % 2 = 1 := by
-    have h1 := Int.emod_nonneg m (by norm_num : (2 : ℤ) ≠ 0)
-    have h2' := Int.emod_lt_of_pos m (by norm_num : (0 : ℤ) < 2)
-    omega
-  rcases hlt with h | h <;> rw [h] <;> simp
-
 theorem cSide_card_closure_pair {α : Type*} [CommGroup α] {a b : α}
     (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
     Nat.card (Subgroup.closure ({a, b} : Set α)) = 4 := by
@@ -162,8 +104,8 @@ theorem cSide_card_closure_pair {α : Type*} [CommGroup α] {a b : α}
     rw [Subgroup.mem_closure_pair]
     constructor
     · rintro ⟨m, n, rfl⟩
-      rcases cSide_zpow_mem_pair ha m with h | h <;>
-        rcases cSide_zpow_mem_pair hb n with h' | h' <;> rw [h, h'] <;> simp
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha m with h | h <;>
+        rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hb n with h' | h' <;> rw [h, h'] <;> simp
     · intro hz
       rcases hz with rfl | rfl | rfl | rfl
       · exact ⟨0, 0, by simp⟩

@@ -6,6 +6,10 @@ public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Commutator.Finite
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,24 +21,9 @@ section Inner
 
 variable {M : Type*} [Group M]
 
-theorem ker_mulAutConj_eq_center : (MulAut.conj : M →* MulAut M).ker = center M := by
-  ext z
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := congrArg (fun σ : MulAut M => σ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * z = (z * g * z⁻¹) * z := by rw [this]
-      _ = z * g := by group
-  · intro h
-    ext g
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
-
 noncomputable def centerQuotEquivRangeConj :
     M ⧸ center M ≃* (MulAut.conj : M →* MulAut M).range :=
-  (QuotientGroup.quotientMulEquivOfEq ker_mulAutConj_eq_center.symm).trans
+  (QuotientGroup.quotientMulEquivOfEq LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj.symm).trans
     (QuotientGroup.quotientKerEquivRange _)
 
 theorem card_range_conj : Nat.card (MulAut.conj : M →* MulAut M).range =
@@ -84,19 +73,10 @@ theorem eq_one_of_mem_center_of_eq_inv (hZ : Nat.card (center M) = 3) {z : M}
   calc z = z ^ 3 * (z * z)⁻¹ := by group
     _ = 1 := by rw [h3', h2]; group
 
-theorem exists_mem_center_ne_one_of_card_eq_three (hZ : Nat.card (center M) = 3) :
-    ∃ z ∈ center M, z ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Nat.card (center M) = 1 := by
-    rw [Nat.card_eq_one_iff_unique]
-    exact ⟨⟨fun a b => Subtype.ext ((h a a.2).trans (h b b.2).symm)⟩, ⟨1⟩⟩
-  omega
-
 theorem not_mem_range_conj_of_inv (hZ : Nat.card (center M) = 3) {α : MulAut M}
     (hα : ∀ z ∈ center M, α z = z⁻¹) : α ∉ (MulAut.conj : M →* MulAut M).range := by
   rintro ⟨m, rfl⟩
-  obtain ⟨z, hz, hz1⟩ := exists_mem_center_ne_one_of_card_eq_three hZ
+  obtain ⟨z, hz, hz1⟩ := exists_mem_center_ne_one hZ
   apply hz1
   apply eq_one_of_mem_center_of_eq_inv hZ hz
   have h1 := hα z hz
@@ -113,25 +93,6 @@ theorem exists_notMem_of_index_two {B : Type*} [Group B] {M : Subgroup B} (hM : 
   exact ⟨a, ha⟩
 
 section Three
-
-theorem zpow_eq_one_or_self_or_inv {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) (k : ℤ) :
-    g ^ k = 1 ∨ g ^ k = g ∨ g ^ k = g⁻¹ := by
-  have h3 : g ^ (3 * (k / 3)) = 1 := by
-    rw [zpow_mul]
-    simp [hg]
-  have hk : g ^ k = g ^ (k % 3) := by
-    calc g ^ k = g ^ (k % 3 + 3 * (k / 3)) := by rw [Int.emod_add_mul_ediv]
-      _ = g ^ (k % 3) * g ^ (3 * (k / 3)) := zpow_add _ _ _
-      _ = g ^ (k % 3) := by rw [h3, mul_one]
-  have h2 : g ^ (2 : ℤ) = g⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [← hg]
-    group
-  have hc : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases hc with h | h | h <;> rw [hk, h]
-  · simp
-  · simp
-  · exact Or.inr (Or.inr h2)
 
 theorem eq_one_or_self_or_inv_of_mem_center {M : Type*} [Group M] (hZ : Nat.card (center M) = 3)
     {z w : M} (hz : z ∈ center M) (hw : w ∈ center M) (hz1 : z ≠ 1) :
@@ -150,7 +111,7 @@ theorem eq_one_or_self_or_inv_of_mem_center {M : Type*} [Group M] (hZ : Nat.card
     exact this.symm
   have hz3 : z ^ 3 = 1 := congrArg Subtype.val h3
   rw [hv]
-  exact zpow_eq_one_or_self_or_inv hz3 k
+  exact zpow_cases hz3 k
 
 end Three
 
@@ -241,22 +202,17 @@ theorem exists_mulEquiv_of_index_two [Finite M₂] (hM₁ : M₁.index = 2) (hM�
   obtain ⟨ν, hν⟩ := exists_mulEquiv_extend_of_index_two hM₁ hM₂ μ hZ₂ hout₂ hinv₁ hinv₂
   exact ⟨ν, 1, fun m => by rw [hν, MulAut.one_apply]⟩
 
-theorem mem_center_iff_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (x : X) :
-    e x ∈ center Y ↔ x ∈ center X := by
-  rw [← Subgroup.map_center_eq e]
-  exact Subgroup.mem_map_iff_mem e.injective
-
 theorem mem_center_iff_of_extend {ν : B₁ ≃* B₂} {α : MulAut M₂} {μ : M₁ ≃* M₂}
     (hν : ∀ m : M₁, ν m = α (μ m)) (z : M₁) :
     z ∈ center M₁ ↔ ∃ w : M₂, w ∈ center M₂ ∧ (w : B₂) = ν z := by
   constructor
   · intro hz
-    exact ⟨α (μ z), (mem_center_iff_mulEquiv α _).mpr ((mem_center_iff_mulEquiv μ z).mpr hz),
+    exact ⟨α (μ z), (mem_center_iff_equiv α _).mpr ((mem_center_iff_equiv μ z).mpr hz),
       (hν z).symm⟩
   · rintro ⟨w, hw, hwz⟩
     have hw' : w = α (μ z) := Subtype.ext (hwz.trans (hν z))
     rw [hw'] at hw
-    exact (mem_center_iff_mulEquiv μ z).mp ((mem_center_iff_mulEquiv α _).mp hw)
+    exact (mem_center_iff_equiv μ z).mp ((mem_center_iff_equiv α _).mp hw)
 
 theorem map_center_eq_of_extend {ν : B₁ ≃* B₂} {α : MulAut M₂} {μ : M₁ ≃* M₂}
     (hν : ∀ m : M₁, ν m = α (μ m)) :
@@ -282,7 +238,7 @@ theorem exists_mulEquiv_of_index_two_center [Finite M₂] (hM₁ : M₁.index = 
     (h₂ : z₂ ≠ 1) :
     ∃ ν : B₁ ≃* B₂, ν (z₁ : B₁) = (z₂ : B₂) ∧ ∃ α : MulAut M₂, ∀ m : M₁, ν m = α (μ m) := by
   obtain ⟨ν₀, hν₀⟩ := exists_mulEquiv_extend_of_index_two hM₁ hM₂ μ hZ₂ hout₂ hinv₁ hinv₂
-  have hw : μ z₁ ∈ center M₂ := (mem_center_iff_mulEquiv μ z₁).mpr hz₁
+  have hw : μ z₁ ∈ center M₂ := (mem_center_iff_equiv μ z₁).mpr hz₁
   have hw1 : μ z₁ ≠ 1 := fun h => h₁ ((map_eq_one_iff μ μ.injective).mp h)
   rcases eq_one_or_self_or_inv_of_mem_center hZ₂ hz₂ hw h₂ with h | h | h
   · exact absurd h hw1

@@ -3,24 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3WrE
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3WrConj
 public import Certificates.Certificate25910
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup CFSG.EvenSporadicStandard.M22Std.S6Check
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 6)), Fintype.card_perm, Fintype.card_fin]
-    at h
-  have h6 : Nat.factorial 6 = 720 := by decide
-  omega
-
-theorem card_subgroup_prod {G H : Type*} [Group G] [Group H] (A : Subgroup G) (B : Subgroup H) :
-    Nat.card ↥(A.prod B) = Nat.card A * Nat.card B := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (Equiv.subtypeProdEquivProd (p := (· ∈ A)) (q := (· ∈ B)))
 
 variable {X : Type} [Group X] [Finite X] {zb : X} {f : X →* Wr} {E : Subgroup X}
 
@@ -50,7 +41,7 @@ theorem b_eq_of_mem_centralizer {u : Equiv.Perm (Fin 6)}
 
 theorem card_E (h : WrSit X zb f E) : Nat.card E = 129600 := by
   obtain ⟨e⟩ := h.E_iso
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_alt6]
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 
 theorem zb_outer (h : WrSit X zb f E) : (f zb).e = true := by
@@ -64,7 +55,7 @@ theorem zb_outer (h : WrSit X zb f E) : (f zb).e = true := by
   subst he
   have hu2 : u * u = 1 := congrArg Wr.a hsq
   have hv2 : v * v = 1 := congrArg Wr.b hsq
-  have hcheck := of_decide_eq_true (Certificates.certificate25910)
+  have hcheck := of_decide_eq_true (CertificateChecks.Batch25910.check_0)
   have huv : u ≠ 1 ∨ v ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -154,7 +145,7 @@ theorem exists_base_centralizer (h : WrSit X zb f E) :
   have hzbC : zb ∈ C := mem_centralizer_singleton_iff.2 rfl
   set D1 : Subgroup X := E ⊓ C with hD1
   have hD1card : Nat.card D1 ≤ 360 := by
-    rw [← card_alt6]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     refine Nat.card_le_card_of_injective
       (fun g : D1 => (⟨(f (g : X)).a, Equiv.Perm.mem_alternatingGroup.2
         (h.E_sign (Subgroup.mem_inf.1 g.2).1).1⟩ : alternatingGroup (Fin 6))) ?_

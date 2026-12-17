@@ -160,7 +160,7 @@ theorem P_irred (h : CocodeXOf hm hz) :
   have := finite_E_of_m24Out hm
   intro S hES hSP hSinv
   have hPX : TwoFi22.O2In (S44.XE E ⊓ centSub (zpowers (⟨z, hz.1⟩ : ↥E))) ≤ S44.XE E :=
-    (O2In_le _).trans inf_le_left
+    (TwoB.O2In_le _).trans inf_le_left
   rw [Pg_eq_preS hm hz.1] at hSP ⊢
   obtain ⟨T, hTX, rfl⟩ := exists_T hm.centralizer_eq hES (hSP.trans (preS_le_Nrm _))
   have hTP := (preS_le_preS_iff hTX).1 hSP
@@ -178,7 +178,7 @@ theorem comm_ne (h : CocodeXOf hm hz) : ⁅E, Pg E z⁆ ≠ zpowers z := by
   rw [Pg_eq_preS hm hz.1]
   intro hEq
   exact h.comm_ne
-    ((commutator_E_preS_eq_zpowers_iff hm ((O2In_le _).trans inf_le_left) hz.1).1 hEq)
+    ((commutator_E_preS_eq_zpowers_iff hm ((TwoB.O2In_le _).trans inf_le_left) hz.1).1 hEq)
 
 theorem exists_sextet (h : CocodeXOf hm hz) :
     ∀ U : Subgroup G, U ≤ E → InvUnder (CNz E z) U → Nat.card ↥U = 2 ^ 7 →
@@ -203,7 +203,7 @@ theorem normal_card (h : CocodeXOf hm hz) :
   have := finite_E_of_m24Out hm
   intro M hMC hPM hMinv
   have hPX : TwoFi22.O2In (S44.XE E ⊓ centSub (zpowers (⟨z, hz.1⟩ : ↥E))) ≤ S44.XE E :=
-    (O2In_le _).trans inf_le_left
+    (TwoB.O2In_le _).trans inf_le_left
   have hEP : E ≤ Pg E z := by
     rw [Pg_eq_preS hm hz.1]
     exact E_le_preS hm.centralizer_eq _

@@ -4,6 +4,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeAux
 import CFSG.LocalAnalysis.AGLEmbedding.Sp62Key
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem card_le_of_le_centralizer_barM {M : Subgroup G} {z : G} (hzM : z ∈ M) 
   set E' := E.subgroupOf Cb with hE'
   have hE3 : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   have hE'3 : IsPGroup 3 E' := hE3.comap_subtype
-  obtain ⟨T, hT3, hTE⟩ := exists_isPGroup_map_eq' hf hE'3
+  obtain ⟨T, hT3, hTE⟩ := exists_isPGroup_map_eq_of_surjective hf hE'3
   have hker : ∀ a ∈ T, f a = 1 → a = 1 := by
     intro a ha hfa
     have h1 : mk (a : M) = 1 := by
@@ -108,7 +110,7 @@ theorem D1PhaseThree.isWeakSBlock_map_conj_of_cyc (h : D1PhaseThree 3 P M H R)
   have hper : ⁅L.map (MulAut.conj g).toMonoidHom, L.map (MulAut.conj g).toMonoidHom⁆ =
       L.map (MulAut.conj g).toMonoidHom := by
     rw [← Subgroup.map_commutator, hL.perfect]
-  have hV := barM_perfect hLg.le hper
+  have hV := AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.barM_perfect hLg.le hper
   set gb := QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨g, hg⟩ with hgb
   have hbar : barM M (L.map (MulAut.conj g).toMonoidHom) =
       (barM M L).map (MulAut.conj gb).toMonoidHom := barM_map_conj hg L

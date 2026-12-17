@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch9Lem943
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.H CFSG.Quasith
 namespace Om4Pt
 
 variable {K : Type} [Field K]
-
-theorem det_map_ringEquiv (τ : K ≃+* K) (X : Matrix (Fin 2) (Fin 2) K) :
-    (X.map τ).det = τ X.det := by
-  rw [Matrix.det_fin_two, Matrix.det_fin_two]
-  simp [map_sub, map_mul]
 
 theorem det_eq_zero_iff_of_form {A B : GL (Fin 2) K} {τ : K ≃+* K} {φ : MulAut (Om4.VM K)}
     (hφ : φ = Om4.lr A B * Om4.frM τ ∨ φ = Om4.lr A B * Om4.frM τ * Om4.trM) (X : Om4.VM K) :
@@ -29,7 +25,7 @@ theorem det_eq_zero_iff_of_form {A B : GL (Fin 2) K} {τ : K ≃+* K} {φ : MulA
         (Multiplicative.toAdd Y).det = 0 := by
     intro Y
     rw [MulAut.mul_apply, Om4.toAdd_lr, Om4.toAdd_frM, Matrix.det_mul, Matrix.det_mul,
-      Matrix.det_transpose, det_map_ringEquiv]
+      Matrix.det_transpose, det_map_two]
     constructor
     · intro h
       rcases mul_eq_zero.mp h with h | h
@@ -46,49 +42,6 @@ theorem det_eq_zero_iff_of_form {A B : GL (Fin 2) K} {τ : K ≃+* K} {φ : MulA
     rw [e1, key, Om4.toAdd_trM, Matrix.det_transpose]
 
 end Om4Pt
-
-theorem card_le_mul_card_centralizer {G : Type*} [Group G] [Finite G] (H : Subgroup G) (u : G)
-    (S : Finset G) (hS : ∀ h ∈ H, h * u * h⁻¹ ∈ S) :
-    Nat.card H ≤ S.card * Nat.card ↥(H ⊓ Subgroup.centralizer ({u} : Set G)) := by
-  classical
-  set C : Subgroup ↥H := (H ⊓ Subgroup.centralizer ({u} : Set G)).subgroupOf H with hC
-  have h1 : Nat.card ↥H = Nat.card (↥H ⧸ C) * Nat.card C :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup C
-  have h2 : Nat.card C = Nat.card ↥(H ⊓ Subgroup.centralizer ({u} : Set G)) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  have hrel : ∀ a b : ↥H, (a : G) * u * (a : G)⁻¹ = (b : G) * u * (b : G)⁻¹ ↔ a⁻¹ * b ∈ C := by
-    intro a b
-    rw [hC, Subgroup.mem_subgroupOf]
-    constructor
-    · intro h
-      refine ⟨(a⁻¹ * b).2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      show (a : G)⁻¹ * b * u = u * ((a : G)⁻¹ * b)
-      calc (a : G)⁻¹ * b * u = (a : G)⁻¹ * ((b : G) * u * (b : G)⁻¹) * b := by group
-        _ = (a : G)⁻¹ * ((a : G) * u * (a : G)⁻¹) * b := by rw [← h]
-        _ = u * ((a : G)⁻¹ * b) := by group
-    · rintro ⟨-, h⟩
-      have h' : (a : G)⁻¹ * b * u = u * ((a : G)⁻¹ * b) :=
-        Subgroup.mem_centralizer_singleton_iff.mp h
-      calc (a : G) * u * (a : G)⁻¹ = (a : G) * (u * ((a : G)⁻¹ * b)) * (b : G)⁻¹ := by group
-        _ = (a : G) * ((a : G)⁻¹ * b * u) * (b : G)⁻¹ := by rw [h']
-        _ = (b : G) * u * (b : G)⁻¹ := by group
-  let f : ↥H ⧸ C → ↥S := Quotient.lift
-    (fun h : ↥H => (⟨(h : G) * u * (h : G)⁻¹, hS h h.2⟩ : ↥S))
-    (fun a b hab => Subtype.ext ((hrel a b).mpr (QuotientGroup.leftRel_apply.mp hab)))
-  have hf : Function.Injective f := by
-    intro q q'
-    induction q using Quotient.inductionOn with
-    | h a =>
-      induction q' using Quotient.inductionOn with
-      | h b =>
-        intro h
-        exact Quotient.sound (QuotientGroup.leftRel_apply.mpr ((hrel a b).mp
-          (congrArg Subtype.val h)))
-  have h3 : Nat.card (↥H ⧸ C) ≤ S.card := by
-    calc Nat.card (↥H ⧸ C) ≤ Nat.card ↥S := Nat.card_le_card_of_injective f hf
-      _ = S.card := by simp
-  rw [h1, h2]
-  exact Nat.mul_le_mul_right _ h3
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -151,7 +104,7 @@ theorem mem_normalizer_conj_of_card (hr : (3 : ℕ∞) < rParam (fsuV T I)) (h2 
     u ∈ Subgroup.normalizer (conjSubgroup (fsuV T I) g : Set G) := by
   set A := conjSubgroup (fsuV T I) g with hA
   have hA2 : IsPGroup 2 ↥A := isPGroup_conjSubgroup S.isPGroup_fsuV g
-  have hAcard : Nat.card ↥A = 256 := by rw [hA, card_conjSubgroup, hc.card_fsuV h2]
+  have hAcard : Nat.card ↥A = 256 := by rw [hA, S153E.card_conjSubgroup153, hc.card_fsuV h2]
   have hm3 : mQuot A B ≤ 3 := by
     have h := card_eq_two_pow_mul hA2 hBV
     rw [hAcard] at h

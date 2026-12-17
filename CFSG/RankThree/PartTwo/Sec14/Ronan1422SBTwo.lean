@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SBFit
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SDefs
 public import CFSG.GroupTheory.PCore.QuotMulAut
 public import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -174,16 +176,6 @@ theorem mem_R_of_mem_K_inter_V {G : Type} [Group G] [Finite G] {K R V : Subgroup
     rw [Subgroup.orderOf_coe] at h4
     exact hV3 (dvd_trans h3 h4)
 
-theorem le_normalizer_of_conj_mem_1422S {G : Type} [Group G] {S N : Subgroup G}
-    (h : ∀ g ∈ S, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : S ≤ Subgroup.normalizer (N : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h g hg n, fun hn => ?_⟩
-  have h' := h g⁻¹ (S.inv_mem hg) _ hn
-  have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-  rwa [e] at h'
-
 theorem le_of_isPerfect_quotient {G : Type} [Group G] {J K V N : Subgroup G}
     (hJp : Group.IsPerfect J) (hVs : Group.IsSolvable V) (hVJ : V ≤ J)
     (hJKV : J ≤ K ⊔ V) (hKN : K ≤ N) (hNJ : N ≤ J)
@@ -275,7 +267,7 @@ theorem exists_inverting_of_A6 (hA6 : KF1422AutA6) {G : Type} [Group G] [Finite 
     norm_num at h3
   have hfac : (Nat.card P).factorization 3 = 2 := by
     have hne : Nat.card f.ker ≠ 0 := Nat.card_pos.ne'
-    rw [hPcard, Nat.factorization_mul hne (by norm_num : (9 : ℕ) ≠ 0), Finsupp.add_apply,
+    rw [hPcard, Nat.factorization_mul hne (by norm_num : (9 : ℕ) ≠ 0), add_apply,
       Nat.factorization_eq_zero_of_not_dvd h3ndvd, zero_add]
     rw [show (9 : ℕ) = 3 ^ 2 by norm_num, Nat.Prime.factorization_pow Nat.prime_three]
     simp
@@ -402,7 +394,7 @@ theorem isPGroup_two_of_A6_ext
     obtain ⟨y, hy, rfl⟩ := hUdec u hu
     exact hUmem _ ((inferInstance : (CFSG.pCore 2 V).Normal).conj_mem y hy (⟨v, hv⟩ : V))
   have hKUn : K ≤ Subgroup.normalizer (U : Set G) :=
-    le_normalizer_of_conj_mem_1422S fun g hg u hu => hKU g hg u hu
+    le_normalizer_of_conj fun g hg u hu => hKU g hg u hu
   have hdecN : ∀ n ∈ K ⊔ U, ∃ k ∈ K, ∃ u ∈ U, k * u = n := by
     intro n hn
     have hset := Subgroup.coe_mul_of_left_le_normalizer_right K U hKUn
@@ -412,7 +404,7 @@ theorem isPGroup_two_of_A6_ext
     obtain ⟨k, hk, u, hu, hku⟩ := Set.mem_mul.mp hn'
     exact ⟨k, hk, u, hu, hku⟩
   have hKN : K ≤ Subgroup.normalizer ((K ⊔ U : Subgroup G) : Set G) := by
-    apply le_normalizer_of_conj_mem_1422S
+    apply le_normalizer_of_conj
     intro g hg n hn
     obtain ⟨k, hk, u, hu, rfl⟩ := hdecN n hn
     have e : g * (k * u) * g⁻¹ = (g * k * g⁻¹) * (g * u * g⁻¹) := by group
@@ -421,7 +413,7 @@ theorem isPGroup_two_of_A6_ext
       ((le_sup_left : K ≤ K ⊔ U) (K.mul_mem (K.mul_mem hg hk) (K.inv_mem hg)))
       ((le_sup_right : U ≤ K ⊔ U) (hKU g hg u hu))
   have hVN : V ≤ Subgroup.normalizer ((K ⊔ U : Subgroup G) : Set G) := by
-    apply le_normalizer_of_conj_mem_1422S
+    apply le_normalizer_of_conj
     intro g hg n hn
     obtain ⟨k, hk, u, hu, rfl⟩ := hdecN n hn
     have e : g * (k * u) * g⁻¹ = k * ((k⁻¹ * g * k * g⁻¹) * (g * u * g⁻¹)) := by group

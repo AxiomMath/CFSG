@@ -74,7 +74,7 @@ theorem twinConn_preludeV₃ (hSp : TwinCentRes.ModelFactSp62) (hD4m : TwinCentR
         Nonempty (↥J ≃* QuaternionGroup 2)) ∧
       TC.SepHyp (CoreAssembly.conjClass (tightCore R)) ∧ TwinGraphStd (tightCore R) := by
   set Ω := CoreAssembly.conjClass (tightCore R) with hΩdef
-  have hZ : Subgroup.center Y = ⊥ := InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+  have hZ : Subgroup.center Y = ⊥ := TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hΩ := h.hyp
   have htr : ∀ M ∈ Ω, ∀ N ∈ Ω, ∃ g : Y, conjSub g M = N := TwinFrame.trans_conjClass _
   have hgen : (⨆ J ∈ Ω, J) = ⊤ := iSup_conjClass_eq_top h.gen

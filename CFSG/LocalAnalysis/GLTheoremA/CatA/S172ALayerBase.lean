@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerFull
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AExistBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AExistRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172ALayerGL
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S172A
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore.Transfer (VecAut projEquiv)
-
-theorem centralizer_sup {G : Type*} [Group G] (H K : Subgroup G) :
-    Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
-      Subgroup.centralizer (H : Set G) ⊓ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Subgroup.mem_inf, Set.forall_mem_union]
 
 theorem exists_gen {Ω : Type} [Group Ω] [Finite Ω] {B D' : Subgroup Ω} {x : Ω} {m : ℕ}
     (φ : ↥B →* VecAut m) (hker : ∀ b : ↥B, φ b = 1 ↔ (b : Ω) ∈ Subgroup.zpowers x)
@@ -125,20 +120,6 @@ theorem inf_cs_eq_map {Ω : Type} [Group Ω] {S B D' : Subgroup Ω} {m : ℕ} (�
       rw [h4, mul_inv_eq_iff_eq_mul] at h2
       exact h2
 
-
-theorem normal_map_subgroupOf {G Ω : Type*} [Group G] [Group Ω] (Θ : G →* Ω) {N C : Subgroup G}
-    (hNC : N ≤ C) (hn : (N.subgroupOf C).Normal) :
-    ((N.map Θ).subgroupOf (C.map Θ)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hNC)]
-  rintro _ _ ⟨n', hn', rfl⟩ ⟨c, hc, rfl⟩
-  have := (Subgroup.normal_subgroupOf_iff hNC).1 hn n' c hn' hc
-  exact ⟨c * n' * c⁻¹, this, by simp [map_mul, map_inv]⟩
-
-theorem isQuasisimple_map_inj {G Ω : Type*} [Group G] [Group Ω] (Θ : G →* Ω)
-    (hΘ : Function.Injective Θ) {N : Subgroup G} (h : CFSG.Open.IsQuasisimple ↥N) :
-    CFSG.Open.IsQuasisimple ↥(N.map Θ) :=
-  CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-    (Subgroup.equivMapOfInjective N Θ hΘ) h
 
 theorem eq_layer_of_normal_quasisimple {G : Type} [Group G] {H N K : Subgroup G} (hNH : N ≤ H)
     (hnorm : (N.subgroupOf H).Normal) (hq : CFSG.Open.IsQuasisimple ↥N)
@@ -258,10 +239,10 @@ theorem classify_gen {n r : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgr
       refine eq_layer_of_normal_quasisimple (H := S ⊓ Subgroup.centralizer (D' : Set Ω)) ?_ ?_ ?_
         hKeq hKc
       · rw [hcent]; exact Subgroup.map_mono hFC
-      · rw [hcent]; exact normal_map_subgroupOf L.Θ hFC hFn
-      · exact isQuasisimple_map_inj L.Θ L.hΘ hFq
+      · rw [hcent]; exact k1566l2b_normal_subgroupOf_map L.Θ hFC hFn
+      · exact HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map L.Θ L.hΘ hFq
     rw [← hKF]
-    have hq' := isQuasisimple_map_inj L.Θ L.hΘ hFq
+    have hq' := HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map L.Θ L.hΘ hFq
     have h3' : 3 ∣ Nat.card ↥(F.map L.Θ) := by
       rw [← Nat.card_congr (Subgroup.equivMapOfInjective F L.Θ L.hΘ).toEquiv]
       exact hF3
@@ -280,8 +261,8 @@ theorem classify_gen {n r : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgr
       refine eq_layer_of_normal_quasisimple (H := S ⊓ Subgroup.centralizer (D' : Set Ω)) ?_ ?_ ?_
         hKeq hKc
       · rw [hcent]; exact Subgroup.map_mono hNle
-      · rw [hcent]; exact normal_map_subgroupOf L.Θ hNle hNnorm
-      · exact isQuasisimple_map_inj L.Θ L.hΘ hNq
+      · rw [hcent]; exact k1566l2b_normal_subgroupOf_map L.Θ hNle hNnorm
+      · exact HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map L.Θ L.hΘ hNq
     have hsmall : ∀ K0 : Subgroup (VecAut n), K0 ≤ L.φ.range →
         (∀ g ∈ K0, ∀ h ∈ GL.Nsub hd3, g * h = h * g) → Nat.card K0 ≤ 3 := by
       intro K0 hK0 hcomm
@@ -317,11 +298,11 @@ theorem classify_gen {n r : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgr
     have hKsn := GL.simple_nonab_of_equiv eK ⟨hs, hnab⟩
     have := hKsn.1
     have hKZ : Subgroup.center ↥((GL.Nsub hd3).map L.Θ) = ⊥ :=
-      GL.center_eq_bot_of_simple_nonab hKsn.2
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKsn.2
     have hK3 : 3 ∣ Nat.card ↥((GL.Nsub hd3).map L.Θ) := by
       rw [Nat.card_congr eK.toEquiv]
       exact GL.three_dvd_card_Nsub_c (k := r - 1) (by omega) hd3 (by omega)
-    have hKq := isQuasisimple_map_inj L.Θ L.hΘ hNq
+    have hKq := HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map L.Θ L.hΘ hNq
     obtain ⟨eP⟩ := pSimple_equiv hKq hKZ hK3
     have hn2 : n - 2 = 2 * r - 1 := by have := L.hn; omega
     rw [hn2]
@@ -356,7 +337,7 @@ theorem catalogIs_pSimple_map {Ω Γ : Type} [Group Ω] [Finite Ω]
     (hFq : CFSG.Open.IsQuasisimple ↥F) (hF3 : 3 ∣ Nat.card ↥F) {m : ℕ} (hm : 2 ≤ m)
     (eQ : ↥F ⧸ Subgroup.center ↥F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin m) (GaloisField 2 2)) :
     catalogIs (PSimple 3 (F.map Ξ)) (isLnA m 4) := by
-  have hq' := isQuasisimple_map_inj Ξ hΞ hFq
+  have hq' := HardMathSupport.Solomon.Coordinator.i227rk_isQuasisimple_map Ξ hΞ hFq
   have h3' : 3 ∣ Nat.card ↥(F.map Ξ) := by
     rw [← Nat.card_congr (Subgroup.equivMapOfInjective F Ξ hΞ).toEquiv]
     exact hF3

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Census.Carrier.G2EvenRank
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -283,9 +286,9 @@ theorem card_pk : Nat.card (Multiplicative (Pk k r)) = 2 ^ (2 * k + r) := by
 theorem nonempty_equiv (hW : ∀ w : W, w ^ 2 = 1) (hd : Nat.card W = 2 ^ (2 * k + r)) :
     Nonempty (W ≃* Multiplicative (Pk k r)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₁⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e₁⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : W => mul_comm a b) hW hd
-  obtain ⟨e₂⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e₂⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b : Multiplicative (Pk k r) => mul_comm a b) pk_sq card_pk
   exact ⟨e₁.trans e₂.symm⟩
 
@@ -603,69 +606,6 @@ section SL2'
 
 variable {K : Type*} [Field K]
 
-theorem sq_add_one_of_pow_three' {g : Matrix.SpecialLinearGroup (Fin 2) K}
-    (hg : g ^ 3 = 1) (hg1 : g ≠ 1) :
-    (g : Matrix (Fin 2) (Fin 2) K) ^ 2 + (g : Matrix (Fin 2) (Fin 2) K) + 1 = 0 := by
-  obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin 2) (Fin 2) K, M = g := ⟨_, rfl⟩
-  rw [← hM]
-  obtain ⟨t, ht⟩ : ∃ t : K, t = M 0 0 + M 1 1 := ⟨_, rfl⟩
-  have hdet : M 0 0 * M 1 1 - M 0 1 * M 1 0 = 1 := by
-    rw [← Matrix.det_fin_two, hM]
-    exact g.2
-  have hCH : M * M = t • M - 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, ht] <;>
-      first | linear_combination (-1 : K) * hdet | ring
-  have hM3 : M ^ 3 = 1 := by
-    rw [hM, ← Matrix.SpecialLinearGroup.coe_pow, hg, Matrix.SpecialLinearGroup.coe_one]
-  have h3 : M ^ 3 = (t * t - 1) • M - t • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    rw [pow_succ', pow_two, hCH, mul_sub, mul_one, Matrix.mul_smul, hCH, smul_sub, smul_smul,
-      sub_smul, one_smul]
-    abel
-  have hlin : (t * t - 1) • M - t • (1 : Matrix (Fin 2) (Fin 2) K) = 1 := h3.symm.trans hM3
-  by_cases ht1 : t = -1
-  · rw [pow_two, hCH, ht1, neg_one_smul]
-    abel
-  exfalso
-  have ht1' : t + 1 ≠ 0 := fun h => ht1 (eq_neg_of_add_eq_zero_left h)
-  have htt : t * t - 1 ≠ 0 := by
-    intro h
-    rw [h, zero_smul, zero_sub] at hlin
-    have h00 := congrFun (congrFun hlin 0) 0
-    simp at h00
-    exact ht1 (by linear_combination -h00)
-  have hfac : t * t - 1 = (t - 1) * (t + 1) := by ring
-  have htm : t - 1 ≠ 0 := fun h => htt (by rw [hfac, h, zero_mul])
-  have hscal : M = (t - 1)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-    have h1 : (t * t - 1) • M = (t + 1) • (1 : Matrix (Fin 2) (Fin 2) K) := by
-      rw [add_smul, one_smul, add_comm]
-      exact eq_add_of_sub_eq hlin
-    calc M = ((t * t - 1)⁻¹ * (t * t - 1)) • M := by rw [inv_mul_cancel₀ htt, one_smul]
-      _ = (t * t - 1)⁻¹ • ((t + 1) • (1 : Matrix (Fin 2) (Fin 2) K)) := by rw [← smul_smul, h1]
-      _ = (t - 1)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) K) := by
-        rw [smul_smul, hfac, mul_inv, mul_assoc, inv_mul_cancel₀ ht1', mul_one]
-  obtain ⟨c, hc⟩ : ∃ c : K, c = (t - 1)⁻¹ := ⟨_, rfl⟩
-  rw [← hc] at hscal
-  have hc2 : c * c = 1 := by
-    have h := hdet
-    rw [hscal] at h
-    simpa using h
-  have hc3 : c ^ 3 = 1 := by
-    have h := hM3
-    rw [hscal, smul_pow, one_pow] at h
-    have h00 := congrFun (congrFun h 0) 0
-    simpa using h00
-  have hc1 : c = 1 := by
-    have e : c ^ 3 = c * (c * c) := by ring
-    rw [hc2, mul_one] at e
-    rw [← e, hc3]
-  apply hg1
-  ext i j
-  have h := congrFun (congrFun hscal i) j
-  rw [hc1, one_smul, hM] at h
-  simpa using h
-
 theorem threeRankLeOne_SL2' (h3 : (3 : K) ≠ 0) :
     ThreeRankLeOne (Matrix.SpecialLinearGroup (Fin 2) K) := by
   intro a b ha hb hab ha1
@@ -677,9 +617,9 @@ theorem threeRankLeOne_SL2' (h3 : (3 : K) ≠ 0) :
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers a)
   have hc : Commute a b := hab
   have hab3 : (a * b) ^ 3 = 1 := by rw [hc.mul_pow, ha, hb, one_mul]
-  have hA := sq_add_one_of_pow_three' ha ha1
-  have hB := sq_add_one_of_pow_three' hb hb1
-  have hAB := sq_add_one_of_pow_three' hab3 hab1
+  have hA := sq_add_self_add_one_eq_zero_of_pow_three ha ha1
+  have hB := sq_add_self_add_one_eq_zero_of_pow_three hb hb1
+  have hAB := sq_add_self_add_one_eq_zero_of_pow_three hab3 hab1
   set A : Matrix (Fin 2) (Fin 2) K := (a : Matrix (Fin 2) (Fin 2) K)
   set B : Matrix (Fin 2) (Fin 2) K := (b : Matrix (Fin 2) (Fin 2) K)
   have hcAB : Commute A B := by
@@ -723,14 +663,6 @@ section Hom
 
 variable {X : Type} [Group X]
 
-theorem eq_one_of_pow_three_of_coprime' {N : Subgroup X} [Finite N]
-    (hN : Nat.Coprime 3 (Nat.card N)) {x : X} (hx : x ∈ N) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : N) ∣ 3 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h3))
-  have h2 : orderOf (⟨x, hx⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
-  have h := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hN) h2
-  exact congrArg Subtype.val (orderOf_eq_one_iff.mp h)
-
 theorem threeRankLeOne_of_hom' {K : Type*} [Field K] (h3 : (3 : K) ≠ 0)
     (ψ : X →* Matrix.SpecialLinearGroup (Fin 2) K)
     (hker : ∀ x ∈ ψ.ker, x ^ 3 = 1 → x = 1) : ThreeRankLeOne X := by
@@ -767,7 +699,7 @@ theorem threeRankLeOne_of_case3' (h : A36Case3 X) : ThreeRankLeOne X := by
     rw [Nat.card_congr eF.toEquiv, Nat.card_eq_fintype_card]
     simp
   have : Finite ↥(CFSG.fittingSubgroup X) := inferInstance
-  refine eq_one_of_pow_three_of_coprime' ?_ hx hx3
+  refine eq_one_of_pow_three_of_coprime ?_ hx hx3
   rw [hcard]
   exact Nat.Coprime.pow_right 2 ((Nat.coprime_primes Nat.prime_three hp).mpr (by omega))
 
@@ -782,7 +714,7 @@ theorem threeRankLeOne_of_case4' (h : A36Case4 X) : ThreeRankLeOne X := by
     rw [hψ, MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
     exact hx
-  refine eq_one_of_pow_three_of_coprime' ?_ hxF hx3
+  refine eq_one_of_pow_three_of_coprime ?_ hxF hx3
   rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_three]
   intro h3F
   have := (hprimes 3 Nat.prime_three h3F).1

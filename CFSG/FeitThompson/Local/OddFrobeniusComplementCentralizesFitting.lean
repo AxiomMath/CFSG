@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Local.OddFrobeniusComplementCyclicSylows
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Local.CoprimeActionDetectedOnPrimeTorsion
 import CFSG.FeitThompson.Local.PrimeOrderFixedFreeKernelCoprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 open Pointwise
 
@@ -20,12 +21,6 @@ namespace CFSG.FeitThompson
 open Subgroup
 
 variable {L : Type*} [Group L]
-
-private theorem ne_bot_of_natCard_eq_prime {G : Type*} [Group G] {r : ℕ} (hr : r.Prime)
-    {T : Subgroup G} (h : Nat.card T = r) : T ≠ ⊥ := by
-  intro hb
-  rw [hb, Subgroup.card_bot] at h
-  exact hr.one_lt.ne h
 
 theorem exists_orderOf_eq_prime_of_isCyclic_of_isPGroup {G : Type*} [Group G] [Finite G]
     {r : ℕ} (hr : r.Prime) {Q : Subgroup G} (hQcyc : IsCyclic Q) (hQp : IsPGroup r Q)
@@ -155,14 +150,14 @@ theorem commutator_pCore_eq_bot_of_natCard_eq_prime [Finite L] [Group.IsSolvable
         rw [Subgroup.eq_bot_iff_forall]
         intro z hz
         by_contra hz1
-        have hTz : Subgroup.zpowers z = T := zpowers_eq_of_natCard_eq_prime hr hTcard hz.1 hz1
+        have hTz : Subgroup.zpowers z = T := CFSG.eq_zpowers_of_card_eq_prime hr hTcard hz.1 hz1
         have hzv : Commute z v := Subgroup.mem_centralizer_singleton_iff.1 hz.2
         have htz : t ∈ Subgroup.zpowers z := by rw [hTz]; exact mem_zpowers t
         have hvt : Commute v t := by
           obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 htz
           have h := (hzv.symm).zpow_right k
           rwa [hk] at h
-        have hPv : Subgroup.zpowers v = P := zpowers_eq_of_natCard_eq_prime hp hP hvP hv1
+        have hPv : Subgroup.zpowers v = P := CFSG.eq_zpowers_of_card_eq_prime hp hP hvP hv1
         rw [← hPv] at hx₀P
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx₀P
         exact hx₀ (by rw [(hvt.zpow_left m).eq]; group)

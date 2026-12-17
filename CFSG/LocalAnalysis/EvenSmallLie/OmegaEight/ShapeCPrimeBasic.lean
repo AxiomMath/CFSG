@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ShapeCPrimeDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,19 +13,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.CPrime
 open Subgroup Matrix CFSG.EvenSmallLie.UnitarySix.YamadaPar CFSG.EvenSmallLie.OmegaEight.Stage1
 
 variable {G : Type*} [Group G]
-
-theorem commutator_le_of_relIndex_eq_two {K T : Subgroup G} (h : K.relIndex T = 2) :
-    ⁅T, T⁆ ≤ K := by
-  have h' : (K.subgroupOf T).index = 2 := h
-  rw [commutator_le]
-  intro x hx y hy
-  set x' : T := ⟨x, hx⟩
-  set y' : T := ⟨y, hy⟩
-  have key : x' * y' * x'⁻¹ * y'⁻¹ ∈ K.subgroupOf T := by
-    rw [mul_assoc (x' * y'), mul_mem_iff_of_index_two h', mul_mem_iff_of_index_two h',
-      mul_mem_iff_of_index_two h', inv_mem_iff, inv_mem_iff]
-  rw [mem_subgroupOf] at key
-  simpa [commutatorElement_def] using key
 
 theorem normal_subgroupOf_of_relIndex_eq_two {K T : Subgroup G} (h : K.relIndex T = 2) :
     (K.subgroupOf T).Normal :=
@@ -93,10 +83,7 @@ theorem mem_TH_iff {x : G} : x ∈ U ⊔ zpowers c ↔
     · exact ⟨u, hu, t, hS.mem_zpowers_c.2 (Or.inr (Or.inr (Or.inl rfl))), rfl⟩
     · exact ⟨u, hu, c * t, hS.mem_zpowers_c.2 (Or.inr (Or.inr (Or.inr rfl))), rfl⟩
 
-omit hS in
-theorem c_mem_TH : c ∈ U ⊔ zpowers c := mem_sup_right (mem_zpowers c)
-
-theorem t_mem_TH : t ∈ U ⊔ zpowers c := hS.shape.sq ▸ mul_mem c_mem_TH c_mem_TH
+theorem t_mem_TH : t ∈ U ⊔ zpowers c := hS.shape.sq ▸ mul_mem x_mem_E x_mem_E
 
 theorem K_le_TH : U ⊔ zpowers t ≤ U ⊔ zpowers c := sup_le le_sup_left (zpowers_le.2 hS.t_mem_TH)
 
@@ -122,17 +109,17 @@ theorem mul_c_not_mem {x : G} (hx : x ∈ L ⊔ zpowers t) : x * c ∉ L ⊔ zpo
 theorem mul_c_t_not_mem {x : G} (hx : x ∈ L ⊔ zpowers t) : x * (c * t) ∉ L ⊔ zpowers t := by
   intro h
   apply hS.shape.c_not_mem
-  have ht : t ∈ L ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have ht : t ∈ L ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   have := mul_mem (mul_mem (inv_mem hx) h) (inv_mem ht)
   simpa [mul_assoc] using this
 
 theorem mem_K_of_mem_TH {x : G} (hx : x ∈ U ⊔ zpowers c) (hxL : x ∈ L ⊔ zpowers t) :
     x ∈ U ⊔ zpowers t := by
   obtain ⟨u, hu, rfl | rfl | rfl | rfl⟩ := hS.mem_TH_iff.1 hx
-  · exact mem_sup_left hu
-  · exact absurd hxL (hS.mul_c_not_mem (hS.K_le_sup (mem_sup_left hu)))
-  · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
-  · exact absurd hxL (hS.mul_c_t_not_mem (hS.K_le_sup (mem_sup_left hu)))
+  · exact Subgroup.mem_sup_left hu
+  · exact absurd hxL (hS.mul_c_not_mem (hS.K_le_sup (Subgroup.mem_sup_left hu)))
+  · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
+  · exact absurd hxL (hS.mul_c_t_not_mem (hS.K_le_sup (Subgroup.mem_sup_left hu)))
 
 theorem mem_K_of_mul_self {x : G} (hx : x ∈ U ⊔ zpowers c) (hx2 : x * x = 1) :
     x ∈ U ⊔ zpowers t :=
@@ -145,25 +132,25 @@ theorem c_not_mem_K : c ∉ U ⊔ zpowers t := fun h => hS.shape.c_not_mem (hS.K
 
 theorem relIndex_K_TH : (U ⊔ zpowers t).relIndex (U ⊔ zpowers c) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨c, c_mem_TH, fun b hb => ?_⟩
-  have hU : ∀ u ∈ U, u ∈ L ⊔ zpowers t := fun u hu => hS.K_le_sup (mem_sup_left hu)
+  refine ⟨c, x_mem_E, fun b hb => ?_⟩
+  have hU : ∀ u ∈ U, u ∈ L ⊔ zpowers t := fun u hu => hS.K_le_sup (Subgroup.mem_sup_left hu)
   have hUt : ∀ u ∈ U, u * t ∈ L ⊔ zpowers t := fun u hu =>
-    mul_mem (hU u hu) (mem_sup_right (mem_zpowers t))
+    mul_mem (hU u hu) (Subgroup.mem_sup_right (mem_zpowers t))
   have hnK : ∀ y, y ∉ L ⊔ zpowers t → y ∉ U ⊔ zpowers t := fun y hy h => hy (hS.K_le_sup h)
   obtain ⟨u, hu, h | rfl | rfl | rfl⟩ := hS.mem_TH_iff.1 hb
   · rw [h]
-    exact Or.inr ⟨mem_sup_left hu, hnK _ (hS.mul_c_not_mem (hU u hu))⟩
+    exact Or.inr ⟨Subgroup.mem_sup_left hu, hnK _ (hS.mul_c_not_mem (hU u hu))⟩
   · refine Or.inl ⟨?_, hnK _ (hS.mul_c_not_mem (hU u hu))⟩
     rw [mul_assoc, hS.shape.sq]
-    exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
-  · exact Or.inr ⟨mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t)),
+    exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
+  · exact Or.inr ⟨mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t)),
       hnK _ (hS.mul_c_not_mem (hUt u hu))⟩
   · refine Or.inl ⟨?_, hnK _ (hS.mul_c_t_not_mem (hU u hu))⟩
     have : u * (c * t) * c = u := by
       rw [mul_assoc, mul_assoc, ← hS.shape.c_comm, ← mul_assoc c c, hS.shape.sq, hS.shape.mul_self,
         mul_one]
     rw [this]
-    exact mem_sup_left hu
+    exact Subgroup.mem_sup_left hu
 
 theorem Q_le_L : Q ≤ L := hS.rad.Q_le_L
 
@@ -182,10 +169,7 @@ theorem mem_E_iff {x : G} : x ∈ Q ⊔ zpowers t ↔ ∃ v, x = ψ v ∨ x = t 
     · exact ⟨ψ v, hS.rad.ψ_mem v, Or.inl h⟩
     · exact ⟨ψ v, hS.rad.ψ_mem v, Or.inr (h.trans (hS.commute_ψ v).symm)⟩
 
-omit hS in
-theorem t_mem_E : t ∈ Q ⊔ zpowers t := mem_sup_right (mem_zpowers t)
-
-theorem ψ_mem_E (v : V6) : ψ v ∈ Q ⊔ zpowers t := mem_sup_left (hS.rad.ψ_mem v)
+theorem ψ_mem_E (v : V6) : ψ v ∈ Q ⊔ zpowers t := Subgroup.mem_sup_left (hS.rad.ψ_mem v)
 
 theorem E_comm {x y : G} (hx : x ∈ Q ⊔ zpowers t) (hy : y ∈ Q ⊔ zpowers t) : x * y = y * x := by
   have hψψ : ∀ v w, Commute (ψ v) (ψ w) := fun v w =>
@@ -209,7 +193,7 @@ theorem E_mul_self {x : G} (hx : x ∈ Q ⊔ zpowers t) : x * x = 1 := by
 theorem card_E [Finite G] : Nat.card (Q ⊔ zpowers t : Subgroup G) = 128 := by
   have h2 : Q.relIndex (Q ⊔ zpowers t) = 2 := by
     rw [relIndex_eq_two_iff]
-    refine ⟨t, t_mem_E, fun b hb => ?_⟩
+    refine ⟨t, t_mem_sup, fun b hb => ?_⟩
     have htQ : ∀ x ∈ Q, x * t ∉ Q := fun x hx h =>
       hS.shape.not_mem (hS.Q_le_L (by simpa using Q.mul_mem (Q.inv_mem hx) h))
     obtain ⟨u, hu, h | rfl⟩ := (hS.shape.mem_sup_iff hS.Q_le_L).1 hb
@@ -221,7 +205,7 @@ theorem card_E [Finite G] : Nat.card (Q ⊔ zpowers t : Subgroup G) = 128 := by
     inf_of_le_left le_sup_left, hS.rad.card_Q]
 
 theorem centralizer_E_le : centralizer ((Q ⊔ zpowers t : Subgroup G) : Set G) ≤ Q ⊔ zpowers t :=
-  fun _ hx => hS.data.centralizer_Q ⟨centralizer_le (Set.singleton_subset_iff.2 t_mem_E) hx,
+  fun _ hx => hS.data.centralizer_Q ⟨centralizer_le (Set.singleton_subset_iff.2 t_mem_sup) hx,
     centralizer_le (SetLike.coe_subset_coe.2 le_sup_left) hx⟩
 
 theorem E_le_TH : Q ⊔ zpowers t ≤ U ⊔ zpowers c := sup_le hS.Q_le_TH (zpowers_le.2 hS.t_mem_TH)
@@ -245,7 +229,7 @@ theorem lin_c (v : V6) : lin ψ c v = toMat 6 6 (reflRows ε v₀) *ᵥ v := by
 omit hS in
 theorem mem_normalizer_E_of {g : G} (hgQ : g ∈ normalizer (Q : Set G)) (hgt : g * t = t * g) :
     g ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-  mem_normalizer_sup hgQ (mem_normalizer_zpowers hgt)
+  mem_normalizer_sup' hgQ (normalizer_zpowers_of_commute hgt)
 
 theorem c_mem_normalizer_E : c ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
   mem_normalizer_E_of hS.c_mem_normalizer_Q hS.shape.c_comm

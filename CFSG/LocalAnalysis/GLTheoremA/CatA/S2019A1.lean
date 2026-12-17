@@ -60,7 +60,7 @@ theorem card_le_sq_aut_L2 {F : Type} [Field F] [Finite F]
   have hsplit : Nat.card A = Nat.card ρ.range * Nat.card ρ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker]
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv]
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   have hker : Nat.card ρ.ker ≤ p := by
     have hYp : IsPGroup p ↥(A ⊓ Δ) := hAp.to_le inf_le_left
     have hrelY : I.relIndex (A ⊓ Δ) ≤ 2 := by

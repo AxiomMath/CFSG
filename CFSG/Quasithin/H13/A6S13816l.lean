@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc6Sl2
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.EmptyFaithful.SBd3Transport
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,37 +19,27 @@ open CFSG.Quasithin.SBc5SL2 Matrix
 
 variable {F : Type} [Field F]
 
-theorem coe_xm' (t : F) : ((xm t : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![1, t; 0, 1] := rfl
-
-theorem coe_dm' (c : Fˣ) :
-    ((dm c : SL2 F) : Matrix (Fin 2) (Fin 2) F) = !![(c : F), 0; 0, ((c⁻¹ : Fˣ) : F)] := rfl
-
 theorem entry00_mul {g h : SL2 F} (hh : h ∈ Tplus F) :
     ((g * h : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 =
       (g : Matrix (Fin 2) (Fin 2) F) 0 0 * (h : Matrix (Fin 2) (Fin 2) F) 0 0 := by
   have hh' : (h : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := hh
   simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hh']
 
-theorem entry00_xm_dm (t : F) (c : Fˣ) :
-    ((xm t * dm c : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 = c := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_xm', coe_dm']
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem mem_Uplus_of_entry00 {g : SL2 F} (hg : g ∈ Tplus F)
     (h1 : (g : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) : g ∈ Uplus F := by
   obtain ⟨t, c, rfl⟩ := (mem_Tplus_iff).mp hg
-  rw [entry00_xm_dm] at h1
+  rw [SBc5SL2.xm_mul_dm_apply00] at h1
   have hc : c = 1 := Units.ext h1
   subst hc
   refine ⟨t, ?_⟩
   ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_xm', coe_dm']
+  rw [Matrix.SpecialLinearGroup.coe_mul, SBc5SL2.coe_xm, SBc5SL2.coe_dm]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem dm_conj_xm (c : Fˣ) (s : F) : dm c * xm s * (dm c)⁻¹ = xm ((c : F) ^ 2 * s) := by
   ext i j
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv, coe_xm', coe_dm', coe_xm']
+    Matrix.SpecialLinearGroup.coe_inv, SBc5SL2.coe_xm, SBc5SL2.coe_dm, SBc5SL2.coe_xm]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
   ring
@@ -54,16 +47,11 @@ theorem dm_conj_xm (c : Fˣ) (s : F) : dm c * xm s * (dm c)⁻¹ = xm ((c : F) ^
 theorem xm_comm (s t : F) : xm t * xm s = xm s * xm t := by
   rw [xm_mul, xm_mul, add_comm]
 
-theorem eq_one_of_sq [CharP F 2] {c : F} (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (c - 1) ^ 2 = 0 := by linear_combination h - (c - 1) * h2
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h0)
-
 theorem entry_of_order_three [CharP F 2] {t : F} {c : Fˣ} (h3 : (xm t * dm c) ^ 3 = 1)
     (h1 : xm t * dm c ≠ 1) : (c : F) ^ 3 = 1 ∧ (c : F) ≠ 1 := by
   have hT : xm t * dm c ∈ Tplus F := (mem_Tplus_iff).mpr ⟨t, c, rfl⟩
   have h00 : ((xm t * dm c : SL2 F) ^ 3 : SL2 F) 0 0 = (c : F) ^ 3 := by
-    rw [pow_three, entry00_mul (Subgroup.mul_mem _ hT hT), entry00_mul hT, entry00_xm_dm]
+    rw [pow_three, entry00_mul (Subgroup.mul_mem _ hT hT), entry00_mul hT, SBc5SL2.xm_mul_dm_apply00]
     ring
   refine ⟨?_, fun hc => h1 ?_⟩
   · rw [← h00, h3]
@@ -72,7 +60,7 @@ theorem entry_of_order_three [CharP F 2] {t : F} {c : Fˣ} (h3 : (xm t * dm c) ^
     subst hc1
     have hd : dm (1 : Fˣ) = (1 : SL2 F) := by
       ext i j
-      rw [coe_dm']
+      rw [SBc5SL2.coe_dm]
       fin_cases i <;> fin_cases j <;> simp
     rw [hd, mul_one] at h3 ⊢
     have h2 : xm t * xm t = (1 : SL2 F) := by
@@ -81,7 +69,7 @@ theorem entry_of_order_three [CharP F 2] {t : F} {c : Fˣ} (h3 : (xm t * dm c) ^
       have : t + t = 0 := by rw [← two_mul, h2, zero_mul]
       rw [this]
       ext i j
-      rw [coe_xm']
+      rw [SBc5SL2.coe_xm]
       fin_cases i <;> fin_cases j <;> simp
     rw [pow_three, ← mul_assoc, h2, one_mul] at h3
     exact h3
@@ -98,8 +86,8 @@ theorem eq_one_of_conj_eq_model [CharP F 2] {x : SL2 F} (hx : x ∈ Tplus F) (hx
   rw [e] at hxu
   have hs : (c : F) ^ 2 * s = s := by
     have := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 1) hxu
-    simpa [coe_xm'] using this
-  have hc2 : (c : F) ^ 2 ≠ 1 := fun h => hc1 (eq_one_of_sq h)
+    simpa [SBc5SL2.coe_xm] using this
+  have hc2 : (c : F) ^ 2 ≠ 1 := fun h => hc1 (eq_one_of_sq_eq_one h)
   have hs0 : s = 0 := by
     have : ((c : F) ^ 2 - 1) * s = 0 := by rw [sub_mul, hs, one_mul, sub_self]
     rcases mul_eq_zero.mp this with h | h
@@ -107,7 +95,7 @@ theorem eq_one_of_conj_eq_model [CharP F 2] {x : SL2 F} (hx : x ∈ Tplus F) (hx
     · exact h
   subst hs0
   ext i j
-  rw [coe_xm']
+  rw [SBc5SL2.coe_xm]
   fin_cases i <;> fin_cases j <;> simp
 
 theorem mul_mem_or_model [CharP F 2] {x x' : SL2 F} (hx : x ∈ Tplus F) (hx' : x' ∈ Tplus F)
@@ -133,7 +121,7 @@ theorem mul_mem_or_model [CharP F 2] {x x' : SL2 F} (hx : x ∈ Tplus F) (hx' : 
   have hT' : xm t' * dm c' ∈ Tplus F := (mem_Tplus_iff).mpr ⟨t', c', rfl⟩
   have hinv00 : (((xm t * dm c)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 = (c : F) ^ 2 := by
     have h := entry00_mul (g := xm t * dm c) (Subgroup.inv_mem _ hT)
-    rw [mul_inv_cancel, entry00_xm_dm] at h
+    rw [mul_inv_cancel, SBc5SL2.xm_mul_dm_apply00] at h
     have h' : (1 : F) = c * (((xm t * dm c)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 := by
       simpa using h
     calc (((xm t * dm c)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0
@@ -145,45 +133,14 @@ theorem mul_mem_or_model [CharP F 2] {x x' : SL2 F} (hx : x ∈ Tplus F) (hx' : 
   rcases mul_eq_zero.mp hroot with h | h
   · left
     refine mem_Uplus_of_entry00 (Subgroup.mul_mem _ hT' (Subgroup.inv_mem _ hT)) ?_
-    rw [entry00_mul (Subgroup.inv_mem _ hT), entry00_xm_dm, hinv00, sub_eq_zero.mp h]
+    rw [entry00_mul (Subgroup.inv_mem _ hT), SBc5SL2.xm_mul_dm_apply00, hinv00, sub_eq_zero.mp h]
     have : (c : F) ^ 3 = 1 := h3
     linear_combination this
   · right
     refine mem_Uplus_of_entry00 (Subgroup.mul_mem _ hT' hT) ?_
-    rw [entry00_mul hT, entry00_xm_dm, entry00_xm_dm, sub_eq_zero.mp h]
+    rw [entry00_mul hT, SBc5SL2.xm_mul_dm_apply00, SBc5SL2.xm_mul_dm_apply00, sub_eq_zero.mp h]
     have : (c : F) ^ 3 = 1 := h3
     linear_combination this
-
-theorem isSylowTwoOf_top_comap {A B : Type} [Group A] [Group B] (φ : A ≃* B)
-    {Q : Subgroup B} (hQ : IsSylowTwoOf Q ⊤) : IsSylowTwoOf (Q.comap (φ : A →* B)) ⊤ := by
-  have h := (SBd3T.isSylowTwoOf_map_iff (φ : A →* B) φ.injective (Q.comap (φ : A →* B)) ⊤).1
-  rw [Subgroup.map_comap_eq_self_of_surjective φ.surjective,
-    Subgroup.map_top_of_surjective _ φ.surjective] at h
-  exact h hQ
-
-theorem mem_normalizer_iff_of_conj {G : Type} [Group G] {Q U : Subgroup G} {g : G}
-    (hg : ∀ x : G, x ∈ Q ↔ g⁻¹ * x * g ∈ U) (d : G) :
-    d ∈ Subgroup.normalizer (Q : Set G) ↔ g⁻¹ * d * g ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := h (g * y * g⁻¹)
-    simp only [hg] at h1
-    have e1 : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    have e2 : g⁻¹ * (d * (g * y * g⁻¹) * d⁻¹) * g = (g⁻¹ * d * g) * y * (g⁻¹ * d * g)⁻¹ := by
-      group
-    rwa [e1, e2] at h1
-  · intro h x
-    simp only [hg]
-    have h1 := h (g⁻¹ * x * g)
-    have e2 : g⁻¹ * (d * x * d⁻¹) * g =
-        (g⁻¹ * d * g) * (g⁻¹ * x * g) * (g⁻¹ * d * g)⁻¹ := by group
-    rwa [e2]
-
-theorem conj_pow' {G : Type} [Group G] (g x : G) (n : ℕ) :
-    (g⁻¹ * x * g) ^ n = g⁻¹ * x ^ n * g := by
-  have h := conj_pow (a := g⁻¹) (b := x) (i := n)
-  rwa [inv_inv] at h
 
 theorem exists_model {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Subgroup X}
     (hQ : IsSylowTwoOf Q ⊤) :
@@ -193,7 +150,7 @@ theorem exists_model {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Su
   obtain ⟨F, hFf, hFfin, hFchar, hFcard, hn, ⟨φ⟩⟩ := SBc6.exists_sl2_equiv_of_psl hX
   classical
   have := Fintype.ofFinite F
-  have hQ' := isSylowTwoOf_top_comap φ hQ
+  have hQ' := SBc6.isSylowTwoOf_top_comap φ hQ
   obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj (isSylowTwoOf_Uplus hn hFcard) hQ'
   have hQg : ∀ y : SL2 F, y ∈ Q.comap (φ : SL2 F →* X) ↔ g⁻¹ * y * g ∈ Uplus F := fun y => by
     rw [hg, B6.mem_conjSub]
@@ -210,7 +167,7 @@ theorem eq_one_of_conj_eq {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q
   obtain ⟨F, _, _, φ, g, hQg, hNg⟩ := exists_model hX hQ
   have hy := (hNg x).mp hx
   have hy3 : (g⁻¹ * φ.symm x * g) ^ 3 = 1 := by
-    rw [conj_pow', ← map_pow, hx3, map_one, mul_one, inv_mul_cancel]
+    rw [conj_pow_inv, ← map_pow, hx3, map_one, mul_one, inv_mul_cancel]
   have hy1 : g⁻¹ * φ.symm x * g ≠ 1 := by
     intro h
     apply hx1
@@ -243,7 +200,7 @@ theorem mul_mem_or {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) {Q : Subg
       rw [this, h, mul_one, mul_inv_cancel]
     simpa using congrArg φ h2)
   have h3 : ∀ z : X, z ^ 3 = 1 → (g⁻¹ * φ.symm z * g) ^ 3 = 1 := fun z hz => by
-    rw [conj_pow', ← map_pow, hz, map_one, mul_one, inv_mul_cancel]
+    rw [conj_pow_inv, ← map_pow, hz, map_one, mul_one, inv_mul_cancel]
   rcases mul_mem_or_model ((hNg x).mp hx) ((hNg x').mp hx') (h3 x hx3) (hne x hx1)
       (h3 x' hx'3) (hne x' hx'1) with h | h
   · left

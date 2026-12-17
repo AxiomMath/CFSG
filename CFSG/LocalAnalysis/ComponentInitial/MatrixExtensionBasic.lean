@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.GroupBinaryPolar
 public import CFSG.LinearAlgebra.LinearGroups.Generation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +75,7 @@ theorem binaryOff_comm (i j : Fin n) : binaryOff i j = binaryOff j i :=
   add_comm _ _
 
 theorem binaryOff_self (i : Fin n) : binaryOff i i = 0 :=
-  binary_add_self _
+  mat_add_self _
 
 theorem binaryOff_eq_vecMulVec (i j : Fin n) :
     binaryOff i j = vecMulVec (Pi.single i 1) (Pi.single j 1) +
@@ -189,22 +194,9 @@ section Actions
 
 variable {G M : Type*} [Group G] [AddCommGroup M]
 
-theorem act_mul_apply (act : G →* AddMonoid.End M) (g h : G) (x : M) :
-    act (g * h) x = act g (act h x) := by
-  rw [map_mul]
-  rfl
-
-theorem act_one_apply (act : G →* AddMonoid.End M) (x : M) : act 1 x = x := by
-  rw [map_one]
-  rfl
-
-theorem act_inv_apply_act (act : G →* AddMonoid.End M) (g : G) (x : M) :
-    act g⁻¹ (act g x) = x := by
-  rw [← act_mul_apply, inv_mul_cancel, act_one_apply]
-
 theorem act_apply_act_inv (act : G →* AddMonoid.End M) (g : G) (x : M) :
     act g (act g⁻¹ x) = x := by
-  rw [← act_mul_apply, mul_inv_cancel, act_one_apply]
+  rw [← rep_mul_apply, mul_inv_cancel, rep_one_apply]
 
 theorem act_commutatorElement_apply_eq (act : G →* AddMonoid.End M) {C : AddSubgroup M}
     (hC : ∀ g, ∀ c ∈ C, act g c = c) {g₁ g₂ : G} {x : M} (h₁ : act g₁ x - x ∈ C)
@@ -213,12 +205,12 @@ theorem act_commutatorElement_apply_eq (act : G →* AddMonoid.End M) {C : AddSu
   obtain ⟨c₂, hc₂, e₂⟩ : ∃ c ∈ C, act g₂ x = x + c := ⟨_, h₂, by abel⟩
   have hinv : ∀ {g : G} {c : M}, c ∈ C → act g x = x + c → act g⁻¹ x = x - c := by
     intro g c hc e
-    rw [← act_inv_apply_act act g (x - c), map_sub, e, hC g c hc, add_sub_cancel_right]
+    rw [← Quasithin.Om4Model.rep_inv_apply act g (x - c), map_sub, e, hC g c hc, add_sub_cancel_right]
   have f₁ := hinv hc₁ e₁
   have f₂ := hinv hc₂ e₂
   have k₁ : ∀ g, act g c₁ = c₁ := fun g => hC g _ hc₁
   have k₂ : ∀ g, act g c₂ = c₂ := fun g => hC g _ hc₂
-  simp only [commutatorElement_def, act_mul_apply, f₂, map_sub, f₁, k₁, k₂, e₂, map_add, e₁]
+  simp only [commutatorElement_def, rep_mul_apply, f₂, map_sub, f₁, k₁, k₂, e₂, map_add, e₁]
   abel
 
 theorem act_mem_of_closure_eq_top (act : G →* AddMonoid.End M) {S : AddSubgroup M} {T : Set G}
@@ -233,10 +225,10 @@ theorem act_mem_of_closure_eq_top (act : G →* AddMonoid.End M) {S : AddSubgrou
     rcases ht with ht | ht
     · exact h t ht
     · exact h _ (by simpa using hTinv _ ht)
-  | one => intro x hx; rwa [act_one_apply]
+  | one => intro x hx; rwa [rep_one_apply]
   | mul g₁ g₂ _ _ h₁ h₂ =>
     intro x hx
-    rw [act_mul_apply]
+    rw [rep_mul_apply]
     exact h₁ _ (h₂ x hx)
 
 end Actions
@@ -268,13 +260,9 @@ theorem altSection_single (o : Fin n → Fin n → M) {i j : Fin n} (hij : i < j
     exact absurd (show (i, j) ∈ binaryUpperPairs n from
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩) h
 
-theorem zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem map_zmod_two_smul (f : M →+ Matrix (Fin n) (Fin n) (ZMod 2)) (c : ZMod 2) (x : M) :
     f (c • x) = c • f x := by
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, map_zero, zero_smul]
   · rw [one_smul, one_smul]
 
@@ -327,29 +315,6 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left_eq (a a' b : G) :
-    ⁅a * a', b⁆ = a * ⁅a', b⁆ * a⁻¹ * ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_mul_right_eq (a b b' : G) :
-    ⁅a, b * b'⁆ = ⁅a, b⁆ * (b * ⁅a, b'⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_eq_one_of_mem_center_left {a : G} (ha : a ∈ Subgroup.center G)
-    (b : G) : ⁅a, b⁆ = 1 := by
-  rw [commutatorElement_def, (Subgroup.mem_center_iff.mp ha b).symm]
-  group
-
-theorem commutatorElement_eq_one_of_mem_center_right (a : G) {b : G}
-    (hb : b ∈ Subgroup.center G) : ⁅a, b⁆ = 1 := by
-  rw [← commutatorElement_inv, commutatorElement_eq_one_of_mem_center_left hb, inv_one]
-
-theorem conj_eq_self_of_mem_center (g : G) {a : G} (ha : a ∈ Subgroup.center G) :
-    g * a * g⁻¹ = a := by
-  rw [Subgroup.mem_center_iff.mp ha g, mul_inv_cancel_right]
-
 variable {H : Type*} [Group H] (π : G →* H) (hH : ∀ a b : H, a * b = b * a)
 include hH
 
@@ -364,13 +329,13 @@ theorem commutatorElement_eq_of_map_eq (hC : π.ker ≤ Subgroup.center G) {x x'
     ⟨x⁻¹ * x', by rw [MonoidHom.mem_ker, map_mul, map_inv, hx, inv_mul_cancel], by group⟩
   obtain ⟨l, hl, rfl⟩ : ∃ l ∈ π.ker, y' = y * l :=
     ⟨y⁻¹ * y', by rw [MonoidHom.mem_ker, map_mul, map_inv, hy, inv_mul_cancel], by group⟩
-  rw [commutatorElement_mul_left_eq, commutatorElement_eq_one_of_mem_center_left (hC hk),
-    mul_one, mul_inv_cancel, one_mul, commutatorElement_mul_right_eq,
-    commutatorElement_eq_one_of_mem_center_right _ (hC hl), mul_one, mul_inv_cancel, mul_one]
+  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_of_mem_center_left (hC hk),
+    mul_one, mul_inv_cancel, one_mul, commutatorElement_mul_right',
+    ecp_comm_center_right _ (hC hl), mul_one, mul_inv_cancel, mul_one]
 
 theorem commutatorElement_mul_right_of_ker (hC : π.ker ≤ Subgroup.center G) (x y y' : G) :
     ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  rw [commutatorElement_mul_right_eq,
+  rw [commutatorElement_mul_right',
     conj_eq_self_of_mem_center _ (hC (commutatorElement_mem_ker π hH x y'))]
 
 end Commutators

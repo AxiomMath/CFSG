@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3E61
 public import CFSG.Quasithin.H13.U3Transport6
 public import CFSG.Quasithin.H13.U3Lag
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -102,7 +104,7 @@ theorem pullSub_map_glLin {n : G} (hn : n ∈ normalizer (V : Set G))
     rw [← hk, linConj_apply, LinearEquiv.symm_apply_apply]
     rfl
   ext g
-  rw [mem_conjugate_iff', inv_inv, mem_pullSub, mem_pullSub]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv, mem_pullSub, mem_pullSub]
   constructor
   · rintro ⟨hg, hP⟩
     obtain ⟨y, hy, hyg⟩ := Submodule.mem_map.1 hP
@@ -114,7 +116,7 @@ theorem pullSub_map_glLin {n : G} (hn : n ∈ normalizer (V : Set G))
     have h3 : (⟨n * (n⁻¹ * g * n) * n⁻¹, (mem_normalizer_iff.1 hn _).1 hgV'⟩ : V) = ⟨g, hg⟩ :=
       Subtype.ext (by group)
     rw [h3] at h2
-    rw [LinearEquiv.coe_coe] at hyg
+    rw [LinearEquiv.coe_toLinearMap] at hyg
     have h4 : y = Φ (Additive.ofMul ⟨n⁻¹ * g * n, hgV'⟩) :=
       (glLin k).injective (by rw [hyg, h2])
     rw [← h4]
@@ -124,7 +126,7 @@ theorem pullSub_map_glLin {n : G} (hn : n ∈ normalizer (V : Set G))
       have h1 := (mem_normalizer_iff.1 hn _).1 hgV'
       rwa [show n * (n⁻¹ * g * n) * n⁻¹ = g by group] at h1
     refine ⟨hg, Submodule.mem_map.2 ⟨_, hP, ?_⟩⟩
-    rw [LinearEquiv.coe_coe, ← hact _ hgV']
+    rw [LinearEquiv.coe_toLinearMap, ← hact _ hgV']
     congr 2
     exact Subtype.ext (by group)
 
@@ -232,13 +234,6 @@ theorem u3_six_module_transport_adapted
       T ≤ normalizer (V₂ : Set G) → T ≤ normalizer (V₃ : Set G) → Nat.card V₂ = 4 →
         Nat.card V₃ = 8 → centralizer (V₃ : Set G) ≤ normalizer (V : Set G)
 
-omit [Group G] in
-theorem mem_normalizer_of_conjugate_eq {G : Type} [Group G] {X : Subgroup G} {g : G}
-    (h : CFSG.conjugate X g = X) : g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff', h]
-
 theorem s0c_fix_fifteen : ∀ e ∈ s0c, vapp e 15 = 15 := by
   decide +kernel
 
@@ -257,7 +252,7 @@ theorem u3_codim_three_of_claims
   set M := normalizer (L : Set G) with hM
   obtain ⟨-, -, hTIM, -, -⟩ := u3_selected_local_normalizer_and_TI_of_1332 h1332 hH hF
   have hFcard : 8 ≤ Nat.card F := by
-    have h1 := card_mul_relIndex hFV
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hFV
     rw [hV64] at h1
     nlinarith
   have hF1 : F ≠ ⊥ := by
@@ -269,12 +264,12 @@ theorem u3_codim_three_of_claims
     rcases hTIM c hcM with h | h
     · rw [mem_normalizer_iff]
       intro x
-      rw [← mem_conjugate_iff', h]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h]
     · exfalso
       apply hF1
       rw [eq_bot_iff, ← h]
       intro f hf
-      refine ⟨hFV hf, mem_conjugate_iff'.2 ?_⟩
+      refine ⟨hFV hf, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
       rw [← (mem_centralizer_iff.1 hc) f hf, mul_inv_cancel_right]
       exact hFV hf
   obtain ⟨Φ, -, hΦLs, hΦN, hΦT⟩ := u3_six_module_transport_adapted h1332 hH hU3 hF
@@ -302,7 +297,7 @@ theorem u3_codim_three_of_claims
         obtain ⟨s, hs, hst⟩ := hΦT t ht
         have h1 := pullSub_map_glLin (hTV ht) hst Q
         rw [hQ s hs] at h1
-        exact (inv_mem_iff).1 (mem_normalizer_of_conjugate_eq h1.symm)
+        exact (inv_mem_iff).1 (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1.symm)
       have hz15 : z ∈ pullSub Φ V2sub := by
         set x15 := Φ.symm (vecOf 15)
         set g15 : G := ((Additive.toMul x15 : V) : G)
@@ -318,7 +313,7 @@ theorem u3_codim_three_of_claims
               (mem_normalizer_iff.1 (hTV ht) g15).1 hg15V⟩) = vecOf 15 := by
             rw [phi_conj (hTV ht) hst hg15V, hg15, glLin_apply, coe_s0GL hi, colMat_mulVec_vecOf,
               s0c_fix_fifteen _ (by
-                rw [s0m, List.getD_eq_getElem _ _ (by rw [s0c_spec.1]; exact hi)]
+                rw [s0m, List.getD_eq_getElem _ _ (by rw [CertificateChecks.Batch17021.s0c_spec_0.1]; exact hi)]
                 exact List.getElem_mem _)]
           have h3 : (⟨t * g15 * t⁻¹, (mem_normalizer_iff.1 (hTV ht) g15).1 hg15V⟩ : V) =
               ⟨g15, hg15V⟩ := by
@@ -367,7 +362,7 @@ theorem u3_codim_three_of_claims
         rw [mem_centralizer_iff]
         intro x hx
         have hx' : l * x * l⁻¹ ∈ CFSG.conjugate (pullSub Φ V3sub) l⁻¹ := by
-          rw [mem_conjugate_iff', inv_inv]
+          rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
           simpa [mul_assoc] using hx
         have h2 := (mem_centralizer_iff.1 hc) _ hx'
         calc x * (l⁻¹ * c * l) = l⁻¹ * ((l * x * l⁻¹) * c) * l := by group

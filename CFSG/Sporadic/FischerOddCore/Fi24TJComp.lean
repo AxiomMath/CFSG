@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.FischerOddCore.Fi23Block
 public import CFSG.Sporadic.Fi24.EdgeSwapCert
 public import CFSG.Fischer.Polar.Facts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -12,14 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 open CFSG CFSG.LocalCores CFSG.Fischer CFSG.Blueprint.Fischer
 open CFSG.Sporadic.Fi24 (R J JR jR tR D24)
-
-theorem commutator_le_of_index_two' {G : Type*} [Group G] {D : Subgroup G} (hD : D.index = 2) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ D := by
-  rw [Subgroup.commutator_le]
-  intro x _ y _
-  have h := fun a b => Subgroup.mul_mem_iff_of_index_two (H := D) hD (a := a) (b := b)
-  rw [commutatorElement_def, h, h, inv_mem_iff (x := y), h, inv_mem_iff (x := x)]
-  tauto
 
 theorem component_le_of_index_two {G : Type*} [Group G] {D B : Subgroup G} (hD : D.index = 2)
     (hB : IsComponent B) : B ≤ D := by
@@ -35,8 +29,8 @@ theorem component_quotient_of_index_two {C H : Type*} [Group C] [Group H] {D : S
     (B : Subgroup C) (hB : IsComponent B) : p (Nat.card (B ⧸ Subgroup.center B)) := by
   have hle : B ≤ D := component_le_of_index_two hD hB
   have hB2 := component_overgroup hB hle
-  rw [card_quotient_center_mulEquiv (Subgroup.subgroupOfEquivOfLe hle).symm]
-  obtain ⟨hB3, hc3⟩ := component_quotient_mulEquiv e hB2
+  rw [card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hle).symm]
+  obtain ⟨hB3, hc3⟩ := ONOddCore.component_card_of_mulEquiv e hB2
   rw [hc3]
   exact hH _ hB3
 
@@ -58,7 +52,7 @@ theorem card_quotient_center_of_component_tJ
   have e1 : ↥(Subgroup.centralizer ({Fi24.tJ} : Set J)) ≃* ↥Fi24.CE :=
     ((Subgroup.centralizer ({Fi24.tJ} : Set J)).equivMapOfInjective jR Fi24.jR_injective).trans
       (MulEquiv.subgroupCongr Fi24.map_centralizer_tJ)
-  obtain ⟨hB1, hc1⟩ := @component_quotient_mulEquiv ↥(Subgroup.centralizer ({Fi24.tJ} : Set J))
+  obtain ⟨hB1, hc1⟩ := @ONOddCore.component_card_of_mulEquiv ↥(Subgroup.centralizer ({Fi24.tJ} : Set J))
     ↥Fi24.CE inferInstance inferInstance e1 B hB
   rw [hc1]
   have e2 : ↥(Fi24.LE.subgroupOf Fi24.CE) ≃* ↥(Subgroup.centralizer ({Fi24.sb} : Set Fi23.J)) :=

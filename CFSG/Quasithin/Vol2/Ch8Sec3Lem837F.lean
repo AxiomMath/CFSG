@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Facts15420Proof
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem837B
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Walter.Bender1970.S2.PSL2Overgroups
 
 public section
 
@@ -21,17 +23,6 @@ omit [Finite G] in
 theorem eq_sup_of_le_sup {Gz Kz N M : Subgroup G} (hKz : Kz ≤ Gz)
     (hle : Gz ≤ Kz ⊔ (Gz ⊓ N)) (hNM : Gz ⊓ N ≤ M) : Gz = Kz ⊔ (M ⊓ Gz) :=
   le_antisymm (hle.trans (sup_le_sup_left (le_inf hNM inf_le_left) _)) (sup_le hKz inf_le_right)
-
-omit [Finite G] in
-theorem statedClassicalModel_psl25_of_psl24 {Q : Type} [Group Q]
-    (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Q .PSL 2 2 2) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel Q .PSL 2 5 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨e4⟩ := CFSG.Adapters.RankTwoModelTransports.nonempty_mulEquiv_psl_galoisField _ 2 2 2 h
-  obtain ⟨e54⟩ := CFSG.Walter.nonempty_psl2_five_mulEquiv_psl2_four
-  exact CFSG.Assembly.LowTwoRank.statedClassicalModel_psl_two_of_mulEquiv Q 5 1 (by norm_num)
-    (e4.trans e54.symm)
 
 end Ch837
 
@@ -71,7 +62,7 @@ theorem stmt8_3_7_of
   have hres : twoResidual (ch83X T L z) = ch83X T L z :=
     twoResidual_twoResidual (fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G))
   have hTGz : IsSylowTwoOf T (Subgroup.centralizer ({z} : Set G)) :=
-    isSylowTwoOf_of_le hyp.fsu.sylow hTz
+    isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTz
   obtain ⟨φ, hO2, hXi, hrel, P, hP, hPc, hcyc⟩ := xi_data h37 h38 h326 hyp hV hrow hN hz2 hzV
   have hPne : P ≠ ⊥ := fun h => by
     rw [h, Subgroup.card_bot] at hPc
@@ -91,7 +82,7 @@ theorem stmt8_3_7_of
   have hGzM := not_centralizer_le_fsuM h37 h38 h39 h3228 hC58 h317 h332 hyp hz2 hzV
   have hOKz : pCoreOf 2 (ch83Kz T L z) ≤ Subgroup.normalizer (ch83X T L z : Set G) := by
     refine le_trans ?_ hTX
-    refine le_trans ?_ (B6.pCoreOf_two_le_of_isSylowTwoOf hTGz)
+    refine le_trans ?_ (pCoreOf_le_of_isSylowTwoOf hTGz)
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKzGz)
       (hGzKz.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
@@ -117,9 +108,9 @@ theorem stmt8_3_7_of
       ⟨g, hg, rfl⟩
     rw [horb] at hmem
     obtain ⟨t, ht, hgt⟩ := hmem
-    have h1 : conjByElt t K = K := A38.map_conj_eq_iff.mpr (hTK ht)
+    have h1 : conjByElt t K = K := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTK ht)
     have h2 : conjByElt g K = K := by rw [hgt]; exact h1
-    exact A38.map_conj_eq_iff.mp h2
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2
   rcases hcases with ⟨⟨t, htSN, htK, hPeq, -⟩, htype⟩ | ⟨hTK, htype⟩ | ⟨-, -, hcyc'⟩ |
       ⟨hTK, htype⟩ | ⟨hGK, he⟩
   ·
@@ -141,7 +132,7 @@ theorem stmt8_3_7_of
     have hK'c : conjByElt t' K ∈ cComp (Subgroup.centralizer ({z} : Set G)) := by
       rw [conjByElt_eq_conjugate]
       exact conjSub_mem_cComp_of_mem hKc (by rw [inv_inv]; exact hTGz.1 ht'T)
-    have hne : K ≠ conjByElt t' K := fun h => ht'N (A38.map_conj_eq_iff.mp h.symm)
+    have hne : K ≠ conjByElt t' K := fun h => ht'N (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
     have hcommKK' := (Vol2Native.lemma_1_2_1_two hK h37 hPGz hKc hK'c hne).1
     have hperm : ∀ g ∈ Subgroup.centralizer ({z} : Set G),
         (conjByElt g K = K ∨ conjByElt g K = conjByElt t' K) ∧

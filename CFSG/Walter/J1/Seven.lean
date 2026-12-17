@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.J1.HSeven
 public import CFSG.Walter.J1.Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,10 +70,10 @@ include h in
 theorem inv_of_mem_centralizer {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (orderOf x) 30)
     (ht : orderOf t = 2) (htx : t * x * t⁻¹ = x⁻¹) :
     ∀ w ∈ Subgroup.centralizer ({x} : Set G), t * w * t⁻¹ = w⁻¹ := by
-  have ht2 := (orderOf_eq_two_iff.mp ht).1
+  have ht2 := (orderOf_two_iff.mp ht).1
   have htN : t ∈ Subgroup.normalizer ((Subgroup.centralizer ({x} : Set G) : Subgroup G) :
       Set G) := by
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
     have h1 : t * w * t⁻¹ * (t * x * t⁻¹) = t * x * t⁻¹ * (t * w * t⁻¹) := by
       calc t * w * t⁻¹ * (t * x * t⁻¹) = t * (w * x) * t⁻¹ := by group
@@ -115,7 +119,7 @@ theorem inverting_eq {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (orderOf x) 30)
     (ht : orderOf t = 2) (htx : t * x * t⁻¹ = x⁻¹) :
     {u : G | orderOf u = 2 ∧ u * x * u⁻¹ = x⁻¹} =
       (fun a => a * t) '' (Subgroup.centralizer ({x} : Set G) : Set G) := by
-  have ht2 := (orderOf_eq_two_iff.mp ht).1
+  have ht2 := (orderOf_two_iff.mp ht).1
   ext u
   simp only [Set.mem_ofPred_eq, Set.mem_image, SetLike.mem_coe]
   constructor
@@ -129,7 +133,7 @@ theorem inverting_eq {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (orderOf x) 30)
       _ = x * (u * t) := by rw [h1]
   · rintro ⟨a, ha, rfl⟩
     have hta : t * a * t⁻¹ = a⁻¹ := h.inv_of_mem_centralizer hx1 hx ht htx a ha
-    refine ⟨orderOf_eq_two_iff.mpr ⟨(mul_mul_self_eq_one_iff ht2).mpr hta, fun h1 => hx1 ?_⟩, ?_⟩
+    refine ⟨orderOf_two_iff.mpr ⟨(mul_mul_self_eq_one_iff ht2).mpr hta, fun h1 => hx1 ?_⟩, ?_⟩
     · have htC : t ∈ Subgroup.centralizer ({x} : Set G) := by
         have : t = a⁻¹ := eq_inv_of_mul_eq_one_right h1
         rw [this]
@@ -182,7 +186,7 @@ theorem ncard_inverting_commute {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (ord
   set S := {u : G | orderOf u = 2 ∧ u * x * u⁻¹ = x⁻¹}
   set W := Subgroup.zpowers w
   have hwN : w ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    mem_normalizer_zpowers_iff.mpr hwx
+    Quasithin.G64.mem_normalizer_zpowers_iff.mpr hwx
   have hS : ∀ k ∈ W, ∀ u ∈ S, k * u * k⁻¹ ∈ S := by
     intro k hk u ⟨hu, hux⟩
     have hkN : k ∈ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
@@ -229,8 +233,8 @@ theorem ncard_inverting_commute {x t : G} (hx1 : x ≠ 1) (hx : Nat.Coprime (ord
     rw [Set.ncard_le_one (Set.toFinite _)]
     rintro u ⟨⟨hu, hux⟩, huw⟩ v ⟨⟨hv, hvx⟩, hvw⟩
     by_contra huv
-    have hu2 := (orderOf_eq_two_iff.mp hu).1
-    have hv2 := (orderOf_eq_two_iff.mp hv).1
+    have hu2 := (orderOf_two_iff.mp hu).1
+    have hv2 := (orderOf_two_iff.mp hv).1
     have hz : u * v ∈ Subgroup.centralizer ({x} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       have h1 : u * v * x * (u * v)⁻¹ = x := by

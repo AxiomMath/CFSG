@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModels
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLift
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActionKernel
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -97,7 +102,7 @@ theorem eq_or_exists_conj_d27 {E : Type*} [Group E] {π : E →* NativeSporadic.
   by_cases h1 : π u = 1
   · left
     have hmem : u ∈ Subgroup.zpowers z := by rw [← hπ.ker_eq]; exact h1
-    rcases eq_one_or_eq_of_mem_zpowers hπ.orderOf_eq hmem with rfl | h
+    rcases GH72.eq_one_or_eq_of_mem_zpowers hπ.orderOf_eq hmem with rfl | h
     · rw [orderOf_one] at hu
       exact absurd hu (by norm_num)
     · exact h
@@ -130,7 +135,7 @@ theorem exists_twist_embedding {H : Type*} [Group H] (ε : ZMod 2) (j : R →* H
     · simp [TwistExt.twist_zero, TwistExt.zpow2_zero, mul_assoc]
     · simp only [TwistExt.twist_one, mul_zero, TwistExt.zpow2_zero, mul_one, add_zero,
         zmod_two_val_one, pow_one, ZMod.val_zero, pow_zero, map_mul, mul_assoc, hconj]
-    · simp only [TwistExt.twist_one, mul_one, TwistExt.zpow2_one, zmod_two_add_self,
+    · simp only [TwistExt.twist_one, mul_one, TwistExt.zpow2_one, two_add_self,
         ZMod.val_zero, pow_zero, zmod_two_val_one, pow_one, map_mul, mul_assoc]
       rw [← mul_assoc q, hconj, mul_assoc, hq]
   let Φ : T ε →* H := MonoidHom.mk' (fun a => j a.x * q ^ a.e.val) hmul
@@ -145,8 +150,8 @@ theorem exists_twist_embedding {H : Type*} [Group H] (ε : ZMod 2) (j : R →* H
     rw [ZMod.val_zero, pow_zero, mul_one]
 
 theorem factorization_two_pow_mul_1485 (k : ℕ) : (2 ^ k * 1485).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+  rw [Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 1485)]
   simp
 
@@ -170,9 +175,9 @@ theorem exists_rigid_sylow_of_model {H G : Type*} [Group H] [Finite H] [Group G]
     rw [← hcard]
     exact (Nat.card_congr e.toEquiv).symm
   have himg : ∀ w ∈ Subgroup.center G, ∃ z ∈ Subgroup.center Φ.range, (z : H) = Φ w :=
-    fun w hw => ⟨e w, map_mem_center e hw, MonoidHom.ofInjective_apply hΦ⟩
+    fun w hw => ⟨e w, mem_center_map e hw, MonoidHom.ofInjective_apply hΦ⟩
   have hcenT : ∀ z ∈ Subgroup.center Φ.range, e.symm z ∈ Subgroup.center G :=
-    fun z hz => map_mem_center e.symm hz
+    fun z hz => mem_center_map e.symm hz
   have := hcen.1
   have hfix : ∀ φ : MulAut Φ.range, ∀ z ∈ Subgroup.center Φ.range, φ z = z := by
     intro φ z hz
@@ -190,7 +195,7 @@ theorem exists_rigid_sylow_of_model {H G : Type*} [Group H] [Finite H] [Group G]
       (∀ φ : MulAut Φ.range, ∀ x : Φ.range, (x : H) = t → φ x = x) ∧
       ∀ u ∈ L, orderOf u = 2 → ∃ k ∈ L, ∃ z ∈ Subgroup.center Φ.range,
         (z : H) = k⁻¹ * u * k := by
-    refine ⟨isElementaryAbelian_center_of fun z hz => ?_, ?_, hfix, ⟨zt, hzt, hztt⟩,
+    refine ⟨J2Cover.Rigid.isElementaryAbelian_center_of fun z hz => ?_, ?_, hfix, ⟨zt, hzt, hztt⟩,
       fun φ x hx => ?_, fun u hu hu2 => ?_⟩
     · apply e.symm.injective
       rw [map_pow, elemPow_eq_one_of_isElementaryAbelian _ (hcenT z hz), map_one]
@@ -261,7 +266,7 @@ theorem m12_actual_double_cover_internal_sylow_rigidity {H : Type} [Group H] [Fi
   have hcardL : Nat.card L = 190080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπs).toEquiv,
-      CFSG.Sporadic.Schreier.m12_card, hker, Nat.card_zpowers, htL]
+      CFSG.Sporadic.Mathieu.card_M12, hker, Nat.card_zpowers, htL]
   obtain ⟨-, h4, h0⟩ := m12_double_cover_involution_lift_orders hLq htL hZL π hπs hker
   have h0' : ∀ v : L, orderOf (π v) = 2 → fixedCount (π v) = 0 → v ^ 2 = tL :=
     fun v h1 h2 => (h0 v h1 h2).1
@@ -311,7 +316,7 @@ theorem m12_actual_double_cover_internal_sylow_rigidity {H : Type} [Group H] [Fi
     have hqq : q * q ∈ Subgroup.zpowers t := by
       rw [← hCL, ← ker_fullAction π hπs hkerZ, MonoidHom.mem_ker, map_mul, hθq, beta_mul_self]
     obtain ⟨ε, hε⟩ : ∃ ε : ZMod 2, q * q = j (zε ε) := by
-      rcases eq_one_or_eq_of_mem_zpowers ht hqq with h | h
+      rcases GH72.eq_one_or_eq_of_mem_zpowers ht hqq with h | h
       · exact ⟨0, by rw [h]; simp [zε]⟩
       · exact ⟨1, by rw [h]; simp [zε, hjt]⟩
     have hφ : ∀ x : L, π (MulAut.conjNormal q x) = beta (π x) := fun x => by

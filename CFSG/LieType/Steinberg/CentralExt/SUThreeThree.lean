@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.UnitaryThree
 public import CFSG.RankThree.CentralLiftU.PerfectSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

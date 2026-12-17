@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusEmbed
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,7 +29,7 @@ theorem sylowTorus_of_torus_data {τ : Tag} (K : Type) [Field K] (Ω : Type) [Fi
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   have hcg : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   refine SylowTorus.of_embedding ι hι (T := T) (E := V.map (MulAut.conj g).toMonoidHom)
-    (by rw [hT]; exact isMulCommutative_map _ hT₀) (hrange ▸ hTr) hconj ?_ ?_
+    (by rw [hT]; exact isMulCommutative_map_of_hom _ hT₀) (hrange ▸ hTr) hconj ?_ ?_
   · intro x
     constructor
     · rintro ⟨v, hv, rfl⟩

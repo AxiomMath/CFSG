@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.C48PfFourModPf
 public import CFSG.Quasithin.Background.CosetGraphCritical
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Mat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_coords_of_directSum {G : Type} [Group G] [Finite G] {K U : Subgro
   have hπb : Function.Bijective π :=
     ⟨injective_of_natCoords (β ⟨0, hj⟩) (hβs _) (hβinv _) (hβe _), hπs ⟨0, hj⟩⟩
   obtain ⟨c, hc⟩ := exists_compHom I hind
-  have hUK : ⁅U, K⁆ ≤ U := commutator_le_of_le_normalizer hKU
+  have hUK : ⁅U, K⁆ ≤ U := commutator_le_left_of_le_normalizer hKU
   have hJ : (⨆ i, I i : Subgroup ↥U) = (⁅U, K⁆).subgroupOf U := by
     have : IsMulCommutative ↥U := hU.1
     rw [← commV_autOn_eq1527d hKU]

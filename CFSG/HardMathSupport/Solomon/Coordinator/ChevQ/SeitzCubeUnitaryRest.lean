@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeUnitary
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -138,21 +139,6 @@ theorem eq_top_of_normal_two (h : UnitaryFieldData ℓ f K) (hq4 : 4 ≤ ℓ ^ f
 end SUTwo
 
 section Dim
-
-theorem finrank_biSup_eq_sum {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {ι : Type*} [DecidableEq ι] {W : ι → Submodule K V}
-    (hW : iSupIndep W) (s : Finset ι) :
-    Module.finrank K (⨆ i ∈ s, W i : Submodule K V) = ∑ i ∈ s, Module.finrank K (W i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.iSup_insert, Finset.sum_insert hi]
-    have hdisj : Disjoint (W i) (⨆ j ∈ s, W j) := by
-      have := hW.disjoint_biSup (y := (s : Set ι)) (by simpa using hi)
-      simpa using this
-    have h3 := Submodule.finrank_sup_add_finrank_inf_eq (W i) (⨆ j ∈ s, W j)
-    rw [hdisj.eq_bot, finrank_bot, add_zero, ih] at h3
-    exact h3
 
 theorem sum_finrank_le {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {ι : Type*} [Fintype ι] [DecidableEq ι] {W : ι → Submodule K V}
@@ -662,7 +648,7 @@ theorem hyperGen_of_nonab_two (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
   set rm : Matrix (Fin n) (Fin n) K := ((r : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hrm
   have hmemE : ∀ (M : Matrix (Fin n) (Fin n) K) (a : K) (v : Fin n → K),
       v ∈ Module.End.eigenspace (Matrix.toLin' M) a ↔ M *ᵥ v = a • v := fun M a v => by
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hpowT : ∀ (M : Matrix (Fin n) (Fin n) K) (c : K), M ^ p = c • 1 →
       (Matrix.toLin' M) ^ p = algebraMap K (Module.End K (Fin n → K)) c := by
     intro M c hM
@@ -724,8 +710,9 @@ theorem hyperGen_of_nonab_two (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
   have hYr_lin : Matrix.toLin' Ym * Matrix.toLin' rm = Matrix.toLin' rm * Matrix.toLin' Ym := by
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm hrY]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_mulVec, mulVec_mulVec, coe_comm hrY]
   set J : Fin p × Fin p → Submodule K (Fin n → K) := fun ij =>
     W ij.1 ⊓ Module.End.eigenspace (Matrix.toLin' rm) (ρ * ζ ^ (ij.2 : ℕ)) with hJ
   have hJtop : ⨆ ij, J ij = ⊤ :=

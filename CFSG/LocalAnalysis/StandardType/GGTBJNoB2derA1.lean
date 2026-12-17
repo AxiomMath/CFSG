@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInnerD4RAContracts
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinRed
 public import CFSG.LocalAnalysis.StandardType.GGIOneExcLift
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -70,10 +71,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
           J = ⁅ggSpFixPerp (SmallRule.fixSpaceOf SmallRule.spRep (Subgroup.zpowers g)),
             ggSpFixPerp (SmallRule.fixSpaceOf SmallRule.spRep (Subgroup.zpowers g))⁆
 
-theorem ggHasLabel_congr {lab : LargeEvenLabel} {R R' : Type} [Group R] [Group R']
-    (h : GGHasLabel lab R) (e : R ≃* R') : GGHasLabel lab R' :=
-  largeEvenRawDatum_mono (fun _ _ _ _ hQ => ⟨e.symm.trans hQ.some⟩) h
-
 private theorem labelAll_of_false {lab : LargeEvenLabel} {C : LargeEvenLabel → Prop}
     (h : LargeEvenLabelAll lab (fun R _ I _ =>
       ∀ φ : MulAut R, φ ≠ 1 → φ ^ 3 = 1 → φ ∈ I →
@@ -137,7 +134,7 @@ theorem induced_nontrivial_order_three
   have hne : φ ≠ 1 := by
     intro hφ1
     apply he1
-    refine CFSG.GorensteinWalter.perfect_central_automorphism_eq (E := L') inferInstance e 1 ?_
+    refine perfect_central_automorphism_eq (E := L') inferInstance e 1 ?_
     intro x
     have hxe : e x * x⁻¹ ∈ ψ.ker := by
       rw [MonoidHom.mem_ker, map_mul, map_inv]
@@ -175,10 +172,10 @@ theorem firstHalf_of_simpleKnown (h : SimpleKnownInput) :
   obtain ⟨φ, hφI, hφcompat⟩ := hφex
   obtain ⟨hφne, hφ3⟩ := induced_nontrivial_order_three ψ hψ hker hperf e he1 he3 φ hφcompat
   obtain ⟨hJmap, ⟨eQ⟩⟩ :=
-    CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_holds ψ hψ hker e φ
+    CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_of_normal ψ hψ hker e φ
       (fun x => (hφcompat x).symm) J hJ
   have hJmaplab : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel)
-      (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) := ggHasLabel_congr hJlab eQ
+      (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) := LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hJlab eQ
   exact hSK φ hφne hφ3 hφI (J.map ψ) hJmap hJmaplab
 
 theorem center_isPGroup_two
@@ -223,10 +220,10 @@ theorem secondHalf_of_block (hBlock : SymplecticBlockPositionInput) :
     induced_nontrivial_order_three ψ hψ hker hperf e he1 he3 (MulAut.conj g)
       (fun l => by rw [MulAut.conj_apply]; exact (hgcompat l).symm)
   obtain ⟨hJmap, ⟨eQ⟩⟩ :=
-    CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_holds ψ hψ hker e
+    CFSG.StandardType.S2MathAs51600.centralFixedComponentTransfer_of_normal ψ hψ hker e
       (MulAut.conj g) (fun x => by rw [MulAut.conj_apply]; exact hgcompat x) J hJ
   have hJmaplab : GGHasLabel (⟨.B2der, 0, 1⟩ : LargeEvenLabel)
-      (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) := ggHasLabel_congr hJlab eQ
+      (↥(J.map ψ) ⧸ Subgroup.center ↥(J.map ψ)) := LocalAnalysis.GLTheoremA.Y10GField.ggHasLabel_congr hJlab eQ
   exact hBlock K hK r hr g hconj_ne hconj3 (J.map ψ) hJmap hJmaplab
 
 theorem ggB2derSympKnown_of_sources

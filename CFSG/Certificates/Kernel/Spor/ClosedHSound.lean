@@ -59,7 +59,7 @@ theorem closedOKH_of_hreplay {n cnt : Nat} {gens : Array Table} {γ : Nat → Eq
     have fa := hfw a ha j hj
     have fb := hfw b hb j hj
     rw [e] at fa
-    have h1 : σ a * γ j = σ b * γ j := (rep_unique ea fa).trans (rep_unique eb fb).symm
+    have h1 : σ a * γ j = σ b * γ j := (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique ea fa).trans (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique eb fb).symm
     have h2 : σ a = σ b := mul_right_cancel h1
     apply R.kinj a ha b hb
     rw [hkey_eq_hkeyOf (hσ a ha), hkey_eq_hkeyOf (hσ b hb), h2]

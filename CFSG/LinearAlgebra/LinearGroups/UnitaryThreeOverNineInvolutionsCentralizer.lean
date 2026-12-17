@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsOrthogonal
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsCount
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -104,7 +105,7 @@ theorem commute_diag_iff (hF : Nat.card F = 9) (g : StatedSU 3 3 F) :
       ∃ A : GL (Fin 2) F, ((A : Matrix (Fin 2) (Fin 2) F).map (· ^ 3))ᵀ * A = 1 ∧
         ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = blk A := by
   have h := unitaryFieldData_of_card hF
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   set G := ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hG
   constructor
   · intro hc

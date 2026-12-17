@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S59C1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public noncomputable section
 
@@ -93,7 +95,7 @@ theorem comm_of_comm_of_fixSp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   rw [puAmalgam.qv_baseB, S5B.vIm_imM] at hfix
   rw [puAmalgam.qv_baseB] at hTu₁ hTu
   rw [S5B.uSub_baseA h] at hu₁ hu
-  rw [S5B.puTrans_L_baseA h] at hu₁L
+  rw [S5.puTrans_L_baseA h] at hu₁L
   rw [puAmalgam.stab_baseA] at hg
   obtain ⟨w₁, hw₁, rfl⟩ := hu₁
   obtain ⟨w, hw, rfl⟩ := hu
@@ -135,7 +137,7 @@ theorem exists_centralizer_le_of_fixSp (h53 : S53) (h : PUHyp M T L) (hmin : PUM
     ∃ h₁ ∈ hSub h.le L γ, stab _ (baseA (puAmalgam h.le)) ⊓
         Subgroup.centralizer ({h₁} : Set (puAmalgam h.le).Universal) ≤
       Subgroup.centralizer (hSub h.le L γ : Set (puAmalgam h.le).Universal) := by
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   obtain ⟨-, hQβ, -, -, -⟩ := hSub_facts h hb hd hβγ hγα hξ hξα hP
   have hTpart : ∀ u d : (puAmalgam h.le).Universal, u * d ∈ hSub h.le L γ →
@@ -160,7 +162,7 @@ theorem exists_centralizer_le_of_fixSp (h53 : S53) (h : PUHyp M T L) (hmin : PUM
     exists_mul_of_mem_hSub h53 h hmin hb hd hβγ hγα hξ hξα hP hh₁
   have hu₁L : u₁ ∉
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    fun hL => hh₁c (mul_mem (uSub_inf_le_stabCenter h hd hα ⟨hu₁, hL⟩) hd₁)
+    fun hL => hh₁c (mul_mem (S510.uSub_inf_le_stabCenter h hd hα ⟨hu₁, hL⟩) hd₁)
   have hgd₁ := (S510.mem_stabCenter_iff.1 hd₁).2 g hgα
   have hgh' := Subgroup.mem_centralizer_singleton_iff.1 hgh
   have hgu₁ : g * u₁ = u₁ * g := by
@@ -193,8 +195,8 @@ theorem finrank_fixSp_le_one (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
     have hcard : (2 ^ k) ^ 2 ≤
         Nat.card (S5.vIm h.le a (S5.jOff h.le L (2 ^ k) (baseA _) (baseB _))) := by
       obtain ⟨J₀, hJ₀T, hJ₀M, hJeq⟩ :=
-        S5B.exists_eq_imM h.le (hJQ.trans (puAmalgam.qv_baseB h.le).le)
-      rw [hJeq, S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hJ₀M] at hJq
+        S5.exists_eq_imM h.le (hJQ.trans (puAmalgam.qv_baseB h.le).le)
+      rw [hJeq, S5.qv_baseA_eq h, S33.relIndex_imM h.le hJ₀M] at hJq
       rw [hJeq, S5B.vIm_imM]
       refine hJq.trans ?_
       have hJ₀2 : IsPGroup 2 J₀ := h.isPGroup.to_le hJ₀T
@@ -239,12 +241,12 @@ theorem exists_eq_commutator_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hUE : ⁅Uq M T L, E⁆ ≤ Uq M T L :=
     commutator_le_left_of_le_normalizer (hEM.trans (le_normalizer_Uq h.le_normalizer))
   have hcommU : ∀ y ∈ Uq M T L, ∀ z ∈ Uq M T L, y * z = z * y :=
-    (isMulCommutative_subgroup_iff).1 h.isElemAbelian_Uq.1
+    (wsup_isMulCommutative_iff).1 h.isElemAbelian_Uq.1
   set t' : ↥M := ⟨t, hEM htE⟩ with ht'
   have htX : a t' ∈ MSP.xPoint p := hEX ⟨t', Subgroup.mem_subgroupOf.2 htE, rfl⟩
   set f : MSP.V4 F →ₗ[F] MSP.V4 F := Matrix.toLin' (MSP.mat (a t')) - LinearMap.id with hf
   have hfv : ∀ v, f v = MSP.mat (a t') *ᵥ v - v := fun v => by
-    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply]
+    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply]
   have hfp : LinearMap.range f ≤ p := by
     rintro _ ⟨v, rfl⟩
     rw [hfv]

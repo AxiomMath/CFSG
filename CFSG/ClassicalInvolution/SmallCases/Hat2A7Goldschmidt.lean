@@ -3,6 +3,11 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TightEnd
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian
 public import CFSG.Walter.J1Props.Elt
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -130,7 +135,7 @@ theorem not_isCyclic_sylow_of_isPerfect {G : Type*} [Group G] [Finite G]
   have hnorm := IsCyclic.normalizer_le_centralizer hmin hcyc
   have hcomp := IsCyclic.isComplement' hmin hcyc
   let f := MonoidHom.transferSylow P hnorm
-  have hf := hom_trivial_of_perfect_of_commute hperf f fun x y =>
+  have hf := Quasithin.H13.Ch9.KGFF.eq_one_of_perfect hperf f fun x y =>
     (IsMulCommutative.is_comm (M := ↥(P : Subgroup G))).comm (f x) (f y)
   have hker : f.ker = ⊤ := by
     ext x
@@ -178,77 +183,12 @@ theorem pow_four_eq_one_of_card_two_part {F : Type*} [Group F] [Finite F]
         (by rw [Subgroup.orderOf_mk, hTcard, h8])
     exact not_isCyclic_sylow_of_isPerfect hperf T (by rw [hTcard]; norm_num) hcyc
 
-theorem psl2_card_eq_four_mul_odd {n : ℕ} (h8 : n % 8 = 3 ∨ n % 8 = 5) :
-    ∃ k, Odd k ∧ n * (n ^ 2 - 1) / 2 = 4 * k := by
-  rcases h8 with h | h
-  · obtain ⟨j, rfl⟩ : ∃ j, n = 8 * j + 3 := ⟨n / 8, by omega⟩
-    refine ⟨(8 * j + 3) * (8 * j ^ 2 + 6 * j + 1), ?_, ?_⟩
-    · exact Odd.mul ⟨4 * j + 1, by ring⟩ ⟨4 * j ^ 2 + 3 * j, by ring⟩
-    · have h1 : (8 * j + 3) ^ 2 - 1 = 8 * (8 * j ^ 2 + 6 * j + 1) := by
-        have : (8 * j + 3) ^ 2 = 8 * (8 * j ^ 2 + 6 * j + 1) + 1 := by ring
-        omega
-      rw [h1]
-      have h2 : (8 * j + 3) * (8 * (8 * j ^ 2 + 6 * j + 1)) =
-          2 * (4 * ((8 * j + 3) * (8 * j ^ 2 + 6 * j + 1))) := by ring
-      rw [h2, Nat.mul_div_cancel_left _ (by norm_num)]
-  · obtain ⟨j, rfl⟩ : ∃ j, n = 8 * j + 5 := ⟨n / 8, by omega⟩
-    refine ⟨(8 * j + 5) * (8 * j ^ 2 + 10 * j + 3), ?_, ?_⟩
-    · exact Odd.mul ⟨4 * j + 2, by ring⟩ ⟨4 * j ^ 2 + 5 * j + 1, by ring⟩
-    · have h1 : (8 * j + 5) ^ 2 - 1 = 8 * (8 * j ^ 2 + 10 * j + 3) := by
-        have : (8 * j + 5) ^ 2 = 8 * (8 * j ^ 2 + 10 * j + 3) + 1 := by ring
-        omega
-      rw [h1]
-      have h2 : (8 * j + 5) * (8 * (8 * j ^ 2 + 10 * j + 3)) =
-          2 * (4 * ((8 * j + 5) * (8 * j ^ 2 + 10 * j + 3))) := by ring
-      rw [h2, Nat.mul_div_cancel_left _ (by norm_num)]
-
-theorem three_pow_odd_mod_eight' (m : ℕ) : 3 ^ (2 * m + 1) % 8 = 3 := by
-  have h9 : (3 ^ 2) ^ m % 8 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [pow_succ, pow_mul, Nat.mul_mod, h9]
-
-theorem ordRee_eq_eight_mul_odd (m : ℕ) : ∃ k, Odd k ∧ ordRee (3 ^ (2 * m + 1)) = 8 * k := by
-  obtain ⟨q, hqdef⟩ : ∃ q, q = 3 ^ (2 * m + 1) := ⟨_, rfl⟩
-  rw [← hqdef]
-  have hq8 : q % 8 = 3 := hqdef ▸ three_pow_odd_mod_eight' m
-  have hq3 : q ^ 3 % 8 = 3 := by
-    rw [Nat.pow_mod, hq8]
-  have hqodd : Odd q := Nat.odd_iff.mpr (by omega)
-  obtain ⟨a, ha, haodd⟩ : ∃ a, q ^ 3 + 1 = 4 * a ∧ a % 2 = 1 :=
-    ⟨(q ^ 3 + 1) / 4, by omega, by omega⟩
-  obtain ⟨b, hb, hbodd⟩ : ∃ b, q - 1 = 2 * b ∧ b % 2 = 1 := ⟨(q - 1) / 2, by omega, by omega⟩
-  refine ⟨q ^ 3 * a * b, Odd.mul (Odd.mul hqodd.pow (Nat.odd_iff.mpr haodd))
-    (Nat.odd_iff.mpr hbodd), ?_⟩
-  unfold ordRee
-  rw [ha, hb]
-  ring
-
 theorem card_goldschmidtJ1_eq : Nat.card goldschmidtJ1 = 2 ^ 3 * 21945 := by
   rw [show goldschmidtJ1 = walterJ1 from rfl, CFSG.Walter.J1Props.card_walterJ1]
   norm_num
 
 abbrev GoldschmidtMilestone : Prop :=
   type_of% @CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian
-
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-    ⟨p, f, hp, hodd, hf0, h5, hmod, ⟨e'⟩⟩ | ⟨m, hm, hcard⟩ | he'
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf0, h5, hmod, ⟨e.symm.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, by rw [← Nat.card_congr e.toEquiv, hcard]⟩))))
-  · obtain ⟨e'⟩ := he'
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
-
-theorem exists_noncomm_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∃ a b : G, a * b ≠ b * a) : ∃ a b : H, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h']
 
 theorem goldschmidtSimpleType_of_milestone (h : GoldschmidtMilestone) {F : Type} [Group F]
     [Finite F] [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a) (T : Sylow 2 F)
@@ -288,9 +228,9 @@ theorem goldschmidtSimpleType_of_milestone (h : GoldschmidtMilestone) {F : Type}
   have hP : IsSimpleGroup ↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)) :=
     Subgroup.topEquiv.isSimpleGroup
   have hPnab : ∃ a b : ↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)), a * b ≠ b * a :=
-    exists_noncomm_of_mulEquiv
+    exists_noncomm_of_mulEquiv'
       (Subgroup.topEquiv (G := ↥M ⧸ goldschmidtOddCore ↥M)).symm
-      (exists_noncomm_of_mulEquiv eQ.symm hnab)
+      (exists_noncomm_of_mulEquiv' eQ.symm hnab)
   obtain ⟨hquasi, hZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hPnab
   have hcomp : IsComponentOf (⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M)) ⊤ :=
     ⟨le_rfl, IsSubnormal.refl _, Group.isPerfect_def.mp hquasi.1, hquasi.2.1⟩
@@ -299,7 +239,7 @@ theorem goldschmidtSimpleType_of_milestone (h : GoldschmidtMilestone) {F : Type}
       Subgroup.center ↥(⊤ : Subgroup (↥M ⧸ goldschmidtOddCore ↥M))) ≃* F :=
     (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans
       Subgroup.topEquiv).trans eQ
-  exact goldschmidtSimpleType_of_mulEquiv e hS
+  exact Goldschmidt.goldschmidtSimpleType_congr e hS
 
 theorem goldschmidtStronglyClosedExponent_of_milestone (h : GoldschmidtMilestone) :
     GoldschmidtStronglyClosedExponent := by
@@ -332,12 +272,12 @@ theorem goldschmidtStronglyClosedExponent_of_milestone (h : GoldschmidtMilestone
       ⟨p, f, hp.out, hodd, hf0, hK⟩
     have hc := CFSG.GorensteinWalter.psl2_card_formula (GaloisField p f) hodd'
     rw [hK] at hc
-    obtain ⟨j, hj, hj4⟩ := psl2_card_eq_four_mul_odd hmod
+    obtain ⟨j, hj, hj4⟩ := psl2_card_two_part hmod
     have hcardF : Nat.card F = 2 ^ 2 * j := by
       rw [Nat.card_congr e.toEquiv]
       exact hc.trans (hj4.trans (by norm_num))
     exact pow_four_eq_one_of_card_two_part hperf T (by norm_num) hj hcardF x hx
-  · obtain ⟨j, hj, hj8⟩ := ordRee_eq_eight_mul_odd m
+  · obtain ⟨j, hj, hj8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     have hcardF : Nat.card F = 2 ^ 3 * j := by
       rw [hcard, hj8]
       norm_num

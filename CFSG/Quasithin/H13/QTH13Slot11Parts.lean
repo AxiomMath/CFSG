@@ -51,7 +51,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.E2NParamStar
 public import CFSG.Quasithin.Background.F6CatRecogL2
 public import CFSG.Quasithin.Background.F6CatRecogTools2
@@ -101,14 +100,12 @@ public import CFSG.Quasithin.H13.A6S13825w
 public import CFSG.Quasithin.H13.A7IrrPlus
 public import CFSG.Quasithin.H13.A7NatAssembly
 public import CFSG.Quasithin.H13.J4Classes
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.L32AC36i
 public import CFSG.Quasithin.H13.L32AC36m
 public import CFSG.Quasithin.H13.L32AC47p
 public import CFSG.Quasithin.H13.L32AC50g
 public import CFSG.Quasithin.H13.L32NLem14332g
 public import CFSG.Quasithin.H13.L32NLem14413d
-public import CFSG.Quasithin.H13.L32NSp4Main
 public import CFSG.Quasithin.MS93.ASC132
 public import CFSG.Quasithin.MS93.ASC134
 public import CFSG.Quasithin.MS93.ASC134C5
@@ -125,7 +122,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecA02NatFix
 public import CFSG.Quasithin.Vol2.Ch11SecA11Main
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
 public import CFSG.Quasithin.Vol2.Ch11SecAViN13
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -156,15 +152,11 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Un5OutLieStab
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
 public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.Unipotent
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Statements
 import CFSG.Quasithin.Vol2.Ch11StatementsInputs
@@ -173,6 +165,8 @@ import CFSG.Quasithin.Vol2.Ch5Sec1Lem516Quot
 import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Bd
 import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Orient
 import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526Z
+public import Certificates.Certificate7014
+public import Certificates.Certificate7138
 
 public section
 

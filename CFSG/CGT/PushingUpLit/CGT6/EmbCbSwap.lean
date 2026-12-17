@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -41,16 +42,6 @@ private theorem cbsC3_mem_stab {K : ℕ} {a b u x y : Fin K} (hux : u ≠ x) (hx
   · exact cbsC3_apply_of_ne (Ne.symm hua) (Ne.symm hxa) (Ne.symm hya)
   · exact cbsC3_apply_of_ne (Ne.symm hub) (Ne.symm hxb) (Ne.symm hyb)
 
-private theorem cbs_two_pts {K : ℕ} (S : Finset (Fin K)) (hS : S.card + 2 ≤ K) :
-    ∃ x y : Fin K, x ∉ S ∧ y ∉ S ∧ x ≠ y := by
-  classical
-  have hcard : 1 < (Finset.univ \ S).card := by
-    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.1 hcard
-  simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hx hy
-  exact ⟨x, y, hx, hy, hxy⟩
-
 private theorem cbs_fix {K : ℕ} (hK : 9 ≤ K) {a b : Fin K} (π : Perm (Fin K))
     (hcomm : ∀ σ : alternatingGroup (Fin K), σ ∈ altStabilizer K {a, b} →
       ∀ i, π ((σ : Perm (Fin K)) i) = (σ : Perm (Fin K)) (π i)) {p : Fin K} (hpa : p ≠ a)
@@ -60,7 +51,7 @@ private theorem cbs_fix {K : ℕ} (hK : 9 ≤ K) {a b : Fin K} (π : Perm (Fin K
   by_cases hu : π p = a ∨ π p = b
   ·
     have hc3 := Finset.card_le_three (a := a) (b := b) (c := p)
-    obtain ⟨x, y, hx, hy, hxy⟩ := cbs_two_pts ({a, b, p} : Finset (Fin K)) (by omega)
+    obtain ⟨x, y, hx, hy, hxy⟩ := exists_two_not_mem ({a, b, p} : Finset (Fin K)) (by omega)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx hy
     have hmem := cbsC3_mem_stab (a := a) (b := b) (u := p) (x := x) (y := y) (Ne.symm hx.2.2) hxy
       hpa hpb hx.1 hx.2.1 hy.1 hy.2.1
@@ -76,7 +67,7 @@ private theorem cbs_fix {K : ℕ} (hK : 9 ≤ K) {a b : Fin K} (π : Perm (Fin K
     exact hx.2.2 h4
   · push Not at hu
     have hc4 := Finset.card_le_four (a := a) (b := b) (c := p) (d := π p)
-    obtain ⟨x, y, hx, hy, hxy⟩ := cbs_two_pts ({a, b, p, π p} : Finset (Fin K)) (by omega)
+    obtain ⟨x, y, hx, hy, hxy⟩ := exists_two_not_mem ({a, b, p, π p} : Finset (Fin K)) (by omega)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx hy
     have hmem := cbsC3_mem_stab (a := a) (b := b) (u := π p) (x := x) (y := y)
       (Ne.symm hx.2.2.2) hxy hu.1 hu.2 hx.1 hx.2.1 hy.1 hy.2.1

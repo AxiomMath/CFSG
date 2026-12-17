@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Odd
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CharTwoTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_charTwo_centralizer_of_torus {T₀ : Subgroup X} (hT : IsCyclic T₀
       _ = 1 := by group
   have hCx : CharTwo (Subgroup.centralizer ({x} : Set X)) := by
     have h1 := charTwo_map_mulEquiv (MulAut.conj c) hC
-    rw [map_centralizer_singleton] at h1
+    rw [map_centralizer_singleton_eq] at h1
     have e1 : (MulAut.conj c : MulAut X) t = x := by
       rw [MulAut.conj_apply]
       exact hc
@@ -181,7 +182,7 @@ theorem oddInvolutionCentralizers_psl2 {K : Type} [Group K] [Finite K] {p f : �
   have ht2' : e t * e t = 1 := by rw [← map_mul, ht2, map_one]
   have hCX : CharTwo (Subgroup.centralizer ({e t} : Set PSL(2, F))) := by
     have := charTwo_map_mulEquiv e hC
-    rwa [map_centralizer_singleton] at this
+    rwa [map_centralizer_singleton_eq] at this
   obtain ⟨a, m, hm, hnm⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.card_pos (α := T₀)).ne'
   have hm1 : m = 1 := by
     by_contra hne

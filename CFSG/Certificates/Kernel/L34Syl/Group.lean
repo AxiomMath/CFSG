@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.L34Syl.Sound
 public import Mathlib.Tactic.NormNum.Prime
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,21 +55,6 @@ theorem canonGen_unique {n p : ℕ} {x y : Equiv.Perm (Fin n)} (hx : orderOf x =
       rw [hl'] at h2
       omega
 
-theorem card_sylow_dvd {G : Type*} [Group G] [Finite G] {p N : ℕ} [hp : Fact p.Prime]
-    (hG : Nat.card G = p * N) (hpN : ¬ p ∣ N) : Nat.card (Sylow p G) ∣ N := by
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p G))
-  have hP : Nat.card P = p := by
-    rw [P.card_eq_multiplicity, hG, Nat.factorization_mul hp.out.ne_zero
-      (by rintro rfl; simp at hpN)]
-    rw [Finsupp.add_apply, hp.out.factorization_self,
-      Nat.factorization_eq_zero_of_not_dvd hpN, add_zero, pow_one]
-  have hidx : P.index = N := by
-    have := P.card_mul_index
-    rw [hP, hG] at this
-    exact Nat.eq_of_mul_eq_mul_left hp.out.pos this
-  rw [← hidx]
-  exact P.card_dvd_index
-
 theorem card_sylow_five_le {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 20160) :
     Nat.card (Sylow 5 G) ≤ 2016 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -87,11 +74,6 @@ theorem card_sylow_seven_le {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 
   rcases Nat.lt_or_ge c 3 with h3 | h3
   · interval_cases c <;> omega
   · nlinarith
-
-theorem factorization_mul_self {p N : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ N) :
-    (p * N).factorization p = 1 := by
-  rw [Nat.factorization_mul hp.ne_zero (by rintro rfl; simp at hpN), Finsupp.add_apply,
-    hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd hpN]
 
 noncomputable def sylowOf {G : Type*} [Group G] {p : ℕ} [hp : Fact p.Prime] (S : Subgroup G)
     [Finite S] {N : ℕ} (hS : Nat.card S = p * N) (hpN : ¬ p ∣ N) (y : G) (hy : y ∈ S) (hyp : orderOf y = p) :

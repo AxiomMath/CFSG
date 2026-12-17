@@ -111,15 +111,6 @@ theorem isSylowTwoOf_top_map {H K : Type*} [Group H] [Finite H] [Group K] (f : H
       Subgroup.relIndex_top_right (S.map f), ← hP']
     exact P'.not_dvd_index
 
-theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [(CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-theorem oddCore_isSolvable (X : Type*) [Group X] [Finite X] :
-    Group.IsSolvable ↥(CFSG.oddCore X) :=
-  CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCore X)
-
 end A312
 
 end CFSG.Quasithin

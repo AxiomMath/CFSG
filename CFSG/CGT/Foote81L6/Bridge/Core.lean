@@ -2,6 +2,12 @@ module
 
 public import CFSG.CGT.Foote81L6.Bridge.Parts
 public import CFSG.CGT.Foote81L6.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -160,7 +166,7 @@ theorem conj_sT_mem_B₀T {x : TM n} (hx : x ∈ B₁T hn) : sT n * x * (sT n)�
   map_conj_sT_B₁T_le hn ⟨x, hx, rfl⟩
 
 theorem B₁T_le_normalizer : B₁T hn ≤ normalizer (B₀T hn : Set (TM n)) :=
-  le_normalizer_of_comm (B₀T_comm_B₁T hn)
+  le_normalizer_of_elementwise_commute (B₀T_comm_B₁T hn)
 
 theorem conj_sT_B₀B₁ : ∀ x ∈ B₀T hn ⊔ B₁T hn, sT n * x * (sT n)⁻¹ ∈ B₀T hn ⊔ B₁T hn := by
   have hle : (B₀T hn ⊔ B₁T hn).map (MulAut.conj (sT n)).toMonoidHom ≤ B₀T hn ⊔ B₁T hn := by
@@ -184,32 +190,32 @@ theorem sT_not_mem : sT n ∉ B₀T hn ⊔ B₁T hn := fun h =>
 theorem B₀B₁_inf_zpowers_sT : (B₀T hn ⊔ B₁T hn) ⊓ zpowers (sT n) = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hx, hxs⟩
-  rcases (mem_zpowers_of_mul_self_eq_one (sT_mul_sT hn)).1 hxs with rfl | rfl
+  rcases (mem_zpowers_iff_of_mul_self (sT_mul_sT hn)).1 hxs with rfl | rfl
   · exact one_mem _
   · exact absurd hx (sT_not_mem hn)
 
 theorem mem_BT_iff {x : TM n} : x ∈ BT hn ↔
     (∃ u ∈ B₀T hn, ∃ v ∈ B₁T hn, x = u * v) ∨ (∃ u ∈ B₀T hn, ∃ v ∈ B₁T hn, x = u * v * sT n) := by
-  rw [BT, mem_sup_iff_of_le_normalizer (zpowers_sT_le_normalizer hn)]
+  rw [BT, SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (zpowers_sT_le_normalizer hn)]
   constructor
   · rintro ⟨y, hy, w, hw, rfl⟩
-    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_le_normalizer (B₁T_le_normalizer hn)).1 hy
-    rcases (mem_zpowers_of_mul_self_eq_one (sT_mul_sT hn)).1 hw with rfl | rfl
+    obtain ⟨u, hu, v, hv, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (B₁T_le_normalizer hn)).1 hy
+    rcases (mem_zpowers_iff_of_mul_self (sT_mul_sT hn)).1 hw with rfl | rfl
     · exact Or.inl ⟨u, hu, v, hv, mul_one _⟩
     · exact Or.inr ⟨u, hu, v, hv, rfl⟩
   · rintro (⟨u, hu, v, hv, rfl⟩ | ⟨u, hu, v, hv, rfl⟩)
-    · exact ⟨u * v, mul_mem (mem_sup_left hu) (mem_sup_right hv), 1, one_mem _, (mul_one _).symm⟩
-    · exact ⟨u * v, mul_mem (mem_sup_left hu) (mem_sup_right hv), sT n, mem_zpowers _, rfl⟩
+    · exact ⟨u * v, mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv), 1, one_mem _, (mul_one _).symm⟩
+    · exact ⟨u * v, mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hv), sT n, mem_zpowers _, rfl⟩
 
 theorem card_B₀B₁ : Nat.card ↥(B₀T hn ⊔ B₁T hn) = 2 ^ (2 * n) := by
-  rw [card_sup_of_le_normalizer (B₁T_le_normalizer hn) (B₀T_inf_B₁T hn), card_B₀T hn,
+  rw [inv_card_sup (B₁T_le_normalizer hn) (B₀T_inf_B₁T hn), card_B₀T hn,
     card_B₁T hn, ← pow_add, two_mul]
 
 theorem orderOf_sT : orderOf (sT n) = 2 :=
   orderOf_eq_prime (by rw [pow_two, sT_mul_sT hn]) (fun h => sT_not_mem hn (h ▸ one_mem _))
 
 theorem card_BT : Nat.card (BT hn) = 2 ^ (2 * n + 1) := by
-  rw [BT, card_sup_of_le_normalizer (zpowers_sT_le_normalizer hn) (B₀B₁_inf_zpowers_sT hn),
+  rw [BT, inv_card_sup (zpowers_sT_le_normalizer hn) (B₀B₁_inf_zpowers_sT hn),
     card_B₀B₁ hn, Nat.card_zpowers, orderOf_sT hn, pow_succ]
 
 theorem AT_le_ker_d3T : AT hn ≤ (d3T n).ker := by
@@ -235,16 +241,16 @@ theorem tT_not_mem : tT n ∉ AT hn ⊔ BT hn := fun h =>
   ofAdd_one_ne_one (d3T_tT.symm.trans (sup_le (AT_le_ker_d3T hn) (BT_le_ker_d3T hn) h))
 
 theorem BT_le_normalizer_AT : BT hn ≤ normalizer (AT hn : Set (TM n)) :=
-  le_normalizer_of_comm (AT_comm_BT hn)
+  le_normalizer_of_elementwise_commute (AT_comm_BT hn)
 
 theorem conj_tT_AB : ∀ x ∈ AT hn ⊔ BT hn, tT n * x * (tT n)⁻¹ ∈ AT hn ⊔ BT hn := by
   have hle : (AT hn ⊔ BT hn).map (MulAut.conj (tT n)).toMonoidHom ≤ AT hn ⊔ BT hn := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
-      exact mem_sup_left (conj_tT_AT hn x hx)
+      exact Subgroup.mem_sup_left (conj_tT_AT hn x hx)
     · rintro _ ⟨x, hx, rfl⟩
-      exact mem_sup_right (conj_tT_BT hn x hx)
+      exact Subgroup.mem_sup_right (conj_tT_BT hn x hx)
   intro x hx
   exact hle ⟨x, hx, rfl⟩
 
@@ -259,10 +265,10 @@ theorem top_eq : (⊤ : Subgroup (TM n)) = AT hn ⊔ BT hn ⊔ zpowers (tT n) :=
   have hint : (AT hn ⊔ BT hn) ⊓ zpowers (tT n) = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx, hxt⟩
-    rcases (mem_zpowers_of_mul_self_eq_one (tT_mul_tT (n := n))).1 hxt with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self (tT_mul_tT (n := n))).1 hxt with rfl | rfl
     · exact one_mem _
     · exact absurd hx (tT_not_mem hn)
-  rw [card_sup_of_le_normalizer hnt hint, card_sup_of_le_normalizer (BT_le_normalizer_AT hn)
+  rw [inv_card_sup hnt hint, inv_card_sup (BT_le_normalizer_AT hn)
     (AT_inf_BT hn), card_AT hn, card_BT hn, Nat.card_zpowers, orderOf_tT hn, card_TM (by omega),
     ← pow_add, ← pow_succ, show n - 1 + (2 * n + 1) + 1 = 3 * n + 1 by omega]
 
@@ -282,9 +288,9 @@ theorem AT_sup_tT : AT hn ⊔ zpowers (tT n) = AtT hn := by
       calc ωtT n = tT n * tT n * ωtT n := by rw [tT_mul_tT (n := n), one_mul]
         _ = tT n * ((ωtT n * ωtT n)⁻¹ * (ωtT n * ωtT n * tT n * ωtT n)) := by group
     rw [h]
-    exact mul_mem (mem_sup_right (mem_zpowers _))
-      (mem_sup_left (mul_mem (inv_mem (rAT_mem_AT hn)) (sAT_mem_AT hn)))
-  · exact mem_sup_right (mem_zpowers _)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_left (mul_mem (inv_mem (rAT_mem_AT hn)) (sAT_mem_AT hn)))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem aT_mem_AT : aT n ∈ AT hn := by rw [aT_eq_fA hn]; exact ⟨_, rfl⟩
 

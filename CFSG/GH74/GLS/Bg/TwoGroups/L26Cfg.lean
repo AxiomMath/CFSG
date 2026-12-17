@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Bg.TwoGroups.L26Cop
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26Quot
 public import CFSG.GH74.GLS.Bg.TwoGroups.L26Abel
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -41,13 +42,6 @@ theorem Cfg.alpha_inv (cfg : Cfg T α t E) (g : T) : α⁻¹ g = α (α g) := by
     calc α⁻¹ = α⁻¹ * (α * α * α) := by rw [h, mul_one]
       _ = α * α := by group
   rw [h2]; rfl
-
-theorem center_invariant (f : MulAut T) : ∀ z ∈ Subgroup.center T, f z ∈ Subgroup.center T := by
-  intro z hz
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g', rfl⟩ := f.surjective g
-  rw [← map_mul, ← map_mul, hz g']
 
 variable [Finite T]
 

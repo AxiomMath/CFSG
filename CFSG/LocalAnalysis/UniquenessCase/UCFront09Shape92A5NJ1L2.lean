@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bar2A5
 import CFSG.Quasithin.Vol2.F134J1
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 

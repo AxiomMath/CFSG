@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtKernel
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerLagrangian
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -159,7 +163,7 @@ theorem PtFull.mem_D₂_of_centralizes {s : G} (hs : s ∈ D₂ ⊔ 𝒮_H)
   have hS : D₂ ⊔ 𝒮_H = D₂ ⊔ 𝒰₃ := le_antisymm (sup_le le_sup_left (sup_le (sup_le
       ((zpowers_le.2 h.zD₂).trans le_sup_left) (h.A₂D₂.trans le_sup_left)) le_sup_right))
     (sup_le le_sup_left (le_sup_right.trans le_sup_right))
-  have hU : 𝒰₃ ≤ normalizer (D₂ : Set G) := fun u hu => mem_normalizer_of_conj_mem fun d hd =>
+  have hU : 𝒰₃ ≤ normalizer (D₂ : Set G) := fun u hu => mem_normalizer_of_forall fun d hd =>
     h.hD₂n u (U₃_le_N₂_of he hzC hz hu) d hd
   have hs' : s ∈ ((D₂ ⊔ 𝒰₃ : Subgroup G) : Set G) := by
     rw [← hS]
@@ -196,7 +200,7 @@ theorem PtFull.exists_T₂ : ∃ T₂ : Subgroup G,
       T₂ ≤ normalizer (D₂ : Set G) ∧ Nat.card T₂ = 2 ^ 17 := by
   have hK₂card : Nat.card (𝔑 ⊓ normalizer ((𝔅 ⊓ D₂ : Subgroup G) : Set G) : Subgroup G) =
       3 * 2 ^ 17 := by
-    have h1 := relIndex_mul_card_of_le h.N_inf_N₂_le
+    have h1 := relIndex_mul_natCard h.N_inf_N₂_le
     rw [h.relIndex_K₂_eq_two, h.card_N_inf_N₂] at h1
     omega
   obtain ⟨T₂, hTcard, hST, hTK⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
@@ -209,17 +213,17 @@ theorem PtFull.exists_T₂ : ∃ T₂ : Subgroup G,
   have hTN : T₂ ≤ 𝔑 := hTK.trans inf_le_left
   have hTU : T₂ ≤ normalizer ((𝔅 ⊓ D₂ : Subgroup G) : Set G) := hTK.trans inf_le_right
   have hidx : (D₂ ⊔ 𝒮_H).relIndex T₂ = 2 := by
-    have h1 := relIndex_mul_card_of_le hST
+    have h1 := relIndex_mul_natCard hST
     rw [h.card_S₂, hTcard] at h1
     omega
   have hnorm : ((D₂ ⊔ 𝒮_H).subgroupOf T₂).Normal := normal_of_index_eq_two hidx
   have hS : ∀ x ∈ T₂, ∀ s ∈ D₂ ⊔ 𝒮_H, x * s * x⁻¹ ∈ D₂ ⊔ 𝒮_H := fun x hx s hs =>
     mem_subgroupOf.1 (hnorm.conj_mem ⟨s, hST hs⟩ (mem_subgroupOf.2 hs) ⟨x, hx⟩)
-  have hzU : z ∈ 𝔅 ⊓ D₂ := mem_inf.2 ⟨mem_sup_left (mem_zpowers z), h.zD₂⟩
+  have hzU : z ∈ 𝔅 ⊓ D₂ := mem_inf.2 ⟨Subgroup.mem_sup_left (mem_zpowers z), h.zD₂⟩
   have hAU : ∀ a ∈ 𝒜₂, ∀ u ∈ 𝔅 ⊓ D₂, a * u = u * a := by
     intro a ha u hu
     rw [h.U₂_eq] at hu
-    have haP : a ∈ 𝒜₂ ⊔ (C₁ ⊓ D₂) := mem_sup_left ha
+    have haP : a ∈ 𝒜₂ ⊔ (C₁ ⊓ D₂) := Subgroup.mem_sup_left ha
     have hle : zpowers z ⊔ 𝒫₂ ≤ centralizer ({a} : Set G) := sup_le
       (zpowers_le.2 (mem_centralizer_singleton_iff.2 (mul_comm_z hzC (pullSub_le φ _ ha)).symm))
       (fun p hp => mem_centralizer_singleton_iff.2 (h.hPcomm p (by rw [← h.K₀_eq]; exact hp) a haP))
@@ -227,7 +231,7 @@ theorem PtFull.exists_T₂ : ∃ T₂ : Subgroup G,
   have hA : ∀ x ∈ T₂, ∀ a ∈ 𝒜₂, x * a * x⁻¹ ∈ 𝒜₂ := by
     intro x hx a ha
     rw [← h.P₂_inf_H]
-    refine mem_inf.2 ⟨h.conj_mem_P₂ (hTN hx) (mem_sup_left ha),
+    refine mem_inf.2 ⟨h.conj_mem_P₂ (hTN hx) (Subgroup.mem_sup_left ha),
       mem_centralizer_singleton_iff.2 ?_⟩
     have hu : x⁻¹ * z * x⁻¹⁻¹ ∈ 𝔅 ⊓ D₂ := (mem_normalizer_iff.1 (hTU (inv_mem hx)) z).1 hzU
     rw [inv_inv] at hu
@@ -235,8 +239,8 @@ theorem PtFull.exists_T₂ : ∃ T₂ : Subgroup G,
     calc x * a * x⁻¹ * z = x * (a * (x⁻¹ * z * x)) * x⁻¹ := by group
       _ = x * ((x⁻¹ * z * x) * a) * x⁻¹ := by rw [h1]
       _ = z * (x * a * x⁻¹) := by group
-  refine fun x hx => mem_normalizer_of_conj_mem fun d hd => ?_
-  refine h.mem_D₂_of_centralizes (hS x hx d (mem_sup_left hd)) fun a ha => ?_
+  refine fun x hx => mem_normalizer_of_forall fun d hd => ?_
+  refine h.mem_D₂_of_centralizes (hS x hx d (Subgroup.mem_sup_left hd)) fun a ha => ?_
   have ha' : x⁻¹ * a * x ∈ 𝒜₂ := by
     have h1 := hA x⁻¹ (inv_mem hx) a ha
     rwa [inv_inv] at h1
@@ -309,7 +313,7 @@ theorem standard_binary_symplectic_six_epsilon_one_point_radical_normalizer :
         congrArg Prod.snd (h.toLagBase.kap_levi_conj g (h.C₂D₂ hc))⟩⟩,
     h.characteristic_C₁, fun α x => ?_, h.toLagBase.characteristic_E₂,
     h.toLagBase.characteristic_C₂, h.E₂D₂.trans h.hD₂N,
-    isElementaryAbelian_of_forall
+    IsElementaryAbelian.two_of_forall_mul_self
       (fun x hx y hy => congrArg Subtype.val (h.hE₂c.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
       (fun x hx => (sq x).symm.trans (h.hE₂sq x hx)),
     fun X hX hXe hXc => h.toLagBase.eq_E₂_of_le_N₂ h.hinf hX hXe hXc,

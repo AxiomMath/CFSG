@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.McLDcePsi
 public import CFSG.Certificates.Kernel.DceTwCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 namespace CFSG.Certificates.McLD
 
@@ -23,7 +25,7 @@ theorem gInner_inv (ok : ℕ → Bool) : ∀ n S, GInv ok S → GInv ok (gInner 
   | n + 1, S, h => by
     change GInv ok (Loop.strictN (Bool.rec (motive := fun _ => ℕ) 0 (Nat.succ S)
       (Th.andB (Nat.blt 0 S) (ok (Nat.sub S 1)))) (gInner ok n))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     apply gInner_inv ok n
     cases hc : Th.andB (Nat.blt 0 S) (ok (Nat.sub S 1))
     · intro k hk
@@ -43,7 +45,7 @@ theorem gRun_inv (ok : ℕ → Bool) : ∀ (Cs : List ℕ) (S : ℕ), GInv ok S 
   | [], _, h => h
   | C :: Cs, S, h => by
     change GInv ok (Loop.strictN (gInner ok (Nat.land C 65535) S) (gRun ok Cs))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact gRun_inv ok Cs _ (gInner_inv ok _ _ h)
 
 theorem runGom_eq (HB GB OB : ℕ → ℕ) (I0 nH : ℕ) (Cs : List ℕ) (S : ℕ) :
@@ -97,27 +99,6 @@ public theorem gE_orbit (hTL : TL = 3) (hNL : NL = 4) (hlet : McL.Dce.lettersOK 
 def SortInv (get : ℕ → ℕ) (m S : ℕ) : Prop :=
   S = 0 ∨ ∃ L : List ℕ, (∀ q ∈ L, q < m ∧ 0 < get q ∧ get q ≤ S >>> 20) ∧
     L.Pairwise (fun a b => get b < get a) ∧ S % 2 ^ 20 ≤ L.length + 1
-
-theorem m20_eq : (1048575 : ℕ) = 2 ^ 20 - 1 := rfl
-
-theorem lor_shl_mod (a b k : ℕ) : (a ||| b <<< k) % 2 ^ k = a % 2 ^ k := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, Nat.testBit_or, Nat.testBit_shiftLeft]
-  by_cases hi : i < k
-  · simp [hi]
-  · simp [hi]
-
-theorem lor_shl_shr (a b k : ℕ) : (a ||| b <<< k) >>> k = (a >>> k) ||| b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_shiftRight, Nat.testBit_or, Nat.testBit_or, Nat.testBit_shiftLeft,
-    Nat.testBit_shiftRight]
-  simp
-
-theorem le_lor_right (a b : ℕ) : b ≤ a ||| b := by
-  rw [Nat.or_comm]
-  exact Nat.left_le_or
 
 theorem pw_mem {R : ℕ → ℕ → Prop} : ∀ {L : List ℕ}, L.Pairwise R → ∀ a ∈ L, ∀ b ∈ L, a ≠ b →
     R a b ∨ R b a
@@ -178,7 +159,7 @@ theorem sortInner_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (n J S : ℕ), Sort
       (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ S => S)
         (fun _ ih2 J S => (fun q => Loop.strictN (sortOne get m q S) (ih2 (Nat.shiftRight J qb)))
           (McL.Dce.bits J (nat_lit 0) qb)) n (Nat.shiftRight J qb)))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact sortInner_inv get qb m n _ _ (sortOne_inv get m _ S h)
 
 theorem runSorted_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (Cs : List ℕ) (S : ℕ), SortInv get m S →
@@ -190,7 +171,7 @@ theorem runSorted_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (Cs : List ℕ) (S 
           (McL.Dce.bits J (nat_lit 0) qb))
         (Nat.land C (nat_lit 65535)) (Nat.shiftRight C (nat_lit 16)) S)
       (McL.Dce.runSorted get qb m Cs))
-    rw [strictN_eq]
+    rw [F2W.strictN_eq]
     exact runSorted_inv get qb m Cs _ (sortInner_inv get qb m _ _ _ h)
 
 public theorem runSorted_spec {get : ℕ → ℕ} {qb m S1 : ℕ} {Cs : List ℕ}

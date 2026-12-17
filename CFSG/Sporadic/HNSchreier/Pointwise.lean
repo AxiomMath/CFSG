@@ -1,14 +1,11 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.Sylow3
-public import CFSG.Sporadic.HNSchreier.PointwiseCheck
 public import Certificates.Certificate2096
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
 public import Certificates.Certificate2107
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public noncomputable section
 
@@ -43,7 +40,7 @@ theorem pointwise_parts :
     (∀ j < 12, (boolWordArr PA QA PointwiseData.ufix)[j]! = j ↔ j = 0) ∧
     (∀ b < 12, (boolWordArr PA QA PointwiseData.tw[b]!)[0]! = b) ∧
     PA[7]! = 7 ∧ ∀ j < 12, P2A[j]! ≠ j := by
-  have h := pointwise_cert
+  have h := CertificateChecks.KernelSporSch.HNPt2103.pointwiseChecks_ok
   unfold pointwiseChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← natStrongArr_eq] at h
@@ -168,20 +165,20 @@ theorem theta_k1 :
     PRep 12 PA (thetaJ ⟨k1J, k1J_mem⟩ : Perm (Fin 12)) := by
   have e : (thetaJ ⟨k1J, k1J_mem⟩ : Perm (Fin 12)) = natWord PointwiseData.k1 := thetaJ_hWord _
   rw [e]
-  exact prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.1 (prep_natWord pointwise_parts.2.2.1)
+  exact HNOddCore.prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.1 (prep_natWord pointwise_parts.2.2.1)
 
 theorem theta_k2 :
     PRep 12 QA (thetaJ ⟨k2J, k2J_mem⟩ : Perm (Fin 12)) := by
   have e : (thetaJ ⟨k2J, k2J_mem⟩ : Perm (Fin 12)) = natWord PointwiseData.k2 := thetaJ_hWord _
   rw [e]
-  exact prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.2.1
+  exact HNOddCore.prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.2.1
     (prep_natWord pointwise_parts.2.2.2.1)
 
 theorem theta_ck1 :
     PRep 12 P2A (thetaJ ⟨ck1J, ck1J_mem⟩ : Perm (Fin 12)) := by
   have e : (thetaJ ⟨ck1J, ck1J_mem⟩ : Perm (Fin 12)) = natWord PointwiseData.c1 := thetaJ_hWord _
   rw [e]
-  exact prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact HNOddCore.prep_of_peq_left pointwise_parts.2.2.2.2.2.2.2.2.2.2.2.2.1
     (prep_natWord pointwise_parts.2.2.2.2.1)
 
 theorem eq_one_of_comm_k12
@@ -327,9 +324,5 @@ theorem eq_one_of_fix_HJ
   have : g ∈ fixAutSub α := by rw [htop]; trivial
   exact this
 
-
-theorem ctuc_hn_alternating_stabilizer_pointwise_automorphism_centralizer_trivial :
-    ∀ α : MulAut JH, (∀ h ∈ HJ, α h = h) → α = 1 :=
-  eq_one_of_fix_HJ
 
 end CFSG.Sporadic.HNSchreier

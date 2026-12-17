@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeShortModel
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotTorusConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,15 +15,9 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-theorem spCompl12_zero_eq : spCompl12 K 0 = longRootSp2 K 3 (0 : Fin 3) := by
-  rw [spCompl12_eq_suppGroup, longRootSp2_eq_suppGroup]
-  congr 1
-  ext t
-  rcases t with i | i <;> fin_cases i <;> simp [OffPQ, mem_coords]
-
 theorem a2Levi_zero_eq :
     a2Levi K 0 = (shortBlock K one_ne_two_three).range ⊔ longRootSp2 K 3 (0 : Fin 3) := by
-  rw [a2Levi, spCompl12_zero_eq]
+  rw [a2Levi, spCompl12_zero_eq_longRootSp2]
 
 theorem commute_range_shortBlock_longRootSp2 {s v : StatedSp 3 K}
     (hs : s ∈ (shortBlock K one_ne_two_three).range) (hv : v ∈ longRootSp2 K 3 (0 : Fin 3)) :
@@ -53,14 +48,14 @@ theorem eq_one_of_mem_longRootSp2_of_commute {v : StatedSp 3 K}
     intro y
     obtain ⟨B, rfl⟩ := (longBlockEquivOne K).surjective y
     rw [← map_mul, ← map_mul, (mem_center_iff.1 hA) B]
-  rw [center_statedSp_eq_bot, mem_bot, MulEquiv.map_eq_one_iff] at hA'
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot, MulEquiv.map_eq_one_iff] at hA'
   rw [hA', map_one]
 
 theorem mem_range_shortBlock_of_mem_a2Levi {m : StatedSp 3 K} (hm : m ∈ a2Levi K 0)
     (hc : ∀ w ∈ longRootSp2 K 3 (0 : Fin 3), m * w = w * m) :
     m ∈ (shortBlock K one_ne_two_three).range := by
   rw [a2Levi_zero_eq] at hm
-  obtain ⟨s, hs, v, hv, rfl⟩ := F4Pilot.exists_mul_eq_of_mem_sup_of_commute
+  obtain ⟨s, hs, v, hv, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute
     (fun s hs v hv => commute_range_shortBlock_longRootSp2 hs hv) hm
   have hv1 : v = 1 := by
     refine eq_one_of_mem_longRootSp2_of_commute hv fun w hw => ?_
@@ -102,20 +97,20 @@ theorem exists_mem_a2Levi_conj_shortTorus [Finite K] (hK : 4 ≤ Nat.card K)
     intro w hw
     have hw' : w ∈ (spCoreFactor K 0 .a2).subgroupOf (spCoreLevi K 0 .a2) := by
       change (w : StatedSp 3 K) ∈ spCompl12 K 0
-      rw [spCompl12_zero_eq]
+      rw [spCompl12_zero_eq_longRootSp2]
       exact hw
     rw [← hS] at hw'
     obtain ⟨w', hw'S, hw'w⟩ := hw'
     refine ⟨w', ?_, (hιeq w').trans hw'w⟩
     have h1 : (w' : StatedSp 3 K) ∈ spCompl12 K 0 := hw'S
-    rwa [spCompl12_zero_eq] at h1
+    rwa [spCompl12_zero_eq_longRootSp2] at h1
   have hSL : ∀ m : a2Levi K 0, (m : StatedSp 3 K) ∈ (shortBlock K one_ne_two_three).range →
       ((ι m : a2Levi K 0) : StatedSp 3 K) ∈ (shortBlock K one_ne_two_three).range := by
     intro m hm
     refine mem_range_shortBlock_of_mem_a2Levi (ι m).2 fun w hw => ?_
     have hwM : w ∈ a2Levi K 0 := by
       rw [a2Levi_zero_eq]
-      exact mem_sup_right hw
+      exact Subgroup.mem_sup_right hw
     obtain ⟨w', hw'P, hw'⟩ := hSP ⟨w, hwM⟩ hw
     have hw'' : w = ((ι w' : a2Levi K 0) : StatedSp 3 K) := by rw [hw']
     have hmw : m * w' = w' * m :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperIrrGen
 public import CFSG.LieType.SeitzGeneration.HyperIrrNoncentral
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -286,11 +288,6 @@ theorem fourierProj_apply (ε : F) (j a b : Fin p) :
 theorem pow_mod_mul {y : F} (hy : y ^ p = 1) (x a : ℕ) : y ^ (x % p * a) = y ^ (x * a) := by
   rw [pow_mul, pow_mul, ← pow_eq_pow_mod x hy]
 
-theorem sum_fin_pow_root_eq_zero {y : F} (hy : y ^ p = 1) (hy1 : y ≠ 1) :
-    ∑ l : Fin p, y ^ (l : ℕ) = 0 := by
-  rw [Fin.sum_univ_eq_sum_range (fun l => y ^ l)]
-  exact geom_sum_root_eq_zero hy hy1
-
 theorem inv_pow_mul_pow_eq_one_iff {ε : F} (hε : IsPrimitiveRoot ε p) (j k : Fin p) :
     ε⁻¹ ^ (j : ℕ) * ε ^ (k : ℕ) = 1 ↔ j = k := by
   have hε0 : ε ≠ 0 := hε.ne_zero (by have := j.2; omega)
@@ -324,7 +321,7 @@ theorem orthDecomp_fourierProj (hpF : (p : F) ≠ 0) {ε : F} (hε : IsPrimitive
       mul_one, fourierProj_apply]
     field_simp
   · ext a b
-    rw [hsum, sum_fin_pow_root_eq_zero (root_pow_eq_one hεp _ _)
+    rw [hsum, geom_sum_fin_eq_zero (root_pow_eq_one hεp _ _)
       (fun h' => h ((inv_pow_mul_pow_eq_one_iff hε j k).1 h')), mul_zero, Matrix.zero_apply]
   · ext a b
     rw [Matrix.sum_apply, Matrix.one_apply]
@@ -341,7 +338,7 @@ theorem orthDecomp_fourierProj (hpF : (p : F) ≠ 0) {ε : F} (hε : IsPrimitive
       simp only [one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
         mul_one]
       exact inv_mul_cancel₀ hpF
-    · rw [sum_fin_pow_root_eq_zero (root_pow_eq_one hεp _ _)
+    · rw [geom_sum_fin_eq_zero (root_pow_eq_one hεp _ _)
         (fun h' => hab ((inv_pow_mul_pow_eq_one_iff hε b a).1 h').symm), ite_eq_right hab, mul_zero]
 
 theorem fourierProj_zero [NeZero p] (ε : F) : fourierProj ε (0 : Fin p) = projF := by
@@ -575,8 +572,8 @@ theorem eq_top_of_blocks (hp3 : 3 ≤ p) (hpF : (p : F) ≠ 0)
       (hne : finProdFinEquiv (i, j) ≠ finProdFinEquiv (k, l)) (c : F),
       SpecialLinearGroup.transvection hne c ∈ K' := by
     intro i k j l hjl hne c
-    obtain ⟨m, hmj, hml⟩ := exists_ne_pair hp3 j l
-    obtain ⟨l', hl'j, hl'm⟩ := exists_ne_pair hp3 j m
+    obtain ⟨m, hmj, hml⟩ := exists_ne_ne hp3 j l
+    obtain ⟨l', hl'j, hl'm⟩ := exists_ne_ne hp3 j m
     obtain ⟨X₁, hX₁, hX₁e⟩ := hB i j l' (Ne.symm hl'j) ((p : F) * c)
     obtain ⟨X₂, hX₂, hX₂e⟩ := hM l' m hl'm 1
     obtain ⟨X₃, hX₃, hX₃e⟩ := hB k m l hml 1
@@ -642,7 +639,7 @@ theorem eq_top_of_blocks (hp3 : 3 ≤ p) (hpF : (p : F) ≠ 0)
   by_cases hjl : j = l
   · subst hjl
     have hik : i ≠ k := fun h => hij (by rw [h])
-    obtain ⟨m, hmj, -⟩ := exists_ne_pair hp3 j j
+    obtain ⟨m, hmj, -⟩ := exists_ne_ne hp3 j j
     have h1 : finProdFinEquiv (i, j) ≠ finProdFinEquiv (i, m) := fun h =>
       hmj (by simpa using (congrArg Prod.snd (finProdFinEquiv.injective h)).symm)
     have h2 : finProdFinEquiv (i, m) ≠ finProdFinEquiv (k, j) := fun h =>

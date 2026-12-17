@@ -92,7 +92,7 @@ theorem exists_weyl_of_conj_torus {s s' g : ModGL .G2 K} (hs : s ∈ torusGroup 
   obtain ⟨h1, -⟩ := hinj
   obtain ⟨h₀, hh₀, u₀, hu₀, rfl⟩ := exists_torus_mul_of_mem_borel hb
   have hsu₀ : s * u₀ * s⁻¹ ∈ posUnipotent .G2 K := torus_conj_mem_posUnipotent hs hu₀
-  have hc : s * h₀ = h₀ * s := torus_mul_comm hs hh₀
+  have hc : s * h₀ = h₀ * s := ClassicalInvolution.G2D4Models.g2_torusGroup_commute hs hh₀
   have e2 : s * u₀ * s⁻¹ * (s * n * s'⁻¹ * n⁻¹) = u₀ := by
     calc s * u₀ * s⁻¹ * (s * n * s'⁻¹ * n⁻¹) =
         h₀⁻¹ * (s * (h₀ * u₀) * s⁻¹ * (s * n * s'⁻¹ * n⁻¹)) := by

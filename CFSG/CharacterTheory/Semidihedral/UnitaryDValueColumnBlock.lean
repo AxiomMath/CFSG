@@ -17,13 +17,6 @@ theorem exists_maximal_ideal_residue_three :
   obtain ⟨⟨m, hm, h3⟩, hchar⟩ := CFSG.BlockBasics.residue_prime_existence 3 Nat.prime_three
   exact ⟨m, hm, hchar m hm h3⟩
 
-theorem exists_principal_label {G : Type*} [Group G] [Fintype G]
-    (basis : FiniteIrreducibleCharacterBasis G) :
-    ∃ label : basis.index, (basis.representation label).character = 1 := by
-  obtain ⟨label, hlabel⟩ := finiteIrreducibleCharacterBasis_contains_irreducible basis
-    (principalFiniteComplexRepresentation G) (principalFiniteComplexRepresentation_isIrreducible G)
-  exact ⟨label, hlabel.trans (principalFiniteComplexRepresentation_character G)⟩
-
 theorem principal_column_norm {G : Type*} [Group G] [Fintype G]
     (basis : FiniteIrreducibleCharacterBasis G) (ideal : Ideal ComplexAlgebraicIntegers)
     [ideal.IsMaximal] (prime : ℕ) [Fact prime.Prime]
@@ -41,7 +34,7 @@ theorem principal_column_norm {G : Type*} [Group G] [Fintype G]
   obtain ⟨K, hKn, hcop, hquot⟩ := hcompl
   obtain ⟨localBasis⟩ :=
     finiteIrreducibleCharacterBasis_exists (G := Subgroup.centralizer (Subgroup.zpowers u : Set G))
-  obtain ⟨localPrincipal, hlocalPrincipal⟩ := exists_principal_label localBasis
+  obtain ⟨localPrincipal, hlocalPrincipal⟩ := Principal.FiveKernel.exists_principal_label localBasis
   obtain ⟨h1, h2, h3⟩ :=
     CFSG.RankTwoShapes.principal_primary_column_centralizer_norm_of_normal_complement basis
       ideal prime principal hprincipal u e hu localBasis localPrincipal hlocalPrincipal K hcop

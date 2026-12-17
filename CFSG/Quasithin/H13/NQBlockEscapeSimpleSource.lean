@@ -68,7 +68,7 @@ theorem complementaryEscapeSimpleSourceY_of (h1323 : Stmt13_1_2_three)
         exact three_dvd_half_order hs hs5
       obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 h3K
       have hx3 : x ^ 3 = 1 := hx ▸ pow_orderOf_eq_one x
-      exact CFSG.Quasithin.SteinbergBS.le_pRank_of_card (by norm_num)
+      exact RankThree.GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card (by norm_num)
         (CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hx3) (by rw [Nat.card_zpowers, hx, pow_one])
     have hcop : ¬ 3 ∣ Nat.card ↥(CFSG.pCore 2 ↥B) := by
       intro hdvd
@@ -92,7 +92,7 @@ theorem complementaryEscapeSimpleSourceY_of (h1323 : Stmt13_1_2_three)
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top] at h2
     omega
   · have hpsu : CFSG.Quasithin.IsPSU 3 3 1 (↥B ⧸ CFSG.pCore 2 ↥B) :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h5
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h5
     have h2 := CFSG.Quasithin.pRank_three_psu33 hpsu
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top] at h2
     omega

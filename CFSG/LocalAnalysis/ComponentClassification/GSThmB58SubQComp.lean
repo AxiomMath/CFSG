@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubQ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58SubW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecData
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -91,7 +93,7 @@ theorem eq_of_isPComponent_centralizer_sub (h' : Hyp59 (h.subQuot y)) {N M : Sub
     have : Group.IsPerfect ↥Λ := hcomp.1.1
     exact Subgroup.commutator_eq_self
   have himg : (⁅N, M⁆.subgroupOf (h.secSub y)).map (h.subQ y) = Λ := by
-    rw [← SubWAux.commutator_subgroupOf hNH hMH, map_commutator, hNΛ, hMΛ, hperf]
+    rw [← rcs_commutator_subgroupOf hNH hMH, map_commutator, hNΛ, hMΛ, hperf]
   set Ô := ((oddCoreIn M).subgroupOf (h.secSub y)).map (h.subQ y) with hÔ
   have hOM : oddCoreIn M ≤ M := map_subtype_le _
   have hÔΛ : Ô ≤ Λ := by
@@ -110,7 +112,7 @@ theorem eq_of_isPComponent_centralizer_sub (h' : Hyp59 (h.subQuot y)) {N M : Sub
     rw [h4] at h3
     exact Nat.not_coprime_of_dvd_of_dvd one_lt_two dvd_rfl (h2.trans h3)
       (pPrimeCore_coprime_card (p := 2) (G := ↥M))
-  have heven : Even (Nat.card Λ) := even_card_of_isQuasisimple' hcomp.1
+  have heven : Even (Nat.card Λ) := GH74.GLS.Prop27.even_card_of_quasisimple hcomp.1
   apply hodd
   rw [le_antisymm hÔΛ hΛÔ]
   exact even_iff_two_dvd.mp heven

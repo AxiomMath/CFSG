@@ -14,7 +14,6 @@ public import CFSG.Combinatorics.AperiodicOppositeComponents
 public import CFSG.Combinatorics.AperiodicSixteenGraphDistances
 public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.Statements
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
@@ -22,13 +21,16 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdBalOuter
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Goldschmidt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Reduce
 public import CFSG.Milestones.SG_two_signalizer_completeness
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem exists_lift_of_twoSec {x : G} (hx2 : x * x = 1) (hx1 : x ≠ 1) {y : G}
     exact orderOf_eq_prime (by rw [pow_two]; exact hx2) hx1
   have hPcard : Nat.card P = 2 * Nat.card T := by
     rw [hP, Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hThat,
-      card_comap_mk' N T, hNcard, mul_comm]
+      card_comap_mk N T, hNcard, mul_comm]
   refine ⟨P, ?_, ?_, ?_, hPcard⟩
   · obtain ⟨k, hk⟩ := hT.exists_card_eq
     exact IsPGroup.of_card (n := k + 1) (by rw [hPcard, hk, pow_succ]; ring)
@@ -110,7 +112,7 @@ theorem exists_two_subgroup_of_wreath {t : X} {A : Subgroup X} {m : ℕ} (hm : 4
   have hKK' : K ≤ centralizer (K' : Set X) := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc
   have hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := fun a ha b hb =>
     (mem_centralizer_iff.1 (hKK' ha) b hb).symm
-  have hcen : center K = ⊥ := center_eq_bot_of_alt hm eK
+  have hcen : center K = ⊥ := center_eq_bot_of_mulEquiv_alt hm eK
   have hconjK' : ∀ a ∈ K, t * a * t⁻¹ ∈ K' := fun a ha => ⟨a, ha, by simp [MulAut.conj_apply]⟩
   have hKK'bot : ∀ a ∈ K, a ∈ K' → a = 1 := by
     intro a ha ha'
@@ -241,7 +243,7 @@ theorem card_centralizer_three_of_hn {W : Type*} [Group W] [Finite W]
     Nat.card (centralizer ({x} : Set W)) = 544320 := by
   have e' : W ≃* JH := e.trans hnEquivJ
   have hs' : orderOf (e' x) = 3 := by rw [MulEquiv.orderOf_eq]; exact hx
-  have hcard := @card_centralizer_of_mulEquiv W ↥JH _ inferInstance e' x
+  have hcard := @card_centralizer_equiv W ↥JH _ inferInstance e' x
   have h7 : 7 ∣ Nat.card (centralizer ({x} : Set W)) := by
     have hu' : u ∈ centralizer ({x} : Set W) := mem_centralizer_singleton_iff.2 hxu.symm
     have h1 := orderOf_dvd_natCard (⟨u, hu'⟩ : centralizer ({x} : Set W))
@@ -251,11 +253,11 @@ theorem card_centralizer_three_of_hn {W : Type*} [Group W] [Finite W]
   have h29160 : Nat.card (CJ (sJ 2)) = 29160 := card_CJ_s3
   rcases (order_three_classes (e' x)).1 hs' with h | h
   · obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← hc, card_centralizer_conj]
+    rw [← hc, card_centralizer_conj24650]
     exact h544
   · exfalso
     obtain ⟨c, hc⟩ := isConj_iff.1 h
-    rw [← hc, card_centralizer_conj, h29160] at h7
+    rw [← hc, card_centralizer_conj24650, h29160] at h7
     revert h7
     decide
 

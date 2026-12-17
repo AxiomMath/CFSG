@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26E4X
+import CFSG.ClassicalInvolution.Asc77.AscT8S2Key
+import CFSG.ClassicalInvolution.Q3.Q3T8C262A
 
 public section
 
@@ -11,30 +13,9 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.Thompson
 open CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Disconnected (DConnected DEdgeless)
 
-theorem perm4_partner_transp : ∀ a : Equiv.Perm (Fin 4), s26IsTransp a →
-    ∃ b : Equiv.Perm (Fin 4), s26IsTransp b ∧ b ≠ a ∧ a * b = b * a := by decide
-
-theorem perm4_eq_of_comm_transp {a b c : Equiv.Perm (Fin 4)} (ha : s26IsTransp a)
-    (hb : s26IsTransp b) (hc : s26IsTransp c) (hba : b ≠ a) (hab : a * b = b * a) (hca : c ≠ a)
-    (hac : a * c = c * a) : c = b := by
-  by_contra hcb
-  exact (s26_perm4_comm a b c ha hb (Ne.symm hba) hab hc hca hcb).1 hac.symm
-
 section Gen
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
-
-theorem s26Elt_eq_iff_gen (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W) :
-    s26Elt ρ = s26Elt σ ↔ ρ.K = σ.K :=
-  ⟨fun h => c.K_eq_of_img_eq ρ σ (congrArg Subtype.val h),
-    fun h => Subtype.ext (c.img_eq_of_K_eq ρ σ h)⟩
-
-theorem conj_involution_of_noncomm_gen (c : Q3CL.Thompson.Ctx Ω W) (σ ρ : Rep Ω W)
-    (hnc : σ.img * ρ.img ≠ ρ.img * σ.img) {zσ j : G} (hz : IsUniqueInvolution σ.K zσ)
-    (hj : IsUniqueInvolution ρ.K j) : σ.r * j * σ.r⁻¹ = zσ * j := by
-  have hne : σ.K ≠ ρ.K := fun h => hnc (by rw [c.img_eq_of_K_eq σ ρ h])
-  have hnot : ρ.K ∉ omegaNbr Ω σ.K := fun h => hnc (c.comm_of_omega σ ρ h)
-  exact c.conj_involution σ ρ hne hnot hz hj
 
 end Gen
 
@@ -64,15 +45,15 @@ theorem TightStd8R.exists_third_S4 (hs : TightStd8R r n Rd Sd z J S R T W t)
     mem_normalizer_iff_conjSub_eq.mpr (hs.hW.2.2 s hs')
   have hRD : R ∈ DSet Ω W := ⟨hRΩ, fun x hx => hSN x (hRS hx)⟩
   have hTD : T ∈ DSet Ω W := ⟨hTΩ, fun x hx => hSN x (hTS hx)⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hRΩ hRK
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hTΩ hTJ
   obtain ⟨r₀, hr, hrW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hRD
   obtain ⟨t', ht', htW⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW hTD
   let ρ : Rep Ω W := ⟨K, R, r₀, hK, hRD, hRsyl, hr, hrW⟩
   let σ : Rep Ω W := ⟨J, T, t', hJΩ, hTD, hTsyl, ht', htW⟩
   have hTT := Q3T6.Mu.isTT_muDelta hP hW
   have hTT' := T7A.isTT_map_equiv hTT φ
-  have hρσ : s26Elt ρ ≠ s26Elt σ := fun h => hs.hJ.2.1 ((s26Elt_eq_iff_gen c ρ σ).mp h).symm
+  have hρσ : s26Elt ρ ≠ s26Elt σ := fun h => hs.hJ.2.1 ((Q3T8.Asc77.s26Elt_eq_iff c ρ σ).mp h).symm
   have hcomm : s26Elt ρ * s26Elt σ = s26Elt σ * s26Elt ρ :=
     Subtype.ext (c.comm_of_omega ρ σ hs.hJ)
   have hex : ∃ P ∈ DSet Ω W, ∃ M ∈ Ω, IsSylow2In P M ∧ M ≠ K ∧ M ≠ J := by
@@ -86,11 +67,11 @@ theorem TightStd8R.exists_third_S4 (hs : TightStd8R r n Rd Sd z J S R T W t)
       by_cases hMK : M = K
       · left
         rw [hdρ']
-        exact (s26Elt_eq_iff_gen c ρ' ρ).mpr hMK
+        exact (Q3T8.Asc77.s26Elt_eq_iff c ρ' ρ).mpr hMK
       · right
         have hMJ : M = J := hno R' hR' M hM hR'M hMK
         rw [hdρ']
-        exact (s26Elt_eq_iff_gen c ρ' σ).mpr hMJ
+        exact (Q3T8.Asc77.s26Elt_eq_iff c ρ' σ).mpr hMJ
     obtain ⟨τ, hτT, hτ1, hτ2⟩ := s26_perm4_third (φ (s26Elt ρ)) (φ (s26Elt σ))
     have hτΔ : τ ∈ φ '' muDelta Ω W := (s26_tt_iff hTT' τ).mpr hτT
     obtain ⟨d, hd, rfl⟩ := hτΔ
@@ -103,8 +84,8 @@ theorem TightStd8R.exists_third_S4 (hs : TightStd8R r n Rd Sd z J S R T W t)
   let ρP : Rep Ω W := ⟨M, P, rP, hMΩ, hPD, hPM, hrP, hrPW⟩
   have hcommP : s26Elt σ * s26Elt ρP = s26Elt ρP * s26Elt σ :=
     Subtype.ext (c.comm_of_omega σ ρP hnbr)
-  have hPρ : s26Elt ρP ≠ s26Elt ρ := fun h => hMK ((s26Elt_eq_iff_gen c ρP ρ).mp h)
-  have hPσ : s26Elt ρP ≠ s26Elt σ := fun h => hMJ ((s26Elt_eq_iff_gen c ρP σ).mp h)
+  have hPρ : s26Elt ρP ≠ s26Elt ρ := fun h => hMK ((Q3T8.Asc77.s26Elt_eq_iff c ρP ρ).mp h)
+  have hPσ : s26Elt ρP ≠ s26Elt σ := fun h => hMJ ((Q3T8.Asc77.s26Elt_eq_iff c ρP σ).mp h)
   have hmem : ∀ ρ' : Rep Ω W, s26IsTransp (φ (s26Elt ρ')) := fun ρ' =>
     (s26_tt_iff hTT' (φ (s26Elt ρ'))).mp ⟨s26Elt ρ', s26Elt_mem ρ', rfl⟩
   have hρσ' : φ (s26Elt ρ) ≠ φ (s26Elt σ) := fun h => hρσ (φ.injective h)
@@ -149,11 +130,11 @@ theorem TightStd8R.exists_unique_member_S4 (hs : TightStd8R r n Rd Sd z J S R T 
   have hTT' := T7A.isTT_map_equiv hTT φ₂
   have hmem : ∀ ρ : Rep Ω W₂, s26IsTransp (φ₂ (MuTab.muTabElt ρ)) := fun ρ =>
     (s26_tt_iff hTT' _).mp ⟨_, MuTab.muTabElt_mem ρ, rfl⟩
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
   have hRD : R ∈ DSet Ω W₂ := ⟨hs.hR.1, fun x hx => hSN x (hRS₂ hx)⟩
   obtain ⟨r₀, hr₀R, hr₀W⟩ := Q3CL.Thompson.exists_not_mem_of_mem_D hΩ hW₂ hRD
   let ρK : Rep Ω W₂ := ⟨K, R, r₀, hK, hRD, hRsyl, hr₀R, hr₀W⟩
-  obtain ⟨b, hbT, hba, hab⟩ := perm4_partner_transp _ (hmem ρK)
+  obtain ⟨b, hbT, hba, hab⟩ := T8S2.s26_perm4_partner _ (hmem ρK)
   obtain ⟨d, hd, hdb⟩ : b ∈ φ₂ '' muDelta Ω W₂ := (s26_tt_iff hTT' b).mpr hbT
   obtain ⟨σ, rfl⟩ := MuTab.exists_rep_of_mem_muDelta hd
   have hne : ρK.K ≠ σ.K := fun e =>
@@ -172,7 +153,7 @@ theorem TightStd8R.exists_unique_member_S4 (hs : TightStd8R r n Rd Sd z J S R T 
     obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hV₀U
     exact h4
   have hzLV : zL ∈ L ⊓ W₂ := T3.mem_of_isPGroup hzL inf_le_left hV₀2 (by omega)
-  obtain ⟨ρL, hρL⟩ := exists_rep_of_involution_mem_gen c₂ hP.cls hL hzL hzLV.2
+  obtain ⟨ρL, hρL⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c₂ hP.cls hL hzL hzLV.2
   have hρLL : ρL.K = L := hρL
   have hrLX : ρL.r ∈ X := by
     have h1 : ρL.r ∈ ρL.K := ρL.hRK.1 ρL.hr
@@ -186,7 +167,7 @@ theorem TightStd8R.exists_unique_member_S4 (hs : TightStd8R r n Rd Sd z J S R T 
       have hLK : L = K := by rw [← hρLL, hKL]
       exact hKX (hLK ▸ hLX)
     · have hc : φ₂ (MuTab.muTabElt ρL) = b := by
-        refine perm4_eq_of_comm_transp (hmem ρK) hbT (hmem ρL) hba hab ?_ ?_
+        refine T8S2.s26_perm4_eq_of_comm (hmem ρK) hbT (hmem ρL) hba hab ?_ ?_
         · intro e
           exact hKL ((Q3T6.Mu.muTabElt_eq_iff hP hW₂ ρL ρK).mp (φ₂.injective e))
         · rw [← map_mul, ← map_mul, hcm]
@@ -198,9 +179,9 @@ theorem TightStd8R.exists_unique_member_S4 (hs : TightStd8R r n Rd Sd z J S R T 
     have hnc' : ρL.img * ρK.img ≠ ρK.img * ρL.img := fun e => hnc e.symm
     have hzL' : IsUniqueInvolution ρL.K zL := by rw [hρLL]; exact hzL
     have hconj : ρK.r * zL * ρK.r⁻¹ = z * zL :=
-      conj_involution_of_noncomm_gen c₂ ρK ρL hnc hs.hz hzL'
+      Q3CL.Thompson.Ctx.conj_involution_of_noncomm c₂ ρK ρL hnc hs.hz hzL'
     have hconj' : ρL.r * z * ρL.r⁻¹ = zL * z :=
-      conj_involution_of_noncomm_gen c₂ ρL ρK hnc' hzL' hs.hz
+      Q3CL.Thompson.Ctx.conj_involution_of_noncomm c₂ ρL ρK hnc' hzL' hs.hz
     have hsq : (z * zL) * (z * zL) = 1 := by
       rw [← hconj]
       calc ρK.r * zL * ρK.r⁻¹ * (ρK.r * zL * ρK.r⁻¹) = ρK.r * (zL * zL) * ρK.r⁻¹ := by group

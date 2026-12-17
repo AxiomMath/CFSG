@@ -42,11 +42,11 @@ theorem coeffVec_threeAArg :
 theorem torLift_threeAArg_eq :
     torLift hK hω threeAArg = threeASU hω := by
   apply Subtype.ext
-  change (TauCeti.diagGL (coeffVec hK hω (threeAArg : Multiplicative (Fin 6 → ZMod 3))) :
+  change (Matrix.GeneralLinearGroup.diagonal (coeffVec hK hω (threeAArg : Multiplicative (Fin 6 → ZMod 3))) :
       GL (Fin 6) K) =
     ((threeASU hω : ↥(LargeEvenSUGroup (Fin 6) K (2 ^ 1))) : GL (Fin 6) K)
   ext i j
-  rw [TauCeti.diagGL_coe, coe_threeASU, coeffVec_threeAArg]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, coe_threeASU, coeffVec_threeAArg]
   fin_cases i <;> fin_cases j <;> simp [threeAMatrix, unitOmega]
 
 theorem torHom_threeAArg :

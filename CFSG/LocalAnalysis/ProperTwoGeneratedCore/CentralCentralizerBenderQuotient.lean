@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBenderSquares
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -24,10 +29,10 @@ abbrev benderImage (H : Subgroup G) (x : G) : Subgroup (BenderQuotient x) :=
 
 theorem isInvolution_benderMk (hx : orderOf x = 2) {u : EscapingQuotient x} (hu : orderOf u = 2)
     (hux : u ≠ escapingBar x) : IsInvolution (benderMk x u) := by
-  refine ⟨fun h => ?_, by rw [← map_pow, pow_two, mul_self_eq_one_of_orderOf_eq_two hu, map_one]⟩
+  refine ⟨fun h => ?_, by rw [← map_pow, pow_two, mul_self_of_orderOf_eq_two hu, map_one]⟩
   have hmem : u ∈ Subgroup.zpowers (escapingBar x) := by
     rwa [← QuotientGroup.ker_mk' (Subgroup.zpowers (escapingBar x)), MonoidHom.mem_ker]
-  rcases eq_one_or_eq_of_mem_zpowers (escaping_orderOf_mk x (orderOf_escapingSelf hx)) hmem with
+  rcases involution_zpowers_elements (escaping_orderOf_mk x (orderOf_escapingSelf hx)) hmem with
     h1 | h1
   · rw [h1, orderOf_one] at hu
     exact absurd hu (by decide)
@@ -44,24 +49,17 @@ theorem exists_involution_lift_benderMk (hx : orderOf x = 2)
   have hux : u ≠ escapingBar x := fun h => hy.1 (by
     rw [h]
     exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_zpowers _))
-  rcases eq_one_or_eq_of_mem_zpowers (escaping_orderOf_mk x (orderOf_escapingSelf hx)) hu2 with
+  rcases involution_zpowers_elements (escaping_orderOf_mk x (orderOf_escapingSelf hx)) hu2 with
     h | h
   · refine ⟨u, rfl, orderOf_eq_prime h fun h1 => hy.1 ?_, hux⟩
     rw [h1, map_one]
   · exact absurd h (hsq u)
 
-theorem eq_one_of_pow_two_pow_eq_one_of_odd {Y : Type*} [Group Y] [Finite Y] {K : Subgroup Y}
-    (hK : Odd (Nat.card K)) {a : Y} (ha : a ∈ K) {k : ℕ} (hk : a ^ 2 ^ k = 1) : a = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card K) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hK)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hk)
-    (Subgroup.orderOf_dvd_natCard K ha))
-
 theorem mem_zpowers_of_comap_odd {N : Subgroup (BenderQuotient x)} (hN : Odd (Nat.card N))
     {p : EscapingQuotient x} (hp : p ∈ N.comap (benderMk x)) {k : ℕ} (hk : p ^ 2 ^ k = 1) :
     p ∈ Subgroup.zpowers (escapingBar x) := by
   rw [← QuotientGroup.ker_mk' (Subgroup.zpowers (escapingBar x)), MonoidHom.mem_ker]
-  exact eq_one_of_pow_two_pow_eq_one_of_odd hN hp (by rw [← map_pow, hk, map_one])
+  exact eq_one_of_two_elem hN hp (by rw [← map_pow, hk, map_one])
 
 namespace EscapingQuotientData
 
@@ -130,7 +128,7 @@ theorem benderQuotient_normal_odd_eq_bot {N : Subgroup (BenderQuotient x)} [N.No
   have h2 : IsPGroup 2 (N.comap (benderMk x)) := by
     refine isPGroup_two_of_normal_of_twoElements_commute hq.oddCore_eq_bot ?_
     intro p hp k hk m _
-    rcases eq_one_or_eq_of_mem_zpowers hq.bar_order (mem_zpowers_of_comap_odd hN hp hk) with
+    rcases involution_zpowers_elements hq.bar_order (mem_zpowers_of_comap_odd hN hp hk) with
       h | h
     · rw [h]
       exact Commute.one_left m
@@ -140,7 +138,7 @@ theorem benderQuotient_normal_odd_eq_bot {N : Subgroup (BenderQuotient x)} [N.No
   obtain ⟨p, rfl⟩ := QuotientGroup.mk'_surjective _ n
   obtain ⟨k, hk⟩ := h2 ⟨p, hn⟩
   have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  exact Subgroup.mem_bot.mpr (eq_one_of_pow_two_pow_eq_one_of_odd hN hn
+  exact Subgroup.mem_bot.mpr (eq_one_of_two_elem hN hn
     (by rw [← map_pow, hk', map_one]))
 
 theorem exists_benderQuotient_normal_simpleBender
@@ -168,7 +166,7 @@ theorem exists_benderQuotient_normal_simpleBender
 theorem benderImage_fusionStronglyEmbedded
     (hsq : ∀ w : EscapingQuotient x, w ^ 2 ≠ escapingBar x) :
     fusionStronglyEmbedded (benderImage H x) :=
-  fusionStronglyEmbedded.of_native (hq.benderImage_isStronglyEmbedded hsq)
+  ShultStronglyClosedTI.order_strong_embedding_of_native (hq.benderImage_isStronglyEmbedded hsq)
 
 theorem benderQuotient_normal_series
     (hsq : ∀ w : EscapingQuotient x, w ^ 2 ≠ escapingBar x) :

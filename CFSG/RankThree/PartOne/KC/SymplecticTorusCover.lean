@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem torus_central_cover_witness {G : Type*} [Group G] [Finite G] (Y : Subgro
       exact liftComm_self hφ _
     obtain ⟨g, hg1, hg2⟩ := hswap i j hij
     exact liftComm_eq_one_of_conj_swap hφ hker hodd ((Commute.all _ _).map θ)
-      (by rw [← map_pow, pow_eq_one_of_zmod, map_one]) g hg1 hg2
+      (by rw [← map_pow, pow_eq_one_zmod, map_one]) g hg1 hg2
   have hall : ∀ a b, liftComm φ hφ (θ a) (θ b) = 1 :=
     liftComm_eq_one_of_closure hφ hker θ closure_range_single_eq_top (by
       rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
@@ -46,7 +47,7 @@ theorem torus_central_cover_witness {G : Type*} [Group G] [Finite G] (Y : Subgro
       exact hall a b) hx hy
   have hDp : ∀ x ∈ E.map θ, x ^ p = 1 := by
     rintro _ ⟨a, -, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have hle : E.map θ ≤ D := Subgroup.map_le_range _ _
   obtain ⟨u, huY, hu, A, hA, hAab, hAcard, -, -, hrank⟩ :=
     central_cover_involution_witness Y hφ hker hp hp2 (D := E.map θ) hDp

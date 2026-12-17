@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreCls
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X1LinCore
 open CFSG.Open
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-theorem pow_mod_three {G : Type*} [Group G] {ρ : G} (h : ρ ^ 3 = 1) (n : ℕ) :
-    ρ ^ (n % 3) = ρ ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, h, one_pow, mul_one]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_gen_data {n : ℕ} {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbelian 3 E)
@@ -81,7 +78,7 @@ theorem expo_mul {n : ℕ} {E : Subgroup (V ≃ₗ[ZMod 2] V)} (hE : IsElemAbeli
     _ = (ρf i ^ (((expo ρf X i g : Fin 3) : ℕ) + ((expo ρf X i h : Fin 3) : ℕ))) x := by
         rw [pow_add, mul_apply_eq_comp]
     _ = (ρf i ^ ((expo ρf X i g + expo ρf X i h : Fin 3) : ℕ)) x := by
-        rw [Fin.val_add, pow_mod_three hρ3]
+        rw [Fin.val_add, pow_mod3 hρ3]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eq_of_expo_eq {n : ℕ} {E : Subgroup (V ≃ₗ[ZMod 2] V)} (_hE : IsElemAbelian 3 E)

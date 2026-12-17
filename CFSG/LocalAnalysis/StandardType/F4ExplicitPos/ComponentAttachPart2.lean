@@ -200,7 +200,7 @@ theorem isComponentOf_map_commutator_inf
   have hH' : ⁅M, M⁆ ⊓ C ≤ Q.map f := by
     rw [hmap]
     exact inf_le_inf (Subgroup.commutator_le_self M) le_rfl
-  exact isComponentOf_of_le hJmap (le_inf hJGamma hJC) hH'
+  exact Assembly.IsComponentOf.of_le_of_le hJmap (le_inf hJGamma hJC) hH'
 
 omit [Finite K] [Finite X] in
 theorem subgroupOf_isComponentOf

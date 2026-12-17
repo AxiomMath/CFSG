@@ -11,36 +11,6 @@ namespace CFSG.RankThree.PartOne.KE6
 
 open scoped Pointwise commutatorElement
 
-theorem commutator_sup_le_of_comm {Γ : Type*} [Group Γ] {H Q : Subgroup Γ}
-    (hHc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) (hHN : H ≤ Subgroup.normalizer (Q : Set Γ)) :
-    ⁅H ⊔ Q, H ⊔ Q⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right H Q hHN
-  have hHQ : ∀ x ∈ H ⊔ Q, ∃ h ∈ H, ∃ q ∈ Q, x = h * q := fun x hx => by
-    have : x ∈ (H : Set Γ) * (Q : Set Γ) := by
-      rw [← hmul]
-      exact hx
-    obtain ⟨h, hh, q, hq, hxq⟩ := this
-    exact ⟨h, hh, q, hq, hxq.symm⟩
-  obtain ⟨h₁, hh₁, q₁, hq₁, rfl⟩ := hHQ a ha
-  obtain ⟨h₂, hh₂, q₂, hq₂, rfl⟩ := hHQ b hb
-  have hc : ∀ h ∈ H, ∀ q ∈ Q, h * q * h⁻¹ ∈ Q := fun h hh q hq =>
-    (Subgroup.mem_normalizer_iff.1 (hHN hh) q).1 hq
-  have hF1 : h₁ * (q₁ * (h₂ * (q₂ * q₁⁻¹ * q₂⁻¹) * h₂⁻¹)) * h₁⁻¹ ∈ Q :=
-    hc h₁ hh₁ _ (mul_mem hq₁ (hc h₂ hh₂ _ (mul_mem (mul_mem hq₂ (inv_mem hq₁)) (inv_mem hq₂))))
-  have hF2' : h₁ * h₂ * q₂ * h₁⁻¹ * q₂⁻¹ * h₂⁻¹ ∈ Q := by
-    rw [hHc h₁ hh₁ h₂ hh₂]
-    have : h₂ * h₁ * q₂ * h₁⁻¹ * q₂⁻¹ * h₂⁻¹ = h₂ * ((h₁ * q₂ * h₁⁻¹) * q₂⁻¹) * h₂⁻¹ := by group
-    rw [this]
-    exact hc h₂ hh₂ _ (mul_mem (hc h₁ hh₁ _ hq₂) (inv_mem hq₂))
-  have e : ⁅h₁ * q₁, h₂ * q₂⁆ = (h₁ * (q₁ * (h₂ * (q₂ * q₁⁻¹ * q₂⁻¹) * h₂⁻¹)) * h₁⁻¹) *
-      (h₁ * h₂ * q₂ * h₁⁻¹ * q₂⁻¹ * h₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact mul_mem hF1 hF2'
-
 theorem perfectResidual_map_eq {D Γ : Type*} [Group D] [Group Γ] (ψ : D →* Γ)
     (hψ : Function.Injective ψ) (P : Subgroup Γ) (hPr : P ≤ ψ.range) (hPp : ⁅P, P⁆ = P)
     (hD2 : ⁅⁅ψ.range, ψ.range⁆, ⁅ψ.range, ψ.range⁆⁆ ≤ P) :

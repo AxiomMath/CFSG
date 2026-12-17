@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 public import CFSG.Quasithin.SteinbergCBI16A7
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +59,7 @@ theorem exists_eq_of_mem_normalizer (θ : Γ ≃* ↥(alternatingGroup (Fin 7)))
       obtain ⟨γ', hγ'⟩ := hg γ
       exact ⟨γ', hγ'.symm⟩
     · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  obtain ⟨γ₀, hγ₀⟩ := BlockAltSevenPL.mem_of_mem_normalizer_of_index_eight hA hH hgN
+  obtain ⟨γ₀, hγ₀⟩ := mem_of_mem_normalizer_of_index_eight hA hH hgN
   exact ⟨γ₀, hγ₀.symm⟩
 
 omit [Finite Γ] in
@@ -84,7 +86,7 @@ theorem exists_coboundary (θ : Γ ≃* ↥(alternatingGroup (Fin 7)))
     (hφ : Function.Injective φ) (c : Γ → V) (hc : ∀ x y : Γ, c (x * y) = c x * φ x (c y)) :
     ∃ v : V, ∀ x : Γ, c x = v * (φ x v)⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 4) hcomm
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 4) hcomm
     hsq (by rw [hcard]; norm_num)
   set M : A7 →* GL (Fin 4) (ZMod 2) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp (φ.comp θ.symm.toMonoidHom)
@@ -118,7 +120,7 @@ theorem exists_nonempty_mulEquiv (hcomm : ∀ a b : Q, a * b = b * a) (hsq : ∀
     ∃ n : ℕ, Nonempty (Q ≃* Multiplicative (Fin n → ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (show IsPGroup 2 Q from fun g => ⟨1, by rw [pow_one, hsq]⟩)
-  exact ⟨n, CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hsq hn⟩
+  exact ⟨n, nonempty_mulEquiv_of_elementary hcomm hsq hn⟩
 
 theorem card_monoidHom_eq (hcomm : ∀ a b : Q, a * b = b * a) (hsq : ∀ a : Q, a ^ 2 = 1) :
     Nat.card (Q →* Multiplicative (ZMod 2)) = Nat.card Q := by

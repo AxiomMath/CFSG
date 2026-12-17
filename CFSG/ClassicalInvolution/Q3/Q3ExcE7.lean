@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE7Tw
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE6
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -60,7 +65,7 @@ theorem e7_involution_cases (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (hq3 : p ^ f = 3)
   obtain ⟨r, hr, l, hl, -, hQfin, g₁, hg₁G, hconj, hcoc, hcomp⟩ :=
     isFiniteToralTwistReduction_of_reps_exact p hp2 (e := f) hf1 (map_conj_one_adjointGroup _ k)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p f hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p f hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -81,7 +86,7 @@ theorem e7_involution_cases (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (hq3 : p ^ f = 3)
     have hgc' : g₁ = baseChangeGL ι (rootDiagUnit .E7 c) * baseChangeGL ι g' := hgc
     have hcomm : baseChangeGL ι (rootDiagUnit .E7 c) * rootDiagUnit .E7 a =
         rootDiagUnit .E7 a * baseChangeGL ι (rootDiagUnit .E7 c) := by
-      rw [baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+      rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
     have hux : baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹ = rootDiagUnit .E7 a := by
       have h1 : g₁ * x * g₁⁻¹ = baseChangeGL ι (rootDiagUnit .E7 c) *
           (baseChangeGL ι g' * x * (baseChangeGL ι g')⁻¹) *
@@ -114,12 +119,12 @@ theorem e7_involution_cases (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (hq3 : p ^ f = 3)
     refine ⟨⟨g', hg'⟩, b, hb, ?_⟩
     change g' * (z : ModGL .E7 K) * g'⁻¹ = rootDiagUnit .E7 b
     apply hinj
-    rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit, hab]
+    rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hab]
     exact hux
   ·
     right
     have hk : letI := ZMod.algebra k p; Algebra.IsAlgebraic (ZMod p) k :=
-      isAlgebraic_zmod_of_isAlgClosure p K k
+      RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K k
     obtain ⟨hA, hB⟩ := e7_twisted_core hp2 hf1 hq3 hk
       (finite_fixedPointsIn_frobTwistGL p hf1 le_rfl (map_one _) (one_pow 1)) hr hl hl0 hg₁G
       hconj hcoc
@@ -171,12 +176,12 @@ theorem e7_involution_cases (hp2 : p ≠ 2) (hf1 : 1 ≤ f) (hq3 : p ^ f = 3)
     · intro L hL hO
       obtain ⟨e₀⟩ := hL.nonempty_equiv_sl2 hO
       have hLC : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 K)) :=
-        isSubnormal_le hL.subnormal
+        IsSubnormal.le hL.subnormal
       have hLY : L.map φ ≤ Y := by
         rw [← hmap]
         exact Subgroup.map_mono hLC
       have hLsub : IsSubnormal (L.map φ) Y := by
-        have h1 := CFSG.ComponentClassification.Components.chain_map φ hL.subnormal
+        have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map φ hL.subnormal
         rwa [hmap] at h1
       exact hB (L.map φ) (by rw [hY]; exact hLY)
         ⟨e₀.symm.trans (L.equivMapOfInjective φ hφ)⟩ (by rw [hY]; exact hLsub)
@@ -195,8 +200,8 @@ theorem exc3_exists_conj_rootGroup_of_member_E7
         componentRootSpan (GaloisField 3 1) (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ =
           rootSubgroup .E7 (GaloisField 3 1) γ ⊔ rootSubgroup .E7 (GaloisField 3 1) (-γ) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK3 := Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have : Finite (ModGL .E7 (GaloisField 3 1)) := finite_modGL
   have hz2 : z * z = 1 := by
     have := pow_orderOf_eq_one z
@@ -216,7 +221,7 @@ theorem exc3_exists_conj_rootGroup_of_member_E7
   have hCz := centralizer_eq_subgroupOf_toralCentralizer b (g * z * g⁻¹) hgz
   have hXC := toralCentralizer_le_adjointGroup (K := GaloisField 3 1) (τ := .E7) b
   have hL'C : Generic.conjSub g L ≤ Subgroup.centralizer
-      ({g * z * g⁻¹} : Set ↥(adjointGroup .E7 (GaloisField 3 1))) := isSubnormal_le hL'.subnormal
+      ({g * z * g⁻¹} : Set ↥(adjointGroup .E7 (GaloisField 3 1))) := IsSubnormal.le hL'.subnormal
   obtain ⟨e⟩ := hL'.nonempty_equiv_sl2 hO'
   let eL : SL(2, ZMod 3) ≃*
       ↥((Generic.conjSub g L).map (adjointGroup .E7 (GaloisField 3 1)).subtype) :=
@@ -230,7 +235,7 @@ theorem exc3_exists_conj_rootGroup_of_member_E7
     exact Subgroup.mem_subgroupOf.1 this
   have hsub : IsSubnormal ((Generic.conjSub g L).map (adjointGroup .E7 (GaloisField 3 1)).subtype)
       (toralCentralizer .E7 (GaloisField 3 1) b) := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (adjointGroup .E7 (GaloisField 3 1)).subtype hL'.subnormal
     rwa [hCz, Subgroup.map_subgroupOf_eq_of_le hXC] at h1
   have hU' := fun i j (hi : ¬ 2 < (componentRoots (maskChar (signTupleBits b)) i).ncard)
@@ -254,7 +259,7 @@ theorem exc3_oddCore_centralizer_eq_bot_E7
     {z : ↥(adjointGroup .E7 (GaloisField 3 1))} (hz2 : z * z = 1) :
     oddCoreIn (Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 (GaloisField 3 1)))) = ⊥ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
+  have hK3 := Q3Z.natCard_galoisField_three
   have : Finite (ModGL .E7 (GaloisField 3 1)) := finite_modGL
   rcases e7_involution_cases (p := 3) (f := 1) (by norm_num) le_rfl (by norm_num) z hz2 with
     ⟨g, b, hb, hgz⟩ | ⟨h2, -⟩
@@ -297,14 +302,14 @@ theorem exc3_e7_mem_fundamentalSubgroups (hadm : StatedLieAdmissible .E7 0 3 1)
     (hO : classicalInvolutionOddCore L = ⊥) :
     L ∈ Generic.fundamentalSubgroups .E7 (e7Datum (GaloisField 3 1)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
+  have hK3 := Q3Z.natCard_galoisField_three
   have hqs := isQuasisimple_e7 (GaloisField 3 1)
   have hθ := e7Isogeny_surjective (GaloisField 3 1)
   have hker : (e7Isogeny (GaloisField 3 1)).ker ≤ Subgroup.center _ :=
     ker_le_center_of_isQuasisimple hqs (exists_e7Isogeny_ne_one (GaloisField 3 1))
   have h2 : IsPGroup 2 (e7Isogeny (GaloisField 3 1)).ker := hZ2.to_le hker
   have hz : e7Isogeny (GaloisField 3 1) z ≠ 1 := fun h1 =>
-    exc3_false_of_central_involution (open_isQuasisimple hqs) hL hO
+    exc3_false_of_central_involution (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hL hO
       (hker (MonoidHom.mem_ker.2 h1))
   obtain ⟨hL', hO'⟩ := exc3_isClassicalMember3_map _ hθ hker hL hO hz
   obtain ⟨g, b, γ, hγ, hLeq, -⟩ := exc3_exists_conj_rootGroup_of_member_E7 hL' hO'

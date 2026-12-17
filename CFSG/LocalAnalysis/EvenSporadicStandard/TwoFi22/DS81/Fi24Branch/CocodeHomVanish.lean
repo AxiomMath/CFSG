@@ -74,7 +74,7 @@ theorem homVanish_of_homVanishX (hm : M24Out G E t) {z : G} (hz : z ∈ E) {A : 
   have hPg : Pg E z = preS (TwoFi22.O2In Tz) := by rw [hTz]; exact Pg_eq_preS hm hz
   obtain ⟨Pb, hPb⟩ : ∃ Pb : Subgroup (MulAut ↥E), Pb = TwoFi22.O2In Tz := ⟨_, rfl⟩
   rw [← hPb] at h hPg
-  have hPbX : Pb ≤ S44.XE E := by rw [hPb]; exact (O2In_le _).trans hTzX
+  have hPbX : Pb ≤ S44.XE E := by rw [hPb]; exact (TwoB.O2In_le _).trans hTzX
   intro U hUE hUinv hUcard φ h1 h2 h3 h4 p hp
   rw [hPg] at h1 h3 h4 hp
   set Ub : Subgroup ↥E := U.subgroupOf E with hUb

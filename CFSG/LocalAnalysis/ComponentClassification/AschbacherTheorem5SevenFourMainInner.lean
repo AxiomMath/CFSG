@@ -18,7 +18,7 @@ theorem isSemisimple_map_of_injective {Q Q' : Type*} [Group Q] [Group Q'] (f : Q
     aschbacherThm5IsSemisimple (X.map f) := by
   obtain ⟨k, K, hk, hK, hcomm, hgen⟩ := hX
   refine ⟨k, fun l => (K l).map f, hk, fun l => ⟨Subgroup.map_mono (hK l).1,
-    Components.quasisimple_of_equiv ((K l).equivMapOfInjective f hf).symm (hK l).2⟩, ?_, ?_⟩
+    Open.IsQuasisimple.of_mulEquiv ((K l).equivMapOfInjective f hf).symm (hK l).2⟩, ?_, ?_⟩
   · rintro l m hlm _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, hcomm l m hlm x hx y hy, map_mul]
   · rw [← hgen, Subgroup.map_iSup]

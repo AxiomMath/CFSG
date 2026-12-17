@@ -177,7 +177,7 @@ theorem exists_conj_ne (hij : i ≠ j) {v : Perm (Fin 6)}
   obtain ⟨c'', hc''J, hc''s⟩ := exists_fourth hJ {a, b, c'} Finset.card_le_three
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hc''s
   obtain ⟨hc''a, hc''b, hc''c'⟩ := hc''s
-  refine ⟨cyc a c'' c', cyc_mem_altOn_of_mem haJ hc''J hc'J (Ne.symm hc''a) (Ne.symm hc'a)
+  refine ⟨cyc a c'' c', CGT.PushingUpLit.BHS6.cyc_mem_altOn haJ hc''J hc'J (Ne.symm hc''a) (Ne.symm hc'a)
     hc''c', fun heq => ?_⟩
   have hca : cyc a c'' c' a = c' := cyc_apply_first (Ne.symm hc'a) hc''c'
   have hcb : cyc a c'' c' b = b := cyc_apply_of_ne hva (Ne.symm hc''b) (Ne.symm hc'b)

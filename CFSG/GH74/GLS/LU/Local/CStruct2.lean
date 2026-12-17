@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.LU.Local.CStruct
 public import CFSG.GH74.GLS.LU.Local.A3
 public import CFSG.GH74.GLS.LU.Local.SL2Pure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,7 +89,7 @@ theorem cs₂ (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u) {s
       _ = k := by rw [ht2]; group
   have hs'K : ∀ k ∈ K₁, s' * k = k * s' := by
     intro k hk
-    have hk2 : t * k * t⁻¹ ∈ K₂ := LUComps.mem_of_map hs.t_swap hk
+    have hk2 : t * k * t⁻¹ ∈ K₂ := mem_of_map hs.t_swap hk
     have h1 := hsK _ hk2
     calc s' * k = t * s * t⁻¹ * (t * (t * k * t⁻¹) * t⁻¹) := by rw [e1 k]
       _ = t * (s * (t * k * t⁻¹)) * t⁻¹ := by group
@@ -93,7 +97,7 @@ theorem cs₂ (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K₁ K₂ t u) {s
       _ = (t * (t * k * t⁻¹) * t⁻¹) * (t * s * t⁻¹) := by group
       _ = k * s' := by rw [e1 k]
   have h2 := cs₁ hc hs hs'S hs'K
-  have h3 := LUComps.mem_of_map hs.t_swap₂ h2
+  have h3 := mem_of_map hs.t_swap₂ h2
   have e2 : t * s' * t⁻¹ = s := by
     rw [hs']
     calc t * (t * s * t⁻¹) * t⁻¹ = (t * t) * s * (t * t)⁻¹ := by group
@@ -105,16 +109,6 @@ theorem exists_conj_into_S (hs : LUSyl G z S K₁ K₂ t u) {w : G}
     ∃ c ∈ Cz z, c⁻¹ * w * c ∈ (S : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact exists_conj_mem_sylow_of_le S hs.S_le_Cz hwC hw2
-
-omit [Finite G] in
-theorem mem_of_map_inv {H H' : Subgroup G} {c : G} (e : H.map (MulAut.conj c).toMonoidHom = H')
-    {a : G} (ha : a ∈ H') : c⁻¹ * a * c ∈ H := by
-  rw [← e] at ha
-  obtain ⟨x, hx, rfl⟩ := ha
-  have : c⁻¹ * (MulAut.conj c).toMonoidHom x * c = x := by
-    show c⁻¹ * (c * x * c⁻¹) * c = x
-    group
-  rw [this]; exact hx
 
 theorem comp_conj_mem (hc : LUComps G q z K₁ K₂) {K : Subgroup G} (hK : K = K₁ ∨ K = K₂) {c : G}
     (hcC : c ∈ Cz z) : K.map (MulAut.conj c).toMonoidHom = K₁ ∨ K.map (MulAut.conj c).toMonoidHom = K₂ := by
@@ -260,8 +254,8 @@ theorem perfect_commuting_eq_bot (hc : LUComps G q z K₁ K₂) {w : G}
   have hcross : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a := fun a ha b hb => hc.comm a ha.1 b hb.1
   have hAab : ∀ x ∈ A₁ ⊔ A₂, ∀ y ∈ A₁ ⊔ A₂, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hcross hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hcross hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcross hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcross hy
     have e1 := hA₁ab a ha a' ha'
     have e2 := hA₂ab b hb b' hb'
     have e3 := hcross a ha b' hb'
@@ -275,8 +269,8 @@ theorem perfect_commuting_eq_bot (hc : LUComps G q z K₁ K₂) {w : G}
       _ = a' * b' * (a * b) := by group
   have hcomm_in : ∀ l ∈ Λ, ∀ l' ∈ Λ, ⁅l, l'⁆ ∈ A₁ ⊔ A₂ := by
     intro l hl l' hl'
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm (hΛK hl)
-    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hc.comm (hΛK hl')
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm (hΛK hl)
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm (hΛK hl')
     have hw := hΛw _ hl
     have hw' := hΛw _ hl'
     have key : ∀ (a b : G), a ∈ K₁ → b ∈ K₂ → (a * b) * w = w * (a * b) →

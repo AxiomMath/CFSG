@@ -1,10 +1,12 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Moore
-public import Certificates.Certificate10135
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Fi7Base
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Gen
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporR3E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.Sporadic.Fi24F3d.Final
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -25,30 +27,12 @@ open CFSG.Sporadic.Fi24 (J)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem card_alt7 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
-theorem alt7_noncomm : ∃ a c : ↥(alternatingGroup (Fin 7)), a * c ≠ c * a := by
-  by_contra hcon
-  push Not at hcon
-  have hx : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 7) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have hy : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) ∈ alternatingGroup (Fin 7) :=
-    Equiv.Perm.mem_alternatingGroup.2 (by decide)
-  have h2 := congrArg Subtype.val (hcon ⟨_, hx⟩ ⟨_, hy⟩)
-  have h3 : (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) *
-        (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) ≠
-      (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 2 3) *
-        (Equiv.swap (0 : Fin 7) 1 * Equiv.swap 1 2) := by decide
-  exact h3 h2
-
 theorem alt7_subgroup_data {G : Type} [Group G] {L : Subgroup G}
     (e : ↥(alternatingGroup (Fin 7)) ≃* ↥L) :
     IsSimpleGroup ↥L ∧ (∃ a b : ↥L, a * b ≠ b * a) ∧ Nat.card ↥L = 2520 := by
   have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
   refine ⟨e.symm.isSimpleGroup, ?_, ?_⟩
-  · obtain ⟨a, c, hac⟩ := alt7_noncomm
+  · obtain ⟨a, c, hac⟩ := alt7_nonab
     exact ⟨e a, e c, fun h => hac (e.injective (by rw [map_mul, map_mul]; exact h))⟩
   · rw [← Nat.card_congr e.toEquiv, card_alt7]
 
@@ -63,7 +47,7 @@ theorem goodA7_of_equiv (T T' : Type) [Group T] [Group T'] (e : T ≃* T') (h : 
 
 theorem kLevel_le_two_of_goodA7 {T : Type} [Group T] (h : GoodA7 T) : kLevel 7 T ≤ 2 := by
   obtain ⟨f⟩ := h
-  exact kLevel_le_two ⟨TauCeti.CFSGIndex.alternating 7 (by norm_num), Or.inr ⟨rfl, rfl⟩,
+  exact i1412L_kLevel_le_two ⟨TauCeti.CFSGIndex.alternating 7 (by norm_num), Or.inr ⟨rfl, rfl⟩,
     ⟨f.trans (MulEquiv.refl _)⟩⟩
 
 section Row
@@ -72,7 +56,7 @@ theorem fi24Seven_parts : ∃ y ∈ CFSG.Sporadic.Fi24.J, ∃ e ∈ CFSG.Sporadi
     e * y = y * e ∧ ∀ w : CFSG.Sporadic.Fi24.J, (w : GL (Fin 781) (ZMod 3)) = y →
       ∃ m : ℕ → CFSG.Sporadic.Fi24.J, CFSG.Sporadic.SchreierLemmas.IsMooreFamily 5 m ∧ m 1 ≠ 1 ∧
         ∀ j, 1 ≤ j → j < 6 → m j * w = w * m j := by
-  obtain ⟨y, hy, e, he, h7, hy1, h5, he1, hey, P, hP, h1, h2⟩ := Certificates.certificate10135
+  obtain ⟨y, hy, e, he, h7, hy1, h5, he1, hey, P, hP, h1, h2⟩ := CertificateChecks.KernelFi24F3d.fi24_seven_chain
   rw [CFSG.Sporadic.Fi24.mem_seedGrp_iff] at hy he
   refine ⟨y, hy, e, he, h7, hy1, h5, he1, hey, fun w hw => ?_⟩
   rw [← hw] at hP
@@ -114,11 +98,11 @@ theorem exists_levelOK_conj_Y7 :
     rcases hg with hg | hg
     · exact hg
     · exfalso
-      rw [CFSG.Sporadic.HNOddCore.card_centralizer_of_isConj hconj, hg,
+      rw [KC.OrbGroup.card_centralizer_of_isConj hconj, hg,
         CFSG.HardMathSupport.Dickson.I271.Fi7.card_centralizer_C7] at h5
       norm_num at h5
   have hcard : Nat.card (Subgroup.centralizer ({y} : Set J)) = 7 * 2520 := by
-    rw [CFSG.Sporadic.HNOddCore.card_centralizer_of_isConj hconj, hgY,
+    rw [KC.OrbGroup.card_centralizer_of_isConj hconj, hgY,
       CFSG.HardMathSupport.Dickson.I271.Fi7.card_centralizer_Y7]
     norm_num
   refine ⟨y, ⟨g, hgY⟩, ?_⟩
@@ -162,7 +146,7 @@ theorem kdSporRow_Fi24_seven
   have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
   have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
   have hnc : ∃ a c : ↥J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ hfin hs hpr
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some
   exact @kdSporRow_of_levelOK .Fi24Prime 7 ↥J _ hfin hs hOut b hnc (by norm_num) (by norm_num)

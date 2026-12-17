@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R34
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenWitt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,43 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem mem_normalizer_of_forall_actTil_mem_imgTil {V U : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hUV : U ≤ V) {g : G} (hgs : g ∈ stabTil ⊥ V)
-    (hmap : ∀ w ∈ imgTil ⊥ V hV U, actTil ⊥ V hV ⟨g, hgs⟩ w ∈ imgTil ⊥ V hV U) :
-    g ∈ normalizer (U : Set G) := by
-  have hconj : ∀ u ∈ U, g * u * g⁻¹ ∈ U := by
-    intro u hu
-    have huV : u ∈ V := hUV hu
-    have hw : mkTil ⊥ V hV (IntMod.mk hV ⟨u, huV⟩) ∈ imgTil ⊥ V hV U :=
-      (mem_imgTil ⊥ V hV U _).2 ⟨IntMod.mk hV ⟨u, huV⟩, hu, rfl⟩
-    have h1 := hmap _ hw
-    rw [actTil_mk] at h1
-    obtain ⟨y, hyU, hy⟩ := (mem_imgTil ⊥ V hV U _).1 h1
-    have h2 := (mkTil_eq_iff ⊥ V hV y
-      (actStab ⊥ V hV ⟨g, hgs⟩ (IntMod.mk hV ⟨u, huV⟩))).1 hy
-    rw [actStab_apply_val, Subgroup.mem_bot, mul_inv_eq_one] at h2
-    have h2' : y.val = g * u * g⁻¹ := by
-      rwa [show (IntMod.mk hV ⟨u, huV⟩).val = u from rfl] at h2
-    rw [← h2']
-    exact hyU
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact fun hx => hconj x hx
-  · intro hx
-    let c : ↥U → ↥U := fun u => ⟨g * (u : G) * g⁻¹, hconj u u.2⟩
-    have hc : Function.Injective c := by
-      intro a b hab
-      apply Subtype.ext
-      have h : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-      exact mul_left_cancel (mul_right_cancel h)
-    obtain ⟨w, hw⟩ := (Finite.injective_iff_surjective.1 hc) ⟨g * x * g⁻¹, hx⟩
-    have h2 : (w : G) = x := by
-      have h3 : g * (w : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hw
-      exact mul_left_cancel (mul_right_cancel h3)
-    rw [← h2]
-    exact w.2
 
 theorem exists_noncyclic_normalizer_of_perfect_bar (D : Data G) {p : ℕ} (hpp : p.Prime)
     {V : Subgroup G} (hV : IsElemAbelian 2 V) (hP : PairFacts D.M ⊥ V) {U : Subgroup G}
@@ -138,13 +102,7 @@ theorem exists_noncyclic_normalizer_of_perfect_bar (D : Data G) {p : ℕ} (hpp :
   refine ⟨X₀.map N.subtype, ?_, hX₀p.map N.subtype, ?_⟩
   · rintro - ⟨c, -, rfl⟩
     exact c.2
-  · exact SpLift.not_isCyclic_map N.subtype (Subgroup.subtype_injective N) hX₀c
-
-private theorem r36_mul_self_eq_one {W : Type} [CommGroup W] (S : OmegaModel W) (w : W) :
-    w * w = 1 := by
-  apply S.vec_injective
-  rw [S.vec_mul, S.vec_one]
-  exact CharTwo.add_self_eq_zero (S.vec w)
+  · exact not_isCyclic_map N.subtype (Subgroup.subtype_injective N) hX₀c
 
 theorem r16_36_holds (D : Data G) (h61 : UC6.R6_1 D) (hext : DataExt D) (h5 : R16_5 D) :
     ∀ (V₀ V L : Subgroup G) (hV : IsElemAbelian 2 V), Sect16 D V₀ V L hV → ∀ m : ℕ,

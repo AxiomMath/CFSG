@@ -47,7 +47,7 @@ theorem k105SporAt_Th :
       exact z_mul_self
   have hZ : ∀ w ∈ centralizer (Q : Set J) ⊓ M, w = 1 ∨ w = z := fun w hw => by
     rw [centralizer_Q_inf_M] at hw
-    exact Rank.eq_one_or_eq_z hw
+    exact Sporadic.ThI301.eq_one_or_eq_z_of_mem_zpowers hw
   have hZT : ∀ t ∈ T, (∀ s ∈ T, s * t = t * s) → t = 1 ∨ t = z := fun t ht hc =>
     hZ t (Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2 fun s hs => hc s (hQT hs), hTM ht⟩)
   have hC : K105In (centralizer {z}) T := by

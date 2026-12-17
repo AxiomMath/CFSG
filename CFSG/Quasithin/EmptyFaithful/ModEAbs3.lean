@@ -18,12 +18,6 @@ theorem comm_of_sq {X : Type*} [Group X] (B : Subgroup X) (hsq : ∀ x ∈ B, x 
   rw [mul_inv_rev, h1, h2] at h3
   exact h3.symm
 
-theorem fac2 (k b : ℕ) (hb : ¬ 2 ∣ b) (hb0 : b ≠ 0) : (2 ^ k * b).factorization 2 = k := by
-  rw [Nat.factorization_mul (by positivity) hb0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hb]
-  simp
-
 theorem card_inf_triple {D : Type*} [Group D] [Finite D] {H₁ H₂ : Subgroup D}
     (h : IsGoldschmidtTriple H₁ H₂) : Nat.card ↥(H₁ ⊓ H₂) = 2 ^ (Nat.card D).factorization 2 := by
   obtain ⟨P, hP⟩ := h.sylow
@@ -63,9 +57,9 @@ theorem case_bound {D : Type} [Group D] [Finite D] {H₁ H₂ K A : Subgroup D}
     have hT4 : Nat.card ↥(H₁ ⊓ H₂) = 4 := by
       rw [hcard]
       rcases hD with h | h
-      · rw [h, show (36 : ℕ) = 2 ^ 2 * 9 by norm_num, fac2 2 9 (by norm_num) (by norm_num)]
+      · rw [h, show (36 : ℕ) = 2 ^ 2 * 9 by norm_num, GH74.GLS.IVK.Proofs2.Ivk93M12.factorization_two_pow_mul_odd 2 9 (by norm_num) (by norm_num)]
         norm_num
-      · rw [h, show (108 : ℕ) = 2 ^ 2 * 27 by norm_num, fac2 2 27 (by norm_num) (by norm_num)]
+      · rw [h, show (108 : ℕ) = 2 ^ 2 * 27 by norm_num, GH74.GLS.IVK.Proofs2.Ivk93M12.factorization_two_pow_mul_odd 2 27 (by norm_num) (by norm_num)]
         norm_num
     refine card_le_of_TB hT (fun B hBT _ => ?_) hAel
     have := Subgroup.card_le_of_le hBT

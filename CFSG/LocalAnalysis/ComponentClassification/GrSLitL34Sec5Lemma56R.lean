@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inner56
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Inputs56
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Choice56
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -121,9 +122,9 @@ theorem exists_unbalanced_lt_of_unbalanced
   obtain ⟨g, -, hg⟩ := exists_conjugate_le_of_isSylowTwoIn hSG le_top hR₁2
   set w := g⁻¹ * u * g with hw
   have huR₁ : u ∈ R₁ := hSR₁ (mem_inf.mpr ⟨huS, mem_centralizer_singleton_iff.mpr rfl⟩)
-  have hwS : w ∈ S := hg (conj_mem_conjugate huR₁ g)
+  have hwS : w ∈ S := hg (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc huR₁ g)
   have hRw : conjugate R₁ g ≤ centralizer ({w} : Set G) := by
-    rw [← conjugate_centralizer_singleton]
+    rw [← ASVolI.burnsideJ410_conj_centralizer]
     exact map_mono hR₁syl.1
   have hcw : Nat.card R₁ ≤ Nat.card ↥(S ⊓ centralizer ({w} : Set G)) := by
     have h1 : Nat.card (conjugate R₁ g) = Nat.card R₁ :=
@@ -140,7 +141,7 @@ theorem exists_unbalanced_lt_of_unbalanced
     exfalso
     have hwQ : w ∈ S ⊓ coreActionKernel L := mem_inf.mpr ⟨hwS, hwK⟩
     obtain ⟨hK₁g, hK₁gp⟩ := GSThmB.Six.isPComponent_conjugate hK₁u hK₁p g
-    rw [conjugate_centralizer_singleton] at hK₁g hK₁gp
+    rw [ASVolI.burnsideJ410_conj_centralizer] at hK₁g hK₁gp
     obtain ⟨-, -, -, -, h34g⟩ := isPComponent_eq_of_setting hS hU hheld hSol hGW hMax hL34 hset
       hwQ hw2 hK₁g hK₁gp (types_conjugate g htype1)
     have h34 := isL34Type_of_conjugate g h34g
@@ -239,7 +240,7 @@ theorem l34Lemma56_of_facts
   have hu₀o : orderOf u₀ = 2 :=
     orderOf_eq_prime (by rw [pow_two, hu₀2]) fun h => hu₀K (h ▸ one_mem _)
   obtain ⟨-, u, hu, hUu⟩ := l34Lemma53_of_inputs hS hU hheld hSol hGW G L t S T hset u₀ hu₀S
-    hu₀o hu₀K (mem_sup_left hu₀L)
+    hu₀o hu₀K (Subgroup.mem_sup_left hu₀L)
   rcases (show u = u₀ ∨ u = u₀ * t by simpa using hu) with h | h
   · rw [h] at hUu
     exact key _ u₀ hu₀S (Nat.lt_succ_self _) hu₀o hidx hUu

@@ -12,7 +12,7 @@ namespace CertificateChecks.Batch89017
 
 open CFSG.KC.M24G CFSG.Quasithin.H13.AS91.M24G
 
-private theorem check_holds : Native.sextDualCheck () = true := by
+public theorem check_holds : Native.sextDualCheck () = true := by
   have hLU : (List.range Native.nTrio).filter
       (fun p => Native.trioIn TL.toArray[p]! SL.toArray[0]!) = DualD.LU :=
     filter_range_eq_of_allIdx (f := fun x => Native.trioIn x SL.toArray[0]!) TrioC.length
@@ -30,8 +30,5 @@ end CertificateChecks.Batch89017
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate89017 : CFSG.Quasithin.H13.AS91.M24G.Native.sextDualCheck () = true :=
-  CertificateChecks.Batch89017.check_holds
 
 end Certificates

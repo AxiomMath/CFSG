@@ -46,9 +46,6 @@ theorem pick_eq : pickRows ((List.range Syl2B.S2.N).map fun i => unpack 24 24 (S
     Syl2B.getD_range_map _ (hj 82 (by decide)), Syl2B.getD_range_map _ (hj 83 (by decide)),
     e₀, e₁, e₂, e₃]
 
-theorem aR_D1 : aR = unpack 24 24 (Cent2045.D1.M 0) := by
-  rw [aR_u, Nat.eq_of_beq_eq_true Cent2045.kb0]
-
 theorem check_of {D₁ DS : List Rows × List Rows × Bool}
     (h₁ : D₁ = ((List.range 43).map fun i => unpack 24 24 (Cent2045.D1.M i),
       (List.range 43).map fun i => unpack 24 24 (Cent2045.D1.MI i), true))

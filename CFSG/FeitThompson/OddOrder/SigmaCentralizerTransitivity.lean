@@ -24,6 +24,7 @@ import CFSG.FeitThompson.Definitions.TISubsetWithItsExactNormalizer
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
 import CFSG.FeitThompson.Foundations.HallContainsNormalPrimeSupport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -273,7 +274,7 @@ private theorem exists_mem_centralizer_conj_smul_ind [IsSimpleGroup G]
   refine exists_mem_centralizer_conj_smul_step hna hodd hsolv hM hpM hXbot hXp hfull
     (fun Y hXY hYp u v hu hv => ?_) ha hb
   have hlt : Nat.card G - Nat.card Y < Nat.card G - Nat.card X := by
-    have h1 : Nat.card X < Nat.card Y := natCard_lt_natCard_of_lt hXY
+    have h1 : Nat.card X < Nat.card Y := Subgroup.card_lt_of_lt hXY
     have h2 : Nat.card Y ≤ Nat.card G := Subgroup.card_le_card_group Y
     omega
   exact ih _ (lt_of_lt_of_le hlt hXn) Y le_rfl hYp u v hu hv

@@ -43,7 +43,7 @@ theorem commutator_mem_oddCoreOf_lambda [IsSimpleGroup G] (hs : Std8 p f Ω K J 
   have hKΛ : K ≤ Λ := le_sup_left
   have hXΛ : X ≤ Λ := le_sup_right
   have hΛN : Λ ≤ sigmaNorm Ω K :=
-    sup_le (s26_le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK Relation.ReflTransGen.refl)
+    sup_le (T7A.le_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK Relation.ReflTransGen.refl)
       (s26_omegaNbrGen_le_sigmaNorm hΩ.conjInvariant hK)
   have hΛp : Λ ≠ ⊤ := fun htop => by
     rw [htop, top_le_iff] at hΛN

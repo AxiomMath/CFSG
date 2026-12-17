@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFusion
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_conj_eq_mul_twoCentral {G : Type} [Group G] [Finite G] {L : Subgr
       ∃ U : Sylow 2 L, ∀ u ∈ (U : Subgroup L), (u : G) * z = z * u := by
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   have hZL : center L = ⊥ := center_eq_bot_congr e.symm hZ
@@ -91,7 +93,7 @@ theorem not_normal_map_oddCore_of_facts {G : Type} [Group G] [Finite G] {L : Sub
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   obtain ⟨g, z, hzL, hgz, hz1, hzU⟩ :=
     exists_conj_eq_mul_twoCentral hset hOut e hZ hF1 hF3p hF4b hF7 ht hKt hC1
   obtain ⟨κ, hκ1, P, hP, ⟨ePC⟩⟩ := exists_mulEquiv_le_centralizer_of_conj_eq_mul hset hOut e hF2

@@ -10,6 +10,11 @@ public import CFSG.LinearAlgebra.MatrixPlanes
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTenCommutant
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SecBridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2121d
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,94 +26,6 @@ open scoped Matrix Pointwise
 variable {W : Type} [CommGroup W]
 
 abbrev s16h_H5O4aIota : Type := Fin (2 - 1) ⊕ Fin (2 - 1) ⊕ Fin 2
-
-private theorem s16h_H5O4a_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_H5O4a_finite_mulAut [Finite W] : Finite (MulAut W) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut W => (f : W → W))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-theorem s16h_H5O4a_le_stabSub_fixV (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (fixV L) := by
-  intro l hl
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : l * x * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)
-    have h1 : (l * x * l⁻¹) (l z) = l z := hz _ hx'
-    have h2 : (l * x * l⁻¹) (l z) = l (x z) := by simp [MulAut.mul_apply]
-    have h3 : l (x z) = l z := by rw [← h2, h1]
-    exact l.injective h3
-  · intro hz
-    rw [mem_fixV] at hz
-    rwa [hz l hl]
-
-theorem s16h_H5O4a_normalizer_le_stabSub_fixV {L : Subgroup (MulAut W)}
-    {g : MulAut W} (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (fixV L) := by
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g * x * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-    have h1 : (g * x * g⁻¹) (g z) = g z := hz _ hx'
-    have h2 : (g * x * g⁻¹) (g z) = g (x z) := by simp [MulAut.mul_apply]
-    have h3 : g (x z) = g z := by rw [← h2, h1]
-    exact g.injective h3
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hg) x).mp hx
-    have h1 : (g⁻¹ * x * g) z = z := hz _ hx'
-    have h2 : g ((g⁻¹ * x * g) z) = g z := by rw [h1]
-    have h3 : x (g z) = g ((g⁻¹ * x * g) z) := by simp [MulAut.mul_apply]
-    rw [h3, h2]
-
-theorem s16h_H5O4a_stabSub_inf {U Z : Subgroup W} {g : MulAut W}
-    (hU : g ∈ stabSub U) (hZ : g ∈ stabSub Z) : g ∈ stabSub (U ⊓ Z) := by
-  rw [mem_stabSub] at hU hZ ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hU x).mp hx.1, (hZ x).mp hx.2⟩,
-    fun hx => ⟨(hU x).mpr hx.1, (hZ x).mpr hx.2⟩⟩
-
-private theorem s16h_H5O4a_autSec_le_normalizer {L Y : Subgroup (MulAut W)}
-    {V C : Subgroup W} (hLV : L ≤ stabSub V) (hLC : L ≤ stabSub C) (hYV : Y ≤ stabSub V)
-    (hYC : Y ≤ stabSub C) (hYL : Y ≤ normalizer (L : Set (MulAut W))) :
-    autSec Y V C ≤ normalizer ((autSec L V C : Subgroup (MulAut (Sec V C))) :
-      Set (MulAut (Sec V C))) := by
-  set X' : Subgroup (MulAut W) := stabSub V ⊓ stabSub C with hX'def
-  have hX'V : X' ≤ stabSub V := inf_le_left
-  have hX'C : X' ≤ stabSub C := inf_le_right
-  rw [← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hYV hYC),
-    ← CFSG.Quasithin.B5.map_secHom_eq_autSec X' hX'V hX'C (le_inf hLV hLC)]
-  refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map _)
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp (hYL (Subgroup.mem_subgroupOf.mp hy)) (g : MulAut W)
 
 theorem s16h_H5_row_O4_two_bridge_strong [Finite W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t)
@@ -126,28 +43,28 @@ theorem s16h_H5_row_O4_two_bridge_strong [Finite W] {A L : Subgroup (MulAut W)}
       IsElemAbelian q D ∧
       Nat.card D = Nat.card ↥(autSub E (commSub ⊤ L)) := by
   classical
-  have : Finite (MulAut W) := s16h_H5O4a_finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   obtain ⟨hOm, hNat⟩ := h
   obtain ⟨-, K, hKf, hKfin, b, c, hKcard, hbc, hreal⟩ := hNat
   let : Field K := hKf
   let : Finite K := hKfin
   have hcenter : Subgroup.center ↥L = ⊥ := by
-    have hL2 : IsL2 ↥L (2 * 2) := S18.isL2_of_isOmegaMinus_four (by norm_num) hOm
+    have hL2 : IsL2 ↥L (2 * 2) := KOB.isL2_of_isOmegaMinus_four (by norm_num) hOm
     exact P22y.center_eq_bot_of_isL2Ev (P22fin.isL2Ev_of_isL2 hL2).1
   have hfaith : L ⊓ centSec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) = ⊥ :=
     s16h_H5_faithful_on_quotient hc hcenter
   have hLU : L ≤ stabSub (commSub ⊤ L) := fun l hl =>
-    s16h_H5O4a_commSub_stab (Subgroup.le_normalizer hl)
-  have hLfix : L ≤ stabSub (fixV L) := s16h_H5O4a_le_stabSub_fixV L
+    s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl)
+  have hLfix : L ≤ stabSub (fixV L) := s16h_le_stabSub_fixV L
   have hLZ : L ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
-    fun l hl => s16h_H5O4a_stabSub_inf (hLU hl) (hLfix hl)
+    fun l hl => s16h_stabSub_inf (hLU hl) (hLfix hl)
   have hEN : E ≤ normalizer (L : Set (MulAut W)) := fun e he => (mem_inf.mp (hE he)).2
   have hEU : E ≤ stabSub (commSub ⊤ L) := fun e he =>
-    s16h_H5O4a_commSub_stab (hEN he)
+    s16h_zresGroup_commSub_stab (hEN he)
   have hEfix : E ≤ stabSub (fixV L) := fun e he =>
-    s16h_H5O4a_normalizer_le_stabSub_fixV (hEN he)
+    Inputs1719.Thm14_5.mem_stabSub_fixV_of_mem_normalizer (hEN he)
   have hEZ : E ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
-    fun e he => s16h_H5O4a_stabSub_inf (hEU he) (hEfix he)
+    fun e he => s16h_stabSub_inf (hEU he) (hEfix he)
   have hrealAuto : (FFModel.nat (StatedOmega (StatedQuadMinus 2 K b c))).Realizes
       (autSec L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L))
       (⊤ : Subgroup (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L))) ⊥ :=
@@ -172,7 +89,7 @@ theorem s16h_H5_row_O4_two_bridge_strong [Finite W] {A L : Subgroup (MulAut W)}
       normalizer ((autSec L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L) :
         Subgroup (MulAut (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)))) :
           Set (MulAut (Sec (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)))) :=
-    s16h_H5O4a_autSec_le_normalizer hLU hLZ hEU hEZ hEN
+    s16h_autSec_le_normalizer hLU hLZ hEU hEZ hEN
   have hDnorm : (autSec E (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)).map (congrHom e) ≤
       natNorm (StatedOmega (StatedQuadMinus 2 K b c)) := by
     have h1 : (autSec E (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)).map (congrHom e) ≤
@@ -263,18 +180,6 @@ private theorem s16h_H5O4a_card_statedScalars_natImage {K : Type} [Field K] [Fin
             (R := K))).toEquiv).symm
     _ = Nat.card K - 1 := Nat.card_units K
 
-private theorem s16h_H5O4a_scalars_commute_natImage {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {Γ : Subgroup (GL ι K)} {mu g : MulAut (StdMod ι K)}
-    (hmu : mu ∈ natImage (StatedScalars ι K)) (hg : g ∈ natImage Γ) : mu * g = g * mu := by
-  obtain ⟨u, rfl⟩ := hmu
-  obtain ⟨γ, rfl⟩ := hg
-  obtain ⟨s, hs⟩ := u.2
-  change matHom u.1 * matHom γ.1 = matHom γ.1 * matHom u.1
-  rw [← map_mul, ← map_mul]
-  congr 1
-  rw [← hs]
-  exact Matrix.GeneralLinearGroup.scalar_commute s γ.1
-
 private theorem s16h_H5_omegaMinusFour_two_scalars_le {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2 ^ 2) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     {D : Subgroup (MulAut (StdMod s16h_H5O4aIota K))}
@@ -290,7 +195,7 @@ private theorem s16h_H5_omegaMinusFour_two_scalars_le {K : Type} [Field K] [Fini
     apply le_antisymm
     · exact s16h_H5O4a_centralizer_natImage_le_statedScalars (K := K) hirr
     · rintro g ⟨u, rfl⟩ x hx
-      exact (s16h_H5O4a_scalars_commute_natImage (Γ := Γ) ⟨u, rfl⟩ hx).symm
+      exact (s16h_e3_scalars_commute_natImage (Γ := Γ) ⟨u, rfl⟩ hx).symm
   have hCcard : Nat.card C = 3 := by
     show Nat.card (natImage (StatedScalars s16h_H5O4aIota K)) = 3
     rw [s16h_H5O4a_card_statedScalars_natImage (K := K), hK]
@@ -500,7 +405,7 @@ public theorem s16h_H5_omegaMinusFour_two_cover {K : Type} [Field K] [Finite K] 
   have hzconj : h * z * h⁻¹ ∈ natImage (CFSG.MatrixModel.isometryCore (StatedQuadMinus 2 K b c)) :=
     Subgroup.mul_mem _ (Subgroup.mul_mem _ hh hzO) (Subgroup.inv_mem _ hh)
   have hmuz : mu * (h * z * h⁻¹) = (h * z * h⁻¹) * mu :=
-    s16h_H5O4a_scalars_commute_natImage hmu hzconj
+    s16h_e3_scalars_commute_natImage hmu hzconj
   have hcommmuz : Commute mu (h * z * h⁻¹) := hmuz
   have hzj : ∀ k : ℕ, ((h * z * h⁻¹) ^ k) v = (mu ^ k) v := by
     intro k
@@ -559,8 +464,8 @@ theorem s16h_H5_omegaMinusFour_two_q_sq_fix {K : Type} [Field K] [Finite K] [Cha
   have hmuD : mu ∈ D :=
     s16h_H5_omegaMinusFour_two_scalars_le hK hirr hDN hDab hDcard hmu
   have hmuz : mu * (h * y * h⁻¹) = (h * y * h⁻¹) * mu :=
-    s16h_H5O4a_scalars_commute_natImage hmu hzΩ
-  have hmug : mu * g = g * mu := s16h_H5O4a_scalars_commute_natImage hmu hg
+    s16h_e3_scalars_commute_natImage hmu hzΩ
+  have hmug : mu * g = g * mu := s16h_e3_scalars_commute_natImage hmu hg
   have hcommmuz : Commute mu (h * y * h⁻¹) := hmuz
   have hzj : ∀ k : ℕ, ((h * y * h⁻¹) ^ k) v = (mu ^ k) v := by
     intro k
@@ -584,16 +489,16 @@ theorem s16h_H5_omegaMinusFour_two_q_sq_fix {K : Type} [Field K] [Finite K] [Cha
     have hL2₀ : IsL2 ↥Ω₀ (2 * 2) :=
       uc22p22d_isL2_of_omegaMinus4 (by norm_num) hK b c hirr e₀.symm
     obtain ⟨hsimple₀, hnonab₀⟩ :=
-      CFSG.ComponentClassification.HarrisLit.L415.simple_nonabelian_of_lieModel hL2₀
+      ComponentClassification.GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hL2₀
     have : IsSimpleGroup ↥Ω₀ := hsimple₀
     have hcenter₀ : Subgroup.center ↥Ω₀ = ⊥ :=
-      GL83.I713.center_eq_bot_of_simple hnonab₀
+      GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab₀
     rw [Subgroup.eq_bot_iff_forall]
     intro x hx
     have hxcenter : (⟨x, hx.1⟩ : ↥Ω₀) ∈ Subgroup.center ↥Ω₀ := by
       rw [Subgroup.mem_center_iff]
       intro z
-      exact Subtype.ext (s16h_H5O4a_scalars_commute_natImage
+      exact Subtype.ext (s16h_e3_scalars_commute_natImage
         (Γ := Γ₀) (mu := x) (g := z.1) hx.2 z.2).symm
     rw [hcenter₀] at hxcenter
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hxcenter)

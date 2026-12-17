@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycA
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3TailInv
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.E81
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Lift
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -107,7 +108,7 @@ theorem D2L34R27.false_of_two_escapes
     intro h
     apply twoLocal_pCoreOf_ne_bot c.ctx.conf.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT1
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hne : ∀ C : Subgroup G, (C = Zc ∨ C = Jc ∨ C = Ec) → C ≠ ⊥ ∧ IsPGroup 2 C := by

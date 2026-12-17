@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Pair
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4StepA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,22 +15,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf {X N : Subgroup G} (hXN : X ≤ normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
 
 omit [Finite G] in
 theorem eq_bot_of_dvd_four_of_odd {H : Subgroup G} (h4 : Nat.card H ∣ 4)
@@ -64,13 +49,13 @@ theorem HasFourGroup.of_le_sup [Finite G] {X O E : Subgroup G} (hO : Odd (Nat.ca
       refine ⟨hx, ?_⟩
       have : x = (x * o) * o⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_left he) (mem_sup_right (inv_mem ho))
-    exact mul_mem (mem_sup_left hxF) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right (inv_mem ho))
+    exact mul_mem (Subgroup.mem_sup_left hxF) (Subgroup.mem_sup_right ho)
   have hEO1 : E ⊓ O = ⊥ := eq_bot_of_dvd_four_of_odd (hE4 ▸ card_dvd_of_le inf_le_left)
     (hO.of_dvd_nat (card_dvd_of_le inf_le_right))
-  have hcardEO := card_sup_mul_card_inf hEO
+  have hcardEO := card_sup_mul_card_inf_of_normalizes hEO
   rw [hEO1, card_bot, mul_one, hE4] at hcardEO
-  have hcardFO := card_sup_mul_card_inf hFO
+  have hcardFO := card_sup_mul_card_inf_of_normalizes hFO
   rw [hFOeq, hcardEO] at hcardFO
   have hOpos : 0 < Nat.card O := Nat.card_pos
   have hFcard : Nat.card F = 4 * Nat.card (F ⊓ O : Subgroup G) := by
@@ -155,7 +140,7 @@ theorem le_inf_centralizer_sup [Finite G] {K T O : Subgroup G} (hT : IsPGroup 2 
     exact mul_mem hk (inv_mem (hOK hcO))
   have : k = c * (c⁻¹ * k) := by group
   rw [this]
-  exact mul_mem (mem_sup_left ⟨hcK, hcT⟩) (mem_sup_right hcO)
+  exact mul_mem (Subgroup.mem_sup_left ⟨hcK, hcT⟩) (Subgroup.mem_sup_right hcO)
 
 @[expose] def CoversLayer (X A : Subgroup G) : Prop :=
   twoPrimeLayerIn A ≤ (twoPrimeLayerIn A ⊓ centralizer (X : Set G)) ⊔ oddCoreIn A
@@ -194,18 +179,13 @@ theorem inf_normalizer_le_normalizer_inf_centralizer (X A : Subgroup G) :
   intro y
   rw [mem_inf, mem_inf, h1 y, h2 y]
 
-omit [Finite G] in
-theorem map_subtype_subgroupOf_of_le {X M : Subgroup G} (hXM : X ≤ M) :
-    (X.subgroupOf M).map M.subtype = X := by
-  rw [subgroupOf_map_subtype, inf_of_le_left hXM]
-
 theorem twoPrimeLayerIn_subgroupOf_map {X M : Subgroup G} (hXM : X ≤ M) :
     (twoPrimeLayerIn (X.subgroupOf M)).map M.subtype = twoPrimeLayerIn X := by
-  rw [← twoPrimeLayerIn_map M.subtype M.subtype_injective, map_subtype_subgroupOf_of_le hXM]
+  rw [← twoPrimeLayerIn_map M.subtype M.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hXM]
 
 theorem oddCoreIn_subgroupOf_map {X M : Subgroup G} (hXM : X ≤ M) :
     (oddCoreIn (X.subgroupOf M)).map M.subtype = oddCoreIn X := by
-  rw [← oddCoreIn_map M.subtype M.subtype_injective, map_subtype_subgroupOf_of_le hXM]
+  rw [← oddCoreIn_map M.subtype M.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hXM]
 
 theorem twoPrimeLayerIn_top_map (M : Subgroup G) :
     (twoPrimeLayerIn (⊤ : Subgroup M)).map M.subtype = twoPrimeLayerIn M := by

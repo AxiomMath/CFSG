@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4MSieg
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -156,7 +158,7 @@ theorem conjClosure_XAB_L0 (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
       have := (conjClosure (XAB F) (perfectCore (Q2 F 0))).mul_mem
         ((conjClosure (XAB F) (perfectCore (Q2 F 0))).inv_mem (hAB 1)) h1
       rwa [inv_mul_cancel_left] at this
-    obtain ⟨s, hs1⟩ := NQCat.exists_unit_ne_one hK4
+    obtain ⟨s, hs1⟩ := exists_unit_ne_one hK4
     have hA : ∀ t, xA t ∈ conjClosure (XAB F) (perfectCore (Q2 F 0)) := by
       intro t
       have hw : (1 : F) - ((s⁻¹ : Fˣ) : F) ≠ 0 :=
@@ -191,7 +193,7 @@ theorem R0_inf_centralizer_L0 (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
   apply le_antisymm
   · rintro g ⟨hgR, hgC⟩
     obtain ⟨x, c₀, c₁, rfl⟩ := (mem_R0_iff hn hF).mp hgR
-    obtain ⟨s, hs1⟩ := NQCat.exists_unit_ne_one hK4
+    obtain ⟨s, hs1⟩ := exists_unit_ne_one hK4
     have hcomm := Subgroup.mem_centralizer_iff.mp hgC _ (spLevi_dg2_mem_L0 hn hF s)
     have hconj : spLevi 0 (NQCat.dg2 s) * (xA x * xC c₀ * xAB c₁) *
         (spLevi 0 (NQCat.dg2 s))⁻¹ = xA x * xC c₀ * xAB c₁ := by
@@ -202,7 +204,7 @@ theorem R0_inf_centralizer_L0 (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
         (spLevi 0 (NQCat.dg2 s) * xAB c₁ * (spLevi 0 (NQCat.dg2 s))⁻¹) by group,
       conj_zero_xA, conj_dg2_xC hn hF, conj_zero_xAB] at hconj
     obtain ⟨hx, -, hc⟩ := rad0_inj hconj
-    rw [eq_zero_of_mul_eq (NQCat.units_inv_ne_one hs1) hx, eq_zero_of_mul_eq hs1 hc, xA_zero,
+    rw [LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one (NQCat.units_inv_ne_one hs1) hx, LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hs1 hc, xA_zero,
       xAB_zero, one_mul, mul_one]
     exact xC_mem_XC c₀
   · intro g hg

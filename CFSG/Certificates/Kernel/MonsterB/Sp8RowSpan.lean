@@ -3,21 +3,14 @@ module
 public import Certificates.Data.CFSGNative.MonsterB.Sp8Check
 public import Certificates.Data.Kernel.MonsterB.Sp8Span
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371RowEq
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Bool
 
 public section
 
 namespace CFSG.KC.Sp8Span
 
 open CFSG.Monster.B CFSG.Monster.B.Rep4371 CFSG.KC.Rep4371Row
-
-theorem bxor_pair (A B a b : Bool) : ((A ^^ B) ^^ (a ^^ b)) = ((A ^^ a) ^^ (B ^^ b)) := by
-  cases A <;> cases B <;> cases a <;> cases b <;> rfl
-
-theorem nxor_cancel_left (a b : ℕ) : a ^^^ (a ^^^ b) = b := by
-  rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
-theorem nxor_left_comm (a b c : ℕ) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
-  rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
 
 theorem bxor_cancel_left (a b : Bool) : (a ^^ (a ^^ b)) = b := by
   cases a <;> cases b <;> rfl
@@ -184,14 +177,6 @@ theorem packN_xor (f g : ℕ → Bool) (n : ℕ) :
   intro i
   rw [Nat.testBit_xor, testBit_packN, testBit_packN, testBit_packN]
   cases decide (i < n) <;> simp
-
-theorem packN_lt (f : ℕ → Bool) (n : ℕ) : Model.packN f n < 2 ^ n := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [testBit_packN]
-  simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
-  left
-  omega
 
 theorem combN_xor (m : ℕ → ℕ) : ∀ n x y : ℕ,
     Model.combN m n (x ^^^ y) = Model.combN m n x ^^^ Model.combN m n y
@@ -376,30 +361,14 @@ theorem thetaRec_zero : ∀ n, Model.thetaRec n 0 = 0
     rw [Model.thetaRec, Nat.zero_testBit, thetaRec_zero n]
     simp
 
-theorem pairN_zero_right' (a : ℕ) : Model.pairN a 0 = false := by
-  rw [Model.pairN, Nat.and_zero, parN_zero]
-
 theorem thetaBit_quad (a : ℕ) : Quad fun c => Model.thetaBit c a := by
   have h0 : Model.thetaBit 0 a = false := by
-    rw [Model.thetaBit, Model.thetaN, thetaRec_zero, pairN_zero_right']
+    rw [Model.thetaBit, Model.thetaN, thetaRec_zero, Rep4371X.pairN_zero]
   refine quad_of_polar (fun x y => Model.pairN a (thB 12 x y)) (fun x y => ?_) (fun x x' y => ?_)
   · rw [h0, Bool.xor_false]
     unfold Model.thetaBit Model.thetaN
     rw [thetaRec_xor, pairN_xor_right, pairN_xor_right]
   · rw [thB_add, pairN_xor_right]
-
-theorem xorSum_xor (f g : ℕ → Bool) : ∀ n,
-    Model.xorSum (fun i => f i ^^ g i) n = (Model.xorSum f n ^^ Model.xorSum g n)
-  | 0 => rfl
-  | n + 1 => by
-    rw [Model.xorSum, Model.xorSum, Model.xorSum, xorSum_xor f g n]
-    exact bxor_pair _ _ _ _
-
-theorem xorSum_false : ∀ n, Model.xorSum (fun _ => false) n = false
-  | 0 => rfl
-  | n + 1 => by
-    rw [Model.xorSum, xorSum_false n]
-    rfl
 
 @[expose] def qform (g : ℕ → ℕ → Bool) (n m a : ℕ) : Bool :=
   Model.xorSum (fun i => Model.xorSum (fun j => decide (i < j) && a.testBit i && a.testBit j &&
@@ -413,14 +382,14 @@ theorem xorSum_false : ∀ n, Model.xorSum (fun _ => false) n = false
 theorem qform_quad (g : ℕ → ℕ → Bool) (n m : ℕ) : Quad (qform g n m) := by
   have h0 : qform g n m 0 = false := by
     unfold qform
-    simp only [Nat.zero_testBit, Bool.and_false, Bool.false_and, xorSum_false]
+    simp only [Nat.zero_testBit, Bool.and_false, Bool.false_and, Trace6091.xorSum_false]
   refine quad_of_polar (qpolar g n m) (fun x y => ?_) (fun x x' y => ?_)
   · rw [h0, Bool.xor_false]
     unfold qform qpolar
-    rw [← xorSum_xor, ← xorSum_xor]
+    rw [← CFSG.KC.Trace6091.xorSum_xor, ← CFSG.KC.Trace6091.xorSum_xor]
     congr 1
     funext i
-    rw [← xorSum_xor, ← xorSum_xor]
+    rw [← CFSG.KC.Trace6091.xorSum_xor, ← CFSG.KC.Trace6091.xorSum_xor]
     congr 1
     funext j
     rw [Nat.testBit_xor, Nat.testBit_xor]
@@ -433,10 +402,10 @@ theorem qform_quad (g : ℕ → ℕ → Bool) (n m : ℕ) : Quad (qform g n m) :
     revert p₀ p₁ p₂ p₃ p₄ p₅
     decide
   · unfold qpolar
-    rw [← xorSum_xor]
+    rw [← CFSG.KC.Trace6091.xorSum_xor]
     congr 1
     funext i
-    rw [← xorSum_xor]
+    rw [← CFSG.KC.Trace6091.xorSum_xor]
     congr 1
     funext j
     rw [Nat.testBit_xor, Nat.testBit_xor]
@@ -544,23 +513,6 @@ theorem sAff_rowChain : ∀ fs : List (Bool → ℕ → Bool × Bool × ℕ), (�
         (g := fun c => (Native.Sp8.rowChain fs (f η 0).2.1 (f η c).2.2).1) (hf.quad η)
         (quad_comp (f := fun c => (Native.Sp8.rowChain fs (f η 0).2.1 c).1)
           (g := fun c => (f η c).2.2) (ih.quad (f η 0).2.1) (hf.aff η))
-
-theorem xor_two_pow_of_lt {y n : ℕ} (hy : y < 2 ^ n) : y ^^^ 2 ^ n = y + 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.add_comm, Nat.testBit_two_pow]
-  rcases Nat.lt_trichotomy i n with h | rfl | h
-  · rw [Nat.testBit_two_pow_add_gt h]
-    simp [Nat.ne_of_gt h]
-  · rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hy]
-    simp
-  · have h1 : y < 2 ^ i := Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) (by omega))
-    have h2 : 2 ^ n + y < 2 ^ i := by
-      have : 2 ^ (n + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (by omega)
-      rw [Nat.pow_succ] at this
-      omega
-    rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2]
-    simp [Nat.ne_of_lt h]
 
 theorem lt_succ_cases {x n : ℕ} (hx : x < 2 ^ (n + 1)) :
     x < 2 ^ n ∨ ∃ y < 2 ^ n, x = y ^^^ 2 ^ n := by

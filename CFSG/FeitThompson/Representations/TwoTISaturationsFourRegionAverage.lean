@@ -4,6 +4,9 @@ public import CFSG.FeitThompson.Representations.CoprimeOrdersDisjointPuncturedSu
 public import CFSG.FeitThompson.Definitions.TISubsetWithItsExactNormalizer
 public import CFSG.FeitThompson.Definitions.PowerOperationOnClassFunctions
 public import Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Order.Setoid.Partition.Card
 
 open MulAction Pointwise
 
@@ -16,16 +19,8 @@ set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G] {H K : Subgroup G}
 
-private theorem finsum_mem_const {α : Type*} {M : Type*} [AddCommMonoid M] {s : Set α}
-    (hs : s.Finite) (c : M) : ∑ᶠ _ ∈ s, c = s.ncard • c := by
-  rw [finsum_mem_eq_finite_toFinset_sum _ hs, Finset.sum_const, Set.ncard_eq_toFinset_card s hs]
-
-theorem conjAct_smul_set_eq (g : G) (D : Set G) :
-    (ConjAct.toConjAct g) • D = MulAut.conj g '' D := by
-  ext x; simp [Set.mem_smul_set, ConjAct.smul_def]
-
 theorem conjAct_smul_set_eq' (c : ConjAct G) (D : Set G) :
-    c • D = MulAut.conj (ConjAct.ofConjAct c) '' D := conjAct_smul_set_eq _ D
+    c • D = MulAut.conj (ConjAct.ofConjAct c) '' D := conjAct_smul_set _ D
 
 theorem sUnion_orbit_conjAct (D : Set G) :
     ⋃₀ (orbit (ConjAct G) D) = Group.conjugatesOfSet D := by
@@ -37,7 +32,7 @@ theorem sUnion_orbit_conjAct (D : Set G) :
     obtain ⟨a, ha, rfl⟩ := hx
     exact ⟨a, ha, ConjAct.ofConjAct c, rfl⟩
   · rintro ⟨a, ha, c, rfl⟩
-    exact ⟨MulAut.conj c '' D, ⟨ConjAct.toConjAct c, conjAct_smul_set_eq c D⟩, ⟨a, ha, rfl⟩⟩
+    exact ⟨MulAut.conj c '' D, ⟨ConjAct.toConjAct c, conjAct_smul_set c D⟩, ⟨a, ha, rfl⟩⟩
 
 theorem index_normalizer_eq_ncard_orbit [Finite G] (D : Set G) :
     (Subgroup.normalizer D).index = (orbit (ConjAct G) D).ncard := by
@@ -45,7 +40,7 @@ theorem index_normalizer_eq_ncard_orbit [Finite G] (D : Set G) :
       (ConjAct.toConjAct : G ≃* ConjAct G).toMonoidHom = Subgroup.normalizer D := by
     ext g
     simp only [Subgroup.mem_comap, mem_stabilizer_iff, Subgroup.mem_normalizer_iff_conj_image_eq,
-      MulEquiv.coe_toMonoidHom, conjAct_smul_set_eq]
+      MulEquiv.coe_toMonoidHom, conjAct_smul_set]
   rw [← hcomap, Subgroup.index_comap_of_surjective _ (ConjAct.toConjAct (G := G)).surjective,
     MulAction.index_stabilizer]
 
@@ -62,7 +57,7 @@ theorem IsTIWithNormalizer.pairwiseDisjoint_orbit {D : Set G} {L : Subgroup G}
   · refine absurd ?_ hEF
     have hcomp : MulAut.conj g '' (MulAut.conj (g⁻¹ * k) '' D) = MulAut.conj k '' D := by
       rw [Set.image_image]
-      refine Set.image_congr' fun x => ?_
+      refine Set.image_congr' rfl fun x => ?_
       simp only [MulAut.conj_apply]
       group
     rw [← hcomp, h.conj_image_eq_of_mem hgk]
@@ -79,7 +74,7 @@ theorem IsTIWithNormalizer.finsum_mem_conjugatesOfSet {M : Type*} [AddCommMonoid
     change ∑ᶠ x ∈ c • D, f x = _
     rw [conjAct_smul_set_eq' c D, finsum_mem_image ((MulAut.conj _).injective.injOn)]
     exact finsum_mem_congr rfl fun x _ => hf.conj _ _
-  rw [finsum_mem_congr rfl hstep, finsum_mem_const horb,
+  rw [finsum_mem_congr rfl hstep, finsum_mem_const_nsmul horb,
     ← index_normalizer_eq_ncard_orbit D, h.normalizer_eq]
 
 theorem mem_conjugatesOfSet_coe_iff {x : G} :
@@ -118,19 +113,6 @@ theorem image_conj_sdiff_one (g : G) (s : Set G) :
     MulAut.conj g '' (s \ {1}) = (MulAut.conj g '' s) \ {1} := by
   rw [Set.image_sdiff (MulAut.conj g).injective]; simp
 
-theorem normalizer_sdiff_one (H : Subgroup G) :
-    Subgroup.normalizer ((H : Set G) \ {1}) = Subgroup.normalizer (H : Set G) := by
-  ext g
-  simp only [Subgroup.mem_normalizer_iff_conj_image_eq, image_conj_sdiff_one]
-  refine ⟨fun h => ?_, fun h => by rw [h]⟩
-  have h1 : (1 : G) ∈ MulAut.conj g '' (H : Set G) := ⟨1, H.one_mem, by simp⟩
-  calc MulAut.conj g '' (H : Set G)
-      = insert 1 (MulAut.conj g '' (H : Set G) \ {1}) := by
-        rw [Set.insert_sdiff_singleton, Set.insert_eq_self.2 h1]
-    _ = insert 1 ((H : Set G) \ {1}) := by rw [h]
-    _ = (H : Set G) := by
-        rw [Set.insert_sdiff_singleton, Set.insert_eq_self.2 (SetLike.mem_coe.2 H.one_mem)]
-
 theorem isTIWithNormalizer_sdiff_one (hH : H ≠ ⊥)
     (hTI : ∀ g : G, g ∉ Subgroup.normalizer (H : Set G) →
       ((H : Set G) \ {1}) ∩ (fun x => g⁻¹ * x * g) '' ((H : Set G) \ {1}) = ∅) :
@@ -139,12 +121,12 @@ theorem isTIWithNormalizer_sdiff_one (hH : H ≠ ⊥)
     obtain ⟨⟨x, hxH⟩, hx⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hH
     exact ⟨x, hxH, by simpa using hx⟩
   one_notMem := by simp
-  normalizer_eq := normalizer_sdiff_one H
+  normalizer_eq := normalizer_diff_one H
   disjoint_conj_image := by
     intro g hg
     have hg' : g⁻¹ ∉ Subgroup.normalizer (H : Set G) := fun hc => hg (by simpa using inv_mem hc)
     refine (Set.disjoint_iff_inter_eq_empty.mpr (hTI g⁻¹ hg')).mono_right (le_of_eq ?_)
-    exact Set.image_congr' fun x => by simp
+    exact Set.image_congr' rfl fun x => by simp
 
 private theorem ncard_coe_subgroup (L : Subgroup G) : (L : Set G).ncard = Nat.card L :=
   (Nat.card_coe_set_eq (L : Set G)).symm
@@ -159,7 +141,7 @@ private theorem index_nsmul_div_natCard (L : Subgroup G) (z : ℂ) :
 
 omit [Group G] in
 private theorem finsum_mem_one (s : Set G) : ∑ᶠ _ ∈ s, (1 : ℂ) = (s.ncard : ℂ) := by
-  rw [finsum_mem_const (Set.toFinite _), nsmul_eq_mul, mul_one]
+  rw [finsum_mem_const_nsmul (Set.toFinite _), nsmul_eq_mul, mul_one]
 
 private theorem cast_ncard_sdiff_one (L : Subgroup G) :
     ((((L : Set G) \ {1}).ncard : ℂ)) = (Nat.card L : ℂ) - 1 := by

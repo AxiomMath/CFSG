@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGrFusion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,25 +14,6 @@ open CFSG.SeitzReduction.F4Pilot (OddSchurTrivial oddCoreLift)
 section TypeFree
 
 variable {G : Type} [Group G]
-
-theorem exists_mem_normalizer_notMem_of_lt_isPGroup [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Q : Subgroup G}
-    (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 theorem not_two_dvd_index_of_normalizer_mem [Finite G] {S S₁ W : Subgroup G}
     (hS : IsPGroup 2 S) (hS₁S : S₁ ≤ S) (hS₁W : S₁ ≤ normalizer (W : Set G))
@@ -44,7 +27,7 @@ theorem not_two_dvd_index_of_normalizer_mem [Finite G] {S S₁ W : Subgroup G}
   obtain ⟨T, hST⟩ := hS.exists_le_sylow
   have hne : S ≠ (T : Subgroup G) := fun h => T.not_dvd_index (h ▸ h2)
   obtain ⟨s, hsT, hsS, hsN⟩ :=
-    exists_mem_normalizer_notMem_of_lt_isPGroup T.isPGroup (lt_of_le_of_ne hST hne)
+    LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup T.isPGroup (lt_of_le_of_ne hST hne)
   have hsp : IsPGroup 2 (zpowers s) := T.isPGroup.to_le (zpowers_le.2 hsT)
   obtain ⟨x, hxT, hxS, hxN⟩ : ∃ x ∈ (T : Subgroup G), x ∉ S ∧ x ∈ normalizer (W : Set G) := by
     rcases hW s hsN hsp with h | h
@@ -59,7 +42,7 @@ theorem not_two_dvd_index_of_normalizer_mem [Finite G] {S S₁ W : Subgroup G}
   have hPeq := hmax _ hP le_sup_left hPN
   have hxS₁ : x ∈ S₁ := by
     rw [← hPeq]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   exact hxS (hS₁S hxS₁)
 
 end TypeFree
@@ -141,8 +124,8 @@ theorem eq_of_le_normalizer_wOne
     exact (Subgroup.eq_of_le_of_card_ge hSQ hle).symm
   by_contra hne
   obtain ⟨x, hxP, hxS, hxN⟩ :=
-    exists_mem_normalizer_notMem_of_lt_isPGroup hP (lt_of_le_of_ne hSP (Ne.symm hne))
-  have htS₁ : t ∈ S₁ := mem_sup_right (mem_zpowers t)
+    LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hP (lt_of_le_of_ne hSP (Ne.symm hne))
+  have htS₁ : t ∈ S₁ := Subgroup.mem_sup_right (mem_zpowers t)
   have hxt : x * t * x⁻¹ ∈ M := hS₁M ((mem_normalizer_iff.1 hxN t).1 htS₁)
   obtain ⟨m, hmM, hm⟩ := hfus x hxt
   set y := m⁻¹ * x with hydef
@@ -179,7 +162,7 @@ theorem eq_of_le_normalizer_wOne
   have hQ : IsPGroup 2 (S₁ ⊔ zpowers x : Subgroup G) :=
     hP.to_le (sup_le hSP (zpowers_le.2 hxP))
   have hQeq := hsylM _ hQ le_sup_left (sup_le hS₁M (zpowers_le.2 hxM))
-  exact hxS (hQeq ▸ mem_sup_right (mem_zpowers x))
+  exact hxS (hQeq ▸ Subgroup.mem_sup_right (mem_zpowers x))
 
 end NOne
 

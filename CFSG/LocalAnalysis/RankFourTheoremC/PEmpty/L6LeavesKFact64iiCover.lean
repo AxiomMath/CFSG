@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact64iiDich
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwoZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -28,7 +31,7 @@ theorem z_mem_of_not_le (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121)
     apply h.Nz
     have hzy : z ∈ zpowers y₁ := hz ▸ mem_zpowers z
     obtain ⟨m, hm⟩ := mem_zpowers_iff.mp hzy
-    refine P64Free.mem_normalizer_zpowers_of_commute ?_
+    refine UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
     rw [← hm]
     exact (Commute.zpow_right (show Commute k y₁ from (hy₁c k hk).symm) m).eq
 
@@ -47,7 +50,7 @@ theorem exists_uncovered_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact
     have hNn : (sSup {M : Subgroup Z | IsComponentOf M ⊤}).Normal := normal_sSup_components
     have hNY : sSup {M : Subgroup Z | IsComponentOf M ⊤} ≤ M := sSup_le fun K hK => hcon K hK
     exact h.not_top (top_le_of_normal hp S hNY h2 h.gamma)
-  have hLn : L.Normal := normal_of_unique_component hL huniq
+  have hLn : L.Normal := RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hL huniq
   have hLM : L ≤ M := hcon L hL
   have hcenL : Subgroup.center ↥L = ⊥ := h.center_component_eq_bot hL
   have hOp : CFSG.pCore p Z = ⊥ := by
@@ -72,7 +75,7 @@ theorem exists_uncovered_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact
       exact hp.one_lt.ne hk
     have hucent : u ∈ centralizer (L : Set Z) := by
       have h1 := CFSG.WholeGroup.pCore_le_centralizer_layer (G := Z) p huU
-      rwa [layer_eq_of_unique_component hL huniq] at h1
+      rwa [RankThreeTheoremC.Generic41Spor.nf5_layer_comp_eq hL huniq] at h1
     obtain ⟨y, hyQL, hyo, hyc⟩ := exists_mem_inf_sylow_component hp h.ne_two h.core S hL
     have hyp : y ^ p = 1 := by
       have := pow_orderOf_eq_one y
@@ -89,8 +92,8 @@ theorem exists_uncovered_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact
     have : (L ⊔ CFSG.pCore p Z).Normal := inferInstance
     have hNY : L ⊔ CFSG.pCore p Z ≤ M := sup_le hLM (hUS.trans h.S_le)
     have hle : zpowers u ⊔ zpowers y ≤ (S : Subgroup Z) ⊓ (L ⊔ CFSG.pCore p Z) :=
-      sup_le (zpowers_le.mpr ⟨hUS huU, mem_sup_right huU⟩)
-        (zpowers_le.mpr ⟨hyQL.1, mem_sup_left hyQL.2⟩)
+      sup_le (zpowers_le.mpr ⟨hUS huU, Subgroup.mem_sup_right huU⟩)
+        (zpowers_le.mpr ⟨hyQL.1, Subgroup.mem_sup_left hyQL.2⟩)
     have h2 : 2 ≤ Open.pRank p ((S : Subgroup Z) ⊓ (L ⊔ CFSG.pCore p Z)) :=
       SU1.le_pRank hp.one_lt hle hel (k := 2) hcard
     exact h.not_top (top_le_of_normal hp S hNY h2 h.gamma)
@@ -108,14 +111,14 @@ theorem exists_uncovered_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact
   have hFr := Sylow.normalizer_sup_eq_top P
   rw [hP] at hFr
   obtain ⟨a, haK, haS, hao, hBK⟩ := h.exists_inf_plane hI121 hL
-  have hzBK : z ∈ (zpowers x ⊔ zpowers z) ⊓ L := ⟨mem_sup_right (mem_zpowers z), hzL⟩
+  have hzBK : z ∈ (zpowers x ⊔ zpowers z) ⊓ L := ⟨Subgroup.mem_sup_right (mem_zpowers z), hzL⟩
   have hzeq : zpowers z = zpowers a := by
     rw [hBK] at hzBK
     exact L6LeavesNS.zpowers_eq_of_mem_of_ne_one hp hao hzBK h.z_ne_one
   have hNM : normalizer (((S : Subgroup Z) ⊓ L : Subgroup Z) : Set Z) ≤ M := by
     intro n hn
     apply h.Nz
-    refine L6LeavesNS.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_conj_le ?_
     rw [MonoidHom.map_zpowers]
     refine zpowers_le.mpr ?_
     have hzSL : z ∈ (S : Subgroup Z) ⊓ L := ⟨h.z_mem, hzL⟩
@@ -140,7 +143,7 @@ theorem exists_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121) 
   have hzK := h.z_mem_of_not_le hOuter hI121 hK hKM
   have hother : ∀ K' : Subgroup Z, IsComponentOf K' ⊤ → K' ≠ K → K' ≤ M := by
     intro K' hK' hne m hm
-    exact h.Nz (P64Free.mem_normalizer_zpowers_of_commute (component_commute hK' hK hne hm hzK))
+    exact h.Nz (UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (component_commute hK' hK hne hm hzK))
   refine ⟨K, hK, (h.isSimpleGroup_component hK).1, (h.isSimpleGroup_component hK).2, hzK,
     h.pRank_component_le_one hI121 hK, hKM, fun m hm => ?_,
     h.exists_b hI121 hK hzK⟩
@@ -149,7 +152,7 @@ theorem exists_component (hOuter : KFact64iiOuterSylow) (hI121 : KFact64iiI121) 
   · exfalso
     apply hKM
     intro k hk
-    have hK' : IsComponentOf (K.map (MulAut.conj m).toMonoidHom) ⊤ := isComponentOf_map_conj hK m
+    have hK' : IsComponentOf (K.map (MulAut.conj m).toMonoidHom) ⊤ := RankThreeUC.S15.isComponentOf_conj_aux hK m
     have hmem : m * k * m⁻¹ ∈ K.map (MulAut.conj m).toMonoidHom := ⟨k, hk, by simp⟩
     have h1 := hother _ hK' hKm hmem
     have e : k = m⁻¹ * (m * k * m⁻¹) * m := by group
@@ -162,7 +165,7 @@ theorem top_le_normalizer_component {K : Subgroup Z} (hK : IsComponentOf K ⊤)
   rw [← map_conj_eq_self_iff]
   by_contra hne
   have hp := h.prime
-  have h2 := two_le_pRank_of_two_components hp h.ne_two h.core S (isComponentOf_map_conj hK g)
+  have h2 := two_le_pRank_of_two_components hp h.ne_two h.core S (RankThreeUC.S15.isComponentOf_conj_aux hK g)
     hK hne
   have : (sSup {M : Subgroup Z | IsComponentOf M ⊤}).Normal := normal_sSup_components
   have hNK : sSup {M : Subgroup Z | IsComponentOf M ⊤} ≤ normalizer (K : Set Z) := by

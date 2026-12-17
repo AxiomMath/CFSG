@@ -13,7 +13,6 @@ import CFSG.GroupTheory.ABGLocalTools.PStabilityQSL2
 import CFSG.OddTranspositions.WidthSylow
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
@@ -41,10 +40,14 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreUnbalanc
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
-import Certificates.Certificate1
-import Certificates.Certificate2
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -78,7 +81,7 @@ theorem exists_spForm_eq_zero_forall_ne_smul (hk : 2 ≤ k) {u : Fin k ⊕ Fin k
     have := Submodule.finrank_mono hle
     rw [finrank_span_singleton hu] at this
     omega
-  obtain ⟨w, hwk, hws⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨w, hwk, hws⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨w, by simpa [hfx] using LinearMap.mem_ker.mp hwk, fun a hwa => hws ?_⟩
   rw [hwa]
   exact Submodule.smul_mem _ a (Submodule.mem_span_singleton_self u)
@@ -123,21 +126,6 @@ theorem spTransvection_eq_mul_mul [CharP F 2] {u w : Fin k ⊕ Fin k → F}
     module
   rw [key, CharTwo.two_eq_zero, zero_smul, add_zero]
 
-theorem exists_ne_zero_ne_one_of_four_le [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ l : F, l ≠ 0 ∧ l ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have := Fintype.ofFinite F
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := fun l _ => by
-    by_cases hl : l = 0
-    · simp [hl]
-    · simp [hcon l hl]
-  have hle : Fintype.card F ≤ 2 :=
-    (Finset.card_le_card hsub).trans Finset.card_le_two
-  rw [Nat.card_eq_fintype_card] at h4
-  omega
-
 theorem isRootTriple_of_isSymplecticTransvection {X : Type} [Group X] {E : Set X}
     (hcls : ∃ d₀ : X, E = {g | IsConj d₀ g}) (hZ : Subgroup.center X = ⊥) {s : X} (hs : s ∈ E)
     {m f : ℕ} (hm : 4 ≤ m) (hf : 2 ≤ f) (h : IsSymplecticTransvection X m f s) :
@@ -169,10 +157,10 @@ theorem isRootTriple_of_isSymplecticTransvection {X : Type} [Group X] {E : Set X
     exact ⟨fun hx => (isConj_comm.mp hs).trans hx, fun hx => (show IsConj d₀ s from hs).trans hx⟩
   have hEmem : ∀ v, v ≠ 0 → ∃ y ∈ E, ψ y = spTransvection v c := by
     intro v hv
-    obtain ⟨g, hg⟩ := exists_spEnd_eq hu hv
+    obtain ⟨g, hg⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' hu hv
     obtain ⟨g', hg'⟩ := hψsurj g
     refine ⟨g' * s * g'⁻¹, (hEs _).mpr (isConj_iff.mpr ⟨g', rfl⟩), ?_⟩
-    rw [map_mul, map_mul, map_inv, hg', hψs, conj_spTransvection, hg]
+    rw [map_mul, map_mul, map_inv, hg', hψs, RankThree.PartOne.CTP.spTransvection_conj, hg]
   have hout : ∀ y ∈ E, ∀ a, ψ y = spTransvection a c → (∀ t : F, a ≠ t • u) →
       y ∉ rootBlock E s := by
     intro y _ a hya ha hyr
@@ -190,7 +178,7 @@ theorem isRootTriple_of_isSymplecticTransvection {X : Type} [Group X] {E : Set X
     exact h2 ((hyr.2 z hz).mpr h1)
   obtain ⟨w, hwu, hw⟩ := exists_spForm_eq_zero_forall_ne_smul hk hu
   have huw : spForm k F u w = 0 := by rw [← spForm_isAlt.neg_eq, hwu, neg_zero]
-  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one_of_four_le (F := F) (by
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one (F := F) (by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf)

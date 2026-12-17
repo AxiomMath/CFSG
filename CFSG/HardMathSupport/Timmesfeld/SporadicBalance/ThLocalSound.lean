@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocalData
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCentSound
 public import CFSG.Sporadic.Th.Max3.AllConjFinal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThLocalCheck
+import CFSG.Init.Data.Array.Set
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -18,9 +21,6 @@ theorem getElem!_set!_of_lt (a : Array ℕ) (k r v : ℕ) (hr : r < a.size) :
     (a.set! k v)[r]! = if k = r then v else a[r]! := by
   rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
     Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
-
-theorem size_set! (a : Array ℕ) (k v : ℕ) : (a.set! k v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
 
 section Table
 
@@ -82,7 +82,7 @@ theorem initRep_inv (Q : Subgroup W) (g : ℕ → W) (reps : List ℕ) :
     | cons r l ih =>
       intro a ha hl h
       rw [List.foldl_cons]
-      refine ih _ (by rw [size_set!, ha]) (fun r' hr' => hl r' (List.mem_cons_of_mem _ hr')) ?_
+      refine ih _ (by rw [size_set!', ha]) (fun r' hr' => hl r' (List.mem_cons_of_mem _ hr')) ?_
       intro i hi hlt
       rw [getElem!_set!_of_lt _ _ _ _ (by rw [ha]; exact hi)] at hlt ⊢
       by_cases hri : r = i
@@ -136,7 +136,7 @@ theorem classTable_inv (hT : IsTable p 10 qN g edges par lab) (X : ThLocalData)
         simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hC
         obtain ⟨⟨⟨⟨⟨-, hi⟩, hp'⟩, hk⟩, hv⟩, he⟩ := hC
         obtain ⟨hsz, hinv⟩ := hst
-        refine ⟨by simp only [size_set!]; exact hsz, fun j hj hjlt => ?_⟩
+        refine ⟨by simp only [size_set!']; exact hsz, fun j hj hjlt => ?_⟩
         rw [getElem!_set!_of_lt _ _ _ _ (by rw [hsz]; exact hj)] at hjlt ⊢
         by_cases hij : i = j
         · subst hij
@@ -193,9 +193,6 @@ section Pair
 
 variable {G : Type*} [Group G]
 
-theorem pow_eq_pow_mod_three {x : G} (hx : x ^ 3 = 1) (n : ℕ) : x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
 @[expose] def pairProd (x y : G) (ij : Fin 3 × Fin 3) : G := x ^ ij.1.val * y ^ ij.2.val
 
 theorem pairProd_mul {x y : G} (hxy : Commute x y) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1)
@@ -204,16 +201,13 @@ theorem pairProd_mul {x y : G} (hxy : Commute x y) (hx : x ^ 3 = 1) (hy : y ^ 3 
       (⟨(u.1.val + v.1.val) % 3, Nat.mod_lt _ (by norm_num)⟩,
         ⟨(u.2.val + v.2.val) % 3, Nat.mod_lt _ (by norm_num)⟩) := by
   unfold pairProd
-  rw [← pow_eq_pow_mod_three hx, ← pow_eq_pow_mod_three hy, pow_add, pow_add]
+  rw [← pow_mod_three hx, ← pow_mod_three hy, pow_add, pow_add]
   have hc : y ^ u.2.val * x ^ v.1.val = x ^ v.1.val * y ^ u.2.val :=
     ((hxy.pow_pow v.1.val u.2.val).eq).symm
   calc x ^ u.1.val * y ^ u.2.val * (x ^ v.1.val * y ^ v.2.val)
       = x ^ u.1.val * (y ^ u.2.val * x ^ v.1.val) * y ^ v.2.val := by group
     _ = x ^ u.1.val * (x ^ v.1.val * y ^ u.2.val) * y ^ v.2.val := by rw [hc]
     _ = x ^ u.1.val * x ^ v.1.val * (y ^ u.2.val * y ^ v.2.val) := by group
-
-theorem inv_eq_sq {x : G} (hx : x ^ 3 = 1) : x⁻¹ = x ^ 2 := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ', hx]
 
 @[expose] def pairSubgroup {x y : G} (hxy : Commute x y) (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) :
     Subgroup G where
@@ -292,15 +286,6 @@ theorem isConj_J {x y c : CFSG.Sporadic.Th.J}
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv, h]
   group
 
-theorem factorization_J :
-    (Nat.card CFSG.Sporadic.Th.J).factorization 3 = 10 := by
-  rw [CFSG.Sporadic.Th.Max3.natCard_J,
-    show (90745943887872000 : ℕ) = 3 ^ 10 * 1536790528000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  rfl
-
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCent in
 theorem thLocalChecks_sound
     {E : ThE81Data} {X : ThLocalData} {A B Z : Mat} {gs P : Array Mat} {c : ArrCert}
@@ -374,7 +359,7 @@ theorem thLocalChecks_sound
   have hg : ∀ l < 10, Rp P[l]! (g l) := by
     intro l hl
     have hPl : P[l]! = evalWord gs E.pW[l]! := by
-      rw [hP, getElem!_map_of_lt E.pW (evalWord gs) (by omega)]
+      rw [hP, getElem!_map_arr E.pW (evalWord gs) (by omega)]
     rw [hPl]
     exact rowsMatrix_evalWord_eq fun x hx => hgs1 x.1 (hletters l hl x hx)
   have hgJ : ∀ k, g k ∈ JG := fun k => wordG_mem fun x _ => hcd1J x.1

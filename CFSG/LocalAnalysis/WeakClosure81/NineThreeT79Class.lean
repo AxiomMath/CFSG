@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Unit
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Orth
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeT79Orth63
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenSmallCls
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,23 +16,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
-
-private theorem nine3_one_le_of_card_eq_two_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (h : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  by_contra hn
-  have hn0 : n = 0 := Nat.lt_one_iff.mp (not_le.mp hn)
-  rw [hn0, pow_zero] at h
-  have hlt : 1 < Nat.card F := Finite.one_lt_card
-  omega
-
-private theorem nine3_one_le_of_card_eq_two_pow_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (h : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  by_contra hn
-  have hn0 : n = 0 := Nat.lt_one_iff.mp (not_le.mp hn)
-  rw [hn0, pow_zero] at h
-  norm_num at h
-  have hlt : 1 < Nat.card F := Finite.one_lt_card
-  omega
 
 private theorem nine3_prop710_transport {X M : Type} [Group X] [Group M] {O : Subgroup X}
     [O.Normal] (ψ : X ⧸ O ≃* M) {s : X} {a e v : X ⧸ O}
@@ -57,14 +41,14 @@ theorem nine3_prop710 {X : Type} [Group X] [Finite X] {s : X} {O : Subgroup X} [
     obtain ⟨k, _hmk, F, hFld, hFin, hcard, ψ, hψ⟩ := hsp
     let : Field F := hFld
     let : Finite F := hFin
-    have hn1 : 1 ≤ n := nine3_one_le_of_card_eq_two_pow hcard
+    have hn1 : 1 ≤ n := one_le_of_card_field hcard
     exact nine3_prop710_transport ψ
       (nine3_prop710_sp ⟨n, hn1, hcard⟩ hψ (Nine3Config.map ψ h))
   · subst O
     obtain ⟨F, hFld, hFin, hcard, ψ, hψ⟩ := huni
     let : Field F := hFld
     let : Finite F := hFin
-    have hn1 : 1 ≤ n := nine3_one_le_of_card_eq_two_pow_sq hcard
+    have hn1 : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hcard
     exact nine3_prop710_transport ψ
       (nine3_prop710_unitary hn1 hcard hψ (Nine3Config.map ψ h))
   · subst O
@@ -72,12 +56,12 @@ theorem nine3_prop710 {X : Type} [Group X] [Finite X] {s : X} {O : Subgroup X} [
       ⟨k, hk, _hm, F, hFld, hFin, hcard, b, c', hbc, ψ, hc⟩
     · let : Field F := hFld
       let : Finite F := hFin
-      have hn1 : 1 ≤ n := nine3_one_le_of_card_eq_two_pow hcard
+      have hn1 : 1 ≤ n := one_le_of_card_field hcard
       exact nine3_prop710_transport ψ
         (nine3_prop710_orthPlus hk ⟨n, hn1, hcard⟩ hc (Nine3Config.map ψ h))
     · let : Field F := hFld
       let : Finite F := hFin
-      have hn1 : 1 ≤ n := nine3_one_le_of_card_eq_two_pow hcard
+      have hn1 : 1 ≤ n := one_le_of_card_field hcard
       exact nine3_prop710_transport ψ
         (nine3_prop710_orthMinus hk ⟨n, hn1, hcard⟩ hbc hc (Nine3Config.map ψ h))
   · subst O

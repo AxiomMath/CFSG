@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_9
 
 public section
 
@@ -14,63 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem zpowers_eq_one_or_of_orderOf_two {H : Type} [Group H] {t : H}
-    (ht : orderOf t = 2) {p : H} (hp : p ∈ Subgroup.zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← ht]
-    exact pow_orderOf_eq_one t
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
-
-private theorem mem_sup_zpowers_cases {t u x : G} (ht : orderOf t = 2) (hu : orderOf u = 2)
-    (hut : u * t = t * u) (hx : x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers t) :
-    x = 1 ∨ x = u ∨ x = t ∨ x = t * u := by
-  have hcomm : ∀ a ∈ Subgroup.zpowers u, ∀ b ∈ Subgroup.zpowers t, a * b = b * a := by
-    intro a ha b hb
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact ((Commute.zpow_left (show Commute u t from hut) i).zpow_right j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (CFSG.OddStandard.SmallF3.HarrisU33.mem_sup_iff_of_commute hcomm).mp hx
-  rcases zpowers_eq_one_or_of_orderOf_two hu ha with rfl | rfl <;>
-    rcases zpowers_eq_one_or_of_orderOf_two ht hb with rfl | rfl
-  · exact Or.inl (by simp)
-  · exact Or.inr (Or.inr (Or.inl (by simp)))
-  · exact Or.inr (Or.inl (by simp))
-  · exact Or.inr (Or.inr (Or.inr hut))
-
-private theorem mem_centralizer_conj_iff {K : Subgroup G} {m x : G}
-    (hK : m ∈ normalizer (K : Set G)) :
-    x ∈ centralizer (K : Set G) ↔ m * x * m⁻¹ ∈ centralizer (K : Set G) := by
-  have hKm : ∀ k : G, k ∈ K ↔ m * k * m⁻¹ ∈ K :=
-    fun k => Subgroup.mem_normalizer_iff.mp hK k
-  have hKm' : ∀ k : G, k ∈ K ↔ m⁻¹ * k * m ∈ K :=
-    fun k => Subgroup.mem_normalizer_iff''.mp hK k
-  constructor
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro k hk
-    have hk' : m⁻¹ * k * m ∈ K := (hKm' k).mp hk
-    have hcomm := hx (m⁻¹ * k * m) hk'
-    calc k * (m * x * m⁻¹)
-        = (m * (m⁻¹ * k * m) * m⁻¹) * (m * x * m⁻¹) := by group
-      _ = m * ((m⁻¹ * k * m) * x) * m⁻¹ := by group
-      _ = m * (x * (m⁻¹ * k * m)) * m⁻¹ := by rw [hcomm]
-      _ = (m * x * m⁻¹) * k := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro k hk
-    have hk' : m * k * m⁻¹ ∈ K := (hKm k).mp hk
-    have hcomm := hx (m * k * m⁻¹) hk'
-    calc k * x
-        = m⁻¹ * ((m * k * m⁻¹) * (m * x * m⁻¹)) * m := by group
-      _ = m⁻¹ * ((m * x * m⁻¹) * (m * k * m⁻¹)) * m := by rw [hcomm]
-      _ = x * k := by group
 
 theorem sec4_centK_u {t : G} {L S : Subgroup G} {z : G} {A B : Subgroup G}
     {φ : (Fin 7 → ZMod 2) → G} (hD : Sec4AData t L S z A B φ) {u : G} (huB : u ∈ B)
@@ -142,21 +88,8 @@ theorem sec4_centralizer_normalizes [Finite G] (h39 : Asc82Lemma39) {t : G} {L :
     (hK43 : IsTwoU43 (K ⧸ oddCore K)) {m : G} (hm : m ∈ centralizer ({u} : Set G)) :
     m ∈ normalizer (K : Set G) := by
   obtain ⟨hKC, hKF, huniq⟩ := h39 G t L hS u K hu2 huL huK hK hK43
-  exact mem_normalizer_of_conjugate_eq
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
     (huniq (CFSG.conjugate K m) (hKC.conjugate hm) (hKF.conjugate m))
-
-theorem sec4_mem_normalizer_inf_centralizer {A K : Subgroup G} {m : G}
-    (hA : m ∈ normalizer (A : Set G)) (hK : m ∈ normalizer (K : Set G)) :
-    m ∈ normalizer ((A ⊓ centralizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf]
-  have hAiff := Subgroup.mem_normalizer_iff.mp hA x
-  constructor
-  · rintro ⟨hxA, hxC⟩
-    exact ⟨hAiff.mp hxA, (mem_centralizer_conj_iff hK).mp hxC⟩
-  · rintro ⟨hxA, hxC⟩
-    exact ⟨hAiff.mpr hxA, (mem_centralizer_conj_iff hK).mpr hxC⟩
 
 theorem sec4_dichotomy {t u : G} (ht2 : orderOf t = 2) (hu2 : orderOf u = 2)
     (hut : u * t = t * u) (hne : t ≠ u) (P : G → Prop) (hP : ∀ m, P m → m * u = u * m)
@@ -239,7 +172,7 @@ theorem asc82Lemma49_of (h39 : Asc82Lemma39) (hAD : Asc82ADataExists) (hK6 : Asc
         rw [Set.mem_singleton_iff] at ha
         subst ha
         exact hm.2.symm)
-    have hmN := sec4_mem_normalizer_inf_centralizer hm.1 hmK
+    have hmN := mem_N_CLE hm.1 hmK
     rwa [hAK] at hmN
   have hdich := sec4_dichotomy hctx.involution hu2 hut hne P hP hN
   rcases hdich with h | ⟨hex, hnorm⟩

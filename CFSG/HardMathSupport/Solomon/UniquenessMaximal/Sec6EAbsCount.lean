@@ -191,7 +191,7 @@ theorem count_W_trans (hxW : x ∈ D.W)
     (hperm' : ∀ g ∈ D.W, D.PermutesAF g → g ∈ D.NW (D.Q ⊔ conjSub x D.Q))
     (hnot : ¬ D.W ≤ Subgroup.normalizer ((D.Q ⊔ conjSub x D.Q : Subgroup (V ≃ₗ[ZMod 3] V)) : Set _)) :
     ∀ u v : V, u ≠ 0 → v ≠ 0 → ∃ w ∈ D.W, w u = v := by
-  obtain ⟨w, hwW, hw⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨w, hwW, hw⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hwP : ¬ D.PermutesAF w := fun hP => hw (Subgroup.mem_inf.1 (hperm' w hwW hP)).2
   obtain ⟨v0, hv00, hv0, a0, ha0, f0, hf0, ha00, hf00, hwv0⟩ := D.count_exists_bad w hwP
   have key : ∀ u, u ≠ 0 → ∃ g ∈ D.W, g u = w v0 := by

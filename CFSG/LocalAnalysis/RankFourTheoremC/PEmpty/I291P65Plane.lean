@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankFusion
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeTheoremC.TransitivityReduction
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,8 +30,8 @@ omit [Finite G] in
 theorem plane_facts (hp : p.Prime) (hB : SmallRankPlane p (P : Subgroup G) x z) :
     x ∈ (P : Subgroup G) ∧ z ∈ (P : Subgroup G) ∧ x ^ p = 1 ∧ z ^ p = 1 ∧ x ≠ 1 ∧ z ≠ 1 := by
   have hBP : zpowers x ⊔ zpowers z ≤ (P : Subgroup G) := hB.isIsolatedPlane.1
-  have hxB : x ∈ zpowers x ⊔ zpowers z := mem_sup_left (mem_zpowers x)
-  have hzB : z ∈ zpowers x ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hxB : x ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left (mem_zpowers x)
+  have hzB : z ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hxp : x ^ p = 1 := hB.isElemAbelian.2 x hxB
   have hzp : z ^ p = 1 := hB.isElemAbelian.2 z hzB
   have hc := hB.card_eq
@@ -63,7 +64,7 @@ theorem exists_conj_line (hp : p.Prime) (hB : SmallRankPlane p (P : Subgroup G) 
   obtain ⟨d, hdeq⟩ : ∃ d, d = h * x * h⁻¹ * x⁻¹ := ⟨_, rfl⟩
   have hd : d ∈ zpowers z := by rw [hdeq]; exact hcomm h hh
   have hd1 : d ≠ 1 := by rw [hdeq]; exact hne
-  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (mem_sup_right hd)
+  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (Subgroup.mem_sup_right hd)
   have hdz : zpowers d = zpowers z := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hd) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hdp hd1, hzo]
@@ -84,14 +85,14 @@ theorem exists_conj_line (hp : p.Prime) (hB : SmallRankPlane p (P : Subgroup G) 
         _ = d ^ (k + 1) * x := by rw [pow_succ, mul_assoc]
   have hxn : zpowers x ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
     zpowers_le.mpr
-      (CFSG.LocalAnalysis.RankThreeTheoremC.le_normalizer_zpowers_of_le_centralizer hzc hxP)
+      (le_normalizer_zpowers_of_le_centralizer hzc hxP)
   have hyB' : y ∈ ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) := hyB
   rw [coe_mul_of_left_le_normalizer_right _ _ hxn] at hyB'
   obtain ⟨a, ha, c, hc, rfl⟩ := hyB'
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact hyZ (by simpa using hc)
-  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (mem_sup_left ha)
+  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (Subgroup.mem_sup_left ha)
   have haz : zpowers a = zpowers x := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ha) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hap ha1, hxo]
@@ -99,7 +100,7 @@ theorem exists_conj_line (hp : p.Prime) (hB : SmallRankPlane p (P : Subgroup G) 
     have hxa : x ∈ zpowers a := by rw [haz]; exact mem_zpowers x
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hxa)
   have hac : Commute a c := congrArg Subtype.val
-    (hB.isElemAbelian.1.is_comm.comm ⟨a, mem_sup_left ha⟩ ⟨c, mem_sup_right hc⟩)
+    (hB.isElemAbelian.1.is_comm.comm ⟨a, Subgroup.mem_sup_left ha⟩ ⟨c, Subgroup.mem_sup_right hc⟩)
   obtain ⟨k, hk⟩ : ∃ k : ℕ, d ^ k = c ^ u := by
     have hcu : c ^ u ∈ zpowers d := by rw [hdz]; exact pow_mem hc u
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hcu)
@@ -145,7 +146,7 @@ theorem exists_line_rep (hp : p.Prime) (hB : SmallRankPlane p (P : Subgroup G) x
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact hbZ (by simpa using hc)
-  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (mem_sup_left ha)
+  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (Subgroup.mem_sup_left ha)
   have haz : zpowers a = zpowers x := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ha) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hap ha1, hxo]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zp
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -230,7 +231,7 @@ theorem disjoint_clSub {g₁ g₂ : G}
   by_contra hne0
   apply hne
   refine hn.eq_of_mem_inf hg₁ hg₂ hx hxy fun hxz => hne0 ?_
-  rcases (Setting.mem_zpowers_iff_of_mul_self (s.z_mul_z)).mp hxz with rfl | rfl
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq (s.z_mul_z)).mp hxz with rfl | rfl
   · exact hn.setting.cl_one
   · exact hn.setting.cl_z
 
@@ -325,7 +326,7 @@ theorem Gz_eq_H :
   have hW : ∀ u : ↥(U714 T L V z), u ^ 2 = 1 := fun u => Subtype.ext (hn.sq_U u u.2)
   have hAut : Nat.card (MulAut ↥(U714 T L V z)) = 20160 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
       (fun a b : ↥(U714 T L V z) => mul_comm a b) hW
       (show Nat.card ↥(U714 T L V z) = 2 ^ 4 by rw [hn.card_U]; norm_num)
     rw [Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv, Matrix.card_GL_field,

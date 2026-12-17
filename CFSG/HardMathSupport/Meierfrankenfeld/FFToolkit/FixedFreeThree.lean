@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.CenterIndex
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 

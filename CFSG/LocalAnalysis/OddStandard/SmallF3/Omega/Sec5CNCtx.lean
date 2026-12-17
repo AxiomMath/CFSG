@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B513Norm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5B514Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5CNModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 
 public section
 
@@ -42,19 +44,6 @@ theorem Sec5HCtx.P_le_cent (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h ≤ centralizer ({z} : Set G) :=
   sup_le c.K₃_le_centralizer c.K₄_le_centralizer
 
-theorem Sec5HCtx.mem_normalizer_of_cent (h36 : Asc82Lemma36)
-    (c : Sec5HCtx G t L S z r B A K₁ K₂ h) {g : G} (hgt : g ∈ centralizer ({t} : Set G))
-    (hgz : g ∈ centralizer ({z} : Set G)) :
-    g ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) := by
-  have hL : g ∈ normalizer (L : Set G) := sec4_mem_normalizer h36 c.toSec3SettingLB g hgt
-  have hC : g ∈ normalizer ((centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-    Subgroup.le_normalizer hgz
-  have hinf : g ∈ normalizer ((L ⊓ centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-    sec5b513_mem_normalizer_inf hL hC
-  have htwo : g ∈ normalizer ((twoRes (L ⊓ centralizer ({z} : Set G)) : Subgroup G) : Set G) :=
-    sec5b513_mem_normalizer_twoRes hinf
-  rwa [← c.prod] at htwo
-
 theorem Sec5HCtx.sq_mem_normalizer (h36 : Asc82Lemma36)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     h * h ∈ normalizer ((K₁ ⊔ K₂ : Subgroup G) : Set G) :=
@@ -72,13 +61,13 @@ theorem Sec5HCtx.A_inf_K_cent_P (h36 : Asc82Lemma36) (hMA : Asc82Fact513AModel)
   have hy'A : h * y * h⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp c.h_mem y).mp hyA
   have hy'P : h * y * h⁻¹ ∈ CFSG.conjugate K₁ h ⊔ CFSG.conjugate K₂ h := by
     rw [← sec5b_conjugate_sup]
-    refine sec5b_mem_conjugate_iff.mpr ?_
+    refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
     have h1 := (Subgroup.mem_normalizer_iff.mp hsq y).mp hyK
     rwa [show h * (h * y * h⁻¹) * h⁻¹ = h * h * y * (h * h)⁻¹ from by group]
   have hy'C := hMA G t L S z r B A K₁ K₂ h c (Subgroup.mem_inf.mpr ⟨hy'A, hy'P⟩)
   have hp' : h * p * h⁻¹ ∈ K₁ ⊔ K₂ := by
     rw [← sec5b_conjugate_sup] at hp
-    exact sec5b_mem_conjugate_iff.mp hp
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hp
   have h1 := Subgroup.mem_centralizer_iff.mp hy'C (h * p * h⁻¹) hp'
   have h2 : h * (p * y) * h⁻¹ = h * (y * p) * h⁻¹ := by
     calc h * (p * y) * h⁻¹ = h * p * h⁻¹ * (h * y * h⁻¹) := by group

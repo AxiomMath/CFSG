@@ -220,7 +220,7 @@ theorem weakCT_twistedE6_of_CT {t : StatedLieTag} {n p f : ℕ}
     refine ⟨nf 0, ⟨nodeHom0 θ (tv 0 1 1), dP0.r_upper 1⟩, ?_⟩
     rw [dP0.ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one ((hρLU 0).1 (h.trans (map_one _).symm))
+    exact tv01_ne_one ((hρLU 0).1 (h.trans (map_one _).symm))
   have m0 : ∀ A, ρL 0 A ∈ UL 0 := fun A => (hρLU 0).2 ▸ ⟨A, rfl⟩
   have m1 : ∀ A, ρL 1 A ∈ UL 1 := fun A => (hρLU 1).2 ▸ ⟨A, rfl⟩
   have m2 : ∀ A, ρS 0 A ∈ US 0 := fun A => (hρSU 0).2 ▸ ⟨A, rfl⟩

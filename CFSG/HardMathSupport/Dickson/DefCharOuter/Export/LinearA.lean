@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.LinearModel
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSLDescent
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,40 +13,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem conjAut_eq_conj_proj_of_pow_eq_scalar' {n : ℕ} {K : Type} [Field K] [Finite K] {p : ℕ}
-    [Fact p.Prime] [CharP K p] {A : Matrix.GeneralLinearGroup (Fin n) K} {c : Kˣ}
-    (hA : A ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
-      LinearFlag.conjAut n K A = MulAut.conj (LinearFlag.proj n K g) := by
-  obtain ⟨μ, hμ⟩ : ∃ μ : Kˣ, μ ^ p = c := by
-    have hcop := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.coprime_card_units (K := K) p
-    refine ⟨(powCoprime hcop).symm c, ?_⟩
-    have h := (powCoprime hcop).apply_symm_apply c
-    rwa [powCoprime_apply] at h
-  obtain ⟨A', hA'⟩ : ∃ A' : Matrix.GeneralLinearGroup (Fin n) K,
-      A' = Matrix.GeneralLinearGroup.scalar (Fin n) μ⁻¹ * A := ⟨_, rfl⟩
-  have hA'p : A' ^ p = 1 := by
-    rw [hA', (CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.scalar_commute' μ⁻¹ A).mul_pow, ← map_pow, hA,
-      ← map_mul, inv_pow, hμ, inv_mul_cancel, map_one]
-  have hMp : (A' : Matrix (Fin n) (Fin n) K) ^ p = 1 := by
-    rw [← Units.val_pow_eq_pow_val, hA'p]
-    rfl
-  have hdet : (A' : Matrix (Fin n) (Fin n) K).det = 1 := by
-    have h2 : (A' : Matrix (Fin n) (Fin n) K).det ^ p = 1 := by
-      rw [← Matrix.det_pow, hMp, Matrix.det_one]
-    have h3 : ((A' : Matrix (Fin n) (Fin n) K).det - 1) ^ p = 0 := by
-      rw [sub_pow_char, h2, one_pow, sub_self]
-    exact sub_eq_zero.mp (pow_eq_zero_iff (Fact.out : p.Prime).ne_zero |>.mp h3)
-  obtain ⟨g, hg⟩ : ∃ g : Matrix.SpecialLinearGroup (Fin n) K,
-      (g : Matrix (Fin n) (Fin n) K) = (A' : Matrix (Fin n) (Fin n) K) :=
-    ⟨⟨(A' : Matrix (Fin n) (Fin n) K), hdet⟩, rfl⟩
-  refine ⟨g, ?_⟩
-  have htoGL : Matrix.SpecialLinearGroup.toGL g = A' := Units.ext hg
-  have hAeq : A = Matrix.GeneralLinearGroup.scalar (Fin n) μ * A' := by
-    rw [hA', ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
-  rw [← LinearFlag.conjAut_toGL, htoGL, hAeq, map_mul,
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar', one_mul]
 
 theorem exists_conj_fieldAut_of_outer {n p f : ℕ} (hn : 3 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) {K : Type} [Field K] (hK : Nat.card K = p ^ f)
@@ -63,7 +31,7 @@ theorem exists_conj_fieldAut_of_outer {n p f : ℕ} (hn : 3 ≤ n) (hp : p.Prime
       rw [MonoidHom.mem_ker, map_pow, hβ]
     rw [hdesc.1] at hAp
     obtain ⟨c, hc⟩ := hAp
-    obtain ⟨g, hg⟩ := conjAut_eq_conj_proj_of_pow_eq_scalar' hc.symm
+    obtain ⟨g, hg⟩ := conjAut_eq_conj_proj_of_pow_eq_scalar hc.symm
     exact hout ⟨LinearFlag.proj n K g, hg.symm⟩
   · obtain ⟨A, σ, rfl⟩ := CFSG.GH74.GLS.Stage2.Bender.Thm1.Ln.exists_conj_field_of_odd hn
       (hp.odd_of_ne_two hp2) hβ
@@ -95,7 +63,7 @@ theorem outerCentData_projectiveSL_of_three_le {n p f : ℕ} (hn : 3 ≤ n) (hp 
   rintro ⟨a, ha⟩
   apply hout
   refine ⟨h a, ?_⟩
-  rw [← CFSG.HardMathSupport.Dickson.I271.mulAut_mul_conj_mul_inv, ha]
+  rw [← mul_conj_mul_inv, ha]
 
 theorem outerCentData_A_of_two_le {r : ℕ} (hr : 2 ≤ r) (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) {S : Type} [Group S] [Finite S]
@@ -119,12 +87,6 @@ theorem outerCentData_A_of_two_le {r : ℕ} (hr : 2 ≤ r) (q : TauCeti.PrimePow
     apply (MulAut.congr e').injective
     rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, e'.apply_symm_apply]
     exact hg
-
-theorem exists_noncomm_of_isPerfect {G : Type*} [Group G] [Nontrivial G] (h : Group.IsPerfect G) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isSolvable (G := G) (Group.isSolvable_of_comm hcon)
 
 theorem carrier_A (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A r q).Valid) :
     Finite (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group ∧
@@ -154,7 +116,7 @@ theorem carrier_A (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex
   let e := CFSG.ClassicalModels.linearCatalogCandidateEquivPSL r q hv
   have := hnt
   refine ⟨Finite.of_equiv _ e.symm.toEquiv, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isPerfect hperf
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hperf
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export

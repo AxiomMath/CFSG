@@ -45,7 +45,7 @@ theorem s16h_sl28_seven_not_bad_of_rk_le_two
   intro hbad
   have hV := h.hyp151.isElemAbelian
   have hcfg : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
   have hBB : s16h_BlockBound (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) 7 1 :=
     s16h_H5_row_SL2_eight_seven_block hcfg hrow hZ hrk
   obtain ⟨E, hEM, hEab, hEX⟩ :=

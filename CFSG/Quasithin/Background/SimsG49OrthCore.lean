@@ -7,6 +7,7 @@ import CFSG.Quasithin.Background.SimsG4OrthPlusOmega
 import CFSG.Quasithin.Background.SimsG49FStar
 import CFSG.Quasithin.Background.SimsG49Pre
 import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -155,7 +156,7 @@ theorem orth_minus_core [Finite G₀] [Finite K] [CharP K 2] (Q : QuadraticForm 
   have e : ↥(pre f ⁅O, O⁆) ≃* Matrix.SpecialLinearGroup (Fin 2) L :=
     e₁.trans ((MonoidHom.ofInjective hρinj).trans (MulEquiv.subgroupCongr hρrange)).symm
   have hNs : IsSimpleGroup ↥(pre f ⁅O, O⁆) := e.isSimpleGroup
-  have hnab := nonabelian_of_mulEquiv e (exists_sl2_ne_comm L)
+  have hnab := nonabelian_of_mulEquiv e (SL2_not_comm L)
   have hNn := conj_mem_pre (conj_mem_of_index_two hΩf hidx')
   have hC := eq_one_of_commute_pre hf hΩf fun y hy hys => hcent y (hrange ▸ hy) hys
   refine ⟨pre f ⁅O, O⁆, fStarOf_eq_of_simple_normal (pre_le f _) hNn hNs hnab hC, hNn, hNs,
@@ -243,8 +244,8 @@ theorem orth_plus_core [Finite G₀] [Finite K] [CharP K 2] (Q : QuadraticForm K
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hrange ▸ hy)
   obtain ⟨hF, ⟨e⟩⟩ := fStarOf_eq_of_two_simple (sup_le (pre_le f _) (pre_le f _)) hNn
     (commute_pre hf hcomm) (pre_inf_eq_bot hf hdisj) ε₁.isSimpleGroup ε₂.isSimpleGroup
-    (nonabelian_of_mulEquiv ε₁ (exists_sl2_ne_comm K))
-    (nonabelian_of_mulEquiv ε₂ (exists_sl2_ne_comm K)) hC
+    (nonabelian_of_mulEquiv ε₁ (SL2_not_comm K))
+    (nonabelian_of_mulEquiv ε₂ (SL2_not_comm K)) hC
   rw [hF]
   exact ⟨e.trans (ε₁.prodCongr ε₂)⟩
 

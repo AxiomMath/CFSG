@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzg
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +95,7 @@ theorem Conf.alt_fix_of_lift (c : Conf T L I t w J) (C : AltCoord J (VI T L I J 
     (C.ρ ⟨l, c.le l.2⟩ : Matrix (Fin 5) (Fin 5) (ZMod 2)) * C.E v *
       (C.ρ ⟨l, c.le l.2⟩ : Matrix (Fin 5) (Fin 5) (ZMod 2))ᵀ = C.E v := by
   rw [← C.conj ⟨l, c.le l.2⟩ v (hV1W hv)]
-  exact congrArg C.E (conj_eq_of_mem_centralizer hl hv)
+  exact congrArg C.E (conj_self_eq_of_centralizes hl hv)
 
 theorem Conf.false_of_alt_E2 (c : Conf T L I t w J) (h1011 : Stmt10_1_1)
     (C : AltCoord J (VI T L I J w)) (hV1W : fsuUL T L I ≤ VI T L I J w)

@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionEightSubgroups
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,14 +17,6 @@ open scoped Pointwise
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_subgroupOf_eq (H K : Subgroup G) :
-    Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-  rw [← Subgroup.subgroupOf_map_subtype, Subgroup.card_map_of_injective K.subtype_injective]
-
-theorem card_map_conj (H : Subgroup G) (g : G) :
-    Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem normalizer_subgroupOf_eq {H K : Subgroup G} (hHK : H ≤ K) :
     Subgroup.normalizer ((H.subgroupOf K : Subgroup K) : Set K) =
@@ -46,22 +40,6 @@ theorem normalizer_subgroupOf_eq {H K : Subgroup G} (hHK : H ≤ K) :
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     exact h y
 
-theorem centralizer_subgroupOf_eq {H K : Subgroup G} (hHK : H ≤ K) :
-    Subgroup.centralizer ((H.subgroupOf K : Subgroup K) : Set K) =
-      (Subgroup.centralizer (H : Set G)).subgroupOf K := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h g hg
-    exact congrArg Subtype.val (h ⟨g, hHK hg⟩ (Subgroup.mem_subgroupOf.mpr hg))
-  · intro h y hy
-    exact Subtype.ext (h y (Subgroup.mem_subgroupOf.mp hy))
-
-theorem isKleinFour_of_mulEquiv {H K : Type*} [Group H] [Group K] [IsKleinFour H] (e : H ≃* K) :
-    IsKleinFour K :=
-  ⟨by rw [← Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
 end General
 
 section Local
@@ -79,7 +57,7 @@ theorem sylow_inf_centralizer_eq_map {W : Subgroup G} (hWS : W ≤ S) :
     (S : Subgroup G) ⊓ Subgroup.centralizer (W : Set G) =
       (Subgroup.centralizer ((W.subgroupOf S : Subgroup S) : Set S)).map
         (S : Subgroup G).subtype := by
-  rw [centralizer_subgroupOf_eq hWS, Subgroup.subgroupOf_map_subtype, inf_comm]
+  rw [StandardSubgroupAPI.centralizer_subgroupOf hWS, Subgroup.subgroupOf_map_subtype, inf_comm]
 
 include hn f in
 theorem kleinFour_sylow_facts (W : Subgroup G) (hWS : W ≤ S) [IsKleinFour W] :
@@ -133,18 +111,6 @@ theorem quaternionEight_sylow_facts (W : Subgroup G) (hWS : W ≤ S)
 end Local
 
 section OddCore
-
-theorem odd_card_oddCore (H : Type*) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) := by
-  have h := CFSG.LocalCores.piCore_isPiSubgroup (G := H) {q : Nat.Primes | q.val ≠ 2}
-  rw [← CFSG.oddCore_eq_piCore] at h
-  rw [Nat.odd_iff]
-  by_contra h2
-  have h2' : 2 ∣ Nat.card (CFSG.oddCore H) := Nat.dvd_of_mod_eq_zero (by omega)
-  exact h ⟨2, Nat.prime_two⟩ h2' rfl
-
-theorem le_oddCore {H : Type*} [Group H] {M : Subgroup H} (hM : M.Normal)
-    (hodd : Odd (Nat.card M)) : M ≤ CFSG.oddCore H :=
-  le_sSup ⟨hM, hodd⟩
 
 end OddCore
 
@@ -200,7 +166,7 @@ theorem sylow_inf_normalizer (S : Sylow 2 G) (T : Subgroup G) (hT2 : IsPGroup 2 
           (MulAut.conj g⁻¹).toMonoidHom) := (card_map_conj _ _).symm
       _ ≤ _ := Subgroup.card_le_of_le (le_inf hconjS hUN)
       _ ≤ _ := hc g⁻¹ hWS
-      _ = _ := by rw [card_subgroupOf_eq, inf_assoc, inf_idem]
+      _ = _ := by rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_assoc, inf_idem]
   exact ⟨U, (Subgroup.eq_of_le_of_card_ge hRU hcard).symm⟩
 
 theorem odd_index_inf_centralizer (S : Sylow 2 G) (T : Subgroup G) (hTS : T ≤ S)
@@ -235,15 +201,15 @@ theorem odd_index_inf_centralizer (S : Sylow 2 G) (T : Subgroup G) (hTS : T ≤ 
     simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
   have hQcard : Nat.card Q.toSubgroup =
       Nat.card (T ⊓ Subgroup.centralizer (T : Set G) : Subgroup G) := by
-    rw [hQ, card_subgroupOf_eq, inf_assoc, inf_idem, hP, hinter, card_subgroupOf_eq, htrace,
+    rw [hQ, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_assoc, inf_idem, hP, hinter, Monster.B.TwoA.Fischer.natCard_subgroupOf, htrace,
       inf_eq_left.mpr (inf_le_right.trans hCN)]
   have hCcard : Nat.card ((Subgroup.centralizer (T : Set G)).subgroupOf
       (Subgroup.normalizer (T : Set G))) = Nat.card (Subgroup.centralizer (T : Set G)) := by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hCN]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hCN]
   have hAcard : Nat.card ((T ⊓ Subgroup.centralizer (T : Set G)).subgroupOf
       (Subgroup.centralizer (T : Set G))) =
       Nat.card (T ⊓ Subgroup.centralizer (T : Set G) : Subgroup G) := by
-    rw [card_subgroupOf_eq, inf_assoc, inf_idem]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_assoc, inf_idem]
   have h1 := Subgroup.card_mul_index Q.toSubgroup
   have h2' := Subgroup.card_mul_index ((T ⊓ Subgroup.centralizer (T : Set G)).subgroupOf
     (Subgroup.centralizer (T : Set G)))
@@ -284,7 +250,7 @@ theorem center_oddCore_complement (T : Subgroup G) (hT2 : IsPGroup 2 T)
     (hT2.to_le (inf_le_left : T ⊓ Subgroup.centralizer (T : Set G) ≤ T))
   have hAcard : Nat.card ((T ⊓ Subgroup.centralizer (T : Set G)).subgroupOf
       (Subgroup.centralizer (T : Set G))) = 2 ^ j := by
-    rw [card_subgroupOf_eq, inf_assoc, inf_idem, hj]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_assoc, inf_idem, hj]
   have hcop : (Nat.card ((T ⊓ Subgroup.centralizer (T : Set G)).subgroupOf
       (Subgroup.centralizer (T : Set G)))).Coprime ((T ⊓ Subgroup.centralizer
         (T : Set G)).subgroupOf (Subgroup.centralizer (T : Set G))).index := by
@@ -305,7 +271,7 @@ theorem center_oddCore_complement (T : Subgroup G) (hT2 : IsPGroup 2 T)
   have hDodd : Odd (Nat.card ((CFSG.oddCore (Subgroup.normalizer (T : Set G))).map
       (Subgroup.normalizer (T : Set G)).subtype)) := by
     rw [Subgroup.card_map_of_injective (Subgroup.normalizer (T : Set G)).subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hDN : (CFSG.oddCore (Subgroup.normalizer (T : Set G))).map
       (Subgroup.normalizer (T : Set G)).subtype ≤ Subgroup.normalizer (T : Set G) :=
     Subgroup.map_subtype_le _
@@ -374,7 +340,7 @@ theorem center_oddCore_complement (T : Subgroup G) (hT2 : IsPGroup 2 T)
         mul_inv_cancel]
   have hKodd : Odd (Nat.card ((K₀.map (Subgroup.centralizer (T : Set G)).subtype).subgroupOf
       (Subgroup.normalizer (T : Set G)))) := by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hKN,
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hKN,
       Subgroup.card_map_of_injective (Subgroup.centralizer (T : Set G)).subtype_injective,
       hK₀card]
     exact hodd
@@ -382,7 +348,7 @@ theorem center_oddCore_complement (T : Subgroup G) (hT2 : IsPGroup 2 T)
       (CFSG.oddCore (Subgroup.normalizer (T : Set G))).map
         (Subgroup.normalizer (T : Set G)).subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hKN]
-    exact Subgroup.map_mono (le_oddCore hKnormal hKodd)
+    exact Subgroup.map_mono (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hKnormal hKodd)
   have hDeq := le_antisymm hDK hKD
   have hAmap : ((T ⊓ Subgroup.centralizer (T : Set G)).subgroupOf
       (Subgroup.centralizer (T : Set G))).map (Subgroup.centralizer (T : Set G)).subtype =

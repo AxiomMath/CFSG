@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434OtherVacuity
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -270,12 +273,6 @@ theorem unit_eq_one_of_pow_three {c : Kˣ} (h3 : c ^ 3 = 1) (h65 : c ^ 65 = 1) :
   exact h
 
 omit [CharP K 2] in
-theorem det_scalar_val (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K).det = (c : K) ^ 3 := by
-  simp [Matrix.GeneralLinearGroup.scalar, Matrix.scalar_apply, Matrix.det_diagonal]
-
-omit [CharP K 2] in
 theorem su_eq_one_of_psuConj_eq_one (hU : UnitaryFieldData 2 6 K) (x : unitarySU 2 6 K 3)
     (hx : psuConj hU ⟨(x : GL (Fin 3) K), unitarySU_le_unitaryIsom3 (h := hU) x.2⟩ = 1) : x = 1 := by
   have h2 : psuConj hU ⟨(x : GL (Fin 3) K), unitarySU_le_unitaryIsom3 (h := hU) x.2⟩ *
@@ -374,7 +371,7 @@ theorem card_psuConj_range (hU : UnitaryFieldData 2 6 K) :
     Nat.card (psuConj hU).range = 9 * (262144 * 455 * 262145) := by
   rw [range_psuConj_eq hU,
     Nat.card_congr (MonoidHom.ofInjective (psuConjSU_injective hU)).toEquiv.symm,
-    card_unitarySU_three hU]
+    GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]
   norm_num
 
 theorem not_three_dvd_m : ¬ 3 ∣ 262144 * 455 * 262145 := by norm_num
@@ -389,17 +386,13 @@ omit [CharP K 2] in
 theorem card_field_eq_two_pow_twelve (hU : UnitaryFieldData 2 6 K) : Nat.card K = 2 ^ 12 :=
   hU.card.trans (by norm_num)
 
-theorem uFiniteMulAut (G : Type*) [Group G] [Finite G] : Finite (MulAut G) :=
-  Finite.of_injective (fun f : MulAut G => (f : G → G))
-    (fun _ _ hfg => MulEquiv.ext (fun x => congrFun hfg x))
-
 omit [CharP K 2] in
 theorem finite_mulAut_unitaryPSU (hU : UnitaryFieldData 2 6 K) :
     Finite (MulAut (unitaryPSU hU 3)) := by
   have : Finite (unitarySU 2 6 K 3) :=
-    Nat.finite_of_card_ne_zero (by rw [card_unitarySU_three hU]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]; norm_num)
   have : Finite (unitaryPSU hU 3) := Quotient.finite _
-  exact uFiniteMulAut _
+  exact finite_mulAut_of_finite _
 
 theorem card_inf_psuConj_le_three (hU : UnitaryFieldData 2 6 K)
     {B : Subgroup (MulAut (unitaryPSU hU 3))} (hB : CFSG.Assembly.IsElemAbelian 3 B) :

@@ -113,25 +113,16 @@ private theorem scalarUnit_spec {n : Type} [Fintype n] [DecidableEq n] {K : Type
     Matrix.GeneralLinearGroup.scalar n (scalarUnit y) = y.1 :=
   Classical.choose_spec (MonoidHom.mem_range.mp y.2)
 
-private theorem glScalar_injective {n : Type} [Fintype n] [DecidableEq n] [Nonempty n]
-    {K : Type} [Field K] :
-    Function.Injective (Matrix.GeneralLinearGroup.scalar n : Kˣ →* GL n K) := by
-  intro a b hab
-  have h : Matrix.scalar n (a : K) = Matrix.scalar n (b : K) := by
-    simpa using congrArg (fun x : GL n K => (x : Matrix n n K)) hab
-  have h2 : (a : K) = (b : K) := Matrix.scalar_inj.mp h
-  exact Units.ext h2
-
 private noncomputable def scalarUnitHom {n : Type} [Fintype n] [DecidableEq n] [Nonempty n]
     {K : Type} [Field K] : LargeEvenScalars n K →* Kˣ where
   toFun := scalarUnit
   map_one' := by
-    apply glScalar_injective (n := n)
+    apply RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective (ι := n)
     simp only [scalarUnit_spec, map_one]
     rfl
   map_mul' := by
     intro y z
-    apply glScalar_injective (n := n)
+    apply RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective (ι := n)
     simp only [scalarUnit_spec, map_mul]
     rfl
 
@@ -599,7 +590,7 @@ theorem tor_lemmaA {p d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hp :
         have hval : scalarUnitHom (n := Fin d) (K := F) (φh x) =
             scalarUnit ⟨⁅(x : GL (Fin d) F), h⁆, hmem⟩ := rfl
         rw [hval]
-        apply glScalar_injective (n := Fin d)
+        apply RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective (ι := Fin d)
         simp only [scalarUnit_spec, map_pow, map_one]
         have hcomm : Commute (x : GL (Fin d) F) ⁅(x : GL (Fin d) F), h⁆ := by
           rw [largeEvenScalars_def] at hmem
@@ -746,7 +737,7 @@ theorem tor_lemmaA {p d : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hp :
           hel.2 _ (x : Cgl).2.1 _ hg
         have hval : ψ (x : Cgl) = scalarUnit ⟨⁅((x : Cgl) : GL (Fin d) F), g⁆, hmem⟩ := rfl
         rw [hval]
-        apply glScalar_injective (n := Fin d)
+        apply RankThree.PartTwo.Sec4.HeringOF.scalar_gl_injective (ι := Fin d)
         simp only [scalarUnit_spec, map_pow, map_one]
         have hcomm : Commute ((x : Cgl) : GL (Fin d) F)
             ⁅((x : Cgl) : GL (Fin d) F), g⁆ := by

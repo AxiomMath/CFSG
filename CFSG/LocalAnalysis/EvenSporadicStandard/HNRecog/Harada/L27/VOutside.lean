@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.RadicalLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -54,7 +55,7 @@ theorem card_centralizer_ge_of_base_involution {u : A5WrTwo} (hu : u ∈ commuta
     have hle := Nat.card_le_card_of_injective g hg_inj
     have hcard : Nat.card (alternatingGroup (Fin 5) ×
         ↥(Subgroup.centralizer ({b} : Set (alternatingGroup (Fin 5))))) = 240 := by
-      rw [Nat.card_prod, card_alternatingGroup_five,
+      rw [Nat.card_prod, card_alternatingGroup_fin_five,
         card_centralizer_involution_a5 b hb1 hb2]
     calc 240 = Nat.card (alternatingGroup (Fin 5) ×
           ↥(Subgroup.centralizer ({b} : Set (alternatingGroup (Fin 5))))) := hcard.symm
@@ -84,7 +85,7 @@ theorem card_centralizer_ge_of_base_involution {u : A5WrTwo} (hu : u ∈ commuta
       have hcard : Nat.card (↥(Subgroup.centralizer ({a} : Set (alternatingGroup (Fin 5)))) ×
           alternatingGroup (Fin 5)) = 240 := by
         rw [Nat.card_prod, card_centralizer_involution_a5 a ha1 ha2,
-          card_alternatingGroup_five]
+          card_alternatingGroup_fin_five]
       calc 240 = Nat.card (↥(Subgroup.centralizer ({a} : Set (alternatingGroup (Fin 5)))) ×
             alternatingGroup (Fin 5)) := hcard.symm
         _ ≤ Nat.card (↥(Subgroup.centralizer ({u} : Set A5WrTwo))) := hle
@@ -127,7 +128,7 @@ theorem card_centralizer_ge_of_base_involution {u : A5WrTwo} (hu : u ∈ commuta
         exact Subtype.ext this
       have hle := Nat.card_le_card_of_injective Φ hΦ_inj
       have hF'card : Nat.card F' = 60 := by
-        rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_fin_five]
       have hprod : Nat.card (↥(Subgroup.centralizer ({a} : Set (alternatingGroup (Fin 5)))) ×
           ↥(Subgroup.centralizer ({b} : Set (alternatingGroup (Fin 5))))) = 16 := by
         rw [Nat.card_prod, card_centralizer_involution_a5 a ha1 ha2,

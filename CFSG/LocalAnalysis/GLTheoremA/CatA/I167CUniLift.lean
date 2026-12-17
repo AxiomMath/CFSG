@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniPComp
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -180,7 +181,7 @@ private theorem i167CU_lift_aux5 {K : Type} [Field K] {k d p : ℕ} {τ : K ≃+
       intro htop
       have htriv : ∀ x : ↥(M₀.map (StatedSU d (2 ^ k) K).subtype), f x = 1 := fun x =>
         MonoidHom.mem_ker.mp (by rw [htop]; exact Subgroup.mem_top x)
-      have hnt : Nontrivial (PQuot p J) := isQuasisimple_nontrivial hQ
+      have hnt : Nontrivial (PQuot p J) := ComponentClassification.Quasisimple.nontrivial hQ
       obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
       obtain ⟨x, hx⟩ := hf a
       obtain ⟨y, hy⟩ := hf b

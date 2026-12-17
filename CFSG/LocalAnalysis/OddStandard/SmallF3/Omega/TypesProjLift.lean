@@ -30,6 +30,6 @@ theorem exists_lift_of_mul_self_eq_one (hQ : Q.Nondegenerate)
     exact hx
   rcases (mem_piGroup_iff.mp hg1) with hgg | hgg
   · exact ⟨g, hgg, rfl⟩
-  · exact absurd ((exists_mul_self_eq_piOrth_iff hQ).mp ⟨g, hgg⟩) h
+  · exact absurd ((aux_exists_mul_self_eq_piOrth_iff hQ).mp ⟨g, hgg⟩) h
 
 end CFSG.OddStandard.SmallF3.Omega

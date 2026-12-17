@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExInTorus
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExTwoPartE
 public import CFSG.LocalAnalysis.SteinbergCEOddResidualTwistedE6Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6TwistedOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -29,23 +31,6 @@ theorem e6Cube_perm (i j : Fin TwistTag.E6.tag.rank) :
     e6Cube (TwistTag.E6.perm i) (TwistTag.E6.perm j) = e6Cube i j := by
   fin_cases i <;> fin_cases j <;> rfl
 
-theorem cartanChar_prod_zpow_eq_pow' {τ : Tag} {K : Type} [Field K]
-    {B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} {d : ℕ} (hB : B * τ.cartan = (d : ℤ) • 1)
-    (c : Fin τ.rank → Kˣ) : cartanChar (fun i => ∏ j, c j ^ B j i) = c ^ d := by
-  funext l
-  calc ∏ i, (∏ j, c j ^ B j i) ^ τ.cartan i l
-      = ∏ i, ∏ j, c j ^ (B j i * τ.cartan i l) := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        rw [← Finset.prod_zpow]
-        exact Finset.prod_congr rfl fun j _ => (zpow_mul _ _ _).symm
-    _ = ∏ j, ∏ i, c j ^ (B j i * τ.cartan i l) := Finset.prod_comm
-    _ = ∏ j, c j ^ ((B * τ.cartan) j l) := by
-        refine Finset.prod_congr rfl fun j _ => ?_
-        rw [Matrix.mul_apply, Finset.prod_zpow_eq_zpow_sum]
-    _ = (c ^ d) l := by
-        rw [hB]
-        simp [Matrix.one_apply]
-
 theorem rootDiagUnit_pow_three_mem_graphFixedRootGroup_E6
     {K : Type} [Field K] {σ : K →+* K} {c : Fin TwistTag.E6.tag.rank → Kˣ}
     (hc : ∀ i, c (TwistTag.E6.perm i) = Units.map σ.toMonoidHom (c i)) :
@@ -64,7 +49,7 @@ theorem rootDiagUnit_pow_three_mem_graphFixedRootGroup_E6
   obtain ⟨w, hw⟩ := exists_compatDiag_eq (t := TwistTag.E6) (σ := σ) hb
   have key : cartanChar (compatDiag TwistTag.E6 σ w) = c ^ 3 := by
     rw [hw]
-    exact cartanChar_prod_zpow_eq_pow' e6Cube_mul_cartan c
+    exact FiveEx.cartanChar_prod_zpow_eq_pow e6Cube_mul_cartan c
   rw [← key, ← list_prod_orbitH_eq_rootDiagUnit]
   exact Subgroup.list_prod_mem _ fun x hx => by
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hx
@@ -273,11 +258,11 @@ theorem twistedE6InnerTwoPartInput
     {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : k ≤ 6) :
     TwistedE6InnerTwoPartInput p f k := by
   intro J _ hm α hα hαi
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   have hf : 1 ≤ f := hadm.2.1
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, σ, hF, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card TwistTag.E6 hp hf
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   have hF2 : Nat.card F = (p ^ f) ^ 2 := hF
   have : CharP F p := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
     (show 1 ≤ f * 2 by omega) (by rw [hF2, ← pow_mul])
@@ -290,7 +275,7 @@ theorem twistedE6InnerTwoPartInput
     exact pow_orderOf_eq_one _
   have hα'i : MulAut.congr e α ∈ twistedE6Inn F σ := by
     obtain ⟨g, hg⟩ := hαi
-    exact ⟨e g, by rw [← hg, ComponentClassification.CatLeafProof.mulAut_congr_conj_twistedE6]⟩
+    exact ⟨e g, by rw [← hg, congr_conj_eq]⟩
   obtain ⟨x, hxR, hx2, ⟨eA⟩⟩ :=
     LocalAnalysis.SteinbergCE.exists_mulEquiv_twisted_E6_inner_fixed hp2 hf hF2 σ hσ hα'2 hα'i
   have hcard : Nat.card (fixedSubgroup α) = Nat.card ↥(⁅fixedPointsIn

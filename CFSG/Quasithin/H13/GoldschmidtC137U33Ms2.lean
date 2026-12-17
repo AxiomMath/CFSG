@@ -67,7 +67,7 @@ theorem isG2Two_Y : IsG2Two ↥(autI h.hVe X) := by
       ((Subgroup.subgroupOfEquivOfLe (autI_mono h.hVe h.hLX)).trans
         (QuotientGroup.quotientKerEquivOfSurjective _ hσs).symm).trans
         (QuotientGroup.quotientMulEquivOfEq hk)
-    exact isPSU_of_equiv e (isPSU_of_lieModel h.hlie)
+    exact Obs3324.isPSU_of_equiv e (isPSU_of_lieModel h.hlie)
 
 theorem maxPar_Y : IsMaxParabolic2 (⊤ : Subgroup ↥(autI h.hVe X))
     ((autI h.hVe P).subgroupOf (autI h.hVe X)) := by

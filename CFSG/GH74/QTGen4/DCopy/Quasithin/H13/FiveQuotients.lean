@@ -29,7 +29,7 @@ theorem residual_maximal_quasisimple_five_quotients_F4
   intro G _ _ T L hs hnab hQ hT hnex hmax hf hq
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hq
   have hlin' :=
-    five_large_linear_local_quotient_elimination_F4 hprod G T L hs hnab hQ hT hnex hmax hf hq
+    linear_selected_maximal_local_elimination_F4 hprod G T L hs hnab hQ hT hnex hmax hf hq
   rcases hcand G T L hs hnab hQ hT hnex hmax hf hq with ⟨n, hn, h⟩ | ⟨K, _, hK, ⟨e⟩⟩ |
       ⟨n, hn5, hn8, ⟨e⟩⟩
   · rcases hn with rfl | rfl | rfl
@@ -37,7 +37,7 @@ theorem residual_maximal_quasisimple_five_quotients_F4
     · exact absurd h hlin'.1
     · exact absurd h hlin'.2
   · have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-    exact Or.inr (Or.inr (Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+    exact Or.inr (Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e.symm
       (EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds K hK)))))
   · have hn' : n = 5 ∨ n = 6 ∨ n = 7 ∨ n = 8 := by omega
     obtain ⟨h58, -, h56⟩ := five_alternating_small_central_cover_reduction hq hodd hn' e

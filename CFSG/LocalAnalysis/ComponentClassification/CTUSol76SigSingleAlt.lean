@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleDesc
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Goldschmidt.Steps.LemmaXBasic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,30 +14,6 @@ namespace CFSG.ComponentClassification.Sol76.Sig
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.LocalAnalysis.ComponentInitial
   Equiv
 open scoped commutatorElement
-
-theorem altNot_mem_of_odd {G : Type*} [Group G] {R : Subgroup G} (hR : Odd (Nat.card R))
-    {g : G} (hg : orderOf g = 2) : g ∉ R := fun hgR => by
-  have h := orderOf_dvd_natCard (⟨g, hgR⟩ : R)
-  rw [Subgroup.orderOf_mk, hg] at h
-  exact Nat.not_even_iff_odd.mpr hR (even_iff_two_dvd.mpr h)
-
-theorem altPerfect_le_of_le_sup {G : Type*} [Group G] {P R J : Subgroup G} [P.Normal]
-    (hR : Group.IsSolvable R) (hJ : ⁅J, J⁆ = J) (hJPR : J ≤ P ⊔ R) : J ≤ P := by
-  set q := QuotientGroup.mk' P
-  have hle : J.map q ≤ R.map q :=
-    calc J.map q ≤ (P ⊔ R).map q := map_mono hJPR
-      _ = R.map q := by
-        rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff P).mpr (QuotientGroup.ker_mk' P).ge,
-          bot_sup_eq]
-  have : Group.IsSolvable (R.map q) := Group.isSolvable_of_surjective (q.subgroupMap_surjective R)
-  have : Group.IsSolvable (J.map q) :=
-    Group.isSolvable_of_isSolvable_injective (inclusion_injective hle)
-  have : Group.IsPerfect (J.map q) := isPerfect_iff.mpr (by rw [← map_commutator, hJ])
-  have hbot : J.map q = ⊥ := by
-    by_contra hne
-    have : Nontrivial (J.map q) := (nontrivial_iff_ne_bot _).mpr hne
-    exact Group.IsPerfect.not_isSolvable (J.map q) inferInstance
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
 
 theorem altLe_of_cover {G : Type*} [Group G] {P R J : Subgroup G} [P.Normal] [R.Normal]
     [IsSimpleGroup P] (hPR : ¬ P ≤ R) (hR : Group.IsSolvable R) (hJ : ⁅J, J⁆ = J)
@@ -106,7 +86,7 @@ theorem altTwoComponent_map {T : Type} [Group T] {n : ℕ} (e : T ≃* alternati
   have hL : IsPComponent 2 ((P.subgroupOf C).map φ.toMonoidHom) :=
     CatalogueBAlternating.pComponent_map_equiv 2 φ _ hPp
   obtain ⟨h5, heq, -⟩ := CatalogueBAlternating.between_normalizer_pComponent
-    (alternatingGroup (Fin n)) le_rfl 2 (zpowers (e x)) (isPGroup_zpowers_of_orderOf_eq_two hx')
+    (alternatingGroup (Fin n)) le_rfl 2 (zpowers (e x)) (isPGroup_zpowers_of_two hx')
     _ hL
   refine ⟨h5, ?_⟩
   rw [← heq, Subgroup.map_map]
@@ -169,7 +149,7 @@ theorem altOddCover_le {T : Type} [Group T] [Finite T] {n : ℕ}
   obtain ⟨p, hp, rfl⟩ := mem_map.mp hσ
   have hp2 : orderOf p = 2 := by rwa [orderOf_injective _ hι] at hσ2
   have hPR : ¬ P.subgroupOf C ≤ R.subgroupOf C := fun h =>
-    altNot_mem_of_odd hRodd hp2 (mem_subgroupOf.mp
+    Goldschmidt.LemmaX.not_mem_of_odd_card hRodd hp2 (mem_subgroupOf.mp
       (h (show (⟨p, hPC hp⟩ : C) ∈ P.subgroupOf C from mem_subgroupOf.mpr hp)))
   have hRs : Group.IsSolvable (R.subgroupOf C) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (by rwa [Nat.card_congr (subgroupOfEquivOfLe hRC).toEquiv])
@@ -279,7 +259,7 @@ theorem singleComponentSimpleAt_alternating :
   have hg2 : orderOf (⁅t, s⁆ * ⁅t', s⁆) = 2 := by
     rw [← orderOf_injective _ hι, hgι]
     exact orderOf_swap_mul_swap h4d' (hne 4 0 (by decide)) h4d (Ne.symm h0d') (Ne.symm hdd'')
-  exact altNot_mem_of_odd hR₀ hg2 hg
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card hR₀ hg2 hg
 
 theorem singleComponentQuasisimpleAt_alternating :
     SingleComponentQuasisimpleAt

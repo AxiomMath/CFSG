@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.EquivariantPatch
 public import CFSG.OddTranspositions.PartThree.Twelve.ElevenFiveLocalIso
 import CFSG.OddTranspositions.PartThree.CommSetConj
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

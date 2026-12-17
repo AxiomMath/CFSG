@@ -8,7 +8,6 @@ public import CFSG.CGT.PushingUpLit.NineChoiceJ
 public import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -21,12 +20,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -40,9 +37,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61
 public import CFSG.Milestones.ASVolI.I2
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3ThreeStruct
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.C129NativeMain
 public import CFSG.Quasithin.Background.C1PackS1531Top
@@ -71,10 +65,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
@@ -101,7 +92,6 @@ public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Final.Orders
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -116,6 +106,8 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -142,7 +134,7 @@ theorem burnsideC121_commV_autI_eq_top {Ω : Type} [Group Ω] {M Y : Subgroup Ω
     intro m hm y hy
     have hx : convI hM ⟨y, hYN hy⟩ ∈ autI hM Y := convI_mem_autI hM hy (hYN hy)
     refine ⟨(convI hM ⟨y, hYN hy⟩ (IntMod.mk hM ⟨m, hm⟩) * (IntMod.mk hM ⟨m, hm⟩)⁻¹)⁻¹,
-      (commV (autI hM Y)).inv_mem (G6.mem_commV_of_mem hx _), ?_⟩
+      (commV (autI hM Y)).inv_mem (AGLEmbeddingD2.GN.mem_commV_gen' hx _), ?_⟩
     show IntMod.val ((convI hM ⟨y, hYN hy⟩ (IntMod.mk hM ⟨m, hm⟩) *
       (IntMod.mk hM ⟨m, hm⟩)⁻¹)⁻¹) = ⁅m, y⁆
     rw [IntMod.val_inv, IntMod.val_mul, IntMod.val_inv, convI_apply_val, commutatorElement_def]
@@ -189,7 +181,7 @@ theorem isQuasisimple_quot (hn : 2 ≤ n) : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pC
   have hpc : CFSG.pCore 2 ↥Y = D.α.ker := by
     rw [D.αk]
     ext x
-    rw [Subgroup.mem_subgroupOf, CFSG.mem_openPCoreOf_iff]
+    rw [Subgroup.mem_subgroupOf, RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
   let e : (↥Y ⧸ CFSG.pCore 2 ↥Y) ≃* SL(2, F) :=
     (QuotientGroup.quotientMulEquivOfEq hpc).trans
       (QuotientGroup.quotientKerEquivOfSurjective D.α (CFSG.ASVolI.burnsideC121_YCtx.alpha_surjective D hn))

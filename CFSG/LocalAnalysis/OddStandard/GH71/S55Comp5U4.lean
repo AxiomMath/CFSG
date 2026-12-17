@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5U4W
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Arith
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Tr
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Typ
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,8 +42,8 @@ theorem comp5Concl_psu4 (hr2 : r ≠ 2) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
   have : CharP K r := h.charP
   have hK := h.card_eq_sq
   have hq1 : 1 ≤ r ^ f := Nat.one_le_pow _ _ h.prime.pos
-  have hq3 := C5.three_le_pow h.prime hr2 h.one_le
-  have hpq := C5.not_dvd_pow (f := f) hp h.prime hrp
+  have hq3 := three_le_prime_pow h.prime hr2 h.one_le
+  have hpq := not_dvd_pow (n := f) hp h.prime hrp
   have e4 := card_statedSU_four_int h
   have hnd : ∀ a b : ℕ, ¬ p ∣ a → ¬ p ∣ b → ¬ p ∣ a * b := fun a b ha hb hd =>
     (hp.dvd_mul.1 hd).elim ha hb

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GA2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888PH4
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,18 +11,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H} {α : H →* X}
-
-private lemma ga2b_zpowers_two {t : H} (hzsq : z * z = 1) (ht : t ∈ zpowers z) :
-    t = 1 ∨ t = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two]
-    exact hzsq
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 theorem h73X_of_setup (hS : PlaneSetup z K α)
     (hSys : PlaneSys (planeV hS.quad α) (planeW hS.quad α))
@@ -40,7 +29,7 @@ theorem h73X_of_setup (hS : PlaneSetup z K α)
     group
   have hker : d⁻¹ * (x * d * x⁻¹) ∈ zpowers z := by
     rw [← hS.ker, MonoidHom.mem_ker, map_mul, map_inv, hconj, inv_mul_cancel]
-  rcases ga2b_zpowers_two hS.quad.z_sq hker with h | h
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hS.quad.z_sq hker with h | h
   · have hxd0 : x * d * x⁻¹ = d := by
       have h' := congrArg (d * ·) h
       simpa using h'

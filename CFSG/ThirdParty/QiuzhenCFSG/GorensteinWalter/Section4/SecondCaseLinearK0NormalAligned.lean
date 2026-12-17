@@ -98,14 +98,14 @@ private theorem aligned_H_inter_M_eq_U_inter_M_sup_SM
     Subgroup.map_subtype_le (SM : Subgroup w.M)
   have hSMGleM0 : SMG ≤ M0 := le_inf hSMGleH hSMGleM
   have hUleH : c.U ≤ c.H :=
-    (centralizerSetup_U_isNormalIn_H c).1
+    (U_isNormalIn_H c).1
   have hXleM0 : X ≤ M0 := by
     intro x hx
     exact ⟨hUleH hx.1, hx.2⟩
   have hXnormalM0 : IsNormalIn X M0 := by
     refine ⟨hXleM0, ?_⟩
     intro g hg x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2 g hg.1 x hx.1, ?_⟩
+    refine ⟨(U_isNormalIn_H c).2 g hg.1 x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hg.2 hx.2) (w.M.inv_mem hg.2)
   let M0M : Subgroup w.M := M0.subgroupOf w.M
   let XM : Subgroup w.M := X.subgroupOf w.M
@@ -136,7 +136,7 @@ private theorem aligned_H_inter_M_eq_U_inter_M_sup_SM
   have hU0normalH : (c.U.subgroupOf c.H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hUleH]
     intro x y hx hy
-    exact (centralizerSetup_U_isNormalIn_H c).2 (y : G) hy (x : G) hx
+    exact (U_isNormalIn_H c).2 (y : G) hy (x : G) hx
   have hSleH : (c.S : Subgroup G) ≤ c.H :=
     centralizerSetup_S_le_H c
   have hHsup : (c.S : Subgroup G) ⊔ c.U = c.H :=
@@ -268,14 +268,14 @@ public theorem secondCase_linear_K0_normal_H_inter_M_of_aligned_commutator
     Subgroup.map_subtype_le (SM : Subgroup w.M)
   have hSMGleM0 : SMG ≤ M0 := le_inf hSMGleH hSMGleM
   have hUleH : c.U ≤ c.H :=
-    (centralizerSetup_U_isNormalIn_H c).1
+    (U_isNormalIn_H c).1
   have hXleM0 : X ≤ M0 := by
     intro x hx
     exact ⟨hUleH hx.1, hx.2⟩
   have hXnormalM0 : IsNormalIn X M0 := by
     refine ⟨hXleM0, ?_⟩
     intro g hg x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2 g hg.1 x hx.1, ?_⟩
+    refine ⟨(U_isNormalIn_H c).2 g hg.1 x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hg.2 hx.2) (w.M.inv_mem hg.2)
   have hKleX : od.K ≤ X := by
     intro x hx
@@ -305,7 +305,7 @@ public theorem secondCase_linear_K0_normal_H_inter_M_of_aligned_commutator
   have hsX : ∀ x : G, x ∈ X →
       (od.s : G) * x * (od.s : G)⁻¹ ∈ X := by
     intro x hx
-    refine ⟨(centralizerSetup_U_isNormalIn_H c).2
+    refine ⟨(U_isNormalIn_H c).2
       (od.s : G) od.s_mem_H x hx.1, ?_⟩
     exact w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)
   have hUodd : Odd (Nat.card (↥c.U)) := by

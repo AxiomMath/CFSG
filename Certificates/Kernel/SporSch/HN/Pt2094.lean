@@ -18,6 +18,9 @@ public import Certificates.Kernel.Sporadic.OddCore.HND2
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
 public import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -107,19 +110,6 @@ theorem seedJ_inv (hA : aJ * aJ = 1) (hB : bJ * (bJ * bJ) = 1) :
   | ws, (true, a, b, c) :: rest => progW (Function.update ws c (ws a ++ ws b)) rest
   | ws, (false, a, b, _) :: rest => progW (Function.update ws b (seedInv (ws a))) rest
 
-theorem progRun_false_snd (n : ℕ) (regs : Array (Array ℕ)) (a b d : ℕ)
-    (rest : List (Bool × ℕ × ℕ × ℕ)) :
-    (progRun n regs ((false, a, b, d) :: rest)).2 =
-      (pisInv n regs[a]! (pinvCand n regs[a]!) &&
-        (progRun n (regs.set! b (pinvCand n regs[a]!)) rest).2) := by
-  rw [progRun]
-
-theorem progRun_false_fst (n : ℕ) (regs : Array (Array ℕ)) (a b d : ℕ)
-    (rest : List (Bool × ℕ × ℕ × ℕ)) :
-    (progRun n regs ((false, a, b, d) :: rest)).1 =
-      (progRun n (regs.set! b (pinvCand n regs[a]!)) rest).1 := by
-  rw [progRun]
-
 theorem progRun_arrJ : ∀ (prog : List (Bool × ℕ × ℕ × ℕ)) (regs : Array (Array ℕ)) (G : ℕ → JH),
     (∀ t ∈ prog, t.2.1 < 11 ∧ t.2.2.1 < 11 ∧ t.2.2.2 < 11) → regs.size = 11 →
     (∀ k < 11, regs[k]! = arrJ (G k)) →
@@ -152,9 +142,9 @@ theorem progRun_arrJ : ∀ (prog : List (Bool × ℕ × ℕ × ℕ)) (regs : Arr
         · rw [ite_eq_right e, Function.update_of_ne (Ne.symm e), ← getElem!_pos regs k (by omega),
             hg k hk]
     refine ⟨?_, ?_⟩
-    · rw [progRun_false_snd, ih.1, hg a ha, pinvCand_arrJ, pisInv_arrJ]
+    · rw [CFSG.Sporadic.HNOddCore.progRun_snd_inv, ih.1, hg a ha, pinvCand_arrJ, pisInv_arrJ]
       rfl
-    · rw [progRun_false_fst, runProgI]
+    · rw [CFSG.Sporadic.HNOddCore.progRun_fst_inv, runProgI]
       exact ih.2
 
 theorem runProgI_seed (hA : aJ * aJ = 1) (hB : bJ * (bJ * bJ) = 1) :
@@ -315,8 +305,8 @@ theorem listData_of {F : Array ℕ} {N P : ℕ} (hp : HNXP.packW 21 F.toList = P
   have hb' : ∀ x ∈ F.toList, x < 1140000 := fun x hx => of_decide_eq_true (List.all_eq_true.1 hb x hx)
   refine ⟨hN, fun k hk => ?_, fun k hk => ?_, hs⟩
   · rw [← hp, HNXP.fld_packW (fun x hx => lt_trans (hb' x hx) (by norm_num))
-      (by rw [Array.length_toList]; omega), HNXP.arr_get_toList]
-  · rw [HNXP.arr_get_toList, getElem!_pos F.toList k (by rw [Array.length_toList]; omega)]
+      (by rw [Array.length_toList]; omega), CFSG.arr_get_toList]
+  · rw [CFSG.arr_get_toList, getElem!_pos F.toList k (by rw [Array.length_toList]; omega)]
     exact hb' _ (List.getElem_mem _)
 
 theorem posData {s : Array ℕ} {N S : ℕ} (hS : HNXP.packW 14 s.toList = S)
@@ -325,7 +315,7 @@ theorem posData {s : Array ℕ} {N S : ℕ} (hS : HNXP.packW 14 s.toList = S)
   have hb' : ∀ x ∈ s.toList, x < N := fun x hx => of_decide_eq_true (List.all_eq_true.1 hb x hx)
   intro k hk
   rw [← hS, HNXP.fld_packW (fun x hx => lt_of_lt_of_le (hb' x hx) (by norm_num; omega))
-    (by rw [Array.length_toList]; omega), HNXP.arr_get_toList]
+    (by rw [Array.length_toList]; omega), CFSG.arr_get_toList]
   refine ⟨rfl, ?_⟩
   rw [getElem!_pos s.toList k (by rw [Array.length_toList]; omega)]
   exact hb' _ (List.getElem_mem _)
@@ -381,7 +371,7 @@ theorem fix_row {F : Array ℕ}
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.1 hx
   rw [Array.length_toList, hF.size] at hk
   rw [← getElem!_pos F.toList k (by rw [Array.length_toList, hF.size]; exact hk),
-    ← HNXP.arr_get_toList]
+    ← CFSG.arr_get_toList]
   exact ⟨hF.lt k hk, fix_pts hF ht hW hm hT hN h hk⟩
 
 theorem data1 : ListData InvData.f1Arr 1156 PL1 ∧ ListData InvData.f4Arr 800 PL4 := by
@@ -788,7 +778,7 @@ theorem a8_moved {K : ℕ} (hK : K < 8799) : ∃ j < 6,
 theorem t2_inj {k k' : ℕ} (hk : k < 8800) (hk' : k' < 8800)
     (h : fldW PL2 (21 * k) 21 = fldW PL2 (21 * k') 21) : k = k' := by
   have inc : ∀ i j, i < j → j < 8800 → fldW PL2 (21 * i) 21 < fldW PL2 (21 * j) 21 :=
-    incr_lt (L := fun k => fldW PL2 (21 * k) 21) fun i hi =>
+    CFSG.strict_of_succ (L := fun k => fldW PL2 (21 * k) 21) fun i hi =>
       Nat.le_of_ble_eq_true (allN_spec pl2 i (by omega))
   rcases Nat.lt_trichotomy k k' with e | e | e
   · exact absurd h (Nat.ne_of_lt (inc _ _ e hk'))
@@ -829,7 +819,7 @@ theorem perm_cj : permR (elR 34) * permR (conjA2W.map elR).prod =
 
 theorem countP_fixCard {t : Array ℕ} {g : Equiv.Perm X} (ht : PRep hnsData.n t g) :
     (List.range nPts).countP (fun x => t[x]! == x) = Fintype.card {x : X // g x = x} := by
-  rw [countP_range, Fintype.card_subtype]
+  rw [CFSG.countP_range, Fintype.card_subtype]
   symm
   refine Finset.card_bij (fun x _ => x.val) ?_ ?_ ?_
   · intro x hx

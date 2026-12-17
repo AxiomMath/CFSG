@@ -147,10 +147,4 @@ theorem D1L2Data.normal_sup_of_le_pCore {p n : ℕ} [Fact p.Prime] {P : Sylow p 
   rw [heq, hYsub]
   exact Subgroup.Normal.comap inferInstance mk
 
-theorem stmtNormalSupOfLePCore :
-    ∀ {G : Type} [Group G] [Finite G] {p n : ℕ} [Fact p.Prime] {P : Sylow p G}
-      {M H R X : Subgroup G}, D1L2Data p n P M H R X → Asc81bEightFour → D1NoXBlock →
-      barM M X ≤ CFSG.pCore p (↥M ⧸ CFSG.pCore 2 ↥M) → ((X ⊔ pCoreOf 2 M).subgroupOf M).Normal :=
-  fun h h84 hD2 hX => h.normal_sup_of_le_pCore h84 hD2 hX
-
 end CFSG.AGLEmbedding

@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreEven
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreL34
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreRes
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -123,30 +124,7 @@ private theorem ggHalfKGCAssembly_A_model {Q : Type} [Group Q] (n : ℕ) (hn : 5
   have hSM : CFSG.Open.StatedClassicalModel
       (LargeEvenProj (LargeEvenSLGroup (Fin (n + 1)) K)) .PSL (n + 1) 2 1 :=
     statedClassicalModel_linear (n + 1) 1 hK hadm
-  exact statedClassicalModel_of_mulEquiv' e.symm hSM
-
-private theorem ggHalfKGCAssembly_twD_model {Q : Type} [Group Q]
-    (h : GGHasLabel ⟨.twD, 4, 1⟩ Q) :
-    CFSG.Open.StatedClassicalModel Q .POmegaMinus 4 2 1 := by
-  obtain ⟨K, hF, hFin, hK, b, c, hbc, hne⟩ := h
-  let : Field K := hF
-  let : Finite K := hFin
-  obtain ⟨e⟩ := hne
-  have hadm : CFSG.Open.StatedLieAdmissible .POmegaMinus 4 2 1 :=
-    ⟨Nat.prime_two, le_rfl, le_rfl⟩
-  have hSM : CFSG.Open.StatedClassicalModel
-      (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (4 - 1) b c))) .POmegaMinus 4 2 1 :=
-    statedClassicalModel_omegaMinus 4 1 hK b c hbc hadm
-  refine ⟨hadm, K, hF, hFin, hK, b, c, hbc, ?_⟩
-  exact ⟨e.trans (omegaMinusProjEquiv 4 b c)⟩
-
-private theorem ggHalfKGCAssembly_E6_model {Q : Type} [Group Q]
-    (h : GGHasLabel ⟨.E6, 0, 1⟩ Q) :
-    CFSG.Blueprint.LieModel Q .E6 0 2 1 := by
-  obtain ⟨K, _hF, _hfin, hK, ⟨e⟩⟩ := h
-  refine CFSG.Blueprint.LieModel.of_mulEquiv e.symm ?_
-  exact Or.inr (Or.inl ⟨rfl, by decide, ⟨Nat.prime_two, le_rfl, rfl⟩,
-    untwistedChevalleyModel_largeEven .E6 hK⟩)
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm hSM
 
 private theorem ggHalfKGCAssembly_A {Q : Type} [Group Q] (n : ℕ) (hn : 5 ≤ n)
     (hlab : GGHasLabel ⟨.A, n, 1⟩ Q) :
@@ -195,9 +173,9 @@ private theorem ggHalfKGCAssembly_Om8 {Q : Type} [Group Q]
   obtain ⟨e⟩ := CFSG.HardMathSupport.Foote.E27.nonempty_mulEquiv_omegaMinus hmodel
   have hbc : ∀ s : GaloisField 2 1, s ^ 2 + 1 * s + 1 ≠ 0 := by
     intro s
-    rcases CFSG.RankThree.PartTwo.Sec4.RonanK429F.gf2_eq_zero_or_one s with rfl | rfl
+    rcases gf2_eq_zero_or_one s with rfl | rfl
     · simp
-    · rw [one_pow, one_mul, CFSG.RankThree.PartTwo.Sec4.RonanK429F.gf2_one_add_one, zero_add]
+    · rw [one_pow, one_mul, gf2_one_add_one, zero_add]
       exact one_ne_zero
   refine ⟨?_, ?_, ?_⟩
   · exact Nat.le_of_dvd (by norm_num)
@@ -225,7 +203,7 @@ private theorem ggHalfKGCAssembly_E6
         Nat.card (E ⧸ Subgroup.center E) ∧
       GGKGCCentSolv (E ⧸ Subgroup.center E) 7 := by
   have hLie : CFSG.Blueprint.LieModel (E ⧸ Subgroup.center E) .E6 0 2 1 :=
-    ggHalfKGCAssembly_E6_model hlab
+    HalfFusE6.lieModel_of_hasLabel_E6 hlab
   have hZ : Subgroup.center E = ⊥ := ggSixE6A24_center_eq_bot E hperf hLie
   obtain ⟨e0⟩ := GGSixE6Two.nonempty_mulEquiv_EC hperf hLie
   let eX : (E ⧸ Subgroup.center E) ≃* GGSixE6Two.EC :=

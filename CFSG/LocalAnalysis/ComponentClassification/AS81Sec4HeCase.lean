@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4End
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Held
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step49
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -71,13 +72,13 @@ theorem step49_of''
   have hYC : iX z E ⊔ iX z F ≤ centralizer ({z} : Set G) :=
     sup_le ((iX_le z E).trans inf_le_left) ((iX_le z F).trans inf_le_left)
   have hcardY : Nat.card (iX z E ⊔ iX z F : Subgroup G) = Nat.card Q * 168 := by
-    rw [card_eq_card_ker_mul ψ hψ, hψker, card_GL32,
+    rw [card_eq_card_ker_mul ψ hψ, hψker, card_GL_three_two,
       Nat.card_congr (subgroupOfEquivOfLe hQY).toEquiv]
   have hcardC : Nat.card (centralizer ({z} : Set G)) = Nat.card Q * 168 ∨
       Nat.card (centralizer ({z} : Set G)) = Nat.card Q * 336 := by
     rcases hiii with ⟨φ, hφ, hφker⟩ | ⟨φ, hφ, hφker⟩
     · left
-      rw [card_eq_card_ker_mul φ hφ, hφker, card_GL32,
+      rw [card_eq_card_ker_mul φ hφ, hφker, card_GL_three_two,
         Nat.card_congr (subgroupOfEquivOfLe hQC).toEquiv]
     · right
       rw [card_eq_card_ker_mul φ hφ, hφker, card_PGL27,
@@ -91,7 +92,7 @@ theorem step49_of''
       (φ : ↥(centralizer ({z} : Set G)) →* X), Function.Surjective φ ∧
         φ.ker = Q.subgroupOf (centralizer ({z} : Set G)) ∧ center X = ⊥ := by
     rcases hiii with ⟨φ, hφ, hφker⟩ | ⟨φ, hφ, hφker⟩
-    · exact ⟨_, _, φ, hφ, hφker, center_GL32⟩
+    · exact ⟨_, _, φ, hφ, hφker, center_GL_three_zmod_two_eq_bot⟩
     · exact ⟨_, _, φ, hφ, hφker, center_PGL27⟩
   have hzV : zpowers z ≤ V₁ := hV12 ▸ inf_le_left
   have hzc : ∀ q ∈ Q, q * z = z * q := fun q hq =>
@@ -105,7 +106,7 @@ theorem step49_of''
       orderOf_z := hQ.order_z
       Q := Q.subgroupOf (centralizer ({z} : Set G))
       normal := (normal_subgroupOf_iff_le_normalizer hQC).mpr hG
-      extraspecial := CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+      extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
         (subgroupOfEquivOfLe hQC).symm hQ.extraspecial
       centralizer_le := hcl
       le_of_normal := fun P hP h2 => hon P hP h2 }
@@ -120,7 +121,7 @@ theorem step49_of''
   right
   have hYeq : iX z E ⊔ iX z F = centralizer ({z} : Set G) := by
     refine Subgroup.eq_of_le_of_card_ge hYC ?_
-    rw [hcardY, card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL32,
+    rw [hcardY, card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL_three_two,
       Nat.card_congr (subgroupOfEquivOfLe hQC).toEquiv]
   have htop := hset.rankTwoX_eq_top (h16 G A R g E F hF hset.even).1
   have hsimple : IsSimpleGroup G := by
@@ -139,7 +140,7 @@ theorem step49_of''
   have hidx : Nat.card S.M = 168 * Nat.card S.Q := by
     change Nat.card (centralizer ({z} : Set G)) =
       168 * Nat.card (Q.subgroupOf (centralizer ({z} : Set G)))
-    rw [card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL32, mul_comm]
+    rw [card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL_three_two, mul_comm]
   have hC := nonempty_centralizer_mulEquiv_sl5 S hw (by rw [hQG]; exact hV₁Q)
     (by rw [hQG]; exact hV₂Q) hV₁ hV₂ hV12 (by rw [hQG]; exact hV12')
     (fun m hm => hYV₁ (by rw [hYeq]; exact hm)) (fun m hm => hYV₂ (by rw [hYeq]; exact hm)) hidx
@@ -152,7 +153,7 @@ theorem step49_of''
       have hdvd : Nat.card S₁ ∣ Nat.card (centralizer ({z} : Set G)) := by
         have h := Subgroup.card_dvd_of_le hS₁C
         exact h
-      rw [h11, card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL32,
+      rw [h11, card_eq_card_ker_mul φ' hφ', hφ'ker, card_GL_three_two,
         Nat.card_congr (subgroupOfEquivOfLe hQC).toEquiv, hQ.card] at hdvd
       norm_num at hdvd
   have hHe' := hHe G A R g E F S₁ Q z hQ hsimple hO2 hYeq (h46 G A R g E F S₁ Q z hQ)

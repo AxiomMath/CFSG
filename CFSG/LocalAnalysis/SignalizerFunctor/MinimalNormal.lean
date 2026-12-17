@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -12,21 +14,12 @@ namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
 
-theorem normal_of_characteristic_subgroup (parent : Subgroup GroupType) [parent.Normal]
-    (internal : Subgroup parent) [internal.Characteristic] :
-    (internal.map parent.subtype).Normal := by
-  constructor
-  rintro element ⟨representative, member, rfl⟩ conjugator
-  refine ⟨MulAut.conjNormal conjugator representative, ?_, rfl⟩
-  exact Subgroup.characteristic_iff_le_comap.mp inferInstance
-    (MulAut.conjNormal conjugator) member
-
 theorem solvable_minimal_normal_commutative [Finite GroupType] [Group.IsSolvable GroupType]
     (subgroup : Subgroup GroupType) [subgroup.Normal] (nontrivial : subgroup ≠ ⊥)
     (minimal : ∀ smaller : Subgroup GroupType, smaller ≤ subgroup → smaller.Normal →
       smaller ≠ ⊥ → smaller = subgroup) : IsMulCommutative subgroup := by
   let derived := (commutator subgroup).map subgroup.subtype
-  have derived_normal : derived.Normal := normal_of_characteristic_subgroup subgroup _
+  have derived_normal : derived.Normal := normal_map_subtype_of_characteristic subgroup _
   have derived_trivial : derived = ⊥ := by
     by_contra not_trivial
     have equality := minimal derived (Subgroup.map_subtype_le _) derived_normal not_trivial
@@ -67,7 +60,7 @@ theorem solvable_minimal_normal_elementary [Finite GroupType] [Group.IsSolvable 
     rw [← map_pow, member, map_one]
   let := kernel_characteristic
   let embedded := kernel.map subgroup.subtype
-  have embedded_normal : embedded.Normal := normal_of_characteristic_subgroup subgroup kernel
+  have embedded_normal : embedded.Normal := normal_map_subtype_of_characteristic subgroup kernel
   have element_member : element ∈ kernel := by
     change element ^ prime = 1
     rw [← element_order]
@@ -114,7 +107,7 @@ theorem solvable_minimal_normal_exists [Finite GroupType] [Nontrivial GroupType]
     minimal.prop.2 minimal_normal
   let : Fact prime.Prime := ⟨prime_prime⟩
   obtain ⟨rank, cardinality⟩ := IsPGroup.iff_card.mp
-    (elementary_abelian_isPGroup prime subgroup elementary)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime subgroup elementary)
   have positive_rank : 1 ≤ rank := by
     by_contra small
     have zero_rank : rank = 0 := by omega

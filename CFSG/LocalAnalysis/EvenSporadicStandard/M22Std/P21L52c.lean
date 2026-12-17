@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.P21L52b
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 

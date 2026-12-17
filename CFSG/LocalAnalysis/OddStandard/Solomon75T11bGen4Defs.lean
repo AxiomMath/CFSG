@@ -42,7 +42,7 @@ theorem gen4_of_hasSylowTwoTypeAhat {G : Type} [Group G] [Finite G] {n : ℕ} (h
   classical
   intro P hP
   obtain ⟨X, _, hX, P', Q, ⟨e⟩⟩ := h
-  have := CoreAux.finite_of_doubleCover hX
+  have := Stage2.Signalizer.Ivk8.finite_of_doubleCover hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P'', hPP''⟩ := hP.exists_le_sylow
   have e2 : ↥(P'' : Subgroup G) ≃* ↥(Q : Subgroup X) := (Sylow.equiv P'' P').trans e

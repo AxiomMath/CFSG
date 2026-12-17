@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UCHigmanTens
 public import CFSG.HardMathSupport.U4FF.ClassChar
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -161,15 +162,6 @@ theorem simple_iso_TRep [Finite K] [CharP k 2] [IsAlgClosed k] {n : ℕ}
   obtain ⟨β, hβ⟩ := (sl2Datum (K := K)).iso_of_isCurtisType hρ (TRep_isSimple hn S hSn) ht hT
   exact ⟨S, hSn, β, hβ⟩
 
-theorem exists_cube_root [IsAlgClosed k] : ∃ ω : k, ω ^ 2 + ω + 1 = 0 := by
-  obtain ⟨ω, hω⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial k)
-    (by
-      have : (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial k).degree = 2 := by
-        compute_degree!
-      rw [this]; norm_num)
-  refine ⟨ω, ?_⟩
-  simpa [Polynomial.IsRoot] using hω
-
 theorem simple_natural [Finite K] [CharP k 2] [IsAlgClosed k] {n : ℕ}
     (hn : Nat.card K = 2 ^ n) {V : Type} [AddCommGroup V] [Module k V]
     (ρ : Representation k SL(2, K) V) (hρ : IsSimpleRep ρ) (d : SL(2, K)) (hd3 : d ^ 3 = 1)
@@ -195,7 +187,7 @@ theorem simple_natural [Finite K] [CharP k 2] [IsAlgClosed k] {n : ℕ}
       have := hdT (Pi.single (0 : ↥(∅ : Finset ℕ) → Fin 2) (1 : k))
       rw [TRep_empty, TRep_empty, hthree] at this
       exact delta0_ne_zero _ this
-    · obtain ⟨ω, hω⟩ := exists_cube_root (k := k)
+    · obtain ⟨ω, hω⟩ := exists_omega (L := k)
       obtain ⟨Φ, hΦ0, hΦ⟩ := exists_fixed_vec hω d hd3 hd1 S hge
       have := hdT Φ
       rw [hΦ, hΦ, hthree] at this

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec16.Item163ResProofU35Facts
 import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.RankThree.PartTwo.Sec15.Item15Steps
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Models.PGLOrders
 
 public section
 
@@ -120,7 +121,7 @@ theorem case3_of_mem (h : Conf684 A c L Y) {K : Subgroup G}
     have hcard : Nat.card (alternatingGroup (Fin 7)) =
         Nat.card (CFSG.Assembly.RankThreeEven.projSU 3 5 1) :=
       Nat.card_congr (eA7.symm.trans eSU).toEquiv
-    rw [CFSG.RankThree.PartTwo.Sec15.Proof1515.card_projSU_three_five,
+    rw [PGLModel.card_projSU_three_five,
       nat_card_alternatingGroup, Nat.card_fin] at hcard
     norm_num at hcard
   · exact h3

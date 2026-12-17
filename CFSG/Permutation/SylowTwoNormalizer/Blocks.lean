@@ -5,6 +5,7 @@ public import Mathlib.Algebra.Group.Pointwise.Set.Card
 public import Mathlib.GroupTheory.GroupAction.Blocks
 public import Mathlib.GroupTheory.GroupAction.FixedPoints
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -242,7 +243,7 @@ lemma halving_cells_nonempty [Nonempty Ω] {B C : Set Ω}
   have hnBC : Nat.card B = Nat.card C := by omega
   have hCcompl : Nat.card (Cᶜ : Set Ω) = Nat.card C := by omega
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [Set.nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     intro h
     have hsub : B ⊆ Cᶜ := by
       intro x hx
@@ -254,7 +255,7 @@ lemma halving_cells_nonempty [Nonempty Ω] {B C : Set Ω}
     have heq : B = Cᶜ :=
       Set.eq_of_subset_of_ncard_le hsub (by rw [hCcn, hBn]; omega) (Set.toFinite _)
     exact hCBc (by rw [heq, compl_compl])
-  · rw [Set.nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     intro h
     have hsub : B ⊆ C := by
       intro x hx
@@ -265,7 +266,7 @@ lemma halving_cells_nonempty [Nonempty Ω] {B C : Set Ω}
     have heq : B = C :=
       Set.eq_of_subset_of_ncard_le hsub (by rw [hCn, hBn]; omega) (Set.toFinite _)
     exact hCB heq.symm
-  · rw [Set.nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     intro h
     have hsub : C ⊆ B := by
       intro x hx
@@ -276,7 +277,7 @@ lemma halving_cells_nonempty [Nonempty Ω] {B C : Set Ω}
     have heq : C = B :=
       Set.eq_of_subset_of_ncard_le hsub (by rw [hBn, hCn]; omega) (Set.toFinite _)
     exact hCB heq
-  · rw [Set.nonempty_iff_ne_empty]
+  · rw [← Set.ne_empty_iff_nonempty]
     intro h
     have hsub : Cᶜ ⊆ B := by
       intro x hx
@@ -535,7 +536,7 @@ theorem eq_or_eq_compl_of_halving {R : Subgroup (Perm Ω)} (hR : IsPGroup 2 R)
   obtain ⟨h1, h2, h3, h4⟩ := halving_cells_nonempty hB hC hCB hCBc
   have hsum := card_cells_add hB hC
   have hcardR : Nat.card R = 2 ^ (2 ^ a - 1) := by
-    rw [card_eq_of_not_two_dvd_index hR hRi, hn, padicValNat_two_factorial_two_pow]
+    rw [card_eq_of_not_two_dvd_index hR hRi, hn, padicValNat_factorial_two_pow]
   have hA : 4 ≤ Nat.card Ω := by
     have h1' : 1 ≤ (B ∩ C).ncard := by
       have := (Set.ncard_pos (s := B ∩ C) (Set.toFinite _)).mpr h1; omega
@@ -580,7 +581,7 @@ theorem eq_or_eq_compl_of_halving_of_le_alternatingGroup (h8 : 8 ≤ Nat.card Ω
   have hsum := card_cells_add hB hC
   have hcardR : Nat.card R = 2 ^ (2 ^ a - 2) := by
     have h := two_mul_card_eq_of_not_two_dvd_relIndex (by omega : 2 ≤ Nat.card Ω) hRA hR hRi
-    rw [hn, padicValNat_two_factorial_two_pow] at h
+    rw [hn, padicValNat_factorial_two_pow] at h
     have hA3 : 3 ≤ 2 ^ a := by rw [← hn]; omega
     have h2 : 2 * Nat.card R = 2 * 2 ^ (2 ^ a - 2) := by
       rw [h, show 2 ^ a - 1 = 2 ^ a - 2 + 1 by omega, pow_succ]

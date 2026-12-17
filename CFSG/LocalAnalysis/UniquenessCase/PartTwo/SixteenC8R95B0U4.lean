@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.Sp4RecSp4
 import CFSG.Quasithin.Background.C126NatSL2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddPSL
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddQ7U3Fix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -76,7 +77,7 @@ theorem r95_isSL2Cover_range_embSU {F : Type} [Field F] [Finite F] {p f : ℕ} [
     CFSG.Quasithin.C126.Nat.isQuasisimple_sl2 (F := fixedSubfield F p f) (by rw [hK]; omega)
   refine ⟨(CFSG.IsQuasisimple.congr e₀).1 hq, ?_, ?_⟩
   · rw [← Nat.card_congr (Subgroup.centerCongr e₀).toEquiv]
-    exact card_center_sl2 (two_ne_zero_fixedSubfield hp2)
+    exact natCard_center_sl2_eq_two (two_ne_zero_fixedSubfield hp2)
   · have hpsl : LieModel (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (fixedSubfield F p f))
         .PSL 2 p f :=
       CFSG.ComponentClassification.Sp4Rec.lieModel_projectiveSL_two Fact.out hf hK h5
@@ -146,7 +147,7 @@ theorem r95_u3_opp_centralizer {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact
     intro h k hh hk
     have hmem := hconj k hk (Subgroup.mem_map_of_mem (MulAut.conj k).toMonoidHom hh)
     simpa [MulAut.conj_apply] using hmem
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hL'.1 hN with
+  rcases LocalCores.quasisimple_normal_subgroups hL'.1 hN with
     htop | hle
   · have hLX : L ≤ Opp 3 C := by
       intro l hl

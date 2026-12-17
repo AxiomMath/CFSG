@@ -74,8 +74,6 @@ theorem EQ_eq (k : Nat) : EQ k = TS (20740 + k) := by
   rw [EQ, NQ_eq]
   rfl
 
-theorem finite_GA : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
-
 theorem nodeIn₀ : ∀ k < 20740, NodeIn GA TS k := by
   rw [← NQ_eq]
   exact nodeIn_all GA ch1023014layout chunks ch1023014seedsBelow nodeIn_seeds
@@ -96,7 +94,7 @@ theorem qG_eq : ∀ j < [nodeS 7000, nodeS 7474].length,
   intro j hj
   norm_num at hj
   unfold qG
-  rw [CFSG.KC.Co1Cl.getL_eq, GQ_eq]
+  rw [CFSG.Sporadic.Co1.Module.Odd.getL73, GQ_eq]
   interval_cases j
   · rw [List.getD_cons_zero, List.getD_cons_zero, ← matK_nodeS (by norm_num), codeW_matK q₁_lt]
   · rw [List.getD_cons_succ, List.getD_cons_zero, List.getD_cons_succ, List.getD_cons_zero,
@@ -104,7 +102,7 @@ theorem qG_eq : ∀ j < [nodeS 7000, nodeS 7474].length,
 
 theorem clos_all : (∀ k < 625, ∃ g ∈ QS, codeW (matHom GA g) = EQ k) ∧ Nat.card QS = 625 ∧
     ∀ g ∈ QS, ∃ k < 625, codeW (matHom GA g) = EQ k := by
-  have := finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   obtain ⟨h1, -, h3⟩ := clos_card (codeW_enc (matHom GA) (matHom_injective GA))
     [nodeS 7000, nodeS 7474] qG_eq (by norm_num) tree_all sort_all
   exact ⟨h1, (h3 closed_all).1, (h3 closed_all).2⟩

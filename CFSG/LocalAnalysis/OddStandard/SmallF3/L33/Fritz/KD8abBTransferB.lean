@@ -272,7 +272,7 @@ theorem not_conjTo_M : ∀ m ∈ D.M, ¬ ConjTo t m := by
       cases a
       · exact (MB.mem_E0L e).mp he
       · rw [hj]
-        exact MB.E0L_σ D.p.1 (MB.goodIdx_fst D.p D.hp) e ((MB.mem_E0L e).mp he)
+        exact MB.E0L_σ D.p.1 (CFSG.OddStandard.SmallF3.L33.KD.Sec8.MB.goodIdx_lt D.p D.hp) e ((MB.mem_E0L e).mp he)
     have hm : m = B.ι (s * MB.σpB D.R.j a e) * D.R.cp a := by
       rw [hme]
       show B.ι s * D.R.cp a * 1 * B.ι e = _

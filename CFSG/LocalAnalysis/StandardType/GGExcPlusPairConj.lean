@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSimplyLacedWeyl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
 import CFSG.LocalAnalysis.StandardType.GGReflClosedOfWeyl
 import CFSG.LocalAnalysis.StandardType.GGSpJoinReflTypeE
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -23,11 +24,11 @@ private theorem ggExcPlusModel_isWeylMatrixE {τ : Tag} (hτ : τ = .E6 ∨ τ =
     exact Or.inl ⟨Equiv.refl _, (coxeterMatrix_eq_of_ggIntCartan
       (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6) (M := CoxeterMatrix.E₆)
       (isFiniteType_cartan .E6) (hc.symm ▸ ggIntCartan_E₆)).trans
-      (ggCoxeterMatrix_reindex_refl _).symm⟩
+      (ggBCDE_reindex_refl _).symm⟩
   · exact Or.inr (Or.inl ⟨Equiv.refl _,
-      CFSG.StandardType.FrameRoute.coxeterE7_eq.symm.trans (ggCoxeterMatrix_reindex_refl _).symm⟩)
+      pnx_hmat_E7.symm.trans (ggBCDE_reindex_refl _).symm⟩)
   · exact Or.inr (Or.inr ⟨Equiv.refl _,
-      CFSG.StandardType.FrameRoute.coxeterE8_eq.symm.trans (ggCoxeterMatrix_reindex_refl _).symm⟩)
+      pnx_hmat_E8.symm.trans (ggBCDE_reindex_refl _).symm⟩)
 
 private theorem ggExcPlusModel_exists_labels {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
     (∃ i j : Fin τ.rank,
@@ -189,7 +190,7 @@ theorem ggExcPlusModel_exists_weylHom
       _ = TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd (Φ b)) := hρ i b
       _ = Multiplicative.toAdd (Φ b) -
             (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * (Multiplicative.toAdd (Φ b)) j) •
-              Pi.single i 1 := ggExcPlus_torusAct_simple_eq τ i _
+              Pi.single i 1 := ExcFrames.torusAct_simple τ i _
       _ = v - α i v • h i := by
           have hb : Multiplicative.toAdd (Φ b) = v := hv
           rw [hb, ← hα_apply]

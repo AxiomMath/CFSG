@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1Defs
 public import CFSG.RankThree.PartTwo.Sec16.Item166StepsProofNoSz
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,27 +95,6 @@ theorem mulAut_conj_comm_apply {S : Type} [Group S] (β : MulAut S) (y : S) :
     MulAut.conj (β y) * β = β * MulAut.conj y := by
   ext x
   simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-
-theorem conj_injective_of_isSimpleGroup {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnc : ∃ a b : S, a * b ≠ b * a) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 : g * x * g⁻¹ = x := by
-      have := congrArg (fun φ : MulAut S => φ x) hg
-      simpa [MulAut.conj_apply] using this
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center S) with h | h
-  · rw [h] at hc
-    exact Subgroup.mem_bot.mp hc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center S := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 theorem isSubnormal_subgroupOf_of_normalizes {S : Type} [Group S] {A D Y : Subgroup S}
     (hYD : Y ≤ D) (hDn : (D.subgroupOf A).Normal)

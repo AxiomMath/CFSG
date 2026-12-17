@@ -38,12 +38,6 @@ private theorem sec68_conj_mem_sup {t : G} {B : Subgroup G} {n : G}
       rw [h]
       exact inv_mem iha
 
-theorem sec68_t_mem_centralizer [Finite G] {t : G} {L : Subgroup G} (hS : Sec3SettingLB G t L) :
-    t ∈ centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le hx)
-
 theorem sec68_coset_eq {t p : G} {B : Subgroup G} (hp : p ∈ cosetSet t B) :
     cosetSet p B = cosetSet t B ∧ (zpowers p ⊔ B : Subgroup G) = zpowers t ⊔ B := by
   obtain ⟨b₀, hb₀, hpb⟩ := hp
@@ -63,37 +57,6 @@ theorem sec68_coset_eq {t p : G} {B : Subgroup G} (hp : p ∈ cosetSet t B) :
       have ht : t = p * b₀⁻¹ := by rw [hpb]; group
       rw [ht]
       exact Subgroup.mul_mem_sup (Subgroup.mem_zpowers p) (B.inv_mem hb₀)
-
-theorem sec68_mem_sup {t : G} {B : Subgroup G} (ht2 : t * t = 1) (hcomm : ∀ b ∈ B, b * t = t * b)
-    {y : G} (hy : y ∈ (zpowers t ⊔ B : Subgroup G)) : y ∈ B ∨ ∃ b ∈ B, y = t * b := by
-  let S : Subgroup G :=
-    { carrier := {y | y ∈ B ∨ ∃ b ∈ B, y = t * b}
-      one_mem' := Or.inl B.one_mem
-      mul_mem' := by
-        rintro a b (ha | ⟨a', ha', rfl⟩) (hb | ⟨b', hb', rfl⟩)
-        · exact Or.inl (B.mul_mem ha hb)
-        · exact Or.inr ⟨a * b', B.mul_mem ha hb',
-            by rw [← mul_assoc a t, hcomm a ha]; group⟩
-        · exact Or.inr ⟨a' * b, B.mul_mem ha' hb, by group⟩
-        · refine Or.inl ?_
-          rw [show (t * a') * (t * b') = a' * b' by
-            calc (t * a') * (t * b') = (t * (a' * t)) * b' := by group
-              _ = (t * (t * a')) * b' := by rw [hcomm a' ha']
-              _ = (t * t) * (a' * b') := by group
-              _ = a' * b' := by rw [ht2, one_mul]]
-          exact B.mul_mem ha' hb'
-      inv_mem' := by
-        rintro a (ha | ⟨a', ha', rfl⟩)
-        · exact Or.inl (B.inv_mem ha)
-        · refine Or.inr ⟨a'⁻¹, B.inv_mem ha', ?_⟩
-          rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ht2, hcomm a'⁻¹ (B.inv_mem ha')] }
-  have hle : (zpowers t ⊔ B : Subgroup G) ≤ S := by
-    refine sup_le ?_ ?_
-    · rw [zpowers_le]
-      exact Or.inr ⟨1, B.one_mem, (mul_one t).symm⟩
-    · intro b hb
-      exact Or.inl hb
-  exact hle hy
 
 theorem sec68_act {t : G} {B M : Subgroup G} (hM : M ≤ centralizer ({t} : Set G)) {n : G}
     (hn : n ∈ M ⊓ normalizer (B : Set G)) :
@@ -180,7 +143,7 @@ theorem sec68_no_order_four [Finite G] (h36 : Asc82Lemma36) (hM : Asc82Tab6M) {t
       _ = t * (b₀ * x) := by rw [hxb b₀ hb₀B]
       _ = (t * b₀) * x := by group
   have hxN : x ∈ normalizer (CFSG.conjugate L g : Set G) :=
-    mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hSg x hxp)
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hSg x hxp)
   have hB2grp : IsPGroup 2 B := IsPGroup.of_card (n := 4) (by rw [hB.2])
   obtain ⟨P, hP, hBP⟩ := sec68_exists_sylow_ge (H := CFSG.conjugate L g) hB2grp hBLg
   have hcent := hM.cent_B G (CFSG.conjugate L g) hLM' P hP B hBP hB x hxN hxb

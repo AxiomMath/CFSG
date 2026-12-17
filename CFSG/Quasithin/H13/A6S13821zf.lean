@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13821ze
 public import CFSG.Quasithin.H13.A6S13822b
 public import CFSG.Quasithin.H13.A6S13824h
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -60,12 +62,12 @@ theorem exists_transv_or_quad_VH
   refine ⟨conjSub c (F8.Uγ V H (g : G)), hcR, ?_, ?_⟩
   · have h1 := congrArg (conjSub c) (S.comm_comm_VH_Vγ hF s)
     rwa [← conjSub_commutator, ← conjSub_commutator,
-      conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V H hcH), conjSub_bot] at h1
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V H hcH), conjSub_bot] at h1
   · have hY2 : IsPGroup 2 (conjSub c (F8.Uγ V H (g : G))) :=
       (pCoreOf_isPGroup 2 _).to_le hcR
     rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
     have hQ : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-      conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
     rw [← hQ, ← conjSub_inf, F9.mIdx_conjSub]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mIdx (F8.Uγ V H (g : G)) (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H) :=
@@ -129,7 +131,7 @@ theorem false_of_quad_l24
       _ = ((pCoreOf 2 H).subgroupOf H).relIndex (Y.subgroupOf H) :=
         (Subgroup.relIndex_subgroupOf hYH).symm
       _ ≤ (quotPerm hKn e).ker.relIndex (Y.subgroupOf H) :=
-        Subgroup.relIndex_le_of_le_left hk (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_left hk (Stroth.s1_relIndex_ne_zero _ _)
   have hall : ∀ τ, A6L24.IsV4 p₀ τ → τ ∈ P := by
     have ht : {σ : Perm (Fin 5) | A6L24.IsV4 p₀ σ} =
         ↑(Finset.univ.filter (A6L24.IsV4 p₀)) := by
@@ -169,7 +171,7 @@ theorem false_of_quad_l24
   have hconj : ∀ (g : ↥H) (x : G), x ∈ VH → (g : G) * x * (g : G)⁻¹ ∈ VH := fun g x hx =>
     (Subgroup.mem_normalizer_iff.mp (hVN g.2) x).mp hx
   obtain ⟨v₀, hv₀V, hv₀U⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (S.V_not_le_UH hS.hNS h13315 h1356two hH h13314)
+    not_le_iff_exists_mem_notMem.mp (S.V_not_le_UH hS.hNS h13315 h1356two hH h13314)
   have hv₀VH : v₀ ∈ VH := le_conjClosure V H hv₀V
   have hidx : (S.V3.subgroupOf V).index = 2 := S.relIndex_V3_V
   have hV3U : S.V3 ≤ UH := le_conjClosure _ _
@@ -210,7 +212,7 @@ theorem false_of_quad_l24
       rw [h1, QuotientGroup.mk_one]
   have hinv : ∀ q : ↥VH ⧸ N, q⁻¹ = q := fun q => inv_eq_of_mul_eq_one_right (hW2 q)
   have hk : ∀ q : Fin 5, ∃ k : ↥H, quotPerm hKn e k p₀ = q := fun q => by
-    obtain ⟨σ, hσs, hσ⟩ := A6L24.exists_even_map p₀ q
+    obtain ⟨σ, hσs, hσ⟩ := exists_even_map p₀ q
     obtain ⟨k, -, hk⟩ := A6L24.exists_lift hKH hKn e (Perm.mem_alternatingGroup.mpr hσs)
     exact ⟨k, by rw [hk, hσ]⟩
   choose kq hkq using hk

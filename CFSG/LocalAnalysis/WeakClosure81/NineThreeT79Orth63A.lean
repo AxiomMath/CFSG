@@ -41,7 +41,7 @@ theorem nine3_orth63_rank_eq (K : Type) [Field K] (r : GL (Fin 2 ⊕ Fin 2 ⊕ F
       ((r : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) K) - 1).mulVecLin := by
     ext x
     simp [toLinEquiv_apply]
-  rw [Matrix.rank, CFSG.RankThree.OrthogonalInvolutions.commSpace]
+  rw [← Matrix.finrank_range_mulVecLin, CFSG.RankThree.OrthogonalInvolutions.commSpace]
   exact (congrArg (fun m : (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → K) →ₗ[K]
       (Fin 2 ⊕ Fin 2 ⊕ Fin 2 → K) => Module.finrank K (LinearMap.range m)) h).symm
 
@@ -143,7 +143,7 @@ theorem nine3_rank_one_isometry_eq_reflect {K V : Type*} [Field K] [AddCommGroup
   have h2' : CFSG.ClassicalGroups.Orthogonal.reflect Q x (y - c • x) = y - c • x :=
     CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_polar_eq_zero hz
   have h3 : CFSG.ClassicalGroups.Orthogonal.reflect Q x x = -x :=
-    CFSG.GH74.Filter.reflect_apply_self hQx
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hQx
   calc t y = t ((y - c • x) + c • x) := by rw [sub_add_cancel]
     _ = t (y - c • x) + c • t x := by rw [map_add, map_smul]
     _ = (y - c • x) + c • (-x) := by rw [h1, htx]

@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OFLa
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorRowOData
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -124,7 +125,7 @@ theorem mul_self_eq_neg_one_of_conjAut {m : ℕ} {δ : kˣ} (h2 : (2 : k) ≠ 0)
     · right
       apply Subtype.ext
       rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-      exact CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq (two_ne_zero_ext (δ : k) h2) g
+      exact SL2_coe_eq_neg_one_of_sq (two_ne_zero_ext (δ : k) h2) g
         (by rw [pow_two, h]) h1
   · exact h
 

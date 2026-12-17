@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -25,15 +30,10 @@ theorem mem_pPrimeCore_of_normal {M N : Subgroup G} (hN : ∀ m ∈ M, ∀ n ∈
   exact le_sSup (s := {K : Subgroup ↥M | K.Normal ∧ Nat.Coprime 2 (Nat.card K)}) ⟨hNn, hcop⟩
     (show (⟨x, hxM⟩ : ↥M) ∈ N.subgroupOf M from hxN)
 
-theorem odd_card_pPrimeCore_map (M : Subgroup G) :
-    Odd (Nat.card ↥((pPrimeCore 2 ↥M).map M.subtype)) := by
-  rw [Subgroup.card_map_of_injective M.subtype_injective]
-  exact odd_card_pPrimeCore_two ↥M
-
 omit [Finite G] in
 theorem conj_mem_pPrimeCore_map {M : Subgroup G} {r : G} (hr : r ∈ M) {o : G}
     (ho : o ∈ (pPrimeCore 2 ↥M).map M.subtype) : r * o * r⁻¹ ∈ (pPrimeCore 2 ↥M).map M.subtype :=
-  (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M
+  (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic M
     (pPrimeCore 2 ↥M) (le_normalizer hr)) o).mp ho
 
 theorem conj_mem_pPrimeCore_map_of_map_eq {M : Subgroup G} {b : G}
@@ -57,7 +57,7 @@ theorem conj_mem_pPrimeCore_map_of_map_eq {M : Subgroup G} {b : G}
     group
   have hNodd : Odd (Nat.card N) := by
     rw [hN, Subgroup.card_map_of_injective (MulAut.conj b).injective]
-    exact odd_card_pPrimeCore_map M
+    exact SolMax.SwapP2.ya_odd_card_core M
   exact ⟨⟨_, hNM hbo⟩, mem_pPrimeCore_of_normal hnorm hNodd (hNM hbo) hbo, rfl⟩
 
 namespace Step6
@@ -77,8 +77,8 @@ theorem map_conj_b (hc : z * d.z₁ = d.z₁ * z) :
   have hMb : d.M.map (MulAut.conj d.b).toMonoidHom = d.M := by
     change (centralizer ({z} : Set G) ⊓ centralizer {d.z₁}).map (MulAut.conj d.b).toMonoidHom =
       centralizer {z} ⊓ centralizer {d.z₁}
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj d.b).injective, map_centralizer_singleton_mulEquiv,
-      map_centralizer_singleton_mulEquiv, MulAut.conj_apply, MulAut.conj_apply, d.hbz, d.hbz₁,
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj d.b).injective, lmap_centralizer,
+      lmap_centralizer, MulAut.conj_apply, MulAut.conj_apply, d.hbz, d.hbz₁,
       inf_comm (centralizer {z * d.z₁}) (centralizer {d.z₁}), hc, T23.centralizer_inf_mul,
       inf_comm (centralizer {d.z₁}) (centralizer {z})]
   have key : ∀ {J : Subgroup G}, IsTwoComponentIn J d.M →
@@ -161,7 +161,7 @@ theorem commute_of_mem_coreActionKernel {S L : Subgroup G} (hS : IsPGroup 2 S) {
   have hn' : (s * x * s⁻¹ * x⁻¹) ^ 2 ^ n = 1 := by
     have := congrArg Subtype.val hn
     simpa using this
-  have h4 := eq_one_of_two_pow_of_odd (odd_card_pPrimeCore_map L) h2 hn'
+  have h4 := eq_one_of_mem_odd (SolMax.SwapP2.ya_odd_card_core L) h2 hn'
   calc s * x = s * x * s⁻¹ * x⁻¹ * (x * s) := by group
     _ = x * s := by rw [h4, one_mul]
 
@@ -182,7 +182,7 @@ theorem inf_Q_le_Y (hI : C3Inputs) (h : C3Config G z L p f)
     (normal_subgroupOf_iff_le_normalizer h.hL.1).mp hLn
   have hON : ∀ x ∈ centralizer ({z} : Set G), ∀ o ∈ (pPrimeCore 2 ↥L).map L.subtype,
       x * o * x⁻¹ ∈ (pPrimeCore 2 ↥L).map L.subtype := fun x hx o ho =>
-    (mem_normalizer_iff.mp (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic L
+    (mem_normalizer_iff.mp (normalizer_le_normalizer_map_characteristic L
       (pPrimeCore 2 ↥L) (hHN hx)) o).mp ho
   have hsz₁ : s * d.z₁ = d.z₁ * s :=
     commute_of_mem_coreActionKernel hS.isPGroup hsS hsK d.hz₁S d.hz₁L
@@ -203,7 +203,7 @@ theorem inf_Q_le_Y (hI : C3Inputs) (h : C3Config G z L p f)
   have hM : s * j * s⁻¹ * j⁻¹ ∈ d.M :=
     mul_mem (mul_mem (mul_mem hsM hjM) (inv_mem hsM)) (inv_mem hjM)
   exact ⟨⟨_, hM⟩, mem_pPrimeCore_of_normal (fun m hm o ho => hON m (mem_inf.mp hm).1 o ho)
-    (odd_card_pPrimeCore_map L) hM h2, rfl⟩
+    (SolMax.SwapP2.ya_odd_card_core L) hM h2, rfl⟩
 
 theorem mem_Q_of_mem_Y (hI : C3Inputs) (h : C3Config G z L p f) {r : G} (hr : r ∈ d.Y) :
     r ∈ coreActionKernel L ∨ r * d.z₁⁻¹ ∈ coreActionKernel L := by
@@ -217,7 +217,7 @@ theorem mem_Q_of_mem_Y (hI : C3Inputs) (h : C3Config G z L p f) {r : G} (hr : r 
   have hz₁sq : (⟨d.z₁, d.hz₁L⟩ : ↥L) * ⟨d.z₁, d.hz₁L⟩ = 1 := by
     rw [← sq, ← hz₁', pow_orderOf_eq_one]
   set t : Bar L := QuotientGroup.mk ⟨d.z₁, d.hz₁L⟩ with ht
-  have ht2 : orderOf t = 2 := orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥L) hz₁'
+  have ht2 : orderOf t = 2 := orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) hz₁'
   obtain ⟨hO1, hU2⟩ := hI.u2 (Bar L) p f h.hp h.hp2 h.h5 h.hcov t ht2 d.hz₁Z
   have hJbar : ∀ {J : Subgroup G}, IsTwoComponentIn J d.M → J ≤ L →
       IsTwoComponentIn ((J.subgroupOf L).map (QuotientGroup.mk' (pPrimeCore 2 ↥L)))
@@ -225,7 +225,7 @@ theorem mem_Q_of_mem_Y (hI : C3Inputs) (h : C3Config G z L p f) {r : G} (hr : r 
     intro J hJ hJL
     have hJL' : IsTwoComponentIn J (L ⊓ centralizer {d.z₁}) :=
       ⟨le_inf hJL (hJ.1.trans inf_le_right),
-        L219.isSubnormal_subgroupOf_of_le (inf_le_inf_right _ h.hL.1) hJ.2.1, hJ.2.2⟩
+        subgroupOf_isSubnormal_of_le (inf_le_inf_right _ h.hL.1) hJ.2.1, hJ.2.2⟩
     exact (isTwoComponentIn_map_bar hz₁' (isTwoComponentIn_subgroupOf_inf d.hz₁L hJL')).1
   have hzc := mem_center_of_le_centralizer h.hL.1 h.hzL
   have hz' : orderOf (⟨z, h.hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
@@ -233,7 +233,7 @@ theorem mem_Q_of_mem_Y (hI : C3Inputs) (h : C3Config G z L p f) {r : G} (hr : r 
     (mk_mem_center_of_mem_center hzc) (mk_ne_one_of_orderOf_two hz')
   obtain ⟨hc2, huniq, -⟩ := h410t t ht2 d.hz₁Z
   have hCt : (centralizer ({⟨d.z₁, d.hz₁L⟩} : Set ↥L)).map (QuotientGroup.mk' (pPrimeCore 2 ↥L)) =
-      centralizer {t} := map_centralizer_eq (odd_card_pPrimeCore_two ↥L) hz₁sq
+      centralizer {t} := map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) hz₁sq
   have hOML : ∀ {c : G} (hc : c ∈ d.OM) (hcL : c ∈ L), (⟨c, hcL⟩ : ↥L) ∈ pPrimeCore 2 ↥L := by
     intro c hc hcL
     set N : Subgroup (Bar L) :=
@@ -262,7 +262,7 @@ theorem mem_Q_of_mem_Y (hI : C3Inputs) (h : C3Config G z L p f) {r : G} (hr : r 
       have h2 : Nat.card ↥((d.OM ⊓ L).subgroupOf L) ∣ Nat.card ↥d.OM := by
         rw [← Subgroup.card_map_of_injective L.subtype_injective, subgroupOf_map_subtype]
         exact Subgroup.card_dvd_of_le (inf_le_left.trans inf_le_left)
-      exact (odd_card_pPrimeCore_map d.M).of_dvd_nat (h1.trans h2)
+      exact (SolMax.SwapP2.ya_odd_card_core d.M).of_dvd_nat (h1.trans h2)
     have hcN : (QuotientGroup.mk ⟨c, hcL⟩ : Bar L) ∈ N := ⟨⟨c, hcL⟩, mem_inf.mpr ⟨hc, hcL⟩, rfl⟩
     have h1 := mem_pPrimeCore_of_normal hnorm hNodd (hNC hcN) hcN
     rw [hO1, mem_bot] at h1

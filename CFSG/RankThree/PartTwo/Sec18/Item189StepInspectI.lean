@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec18.Item189KType
 import CFSG.RankThree.PartTwo.Sec18.Item189StepL16Omega
 import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
 import CFSG.RankThree.PartTwo.Sec18.Item189StepsProof
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -14,32 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec18
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Late
 open CFSG.Assembly.RankThreeEven (projSL projSU)
-
-theorem odd_of_two_pow_mod_three189 {f : ℕ} (h : 2 ^ f % 3 = 2) : Odd f := by
-  rcases Nat.even_or_odd f with ⟨k, rfl⟩ | hf
-  · rw [← two_mul, pow_mul, Nat.pow_mod] at h
-    norm_num at h
-  · exact hf
-
-theorem even_of_two_pow_mod_three189 {f : ℕ} (h : 2 ^ f % 3 = 1) : Even f := by
-  rcases Nat.even_or_odd f with hf | ⟨k, rfl⟩
-  · exact hf
-  · rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at h
-    norm_num at h
-
-theorem center_eq_bot_of_isSimpleGroup189 {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hp : commutator Q = ⊤) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have hc : commutator Q ≤ ⊥ := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro a _ b _
-      have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-      rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-      exact (Subgroup.mem_center_iff.mp ha b).symm
-    rw [hp, le_bot_iff] at hc
-    exact (bot_ne_top : (⊥ : Subgroup Q) ≠ ⊤) hc.symm
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -75,7 +53,7 @@ theorem ker_kToKAlpha189_eq_theta {M H : Subgroup G} {c : G} :
     have hΘSK : Θ ≤ sk189 M H c := hΘK.trans le_sup_right
     have hN : sk189 M H c ≤ Subgroup.normalizer (Θ : Set G) :=
       (sk189_le_normalizer_k M H c).trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     have hn : (Θ.subgroupOf (sk189 M H c)).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hΘSK).mpr hN
     let eΘ : ↥(aschbacherSolvableCore 3 ↥K) ≃* ↥(Θ.subgroupOf (sk189 M H c)) :=
@@ -114,7 +92,7 @@ theorem step189InspectI_of_families (hL2e : Inspect189L2Even) (hL3e : Inspect189
   have hperf : Group.IsPerfect ↥(kAlpha189 M H c) :=
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
   have hZ : Subgroup.center ↥(kAlpha189 M H c) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup189 hperf.commutator_eq_top
+    center_eq_bot_of_simple_perfect_d4cls hperf.commutator_eq_top
   have hC := centralizer_eq_bot_of_sup189 (kAlpha189_sup_sAlpha189 M H c)
     (isPGroup_sAlpha189 M H c) (aschbacherSolvableCore_sKAlpha189 M H c) hZ
   have hcK : c ∈ normalClosureIn M c := Sec20.self_mem_normalClosureIn M c
@@ -170,11 +148,11 @@ theorem step189InspectI_of_families (hL2e : Inspect189L2Even) (hL3e : Inspect189
     · exact hL2o _ _ _ _ p f hdata hp2 hp3 hf ⟨ψ.symm.trans e⟩
   · by_cases hp2 : p = 2
     · subst hp2
-      exact hL3e _ _ _ _ f hdata (odd_of_two_pow_mod_three189 hq) ⟨ψ.symm.trans e⟩
+      exact hL3e _ _ _ _ f hdata (odd_of_two_pow_mod_three hq) ⟨ψ.symm.trans e⟩
     · exact hL3o _ _ _ _ p f hdata hp2 hf hq ⟨ψ.symm.trans e⟩
   · by_cases hp2 : p = 2
     · subst hp2
-      have hfe := even_of_two_pow_mod_three189 hq
+      have hfe := even_of_two_pow_mod_three_eq_one hq
       have hf2 : 2 ≤ f := by
         obtain ⟨k, rfl⟩ := hfe
         omega

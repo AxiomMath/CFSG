@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Normal
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -36,10 +38,10 @@ theorem normal_of_facts5 (hF : Facts134Five) (hQ : QuotientCenterFact)
   subst hp5
   have hcfg' : E25Config L P T := E25Config.of_oddConfig hcfg (by simpa using hcard)
   have hLc : L ∈ cComp (⊤ : Subgroup A) := mem_cComp_top_of_isComponent hcfg.component
-  have hZ := card_center_of_a36Common' hcfg.component.1 ((h36 A hcfg.hyp L hLc).2.1)
+  have hZ := SBc13.card_center_of_quasisimple hcfg.component.1 ((h36 A hcfg.hyp L hLc).2.1)
   obtain ⟨B, _, _, L', P', T', hcfg2, ⟨e⟩, hlift⟩ := hQ hcfg' hZ
   have hlist : CFSG.Milestones.SQTKSimpleList ↥L' :=
-    CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv e (hC hcfg.hyp hcfg.component)
+    F6.sqtkSimpleList_of_mulEquiv e (hC hcfg.hyp hcfg.component)
   rcases hlist with ⟨n, hn5, hn8, ⟨e'⟩⟩ | ⟨q, hq, hq2, hodd⟩ | (⟨f, hf⟩ | hf) | ⟨n, hn, hmod⟩ |
     ⟨s, hs, ⟨e'⟩⟩
   ·

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualAbs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroup
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -117,7 +118,7 @@ theorem lower_transvection_mem_reflGroup {i : ℕ} (hi : 1 ≤ i) (hin : i < n) 
     rw [← reflElt_of_lt hi hin]
     exact reflElt_mem_reflGroup i
   have h1 := mul_mem (mul_mem hr (unitriangular_le_reflGroup i
-    (transvection_mem_unitriangular hxy ((c y : K) * (c x : K)⁻¹ * s)))) (inv_mem hr)
+    (K1.transvection_mem_unitriangular hxy ((c y : K) * (c x : K)⁻¹ * s)))) (inv_mem hr)
   rw [monomial_conj_transvection (M := reflection n K i hi hin) hc' hxy.ne] at h1
   convert h1 using 1
   apply Subtype.ext
@@ -141,7 +142,7 @@ theorem diagSL_conj_reflElt_mem {i : ℕ} (hi : 1 ≤ i) (hin : i < n)
   rw [hconj]
   have hA : ∀ s : K, t * Matrix.SpecialLinearGroup.transvection hxy.ne s * t⁻¹ ∈ reflGroup n K i :=
     fun s => unitriangular_le_reflGroup i (conj_mem_unitriangular
-      (diagSL_le_upperTriangular ht) (transvection_mem_unitriangular hxy s))
+      (diagSL_le_upperTriangular ht) (K1.transvection_mem_unitriangular hxy s))
   have hB : t * Matrix.SpecialLinearGroup.transvection hyx 1 * t⁻¹ ∈ reflGroup n K i := by
     obtain ⟨c, hc⟩ := isMonomial_of_isDiag (mem_diagSL.mp ht)
     have h2 := monomial_conj_transvection (M := t) (w := 1) (c := c) hc hyx 1
@@ -365,7 +366,7 @@ theorem contained_in_Q3 {A : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K)}
   obtain ⟨hle, hiff⟩ :=
     (linear_unitriangular_overgroup_subflag_containment (n := 3) (K := K)).1 A hVA
   have hne : borelOvergroupCuts A ≠ ∅ := fun he => hAt (hiff.mp he)
-  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
   obtain ⟨hi1, hin, -⟩ := id hi
   have hAi : A ≤ stabilizer (flagSpace 3 K i) := by
     rw [← flagStabilizer_singleton]
@@ -459,3 +460,59 @@ theorem H3_normal_in_Q3 (j : Fin 2) : ((H3 K j).subgroupOf (Q3 K j)).Normal := b
 end Three
 
 end CFSG.QuasithinUnique.Setup.X7a
+
+end
+
+namespace CFSG.Quasithin.QA12
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.QuasithinUnique.Setup.X7a
+open CFSG.QuasithinUnique.Setup.X6
+open CFSG.QuasithinUnique
+variable {K : Type} [Field K] [Finite K]
+
+public theorem residualOvergroupsAt_sl3 (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) :
+    ResidualOvergroupsAt (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K)
+      (fun j => Q3 K j) := by
+  have hB := isSolvable_upperTriangular (n := 3) (K := K) hK
+  have h := residualOvergroupsAt_of_rank_two_data
+    (π := MonoidHom.id (SpecialLinearGroup (Fin 3) K)) Function.surjective_id
+    (V := unitriangular 3 K) (B := upperTriangular 3 K) (Q := Q3 K) (H := H3 K)
+    (fun x hx => by
+      rw [MonoidHom.mem_ker] at hx
+      rw [show x = 1 from hx]
+      exact one_mem _)
+    (unitriangular_le_upperTriangular 3 K)
+    (fun j => by
+      rw [Q3_eq]
+      exact upperTriangular_le_flagStabilizer _)
+    Q3_ne covBy_Q3 (fun A hVA hAt => contained_in_Q3 hVA hAt) hB commutator_Q3_le
+    (fun j A hVA hAQ hAns => H3_le_of_nonsolvable hB j hVA hAQ hAns)
+  simpa [Subgroup.map_id] using h
+
+end CFSG.Quasithin.QA12
+
+namespace CFSG.Quasithin.SzN2
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.X7a
+variable {K : Type} [Field K]
+
+public theorem upperTriangular_eq_flagStabilizer_full (n : ℕ) :
+    upperTriangular n K = flagStabilizer n K {i | 1 ≤ i ∧ i < n} := by
+  have h := (borel_overgroups (upperTriangular n K) le_rfl).1
+  have hc : borelOvergroupCuts (upperTriangular n K) = {i | 1 ≤ i ∧ i < n} := by
+    ext i
+    constructor
+    · rintro ⟨hi, hin, -⟩
+      exact ⟨hi, hin⟩
+    · rintro ⟨hi, hin⟩
+      exact ⟨hi, hin, by
+        rw [← reflElt_of_lt hi hin]
+        exact reflElt_not_mem_upperTriangular hi hin⟩
+  rwa [hc] at h
+
+end CFSG.Quasithin.SzN2

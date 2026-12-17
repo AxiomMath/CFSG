@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote82.T66.CitedBB
 public import CFSG.CGT.Foote82.T66.OmegaSixModel
 public import Certificates.Certificate919003
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import Certificates.Kernel.Misc.OmegaSix.TransFacts
 
 public section
 
@@ -13,17 +14,11 @@ open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.ClassicalInvolution.S
   CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
-theorem transCheck_holds : transCheck () = true :=
-  Certificates.certificate919003.1
-
-theorem countCheck_holds : countCheck () = true :=
-  Certificates.certificate919003.2
-
 theorem exists_mem_mulVec_eq
     {v : Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2} (hv : q6 v = 1) :
     ∃ x ∈ omegaMinusTwo 2,
       (x : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) *ᵥ cvec v0 = v := by
-  have h := transCheck_holds
+  have h := KD.OmegaSix.Trans.transCheck_ok
   unfold transCheck at h
   have h' := List.all_eq_true.mp h (vcode v) (List.mem_range.mpr (vcode_lt v))
   rw [cvec_vcode, hv] at h'
@@ -65,7 +60,7 @@ theorem omegaMinusSixNormalizer_holds :
     obtain ⟨x, hx, rfl⟩ := exists_mem_mulVec_eq hv
     rw [← conj_mulVec,
       q6_mulVec_of_mem (omegaMinusTwo_le_orthogonalMinus (hnorm x hx))]
-  have hcount := countCheck_holds
+  have hcount := KD.OmegaSix.Trans.countCheck_ok
   simp only [countCheck, Bool.and_eq_true, decide_eq_true_eq] at hcount
   obtain ⟨hN, hZ⟩ := hcount
   have hz2 : ∀ c : ZMod 2, c ≠ 1 → c = 0 := by decide

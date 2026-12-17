@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecB6Bar
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A15
 public import CFSG.Quasithin.Vol2.Ch10SecQ4NQ4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,13 +47,13 @@ theorem false_of_isQuasisimple {VK K K1 D : Subgroup G} {z : G}
   have hNn : (N.subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNH]
     intro h hh
-    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hK1n hh, mem_normalizer_centralizer hh⟩
+    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hK1n hh, mem_normalizer_centralizer_of_mem_normalizer hh⟩
   have hNbn : Nb.Normal := hNn.map _ (QuotientGroup.mk'_surjective _)
-  have hNbK : Nb ≤ Kb := SecB.modO2Image_mono' inf_le_left
+  have hNbK : Nb ≤ Kb := L32A.modO2Image_mono inf_le_left
   have hsub : (Nb.subgroupOf Kb).Normal := hNbn.subgroupOf Kb
   have hmemNb : ∀ {x : G} (hx : x ∈ N), π ⟨x, hNH hx⟩ ∈ Nb := fun hx =>
     Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx)
-  rcases C10E4.normal_le_center_or_eq_top' hq (Nb.subgroupOf Kb) with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (Nb.subgroupOf Kb) with hc | htop
   ·
     apply hD1
     have hDQ : D ≤ pCoreOf 2 H := by
@@ -67,7 +69,7 @@ theorem false_of_isQuasisimple {VK K K1 D : Subgroup G} {z : G}
         rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
         exact h1.symm
       exact mem_pCoreOf_of_mk_eq_one h2
-    have h2 := SecB.inf_eq_bot_of_two_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hDodd
+    have h2 := inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hDodd
     exact le_bot_iff.mp (h2 ▸ le_inf hDQ le_rfl)
   ·
     apply hKV
@@ -84,7 +86,7 @@ theorem false_of_isQuasisimple {VK K K1 D : Subgroup G} {z : G}
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hn).2)
         (Subgroup.mem_sup_right (mem_pCoreOf_of_mk_eq_one h1))
     exact le_of_perfect_of_le_sup hKp (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
-      (fun k hk => mem_normalizer_centralizer ((hKK1.trans hK1H) hk))
-      (fun x hx => mem_normalizer_centralizer (CFSG.LieType.BorelTits.pCoreOf_le 2 H hx)) hKN
+      (fun k hk => mem_normalizer_centralizer_of_mem_normalizer ((hKK1.trans hK1H) hk))
+      (fun x hx => mem_normalizer_centralizer_of_mem_normalizer (CFSG.LieType.BorelTits.pCoreOf_le 2 H hx)) hKN
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F

@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Exp32
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AS1
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AS2
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AS3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,26 +20,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D S : Subgroup G}
-
-omit [Finite G] in
-theorem comm_calc {a w t c : G} (haw : a * w = w * a) (hc : ⁅a, t⁆ = c) (hcw : c * w = w * c)
-    (hct : c * t = t * c) : ⁅⁅a, w * t⁆, w * t⁆ = 1 := by
-  have e1 : ⁅a, w * t⁆ = c := by
-    rw [← hc, commutatorElement_def, commutatorElement_def]
-    calc a * (w * t) * a⁻¹ * (w * t)⁻¹ = (a * w) * t * a⁻¹ * t⁻¹ * w⁻¹ := by group
-      _ = w * (a * t * a⁻¹ * t⁻¹) * w⁻¹ := by rw [haw]; group
-      _ = a * t * a⁻¹ * t⁻¹ := by
-          have : (a * t * a⁻¹ * t⁻¹) * w = w * (a * t * a⁻¹ * t⁻¹) := by
-            rw [← commutatorElement_def, hc]; exact hcw
-          rw [← this]; group
-  rw [e1, commutatorElement_def]
-  have hct' : t * c⁻¹ = c⁻¹ * t := by
-    calc t * c⁻¹ = c⁻¹ * (c * t) * c⁻¹ := by group
-      _ = c⁻¹ * (t * c) * c⁻¹ := by rw [hct]
-      _ = c⁻¹ * t := by group
-  calc c * (w * t) * c⁻¹ * (w * t)⁻¹ = c * w * (t * c⁻¹) * t⁻¹ * w⁻¹ := by group
-    _ = c * w * c⁻¹ * w⁻¹ := by rw [hct']; group
-    _ = 1 := by rw [hcw]; group
 
 namespace AStarCtx
 
@@ -112,7 +95,7 @@ theorem nor_As_of_nor_S {g : G} (hg : g ∈ Nor S) : g ∈ Nor c.As := by
       _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
   have hle : As' ≤ c.As := by
     by_contra hnle
-    rcases eq_or_eq_of_card_three_mul (le_sup_left : c.As ≤ c.As ⊔ As')
+    rcases eq_or_eq_of_card_three (le_sup_left : c.As ≤ c.As ⊔ As')
       (sup_le c.As_le_S hAs'S) c.card_S with e | e
     · exact hnle (e ▸ le_sup_right)
     · set I := c.As ⊓ As' with hI
@@ -142,11 +125,11 @@ theorem nor_As_of_nor_S {g : G} (hg : g ∈ Nor S) : g ∈ Nor c.As := by
       have h5 : Nat.card A ≤ Nat.card c.As := Subgroup.card_le_of_le c.A_le_As
       rw [c.pre.elemA.2] at h5
       omega
-  exact L41.mem_nor_of_forall fun y hy => hle ⟨y, hy, rfl⟩
+  exact StandardType.GGFF.mem_nor_of_conj_mem fun y hy => hle ⟨y, hy, rfl⟩
 
 theorem nor_A_of_nor_S {g : G} (hg : g ∈ Nor S) : g ∈ Nor A := by
   have hgAs := c.nor_As_of_nor_S hg
-  refine L41.mem_nor_of_forall fun a ha => ?_
+  refine StandardType.GGFF.mem_nor_of_conj_mem fun a ha => ?_
   have hs : g * a * g⁻¹ ∈ c.As := (Subgroup.mem_normalizer_iff.mp hgAs a).mp (c.A_le_As ha)
   refine (c.charA hs).mp ?_
   have hb' : g⁻¹ * b * g⁻¹⁻¹ ∈ S :=
@@ -166,7 +149,7 @@ theorem nor_A_of_nor_S {g : G} (hg : g ∈ Nor S) : g ∈ Nor A := by
   have hwC := c.As_le_cenS hw
   have key : ⁅⁅a, w * b ^ k⁆, w * b ^ k⁆ = 1 :=
     comm_calc (Subgroup.mem_centralizer_iff.mp hwC a ha) rfl
-      (Subgroup.mem_centralizer_iff.mp hwC _ (B0_le_A c.pre hc))
+      (Subgroup.mem_centralizer_iff.mp hwC _ (FF79Sec34Pre.B0A c.pre hc))
       (comm_B c.pre hc.1 (B.zpow_mem (b_mem_B c.pre) k))
   rw [hwt] at key
   have := congrArg (MulAut.conj g) key
@@ -184,7 +167,7 @@ theorem mem_S_of_nor {g : G} (hg : g ∈ Nor S) (hg3 : IsPGroup 3 (Subgroup.zpow
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers g)
 
 theorem S_sylow : IsSylowOf 3 S ⊤ := by
-  obtain ⟨R, hR, hSR⟩ := exists_sylowOf_three_ge (Subgroup.le_normalizer : S ≤ Nor S)
+  obtain ⟨R, hR, hSR⟩ := H4.exists_sylowOf_three_ge (Subgroup.le_normalizer : S ≤ Nor S)
     c.S_isPGroup
   have hRS : R ≤ S := fun r hr =>
     c.mem_S_of_nor (hR.1 hr) (zpowers_isPGroup_of_mem hR.2.1 hr)

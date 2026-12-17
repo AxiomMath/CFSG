@@ -43,17 +43,6 @@ private theorem c3_neg_theta_comm_data : ∀ β ∈ rootFinset .F4, β 0 = 0 →
 
 private abbrev c3Phi0 : Set (Fin Tag.F4.rank → ℤ) := {γ | IsRoot Tag.F4 γ ∧ γ 0 = 0}
 
-private theorem c3_conjSub_inv_conjSub {G : Type*} [Group G] (g : G) (A : Subgroup G) :
-    conjSub g⁻¹ (conjSub g A) = A := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-private theorem c3_conjSub_eq_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (A : Set G)) : conjSub g A = A := by
-  ext x
-  rw [mem_conjSub_iff]
-  have h := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) x).symm
-  simpa using h
-
 
 section Helpers
 
@@ -125,7 +114,7 @@ private theorem c3_conj_nTheta {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.
       rootSubgroup Tag.F4 K (reflect Tag.F4 0 γ) := by
     have h := conjSub_nA K h1
     rw [reflect_reflect] at h
-    rw [← h, c3_conjSub_inv_conjSub]
+    rw [← h, Heis.conjSub_inv_conjSub]
   rw [c3NTheta, conjSub_mul, conjSub_mul, e1, conjSub_nB K h1, conjSub_nA K h2]
   rfl
 
@@ -134,16 +123,7 @@ private theorem c3_conj_nTheta_inv {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot 
   obtain ⟨h1, h2⟩ := c3_sTheta_involutive γ (mem_rootFinset.2 hγ)
   have h := c3_conj_nTheta K (mem_rootFinset.1 h1)
   rw [h2] at h
-  rw [← h, c3_conjSub_inv_conjSub]
-
-private theorem c3_commute_theta {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ) (hd : γ 0 = 0)
-    (s t : K) : Commute (pinnedX Tag.F4 K theta s) (pinnedX Tag.F4 K γ t) := by
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg γ (mem_rootFinset.2 hγ) (Or.inl hd)
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.F4 K isRoot_theta hγ hne hne' ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data γ (mem_rootFinset.2 hγ) (Or.inl hd) p hp.1
-    (mem_rootFinset.2 hp.2)
+  rw [← h, Heis.conjSub_inv_conjSub]
 
 private theorem c3_commute_neg_theta {γ : Fin Tag.F4.rank → ℤ} (hγ : IsRoot Tag.F4 γ)
     (hd : γ 0 = 0) (s t : K) :
@@ -279,12 +259,12 @@ theorem case3_dichotomy (K : Type) [Field K] {l : ModGL Tag.F4 K} (hl : l ∈ L�
     exact hy
   intro g hg
   have e1 : conjSub (m * t) (rootSubgroup Tag.F4 K β) = conjSub m (rootSubgroup Tag.F4 K β) := by
-    rw [conjSub_mul, c3_conjSub_eq_of_mem_normalizer
-      (CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := K) hβ ht)]
+    rw [conjSub_mul, Heis.conjSub_eq_of_mem_normalizer
+      (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := K) hβ ht)]
   have e2 : conjSub (m * t) (rootSubgroup Tag.F4 K (theta + β)) =
       conjSub m (rootSubgroup Tag.F4 K (theta + β)) := by
-    rw [conjSub_mul, c3_conjSub_eq_of_mem_normalizer
-      (CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup (K := K) hδroot ht)]
+    rw [conjSub_mul, Heis.conjSub_eq_of_mem_normalizer
+      (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup (K := K) hδroot ht)]
   rw [e1, mem_conjSub_iff] at hg
   obtain ⟨u, hu⟩ := mem_rootSubgroup.1 hg
   have hg' : g = m * pinnedX Tag.F4 K β u * m⁻¹ := by

@@ -69,15 +69,15 @@ private theorem seven_squared_not_dvd_five_point_stabilizer_of_not_alternating
       rw [show (24 : ℕ).factorial =
           7 * (7 * (7 * 1808887468610027520000)) by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -141,7 +141,7 @@ theorem five_point_stabilizer_card_dvd_without_seven_squared
         (376233984000 : ℕ).factorization 7 = 1 := by
       rw [show 376233984000 = 7 * 53747712000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -150,11 +150,11 @@ theorem five_point_stabilizer_card_dvd_without_seven_squared
   · have horiginal :
         (2633637888000 : ℕ).factorization p =
           (376233984000 : ℕ).factorization p := by
-      have hp' : 7 ≠ p := Ne.symm hp
+      have hp' : p ≠ 7 := hp
       rw [show 2633637888000 =
           7 * 376233984000 by norm_num,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply,
+        add_apply,
         (show Nat.Prime 7 by norm_num).factorization,
         Finsupp.single_apply]
       simp [hp']

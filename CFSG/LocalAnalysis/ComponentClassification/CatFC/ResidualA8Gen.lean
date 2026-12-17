@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -54,26 +56,6 @@ theorem alt_eight_exists_order_fifteen : ∃ g : alternatingGroup (Fin 8), order
   rw [← Subgroup.orderOf_coe]
   exact orderOf_cycleThreeFive
 
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  simp only [Nat.card_perm, Nat.card_fin] at h2
-  have h8 : Nat.factorial 8 = 40320 := by decide
-  omega
-
-theorem card_carrier_mul_card_centralizer {G : Type*} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier * Nat.card (centralizer ({x} : Set G)) =
-      Nat.card G := by
-  rw [← CFSG.EvenSporadicStandard.SuzOuter.card_conj_mul_card_centralizer x]
-  congr 1
-  refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_)
-  rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_iff]
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := h
-    exact ⟨c⁻¹, by rw [← hc]; group⟩
-  · rintro ⟨c, hc⟩
-    exact ⟨c⁻¹, by rw [hc]; group⟩
-
 theorem no_order_fifteen_of_classes {G : Type*} [Group G] [Finite G] {c : ℕ}
     (e : Fin c ≃ ConjClasses G) (s : Fin c → ℕ) (hs : ∀ l, Nat.card (e l).carrier = s l)
     (l₀ : Fin c) (hl₀ : e l₀ = ConjClasses.mk 1)
@@ -112,70 +94,6 @@ theorem not_equiv_alt_eight_of_classes {G : Type*} [Group G] [Finite G] {c : ℕ
   obtain ⟨a, ha⟩ := alt_eight_exists_order_fifteen
   exact no_order_fifteen_of_classes e s hs l₀ hl₀ h (φ.symm a)
     (by rw [MulEquiv.orderOf_eq]; exact ha)
-
-theorem quotient_center_equiv_of_component {E K : Type*} [Group E] [Group K] [Finite E]
-    (ρ : E →* K) (hρ : Function.Surjective ρ) (hker : Group.IsSolvable ρ.ker)
-    (D : Subgroup K) (hDi : D.index = 2) (hDs : IsSimpleGroup D)
-    (hDnc : ∃ a b : D, a * b ≠ b * a) {B : Subgroup E} (hB : IsComponent B) :
-    Nonempty (B ⧸ center B ≃* D) := by
-  obtain ⟨hq, hsub⟩ := hB
-  have hperf : Group.IsPerfect B := hq.1
-  have hnt : Nontrivial B := isQuasisimple_nontrivial hq
-  have hBB : ⁅B, B⁆ = B := by
-    rw [← Subgroup.map_subtype_commutator, hperf.commutator_eq_top, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have hcomm : ⁅B.map ρ, B.map ρ⁆ = B.map ρ := by rw [← Subgroup.map_commutator, hBB]
-  have hle : B.map ρ ≤ D := by
-    rw [← hcomm]
-    exact (Subgroup.commutator_mono le_top le_top).trans
-      (CFSG.Sporadic.SuzOddCore.commutator_le_of_index_two hDi)
-  have hsubD : ((B.map ρ).subgroupOf D).IsSubnormal := (hsub.map hρ).subgroupOf
-  rcases hsubD.eq_bot_or_top_of_isSimpleGroup hDs with h | h
-  · exfalso
-    have hBk : B ≤ ρ.ker := by
-      intro b hb
-      rw [MonoidHom.mem_ker]
-      have : (⟨ρ b, hle ⟨b, hb, rfl⟩⟩ : D) ∈ (B.map ρ).subgroupOf D := by
-        rw [Subgroup.mem_subgroupOf]
-        exact ⟨b, hb, rfl⟩
-      rw [h, Subgroup.mem_bot] at this
-      exact congrArg Subtype.val this
-    have : Group.IsSolvable B :=
-      Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hBk)
-    exact Group.IsPerfect.not_isSolvable B this
-  · have hBD : B.map ρ = D := by
-      apply le_antisymm hle
-      intro d hd
-      have : (⟨d, hd⟩ : D) ∈ (B.map ρ).subgroupOf D := h ▸ Subgroup.mem_top _
-      rwa [Subgroup.mem_subgroupOf] at this
-    set ρB : B →* K := ρ.comp B.subtype
-    have hrange : ρB.range = D := by
-      rw [MonoidHom.range_comp, Subgroup.range_subtype, hBD]
-    have hkerB : ρB.ker = center B := by
-      apply le_antisymm
-      · rcases quasisimple_normal_subgroups hq (ρB.normal_ker) with h1 | h1
-        · exfalso
-          obtain ⟨a, b, hab⟩ := hDnc
-          obtain ⟨x, hx⟩ := (hrange ▸ a.2 : (a : K) ∈ ρB.range)
-          have hx1 : x ∈ ρB.ker := h1 ▸ Subgroup.mem_top x
-          rw [MonoidHom.mem_ker, hx] at hx1
-          apply hab
-          have : a = 1 := Subtype.ext hx1
-          rw [this, one_mul, mul_one]
-        · exact h1
-      · intro z hz
-        rw [MonoidHom.mem_ker]
-        have hzD : ρB z ∈ D := by rw [← hrange]; exact ⟨z, rfl⟩
-        have hc : (⟨ρB z, hzD⟩ : D) ∈ center D := by
-          rw [Subgroup.mem_center_iff]
-          intro g
-          apply Subtype.ext
-          have := CFSG.Sporadic.SuzOddCore.center_map_le ρ B hz (g : K) (by rw [hBD]; exact g.2)
-          exact this.symm
-        rw [CFSG.Sporadic.SuzOddCore.center_eq_bot_of_simple' hDs hDnc, Subgroup.mem_bot] at hc
-        exact congrArg Subtype.val hc
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq hkerB.symm).trans
-      ((QuotientGroup.quotientKerEquivRange ρB).trans (MulEquiv.subgroupCongr hrange))⟩
 
 @[expose] def NoAltEightComponent (G : Type*) [Group G] : Prop :=
   ∀ B : Subgroup G, IsComponent B → ¬ Nonempty (B ⧸ center B ≃* alternatingGroup (Fin 8))

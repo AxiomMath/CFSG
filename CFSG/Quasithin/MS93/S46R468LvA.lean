@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46R468Lv
 public import CFSG.Quasithin.MS93.S46R468Pt
 public import CFSG.Quasithin.MS93.S4AL3
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -24,7 +25,7 @@ theorem axisGroup_ln01 : I466b.axisGroup (ln01 : Submodule F (Fin 3 → F)) = qL
   · rintro ⟨hB, -⟩
     exact QjAux.mem_qLn_of_fix (hB _ (by simp [mem_ln01])) (hB _ (by simp [mem_ln01]))
   · intro hB
-    obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hB
+    obtain ⟨b, c, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp hB
     refine ⟨fun p hp => ?_, fun v => ?_⟩
     · have hp2 : p 2 = 0 := hp
       rw [uniTri_mulVec]
@@ -42,7 +43,7 @@ theorem exists_sl3_map_flag [Finite F] {W p : Submodule F (Fin 3 → F)}
   have hlt : (F ∙ u) < W := lt_of_le_of_ne hpW fun h => by
     rw [← h, hp] at hW
     omega
-  obtain ⟨w, hwW, hwu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwW, hwu⟩ := exists_mem_notMem_of_lt hlt
   have hli : LinearIndependent F ![u, w] :=
     (LinearIndependent.pair_iff' hu0).mpr fun t ht =>
       hwu (ht ▸ Submodule.smul_mem _ t (Submodule.mem_span_singleton_self u))
@@ -56,7 +57,7 @@ theorem exists_sl3_map_flag [Finite F] {W p : Submodule F (Fin 3 → F)}
   have happ : ∀ v : Fin 3 → F,
       (Matrix.SpecialLinearGroup.toLin' A : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) v =
         (A : Matrix (Fin 3) (Fin 3) F) *ᵥ v := fun v => by
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply]
   have huW : u ∈ W := hpW (Submodule.mem_span_singleton_self u)
   refine ⟨A, (Submodule.eq_of_le_of_finrank_eq (fun v hv => ?_) ?_).symm,
     (Submodule.eq_of_le_of_finrank_eq (fun v hv => ?_) ?_).symm⟩
@@ -176,7 +177,7 @@ theorem map_ptTheta_qv {x β : Vtx X} {ψ : ↥(stab X x) →* ↥(StatedSL 3 F)
     have hq : toSL3 ψ ⟨t, ptL_le_stab ψ t.2⟩ ∈ (qLn : Subgroup (SL3 F)) := by
       rw [← hT]
       exact mem_natImage.mpr ⟨_, ht, rfl⟩
-    obtain ⟨b, c, hbc⟩ := mem_qLn_iff_uniTri.mp hq
+    obtain ⟨b, c, hbc⟩ := ML3.mem_qLn_iff_uniTri.mp hq
     refine ⟨c, ?_⟩
     apply Subtype.ext
     rw [SL2Model.e12_coe, ptTheta_apply]
@@ -188,7 +189,7 @@ theorem map_ptTheta_qv {x β : Vtx X} {ψ : ↥(stab X x) →* ↥(StatedSL 3 F)
   · rintro ⟨c, rfl⟩
     have hq : uniTri 0 0 c ∈ natImage ψ (Qv X β) := by
       rw [hT]
-      exact mem_qLn_iff_uniTri.mpr ⟨0, c, rfl⟩
+      exact ML3.mem_qLn_iff_uniTri.mpr ⟨0, c, rfl⟩
     obtain ⟨a, ha, hac⟩ := mem_natImage.mp hq
     have haL : (a : X.Universal) ∈ ptL X x ψ := ⟨a.2, by
       rw [show (⟨(a : X.Universal), a.2⟩ : ↥(stab X x)) = a from rfl, hac]
@@ -312,7 +313,7 @@ theorem le_uloc_of_isPtOn (c : Hyp46 M T L φ) {x β : Vtx (puAmalgam c.pu.le)}
     (hP : IsPtOn (puAmalgam c.pu.le) x β P) : P ≤ Uloc c.pu.le L x := by
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, c.via⟩
   obtain ⟨β', hxβ', -, rfl⟩ := hP
-  exact inf_le_right.trans (usup_le_uloc' c.pu hfull hx hxβ')
+  exact inf_le_right.trans (S46.usup_le_uloc c.pu hfull hx hxβ')
 
 end Kernel
 
@@ -355,11 +356,11 @@ theorem exists_coord_pt (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M
   have hW := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ hψ₀).1
   have hW' := (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ' hψ₀).1
   have hWW' : fixN (natImage ψ₀ (Qv (puAmalgam c.pu.le) β)) ≠ fixN (natImage ψ₀ (Qv _ β')) :=
-    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ₀ (usup_le_uloc' c.pu hfull hx hxβ')
-      (usup_le_uloc' c.pu hfull hx hxβ) (mem_usup_iff c.pu c.via h464' hsq hx hxβ' hψ₀)
+    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ₀ (S46.usup_le_uloc c.pu hfull hx hxβ')
+      (S46.usup_le_uloc c.pu hfull hx hxβ) (mem_usup_iff c.pu c.via h464' hsq hx hxβ' hψ₀)
       (mem_usup_iff c.pu c.via h464' hsq hx hxβ hψ₀)).mpr heq.symm)
   obtain ⟨A, hAW, hAp⟩ :=
-    exists_sl3_map_flag hW (S45.finrank_inf_eq_one hW hW' hWW') inf_le_left
+    exists_sl3_map_flag hW (finrank_inf_of_ne hW hW' hWW') inf_le_left
   have hψ := isSumOfNaturalModulesVia_conjSL hψ₀ A
   have hfix : ∀ δ, fixN (natImage (conjSL A ψ₀) (Qv (puAmalgam c.pu.le) δ)) =
       (fixN (natImage ψ₀ (Qv (puAmalgam c.pu.le) δ))).map

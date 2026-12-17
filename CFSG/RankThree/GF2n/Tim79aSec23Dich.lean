@@ -53,7 +53,7 @@ theorem noncentral_of_not_case_one
   have hV1 : ∀ a ∈ barOf V H V, ∀ b ∈ barOf V H V, a ≠ 1 → b ≠ 1 → a = b := fun a ha b hb ha1 hb1 =>
     (hDd a (CFSG.RankThree.GF2n.Tim79a.MinCex.barOf_V_subset_dbarOf ha ha1)).trans (hDd b (CFSG.RankThree.GF2n.Tim79a.MinCex.barOf_V_subset_dbarOf hb hb1)).symm
   refine ⟨hc.card_barOf_V_eq_two hV1, ?_⟩
-  obtain ⟨e, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨e, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hdH : e ∈ H := hc.V_le_H hdV
   have he1 : piBar V H ⟨e, hdH⟩ ≠ 1 := fun h => hdW ((piBar_eq_one_iff _).1 h)
   have hem : piBar V H ⟨e, hdH⟩ ∈ barOf V H V := mem_barOf_iff.mpr ⟨_, hdV, rfl⟩

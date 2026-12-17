@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPDDefs
 public import CFSG.LocalAnalysis.StandardType.GGPDWeightSupport
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -42,36 +43,6 @@ private theorem pda_scalar_injective {K : Type} [Field K] {d : ℕ} (hd : 0 < d)
   have hr := congrFun (congrFun hmat r) r
   simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply]
     using hr
-
-private theorem pda_ggPDChar_add {K : Type} [Field K] {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
-    (x y : ZMod 3) : ggPDChar ζ (x + y) = ggPDChar ζ x * ggPDChar ζ y := by
-  have hmod : x.val + y.val ≡ (x + y).val [MOD 3] := by
-    apply (ZMod.natCast_eq_natCast_iff _ _ 3).mp
-    push_cast
-    rw [ZMod.natCast_zmod_val x, ZMod.natCast_zmod_val y, ZMod.natCast_zmod_val (x + y)]
-  have hp : ζ ^ (x.val + y.val) = ζ ^ ((x + y).val) :=
-    pow_eq_pow_of_modEq hmod hζ.pow_eq_one
-  unfold ggPDChar
-  rw [← pow_add]
-  exact hp.symm
-
-private theorem pda_mulVec_mul {K : Type} [Field K] {d : ℕ}
-    (A B : Matrix.GeneralLinearGroup (Fin d) K) (v : Fin d → K) :
-    ((A * B : Matrix.GeneralLinearGroup (Fin d) K) : Matrix (Fin d) (Fin d) K).mulVec v
-      = (A : Matrix (Fin d) (Fin d) K).mulVec
-        ((B : Matrix (Fin d) (Fin d) K).mulVec v) := by
-  rw [Matrix.GeneralLinearGroup.coe_mul, ← Matrix.mulVec_mulVec]
-
-private theorem pda_scalar_mulVec {K : Type} [Field K] {d : ℕ} (a : K) (v : Fin d → K) :
-    (Matrix.scalar (Fin d) a).mulVec v = a • v := by
-  rw [Matrix.scalar_apply, Matrix.diagonal_const_mulVec]
-
-private theorem pda_GL_scalar_mulVec {K : Type} [Field K] {d : ℕ}
-    (a : Kˣ) (v : Fin d → K) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin d) a :
-        Matrix.GeneralLinearGroup (Fin d) K) : Matrix (Fin d) (Fin d) K).mulVec v
-      = (a : K) • v := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, pda_scalar_mulVec]
 
 private theorem pda_scalar_mul_mul {K : Type} [Field K] {d : ℕ} (a b : Kˣ)
     (X Y : Matrix.GeneralLinearGroup (Fin d) K) :
@@ -252,7 +223,7 @@ theorem ggPD_weight_affine {K : Type} [Field K] {d : ℕ} {ζ : K} (hζ : IsPrim
         ggPDChar ζ (t ⬝ᵥ v') := by
       have h := hCt (Multiplicative.ofAdd v')
       simpa [C, Cfun, ggPDChar] using h
-    rw [add_dotProduct, pda_ggPDChar_add hζ]
+    rw [add_dotProduct, pdw_char_add hζ]
     rw [hCv, hdot]
     ring
   have key : ∀ j : Fin d, ∃ j', u j' = S.transpose.mulVec (u j) + t := by
@@ -285,12 +256,12 @@ theorem ggPD_weight_affine {K : Type} [Field K] {d : ℕ} {ζ : K} (hζ : IsPrim
               ((((g * ρ (Multiplicative.ofAdd (S.mulVec v')) * g⁻¹) :
                   Matrix.GeneralLinearGroup (Fin d) K) :
                   Matrix (Fin d) (Fin d) K).mulVec w) := by
-              rw [pda_mulVec_mul]
+              rw [gl_mulVec_mul']
         _ = ((c (Multiplicative.ofAdd (S.mulVec v')))⁻¹ : K) •
               ((((g * ρ (Multiplicative.ofAdd (S.mulVec v')) * g⁻¹) :
                   Matrix.GeneralLinearGroup (Fin d) K) :
                   Matrix (Fin d) (Fin d) K).mulVec w) := by
-              rw [pda_GL_scalar_mulVec]
+              rw [gl_scalar_mulVec]
               simp only [Units.val_inv_eq_inv_val]
         _ = ((c (Multiplicative.ofAdd (S.mulVec v')))⁻¹ : K) •
               ((g : Matrix (Fin d) (Fin d) K).mulVec
@@ -299,7 +270,7 @@ theorem ggPD_weight_affine {K : Type} [Field K] {d : ℕ} {ζ : K} (hζ : IsPrim
                   (((g⁻¹ : Matrix.GeneralLinearGroup (Fin d) K) :
                     Matrix (Fin d) (Fin d) K).mulVec w))) := by
               congr 1
-              rw [pda_mulVec_mul, pda_mulVec_mul]
+              rw [gl_mulVec_mul', gl_mulVec_mul']
         _ = ((c (Multiplicative.ofAdd (S.mulVec v')))⁻¹ : K) •
               ((g : Matrix (Fin d) (Fin d) K).mulVec
                 (ggPDChar ζ (u j ⬝ᵥ S.mulVec v') • b j)) := by

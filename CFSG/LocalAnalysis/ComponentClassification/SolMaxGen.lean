@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxQuot
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxAscent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,20 +15,6 @@ open CFSG Subgroup CFSG.LocalCores CFSG.ComponentClassification.FooteLit
   CFSG.ComponentClassification.UnbalancedLayer
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_coreActionKernel {M : Subgroup G} {g c : G} (hg : g ∈ normalizer (M : Set G))
-    (hc : c ∈ coreActionKernel M) : g * c * g⁻¹ ∈ coreActionKernel M := by
-  obtain ⟨hcN, hcM⟩ := mem_coreActionKernel.mp hc
-  refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem hg hcN) (inv_mem hg), fun j hj => ?_⟩
-  have hj' : g⁻¹ * j * g ∈ M := by
-    have := (mem_normalizer_iff.mp (inv_mem hg) j).mp hj
-    simpa using this
-  have h1 := hcM _ hj'
-  have hO := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic M (pPrimeCore 2 M) hg
-  have h2 := (mem_normalizer_iff.mp hO _).mp h1
-  have e : g * ((g⁻¹ * j * g)⁻¹ * c⁻¹ * (g⁻¹ * j * g) * c) * g⁻¹ =
-      j⁻¹ * (g * c * g⁻¹)⁻¹ * j * (g * c * g⁻¹) := by group
-  rwa [e] at h2
 
 variable [Finite G]
 
@@ -51,7 +40,7 @@ theorem le_coreActionKernel_of_layerAt {K A B M : Subgroup G}
   set R := LA ⊓ oddCoreIn K with hR
   have hRn : (R.subgroupOf LA).Normal := by
     rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
-    exact fun l hl => mem_normalizer_inf (le_normalizer hl)
+    exact fun l hl => mem_normalizer_inf_of_mem (le_normalizer hl)
       (Sol76.le_normalizer_oddCoreIn K (hLAK hl))
   have hRodd : Odd (Nat.card (R.subgroupOf LA)) := by
     rw [Nat.card_congr (subgroupOfEquivOfLe (inf_le_left : R ≤ LA)).toEquiv]
@@ -62,13 +51,13 @@ theorem le_coreActionKernel_of_layerAt {K A B M : Subgroup G}
     exact h1.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hDn : LA ≤ normalizer (D : Set G) := by
     intro l hl
-    refine mem_normalizer_inf ?_ (le_normalizer hl)
+    refine mem_normalizer_inf_of_mem ?_ (le_normalizer hl)
     rw [mem_normalizer_iff]
     intro c
     constructor
-    · exact fun hc => conj_mem_coreActionKernel (hLAN hl) hc
+    · exact fun hc => FooteLit.conj_mem_coreActionKernel (hLAN hl) hc
     · intro hc
-      have := conj_mem_coreActionKernel (inv_mem (hLAN hl)) hc
+      have := FooteLit.conj_mem_coreActionKernel (inv_mem (hLAN hl)) hc
       simpa [mul_assoc] using this
   have hRD : R.subgroupOf LA ≤ normalizer ((D.subgroupOf LA : Subgroup LA) : Set LA) := by
     intro r _
@@ -89,7 +78,7 @@ theorem le_coreActionKernel_of_layerAt {K A B M : Subgroup G}
       exact hLAK hl
     have hLBn : LB ≤ normalizer (oddCoreIn K : Set G) :=
       fun b hb => Sol76.le_normalizer_oddCoreIn K (hLBK hb)
-    obtain ⟨o, ho, b, hb, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hLBn hlK
+    obtain ⟨o, ho, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hLBn hlK
     have hbA : b ∈ LA := hLBA hb
     have hoA : o ∈ LA := by
       have : o = o * b * b⁻¹ := by group
@@ -97,8 +86,8 @@ theorem le_coreActionKernel_of_layerAt {K A B M : Subgroup G}
       exact mul_mem hl (inv_mem hbA)
     have e : (⟨o * b, hl⟩ : LA) = ⟨o, hoA⟩ * ⟨b, hbA⟩ := rfl
     rw [e]
-    exact mul_mem (mem_sup_right (show (⟨o, hoA⟩ : LA) ∈ R.subgroupOf LA from ⟨hoA, ho⟩))
-      (mem_sup_left (show (⟨b, hbA⟩ : LA) ∈ D.subgroupOf LA from ⟨hB hb, hbA⟩))
+    exact mul_mem (Subgroup.mem_sup_right (show (⟨o, hoA⟩ : LA) ∈ R.subgroupOf LA from ⟨hoA, ho⟩))
+      (Subgroup.mem_sup_left (show (⟨b, hbA⟩ : LA) ∈ D.subgroupOf LA from ⟨hB hb, hbA⟩))
   have h := le_of_perfect_le_sup_of_odd hRodd hRD htop hcov
   intro l hl
   exact (h (mem_top ⟨l, hl⟩)).1
@@ -135,7 +124,7 @@ theorem le_sSup_moved_twoComponents {Y P : Subgroup G} (hPY : P ≤ twoLayerIn Y
   set D' := sSup S' with hD'
   have hOD : O ≤ normalizer ((D' : Subgroup Y) : Set Y) := by
     intro n hn
-    refine mem_normalizer_sSup (S := S') (g := n) fun T' hT' => ?_
+    refine mem_normalizer_sSup_of_forall (S := S') (n := n) fun T' hT' => ?_
     obtain ⟨T, hT, rfl⟩ := hT'
     exact UnbalancedLayer.pPrimeCore_le_normalizer hT.1.2 hn
   set Pb := (P.subgroupOf Y).map π with hPb

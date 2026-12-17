@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.C137.Gen
 public import CFSG.Quasithin.H13.GoldschmidtC137S6Std
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -21,7 +25,7 @@ theorem burnsideC137_inf_centralizer_le [Finite G] {X L V : Subgroup G} (hV : Is
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans hXN
   have hO2 : pCoreOf 2 (autI hV L) = ⊥ := pCoreOf_autI_L_eq_bot hV hred hLX hn
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   set C : Subgroup G := L ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) with hCdef
   have hCN : C ≤ normalizer (V : Set G) := inf_le_left.trans hLN
   have hsq : ∀ l ∈ C, l ^ 2 ∈ centralizer (V : Set G) := by
@@ -70,7 +74,7 @@ theorem burnsideC137_inf_centralizer_le [Finite G] {X L V : Subgroup G} (hV : Is
     have h1 := Subgroup.mem_normalizer_iff.1
       (Subgroup.le_normalizer hx : x ∈ normalizer (L : Set G)) y
     have h2 := Subgroup.mem_normalizer_iff.1
-      (burnsideC137_mem_normalizer_centralizer (hXU (hLX hx))) y
+      (mem_normalizer_centralizer_of_mem_normalizer (hXU (hLX hx))) y
     simp only [hCdef, Subgroup.mem_inf]
     rw [h1, h2]
   have hCn : autI hV L ≤ normalizer (autI hV C : Set (MulAut (IntMod V hV))) :=
@@ -92,7 +96,7 @@ theorem burnsideC137_centralizer_U_le [Finite G] {X T V L : Subgroup G}
   obtain ⟨-, -, hfs, -⟩ := B2_10_2 hV hred hQT le_rfl hT hLX hn hprod hVL (Or.inl hLq)
   have hCUV := burnsideC137_inf_centralizer_le hV hred hLX hn
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hLU : L ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := hLX.trans hXU
   intro x hx
   have hxX : x ∈ X := hx.1
@@ -178,12 +182,12 @@ theorem burnsideC137_a6_reduce [Finite G] {X T V L : Subgroup G} (hred : IsTwoRe
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans hXN
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hcomp
   have hUV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
-  have hUe : IsElemAbelian 2 ⁅V, L⁆ := B2F.isElemAbelian_mono hUV hV
+  have hUe : IsElemAbelian 2 ⁅V, L⁆ := Fan86.Sigma3.elem_mono hUV hV
   have hXU : X ≤ normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (hXN hg) (hn hg)
+    mem_normalizer_commutator_of_mem (hXN hg) (hn hg)
   have hUU : ⁅⁅V, L⁆, L⁆ = ⁅V, L⁆ :=
     SBd5.commutator_commutator_eq_self hperf hLN
-      (fun x hx y hy => B2F.isElemAbelian_comm hV hx hy)
+      (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy)
   have hle := burnsideC137_centralizer_U_le hred hT hprod hcomp hLq hVL
   have hCeq : X ⊓ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) = X ⊓ centralizer (V : Set G) :=
     le_antisymm (le_inf inf_le_left hle) (inf_le_inf_left X (Subgroup.centralizer_le hUV))
@@ -256,7 +260,7 @@ theorem burnsideC137_a6_entry_or_concl1
   have hz := card_of_surj_alt hquasi ho2 (by norm_num) hψ
   obtain ⟨z, hzo, hzc⟩ := hz
   have hcase1i := b51Case1i_ffJP hU
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
     asA21SQTKSection asA36NoOddCover_holds hSQ hred.2.1 hLX hstab hfstar hquasi ho2
     (by norm_num : 6 = 5 ∨ 6 = 6 ∨ 6 = 7) hzo hzc
   exact ⟨hQC, hJ, hF, hstab, hffle, hfstar, hquasi, ho2, hψ, ⟨z, hzo, hzc⟩, hcase1i⟩

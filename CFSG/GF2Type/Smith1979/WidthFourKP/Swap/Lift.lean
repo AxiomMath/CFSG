@@ -22,7 +22,7 @@ theorem mem_Y_iff_stab (T : ThompsonInput S g x K Y) (m : S.O) :
   exact T.mem_Y m
 
 theorem K_le_Y (T : ThompsonInput S g x K Y) : K ≤ Y :=
-  CFSG.ClassicalInvolution.isSubnormal_le T.subnormal
+  IsSubnormal.le T.subnormal
 
 theorem exists_lift (T : ThompsonInput S g x K Y) {m : S.O} (hm : m ∈ Y) :
     ∃ s : S.M, S.ρ s = m ∧ (s : G) * x = x * (s : G) := by

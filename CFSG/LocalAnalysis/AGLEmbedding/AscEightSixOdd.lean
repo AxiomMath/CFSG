@@ -7,6 +7,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorusMatrices
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 import CFSG.Quasithin.Background.B6Sections
+import CFSG.Mathlib.Algebra.Group.Units.Hom
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -23,16 +27,6 @@ section SL2Torus
 
 open Matrix CFSG.QuasithinUnique.Setup.Campbell
 open scoped LinearAlgebra.Projectivization
-
-omit [Finite G] in
-theorem exists_two_pow_odd_orderOf_pow {M : Type*} [Group M] [Finite M] (x : M) :
-    ∃ a : ℕ, Odd (orderOf (x ^ 2 ^ a)) := by
-  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (n := orderOf x)
-    (orderOf_pos x).ne'
-  refine ⟨a, ?_⟩
-  rw [orderOf_pow' x (by positivity), hn, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _
-    (by positivity)]
-  exact hm
 
 omit [Finite G] in
 theorem pow_two_pow_ne_one_of_odd {M : Type*} [Monoid M] {g : M} (hg : g ≠ 1)
@@ -129,7 +123,7 @@ theorem exists_odd_normalizer_sl {E T : Subgroup G} {F : Type} [Field F] [Fintyp
     refine (CFSG.CGT.PushingUpLit.BHS7.mem_normalizer_iff_smul_eq π hπ hT.1 hker hℓ x₀).mpr ?_
     rw [hx₀]
     exact hgℓ
-  obtain ⟨a, ha⟩ := exists_two_pow_odd_orderOf_pow x₀
+  obtain ⟨a, ha⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd x₀
   refine ⟨x₀ ^ 2 ^ a, ?_, ha, ?_⟩
   · have := Subgroup.pow_mem _ hx₀N (2 ^ a)
     simpa using this
@@ -181,14 +175,6 @@ theorem alt_central_eq_one {m : ℕ} (hm : 2 ≤ m) (z : alternatingGroup (Fin (
   rw [alternatingGroup.center_eq_bot (by simp; omega)] at hmem
   exact hmem
 
-omit [Finite G] in
-theorem central_eq_one_of_mulEquiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (h : ∀ z : B, (∀ w, z * w = w * z) → z = 1) (z : A) (hz : ∀ w, z * w = w * z) : z = 1 := by
-  have : φ z = 1 := h (φ z) fun w => by
-    obtain ⟨v, rfl⟩ := φ.surjective w
-    rw [← map_mul, ← map_mul, hz v]
-  simpa using this
-
 theorem exists_odd_of_sl {E : Subgroup G} (hSE : IsSylowTwoOf (S ⊓ E) E) {n : ℕ} (hn : 2 ≤ n)
     (hnat : CFSG.RankThree.PartOne.IsNaturalSLTwoModule ↥E n) :
     ∃ x : ↥E, (x : G) ∈ Subgroup.normalizer ((S ⊓ E : Subgroup G) : Set G) ∧
@@ -213,7 +199,7 @@ theorem exists_odd_of_sl {E : Subgroup G} (hSE : IsSylowTwoOf (S ⊓ E) E) {n : 
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   obtain ⟨x, hxN, hxodd, hx1⟩ := exists_odd_normalizer_sl hF hSE π hπ hker
   refine ⟨x, hxN, hxodd, not_commutator_le_of_center
-    (central_eq_one_of_mulEquiv φ (sl2_central_eq_one)) ?_⟩
+    (center_trivial_of_mulEquiv φ (sl2_central_eq_one)) ?_⟩
   intro h
   apply hx1
   show φ (QuotientGroup.mk' (CFSG.pCore 2 ↥E) x) = 1
@@ -243,12 +229,12 @@ theorem exists_odd_of_alt {E C : Subgroup G} {m : ℕ} (hm : 2 ≤ m)
     rw [Subgroup.orderOf_coe, hy, MulEquiv.orderOf_eq]
     exact hc3
   obtain ⟨e, he, hey⟩ := Subgroup.mem_map.mp y.2
-  obtain ⟨k, hk⟩ := exists_two_pow_odd_orderOf_pow e
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd e
   have hy1 : (y : ↥E ⧸ CFSG.pCore 2 ↥E) ≠ 1 := by
     intro h; rw [h, orderOf_one] at hy3; omega
   have hyodd : Odd (orderOf (y : ↥E ⧸ CFSG.pCore 2 ↥E)) := by rw [hy3]; decide
   refine ⟨e ^ 2 ^ k, ?_, hk, not_commutator_le_of_center
-    (central_eq_one_of_mulEquiv φ (alt_central_eq_one hm)) ?_⟩
+    (center_trivial_of_mulEquiv φ (alt_central_eq_one hm)) ?_⟩
   · have := Subgroup.pow_mem _ (Subgroup.mem_subgroupOf.mp he) (2 ^ k)
     simpa using this.1
   · rw [map_pow, hey]
@@ -268,7 +254,7 @@ theorem false_of_alt_one {E : Subgroup G} (hp : ⁅E, E⁆ = E)
   have hc2 : ∀ a b : ↥E ⧸ CFSG.pCore 2 ↥E, a * b = b * a := fun a b =>
     φ.injective (by rw [map_mul, map_mul, hcomm])
   have hperf : commutator ↥E = ⊤ :=
-    (AscEightFive.isPerfect_of_commutator_eq hp).commutator_eq_top
+    (isPerfect_of_comm_eq_self hp).commutator_eq_top
   have hq : commutator (↥E ⧸ CFSG.pCore 2 ↥E) = ⊤ := by
     rw [commutator_def, ← Subgroup.map_top_of_surjective _
       (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥E)), ← Subgroup.map_commutator,

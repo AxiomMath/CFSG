@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item1511ProofTools
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofLA7
 import CFSG.RankThree.PartTwo.KFacts.KS14MathieuAutCore
+import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -438,7 +440,7 @@ theorem step163U35K_of (hF1 : KS163U35NoIndex25) (hF2 : KS163U35CentA7) (hF3 : K
   obtain ⟨⟨inst5, ⟨φU⟩⟩, ⟨φY⟩, hcov, -, -, hLs, -⟩ := hcase
   have hD := h.toSec13Data
   set U := ↥(projSU 3 5 1) with hUdef
-  have hUcard : Nat.card U = 126000 := Proof1515.card_projSU_three_five
+  have hUcard : Nat.card U = 126000 := PGLModel.card_projSU_three_five
   have : Finite U := Nat.finite_of_card_ne_zero (by rw [hUcard]; norm_num)
   have : Nontrivial U := Finite.one_lt_card_iff_nontrivial.mp (by rw [hUcard]; norm_num)
   obtain ⟨ψ⟩ := nonempty_mulEquiv_of_isSimpleGroup hLs φU
@@ -505,7 +507,7 @@ theorem step163U35K_of (hF1 : KS163U35NoIndex25) (hF2 : KS163U35CentA7) (hF3 : K
     have h3' : z ^ 3 = 1 := by
       have := congrArg Subtype.val h3
       simpa using this
-    exact Step163Alt.eq_one_of_two_three (m := n) (n := 1) hzn (by simpa using h3')
+    exact Quasithin.He9.WrH.eq_one_of_pow_two_three (m := n) (k := 1) hzn (by simpa using h3')
   obtain ⟨w, hwL, hwT, hwb⟩ := exists_fusion ψ (hF3 inst5) inf_le_right hT9 hb'T hbT hb'1 hb1
   have hb'w : b' = w⁻¹ * b * w := by rw [← hwb]; group
   have hcommL : ∀ {g l : G}, g ∈ Subgroup.centralizer (L : Set G) → l ∈ L → g * l = l * g :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6SL27Gamma
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6L1
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.L3 CFSG.LieType.Bore
 open scoped IsMulCommutative Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_sl_three_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-omit [Finite G] in
-theorem conjAct_mul_mem {V : Subgroup G} {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hy : y ∈ Subgroup.normalizer (V : Set G)) :
-    conjAct V ⟨x * y, Subgroup.mul_mem _ hx hy⟩ = conjAct V ⟨x, hx⟩ * conjAct V ⟨y, hy⟩ :=
-  map_mul (conjAct V) ⟨x, hx⟩ ⟨y, hy⟩
 
 omit [Finite G] in
 theorem inv_mul_mem_pCore {V L : Subgroup G} [IsMulCommutative ↥V] {x y : G}
@@ -61,7 +53,7 @@ theorem two_elt_mem_L1_mul (w : G) (hw : w ∈ L ⊓ Subgroup.centralizer (E : S
     have h1 : orderOf τ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hτpow
     have h2 : orderOf τ ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
       orderOf_dvd_natCard τ
-    rw [card_sl_three_two] at h2
+    rw [E9P2.FinL3.card_sl3] at h2
     have h3 : orderOf τ ∣ 8 := by
       refine (Nat.dvd_gcd h1 h2).trans ?_
       obtain ⟨i, hi, hg⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (Nat.gcd_dvd_left (2 ^ k) 168)

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S4FiveL
 public import CFSG.LargeExtraspecial.S6Mod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -195,7 +196,7 @@ variable (S g) in
   zero_mem' := ⟨1, one_mem _, rfl⟩
   smul_mem' := by
     rintro c _ ⟨x, hx, rfl⟩
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact ⟨1, one_mem _, by rw [zero_smul]; rfl⟩
     · exact ⟨x, hx, by rw [one_smul]⟩
 
@@ -272,3 +273,17 @@ theorem mem_fixOf_nqRep_iff {t : S.O} [hN : NQHyp S g t]
     exact (nqMk_nConj_eq_iff _ n).mpr (hK x hx)
 
 end CFSG.LargeExtraspecial.S6
+
+end
+
+namespace CFSG.LargeExtraspecial.S9
+open Subgroup
+open CFSG.LargeExtraspecial.S4
+open CFSG.LargeExtraspecial.S6
+universe u
+variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O} [hN : NQHyp S g t]
+
+public theorem nqMk_inv (n : Nbar S g t) : nqMk n⁻¹ = nqMk n :=
+  (nqMk_eq_iff _ _).mpr (by simpa using hN.sq n n.2)
+
+end CFSG.LargeExtraspecial.S9

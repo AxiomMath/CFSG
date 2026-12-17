@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZW
 public import CFSG.LieType.Chevalley.LangQuadraticFieldCosetConjugacy
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 set_option linter.unusedSectionVars false
 
@@ -329,11 +332,6 @@ theorem not_inner_sub [CharP K 3] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 3 
   have : t = MulAut.conj g * w := by rw [hw]; group
   rw [this, hw1, mul_one]
 
-theorem mulAut_conj_conj {G : Type*} [Group G] (ψ : MulAut G) (x : G) :
-    ψ * MulAut.conj x * ψ⁻¹ = MulAut.conj (ψ x) := by
-  ext y
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem field_case_card_le [CharP K 3] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 3 ^ n) (σ : K ≃+* K)
     (hσ2 : σ ^ 2 = 1) (hσ1 : σ ≠ 1) (z : MulAut (adjointGroup Tag.D4 K))
     (c : adjointGroup Tag.D4 K) (a : Fin Tag.D4.rank → Kˣ)
@@ -365,7 +363,7 @@ theorem field_case_card_le [CharP K 3] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K
     apply hnot (ψ⁻¹ x)
     have : t = ψ⁻¹ * t'' * ψ := by rw [ht'']; group
     rw [this, hx]
-    have h2 := mulAut_conj_conj ψ⁻¹ x
+    have h2 := Fischer.mul_conj_mul_inv ψ⁻¹ x
     rw [← h2]; group
   obtain ⟨β, hβ⟩ := exists_restrict_sub hrc σ t'' hc
   have hβ3 : β ^ 3 = 1 := by

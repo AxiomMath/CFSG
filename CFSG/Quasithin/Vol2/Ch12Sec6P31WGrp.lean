@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,39 +10,6 @@ open scoped Pointwise
 namespace CFSG.Quasithin.H13.P31Grp
 
 variable {G : Type*} [Group G]
-
-theorem eq_or_eq_of_isCoatom_subgroupOf {K B X : Subgroup G} (hB : IsCoatom (B.subgroupOf K))
-    (hBX : B ≤ X) (hXK : X ≤ K) : X = B ∨ X = K := by
-  by_cases hXK' : X = K
-  · exact Or.inr hXK'
-  left
-  have hle : B.subgroupOf K ≤ X.subgroupOf K := by
-    intro k hk
-    exact hBX (Subgroup.mem_subgroupOf.mp hk)
-  have hne : X.subgroupOf K ≠ ⊤ := by
-    intro htop
-    apply hXK'
-    apply le_antisymm hXK
-    intro k hk
-    have hkX : (⟨k, hk⟩ : K) ∈ X.subgroupOf K := by
-      rw [htop]
-      exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp hkX
-  have hnlt : ¬ B.subgroupOf K < X.subgroupOf K := by
-    intro hlt
-    have htop := hB.2 _ hlt
-    exact hne (by simpa using htop)
-  have heq : B.subgroupOf K = X.subgroupOf K := by
-    rcases eq_or_lt_of_le hle with h | h
-    · exact h
-    · exact absurd h hnlt
-  ext x
-  constructor
-  · intro hx
-    have hkX : (⟨x, hXK hx⟩ : K) ∈ X.subgroupOf K := Subgroup.mem_subgroupOf.mpr hx
-    rw [← heq] at hkX
-    exact Subgroup.mem_subgroupOf.mp hkX
-  · exact fun hx => hBX hx
 
 theorem exists_pSubgroup_permuting [Finite G] {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2)
     {T L M Nh Q TL : Subgroup G} (_hT : IsPGroup 2 T)
@@ -191,9 +159,9 @@ theorem eq_of_le_prod_of_maximal {K₁ K₂ B₁ B₂ Y : Subgroup G}
   have hB₁Y : B₁ ≤ Y := le_trans le_sup_left hBY
   have hB₂Y : B₂ ≤ Y := le_trans le_sup_right hBY
   have hY1 : Y ⊓ K₁ = B₁ ∨ Y ⊓ K₁ = K₁ :=
-    eq_or_eq_of_isCoatom_subgroupOf hB₁ (le_inf hB₁Y hB₁le) inf_le_right
+    eq_or_eq_of_isCoatom hB₁ (le_inf hB₁Y hB₁le) inf_le_right
   have hY2 : Y ⊓ K₂ = B₂ ∨ Y ⊓ K₂ = K₂ :=
-    eq_or_eq_of_isCoatom_subgroupOf hB₂ (le_inf hB₂Y hB₂le) inf_le_right
+    eq_or_eq_of_isCoatom hB₂ (le_inf hB₂Y hB₂le) inf_le_right
   have hconj : ∀ b ∈ K₂, ∀ h ∈ K₁, b * h * b⁻¹ = h := by
     intro b hb h hh
     rw [← hcomm h hh b hb, mul_inv_cancel_right]

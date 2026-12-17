@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGOutZetaBDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,51 +16,14 @@ open CFSG.ClassicalInvolution
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private lemma zetaBCorrect_card_two {H : Type*} [Group H] (h2 : Nat.card H = 2)
-    {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  classical
-  by_contra hab
-  have : Finite H := Nat.finite_of_card_ne_zero (by rw [h2]; norm_num)
-  let := Fintype.ofFinite H
-  have hcard : Fintype.card H = 2 := by rw [← Nat.card_eq_fintype_card, h2]
-  have h3 : ({1, a, b} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-          exact ⟨fun h => ha h.symm, fun h => hb h.symm⟩),
-        Finset.card_insert_of_notMem (by simpa using hab),
-        Finset.card_singleton]
-  have hle := Finset.card_le_univ ({1, a, b} : Finset H)
-  rw [h3, hcard] at hle
-  omega
-
-private lemma zetaBCorrect_units_zmod3 : ∀ u : (ZMod 3)ˣ, u = 1 ∨ u = -1 := by decide
-
-private lemma zetaBCorrect_neg_one_not_isSquare : ¬ IsSquare (-1 : (ZMod 3)ˣ) := by decide
-
-private lemma zetaBCorrect_squareClass_neg_one_ne_zero :
-    TauCeti.squareClass (-1 : (ZMod 3)ˣ) ≠ 0 := by
-  intro h
-  exact zetaBCorrect_neg_one_not_isSquare ((TauCeti.squareClass_eq_zero_iff _).mp h)
-
-private lemma zetaBCorrect_squareClassGroup_zmod3 (x : TauCeti.SquareClassGroup (ZMod 3)) :
-    x = 0 ∨ x = TauCeti.squareClass (-1 : (ZMod 3)ˣ) := by
-  have h := zetaBCorrect_units_zmod3 (Additive.toMul (Quotient.out x))
-  rw [← TauCeti.squareClass_toMul_out x]
-  rcases h with h | h <;> rw [h]
-  · left
-    rw [TauCeti.squareClass_eq_zero_iff]
-    exact ⟨1, by simp⟩
-  · right
-    rfl
-
 private lemma zetaBCorrect_card_sqclass :
     Nat.card (Multiplicative (TauCeti.SquareClassGroup (ZMod 3))) = 2 := by
   rw [Nat.card_eq_two_iff' 1]
   refine ⟨Multiplicative.ofAdd (TauCeti.squareClass (-1 : (ZMod 3)ˣ)), ?_, fun y hy => ?_⟩
   · intro h
-    exact zetaBCorrect_squareClass_neg_one_ne_zero
+    exact sqNegOne_ne_zero
       (by simpa using congrArg Multiplicative.toAdd h)
-  · rcases zetaBCorrect_squareClassGroup_zmod3 (Multiplicative.toAdd y) with h | h
+  · rcases sqClass_zmod3_eq_zero_or_sqNegOne (Multiplicative.toAdd y) with h | h
     · exact absurd (by simpa using congrArg Multiplicative.ofAdd h : y = 1) hy
     · simpa using congrArg Multiplicative.ofAdd h
 
@@ -72,7 +37,7 @@ private lemma zetaBCorrect_inv_mul_mem (hQ : Q.Nondegenerate) {o g : OGroup Q}
     rw [map_mul, map_inv]
   rw [hcomp]
   have heq2 : (detSpinorNorm hQ o).2 = (detSpinorNorm hQ g).2 :=
-    zetaBCorrect_card_two zetaBCorrect_card_sqclass ho2 hg2
+    eq_of_ne_one_of_card_two zetaBCorrect_card_sqclass ho2 hg2
   apply Prod.ext
   · simp [ho1, hg1]
   · simp [heq2]

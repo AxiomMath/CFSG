@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNoTransvectionAutOrth
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -123,7 +125,7 @@ theorem ggNoTransvectionSC_of_permEltSC_four [Fact p.Prime] (hp2 : p ≠ 2)
   intro Eh hEhI hEhA h3 hscR a htv
   have hI : ∀ φ ∈ Eh, φ ∈ Set.range (MulAut.conj : R →* MulAut R) :=
     fun φ hφ => hIp φ (hEhI hφ) (hEhA.2 φ hφ)
-  have hinj := OrthRest.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -149,7 +151,7 @@ theorem ggNoTransvectionSC_of_permEltSC_four [Fact p.Prime] (hp2 : p ≠ 2)
   have haE : ∀ b : Subgroup.normalizer (Eh : Set (MulAut R)), ∀ e ∈ E, (b : MulAut R) e ∈ E := by
     intro b e he
     show MulAut.conj ((b : MulAut R) e) ∈ Eh
-    rw [← TableBOrth.mulAut_mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     exact (Subgroup.mem_normalizer_iff.mp b.2 (MulAut.conj e)).mp he
   have hex : ∀ f, ∃ f', (a : MulAut R) (τ f) = τ f' := fun f => by
     have h1 : (a : MulAut R) (τ f) ∈ τ.range := hτE ▸ haE a _ (hτmem f)
@@ -185,7 +187,7 @@ theorem ggNoTransvectionSC_of_permEltSC_four [Fact p.Prime] (hp2 : p ≠ 2)
       exact ⟨ofAdd (coords3 f), by rw [hιapp, emb4_coords3]⟩
   obtain ⟨hfix, hN⟩ := transvection_coords (t := T) hι hιB (fun b s hb => by
       show (a : MulAut R) * b * (a : MulAut R)⁻¹ = ι (ofAdd (T s))
-      rw [hb, hιapp, hιapp, TableBOrth.mulAut_mul_conj_mul_inv, hu, hembT]) htv
+      rw [hb, hιapp, hιapp, Fischer.mul_conj_mul_inv, hu, hembT]) htv
   have hinv : ∀ σ : Equiv.Perm (Fin 4), ∀ x y x' y' : Fin 3 → ZMod p,
       emb4 p (ofAdd x') = permAutV σ (emb4 p (ofAdd x)) →
       emb4 p (ofAdd y') = permAutV σ (emb4 p (ofAdd y)) →
@@ -321,7 +323,7 @@ section Drop
 theorem ggUnitaryFourTvSCInput_holds : GGUnitaryFourTvSCInput := by
   intro K _ _ n p hK hn hp hpq
   have := Fact.mk hp
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hpd : ¬ p ∣ 4 := fun h4 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
     (hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 by norm_num; exact h4)))
   have hdq : ((4 : ℕ), 2 ^ n) ≠ (3, 2) := by

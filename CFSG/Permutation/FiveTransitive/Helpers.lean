@@ -44,6 +44,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Perm.List
 
 public section
 
@@ -51,33 +52,13 @@ namespace CFSG
 
 namespace FiveTransitive.Helpers
 
-theorem permCongr_formPerm
-    {α β : Type} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (l : List α) :
-    e.permCongr (List.formPerm l) = List.formPerm (l.map e) := by
-  induction l with
-  | nil =>
-      exact e.permCongrHom.map_one
-  | cons x l ih =>
-      cases l with
-      | nil =>
-          exact e.permCongrHom.map_one
-      | cons y l =>
-          simp only [List.formPerm_cons_cons, List.map_cons, e.permCongr_mul, ih]
-          congr 1
-          ext z
-          simp only [Equiv.permCongr_apply, Equiv.swap_apply_def]
-          split_ifs <;>
-            have hz := e.apply_symm_apply z <;>
-            simp_all
-
 private theorem mem_normalCore_of_card_support_le_five
     (X : Type) [Fintype X] [DecidableEq X]
     (P : Subgroup (Equiv.Perm X))
     (h5 : ∀ a b : Fin 5 → X, Function.Injective a → Function.Injective b →
       ∃ g : P, ∀ i, g • a i = b i)
     (hdegree : 5 ≤ Fintype.card X)
-    {g : Equiv.Perm X} (hg : g ∈ P) (hcard : g.support.card ≤ 5) :
+    {g : Equiv.Perm X} (hg : g ∈ P) (hcard : g.supportFinset.card ≤ 5) :
     g ∈ P.normalCore := by
   classical
   obtain ⟨t, hsupport, ht⟩ :=
@@ -107,9 +88,9 @@ private theorem mem_normalCore_of_card_support_le_five
   have hqg : Equiv.Perm.Disjoint q g := by
     rw [Equiv.Perm.disjoint_iff_eq_or_eq]
     intro x
-    by_cases hx : x ∈ g.support
+    by_cases hx : x ∈ g.supportFinset
     · exact Or.inl (hq_fix x (hsupport hx))
-    · exact Or.inr (Equiv.Perm.notMem_support.mp hx)
+    · exact Or.inr (Equiv.Perm.notMem_supportFinset_iff.mp hx)
   have hb : b = (p : Equiv.Perm X) * q := by
     simp [q]
   have hconj :
@@ -127,7 +108,7 @@ theorem alternatingGroup_le_of_nontrivial_card_support_le_five
       ∃ g : P, ∀ i, g • a i = b i)
     (hdegree : 5 ≤ Fintype.card X)
     {g : Equiv.Perm X} (hg : g ∈ P) (hgNe : g ≠ 1)
-    (hcard : g.support.card ≤ 5) :
+    (hcard : g.supportFinset.card ≤ 5) :
     alternatingGroup X ≤ P := by
   have hgcore :=
     mem_normalCore_of_card_support_le_five X P h5 hdegree hg hcard
@@ -1099,17 +1080,17 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven13
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hsupport : g.support.card ≤ 7) :
+    (hsupport : g.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   have hgNe : g ≠ 1 := by
     intro hgone
     rw [hgone, orderOf_one] at hgorder
     exact hp.ne_one hgorder.symm
-  by_cases hsmall : g.support.card ≤ 5
+  by_cases hsmall : g.supportFinset.card ≤ 5
   · exact alternatingGroup_le_of_nontrivial_card_support_le_five
       X P h5 (by omega) hg hgNe hsmall
-  have hsupp : g.support.card = 6 ∨ g.support.card = 7 := by
+  have hsupp : g.supportFinset.card = 6 ∨ g.supportFinset.card = 7 := by
     omega
   let e₀ : X ≃ Fin 13 := Fintype.equivFinOfCardEq hcard
   let g₁ : Equiv.Perm (Fin 13) := e₀.permCongr g
@@ -1121,9 +1102,9 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven13
     rw [hg₁order]
     exact hp
   have hsupportMap :
-      g₁.support = g.support.map e₀.toEmbedding := by
+      g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
     ext y
-    simp [g₁, Equiv.Perm.mem_support, Equiv.permCongr_apply]
+    simp [g₁, Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
     constructor
     · intro h h'
       apply h
@@ -1132,7 +1113,7 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven13
       apply h
       apply e₀.injective
       simpa using h'
-  have hg₁support : g₁.support.card = g.support.card := by
+  have hg₁support : g₁.supportFinset.card = g.supportFinset.card := by
     rw [hsupportMap, Finset.card_map]
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order hg₁prime
   have hsum := g₁.sum_cycleType
@@ -1194,17 +1175,17 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven14
       ∃ g : P, ∀ i, g • a i = b i)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hsupport : g.support.card ≤ 7) :
+    (hsupport : g.supportFinset.card ≤ 7) :
     alternatingGroup X ≤ P := by
   classical
   have hgNe : g ≠ 1 := by
     intro hgone
     rw [hgone, orderOf_one] at hgorder
     exact hp.ne_one hgorder.symm
-  by_cases hsmall : g.support.card ≤ 5
+  by_cases hsmall : g.supportFinset.card ≤ 5
   · exact alternatingGroup_le_of_nontrivial_card_support_le_five
       X P h5 (by omega) hg hgNe hsmall
-  have hsupp : g.support.card = 6 ∨ g.support.card = 7 := by
+  have hsupp : g.supportFinset.card = 6 ∨ g.supportFinset.card = 7 := by
     omega
   let e₀ : X ≃ Fin 14 := Fintype.equivFinOfCardEq hcard
   let g₁ : Equiv.Perm (Fin 14) := e₀.permCongr g
@@ -1216,9 +1197,9 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven14
     rw [hg₁order]
     exact hp
   have hsupportMap :
-      g₁.support = g.support.map e₀.toEmbedding := by
+      g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
     ext y
-    simp [g₁, Equiv.Perm.mem_support, Equiv.permCongr_apply]
+    simp [g₁, Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
     constructor
     · intro h h'
       apply h
@@ -1227,7 +1208,7 @@ private theorem alternatingGroup_le_of_prime_order_support_le_seven14
       apply h
       apply e₀.injective
       simpa using h'
-  have hg₁support : g₁.support.card = g.support.card := by
+  have hg₁support : g₁.supportFinset.card = g.supportFinset.card := by
     rw [hsupportMap, Finset.card_map]
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order hg₁prime
   have hsum := g₁.sum_cycleType
@@ -1290,13 +1271,13 @@ private theorem prime_order_support_le_eight_of_not_alternating14
     (hnotAlt : ¬alternatingGroup X ≤ P)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hsupport : g.support.card ≤ 8) :
-    p = 2 ∧ g.support.card = 8 := by
-  have hnotSmall : ¬g.support.card ≤ 7 := by
+    (hsupport : g.supportFinset.card ≤ 8) :
+    p = 2 ∧ g.supportFinset.card = 8 := by
+  have hnotSmall : ¬g.supportFinset.card ≤ 7 := by
     intro hsmall
     exact hnotAlt (alternatingGroup_le_of_prime_order_support_le_seven14
       X P hcard h5 hg hp hgorder hsmall)
-  have hsuppEq : g.support.card = 8 := by
+  have hsuppEq : g.supportFinset.card = 8 := by
     omega
   refine ⟨?_, hsuppEq⟩
   have hgprime : (orderOf g).Prime := by
@@ -1321,13 +1302,13 @@ private theorem prime_order_support_le_nine_of_not_alternating14
     (hnotAlt : ¬alternatingGroup X ≤ P)
     {g : Equiv.Perm X} (hg : g ∈ P)
     {p : ℕ} (hp : p.Prime) (hgorder : orderOf g = p)
-    (hsupport : g.support.card ≤ 9) :
-    (p = 2 ∧ g.support.card = 8) ∨
-      (p = 3 ∧ g.support.card = 9) := by
-  by_cases hsmall : g.support.card ≤ 8
+    (hsupport : g.supportFinset.card ≤ 9) :
+    (p = 2 ∧ g.supportFinset.card = 8) ∨
+      (p = 3 ∧ g.supportFinset.card = 9) := by
+  by_cases hsmall : g.supportFinset.card ≤ 8
   · exact Or.inl (prime_order_support_le_eight_of_not_alternating14
       X P hcard h5 hnotAlt hg hp hgorder hsmall)
-  have hsuppEq : g.support.card = 9 := by
+  have hsuppEq : g.supportFinset.card = 9 := by
     omega
   right
   refine ⟨?_, hsuppEq⟩
@@ -1413,21 +1394,21 @@ theorem inf_stabilizer_subsingleton_of_not_alternating14
         congrArg (fun n => n + 1)
           (Set.ncard_insert_of_notMem hzNotS)
       _ = 7 := by omega
-  have hsuppSubset : (g.support : Set X) ⊆ tᶜ := by
+  have hsuppSubset : (g.supportFinset : Set X) ⊆ tᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     change x ∉ Set.insert (y : X) (Set.insert (z : X) s)
     intro hxt
     change x = (y : X) ∨ x = (z : X) ∨ x ∈ s at hxt
     rcases hxt with rfl | rfl | hxs
-    · exact Equiv.Perm.mem_support.mp hx hyfix
-    · exact Equiv.Perm.mem_support.mp hx hzfix
-    · exact Equiv.Perm.mem_support.mp hx (hfix x hxs)
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx hyfix
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx hzfix
+    · exact Equiv.Perm.mem_supportFinset_iff.mp hx (hfix x hxs)
   have htcomplement : tᶜ.ncard = 7 := by
     have htotal := Set.ncard_add_ncard_compl t
     rw [Nat.card_eq_fintype_card, hcard, htcard] at htotal
     omega
-  have hsuppCard : g.support.card ≤ 7 := by
+  have hsuppCard : g.supportFinset.card ≤ 7 := by
     rw [← Set.ncard_coe_finset]
     exact (Set.ncard_le_ncard hsuppSubset).trans_eq htcomplement
   exact hnotAlt (alternatingGroup_le_of_prime_order_support_le_seven14
@@ -1458,17 +1439,17 @@ theorem prime_dvd_five_point_stabilizer_eq_two_or_three_of_not_alternating14
   have hfix :
       ∀ x ∈ s, ((u : K) : P) • x = x :=
     (mem_fixingSubgroup_iff P).mp u.prop
-  have hsuppSubset : (g.support : Set X) ⊆ sᶜ := by
+  have hsuppSubset : (g.supportFinset : Set X) ⊆ sᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxs
-    apply Equiv.Perm.mem_support.mp hx
+    apply Equiv.Perm.mem_supportFinset_iff.mp hx
     exact hfix x hxs
   have hcomplement : sᶜ.ncard = 9 := by
     have htotal := Set.ncard_add_ncard_compl s
     rw [Nat.card_eq_fintype_card, hcard, hs] at htotal
     omega
-  have hsuppCard : g.support.card ≤ 9 := by
+  have hsuppCard : g.supportFinset.card ≤ 9 := by
     rw [← Set.ncard_coe_finset]
     exact (Set.ncard_le_ncard hsuppSubset).trans_eq hcomplement
   rcases prime_order_support_le_nine_of_not_alternating14
@@ -1492,7 +1473,7 @@ private theorem not_card_eq_five_tuple_mul_small_two_power_of_card_thirteen
       rw [S.card_eq_multiplicity, hPcard]
       rw [show 154440 = 13 * 11880 by norm_num, Nat.mul_assoc,
         Nat.factorization_mul (by norm_num) (by norm_num),
-        Finsupp.add_apply, (show Nat.Prime 13 by norm_num).factorization,
+        add_apply, (show Nat.Prime 13 by norm_num).factorization,
         Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
       norm_num
@@ -1513,7 +1494,7 @@ private theorem not_card_eq_five_tuple_mul_small_two_power_of_card_thirteen
       Equiv.Perm.isCycle_of_prime_order' hgprime (by
         rw [hcard, hgorder]
         norm_num)
-    have hgsupport : g.support.card = 13 := by
+    have hgsupport : g.supportFinset.card = 13 := by
       rw [← hgcycle.orderOf, hgorder]
     have hcentralizerPerm :
         Nat.card (Subgroup.centralizer
@@ -1768,13 +1749,13 @@ theorem alternatingGroup_le_of_five_transitive_of_card_eq_nine
   have hfix :
       ∀ x ∈ s, ((u : fixingSubgroup P s) : P) • x = x :=
     (mem_fixingSubgroup_iff P).mp u.prop
-  have hsuppSubset : (g.support : Set X) ⊆ sᶜ := by
+  have hsuppSubset : (g.supportFinset : Set X) ⊆ sᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxs
-    apply Equiv.Perm.mem_support.mp hx
+    apply Equiv.Perm.mem_supportFinset_iff.mp hx
     exact hfix x hxs
-  have hsuppCard : g.support.card ≤ 5 := by
+  have hsuppCard : g.supportFinset.card ≤ 5 := by
     rw [← Set.ncard_coe_finset]
     exact (Set.ncard_le_ncard hsuppSubset).trans_eq hcomplement
   have hgprime : (orderOf g).Prime := by
@@ -1782,7 +1763,7 @@ theorem alternatingGroup_le_of_five_transitive_of_card_eq_nine
     norm_num
   have hgcycle : g.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order hgprime (by omega)
-  have hgsupport : g.support.card = 5 := by
+  have hgsupport : g.supportFinset.card = 5 := by
     rw [← hgcycle.orderOf, hgorder]
   have hgcore : g ∈ P.normalCore :=
     mem_normalCore_of_card_support_le_five X P h5P (by omega) hgP (by omega)
@@ -1864,7 +1845,7 @@ theorem alternatingGroup_le_of_five_transitive_of_card_eq_ten
     Equiv.Perm.isCycle_of_prime_order' hg₁prime (by
       rw [Fintype.card_fin, hg₁order]
       norm_num)
-  have hg₁support : g₁.support.card = 7 := by
+  have hg₁support : g₁.supportFinset.card = 7 := by
     rw [← hg₁cycle.orderOf, hg₁order]
   have hcycleType :
       g₁.cycleType = FiniteChecks.sevenCycle.cycleType := by
@@ -1981,7 +1962,7 @@ theorem alternatingGroup_le_of_five_transitive_of_card_eq_eleven
     Equiv.Perm.isCycle_of_prime_order' hg₁prime (by
       rw [Fintype.card_fin, hg₁order]
       norm_num)
-  have hg₁support : g₁.support.card = 7 := by
+  have hg₁support : g₁.supportFinset.card = 7 := by
     rw [← hg₁cycle.orderOf, hg₁order]
   have hcycleType :
       g₁.cycleType = FiniteChecks.sevenCycle11.cycleType := by
@@ -2131,13 +2112,13 @@ theorem classification_of_five_transitive_of_card_eq_twelve
     have hfix :
         ∀ x ∈ s, ((u : fixingSubgroup P s) : P) • x = x :=
       (mem_fixingSubgroup_iff P).mp u.prop
-    have hsuppSubset : (g.support : Set X) ⊆ sᶜ := by
+    have hsuppSubset : (g.supportFinset : Set X) ⊆ sᶜ := by
       intro x hx
       rw [Set.mem_compl_iff]
       intro hxs
-      apply Equiv.Perm.mem_support.mp hx
+      apply Equiv.Perm.mem_supportFinset_iff.mp hx
       exact hfix x hxs
-    have hsuppCard : g.support.card ≤ 7 := by
+    have hsuppCard : g.supportFinset.card ≤ 7 := by
       rw [← Set.ncard_coe_finset]
       exact (Set.ncard_le_ncard hsuppSubset).trans_eq hcomplement
     have hgNe : g ≠ 1 := by
@@ -2145,10 +2126,10 @@ theorem classification_of_five_transitive_of_card_eq_twelve
       rw [hg, orderOf_one] at hgorder
       exact hp.ne_one hgorder.symm
     have hAlt : alternatingGroup X ≤ P := by
-      by_cases hsmall : g.support.card ≤ 5
+      by_cases hsmall : g.supportFinset.card ≤ 5
       · exact alternatingGroup_le_of_nontrivial_card_support_le_five
           X P h5P (by omega) hgP hgNe hsmall
-      have hsupp : g.support.card = 6 ∨ g.support.card = 7 := by
+      have hsupp : g.supportFinset.card = 6 ∨ g.supportFinset.card = 7 := by
         omega
       let e₀ : X ≃ Fin 12 := Fintype.equivFinOfCardEq hcard
       let g₁ : Equiv.Perm (Fin 12) := e₀.permCongr g
@@ -2160,9 +2141,9 @@ theorem classification_of_five_transitive_of_card_eq_twelve
         rw [hg₁order]
         exact hp
       have hsupportMap :
-          g₁.support = g.support.map e₀.toEmbedding := by
+          g₁.supportFinset = g.supportFinset.map e₀.toEmbedding := by
         ext y
-        simp [g₁, Equiv.Perm.mem_support, Equiv.permCongr_apply]
+        simp [g₁, Equiv.Perm.mem_supportFinset_iff, Equiv.permCongr_apply]
         constructor
         · intro h h'
           apply h
@@ -2171,7 +2152,7 @@ theorem classification_of_five_transitive_of_card_eq_twelve
           apply h
           apply e₀.injective
           simpa using h'
-      have hg₁support : g₁.support.card = g.support.card := by
+      have hg₁support : g₁.supportFinset.card = g.supportFinset.card := by
         rw [hsupportMap, Finset.card_map]
       obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order hg₁prime
       have hsum := g₁.sum_cycleType
@@ -2311,21 +2292,21 @@ theorem classification_of_five_transitive_of_card_eq_thirteen
       have hfix :
           ∀ x ∈ s, (((u : L) : K) : P) • x = x :=
         (mem_fixingSubgroup_iff P).mp ((u : L) : K).prop
-      have hsuppSubset : (g.support : Set X) ⊆ sᶜ := by
+      have hsuppSubset : (g.supportFinset : Set X) ⊆ sᶜ := by
         intro x hx
         rw [Set.mem_compl_iff]
         intro hxs
-        apply Equiv.Perm.mem_support.mp hx
+        apply Equiv.Perm.mem_supportFinset_iff.mp hx
         exact hfix x hxs
       have hyfixSubtype : ((u : L) : K) • y = y :=
         MulAction.mem_stabilizer_iff.mp u.prop
       have hyfix : (((u : L) : K) : P) • (y : X) = y := by
         exact congrArg Subtype.val hyfixSubtype
-      have hyNotSupport : (y : X) ∉ (g.support : Set X) := by
+      have hyNotSupport : (y : X) ∉ (g.supportFinset : Set X) := by
         intro hy
-        apply Equiv.Perm.mem_support.mp hy
+        apply Equiv.Perm.mem_supportFinset_iff.mp hy
         exact hyfix
-      have hsuppProper : (g.support : Set X) ⊂ sᶜ := by
+      have hsuppProper : (g.supportFinset : Set X) ⊂ sᶜ := by
         rw [Set.ssubset_iff_subset_ne]
         refine ⟨hsuppSubset, ?_⟩
         intro heq
@@ -2335,7 +2316,7 @@ theorem classification_of_five_transitive_of_card_eq_thirteen
       have hsuppLt :=
         Set.ncard_lt_ncard hsuppProper
       rw [Set.ncard_coe_finset, hcomplement] at hsuppLt
-      have hsuppCard : g.support.card ≤ 7 := by
+      have hsuppCard : g.supportFinset.card ≤ 7 := by
         omega
       exact hAlt (alternatingGroup_le_of_prime_order_support_le_seven13
         X P hcard h5P hgP hp hgorder hsuppCard)
@@ -2371,19 +2352,19 @@ theorem classification_of_five_transitive_of_card_eq_thirteen
       have hfix :
           ∀ x ∈ s, ((u : K) : P) • x = x :=
         (mem_fixingSubgroup_iff P).mp u.prop
-      have hsuppSubset : (g.support : Set X) ⊆ sᶜ := by
+      have hsuppSubset : (g.supportFinset : Set X) ⊆ sᶜ := by
         intro x hx
         rw [Set.mem_compl_iff]
         intro hxs
-        apply Equiv.Perm.mem_support.mp hx
+        apply Equiv.Perm.mem_supportFinset_iff.mp hx
         exact hfix x hxs
-      have hsuppCard : g.support.card ≤ 8 := by
+      have hsuppCard : g.supportFinset.card ≤ 8 := by
         rw [← Set.ncard_coe_finset]
         exact (Set.ncard_le_ncard hsuppSubset).trans_eq hcomplement
-      by_cases hsuppSmall : g.support.card ≤ 7
+      by_cases hsuppSmall : g.supportFinset.card ≤ 7
       · exact (hAlt (alternatingGroup_le_of_prime_order_support_le_seven13
           X P hcard h5P hgP hp hgorder hsuppSmall)).elim
-      have hsuppEq : g.support.card = 8 := by
+      have hsuppEq : g.supportFinset.card = 8 := by
         omega
       have hgprime : (orderOf g).Prime := by
         rw [hgorder]

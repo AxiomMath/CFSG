@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalFrob
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcCensus
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeNormalRank
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.NormalComplement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem kFactG28AutCard_holds :
     _ = 3 * Nat.card (CFSG.Blueprint.Chevalley.adjointGroup .G2 F) :=
         CFSG.AGLEmbedding.KFactProofs.G28.card_aut hF8
     _ = 3 * (3 ^ 5 * 17816092672) := by
-        rw [CFSG.AGLEmbedding.KFactProofs.G28.card_X' hF8]
+        rw [RankThree.PartTwo.Sec4.Item434G28.G28Model.card_X hF8]
     _ = 3 ^ 6 * 17816092672 := by norm_num
 
 variable {G : Type} [Group G] [Finite G]

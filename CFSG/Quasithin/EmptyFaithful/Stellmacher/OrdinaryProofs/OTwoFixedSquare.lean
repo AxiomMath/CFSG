@@ -12,16 +12,13 @@ open CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem comm_of_mem_isElemAbelian {V : Subgroup G} (hV : CFSG.Open.IsElemAbelian 2 V) {x y : G}
-    (hx : x ∈ V) (hy : y ∈ V) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hV hx hy
-
 theorem inf_centralizer_ne_bot_of_oTwoRes [Finite G] {X V : Subgroup G}
     (_hVX : V ≤ X) (hV : IsPGroup 2 V) (hn : X ≤ Subgroup.normalizer (V : Set G))
     (h : V ⊓ Subgroup.centralizer (oTwoRes X : Set G) ≠ ⊥) :
     V ⊓ Subgroup.centralizer (X : Set G) ≠ ⊥ := by
   have hbotP : IsPGroup 2 (⊥ : Subgroup G) := fun g =>
     ⟨0, Subtype.ext (by simp [Subgroup.mem_bot.mp g.2])⟩
-  obtain ⟨S, hS, -⟩ := CFSG.Quasithin.A4.exists_isSylowTwoOf_ge (H := X) bot_le hbotP
+  obtain ⟨S, hS, -⟩ := Loc442Q.exists_sylowTwo_ge (H := X) bot_le hbotP
   have hX : X ≤ oTwoRes X ⊔ S := le_oTwoRes_sup_of_isSylowTwoOf hS
   obtain ⟨hSX, hSp, -⟩ := hS
   set K : Subgroup G := V ⊓ Subgroup.centralizer (oTwoRes X : Set G) with hKdef
@@ -132,7 +129,7 @@ theorem sq_mem_centralizer_of_relIndex_le_two [Finite G] {V : Subgroup G} {t : G
     have hfmul : ∀ v ∈ V, ∀ w ∈ V, f (v * w) = f v * f w := by
       intro v hv w hw
       have hu : (v⁻¹ * (t * v * t⁻¹)) * w⁻¹ = w⁻¹ * (v⁻¹ * (t * v * t⁻¹)) :=
-        comm_of_mem_isElemAbelian hV (mul_mem (inv_mem hv) (hconj v hv)) (inv_mem hw)
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV (mul_mem (inv_mem hv) (hconj v hv)) (inv_mem hw)
       calc f (v * w) = w⁻¹ * (v⁻¹ * (t * v * t⁻¹)) * (t * w * t⁻¹) := by
             simp only [hfdef]; group
         _ = (v⁻¹ * (t * v * t⁻¹)) * w⁻¹ * (t * w * t⁻¹) := by rw [hu]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S1372SixteenTilde
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG.QuasithinUnique.Bridge
 open scoped Pointwise IsMulCommutative commutatorElement
 
 namespace A6B51
-
-theorem card_of_lieModel_psl32 {Y : Type} [Group Y] (h : CFSG.Blueprint.LieModel Y .PSL 3 2 1) :
-    Nat.card Y = 168 :=
-  CFSG.Blueprint.LieModel.card_psl_three_two h
-
-theorem card_statedSL_three_of_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two hF
 
 theorem lt_card_statedSL_three {F : Type} [Field F] [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n)
     (hn : 2 ≤ n) : 1080 < Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) := by
@@ -56,14 +50,6 @@ theorem lt_card_statedSL_three {F : Type} [Field F] [Finite F] {n : ℕ} (hF : N
         rw [← h3]
         exact Nat.mul_le_mul (Nat.mul_le_mul h1 h2) le_rfl
 
-theorem card_statedSL_four_two :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2)) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_zmod_two
-
-theorem card_statedSL_five_two :
-    Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_zmod_two
-
 theorem card_eq_of_realizesVia_nat {V : Type} [CommGroup V] [Finite V] {ι F : Type} [Fintype ι]
     [DecidableEq ι] [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)}
     {H : Subgroup (MulAut V)} {U : Subgroup V} {π : (FFModel.nat Γ).Gam →* ↥H}
@@ -96,26 +82,13 @@ theorem pCoreOf_eq_bot_of_faithful {V : Type} [CommGroup V] [Finite V] {X K J : 
     have hnil := (hR2.to_le hle).isNilpotent
     have : Group.IsPerfect ↥K := hKq.1
     have : Nontrivial ↥K :=
-      (Subgroup.nontrivial_iff_ne_bot _).2 (FFJImage.ne_bot_of_isQuasisimple hKq)
+      (Subgroup.nontrivial_iff_ne_bot _).2 (C116Three.case3_ne_bot_of_qs hKq)
     exact Group.IsPerfect.not_isNilpotent _ hnil
-  have hcomm := B1Red.commute_of_normal_not_le (B1Red.isQuasisimple_to_open hKq)
+  have hcomm := B1Red.commute_of_normal_not_le (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hKq)
     (fun n hn l hl => (Subgroup.mem_normalizer_iff.mp (hJN (hRJ hn)) l).mp hl)
     (fun l hl n hn => B1Red.conj_mem_pCoreOf (hKJ hl) hn) hnot
   rw [eq_bot_iff, ← hfaith _ (hRJ.trans hJX) hR2]
   exact fun r hr => ⟨hr, Subgroup.mem_centralizer_iff.mpr fun l hl => (hcomm r hr l hl).symm⟩
-
-theorem sq_mem_of_mem_sup {Ω : Type} [Group Ω] {K D : Subgroup Ω}
-    (hDN : D ≤ Subgroup.normalizer (K : Set Ω)) (hD2 : ∀ d ∈ D, d ^ 2 = 1) {y : Ω}
-    (hy : y ∈ K ⊔ D) : y ^ 2 ∈ K := by
-  have hy' : y ∈ ((K ⊔ D : Subgroup Ω) : Set Ω) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hDN] at hy'
-  obtain ⟨k, hk, d, hd, rfl⟩ := Set.mem_mul.mp hy'
-  have hd2 : d * d = 1 := by rw [← pow_two]; exact hD2 d hd
-  have e : (k * d) ^ 2 = k * (d * k * d⁻¹) * (d * d) := by
-    rw [pow_two]
-    group
-  rw [e, hd2, mul_one]
-  exact Subgroup.mul_mem _ hk ((Subgroup.mem_normalizer_iff.mp (hDN hd) k).mp hk)
 
 theorem genFitting_ffJ_sup_eq {V : Type} [CommGroup V] [Finite V] {X K D : Subgroup (MulAut V)}
     (hKq : CFSG.IsQuasisimple ↥K) (hKX : K ≤ X)
@@ -135,7 +108,7 @@ theorem genFitting_ffJ_sup_eq {V : Type} [CommGroup V] [Finite V] {X K D : Subgr
   refine ⟨?_, hO2, hKG⟩
   exact B1Red.quasithinGenFitting_eq_of_two_quot hKG
     (fun y hy l hl => (Subgroup.mem_normalizer_iff.mp (hMN (hGM hy)) l).mp hl)
-    (B1Red.isQuasisimple_to_open hKq)
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hKq)
     (fun y hy => sq_mem_of_mem_sup hDN hD.2.2.1.2 (hGM hy)) hO2
 
 theorem b51Hyp_ffJ_sup {V : Type} [CommGroup V] [Finite V] {X K D : Subgroup (MulAut V)}
@@ -148,8 +121,8 @@ theorem b51Hyp_ffJ_sup {V : Type} [CommGroup V] [Finite V] {X K D : Subgroup (Mu
   have hZ : centerOf (ffJ (K ⊔ D)) ≤ K :=
     (InternalSec.centerOf_le_quasithinGenFitting _).trans hF.le
   have hDM : IsFFStarOffender (K ⊔ D) D := ⟨le_sup_right, hD.2.1, hD.2.2.1, hD.2.2.2⟩
-  refine ⟨⟨?_, hKq, hSQK, hKG, hO2, (InternalSec.ffJ_ffJ _).symm⟩,
-    comm_eq_of_faithful hKq hXN hfaith hD, B6.le_ffJ hDM⟩
+  refine ⟨⟨?_, hKq, hSQK, hKG, hO2, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩,
+    comm_eq_of_faithful hKq hXN hfaith hD, B19.le_ffJ hDM⟩
   rw [hF, sup_eq_left.2 hZ]
 
 end A6B51
@@ -193,7 +166,7 @@ theorem KData.nonempty_mulEquiv_quot_tilde (hK : C.KData B K) :
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 H := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hKQ : K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun k hk => F7.mem_normalizer_inf (Subgroup.le_normalizer hk)
+      (fun k hk => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hk)
         (le_normalizer_pCoreOf 2 H (hKH hk)))
       ((pCoreOf_isPGroup 2 H).to_le inf_le_right)
   have hker : κ.ker = CFSG.pCore 2 ↥K := by
@@ -234,7 +207,7 @@ theorem KData.card_tilde (hhat : ¬ IsHatA6 L)
     rw [Nat.card_congr e5.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin]
     rfl
-  · exact Or.inr (Or.inl (A6B51.card_of_lieModel_psl32 h32))
+  · exact Or.inr (Or.inl (LieModel.card_psl_three_two h32))
   · obtain ⟨e6⟩ := h6
     right; right; left
     rw [Nat.card_congr e6.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
@@ -285,7 +258,7 @@ theorem KData.not_commV_tilde_le (hK : C.KData B K) :
   have hKq : CFSG.IsQuasisimple ↥(autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))) :=
     B1Red.isQuasisimple_of_open hK.2.2.2.1.2.2
-  refine FFJImage.ne_bot_of_isQuasisimple hKq (FFJImage.eq_bot_of_commV_le_fixV hKq.1 ?_)
+  refine C116Three.case3_ne_bot_of_qs hKq (FFJImage.eq_bot_of_commV_le_fixV hKq.1 ?_)
   rw [commV, Subgroup.closure_le]
   rintro _ ⟨ψ, hψ, v, rfl⟩
   obtain ⟨k, hkK, rfl⟩ := (A6Mod.mem_autSec_iff hHU hHC hKH).1 hψ
@@ -479,9 +452,9 @@ theorem KData.sqtkGroup_tilde (hK : C.KData B K) :
         rw [MonoidHom.ker_rangeRestrict, S.ker_secAct_tilde hNS h13315 h1356two hH]
         exact CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥H)) hSQ
     exact S.range_secAct_tilde hH ▸ h1
-  exact A6Fifteen.sqtkGroup_of_mulEquiv
+  exact SmithD37.sqtkGroup_congr
     (Subgroup.subgroupOfEquivOfLe (autSec_mono (InternalSec.autOn_le_autOn_of_le hKH) _ _))
-    (InternalSec.sqtkGroup_subgroup hSQX _)
+    (SBd19F.sqtkGroup_subgroup hSQX _)
 
 omit hab in
 theorem KData.b51Hyp_tilde (hhat : ¬ IsHatA6 L)
@@ -530,7 +503,7 @@ theorem KData.case1ii_tilde (hhat : ¬ IsHatA6 L)
   obtain ⟨hb51, -, hDG⟩ := hK.b51Hyp_tilde hNS h13315 h1356two hH hhat hNU hLem hab hD
   have hV' : ∀ v : ↥(conjClosure S.V3 H), v ^ 2 = 1 := fun v =>
     Subtype.ext (by simpa using hab.2 v v.2)
-  have hV := Bridge.sec_sq_eq_one hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
+  have hV := CGT.PushingUpLit.BHS.sec_sq_eq_one' hV' (⊤ : Subgroup ↥(conjClosure S.V3 H))
     ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))
   obtain ⟨⟨-, hcases⟩, -⟩ := h51 _ hV _ _ hb51
   have hcard := hK.card_tilde hNS h13315 h1356two hH hhat hNU hLem h1352 hab hKU
@@ -557,17 +530,17 @@ theorem KData.case1ii_tilde (hhat : ¬ IsHatA6 L)
     obtain ⟨-, hn45, π, U₁, U₂, -, hR1, -⟩ := h3
     have hc := A6B51.card_eq_of_realizesVia_nat hR1
     rcases hn45 with rfl | rfl
-    · rw [A6B51.card_statedSL_four_two] at hc
+    · rw [StatedAPI.card_statedSL_four_zmod_two] at hc
       omega
-    · rw [A6B51.card_statedSL_five_two] at hc
+    · rw [StatedAPI.card_statedSL_five_zmod_two] at hc
       omega
   · exfalso
     obtain ⟨-, n, hn45, k, hk1, -, I, π, -, -, -, hR⟩ := h4
     have hc := A6B51.card_eq_of_realizesVia_nat (hR ⟨0, hk1⟩)
     rcases hn45 with rfl | rfl
-    · rw [A6B51.card_statedSL_four_two] at hc
+    · rw [StatedAPI.card_statedSL_four_zmod_two] at hc
       omega
-    · rw [A6B51.card_statedSL_five_two] at hc
+    · rw [StatedAPI.card_statedSL_five_zmod_two] at hc
       omega
 
 end Conf

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5Cfg
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,18 +12,6 @@ open CFSG.Open Subgroup
 open CFSG.ComponentClassification (Layer.subgroup)
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem isComponentOf_map_conj {J : Subgroup K} (hJ : IsComponentOf J ⊤) (k : K) :
-    IsComponentOf (J.map (MulAut.conj k).toMonoidHom) ⊤ := by
-  refine CFSG.ComponentClassification.LocalComponents.image hJ
-    (MulAut.conj k).toMonoidHom (MulAut.conj k).surjective ?_
-  intro hle
-  have hker : (MulAut.conj k).toMonoidHom.ker = ⊥ :=
-    (MonoidHom.ker_eq_bot_iff (MulAut.conj k).toMonoidHom).mpr (MulAut.conj k).injective
-  have hJbot : J = ⊥ := le_antisymm (hker ▸ hle) bot_le
-  exact (Subgroup.nontrivial_iff_ne_bot J).mp
-    (CFSG.ComponentClassification.Quasisimple.nontrivial hJ.2.2) hJbot
 
 omit [Finite K] in
 theorem layer_eq_of_forall {J : Subgroup K} (hJ : IsComponentOf J ⊤)
@@ -54,7 +44,7 @@ theorem isSimpleGroup_of_isComponentOf (c : Cfg145 M X₁ X₂ P) {J : Subgroup 
 
 theorem inf_centralizer_eq_bot (c : Cfg145 M X₁ X₂ P) {J : Subgroup K} (hJ : IsComponentOf J ⊤) :
     J ⊓ centralizer (J : Set K) = ⊥ := by
-  rw [CFSG.GroupTheory.inf_centralizer_eq_map_center J,
+  rw [inf_centralizer_self_eq J,
     CFSG.ComponentClassification.RadicalFreeLayer.component_center_eq_bot c.free J hJ,
     Subgroup.map_bot]
 
@@ -93,7 +83,7 @@ theorem three_dvd_card_of_isComponentOf (c : Cfg145 M X₁ X₂ P) {J : Subgroup
       rintro J' ⟨hJ', hJ'3⟩
       rw [← Subgroup.map_le_iff_le_comap]
       apply le_sSup
-      refine ⟨isComponentOf_map_conj hJ' k, ?_⟩
+      refine ⟨RankThreeUC.S15.isComponentOf_conj_aux hJ' k, ?_⟩
       rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
       exact hJ'3
     refine ⟨fun n hn k => ?_⟩
@@ -158,7 +148,7 @@ theorem inf_ne_bot_of_isComponentOf (c : Cfg145 M X₁ X₂ P) {J : Subgroup K}
     calc 1 < 3 := by norm_num
       _ = 3 ^ 1 := by rw [pow_one]
       _ ≤ 3 ^ (Nat.card J).factorization 3 :=
-          pow_le_pow_right' (show (1 : ℕ) ≤ 3 by norm_num) hpos
+          pow_le_pow_right (show (1 : ℕ) ≤ 3 by norm_num) hpos
   exact (Subgroup.one_lt_card_iff_ne_bot ((X₁ ⊔ X₂) ⊓ J)).mp hlt
 
 theorem false_of_three_components (c : Cfg145 M X₁ X₂ P) {J₁ J₂ J₃ : Subgroup K}

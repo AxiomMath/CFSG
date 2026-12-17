@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.N143.JDiag
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -37,7 +40,7 @@ theorem card_cube_comap {Δ G : Type*} [CommGroup Δ] [Finite Δ] [Group G] (f :
     have : x ^ 3 = 1 := hx
     rw [this]
     exact f.ker.one_mem
-  rw [hkerc, card_subgroupOf_of_le hle1, hrange] at h1
+  rw [hkerc, natCard_subgroupOf hle1, hrange] at h1
   have h2 := Subgroup.card_ker_mul_card_range (f.comp Δ'.subtype)
   have hker2 : (f.comp Δ'.subtype).ker = f.ker.subgroupOf Δ' := by
     ext x
@@ -47,8 +50,8 @@ theorem card_cube_comap {Δ G : Type*} [CommGroup Δ] [Finite Δ] [Group G] (f :
     exact f.ker.pow_mem hx 3
   have hrange2 : (f.comp Δ'.subtype).range = Δ'.map f := by
     ext d
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
-  rw [hker2, card_subgroupOf_of_le hle2, hrange2] at h2
+    simp [Subgroup.mem_map]
+  rw [hker2, natCard_subgroupOf hle2, hrange2] at h2
   have hpos : 0 < Nat.card f.ker := Nat.card_pos
   have key : Nat.card cube.ker * Nat.card f.ker = Nat.card (Δ'.map f) * Nat.card f.ker := by
     rw [h1, mul_comm (Nat.card (Δ'.map f)), h2]
@@ -59,18 +62,6 @@ end Abstract
 section Roots
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem exists_unit_orderOf_nine (h9 : 9 ∣ Nat.card K - 1) : ∃ ε : Kˣ, orderOf ε = 9 := by
-  have : Fintype Kˣ := Fintype.ofFinite Kˣ
-  have hcard : Fintype.card Kˣ = Nat.card K - 1 := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-  have hd : 9 ∣ Fintype.card Kˣ := hcard ▸ h9
-  have hc := IsCyclic.card_orderOf_eq_totient (α := Kˣ) hd
-  have hpos : 0 < (Finset.univ.filter fun a : Kˣ => orderOf a = 9).card := by
-    rw [hc]
-    exact Nat.totient_pos.2 (by norm_num)
-  obtain ⟨ε, hε⟩ := Finset.card_pos.1 hpos
-  exact ⟨ε, (Finset.mem_filter.1 hε).2⟩
 
 omit [Finite K] in
 theorem isPrimitiveRoot_cube {ε : Kˣ} (hε : orderOf ε = 9) : IsPrimitiveRoot (ε ^ 3) 3 := by
@@ -204,7 +195,7 @@ variable [Finite K]
 theorem jLemmaA_part1 (hp : p.Prime) (h : JGood p A c J) (hρ : IsPSL3Cover p A J ρ) {ζ : Kˣ}
     (hζ : IsZeta p ζ) (h9 : 9 ∣ Nat.card K - 1) :
     CFSG.IsElementaryAbelian 3 (Vof A J) ∧ Nat.card (Vof A J) = 9 := by
-  obtain ⟨ε, hε⟩ := exists_unit_orderOf_nine h9
+  obtain ⟨ε, hε⟩ := exists_orderOf_nine h9
   have hker : ∀ z ∈ (ρ.comp dm).ker, ∃ x : Kˣ × Kˣ, x ^ 3 = z := by
     intro z hz
     have hzc : diagSL (dmVec z.1 z.2) (prod_dmVec z.1 z.2) ∈ Subgroup.center (SL3 K) :=
@@ -222,7 +213,7 @@ theorem jLemmaA_part1 (hp : p.Prime) (h : JGood p A c J) (hρ : IsPSL3Cover p A 
     ext <;> simp [hx, hab]
   rw [Vof_eq hp h hρ hζ]
   refine ⟨?_, ?_⟩
-  · apply Torsion37.isElementaryAbelian_of_forall
+  · apply IsElementaryAbelian.of_forall
     · rintro _ ⟨X, -, rfl⟩ _ ⟨Y, -, rfl⟩
       rw [← map_mul, ← map_mul, mul_comm X Y]
     · rintro _ ⟨X, hX, rfl⟩

@@ -41,6 +41,9 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.GaloisField_2
 
 public section
 
@@ -107,8 +110,6 @@ section Basic
 
 variable {C : Set V} [CFSG.IsElementaryAbelian 2 (Subgroup.closure (lab '' C))]
 
-theorem zmod_two_eq_one : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
-
 theorem cliqueLabelMap_single (z : C) (a : ZMod 2) :
     cliqueLabelMap lab C (Finsupp.single z a) = a • Additive.ofMul (cliqueGen z) :=
   Finsupp.linearCombination_single _ _ _
@@ -117,7 +118,7 @@ theorem cliqueLabelMap_apply (f : C →₀ ZMod 2) :
     cliqueLabelMap lab C f = ∑ z ∈ f.support, Additive.ofMul (cliqueGen z) := by
   rw [cliqueLabelMap, Finsupp.linearCombination_apply, Finsupp.sum]
   refine Finset.sum_congr rfl fun z hz => ?_
-  rw [zmod_two_eq_one _ (Finsupp.mem_support_iff.1 hz), one_smul]
+  rw [zmod2_eq_one _ (Finsupp.mem_support_iff.1 hz), one_smul]
   rfl
 
 theorem mem_cliqueCode_iff (f : C →₀ ZMod 2) :
@@ -140,19 +141,13 @@ theorem cliqueLabelMap_surjective : Function.Surjective (cliqueLabelMap lab C) :
     exact Subgroup.mem_top _
   exact hx
 
-theorem finrank_additive_of_natCard {G : Type*} [Group G] [CFSG.IsElementaryAbelian 2 G]
-    [Finite G] {n : ℕ} (h : Nat.card G = 2 ^ n) : Module.finrank (ZMod 2) (Additive G) = n := by
-  have h2 := FiniteField.pow_finrank_eq_natCard 2 (Additive G)
-  rw [show Nat.card (Additive G) = Nat.card G from Nat.card_congr Additive.toMul, h] at h2
-  exact Nat.pow_right_injective (le_refl 2) h2
-
 theorem finrank_cliqueCode [Finite C] [Finite (Subgroup.closure (lab '' C))] {n : ℕ}
     (hR : Nat.card (Subgroup.closure (lab '' C)) = 2 ^ n) :
     Module.finrank (ZMod 2) (cliqueCode lab C) + n = Nat.card C := by
   have : Fintype C := Fintype.ofFinite C
   have h := LinearMap.finrank_range_add_finrank_ker (cliqueLabelMap lab C)
   rw [LinearMap.range_eq_top.2 cliqueLabelMap_surjective, finrank_top,
-    finrank_additive_of_natCard hR, Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card] at h
+    LocalAnalysis.ComponentInitial.ChevTwoFactor.finrank_additive hR, Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card] at h
   rw [cliqueCode]
   omega
 

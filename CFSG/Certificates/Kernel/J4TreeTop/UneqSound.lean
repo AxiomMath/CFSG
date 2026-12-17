@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.J4TreeTop.MergeSound
 public import Certificates.Data.Kernel.J4TreeTopUneq
 public import CFSG.Milestones.ASVolI.C31.J4NP.HCl
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,30 +15,6 @@ namespace CFSG.KC.J4TreeS
 open CFSG.KC.J4Tree CFSG.KC.J4TreeN CFSG.KC.F2W CFSG.J4Tree.Native CFSG.ASVolI CFSG.Sporadic.J4
 open CFSG.Sporadic.J4.QT
 open CFSG.Quasithin.J4Loc (omegaZ)
-
-theorem card_mul_le_of_inf_eq_bot {G : Type*} [Group G] [Finite G] {C X Y : Subgroup G}
-    (hX : X ≤ C) (hY : Y ≤ C) (hXY : X ⊓ Y = ⊥) : Nat.card X * Nat.card Y ≤ Nat.card C := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => (⟨p.1.1 * p.2.1, C.mul_mem (hX p.1.2) (hY p.2.2)⟩ : C)) ?_
-  rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ ⟨⟨a', ha'⟩, ⟨b', hb'⟩⟩ h
-  simp only [Subtype.mk.injEq] at h
-  have hm : a'⁻¹ * a ∈ X ⊓ Y := by
-    refine Subgroup.mem_inf.mpr ⟨X.mul_mem (X.inv_mem ha') ha, ?_⟩
-    have e : a'⁻¹ * a = b' * b⁻¹ := by
-      calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-        _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-        _ = b' * b⁻¹ := by group
-    rw [e]
-    exact Y.mul_mem hb' (Y.inv_mem hb)
-  rw [hXY, Subgroup.mem_bot] at hm
-  have e1 : a = a' := by
-    have := congrArg (a' * ·) hm
-    simpa using this
-  subst e1
-  have e2 : b = b' := mul_left_cancel h
-  subst e2
-  rfl
 
 theorem two_max_of_card_le {G : Type*} [Group G] [Finite G] {C P Z : Subgroup G} (hZC : Z ≤ C)
     (hZ : Nat.card Z % 2 = 1) (hle : Nat.card C ≤ Nat.card P * Nat.card Z) :
@@ -77,7 +57,7 @@ theorem pk_getD_of {Gs : List J} {G GI : List ℕ} (hG : List.Forall₂ PK Gs G)
     (hGI : List.Forall₂ (fun s X => PK s⁻¹ X) Gs GI) {j : ℕ} (hj : j < 2 * G.length) :
     PK (if j < Gs.length then Gs.getD j 1 else (Gs.getD (j - Gs.length) 1)⁻¹)
       (if Nat.blt j G.length then G.getD j 0 else GI.getD (j - G.length) 0) := by
-  have hl : Gs.length = G.length := forall₂_length hG
+  have hl : Gs.length = G.length := List.Forall₂.length_eq hG
   by_cases hjn : j < G.length
   · rw [ite_eq_left (by omega), ite_eq_left (Nat.blt_eq.mpr hjn)]
     exact forall₂_getD hG j (by omega)
@@ -186,7 +166,7 @@ theorem childBase_sound {T : Tabs} (hT : tabsOK T = true) {g : TGlob} {c : TUneq
     forall₂_inv hZ2 hinv (by simp [hZc, hZIc])
   have hZH : ∀ z ∈ Zl, z ∈ C := by
     intro z hz
-    obtain ⟨X, hX, hzX⟩ := forall₂_exists hZ2 z hz
+    obtain ⟨X, hX, hzX⟩ := forall₂_mem_left hZ2 z hz
     have hc := List.all_eq_true.mp hcom X hX
     rw [Bool.and_eq_true] at hc
     rw [hCdef]
@@ -266,8 +246,8 @@ theorem topUneq_sound {T : Tabs} (hT : tabsOK T = true) {g : TGlob} {c : TUneq}
   have hCTC : CT ≤ C := inf_le_inf_left _ (Subgroup.centralizer_le hAyT)
   have hCTeq : (Hj ⊓ Subgroup.centralizer (burnsideJ4NP_Rep c.tgt : Set J)).map
       (MulAut.conj hW).toMonoidHom = CT := by
-    rw [hCT, hTT, burnsideJ4NP_map_conj_inf, burnsideJ4NP_map_conj_of_mem (word_mem 64 c.h),
-      burnsideJ4NP_centralizer_map_conj]
+    rw [hCT, hTT, burnsideJ4NP_map_conj_inf, map_conj_self_of_mem (word_mem 64 c.h),
+      centralizer_map_conj_eq_map_centralizer]
   have hCTcard : Nat.card CT =
       Nat.card ↥(Hj ⊓ Subgroup.centralizer (burnsideJ4NP_Rep c.tgt : Set J)) := by
     rw [← hCTeq, burnsideJ4KW_card_map_conj]
@@ -298,7 +278,7 @@ theorem topUneq_sound {T : Tabs} (hT : tabsOK T = true) {g : TGlob} {c : TUneq}
       rw [hc'] at hXc
       simp at hXc
   have hqpos : 0 < c.q := by omega
-  have hmul := card_mul_le_of_inf_eq_bot hZC hCTC hZCT
+  have hmul := card_mul_le_card_of_inf_eq_bot hZC hCTC hZCT
   rw [hZq, hCTcard] at hmul
   have hLpos : 0 < c.L := by
     have h0 : 0 < treeOrd g.k := by rw [← hN]; exact Nat.card_pos
@@ -365,7 +345,7 @@ theorem topPrune_sound {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK
   have hS2 : List.Forall₂ PK sJ (c.sC.map (ccT T)) := forall₂_cc hT _ (List.all_eq_true.mp h2)
   have hsC : ∀ s ∈ sJ, s ∈ C := by
     intro s hs
-    obtain ⟨X, hX, hsX⟩ := forall₂_exists hS2 s hs
+    obtain ⟨X, hX, hsX⟩ := forall₂_mem_left hS2 s hs
     have hc := List.all_eq_true.mp h4 X hX
     rw [Bool.and_eq_true] at hc
     exact hmemC s X hsX hc.1 hc.2
@@ -396,7 +376,7 @@ theorem topPrune_sound {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK
   have hE2 : List.Forall₂ PK eJ (c.eC.map (ccT T)) := forall₂_cc hT _ (List.all_eq_true.mp h3)
   have heΩ : ∀ e ∈ eJ, e ∈ omegaZ S ⊓ Eg uJ 11 := by
     intro e he
-    obtain ⟨X, hX, heX⟩ := forall₂_exists hE2 e he
+    obtain ⟨X, hX, heX⟩ := forall₂_mem_left hE2 e he
     have hc := List.all_eq_true.mp h9 X hX
     simp only [Bool.and_eq_true] at hc
     obtain ⟨⟨⟨⟨hin, hsq⟩, hey⟩, heb⟩, hes⟩ := hc

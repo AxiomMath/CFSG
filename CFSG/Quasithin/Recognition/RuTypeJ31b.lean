@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ26b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -40,10 +43,6 @@ theorem card_preimage_le {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
   have h1 := congrArg Subtype.val h
   simp only at h1
   exact Subtype.ext (Subtype.ext h1)
-
-theorem natCard_subtype_eq {α : Type*} [Fintype α] (p : α → Prop) [DecidablePred p] :
-    Nat.card {x // p x} = (Finset.univ.filter p).card := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
 namespace Sigma
 
@@ -105,7 +104,7 @@ theorem card_fixQ_le {k : G} (hkH : k ∈ ruH M.T) (hkQ : k ∉ ruQ M.T) :
     _ ≤ 4 * 4 := by rw [M.card_ker_ψQbar]; exact Nat.mul_le_mul_right _ hF
 
 theorem card_ker_ψU : Nat.card M.ψU.ker = 2 := by
-  rw [M.ψU_ker, card_subgroupOf_of_le M.two.Z_le_U, M.toRuData.card_Z]
+  rw [M.ψU_ker, GH74.GLS.TwoThin.card_subgroupOf_eq M.two.Z_le_U, M.toRuData.card_Z]
 
 theorem card_invFiber_le {k : G} (hkH : k ∈ ruH M.T) (hkQ : k ∉ ruQ M.T) (hk2 : k ^ 2 = 1)
     (a : M.Qbar) : Nat.card (M.invFiber k a) ≤ 8 := by
@@ -116,7 +115,7 @@ theorem card_invFiber_le {k : G} (hkH : k ∈ ruH M.T) (hkQ : k ∉ ruQ M.T) (hk
     have hF : Nat.card F ≤ 4 := Sigma.card_fix_le (M.φ_ne_one hkH hkQ)
     have hW : Nat.card {u : ruU M.L M.T // M.ψU u ∈ F} ≤ 8 :=
       (card_preimage_le M.ψU F).trans (by rw [M.card_ker_ψU]; omega)
-    have hk' : k⁻¹ = k := inv_eq_self_of_sq hk2
+    have hk' : k⁻¹ = k := inv_self_of_sq hk2
     have hkk : k * k = 1 := by rw [← pow_two]; exact hk2
     have hkq : k * q * k = (q : G)⁻¹ := by
       have h := hq2
@@ -146,7 +145,7 @@ theorem card_invFiber_le {k : G} (hkH : k ∈ ruH M.T) (hkQ : k ∉ ruQ M.T) (hk
         calc k * u * k = q * ((q : G)⁻¹ * (k * u * k)) := by group
           _ = q * (q * u)⁻¹ := by rw [e1]
           _ = q * u⁻¹ * (q : G)⁻¹ := by group
-      have hu2 : u⁻¹ = u := inv_eq_self_of_sq (M.U_sq huU)
+      have hu2 : u⁻¹ = u := inv_self_of_sq (M.U_sq huU)
       have hqu : q * u * (q : G)⁻¹ ∈ ruU M.L M.T := M.conj_mem_U (pCoreOf_le 2 _ q.2) huU
       have hZ : q * u * (q : G)⁻¹ * u ∈ ruZ M.T := by
         have := M.comm_mem_Z q.2 huU
@@ -270,3 +269,46 @@ theorem card_conj_z_H_le : Nat.card {u : G // IsConj M.z u ∧ u * M.z = M.z * u
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_card_fib_le {G : Type} [Group G] [Finite G] (M : RuDataM G)
+    {A : SigmaL2F4} (hA1 : A ≠ 1) :
+    Nat.card {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1} ≤ 128 := by
+  by_cases hne : Nonempty {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1}
+  · obtain ⟨⟨k, hkH, hkA, hk2⟩⟩ := hne
+    have hkQ : k ∉ ruQ M.T := by
+      intro hq
+      apply hA1
+      rw [← hkA]
+      have hk : (⟨k, hkH⟩ : ruH M.T) ∈ M.φ.ker := by
+        rw [M.φ_ker, Subgroup.mem_subgroupOf]
+        exact hq
+      exact MonoidHom.mem_ker.mp hk
+    have hQ : ∀ x : {x : G // ∃ hx : x ∈ ruH M.T, M.φ ⟨x, hx⟩ = A ∧ x ^ 2 = 1},
+        k⁻¹ * x.1 ∈ ruQ M.T := by
+      intro x
+      obtain ⟨hx, hφ, -⟩ := x.2
+      have hker : (⟨k, hkH⟩ : ruH M.T)⁻¹ * ⟨x.1, hx⟩ ∈ M.φ.ker := by
+        rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, hkA, inv_mul_cancel]
+      rw [M.φ_ker, Subgroup.mem_subgroupOf] at hker
+      simpa using hker
+    refine (Nat.card_le_card_of_injective (fun x =>
+      (⟨⟨k⁻¹ * x.1, hQ x⟩, by
+        show (k * (k⁻¹ * x.1)) ^ 2 = 1
+        rw [mul_inv_cancel_left]
+        obtain ⟨hx, -, hx2⟩ := x.2
+        exact hx2⟩ : {q : ruQ M.T // (k * (q : G)) ^ 2 = 1})) ?_).trans
+      (M.card_inv_coset_le hkH hkQ hk2)
+    intro x y h
+    have h' : k⁻¹ * x.1 = k⁻¹ * y.1 := congrArg (fun w => ((w.1 : ruQ M.T) : G)) h
+    exact Subtype.ext (mul_left_cancel h')
+  · have := not_nonempty_iff.mp hne
+    rw [Nat.card_of_isEmpty]
+    omega
+
+end CFSG.ASVolI

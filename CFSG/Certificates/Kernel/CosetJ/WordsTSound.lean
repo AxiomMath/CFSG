@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.CosetJ.WordsT
 public import Certificates.Data.CFSGNative.Bridge.SuzGPL
 public import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
+import CFSG.Init.Core
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.SurjK CFSG.KS.SporSch.LyTxt
   (st = 0 ∧ p = []) ∨ (st = 1 ∧ sg = 1 ∧ v = 0 ∧ p = ['-']) ∨
     (st = 2 ∧ ∃ ds : List Char, ds ≠ [] ∧ (∀ c ∈ ds, c.isDigit = true) ∧
       v = Nat.ofDigitChars 10 ds 0 ∧ ((sg = 0 ∧ p = ds) ∨ (sg = 1 ∧ p = '-' :: ds)))
-
-theorem strictB_eqM (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 theorem digit_ne {c : Char} (h : c.isDigit = true) : (c == ' ') = false ∧ (c == '\n') = false ∧
     (c == '-') = false := by
@@ -116,12 +114,6 @@ theorem pop_spec {α : Type} {L : List α} {X : α → List α → Bool}
   | nil => exact absurd h Bool.false_ne_true
   | cons W' L' => exact ⟨W', L', rfl, h⟩
 
-theorem beq_true {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem beq_false {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := fun e => by
-  rw [e, Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
 theorem preOK_zero {p : List Char} {sg v : Nat} (h : PreOK p 0 sg v) : p = [] := by
   rcases h with ⟨-, hp⟩ | ⟨h1, -⟩ | ⟨h1, -⟩
   · exact hp
@@ -196,7 +188,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
   | ch :: cs, L, W, st, sg, v, ln, p, hp, hln, hst, hW, h => by
     unfold wordsRunT at h
     dsimp only at h
-    rw [strictB_eqM] at h
+    rw [Pf.strictB_m] at h
     cases hd : Nat.blt (digV ch.toNat) 10
     · rw [hd] at h
       dsimp only at h
@@ -221,7 +213,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
               rw [bAnd_eqT, bAnd_eqT, Bool.and_eq_true, Bool.and_eq_true, nilB_eq,
                 List.isEmpty_iff] at h
               obtain ⟨h0, rfl, hr⟩ := h
-              have hst0 := beq_true h0
+              have hst0 := Nat.eq_of_beq_eq_true h0
               subst hst0
               have hp0 := preOK_zero hp
               subst hp0
@@ -232,7 +224,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
               exact ih
             · rw [h2] at h
               dsimp only at h
-              have hst2 := beq_true h2
+              have hst2 := Nat.eq_of_beq_eq_true h2
               subst hst2
               obtain ⟨x, xs, rfl, hx⟩ := pop_spec h
               rw [bAnd_eqT, bAnd_eqT, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq,
@@ -248,7 +240,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
           subst hch
           rw [bAnd_eqT, Bool.and_eq_true] at h
           obtain ⟨h2, h⟩ := h
-          have hst2 := beq_true h2
+          have hst2 := Nat.eq_of_beq_eq_true h2
           subst hst2
           obtain ⟨x, xs, rfl, hx⟩ := pop_spec h
           rw [bAnd_eqT, Bool.and_eq_true, decide_eq_true_eq] at hx
@@ -266,7 +258,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
         subst hch
         rw [bAnd_eqT, Bool.and_eq_true] at h
         obtain ⟨h0, h⟩ := h
-        have hst0 := beq_true h0
+        have hst0 := Nat.eq_of_beq_eq_true h0
         subst hst0
         have hp0 := preOK_zero hp
         subst hp0
@@ -277,7 +269,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
         · rw [hl] at h
           dsimp only at h
           have hl1 : ln = 1 := by
-            have := beq_false hl
+            have := nbeq_ne hl
             omega
           subst hl1
           have ih := (run_inv cs L W 1 1 0 1 _ hpm (Or.inr rfl) (fun _ => rfl)
@@ -287,7 +279,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
           rfl
         · rw [hl] at h
           dsimp only at h
-          have hl0 := beq_true hl
+          have hl0 := Nat.eq_of_beq_eq_true hl
           subst hl0
           obtain ⟨W', L', rfl, hr⟩ := pop_spec h
           have ih := (run_inv cs L' W' 1 1 0 1 _ hpm (Or.inr rfl) (fun _ => rfl)
@@ -305,7 +297,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
       cases h0 : Nat.beq st 0
       · rw [h0] at h
         dsimp only at h
-        have hst0 := beq_false h0
+        have hst0 := nbeq_ne h0
         have hl1 := hst hst0
         subst hl1
         have ih := (run_inv cs L W 2 sg _ 1 _ (preOK_digit hp hst0 hdig) (Or.inr rfl) (fun _ => rfl)
@@ -315,7 +307,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
         rfl
       · rw [h0] at h
         dsimp only at h
-        have hst0 := beq_true h0
+        have hst0 := Nat.eq_of_beq_eq_true h0
         subst hst0
         have hp0 := preOK_zero hp
         subst hp0
@@ -323,7 +315,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
         · rw [hl] at h
           dsimp only at h
           have hl1 : ln = 1 := by
-            have := beq_false hl
+            have := nbeq_ne hl
             omega
           subst hl1
           have ih := (run_inv cs L W 2 0 _ 1 _ (preOK_first hdig) (Or.inr rfl) (fun _ => rfl)
@@ -333,7 +325,7 @@ theorem run_inv : ∀ (cs : List Char) (L : List (List Int)) (W : List Int) (st 
           rfl
         · rw [hl] at h
           dsimp only at h
-          have hl0 := beq_true hl
+          have hl0 := Nat.eq_of_beq_eq_true hl
           subst hl0
           obtain ⟨W', L', rfl, hr⟩ := pop_spec h
           have ih := (run_inv cs L' W' 2 0 _ 1 _ (preOK_first hdig) (Or.inr rfl) (fun _ => rfl)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.RonanD35
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -35,10 +36,6 @@ theorem slTv_mul_slTv {a φ : Fin d → K} (h : φ ⬝ᵥ a = 0) (ψ : Fin d →
   rw [slTv, slTv, slTv, add_mul, one_mul, mul_add, mul_one, sl_vecMulVec_mul_eq_zero h, add_zero,
     Matrix.vecMulVec_add]
   abel
-
-theorem sl_add_self [CharP K 2] (M : Matrix (Fin d) (Fin d) K) : M + M = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (M i j)
 
 theorem slTv_mul_self [CharP K 2] {a φ : Fin d → K} (h : φ ⬝ᵥ a = 0) :
     slTv a φ * slTv a φ = 1 := by

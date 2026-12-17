@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4AData
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Comb
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,7 +28,7 @@ private lemma sec4MW_apply (i j : Fin 7) : sec4MW i j = if j = i then 0 else 1 :
 
 private lemma sec4MV_none : sec4MV (none : Option (Fin 7)) = 0 := rfl
 
-private lemma sec4MV_some (i : Fin 7) : sec4MV (some i) = sec4MW i := rfl
+public lemma sec4MV_some (i : Fin 7) : sec4MV (some i) = sec4MW i := rfl
 
 theorem sec4MW_even (i : Fin 7) : IsEvenVec (sec4MW i) := by
   fin_cases i <;> decide +kernel
@@ -105,7 +107,7 @@ theorem exists_sec4MW_of_weight_six {v : Fin 7 → ZMod 2} (_hv : IsEvenVec v)
       simpa using hmem
     rw [hvi, sec4MW_apply, ite_eq_left rfl]
   · have hvj : v j = 1 := by
-      apply zmod2_eq_one_of_ne_zero
+      apply zmod_two_eq_one
       intro hv0
       have hmem : j ∈ (Finset.univ.filter fun j => ¬ v j ≠ 0) := by simp [hv0]
       rw [hi] at hmem
@@ -163,8 +165,8 @@ theorem sec4MPt_mul_four (hD : Sec4AData t L S z A B φ) (p q r s : Option (Fin 
       φ (sec4MV p + sec4MV q + sec4MV r + sec4MV s) := by
   rw [sec4MPt_mul hD p q, sec4MPt_mul hD r s, add_assoc]
   rw [hD.bdata.perm.1 (sec4MV p + sec4MV q) (sec4MV r + sec4MV s)
-    (isEvenVec_add (sec4MV_even p) (sec4MV_even q))
-    (isEvenVec_add (sec4MV_even r) (sec4MV_even s))]
+    (sec1011_isEvenVec_add (sec4MV_even p) (sec4MV_even q))
+    (sec1011_isEvenVec_add (sec4MV_even r) (sec4MV_even s))]
 
 theorem sec4MPt_injective (hD : Sec4AData t L S z A B φ) :
     Function.Injective (sec4MPt t φ) := by

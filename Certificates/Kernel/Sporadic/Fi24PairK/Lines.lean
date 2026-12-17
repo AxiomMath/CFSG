@@ -9,6 +9,9 @@ public import Certificates.Kernel.Sporadic.Fi24Net.Letters
 public import CFSG.Certificates.Kernel.Spor.Fi24PairKSound
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporFi24Facts
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.HOrbSound
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi24PairK.Data
 
 public section
 
@@ -24,24 +27,13 @@ open CFSG.Sporadic.Fi24Pair.Native
 #kc_forall_tree nkAll (fun g => CFSG.KD.Fi24PairK.nck g = true) 27 CFSG.KD.Fi24PairK.Ck.n
 #kc_forall_tree wkAll (fun g => CFSG.KD.Fi24PairK.wck g = true) 589 CFSG.KD.Fi24PairK.Ck.w
 
-theorem blt_false {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · rw [Nat.blt_eq] at e
-    omega
-
-theorem NV_lt13 {j : Nat} (hj : j < 13) : NV j = CFSG.KD.Fi24Net.NW j := by
-  funext l
-  unfold NV
-  rw [Nat.blt_eq.mpr hj]
-
 theorem net_cases : ∀ j < 90, net j = true → j < 13 ∨ (∃ t < 27, nthN netL t = j) ∨ j = 22 ∨
     j = 24 ∨ j = 25 ∨ j = 26 := by
   decide +kernel
 
 theorem net_ge90 {j : Nat} (hj : 90 ≤ j) : net j = false := by
   unfold net
-  rw [blt_false (by omega : 29 ≤ j), blt_false hj]
+  rw [CFSG.blt_f (by omega : 29 ≤ j), CFSG.blt_f hj]
   cases Nat.ble 75 j <;> rfl
 
 theorem net0 : net 0 = true := rfl
@@ -52,7 +44,7 @@ theorem netOK_all : ∀ j, net j = true → netOK (NV j) = true := by
   intro j hj
   by_cases h90 : j < 90
   · rcases net_cases j h90 hj with h | ⟨t, ht, rfl⟩ | rfl | rfl | rfl | rfl
-    · rw [NV_lt13 h]
+    · rw [CFSG.KD.Fi24PairK.NV_lt13 h]
       exact CFSG.KD.Fi24Net.nck_spec j h
     · exact nkAll t ht
     · have e : NV 22 = NV 15 := by funext l; rfl
@@ -73,7 +65,7 @@ theorem netOK_all : ∀ j, net j = true → netOK (NV j) = true := by
 theorem net_of_dir {z : ℤ} (hz : dirZ net z = true) (h : ¬ z.natAbs ≤ 2) :
     net (z.natAbs - 3) = true := by
   unfold dirZ at hz
-  rw [ble_false (by omega : 2 < z.natAbs)] at hz
+  rw [J3Tk.nLEf' (by omega : 2 < z.natAbs)] at hz
   exact hz
 
 theorem dir_big {z : ℤ} (hz : dirZ net z = false) : ¬ z.natAbs ≤ 2 := by
@@ -112,15 +104,9 @@ theorem lineL_of : ∀ j < 90, net j = true → 13 ≤ j → ∃ t < 31, nthN li
   decide +kernel
 
 
-theorem genG_one : genG 1 = a := ite_eq_left rfl
-
 theorem genG_neg_one : genG (-1) = a := by
   unfold genG
   rw [ite_eq_right (by decide), ite_eq_left rfl, a_inv]
-
-theorem genG_two : genG 2 = b := by
-  unfold genG
-  rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
 
 theorem genG_inv {z : ℤ} (h1 : z ≠ 1) (h2 : z ≠ -1) (h3 : z ≠ 2) : genG z = b⁻¹ := by
   unfold genG
@@ -135,10 +121,10 @@ theorem LL_inv (z : ℤ) (hz : z ≠ 0) : LL (-z) = (LL z)⁻¹ := by
   by_cases h : z.natAbs ≤ 2
   · rw [ite_eq_left h, ite_eq_left h]
     rcases (by omega : z = -2 ∨ z = -1 ∨ z = 1 ∨ z = 2) with rfl | rfl | rfl | rfl
-    · rw [neg_neg, genG_two, genG_inv (by decide) (by decide) (by decide), inv_inv]
-    · rw [neg_neg, genG_one, genG_neg_one, a_inv]
-    · rw [genG_one, genG_neg_one, a_inv]
-    · rw [genG_two, genG_inv (by decide) (by decide) (by decide)]
+    · rw [neg_neg, CFSG.Sporadic.Fi24.genG_two, genG_inv (by decide) (by decide) (by decide), inv_inv]
+    · rw [neg_neg, CFSG.Sporadic.Fi24.genG_one, genG_neg_one, a_inv]
+    · rw [CFSG.Sporadic.Fi24.genG_one, genG_neg_one, a_inv]
+    · rw [CFSG.Sporadic.Fi24.genG_two, genG_inv (by decide) (by decide) (by decide)]
   · rw [ite_eq_right h, ite_eq_right h]
     rcases lt_or_gt_of_ne hz with h' | h'
     · rw [ite_eq_left (by omega : (0 : ℤ) < -z), ite_eq_right (by omega : ¬ (0 : ℤ) < z), inv_inv]
@@ -181,8 +167,8 @@ theorem idx_gs_inv {j : Nat} (hj : j < 13) {q : Nat} (hq : q < 306936) :
 
 theorem pt_small {z : ℤ} (hz : z.natAbs ≤ 2) {q : ℕ} (hq : q < 306936) :
     ptZ NV z q = idx 306936 (genG z) q := by
-  have h0 : NV 0 = CFSG.KD.Fi24Net.NW 0 := NV_lt13 (by norm_num)
-  have h1 : NV 1 = CFSG.KD.Fi24Net.NW 1 := NV_lt13 (by norm_num)
+  have h0 : NV 0 = CFSG.KD.Fi24Net.NW 0 := CFSG.KD.Fi24PairK.NV_lt13 (by norm_num)
+  have h1 : NV 1 = CFSG.KD.Fi24Net.NW 1 := CFSG.KD.Fi24PairK.NV_lt13 (by norm_num)
   rcases (by omega : z = -2 ∨ z = -1 ∨ z = 0 ∨ z = 1 ∨ z = 2) with rfl | rfl | rfl | rfl | rfl
   · have e : ptZ NV (-2) q = ptR (NV 1) q := rfl
     rw [e, h1, ptR_eq, genG_inv (by decide) (by decide) (by decide), ← gs_one,
@@ -193,9 +179,9 @@ theorem pt_small {z : ℤ} (hz : z.natAbs ≤ 2) {q : ℕ} (hq : q < 306936) :
     rw [e, h1, ptR_eq, genG_inv (by decide) (by decide) (by decide), ← gs_one,
       idx_gs_inv (by norm_num) hq]
   · have e : ptZ NV 1 q = ptF (NV 0) q := rfl
-    rw [e, h0, ptF_eq, genG_one, ← gs_zero, idx_gs (by norm_num) hq]
+    rw [e, h0, ptF_eq, CFSG.Sporadic.Fi24.genG_one, ← gs_zero, idx_gs (by norm_num) hq]
   · have e : ptZ NV 2 q = ptF (NV 1) q := rfl
-    rw [e, h1, ptF_eq, genG_two, ← gs_one, idx_gs (by norm_num) hq]
+    rw [e, h1, ptF_eq, CFSG.Sporadic.Fi24.genG_two, ← gs_one, idx_gs (by norm_num) hq]
 
 theorem pt_of_line {m : ℕ} (hm : net m = true)
     (h : ∀ q < 306936, idx 306936 (line m) q = pF (NV m) q) {z : ℤ} (hz : z.natAbs = m + 3) :
@@ -242,7 +228,7 @@ theorem pt_line : ∀ j, net j = true → ∀ q < 306936, idx 306936 (line j) q 
   | _ j ih =>
   intro hj q hq
   by_cases h13 : j < 13
-  · rw [line_eq_gs h13, idx_gs h13 hq, NV_lt13 h13]
+  · rw [line_eq_gs h13, idx_gs h13 hq, CFSG.KD.Fi24PairK.NV_lt13 h13]
   · have h90 : j < 90 := by
       by_contra hc
       rw [net_ge90 (by omega)] at hj
@@ -261,7 +247,7 @@ theorem pt_line : ∀ j, net j = true → ∀ q < 306936, idx 306936 (line j) q 
       unfold CFSG.KD.Fi24PairK.wck at h
       rw [e1, e2, e] at h
       have h' : andB (dirOK net (WL j)) (wordOK NV (WL j) j k) = true := h
-      rw [andB_eq, Bool.and_eq_true] at h'
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h'
       exact h'
     have hdir := (hw 0 (by norm_num)).1
     have hvj := (net_spec (netOK_all j hj)).1

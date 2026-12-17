@@ -16,11 +16,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 namespace HS9
 
-omit [Finite G] in
-theorem conj_mem_Q91 (hc : Ctx M Q Z B) {a : G} (ha : a ∈ M) {y : G} (hy : y ∈ Q) :
-    a * y * a⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
-
 def centModQ (hc : Ctx M Q Z B) (b : G) : Subgroup G where
   carrier := {g | g ∈ M ∧ ⁅g, b⁆ ∈ Q}
   mul_mem' := by
@@ -29,7 +24,7 @@ def centModQ (hc : Ctx M Q Z B) (b : G) : Subgroup G where
     have e : ⁅g * g', b⁆ = g * ⁅g', b⁆ * g⁻¹ * ⁅g, b⁆ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact Q.mul_mem (conj_mem_Q91 hc hg hgb') hgb
+    exact Q.mul_mem (HS93.norm_Q hc hg hgb') hgb
   one_mem' := ⟨M.one_mem, by simp [commutatorElement_def]⟩
   inv_mem' := by
     rintro g ⟨hg, hgb⟩
@@ -37,13 +32,13 @@ def centModQ (hc : Ctx M Q Z B) (b : G) : Subgroup G where
     have e : ⁅g⁻¹, b⁆ = g⁻¹ * ⁅g, b⁆⁻¹ * g := by
       simp only [commutatorElement_def]; group
     rw [e]
-    have := conj_mem_Q91 hc (M.inv_mem hg) (Q.inv_mem hgb)
+    have := HS93.norm_Q hc (M.inv_mem hg) (Q.inv_mem hgb)
     simpa using this
 
 theorem isCentrePre_le_CN91 {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t)
     {Z0 : Subgroup G} (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) : Z0 ≤ hc.CN t := by
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hQN : Q ≤ hc.CN t := sec9_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   obtain ⟨K, fK, finK, hch, hK, ψ, hψs, hψk⟩ := exists_psi91 hs
   have := hch
   intro x hx
@@ -98,7 +93,7 @@ theorem isCentrePre_eq_inf91 {hc : Ctx M Q Z B} {n : ℕ} {t r : G} (hs : Sec9Hy
       have h2 : ⁅l, s⁆ ∈ Q := by
         rw [← commutatorElement_inv]
         exact Q.inv_mem (hZ0.comm_mem hs0 (hLR hl))
-      have h3 := conj_mem_Q91 hc (M.inv_mem haM) h2
+      have h3 := HS93.norm_Q hc (M.inv_mem haM) h2
       rw [inv_inv] at h3
       exact Q.mul_mem h1 h3
     have hm : ∀ m ∈ LB M Q (conjSubgroup r B), ⁅m, b⁆ ∈ Q := fun m hm =>

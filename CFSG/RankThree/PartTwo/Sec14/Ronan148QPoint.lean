@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148ProofYB
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec12.Item128Bar
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +54,7 @@ theorem exists_isPoint148Q_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 
     have hS : Sec14Std G A b Lb := { h with zpowers_mem_omegaA := hbΩ, mem_lA := hLbA }
     set H := Subgroup.normalizer (Subgroup.zpowers b : Set G) with hHdef
     have hCH : Subgroup.centralizer ({b} : Set G) ≤ H := by
-      rw [← centralizer_zpowers148]
+      rw [← centralizer_zpowers']
       exact Subgroup.centralizer_le_normalizer _
     have hQH : Q ∈ invariantPiSubgroups H A (piCompl 3) :=
       ⟨hQb'.trans hCH, hQinv.2.1, hQinv.2.2⟩
@@ -109,12 +111,12 @@ theorem exists_isPoint148Q_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 
       have hLbH : Lb ≤ H := (le_centralizer_of_mem_thetaComponentsAt hLbA.1).trans hCH
       have hM : A ≤ Subgroup.normalizer
           ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) :=
-        le_normalizer_sup (A := A) hLbN hAH
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := A) hLbN hAH
       have hCM : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤ Subgroup.normalizer
           ((Lb ⊔ pPrimeCoreOf 3 H : Subgroup G) : Set G) := by
         have h1 : pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) ≤
             Subgroup.centralizer ({b} : Set G) := (pPrimeCoreOf_le 3 _).trans hCA
-        exact le_normalizer_sup (A := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
+        exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (Bs := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
           (h1.trans hCLb) ((h1.trans hCH).trans (le_normalizer_pPrimeCoreOf 3 H))
       have hQLb : Q ≤ Lb ⊔ pPrimeCoreOf 3 H := by
         rw [hQA]
@@ -132,7 +134,7 @@ theorem exists_isPoint148Q_of (h422 : Sec4.Item4_22) (h45 : Sec4.Item4_5) (h142 
       exfalso
       have hQΔ : Q ≤ delta A (lB A) (Subgroup.centralizer ({b} : Set G)) := le_delta hQ.1 hQb'
       have hcomm := commutator_sup_le_pPrimeCoreOf hAc (Subgroup.zpowers_le.mpr hbA)
-      rw [centralizer_zpowers148] at hcomm
+      rw [centralizer_zpowers'] at hcomm
       refine hcontra (pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)))
         (coprime_card_pPrimeCoreOf 3 _)
         (inf_le_right.trans (le_normalizer_pPrimeCoreOf 3 _)) ?_

@@ -47,7 +47,7 @@ theorem ggF4QGeFourA2_of_tableBPos_PSU
     have hM_eq : coxeterMatrix D.isFiniteType = CoxeterMatrix.B 3 := by
       change coxeterMatrix (Symplectic.isFiniteType_cartanC 3) = _
       have hC : GGIntCartan (CoxeterMatrix.B 3) (Symplectic.cartanC 3) := by
-        rw [cartanC_eq_cartanMatrixB]
+        rw [cartanC_eq_cartanMatrixB']
         exact ggIntCartan_B 3
       exact coxeterMatrix_eq_of_ggIntCartan _ hC
     have hadm : StatedLieAdmissible .PSU 6 2 (t + 1) :=

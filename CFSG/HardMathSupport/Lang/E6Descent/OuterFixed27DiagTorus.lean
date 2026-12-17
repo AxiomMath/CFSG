@@ -60,11 +60,6 @@ theorem torusGroup_le_Dgrp : torusGroup Tag.E6 K ≤ Dgrp K := by
   rw [torusElt_eq_rootDiagUnit]
   exact rootDiagUnit_mem_Dgrp _
 
-theorem torusGroup_le_adjointGroup : torusGroup Tag.E6 K ≤ adjointGroup Tag.E6 K :=
-  (Subgroup.closure_le _).2 (by
-    rintro _ ⟨⟨i, t⟩, rfl⟩
-    exact torusElt_mem_adjointGroup i t)
-
 theorem torusGroup_le_monomialSubgroup : torusGroup Tag.E6 K ≤ monomialSubgroup Tag.E6 K :=
   le_sup_left
 
@@ -254,7 +249,7 @@ variable [Finite K]
 theorem inf_Dgrp_adjoint_eq (h3 : 3 ∣ Nat.card K - 1) (hD : ¬ Dgrp K ≤ adjointGroup Tag.E6 K) :
     Dgrp K ⊓ adjointGroup Tag.E6 K = torusGroup Tag.E6 K := by
   have hHT : torusGroup Tag.E6 K ≤ Dgrp K ⊓ adjointGroup Tag.E6 K :=
-    le_inf torusGroup_le_Dgrp torusGroup_le_adjointGroup
+    le_inf torusGroup_le_Dgrp RankThree.Classical2.torusGroup_le_adjointGroup_E6
   have hTD : Dgrp K ⊓ adjointGroup Tag.E6 K ≤ Dgrp K := inf_le_left
   have hcard := card_torusGroup_mul_three (K := K) h3
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hHT
@@ -298,7 +293,7 @@ theorem not_three_dvd_relIndex_monomial (h3 : 3 ∣ Nat.card K - 1) :
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   set r := (monomialSubgroup Tag.E6 K).relIndex (adjointGroup Tag.E6 K) with hr
   have hrel := Subgroup.relIndex_mul_card (monomialSubgroup Tag.E6 K) (adjointGroup Tag.E6 K)
-  rw [inf_of_le_left monomialSubgroup_le_adjointGroup', card_monomialSubgroup, card_weylGroup_E6,
+  rw [inf_of_le_left monomialSubgroup_le_adjointGroup', card_monomialSubgroup, Timmesfeld.Tables.T1b.card_weylGroup_E6,
     card_adjointGroup_E6] at hrel
   have hH := card_torusGroup_E6 (K := K)
   rw [Nat.gcd_eq_right h3] at hH
@@ -336,15 +331,6 @@ theorem weyl_pow_three_eq_one {y : ModGL Tag.E6 K} {w : WeylGroup Tag.E6}
 theorem weyl_eq_one_of_mem_Dgrp {y : ModGL Tag.E6 K} {w : WeylGroup Tag.E6} (hy : y ∈ Dgrp K)
     (hyw : MapsRootLines (y : (Module.End K (RootModule Tag.E6 K))ˣ) w) : w = 1 :=
   MapsRootLines.unique hyw (mapsRootLines_of_mem_Dgrp hy)
-
-theorem exists_cube_root (h3 : 3 ∣ Nat.card K - 1) : ∃ ζ : Kˣ, ζ ^ 3 = 1 ∧ orderOf ζ = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype Kˣ := Fintype.ofFinite _
-  have hdvd : 3 ∣ Fintype.card Kˣ := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-    exact h3
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card 3 hdvd
-  exact ⟨ζ, by rw [← hζ]; exact pow_orderOf_eq_one ζ, hζ⟩
 
 theorem exists_fixed_group {ζ : Kˣ} (hζ : ζ ^ 3 = 1) (hζ' : orderOf ζ = 3)
     {w : WeylGroup Tag.E6} (hw3 : w ^ 3 = 1) :

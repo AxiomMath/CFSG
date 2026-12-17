@@ -49,17 +49,17 @@ theorem B0form_apply (x y : V4) : B0form x y = B0 x y := rfl
 theorem Qf_polar : ∀ x y : V4, Qf (x + y) = Qf x + Qf y + B0 x y := by decide +kernel
 
 theorem a6_ind {P : Perm (Fin 6) → Prop} (h1 : P 1) (hmul : ∀ a b, P a → P b → P (a * b))
-    (h3 : ∀ σ : Perm (Fin 6), σ.support.card = 3 → P σ) :
+    (h3 : ∀ σ : Perm (Fin 6), σ.supportFinset.card = 3 → P σ) :
     ∀ σ ∈ alternatingGroup (Fin 6), P σ := by
   intro σ hσ
   rw [← Perm.closure_three_cycles_eq_alternating] at hσ
   induction hσ using Subgroup.closure_induction'' with
-  | mem x hx => exact h3 x hx.card_support
-  | inv_mem x hx => exact h3 x⁻¹ (by rw [Perm.support_inv]; exact hx.card_support)
+  | mem x hx => exact h3 x hx.card_supportFinset
+  | inv_mem x hx => exact h3 x⁻¹ (by rw [Perm.supportFinset_inv]; exact hx.card_supportFinset)
   | one => exact h1
   | mul x y _ _ hx hy => exact hmul x y hx hy
 
-theorem B0_inv_three : ∀ k : Fin 2, ∀ σ : Perm (Fin 6), σ.support.card = 3 →
+theorem B0_inv_three : ∀ k : Fin 2, ∀ σ : Perm (Fin 6), σ.supportFinset.card = 3 →
     ∀ x y : V4, B0 (Matrix.mulVec (Rm k σ) x) (Matrix.mulVec (Rm k σ) y) = B0 x y := by
   decide +kernel
 

@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F48.Core
 public import CFSG.Milestones.ASVolI.F4L3
 public import CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -47,53 +48,6 @@ def burnsideF48_dSL (a b c : K) (h : a * b * c = 1) : Matrix.SpecialLinearGroup 
 
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
-theorem burnsideF48_mem_stabilizer_iff {n : ℕ} {K : Type} [Field K]
-    (W : Submodule K (Fin n → K)) (A : Matrix.SpecialLinearGroup (Fin n) K) :
-    A ∈ stabilizer W ↔
-      ∀ v : Fin n → K, (A : Matrix (Fin n) (Fin n) K).mulVec v ∈ W ↔ v ∈ W := by
-  have hinv : ((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *
-      (A : Matrix (Fin n) (Fin n) K) = 1 := coe_inv_mul_coe A
-  have hmul : (A : Matrix (Fin n) (Fin n) K) *
-      ((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-  rw [mem_stabilizer]
-  constructor
-  · intro h v
-    constructor
-    · intro hv
-      rw [← h] at hv
-      obtain ⟨w, hw, hwv⟩ := hv
-      have h2 : (A : Matrix (Fin n) (Fin n) K).mulVec w = (A : Matrix (Fin n) (Fin n) K).mulVec v :=
-        hwv
-      have : w = v := by
-        calc w = ((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec
-              ((A : Matrix (Fin n) (Fin n) K).mulVec w) := by
-              rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
-          _ = ((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec
-              ((A : Matrix (Fin n) (Fin n) K).mulVec v) := by rw [h2]
-          _ = v := by rw [Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
-      rw [this] at hw
-      exact hw
-    · intro hv
-      rw [← h]
-      exact ⟨v, hv, rfl⟩
-  · intro h
-    ext x
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact (h w).2 hw
-    · intro hx
-      have hv : ((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec x
-          ∈ W := by
-        refine (h _).1 ?_
-        rw [Matrix.mulVec_mulVec, hmul, Matrix.one_mulVec]
-        exact hx
-      refine ⟨_, hv, ?_⟩
-      show (A : Matrix (Fin n) (Fin n) K).mulVec
-        (((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K).mulVec x) = x
-      rw [Matrix.mulVec_mulVec, hmul, Matrix.one_mulVec]
-
-open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem burnsideF48_mem_flag_one {K : Type} [Field K] (v : Fin 3 → K) :
     v ∈ flagSpace 3 K 1 ↔ v 1 = 0 ∧ v 2 = 0 := by
   rw [mem_flagSpace]
@@ -124,14 +78,14 @@ theorem burnsideF48_mem_stab_one {K : Type} [Field K] (A : Matrix.SpecialLinearG
     A ∈ stabilizer (flagSpace 3 K 1) ↔ ∀ v : Fin 3 → K,
       ((A : Matrix (Fin 3) (Fin 3) K).mulVec v 1 = 0 ∧ (A : Matrix (Fin 3) (Fin 3) K).mulVec v 2 = 0) ↔
         (v 1 = 0 ∧ v 2 = 0) := by
-  rw [burnsideF48_mem_stabilizer_iff]
+  rw [burnsideF4d_Y1_mem_stabilizer_iff]
   simp only [burnsideF48_mem_flag_one]
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem burnsideF48_mem_stab_two {K : Type} [Field K] (A : Matrix.SpecialLinearGroup (Fin 3) K) :
     A ∈ stabilizer (flagSpace 3 K 2) ↔ ∀ v : Fin 3 → K,
       (A : Matrix (Fin 3) (Fin 3) K).mulVec v 2 = 0 ↔ v 2 = 0 := by
-  rw [burnsideF48_mem_stabilizer_iff]
+  rw [burnsideF4d_Y1_mem_stabilizer_iff]
   simp only [burnsideF48_mem_flag_two]
 
 theorem burnsideF48_nMat_mulVec (v : Fin 3 → K) :
@@ -219,15 +173,6 @@ theorem burnsideF48_wSL_ne_mul {k l : Matrix.SpecialLinearGroup (Fin 3) K}
     exact (h2.2 (by simp)).2
   have h4 := ((burnsideF48_mem_stab_two _).1 hl ![0, 0, 1]).1 h3
   simp at h4
-
-open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
-theorem burnsideF48_proj_eq_mat {A B : Matrix.SpecialLinearGroup (Fin 3) K}
-    (h : proj 3 K A = proj 3 K B) :
-    ∃ c : K, (B : Matrix (Fin 3) (Fin 3) K) = (A : Matrix (Fin 3) (Fin 3) K) * Matrix.scalar (Fin 3) c := by
-  obtain ⟨c, -, hc⟩ := mem_scalars.1 (proj_eq_proj_iff.1 h)
-  refine ⟨(c : K), ?_⟩
-  have hB : B = A * (A⁻¹ * B) := (mul_inv_cancel_left A B).symm
-  rw [hB, Matrix.SpecialLinearGroup.coe_mul, hc]
 
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
 theorem burnsideF48_unitri_cent {u : Kˣ} (hu : u ≠ 1) {q : projectiveSL 3 K}
@@ -352,17 +297,6 @@ theorem burnsideF48_L3_cartan_proj [Finite K] (hK : 3 ≤ Nat.card K) :
 end L3Core
 
 
-theorem burnsideF48_pCoreOf_le_self {E : Type} [Group E] (p : ℕ) (H : Subgroup E) :
-    pCoreOf p H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem burnsideF48_pCoreOf_conj {E : Type} [Group E] {p : ℕ} {H : Subgroup E} {g q : E}
-    (hg : g ∈ H) (hq : q ∈ pCoreOf p H) : g * q * g⁻¹ ∈ pCoreOf p H := by
-  obtain ⟨q₀, hq₀, rfl⟩ := hq
-  have : (CFSG.pCore p ↥H).Normal := CFSG.LieType.BorelTits.pCore_normal p
-  exact ⟨⟨g, hg⟩ * q₀ * ⟨g, hg⟩⁻¹, (inferInstance : (CFSG.pCore p ↥H).Normal).conj_mem q₀ hq₀ ⟨g, hg⟩,
-    by simp⟩
-
 theorem burnsideF48_mem_map_map {G' E : Type} [Group G'] [Group E] {Gp : Subgroup E}
     (ε : G' ≃* ↥Gp) (U : Subgroup G') (g : G') :
     ((ε g : ↥Gp) : E) ∈ (U.map ε.toMonoidHom).map Gp.subtype ↔ g ∈ U := by
@@ -462,8 +396,8 @@ theorem burnsideF48_cartanFPF_of_data_three {κ : ChF.GLKind} {p f : ℕ} {E : T
     have hSP : (U.map ε.toMonoidHom).map Gp.subtype ≤ Gp ⊓ M₁ := by
       rintro _ ⟨x, ⟨u, hu, rfl⟩, rfl⟩
       exact Subgroup.mem_inf.2 ⟨(ε u).2, (hP₁ u).2 (hUP hu)⟩
-    have hcore := burnsideF48_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
-    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (burnsideF48_pCoreOf_le_self p _ hq)).1
+    have hcore := burnsideF4b_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
+    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _ hq)).1
     set q₀ : G' := ε.symm ⟨q, hqGp⟩ with hq₀
     have hιq₀ : ι q₀ = q := by simp [hι, hq₀]
     have hq₀U : q₀ ∈ U := by
@@ -530,8 +464,8 @@ theorem burnsideF48_cartanFPF_of_data_four {κ : ChF.GLKind} {p f : ℕ} {E : Ty
     have hSP : (U.map ε.toMonoidHom).map Gp.subtype ≤ Gp ⊓ M₁ := by
       rintro _ ⟨x, ⟨u, hu, rfl⟩, rfl⟩
       exact Subgroup.mem_inf.2 ⟨(ε u).2, (hP₁ u).2 (hUP hu)⟩
-    have hcore := burnsideF48_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
-    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (burnsideF48_pCoreOf_le_self p _ hq)).1
+    have hcore := burnsideF4b_pCoreOf_le_sylow hp hU hSP (inf_le_left : Gp ⊓ M₁ ≤ Gp)
+    have hqGp : q ∈ Gp := (Subgroup.mem_inf.1 (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le p _ hq)).1
     set q₀ : G' := ε.symm ⟨q, hqGp⟩ with hq₀
     have hιq₀ : ι q₀ = q := by simp [hι, hq₀]
     have hq₀U : q₀ ∈ U := by
@@ -609,7 +543,7 @@ private theorem burnsideF48_L3_comap_nativeParabolic (q : ℕ) (K : Type) [Field
               Set (Fin 3))) :=
     Iff.rfl
   refine h1.trans ?_
-  rw [burnsideF4d_Y1_mem_rawStabilizer, burnsideF4d_Y1_image_one,
+  rw [ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one,
     burnsideF4d_Y1_mem_stabilizer_iff]
   have key : ∀ (S : Set (Fin 3)) (i : ℕ), S = {p : Fin 3 | (p : ℕ) < i} →
       ((∀ v : Fin 3 → K, (A : Matrix (Fin 3) (Fin 3) K).mulVec v ∈
@@ -697,7 +631,7 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF48_concl_L3 (hF : F_4_5) (hcompat : ChF.NativeChartCompatibilityGoal)
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .L3 p f Gp M₁ M₂) (hq : 3 ≤ p ^ f) : ChF.F48Concl .L3 p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .L3
   have hL : ChF.GLKind.L3.IsLie :=

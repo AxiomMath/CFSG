@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
 import CFSG.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 import CFSG.FeitThompson.Representations.RationalAlgebraicIntegerIsInteger
+import CFSG.Shared.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 
 public section
 
@@ -14,16 +15,6 @@ namespace CFSG.FeitThompson
 open Module
 
 variable {G : Type*} [Group G]
-
-theorem isIntegral_apply_of_mem_span_Irr [Finite G] {f : G → ℂ}
-    (hf : f ∈ Submodule.span ℤ (Irr G)) (x : G) : IsIntegral ℤ (f x) := by
-  induction hf using Submodule.span_induction with
-  | mem χ hχ => obtain ⟨V, -, rfl⟩ := mem_Irr.1 hχ; exact FDRep.isIntegral_character V x
-  | zero => simpa using isIntegral_zero
-  | add g h _ _ hg hh => simpa using hg.add hh
-  | smul a g _ hg =>
-      have ha : IsIntegral ℤ ((a : ℂ)) := isIntegral_intCast a
-      simpa using ha.mul hg
 
 theorem exists_int_apply_one_of_mem_span_Irr {f : G → ℂ}
     (hf : f ∈ Submodule.span ℤ (Irr G)) : ∃ n : ℤ, f 1 = n := by
@@ -117,7 +108,7 @@ theorem exists_int_of_eq_on_punctured_subgroup [Finite G] {Z : Subgroup G} (hZ :
   obtain ⟨z₀, hz₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hZ
   have hcint : IsIntegral ℤ c := by
     rw [← hc z₀ z₀.2 (fun h => hz₀ (Subtype.ext h))]
-    exact isIntegral_apply_of_mem_span_Irr hf _
+    exact isIntegral_of_mem_span_Irr hf _
   exact (Complex.isIntegral_int_iff_exists_int_of_exists_rat hrat).1 hcint
 
 end CFSG.FeitThompson

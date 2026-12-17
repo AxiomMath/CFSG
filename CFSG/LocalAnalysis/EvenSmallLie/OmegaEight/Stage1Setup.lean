@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Sylow
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Coord
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,19 +12,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Stage1
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem sup_comm_of {A B : Subgroup G} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x y : G}
-    (hx : x ∈ A ⊔ B) (hy : y ∈ A ⊔ B) : x * y = y * x := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hAB hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hAB hy
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
-    _ = (a * a') * (b * b') := by group
-    _ = (a' * a) * (b' * b) := by rw [hA a ha a' ha', hB b hb b' hb']
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [hAB a ha b' hb']
-    _ = a' * b' * (a * b) := by group
 
 structure Setup (ε : Eps) (t : G) (L U Q P : Subgroup G) (a : G) (ψ : V6 → G) (p : Fin 6 → G) :
     Prop where
@@ -75,7 +64,7 @@ theorem centralizer_E :
 
 theorem P_le_normalizer_E : P ≤ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
   intro x hx
-  have : x ∈ P ⊔ zpowers t := mem_sup_left hx
+  have : x ∈ P ⊔ zpowers t := Subgroup.mem_sup_left hx
   rw [← hS.shape.normalizer_eq] at this
   exact this.2
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatLieCartanTools
 public import CFSG.Quasithin.H13.NQCatLieMultL34
 public import CFSG.Quasithin.H13.NQCatCartanL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
@@ -53,7 +54,7 @@ theorem eq_of_proj_tv_eq {c c' : K}
 theorem torusConcl_l3 [Finite K] [CharP K 2] : TorusConcl (projectiveSL 3 K) False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
+  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
   have hcomm : ∀ a ∈ dL3 K, ∀ b ∈ dL3 K, a * b = b * a := by
     rintro _ ⟨_, ⟨s, rfl⟩, rfl⟩ _ ⟨_, ⟨s', rfl⟩, rfl⟩
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, mul_comm s s']

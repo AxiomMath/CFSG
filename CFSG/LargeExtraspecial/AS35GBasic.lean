@@ -42,8 +42,6 @@ theorem normalizer_Qa (g : G) :
     normalizer (S.Qa g : Set G) = centralizer ({g * S.z * g⁻¹} : Set G) :=
   normalizer_QG (S.conjBy g)
 
-theorem isPGroup_Qa (g : G) : IsPGroup 2 (S.Qa g) := (S.conjBy g).isPGroup_QG
-
 theorem isPGroup_tiP (g : G) : IsPGroup 2 (S.tiP g) := (isPGroup_Qa S g).to_le inf_le_left
 
 theorem t_mem_tiP {g : G} (hgz : g * S.z * g⁻¹ ∈ S.M) : g * S.z * g⁻¹ ∈ S.tiP g :=
@@ -105,9 +103,6 @@ theorem tightlyEmbedded_Qa (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g ∈ S
   rw [S.Qa_eq_map]
   exact tightlyEmbedded_map_equiv _ (tightlyEmbedded_QG S hTI) (MulAut.conj g)
 
-theorem isSylowOf_self {P : Subgroup G} (hP : IsPGroup 2 P) : IsSylowOf 2 P P :=
-  isSylowOf_iff.mpr ⟨le_rfl, hP, by rw [Subgroup.relIndex_self]; norm_num⟩
-
 theorem normalizer_tiP_le (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g ∈ S.M) {g : G}
     (hgz : g * S.z * g⁻¹ ∈ S.M) :
     normalizer (S.tiP g : Set G) ≤ centralizer ({g * S.z * g⁻¹} : Set G) := by
@@ -152,7 +147,7 @@ theorem card_tiR_eq_card_tiP (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g ∈
     Nat.card (S.tiR g) = Nat.card (S.tiP g) := by
   have hT : IsSylowOf 2 (S.tiP g) (S.Qa g ⊓ normalizer (S.QG : Set G)) := by
     rw [normalizer_QG]
-    exact isSylowOf_self (isPGroup_tiP S g)
+    exact CGT.PushingUpLit.SolKNA.isSylowOf_self_two (isPGroup_tiP S g)
   have hKJ : Odd (Nat.card (S.QG ⊓ S.Qa g : Subgroup G)) := by
     rw [QG_inf_Qa_eq_bot S hTI hgM, Subgroup.card_bot]
     exact odd_one
@@ -160,7 +155,7 @@ theorem card_tiR_eq_card_tiP (hTI : ∀ g : G, S.QG ⊓ S.Qa g ≠ ⊥ → g ∈
     rw [S.card_Qa]
   have h := CFSG.ComponentClassification.Asc76.Lemma22.card_inf_normalizer
     (tightlyEmbedded_QG S hTI) (tightlyEmbedded_Qa S hTI g) hKJ hfac hT (tiP_ne_bot S hgz)
-    (isSylowOf_self S.isPGroup_QG) (tiP_le_normalizer S g)
+    (CGT.PushingUpLit.SolKNA.isSylowOf_self_two S.isPGroup_QG) (tiP_le_normalizer S g)
   rwa [QG_inf_normalizer_tiP S hTI hgM hgz] at h
 
 end AschTI

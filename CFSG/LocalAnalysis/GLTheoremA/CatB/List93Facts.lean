@@ -10,32 +10,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
 namespace List93
 
-theorem catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs S Q) : catalogIs T Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-theorem catalogIs_mono {S : Type} [Group S] {P Q : TauCeti.CFSGIndex → Prop}
-    (hPQ : ∀ i, P i → Q i) (h : catalogIs S P) : catalogIs S Q := by
-  obtain ⟨i, hi, hf⟩ := h
-  exact ⟨i, hPQ i hi, hf⟩
-
-theorem isChevSimple_of_mulEquiv {r : ℕ} {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsChevSimple r S) : IsChevSimple r T :=
-  h.imp (catalogIs_of_mulEquiv e) (catalogIs_of_mulEquiv e)
-
-theorem card_mod_three_of_even {q : TauCeti.PrimePower} (h2 : q.p = 2) (he : Even q.exponent) :
-    q.card % 3 = 1 := by
-  obtain ⟨k, hk⟩ := he
-  rw [TauCeti.PrimePower.card_def, h2, hk, ← two_mul, pow_mul]
-  norm_num [Nat.pow_mod]
-
-theorem card_mod_three_of_odd {q : TauCeti.PrimePower} (h2 : q.p = 2) (ho : Odd q.exponent) :
-    q.card % 3 = 2 := by
-  obtain ⟨k, hk⟩ := ho
-  rw [TauCeti.PrimePower.card_def, h2, hk, pow_succ, pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
 @[expose] def l2Two : TauCeti.CFSGIndex → Prop :=
   onLie fun d => match d with | .A 1 q => q.p = 2 | _ => False
 

@@ -113,7 +113,7 @@ theorem closure_conjugatesOf_eq_and_isBenderGroup [Finite G] (hz : orderOf z = 2
   rcases hZD with hrank | ⟨u, -, -, hDu, -, hcomm, -, -, hBender, -, -⟩
   · exfalso
     have h2 : 2 ≤ CFSG.Assembly.twoRank ↥F :=
-      CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound ↥F hFnab' hFeven
+      Assembly.LowTwoRank.two_le_twoRank ↥F hFnab' hFeven
     have h3 : CFSG.Open.twoRank ↥F ≤ CFSG.Open.twoRank ↥L :=
       CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_injective (Subgroup.inclusion hFL)
         (Subgroup.inclusion_injective hFL)
@@ -147,7 +147,7 @@ theorem closure_conjugatesOf_eq_and_isBenderGroup [Finite G] (hz : orderOf z = 2
     rw [hu1, Subgroup.zpowers_one_eq_bot, sup_bot_eq] at hDu
     exact hDu
   obtain ⟨e, -⟩ := exists_mulEquiv_derivedBar ↥L hD hO
-  have hLB : BenderSuzuki.IsBenderGroup ↥L := isBenderGroup_of_mulEquiv e hBender
+  have hLB : BenderSuzuki.IsBenderGroup ↥L := CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hBender
   have hconj : ∀ t ∈ L, orderOf t = 2 → IsConj z t := by
     intro t ht ht2
     have h := CFSG.Asc75.isConj_of_involutions_bender hLB
@@ -237,7 +237,7 @@ theorem lemma_3_9_simple_of_ZD (hZD : S_ZD) [IsSimpleGroup G] (hnab : ∃ a b : 
     (hZD G (conjugatesOf z) H (isInvariantInvolutionSet hz) hPD)
   refine ⟨?_, ?_⟩
   · rw [hLT] at hLB
-    exact isBenderGroup_of_mulEquiv Subgroup.topEquiv.symm hLB
+    exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv Subgroup.topEquiv.symm hLB
   · obtain ⟨-, ⟨x, hx, hxH⟩, hb, -⟩ := hPD
     refine isStronglyEmbeddedOrder_of_involutions hH hxH
       ((isInvariantInvolutionSet hz).1 x hx) ?_

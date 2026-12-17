@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P518B2ERot
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1Geo
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -19,20 +20,6 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 theorem eDist_le_two {v β w : V} (h1 : Γ.Adj v β) (h2 : Γ.Adj β w) : Γ.dist v w ≤ 2 := by
   have := SimpleGraph.dist_le (SimpleGraph.Walk.cons h1 (SimpleGraph.Walk.cons h2 .nil))
   simpa using this
-
-theorem eExists_mid (F : FanTree Γ G) {v w : V} (h : Γ.dist v w = 2) :
-    ∃ u, Γ.Adj v u ∧ Γ.Adj u w := by
-  obtain ⟨p, hp⟩ := F.isTree.connected.exists_walk_length_eq_dist v w
-  rw [h] at hp
-  cases p with
-  | nil => simp at hp
-  | cons h1 p' =>
-    cases p' with
-    | nil => simp at hp
-    | cons h2 p'' =>
-      cases p'' with
-      | nil => exact ⟨_, h1, h2⟩
-      | cons _ _ => simp at hp
 
 theorem eMoves_smul (F : FanTree Γ G) {v β : V} {x q : G} (hx : x • v = v)
     (hβ : Γ.Adj v β) (h : x * q * x⁻¹ * q⁻¹ ∈ ballStab Γ G 2 v) (hm : EMoves Γ q v β) :

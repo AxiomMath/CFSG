@@ -38,12 +38,6 @@ theorem cj_subOf_eq' {L K : List Tab} (hL : subOK n L = true) (hK : subOK n K = 
     rw [← h3]
     simpa [mul_assoc] using hl
 
-theorem conjAut_eq_map_conj {W : Type*} [CommGroup W] (g : MulAut W) (A : Subgroup (MulAut W)) :
-    B1.conjAut g A = A.map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [B1.mem_conjAut, Subgroup.mem_map_equiv]
-  simp
-
 theorem exists_conj_le_sylow_sub {G : Type*} [Group G] [Finite G] {H T A : Subgroup G}
     (hTH : T ≤ H) (hTp : IsPGroup 2 T) (hidx : ¬ 2 ∣ (T.subgroupOf H).index) (hAH : A ≤ H)
     (hAp : IsPGroup 2 A) : ∃ g ∈ H, cj g A ≤ T := by

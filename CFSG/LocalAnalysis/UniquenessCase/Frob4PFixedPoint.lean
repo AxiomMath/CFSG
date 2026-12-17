@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,32 +35,6 @@ private theorem eq_one_of_commute_of_prime_card {P₀ : Subgroup G} {d y : G}
     have hhC : (⟨h, hh⟩ : P₀) ∈ C := by rw [hC]; exact Subgroup.mem_top _
     have hh' := Subgroup.mem_subgroupOf.mp hhC
     exact (Subgroup.mem_centralizer_iff.mp hh' d (Set.mem_singleton d)).symm
-
-omit [Finite G] in
-private theorem normalizer_le_normalizer_center_map (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer (((Subgroup.center T).map T.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro g hg z hz
-  obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hz
-  have hgT : ∀ t : T, g * (t : G) * g⁻¹ ∈ T :=
-    fun t => (Subgroup.mem_normalizer_iff.mp hg (t : G)).mp t.2
-  let w' : T := ⟨g * (w : G) * g⁻¹, hgT w⟩
-  have hw' : w' ∈ Subgroup.center T := by
-    rw [Subgroup.mem_center_iff]
-    intro t
-    apply Subtype.ext
-    have hgt : g⁻¹ * (t : G) * g ∈ T :=
-      (Subgroup.mem_normalizer_iff.mp hg _).mpr (by
-        rw [show g * (g⁻¹ * (t : G) * g) * g⁻¹ = (t : G) from by group]
-        exact t.2)
-    have hc := congrArg Subtype.val ((Subgroup.mem_center_iff.mp hw) ⟨g⁻¹ * (t : G) * g, hgt⟩)
-    simp only [Subgroup.coe_mul] at hc
-    calc (t : G) * (g * (w : G) * g⁻¹)
-        = g * ((g⁻¹ * (t : G) * g) * (w : G)) * g⁻¹ := by group
-      _ = g * ((w : G) * (g⁻¹ * (t : G) * g)) * g⁻¹ := by rw [hc]
-      _ = (g * (w : G) * g⁻¹) * (t : G) := by group
-  exact Subgroup.mem_map.mpr ⟨w', hw', rfl⟩
 
 theorem frob4P_exists_fixed_of_abelian {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hr : r.Prime)
     {V P₀ : Subgroup G} (hV : IsPGroup 2 V) (hV1 : V ≠ ⊥) (hVab : IsMulCommutative V)
@@ -263,7 +238,7 @@ theorem frob4P_exists_fixed_of_frobenius {p r : ℕ} (hp : p.Prime) (hp2 : p ≠
       simpa using this
     exact Subtype.ext (Subtype.ext h1)
   have hnormZT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
-    simpa only [Z] using normalizer_le_normalizer_center_map T
+    simpa only [Z] using normalizer_le_normalizer_mapped_center T
   have hP₀Z : P₀ ≤ normalizer (Z : Set G) := hP₀T.trans hnormZT
   have hfixZ : ∀ y ∈ P₀, y ≠ 1 → ∀ v ∈ Z, v * y = y * v → v = 1 :=
     fun y hy hy1 v hv hcomm => hfix y hy hy1 v (hZT hv) hcomm

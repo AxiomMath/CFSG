@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.RonanE111Sec
 public import CFSG.Quasithin.Background.RonanE111Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,78 +26,10 @@ theorem e2_conjSub_map (ι : Q →* H) (t : Q) (S : Subgroup Q) :
   ext x
   simp [MulAut.conj_apply, map_mul, map_inv]
 
-theorem e2_semisimple_map (ι : Q →* H) (hι : Function.Injective ι) {T D Y : Subgroup Q}
-    {𝒟 : Set (Subgroup Q)} (h : SemisimpleMod T D Y 𝒟) :
-    SemisimpleMod (T.map ι) (D.map ι) (Y.map ι) ((fun L : Subgroup Q => L.map ι) '' 𝒟) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rintro _ ⟨S, hS, rfl⟩
-    exact Subgroup.map_mono (h.Y_le S hS)
-  · rintro _ ⟨S, hS, rfl⟩
-    exact Subgroup.map_mono (h.le_D S hS)
-  · rintro _ ⟨S, hS, rfl⟩ N hYN hNS hnorm
-    have hYN₀ : Y ≤ N.comap ι := fun y hy => hYN (Subgroup.mem_map_of_mem ι hy)
-    have hN₀S : N.comap ι ≤ S := by
-      intro x hx
-      obtain ⟨s, hs, hsx⟩ := Subgroup.mem_map.mp (hNS (show ι x ∈ N from hx))
-      rw [hι hsx] at hs
-      exact hs
-    have hN₀n : ((N.comap ι).subgroupOf S).Normal := by
-      refine normal_subgroupOf_of_conj hN₀S fun s hs n hn => ?_
-      have hn' : ι n ∈ N := hn
-      have hsS : ι s ∈ S.map ι := Subgroup.mem_map_of_mem ι hs
-      have hnS : ι n ∈ S.map ι := hNS hn'
-      have key : ι s * ι n * (ι s)⁻¹ ∈ N :=
-        Subgroup.mem_subgroupOf.mp
-          (hnorm.conj_mem ⟨ι n, hnS⟩ (Subgroup.mem_subgroupOf.mpr hn') ⟨ι s, hsS⟩)
-      show s * n * s⁻¹ ∈ N.comap ι
-      rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
-      exact key
-    have hNr : N ≤ ι.range := fun x hx => by
-      obtain ⟨y, _, hy⟩ := Subgroup.mem_map.mp (hNS hx)
-      exact MonoidHom.mem_range.mpr ⟨y, hy⟩
-    have hNeq : (N.comap ι).map ι = N := Subgroup.map_comap_eq_self hNr
-    rcases h.simple S hS (N.comap ι) hYN₀ hN₀S hN₀n with hN | hN
-    · left
-      rw [← hNeq, hN]
-    · right
-      rw [← hNeq, hN]
-  · rintro _ ⟨S, hS, rfl⟩ hle
-    rw [← Subgroup.map_commutator] at hle
-    exact h.nonab S hS ((Subgroup.map_le_map_iff_of_injective hι).mp hle)
-  · rintro _ ⟨S, hS, rfl⟩ _ ⟨T, hT, rfl⟩ hne
-    have hST : S ≠ T := fun e => hne (congrArg (fun L : Subgroup Q => L.map ι) e)
-    rw [← Subgroup.map_commutator]
-    exact Subgroup.map_mono (h.comm S hS T hT hST)
-  · have hG : ⨆ S ∈ (fun L : Subgroup Q => L.map ι) '' 𝒟, S = (⨆ S ∈ 𝒟, S).map ι := by
-      rw [iSup_image]
-      simp only [Subgroup.map_iSup]
-    rw [hG, h.gen]
-  · rintro _ ⟨S, hS, rfl⟩ t ht
-    obtain ⟨t₀, ht₀, rfl⟩ := Subgroup.mem_map.mp ht
-    exact ⟨A1b.conjSub t₀ S, h.conj S hS t₀ ht₀, (e2_conjSub_map ι t₀ S).symm⟩
-  · rintro _ ⟨S, hS, rfl⟩ _ ⟨T, hT, rfl⟩
-    obtain ⟨t, ht, hts⟩ := h.trans S hS T hT
-    exact ⟨ι t, Subgroup.mem_map_of_mem ι ht, by rw [e2_conjSub_map, hts]⟩
-
-theorem e2_mem_normalizer_map_iff (ι : Q →* H) (hι : Function.Injective ι) (L : Subgroup Q)
-    (q : Q) :
-    ι q ∈ Subgroup.normalizer ((L.map ι : Subgroup H) : Set H) ↔
-      q ∈ Subgroup.normalizer (L : Set Q) := by
-  constructor
-  · intro hq
-    rw [Subgroup.mem_normalizer_iff] at hq ⊢
-    intro g
-    have e : ι q * ι g * (ι q)⁻¹ = ι (q * g * q⁻¹) := by simp [map_mul, map_inv]
-    have h1 := hq (ι g)
-    rw [e, Subgroup.mem_map_iff_mem hι, Subgroup.mem_map_iff_mem hι] at h1
-    exact h1
-  · intro hq
-    exact Subgroup.le_normalizer_map ι (Subgroup.mem_map_of_mem ι hq)
-
 theorem e2_normalizer_map_le [Finite H] (ι : Q →* H) {A B : Subgroup Q}
     (hAB : A ≤ Subgroup.normalizer (B : Set Q)) :
     A.map ι ≤ Subgroup.normalizer ((B.map ι : Subgroup H) : Set H) := by
-  refine sec_le_normalizer_of_conj fun a ha g hg => ?_
+  refine CFSG.le_normalizer_of_conj fun a ha g hg => ?_
   obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hg
   have h1 := (Subgroup.mem_normalizer_iff.mp (hAB hx) y).mp hy
@@ -107,7 +42,7 @@ theorem e2_secData_map [Finite H] (ι : Q →* H) (hι : Function.Injective ι) 
     SecData (M.map ι) (XM.map ι) (YM.map ι) ((fun L : Subgroup Q => L.map ι) '' ℒ) := by
   obtain ⟨hSM, ⟨L₀, hL₀⟩, hX, hMX, hMY, hsol⟩ := hS
   have hsolY := hsol
-  refine ⟨e2_semisimple_map ι hι hSM, ⟨L₀.map ι, Set.mem_image_of_mem _ hL₀⟩,
+  refine ⟨SemisimpleMod.map_of_injective ι hι hSM, ⟨L₀.map ι, Set.mem_image_of_mem _ hL₀⟩,
     e2_normalizer_map_le ι hX, e2_normalizer_map_le ι hMX, e2_normalizer_map_le ι hMY, ?_⟩
   exact Group.isSolvable_of_surjective (f := (YM.equivMapOfInjective ι hι).toMonoidHom)
     (YM.equivMapOfInjective ι hι).surjective
@@ -453,7 +388,7 @@ theorem e2q_move {Q : Type} [Group Q] [Finite Q] {Vq : Subgroup Q}
       calc Lb = ⁅Lb, E1.barRad Q Vq⁆ := hd
         _ = ⊥ := hbot
     · apply hnot
-      refine sec_le_normalizer_of_conj fun b hb l hl' => ?_
+      refine CFSG.le_normalizer_of_conj fun b hb l hl' => ?_
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hb
       have h1 := hcon x hx l hl'
       have h2 : QuotientGroup.mk' (CFSG.solvableRadical Q) x * l *
@@ -549,9 +484,9 @@ theorem e2q_secData {Q : Type} [Group Q] [Finite Q] {Mq τ : Subgroup Q}
     obtain ⟨m', hm', rfl⟩ := hS'
     refine ⟨m' * m⁻¹, Mq.mul_mem hm' (Mq.inv_mem hm), ?_⟩
     rw [← A1b.conjSub_mul, inv_mul_cancel_right]
-  · exact sec_le_normalizer_of_conj fun x _ y hy => hYn x y hy
-  · exact sec_le_normalizer_of_conj fun x _ h hh => e2_conj_mem_perfectCore x hh
-  · exact sec_le_normalizer_of_conj fun m _ y hy => hYn m y hy
+  · exact CFSG.le_normalizer_of_conj fun x _ y hy => hYn x y hy
+  · exact CFSG.le_normalizer_of_conj fun x _ h hh => e2_conj_mem_perfectCore x hh
+  · exact CFSG.le_normalizer_of_conj fun m _ y hy => hYn m y hy
   · have : Group.IsSolvable (CFSG.solvableRadical Q) := A3.solvableRadical_isSolvable
     exact Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (inf_le_right : perfectCore (⊤ : Subgroup Q) ⊓
@@ -585,17 +520,6 @@ end QSection
 section GLevel
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem e2_sylow_subgroupOf_top {P S' : Subgroup G} (h : IsSylowIn 2 S' P) :
-    IsSylowIn 2 (S'.subgroupOf P) ⊤ := by
-  refine ⟨le_top, h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe h.le).symm, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact h.not_dvd_relIndex
-
-omit [Finite G] in
-theorem e2_top_map_subtype {P : Subgroup G} : (⊤ : Subgroup P).map P.subtype = P := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem e2_sec {P S V : Subgroup G} {n : ℕ} (hVP : V ≤ P) (hSyl : IsSylowIn 2 (S ⊓ P) P)
     (hE2 : E1.ETwo ↥P ((S ⊓ P).subgroupOf P) (V.subgroupOf P))

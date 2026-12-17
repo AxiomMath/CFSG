@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.KF135Chev2Core
 public import CFSG.RankThree.PartOne.LIT.RankPSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -9,9 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.KF135Chev2
 
 open Matrix CFSG.LieType.SeitzGeneration
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp sympForm)
-
-theorem card_galoisField_two {n : ℕ} (hn : n ≠ 0) : Nat.card (GaloisField 2 n) = 2 ^ n :=
-  GaloisField.card 2 n hn
 
 theorem card_galoisField_two_mul_cast {n : ℕ} (hn : 1 ≤ n) (r : ℕ) :
     ((Nat.card (GaloisField 2 (2 * n)) : ℕ) : ZMod r) = (((2 ^ n : ℕ) : ZMod r)) ^ 2 := by
@@ -32,7 +31,7 @@ theorem rankLE1_projSL_three_of_ne_one {n r : ℕ} (hn : 1 ≤ n) (hr : r.Prime)
     simpa [Units.ext_iff] using this
   have hN : ¬ r ∣ Nat.card ((Subgroup.center (GL (Fin 3) K)).subgroupOf H) :=
     CFSG.RankThree.PartOne.LIT.not_dvd_card_scalars (m := Fintype.card (Fin 3)) hr
-      (by simpa using CFSG.RankThree.PartOne.LIT.not_dvd_three hr (by omega)) H
+      (by simpa using LocalAnalysis.GLTheoremA.not_dvd_three_of_odd_prime hr (by omega)) H
       fun g hg hc => CFSG.RankThree.PartOne.LIT.pow_card_eq_one_of_det g hc (hH g hg)
   have hd : 2 ≤ CFSG.StandardType.OrdPNS.ordQ K r :=
     two_le_ordQ hr hrK (by rwa [card_galoisField_two (by omega)])
@@ -53,7 +52,7 @@ theorem rankLE1_projSp_two_of_ne {n r : ℕ} (hn : 1 ≤ n) (hr : r.Prime) (hr7 
     CFSG.RankThree.PartOne.LIT.mem_closure_form fun g hg => hg
   have hN : ¬ r ∣ Nat.card ((Subgroup.center (GL (Fin 2 ⊕ Fin 2) K)).subgroupOf H) :=
     CFSG.RankThree.PartOne.LIT.not_dvd_card_scalars (m := 2) hr
-      (CFSG.RankThree.PartOne.LIT.not_dvd_two hr hr2) H
+      (not_dvd_two hr hr2) H
       fun g hg hc => CFSG.RankThree.PartOne.LIT.sq_eq_one_of_form (sympForm 2 K)
         (CFSG.RankThree.PartOne.LIT.sympForm_det 2) g hc (hH g hg)
   have hK : ((Nat.card K : ℕ) : ZMod r) = ((2 ^ n : ℕ) : ZMod r) := by

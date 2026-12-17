@@ -4,6 +4,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.KF.QuadExt
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -78,8 +80,6 @@ theorem zeta_ne_inv {ζ : (Qext K)ˣ} (hζ : IsPrimitiveRoot ζ p) (h5 : 5 ≤ p
 
 theorem perm_sq_eq_one : ∀ π : Equiv.Perm (Fin 3), (∀ i, π (π i) = i) →
     π = 1 ∨ ∃ a b : Fin 3, a ≠ b ∧ π = Equiv.swap a b := by decide +kernel
-
-theorem exists_third : ∀ a b : Fin 3, a ≠ b → ∃ c : Fin 3, c ≠ a ∧ c ≠ b := by decide +kernel
 
 theorem classify {π : Equiv.Perm (Fin 3)} {ε : Fin 3 → Bool} {ζ : (Qext K)ˣ}
     (hζ : IsPrimitiveRoot ζ p) (h5 : 5 ≤ p)

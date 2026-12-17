@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5j
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5h
 public import CFSG.Quasithin.EmptyFaithful.S1421QA12Aut
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_13
 
 public section
 
@@ -28,21 +29,21 @@ theorem eq_of_isComponentOf {H K₁ K₂ : Subgroup G} (hH : CFSG.Open.pRank 3 H
   have hBq : CFSG.IsQuasisimple ↥B := CFSG.LocalCores.isQuasisimple_of_mulEquiv eB
     (CFSG.Fischer.Classification.Recognition.localCores_isQuasisimple h₂.2.2)
   have hAc : CFSG.IsComponent A :=
-    ⟨hAq, CFSG.Fischer.Classification.Recognition.SpU.isSubnormal_subgroupOf h₁.2.1⟩
+    ⟨hAq, IsSubnormal.subgroupOf h₁.2.1⟩
   have hBc : CFSG.IsComponent B :=
-    ⟨hBq, CFSG.Fischer.Classification.Recognition.SpU.isSubnormal_subgroupOf h₂.2.1⟩
+    ⟨hBq, IsSubnormal.subgroupOf h₂.2.1⟩
   have hcA : (Subgroup.center ↥K₁).map eA.toMonoidHom = Subgroup.center ↥A :=
     Subgroup.map_center_eq eA
   have hZA : IsPGroup 2 ↥(Subgroup.center ↥A) := by
     rw [← hcA]
     exact hZ.map _
-  have hpc : CFSG.pCore 2 ↥A = Subgroup.center ↥A := pCore_eq_center hAq hZA
+  have hpc : CFSG.pCore 2 ↥A = Subgroup.center ↥A := Ch1.pCore_eq_center_of_isPGroup_center hAq hZA
   let e1 : (↥A ⧸ CFSG.pCore 2 ↥A) ≃* (↥A ⧸ Subgroup.center ↥A) :=
     QuotientGroup.quotientMulEquivOfEq hpc
   let e2 : (↥K₁ ⧸ Subgroup.center ↥K₁) ≃* (↥A ⧸ Subgroup.center ↥A) :=
     QuotientGroup.congr _ _ eA hcA
   have hr1 : 2 ≤ CFSG.pRank 3 (↥A ⧸ CFSG.pCore 2 ↥A) := by
-    rw [NQBlock.pRank_mulEquiv e1 3, ← NQBlock.pRank_mulEquiv e2 3]
+    rw [AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e1 3, ← AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e2 3]
     exact h3
   have hsimple : IsSimpleGroup (↥A ⧸ CFSG.pCore 2 ↥A) := by
     have := hAq.2.1
@@ -53,7 +54,7 @@ theorem eq_of_isComponentOf {H K₁ K₂ : Subgroup G} (hH : CFSG.Open.pRank 3 H
     have := congrArg e1 h
     simpa using this
   have hr2 : 2 ≤ CFSG.pRank 3 ↥B := by
-    rw [← NQBlock.pRank_mulEquiv eB 3]
+    rw [← AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport eB 3]
     exact h3'
   rcases CFSG.LocalCores.distinct_components_commute hAc hBc with heq | hcomm
   · have := congrArg (fun X : Subgroup ↥H => X.map H.subtype) heq
@@ -82,12 +83,6 @@ theorem eq_of_isComponentOf {H K₁ K₂ : Subgroup G} (hH : CFSG.Open.pRank 3 H
         CFSG.Foundations.SteinbergCA.pRank_coe_eq_open_pRank Nat.prime_three]
       exact hH
     omega
-
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  have h' := CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-    (CFSG.Fischer.Classification.Recognition.localCores_isQuasisimple h)
-  exact ⟨h'.1.1, h'.2.1⟩
 
 abbrev Kt (L : Subgroup G) (t : G) : Subgroup G :=
   conjClosure (Lt L t) (Subgroup.centralizer ({t} : Set G))
@@ -153,7 +148,7 @@ theorem isPGroup_center : IsPGroup 2 ↥(Subgroup.center ↥(Kt L t)) :=
 
 theorem two_le_pRank : 2 ≤ CFSG.pRank 3 (↥(Kt L t) ⧸ Subgroup.center ↥(Kt L t)) := by
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact QA12.two_le_pRank_psl34 s.psl
+  exact Ch4.L4316.two_le_pRank_three_of_isPSL s.psl
 
 theorem normalizer_Gt :
     Subgroup.centralizer ({t} : Set G) ≤ Subgroup.normalizer (Kt L t : Set G) :=
@@ -437,11 +432,11 @@ theorem inf_conj_eq_bot {g : G} (hg : g ∉ Subgroup.normalizer (Vt L t : Set G)
     group
   have h₂ : IsComponentOf K₂ H := by
     refine ⟨hK₂H, IsSubnormal.step hK₂H ?_ (IsSubnormal.refl _),
-      isQuasisimple_of_mulEquiv' e s.comp.2.2⟩
+      RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e s.comp.2.2⟩
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hK₂H]
     exact hK₂N
   have h3' : 2 ≤ CFSG.pRank 3 ↥K₂ := by
-    rw [← NQBlock.pRank_mulEquiv e 3]
+    rw [← AGLEmbeddingD2.Tits.OrdinaryProofs.pRank_congr_transport e 3]
     exact s.two_le_pRank_Kt
   have heq := eq_of_isComponentOf (s.pRank_centralizer hv hv1') h₁ h₂ s.isPGroup_center
     s.two_le_pRank h3'

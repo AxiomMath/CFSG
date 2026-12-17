@@ -8,6 +8,7 @@ public import CFSG.Sporadic.ThSchreier.AutCore
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,25 +29,6 @@ theorem pinnedX_one_pow
   | succ n ih =>
     rw [pow_succ, ih, ← pinnedX_add]
     norm_cast
-
-theorem pinnedX_pair_inj
-    {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ ∧ 0 < height γ) (hδ : IsRoot τ δ ∧ 0 < height δ)
-    (hne : γ ≠ δ) {c d c' d' : K}
-    (h : pinnedX τ K γ c * pinnedX τ K δ d = pinnedX τ K γ c' * pinnedX τ K δ d') :
-    c = c' ∧ d = d' := by
-  classical
-  have hnd : [γ, δ].Nodup := by simp [hne]
-  have hprod : ∀ x y : K,
-      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then x else y)).prod =
-        pinnedX τ K γ x * pinnedX τ K δ y := fun x y => by simp [hne.symm]
-  have heq : ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c else d)).prod =
-      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c' else d')).prod := by
-    rw [hprod, hprod, h]
-  have key := pinnedX_list_prod_injective [γ, δ] hnd (by simp [hγ, hδ]) _ _ heq
-  have h1 := key γ (by simp)
-  have h2 := key δ (by simp)
-  simp only [ite_true, hne.symm, ite_false] at h1 h2
-  exact ⟨h1, h2⟩
 
 end Pinned
 
@@ -246,7 +228,7 @@ theorem coverInv_g2
     exact invData_of_equiv e (g2_five_invData hK5 (e w) hew1 hew2)
   · have hmod : ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .G2 5 1 :=
       ⟨hadm, K, hKf, hKfin, hKc, ⟨e'.trans e0⟩⟩
-    exact hECS L (isQuasisimple_of_open hq)
+    exact hECS L (Quasithin.E2.isQuasisimple_of_open hq)
       (Or.inl ⟨.G2, 5, 1, by simp [chevalleyExceptionalTags], hmod⟩) 5 Nat.prime_five
       (by norm_num)
 

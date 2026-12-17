@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M2
 import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelRadicals
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -45,16 +49,6 @@ private theorem mul_self_eq_one_of_commute_unipAll {F : Type} [Field F] [CharP F
       linear_combination coordB u₁ * h2 - coordB u₂ * h1
     exact (mul_eq_zero.1 e).resolve_right hdet
   exact (sq_eq_one_iff u).2 (Or.inl ((mem_radOne u).2 hB))
-
-theorem eq_one_of_mem_of_pow_two_pow {H : Type*} [Group H] [Finite H] {O : Subgroup H}
-    (hO : Odd (Nat.card O)) {y : H} (hy : y ∈ O) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf y ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨y, hy⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 end Generic
 
@@ -190,7 +184,7 @@ theorem Hyp.mul_self_eq_one_of_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     have hO' := (QuotientGroup.eq_one_iff _).1 hsq
     have hk2 : ((⟨d.r * v * d.r⁻¹, hrV v hv⟩ : H) * ⟨d.r * v * d.r⁻¹, hrV v hv⟩) ^ 2 ^ k = 1 := by
       rw [← pow_two, ← pow_mul, mul_comm, pow_mul, hrvk, one_pow]
-    have e := congrArg Subtype.val (eq_one_of_mem_of_pow_two_pow hOodd hO' hk2)
+    have e := congrArg Subtype.val (eq_one_of_two_elem hOodd hO' hk2)
     simp only [coe_mul, coe_one] at e
     have e' : d.r * (v * v) * d.r⁻¹ = 1 := by
       calc d.r * (v * v) * d.r⁻¹ = d.r * v * d.r⁻¹ * (d.r * v * d.r⁻¹) := by group
@@ -225,9 +219,9 @@ theorem Hyp.mul_self_eq_one_of_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
       exact ⟨S₀, rfl⟩
     obtain ⟨F⟩ := LinearThree.exists_frame e hSyl
     obtain ⟨c₁, hc₁, c₂, hc₂, hne⟩ := hd.exists_not_comm_C₅
-    obtain ⟨p, hp, hpx⟩ := F.exists_eq_of_mem_V (hWS (mem_sup_left (mem_zpowers _)))
-    obtain ⟨p₁, hp₁, hp₁x⟩ := F.exists_eq_of_mem_V (hWS (mem_sup_right (hcQ c₁ hc₁)))
-    obtain ⟨p₂, hp₂, hp₂x⟩ := F.exists_eq_of_mem_V (hWS (mem_sup_right (hcQ c₂ hc₂)))
+    obtain ⟨p, hp, hpx⟩ := F.exists_eq_of_mem_V (hWS (Subgroup.mem_sup_left (mem_zpowers _)))
+    obtain ⟨p₁, hp₁, hp₁x⟩ := F.exists_eq_of_mem_V (hWS (Subgroup.mem_sup_right (hcQ c₁ hc₁)))
+    obtain ⟨p₂, hp₂, hp₂x⟩ := F.exists_eq_of_mem_V (hWS (Subgroup.mem_sup_right (hcQ c₂ hc₂)))
     have hpq : ∀ (q : LinearFlag.projectiveSL 3 K') (c : G) (hc : c ∈ C₅),
         F.φ q = θ ⟨d.r * c * d.r⁻¹, hN₂H (hrC c hc)⟩ → p * q = q * p := by
       intro q c hc hq
@@ -275,7 +269,7 @@ theorem Hyp.mul_self_eq_one_of_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
       have hle := d.card_le_of_le_image_N₂ (sup_le (zpowers_le.2 a.2) hQbJ) hsup2
       have heq : Qb = zpowers (a : H ⧸ O) ⊔ Qb :=
         Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [hcardQb]; exact hle)
-      have haQ : (a : H ⧸ O) ∈ Qb := heq ▸ mem_sup_left (mem_zpowers _)
+      have haQ : (a : H ⧸ O) ∈ Qb := heq ▸ Subgroup.mem_sup_left (mem_zpowers _)
       obtain ⟨c₀, hc₀, hac⟩ := hmemQb _ haQ
       have hc₀Z : c₀ ∈ d.Zp := hd.mem_Zp_of_comm_C₅ hc₀ fun c hc =>
         hinjC c₀ hc₀ c hc (by rw [← hac]; exact ha c hc)
@@ -323,7 +317,7 @@ theorem Hyp.comm_of_mem_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d
 
 theorem Hyp.isElementaryAbelian_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     CFSG.IsElementaryAbelian 2 d.V :=
-  isElementaryAbelian_of_forall (fun _ hx _ hy => hd.comm_of_mem_V hGMS hx hy)
+  GH74.GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun _ hx _ hy => hd.comm_of_mem_V hGMS hx hy)
     fun _ hx => hd.mul_self_eq_one_of_mem_V hGMS hx
 
 theorem Hyp.eq_V_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
@@ -335,7 +329,7 @@ theorem Hyp.eq_V_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
     rw [inf_eq_left.2 hd.V_le_CB₄I₃, hd.card_V, hd.card_CB₄I₃] at e
     exact Nat.eq_of_mul_eq_mul_right (by positivity) e
   by_contra hne
-  obtain ⟨a, haA, haV⟩ := IsConcreteLE.not_le_iff_exists.1 fun hle =>
+  obtain ⟨a, haA, haV⟩ := not_le_iff_exists_mem_notMem.1 fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hAcard, hd.card_V]))
   have htV : d.t⁻¹ ∉ d.V := fun h => hd.t_not_mem_V (by simpa using inv_mem h)
   have hvV : a * d.t⁻¹ ∈ d.V := by
@@ -373,8 +367,8 @@ theorem Hyp.eq_V_of_abelian (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
 theorem Hyp.normalizer_ZtP_le_normalizer_V (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     (hd : d.Hyp) : normalizer (d.ZtP : Set G) ≤ normalizer (d.V : Set G) := by
   intro g hg
-  refine mem_normalizer_of_map_conj_eq (hd.eq_V_of_abelian hGMS ?_ ?_ ?_)
-  · rw [← hd.CB₄I₃_eq, ← map_conj_eq_of_mem_normalizer (hd.normalizer_ZtP_le_normalizer_CB₄I₃ hg)]
+  refine SymplecticFourStandard.SixG.mem_normalizer_of_map_eq (hd.eq_V_of_abelian hGMS ?_ ?_ ?_)
+  · rw [← hd.CB₄I₃_eq, ← map_conj_eq_of_mem_normalizer' (hd.normalizer_ZtP_le_normalizer_CB₄I₃ hg)]
     exact map_mono hd.V_le_CB₄I₃
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hd.comm_of_mem_V hGMS hx hy]

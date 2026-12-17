@@ -24,7 +24,7 @@ theorem collCo_parts :
         uaCo[k]! ^^^ uaCo[l]! = uaCo[k']! ^^^ uaCo[l']! → k = k' ∧ l = l' := by
   have h := collFacts.co
   unfold collCoOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, decide_eq_true_eq, Bool.or_eq_true,
     bne_iff_ne, Bool.not_eq_true', decide_eq_false_iff_not, not_lt] at h
   obtain ⟨⟨⟨-, h1⟩, h2⟩, h3⟩ := h
   refine ⟨fun k hk => h1 k (Nat.zero_le _) hk, fun k hk l hl he => ?_, fun k hk l hl hkl => ?_,
@@ -85,7 +85,7 @@ theorem uaCls_eq_two {a : ℕ} (ha : a < 512) :
     · rw [xor_pair_symm]
       exact hnot l hl k hk h m hm
   have hpos : ∀ k < 21, ∀ l < 21, k ≠ l → uaCo[k]! ^^^ uaCo[l]! ≠ 0 := fun k hk l hl hkl h =>
-    hkl (hinj k hk l hl (xor_eq_zero_iff.1 h))
+    hkl (hinj k hk l hl (Nat.xor_eq_zero_iff.1 h))
   rw [uaCls_def]
   constructor
   · intro h
@@ -152,7 +152,7 @@ theorem uaRank_two (hi : i < 891) :
     have hkl : k ≠ l := fun h => hpq (by rw [h])
     have hlt := Nat.xor_lt_two_pow (n := 9) (uaCo_lt hk) (uaCo_lt hl)
     refine ⟨_, hlt, Nat.pos_of_ne_zero fun h =>
-      hkl (collCo_parts.2.1 k hk l hl (xor_eq_zero_iff.1 h)),
+      hkl (collCo_parts.2.1 k hk l hl (Nat.xor_eq_zero_iff.1 h)),
       (uaCls_eq_two hlt).2 ⟨k, hk, l, hl, hkl, rfl⟩, ?_⟩
     rw [uaPsi_xor hi, uaPsi_co hi hk, uaPsi_co hi hl]
     rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightParamRoot
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourAniso
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -261,7 +262,7 @@ theorem MinusNormalizedCover.card_map (N : MinusNormalizedCover hirr e htC k₀ 
     exact hα
   have hβ0 : ((φ b : k₀) : F) ≠ 0 := by
     rw [hφ]
-    exact (map_ne_zero ι).2 (coeff_ne_zero_of_irreducible hirr)
+    exact (map_ne_zero ι).2 (ne_zero_of_irr hirr)
   have hαα := root_ne_other_of_ne_zero (α := α) hβ0
   set B := minusPlusBridge (r := 2) (by omega) hαF hαα with hB
   set π0 := B.toMonoidHom.comp N.π with hπ0

@@ -55,7 +55,7 @@ theorem dvd_of_lt_card_aut_L2 {F : Type} [Field F] [Finite F]
   have hsplit : Nat.card A = Nat.card ρ.range * Nat.card ρ.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker]
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv]
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   have hker : Nat.card ρ.ker ≤ p := by
     have hYp : IsPGroup p ↥(A ⊓ Δ) := hAp.to_le inf_le_left
     have hrelY : I.relIndex (A ⊓ Δ) ≤ 2 := by
@@ -129,18 +129,9 @@ section Model
 
 variable {F : Type} [Field F]
 
-private theorem unip_pow (t : F) (k : ℕ) : unip t ^ k = unip ((k : F) * t) := by
-  induction k with
-  | zero => simp [unip_zero]
-  | succ k ih =>
-    rw [pow_succ, ih, ← unip_add]
-    congr 1
-    push_cast
-    ring
-
 private theorem mk_unip_pow_char {q : ℕ} [CharP F q] (t : F) :
     (mk (unip t) : PSL(2, F)) ^ q = 1 := by
-  rw [← map_pow, unip_pow, CharP.cast_eq_zero, zero_mul, unip_zero, map_one]
+  rw [← map_pow, Glauberman.Dickson.MaxNode.unip_pow, CharP.cast_eq_zero, zero_mul, unip_zero, map_one]
 
 private theorem mk_unip_add (s t : F) :
     (mk (unip (s + t)) : PSL(2, F)) = mk (unip s) * mk (unip t) := by

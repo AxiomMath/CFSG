@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOf
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.RankThree.PartOne.KP.SporadicRankFi22
 public import Certificates.Certificate9595
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 
@@ -26,7 +27,7 @@ theorem moduleDatum_Fi22_three :
 theorem sporadicAlphaData_Fi22 :
     SporadicAlphaData (NativeSporadic.Carrier .Fi22) := by
   have hOut : Nat.card (Outer (NativeSporadic.Carrier .Fi22)) ≤ 2 :=
-    CFSG.RankThree.PartOne.card_outer_fi22_carrier.le
+    ComponentClassification.CatalogueOuterTwoPart.card_outer_fi22.le
   refine sporadicAlphaData_of_card CFSG.Sporadic.Fi22.card_Fi22 (by norm_num) hOut ?_
   have hpf : Nat.primeFactors 64561751654400 = {2, 3, 5, 7, 11, 13} := by
     norm_num [Nat.primeFactors]

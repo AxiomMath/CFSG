@@ -13,17 +13,11 @@ namespace CFSG.Quasithin.H13.VolI
 
 open CFSG.Quasithin CFSG.Quasithin.JonesParshall CFSG.Assembly.LowTwoRank Matrix Subgroup
 
-theorem wedgeMat_transpose (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) :
-    wedgeMat Mᵀ = (wedgeMat M)ᵀ := by
-  ext k l
-  simp only [wedgeMat, Matrix.of_apply, Matrix.transpose_apply]
-  ring
-
 theorem muW_invTranspose (g : SpecialLinearGroup (Fin 5) (ZMod 2)) (x : Fin 10 → ZMod 2) :
     muW (ZMod 2) (invTransposeSL 5 (ZMod 2) g) x =
       (wedgeMat ((g⁻¹ : SpecialLinearGroup (Fin 5) (ZMod 2)) :
         Matrix (Fin 5) (Fin 5) (ZMod 2)))ᵀ *ᵥ x := by
-  rw [muW_apply, invTransposeSL_coe, wedgeMat_transpose]
+  rw [muW_apply, invTransposeSL_coe, S125W.wedgeMat_transpose]
 
 theorem wedge_data {W : Type} [CommGroup W] {H : Subgroup (MulAut W)} {Z : Subgroup W}
     (h : (FFModel.extSq (ZMod 2) 5).Realizes H ⊤ Z) :

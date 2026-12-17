@@ -6,10 +6,10 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.DiagTorus
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,17 +25,6 @@ open Matrix
 section Centr
 
 variable {F K : Type} [Field F] [Field K] [Finite K] [Algebra F K] [CharP K 2]
-
-omit [Finite K] [Algebra F K] [CharP K 2] in
-private theorem pmoc_eq_zero_or_one (hF : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  classical
-  have : Finite F := Nat.finite_of_card_ne_zero (α := F) (by rw [hF]; norm_num)
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F ≤ 2 := by rw [← Nat.card_eq_fintype_card, hF]
-  have h : (Finset.univ : Finset F) = {0, 1} := Finset.univ_of_card_le_two hcard
-  have ha : a ∈ (Finset.univ : Finset F) := Finset.mem_univ a
-  rw [h] at ha
-  simpa using ha
 
 private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Nat.card F = 2)
     {n : ℕ} (out : Fin n → Prop) (ζ : normOne (unitaryInvolution K 2 1)) (hζ : ζ ≠ 1)
@@ -64,7 +53,7 @@ private theorem pmoc_matrix (E : QuadExt F K (unitaryInvolution K 2 1)) (hF : Na
     exact hζ (Subtype.ext (Units.ext hone))
   have hζ'_not_range : ∀ a : F, algebraMap F K a ≠ ζ' := by
     intro a ha
-    rcases pmoc_eq_zero_or_one hF a with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hF a with rfl | rfl
     · rw [map_zero] at ha
       exact hζ'_ne_zero ha.symm
     · rw [map_one] at ha

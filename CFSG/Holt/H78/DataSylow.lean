@@ -4,6 +4,10 @@ public import CFSG.Holt.H78.Data
 import CFSG.Holt.H78.AltModelSylow
 import CFSG.Holt.H78.SEModelFive
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Open.FusionDefs_2
 
 public section
 
@@ -63,52 +67,13 @@ section SylowHelpers
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_iSup {ι : Sort*} {U : ι → Subgroup G} {x : G}
-    (hx : ∀ i, x ∈ Subgroup.normalizer (U i : Set G)) :
-    x ∈ Subgroup.normalizer ((⨆ i, U i : Subgroup G) : Set G) := by
-  have key : ∀ y : G, (∀ i, y ∈ Subgroup.normalizer (U i : Set G)) →
-      ∀ z ∈ ⨆ i, U i, y * z * y⁻¹ ∈ ⨆ i, U i := by
-    intro y hy z hz
-    have hle : (⨆ i, U i) ≤ (⨆ i, U i).comap (MulAut.conj y).toMonoidHom :=
-      iSup_le fun i u hu => Subgroup.mem_iSup_of_mem i
-        ((Subgroup.mem_normalizer_iff.mp (hy i) u).mp hu)
-    exact hle hz
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ⟨key x hx z, fun hz => ?_⟩
-  have h := key x⁻¹ (fun i => Subgroup.inv_mem _ (hx i)) _ hz
-  rwa [show x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ = z by group] at h
-
 variable [Finite G] {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] [Fact p.Prime] in
-private theorem fusionIsSylowIn_of_isSylowOf' {P K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) : fusionIsSylowIn p P K := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, fun R hRK hR hQR => ?_⟩
-  have hQR' : (Q : Subgroup K) ≤ R.subgroupOf K := fun x hx => hQR ⟨x, hx, rfl⟩
-  rw [← Q.maximal_isPGroup.eq_of_ge
-    (hR.comap_of_injective K.subtype K.subtype_injective) hQR']
-  exact ((Subgroup.subgroupOf_map_subtype R K).trans (inf_eq_left.mpr hRK)).symm
 
 private theorem fusionIsSylowIn_inf_of_le_normalizer' {P K N : Subgroup G}
     (hP : fusionIsSylowIn p P K) (hNK : N ≤ K) (hKN : K ≤ Subgroup.normalizer (N : Set G)) :
     fusionIsSylowIn p (P ⊓ N) N :=
-  fusionIsSylowIn_of_isSylowOf' (CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer
+  fusionIsSylowIn_of_isSylowOf (CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer
     (exists_sylow_map_eq_of_fusionIsSylowIn hP) hNK hKN)
-
-private theorem exists_fusionIsSylowIn_mem_normalizer' {Y : Subgroup G} {s : G}
-    (hs : IsPGroup p (Subgroup.zpowers s)) (hsY : s ∈ Subgroup.normalizer (Y : Set G)) :
-    ∃ P, fusionIsSylowIn p P Y ∧ s ∈ Subgroup.normalizer (P : Set G) := by
-  have hY' : Y ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (Y : Set G) :=
-    sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hsY)
-  obtain ⟨Q, hsQ, hQ⟩ := exists_fusionIsSylowIn_ge hs (le_sup_right : _ ≤ Y ⊔ Subgroup.zpowers s)
-  refine ⟨Q ⊓ Y, fusionIsSylowIn_inf_of_le_normalizer' hQ le_sup_left hY', ?_⟩
-  have hsQ' : s ∈ Q := hsQ (Subgroup.mem_zpowers s)
-  refine Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.mpr ⟨?_, hsY⟩)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => Q.mul_mem (Q.mul_mem hsQ' hx) (Q.inv_mem hsQ'), fun hx => ?_⟩
-  have := Q.mul_mem (Q.mul_mem (Q.inv_mem hsQ') hx) hsQ'
-  simpa [mul_assoc] using this
 
 end SylowHelpers
 
@@ -144,19 +109,6 @@ theorem IsHoltFactor.two_dvd_card (hM : IsHoltFactor M) : 2 ∣ Nat.card M := by
       exact dvd_pow h2 (by omega)
     exact hS.trans (Subgroup.card_subgroup_dvd_card _)
 
-private theorem exists_ne_ne (h3 : 3 ≤ Fintype.card Δ) (a b : Δ) : ∃ c : Δ, c ≠ a ∧ c ≠ b := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset Δ) ⊆ {a, b} := fun x _ => by
-    by_cases hx : x = a
-    · simp [hx]
-    · simp [h x hx]
-  have h1 := Finset.card_le_card hsub
-  have h2 := Finset.card_insert_le a ({b} : Finset Δ)
-  rw [Finset.card_univ] at h1
-  rw [Finset.card_singleton] at h2
-  omega
-
 theorem mulLongInvClosure_eq_of_alternatingGroup_le (h7 : 7 ≤ Fintype.card Δ)
     {R : Subgroup (Equiv.Perm Δ)} (hAR : alternatingGroup Δ ≤ R) {s : Equiv.Perm Δ} (hsR : s ∈ R)
     (hs : s ∈ longInv (Equiv.Perm Δ) Δ) (a : Δ) :
@@ -171,7 +123,7 @@ variable {Δ : Type*} [Fintype Δ] [DecidableEq Δ] {M : Subgroup (Equiv.Perm Δ
 
 theorem IsHoltFactor.exists_mem_apply_eq_apply_ne (hM : IsHoltFactor M) {a b : Δ} (hba : b ≠ a) :
     ∃ m ∈ M, m a = a ∧ m b ≠ b := by
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne (by have := hM.five_le_card; omega) a b
+  obtain ⟨c, hca, hcb⟩ := exists_ne_of_card_three (by have := hM.five_le_card; omega) a b
   rcases hM with ⟨rfl, h7⟩ | hSE
   · obtain ⟨g, hg, hga, hgb⟩ := exists_mem_alternatingGroup_fix_apply_eq (by omega) hba hca
     exact ⟨g, hg, hga, by rw [hgb]; exact hcb⟩
@@ -222,7 +174,7 @@ theorem IsHoltFactor.fixSet_eq_singleton (hM : IsHoltFactor M) (hodd : Odd (Fint
     ext b
     refine ⟨fun hb => ?_, fun hb => ?_⟩
     · by_contra hba
-      obtain ⟨c, hca, hcb⟩ := exists_ne_ne (by omega) a b
+      obtain ⟨c, hca, hcb⟩ := exists_ne_of_card_three (by omega) a b
       obtain ⟨p, hp, hpb⟩ := hA.exists_mem_smul_eq hQ hba hca
       have hpb' : p • b = b := hb (p : Equiv.Perm Δ) ⟨p, hp, rfl⟩
       exact hcb (hpb.symm.trans hpb')
@@ -796,16 +748,6 @@ section K4
 
 variable {G : Type*} [Group G] {Ω : Type*} [MulAction G Ω] {D : HoltData G Ω}
 
-private theorem isPerfect_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Group.IsPerfect X) : Group.IsPerfect Y := by
-  refine ⟨?_⟩
-  have h1 := h.commutator_eq_top
-  rw [commutator_def] at h1 ⊢
-  have h2 := congrArg (Subgroup.map e.toMonoidHom) h1
-  rw [Subgroup.map_commutator, Subgroup.map_top,
-    MonoidHom.range_eq_top_of_surjective _ e.surjective] at h2
-  exact h2
-
 variable (D) in
 @[expose] noncomputable def wEquiv (hO : jOddCore G Ω = ⊥) (B : Ω) (i : D.ι) :
     D.W B i ≃* D.wModel B i :=
@@ -861,7 +803,7 @@ theorem isSimpleGroup_W_of_alternatingGroup [Finite G] (hO : jOddCore G Ω = ⊥
 theorem isPerfect_W_of_alternatingGroup [Finite G] (hO : jOddCore G Ω = ⊥) (B : Ω)
     {i : D.ι} (hM : D.M i = alternatingGroup (D.Ψc i)) (h7 : 7 ≤ Fintype.card (D.Ψc i)) :
     Group.IsPerfect (D.W B i) :=
-  isPerfect_of_mulEquiv' ((D.wEquiv hO B i).trans
+  isPerfect_of_equiv ((D.wEquiv hO B i).trans
     (MulEquiv.subgroupCongr (D.wModel_eq_of_alternatingGroup B hM h7))).symm
     (isPerfect_alternatingGroup_inf_stabilizer (by omega) (D.coord B i))
 

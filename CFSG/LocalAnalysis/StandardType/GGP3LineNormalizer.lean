@@ -29,7 +29,7 @@ theorem ggAutomizer_fixes_mem_normalizer (ha₀ : GGLNoncyclicInput) {G : Type} 
     exact Subgroup.mem_zpowers x
   have hgL : g ∈ Subgroup.normalizer (L : Set G) :=
     mem_normalizer_of_sstar' hS hnc
-      (CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem hgx)
+      (mem_normalizer_zpowers_of_mem hgx)
   have hφi := inv_apply_of_forall hφg
   rw [Subgroup.mem_normalizer_iff]
   intro ψ
@@ -65,32 +65,6 @@ theorem ggAutomizer_preserves_span_coroot (ha₀ : GGLNoncyclicInput) {G : Type}
       ggLin (p := p) ι t v ∈ Submodule.span (ZMod p) (Set.range h) :=
   l6tr_normalizer_span (p := p) hφ hrefl hAL
     (ggAutomizer_fixes_mem_normalizer ha₀ hcfg hx ht hfix)
-
-private theorem p3ln_alpha_eq_zero {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {N : Type}
-    {ι : Additive ↥Bs ≃+ V} {X : Matrix N N ℤ} {φ' : N → MulAut ↥Bs} {h' : N → V}
-    {α' : N → Module.Dual (ZMod p) V} (hD : GGExtDatum ι X φ' h' α') {x : G} (hx : x ∈ Bs)
-    {H : Subgroup G} (hH : H ≤ Subgroup.centralizer ({x} : Set G)) {o : N}
-    (hφ : φ' o ∈ ggAutomizer H Bs) :
-    α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) = 0 := by
-  obtain ⟨g, hgH, -, hgval⟩ := mem_ggAutomizer_iff.mp hφ
-  have hcomm : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.mp (hH hgH)
-  have hgx : g * x * g⁻¹ = x := by
-    rw [hcomm]
-    group
-  have hfix : φ' o ⟨x, hx⟩ = ⟨x, hx⟩ := by
-    apply Subtype.ext
-    rw [hgval ⟨x, hx⟩, hgx]
-  have hlin := hD.lin o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)))
-  have hfix' : ggLin (p := p) ι (φ' o) (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) =
-      ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs)) :=
-    (ggLin_fix_iff ι (φ' o) ⟨x, hx⟩).mp hfix
-  rw [hfix'] at hlin
-  have hzero : α' o (ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))) • h' o = 0 :=
-    sub_eq_self.mp hlin.symm
-  rcases smul_eq_zero.mp hzero with h | h
-  · exact h
-  · exact absurd h (hD.indep.ne_zero o)
 
 private theorem p3ln_word_fixes_x {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type} [Fintype Λ]
@@ -133,7 +107,7 @@ theorem ggExtDatum_lin_mem_normalizer (ha₀ : GGLNoncyclicInput) {G : Type} [Gr
   obtain ⟨-, -, hxBs, hLx, -⟩ := hcfg.tableB_facts
   have hx : ∀ i : Λ, α' (some i) (ι (Additive.ofMul ⟨x, hxBs⟩)) = 0 := by
     intro i
-    exact p3ln_alpha_eq_zero hD hxBs hLx (by
+    exact r4p_alpha_eq_zero hD hxBs hLx (by
       rw [hAL]
       exact Subgroup.subset_closure ⟨i, rfl⟩)
   set t : MulAut ↥Bs := (ψ.map φ').prod * φ' k * ((ψ.map φ').prod)⁻¹ with ht

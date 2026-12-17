@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9DictTor
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModSyl
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem isSylowTwoOf_inf_centralizer_of_le_normalizer {V T M : Subgroup G} (hsyl
     (hMN : M ≤ Subgroup.normalizer (V : Set G)) :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G)) (M ⊓ Subgroup.centralizer (V : Set G)) := by
   have hMN_N : M ≤ Subgroup.normalizer (M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) :=
-    fun x hx => le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) hMN hx
+    fun x hx => le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) hMN hx
   have := A4.isSylowTwoOf_inf_normal hsyl inf_le_left hMN_N
   have hTM : T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)) = T ⊓ Subgroup.centralizer (V : Set G) := by
     ext x

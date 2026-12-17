@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.S152Z6B
 public import CFSG.Quasithin.EmptyFaithful.S152Z6C
 public import CFSG.Quasithin.EmptyFaithful.S152Z6D
 public import CFSG.Quasithin.EmptyFaithful.S152UOff
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -22,20 +26,20 @@ theorem card_mul_le_of_isMaxElemAbelian {H U A B₁ : Subgroup G} (hA : IsMaxEle
     Nat.card B₁ * Nat.card ↥(U ⊓ Subgroup.centralizer (B₁ : Set G)) ≤
       Nat.card A * Nat.card ↥(B₁ ⊓ U) := by
   set C := U ⊓ Subgroup.centralizer (B₁ : Set G) with hC
-  have hB₁e : IsElemAbelian 2 B₁ := B2F.isElemAbelian_mono hB₁A hA.2.1
-  have hCe : IsElemAbelian 2 C := B2F.isElemAbelian_mono inf_le_left hU
+  have hB₁e : IsElemAbelian 2 B₁ := Fan86.Sigma3.elem_mono hB₁A hA.2.1
+  have hCe : IsElemAbelian 2 C := Fan86.Sigma3.elem_mono inf_le_left hU
   have hcomm : ∀ b ∈ B₁, ∀ c ∈ C, b * c = c * b := fun b hb c hc =>
     Subgroup.mem_centralizer_iff.1 hc.2 b hb
   have hDe : IsElemAbelian 2 (B₁ ⊔ C) := B2F.isElemAbelian_sup_of_commute hB₁e hCe hcomm
   have hDH : B₁ ⊔ C ≤ H := sup_le (hB₁A.trans hA.1) (inf_le_left.trans hUH)
   have hDcard : Nat.card ↥(B₁ ⊔ C) * Nat.card ↥(B₁ ⊓ C) = Nat.card B₁ * Nat.card C :=
-    B2F.card_sup_mul_card_inf_of_commute hcomm
+    card_sup_mul_card_inf_of_comm hcomm
   have hinf : B₁ ⊓ C = B₁ ⊓ U := by
     apply le_antisymm
     · exact inf_le_inf_left _ inf_le_left
     · intro x hx
       refine ⟨hx.1, hx.2, Subgroup.mem_centralizer_iff.2 fun b hb => ?_⟩
-      exact B2F.isElemAbelian_comm hA.2.1 (hB₁A hb) (hB₁A hx.1)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 (hB₁A hb) (hB₁A hx.1)
   rw [hinf] at hDcard
   have hle : Nat.card ↥(B₁ ⊔ C) ≤ Nat.card A := hA.2.2 _ hDH hDe
   calc Nat.card B₁ * Nat.card C = Nat.card ↥(B₁ ⊔ C) * Nat.card ↥(B₁ ⊓ U) := hDcard.symm
@@ -56,10 +60,10 @@ theorem card_sup_zpowers_of_involution {C : Subgroup G} {y : G} (hcomm : ∀ c �
   have hinf : C ⊓ Subgroup.zpowers y = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro z hz
-    rcases S152O4.eq_one_or_eq_of_mem_zpowers_two hy2 hz.2 with h | h
+    rcases mem_zpowers_involution hy2 hz.2 with h | h
     · exact h
     · exact absurd (h ▸ hz.1) hyC
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm'
+  have hcard := card_sup_mul_card_inf_of_comm hcomm'
   rw [hinf, Subgroup.card_bot, hP] at hcard
   omega
 
@@ -79,7 +83,7 @@ theorem offender_of_data4 {T Mc M H A : Subgroup G} (hs : Setting152 T Mc M) (hH
   have hAH : A ≤ H := hD.maxA.1
   have hAel : IsElemAbelian 2 A := hD.maxA.2.1
   have hAcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hAel ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm hAel ha hb
   have hreg : ∀ S : Finset (Subgroup G), (∀ V' ∈ S, (∃ h ∈ H, V' = conjSubgroup V h) ∧
       A ⊓ Subgroup.normalizer (V' : Set G) ≤ Q) → S.card ≤ 4 := fun S hS =>
     regular_conj_card_le_four hs hH φ hAH hAel hD.rel S hS
@@ -116,7 +120,7 @@ theorem offender_of_data4 {T Mc M H A : Subgroup G} (hs : Setting152 T Mc M) (hH
     intro y hy
     have hyAU : y ∈ A ⊓ U := by rw [← hD.AU]; exact hy
     have hyC : y ∈ Subgroup.centralizer (U : Set G) :=
-      Subgroup.mem_centralizer_iff.2 fun u hu => B2F.isElemAbelian_comm hD.uElem hu hy.1
+      Subgroup.mem_centralizer_iff.2 fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm hD.uElem hu hy.1
     exact ⟨⟨hyAU.1, hD.cA ⟨hyAU.1, hyC⟩⟩, hyC⟩
   have hCBc : Nat.card ↥CB = 2 * Nat.card ↥K := by
     have hB2' : CB.relIndex B = 2 := hB2

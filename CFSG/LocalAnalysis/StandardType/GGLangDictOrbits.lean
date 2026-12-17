@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLangDictChar
 public import CFSG.LocalAnalysis.StandardType.GGLangReidx
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -20,26 +22,17 @@ private def dictOrb_kernelRel {τ : Tag} {M : Type*} [CommGroup M]
     (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ) → Prop :=
   fun a b => a ∈ kernelRoots χ ∧ b ∈ kernelRoots χ ∧ iform a b ≠ 0
 
-private theorem dictOrb_eqvGen_map {X Y : Type*} {r : X → X → Prop} {s : Y → Y → Prop}
-    (f : X → Y) (hf : ∀ x y, r x y → s (f x) (f y)) {x y : X}
-    (h : Relation.EqvGen r x y) : Relation.EqvGen s (f x) (f y) := by
-  induction h with
-  | rel x y hxy => exact .rel _ _ (hf x y hxy)
-  | refl x => exact .refl _
-  | symm x y _ ih => exact .symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact .trans _ _ _ ih1 ih2
-
 private theorem dictOrb_eqvGen_congr {X : Type*} {r s : X → X → Prop}
     (h : ∀ x y, r x y ↔ s x y) {a b : X} :
     Relation.EqvGen r a b ↔ Relation.EqvGen s a b :=
-  ⟨dictOrb_eqvGen_map id (fun x y hxy => (h x y).1 hxy),
-   dictOrb_eqvGen_map id (fun x y hxy => (h x y).2 hxy)⟩
+  ⟨eqvGen_map' id (fun x y hxy => (h x y).1 hxy),
+   eqvGen_map' id (fun x y hxy => (h x y).2 hxy)⟩
 
 private theorem dictOrb_eqvGen_equiv {X Y : Type*} (e : X ≃ Y) {r : X → X → Prop}
     {s : Y → Y → Prop} (h : ∀ x y, r x y ↔ s (e x) (e y)) (x y : X) :
     Relation.EqvGen r x y ↔ Relation.EqvGen s (e x) (e y) := by
-  refine ⟨dictOrb_eqvGen_map e (fun a b hxy => (h a b).1 hxy), fun hh => ?_⟩
-  have := dictOrb_eqvGen_map e.symm
+  refine ⟨eqvGen_map' e (fun a b hxy => (h a b).1 hxy), fun hh => ?_⟩
+  have := eqvGen_map' e.symm
     (fun a b hab => (h (e.symm a) (e.symm b)).2 (by simpa using hab)) hh
   simpa using this
 
@@ -74,7 +67,7 @@ private theorem dictOrb_eqvGen_subtype_iff {X : Type*} {P : Set X} {r : X → X 
           exact .trans _ _ _ (ih1 hx hy) (ih2 hy hz)
     exact key h ha hb
   · intro h
-    exact dictOrb_eqvGen_map (fun p : P => (p : X)) (fun p q hpq => hpq) h
+    exact eqvGen_map' (fun p : P => (p : X)) (fun p q hpq => hpq) h
 
 private theorem dictOrb_kernelComponent_eq_iff {τ : Tag} {M : Type*} [CommGroup M]
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {a b : Fin τ.rank → ℤ}
@@ -87,11 +80,6 @@ private theorem dictOrb_kernelComponent_eq_iff {τ : Tag} {M : Type*} [CommGroup
       (fun {u v} h => ⟨h.1, h.2.1⟩) ha hb).symm
   rw [dotProduct_mulVec_eq_iform]
   exact ⟨fun h => ⟨p.2, q.2, h⟩, fun h => h.2.2⟩
-
-private theorem dictOrb_reidx_symm {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm v) = v := by
-  subst h
-  rfl
 
 private theorem dictOrb_reidx_latPerm_iterate {R N : ℕ} (h : R = N)
     (π : Equiv.Perm (Fin R)) (k : ℕ) (x : Fin R → ℤ) :
@@ -124,7 +112,7 @@ private theorem dictOrb_kernelRel_neg
   refine ⟨hx, ⟨IsRoot.neg hx.1, chi_neg hx.2⟩, ?_⟩
   intro h0
   have hpos : 0 < iform x x := iform_self_pos_of_isRoot hx.1
-  have hneg : iform x (-x) = -iform x x := iform_neg_right x x
+  have hneg : iform x (-x) = -iform x x := HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd x x
   rw [hneg] at h0
   omega
 
@@ -137,26 +125,6 @@ private theorem dictOrb_kernelRel_zsmul_eqvGen
   · rw [h, one_zsmul]; exact .refl _
   · rw [h, neg_one_zsmul]; exact .rel _ _ (dictOrb_kernelRel_neg hx)
 
-private theorem dictOrb_iterate_mem_kernelRoots {τ : Tag} {M : Type*} [CommGroup M]
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ) (k : ℕ) {γ : Fin τ.rank → ℤ}
-    (hγ : γ ∈ kernelRoots χ) :
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[k] γ ∈ kernelRoots χ := by
-  induction k with
-  | zero => exact hγ
-  | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      exact hker _ ih
-
-private theorem dictOrb_iform_iterate {τ : Tag} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
-    (hform : ∀ γ δ, iform (ρ γ) (ρ δ) = iform γ δ) (k : ℕ) (x y : Fin τ.rank → ℤ) :
-    iform ((ρ : (Fin τ.rank → ℤ) → _)^[k] x) ((ρ : (Fin τ.rank → ℤ) → _)^[k] y) =
-      iform x y := by
-  induction k generalizing x y with
-  | zero => rfl
-  | succ k ih =>
-      rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, hform]
-
 private theorem dictOrb_kernelRel_iterate {τ : Tag} {M : Type*} [CommGroup M]
     {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
     (hker : ∀ γ ∈ kernelRoots χ, ρ γ ∈ kernelRoots χ)
@@ -166,7 +134,7 @@ private theorem dictOrb_kernelRel_iterate {τ : Tag} {M : Type*} [CommGroup M]
       ((ρ : (Fin τ.rank → ℤ) → _)^[k] y) :=
   ⟨dictOrb_iterate_mem_kernelRoots hker k h.1,
    dictOrb_iterate_mem_kernelRoots hker k h.2.1,
-   fun hz => h.2.2 ((dictOrb_iform_iterate hform k x y).symm.trans hz)⟩
+   fun hz => h.2.2 ((F4ExplicitPos.OrbitSelection.orbit_iform_iterate hform k x y).symm.trans hz)⟩
 
 private def dictOrb_orbitRoots {τ : Tag} {M : Type*} [CommGroup M]
     (ρ : Equiv.Perm (Fin τ.rank → ℤ)) (χ : Multiplicative (Fin τ.rank → ℤ) →* M)
@@ -188,11 +156,6 @@ private theorem dictOrb_orbitRoots_subset_kernelRoots {τ : Tag} {M : Type*} [Co
     dictOrb_orbitRoots ρ χ i ⊆ kernelRoots χ := by
   rintro _ ⟨k, δ, ⟨hδ, -⟩, rfl⟩
   exact dictOrb_iterate_mem_kernelRoots hker k hδ
-
-private theorem dictOrb_eqvGen_equiv_iff {X : Type*} {r : X → X → Prop} (e : X ≃ X)
-    (hr : ∀ x y, r (e x) (e y) ↔ r x y) (x y : X) :
-    Relation.EqvGen r (e x) (e y) ↔ Relation.EqvGen r x y :=
-  (dictOrb_eqvGen_equiv e (fun x y => (hr x y).symm) x y).symm
 
 private theorem dictOrb_orbitRoots_closed {τ : Tag} {M : Type*}
     [CommGroup M] {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
@@ -239,7 +202,7 @@ private theorem dictOrb_orbitRoots_closed {τ : Tag} {M : Type*}
         (x : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (y : Fin τ.rank → ℤ)) ≠ 0 := by
     intro k x y
     rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, he_iter, he_iter,
-      dictOrb_iform_iterate hform]
+      F4ExplicitPos.OrbitSelection.orbit_iform_iterate hform]
   obtain ⟨k, δ, ⟨hδ, hδi⟩, rfl⟩ := hγ
   set y : kernelRoots χ := (e ^ k)⁻¹ ⟨β, hβ⟩ with hy
   have hey : (e ^ k) y = ⟨β, hβ⟩ := by simp [hy]
@@ -248,7 +211,7 @@ private theorem dictOrb_orbitRoots_closed {τ : Tag} {M : Type*}
     Subtype.ext (he_iter k ⟨δ, hδ⟩)
   have hyx : (⟦y⟧ : KernelComponent χ) = ⟦⟨δ, hδ⟩⟧ := by
     rw [Quotient.eq]
-    refine (dictOrb_eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
+    refine (HardMathSupport.Timmesfeld.LangTorus.eqvGen_equiv_iff (e ^ k) (hr k) y ⟨δ, hδ⟩).1 ?_
     rw [hey, hex]
     exact hsub
   refine ⟨k, y, ⟨y.2, hyx.trans hδi⟩, ?_⟩
@@ -276,7 +239,7 @@ private theorem dictOrb_orbit_eq_of_char
       (dictOrb_kernelComponent_eq_iff hδ hδ0).1 hδi
     have hρ : Relation.EqvGen (dictOrb_kernelRel χ)
         ((ρ : (Fin τ.rank → ℤ) → _)^[k] δ) ((ρ : (Fin τ.rank → ℤ) → _)^[k] δ0) :=
-      dictOrb_eqvGen_map ((ρ : (Fin τ.rank → ℤ) → _)^[k])
+      eqvGen_map' ((ρ : (Fin τ.rank → ℤ) → _)^[k])
         (fun x y hxy => dictOrb_kernelRel_iterate hker hform k hxy) hδδ0
     have hσ : Relation.EqvGen (dictOrb_kernelRel χ)
         ((ρ : (Fin τ.rank → ℤ) → _)^[k] δ0) (ε ^ k • (ρ : (Fin τ.rank → ℤ) → _)^[k] δ0) :=

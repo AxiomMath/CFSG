@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -273,19 +274,6 @@ theorem swapElem_comm {m : ℕ} (j j' : Fin m) (hjj : j ≠ j') :
   apply Matrix.SpecialLinearGroup.toGL_injective
   rw [toGL_swapElem, toGL_swapElem, Equiv.swap_comm]
 
-omit [NeZero p] in
-theorem pow_eq_one_of_zmod {m : ℕ} (a : Multiplicative (Fin m → ZMod p)) : a ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [toAdd_pow, toAdd_one, Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul,
-    Pi.zero_apply]
-
-omit [NeZero p] in
-theorem card_multiplicative_fin_zmod (m : ℕ) :
-    Nat.card (Multiplicative (Fin m → ZMod p)) = p ^ m := by
-  change Nat.card (Fin m → ZMod p) = _
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 variable {Y : Type*} [Group Y]
 
 theorem torusPSL_package {ζ : kˣ} (hp : p.Prime) (hp2 : p ≠ 2) (hζo : orderOf ζ = p)
@@ -299,7 +287,7 @@ theorem torusPSL_package {ζ : kˣ} (hp : p.Prime) (hp2 : p ≠ 2) (hζo : order
   set θ := torusPSL ζ hζ m with hθ
   refine ⟨?_, ?_, ?_⟩
   · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   ·
     have hgen : ∀ j j' : Fin m, liftComm φ hφ (θ (.ofAdd (Pi.single j 1)))
         (θ (.ofAdd (Pi.single j' 1))) = 1 := by
@@ -309,7 +297,7 @@ theorem torusPSL_package {ζ : kˣ} (hp : p.Prime) (hp2 : p ≠ 2) (hζo : order
       have hcomm : Commute (θ (.ofAdd (Pi.single j 1))) (θ (.ofAdd (Pi.single j' 1))) :=
         (Commute.all _ _).map θ
       refine liftComm_eq_one_of_conj_swap hφ hker (hp.odd_of_ne_two hp2) hcomm
-        (by rw [← map_pow, pow_eq_one_of_zmod, map_one])
+        (by rw [← map_pow, pow_eq_one_zmod, map_one])
         (QuotientGroup.mk' _ (swapElem j j' hjj)) ?_ ?_
       · change QuotientGroup.mk' _ (swapElem j j' hjj * torusElem ζ hζ (Pi.single j 1) *
           (swapElem j j' hjj)⁻¹) = _
@@ -330,7 +318,7 @@ theorem torusPSL_package {ζ : kˣ} (hp : p.Prime) (hp2 : p ≠ 2) (hζo : order
     have hkcard := card_ker_torusPSL_le hp hζo hζ hm
     rw [← hε] at hkcard
     have h1 : Nat.card θ.ker * Nat.card θ.range = p ^ m := by
-      rw [← Subgroup.index_ker, Subgroup.card_mul_index, card_multiplicative_fin_zmod]
+      rw [← Subgroup.index_ker, Subgroup.card_mul_index, SectionRank.OddCover.card_multiplicative_zmod]
     have hεm : ε ≤ m := by
       rw [hε]
       split_ifs <;> omega
@@ -368,7 +356,7 @@ theorem card_ker_coordDiffHom {m : ℕ} {i i' : Fin m} (hii : i ≠ i') :
     rw [Pi.single_eq_same, Pi.single_eq_of_ne hii.symm, sub_zero]
   have h1 := Subgroup.card_mul_index (coordDiffHom (p := p) i i').ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top,
-    card_multiplicative_fin_zmod] at h1
+    SectionRank.OddCover.card_multiplicative_zmod] at h1
   have h2 : Nat.card (Multiplicative (ZMod p)) = p := Nat.card_zmod p
   rw [h2] at h1
   have hm : 1 ≤ m := by

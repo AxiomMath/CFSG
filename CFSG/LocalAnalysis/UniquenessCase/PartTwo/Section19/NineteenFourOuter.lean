@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NineteenFourPM
 public import CFSG.GroupTheory.SwapMulSwapConj
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBS5
 public import CFSG.Quasithin.Vol2.Ch1Sec3A5Gen
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -86,7 +87,7 @@ theorem calP19_4_nonempty_of_outer (D : Data G)
     exact ⟨θ.symm σ, rfl⟩
   have hζodd : Equiv.Perm.sign ζ = -1 := (Int.units_eq_one_or _).resolve_left fun h1 =>
     hζvalt (Equiv.Perm.mem_alternatingGroup.mpr h1)
-  obtain ⟨i, j, hij, hζswap⟩ := H13.GM22.perm5_isSwap_of_odd_involution hζ2 hζodd
+  obtain ⟨i, j, hij, hζswap⟩ := isSwap_of_mul_self_of_sign hζ2 hζodd
   let ψ : ↥(E1.tauOf (J ⊔ D.T) D.T A) →* Equiv.Perm (Fin 5) :=
     (L139A5.autA5.symm.toMonoidHom.comp (MulAut.congr θ).toMonoidHom).comp
       ((UC6S846.rhoL F).comp (Subgroup.inclusion hτF))
@@ -287,7 +288,7 @@ theorem calP19_4_nonempty_of_outer (D : Data G)
         rw [← QuotientGroup.eq_iff_div_mem]
         exact h1
       have h3 : ((⟨t * (x : G) * t⁻¹, htxF⟩ : ↥F) / x : ↥F) ∈ CFSG.pCore 2 ↥F := h2
-      rw [← CFSG.mem_openPCoreOf_iff] at h3
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff] at h3
       simpa [Subgroup.coe_div, div_eq_mul_inv] using h3
     have hdiv' : ∀ (h : UC6S846.rhoL F ⟨t, hτF ht⟩ ((QuotientGroup.mk' (CFSG.pCore 2 ↥F)) x) =
         ((QuotientGroup.mk' (CFSG.pCore 2 ↥F)) x)⁻¹),
@@ -299,7 +300,7 @@ theorem calP19_4_nonempty_of_outer (D : Data G)
         rw [← QuotientGroup.eq_iff_div_mem]
         exact h1
       have h3 : ((⟨t * (x : G) * t⁻¹, htxF⟩ : ↥F) / x⁻¹ : ↥F) ∈ CFSG.pCore 2 ↥F := h2
-      rw [← CFSG.mem_openPCoreOf_iff] at h3
+      rw [← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff] at h3
       have h4 : ((⟨t * (x : G) * t⁻¹, htxF⟩ : ↥F) / x⁻¹ : ↥F) =
           ⟨(t * (x : G) * t⁻¹) * (x : G), by
             exact F.mul_mem htxF x.2⟩ := Subtype.ext (by simp [div_eq_mul_inv])
@@ -354,7 +355,7 @@ theorem calP19_4_nonempty_of_outer (D : Data G)
     have himg1 : (QuotientGroup.mk' (CFSG.pCore 2 ↥F)) ⟨⁅a, (x : G)⁆, haxF⟩ = 1 := by
       show (QuotientGroup.mk (⟨⁅a, (x : G)⁆, haxF⟩ : ↥F) : Bar2 F) = 1
       rw [QuotientGroup.eq_one_iff]
-      exact (CFSG.mem_openPCoreOf_iff ⟨⁅a, (x : G)⁆, haxF⟩).mp hO2
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨⁅a, (x : G)⁆, haxF⟩).mp hO2
     have h1 : (⟨⁅a, (x : G)⁆, haxF⟩ : ↥F) = ⟨a * (x : G) * a⁻¹, hmem1⟩ * x⁻¹ := by
       apply Subtype.ext
       show ⁅a, (x : G)⁆ = a * (x : G) * a⁻¹ * (x : G)⁻¹

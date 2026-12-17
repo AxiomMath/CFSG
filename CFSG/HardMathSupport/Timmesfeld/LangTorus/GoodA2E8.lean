@@ -52,7 +52,7 @@ theorem setupRigid_E8_three_two (S : LangSetup .E8 L p) (hAlg : S.IsAlgebraic)
       _ = -(M * M) - M := by noncomm_ring
       _ = -(-M - 1) - M := by rw [hMM]
       _ = 1 := by noncomm_ring
-  have hsl := symmetrizer_diag_one (τ := Tag.E8) (Or.inr (Or.inr rfl))
+  have hsl := StandardType.GGK0LQ.lqKindA_symm_one (τ := Tag.E8) (Or.inr (Or.inr rfl))
   have hgood : ∀ β, IsRoot Tag.E8 β → IsGoodRoot S β := by
     intro β hβ
     have hβ' := hρroot β hβ
@@ -70,8 +70,8 @@ theorem setupRigid_E8_three_two (S : LangSetup .E8 L p) (hAlg : S.IsAlgebraic)
         rw [S.rho_eq_smul_of_frob hFr hΦ hn hβ', S.rho_eq_smul_of_frob hFr hΦ hn hβ]
         exact iform_smul w β _
       have e2 : iform (S.ρ β) (S.ρ (S.ρ β)) = -iform β (S.ρ β) - 2 := by
-        rw [h2, SimplyLacedCover.iform_neg_right, iform_add_right,
-          SimplyLacedCover.iform_self_eq_two hsl hβ', iform_comm (S.ρ β) β]
+        rw [h2, CrossChar.iform_neg_snd, iform_add_right,
+          StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ', iform_comm (S.ρ β) β]
         ring
       omega
     exact isGoodRoot_of_A2orbit_two S (Or.inr (Or.inr rfl)) hq hp7 hβ hβ' hab h2 h3

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Act
 public import CFSG.LieType.Steinberg.BruhatWeyl
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -91,11 +92,11 @@ theorem nB_inv_conj_Qb {u : adjointGroup .G2 K} (hu : u ∈ Qb K) :
   · obtain ⟨d, rfl⟩ := (mem_Xp_iff (lt_twelve_of_mem_qbList hp) y).1 hy
     rw [inv_inv]
     rcases mem_qbList hp with rfl | rfl | rfl | rfl | rfl
-    · rw [conj_inv_eq (nB_x4 d)]; exact xp_mem_Qb (by simp [qbList]) _
-    · rw [conj_inv_eq (nB_x1 d)]; exact xp_mem_Qb (by simp [qbList]) _
-    · rw [conj_inv_eq (nB_x8 d)]; exact xp_mem_Qb (by simp [qbList]) _
-    · rw [conj_inv_eq (nB_x7 d)]; exact xp_mem_Qb (by simp [qbList]) _
-    · rw [conj_inv_eq (nB_x3 d)]; exact xp_mem_Qb (by simp [qbList]) _
+    · rw [inv_conj_of_conj (nB_x4 d)]; exact xp_mem_Qb (by simp [qbList]) _
+    · rw [inv_conj_of_conj (nB_x1 d)]; exact xp_mem_Qb (by simp [qbList]) _
+    · rw [inv_conj_of_conj (nB_x8 d)]; exact xp_mem_Qb (by simp [qbList]) _
+    · rw [inv_conj_of_conj (nB_x7 d)]; exact xp_mem_Qb (by simp [qbList]) _
+    · rw [inv_conj_of_conj (nB_x3 d)]; exact xp_mem_Qb (by simp [qbList]) _
 
 theorem x2_conj_Qb (c : K) {u : adjointGroup .G2 K} (hu : u ∈ Qb K) :
     xp 2 c * u * (xp 2 c)⁻¹ ∈ Qb K := by

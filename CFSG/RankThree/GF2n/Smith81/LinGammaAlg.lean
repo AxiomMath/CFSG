@@ -2,6 +2,9 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import CFSG.RankThree.GF2n.DihedralCompl
+import CFSG.Mathlib.LinearAlgebra.BilinearMap
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -12,18 +15,6 @@ open Module
 section Lin
 
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-
-omit [FiniteDimensional K E] in
-theorem B_symm (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0) (halt : ∀ e, B e e = 0)
-    (a b : E) : B a b = B b a := by
-  have h := halt (a + b)
-  simp only [map_add, LinearMap.add_apply, halt a, halt b, zero_add, add_zero] at h
-  linear_combination h - B b a * hK2
-
-omit [FiniteDimensional K E] in
-theorem nondeg_of (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0) (halt : ∀ e, B e e = 0)
-    (hnd : ∀ e, (∀ f, B e f = 0) → e = 0) : B.Nondegenerate :=
-  ⟨hnd, fun e he => hnd e fun f => by rw [B_symm B hK2 halt]; exact he f⟩
 
 theorem two_mul_finrank_le_of_iso (B : LinearMap.BilinForm K E) (hK2 : (2 : K) = 0)
     (halt : ∀ e, B e e = 0) (hnd : ∀ e, (∀ f, B e f = 0) → e = 0) (W : Submodule K E)
@@ -191,12 +182,12 @@ theorem lagrangian_split (B : LinearMap.BilinForm K E) (Qf : E → K) (hK2 : (2 
     rw [hdisj, finrank_bot, hWeq', hWd] at h
     omega
   have hb₁ : finrank K ↥(W ⊓ W₁) ≤ m + 1 := by
-    have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker N W₁
+    have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker N W₁
     have hle : W ⊓ W₁ ≤ W₁ ⊓ LinearMap.ker N := fun w hw => ⟨hw.2, hWC hw.1⟩
     have := Submodule.finrank_mono hle
     omega
   have hb₂ : finrank K ↥(W ⊓ W₂) ≤ m + 1 := by
-    have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker N W₂
+    have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker N W₂
     have hle : W ⊓ W₂ ≤ W₂ ⊓ LinearMap.ker N := fun w hw => ⟨hw.2, hWC hw.1⟩
     have := Submodule.finrank_mono hle
     omega

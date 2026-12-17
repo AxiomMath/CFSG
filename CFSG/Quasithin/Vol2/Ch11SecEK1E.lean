@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKA7
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.KGNatPointT
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -34,19 +35,6 @@ theorem mem_stabW_of_comm [Finite W] {H : Subgroup (MulAut W)} {U : Subgroup W}
     h ∈ SecA.stabW U :=
   KA.mem_stabW_of_conj hfix hpt (mem_stabW_bot h) (conj_mem_pCoreOf_of_comm hc)
 
-theorem eq_one_of_sq {F : Type*} [Field F] [CharP F 2] {r : F} (h : r ^ 2 = 1) : r = 1 := by
-  rcases sq_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
-theorem eq_one_of_mem_center {F : Type*} [Field F] [CharP F 2]
-    {A : Matrix.SpecialLinearGroup (Fin 2) F}
-    (h : A ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) : A = 1 := by
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp h
-  rw [Fintype.card_fin] at hr
-  rw [eq_one_of_sq hr, map_one] at hrA
-  exact Subtype.ext hrA.symm
-
 theorem exists_pow_eq_one_of_levi {G : Type*} [Group G] {L : Subgroup G} {F : Type*} [Field F]
     [CharP F 2] (e : ↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 2) F) {h : G}
     (hh : h ∈ L) (hc : ∀ k ∈ L, h * k * h⁻¹ * k⁻¹ ∈ pCoreOf 2 L) : ∃ a : ℕ, h ^ 2 ^ a = 1 := by
@@ -58,13 +46,13 @@ theorem exists_pow_eq_one_of_levi {G : Type*} [Group G] {L : Subgroup G} {F : Ty
     obtain ⟨y, rfl⟩ := e.surjective C
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
     have h1 : x * y * x⁻¹ * y⁻¹ ∈ CFSG.pCore 2 ↥L :=
-      (KA.mem_pCoreOf_iff' L (x * y * x⁻¹ * y⁻¹)).mp (hc y y.2)
+      (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two L (x * y * x⁻¹ * y⁻¹)).mp (hc y y.2)
     have h2 := (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥L) _).mpr h1
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h2
     rw [← map_mul, ← map_mul, h2]
   have hx1 : (x : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := (MulEquiv.map_eq_one_iff e).mp
-    (eq_one_of_mem_center hcen)
+    (eq_one_of_mem_center_sl2' hcen)
   obtain ⟨a, ha⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥L)
     ⟨x, (QuotientGroup.eq_one_iff _).mp hx1⟩
   refine ⟨a, ?_⟩
@@ -83,11 +71,6 @@ theorem eq_one_of_pow_coprime {K : Type*} [Field K] [Finite K] {n m : ℕ}
     rw [← hK, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card_sub_one_eq_one x hx0
   exact (pow_eq_one_iff_of_coprime hmc).mp ⟨hx, h1⟩
-
-theorem eq_one_of_odd_of_two_pow {G : Type*} [Group G] {x : G} {m a : ℕ} (hm : Odd m)
-    (h1 : x ^ m = 1) (h2 : x ^ 2 ^ a = 1) : x = 1 :=
-  (pow_eq_one_iff_of_coprime (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hm))).mp
-    ⟨h1, h2⟩
 
 end EK1
 

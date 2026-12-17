@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL2Small
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -186,7 +192,7 @@ variable {K : Type} [Field K] [Finite K]
 
 theorem mem_center_of_mul_self_eq_one (hodd : Odd (Nat.card K)) {x : SL(2, K)} (hx : x * x = 1) :
     x ∈ Subgroup.center SL(2, K) := by
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two hodd)
+  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   have hsq : (x : Matrix (Fin 2) (Fin 2) K) * (x : Matrix (Fin 2) (Fin 2) K) = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul, hx, Matrix.SpecialLinearGroup.coe_one]
   rw [CFSG.LieType.SteinbergBR.mem_center_SL2_iff]
@@ -202,12 +208,12 @@ theorem not_commute_of_lifts (hodd : Odd (Nat.card K)) {D : Subgroup (MulAut SL(
     intro d x hd1 hx hxc
     apply hd1
     apply Subtype.ext
-    rw [hx, (GenLocL2Small.conj_eq_one_iff x).2 hxc]
+    rw [hx, (mulAut_conj_eq_one_iff x).2 hxc]
     rfl
   have hsq : ∀ (d : ↥D) (x : SL(2, K)), (d : MulAut SL(2, K)) = MulAut.conj x →
       x * x ∈ Subgroup.center SL(2, K) := by
     intro d x hx
-    rw [← GenLocL2Small.conj_eq_one_iff, map_mul, ← hx]
+    rw [← mulAut_conj_eq_one_iff, map_mul, ← hx]
     exact congrArg Subtype.val (WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hD d)
   have hsne : s * s ≠ 1 := fun h => hnc c s hc1 hc (mem_center_of_mul_self_eq_one hodd h)
   have htne : t * t ≠ 1 := fun h => hnc b t hb1 hb (mem_center_of_mul_self_eq_one hodd h)
@@ -219,7 +225,7 @@ theorem not_commute_of_lifts (hodd : Odd (Nat.card K)) {D : Subgroup (MulAut SL(
       hy _ (fun h => htne (congrArg Subtype.val h))
     exact congrArg Subtype.val (h1.trans h2.symm)
   intro hcomm
-  have hz := mul_self_eq_one_of_mem_center hZc (hsq c s hc)
+  have hz := mul_self_eq_one_of_mem_center_of_card_two hZc (hsq c s hc)
   have h1 : (s * t) * (s * t) = 1 := by
     calc (s * t) * (s * t) = s * (t * s) * t := by group
       _ = s * (s * t) * t := by rw [hcomm]
@@ -227,7 +233,7 @@ theorem not_commute_of_lifts (hodd : Odd (Nat.card K)) {D : Subgroup (MulAut SL(
       _ = (s * s) * (s * s) := by rw [← hst]
       _ = 1 := hz
   have h2 : s * t ∈ Subgroup.center SL(2, K) := mem_center_of_mul_self_eq_one hodd h1
-  have h3 : MulAut.conj (s * t) = 1 := (GenLocL2Small.conj_eq_one_iff _).2 h2
+  have h3 : MulAut.conj (s * t) = 1 := (mulAut_conj_eq_one_iff _).2 h2
   rw [map_mul, ← hc, ← hb] at h3
   have h4 : (c : MulAut SL(2, K)) * (b : MulAut SL(2, K)) = 1 := h3
   have hbb : (b : MulAut SL(2, K)) * (b : MulAut SL(2, K)) = 1 :=
@@ -362,7 +368,7 @@ theorem center_le_range (hodd : Odd (Nat.card K)) (hF₀odd : Odd (Nat.card F₀
   have hZc := card_center_sl2 hodd
   have hZ₀c := card_center_sl2 hF₀odd
   obtain ⟨y, hy1, -⟩ := (Nat.card_eq_two_iff' (1 : ↥(Subgroup.center SL(2, F₀)))).1 hZ₀c
-  have hy2 : (y : SL(2, F₀)) * y = 1 := mul_self_eq_one_of_mem_center hZ₀c y.2
+  have hy2 : (y : SL(2, F₀)) * y = 1 := mul_self_eq_one_of_mem_center_of_card_two hZ₀c y.2
   have hφy : φ y ∈ Subgroup.center SL(2, K) :=
     mem_center_of_mul_self_eq_one hodd (by rw [← map_mul, hy2, map_one])
   have hφy1 : φ y ≠ 1 := fun h => hy1 (Subtype.ext (hφ (h.trans (map_one φ).symm)))
@@ -468,13 +474,13 @@ theorem sup_eq_top_of_two_perfect {K : Type} [Field K] [Finite K]
     have hcard : Nat.card T = 2 * z := by rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card]
     have h1 : p ∣ 2 * z := by rw [← hcard]; exact hnp.trans hdvd
     exact not_dvd_of_dvd_half hp2 hf0 hz h1
-  · have hcard : Nat.card T = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingFour']
+  · have hcard : Nat.card T = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     have := Nat.le_of_dvd (by omega) (hcard ▸ hdvd)
     omega
-  · have hcard : Nat.card T = 24 := by rw [Nat.card_congr e.toEquiv, card_permFour]
+  · have hcard : Nat.card T = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
     have := Nat.le_of_dvd (by omega) (hcard ▸ hdvd)
     omega
-  · have hcard : Nat.card T = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingFive']
+  · have hcard : Nat.card T = 60 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     have := Nat.le_of_dvd (by omega) (hcard ▸ hdvd)
     exact hkey (Or.inl (by omega))
   ·
@@ -605,7 +611,7 @@ theorem sup_range_eq_top {p f k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have : x = g * (g⁻¹ * x) := by group
     rw [this]
     exact Subgroup.mul_mem_sup hg hmem
-  exact eq_top_of_sup_center_eq_top hperf hcov
+  exact eq_top_of_sup_center hperf hcov
 
 end SupTop
 
@@ -805,7 +811,7 @@ theorem range_ne_of_ne {F₀ : Type} [Field F₀] [Finite F₀] (h4 : 4 ≤ Nat.
   have hcen := mem_center_of_commute_range h4 φ₁ h1 s₀ hc
   apply hd1
   apply Subtype.ext
-  rw [hs₀, (GenLocL2Small.conj_eq_one_iff s₀).2 hcen]
+  rw [hs₀, (mulAut_conj_eq_one_iff s₀).2 hcen]
   rfl
 
 end Core

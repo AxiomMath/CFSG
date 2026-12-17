@@ -55,7 +55,7 @@ theorem nineteen_thirteen_sylow (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L 
   obtain ⟨m, hmM, hconj⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hP hP'syl
   let E : Subgroup G := E₀.map (MulAut.conj m⁻¹).toMonoidHom
   have hEU : E ∈ CFSG.LocalAnalysis.RankThreeUC.uniqueSet D.M :=
-    conj_mem_uniqueSet hE₀U (D.M.inv_mem hmM)
+    UC22.uc22s13a_conj_mem_uniqueSet hE₀U (D.M.inv_mem hmM)
   have hEP : E ≤ P := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx

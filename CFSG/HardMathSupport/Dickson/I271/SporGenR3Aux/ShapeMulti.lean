@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.StepMulti
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SporRec
 public import CFSG.HardMathSupport.Dickson.I271.Support.AmbBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,15 +48,8 @@ theorem comp_map_symm {p : ℕ} (hp : p.Prime) (e : Q ≃* Q') (k : Q) {J' : Sub
   have h1 := glaPComponent_map_equiv hp e.symm hJ'
   have hmap' : (Subgroup.centralizer ({e k} : Set Q')).map e.symm.toMonoidHom =
       Subgroup.centralizer ({k} : Set Q) := by
-    rw [map_centralizer_singleton e.symm (e k), MulEquiv.symm_apply_apply]
+    rw [lmap_centralizer e.symm (e k), MulEquiv.symm_apply_apply]
   rwa [hmap'] at h1
-
-omit [Finite Q] [Finite Q'] in
-theorem map_map_symm (e : Q ≃* Q') (J' : Subgroup Q') :
-    (J'.map e.symm.toMonoidHom).map e.toMonoidHom = J' := by
-  rw [Subgroup.map_map]
-  have : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id _ := by ext; simp
-  rw [this, Subgroup.map_id]
 
 omit [Finite Q] in
 theorem MultiShapeAt.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type) [Group T], Prop}
@@ -62,7 +57,7 @@ theorem MultiShapeAt.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type)
     (hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → Rk T → Rk T')
     (e : Q ≃* Q') {k : Q} (h : MultiShapeAt p Good Rk k) : MultiShapeAt p Good Rk (e k) := by
   have hmap : (Subgroup.centralizer ({k} : Set Q)).map e.toMonoidHom =
-      Subgroup.centralizer ({e k} : Set Q') := map_centralizer_singleton e k
+      Subgroup.centralizer ({e k} : Set Q') := lmap_centralizer e k
   rcases h with hc | ⟨L, hL, hmem, hgood⟩
   · left
     rw [← hmap]
@@ -71,11 +66,11 @@ theorem MultiShapeAt.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type)
     refine ⟨L.map (Subgroup.map e.toMonoidHom), by simpa using hL, ?_, ?_⟩
     · intro J' hJ'
       have hJ := comp_map_symm hp e k hJ'
-      exact List.mem_map.2 ⟨_, hmem _ hJ, map_map_symm e J'⟩
+      exact List.mem_map.2 ⟨_, hmem _ hJ, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e J'⟩
     · intro J' hJ'
       have hJ := comp_map_symm hp e k hJ'
       obtain ⟨hG, hR⟩ := hgood _ hJ
-      have hJe := map_map_symm e J'
+      have hJe := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e J'
       refine ⟨?_, ?_⟩
       · have h1 : Good (PSimple p ((J'.map e.symm.toMonoidHom).map e.toMonoidHom)) :=
           hGood _ _ (pSimpleEquiv p (e.subgroupMap (J'.map e.symm.toMonoidHom))) hG
@@ -89,9 +84,9 @@ theorem AtMostOneCompAt.of_equiv {p : ℕ} (hp : p.Prime) (e : Q ≃* Q') {k : Q
     (h : AtMostOneCompAt p k) : AtMostOneCompAt p (e k) := by
   intro I' J' hI' hJ'
   have h1 := h _ _ (comp_map_symm hp e k hI') (comp_map_symm hp e k hJ')
-  calc I' = (I'.map e.symm.toMonoidHom).map e.toMonoidHom := (map_map_symm e I').symm
+  calc I' = (I'.map e.symm.toMonoidHom).map e.toMonoidHom := (LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e I').symm
     _ = (J'.map e.symm.toMonoidHom).map e.toMonoidHom := by rw [h1]
-    _ = J' := map_map_symm e J'
+    _ = J' := LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e J'
 
 omit [Finite Q] in
 theorem CentShapeMulti.of_equiv {p : ℕ} (hp : p.Prime) {Good Rk : ∀ (T : Type) [Group T], Prop}
@@ -261,7 +256,7 @@ theorem imgInner_comm {K A : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
     rw [e2]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hd hc)
       (Subgroup.inv_mem _ (Subgroup.mul_mem _ hc hd))
-  have h1 := Amb.eq_one_of_mem_centralizer hZ (((y * x)⁻¹ * (x * y) : ↥K)).2 hzC
+  have h1 := thc_eq_one hZ (((y * x)⁻¹ * (x * y) : ↥K)).2 hzC
   have h2 : (y * x)⁻¹ * (x * y) = 1 := Subtype.ext h1
   exact (inv_mul_eq_one.1 h2).symm
 
@@ -279,7 +274,7 @@ theorem imgInner_pow {p : ℕ} {K A : Subgroup X} (hZ : Subgroup.center ↥K = �
   have h3 : (((x ^ p : ↥K)) : X) ∈ Subgroup.centralizer (K : Set X) := by
     rw [Subgroup.coe_pow, h2]
     exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hc p)
-  exact Subtype.ext (Amb.eq_one_of_mem_centralizer hZ (x ^ p : ↥K).2 h3)
+  exact Subtype.ext (thc_eq_one hZ (x ^ p : ↥K).2 h3)
 
 omit [Finite X] in
 theorem isElemAbelian_imgInner {p : ℕ} {K A : Subgroup X} (hZ : Subgroup.center ↥K = ⊥)
@@ -341,7 +336,7 @@ theorem exists_atMostOne_of_plane {p : ℕ} (hp : p.Prime) {K B A : Subgroup X}
     have hC : (e : X) ∈ Subgroup.centralizer (K : Set X) := by
       have : (e : X)⁻¹ ∈ Subgroup.centralizer (K : Set X) := by simpa [InnRel] using hrel
       simpa using Subgroup.inv_mem _ this
-    exact Subtype.ext (Amb.eq_one_of_mem_centralizer hZ e.2 hC)
+    exact Subtype.ext (thc_eq_one hZ e.2 hC)
   · exact atMostOne_of_atMostOneCompAt hp e.2 hrel hAtMost
 
 end PlaneStep
@@ -365,7 +360,7 @@ theorem strong_of_centShapeMulti {name : TauCeti.SporadicName} {p : ℕ}
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hloc : IsLocallyOneBalancedAbs p (↥K ⧸ Subgroup.center ↥K) :=
     isLocallyOneBalancedAbs_of_pair hOut hBr hC.prime hC.odd hP _ hq.2
-      (exists_noncomm_of_isQuasisimple hq) ⟨e⟩
+      (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) ⟨e⟩
   let eK : ↥K ≃* NativeSporadic.Carrier name :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans
       (e.trans (hBr name).some.symm)

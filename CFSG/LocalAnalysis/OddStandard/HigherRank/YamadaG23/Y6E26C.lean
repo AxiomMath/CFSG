@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26A
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6E26B
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54R
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -73,7 +74,7 @@ theorem y6e_NL_inf_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
 
 theorem y6e_card_X (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     Nat.card ↥(normIn L c.s.fr.F ⊔ M3 c.s) = 10752 := by
-  have hprod := y6e_card_sup_mul_inf (y6e_NL_le_normalizer_M3 c hH)
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (y6e_NL_le_normalizer_M3 c hH)
   rw [y6e_NL_inf_M3 c hH, y54_card_N hH, y6e_card_M3 c hH, (y54_F_isE3 hH).2] at hprod
   omega
 
@@ -92,7 +93,7 @@ theorem y6e_S_inf_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : c.s.fr.S ⊓ M3 c.s 
 theorem y6e_card_S3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : Nat.card ↥(S3 c.s) = 512 := by
   have hSN : c.s.fr.S ≤ normalizer (M3 c.s : Set G) :=
     (y54_S_le_N hH).trans (y6e_NL_le_normalizer_M3 c hH)
-  have hprod := y6e_card_sup_mul_inf hSN
+  have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hSN
   rw [y6e_S_inf_M3 c hH, y54_card_S hH, y6e_card_M3 c hH, (y54_F_isE3 hH).2] at hprod
   show Nat.card ↥(c.s.fr.S ⊔ M3 c.s) = 512
   omega

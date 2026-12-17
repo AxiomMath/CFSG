@@ -7,30 +7,12 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.OddAut
-
-theorem comm_pow_pow_mul {G : Type*} [Group G] {a b : G} (hab : a * b = b * a) (m n p q : ℕ) :
-    a ^ m * b ^ n * (a ^ p * b ^ q) = a ^ (m + p) * b ^ (n + q) := by
-  have hc : Commute a b := hab
-  have h1 : b ^ n * a ^ p = a ^ p * b ^ n := (Commute.pow_pow hc p n).eq.symm
-  rw [pow_add, pow_add, mul_assoc, ← mul_assoc (b ^ n), h1]
-  group
-
-theorem eq_of_dvd_add_sub' {r i i' : ℕ} (hi : i < r) (hi' : i' < r) (h : r ∣ i + (r - i')) :
-    i = i' := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : r * k < r * 2 := by omega
-  have h2 : k < 2 := Nat.lt_of_mul_lt_mul_left h1
-  have h3 : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with h | h
-    · subst h; omega
-    · exact h
-  have : k = 1 := by omega
-  subst this
-  omega
 
 theorem exists_basis_elemAbelian {G : Type*} [Group G] {r : ℕ} (hr : r.Prime) (V : Subgroup G)
     (hVc : Nat.card V = r ^ 2) (hVe : ∀ v ∈ V, v ^ r = 1) (hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) :
@@ -89,15 +71,15 @@ theorem exists_basis_elemAbelian {G : Type*} [Group G] {r : ℕ} (hr : r.Prime) 
     have h1 : v₁ ^ (i : ℕ) * v₂ ^ (j : ℕ) = v₁ ^ (i' : ℕ) * v₂ ^ (j' : ℕ) :=
       congrArg Subtype.val h
     have h2 : v₁ ^ ((i : ℕ) + (r - i')) * v₂ ^ ((j : ℕ) + (r - j')) = 1 := by
-      rw [← comm_pow_pow_mul hc, h1, comm_pow_pow_mul hc]
+      rw [← pw_mul hc, h1, pw_mul hc]
       have e1 : (i' : ℕ) + (r - i') = r := by omega
       have e2 : (j' : ℕ) + (r - j') = r := by omega
       rw [e1, e2, ← ho₁, pow_orderOf_eq_one, one_mul]
       rw [ho₁]
       exact hVe v₂ hv₂
     obtain ⟨d1, d2⟩ := hind _ _ h2
-    have e1 := eq_of_dvd_add_sub' i.isLt i'.isLt d1
-    have e2 := eq_of_dvd_add_sub' j.isLt j'.isLt d2
+    have e1 := eq_of_dvd_add_sub i.isLt i'.isLt d1
+    have e2 := eq_of_dvd_add_sub j.isLt j'.isLt d2
     ext <;> simp_all
   have hbij : Function.Bijective f := by
     rw [Fintype.bijective_iff_injective_and_card]

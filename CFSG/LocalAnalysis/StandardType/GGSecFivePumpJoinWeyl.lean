@@ -13,19 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
 
-theorem eq_signedA_of_ggDDot_eq_zero {k : ℕ} {ε : Fin k → ℤ}
-    (hε : ∀ a, ε a = 1 ∨ ε a = -1) {γ : Fin k → ℤ} (hγ : γ ∈ ggDRootSet k)
-    (h0 : ggDDot ε γ = 0) :
-    ∃ a b : Fin k, a ≠ b ∧ γ = Pi.single a (ε a) - Pi.single b (ε b) := by
-  obtain ⟨a, b, s, u, hab, hs, hu, rfl⟩ := hγ
-  rw [ggDDot_comm, ggDDot_single_add_single] at h0
-  have hb := hε b
-  have key : (s = ε a ∧ u = -ε b) ∨ (s = -ε a ∧ u = ε b) := by
-    rcases hs with rfl | rfl <;> rcases hu with rfl | rfl <;> omega
-  rcases key with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact ⟨a, b, hab, by rw [Pi.single_neg, sub_eq_add_neg]⟩
-  · exact ⟨b, a, hab.symm, by rw [Pi.single_neg, sub_eq_add_neg, add_comm]⟩
-
 theorem ggDk_automizerJoin_le_of_signed {G : Type} [Group G] {x : G}
     {L Bs : Subgroup G} {𝒦 : Finset (Subgroup G)} {ι : Type} {M : CoxeterMatrix ι}
     {e : M.Group ≃* ↥(ggAutomizerJoin L Bs 𝒦)} {k : ℕ} (hk : 4 ≤ k) {σ : Fin k ≃ ι}
@@ -61,7 +48,7 @@ theorem ggDk_automizerJoin_le_of_signed {G : Type} [Group G] {x : G}
         (Set.mem_singleton_iff.2 hri.symm))))
     obtain ⟨t', ht', ht'L⟩ : γ ∈ ggDMemberRoots e φ L := by
       rw [hL]
-      exact eq_signedA_of_ggDDot_eq_zero hε (ht.mem (by omega)) h0
+      exact eq_signedA hε (ht.mem (by omega)) h0
     rw [ht.unique hk2 ht' (Or.inl rfl)]
     exact (hH t').2 (Subgroup.mem_sup_left ht'L)
   intro y hy

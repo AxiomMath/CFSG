@@ -84,7 +84,7 @@ theorem c21_normCent_of_Y_ne (hC3 : C21_3 p f) (hY : C21_14_Y_ne_W p f) :
   set u₁ : G := n * u₀ * n⁻¹ with hu₁
   have hu₁mem : u₁ ∈ K ⊔ K' := by
     have h1 : u₁ ∈ conjSub n (K ⊔ K') := conj_mem_conjSub hu₀mem
-    rwa [T7A.conjSub_sup_eq, hnK, hnK'] at h1
+    rwa [Disconnected.AschTight.Sec7.conjSub_sup_eq, hnK, hnK'] at h1
   have hu₁sq : u₁ * u₁ = 1 := by
     calc u₁ * u₁ = n * (u₀ * u₀) * n⁻¹ := by rw [hu₁]; group
       _ = 1 := by rw [hu₀sq]; group

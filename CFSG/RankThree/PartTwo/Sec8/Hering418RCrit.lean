@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF418.Type418
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec6.Item65One
 public import CFSG.RankThree.PartTwo.Sec8.Hering418Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,7 +35,7 @@ theorem kF418ModelOn_of_noCommute37 {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hT := type418Arith_of hn hKq htype
   have hq : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) := hL.2.2
   have hαI : c.alpha ∈ innBar L := hinner _ hq hl _ c.alpha_pow_three
@@ -120,7 +121,7 @@ theorem kF418ModelOn_of_no_nine {P : ∀ (X : Type) [Group X], Prop}
   intro G _ _ L hL hl a b ha3 hb3 hab hb1 habz haN hbN hbC haC K hK n hn htype hKa
   exfalso
   have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hq : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L) := hL.2.2
   obtain ⟨x, hxI, hx9⟩ := c.exists_nine_dvd_orderOf (hnine _ n hn hKq htype)
   have : Finite (MulAut (L ⧸ aschbacherSolvableCore 3 L)) :=

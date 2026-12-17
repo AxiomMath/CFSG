@@ -29,21 +29,6 @@ theorem natCard_two_torsion_torus_of_pos {k : Fin 3 → ℕ} (hk : ∀ i, 1 ≤ 
 
 variable {k : Fin 3 → ℕ} (e : Additive D ≃+ Torus k)
 
-include e in
-omit [Finite G] in
-theorem natCard_omegaIn_one_of_pos (hk : ∀ i, 1 ≤ k i) : Nat.card (omegaIn 1 D) = 8 := by
-  have hD : IsMulCommutative D := ⟨⟨fun x y => Additive.ofMul.injective (e.injective (by
-    simp only [ofMul_mul, map_add]; exact add_comm _ _))⟩⟩
-  let E1 : ↥(omegaIn 1 D) ≃ {y : D // y * y = 1} :=
-    { toFun := fun x => ⟨⟨x, ((mem_omegaIn_one_iff hD).mp x.2).1⟩,
-        Subtype.ext ((mem_omegaIn_one_iff hD).mp x.2).2⟩
-      invFun := fun y => ⟨y.1, mem_omegaIn_one_of_mul_self y.1.2 (congrArg Subtype.val y.2)⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-  let E2 : {y : D // y * y = 1} ≃ {w : Torus k // 2 • w = 0} :=
-    (Additive.ofMul.trans e.toEquiv).subtypeEquiv fun y => mul_self_eq_one_iff_two_nsmul e y
-  rw [Nat.card_congr (E1.trans E2), natCard_two_torsion_torus_of_pos hk]
-
 end Omega
 
 section Count
@@ -108,11 +93,11 @@ theorem StrothFrame.IsD.exists_mem_uv_mul_of_normal (h : F.IsD D dD) (hk : ∀ i
       rw [← hx _ (Subgroup.mem_subgroupOf.mp w.2), mul_inv_cancel_right]
   have hV8 : Nat.card ↥(Ω.subgroupOf N) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hΩN).toEquiv]
-    exact natCard_omegaIn_one_of_pos dD.e hk
+    exact card_omegaIn_one_eq_eight dD.e hk
   have hV2 : ∀ v : ↥(Ω.subgroupOf N), v * v = 1 := fun v => Subtype.ext (Subtype.ext
     ((mem_omegaIn_one_iff hDc).mp (Subgroup.mem_subgroupOf.mp v.2)).2)
   have h168 : Nat.card (MulAut ↥(Ω.subgroupOf N)) = 168 :=
-    CFSG.OddStandard.ChengHeld.card_mulAut_elemAb8 hV8 hV2
+    OddStandard.ChengHeld.GL32Aux.card_mulAut_aux hV8 hV2
   have hNp : IsPGroup 2 N := F.S.isPGroup.to_le inf_le_left
   have hPp : IsPGroup 2 θ.range := hNp.of_surjective θ.rangeRestrict θ.rangeRestrict_surjective
   have hdvd8 : ∀ H : Subgroup (MulAut ↥(Ω.subgroupOf N)), H ≤ θ.range → Nat.card H ∣ 8 := by
@@ -324,7 +309,7 @@ theorem StrothFrame.IsD.mem_normalizer_omegaIn_of_cent (h : F.IsD D dD) (hτ : �
       have h2 := hA x hxR
       omega
     ·
-      obtain ⟨y₂, hy₂KC, hy₂D⟩ := IsConcreteLE.not_le_iff_exists.mp hcase
+      obtain ⟨y₂, hy₂KC, hy₂D⟩ := not_le_iff_exists_mem_notMem.mp hcase
       have hy₂R : y₂ ∈ R := ⟨hKN hy₂KC.1, hy₂KC.2⟩
       have hKD2 : K ⊓ D ≤ D ⊓ Subgroup.centralizer ({dD.uv * x} : Set G) ⊓
           Subgroup.centralizer ({y₂} : Set G) := by

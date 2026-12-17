@@ -37,7 +37,7 @@ theorem FStarSimple.oddCore_eq_bot (hN : FStarSimple N) : CFSG.oddCore H = ⊥ :
   have hNn := hN.normal
   have := hN.isSimpleGroup
   set O : Subgroup H := CFSG.oddCore H with hO
-  have hodd : Odd (Nat.card O) := odd_card_oddCore' H
+  have hodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
   have hOn : O.Normal := inferInstance
   have hNeven : ¬ Odd (Nat.card ↥N) := by
     intro hNodd

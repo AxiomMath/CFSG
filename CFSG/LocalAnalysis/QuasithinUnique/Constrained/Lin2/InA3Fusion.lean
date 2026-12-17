@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Fus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.L2_4_24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -13,39 +16,13 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem mul_comm_of_isCyclic {F : Subgroup G} (hF : IsCyclic ↥F) {a b : G} (ha : a ∈ F)
-    (hb : b ∈ F) : a * b = b * a := by
-  obtain ⟨g₀, hg₀⟩ := hF.exists_generator
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg₀ ⟨a, ha⟩)
-  obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.1 (hg₀ ⟨b, hb⟩)
-  have hk' : (g₀ : G) ^ k = a := by simpa using congrArg Subtype.val hk
-  have hl' : (g₀ : G) ^ l = b := by simpa using congrArg Subtype.val hl
-  rw [← hk', ← hl']
-  exact (Commute.zpow_zpow_self (g₀ : G) k l).eq
-
-theorem forall_mul_comm_sup {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a)
-    (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ u ∈ A ⊔ B, ∀ v ∈ A ⊔ B, u * v = v * u := by
-  intro u hu v hv
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_commute hAB)).1 hu
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_commute hAB)).1 hv
-  calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-    _ = a₁ * (a₂ * b₁) * b₂ := by rw [← hAB a₂ ha₂ b₁ hb₁]
-    _ = (a₁ * a₂) * (b₁ * b₂) := by group
-    _ = (a₂ * a₁) * (b₂ * b₁) := by rw [hA a₁ ha₁ a₂ ha₂, hB b₁ hb₁ b₂ hb₂]
-    _ = a₂ * (a₁ * b₂) * b₁ := by group
-    _ = a₂ * (b₂ * a₁) * b₁ := by rw [hAB a₁ ha₁ b₂ hb₂]
-    _ = a₂ * b₂ * (a₁ * b₁) := by group
-
 end Generic
 
 theorem lemma2_4_s1_fusion_of (E : Lin2Hyp) (core : Lemma2_4_24_core) : Lemma2_4_s1_fusion := by
   intro G _ _ T M H S L D n hcfg s hs hsR hs2 g hg
   by_contra hgS
   have hc : centerOf L = ⊥ := core G T M H S L D n hcfg
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hST : S ≤ T := hcfg.S_le_T
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   have hTR : T ≤ Subgroup.normalizer (thompsonJ S : Set G) := E.TnR hcfg
@@ -58,14 +35,14 @@ theorem lemma2_4_s1_fusion_of (E : Lin2Hyp) (core : Lemma2_4_24_core) : Lemma2_4
   have hTBcomm : ∀ a ∈ T ⊓ Subgroup.normalizer (B : Set G),
       ∀ b ∈ T ⊓ Subgroup.normalizer (B : Set G), a * b = b * a := by
     rw [hTBeq]
-    refine forall_mul_comm_sup (A := Subgroup.zpowers y)
-      (B := S ⊓ Subgroup.normalizer (B : Set G)) ?_ ?_ ?_
+    refine comm_sup_of_comm (H := Subgroup.zpowers y)
+      (K := S ⊓ Subgroup.normalizer (B : Set G)) ?_ ?_ ?_
     · intro a ha a' ha'
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha'
       exact (Commute.zpow_zpow_self y k l).eq
     · intro b hb b' hb'
-      exact mul_comm_of_isCyclic hFcyc hb hb'
+      exact cyc_comm hFcyc hb hb'
     · intro a ha b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       have h1 : Commute y b := (Subgroup.mem_centralizer_singleton_iff.mp (hFC hb)).symm

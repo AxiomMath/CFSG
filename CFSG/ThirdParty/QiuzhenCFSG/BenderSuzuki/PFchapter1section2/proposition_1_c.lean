@@ -5,6 +5,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_5
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection8.theorem_8_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 namespace CFSG
 end CFSG
@@ -18,24 +19,6 @@ open PFchapter1section1 PFAppendixIII
 /-!
 # Peterfalvi, Part II, Chapter I, Section 2, Proposition 1(c)
 -/
-
-private theorem proposition_1_c_isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by
-      simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by simp
-    _ = b * a := by rw [hinv a, hinv b]
 
 private theorem proposition_1_c_Q_conj_mem_of_mem_D
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -109,7 +92,7 @@ private theorem proposition_1_c_exists_center_involution_of_even_nilpotent
   · exact congrArg Subtype.val hz_pow_ne.1
 
 
-private theorem proposition_1_c_involutions_center_of_Q_nilpotent_obligation
+public theorem proposition_1_c_involutions_center_of_Q_nilpotent_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G) (hA1 : HypothesisA1 G Ω H D Q t) :
     Group.IsNilpotent Q →
@@ -153,17 +136,6 @@ private theorem proposition_1_c_involutions_center_of_Q_nilpotent_obligation
       (G := G) (Ω := Ω) (H := H) (D := D) (Q := Q) (t := t)
       hA1 hsQ x.property hsC dx.property hx_eq
 
-/-- Under Hypothesis (A1), nilpotence of `Q` forces every involution of `H`
-lying in `Q` to be central in `Q`. -/
-public theorem proposition_1_c_involutions_center_of_hypothesisA1
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q : Subgroup G) (t : G) (hA1 : HypothesisA1 G Ω H D Q t)
-    (hnil : Group.IsNilpotent Q) :
-    ∀ x : Q, (x : G) ∈ H → IsInvolution (x : G) →
-      x ∈ Subgroup.center Q := by
-  exact proposition_1_c_involutions_center_of_Q_nilpotent_obligation
-    H D Q t hA1 hnil
-
 public theorem proposition_1_c_exists_Q0_of_hypothesisA1
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q : Subgroup G) (t : G) (hA1 : HypothesisA1 G Ω H D Q t)
@@ -173,7 +145,7 @@ public theorem proposition_1_c_exists_Q0_of_hypothesisA1
         (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x)) ∧
           IsMulCommutative Q0 ∧ ∀ x : Q0, x ^ 2 = 1 := by
   let hcenter :=
-    proposition_1_c_involutions_center_of_hypothesisA1 H D Q t hA1 hnil
+    proposition_1_c_involutions_center_of_Q_nilpotent_obligation H D Q t hA1 hnil
   let Q0 : Subgroup G := {
     carrier := {x : G | x = 1 ∨ (x ∈ H ∧ IsInvolution x)}
     one_mem' := Or.inl rfl
@@ -220,7 +192,7 @@ public theorem proposition_1_c_exists_Q0_of_hypothesisA1
     · simp [hx]
     · exact hxI.sq_eq_one
   exact ⟨Q0, hQ0_le_Q, hQ0_def,
-    proposition_1_c_isMulCommutative_of_forall_sq_one hsq, hsq⟩
+    isMulCommutative_of_forall_sq_one hsq, hsq⟩
 
 public theorem proposition_1_c_involutions_center_of_hA
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -284,7 +256,7 @@ public theorem proposition_1_c_exists_Q0
     · simp [hx]
     · exact hxI.sq_eq_one
   exact ⟨Q0, hQ0_le_Q, hQ0_def,
-    proposition_1_c_isMulCommutative_of_forall_sq_one hsq, hsq⟩
+    isMulCommutative_of_forall_sq_one hsq, hsq⟩
 
 /-- The Sylow `2`-factor and the commuting odd-order factor in the
 decomposition of the nilpotent group `Q`. -/
@@ -324,7 +296,7 @@ public theorem proposition_1_c_exists_S_Q1
     le_antisymm hP_le_core hcore_le_P
   have hsup_top : SQ ⊔ Q1Q = (⊤ : Subgroup Q) := by
     rw [hP_eq_core]
-    exact top_unique (nilpotent_top_le_pCore_sup_pPrimeCore hnil)
+    exact top_unique (GorensteinWalter.top_le_pCore_sup_pPrimeCore hnil)
   have hodd_Q1Q : Odd (Nat.card Q1Q) := by
     exact Nat.coprime_two_left.mp
       (pPrimeCore_coprime_card (G := Q) (p := 2))
@@ -386,7 +358,7 @@ private theorem proposition_1_c_Q0_elementary_of_centered_involutions_obligation
     rcases (hsec.Q0_def (x : G)).mp hxQ0 with hx_one | hx_inv
     · simp [hx_one]
     · simpa using hx_inv.2.sq_eq_one
-  exact ⟨proposition_1_c_isMulCommutative_of_forall_sq_one hsq, hsq⟩
+  exact ⟨isMulCommutative_of_forall_sq_one hsq, hsq⟩
 
 -- See PFchapter1section1/proposition_2_a.lean for why x : G can be converted to x : Q in the statement of this theorem.
 public theorem proposition_1_c

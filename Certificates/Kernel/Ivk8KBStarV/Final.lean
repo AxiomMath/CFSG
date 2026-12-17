@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Ivk8KBStarVSound
 public import Certificates.Kernel.Ivk8KBStarV.L34
 public import Certificates.Kernel.Ivk8KBNorm.Final
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -94,14 +95,6 @@ theorem card_K₂ :
     241920 at h
   omega
 
-theorem card_K₃ :
-    Nat.card ↥(Subgroup.centralizer ({r₃} : Set (Equiv.Perm (Fin 42))) ⊓ R) = 240 := by
-  have h := CFSG.ComponentClassification.GrSLit.card_centralizer_mul_of_isConj
-    (IsConj.refl r₃R) conjClass₃.2
-  change Nat.card ↥(Subgroup.centralizer ({r₃} : Set (Equiv.Perm (Fin 42))) ⊓ R) * 1008 =
-    241920 at h
-  omega
-
 theorem card_K₄ :
     Nat.card ↥(Subgroup.centralizer ({r₄} : Set (Equiv.Perm (Fin 42))) ⊓ R) = 864 := by
   have h := CFSG.ComponentClassification.GrSLit.card_centralizer_mul_of_isConj
@@ -112,7 +105,7 @@ theorem card_K₄ :
 
 theorem factorization_eq_one {p m n : ℕ} (hp : p.Prime) (hn : n = p * m) (hm : ¬ p ∣ m)
     (hm0 : m ≠ 0) : n.factorization p = 1 := by
-  rw [hn, Nat.factorization_mul hp.ne_zero hm0, Finsupp.add_apply, hp.factorization_self,
+  rw [hn, Nat.factorization_mul hp.ne_zero hm0, add_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem no_elt {r : Equiv.Perm (Fin 42)} {p : ℕ}
@@ -187,18 +180,12 @@ theorem comm_of {rl : VP 42} {r : Equiv.Perm (Fin 42)} (hr : pkp rl = r) {y : VP
   exact ⟨fun s hs => commOK_spec h s (List.mem_cons.2 (Or.inl (List.mem_singleton.1 hs))),
     fun c hc => commOK_spec h c (List.mem_cons_of_mem _ hc)⟩
 
-theorem fact3 : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
-theorem fact5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-
-theorem fact7 : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-
 theorem star₁ :
     ∀ p : ℕ, (p = 3 ∨ p = 5 ∨ p = 7) → ∀ x ∈ R, orderOf x = p → r₁ * x = x * r₁ →
       ∃ c ∈ C₁, (x * (c * x * c⁻¹)) ^ p ≠ 1 := by
   have hc := comm_of Ivk8Norm.Final.l34_r L34.ch5251_c03
   rintro p (rfl | rfl | rfl) x hxR hxo hxc
-  · have := fact3
+  · have := Nat.fact_prime_three
     exact row_packed (ws := [L34.wy03]) (hb := by decide) (wW := L34.w03)
       L34.ch5251_y03 L34.ch5251_s03 hc.1
       (by rw [beq_iff_eq.1 L34.ch5251_o03, card_K₁,
@@ -214,7 +201,7 @@ theorem star₂ :
   have hc3 := comm_of pkp_r2 L34.ch5251_c13
   have hc7 := comm_of pkp_r2 L34.ch5251_c17
   rintro p (rfl | rfl | rfl) x hxR hxo hxc
-  · have := fact3
+  · have := Nat.fact_prime_three
     exact row_packed (ws := [[1]]) (hb := by decide) (wW := L34.w13)
       L34.ch5251_y3 L34.ch5251_s3 hc3.1
       (by rw [beq_iff_eq.1 L34.ch5251_o3, card_K₂,
@@ -222,7 +209,7 @@ theorem star₂ :
         (by norm_num)]; rfl)
       L34.ch5251_W13 (by decide) hc3.2 L34.ch5251_row13 x hxR hxo hxc
   · exact (no_elt (by rw [card_K₂]; norm_num) hxR hxo hxc).elim
-  · have := fact7
+  · have := CFSG.Sporadic.He.fact_prime_seven
     exact row_packed (ws := [L34.wy17]) (hb := by decide) (wW := L34.w17)
       L34.ch5251_y17 L34.ch5251_s17 hc7.1
       (by rw [beq_iff_eq.1 L34.ch5251_o17, card_K₂,
@@ -236,21 +223,21 @@ theorem star₃ :
   have hc3 := comm_of pkp_r3 L34.ch5251_c23
   have hc5 := comm_of pkp_r3 L34.ch5251_c25
   rintro p (rfl | rfl | rfl) x hxR hxo hxc
-  · have := fact3
+  · have := Nat.fact_prime_three
     exact row_packed (ws := [[1]]) (hb := by decide) (wW := L34.w23)
       L34.ch5251_y3 L34.ch5251_s3 hc3.1
-      (by rw [beq_iff_eq.1 L34.ch5251_o3, card_K₃,
+      (by rw [beq_iff_eq.1 L34.ch5251_o3, LocalAnalysis.WeakClosure81.Asch6.L34.card_centralizer_r₃_inf_R,
         factorization_eq_one (n := 240) (m := 80) Nat.prime_three (by norm_num) (by norm_num)
         (by norm_num)]; rfl)
       L34.ch5251_W23 (by decide) hc3.2 L34.ch5251_row23 x hxR hxo hxc
-  · have := fact5
+  · have := CFSG.Sporadic.Ly.fact_prime_five
     exact row_packed (ws := [L34.wy25]) (hb := by decide) (wW := L34.w25)
       L34.ch5251_y25 L34.ch5251_s25 hc5.1
-      (by rw [beq_iff_eq.1 L34.ch5251_o25, card_K₃,
+      (by rw [beq_iff_eq.1 L34.ch5251_o25, LocalAnalysis.WeakClosure81.Asch6.L34.card_centralizer_r₃_inf_R,
         factorization_eq_one (n := 240) (m := 48) (by norm_num) (by norm_num) (by norm_num)
         (by norm_num)]; rfl)
       L34.ch5251_W25 (by decide) hc5.2 L34.ch5251_row25 x hxR hxo hxc
-  · exact (no_elt (by rw [card_K₃]; norm_num) hxR hxo hxc).elim
+  · exact (no_elt (by rw [LocalAnalysis.WeakClosure81.Asch6.L34.card_centralizer_r₃_inf_R]; norm_num) hxR hxo hxc).elim
 
 theorem star₄ :
     ∀ p : ℕ, (p = 3 ∨ p = 5 ∨ p = 7) → ∀ x ∈ R, orderOf x = p → r₄ * x = x * r₄ →
@@ -262,15 +249,9 @@ theorem star₄ :
   · exact (no_elt (by rw [card_K₄]; norm_num) hxR hxo hxc).elim
   · exact (no_elt (by rw [card_K₄]; norm_num) hxR hxo hxc).elim
 
-theorem factorization_72 : (72 : ℕ).factorization 3 = 2 := by
-  have h : (72 : ℕ) = 3 ^ 2 * 8 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow_self (by norm_num : Nat.Prime 3),
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 8)]
-
 theorem c0_fact :
     ∀ e ∈ C₄, orderOf e = 3 → ∃ c ∈ C₄, c * e * c⁻¹ ≠ e ∧ c * e * c⁻¹ * e ≠ 1 := by
-  have := fact3
+  have := Nat.fact_prime_three
   have hqL : ∀ w ∈ L34.qGens, ∀ z ∈ w, z ≠ 0 ∧ z.natAbs ≤ 3 := by decide
   have hqc : ∀ s ∈ L34.qStrong, pkp s * r₄ = r₄ * pkp s := by
     rw [← pkp_r4]
@@ -295,7 +276,7 @@ theorem c0_fact :
     omega
   obtain ⟨k, hk, hz⟩ := exists_conj_mem_of_card hQ
     (by rw [chainOf_card L34.ch5251_qGens L34.ch5251_sq, beq_iff_eq.1 L34.ch5251_oq,
-      CFSG.ComponentClassification.PSL3Four.card_C₄, factorization_72]; rfl) he he3 he1
+      CFSG.ComponentClassification.PSL3Four.card_C₄, factorization_seventytwo_three]; rfl) he he3 he1
   have hz1 : k * e * k⁻¹ ≠ 1 := fun h => he1 (conj_eq_one_iff.1 h)
   obtain ⟨hn1, hn2⟩ := movesOK_spec L34.ch5251_moves _
     (chainOf_mem L34.ch5251_qGens L34.ch5251_sq hz) hz1

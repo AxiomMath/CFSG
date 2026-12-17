@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Cyc
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415NotSylow
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -127,7 +129,7 @@ theorem exists_four {G : Type*} [Group G] [Finite G] {Q : Subgroup G} (hQ : IsPG
     have h1 := mem_zpowers_of_orderOf_eq hbρ (pow_mem hvρ 2) (hbo.trans hv2o.symm)
     have hv4 : v ^ 2 * v ^ 2 = 1 := by
       rw [← pow_add, show 2 + 2 = 4 by norm_num, ← hvo, pow_orderOf_eq_one]
-    rcases mem_zpowers_two hv4 h1 with h2 | h2
+    rcases mem_zpowers_involution hv4 h1 with h2 | h2
     · exact absurd h2 hb1
     · exact h2.symm
   · have hx2 : x * x ≠ 1 := by
@@ -234,7 +236,7 @@ theorem normalizer_le_of_not_elem {X : Type} [Group X] [Finite X] {β t : X}
       calc yb ^ 2 * tb = (tb * yb ^ 2 * tb⁻¹) * tb := by rw [h6]
         _ = tb * yb ^ 2 := by group
     have h6 : yb ^ 2 ∈ zpowers (betaBar β) := hQt ▸ mem_inf.mpr ⟨h2, h3⟩
-    rcases mem_zpowers_two hbb2 h6 with h7 | h7
+    rcases mem_zpowers_involution hbb2 h6 with h7 | h7
     · exfalso
       have := orderOf_dvd_of_pow_eq_one h7
       rw [hybo] at this
@@ -322,7 +324,7 @@ theorem pCore_sq [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   push Not at hcon
   have hσ := hs.setup
   obtain ⟨e₁⟩ := hc.equiv₁
-  have hlie := GSThmB.OddQuot.lieModel_of_equiv e₁.symm (hs.lieModel_KBar h412)
+  have hlie := Blueprint.LieModel.of_mulEquiv e₁.symm (hs.lieModel_KBar h412)
   have hQC : centralizer ((layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :
       Subgroup (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) ≤

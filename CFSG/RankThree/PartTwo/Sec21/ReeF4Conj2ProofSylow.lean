@@ -43,7 +43,7 @@ theorem relindex_dvd_three (T : Subgroup Γ) (hidx : ¬ 9 ∣ T.index) (S : Sylo
   have hi0 : T.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hv : (Nat.card Γ).factorization 3 =
       (Nat.card T).factorization 3 + T.index.factorization 3 := by
-    rw [hcardΓ, Nat.factorization_mul hT0 hi0, Finsupp.add_apply]
+    rw [hcardΓ, Nat.factorization_mul hT0 hi0, add_apply]
   have hvi : T.index.factorization 3 ≤ 1 := by
     by_contra h
     push Not at h

@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec311Conj
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Head
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CN6
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95CStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -80,42 +81,6 @@ theorem eq_or_eq_of_simple {R X Y D Q : Subgroup G}
     exact D.mul_mem (hXD hx) (hYD' hy)
 
 
-omit [Finite G] in
-theorem norm_Q (hc : Ctx M Q Z B) {g : G} (hgM : g ∈ M) {a : G} (ha : a ∈ Q) :
-    g * a * g⁻¹ ∈ Q :=
-  (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 hgM) a).mp ha
-
-omit [Finite G] in
-theorem conj_mem' {S : Subgroup G} {x : G} (g : G) (hx : x ∈ S) :
-    g * x * g⁻¹ ∈ conjSubgroup g S := by
-  rw [mem_conjSubgroup]
-  have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-  rw [e]
-  exact hx
-
-omit [Finite G] in
-theorem mem_normalizer_of {H : Subgroup G} {g : G} (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H)
-    (hg' : ∀ h ∈ H, g⁻¹ * h * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => hg h hh, fun hh => by
-    simpa [mul_assoc] using hg' _ hh⟩
-
-theorem conj_mem_CN (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {ρ a : G}
-    (hρ : ρ ∈ Rt M (LB M Q B) t) (ha : a ∈ hc.CN t) : ρ * a * ρ⁻¹ ∈ hc.CN t := by
-  rw [Ctx.mem_CN] at ha ⊢
-  refine ⟨(Rt M (LB M Q B) t).mul_mem ((Rt M (LB M Q B) t).mul_mem hρ ha.1)
-    ((Rt M (LB M Q B) t).inv_mem hρ), fun v hv => ?_⟩
-  have hv' : ρ⁻¹ * v * ρ ∈ Vt M (LB M Q B) B Z t := by
-    have := (Subgroup.mem_normalizer_iff.mp
-      (hc.Rt_normalizes_Vt ht ((Rt M (LB M Q B) t).inv_mem hρ)) v).mp hv
-    simpa using this
-  have h1 := ha.2 _ hv'
-  have e : ⁅ρ * a * ρ⁻¹, v⁆ = ρ * ⁅a, ρ⁻¹ * v * ρ⁆ * ρ⁻¹ := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  have hρM : ρ ∈ M := hc.Rt_le_M t hρ
-  have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hρM) _).mp h1
-  simpa using this
-
 def CWV (hc : Ctx M Q Z B) (t : G) (ht : t ∈ LB M Q B) : Subgroup G where
   carrier := {a | a ∈ Rt M (LB M Q B) t ∧
     ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅a, w⁆ ∈ Vt M (LB M Q B) B Z t}
@@ -165,7 +130,7 @@ theorem conj_Vt_of_centre (hCentre : Step95CentreStatement) {hc : Ctx M Q Z B} {
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 hxM) a).mp ha
   have hQQ : ∀ a ∈ Q, ∀ b ∈ Q, ⁅a, b⁆ ∈ Z := fun a ha b hb =>
     hc.hyp.toHyp79.comm_mem_V ha hb
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hfw : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := by
     intro v hv
     have hle : (⁅Q, Subgroup.zpowers s⁆ ⊔ Z : Subgroup G) ≤
@@ -200,7 +165,7 @@ theorem conj_Vt_of_centre (hCentre : Step95CentreStatement) {hc : Ctx M Q Z B} {
         show x * ζ * x⁻¹ ∈ Vt M (LB M Q B) B Z t
         exact hZV (hxZ ζ hζ)
     exact hle (hVeq ▸ hv)
-  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [card_conjSubgroup])
+  refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [natCard_conjSubgroup])
   intro y hy
   have hy' : x⁻¹ * y * x ∈ Vt M (LB M Q B) B Z t := mem_conjSubgroup.mp hy
   have := hfw _ hy'
@@ -218,10 +183,10 @@ theorem conj_Rt_of_one (h1 : Step93OneStatement) {hc : Ctx M Q Z B} {n : ℕ} {t
   have hrR : r ∈ Rt M (LB M Q B) t := hr.mem
   have hrM : r ∈ M := hc.Rt_le_M t hrR
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hRnorm : ∀ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ (Rt M (LB M Q B) t) =
       Rt M (LB M Q B) t := fun ρ hρ =>
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hρ)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hρ)
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) ht
   have hkey : ∀ m ∈ M, conjSubgroup m B ⊔ Z ≤ Vt M (LB M Q B) B Z t →
       conjSubgroup m (LB M Q B) ≤ Rt M (LB M Q B) t := by
@@ -235,7 +200,7 @@ theorem conj_Rt_of_one (h1 : Step93OneStatement) {hc : Ctx M Q Z B} {n : ℕ} {t
           exact hLR hy
       _ = Rt M (LB M Q B) t := hRnorm ρ hρ
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hxV
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxV
   have hBm : ∀ m ∈ M, (∀ b ∈ B, m * b * m⁻¹ ∈ Vt M (LB M Q B) B Z t) →
       conjSubgroup m B ⊔ Z ≤ Vt M (LB M Q B) B Z t := by
     intro m hm hb
@@ -261,7 +226,7 @@ theorem conj_Rt_of_one (h1 : Step93OneStatement) {hc : Ctx M Q Z B} {n : ℕ} {t
       rw [Subgroup.map_sup]
     rw [e]
     exact sup_le h1x h2x
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
 
 theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
     {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t) {x : G} (hxM : x ∈ M)
@@ -280,7 +245,7 @@ theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
     (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl x₀ hx₀L hx₀N hx₀W
   obtain ⟨hQR₀, hR₀R, hQY, hYR, hR₀Y, hR₀Y', hcomm⟩ := hdp
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hxV
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxV
   have hxV1 : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp hxVn v).mp hv
   have hxV2 : ∀ v ∈ Vt M (LB M Q B) B Z t, x⁻¹ * v * x ∈ Vt M (LB M Q B) B Z t := fun v hv => by
@@ -303,14 +268,14 @@ theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
     have hle : Sec9R0 hc t x₀ ≤ (Sec9R0 hc t x₀).comap (MulAut.conj ρ).toMonoidHom := by
       refine sup_le ?_ (iSup₂_le fun ρ' hρ' => ?_)
       · intro a ha
-        exact CN_le_Sec9R0 hc t x₀ (conj_mem_CN hc ht hρ ha)
+        exact CN_le_Sec9R0 hc t x₀ (Ctx.CN_conj_mem hc ht hρ ha)
       · rw [Subgroup.zpowers_le]
         show ρ * (ρ' * x₀ * ρ'⁻¹) * ρ⁻¹ ∈ Sec9R0 hc t x₀
         have := hgen (ρ * ρ') ((Rt M (LB M Q B) t).mul_mem hρ hρ')
         simpa [mul_assoc] using this
     exact hle ha
   have hR₀norm : ∀ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ (Sec9R0 hc t x₀) = Sec9R0 hc t x₀ :=
-    fun ρ hρ => conjSubgroup_eq_self_iff.mpr (mem_normalizer_of (hnormR₀ ρ hρ) (fun a ha => by
+    fun ρ hρ => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (mem_normalizer_of_conj' (hnormR₀ ρ hρ) (fun a ha => by
       have := hnormR₀ ρ⁻¹ ((Rt M (LB M Q B) t).inv_mem hρ) a ha
       simpa using this))
   have hR₀R' : Sec9R0 hc t x₀ ≠ Rt M (LB M Q B) t := by
@@ -345,7 +310,7 @@ theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
     rw [e]
     exact (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hρ) _).mp (ha.2 _ hw')
   have hCnorm : Rt M (LB M Q B) t ≤ Subgroup.normalizer (CWV hc t ht : Set G) := fun ρ hρ =>
-    mem_normalizer_of (hCnorm1 ρ hρ) (fun a ha => by
+    mem_normalizer_of_conj' (hCnorm1 ρ hρ) (fun a ha => by
       have := hCnorm1 ρ⁻¹ ((Rt M (LB M Q B) t).inv_mem hρ) a ha
       simpa using this)
   have hxR₀C : conjSubgroup x (Sec9R0 hc t x₀) ≤ CWV hc t ht := by
@@ -359,7 +324,7 @@ theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
       rw [e]
       exact hxV1 _ (hR₀W _ ha _ (hxW2 w hw))
   have hXYn : Sec9R0 hc t x₀ ≤ Subgroup.normalizer (Y : Set G) := fun a ha =>
-    mem_normalizer_of (fun h hh => by
+    mem_normalizer_of_conj' (fun h hh => by
       have e : a * h * a⁻¹ = ⁅a, h⁆ * h := by simp only [commutatorElement_def]; group
       rw [e]
       exact Y.mul_mem (hQY (hcomm a ha h hh)) hh) (fun h hh => by
@@ -375,7 +340,7 @@ theorem false_of_swap (h92 : Stroth92Statement) (hNon : Step92NontrivStatement)
     exact ⟨hNm, (HS9.isSLModel_two_data hq4 hq2 hSL).2⟩
   rcases eq_or_eq_of_simple hR₀R hYR hR₀Y hR₀Y' hXYn hCR hCnorm hR₀C hsimple with h | h
   · have hxR₀ : conjSubgroup x (Sec9R0 hc t x₀) = Sec9R0 hc t x₀ :=
-      Subgroup.eq_of_le_of_card_ge (h ▸ hxR₀C) (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge (h ▸ hxR₀C) (by rw [natCard_conjSubgroup])
     exact hswap _ hNR₀ hR₀R hR₀norm hR₀N hR₀R' hxR₀
   · obtain ⟨ρ, hρ, w, hw, hρw⟩ := hNon G M Q Z B hc n t hs (Vt M (LB M Q B) B Z t)
       (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl

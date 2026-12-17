@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseOpen
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,7 +20,7 @@ variable {n : ℕ}
 theorem altSub_map_conj (σ : Perm (Fin n)) (S : Finset (Fin n)) :
     (altSub S).map (MulAut.conj σ).toMonoidHom = altSub (S.image σ) := by
   ext x
-  rw [mem_map_conj_iff, mem_altSub, mem_altSub]
+  rw [mem_map_conj_iff', mem_altSub, mem_altSub]
   constructor
   · rintro ⟨hs, hfix⟩
     refine ⟨?_, fun j hj => ?_⟩
@@ -102,14 +103,14 @@ theorem conjSub_corr (l : L) (T : Subgroup (Perm (Fin n))) :
       have := mul_mem (mul_mem l.2 ha) (inv_mem l.2)
       simpa [mul_assoc] using this
     refine ⟨hx, ?_⟩
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have h1 : (⟨(l : G)⁻¹ * x * l, ha⟩ : L) = l⁻¹ * ⟨x, hx⟩ * l := Subtype.ext rfl
     rw [h1, map_mul, map_mul, map_inv] at hT
     simpa using hT
   · rintro ⟨hx, hT⟩
     have ha : (l : G)⁻¹ * x * l ∈ L := mul_mem (mul_mem (inv_mem l.2) hx) l.2
     refine ⟨ha, ?_⟩
-    rw [mem_map_conj_iff] at hT
+    rw [mem_map_conj_iff'] at hT
     have h1 : (⟨(l : G)⁻¹ * x * l, ha⟩ : L) = l⁻¹ * ⟨x, hx⟩ * l := Subtype.ext rfl
     rw [h1, map_mul, map_mul, map_inv]
     simpa using hT

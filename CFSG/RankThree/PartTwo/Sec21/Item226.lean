@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item226Pre
 import CFSG.RankThree.PartOne.FIS.Item74
 public import CFSG.RankThree.PartTwo.Sec21.Item229
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +50,7 @@ theorem rank3II_22_6_of (h2115 : Item2115) (h2130 : Item2130) (h222 : Item222)
       simp
     · rintro _ ⟨y, hy, rfl⟩
       have hy2 := hD3.1.2.1 y hy
-      refine ⟨by rw [← map_mul, Sec7.mul_self_eq_one_of_orderOf_eq_two hy2, map_one],
+      refine ⟨by rw [← map_mul, mul_self_of_orderOf_eq_two hy2, map_one],
         fun h => ?_⟩
       rw [MulEquiv.map_eq_one_iff] at h
       rw [h, orderOf_one] at hy2

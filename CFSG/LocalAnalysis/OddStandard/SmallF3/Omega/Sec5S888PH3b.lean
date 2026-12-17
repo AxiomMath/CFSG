@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888PH1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,29 +10,6 @@ open Subgroup
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {H X : Type} [Group H] [Group X] {z : H} {K : Fin 4 → Subgroup H}
-
-private lemma s888ph3b_mem_zpowers_involution {u x : H} (hu : u * u = 1)
-    (hx : x ∈ Subgroup.zpowers u) : x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, hu2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, hu2, one_zpow, one_mul]
-
-private lemma s888ph3b_iso_z_eq_neg_one (hq : Sec5B517Quad K z) {i : Fin 4}
-    (e : ↥(K i) ≃* SL23) : e ⟨z, hq.z_mem i⟩ = -1 := by
-  have hsq : e ⟨z, hq.z_mem i⟩ * e ⟨z, hq.z_mem i⟩ = 1 := by
-    rw [← map_mul]
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) * ⟨z, hq.z_mem i⟩ = 1 :=
-      Subtype.ext (by simpa using hq.z_sq)
-    rw [hsub, map_one]
-  rcases sl23_unique_involution _ hsq with h1 | hneg
-  · exfalso
-    have hsub : (⟨z, hq.z_mem i⟩ : ↥(K i)) = 1 := e.injective (by rw [h1, map_one])
-    exact hq.z_ne (congrArg Subtype.val hsub)
-  · exact hneg
 
 private lemma s888ph3b_sl23_order_three_fpf :
     ∀ ρ ν : SL23, ρ ^ 3 = 1 → ρ ≠ 1 → ν ^ 4 = 1 → ν ≠ 1 → ν ≠ -1 →
@@ -67,7 +45,7 @@ theorem planeRho_fpf (hq : Sec5B517Quad K z) (α : H →* X) (hker : α.ker = zp
     rw [← hker]
     exact MonoidHom.mem_ker.mpr hαc
   obtain ⟨e⟩ := hq.iso i
-  have hze : e ⟨z, hq.z_mem i⟩ = -1 := s888ph3b_iso_z_eq_neg_one hq e
+  have hze : e ⟨z, hq.z_mem i⟩ = -1 := s888_iso_z_eq_neg_one hq e
   have hsubr : (⟨r, hrKi⟩ : ↥(K i)) ^ 3 = 1 := Subtype.ext (by simpa using hr3)
   have hsubu : (⟨u, huKi⟩ : ↥(K i)) ^ 4 = 1 := Subtype.ext (by simpa using hu4)
   have hρ3 : (e ⟨r, hrKi⟩) ^ 3 = 1 := by rw [← map_pow, hsubr, map_one]
@@ -97,7 +75,7 @@ theorem planeRho_fpf (hq : Sec5B517Quad K z) (α : H →* X) (hker : α.ker = zp
         ⟨r, hrKi⟩ * ⟨u, huKi⟩ * ⟨r, hrKi⟩⁻¹ * ⟨u, huKi⟩⁻¹ := rfl
     rw [hsub]
     simp only [map_mul, map_inv]
-  rcases s888ph3b_mem_zpowers_involution hq.z_sq hc_ker with hc | hc
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hq.z_sq hc_ker with hc | hc
   · apply hfp.1
     rw [← hc_eq]
     have : (⟨r * u * r⁻¹ * u⁻¹, hcmem⟩ : ↥(K i)) = 1 := Subtype.ext (by simpa using hc)

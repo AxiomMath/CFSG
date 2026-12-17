@@ -84,15 +84,6 @@ section KnownGroups
       ∃ g ∈ ψ.range, ∃ Z : Set (Fin (ggU t n f).D.rank → ℤ), ASClass t n f Z ∧
         g * s * g⁻¹ ∈ ⨆ β ∈ Z, ((ggU t n f).D.rootGroup β).map ψ
 
-private theorem pow_four_le_card_of_ctx {G : Type} [Group G] [Finite G] {U : Type} [Group U]
-    {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {Δ : UniversalRootDatum U}
-    {t : StatedLieTag} {n f : ℕ} {ψ : U →* G}
-    (hctx : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) : p ^ 4 ≤ Nat.card B := by
-  have hB : Nat.card B = p ^ LargeEvenTwoLocalRank p G := hctx.sstar.1.2.1
-  have h4 : 4 ≤ LargeEvenTwoLocalRank p G := hctx.beta.2.2.2
-  rw [hB]
-  exact Nat.pow_le_pow_right hctx.prime.pos h4
-
 theorem ggKnownSetting_of_ctx {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {t : StatedLieTag} {n f : ℕ} {ψ : (ggU t n f).K →* G}
     (hctx : GGSixCtxV2 p B Bs x L D J (ggU t n f).D t n f ψ)

@@ -645,3 +645,44 @@ end IsSteinberg
 end RootGroupData
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Proof1413Res3
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.Proof1510Fuse.zpowers_pow_two_eq_of_pow_three {x : G} (hx : x ^ 3 = 1) : Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
+  refine le_antisymm (Subgroup.zpowers_le.mpr (Subgroup.npow_mem_zpowers x 2))
+    (Subgroup.zpowers_le.mpr ?_)
+  have h2 : (x ^ 2) ^ 2 ∈ Subgroup.zpowers (x ^ 2) := Subgroup.npow_mem_zpowers _ 2
+  rwa [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hx, one_mul, pow_one] at h2
+
+end CFSG.RankThree.PartTwo.Sec14.Proof1413Res3
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+
+public lemma _root_.CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.sq_sub_one_eq' {q : ℕ} (hq : 1 < q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
+  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
+  zify [h1, hq.le]
+  ring
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross
+
+namespace CFSG.Quasithin.H13.NQRigid
+
+public theorem cube_sub_one_eq (q : ℕ) : q ^ 3 - 1 = (q - 1) * (q ^ 2 + q + 1) := by
+  rcases q with _ | q
+  · simp
+  · simp only [Nat.add_sub_cancel]
+    apply Nat.sub_eq_of_eq_add
+    ring
+
+end CFSG.Quasithin.H13.NQRigid
+
+namespace CFSG.GH74.Generic.BProg.B2.SD2.SDOrders
+
+public theorem prod_Icc_two_three {M : Type*} [CommMonoid M] (f : ℕ → M) :
+    ∏ i ∈ Finset.Icc 2 3, f i = f 2 * f 3 := by
+  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
+
+end CFSG.GH74.Generic.BProg.B2.SD2.SDOrders

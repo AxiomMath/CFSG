@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerSplit
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeAux
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_outer {Y : Type} [Group Y] [Finite Y] {p : ℕ} {Rb : Sylow p Y} 
         Subgroup.normalizerMonoidHom_apply_apply_coe]
       exact (hy w w.2).symm
     obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+      (IsSubnormal.mathlib hL.2.1
         Subgroup.IsSubnormal.top)
     have hTc : IsCyclic (T : Subgroup L) := by
       have e : (T : Subgroup L) ≃* ((Rb : Subgroup Y) ⊓ L : Subgroup Y) :=
@@ -94,8 +96,8 @@ theorem exists_outer {Y : Type} [Group Y] [Finite Y] {p : ℕ} {Rb : Sylow p Y} 
   have hap : a ^ p = 1 := hA.2 a haA
   have haN : a ∈ N := hRN (hAR haA)
   have hcomm : Commute a t :=
-    commute_of_mem_normalizer_zpowers_of_pow_eq_one hp htp
-      (mem_normalizer_zpowers_of_mem_zpowers (h.conj_mem_zpowers_of_component hL hcyc ht (hAR haA)))
+    AGLEmbedding.commute_of_mem_normalizer_zpowers hp htp
+      (mem_normalizer_zpowers_of_mem (h.conj_mem_zpowers_of_component hL hcyc ht (hAR haA)))
       hap
   exact ⟨t, a, ht, htp, hAR haA, hap, hcomm.eq, haN, ha⟩
 
@@ -125,7 +127,7 @@ theorem not_gamma_le_of_two_components {G : Type} [Group G] [Finite G] {p : ℕ}
     refine le_trans ?_ hΓ
     refine le_sSup ⟨Subgroup.zpowers (e : G), Subgroup.zpowers_le.mpr heE', ?_, rfl⟩
     exact le_csSup (pRank_bddAbove p hp _) ⟨Subgroup.zpowers (e : G), le_rfl,
-      isElemAbelian_zpowers hep, by rw [Nat.card_zpowers, hord, pow_one]⟩
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one hep, by rw [Nat.card_zpowers, hord, pow_one]⟩
   apply hL'X
   intro l hl
   have hcomm : l ∈ Subgroup.centralizer ({π e} : Set (H ⧸ primeComplementCore (G := H) p)) := by

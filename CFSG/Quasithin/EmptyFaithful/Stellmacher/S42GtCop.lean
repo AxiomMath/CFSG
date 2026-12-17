@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtBase
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtGrp
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.S3Vertex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,10 +18,6 @@ namespace F53.Stellmacher.S42Gt
 open CosetGeom F53 S42B1
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α a₂ a₃ β : Geo H M}
-
-private theorem perm_three_conj :
-    ∀ σ c : Equiv.Perm (Fin 3), c * c * c = 1 → σ * c * σ⁻¹ = c ∨ σ * c * σ⁻¹ = c⁻¹ := by
-  decide +kernel
 
 theorem conj_cases (hA : F53Amalgam H M S) (hv : vtype β = true) {d g : G} (hd : d ∈ stab β)
     (hd3 : d * d * d = 1) (hg : g ∈ stab β) :
@@ -49,19 +47,14 @@ theorem conj_cases (hA : F53Amalgam H M S) (hv : vtype β = true) {d g : G} (hd 
       rw [e, map_mul, map_mul, map_mul, map_inv, h, mul_inv_cancel]
 
 omit [Finite G] in
-theorem omega_le (Q : Subgroup G) :
-    quasithinOmegaOneCenter Q ≤ Q ⊓ Subgroup.centralizer (Q : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hy => hy.1
-
-omit [Finite G] in
 theorem omega_sq (Q : Subgroup G) : ∀ z ∈ quasithinOmegaOneCenter Q, z * z = 1 := by
   intro z hz
   induction hz using Subgroup.closure_induction with
   | mem x hx => rw [← pow_two]; exact hx.2
   | one => simp
   | mul x y hx hy ihx ihy =>
-    have hxT : x ∈ Q := (omega_le Q hx).1
-    have hyC : y ∈ Subgroup.centralizer (Q : Set G) := (omega_le Q hy).2
+    have hxT : x ∈ Q := (SzF53B2.B2Base.zb_le_S Q hx).1
+    have hyC : y ∈ Subgroup.centralizer (Q : Set G) := (SzF53B2.B2Base.zb_le_S Q hy).2
     have hxy : y * x = x * y := (Subgroup.mem_centralizer_iff.mp hyC x hxT).symm
     calc x * y * (x * y) = x * (y * x) * y := by simp only [mul_assoc]
       _ = x * (x * y) * y := by rw [hxy]
@@ -81,11 +74,11 @@ namespace Sit
 
 theorem centralizes_omega (hs : Sit H M S α a₂ a₃ β) {d : G} (hd : d ∈ stab β)
     (hd3 : d * d * d = 1) : ∀ w ∈ quasithinOmegaOneCenter (Qv β), d * w * d⁻¹ = w := by
-  have hWQ : quasithinOmegaOneCenter (Qv β) ≤ Qv β := fun x hx => (omega_le _ hx).1
+  have hWQ : quasithinOmegaOneCenter (Qv β) ≤ Qv β := fun x hx => (SzF53B2.B2Base.zb_le_S _ hx).1
   have hWC : ∀ x ∈ quasithinOmegaOneCenter (Qv β), ∀ y ∈ Qv β, x * y = y * x := fun x hx y hy =>
-    (Subgroup.mem_centralizer_iff.mp (omega_le _ hx).2 y hy).symm
+    (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S _ hx).2 y hy).symm
   have hE : ElemNorm (quasithinOmegaOneCenter (Qv β)) d :=
-    ⟨fun x hx y hy => Subgroup.mem_centralizer_iff.mp (omega_le _ hy).2 x (hWQ hx),
+    ⟨fun x hx y hy => Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S _ hy).2 x (hWQ hx),
       omega_sq _, fun x hx => omega_norm hd hx, hd3⟩
   by_contra hcon
   push Not at hcon
@@ -103,10 +96,10 @@ theorem centralizes_omega (hs : Sit H M S α a₂ a₃ β) {d : G} (hd : d ∈ s
     group
   have hTn : stab β ⊓ stab α ≤ Subgroup.normalizer ((dCom _ d hE : Subgroup G) : Set G) := by
     intro t ht
-    exact F53B3.O1.mem_normalizer_of_conj (key t ht)
+    exact mem_normalizer_of_conj' (key t ht)
       (fun x hx => by simpa using key t⁻¹ (Subgroup.inv_mem _ ht) x hx)
   obtain ⟨⟨e, he⟩, he1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (F53B3.O1.inf_centralizer_ne_bot_of_normalized hT2 hUT hTn hne)
+    (inf_centralizer_ne_bot_of_le hT2 hUT hTn hne)
   obtain ⟨heU, heC⟩ := Subgroup.mem_inf.mp he
   have heW : e ∈ quasithinOmegaOneCenter (Qv β) := dCom_le hE heU
   have heΩ : e ∈ quasithinOmegaOneCenter (stab β ⊓ stab α) :=

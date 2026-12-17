@@ -12,9 +12,6 @@ open Subgroup Blueprint Assembly.LowTwoRank CFSG.ComponentClassification
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem pLayerOf_le (p : ℕ) (H : Subgroup G) : pLayerOf p H ≤ H := sSup_le fun _ hL => hL.1
-
-omit [Finite G] in
 theorem pLayerOf_two_eq_map (H : Subgroup G) :
     pLayerOf 2 H = (TwoLayer.subgroup ↥H).map H.subtype := by
   apply le_antisymm
@@ -40,7 +37,7 @@ theorem pumpUp_eq_map_pumpupY (K : Subgroup G) (y : G) :
         (centralizer ({y} : Set G)))).map (centralizer ({y} : Set G)).subtype := by
   set Y' := centralizer ({y} : Set G) with hY'
   set Λ₀ := pLayerOf 2 (K ⊓ Y') with hΛ₀
-  have hΛ₀Y : Λ₀ ≤ Y' := (pLayerOf_le 2 _).trans inf_le_right
+  have hΛ₀Y : Λ₀ ≤ Y' := (Stage2.Local.P27.pLayerOf_le_P27 2 _).trans inf_le_right
   apply le_antisymm
   · refine iSup₂_le fun g hg => ?_
     rw [pLayerOf_two_eq_map] at hg

@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Sporadic.Fi23.Pair
-public import CFSG.Sporadic.Fi23.CentCert
 public import CFSG.Sporadic.Fi22.Transpositions
+import Certificates.Kernel.Fi23C.Final
+public import Certificates.Certificate1011
+public meta import Certificates.Data.CFSGNative.Fi23.Centralizer
 
 public section
 
@@ -43,9 +45,9 @@ theorem centCert_parts :
     (∀ i < 3510, ∀ j < 3510, phiD[ePos[act23 ea[i]! ea[j]!]!]! = act22 phiD[i]! phiD[j]!) ∧
     (∀ k ∈ starWord, k ∈ ea) ∧
     powT 31671 11 (starWordTab orb dT biT starWord) = dT := by
-  have h : centChecks orb Fi22.orb 3 = true := cent_certificate
+  have h : centChecks orb Fi22.orb 3 = true := Certificates.certificate1011
   unfold centChecks at h
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_eq_true, List.all_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, List.all_eq_true,
     Array.contains_iff_mem, decide_eq_true_eq] at h
   rw [← frozen_eq (dTable orb), ← dT, ← frozen_eq (genTables orb (-2)), ← biT,
     ← frozen_eq (Fi22.Native.genTables Fi22.orb (-2)), ← bi22, ← frozen_eq (starPts dT), ← ea,
@@ -53,31 +55,8 @@ theorem centCert_parts :
     ← phiP] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, fun i hi => h3 i (Nat.zero_le _) hi, fun i hi j hj => ?_, h5, h6⟩
-  have := allIn_eq_true.1 (parAll_eq_true h4 i hi) j (Nat.zero_le _) hj
+  have := KS.PK.mth_allIn_iff.1 (parAll_eq_true h4 i hi) j (Nat.zero_le _) hj
   rwa [beq_iff_eq] at this
-
-theorem treeAct_spec {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]
-    {par lab al be D bi : Table} {x y r : G} (hal : Rep n al x) (hbe : Rep n be y)
-    (hbi : Rep n bi y⁻¹) (hD : Rep n D r) (hx : x⁻¹ = x) (c : ℕ → G)
-    (hc : ∀ k, c k = if 0 < k ∧ ap par k < k then
-      (if ap lab k = 1 then x else y) * c (ap par k) * (if ap lab k = 1 then x else y)⁻¹ else r) :
-    ∀ k, ∀ m < n, treeAct par lab al be D bi k m = idx n (c k) m := by
-  intro k
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    intro m hm
-    rw [treeAct.eq_def, hc k]
-    by_cases h : 0 < k ∧ ap par k < k
-    · rw [dite_eq_left h, ite_eq_left h]
-      by_cases hl : ap lab k = 1
-      · have hm' : ap al m < n := by rw [hal m hm]; exact idx_lt x hm
-        rw [ite_eq_left (beq_iff_eq.2 hl), ite_eq_left hl, ih _ h.2 _ hm',
-          hal _ (idx_lt _ hm'), hx, idx_mul, idx_mul, ← hal m hm]
-      · have hm' : ap bi m < n := by rw [hbi m hm]; exact idx_lt _ hm
-        rw [ite_eq_right (fun e => hl (beq_iff_eq.1 e)), ite_eq_right hl, ih _ h.2 _ hm',
-          hbe _ (idx_lt _ hm'), idx_mul, idx_mul, ← hbi m hm]
-    · rw [dite_eq_right h, ite_eq_right h]
-      exact hD m hm
 
 theorem rep_biT : Rep 31671 biT b⁻¹ := by
   have h := rep_gen (-2)
@@ -127,21 +106,14 @@ theorem conjPt_eq
   rw [conjPt.eq_def]
   simp only [labG, dite_eq_ite]
 
-theorem fi22_conjPt_eq
-    (k : ℕ) : Fi22.conjPt k = if 0 < k ∧ ap Fi22.orb.par k < k then
-    (if ap Fi22.orb.lab k = 1 then Fi22.a else Fi22.b) * Fi22.conjPt (ap Fi22.orb.par k) *
-      (if ap Fi22.orb.lab k = 1 then Fi22.a else Fi22.b)⁻¹ else Fi22.a := by
-  rw [Fi22.conjPt.eq_def]
-  simp only [Fi22.labG, dite_eq_ite]
-
 theorem act23_spec :
     ∀ k, ∀ m < 31671, act23 k m = idx 31671 (conjPt k) m :=
-  treeAct_spec rep_alpha rep_beta rep_biT rep_dT a_inv conjPt conjPt_eq
+  CertificateChecks.KernelFi23C.treeAct_rep rep_alpha rep_beta rep_biT rep_dT a_inv conjPt conjPt_eq
 
 theorem act22_spec :
     ∀ k, ∀ m < 3510, act22 k m = idx 3510 (Fi22.conjPt k) m :=
-  treeAct_spec Fi22.rep_alpha Fi22.rep_beta rep_bi22 Fi22.rep_alpha Fi22.a_inv Fi22.conjPt
-    fi22_conjPt_eq
+  CertificateChecks.KernelFi23C.treeAct_rep Fi22.rep_alpha Fi22.rep_beta rep_bi22 Fi22.rep_alpha Fi22.a_inv Fi22.conjPt
+    CertificateChecks.KernelFi23C.fi22_conjPt_eq
 
 abbrev D23 : Set J := {x | IsConj d x}
 
@@ -706,3 +678,28 @@ theorem localQuotientEquiv_image :
     rw [pi22_localQuotientEquiv, e, rho_starCd, phiD_phiP hk]
 
 end CFSG.Sporadic.Fi23
+
+end
+
+namespace CFSG.Monster.Existence.Fi23Sp8
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Fi23.Native
+
+public theorem rep_dTable : Rep 31671 (dTable orb) d :=
+  Rep.powT (by norm_num) (rep_dWordTab dWord) 7
+
+end CFSG.Monster.Existence.Fi23Sp8
+
+namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch
+open Subgroup
+open CFSG.Sporadic.Fi23
+
+public theorem dCd_comm (n : Cd) : n * dCd = dCd * n := by
+  have h : dCd ∈ center ↥Cd := by
+    rw [center_C]
+    exact Subgroup.mem_zpowers _
+  exact Subgroup.mem_center_iff.1 h n
+
+end CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch

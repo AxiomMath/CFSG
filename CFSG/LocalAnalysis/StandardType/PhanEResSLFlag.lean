@@ -13,7 +13,7 @@ open Matrix CFSG.ClassicalInvolution.Phan.PhanE CFSG.ClassicalInvolution.Phan.Ph
 
 variable {Fld : Type} [Field Fld] {m n : ℕ}
 
-private lemma hmbSF_glLin_toGL_mulVec (A : SpecialLinearGroup (Fin n) Fld) :
+public lemma hmbSF_glLin_toGL_mulVec (A : SpecialLinearGroup (Fin n) Fld) :
     (glLin (SpecialLinearGroup.toGL A)).toLinearMap =
       Matrix.mulVecLin (A : Matrix (Fin n) (Fin n) Fld) :=
   LinearMap.ext fun v => by

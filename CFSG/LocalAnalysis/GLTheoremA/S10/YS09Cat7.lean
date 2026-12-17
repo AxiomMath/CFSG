@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S10.YS09Cat6
-public import CFSG.LocalAnalysis.GLTheoremA.CatA.FP
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPRows
 public import CFSG.Blueprint.OddStandardExact
 public import CFSG.ClassicalInvolution.Asc77.AscE184Basic
@@ -138,6 +137,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item16Tail17
 public import CFSG.RankThree.PartTwo.Sec16.Item16Tail19
 public import CFSG.RankThree.PartTwo.Sec16.Item16TailMore
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
+public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPDich
 
 public section
 
@@ -206,8 +206,8 @@ section YS09Cat7
 theorem S10Cat7Inputs.toS10Cat6Inputs
     {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : S10Cat7Inputs G p) : S10Cat6Inputs G p where
-  dich := fieldDichotomyAt_of_noTriality h.noTri hp hp2
-  indep := fieldCentIndepAt_holds G hp hp2
+  dich := FP.fieldDichotomyAt_of_noTriality h.noTri hp hp2
+  indep := FP.fieldCentIndepAt_holds G hp hp2
   i148 := h.i148
   i155 := h.i155
   i2023 := h.i2023
@@ -223,7 +223,7 @@ theorem S10Cat7Inputs.toS10Cat6Inputs
   i265 := h.i265
   i2018 := h.i2018
   i91part := FP.i91CentPartAt_of_stOrder hp hp2 h.stOrder
-  field_n := fieldNAt_holds G p
+  field_n := FP.fieldNAt_holds G p
   i91type := h.i91type
   sl3tor := h.sl3tor
   i148d := h.i148d

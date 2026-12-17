@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G6Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -53,10 +54,6 @@ theorem commOn_mono {E : Subgroup (MulAut Y)} {W W' : Subgroup Y} (h : W ≤ W')
   refine Subgroup.closure_mono ?_
   rintro _ ⟨e, he, w, hw, rfl⟩
   exact ⟨e, he, w, h hw, rfl⟩
-
-theorem mem_commOn_of {E : Subgroup (MulAut Y)} {W : Subgroup Y} {e : MulAut Y} (he : e ∈ E)
-    {w : Y} (hw : w ∈ W) : e w * w⁻¹ ∈ G6.commOn E W :=
-  Subgroup.subset_closure ⟨e, he, w, hw, rfl⟩
 
 theorem le_fixRel {E : Subgroup (MulAut Y)} {W W' : Subgroup Y} (hW' : Stab E W') (h : W' ≤ W) :
     W' ≤ fixRel E W W' :=
@@ -148,10 +145,6 @@ theorem relIndex_le_two_of {G : Type*} [Group G] {H E : Subgroup G} (hHE : H ≤
 
 variable [Finite Y]
 
-theorem relIndex_ne_zero' (H K : Subgroup Y) : H.relIndex K ≠ 0 := by
-  unfold Subgroup.relIndex
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem aI_mul_le {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E W')
     (hNW' : N ≤ W') (hW'W : W' ≤ W) : aI E W W' * aI E W' N ≤ aI E W N := by
   unfold aI
@@ -160,7 +153,7 @@ theorem aI_mul_le {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E 
   have h2 : (fixRel E W' N).relIndex W' = (fixRel E W N).relIndex W' := by
     rw [← fixRel_inf hW'W, Subgroup.inf_relIndex_right]
   have h3 : (fixRel E W N).relIndex W' ≤ (fixRel E W N).relIndex (fixRel E W W') :=
-    Subgroup.relIndex_le_of_le_right (le_fixRel hW' hW'W) (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right (le_fixRel hW' hW'W) (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   rw [h2, ← h1, mul_comm]
   exact Nat.mul_le_mul_right _ h3
 
@@ -177,35 +170,35 @@ theorem cI_mul_le {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E 
   have hle : G6.commOn E W' ⊔ N ≤ D ⊓ W' :=
     le_inf (sup_le_sup_right (commOn_mono hW'W) N) (sup_le (commOn_le hW') hNW')
   have h3 : N.relIndex (G6.commOn E W' ⊔ N) ≤ N.relIndex (D ⊓ W') :=
-    Subgroup.relIndex_le_of_le_right hle (relIndex_ne_zero' _ _)
+    Subgroup.relIndex_le_of_le_right hle (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   rw [← h1, h2, mul_comm]
   exact Nat.mul_le_mul_right _ h3
 
 theorem aI_le_of_le {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E W')
     (hNW' : N ≤ W') (hW'W : W' ≤ W) : aI E W' N ≤ aI E W N := by
   have h := aI_mul_le hW' hNW' hW'W
-  have h0 : 0 < aI E W W' := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have h0 : 0 < aI E W W' := Nat.pos_of_ne_zero (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   calc aI E W' N ≤ aI E W W' * aI E W' N := Nat.le_mul_of_pos_left _ h0
     _ ≤ aI E W N := h
 
 theorem aI_le_of_le' {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E W')
     (hNW' : N ≤ W') (hW'W : W' ≤ W) : aI E W W' ≤ aI E W N := by
   have h := aI_mul_le hW' hNW' hW'W
-  have h0 : 0 < aI E W' N := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have h0 : 0 < aI E W' N := Nat.pos_of_ne_zero (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   calc aI E W W' ≤ aI E W W' * aI E W' N := Nat.le_mul_of_pos_right _ h0
     _ ≤ aI E W N := h
 
 theorem cI_le_of_le {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E W')
     (hNW' : N ≤ W') (hW'W : W' ≤ W) : cI E W' N ≤ cI E W N := by
   have h := cI_mul_le hW' hNW' hW'W
-  have h0 : 0 < cI E W W' := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have h0 : 0 < cI E W W' := Nat.pos_of_ne_zero (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   calc cI E W' N ≤ cI E W W' * cI E W' N := Nat.le_mul_of_pos_left _ h0
     _ ≤ cI E W N := h
 
 theorem cI_le_of_le' {E : Subgroup (MulAut Y)} {W W' N : Subgroup Y} (hW' : Stab E W')
     (hNW' : N ≤ W') (hW'W : W' ≤ W) : cI E W W' ≤ cI E W N := by
   have h := cI_mul_le hW' hNW' hW'W
-  have h0 : 0 < cI E W' N := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+  have h0 : 0 < cI E W' N := Nat.pos_of_ne_zero (Kleidman.F204.Sec.relIndex_ne_zero' _ _)
   calc cI E W W' ≤ cI E W W' * cI E W' N := Nat.le_mul_of_pos_right _ h0
     _ ≤ cI E W N := h
 
@@ -215,7 +208,7 @@ theorem two_le_aI {E : Subgroup (MulAut Y)} {W N : Subgroup Y} {e : MulAut Y} (h
     rw [Ne, Subgroup.relIndex_eq_one]
     intro hle
     exact hne ((hle hw).2 e he)
-  have h0 := relIndex_ne_zero' (fixRel E W N) W
+  have h0 := Kleidman.F204.Sec.relIndex_ne_zero' (fixRel E W N) W
   unfold aI
   omega
 
@@ -224,8 +217,8 @@ theorem two_le_cI {E : Subgroup (MulAut Y)} {W N : Subgroup Y} {e : MulAut Y} (h
   have h1 : N.relIndex (G6.commOn E W ⊔ N) ≠ 1 := by
     rw [Ne, Subgroup.relIndex_eq_one]
     intro hle
-    exact hne (hle (le_sup_left (b := N) (mem_commOn_of he hw)))
-  have h0 := relIndex_ne_zero' N (G6.commOn E W ⊔ N)
+    exact hne (hle (le_sup_left (b := N) (G6.mem_commOn_of_mem he hw)))
+  have h0 := Kleidman.F204.Sec.relIndex_ne_zero' N (G6.commOn E W ⊔ N)
   unfold cI
   omega
 
@@ -246,8 +239,8 @@ theorem quad_of_cI_eq_two (hY : ∀ y : Y, y ^ 2 = 1) {E : Subgroup (MulAut Y)}
   intro e₁ he₁ e₂ he₂ w hw
   set u := e₂ w * w⁻¹ with hu
   have huW : u ∈ W := W.mul_mem (hW e₂ he₂ w hw) (W.inv_mem hw)
-  have huD : u ∈ G6.commOn E W ⊔ N := le_sup_left (b := N) (mem_commOn_of he₂ hw)
-  have hvD : e₁ u * u⁻¹ ∈ G6.commOn E W ⊔ N := le_sup_left (b := N) (mem_commOn_of he₁ huW)
+  have huD : u ∈ G6.commOn E W ⊔ N := le_sup_left (b := N) (G6.mem_commOn_of_mem he₂ hw)
+  have hvD : e₁ u * u⁻¹ ∈ G6.commOn E W ⊔ N := le_sup_left (b := N) (G6.mem_commOn_of_mem he₁ huW)
   by_contra hv
   have huN : u ∉ N := fun h => hv (N.mul_mem (hN e₁ he₁ u h) (N.inv_mem h))
   have h1 := (hdD _ hvD).resolve_right hv
@@ -296,7 +289,7 @@ theorem relIndex_kerRel_le_two (hY : ∀ y : Y, y ^ 2 = 1) {E : Subgroup (MulAut
   · refine Or.inr (hker _ (E.mul_mem he₁E he) ?_)
     have hu : e w₀ * w₀⁻¹ ∉ N := fun h => heK (hker e he h)
     have hmem : ∀ f ∈ E, f w₀ * w₀⁻¹ ∈ G6.commOn E W ⊔ N := fun f hf =>
-      le_sup_left (b := N) (mem_commOn_of hf hw₀W)
+      le_sup_left (b := N) (G6.mem_commOn_of_mem hf hw₀W)
     have h1 := hD _ (hmem e he) hu
     have h2 := hD _ (hmem e₁ he₁E) hu₁
     have h3 := hq e₁ he₁E e he w₀ hw₀W

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12L
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -50,7 +51,7 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hV := SecA.isElemAbelian_fsuVM h
   have hVg := isElemAbelian_conjSubgroup hV g
   have hu1 : u ≠ 1 := by rintro rfl; exact hcu (by group)
-  have hu2 : u * u = 1 := by rw [← pow_two]; exact (B2F.isElemAbelian_mono V1_le_V hV).2 u hu.1
+  have hu2 : u * u = 1 := by rw [← pow_two]; exact (Fan86.Sigma3.elem_mono V1_le_V hV).2 u hu.1
   have huinv : u⁻¹ = u := by rw [inv_eq_iff_mul_eq_one, hu2]
   have huN : u ∈ Subgroup.normalizer ((conjSubgroup (fsuVM T L I) g : Subgroup G) : Set G) := by
     rw [← conjSubgroup_normalizer]
@@ -71,7 +72,7 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
         _ = u * c := by rw [h1]; group)
     have hle : conjSubgroup (fsuVM T L I) g ≤ fsuM T L := fun x hx =>
       (h1029 G T L I h L (Or.inl rfl)).1 _ hz1 hz3 (Subgroup.mem_centralizer_singleton_iff.mpr
-        (B2F.isElemAbelian_comm hVg hx hz2))
+        (LocalAnalysis.RankThreeTheoremC.parity_comm hVg hx hz2))
     rw [inf_eq_left.mpr hle, mQuot_self] at hk
     exact absurd hk (by norm_num)
   obtain ⟨hc1, -⟩ : CFSG.conjugate (fsuUL T L I) c = ⁅fsuVM T L I, CFSG.conjugate L t⁆ ∧
@@ -80,7 +81,7 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
     · exact absurd h1.1 hcN
     · exact h1
   have hu2V : c⁻¹ * u * c ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
-    rw [← hc1, SecA.mem_conjugate_iff]
+    rw [← hc1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hu.1
   have hz'V : u * (c⁻¹ * u * c) ∈ conjSubgroup (fsuVM T L I) g := by
     have e : u * (c⁻¹ * u * c) = (u * c⁻¹ * u⁻¹) * c := by rw [huinv]; group
@@ -93,17 +94,17 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hLt' : CFSG.conjugate L t' = CFSG.conjugate L t :=
     SecA.conjugate_eq_of_not_mem h37 h38 h ht htn hd.1 hd.2.1
   have hv2 : v2 ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := hLt' ▸ hd.2.2.2.2.1.1
-  obtain ⟨l1, hl1, hl1u⟩ := exists_conj_V1 h3 hc hu.1 hd.2.2.1.1 hu1 hd.2.2.2.1
+  obtain ⟨l1, hl1, hl1u⟩ := exists_conj_eq_of_mem_V1 h3 hc hu.1 hd.2.2.1.1 hu1 hd.2.2.2.1
   have hV2t : ∀ x, x ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ↔ t * x * t⁻¹ ∈ fsuUL T L I := by
     intro x
-    rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff]
+    rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   have hne1 : ∀ x : G, x ≠ 1 → t * x * t⁻¹ ≠ 1 := fun x hx h1 => hx (by
     calc x = t⁻¹ * (t * x * t⁻¹) * t := by group
       _ = 1 := by rw [h1]; group)
-  obtain ⟨l, hl, hlu⟩ := exists_conj_V1 h3 hc ((hV2t _).mp hu2V) ((hV2t _).mp hv2)
+  obtain ⟨l, hl, hlu⟩ := exists_conj_eq_of_mem_V1 h3 hc ((hV2t _).mp hu2V) ((hV2t _).mp hv2)
     (hne1 _ hu2ne) (hne1 _ hd.2.2.2.2.2)
   have hl2 : t⁻¹ * l * t ∈ CFSG.conjugate L t := by
-    rw [SecA.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   have hl2u : (t⁻¹ * l * t) * (c⁻¹ * u * c) * (t⁻¹ * l * t)⁻¹ = v2 := by
     calc (t⁻¹ * l * t) * (c⁻¹ * u * c) * (t⁻¹ * l * t)⁻¹ =
@@ -111,7 +112,7 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
       _ = t⁻¹ * (t * v2 * t⁻¹) * t := by rw [hlu]
       _ = v2 := by group
   have hl1V2 : ∀ x ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆, l1 * x * l1⁻¹ = x := fun x hx => by
-    rw [Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hx) l1 hl1]
+    rw [Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hx) l1 hl1]
     group
   have hl2V1 : ∀ x ∈ fsuUL T L I, (t⁻¹ * l * t) * x * (t⁻¹ * l * t)⁻¹ = x := fun x hx => by
     rw [← Subgroup.mem_centralizer_iff.mp (conjugate_le_centralizer_V1 h ht htn hl2) x hx]
@@ -131,7 +132,7 @@ theorem isPGroup_sup_three (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A3
   have hXV : conjSubgroup X g ≤ conjSubgroup (fsuVM T L I) g :=
     conjSubgroup_mono_left g (le_V_of_eq ht hX)
   refine isPGroup_sup_of_conj (V1_le_V.trans hQ)
-    ((B2F.isPGroup_of_isElemAbelian hVg).to_le hXV) (fun x hx => ?_) hyz hyN
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (B2F.isElemAbelian_comm hVg (hXV hx) hz'V)
+    ((G92.isPGroup_two_of_elem hVg).to_le hXV) (fun x hx => ?_) hyz hyN
+  exact Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.RankThreeTheoremC.parity_comm hVg (hXV hx) hz'V)
 
 end CFSG.Quasithin.Vol2.Ch10.SecD

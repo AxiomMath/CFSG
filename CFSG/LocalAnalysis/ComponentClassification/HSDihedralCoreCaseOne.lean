@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreElem
 public import CFSG.LocalAnalysis.ComponentClassification.HSDihedralCoreChar
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -28,15 +30,6 @@ theorem exists_QD_or (h1 : Δ.CaseOne) (hA : AutFacts Δ) {σ : X} (hσS : σ �
     rw [← Δ.ψe_inv hσS, ← Δ.ψe_mul hs (inv_mem hσS)] at h
     obtain ⟨q, hq, d, hd, hqd⟩ := Δ.exists_QD (mul_mem hs (inv_mem hσS)) h
     exact ⟨q, hq, d, hd, Or.inr (by rw [← hqd]; group)⟩
-
-omit [Finite X] [Finite A] in
-theorem commute_of_mul_commute {q d g : X} (hqg : q * g = g * q)
-    (h : q * d * g = g * (q * d)) : d * g = g * d := by
-  have : q * (d * g) = q * (g * d) := by
-    calc q * (d * g) = q * d * g := by group
-      _ = g * (q * d) := h
-      _ = q * (g * d) := by rw [← mul_assoc, ← hqg, mul_assoc]
-  exact mul_left_cancel this
 
 theorem false_of_caseOne_small (hH : HaradaInput) (hA : AutFacts Δ)
     (hX : ¬ SectionalRankLeFour X) (h1 : Δ.CaseOne) (hQ : ∀ y ∈ Δ.Q, y = 1 ∨ y = Δ.t) :
@@ -71,7 +64,7 @@ theorem false_of_caseOne_small (hH : HaradaInput) (hA : AutFacts Δ)
     fun e he => commute_of_mem_sup ((Δ.commute_iff hs Δ.dz_mem).mp hsz)
       ((Δ.commute_iff hs Δ.db_mem).mp hsb) he
   obtain ⟨q, hq, d, hd, rfl⟩ := Δ.exists_QD hs hmem
-  have hdb := commute_of_mul_commute (Δ.commute_of_mem_Q_D hq Δ.db_mem) hsb
+  have hdb := comm_of_mul_comm (Δ.commute_of_mem_Q_D hq Δ.db_mem) hsb
   have hqE : q ∈ zpowers Δ.t ⊔ zpowers Δ.dz ⊔ zpowers Δ.db := by
     rcases hQ q hq with rfl | rfl
     · exact one_mem _

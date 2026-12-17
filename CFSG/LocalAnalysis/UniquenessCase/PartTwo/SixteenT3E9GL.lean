@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Schreier.RuElemAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -26,7 +28,6 @@ private instance : DecidablePred s16t_gl_cenP := fun g => by unfold s16t_gl_cenP
 private theorem s16t_gl_central_eq_neg_one : ∀ g : GL (Fin 2) (ZMod 3),
     s16t_gl_invP g → s16t_gl_cenP g → g = -1 := by
   decide +kernel
-private theorem s16t_gl_neg_one_ne_one : ((-(1 : ZMod 3)) : ZMod 3) ≠ 1 := by decide
 
 theorem s16t_exists_inv_of_aut_E9 {E : Type} [Group E] [Finite E]
     (hc : ∀ a b : E, a * b = b * a) (h2 : ∀ a : E, a ^ 2 = 1)
@@ -50,7 +51,7 @@ theorem s16t_exists_inv_of_aut_E9 {E : Type} [Group E] [Finite E]
       simpa [ι] using h'
     have h0 := congrFun (congrArg Multiplicative.toAdd happ) (0 : Fin 2)
     simp only [toAdd_inv, toAdd_ofAdd, Pi.neg_apply, Pi.single_eq_same] at h0
-    exact s16t_gl_neg_one_ne_one h0
+    exact neg_one_ne_one_zmod_three h0
   have heι_inv : s16t_gl_invP (e ι) :=
     ⟨by rw [← map_mul, hι2, map_one], fun h => hι1 (e.injective (by rw [h, map_one]))⟩
   have heι_cen : s16t_gl_cenP (e ι) := fun x => by

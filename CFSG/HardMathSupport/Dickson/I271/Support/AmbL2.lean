@@ -129,7 +129,7 @@ theorem l2EightCase
     rw [hs, QuotientGroup.eq_one_iff, hZ, Subgroup.mem_bot] at h
     exact hx1 (congrArg Subtype.val h)
   have hmem : (MulAut.conj s : MulAut (↥K ⧸ Subgroup.center ↥K)) ∈ autImage B K :=
-    mem_autImage.2 ⟨x, hxN, hxB, actHom_of_mem K hxK⟩
+    mem_autImage.2 ⟨x, hxN, hxB, actHom_conj_of_mem K hxK⟩
   exact l2Eight_balance_of_conj hF e hs3 hs1 hT3' (hAN hmem)
 
 end Case

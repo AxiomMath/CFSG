@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67AltComb
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 set_option linter.unusedSectionVars false
 
@@ -25,24 +26,11 @@ variable {G G' : Type*} [Group G] [Group G']
   ∃ u ∈ ⁅centralizer ({x} : Set G), centralizer ({x} : Set G)⁆,
     ∃ v ∈ ⁅centralizer ({x} : Set G), centralizer ({x} : Set G)⁆, u * v ≠ v * u
 
-theorem centralizer_singleton_map (ψ : G ≃* G') (x : G) :
-    centralizer ({ψ x} : Set G') = (centralizer ({x} : Set G)).map ψ.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine Subgroup.mem_map.2 ⟨ψ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    simpa using Commute.map hy ψ.symm
-  · intro hy
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hu ⊢
-    simpa using Commute.map hu ψ
-
 theorem CenDerivedPerfect.map (ψ : G ≃* G') {x : G} (h : CenDerivedPerfect x) :
     CenDerivedPerfect (ψ x) := by
   obtain ⟨hperf, u, hu, v, hv, huv⟩ := h
   unfold CenDerivedPerfect
-  rw [centralizer_singleton_map ψ x, ← Subgroup.map_commutator]
+  rw [centralizer_singleton_mulEquiv ψ x, ← Subgroup.map_commutator]
   refine ⟨?_, ψ u, Subgroup.mem_map_of_mem _ hu, ψ v, Subgroup.mem_map_of_mem _ hv, ?_⟩
   · rw [← Subgroup.map_commutator, hperf]
   · intro h

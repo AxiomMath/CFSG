@@ -24,42 +24,6 @@ open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints froben
 section Eq
 
 
-theorem l154_rationalComponent_eq_of_layer {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
-    {p : ℕ} (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ} (i : KernelComponent (rootCharHom a))
-    (hρ : ∀ γ ∈ componentRoots (rootCharHom a) i, S.ρ γ ∈ componentRoots (rootCharHom a) i)
-    (hqs : CFSG.IsQuasisimple ↥(rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model)) :
-    rationalComponent S.ρ S.Γ (rootCharHom a) i =
-      rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model := by
-  have horbit : rationalRoots S.ρ (rootCharHom a) i = componentRoots (rootCharHom a) i := by
-    ext γ
-    constructor
-    · rintro ⟨k, δ, hδ, rfl⟩
-      induction k generalizing δ with
-      | zero => exact hδ
-      | succ k ih =>
-        rw [Function.iterate_succ_apply]
-        exact ih _ (hρ δ hδ)
-    · intro hγ
-      exact ⟨0, γ, hγ, rfl⟩
-  set P := rootSpan τ L (componentRoots (rootCharHom a) i) ⊓ S.D.model with hP
-  have hPP : ⁅P, P⁆ = P := by
-    have h1 := (Group.isPerfect_def.1 hqs.1)
-    rw [_root_.commutator_def] at h1
-    have h2 := congrArg (Subgroup.map P.subtype) h1
-    rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
-  have hPΓ : P ≤ S.Γ := by
-    rw [← hPP]
-    exact Subgroup.commutator_mono inf_le_right inf_le_right
-  have hspan : rationalSpan S.ρ S.Γ (rootCharHom a) i = P := by
-    rw [rationalSpan, horbit]
-    refine le_antisymm ?_ ?_
-    · exact inf_le_inf_left _ (Subgroup.commutator_le.2 fun x hx y hy => by
-        rw [commutatorElement_def]
-        exact S.D.model.mul_mem (S.D.model.mul_mem (S.D.model.mul_mem hx hy)
-          (S.D.model.inv_mem hx)) (S.D.model.inv_mem hy))
-    · exact le_inf inf_le_left hPΓ
-  rw [rationalComponent, hspan, hPP]
-
 end Eq
 
 section Layer
@@ -205,7 +169,7 @@ theorem l154_layer_data {τ : Tag} [hτ : M27Ok τ] [E6Sub τ] {L : Type} [Field
   have hqsP : CFSG.IsQuasisimple ↥(rootSpan τ L Ψ ⊓ S.D.model) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (e1.trans e2).symm hqs
   have hR : rationalComponent S.ρ S.Γ (rootCharHom a) i = rootSpan τ L Ψ ⊓ S.D.model :=
-    l154_rationalComponent_eq_of_layer S i hρ hqsP
+    HardMathSupport.Timmesfeld.LangTorus.rationalComponent_eq_rootSpan_inf_model_of_layer S i hρ hqsP
   refine ⟨f, n₁, nv * h⁻¹, π, hf, hstd, ?_⟩
   rw [hR, hP, ← hconj, Subgroup.map_map]
   congr 1

@@ -325,3 +325,24 @@ theorem exists_conj_A0_odd (P : D4ParOdd ℓ f X σ) {x : C0 σ} (hx : x ∈ Asu
 end Model
 
 end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {ℓ : ℕ} {f : ℕ} {X : Type} [Field X] [Finite X] {σ : X ≃+* X}
+
+public theorem card_fixSubfield_odd (P : D4ParOdd ℓ f X σ) : Nat.card (fixSubfield σ) = ℓ ^ f := by
+  have hσ' : ∀ c, σ.toRingHom c = c ^ ((ℓ ^ f) ^ 1) := fun c => by rw [pow_one]; exact P.frob c
+  have h := card_orbitField_D4_orientation P.prime P.one_le P.card (Or.inl rfl) hσ'
+    ⟨1, by decide⟩
+  rw [show (TwistTag.D4.orbit ⟨1, by decide⟩).card = 1 by decide, pow_one] at h
+  rw [← h]
+  refine Nat.card_congr (Equiv.subtypeEquivRight fun c => ?_)
+  rw [mem_orbitField, show (TwistTag.D4.orbit ⟨1, by decide⟩).card = 1 by decide, pow_one]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TOdd

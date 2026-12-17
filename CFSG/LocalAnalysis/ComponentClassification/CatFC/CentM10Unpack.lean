@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3Solomon
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -25,24 +28,10 @@ private theorem comm_of_mem_zpowers {G : Type*} [Group G] {c : G}
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
   exact ((show Commute c g from (hc g).symm).zpow_left m).eq
 
-private theorem normal_zpowers_of_comm {G : Type*} [Group G] {c : G}
-    (hc : ∀ g : G, g * c = c * g) : (Subgroup.zpowers c).Normal :=
-  ⟨fun n hn g => by
-    rw [← comm_of_mem_zpowers hc hn g, mul_inv_cancel_right]
-    exact hn⟩
-
-private theorem comm_self_of_alt6 {H : Type*} [Group H] (A : Subgroup H)
-    (e : ↥A ≃* alternatingGroup (Fin 6)) : ⁅A, A⁆ = A := by
-  have : Group.IsPerfect (alternatingGroup (Fin 6)) :=
-    Group.isPerfect_def.2 (commutator_alternatingGroup_eq_top (by simp))
-  have : Group.IsPerfect ↥A :=
-    Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact Subgroup.commutator_eq_self
-
 open scoped commutatorElement in
 private theorem commutator_sup_zpowers_le {G : Type*} [Group G] (A : Subgroup G) {c : G}
     (hc : ∀ g : G, g * c = c * g) : ⁅A ⊔ Subgroup.zpowers c, A ⊔ Subgroup.zpowers c⁆ ≤ A := by
-  have := normal_zpowers_of_comm hc
+  have := zpowers_normal_of_central hc
   rw [Subgroup.commutator_le]
   intro x hx y hy
   obtain ⟨a, ha, w, hw, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
@@ -65,32 +54,20 @@ private theorem normal_of_alt6_index_two {G : Type*} [Group G] (A : Subgroup G) 
     (hc : ∀ g : G, g * c = c * g) (eA : ↥A ≃* alternatingGroup (Fin 6))
     (hidx : (A ⊔ Subgroup.zpowers c).index = 2) : A.Normal := by
   have hP : (A ⊔ Subgroup.zpowers c).Normal := Subgroup.normal_of_index_eq_two hidx
-  have := normal_zpowers_of_comm hc
+  have := zpowers_normal_of_central hc
   have hle : ⁅A ⊔ Subgroup.zpowers c, A ⊔ Subgroup.zpowers c⁆ ≤ A :=
     commutator_sup_zpowers_le A hc
   have hge : A ≤ ⁅A ⊔ Subgroup.zpowers c, A ⊔ Subgroup.zpowers c⁆ := by
-    calc A = ⁅A, A⁆ := (comm_self_of_alt6 A eA).symm
+    calc A = ⁅A, A⁆ := (perfect_of_equiv_alt6 A eA).symm
       _ ≤ ⁅A ⊔ Subgroup.zpowers c, A ⊔ Subgroup.zpowers c⁆ :=
         Subgroup.commutator_mono le_sup_left le_sup_left
   rw [← le_antisymm hle hge]
   exact Subgroup.commutator_normal _ _
 
-private theorem eq_one_or_of_mem_zpowers {G : Type*} [Group G] {c : G} (hc2 : c ^ 2 = 1)
-    (hc1 : c ≠ 1) {w : G} (hw : w ∈ Subgroup.zpowers c) : w = 1 ∨ w = c := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hord : orderOf c = 2 := orderOf_eq_prime hc2 hc1
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have h := zpow_mod_orderOf c m
-  rw [hord] at h
-  have hm : m % ((2 : ℕ) : ℤ) = 0 ∨ m % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hm with h0 | h1
-  · exact Or.inl (by rw [← h, h0, zpow_zero])
-  · exact Or.inr (by rw [← h, h1, zpow_one])
-
 private theorem card_sup_zpowers_of_comm {G : Type*} [Group G] (A : Subgroup G) {c : G}
     (hc : ∀ g : G, g * c = c * g) (hc2 : c ^ 2 = 1) (hcA : c ∉ A) :
     Nat.card ↥(A ⊔ Subgroup.zpowers c) = 2 * Nat.card A := by
-  have := normal_zpowers_of_comm hc
+  have := zpowers_normal_of_central hc
   have hc1 : c ≠ 1 := fun h => hcA (by rw [h]; exact A.one_mem)
   have hmem : ∀ (a : ↥A) (b : Bool), (a : G) * cond b c 1 ∈ A ⊔ Subgroup.zpowers c := by
     intro a b
@@ -124,7 +101,7 @@ private theorem card_sup_zpowers_of_comm {G : Type*} [Group G] (A : Subgroup G) 
   have hsurj : Function.Surjective f := by
     rintro ⟨x, hx⟩
     obtain ⟨y, hy, w, hw, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
-    rcases eq_one_or_of_mem_zpowers hc2 hc1 hw with h1 | h1
+    rcases eq_or_of_mem_zpowers_two hc2 hc1 hw with h1 | h1
     · exact ⟨(⟨y, hy⟩, false), Subtype.ext (by simp [f, h1])⟩
     · exact ⟨(⟨y, hy⟩, true), Subtype.ext (by simp [f, h1])⟩
   rw [← Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩), Nat.card_prod,
@@ -168,7 +145,7 @@ theorem m10_unpack {K : Type} [Group K] [Finite K] {z : K} (hz : orderOf z = 2)
   have hkey : ∀ x : ↥C, q x ∈ Ab ⊔ Subgroup.zpowers (q z') →
       x ∈ Ab.comap q ⊔ Subgroup.zpowers z' := by
     intro x hx
-    have := normal_zpowers_of_comm hqc
+    have := zpowers_normal_of_central hqc
     obtain ⟨a, ha, w, hw, hax⟩ := Subgroup.mem_sup_of_normal_right.1 hx
     obtain ⟨a', rfl⟩ := hqsurj a
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw

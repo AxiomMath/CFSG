@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.D8Mod
 public import Std.Tactic.BVDecide.Normalize.Prop
+public import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,13 +13,6 @@ open CFSG.RankThree.PartOne.KFU
 section Pair
 
 variable {G : Type*} [Group G] {n : ℕ} [NeZero n] {s t : G}
-
-theorem pair_conj (hs : s * s = 1) (ht : t * t = 1) : s * (s * t) * s = (s * t)⁻¹ := by
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [mul_inv_rev, hs', ht']
-  calc s * (s * t) * s = (s * s) * t * s := by simp only [mul_assoc]
-    _ = t * s := by rw [hs, one_mul]
 
 @[expose] def pairAct (hs : s * s = 1) (ht : t * t = 1) (hst : (s * t) ^ n = 1) :
     DihedralGroup n →* G :=
@@ -82,11 +76,6 @@ end Pair
 
 theorem dih6_involution_cases (γ : DihedralGroup 6) (h2 : γ * γ = 1) (h1 : γ ≠ 1) :
     γ = DihedralGroup.r 3 ∨ ∃ i : ZMod 6, γ = DihedralGroup.sr i := by
-  revert γ
-  decide
-
-theorem dih8_involution_cases (γ : DihedralGroup 8) (h2 : γ * γ = 1) (h1 : γ ≠ 1) :
-    γ = DihedralGroup.r 4 ∨ ∃ i : ZMod 8, γ = DihedralGroup.sr i := by
   revert γ
   decide
 

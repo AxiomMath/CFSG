@@ -5,6 +5,7 @@ public import CFSG.Sporadic.Co1.Module.OrbitsBase
 public import CFSG.Sporadic.Co1.Module.FormsInputs
 public meta import CFSG.Sporadic.Co1.Module.OrbitsBase
 public meta import Certificates.Data.CFSGNative.Co1.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public section
 
@@ -84,8 +85,6 @@ theorem lamRows_vecMul (y : Vec24) :
       simp [this, toVecD_zero]
     · simp
   rw [h1, h2]
-
-theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem vec_add_self (u : Vec24) : u + u = 0 := by
   funext i

@@ -4,6 +4,7 @@ import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec17.RouteForms
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -22,8 +23,8 @@ theorem centralizer_le_normalizer_of_mem_lA {A L : Subgroup G} {c : G} (h : Sec1
     (h3 : 3 ∣ Nat.card La) :
     Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (La : Set G) := by
   intro x hxa
-  refine mem_normalizer_of_map_conj_eq
-    ((h.chosen136.2 a ha La hLa).2 _ (Sec6.map_conj_mem_thetaComponentsAt hxa hLa.1) ?_)
+  refine mem_normalizer_of_map_conj_eq_self
+    ((h.chosen136.2 a ha La hLa).2 _ (Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hxa hLa.1) ?_)
   rwa [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 theorem mem_scriptQ_of_le_normalizer (h142 : Concl142S14) {A L : Subgroup G} {c : G}
@@ -37,14 +38,6 @@ theorem mem_scriptQ_of_le_normalizer (h142 : Concl142S14) {A L : Subgroup G} {c 
     (p := (· ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c' : Set G)) A
       (piCompl 3))) hQinv
   exact mem_scriptQ_of_le (h142 G A c L hS c' hc' Q' hQ').1 hQQ' hAQ
-
-theorem not_three_dvd_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) :
-    ¬ 3 ∣ Nat.card Q := by
-  obtain ⟨k, hk⟩ := hQ.exists_card_eq
-  rw [hk]
-  intro h3
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
-  omega
 
 theorem eq_bot_of_isPGroup_two_of_le {Q X : Subgroup G} (hQ : IsPGroup 2 Q) (hQX : Q ≤ X)
     (hX : ¬ 2 ∣ Nat.card X) : Q = ⊥ := by
@@ -92,16 +85,6 @@ theorem le_of_commutator_mem {A Q N : Subgroup G} (hA : IsPGroup 3 A) (hNQ : N �
   rw [hc1, mul_one] at hc
   have h1 := inv_mem hc
   rwa [inv_inv] at h1
-
-theorem mem_thetaQuotCentralizer_of_mem {c : G} {L : Subgroup G}
-    (hL : L ∈ thetaComponentsAt 3 c) : c ∈ Sec4.thetaQuotCentralizer L := by
-  have hLc := Sec6.le_centralizer_of_mem_thetaComponentsAt hL
-  have hcN : c ∈ Subgroup.normalizer (L : Set G) := Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hLc hy))
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hcN, fun l hl => ?_⟩
-  rw [← Subgroup.mem_centralizer_singleton_iff.mp (hLc hl), mul_inv_cancel_right, inv_mul_cancel]
-  exact Subgroup.one_mem _
 
 end Proof1413Res3
 

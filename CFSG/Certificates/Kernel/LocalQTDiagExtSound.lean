@@ -8,6 +8,9 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExtCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermIso
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Kernel.LocalQTSmallSound
 
 public section
 
@@ -44,7 +47,7 @@ theorem duK_code {n₁ n₂ : ℕ} (h : n₁ + n₂ ≤ 32) (a : Perm (Fin n₁)
   change P.code a + Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.add acc
     ((fun j => Nat.shiftLeft (Nat.add n₁ (P.img (P.code b) j)) (Nat.mul 5 (Nat.add n₁ j))) j))
       n₂ = _
-  rw [recSumL, Finset.sum_range]
+  rw [rec_sum, Finset.sum_range]
   have e2 : ∑ j : Fin n₂, (fun j => Nat.shiftLeft (Nat.add n₁ (P.img (P.code b) j))
       (Nat.mul 5 (Nat.add n₁ j))) (j : ℕ) =
       ∑ j : Fin n₂, (n₁ + (b j : ℕ)) * 32 ^ (n₁ + (j : ℕ)) :=
@@ -88,15 +91,12 @@ theorem fixHi_duH {n₁ n₂ : ℕ} (h : n₁ + n₂ ≤ 32) (a : Perm (Fin n₁
   unfold fixHi
   rw [P.allN_iff]
   intro j hj
-  rw [P.beq_iff]
+  rw [beq_eq_true]
   change P.img (P.code (duH n₁ n₂ (a, 1))) (n₁ + j) = n₁ + j
   rw [img_code_fix h _ (by omega)]
   have e : (⟨n₁ + j, by omega⟩ : Fin (n₁ + n₂)) = Fin.natAdd n₁ ⟨j, hj⟩ := Fin.ext rfl
   rw [e, duH_natAdd, Fin.val_natAdd]
   rfl
-
-theorem letL_eq (y : ℕ) (k : ℕ → List ℕ) : CFSG.KC.LQT.T2.letL y k = k y := by
-  cases y <;> rfl
 
 theorem recL_mono {x : ℕ} (g : ℕ → List ℕ → List ℕ) (hg : ∀ j L, x ∈ L → x ∈ g j L) :
     ∀ (m : ℕ) (acc : List ℕ), x ∈ acc →
@@ -118,7 +118,7 @@ theorem colFrom_mono (f : ℕ → ℕ) (s : ℕ → Bool) {x : ℕ} : ∀ (C : L
   | [], p, acc, h => by
     change x ∈ CFSG.KC.LQT.T2.letL (f p) (fun h => Bool.rec (motive := fun _ => List ℕ) acc
       (h :: acc) (s h))
-    rw [letL_eq]
+    rw [T2.letL_eq]
     cases s (f p)
     · exact h
     · exact List.mem_cons_of_mem _ h
@@ -130,7 +130,7 @@ theorem colFrom_mono (f : ℕ → ℕ) (s : ℕ → Bool) {x : ℕ} : ∀ (C : L
     refine recL_mono _ (fun j L hL => ?_) n acc h
     cases Nat.beq (getK lv.2.1 j) 0
     · dsimp only
-      rw [letL_eq]
+      rw [T2.letL_eq]
       exact colFrom_mono f s C _ L hL
     · exact hL
 
@@ -144,7 +144,7 @@ theorem colFrom_hit (hn : n ≤ 32) (f : ℕ → ℕ) (s : ℕ → Bool) : ∀ {
     rw [mul_one] at hs ⊢
     change f (P.code π) ∈ CFSG.KC.LQT.T2.letL (f (P.code π)) (fun h =>
       Bool.rec (motive := fun _ => List ℕ) acc (h :: acc) (s h))
-    rw [letL_eq, hs]
+    rw [T2.letL_eq, hs]
     exact List.mem_cons_self
   | lv :: C, hC, π, σ, acc, hσ, hs => by
     obtain ⟨k, hk⟩ := Option.isSome_iff_exists.1 hσ
@@ -157,16 +157,16 @@ theorem colFrom_hit (hn : n ≤ 32) (f : ℕ → ℕ) (s : ℕ → Bool) : ∀ {
     refine recL_hit _ (fun j L hL => ?_) (j0 := j) (fun L => ?_) n acc hj
     · cases Nat.beq (getK lv.2.1 j) 0
       · dsimp only
-        rw [letL_eq]
+        rw [T2.letL_eq]
         exact colFrom_mono f s C _ L hL
       · exact hL
     · have hb : Nat.beq (getK lv.2.1 j) 0 = false := by
         cases h0 : Nat.beq (getK lv.2.1 j) 0
         · rfl
-        · exact absurd (P.beq_iff.1 h0) e
+        · exact absurd (beq_eq_true.1 h0) e
       rw [hb]
       dsimp only
-      rw [letL_eq, ← hτ, P.code_mul hn]
+      rw [T2.letL_eq, ← hτ, P.code_mul hn]
       have := colFrom_hit hn f s hC' (π * τ) (τ⁻¹ * σ) L (by rw [InC, h']; rfl)
         (by rwa [mul_assoc, mul_inv_cancel_left])
       rwa [mul_assoc, mul_inv_cancel_left] at this
@@ -212,10 +212,10 @@ theorem diagExtC_sound {n₁ n₂ : ℕ} (h : n₁ + n₂ ≤ 32) {d N M : ℕ}
   have h₁ : n₁ ≤ 32 := by omega
   have h₂ : n₂ ≤ 32 := by omega
   unfold diagExtC at hc
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at hc
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at hc
   obtain ⟨cA, sA, cB, sB, cD, sD, sL, sK⟩ := hc
-  rw [P.beq_iff] at sA sB sD
-  rw [P.beq_iff, LK.lenA_eq, LK.lenA_eq, List.length_map, List.length_map] at sL
+  rw [beq_eq_true] at sA sB sD
+  rw [beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map, List.length_map] at sL
   obtain ⟨-, -, -, -, hszA, hclA⟩ := memG_spec h₁ (A.map P.code, CA, WA) A rfl hIA cA
   obtain ⟨-, -, -, -, hszB, hclB⟩ := memG_spec h₂ (B.map P.code, CB, WB) B rfl hIB cB
   set Z := A.zip B with hZ
@@ -288,14 +288,14 @@ theorem diagExtC_sound {n₁ n₂ : ℕ} (h : n₁ + n₂ ≤ 32) {d N M : ℕ}
   obtain ⟨x, hx, rfl⟩ := (hmemP r).1 hr1
   have hx2 : x.2 = 1 := RN.enc_inj (hr2.trans RN.enc_one.symm)
   have cx := sK _ (hK x hx hx2)
-  rw [P.andB_iff, P.beq_iff, mul_duH h, P.code_one, P.code_eq_iff h₁, P.allL_iff] at cx
+  rw [P.andB_iff, beq_eq_true, mul_duH h, P.code_one, P.code_eq_iff h₁, P.allL_iff] at cx
   refine ⟨by rw [← RN.enc_mul, cx.1, RN.enc_one], fun s hs => ?_⟩
   obtain ⟨hs1, hs2⟩ := hs
   rw [Std.HashSet.mem_toList] at hs1
   obtain ⟨y, hy, rfl⟩ := (hmemP s).1 hs1
   have hy2 : y.2 = 1 := RN.enc_inj (hs2.trans RN.enc_one.symm)
   have hxy := cx.2 _ (hK y hy hy2)
-  rw [P.beq_iff, mul_duH h, mul_duH h, P.code_eq_iff h₁] at hxy
+  rw [beq_eq_true, mul_duH h, mul_duH h, P.code_eq_iff h₁] at hxy
   rw [← RN.enc_mul, ← RN.enc_mul, hxy]
 
 end CFSG.KC.LQT.CM

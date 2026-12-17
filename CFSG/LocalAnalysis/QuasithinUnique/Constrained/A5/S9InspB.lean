@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableMa
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TablePSL3Cover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TablePSL42
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableSp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -113,7 +114,7 @@ theorem false_of_centerG_card_three (cfg : A5Cfg G T M H S L) (D : U9Data T M H 
       calc a = a * (a⁻¹ * b) := by rw [this]; group
         _ = b := by group)
   have hV : V ≤ A ⊓ Subgroup.centralizer (centerG K : Set G) :=
-    k32_le_of_normal_ne_bot D.hA inf_le_left (k32_le_normalizer_inf_centralizer hAZ) hne
+    k32_le_of_normal_ne_bot D.hA inf_le_left (normalizer_inf_centralizer hAZ) hne
   have huzC : u * z ∈ Subgroup.centralizer (centerG K : Set G) := (hV D.uz_mem).2
   have hzZ : ∀ y ∈ centerG K, z * y = y * z := by
     intro y hy

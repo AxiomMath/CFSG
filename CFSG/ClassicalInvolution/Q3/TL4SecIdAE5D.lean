@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdRed
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -39,13 +40,6 @@ theorem mem_ker_psi (hgen : omegaGen Φ = ⊤) (I : AEIdent Φ 5) {y : X} :
     exact mem_center_of_mem_ker hgen I (k := ⟨y, mem_pSpan hgen y⟩) (congrArg Subtype.val hy)
   · intro hy
     exact Subtype.ext (map_eq_one_of_mem_center hgen I hy)
-
-theorem aut_mem_center (σ : MulAut X) {c : X} (hc : c ∈ Subgroup.center X) :
-    σ c ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro y
-  obtain ⟨y, rfl⟩ := σ.surjective y
-  rw [← map_mul, ← map_mul, hc y]
 
 theorem ker_psi_map (hgen : omegaGen Φ = ⊤) (I : AEIdent Φ 5) (σ : MulAut X) :
     (psi hgen I).ker.map (σ : X →* X) = (psi hgen I).ker := by

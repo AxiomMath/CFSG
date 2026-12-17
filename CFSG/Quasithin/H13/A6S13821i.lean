@@ -7,6 +7,12 @@ public import CFSG.Quasithin.H13.A6S13821h
 public import CFSG.Quasithin.H13.L32AC36c
 public import CFSG.Quasithin.Background.SmithB45Exc3A7
 public import CFSG.Quasithin.EmptyFaithful.F918C5
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -21,26 +27,26 @@ theorem false_of_d310Two_card {W : Type} [CommGroup W] [Finite W] {T L : Subgrou
     {U : Subgroup W} (h : D310Two T L U) (hc : Nat.card L = 7560) : False := by
   have hv : padicValNat 2 (Nat.card L) = 3 := by
     rw [hc]
-    exact L32A.C.padicValNat_two_pow_mul_odd (a := 3) (u := 945) (by decide)
+    exact padicValNat_two_pow_mul_odd (a := 3) (u := 945) (by decide)
   obtain ⟨hcases, -, -⟩ := h
   rcases hcases with ⟨n, K, _, _, hK, π, hπ⟩ | ⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ |
     ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
-    have hn := L32A.C.one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hn := one_le_of_card_field hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
     have hX : Nat.card L = 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) := by
       rw [hX0, card_statedSL_three1527d, hK, ← pow_mul, ← pow_mul]
-    rw [hX, L32A.C.padicValNat_two_pow_mul_odd ((L32A.C.odd_two_pow_sub_one_of_pos
-      (by omega)).mul (L32A.C.odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one'
+      (by omega)).mul (odd_two_pow_sub_one' (by omega)))] at hv
     have hn1 : n = 1 := by omega
     subst hn1
     rw [hc] at hX
     norm_num at hX
   ·
-    have hn := L32A.C.one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hn := one_le_of_card_field hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     have hX0 : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
@@ -48,36 +54,31 @@ theorem false_of_d310Two_card {W : Type} [CommGroup W] [Finite W] {T L : Subgrou
       rw [hX0, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK, hI,
         Finset.prod_pair (by norm_num), ← pow_mul, ← pow_mul, ← pow_mul]
       norm_num
-    rw [hX, L32A.C.padicValNat_two_pow_mul_odd ((L32A.C.odd_two_pow_sub_one_of_pos
-      (by omega)).mul (L32A.C.odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one'
+      (by omega)).mul (odd_two_pow_sub_one' (by omega)))] at hv
     omega
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     have h1 : Nat.card ↥L ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 K) :=
       Subgroup.card_dvd_of_surjective (f := π) hπ.1
-    rw [card_statedSL1527d (d := 4) (by norm_num), hK, hc] at h1
+    rw [StatedAPI.card_statedSL_eq_prod (d := 4) (by norm_num), hK, hc] at h1
     norm_num [Finset.prod_Icc_succ_top] at h1
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 5) (by norm_num), hK] at hc
+    rw [hX, StatedAPI.card_statedSL_eq_prod (d := 5) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 7))) π hπ.1
     have h2 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     omega
-
-theorem mem_stabSub_of_eq_orbSup {W : Type} [CommGroup W] {T : Subgroup (MulAut W)}
-    {U : Subgroup W} (h : U = orbSup T U) {t : MulAut W} (ht : t ∈ T) :
-    t ∈ CFSG.Quasithin.stabSub U :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_eq_orbSup h ht
 
 end A6Hat7
 
@@ -147,7 +148,7 @@ theorem false_of_hat7_core (h139 : Stmt13_3_9)
     · exact h4
     · have hTI : T ≤ Subgroup.normalizer (I : Set G) := by
         intro t ht
-        have hst := A6Hat7.mem_stabSub_of_eq_orbSup hVT
+        have hst := L32A.C.mem_stabSub_of_eq_orbSup hVT
           (actH_mem_autIH_of_mem (I := I) hF hTH ht)
         exact (actH_mem_stabSub_subM_iff hV₁ hIHN hIH hV₁I (le_conjClosure I H)
           ⟨t, hTH ht⟩).mp hst
@@ -199,7 +200,7 @@ theorem false_of_hat7_core (h139 : Stmt13_3_9)
     omega
   have hirrL : CFSG.QuasithinUnique.Setup.X1.IsIrrOn Lg := by
     refine ⟨?_, fun U hU => ?_⟩
-    · obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt hlt
+    · obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt hlt
       exact nontrivial_of_ne w 1 fun h => hw (h ▸ Subgroup.one_mem _)
     · refine hirrsec U (fun a l hl => ?_) bot_le le_top
       have ha : (a : MulAut W') ∈ Lg := hAL ▸ a.2

@@ -255,17 +255,14 @@ theorem ggHalfX0SubKeyOfBasis_eq_of_mem_iff {b b' : List ℕ}
   unfold ggHalfX0SubKeyOfBasis
   rw [heq]
 
-theorem ggHalfApplyBits_of_zero (A : List ℕ) : ggHalfApplyBits A 0 = 0 := by
-  simp [ggHalfApplyBits, Nat.zero_testBit]
-
 theorem ggHalfX0SpanMasks_map_apply (A b : List ℕ) :
     ggHalfX0SpanMasks (b.map (ggHalfApplyBits A)) =
       (ggHalfX0SpanMasks b).map (ggHalfApplyBits A) := by
   induction b with
-  | nil => simp [ggHalfX0SpanMasks, ggHalfApplyBits_of_zero]
+  | nil => simp [ggHalfX0SpanMasks, ggHalfApplyBits_zero]
   | cons v vs ih =>
-      rw [List.map_cons, ggHalfX0SpanMasks, ih, ggHalfX0SpanMasks, List.map_append,
-        List.map_map, List.map_map]
+      rw [List.map_cons, ggHalfX0SpanMasks, ih, ggHalfX0SpanMasks, List.map_append]
+      simp only [List.map_map]
       congr 1
       apply List.map_congr_left
       intro x _

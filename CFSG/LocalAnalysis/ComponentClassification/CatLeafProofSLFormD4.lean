@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormD4Ker
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormUniform
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -43,7 +45,7 @@ theorem oddTrialityInnerSLForm_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
@@ -58,7 +60,7 @@ theorem oddTrialityInnerSLForm_holds
   have : CharP k p := charP_of_injective_algebraMap (algebraMap K k).injective p
   set Fr := iterateFrobenius k p f with hFrdef
   have hFr : ∀ c, Fr c = c ^ (p ^ f) := fun c => by rw [hFrdef, iterateFrobenius_def]
-  have halg := isAlgebraic_zmod_of_isAlgClosure p K k
+  have halg := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K k
   obtain ⟨-, -, hHR, -, -, -, hder⟩ := odd_diagram_Frobenius_fixed_derived_root_group TwistTag.D4
     hp hf hodd K hK3 σ.toRingHom hσ k Fr hFr
   have hRF : fixedPointsIn (adjointGroup TwistTag.D4.tag k)
@@ -157,11 +159,11 @@ theorem oddTrialityInnerSLForm_holds
     exact absurd ⟨L, hL⟩ hex
   obtain ⟨L₀, hL₀⟩ := hex
   obtain ⟨Dd, ⟨mr, hmr, l, hl, hDχ, hDθ⟩, hDe, hall⟩ :=
-    key L₀ (isPComponent_two_of_isComponent hL₀)
+    key L₀ (GH74.E2.isPComponent_two_of_component hL₀)
   have hJ : ∀ L : Subgroup N, IsComponent L → ∃ J' : Set.range Dd.classOrbit,
       IsQuasisimple (Dd.withOrbit J').orbitGroup ∧
         Nonempty (L ≃* (Dd.withOrbit J').orbitGroup) :=
-    fun L hL => hall L (isPComponent_two_of_isComponent hL)
+    fun L hL => hall L (GH74.E2.isPComponent_two_of_component hL)
   have hKe : Nat.card K' = p ^ Dd.e := by
     rw [hDe]
     exact hKq

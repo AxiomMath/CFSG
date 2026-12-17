@@ -6,6 +6,11 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiAmbient
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.QuasiSimple
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.SetOrbitTools
 public import CFSG.Sporadic.McL.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.McLC.Bool
+import Certificates.Kernel.Sporadic.McLC.Glue
+import Certificates.Kernel.Sporadic.McLC.GlueGen
+import Certificates.Kernel.Sporadic.McLC.Syl
 
 public section
 
@@ -40,14 +45,12 @@ theorem lbOK_spec (hn : n < 2 ^ 32) {cap m : ℕ} {gs : List Table}
     rw [tablePerm_eq hc]
     exact hc
   have hnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hrep) hdist
-  have := length_le_card_of_nodup hnodup (K := genOf n gs) fun x hx => by
+  have := card_ge_of_nodup hnodup (K := genOf n gs) fun x hx => by
     obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hrep hx
     obtain ⟨c, hc, hcrep⟩ := hspec k hk
     rw [tablePerm_eq hcrep]
     exact hc
   rwa [List.length_map, Array.length_toList, hsize] at this
-
-theorem hn : (275 : ℕ) < 2 ^ 32 := by norm_num
 
 noncomputable abbrev P : Subgroup (Equiv.Perm (Fin 275)) := genOf 275 abT
 
@@ -63,18 +66,18 @@ theorem permOK_abT : ∀ g ∈ abT, permOK 275 g = true := by
   intro g hg
   simp only [abT, List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl
-  · exact tables_check.1
-  · exact tables_check.2.1
+  · exact CertificateChecks.KernelSpor.McLC.tables_ok.1
+  · exact CertificateChecks.KernelSpor.McLC.tables_ok.2.1
 
-theorem rep_pa : Rep 275 Ta pa := rep_tp tables_check.1
+theorem rep_pa : Rep 275 Ta pa := rep_tp CertificateChecks.KernelSpor.McLC.tables_ok.1
 
-theorem rep_pb : Rep 275 Tb pb := rep_tp tables_check.2.1
+theorem rep_pb : Rep 275 Tb pb := rep_tp CertificateChecks.KernelSpor.McLC.tables_ok.2.1
 
 theorem pa_mem : pa ∈ P := tp_mem_genOf (by simp [abT])
 
 theorem pb_mem : pb ∈ P := tp_mem_genOf (by simp [abT])
 
-theorem orderOf_pa : orderOf pa = 2 := orderOf_eq_two_of_involOK hn rep_pa tables_check.2.2.1
+theorem orderOf_pa : orderOf pa = 2 := orderOf_eq_two_of_involOK CertificateChecks.KernelSpor.McLC.lt32 rep_pa CertificateChecks.KernelSpor.McLC.tables_ok.2.2.1
 
 theorem pa_mul_self : pa * pa = 1 := by
   rw [← sq, ← orderOf_pa]
@@ -93,7 +96,7 @@ theorem kgens_inv : ∀ g ∈ kgens, invOK 275 g (invT 275 g) = true := fun g hg
   List.all_eq_true.1 kgens_check.2.2.1 g hg
 
 theorem sgens_perm : ∀ g ∈ sgens, permOK 275 g = true := fun g hg =>
-  List.all_eq_true.1 words_check.2.2.2.2.1 g hg
+  List.all_eq_true.1 CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.2.1 g hg
 
 theorem kgens_comm : ∀ g ∈ kgens, commTT 275 g Ta = true := fun g hg =>
   List.all_eq_true.1 kgens_check.2.2.2.1 g hg
@@ -101,7 +104,7 @@ theorem kgens_comm : ∀ g ∈ kgens, commTT 275 g Ta = true := fun g hg =>
 theorem wordTbl_mem {gs : List Table} (hg : ∀ g ∈ gs, permOK 275 g = true) {w : List ℕ}
     (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ gs.length) (hp : permOK 275 (wordTbl 275 gs w) = true) :
     tp 275 (wordTbl 275 gs w) ∈ genOf 275 gs :=
-  tp_wordTbl_mem hn hg hw hp
+  tp_wordTbl_mem CertificateChecks.KernelSpor.McLC.lt32 hg hw hp
 
 theorem K_le_P : K ≤ P := by
   rw [Subgroup.closure_le]
@@ -109,7 +112,7 @@ theorem K_le_P : K ≤ P := by
   have hg' : g ∈ kgens := by simpa using hg
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 (show g ∈ kWords.map (wordTbl 275 abT) from hg')
   exact wordTbl_mem permOK_abT (fun l hl => by
-    have := words_check.1 w hw l hl
+    have := CertificateChecks.KernelSpor.McLC.words_ok.1 w hw l hl
     simpa [abT] using this) (kgens_perm _ hg')
 
 theorem K_le_cent : K ≤ centralizerIn P pa := by
@@ -144,8 +147,8 @@ theorem rep_zArr : CFSG.Monster.B.Co2.Rep 275 zArr pa := co2Rep_natArr_iff.2 rep
 
 theorem fix_orbit : 22275 ≤ (Set.range fun g : P => g • {p : Fin 275 | pa p = p}).ncard := by
   have h := ncard_orbit_fixed_ge P abArr gsAB rep_abArr mem_abArr rep_zArr
-    orbit_check.1 orbit_check.2.1
-  rwa [orbit_check.2.2] at h
+    CertificateChecks.KernelSpor.McLC.orbit_K.1 CertificateChecks.KernelSpor.McLC.orbit_K.2.1
+  rwa [CertificateChecks.KernelSpor.McLC.orbit_K.2.2] at h
 
 theorem card_P_ge_index (hP : Nat.card P = 898128000) :
     (K.subgroupOf P).index ≤ (Set.range fun g : P => g • {p : Fin 275 | pa p = p}).ncard := by
@@ -195,7 +198,7 @@ theorem pa_mem_K : pa ∈ K := by
   have hmem := wordTbl_mem kgens_perm (kRange fun l hl => by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     omega) hperm
-  rwa [(tblEq_iff_eq rep_pa (rep_tp hperm)).1 heq]
+  rwa [(KS.Tbl.tblEq_iff_eq rep_pa (rep_tp hperm)).1 heq]
 
 theorem hKg : ∀ l < kgens.toArray.size,
     Rep 275 kgens.toArray[l]! (tp 275 kgens.toArray[l]!) ∧
@@ -209,16 +212,16 @@ theorem hKg : ∀ l < kgens.toArray.size,
   exact rep_invT hrep (kgens_inv _ hmem)
 
 theorem repTbl_perm : ∀ T ∈ repTbls, permOK 275 T = true := fun T hT =>
-  List.all_eq_true.1 words_check.2.2.2.2.2.1 T hT
+  List.all_eq_true.1 CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.2.2.1 T hT
 
 theorem repTbl_mem_K : ∀ T ∈ repTbls, tp 275 T ∈ K := by
   intro T hT
   obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hT
-  exact wordTbl_mem kgens_perm (kRange (words_check.2.2.2.1 p hp).1) (repTbl_perm _ hT)
+  exact wordTbl_mem kgens_perm (kRange (CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.1 p hp).1) (repTbl_perm _ hT)
 
 theorem cover :
     ∀ x ∈ K, x = 1 ∨ x = pa ∨ ∃ r ∈ repTbls.map (tp 275), ∃ c ∈ K, x = c * r * c⁻¹ :=
-  cover_check
+  CertificateChecks.KernelSpor.McLC.cover_K
 
 theorem gen :
     ∀ r ∈ repTbls.map (tp 275), K ≤ Subgroup.closure (CFSG.Sporadic.Schreier.conjClass K r) := by
@@ -231,7 +234,7 @@ theorem gen :
     (let c := wordTbl 275 kgens cw; conjT 275 c (invT 275 c) R) with hgs
   have hgsmem : gs ∈ repGens := List.mem_map.2 ⟨p, hp, rfl⟩
   have hperm : ∀ g ∈ gs, permOK 275 g = true := fun g hg =>
-    List.all_eq_true.1 (List.all_eq_true.1 words_check.2.2.2.2.2.2.2.2 gs hgsmem) g hg
+    List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.2.2.2.2.2 gs hgsmem) g hg
   have hle1 : genOf 275 gs ≤ Subgroup.closure (CFSG.Sporadic.Schreier.conjClass K (tp 275 R)) := by
     rw [Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
@@ -241,38 +244,38 @@ theorem gen :
     rcases hg' with rfl | hg'
     · exact Subgroup.subset_closure ⟨1, K.one_mem, by simp⟩
     · obtain ⟨cw, hcw, rfl⟩ := List.mem_map.1 hg'
-      have hcwp := List.all_eq_true.1 (List.all_eq_true.1 words_check.2.2.2.2.2.2.2.1 p hp) cw hcw
+      have hcwp := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.2.2.2.2.1 p hp) cw hcw
       simp only [Bool.and_eq_true] at hcwp
       have hc := rep_tp hcwp.1
       have hci := rep_invT hc hcwp.2
       have hcK : tp 275 (wordTbl 275 kgens cw) ∈ K :=
-        wordTbl_mem kgens_perm (kRange ((words_check.2.2.2.1 p hp).2 cw hcw)) hcwp.1
+        wordTbl_mem kgens_perm (kRange ((CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.1 p hp).2 cw hcw)) hcwp.1
       have hrep := rep_conjT hc hci hRrep
-      rw [rep_unique (rep_tp hgp) hrep]
+      rw [EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hgp) hrep]
       exact Subgroup.subset_closure ⟨_, hcK, rfl⟩
-  exact (gen_check gs hgsmem).trans hle1
+  exact (CertificateChecks.KernelSpor.McLC.gen_K gs hgsmem).trans hle1
 
 theorem commutator_ne :
     tp 275 kx * tp 275 ky * (tp 275 kx)⁻¹ * (tp 275 ky)⁻¹ ≠ 1 ∧
       tp 275 kx * tp 275 ky * (tp 275 kx)⁻¹ * (tp 275 ky)⁻¹ ≠ pa := by
-  obtain ⟨hc, h0, h1⟩ := comm_check
+  obtain ⟨hc, h0, h1⟩ := CertificateChecks.KernelSpor.McLC.comm_ok
   have hx := rep_tp (kgens_perm _ h0)
   have hy := rep_tp (kgens_perm _ h1)
   have hrep := Rep.compT (Rep.compT hx hy)
     (Rep.compT (rep_invT hx (kgens_inv _ h0)) (rep_invT hy (kgens_inv _ h1)))
   simp only [commOK, Bool.and_eq_true, Bool.not_eq_true'] at hc
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · have := (tblEq_idT_iff hn hrep).2 (by simpa [mul_assoc] using h)
+  · have := (tblEq_idT_iff CertificateChecks.KernelSpor.McLC.lt32 hrep).2 (by simpa [mul_assoc] using h)
     rw [hc.1] at this
     exact Bool.noConfusion this
-  · have := (tblEq_iff_eq hrep rep_pa).2 (by simpa [mul_assoc] using h)
+  · have := (KS.Tbl.tblEq_iff_eq hrep rep_pa).2 (by simpa [mul_assoc] using h)
     rw [hc.2] at this
     exact Bool.noConfusion this
 
 theorem K_quasisimple :
     CFSG.Open.IsQuasisimple ↥K ∧
       Subgroup.center ↥K = Subgroup.zpowers (⟨pa, pa_mem_K⟩ : K) := by
-  obtain ⟨-, h0, h1⟩ := comm_check
+  obtain ⟨-, h0, h1⟩ := CertificateChecks.KernelSpor.McLC.comm_ok
   exact isQuasisimple_of_cover pa_mem_K
     (fun k hk => (mem_centralizerIn.1 (K_le_cent hk)).2) (repTbls.map (tp 275)) cover
     gen (tp_mem_genOf h0) (tp_mem_genOf h1) commutator_ne.1 commutator_ne.2
@@ -282,7 +285,7 @@ theorem card_center_K : Nat.card (Subgroup.center ↥K) = 2 := by
   exact (Subgroup.orderOf_coe (⟨pa, pa_mem_K⟩ : K)).symm.trans orderOf_pa
 
 theorem sWords_range : ∀ w ∈ sWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ kgens.length := fun w hw =>
-  kRange (words_check.2.1 w hw)
+  kRange (CertificateChecks.KernelSpor.McLC.words_ok.2.1 w hw)
 
 theorem S_le_K : S ≤ K := by
   rw [Subgroup.closure_le]
@@ -291,29 +294,29 @@ theorem S_le_K : S ≤ K := by
   obtain ⟨w, hw, rfl⟩ := List.mem_map.1 (show g ∈ sWords.map (wordTbl 275 kgens) from hg')
   exact wordTbl_mem kgens_perm (sWords_range w hw) (sgens_perm _ hg')
 
-theorem card_S : Nat.card S = 128 := (enumOK_spec hn sgens_perm sylow_check.1).1
+theorem card_S : Nat.card S = 128 := (enumOK_spec CertificateChecks.KernelSpor.McLC.lt32 sgens_perm CertificateChecks.KernelSpor.McLC.sylow_ok.1).1
 
 theorem cover_S : ∀ s ∈ S, orderOf s = 2 → ∃ c ∈ P, s = c * pa * c⁻¹ := by
-  obtain ⟨-, -, hcovE, -⟩ := enumOK_spec hn sgens_perm sylow_check.1
-  have hcov := sylow_check.2
+  obtain ⟨-, -, hcovE, -⟩ := enumOK_spec CertificateChecks.KernelSpor.McLC.lt32 sgens_perm CertificateChecks.KernelSpor.McLC.sylow_ok.1
+  have hcov := CertificateChecks.KernelSpor.McLC.sylow_ok.2
   simp only [sylowCoverOK, Array.all_eq_true] at hcov
   intro s hs ho
   obtain ⟨k, hk, hrep⟩ := hcovE s hs
   have h1 := hcov k hk
   rw [← getElem!_pos _ k hk, Bool.or_eq_true, Bool.not_eq_true'] at h1
   rcases h1 with h1 | h1
-  · exact absurd (involOK_of_orderOf hn hrep ho) (by rw [h1]; exact Bool.false_ne_true)
+  · exact absurd (involOK_of_orderOf CertificateChecks.KernelSpor.McLC.lt32 hrep ho) (by rw [h1]; exact Bool.false_ne_true)
   · obtain ⟨ct, hct, hteq⟩ := List.any_eq_true.1 h1
     obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hct
-    have hcp := List.all_eq_true.1 words_check.2.2.2.2.2.2.1
+    have hcp := List.all_eq_true.1 CertificateChecks.KernelSpor.McLC.words_ok.2.2.2.2.2.2.1
       (wordTbl 275 abT w) (List.mem_map.2 ⟨w, hw, rfl⟩)
     simp only [Bool.and_eq_true] at hcp
-    obtain ⟨c', hc', hc⟩ := rep_wordTbl hn permOK_abT w (fun l hl => by
-      have := words_check.2.2.1 w hw l hl
+    obtain ⟨c', hc', hc⟩ := rep_wordTbl CertificateChecks.KernelSpor.McLC.lt32 permOK_abT w (fun l hl => by
+      have := CertificateChecks.KernelSpor.McLC.words_ok.2.2.1 w hw l hl
       simpa [abT] using this)
     have hci := rep_invT hc hcp.2
     have hct' := rep_conjT hc hci rep_pa
-    exact ⟨c', hc', (tblEq_iff_eq hrep hct').1 hteq⟩
+    exact ⟨c', hc', (KS.Tbl.tblEq_iff_eq hrep hct').1 hteq⟩
 
 theorem S_index_odd (hP : Nat.card P = 898128000) : ¬ 2 ∣ (S.subgroupOf P).index := by
   have hSP : S ≤ P := S_le_K.trans K_le_P

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelNumB
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,14 +41,6 @@ private theorem frameST_swap_apply_self_iff {a b i : Fin k} (hab : a ≠ b) :
       exact hab h
   · rintro ⟨hia, hib⟩
     exact Equiv.swap_apply_of_ne_of_ne hia hib
-
-private theorem frameST_swap_mul_comm {a b c d : Fin k}
-    (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
-    Equiv.swap a b * Equiv.swap c d = Equiv.swap c d * Equiv.swap a b := by
-  have h1 : Equiv.swap a b * Equiv.swap c d =
-      Equiv.swap c d * Equiv.swap (Equiv.swap c d a) (Equiv.swap c d b) := by
-    simpa only [Equiv.swap_inv] using Equiv.swap_mul_eq_mul_swap (Equiv.swap c d) a b
-  rwa [Equiv.swap_apply_of_ne_of_ne hac had, Equiv.swap_apply_of_ne_of_ne hbc hbd] at h1
 
 private theorem frameST_sgnAut_basis_same (i : Fin k) (c : ZMod 3) :
     (sgnAut i : MulAut (frameST_V k)) (Pi.mulSingle i (ofAdd c)) =
@@ -405,7 +398,7 @@ theorem permAut_swap_commute_permAut_swap_iff {a b c d : Fin k} (hab : a ≠ b) 
       refine MulEquiv.ext fun f => funext fun j => ?_
       rw [frameST_permAut_swap_mul_permAut_swap_apply,
         frameST_permAut_swap_mul_permAut_swap_apply]
-      have h1 := frameST_swap_mul_comm hac had hbc hbd
+      have h1 := LieType.Universal.Unitary.swap_mul_swap_comm hac had hbc hbd
       have h2 : Equiv.swap c d (Equiv.swap a b j) = Equiv.swap a b (Equiv.swap c d j) := by
         rw [← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply, h1]
       exact congrArg f h2

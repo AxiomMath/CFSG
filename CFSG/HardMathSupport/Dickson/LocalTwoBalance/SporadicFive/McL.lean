@@ -20,7 +20,7 @@ theorem sporadicTwoBalanceFive_McL : SporadicTwoBalanceFive .McL := by
   obtain ⟨e0⟩ := he
   let θ : S ≃* mcl275P := e0.trans (eB.symm.trans mcl275Equiv)
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ≤ 2 :=
     (Nat.card_congr
       (CFSG.ComponentClassification.OuterAutomorphisms.equivalence θ).toEquiv).le.trans

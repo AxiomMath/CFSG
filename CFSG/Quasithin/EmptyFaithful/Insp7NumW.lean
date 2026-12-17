@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem numFactAt_of_model_dvd {X : Type} [Group X] [Finite X] (hZ : Subgroup.ce
     have hord : orderOf (e z) = 2 := orderOf_eq_prime (by rwa [sq]) hz1'
     have hcard : Nat.card (Subgroup.centralizer ({z} : Set L)) =
         Nat.card (Subgroup.centralizer ({e z} : Set X)) := by
-      rw [← map_centralizer_singleton_mulEquiv e z]
+      rw [← map_centralizer_singleton_eq e z]
       exact Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv
     rw [hcard]
     exact hc (e z) hord

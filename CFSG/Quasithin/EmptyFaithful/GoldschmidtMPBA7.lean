@@ -24,14 +24,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -44,7 +41,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -52,9 +48,7 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -65,7 +59,6 @@ public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -74,6 +67,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -131,15 +127,15 @@ theorem exists_perm_pres {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L 
         ((β ⟨t * l * t⁻¹, hl'⟩ : A₇) : Perm (Fin 7)) = π * (β ⟨l, hl⟩ : Perm (Fin 7)) * π⁻¹ := by
   have htN : t ∈ Subgroup.normalizer (L : Set G) := hTL ht
   set κ : MulAut ↥L := conjAct L ⟨t, htN⟩ with hκ
-  have hκc : ∀ l : ↥L, ((κ l : ↥L) : G) = t * (l : G) * t⁻¹ := fun l => conj_coe_apply L ⟨t, htN⟩ l
+  have hκc : ∀ l : ↥L, ((κ l : ↥L) : G) = t * (l : G) * t⁻¹ := fun l => H13.M22F.conjAct_apply_m22f L ⟨t, htN⟩ l
   have hk : ∀ x ∈ β.ker, κ.toMonoidHom x ∈ β.ker := by
     intro x hx
     rw [hker] at hx ⊢
-    have h1 : (x : G) ∈ pCoreOf 2 L := (L246.mem_blockQ_iff x).2 hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff x).2 hx
     have h2 : t * (x : G) * t⁻¹ ∈ pCoreOf 2 L :=
       (Subgroup.mem_normalizer_iff.1
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L htN) _).1 h1
-    exact (L246.mem_blockQ_iff _).1 (by
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).1 (by
       show ((κ x : ↥L) : G) ∈ pCoreOf 2 L
       rw [hκc]
       exact h2)
@@ -205,7 +201,7 @@ theorem T_le_normalizer_hat {L T : Subgroup G} (hTL : T ≤ Subgroup.normalizer 
     (hY : ∀ π : Perm (Fin 7), π 6 = 6 → ((π 4 = 4 ∧ π 5 = 5) ∨ (π 4 = 5 ∧ π 5 = 4)) →
       ∀ a ∈ Y, MulAut.conjNormal π a ∈ Y) :
     T ≤ Subgroup.normalizer (hat L β Y : Set G) := fun t ht =>
-  Setup.Campbell.mem_normalizer_of_conj_mem (fun _ hx => conj_mem_hat hTL β hβ hker hS hY ht hx)
+  mem_normalizer_of_both (fun _ hx => conj_mem_hat hTL β hβ hker hS hY ht hx)
     (fun _ hx => by
       simpa using conj_mem_hat hTL β hβ hker hS hY (T.inv_mem ht) hx)
 
@@ -245,7 +241,7 @@ theorem sup_ne_of_ne_top {H T L : Subgroup G} (hLH : L ≤ H)
 theorem le_of_seven {H T N L : Subgroup G} (hmin : MinParabolic H T N) (hLsub : IsSubnormal L H)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (α : ↥L →* A₇) (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥L) : L ≤ N := by
-  have hLH : L ≤ H := A4.subnormal_le hLsub
+  have hLH : L ≤ H := IsSubnormal.le hLsub
   have hSyl : IsSylowTwoOf (T ⊓ L) L :=
     L246C127.isSylowTwoOf_inf_of_isSubnormal' hLsub hmin.isSylow
   obtain ⟨β, hβ, hβk, hS⟩ := exists_normalised hSyl α hα

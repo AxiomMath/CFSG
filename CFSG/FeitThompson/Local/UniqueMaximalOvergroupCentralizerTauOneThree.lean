@@ -5,6 +5,10 @@ public import CFSG.FeitThompson.Statements.TauThirteenTypeIStatements
 public import CFSG.FeitThompson.Statements.SignalizerTypeStatements
 import CFSG.FeitThompson.Local.SigmaComplementThreeHallFactors
 import CFSG.FeitThompson.Local.PrimeFreeFactorizationFixedSubgroupTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -20,15 +24,6 @@ open CFSG.FeitThompson.Prep09 (IsMinimalSimpleOddOrder)
 universe u
 
 variable {G : Type u} [Group G]
-
-theorem natCard_subgroupOf_of_le {E P : Subgroup G} (h : P ≤ E) :
-    Nat.card ↥(P.subgroupOf E) = Nat.card ↥P :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
-
-theorem le_of_subgroupOf_le {E X Y : Subgroup G} (hX : X ≤ E) (hY : Y ≤ E)
-    (h : X.subgroupOf E ≤ Y.subgroupOf E) : X ≤ Y := by
-  have h' := Subgroup.map_mono (f := E.subtype) h
-  rwa [Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY] at h'
 
 theorem ne_bot_of_natCard_prime {P : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hcard : Nat.card ↥P = p) : P ≠ ⊥ := by
@@ -47,7 +42,7 @@ theorem zpowers_eq_of_natCard_prime {P : Subgroup G} {p : ℕ} (hp : p.Prime)
 theorem isPiSubgroup_subgroupOf_of_natCard_prime {π : Set ℕ} {E P : Subgroup G} {p : ℕ}
     (hPE : P ≤ E) (hp : p.Prime) (hcard : Nat.card ↥P = p) (hmem : p ∈ π) :
     IsPiSubgroup π (P.subgroupOf E) := by
-  rw [isPiSubgroup_iff, natCard_subgroupOf_of_le hPE, hcard]
+  rw [isPiSubgroup_iff, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPE, hcard]
   simp [hp.primeFactors, hmem]
 
 theorem exists_isHallPiSubgroup_tau1_ge [Finite G] {M E P : Subgroup G}
@@ -58,7 +53,7 @@ theorem exists_isHallPiSubgroup_tau1_ge [Finite G] {M E P : Subgroup G}
   refine ⟨H.map E.subtype, map_subtype_le _, ?_, ?_⟩
   · have h := Subgroup.map_mono (f := E.subtype) hPH
     rwa [Subgroup.map_subgroupOf_eq_of_le hPE] at h
-  · rw [subgroupOf_map_subtype]
+  · rw [map_subtype_subgroupOf_eq]
     exact hH.isHallPiSubgroup
 
 theorem FNI_tau13_nonregular_core_line_unique

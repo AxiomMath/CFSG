@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WALoc
 public import CFSG.ClassicalInvolution.RouteD.LocalRoot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,7 +35,7 @@ theorem locImg_self_le_Q₀3 [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subg
     {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsClassicalMember3 K z)
     (d : ShapeADict 3 1 m Ω z) : locImg Ω z K ≤ d.Q₀ := by
   have hk : 2 ≤ m + 1 := by omega
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hmem : locImg Ω z K ∈ locFamily Ω z := mem_locFamily_iff.mpr ⟨K, hKz, rfl⟩
   rcases d.fam_cases hk _ hmem with h | ⟨R, hR, hRK⟩
   · exact h
@@ -57,7 +58,7 @@ theorem locImg_self_le_Q₀3 [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subg
     have hrc : r ∈ Subgroup.center SL(m + 1, GaloisField 3 1) := by
       have := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le
         (K := GaloisField 3 1) (n := m + 1) (by omega)
-      refine mem_center_of_comm_mem_center fun s => d.ker_le ?_
+      refine CFSG.mem_center_of_forall_commutator_mem_center fun s => d.ker_le ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
       rw [commutatorElement_def, ← hcentral (d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨i, hi⟩ := hR
@@ -65,7 +66,7 @@ theorem locImg_self_le_Q₀3 [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subg
       have hker : (QuotientGroup.mk' (Subgroup.center SL(m + 1, GaloisField 3 1))).ker ≤
           Subgroup.center SL(m + 1, GaloisField 3 1) := by
         rw [QuotientGroup.ker_mk']
-      exact Transfer.eq_one_of_mem_ker_of_isLongRootSL2 odd_gf3 (by omega) hi hker r hrR
+      exact Transfer.eq_one_of_mem_ker_of_isLongRootSL2 Quasithin.Ch3E213M.OLB.odd_card_gf3 (by omega) hi hker r hrR
         (by rw [QuotientGroup.ker_mk']; exact hrc)
     rw [hr1, map_one] at hr
     have hO : zY ∈ classicalInvolutionOddCore ↥(locLayer Ω z) :=
@@ -86,12 +87,12 @@ theorem eq_of_locImg_le_Q₀3 [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Sub
     (hz : IsClassicalMember3 K z) (hP1 : LocalOddCentral Ω {z}) (hO3 : LocalOddThreeFree3 Ω z)
     (d : ShapeADict 3 1 m Ω z) {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hLQ : locImg Ω z L ≤ d.Q₀) : L = K := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   have hKQ := locImg_self_le_Q₀3 hm hK hz d
   have hcL := card_locImg3 hΩ hex hL
   have hcK := card_locImg3 hΩ hex hKz
   have hcard := d.card_le
-  rw [card_sl2_gf3] at hcard
+  rw [Q3Z.card_sl2_three] at hcard
   have e1 : locImg Ω z L = d.Q₀ := Subgroup.eq_of_le_of_card_ge hLQ (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z K = d.Q₀ := Subgroup.eq_of_le_of_card_ge hKQ (by rw [hcK]; exact hcard)
   exact locImg_injOn3 hΩ hex hP1 hO3 hL hKz (e1.trans e2.symm)
@@ -130,7 +131,7 @@ theorem commutes_K_of_ne3 [Finite G] {m : ℕ} (hm : 2 ≤ m) {Ω : Set (Subgrou
     (hz : IsClassicalMember3 K z) (hP1 : LocalOddCentral Ω {z}) (hO3 : LocalOddThreeFree3 Ω z)
     (d : ShapeADict 3 1 m Ω z) {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hLK : L ≠ K) : Commutes K L := by
-  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, isSubnormal_le hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, Open.IsSubnormal.le hz.subnormal⟩
   obtain ⟨R, hR, hLR⟩ := exists_root_of_ne3 hm hΩ hex hK hz hP1 hO3 d hL hLK
   refine commutes_of_commutes_locImg3 hΩ hex hP1 hO3 hKz hL ?_
   have := d.commutes
@@ -195,7 +196,7 @@ theorem commutes_iff_root [Finite G] {L L' : Subgroup G} (hL : L ∈ centralizin
   · intro h
     refine commutes_of_commutes_locImg3 c.hΩ c.hex c.hP1 c.hO3 hL hL' ?_
     rw [hLR, hLR']
-    exact commutes_map_of_commutes _ h
+    exact RouteD.commutes_map_hom _ h
 
 theorem exists_rootData [Finite G] {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
     (hLK : L ≠ K) {zL : G} (hzL : IsClassicalMember3 L zL) :
@@ -204,7 +205,7 @@ theorem exists_rootData [Finite G] {L : Subgroup G} (hL : L ∈ centralizingMemb
       c.d.ψ i = locElt Ω z zL (le_centralizingLayer hL hzL.mem) := by
   obtain ⟨R, hR, hLR⟩ := exists_root_of_ne3 c.hm c.hΩ c.hex c.hK c.hz c.hP1 c.hO3 c.d hL hLK
   obtain ⟨i, hi⟩ := hR
-  exact ⟨R, i, hi, hLR, psi_root_inv c.hm odd_gf3 c.d hi hLR (le_centralizingLayer hL) hzL.mem
+  exact ⟨R, i, hi, hLR, psi_root_inv c.hm Quasithin.Ch3E213M.OLB.odd_card_gf3 c.d hi hLR (le_centralizingLayer hL) hzL.mem
     hzL.orderOf_eq_two⟩
 
 theorem stdpair_of_root [Finite G] {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})
@@ -231,8 +232,8 @@ theorem rootInv_eq_of_locImg_eq {L L' : Subgroup G} {R R' : Subgroup SL(m + 1, G
   have hord : orderOf (c.d.ψ i) = 2 := by
     have himg0 : Transfer.IsLongRootImage c.d.ψ c.hn (locImg Ω z L) (c.d.ψ i) :=
       ⟨R, i, hRi, hLR.symm, rfl⟩
-    exact himg0.orderOf_eq_two odd_gf3 c.hn3 c.d.ker_le
-  have h1 := himg.eq_of_orderOf_eq_two odd_gf3 c.hn3 c.d.ker_le hmem hord
+    exact himg0.orderOf_eq_two Quasithin.Ch3E213M.OLB.odd_card_gf3 c.hn3 c.d.ker_le
+  have h1 := himg.eq_of_orderOf_eq_two Quasithin.Ch3E213M.OLB.odd_card_gf3 c.hn3 c.d.ker_le hmem hord
   exact Transfer.eq_of_map_eq_of_isLongRootSL2 two_ne_zero_gf3 hRi hRi' c.d.ker_le c.hlift h1
 
 theorem eq_of_rootInv_eq [Finite G] {L L' : Subgroup G} (hL : L ∈ centralizingMembers Ω {z})

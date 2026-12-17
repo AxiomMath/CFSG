@@ -34,7 +34,7 @@ theorem s1614e3_case9_data (D : Data G) (h1217 : R1217 D) {V L : Subgroup G}
   have hsum := h9.2.2.2.1
   have hH : Hyp151 D ⊥ V L := hc.setting.hyp151
   have hv1 : v1Sub D.M ⊥ V hV L = ⊥ := s16c167_v1Sub_eq_bot_of_case9 D hV rfl h9
-  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hW9 : rk ↥(commSub (⊤ : Subgroup (Vtil ⊥ V hV)) (lBar ⊥ V hV L)) = 9 :=
     s16c167_rk_natSum3 (s16c167_natSum3_of_sumOfNat hsum)
   have hrk18 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 18 :=
@@ -61,12 +61,12 @@ theorem s1614e3_row9_false (D : Data G) (h61 : UC6.R6_1 D) (h1217 : R1217 D)
     (hUΓ : U ∉ gammaEleven D.M V) : False := by
   obtain ⟨g, Z, h2, hrank, hW9, hrk18, hcen, hA7, hZM, hZcard, hZnorm, hZcomm, hZW⟩ :=
     s1614e3_case9_data D h1217 hV hc h9
-  have hT := s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV
-  have hk2 := s16c167_k_le_two D
+  have hT := s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV
+  have hk2 := TwelveSeven.k_le_two D
   have hv1 : v1Sub D.M ⊥ V hV L = ⊥ := s16c167_v1Sub_eq_bot_of_case9 D hV rfl h9
   have hm3 : 3 ≤ mBar D.M ⊥ V hV := by
     obtain ⟨-, hL3, hs15, hsum, -⟩ := h9
-    have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16c167_isPSL_of_isL3 hL3
+    have hL : IsPSL 3 2 1 ↥(lBar ⊥ V hV L) := s16n9b_isPSL_of_isL3 hL3
     have hcls : Set.ncard {Y : Subgroup (MulAut (Vtil (⊥ : Subgroup G) V hV)) |
         ∃ φ ∈ Mbar D.M ⊥ V hV, Y = (lBar ⊥ V hV L).map (MulAut.conj φ).toMonoidHom} = 2 := by
       unfold s15 at hs15

@@ -207,6 +207,6 @@ theorem lieModel_of_frame {t : StatedLieTag} {n p f : ℕ}
     LieModel H t n p f := by
   obtain ⟨-, -, -, -, -, -, -, hmodel⟩ :=
     exists_surjective_of_frame hCT hL ψ hcone hrank hgen hnt
-  exact lieModel_of_center_eq_bot hZ hmodel
+  exact LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel
 
 end CFSG.Timmesfeld

@@ -3,26 +3,13 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKSymplectic
 import CFSG.RankThree.GF2n.Stroth80.HeringSec118RT1Lin
 import CFSG.ClassicalGroups.Alternating.RT1SpBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.OddTranspositions.PartFour.Fourteen
 
 open CFSG.ClassicalGroups.Alternating CFSG.ClassicalGroups.Symplectic
-
-theorem exists_ne_zero_ne_one {F : Type} [Field F] [Finite F] (hF : 2 < Nat.card F) :
-    ∃ l : F, l ≠ 0 ∧ l ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsub : (Set.univ : Set F) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · exact Or.inl hx
-    · exact Or.inr (h x hx)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ] at h1
-  have h2 : ({0, 1} : Set F).ncard ≤ 2 :=
-    (Set.ncard_insert_le 0 {1}).trans (by rw [Set.ncard_singleton])
-  omega
 
 theorem meetsSq_of_isSymplecticTransvection {G : Type} [Group G] {D : Set G}
     (hcls : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hZ : Subgroup.center G = ⊥) {s : G} (hs : s ∈ D)
@@ -67,7 +54,7 @@ theorem meetsSq_of_isSymplecticTransvection {G : Type} [Group G] {D : Set G}
     rw [hcard]
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one hcardF
+  obtain ⟨l, hl0, hl1⟩ := exists_ne_zero_ne_one' hcardF
   have hl1' : 1 + l ≠ 0 := fun h => hl1 (by
     have h' := eq_neg_of_add_eq_zero_right h
     rwa [CharTwo.neg_eq] at h')

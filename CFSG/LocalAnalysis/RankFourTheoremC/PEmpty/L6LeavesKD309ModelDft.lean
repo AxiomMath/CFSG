@@ -37,10 +37,6 @@ theorem e5_injective (ζ : Kˣ) (hζ : orderOf ζ = 5) :
   have h5 : Multiplicative.toAdd c = 0 := (ZMod.val_eq_zero _).mp h4
   exact h5
 
-theorem pow_five_of_orderOf {ζ : Kˣ} (h : orderOf ζ = 5) : ζ ^ 5 = 1 := by
-  rw [← h]
-  exact pow_orderOf_eq_one ζ
-
 @[expose] noncomputable def e5' (ζ : Kˣ) (h : orderOf ζ = 5) : C5 →* Kˣ :=
   e5 ζ (pow_five_of_orderOf h)
 

@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeSides
 public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepMove
 public import CFSG.LocalAnalysis.StandardType.GGDepAOdd
 public import CFSG.LocalAnalysis.StandardType.GGRowKFrameDim
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 
@@ -284,7 +285,7 @@ theorem ggTwoNodeNineDepK_closer (hNine : LR6NineDepPos) (hOrbK : GGResCentBound
     ggJoint_oneNode_sideClause (p := 3) (N := 9) (Bs := Bs) (K := L) hb hcardΛa a₀ hN5
       e hML hconn hWMK hCK hJM hlin hpairL ⟨fL, hfL⟩ hclosL
   have hcardA : Nat.card ↥(ggAutomizer K Bs) ≤ Nat.factorial 9 :=
-    l6nk_card_frame (p := 3) (N := 9) hp2 hN5 hy ι (fun o w => hlin (Sum.inl o) w) hclosK e F
+    l05nOB2_card_Al (p := 3) (N := 9) hp2 hN5 hy ι (fun o w => hlin (Sum.inl o) w) hclosK e F
   have hcardV : Nat.card ↥Bs = 3 ^ Module.finrank (ZMod 3) V :=
     calc Nat.card ↥Bs = Nat.card (Additive ↥Bs) := Nat.card_congr Additive.ofMul
       _ = Nat.card V := Nat.card_congr ι.toEquiv

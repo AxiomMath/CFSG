@@ -23,16 +23,6 @@ universe u
 variable {K : Type} [Field K] [Finite K] {k : Subfield K} {d : ℕ}
   {Q₀ : QuadraticForm k (Fin d → k)} {Q Q' : QuadraticForm K (Fin d → K)} {σ : K ≃+* K} {p : ℕ}
 
-omit [Finite K] in
-theorem matrixProjectiveConjugationHom_eq_fieldAutT' (S : SubfieldSetup k Q₀ Q' σ p)
-    (g' : similarityPairs Q') (hl : g'.val.left = 1) (hr : g'.val.right = σ) :
-    matrixProjectiveConjugationHom Q' g' = fieldAutT Q' σ S.hQσ := by
-  unfold fieldAutT
-  refine matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar Q' (g := g')
-    (h := fieldPair Q' σ S.hQσ) 1 ?_ hr
-  rw [hl, fieldPair_left]
-  simp
-
 theorem not_isSolvable_autFix_of_setup (S : SubfieldSetup k Q₀ Q' σ p)
     {ζ : MulAut (matrixProjectiveDerived Q)}
     (Θ : matrixProjectiveDerived Q ≃* matrixProjectiveDerived Q')
@@ -42,7 +32,7 @@ theorem not_isSolvable_autFix_of_setup (S : SubfieldSetup k Q₀ Q' σ p)
   intro hsolv
   have hd : 0 < d := three_le_of_totallySingular k S.hT₀
   obtain ⟨hsimple, a, b, hab⟩ := matrix_simple_nonabelian hd S.hnd₀ S.hT₀
-  have hκ := matrixProjectiveConjugationHom_eq_fieldAutT' S g' hl hr
+  have hκ := Lang.UnitaryAutomorphisms.matrixProjectiveConjugationHom_eq_fieldAutT S g' hl hr
   have hfix : ∀ y : matrixProjectiveDerived Q₀,
       fieldAutT Q' σ S.hQσ (incl k S.hext y) = incl k S.hext y := fun y =>
     (fieldAutT_apply_iff S _).mpr (subfieldDerivedImage_le k S.hext ⟨y, rfl⟩)

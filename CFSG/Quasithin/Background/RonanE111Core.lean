@@ -41,7 +41,7 @@ theorem J_le_of_data {X T J : Subgroup G} (hR : E111Reduced G X T) (hJ : IsComp 
       have := H.mul_mem (H.mul_mem hg (hSH hyS)) (H.inv_mem hg)
       simpa [mul_assoc] using this
     · rintro _ ⟨A, hAΩ, hAT, g, hg, rfl⟩
-      exact isElemAbelian_of_le
+      exact OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le
         (CFSG.Open.IsElemAbelian.map (hΩ.isElemAbelian A hAΩ) (MulAut.conj g).toMonoidHom)
         (Subgroup.map_mono inf_le_left)
     · rintro _ ⟨A, hAΩ, hAT, g, hg, rfl⟩ h hh

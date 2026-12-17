@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item16Res6ProofActFit
 public import CFSG.RankThree.PartTwo.KFacts.KS14Sz
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -163,14 +164,6 @@ theorem exists_five_of_component {X : Type} [Group X] [Finite X] (hK : CFSG.IsKG
 
 end Components
 
-theorem mk_eq_one_of_commute {X : Type*} [Group X] {J : Subgroup X} {z : X} (hz : z ∈ J)
-    (hc : ∀ y ∈ J, z * y = y * z) :
-    ((⟨z, hz⟩ : ↥J) : ↥J ⧸ Subgroup.center ↥J) = 1 := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
-  intro y
-  apply Subtype.ext
-  exact (hc y y.2).symm
-
 theorem three_le_pRank_of_components {X : Type} [Group X] [Finite X] {J₁ J₂ J₃ : Subgroup X}
     (h1 : CFSG.IsComponent J₁) (h2 : CFSG.IsComponent J₂) (h3 : CFSG.IsComponent J₃)
     (h12 : J₁ ≠ J₂) (h13 : J₁ ≠ J₃) (h23 : J₂ ≠ J₃) {x₁ : ↥J₁} {x₂ : ↥J₂} {x₃ : ↥J₃}
@@ -298,7 +291,7 @@ theorem map_eq_of_perfect {X S : Type} [Group X] [Finite X] [Group S] [Group.IsP
           ext x
           simp
         map_mul' := hχmul }
-    have h1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one χ
+    have h1 := hom_eq_one χ
     have h2 : χf s = 1 := by
       have := congrArg (fun f : S →* Multiplicative (ZMod 2) => f s) h1
       exact this

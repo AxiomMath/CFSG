@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -11,17 +14,10 @@ namespace CFSG.ComponentClassification.GrSLit.L34Facts
 open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open scoped Pointwise
 
-private theorem factorization_20160 : (20160 : ℕ).factorization 2 = 6 := by
-  have h : (20160 : ℕ) = 2 ^ 6 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-  simp
-
 theorem card_T0_subgroupOf :
     Nat.card (T0.subgroupOf S) = 2 ^ (Nat.card S).factorization 2 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe T0_le_S).toEquiv, card_T0, card_S,
-    factorization_20160]
+    factorization_twenty_thousand_two]
   norm_num
 
 noncomputable def sylowT0 : Sylow 2 S :=
@@ -39,25 +35,6 @@ theorem mem_normalizer_T0_subgroupOf
   simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
   exact hn
 
-theorem conj_mem_normalizer_smul {G : Type*} [Group G] {H : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (H : Set G)) (g : G) :
-    g * n * g⁻¹ ∈ Subgroup.normalizer ((MulAut.conj g • H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hn ⊢
-  intro x
-  simp only [Subgroup.mem_smul_pointwise_iff_exists, MulAut.smul_def, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨n * y * n⁻¹, (hn y).1 hy, by group⟩
-  · rintro ⟨y, hy, hxy⟩
-    refine ⟨n⁻¹ * y * n, ?_, ?_⟩
-    · have := (hn (n⁻¹ * y * n)).2
-      rw [show n * (n⁻¹ * y * n) * n⁻¹ = y by group] at this
-      exact this hy
-    · have e : g * (n⁻¹ * y * n) * g⁻¹ = (g * n * g⁻¹)⁻¹ * (g * y * g⁻¹) * (g * n * g⁻¹) := by
-        group
-      rw [e, hxy]
-      group
-
 theorem symm_mem_normalizer {K L : Type*} [Group K] [Group L] (φ : K ≃* L) {H : Subgroup K}
     {m : L} (hm : m ∈ Subgroup.normalizer ((H.map φ.toMonoidHom : Subgroup L) : Set L)) :
     φ.symm m ∈ Subgroup.normalizer (H : Set K) := by
@@ -74,7 +51,7 @@ theorem symm_mem_normalizer {K L : Type*} [Group K] [Group L] (φ : K ≃* L) {H
 theorem l34ParabolicFact :
     L34ParabolicFact := by
   intro K _ _ hK T X hN h9
-  obtain ⟨φ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hK
+  obtain ⟨φ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hK
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq S sylowT0
     (T.mapSurjective (f := φ.toMonoidHom) φ.surjective)
   have hgT : MulAut.conj g • (T0.subgroupOf S) = (T : Subgroup K).map φ.toMonoidHom := by

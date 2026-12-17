@@ -97,6 +97,7 @@ private theorem bl_eq : bElems (phiTable (bl ())) (allVecs ()) = blC.map ev := b
 
 theorem certificate442002 : OmegaB0.check () = true := by
   rw [check.eq_1]
+  dsimp only
   rw [bl_eq, elemsT_eq_elemsC, elemsT_eq_elemsC, elemsT_eq_elemsC, closed_ev, sylow_ev, cent_ev,
     hom_ev, act_ev, class_ev, phiTable_map, ← phC.eq_1, kClosed, kSylow, kCent, kVec, kHom, kAct,
     kClass]

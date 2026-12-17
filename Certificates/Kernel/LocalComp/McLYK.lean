@@ -1,9 +1,9 @@
 module
 
 public import Certificates.Kernel.LocalComp.McLYW
-public import CFSG.Certificates.Kernel.BfsPinSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Certificates.Kernel.LocalCompPinSnd.Conj
 
 set_option maxRecDepth 400000
 
@@ -61,7 +61,7 @@ theorem orbFacts (l : ℕ) (hl : l < 10) :
   obtain ⟨hs, hg⟩ := binds_of_check kBindG
   obtain ⟨hsi, hgi⟩ := binds_of_check kBindGI
   rw [orb_get l hl, mclYInvs_eq, mclYGens_eq]
-  exact orbitBFS_of_bfsCK (T := fun p => YA (yOff l + p)) (E := fun p => YAE (yOff l + p))
+  exact CFSG.KC.LocalComp.PinSnd.orbit_of_bfsCK (T := fun p => YA (yOff l + p)) (E := fun p => YAE (yOff l + p))
     (S := fun p => YAS (yOff l + p)) hs hsi hg hgi (kX l hl) (kOrb l hl) (kSz l hl).2
 
 theorem orbits : (∀ l < 10, orbitOK 11 mclYGens mclYInvs (wordTabS 11 mclYGens

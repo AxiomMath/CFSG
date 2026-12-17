@@ -46,6 +46,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -108,21 +109,16 @@ theorem exists_dual_apply_eq_one {x : Additive A} (hx : x ≠ 0) :
   by_contra hφ
   exact h φ (dual_apply_eq_one hφ)
 
-omit [CommGroup A] [Module (ZMod 2) (Additive A)] in
-theorem zmod_two_add_self (y : ZMod 2) : y + y = 0 := by
-  revert y
-  decide
-
 @[expose] def dualTranslate (χ₀ : Module.Dual (ZMod 2) (Additive A)) :
     Module.Dual (ZMod 2) (Additive A) ≃ Module.Dual (ZMod 2) (Additive A) where
   toFun χ := χ₀ + χ
   invFun χ := χ₀ + χ
   left_inv χ := by
     ext x
-    simp only [LinearMap.add_apply, ← add_assoc, zmod_two_add_self, zero_add]
+    simp only [LinearMap.add_apply, ← add_assoc, two_add_self, zero_add]
   right_inv χ := by
     ext x
-    simp only [LinearMap.add_apply, ← add_assoc, zmod_two_add_self, zero_add]
+    simp only [LinearMap.add_apply, ← add_assoc, two_add_self, zero_add]
 
 variable [Fintype A]
 

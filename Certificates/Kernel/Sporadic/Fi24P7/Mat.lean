@@ -20,13 +20,11 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [local irreducible] CFSG.KD.Fi24G2e.BX CFSG.KD.Fi24Ext.MX CFSG.KD.BrFi24.MT
   CFSG.KD.Fi24Fix.MX CFSG.KD.Fi24P7.MX CFSG.KD.BrFi24.ONE CFSG.KD.BrFi24.MUL
 
-theorem eq_of_beq' {X Y : ℕ} (h : Nat.beq X Y = true) : X = Y := Nat.eq_of_beq_eq_true h
-
 theorem xw_mat {w : List ℕ} (hw : ∀ g ∈ w, g < 12) {M : ℕ}
     (h : Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG w CFSG.KD.BrFi24.ONE) M = true) :
     Cn M ∧ ((xw w : GL (Fin 781) (ZMod 3)) : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt M := by
   obtain ⟨h1, h2⟩ := wordMul_τ cn_one w hw
-  rw [eq_of_beq' h] at h1 h2
+  rw [Nat.eq_of_beq_eq_true h] at h1 h2
   refine ⟨h1, ?_⟩
   rw [h2, mt_one, Matrix.mul_one]
 
@@ -47,7 +45,7 @@ theorem xw_one_beq {u : List ℕ} (hu : ∀ g ∈ u, g < 12)
 
 theorem mt_pow7 {M : ℕ} (hM : Cn M) : Mt (pow7 M) = Mt M ^ 7 := by
   unfold pow7
-  rw [strictN_eqE, strictN_eqE]
+  rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO]
   obtain ⟨c2, e2⟩ := mul_mt hM hM
   obtain ⟨c4, e4⟩ := mul_mt c2 c2
   obtain ⟨c6, e6⟩ := mul_mt c4 c2
@@ -56,7 +54,7 @@ theorem mt_pow7 {M : ℕ} (hM : Cn M) : Mt (pow7 M) = Mt M ^ 7 := by
 
 theorem mt_pow3 {M : ℕ} (hM : Cn M) : Mt (pow3 M) = Mt M ^ 3 := by
   unfold pow3
-  rw [strictN_eqE]
+  rw [CFSG.KS.Ord.strictN_eqO]
   obtain ⟨c2, e2⟩ := mul_mt hM hM
   rw [(mul_mt c2 hM).2, e2]
   simp only [pow_succ, pow_zero, Matrix.one_mul, Matrix.mul_assoc]
@@ -65,20 +63,20 @@ theorem pow7_of_mat {x : GL (Fin 781) (ZMod 3)} {M : ℕ} (hc : Cn M)
     (hv : (x : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt M)
     (h7 : Nat.beq (pow7 M) CFSG.KD.BrFi24.ONE = true) : x ^ 7 = 1 := by
   refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, hv, ← mt_pow7 hc, eq_of_beq' h7, mt_one, Units.val_one]
+  rw [Units.val_pow_eq_pow_val, hv, ← mt_pow7 hc, Nat.eq_of_beq_eq_true h7, mt_one, Units.val_one]
 
 theorem pow3_of_mat {x : GL (Fin 781) (ZMod 3)} {M : ℕ} (hc : Cn M)
     (hv : (x : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt M)
     (h3 : Nat.beq (pow3 M) CFSG.KD.BrFi24.ONE = true) : x ^ 3 = 1 := by
   refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, hv, ← mt_pow3 hc, eq_of_beq' h3, mt_one, Units.val_one]
+  rw [Units.val_pow_eq_pow_val, hv, ← mt_pow3 hc, Nat.eq_of_beq_eq_true h3, mt_one, Units.val_one]
 
 theorem chain_step {p : List ℕ} (hp : ∀ g ∈ p, g < 12) {Y Z : ℕ} {y : GL (Fin 781) (ZMod 3)}
     (hY : Cn Y) (hy : (y : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt Y)
     (h : Nat.beq (CFSG.KC.Fi24Fix.wordMul CFSG.KD.BrFi24.MUL LG p Y) Z = true) :
     Cn Z ∧ ((xw p * y : GL (Fin 781) (ZMod 3)) : Matrix (Fin 781) (Fin 781) (ZMod 3)) = Mt Z := by
   obtain ⟨c1, v1⟩ := wordMul_τ hY p hp
-  rw [eq_of_beq' h] at c1 v1
+  rw [Nat.eq_of_beq_eq_true h] at c1 v1
   refine ⟨c1, ?_⟩
   rw [Units.val_mul, v1, hy]
 

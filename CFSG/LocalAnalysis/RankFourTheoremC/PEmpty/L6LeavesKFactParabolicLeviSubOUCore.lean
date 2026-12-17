@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubSection
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSympHas
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubSympRank
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -52,7 +56,7 @@ theorem exists_levi_section_of_blocks_gen [Finite Q] {β : Q →* ∀ j, G j}
     exact ⟨ρ'.rangeRestrict y, hθθ' y⟩
   have : IsSimpleGroup (↥(S j₀) ⧸ Subgroup.center ↥(S j₀)) := hq.2
   have hsec := S622IsSimpleSection.of_surjective θ' hθ'surj
-    (CFSG.AGLEmbedding.LeviBlock.exists_noncomm_centerQuotient hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hq)
   refine ⟨ρ'.range, θ'.ker.map ρ'.range.subtype, ?_, hsec, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
     exact ⟨((y : ↥(blockPreOf β S j₀)) : Q), rfl⟩
@@ -143,13 +147,6 @@ end Assembly
 
 section Elements
 
-theorem map_eq_one_of_pow_eq_one_of_not_dvd {G H : Type*} [Group G] [Group H] (φ : G →* H)
-    {p : ℕ} (hp : p.Prime) (hcop : ¬ p ∣ Nat.card H) {x : G} (hx : x ^ p = 1) : φ x = 1 := by
-  have h1 : orderOf (φ x) ∣ p := orderOf_dvd_of_pow_eq_one (by rw [← map_pow, hx, map_one])
-  rcases (Nat.dvd_prime hp).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exact absurd (h ▸ orderOf_dvd_natCard (φ x)) hcop
-
 theorem mem_of_pow_eq_one_of_index_two {G : Type*} [Group G] {H : Subgroup G}
     (hH : H.index = 2) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G} (hx : x ^ p = 1) :
     x ∈ H := by
@@ -191,10 +188,10 @@ theorem slBlock_data {K : Type} [Field K] [Finite K] [CharP K 2] {k : ℕ} (hk2 
     rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det, MonoidHom.mem_ker]
     exact det_eq_one_of_pow_eq_one hp hpK hx
   have hQS : CFSG.Open.IsQuasisimple ↥(slRange K k) :=
-    isQuasisimple_of_mulEquiv e (spFlag_isQuasisimple_SL hk2 hq)
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e (spFlag_isQuasisimple_SL hk2 hq)
   have hZ : Nat.card (Subgroup.center ↥(slRange K k)) =
       Nat.card (Subgroup.center (Matrix.SpecialLinearGroup (Fin k) K)) := by
-    have h := map_center_mulEquiv e
+    have h := center_map_mulEquiv e
     rw [← h, Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   have hpZ : ¬ p ∣ Nat.card (Subgroup.center ↥(slRange K k)) := by
     rw [hZ]
@@ -202,7 +199,7 @@ theorem slBlock_data {K : Type} [Field K] [Finite K] [CharP K 2] {k : ℕ} (hk2 
   have hQ : Nat.card (↥(slRange K k) ⧸ Subgroup.center ↥(slRange K k)) =
       Nat.card (Matrix.SpecialLinearGroup (Fin k) K ⧸
         Subgroup.center (Matrix.SpecialLinearGroup (Fin k) K)) :=
-    (spFlag_card_center_congr e).symm
+    (card_quot_center_congr e).symm
   refine ⟨hxR, hQS, hpZ, ?_, ?_⟩
   · have hdvd : p ∣ Nat.card ↥(slRange K k) := by
       have h1 : orderOf (⟨x, hxR⟩ : ↥(slRange K k)) = p := by

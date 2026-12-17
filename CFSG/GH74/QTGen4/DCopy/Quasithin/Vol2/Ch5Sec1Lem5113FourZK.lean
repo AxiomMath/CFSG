@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113FourZK
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113FourA7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113FourNat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -36,13 +39,13 @@ theorem stmt5_1_13_four_ZK_of_F4 (h5171 : A5.Stmt5_1_7_one_F4) (hFF : FactA7FF) 
     (InternalSec.sqtkGroup_of_localSQTK hloc hmax.1.2.2.2) hW hKhW hJW
 
   have hWT : conjClosure (quasithinOmegaOneCenter T) (conjClosure Kh₁ T ⊔ T) ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
+    (A4.le_pCoreOf_of_isTwoReducedIn hW).trans (F7.isSylowTwoOf_pCoreOf_le hTY)
   have hYW := hW.2.1
-  have hUW := A7ZK.commutator_le_left_of_le_normalizer (le_sup_left.trans hYW)
-  have hKhU := A7ZK.le_normalizer_commutator (le_sup_left.trans hYW)
+  have hUW := commutator_le_left_of_le_normalizer (le_sup_left.trans hYW)
+  have hKhU := A5.le_normalizer_commutator (le_sup_left.trans hYW)
     (Subgroup.le_normalizer : conjClosure Kh₁ T ≤ _)
-  have hTU := A7ZK.le_normalizer_commutator (le_sup_right.trans hYW) hTKh
-  have hUel := A7ZK.isElemAbelian_of_le hUW hW.2.2.1
+  have hTU := A5.le_normalizer_commutator (le_sup_right.trans hYW) hTKh
+  have hUel := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_of_le hUW hW.2.2.1
   have hU1 : ⁅conjClosure (quasithinOmegaOneCenter T) (conjClosure Kh₁ T ⊔ T),
       conjClosure Kh₁ T⁆ ≠ ⊥ := by
     intro hb
@@ -137,7 +140,7 @@ theorem stmt5_1_13_four_ZK_of_F4 (h5171 : A5.Stmt5_1_7_one_F4) (hFF : FactA7FF) 
     rw [← hg, Subgroup.map_map]
     rfl
 
-  have hUKU := A7ZK.commutator_le_left_of_le_normalizer (hKKh.trans hKhU)
+  have hUKU := commutator_le_left_of_le_normalizer (hKKh.trans hKhU)
   have hKey : ⁅⁅conjClosure (quasithinOmegaOneCenter T) (conjClosure Kh₁ T ⊔ T),
       conjClosure Kh₁ T⁆, oTwoUpper H⁆ ⊓ Subgroup.centralizer (oTwoUpper H : Set G) = ⊥ := by
     rcases hcardU with h16 | h64
@@ -157,8 +160,8 @@ theorem stmt5_1_13_four_ZK_of_F4 (h5171 : A5.Stmt5_1_7_one_F4) (hFF : FactA7FF) 
     exact Subgroup.le_centralizer_iff.mp
       (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot) hxK
   have hUKT := hUKU.trans (hUW.trans hWT)
-  have hTUK := A7ZK.le_normalizer_commutator hTU hTK
-  apply inf_centralizer_ne_bot_of_normalizes h.sylow.1 hUKT hTUK hUK1
+  have hTUK := A5.le_normalizer_commutator hTU hTK
+  apply inf_centralizer_ne_bot_of_normalized h.sylow.1 hUKT hTUK hUK1
   rw [eq_bot_iff, ← hKey]
   intro y hy
   have hyU := (Subgroup.mem_inf.mp hy).1

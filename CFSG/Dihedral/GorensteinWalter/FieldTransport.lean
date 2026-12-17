@@ -98,14 +98,14 @@ def quotientCenterMulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
   invFun := quotientCenterHom e.symm
   left_inv := by
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ x =>
       change QuotientGroup.mk' (Subgroup.center G) (e.symm (e x)) =
         QuotientGroup.mk' (Subgroup.center G) x
       rw [e.symm_apply_apply]
   right_inv := by
     intro x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ x =>
       change QuotientGroup.mk' (Subgroup.center H) (e (e.symm x)) =
         QuotientGroup.mk' (Subgroup.center H) x

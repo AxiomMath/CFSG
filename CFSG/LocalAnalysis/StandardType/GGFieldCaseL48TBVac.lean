@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanks
 import CFSG.LocalAnalysis.StandardType.GGTwF4SUThreeRank
 import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldLinear
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -22,8 +23,8 @@ theorem tableBPosition_card_inf_centralizer_le {p : ℕ} (hp : p.Prime) {M : Typ
   have := Fact.mk hp
   set S : Subgroup M := E ⊓ Subgroup.centralizer (L' : Set M) with hS
   have hSE : S ≤ E ⊔ L' := inf_le_left.trans le_sup_left
-  have hSel : IsElemAbelian p S := isElemAbelian_mono hEel inf_le_left
-  have hScyc : IsCyclic S := hcyc S hSE inf_le_right (isPGroup_of_isElemAbelian hSel)
+  have hSel : IsElemAbelian p S := RankThree.PartTwo.Sec5.isElemAbelian_of_le hEel inf_le_left
+  have hScyc : IsCyclic S := hcyc S hSE inf_le_right (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel)
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := S)
   have h1 : orderOf g = Nat.card S := orderOf_eq_card_of_forall_mem_zpowers hg
   have h2 : g ^ p = 1 := Subtype.ext (hSel.2 g g.2)
@@ -123,22 +124,6 @@ theorem ggTableBForms_of_vacLift {p : ℕ} (hp : p.Prime) {R : Type} [Group R]
   exact absurd (hvac L' (ggQuotHom θ) (ggQuotHom_surjective θ) (by rw [ker_ggQuotHom]) hperf A
     hAel hAI) (not_lt.2 hA3)
 
-theorem ggL48TBVac_ne_two_of_dvd {p n : ℕ} (hn : 1 ≤ n)
-    (h : p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1) : p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  rcases h with h | h <;> omega
-
-theorem ggL48TBVac_ne_two_of_split {p : ℕ} {lab : LargeEvenLabel}
-    (hΛ : LargeEvenInLambda2 lab) (hS : LargeEvenSplit p lab) : p ≠ 2 := by
-  obtain ⟨hn, -⟩ := hΛ
-  rcases hS with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, h⟩ | ⟨-, rfl⟩
-  · exact ggL48TBVac_ne_two_of_dvd hn (Or.inl h)
-  · exact ggL48TBVac_ne_two_of_dvd hn (Or.inr h)
-  · exact ggL48TBVac_ne_two_of_dvd hn (Or.inl h)
-  · norm_num
-
 theorem ggL48TBVac_simple_linear_two {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
     IsSimpleGroup (LargeEvenProj (LargeEvenSLGroup (Fin 2) K)) ∧
       ∃ a b : LargeEvenProj (LargeEvenSLGroup (Fin 2) K), a * b ≠ b * a := by
@@ -198,7 +183,7 @@ theorem largeEvenLabelAll_tableBForms_l48Vac {p : ℕ} {lab : LargeEvenLabel}
     (hs : LargeEvenSplit p lab) :
     LargeEvenLabelAll lab fun R _ I _ => GGCoverPTableB p R I ∧ GGIrredTableB p R I ∧
       GGTorusGenTableB p R I ∧ GGIrredModTableB p R I ∧ GGWPlusTableB p R I := by
-  have hp2 : p ≠ 2 := ggL48TBVac_ne_two_of_split hlab hs
+  have hp2 : p ≠ 2 := Yardstones.M3f9567aba59d.ggRemTableBLExc_ne_two_of_split hlab hs
   rcases h with h | ⟨ht, hp3⟩ | h | ⟨ht, hl⟩ | h | ⟨ht, hl⟩
   · exact (largeEvenLabelAll_card_lt_corFourTwoSmall hp hlab h hs).mono fun _ _ _ _ hvac =>
       ggTableBForms_of_vac hp hvac

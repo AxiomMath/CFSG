@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSection
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenFivesAt
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGenArith
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem hasLeviBlocks_g2 (hGA : GriessAllModelsStatement) {Y : Type} [Group Y] [
     LeviBlock.exists_leviData_g2 hGA hCP hG
   exact ⟨K, inferInstance, inferInstance, ρ, f, hρ, 1, fun _ => G, fun _ => inferInstance,
     fun _ => inferInstance, fun _ => S, β, hker, hpi, hcomm, fun _ => Or.inl hqs,
-    fun _ _ => Set.mem_singleton_iff.2 ((LeviBlock.card_quotient_center_of_eq_bot hZ).trans hcard)⟩
+    fun _ _ => Set.mem_singleton_iff.2 ((card_quotient_center_of_eq_bot hZ).trans hcard)⟩
 
 theorem kFactCompParabSU38On_g2 (hGA : GriessAllModelsStatement) :
     KFactCompParabSU38On (IsLieOf IdxG2) := by
@@ -45,7 +46,7 @@ theorem kFactCompParabThreeFivesOn_g2 (hGA : GriessAllModelsStatement) :
     LeviBlock.exists_leviData_g2 hGA hCP hG
   exact fivesAt_of_levi hCP.parab.1 ρ hρ (G := fun _ : Fin 1 => G) (S := fun _ => S) β hker hpi
     hcomm (fun _ => Or.inl hqs)
-    (fun _ _ h60 => (LeviBlock.card_quotient_center_of_eq_bot hZ).symm.trans h60)
+    (fun _ _ h60 => (card_quotient_center_of_eq_bot hZ).symm.trans h60)
     ((Finite.card_subtype_le _).trans (by simp))
 
 end CFSG.AGLEmbedding

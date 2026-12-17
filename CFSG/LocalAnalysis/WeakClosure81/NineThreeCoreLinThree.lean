@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Init.Data.Bool
 
 public section
 
@@ -79,14 +80,6 @@ private lemma nine3_psiProd_one {T' W : Type} [MulOneClass T'] [CommMonoid W] (�
     (π : Fin 3 → Bool) : (∏ l : Fin 3, (if π l then ψ l 1 else 1)) = 1 := by
   simp
 
-private lemma nine3_bool_dichotomy (b : Bool) : b = false ∨ b = true := by
-  cases b
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-private lemma nine3_eq_of_xor_eq_false {a b : Bool} (h : Bool.xor a b = false) : a = b := by
-  cases a <;> cases b <;> simp_all [Bool.xor]
-
 private lemma nine3_kernel_phi {T W : Type} [CommGroup T] [CommGroup W]
     (hW : ∀ w : W, w * w = 1) (P : Fin 3 → Subgroup W) (hP12 : P 1 ⊓ P 2 = ⊥)
     (φ : Fin 3 → T →* W) (hφ0 : ∀ i, φ 0 i = 1) (hφP : ∀ k i, φ k i ∈ P k)
@@ -98,14 +91,14 @@ private lemma nine3_kernel_phi {T W : Type} [CommGroup T] [CommGroup W]
   have h01 : (if ε 1 then φ 1 i0 else 1) * (if ε 2 then φ 2 i0 else 1) = 1 := by
     rw [← nine3_prod_phi_three φ hφ0 ε i0]
     exact h i0
-  rcases nine3_bool_dichotomy (ε 1) with h1 | h1
-  · rcases nine3_bool_dichotomy (ε 2) with h2 | h2
+  rcases Bool.dichotomy (ε 1) with h1 | h1
+  · rcases Bool.dichotomy (ε 2) with h2 | h2
     · exact ⟨h1, h2⟩
     · exfalso
       rw [h1, h2] at h01
       simp at h01
       exact hi0 (iφ2 (by rw [h01, map_one]))
-  · rcases nine3_bool_dichotomy (ε 2) with h2 | h2
+  · rcases Bool.dichotomy (ε 2) with h2 | h2
     · exfalso
       rw [h1, h2] at h01
       simp at h01
@@ -134,7 +127,7 @@ private lemma nine3_rep_unique {T W : Type} [CommGroup T] [CommGroup W]
     exact hW _
   obtain ⟨h1, h2⟩ := nine3_kernel_phi hW P hP12 φ hφ0 hφP iφ1 iφ2 hnt
     (fun k => Bool.xor (ε k) (ε' k)) hker
-  exact ⟨nine3_eq_of_xor_eq_false h1, nine3_eq_of_xor_eq_false h2⟩
+  exact ⟨xor_eq_false h1, xor_eq_false h2⟩
 
 private lemma nine3_ite_pair_eq_fst {W : Type} [Group W] (hW : ∀ w : W, w * w = 1)
     (P : Fin 3 → Subgroup W)

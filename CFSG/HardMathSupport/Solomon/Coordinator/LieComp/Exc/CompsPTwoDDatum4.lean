@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDDatumG
+import CFSG.Shared.RankThree.Lattice.SteinbergBIGenOrbitMaps
 
 public section
 
@@ -98,9 +99,9 @@ theorem rationalLieType_of_datum_core_four {τ : Tag}
         D.orbitY (thetaOrbit D.θ (b j)) c = rootSL2 τ L (b j) (vSL (c : L)) := by
     intro j hj c
     refine ⟨?_, ?_⟩
-    · rw [GenFixedRootDatum.orbitX, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_uSL']
+    · rw [GenFixedRootDatum.orbitX, Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_uSL']
       rfl
-    · rw [GenFixedRootDatum.orbitY, orbitMap_single D (hcard1 j hj), hroot1 j hj, map_vSL']
+    · rw [GenFixedRootDatum.orbitY, Timmesfeld.LangTorus.orbitMap_of_orbitCard_one D (hcard1 j hj), hroot1 j hj, map_vSL']
       rfl
   have hXeqf : ∀ c : ↥(D.orbitField (thetaOrbit D.θ (b a0))),
       D.orbitX (thetaOrbit D.θ (b a0)) c =

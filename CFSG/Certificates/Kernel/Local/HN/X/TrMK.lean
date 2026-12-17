@@ -22,8 +22,6 @@ open CFSG.KC.Loop CFSG.KC.LL
   | 0 => 0
   | n + 1 => Nat.lor (orT f n) (f n)
 
-theorem strictN_eqT (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem lorT0 (x : Nat) : Nat.lor (nat_lit 0) x = x := Nat.zero_or x
 
 theorem shlT_shl (x a b : Nat) :
@@ -84,7 +82,7 @@ theorem trM_rec (a n : Nat) :
             (Nat.add (Nat.mul (nat_lit 1729) j) (Nat.mul (nat_lit 13) i)))) (nat_lit 133)))) n =
     orT (fun i => orT (fun j => trEnt a i j) (nat_lit 133)) n :=
   (recT_lor (nat_lit 0) _ (fun i => orT (fun j => trEnt a i j) (nat_lit 133)) (fun i acc => by
-    rw [strictN_eqT, strictN_eqT]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact recT_lor acc (fun j acc2 => Nat.lor acc2 (trEnt a i j)) (fun j => trEnt a i j)
       (fun j acc2 => rfl) (nat_lit 133)) n).trans (lorT0 _)
 
@@ -116,7 +114,7 @@ theorem trMK_rec (a n : Nat) :
 theorem trMK_orT (a : Nat) :
     trMK a = orT (fun j => orT (fun i => trEnt a i j) (nat_lit 133)) (nat_lit 133) := by
   unfold trMK
-  rw [strictN_eqT]
+  rw [KS.Ord.strictN_eqO]
   exact trMK_rec a 133
 
 theorem trM_eq (a : Nat) : trM a = trMK a := by

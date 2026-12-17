@@ -31,22 +31,6 @@ theorem ambientOddCore_conj_mem_of_mem {H : Subgroup G} {h k : G} (hh : h ∈ H)
   exact ⟨⟨h, hh⟩ * k' * (⟨h, hh⟩ : H)⁻¹,
     (inferInstance : (CFSG.oddCore H).Normal).conj_mem k' hk' _, rfl⟩
 
-theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B] (θ : A ≃* B) (a : A) :
-    (Subgroup.centralizer {a}).map θ.toMonoidHom = Subgroup.centralizer {θ a} := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' := Subgroup.mem_centralizer_singleton_iff.mp hw
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    change θ w * θ a = θ a * θ w
-    rw [← map_mul, ← map_mul, hw']
-  · intro hz
-    refine ⟨θ.symm z, ?_, θ.apply_symm_apply z⟩
-    have hz' := Subgroup.mem_centralizer_singleton_iff.mp hz
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply θ.injective
-    rw [map_mul, map_mul, θ.apply_symm_apply, hz']
-
 variable {n : ℕ} (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
 
 theorem x_eq_mul :

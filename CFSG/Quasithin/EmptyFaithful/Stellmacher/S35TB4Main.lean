@@ -63,18 +63,18 @@ theorem thmBcase4_II (hS : Sit H M S) (hII : S35.CaseII H M) (hZB : ZvBlock H M)
   have hlb' : γ ∈ nbrs lb := mem_nbrs_symm.mp hlb
   have hβ' : la ∈ nbrs β := mem_nbrs_symm.mp hβ
   have hα'' : lb ∈ nbrs α' := mem_nbrs_symm.mp hα'
-  have vla : vtype la = true := vtype_nbr_S5 hγ hla
-  have vlb : vtype lb = true := vtype_nbr_S5 hγ hlb
-  have vβ : vtype β = false := vtype_nbr_S3 vla hβ
-  have vα' : vtype α' = false := vtype_nbr_S3 vlb hα'
+  have vla : vtype la = true := S34.cii_vtype_true hγ hla
+  have vlb : vtype lb = true := S34.cii_vtype_true hγ hlb
+  have vβ : vtype β = false := Kleidman.F204.vtype_nbr_false vla hβ
+  have vα' : vtype α' = false := Kleidman.F204.vtype_nbr_false vlb hα'
   have hTb : (Qv γ ⊓ Qv lb) ⊔ Qv α' ≤ That2 α' lb := hNT γ lb α' hγ hlb hα'' hα'γ
   have hTa : (Qv γ ⊓ Qv la) ⊔ Qv β ≤ That2 β la := hNT γ la β hγ hla hβ' hβγ
-  have hZa : Zv β ≤ Vn γ := (Zv_le_Zv_of_nbr hS vβ hβ').trans (Zv_le_Vn hla)
-  have hZb : Zv α' ≤ Vn γ := (Zv_le_Zv_of_nbr hS vα' hα'').trans (Zv_le_Vn hlb)
+  have hZa : Zv β ≤ Vn γ := (Zv_le_Zv_of_nbr hS vβ hβ').trans (S34.Zv_le_Vn_nbr hla)
+  have hZb : Zv α' ≤ Vn γ := (Zv_le_Zv_of_nbr hS vα' hα'').trans (S34.Zv_le_Vn_nbr hlb)
   have hNa : Qv γ ⊓ Qv la ≤ Nr γ r := fun q hq =>
-    ⟨S35.Ch.Qv_le_stab' γ hq.1, hZa (hlaq q ⟨hq.2, (le_sup_left.trans hTa) hq⟩)⟩
+    ⟨S29.S29Step5.Qv_le_stab_self γ hq.1, hZa (hlaq q ⟨hq.2, (le_sup_left.trans hTa) hq⟩)⟩
   have hNb : Qv γ ⊓ Qv lb ≤ Nr γ r := fun q hq =>
-    ⟨S35.Ch.Qv_le_stab' γ hq.1, hZb (hlbq q ⟨hq.2, (le_sup_left.trans hTb) hq⟩)⟩
+    ⟨S29.S29Step5.Qv_le_stab_self γ hq.1, hZb (hlbq q ⟨hq.2, (le_sup_left.trans hTb) hq⟩)⟩
   have hsup := Qv_inf_sup_eq hS hZB h6 hγ hla hlb hnb
   have hQ : Qv γ ≤ Nr γ r := hsup.symm.le.trans (sup_le hNa hNb)
   have hNa' : Qv β ⊓ Qv la ≤ Nr γ r := fun q hq =>
@@ -159,11 +159,11 @@ theorem thmBcase4_II (hS : Sit H M S) (hII : S35.CaseII H M) (hZB : ZvBlock H M)
       rw [Set.mem_singleton_iff] at hh
       subst hh
       exact (hcb q hq).symm
-  obtain ⟨q, hqγ, hqla⟩ := IsConcreteLE.not_le_iff_exists.mp (Q_not_le hS hγ hla)
+  obtain ⟨q, hqγ, hqla⟩ := not_le_iff_exists_mem_notMem.mp (Q_not_le hS hγ hla)
   have hqr : q * r = r * q := by
     have := Subgroup.mem_centralizer_iff.mp (hcQ hqγ) r rfl
     exact this.symm
-  have hqs : q ∈ stab γ := S35.Ch.Qv_le_stab' γ hqγ
+  have hqs : q ∈ stab γ := S29.S29Step5.Qv_le_stab_self γ hqγ
   have hqsl : q ∈ stab la := Qv_le_stab hS hla hqγ
   obtain ⟨β'', hβ''l, hβ''β, hβ''γ, hall⟩ := nbrs_S3_third hS vla hβ hla' hβγ
   let g : ↥(H ⊔ M) := ⟨q, stab_le γ hqs⟩

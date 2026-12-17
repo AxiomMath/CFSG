@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2ClassicalNormalizers
 import CFSG.Mathlib.Perm.ChainSwap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -16,25 +19,10 @@ noncomputable section
 @[expose] def forkTwist (t : ℕ) (e : V t) (i j : Fin t) : V t ≃ₗ[F] V t :=
   negEquiv t i * negEquiv t j * swapTwist t e i j
 
-private theorem pcg_sq_all : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
-
-private theorem pcg_sq {x : ZMod 3} (hx : x ≠ 0) : x * x = 1 := pcg_sq_all x hx
-
-private theorem pcg_sq_pow {x : ZMod 3} (hx : x ≠ 0) : x ^ 2 = 1 := by
-  rw [pow_two]; exact pcg_sq hx
-
 private theorem pcg_orientCoeff_all : ∀ x : ZMod 3, x ≠ 0 →
     (if x = -1 then (-1 : ZMod 3) else 1) = x := by decide
 
-private theorem pcg_orientCoeff {x : ZMod 3} (hx : x ≠ 0) :
-    (if x = -1 then (-1 : ZMod 3) else 1) = x := pcg_orientCoeff_all x hx
-
 private theorem pcg_neg_all : ∀ x y : ZMod 3, x ≠ 0 → y ≠ 0 → x ≠ y → x * y = -1 := by decide
-
-private theorem pcg_neg {x y : ZMod 3} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x ≠ y) :
-    x * y = -1 := pcg_neg_all x y hx hy hxy
-
-private theorem pcg_add_self_all : ∀ x : ZMod 3, x + x = 0 → x = 0 := by decide
 
 theorem negEquiv_apply (t : ℕ) (i : Fin t) (v : V t) (k : Fin t) :
     negEquiv t i v k = if k = i then - v k else v k := by
@@ -63,11 +51,7 @@ private theorem pcg_orientEquiv_symm_apply (t : ℕ) (e : V t) (w : V t) (k : Fi
   rw [h] at h2
   exact congrFun h2 k
 
-theorem swapEquiv_apply (t : ℕ) (i j : Fin t) (v : V t) (k : Fin t) :
-    swapEquiv t i j v k = v (Equiv.swap i j k) := by
-  simp [swapEquiv, LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply]
-
-private theorem pcg_funCongrLeft_mul (t : ℕ) (σ τ : Equiv.Perm (Fin t)) :
+public theorem pcg_funCongrLeft_mul (t : ℕ) (σ τ : Equiv.Perm (Fin t)) :
     LinearEquiv.funCongrLeft F F (σ * τ) =
       LinearEquiv.funCongrLeft F F τ * LinearEquiv.funCongrLeft F F σ := by
   ext v i
@@ -94,7 +78,7 @@ theorem swapTwist_apply {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠ 0) (hj :
         have h0 : (0 : ZMod 3) ≠ -1 := by decide
         rw [ite_eq_right h0]
         ring
-      · rw [pcg_orientCoeff hek, ← mul_assoc, pcg_sq hek, one_mul]
+      · rw [pcg_orientCoeff hek, ← mul_assoc, sign_sq hek, one_mul]
 
 theorem forkTwist_apply {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠ 0) (hj : e j ≠ 0)
     (hij : i ≠ j) (v : V t) (k : Fin t) :
@@ -119,10 +103,10 @@ private theorem pcg_swapTwist_eq {t : ℕ} {e : V t} {i j : Fin t} (hi : e i ≠
     simp only [swapTwist_apply hi hj, swapEquiv_apply]
     by_cases hri : r = i
     · subst r
-      rw [ite_eq_left rfl, Equiv.swap_apply_left, ← h, pcg_sq hi, one_mul]
+      rw [ite_eq_left rfl, Equiv.swap_apply_left, ← h, sign_sq hi, one_mul]
     · by_cases hrj : r = j
       · subst r
-        rw [ite_eq_right hri, ite_eq_left rfl, Equiv.swap_apply_right, h, pcg_sq hj, one_mul]
+        rw [ite_eq_right hri, ite_eq_left rfl, Equiv.swap_apply_right, h, sign_sq hj, one_mul]
       · rw [ite_eq_right hri, ite_eq_right hrj, Equiv.swap_apply_of_ne_of_ne hri hrj]
   · rw [ite_eq_right h]
     ext v r
@@ -290,13 +274,7 @@ private theorem pcg_permHom_swap (t : ℕ) (e : V t) (i j : Fin t) :
     pcg_permHom t e (Equiv.swap i j) = swapTwist t e i j := by
   simp [pcg_permHom, swapTwist, swapEquiv, Equiv.swap_inv]
 
-private theorem pcg_castSucc_ne_succ {n : ℕ} (i : Fin n) : i.castSucc ≠ i.succ := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_castSucc, Fin.val_succ] at h'
-  omega
-
-private theorem pcg_chain_const {m : ℕ} {α : Type*} {d : Fin (m + 1) → α} {w : α → F}
+public theorem pcg_chain_const {m : ℕ} {α : Type*} {d : Fin (m + 1) → α} {w : α → F}
     (h : ∀ κ : Fin m, w (d κ.castSucc) = w (d κ.succ)) (p q : Fin (m + 1)) :
     w (d p) = w (d q) := by
   have key : ∀ (a n : ℕ) (ha : a < m + 1) (han : a + n < m + 1),
@@ -347,7 +325,7 @@ theorem closure_chainTwist_neg {t m : ℕ} {e : V t} (c : Fin (m + 1) → Fin t)
     Finset.mem_image.mpr ⟨a, Finset.mem_univ _, rfl⟩
   have hswap (κ : Fin m) :
       swapTwist t e (c κ.castSucc) (c κ.succ) ∈ signedPermGroupOn t (Finset.univ.image c) := by
-    have hij : c κ.castSucc ≠ c κ.succ := hc.ne (pcg_castSucc_ne_succ κ)
+    have hij : c κ.castSucc ≠ c κ.succ := hc.ne (hmbSL_castSucc_ne_succ κ)
     have heq := pcg_swapTwist_eq (e := e) (he κ.castSucc) (he κ.succ) hij
     by_cases h : e (c κ.castSucc) = e (c κ.succ)
     · rw [ite_eq_left h] at heq
@@ -381,7 +359,7 @@ theorem closure_chainTwist_neg {t m : ℕ} {e : V t} (c : Fin (m + 1) → Fin t)
                 {negEquiv t (c (Fin.last m))}) :=
           Subgroup.subset_closure (Or.inl ⟨κ, rfl⟩)
         have hconj := pcg_swapTwist_mul_neg_mul (e := e) (he κ.castSucc) (he κ.succ)
-          (hc.ne (pcg_castSucc_ne_succ κ))
+          (hc.ne (hmbSL_castSucc_ne_succ κ))
         rw [← hconj]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hT ih) hT
     rintro _ (⟨i, hiS, j, hjS, rfl⟩ | ⟨i, hiS, rfl⟩)
@@ -441,7 +419,7 @@ theorem closure_chainTwist_fork {t m : ℕ} {e : V t} (c : Fin (m + 2) → Fin t
     Subgroup.subset_closure (Or.inr rfl)
   have hswap (κ : Fin (m + 1)) :
       swapTwist t e (c κ.castSucc) (c κ.succ) ∈ evenSignedPermGroupOn t (Finset.univ.image c) := by
-    have hij : c κ.castSucc ≠ c κ.succ := hc.ne (pcg_castSucc_ne_succ κ)
+    have hij : c κ.castSucc ≠ c κ.succ := hc.ne (hmbSL_castSucc_ne_succ κ)
     have heq := pcg_swapTwist_eq (e := e) (he κ.castSucc) (he κ.succ) hij
     by_cases h : e (c κ.castSucc) = e (c κ.succ)
     · rw [ite_eq_left h] at heq
@@ -573,14 +551,14 @@ theorem chain_kernel_twisted {t m : ℕ} {e : V t} (he : ∀ i, e i ≠ 0) (d : 
     calc (e (d 0) * v (d 0)) * e i = e i * (e (d 0) * v (d 0)) := by ring
       _ = e i * (e i * v i) := by rw [hi]
       _ = (e i * e i) * v i := by ring
-      _ = v i := by rw [pcg_sq (he i), one_mul]
+      _ = v i := by rw [sign_sq (he i), one_mul]
   · intro hv
     rw [Submodule.mem_span_singleton] at hv
     obtain ⟨s, rfl⟩ := hv
     intro κ
     simp only [Pi.smul_apply, smul_eq_mul]
-    have ha := pcg_sq (he (d κ.castSucc))
-    have hb := pcg_sq (he (d κ.succ))
+    have ha := sign_sq (he (d κ.castSucc))
+    have hb := sign_sq (he (d κ.succ))
     calc e (d κ.castSucc) * (s * e (d κ.castSucc))
         = s * (e (d κ.castSucc) * e (d κ.castSucc)) := by ring
       _ = s := by rw [ha, mul_one]
@@ -622,7 +600,7 @@ theorem chain_kernel_fork {t m : ℕ} {e : V t} (c : Fin (m + 2) → Fin t) (he 
       rw [← hab] at hsum
       exact hsum
     have ha0 : e (c (Fin.last m).castSucc) * v (c (Fin.last m).castSucc) = 0 :=
-      pcg_add_self_all _ haa
+      zmod_three_eq_zero_of_add_self _ haa
     have hw : e (c κ) * v (c κ) = 0 := by
       rw [hconst κ (Fin.last m).castSucc, ha0]
     exact (mul_eq_zero.mp hw).resolve_left (he κ)
@@ -637,3 +615,16 @@ end
 end CFSG.StandardType.GGQ2Frame.PlaneRaw
 
 end
+
+namespace CFSG.StandardType.GGQ2Frame.PlaneRaw
+
+public theorem swapEquiv_mul_self (t : ℕ) (i j : Fin t) :
+    swapEquiv t i j * swapEquiv t i j = 1 := by
+  ext u k
+  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, swapEquiv_apply]
+  have h : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := by
+    intro x
+    simp
+  rw [h]
+
+end CFSG.StandardType.GGQ2Frame.PlaneRaw

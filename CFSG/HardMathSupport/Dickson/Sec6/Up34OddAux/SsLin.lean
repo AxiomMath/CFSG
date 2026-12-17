@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviModel
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -24,23 +26,6 @@ open Polynomial Matrix CFSG CFSG.Open CFSG.Blueprint CFSG.Assembly.LowTwoRank
 section Factors
 
 variable {n : ℕ} {k : Type} [Field k] [Finite k]
-
-theorem charP_of_natCard_eq_prime_pow {p f : ℕ} (hp : p.Prime) (hk : Nat.card k = p ^ f) :
-    CharP k p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype k := Fintype.ofFinite k
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hk)
-
-theorem exists_card_adjoinRoot_eq_pow {p f : ℕ} (hp : p.Prime) (hk : Nat.card k = p ^ f)
-    {h : k[X]} [Fact (Irreducible h)] : ∃ f' : ℕ, 1 ≤ f' ∧ Nat.card (AdjoinRoot h) = p ^ f' := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP k p := charP_of_natCard_eq_prime_pow hp hk
-  have : CharP (AdjoinRoot h) p :=
-    charP_of_injective_algebraMap (algebraMap k (AdjoinRoot h)).injective p
-  have : Finite (AdjoinRoot h) := Module.finite_of_finite k
-  have : Fintype (AdjoinRoot h) := Fintype.ofFinite _
-  obtain ⟨m, -, hm⟩ := FiniteField.card (AdjoinRoot h) p
-  exact ⟨m, m.pos, by rw [Nat.card_eq_fintype_card, hm]⟩
 
 theorem nonempty_specialFactor_equiv_sl {A : GL (Fin n) k}
     (hsq : Squarefree (minpoly k (glA A : Module.End k (Fin n → k)))) {h : k[X]}
@@ -84,35 +69,6 @@ theorem not_isLThreeFour_centerQuotient_of_sl (hO : LieOrderFormulasInput) {F : 
         ⟨e1.trans (projectiveSpecialLinearGroupEquivStatedProj m E)⟩⟩
   exact not_isLThreeFour_of_lieModel_odd hO hp2 hmodel
 
-private theorem isSolvable_pi_of_finite_up34 {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
-
 section Core
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
@@ -123,7 +79,7 @@ theorem not_isLThreeFour_specialFactor (hO : LieOrderFormulasInput) {p f : ℕ} 
     (hh : h ∈ primaryFactors (glA A : Module.End K (Fin n → K))) (hgood : IsGoodFactor A h) :
     ¬ IsLThreeFour (↥(specialFactor A h) ⧸ Subgroup.center ↥(specialFactor A h)) := by
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
-  obtain ⟨f', hf', hE⟩ := exists_card_adjoinRoot_eq_pow (k := K) hp hK (h := h)
+  obtain ⟨f', hf', hE⟩ := Up34Chev2.exists_card_adjoinRoot_eq_pow_c2 (k := K) hp hK (h := h)
   have : Finite (AdjoinRoot h) := Module.finite_of_finite K
   have hm : 2 ≤ primaryMultiplicity (glA A : Module.End K (Fin n → K)) h := by
     unfold IsGoodFactor at hgood
@@ -135,7 +91,7 @@ theorem noL34Layer_conjAut_psl (hO : LieOrderFormulasInput) {p f : ℕ} (hp : p.
     (hp5 : 5 ≤ p) (hK : Nat.card K = p ^ f) {A : GL (Fin n) K} {c : Kˣ}
     (hA : A ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin n) c) :
     NoL34Layer (LinearFlag.conjAut n K A) := by
-  have : CharP K p := charP_of_natCard_eq_prime_pow hp hK
+  have : CharP K p := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hK
   have hpk : ((3 : ℕ) : K) ≠ 0 := by
     intro h0
     have := (CharP.cast_eq_zero_iff K p 3).1 h0
@@ -149,7 +105,7 @@ theorem noL34Layer_conjAut_psl (hO : LieOrderFormulasInput) {p f : ℕ} (hp : p.
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA A : Module.End K (Fin n → K)) //
       ¬ IsGoodFactor A b}) → blockGL (glA A : Module.End K (Fin n → K)) b.1.1) :=
-    isSolvable_pi_of_finite_up34
+    isSolvable_pi_of_finite
   exact noL34Layer_of_centralQuotient (LinearFlag.proj n K) (LinearFlag.proj_surjective n K)
     (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_center n K)
     (CatalogueBHigherLinearAction.slConjugation n K A) (LinearFlag.conjAut n K A)

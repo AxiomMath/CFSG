@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLinearFusionSUFrame
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterScalar
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.RankThree.PartOne.S15K.CentralCover
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -125,19 +126,6 @@ theorem one_scalar_mem_suInducedPairs (ψ : SU (unitaryInvolution F 2 f) n →* 
     group
   rw [hcu]
   simp
-
-theorem not_three_dvd_two_pow_add_one_of_even {f : ℕ} (hf : Even f) : ¬ 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h : 4 ^ k ≡ 1 [MOD 3] := by
-    simpa using (Nat.ModEq.pow k (show 4 ≡ 1 [MOD 3] by decide))
-  have h2 : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h2]
-  intro hd
-  have h0 : 4 ^ k + 1 ≡ 0 [MOD 3] := Nat.modEq_zero_iff_dvd.2 hd
-  have h3 : 4 ^ k + 1 ≡ 1 + 1 [MOD 3] := Nat.ModEq.add_right 1 h
-  have h4 : (0 : ℕ) ≡ 1 + 1 [MOD 3] := h0.symm.trans h3
-  revert h4
-  decide
 
 omit [Finite F] [CharP F 2] in
 theorem exists_cube_root_norm_one (hfe : Even f) {c : Fˣ} (hc : c ^ (2 ^ f + 1) = 1) :

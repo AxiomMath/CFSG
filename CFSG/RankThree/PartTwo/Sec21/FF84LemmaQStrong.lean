@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,26 +14,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 section Helpers
 
 variable {X : Type} [Group X]
-
-private theorem pow_card3 {Z : Subgroup X} (hZ : Nat.card Z = 3) {x : X} (hx : x ∈ Z) :
-    x ^ 3 = 1 := by
-  have h : (⟨x, hx⟩ : Z) ^ Nat.card Z = 1 := pow_card_eq_one'
-  rw [hZ] at h
-  exact congrArg Subtype.val h
-
-private theorem zpow_eq_one_of_dvd {u : X} (hu : u ^ 3 = 1) {k : ℤ} (hk : (3 : ℤ) ∣ k) :
-    u ^ k = 1 := by
-  obtain ⟨m, rfl⟩ := hk
-  have h3 : u ^ (3 : ℤ) = 1 := by simpa using hu
-  rw [zpow_mul, h3, one_zpow]
-
-private theorem exists_ne_one_of_card3 [Finite X] {Y : Subgroup X} (hY : Nat.card Y = 3) :
-    ∃ y ∈ Y, y ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hbot : Y = ⊥ := (Subgroup.eq_bot_iff_forall Y).mpr hcon
-  rw [hbot, Subgroup.card_bot] at hY
-  norm_num at hY
 
 private theorem eq_of_mem_card3 [Finite X] {Y Q : Subgroup X} (hY : Nat.card Y = 3)
     (hQ : Nat.card Q = 3) {y : X} (hyY : y ∈ Y) (hyQ : y ∈ Q) (hy1 : y ≠ 1) : Y = Q := by
@@ -78,13 +61,6 @@ theorem conjBy_conjBy (g h : X) (H : Subgroup X) :
   have e : h⁻¹ * (g⁻¹ * x * g) * h = (g * h)⁻¹ * x * (g * h) := by group
   rw [e]
 
-theorem card_conjBy (g : X) (H : Subgroup X) : Nat.card (conjBy g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
-theorem conjBy_zpowers (g u : X) :
-    conjBy g (Subgroup.zpowers u) = Subgroup.zpowers (g * u * g⁻¹) :=
-  MonoidHom.map_zpowers (MulAut.conj g).toMonoidHom u
-
 instance normAct (M : Subgroup X) : MulAction M (Subgroup X) where
   smul m Z := conjBy (m : X) Z
   one_smul Z := by
@@ -120,7 +96,7 @@ theorem orbit_coprime [Finite X] (P Z : Subgroup X)
       show (m : X) * z * (m : X)⁻¹ ∈ Z
       rw [hc, mul_inv_cancel_right]
       exact hz
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjBy])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [FF79.L41.card_conjBy])
   have h1 := Subgroup.index_dvd_of_le hstab
   have h3 : P.relIndex (Nor P) ∣ P.relIndex ⊤ :=
     ⟨(Nor P).relIndex ⊤, (Subgroup.relIndex_mul_relIndex P (Nor P) ⊤ hPN le_top).symm⟩
@@ -160,8 +136,8 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
   have hwP : w ∈ P := hWP hw
   have hc : Commute z w := hPc z hzP w hwP
   have hcinv : Commute z w⁻¹ := hc.inv_right
-  have hz3 : z ^ 3 = 1 := pow_card3 hZ3 hz
-  have hw3 : w ^ 3 = 1 := pow_card3 hW3 hw
+  have hz3 : z ^ 3 = 1 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hZ3 hz
+  have hw3 : w ^ 3 = 1 := LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hW3 hw
   have hwZbot : ∀ u : X, u ∈ Z → u ∈ W → u = 1 := by
     intro u h1 h2
     have h : u ∈ Z ⊓ W := ⟨h1, h2⟩
@@ -194,13 +170,13 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
     obtain ⟨i, j, rfl⟩ := hdec y (hYP hy)
     by_cases h1 : (3 : ℤ) ∣ j
     · left
-      have hwj : w ^ j = 1 := zpow_eq_one_of_dvd hw3 h1
+      have hwj : w ^ j = 1 := zpow_eq_one_of_cube hw3 h1
       refine eq_of_mem_card3 hY3 hZ3 hy ?_ hy1
       rw [hwj, mul_one]
       exact zpow_mem hz i
     by_cases h2 : (3 : ℤ) ∣ i
     · right; left
-      have hzi : z ^ i = 1 := zpow_eq_one_of_dvd hz3 h2
+      have hzi : z ^ i = 1 := zpow_eq_one_of_cube hz3 h2
       refine eq_of_mem_card3 hY3 hW3 hy ?_ hy1
       rw [hzi, one_mul]
       exact zpow_mem hw j
@@ -209,7 +185,7 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
       have hsplit : w ^ j = w ^ i * w ^ (j - i) := by
         rw [← zpow_add]; congr 1; ring
       have hwj : w ^ j = w ^ i := by
-        rw [hsplit, zpow_eq_one_of_dvd hw3 (show (3 : ℤ) ∣ j - i by omega), mul_one]
+        rw [hsplit, zpow_eq_one_of_cube hw3 (show (3 : ℤ) ∣ j - i by omega), mul_one]
       refine eq_of_mem_card3 hY3 hDc hy ?_ hy1
       rw [hD, hwj]
       exact Subgroup.mem_zpowers_iff.mpr ⟨i, hc.mul_zpow i⟩
@@ -218,7 +194,7 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
       have hwj : w ^ j = w⁻¹ ^ i := by
         have hsplit : w ^ j = w ^ (-i) * w ^ (i + j) := by
           rw [← zpow_add]; congr 1; ring
-        rw [hsplit, zpow_eq_one_of_dvd hw3 h4, mul_one, zpow_neg, inv_zpow]
+        rw [hsplit, zpow_eq_one_of_cube hw3 h4, mul_one, zpow_neg, inv_zpow]
       refine eq_of_mem_card3 hY3 hD'c hy ?_ hy1
       rw [hD', hwj]
       exact Subgroup.mem_zpowers_iff.mpr ⟨i, hcinv.mul_zpow i⟩
@@ -244,7 +220,7 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hx
     exact hconjP p hp
   have htP : conjBy t P = P :=
-    Subgroup.eq_of_le_of_card_ge hconjPle (card_conjBy t P).symm.le
+    Subgroup.eq_of_le_of_card_ge hconjPle (FF79.L41.card_conjBy t P).symm.le
   have htN : t ∈ Nor P := by
     refine Subgroup.mem_normalizer_iff.mpr (fun h => ⟨fun hh => hconjP h hh, fun hh => ?_⟩)
     have h' : t * h * t⁻¹ ∈ conjBy t P := by rw [htP]; exact hh
@@ -258,7 +234,7 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
       intro x hx
       obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hx
       exact (Subgroup.mem_normalizer_iff.mp hn z').mp (hZP hz')
-    have hcard : Nat.card (conjBy n Z) = 3 := (card_conjBy n Z).trans hZ3
+    have hcard : Nat.card (conjBy n Z) = 3 := (FF79.L41.card_conjBy n Z).trans hZ3
     rcases hclass _ hZ'P hcard with h | h | h | h
     · exact Or.inl h
     · exact absurd h (hnot n)
@@ -271,18 +247,18 @@ theorem core_closure [Finite X] (P Z W : Subgroup X) (z w t : X)
       have e2 : t * (z * w⁻¹) * t⁻¹ = z⁻¹ * w⁻¹ := by
         rw [show t * (z * w⁻¹) * t⁻¹ = (t * z * t⁻¹) * (t * w * t⁻¹)⁻¹ by group, h1, h2]
       constructor
-      · rw [hD, hD', conjBy_zpowers, e1, ← @Subgroup.zpowers_inv X _ (z * w⁻¹), mul_inv_rev,
+      · rw [hD, hD', FF81.S36.conjBy_zp, e1, ← @Subgroup.zpowers_inv X _ (z * w⁻¹), mul_inv_rev,
           inv_inv]
         exact congrArg Subgroup.zpowers (Commute.inv_left hc).eq
-      · rw [hD', hD, conjBy_zpowers, e2, ← @Subgroup.zpowers_inv X _ (z * w), mul_inv_rev]
+      · rw [hD', hD, FF81.S36.conjBy_zp, e2, ← @Subgroup.zpowers_inv X _ (z * w), mul_inv_rev]
         exact congrArg Subgroup.zpowers (Commute.inv_inv hc).eq
     · have e1 : t * (z * w) * t⁻¹ = z * w⁻¹ := by
         rw [show t * (z * w) * t⁻¹ = (t * z * t⁻¹) * (t * w * t⁻¹) by group, h1, h2]
       have e2 : t * (z * w⁻¹) * t⁻¹ = z * w := by
         rw [show t * (z * w⁻¹) * t⁻¹ = (t * z * t⁻¹) * (t * w * t⁻¹)⁻¹ by group, h1, h2, inv_inv]
       constructor
-      · rw [hD, hD', conjBy_zpowers, e1]
-      · rw [hD', hD, conjBy_zpowers, e2]
+      · rw [hD, hD', FF81.S36.conjBy_zp, e1]
+      · rw [hD', hD, FF81.S36.conjBy_zp, e2]
   have hZD : Z ≠ D := by
     intro h
     have hzZ : z * w ∈ Z := by rw [h]; exact hzD
@@ -383,14 +359,14 @@ theorem lemmaQ_strong_closure {X : Type} [Group X] [Finite X]
     exact Subgroup.eq_of_le_of_card_ge hQP (le_of_eq (by rw [hcard9, hP9]))
   have hAa : Subgroup.zpowers a = A :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ha)
-      (le_of_eq (by rw [Nat.card_zpowers, orderOf_eq_prime (pow_card3 hA3 ha) ha1, hA3]))
+      (le_of_eq (by rw [Nat.card_zpowers, orderOf_eq_prime (LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hA3 ha) ha1, hA3]))
   have hBb : Subgroup.zpowers b = B :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hbB)
-      (le_of_eq (by rw [Nat.card_zpowers, orderOf_eq_prime (pow_card3 hB3 hbB) hb1, hB3]))
+      (le_of_eq (by rw [Nat.card_zpowers, orderOf_eq_prime (LocalAnalysis.AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hB3 hbB) hb1, hB3]))
   have hdecAB : ∀ p ∈ P, ∃ i j : ℤ, p = a ^ i * b ^ j := by
     intro p hp
     have hp' : p ∈ A ⊔ B := by rw [hsup]; exact hp
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomAB hp'
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomAB hp'
     rw [← hAa] at hx
     rw [← hBb] at hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx

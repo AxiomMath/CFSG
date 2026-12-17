@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72WAct
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.BenderSuzuki
 private abbrev Base (f : ℕ) := CFSG.Theory.Comparator.PSL2Model f
 
 private abbrev WreathBase (f n : ℕ) := Fin n → Base f
-
-private theorem exists_ne_zero_sq_ne_one_charTwo {F : Type*} [Field F] [CharP F 2] [Finite F]
-    (h : 4 ≤ Nat.card F) : ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  have h1 : 1 < Nat.card Fˣ := by
-    rw [Nat.card_units]
-    omega
-  obtain ⟨u, hu⟩ := @exists_ne Fˣ (Finite.one_lt_card_iff_nontrivial.1 h1) 1
-  refine ⟨u, u.ne_zero, fun h2 => hu (Units.ext ?_)⟩
-  apply frobenius_inj F 2
-  simpa [frobenius_def] using h2
 
 theorem base_isMinimalNormal (f n : ℕ) (hf : 2 ≤ f) (hn : 2 ≤ n) :
     CFSG.Timmesfeld.Bridge.Asc72.IsMinimalNormal

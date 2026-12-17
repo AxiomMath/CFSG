@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84S23KFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.L28.OutThree.Main
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -18,20 +19,11 @@ private theorem coe_pow_iterate
   | zero => ext x; simp
   | succ n ih => ext x; rw [pow_succ, MulAut.mul_apply, ih, Function.iterate_succ_apply]
 
-private theorem factorization_three_eq_one
-    {n : ℕ} (hn : n ≠ 0) (h3 : 3 ∣ n) (h9 : ¬ 9 ∣ n) :
-    n.factorization 3 = 1 := by
-  have h1 : 1 ≤ n.factorization 3 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hn).1 (by simpa using h3)
-  have h2 : ¬ 2 ≤ n.factorization 3 := fun h =>
-    h9 (by simpa using (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hn).2 h)
-  omega
-
 theorem ff84KSOut_holds
     : FF84KSOut := by
   intro C _ _ hs hnab hcat h3 h9 α hα
   have hf : (Nat.card C).factorization 3 = 1 :=
-    factorization_three_eq_one Nat.card_pos.ne' h3 h9
+    factorization_three_eq_one_of_dvd Nat.card_pos.ne' h3 h9
   obtain ⟨a, ha⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.L28.OutThree.autThreePowInner_of_catalog
     hs hnab hcat hf α 1 (by
       intro x

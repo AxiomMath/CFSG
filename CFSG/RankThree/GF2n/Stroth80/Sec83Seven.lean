@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sp4ModTrans
 public import CFSG.RankThree.GF2n.Stroth80.AddAutDescent
 public import CFSG.RankThree.GF2n.Stroth80.Sec83SevenReduce
 public import CFSG.RankThree.GF2n.Stroth80.Sec8Inv
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -121,10 +122,10 @@ theorem sec83seven_main (h34 : Stroth34Statement)
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hV1V : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r := le_inf le_sup_right le_sup_right
   have hQV : Q ≤ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hVQ hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
-    exact (Vt M (LB M Q B) B Z t).mul_mem (sec39_Z_le_Vt hc') hy
+    exact (Vt M (LB M Q B) B Z t).mul_mem (aux_Z_le_Vt hc') hy
   have hcommV1 : ∀ x ∈ Sec8W1 M Q Z B t r, ∀ y ∈ Sec8V1 M Q Z B t r, x * y = y * x :=
     fun x hx y hy => (Subgroup.mem_centralizer_iff.mp hx.2 y hy).symm
   have hV1sq : ∀ v ∈ Sec8V1 M Q Z B t r, v ^ 2 = 1 := by
@@ -145,7 +146,7 @@ theorem sec83seven_main (h34 : Stroth34Statement)
     intro x hx
     obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
       (H := QB B ⊓ Sec8W1 M Q Z B t r) (K := Sec8V1 M Q Z B t r)
-      (sec8_le_normalizer_of_conj (S := QB B ⊓ Sec8W1 M Q Z B t r) fun y hy w hw => by
+      (le_normalizer_of_conj (T := QB B ⊓ Sec8W1 M Q Z B t r) fun y hy w hw => by
         rw [hcommV1 y hy.2 w hw, mul_inv_cancel_right]
         exact hw) hx
     have h1 : a ^ 2 = 1 := hc.inf_QB_elemAbelian.2 a ⟨hW₁Q ha.2, ha.1⟩
@@ -156,7 +157,7 @@ theorem sec83seven_main (h34 : Stroth34Statement)
     intro x hx
     obtain ⟨a, ha, v, hv, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
       (H := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r) (K := Sec8V1 M Q Z B t r)
-      (sec8_le_normalizer_of_conj (S := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r)
+      (le_normalizer_of_conj (T := QB (conjSubgroup r B) ⊓ Sec8W1 M Q Z B t r)
         fun y hy w hw => by
           rw [hcommV1 y hy.2 w hw, mul_inv_cancel_right]
           exact hw) hx

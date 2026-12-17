@@ -63,7 +63,7 @@ theorem d_inv_conj_xy : C.d⁻¹ * (S.x * S.y) * C.d = S.z * S.y ∨
 theorem d_sq : C.d ^ 2 = 1 ∨ C.d ^ 2 = t := by
   refine SDKD.eq_one_or_eq_t_of_mem_K C ?_
   rw [← SD.ψX_eq_one_iff (pow_mem C.d_mem 2), SD.ψX_pow C.d_mem, SDKD.ψX_d C]
-  exact SDKD.d8_sq
+  exact L2KD.d8_sq
 
 theorem y_not_comm_xy : S.y * (S.x * S.y) ≠ S.x * S.y * S.y := by
   intro hc
@@ -94,7 +94,7 @@ theorem mem_B_of_fix {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g ∈ 
     apply y_not_comm_xy S
     have hy2 : S.y * S.y = 1 := by rw [← pow_two, S.y_sq]
     have hbc : (g * S.y) * (S.x * S.y) = (S.x * S.y) * (g * S.y) :=
-      central_of_mem_B S h (R_le_TE S (mul_mem S.x_mem S.y_mem))
+      KD46.comm_B_TE S h (R_le_TE S (mul_mem S.x_mem S.y_mem))
     have h2 : g * (S.x * S.y) = (S.x * S.y) * g := comm_of hxy
     have hgb : g = (g * S.y) * S.y := by rw [mul_assoc, hy2, mul_one]
     calc S.y * (S.x * S.y) = (g * S.y)⁻¹ * ((g * S.y) * S.y * (S.x * S.y)) := by group

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res2ProofFlag
 import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
 import CFSG.RankThree.PartTwo.KFacts.K72L3Linear
 import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,24 +18,6 @@ open scoped commutatorElement
 section Inner
 
 variable {K : Type} [Field K]
-
-theorem exists_cube_of_pow_three_eq_one [Finite K] (h9 : 9 ∣ Nat.card K - 1) {ζ : Kˣ}
-    (hζ : ζ ^ 3 = 1) : ∃ ν : Kˣ, ν ^ 3 = ζ := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (hg ζ)
-  have hord : orderOf g = Nat.card K - 1 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units]
-  obtain ⟨m, hm⟩ := h9
-  have h1 : ((Nat.card K - 1 : ℕ) : ℤ) ∣ k * 3 := by
-    rw [← hord, orderOf_dvd_iff_zpow_eq_one, _root_.zpow_mul]
-    exact_mod_cast hζ
-  rw [hm] at h1
-  obtain ⟨t, ht⟩ := h1
-  refine ⟨g ^ ((m : ℤ) * t), ?_⟩
-  rw [← zpow_natCast, ← _root_.zpow_mul]
-  congr 1
-  push_cast at ht ⊢
-  linarith
 
 theorem isInnerAut_conjAut_of_det_eq_cube {A : GL (Fin 3) K} {μ : Kˣ}
     (hμ : μ ^ 3 = GeneralLinearGroup.det A) : KFacts.IsInnerAut (conjAut 3 K A) := by
@@ -213,7 +197,7 @@ theorem isInnerAut_of_conjAut_fix_involution [Finite K] [CharP K 2] (h9 : 9 ∣ 
       Units.val_pow_eq_pow_val]
   have hdet3 : (GeneralLinearGroup.det A) ^ 3 = u ^ 3 := by
     rw [← map_pow, ← hu, hdetsc]
-  obtain ⟨ν, hν⟩ := exists_cube_of_pow_three_eq_one h9
+  obtain ⟨ν, hν⟩ := exists_pow_three_eq h9
     (ζ := GeneralLinearGroup.det A * (μ' ^ 3)⁻¹)
     (by rw [mul_pow, hdet3, inv_pow, hμ'3, mul_inv_cancel])
   refine isInnerAut_conjAut_of_det_eq_cube (μ := μ' * ν) ?_
@@ -222,18 +206,6 @@ theorem isInnerAut_of_conjAut_fix_involution [Finite K] [CharP K 2] (h9 : 9 ∣ 
 end Inner
 
 section Transport
-
-theorem commutatorElement_mul_center {G : Type*} [Group G] (a b : G) {z₁ z₂ : G}
-    (h₁ : z₁ ∈ Subgroup.center G) (h₂ : z₂ ∈ Subgroup.center G) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have c₁ := Subgroup.mem_center_iff.mp h₁
-  have c₂ := Subgroup.mem_center_iff.mp h₂
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z₁ * (b * z₂) * (a * z₁)⁻¹ * (b * z₂)⁻¹
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by group
-    _ = a * ((b * z₂) * z₁) * z₁⁻¹ * a⁻¹ * z₂⁻¹ * b⁻¹ := by rw [← c₁ (b * z₂)]
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z₂) * z₂⁻¹ * b⁻¹ := by rw [← c₂ a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 end Transport
 
@@ -311,7 +283,7 @@ theorem field_case [Finite K] [CharP K 2] {σ : K ≃+* K} (hσ : orderOf σ = 3
           s * (s⁻¹ * SpecialLinearGroup.map σ.toRingHom s) := by group
       have e2 : SpecialLinearGroup.map σ.toRingHom t =
           t * (t⁻¹ * SpecialLinearGroup.map σ.toRingHom t) := by group
-      rw [e1, e2, commutatorElement_mul_center _ _ (hz s ha) (hz t hb)]
+      rw [e1, e2, comm_mul_central _ _ (hz s ha) (hz t hb)]
     obtain ⟨A₀, hA₀⟩ := KFacts.exists_sl_map_subtype_eq hfixc
     exact ⟨proj 3 _ A₀, by rw [subfieldProj_proj, hA₀, map_commutatorElement]⟩
   have hcardR : Nat.card (subfieldProj σ).range = Nat.card (projectiveSL 3 (fixedField σ)) :=

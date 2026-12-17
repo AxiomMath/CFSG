@@ -16,7 +16,7 @@ theorem eq_centDer_of_isComponentOf {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : Od
     {s : Om8 K} (hs3 : s ^ 3 = 1) (hd : D4Rank.omFixDim s = 2) {J : Subgroup (Om8 K)}
     (hJ : IsComponentOf J (ggAutFixedSubgroup (MulAut.conj s))) : J = centDer s := by
   have hJC : J ≤ Subgroup.centralizer ({s} : Set (Om8 K)) :=
-    (ggAutFixedSubgroup_conj_eq_centralizer s) ▸ hJ.1
+    (four_ggAutFixed_conj s) ▸ hJ.1
   refine le_antisymm ?_ ?_
   ·
     have hperf : ⁅J, J⁆ = J := Subgroup.isPerfect_iff.1 ⟨hJ.2.2.1⟩

@@ -14,22 +14,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace T4213N
 
 omit [Finite G] in
-private theorem isSylowTwoOf_map_hom' {K : Type*} [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
-omit [Finite G] in
 theorem isSylowTwoOf_cjSub {S X : Subgroup G} (hS : IsSylowTwoOf S X) {a : G} (ha : a ∈ X) :
     IsSylowTwoOf (cjSub a S) X := by
   have hcj : cjSub a X = X := by
@@ -74,9 +58,9 @@ theorem exists_sylow_acts :
   have hconjV : ∀ g ∈ L, ∀ v ∈ V, g * v * g⁻¹ ∈ V := fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hLV hg) v).mp hv
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
-    isSylowTwoOf_inf_normal (isSylowTwoOf_of_le c.hyp421.sylow c.hyp421.T_le) c.hyp421.L_le
+    isSylowTwoOf_inf_normal (isSylowTwoOf_of_isSylowTwo c.hyp421.sylow c.hyp421.T_le) c.hyp421.L_le
       c.normal
-  obtain ⟨S₀, hS₀, -⟩ := exists_isSylowTwoOf_ge (P := ⊥) (H := LH) bot_le
+  obtain ⟨S₀, hS₀, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := LH) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   obtain ⟨h, hhL, hle⟩ := exists_conj_le_of_isSylowTwoOf hTL (hS₀.1.trans hLHL) hS₀.2.1
   obtain ⟨a, haLH, hact⟩ := c.exists_act_L hhL
@@ -127,8 +111,8 @@ theorem exists_sylow_acts :
     · rintro _ ⟨l, rfl⟩
       obtain ⟨a', ha', hact''⟩ := c.exists_act_L l.2
       exact ⟨⟨a', ha'⟩, (hρσ l ⟨a', ha'⟩ hact'').symm⟩
-  have hP' := T4213N.isSylowTwoOf_map_hom' hTL ρ
-  have hS' := T4213N.isSylowTwoOf_map_hom' hS σ
+  have hP' := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hTL ρ
+  have hS' := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hS σ
   rw [hrange] at hS'
   have hS'P' : (S.subgroupOf LH).map σ ≤ ((T ⊓ L).subgroupOf L).map ρ := by
     rintro _ ⟨x, hx, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Sec5
 import CFSG.CGT.PushingUpLit.T2KR.MMCoord
 public import CFSG.Quasithin.Background.JonesParshallSL2
+import CFSG.Shared.Quasithin.Background.JonesParshallSL2
 
 public section
 
@@ -16,9 +17,6 @@ open CFSG.CGT.Timmesfeld75
 
 variable {F : Type} [Field F] [Fintype F] [CharP F 2]
 variable {N : Type} [AddCommGroup N] [Module (ZMod 2) N]
-
-omit [Fintype F] [CharP F 2] in
-private theorem uMat_eq_utriElt (t : F) : uMat t = (utriElt t : SL(2, F)) := rfl
 
 omit [Fintype F] [CharP F 2] in
 private theorem conj_cocycle_mem_Z1A {k : ℕ} {σ : Representation (ZMod 2) SL(2, F) N}

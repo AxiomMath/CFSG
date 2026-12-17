@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporSch.TabChainLv
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
 public import Certificates.Data.Kernel.SporSch.HeSrch
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -17,11 +19,6 @@ variable {n : Nat}
 theorem nIf_succ (b : Bool) (s : Nat) :
     Bool.rec (motive := fun _ => Nat) s (Nat.succ s) b = s + if b = true then 1 else 0 := by
   cases b <;> rfl
-
-theorem lor_shl {a c o : Nat} (ha : a < 2 ^ o) : Nat.lor a (Nat.shiftLeft c o) = a + c * 2 ^ o := by
-  change a ||| c <<< o = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq]
-  ring
 
 theorem shl_lor (a c o d : Nat) :
     Nat.lor (Nat.shiftLeft a o) (Nat.shiftLeft c (o + d)) =
@@ -307,7 +304,7 @@ theorem stab0_spec {b0 : Nat} {bs : List Nat} (hA : ChainArrays Q O S base W)
     unfold cnt234
     rw [e2, e3, e4, Nat.add_eq, Nat.zero_add]
     rw [foldUp_add _ (fun c _ s => foldUp_add _ (fun d _ s => foldUp_add _
-      (fun e _ s => by rw [strictN_eq, nIf_succ]) s) s), Nat.zero_add]
+      (fun e _ s => by rw [QMdlK.strictN_q, nIf_succ]) s) s), Nat.zero_add]
     refine Finset.sum_congr rfl fun c hc => Finset.sum_congr rfl fun d hd =>
       Finset.sum_congr rfl fun e he => ?_
     rw [Finset.mem_range] at hb hc hd he
@@ -503,7 +500,7 @@ theorem srchAAt_eq_sum {b0 b1 b2 : Nat} {bs : List Nat} (hA : ChainArrays Q O S 
     exact ⟨ha, hb', hc', hd', he'⟩
   set P0 := levT n S base 0 a ⟨b0, hb0⟩ with hP0
   unfold srchAAt
-  rw [strictN_eq, hT0 ha' b0 hb0, hY _ P0.2]
+  rw [QMdlK.strictN_q, hT0 ha' b0 hb0, hY _ P0.2]
   by_cases hy0 : y P0 = P0
   · rw [hy0, Nat.beq_refl]
     change foldUp _ _ (nat_lit 0) = _
@@ -518,16 +515,16 @@ theorem srchAAt_eq_sum {b0 b1 b2 : Nat} {bs : List Nat} (hA : ChainArrays Q O S 
     rw [e1] at hb'
     have hb'' : b < rcnt (LR (nat_lit 1)) := e1 ▸ hb'
     have hq := hT0 ha' _ (levPts Q S base 1 b).2
-    rw [strictN_eq, hpt (by norm_num) hb', hq, strictN_eq, hY _ (levT n S base 0 a _).2,
-      hI0 ha' _ (y _).2, hI1 hb'' _ ((levT n S base 0 a)⁻¹ _).2, strictN_eq,
+    rw [QMdlK.strictN_q, hpt (by norm_num) hb', hq, QMdlK.strictN_q, hY _ (levT n S base 0 a _).2,
+      hI0 ha' _ (y _).2, hI1 hb'' _ ((levT n S base 0 a)⁻¹ _).2, QMdlK.strictN_q,
       lvT_QT htab (by norm_num) ((levT n S base 1 b)⁻¹ _).2, e2]
     simp only [Fin.eta]
     set K2 := rpos w (mask w) (n * w) (LR 2) ((levT n S base 1 b)⁻¹ ((levT n S base 0 a)⁻¹
       (y (levT n S base 0 a (levPts Q S base 1 b)))) : Nat) with hK2
     by_cases hK : K2 < (lev n S base 2).pts.size
-    · rw [blt_true hK]
+    · rw [blt_t hK]
       dsimp only
-      rw [e3, e4, foldUp_add _ (fun d _ s => foldUp_add _ (fun e _ s => by rw [strictN_eq, nIf_succ]) s) s]
+      rw [e3, e4, foldUp_add _ (fun d _ s => foldUp_add _ (fun e _ s => by rw [QMdlK.strictN_q, nIf_succ]) s) s]
       congr 1
       rw [Finset.sum_eq_single_of_mem K2 (Finset.mem_range.2 hK) (fun c hc hne =>
         Finset.sum_eq_zero fun d hd => Finset.sum_eq_zero fun e he => ?_)]
@@ -702,7 +699,7 @@ theorem cnt234_card {b0 b1 : Nat} {bs : List Nat} (hA : ChainArrays Q O S base W
     · unfold cnt234
       rw [e2, e3, e4]
       rw [foldUp_add _ (fun c _ s => foldUp_add _ (fun d _ s => foldUp_add _
-        (fun e _ s => by rw [strictN_eq, nIf_succ]) s) s), Nat.zero_add]
+        (fun e _ s => by rw [QMdlK.strictN_q, nIf_succ]) s) s), Nat.zero_add]
       refine Finset.sum_congr rfl fun c hc => Finset.sum_congr rfl fun d hd =>
         Finset.sum_congr rfl fun e he => ?_
       rw [Finset.mem_range] at hc hd he

@@ -8,6 +8,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.SteinbergBRAutGL32
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -15,9 +21,6 @@ namespace CFSG.Quasithin.H13.L32A.G58
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.QuasithinUnique.Setup.Family
-
-theorem alt5_pow : ∀ z : alternatingGroup (Fin 5), z ^ 2 = 1 ∨ z ^ 3 = 1 ∨ z ^ 5 = 1 := by
-  decide +kernel
 
 theorem alt5_not_comm {a v : alternatingGroup (Fin 5)} (ha : a ^ 3 = 1) (ha1 : a ≠ 1)
     (hv : v ^ 2 = 1) (hv1 : v ≠ 1) : a * v ≠ v * a := by
@@ -28,49 +31,10 @@ theorem alt5_not_comm {a v : alternatingGroup (Fin 5)} (ha : a ^ 3 = 1) (ha1 : a
   have h2 : orderOf v = 2 := orderOf_eq_prime hv hv1
   have h6 : orderOf (a * v) = 6 := by
     rw [Commute.orderOf_mul_eq_mul_orderOf_of_coprime hc (by rw [h3, h2]; norm_num), h3, h2]
-  rcases alt5_pow (a * v) with h | h | h <;>
+  rcases alt_five_orders (a * v) with h | h | h <;>
   · have := orderOf_dvd_of_pow_eq_one h
     rw [h6] at this
     norm_num at this
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem congr_conj {X Y : Type*} [Group X] [Group Y] (E : X ≃* Y) (c : X) :
-    MulAut.congr E (MulAut.conj c) = MulAut.conj (E c) := by
-  ext h
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem exists_conj_of_pow_three {X : Type*} [Group X] (E : X ≃* GL32) (α : MulAut X)
-    (hα : α ^ 3 = 1) : ∃ c : X, α = MulAut.conj c := by
-  set β := MulAut.congr E α with hβdef
-  have hβ : β ^ 3 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
-  obtain ⟨g, hg⟩ :=
-    Subgroup.sq_mem_of_index_two CFSG.LieType.SteinbergBR.AutGL32.index_inner β
-  have hβ' : β = (β ^ 2)⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one]
-    rw [pow_succ'] at hβ
-    exact hβ
-  refine ⟨E.symm g⁻¹, (MulAut.congr E).injective ?_⟩
-  rw [congr_conj, MulEquiv.apply_symm_apply, ← hβdef, hβ', ← hg, map_inv]
-
-theorem center_sl32 : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  have key : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-  have hr1 : r = 1 := key r (by rwa [Fintype.card_fin] at hr)
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext (by rw [← hrA, hr1]; simp)
-
-theorem isSimpleGroup_sl32 : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  have hs := (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-    (Or.inl le_rfl)).2.1
-  have e : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃*
-      Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2) :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq center_sl32.symm)
-  exact (MulEquiv.isSimpleGroup_congr e).mpr hs
 
 theorem mem_borel_of_conj :
     ∀ g : H6.Γ, (∀ i : Fin 8, g * H6.bel i * g⁻¹ ∈ H6.borel) → g ∈ H6.borel := by
@@ -121,15 +85,15 @@ theorem center_eq_bot_of_gl32 (e : S ≃* GL32) : Subgroup.center S = ⊥ := by
     intro g
     obtain ⟨g', rfl⟩ := e'.surjective g
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) g']
-  rw [center_sl32, Subgroup.mem_bot] at h1
+  rw [LocalAnalysis.ComponentInitial.center_SL_three_zmod_two_eq_bot, Subgroup.mem_bot] at h1
   exact Subgroup.mem_bot.mpr (e'.injective (h1.trans (map_one e').symm))
 
 theorem isSimpleGroup_of_gl32 (e : S ≃* GL32) : IsSimpleGroup S :=
-  (MulEquiv.isSimpleGroup_congr (e.trans (slEquivGL 3).symm)).mpr isSimpleGroup_sl32
+  (MulEquiv.isSimpleGroup_congr (e.trans (slEquivGL 3).symm)).mpr ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
 
 theorem card_of_gl32 (e : S ≃* GL32) : Nat.card S = 168 := by
   rw [Nat.card_congr e.toEquiv]
-  exact CFSG.LieType.SteinbergBR.AutGL32.card_GL32
+  exact LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
 
 theorem mem_of_normalizes_of_gl32 (e : S ≃* GL32) {Q : Subgroup S} (hQ : Nat.card Q = 8) {c : S}
     (hc : ∀ x ∈ Q, c * x * c⁻¹ ∈ Q) : c ∈ Q := by
@@ -159,7 +123,7 @@ theorem card_eq_of_isSylowIn {P X : Subgroup D} (hP : IsSylowIn 2 P X) {a m : �
     rw [mul_comm, hmul]
   rw [Nat.factorization_mul (by positivity) hodd.pos.ne', Nat.factorization_mul (by positivity)
     hm.pos.ne'] at h1
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+  simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same] at h1
   rw [Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h)),
@@ -184,7 +148,7 @@ theorem le_normalizer_of_alt5 (h : IsGoldschmidtTriple G₁ G₂) {S : Subgroup 
     F6.isSylowIn_inf_of_isSubnormal F6.isSubnormal_top_of_normal (F6.isSylowTwoOf_inf_top h)
   have hP4 : Nat.card P = 4 := by
     have := card_eq_of_isSylowIn hPsyl (a := 2) (m := 15)
-      (by rw [Nat.card_congr e.toEquiv, card_alt5]; norm_num) (by decide)
+      (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num) (by decide)
     simpa using this
   have hPA : P ≤ A := inf_le_inf_right S inf_le_left
   have hidx : P.relIndex A ≤ 3 := by
@@ -319,7 +283,7 @@ theorem le_of_gl32 (h : IsGoldschmidtTriple G₁ G₂) {S : Subgroup D} [hSn : S
       orderOf_dvd_iff_pow_eq_one.mp (F6.orderOf_dvd_three_of_odd h.symm hy hyo)
     set α : MulAut ↥S := MulAut.conjNormal y with hαdef
     have hα3 : α ^ 3 = 1 := by rw [hαdef, ← map_pow, hy3, map_one]
-    obtain ⟨c, hc⟩ := exists_conj_of_pow_three e α hα3
+    obtain ⟨c, hc⟩ := A5.L32.exists_conj_of_pow_three e α hα3
     have hcα : ∀ x : ↥S, c * x * c⁻¹ = α x := fun x => by rw [hc, MulAut.conj_apply]
     have hcP : c ∈ P' := mem_of_normalizes_of_gl32 e hP'8 fun x hx => by
       rw [hcα, Subgroup.mem_subgroupOf, hαdef, MulAut.conjNormal_apply]
@@ -354,7 +318,7 @@ theorem le_of_gl32 (h : IsGoldschmidtTriple G₁ G₂) {S : Subgroup D} [hSn : S
     rw [MulAut.conjNormal_apply] at h2
     exact h2.symm
   have hL₂C : twoResidual G₂ ≤ Subgroup.centralizer (S : Set D) := by
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun y hy => ?_
     obtain ⟨hyG, hyo⟩ := hy
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
@@ -425,7 +389,7 @@ theorem gl32_of_amalgam (h : IsGoldschmidtTriple G₁ G₂) (hO : Open.pCore 2 D
     have hPsyl : IsSylowIn 2 (G₁ ⊓ G₂ ⊓ S) S :=
       F6.isSylowIn_inf_of_isSubnormal hX (F6.isSylowTwoOf_inf_top h)
     have hP4 := card_eq_of_isSylowIn hPsyl (a := 2) (m := 15)
-      (by rw [Nat.card_congr e.toEquiv, card_alt5]; norm_num) (by decide)
+      (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]; norm_num) (by decide)
     rw [hle, Subgroup.card_bot] at hP4
     norm_num at hP4
   · obtain ⟨e⟩ := hS3

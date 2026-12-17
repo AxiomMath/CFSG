@@ -38,8 +38,8 @@ theorem twoOmega_holds : TwoOmega := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   have hfac := normalizes_factorL2 hK4 hd hπs hctx.sup hctx.comm hctx.inf
-    (isQuasisimple_of_simple_nonabelian hctx.simple₁ hctx.nab₁)
-    (isQuasisimple_of_simple_nonabelian hctx.simple₂ hctx.nab₂)
+    (OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hctx.simple₁ hctx.nab₁)
+    (OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hctx.simple₂ hctx.nab₂)
     (ne_bot_of_nonabelian hctx.nab₁) (ne_bot_of_nonabelian hctx.nab₂) hctx.aL₁ hctx.aL₂
   have hL := hL_of_normalizes_factor hd hfac
   have ha2 : a * a = 1 := by rw [← pow_two]; exact hctx.a2

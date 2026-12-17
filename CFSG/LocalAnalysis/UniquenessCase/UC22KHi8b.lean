@@ -38,7 +38,6 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B5FinOut
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69E22Pre
 public import CFSG.Quasithin.Background.B69Final
 public import CFSG.Quasithin.Background.B69Iso
@@ -57,8 +56,6 @@ public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.CGT.PushingUpLit.LIT.Foote.GroupAux
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.SmallCases.EvenLie.Chevalley
@@ -68,7 +65,6 @@ import CFSG.ClassicalInvolution.SmallCases.EvenLie.Unitary
 import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 import CFSG.GH74.GLS.C3.Layer1.Split
 import CFSG.GH74.GLS.C3.Layer3.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.IVK.A7.Glue
 import CFSG.GH74.GLS.IVK.L2.BN
 import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -81,12 +77,10 @@ import CFSG.GH74.GLS.IVK.L2.Lemma14f
 import CFSG.GH74.GLS.IVK.L2.Lemma14j
 import CFSG.GH74.GLS.IVK.L2.Lemma19b
 import CFSG.GH74.GLS.IVK.Prod.Lemma31
-import CFSG.GH74.GLS.IVK.Proofs
 import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-import CFSG.GH74.GLS.IVK.Statements
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -105,13 +99,9 @@ import CFSG.Milestones.ASVolI.C4
 import CFSG.Quasithin.Background.B3ThreeModel
 import CFSG.Quasithin.Background.B3ThreeStruct
 import CFSG.Quasithin.Background.B610Two
-import CFSG.Quasithin.Background.C116Three.L3Local
-import CFSG.Quasithin.Background.C116Two.FixMod
-import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 import CFSG.Quasithin.Background.C126HoldsFinal
 import CFSG.Quasithin.Background.C129NativeMain
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.C2
 import CFSG.Quasithin.Background.C2PushH129
 import CFSG.Quasithin.Background.D2Y13
 import CFSG.Quasithin.Background.E6Gamma
@@ -142,10 +132,7 @@ import CFSG.Quasithin.EmptyFaithful.S1565E
 import CFSG.Quasithin.EmptyFaithful.S1565G
 import CFSG.Quasithin.EmptyFaithful.S1565J
 import CFSG.Quasithin.EmptyFaithful.S1565L17
-import CFSG.Quasithin.EmptyFaithful.S1565L18
-import CFSG.Quasithin.EmptyFaithful.S1565M1
 import CFSG.Quasithin.EmptyFaithful.S1565M11
-import CFSG.Quasithin.EmptyFaithful.S1565M12
 import CFSG.Quasithin.EmptyFaithful.S1565M13
 import CFSG.Quasithin.EmptyFaithful.S1565M3
 import CFSG.Quasithin.EmptyFaithful.SBd3L3
@@ -182,7 +169,6 @@ import CFSG.Sporadic.Schreier.J4SNoCompCover
 import CFSG.Sporadic.Schreier.MathieuOddCore
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 import CFSG.Walter.Ree.Thompson2.BaseFin
-import CFSG.Walter.ReeOrder.WardLocal
 import CFSG.Walter.W67.Section8.Prop83
 import CFSG.Walter.W67.W2Lemma26A
 import Certificates.Certificate7000
@@ -197,6 +183,10 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GH74.GLS.IVK.Statements.Sec11
+import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -232,12 +222,12 @@ theorem KLift.isNaturalL2Prime (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D 
   have hIU : Ii ≤ D.U := P22x.proofIi_le D (preN_le_M D (Nb i))
   have hb : bsub e Ii = natIi ρ Nbar (Nb i) := bsub_proofIi D e ρ hc hNbN
   obtain ⟨n, hn, F, _, _, hF, -, -, -, φ, ψ, hψB, hψA, hψs, hψφ⟩ := d.nat i
-  have := P22y.charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hLIi : K ≤ normalizer (Ii : Set G) := hK.le_normalizer_proofIi
-  have hVL : ⁅Ii, K⁆ ≤ Ii := commutator_le_of_normalizer le_rfl hLIi
+  have hVL : ⁅Ii, K⁆ ≤ Ii := commutator_le_of_le_of_normalizer le_rfl hLIi
   have hVLU : ⁅Ii, K⁆ ≤ D.U := hVL.trans hIU
   have hLnorm : K ≤ normalizer ((⁅Ii, K⁆ : Subgroup G) : Set G) := fun l hl =>
-    mem_normalizer_commutator (hLIi hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator_of_mem (hLIi hl) (Subgroup.le_normalizer hl)
   have hπmem : ∀ l : ↥K, ((QuotientGroup.mk' (kerAct D.M D.U).normalCore).comp (Subgroup.inclusion hKM)) l ∈ Nb i :=
     fun l => hK.mk_mem l.2
   set πL : ↥K →* ↥(Nb i) :=
@@ -455,7 +445,7 @@ theorem KLift.le_commutator (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D Ch)
       exact (jOf_le_proofS D).trans hSI
     exact (uc22p22xg_proofEiHat_ne_bot D Ch h2 h3 h51 hH c m Nb hNb i).1 hEi
   ·
-    refine le_of_commutator_eq_self (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
+    refine le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 K).trans hKW) (fun k hk => ?_) hK.perfect
     have hkb : (⟨_, hK.mk_mem hk⟩ : ↥(Nb i)) ∈ Q := by
       rw [htop]
@@ -490,11 +480,11 @@ theorem KLift.isSylowTwoOf_sup (D : Data G) (Ch : Choice2011 G) (h2 : S22_3_2 D 
     rw [← CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
     exact jOf_sup_eq D K
   have hJ : ⁅proofIi D (preN D (Nb i)), CFSG.ASVolI.ChB.Jj (D.T ⊓ K ⊔ proofS D) 0⁆ ≠ ⊥ := by
-    rw [P22s.Jj_zero, hJT]
+    rw [ASVolI.burnsideB2a_Jj_zero, hJT]
     exact (uc22p22xg_proofEiHat_ne_bot D Ch h2 h3 h51 hH c m Nb hNb i).1
   obtain ⟨-, hsylX, -⟩ := CFSG.ASVolI.as_B_6_10 G (K ⊔ proofS D) (D.T ⊓ K ⊔ proofS D) Mx
     (proofIi D (preN D (Nb i))) K n hMP hF hred hsub hnat hJ
-  rw [P22s.baumOf_eq, baum_sup_eq D K] at hsylX
+  rw [ASVolI.burnsideB2a_baumOf_eq_baum, baum_sup_eq D K] at hsylX
   have hKSK := KLift.le_commutator D Ch h2 h3 h51 hH c hNb hK h6
   have hSX : proofS D ≤ ⨆ l ∈ K, (proofS D).map (MulAut.conj l).toMonoidHom := fun s hs =>
     Subgroup.mem_iSup_of_mem 1 (Subgroup.mem_iSup_of_mem K.one_mem ⟨s, hs, by simp⟩)

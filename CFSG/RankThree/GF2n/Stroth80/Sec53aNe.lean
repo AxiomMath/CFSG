@@ -26,7 +26,7 @@ theorem Ctx.hBC_iff_vone_ne (h34 : Stroth34Statement) (hRoot : Stroth310RootStat
   set V1 : Subgroup G := Vone Q B (conjSubgroup r B) V with hV1def
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hV1Q : V1 ≤ Q := vone_le_Q hVQ
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZV1 : Z ≤ V1 := Z_le_vone
   have hVleV1 : V ≤ V1 := le_inf le_sup_right le_sup_right
   have hrM : r ∈ M := hc.Rt_le_M t hr

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Gen
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
 public import CFSG.CharacterTheory.Semidihedral.Principal.ParameterFiveTorusNormalizerSupport
+import CFSG.Mathlib.Data.Nat.ModEq
 
 public section
 
@@ -29,24 +30,6 @@ private theorem s16h_pow_three_eq_one_of_mem {W : Type} [Group W]
   have h := pow_card_eq_one' (G := ↥L) (x := (⟨l, hl⟩ : ↥L))
   rw [hL] at h
   simpa using congrArg Subtype.val h
-
-private theorem s16h_even_of_two_pow_modEq_one {r : ℕ} (h : 2 ^ r ≡ 1 [MOD 3]) : Even r := by
-  rcases Nat.even_or_odd' r with ⟨k, hk | hk⟩
-  · rw [hk]
-    exact even_two_mul k
-  · exfalso
-    have h4 : (4 : ℕ) ≡ 1 [MOD 3] := by decide
-    have hp : (2 : ℕ) ^ (2 * k + 1) ≡ 2 [MOD 3] := by
-      have h1 : (2 : ℕ) ^ (2 * k + 1) = 4 ^ k * 2 := by
-        rw [pow_succ, pow_mul]
-        norm_num
-      rw [h1]
-      simpa using (h4.pow k).mul (Nat.ModEq.refl 2)
-    have h' : (2 : ℕ) ^ (2 * k + 1) ≡ 1 [MOD 3] := by
-      rw [hk] at h
-      exact h
-    have h21 : (2 : ℕ) ≡ 1 [MOD 3] := hp.symm.trans h'
-    norm_num at h21
 
 theorem s16h_three_le_rk_of_inverts_Z3 {W : Type} [CommGroup W] [Finite W]
     (_hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} (hL : Nat.card ↥L = 3)
@@ -165,7 +148,7 @@ theorem s16h_even_rk_of_fpf_three {W : Type} [CommGroup W] [Finite W]
   have hmod : 2 ^ rk ↥X ≡ 1 [MOD 3] := by
     rw [← hcard]
     exact (Nat.modEq_iff_dvd' Nat.card_pos).mpr hdvd |>.symm
-  exact s16h_even_of_two_pow_modEq_one hmod
+  exact even_of_two_pow_modEq_one hmod
 
 theorem s16h_z3_commute_of_rk_le_two {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} (hL : Nat.card ↥L = 3)

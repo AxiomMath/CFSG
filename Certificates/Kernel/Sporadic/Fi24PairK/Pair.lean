@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.Fi24PairK.PcBound
 public import Certificates.Kernel.Sporadic.Fi24PairK.Checks.O0
 public import Certificates.Kernel.Sporadic.Fi24PairK.Checks.O1
 import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Certificates.Kernel.HOrbSound
 
 public section
 
@@ -110,7 +111,7 @@ theorem chain_ge {D : ChainData} {m o : ℕ} (hm : 0 < m) (ho : o + m ≤ 18)
     have hstab : clvl D (i + 1) ≤ MulAction.stabilizer J (b i) := by
       refine lvlGroup_le (cgs D) _ fun k hk1 hk2 => ?_
       have hk := List.all_eq_true.1 hf' _ (fl_mem_lvW hk1 hk2)
-      rw [andB_eq, Bool.and_eq_true] at hk
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hk
       have hfix := fixW_spec hk.2 D.base[i]! (mem_take_succ (by omega))
       rw [MulAction.mem_stabilizer_iff, hb i (by omega)]
       apply Fin.ext
@@ -129,12 +130,12 @@ theorem chain_ge {D : ChainData} {m o : ℕ} (hm : 0 < m) (ho : o + m ≤ 18)
               (CFSG.KD.Fi24PairK.nthN CFSG.KD.Fi24PairK.midL (o + i)) D.base[i]! (D.sizes.getD i 0))
             (orbW NV (lvW D i) (CFSG.KD.Fi24PairK.nthN CFSG.KD.Fi24PairK.rd (o + i)) D.base[i]!
               (D.sizes.getD i 0)))) = true := hc
-    rw [andB_eq, Bool.and_eq_true] at hc'
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hc'
     rw [hb i hi]
-    rcases orB_trueP hc'.2 with h | h
+    rcases CFSG.KD.Fi24FreeK.or_t hc'.2 with h | h
     · exact orbSP_le ptHyp netOK_all net0 net1 (fun w hw => List.all_eq_true.1 hc'.1 w hw)
         (clvl D i) (fun w hw => wEl_fl_mem hw) (hbase i hi) h
-    rcases orB_trueP h with h | h
+    rcases CFSG.KD.Fi24FreeK.or_t h with h | h
     · exact orbMP_le ptHyp netOK_all net0 net1 (fun w hw => List.all_eq_true.1 hc'.1 w hw)
         (clvl D i) (fun w hw => wEl_fl_mem hw) (hbase i hi) h
     · exact orbW_le ptHyp netOK_all net0 net1 (fun w hw => List.all_eq_true.1 hc'.1 w hw)

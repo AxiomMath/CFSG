@@ -142,8 +142,8 @@ theorem inOmega6_mul
     {g g' : G} (hg : InOmega6 ψA B g) (hg' : InOmega6 ψA B g') : InOmega6 ψA B (g * g') := by
   obtain ⟨k₁, hk₁, i, j, rfl⟩ := hg
   obtain ⟨k₂, hk₂, a, b, rfl⟩ := hg'
-  have hwN := hN (mem_sup_left (le_normalizer (w_mem (ψA := ψA))))
-  have hcN := hN (mem_sup_left (le_normalizer (c1_mem (ψA := ψA))))
+  have hwN := hN (Subgroup.mem_sup_left (le_normalizer (w_mem (ψA := ψA))))
+  have hcN := hN (Subgroup.mem_sup_left (le_normalizer (c1_mem (ψA := ψA))))
   set c := w ψA ^ i * c1 ψA ^ j with hc
   have hcN' : c ∈ normalizer ((centralizer (A : Set G) ⊓ centralizer (B : Set G) :
       Subgroup G) : Set G) := mul_mem (zpow_mem hwN i) (zpow_mem hcN j)

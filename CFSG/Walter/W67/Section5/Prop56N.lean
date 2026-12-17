@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.W67.Section5.Prop56R
 public import CFSG.Walter.W67.Section5.P56Free
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -76,23 +80,13 @@ theorem le_of_pow_dvd {t e u w : ℕ} (hu : ¬ 3 ∣ u) (hw : w ≠ 0) (h : 3 ^ 
   have h1 := (Nat.prime_three.pow_dvd_iff_le_factorization hne).mp h
   rw [Nat.factorization_mul (by positivity) hw, Nat.factorization_mul (by positivity) hu0,
     Nat.Prime.factorization_pow Nat.prime_three] at h1
-  simp only [Finsupp.add_apply, Finsupp.single_eq_same] at h1
+  simp only [add_apply, Finsupp.single_eq_same] at h1
   rw [Nat.factorization_eq_zero_of_not_dvd hu] at h1
   omega
 
 end Sec56
 
 namespace Std
-
-theorem E_comm_all
-    (s : Std G) : ∀ a ∈ s.fr.E, ∀ b ∈ s.fr.E, a * b = b * a := by
-  obtain ⟨g, -, hgen⟩ := s.fr.exists_generator_E
-  rw [s.F_eq_bot, sup_bot_eq] at hgen
-  intro a ha b hb
-  rw [← hgen] at ha hb
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← zpow_add, ← zpow_add, add_comm]
 
 end Std
 
@@ -118,7 +112,7 @@ theorem E_le_normalizer_zpowers {b₀ : G} (hb₀ : b₀ ∈ f5.B) :
       have := congrArg Subtype.val hi
       simpa using this
     rw [← hi', ← conj_zpow, ← hk', ← zpow_mul, ← zpow_mul, mul_comm]
-  apply Sec53.mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   obtain ⟨k, hk⟩ := hpow
@@ -187,14 +181,14 @@ theorem fpf_of_isPGroup
   set C := Q ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) with hCdef
   have hEb := f5.E_le_normalizer_zpowers hb
   have hP₀C : P₀ ≤ Subgroup.normalizer (C : Set G) := fun e he =>
-    Sec54.mem_normalizer_inf (hEQ (hP₀E he))
-      (Sec54.mem_normalizer_centralizer (hEb (hP₀E he)))
+    mem_normalizer_inf_C (hEQ (hP₀E he))
+      (mem_normalizer_centralizer_of (hEb (hP₀E he)))
   have hC3 : IsPGroup 3 C := hQ.to_le inf_le_left
   have hinf : C ⊓ P₀ = ⊥ := by
     have := f5.inf_E_eq_bot h26i hp hQ hBQ
     rw [eq_bot_iff, ← this]
     exact inf_le_inf inf_le_left hP₀E
-  have hcard := Sec54.card_sup_eq_mul hP₀C hinf
+  have hcard := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hP₀C hinf
   have hle : C ⊔ P₀ ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
     sup_le (inf_le_right.trans (Subgroup.centralizer_le_normalizer _)) (hP₀E.trans hEb)
   have hdvd := Subgroup.card_dvd_of_le hle
@@ -208,7 +202,7 @@ theorem fpf_of_isPGroup
   have hC1 := Subgroup.eq_bot_of_card_eq C hk
   have hyC : y ∈ C := by
     refine Subgroup.mem_inf.mpr ⟨hyQ, ?_⟩
-    rw [Sec52.centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     exact hby.symm
   rw [hC1, Subgroup.mem_bot] at hyC
   exact hyC
@@ -286,7 +280,7 @@ theorem card_inf_centralizer_le
   have hDN : Subgroup.centralizer (X : Set G) ⊓ s.fr.E ≤
       Subgroup.normalizer ((s.L X : Subgroup G) : Set G) := by
     intro d hd
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     have hdN : d ∈ Subgroup.normalizer (X : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hd).1
@@ -307,12 +301,12 @@ theorem card_inf_centralizer_le
     Subgroup.mem_centralizer_iff.mpr fun y hy => s.E_comm_all y (hXE hy) e (hP₀E he)
   set C := Q ⊓ Subgroup.centralizer (X : Set G) with hCdef
   have hP₀C : P₀ ≤ Subgroup.normalizer (C : Set G) := fun e he =>
-    Sec54.mem_normalizer_inf (hEQ (hP₀E he)) (Subgroup.le_normalizer (hP₀CX he))
+    mem_normalizer_inf_C (hEQ (hP₀E he)) (Subgroup.le_normalizer (hP₀CX he))
   have hinf : C ⊓ P₀ = ⊥ := by
     have := f5.inf_E_eq_bot h26i hp hQ hBQ
     rw [eq_bot_iff, ← this]
     exact inf_le_inf inf_le_left hP₀E
-  have hcard := Sec54.card_sup_eq_mul hP₀C hinf
+  have hcard := ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hP₀C hinf
   have hle : C ⊔ P₀ ≤ Subgroup.centralizer (X : Set G) := sup_le inf_le_right hP₀CX
   have hdvd := (Subgroup.card_dvd_of_le hle).trans hdvdC
   rw [hcard, hP₀card] at hdvd
@@ -321,7 +315,7 @@ theorem card_inf_centralizer_le
   rw [hj, ← pow_add, hLe] at hdvd
   have h2 := Sec56.le_of_pow_dvd hu Nat.card_pos.ne' hdvd
   have hCC : Q ⊓ Subgroup.centralizer ({x} : Set G) = C := by
-    rw [hCdef, hXdef, centralizer_zpowers_eq]
+    rw [hCdef, hXdef, centralizer_zpowers']
   rw [hCC, hj, Hyp.q, hp, hf]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
@@ -371,7 +365,7 @@ theorem card_inf_centralizer_pow_three_and_lift
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN₀GΓ).toEquiv
     exact f5.three_not_dvd_B hp ((h1 ▸ h3).trans (Subgroup.card_dvd_of_le hN₀GB))
   have hxN₀ : x' ∈ Subgroup.normalizer (N₀ : Set Γ) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro n hn
     rw [hmemN₀] at hn ⊢
     obtain ⟨_, ⟨b, rfl⟩, hnb⟩ := hn

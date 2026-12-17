@@ -10,10 +10,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointP
 
 open Subgroup CFSG.Open
 
-theorem conj_ne_one {G : Type} [Group G] {y : G} (hy1 : y ≠ 1) (m : G) : m * y * m⁻¹ ≠ 1 := by
-  intro h0
-  exact hy1 ((MulEquiv.map_eq_one_iff (MulAut.conj m)).mp h0)
-
 namespace FusionData
 
 variable {G : Type} [Group G] [Finite G] {p n : ℕ} {F : Type} [Field F] {f : F → G} {x : G}

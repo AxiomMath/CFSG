@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2202
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21A02
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -139,7 +140,7 @@ theorem stdCent_normalizer_alpha'
         _ = z := by group
     have h2 : conjSub g (Subgroup.closure ({z, t} : Set G)) =
         Subgroup.closure ({z, g * t * g⁻¹} : Set G) := by
-      rw [T7A.conjSub_closure_pair, hgz]
+      rw [Asc77.conjSub_closure_pair, hgz]
     have hαz := hs.alpha_zt h
     have hαeq : alphaOf (Subgroup.closure ({x * y, z} : Set G)) =
         alphaOf (Subgroup.closure ({u, z} : Set G)) := by
@@ -249,7 +250,7 @@ theorem c21_16_of_conj
     · have hN : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := fun n hn =>
         mem_normalizer_iff_conjSub_eq.mpr (hs.conj_alpha_of_mem_centralizer h
-          (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
+          (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
       exact h.exists_mem_conj_of_dstarComp heq ((h.mGrp_le_rLayer_tz heq).trans hD) hN
   have htop := Q3T8.Asc77.thmE_apply hE h.std.stand h.std.hz h.std.hK' h.std.hne hstd htrans
   have hnormal : (alphaOf (Subgroup.closure ({u, z} : Set G))).Normal :=

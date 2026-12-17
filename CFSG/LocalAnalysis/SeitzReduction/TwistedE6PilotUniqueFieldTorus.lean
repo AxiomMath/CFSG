@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotUniqueFieldTorus
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -27,10 +29,6 @@ theorem monomialHom_transpose_eq_cartanChar {τ : Tag} (c : Fin τ.rank → Kˣ)
   rw [monomialHom_apply]
   rfl
 
-theorem units_map_units_map_of_involutive (hσσ : ∀ c, σ (σ c) = c) (u : Kˣ) :
-    Units.map σ.toMonoidHom (Units.map σ.toMonoidHom u) = u :=
-  Units.ext (hσσ (u : K))
-
 theorem cartanChar_graphFieldTuple (c : Fin TwistTag.E6.tag.rank → Kˣ)
     (l : Fin TwistTag.E6.tag.rank) :
     cartanChar (fun i => Units.map σ.toMonoidHom (c (TwistTag.E6.perm i))) l =
@@ -45,7 +43,7 @@ theorem cartanChar_graphFieldTuple_eq (hσσ : ∀ c, σ (σ c) = c)
     (hl : ∀ i, cartanChar c (TwistTag.E6.perm i) = Units.map σ.toMonoidHom (cartanChar c i)) :
     cartanChar (fun i => Units.map σ.toMonoidHom (c (TwistTag.E6.perm i))) = cartanChar c := by
   funext l
-  rw [cartanChar_graphFieldTuple, hl, units_map_units_map_of_involutive hσσ]
+  rw [cartanChar_graphFieldTuple, hl, units_map_map hσσ]
 
 theorem pow_three_eq_one_of_cartanChar_eq_one {x : Fin TwistTag.E6.tag.rank → Kˣ}
     (hx : cartanChar x = 1) : x ^ 3 = 1 := by
@@ -84,7 +82,7 @@ theorem compat_descendTuple (hσσ : ∀ c, σ (σ c) = c) {c : Fin TwistTag.E6.
   refine ⟨fun i => ?_, ?_⟩
   · have h3 := congrFun hx3 (TwistTag.E6.perm i)
     simp only [Pi.pow_apply, Pi.mul_apply, Pi.inv_apply, Pi.one_apply, hFc, hpp] at h3 ⊢
-    rw [map_mul, map_inv, map_pow, units_map_units_map_of_involutive hσσ]
+    rw [map_mul, map_inv, map_pow, units_map_map hσσ]
     rw [mul_pow, inv_pow, mul_inv_eq_one] at h3
     exact sq_mul_inv_eq_of_pow_three_eq h3.symm
   · rw [cartanChar_eq_zpowMatrix, map_mul, map_inv, map_pow, ← cartanChar_eq_zpowMatrix,
@@ -140,11 +138,6 @@ theorem fixSubgroup_graphField_eq_twistedE6 (σ : K ≃+* K) (hσσ : ∀ c, σ 
   refine MonoidHom.ext fun g => Subtype.ext ?_
   rw [MulEquiv.coe_toMonoidHom, MulAut.mul_apply, coe_diagramConjAut, coe_entrywiseAdjointAut,
     coe_twistC, twistHom_apply]
-
-theorem sigma_apply_apply_of_sq_eq_one_twistedE6 {σ : K ≃+* K} (hσ2 : σ ^ 2 = 1) (c : K) :
-    σ (σ c) = c := by
-  have h := congrArg (fun φ : K ≃+* K => φ c) hσ2
-  simpa only [pow_two, RingAut.mul_apply, RingAut.one_apply] using h
 
 
 theorem fixSubgroup_graphField_perfect_card_twistedE6 {f : ℕ} (hf : 1 ≤ f)

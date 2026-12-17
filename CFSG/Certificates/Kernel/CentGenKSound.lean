@@ -9,11 +9,6 @@ namespace CFSG.KC.CentGenK
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch
 
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bA (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem bN (c : Bool) : Bool.rec (motive := fun _ => Bool) true false c = !c := by
   cases c <;> rfl
 
@@ -65,13 +60,13 @@ theorem runK_cons (n w m nw idn nr : Nat) (H : List Nat) (r : Nat) (prog : List 
           (runK n w m nw idn nr H prog K
             (setR R (opK r) (pcomp n w m (getR idn R (opA r)) (getR idn R (opB r)))))
           (Nat.beq (opC r) 0)) := by
-  simp only [runK, sB, bA]
+  simp only [runK, CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq]
 
 theorem neAll_succ (n w m f e c acc : Nat) :
     neAll n w m f e (c + 1) acc =
       (Bool.rec (motive := fun _ => Bool) true false (Nat.beq f acc) &&
         neAll n w m f e c (pcomp n w m e acc)) := by
-  simp only [neAll, sB, bA]
+  simp only [neAll, CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq]
 
 section Abstract
 
@@ -232,7 +227,7 @@ theorem cgK_spec {A B : Nat} {a b : Equiv.Perm (Fin n)} (hA : PRep n w A a) (hB 
       s₁ * e = e * s₁ ∧ s₂ * f = f * s₂ ∧
       a ∈ Subgroup.closure {s₁, s₂} ∧ b ∈ Subgroup.closure {s₁, s₂} := by
   unfold cgK at h
-  simp only [sB, bA, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hsz, hA0, hB0, h⟩ := h
   have psA : PS n w A a := ⟨hA, Nat.eq_of_beq_eq_true hA0⟩
   have psB : PS n w B b := ⟨hB, Nat.eq_of_beq_eq_true hB0⟩
@@ -242,7 +237,7 @@ theorem cgK_spec {A B : Nat} {a b : Equiv.Perm (Fin n)} (hA : PRep n w A a) (hB 
   obtain ⟨R1, -, hR1, hfin⟩ := runK_sim hsz _ D.hints _ D.prog1 _ (initA a b) (hlen A B D.nx1)
     (ps_init hsz psA psB) h
   unfold finK at hfin
-  simp only [sB, bA, bN, Bool.and_eq_true] at hfin
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, bN, Bool.and_eq_true] at hfin
   obtain ⟨he, hf, hef, he1, hne, h2⟩ := hfin
   set S1 := runA (initA a b) D.prog1 D.is1 with hS1
   set S2 := runA (initA a b) D.prog1 D.is2 with hS2
@@ -267,9 +262,9 @@ theorem cgK_spec {A B : Nat} {a b : Equiv.Perm (Fin n)} (hA : PRep n w A a) (hB 
   have hgen2 : ∀ r, initA S1 S2 r ∈ Subgroup.closure ({S1, S2} : Set (Equiv.Perm (Fin n))) :=
     initA_mem _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   have ea : runA (initA S1 S2) D.prog2 D.ra = a :=
-    MOC.prep_unique (Nat.eq_of_beq_eq_true hra ▸ (hR2 D.ra).1) hA
+    Suz27216.suzPrep_eq (Nat.eq_of_beq_eq_true hra ▸ (hR2 D.ra).1) hA
   have eb : runA (initA S1 S2) D.prog2 D.rb = b :=
-    MOC.prep_unique (Nat.eq_of_beq_eq_true hrb ▸ (hR2 D.rb).1) hB
+    Suz27216.suzPrep_eq (Nat.eq_of_beq_eq_true hrb ▸ (hR2 D.rb).1) hB
   refine ⟨S1 ^ D.ke, S2 ^ D.kf, S1, S2, hs1, hs2, Subgroup.pow_mem _ hs1 _,
     Subgroup.pow_mem _ hs2 _, he, hf, hef, he1, fun k hk => ?_, (Commute.self_pow S1 D.ke).eq,
     (Commute.self_pow S2 D.kf).eq, ea ▸ runA_mem _ D.prog2 hgen2 D.ra,

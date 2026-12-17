@@ -228,24 +228,24 @@ theorem card_fixed_involution_alt9 {a : Perm (Fin 9)} (ha : a ∈ alternatingGro
       (Finset.univ.filter fun q : Fin 9 => a q = q).card = 5 := by
   classical
   have ha2 : a ^ 2 = 1 := by rw [sq]; exact hsq
-  have hev : 2 ∣ a.support.card := Perm.two_dvd_card_support ha2
-  have hnz : a.support.card ≠ 0 := fun h => h1 (Perm.card_support_eq_zero.mp h)
-  have hle : a.support.card ≤ 9 := by
-    have := Finset.card_le_univ a.support; simpa using this
-  have hfix : (Finset.univ.filter fun q : Fin 9 => a q = q).card = 9 - a.support.card := by
-    have : (Finset.univ.filter fun q : Fin 9 => a q = q) = a.supportᶜ := by
-      ext q; simp [Perm.mem_support]
+  have hev : 2 ∣ a.supportFinset.card := Perm.two_dvd_card_supportFinset ha2
+  have hnz : a.supportFinset.card ≠ 0 := fun h => h1 (Perm.card_supportFinset_eq_zero.mp h)
+  have hle : a.supportFinset.card ≤ 9 := by
+    have := Finset.card_le_univ a.supportFinset; simpa using this
+  have hfix : (Finset.univ.filter fun q : Fin 9 => a q = q).card = 9 - a.supportFinset.card := by
+    have : (Finset.univ.filter fun q : Fin 9 => a q = q) = a.supportFinsetᶜ := by
+      ext q; simp [Perm.mem_supportFinset_iff]
     rw [this, Finset.card_compl]; simp
-  have hfp : Fintype.card (Function.fixedPoints a) = 9 - a.support.card := by
+  have hfp : Fintype.card (Function.fixedPoints a) = 9 - a.supportFinset.card := by
     rw [Perm.card_fixedPoints, Perm.sum_cycleType]; simp
   have hsign := Perm.sign_of_pow_two_eq_one ha2
   rw [Perm.mem_alternatingGroup.mp ha, hfp] at hsign
-  have h3 : (-1 : ℤˣ) ^ (a.support.card / 2) = 1 := by
-    have : (Fintype.card (Fin 9) - (9 - a.support.card)) / 2 = a.support.card / 2 := by
+  have h3 : (-1 : ℤˣ) ^ (a.supportFinset.card / 2) = 1 := by
+    have : (Fintype.card (Fin 9) - (9 - a.supportFinset.card)) / 2 = a.supportFinset.card / 2 := by
       simp; congr 1; omega
     rw [this] at hsign
     exact hsign.symm
-  have h4 : Even (a.support.card / 2) := by
+  have h4 : Even (a.supportFinset.card / 2) := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd
     rw [hodd.neg_one_pow] at h3
@@ -253,8 +253,8 @@ theorem card_fixed_involution_alt9 {a : Perm (Fin 9)} (ha : a ∈ alternatingGro
   rw [hfix]
   obtain ⟨k, hk⟩ := hev
   obtain ⟨m, hm⟩ := h4
-  have : a.support.card = 2 * (m + m) := by
-    have : a.support.card / 2 = k := by omega
+  have : a.supportFinset.card = 2 * (m + m) := by
+    have : a.supportFinset.card / 2 = k := by omega
     omega
   omega
 
@@ -265,10 +265,10 @@ theorem exists_regular_alt9 (E : Subgroup (Perm (Fin 9))) (hEalt : E ≤ alterna
       ∀ q q' : Fin 9, q ≠ p → q' ≠ p → ∃ a ∈ E, a q = q' := by
   classical
   let fx : Perm (Fin 9) → ℕ := fun a => (Finset.univ.filter fun q : Fin 9 => a q = q).card
-  have hfx : ∀ a : Perm (Fin 9), fx a = 9 - a.support.card := by
+  have hfx : ∀ a : Perm (Fin 9), fx a = 9 - a.supportFinset.card := by
     intro a
-    have : (Finset.univ.filter fun q : Fin 9 => a q = q) = a.supportᶜ := by
-      ext q; simp [Perm.mem_support]
+    have : (Finset.univ.filter fun q : Fin 9 => a q = q) = a.supportFinsetᶜ := by
+      ext q; simp [Perm.mem_supportFinset_iff]
     simp only [fx]
     rw [this, Finset.card_compl]; simp
   have hnt : 1 < Nat.card E := by rw [hcard]; norm_num
@@ -279,7 +279,7 @@ theorem exists_regular_alt9 (E : Subgroup (Perm (Fin 9))) (hEalt : E ≤ alterna
   have hf : ∀ a ∈ E, a ≠ 1 → fx a = fx a₀ := by
     intro a haE ha1
     obtain ⟨π, -, hπ⟩ := hconj a₀ ha₀E ha₀1 a haE ha1
-    rw [hfx, hfx, ← hπ, Perm.card_support_conj]
+    rw [hfx, hfx, ← hπ, Perm.card_supportFinset_conj]
   have hf15 : fx a₀ = 1 ∨ fx a₀ = 5 :=
     card_fixed_involution_alt9 (hEalt ha₀E) (hinv a₀ ha₀E) ha₀1
   have hE8 : Fintype.card E = 8 := by rw [← Nat.card_eq_fintype_card]; exact hcard

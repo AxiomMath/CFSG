@@ -12,11 +12,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.Coordi
 
 namespace KU6T9
 
-theorem catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T] {Q : TauCeti.CFSGIndex → Prop}
-    (h : catalogIs T Q) (e : S ≃* T) : catalogIs S Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.trans f⟩⟩
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem chevTransfer_ne_bot {K T : Subgroup G} (hTK : T ≤ K) (hT : IsPGroup 2 T)
@@ -137,6 +132,6 @@ theorem u62t9_of_facts (hF : KU6FixCompFact) (G : Type) [Group G] [Finite G] : U
   have hF' := hF (PSimple 3 K) hK A' (chevTransfer 3 K T) hA'el (by rw [hA'card]; exact hA3)
     hTbp hTbne hTbnorm _ hα_mem hα_ne (chevTransfer 3 K M) hN3
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp haN hap hM
-  exact catalogIs_of_mulEquiv hF' e
+  exact catalogIs_of_mulEquiv_src hF' e
 
 end CFSG.LocalAnalysis.GLTheoremA

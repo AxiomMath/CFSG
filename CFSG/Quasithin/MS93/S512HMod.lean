@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S512TBad
 public import CFSG.Quasithin.MS93.S5A53
 public import CFSG.Quasithin.MS93.S5BL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -27,7 +30,7 @@ theorem le_centralizer_M_of_le_sup (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k 
   have hUn : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   have hFq : Nat.card F = 2 ^ k := hd.nat_card_eq
   have hSN : S ≤ Subgroup.normalizer (Zq M L : Set G) :=
-    S5.le_normalizer_of_commute fun s hs z hz => S5.commute_of_mem_Xq (hSX hs) hz.1
+    CFSG.q_normalizes_of_comm fun s hs z hz => S33.xq_comm (hSX hs) hz.1
   have hclaim : ∀ u : ↥(Uq M T L), (u : G) ∈ R → nv.vec u = 0 := by
     by_contra hne
     push Not at hne
@@ -87,20 +90,20 @@ theorem le_stabCenter_of_le_sup (h32 : S32) (hq2 : S5B.Q2Cent) (h : PUHyp M T L)
     (hRn : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer (R : Set _))
     (hSX : S ≤ XM _ (baseA (puAmalgam h.le))) (hRS : R ≤ S ⊔ imM h.le (Zq M L))
     (hSc : Nat.card S < (2 ^ k) ^ 4) : R ≤ stabCenter _ (baseA (puAmalgam h.le)) := by
-  rw [S5B.xm_baseA_eq h] at hRX hSX
-  obtain ⟨R₀, hR₀X, hR₀M, rfl⟩ := S5B.exists_eq_imM h.le hRX
-  obtain ⟨S₀, hS₀X, hS₀M, rfl⟩ := S5B.exists_eq_imM h.le hSX
+  rw [S5.xm_baseA_eq h] at hRX hSX
+  obtain ⟨R₀, hR₀X, hR₀M, rfl⟩ := S5.exists_eq_imM h.le hRX
+  obtain ⟨S₀, hS₀X, hS₀M, rfl⟩ := S5.exists_eq_imM h.le hSX
   have hZM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
   have hRn₀ : M ≤ Subgroup.normalizer (R₀ : Set G) := by
     rw [puAmalgam.stab_baseA] at hRn
     exact S512T.le_normalizer_of_imM h.le le_rfl hR₀M hRn
   have hRS₀ : R₀ ≤ S₀ ⊔ Zq M L := by
-    rw [← S5B.imM_sup_of_le h.le hS₀M hZM] at hRS
+    rw [← S33.imM_sup h.le hS₀M hZM] at hRS
     exact (imM_le_imM_iff h.le hR₀M).1 hRS
-  rw [S5B.card_imM h.le hS₀M] at hSc
+  rw [S33.card_imM h.le hS₀M] at hSc
   have hZc := S5B.zq_le_centralizer hq2 h hmin hb hd
   have key := le_centralizer_M_of_le_sup h hd (h32 G M T L h).2.1 hZc hR₀X hRn₀ hS₀X hRS₀ hSc
-  rw [S5B.stabCenter_baseA h.le]
+  rw [S5.stabCenter_baseA h.le]
   exact imM_mono h.le (le_inf hR₀M key)
 
 theorem uq_le_sup_of_ne_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
@@ -192,7 +195,7 @@ theorem uSub_le_sup_of_ne (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   obtain ⟨E₁, hE₁M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE'
   have hU : S5.uSub h.le L (g • baseA (puAmalgam h.le)) =
@@ -204,7 +207,7 @@ theorem uSub_le_sup_of_ne (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hne₀ : Uq M T L ⊓ Subgroup.centralizer (E₀ : Set G) ≠
       Uq M T L ⊓ Subgroup.centralizer (E₁ : Set G) := fun he => hne (by rw [he])
   have key := uq_le_sup_of_ne_M h hd hE₀M hE₁M hrel hrel' hne₀
-  rw [hU, ← Subgroup.map_sup, ← S5B.imM_sup_of_le h.le (inf_le_left.trans hUM)
+  rw [hU, ← Subgroup.map_sup, ← S33.imM_sup h.le (inf_le_left.trans hUM)
     (inf_le_left.trans hUM)]
   exact Subgroup.map_mono (imM_mono h.le key)
 

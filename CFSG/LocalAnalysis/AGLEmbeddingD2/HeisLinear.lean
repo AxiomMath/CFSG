@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisLinearElems
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisLinearResidual
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,18 +34,6 @@ theorem exists_orderOf_eq_five [Finite F] (h5 : 5 ∣ Nat.card F - 1) :
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have h : 5 ∣ Nat.card Fˣ := by rw [Nat.card_units]; exact h5
   exact exists_prime_orderOf_dvd_card' 5 h
-
-theorem cube_root_of_orderOf_eq_three {ω : Fˣ} (hω : orderOf ω = 3) :
-    (ω : F) ^ 2 + ω + 1 = 0 := by
-  have h3 : (ω : F) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← hω, pow_orderOf_eq_one, Units.val_one]
-  have h1 : (ω : F) - 1 ≠ 0 := by
-    intro h
-    have : ω = 1 := Units.ext (sub_eq_zero.1 h)
-    rw [this, orderOf_one] at hω
-    omega
-  have : ((ω : F) - 1) * ((ω : F) ^ 2 + ω + 1) = 0 := by linear_combination h3
-  exact (mul_eq_zero.1 this).resolve_left h1
 
 end Facts
 
@@ -108,8 +97,8 @@ theorem three_le_pRank_five_sl {m : ℕ} {F : Type} [Field F] [Finite F] [CharP 
       have hq : Nat.card F = 4 ^ k := by rw [hfc, hk, pow_mul]; norm_num
       rw [hq]
       simpa using Nat.sub_dvd_pow_sub_pow 4 1 k
-    obtain ⟨ω, hω⟩ := exists_orderOf_eq_three h3q
-    have hω' := cube_root_of_orderOf_eq_three (F := F) hω
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3q
+    have hω' := omega_sq_add (F := F) hω
     by_cases ho : ∃ a ∈ negIndices (rootDatum m F) (J.comap π'),
         ∃ b ∈ negIndices (rootDatum m F) (J.comap π'),
         ∃ c ∈ negIndices (rootDatum m F) (J.comap π'), a.val + 2 ≤ b.val ∧ b.val + 2 ≤ c.val

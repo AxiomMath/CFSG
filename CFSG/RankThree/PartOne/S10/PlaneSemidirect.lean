@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -133,30 +136,6 @@ theorem commute_inr_inl_of_smul_eq (c : B) (u : S) (h : c • u = u) :
         SemidirectProduct.inr c := by group
     _ = SemidirectProduct.inl u * SemidirectProduct.inr c := by rw [← h1]
 
-theorem mem_normalizer_of_commutes {G : Type*} [Group G] {U : Subgroup G} {x : G}
-    (h : ∀ u ∈ U, x * u = u * x) : x ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have e : x * g * x⁻¹ = g := by
-      calc x * g * x⁻¹ = g * x * x⁻¹ := by rw [h g hg]
-        _ = g := by group
-    rwa [e]
-  · intro hg
-    have h1 := h _ hg
-    have e : x * g * x⁻¹ = g := by
-      calc x * g * x⁻¹ = x⁻¹ * (x * (x * g * x⁻¹)) := by group
-        _ = x⁻¹ * ((x * g * x⁻¹) * x) := by rw [h1]
-        _ = g := by group
-    rwa [e] at hg
-
-theorem zpow_apply_eq_of_apply_eq {G D : Type*} [Group G] [Group D] (φ : G →* MulAut D) {g : G}
-    {d : D} (h : φ g d = d) (m : ℤ) : φ (g ^ m) d = d := by
-  have hmem : φ g ∈ MulAction.stabilizer (MulAut D) d := h
-  rw [map_zpow]
-  exact (MulAction.stabilizer (MulAut D) d).zpow_mem hmem m
-
 theorem zpow_smul_eq_of_smul_eq (c : B) {u : S} (h : c • u = u) (m : ℤ) : (c ^ m) • u = u := by
   have hmem : c ∈ MulAction.stabilizer B u := h
   exact (MulAction.stabilizer B u).zpow_mem hmem m
@@ -224,7 +203,7 @@ theorem succ_le_evenRank_of_normalizes {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     intro e w
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp w.2
     have h1 : β (SemidirectProduct.inr ((w : B))) e = e := by
-      have h2 := zpow_apply_eq_of_apply_eq β (hcE e e.2) m
+      have h2 := FeitThompson.apply_zpow_eq_self β (hcE e e.2) m
       rw [← map_zpow, hm] at h2
       exact h2
     exact commute_inl_inr_of_fixed β e (SemidirectProduct.inr (w : B)) h1

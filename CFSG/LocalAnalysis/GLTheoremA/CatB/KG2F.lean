@@ -151,7 +151,7 @@ theorem g2FieldLayerAt_of_fact (hF : G2FieldLayerS) : KMultA1.G2FieldLayerAt G :
   let φL : ↥(I.subgroupOf L) →* PSimple 3 L := (chevQuotHom 3 L).comp (I.subgroupOf L).subtype
   have hJeq : φL.range = (I.subgroupOf L).map (chevQuotHom 3 L) := by
     ext x
-    simp [φL, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [φL, Subgroup.mem_map]
   have hJsub : CFSG.Open.IsSubnormal φL.range (FP.fixSub (indAut 3 L b hb)) := by
     rw [hJeq]
     exact hsub

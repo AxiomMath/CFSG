@@ -6,6 +6,10 @@ public import CFSG.Mathlib.GroupTheory.ConjCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndTight
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -25,7 +29,7 @@ theorem exists_isKleinFour_le_of_bar {D : Subgroup G} {V : Subgroup (Bar D)} (hV
     ∃ W : Subgroup G, IsKleinFour W ∧ W ≤ D ⊓ centralizer ({τ} : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := Open.aschbacherThm5Core D with hOdef
-  have hOD : O ≤ D := AschbacherTheorem5.core_le D
+  have hOD : O ≤ D := AS76b.Lemma22Full.core_le D
   have hOodd : Odd (Nat.card O) := AschbacherTheorem5.core_odd D
   have hNO : ∀ x ∈ normalizer (D : Set G), x ∈ normalizer (O : Set G) := fun x hx =>
     normalizer_le_normalizer_core D hx
@@ -57,7 +61,7 @@ theorem exists_isKleinFour_le_of_bar {D : Subgroup G} {V : Subgroup (Bar D)} (hV
     have h1 : toBar D ⟨w, hwN⟩ ∈ V := hW₀V ▸ toBar_mem_bar D hw
     have h2 : toBar D (⟨w, hwN⟩ ^ 2) = toBar D 1 := by
       rw [map_pow, map_one]
-      exact sq_eq_one_of_isKleinFour hV h1
+      exact kleinFour_sq hV h1
     have h3 := toBar_injOn_of_isPGroup (D := D) hW₀p (u := ⟨w, hwN⟩ ^ 2) (v := 1)
       (by simpa using pow_mem hw 2) (one_mem _) h2
     exact congrArg Subtype.val h3
@@ -76,9 +80,9 @@ theorem exists_isKleinFour_le_of_bar {D : Subgroup G} {V : Subgroup (Bar D)} (hV
   have hW₀D : W₀ ≤ D := hW₀.le.trans inf_le_right
   have hkD : k ∈ D := (sup_le hW₀D hOD) hk
   refine ⟨conjugate W₀ k, ?_, le_inf (fun x hx => ?_) hkC⟩
-  · exact isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW₀4])
+  · exact isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW₀4])
       (sq_eq_one_of_mem_conjugate hW₀2 k)
-  · rw [mem_conjugate_iff] at hx
+  · rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 : k⁻¹ * (k * x * k⁻¹) * k = x := by group
     rw [← h1]
     exact mul_mem (mul_mem (inv_mem hkD) (hW₀D hx)) hkD
@@ -126,7 +130,7 @@ theorem tight_P {C Cg A : Subgroup G} (hCg : TightlyEmbedded Cg)
   set O := Open.aschbacherThm5Core C with hOdef
   set B := Cg ⊓ (C ⊔ A) with hBdef
   set P := B ⊔ O with hPdef
-  have hOC : O ≤ C := AschbacherTheorem5.core_le C
+  have hOC : O ≤ C := AS76b.Lemma22Full.core_le C
   have hCAN : C ⊔ A ≤ normalizer (C : Set G) := sup_le le_normalizer hAN
   have hBO : B ≤ normalizer (O : Set G) := fun b hb =>
     normalizer_le_normalizer_core C (hCAN (mem_inf.mp hb).2)
@@ -136,7 +140,7 @@ theorem tight_P {C Cg A : Subgroup G} (hCg : TightlyEmbedded Cg)
     intro v hv hv2
     have hvp : IsPGroup 2 (zpowers v) := IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, hv2, pow_one])
-    obtain ⟨k, hkP, hk⟩ := exists_conj_le_of_isSylowOf hAP (zpowers_le.mpr hv) hvp
+    obtain ⟨k, hkP, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hAP (zpowers_le.mpr hv) hvp
     have h1 : k ∈ ((O : Set G) * B) := by
       rw [← coe_mul_of_right_le_normalizer_left O B hBO, sup_comm]
       exact hkP
@@ -185,8 +189,8 @@ theorem tight_P {C Cg A : Subgroup G} (hCg : TightlyEmbedded Cg)
   have hzO : conjugate O z = O :=
     conjugate_eq_of_mem_normalizer (normalizer_le_normalizer_core C (hCAN hzCA))
   have hzP : z ∈ normalizer (P : Set G) := by
-    apply mem_normalizer_of_conjugate_eq
-    rw [hPdef, UnbalancedLayer.conjugate_sup, hzB, hzO]
+    apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
+    rw [hPdef, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, hzB, hzO]
   apply hyP
   have hOP : O ≤ P := le_sup_right
   have h1 : y = o' * z * o⁻¹ := by rw [hzdef]; group
@@ -213,11 +217,11 @@ private theorem centralizer_le_normalizer_rightConjugate {C : Subgroup G}
   have hmapnorm : (Subgroup.normalizer (C : Set G)).map
       (MulAut.conj g⁻¹).toMonoidHom =
       Subgroup.normalizer (rightConjugate C g : Set G) := by
-    simpa [rightConjugate, conjugate] using (GSThmB.conjugate_normalizer C g)
+    simpa [rightConjugate, conjugate] using (UnbalancedCorr.conjugate_normalizer C g)
   calc
     Subgroup.centralizer ({t} : Set G) =
         (Subgroup.centralizer ({c} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [Subgroup.map_conj_centralizer_singleton g⁻¹ c]
+      rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton g⁻¹ c]
       rw [show g⁻¹ * c * (g⁻¹)⁻¹ = t by simpa using hct']
     _ ≤ (Subgroup.normalizer (C : Set G)).map (MulAut.conj g⁻¹).toMonoidHom :=
       Subgroup.map_mono hcentc
@@ -266,9 +270,9 @@ theorem exists_isKleinFour_le_of_tight_thm3
       Subgroup.normalizer (C : Set G)) T := haA
   set CA := C ⊔ A with hCAdef
   have hCAN : CA ≤ Subgroup.normalizer (C : Set G) := sup_le hCN hAN
-  obtain ⟨S₀, hS₀, hAS₀⟩ := exists_isSylowOf_ge_of_le
+  obtain ⟨S₀, hS₀, hAS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge
     (le_inf le_sup_right le_normalizer : A ≤ CA ⊓ Subgroup.normalizer (A : Set G)) hAp
-  obtain ⟨S, hS, hS₀S⟩ := exists_isSylowOf_ge_of_le (hS₀.le.trans inf_le_left) hS₀.isPGroup
+  obtain ⟨S, hS, hS₀S⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hS₀.le.trans inf_le_left) hS₀.isPGroup
   have hAS : A ≤ S := hAS₀.trans hS₀S
   have hSN : IsSylowOf 2 (S ⊓ Subgroup.normalizer (A : Set G))
       (CA ⊓ Subgroup.normalizer (A : Set G)) := by
@@ -301,7 +305,7 @@ theorem exists_isKleinFour_le_of_tight_thm3
   have hCtight' : TightlyEmbedded (rightConjugate C g) :=
     CFSG.StandardSubgroupAPI.tightlyEmbedded_rightConjugate hCtight g
   set O := Open.aschbacherThm5Core C with hOdef
-  have hOC : O ≤ C := AschbacherTheorem5.core_le _
+  have hOC : O ≤ C := AS76b.Lemma22Full.core_le _
   have hPCA : (rightConjugate C g ⊓ (C ⊔ A)) ⊔ O ≤ C ⊔ A :=
     sup_le inf_le_right (hOC.trans le_sup_left)
   have hTP := isSylowOf_P hASyl hAN
@@ -395,7 +399,7 @@ theorem false_of_sylow_unique_involution_of_tight
   have hAC : A ⊓ C = ⊥ := overlap_sylow_inf_eq_bot _ hCtight g hg T
   have hASyl : IsSylowOf 2 A (rightConjugate (C) g ⊓
       normalizer (C : Set G)) := ⟨T, rfl⟩
-  obtain ⟨τ, hτA, hτ, hτZ⟩ := exists_involution_central hAp hT1
+  obtain ⟨τ, hτA, hτ, hτZ⟩ := exists_central_involution_of_ne_bot hAp hT1
   have hτ2 : τ ^ 2 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
   have hτ1 : τ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hτ; omega
   have huniq : ∀ x ∈ A, orderOf x = 2 → x = τ := by
@@ -407,9 +411,9 @@ theorem false_of_sylow_unique_involution_of_tight
       (isKleinFour_sup_zpowers hτ2 hx2' hτ1 hx1 hxτ (hτZ x hx).symm)
   set CA := C ⊔ A with hCAdef
   have hCAN : CA ≤ normalizer (C : Set G) := sup_le hCN hAN
-  obtain ⟨S₀, hS₀, hAS₀⟩ := exists_isSylowOf_ge_of_le
+  obtain ⟨S₀, hS₀, hAS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge
     (le_inf le_sup_right le_normalizer : A ≤ CA ⊓ normalizer (A : Set G)) hAp
-  obtain ⟨S, hS, hS₀S⟩ := exists_isSylowOf_ge_of_le (hS₀.le.trans inf_le_left) hS₀.isPGroup
+  obtain ⟨S, hS, hS₀S⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (hS₀.le.trans inf_le_left) hS₀.isPGroup
   have hAS : A ≤ S := hAS₀.trans hS₀S
   have hSN : IsSylowOf 2 (S ⊓ normalizer (A : Set G)) (CA ⊓ normalizer (A : Set G)) := by
     have h1 : S ⊓ normalizer (A : Set G) = S₀ := hS₀.eq_of_le
@@ -450,12 +454,12 @@ theorem false_of_sylow_unique_involution_of_tight
     rw [conjugate, Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective]
     change Y = conjugate (conjugate (C) g⁻¹) g ⊓
       conjugate (normalizer (C : Set G)) g
-    rw [UnbalancedLayer.conjugate_conjugate, inv_mul_cancel, UnbalancedLayer.conjugate_one,
-      GSThmB.conjugate_normalizer]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one',
+      UnbalancedCorr.conjugate_normalizer]
     rfl
   have hginv : g⁻¹ ∉ normalizer (C : Set G) := fun h1 => hg (by simpa using inv_mem h1)
   have hYcard : Nat.card Y = Nat.card ↥(rightConjugate (C) g⁻¹ ⊓
-      normalizer (C : Set G)) := by rw [hYconj, card_conjugate_eq_card]
+      normalizer (C : Set G)) := by rw [hYconj, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
   have hRSyl : IsSylowOf 2 R Y := by
     refine isSylowOf_of_card hRY ?_
     have hYpos : Nat.card Y ≠ 0 := Nat.card_pos.ne'
@@ -475,16 +479,16 @@ theorem false_of_sylow_unique_involution_of_tight
     intro V hV hVle
     have hVY : V ≤ Y := le_inf (hVle.trans inf_le_left) (hVle.trans (inf_le_right.trans hCτN))
     have hVp : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
-    obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hRSyl hVY hVp
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hRSyl hVY hVp
     set V' := conjugate V k with hV'def
     have hV'R : V' ≤ R := conjugate_le_of_forall hk
     have hV'2 : ∀ x ∈ V', x ^ 2 = 1 :=
-      sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hV hx) k
+      sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hV hx) k
     set U := ((V'.subgroupOf R).map factor.symm.toMonoidHom).map A.subtype with hUdef
     refine hrank U (map_subtype_le _) (isKleinFour_of_card_eq_four ?_ ?_)
     · rw [hUdef, card_map_of_injective A.subtype_injective,
         card_map_of_injective factor.symm.injective,
-        Nat.card_congr (subgroupOfEquivOfLe hV'R).toEquiv, hV'def, card_conjugate_eq_card,
+        Nat.card_congr (subgroupOfEquivOfLe hV'R).toEquiv, hV'def, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card,
         hV.card_four]
     · rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
       have hu2 : u ^ 2 = 1 := Subtype.ext (by

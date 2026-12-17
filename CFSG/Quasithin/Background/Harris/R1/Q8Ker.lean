@@ -4,6 +4,7 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.Quasithin.Background.Harris.R1.PermHom
 public import CFSG.Quasithin.Background.Harris.R1.QbetaOut
 public import CFSG.Quasithin.Background.Harris.R1.Split
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -30,7 +31,7 @@ theorem normal_eq_pCore_or_top (hs : IsSimpleGroup (OTwoQuot K1)) {X : Subgroup 
     refine le_antisymm (fun x hx => ?_) hQX
     have h1 : φ ⟨x, hXK hx⟩ ∈ X'.map φ := ⟨⟨x, hXK hx⟩, hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply] at h1
-    exact (SplitAux.mem_pCoreOf_iff_mem_pCore ⟨x, hXK hx⟩).mpr (QuotientGroup.eq_one_iff _ |>.mp h1)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hXK hx⟩).mpr (QuotientGroup.eq_one_iff _ |>.mp h1)
   · right
     intro k hk
     have h1 : φ ⟨k, hk⟩ ∈ X'.map φ := by rw [h]; exact Subgroup.mem_top _
@@ -39,7 +40,7 @@ theorem normal_eq_pCore_or_top (hs : IsSimpleGroup (OTwoQuot K1)) {X : Subgroup 
       apply QuotientGroup.eq.mp
       exact hxk
     have h3 : ((x⁻¹ * ⟨k, hk⟩ : ↥K1) : G) ∈ pCoreOf 2 K1 :=
-      (SplitAux.mem_pCoreOf_iff_mem_pCore _).mpr h2
+      (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
     have h4 : (x : G) ∈ X := hx
     have e : k = (x : G) * ((x⁻¹ * ⟨k, hk⟩ : ↥K1) : G) := by simp
     rw [e]
@@ -92,7 +93,7 @@ theorem exists_order_seven [Fintype Ω] (C : FamCtx K1 L2 S Zs Ω) (hc9 : Fintyp
   classical
   obtain ⟨e⟩ := hL
   have h504 : Nat.card (OTwoQuot K1) = 504 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num)]
     norm_num
   let : MulAction ↥K1 Ω := MulAction.compHom Ω C.D.act
   have : MulAction.IsPretransitive ↥K1 Ω := ⟨fun x y => by

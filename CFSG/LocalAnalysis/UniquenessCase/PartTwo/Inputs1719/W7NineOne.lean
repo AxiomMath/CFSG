@@ -47,7 +47,7 @@ theorem w7_9_1_5 {M I X Y H P : Subgroup G} (hIM : I ≤ M) (hIn : (I.subgroupOf
       IsPGroup.to_sup_of_normal_left' hO2 hP2 (hPM.trans hMO)
     have hlt : P < pCoreOf 2 I ⊔ P :=
       lt_of_le_of_ne le_sup_right (fun h => hOP (h ▸ le_sup_left))
-    obtain ⟨q, hq, hqP⟩ := _root_.IsConcreteLE.exists_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer hQ2 hlt)
+    obtain ⟨q, hq, hqP⟩ := _root_.exists_mem_notMem_of_lt (CFSG.Goldschmidt75.lt_inf_normalizer hQ2 hlt)
     have hqmem : q ∈ ((pCoreOf 2 I ⊔ P : Subgroup G) : Set G) := hq.1
     rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ (hPM.trans hMO)] at hqmem
     obtain ⟨a, ha, b, hb, rfl⟩ := hqmem

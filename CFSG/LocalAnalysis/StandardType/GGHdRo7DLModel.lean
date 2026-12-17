@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DLModelDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SULCoordSplit
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLin
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -65,32 +66,6 @@ private theorem hdRo7DLMoAux_iota_b0 {G : Type} [Group G] (p : ℕ) (Bs : Subgro
   · subst hi
     simp [hdRo7DLMoAux_single, Pi.single_eq_same]
   · simp [hdRo7DLMoAux_single, Pi.single_eq_of_ne, hi]
-
-private theorem hdRo7DLMoAux_coord_apply {p : ℕ} [Fact p.Prime] {n : ℕ}
-    (a : (Fin (n + 1) → ZMod p) ≃ₗ[ZMod p] (Fin (n + 1) → ZMod p))
-    (σ : Equiv.Perm (Fin (n + 1))) (c : Fin (n + 1) → ZMod p)
-    (ha : ∀ i, a (Pi.basisFun (ZMod p) (Fin (n + 1)) i) =
-      c i • Pi.basisFun (ZMod p) (Fin (n + 1)) (σ i))
-    (g : Fin (n + 1) → ZMod p) (i : Fin (n + 1)) :
-    (a g) (σ i) = c i * g i := by
-  have hg : g = ∑ j, g j • Pi.basisFun (ZMod p) (Fin (n + 1)) j := by
-    conv_lhs => rw [← Module.Basis.sum_repr (Pi.basisFun (ZMod p) (Fin (n + 1))) g]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Pi.basisFun_repr]
-  have h1 : a g = ∑ j, g j • (c j • Pi.basisFun (ZMod p) (Fin (n + 1)) (σ j)) := by
-    conv_lhs => rw [hg]
-    simp only [map_sum, map_smul, ha]
-  rw [h1, Finset.sum_apply]
-  rw [Finset.sum_eq_single i]
-  · rw [Pi.smul_apply, Pi.smul_apply, Pi.basisFun_apply, Pi.single_eq_same]
-    ring
-  · intro j _ hj
-    rw [Pi.smul_apply, Pi.smul_apply, Pi.basisFun_apply,
-      Pi.single_eq_of_ne (by exact fun h => hj (σ.injective h).symm)]
-    simp
-  · intro h
-    exact absurd (Finset.mem_univ i) h
 
 private theorem hdRo7DLMoAux_model {G : Type} [Group G] (p : ℕ) [Fact p.Prime]
     (Bs X : Subgroup G) (n : ℕ)
@@ -158,7 +133,7 @@ private theorem hdRo7DLMoAux_model {G : Type} [Group G] (p : ℕ) [Fact p.Prime]
       refine ⟨σ, c, hσ0, hc0, hcsign, hprod, fun f i => ?_⟩
       rw [← hdRo7DLMoAux_iota_apply, ← ggLin_apply_ofMul (p := p) ι ψ (τ f),
         hpointV (ι (Additive.ofMul (τ f))), hdRo7DLMoAux_iota_ofMul]
-      exact hdRo7DLMoAux_coord_apply a σ c ha (fun j => Multiplicative.toAdd (f j)) i
+      exact hdRo7CLinAux_coord_apply a σ c ha (fun j => Multiplicative.toAdd (f j)) i
     exact Subgroup.mem_map.mpr ⟨ψ, hmem, hgg⟩
 
 theorem d_linearModel_of_dcoord {G : Type} [Group G] (p : ℕ) [Fact p.Prime] (Bs X : Subgroup G)

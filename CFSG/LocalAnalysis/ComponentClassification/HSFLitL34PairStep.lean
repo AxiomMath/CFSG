@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34PairSq
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqInputs
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Make
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -103,13 +104,13 @@ theorem l34Lemma511PairStep_of_inputs
     have hgt : g⁻¹ * t * g = t := by
       rw [mul_assoc, ← hZS g hg, ← mul_assoc, inv_mul_cancel, one_mul]
     rcases conj_pair hs hsK horb hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have hgN : g ∈ N := mem_inf.mpr ⟨mem_inf.mpr ⟨hg, mem_normalizer_of_conjugate_eq h1⟩,
-        mem_normalizer_of_conjugate_eq h2⟩
+    · have hgN : g ∈ N := mem_inf.mpr ⟨mem_inf.mpr ⟨hg, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1⟩,
+        LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h2⟩
       exact ⟨mul_mem hgN hgN, ⟨fun _ => Or.inl (hsq₂ g hgN), fun _ => Or.inl (hsq₁ g hgN)⟩⟩
-    · have hgg₁ : conjugate K₁ (g * g) = K₁ := by rw [← conjugate_conjugate'', h1, h2]
-      have hgg₂ : conjugate K₂ (g * g) = K₂ := by rw [← conjugate_conjugate'', h2, h1]
+    · have hgg₁ : conjugate K₁ (g * g) = K₁ := by rw [← GF2Type.CenterFour.cj_conj_conj, h1, h2]
+      have hgg₂ : conjugate K₂ (g * g) = K₂ := by rw [← GF2Type.CenterFour.cj_conj_conj, h2, h1]
       have hg2N : g * g ∈ N := mem_inf.mpr ⟨mem_inf.mpr ⟨mul_mem hg hg,
-        mem_normalizer_of_conjugate_eq hgg₁⟩, mem_normalizer_of_conjugate_eq hgg₂⟩
+        LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hgg₁⟩, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hgg₂⟩
       refine ⟨hg2N, ?_⟩
       have e1 : g⁻¹ * (g * g) * g = g * g := by group
       have e2 : g⁻¹ * (g * g * t) * g = g * g * t := by
@@ -131,7 +132,7 @@ theorem l34Lemma511PairStep_of_inputs
   have he₁K : e₁ ∈ K₁ := (mem_inf.mp he₁).2
   have he₁2 : e₁ * e₁ = 1 := by rw [← pow_two, ← he₁o, pow_orderOf_eq_one]
   have he₁C₂ : e₁ ∈ coreActionKernel K₂ :=
-    le_coreActionKernel_of_ne hK₂u hK₁u hK₂p hK₁p hsK he₁K
+    HeSN.le_coreActionKernel_of_ne hK₂u hK₁u hK₂p hK₁p hsK he₁K
   have he₁N : e₁ ∈ N := mem_inf.mpr ⟨mem_inf.mpr ⟨he₁S, le_normalizer he₁K⟩,
     (mem_coreActionKernel.mp he₁C₂).1⟩
   have he₁C₁ : ¬ (e₁ ∈ coreActionKernel K₁ ∨ e₁ * t ∈ coreActionKernel K₁) := by
@@ -146,7 +147,7 @@ theorem l34Lemma511PairStep_of_inputs
   obtain ⟨ρ⟩ := AutL34.exists_real hperfL htypeL
   have hZN : S ⊓ L ⊓ centralizer ((S ⊓ L : Subgroup G) : Set G) ≤
       normalizer ((S ⊓ coreActionKernel L : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf' (le_normalizer (mem_inf.mp (mem_inf.mp hg).1).1)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (mem_inf.mp (mem_inf.mp hg).1).1)
       (normalizer_le_normalizer_coreActionKernel L (hSyl.1 (mem_inf.mp (mem_inf.mp hg).1).1))
   have hZQ' : e₁ ∈ ((S ⊓ L ⊓ centralizer ((S ⊓ L : Subgroup G) : Set G) ⊔
       S ⊓ coreActionKernel L : Subgroup G) : Set G) := hZQ

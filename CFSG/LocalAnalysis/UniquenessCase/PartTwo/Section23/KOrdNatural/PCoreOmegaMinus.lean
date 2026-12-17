@@ -29,7 +29,7 @@ private theorem minusRep_apply {K : Type} [Field K] {m : ℕ} (b c : K)
     (v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K) :
     minusRep K b c g v = ((g : GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K) :
       Matrix (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 private theorem minusRep_injective {K : Type} [Field K] {m : ℕ} (b c : K) :
     Function.Injective (minusRep (m := m) K b c) := by

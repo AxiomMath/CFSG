@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -115,13 +116,6 @@ theorem wordsOK_iff (ws : List (List Int)) (j : Nat) :
         rw [e] at h'
         exact h'
 
-theorem lenW_eq (ws : List (List Int)) : lenW ws = ws.length := by
-  induction ws with
-  | nil => rfl
-  | cons wd ws ih =>
-    show Nat.succ (lenW ws) = ws.length + 1
-    rw [ih]
-
 private theorem lettersFrom_nil (n : Nat) (gens : Int → Nat → Nat) (L : List (Nat → Nat)) :
     lettersFrom n gens L [] = L := rfl
 
@@ -152,24 +146,10 @@ private theorem getD_append_right' {α : Type _} (L L' : List α) (d : α) {l : 
     (h : L.length ≤ l) : (L ++ L').getD l d = L'.getD (l - L.length) d := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_append_right h]
 
-private theorem getD_append_pair (L : List (Nat → Nat)) (a b : Nat → Nat) (l : Nat) :
-    (L ++ [a, b]).getD l id = if l < L.length then L.getD l id
-      else if l = L.length then a else if l = L.length + 1 then b else id := by
-  by_cases h : l < L.length
-  · rw [ite_eq_left h, getD_append_left' _ _ _ h]
-  · rw [ite_eq_right h, getD_append_right' _ _ _ (Nat.not_lt.1 h)]
-    obtain ⟨k, rfl⟩ : ∃ k, l = L.length + k := ⟨l - L.length, by omega⟩
-    rw [Nat.add_sub_cancel_left]
-    rcases k with _ | _ | k
-    · simp
-    · simp
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      simp
-
 private theorem isPermN_getD_append {n : Nat} {L : List (Nat → Nat)} {a b : Nat → Nat}
     (hL : ∀ l, IsPermN n (L.getD l id)) (ha : IsPermN n a) (hb : IsPermN n b) (l : Nat) :
     IsPermN n ((L ++ [a, b]).getD l id) := by
-  rw [getD_append_pair]
+  rw [mb_getD_pair]
   split
   · exact hL l
   · split
@@ -339,9 +319,9 @@ private theorem letterTable_append {n w : Nat} (hw : n < 2 ^ w) {L : List (Nat �
     refine enc_congr fun l hl => ?_
     rw [getD_append_left' _ _ _ (by omega)]
   have eW : (L ++ [W, Wi]).getD (2 * j) id = W := by
-    rw [getD_append_pair, ite_eq_right (by omega), ite_eq_left (by omega)]
+    rw [mb_getD_pair, ite_eq_right (by omega), ite_eq_left (by omega)]
   have eWi : (L ++ [W, Wi]).getD (2 * j + 1) id = Wi := by
-    rw [getD_append_pair, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+    rw [mb_getD_pair, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
   have h1 : enc (n * w) (fun l => enc w ((L ++ [W, Wi]).getD l id) n) (2 * j + 1) =
       enc (n * w) (fun l => enc w (L.getD l id) n) (2 * j) + enc w W n * 2 ^ (n * w * (j + j)) := by
     rw [enc_succ, ← e0, eW, ← Nat.two_mul]
@@ -419,3 +399,42 @@ theorem lettersP_eq {n w A Ai B Bi : Nat} {gens : Int → Nat → Nat} (hn16 : n
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK
+
+public theorem mb_range {sh : Int → Int} (hsh : ∀ z, sh z = if 0 < z then z + 2 else z - 2)
+    {words : List (List Int)}
+    (hws : CFSG.KS.Mathieu.wordsOK ([[1], [2]] ++ words.map (List.map sh)) 0 = true) :
+    ∀ i < words.length, ∀ z ∈ words.getD i [], 1 ≤ z.natAbs ∧ z.natAbs ≤ 2 + i := by
+  intro i hi z hz
+  have hget : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
+      (words.getD i []).map sh := by
+    have e : ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] =
+        (words.map (List.map sh)).getD i [] := by
+      change ([1] :: [2] :: words.map (List.map sh)).getD (i + 1 + 1) [] = _
+      rw [List.getD_cons_succ, List.getD_cons_succ]
+    rw [e]
+    have hmapget : ∀ (l : List (List Int)) (i : Nat),
+        (l.map (List.map sh)).getD i [] = (l.getD i []).map sh := by
+      intro l
+      induction l with
+      | nil => intro i; simp
+      | cons a l ih =>
+        intro i
+        cases i with
+        | zero => simp
+        | succ i =>
+          simp only [List.map_cons, List.getD_cons_succ]
+          exact ih i
+    exact hmapget words i
+  have hmem : sh z ∈ ([[1], [2]] ++ words.map (List.map sh)).getD (i + 2) [] := by
+    rw [hget]
+    exact List.mem_map_of_mem hz
+  have hlen : i + 2 < ([[1], [2]] ++ words.map (List.map sh)).length := by
+    simp only [List.length_append, List.length_cons, List.length_nil, List.length_map]
+    omega
+  obtain ⟨h0, h1, h2⟩ := (wordsOK_iff _ 0).1 hws (i + 2) hlen (sh z) hmem
+  rw [hsh z] at h0 h1 h2
+  split_ifs at h0 h1 h2 <;> omega
+
+end CFSG.KS.PK

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionReconstruction
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingComponents
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -12,17 +13,6 @@ open CFSG.Open
 section Ambient
 
 variable {G : Type*} [Group G]
-
-theorem inf_centralizer_eq_bot_of_center_eq_bot {L : Subgroup G}
-    (h : Subgroup.center L = ⊥) : L ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxL, hxC⟩
-  have hx : (⟨x, hxL⟩ : L) ∈ Subgroup.center L := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC y y.2)
-  rw [h, Subgroup.mem_bot] at hx
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx)
 
 theorem commutator_ne_bot_of_not_le_centralizer {L U : Subgroup G} {w : G} (hwU : w ∈ U)
     (hwnc : ¬ L ≤ Subgroup.centralizer ({w} : Set G)) : ⁅L, U⁆ ≠ ⊥ := by
@@ -41,7 +31,7 @@ theorem normalizes_component {H S U L : Subgroup G} (hcore : CFSG.oddCore H = �
   obtain ⟨S', hS'⟩ := isSylowTwoOf_iff_exists.mp hS
   have hUH : U ≤ H := hUS.trans hS.1
   have hU'S' : U.subgroupOf H ≤ (S' : Subgroup H) := subgroupOf_le_of_map_eq hS' hUS
-  have hnorm := strongly_closed_normalizes_components hcore S' hU'S' (isElemAbelian_subgroupOf hU)
+  have hnorm := strongly_closed_normalizes_components hcore S' hU'S' (Quasithin.F112RR.isElemAbelian_subgroupOf hU)
     (stronglyClosed_subgroupOf hS' hcl) hL.2
   intro a ha
   have h1 : (⟨a, hUH ha⟩ : H) ∈

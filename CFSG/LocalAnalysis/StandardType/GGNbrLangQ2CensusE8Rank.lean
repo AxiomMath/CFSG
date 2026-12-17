@@ -33,7 +33,7 @@ theorem q2c_E8_rank {p d : ℕ} {lab : LargeEvenLabel} (hlab : lab.tag = .E8) (h
     TableBExc.center_recipeGroup_eq_bot .E8 K
   let f : TableBExc.RecipeGroup .E8 K →* MulAut (TableBExc.RecipeGroup .E8 K) := MulAut.conj
   have hf : Function.Injective f :=
-    CFSG.ComponentClassification.SmallLocal.mulAut_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hArange : A ≤ f.range := fun a ha => TableBExc.idImage_subset_inn_E8 K (hAI a ha)
   let A₀ : Subgroup (TableBExc.RecipeGroup .E8 K) := A.comap f
   have hcardA₀ : Nat.card A₀ = Nat.card A := by

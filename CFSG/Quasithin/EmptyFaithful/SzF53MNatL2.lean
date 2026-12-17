@@ -34,11 +34,6 @@ theorem SecData.twist {n : ℕ} {M : Model n} {K L X : Subgroup G} [(L.subgroupO
     congr 1
     group
 
-theorem sign_conj_five (g σ : Perm (Fin 5)) :
-    Perm.sign (g * σ * g⁻¹) = Perm.sign σ := by
-  rw [Perm.sign_mul, Perm.sign_mul, Perm.sign_inv, mul_comm (Perm.sign g) (Perm.sign σ),
-    mul_assoc, Int.units_mul_self, mul_one]
-
 theorem card_image_sylow {F S₀ : Subgroup G} {θ : ↥F →* Perm (Fin 5)}
     (hθs : Function.Surjective θ) (hS : IsSylowTwoOf S₀ F) :
     Nat.card ((S₀.subgroupOf F).map θ) = 8 := by

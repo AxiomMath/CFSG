@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Aut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -12,39 +15,6 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
 section MatrixLemmas
-
-omit [Field K] in
-theorem det_fin_four_expand {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) :
-    M.det = M 0 0 * (M 1 1 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
-        M 1 2 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) + M 1 3 * (M 2 1 * M 3 2 - M 2 2 * M 3 1)) -
-      M 0 1 * (M 1 0 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
-        M 1 2 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) + M 1 3 * (M 2 0 * M 3 2 - M 2 2 * M 3 0)) +
-      M 0 2 * (M 1 0 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) -
-        M 1 1 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) + M 1 3 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) -
-      M 0 3 * (M 1 0 * (M 2 1 * M 3 2 - M 2 2 * M 3 1) -
-        M 1 1 * (M 2 0 * M 3 2 - M 2 2 * M 3 0) + M 1 2 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) := by
-  rw [Matrix.det_succ_row_zero, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
-    Fin.sum_univ_one]
-  simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succAbove, Fin.castSucc, Fin.succ]
-  simp
-  ring
-
-theorem miyamotoJ4_unitary_entry {M : Matrix (Fin 4) (Fin 4) K}
-    (hM : (M.map h.bar)ᵀ * miyamotoJ4 K * M = miyamotoJ4 K) (i j : Fin 4) :
-    h.bar (M 0 i) * M 3 j + h.bar (M 1 i) * M 2 j + h.bar (M 2 i) * M 1 j +
-      h.bar (M 3 i) * M 0 j = miyamotoJ4 K i j := by
-  rw [← hM]
-  simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.transpose_apply, Matrix.map_apply,
-    miyamotoJ4]
-  simp
-  ring
-
-theorem eq_zero_of_mul_diagonal_eq {M : Matrix (Fin 4) (Fin 4) K} {v : Fin 4 → K}
-    (hM : M * diagonal v = diagonal v * M) {i j : Fin 4} (hij : v i ≠ v j) : M i j = 0 := by
-  have e := congrFun (congrFun hM i) j
-  rw [mul_diagonal, diagonal_mul] at e
-  have : M i j * (v j - v i) = 0 := by linear_combination e
-  exact (mul_eq_zero.mp this).resolve_right (sub_ne_zero.mpr (Ne.symm hij))
 
 theorem det_sub_scalar_eq_of_conj {s X Y : GL (Fin 4) K} (e : s * X * s⁻¹ = Y) (c : K) :
     ((X : Matrix (Fin 4) (Fin 4) K) - Matrix.scalar (Fin 4) c).det =
@@ -74,11 +44,6 @@ theorem exists_sq_eq (x : K) : ∃ y : K, y ^ 2 = x := by
   have := h.finite
   obtain ⟨y, hy⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) x
   exact ⟨y, by rw [hy, sq]⟩
-
-theorem eq_of_sq_eq_sq [CharP K 2] {x y : K} (e : x ^ 2 = y ^ 2) : x = y := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (x - y) ^ 2 = 0 := by linear_combination e + (y ^ 2 - x * y) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
 
 include h in
 theorem exists_generator_units :
@@ -276,16 +241,16 @@ theorem exists_miyamotoI2_N2_of_block {s : GL (Fin 4) K} (hs : s ∈ gramSU h (m
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hbb := h.bar_bar
   obtain ⟨hU, hdet⟩ := mem_gramSU.mp hs
-  have E03 := miyamotoJ4_unitary_entry h hU 0 3
-  have E11 := miyamotoJ4_unitary_entry h hU 1 1
-  have E12 := miyamotoJ4_unitary_entry h hU 1 2
-  have E21 := miyamotoJ4_unitary_entry h hU 2 1
-  have E22 := miyamotoJ4_unitary_entry h hU 2 2
+  have E03 := unitary_entry h hU 0 3
+  have E11 := unitary_entry h hU 1 1
+  have E12 := unitary_entry h hU 1 2
+  have E21 := unitary_entry h hU 2 1
+  have E22 := unitary_entry h hU 2 2
   simp only [h01, h02, h03, h10, h13, h20, h23, h30, h31, h32, map_zero, mul_zero,
     add_zero, zero_add, miyamotoJ4, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
     Matrix.tail_cons, Matrix.empty_val', Matrix.cons_val_fin_one] at E03 E11 E12 E21 E22
-  rw [det_fin_four_expand, h01, h02, h03, h10, h13, h20, h23, h30, h31, h32] at hdet
+  rw [det_fin_four, h01, h02, h03, h10, h13, h20, h23, h30, h31, h32] at hdet
   set l := (s : Matrix (Fin 4) (Fin 4) K) 0 0 with hl
   set m := (s : Matrix (Fin 4) (Fin 4) K) 3 3 with hm
   set α := (s : Matrix (Fin 4) (Fin 4) K) 1 1 with hα
@@ -350,12 +315,6 @@ theorem exists_miyamotoI2_N2_of_commute (hf : 2 ≤ f) {a : Kˣ}
     (h.bar a ^ 2)⁻¹] j) => eq_zero_of_mul_diagonal_eq hM hij
   exact exists_miyamotoI2_N2_of_block h hs (z 0 1 e1) (z 0 2 e1) (z 0 3 e2) (z 1 0 e1.symm)
     (z 1 3 e3) (z 2 0 e1.symm) (z 2 3 e3) (z 3 0 e2.symm) (z 3 1 e3.symm) (z 3 2 e3.symm)
-
-theorem miyamotoI2_commute {g g' : GL (Fin 4) K} (hg : g ∈ miyamotoI2 h)
-    (hg' : g' ∈ miyamotoI2 h) : g * g' = g' * g := by
-  obtain ⟨a, rfl⟩ := hg
-  obtain ⟨b, rfl⟩ := hg'
-  rw [← map_mul, ← map_mul, mul_comm]
 
 theorem miyamotoN2_commute_I2 {n g : GL (Fin 4) K} (hn : n ∈ miyamotoN2 h)
     (hg : g ∈ miyamotoI2 h) : n * g = g * n := by

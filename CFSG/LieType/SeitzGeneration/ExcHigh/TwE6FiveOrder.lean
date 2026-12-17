@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.RCard
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -36,7 +37,7 @@ theorem five_pow_dvd_prod_six (Q : ℤ) (v : ℕ) (hv : (5 : ℤ) ^ v ∣ Q + 1)
 theorem five_pow_dvd_card_statedSU_six {ℓ f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData ℓ f K) (h5 : 5 ∣ ℓ ^ f + 1) :
     5 ^ (5 * (ℓ ^ f + 1).factorization 5 + 1) ∣ Nat.card ↥(StatedSU 6 (ℓ ^ f) K) := by
-  have hc := CFSG.GH74.Generic.S1.rcard_card_statedSU h (n := 6) (by norm_num)
+  have hc := LocalAnalysis.UniquenessCase.PartOne.Section8.int_card_statedSU h (n := 6) (by norm_num)
   have hexp : ∀ Q : ℤ, ∏ i ∈ Finset.Icc 2 6, (Q ^ i - (-1) ^ i) =
       (Q ^ 2 - (-1) ^ 2) * (Q ^ 3 - (-1) ^ 3) * (Q ^ 4 - (-1) ^ 4) * (Q ^ 5 - (-1) ^ 5) *
         (Q ^ 6 - (-1) ^ 6) := by

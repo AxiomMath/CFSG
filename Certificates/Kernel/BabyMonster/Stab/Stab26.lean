@@ -46,7 +46,7 @@ theorem stab26 : ∀ s < 4370, RowStabP CFSG.KC.BM.Dyadic.Bs (kNumMono (nthN G26
       (C := CFSG.KC.BM.DyLane.C26.rows) (by forall_lt_consts CFSG.KC.BM.Dyadic.lnSt26_ 274)
       CFSG.KC.BM.DyLane.lens26 (by forall_lt_consts CFSG.KC.BM.DyLane.quot26_ 69)
   intro s hs
-  exact stMonoP_sound blocks rows Align.shifts aligned26 net26 (by quickRfl) hs (hst s hs)
+  exact stMonoP_sound blocks rows Ln.shifts_dyDs aligned26 net26 (by quickRfl) hs (hst s hs)
     (rowsBelow_sound below_F0 s hs)
 
 end CertificateChecks.KernelBM.Dy

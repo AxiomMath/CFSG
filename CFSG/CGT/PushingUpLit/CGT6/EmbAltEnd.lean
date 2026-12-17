@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbAltPS
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltY
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltRec
 public import CFSG.LocalAnalysis.EvenSmallLie.OddTranspAlt.Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -44,11 +45,6 @@ private theorem normal_closure_cls {Γ : Type*} [Group Γ] (t : Γ) :
     have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
     rw [this]
     exact inv_mem ha
-
-private theorem commutator_subgroupOf_self {Γ : Type*} [Group Γ] {N Y : Subgroup Γ} (hYN : Y ≤ N)
-    (hperf : ⁅Y, Y⁆ = Y) : ⁅Y.subgroupOf N, Y.subgroupOf N⁆ = Y.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hYN, hperf]
 
 
 section L0

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterFusion
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,15 +16,10 @@ section Normal
 
 variable {N : Subgroup G} [N.Normal]
 
-theorem fi24OutR_conjNormal_coe (n : N) :
-    (MulAut.conjNormal (n : G) : MulAut N) = MulAut.conj n := by
-  ext p
-  simp [MulAut.conjNormal_apply, MulAut.conj_apply]
-
 theorem fi24OutR_conj_mul_conjNormal (n : N) (r : G) :
     MulAut.conj n * MulAut.conjNormal r * (MulAut.conj n)⁻¹ =
       (MulAut.conjNormal ((n : G) * r * (n : G)⁻¹) : MulAut N) := by
-  rw [← fi24OutR_conjNormal_coe, ← map_inv, ← map_mul, ← map_mul]
+  rw [← conjNormal_coe, ← map_inv, ← map_mul, ← map_mul]
 
 theorem fi24OutR_mem_fixSubgroup_iff (r : G) (p : N) :
     p ∈ fixSubgroup (MulAut.conjNormal r : MulAut N) ↔ (p : G) * r = r * p := by
@@ -77,24 +73,6 @@ theorem fi24OutR_conjNormal_surjective (hM : AutModel N (⊤ : Subgroup G)) :
 
 end Normal
 
-theorem fi24OutR_map_centralizer (H : Subgroup G) (h : H) :
-    (centralizer ({h} : Set H)).map H.subtype = H ⊓ centralizer {(h : G)} := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_singleton_iff.2 (congrArg Subtype.val
-      (mem_centralizer_singleton_iff.1 hy))⟩
-  · rintro ⟨hx, hxc⟩
-    exact ⟨⟨x, hx⟩, mem_centralizer_singleton_iff.2 (Subtype.ext
-      (mem_centralizer_singleton_iff.1 hxc)), rfl⟩
-
-theorem fi24OutR_card_centralizer_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (centralizer ({a} : Set A)) = Nat.card (centralizer ({e a} : Set B)) :=
-  Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => by
-    rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    show x * a = a * x ↔ e x * e a = e a * e x
-    rw [← map_mul, ← map_mul, e.injective.eq_iff])
-
 theorem fi24OutR_isCoatom_map {J' R' : Subgroup G} (h : J' ≤ R') {M' : Subgroup J'}
     (hM : IsCoatom M') :
     IsCoatom ((M'.map (Subgroup.inclusion h)).subgroupOf (J'.subgroupOf R')) := by
@@ -142,10 +120,5 @@ theorem fi24OutR_conj_eq_of_perfect {B : Subgroup G} (hperf : ⁅B, B⁆ = B) {x
   have h1 : φ ⟨b, hb⟩ = 1 := congrArg Subtype.val
     (Subsingleton.elim (⟨φ ⟨b, hb⟩, ⟨⟨b, hb⟩, rfl⟩⟩ : φ.range) 1)
   exact congrArg (fun σ : Equiv.Perm ↥({x₁, x₂, x₃} : Set G) => (σ ⟨x, hx⟩ : G)) h1
-
-theorem fi24OutR_factorization_two {k m : ℕ} (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm.pos.ne', Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, add_zero]
 
 end CFSG.EvenSporadicStandard.Induction

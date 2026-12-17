@@ -8,6 +8,7 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -185,7 +186,7 @@ theorem lane_xS4 (P : ℕ) {y4 y5 : ℕ} (h4 : y4 < 16) (h5 : y5 < 32) :
   have e : xS4 D P = stackN (1280 * 32) 16 (fun y4 => mulB (rep 1 256 (5 * 32)) (2 ^ 248 - 1)
       (stackN 1280 32 (fun y5 => mulB (rep 1 256 5) (2 ^ 248 - 1) P (D.T 5 y5))) (D.T 4 y4)) := by
     unfold xS4
-    rw [strictN_eq, hrm]
+    rw [KS.Ord.strictN_eqO, hrm]
     simp only [cR_eq, mulCol_eq]
   rw [e, lane_stackN_mul (by omega) (fun k => mulB_lt (5 * 32) _ _) h4 h5, lane_mulB h5,
     lane_stackN (fun k => Nat.lt_of_lt_of_le (mulB_lt 5 _ _) (by norm_num)) h5]
@@ -228,7 +229,7 @@ omit hrm in
 theorem testBit_keyB_high {d n : ℕ} (hn : n ≤ 2 ^ d) (Z i : ℕ) (hi : 1280 * n ≤ i) :
     (keyB (repN (2 ^ 248 - 1) 1280 d n) (repN m63 1280 d n) Z).testBit i = false := by
   unfold keyB fold64
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   change (_ &&& repN m63 1280 d n).testBit i = false
   rw [Nat.testBit_and, testBit_repN (by omega)
     (Nat.lt_of_lt_of_le m63_lt (Nat.pow_le_pow_right (by omega) (by omega))) hn]
@@ -454,7 +455,7 @@ theorem row_yRowK (P : ℕ) {k y0 y1 : ℕ} (hk : k < 5) (h0 : y0 < 31) (h1 : y1
       vecB (2 ^ 248 - 1) (vecB (2 ^ 248 - 1) ((P >>> (256 * k)) &&& (2 ^ 248 - 1)) (O.TI 0 y0))
         (O.TI 1 y1) := by
   unfold yRowK yS1
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [hrm]
   simp only [cR_eq, mulCol_eq]
   set Q := stackN 1280 31 (fun y0 => mulB (rep 1 256 5) (2 ^ 248 - 1) P (O.TI 0 y0)) with hQ
@@ -499,7 +500,7 @@ theorem keyAt_yKeysD (P : ℕ) {y : ℕ} (hy : y < 26040) :
     keyAt (yKeysD D O P) y = keyL (2 ^ 248 - 1) (yPt (yBat D O P) y) := by
   rw [keyAt_eq]
   unfold yKeysD
-  simp only [strictN_eq]
+  simp only [KS.Ord.strictN_eqO]
   rw [hrm]
   simp only [cR_eq, mulCol_eq]
   set K : ℕ → ℕ := fun y2 => packE 10 (fold64 (repN m63 256 10 930)

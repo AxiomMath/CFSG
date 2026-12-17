@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGCFf
 public import CFSG.Quasithin.Vol2.Ch10SecKGCFb
 public import CFSG.Quasithin.Vol2.Ch10SecKGCFe
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,7 +29,7 @@ theorem eq_one_orth [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a))
     (hxH : ∀ h ∈ H, x * h * x⁻¹ ∈ H) (hxr : x ^ r = 1) : x = 1 := by
   have : Finite (MulAut V) := MulEquiv.finite_left
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hxH' := inv_conj_mem hxH
+  have hxH' := conj_inv_mem_of_conj_mem hxH
   have hs := isScalarAct_smH a BE S hS
   let eρ : Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥H :=
     (specialLinearGroupEquivStatedSL 2 K).trans (MulEquiv.ofBijective π hπ)
@@ -162,7 +165,7 @@ theorem eq_one_orth [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a))
     apply hEinj
     rw [map_mul, map_mul, map_pow, eq_inv_of_mul_eq_one_left hw]
     exact ((Commute.mul_right (hfE g).symm (hfE g).symm).pow_right r).inv_right.eq
-  have hN1 : N = 1 := eq_one_of_pow_prime hr (by rwa [hcardH]) hNr
+  have hN1 : N = 1 := CFSG.eq_one_of_pow_prime hr (by rwa [hcardH]) hNr
   rw [hN1, map_one, one_pow, one_mul] at hw
   have hpow : ∀ (k : ℕ) v, ((f * f) ^ k) v = smH a BE S hS ((μ * μ) ^ k) v := by
     intro k

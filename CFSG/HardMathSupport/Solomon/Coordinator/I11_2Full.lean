@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2FullCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.I11_2FullTransport
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -20,7 +21,7 @@ theorem input11_2Full_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Ty
     rintro rfl
     have : IsSimpleGroup G := hS.simple
     apply hnL
-    rcases i112f_eq_bot_or_top_of_isSubnormal hL.2.1 with h | h
+    rcases IsSubnormal.eq_bot_or_top hL.2.1 with h | h
     · have hN : Subgroup.normalizer ((⊥ : Subgroup G) : Set G) = ⊤ :=
         Subgroup.normalizer_eq_top_iff.2 inferInstance
       rw [h, hN]
@@ -33,7 +34,7 @@ theorem input11_2Full_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Ty
   set N : Subgroup ↥X := GLAPPrimeCore p ↥X with hNdef
   have hNc : ¬ p ∣ Nat.card N :=
     (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
-  have hQK : CFSG.Open.IsKGroup (↥X ⧸ N) := isKGroup_quotient' hXK N
+  have hQK : CFSG.Open.IsKGroup (↥X ⧸ N) := Open.IsKGroup.quotient hXK N
   have hQcore : GLAPPrimeCore p (↥X ⧸ N) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hBp : IsPGroup p B := fun g => ⟨1, by rw [pow_one]; exact Subtype.ext (hB.2 g.1 g.2)⟩
   have hBel : IsElemAbelian p (barX p X B) := isElemAbelian_barX hB
@@ -62,14 +63,14 @@ theorem input11_2Full_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Ty
   · rw [i112f_pRank_mulAut_of_mulEquiv e]
     exact haut
   · rw [i112f_barX_bClosure hBX hL.1]
-    exact ⟨i112f_isElemAbelian_center hZE, (i112f_card_center _).trans_le hZc⟩
+    exact ⟨i112f_isElemAbelian_center hZE, (card_center_eq_card_inf_centralizer _).trans_le hZc⟩
   · rcases htype with h | h | h | h | h | h
     · exact Or.inl (i112f_isLTwoOddPow_of_mulEquiv e.symm h)
     · exact Or.inr (Or.inl (i112f_isHatSix_of_mulEquiv e.symm h))
-    · exact Or.inr (Or.inr (Or.inl (i112f_isHatSeven_of_mulEquiv e.symm h)))
+    · exact Or.inr (Or.inr (Or.inl (IsHatSeven.of_mulEquiv e.symm h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (i112f_isHatMTwentyTwo_of_mulEquiv e.symm h))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (i112f_isSLThreeExc_of_mulEquiv e.symm h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isSLThreeExc_of_mulEquiv e.symm h)))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-        (i112f_isSUThreeExc_of_mulEquiv e.symm h))))))
+        (isSUThreeExc_of_mulEquiv e.symm h))))))
 
 end CFSG.HardMathSupport.Solomon.Coordinator

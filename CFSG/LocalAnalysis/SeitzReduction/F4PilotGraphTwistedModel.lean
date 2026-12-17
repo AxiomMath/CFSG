@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.LieEmbed.SUTwistedE6
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphTwistedFamily
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSLGraph
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -45,8 +46,8 @@ theorem sigma_graphParamHom_map (θ : K →+* K) (g : Matrix.SpecialLinearGroup 
       graphBeta6_transvection, graphParamHom_transvection, graphParamHom_transvection,
       CFSG.LieType.Steinberg.TwistedE6.sigma_xm θ
         (CFSG.Timmesfeld.LieEmbed.isRoot_a5Root (graphSwapPerm.symm.injective.ne hij)),
-      CFSG.Timmesfeld.LieEmbed.rho_a5Root,
-      intCast_eq_one_of_sign_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
+      CFSG.Timmesfeld.LieEmbed.rho_a5Root_check,
+      intCast_eq_one_of_charTwo (CFSG.LieType.Steinberg.TwistedE6.twistSign_eq_one_or _),
       one_mul, graphSwapPerm_graphPairPerm_symm, graphSwapPerm_graphPairPerm_symm, map_neg,
       CharTwo.neg_eq]
     rfl
@@ -188,9 +189,6 @@ theorem submatrix_gram_eq {φ : F →+* F} {A C : Matrix (Fin 6) (Fin 6) F}
   rw [← Matrix.submatrix_map, Matrix.transpose_submatrix, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_mul_equiv, hA]
 
-theorem unitaryFieldData_card_sq (hU : UnitaryFieldData 2 f F) : Nat.card F = (2 ^ f) ^ 2 := by
-  rw [hU.card, ← pow_mul, mul_comm]
-
 variable [Finite F] [CharP F 2] (h : UnitaryFieldData 2 f F)
 
 theorem unitaryInvolution_eq_barEquiv : unitaryInvolution F 2 f = h.barEquiv :=
@@ -252,12 +250,6 @@ end Antidiag
 
 section RangeAux
 
-theorem single_mem_c3Roots (j : Fin 3) : (Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
-  fin_cases j <;> decide
-
-theorem neg_single_mem_c3Roots (j : Fin 3) : (-Pi.single j 1 : Fin 3 → ℤ) ∈ c3Roots := by
-  fin_cases j <;> decide
-
 theorem iSup_c3Node_eq {G : Type*} [Group G] (X : Fin (Tag.rank .F4) → Subgroup G) :
     ⨆ j : Fin 3, X (c3Node j) = ⨆ i ∈ ({1, 2, 3} : Finset (Fin (Tag.rank .F4))), X i := by
   apply le_antisymm
@@ -277,8 +269,8 @@ theorem iSup_rankOne_SU_eq_top {f : ℕ} {F : Type} [Field F] [Finite F] [CharP 
     (h : UnitaryFieldData 2 f F) :
     ⨆ j : Fin (6 / 2), CFSG.LieType.CurtisTits.rankOne
       (CFSG.LieType.Universal.Unitary.rootGroup (unitaryInvolution F 2 f)
-        (unitaryInvolution_involutive (unitaryFieldData_card_sq h)) 6) j = ⊤ := by
-  have hF := unitaryFieldData_card_sq h
+        (unitaryInvolution_involutive (HardMathSupport.Curtis.UnitaryLevi.card_unitary h)) 6) j = ⊤ := by
+  have hF := HardMathSupport.Curtis.UnitaryLevi.card_unitary h
   obtain ⟨ζ, hζ⟩ := CFSG.LieType.Universal.Unitary.exists_traceZero_ne_zero hF
   have hct := CFSG.LieType.Universal.Unitary.isCTGroupDatum hF 6 (by norm_num) ζ hζ
   have htop := CFSG.LieType.CurtisTits.iSup_leviAmalgam_eq_top
@@ -288,7 +280,7 @@ theorem iSup_rankOne_SU_eq_top {f : ℕ} {F : Type} [Field F] [Finite F] [CharP 
   rw [eq_top_iff, ← htop]
   exact iSup_le fun J => iSup₂_le fun j _ => le_iSup (fun j => CFSG.LieType.CurtisTits.rankOne
     (CFSG.LieType.Universal.Unitary.rootGroup (unitaryInvolution F 2 f)
-      (unitaryInvolution_involutive (unitaryFieldData_card_sq h)) 6) j) j
+      (unitaryInvolution_involutive (HardMathSupport.Curtis.UnitaryLevi.card_unitary h)) 6) j) j
 
 end RangeAux
 
@@ -322,11 +314,11 @@ theorem range_twParamHom :
     ext1 S
     exact graphParamHom_gramSUToSL_toUGroup6 h S
   have hroot : ∀ γ ∈ c3Roots, (CFSG.LieType.Universal.Unitary.rootGroup
-      (unitaryInvolution F 2 f) (unitaryInvolution_involutive (unitaryFieldData_card_sq h)) 6
+      (unitaryInvolution F 2 f) (unitaryInvolution_involutive (HardMathSupport.Curtis.UnitaryLevi.card_unitary h)) 6
         γ).map φ' =
         (twistedRootGroup F h.barEquiv.toRingHom (c3ToF4 γ)).map
           (fixedGroup F h.barEquiv.toRingHom).subtype := fun γ hγ =>
-    CFSG.Timmesfeld.LieEmbed.map_rootGroup_eq (unitaryFieldData_card_sq h) hθσ
+    CFSG.Timmesfeld.LieEmbed.map_rootGroup_eq (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) hθσ
       (fun i j hij c => slToE6Sc_transvection hij c) hγ
   apply Subgroup.map_injective (fixedGroup F h.barEquiv.toRingHom).subtype_injective
   have hsurj : (((fixedGroup F h.barEquiv.toRingHom).subtype.comp (twParamHom h)).comp
@@ -342,8 +334,8 @@ theorem range_twParamHom :
     show AmalgamNeighbour.X.nodes = ({1, 2, 3} : Finset (Fin (Tag.rank .F4))) from rfl,
     ← iSup_c3Node_eq, Subgroup.map_iSup]
   refine iSup_congr fun j => ?_
-  rw [CFSG.LieType.CurtisTits.rankOne, Subgroup.map_sup, hroot _ (single_mem_c3Roots j),
-    hroot _ (neg_single_mem_c3Roots j), map_neg, CFSG.Timmesfeld.LieEmbed.c3ToF4_single]
+  rw [CFSG.LieType.CurtisTits.rankOne, Subgroup.map_sup, hroot _ (single_mem_c3Roots_q2 j),
+    hroot _ (neg_single_mem_c3Roots_q2 j), map_neg, CFSG.Timmesfeld.LieEmbed.c3ToF4_single]
 
 end Range
 

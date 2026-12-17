@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3E213MP5H
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Vol2.Ch3E213MP5F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +35,7 @@ theorem model_of_setting {S B E : Subgroup A} {n : ℕ}
     A4.isSylowTwoOf_inf_normal hS le_top (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge
   obtain ⟨k, _, _, _, θ, hk, hθ, hR, -⟩ :=
     CFSG.QuasithinUnique.Setup.X7a.even_rank_two_residual_linear hPSL
-      (isSylowTwoOf_subgroupOf_top hSK)
+      (isSylowTwoOf_top_subgroupOf hSK)
   have hk' : ∃ m : ℕ, Nat.card k = 2 ^ m := ⟨n, hk⟩
   have hNθ : (Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)).map
       θ.toMonoidHom = projUpperTriangular 3 k := by
@@ -47,7 +49,7 @@ theorem model_of_setting {S B E : Subgroup A} {n : ℕ}
   have hNP : Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K) ≤ P₀ :=
     calc Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)
         = ((Subgroup.normalizer (((S ⊓ K).subgroupOf K : Subgroup K) : Set K)).map
-            θ.toMonoidHom).map θ.symm.toMonoidHom := (map_symm_map θ _).symm
+            θ.toMonoidHom).map θ.symm.toMonoidHom := (map_symm_map_mulEquiv θ _).symm
       _ = (projUpperTriangular 3 k).map θ.symm.toMonoidHom := by rw [hNθ]
       _ ≤ P₀ := Subgroup.map_mono (projUpperTriangular_le_projStabilizer 1)
   obtain ⟨hmax, hle⟩ := isMaxParabolic2_of_isCoatom hSK hcov hNP

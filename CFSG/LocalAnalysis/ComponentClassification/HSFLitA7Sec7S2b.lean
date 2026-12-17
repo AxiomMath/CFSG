@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2a
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -99,7 +100,7 @@ theorem cong_of_act {q a b : X} (hq : q ∈ normalizer (C.D₁.Q₁ : Set X)) (h
     (hb : b ∈ C.D₁.Q₁) (hb2 : b ^ 2 ∈ C.E₀)
     (h : act q (C.E₀ ⊔ zpowers a) = C.E₀ ⊔ zpowers b) : C.Cong (q * a * q⁻¹) b := by
   have hmem : q * a * q⁻¹ ∈ C.E₀ ⊔ zpowers b := by
-    rw [← h]; exact ⟨a, mem_sup_right (mem_zpowers a), rfl⟩
+    rw [← h]; exact ⟨a, Subgroup.mem_sup_right (mem_zpowers a), rfl⟩
   have hnot : q * a * q⁻¹ ∉ C.E₀ := fun h' => ha0 (by
     have := C.conj_E0_of_mem_normalizer (inv_mem hq) h'
     rwa [show q⁻¹ * (q * a * q⁻¹) * q⁻¹⁻¹ = a by group] at this)

@@ -8,6 +8,11 @@ public import CFSG.Certificates.Kernel.LocalQTSecLemmas
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Open.Defs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.SporSch.LyMatLemmas
 
 public section
 
@@ -16,7 +21,7 @@ namespace CFSG.KS.LyE81K
 open CFSG.KD.LyE81 CFSG.KD.LyS0 CFSG.KC.Ord CFSG.KC.Enum CFSG.KS.SporSch.LyM CFSG.KS.Ord
 open CFSG.Sporadic.He.Native CFSG.RankThree.PartTwo.Sec4.Item434SporLy
 open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 CFSG.Monster.B.Fischer CFSG.KS.ArrBfsSim
-open CFSG.KS.LyS0K (strictN_eq strictB_eq nIf_eq bIf_eq mulE mulV idE vOne blt_of hv)
+open CFSG.KS.LyS0K (mulE mulV idE vOne hv)
 
 local notation "U" X:max => unpackL 111 12 1332 X
 
@@ -25,7 +30,7 @@ theorem canonM {X : Nat} (h : vld X = true) : Canon 5 111 12 X :=
 
 theorem powE {M : Nat} (hM : vld M = true) (e : Nat) :
     powM 5 111 (U M) e = U (pw M e) ∧ vld (pw M e) = true := by
-  have h := powM_eq CFSG.KD.OrdLy.consts (hv hM) e
+  have h := CFSG.KS.SporSch.LyM.powM_eqL CFSG.KD.OrdLy.consts (hv hM) e
   exact h
 
 theorem powLE {M : Nat} (hM : vld M = true) (e : Nat) :
@@ -48,7 +53,7 @@ theorem wordK_go (G : Nat → Nat) : ∀ (w : List (Nat × Nat)) (acc : Nat),
   | [], _ => rfl
   | x :: w, acc => by
     change strictN (mul acc (powLK (G x.1) x.2)) _ = _
-    rw [strictN_eq, List.foldl_cons, wordK_go G w]
+    rw [QMdlK.strictN_q, List.foldl_cons, wordK_go G w]
 
 theorem evalWord_go {gs : Array Mat} {G : Nat → Nat} : ∀ (w : List (Nat × Nat)) (acc : Mat)
     (A : Nat), acc = U A → vld A = true →
@@ -73,10 +78,10 @@ theorem evalWord_eq {gs : Array Mat} {G : Nat → Nat} {w : List (Nat × Nat)}
 
 theorem invE {X Y : Nat} (hX : vld X = true) (hY : vld Y = true)
     (h : Nat.beq (mul X Y) CFSG.KD.OrdLy.ONE = true) : invM 5 111 (U X) = U Y :=
-  invM_eq (by norm_num) CFSG.KD.OrdLy.consts (hv hX) (hv hY) h
+  CFSG.KS.SporSch.LyM.invM_eqL (by norm_num) CFSG.KD.OrdLy.consts (hv hX) (hv hY) h
 
 theorem beqU {X Y : Nat} (hX : vld X = true) (hY : vld Y = true) :
-    (U X == U Y) = Nat.beq X Y := beq_eq CFSG.KD.OrdLy.consts (hv hX) (hv hY)
+    (U X == U Y) = Nat.beq X Y := CFSG.KS.SporSch.LyM.beq_eqL CFSG.KD.OrdLy.consts (hv hX) (hv hY)
 
 set_option maxRecDepth 100000 in
 theorem slpM_eq {A B C D : Nat} (vA : vld A = true) (vB : vld B = true)
@@ -200,7 +205,7 @@ theorem vldV_spec {x : Nat} (h : vldV x = true) : CFSG.KC.LQT.SecS.VCanon 5 111 
   · have e := allBlk_spec h2 j hj
     rw [Nat.add_eq, Nat.zero_add] at e
     rw [← ln_eq]
-    exact blt_of e
+    exact lt_of_blt e
 
 theorem UV_get {x j : Nat} (hj : j < 111) : (UV x)[j]! = ln x j := by
   unfold UV
@@ -257,12 +262,6 @@ theorem ln_ent (X i j : Nat) :
   have e : 12 * (111 * i + j) = 1332 * i + 12 * j := by ring
   rw [e]
 
-theorem toMat_U (X : Nat) : toMat 5 111 (U X) = ordMat 5 111 12 1332 X := by
-  ext i j
-  rw [toMat_apply, unpackL_get i.isLt j.isLt]
-  unfold ordMat
-  rfl
-
 theorem mulVec_UV {X Y x : Nat} (ht : trK X Y = true) (hx : vldV x = true) :
     mulVec 5 111 (U X) (UV x) = UV (vec x Y) := by
   obtain ⟨vY, hT⟩ := trK_spec ht
@@ -272,7 +271,7 @@ theorem mulVec_UV {X Y x : Nat} (ht : trK X Y = true) (hx : vldV x = true) :
       vecR 5 12 1332 111 8 CFSG.KD.OrdLy.LV CFSG.KD.OrdLy.HV CFSG.KD.OrdLy.RM x Y := rfl
   rw [← hvec] at hc' hv'
   refine eq_of_toVec_eq (canonV_mulVec _ _) (canonV_UV' hc') ?_
-  rw [toVec_mulVec, toVec_UV, toVec_UV, toMat_U, hv']
+  rw [toVec_mulVec, toVec_UV, toVec_UV, CertificateChecks.KernelLyThree.toMat_U, hv']
   have hY : ordMat 5 111 12 1332 Y = (ordMat 5 111 12 1332 X).transpose := by
     ext i j
     rw [Matrix.transpose_apply]
@@ -288,15 +287,9 @@ theorem keyK_go (x : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) 0
     rw [List.range_succ, List.foldl_append, ← keyK_go x n]
     rfl
 
-theorem ofFn_range (n : Nat) (g : Nat → Nat) :
-    List.ofFn (fun j : Fin n => g j.val) = (List.range n).map g := by
-  apply List.ext_getElem (by simp)
-  intro i h1 h2
-  simp
-
 theorem keyV_UV (x : Nat) : keyV (UV x) = keyK x := by
   unfold keyV UV keyK
-  rw [← Array.foldl_toList, Array.toList_ofFn, ofFn_range, List.foldl_map, keyK_go]
+  rw [← Array.foldl_toList, Array.toList_ofFn, ofFn_eq_map_range, List.foldl_map, keyK_go]
 
 theorem orbAt_spec {M V PA LA : Nat → Nat} {E : Nat → Nat → Nat} {i : Nat}
     (h : orbAt M V E PA LA i = true) :
@@ -311,11 +304,11 @@ theorem orbAt_spec {M V PA LA : Nat → Nat} {E : Nat → Nat → Nat} {i : Nat}
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   refine ⟨h1, fun k hk => ?_, fun hi => ?_, fun hi => ?_⟩
   · have e := allBlk_spec h2 k hk
-    rw [Nat.add_eq, Nat.zero_add, strictB_eq] at e
+    rw [Nat.add_eq, Nat.zero_add, KC.C690.gcSB] at e
     obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 e
     obtain ⟨e2, e3⟩ := (bAnd_iff _ _).1 e
-    refine ⟨blt_of e1, Nat.eq_of_beq_eq_true e2, ?_⟩
-    rw [bIf_eq] at e3
+    refine ⟨lt_of_blt e1, Nat.eq_of_beq_eq_true e2, ?_⟩
+    rw [ON.bIfE] at e3
     by_cases h0 : E i k = 0
     · exact Or.inl h0
     · have hb : Nat.beq (E i k) 0 = false := Bool.eq_false_iff.2 fun h => h0 (Nat.eq_of_beq_eq_true h)
@@ -323,26 +316,23 @@ theorem orbAt_spec {M V PA LA : Nat → Nat} {E : Nat → Nat → Nat} {i : Nat}
       simp only [Bool.false_eq_true, ↓reduceIte] at e3
       exact Or.inr (Nat.le_of_ble_eq_true e3)
   · subst hi
-    rw [bIf_eq] at h3
+    rw [ON.bIfE] at h3
     simp only [Nat.beq_refl, ↓reduceIte] at h3
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 h3
     exact ⟨Nat.eq_of_beq_eq_true e1, Nat.eq_of_beq_eq_true e2⟩
   · have hb : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun h => hi (Nat.eq_of_beq_eq_true h)
-    rw [bIf_eq, hb] at h3
+    rw [ON.bIfE, hb] at h3
     simp only [Bool.false_eq_true, ↓reduceIte] at h3
     obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 h3
     obtain ⟨e2, e⟩ := (bAnd_iff _ _).1 e
     obtain ⟨e3, e4⟩ := (bAnd_iff _ _).1 e
-    refine ⟨blt_of e1, blt_of e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
-    rw [bIf_eq] at e4
+    refine ⟨lt_of_blt e1, lt_of_blt e2, Nat.eq_of_beq_eq_true e3, fun hi' => ?_⟩
+    rw [ON.bIfE] at e4
     have hb' : Nat.beq i 2186 = false :=
       Bool.eq_false_iff.2 fun h => hi' (Nat.eq_of_beq_eq_true h)
     rw [hb'] at e4
     simp only [Bool.false_eq_true, ↓reduceIte] at e4
-    exact blt_of e4
-
-theorem blocks {P : Nat → Prop} (h : ∀ q < 27, ∀ l < 81, P (81 * q + l)) : ∀ i < 2187, P i :=
-  CFSG.KS.LyS0K.slices h
+    exact lt_of_blt e4
 
 theorem tables_of {P : Array Mat} {PK PT V PA LA SO SOI : Nat → Nat} {E : Nat → Nat → Nat}
     (hP : ∀ k < 7, P[k]! = U (PK k)) (htr : ∀ k < 7, trK (PK k) (PT k) = true)
@@ -350,13 +340,13 @@ theorem tables_of {P : Array Mat} {PK PT V PA LA SO SOI : Nat → Nat} {E : Nat 
     (hsort : ∀ q < 27, sortK V SO SOI (81 * q) 81 = true) :
     Tables 7 2187 (actV P) keyV (fun i => UV (V i)) E PA LA ∧
       ∀ i < 2187, vldV (V i) = true := by
-  have hall : ∀ i < 2187, orbAt PT V E PA LA i = true := blocks fun q hq l hl => by
+  have hall : ∀ i < 2187, orbAt PT V E PA LA i = true := CFSG.KS.LyS0K.slices fun q hq l hl => by
     have e := allBlk_spec (horb q hq) l hl
-    rw [strictB_eq] at e
+    rw [KC.C690.gcSB] at e
     exact e
-  have hs : ∀ i < 2187, sortB (fun j => keyK (V j)) SO SOI 2187 i = true := blocks fun q hq l hl => by
+  have hs : ∀ i < 2187, sortB (fun j => keyK (V j)) SO SOI 2187 i = true := CFSG.KS.LyS0K.slices fun q hq l hl => by
     have e := allBlk_spec (hsort q hq) l hl
-    rw [strictB_eq] at e
+    rw [KC.C690.gcSB] at e
     exact e
   have hinj := CFSG.KS.SporSch.LyLoop.sortB_inj hs
   refine ⟨⟨by norm_num, fun i hi k hk => ?_, fun a ha b hb e => ?_, ?_, ?_, fun j hj1 hjN => ?_,
@@ -444,16 +434,16 @@ theorem edges_get (E : Nat → Nat → Nat) (x k : Nat) :
   unfold edK
   rw [nIf_eq]
   by_cases hx : x < 2187
-  · have hxb : Nat.blt x 2187 = true := CFSG.KS.LyS0K.blt_iff hx
+  · have hxb : Nat.blt x 2187 = true := blt_t hx
     rw [toArray_get hx, hxb]
     by_cases hk : k < 7
-    · have hkb : Nat.blt k 7 = true := CFSG.KS.LyS0K.blt_iff hk
+    · have hkb : Nat.blt k 7 = true := blt_t hk
       rw [toArray_get hk, hkb]
       rfl
-    · have hkb : Nat.blt k 7 = false := Bool.eq_false_iff.2 fun h => hk (blt_of h)
+    · have hkb : Nat.blt k 7 = false := Bool.eq_false_iff.2 fun h => hk (lt_of_blt h)
       rw [getElem!_neg _ k (by simpa using hk), hkb]
       rfl
-  · have hxb : Nat.blt x 2187 = false := Bool.eq_false_iff.2 fun h => hx (blt_of h)
+  · have hxb : Nat.blt x 2187 = false := Bool.eq_false_iff.2 fun h => hx (lt_of_blt h)
     rw [getElem!_neg _ x (by simpa using hx), hxb]
     have : (default : Array Nat)[k]! = 0 :=
       getElem!_neg _ k (show ¬ k < (#[] : Array Nat).size by simp)
@@ -469,7 +459,7 @@ theorem tab_get (F : Nat → Nat) (i : Nat) : ((List.range 2187).map F).toArray[
     rw [this]
     rfl
   · rw [getElem!_neg _ i (by simpa using hi)]
-    have : Nat.blt i 2187 = false := Bool.eq_false_iff.2 fun h => hi (blt_of h)
+    have : Nat.blt i 2187 = false := Bool.eq_false_iff.2 fun h => hi (lt_of_blt h)
     rw [this]
     rfl
 

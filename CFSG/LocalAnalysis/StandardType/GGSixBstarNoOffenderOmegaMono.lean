@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderUOMono
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -145,11 +146,6 @@ section Group
 
 variable {G : Type} [Group G] {p r : ℕ}
 
-theorem inv_mul_mul_mem {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    {b : G} (hb : b ∈ H) : g⁻¹ * b * g ∈ H := by
-  have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) b).1 hb
-  rwa [inv_inv] at this
-
 theorem monoAct_of_suppRel [Fact p.Prime] {ι : Multiplicative (Fin r → ZMod p) →* G}
     (hinj : Function.Injective ι) {g : G} (hg : g ∈ Subgroup.normalizer (ι.range : Set G))
     (R : G → G → Prop) (hR : ∀ s s', R (ι (ofAdd s)) (ι (ofAdd s')) ↔ SuppLE s s')
@@ -159,7 +155,7 @@ theorem monoAct_of_suppRel [Fact p.Prime] {ι : Multiplicative (Fin r → ZMod p
   have hmem : ∀ s : Fin r → ZMod p, ∃ t : Fin r → ZMod p,
       ι (ofAdd t) = g⁻¹ * ι (ofAdd s) * g := by
     intro s
-    obtain ⟨t, ht⟩ := inv_mul_mul_mem hg (MonoidHom.mem_range.mpr ⟨ofAdd s, rfl⟩)
+    obtain ⟨t, ht⟩ := inv_conj_mem_of_mem_normalizer hg (MonoidHom.mem_range.mpr ⟨ofAdd s, rfl⟩)
     exact ⟨toAdd t, ht⟩
   choose φ hφ using hmem
   have hadd : ∀ s s', φ (s + s') = φ s + φ s' := by

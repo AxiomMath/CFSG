@@ -33,7 +33,7 @@ theorem exists_eichler_inv_split (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
     OddUnitaryInvolutionSylow.exists_orthonormal_eigen_pair h hp2 hn hA hl0 hAA hN
   obtain ⟨c, hcN⟩ := OddUnitaryInvolutionSylow.exists_norm_eq_neg_one h
   have hcN' : c * h.bar c = -1 := hcN
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hB : (hypForm h r ε).IsSymm := hypForm_isSymm h
   have h21 : hypForm h r ε v₂ v₁ = 0 := by rw [← hB.eq v₁ v₂, h12, map_zero]
   have hd0 : d ≠ 0 := by

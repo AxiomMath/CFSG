@@ -24,7 +24,7 @@ theorem r1613g_case168_eight_of_card_three (D : Data G) {V₀ V L : Subgroup G}
     (hrk : rk ↥(wTil V₀ V hV L) ≤ 2) (h : Concl168 D V₀ V hV L) : Case168_8 D V₀ V hV := by
   rcases h with h | h | h | h | h | h | h | h | h | h | h
   · exfalso
-    have := s16c167_card_isAlt_six h.2.1
+    have := s16t3_card_of_isAlt_six h.2.1
     omega
   · exfalso
     obtain ⟨-, ⟨L₀, -, hshape⟩, -⟩ := h
@@ -47,10 +47,10 @@ theorem r1613g_case168_eight_of_card_three (D : Data G) {V₀ V L : Subgroup G}
   · exfalso
     obtain ⟨p, r, hp, hr, hat, -, -⟩ := h
     rcases hp with rfl | rfl
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have h4 := Nat.pow_le_pow_right (show 0 < 3 by norm_num) (show 2 ≤ r by omega)
       omega
-    · have h3 := s16c167_card_isElemAbelianOfRank hat
+    · have h3 := s1614e3_card_ieor hat
       have h4 := Nat.pow_le_pow_right (show 0 < 7 by norm_num) (show 2 ≤ r by omega)
       omega
   · exfalso
@@ -59,7 +59,7 @@ theorem r1613g_case168_eight_of_card_three (D : Data G) {V₀ V L : Subgroup G}
   · exfalso
     obtain ⟨-, hsh, -, -⟩ := h
     rcases hsh with ⟨hA, -⟩ | ⟨hL, -⟩
-    · have := Om8Excl.card_isAlt_five hA
+    · have := s15_Three_card_alt_five hA
       omega
     · have := Om8Excl.card_isL3_one hL
       omega
@@ -73,7 +73,7 @@ theorem r1613g_case168_eight_of_card_three (D : Data G) {V₀ V L : Subgroup G}
   · exfalso
     obtain ⟨p, hp, hcyc, hrk', -, -, -⟩ := h
     rcases hp with rfl | rfl
-    · rw [s16c1610_dParam_three] at hrk'
+    · rw [s16n9b_dParam_three] at hrk'
       omega
     · have := hcyc.2
       omega

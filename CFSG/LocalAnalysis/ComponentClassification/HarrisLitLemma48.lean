@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma42B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -19,28 +20,6 @@ theorem card_eq_of_conj_iff {G : Type*} [Group G] {A B : Subgroup G} (c : G)
     · rintro ⟨y, hy, rfl⟩
       simpa [MulAut.conj_apply, mul_assoc] using hy
   rw [hA, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
-theorem mem_normalizer_of_conj_le {G : Type*} [Group G] [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  have hmap : A.map (MulAut.conj g).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge
-      (by
-        rintro _ ⟨x, hx, rfl⟩
-        simpa [MulAut.conj_apply] using h x hx)
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← hmap] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := (MulAut.conj g).injective (by simpa [MulAut.conj_apply] using hyx)
-  rwa [← this]
-
-theorem exists_isSylowOf_ge {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P K : Subgroup G} (hP : IsPGroup p P) (hPK : P ≤ K) :
-    ∃ Q : Subgroup G, IsSylowOf p Q K ∧ P ≤ Q := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype : IsPGroup p (P.subgroupOf K)).exists_le_sylow
-  exact ⟨_, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPK hx⟩, hQ hx, rfl⟩⟩
 
 theorem le_normalizer_of_card_le_two_mul {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
     (hAB : A ≤ B) (hcard : Nat.card B ≤ 2 * Nat.card A) : B ≤ normalizer (A : Set G) := by
@@ -184,8 +163,8 @@ theorem exists_normalizer_conj_eq [Finite X] (hσ : Setup42 h hS w z) {F : Subgr
     fun g hg => mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp (hσ.X_le_center_T hfX).2 g hg)
   have hT2 : IsPGroup 2 (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) := hS.isPGroup.to_le hTS
-  obtain ⟨R, hR, hTR⟩ := exists_isSylowOf_ge hT2 (le_inf hTF hTH)
-  obtain ⟨R₁, hR₁, hTR₁⟩ := exists_isSylowOf_ge hT2 (le_inf hTF hTτ)
+  obtain ⟨R, hR, hTR⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hT2 (le_inf hTF hTH)
+  obtain ⟨R₁, hR₁, hTR₁⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hT2 (le_inf hTF hTτ)
   have hK : (F ⊓ centralizer ({t} : Set X)).map (MulAut.conj f).toMonoidHom =
       F ⊓ centralizer ({f * t * f⁻¹} : Set X) := by
     ext x
@@ -205,7 +184,7 @@ theorem exists_normalizer_conj_eq [Finite X] (hσ : Setup42 h hS w z) {F : Subgr
   have hRf : IsSylowOf 2 (R.map (MulAut.conj f).toMonoidHom)
       (F ⊓ centralizer ({f * t * f⁻¹} : Set X)) := by
     rw [← hK]
-    exact isSylowOf_map _ hR
+    exact LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map _ hR
   obtain ⟨k, hkB, hk⟩ := hR₁.exists_mem_conj hRf
   have hkτ : k * (f * t * f⁻¹) = f * t * f⁻¹ * k := mem_centralizer_singleton_iff.mp hkB.2
   have hgR : ∀ x, x ∈ R ↔ k⁻¹ * f * x * (k⁻¹ * f)⁻¹ ∈ R₁ := by
@@ -226,7 +205,7 @@ theorem exists_normalizer_conj_eq [Finite X] (hσ : Setup42 h hS w z) {F : Subgr
       _ = k⁻¹ * (k * (f * t * f⁻¹)) := by rw [hkτ]
       _ = f * t * f⁻¹ := by group
   set g := k⁻¹ * f with hg
-  obtain ⟨S'', hS'', hRS''⟩ := exists_isSylowOf_ge hR.isPGroup (hR.le.trans inf_le_right)
+  obtain ⟨S'', hS'', hRS''⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hR.isPGroup (hR.le.trans inf_le_right)
   obtain ⟨-, -, hCX, hEX⟩ := hσ.sylow_transport hS'' (hTR.trans hRS'')
   have hcardS : Nat.card S ≤ 2 * Nat.card (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) :=
     (h.lemma41_of_lift hS hσ.lift hσ.gen3).2.2.2.2.1
@@ -260,7 +239,7 @@ theorem exists_normalizer_conj_eq [Finite X] (hσ : Setup42 h hS w z) {F : Subgr
           hσ.sq_eq_one_of_mem_X hy, mul_one, inv_mul_cancel])
     exact hE ⟨x, hx, by simp⟩
   have hgX : g ∈ normalizer ((closure {t, w ^ (orderOf w / 2), z} : Subgroup X) : Set X) := by
-    have := mem_normalizer_of_conj_le hXg
+    have := mem_normalizer_of_forall hXg
     simpa using inv_mem this
   have hTg : ∀ y ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w,
       g⁻¹ * y * g⁻¹⁻¹ ∈ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w := by
@@ -274,7 +253,7 @@ theorem exists_normalizer_conj_eq [Finite X] (hσ : Setup42 h hS w z) {F : Subgr
       _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [hc]
       _ = g⁻¹ * y * g * x := by group
   have hgT : g ∈ normalizer ((zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X) : Set X) := by
-    have := mem_normalizer_of_conj_le hTg
+    have := mem_normalizer_of_forall hTg
     simpa using inv_mem this
   exact ⟨g, hgF, hgT, hgt⟩
 

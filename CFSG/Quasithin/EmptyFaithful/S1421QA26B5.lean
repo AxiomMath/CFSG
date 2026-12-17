@@ -6,6 +6,9 @@ import CFSG.Quasithin.H13.NQRigidWMGroups
 import CFSG.Quasithin.EmptyFaithful.R3cSL2
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -91,14 +94,6 @@ variable {V : Type} [CommGroup V] [Finite V]
 open CFSG.Quasithin.InternalSec
 
 omit [Finite V] in
-theorem ne_bot_of_quasisimple {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K) :
-    K ≠ ⊥ := by
-  rintro rfl
-  exact not_commute_of_isQuasisimple hK fun a ha b hb => by
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-
-omit [Finite V] in
 theorem eq_of_normal_of_simple {K X : Subgroup (MulAut V)} (hKX : K ≤ X)
     (hn : (K.subgroupOf X).Normal) (hK : K ≠ ⊥) [IsSimpleGroup ↥X] : K = X := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (K.subgroupOf X) with h | h
@@ -119,7 +114,7 @@ theorem false_of_card_lt {K : Subgroup (MulAut V)} (hA7 : IsA7Cover K)
 theorem notB56Factor_of_a7Cover {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimple ↥K)
     (hA7 : IsA7Cover K) : NotB56Factor K := by
   intro X hKX hXN h
-  have hKne : K ≠ ⊥ := ne_bot_of_quasisimple hK
+  have hKne : K ≠ ⊥ := C116Three.case3_ne_bot_of_qs hK
   have hKn : (K.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKX).2 hXN
   have hsmall : Nat.card ↥X < 2520 → False := fun hlt =>
@@ -136,16 +131,16 @@ theorem notB56Factor_of_a7Cover {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimp
   · by_cases hn : n = 1
     · subst hn
       refine hsmall ?_
-      rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.R3c.card_statedSL_two_pow hF]
+      rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
       norm_num
     · have hn2 : 2 ≤ n := by omega
-      have hchar : CharP F 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hF
+      have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       have : IsSimpleGroup ↥(StatedSL 2 F) :=
-        CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+        H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       exact hsimple inferInstance (noA7Image_sl2 F ⟨n, hF⟩) e
   · refine hsmall ?_
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -154,7 +149,7 @@ theorem notB56Factor_of_a7Cover {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimp
       CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hF hm
     exact hsimple inferInstance (noA7Image_sl3 F ⟨m, hF⟩) e
   · refine hsmall ?_
-    rw [Nat.card_congr e.toEquiv, card_alt_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · refine hsmall ?_
     have hK2 : Nat.card (ZMod 2) = 2 := by rw [Nat.card_eq_fintype_card, ZMod.card]
@@ -172,26 +167,26 @@ theorem notB56Factor_of_a7Cover {K : Subgroup (MulAut V)} (hK : CFSG.IsQuasisimp
     · subst hn
       refine hsmall ?_
       have h6 : Nat.card ↥(StatedSL 2 F) = 6 := by
-        rw [CFSG.Quasithin.R3c.card_statedSL_two_pow hF]
+        rw [SmithD321.card_statedSL_two hF]
         norm_num
       have := Subgroup.card_dvd_of_surjective hπ
       rw [h6] at this
       have := Nat.le_of_dvd (by norm_num) this
       omega
     · have hn2 : 2 ≤ n := by omega
-      have hchar : CharP F 2 := CFSG.Quasithin.R3c.charP_two_of_natCard_eq_two_pow hF
+      have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       have : IsSimpleGroup ↥(StatedSL 2 F) :=
-        CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+        H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       have : Nontrivial ↥X := by
         have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 hKne
         obtain ⟨k, hk⟩ := exists_ne (1 : ↥K)
         exact ⟨⟨⟨k, hKX k.2⟩, 1, fun h =>
           hk (Subtype.ext (congrArg (fun z : ↥X => (z : MulAut V)) h))⟩⟩
-      have hinj : Function.Injective π := injective_of_surjective_of_simple π hπ
+      have hinj : Function.Injective π := injective_of_simple π hπ
       exact hsimple inferInstance (noA7Image_sl2 F ⟨n, hF⟩)
         (MulEquiv.ofBijective π ⟨hinj, hπ⟩).symm
 

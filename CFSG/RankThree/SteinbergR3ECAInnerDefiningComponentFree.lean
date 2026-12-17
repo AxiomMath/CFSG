@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleBasic
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningFour
 public import CFSG.RankThree.PartOne.KC.UnitaryDefiningLog
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,11 +19,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial
 section Generic
 
 variable {C : Type*} [Group C]
-
-theorem not_isSolvable_of_isQuasisimple (hQ : CFSG.IsQuasisimple C) : ¬ Group.IsSolvable C := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial C := (QuotientGroup.mk_surjective (s := Subgroup.center C)).nontrivial
-  exact Group.IsPerfect.not_isSolvable C
 
 theorem forall_not_isComponent_of_pow {p : ℕ} [Fact p.Prime] [Finite C] (O : Subgroup C)
     (hO : O.Normal) (hOp : ∀ x ∈ O, x ^ p = 1)
@@ -37,7 +36,7 @@ theorem forall_not_isComponent_of_pow {p : ℕ} [Fact p.Prime] [Finite C] (O : S
       rw [pow_one, Subgroup.coe_pow]
       exact hcent x fun y hy => (Subgroup.mem_centralizer_iff.mp (hle x.2) y hy).symm
   have : Group.IsNilpotent L := hLp.isNilpotent
-  exact not_isSolvable_of_isQuasisimple hL.1 inferInstance
+  exact PartTwo.Sec11.fieldCent_not_isSolvable hL.1 inferInstance
 
 theorem forall_not_isComponent_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H]
     (α : G ≃* H) (x : G)
@@ -62,20 +61,6 @@ theorem forall_not_isComponent_centralizer_of_mulEquiv {G H : Type*} [Group G] [
     α.injective).trans (MulEquiv.subgroupCongr hmap)
   intro hL
   exact h _ (CFSG.LocalCores.isComponent_map_mulEquiv e hL)
-
-theorem eqLocus_conj_eq_centralizer (y : C) :
-    ((MulAut.conj y : MulAut C) : C →* C).eqLocus (MonoidHom.id C) =
-      Subgroup.centralizer ({y} : Set C) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change y * x * y⁻¹ = x ↔ x * y = y * x
-  constructor
-  · intro hx
-    calc x * y = y * x * y⁻¹ * y := by rw [hx]
-      _ = y * x := by group
-  · intro hx
-    rw [← hx]
-    group
 
 end Generic
 
@@ -555,7 +540,7 @@ theorem noComp_three_sq_zero (hp3 : 3 < p) {N : Matrix (Fin 3) (Fin 3) K} (hN : 
     ext i j
     have := congrFun (LinearMap.congr_fun h0 (Pi.single j 1)) i
     simpa [Nl, mulVec_single_one] using this
-  obtain ⟨η, hη, hη0⟩ := KCUnitaryHerm.exists_traceZero h
+  obtain ⟨η, hη, hη0⟩ := GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne h
   obtain ⟨e, g, hee, hgg, heg, hNe, hNg, hWdim, hWsep, hcases⟩ :=
     KCUnitaryHerm.exists_sq_zero_structure hp3 hB hBl hNl hNl2 hNl0 hη hη0
   set W := (Submodule.span K {e, g}).orthogonalBilin B with hW
@@ -604,7 +589,7 @@ theorem noComp_three (hp3 : 3 < p) {N : Matrix (Fin 3) (Fin 3) K} (hN : N ^ 3 = 
   by_cases h2 : N ^ 2 = 0
   · exact noComp_three_sq_zero h hp3 hN hskew (by rw [← pow_two]; exact h2) hN0
   · exact forall_not_isComponent_regular h hp3 (le_refl 3) (by omega)
-      KCUnitaryDefining.isPrimeFormGram_one hskew hN h2
+      QuasithinUnique.Setup.X5.isPrimeFormGram_one' hskew hN h2
 
 theorem noComp_four_sq_zero (hp3 : 3 < p) {N : Matrix (Fin 4) (Fin 4) K} (hN : N ^ 4 = 0)
     (hskew : unitaryAdjoint h (1 : GL (Fin 4) K) N = -N) (hN2 : N * N = 0) (hN0 : N ≠ 0) :
@@ -630,7 +615,7 @@ theorem noComp_four_sq_zero (hp3 : 3 < p) {N : Matrix (Fin 4) (Fin 4) K} (hN : N
     ext i j
     have := congrFun (LinearMap.congr_fun h0 (Pi.single j 1)) i
     simpa [Nl, mulVec_single_one] using this
-  obtain ⟨η, hη, hη0⟩ := KCUnitaryHerm.exists_traceZero h
+  obtain ⟨η, hη, hη0⟩ := GH74.GLS.Stage2.Signalizer.Odd87.U4C1.exists_traceZero_ne h
   obtain ⟨e, g, hee, hgg, heg, hNe, hNg, hWdim, hWsep, hcases⟩ :=
     KCUnitaryHerm.exists_sq_zero_structure hp3 hB hBl hNl hNl2 hNl0 hη hη0
   set W := (Submodule.span K {e, g}).orthogonalBilin B with hW
@@ -767,7 +752,7 @@ theorem noComp_four (hp3 : 3 < p) {N : Matrix (Fin 4) (Fin 4) K} (hN : N ^ 4 = 0
     · exact noComp_four_sq_zero h hp3 hN hskew (by rw [← e2]; exact h2) hN0
     · exact noComp_four_three_one h hp3 hN hskew (by rw [← e3]; exact h3) (by rw [← e2]; exact h2)
   · exact forall_not_isComponent_regular h hp3 (by norm_num) (by omega)
-      KCUnitaryDefining.isPrimeFormGram_one hskew hN h3
+      QuasithinUnique.Setup.X5.isPrimeFormGram_one' hskew hN h3
 
 
 theorem unitary_centralizer_component_free (hp3 : 3 < p) {n : ℕ} (hn : n = 3 ∨ n = 4)
@@ -792,17 +777,6 @@ section Main
 
 open CFSG.Assembly.LowTwoRank
 
-theorem center_eq_bot_of_mulEquiv_centerless {G M : Type*} [Group G] [Group M] (e : G ≃* M)
-    (hM : Subgroup.center M = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ Subgroup.center M := Subgroup.mem_center_iff.mpr fun m => by
-    obtain ⟨t, rfl⟩ := e.surjective m
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz t]
-  rw [hM, Subgroup.mem_bot] at hez
-  rw [Subgroup.mem_bot]
-  exact e.injective (hez.trans (map_one e).symm)
-
 theorem linear_unitary_three_four_inner_defining_fixed_component_free {ℓ f n : ℕ}
     (hℓ : ℓ.Prime) (hℓ3 : 3 < ℓ) (hf : 1 ≤ f) (hn : n = 3 ∨ n = 4) {τ : StatedLieTag}
     (hτ : τ = .PSL ∨ τ = .PSU) {T : Type} [Group T] (hT : StatedClassicalModel T τ n ℓ f)
@@ -810,7 +784,7 @@ theorem linear_unitary_three_four_inner_defining_fixed_component_free {ℓ f n :
     ∀ L : Subgroup ((β : T →* T).eqLocus (MonoidHom.id T)), ¬ CFSG.IsComponent L := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨y, rfl⟩ := hβ
-  rw [eqLocus_conj_eq_centralizer]
+  rw [eqLocus_mulAut_conj]
   suffices key : ∀ (M : Type) [Group M] (e : T ≃* M), Subgroup.center M = ⊥ →
       (∀ x : M, x ^ ℓ = 1 → x ≠ 1 →
         ∀ L : Subgroup (Subgroup.centralizer ({x} : Set M)), ¬ CFSG.IsComponent L) →
@@ -823,7 +797,7 @@ theorem linear_unitary_three_four_inner_defining_fixed_component_free {ℓ f n :
       let e' : T ≃* LinearFlag.projectiveSL n K := e.trans
         ((projectiveSpecialLinearGroupEquivStatedProj n K).symm.trans
           (QuotientGroup.quotientMulEquivOfEq (LinearFlag.scalars_eq_center n K)).symm)
-      exact key _ e' (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn3)
+      exact key _ e' (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn3)
         fun x hxp hx1 => linear_centralizer_component_free hℓ hℓ3 hf hn hK x hxp hx1
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hT
       have h : UnitaryFieldData ℓ f K := ⟨hℓ, hf, by rw [hK, ← pow_mul, mul_comm]⟩
@@ -833,11 +807,11 @@ theorem linear_unitary_three_four_inner_defining_fixed_component_free {ℓ f n :
         e.trans ((CFSG.ClassicalGroups.UnitaryFlag.unitaryPSUEquiv h (by omega)).symm.trans
           (ComponentClassification.OutcomeLocal.primeFormOneEquiv h n).symm)
       exact key _ e' (CFSG.RankThree.PartOne.KCUnitaryRegular.center_primeFormP_eq_bot h
-          CFSG.RankThree.PartOne.KCUnitaryDefining.isPrimeFormGram_one hn3 hq)
+          QuasithinUnique.Setup.X5.isPrimeFormGram_one' hn3 hq)
         fun x hxp hx1 => unitary_centralizer_component_free h hℓ3 hn x hxp hx1
   intro M _ e hM hcomp
-  have hconj := CFSG.RankThree.PartOne.KCUnitaryRegular.conj_injective_of_center_eq_bot
-    (center_eq_bot_of_mulEquiv_centerless e hM)
+  have hconj := conj_injective_of_center_bot
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e hM)
   have hy1 : y ≠ 1 := by
     rintro rfl
     rw [map_one, orderOf_one] at hβℓ

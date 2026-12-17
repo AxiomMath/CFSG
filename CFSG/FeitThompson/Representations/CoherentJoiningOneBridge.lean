@@ -126,26 +126,6 @@ section CfInnerSpan
 
 variable {α : Type*} [Fintype α]
 
-private theorem cfInner_zsmul_right' (n : ℤ) (f h : α → ℂ) :
-    cfInner f (n • h) = (n : ℂ) * cfInner f h := by
-  rw [← Int.cast_smul_eq_zsmul ℂ n h, cfInner_smul_right]
-  simp
-
-theorem cfInner_eq_zero_of_mem_span_of_mem_span {A B : Set (α → ℂ)}
-    (h : ∀ u ∈ A, ∀ v ∈ B, cfInner u v = 0) {a b : α → ℂ}
-    (ha : a ∈ Submodule.span ℤ A) (hb : b ∈ Submodule.span ℤ B) :
-    cfInner a b = 0 := by
-  induction ha using Submodule.span_induction with
-  | mem u hu =>
-    induction hb using Submodule.span_induction with
-    | mem v hv => exact h u hu v hv
-    | zero => exact cfInner_zero_right u
-    | add x y _ _ hx hy => rw [cfInner_add_right, hx, hy, add_zero]
-    | smul r x _ hx => rw [cfInner_zsmul_right', hx, mul_zero]
-  | zero => exact cfInner_zero_left b
-  | add x y _ _ hx hy => rw [cfInner_add_left, hx, hy, add_zero]
-  | smul r x _ hx => rw [cfInner_zsmul_left, hx, mul_zero]
-
 end CfInnerSpan
 
 section Ortho
@@ -155,7 +135,7 @@ variable [Fintype L]
 theorem cfInner_eq_zero_of_mem_span_of_disjoint (hX : X ⊆ Irr L) (hY : Y ⊆ Irr L)
     (hXY : Disjoint X Y) {a b : L → ℂ}
     (ha : a ∈ Submodule.span ℤ X) (hb : b ∈ Submodule.span ℤ Y) : cfInner a b = 0 :=
-  cfInner_eq_zero_of_mem_span_of_mem_span
+  CoherentJoin.cfInner_eq_zero_of_mem_span_of_mem_span
     (fun _ hu _ hv => cfInner_eq_zero_of_mem_Irr (hX hu) (hY hv)
       (fun huv => Set.disjoint_left.1 hXY hu (huv ▸ hv))) ha hb
 

@@ -5,6 +5,7 @@ public import CFSG.Assembly.Subnormal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Open.GLADefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,21 +25,11 @@ theorem isComponentOf_top_map (Q : X ≃* Y) (M : Subgroup X) (h : IsComponentOf
     rwa [Subgroup.map_top_of_surjective Q.toMonoidHom Q.surjective] at h'
   · exact (CFSG.Open.IsQuasisimple.congr (M.equivMapOfInjective Q.toMonoidHom Q.injective)).1 h3
 
-theorem map_map_symm_eq (Q : X ≃* Y) (M : Subgroup X) :
-    (M.map Q.toMonoidHom).map Q.symm.toMonoidHom = M := by
-  ext x
-  simp only [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hx
-    exact ⟨Q x, ⟨x, hx, rfl⟩, by simp⟩
-
 theorem isComponentOf_top_iff_map (Q : X ≃* Y) (M : Subgroup X) :
     IsComponentOf M ⊤ ↔ IsComponentOf (M.map Q.toMonoidHom) ⊤ := by
   refine ⟨isComponentOf_top_map Q M, fun h => ?_⟩
   have h' := isComponentOf_top_map Q.symm (M.map Q.toMonoidHom) h
-  rwa [map_map_symm_eq] at h'
+  rwa [map_symm_map_equiv] at h'
 
 end Generic
 

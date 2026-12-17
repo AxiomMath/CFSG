@@ -27,7 +27,7 @@ theorem isLieQuot_of_f42CompType {Y : Type} [Group Y]
   let d : TauCeti.ValidLieTypeIndex := ⟨.B 3 q, hv⟩
   let eT : d.Group ≃* StatedProj (StatedSp 3 ↥d.fixedField) :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj 3 q hv rfl le_rfl
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have : Fintype E := Fintype.ofFinite E
   have hcard : Fintype.card E = Fintype.card d.fixedField := by

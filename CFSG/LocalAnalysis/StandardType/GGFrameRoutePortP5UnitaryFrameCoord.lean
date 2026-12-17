@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9U6
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -41,38 +44,6 @@ private lemma dlog_spec (hF : Nat.card F = 4) {ζ : Fˣ} (hζ : orderOf ζ = 3) 
     ζ ^ (dlog hF hζ c).val = c :=
   Classical.choose_spec (exists_pow_val_eq hF hζ c)
 
-omit [Finite F] in
-private lemma pow_val_add_zeta {ζ : Fˣ} (hζ : orderOf ζ = 3) (a b : ZMod 3) :
-    ζ ^ ((a + b).val) = ζ ^ a.val * ζ ^ b.val :=
-  CoordSL.pow_val_add (by rw [← hζ]; exact pow_orderOf_eq_one ζ) a b
-
-omit [Finite F] in
-private lemma pow_eq_pow_iff_modEq_zeta {ζ : Fˣ} (hζ : orderOf ζ = 3) (a b : ZMod 3) :
-    ζ ^ a.val = ζ ^ b.val ↔ a = b := by
-  rw [pow_eq_pow_iff_modEq, hζ]
-  constructor
-  · intro h
-    apply ZMod.val_injective 3
-    have hmod : a.val % 3 = b.val % 3 := h
-    rwa [Nat.mod_eq_of_lt (ZMod.val_lt a), Nat.mod_eq_of_lt (ZMod.val_lt b)] at hmod
-  · rintro rfl
-    rfl
-
-omit [Finite F] in
-private lemma prod_pow_val_zeta {ζ : Fˣ} (hζ : orderOf ζ = 3) (m : ℕ) (v : Fin m → ZMod 3) :
-    ∏ i, ζ ^ (v i).val = ζ ^ (∑ i, v i).val := by
-  induction m with
-  | zero => simp [ZMod.val_zero]
-  | succ n ih =>
-    rw [Fin.prod_univ_succ, Fin.sum_univ_succ, ih (fun i => v i.succ)]
-    rw [pow_val_add_zeta hζ]
-
-omit [Finite F] in
-private lemma c_cubes_one (hF : Nat.card F = 4) (c : Fˣ) : c ^ 3 = 1 := by
-  have hcard : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  rw [← hcard]
-  exact pow_card_eq_one' (x := c)
-
 private lemma mk_pow_mem_inner_iff_forward (hF : Nat.card F = 4) {ζ : Fˣ} (hζ : orderOf ζ = 3)
     (h3 : 3 ∣ m) (v : Fin m → ZMod 3) :
     (QuotientGroup.mk (fun i => ζ ^ (v i).val) : UTorus.Proj F m) ∈ UTorus.inner F m →
@@ -106,7 +77,7 @@ private lemma mk_pow_mem_inner_iff_forward (hF : Nat.card F = 4) {ζ : Fˣ} (hζ
   have hsum : ζ ^ (∑ i, v i).val = c ^ m := by
     rw [← prod_pow_val_zeta hζ]
     exact hprod
-  have hc3 : c ^ 3 = 1 := c_cubes_one hF c
+  have hc3 : c ^ 3 = 1 := unit_pow_three hF c
   obtain ⟨k, hk⟩ := h3
   have hcm : c ^ m = 1 := by
     rw [hk, pow_mul, hc3, one_pow]
@@ -114,7 +85,7 @@ private lemma mk_pow_mem_inner_iff_forward (hF : Nat.card F = 4) {ζ : Fˣ} (hζ
   have h_zero : (∑ i, v i) = 0 := by
     have h1 : ζ ^ ((∑ i, v i).val) = ζ ^ (0 : ZMod 3).val := by
       simpa [ZMod.val_zero] using hsum
-    exact (pow_eq_pow_iff_modEq_zeta hζ (∑ i, v i) 0).mp h1
+    exact (pow_val_eq_iff hζ (∑ i, v i) 0).mp h1
   exact h_zero
 
 theorem mk_pow_mem_inner_iff (hF : Nat.card F = 4) {ζ : Fˣ} (hζ : orderOf ζ = 3) (h3 : 3 ∣ m)
@@ -147,19 +118,19 @@ private lemma mk_pow_eq_mk_pow_iff (hF : Nat.card F = 4) {ζ : Fˣ} (hζ : order
     have hi : (ζ ^ (w i).val)⁻¹ * ζ ^ (v i).val = c := by
       simpa only [Pi.inv_apply, Pi.mul_apply] using hc i
     have hpow : ζ ^ (v i).val = ζ ^ ((w i + dlog hF hζ c).val) := by
-      rw [pow_val_add_zeta hζ]
+      rw [ggQTUca_pow_add hζ]
       calc ζ ^ (v i).val
           = ζ ^ (w i).val * ((ζ ^ (w i).val)⁻¹ * ζ ^ (v i).val) := by group
         _ = ζ ^ (w i).val * c := by rw [hi]
         _ = ζ ^ (w i).val * ζ ^ (dlog hF hζ c).val := by rw [dlog_spec hF hζ c]
-    exact (pow_eq_pow_iff_modEq_zeta hζ (v i) (w i + dlog hF hζ c)).mp hpow
+    exact (pow_val_eq_iff hζ (v i) (w i + dlog hF hζ c)).mp hpow
   · rintro ⟨c, hc⟩
     have h' : (QuotientGroup.mk (fun i => ζ ^ (w i).val) : UTorus.Proj F m) =
         QuotientGroup.mk (fun i => ζ ^ (v i).val) := by
       apply QuotientGroup.eq.mpr
       rw [UTorus.mem_scalars]
       refine ⟨ζ ^ c.val, fun i => ?_⟩
-      rw [Pi.mul_apply, Pi.inv_apply, hc i, pow_val_add_zeta hζ]
+      rw [Pi.mul_apply, Pi.inv_apply, hc i, ggQTUca_pow_add hζ]
       group
     exact h'.symm
 
@@ -241,14 +212,14 @@ private lemma actsDiagU_unitaryCoord {b : G} (hb : b ∈ Bs) :
 
 private lemma unitaryCoord_conj {b : G} (hb : b ∈ Bs) (s s' : ↥(unitarySU 2 1 F m))
     (hs : (s' : GL (Fin m) F) =
-      TauCeti.diagGL (fun i => ζ ^ (unitaryCoord_u hN hF hζ hdiag b i).val) * s *
-        (TauCeti.diagGL (fun i => ζ ^ (unitaryCoord_u hN hF hζ hdiag b i).val))⁻¹) :
+      Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (unitaryCoord_u hN hF hζ hdiag b i).val) * s *
+        (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (unitaryCoord_u hN hF hζ hdiag b i).val))⁻¹) :
     ((φ s' : ↥L) : G) = b⁻¹ * φ s * b := by
   obtain ⟨D, hD, hDmat, hact⟩ := actsDiagU_unitaryCoord hN hF hζ hdiag hb
-  have hD_eq : D = TauCeti.diagGL
+  have hD_eq : D = Matrix.GeneralLinearGroup.diagonal
       (fun i => ζ ^ (unitaryCoord_u hN hF hζ hdiag b i).val) := by
     apply Units.ext
-    rw [hDmat, TauCeti.diagGL_coe]
+    rw [hDmat, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   have hs' : s' = conjN D hD s := by
     apply Subtype.ext
     rw [coe_conjN, hs, hD_eq]
@@ -290,7 +261,7 @@ private lemma unitaryCoord_mul
       (fun i => ζ ^ ((unitaryCoord_u hN hF hζ hdiag b i +
         unitaryCoord_u hN hF hζ hdiag b' i).val)) := by
     funext i
-    rw [Pi.mul_apply, pow_val_add_zeta hζ, mul_comm]
+    rw [Pi.mul_apply, ggQTUca_pow_add hζ, mul_comm]
   rw [hfun] at h2
   obtain ⟨c, hc⟩ := (mk_pow_eq_mk_pow_iff hF hζ
     (fun i => unitaryCoord_u hN hF hζ hdiag (b * b') i)
@@ -354,8 +325,8 @@ theorem exists_unitaryCoord {G : Type} [Group G] {Bs L : Subgroup G}
       ActsDiagU φ (a : MulAut ↥L) (fun i => (t i : F)) → ι a = QuotientGroup.mk t) :
     ∃ u : G → Fin m → ZMod 3,
       (∀ b ∈ Bs, ∀ s s' : ↥(unitarySU 2 1 F m),
-        (s' : GL (Fin m) F) = TauCeti.diagGL (fun i => ζ ^ (u b i).val) * s *
-          (TauCeti.diagGL (fun i => ζ ^ (u b i).val))⁻¹ →
+        (s' : GL (Fin m) F) = Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val) * s *
+          (Matrix.GeneralLinearGroup.diagonal (fun i => ζ ^ (u b i).val))⁻¹ →
         ((φ s' : ↥L) : G) = b⁻¹ * φ s * b) ∧
       (∀ b ∈ Bs, ∀ b' ∈ Bs, ∃ c : ZMod 3, ∀ i, u (b * b') i = u b i + u b' i + c) ∧
       (∀ b ∈ Bs, (∃ c : ZMod 3, ∀ i, u b i = c) ↔ b ∈ Subgroup.centralizer (L : Set G)) ∧

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ElementaryPlanes
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylowContainment
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CentralizerPlaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -115,16 +118,16 @@ theorem pairwise_normalizer_fixed_growth {G : Type u} [Group G] [Finite G]
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion inf_le_left)
       (Subgroup.inclusion_injective inf_le_left)
   have hlowerNormalized : actor ≤ Subgroup.normalizer (first ⊓ second : Set G) :=
-    normalizes_inf_of_normalizes_both actor first second hfirstNormalized hsecondNormalized
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor first second hfirstNormalized hsecondNormalized
   have hnormalizerNormalized : actor ≤
       Subgroup.normalizer (Subgroup.normalizer (first ⊓ second : Set G) : Set G) :=
-    hlowerNormalized.trans (normalizer_normalizes_normalizer (first ⊓ second))
+    hlowerNormalized.trans (normalizer_le_normalizer_normalizer (first ⊓ second))
   exact normalized_solvable_pair_common_fixed_growth prime hprime actor firstNormalizer secondNormalizer
     (first ⊓ second) hcomm hpower hcard hfirstSolvable hsecondSolvable
     (fun hdiv => hfirstComplement (hdiv.trans (Subgroup.card_dvd_of_le inf_le_left)))
     (fun hdiv => hsecondComplement (hdiv.trans (Subgroup.card_dvd_of_le inf_le_left)))
-    (normalizes_inf_of_normalizes_both actor first _ hfirstNormalized hnormalizerNormalized)
-    (normalizes_inf_of_normalizes_both actor second _ hsecondNormalized hnormalizerNormalized)
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le actor first _ hfirstNormalized hnormalizerNormalized)
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le actor second _ hsecondNormalized hnormalizerNormalized)
     (prime_subgroup_internal_normalizer_not_le subgroupPrime hsubgroupPrime first _ hfirstPGroup hfirstStrict)
     (prime_subgroup_internal_normalizer_not_le subgroupPrime hsubgroupPrime second _ hsecondPGroup hsecondStrict)
 

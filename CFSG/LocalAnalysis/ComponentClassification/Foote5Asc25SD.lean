@@ -5,6 +5,10 @@ public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5HallWeak
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitF5B4Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,17 +17,6 @@ namespace CFSG.ComponentClassification.Foote5.Asc25
 open CFSG Subgroup CFSG.ComponentClassification.Foote5.HallGen
 
 variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {c : G}
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {y a : G} (hy : y * y = 1) (ha : a ∈ zpowers y) :
-    a = 1 ∨ a = y := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hy
-  rcases Int.even_or_odd i with ⟨j, rfl⟩ | ⟨j, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem false_of_four (hD : ∀ x ∈ D, x ∈ zpowers c ∨ (x * x = 1 ∧ x * c * x⁻¹ = c⁻¹))
     (hc4 : orderOf c = 4) (hcD : c ∈ D) (hcard : Nat.card D = 2 * orderOf c) {S₀ : Subgroup G}
@@ -243,28 +236,28 @@ theorem isSemidihedral_of_inv (hD : ∀ x ∈ D, x ∈ zpowers c ∨ (x * x = 1 
       rw [eq_bot_iff]
       intro a ha
       rw [mem_bot]
-      rcases eq_one_or_eq_of_mem_zpowers hz2 (mem_inf.mp ha).1 with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 (mem_inf.mp ha).1 with h1 | h1
       · exact h1
-      rcases eq_one_or_eq_of_mem_zpowers hu2' (mem_inf.mp ha).2 with h2 | h2
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2' (mem_inf.mp ha).2 with h2 | h2
       · exact h2
       exact absurd (h1.symm.trans h2) hzu'
     have hoz : orderOf z' = 2 := orderOf_eq_prime (by rw [sq]; exact hz2) hz1
     have hou : orderOf u' = 2 := orderOf_eq_prime (by rw [sq]; exact hu2') hu1
     refine ⟨zpowers z' ⊔ zpowers u', le_top, FooteLit.F5.isElemAbelian_of_mul_self ?_, ?_⟩
     · intro y hy
-      obtain ⟨a, ha, b, hb, rfl⟩ := GH74.Uniqueness.Bender.exists_mul_of_mem_sup_of_commute hc hy
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hy
       have ha2 : a * a = 1 := by
-        rcases eq_one_or_eq_of_mem_zpowers hz2 ha with h | h <;> rw [h]
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 ha with h | h <;> rw [h]
         · rw [mul_one]
         · exact hz2
       have hb2 : b * b = 1 := by
-        rcases eq_one_or_eq_of_mem_zpowers hu2' hb with h | h <;> rw [h]
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2' hb with h | h <;> rw [h]
         · rw [mul_one]
         · exact hu2'
       calc a * b * (a * b) = a * (b * a) * b := by group
         _ = a * (a * b) * b := by rw [(hc a ha b hb).symm]
         _ = 1 := by rw [← mul_assoc, ha2, one_mul, hb2]
-    · rw [GH74.Uniqueness.Bender.card_sup_eq_mul_of_commute hc hinf, Nat.card_zpowers,
+    · rw [reduce_card_sup hc hinf, Nat.card_zpowers,
         Nat.card_zpowers, hoz, hou]
       norm_num
   rcases GH74.Uniqueness.SU.SU1.dihedral_or_semidihedral_of_no_normal_four hS2 (Q := ⊤) hstar

@@ -62,13 +62,6 @@ instance {d : ℕ} (M : M2 d) : Decidable (FpfM M) := by
     (a == 0) || !(tabMul T.par T.L a (tabMul T.par T.L a a) == 0) ||
     decide (81 ≤ tabComm T.par T.L T.elts.size a)
 
-theorem factorization_three_of_eq {n k m : ℕ} (h : n = 3 ^ k * m) (hm : ¬ 3 ∣ m) :
-    n.factorization 3 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  rw [h, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
-
 theorem fpfM_conj_mp {d : ℕ} {G : Type*} [Group G] (mat : G →* M2 d) (g x : G)
     (h : FpfM (mat x)) : FpfM (mat (g * x * g⁻¹)) := by
   intro w hw

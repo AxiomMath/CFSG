@@ -4,6 +4,9 @@ public import CFSG.Foundations.Basic
 import CFSG.Mathlib.GroupTheory.LayerAbelianSylow
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -117,22 +120,6 @@ private def fixedSubgroup {X : Type*} [Group X] (φ : MulAut X) : Subgroup X whe
 private theorem mem_fixedSubgroup {X : Type*} [Group X] (φ : MulAut X) (x : X) :
     x ∈ fixedSubgroup φ ↔ φ x = x := Iff.rfl
 
-private theorem mem_of_characteristic {X : Type*} [Group X] {K : Subgroup X}
-    (hK : K.Characteristic) (φ : MulAut X) {x : X} (hx : x ∈ K) : φ x ∈ K := by
-  have hmap : K.map (φ : X →* X) = K := (Subgroup.characteristic_iff_map_eq.mp hK) φ
-  have : φ x ∈ K.map (φ : X →* X) := Subgroup.mem_map_of_mem (φ : X →* X) hx
-  rwa [hmap] at this
-
-private theorem mem_zpowers_mul_of_coprime {X : Type*} [Group X] {a b : X} (hab : Commute a b)
-    (hcop : Nat.Coprime (orderOf a) (orderOf b)) : a ∈ Subgroup.zpowers (a * b) := by
-  obtain ⟨k, hk1, hk2⟩ := Nat.chineseRemainder hcop 1 0
-  have hka : a ^ k = a := by
-    rw [← pow_mod_orderOf a k, hk1, pow_mod_orderOf a 1, pow_one]
-  have hkb : b ^ k = 1 := by
-    rw [← pow_mod_orderOf b k, hk2, pow_mod_orderOf b 0, pow_zero]
-  refine Subgroup.mem_zpowers_iff.mpr ⟨(k : ℤ), ?_⟩
-  rw [zpow_natCast, hab.mul_pow, hka, hkb, mul_one]
-
 private theorem center_layer_eq_bot {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X = ⊥)
     (hab : ∀ P : Sylow 3 X, ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) :
     Subgroup.center (layer X) = ⊥ := by
@@ -166,16 +153,6 @@ private theorem three_dvd_layer_of_ne_bot {X : Type} [Group X] [Finite X]
     h3 ((CFSG.LayerAbelianSylow.center_eq_bot_and_three_dvd hO hab hKc).2.trans
       (Subgroup.card_dvd_of_le (CFSG.LocalCores.component_le_layer hKc))))
 
-private theorem center_subgroup_eq_bot_of_simple_nonab {X : Type*} [Group X] {J : Subgroup X}
-    (hJ : IsSimpleGroup J) (hnab : ∃ x ∈ J, ∃ y ∈ J, x * y ≠ y * x) :
-    Subgroup.center J = ⊥ := by
-  by_contra hne
-  rcases hJ.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · exact hne h
-  · obtain ⟨x, hx, y, hy, hxy⟩ := hnab
-    have hx' : (⟨x, hx⟩ : J) ∈ Subgroup.center J := by rw [h]; trivial
-    exact hxy (congrArg Subtype.val (Subgroup.mem_center_iff.mp hx' ⟨y, hy⟩)).symm
-
 private theorem le_of_inf_ne_bot {X : Type*} [Group X] {J K : Subgroup X}
     (hJ : IsSimpleGroup J) (hK : K.Normal) (hne : J ⊓ K ≠ ⊥) : J ≤ K := by
   have hnormal : ((J ⊓ K).subgroupOf J).Normal := by
@@ -202,7 +179,7 @@ theorem le_layer_of_fixData {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X
   have hKnormal : (layer X).Normal := inferInstance
   have hinfZ : layer X ⊓ Subgroup.center X = ⊥ := inf_center_layer_eq_bot hO hab
   have hJcenter : Subgroup.center J = ⊥ :=
-    center_subgroup_eq_bot_of_simple_nonab hF.simple hF.nonab
+    fstar_center_eq_bot hF.simple hF.nonab
   have h3notO : Nat.Coprime 3 (Nat.card O) :=
     (Nat.prime_three.coprime_iff_not_dvd).mpr hF.coprime
   have hJK : J ≤ layer X := by
@@ -275,7 +252,7 @@ theorem le_layer_of_fixData {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X
         have h : (β ^ 3) a = a := by rw [hF.pow, MulAut.one_apply]
         simpa [pow_succ, MulAut.mul_apply] using h
       have hβZ : ∀ a, a ∈ (layer X : Set X) → β a ∈ layer X :=
-        fun a ha => mem_of_characteristic hKchar β ha
+        fun a ha => SectionRank.Ccomm.char_apply_mem hKchar β ha
       have hmod : Nat.card (layer X) ≡ Nat.card C [MOD 3] := by
         have h := card_modEq_fixedPoints_set (Z := (layer X : Set X)) (f := (β : X → X))
           hβZ hiter
@@ -406,7 +383,7 @@ theorem le_layer_of_fixData {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X
     have hcomm : Commute (u ^ i) o :=
       (Commute.pow_right (Subgroup.mem_center_iff.mp hF.u_mem o) i).symm
     have huiK : u ^ i ∈ layer X :=
-      Subgroup.zpowers_le.mpr hc_mem (mem_zpowers_mul_of_coprime hcomm hcop)
+      Subgroup.zpowers_le.mpr hc_mem (section14_mem_zpowers_mul_of_commute_of_coprime_order hcomm hcop)
     have hui_one : u ^ i = 1 := by
       have hmem : u ^ i ∈ (⊥ : Subgroup X) := by
         rw [← hinfZ]

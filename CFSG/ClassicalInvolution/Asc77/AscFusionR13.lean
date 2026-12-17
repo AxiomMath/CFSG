@@ -43,7 +43,7 @@ theorem nontrivAction (p f : ℕ) [Fact p.Prime] : NontrivAction p f := by
   have hvK'' : conjSub v⁻¹ K ≠ K := fun h =>
     hv (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨R, hR2, hvR, -, hRK, -, hRcomm, hRinv⟩ :=
     exists_twin_sylow hp2 hq hz hKc hKz hv2 hvz hvK'' hvK'
@@ -109,7 +109,7 @@ theorem typeI_of_noQuasidihedral (p f : ℕ) [Fact p.Prime] (h : NoQuasidihedral
   have hvK'' : conjSub v⁻¹ K ≠ K := fun h =>
     hv (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨R, hR2, hvR, -, hRK, -, hRcomm, hRinv⟩ :=
     exists_twin_sylow hp2 hq hz hKc hKz hv2 hvz hvK'' hvK'

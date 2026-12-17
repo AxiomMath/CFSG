@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -342,15 +343,10 @@ theorem coe_scalarHom (c : Kˣ) :
       GeneralLinearGroup.scalar (Fin 3) c :=
   rfl
 
-theorem det_scalar (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (c : K) ^ 3 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, det_diagonal, Fin.prod_const]
-
 theorem mem_rootsOfUnity_of_det_scalar {c : Kˣ}
     (h : ((GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
       1) : c ∈ rootsOfUnity 3 K := by
-  rw [det_scalar] at h
+  rw [det_scalar_val] at h
   rw [mem_rootsOfUnity]
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_one]; exact h)
 
@@ -647,3 +643,280 @@ theorem centMod_diagE_eq (π : Bool) {e : Kˣ} (he3 : (e : K) ^ 3 = 1)
 end Block
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec12.KS128Move
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagUnits_comm (a b c a' b' c' : Kˣ) :
+    (diagUnits a b c : GL (Fin 3) K) * diagUnits a' b' c' =
+      diagUnits a' b' c' * diagUnits a b c := by
+  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
+
+end CFSG.RankThree.PartTwo.Sec12.KS128Move
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434L34Seitz
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagUnits_self (c : Kˣ) : diagUnits c c c = GeneralLinearGroup.scalar (Fin 3) c := by
+  apply Units.ext
+  rw [Sec4.coe_diagUnits, GeneralLinearGroup.coe_scalar, scalar_apply]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+end CFSG.RankThree.PartTwo.Sec4.Item434L34Seitz
+
+namespace CFSG.RankThree.PartTwo.Sec12.KS128Move
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagUnits_one : diagUnits (1 : Kˣ) 1 1 = (1 : GL (Fin 3) K) := by
+  apply Units.ext
+  rw [coe_diagUnits]
+  have h : (![((1 : Kˣ) : K), ((1 : Kˣ) : K), ((1 : Kˣ) : K)] : Fin 3 → K) = fun _ => 1 := by
+    funext i
+    fin_cases i <;> simp
+  rw [h, diagonal_one]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec12.KS128Move
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem diagUnits_inv (a b c : Kˣ) : (diagUnits a b c)⁻¹ = diagUnits a⁻¹ b⁻¹ c⁻¹ := by
+  rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, mul_inv_cancel, mul_inv_cancel]
+  apply Units.ext
+  rw [Units.val_one, coe_diagUnits, ← Matrix.diagonal_one]
+  congr 1
+  funext i
+  fin_cases i <;> simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagTau_mul_diagE {τ : K} (hτ : τ ^ 3 = 1) (e : Kˣ) :
+    diagTau hτ * diagE e = diagE e * diagTau hτ := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_diagTau_eq_diagonal, coe_diagE, diagonal_mul_diagonal,
+    diagonal_mul_diagonal]
+  congr 1
+  funext i
+  exact mul_comm _ _
+
+end CFSG.RankThree.PartTwo.Sec4
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem scalar_eq_diagUnits (c : Kˣ) :
+    Matrix.GeneralLinearGroup.scalar (Fin 3) c = diagUnits c c c := by
+  apply Units.ext
+  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, coe_diagUnits]
+  congr 1
+  funext i
+  fin_cases i <;> rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item21LateProof
+open Matrix
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4 (blockHom coe_blockHom diagE coe_diagE diagUnits coe_diagUnits slPi glPi)
+variable {K : Type} [Field K]
+
+public theorem blockHom_zero_zero (B : GL (Fin 2) K) :
+    ((blockHom B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 =
+      (((GeneralLinearGroup.det B)⁻¹ : Kˣ) : K) := by
+  rw [coe_blockHom]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec21.Item21LateProof
+
+namespace CFSG.RankThree.PartTwo.Sec13.Ronan138V
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem det_diagTau {τ : K} (hτ : τ ^ 3 = 1) : GeneralLinearGroup.det (diagTau hτ) = 1 := by
+  apply Units.ext
+  rw [GeneralLinearGroup.val_det_apply, coe_diagTau_eq_diagonal, det_diagonal, Fin.prod_univ_three,
+    Units.val_one]
+  show τ * τ ^ 2 * 1 = 1
+  rw [mul_one, ← pow_succ']
+  exact hτ
+
+end CFSG.RankThree.PartTwo.Sec13.Ronan138V
+
+namespace CFSG.RankThree.PartTwo.Sec14.L3PGL
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem offDiag_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
+    ∀ i j : Fin 3, i ≠ j → ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
+  intro i j hij
+  rw [coe_diagTau_eq_diagonal]
+  exact diagonal_apply_ne _ hij
+
+end CFSG.RankThree.PartTwo.Sec14.L3PGL
+
+namespace CFSG.RankThree.PartTwo.Sec15.KL3FactsProof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K] {p : ℕ} {f : ℕ} {π : Bool}
+
+public theorem card_centMod_diagTau (hK : PiField π p f K) (hq : ModThree π (p ^ f))
+    {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
+    Nat.card (centMod (slPi π 3 (p ^ f) K) (diagTau hτ)) = 3 * qSubPi π (p ^ f) ^ 2 := by
+  have := hK.finite
+  have : NeZero (qSubPi π (p ^ f)) := ⟨qSubPi_ne_zero hK hq⟩
+  have h1 := Subgroup.relIndex_mul_card (slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ})
+    (centMod (slPi π 3 (p ^ f) K) (diagTau hτ))
+  rw [relindex_centralizer_diagTau hK hq hτ hτ1,
+    inf_eq_left.mpr (centralizer_le_centMod _ _)] at h1
+  obtain ⟨e⟩ := centralizer_diagTau_mulEquiv hK hq hτ hτ1
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_eq_fintype_card,
+    Fintype.card_multiplicative, ZMod.card] at h1
+  rw [← h1, sq]
+
+end CFSG.RankThree.PartTwo.Sec15.KL3FactsProof
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148L
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagE_mul_diagTau (e : Kˣ) {τ : K} (hτ : τ ^ 3 = 1) :
+    diagE e * diagTau hτ = diagTau hτ * diagE e := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_diagE, coe_diagTau]
+  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, mul_comm]
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148L
+
+namespace CFSG.RankThree.PartTwo.Sec4.Res424Six
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem isDiag_scalar_mul_diagUnits (l s t : Kˣ) :
+    ((GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t : GL (Fin 3) K) :
+      Matrix (Fin 3) (Fin 3) K).IsDiag := by
+  rw [Units.val_mul, coe_scalar_eq_smul, Matrix.smul_mul, Matrix.one_mul, coe_diagUnits]
+  exact (Matrix.isDiag_diagonal _).smul _
+
+end CFSG.RankThree.PartTwo.Sec4.Res424Six
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
+    diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
+  induction n with
+  | zero =>
+    apply Units.ext
+    rw [pow_zero, Units.val_one, coe_diagUnits, ← diagonal_one]
+    congr 1
+    funext i
+    fin_cases i <;> simp
+  | succ n ih => rw [pow_succ, ih, diagUnits_mul, ← pow_succ, ← pow_succ, ← pow_succ]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.SL3E27.det_diagUnits_one_one (d : Kˣ) : Matrix.GeneralLinearGroup.det (diagUnits d 1 1) = d := by
+  apply Units.ext
+  rw [Matrix.GeneralLinearGroup.val_det_apply, coe_diagUnits, det_diagonal, Fin.prod_univ_three]
+  simp
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.RankThree.PartTwo.Sec19.Step1915WProof
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem diagTau_comm_diagUnits {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
+    diagTau hτ * diagUnits a b c = diagUnits a b c * diagTau hτ := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_diagTau_eq_diagonal, coe_diagUnits, diagonal_mul_diagonal,
+    diagonal_mul_diagonal]
+  congr 1
+  funext i
+  exact mul_comm _ _
+
+end CFSG.RankThree.PartTwo.Sec19.Step1915WProof
+
+namespace CFSG.RankThree.PartTwo.Sec13.Res2Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.RankThree.PartTwo.KFacts.KF163L3.det_coe_diagUnits (a b c : Kˣ) :
+    ((diagUnits a b c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = (a : K) * b * c := by
+  rw [coe_diagUnits, det_diagonal, Fin.prod_univ_three]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec13.Res2Proof
+
+namespace CFSG.RankThree.PartTwo.Sec15.F153L3K.FusTor
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+
+public theorem mul_diagUnits_eq_diagUnits_mul {K : Type} [Field K] {M : GL (Fin 3) K}
+    (hM : ∀ i j : Fin 3, i ≠ j → (M : Matrix (Fin 3) (Fin 3) K) i j = 0) (a b c : Kˣ) :
+    M * diagUnits a b c = diagUnits a b c * M := by
+  apply Units.ext
+  rw [Units.val_mul, Units.val_mul, coe_diagUnits]
+  ext i j
+  by_cases hij : i = j
+  · subst hij
+    simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
+    exact mul_comm _ _
+  · simp [Matrix.mul_diagonal, Matrix.diagonal_mul, hM i j hij]
+
+end CFSG.RankThree.PartTwo.Sec15.F153L3K.FusTor
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148L
+variable {m : ℕ}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Res417Six.modThree_false_of_odd (hm : Odd m) : ModThree false (2 ^ m) := by
+  obtain ⟨r, rfl⟩ := hm
+  change 2 ^ (2 * r + 1) % 3 = 2
+  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
+  norm_num
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148L

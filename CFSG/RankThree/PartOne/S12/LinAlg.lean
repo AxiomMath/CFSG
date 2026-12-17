@@ -474,13 +474,13 @@ theorem mulVecLin_coordGL_sub_one (φ : MulAut E) :
 theorem rank_coordGL_sub_one (φ : MulAut E) :
     ((coordGL f φ : Matrix (Fin n) (Fin n) (ZMod p)) - 1).rank =
       Module.finrank (ZMod p) (LinearMap.range (coordSub f φ)) := by
-  rw [Matrix.rank, mulVecLin_coordGL_sub_one f]
+  rw [← Matrix.finrank_range_mulVecLin, mulVecLin_coordGL_sub_one f]
 
 theorem coordGL_sub_one_mul_self_eq_zero_iff (φ : MulAut E) :
     ((coordGL f φ : Matrix (Fin n) (Fin n) (ZMod p)) - 1) *
         ((coordGL f φ : Matrix (Fin n) (Fin n) (ZMod p)) - 1) = 0 ↔
       coordSub f φ ∘ₗ coordSub f φ = 0 := by
-  rw [← Matrix.toLin'.injective.eq_iff, map_zero, Matrix.toLin'_mul, Matrix.toLin'_apply',
+  rw [← Matrix.mulVecLin_injective.eq_iff, Matrix.mulVecLin_zero, Matrix.mulVecLin_mul,
     mulVecLin_coordGL_sub_one f]
 
 theorem isAutReflection_iff_matrix (φ : MulAut E) :

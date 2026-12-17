@@ -292,7 +292,7 @@ theorem eq_of_comm (hD : ShapeData P Q₀) {M : Subgroup G} (hMP : M ≤ P)
   by_contra hne
   have hnle : ¬ M ≤ Q₀ := fun hle =>
     hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hD.card₀, hcard]))
-  obtain ⟨m, hmM, hm0⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨m, hmM, hm0⟩ := not_le_iff_exists_mem_notMem.1 hnle
   have hcen : ∀ z ∈ Q₀ ⊓ M, z ∈ Q₀ ∧ z ^ 3 = 1 := by
     intro z hz
     refine hD.center_le z (hD.le hz.1) ?_

@@ -12,13 +12,6 @@ open CFSG.CosetTable
 open CFSG.CGT.T75JM (V3 glAct matD FinCheck OntoEmb AffHyp D8Hyp evalWord3 evalWord3_append
   evalWord3_map rels_of_finCheck)
 
-theorem evalWord3_nil7 {H : Type*} [Group H] (x : Fin 3 → H) : evalWord3 x [] = 1 := rfl
-
-theorem evalWord3_cons7 {H : Type*} [Group H] (x : Fin 3 → H) (p : Fin 3 × Bool)
-    (w : List (Fin 3 × Bool)) :
-    evalWord3 x (p :: w) = (if p.2 then x p.1 else (x p.1)⁻¹) * evalWord3 x w := by
-  simp [evalWord3]
-
 theorem subst7_append {α β : Type} (f : α → List β) (u u' : List α) :
     subst7 f (u ++ u') = subst7 f u ++ subst7 f u' := by
   induction u with
@@ -56,7 +49,7 @@ theorem PCfg7.eval_castV (u : List (Fin 2 × Bool)) :
   | cons p u ih =>
     have h1 : castV7 (p :: u) = (Fin.castSucc p.1, p.2) :: castV7 u := rfl
     have h2 : vExp7 (p :: u) = (if p.2 then vGen7 p.1 else invWord7 (vGen7 p.1)) ++ vExp7 u := rfl
-    rw [h1, evalWord3_cons7, h2, n7_append, map_mul, ih]
+    rw [h1, T75JM.evalWord3_cons, h2, n7_append, map_mul, ih]
     congr 1
     rcases p with ⟨i, b⟩
     cases b
@@ -233,7 +226,7 @@ theorem PCfg7.hEw (hf : PFacts7) (j : Fin 3) :
   rfl
 
 theorem PCfg7.eval_gg : evalWord3 c.aG [(2, true), (2, true)] = c.g * c.g := by
-  rw [evalWord3_cons7, evalWord3_cons7, evalWord3_nil7]
+  rw [T75JM.evalWord3_cons, T75JM.evalWord3_cons, T75JM.evalWord3_nil]
   simp [PCfg7.aG_two]
 
 theorem PCfg7.rels_of_zero [Finite G] (c : PCfg7 T T₁ 0) (hf : PFacts7)
@@ -252,16 +245,16 @@ theorem PCfg7.rels_of_zero [Finite G] (c : PCfg7 T T₁ 0) (hf : PFacts7)
     · apply Subtype.ext
       rw [c.val_evalWord3, c.val_evalWord3, c.eval_gg]
       show c.g * c.g = evalWord3 c.aG []
-      rw [evalWord3_nil7]
+      rw [T75JM.evalWord3_nil]
       exact hg2
     · apply Subtype.ext
       rw [c.val_evalWord3, c.val_evalWord3]
       show evalWord3 c.aG ([(2, true)] ++ castV7 wA7 ++ [(2, false)]) = evalWord3 c.aG (castV7 wB7)
       have e1 : evalWord3 c.aG [(2, true)] = c.g := by
-        rw [evalWord3_cons7, evalWord3_nil7]
+        rw [T75JM.evalWord3_cons, T75JM.evalWord3_nil]
         simp [PCfg7.aG_two]
       have e2 : evalWord3 c.aG [(2, false)] = c.g⁻¹ := by
-        rw [evalWord3_cons7, evalWord3_nil7]
+        rw [T75JM.evalWord3_cons, T75JM.evalWord3_nil]
         simp [PCfg7.aG_two]
       rw [evalWord3_append, evalWord3_append, e1, e2, c.eval_castV, c.eval_castV,
         ← hf.theta_rel.1, ← hf.theta_rel.2]

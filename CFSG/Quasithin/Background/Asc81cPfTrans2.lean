@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.Asc81cPfTrans1
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -35,14 +37,9 @@ theorem rkIdx_fixV_eq (hW : ∀ w : W, w ^ 2 = 1) {X : Subgroup (MulAut W)}
       card_fixV_mul_card_commSub hW hX]
   omega
 
-omit [Finite W] in
-theorem mem_fixV_zpowers {t : MulAut W} {v : W} (h : t v = v) :
-    v ∈ fixV (Subgroup.zpowers t) :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply.2 h
-
 theorem mParam_le_of_orderOf_two {G : Subgroup (MulAut W)} {t : MulAut W} (ht : t ∈ G)
     (ht2 : orderOf t = 2) : E3.mParam G ≤ rkIdx (fixV (Subgroup.zpowers t)) := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   refine E3.mParam_le_rkIdx_fixV ((Subgroup.zpowers_le).2 ht) ?_ ?_
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht2, pow_one])
   · intro h0
@@ -59,7 +56,7 @@ theorem apply_eq_of_mul_self_apply_eq {y : MulAut W} (hy : Odd (orderOf y)) {u :
     calc y = y ^ (orderOf y + 1) := by rw [pow_succ, pow_orderOf_eq_one, one_mul]
       _ = y ^ (2 * (m + 1)) := by rw [hm]; ring_nf
   rw [h1]
-  exact_mod_cast zpow_apply_eq h ((m + 1 : ℕ) : ℤ)
+  exact_mod_cast zpow_apply_eq_of_apply_eq h ((m + 1 : ℕ) : ℤ)
 
 omit [Finite W] in
 theorem apply_commutator_eq (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W} (ht : t * t = 1) (v : W) :
@@ -90,7 +87,7 @@ theorem TransSetting.card_fixV_le (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting
   have h3 := card_fixV_mul_card_commSub hW (hT.hyp Z hZ).1.2.2.2.1
   have h4 : Nat.card (fixV Z') = Nat.card (fixV Z) := by
     obtain ⟨g, -, rfl⟩ := hT.trans Z hZ Z' hZ'
-    rw [fixV_map_conj, Subgroup.card_map_of_injective g.injective]
+    rw [fixV_map_conj_eq, Subgroup.card_map_of_injective g.injective]
   rw [h4] at h1
   have hpos : 0 < Nat.card (fixV Z) := Nat.card_pos
   rw [← h3] at h2
@@ -179,7 +176,7 @@ theorem TransSetting.eq_one_of_mod (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSettin
         commSub_stable_of_commute (fun z hz => hcomm z hz) hw
       have h1 : q w * w⁻¹ ∈ fixV Z ⊓ commSub ⊤ Z :=
         ⟨fun z hz => hq.2 w z (hZh.1 hz), (commSub ⊤ Z).mul_mem hqw ((commSub ⊤ Z).inv_mem hw)⟩
-      rw [fixV_inf_commSub_eq_bot' hW hZh.2.2.2.1] at h1
+      rw [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hZh.2.2.2.1] at h1
       exact mul_inv_eq_one.1 h1
   by_contra hg1
   have hgQ : g ∈ Q := ⟨hg, hgv⟩
@@ -189,16 +186,16 @@ theorem TransSetting.eq_one_of_mod (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSettin
     · exact absurd (orderOf_eq_one_iff.1 h2) hg1
     · exact h2
   have hle : commSub (⊤ : Subgroup W) X₀ ⊔ fixV G ≤ fixV (Subgroup.zpowers g) := by
-    refine sup_le (fun w hw => mem_fixV_zpowers ((hQZ g hgQ X₀ hX₀).2 w hw))
-      (fun c hc => mem_fixV_zpowers (hfixG g hg c hc))
+    refine sup_le (fun w hw => E6.mem_fixV_zpowers_of_apply_eq ((hQZ g hgQ X₀ hX₀).2 w hw))
+      (fun c hc => E6.mem_fixV_zpowers_of_apply_eq (hfixG g hg c hc))
   have hbot : commSub (⊤ : Subgroup W) X₀ ⊓ fixV G = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hw1, hw2⟩
     have h1 : w ∈ fixV X₀ ⊓ commSub ⊤ X₀ :=
       ⟨fun z hz => hw2 z ((hT.hyp X₀ hX₀).1.1 hz), hw1⟩
-    rwa [fixV_inf_commSub_eq_bot' hW (hT.hyp X₀ hX₀).1.2.2.2.1] at h1
+    rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW (hT.hyp X₀ hX₀).1.2.2.2.1] at h1
   have h1 := Subgroup.card_le_of_le hle
-  rw [card_sup_of_inf_eq_bot hbot] at h1
+  rw [card_sup_of_inf hbot] at h1
   have h2 := hT.card_fixV_le hW hX₀ hY₀ hnc hX₀
   have h3 : Nat.card (fixV X₀) ≤ Nat.card (fixV (Subgroup.zpowers g)) := by
     calc Nat.card (fixV X₀) ≤ Nat.card (fixV G) * Nat.card (commSub (⊤ : Subgroup W) X₀) := h2
@@ -220,7 +217,7 @@ theorem TransSetting.normalizes_of_involution (hW : ∀ w : W, w ^ 2 = 1) (hT : 
   have hZ' := hT.inv t ht Z hZ
   have hTI := hT.fixV_inf_eq hW hX₀ hY₀ hnc hZ hZ' (Ne.symm hne)
   have hfix' : fixV (Z.map (MulAut.conj t).toMonoidHom) = (fixV Z).map t.toMonoidHom :=
-    fixV_map_conj Z t
+    fixV_map_conj_eq Z t
   have hfixG : ∀ c ∈ fixV G, t c = c := fun c hc => hc t ht
   let φ : fixV Z →* W :=
     { toFun := fun v => t v * (v : W)⁻¹
@@ -255,16 +252,16 @@ theorem TransSetting.normalizes_of_involution (hW : ∀ w : W, w ^ 2 = 1) (hT : 
     show t v * (v : W)⁻¹ = 1
     rw [← h3, mul_inv_cancel]
   have hle : φ.range ⊔ fixV G ≤ fixV (Subgroup.zpowers t) := by
-    refine sup_le ?_ (fun c hc => mem_fixV_zpowers (hfixG c hc))
+    refine sup_le ?_ (fun c hc => E6.mem_fixV_zpowers_of_apply_eq (hfixG c hc))
     rintro _ ⟨v, rfl⟩
-    exact mem_fixV_zpowers (apply_commutator_eq hW htt v)
+    exact E6.mem_fixV_zpowers_of_apply_eq (apply_commutator_eq hW htt v)
   have hkercard : Nat.card φ.ker ≤ Nat.card (fixV G) := by
     refine Nat.card_le_card_of_injective (fun k => (⟨k.1.1, hker k.1 k.2⟩ : fixV G)) ?_
     intro a b hab
     exact Subtype.ext (Subtype.ext (congrArg Subtype.val hab :))
   have h1 := Subgroup.card_ker_mul_card_range φ
   have h2 := Subgroup.card_le_of_le hle
-  rw [card_sup_of_inf_eq_bot hinf] at h2
+  rw [card_sup_of_inf hinf] at h2
   have h3 : Nat.card (fixV Z) ≤ Nat.card (fixV (Subgroup.zpowers t)) := by
     calc Nat.card (fixV Z) = Nat.card φ.ker * Nat.card φ.range := h1.symm
       _ ≤ Nat.card (fixV G) * Nat.card φ.range := Nat.mul_le_mul_right _ hkercard
@@ -341,7 +338,7 @@ theorem card_mul_add_le_of_free (hW : ∀ w : W, w ^ 2 = 1) {G H S : Subgroup (M
       have hzp : Subgroup.zpowers y ≤ H := (Subgroup.zpowers_le).2 (hSH hyS)
       have hzp1 : Subgroup.zpowers y ≠ ⊥ := fun h0 => hy1 ((Subgroup.zpowers_eq_bot).1 h0)
       rw [← fixV_eq_of_le hW hHh hzp hzp1]
-      exact mem_fixV_zpowers h5
+      exact E6.mem_fixV_zpowers_of_apply_eq h5
     have hss : s = s' := by
       apply Subtype.ext
       rw [hy, inv_mul_eq_one] at hy1
@@ -360,7 +357,7 @@ theorem card_mul_add_le_of_free (hW : ∀ w : W, w ^ 2 = 1) {G H S : Subgroup (M
 
 theorem TransSetting.odd_card (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G Ω)
     (hX₀ : X₀ ∈ Ω) (hY₀ : Y₀ ∈ Ω) (hnc : ¬ Commutes X₀ Y₀) : Odd (Nat.card G) := by
-  have := finite_mulAut (W := W)
+  have := finite_mulAut_z (W := W)
   by_contra hodd
   rw [Nat.not_odd_iff_even] at hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -388,9 +385,9 @@ theorem TransSetting.odd_card (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G �
       have hle : commSub (⊤ : Subgroup W) G ≤ fixV (Subgroup.zpowers t) := by
         rw [hT.commSub_eq_sup hX₀ hY₀ hnc]
         exact sup_le
-          (fun w hw => mem_fixV_zpowers
+          (fun w hw => E6.mem_fixV_zpowers_of_apply_eq
             (fixes_commSub_of_commute (hT.hyp X₀ hX₀).1 htt (hall X₀ hX₀) w hw))
-          (fun w hw => mem_fixV_zpowers
+          (fun w hw => E6.mem_fixV_zpowers_of_apply_eq
             (fixes_commSub_of_commute (hT.hyp Y₀ hY₀).1 htt (hall Y₀ hY₀) w hw))
       intro w hw
       exact hle hw t (Subgroup.mem_zpowers t)
@@ -490,7 +487,7 @@ theorem TransSetting.odd_card (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G �
         intro b hb m hm
         have h1 : (h₀ : MulAut W) ∈ Subgroup.normalizer (K : Set (MulAut W)) :=
           Subgroup.mem_normalizer_iff_map_conj_eq.2 (hrangeN h₀ hh₀ K hK)
-        exact fixV_stable_of_normalizer ((Subgroup.zpowers_le.2 h1) hb) hm
+        exact fixV_apply_mem_of_mem_normalizer ((Subgroup.zpowers_le.2 h1) hb) hm
       obtain ⟨hdec, -⟩ := B1.coprime_decomp hW hzpodd (M := fixV K) hinv
       have h1 : fixV K ⊓ fixV (Subgroup.zpowers (h₀ : MulAut W)) = fixV G := by
         rw [fixV_eq_of_le hW hHh hzp hzp1, hT.fixV_inf_eq hW hX₀ hY₀ hnc hK hH hKH]
@@ -514,7 +511,7 @@ theorem TransSetting.odd_card (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G �
       refine card_mul_add_le_of_free hW hHh hSH (fun c hc z hz => hc z ((hT.hyp K hK).1.1 hz))
         ?_ (fun s hs c hc => hc s (hHh.1 (hSH hs))) ?_ ?_
       · rintro _ ⟨r, hr, rfl⟩ m hm
-        exact fixV_stable_of_normalizer
+        exact fixV_apply_mem_of_mem_normalizer
           (Subgroup.mem_normalizer_iff_map_conj_eq.2 (hrangeN r hr K hK)) hm
       · exact hT.fixV_inf_eq hW hX₀ hY₀ hnc hK hH hKH
       · by_contra hall
@@ -524,25 +521,25 @@ theorem TransSetting.odd_card (hW : ∀ w : W, w ^ 2 = 1) (hT : TransSetting G �
           exact fun z hz => h2 z (hHh.1 hz)
         have h3 : Nat.card (fixV K) = Nat.card (fixV H) := by
           obtain ⟨g, -, rfl⟩ := hT.trans H hH K hK
-          rw [fixV_map_conj, Subgroup.card_map_of_injective g.injective]
+          rw [fixV_map_conj_eq, Subgroup.card_map_of_injective g.injective]
         exact hKH (eq_of_fixV_eq hW (hT.hyp K hK).1 hHh
           (Subgroup.eq_of_le_of_card_ge h1 h3.ge))
     have hbot : commSub (⊤ : Subgroup W) H ⊓ fixV G = ⊥ := by
       rw [eq_bot_iff]
       rintro w ⟨hw1, hw2⟩
       have h1 : w ∈ fixV H ⊓ commSub ⊤ H := ⟨fun z hz => hw2 z (hHh.1 hz), hw1⟩
-      rwa [fixV_inf_commSub_eq_bot' hW hHh.2.2.2.1] at h1
+      rwa [EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hHh.2.2.2.1] at h1
     have hT12 : Nat.card (fixV K₁) * Nat.card (fixV K₂) ≤
         Nat.card (commSub (⊤ : Subgroup W) H) * Nat.card (fixV G) * Nat.card (fixV G) := by
       have h1 := card_sup_mul_card_inf (fixV K₁) (fixV K₂)
       rw [hT.fixV_inf_eq hW hX₀ hY₀ hnc hK₁ hK₂ hK₁₂] at h1
       have h2 := Subgroup.card_le_of_le (sup_le (hUK K₁ hK₁ hK₁H) (hUK K₂ hK₂ hK₂H))
-      rw [card_sup_of_inf_eq_bot hbot] at h2
+      rw [card_sup_of_inf hbot] at h2
       rw [← h1]
       exact Nat.mul_le_mul_right _ h2
     have hK₁₂c : Nat.card (fixV K₂) = Nat.card (fixV K₁) := by
       obtain ⟨g, -, rfl⟩ := hT.trans K₁ hK₁ K₂ hK₂
-      rw [fixV_map_conj, Subgroup.card_map_of_injective g.injective]
+      rw [fixV_map_conj_eq, Subgroup.card_map_of_injective g.injective]
     have hf1 := hfree K₁ hK₁ hK₁H
     rw [hcardS] at hf1
     rw [hK₁₂c] at hT12

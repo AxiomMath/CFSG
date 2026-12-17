@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A57R4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7B
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,9 +29,9 @@ theorem altConj_of_typeA {B : Subgroup (Perm (Fin 7))} (hc4 : Nat.card B = 4) {a
       c * (swap 0 1 * swap 2 3) * c⁻¹ ∈ B ∧ c * (swap 0 2 * swap 1 3) * c⁻¹ ∈ B := by
     by_cases hev : σ ∈ alternatingGroup (Fin 7)
     · refine ⟨σ, hev, ?_, ?_⟩
-      · rw [conj_swap_mul_swap, s0, s1, s2, s3]
+      · rw [conj_mul_swap, s0, s1, s2, s3]
         exact h1
-      · rw [conj_swap_mul_swap, s0, s2, s1, s3]
+      · rw [conj_mul_swap, s0, s2, s1, s3]
         exact h2
     · refine ⟨σ * swap 0 1, ?_, ?_, ?_⟩
       · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul,
@@ -39,13 +41,13 @@ theorem altConj_of_typeA {B : Subgroup (Perm (Fin 7))} (hc4 : Nat.card B = 4) {a
           decide +kernel
         have e2 : (σ * swap 0 1) * (swap 0 1 * swap 2 3) * (σ * swap 0 1)⁻¹ =
             σ * (swap 0 1 * (swap 0 1 * swap 2 3) * (swap 0 1)⁻¹) * σ⁻¹ := by group
-        rw [e2, e1, conj_swap_mul_swap, s0, s1, s2, s3]
+        rw [e2, e1, conj_mul_swap, s0, s1, s2, s3]
         exact h1
       · have e1 : swap (0 : Fin 7) 1 * (swap 0 2 * swap 1 3) * (swap 0 1)⁻¹ = swap 0 3 * swap 1 2 := by
           decide +kernel
         have e2 : (σ * swap 0 1) * (swap 0 2 * swap 1 3) * (σ * swap 0 1)⁻¹ =
             σ * (swap 0 1 * (swap 0 2 * swap 1 3) * (swap 0 1)⁻¹) * σ⁻¹ := by group
-        rw [e2, e1, conj_swap_mul_swap, s0, s1, s2, s3]
+        rw [e2, e1, conj_mul_swap, s0, s1, s2, s3]
         exact h3
   refine ⟨c, hc, ?_⟩
   have hle : kleinRegular7.map (MulAut.conj c).toMonoidHom ≤ B := by

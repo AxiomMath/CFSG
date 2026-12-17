@@ -39,7 +39,7 @@ theorem models
   have hg : ∃ g : Y, T ⊔ conjSubgroup g T = ⊤ := ⟨x, by rw [← hx]; exact h.gen⟩
   rcases lemma25_top aschbacherNoPolarInput_of_repo hS hK with hZ | hB
   · have hTT' : ¬ T' ≤ T := fun hle => h.ne (Subgroup.eq_of_le_of_card_ge hle
-      (by rw [hx, CFSG.RankThree.GF2n.card_conjSubgroup])).symm
+      (by rw [hx, Stroth80.natCard_conjSubgroup])).symm
     obtain ⟨n, hn, h3, ⟨e⟩⟩ := exists_dihedral_of_zStar hS.1 h.elem' h.gen hZ hT0 hTT'
       fun a ha ha1 b hb hb1 => h.odd_orderOf_mul ha ha1 hb hb1
     exact ⟨fun K _ hK2 => eq_bot_of_dihedral hn h3 e K hK2,

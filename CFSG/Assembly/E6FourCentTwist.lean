@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.E6FourCentRoots
+import CFSG.Mathlib.Algebra.Notation.Pi.Defs
 
 public section
 
@@ -28,25 +29,9 @@ private theorem mem_rootsOf {c : ℕ} {g : List ℤ} :
   · rintro ⟨k, hk, hbit, hkg⟩
     exact ⟨k, by rw [List.mem_filter, List.mem_range]; exact ⟨hk, hbit⟩, hkg⟩
 
-private theorem zipWith_sub_ofFn {n : ℕ} (x y : Fin n → ℤ) :
-    List.zipWith (· - ·) (List.ofFn x) (List.ofFn y) = List.ofFn (x - y) := by
-  apply List.ext_getElem
-  · simp [List.length_zipWith]
-  · intro i hi _
-    rw [List.getElem_zipWith, List.getElem_ofFn, List.getElem_ofFn, List.getElem_ofFn]
-    simp [Pi.sub_apply]
-
-private theorem zipWith_add_ofFn {n : ℕ} (x y : Fin n → ℤ) :
-    List.zipWith (· + ·) (List.ofFn x) (List.ofFn y) = List.ofFn (x + y) := by
-  apply List.ext_getElem
-  · simp [List.length_zipWith]
-  · intro i hi _
-    rw [List.getElem_zipWith, List.getElem_ofFn, List.getElem_ofFn, List.getElem_ofFn]
-    simp [Pi.add_apply]
-
 private theorem ofFn_sub_smul (c : ℤ) (β v : Fin Tag.E6.rank → ℤ) :
     vsub (List.ofFn v) ((List.ofFn β).map (fun t => c * t)) = List.ofFn (v - c • β) := by
-  rw [vsub, List.map_ofFn, zipWith_sub_ofFn, List.ofFn_injective.eq_iff]
+  rw [vsub, List.map_ofFn, zipWith_sub_ofFn', List.ofFn_injective.eq_iff]
   funext i
   simp [Pi.sub_apply]
 
@@ -107,8 +92,8 @@ private theorem a5Valid_action {e : A5Cert} (h : a5Valid e = true)
   have hfall := a5Valid_all h
   have hg : rt k ∈ rootsOf e.c := mem_rootsOf.mpr ⟨k, hk, hbit, rfl⟩
   have hkfall := hfall (rt k) hg
-  rw [rt_eq_ofFn hk, mulVecI_matLit_ofFn, rt_eq_ofFn hb1, rt_eq_ofFn hb2,
-    rt_eq_ofFn hb3] at hkfall
+  rw [rt_ofFn_priv hk, mulVecI_matLit_ofFn, rt_ofFn_priv hb1, rt_ofFn_priv hb2,
+    rt_ofFn_priv hb3] at hkfall
   have hl : ∀ β ∈ [e6RootVec e.b1, e6RootVec e.b2, e6RootVec e.b3], IsRoot Tag.E6 β := by
     intro β hβ
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hβ
@@ -222,13 +207,13 @@ theorem e6Four_d4_twist {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)}
   have hb2lt : e.b2 < 72 := testBit_lt_of_lt hc hb2
   let Uv : Fin Tag.E6.rank → ℤ := e6RootVec e.b1 + e6RootVec e.b2
   have hUeq : List.zipWith (· + ·) (rt e.b1) (rt e.b2) = List.ofFn Uv := by
-    rw [rt_eq_ofFn hb1lt, rt_eq_ofFn hb2lt, zipWith_add_ofFn]
+    rw [rt_ofFn_priv hb1lt, rt_ofFn_priv hb2lt, zipWith_add_ofFn]
   have heven : ∀ γ ∈ e6MaskRoots e.c, iform Uv γ % 2 = 0 := by
     intro γ hγ
     obtain ⟨k, hk, hbit, hvec⟩ := hγ
     have hg : rt k ∈ rootsOf e.c := mem_rootsOf.mpr ⟨k, hk, hbit, rfl⟩
     have hk' := d4Valid_even hevalid (rt k) hg
-    rw [hUeq, rt_eq_ofFn hk, iformI_ofFn] at hk'
+    rw [hUeq, rt_ofFn_priv hk, iformI_ofFn] at hk'
     rw [← hvec]
     exact hk'
   let P : WeylGroup Tag.E6 → Prop :=
@@ -272,7 +257,7 @@ theorem e6Four_d4_twist {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)}
   have hdiff : vsub (mulVecI matLit (List.zipWith (· + ·) (rt e.b1) (rt e.b2)))
       (List.zipWith (· + ·) (rt e.b1) (rt e.b2)) =
       List.ofFn ((wordMat Tag.E6 e6TwoWord) *ᵥ Uv - Uv) := by
-    rw [hUeq, mulVecI_matLit_ofFn, vsub, zipWith_sub_ofFn]
+    rw [hUeq, mulVecI_matLit_ofFn, vsub, zipWith_sub_ofFn']
   obtain ⟨a, ha_mem, ha_odd⟩ := List.any_eq_true.mp (d4Valid_odd hevalid)
   rw [hdiff] at ha_mem
   rw [List.mem_ofFn] at ha_mem

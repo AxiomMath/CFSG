@@ -5,6 +5,7 @@ public import CFSG.Monster.B.TwoA.Sp8.ElemAbBase
 
 public import CFSG.Monster.B.TwoA.Sp8.Zrel
 public import CFSG.Monster.Visible.SignCompat.TrialityCycleOctad
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

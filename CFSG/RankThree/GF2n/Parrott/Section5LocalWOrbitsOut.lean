@@ -54,7 +54,7 @@ private theorem l54_tau_notMem_J {D : QuotientData (z := z) hN} {τ : ↥(H z)}
   have hq : qH (z := z) D τ = 1 :=
     (J_mem_iff (z := z) D τ).mp (Subgroup.mem_subgroupOf.mpr hmem)
   rw [hqτ] at hq
-  exact t_ne_one (congrArg Subtype.val hq)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq)
 
 omit [Finite G] in
 private theorem l54_tau_ne_one {D : QuotientData (z := z) hN} {τ : ↥(H z)}
@@ -342,7 +342,7 @@ private theorem l54_card_sup_Q_tau
     intro x hx
     obtain ⟨hxQ, hxτ⟩ := Subgroup.mem_inf.mp hx
     have hxJ : x ∈ J z := (Subgroup.mem_inf.mp hxQ).1
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two (l54_tau_ord hτ hqτ) hxτ
+    rcases eq_one_or_eq_of_mem_zpowers_two (l54_tau_ord hτ hqτ) hxτ
       with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hxJ (l54_tau_notMem_J hqτ)

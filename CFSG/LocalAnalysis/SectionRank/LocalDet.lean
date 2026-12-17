@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
 public import CFSG.LocalAnalysis.SectionRank.SignLift
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -159,8 +161,8 @@ theorem sylow_kernel_eq_bot_of_det (π : E →* K) (hπ : Function.Surjective π
   have hαy : α y' = x' ^ b * y' ^ d * v := by rw [hvdef]; group
   have hαz : z = (z ^ (b * c))⁻¹ * z ^ (a * d) := by
     have h := hαC z hzker
-    rw [hzdef, map_commutatorElement, hαx, hαy, commutatorElement_mul_central_left hu,
-      commutatorElement_mul_central_right hv,
+    rw [hzdef, map_commutatorElement, hαx, hαy, commutatorElement_mul_center_left hu,
+      commutator_mul_central_right hv,
       commutatorElement_pow_mul_pow_of_comm hzx hzy hxy] at h
     exact h.symm
   have hz1 : z = 1 := by

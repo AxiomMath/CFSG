@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastDefs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem K_centralizes_of_centralizes_sylow {M : Type*} [Group M] (R K S : Subgro
     rw [hzK]
     exact hB
   have hD : ⁅⁅K, K⁆, Subgroup.zpowers c⁆ = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma hB hC
+    three_subgroup_lemma hB hC
   rw [hKperf] at hD
   intro k hk
   have hmem : ⁅k, c⁆ ∈ ⁅K, Subgroup.zpowers c⁆ :=

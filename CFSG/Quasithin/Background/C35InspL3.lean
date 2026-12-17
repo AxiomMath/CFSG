@@ -26,7 +26,6 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -43,7 +42,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.C124B51Hyp
 public import CFSG.Quasithin.Background.C1GNC124
@@ -61,6 +59,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Walter.Cited.PSL2Small
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -406,7 +405,7 @@ theorem l3_holds_base : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgro
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥K) x
     exact ⟨k, hx⟩
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
-  have hU : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hU : IsSylowTwoOf (projUnitriangular 3 F) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨g, hNY, hne, hns⟩ := hD.exists_conj_normalizer φ hφker.le hφs hU
   set θ := (MulAut.conj g⁻¹).toMonoidHom.comp φ with hθ
   have hθker : θ.ker = Subgroup.center ↥K := by
@@ -464,7 +463,7 @@ theorem l3_holds_base : ∀ (A : Type) [Group A] [Finite A] (K Y M₀ V : Subgro
     have h := hcmul 1 1 (map_one act) (map_one act)
     rw [mul_one] at h
     exact add_eq_left.mp h.symm
-  have hMV := le_normalizer_of_comm hD.V_comm
+  have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
   obtain ⟨hVO, -⟩ := hD.le_pCoreOf
   have hVZ : ¬ V ≤ V ⊓ centerOf K := by
     intro h

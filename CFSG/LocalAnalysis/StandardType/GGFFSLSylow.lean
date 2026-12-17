@@ -9,7 +9,6 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.Sec12.Notation
 import CFSG.RankThree.PartTwo.Sec4.Item47Diag
@@ -19,6 +18,11 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.End
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -31,10 +35,6 @@ open scoped MatrixGroups
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F
 open CFSG.RankThree.PartTwo.Sec4.Item434Kit (vecElt baseA wreathW)
 open CFSG.RankThree.PartTwo.Sec4.RonanK429F (W6.T W6.tw W7.T W7.tw)
-
-private theorem conj_toMonoidHom_apply {G : Type*} [Group G] (g y : G) :
-    (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ :=
-  MulAut.conj_apply g y
 
 private def bOf (a : Fin 3 → ZMod 3) : Fin 3 → ZMod 3 := ![0, a 1, -a 0]
 
@@ -123,7 +123,7 @@ theorem rank_SL6 : ∀ E : Subgroup SL(6, ZMod 2), CFSG.Assembly.IsElemAbelian 3
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W6.T W6.tw)
     (by rw [W6.card_wreathW, W6.factorization_card_SL6]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ wreathW W6.T W6.tw :=
     CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.map_conj_inv_le hg
   have hdvd : Nat.card E ∣ 3 ^ 4 := by
@@ -167,7 +167,7 @@ theorem torus_SL6 : ∀ E : Subgroup SL(6, ZMod 2), CFSG.Assembly.IsElemAbelian 
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W6.T W6.tw)
     (by rw [W6.card_wreathW, W6.factorization_card_SL6]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ wreathW W6.T W6.tw :=
     CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.map_conj_inv_le hg
   have hcard : Nat.card (E.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
@@ -185,12 +185,12 @@ theorem torus_SL6 : ∀ E : Subgroup SL(6, ZMod 2), CFSG.Assembly.IsElemAbelian 
     obtain ⟨v, hv⟩ :=
       (CFSG.RankThree.PartTwo.Sec4.Item434Kit.mem_baseA_iff W6.wreathFacts).mp hx'
     refine ⟨v, ?_⟩
-    rw [hv, conj_toMonoidHom_apply]
+    rw [hv, wsup_conj_apply]
     group
   · rintro ⟨v, rfl⟩
     have hb : (MulAut.conj g⁻¹).toMonoidHom (g * vecElt W6.T v * g⁻¹) ∈ baseA W6.T := by
       have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * vecElt W6.T v * g⁻¹) = vecElt W6.T v := by
-        rw [conj_toMonoidHom_apply]
+        rw [wsup_conj_apply]
         group
       rw [h1]
       exact CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt_mem_baseA W6.wreathFacts v
@@ -209,16 +209,16 @@ theorem fus_SL6 : ∀ x : SL(6, ZMod 2), x ^ 3 = 1 →
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W6.T W6.tw)
     (by rw [W6.card_wreathW, W6.factorization_card_SL6]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian
-      (CFSG.Open.isElemAbelian_zpowers hx))
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx))
   have hx' : x ∈ (wreathW W6.T W6.tw).map (MulAut.conj g).toMonoidHom :=
     hg (Subgroup.mem_zpowers x)
   obtain ⟨w, hw, hwx⟩ := hx'
   have hwx' : x = g * w * g⁻¹ := by
-    rw [← hwx, conj_toMonoidHom_apply]
+    rw [← hwx, wsup_conj_apply]
   have hw3 : w ^ 3 = 1 := by
     have h1 : w = g⁻¹ * x * g := by
-      rw [← hwx, conj_toMonoidHom_apply]
+      rw [← hwx, wsup_conj_apply]
       group
     calc w ^ 3 = (g⁻¹ * x * g) ^ 3 := by rw [h1]
       _ = (g⁻¹ * x * (g⁻¹)⁻¹) ^ 3 := by rw [inv_inv]
@@ -307,7 +307,7 @@ theorem rank_SL7 : ∀ E : Subgroup SL(7, ZMod 2), CFSG.Assembly.IsElemAbelian 3
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W7.T W7.tw)
     (by rw [W7.card_wreathW, W7.factorization_card_SL7]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ wreathW W7.T W7.tw :=
     CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.map_conj_inv_le hg
   have hdvd : Nat.card E ∣ 3 ^ 4 := by
@@ -351,7 +351,7 @@ theorem torus_SL7 : ∀ E : Subgroup SL(7, ZMod 2), CFSG.Assembly.IsElemAbelian 
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W7.T W7.tw)
     (by rw [W7.card_wreathW, W7.factorization_card_SL7]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ wreathW W7.T W7.tw :=
     CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.map_conj_inv_le hg
   have hcard : Nat.card (E.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
@@ -369,12 +369,12 @@ theorem torus_SL7 : ∀ E : Subgroup SL(7, ZMod 2), CFSG.Assembly.IsElemAbelian 
     obtain ⟨v, hv⟩ :=
       (CFSG.RankThree.PartTwo.Sec4.Item434Kit.mem_baseA_iff W7.wreathFacts).mp hx'
     refine ⟨v, ?_⟩
-    rw [hv, conj_toMonoidHom_apply]
+    rw [hv, wsup_conj_apply]
     group
   · rintro ⟨v, rfl⟩
     have hb : (MulAut.conj g⁻¹).toMonoidHom (g * vecElt W7.T v * g⁻¹) ∈ baseA W7.T := by
       have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * vecElt W7.T v * g⁻¹) = vecElt W7.T v := by
-        rw [conj_toMonoidHom_apply]
+        rw [wsup_conj_apply]
         group
       rw [h1]
       exact CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt_mem_baseA W7.wreathFacts v
@@ -393,16 +393,16 @@ theorem fus_SL7 : ∀ x : SL(7, ZMod 2), x ^ 3 = 1 →
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := wreathW W7.T W7.tw)
     (by rw [W7.card_wreathW, W7.factorization_card_SL7]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian
-      (CFSG.Open.isElemAbelian_zpowers hx))
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx))
   have hx' : x ∈ (wreathW W7.T W7.tw).map (MulAut.conj g).toMonoidHom :=
     hg (Subgroup.mem_zpowers x)
   obtain ⟨w, hw, hwx⟩ := hx'
   have hwx' : x = g * w * g⁻¹ := by
-    rw [← hwx, conj_toMonoidHom_apply]
+    rw [← hwx, wsup_conj_apply]
   have hw3 : w ^ 3 = 1 := by
     have h1 : w = g⁻¹ * x * g := by
-      rw [← hwx, conj_toMonoidHom_apply]
+      rw [← hwx, wsup_conj_apply]
       group
     calc w ^ 3 = (g⁻¹ * x * g) ^ 3 := by rw [h1]
       _ = (g⁻¹ * x * (g⁻¹)⁻¹) ^ 3 := by rw [inv_inv]

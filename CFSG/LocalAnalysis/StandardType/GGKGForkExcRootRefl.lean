@@ -42,7 +42,7 @@ theorem ggKGExc_reflection_isRoot
       (v := v * v) ?_
     intro e he
     have he' : w₀ * e * w₀⁻¹ ∈ E := hconj ⟨e, he⟩
-    rw [canonicalRep_mul_of_charTwo]
+    rw [KG87B.canonicalRep_mul_two]
     calc canonicalRep (coxeterSystem τ) (AlgebraicClosure K) v *
             canonicalRep (coxeterSystem τ) (AlgebraicClosure K) v *
             (F.D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) (e : ModGL τ K) *

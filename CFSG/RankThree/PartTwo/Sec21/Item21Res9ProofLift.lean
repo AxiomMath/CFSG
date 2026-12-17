@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,13 +12,6 @@ open Subgroup
 section PGroups
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {g : G} {k : ℕ} (hg : g ^ 3 ^ k = 1) :
-    IsPGroup 3 (zpowers g) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hg)
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
 
 theorem isPGroup_sup_zpowers {t u : G} {a b : ℕ} (ht : t ^ 3 ^ a = 1) (hu : u ^ 3 ^ b = 1)
     (htu : t * u = u * t) : IsPGroup 3 (zpowers t ⊔ zpowers u : Subgroup G) := by
@@ -43,8 +37,8 @@ theorem isPGroup_closure_pair {x t : G} {N : Subgroup G} {k : ℕ} (hx : x ^ 3 ^
   refine (IsPGroup.to_sup_of_normal_right' hxp hN hle).to_le ?_
   rw [closure_le]
   rintro g (rfl | rfl)
-  · exact mem_sup_left (mem_zpowers g)
-  · exact mem_sup_right htN
+  · exact Subgroup.mem_sup_left (mem_zpowers g)
+  · exact Subgroup.mem_sup_right htN
 
 theorem isPGroup_closure_heis {x t : G} {k : ℕ} (hx : x ^ 3 = 1) (ht : t ^ 3 ^ k = 1)
     (hc3 : (x * t * x⁻¹ * t⁻¹) ^ 3 = 1)
@@ -54,17 +48,17 @@ theorem isPGroup_closure_heis {x t : G} {k : ℕ} (hx : x ^ 3 = 1) (ht : t ^ 3 ^
   set c := x * t * x⁻¹ * t⁻¹ with hc
   refine isPGroup_closure_pair (k := 1) (by rw [pow_one]; exact hx)
     (isPGroup_sup_zpowers ht (b := 1) (by rw [pow_one]; exact hc3)
-    hct.symm) (mem_sup_left (mem_zpowers t)) fun n hn => ?_
+    hct.symm) (Subgroup.mem_sup_left (mem_zpowers t)) fun n hn => ?_
   have hle : zpowers t ⊔ zpowers c ≤ (zpowers t ⊔ zpowers c).comap (MulAut.conj x).toMonoidHom := by
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have e : x * t * x⁻¹ = c * t := by rw [hc]; group
       rw [e]
-      exact mul_mem (mem_sup_right (mem_zpowers c)) (mem_sup_left (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers c)) (Subgroup.mem_sup_left (mem_zpowers t))
     · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have e : x * c * x⁻¹ = c := by rw [mul_inv_eq_iff_eq_mul, hcx]
       rw [e]
-      exact mem_sup_right (mem_zpowers c)
+      exact Subgroup.mem_sup_right (mem_zpowers c)
   have h := hle hn
   rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
 
@@ -73,38 +67,6 @@ end PGroups
 section Centralizers
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem card_centralizer_conj (c a : G) :
-    Nat.card (centralizer ({c * a * c⁻¹} : Set G)) = Nat.card (centralizer ({a} : Set G)) := by
-  have h : centralizer ({c * a * c⁻¹} : Set G) =
-      (centralizer ({a} : Set G)).map (MulAut.conj c).toMonoidHom := by
-    ext g
-    rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-    simp only [MulAut.conj_symm_apply]
-    constructor
-    · intro hg
-      calc c⁻¹ * g * c * a = c⁻¹ * (g * (c * a * c⁻¹)) * c := by group
-        _ = c⁻¹ * ((c * a * c⁻¹) * g) * c := by rw [hg]
-        _ = a * (c⁻¹ * g * c) := by group
-    · intro hg
-      calc g * (c * a * c⁻¹) = c * (c⁻¹ * g * c * a) * c⁻¹ := by group
-        _ = c * (a * (c⁻¹ * g * c)) * c⁻¹ := by rw [hg]
-        _ = c * a * c⁻¹ * g := by group
-  rw [h, card_map_of_injective (MulAut.conj c).injective]
-
-theorem centralizer_inv_singleton (a : G) :
-    centralizer ({a⁻¹} : Set G) = centralizer ({a} : Set G) := by
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hg
-    calc g * a = a * (a⁻¹ * g) * a := by group
-      _ = a * (g * a⁻¹) * a := by rw [hg]
-      _ = a * g := by group
-  · intro hg
-    calc g * a⁻¹ = a⁻¹ * (a * g) * a⁻¹ := by group
-      _ = a⁻¹ * (g * a) * a⁻¹ := by rw [hg]
-      _ = a⁻¹ * g := by group
 
 end Centralizers
 

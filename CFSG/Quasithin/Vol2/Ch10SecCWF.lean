@@ -13,19 +13,8 @@ open scoped MatrixGroups
 
 variable {U : Type} [CommGroup U] {F : Type} [Field F] {Gm R : Subgroup (MulAut U)}
 
-theorem le_stabSub_fixV (Gm : Subgroup (MulAut U)) : Gm ≤ stabSub (fixV Gm) := fun g hg u => by
-  constructor
-  · intro h
-    have h1 : g⁻¹ (g u) = g u := h _ (inv_mem hg)
-    rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply] at h1
-    rw [h1]
-    exact h
-  · intro h
-    rw [h g hg]
-    exact h
-
 @[expose] noncomputable def rho (e' : ↥Gm ≃* SL(2, F)) : SL(2, F) →* MulAut (U ⧸ fixV Gm) :=
-  (quotHom (fixV Gm)).comp ((Subgroup.inclusion (le_stabSub_fixV Gm)).comp e'.symm.toMonoidHom)
+  (quotHom (fixV Gm)).comp ((Subgroup.inclusion (LocalAnalysis.UniquenessCase.PartTwo.s16h_le_stabSub_fixV Gm)).comp e'.symm.toMonoidHom)
 
 theorem rho_mk (e' : ↥Gm ≃* SL(2, F)) (k : SL(2, F)) (u : U) :
     rho e' k (u : U ⧸ fixV Gm) = (((e'.symm k : ↥Gm) : MulAut U) u : U ⧸ fixV Gm) := rfl

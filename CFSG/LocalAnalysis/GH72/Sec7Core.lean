@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GH72.Sec7Tools
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,12 +14,6 @@ open Subgroup
 namespace Sec7
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {H : Subgroup G} {k : G} (hk : k ∈ normalizer (H : Set G)) :
-    k ∈ normalizer (centralizer (H : Set G) : Set G) :=
-  (normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).mp
-    (normal_subgroupOf_centralizer_normalizer _) hk
 
 theorem quasisimple_commutator_of_simple {K K₀ T C M₁ : Subgroup G} {L : Type*} [Group L]
     [IsSimpleGroup L] (hLperf : commutator L = ⊤) (hK₀K : K₀ ≤ K)
@@ -33,13 +28,13 @@ theorem quasisimple_commutator_of_simple {K K₀ T C M₁ : Subgroup G} {L : Typ
   have hCK₀ : C ≤ K₀ := hCdef ▸ inf_le_left
   have hCc : C ≤ centralizer (O K : Set G) := hCdef ▸ inf_le_right
   have hKK₀ : K ≤ normalizer (K₀ : Set G) := (normal_subgroupOf_iff_le_normalizer hK₀K).mp hK₀
-  have hKO : K ≤ normalizer (O K : Set G) := CFSG.GH72.le_normalizer_O K
+  have hKO : K ≤ normalizer (O K : Set G) := G4c.le_normalizer_O K
   have hKC : K ≤ normalizer (C : Set G) := by
     intro k hk
     refine Subgroup.mem_normalizer_fintype fun c hc => ?_
     rw [SetLike.mem_coe, hCdef] at hc ⊢
     exact ⟨(mem_normalizer_iff.mp (hKK₀ hk) c).mp hc.1,
-      (mem_normalizer_iff.mp (mem_normalizer_centralizer (hKO hk)) c).mp hc.2⟩
+      (mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem (hKO hk)) c).mp hc.2⟩
   have hK₀C : K₀ ≤ normalizer (C : Set G) := hK₀K.trans hKC
   have hCn : (C.subgroupOf K₀).Normal := (normal_subgroupOf_iff_le_normalizer hCK₀).mpr hK₀C
   have hfC : (C.subgroupOf K₀).map f = ⊤ := by
@@ -85,7 +80,7 @@ theorem quasisimple_commutator_of_simple {K K₀ T C M₁ : Subgroup G} {L : Typ
     rfl
   have hOM₁ : O M₁ = M₁ ⊓ O K := by
     apply le_antisymm
-    · exact le_inf (O_le M₁) (O_le_O_of_normal (hM₁K₀.trans hK₀K) hM₁n)
+    · exact le_inf (G4b.O_le_self M₁) (O_le_O_of_normal (hM₁K₀.trans hK₀K) hM₁n)
     · refine le_O_of_normal inf_le_left ?_ ?_
       · have h : (M₁ ⊓ O K).subgroupOf M₁ = g.ker := by
           rw [hgker, inf_subgroupOf_left]
@@ -172,7 +167,7 @@ theorem covers_of_common_quotient {K M M₀ K₀ : Subgroup G} {L : Type*} [Grou
       rw [← hK₀def]
       exact x.2
     rw [coe_mul_of_left_le_normalizer_right P (O K)
-      (inf_le_left.trans (CFSG.GH72.le_normalizer_O K))] at hx
+      (inf_le_left.trans (G4c.le_normalizer_O K))] at hx
     obtain ⟨p, hp, o, ho, hpo⟩ := hx
     refine ⟨⟨p, hp⟩, ?_⟩
     have hxo : x = (⟨p, hPK₀ hp⟩ : K₀) * ⟨o, hOK₀ ho⟩ := Subtype.ext hpo.symm
@@ -205,7 +200,7 @@ theorem covers_of_common_quotient {K M M₀ K₀ : Subgroup G} {L : Type*} [Grou
     exact h1
   have : m = x * (x⁻¹ * m) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hz)
 
 theorem le_centralizer_of_forall_inf {E Y : Subgroup G} [hY : IsKleinFour Y]
     (hE : Odd (Nat.card E)) (hYE : Y ≤ normalizer (E : Set G))
@@ -229,7 +224,7 @@ theorem le_centralizer_of_forall_inf {E Y : Subgroup G} [hY : IsKleinFour Y]
       exact orderOf_eq_prime (by rw [pow_two]; exact hY2 a₁ ha₁) ha₁1'
     rw [heq, h4] at h2
     exact absurd h2 (by norm_num)
-  obtain ⟨a₂, ha₂, ha₂z⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a₂, ha₂, ha₂z⟩ := _root_.exists_mem_notMem_of_lt hlt
   have ha₂1 : a₂ ≠ 1 := fun h => ha₂z (h ▸ one_mem _)
   have ha₁₂ : a₁ ≠ a₂ := fun h => ha₂z (h ▸ mem_zpowers a₁)
   have hinv : a₂⁻¹ = a₂ := inv_eq_of_mul_eq_one_right (hY2 a₂ ha₂)

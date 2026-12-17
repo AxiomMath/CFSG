@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtClTransfer
 public import CFSG.LocalAnalysis.StandardType.GGL45NtClRecipes
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaConj
 public import CFSG.RankThree.PartOne.AUTSL.OmegaOut
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -87,10 +89,10 @@ private def cO1_rho {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSetting K 
     S.E₀ →* Module.End K (Fin d → K) where
   toFun e := Matrix.toLin' ((e : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
   map_one' := by
-    rw [Subgroup.coe_one, Units.val_one, Matrix.toLin'_one]
+    rw [Subgroup.coe_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' e f := by
-    rw [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul]
+    rw [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 private theorem cO1_card_ne_zero {K : Type} [Field K] [Fintype K] [CharP K 2] {d : ℕ}
@@ -174,7 +176,7 @@ private theorem cO1_isometry_of_cent {K : Type} [Field K] [Fintype K] [CharP K 2
     have he := (mem_matrixIsometries_iff Q (e : GL (Fin d) K)).1 (hEQ (e : GL (Fin d) K) e.2) v
     rw [matrixLinearEquiv_apply] at he
     change Q (Matrix.toLin' ((e : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) v) = Q v
-    rwa [Matrix.toLin'_apply]
+    rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hcomm : ∀ e : S.E₀, ∀ v,
       Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) (cO1_rho S e v) =
         cO1_rho S e (Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) v) := by
@@ -188,17 +190,17 @@ private theorem cO1_isometry_of_cent {K : Type} [Field K] [Fintype K] [CharP K 2
         (Matrix.toLin' ((e : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) v) =
       Matrix.toLin' ((e : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
         (Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) v)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hge]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hge]
   have hB : ∀ x y, polar Q (Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) x)
       (Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) y) = polar Q x y := by
     intro x y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact cO1_polar_map_eq S hτ Q hQG hg.1 x y
   have h₁' : ∀ v ∈ cO1_V₁ S,
       Q (Matrix.toLin' (g : Matrix (Fin d) (Fin d) K) v) = Q v := by
     intro v hv
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h₁ v hv
   have hmain := cO1_quad_map_eq_of_rho S Q hE g hcomm hB h₁'
   rw [mem_matrixIsometries_iff]
@@ -214,13 +216,15 @@ private noncomputable def cO1_psi {K : Type} [Field K] [Fintype K] {d : ℕ}
     apply LinearMap.ext
     intro v
     rw [LinearMap.domRestrict_apply, LinearMap.add_apply, LinearMap.domRestrict_apply,
-      LinearMap.domRestrict_apply, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.add_mulVec]
+      LinearMap.domRestrict_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.add_mulVec]
   map_smul' c M := by
     apply LinearMap.ext
     intro v
     rw [LinearMap.domRestrict_apply, LinearMap.smul_apply, LinearMap.domRestrict_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.smul_mulVec]
     rfl
 
 private theorem cO1_fixed_apply {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSetting K (Fin d))
@@ -232,7 +236,7 @@ private theorem cO1_fixed_apply {K : Type} [Field K] [Fintype K] {d : ℕ} (S : 
     rw [cO1_V₁] at hv'
     exact (Submodule.mem_iInf _).1 hv' e
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hmem
-  rwa [Matrix.toLin'_apply] at hmem
+  rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hmem
 
 private theorem cO1_psi_gen {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSetting K (Fin d))
     (e : S.E₀) :
@@ -241,7 +245,7 @@ private theorem cO1_psi_gen {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSe
   intro v
   show Matrix.toLin' ((e : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) (v : Fin d → K) =
     (v : Fin d → K)
-  rw [Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact cO1_fixed_apply S e v.2
 
 private theorem cO1_psi_mem {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSetting K (Fin d))
@@ -277,7 +281,7 @@ private theorem cO1_mem_V₁_of_mem_A {K : Type} [Field K] [Fintype K] {d : ℕ}
   intro e
   have hmem := hv' e
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hmem ⊢
-  rw [Matrix.toLin'_apply] at hmem ⊢
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hmem ⊢
   rw [Matrix.mulVec_mulVec, (S.comm_A hM (S.mem_A_of_mem e.2)).symm, ← Matrix.mulVec_mulVec, hmem]
 
 private theorem cO1_adj_smul {K : Type} [Field K] [Fintype K] {d : ℕ} (S : ClSetting K (Fin d))
@@ -311,15 +315,6 @@ private theorem cO1_sq_eq_self {K : Type} [Field K] {c : K} (hc : c * c = c) :
   rcases mul_eq_zero.mp h with h0 | h1
   · exact Or.inl h0
   · exact Or.inr (sub_eq_zero.mp h1)
-
-private theorem cO1_sq_eq_one {K : Type} [Field K] [CharP K 2] {c : K} (hc : c * c = 1) :
-    c = 1 := by
-  have h : (c - 1) * (c - 1) = 0 := by
-    have h3 : (c - 1) * (c + 1) = c * c - 1 := by ring
-    have h4 : c + 1 = c - 1 := (CharTwo.sub_eq_add c 1).symm
-    rw [h4] at h3
-    rw [h3, hc, sub_self]
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h)
 
 private theorem cO1_aug_sq_of_adj_mul_eq_one {K : Type} [Field K] [Fintype K] {d : ℕ}
     (S : ClSetting K (Fin d)) (hτ : S.τ = RingEquiv.refl K) (hV : cO1_V₁ S ≠ ⊥)
@@ -355,27 +350,6 @@ private theorem cO1_aug_mul_self_of_idem {K : Type} [Field K] [Fintype K] {d : �
   rcases smul_eq_zero.mp hzero with hc | hv'
   · exact sub_eq_zero.mp hc
   · exact absurd hv' hv0
-
-private theorem cO1_vec_eq_of_dotProduct_eq {K : Type} [Field K] {d : ℕ}
-    {u v : Fin d → K} (h : ∀ x, x ⬝ᵥ u = x ⬝ᵥ v) : u = v := by
-  funext i
-  have := h (Pi.single i 1)
-  simpa [single_one_dotProduct] using this
-
-private theorem cO1_mat_eq_of_mulVec_eq {K : Type} [Field K] {d : ℕ}
-    {M N : Matrix (Fin d) (Fin d) K} (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
-private theorem cO1_mat_eq_of_dotProduct_eq {K : Type} [Field K] {d : ℕ}
-    {M N : Matrix (Fin d) (Fin d) K}
-    (h : ∀ x y, x ⬝ᵥ (M *ᵥ y) = x ⬝ᵥ (N *ᵥ y)) : M = N := by
-  apply cO1_mat_eq_of_mulVec_eq
-  intro y
-  apply cO1_vec_eq_of_dotProduct_eq
-  intro x
-  exact h x y
 
 private theorem cO1_adj_mul_eq_one_of_mem {K : Type} [Field K] [Fintype K] {d : ℕ}
     (S : ClSetting K (Fin d)) (hτ : S.τ = RingEquiv.refl K) (Q : QuadraticForm K (Fin d → K))
@@ -491,7 +465,7 @@ theorem orth_goodGroup_gen {K : Type} [Field K] [Fintype K] [CharP K 2] {d : ℕ
         · exfalso
           have ht1v : (t : Matrix (Fin d) (Fin d) K) *ᵥ v = v := by
             have hsq := cO1_aug_sq_of_adj_mul_eq_one S hτ hV ⟨t, htA⟩ htC.1
-            have hc1' := cO1_sq_eq_one hsq
+            have hc1' := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq
             have hspec := cO1_aug_spec S ⟨t, htA⟩ ⟨v, hv⟩
             rwa [hc1', one_smul] at hspec
           have hkill : (((t : Matrix (Fin d) (Fin d) K) - 1) * η) *ᵥ v = 0 := by
@@ -515,7 +489,7 @@ theorem orth_goodGroup_gen {K : Type} [Field K] [Fintype K] [CharP K 2] {d : ℕ
       · have hv0 : v = 0 := by rw [hV] at hv; simpa using hv
         rw [hv0, Matrix.mulVec_zero]
       · have hsq := cO1_aug_sq_of_adj_mul_eq_one S hτ hV ⟨g, hgA⟩ hgadj
-        have hc1 := cO1_sq_eq_one hsq
+        have hc1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq
         have hspec := cO1_aug_spec S ⟨g, hgA⟩ ⟨v, hv⟩
         rw [hc1, one_smul] at hspec
         rw [hspec]

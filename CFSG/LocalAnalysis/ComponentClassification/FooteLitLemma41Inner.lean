@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL2Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,15 +19,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem oddBarConj_eq_conj' {L : Subgroup G} (k : L) (hk : (k : G) ∈ normalizer (L : Set G)) :
-    oddBarConj L ⟨k, hk⟩ = MulAut.conj (k : L ⧸ pPrimeCore 2 L) := by
-  ext y
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-  rw [oddBarConj_apply_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
 
 theorem commutator_le_coreActionKernel_of_le_inner (hAb : FooteL2AbelianCore)
     {J Y X : Subgroup G} {a : G} (hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J))
@@ -39,8 +36,8 @@ theorem commutator_le_coreActionKernel_of_le_inner (hAb : FooteL2AbelianCore)
   set S := J ⧸ pPrimeCore 2 J with hSdef
   set N := normalizer (J : Set G) with hNdef
   set ρ := oddBarConj J with hρ
-  have hsimple : IsSimpleGroup S := isSimpleGroup_of_lieModel_psl_two hL
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup (exists_mul_ne_mul_of_isQuasisimple hJq)
+  have hsimple : IsSimpleGroup S := Blueprint.LieModel.isSimpleGroup_psl_two hL
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJq)
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro s hs
@@ -99,7 +96,7 @@ theorem commutator_le_coreActionKernel_of_le_inner (hAb : FooteL2AbelianCore)
     have hy'N : (y' : G) ∈ N := le_normalizer y'.2
     have hy'Y : (y' : G) ∈ normalizer (Y : Set G) := hCY y' y'.2 hy'a.symm
     have hconjc : MulAut.conj ((y0 : J) : S) = ρ ⟨y', hy'N⟩ := by
-      rw [oddBarConj_eq_conj' y' hy'N, hy'c]
+      rw [CatFactsSmall.oddBarConj_of_mem y' hy'N, hy'c]
     have ht' : (t : S) ∈ T := ht
     obtain ⟨⟨y₁, hy₁N⟩, hy₁Y, hy₁t⟩ := mem_map.mp ht'
     have hy₁Y' : y₁ ∈ Y := hy₁Y
@@ -152,7 +149,7 @@ theorem commutator_le_coreActionKernel_of_inner (hOut : FooteL2OutAbelian)
   set N := normalizer (J : Set G) with hNdef
   set ρ := oddBarConj J with hρ
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
-  have hXY : ⁅Y, zpowers w⁆ ≤ Y := commutator_le_self_of_le_normalizer (zpowers_le.mpr hwY)
+  have hXY : ⁅Y, zpowers w⁆ ≤ Y := comm_le_of_le_normalizer (zpowers_le.mpr hwY)
   have hXI : ⁅Y, zpowers w⁆ ≤ (Inn.comap ρ).map N.subtype := by
     rw [commutator_le]
     intro y hy u hu
@@ -183,6 +180,6 @@ theorem commutator_le_coreActionKernel_of_oddOuterInner (hAb : FooteL2AbelianCor
   have h1 : orderOf (oddBarConj J ⟨y, hYN hy⟩) ∣ orderOf y := by
     have := orderOf_map_dvd (oddBarConj J) (⟨y, hYN hy⟩ : ↥(normalizer (J : Set G)))
     rwa [Subgroup.orderOf_mk] at this
-  exact Odd.of_dvd_nat (odd_orderOf_of_mem_of_odd hYodd hy) h1
+  exact Odd.of_dvd_nat (ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hYodd hy) h1
 
 end CFSG.ComponentClassification.FooteLit

@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Gen
 import CFSG.GH74.GLS.Stage2.Bender.Thm2.IVK812Quot
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpComp
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,36 +17,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 open scoped commutatorElement
 
 namespace Gen
-
-theorem exists_prime_ge_five_dvd_card {Y : Type*} [Group Y] [Finite Y]
-    (h : ¬ Group.IsSolvable Y) : ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ Nat.card Y := by
-  by_contra hcon
-  push Not at hcon
-  apply h
-  have hn : Nat.card Y ≠ 0 := Nat.card_pos.ne'
-  have hpf : ∀ r : ℕ, r.Prime → r ∣ Nat.card Y → r = 2 ∨ r = 3 := by
-    intro r hr hrd
-    by_contra hne
-    push Not at hne
-    have h5 : 5 ≤ r := by
-      have h2 := hr.two_le
-      have h4 : r ≠ 4 := by
-        rintro rfl
-        exact absurd hr (by norm_num)
-      omega
-    exact hcon r hr h5 hrd
-  have hcard : Nat.card Y =
-      2 ^ (Nat.card Y).factorization 2 * 3 ^ (Nat.card Y).factorization 3 := by
-    conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hn]
-    rw [Finsupp.prod_of_support_subset _ (s := {2, 3}) ?_ _ (fun _ _ => pow_zero _),
-      Finset.prod_pair (by norm_num)]
-    intro r hr
-    rw [Nat.support_factorization] at hr
-    have := hpf r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
-    simpa using this
-  have := Fintype.ofFinite Y
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
 
 theorem two_dvd_card_quot {A : Type*} [Group A] {L : Subgroup A} [Finite L]
     (hq : IsQuasisimple ↥L) : 2 ∣ Nat.card (↥L ⧸ center ↥L) := by
@@ -74,32 +45,6 @@ theorem exists_two_element_not_center {A : Type*} [Group A] {L : Subgroup A} [Fi
   have h3 : 2 ∣ (center ↥L).index := two_dvd_card_quot hq
   exact h2 (h3.trans h1)
 
-
-theorem comm_of_ne_components {A : Type*} [Group A] [Finite A] {K L : Subgroup A}
-    (hK : IsComponent K) (hL : IsComponent L) (hne : K ≠ L) : ∀ a ∈ K, ∀ b ∈ L, a * b = b * a := by
-  intro a ha b hb
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · have hmem : ⁅a, b⁆ ∈ ⁅K, L⁆ := Subgroup.commutator_mem_commutator ha hb
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact hmem
-
-theorem mem_zpowers_of_orderOf_dvd {X : Type*} [Group X] [Finite X] [IsCyclic X] {x y : X}
-    (h : orderOf x ∣ orderOf y) : x ∈ Subgroup.zpowers y := by
-  obtain ⟨k, hk⟩ := h
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    have := orderOf_pos y
-    omega
-  have hkd : k ∣ orderOf y := ⟨orderOf x, by rw [hk, mul_comm]⟩
-  have hord : orderOf (y ^ k) = orderOf x := by
-    rw [orderOf_pow_of_dvd hk0 hkd, hk, Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hk0)]
-  have heq : Subgroup.zpowers x = Subgroup.zpowers (y ^ k) :=
-    IsCyclic.subgroup_eq_iff_card_eq.mpr (by rw [Nat.card_zpowers, Nat.card_zpowers, hord])
-  have hx : x ∈ Subgroup.zpowers (y ^ k) := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers x
-  exact (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers y) k)) hx
 
 theorem isPGroup_closure_pair {A : Type*} [Group A] {a b : A} {i j : ℕ} (ha : orderOf a = 2 ^ i)
     (hb : orderOf b = 2 ^ j) (hab : a * b = b * a) :
@@ -179,8 +124,8 @@ theorem exists_isFourSubgroup_le {A : Type} [Group A] {X : Subgroup A} [Finite X
 
 theorem conj_mem_pPrimeCoreOf {A : Type} [Group A] {C : Subgroup A} {o c : A}
     (ho : o ∈ pPrimeCoreOf 2 C) (hc : c ∈ C) : c * o * c⁻¹ ∈ pPrimeCoreOf 2 C := by
-  obtain ⟨hoC, ho'⟩ := IVK812.mem_pPrimeCoreOf_iff.mp ho
-  refine IVK812.mem_pPrimeCoreOf_iff.mpr ⟨C.mul_mem (C.mul_mem hc hoC) (C.inv_mem hc), ?_⟩
+  obtain ⟨hoC, ho'⟩ := Iii2.mem_pPrimeCoreOf_iff.mp ho
+  refine Iii2.mem_pPrimeCoreOf_iff.mpr ⟨C.mul_mem (C.mul_mem hc hoC) (C.inv_mem hc), ?_⟩
   have := (CFSG.pPrimeCore_normal (p := 2) (G := ↥C)).conj_mem _ ho' ⟨c, hc⟩
   exact this
 
@@ -222,7 +167,7 @@ theorem AFrame.false_of_comp_cent_four (hfr : AFrame A zb Sb Vb) {U K : Subgroup
     (hU : IVK.IsFourSubgroup U) (hK : IsComponent K) (hKU : K ≤ centralizer (U : Set A)) :
     False := by
   obtain ⟨-, hqns⟩ := Gen.quasisimple_quot hK.1
-  obtain ⟨r, hr, hr5, hrd⟩ := Gen.exists_prime_ge_five_dvd_card hqns
+  obtain ⟨r, hr, hr5, hrd⟩ := StandardType.TwE6MaxEleven.exists_prime_ge_five_dvd_card_of_not_isSolvable' hqns
   have hrK : r ∣ Nat.card ↥K := hrd.trans (Subgroup.card_quotient_dvd_card _)
   have := Fact.mk hr
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) r hrK
@@ -275,7 +220,7 @@ theorem AFrame.comp_unique_of_four (hfr : AFrame A zb Sb Vb) {J U : Subgroup A}
   intro k hk
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  exact Gen.comm_of_ne_components hJ hK (Ne.symm hne) u (hUJ hu) k hk
+  exact ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hJ hK (Ne.symm hne) u (hUJ hu) k hk
 
 theorem AFrame.comps_le_two (hfr : AFrame A zb Sb Vb) {K₁ K₂ K₃ : Subgroup A}
     (h₁ : IsComponent K₁) (h₂ : IsComponent K₂) (h₃ : IsComponent K₃) :
@@ -283,9 +228,9 @@ theorem AFrame.comps_le_two (hfr : AFrame A zb Sb Vb) {K₁ K₂ K₃ : Subgroup
   by_contra hcon
   push Not at hcon
   obtain ⟨h12, h13, h23⟩ := hcon
-  have c12 := Gen.comm_of_ne_components h₁ h₂ h12
-  have c13 := Gen.comm_of_ne_components h₁ h₃ h13
-  have c23 := Gen.comm_of_ne_components h₂ h₃ h23
+  have c12 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₁ h₂ h12
+  have c13 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₁ h₃ h13
+  have c23 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h₂ h₃ h23
   obtain ⟨t₂, ht₂, i, hi⟩ := Gen.exists_two_element_not_center h₂.1
   obtain ⟨t₃, ht₃, j, hj⟩ := Gen.exists_two_element_not_center h₃.1
   have haK : (t₂ : A) ∈ K₂ := t₂.2
@@ -311,7 +256,7 @@ theorem AFrame.comps_le_two (hfr : AFrame A zb Sb Vb) {K₁ K₂ K₃ : Subgroup
     · have hdvd : orderOf (⟨(t₂ : A), haX⟩ : ↥X) ∣ orderOf (⟨(t₃ : A), hbX⟩ : ↥X) := by
         rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hai, hbj]
         exact pow_dvd_pow 2 hij
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Gen.mem_zpowers_of_orderOf_dvd hdvd)
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_orderOf_dvd hdvd)
       have hmem : (t₂ : A) ∈ K₃ := by
         have h := congrArg Subtype.val hn
         simp only [Subgroup.coe_zpow] at h
@@ -324,7 +269,7 @@ theorem AFrame.comps_le_two (hfr : AFrame A zb Sb Vb) {K₁ K₂ K₃ : Subgroup
     · have hdvd : orderOf (⟨(t₃ : A), hbX⟩ : ↥X) ∣ orderOf (⟨(t₂ : A), haX⟩ : ↥X) := by
         rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, hai, hbj]
         exact pow_dvd_pow 2 hji
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (Gen.mem_zpowers_of_orderOf_dvd hdvd)
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_orderOf_dvd hdvd)
       have hmem : (t₃ : A) ∈ K₂ := by
         have h := congrArg Subtype.val hn
         simp only [Subgroup.coe_zpow] at h

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofF4
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTitsLocal
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofTitsCore
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +94,7 @@ theorem exists_commute_of_titsD {x : titsD} (hx : orderOf x = 3) :
     exact cube_of_mem_sylPerms (mem_sylGrp.mp t.2))
   have hsylp : IsPGroup 3 sylGrp := IsPGroup.of_card (n := 3) (by rw [card_sylGrp]; norm_num)
   have hso : orderOf s = 3 := by
-    rw [hs, Subgroup.orderOf_mk, Subgroup.orderOf_coe, Item434RemTits.orderOf_conj, hx]
+    rw [hs, Subgroup.orderOf_mk, Subgroup.orderOf_coe, Monster.GMS.orderOf_conj_aux, hx]
   obtain ⟨t, hts, htx⟩ := exists_commute_not_mem_zpowers hsylp (by rw [card_sylGrp]; norm_num)
     hsylexp hso
   set t' : titsD := ⟨t, sylGrp_le_titsD t.2⟩ with ht'
@@ -221,3 +223,20 @@ end Main
 end Res417Seven
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+open CFSG.Sporadic.Schreier.Tits
+set_option linter.unusedSectionVars false
+
+public theorem isSolvable_centralizer_of_orderOf_three {x : titsD} (hx : orderOf x = 3) :
+    Group.IsSolvable ↥(Subgroup.centralizer ({x} : Set titsD)) := by
+  obtain ⟨a, b, hcard, -⟩ :=
+    CFSG.RankThree.PartTwo.Sec4.Res417Seven.exists_card_centralizer_of_titsD hx
+  have := Fintype.ofFinite ↥(Subgroup.centralizer ({x} : Set titsD))
+  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
+    (p := 2) (q := 3) (a := a) (b := b) Nat.prime_two Nat.prime_three (by norm_num)
+    (by rw [Nat.card_eq_fintype_card] at hcard; exact hcard)
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB

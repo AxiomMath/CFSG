@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ClassicalThreeLeaves
 public import CFSG.LieType.SeitzGeneration.UnitaryAbelianAll
 public import CFSG.LieType.SeitzGeneration.UnitaryTwoInduct
 public import CFSG.LieType.SeitzGeneration.ClassicalAssembly
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -274,31 +275,24 @@ end Heisenberg
 
 section TwoElementary
 
-theorem comm_pair_pow_mul {G : Type*} [Group G] {x y : G} (hxy : Commute x y) (a b c d : ℕ) :
-    (x ^ a * y ^ b) * (x ^ c * y ^ d) = x ^ (a + c) * y ^ (b + d) := by
-  calc (x ^ a * y ^ b) * (x ^ c * y ^ d) = x ^ a * (y ^ b * x ^ c) * y ^ d := by
-        simp only [mul_assoc]
-    _ = x ^ a * (x ^ c * y ^ b) * y ^ d := by rw [(hxy.symm.pow_pow b c).eq]
-    _ = x ^ (a + c) * y ^ (b + d) := by rw [pow_add, pow_add]; simp only [mul_assoc]
-
 @[expose] def commPairSubgroup {G : Type*} [Group G] {x y : G} (hxy : Commute x y) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) : Subgroup G where
   carrier := {z | ∃ a b : ℕ, z = x ^ a * y ^ b}
   mul_mem' := by
     rintro _ _ ⟨a, b, rfl⟩ ⟨c, d, rfl⟩
-    exact ⟨a + c, b + d, comm_pair_pow_mul hxy a b c d⟩
+    exact ⟨a + c, b + d, pow_pair_mul hxy a b c d⟩
   one_mem' := ⟨0, 0, by simp⟩
   inv_mem' := by
     rintro _ ⟨a, b, rfl⟩
     refine ⟨2 * a, 2 * b, inv_eq_of_mul_eq_one_right ?_⟩
-    rw [comm_pair_pow_mul hxy, show a + 2 * a = 3 * a by ring, show b + 2 * b = 3 * b by ring,
+    rw [pow_pair_mul hxy, show a + 2 * a = 3 * a by ring, show b + 2 * b = 3 * b by ring,
       pow_mul, pow_mul, hx3, hy3, one_pow, one_pow, one_mul]
 
 theorem commPairSubgroup_comm {G : Type*} [Group G] {x y : G} (hxy : Commute x y) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) : ∀ a ∈ commPairSubgroup hxy hx3 hy3, ∀ b ∈ commPairSubgroup hxy hx3 hy3,
       a * b = b * a := by
   rintro _ ⟨a, b, rfl⟩ _ ⟨c, d, rfl⟩
-  rw [comm_pair_pow_mul hxy, comm_pair_pow_mul hxy, add_comm a c, add_comm b d]
+  rw [pow_pair_mul hxy, pow_pair_mul hxy, add_comm a c, add_comm b d]
 
 theorem commPairSubgroup_exp {G : Type*} [Group G] {x y : G} (hxy : Commute x y) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) : ∀ a ∈ commPairSubgroup hxy hx3 hy3, a ^ 3 = 1 := by
@@ -316,7 +310,7 @@ theorem card_commPairSubgroup {G : Type*} [Group G] {x y : G} (hxy : Commute x y
     · rintro ⟨i, j⟩ ⟨k, l⟩ hφ'
       have h1 : x ^ (i : ℕ) * y ^ (j : ℕ) = x ^ (k : ℕ) * y ^ (l : ℕ) := congrArg Subtype.val hφ'
       have h2 : x ^ ((i : ℕ) + 2 * k) * y ^ ((j : ℕ) + 2 * l) = 1 := by
-        rw [← comm_pair_pow_mul hxy, h1, comm_pair_pow_mul hxy,
+        rw [← pow_pair_mul hxy, h1, pow_pair_mul hxy,
           show (k : ℕ) + 2 * k = 3 * k by ring, show (l : ℕ) + 2 * l = 3 * l by ring, pow_mul,
           pow_mul, hx3, hy3, one_pow, one_pow, one_mul]
       obtain ⟨h4, h5⟩ := hind _ _ h2

@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.W67.W2Basic
 public import CFSG.Walter.W67.Lemma26i
 public import CFSG.Walter.W67.Transport
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +39,7 @@ theorem exists_mul_mem_normalizer {p : ℕ} [Fact p.Prime] {L M : Subgroup G}
     have h1 : x * (x⁻¹ * y * x) * x⁻¹ ∈ L := hn.conj_mem ⟨x⁻¹ * y * x, hLM hy'⟩ hy' ⟨x, hx⟩
     simpa [mul_assoc] using h1
   obtain ⟨l, hl, hlQ⟩ := exists_conj_le_of_sylow P Q hPL hQ
-  refine ⟨l, hl, JT.mem_normalizer_of_conj_mem fun z hz => ?_⟩
+  refine ⟨l, hl, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_⟩
   have hz' : x * z * x⁻¹ ∈ (Q : Subgroup G) := by
     rw [Sylow.coe_subgroup_smul]
     have := Subgroup.smul_mem_pointwise_smul z (MulAut.conj x) (P : Subgroup G) hz
@@ -54,14 +57,14 @@ theorem le_normalizer_of_isSimpleGroup {L A : Subgroup G} (hLA : L ≤ A)
     mem_of_odd_relIndex hn hodd hxA hk
   have hIN : Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (I : Set G) := by
     intro b hb
-    refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hmap : I.map (MulAut.conj b).toMonoidHom ≤ I := by
       rw [MonoidHom.map_closure]
       apply Subgroup.closure_mono
       rintro _ ⟨y, ⟨hyA, k, hk⟩, rfl⟩
       refine ⟨(Subgroup.mem_normalizer_iff.mp hb y).mp hyA, k, ?_⟩
       change orderOf (b * y * b⁻¹) = 2 ^ k
-      rw [orderOf_conj_mul, hk]
+      rw [Monster.GMS.orderOf_conj_aux, hk]
     exact hmap ⟨x, hx, rfl⟩
   have hLI : L ≤ I := by
     have hIn : (I.subgroupOf L).Normal := by
@@ -75,42 +78,6 @@ theorem le_normalizer_of_isSimpleGroup {L A : Subgroup G} (hLA : L ≤ A)
     · exact Subgroup.subgroupOf_eq_top.mp ht
   rw [← le_antisymm hIL hLI]
   exact hIN
-
-omit [Finite G] in
-theorem commutatorElement_mul_mul {a b c d : G} (hbc : Commute b c) (hbd : Commute b d)
-    (hda : Commute d a) : ⁅a * b, c * d⁆ = ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  have h1 : b * (c * d) * b⁻¹ = c * d := by rw [(hbc.mul_right hbd).eq, mul_inv_cancel_right]
-  have h2 : d * a⁻¹ * d⁻¹ = a⁻¹ := by rw [hda.inv_right.eq, mul_inv_cancel_right]
-  calc a * b * (c * d) * (a * b)⁻¹ * (c * d)⁻¹ = a * (b * (c * d) * b⁻¹) * a⁻¹ * d⁻¹ * c⁻¹ := by
-        group
-    _ = a * c * (d * a⁻¹ * d⁻¹) * c⁻¹ := by rw [h1]; simp only [mul_assoc]
-    _ = a * c * a⁻¹ * c⁻¹ := by rw [h2]
-
-omit [Finite G] in
-theorem commutator_zpowers_sup_le {j : G} {K' : Subgroup G}
-    (hK' : K' ≤ Subgroup.centralizer ({j} : Set G)) :
-    ⁅Subgroup.zpowers j ⊔ K', Subgroup.zpowers j ⊔ K'⁆ ≤ K' := by
-  have hcomm : ∀ e ∈ Subgroup.zpowers j, ∀ k ∈ K', Commute e k := by
-    intro e he k hk
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-    exact Commute.zpow_left
-      (show Commute j k from (Subgroup.mem_centralizer_singleton_iff.mp (hK' hk)).symm) n
-  have hN : Subgroup.zpowers j ≤ Subgroup.normalizer (K' : Set G) := by
-    refine le_trans ?_ (Subgroup.centralizer_le_normalizer (K' : Set G))
-    rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-    intro k hk
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hK' hk)
-  rw [sup_comm, Subgroup.commutator_le]
-  intro g₁ hg₁ g₂ hg₂
-  obtain ⟨k₁, hk₁, e₁, he₁, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).mp hg₁
-  obtain ⟨k₂, hk₂, e₂, he₂, rfl⟩ := (mem_sup_iff_of_le_normalizer hN).mp hg₂
-  have he : Commute e₁ e₂ := by
-    obtain ⟨n₁, rfl⟩ := Subgroup.mem_zpowers_iff.mp he₁
-    obtain ⟨n₂, rfl⟩ := Subgroup.mem_zpowers_iff.mp he₂
-    exact Commute.zpow_zpow_self j n₁ n₂
-  rw [commutatorElement_mul_mul ((hcomm e₁ he₁ k₂ hk₂)) he ((hcomm e₂ he₂ k₁ hk₁))]
-  exact K'.mul_mem (K'.mul_mem (K'.mul_mem hk₁ hk₂) (K'.inv_mem hk₁)) (K'.inv_mem hk₂)
 
 namespace PSL2Sub
 
@@ -166,7 +133,7 @@ theorem E_le_normalizer_of_F_le
   have hconjF : ∀ n : ℤ, ∀ c ∈ h.F, g ^ n * c * (g ^ n)⁻¹ ∈ h.F := fun n c hc =>
     (Subgroup.mem_normalizer_iff.mp (hN (Subgroup.zpow_mem_zpowers g n)) c).mp hc
   intro e he
-  refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨c₁, hc₁, n₁, rfl⟩ := hdec e he
   obtain ⟨c₂, hc₂, n₂, rfl⟩ := hdec x (hXE hx)
   have hcomm : c₁ * g ^ n₁ * (c₂ * g ^ n₂) * (c₁ * g ^ n₁)⁻¹ * (c₂ * g ^ n₂)⁻¹ ∈ h.F := by
@@ -302,7 +269,7 @@ theorem exists_conj_in_JR
     exact orderOf_eq_prime (by rw [pow_two]; exact fr.mul_self_of_mem_S hs) hs1
   obtain ⟨n, hn, hns⟩ := (lemma_2_2 L hL' fr' hidx').2.1 ⟨s, hSL hs⟩ hs hL'.J fr.J_mem hs2
     hL'.orderOf_J
-  refine ⟨n, ⟨n.2, JT.mem_normalizer_of_conj_mem fun y hy => ?_⟩, congrArg Subtype.val hns⟩
+  refine ⟨n, ⟨n.2, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_⟩, congrArg Subtype.val hns⟩
   have := (Subgroup.mem_normalizer_iff.mp hn ⟨y, hSL hy⟩).mp hy
   exact this
 

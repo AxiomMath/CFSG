@@ -98,7 +98,7 @@ theorem IsLElt.false_of_inner [Finite G] (hS : Sec3 T T₁) (ha : IsLElt T T₁ 
       rw [hcdef]
       group
     have hbc : b * c * b⁻¹ = c := hbM c hcM
-    have hcc : c * c = 1 := elemAbelian_mul_self hMab hcM
+    have hcc : c * c = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hMab hcM
     calc x * z * x⁻¹ = (x * b * x⁻¹) * (x * b * x⁻¹) := by rw [hzdef]; group
       _ = c * (b * c * b⁻¹) * (b * b) := by rw [hxb]; group
       _ = (c * c) * (b * b) := by rw [hbc]
@@ -131,7 +131,7 @@ theorem cfgM_eq [Finite G] (h214 : Lemma214) (hInv : InvolutionClassInput) {g : 
       (cfgM T₁ (conjSubgroup a T₁) : Set G) := hS2.cfg.le_normalizer_cfgM
   have hLN : normIn T T₁ ≤ cfgM T₁ (conjSubgroup a T₁) := by
     intro u hu
-    obtain ⟨x, hxT, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 h.sec.not_le_cfgM
+    obtain ⟨x, hxT, hxM⟩ := not_le_iff_exists_mem_notMem.1 h.sec.not_le_cfgM
     obtain ⟨l, hl, hlx⟩ := h.sec.exists_mem_normIn₁_conj_eq hxT hxM hu
     have h1 := conj_mem_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hXN (hTX hxT)))
       (hL₁N hl)

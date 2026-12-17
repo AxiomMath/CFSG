@@ -51,7 +51,6 @@ public import Certificates.Certificate121
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcF4Main
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Rational
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 
 public section
 
@@ -88,8 +87,8 @@ variable {p e : ℕ} [Fact p.Prime]
 local notation "ψ" => e7Isogeny (GaloisField p e)
 
 theorem a2Pairing_E7 : A2Pairing thetaE7 deltaE7 := by
-  have h1 := iform_self_isRoot_E7 isRoot_thetaE7
-  have h2 := iform_self_isRoot_E7 isPartnerE7_deltaE7.1
+  have h1 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isRoot_thetaE7
+  have h2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isPartnerE7_deltaE7.1
   exact ⟨by rw [h1, h2], by rw [h1]; norm_num, by rw [isPartnerE7_deltaE7.2, h1]; norm_num⟩
 
 theorem a2UnitaryImageE7 (hadm : StatedLieAdmissible .E7 0 p e) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
@@ -136,9 +135,9 @@ theorem a2UnitaryImageE7 (hadm : StatedLieAdmissible .E7 0 p e) (hp2 : p ≠ 2) 
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
     · rintro _ ⟨x, ⟨A, rfl⟩, rfl⟩
       obtain ⟨A₀, hA₀⟩ := hB12' A
-      exact (mem_stdRankOne_e7_iff' isRoot_thetaE7 _).2 ⟨A₀, hA₀⟩
+      exact (E7Model.mem_stdRankOne_adj_iff isRoot_thetaE7 _).2 ⟨A₀, hA₀⟩
     · rw [natCard_rankOne hp2 (stdRankOne (e7AdjDatum (GaloisField p e)) thetaE7)
-        (fun g => mem_stdRankOne_e7_iff' isRoot_thetaE7 g),
+        (fun g => E7Model.mem_stdRankOne_adj_iff isRoot_thetaE7 g),
         Subgroup.card_map_of_injective hinj, natCard_B12 hcardE]
   obtain ⟨g, hg⟩ := e7Isogeny_surjective (GaloisField p e)
     (θ (swapElt (GaloisField p (2 * e)) p e))

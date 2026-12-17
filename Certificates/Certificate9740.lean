@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.PermCent.ConjInv
 import CFSG.Certificates.Kernel.PermCent.GoodCSound
 import CFSG.GH74.KGroups.M11
 import Certificates.Kernel.PermCent.K9740R
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -17,7 +18,7 @@ namespace Certificates
 
 theorem certificate9740 : CFSG.ClassicalInvolution.Q3.TA3.Check.goodCheck 100
     (CFSG.GH74.KGroups.elemsT CFSG.GH74.KGroups.M11.Q) = true := by
-  have hL := mem_elemsT Q Q_ok
+  have hL := mem_elemsT Q CertificateChecks.KernelMisc.M11C.valid
   refine goodCheck_of_invol Q.originalSubgroup hL 100 fun t ht h2 h1 => ?_
   rw [Q_subgroup] at ht
   obtain ⟨g, hg, rfl⟩ := invol_conj t ht (orderOf_eq_prime h2 h1)

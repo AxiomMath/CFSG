@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,10 +27,6 @@ theorem d4_injective : Function.Injective d4 := fun a b h => d4fun_injective a b
 
 theorem card_range_d4 : Nat.card d4.range = 8 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective d4_injective).toEquiv, DihedralGroup.nat_card]
-
-theorem card_perm_four : Nat.card (Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-  simp [Nat.factorial]
 
 theorem card_le_eight {P : Subgroup (Perm (Fin 4))} (hP : IsPGroup 2 P) : Nat.card P ≤ 8 := by
   obtain ⟨n, hn⟩ := hP.exists_card_eq

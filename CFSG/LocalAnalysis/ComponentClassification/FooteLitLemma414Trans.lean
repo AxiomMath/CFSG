@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Omega
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,17 +20,17 @@ theorem omega_eq_of_le {D T₁ A A₂ : Subgroup G} (hT₁ : IsSylowOf 2 T₁ D)
   have hp : IsPGroup 2 A₂ := fun x => ⟨1, Subtype.ext (by
     rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact hA₂ x x.2)⟩
-  obtain ⟨c, -, hc⟩ := exists_conj_le_of_isSylowOf hT₁ hA₂D hp
+  obtain ⟨c, -, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hT₁ hA₂D hp
   have hle : conjugate A₂ c ≤ A := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := hc _ hx
     rw [show c⁻¹ * (c * x * c⁻¹) * c = x by group] at h1
     refine hA.2.2 x h1 ?_
     have h2 := hA₂ _ hx
     rwa [conj_pow, mul_inv_eq_one, mul_eq_left] at h2
   have hcard : Nat.card A₂ ≤ Nat.card A := by
-    rw [← card_conjugate_eq_card A₂ c]
+    rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card A₂ c]
     exact card_le_of_le hle
   exact (eq_of_le_of_card_ge hAA₂ hcard).symm
 
@@ -105,8 +107,8 @@ theorem exists_omega_transitive
   have ht₁1 : t₁ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht₁2; omega
   have ht₂1 : t₂ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht₂2; omega
   have ht₂D : t₂ ∈ C ⊓ centralizer ({t₁} : Set G) := mem_inf.mpr ⟨ht₂C, hK₁t ht₂K⟩
-  obtain ⟨T₁, hT₁, hT₁t₂⟩ := exists_isSylowOf_ge_of_le (zpowers_le.mpr ht₂D)
-    (isPGroup_two_zpowers_of_sq_eq_one ht₂2')
+  obtain ⟨T₁, hT₁, hT₁t₂⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (zpowers_le.mpr ht₂D)
+    (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht₂2')
   obtain ⟨A, hA, ht₁A, hA8, hB₁, hS₁, htr₁⟩ :=
     exists_omega_of_footeInCC h h47 hST hAsc h2An hM ht₁ hT₁
   have ht₂A : t₂ ∈ A := hA.2.2 t₂ (hT₁t₂ (mem_zpowers t₂)) ht₂2'
@@ -116,7 +118,7 @@ theorem exists_omega_transitive
   have hAp : IsPGroup 2 A := fun x => ⟨1, Subtype.ext (by
     rw [pow_one, SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact hA.2.1 x x.2)⟩
-  obtain ⟨T₂, hT₂, hAT₂⟩ := exists_isSylowOf_ge_of_le hAD₂ hAp
+  obtain ⟨T₂, hT₂, hAT₂⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hAD₂ hAp
   obtain ⟨A₂, hA₂, -, -, hB₂, hS₂, htr₂⟩ :=
     exists_omega_of_footeInCC h h47 hST hAsc h2An hM ht₂ hT₂
   have hA₂eq : A₂ = A := by

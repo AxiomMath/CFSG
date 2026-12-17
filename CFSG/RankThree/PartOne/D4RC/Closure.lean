@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseHBasic
 public import CFSG.Timmesfeld.ARS.CaseBChain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 set_option linter.unusedSectionVars false
 
@@ -42,13 +43,6 @@ theorem rccOrbit_subset (hR : IsRootClass R) {Γ A₀ : Subgroup G} (hA₀ : A�
     rccOrbit Γ A₀ ⊆ R := by
   rintro _ ⟨x, -, rfl⟩
   exact hR.conjSub_mem hA₀ x
-
-theorem rcc_conjSub_conjSub_inv (H : Subgroup G) (g : G) : conjSub (conjSub H g) g⁻¹ = H := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-theorem rcc_conjSub_sup (H K : Subgroup G) (g : G) :
-    conjSub (H ⊔ K) g = conjSub H g ⊔ conjSub K g :=
-  Subgroup.map_sup _ _ _
 
 theorem rcc_opposite_of_off_line (h : Hyp G R) (hH : SigmaEqLambda R) {A B A'' : Subgroup G}
     (hA : A ∈ R) (hB : B ∈ R) (hs : Special R A B) (hA'' : A'' ∈ lambdaSet R B)
@@ -116,13 +110,13 @@ theorem rcc_off_line_orbit (h : Hyp G R) {Γ A₀ : Subgroup G}
   rintro _ ⟨g, hg, rfl⟩ M hM
   have hM' : conjSub M g⁻¹ ∈ lambdaSet R A₀ := by
     have := conjSub_mem_lambdaSet h.root hM g⁻¹
-    rwa [rcc_conjSub_conjSub_inv] at this
+    rwa [SEITZ3.conjSub_conjSub_inv'] at this
   obtain ⟨A'', hA''o, hA''Λ, hA''off⟩ := hoff _ hM'
   refine ⟨conjSub A'' g, rccOrbit_conj hA''o hg, conjSub_mem_lambdaSet h.root hA''Λ g,
     fun hle => hA''off ?_⟩
   have := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) hle
   change conjSub (conjSub A'' g) g⁻¹ ≤ conjSub (conjSub A₀ g ⊔ M) g⁻¹ at this
-  rwa [rcc_conjSub_conjSub_inv, rcc_conjSub_sup, rcc_conjSub_conjSub_inv] at this
+  rwa [SEITZ3.conjSub_conjSub_inv', rcc_conjSub_sup, SEITZ3.conjSub_conjSub_inv'] at this
 
 theorem rcc_closure_orbit (h : Hyp G R) (hH : SigmaEqLambda R) {Γ A₀ : Subgroup G}
     (hA₀ : A₀ ∈ R) (hΓ : A₀ ≤ Γ)

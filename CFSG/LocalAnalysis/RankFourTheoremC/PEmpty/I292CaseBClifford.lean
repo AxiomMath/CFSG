@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseAMon
 public import Mathlib.LinearAlgebra.Charpoly.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -93,7 +94,7 @@ variable {G : Subgroup (GL (Fin p) K)} {ŷ : GL (Fin p) K}
 
 theorem mem_trans {W : Submodule K (Fin p → K)} {j : ℕ} {u : Fin p → K} :
     u ∈ trans ŷ W j ↔ ∃ w ∈ W, ((ŷ ^ j : GL (Fin p) K) : Matrix (Fin p) (Fin p) K) *ᵥ w = u := by
-  simp [trans, Submodule.mem_map]
+  simp only [trans, Submodule.mem_map, Matrix.mulVecLin_apply]
 
 theorem finrank_trans (W : Submodule K (Fin p → K)) (j : ℕ) :
     finrank K (trans ŷ W j) = finrank K W := by
@@ -240,13 +241,6 @@ theorem eq_one_of_isScalar (hp : p.Prime) (hp2 : p ≠ 2) (hG2 : IsPGroup 2 G)
   exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h3)
 
 omit [Finite K] in
-theorem eq_zero_of_mulVec_eq_zero {M : Matrix (Fin p) (Fin p) K} (h : ∀ u, M *ᵥ u = 0) :
-    M = 0 := by
-  apply Matrix.ext_of_mulVec_single
-  intro j
-  rw [h, Matrix.zero_mulVec]
-
-omit [Finite K] in
 theorem not_simple_of_central_involution (hp : p.Prime) (hp2 : p ≠ 2) (_hG2 : IsPGroup 2 G)
     (hdet : ∀ g ∈ G, (g : Matrix (Fin p) (Fin p) K).det = 1) {a : GL (Fin p) K} (haG : a ∈ G)
     (ha1 : a ≠ 1) (ha2 : a ^ 2 = 1) (hac : ∀ g ∈ G, g * a = a * g)
@@ -272,7 +266,7 @@ theorem not_simple_of_central_involution (hp : p.Prime) (hp2 : p ≠ 2) (_hG2 : 
   by_cases hUbot : Up = ⊥
   · have hA1 : A = -1 := by
       have h0 : A + 1 = 0 := by
-        apply eq_zero_of_mulVec_eq_zero
+        apply eq_zero_of_forall_mulVec_eq_zero
         intro u
         have : (A + 1) *ᵥ u ∈ Up := by
           rw [hmem, Matrix.mulVec_mulVec]
@@ -300,7 +294,7 @@ theorem not_simple_of_central_involution (hp : p.Prime) (hp2 : p ≠ 2) (_hG2 : 
     apply ha1
     apply Units.ext
     have h0 : A - 1 = 0 := by
-      apply eq_zero_of_mulVec_eq_zero
+      apply eq_zero_of_forall_mulVec_eq_zero
       intro u
       have : u ∈ Up := by rw [htop]; exact Submodule.mem_top
       exact (hmem u).1 this
@@ -590,12 +584,12 @@ theorem eq_bot_of_not_separated (hp : p.Prime) (hp2 : p ≠ 2) (hG2 : IsPGroup 2
   have hp0 : p ≠ 0 := hp.ne_zero
   have hcyc : σ.IsCycle := isCycle_finRotate_of_le hp2'
   have hord : orderOf σ = p := by
-    rw [hcyc.orderOf, hσ, support_finRotate_of_le hp2', Finset.card_univ, Fintype.card_fin]
+    rw [hcyc.orderOf, hσ, supportFinset_finRotate_of_le hp2', Finset.card_univ, Fintype.card_fin]
   have hmove : ∀ x, σ x ≠ x := fun x => by
-    have : x ∈ σ.support := by
-      rw [hσ, support_finRotate_of_le hp2']
+    have : x ∈ σ.supportFinset := by
+      rw [hσ, supportFinset_finRotate_of_le hp2']
       exact Finset.mem_univ x
-    exact Equiv.Perm.mem_support.1 this
+    exact Equiv.Perm.mem_supportFinset_iff.1 this
   have hex : ∀ g ∈ G, ∀ k, ∃ c, HasEv ŷ v₀ g k c := fun g hg k => by
     obtain ⟨c, hc⟩ := eigen_orbit hv0 hev hyN hg k
     exact ⟨c, hc⟩

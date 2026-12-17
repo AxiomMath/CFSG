@@ -33,11 +33,9 @@ import CFSG.RankThree.PartTwo.Sec4.Item426A6
 import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec8.Steps
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import CFSG.Walter.W67.Statements
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -76,17 +74,6 @@ private theorem wc813fl2_borelRankOne_of_coatom
     rw [inf_eq_left.mpr hPL, inf_eq_left.mpr inf_le_left] at h1
     exact h1
 
-private theorem wc813fl2_card_of_isL2 {X : Type} [Group X]
-    (h : IsL2 X 2) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model X h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem wc813fl2_isSimpleGroup_of_isL2 {X : Type} [Group X] (h : IsL2 X 2) :
-    IsSimpleGroup X :=
-  CFSG.Quasithin.C48.isSimpleGroup_psl_two (p := 2) (e := 2)
-    (CFSG.Blueprint.LieModel.statedClassicalModel h (by decide))
-
 private theorem wc813fl2_card_sylow_of_isL2
     {Y : Type} [Group Y] [Finite Y] {L S : Subgroup Y} (hL2 : IsL2 ↥L 2)
     (hSL : S ≤ L) (hP : IsPGroup 2 (S.subgroupOf L))
@@ -102,53 +89,7 @@ private theorem wc813fl2_card_sylow_of_isL2
     _ = Nat.card ↥((S.subgroupOf L).map e.toMonoidHom) :=
         Nat.card_congr (e.subgroupMap (S.subgroupOf L)).toEquiv
     _ = Nat.card ↥P'' := (Nat.card_congr (MulEquiv.subgroupCongr hcoe).toEquiv).symm
-    _ = 4 := CFSG.GroupTheory.AlternatingFive.card_sylow_two_eq P''
-
-private theorem wc813fl2_relIndex_normalizer_eq_five
-    {Y : Type} [Group Y] [Finite Y] {L S : Subgroup Y} (hL2 : IsL2 ↥L 2)
-    (hSL : S ≤ L) (hP : IsPGroup 2 (S.subgroupOf L))
-    (hnd : ¬ 2 ∣ (S.subgroupOf L).index) :
-    (L ⊓ normalizer (S : Set Y)).relIndex L = 5 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.LocalAnalysis.ComponentInitial.PSL2_four_alternating_five_model ↥L hL2
-  have hB : (L ⊓ normalizer (S : Set Y)).subgroupOf L =
-      Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-    rw [Subgroup.inf_subgroupOf_left, Subgroup.subgroupOf_normalizer_eq hSL]
-  rw [Subgroup.relIndex, hB]
-  have hmap : (Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L)).map
-        e.toMonoidHom =
-      Subgroup.normalizer (((S.subgroupOf L).map e.toMonoidHom :
-        Subgroup (alternatingGroup (Fin 5))) : Set (alternatingGroup (Fin 5))) :=
-    Subgroup.map_equiv_normalizer_eq (S.subgroupOf L) e
-  have hstep : (Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L)).index =
-      (Subgroup.normalizer (((S.subgroupOf L).map e.toMonoidHom :
-        Subgroup (alternatingGroup (Fin 5))) : Set (alternatingGroup (Fin 5)))).index := by
-    calc (Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L)).index
-        = ((Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L)).map
-            e.toMonoidHom).index :=
-          (Subgroup.index_map_equiv
-            (Subgroup.normalizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L)) e).symm
-      _ = _ := by rw [hmap]
-  rw [hstep]
-  let P'' : Sylow 2 (alternatingGroup (Fin 5)) :=
-    (hP.map e.toMonoidHom).toSylow (Subgroup.index_map_equiv (S.subgroupOf L) e ▸ hnd)
-  have hcoe : (P'' : Subgroup (alternatingGroup (Fin 5))) =
-      (S.subgroupOf L).map e.toMonoidHom := IsPGroup.toSylow_coe _ _
-  have hstep2 : (Subgroup.normalizer (((S.subgroupOf L).map e.toMonoidHom :
-        Subgroup (alternatingGroup (Fin 5))) : Set (alternatingGroup (Fin 5)))).index =
-      (Subgroup.normalizer (P'' : Set (alternatingGroup (Fin 5)))).index :=
-    congrArg (fun H : Subgroup (alternatingGroup (Fin 5)) =>
-      (Subgroup.normalizer (H : Set (alternatingGroup (Fin 5)))).index) hcoe.symm
-  rw [hstep2]
-  have hcardN : Nat.card ↥(Subgroup.normalizer (P'' : Set (alternatingGroup (Fin 5)))) = 12 :=
-    CFSG.GroupTheory.AlternatingFive.card_normalizer_sylow_two P''
-  have hcardA : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-    rw [nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  have hmul := Subgroup.card_mul_index
-    (Subgroup.normalizer (P'' : Set (alternatingGroup (Fin 5))))
-  rw [hcardN, hcardA] at hmul
-  omega
+    _ = 4 := SteinbergCB.nat_card_sylow_two_alternating_five P''
 
 private theorem wc813fl2_oTwoMod_bot_eq_bot {Y : Type} [Group Y] [Finite Y] (L : Subgroup Y)
     (hsimple : IsSimpleGroup ↥L) (hcard : Nat.card ↥L = 60) :
@@ -176,23 +117,6 @@ private theorem wc813fl2_oTwoMod_bot_eq_bot {Y : Type} [Group Y] [Finite Y] (L :
     rw [hcard] at hn
     have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
-
-private theorem wc813fl2_hasQuotShape_of_oTwoMod_eq_bot {Y : Type} [Group Y] {L : Subgroup Y}
-    (hL2 : IsL2 ↥L 2) (h : oTwoMod (⊥ : Subgroup Y) L = ⊥) :
-    HasQuotShape L (oTwoMod (⊥ : Subgroup Y) L : Set Y) (fun X _ => IsL2 X 2) := by
-  rw [h]
-  refine ⟨↥L, inferInstance, MonoidHom.id ↥L, fun x => ⟨x, rfl⟩, ?_, hL2⟩
-  intro k
-  show MonoidHom.id ↥L k = 1 ↔ (k : Y) ∈ (⊥ : Subgroup Y)
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext_iff
-
-theorem involutionCentralizerOn_L2 :
-    InvolutionCentralizerOn ShapeL2 :=
-  wc813fl2_involutionCentralizerOn_L2
-
-theorem fourGroupInnerOn_L2 : FourGroupInnerOn ShapeL2 :=
-  wc813fl2_fourGroupInnerOn_L2
 
 theorem borelRankOneOn_L2 : BorelRankOneOn ShapeL2 := by
   intro Y _ _ L S hL hSy
@@ -233,8 +157,8 @@ theorem choiceOfKOn_L2 : ChoiceOfKOn ShapeL2 := by
   have hP : IsPGroup 2 (S.subgroupOf L) :=
     hSy.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hSL).symm
   have hnd : ¬ 2 ∣ (S.subgroupOf L).index := hSy.not_dvd_relIndex
-  have hLcard : Nat.card ↥L = 60 := wc813fl2_card_of_isL2 hL.2
-  have hsimple : IsSimpleGroup ↥L := wc813fl2_isSimpleGroup_of_isL2 hL.2
+  have hLcard : Nat.card ↥L = 60 := wcgapsl_card_of_isL2 hL.2
+  have hsimple : IsSimpleGroup ↥L := wcgapsl_isSimpleGroup_of_isL2 hL.2
   have hoTwo : oTwoMod (⊥ : Subgroup Y) L = ⊥ :=
     wc813fl2_oTwoMod_bot_eq_bot L hsimple hLcard
   have hScard : Nat.card ↥S = 4 :=
@@ -250,11 +174,11 @@ theorem choiceOfKOn_L2 : ChoiceOfKOn ShapeL2 := by
     have h1 : A = ⊥ := le_bot_iff.mp hAle
     rw [h1, Subgroup.card_bot] at hA4
     omega
-  · exact wc813fl2_hasQuotShape_of_oTwoMod_eq_bot hL.2 hoTwo
+  · exact wcgapsl_hasQuotShape_of_oTwoMod_eq_bot hL.2 hoTwo
   · rwa [inf_eq_left.mpr hSL]
   · rw [show L ⊓ (L ⊓ normalizer (S : Set Y)) = L ⊓ normalizer (S : Set Y) by
       rw [← inf_assoc, inf_idem]]
-    exact wc813fl2_relIndex_normalizer_eq_five hL.2 hSL hP hnd
+    exact wcgapsl_relIndex_normalizer_eq_five hL.2 hSL hP hnd
   · intro _ hnot
     exact absurd hScomm hnot
 
@@ -262,9 +186,9 @@ theorem finiteFacts_of_shapes (hC : CitedShapeFacts)
     (hG : GapShapeFacts) :
     InvolutionCentralizerFact ∧ FourGroupInnerFact ∧ BorelOvergroupFact ∧ ChoiceOfKFact ∧
       BorelGL32Fact :=
-  ⟨InvolutionCentralizerFact.of_shapes involutionCentralizerOn_L2 hC.f1_U3 hC.f1_L3 hC.f1_Sp4
+  ⟨InvolutionCentralizerFact.of_shapes wc813fl2_involutionCentralizerOn_L2 hC.f1_U3 hC.f1_L3 hC.f1_Sp4
       hC.f1_SL3,
-    FourGroupInnerFact.of_shapes fourGroupInnerOn_L2 hC.f2_U3 hC.f2_L3 hC.f2_Sp4 hC.f2_SL3,
+    FourGroupInnerFact.of_shapes wc813fl2_fourGroupInnerOn_L2 hC.f2_U3 hC.f2_L3 hC.f2_Sp4 hC.f2_SL3,
     BorelOvergroupFact.of_shapes borelRankOneOn_L2 borelRankOneOn_U3 hC.f3_L3 hC.f3_Sp4 hC.f3_SL3,
     ChoiceOfKFact.of_shapes choiceOfKOn_L2 hG.f4_U3 hG.f4_L3 hG.f4_Sp4 hG.f4_SL3,
     BorelGL32Fact.of_shapes hG.f6_U3 hG.f6_L3 hG.f6_Sp4 hG.f6_SL3⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431F45L3Ctx
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -20,19 +23,14 @@ theorem iK_coe (d : D) : ((iK A hgen d : ↥A.K) : MulAut D) = MulAut.conj d := 
 
 theorem iK_injective (hcen : Subgroup.center D = ⊥) : Function.Injective (iK A hgen) := by
   intro a b h
-  exact conj_injective_of_center hcen (congrArg (fun k : ↥A.K => (k : MulAut D)) h)
-
-theorem aut_conj_conj (k : MulAut D) (d : D) :
-    k * MulAut.conj d * k⁻¹ = MulAut.conj (k d) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
+  exact conj_inj_of_center_bot hcen (congrArg (fun k : ↥A.K => (k : MulAut D)) h)
 
 theorem range_normal : ((iK A hgen).range).Normal := by
   refine ⟨fun n hn k => ?_⟩
   obtain ⟨d, rfl⟩ := hn
   refine ⟨(k : MulAut D) d, ?_⟩
   apply Subtype.ext
-  have := aut_conj_conj (k : MulAut D) d
+  have := mul_conj_mul_inv (k : MulAut D) d
   simpa [iK_coe] using this.symm
 
 variable [Finite D]
@@ -40,20 +38,9 @@ variable [Finite D]
 theorem exists_inn_mul (k : ↥A.K) :
     ∃ (d : D) (φ : MulAut D), φ ∈ A.N1 ⊓ A.N2 ∧ (k : MulAut D) = MulAut.conj d * φ := by
   have hg := LieAmalgamExt.K_le_inn_sup A k.2
-  have : ((MulAut.conj : D →* MulAut D).range).Normal := innRange_normal
+  have : ((MulAut.conj : D →* MulAut D).range).Normal := conj_range_normal
   obtain ⟨n, ⟨d, rfl⟩, b, hb, hnb⟩ := Subgroup.mem_sup_of_normal_left.mp hg
   exact ⟨d, b, hb, hnb.symm⟩
-
-omit [Finite D] in
-theorem inn_mem_autStab {P : Subgroup D} {d : D} (hd : d ∈ P) : MulAut.conj d ∈ autStab P := by
-  intro x
-  rw [MulAut.conj_apply]
-  constructor
-  · intro hx
-    exact P.mul_mem (P.mul_mem hd hx) (P.inv_mem hd)
-  · intro hx
-    have := P.mul_mem (P.mul_mem (P.inv_mem hd) hx) hd
-    simpa [mul_assoc] using this
 
 omit [Finite D] in
 theorem TD_le_P1 : A.TD ≤ A.P1 :=
@@ -65,11 +52,11 @@ theorem TD_le_P2 : A.TD ≤ A.P2 :=
 
 omit [Finite D] in
 theorem iK_mem_Mb1 {d : D} (hd : d ∈ A.P1) : iK A hgen d ∈ A.Mb1 :=
-  ⟨A.inn_le ⟨d, rfl⟩, inn_mem_autStab hd⟩
+  ⟨A.inn_le ⟨d, rfl⟩, D4Hex.conj_mem_autStab hd⟩
 
 omit [Finite D] in
 theorem iK_mem_Mb2 {d : D} (hd : d ∈ A.P2) : iK A hgen d ∈ A.Mb2 :=
-  ⟨A.inn_le ⟨d, rfl⟩, inn_mem_autStab hd⟩
+  ⟨A.inn_le ⟨d, rfl⟩, D4Hex.conj_mem_autStab hd⟩
 
 theorem stab_of_fix {P : Subgroup D} (hP : P = A.P1 ∨ P = A.P2) {w : D}
     (hC : Subgroup.centralizer ({w} : Set D) ≤ P)
@@ -99,7 +86,7 @@ theorem stab_of_fix {P : Subgroup D} (hP : P = A.P1 ∨ P = A.P2) {w : D}
     have h3 := P.mul_mem this (P.inv_mem hbP)
     simpa using h3
   rw [hkφ]
-  exact (autStab P).mul_mem (inn_mem_autStab hdP) hφP
+  exact (autStab P).mul_mem (D4Hex.conj_mem_autStab hdP) hφP
 
 omit [Finite D] in
 theorem mem_centralizer_iK_iff (hcen : Subgroup.center D = ⊥) (w : D) (k : ↥A.K) :
@@ -113,26 +100,23 @@ theorem mem_centralizer_iK_iff (hcen : Subgroup.center D = ⊥) (w : D) (k : ↥
       exact this
     have h1 : (k : MulAut D) * MulAut.conj w * (k : MulAut D)⁻¹ = MulAut.conj w :=
       mul_inv_eq_iff_eq_mul.mpr h'
-    rw [aut_conj_conj] at h1
-    exact conj_injective_of_center hcen h1
+    rw [mul_conj_mul_inv] at h1
+    exact conj_inj_of_center_bot hcen h1
   · intro h
     apply Subtype.ext
     have h1 : (k : MulAut D) * MulAut.conj w * (k : MulAut D)⁻¹ = MulAut.conj w := by
-      rw [aut_conj_conj, h]
+      rw [mul_conj_mul_inv, h]
     have h2 := mul_inv_eq_iff_eq_mul.mp h1
     simp only [iK_coe, Subgroup.coe_mul]
     exact h2
 
 omit [Finite D] in
-theorem K_le_Mbar : A.K ≤ A.Mbar := sup_le inf_le_left inf_le_left
-
-omit [Finite D] in
 theorem mem_Mb1_of_stab {k : ↥A.K} (h : (k : MulAut D) ∈ autStab A.P1) : k ∈ A.Mb1 :=
-  ⟨K_le_Mbar A k.2, h⟩
+  ⟨LieAmalgamExt.K_le_Mbar A k.2, h⟩
 
 omit [Finite D] in
 theorem mem_Mb2_of_stab {k : ↥A.K} (h : (k : MulAut D) ∈ autStab A.P2) : k ∈ A.Mb2 :=
-  ⟨K_le_Mbar A k.2, h⟩
+  ⟨LieAmalgamExt.K_le_Mbar A k.2, h⟩
 
 omit [Finite D] in
 open CFSG.Quasithin.F7 in
@@ -184,8 +168,8 @@ theorem not_isConj_iK {z0 t0 : D} (hcen : Subgroup.center D = ⊥)
   have h1 : (c : MulAut D) * MulAut.conj z0 * (c : MulAut D)⁻¹ = MulAut.conj t0 := by
     have := congrArg (fun x : ↥A.K => (x : MulAut D)) hc
     simpa [iK_coe] using this
-  rw [aut_conj_conj] at h1
-  exact hnc c (conj_injective_of_center hcen h1)
+  rw [mul_conj_mul_inv] at h1
+  exact hnc c (conj_inj_of_center_bot hcen h1)
 
 end Inn
 
@@ -305,3 +289,27 @@ theorem f431LieK_of_twoClassD (hcen : Subgroup.center D = ⊥)
 end Datum
 
 end CFSG.Quasithin.H13.F431.Lift
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un
+open CFSG.Quasithin
+open CFSG.Quasithin.H13.F431
+open CFSG.Quasithin.H13.F431.Lift
+set_option linter.unusedSectionVars false
+variable {D : Type} [Group D] [Finite D] (A : LieAmalgamExt D)
+
+public theorem unOdd_index_iK (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K)
+    (hcen : Subgroup.center D = ⊥) (hodd : Odd (Nat.card ↥A.K / Nat.card D)) :
+    ¬ 2 ∣ (iK A hgen).range.index := by
+  have h := Subgroup.card_mul_index (iK A hgen).range
+  have hr : Nat.card (iK A hgen).range = Nat.card D :=
+    (Nat.card_congr (MonoidHom.ofInjective (iK_injective A hgen hcen)).toEquiv).symm
+  rw [hr] at h
+  have hpos : 0 < Nat.card D := Nat.card_pos
+  have e : (iK A hgen).range.index = Nat.card ↥A.K / Nat.card D := by
+    rw [← h, Nat.mul_div_cancel_left _ hpos]
+  rw [e]
+  exact hodd.not_two_dvd_nat
+
+end CFSG.Quasithin.H13.F431.Un

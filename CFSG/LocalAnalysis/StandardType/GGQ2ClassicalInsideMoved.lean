@@ -41,15 +41,9 @@ private lemma l02qfri_rotEquiv_moves {t : ℕ} {i j : Fin t} (hij : i ≠ j) :
   simp [PlaneRaw.rotEquiv, PlaneRaw.swapEquiv, PlaneRaw.negEquiv, LinearEquiv.funCongrLeft_apply,
     LinearEquiv.piCongrRight_apply, hij] at h'
 
-private lemma l02qfri_orientEquiv_mul_self (t : ℕ) (e : PlaneRaw.V t) :
-    PlaneRaw.orientEquiv t e * PlaneRaw.orientEquiv t e = 1 := by
-  ext w k
-  simp only [mul_apply_eq_comp, PlaneRaw.orientEquiv, LinearEquiv.piCongrRight_apply]
-  split_ifs <;> simp
-
 private lemma l02qfri_orientEquiv_symm (t : ℕ) (e : PlaneRaw.V t) :
     (PlaneRaw.orientEquiv t e)⁻¹ = PlaneRaw.orientEquiv t e :=
-  inv_eq_of_mul_eq_one_right (l02qfri_orientEquiv_mul_self t e)
+  inv_eq_of_mul_eq_one_right (PlaneRaw.orientEquiv_mul_self t e)
 
 private lemma l02qfri_swapTwist_moves {t : ℕ} {e : PlaneRaw.V t} {i j : Fin t}
     (hei : e i ≠ 0) (hej : e j ≠ 0) (hij : i ≠ j) :

@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,7 +59,7 @@ theorem sol_eq_bot [Finite Γ] : sol G = ⊥ := by
   have hSn : G ⊔ A ≤ Subgroup.normalizer (sol G : Set Γ) :=
     H.GA_le_nor_G.trans (Nonsolv.SolQuot.normalizer_le_nrm_sol G)
   have hn : G ⊔ A ≤ Subgroup.normalizer ((sol G ⊓ K : Subgroup Γ) : Set Γ) :=
-    le_normalizer_inf hSn H.GA_le_nor_K
+    le_normalizer_inf_of_le hSn H.GA_le_nor_K
   have hle : sol G ⊓ K ≤ G ⊔ A := inf_le_left.trans (hSG.trans le_sup_left)
   rcases H.chief.2.2.2 (sol G ⊓ K) ⟨hle, hn⟩ bot_le inf_le_right with h | h
   · refine eq_bot_iff.mpr fun s hs => ?_
@@ -76,22 +79,22 @@ theorem layerIn_eq [Finite Γ] : layerIn G = K := by
   have hk : layerIn G = kOf G := (kOf_eq_map_layer hsol).symm
   rw [hk]
   have hEn : G ⊔ A ≤ Subgroup.normalizer (kOf G : Set Γ) :=
-    H.GA_le_nor_G.trans (Thm211.normalizer_le_normalizer_kOf G)
+    H.GA_le_nor_G.trans (Thm52Aux.normalizer_le_normalizer_kOf G)
   have hKE : K ≤ kOf G := by
     have hn : G ⊔ A ≤ Subgroup.normalizer ((K ⊓ kOf G : Subgroup Γ) : Set Γ) :=
-      le_normalizer_inf H.GA_le_nor_K hEn
+      le_normalizer_inf_of_le H.GA_le_nor_K hEn
     have hle : K ⊓ kOf G ≤ G ⊔ A := inf_le_left.trans (H.K_le.trans le_sup_left)
     rcases H.chief.2.2.2 (K ⊓ kOf G) ⟨hle, hn⟩ bot_le inf_le_left with h | h
     · exfalso
       have hE1 : kOf G ≤ Subgroup.centralizer (K : Set Γ) :=
-        le_centralizer_of_inf_eq_bot ((kOf_le G).trans H.G_le_nor_K)
+        TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot ((kOf_le G).trans H.G_le_nor_K)
           (H.K_le.trans (le_sup_left.trans hEn)) (by rw [inf_comm]; exact h)
       have hE2 : kOf G = ⊥ := by
         have h1 : kOf G ≤ G ⊓ Subgroup.centralizer (K : Set Γ) := le_inf (kOf_le G) hE1
         rw [H.cen_bot] at h1
         exact le_bot_iff.mp h1
       have hG := centralizer_kOf_eq_bot hsol
-      rw [hE2, Thm211.centralizer_bot, inf_top_eq] at hG
+      rw [hE2, centralizer_bot, inf_top_eq] at hG
       exact H.K_ne_bot (le_bot_iff.mp (hG ▸ H.K_le))
     · exact inf_eq_left.mp h
   have hss : IsSemisimple (kOf G) := isSemisimple_kOf hsol
@@ -114,7 +117,7 @@ theorem prod_eq [Finite Γ] : (layerIn G : Set Γ) * (cenIn G (A : Set Γ) : Set
     exact mul_mem (H.K_le hk) (Subgroup.mem_inf.mp hc).1
   · intro g hg
     have hg' : g ∈ K ⊔ D := H.sup_eq ▸ hg
-    obtain ⟨k, hk, d, hd, rfl⟩ := (mem_sup_iff_mul hDK).mp hg'
+    obtain ⟨k, hk, d, hd, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hDK).mp hg'
     exact ⟨k, hk, d, hDc hd, rfl⟩
 
 theorem exists_B

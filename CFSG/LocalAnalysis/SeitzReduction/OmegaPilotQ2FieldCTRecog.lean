@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldCTGenMinus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldRecog
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -51,9 +52,9 @@ theorem nonempty_iSup_mulEquiv_of_weakCT {n f : ℕ} (hn : 4 ≤ n) (hf : 1 ≤ 
   obtain ⟨Ψ, -, hcen, hmodel⟩ :=
     exists_weakCT_spinPlus_of_pieces_two_pow hn hf hF hF4 U rfl hcomm hpair
   have hZ : center (⨆ k, U k : Subgroup G) = ⊥ := by
-    rw [hcen, center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
+    rw [hcen, SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
   have hL : CFSG.Blueprint.LieModel (⨆ k, U k : Subgroup G) .POmegaPlus n 2 f :=
-    CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   obtain ⟨e⟩ := nonempty_mulEquiv_statedOmegaPlus_of_lieModel (by omega) hL F hF
   exact ⟨e.trans (statedOmegaPlusEquiv F n (by omega))⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.Defs
 public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.SUFour
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSixGensWindows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoSU34Aux7
 
 public section
 
@@ -39,18 +41,14 @@ theorem QTwoPhanFamily.le_levi_edge (S : QTwoPhanFamily K M X) {C : Set (Fin n)}
   apply le_iSup_of_le (f := fun _ : M i j = 3 => (S.θ i j).range) (i := h3)
   exact le_rfl
 
-private theorem mem_range_self {G H : Type} [Group G] [Group H] (f : G →* H) (a : G) :
-    f a ∈ f.range :=
-  (MonoidHom.mem_range (f := f)).mpr ⟨a, rfl⟩
-
 theorem QTwoPhanFamily.mem_levi_node (S : QTwoPhanFamily K M X) {C : Set (Fin n)} {i : Fin n}
     (hi : i ∈ C) (a : Su K 2 1 2) : S.ι i a ∈ S.levi C :=
-  S.le_levi_node hi (mem_range_self (S.ι i) a)
+  S.le_levi_node hi (mem_range_of_hom (S.ι i) a)
 
 theorem QTwoPhanFamily.mem_levi_edge (S : QTwoPhanFamily K M X) {C : Set (Fin n)} {i j : Fin n}
     (hi : i ∈ C) (hj : j ∈ C) (h3 : M i j = 3) (b : Su K 2 1 3) :
     S.θ i j b ∈ S.levi C :=
-  S.le_levi_edge hi hj h3 (mem_range_self (S.θ i j) b)
+  S.le_levi_edge hi hj h3 (mem_range_of_hom (S.θ i j) b)
 
 private noncomputable def leviGen (S : QTwoPhanFamily K M X) (C : Set (Fin n)) :
     ({i : Fin n // i ∈ C} ⊕
@@ -236,31 +234,6 @@ private theorem levi_commute (F : QTwoPhanFamily K M Y) {C₁ C₂ : Set (Fin n)
       exact Subgroup.mul_mem _ hu hv
   exact (Subgroup.mem_centralizer_iff.mp hxA y hy).symm
 
-private theorem mem_sup_of_commute {G : Type} [Group G] {A B : Subgroup G}
-    (hcomm : A ≤ Subgroup.centralizer (B : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let H : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-        have hc : (b1 : G) * a2 = a2 * b1 :=
-          (Subgroup.mem_centralizer_iff.mp (hcomm ha2)) b1 hb1
-        calc (a1 * a2) * (b1 * b2) = a1 * (a2 * b1) * b2 := by group
-          _ = a1 * (b1 * a2) * b2 := by rw [← hc]
-          _ = (a1 * b1) * (a2 * b2) := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : (a : G) * b = b * a :=
-          ((Subgroup.mem_centralizer_iff.mp (hcomm ha)) b hb).symm
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [hc] }
-  have hA : A ≤ H := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hB : B ≤ H := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact sup_le hA hB hx
-
 private noncomputable def mulEquiv_prod_sup {G : Type} [Group G] {A B : Subgroup G}
     (hcomm : A ≤ Subgroup.centralizer (B : Set G)) (hdis : Disjoint A B) :
     ↥A × ↥B ≃* ↥(A ⊔ B) := by
@@ -284,7 +257,7 @@ private noncomputable def mulEquiv_prod_sup {G : Type} [Group G] {A B : Subgroup
       congrArg (fun z : ↥(A ⊔ B) => (z : G)) hpq
     exact Subgroup.mul_injective_of_disjoint hdis hG
   · intro y
-    rcases mem_sup_of_commute hcomm y.2 with ⟨a, ha, b, hb, hab⟩
+    rcases Quasithin.H13.Ch4.G443J4.Lay.exists_mul_of_mem_sup hcomm y.2 with ⟨a, ha, b, hb, hab⟩
     refine ⟨(⟨a, ha⟩, ⟨b, hb⟩), ?_⟩
     apply Subtype.ext
     exact hab
@@ -478,7 +451,7 @@ private theorem blk012_sup_blk123 (hK : Nat.card K = 4) :
     rw [blk123, qTwoSixWin_range (m := 4) (k := 3) (i := 1) (by norm_num)]
     congr 1
   rw [h0, h1]
-  rw [coordBlockSU_sup_three (K := K) hK
+  rw [StandardType.QTwo.qTwoS34_sup_eq (K := K) hK
     (A := ({0,1,2} : Finset (Fin 4))) (B := ({1,2,3} : Finset (Fin 4)))
     (by decide) (by decide) (by decide)]
   rw [show (({0,1,2} : Finset (Fin 4)) ∪ {1,2,3}) = Finset.univ by decide]
@@ -556,14 +529,6 @@ private theorem levi_triple (S : QTwoPhanFamily K M X) (hK : Nat.card K = 4)
     · exact sup_le (S.le_levi_edge (by simp) (by simp) hij)
         (S.le_levi_edge (by simp) (by simp) hjk)
   rw [hlevi, hκrange]
-
-private theorem rotSU_ne_one {F : Type} [Field F] (σ : F ≃+* F) :
-    rotSU σ ≠ (1 : ↥(SUid σ 2)) := by
-  intro h
-  have h' : (0 : F) = 1 := by
-    simpa [rotSU, rotMat] using congrArg
-      (fun g : ↥(SUid σ 2) => (((g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0)) h
-  exact zero_ne_one h'
 
 private structure LeviHomValues (S : QTwoPhanFamily K M X) (F : QTwoPhanFamily K M Y)
     {C : Set (Fin n)} (φ : S.levi C →* Y) : Prop where
@@ -1114,7 +1079,7 @@ theorem QTwoPhanFamily.exists_mul_of_mem_levi_union (S : QTwoPhanFamily K M X)
     intro a ha
     exact Subgroup.mem_centralizer_iff.mpr fun b hb =>
       (levi_commute S hcross a ha b hb).symm
-  obtain ⟨a, ha, b, hb, h⟩ := mem_sup_of_commute hcomm hx
+  obtain ⟨a, ha, b, hb, h⟩ := Quasithin.H13.Ch4.G443J4.Lay.exists_mul_of_mem_sup hcomm hx
   exact ⟨a, ha, b, hb, h⟩
 
 end CFSG.ClassicalInvolution.PhanDn.QTwo

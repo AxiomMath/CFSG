@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34MSideComp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem L34MSide.isPGroup_zpowers_of_pow_three {x : Y} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  have hd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
 
 omit [Finite Y] in
 theorem L34MSide.central_conj {L : Subgroup Y} {x : Y} (hx : ∀ l ∈ L, x * l = l * x) (n : Y) :
@@ -97,7 +90,7 @@ theorem L34MSide.uniq_of_le {z : Y} {R T : Subgroup Y}
     (Subgroup.zpowers_le.mpr (conj_mem_map_conj n hwL))
       (L34MSide.mem_zpowers_of_mem_zpowers hz3 hz1 hn hw1')
   have h4 : IsComponentOf (L''.map (MulAut.conj n).toMonoidHom) ⊤ :=
-    isComponentOf_map_conj hL'' n
+    LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL'' n
   have e1 : L''.map (MulAut.conj n).toMonoidHom = L₀ := by
     by_contra h
     apply hzcomp L₀ hL₀
@@ -142,7 +135,7 @@ theorem L34MSide.exists_unique_component_le_good {z : Y} {R T : Subgroup Y} (S :
   obtain ⟨c, -, hcR⟩ := hconj y hyC hyp
   set y' := c⁻¹ * y * c with hy'
   set Lc := L.map (MulAut.conj c⁻¹).toMonoidHom with hLcdef
-  have hLc : IsComponentOf Lc ⊤ := isComponentOf_map_conj hL c⁻¹
+  have hLc : IsComponentOf Lc ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL c⁻¹
   have hy'L : y' ∈ Lc := by
     have := conj_mem_map_conj c⁻¹ hyL
     rw [inv_inv] at this
@@ -170,7 +163,7 @@ theorem L34MSide.exists_unique_component_le_good {z : Y} {R T : Subgroup Y} (S :
       · rw [hs1]; exact Lc.one_mem
       obtain ⟨n, hsB, hsnc⟩ := hconjT s hs hs1
       set B := Lc.map (MulAut.conj n).toMonoidHom with hBdef
-      have hB : IsComponentOf B ⊤ := isComponentOf_map_conj hLc n
+      have hB : IsComponentOf B ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hLc n
       by_cases hBe : B = Lc
       · rw [← hBe]; exact hsB
       by_cases hsz : s ∈ Subgroup.zpowers y'
@@ -185,7 +178,7 @@ theorem L34MSide.exists_unique_component_le_good {z : Y} {R T : Subgroup Y} (S :
         rw [this]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers y')
       obtain ⟨n', htsC, htsnc⟩ := hconjT (y' * s) hts hts1
       set C := Lc.map (MulAut.conj n').toMonoidHom with hCdef
-      have hC : IsComponentOf C ⊤ := isComponentOf_map_conj hLc n'
+      have hC : IsComponentOf C ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hLc n'
       by_cases hCe : C = Lc
       · have h1 : y' * s ∈ Lc := hCe ▸ htsC
         have : s = y'⁻¹ * (y' * s) := by group
@@ -218,18 +211,18 @@ theorem L34MSide.exists_unique_component_le_good {z : Y} {R T : Subgroup Y} (S :
       intro t ht ht1
       obtain ⟨n, htB, htnc⟩ := hconjT t ht ht1
       have hB : IsComponentOf (Lc.map (MulAut.conj n).toMonoidHom) ⊤ :=
-        isComponentOf_map_conj hLc n
+        LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hLc n
       by_cases hBe : Lc.map (MulAut.conj n).toMonoidHom = Lc
       · rw [← hBe]; exact htnc
       exfalso
       obtain ⟨l, hl, hne⟩ := htnc
       exact hne (hcomm_ne hB hLc hBe (hTLc ht) l hl)
     have huniq := L34MSide.uniq_of_le hz3 hz1 hRgen hRp hRsyl hRC hfus hzcomp hW hLc hTLc hTnc
-    exact ⟨Lc, hLc, L34MSide.normal_of_unique hLc huniq, hTLc, hTnc, huniq⟩
+    exact ⟨Lc, hLc, LocalAnalysis.RankThreeTheoremC.Generic41Spor.nf5_normal_of_unique hLc huniq, hTLc, hTnc, huniq⟩
   ·
     obtain ⟨n, hn⟩ := hfus y' hcR hy'T
     set L₀ := Lc.map (MulAut.conj n).toMonoidHom with hL₀def
-    have hL₀ : IsComponentOf L₀ ⊤ := isComponentOf_map_conj hLc n
+    have hL₀ : IsComponentOf L₀ ⊤ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hLc n
     have hw1 : n * y' * n⁻¹ ≠ 1 := by
       intro h
       apply hy'1

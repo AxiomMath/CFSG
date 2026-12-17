@@ -6,13 +6,8 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairSpinFrame
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.GapsFrMinusFix
 public import CFSG.ClassicalInvolution.RouteD.GapsFrMinusLift
 public import CFSG.ClassicalInvolution.RouteD.GapsOrthSpin
@@ -51,6 +46,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -146,7 +146,7 @@ theorem geo_H0 (hodd : Odd (Nat.card F)) {g : Vm 6 F ≃ₗ[F] Vm 6 F} {ε₁ ε
   have hpol : ∀ v : Vm 6 F, ∀ u : Bool,
       polar (quadMinus 6 F b c) (g v) (minusVec 6 ⟨1, h1lt⟩ u) =
         ε₁ * polar (quadMinus 6 F b c) v (minusVec 6 ⟨1, h1lt⟩ u) :=
-    fun v u => polarApplyOfEig6 S.gO S.sq₁ (hpe1 u) v
+    fun v u => Gaps.polar_apply_of_eig S.gO S.sq₁ (hpe1 u) v
   have hpolzero : ∀ (u u' : Bool), polar (quadMinus 6 F b c) (minusVec 6 ⟨0, h0lt⟩ u)
       (minusVec 6 ⟨1, h1lt⟩ u') = 0 := fun u u' => by
     rw [polar_minusVec_minusVec 6 b c]
@@ -180,9 +180,9 @@ theorem geo_H0 (hodd : Odd (Nat.card F)) {g : Vm 6 F ≃ₗ[F] Vm 6 F} {ε₁ ε
       1 := by
     rw [polar_minusVec_minusVec 6 b c]
     simp
-  obtain ⟨R1, -, R3, R4, R5, R6, -⟩ := hypRel6 S.gO S.g2 (quadMinus_minusVec 6 b c _ true)
+  obtain ⟨R1, -, R3, R4, R5, R6, -⟩ := Gaps.hyp_relations S.gO S.g2 (quadMinus_minusVec 6 b c _ true)
     (quadMinus_minusVec 6 b c _ false) hef hge hgf
-  rcases h0Alg6 h2 R1 R3 R4 R5 R6 with ⟨hβ, hγ, hδ, hα⟩ | ⟨hα0, hδ0, hβ0, hβγ⟩
+  rcases h0_algebra h2 R1 R3 R4 R5 R6 with ⟨hβ, hγ, hδ, hα⟩ | ⟨hα0, hδ0, hβ0, hβγ⟩
   · refine ⟨α, hα, fun hαε => ?_, fun u => ?_⟩
     ·
       subst hαε
@@ -212,7 +212,7 @@ theorem geo_H0 (hodd : Odd (Nat.card F)) {g : Vm 6 F ≃ₗ[F] Vm 6 F} {ε₁ ε
   · exfalso
     subst hα0 hδ0
     simp only [zero_smul, zero_add, add_zero] at hge hgf
-    exact notAntidiag6 S.g2 h0lt h1lt (by simp) S.sq₁ hβ0 hβγ hge hgf hpe1 hn
+    exact Gaps.not_antidiag S.g2 h0lt h1lt (by simp) S.sq₁ hβ0 hβγ hge hgf hpe1 hn
 
 noncomputable def aLin6 (F : Type) [Field F] : (Fin 2 → F) →ₗ[F] Vm 6 F where
   toFun := planeVec 6
@@ -308,7 +308,7 @@ theorem geo_ties (hodd : Odd (Nat.card F)) {g : Vm 6 F ≃ₗ[F] Vm 6 F} {ε₁ 
       by_cases hk12 : k.val = 1 ∨ k.val = 2
       · exact hTp x hx k hk12 u
       · have hk34 : k.val = 3 ∨ k.val = 4 := by omega
-        have h := polarApplyOfEig6 S.gO S.sqM (S.p3 k hk34 u) x
+        have h := Gaps.polar_apply_of_eig S.gO S.sqM (S.p3 k hk34 u) x
         rw [hTg x hx, polar_smul_left, smul_eq_mul] at h
         have h0 : (s - εM) * polar (quadMinus 6 F b c) x (minusVec 6 k u) = 0 := by
           linear_combination h
@@ -385,7 +385,7 @@ theorem geo_ties (hodd : Odd (Nat.card F)) {g : Vm 6 F ≃ₗ[F] Vm 6 F} {ε₁ 
     have hyg : g y = εM • y := (hmemE y).mp hyE
     have hpol0 : ∀ u, polar (quadMinus 6 F b c) y (minusVec 6 ⟨0, h0lt⟩ u) = 0 := by
       intro u
-      have h := polarApplyOfEig6 S.gO haa (hg0 u) y
+      have h := Gaps.polar_apply_of_eig S.gO haa (hg0 u) y
       rw [hyg, polar_smul_left, smul_eq_mul] at h
       have h0 : (εM - a) * polar (quadMinus 6 F b c) y (minusVec 6 ⟨0, h0lt⟩ u) = 0 := by
         linear_combination h

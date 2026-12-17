@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -28,26 +29,6 @@ section SL2
 
 variable {F : Type*} [Field F]
 
-private theorem exists_ne_zero_sq_ne_one [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  classical
-  by_contra hcon
-  have hall : ∀ a : F, a ≠ 0 → a ^ 2 = 1 := by
-    intro a ha
-    by_contra h
-    exact hcon ⟨a, ha, h⟩
-  have hsub : (Set.univ : Set F) ⊆ (({0, 1, -1} : Finset F) : Set F) := by
-    intro a _
-    by_cases ha : a = 0
-    · simp [ha]
-    · have h := hall a ha
-      rw [pow_two] at h
-      rcases mul_self_eq_one_iff.mp h with h | h <;> simp [h]
-  have hle := Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-  rw [Set.ncard_univ, Set.ncard_coe_finset] at hle
-  have h3 : ({0, 1, -1} : Finset F).card ≤ 3 := Finset.card_le_three
-  omega
-
 theorem sl2_isPerfect [Finite F] (h4 : 4 ≤ Nat.card F) : Group.IsPerfect SL(2, F) := by
   obtain ⟨a, ha, hasq⟩ := exists_ne_zero_sq_ne_one h4
   exact ⟨Matrix.SL2.commutator_eq_top ha hasq⟩
@@ -71,10 +52,6 @@ theorem mem_center_sl2_iff (x : SL(2, F)) :
   · rintro (rfl | rfl)
     · exact ⟨1, by simp, by simp⟩
     · exact ⟨-1, by simp, hneg.symm⟩
-
-theorem sl2_neg_one_ne_one [Finite F] (hodd : Odd (Nat.card F)) : (-1 : SL(2, F)) ≠ 1 :=
-  CFSG.Semidihedral.OddFieldSL2.minusIdentity_ne_one F
-    (CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd)
 
 theorem sl2_orderOf_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
     orderOf (-1 : SL(2, F)) = 2 :=
@@ -286,11 +263,6 @@ omit [Finite F] in
 theorem natCard_eq (h : IsClassicalSL2 F J d) : Nat.card J = Nat.card SL(2, F) := by
   obtain ⟨e⟩ := h.nonempty_mulEquiv
   exact Nat.card_congr e.toEquiv
-
-private theorem mem_map_conj_iff' {J : Subgroup G} {g x : G} :
-    x ∈ J.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ J := by
-  rw [Subgroup.mem_map_equiv]
-  simp
 
 omit [Finite F] in
 theorem conj (h : IsClassicalSL2 F J d) (g : G) :

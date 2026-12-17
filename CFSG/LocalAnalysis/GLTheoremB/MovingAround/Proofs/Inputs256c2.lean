@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311c2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -23,29 +24,6 @@ theorem exists_not_commute {L : Subgroup K} (hL5 : IsAltType 5 (barOf 3 L)) {y :
   have hLy : L ≤ Subgroup.centralizer ({y} : Set K) := fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.2 (h l hl)
   exact not_mem_zpowers_of_mem_comp hLy hL5 hyL hy (Subgroup.mem_zpowers y)
-
-theorem isElemAbelian_closure_pair_three {G : Type*} [Group G] {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
-    (hab : Commute a b) : IsElemAbelian 3 (Subgroup.closure ({a, b} : Set G)) := by
-  have hc : ∀ u ∈ ({a, b} : Set G), ∀ v ∈ ({a, b} : Set G), Commute u v := by
-    intro u hu v hv
-    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have hcomm : IsMulCommutative (Subgroup.closure ({a, b} : Set G)) :=
-    Subgroup.isMulCommutative_closure fun u hu v hv _ => hc u hu v hv
-  refine ⟨hcomm, fun z hz => ?_⟩
-  induction hz using Subgroup.closure_induction with
-  | mem u hu =>
-    rcases hu with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => exact one_pow 3
-  | mul u v hu hv ihu ihv =>
-    have huv : Commute u v := congrArg Subtype.val (hcomm.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-    rw [huv.mul_pow, ihu, ihv, one_mul]
-  | inv u hu ihu => rw [inv_pow, ihu, inv_one]
 
 theorem agrp_facts {x : MulAut K} (hx : orderOf x = 3) {L : Subgroup K}
     (hL : GLAPComponent 3 (Prop1310a5.fixedSub x) L) (hL5 : IsAltType 5 (barOf 3 L)) {y : K} (hyL : y ∈ L)

@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Algebra.Order.Field.Power
 public import Mathlib.Data.EReal.Inv
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -88,7 +89,7 @@ theorem exists_degree_le_index_mul_of_le_centralizer [Finite K]
     exact_mod_cast h2
   have hsum : C.index * m = ∑ χ : irrFinset K, mult χ * d χ := by
     have h := congrFun hmult 1
-    rw [NormalInducedFamily.indClassFun_one_eq_index_mul, hm1] at h
+    rw [indClassFun_apply_one, hm1] at h
     have h2 : ((C.index * m : ℕ) : ℂ) = ((∑ χ : irrFinset K, mult χ * d χ : ℕ) : ℂ) := by
       push_cast
       rw [h]

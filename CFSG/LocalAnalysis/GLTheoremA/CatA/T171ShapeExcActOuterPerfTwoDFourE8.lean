@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDFou
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfTwoDFourGraph
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignTori
 public import CFSG.RankThree.Chevalley.SteinbergBIWE8Code
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -76,7 +77,7 @@ theorem exists_simpleRoot_iform_ne_zero_E8 {γ : Fin Tag.E8.rank → ℤ} (hne :
     rw [iform_smul_left, iform_comm, h i, mul_zero]
   have h0 : iform γ γ = 0 := by
     simpa only [← hγsum] using hsum
-  exact hne (eq_zero_of_iform_self_eq_zero h0)
+  exact hne (StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0)
 
 theorem kernelComponent_subsingleton_of_kernelRoots_all_E8 {L : Type} [Field L]
     {χ : Multiplicative (Fin Tag.E8.rank → ℤ) →* Lˣ}
@@ -202,7 +203,7 @@ theorem exists_neg_mem_charStabilizer_of_image_ne {τ : Tag} {L : Type} [Field L
     rw [← hρeq, hw1.2 γ hγ, S.frob.neg_eq]
   have horth : ∀ γ ∈ Ψ, ∀ δ ∈ Ψ, iform γ (S.ρ δ) = 0 := by
     intro γ hγ δ hδ
-    exact iform_eq_zero_of_mem_componentRoots (Ne.symm hji) hγ (hρΨ δ hδ)
+    exact LieType.Chevalley.iform_eq_zero_of_ne_class (Ne.symm hji) hγ (hρΨ δ hδ)
   let b : simpleRoots Ψ ⊕ simpleRoots Ψ → Fin τ.rank → ℤ :=
     Sum.elim (fun β : simpleRoots Ψ => (β : Fin τ.rank → ℤ))
       (fun β : simpleRoots Ψ => S.ρ (β : Fin τ.rank → ℤ))

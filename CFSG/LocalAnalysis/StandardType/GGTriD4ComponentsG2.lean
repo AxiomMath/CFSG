@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4KnownInputs
 public import CFSG.LocalAnalysis.StandardType.GGTriD4ComponentsG2Raw
 public import CFSG.LocalAnalysis.StandardType.GGTriD4ComponentsMark
 import CFSG.LocalAnalysis.StandardType.GGL45FixA2Comp
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -34,7 +36,7 @@ theorem ggTriD4_g2_clause
   · have hn1 : n = 1 := by omega
     subst hn1
     have hk2 : Nat.card k = 2 := by simpa using hk
-    obtain ⟨hDs, -⟩ := ExcCopy.g2Two_derived_exc hk2
+    obtain ⟨hDs, -⟩ := QuasithinUnique.Id2519.g2Two_derived hk2
     let T : ↥⁅C, C⁆ ≃* ↥(commutator ↥(adjointGroup Tag.G2 k)) :=
       (ggCommutatorEquiv C).trans (ggCommutatorCongr E)
     obtain ⟨Qe⟩ := gffa2_component_equiv T hDs hQ

@@ -133,9 +133,9 @@ theorem pattern_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G} {t 
     rw [hu1, ← hαθ, hαs]
   have hKJ2 : Commutes K (nd.J ⟨2, by omega⟩) := by
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hn2z : nd.J ⟨2, by omega⟩ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (commutes_symm hKJ2)
+    mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem (Commutes.symm hKJ2)
   have hr0 : rankOne (modelUniv .POmegaPlus 6 3 1 Nat.prime_three).D.rootGroup
       (⟨0, by norm_num⟩ : Fin 6) =
       rootSL2 (plusFrame 6 (GaloisField 3 1) hm3) 0 1 (by omega) (by omega) (by omega)

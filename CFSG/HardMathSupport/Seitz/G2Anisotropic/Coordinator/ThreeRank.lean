@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2AnisoLang
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.QuadExt
 public import CFSG.LieType.SeitzGeneration.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,12 +11,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Ch
   CFSG.GH74.GLS.Stage2.Bender.Thm1
 
 namespace CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator
-
-theorem three_dvd_sq_sub_one {q : ℕ} (h3 : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  refine Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ?_)
-  have h : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  rw [Nat.pow_mod]
-  rcases h with h | h <;> rw [h]
 
 
 theorem card_le_nine_of_isElemAbelian_three (K : Type) [Field K] [Finite K]
@@ -26,7 +21,7 @@ theorem card_le_nine_of_isElemAbelian_three (K : Type) [Field K] [Finite K]
   have : Finite K₂ := Module.finite_of_finite K
   have h3₂ : 3 ∣ Nat.card K₂ - 1 := by
     rw [natCard_eq_sq_of_finrank_eq_two hdeg]
-    exact three_dvd_sq_sub_one h3
+    exact rest_three_dvd_sq_sub_one h3
   have hΓY : conjEntrywiseImage K (1 : ModGL .G2 K₂) ≤ adjointGroup .G2 K₂ := by
     rintro _ ⟨x, hx, rfl⟩
     simpa using baseChangeGL_mem_adjointGroup (algebraMap K K₂) hx

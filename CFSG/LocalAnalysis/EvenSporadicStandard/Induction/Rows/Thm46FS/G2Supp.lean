@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Cat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.Arith
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SCatClass
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatGen
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -23,12 +25,12 @@ theorem g2FixedCatalog_of_outer (hOut : G2EvenOuterFixedCatalog) : G2FixedCatalo
   intro n hn S _ _ hs hna hcat σ hσ P hPF hD hPne hL
   have : IsSimpleGroup S := hs
   have hP2 : IsPComponent 2 (P.subgroupOf (fixedSubgroup σ)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+    GH74.E2.isPComponent_two_of_component hD
   have h : CatLeaf.ProperFixedComponent σ P := ⟨hσ, hPF, hP2, hPne⟩
   have hσ2 : orderOf σ = 2 :=
     orderOf_eq_prime (by rw [sq]; exact MulEquiv.ext fun y => hσ y) h.ne_one
   have hR : ∀ (X Y : Type) [Group X] [Group Y], (X ≃* Y) → LieModel X .G2 0 2 n →
-      LieModel Y .G2 0 2 n := fun _ _ _ _ e hX => LieType.CurtisTits.lieModel_of_mulEquiv e hX
+      LieModel Y .G2 0 2 n := fun _ _ _ _ e hX => LieModel.of_mulEquiv e hX
   have hsmall : ∀ M : ℕ, ¬ 2 ^ 12 ∣ M →
       ∀ (X : Type) [Group X] [Finite X], LieModel X .G2 0 2 n → ¬ Nat.card X ∣ M := by
     intro M h12 X _ _ hX hd
@@ -65,10 +67,10 @@ theorem g2FixedCatalog_of_outer (hOut : G2EvenOuterFixedCatalog) : G2FixedCatalo
         h360 hRodd h504 h20160 hHe hna he h ht hL).elim
     · obtain ⟨-, ⟨eZ⟩⟩ := h.fusionZStar_equiv_of_quasisimple hD.1
       exact Or.inl (hOut n hn S hs he σ hσ2 hout (P.subgroupOf (fixedSubgroup σ)) hD
-        (LieType.CurtisTits.lieModel_of_mulEquiv eZ hL))
+        (LieModel.of_mulEquiv eZ hL))
   · obtain ⟨s, ⟨e⟩⟩ := hsp
     obtain ⟨-, ⟨eZ⟩⟩ := h.fusionZStar_equiv_of_quasisimple hD.1
-    have hLD := LieType.CurtisTits.lieModel_of_mulEquiv eZ hL
+    have hLD := LieModel.of_mulEquiv eZ hL
     have hc := card_of_lieModel_g_two_two_pow hLD
     obtain ⟨hdvd, hin, hout⟩ := CatFC.armInputs_holds.table hs hna e hσ2 hD
     rw [hc] at hdvd hin hout

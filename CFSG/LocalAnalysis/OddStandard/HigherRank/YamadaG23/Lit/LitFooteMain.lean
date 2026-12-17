@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YOutside
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionNormalQuaternion
 import CFSG.ClassicalInvolution.Asc77.AscIHSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -60,7 +61,7 @@ theorem orderOf_eq_two_of_center_eq_zpowers {H : Type*} [Group H] [Finite H] (S 
     obtain ⟨y, rfl⟩ := eQ.surjective g
     rw [← map_mul, ← map_mul]
     exact congrArg eQ (Subtype.ext (hcomm y))
-  have hsq := CFSG.ClassicalInvolution.Asc77.sq_eq_one_of_mem_center_quaternion hr2 hcenQ
+  have hsq := sq_eq_one_of_mem_center_quaternion hr2 hcenQ
   have hzQ2 : zQ ^ 2 = 1 := eQ.injective (by rw [map_pow, hsq, map_one])
   have hz2 : z ^ 2 = 1 := by
     have h := congrArg (fun x : ↥(Q : Subgroup K) => ((x : K) : H)) hzQ2

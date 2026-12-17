@@ -8,16 +8,13 @@ import Mathlib.Tactic.NoncommRing
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 namespace CFSG.LocalAnalysis.WeakClosure81.PSLOuter
 
 open Matrix
 open CFSG.HardMathSupport.Foote.ModuleExclusions
-
-private lemma dotProduct_mulVec_comm {k : Type*} [Field k] {n : ℕ}
-    {R : Matrix (Fin n) (Fin n) k} (hRs : Rᵀ = R) (u v : Fin n → k) :
-    u ⬝ᵥ (R *ᵥ v) = v ⬝ᵥ (R *ᵥ u) := by
-  rw [dotProduct_mulVec, ← mulVec_transpose, hRs, dotProduct_comm]
 
 private lemma refl_mulVec {k : Type*} [Field k] {n : ℕ} {Φ : Matrix (Fin n) (Fin n) k}
     (hΦt : Φᵀ = Φ) (u x : Fin n → k) :
@@ -27,7 +24,7 @@ private lemma refl_mulVec {k : Type*} [Field k] {n : ℕ} {Φ : Matrix (Fin n) (
     op_smul_eq_smul, smul_smul]
   congr 1
   rw [dotProduct_comm ((Φ : Matrix (Fin n) (Fin n) k) *ᵥ u) x,
-    ← dotProduct_mulVec_comm hΦt u x]
+    ← RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt u x]
   ring_nf
 
 private lemma refl_isom_apply {k : Type*} [Field k] {n : ℕ} {Φ : Matrix (Fin n) (Fin n) k}
@@ -39,7 +36,7 @@ private lemma refl_isom_apply {k : Type*} [Field k] {n : ℕ} {Φ : Matrix (Fin 
   rw [refl_mulVec hΦt, refl_mulVec hΦt]
   simp only [Matrix.mulVec_sub, Matrix.mulVec_smul, sub_dotProduct, dotProduct_sub,
     smul_dotProduct, dotProduct_smul, smul_eq_mul]
-  have hxu : x ⬝ᵥ (Φ *ᵥ u) = u ⬝ᵥ (Φ *ᵥ x) := dotProduct_mulVec_comm hΦt x u
+  have hxu : x ⬝ᵥ (Φ *ᵥ u) = u ⬝ᵥ (Φ *ᵥ x) := RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt x u
   rw [hxu]
   field_simp [hu]
   ring
@@ -50,12 +47,11 @@ private lemma transpose_mul_eq_of_isometry {k : Type*} [Field k] {n : ℕ}
     (h : ∀ x y, (Y *ᵥ x) ⬝ᵥ (Φ *ᵥ (Y *ᵥ y)) = x ⬝ᵥ (Φ *ᵥ y)) :
     Yᵀ * Φ * Y = Φ := by
   have hcomp := Matrix.toBilin'_comp Φ Y Y
-  have hfun : (Matrix.toBilin' Φ).comp (Matrix.toLin' Y) (Matrix.toLin' Y) =
-      Matrix.toBilin' Φ := by
+  have hfun : (Matrix.toBilin' Φ).comp Y.mulVecLin Y.mulVecLin = Matrix.toBilin' Φ := by
     apply LinearMap.BilinForm.ext
     intro x y
-    simpa only [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply',
-      Matrix.mulVecLin_apply, Matrix.toBilin'_apply'] using h x y
+    simpa only [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply,
+      Matrix.toBilin'_apply'] using h x y
   rw [hcomp] at hfun
   exact (Matrix.toBilin' (R₁ := k)).injective hfun
 
@@ -95,7 +91,7 @@ private lemma refl_mul_refl_mulVec {k : Type*} [Field k] {n : ℕ}
       (1 - (2 / ((u - v) ⬝ᵥ (Φ *ᵥ (u - v)))) • vecMulVec (u - v) (Φ *ᵥ (u - v)))) *ᵥ x)
       = (2 * a) • x - (4 : k) • ((u ⬝ᵥ (Φ *ᵥ x)) • u + (v ⬝ᵥ (Φ *ᵥ x)) • v) := by
   have hvu : v ⬝ᵥ (Φ *ᵥ u) = 0 := by
-    rw [dotProduct_mulVec_comm hΦt v u]; exact huv
+    rw [RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt v u]; exact huv
   have hsum : (u + v) ⬝ᵥ (Φ *ᵥ (u + v)) = 2 * a := by
     rw [Matrix.mulVec_add, dotProduct_add, add_dotProduct, add_dotProduct, huu, hvu, huv, hvv]
     ring
@@ -161,21 +157,6 @@ private lemma refl_conj {k : Type*} [Field k] {n : ℕ} {Φ : Matrix (Fin n) (Fi
     simpa only [Matrix.mulVec_mulVec, hA2, Matrix.one_mulVec] using (hisom u u).symm
   rw [h1, h2]
 
-
-private lemma pair_span_lt_top {K : Type*} [Field K] {n : ℕ} (hn : 3 ≤ n) (v u : Fin n → K) :
-    Submodule.span K ({v, u} : Set (Fin n → K)) < ⊤ := by
-  classical
-  have h := finrank_span_finset_le_card (R := K) ({v, u} : Finset (Fin n → K))
-  have hcard : ({v, u} : Finset (Fin n → K)).card ≤ 2 := by
-    simpa using Finset.card_insert_le v ({u} : Finset (Fin n → K))
-  have hle : Set.finrank K ({v, u} : Set (Fin n → K)) ≤ 2 := by
-    rw [← Finset.coe_pair]
-    exact le_trans h hcard
-  rw [lt_top_iff_ne_top]
-  intro htop
-  have h2 : Module.finrank K (⊤ : Submodule K (Fin n → K)) ≤ 2 := htop ▸ hle
-  rw [finrank_top K (Fin n → K), Module.finrank_fin_fun] at h2
-  omega
 
 
 
@@ -314,7 +295,7 @@ theorem orth_conj_or_inverted_unipotent_of_sq {k : Type} [Field k] [Finite k]
     rw [h, smul_smul, inv_mul_cancel₀ h2, one_smul]
   have hAzAz : (A *ᵥ z) ⬝ᵥ (Φ *ᵥ (A *ᵥ z)) = z ⬝ᵥ (Φ *ᵥ z) := hAisom z z
   have hAz_z : (A *ᵥ z) ⬝ᵥ (Φ *ᵥ z) = 0 := by
-    rw [dotProduct_mulVec_comm hΦt]
+    rw [RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt]
     exact hzq'
   let a : k := u ⬝ᵥ (Φ *ᵥ u)
   have huu : u ⬝ᵥ (Φ *ᵥ u) = a := rfl
@@ -361,7 +342,7 @@ theorem orth_conj_or_inverted_unipotent_of_sq {k : Type} [Field k] [Finite k]
     have hsymm : ∀ x y, B x y = B y x := by
       intro x y
       rw [hBapp, hBapp]
-      exact dotProduct_mulVec_comm hΦt x y
+      exact RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt x y
     have hssB : B s s = 0 := by rw [hBapp]; exact hss
     have hstB : B s t = 0 := by rw [hBapp]; exact hst
     let U : GL (Fin n) k := eichU B s t
@@ -500,7 +481,7 @@ theorem orth_conj_or_inverted_unipotent_of_sq {k : Type} [Field k] [Finite k]
       rw [← huu, h]
       simp
     have hvu : v ⬝ᵥ (Φ *ᵥ u) = 0 := by
-      rw [dotProduct_mulVec_comm hΦt v u]
+      rw [RankThree.PartTwo.Sec21.AS76.L44.dotProduct_mulVec_comm hΦt v u]
       exact huv
     have hdiffa : (u - v) ⬝ᵥ (Φ *ᵥ (u - v)) = 2 * a := by
       rw [Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct, sub_dotProduct, huu, hvu,

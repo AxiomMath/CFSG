@@ -32,7 +32,7 @@ abbrev twFrameProd
 theorem commute_four_six :
     Commute (pinnedX TwistTag.E6.tag K (Pi.single (e6Idx 3) 1) 1)
       (pinnedX TwistTag.E6.tag K (Pi.single (e6Idx 5) 1) 1) :=
-  commute_pinnedX_of_not_isRoot (isRoot_single _ _) (isRoot_single _ _) (by decide) (by decide)
+  LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 (isRoot_single _ _) (isRoot_single _ _) (by decide) (by decide)
     (fun h => by
       obtain ⟨n, hn, e⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check _)).1 h
       revert n
@@ -94,7 +94,7 @@ theorem commute_of_not_root
     (h : ∀ n < TwistTag.E6.tag.rootCertificate.roots.length,
       TwistTag.E6.tag.rootCertificate.root n ≠ α + β) :
     Commute (pinnedX TwistTag.E6.tag K α 1) (pinnedX TwistTag.E6.tag K β 1) :=
-  commute_pinnedX_of_not_isRoot hα hβ hne hne' (fun hr => by
+  LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ hne hne' (fun hr => by
     obtain ⟨n, hn, e⟩ := (RootCertificate.isRoot_iff (Tag.rootCertificate_check _)).1 hr
     exact h n hn e) 1 1
 

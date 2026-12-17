@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MK0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6MClassModel
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFShapesAux
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,21 +17,13 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem sec8t84t_aux_center_eq_bot {S : Type} [Group S] (hS : IsSimpleGroup S)
-    (hnc : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  have := hS
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact absurd ((mem_center_iff.mp (h ▸ mem_top b)) a) hab
-
 theorem sec8t84t_centB_eq_one (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = -1) {x : ProjSim Q} (E : Subgroup ↥(ffFix hQ (by omega) x)) [E.Normal]
     (hE : IsSimpleGroup ↥E) (hnc : ∃ a b : ↥E, a * b ≠ b * a)
     (h2 : IsPGroup 2 (↥(ffFix hQ (by omega) x) ⧸ E)) {c : ↥(ffFix hQ (by omega) x)}
     (hc : ∀ e ∈ E, c * e = e * c) : c = 1 := by
   have := hE
-  have hcen : center ↥E = ⊥ := sec8t84t_aux_center_eq_bot hE hnc
+  have hcen : center ↥E = ⊥ := CFSG.center_eq_bot_of_simple' hE hnc
   obtain ⟨j, hj⟩ := h2 (QuotientGroup.mk c)
   have hcE : c ^ (2 ^ j) ∈ E := by
     refine (QuotientGroup.eq_one_iff (N := E) (c ^ (2 ^ j))).mp ?_

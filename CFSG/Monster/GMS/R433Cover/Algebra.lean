@@ -117,10 +117,6 @@ theorem cm_swap {z a b : E} (hzc : ∀ g : E, g * z = z * g) (hz2 : z * z = 1)
   have : cm b a = (cm a b)⁻¹ := by unfold cm; group
   rw [this, IsZ.inv_eq hzc hz2 h]
 
-theorem cube_swap {s t : E} (h : (s * t) ^ 3 = 1) : (t * s) ^ 3 = 1 := by
-  have e : t * s = s⁻¹ * (s * t) * s⁻¹⁻¹ := by group
-  rw [e, conj_pow, h]; group
-
 theorem cm_slide {z : E} (hzc : ∀ g : E, g * z = z * g) (hz2 : z * z = 1) {a b c : E}
     (hb : IsZ z (cm a b)) (hc : IsZ z (cm a c)) (h3 : (b * c) ^ 3 = 1) : cm a b = cm a c := by
   have hbc : b * c * b = (c * b * c)⁻¹ := by
@@ -240,22 +236,6 @@ theorem map_evalWord_of_forall (π : E →* G) (gh : ℕ → E) (g : ℕ → G) 
   | cons c w ih =>
     rw [evalWord_cons, map_mul, h c (by simp), ih (fun c' hc' => h c' (by simp [hc'])),
       evalWord_cons]
-
-theorem commute_of_sq {x y : G} (hx : x * x = 1) (hy : y * y = 1) (h : (x * y) ^ 2 = 1) :
-    x * y = y * x := by
-  have h1 : x * y * (x * y) = 1 := by rw [← sq]; exact h
-  rw [eq_inv_of_mul_eq_one_left h1, mul_inv_rev, inv_eq_of_mul_eq_one_right hx,
-    inv_eq_of_mul_eq_one_right hy]
-
-theorem evalWord_reverse_inv {g : ℕ → G} (hinv : ∀ c, g c * g c = 1) (w : List ℕ) :
-    evalWord g w.reverse = (evalWord g w)⁻¹ := by
-  induction w with
-  | nil => simp
-  | cons c w ih =>
-    have h1 : evalWord g (c :: w) = g c * evalWord g w := evalWord_cons g c w
-    rw [List.reverse_cons, evalWord_append, ih, h1, mul_inv_rev]
-    simp only [evalWord_cons, evalWord_nil, mul_one]
-    rw [inv_eq_of_mul_eq_one_right (hinv c)]
 
 end Words
 

@@ -53,13 +53,13 @@ theorem commutes_rootPair_of_noG2
   rw [ClassicalInvolution.RouteD.commutes_sup_left, ClassicalInvolution.RouteD.commutes_sup_right,
     ClassicalInvolution.RouteD.commutes_sup_right]
   refine ⟨⟨c hγ hδ hne hne' h0 hpp, c hγ (IsRoot.neg hδ) hne' (by rwa [neg_neg])
-      (by rw [iform_neg_right, h0, neg_zero]) hpm⟩,
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]) hpm⟩,
     ⟨c (IsRoot.neg hγ) hδ (fun h => hne' (by rw [← h, neg_neg]))
-      (fun h => hne (neg_injective h)) (by rw [iform_neg_left, h0, neg_zero])
+      (fun h => hne (neg_injective h)) (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0, neg_zero])
       (by have := hneg _ hpm; rwa [neg_add, neg_neg] at this),
      c (IsRoot.neg hγ) (IsRoot.neg hδ) (fun h => hne (neg_injective h))
       (fun h => hne' (by rw [neg_neg] at h; rw [← h, neg_neg]))
-      (by rw [iform_neg_left, iform_neg_right, h0, neg_zero, neg_zero])
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero, neg_zero])
       (by have := hneg _ hpp; rwa [neg_add] at this)⟩⟩
 
 theorem adj_refl_eq_reflect

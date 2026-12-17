@@ -93,7 +93,7 @@ theorem fixLevCount_eq (hb : Binds n w PS kS nb BP S base)
   intro q _
   have hqn := q.2
   simp only [Function.comp_apply]
-  rw [Orb.unpack_get hqn]
+  rw [SporSch.unpack_getT hqn]
   have hpos := A.pos q hqn
   have e1 : (pg w (mask w) X q == q) = Nat.beq (pg w (mask w) X q) q := rfl
   have e2 : decide (((rawLevels n S base)[i]!).pos[(q : ℕ)]! <

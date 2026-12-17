@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Foundations.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -32,18 +33,12 @@ theorem jOf_le_jOneOf (S : Subgroup G) : jOf S ≤ jOneOf S := by
   exact Nat.pow_le_pow_right (by norm_num) (Nat.sub_le _ _)
 
 omit [Finite G] in
-theorem isElemAbelian_omegaOneZ (X : Subgroup G) : IsElemAbelian 2 (omegaOneZ X) := by
-  unfold omegaOneZ
-  refine IsElemAbelian.closure_of_commute (fun a ha b hb => ?_) (fun a ha => ha.2)
-  exact (Sec7.mem_centerOf_iff'.1 ha.1).2 b (Sec7.mem_centerOf_iff'.1 hb.1).1
-
-omit [Finite G] in
 theorem omegaOneZ_le_centralizer (X : Subgroup G) :
     omegaOneZ X ≤ Subgroup.centralizer (X : Set G) := by
   unfold omegaOneZ
   refine (Subgroup.closure_le _).2 fun x hx => ?_
   refine SetLike.mem_coe.2 (Subgroup.mem_centralizer_iff.2 fun h hh => ?_)
-  exact ((Sec7.mem_centerOf_iff'.1 hx.1).2 h hh).symm
+  exact ((RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hx.1).2 h hh).symm
 
 theorem omegaOneZ_jOneOf_le {S E : Subgroup G} (hES : E ≤ S) (hE : IsElemAbelian 2 E)
     (hcard : Nat.card E = 2 ^ pRank 2 S) : omegaOneZ (jOneOf S) ≤ E := by

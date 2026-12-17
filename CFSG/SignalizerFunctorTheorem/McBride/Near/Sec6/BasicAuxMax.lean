@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAuxGen
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -86,47 +87,10 @@ theorem kOf_le_iSup_kOf_apply
   have hcen : cenIn (kOf X) {b} ≤ θ b :=
     (inf_le_inf_right _ (kOf_le X)).trans (hXm.1.2.2.1 b (hBA hb) hb1)
   have hle : perfRes (cenIn (kOf X) {b}) ≤ kOf (θ b) :=
-    (Nonsolvable.le_perfectResidual_map_of_isPerfect
+    (RankThree.Classical2.le_map_perfectResidual
       (Nonsolvable.isPerfect_perfectResidual_map _)
       ((Subgroup.map_subtype_le _).trans hcen)).trans (h.perfRes_apply_le_kOf (hBA hb) hb1)
   exact hle.trans (le_iSup₂_of_le b hb (le_iSup (fun _ : b ≠ 1 => kOf (θ b)) hb1))
-
-theorem iSup_kOf_apply_eq_wsub
-    (h : Counterexample p A θ) {B : Subgroup G}
-    (hB : B ∈ rSetN p A θ 2) :
-    (⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), kOf (θ b)) = wsub p A θ := by
-  have hθ := h.hyp.nearFunctor
-  obtain ⟨-, hBA, -, hBc⟩ := h.mem_rSetN_iff.mp hB
-  set W₀ : Subgroup G := ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), kOf (θ b) with hW₀
-  have hmem : ∀ b ∈ B, b ≠ 1 → kOf (θ b) ∈ assoc p A θ := fun b hb hb1 =>
-    mem_assoc_of_le hθ.prime (apply_mem_assoc hθ (hBA hb) hb1) (kOf_le _)
-      (Thm41Aux.admits_kOf (hθ.isFunctor.normalized b (hBA hb) hb1))
-  have hW₀le : W₀ ≤ wsub p A θ :=
-    iSup₂_le fun b hb => iSup_le fun hb1 => le_sSup (hmem b hb hb1)
-  refine le_antisymm hW₀le ?_
-  set S : Set (Subgroup G) := {Y | ∃ b ∈ B, ∃ _ : b ≠ 1, Y = kOf (θ b)} with hS
-  have hSsub : S ⊆ assoc p A θ := by
-    rintro _ ⟨b, hb, hb1, rfl⟩
-    exact hmem b hb hb1
-  have hSsup : sSup S = W₀ := by
-    apply le_antisymm
-    · refine sSup_le ?_
-      rintro _ ⟨b, hb, hb1, rfl⟩
-      exact le_iSup₂_of_le b hb (le_iSup (fun _ : b ≠ 1 => kOf (θ b)) hb1)
-    · exact iSup₂_le fun b hb => iSup_le fun hb1 => le_sSup ⟨b, hb, hb1, rfl⟩
-  rcases h.sSup_mem_assoc_or_le hSsub with hle | hassoc
-  · rw [← hSsup]
-    exact sSup_le hle
-  · exfalso
-    apply h.thetaMG_not_mem_assoc
-    have hMG : thetaMG p A θ ⊥ ≤ W₀ :=
-      iSup₂_le fun X hX => (h.thetaM_bot_eq_kOf hX).le.trans (h.kOf_le_iSup_kOf_apply hB hX)
-    have hadm : Admits A (thetaMG p A θ ⊥) := by
-      refine Admits.iSup fun X => Admits.iSup fun hX => ?_
-      rw [h.thetaM_bot_eq_kOf hX]
-      exact Thm41Aux.admits_kOf hX.1.1.1
-    rw [hSsup] at hassoc
-    exact mem_assoc_of_le hθ.prime hassoc hMG hadm
 
 end Counterexample
 

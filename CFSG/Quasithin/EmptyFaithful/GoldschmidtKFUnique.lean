@@ -17,23 +17,6 @@ theorem pRank_le_two (hsq : CFSG.Open.SQTKTauCeti.StronglyQuasithin H) (K : Subg
   (CFSG.SectionRank.pRank_mono (by norm_num) le_top).trans (hsq 3 Nat.prime_three (by norm_num))
 
 omit [Finite H] in
-theorem exists_component_not_centralized {Q : Subgroup H} (hQ : IsQuasisimple ↥Q)
-    (hQE : Q ≤ layer H) : ∃ C : Subgroup H, IsComponent C ∧ ⁅Q, C⁆ ≠ ⊥ := by
-  by_contra hcon
-  push Not at hcon
-  have hle : layer H ≤ Subgroup.centralizer (Q : Set H) := sSup_le fun K hK => by
-    rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
-    exact hcon K hK
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  have hxy : (x : H) * (y : H) = (y : H) * (x : H) :=
-    (Subgroup.mem_centralizer_iff.mp (hle (hQE x.2)) y y.2).symm
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext hxy)
-
-omit [Finite H] in
 theorem commutator_mul_mul_of_commute {z₁ z₂ l₁ l₂ : H} (h12 : z₁ * z₂ = z₂ * z₁)
     (h1 : z₁ * l₁ = l₁ * z₁) (h2 : z₁ * l₂ = l₂ * z₁) (h3 : z₂ * l₁ = l₁ * z₂)
     (h4 : z₂ * l₂ = l₂ * z₂) : ⁅z₁ * l₁, z₂ * l₂⁆ = ⁅l₁, l₂⁆ := by
@@ -74,7 +57,7 @@ theorem exists_rankTwo_component (hsq : CFSG.Open.SQTKTauCeti.StronglyQuasithin 
     (h3 : 3 ∣ (Subgroup.center ↥Q).index) :
     ∃ L₂ : Subgroup H, IsComponent L₂ ∧ CFSG.Open.pRank 3 L₂ = 2 ∧ Q ≤ L₂ ∧ L₂.Normal := by
   classical
-  obtain ⟨L₂, hL₂, hQL₂⟩ := exists_component_not_centralized hQ hQE
+  obtain ⟨L₂, hL₂, hQL₂⟩ := CGT.PushingUpLit.CGT6.Diag.Reduce.exists_component_noncomm hQ hQE
   have hrk2 : CFSG.Open.pRank 3 L₂ = 2 := by
     have h3L : 3 ∣ Nat.card L₂ := by
       by_contra hn
@@ -141,7 +124,7 @@ theorem exists_rankTwo_component (hsq : CFSG.Open.SQTKTauCeti.StronglyQuasithin 
       _ ≤ L₂ := Subgroup.commutator_le.mpr hcomm
   refine ⟨L₂, hL₂, hrk2, hQle, ?_⟩
   refine ⟨fun n hn g => ?_⟩
-  have hconj := isComponent_conj hL₂ g
+  have hconj := CGT.PushingUpLit.CGT6.isComponent_map_conj hL₂ g
   have hrkc : CFSG.Open.pRank 3 (L₂.map (MulAut.conj g).toMonoidHom) = 2 := by
     rw [pRank_map_conj]; exact hrk2
   have heq := huniq _ _ hconj hL₂ hrkc hrk2

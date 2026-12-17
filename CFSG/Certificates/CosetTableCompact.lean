@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.CosetTable.EnumC
+import CFSG.Init.Data.ByteArray.Basic
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.CosetTable
 theorem get!_eq_getD (b : ByteArray) (p : Nat) : b.get! p = b.data.getD p 0 := by
   cases b with
   | mk d => simp only [ByteArray.get!, Array.getElem!_eq_getD]; rfl
-
-theorem data_set! (b : ByteArray) (m : Nat) (x : UInt8) :
-    (b.set! m x).data = b.data.set! m x := rfl
 
 theorem get!_set! (b : ByteArray) (m p : Nat) (x : UInt8) :
     (b.set! m x).get! p = if m = p ∧ m < b.size then x else b.get! p := by

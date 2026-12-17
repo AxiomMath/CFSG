@@ -18,11 +18,6 @@ open CFSG.Open CFSG.Monster CFSG.Monster.Spin CFSG.Monster.SpinLattice CFSG.Mons
 
 open scoped Matrix
 
-private theorem mem_Gvis_of_mem_cent {h : MGriess} (hh : h ∈ cent xGriess) :
-    (h : SpaceB ≃ₗ[ℚ] SpaceB) ∈ Gvis := by
-  have : (h : SpaceB ≃ₗ[ℚ] SpaceB) ∈ (cent xGriess).map AutO.subtype := ⟨h, hh, rfl⟩
-  rwa [map_cent_xGriess] at this
-
 private theorem le_of_quot_glaTwoLocalRank {C K : Type*} [Group C] [Group K] [Finite K]
     {p r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {N : Subgroup C} [N.Normal] (hN : IsPGroup 2 N)
     (hrk : GLATwoLocalRank p K < r) (e : C ⧸ N ≃* K) {F T : Subgroup C}
@@ -99,7 +94,7 @@ theorem card_pCore_inf_centralizer_le (H : Subgroup (cent xGriess)) :
       2 * Nat.card {v : Fin 24 → ZMod 2 // ∀ h ∈ H,
         (((cosetEquivJ24 (QuotientGroup.mk h) : J24) : GL (Fin 24) (ZMod 2)) :
           Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ v = v} := by
-  choose P hP using fun h : cent xGriess => mem_Gvis.1 (mem_Gvis_of_mem_cent h.2)
+  choose P hP using fun h : cent xGriess => mem_Gvis.1 (H1017.H1016M3.mem_Gvis_of_mem_cent h.2)
   exact ((card_pCore_inf_le_fixQ H P hP).trans (card_fixed_conjQ_family_le (· ∈ H) P)).trans_eq
     (congrArg (2 * ·) (natCard_fixL2_eq H P hP))
 

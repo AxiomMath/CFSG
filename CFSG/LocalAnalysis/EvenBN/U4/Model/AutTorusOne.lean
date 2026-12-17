@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutTorus
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicCentralizer
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Weights
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -29,19 +32,6 @@ theorem mem_miyamotoI1' {g : GL (Fin 4) K} :
     exact ⟨t, ht, (miyamotoI1Hom_eq h ht).symm⟩
   · rintro ⟨t, ht, rfl⟩
     exact ⟨t, ht, miyamotoI1Hom_eq h ht⟩
-
-theorem miyamotoI1_le_gramSU : miyamotoI1 h ≤ gramSU h (miyamotoJ4 K) := by
-  intro g hg
-  obtain ⟨t, ht, rfl⟩ := (mem_miyamotoI1 h).mp hg
-  refine (miyamotoIHom_mem_gramSU_iff h _).mpr (Units.ext ?_)
-  have ht' : h.bar (t : K) = t := ht
-  simp [miyamotoIParam, ht']
-
-theorem miyamotoI1_mul_comm {g g' : GL (Fin 4) K} (hg : g ∈ miyamotoI1 h)
-    (hg' : g' ∈ miyamotoI1 h) : g * g' = g' * g := by
-  obtain ⟨a, rfl⟩ := hg
-  obtain ⟨b, rfl⟩ := hg'
-  rw [← map_mul, ← map_mul, mul_comm]
 
 theorem miyamotoN1_commute_I1 {n g : GL (Fin 4) K} (hn : n ∈ miyamotoN1 h)
     (hg : g ∈ miyamotoI1 h) : n * g = g * n := by
@@ -84,15 +74,15 @@ theorem exists_miyamotoI1_N1_diag_blocks {s : GL (Fin 4) K}
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hbb := h.bar_bar
   obtain ⟨hU, hdet⟩ := mem_gramSU.mp hs
-  have E02 := miyamotoJ4_unitary_entry h hU 0 2
-  have E03 := miyamotoJ4_unitary_entry h hU 0 3
-  have E12 := miyamotoJ4_unitary_entry h hU 1 2
-  have E13 := miyamotoJ4_unitary_entry h hU 1 3
+  have E02 := unitary_entry h hU 0 2
+  have E03 := unitary_entry h hU 0 3
+  have E12 := unitary_entry h hU 1 2
+  have E13 := unitary_entry h hU 1 3
   simp only [h02, h03, h12, h13, mul_zero, add_zero, miyamotoJ4, Matrix.of_apply,
     Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Matrix.empty_val',
     Matrix.cons_val_fin_one] at E02 E03 E12 E13
-  rw [det_fin_four_expand, h02, h03, h12, h13] at hdet
+  rw [det_fin_four, h02, h03, h12, h13] at hdet
   set p := (s : Matrix (Fin 4) (Fin 4) K) 0 0 with hp
   set q := (s : Matrix (Fin 4) (Fin 4) K) 0 1 with hq
   set r := (s : Matrix (Fin 4) (Fin 4) K) 1 0 with hr
@@ -188,9 +178,9 @@ theorem mem_A1_of_block {g : GL (Fin 4) K} (hg : g ∈ gramSU h (miyamotoJ4 K)) 
     g ∈ miyamotoA1 h := by
   have : CharP K 2 := h.charP
   obtain ⟨hU, -⟩ := mem_gramSU.mp hg
-  have E00 := miyamotoJ4_unitary_entry h hU 0 0
-  have E01 := miyamotoJ4_unitary_entry h hU 0 1
-  have E11 := miyamotoJ4_unitary_entry h hU 1 1
+  have E00 := unitary_entry h hU 0 0
+  have E01 := unitary_entry h hU 0 1
+  have E11 := unitary_entry h hU 1 1
   simp [hM, miyamotoJ4] at E00 E01 E11
   have hd : h.bar d = d := by linear_combination E00 - d * CharTwo.two_eq_zero (R := K)
   have hb : h.bar b = b := by linear_combination E11 - b * CharTwo.two_eq_zero (R := K)
@@ -239,7 +229,7 @@ theorem miyamotoN1_le_gramSU_of_det : miyamotoN1 h ≤ gramSU h (miyamotoJ4 K) :
           h.bar ((m : Matrix (Fin 2) (Fin 2) K) 1 0)) * h2
       | (ring_nf; simp [h2])
   · change (miyamotoN1Mat h (m : Matrix (Fin 2) (Fin 2) K)).det = 1
-    rw [det_fin_four_expand]
+    rw [det_fin_four]
     simp [miyamotoN1Mat]
     linear_combination (h.bar ((m : Matrix (Fin 2) (Fin 2) K) 0 0) *
       h.bar ((m : Matrix (Fin 2) (Fin 2) K) 1 1) - h.bar ((m : Matrix (Fin 2) (Fin 2) K) 0 1) *

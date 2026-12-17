@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestUnitary
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,8 +11,7 @@ namespace StdSubRestU
 
 open CFSG.Assembly CFSG.ClassicalGroups.UnitaryFlag TableBUE
 open CFSG.LieType.Steinberg (pullback mem_pullback pullbackFst pullbackFst_surjective
-  ker_pullbackFst_le_center snd_mem_ker_of_mem_ker_pullbackFst
-  commutatorElement_mul_mul_of_mem_center)
+  ker_pullbackFst_le_center snd_mem_ker_of_mem_ker_pullbackFst)
 open scoped commutatorElement
 
 section Odd
@@ -53,7 +53,7 @@ theorem exists_surjective_of_oddKernel [Finite L] {q : H →* R} (hq : Function.
     obtain ⟨s, hs⟩ := hdecomp x
     obtain ⟨t, ht⟩ := hdecomp y
     have e : ⁅x, y⁆ = ⁅α s, α t⁆ := by
-      have h := commutatorElement_mul_mul_of_mem_center hs ht (α s) (α t)
+      have h := commutatorElement_mul_central' hs ht (α s) (α t)
       rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
     rw [e, ← map_commutatorElement]
     exact ⟨_, rfl⟩

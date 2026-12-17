@@ -153,7 +153,7 @@ theorem pairing_eq_zero (p : ℕ) [Fact p.Prime] [CharP k p] {c : k →+ k →+ 
       exact Subtype.ext (by simpa using h)⟩
   let _ : Algebra (ZMod p) F := ZMod.algebra F p
   let φ := multAut halt hc
-  let g : F ≃ₐ[ZMod p] F := AlgEquiv.ofRingEquiv (f := φ) fun x =>
+  let g : F ≃ₐ[ZMod p] F := AlgEquiv.ofCommutes (e := φ) fun x =>
     congrArg (fun f : ZMod p →+* F => f x)
       (Subsingleton.elim (φ.toRingHom.comp (algebraMap (ZMod p) F)) (algebraMap (ZMod p) F))
   obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod p) p F g

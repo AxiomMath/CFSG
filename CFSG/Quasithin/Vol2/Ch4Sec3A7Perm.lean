@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C2Blocks
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -65,10 +68,6 @@ theorem card_fixSet (s : Finset (Fin 7)) (hs : s.card ≤ 5) :
   have hc := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   rw [hrange] at hc
   rw [← hc, nat_card_alternatingGroup, Nat.card_eq_fintype_card, hcardp]
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem eq_top_of_fixSet_le {a b p q : Fin 7} (h : [a, b, p, q].Nodup)
     (J : Subgroup (alternatingGroup (Fin 7))) (h1 : fixSet {a, b} ≤ J) (h2 : fixSet {p, q} ≤ J) :
@@ -144,59 +143,6 @@ theorem eq_top_of_fixSet_le {a b p q : Fin 7} (h : [a, b, p, q].Nodup)
     · rw [ht, Subgroup.index_top] at h2
       omega
 
-theorem exists_alt_map_pair {a b p q : Fin 7} (hab : a ≠ b) (hpq : p ≠ q) :
-    ∃ g : alternatingGroup (Fin 7), (g : Perm (Fin 7)) a = p ∧ (g : Perm (Fin 7)) b = q := by
-  classical
-  set b' := swap a p b with hb'
-  set π₀ : Perm (Fin 7) := swap b' q * swap a p with hπ₀
-  have hpb' : p ≠ b' := by
-    rw [hb']
-    by_cases hbp : b = p
-    · rw [hbp, swap_apply_right]
-      intro h
-      exact hab (h.symm.trans hbp.symm)
-    · rw [swap_apply_of_ne_of_ne (Ne.symm ?_) hbp]
-      · exact Ne.symm hbp
-      · exact hab
-  have h1 : π₀ a = p := by
-    rw [hπ₀, Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hpb' hpq]
-  have h2 : π₀ b = q := by
-    rw [hπ₀, Perm.mul_apply, ← hb', swap_apply_left]
-  rcases Int.units_eq_one_or (sign π₀) with hs | hs
-  · exact ⟨⟨π₀, hs⟩, h1, h2⟩
-  ·
-    have hc : 1 < (Finset.univ \ {p, q} : Finset (Fin 7)).card := by
-      rw [Finset.card_sdiff, Finset.card_univ, Fintype.card_fin, Finset.inter_univ,
-        Finset.card_pair hpq]
-      norm_num
-    obtain ⟨c, hc, d, hd, hcd⟩ := Finset.one_lt_card.mp hc
-    simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-      true_and, not_or] at hc hd
-    refine ⟨⟨swap c d * π₀, ?_⟩, ?_, ?_⟩
-    · rw [mem_alternatingGroup, Perm.sign_mul, sign_swap hcd, hs]
-      rfl
-    · show (swap c d) (π₀ a) = p
-      rw [h1, swap_apply_of_ne_of_ne (Ne.symm hc.1) (Ne.symm hd.1)]
-    · show (swap c d) (π₀ b) = q
-      rw [h2, swap_apply_of_ne_of_ne (Ne.symm hc.2) (Ne.symm hd.2)]
-
-theorem fix_or_swap_of_commute {a b : Fin 7} (hab : a ≠ b) {g : Perm (Fin 7)}
-    (h : g * swap a b = swap a b * g) :
-    (g a = a ∧ g b = b) ∨ (g a = b ∧ g b = a) := by
-  have e := congrArg (fun π : Perm (Fin 7) => π a) h
-  simp only [Perm.mul_apply, swap_apply_left] at e
-  by_cases h1 : g a = a
-  · left
-    rw [h1, swap_apply_left] at e
-    exact ⟨h1, e⟩
-  · by_cases h2 : g a = b
-    · right
-      rw [h2, swap_apply_right] at e
-      exact ⟨h2, e⟩
-    · exfalso
-      rw [swap_apply_of_ne_of_ne h1 h2] at e
-      exact hab (g.injective e).symm
-
 theorem apply_eq_of_perfect {Λ : Type} [Group Λ] (f : Λ →* Perm (Fin 7)) {a b : Fin 7}
     (hab : a ≠ b) (hperf : commutator Λ = ⊤)
     (hf : ∀ x, f x * swap a b = swap a b * f x) (x : Λ) : f x a = a ∧ f x b = b := by
@@ -205,8 +151,8 @@ theorem apply_eq_of_perfect {Λ : Type} [Group Λ] (f : Λ →* Perm (Fin 7)) {a
     { toFun := fun y => if f y a = a then 1 else -1
       map_one' := by simp
       map_mul' := fun y z => by
-        rcases fix_or_swap_of_commute hab (hf y) with ⟨hy1, hy2⟩ | ⟨hy1, hy2⟩ <;>
-          rcases fix_or_swap_of_commute hab (hf z) with ⟨hz1, hz2⟩ | ⟨hz1, hz2⟩ <;>
+        rcases fix_or_swap hab (hf y) with ⟨hy1, hy2⟩ | ⟨hy1, hy2⟩ <;>
+          rcases fix_or_swap hab (hf z) with ⟨hz1, hz2⟩ | ⟨hz1, hz2⟩ <;>
           simp [Perm.mul_apply, hy1, hy2, hz1, hab.symm] }
   have hk := Group.Abelianization.commutator_le_ker χ
   rw [hperf] at hk
@@ -216,7 +162,7 @@ theorem apply_eq_of_perfect {Λ : Type} [Group Λ] (f : Λ →* Perm (Fin 7)) {a
     have : χ x = -1 := by simp [χ, hne]
     rw [hx] at this
     exact absurd this (by decide)
-  rcases fix_or_swap_of_commute hab (hf x) with h | h
+  rcases fix_or_swap hab (hf x) with h | h
   · exact h
   · exact absurd (h.1.symm.trans hxa) hab.symm
 
@@ -259,18 +205,6 @@ theorem exists_two_ne_of_three (a b x : Fin 7) :
     true_and, not_or] at hy hz
   exact ⟨y, z, hyz, hy.1, hy.2.1, hy.2.2, hz.1, hz.2.1, hz.2.2⟩
 
-theorem exists_two_ne_of_four (a b x w : Fin 7) :
-    ∃ y z : Fin 7, y ≠ z ∧ y ≠ a ∧ y ≠ b ∧ y ≠ x ∧ y ≠ w ∧ z ≠ a ∧ z ≠ b ∧ z ≠ x ∧ z ≠ w := by
-  classical
-  have hc : 1 < (Finset.univ \ {a, b, x, w} : Finset (Fin 7)).card := by
-    have h4 : ({a, b, x, w} : Finset (Fin 7)).card ≤ 4 := Finset.card_le_four
-    rw [Finset.card_sdiff, Finset.card_univ, Fintype.card_fin, Finset.inter_univ]
-    omega
-  obtain ⟨y, hy, z, hz, hyz⟩ := Finset.one_lt_card.mp hc
-  simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-    true_and, not_or] at hy hz
-  exact ⟨y, z, hyz, hy.1, hy.2.1, hy.2.2.1, hy.2.2.2, hz.1, hz.2.1, hz.2.2.1, hz.2.2.2⟩
-
 theorem eq_one_of_commute_fixSet {a b : Fin 7} (hab : a ≠ b) (g : alternatingGroup (Fin 7))
     (hg : ∀ c ∈ fixSet {a, b}, g * c = c * g) : g = 1 := by
   classical
@@ -294,7 +228,7 @@ theorem eq_one_of_commute_fixSet {a b : Fin 7} (hab : a ≠ b) (g : alternatingG
       · exact ⟨h ▸ hya, h ▸ hyb, hne⟩
       · exact ⟨h ▸ hza, h ▸ hzb, hne⟩
     obtain ⟨y', z', hyz', hya', hyb', hyx', hyw', hza', hzb', hzx', hzw'⟩ :=
-      exists_two_ne_of_four a b x ((g : Perm (Fin 7)) x)
+      exists_two_outside a b x ((g : Perm (Fin 7)) x)
     rcases key x y' z' (Ne.symm hyx') (Ne.symm hzx') hyz' hxa hxb hya' hyb' hza' hzb' with
       h | h | h
     · exact hne h
@@ -333,13 +267,6 @@ theorem eq_one_of_commute_fixSet {a b : Fin 7} (hab : a ≠ b) (g : alternatingG
       exact absurd hs (by decide)
     · exact absurd ((g : Perm (Fin 7)).injective (ha.trans hb.symm)) hab
 
-theorem card_mulAut_alt5 : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  have hc := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 (by norm_num)
-    (by norm_num)
-  rw [← Nat.card_congr (Equiv.ofBijective _ hc), Nat.card_eq_fintype_card, Fintype.card_perm,
-    Fintype.card_fin]
-  decide
-
 theorem card_eq_eight_of_isPGroup (P : Subgroup (alternatingGroup (Fin 7)))
     (hP : IsPGroup 2 P) (hodd : ¬ 2 ∣ P.index) : Nat.card P = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -369,27 +296,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin
 
 theorem coe_pairVec (a b : Fin 7) :
     ((pairVec a b : evenWeight 7) : Fin 7 → ZMod 2) = Pi.single a 1 + Pi.single b 1 := rfl
-
-theorem constWeight_seven : constWeight 7 = ⊥ := by
-  ext x
-  constructor
-  · intro hx
-    have hsum : ∑ i, (x : Fin 7 → ZMod 2) i = 0 := by
-      have := x.2
-      simpa [evenWeight] using this
-    have hc : ∀ i, (x : Fin 7 → ZMod 2) i = (x : Fin 7 → ZMod 2) 0 := fun i => hx i 0
-    simp only [hc, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
-    have h7 : ((7 : ℕ) : ZMod 2) = 1 := by decide
-    rw [h7, one_mul] at hsum
-    rw [AddSubgroup.mem_bot]
-    apply Subtype.ext
-    funext i
-    rw [hc i, hsum]
-    rfl
-  · intro hx
-    rw [AddSubgroup.mem_bot] at hx
-    rw [hx]
-    exact (constWeight 7).zero_mem
 
 theorem mk_injective_seven :
     Function.Injective (QuotientAddGroup.mk : evenWeight 7 → AltHeart 7) := by

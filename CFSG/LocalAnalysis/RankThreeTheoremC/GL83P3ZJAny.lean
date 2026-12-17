@@ -24,6 +24,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJFinal
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -61,10 +63,10 @@ theorem kFactZJFactorizationAny_of_ffChev
   have : Nontrivial X := zj_nontrivial_of_pComponent hK
   have hCh : CharTwo (⊤ : Subgroup X) := by
     unfold CharTwo
-    rw [pCoreOf_top]
+    rw [F6.GoldAmL.pCoreOf_top_eq]
     exact inf_le_right.trans hcent
   have hQS : pCoreOf 2 (⊤ : Subgroup X) ≤ S := by
-    rw [pCoreOf_top]
+    rw [F6.GoldAmL.pCoreOf_top_eq]
     exact hcore
   have : (gnC S).Normal := gnC_normal S
   have hKC : ¬ K ≤ gnC S := zj_not_le_centralizer hS2 hcore hcent hchar
@@ -235,7 +237,7 @@ theorem zj_apply_any {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type} [Group 
       hZ'1 ((Subgroup.map_eq_bot_iff_of_injective Z' W.subtype_injective).mp h)
     have hZc : ((Z'.map W.subtype).subgroupOf V).Characteristic := by
       let e : ↥(V.subgroupOf W) ≃* ↥V := Subgroup.subgroupOfEquivOfLe hVW
-      have hchar := zja_characteristic_map e hZ'c
+      have hchar := characteristic_map_equiv e hZ'c
       have heq : (Z'.subgroupOf (V.subgroupOf W)).map e.toMonoidHom =
           (Z'.map W.subtype).subgroupOf V := by
         ext x
@@ -254,7 +256,7 @@ theorem zj_apply_any {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y : Type} [Group 
     rw [Subgroup.map_subgroupOf_eq_of_le hJW, Subgroup.map_sup] at h1
     refine h1.trans (sup_le_sup ?_ hPle)
     rintro _ ⟨g, hg, rfl⟩
-    exact thg_mem_normalizer_map hg
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg
   have hcoreS : CFSG.pCore 2 W ≤ V.subgroupOf W := by
     rw [hpc]
     exact Subgroup.comap_mono hcore

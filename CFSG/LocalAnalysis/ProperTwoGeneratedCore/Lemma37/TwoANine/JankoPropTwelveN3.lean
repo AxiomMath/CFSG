@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveR
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -23,7 +29,7 @@ theorem zpowers_m_inf_U (h : Hyp fr) (hmK : m ∈ fr.K) : zpowers m ⊓ fr.U = �
 
 theorem card_R (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3) :
     Nat.card (fr.R m) = 3 ^ 10 := by
-  rw [JankoFrame.R, sup_comm, card_sup_of_inf_eq_bot
+  rw [JankoFrame.R, sup_comm, card_sup_mul
     (Subgroup.zpowers_le.mpr (h.K_le_normalizer_U hmK)) (h.zpowers_m_inf_U hmK),
     Nat.card_zpowers, hm3, h.card_U]
   ring
@@ -82,14 +88,14 @@ theorem center_R (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
   · exact Subgroup.le_centralizer_iff.mp (h.R_le_centralizer_P3bar hmP)
 
 theorem z_mem_normalizer_R (h : Hyp fr) (hmK : m ∈ fr.K) : z ∈ normalizer (fr.R m : Set G) := by
-  refine mem_normalizer_sup h.z_mem_normalizer_U ?_
+  refine mem_normalizer_sup_of_mem h.z_mem_normalizer_U ?_
   refine Subgroup.centralizer_le_normalizer _ ?_
-  rw [centralizer_zpowers, Subgroup.mem_centralizer_singleton_iff]
+  rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
   exact (Subgroup.mem_centralizer_singleton_iff.mp (fr.K_le hmK)).symm
 
 theorem t_mem_normalizer_R (h : Hyp fr) (htm : fr.t * m * fr.t⁻¹ = m⁻¹) :
     fr.t ∈ normalizer (fr.R m : Set G) :=
-  mem_normalizer_sup h.t_mem_normalizer_U (h.t_mem_normalizer_zpowers htm)
+  mem_normalizer_sup_of_mem h.t_mem_normalizer_U (h.t_mem_normalizer_zpowers htm)
 
 theorem t_mem_Vfour (_h : Hyp fr) : fr.t ∈ fr.V := by
   rw [fr.V_eq]
@@ -115,7 +121,7 @@ theorem normalizer_P3bar (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
   set W₃ := oddCoreOf C₃
   have htC : fr.t ∈ C₃ := h.t_mem_centralizer_of_mem_P3bar hy
   have hC₃ : Nat.card C₃ = 2 * Nat.card W₃ := h.card_centralizer_eq_two_mul hys fr.orderOf_t htC
-  have hCP : centralizer (fr.P3bar : Set G) = C₃ := by rw [hyP, centralizer_zpowers]
+  have hCP : centralizer (fr.P3bar : Set G) = C₃ := by rw [hyP, centralizer_zpowers']
   have hRC : fr.R m ≤ C₃ := hCP ▸ h.R_le_centralizer_P3bar hmP
   have hRodd : Odd (Nat.card (fr.R m)) := by rw [h.card_R hmK hm3]; decide
   have hRW : fr.R m ≤ W₃ := le_oddCoreOf_of_card hC₃ hRC hRodd
@@ -123,7 +129,7 @@ theorem normalizer_P3bar (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
   have hzN : z ∈ normalizer (fr.P3bar : Set G) := h.z_mem_normalizer_P3bar
   have hzW : z ∈ normalizer (W₃ : Set G) := by
     refine mem_normalizer_oddCoreOf ?_
-    have := mem_normalizer_centralizer hzN
+    have := mem_normalizer_centralizer_of hzN
     rwa [hCP] at this
   have hWodd : Odd (Nat.card W₃) := odd_card_oddCoreOf C₃
   have hbw := h.bw htW hzW hWodd
@@ -144,7 +150,7 @@ theorem normalizer_P3bar (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
     have hb : zpowers m ⊓ fr.E = ⊥ := by
       rw [eq_bot_iff, ← fr.E_inf_K, inf_comm]
       exact inf_le_inf_left _ (Subgroup.zpowers_le.mpr hmK)
-    rw [sup_comm, card_sup_of_inf_eq_bot (Subgroup.zpowers_le.mpr (fr.K_le_normalizer hmK)) hb,
+    rw [sup_comm, card_sup_mul (Subgroup.zpowers_le.mpr (fr.K_le_normalizer hmK)) hb,
       Nat.card_zpowers, hm3, fr.card_E]
   have c2 : Nat.card (W₃ ⊓ centralizer ({z} : Set G) : Subgroup G) = 81 :=
     fr.card_eq_of_odd _ inf_le_right (Odd.of_dvd_nat hWodd (Subgroup.card_dvd_of_le inf_le_left))
@@ -179,7 +185,7 @@ theorem normalizer_P3bar (h : Hyp fr) (hmK : m ∈ fr.K) (hm3 : orderOf m = 3)
     (by rw [Nat.card_zpowers, fr.orderOf_t, h.card_R hmK hm3]; norm_num))
   have hC₃eq : C₃ = fr.R m ⊔ zpowers fr.t := by
     refine (Subgroup.eq_of_le_of_card_ge (sup_le hRC (Subgroup.zpowers_le.mpr htC)) ?_).symm
-    rw [sup_comm, card_sup_of_inf_eq_bot htR htRb, Nat.card_zpowers, fr.orderOf_t, hC₃, hWR]
+    rw [sup_comm, card_sup_mul htR htRb, Nat.card_zpowers, fr.orderOf_t, hC₃, hWR]
   have hC₃V : C₃ ≤ fr.R m ⊔ fr.V := by
     rw [hC₃eq]
     exact sup_le_sup_left (Subgroup.zpowers_le.mpr h.t_mem_Vfour) _
@@ -223,7 +229,7 @@ theorem factorization_three (h : Hyp fr) : (Nat.card G).factorization 3 = 10 := 
   have hR'C : (R' : Subgroup G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by
     intro g hg
     refine Subgroup.centralizer_le_normalizer _ ?_
-    rw [centralizer_zpowers, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp hxC g hg
   have hle := h.card_le_of_isConj_s₃ (h.isConj_s₃_of_mem_S hxS hx1) hR'C R'.isPGroup
   have hge := Subgroup.card_le_of_le hRR'

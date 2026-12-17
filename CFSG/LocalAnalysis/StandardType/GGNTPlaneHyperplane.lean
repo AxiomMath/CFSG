@@ -11,8 +11,6 @@ namespace CFSG.StandardType.NTPlane
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem rank_e6 : Tag.E6.rank = 6 := rfl
-
 private def sepZ : Fin 7 → Fin 5 → (Fin Tag.E6.rank → ℤ) :=
   ![![![-1, -1, -2, -2, -1, 0], ![-1, -1, -1, -2, -1, 0], ![-1, -1, -1, -1, -1, 0],
      ![-1, -1, -1, -1, 0, 0], ![-1, 0, -1, -1, -1, 0]],
@@ -58,11 +56,6 @@ private theorem hit_spec : ∀ l : X3, l ≠ 0 → ∃ i : Fin 6, ∑ j, l j * h
 private theorem repKerCard_thirty_or_forty :
     ∀ k : Fin 7, repKerCard k = 30 ∨ repKerCard k = 40 → k = 0 ∨ k = 1 ∨ k = 2 := by
   decide +kernel
-
-private theorem pairVec_smulZMod (c : ZMod 3) (x : X3) (v : Fin Tag.E6.rank → ℤ) :
-    pairVec (c • x) v = c * pairVec x v := by
-  simp only [pairVec, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
 
 private theorem smul_zero_X3 (g : WeylGroup Tag.E6) : g • (0 : X3) = 0 := by
   apply pairVec_eq_of_forall

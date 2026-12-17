@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.OmIso
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -19,7 +20,7 @@ private theorem selfAdjointForm_apply (Q : QuadraticForm K (Fin d → K))
     (A : Matrix (Fin d) (Fin d) K) (x : Fin d → K) :
     selfAdjointForm Q A x = polar Q x (A *ᵥ x) := by
   rw [selfAdjointForm, LinearMap.BilinMap.toQuadraticMap_apply, LinearMap.compl₂_apply,
-    Matrix.toLin'_apply, polarBilin_apply_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, polarBilin_apply_apply]
 
 theorem exists_eichler_inv_selfAdjoint [Finite K] (hK2 : ringChar K ≠ 2) (hd : 5 ≤ d)
     {A : GL (Fin d) K} {μ : K} (hμ0 : μ ≠ 0) (hAQ : ∀ v, Q (A.val *ᵥ v) = μ * Q v)

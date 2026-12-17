@@ -48,7 +48,7 @@ theorem not_solvable_of_card_138240 {Z : Subgroup J} (hS : hl.S ≤ Z) (hZs : Gr
     (hc : Nat.card ↥Z = 138240) : False := by
   have hU : IsPGroup 2 ↥(hl.S.subgroupOf Z) :=
     hl.S_pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe hS).symm
-  obtain ⟨H, hUH, hHq, hk2, hk5⟩ := M24a.exists_hall_two_p hZs (hl.S.subgroupOf Z) hU 5
+  obtain ⟨H, hUH, hHq, hk2, hk5⟩ := M23Excl.exists_hall_two_p' hZs (hl.S.subgroupOf Z) hU 5
     (by norm_num)
   have hSH : hl.S ≤ H.map Z.subtype := by
     rw [← Subgroup.map_subgroupOf_eq_of_le hS]

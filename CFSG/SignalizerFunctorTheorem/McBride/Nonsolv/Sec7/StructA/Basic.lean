@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.RegFam.FixedAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Lines
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T614.GenPi
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -74,7 +75,7 @@ theorem mem_lcal_iff_of_isDirectProduct [Finite Γ] {Ω : Set (Subgroup Γ)} {H 
       have hLn : (L.subgroupOf H).Normal :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer (hΩ.le hL)).mpr (hΩ.le_normalizer hL)
       rcases T515f.le_or_le_centralizer_of_mem_lcal hJ (hΩ.le hL) hLn with h | h
-      · exact absurd ⟨L, hL, L511.mem_lcal_of_le hJ h (hΩ.le hL)⟩ hno
+      · exact absurd ⟨L, hL, T515ab.mem_lcal_mono hJ h (hΩ.le hL)⟩ hno
       · exact h
     refine hnc (isMulCommutative_iff.mpr fun x y => ?_)
     have hx : H ≤ Subgroup.centralizer ({(x : Γ)} : Set Γ) := by
@@ -88,7 +89,7 @@ theorem mem_lcal_iff_of_isDirectProduct [Finite Γ] {Ω : Set (Subgroup Γ)} {H 
     have hLn : (L.subgroupOf H).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer (hΩ.le hL)).mpr (hΩ.le_normalizer hL)
     exact mem_lcal_iff.mpr ⟨hJL'.trans (hΩ.le hL),
-      T515f.isSubnormal_subgroupOf_trans hJL' (hΩ.le hL) hsub hLn.isSubnormal, hs, hnc⟩
+      fj_isSubnormal_subgroupOf_trans hJL' (hΩ.le hL) hsub hLn.isSubnormal, hs, hnc⟩
 
 end Generic
 
@@ -100,13 +101,13 @@ theorem nonempty_mulEquiv_smear [Finite G] (hΩ : IsRegFam A H Ω N) {F : Subgro
     (hFN : F ⊓ N = ⊥) {L : Subgroup G} (hL : L ∈ Ω) : Nonempty (↥(smear L F) ≃* ↥L) := by
   have hperm : ∀ f ∈ F, ∀ J ∈ Ω, J.map (MulAut.conj f).toMonoidHom ∈ Ω :=
     fun f hf J hJ => hΩ.map_conj_mem f (hFA hf) J hJ
-  have hdp := CentralizerK.isDirectProduct_of_subset hΩ.isDirectProduct
+  have hdp := Near.Thm210.isDirectProduct_of_subset hΩ.isDirectProduct
     (RegFam.conjOrbit_subset hL hperm)
   rw [← RegFam.orbitClosure_eq_sSup_conjOrbit] at hdp
   refine T614.nonempty_mulEquiv_inf_centralizer hdp ?_ (RegFam.self_mem_conjOrbit L F)
     (fun K hK => hK) ?_
   · rintro b hb _ ⟨f, hf, rfl⟩
-    exact ⟨b * f, mul_mem hb hf, Near.Thm210.map_conj_map_conj L f b⟩
+    exact ⟨b * f, mul_mem hb hf, Subgroup.map_conj_map_conj L f b⟩
   · intro x hx
     obtain ⟨hxF, hxL⟩ := Subgroup.mem_inf.mp hx
     have hxN : x ∈ F ⊓ N := Subgroup.mem_inf.mpr ⟨hxF, by
@@ -164,7 +165,7 @@ theorem exists_line_sup_eq_of_mem_E2 (h : Counterexample p A θ) {B F : Subgroup
     rw [hB.2, hF.2, pow_one] at h1
     have : p < p ^ 2 := by nlinarith [h.prime.one_lt]
     omega
-  obtain ⟨b, hbB, hbF⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨b, hbB, hbF⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hb1 : b ≠ 1 := fun h1 => hbF (h1 ▸ one_mem F)
   have hF' : Subgroup.zpowers b ∈ signalizerFunctorEk p 1 A := h.zpowers_mem_E1 (hB.1 hbB) hb1
   have hne : Subgroup.zpowers b ≠ F := fun heq => hbF (heq ▸ Subgroup.mem_zpowers b)

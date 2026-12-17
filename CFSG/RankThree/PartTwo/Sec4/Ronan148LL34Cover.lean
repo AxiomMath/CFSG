@@ -27,7 +27,7 @@ theorem l34_cover
   set D : Subgroup (StatedSL 3 K) := (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K) with hD
   have hD3 : Nat.card D ∣ 3 := by
     refine CFSG.SectionRank.OddCover.card_scalars_dvd (by norm_num) _ fun x c hc => ?_
-    have hdet := CFSG.SectionRank.OddCover.det_of_mem_statedSL x.1.2
+    have hdet := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 x.1.2
     rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hdet
     exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])

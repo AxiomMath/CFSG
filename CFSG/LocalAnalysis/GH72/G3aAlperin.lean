@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GH72.DDSubgroups
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -239,7 +240,7 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
     ∃ s ∈ (𝔖.S : Subgroup G), A.map (MulAut.conj s).toMonoidHom = B := by
   have hAeq : B.map (MulAut.conj g⁻¹).toMonoidHom = A := by
     rw [← hg]
-    exact map_conj_inv_map_conj A g
+    exact conj_conj_inv A g
   obtain ⟨c, hc, hcpt⟩ :=
     CFSG.RankTwoShapes.alperin_centric_radical_fusion (S := 𝔖.S) (P := B) (g := g)
       hBS (by rw [hAeq]; exact hAS)
@@ -255,7 +256,7 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
     exact hsame.trans hAeq
   have hAc : A.map (MulAut.conj c).toMonoidHom = B := by
     rw [← hBc]
-    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [Subgroup.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   have key : ∀ c : G, CFSG.RankTwoShapes.AlperinDecomposition 2 (𝔖.S : Subgroup G) B c →
       ∃ m ∈ Subgroup.normalizer (B : Set G), ∃ s ∈ (𝔖.S : Subgroup G), c = m * s := by
     intro c hc
@@ -264,7 +265,7 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
     | @step c n Q hc hQ hBQ hn ih =>
         obtain ⟨m, hm, s, hs, rfl⟩ := ih
         have hmB : B.map (MulAut.conj m⁻¹).toMonoidHom = B :=
-          map_conj_eq_self_of_mem_normalizer ((Subgroup.normalizer (B : Set G)).inv_mem hm)
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.normalizer (B : Set G)).inv_mem hm)
         have hms : B.map (MulAut.conj ((m * s)⁻¹)).toMonoidHom =
             B.map (MulAut.conj s⁻¹).toMonoidHom := by
           rw [show (m * s)⁻¹ = s⁻¹ * m⁻¹ by group]
@@ -285,12 +286,12 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
         have hhN : n * p⁻¹ ∈ Subgroup.normalizer (E : Set G) := by
           apply mem_normalizer_of_map_conj_eq
           rw [← Subgroup.map_conj_map_conj, ← hconj]
-          rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
+          rw [Subgroup.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
         have hmap_h : E.map (MulAut.conj ((n * p⁻¹))⁻¹).toMonoidHom = E :=
-          map_conj_eq_self_of_mem_normalizer ((Subgroup.normalizer (E : Set G)).inv_mem hhN)
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.normalizer (E : Set G)).inv_mem hhN)
         have hE_eq : E.map (MulAut.conj s).toMonoidHom = B := by
           rw [show E = B.map (MulAut.conj s⁻¹).toMonoidHom from rfl]
-          rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one]
+          rw [Subgroup.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
         have hshs : s * (n * p⁻¹) * s⁻¹ ∈ Subgroup.normalizer (B : Set G) := by
           apply mem_normalizer_of_map_conj_eq
           calc B.map (MulAut.conj (s * (n * p⁻¹) * s⁻¹)).toMonoidHom
@@ -305,8 +306,8 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
                   (Subgroup.map_conj_map_conj E (n * p⁻¹) s).symm
             _ = (E.map (MulAut.conj ((n * p⁻¹))⁻¹).toMonoidHom).map
                   (MulAut.conj s).toMonoidHom := by
-                  rw [map_conj_eq_self_of_mem_normalizer hhN,
-                    map_conj_eq_self_of_mem_normalizer ((Subgroup.normalizer (E : Set G)).inv_mem hhN)]
+                  rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hhN,
+                    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.normalizer (E : Set G)).inv_mem hhN)]
             _ = E.map (MulAut.conj s).toMonoidHom := by rw [hmap_h]
             _ = B := hE_eq
         refine ⟨m * (s * (n * p⁻¹) * s⁻¹), ?_, s * p, ?_, ?_⟩
@@ -323,9 +324,9 @@ theorem lemma_3_1_of_odd {G : Type*} [Group G] [Finite G] (𝔖 : Sec3Setting G)
   calc A.map (MulAut.conj s).toMonoidHom
       = ((A.map (MulAut.conj s).toMonoidHom).map (MulAut.conj m).toMonoidHom).map
           (MulAut.conj m⁻¹).toMonoidHom := by
-          rw [map_conj_inv_map_conj]
+          rw [conj_conj_inv]
     _ = B.map (MulAut.conj m⁻¹).toMonoidHom := by rw [h1]
-    _ = B := map_conj_eq_self_of_mem_normalizer ((Subgroup.normalizer (B : Set G)).inv_mem hm)
+    _ = B := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 ((Subgroup.normalizer (B : Set G)).inv_mem hm)
 
 
 end CFSG.GH72

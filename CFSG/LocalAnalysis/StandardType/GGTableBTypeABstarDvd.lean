@@ -64,7 +64,7 @@ theorem ggBstarBound_of_torality [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p 
     GGBstarBound p (d - 2) (projectiveSL d K) (Set.range (conjAut d K)) := by
   intro Eb Eh hEbI _ hr h3 hle hEh hcard
   set E' := Eh ⊓ linearAutGroup d K with hE'
-  have hE'A : IsElemAbelian p E' := TableB.isElemAbelian_mono hEh inf_le_left
+  have hE'A : IsElemAbelian p E' := RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left
   have hE'I : (E' : Set (MulAut (projectiveSL d K))) ⊆ Set.range (conjAut d K) :=
     fun x hx => mem_linearAutGroup_iff.mp hx.2
   have h1 := card_le_mul_card_inf_linear hp hp2 hd hEh
@@ -102,7 +102,7 @@ theorem ggBstarBound_of_torality [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p 
     have h2 := mem_scalars_of_slConjugation_mem A₀⁻¹ (proj_eq_one_iff.mp hmem)
     obtain ⟨c, -, hc⟩ := mem_scalars.mp h2
     have h4 := congrArg (fun M : Matrix (Fin d) (Fin d) K => M ⟨0, by omega⟩ ⟨1, by omega⟩) hc
-    simp [CFSG.LinearGroups.coe_transvection] at h4
+    simp at h4
   · refine IsPGroup.map (IsPGroup.map (fun x => ⟨1, ?_⟩) c₀.toMonoidHom) (proj d K)
     obtain ⟨y, c, hc⟩ := x
     have h2 : y ^ 2 = 1 := by

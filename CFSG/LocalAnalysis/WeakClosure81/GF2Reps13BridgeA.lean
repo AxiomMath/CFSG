@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.HyperplaneOrb
 public import CFSG.RankThree.FFModules.BinaryTransport
 public import CFSG.Quasithin.Background.D2Basic
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -170,35 +171,12 @@ theorem w16g_map_commOn_restrictRep {G V : Type} [Group G] [AddCommGroup V]
         Submodule.subset_span ⟨b, hb, n, hn, rfl⟩, ?_⟩
     simp [ExtraspecialDimensionDivisibility.restrictRep]
 
-theorem w16g_isElemAbelianOfRank_comm_pow {p n : ℕ} {P : Type*} [Group P]
-    (h : IsElemAbelianOfRank p n P) :
-    (∀ a b : P, a * b = b * a) ∧ ∀ a : P, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
-
-theorem w16g_card_of_isElemAbelianOfRank {p n : ℕ} {P : Type*} [Group P]
-    (h : IsElemAbelianOfRank p n P) : Nat.card P = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd]
-  rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-
-theorem w16g_isElemAbelian_of_isElemAbelianOfRank {p n : ℕ} {G : Type*} [Group G]
-    {X : Subgroup G} (h : IsElemAbelianOfRank p n X) : CFSG.Open.IsElemAbelian p X := by
-  obtain ⟨hcomm, hpow⟩ := w16g_isElemAbelianOfRank_comm_pow h
-  refine ⟨IsMulCommutative.of_comm hcomm, fun x hx => ?_⟩
-  have := congrArg Subtype.val (hpow ⟨x, hx⟩)
-  simpa using this
-
 @[expose] noncomputable def w16g_hyperplanesEquiv {p : ℕ} (A : Subgroup (MulAut W)) :
     CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes p (⊤ : Subgroup ↥A) ≃
       CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.hyperplanes p A where
   toFun D' := ⟨D'.1.map A.subtype, by
     refine ⟨Subgroup.map_subtype_le _, ?_⟩
-    rw [HyperplaneOrbitBounds.relIndex_map_sub, ← Subgroup.relIndex_top_right, D'.2.2]⟩
+    rw [relIndex_map_subtype, ← Subgroup.relIndex_top_right, D'.2.2]⟩
   invFun D := ⟨D.1.subgroupOf A, by
     refine ⟨le_top, ?_⟩
     rw [Subgroup.relIndex_top_right]

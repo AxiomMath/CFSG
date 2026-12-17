@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Conj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Relations
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,33 +16,11 @@ open Subgroup Relation CFSG.EvenSporadicStandard.Solomon78
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_centralizer_of_mem_normalizer {T : Subgroup G} {s : G}
-    (hs : s ∈ normalizer (T : Set G)) :
-    s ∈ normalizer ((centralizer (T : Set G) : Subgroup G) : Set G) :=
-  GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup T hs
-
-theorem two_dvd_card_of_isPGroup [Finite G] {T : Subgroup G} (h2 : IsPGroup 2 T) (hT : T ≠ ⊥) :
-    2 ∣ Nat.card T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases h2.card_eq_or_dvd with h | h
-  · exact absurd (Subgroup.card_eq_one.1 h) hT
-  · exact h
-
 theorem map_conj_inv_of_eq {L M : Subgroup G} {s : G} (h : L = M.map (MulAut.conj s).toMonoidHom) :
     M = L.map (MulAut.conj s⁻¹).toMonoidHom := by
-  rw [h, map_conj_map_conj, inv_mul_cancel]
+  rw [h, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel]
   ext y
   simp
-
-theorem not_forall_commute_of_isQuasisimple {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L) :
-    ¬ ∀ a ∈ L, ∀ b ∈ L, a * b = b * a := by
-  intro h
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext (h a' a'.2 b' b'.2))
 
 theorem exists_eq_of_normal [Finite G] {P L : Subgroup G} {ι : Type*} {Q : ι → Subgroup G}
     (hP : P = ⨆ i, Q i) (hQ : ∀ i, IsCompIn (Q i) P) (hLP : L ≤ P)
@@ -51,7 +33,7 @@ theorem exists_eq_of_normal [Finite G] {P L : Subgroup G} {ι : Type*} {Q : ι �
     refine iSup_le fun i y hy => ?_
     exact mem_centralizer_iff.2 fun l hl =>
       (hLcomp.commute_of_ne (hQ i) (hcon i) l hl y hy)
-  exact not_forall_commute_of_isQuasisimple hLq fun a ha b hb =>
+  exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hLq fun a ha b hb =>
     mem_centralizer_iff.1 (hPC (hLP hb)) a ha
 
 theorem lt_conj_of_stdBare [Finite G] {L M : Subgroup G} (hL : StdBare L) (h : Lt L M) :
@@ -130,7 +112,7 @@ theorem maximal_of_stdBare [Finite G] {L : Subgroup G} (hL : InL L) (hstd : StdB
       have hb : StdBare _ := hg ▸ hstd.map_conj g
       obtain ⟨s, hs⟩ := lt_conj_of_stdBare hb hbc
       refine ⟨s⁻¹ * g, ?_⟩
-      rw [map_conj_inv_of_eq hs, hg, map_conj_map_conj]
+      rw [map_conj_inv_of_eq hs, hg, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
   obtain ⟨g, rfl⟩ := key
   let e : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     MulEquiv.subgroupMap (MulAut.conj g) L

@@ -54,8 +54,8 @@ theorem exists_inD_of_centralizes_conj {m p : ℕ} [hp : Fact p.Prime] {B M E A 
     (lemma101_i_of_conj isUniquenessTwoLocal_conj_holds h.toSec10Fails hx
       (lemma101_ii_holds h.toSec10Fails) h.pair.1.2.1).1
   have hX : IsElemAbelian p (Subgroup.zpowers a ⊔ F₁) :=
-    isElemAbelian_sup_of_commute (CFSG.Open.isElemAbelian_zpowers ha) hFab hc
-  obtain ⟨H, hH, hXH⟩ := c104_exists_isSCp_top hX
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha) hFab hc
+  obtain ⟨H, hH, hXH⟩ := exists_isSCp_top_above hX
   refine ⟨H, inD_of_meet h.pair hBx hH ?_, hXH (le_sup_left (b := F₁) (Subgroup.mem_zpowers a))⟩
   exact hr.trans (CFSG.SectionRank.pRank_mono hp.out.one_lt (le_inf hF₁ (le_sup_right.trans hXH)))
 

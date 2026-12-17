@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84E4Syl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D5IsoA
 import CFSG.GroupTheory.PLayer.Transfer
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,7 +58,7 @@ theorem sec8t84d5_iso (ht : t * t = 1) (hE : IsElemAb2 E 8) (hc : Sec8T84XCore G
   have hZD_cent : Z ≤ Subgroup.centralizer (D : Set G) :=
     Subgroup.le_centralizer_iff.mp hDZ_cent
   have hcardM : Nat.card ↥(D ⊔ Z) = Nat.card ↥D * Nat.card ↥Z := by
-    have hcard' := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+    have hcard' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
         (A := D) (B := Z) (hZD_cent.trans (Subgroup.centralizer_le_normalizer (D : Set G)))
     rw [hDZ_bot, Subgroup.card_bot, mul_one] at hcard'
     exact hcard'
@@ -93,7 +94,7 @@ theorem sec8t84d5_iso (ht : t * t = 1) (hE : IsElemAb2 E 8) (hc : Sec8T84XCore G
       exact (hPtc p hp).symm
     exact hZc.trans (Subgroup.centralizer_le_normalizer (Pt : Set G))
   have hcardPtZ : Nat.card ↥(Pt ⊔ Z) = 2 ^ 8 := by
-    have hcard' := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+    have hcard' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
         (A := Pt) (B := Z) hPtZnorm
     rw [hPtZ_bot, Subgroup.card_bot, mul_one] at hcard'
     rw [hcard', hcard, hcardZ]
@@ -137,7 +138,7 @@ theorem sec8t84d5_iso (ht : t * t = 1) (hE : IsElemAb2 E 8) (hc : Sec8T84XCore G
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPtMle).toEquiv,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZMle).toEquiv]
     have hcardMPt : Nat.card ↥M = Nat.card ↥Pt * Nat.card ↥Z := by
-      have hcard' := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+      have hcard' := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
           (A := Pt) (B := Z) hPtZnorm
       rw [hPtZ_bot, Subgroup.card_bot, mul_one, hPtZ_eq] at hcard'
       exact hcard'

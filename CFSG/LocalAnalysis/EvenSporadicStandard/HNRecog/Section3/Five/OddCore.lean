@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.OddC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.OddCoreBound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Burnside
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Klein
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -39,7 +40,7 @@ theorem five_odd_core (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z
     exact (by norm_num : (2 : ℕ) ≠ 1) this
   have hne : a ≠ z' := by
     intro h1
-    exact not_isConj_of_isF5Type hI h (by rw [h1]; exact hz'conj.symm)
+    exact not_isConj_of_isF5Type' hI h (by rw [h1]; exact hz'conj.symm)
   have hz'cl : z' ∈ Subgroup.closure ({a, z'} : Set G) :=
     Subgroup.subset_closure (by simp)
   have hz'Gxy : z' ∈ Gxy a ρ :=
@@ -58,10 +59,10 @@ theorem five_odd_core (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z
     · calc n * a = (n * a * n⁻¹) * n := by group
         _ = a * n := by rw [h2]
     · exfalso
-      exact not_isConj_of_isF5Type hI h
+      exact not_isConj_of_isF5Type' hI h
         ((isConj_iff.mpr ⟨n, h3⟩ : IsConj a z').trans hz'conj.symm)
     · exfalso
-      exact not_isConj_of_isF5Type hI h
+      exact not_isConj_of_isF5Type' hI h
         ((isConj_iff.mpr ⟨n, h4⟩ : IsConj a (a * z')).trans haz'conj.symm)
   obtain ⟨N, hNK, hNn, hodd, hNinf, hNsup⟩ :=
     exists_normal_two_complement_of_klein (K := Gx ρ) (a := a) (u := z')

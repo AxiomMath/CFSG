@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem521
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem527
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -46,7 +48,7 @@ theorem isRankOneListed_of_isBenderAny (hU3 : FactU3Cover) {X : Type} [Group X] 
   obtain ⟨k, hk, hB⟩ := h
   rcases hB with hL | hS | ⟨hq, hU⟩
   · exact isRankOneListed_of_lieModel (by omega) hL
-  · obtain ⟨a, -, ⟨e⟩⟩ := exists_mulEquiv_sz_of_suzukiModel hS
+  · obtain ⟨a, -, ⟨e⟩⟩ := q_exists_mulEquiv_sz hS
     exact Or.inr (Or.inl ⟨a, ⟨e⟩⟩)
   · exact hU3 X k hk hq hU
 
@@ -54,7 +56,7 @@ theorem isRankOneListed_oTwoQuot_of_isBenderAny (hU3 : FactU3Cover) {G : Type} [
     [Finite G] {L : Subgroup G} (h : IsBenderAny (↥L ⧸ CFSG.pCore 2 ↥L)) :
     IsRankOneListed (oTwoQuot ↥L) := by
   have e : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* oTwoQuot ↥L :=
-    QuotientGroup.quotientMulEquivOfEq (CFSG.Quasithin.BlueprintB2.pCore_eq_open_pCore 2 ↥L)
+    QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥L)
   exact IsRankOneListed.of_mulEquiv e (isRankOneListed_of_isBenderAny hU3 h)
 
 end Bender
@@ -67,13 +69,6 @@ omit [Finite Γ] in
 theorem map_comap_modO2Image_of_le {A : Subgroup Γ} (hAK : A ≤ K) (hOA : pCoreOf 2 K ≤ A) :
     ((modO2Image K A).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).map K.subtype = A := by
   rw [Vol2.Ch11.SecS.map_comap_modO2Image hAK, sup_eq_left.mpr hOA]
-
-omit [Finite Γ] in
-theorem le_sup_of_modO2Image_le {A B : Subgroup Γ} (hAK : A ≤ K) (hBK : B ≤ K)
-    (h : modO2Image K A ≤ modO2Image K B) : A ≤ B ⊔ pCoreOf 2 K := by
-  rw [← Vol2.Ch11.SecS.map_comap_modO2Image hBK]
-  exact le_sup_left.trans ((Vol2.Ch11.SecS.map_comap_modO2Image hAK).symm.le.trans
-    (Subgroup.map_mono (Subgroup.comap_mono h)))
 
 theorem modO2Image_perfectCore {P : Subgroup Γ} (hPK : P ≤ K) :
     modO2Image K (perfectCore P) = perfectCore (modO2Image K P) := by
@@ -96,7 +91,7 @@ theorem normalizer_modO2Image_le {S P : Subgroup Γ} (hSK : S ≤ K) (hOS : pCor
   intro y hy
   obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K) y
   have ha : (a : Γ) ∈ Subgroup.normalizer (S : Set Γ) := by
-    refine mem_normalizer_of_conj_mem' fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have h1 : π (a * ⟨s, hSK hs⟩ * a⁻¹) ∈ modO2Image K S := by
       rw [map_mul, map_mul, map_inv]
       exact (Subgroup.mem_normalizer_iff.mp hy _).mp ⟨⟨s, hSK hs⟩, hs, rfl⟩
@@ -172,7 +167,7 @@ theorem eq_perfectCore_of_mem_cComp {P L : Subgroup Γ} (hL : L ∈ cComp P) {S 
     have h1 : IsSubnormal (L.subgroupOf (perfectCore P)) ((perfectCore P).subgroupOf
         (perfectCore P)) := A4.subnormal_subgroupOf (perfectCore P) hsub
     rw [Subgroup.subgroupOf_self] at h1
-    exact (A3.subnormal_top_iff.mp h1).map hg
+    exact (IsSubnormal.top_iff.mp h1).map hg
   rcases hsub'.eq_bot_or_top_of_isSimpleGroup hS with hbot | htop
   · exfalso
     have hle : L.subgroupOf (perfectCore P) ≤ g.ker := fun x hx => by
@@ -230,7 +225,7 @@ theorem IsMaxParabolicOver.map_conj {S P : Subgroup Γ} (hP : IsMaxParabolicOver
   have hcK : K.map c = K := CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp hxK
   have hcB : (K ⊓ Subgroup.normalizer (S : Set Γ)).map c =
       K ⊓ Subgroup.normalizer (S : Set Γ) :=
-    CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp (mem_normalizer_inf_normalizer hxK hxS)
+    CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj.mp (RonanE611.mem_normalizer_inf_normalizer hxK hxS)
   have hinj : Function.Injective c := (MulAut.conj x).injective
   have hsurj : Function.Surjective c := (MulAut.conj x).surjective
   refine ⟨?_, ?_, fun h => hP.2.2.1 (Subgroup.map_injective hinj (by rw [h, hcK])),
@@ -323,12 +318,6 @@ omit [Finite Γ] in
 theorem IsMaxParabolicOver.isMaxParabolic2 {S P : Subgroup Γ} (hP : IsMaxParabolicOver K S P)
     (hS : IsSylowTwoOf S K) : IsMaxParabolic2 K P :=
   ⟨⟨hP.1, S, hS, hP.2.1⟩, hP.2.2.1, fun Q hQ hQK hPQ => hP.2.2.2 Q hPQ hQ.1 hQK⟩
-
-omit [Finite Γ] in
-theorem modO2Image_sup {A B : Subgroup Γ} (hA : A ≤ K) (hB : B ≤ K) :
-    modO2Image K (A ⊔ B) = modO2Image K A ⊔ modO2Image K B := by
-  unfold modO2Image
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 theorem IsMaxParabolicOver.isRankOneParabolicOver (hF : FactL2LieParabolic) {S P : Subgroup Γ}
     {k : ℕ} (hk : 2 ≤ k) (htype : IsSL3Ch5 k (O2Q K) ∨ LieModel (O2Q K) .PSp 2 2 k)
@@ -510,7 +499,7 @@ theorem stmt5_2_L2Gen_of (hF : FactL2LieParabolic) (h510 : Stmt5_1_10) : Stmt5_2
   have hKle : oTwoUpper H ≤
       L₂ ⊔ L₂.map (MulAut.conj t).toMonoidHom ⊔ pCoreOf 2 (oTwoUpper H) := by
     refine Vol2.Ch11.SecS.le_sup_of_modO2Image_eq_top (sup_le hL₂K hL₂tK) ?_
-    rw [modO2Image_sup hL₂K hL₂tK, hL₂t, hL₂eq, modO2Image_perfectCore hP.1,
+    rw [L32A.R727.modO2Image_sup hL₂K hL₂tK, hL₂t, hL₂eq, modO2Image_perfectCore hP.1,
       modO2Image_perfectCore hP'.1, hPeq, hP'eq]
     exact hgen'
   have hCK : conjClosure L₂ T ≤ oTwoUpper H := conjClosure_le fun s hs y hy =>

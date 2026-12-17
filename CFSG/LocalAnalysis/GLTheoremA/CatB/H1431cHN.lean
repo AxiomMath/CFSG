@@ -10,6 +10,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_4Glue
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431Core
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cClause
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,7 +28,7 @@ theorem noCardComp_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] [Finite Q'] {n
     (σ : Q ≃* Q') {k : Q} (h : NoCardComp n k) : NoCardComp n (σ k) := by
   intro I hI hc
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   have e := CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)
@@ -135,7 +136,7 @@ theorem noCardComp_s1 : NoCardComp 360 (sJ 0) := by
   have hnp : ¬ (Nat.card ↥L1J).Prime := by
     rw [hcard]
     norm_num
-  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_card (G := ↥L1J) hnp
+  have hnab : ∃ a b : ↥L1J, a * b ≠ b * a := exists_noncomm_of_simple_not_prime (S := ↥L1J) hnp
   have h3 : 3 ∣ Nat.card ↥L1J := by
     rw [hcard]
     norm_num
@@ -162,7 +163,7 @@ theorem noCardComp_JH (k : ↥JH) (hk : k ^ 3 = 1) : NoCardComp 360 k := by
     have : IsSimpleGroup ↥JH := @MulEquiv.isSimpleGroup _ _ _ _ hHN hnEquivJ.symm
     have hp : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
     exact noCardComp_one
-      (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥JH) hp)
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥JH) hp)
       (by rw [card_JH]; norm_num)
   have ho : orderOf k = 3 := orderOf_eq_prime hk h1
   rcases (order_three_classes k).1 ho with h | h
@@ -172,7 +173,7 @@ theorem noCardComp_JH (k : ↥JH) (hk : k ^ 3 = 1) : NoCardComp 360 k := by
   · obtain ⟨g, hg⟩ := isConj_iff.1 h
     rw [← hg]
     exact noCardComp_conj
-      (noCardComp_of_pConstrained (pConstrainedShape_of_hn3bRChecks hn3bR_checks)) g
+      (noCardComp_of_pConstrained (pConstrainedShape_of_hn3bRChecks CertificateChecks.KernelSporSch.HN17380.facts17380)) g
 
 set_option maxRecDepth 100000 in
 theorem noCardComp_HN {S : Type} [Group S] [Finite S]
@@ -230,7 +231,7 @@ theorem i1431InspHN_holds : I1431InspHN := by
     have h := hJ'
     rw [show CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns.fixSub (MulAut.conj x) =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) from rfl,
-      KDSpor.fixSubgroup_conj_eq] at h
+      u42_fix_conj] at h
     exact h
   exact noCardComp_HN e x hxp J' hJx hc360
 

@@ -383,7 +383,7 @@ theorem le_sup_oddCore (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀
     rw [mem_toSylowIn] at hg
     apply Subtype.ext
     exact S.weaklyClosed hI hSy g.2 hg
-  obtain ⟨h1, -⟩ := CFSG.Milestones.glauberman_zStar_central_sylow_involution P zP hzZ hzord hwc
+  obtain ⟨h1, -⟩ := Adapters.glauberman_zStar P zP hzZ hzord hwc
   intro y hy
   obtain ⟨c, hc, k, hk, hck⟩ := h1 ⟨y, hy⟩
   have hy' : y = (c : G) * (k : G) := congrArg Subtype.val hck
@@ -392,7 +392,7 @@ theorem le_sup_oddCore (hI : IBarFacts S.K S.p iX) (hSy : SylowFacts S.K iX S₀
     have := mem_centralizer_singleton_iff.mp hc
     exact congrArg Subtype.val this
   have hkO : (k : G) ∈ (pPrimeCore 2 ↥S.Y).map S.Y.subtype := by
-    rw [oddCore_eq_pPrimeCore'] at hk
+    rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at hk
     exact ⟨k, hk, rfl⟩
   rw [hy', sup_comm]
   exact mul_mem_sup hcH hkO

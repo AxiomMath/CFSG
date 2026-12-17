@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsAD8
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 

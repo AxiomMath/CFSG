@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.OddInversion
 public import CFSG.Adapters.FrobeniusKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,31 +17,9 @@ open CFSG.OddInversion
 
 variable {G : Type*} [Group G]
 
-theorem commute_of_sq_commute {g a : G} (hg : Odd (orderOf g)) (h : Commute (g ^ 2) a) :
-    Commute g a := by
-  obtain ⟨k, hk⟩ := hg
-  have hg' : g = (g ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  rw [hg']
-  exact h.pow_left _
-
-theorem odd_orderOf_of_mem {R : Subgroup G} (hR : Odd (Nat.card R)) {g : G} (hg : g ∈ R) :
-    Odd (orderOf g) :=
-  hR.of_dvd_nat (R.orderOf_dvd_natCard hg)
-
-theorem eq_one_of_sq_eq_one {R : Subgroup G} (hR : Odd (Nat.card R)) {g : G} (hg : g ∈ R)
-    (h2 : g ^ 2 = 1) : g = 1 := by
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one h2
-  have hodd := odd_orderOf_of_mem hR hg
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 theorem eq_one_of_inverted_of_fixed {R : Subgroup G} (hR : Odd (Nat.card R)) {y g : G}
     (hg : g ∈ R) (hinv : y * g * y⁻¹ = g⁻¹) (hfix : y * g = g * y) : g = 1 := by
-  apply eq_one_of_sq_eq_one hR hg
+  apply secTwo_eq_one_of_sq hR hg
   have h1 : y * g * y⁻¹ = g := by rw [hfix, mul_inv_cancel_right]
   rw [h1] at hinv
   rw [sq]
@@ -55,31 +37,6 @@ theorem exists_inverted_mul_fixed {R : Subgroup G} (hR : Odd (Nat.card R)) {y : 
   obtain ⟨hcK, hcy⟩ := Subgroup.mem_inf.mp hc
   exact ⟨i, hiK, hiinv, c, hcK, (Subgroup.mem_centralizer_singleton_iff.mp hcy).symm, hic.symm⟩
 
-theorem mem_normalizer_inf_centralizer {R : Subgroup G} {y c : G}
-    (hyR : y ∈ Subgroup.normalizer (R : Set G)) (hyc : y * c = c * y) :
-    y ∈ Subgroup.normalizer ((R ⊓ Subgroup.centralizer {c} : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hc : c = y * c * y⁻¹ := by rw [hyc, mul_inv_cancel_right]
-  have hcent : h * c = c * h ↔ y * h * y⁻¹ * c = c * (y * h * y⁻¹) := by
-    constructor
-    · intro hh
-      calc y * h * y⁻¹ * c = y * h * y⁻¹ * (y * c * y⁻¹) := by rw [← hc]
-        _ = y * (h * c) * y⁻¹ := by group
-        _ = y * (c * h) * y⁻¹ := by rw [hh]
-        _ = y * c * y⁻¹ * (y * h * y⁻¹) := by group
-        _ = c * (y * h * y⁻¹) := by rw [← hc]
-    · intro hh
-      have h1 : y * (h * c) * y⁻¹ = y * (c * h) * y⁻¹ := by
-        calc y * (h * c) * y⁻¹ = y * h * y⁻¹ * (y * c * y⁻¹) := by group
-          _ = y * h * y⁻¹ * c := by rw [← hc]
-          _ = c * (y * h * y⁻¹) := hh
-          _ = y * c * y⁻¹ * (y * h * y⁻¹) := by rw [← hc]
-          _ = y * (c * h) * y⁻¹ := by group
-      simpa using h1
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  exact and_congr ((Subgroup.mem_normalizer_iff.mp hyR) h) hcent
-
 section Inverted
 
 variable {R : Subgroup G}
@@ -95,7 +52,7 @@ theorem centralizer_eq_fixed (hR : Odd (Nat.card R)) {y : G} (hy : orderOf y = 2
   apply le_antisymm
   · intro g hg
     obtain ⟨i, hiK, hiinv, f, hfK, hfy, rfl⟩ := exists_inverted_mul_fixed hR hy hyR
-      (inf_le_left : R ⊓ Subgroup.centralizer {c} ≤ R) (mem_normalizer_inf_centralizer hyR hcy) hg
+      (inf_le_left : R ⊓ Subgroup.centralizer {c} ≤ R) (h1b_mem_normalizer_inf_centralizer hyR hcy) hg
     have hi1 : i = 1 := hP c hc hc1 i hiK.1 hiinv
       (Subgroup.mem_centralizer_singleton_iff.mp hiK.2)
     rw [hi1, one_mul]
@@ -112,7 +69,7 @@ theorem normalizer_eq_fixed (hR : Odd (Nat.card R)) {y : G} (hy : orderOf y = 2)
     R ⊓ Subgroup.normalizer ((R ⊓ Subgroup.centralizer {y} : Subgroup G) : Set G) =
       R ⊓ Subgroup.centralizer {y} := by
   set A₀ := R ⊓ Subgroup.centralizer {y} with hA₀
-  have hyinv : y⁻¹ = y := CFSG.OddInversion.inv_eq_self_of_orderOf_eq_two hy
+  have hyinv : y⁻¹ = y := inv_eq_self_of_orderOf_eq_two hy
   have hAy : ∀ a ∈ A₀, y * a * y⁻¹ = a := fun a ha => by
     rw [(Subgroup.mem_centralizer_singleton_iff.mp ha.2).symm, mul_inv_cancel_right]
   have hyA : y ∈ Subgroup.normalizer (A₀ : Set G) := by
@@ -124,7 +81,7 @@ theorem normalizer_eq_fixed (hR : Odd (Nat.card R)) {y : G} (hy : orderOf y = 2)
       exact hh
     · intro hh
       have h1 := hAy _ hh
-      rw [CFSG.OddInversion.conj_conj_of_orderOf_eq_two hy h] at h1
+      rw [qcConjConj hy h] at h1
       rw [h1]
       exact hh
   have hyN : y ∈ Subgroup.normalizer
@@ -162,7 +119,7 @@ theorem normalizer_eq_fixed (hR : Odd (Nat.card R)) {y : G} (hy : orderOf y = 2)
         calc i * i * a = i * (i * a * i⁻¹) * i := by group
           _ = i * (i⁻¹ * a * i) * i := by rw [h1]
           _ = a * (i * i) := by group
-      exact commute_of_sq_commute (odd_orderOf_of_mem hR hiK.1) h2
+      exact commute_of_sq_commute (ABGTheoremB.odd_orderOf_of_mem hR hiK.1) h2
     have hiC : i ∈ R ⊓ Subgroup.centralizer {(c : G)} :=
       ⟨hiK.1, Subgroup.mem_centralizer_singleton_iff.mpr (hiA c c.2)⟩
     rw [hcent] at hiC
@@ -223,7 +180,7 @@ theorem exists_inverted_subgroup_of_frobenius {G : Type} [Group G] [Finite G] {R
       ∀ r ∈ R, ∃ b ∈ B, ∃ a ∈ R ⊓ Subgroup.centralizer {y}, r = b * a := by
   set A₀ := R ⊓ Subgroup.centralizer {y} with hA₀def
   have hA₀R : A₀ ≤ R := inf_le_left
-  have hyinv : y⁻¹ = y := CFSG.OddInversion.inv_eq_self_of_orderOf_eq_two hy
+  have hyinv : y⁻¹ = y := inv_eq_self_of_orderOf_eq_two hy
   have hAy : ∀ a ∈ A₀, y * a * y⁻¹ = a := fun a ha => by
     rw [(Subgroup.mem_centralizer_singleton_iff.mp ha.2).symm, mul_inv_cancel_right]
   have hyR' : ∀ g : G, g ∈ R → y * g * y⁻¹ ∈ R :=
@@ -347,23 +304,12 @@ theorem exists_inverted_subgroup_of_frobenius {G : Type} [Group G] [Finite G] {R
       have h8 : h ^ 2 ∈ K ⊓ H := ⟨hsqK, H.pow_mem hh 2⟩
       rw [hKinf, Subgroup.mem_bot] at h8
       exact h8
-    have hh1 : (h : G) = 1 := eq_one_of_sq_eq_one hR h.2
+    have hh1 : (h : G) = 1 := secTwo_eq_one_of_sq hR h.2
       (by rw [← SubgroupClass.coe_pow, hsq1]; rfl)
     rw [hgkh, hh1, mul_one]
     exact hkB
   · obtain ⟨k, hk, h, hh, hkh⟩ := hKH ⟨r, hr⟩
     exact ⟨k, ⟨k, hk, rfl⟩, h, hh, congrArg Subtype.val hkh⟩
-
-theorem eq_one_or_eq_of_mem_zpowers {y g : G} (hy : orderOf y = 2) (hg : g ∈ Subgroup.zpowers y) :
-    g = 1 ∨ g = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← zpow_mod_orderOf, hy]
-  have h2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h2 with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem exists_inverted_subgroup {G : Type} [Group G] [Finite G] {R : Subgroup G}
     (hR : Odd (Nat.card R)) {y : G} (hy : orderOf y = 2)
@@ -470,7 +416,7 @@ theorem inverted_kernel_structure {G : Type} [Group G] [Finite G] {R : Subgroup 
       exact Subgroup.commutator_mem_commutator hd.1 (Subgroup.mem_zpowers y)
     · rw [Subgroup.commutator_le]
       intro g hg k hk
-      rcases eq_one_or_eq_of_mem_zpowers hy hk with rfl | rfl
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hy hk with rfl | rfl
       · rw [commutatorElement_one_right]
         exact B.one_mem
       · obtain ⟨b, hb, a, ha, rfl⟩ := hfact g hg

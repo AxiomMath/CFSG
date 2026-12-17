@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -15,13 +16,6 @@ open Subgroup
 open scoped Nat commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem isSolvable_of_card_eq_pow_mul_pow {H : Type*} [Group H] [Finite H] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card H = p ^ a * q ^ b) :
-    Group.IsSolvable H := by
-  have := Fintype.ofFinite H
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rwa [← Nat.card_eq_fintype_card])
 
 theorem eq_bot_of_perfect_of_le {I W : Subgroup G} (hIW : I ≤ W) (hW : Group.IsSolvable ↥W)
     (hI : ⁅I, I⁆ = I) : I = ⊥ := by
@@ -87,7 +81,7 @@ theorem le_centralizer_of_nine [Finite G] {I Ω : Subgroup G} (hI : ⁅I, I⁆ =
     obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 hd
     obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hk₁
     obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hk₂
-    exact isSolvable_of_card_eq_pow_mul_pow Nat.prime_two Nat.prime_three (by norm_num) hk.symm
+    exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard Nat.prime_two Nat.prime_three (by norm_num) hk.symm
   have hbot : ψ.range = ⊥ := eq_bot_of_perfect_of_le le_rfl hsol hperf
   intro g hg
   have h1 : ψ ⟨g, hg⟩ = 1 := by

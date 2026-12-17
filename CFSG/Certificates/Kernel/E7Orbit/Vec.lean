@@ -9,6 +9,7 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -16,15 +17,11 @@ namespace CFSG.KC.E7Orbit
 
 open Certificates.OmegaSevenMax CFSG.KC.Enum CFSG.KC.Benes
 
-theorem ndiv_eq (a b : Nat) : Nat.div a b = a / b := rfl
-
-theorem nmod_eq (a b : Nat) : Nat.mod a b = a % b := rfl
-
 def eD (u c m d : Nat) : Nat := (c / d % 3 + m * (u / d % 3)) % 3
 
 theorem rxM_eq (u c m : Nat) : rxM u c m = eD u c m 1 + 3 * eD u c m 3 + 9 * eD u c m 9 +
     27 * eD u c m 27 + 81 * eD u c m 81 + 243 * eD u c m 243 + 729 * eD u c m 729 := by
-  simp only [rxM, rxD, dg, eD, nadd, nmul, ndiv_eq, nmod_eq]
+  simp only [rxM, rxD, dg, eD, nadd, nmul, CFSG.KC.Benes.ndiv, nmod_eq]
   ring
 
 theorem eD_lt (u c m d : Nat) : eD u c m d < 3 := Nat.mod_lt _ (by decide)
@@ -47,13 +44,13 @@ theorem natCast_eD (u c m d : Nat) :
   simp only [eD, ZMod.natCast_mod, Nat.cast_add, Nat.cast_mul]
 
 theorem polarV_decV (u c : Nat) : polarV (decV u) (decV c) = ((2 * polS u c : Nat) : ZMod 3) := by
-  simp only [polarV, decV, polS, pr, dg, nadd, nmul, ndiv_eq, nmod_eq]
+  simp only [polarV, decV, polS, pr, dg, nadd, nmul, CFSG.KC.Benes.ndiv, nmod_eq]
   norm_num
   ring
 
 theorem decV_rxN (u c : Nat) : decV (rxN u c) = rxV (decV u) (decV c) := by
   unfold rxN
-  rw [strictN_eq, rxM_eq, decV_digits _ _ _ _ _ _ _ (eD_lt ..) (eD_lt ..) (eD_lt ..) (eD_lt ..)
+  rw [KS.QMdlK.strictN_q, rxM_eq, decV_digits _ _ _ _ _ _ _ (eD_lt ..) (eD_lt ..) (eD_lt ..) (eD_lt ..)
     (eD_lt ..) (eD_lt ..) (eD_lt ..)]
   have h3 : (3 : ZMod 3) = 0 := rfl
   have hm : ∀ m : Nat, m = Nat.mul 2 (Nat.mod (Nat.mul 2 (polS u c)) 3) →
@@ -81,7 +78,7 @@ theorem rxM_lt (u c m : Nat) : rxM u c m < 2187 := by
 
 theorem rxN_lt (u c : Nat) : rxN u c < 2187 := by
   unfold rxN
-  rw [strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   exact rxM_lt _ _ _
 
 theorem decV_gF (k p : Nat) :

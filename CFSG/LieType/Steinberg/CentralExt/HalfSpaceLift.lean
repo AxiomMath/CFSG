@@ -6,15 +6,15 @@ public import CFSG.LieType.Steinberg.RankTwo.ReparamRelations
 public import CFSG.LieType.Steinberg.RankTwo.Statement
 public import CFSG.Assembly.Subnormal
 public import CFSG.LieType.Steinberg.CentralExt.RankOne
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -152,7 +152,7 @@ theorem injOn_cons {a : ι → ℤ} {L : List (ι → ℤ)} (haL : a ∉ L)
   have hnormK : ∀ t, ∀ u ∈ U, x a t * u * (x a t)⁻¹ ∈ U := fun t u hu => by
     refine iSup_list_induction (P := fun u => x a t * u * (x a t)⁻¹ ∈ U) (fun v hv c => ?_) ?_
       (fun u u' hu hu' => ?_) (fun u hu => ?_) hu
-    · rw [conj_eq_commutatorElement_mul]
+    · rw [conj_eq_commutator_mul]
       exact U.mul_mem (hKc v hv t c) (hxmem v hv c)
     · simp
     · have e : x a t * (u * u') * (x a t)⁻¹ =
@@ -258,7 +258,7 @@ theorem injOn_cons {a : ι → ℤ} {L : List (ι → ℤ)} (haL : a ∉ L)
     simp only [D] at this
     exact mul_inv_eq_one.1 this
   have hnorm : chevRoot X a ≤ Subgroup.normalizer (Ũ : Set E) := by
-    refine le_normalizer_of_map_conj_le fun y hy => ?_
+    refine le_normalizer_of_forall_map_conj_le fun y hy => ?_
     obtain ⟨t, rfl⟩ := (mem_chevRoot_iff (hXadd a ha)).1 hy
     rw [Subgroup.map_le_iff_le_comap]
     intro g hg
@@ -404,7 +404,7 @@ theorem injOn_posSet_lift' (hD : D.divisible = ∅) (hE : ChevalleyExtras D k x 
           chevRoot X ε)
     (f : (Fin D.rank → ℤ) →+ ℤ) :
     Set.InjOn π ((chevSub X (posSet D.roots f) : Subgroup E) : Set E) := by
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list (S := posSet D.roots f)
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted (S := posSet D.roots f)
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) f
   have hsub : chevSub X (posSet D.roots f) = ⨆ v ∈ L, chevRoot X v := by
     simp only [chevSub, ← hmem]

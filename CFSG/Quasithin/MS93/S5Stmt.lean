@@ -309,3 +309,24 @@ section Items
 end Items
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S5B
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix Pointwise
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
+
+omit [Finite G] [Fintype F] in
+public theorem vIm_le_of_le_vPre (hTM : T ≤ M) {Y : Subgroup ↥(StatedSp 2 F)}
+    {J : Subgroup (puAmalgam hTM).Universal} (hJ : J ≤ S5.vPre hTM a Y) : S5.vIm hTM a J ≤ Y := by
+  rintro _ ⟨m, hm, rfl⟩
+  obtain ⟨m', hm', he⟩ := hJ hm
+  rw [(puAmalgam hTM).ofA_injective he] at hm'
+  exact hm'
+
+end CFSG.Quasithin.MS93.S5B

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8CuInj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -151,7 +152,7 @@ theorem hW_eigen {y : V} (hy : ∀ s : Fin 3, Th ρ s y = 0 ∨ Th ρ s y = y) (
       · right
         rw [h', add_zero]
       · left
-        rw [h', add_self_zmod2]
+        rw [h', f2_add_self]
 
 theorem fixU_eq {ρ : Representation (ZMod 2) G6 V} (hρ : IsSimpleRep ρ) [Finite V] {y : V}
     (hy : y ∈ fixU ρ) (hy0 : y ≠ 0) (heig : ∀ s : Fin 3, Th ρ s y = 0 ∨ Th ρ s y = y) {x : V}

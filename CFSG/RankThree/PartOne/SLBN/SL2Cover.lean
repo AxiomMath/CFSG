@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.SLBN.LocalBasic
 public import CFSG.RankThree.PartOne.SRC.RankOne
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -14,39 +17,6 @@ open scoped MatrixGroups commutatorElement
 variable {K : Type} [Field K] [Finite K]
 
 section SmallFacts
-
-omit [Finite K] in
-theorem neg_one_sq_sl2 : (-1 : SL(2, K)) ^ 2 = 1 := by simp
-
-omit [Finite K] in
-theorem neg_one_ne_one_sl2 (h : (2 : K) ≠ 0) : (-1 : SL(2, K)) ≠ 1 := by
-  intro h1
-  have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h1
-  simp at this
-  apply h
-  linear_combination -this
-
-omit [Finite K] in
-theorem neg_one_mem_center_sl2 : (-1 : SL(2, K)) ∈ Subgroup.center (SL(2, K)) := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  ext i j
-  simp
-
-omit [Finite K] in
-theorem eq_one_or_neg_one_of_mem_center {c : SL(2, K)} (hc : c ∈ Subgroup.center (SL(2, K))) :
-    c = 1 ∨ c = -1 := by
-  obtain ⟨r, hr, hrc⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  have hr2 : r * r = 1 := by simpa [pow_two] using hr
-  rcases mul_self_eq_one_iff.mp hr2 with h | h
-  · left
-    ext i j
-    rw [← hrc, h]; simp
-  · right
-    apply Subtype.ext
-    rw [← hrc, h]
-    simp only [map_neg, map_one, SpecialLinearGroup.coe_neg]
-    rfl
 
 end SmallFacts
 
@@ -98,7 +68,7 @@ theorem normal_le_center_or_top_nine (hK : Nat.card K = 9) [Group.IsPerfect W]
   · right
     have hpg : IsPGroup 3 (W ⧸ N) :=
       CFSG.RankThree.PartOne.SRC.isPGroup_quotient_of_map_eq_top ρ hker N htop
-    exact CFSG.RankThree.PartOne.SRC.eq_top_of_perfect_pgroup_quotient N hpg
+    exact eq_top_of_perfect_pgroup_quotient N hpg
   · left
     intro x hx
     exact mem_center_of_map_mem_center ρ hcen (hle (Subgroup.mem_map_of_mem ρ hx))
@@ -153,7 +123,7 @@ theorem card_ker_le_three (hK : Nat.card K = 9) [CharP K 3] [Group.IsPerfect W]
     rw [ht, map_pow, hz]
     exact Odd.neg_one_pow ((Nat.odd_iff.2 (by simp [Nat.pow_mod])) : Odd (3 ^ m))
   have htc : t ∈ Subgroup.center W :=
-    mem_center_of_map_mem_center ρ hcen (hρt ▸ neg_one_mem_center_sl2)
+    mem_center_of_map_mem_center ρ hcen (hρt ▸ neg_one_mem_center)
   have hnorm : (Subgroup.zpowers t).Normal := by
     refine ⟨fun x hx g => ?_⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -165,7 +135,7 @@ theorem card_ker_le_three (hK : Nat.card K = 9) [CharP K 3] [Group.IsPerfect W]
       ((CFSG.SectionRank.OddCover.pslMk (K := K)).comp ρ).ker := by
     rw [Subgroup.zpowers_le, MonoidHom.mem_ker, MonoidHom.comp_apply, hρt,
       CFSG.SectionRank.OddCover.pslMk, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact neg_one_mem_center_sl2
+    exact neg_one_mem_center
   let π : W ⧸ Subgroup.zpowers t →*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
     QuotientGroup.lift (Subgroup.zpowers t) ((CFSG.SectionRank.OddCover.pslMk (K := K)).comp ρ) hle
@@ -183,7 +153,7 @@ theorem card_ker_le_three (hK : Nat.card K = 9) [CharP K 3] [Group.IsPerfect W]
     have hxy : π (y : W ⧸ Subgroup.zpowers t) = 1 := hx
     rw [hπ, CFSG.SectionRank.OddCover.pslMk, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hxy
-    rcases eq_one_or_neg_one_of_mem_center hxy with h1 | h1
+    rcases GH74.GLS.IVK.Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hxy with h1 | h1
     · exact ⟨y, h1, rfl⟩
     · refine ⟨y * t, ?_, ?_⟩
       · rw [MonoidHom.mem_ker, map_mul, h1, hρt]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockDefs
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpDescent
 public import CFSG.LocalAnalysis.StandardType.GGClassicalBlockSpTwoPart
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -106,17 +107,6 @@ private lemma ggJSa1_AA {n : ℕ} {K : Type} [Field K] [CharP K 2] (σ : K ≃+*
     · rw [h, CharTwo.neg_eq]
       simp
   rw [← hc, hc1, map_one]
-
-private lemma ggJSa1_arith {f f₀ N : ℕ} (hf : f = 2 * f₀) (hf₀ : 0 < f₀)
-    (h : f * N = f₀ * N) : N = 0 := by
-  have h1 : f₀ * N = 0 := by
-    have h2 : f₀ * N + f₀ * N = f₀ * N + 0 := by
-      rw [← two_mul, ← mul_assoc, add_zero, ← hf]
-      exact h
-    exact Nat.add_left_cancel h2
-  rcases Nat.mul_eq_zero.mp h1 with h' | h'
-  · exact absurd h' (Nat.ne_of_gt hf₀)
-  · exact h'
 
 theorem isMulCommutative_centralizer_of_fieldInv_Sp {K : Type} [Field K] [Fintype K] [CharP K 2]
     {n : ℕ} (σ : K ≃+* K) (hσ : σ ≠ RingEquiv.refl K) (A : GL (Fin n ⊕ Fin n) K)

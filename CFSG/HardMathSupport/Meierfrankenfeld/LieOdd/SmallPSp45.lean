@@ -28,6 +28,7 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.SmithB42L2L32
 public import CFSG.Quasithin.Background.SmithB42L2Nat
 public import CFSG.Quasithin.Background.SmithB51LnRealB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -158,8 +159,6 @@ theorem coeff_comp_tau {l : X5 →+ ZMod 5} {v : X5}
   simp only [tauHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk, actC]
   ring
 
-instance : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-
 open scoped Classical in
 theorem six_kernels (l : X5 →+ ZMod 5) (hl : l ≠ 0) :
     6 ≤ ((Finset.univ : Finset (Fin 8)).image fun i => (l.comp (tauHom (Bs i))).ker).card := by
@@ -244,10 +243,10 @@ theorem symM_zero : symM φ 0 = 0 := by
 
 @[expose] noncomputable def psi0 : Multiplicative X5 →* StatedSp 2 K where
   toFun x := lower (symM φ (Multiplicative.toAdd x)) (symM_transpose φ _)
-  map_one' := ext_mat (by
+  map_one' := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [toAdd_one, mat_lower, symM_zero, fromBlocks_one]
     rfl)
-  map_mul' x y := ext_mat (by
+  map_mul' x y := RankThree.GF2n.Tim79a.tim79a_spMat_inj (by
     rw [toAdd_mul, map_mul, mat_lower, mat_lower, mat_lower, symM_add, fromBlocks_multiply]
     simp [add_comm])
 
@@ -292,23 +291,6 @@ theorem tEl_conj (hφ : Function.Injective φ) (i : Fin 8) (x : Multiplicative X
   have := congrArg (QuotientGroup.mk' ((StatedScalars (Fin 2 ⊕ Fin 2) K).subgroupOf
     (StatedSp 2 K))) (levGL_conj_psi0 φ hφ i x)
   simpa [tEl, psi, map_mul, map_inv] using this
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {U : Subgroup G} {t : G}
-    (h : ∀ y ∈ U, t * y * t⁻¹ ∈ U) : t ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h y, fun hy => ?_⟩
-  let f : U → U := fun z => ⟨t * z * t⁻¹, h z z.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨z, hz⟩ := Finite.surjective_of_injective hinj ⟨t * y * t⁻¹, hy⟩
-  have : t * (z : G) * t⁻¹ = t * y * t⁻¹ := congrArg Subtype.val hz
-  have hzy : (z : G) = y := by simpa using this
-  rw [← hzy]
-  exact z.2
 
 theorem psi_ne_one : psi φ (Multiplicative.ofAdd ((1 : ZMod 5), (0 : ZMod 5), (0 : ZMod 5))) ≠ 1 := by
   intro h
@@ -362,7 +344,7 @@ theorem two_pow_le_card_of_psp45 (hW : ∀ w : W, w * w = 1) [CharP K 5] [Finite
     exact θ.injective
   have hT : ∀ i, tEl φ hφ i ∈ Subgroup.normalizer ((psi φ).range : Set (StatedProj (StatedSp 2 K))) := by
     intro i
-    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     obtain ⟨x, rfl⟩ := hy
     rw [tEl_conj]
     exact ⟨_, rfl⟩

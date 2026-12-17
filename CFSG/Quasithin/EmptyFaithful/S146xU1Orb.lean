@@ -76,13 +76,13 @@ theorem relIndex_inf_eq_of_forall_mul {H₁ T H : Subgroup G} (hH₁ : H₁ ≤ 
       refine Subgroup.mem_subgroupOf.mpr ?_
       exact (Subgroup.mem_subgroupOf.mp h).1)
   · intro x y
-    refine Quotient.inductionOn₂' x y fun x y hxy => ?_
+    refine Quotient.inductionOn₂ x y fun x y hxy => ?_
     have h := QuotientGroup.leftRel_apply.mp (Quotient.exact' hxy)
     refine Quotient.sound' (QuotientGroup.leftRel_apply.mpr ?_)
     refine Subgroup.mem_subgroupOf.mpr ⟨(Subgroup.mem_subgroupOf.mp h), ?_⟩
     exact H₁.mul_mem (H₁.inv_mem x.2) y.2
   · intro q
-    refine Quotient.inductionOn' q fun h => ?_
+    refine Quotient.inductionOn q fun h => ?_
     obtain ⟨a, ha, b, hb, hab⟩ := hmul h.1 h.2
     refine ⟨Quotient.mk'' ⟨a, ha⟩, ?_⟩
     refine Quotient.sound' (QuotientGroup.leftRel_apply.mpr ?_)

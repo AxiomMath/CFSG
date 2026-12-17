@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7StepOdd
 public import CFSG.ClassicalInvolution.Generic.StepSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -154,7 +156,7 @@ theorem a7System_of_part (hBelow : CITBelow2A7 (Nat.card Y))
   have hclass : InClass2A7 {L' : Subgroup H | ∃ L ∈ Λ₁, L' = L.subgroupOf H} :=
     inClass2A7_of_le hΛ hsub (fun L hL => le_iSup₂_of_le L hL le_rfl) hne
       (fun h L hL => hinv _ L hL) hH.symm
-  have hmod := hBelow H (card_lt_of_ne_top' hlt) _ hclass
+  have hmod := hBelow H (card_lt_of_ne_top hlt) _ hclass
   have hsubnormal : IsSubnormal H ⊤ :=
     IsSubnormal.step le_top inferInstance (IsSubnormal.refl ⊤)
   exact a7System_of_a7SystemMod_corefree

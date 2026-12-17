@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixLen2
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenTI
 import CFSG.RankThree.PartTwo.Sec15.Item1424Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem conj_mem_pCoreOf_of_normalizes {G : Type} [Group G] {H : Subgroup G} {k 
     refine ⟨(k⁻¹ * h * k) * o' * (k⁻¹ * h * k)⁻¹, pCoreOf_normalized H (hk' h hh) ho', ?_⟩
     show k * ((k⁻¹ * h * k) * o' * (k⁻¹ * h * k)⁻¹) * k⁻¹ = h * (k * o' * k⁻¹) * h⁻¹
     group
-  have hO2 : IsPGroup 2 O := (isPGroup_pCoreOf' H).map _
+  have hO2 : IsPGroup 2 O := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf H).map _
   exact le_pCoreOf_of_normalized hOH hOn hO2 ⟨o, ho, rfl⟩
 
 end Six
@@ -106,7 +107,7 @@ theorem pCore_facts_of_not_le (hR : Nat.card ↥(Rc X) ≤ 2)
   have hQab := C.Q_comm hR
   have hIc : Iᶜ.card = 4 := by rw [Finset.card_compl, Fintype.card_fin, hI]
   have hKz : K = Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
-    centralizer_singleton_eq_zpowers x
+    y10xA_centralizer_singleton_eq x
   have hQK : Q ≤ K := fun q hq => Subgroup.mem_centralizer_singleton_iff.2 (hQab q hq x hx)
   have hPn : ∀ k ∈ K, ∀ p ∈ P, k * p * k⁻¹ ∈ P := fun k hk p hp => pCoreOf_normalized K hk hp
   have hQnP : Q ≤ Subgroup.normalizer (P : Set G) := fun q hq => by
@@ -117,7 +118,7 @@ theorem pCore_facts_of_not_le (hR : Nat.card ↥(Rc X) ≤ 2)
     simpa [mul_assoc] using this
   set H : Subgroup G := P ⊔ Q with hHdef
   have hH2 : IsPGroup 2 H :=
-    (isPGroup_pCoreOf' K).to_sup_of_normal_left' (isPGroup_pCoreOf' M) hQnP
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf K).to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hQnP
   have hHK : H ≤ K := sup_le (pCoreOf_le_self K) hQK
   set N₀ : Subgroup G := H ⊓ M with hN₀
   have hconjH : ∀ k ∈ M, k ∈ K → ∀ h ∈ H, k * h * k⁻¹ ∈ H := by
@@ -179,7 +180,7 @@ theorem pCore_facts_of_not_le (hR : Nat.card ↥(Rc X) ≤ 2)
     exact TI.mem_normalizer_iff_conj.2 hEq
   refine ⟨hPT, hQP, ?_⟩
   have hx1 : x ≠ 1 := D.ne_one_of_len_two hx hI hπ
-  have hcent := CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+  have hcent := SolSeven.inf_centralizer_le_of_fitting
     (C.S.cent x hx hx1)
   have hθP_ne : (P.subgroupOf M).map C.θ ≠ ⊥ := by
     intro hbot
@@ -232,7 +233,7 @@ theorem exists_not_comm_pCore_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
   have hQab := C.Q_comm hR
   have hIc : Iᶜ.card = 4 := by rw [Finset.card_compl, Fintype.card_fin, hI]
   have hKz : K = Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) :=
-    centralizer_singleton_eq_zpowers z
+    y10xA_centralizer_singleton_eq z
   have hQK : Q ≤ K := fun q hq => Subgroup.mem_centralizer_singleton_iff.2 (hQab q hq z hz)
   have hPn : ∀ k ∈ K, ∀ p ∈ P, k * p * k⁻¹ ∈ P := fun k hk p hp => pCoreOf_normalized K hk hp
   have hPM_θ : P ≤ M ∧ (P.subgroupOf M).map C.θ = klein4 Iᶜ := by
@@ -282,7 +283,7 @@ theorem centralizer_le_M_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
   have hQnP : ∀ q ∈ Q, ∀ u ∈ P, q * u * q⁻¹ ∈ P := fun q hq u hu => hPn q (hQK hq) u hu
   have hPM : P ≤ M := hPT.trans (TOf_le_M M x)
   have hx1 : x ≠ 1 := D.ne_one_of_len_two hx hI hπ
-  have hcent := CFSG.RankThree.PartTwo.Sec15.inf_centralizer_le_pCoreOf_of_fitting
+  have hcent := SolSeven.inf_centralizer_le_of_fitting
     (C.S.cent x hx hx1)
   have hF := klein4_fourGroup hIc
   have hZQ : ∀ z ∈ P, (∀ p ∈ P, z * p = p * z) → z ∈ Q := by
@@ -338,7 +339,7 @@ theorem centralizer_le_M_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
       Subgroup.mem_centralizer_iff.2 fun e he => (hQab q hq e (hEQ he)).symm⟩
     have hQO : Q ≤ CFSG.Open.pCoreOf 2 L :=
       le_pCoreOf_of_normalized hQL (fun l hl q hq => pCoreOf_normalized M (hLM hl) hq)
-        (isPGroup_pCoreOf' M)
+        (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
     have hKL : ∀ k ∈ K, ∀ l ∈ L, k * l * k⁻¹ ∈ L := by
       intro k hk l hl
       obtain ⟨hlK, hlC⟩ := Subgroup.mem_inf.1 hl
@@ -355,7 +356,7 @@ theorem centralizer_le_M_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
       le_pCoreOf_of_normalized ((pCoreOf_le_self L).trans inf_le_left)
         (fun k hk o ho => Six.conj_mem_pCoreOf_of_normalizes (hKL k hk)
           (fun l hl => by simpa using hKL k⁻¹ (K.inv_mem hk) l hl) ho)
-        (isPGroup_pCoreOf' L)
+        (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L)
     exact hQP (hQO.trans hOP)
   have hcardQ : Nat.card ↥Q = Nat.card ↥((Q.subgroupOf Q).map D.piQ) := by
     have h := D.card_eq_card_inf_R_mul (le_refl Q)
@@ -480,7 +481,7 @@ theorem centralizer_le_M_len_two (hR : Nat.card ↥(Rc X) ≤ 2)
         show g⁻¹ * ((g * c * g⁻¹) * o' * (g * c * g⁻¹)⁻¹) * g⁻¹⁻¹ =
           c * (g⁻¹ * o' * g⁻¹⁻¹) * c⁻¹
         group
-      have hO2 : IsPGroup 2 O := (isPGroup_pCoreOf' _).map _
+      have hO2 : IsPGroup 2 O := (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _).map _
       have hle : O ≤ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({(y : G)} : Set G)) :=
         le_pCoreOf_of_normalized hOC hOn hO2
       rw [hOy] at hle
@@ -518,7 +519,7 @@ theorem conj_eq_of_inf_ne_bot_six (hR : Nat.card ↥(Rc X) ≤ 2)
       omega
     have hTQ : TOf M a ≤ CFSG.Open.pCoreOf 2 M := by
       have h1 := D.pCore_centralizer_le_Q_of_len hR ⟨a, haQ⟩ ⟨hl2, hl4⟩
-      rw [centralizer_singleton_eq_zpowers a] at h1
+      rw [y10xA_centralizer_singleton_eq a] at h1
       exact h1
     exact Subgroup.eq_of_le_of_card_ge (hle.trans hTQ)
       (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
@@ -548,16 +549,13 @@ theorem qB_isTI_six (hR : Nat.card ↥(Rc X) ≤ 2)
       exact hgM
     rw [TI.mem_normalizer_iff_conj.1 hgB, inf_idem]
 
-theorem qB_ne_bot_six (hR : Nat.card ↥(Rc X) ≤ 2) : C.qB ≠ ⊥ := fun h =>
-  C.S.blockU_ne_bot (le_bot_iff.1 (h ▸ C.blockU_le_qB (C.Q_comm hR)))
-
 include D in
 theorem qB_weaklyClosed_six (hR : Nat.card ↥(Rc X) ≤ 2)
     (halt : ∀ m : ↥M, C.θ m ∈ alternatingGroup (Fin 6))
     (hH : ∀ x ∈ CFSG.Open.pCoreOf 2 M, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ M) :
     WeaklyClosedIn C.qB (Subgroup.normalizer ((C.qB : Subgroup G) : Set G)) := by
   have hQ := C.Q_comm hR
-  refine TI.weaklyClosed_of_cent C.qB_le_Q (qB_ne_bot_six hR) (isPGroup_pCoreOf' M) ?_
+  refine TI.weaklyClosed_of_cent C.qB_le_Q (qB_ne_bot_six hR) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) ?_
     ((C.normalizer_qB_eq hR).trans C.S.normalizer_Q_eq.symm)
     (fun _ hg => D.conj_eq_of_inf_ne_bot_six hR halt hH hg)
   intro c hc

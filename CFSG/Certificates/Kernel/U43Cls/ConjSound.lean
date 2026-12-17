@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.U43Cls.Defs
 public import CFSG.Certificates.Kernel.U43Mod.KTreeSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -50,7 +54,7 @@ theorem fpow_eq {f : ℕ → ℕ} {σ : Equiv.Perm (Fin n)}
   | 0, q, hq => by simp only [pow_zero]; rfl
   | o + 1, q, hq => by
     change strictN (f q) (fpow f o) = _
-    rw [strictN_eq, hf q hq, fpow_eq hf o _ (Fin.is_lt _), Fin.eta, pow_succ,
+    rw [QMdlK.strictN_q, hf q hq, fpow_eq hf o _ (Fin.is_lt _), Fin.eta, pow_succ,
       Equiv.Perm.mul_apply]
 
 variable {G Gi : ℕ → ℕ → ℕ} {g : ℕ → Equiv.Perm (Fin n)}
@@ -66,10 +70,10 @@ theorem wP_eq {W : ℕ} : ∀ len : ℕ, (∀ j < len, LetRep n G Gi g (letW W j
     have hl := h len (Nat.lt_succ_self len)
     constructor
     · change strictN (G (letW W len) q) (wP G W len) = _
-      rw [strictN_eq, (hl q hq).1, (ih _ (Fin.is_lt _)).1, Fin.eta]
+      rw [QMdlK.strictN_q, (hl q hq).1, (ih _ (Fin.is_lt _)).1, Fin.eta]
       rfl
     · change strictN (wPI Gi W len q) (Gi (letW W len)) = _
-      rw [strictN_eq, (ih q hq).2, (hl _ (Fin.is_lt _)).2, Fin.eta]
+      rw [QMdlK.strictN_q, (ih q hq).2, (hl _ (Fin.is_lt _)).2, Fin.eta]
       change _ = ((wVal g W len * g (letW W len))⁻¹ ⟨q, hq⟩ : ℕ)
       rw [mul_inv_rev, Equiv.Perm.mul_apply]
 
@@ -78,7 +82,7 @@ theorem cjP_eq {W len : ℕ} (hW : ∀ j < len, LetRep n G Gi g (letW W j)) {a :
     (hq : q < n) :
     cjP G Gi a W len q = ((wVal g W len * A * (wVal g W len)⁻¹) ⟨q, hq⟩ : ℕ) := by
   unfold cjP
-  simp only [strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [(wP_eq len hW q hq).2, hA _ (Fin.is_lt _), Fin.eta, (wP_eq len hW _ (Fin.is_lt _)).1,
     Fin.eta]
   simp only [Equiv.Perm.mul_apply]
@@ -88,7 +92,7 @@ theorem lettersOK_iff {k W : ℕ} : ∀ len : ℕ, lettersOK k W len = true ↔ 
   | len + 1 => by
     change Bool.rec (motive := fun _ => Bool) false (lettersOK k W len)
       (Nat.blt (letW W len) k) = true ↔ _
-    rw [bAnd_iff, lettersOK_iff len, blt_iff]
+    rw [bAnd_iff, lettersOK_iff len, blt_eq_true]
     constructor
     · rintro ⟨h0, h1⟩ j hj
       rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
@@ -109,7 +113,7 @@ theorem ncommAt_sound {F Y : Equiv.Perm (Fin n)} {f y yi : ℕ → ℕ}
     (h : ncommAt f y yi p = true) : F * (Y * F * Y⁻¹) ≠ Y * F * Y⁻¹ * F := by
   intro e
   unfold ncommAt at h
-  simp only [strictB_eq, strictN_eq] at h
+  simp only [KC.C690.gcSB, QMdlK.strictN_q] at h
   have h1 : f (y (f (yi p))) = ((F * (Y * F * Y⁻¹)) ⟨p, hp⟩ : ℕ) := by
     rw [hyi p hp, hf _ (Fin.is_lt _), Fin.eta, hy _ (Fin.is_lt _), Fin.eta, hf _ (Fin.is_lt _),
       Fin.eta]
@@ -131,7 +135,7 @@ theorem key_eq (r : ℕ) : fld(r, 28, 1073741823) =
     fld(r, 28, 1023) + 1024 * fld(r, 38, 1023) + 1048576 * fld(r, 48, 1023) := by
   have e30 : (1073741823 : ℕ) = 2 ^ 30 - 1 := by norm_num
   have e10 : (1023 : ℕ) = 2 ^ 10 - 1 := by norm_num
-  rw [e30, e10, fld_eq', fld_eq', fld_eq', fld_eq']
+  rw [e30, e10, fld_eq_mod, fld_eq_mod, fld_eq_mod, fld_eq_mod]
   have q38 : (2 : ℕ) ^ 38 = 2 ^ 28 * 1024 := by norm_num
   have q48 : (2 : ℕ) ^ 48 = 2 ^ 28 * 1048576 := by norm_num
   have p10 : (2 : ℕ) ^ 10 = 1024 := by norm_num
@@ -152,17 +156,17 @@ theorem cRec_spec {R : ℕ → ℕ} {a : ℕ → ℕ} {Y Yi : ℕ → ℕ → �
         (Bool.rec (motive := fun _ => ℕ) p₂ p₁ (Nat.beq fld(R i, 59, 3) 1)) p₀
         (Nat.beq fld(R i, 59, 3) 0)) = true := by
   unfold cRec at h
-  simp only [strictB_eq] at h
+  simp only [KC.C690.gcSB] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨-, h6⟩ := (bAnd_iff _ _).1 h
-  refine ⟨h1, beq_iff.1 h2, beq_iff.1 h3, beq_iff.1 h4, ?_, h6⟩
-  obtain ⟨h5a, h5b⟩ := bIf_spec h5
+  refine ⟨h1, beq_eq_true.1 h2, beq_eq_true.1 h3, beq_eq_true.1 h4, ?_, h6⟩
+  obtain ⟨h5a, h5b⟩ := KC.Co2R3.Snd.bif_true h5
   cases hi : Nat.beq i (nat_lit 0)
-  · exact Or.inr (blt_iff.1 (h5b hi))
+  · exact Or.inr (blt_eq_true.1 (h5b hi))
   · exact Or.inl (Nat.eq_of_beq_eq_true hi)
 
 theorem cBlk_spec {R : ℕ → ℕ} {a : ℕ → ℕ} {Y Yi : ℕ → ℕ → ℕ} {k p₀ p₁ p₂ N : ℕ}
@@ -171,7 +175,7 @@ theorem cBlk_spec {R : ℕ → ℕ} {a : ℕ → ℕ} {Y Yi : ℕ → ℕ → �
   intro i hi
   have hc := h (i / 64) (by omega)
   unfold cBlk at hc
-  rw [strictB_eq] at hc
+  rw [KC.C690.gcSB] at hc
   have hd : i = Nat.add (Nat.mul 64 (i / 64)) (i % 64) := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega

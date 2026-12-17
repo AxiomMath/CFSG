@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndSection4
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndComponents
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -73,13 +82,13 @@ theorem K₁_le_N₁ : d.K₁ ≤ d.N₁ := (le_sup_left.trans h.N₁_H.ge).tran
 theorem K₂_le_N₂ : d.K₂ ≤ d.N₂ := (le_sup_left.trans h.N₂_H.ge).trans inf_le_left
 
 theorem w₂_K₁ : d.w₂ ∈ d.K₁ := by
-  rw [h.K₁_gen]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+  rw [h.K₁_gen]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 theorem w₃_K₁ : d.w₃ ∈ d.K₁ := by
-  rw [h.K₁_gen]; exact mem_sup_right (mem_zpowers _)
+  rw [h.K₁_gen]; exact Subgroup.mem_sup_right (mem_zpowers _)
 theorem w₁_K₂ : d.w₁ ∈ d.K₂ := by
-  rw [h.K₂_gen]; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+  rw [h.K₂_gen]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 theorem w₂_K₂ : d.w₂ ∈ d.K₂ := by
-  rw [h.K₂_gen]; exact mem_sup_right (mem_zpowers _)
+  rw [h.K₂_gen]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem inf_facts {N D K A : Subgroup G} {u : G} (hu : u ∈ d.H) (hNH : N ⊓ d.H = K ⊔ A)
     (hDH : D ⊓ d.H = A) (hKA : (K ⊔ A) ⊓ conjR (K ⊔ A) u = K) (hKA' : K ⊓ A = ⊥)
@@ -90,7 +99,7 @@ theorem inf_facts {N D K A : Subgroup G} {u : G} (hu : u ∈ d.H) (hNH : N ⊓ d
     rw [inf_inf_distrib_right, e, hNH, hKA]
   refine ⟨h1, ?_⟩
   have htT : d.t ∈ normalizer (((N ⊓ conjR N u) ⊓ D : Subgroup G) : Set G) :=
-    YamadaEnd.mem_normalizer_inf (YamadaEnd.mem_normalizer_inf htN
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htN
       (mem_normalizer_conjR htN (t_comm_of_mem_H hu))) htD
   refine eq_bot_of_inf_centralizer_eq_bot (hD2.to_le inf_le_right) htT h.t_sq ?_
   rw [eq_bot_iff]
@@ -237,8 +246,8 @@ theorem N₁_eq : d.N₁ = d.L₁ ⊔ d.D₁ := by
   refine sup_le (sup_le ?_ ?_) ?_
   · rw [← h.P₁_facts.2.1]
     exact sup_le_sup_right (h.P₁_facts.2.2.le) _
-  · rw [zpowers_le]; exact mem_sup_left (h.K₁_le_L₁ h.w₂_K₁)
-  · rw [zpowers_le]; exact mem_sup_left (h.K₁_le_L₁ h.w₃_K₁)
+  · rw [zpowers_le]; exact Subgroup.mem_sup_left (h.K₁_le_L₁ h.w₂_K₁)
+  · rw [zpowers_le]; exact Subgroup.mem_sup_left (h.K₁_le_L₁ h.w₃_K₁)
 
 theorem N₂_eq : d.N₂ = d.L₂ ⊔ d.D₂ := by
   refine le_antisymm ?_ (sup_le inf_le_left h.D₂_le)
@@ -246,12 +255,12 @@ theorem N₂_eq : d.N₂ = d.L₂ ⊔ d.D₂ := by
   refine sup_le (sup_le ?_ ?_) ?_
   · rw [← h.P₂_facts.2.1]
     exact sup_le_sup_right (h.P₂_facts.2.2.le) _
-  · rw [zpowers_le]; exact mem_sup_left (h.K₂_le_L₂ h.w₁_K₂)
-  · rw [zpowers_le]; exact mem_sup_left (h.K₂_le_L₂ h.w₂_K₂)
+  · rw [zpowers_le]; exact Subgroup.mem_sup_left (h.K₂_le_L₂ h.w₁_K₂)
+  · rw [zpowers_le]; exact Subgroup.mem_sup_left (h.K₂_le_L₂ h.w₂_K₂)
 
 theorem P_inf_w₀ : d.P ⊓ conjR d.P d.w₀ = ⊥ := by
   have htT : d.t ∈ normalizer ((d.P ⊓ conjR d.P d.w₀ : Subgroup G) : Set G) :=
-    YamadaEnd.mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.w₀_H))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.w₀_H))
   refine eq_bot_of_inf_centralizer_eq_bot (h.isPGroup_P.to_le inf_le_left) htT h.t_sq ?_
   have e : conjR d.P d.w₀ ⊓ d.H = conjR d.S d.w₀ := by
     rw [← conjR_H_eq h.w₀_H, ← conjR_inf, h.P_H]
@@ -261,7 +270,7 @@ theorem P_inf_w₀ : d.P ⊓ conjR d.P d.w₀ = ⊥ := by
 theorem card_w₀_mul (s : G) :
     Nat.card (d.P ⊓ conjR d.P (d.w₀ * s) : Subgroup G) *
       Nat.card (d.P ⊓ conjR d.P s : Subgroup G) ≤ Nat.card d.P := by
-  have h1 := card_mul_card_le_inf (inf_le_left : d.P ⊓ conjR d.P (d.w₀ * s) ≤ d.P)
+  have h1 := card_mul_card_le_card_inf_mul_card_of_le (inf_le_left : d.P ⊓ conjR d.P (d.w₀ * s) ≤ d.P)
     (inf_le_left : d.P ⊓ conjR d.P s ≤ d.P)
   have h2 : (d.P ⊓ conjR d.P (d.w₀ * s)) ⊓ (d.P ⊓ conjR d.P s) = ⊥ := by
     rw [eq_bot_iff]
@@ -273,15 +282,15 @@ theorem card_w₀_mul (s : G) :
   rwa [h2, card_bot, one_mul] at h1
 
 theorem t_L₂ : d.t ∈ normalizer (d.L₂ : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_N₂ (mem_normalizer_conjR h.t_N₂ (t_comm_of_mem_H h.u₂_H))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_N₂ (mem_normalizer_conjR h.t_N₂ (t_comm_of_mem_H h.u₂_H))
 
 theorem t_L₁ : d.t ∈ normalizer (d.L₁ : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_N₁ (mem_normalizer_conjR h.t_N₁ (t_comm_of_mem_H h.u₁_H))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_N₁ (mem_normalizer_conjR h.t_N₁ (t_comm_of_mem_H h.u₁_H))
 
 omit h [Finite G] in
 theorem le_normalizer_of_commutator_le {X Y D : Subgroup G} (hXY : ⁅X, Y⁆ ≤ D) (hDX : D ≤ X) :
     Y ≤ normalizer (X : Set G) := by
-  refine le_normalizer_of_conj_mem fun y hy x hx => ?_
+  refine le_normalizer_of_conj fun y hy x hx => ?_
   have hc : ⁅y, x⁆ ∈ D :=
     hXY (by rw [commutator_comm]; exact commutator_mem_commutator hy hx)
   have : y * x * y⁻¹ = ⁅y, x⁆ * x := by rw [commutatorElement_def]; group
@@ -310,9 +319,9 @@ theorem components_of {N D Mt L : Subgroup G} {t : G} (ht : t * t = 1)
     refine sup_le (le_normalizer_of_commutator_le (by rw [commutator_comm]; exact hcomm) hDMt)
       le_normalizer
   have hLNM : L ≤ normalizer ((L ⊓ Mt : Subgroup G) : Set G) := fun x hx =>
-    YamadaEnd.mem_normalizer_inf (le_normalizer hx) (hMtN (hLN hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (hMtN (hLN hx))
   have hLNM' : L ≤ normalizer ((L ⊓ conjR Mt t : Subgroup G) : Set G) := fun x hx =>
-    YamadaEnd.mem_normalizer_inf (le_normalizer hx) (hMtN' (hLN hx))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hx) (hMtN' (hLN hx))
   have hconj : conjR (L ⊓ Mt) t = L ⊓ conjR Mt t := by
     rw [conjR_inf, conjR_eq_self (show t ∈ normalizer (L : Set G) from htL)]
   refine ⟨hLNM, hconj, hLNM', ?_, ?_, ?_, ?_⟩
@@ -329,7 +338,7 @@ theorem components_of {N D Mt L : Subgroup G} {t : G} (ht : t * t = 1)
     have hm₁N : m₁ ∈ (L : Set G) * (D : Set G) := hLDmul ▸ hMN hm₁
     have hm₂N : m₂ ∈ (L : Set G) * (D : Set G) := by
       rw [← hLDmul, hN]
-      exact mem_sup_right hm₂
+      exact Subgroup.mem_sup_right hm₂
     obtain ⟨l₁, hl₁, d₁, hd₁, rfl⟩ := hm₁N
     obtain ⟨l₂, hl₂, d₂, hd₂, rfl⟩ := hm₂N
     beta_reduce at hm₁ hm₂ hx ⊢
@@ -356,7 +365,7 @@ theorem components_of {N D Mt L : Subgroup G} {t : G} (ht : t * t = 1)
       calc l₁ * d₁ * (l₂ * d₂) = l₁ * l₂ * (l₂⁻¹ * d₁ * l₂ * d₂) := by group
         _ = l₁ * l₂ := by rw [hc1, mul_one]
     rw [hx']
-    exact mul_mem (mem_sup_left ⟨hl₁, hl₁M⟩) (mem_sup_right ⟨hl₂, hl₂M⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hl₁, hl₁M⟩) (Subgroup.mem_sup_right ⟨hl₂, hl₂M⟩)
   ·
     rw [eq_bot_iff, ← hLD]
     refine le_inf ((commutator_mono inf_le_left inf_le_left).trans (commutator_le_self L))
@@ -474,7 +483,7 @@ theorem inf_conjR_le_sup {P Pi D L : Subgroup G} {g : G} (hP : Pi ⊔ D = P) (hP
     exact D.mul_mem he' (D.inv_mem he)
   rw [hLD, mem_bot, inv_mul_eq_one] at hc
   subst hc
-  exact mul_mem (mem_sup_left ⟨hp, hp'⟩) (mem_sup_right he)
+  exact mul_mem (Subgroup.mem_sup_left ⟨hp, hp'⟩) (Subgroup.mem_sup_right he)
 
 theorem card_P₂_inf_sq {g : G} (hgL : g ∈ d.L₂) (hgH : g ∈ d.H) :
     Nat.card (d.P₂ ⊓ conjR d.P₂ g : Subgroup G) =
@@ -498,8 +507,8 @@ theorem card_P₂_inf_sq {g : G} (hgL : g ∈ d.L₂) (hgH : g ∈ d.H) :
   have hT2 : IsPGroup 2 T := hP₂2.to_le inf_le_left
   have htT : d.t ∈ normalizer (T : Set G) := by
     have htP₂ : d.t ∈ normalizer (d.P₂ : Set G) :=
-      YamadaEnd.mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
-    exact YamadaEnd.mem_normalizer_inf htP₂ (mem_normalizer_conjR htP₂ (t_comm_of_mem_H hgH))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htP₂ (mem_normalizer_conjR htP₂ (t_comm_of_mem_H hgH))
   have hTeq : T = (T ⊓ M) ⊔ (T ⊓ M') := by
     refine le_antisymm ?_ (sup_le inf_le_left inf_le_left)
     conv_lhs => rw [hdec]
@@ -551,7 +560,7 @@ theorem card_inf_le₁ {g : G} (hg : g ∈ d.L₁) :
   have hN : d.P₁ ⊓ conjR d.P₁ g ≤ normalizer (d.D₁ : Set G) :=
     (inf_le_left.trans h.P₁_facts.2.2.le).trans (inf_le_left.trans h.N₁_norm)
   rw [← h.card_D₁]
-  exact (card_le_of_le hle).trans (card_sup_le hN)
+  exact (card_le_of_le hle).trans (card_sup_le_mul_of_le_normalizer hN)
 
 theorem card_P_cbc : 2 ^ 22 ≤ Nat.card (d.P ⊓ conjR d.P (d.w₃ * d.w₂ * d.w₃) : Subgroup G) := by
   have s2 := chain_step (s := d.w₂) (inf_le_right : d.P ⊓ conjR d.P d.w₃ ≤ conjR d.P d.w₃)
@@ -621,8 +630,8 @@ theorem Uc_eq : d.Uc = d.P ⊓ conjR d.P (d.w₀ * d.w₃) ∧ Nat.card d.Uc = 4
 theorem P₂_aba : d.P₂ ⊓ conjR d.P₂ (d.w₁ * d.w₂ * d.w₁) = ⊥ := by
   have haba : d.w₁ * d.w₂ * d.w₁ ∈ d.H := mul_mem (mul_mem h.w₁_H h.w₂_H) h.w₁_H
   have htP₂ : d.t ∈ normalizer (d.P₂ : Set G) :=
-    YamadaEnd.mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
-  have htT := YamadaEnd.mem_normalizer_inf htP₂ (mem_normalizer_conjR htP₂
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
+  have htT := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htP₂ (mem_normalizer_conjR htP₂
     (t_comm_of_mem_H haba))
   refine eq_bot_of_inf_centralizer_eq_bot (h.P₂_facts.2.2.isPGroup.to_le inf_le_left) htT
     h.t_sq ?_
@@ -798,14 +807,8 @@ theorem Uc_le_D₂ : d.Uc ≤ d.D₂ := by
   rw [h1, ← conjR_eq_self (h.N₂_norm hab)]
   exact conjR_mono h.V₁_le_D₂ _
 
-omit h [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {x : G} (hA : x ∈ normalizer (A : Set G))
-    (hB : x ∈ normalizer (B : Set G)) : x ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB]
-
 theorem t_P₂ : d.t ∈ normalizer (d.P₂ : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P (mem_normalizer_conjR h.t_P (t_comm_of_mem_H h.u₂_H))
 
 theorem P₂_decomp {M : Subgroup G} (hn : d.L₂ ≤ normalizer (M : Set G))
     (hn' : d.L₂ ≤ normalizer (conjR M d.t : Set G)) (hsup : M ⊔ conjR M d.t = d.L₂)
@@ -870,18 +873,18 @@ theorem commutator_sup_le {W Z : Subgroup G} (hWZ : ∀ w ∈ W, ∀ z ∈ Z, w 
   exact commutator_mem_commutator hw hw' |> fun h' => commutator_le_self W h'
 
 theorem t_Ua : d.t ∈ normalizer (d.Ua : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_P₂ (mem_normalizer_conjR h.t_P₂
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P₂ (mem_normalizer_conjR h.t_P₂
     (t_comm_of_mem_H (mul_mem h.w₁_H h.w₂_H)))
 
 theorem t_Ub : d.t ∈ normalizer (d.Ub : Set G) :=
-  YamadaEnd.mem_normalizer_inf h.t_P₂ (mem_normalizer_conjR h.t_P₂
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf h.t_P₂ (mem_normalizer_conjR h.t_P₂
     (t_comm_of_mem_H (mul_mem h.w₂_H h.w₁_H)))
 
 theorem t_Ya : d.t ∈ normalizer (d.Ya : Set G) :=
-  mem_normalizer_sup h.t_Ua (mem_normalizer_conjR h.t_Ua (t_comm_of_mem_H h.w₁_H))
+  mem_normalizer_sup_of_mem h.t_Ua (mem_normalizer_conjR h.t_Ua (t_comm_of_mem_H h.w₁_H))
 
 theorem t_Yb : d.t ∈ normalizer (d.Yb : Set G) :=
-  mem_normalizer_sup h.t_Ub (mem_normalizer_conjR h.t_Ub (t_comm_of_mem_H h.w₂_H))
+  mem_normalizer_sup_of_mem h.t_Ub (mem_normalizer_conjR h.t_Ub (t_comm_of_mem_H h.w₂_H))
 
 theorem Ya_Yb_eq : d.Ya ⊔ d.Yb = d.L₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -986,12 +989,12 @@ theorem Ya_Yb_eq : d.Ya ⊔ d.Yb = d.L₂ := by
       exact M'.mul_mem hm' (M'.inv_mem (hconjM m hm))
     have : m = w * (w⁻¹ * m) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hw) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hz)
   have hMperf : ⁅M, M⁆ = M := by
     have : Group.IsPerfect SL(3, F) := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le
       (by norm_num)
     have : Group.IsPerfect M := Group.IsPerfect.ofSurjective hθ
-    exact YamadaEnd.commutator_eq_self_of_isPerfect this
+    exact commutator_eq_self_of_perfect this
   have hWZcomm : ∀ w ∈ W, ∀ z ∈ Z, w * z = z * w := fun w hw z hz =>
     (mem_centralizer_iff.mp (hMC (hWM hw)) z hz.2).symm
   have hZZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z := fun z hz z' hz' =>
@@ -1003,7 +1006,7 @@ theorem Ya_Yb_eq : d.Ya ⊔ d.Yb = d.L₂ := by
     exact commutator_sup_le hWZcomm hZZ
   have hMY : M ≤ d.Ya ⊔ d.Yb := hMW.trans (sup_le_sup hWaY hWbY)
   have htY : d.t ∈ normalizer ((d.Ya ⊔ d.Yb : Subgroup G) : Set G) :=
-    mem_normalizer_sup h.t_Ya h.t_Yb
+    mem_normalizer_sup_of_mem h.t_Ya h.t_Yb
   have hM'Y : M' ≤ d.Ya ⊔ d.Yb := by
     rw [hM', ← conjR_eq_self htY]
     exact conjR_mono hMY _
@@ -1015,7 +1018,7 @@ theorem D₂_le_G₀ : d.D₂ ≤ d.G₀ := by
   have hA₂ : d.A₂ ≤ d.D₂ ⊓ d.G₀ := le_inf (h.D₂_H ▸ inf_le_left)
     ((h.A₂_le.trans h.sylow.le).trans hLG)
   have hK₂N : d.K₂ ≤ normalizer ((d.D₂ ⊓ d.G₀ : Subgroup G) : Set G) := fun k hk =>
-    YamadaEnd.mem_normalizer_inf (h.N₂_norm (h.K₂_le_N₂ hk)) (le_normalizer (hLG (h.K₂_le hk)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.N₂_norm (h.K₂_le_N₂ hk)) (le_normalizer (hLG (h.K₂_le hk)))
   rcases h.D₂_irred _ hA₂ inf_le_left hK₂N with heq | heq
   · exfalso
     have hUc : d.Uc ≤ d.D₂ ⊓ d.G₀ := le_inf h.Uc_le_D₂ (le_sup_left.trans le_sup_right)
@@ -1096,15 +1099,15 @@ theorem eq_zpowers_of_isPGroup {Q : Subgroup G} (hQL : Q ≤ centralizer (d.L : 
 
 theorem t_G₀ : d.t ∈ normalizer (d.G₀ : Set G) := by
   rw [h.G₀_eq]
-  exact mem_normalizer_sup h.t_N₁ h.t_N₂
+  exact mem_normalizer_sup_of_mem h.t_N₁ h.t_N₂
 
 theorem odd_centralizer_G₀ : Odd (Nat.card (centralizer (d.G₀ : Set G))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer (d.G₀ : Set G) with hC
   have hCL : C ≤ centralizer (d.L : Set G) := centralizer_le h.L_le_G₀
   have htC : d.t ∈ normalizer (C : Set G) := by
-    apply mem_normalizer_of_map_conj_eq
-    rw [hC, ← centralizer_map_conj, map_conj_eq_of_mem_normalizer h.t_G₀]
+    apply mem_normalizer_of_map_conj_eq_self
+    rw [hC, ← centralizer_map_conj_eq, map_conj_eq_self h.t_G₀]
   have htnot : d.t ∉ C := by
     intro ht
     have hUcH : d.Uc ≤ d.H := fun x hx => by

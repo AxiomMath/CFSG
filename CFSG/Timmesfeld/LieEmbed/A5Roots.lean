@@ -60,9 +60,6 @@ theorem proj_a5Root_rev_check : ∀ i : Fin 6, ∃ γ ∈ c3Roots,
 theorem isRoot_a5Root {i j : Fin 6} (h : i ≠ j) : IsRoot .E6 (a5Root i j) :=
   mem_rootFinset.1 (a5Root_check i j h)
 
-theorem a5Root_add (i j l : Fin 6) : a5Root i j + a5Root j l = a5Root i l :=
-  a5Root_add_check i j l
-
 theorem a5Root_add_ne_zero {i j k l : Fin 6} (hij : i ≠ j) (hkl : k ≠ l)
     (hex : ¬ (k = j ∧ l = i)) : a5Root i j + a5Root k l ≠ 0 :=
   a5Root_add_ne_zero_check i j k l ⟨hij, hkl, hex⟩
@@ -72,16 +69,13 @@ theorem not_isRoot_a5Root_add {i j k l : Fin 6} (hij : i ≠ j) (hkl : k ≠ l)
     ¬ IsRoot .E6 (a5Root i j + a5Root k l) := fun h =>
   not_isRoot_a5Root_add_check i j k l ⟨hij, hkl, hex, hjk, hil⟩ (mem_rootFinset.2 h)
 
-theorem rho_a5Root (i j : Fin 6) : rho (a5Root i j) = a5Root (Fin.rev j) (Fin.rev i) :=
-  rho_a5Root_check i j
-
 theorem rho_a5Root_ne {i j : Fin 6} (hij : i ≠ j) (hji : j ≠ Fin.rev i) :
     rho (a5Root i j) ≠ a5Root i j := by
-  rw [rho_a5Root]
+  rw [CFSG.Timmesfeld.LieEmbed.rho_a5Root_check]
   exact a5Root_ne_check i j hij hji
 
 theorem rho_a5Root_rev (i : Fin 6) : rho (a5Root i (Fin.rev i)) = a5Root i (Fin.rev i) := by
-  rw [rho_a5Root, Fin.rev_rev]
+  rw [CFSG.Timmesfeld.LieEmbed.rho_a5Root_check, Fin.rev_rev]
 
 theorem toStd_six_inj : Function.Injective (Universal.Unitary.toStd 6) := by
   intro v w h

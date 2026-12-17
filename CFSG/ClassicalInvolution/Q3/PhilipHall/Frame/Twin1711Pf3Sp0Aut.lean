@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4Model
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,7 +16,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
-open CFSG.ClassicalInvolution.Q3.TL4.Vtx (ringEquiv_eq_one_of_card_two)
 
 theorem autInner_of_lieModel_PSp {M : Type} [Group M] [Finite M]
     (h : CFSG.Blueprint.LieModel M .PSp 3 2 1) : ∀ α : MulAut M, ∃ g : M, α = MulAut.conj g := by
@@ -32,7 +33,7 @@ theorem autInner_of_lieModel_PSp {M : Type} [Group M] [Finite M]
         (show α ∈ spSemilinearAutGroup 3 K by rw [hE]; exact Subgroup.mem_top α)
       by_contra hn
       exact ((SpChain.spInner_mul_fieldAut_not_mem_inner_iff g φ).1 (hgφ ▸ hn))
-        (ringEquiv_eq_one_of_card_two hK2 φ)
+        (StandardType.ggOmW6dB_ringEquiv_eq_one hK2 φ)
     intro α
     obtain ⟨g, hg⟩ := key (e.symm.trans (α.trans e))
     refine ⟨e.symm g, ?_⟩

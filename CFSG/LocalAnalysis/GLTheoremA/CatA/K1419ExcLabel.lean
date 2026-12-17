@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Bridge
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Split
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -100,14 +101,14 @@ theorem tag_of_hasLabel_exc (hR : CFSG.StandardType.GGLabelRigidInput) {X : Type
     (hd : ExcIdx d.1) (hc : d.1.characteristic = 2) (e : X ≃* (CFSGIndex.lie d).Group)
     {labK : GLALabel} (hK : HasLabel X (· = labK)) : ExcGLATag labK := by
   have hcen : Subgroup.center X = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hperf : commutator X = ⊤ := by
     have hq := K144I.openQuasisimple_of_simple hs hnab
     exact hq.1
   obtain ⟨t, f, ht, hm⟩ := exists_excLieModel hd hc
     ((CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hcen).trans e)
   have hmark := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
-  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K144I.exists_label_of_hasLabel hmark
+  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K1419.exists_label_of_marking_aux hmark
   have hE : ExcGLATag lab := excGLATag_of_markTag ht hlt
   obtain ⟨hlam, -, hGlab⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hlab
   obtain ⟨hlamK, -, hGlabK⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hK

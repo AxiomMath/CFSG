@@ -39,7 +39,7 @@ theorem lieGoodComponentFixT_exceptional
   · exact lieGoodComponentFixT_E7_of_layers hL.e7_5 hL.e7_8 hL.e7_10 hL.e7_12
   · exact lieGoodComponentFixT_E8_of_layers hL.e8_7 hL.e8_9 hL.e8_14 hL.e8_18
   · exact lieGoodComponentFixT_twistedE6_of_layer hL.tw_10
-  · exact lieGoodComponentFixT_trialityD4
-  · exact lieGoodComponentFixT_twistedF4
+  · exact CFSG.RankThree.PartOne.KLC.lieGoodComponentFixT_trialityD4_of
+  · exact CFSG.RankThree.PartOne.KLC.lieGoodComponentFixT_twistedF4_of
 
 end CFSG.RankThree.PartOne.KLC

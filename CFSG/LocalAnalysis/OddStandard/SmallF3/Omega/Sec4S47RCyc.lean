@@ -85,7 +85,7 @@ theorem sec4S47R_inv_cycle (h : Sec4FSetup t L S z A B φ) {y : G}
     group
   have hyyA : y * y ∈ A := by
     rw [← hv]
-    exact sec4S47RCoord_mem h v
+    exact sec4S47RCoord_mem_A h v
   have hY'Y'A : (Y' : G) * (Y' : G) ∈ A := by
     have hconj : (m' : G) * (y * y) * ((m' : G))⁻¹ ∈ A :=
       (Subgroup.mem_set_normalizer_iff.mp m'.2 (y * y)).mp hyyA

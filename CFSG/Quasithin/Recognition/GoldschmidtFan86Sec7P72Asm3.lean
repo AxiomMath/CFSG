@@ -82,7 +82,7 @@ theorem fan72a_of (h : Fan71c F L) (hlab : Lab3 F L) : Fan72a F L := by
   refine alg5_sub (L.zGroup 2 α) (br_z_mem F hα (hν k)) (br_z_mem F hα (hν a))
     (br_z_mem F hα (br_smul_s h hα A (hν a))) (br_z_mem F hα (hν b)) (br_z_mem F hα (hν c))
     (br_z_mem F hα (br_smul_s h hα A (hν c))) (br_z_mem F hα (hν d)) (br_z_mem F hα bx)
-    (z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα) hkey
+    (F87.z_mem_zGroup (by rw [SimpleGraph.dist_self]; omega) hα) hkey
     (branch_alt hlab hα bk bx) (branch_alt hlab hα bb (hν b)) (branch_alt hlab hα bd (hν d))
     (L.z_mul_self (hl k).2) (L.z_mul_self hα)
 

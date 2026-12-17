@@ -61,7 +61,6 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.QuaternionStructure
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -76,18 +75,12 @@ import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusRadicalSmall
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrXGen
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ParabThreeInv
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenGlue
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.C126GenType
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CommutatorFixed
-import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.FixedPointsTwo
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.PairSepAssembly
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRAssemble
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TightSep
@@ -142,7 +135,6 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -160,8 +152,6 @@ import CFSG.Quasithin.Background.B1More13
 import CFSG.Quasithin.Background.B69Comp2
 import CFSG.Quasithin.Background.B69Main
 import CFSG.Quasithin.Background.B69Struct
-import CFSG.Quasithin.Background.C116Two.FixMod
-import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 import CFSG.Quasithin.Background.C126Split2
 import CFSG.Quasithin.Background.C1GNC124
 import CFSG.Quasithin.Background.C1PackS1531Top
@@ -213,6 +203,15 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.J4.QT2LocUniq
 import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -243,7 +242,7 @@ theorem not_dvd_card_inf_of_pRank_le_two (hG3 : Gls3StronglyThreeEmbeddedPlus)
       ((le_inf (inf_le_right.trans hYN) (inf_le_left.trans le_normalizer)).trans
         inf_normalizer_le_normalizer_inf)
   have hPY1 : P ⊓ (Y ⊓ H) ≠ ⊥ :=
-    CFSG.ABGTheoremB.V56.ne_bot_of_isSylowOf Nat.prime_three hPY hdiv
+    ABGTheoremB.Setting.ne_bot_of_isSylowOf_of_dvd_nc Nat.prime_three hPY hdiv
   have hPH : P ≤ H := hP.le.trans inf_le_left
   have hPHM : P ⊓ (Y ⊓ H) = P ⊓ Y := by
     rw [← inf_assoc, inf_eq_left.2 (inf_le_left.trans hPH)]
@@ -259,7 +258,7 @@ theorem not_dvd_card_inf_of_pRank_le_two (hG3 : Gls3StronglyThreeEmbeddedPlus)
   · exact hPY1 hbot
   · have hPYle : P ≤ Y := by rw [← hall]; exact inf_le_right
     have hPr : CFSG.Open.pRank 3 P = CFSG.Open.pRank 3 (H ⊓ k.M) :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.pRank_eq_of_isSylowOf3 Nat.prime_three hP
+      RankFourTheoremC.pRank_eq_of_isSylowOf Nat.prime_three hP
     have hle := CFSG.SectionRank.pRank_mono Nat.prime_three.one_lt hPYle
     omega
 
@@ -276,7 +275,7 @@ theorem false_of_elemAbelian_sup_of_irreducible
   have hΦP : Φ ≤ P := Subgroup.map_subtype_le _
   have hΦeq : Φ = CFSG.Quasithin.frattiniIn P := rfl
   have hNΦ : N ≤ normalizer (Φ : Set G) :=
-    hNP.trans (CFSG.LocalAnalysis.RankThreeTheoremC.normalizer_le_normalizer_map_of_characteristic
+    hNP.trans (fit3_normalizer_le_of_characteristic
       (frattini P))
   have hsmall := (CFSG.SectionRank.Ccomm.rank_two_exponent_prime_order_bound hP3
     (fun x : P => Subtype.ext (hexp x x.2)) (by
@@ -342,7 +341,7 @@ theorem pRank_three_le_two_of_isSU3 (hgr : CFSG.Open.GriessAllModelsStatement)
   ·
     have hZbot : Subgroup.center X = ⊥ := Subgroup.card_eq_one.1 hZ
     have hLM : CFSG.Blueprint.LieModel X .PSU 3 2 n :=
-      CFSG.Blueprint.LieModel.of_quotient_center hZbot hX.2
+      GH74.E2.lieModel_of_center_bot hZbot hX.2
     have hSCM : CFSG.Open.StatedClassicalModel X .PSU 3 2 n :=
       CFSG.Blueprint.LieModel.statedClassicalModel hLM (by decide)
     exact CFSG.Quasithin.B69K.pRank_le_two_of_psu3 hSCM Nat.prime_three (by norm_num)
@@ -402,14 +401,14 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
   have hρc : UC6S846.rhoL Y ⟨c, hcN⟩ = 1 := hc₀
   have hcNY : c ∉ Y := by
     intro hcY
-    have hcinj := P22y.conj_injective_of_center_eq_bot hZ
+    have hcinj := conj_inj_of_center_bot hZ
     have hconj : MulAut.conj (QuotientGroup.mk (⟨c, hcY⟩ : ↥Y) : Bar2 Y) = 1 :=
       (UC6S846.rhoL_inner Y c hcY).symm.trans hρc
     have hbar1 : (QuotientGroup.mk (⟨c, hcY⟩ : ↥Y) : Bar2 Y) = 1 :=
       hcinj (hconj.trans (map_one _).symm)
     have hcO : c ∈ pCoreOf 2 Y :=
       Subgroup.mem_map_of_mem Y.subtype ((QuotientGroup.eq_one_iff _).1 hbar1)
-    exact P2251c.not_mem_of_orderOf_eq_three (UC6S846.isPGroup_pCoreOf Y) hc3 hcO
+    exact RankThree.PartTwo.Late.not_mem_of_isPGroup_two (UC6S846.isPGroup_pCoreOf Y) hc3 hcO
   let π : ↥Y →* Bar2 Y := QuotientGroup.mk' (CFSG.pCore 2 ↥Y)
   obtain ⟨T, hTc, hTo, hTd⟩ := hT (Bar2 Y) hYn.1 n hn hYn
   have hqT : q ∣ Nat.card T := by
@@ -469,8 +468,8 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
     rfl
   obtain ⟨d, hbdO, hdC⟩ := P2251c.exists_mem_centralizer_of_coset hq2 (by norm_num)
     (UC6S846.isPGroup_pCoreOf Y) hX'p hCp hxc
-    ((hX'Y.trans le_normalizer).trans (UC6S846.normalizer_le_normalizer_pCoreOf Y))
-    (hCN.trans (UC6S846.normalizer_le_normalizer_pCoreOf Y)) hfixX hfixC
+    ((hX'Y.trans le_normalizer).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y))
+    (hCN.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf Y)) hfixX hfixC
   have hdY : d ∈ Y := by
     rw [show d = (b : G) * ((b : G)⁻¹ * d) by group]
     exact mul_mem b.2 ((Subgroup.map_subtype_le _) hbdO)
@@ -487,9 +486,9 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
   have ha3 : orderOf a = 3 := orderOf_pow_orderOf_div (orderOf_pos d).ne' h3d
   have hMcent : M ≤ normalizer (F08.CentOverO2 M Y : Set G) := by
     rw [PartTwo.centOverO2_eq_ker_map hYN]
-    exact CFSG.ABGLocalTools.le_normalizer_map_subtype M _
+    exact le_normalizer_map_subtype' M _
   have hcCent : c ∈ F08.CentOverO2 M Y := by
-    rw [PartTwo.mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hBM hcB, fun y hy => ?_⟩
     apply (UC6S846.rhoL_fix_iff Y ⟨c, hcN⟩ ⟨y, hy⟩).1
     rw [hρc]
@@ -515,7 +514,7 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
     exact (by norm_num : ¬ 3 ∣ 2) h3two
   have haCent : a ∉ F08.CentOverO2 M Y := by
     intro h
-    have hcomm := (PartTwo.mem_centOverO2_iff.1 h).2
+    have hcomm := (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.1 h).2
     have hz1 : π (⟨a, haY⟩ : Y) = 1 := by
       apply (show center (Bar2 Y) ≤ ⊥ from hZ.le)
       exact uc22ine229_mk_mem_center_of_comm hcomm
@@ -568,7 +567,7 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
   have hnotY : ¬ E' ≤ Y := by
     intro h
     have hc' : g⁻¹ * c * g ∈ Y := by
-      have hcE : c ∈ E := mem_sup_left (mem_zpowers c)
+      have hcE : c ∈ E := Subgroup.mem_sup_left (mem_zpowers c)
       simpa [E', MulAut.conj_apply] using h (mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom hcE)
     have hcY : c ∈ Y := by
       have h := mul_mem (mul_mem hgY hc') (inv_mem hgY)
@@ -577,7 +576,7 @@ theorem R847E3.exists_split_nine_of_isSU3_of_center_eq_bot
   have hnotC : ¬ E' ≤ F08.CentOverO2 M Y := by
     intro h
     have ha' : g⁻¹ * a * g ∈ F08.CentOverO2 M Y := by
-      have haE : a ∈ E := mem_sup_right (mem_zpowers a)
+      have haE : a ∈ E := Subgroup.mem_sup_right (mem_zpowers a)
       simpa [E', MulAut.conj_apply] using h (mem_map_of_mem (MulAut.conj g⁻¹).toMonoidHom haE)
     have haC : a ∈ F08.CentOverO2 M Y := by
       have h := (mem_normalizer_iff.1 (hMcent (hYM hgY)) _).1 ha'
@@ -697,7 +696,7 @@ theorem R847E3.exists_two_element_not_centralizing_of_cartan (hC : uc22pwCartanS
       (fun Q => RankFourTheoremC.Nongeneration.isCyclic_sylow_of_pRank_le_one hq2 hrank Q) hZc
       (uc22ine229_card_map hXY hq hq2 hXc)
   have hwZ : w ∈ normalizer ((zpowers (x : Bar2 Y)) : Set (Bar2 Y)) := by
-    rw [UC6S846.mem_normalizer_iff_map_conj, MonoidHom.map_zpowers]
+    rw [sz32b_mem_normalizer_iff_map, MonoidHom.map_zpowers]
     show zpowers (w * (x : Bar2 Y) * w⁻¹) = _
     rw [hwE x x.2, Subgroup.zpowers_inv]
   have hw' : MulAut.conj g w ∈ normalizer
@@ -776,7 +775,7 @@ theorem R847E3.normalizer_le_of_isSU3_of_center_eq_bot_of_rank_le_two
       hXY hq hq5 hqn hXq
   have hKC : k.M ≤ normalizer (F08.CentOverO2 k.M Y : Set G) := by
     rw [PartTwo.centOverO2_eq_ker_map hYN]
-    exact CFSG.ABGLocalTools.le_normalizer_map_subtype k.M _
+    exact le_normalizer_map_subtype' k.M _
   have hq2 : q ≠ 2 := by omega
   have hrq : CFSG.Open.pRank q (⊤ : Subgroup (Bar2 Y)) ≤ 1 :=
     uc22ine229_pRank_le_one_of_isSU3 hYn hq hq2
@@ -803,7 +802,7 @@ theorem R847E3.exists_orderOf_nine_normalizing_of_center_ne_bot
     · exact h
   have hcl := CFSG.Blueprint.LieModel.statedClassicalModel hYn.2 (by decide)
   obtain ⟨-, F, _, _, hFcard, ⟨e⟩⟩ := hcl
-  have : CharP F 2 := uc22pwlie_charP_two (n := 2 * n)
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n)
     (by rw [hFcard, ← pow_mul, mul_comm])
   have hperf : Group.IsPerfect (Bar2 Y) := ⟨hYn.1.1⟩
   obtain ⟨α⟩ := CFSG.HardMathSupport.Timmesfeld.FieldBonus.mulEquiv_statedSU_of_three_cover hgr
@@ -828,7 +827,7 @@ theorem R847E3.exists_orderOf_nine_normalizing_of_center_ne_bot
     rw [hTc0, pow_mul', uc22pwsu3_sq_sub_one (by omega : 1 ≤ n)]
     exact h9.trans (dvd_mul_left _ _)
   have : IsCyclic T := hTc
-  obtain ⟨z, hz⟩ := UCK.l3_exists_orderOf_eq (H := T) h9T
+  obtain ⟨z, hz⟩ := exists_orderOf_eq_of_dvd_natCard (H := T) h9T
   have hrq : CFSG.Open.pRank q (⊤ : Subgroup (Bar2 Y)) ≤ 1 :=
     uc22ine229_pRank_le_one_of_isSU3 hYn hq hq2
       (uc22ine229_not_dvd_two_pow_add_one hq hq2 hqn)
@@ -959,7 +958,7 @@ theorem R847E3.mem_suConj_range_of_opRes (h : UnitaryFieldData 2 n F)
   have : (psuConj h).range.Normal := (stdPinnedPSU3_stable (h := h) hn).normal
   have : N.Normal := inferInstance
   have : Finite F := h.finite
-  have : IsCyclic (F ≃+* F) := CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hNconj : ∀ b : unitaryIsom3 h, suConj h b ∈ N := by
     intro b
     change suDescend h hn (suConj h b) ∈ (psuConj h).range
@@ -1201,7 +1200,7 @@ theorem R847E3.two_le_pRank_normalizer_of_pgl_kernel_three
         calc _ ≤ 3 ^ 2 * 3 := Nat.mul_le_mul_left _ hcard
           _ = Nat.card A := by rw [hA27]; norm_num) hqr hXL hXq
     simpa using htwo
-  obtain ⟨b, hb, hbc⟩ := IsConcreteLE.not_le_iff_exists.1 hAL
+  obtain ⟨b, hb, hbc⟩ := not_le_iff_exists_mem_notMem.1 hAL
   have hbC : b ∉ centralizer (L : Set J) := fun h => hbc (hLC ▸ ⟨hb.2, h⟩)
   have hR : Nat.card (pglHom hK hmod A hpgl).range = 9 :=
     (card_eq_of_pgl hK hmod hA (by omega) hc3 hAc hpgl).2
@@ -1486,7 +1485,7 @@ theorem R847E3.two_le_pRank_normalizer_of_bar_su3
   have hXmd : Disjoint Xm π.ker := Subgroup.disjoint_def.2 fun hx hk =>
     UC6S846.eq_one_of_mem_isPGroup_of_mem_isPGroup hq hq2 hXmp hπk hx hk
   have hXbc : Nat.card Xb = q := by
-    rw [UC6S846.card_map_of_disjoint_ker π Xm hXmd,
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Xm hXmd,
       Nat.card_congr (subgroupOfEquivOfLe (hXY.trans hYM)).toEquiv, hXc]
   have hYmqr : CFSG.Open.pRank q Ym ≤ 1 := by
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup,
@@ -1551,7 +1550,7 @@ theorem r847E3SU3G4Res_dataOfSetup_of_rankTwo (hG3 : Gls3StronglyThreeEmbeddedPl
   have hSg := UC6S846.sigmaStd_dataOfSetup hS S
   have hsp := UC6S846.sp_of_mem_sig hSg (UC6S846.not_solvable_of_mem_calC hY) h3
   have hodd : Odd n := Nat.odd_iff.2 (by omega)
-  have hq7 : 7 ≤ q := uc22s218u_seven_le hodd hq hqn
+  have hq7 : 7 ≤ q := seven_le_of_prime_dvd_two_pow_sub_one hodd hq hqn
   have h9 := UCK.nine_dvd_two_pow_add_one n hodd (by omega)
   let k : Sec7Core4 G := Sec7Core4.ofThree hS S.M S.witness.maxLocal 3 Nat.prime_three
     (by norm_num) hsp (PartTwo.Three.normalizer_le_of_mem_sigmaOf S h3)

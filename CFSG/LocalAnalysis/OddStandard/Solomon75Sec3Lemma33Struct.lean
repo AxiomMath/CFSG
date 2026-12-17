@@ -36,7 +36,7 @@ theorem IsSec5Pair.exists_witness_mem (hp : IsSec5Pair X n z Z) {L : Subgroup X}
     rw [sup_comm]; exact zStar_le_pPrimeCoreOf_sup hp.sylow hu0
   have hZK : Z ≤ K0 X n (centralizer ({z} : Set X)) := hp.sylow.1.trans inf_le_left
   have hZN : Z ≤ normalizer (pPrimeCoreOf 2 (K0 X n (centralizer ({z} : Set X))) : Set X) :=
-    fun x hx => mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)
+    fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZK hx)
   have hOodd : Odd (Nat.card (pPrimeCoreOf 2 (K0 X n (centralizer ({z} : Set X))))) :=
     odd_card_oddCoreOf _
   have hu02 : u₀ ^ (2 ^ 1) = 1 := by
@@ -106,7 +106,7 @@ theorem IsSec5Pair.K0_normalizer_le (hA : HypA X) (hn : IsMaxAhatDeg X n)
   have hEuE : oTwoPrimeOf (E ⊓ centralizer ({u} : Set X)) ≤ E :=
     (oTwoPrimeOf_le _).trans inf_le_left
   exact le_of_covers_of_normalized hEuE ((covers_subgroupOf_iff hEuE).2 hEeq) hu.isTwoGenQuasi.1
-    (hEM.trans hMK) (fun c hc => mem_normalizer_of_map_conj_eq
+    (hEM.trans hMK) (fun c hc => Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
       (map_conj_K0 n (Subgroup.le_normalizer (hCz (hEC hc)))))
 
 theorem IsSec5Pair.K0_centralizer_le_sup_E (hp : IsSec5Pair X n z Z) :
@@ -146,7 +146,7 @@ theorem IsSec5Pair.le_closure_witnessSet (hp : IsSec5Pair X n z Z) :
   have hC : Subgroup.closure (witnessSet X n z Z) ≤ Z :=
     (Subgroup.closure_le Z).2 fun u hu => hu.1
   exact le_of_le_sup_of_isPGroup hC hp.isPGroup (odd_card_oddCoreOf _)
-    (fun x hx => mem_normalizer_pPrimeCoreOf_of_mem (hZK (hC hx))) (hp.sylow.1.trans h1)
+    (fun x hx => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hZK (hC hx))) (hp.sylow.1.trans h1)
 
 theorem IsSec5Pair.witnessSet_subset (hp : IsSec5Pair X n z Z) :
     witnessSet X n z Z ⊆ K0 X n (normalizer (Z : Set X)) := by

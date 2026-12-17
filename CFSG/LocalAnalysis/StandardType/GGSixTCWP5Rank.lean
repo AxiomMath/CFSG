@@ -45,11 +45,6 @@ private theorem w7K_bridge {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) (hΨ : Ψ
   rw [hcomp, hM]
   exact heq
 
-private theorem w7K_finite
-    {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (hΨ : IsRootComponent Ψ) : Ψ.Finite :=
-  (CFSG.Blueprint.Chevalley.finite_setOf_isRoot (τ := τ)).subset
-    (fun α hα => hΨ.isRoot α hα)
-
 private theorem w7K_lab_eq {lab' : CFSG.Assembly.LargeEvenLabel}
     (htag : markTag lab' = .PSL) (hrank : markRank lab' = 2)
     (hchar : markChar lab' = 2) (hdeg : markDeg lab' = 3) :
@@ -167,13 +162,13 @@ theorem uframeO_conclude_psl28
         (componentRoots (famCharHom a) i).ncard
         (twistKindOf S₁.ρ (componentRoots (famCharHom a) i)) n)
       (↥J ⧸ Subgroup.center ↥J) :=
-    ggHasLabel_of_mulEquiv hequiv.symm hhas
+    ggTP_hasLabel_of_mulEquiv hequiv.symm hhas
   have hcen : Subgroup.center (↥J ⧸ Subgroup.center ↥J) = ⊥ :=
-    center_quot_eq_bot_of_isQuasisimple hJ.2.2
+    HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hJ.2.2
   have hrank1 : compRank (componentRoots (famCharHom a) i) = 1 :=
     w7K_rank_eq_one hcen hJ28 hΛ hhasJ
   have hfin : (componentRoots (famCharHom a) i).Finite :=
-    w7K_finite (isRootComponent_componentRoots (i := i))
+    LocalAnalysis.GLTheoremA.I167.exc_component_finite (isRootComponent_componentRoots (i := i))
   have hfr : Module.finrank ℤ (Submodule.span ℤ (componentRoots (famCharHom a) i)) = 1 := by
     rw [w7K_bridge _ hfin, hrank1]
   have hC := fr₁.le_DimgO_of_commute hBN hJG hJ.2.2.1 hcent

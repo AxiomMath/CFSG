@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Steps
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3L30
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS3Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -35,7 +39,7 @@ theorem exists_zpowers_of_card_two (E : Subgroup (Perm (Fin 3))) (h : Nat.card E
     exact hx (by simpa using this)
   refine ⟨x.1, fun h1 => hx (Subtype.ext h1), by simpa using congrArg Subtype.val hx2, ?_⟩
   symm
-  refine eq_of_le_of_ne_bot_of_card_eq_two ?_ h ?_
+  refine eq_of_le_of_card_two ?_ h ?_
   · rw [Subgroup.zpowers_le]; exact x.2
   · intro hb
     apply hx
@@ -116,7 +120,7 @@ theorem s3_decomp (hA : fixW M (alternatingGroup (Fin 3)) ≠ ⊤)
     exact Subgroup.mul_mem _ (hU b (Subgroup.mem_top _) r hr) (Subgroup.inv_mem _ hr)
   refine ⟨commW M (alternatingGroup (Fin 3)) ⊤, hR, hcompl, ?_⟩
   have := Nat.card_congr e.toMulEquiv.toEquiv
-  rw [nat3_card] at this
+  rw [CFSG.Quasithin.F53Mod.card_nat3] at this
   exact this
 
 theorem commW_invol_card (hA : fixW M (alternatingGroup (Fin 3)) ≠ ⊤)
@@ -217,7 +221,7 @@ variable (X Z : Subgroup G)
 
 abbrev commGroupOfElem (hZ : IsElemAbelian 2 Z) : CommGroup ↥Z :=
   { (inferInstance : Group ↥Z) with
-    mul_comm := fun a b => Subtype.ext (isElemAbelian_comm hZ a.2 b.2) }
+    mul_comm := fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hZ a.2 b.2) }
 
 variable {X Z}
 
@@ -610,15 +614,6 @@ include hA in
 theorem Qv_le_stab_of_nbr {e : Geo H M} (he : e ∈ nbrs d) : Qv e ≤ stab d :=
   Qv_le_stab_of_mem_nbrs hA (show d ∈ nbrs e from (nbr_adj he).symm)
 
-omit [Finite G] in
-theorem le_centralizer_sup {L A B : Subgroup G} (hA : L ≤ Subgroup.centralizer (A : Set G))
-    (hB : L ≤ Subgroup.centralizer (B : Set G)) : L ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro z hz
-  rw [Subgroup.sup_eq_closure, Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  rintro h (hh | hh)
-  · exact Subgroup.mem_centralizer_iff.mp (hA hz) h hh
-  · exact Subgroup.mem_centralizer_iff.mp (hB hz) h hh
-
 include hA in
 theorem comm_Zv_le {K : Subgroup G} (hK : K ≤ stab d) : ⁅Zv d, K⁆ ≤ Zv d := by
   rw [Subgroup.commutator_le]
@@ -659,7 +654,7 @@ theorem map_psi_edge_ne {e e' : Geo H M} (he : e ∈ nbrs d) (he' : e' ∈ nbrs 
       ((stab d ⊓ stab e').subgroupOf (stab d)).map (psiAt hA hv) := by
   have hkerE : ∀ {ν : Geo H M}, ν ∈ nbrs d →
       (psiAt hA hv).ker ≤ ((stab d ⊓ stab ν).subgroupOf (stab d)) :=
-    fun hν x hx => Qv_le_edge hA hν ((psiAt_ker hA hv x).mp hx)
+    fun hν x hx => Qv_le_inf hA hν ((psiAt_ker hA hv x).mp hx)
   intro h
   apply inf_stab_ne_of_ne hA he he' hne
   have h1 := congrArg (Subgroup.comap (psiAt hA hv)) h
@@ -682,7 +677,7 @@ theorem Lv_le_center_of : Lv d e ≤ centerOf (stab d ⊓ stab e) := by
   have h28' := h28 hb2 d e (nbr_adj he) hb
   refine le_inf ((hLZ.trans (Zv_le_Qv hA d)).trans (Qv_le_inf hA he)) ?_
   rw [← h28']
-  exact le_centralizer_sup (hLZ.trans ((Zv_le_centerOf_Qv hA d).trans inf_le_right)) hQe
+  exact ClassicalInvolution.Q3.TL4.le_centralizer_sup (hLZ.trans ((Zv_le_centerOf_Qv hA d).trans inf_le_right)) hQe
 
 include hA hv hb h28 hb2 he hf ht in
 theorem Lv_le_Zv_inf_of : Lv d e ≤ Zv d ⊓ Zv e := by
@@ -709,28 +704,6 @@ theorem Z0v_decomp_of : Nat.card ↥(Z0v d) = 4 ∧ Z0v d ⊔ Nv d = Zv d ∧ Z0
   rw [Nv_eq hA]
   exact ZData.comm_decomp (D := zData hA hv) hf ht
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_forall_comm {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : ∀ w ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, w = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-        calc a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by group
-          _ = a1 * (a2 * b1) * b2 := by rw [← h a2 ha2 b1 hb1]
-          _ = a1 * a2 * (b1 * b2) := by group
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have := h a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact fun w hw => this hw
-
 include hA hv hb h28 hb2 he hf ht in
 theorem Zv_inf_Zv_eq_of : Zv d ⊓ Zv e = Lv d e ⊔ Nv d := by
   obtain ⟨hcard, hLZ0, -⟩ := Lv_facts_of hA hv hb h28 hb2 he hf ht
@@ -754,8 +727,8 @@ theorem Zv_inf_Zv_eq_of : Zv d ⊓ Zv e = Lv d e ⊔ Nv d := by
   apply le_antisymm _ (sup_le hLle hNle)
   intro x hx
   have hxZ : x ∈ Z0v d ⊔ Nv d := hsup ▸ hx.1
-  obtain ⟨a, ha, n, hn, rfl⟩ := exists_mul_of_mem_sup_of_forall_comm (fun a ha b hb =>
-    isElemAbelian_comm (isElemAbelian_Zv hA d) (hZ0Z ha) (hNZ hb)) x hxZ
+  obtain ⟨a, ha, n, hn, rfl⟩ := keyRR_mem_sup_of_comm (fun a ha b hb =>
+    StandardType.a8nr_comm_of_mem (isElemAbelian_Zv hA d) (hZ0Z ha) (hNZ hb)) x hxZ
   have hnS : n ∈ Zv d ⊓ Zv e := hNle hn
   have haS : a ∈ Zv d ⊓ Zv e := by
     have := (Zv d ⊓ Zv e).mul_mem hx ((Zv d ⊓ Zv e).inv_mem hnS)
@@ -783,14 +756,6 @@ theorem Zv_inf_Zv_eq_of : Zv d ⊓ Zv e = Lv d e ⊔ Nv d := by
         _ ≤ Zv e := inf_le_right
   exact (Lv d e ⊔ Nv d).mul_mem (Subgroup.mem_sup_left haL) (Subgroup.mem_sup_right hn)
 
-omit [Finite G] in
-theorem smul_mem_nbrs {g : ↥(H ⊔ M)} (hg : (g : G) ∈ stab d) {e : Geo H M} (he : e ∈ nbrs d) :
-    g • e ∈ nbrs d := by
-  have hd : g • d = d := smul_eq_of_mem_stab hg
-  have := (smul_adj g).mpr (nbr_adj he)
-  rw [hd] at this
-  exact this
-
 include hA hv hb h28 hb2 hf ht in
 theorem comm_eq_Lv_of {β d' : Geo H M} (hc : IsCritData d β d') (hcomm : ⁅Zv d, Zv d'⁆ ≠ ⊥) :
     ⁅Zv d, Zv d'⁆ = Lv d β := by
@@ -801,7 +766,7 @@ theorem comm_eq_Lv_of {β d' : Geo H M} (hc : IsCritData d β d') (hcomm : ⁅Zv
     have := hc.dist_eq'
     omega
   have hle : ⁅Zv d, Zv d'⁆ ≤ Lv d β := Subgroup.commutator_mono le_rfl hZ'Q
-  exact eq_of_le_of_ne_bot_of_card_eq_two hle
+  exact eq_of_le_of_card_two hle
     (Lv_facts_of hA hv hb h28 hb2 hc.adj hf ht).1 hcomm
 
 end Lines

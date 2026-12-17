@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitStatement412
@@ -40,15 +39,25 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjug
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Open.QuasithinDefs
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -64,18 +73,9 @@ structure SL2Facts (T : Type*) [Group T] (t : T) : Prop where
   card_center : Nat.card (center T) = 2
   unique : ∀ x : T, x * x = 1 → x = 1 ∨ x = t
 
-theorem ringChar_ne_two_of_odd {K : Type*} [Field K] [Finite K] (hK : Odd (Nat.card K)) :
-    ringChar K ≠ 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  intro h
-  have h2 := (FiniteField.even_card_iff_char_two (F := K)).1 h
-  rw [Nat.card_eq_fintype_card] at hK
-  rw [Nat.odd_iff] at hK
-  omega
-
 theorem sl2Facts_of_equiv {T : Type*} [Group T] {K : Type} [Field K] [Finite K]
     (hK : Odd (Nat.card K)) (e : T ≃* SL(2, K)) : SL2Facts T (e.symm (-1)) := by
-  have hk := ringChar_ne_two_of_odd hK
+  have hk := char_ne_two_of_odd_card hK
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hk
   have hne : (-1 : SL(2, K)) ≠ 1 := by
     intro h

@@ -1,6 +1,12 @@
 module
 
-public import CFSG.Quasithin.Recognition.RuRank3RuIsoData
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Ru.Iso7047
+public import CFSG.Quasithin.Recognition.RuRank3RuIsoDataInputs
+public import CFSG.Quasithin.Recognition.RuRank3Tits13
+public meta import CFSG.Quasithin.Recognition.RuRank3Tits13
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -28,21 +34,21 @@ theorem ruTreeElt_mem (x : ℕ) : ruTreeElt x ∈ ruP := by
 
 theorem rep_ruGens
     : ∀ h < 2, Rep 4060 ruGensA[h]! ([ruA0, ruA1].getD h 1) :=
-  rep_pair_getD rep_ruA0 rep_ruA1
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruA0 rep_ruA1
 
 theorem rep_ruGensInv
     : ∀ h < 2, Rep 4060 ruGensInvA[h]! ([ruA0, ruA1].getD h 1)⁻¹ :=
-  rep_pair_getD_inv (rep_ruInv rep_ruA0 ruBasic_check.1) (rep_ruInv rep_ruA1 ruBasic_check.2.1)
+  EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two_inv (rep_ruInv rep_ruA0 ruBasic_check.1) (rep_ruInv rep_ruA1 ruBasic_check.2.1)
 
 theorem rep_ruTreeElt
     {x : ℕ} (hx : x < 4060) : Rep 4060 (ruTreeArr x) (ruTreeElt x) := by
-  have h := allLt_spec ruIso_check.1 hx
+  have h := allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.1 hx
   rw [Bool.and_eq_true] at h
   exact rep_wordA_evalSigned rep_ruGens rep_ruGensInv _ h.1
 
 theorem ruTreeElt_apply_zero
     (x : Fin 4060) : ruTreeElt x 0 = x := by
-  have h := allLt_spec ruIso_check.1 x.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.1 x.2
   rw [Bool.and_eq_true, beq_iff_eq] at h
   apply Fin.ext
   rw [← rep_ruTreeElt x.2 0]
@@ -69,7 +75,7 @@ theorem card_ruStab_zero
   ⟨ruDArr[(j : ℕ)]! % 4060, Nat.mod_lt _ (by norm_num)⟩
 
 theorem ruB_val (j : Fin 1755) : (ruB j : ℕ) = ruDArr[(j : ℕ)]! := by
-  have h := allLt_spec ruIso_check.2.2.1 j.2
+  have h := allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.2.2.1 j.2
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact Nat.mod_eq_of_lt h.1
 
@@ -78,17 +84,17 @@ theorem ruB_injective : Function.Injective ruB := by
   have hv : ruDArr[(j : ℕ)]! = ruDArr[(j' : ℕ)]! := by rw [← ruB_val, ← ruB_val, h]
   by_contra hne
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hlt
-  · have := allLt_spec (allLt_spec ruIso_check.2.2.2.1 j'.2) hlt
+  · have := allLt_spec (allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.2.2.2.1 j'.2) hlt
     rw [bne_iff_ne] at this
     exact this hv.symm
-  · have := allLt_spec (allLt_spec ruIso_check.2.2.2.1 j.2) hlt
+  · have := allLt_spec (allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.2.2.2.1 j.2) hlt
     rw [bne_iff_ne] at this
     exact this hv
 
 theorem ruB_zero : ruB 0 = 1 := by
   apply Fin.ext
   rw [ruB_val]
-  exact ruIso_check.2.2.2.2
+  exact CertificateChecks.KernelSporSch.Iso7047.c7047.2.2.2.2
 
 @[expose] noncomputable def ruR0Gen (i : ℕ) : Equiv.Perm (Fin 4060) := permOfArr 4060 (ruR0Arr i)
 
@@ -96,7 +102,7 @@ theorem ruIso_gen_facts {i : ℕ} (hi : i < 4) :
     isInvA 4060 (ruR0Arr i) (invCand 4060 (ruR0Arr i)) = true ∧
     ruSift 4060 (ruField4060 3) ruJoinBase (ruR0Arr i) = true ∧ (ruR0Arr i)[0]! = 0 ∧
     ∀ j < 1755, (ruR0Arr i)[ruDArr[j]!]! = ruDArr[(titsGenArrs[i]!)[j]!]! := by
-  have h := allLt_spec ruIso_check.2.1 hi
+  have h := allLt_spec CertificateChecks.KernelSporSch.Iso7047.c7047.2.1 hi
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨h1, h2, h3, fun j hj => by simpa using allLt_spec h4 hj⟩
@@ -128,7 +134,7 @@ theorem ruR0Gen_ruB
     rw [Equiv.Perm.mul_apply]
     exact (hg (h x)).trans (hh x)
   inv_mem' := fun {g} hg x => by
-    rw [← hg (g⁻¹ x), perm_apply_inv]
+    rw [← hg (g⁻¹ x), perm_apply_inv_self]
 
 @[expose] noncomputable def ruBEquiv : Fin 1755 ≃ Set.range ruB :=
   Equiv.ofInjective ruB ruB_injective
@@ -160,7 +166,7 @@ theorem ruR0Gen_mem_DStab
   · rintro ⟨j', hj'⟩
     refine ⟨(titsGen i)⁻¹ j', ?_⟩
     apply (ruR0Gen i).injective
-    rw [← hj', ruR0Gen_ruB hi, perm_apply_inv]
+    rw [← hj', ruR0Gen_ruB hi, perm_apply_inv_self]
   · rintro ⟨j, rfl⟩
     exact ⟨titsGen i j, (ruR0Gen_ruB hi j).symm⟩
 
@@ -275,7 +281,7 @@ theorem ruQ_eq_R0
         Subgroup.card_le_of_le titsA_le_ruResD_ruQ
     _ ≤ Nat.card (ruQ.subgroupOf ruDStab) :=
         Nat.le_of_dvd Nat.card_pos (Subgroup.card_map_dvd _ _)
-    _ = Nat.card ruQ := card_subgroupOf_eq ruQ_le_DStab
+    _ = Nat.card ruQ := natCard_subgroupOf ruQ_le_DStab
 
 theorem ruR0_le_DStab
     : ruR0 ≤ ruDStab := by

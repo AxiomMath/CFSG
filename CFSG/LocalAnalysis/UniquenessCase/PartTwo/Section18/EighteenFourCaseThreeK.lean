@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourCa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RTheta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RModel
 public import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

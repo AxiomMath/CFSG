@@ -11,19 +11,6 @@ open CFSG.RankThree.PartTwo
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
-private theorem kfParLie_sylowTwoOf {X : Type} [Group X] [Finite X] {T : Subgroup X}
-    (hT : IsSylowOf 2 T ⊤) : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤ := by
-  obtain ⟨h1, h2, h3⟩ := (CFSG.ABGLocalTools.isSylowOf_iff).1 hT
-  exact ⟨h1, h2, h3⟩
-
-private theorem kfParLie_solvOver_sl3 {K : Type} [Field K] [Finite K] [CharP K 2]
-    (hK4 : ∃ s : Finset K, s.card = 4) :
-    CFSG.Quasithin.H13.NQCat.SolvOver (Matrix.SpecialLinearGroup (Fin 3) K)
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 K) := by
-  intro A hUA hA
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.normalizer_unitriangular]
-  exact CFSG.Quasithin.H13.NQCat.SL3.le_upperTriangular_of_isSolvable hK4 hUA hA
-
 private theorem kfParLie_solvOver_sl3_iso {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 2 ≤ n)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 n)) {U : Subgroup X}
     (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤) :
@@ -35,8 +22,8 @@ private theorem kfParLie_solvOver_sl3_iso {X : Type} [Group X] [Finite X] {n : �
     (K := GaloisField 2 n) 2 (n := 3) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf
       (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 (GaloisField 2 n)) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-  exact CFSG.Quasithin.H13.NQCat.solvOver_of_sylow (kfParLie_solvOver_sl3 hK4) hU₀ e.symm hU
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
+  exact CFSG.Quasithin.H13.NQCat.solvOver_of_sylow (Quasithin.H13.F5113.solvOver_sl3 hK4) hU₀ e.symm hU
 
 private theorem kfParLie_solvOver_psl {X : Type} [Group X] [Finite X] {m n : ℕ} (hm : 2 ≤ m)
     (hn : 2 ≤ n) (e : X ≃* projSL m (GaloisField 2 n)) {U : Subgroup X}
@@ -111,7 +98,7 @@ theorem kfPar_lie_q4
       Nonempty (X ≃* projSL 4 (GaloisField 2 2)) ∨ Nonempty (X ≃* projSU 4 2 3)) :
     NoInvertingInParabolic X ∧ NoSquareInvertingInParabolic X := by
   refine noInverting_of_solvOver (fun T D hT hTD hD => ?_)
-  have hU := kfParLie_sylowTwoOf hT
+  have hU := LocalAnalysis.RankThreeUC.S15.K21dTitsProof.isSylowTwoOf_of_isSylowOf_two hT
   have hS : CFSG.Quasithin.H13.NQCat.SolvOver X T := by
     rcases hX with ⟨n, hn, hfam⟩ | hfam | hfam
     · rcases hfam with hSL | hPSL | hPSp | hG2

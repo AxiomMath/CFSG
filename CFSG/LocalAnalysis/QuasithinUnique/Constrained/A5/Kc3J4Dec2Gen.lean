@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -50,10 +51,10 @@ theorem exists_second_fixed_point {X : Type*} [Fintype X] [DecidableEq X] (σ : 
   have hp : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   by_contra hno
   have hno' : ∀ b : X, b ≠ a → σ b ≠ b := fun b hb hb' => hno ⟨b, hb, hb'⟩
-  have hcard := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ) (by simpa using hσ)
-  have hsupp : σ.supportᶜ = {a} := by
+  have hcard := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ) (by simpa using hσ)
+  have hsupp : σ.supportFinsetᶜ = {a} := by
     ext b
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hb
       by_contra hba
@@ -380,59 +381,9 @@ theorem exists_order_five_centralizing_centralizer (V : Set G) (x n : G)
 
 end Centralizer
 
-theorem mem_normalizer_of_forward {G : Type*} [Group G] [Finite G] (V : Subgroup G) (x : G)
-    (h : ∀ v ∈ V, x * v * x⁻¹ ∈ V) : x ∈ Subgroup.normalizer (V : Set G) := by
-  have hpow : ∀ k : ℕ, ∀ v ∈ V, x ^ k * v * (x ^ k)⁻¹ ∈ V := by
-    intro k
-    induction k with
-    | zero => intro v hv; simpa using hv
-    | succ k ih =>
-      intro v hv
-      have h1 := h _ (ih v hv)
-      have e : x ^ (k + 1) * v * (x ^ (k + 1))⁻¹ = x * (x ^ k * v * (x ^ k)⁻¹) * x⁻¹ := by
-        rw [pow_succ']
-        group
-      rw [e]
-      exact h1
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h v, fun hv => ?_⟩
-  have hN : 0 < orderOf x := orderOf_pos x
-  have h1 := hpow (orderOf x - 1) _ hv
-  have e : x ^ (orderOf x - 1) * (x * v * x⁻¹) * (x ^ (orderOf x - 1))⁻¹ = v := by
-    have hx : x ^ (orderOf x - 1) * x = 1 := by
-      rw [← pow_succ, Nat.sub_add_cancel hN, pow_orderOf_eq_one]
-    have hx' : x ^ (orderOf x - 1) = x⁻¹ := eq_inv_of_mul_eq_one_left hx
-    rw [hx']
-    group
-  rwa [e] at h1
-
 section Conj
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem le_relIndex_centralizer_of_conj (K : Subgroup G) (y : G) {n : ℕ} (q : Fin n → G)
-    (hq : ∀ i, q i ∈ K) (hinj : Function.Injective fun i => q i * y * (q i)⁻¹) :
-    n ≤ (Subgroup.centralizer ({y} : Set G)).relIndex K := by
-  let H := (Subgroup.centralizer ({y} : Set G)).subgroupOf K
-  let f : Fin n → K ⧸ H := fun i => QuotientGroup.mk ⟨q i, hq i⟩
-  have hf : Function.Injective f := by
-    intro i j hij
-    apply hinj
-    have h1 : (⟨q i, hq i⟩ : K)⁻¹ * ⟨q j, hq j⟩ ∈ H := QuotientGroup.eq.1 hij
-    rw [Subgroup.mem_subgroupOf] at h1
-    have h2 := Subgroup.mem_centralizer_iff.1 h1 y rfl
-    have h3 : q i * y * (q i)⁻¹ * q j = q j * y := by
-      have h4 : y * ((q i)⁻¹ * q j) = (q i)⁻¹ * q j * y := h2
-      calc q i * y * (q i)⁻¹ * q j = q i * (y * ((q i)⁻¹ * q j)) := by group
-        _ = q i * ((q i)⁻¹ * q j * y) := by rw [h4]
-        _ = q j * y := by group
-    show q i * y * (q i)⁻¹ = q j * y * (q j)⁻¹
-    calc q i * y * (q i)⁻¹ = (q i * y * (q i)⁻¹ * q j) * (q j)⁻¹ := by group
-      _ = q j * y * (q j)⁻¹ := by rw [h3]
-  have h := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_fin] at h
-  exact h
 
 theorem le_relIndex_inf_centralizer_of_conj (K : Subgroup G) (y : G) {n : ℕ} (q : Fin n → G)
     (hq : ∀ i, q i ∈ K) (hinj : Function.Injective fun i => q i * y * (q i)⁻¹) :

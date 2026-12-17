@@ -17,22 +17,9 @@ open CFSG.Monster.AxisCount CFSG.Monster.Generated CFSG.YGroups.Y443 CFSG.YGroup
   CFSG.KC.MonPcSeven
 open CFSG.KC.BM.PcFive (V6 QV nth psi nfQ)
 
-theorem gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k := by
-  induction k with
-  | zero => simp [powL, gw_nil]
-  | succ k ih =>
-    have hs : powL (k + 1) w = w ++ powL k w := by simp [powL, List.replicate_succ]
-    rw [hs, gw_append, ih, pow_succ]
-
-theorem gw_flatten_reverse (Ls : List (List Native.Gen)) :
-    gw (Ls.reverse.flatten) = (Ls.map gw).prod := by
-  induction Ls with
-  | nil => simp [gw_nil]
-  | cons x xs ih => simp [List.reverse_cons, gw_append, ih]
-
 theorem gw_Wrho (wo : List ℕ) : gw (Wrho wo) = (wo.map fun k => gw (wq[k]!)).prod := by
   unfold Wrho
-  rw [gw_flatten_reverse, List.map_map]
+  rw [HardMathSupport.Dickson.I271.TabMSeven.gw_reverse_flatten, List.map_map]
   rfl
 
 @[expose, reducible] noncomputable def gq (k : ℕ) : Gmat := gw wq[k]!
@@ -47,7 +34,7 @@ theorem gq_pow {i : ℕ} (hi : i < 6) : gq i ^ 7 = 1 := by
     (by
       unfold pcPairs
       exact List.mem_append_left _ (List.mem_map.2 ⟨i, List.mem_range.2 hi, rfl⟩))
-  rw [gw_powL, gw_nil] at h
+  rw [AGLEmbedding.Norton.MON11_13.gw_powL, gw_nil] at h
   exact h
 
 theorem gq_conj {i j : ℕ} (hi : i < 6) (hj : j < 6) (hij : i < j) :

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterTransfer
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_4
 
 public section
 
@@ -109,16 +112,11 @@ theorem twoAdic_autCentralizer_le_of_cover {H : Type} [Group H] [Finite H] {L K 
     twoAdic (autCentralizer L K) ≤ 2 :=
   twoAdic_le_two_of_card_le_four _ (card_autCentralizer_le_of_cover hL hout hC)
 
-theorem commutator_map_conj {K : Subgroup X} (hK : ⁅K, K⁆ = K) (g : X) :
-    ⁅K.map (MulAut.conj g).toMonoidHom, K.map (MulAut.conj g).toMonoidHom⁆ =
-      K.map (MulAut.conj g).toMonoidHom := by
-  rw [← Subgroup.map_commutator, hK]
-
 theorem map_conj_eq_of_bar_map_le [Finite X] {K : Subgroup X} (hK : ⁅K, K⁆ = K) {g : X}
     (h : (bar K).map (MulAut.conj (g : X ⧸ center X)).toMonoidHom ≤ bar K) :
     K.map (MulAut.conj g).toMonoidHom = K := by
   have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    refine le_of_perfect_le_sup_central (Z' := center X) le_rfl (commutator_map_conj hK g) ?_
+    refine le_of_perfect_le_sup_central (Z' := center X) le_rfl (commutator_map_conj_self hK g) ?_
     rintro _ ⟨k, hk, rfl⟩
     have hmk : ((g * k * g⁻¹ : X) : X ⧸ center X) ∈ bar K := by
       have := h (Subgroup.mem_map_of_mem _ (mk_mem_bar_of_mem hk))
@@ -151,7 +149,7 @@ theorem sup_conj_eq_top [Finite X] {K : Subgroup X} (hK : ⁅K, K⁆ = K)
   rw [eq_top_iff]
   calc (⊤ : Subgroup X) = ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ := hX.symm
     _ = ⁅M ⊔ center X, M ⊔ center X⁆ := by rw [hMZ]
-    _ ≤ ⁅M, M⁆ := commutator_sup_central_le le_rfl
-    _ ≤ M := commutator_le_self M
+    _ ≤ ⁅M, M⁆ := StandardType.ClassicalPosition.NbrLeaf.commutator_sup_central_le le_rfl
+    _ ≤ M := sd_commutator_self_le M
 
 end CFSG.EvenSporadicStandard.Induction.Cover

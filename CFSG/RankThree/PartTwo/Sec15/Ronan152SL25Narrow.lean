@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec15.Item152ConfBProofWE
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -111,11 +112,11 @@ theorem inf_centralizer_le_centralizer_of_j2 {A L : Subgroup G} {c : G} (h : Sec
   set Px := P ⊓ Subgroup.centralizer ({x} : Set G) with hPx
   have hPxN : Px ≤ Subgroup.normalizer (Lx : Set G) := inf_le_right.trans hCN
   have hAPx : A ≤ Subgroup.normalizer (Px : Set G) :=
-    Late.le_normalizer_inf hAP (hAC.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAP (hAC.trans Subgroup.le_normalizer)
   have hbot : Px ⊓ Lx = ⊥ :=
     eq_bot_of_le_normalizer_of_j2 ⟨eJ⟩ hp hp3 (hP.to_le (inf_le_left.trans inf_le_left))
       inf_le_right (h.isE27'.isPGroup.to_le inf_le_left) inf_le_right hAL9
-      (inf_le_left.trans (Late.le_normalizer_inf hAPx (hAC.trans hCN)))
+      (inf_le_left.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAPx (hAC.trans hCN)))
   intro w hw
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
@@ -174,7 +175,7 @@ theorem false_of_omegaA_ncard_twelve (h134 : Item134) (h48 : Sec4.Item4_8) {A L 
     refine lt_of_le_of_ne hB.1 fun hBA => ?_
     rw [hBA, hA.2] at hB9
     norm_num at hB9
-  obtain ⟨y, hyA, hyB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyA, hyB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hy1 : y ≠ 1 := fun h1 => hyB (h1 ▸ B.one_mem)
   have hyb : y ∉ Subgroup.zpowers b := fun hyb => hyB (Subgroup.zpowers_le.mpr hbB hyb)
   set E := Subgroup.closure ({b, y} : Set G) with hE

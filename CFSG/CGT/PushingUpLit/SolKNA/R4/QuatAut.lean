@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -68,16 +70,6 @@ theorem par_pow_two (hm : 1 ≤ m) : par m ((2 ^ m : ℕ) : ZMod (2 * 2 ^ m)) = 
 end Parity
 
 section Aut
-
-theorem a_pow_nat {n : ℕ} (i : ZMod (2 * n)) (k : ℕ) :
-    (a i : QuaternionGroup n) ^ k = a ((k : ZMod (2 * n)) * i) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, a_mul_a]
-    congr 1
-    push_cast
-    ring
 
 theorem aut_data {m : ℕ} (hm : 2 ≤ m) (φ : QuaternionGroup (2 ^ m) →* QuaternionGroup (2 ^ m))
     (hφ : Function.Injective φ) :
@@ -357,9 +349,6 @@ theorem conj_comp {g h : G} (hg : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) (hh : ∀ q
   rw [← conj_eq e hg, ← conj_eq e hh]
   group
 
-theorem comm_of_conj_eq {g q : G} (h : g * q * g⁻¹ = q) : q * g = g * q :=
-  (mul_inv_eq_iff_eq_mul.mp h).symm
-
 end Transport
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4.QAut
@@ -384,7 +373,7 @@ theorem pow_exponent_comm (hr : 4 ≤ r) {g : G} (hg : ∀ q ∈ Q, g * q * g⁻
   have h1 := pow_conj_eq e hg (2 ^ (r - 1)) y
   rw [hN, iter_eq_self hp ha hxa y] at h1
   rw [hN]
-  exact (comm_of_conj_eq h1).symm
+  exact (eq_of_conj_eq h1).symm
 
 theorem exists_comm_of_four (hr : 4 ≤ r) {c₁ c₂ : G} (hc₁ : ∀ q ∈ Q, c₁ * q * c₁⁻¹ ∈ Q)
     (hc₂ : ∀ q ∈ Q, c₂ * q * c₂⁻¹ ∈ Q)
@@ -403,14 +392,14 @@ theorem exists_comm_of_four (hr : 4 ≤ r) {c₁ c₂ : G} (hc₁ : ∀ q ∈ Q,
     (e.symm _).2
   rcases zmod_two_cases (par (r - 2) l₁) with h0 | h0
   · exfalso
-    refine hna ⟨_, hum, hu4, comm_of_conj_eq ?_⟩
+    refine hna ⟨_, hum, hu4, eq_of_conj_eq ?_⟩
     rw [conj_eq e hc₁, ha₁, (a_half_fixed_iff (by omega) hl₁).mpr h0]
   · rcases zmod_two_cases (par (r - 2) l₂) with h2 | h2
     · left
-      refine ⟨_, hum, hu4, comm_of_conj_eq ?_⟩
+      refine ⟨_, hum, hu4, eq_of_conj_eq ?_⟩
       rw [conj_eq e hc₂, ha₂, (a_half_fixed_iff (by omega) hl₂).mpr h2]
     · right
-      refine ⟨_, hum, hu4, comm_of_conj_eq ?_⟩
+      refine ⟨_, hum, hu4, eq_of_conj_eq ?_⟩
       have hl : α₁ * α₂ = 2 * (2 * l₁ * l₂ + l₁ + l₂) + 1 := by
         rw [hl₁, hl₂]
         ring
@@ -432,7 +421,7 @@ theorem orderOf_swap_mul (hr : 4 ≤ r) {s : G} (hs : ∀ q ∈ Q, s * q * s⁻�
     rcases zmod_two_cases (par (r - 2) l) with h0 | h0
     · exfalso
       refine hno ⟨((e.symm (a ((2 ^ (r - 2 - 1) : ℕ) : ZMod (2 * 2 ^ (r - 2)))) : ↥Q) : G),
-        (e.symm _).2, ?_, comm_of_conj_eq ?_⟩
+        (e.symm _).2, ?_, eq_of_conj_eq ?_⟩
       · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, orderOf_a_half (by omega)]
       · rw [conj_eq e hs, ha, (a_half_fixed_iff (by omega) hl).mpr h0]
     · exact h0
@@ -444,7 +433,7 @@ theorem orderOf_swap_mul (hr : 4 ≤ r) {s : G} (hs : ∀ q ∈ Q, s * q * s⁻�
       have hbj : β + α * (-(b * v)) = -(b * v) := by
         rw [hb, hl]
         linear_combination (-2 * b) * hv
-      refine hno ⟨((e.symm (xa (-(b * v))) : ↥Q) : G), (e.symm _).2, ?_, comm_of_conj_eq ?_⟩
+      refine hno ⟨((e.symm (xa (-(b * v))) : ↥Q) : G), (e.symm _).2, ?_, eq_of_conj_eq ?_⟩
       · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, orderOf_xa]
       · rw [conj_eq e hs, hxa, hbj]
     · exact h0

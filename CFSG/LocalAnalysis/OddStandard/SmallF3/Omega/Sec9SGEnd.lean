@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9STEnd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Main
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9SGB
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

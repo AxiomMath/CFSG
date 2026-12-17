@@ -193,7 +193,7 @@ theorem oddTranspListAlt_of_fi24 {X : Type} [Group X] [Finite X] {s : X}
 theorem oddTranspListThreeTranspFischer_holds :
     OddTranspListThreeTranspFischer := by
   intro X _ _ s hs hodd hncl hO2 hOZ hder h3 hFi
-  have hZ := CFSG.Timmesfeld.Bridge.Asc72.CentralQuot.odd_card_center hO2
+  have hZ := GroupTheory.odd_card_center_of_pCore hO2
   rcases hFi with ⟨φ, -, huniq⟩ | ⟨φ, -, huniq⟩ | ⟨φ, -, huniq⟩
   · exact oddTranspListAlt_of_fi22 hs hZ φ huniq
   · exact oddTranspListAlt_of_fi23 hs hZ φ huniq

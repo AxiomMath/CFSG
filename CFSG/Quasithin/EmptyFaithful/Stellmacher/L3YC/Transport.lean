@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Thm1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -60,10 +62,10 @@ theorem exists_e_x2 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQT
   refine ⟨y, x, s₁, s₂, hyY, hy3, hxL, hx3, hxy, hxu, hxn, hs₁S, hs₂S, h2₁, h2₂, hs₁y, hs₁x, hs₂x,
     hs₂y, hyL, ((oTwoUpper_le _) hyL).2, ?_, ?_, ?_, ?_, ?_, hconjS _ hs₁S, hconjS _ hs₂S, ?_, ?_,
     ?_, ?_⟩
-  · have := orderOf_conj_eq t'⁻¹ y
+  · have := Monster.GMS.orderOf_conj_aux t'⁻¹ y
     rw [inv_inv] at this
     rw [this, hy3]
-  · have := orderOf_conj_eq t'⁻¹ x
+  · have := Monster.GMS.orderOf_conj_aux t'⁻¹ x
     rw [inv_inv] at this
     rw [this, hx3]
   · calc (t'⁻¹ * y * t') * (t'⁻¹ * x * t') = t'⁻¹ * (y * x) * t' := by group

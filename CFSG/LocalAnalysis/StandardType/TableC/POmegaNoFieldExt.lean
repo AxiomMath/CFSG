@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixFiveKnownForms
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitKGOmModel
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatTypeDet
 import CFSG.RankThree.PartOne.S11d.OrthModels
@@ -41,13 +40,13 @@ theorem not_fieldExtCase_of_mulEquiv_orthDerived
   rcases CFSG.GroupTheory.WeirSylow.exists_isometry_quadPlus_or_quadMinus R hR (by omega) hdim
     with he | ⟨b, c, hirr, he⟩
   · obtain ⟨e'⟩ := he
-    have hLM := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (centerQuotientEquivSelf hZG).symm
+    have hLM := Blueprint.LieModel.of_mulEquiv (centerQuotientEquivSelf hZG).symm
       (lieModel_of_orthDerived_plus hm4 hf hF e' e)
     obtain ⟨-, -, hf'⟩ := CFSG.SeitzReduction.OmegaPilot.lieModel_POmega_two_unique (Or.inl rfl)
       hLM hL'
     omega
   · obtain ⟨e'⟩ := he
-    have hLM := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (centerQuotientEquivSelf hZG).symm
+    have hLM := Blueprint.LieModel.of_mulEquiv (centerQuotientEquivSelf hZG).symm
       (lieModel_of_orthDerived_minus hm4 hf hF hirr e' e)
     obtain ⟨-, -, hf'⟩ := CFSG.SeitzReduction.OmegaPilot.lieModel_POmega_two_unique (Or.inr rfl)
       hLM hL'

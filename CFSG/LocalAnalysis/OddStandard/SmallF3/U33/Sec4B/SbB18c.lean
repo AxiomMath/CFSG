@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbB18b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbE17a
 public import CFSG.GroupTheory.CoprimeCentralizerCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,23 +13,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
-
-omit [Finite G] in
-private lemma centralizer_zpowers_eq (rho : G) :
-    Subgroup.centralizer (Subgroup.zpowers rho : Set G) =
-      Subgroup.centralizer ({rho} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-private lemma le_normalizer_of_normalIn {A B : Subgroup G} (h : NormalIn A B) :
-    B ≤ Subgroup.normalizer (A : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => h.2 g hg a ha, fun ha => ?_⟩
-  have hmem := h.2 g⁻¹ (B.inv_mem hg) (g * a * g⁻¹) ha
-  have heq : g⁻¹ * (g * a * g⁻¹) * (g⁻¹)⁻¹ = a := by group
-  rwa [heq] at hmem
 
 private lemma cover (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {X : Subgroup G}
     (hΞX : ctxXi t tau x₁ x₂ rho ≤ X)
@@ -56,7 +40,7 @@ private lemma cover (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) {X : Subgr
     exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h) (by norm_num)
   have hmain := CFSG.GroupTheory.inf_centralizer_sup_eq_of_commutator_le
     (p := 3) hΞX hRX hRN hR hN hcomm
-  rwa [centralizer_zpowers_eq rho] at hmain
+  rwa [centralizer_zpowers' rho] at hmain
 
 theorem l18_OK_eq_Xi_sup (hc : Ctx18B t L S x₁ x₂ lam rho tau om 𝒮) :
     ctxOK t tau x₁ x₂ rho = ctxXi t tau x₁ x₂ rho ⊔ closure {t, om} := by

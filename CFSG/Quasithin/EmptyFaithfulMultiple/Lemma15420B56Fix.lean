@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Avg
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,12 +14,6 @@ open CFSG.Open (pCoreOf quasithinGenFitting quasithinG2)
 open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
 namespace FFL
-
-theorem toAdd_permAct_mul_inv {m : ℕ} (σ : Equiv.Perm (Fin m)) (x : G6.PermMod m) (i : Fin m) :
-    Multiplicative.toAdd (G6.permAct m σ x * x⁻¹) i =
-      Multiplicative.toAdd x (σ⁻¹ i) - Multiplicative.toAdd x i := by
-  rw [toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, G6.permAct_apply]
-  exact (sub_eq_add_neg _ _).symm
 
 theorem altDn_mem_ker_iff {m : ℕ} (σ : Equiv.Perm (Fin m)) (hm : 0 < m) {x : G6.PermMod m}
     (hx : x ∈ G6.coreMod m) :
@@ -69,28 +65,28 @@ theorem fix_or_lin2_of_b42
     ⟨K, _, _, Γ₀, -, -, hhat, -, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ |
     ⟨π, hπ⟩ | ⟨π, hπ⟩
   · exact Or.inr ⟨n, hn⟩
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS le_rfl hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_sp4 hV hS hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_g2 hV hS hπ)
   ·
     exfalso
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hle : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K :=
       Subgroup.commutator_le.2 fun x hx y hy => by
         rw [commutatorElement_def]
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hy)
           (Subgroup.inv_mem _ hx)) (Subgroup.inv_mem _ hy)
-    have h1 := card_eq_of_realizesVia (zornQ_faithful hle) hπ
+    have h1 := B5.G2D.card_eq_gam (zornQ_faithful hle) hπ
     change Nat.card ↥L = Nat.card ↥⁅quasithinG2 K, quasithinG2 K⁆ at h1
     rw [card_commutator_quasithinG2 (by simpa using hK)] at h1
     exact hN.2.2 h1
   ·
     left
     obtain ⟨T₀, hT₀, γ, hγ3, hD⟩ := exists_fixesFixed_altDn (m := 5) le_rfl (by norm_num)
-    have hinj := G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful le_rfl) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (H13.altDn_faithful_of_five_le le_rfl) hπ
     have hγ3' : γ ^ 3 = 1 := by rw [← hγ3, pow_orderOf_eq_one]
     refine exists_fix_of_realizesVia hV hS hπ hT₀ hγ3' ?_ hD
     intro h
@@ -98,30 +94,30 @@ theorem fix_or_lin2_of_b42
     rw [h1, orderOf_one] at hγ3
     omega
   · exfalso
-    have h1 := card_eq_of_realizesVia (G64.altDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 6)) at h1
-    rw [card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     exact hN.1 (by rw [h1]; decide)
   · exfalso
-    have h1 := card_eq_of_realizesVia (G64.altDn_faithful (by norm_num)) hπ
+    have h1 := B5.G2D.card_eq_gam (H13.altDn_faithful_of_five_le (by norm_num)) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     exact hN.2.1 (by rw [h1]; decide)
   · exfalso
-    have h1 := card_eq_of_realizesVia (G64.a7Four_faithful α) hπ
+    have h1 := B5.G2D.card_eq_gam (FFC.a7Four_faithful α) hπ
     change Nat.card ↥L = Nat.card ↥(alternatingGroup (Fin 7)) at h1
-    rw [card_alt (by norm_num)] at h1
+    rw [card_altGroup (by norm_num)] at h1
     exact hN.2.1 (by rw [h1]; decide)
   ·
     exfalso
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
-      ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ, hπ.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
     have h1 := Nat.card_congr (Subgroup.centerCongr e).toEquiv
     rw [hhat.2.1, hZ, Subgroup.card_bot] at h1
     omega
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS (by norm_num) hπ)
-  · have := charP_two_of_card hK
+  · have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     exact Or.inl (fix_of_nat hV hS (by norm_num) hπ)
   · exact Or.inl (fix_of_extSq4 hV hS hπ)
   · exact Or.inl (fix_of_extSq5 hV hS hπ)
@@ -139,8 +135,8 @@ theorem fix_or_lin2_of_b51
   · exact fix_or_lin2_of_b42 hV hS hN hZ hB
   ·
     left
-    have := charP_two_of_card hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) (hreal 0)
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
     refine fix_of_sum hS le_rfl hinj fun v hv hT => ?_
     rw [← hsup] at hv
     refine fix_of_iSup I (fun i => disjoint_iff.mp (hind i)) (fun t ht i w hw => ?_)
@@ -150,7 +146,7 @@ theorem fix_or_lin2_of_b51
   ·
     left
     have hn4 : 4 ≤ n := by omega
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) h₁
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) h₁
     refine fix_of_sum hS (by omega) hinj fun v hv hT => ?_
     rw [← hU] at hv
     refine fix_of_sup hU0 (fun t ht w hw => ?_) (fun t ht w hw => ?_)
@@ -162,7 +158,7 @@ theorem fix_or_lin2_of_b51
       exact h₂.2.2.2.1 (π τ) w hw
   ·
     left
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _)
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _)
       (hreal ⟨0, hk1⟩)
     refine fix_of_sum hS (by omega) hinj fun v hv hT => ?_
     rw [← hsup, bot_sup_eq] at hv
@@ -180,14 +176,14 @@ theorem b51Part1_of_b56 (h56 : AsB56) (hV : ∀ v : V, v * v = 1) {Γ L : Subgro
   obtain ⟨hLG, hB53⟩ := b53Hyp_ffJ hQ hq hZ hC hLΓ hn hoff
   have hL1 : L ≠ ⊥ := by
     intro h
-    have : Nontrivial ↥L := nontrivial_of_isQuasisimple hq
+    have : Nontrivial ↥L := LocalCores.isQuasisimple_nontrivial hq
     rw [h] at this
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
   have hG1 : ffJ Γ ≠ ⊥ := fun h => hL1 (le_bot_iff.mp (h ▸ hLG))
   have hΓL := le_normalizer_of_normal hLΓ hn
   have hdich : ∀ H ≤ ffJ Γ, ffJ Γ ≤ Subgroup.normalizer (H : Set (MulAut V)) →
       L ≤ H ∨ H = ⊥ := fun H hH hGH =>
-    le_or_eq_bot hq hZ hC (hH.trans (ffJ_le Γ)) (hLG.trans hGH) ((hH.trans (ffJ_le Γ)).trans hΓL)
+    le_or_eq_bot hq hZ hC (hH.trans (Bridge.TypeList.ffJ_le_self Γ)) (hLG.trans hGH) ((hH.trans (Bridge.TypeList.ffJ_le_self Γ)).trans hΓL)
   have hV2 : ∀ v : V, v ^ 2 = 1 := fun v => by rw [sq]; exact hV v
   rcases h56 V hV2 (ffJ Γ) hG1 hB53 with ⟨hqF, ⟨h1, -⟩, -⟩ | h2 | h3 | h4 | h5
   ·
@@ -196,9 +192,9 @@ theorem b51Part1_of_b56 (h56 : AsB56) (hV : ∀ v : V, v * v = 1) {Γ L : Subgro
       have hGF : ffJ Γ ≤ Subgroup.normalizer (quasithinGenFitting (ffJ Γ) : Set (MulAut V)) :=
         Subgroup.le_normalizer.trans (normalizer_le_normalizer_quasithinGenFitting _)
       rcases hdich _ hF hGF with hLF | hb
-      · exact eq_of_isQuasisimple hq hqF hLF ((hF.trans (ffJ_le Γ)).trans hΓL)
+      · exact eq_of_isQuasisimple hq hqF hLF ((hF.trans (Bridge.TypeList.ffJ_le_self Γ)).trans hΓL)
       · exfalso
-        have := nontrivial_of_isQuasisimple hqF
+        have := LocalCores.isQuasisimple_nontrivial hqF
         rw [hb] at this
         exact (Subgroup.nontrivial_iff_ne_bot _).mp this rfl
     rw [hFL] at h1
@@ -226,7 +222,7 @@ theorem mem_of_fix_nat_two {L : Subgroup (MulAut V)} {U Z : Subgroup V} {K : Typ
     [CharP K 2] {π : (FFModel.nat (StatedSL 2 K)).Gam →* ↥L}
     (hπ : (FFModel.nat (StatedSL 2 K)).RealizesVia L U Z π) {ℓ : ↥L} (hℓ3 : ℓ ^ 3 = 1)
     (hℓ1 : ℓ ≠ 1) {u : V} (hu : u ∈ U) (hfix : (ℓ : MulAut V) u = u) : u ∈ Z := by
-  have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   obtain ⟨γ, hγ⟩ := hπ.1 ℓ
   have hγ3 : γ ^ 3 = 1 := hinj (by rw [map_pow, hγ, hℓ3, map_one])
   have hγ1 : γ ≠ 1 := fun h => hℓ1 (by rw [← hγ, h, map_one])

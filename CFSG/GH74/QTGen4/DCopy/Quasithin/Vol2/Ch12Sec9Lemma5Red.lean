@@ -82,7 +82,7 @@ theorem lemma12_9_5_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h37
       (hK₁n.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K₁))
       (LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
   have hO₂G₁T : pCoreOf 2 G₁ ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁)
   have hO₂L₁T : pCoreOf 2 G₁ ≤ pCoreOf 2 (L₁ ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hO₂G₁T.trans le_sup_right)
       ((sup_le hL₁G₁ hTG₁).trans (LieType.BorelTits.le_normalizer_pCoreOf 2 G₁))
@@ -99,7 +99,7 @@ theorem lemma12_9_5_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h37
       oTwoUpper (oTwoUpper (L ⊓ Subgroup.normalizer (V₁ : Set G)))
     exact Subgroup.closure_mono fun x hx => ⟨Subgroup.subset_closure hx, hx.2⟩
   have hO2L₁Q : oTwoUpper (L₁ ⊔ Q) = L₁ := by
-    refine le_antisymm (oTwoUpper_le_of_normal_sup le_sup_left
+    refine le_antisymm (oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2 hL₁Q) hQ2 le_sup_right
       le_rfl) ?_
     calc L₁ = oTwoUpper L₁ := hidem.symm
@@ -158,9 +158,9 @@ theorem lemma12_9_5_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h37
       LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ((hV₁.1.trans hVT).trans le_sup_right)
         (sup_le hCG₁ hTG₁) hV₁p
     have hCT : InH T (C ⊔ T) := ⟨le_sup_right, fun hb => hV₁ne (le_bot_iff.1 (hb ▸ hV₁CT))⟩
-    obtain ⟨H₁, hH₁, hH₁le⟩ := exists_isHStar_le hCT fun h1 => hCM (le_sup_left.trans h1)
+    obtain ⟨H₁, hH₁, hH₁le⟩ := A5.exists_isHStar_le' hCT fun h1 => hCM (le_sup_left.trans h1)
     have hO2C : oTwoUpper H₁ ≤ C := (oTwoUpper_mono hH₁le).trans
-      (oTwoUpper_le_of_normal_sup le_sup_left
+      (oTwoUpper_le_of_normal_sup_ch6 le_sup_left
         ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
           (sup_le Subgroup.le_normalizer (hTG₁.trans hCn))) hT2 le_sup_right le_rfl)
     refine hAm G T L V n hcx V₁ H₁ hV₁ hab hH₁ (hH₁le.trans (sup_le hCG₁ hTG₁))
@@ -173,7 +173,7 @@ theorem lemma12_9_5_of_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) (h37
     intro hle
     have hK₁L₁ : K₁ ≤ Subgroup.normalizer (L₁ : Set G) :=
       le_normalizer_lOne (le_sup_left.trans hle) hK₁G₁
-    have hL₁sub : IsSubnormal L₁ G₁ := A3.subnormal_trans (A3.subnormal_of_normal hLK
+    have hL₁sub : IsSubnormal L₁ G₁ := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLK
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLK).2 hK₁L₁)) hK.2.2.1
     have hL₁K₁ : L₁ = K₁ := by
       by_contra hne

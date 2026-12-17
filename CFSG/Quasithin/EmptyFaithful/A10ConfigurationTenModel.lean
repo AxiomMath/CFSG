@@ -7,6 +7,7 @@ import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationFacts
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationClasses
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationQ
 import all CFSG.Quasithin.EmptyFaithful.A10ConfigurationNineModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -132,7 +133,7 @@ theorem mem_Wm_iff {ℓ : Bool} {w : Wc} :
 
 theorem card_Wm : ∀ ℓ : Bool, Nat.card (Wm ℓ) = 4 := by
   intro ℓ
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   cases ℓ <;> decide +kernel
 
 theorem Wm_le_A2 : ∀ ℓ : Bool, Wm ℓ ≤ A2 := by
@@ -171,7 +172,7 @@ instance : DecidablePred (· ∈ (A2 ⊓ Qh : Subgroup Wc)) := fun x =>
   decidable_of_iff (x ∈ A2 ∧ x ∈ Qh) Subgroup.mem_inf.symm
 
 theorem card_A2_inf_Qh : Nat.card (A2 ⊓ Qh : Subgroup Wc) = 8 := by
-  rw [card_eq_finset_card]
+  rw [natCard_eq_filter]
   decide +kernel
 
 end CFSG.Quasithin.A10

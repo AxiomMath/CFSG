@@ -112,7 +112,7 @@ theorem GGResHyp.K_only_singularA_exact2_weyl_join
       hH.2.2.2.2.1 hbadLab hN hsc
   obtain ⟨eK, -⟩ := hH.weylOfType_E6_of_card_gamma_five hRig hΛK hHasK
     (Or.inr ⟨hPK.1.1, hPK.1.2⟩) hN hcard5
-  exact (hne51840 ((Nat.card_congr eK.toEquiv).symm.trans l05nQW_ord_coxeterE6)).elim
+  exact (hne51840 ((Nat.card_congr eK.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6)).elim
 
 theorem ggResMultiNodeRestTwoOnlyOutsideRowsInput_of_L
     (hL : GGResLeaf fun _ _ _ p _ _ Bs _ L _ J _ K =>

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFStarNorm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,36 +16,11 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem isElemAb2_map_mulEquiv {H : Type} [Group H] (f : H ≃* H) {U : Subgroup H} {k : ℕ}
-    (h : IsElemAb2 U k) : IsElemAb2 (U.map f.toMonoidHom) k := by
-  have : IsMulCommutative U := h.1.1
-  refine ⟨⟨inferInstance, ?_⟩, ?_⟩
-  · intro x hx
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [← map_pow, h.1.2 u hu, map_one]
-  · rw [Nat.card_congr (U.equivMapOfInjective f.toMonoidHom f.injective).toEquiv.symm, h.2]
-
-private lemma map_mulEquiv_symm_map {H : Type} [Group H] (c : MulAut H) (U : Subgroup H) :
-    (U.map c.symm.toMonoidHom).map c.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : c.toMonoidHom.comp c.symm.toMonoidHom = MonoidHom.id H := by
-    ext x
-    exact MulEquiv.apply_symm_apply c x
-  rw [h, Subgroup.map_id]
-
-private lemma map_mulEquiv_map_symm {H : Type} [Group H] (c : MulAut H) (U : Subgroup H) :
-    (U.map c.toMonoidHom).map c.symm.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : c.symm.toMonoidHom.comp c.toMonoidHom = MonoidHom.id H := by
-    ext x
-    exact MulEquiv.symm_apply_apply c x
-  rw [h, Subgroup.map_id]
-
 private lemma map_mulEquiv_injective {H : Type} [Group H] (c : MulAut H) :
     Function.Injective (fun U : Subgroup H => U.map c.toMonoidHom) := by
   intro U W h
   have h' := congrArg (fun X : Subgroup H => X.map c.symm.toMonoidHom) h
-  rwa [map_mulEquiv_map_symm, map_mulEquiv_map_symm] at h'
+  rwa [map_map_symm_mulAut, map_map_symm_mulAut] at h'
 
 private lemma normal_subgroupOf_map_mulEquiv {H : Type} [Group H] (c : MulAut H)
     {P K : Subgroup H} (hKP : K ≤ P) (h : (K.subgroupOf P).Normal) :
@@ -90,7 +66,7 @@ theorem ff_star_exists_second (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMo
   let U₁ : Subgroup ↥(omegaProj hQ) := (ffB1 hQ fr).map α.toMonoidHom
   have hU₁e : IsElemAb2 U₁ 4 := isElemAb2_map_mulEquiv α (ffB1_elemAb2 hQ hdim hsgn fr)
   have hU₁p : IsPGroup 2 U₁ := IsPGroup.of_card (p := 2) (n := 4) hU₁e.2
-  obtain ⟨P', hP'syl, hU₁P'⟩ := exists_isSylow2Of_ge hU₁p (le_top : U₁ ≤ ⊤)
+  obtain ⟨P', hP'syl, hU₁P'⟩ := sec68_exists_sylow_ge hU₁p (le_top : U₁ ≤ ⊤)
   obtain ⟨a, -, hconj⟩ := IsSylow2Of.exists_conj_mem (ffP1_sylow hQ hdim hsgn fr) hP'syl
   let U : Subgroup ↥(omegaProj hQ) := U₁.map (MulAut.conj a⁻¹).toMonoidHom
   have hUle : U ≤ ffP1 hQ fr := by
@@ -243,12 +219,12 @@ theorem ff_star_sylow_E16 (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3)
     · left
       have h1 : B'.map c.toMonoidHom = B := by
         dsimp only [B']
-        exact map_mulEquiv_symm_map c B
+        exact map_symm_map_mulAut c B
       rw [← h1, hB']
     · right
       have h1 : B'.map c.toMonoidHom = B := by
         dsimp only [B']
-        exact map_mulEquiv_symm_map c B
+        exact map_symm_map_mulAut c B
       have h2 : B' = U₂ := ffP1_E16_unique hQ hdim hsgn fr hB'le hB'e hU₂le hU₂e hB' hU₂ne
       rw [← h1, h2]
   have hc : c = ffSimOmegaAct hQ h2 (projOrthToProjSim Q (↑a : ProjOrth Q)) := by
@@ -282,7 +258,7 @@ theorem ff_star_E16_conj (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
   have : Finite (↥(omegaProj hQ)) := Nat.finite_of_card_ne_zero
     (by rw [ff_natCard_omegaProj_six_minus hQ hdim hsgn]; norm_num)
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (p := 2) (n := 4) hE.2
-  obtain ⟨P, hPsyl, hUP⟩ := exists_isSylow2Of_ge hU2 (le_top : U ≤ ⊤)
+  obtain ⟨P, hPsyl, hUP⟩ := sec68_exists_sylow_ge hU2 (le_top : U ≤ ⊤)
   obtain ⟨B₁, B₂, -, -, -, hclass, hconj₁, hconj₂⟩ :=
     ff_star_sylow_E16 hQ hdim hsgn h2 fr hPsyl
   rcases hclass U hUP hE with h | h

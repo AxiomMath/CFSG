@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Central26
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26Beta26
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +39,7 @@ theorem concl26_main (IH : Statement26 (Nat.card G - 1)) (h : Hyp26 S 𝒯 R) : 
     have h1 := Subgroup.card_le_of_le hER
     rw [h', Subgroup.card_bot] at h1
     omega
-  have hZR := inf_center_ne_bot_of_le hR2 le_rfl le_normalizer hR1
+  have hZR := inf_center_ne_bot' hR2 le_rfl le_normalizer hR1
   obtain ⟨a, haZR, ha2⟩ := BenderExt.ExtCore.exists_orderOf_eq_two
     (A := R ⊓ (R ⊓ centralizer (R : Set G))) hR2 inf_le_left hZR
   have haR : a ∈ R := (mem_inf.mp haZR).1
@@ -98,7 +99,7 @@ theorem concl26_main (IH : Statement26 (Nat.card G - 1)) (h : Hyp26 S 𝒯 R) : 
   have hQH : Q ≤ H := by
     obtain ⟨c', -, hc'⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf h.sylow
       hQ.isPGroup le_top
-    have hle := rightConjugate_mono (hc'.trans hSH) c'⁻¹
+    have hle := AschbacherTheorem3.rightConjugate_le_rightConjugate (hc'.trans hSH) c'⁻¹
     rw [rightConjugate_inv] at hle
     have hac : a ∈ rightConjugate H c'⁻¹ := hle haQ
     rw [mem_rightConjugate_fusionGen_iff h.sylow h.closed hΓS haΓ] at hac

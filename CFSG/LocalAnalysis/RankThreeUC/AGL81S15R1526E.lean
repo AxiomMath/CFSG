@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526D
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankBase
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -71,7 +72,7 @@ theorem yLifts_inf_centralizer_le_pCore_aux2 {H : Type} [Group H] {A B : Subgrou
     rintro n g ⟨hnA, hnB⟩ hgA
     exact ⟨A.mul_mem (A.mul_mem hgA hnA) (A.inv_mem hgA),
       (Subgroup.mem_normalizer_iff.1 (hn hgA) n).1 hnB⟩
-  rcases liftOf_central_ext_aux1 hA hnorm with hcen | htop
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hA hnorm with hcen | htop
   · rw [eq_bot_iff]
     intro x hx
     have hx' : (⟨x, hx.1⟩ : ↥A) ∈ (A ⊓ B).subgroupOf A := hx
@@ -145,7 +146,7 @@ theorem yLifts_inf_centralizer_le_pCore_aux5 {V : Subgroup X} [hVn : V.Normal]
     ∀ v ∈ V, x ^ 2 * v * (x ^ 2)⁻¹ = v := by
   intro v hv
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    pRank_add_le_pRank_sup_aux_comm hV ha hb
+    tiPair_comm hV ha hb
   have hsq : ∀ a ∈ V, a * a = 1 := fun a ha => by simpa [pow_two] using hV.2 a ha
   obtain ⟨a, ha⟩ : ∃ a, a = x * v * x⁻¹ := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, b = x * (x * v * x⁻¹) * x⁻¹ := ⟨_, rfl⟩
@@ -197,7 +198,7 @@ theorem yLifts_inf_centralizer_le_pCore_aux6 {T T₁ T₂ : Subgroup X} (hX : GN
     have hxU : ∀ s ∈ ⁅I, gnV T⁆, x * s * x⁻¹ ∈ ⁅I, gnV T⁆ := by
       intro s hs
       have hxn : x ∈ Subgroup.normalizer ((⁅I, gnV T⁆ : Subgroup X) : Set X) :=
-        mem_normalizer_commutator (liftOf_conj_aux1 (Subgroup.le_normalizer hx))
+        mem_normalizer_commutator (map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hx))
       exact (Subgroup.mem_normalizer_iff.1 hxn s).1 hs
     have hcong : ∀ s ∈ ⁅I, gnV T⁆, x * s * x⁻¹ = (k⁻¹ * x) * s * (k⁻¹ * x)⁻¹ := by
       intro s hs
@@ -235,7 +236,7 @@ theorem yLifts_inf_centralizer_le_pCore_aux7 {T T₁ T₂ : Subgroup X} {y : X}
     y ∈ Subgroup.normalizer ((⁅gnV T, yLifts T T₁ T₂⁆ : Subgroup X) : Set X) := by
   have hVn : (gnV T).Normal := Subgroup.normalClosure_normal
   rw [Subgroup.commutator_comm]
-  exact mem_normalizer_commutator (liftOf_conj_aux1 (Subgroup.le_normalizer hy))
+  exact mem_normalizer_commutator (map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hy))
 
 theorem yLifts_inf_centralizer_le_pCore_aux8c {T T₁ T₂ : Subgroup X} {y k : X}
     (hy : y ∈ yLifts T T₁ T₂)

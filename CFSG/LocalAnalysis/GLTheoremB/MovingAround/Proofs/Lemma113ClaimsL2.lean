@@ -79,7 +79,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -92,11 +91,7 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.J4SProfileNode
@@ -108,6 +103,12 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -119,7 +120,7 @@ open scoped MatrixGroups Pointwise
 theorem card_gf27 : Nat.card (GaloisField 3 3) = 3 ^ 3 := GaloisField.card 3 3 (by norm_num)
 
 theorem two_ne_zero_gf27 : (2 : GaloisField 3 3) ≠ 0 :=
-  two_ne_zero_of_odd_card (by rw [card_gf27]; exact ⟨13, by norm_num⟩)
+  two_ne_zero_of_odd_card' (by rw [card_gf27]; exact ⟨13, by norm_num⟩)
 
 theorem l2Field_gf27 : L2Field (GaloisField 3 3) :=
   ⟨by rw [card_gf27]; exact ⟨13, by norm_num⟩, by rw [card_gf27]; norm_num⟩
@@ -205,11 +206,6 @@ section Group
 
 variable {Y : Type} [Group Y]
 
-theorem conj_map_apply (σ : MulAut Y) (y : Y) :
-    MulAut.conj (σ y) = σ * MulAut.conj y * σ⁻¹ := by
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem finite_of_mulEquiv (e : Y ≃* PSL2 (GaloisField 3 3)) : Finite Y :=
   Finite.of_equiv _ e.symm.toEquiv
 
@@ -219,7 +215,7 @@ theorem card_eq_9828 (e : Y ≃* PSL2 (GaloisField 3 3)) : Nat.card Y = 9828 := 
 theorem conj_injective (e : Y ≃* PSL2 (GaloisField 3 3)) :
     Function.Injective (MulAut.conj : Y →* MulAut Y) := by
   have := finite_of_mulEquiv e
-  exact Lemma113d.conj_injective_of_centre_trivial (fun z hz => Lemma113c.psl2_27_centre e z hz)
+  exact conj_injective_of_center_trivial (fun z hz => Lemma113c.psl2_27_centre e z hz)
 
 theorem card_comap_conj (e : Y ≃* PSL2 (GaloisField 3 3)) {U : Subgroup (MulAut Y)}
     (hUi : U ≤ (MulAut.conj : Y →* MulAut Y).range) :
@@ -286,7 +282,7 @@ theorem input113dCentralizer27_holds :
     rw [mem_stabilizer_iff_forall]
     intro k
     show MulAut.conj (σ k) ∈ U ↔ MulAut.conj k ∈ U
-    rw [conj_map_apply]
+    rw [StandardType.conj_apply_mulAut]
     exact (Subgroup.mem_normalizer_iff.1 hσN (MulAut.conj k)).symm
   obtain ⟨a, b, φ, hσφ⟩ := exists_bor_decomp hstd hstab
   have hφ : φ ≠ 1 := by
@@ -309,7 +305,7 @@ theorem input113dCentralizer27_holds :
       Subgroup.mem_centralizer_iff.1 huC σ (Set.mem_singleton σ)
     have hfix : σ (wt e' s) = wt e' s := by
       apply hinj
-      rw [conj_map_apply, hcomm, mul_inv_cancel_right]
+      rw [StandardType.conj_apply_mulAut, hcomm, mul_inv_cancel_right]
     have hs : (a : GaloisField 3 3) * φ s = s := by
       apply wt_injective e' two_ne_zero_gf27
       rw [← action_wt (e := e') a b φ s, ← hσφ, hfix]
@@ -344,7 +340,7 @@ theorem centralizer_mulAut_sylow_le {Y : Type} [Group Y] (e : Y ≃* PSL2 (Galoi
   have hfix : ∀ w ∈ W, σ w = w := by
     intro w hw
     apply hinj
-    rw [conj_map_apply, hσ _ hw, mul_inv_cancel_right]
+    rw [StandardType.conj_apply_mulAut, hσ _ hw, mul_inv_cancel_right]
   have hstab : σ ∈ MulAction.stabilizer (MulAut Y) W := by
     rw [mem_stabilizer_iff_forall]
     intro k

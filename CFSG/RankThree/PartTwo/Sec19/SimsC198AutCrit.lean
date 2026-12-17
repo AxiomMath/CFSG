@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Type
 public import CFSG.RankThree.PartTwo.Sec19.SimsC198Coprime
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,13 +15,6 @@ section Aux
 
 variable {S : Type} [Group S] [Finite S]
 
-private theorem exists_mul_of_mem_sup {A B : Subgroup S} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : S} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A B hc).2
-  have hx' : x ∈ ((A ⊔ B : Subgroup S) : Set S) := hx
-  rw [hset] at hx'
-  exact Set.mem_mul.mp hx'
-
 private theorem isElemAbelian_sup {A B : Subgroup S} (hA : CFSG.Open.IsElemAbelian 3 A)
     (hB : CFSG.Open.IsElemAbelian 3 B) (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     CFSG.Open.IsElemAbelian 3 (A ⊔ B : Subgroup S) := by
@@ -29,8 +23,8 @@ private theorem isElemAbelian_sup {A B : Subgroup S} (hA : CFSG.Open.IsElemAbeli
   have hBB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b := fun b hb b' hb' =>
     congrArg Subtype.val (isMulCommutative_iff.mp hB.1 ⟨b, hb⟩ ⟨b', hb'⟩)
   refine ⟨isMulCommutative_iff.mpr fun x y => ?_, fun x hx => ?_⟩
-  · obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup hc x.2
-    obtain ⟨a', ha', b', hb', hy⟩ := exists_mul_of_mem_sup hc y.2
+  · obtain ⟨a, ha, b, hb, hx⟩ := OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp hc x.2
+    obtain ⟨a', ha', b', hb', hy⟩ := OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp hc y.2
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hx, ← hy]
     have h1 : Commute a (a' * b') :=
@@ -38,18 +32,14 @@ private theorem isElemAbelian_sup {A B : Subgroup S} (hA : CFSG.Open.IsElemAbeli
     have h2 : Commute b (a' * b') :=
       Commute.mul_right (hc a' ha' b hb).symm (hBB b hb b' hb')
     exact Commute.mul_left h1 h2
-  · obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+  · obtain ⟨a, ha, b, hb, rfl⟩ := OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp hc hx
     have hab : Commute a b := hc a ha b hb
     rw [hab.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
-
-omit [Finite S] in
-private theorem isPGroup_of_isElemAbelian {A : Subgroup S} (hA : CFSG.Open.IsElemAbelian 3 A) :
-    IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hA.2 x x.2)⟩
 
 private theorem isPGroup_sup {A B : Subgroup S} (hA : IsPGroup 3 A) (hB : IsPGroup 3 B)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 3 (A ⊔ B : Subgroup S) := by
   intro x
-  obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_mem_sup hc x.2
+  obtain ⟨a, ha, b, hb, hx⟩ := OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp hc x.2
   obtain ⟨m, hm⟩ := hA ⟨a, ha⟩
   obtain ⟨n, hn⟩ := hB ⟨b, hb⟩
   have hm' : a ^ 3 ^ m = 1 := by simpa using congrArg Subtype.val hm
@@ -59,14 +49,6 @@ private theorem isPGroup_sup {A B : Subgroup S} (hA : IsPGroup 3 A) (hB : IsPGro
   have hab : Commute a b := hc a ha b hb
   refine ⟨m + n, Subtype.ext ?_⟩
   rw [Subgroup.coe_pow, Subgroup.coe_one, ← hx, hab.mul_pow, ha', hb', one_mul]
-
-omit [Finite S] in
-private theorem isElemAbelian_of_le {E F : Subgroup S} (hEF : E ≤ F)
-    (hF : CFSG.Open.IsElemAbelian 3 F) : CFSG.Open.IsElemAbelian 3 E := by
-  have hFF : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
-    congrArg Subtype.val (isMulCommutative_iff.mp hF.1 ⟨x, hx⟩ ⟨y, hy⟩)
-  exact ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (hFF a (hEF a.2) b (hEF b.2)),
-    fun x hx => hF.2 x (hEF hx)⟩
 
 end Aux
 
@@ -110,7 +92,7 @@ theorem AutDatum.fixIn_eq (h : AutDatum S c L 𝒟) (hθ : aschbacherSolvableCor
 
 theorem AutDatum.apply_eq (h : AutDatum S c L 𝒟) (hZ : Subgroup.center S = ⊥) {φ : MulAut S}
     (hφ : φ ∈ 𝒟) : φ c = c := by
-  apply CoprimeAux.conj_injective_of_center_eq_bot hZ
+  apply conj_inj_of_center_bot hZ
   apply MulEquiv.ext
   intro y
   obtain ⟨x, rfl⟩ := φ.surjective y
@@ -188,7 +170,7 @@ theorem AutDatum.exists_elemAbelian_27 [IsSimpleGroup S] (h : AutDatum S c L �
     have := card_mul_nine_le h hinn hBle
     rw [hB9] at this
     omega
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hEel).exists_card_eq
+  obtain ⟨n, hn⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEel).exists_card_eq
   have hn3 : 3 ≤ n := by
     by_contra hlt
     have : 3 ^ n ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -218,11 +200,11 @@ theorem AutDatum.exists_central_nine [IsSimpleGroup S] (h : AutDatum S c L 𝒟)
       ∀ d' ∈ 𝒟.comap (MulAut.conj : S →* MulAut S), d * d' = d' * d := fun d hd d' hd' =>
     congrArg Subtype.val (isMulCommutative_iff.mp hDSel.1 ⟨d, hd⟩ ⟨d', hd'⟩)
   refine ⟨P₀ ⊔ 𝒟.comap (MulAut.conj : S →* MulAut S), 𝒟.comap (MulAut.conj : S →* MulAut S),
-    isPGroup_sup hP₀ (isPGroup_of_isElemAbelian hDSel) hcomm, ?_, le_sup_right, hDSel, hDS9, ?_⟩
+    isPGroup_sup hP₀ (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hDSel) hcomm, ?_, le_sup_right, hDSel, hDS9, ?_⟩
   · have := card_mul_nine_le h hinn hP₀le
     omega
   · intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := OddStandard.HigherRank.YamadaG23.y7c_mem_sup_decomp hcomm hy
     exact Commute.mul_right (hcomm a ha x hx).symm (hDSc x hx b hb)
 
 theorem outerAutDatum_of_elemAbelian [IsSimpleGroup S]

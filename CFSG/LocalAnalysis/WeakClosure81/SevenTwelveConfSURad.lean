@@ -42,14 +42,6 @@ theorem mem_suConfRad {e : Fin m → F} {g : ↥(SUid σ m)} :
     g ∈ suConfRad e ↔ g • e = e ∧ ∀ v, herm σ e v = 0 → ∃ a : F, g • v = v + a • e :=
   Iff.rfl
 
-private lemma suConfRad_add_self [CharP F 2] (x : Fin m → F) : x + x = 0 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [← two_smul F x, h2, zero_smul]
-
-private lemma suConfRad_neg_eq [CharP F 2] (x : Fin m → F) : -x = x := by
-  funext i
-  exact CharTwo.neg_eq (x i)
-
 private lemma inv_smul_eq_of_smul_eq {e : Fin m → F} {g : ↥(SUid σ m)} {a : F} (ha : a ≠ 0)
     (hg : g • e = a • e) : g⁻¹ • e = a⁻¹ • e := by
   have h : e = a • (g⁻¹ • e) := by
@@ -109,16 +101,16 @@ theorem isPGroup_suConfRad [CharP F 2] : IsPGroup 2 (suConfRad (σ := σ) e) := 
   obtain ⟨a, ha⟩ := hgq w hper
   have hg2 : (G ^ 2) • v = v + a • e := by
     have hsplit : G • (G • v) = G • w + G • v := by
-      rw [hw, smul_add, add_assoc, suConfRad_add_self, add_zero]
+      rw [hw, smul_add, add_assoc, lagVec_add_self, add_zero]
     rw [pow_two, mul_smul, hsplit, ha, hw]
     calc ((G • v + v) + a • e) + G • v = (G • v + G • v) + (v + a • e) := by abel
-      _ = 0 + (v + a • e) := by rw [suConfRad_add_self]
+      _ = 0 + (v + a • e) := by rw [lagVec_add_self]
       _ = v + a • e := by rw [zero_add]
   have hg2e : (G ^ 2) • e = e := by rw [pow_two, mul_smul, hge, hge]
   rw [show (4 : ℕ) = 2 + 2 by norm_num, pow_add, mul_smul]
   rw [hg2, smul_add, smul_comm, hg2e, hg2]
   calc (v + a • e) + a • e = v + (a • e + a • e) := by rw [add_assoc]
-    _ = v + 0 := by rw [suConfRad_add_self]
+    _ = v + 0 := by rw [lagVec_add_self]
     _ = v := by rw [add_zero]
 
 theorem suTv_mem_suConfRad (hσ : IsUnitaryInvolution σ) (he : herm σ e e = 0) (a s : F)

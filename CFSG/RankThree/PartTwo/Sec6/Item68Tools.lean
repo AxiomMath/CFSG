@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec6.Item612Fitting
 import CFSG.LocalAnalysis.RankThreeEvenClassification.HallContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -151,7 +152,7 @@ omit [Finite G] in
 theorem le_normalizer_centralizerMod {H Θ O : Subgroup G}
     (hHΘ : H ≤ Subgroup.normalizer (Θ : Set G)) (hHO : H ≤ Subgroup.normalizer (O : Set G)) :
     H ≤ Subgroup.normalizer (centralizerMod H Θ O hHΘ hHO : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun h hh z hz => ?_
+  refine le_normalizer_of_forall_conj fun h hh z hz => ?_
   obtain ⟨hzH, hzc⟩ := mem_centralizerMod.mp hz
   refine mem_centralizerMod.mpr ⟨H.mul_mem (H.mul_mem hh hzH) (H.inv_mem hh), fun v hv => ?_⟩
   have hv' : h⁻¹ * v * h⁻¹⁻¹ ∈ Θ := (Subgroup.mem_normalizer_iff.mp (hHΘ (H.inv_mem hh)) v).mp hv
@@ -364,7 +365,7 @@ theorem exists_invariant_isPGroup_lift {Θ O P E S : Subgroup G}
     show (h * (y : M) * h⁻¹) ^ (3 ^ k) = 1
     rw [conj_pow, hy1, mul_one, mul_inv_cancel]
   refine ⟨(Q.map R0.subtype).map M.subtype, (hQ3.map _).map _, ?_, ?_⟩
-  · refine le_normalizer_of_forall_conj_mem fun a ha x hx => ?_
+  · refine le_normalizer_of_forall_conj fun a ha x hx => ?_
     obtain ⟨_, ⟨y, hy, rfl⟩, rfl⟩ := hx
     have haHl : (⟨a, hESM ha⟩ : M) ∈ Hl := hESHl (Subgroup.mem_subgroupOf.mpr ha)
     obtain ⟨y', hy', hy'eq⟩ := hHlQ _ haHl y hy

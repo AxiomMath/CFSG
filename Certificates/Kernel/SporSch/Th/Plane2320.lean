@@ -6,6 +6,7 @@ public import Certificates.Kernel.SporSch.Th.Orb2315
 
 public import CFSG.Sporadic.Th.Max3.Data
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ThColsProvedBase
 
 public section
 
@@ -13,7 +14,6 @@ namespace CertificateChecks.KernelSporSch.ThPlane
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier
 open CertificateChecks.KernelSporSch
-open CertificateChecks.KernelSporSch.ThRow (sh1)
 open CertificateChecks.KernelSporSch.ThUA (all8 UB ltUB block_eq rowsA_eq un)
 open CertificateChecks.KernelSporSch.ThKey (C1 C2)
 
@@ -36,12 +36,12 @@ theorem uV : Nat.beq (Nat.shiftRight (vmT (UB 1) SV) 120) 0 = true := by quickRf
 theorem facts : inUA starKey.u = true ∧ inUA starKey.v = true := by
   have hrow : wKeyRow = canon (v4OfNat C1) (v4OfNat C2) := rfl
   have hk : starKey = ⟨v4OfNat SU, v4OfNat SV⟩ := by
-    rw [starKey, ThOrb.rowsVInv_eq, hrow, canonN_sound (bnd kC1) (bnd kC2), imageKey]
+    rw [starKey, ThOrb.rowsVInv_eq, hrow, SporSch.canonN_sound_proved (bnd kC1) (bnd kC2), imageKey]
     dsimp only
     have hS0 : ∀ i < 248, unpk ThO.VI i < 2 ^ 248 := fun i _ => unpk_lt ThO.VI i
     rw [frApply_sound (R := unpk ThO.VI) (x := canonN C1 C2 % 2 ^ 256) hS0 (bnd kA),
       frApply_sound (R := unpk ThO.VI) (x := canonN C1 C2 / 2 ^ 256) hS0 (bnd kB),
-      canonN_sound (a := vmT (unpk ThO.VI) (canonN C1 C2 % 2 ^ 256))
+      SporSch.canonN_sound_proved (a := vmT (unpk ThO.VI) (canonN C1 C2 % 2 ^ 256))
         (b := vmT (unpk ThO.VI) (canonN C1 C2 / 2 ^ 256)) (bnd kIA) (bnd kIB)]
     rfl
   rw [hk, inUA, inUA, rowsUAQ, block_eq 1 (by omega)]

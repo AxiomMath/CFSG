@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallNatural
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -31,12 +33,6 @@ theorem sqrtF_zero : sqrtF (0 : F) = 0 := map_zero _
 theorem sqrtF_one : sqrtF (1 : F) = 1 := map_one _
 
 theorem sqrtF_of_sq (x : F) : sqrtF (x ^ 2) = x := sq_inj (by rw [sqrtF_sq])
-
-omit [Fintype F] in
-theorem add_self_F (x : F) : x + x = 0 := CharTwo.add_self_eq_zero x
-
-omit [Fintype F] in
-theorem add_sq_F (x y : F) : (x + y) ^ 2 = x ^ 2 + y ^ 2 := CharTwo.add_sq x y
 
 end Sqrt
 
@@ -113,7 +109,7 @@ theorem f0_mem : f0 ∈ Z1A (mu2 (F := F)) := by
       ((g * h : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 1) = sqrtF (G 0 0 * G 0 1) + (G *ᵥ f0 h) 0
     rw [mulVec_two_zero, hgh]
     apply sq_inj
-    rw [sqrtF_sq, add_sq_F, add_sq_F, sqrtF_sq, mul_pow, mul_pow]
+    rw [sqrtF_sq, sq_add_char2, sq_add_char2, sqrtF_sq, mul_pow, mul_pow]
     change (G * H) 0 0 * (G * H) 0 1 = G 0 0 * G 0 1 + (G 0 0 ^ 2 * sqrtF (H 0 0 * H 0 1) ^ 2 +
       G 0 1 ^ 2 * sqrtF (H 1 0 * H 1 1) ^ 2)
     rw [sqrtF_sq, sqrtF_sq]
@@ -123,7 +119,7 @@ theorem f0_mem : f0 ∈ Z1A (mu2 (F := F)) := by
       ((g * h : SL2 F) : Matrix (Fin 2) (Fin 2) F) 1 1) = sqrtF (G 1 0 * G 1 1) + (G *ᵥ f0 h) 1
     rw [mulVec_two_one, hgh]
     apply sq_inj
-    rw [sqrtF_sq, add_sq_F, add_sq_F, sqrtF_sq, mul_pow, mul_pow]
+    rw [sqrtF_sq, sq_add_char2, sq_add_char2, sqrtF_sq, mul_pow, mul_pow]
     change (G * H) 1 0 * (G * H) 1 1 = G 1 0 * G 1 1 + (G 1 0 ^ 2 * sqrtF (H 0 0 * H 0 1) ^ 2 +
       G 1 1 ^ 2 * sqrtF (H 1 0 * H 1 1) ^ 2)
     rw [sqrtF_sq, sqrtF_sq]
@@ -185,11 +181,11 @@ theorem exists_sub_mem_B1A {a : ℕ} (hF : Fintype.card F = 2 ^ a) (ha : 1 < a)
   have hf1 : f 1 = 0 := Z1A_one hf
   have hβ : ∀ x, f (uMat x) 1 = 0 := fun x => by
     have h := congrFun (hcoc x x) 0
-    rw [add_self_F, uMat_zero, hf1, Pi.add_apply, mu2_apply, mulVec_two_zero, uMat_coe] at h
+    rw [add_self_K, uMat_zero, hf1, Pi.add_apply, mu2_apply, mulVec_two_zero, uMat_coe] at h
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one,
       one_mul, Pi.zero_apply] at h
     have h' : x * f (uMat x) 1 = 0 := by
-      have := add_self_F (f (uMat x) 0)
+      have := add_self_K (f (uMat x) 0)
       linear_combination -h - this
     rcases mul_eq_zero.mp h' with hx | hx
     · rw [hx, uMat_zero, hf1, Pi.zero_apply]
@@ -300,7 +296,7 @@ theorem exists_sub_mem_B1A {a : ℕ} (hF : Fintype.card F = 2 ^ a) (ha : 1 < a)
     obtain ⟨k, hk⟩ : ∃ k, 2 * a = k + 1 := ⟨2 * a - 1, by omega⟩
     rw [hk, pow_succ]
     exact ⟨2 ^ k - 1, by have : 1 ≤ 2 ^ k := Nat.one_le_two_pow; omega⟩
-  have h2 : ∀ m : Fin 2 → F, m + m = 0 := fun m => funext fun i => add_self_F (m i)
+  have h2 : ∀ m : Fin 2 → F, m + m = 0 := fun m => funext fun i => add_self_K (m i)
   have hB := mem_B1A_of_vanish h2 hodd hf' hH
   have := add_mem hB (⟨![0, A], rfl⟩ : coboundaryA (mu2 (F := F)) ![0, A] ∈ B1A _)
   rwa [hf'_def, sub_add_cancel] at this

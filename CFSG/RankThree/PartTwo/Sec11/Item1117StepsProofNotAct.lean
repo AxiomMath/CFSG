@@ -40,7 +40,7 @@ theorem commutator_eq_zpowers_d (h117 : Item117) (h : Sec11Data G A c L a R Y d 
   have hex : g * x * g⁻¹ * x⁻¹ ∈ Subgroup.zpowers x :=
     Subgroup.mul_mem _ hgx (Subgroup.inv_mem _ (Subgroup.mem_zpowers x))
   have hed : g * x * g⁻¹ * x⁻¹ ∈ Subgroup.zpowers d :=
-    Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1117Proof.d_mem_zpowers_x h)
+    Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h)
       (Item1117Proof.orderOf_d h) hex (Item1117Proof.pow_three_of_mem_A h heA)
   rw [Item1117Proof.commutator_eq_closure h117 h hsc hrs heA]
   apply le_antisymm

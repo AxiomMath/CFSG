@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93j
 import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
 public import CFSG.GH74.Uniqueness.SU.SU5Q8D8
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ShapeDisjoint
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +25,7 @@ theorem exists_mul_ne_of_isL2Odd {Y : Type} [Group Y] {q : ℕ} (hq : 5 < q) (hY
   have hcard : 2 * Nat.card Y = q * (q ^ 2 - 1) := by
     rw [show Nat.card Y = ordA 1 q from by
       simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hY.card_eq_lieOrd (by norm_num)]
-    exact UC6.N588.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
+    exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
   by_contra h
   push Not at h
   have : IsMulCommutative Y := ⟨⟨h⟩⟩
@@ -49,7 +52,7 @@ theorem card_eq_of_surjective_sl2 {Y : Type} [Group Y] {q : ℕ} (hq : 5 < q) (h
   have hcard : 2 * Nat.card Y = q * (q ^ 2 - 1) := by
     rw [show Nat.card Y = ordA 1 q from by
       simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hY.card_eq_lieOrd (by norm_num)]
-    exact UC6.N588.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
+    exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
   have hq36 : 36 ≤ q ^ 2 := by nlinarith
   have hq48 : 6 * 35 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul (by omega) (by omega)
   have hZ : Subgroup.center SL(2, F) ≤ φ.ker := by
@@ -59,7 +62,7 @@ theorem card_eq_of_surjective_sl2 {Y : Type} [Group Y] {q : ℕ} (hq : 5 < q) (h
       intro y
       obtain ⟨y', rfl⟩ := hφ y
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) y']
-    rwa [CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot (exists_mul_ne_of_isL2Odd hq hY),
+    rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_mul_ne_of_isL2Odd hq hY),
       Subgroup.mem_bot] at hc
   have h4 : 4 ≤ Nat.card F := by
     by_contra h4
@@ -120,7 +123,7 @@ theorem exists_sl2_of_quot_cases {Γ Y : Type} [Group Γ] [Finite Γ] [Group Y] 
   have hcard : 2 * Nat.card Y = q * (q ^ 2 - 1) := by
     rw [show Nat.card Y = ordA 1 q from by
       simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using hY.card_eq_lieOrd (by norm_num)]
-    exact UC6.N588.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
+    exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hqp.odd_of_ne_two (by omega))
   have hq36 : 36 ≤ q ^ 2 := by nlinarith
   have hq48 : 6 * 35 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul (by omega) (by omega)
   rcases hcases with ⟨F, hF, hFin, ⟨e⟩⟩ | ⟨n, hn⟩ | ⟨E, hEn, hE, ⟨eA⟩⟩

@@ -30,9 +30,9 @@ theorem signedPermutation_toGL_mem_normalizer_diagonalTorus (w : Equiv.Perm (Fin
   have hfun : (fun a : Fin n => if (a : ℕ) = 0 then ((Equiv.Perm.sign w : ℤ) : K) else 1) =
       fun a => (d a : K) := funext fun a => (hd a).symm
   have hmono : Matrix.SpecialLinearGroup.toGL (signedPermutation n K w) =
-      TauCeti.diagGL d * TauCeti.permutationGL (k := K) w := by
+      Matrix.GeneralLinearGroup.diagonal d * TauCeti.permutationGL (k := K) w := by
     refine Units.ext ?_
-    rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Units.val_mul, TauCeti.diagGL_coe,
+    rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply,
       TauCeti.permutationGL_coe, coe_signedPermutation]
     simp only [signedPermMatrix, permMatrix_eq, hfun]
   rw [hmono]

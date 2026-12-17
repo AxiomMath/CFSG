@@ -5,6 +5,13 @@ public import CFSG.Certificates.Kernel.O8RootsSound
 public import CFSG.Certificates.Kernel.O8RootsReduce
 import CFSG.Certificates.Kernel.PackSetSound
 public import Certificates.Kernel.OmegaEight.Bridge3009
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Kernel.OmegaEight.SA3009
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
+import CFSG.Shared.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 
 public section
 
@@ -19,44 +26,7 @@ private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases 
 
 private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
-private theorem bIfT {c t e : Bool} (hc : c = true) :
-    Bool.rec (motive := fun _ => Bool) e t c = t := by
-  subst hc; rfl
-
-private theorem bIfF {c t e : Bool} (hc : c = false) :
-    Bool.rec (motive := fun _ => Bool) e t c = e := by
-  subst hc; rfl
-
-private theorem nIfT {c : Bool} {t e : Nat} (hc : c = true) :
-    Bool.rec (motive := fun _ => Nat) e t c = t := by
-  subst hc; rfl
-
-private theorem nIfF {c : Bool} {t e : Nat} (hc : c = false) :
-    Bool.rec (motive := fun _ => Nat) e t c = e := by
-  subst hc; rfl
-
-private theorem bImp {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc; exact h
-
-private theorem beqT {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  subst h; exact Nat.beq_refl a
-
-private theorem beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun e => h (Nat.eq_of_beq_eq_true e)
-
-private theorem ne_of_bIf {a b : Nat}
-    (h : Bool.rec (motive := fun _ => Bool) true false (Nat.beq a b) = true) : a ≠ b := fun e => by
-  rw [beqT e] at h; exact absurd h (by decide)
-
-private theorem fldE (q o r : Nat) :
-    Nat.land (Nat.shiftRight q o) (2 ^ r - 1) = q / 2 ^ o % 2 ^ r := by
-  change (q >>> o) &&& (2 ^ r - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem saAtK_saCodes (i : Nat) : saAtK saCodes i = saMat i := fldE saCodes (64 * i) 64
-
-private theorem ix13_yIdx (k : Nat) : ix13 yIdxT k = yIdx k := fldE yIdxT (13 * k) 13
+private theorem ix13_yIdx (k : Nat) : ix13 yIdxT k = yIdx k := CFSG.fld_eq_mod yIdxT (13 * k) 13
 
 
 private theorem mpowK_succ (x m : Nat) : mpowK x (m + 1) = matMulM (mpowK x m) x := by
@@ -70,43 +40,21 @@ private theorem acts_mpowK {g : Equiv.Perm (Fin 360)} {x : Nat} (hg : Acts g x) 
     ∀ m, Acts (g ^ m) (mpowK x m) ∧ mpowK x m < 2 ^ 64
   | 0 => by
     change Acts (g ^ 0) CFSG.KC.O8.idK ∧ CFSG.KC.O8.idK < 2 ^ 64
-    rw [idK_eq, pow_zero]
+    rw [CFSG.KC.O8P.idK_eq, pow_zero]
     exact ⟨acts_one, idCode_lt⟩
   | m + 1 => by
     rw [mpowK_succ, pow_succ]
     exact ⟨acts_mul (acts_mpowK hg m).1 hg, matMulM_lt _ _⟩
 
-private theorem eqΩ {u v : Equiv.Perm (Fin 360)} (hu : u ∈ omegaT) (hv : v ∈ omegaT) {M : ℕ}
-    (au : Acts u M) (av : Acts v M) : u = v := by
-  have h : omegaRes ⟨u, hu⟩ = omegaRes ⟨v, hv⟩ := by
-    refine Equiv.ext fun j => Fin.ext ?_
-    rw [omegaRes_apply_val, omegaRes_apply_val]
-    exact (au j j.2).2.trans (av j j.2).2.symm
-  exact congrArg Subtype.val (omegaRes_injective h)
-
-private theorem rep_AP {j : ℕ} (hj : j < 10) : Rep 360 (unpack 360 9 (AP.S j)) (gen j) := by
-  rw [← gen_get hj]
-  exact rep_gen hj
-
-private theorem rep_pc {p q : ℕ} {g h : Equiv.Perm (Fin 360)} (hp : cn p = true)
-    (hq : cn q = true) (rp : Rep 360 (unpack 360 9 p) g) (rq : Rep 360 (unpack 360 9 q) h) :
-    Rep 360 (unpack 360 9 (pc p q)) (g * h) := by
-  rw [← compA_pc hp hq]
-  exact rep_compA rp rq
-
-private theorem rep_main {t : ℕ} (ht : t < 5) : Rep 360 (unpack 360 9 (mainK t)) (mainPerm t) := by
-  rw [← (main_ok ht).1]
-  exact (mainPerm_spec ht).1
-
-private theorem main0_eq : mainPerm 0 = repPerm 10 := by
+public theorem main0_eq : mainPerm 0 = repPerm 10 := by
   rw [mainPerm, repPerm, mainArrs_getD (by norm_num), repArrs_getD (by norm_num)]
   rfl
 
-private theorem acts_rep {k : ℕ} (hk : k < 38) :
+public theorem acts_rep {k : ℕ} (hk : k < 38) :
     Acts (repPerm k) (saAtK (ycK saCodes yIdxT) k) := by
   have h := kY127
   rw [sB] at h
-  rw [Nat.eq_of_beq_eq_true (allN_spec h k hk), ix13_yIdx, saAtK_saCodes]
+  rw [Nat.eq_of_beq_eq_true (allN_spec h k hk), ix13_yIdx, CFSG.KC.O8P.saAtK_saCodes]
   exact acts_of_rep (repPerm_spec hk).1 (sa_facts.reps k hk).2
 
 private theorem look127 {k : ℕ} (hk : k < 38) :
@@ -120,8 +68,8 @@ private theorem look127 {k : ℕ} (hk : k < 38) :
   have h' := allN_spec h k hk
   rw [sB] at h'
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h'
-  exact ⟨fun e => Nat.eq_of_beq_eq_true (bImp h1 (beqT e)),
-    fun e => Nat.eq_of_beq_eq_true (bImp h2 (beqT e))⟩
+  exact ⟨fun e => Nat.eq_of_beq_eq_true (bImp h1 (CFSG.beq_t e)),
+    fun e => Nat.eq_of_beq_eq_true (bImp h2 (CFSG.beq_t e))⟩
 
 private theorem sq_rep {k : ℕ} (hk : k < 38) : repPerm k * repPerm k = 1 := by
   rw [← pow_two, ← orderOf_repPerm hk, pow_orderOf_eq_one]
@@ -132,7 +80,7 @@ private theorem sq_code {i k : ℕ} (hi : i < 8192) (hk : k < 38)
   have a := (saElt_spec sa_facts i hi).2
   have a2 := acts_mul a a
   rw [h] at a2
-  rw [saAtK_saCodes, matMulK_eq]
+  rw [CFSG.KC.O8P.saAtK_saCodes, matMulK_eq]
   exact acts_unique sa_facts (matMulM_lt _ _) (by
     rw [show saAtK (ycK saCodes yIdxT) k = _ from rfl]
     exact Nat.and_lt_two_pow _ (by norm_num)) a2 (acts_rep hk)
@@ -174,9 +122,9 @@ private theorem scanAt_spec {SC PT LT L2 X : Nat} {W : List (Nat × Nat × Nat)}
     lookL L2 (matMulK (saAtK SC i) (saAtK SC i)) = 0 ∧
       (matMulK (saAtK SC i) (saAtK SC i) = X → critM X (saAtK SC i) W = true) := by
   unfold scanAt at h
-  rw [bIfT (beqT hp), sB, sB] at h
+  rw [CFSG.q125bIfT (CFSG.beq_t hp), sB, sB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-  exact ⟨Nat.eq_of_beq_eq_true h1, fun e => bImp h2 (beqT e)⟩
+  exact ⟨Nat.eq_of_beq_eq_true h1, fun e => bImp h2 (CFSG.beq_t e)⟩
 
 private noncomputable def critG (X J : Nat) (w : Nat × Nat × Nat) : Nat :=
   mpowK (matMulK (matMulK (matMulK (matMulK J X) w.1) J) w.2.1) w.2.2
@@ -213,7 +161,7 @@ private theorem critM_spec {X J : Nat} {W : List (Nat × Nat × Nat)} (h : critM
     · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hc
       refine ⟨w, by simp, ?_⟩
       rw [hG]
-      exact ⟨Nat.eq_of_beq_eq_true h1, ne_of_bIf h2⟩
+      exact ⟨Nat.eq_of_beq_eq_true h1, CFSG.ne_of_bIf h2⟩
 
 theorem cent127 : ∀ s ∈ sylowT, s * mainPerm 0 = mainPerm 0 * s := by
   have hC := kStrC
@@ -266,8 +214,8 @@ private theorem fixF_eq (P : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) (nat
     rw [Finset.sum_range_succ, ← fixF_eq P n]
     change Nat.add _ _ = _
     by_cases h : pg 9 511 P n = n
-    · rw [nIfT (beqT h), ite_eq_left h]
-    · rw [nIfF (beqF h), ite_eq_right h]
+    · rw [CFSG.nIf_true (CFSG.beq_t h), ite_eq_left h]
+    · rw [CFSG.nIf_false (CFSG.nbeqF h), ite_eq_right h]
 
 private theorem fix360K_eq {P : Nat} {g : Equiv.Perm (Fin 360)} (h : Rep 360 (unpack 360 9 P) g) :
     fix360K P = ∑ q : Fin 360, if g q = q then 1 else 0 := by
@@ -350,7 +298,7 @@ theorem crit127 : ∀ j ∈ sylowT, j ∉ omegaT → j * j = mainPerm 0 →
   have aB : Acts (j⁻¹ * c * j * c⁻¹) (matMulK (matMulK (matMulK (matMulK (saAtK saCodes i)
       (saAtK (ycK saCodes yIdxT) 10)) (r127M (wO p.1))) (saAtK saCodes i))
       (r127M (pinv (wO p.1)))) := by
-    rw [matMulK_eq, matMulK_eq, matMulK_eq, matMulK_eq, saAtK_saCodes, hjinv]
+    rw [matMulK_eq, matMulK_eq, matMulK_eq, matMulK_eq, CFSG.KC.O8P.saAtK_saCodes, hjinv]
     exact acts_mul (acts_mul (acts_mul (acts_mul aJ aX) aC) aJ) aD
   obtain ⟨aG, hlt⟩ := acts_mpowK aB p.2
   have hjA : j⁻¹ ∈ autT := autT.inv_mem (sylowT_le_autT hj)
@@ -360,10 +308,10 @@ theorem crit127 : ∀ j ∈ sylowT, j ∉ omegaT → j * j = mainPerm 0 →
     rwa [inv_inv] at this
   refine ⟨c, hcm, hcx, p.2, fun h1 => hg1 ?_, ?_⟩
   · rw [h1] at aG
-    rw [idK_eq]
+    rw [CFSG.KC.O8P.idK_eq]
     exact acts_unique sa_facts hlt idCode_lt aG acts_one
   · have a3 := acts_mul aG (acts_mul aG aG)
-    rw [← matMulK_eq, ← matMulK_eq, hg3, idK_eq] at a3
+    rw [← matMulK_eq, ← matMulK_eq, hg3, CFSG.KC.O8P.idK_eq] at a3
     have e3 : ((j⁻¹ * c * j * c⁻¹) ^ p.2) ^ 3 = (j⁻¹ * c * j * c⁻¹) ^ p.2 *
         ((j⁻¹ * c * j * c⁻¹) ^ p.2 * (j⁻¹ * c * j * c⁻¹) ^ p.2) := by
       rw [pow_succ, pow_two, mul_assoc]
@@ -387,7 +335,7 @@ private theorem recAllF_cons {n a r : Nat} {f : Nat → Bool} (h0 : 0 < r) (hr :
     (bAnd(f (Nat.land (Nat.lor (Nat.shiftLeft a 21) r) 2097151),
       strictB (Nat.shiftRight (Nat.lor (Nat.shiftLeft a 21) r) 21) fun R => recAllF n R f)) true
     (Nat.beq (Nat.lor (Nat.shiftLeft a 21) r) 0) = true at h
-  rw [shift_or hr, bIfF (beqF (by omega)), sB] at h
+  rw [shift_or hr, CFSG.q125bIfF (CFSG.nbeqF (by omega)), sB] at h
   have e1 : Nat.land (a * 2 ^ 21 + r) 2097151 = r := by
     change (a * 2 ^ 21 + r) &&& (2 ^ 21 - 1) = r
     rw [Nat.and_two_pow_sub_one_eq_mod, Nat.add_comm, Nat.add_mul_mod_self_right,
@@ -410,11 +358,11 @@ private theorem recAll_fold {g : Nat → Nat} {f : Nat → Bool} :
     rw [hR, List.foldr_cons, sN] at h
     simp only [List.length_cons] at hn
     by_cases h0 : g i = 0
-    · rw [nIfT (beqT h0)] at h
+    · rw [CFSG.nIf_true (CFSG.beq_t h0)] at h
       rcases List.mem_cons.1 hi' with rfl | hi'
       · exact absurd h0 hne
       · exact recAll_fold l hl n _ (by omega) rfl h i' hi' hne
-    · rw [nIfF (beqF h0)] at h
+    · rw [CFSG.nIf_false (CFSG.nbeqF h0)] at h
       obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
       obtain ⟨hf, h'⟩ := recAllF_cons (Nat.pos_of_ne_zero h0) (hg i (by simp)) h
       rcases List.mem_cons.1 hi' with rfl | hi'
@@ -450,8 +398,8 @@ private theorem recAt_eq (SC PT LT L1 i : Nat) : recAt SC PT LT L1 i =
   unfold recAt
   rw [sN, sN]
   by_cases h : lookL L1 (matMulK (saAtK SC i) (saAtK SC i)) = 0
-  · rw [nIfT (beqT h), ite_eq_left h]
-  · rw [nIfF (beqF h), ite_eq_right h]
+  · rw [CFSG.nIf_true (CFSG.beq_t h), ite_eq_left h]
+  · rw [CFSG.nIf_false (CFSG.nbeqF h), ite_eq_right h]
     rfl
 
 private theorem recAt_lt (SC PT LT L1 : Nat) {i : Nat} (hi : i < 8192) :
@@ -476,10 +424,10 @@ private theorem rec_fields {SC PT LT L1 i k : Nat} (hi : i < 8192) (hk : k < 38)
     rw [show ∀ x : Nat, Nat.land x 1 = x % 2 from fun x => Nat.and_one_is_mod x]
     omega
   · change Nat.land (Nat.shiftRight _ 1) (2 ^ 6 - 1) = _
-    rw [fldE]
+    rw [CFSG.fld_eq_mod]
     omega
   · change Nat.land (Nat.shiftRight _ 7) (2 ^ 13 - 1) = _
-    rw [fldE]
+    rw [CFSG.fld_eq_mod]
     omega
 
 private theorem recAll_eq (R : Nat) (f : Nat → Bool) : recAll R f = recAllF (nat_lit 8192) R f :=
@@ -507,11 +455,11 @@ theorem pair127 : ∀ k < 38, repTypes.getD k 0 = 1 → ∀ j ∈ sylowT, j ∉ 
     ((sq_code hb hk huu).symm ▸ (look127 hk).1 ht)
   have ho := recAll_fold (List.range 8192) hbd 8192 _ (by simp) hR hP a (List.mem_range.2 ha) na
   beta_reduce at ho
-  rw [pa, par_one ha hjO, bIfT (beqT rfl), sB, sB, sB, rka, ia, recAll_eq] at ho
+  rw [pa, par_one ha hjO, CFSG.q125bIfT (CFSG.beq_t rfl), sB, sB, sB, rka, ia, recAll_eq] at ho
   have hi := recAll_fold (List.range 8192) hbd 8192 _ (by simp) hR ho b (List.mem_range.2 hb) nb
   beta_reduce at hi
-  rw [pb, (parK_spec b hb).1 huO, rkb, bIfT ((bAnd_iff _ _).2 ⟨beqT rfl, beqT rfl⟩), sB, ib] at hi
-  have hne := ne_of_bIf hi
+  rw [pb, (parK_spec b hb).1 huO, rkb, CFSG.q125bIfT ((bAnd_iff _ _).2 ⟨CFSG.beq_t rfl, CFSG.beq_t rfl⟩), sB, ib] at hi
+  have hne := CFSG.ne_of_bIf hi
   apply hne
   have hy := sq_rep hk
   have hui : (saElt b)⁻¹ = saElt b * repPerm k :=
@@ -524,7 +472,7 @@ theorem pair127 : ∀ k < 38, repTypes.getD k 0 = 1 → ∀ j ∈ sylowT, j ∉ 
   have a1 := acts_mul aA aB
   have a2 := acts_mul (acts_mul aB (acts_rep hk)) aA
   rw [← e] at a2
-  rw [matMulK_eq, matMulK_eq, matMulK_eq, saAtK_saCodes, saAtK_saCodes]
+  rw [matMulK_eq, matMulK_eq, matMulK_eq, CFSG.KC.O8P.saAtK_saCodes, CFSG.KC.O8P.saAtK_saCodes]
   exact acts_unique sa_facts (matMulM_lt _ _) (matMulM_lt _ _) a1 a2
 
 theorem outer_root127 {i : ℕ} (hi : i < 3) {j : Equiv.Perm (Fin 360)} (hjA : j ∈ autT)

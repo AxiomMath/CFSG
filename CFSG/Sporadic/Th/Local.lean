@@ -18,7 +18,7 @@ include hC
 
 theorem L_fix_two_eq_one :
     ∀ l ∈ L, idx nX l 2 = 2 → l = 1 :=
-  levelTwo_stab_eq_one (nX_ge hC) (treeData_q1 hC) (allIn_eq_true.1 hC.tables.levelTwo)
+  levelTwo_stab_eq_one (nX_ge hC) (treeData_q1 hC) (KS.PK.mth_allIn_iff.1 hC.tables.levelTwo)
     (rep_z_letters hC) (rep_chain_inv1 hC) chainT_pl1 chainT_pts1 (fun h => eq_of_residue hC h)
 
 theorem H_fix_one_mem_L :

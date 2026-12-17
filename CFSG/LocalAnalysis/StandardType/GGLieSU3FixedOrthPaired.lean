@@ -7,7 +7,6 @@ import CFSG.RankThree.CentralLift.DefiningUnitary
 import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 public import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -23,6 +22,7 @@ import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 import CFSG.RankThree.PartOne.KC.OrthogonalBinaryDickson
 import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
+import CFSG.Foundations.Catalog
 
 public section
 

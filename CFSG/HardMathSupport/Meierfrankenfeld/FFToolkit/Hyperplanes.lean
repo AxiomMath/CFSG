@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeDim
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 

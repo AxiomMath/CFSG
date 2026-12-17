@@ -118,7 +118,7 @@ theorem sec53CentralizerW1Statement_holds_of_prod_hBC'
         Module.finrank K ↥(imgQInfQB M₀ B ⊓
           imgQInfQB M₀ (conjSubgroup r B)) + 1 = 2 * m) :
     Sec53CentralizerW1Statement := by
-  exact sec53CentralizerW1Statement_holds_of_prod_hBC h34 hRoot h51 hprod hBC
+  exact sec53CentralizerW1_of_decomp_hBC h34 hRoot h51 hprod hBC
     (sec53_hcentC h34 hRoot h51 hBC)
 
 end CFSG.RankThree.GF2n.Stroth80

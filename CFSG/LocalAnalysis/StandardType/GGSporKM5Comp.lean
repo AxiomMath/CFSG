@@ -37,7 +37,7 @@ private theorem fiveB_comp_transport {Q Q' : Type} [Group Q] [Finite Q] [Group Q
     ∃ J' : Subgroup Q', GLAPComponent 5 (Subgroup.centralizer ({e s} : Set Q')) J' := by
   obtain ⟨J, hJ⟩ := h
   refine ⟨J.map e.toMonoidHom, ?_⟩
-  rw [← CFSG.Fischer.Classification.Recognition.map_centralizer_singleton e s]
+  rw [← Walter.map_centralizer_singleton_mulEquiv e s]
   exact glaPComponent_map_equiv Nat.prime_five e hJ
 
 theorem gmat_five_pComponent_of_invertedByTwoA

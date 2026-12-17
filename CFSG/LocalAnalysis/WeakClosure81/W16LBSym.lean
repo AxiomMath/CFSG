@@ -3,33 +3,13 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveDefs
 public import CFSG.CGT.Timmesfeld75.OddCenter
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup
-
-private theorem w16l_odd_card_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.Open.fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : CFSG.Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold CFSG.Open.fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem w16l_le_fusionOddCore {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ CFSG.Open.fusionOddCore X :=
-  le_sSup ⟨inferInstance, hN⟩
-
-private theorem w16l_odd_card_center_of_pCore_eq_bot {X : Type} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) :=
-  CFSG.CGT.Timmesfeld75.odd_card_center fun N hN hN2 => by
-    rw [eq_bot_iff, ← h]
-    exact le_sSup ⟨hN, hN2⟩
 
 private theorem w16l_exists_normal_card_three_of_card_six {Y : Type*} [Group Y] [Finite Y]
     (hY : Nat.card Y = 6) :
@@ -80,7 +60,7 @@ private theorem w16l_card_comap_of_index_two_card_six {X Y : Type*} [Group X] [G
 private theorem w16l_false_of_fusionOddCore_index_one {X : Type} [Group X] [Finite X]
     {B : Subgroup X} (hB2 : Nat.card B = 2)
     (hQ : Nat.card (X ⧸ CFSG.Open.fusionOddCore X) = 1) : False := by
-  have hOodd := w16l_odd_card_fusionOddCore X
+  have hOodd := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hOtop : CFSG.Open.fusionOddCore X = ⊤ := by
     refine Subgroup.index_eq_one.mp ?_
     rw [Subgroup.index_eq_card]
@@ -105,7 +85,7 @@ theorem w16l_sym_small {X : Type} [Group X] [Finite X] {B : Subgroup X} {k : ℕ
     have hQ2 : Nat.card (X ⧸ CFSG.Open.fusionOddCore X) = 2 := by
       rw [hQcard]
       norm_num
-    have hOodd := w16l_odd_card_fusionOddCore X
+    have hOodd := CGT.Timmesfeld75.odd_card_fusionOddCore X
     have hOidx : (CFSG.Open.fusionOddCore X).index = 2 := by
       rw [Subgroup.index_eq_card]
       exact hQ2
@@ -123,7 +103,7 @@ theorem w16l_sym_small {X : Type} [Group X] [Finite X] {B : Subgroup X} {k : ℕ
     have hQ6 : Nat.card (X ⧸ CFSG.Open.fusionOddCore X) = 6 := by
       rw [hQcard]
       norm_num
-    have hOodd := w16l_odd_card_fusionOddCore X
+    have hOodd := CGT.Timmesfeld75.odd_card_fusionOddCore X
     obtain ⟨T, hTnormal, _, hTindex⟩ :=
       w16l_exists_normal_card_three_of_card_six hQ6
     have hf : Function.Surjective (QuotientGroup.mk' (CFSG.Open.fusionOddCore X)) :=
@@ -140,7 +120,7 @@ theorem w16l_sym_small {X : Type} [Group X] [Finite X] {B : Subgroup X} {k : ℕ
     have : (T.comap (QuotientGroup.mk' (CFSG.Open.fusionOddCore X))).Normal :=
       hTnormal.comap (QuotientGroup.mk' (CFSG.Open.fusionOddCore X))
     have hNle : T.comap (QuotientGroup.mk' (CFSG.Open.fusionOddCore X)) ≤
-        CFSG.Open.fusionOddCore X := w16l_le_fusionOddCore hNodd
+        CFSG.Open.fusionOddCore X := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hNodd
     have hle_card : Nat.card (T.comap (QuotientGroup.mk' (CFSG.Open.fusionOddCore X))) ≤
         Nat.card (CFSG.Open.fusionOddCore X) := Subgroup.card_le_of_le hNle
     rw [hNcard] at hle_card
@@ -151,7 +131,7 @@ theorem w16l_sp_two_one {X : Type} [Group X] [Finite X] {B : Subgroup X}
     (hB2 : Nat.card B = 2) (hcore : CFSG.pCore 2 X = ⊥)
     (hSp : IsSpGp (X ⧸ Subgroup.center X) 2 1) : B ⊔ CFSG.Open.fusionOddCore X = ⊤ := by
   have hZodd : Odd (Nat.card (Subgroup.center X)) :=
-    w16l_odd_card_center_of_pCore_eq_bot hcore
+    GroupTheory.odd_card_center_of_pCore hcore
   obtain ⟨k, _, F, _, _, hFcard, ⟨e⟩⟩ := hSp
   obtain rfl : k = 1 := by omega
   have hYcard : Nat.card (X ⧸ Subgroup.center X) = 6 := by
@@ -178,7 +158,7 @@ theorem w16l_sp_two_one {X : Type} [Group X] [Finite X] {B : Subgroup X}
   have : (T.comap (QuotientGroup.mk' (Subgroup.center X))).Normal :=
     hTnormal.comap (QuotientGroup.mk' (Subgroup.center X))
   have hNle : T.comap (QuotientGroup.mk' (Subgroup.center X)) ≤
-      CFSG.Open.fusionOddCore X := w16l_le_fusionOddCore hNodd
+      CFSG.Open.fusionOddCore X := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hNodd
   have hBnotN : ¬ B ≤ T.comap (QuotientGroup.mk' (Subgroup.center X)) := by
     intro hBN
     have hdvd : Nat.card B ∣

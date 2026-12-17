@@ -20,11 +20,6 @@ theorem HSL_mul (s t : Fˣ) : (HSL (s * t) : SL2 F) = HSL s * HSL t := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
-theorem HSL_one : (HSL (1 : Fˣ) : SL2 F) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_HSL]
-
 end SL2
 
 variable {t : TwistTag} {K : Type} [Field K] {σ : K →+* K}

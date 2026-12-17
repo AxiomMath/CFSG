@@ -72,3 +72,37 @@ theorem cOne_mem (e : Bool) : cOne e ∈ MA.ZList := by
 end KD8ab
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Sec8
+
+public theorem dc_z (e : Bool) (c₂ : MA) : dc e c₂ MA.z = MA.z := (dAct_gens _ _ _).2.2.2.1
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Sec8
+
+public theorem dc_k (e : Bool) (c₂ : MA) : dc e c₂ MA.k = MA.z * MA.k := (dAct_gens _ _ _).2.2.2.2.2.2
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Sec8
+
+public theorem dc_t (e : Bool) (c₂ : MA) : dc e c₂ MA.t = MA.t := (dAct_gens _ _ _).2.2.2.2.2.1
+
+end CFSG.ComponentClassification.HSFLit.KD8ab
+
+namespace CFSG.ComponentClassification.HSFLit.KD8ab
+open CFSG
+open Sec8
+
+public theorem dc_y (e : Bool) (c₂ : MA) : dc e c₂ MA.y = MA.u := (dAct_gens _ _ _).2.2.2.2.1
+
+end CFSG.ComponentClassification.HSFLit.KD8ab

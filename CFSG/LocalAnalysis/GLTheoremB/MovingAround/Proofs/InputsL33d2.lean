@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33d
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsL33b
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,7 +23,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsL33 (isLpType_of_mulEquiv centerQuotCongr
-  card_of_isLpType_three_three isComponentOf_map_congr isLpType_center_map congr_self_eq)
+  card_of_isLpType_three_three isComponentOf_map_congr isLpType_center_map)
 
 set_option linter.unusedSectionVars false
 
@@ -26,12 +33,6 @@ theorem three_pow_four_dvd_div {M g : ℕ} (hM : 3 ^ 4 ∣ M) (hg : g ∣ M) (hc
     3 ^ 4 ∣ M / g := by
   rw [← Nat.mul_div_cancel' hg] at hM
   exact (Nat.Coprime.pow_left 4 hcop).dvd_of_dvd_mul_left hM
-
-theorem add_one_dvd_sq_sub_one' {q : ℕ} (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  refine ⟨r, ?_⟩
-  have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-  omega
 
 theorem three_pow_four_dvd_pow {q N : ℕ} (hq : 3 ∣ q) (hN : 4 ≤ N) : 3 ^ 4 ∣ q ^ N :=
   (pow_dvd_pow 3 hN).trans (pow_dvd_pow_of_dvd hq N)
@@ -90,7 +91,7 @@ theorem three_pow_four_dvd_lieOrderFormula {d : TauCeti.LieTypeIndex}
     refine three_pow_four_dvd_div (((((((three_pow_four_dvd_pow h3 (by norm_num)).mul_right
       _).mul_right _).mul_right _).mul_right _).mul_right _).mul_right _) ?_ ?_
     · refine Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans ?_) _
-      exact add_one_dvd_sq_sub_one'
+      exact succ_dvd_sq_sub_one
         (Nat.one_le_iff_ne_zero.2 (by
           rw [TauCeti.PrimePower.card_def]
           exact pow_ne_zero _ q.prime_p.ne_zero))
@@ -158,11 +159,11 @@ theorem noL33_entrywise_field {τ : Tag} {c : TauCeti.PrimePower → TauCeti.Lie
   have hJnc : ∃ x y : ι.range, x * y ≠ y * x := by
     obtain ⟨x, y, hxy⟩ := hnc
     exact ⟨e x, e y, fun h => hxy (e.injective (by simpa using h))⟩
-  have hJq : CFSG.IsQuasisimple ↥ι.range := isQuasisimple_of_isSimpleGroup hJs hJnc
+  have hJq : CFSG.IsQuasisimple ↥ι.range := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hJs hJnc
   have := hJn
   have hJc : IsComponentOf ι.range (fixSubgroup (entrywiseAdjointAut τ σ)) :=
     ⟨hJC, CFSG.Open.IsSubnormal.step hJC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      open_isQuasisimple hJq⟩
+      GLTheoremA.T263.DX.open_of_native hJq⟩
   have hJeq : J = ι.range :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le hJc
       (fun P hPC hP => perfect_le_of_solvable_quotient hJC hsol hPC hP) hJ
@@ -221,7 +222,7 @@ theorem noL33_untw {τ : Tag}
   rcases hdisp with ⟨σ, ψ, -, hψ⟩ | ⟨h, hh, hβh, hp1, hh1⟩
   ·
     have hJ'' := isComponentOf_map_congr (ψ : ↥(adjointGroup τ K) ≃* ↥(adjointGroup τ K)) hJ'
-    rw [congr_self_eq, hψ] at hJ''
+    rw [mulAut_congr_eq, hψ] at hJ''
     exact noL33_entrywise_field hB hchar hvalid hexc hℓ σ hJ'' (isLpType_center_map _ hL')
   ·
     have hpK : ¬ 13 ∣ Nat.card K := by
@@ -241,9 +242,9 @@ theorem noL33_untw {τ : Tag}
         (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' hp13 ι hinj
-        hrange _ hconj hT hap h1 (langSetup_hTame S' hT hap h1) hJ'
+        hrange _ hconj hT hap h1 (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame S' hT hap h1) hJ'
     have hAC : ringChar (AlgebraicClosure K) = 3 := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, hℓ]
+      rw [ringChar_algebraicClosure, hℓ]
     have hq9' : 9 ≤ S'.D.q := by
       rw [hSq, hK, TauCeti.PrimePower.card_def, hq3]
       have he1 : q.exponent ≠ 1 := fun h' =>
@@ -269,10 +270,10 @@ theorem eq_of_isComponentOf_of_derived_eq_simple {G : Type*} [Group G] [Finite G
     rw [← hder]
     have h := Subgroup.normal_subgroupOf_commutator_sup C C
     rwa [sup_idem] at h
-  have hJq : CFSG.IsQuasisimple J := isQuasisimple_of_isSimpleGroup hs hnc
+  have hJq : CFSG.IsQuasisimple J := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hs hnc
   have hJc : IsComponentOf J C :=
     ⟨hJC, CFSG.Open.IsSubnormal.step hJC inferInstance (CFSG.Open.IsSubnormal.refl _),
-      open_isQuasisimple hJq⟩
+      GLTheoremA.T263.DX.open_of_native hJq⟩
   refine CFSG.HardMathSupport.Solomon.Coordinator.LieComp.eq_of_isComponentOf_of_perfect_le hJc
     (fun P hPC hP => ?_) hK
   calc P = ⁅P, P⁆ := hP.symm
@@ -303,7 +304,7 @@ theorem noL33_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hℓ
       (by omega : 1 ≤ 2 * f) hK
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 3 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = 3 ^ (2 * d * p) := by rw [hK, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ 3 ^ (d * p) := fun c => by rw [hσ, hdp]
   have hσ₀ : ∀ c : fixSubfield κ, (fixSubfieldRestrict T κ c : K) = (c : K) ^ 3 ^ d :=
@@ -348,7 +349,7 @@ theorem noL33_twE6_field {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K
   have hfixr : fixSubgroup (β ^ r) = fixSubgroup β := fixSubgroup_pow_eq_of_pow_pow' hrs
   have hJr : IsComponentOf J (fixSubgroup (β ^ r)) := by rw [hfixr]; exact hJ
   have hJψ := isComponentOf_map_congr (ψ : C ≃* C) hJr
-  rw [congr_self_eq, hψ] at hJψ
+  rw [mulAut_congr_eq, hψ] at hJψ
   have hJeq := eq_of_isComponentOf_of_derived_eq_simple hder hJs hJn hJψ
   intro hL
   have hL' := isLpType_center_map (ψ : C ≃* C) hL
@@ -407,9 +408,9 @@ theorem noL33_twE6 (q : TauCeti.PrimePower)
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' hp13 ι hinj
         hrange _ hconj hT hap h1
-        (langSetup_hTame_of_prime S' hp13 hpL (fun h => absurd h (by decide)) hT hap h1) hJ'
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' hp13 hpL (fun h => absurd h (by decide)) hT hap h1) hJ'
     have hAC : ringChar (AlgebraicClosure K) = 3 := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, ← hq3]
+      rw [ringChar_algebraicClosure, ← hq3]
       exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
         (n := q.exponent * 2) q.prime_p (by have := q.exponent_pos; omega) (by rw [hK, ← pow_mul])
     have hq9' : 9 ≤ S'.D.q := by
@@ -501,7 +502,7 @@ theorem noL33_triD4_field {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {f : ℕ} (hf
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ' ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ 3 ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ' _ c
+    exact pow_apply_eq_pow_of_frobenius hφ' _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord', hff']; exact ⟨p, by ring⟩), hφord', hff',
@@ -555,7 +556,7 @@ theorem noL33_triD4_field {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {f : ℕ} (hf
   have hJ1 := isComponentOf_map_congr (MulAut.conj h₀ :
     ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃* ↥(graphFixedRootGroup TwistTag.D4 K
       σ.toRingHom)) hJ
-  rw [congr_self_eq, hh₀', hfix_eq] at hJ1
+  rw [mulAut_congr_eq, hh₀', hfix_eq] at hJ1
   have hJeq := eq_of_isComponentOf_of_derived_eq_simple hder hsimE hncE hJ1
   intro hL
   have hL' := isLpType_center_map (MulAut.conj h₀ :
@@ -610,9 +611,9 @@ theorem noL33_triD4 (q : TauCeti.PrimePower)
     obtain ⟨i, hqs, hKR⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S' hp13 ι hinj
         hrange _ hconj hT hap h1
-        (langSetup_hTame_of_prime S' hp13 hpL (fun h => absurd h (by decide)) hT hap h1) hJ'
+        (HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S' hp13 hpL (fun h => absurd h (by decide)) hT hap h1) hJ'
     have hAC : ringChar (AlgebraicClosure K) = 3 := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_algebraicClosure, ← hq3]
+      rw [ringChar_algebraicClosure, ← hq3]
       exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ringChar_eq_of_card_eq_pow
         (n := q.exponent * 3) q.prime_p (by have := q.exponent_pos; omega) (by rw [hK, ← pow_mul])
     have hq9' : 9 ≤ S'.D.q := by

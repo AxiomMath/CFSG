@@ -24,21 +24,12 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 @[expose] noncomputable def Q2sub : Subgroup (MulAut S4) :=
   (radA2 GF4).map (MulAut.conj : S4 →* MulAut S4)
 
-private theorem w183finSp44_rad_card_GF4 : Nat.card GF4 = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-private theorem w183finSp44_rad_mem_Pel {x : El} :
-    x ∈ Pel ↔ ∃ a ∈ List.range 4, ∃ b ∈ List.range 4, ∃ c ∈ List.range 4,
-      ∃ d ∈ List.range 4, ∃ j ∈ List.range 4, (uMat a b c d, j) = x := by
-  simp only [Pel, List.mem_flatMap, List.mem_map]
-
 private theorem w183finSp44_rad_validB_uMat :
     ∀ a ∈ List.range 4, ∀ b ∈ List.range 4, ∀ c ∈ List.range 4, ∀ d ∈ List.range 4,
       validB (uMat a b c d, 0) = true := by
   decide +kernel
 
-private theorem w183finSp44_rad_autOf_uMat {a b c d : Nat} (ha : a < 4) (hb : b < 4)
+public theorem w183finSp44_rad_autOf_uMat {a b c d : Nat} (ha : a < 4) (hb : b < 4)
     (hc : c < 4) (hd : d < 4) :
     autOf (uMat a b c d, 0) =
       MulAut.conj (uElt (GF4.ofNat' a) (GF4.ofNat' b) (GF4.ofNat' c) (GF4.ofNat' d)) := by
@@ -63,7 +54,7 @@ private theorem w183finSp44_rad_autOf_uMat {a b c d : Nat} (ha : a < 4) (hb : b 
   rw [hauto, show (uMat a b c d, 0).2 = 0 from rfl, pow_zero, mul_one]
   exact congrArg MulAut.conj hto
 
-private theorem w183finSp44_rad_ofNat'_surj (x : GF4) : ∃ n < 4, GF4.ofNat' n = x := by
+public theorem w183finSp44_rad_ofNat'_surj (x : GF4) : ∃ n < 4, GF4.ofNat' n = x := by
   obtain ⟨⟨n, hn⟩⟩ := x
   exact ⟨n, hn, by simp [GF4.ofNat', Nat.mod_eq_of_lt hn]⟩
 
@@ -171,7 +162,7 @@ theorem Psub_inf_inner : Psub ⊓ innAutOf S4 = Usub := by
   refine le_antisymm ?_ ?_
   · intro α hα
     obtain ⟨x, hx, hx2, rfl⟩ := (mem_Psub_inner_iff α).mp hα
-    obtain ⟨a, ha, b, hb, c, hc, d, hd, j, hj, hxj⟩ := w183finSp44_rad_mem_Pel.mp hx
+    obtain ⟨a, ha, b, hb, c, hc, d, hd, j, hj, hxj⟩ := w183finSp44_mem_Pel_iff.mp hx
     have hj0 : j = 0 := by
       have h2 : x.2 = j := by rw [← hxj]
       rw [← h2]
@@ -193,7 +184,7 @@ theorem Psub_inf_inner : Psub ⊓ innAutOf S4 = Usub := by
     obtain ⟨d', hd', hdeq⟩ := w183finSp44_rad_ofNat'_surj d
     refine (mem_Psub_inner_iff (MulAut.conj (uElt a b c d))).mpr
       ⟨(uMat a' b' c' d', 0), ?_, rfl, ?_⟩
-    · rw [w183finSp44_rad_mem_Pel]
+    · rw [w183finSp44_mem_Pel_iff]
       exact ⟨a', List.mem_range.mpr ha', b', List.mem_range.mpr hb', c', List.mem_range.mpr hc',
         d', List.mem_range.mpr hd', 0, List.mem_range.mpr (by norm_num), rfl⟩
     · rw [w183finSp44_rad_autOf_uMat ha' hb' hc' hd', haeq, hbeq, hceq, hdeq]

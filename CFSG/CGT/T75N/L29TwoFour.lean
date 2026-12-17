@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.T75N.L29TwoGroup
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -8,19 +10,6 @@ namespace CFSG.CGT.T75N
 
 open Matrix MatrixGroups
 open CFSG.LieType.Steinberg.CentralExt
-
-theorem factorization_sixty : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-theorem card_sl_two_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = 60 := by
-  have := Fintype.ofFinite F
-  have hq : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hF]
-  rw [Matrix.card_SL_field 2, hq]
-  norm_num [Fin.prod_univ_two]
 
 theorem ker_eq_bot_two_four
     {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 4)
@@ -45,7 +34,7 @@ theorem ker_eq_bot_two_four
   have hEp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE2 x x.2)⟩
   obtain ⟨j, hj⟩ := hEp.exists_card_eq
   have hdvd : Nat.card E ∣ 60 := by
-    rw [← card_sl_two_four hF, ← hcardE]
+    rw [← card_sl2_four hF, ← hcardE]
     exact Subgroup.card_subgroup_dvd_card f.range
   have hj2 : j = 2 := by
     by_contra hne
@@ -59,7 +48,7 @@ theorem ker_eq_bot_two_four
       omega
   have hEcard : Nat.card E = 4 := by rw [hj, hj2]; norm_num
   let P : Sylow 2 (SpecialLinearGroup (Fin 2) F) := Sylow.ofCard f.range (by
-    rw [hcardE, hEcard, card_sl_two_four hF, factorization_sixty]
+    rw [hcardE, hEcard, card_sl2_four hF, factorization_sixty]
     norm_num)
   let s : P.toSubgroup →* Y := E.subtype.comp e.symm.toMonoidHom
   have hs : ∀ x : P.toSubgroup, π (s x) = (x : SpecialLinearGroup (Fin 2) F) := by

@@ -44,7 +44,7 @@ theorem commute_barX_of_ne {p : ℕ} [Fact p.Prime] {H M M' : Subgroup G}
         (⁅barX p H M, barX p H M'⁆ : Subgroup (↥H ⧸ GLAPPrimeCore p ↥H)) :=
       barX_commutator (p := p) (X := H) (A := M) (B := M') hM.1 hM'.1
     have h2 : barX p H (⁅M, M'⁆ : Subgroup G) = ⊥ :=
-      (i183_barX_eq_bot_iff (commutator_le_of_le' (A := M) (B := M') hM.1 hM'.1)).2 hcommO
+      (i183_barX_eq_bot_iff (Subgroup.commutator_le_of_le (K₁ := M) (K₂ := M') hM.1 hM'.1)).2 hcommO
     exact h1.symm.trans h2
   intro a ha b hb
   have hmem : ⁅a, b⁆ = 1 := by

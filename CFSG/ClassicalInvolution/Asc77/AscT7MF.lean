@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7MA
 public import CFSG.ClassicalInvolution.Asc77.AscT7ME
 import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Model
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,7 +37,7 @@ theorem twinSqAlpha_psu4_of_one (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e) (hq : p ^ e 
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq5
+    card_K hq5
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have : Group.IsPerfect (modelUniv .PSU 4 p e Fact.out).K :=
     Group.isPerfect_def.2
@@ -46,18 +48,18 @@ theorem twinSqAlpha_psu4_of_one (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e) (hq : p ^ e 
     ((QuotientGroup.mk' (Subgroup.center (Su (GaloisField p (2 * e)) p e 4))).comp
       φ.toMonoidHom)
     ((QuotientGroup.mk'_surjective _).comp φ.surjective) ?_
-    (fund_noncentral_modelUniv trivial hadm (by simp)) ?_
+    (S28.fund_noncentral_center trivial hadm (by simp)) ?_
   · ext x
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (φ x) : Su (GaloisField p (2 * e)) p e 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ x
+    exact mem_center_mulEquiv_iff φ x
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc σ hσ hσ' hσ2
     exfalso
     have hne' : R.map φ.toMonoidHom ≠ R'.map φ.toMonoidHom := fun h =>
       hne (Subgroup.map_injective φ.injective h)
     have hc' : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
-      have := (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ (x' * x⁻¹)).mpr
+      have := (mem_center_mulEquiv_iff φ (x' * x⁻¹)).mpr
         hc
       rwa [map_mul, map_inv] at this
     obtain ⟨ι, hι1, hι2⟩ := OuterU4.psu4_autSq hK hp2 hq5 ((hφ R).mp hR) ((hφ R').mp hR') hne'

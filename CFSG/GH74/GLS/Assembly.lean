@@ -320,7 +320,7 @@ theorem hasC2StarHypothesis_of_isLB2Type
   have : IsSimpleGroup G := hG.1
   have h2 : 2 ≤ pRank 2 G := by
     rw [pRank_two_eq_twoRank]
-    exact CFSG.Milestones.lr_nonabelian_simple_two_rank_lower_bound G hG.2.1
+    exact Assembly.LowTwoRank.two_le_twoRank G hG.2.1
       (even_card_of_nonabelian_simple hG.2.1)
   by_cases h3 : 3 ≤ pRank 2 G
   · rcases isLBStar2Type_of_isLB2Type hP27 hTT hG h3 hLB with h | ⟨h, ⟨x, hx, Kh, hKh, hP⟩⟩ | hT
@@ -330,7 +330,7 @@ theorem hasC2StarHypothesis_of_isLB2Type
       rcases hP with h7 | ⟨p, f, hp, hf, hq, hm⟩
       · obtain ⟨e7⟩ := h7
         exact Or.inl ⟨e.trans e7⟩
-      · exact Or.inr ⟨p, f, hp, hf, hq, lieModel_of_mulEquiv e.symm hm⟩
+      · exact Or.inr ⟨p, f, hp, hf, hq, LieModel.of_mulEquiv e.symm hm⟩
     · exact Or.inr (Or.inr hT)
   · exact Or.inl (by omega)
 
@@ -390,11 +390,11 @@ theorem S_C2starFour_of_stage5 (h2 : S_stage2Four) (hSP : S_stage5_SP) (hLU : S_
   · exact C2StarList.of_Ly (isSporadic_of_isApproxTo (by decide) hLy hG h)
   · rcases hcl with ⟨p, f, hp, hp2, h3, hL⟩ | ⟨p, f, hp, hp2, h5, hL⟩
     · obtain ⟨e⟩ := hSP G hG Gs ⟨p, f, hp, hp2, h3, hL⟩ hc
-      exact C2StarList.of_psp4 hp hp2 h3 (lieModel_of_mulEquiv e.symm hL)
+      exact C2StarList.of_psp4 hp hp2 h3 (LieModel.of_mulEquiv e.symm hL)
     · obtain ⟨e⟩ := hLU G hG Gs ⟨p, f, hp, hp2, h5, hL⟩ hc
       rcases hL with ⟨h8, hL⟩ | ⟨h8, hL⟩
-      · exact C2StarList.of_psl4 hp hp2 (by omega) h8 (lieModel_of_mulEquiv e.symm hL)
-      · exact C2StarList.of_psu4 hp hp2 (by omega) h8 (lieModel_of_mulEquiv e.symm hL)
+      · exact C2StarList.of_psl4 hp hp2 (by omega) h8 (LieModel.of_mulEquiv e.symm hL)
+      · exact C2StarList.of_psu4 hp hp2 (by omega) h8 (LieModel.of_mulEquiv e.symm hL)
 
 theorem c23List_of_isLB2Type_rank34
     (hSUS : S_SUS) (hP27 : S_prop27) (hTT : S_twoThinOfB2)

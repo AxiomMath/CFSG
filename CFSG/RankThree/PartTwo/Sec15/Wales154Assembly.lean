@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Wales154KAlt
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofKTypeTheta
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofA7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -65,12 +66,12 @@ theorem item154ProperWhen_L3_of_nhj (h148 : Item148R) (h134 : Item134) (h48 : Se
     · exact not_isLThreeEpsAt_of_card_small
         (Or.inr (by rw [card_of_isTripleCover h6, card_alternatingGroup_six])) p f hε
     · exact not_isLThreeEpsAt_of_card_small
-        (Or.inl (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_five])) p f hε
+        (Or.inl (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_fin_five])) p f hε
     · exact not_isTripleCover_of_isLThreeEpsAt hf hε hON (by
-        rw [CFSG.Sporadic.ON.card_ON]
+        rw [CFSG.Sporadic.ON.card_ON_eq]
         norm_num)
-    · exact Proof1515.not_isLThreeEpsAt_of_card_2520
-        (by rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_seven]) p f hε
+    · exact Item148Rank.not_isLThreeEpsAt_of_card_2520
+        (by rw [Nat.card_congr ψ.toEquiv, card_alt7]) p f hε
     · have hc := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 7 1)
       rw [GaloisField.card 7 1 (by norm_num), ← Nat.card_congr ψ.toEquiv] at hc
       have hN7 : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 1876896 := by
@@ -84,10 +85,10 @@ theorem item154ProperWhen_L3_of_nhj (h148 : Item148R) (h134 : Item134) (h48 : Se
           ⟨hp7', ⟨χ⟩⟩
       · exact h5 (by rw [Nat.card_congr χ.toEquiv, KFacts.KS14.card_nativeJ2]; norm_num)
       · exact h5 (by rw [card_of_isTripleCover h6, card_alternatingGroup_six]; norm_num)
-      · exact h5 (by rw [Nat.card_congr χ.toEquiv, card_alternatingGroup_five]; norm_num)
-      · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON] at hle
+      · exact h5 (by rw [Nat.card_congr χ.toEquiv, card_alternatingGroup_fin_five]; norm_num)
+      · rw [card_of_isTripleCover hON, CFSG.Sporadic.ON.card_ON_eq] at hle
         norm_num at hle
-      · exact h5 (by rw [Nat.card_congr χ.toEquiv, card_alternatingGroup_seven]; norm_num)
+      · exact h5 (by rw [Nat.card_congr χ.toEquiv, card_alt7]; norm_num)
       · have hc' := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 7 1)
         rw [GaloisField.card 7 1 (by norm_num), ← Nat.card_congr χ.toEquiv] at hc'
         norm_num at hc'
@@ -103,19 +104,19 @@ theorem item154ProperWhen_ON_of_hj (h148 : Item148R) (h134 : Item134) (h48 : Sec
   · exact hH G A c L hR hHJ Y hY X hX hXY hYX hON R hRm
   · exfalso
     have hc := card_of_isTripleCover hON
-    rw [CFSG.Sporadic.ON.card_ON] at hc
+    rw [CFSG.Sporadic.ON.card_ON_eq] at hc
     rcases type154_nhj h148 h134 h48 hR hHJ hY.1 with ⟨p, f, hp, hf, -, hε⟩ | ⟨⟨ψ⟩⟩ | ⟨⟨ψ⟩⟩ |
         ⟨⟨ψ⟩⟩ | ⟨⟨ψ⟩⟩
     · exact not_isTripleCover_of_isLThreeEpsAt hf hε hON (by
-        rw [CFSG.Sporadic.ON.card_ON]
+        rw [CFSG.Sporadic.ON.card_ON_eq]
         norm_num)
-    · rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_seven] at hc
+    · rw [Nat.card_congr ψ.toEquiv, card_alt7] at hc
       norm_num at hc
     · rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_nativeM22] at hc
       norm_num at hc
     · rw [Nat.card_congr ψ.toEquiv, KFacts.KS14.card_nativeM12] at hc
       norm_num at hc
-    · rw [Nat.card_congr ψ.toEquiv, card_alternatingGroup_ten] at hc
+    · rw [Nat.card_congr ψ.toEquiv, card_alt_ten] at hc
       norm_num at hc
 
 end Stage

@@ -260,7 +260,7 @@ theorem exists_isom_of_normalizes (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) 
     have := congrArg (fun A : Matrix (Fin 3) (Fin 3) K => A 0 0) h3
     simpa using this
   obtain ⟨τ, hτ, hτo, -⟩ := CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.exists_bar_ringEquiv h
-  obtain ⟨l, hl0, hl⟩ := CFSG.GH74.GLS.IVK.H90.exists_prod_pow_eq τ d⁻¹
+  obtain ⟨l, hl0, hl⟩ := Foote.ModuleExclusions.exists_prod_pow_eq τ d⁻¹
     (by rw [hτ, map_inv₀, hbar]) (inv_ne_zero hd0)
   rw [hτo, Finset.prod_range_succ, Finset.prod_range_one, pow_zero, pow_one,
     RingAut.one_apply, hτ] at hl

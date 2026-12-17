@@ -5,6 +5,8 @@ public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -140,15 +142,6 @@ theorem false_of_similitude_transvection [Fact p.Prime] (hp2 : p ≠ 2) {G : Typ
     linear_combination h
   exact hNu (hnd v hvM hBv)
 
-theorem exists_perm_apply_apply {d : ℕ} {a b i j : Fin d} (hab : a ≠ b) (hij : i ≠ j) :
-    ∃ σ : Equiv.Perm (Fin d), σ a = i ∧ σ b = j := by
-  refine ⟨Equiv.swap (Equiv.swap a i b) j * Equiv.swap a i, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne (fun h => hab ?_) hij
-    have h2 : Equiv.swap a i b = Equiv.swap a i a := by rw [Equiv.swap_apply_left]; exact h.symm
-    exact ((Equiv.swap a i).injective h2).symm
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 theorem form_vanish [Fact p.Prime] (hp2 : p ≠ 2) {d : ℕ} {G : Type*} [AddCommGroup G]
     (M : AddSubgroup G) (m : Fin d → Fin d → G) (k₀ i₀ i₁ : Fin d) (hi : i₀ ≠ i₁)
     (hmadd : ∀ i j k, m i j + m j k = m i k)
@@ -171,7 +164,7 @@ theorem form_vanish [Fact p.Prime] (hp2 : p ≠ 2) {d : ℕ} {G : Type*} [AddCom
     by_cases hab : a = b
     · subst hab
       rw [hmzero, biadd_zero_left D hDl]
-    · obtain ⟨σ, hσ0, hσ1⟩ := exists_perm_apply_apply hi hab
+    · obtain ⟨σ, hσ0, hσ1⟩ := exists_perm_pair hi hab
       have h := hinv σ _ (hmM i₀ i₁) _ (hmM i₀ i₁)
       simp only [hρm, hσ0, hσ1] at h
       rw [h, h01]

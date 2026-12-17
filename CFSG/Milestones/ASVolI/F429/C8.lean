@@ -16,9 +16,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem burnsideF429_oTwoRes_mono {A B : Subgroup G} (h : A ≤ B) : oTwoRes A ≤ oTwoRes B :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem burnsideF429_perfectCore_le_oTwoRes [Finite G] (P : Subgroup G) :
     perfectCore P ≤ oTwoRes P := by
   have hOP : oTwoRes P ≤ P := oTwoRes_le P

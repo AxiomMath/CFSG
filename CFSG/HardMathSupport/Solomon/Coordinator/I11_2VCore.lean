@@ -24,13 +24,13 @@ theorem i112v_two_le_pRank_aux {Z : Subgroup K} {x : K} (hZ3 : Nat.card Z = 3)
   have hox : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hZc : IsCyclic Z := isCyclic_of_prime_card hZ3
   have hZE : IsElemAbelian 3 Z := by
-    refine isElemAbelian_of_forall (fun u hu v hv => ?_) fun z hz => ?_
+    refine i227ug_isElemAbelian_of_comm_pow (fun u hu v hv => ?_) fun z hz => ?_
     · have := hZc.commGroup.mul_comm ⟨u, hu⟩ ⟨v, hv⟩
       exact congrArg Subtype.val this
     · have h1 : orderOf (⟨z, hz⟩ : Z) ∣ 3 := hZ3 ▸ orderOf_dvd_natCard _
       exact congrArg Subtype.val (orderOf_dvd_iff_pow_eq_one.1 h1)
   have hXE : IsElemAbelian 3 (Subgroup.zpowers x) := by
-    refine isElemAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    refine i227ug_isElemAbelian_of_comm_pow (fun u hu v hv => ?_) (fun u hu => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
       exact (Commute.zpow_zpow_self x i j).eq
@@ -62,7 +62,7 @@ theorem i112v_two_le_pRank_aux {Z : Subgroup K} {x : K} (hZ3 : Nat.card Z = 3)
     rw [le_bot_iff.1 hE, Subgroup.card_bot]
     norm_num
   obtain ⟨hEa, hEc⟩ := card_mul_le_card_sup_mul_pow hp hZE hXE hcomm hinf hW
-  obtain ⟨e, he⟩ := exists_card_eq_of_isElemAbelian hp hEa
+  obtain ⟨e, he⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hEa
   rw [hZ3, Nat.card_zpowers, hox, he, pow_zero, mul_one,
     show (3 : ℕ) * 3 = 3 ^ 2 by norm_num] at hEc
   have he2 : 2 ≤ e := (Nat.pow_le_pow_iff_right hp.one_lt).1 hEc
@@ -124,7 +124,7 @@ theorem i112v_core (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : Ta
   obtain ⟨-, hz, hmZ⟩ := i112_ok_of_tables T hX hp hp2 hO hB hr hL hnL
   have hLc : CFSG.Open.IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
   have hq : CFSG.Open.IsQuasisimple ↥L := i116e_isQuasisimple hO hL
-  have hK : CFSG.Open.IsKGroup ↥L := isKGroup_of_le hX L
+  have hK : CFSG.Open.IsKGroup ↥L := Open.IsKGroup.subgroup hX L
   refine ⟨rfl, hidx, haut, hZE, hZ9le, ?_⟩
   rcases hz with ⟨hc1, -, hm, hw⟩ | ⟨-, hc3⟩
   · left
@@ -151,7 +151,7 @@ theorem i112v_core (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : Ta
     rw [hz1] at hmaster hw
     simp only [pow_one] at hmaster
     obtain ⟨k, hk⟩ :=
-      CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_card_eq_of_isElemAbelian hp hZE
+      Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hZE
     have hk' :=
       CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_eq_of_card hp.one_lt hZE hk
     by_cases hw2 : 2 ≤ GLATwoLocalRank 3 ↥L

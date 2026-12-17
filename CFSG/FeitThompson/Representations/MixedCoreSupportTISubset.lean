@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Representations.TISetDadeData
 import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -38,14 +40,6 @@ theorem mem_cyclicTIsetConjIn_iff {S W₁ W₂ : Subgroup G} {z : G} :
     z ∈ cyclicTIsetConjIn W₁ W₂ S ↔ ∃ s ∈ S, ∃ v ∈ cyclicTIset W₁ W₂, s⁻¹ * v * s = z := by
   simp only [cyclicTIsetConjIn, conjSet, Set.mem_iUnion, Set.mem_image, exists_prop,
     SetLike.mem_coe]
-
-theorem eq_one_of_conj_eq_one {s v : G} (h : s⁻¹ * v * s = 1) : v = 1 := by
-  have h2 : s * (s⁻¹ * v * s) * s⁻¹ = s * 1 * s⁻¹ := by rw [h]
-  group at h2
-  exact h2
-
-theorem orderOf_conj_inv (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x :=
-  (SemiconjBy.orderOf_eq g⁻¹ (show g⁻¹ * x = g⁻¹ * x * g * g⁻¹ by group)).symm
 
 theorem orderOf_eq_of_card_prime {W : Subgroup G} (hW : (Nat.card W).Prime) {x : G} (hx : x ∈ W)
     (hx1 : x ≠ 1) : orderOf x = Nat.card W := by
@@ -85,7 +79,7 @@ theorem one_notMem_mixedSupport : (1 : G) ∉ mixedSupport S W₁ W₂ := by
   rw [mem_mixedSupport_iff]
   rintro (⟨-, h⟩ | ⟨s, -, v, hv, hsv⟩)
   · exact h rfl
-  · exact one_notMem_cyclicTIset (eq_one_of_conj_eq_one hsv ▸ hv)
+  · exact one_notMem_cyclicTIset (conj_eq_one hsv ▸ hv)
 
 include hW in
 theorem mixedSupport_subset : mixedSupport S W₁ W₂ ⊆ (S : Set G) \ {1} := by
@@ -153,7 +147,7 @@ theorem conj_mem_mixedSupport_iff {z : G} (hz : z ∈ mixedSupport S W₁ W₂) 
       · have h := le_normalizer_map_subtype_hallCore S hg
         rw [Subgroup.mem_set_normalizer_iff''] at h
         exact (h z).1 hzP
-      · exact fun hc => hz1 (eq_one_of_conj_eq_one hc)
+      · exact fun hc => hz1 (conj_eq_one hc)
     · exact mem_mixedSupport_iff.2 (Or.inr ⟨s * g, S.mul_mem hs hg, v, hv, by group⟩)
 
 include hTIP hTIV hW hdp hq hp hpq hcard in

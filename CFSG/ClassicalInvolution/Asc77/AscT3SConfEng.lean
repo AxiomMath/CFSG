@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIClose
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,25 +18,6 @@ open scoped commutatorElement
 section Triple
 
 variable {G : Type} [Group G]
-
-theorem closure_pair_cases {z t x : G} (hz : z * z = 1) (ht : t * t = 1) (hzt : z * t = t * z)
-    (hx : x ∈ Subgroup.closure ({z, t} : Set G)) : x = 1 ∨ x = z ∨ x = t ∨ x = z * t := by
-  have hcl : Subgroup.closure ({z, t} : Set G) = Subgroup.zpowers z ⊔ Subgroup.zpowers t := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
-    congr 1
-  have hcomm : Commutes (Subgroup.zpowers z) (Subgroup.zpowers t) := by
-    intro x hx y hy
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact ((Commute.zpow_zpow (show Commute z t from hzt) i j)).eq
-  rw [hcl] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcomm hx
-  rcases eq_one_or_eq_of_mem_zpowers hz ha with h1 | h1 <;>
-    rcases eq_one_or_eq_of_mem_zpowers ht hb with h2 | h2
-  · left; rw [h1, h2, one_mul]
-  · right; right; left; rw [h1, h2, one_mul]
-  · right; left; rw [h1, h2, mul_one]
-  · right; right; right; rw [h1, h2]
 
 end Triple
 
@@ -56,7 +38,7 @@ theorem s_a_not_mem_closure_of (hzK : IsUniqueInvolution K z) (ht2 : t * t = 1)
   have har : a * r = r * a := commutes_of_mem_centModOddCore S.isPGroup
     (mem_centModOddCore_of_mem_centralizerModOdd hA) hA.1 hrM hrS
   have hrz : r * z = z * r := (hzK.commute_of_mem hrK).symm
-  rcases closure_pair_cases hz2 ht2 hzt hmem with h | h | h | h
+  rcases TypeCSetup.mem_closure_pair hz2 ht2 hzt hmem with h | h | h | h
   · exact ha1 h
   · exact ha1 ((Subgroup.disjoint_def.mp c4.2) ha (h ▸ Subgroup.mem_zpowers z))
   · subst h

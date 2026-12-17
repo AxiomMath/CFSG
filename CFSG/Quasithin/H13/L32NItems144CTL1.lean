@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444i
 public import CFSG.Quasithin.H13.L32NLem1444j
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,14 +15,6 @@ namespace L1444CTL
 open L1444
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem normalizer_le_of_unique {X M P : Subgroup G}
-    (huniq : ∀ M' : Subgroup G, quasithinIsMaxTwoLocal M' → X ≤ M' → M' = M) (hP1 : P ≠ ⊥)
-    (hP2 : IsPGroup 2 P) (hXP : X ≤ Subgroup.normalizer (P : Set G)) :
-    Subgroup.normalizer (P : Set G) ≤ M := by
-  obtain ⟨M', hM', hle⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge ⟨P, hP1, hP2, rfl⟩
-  rw [← huniq M' hM' (hXP.trans hle)]
-  exact hle
 
 section Setup
 
@@ -75,7 +68,7 @@ theorem T_le_normalizer :
 theorem M_le_normalizer : Subgroup.normalizer (L : Set G) ≤
     Subgroup.normalizer ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := by
   rw [inf_eq_right.mpr (centralizer_L_le_T S)]
-  exact normalizer_le_normalizer_centralizer'' (L : Subgroup G)
+  exact normalizer_le_centralizer_normalizer (L : Subgroup G)
 
 theorem Q_le_normalizer : pCoreOf 2 (l32nH T V) ≤
     Subgroup.normalizer ((T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
@@ -118,7 +111,7 @@ theorem mem_normalizer_of_inv {x b : G} (hx : x ∈ CFSG.conjugate (l32nW T V V�
     have hdC := centralizer_L_le_cent S hd.2
     have hd' : b⁻¹ * d * b ∈ Subgroup.centralizer (fsuU T V : Set G) := by
       have := (Subgroup.mem_normalizer_iff.mp
-        (normalizer_le_normalizer_centralizer'' _ ((Subgroup.normalizer _).inv_mem hbN)) d).mp hdC
+        (normalizer_le_centralizer_normalizer _ ((Subgroup.normalizer _).inv_mem hbN)) d).mp hdC
       simpa using this
     have h1 := hxC _ hd'
     have h2 := hxC _ hdC

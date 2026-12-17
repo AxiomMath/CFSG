@@ -66,16 +66,6 @@ private theorem e6Eq_iff (u v : List ℕ) : e6Eq u v = true ↔ evalG K u = eval
   rw [beq_iff_eq]
   exact ((hasBitsE_evalG (K := K) u).eq_iff (hasBitsE_evalG v)).symm
 
-private theorem eq_zero_or_eq_one (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
 private theorem hasBitsE_xElement (i : Fin Tag.E6.rank) :
     HasBitsE (xElement i 1 : adjointGroup Tag.E6 K) (letterE i.val) := by
   have h1 : i.val < 6 := by
@@ -184,14 +174,14 @@ theorem liftableNormalizerGen_of_e6InnerCheck (hK : Nat.card K = 2) (d : E6Inner
       exact hprod _
   rw [eq_top_iff, ← closure_xElement_yElement (τ := Tag.E6) (K := K), Subgroup.closure_le]
   rintro _ ⟨i, c, rfl | rfl⟩
-  · rcases eq_zero_or_eq_one hK c with rfl | rfl
+  · rcases c8_zero_or_one hK c with rfl | rfl
     · rw [xElement_zero]
       exact one_mem _
     · have hi : i.val < 6 := by
         have := i.2
         simpa [Tag.rank] using this
       exact htargetmem i.val (by omega) _ (hasBitsE_xElement i)
-  · rcases eq_zero_or_eq_one hK c with rfl | rfl
+  · rcases c8_zero_or_one hK c with rfl | rfl
     · rw [show yElement (τ := Tag.E6) (K := K) i 0 = 1 from
         Subtype.ext (Units.ext (yOp_zero i))]
       exact one_mem _

@@ -2,8 +2,10 @@ module
 
 public import CFSG.Sporadic.Schreier.J4SRank
 public import CFSG.Sporadic.Schreier.J4SReal
-public import Certificates.Certificate12603
 public import CFSG.Sporadic.Schreier.J4SElevenBase
+import Certificates.Kernel.J4M2.C12603
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4PrimeKernelData
 
 public noncomputable section
 
@@ -104,7 +106,7 @@ theorem factorization_eq_one_of {N r : ℕ} (hr : r.Prime) (hN : N ≠ 0) (h1 : 
   obtain ⟨m, rfl⟩ := h1
   have hm0 : m ≠ 0 := by rintro rfl; simp at hN
   rw [Nat.mul_div_cancel_left _ hr.pos] at h2
-  rw [Nat.factorization_mul hr.ne_zero hm0, Finsupp.add_apply, hr.factorization_self,
+  rw [Nat.factorization_mul hr.ne_zero hm0, add_apply, hr.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd h2]
 
 theorem exists_conj_zpowers {r : ℕ} (hr : r.Prime)
@@ -115,7 +117,7 @@ theorem exists_conj_zpowers {r : ℕ} (hr : r.Prime)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
   have hcard0 : Nat.card (Subgroup.zpowers c0) = r ^ (Nat.card J).factorization r := by
     rw [Nat.card_zpowers, h0, hf, pow_one]
-  obtain ⟨h, hh⟩ := exists_conj_mem_sylow (Sylow.ofCard (Subgroup.zpowers c0) hcard0) hP
+  obtain ⟨h, hh⟩ := Sporadic.Schreier.Tits.exists_conj_mem_sylow (Sylow.ofCard (Subgroup.zpowers c0) hcard0) hP
   rw [Sylow.coe_ofCard] at hh
   have ho1 : orderOf (h * c * h⁻¹) = r := by
     rw [← hc]
@@ -139,7 +141,7 @@ theorem rowLin_inv_eq (g : J) :
     (rowLin g⁻¹ : (Fin 112 → ZMod 2) →ₗ[ZMod 2] (Fin 112 → ZMod 2)) =
       Matrix.vecMulLinear (φ g) := by
   refine LinearMap.ext fun w => ?_
-  rw [LinearEquiv.coe_coe, rowLin_apply, Matrix.vecMulLinear_apply]
+  rw [LinearEquiv.coe_toLinearMap, rowLin_apply, Matrix.vecMulLinear_apply]
   simp [φ_apply]
 
 theorem primeKerCase_spec {C : PrimeKerCase}
@@ -198,18 +200,15 @@ theorem card_J_factorization_one {r : ℕ} (hr : r.Prime)
     (h1 : r ∣ 2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43)
     (h2 : ¬ r ∣ (2 ^ 21 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43) / r) :
     (Nat.card J).factorization r = 1 := by
-  rw [card_J_eq]
+  rw [QT2.card_J_factored]
   exact factorization_eq_one_of hr (by norm_num) h1 h2
-
-theorem primeKer_eq : primeKerOK = true :=
-  Certificates.certificate12603
 
 theorem exists_prime_kernel_poly
     {r : ℕ} (hr : r ∈ ({5, 7, 23, 29, 31, 37, 43} : Finset ℕ)) {c : J} (hc : orderOf c = r) :
     ∃ c' ∈ Subgroup.zpowers c, ∃ f : Polynomial (ZMod 2), f.eval 1 ≠ 0 ∧
       ¬ 10 ∣ Module.finrank (ZMod 2) (LinearMap.ker (Polynomial.aeval
         (rowLin c' : (Fin 112 → ZMod 2) →ₗ[ZMod 2] (Fin 112 → ZMod 2)) f)) := by
-  have hall := primeKer_eq
+  have hall := CertificateChecks.KernelJ4PK.primeKerOK_ok
   unfold primeKerOK at hall
   simp only [Bool.and_eq_true] at hall
   obtain ⟨⟨⟨⟨⟨⟨h5, h7⟩, h23⟩, h29⟩, h31⟩, h37⟩, h43⟩ := hall

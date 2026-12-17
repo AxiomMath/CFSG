@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -75,16 +76,12 @@ section Action
 
 variable {q : QuadraticForm (ZMod 2) V} {U : Submodule (ZMod 2) V}
 
-theorem polar_map_YS {g : V ≃ₗ[ZMod 2] V} (hiso : ∀ v, q (g v) = q v) (a b : V) :
-    polar q (g a) (g b) = polar q a b := by
-  simp only [polar, ← map_add, hiso]
-
 theorem map_mem_radU {g : V ≃ₗ[ZMod 2] V} (hiso : ∀ v, q (g v) = q v)
     (hU' : ∀ u ∈ U, g.symm u ∈ U) {x : V} (hx : ∀ u ∈ U, polar q x u = 0) :
     ∀ u ∈ U, polar q (g x) u = 0 := by
   intro u hu
   have e : polar q (g x) u = polar q (g x) (g (g.symm u)) := by rw [g.apply_symm_apply]
-  rw [e, polar_map_YS hiso]
+  rw [e, polar_map_YL hiso]
   exact hx _ (hU' u hu)
 
 variable (q U)

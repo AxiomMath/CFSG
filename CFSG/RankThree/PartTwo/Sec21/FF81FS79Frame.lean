@@ -178,8 +178,8 @@ theorem E16 (X : Subgroup H) (hXP : X ≤ S.frame J6.R) (hX : Nat.card X = 16)
   by_cases hXV : X ≤ S.frame J6.V1
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hXV (by rw [hX, hVcard]))
   exfalso
-  obtain ⟨x, hxX, hxT⟩ := IsConcreteLE.not_le_iff_exists.mp hXT
-  obtain ⟨y, hyX, hyV⟩ := IsConcreteLE.not_le_iff_exists.mp hXV
+  obtain ⟨x, hxX, hxT⟩ := not_le_iff_exists_mem_notMem.mp hXT
+  obtain ⟨y, hyX, hyV⟩ := not_le_iff_exists_mem_notMem.mp hXV
   have hxV : x ∈ S.frame J6.V1 := (hmem x hxX).resolve_left hxT
   have hyT : y ∈ S.frame J6.T1 := (hmem y hyX).resolve_right hyV
   obtain ⟨r, hr, hxr⟩ := (S.mem_frame_iff J6.V1 x).mp hxV

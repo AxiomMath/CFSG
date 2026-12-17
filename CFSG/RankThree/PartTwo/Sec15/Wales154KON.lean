@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
 public import CFSG.Sporadic.ONOddCore.NonextPayload
 public import CFSG.Sporadic.Schreier.ONOuterDefs
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -103,31 +104,6 @@ private theorem mem_normalizer_omegaOneCenter {Y : Type*} [Group Y] {P : Subgrou
   have := hconj g⁻¹ (inv_mem hg) _ hx
   simpa [mul_assoc] using this
 
-private theorem omegaOneCenter_ne_bot' {Y : Type*} [Group Y] [Finite Y] {P : Subgroup Y}
-    (hP : IsPGroup 2 P) (hne : P ≠ ⊥) : CFSG.omegaOneCenter P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  have : Nontrivial (Subgroup.center P) := hP.center_nontrivial
-  have hdvd : 2 ∣ Nat.card (Subgroup.center P) := by
-    rcases (hP.to_subgroup (Subgroup.center P)).card_eq_or_dvd with hone | hdiv
-    · have : Subsingleton (Subgroup.center P) := (Nat.card_eq_one_iff_unique.mp hone).1
-      exact (not_subsingleton (Subgroup.center P) this).elim
-    · exact hdiv
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center P) 2 hdvd
-  have hc' : orderOf ((c : P) : Y) = 2 := by
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact hc
-  intro hbot
-  have hmem : ((c : P) : Y) ∈ CFSG.omegaOneCenter P := by
-    refine mem_omegaOneCenter_iff.mpr ⟨(c : P).2, fun z hz => ?_, ?_⟩
-    · have h := Subgroup.mem_center_iff.mp c.2 ⟨z, hz⟩
-      exact (congrArg Subtype.val h).symm
-    · rw [← hc']
-      exact pow_orderOf_eq_one _
-  rw [hbot, Subgroup.mem_bot] at hmem
-  rw [hmem, orderOf_one] at hc'
-  exact absurd hc' (by norm_num)
-
 section Three
 
 
@@ -209,7 +185,7 @@ private theorem resX_conj_b5 : resX (MulAut.conj (piR (bElem 5))) = sigmaX 0 1 1
   have hi : 1 < (recK 3).lifts.length := by
     rw [recK_lifts_length hk]
     decide
-  have he := getD_mem hi default
+  have he := AGLEmbedding.MaxD2.getD_mem_of_lt hi default
   have h5 : flatLifts.getD 5 default = (recK 3).lifts.getD 1 default := flat_rec3 hi
   have hconj : MulAut.conj (bElem 5) = liftAut hk he := by
     refine MulEquiv.ext fun m => ?_
@@ -461,7 +437,7 @@ theorem ks154ONCore :
   intro Γ _ ⟨e⟩ V g _ h5 hg3 hVg P hP hVP hgP
   have : Finite Γ := by
     have : Finite NativeSporadic.ON :=
-      Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+      Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
     exact Finite.of_equiv _ e.symm.toEquiv
   have e' : Γ ≃* NativeSporadic.Carrier .ONan := e.trans (MulEquiv.refl _)
   by_contra hP1
@@ -471,7 +447,7 @@ theorem ks154ONCore :
     exact ⟨y, y.2, by rw [Subgroup.orderOf_coe]; exact hy⟩
   have hyg : y ∈ centralizer ({g} : Set Γ) := hVg hyV
   set E := CFSG.omegaOneCenter P with hEdef
-  have hE1 : E ≠ ⊥ := omegaOneCenter_ne_bot' hP hP1
+  have hE1 : E ≠ ⊥ := Sec18.omegaOneCenter_ne_bot189 hP hP1
   have hE2 : IsPGroup 2 E := hP.to_le (omegaOneCenter_le' P)
   have hEab : CFSG.Assembly.IsElemAbelian 2 E := isElemAbelian_omegaOneCenter P
   have hE8 : Nat.card E ≤ 8 :=

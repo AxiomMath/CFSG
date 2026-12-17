@@ -5,6 +5,10 @@ public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicThreeTorus
 public import CFSG.RankThree.Chevalley.SteinbergCFF4CyclotomicSix
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourNonregular
 public import CFSG.RankThree.Chevalley.SteinbergCAF4NonregularA2Fixed
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public noncomputable section
 
@@ -132,10 +136,10 @@ theorem odd_F4_cyclotomic_three_six_nonregular_derived_centralizers {ℓ f : ℕ
     constructor
     · rintro ⟨hβ, h1⟩
       refine ⟨hβ, ?_⟩
-      rw [hc', torusRootChar_rootDiagUnit c' hβ, h1, Units.val_one]
+      rw [hc', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c' hβ, h1, Units.val_one]
     · rintro ⟨hβ, h1⟩
       refine ⟨hβ, ?_⟩
-      rw [hc', torusRootChar_rootDiagUnit c' hβ] at h1
+      rw [hc', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit c' hβ] at h1
       exact Units.val_eq_one.1 h1
   have hCy : adjointGroup .F4 Ω ⊓ Subgroup.centralizer {y} = H ⊔ Q := by
     have h1 := toralCentralizer_eq_toralRootGroup_of_le
@@ -193,13 +197,13 @@ theorem odd_F4_cyclotomic_three_six_nonregular_derived_centralizers {ℓ f : ℕ
   have hRD : Q ⊓ Γ₁ ≤ D := by
     rw [hD]
     exact le_inf inf_le_right (inf_le_left.trans hQy)
-  have hSperf : ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ = Q ⊓ Γ₁ := commutator_eq_self_of_isPerfect hRq'.1
+  have hSperf : ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ = Q ⊓ Γ₁ := PartTwo.Sec6.commutator_self_eq_of_isPerfect hRq'.1
   have hRS : R = Q ⊓ Γ₁ := by
     rw [hR]
     refine le_antisymm (le_inf ?_ ?_) ?_
     · exact (Subgroup.commutator_mono hDHQ hDHQ).trans
-        (commutator_sup_le_of_le_normalizer hHcomm hNQ)
-    · exact (commutator_le_self D).trans (hD ▸ inf_le_left)
+        (shift_commutator_sup_le hHcomm hNQ)
+    · exact (Subgroup.commutator_le_self D).trans (hD ▸ inf_le_left)
     · calc Q ⊓ Γ₁ = ⁅Q ⊓ Γ₁, Q ⊓ Γ₁⁆ := hSperf.symm
         _ ≤ ⁅D, D⁆ := Subgroup.commutator_mono hRD hRD
   have hRD' : R ≤ D := hRS ▸ hRD
@@ -456,7 +460,7 @@ theorem odd_F4_cyclotomic_three_six_nonregular_derived_centralizers {ℓ f : ℕ
   have hRne : subsystemGroup .F4 Ω {κ.i, κ.j} ⊓ Γ₁ ≠ ⊥ :=
     (Subgroup.nontrivial_iff_ne_bot _).1 (CFSG.LocalCores.isQuasisimple_nontrivial hRq')
   refine ⟨by rw [hCy]; exact hHQset, ⟨a, haQ, rfl, hsplitR, hunitR⟩, hRq', hRq'.1,
-    CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hRq', hRne, hcenR, hcardR,
+    WholeGroup.layer_eq_top_of_isQuasisimple hRq', hRne, hcenR, hcardR,
     ⟨hZD, hoddZ, hCDR⟩, x₀, hx₀, hD₀, hR₀', R₀, hR₀le, M, hMfin, kM, hkMG, hkeq⟩
 
 end CFSG.RankThree.Chevalley

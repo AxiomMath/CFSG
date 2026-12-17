@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.E2TenSix
 public import CFSG.Quasithin.Background.E2TenKG3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,67 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique B6
 namespace E2
 
 open scoped commutatorElement
-
-theorem sl2_eq_one_or_neg_one_of_mul_self {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
-    {A : Matrix.SpecialLinearGroup (Fin 2) F} (hA : A * A = 1) : A = 1 ∨ A = -1 := by
-  have hA' := congrArg
-    (fun B : Matrix.SpecialLinearGroup (Fin 2) F => (B : Matrix (Fin 2) (Fin 2) F)) hA
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at hA'
-  have hdet := A.2
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  have e00 : a * a + b * c = 1 := by
-    have := congrFun (congrFun hA' 0) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have e01 : a * b + b * d = 0 := by
-    have := congrFun (congrFun hA' 0) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have e10 : c * a + d * c = 0 := by
-    have := congrFun (congrFun hA' 1) 0
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have e11 : c * b + d * d = 1 := by
-    have := congrFun (congrFun hA' 1) 1
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using this
-  have ed : a * d - b * c = 1 := by
-    rw [Matrix.det_fin_two] at hdet; exact hdet
-  by_cases had : a + d = 0
-  · exfalso
-    have hd : d = -a := by linear_combination had
-    have : (2 : F) = 0 := by
-      rw [hd] at ed
-      linear_combination -(e00 + ed)
-    exact h2 this
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      rcases mul_eq_zero.1 this with h | h
-      · exact h
-      · exact absurd h had
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      rcases mul_eq_zero.1 this with h | h
-      · exact h
-      · exact absurd h had
-    have ha2 : a * a = 1 := by rw [hb, zero_mul, add_zero] at e00; exact e00
-    have had' : a * d = 1 := by rw [hb, zero_mul, sub_zero] at ed; exact ed
-    have hda : d = a := by
-      have : a * (d - a) = 0 := by linear_combination had' - ha2
-      rcases mul_eq_zero.1 this with h | h
-      · rw [h, mul_zero] at ha2; exact absurd ha2 zero_ne_one
-      · linear_combination h
-    have ha : a = 1 ∨ a = -1 := by
-      have : (a - 1) * (a + 1) = 0 := by linear_combination ha2
-      rcases mul_eq_zero.1 this with h | h
-      · left; linear_combination h
-      · right; linear_combination h
-    rcases ha with ha | ha
-    · left
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, hb, hc, hda, ha] at *
-    · right
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, hb, hc, hda, ha] at *
 
 section Core
 
@@ -94,22 +35,6 @@ theorem commutator_sup_eq_top (hS : commutator (Q ⧸ J₀) = ⊤) : commutator 
   rw [this]
   exact Subgroup.mul_mem_sup hl hj
 
-theorem commutatorElement_mul_central_left {x y j : Q} (hj : j ∈ Subgroup.center Q) :
-    ⁅x * j, y⁆ = ⁅x, y⁆ := by
-  have h : j * y = y * j := (Subgroup.mem_center_iff.1 hj y).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * j * y * (x * j)⁻¹ * y⁻¹ = x * (j * y) * j⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * j) * j⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {x y j : Q} (hj : j ∈ Subgroup.center Q) :
-    ⁅x, y * j⁆ = ⁅x, y⁆ := by
-  have h : j * x⁻¹ = x⁻¹ * j := (Subgroup.mem_center_iff.1 hj x⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * j) * x⁻¹ * (y * j)⁻¹ = x * y * (j * x⁻¹) * j⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * j) * j⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem commutator_eq_of_sup_central {L : Subgroup Q} (hJc : J₀ ≤ Subgroup.center Q)
     (hLJ : L ⊔ J₀ = ⊤) : commutator Q = ⁅L, L⁆ := by
   rw [commutator_def]
@@ -120,7 +45,7 @@ theorem commutator_eq_of_sup_central {L : Subgroup Q} (hJc : J₀ ≤ Subgroup.c
   have hy : y ∈ L ⊔ J₀ := hLJ ▸ Subgroup.mem_top y
   obtain ⟨l, hl, j, hj, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
   obtain ⟨l', hl', j', hj', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hy
-  rw [commutatorElement_mul_central_left (hJc hj), commutatorElement_mul_central_right (hJc hj')]
+  rw [commutator_mul_central_left (hJc hj), commutator_mul_center_right (hJc hj')]
   exact Subgroup.commutator_mem_commutator hl hl'
 
 theorem map_center_commutator_eq (hJc : J₀ ≤ Subgroup.center Q)

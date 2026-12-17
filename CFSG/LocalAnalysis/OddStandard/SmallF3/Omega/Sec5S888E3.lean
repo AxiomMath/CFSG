@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveGeneral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -160,7 +161,7 @@ theorem actsNontriv_mul_iff {A : Subgroup X} (hA : Nat.card A = 4) (hsq : ∀ a 
     {y y' : X} (hy : InvolAct A y) (hy' : InvolAct A y')
     (hcomm : ∀ a ∈ A, y * y' * a * (y * y')⁻¹ = y' * y * a * (y' * y)⁻¹) :
     ActsNontriv A (y * y') ↔ (ActsNontriv A y ↔ ¬ ActsNontriv A y') := by
-  have : IsKleinFour A := isKleinFour_of_card_four_of_mul_self hA fun x => Subtype.ext (hsq x x.2)
+  have : IsKleinFour A := isKleinFour_of_card_four' hA fun x => Subtype.ext (hsq x x.2)
   rw [actsNontriv_iff hy, actsNontriv_iff hy',
     actsNontriv_iff (InvolAct.mul hy hy' hcomm), conjAut_mul hy hy' hcomm, not_not]
   exact mul_ne_one_iff (conjAut_mul_self hy) (conjAut_mul_self hy')
@@ -169,7 +170,7 @@ theorem actsNontriv_mul_iff {A : Subgroup X} (hA : Nat.card A = 4) (hsq : ∀ a 
 theorem card_fixed_of_actsNontriv {A : Subgroup X} (hA : Nat.card A = 4)
     (hsq : ∀ a ∈ A, a * a = 1) {y : X} (hy : InvolAct A y) (hn : ActsNontriv A y) :
     Nat.card {a : A // y * (a : X) * y⁻¹ = a} = 2 := by
-  have : IsKleinFour A := isKleinFour_of_card_four_of_mul_self hA fun x => Subtype.ext (hsq x x.2)
+  have : IsKleinFour A := isKleinFour_of_card_four' hA fun x => Subtype.ext (hsq x x.2)
   have hne : conjAut hy ≠ 1 := (actsNontriv_iff hy).mp hn
   have hfixed : Nat.card {a : A // conjAut hy a = a} = 2 :=
     card_fixed_of_ne_one (conjAut_mul_self hy) hne

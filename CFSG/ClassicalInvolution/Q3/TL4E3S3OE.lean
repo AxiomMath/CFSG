@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3ODb
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -73,7 +75,7 @@ theorem stepE_proved {n : ℕ} : StepE n := by
   have hf₂ : Function.Surjective f₂ := by
     intro q
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    obtain ⟨o, ho, d, hd, hxe⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer
+    obtain ⟨o, ho, d, hd, hxe⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
       (hDX.trans fun y hy => mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy))
       (hXhD x.2)
     obtain ⟨hoX, hoO⟩ := mem_oddCoreOf_iff.mp ho

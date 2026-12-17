@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G10FourBig
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -74,12 +76,12 @@ theorem g10Four_sq_eq_one (hyp : G101Hyp B Γ v₁ W X X₀) {n : GLV V} (hnΓ :
     rw [← h1]
     abel
   rw [h2]
-  have h4 := g10Four_add_self (n v)
+  have h4 := add_self_V (n v)
   calc n v - v + n v = (n v + n v) - v := by abel
     _ = 0 - v := by rw [h4]
     _ = v := by
       rw [zero_sub]
-      exact neg_eq_of_add_eq_zero_right (g10Four_add_self v)
+      exact neg_eq_of_add_eq_zero_right (add_self_V v)
 
 theorem g10Four_card_dvd (hyp : G101Hyp B Γ v₁ W X X₀) (h3 : pCoreOf 2 Γ = ⊥)
     {U : Submodule (ZMod 2) V} (hUΓ : Invariant Γ U) (hU2 : Module.finrank (ZMod 2) U = 2)

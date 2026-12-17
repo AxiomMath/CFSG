@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630NineB
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Aux
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -47,7 +48,7 @@ theorem sigma_section_core (hA : KFactAltSixSub15) (A : Subgroup (Equiv.Perm (Fi
   have hBcard : Nat.card A = Nat.card B * B.index := (Subgroup.card_mul_index B).symm
   have hAdvd : Nat.card A ∣ 720 := by
     have := Subgroup.card_subgroup_dvd_card A
-    rwa [card_perm_fin_six] at this
+    rwa [card_perm_six] at this
   have hQcard : N.index = Nat.card Γ := Nat.card_congr e.toEquiv
   have hcop : Nat.Coprime 15 B.index :=
     Nat.Coprime.coprime_dvd_right hBidx (by norm_num)

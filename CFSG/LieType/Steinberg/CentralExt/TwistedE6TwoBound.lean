@@ -8,6 +8,8 @@ public import CFSG.Monster.B.E6.GStarStructure
 public import CFSG.RankThree.PartOne.S11d.PerfectCentral
 public import CFSG.Mathlib.GroupTheory.AutomorphismNormalFactors
 public import CFSG.Mathlib.GroupTheory.CentralTwoKernel
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public section
 
@@ -33,7 +35,7 @@ theorem ker_isogenyStd_eq_center : isogenyStd.ker = center (twistedE6Group 2 1) 
   refine le_antisymm ker_isogenyStd_le_center fun z hz => ?_
   have h : isogenyStd z ∈ center stdGroup :=
     Subgroup.map_center_le_center isogenyStd_surjective ⟨z, hz, rfl⟩
-  rw [CFSG.Monster.B.E6.center_stdGroup, mem_bot] at h
+  rw [Monster.Existence.center_stdGroup_eq_bot, mem_bot] at h
   exact MonoidHom.mem_ker.2 h
 
 theorem card_ker_isogenyStd : Nat.card isogenyStd.ker = 3 := by
@@ -210,7 +212,7 @@ theorem sc_map_mod_twoKernel_equivariant (hc : π.ker ≤ center E)
     change centralTwoQuotientMap hc (αq (z : E ⧸ centralTwoKernel hc)) = δ (π z)
     rw [CFSG.GroupTheory.MulAut.quotientNormal_mk]
     exact hα z
-  have heq := CFSG.RankThree.PartOne.hom_eq_of_div_central
+  have heq := hom_eq_of_perfect
     isPerfect_twistedE6Group (αq.toMonoidHom.comp μ) (μ.comp β.toMonoidHom) fun u => by
       apply centralTwoQuotientMap_ker_le_center hc
       rw [MonoidHom.mem_ker, map_mul, map_inv]

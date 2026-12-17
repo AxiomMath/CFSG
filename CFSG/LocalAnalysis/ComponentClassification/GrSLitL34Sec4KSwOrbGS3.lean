@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Fixed
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -21,12 +22,8 @@ variable {G : Type} [Group G]
 theorem conjugate_conjugate_mul (K : Subgroup G) (m m' : G) :
     conjugate (conjugate K m') m = conjugate K (m' * m) := by
   ext y
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show m' * m * y * (m' * m)⁻¹ = m' * (m * y * m⁻¹) * m'⁻¹ by group]
-
-theorem conjugate_one (K : Subgroup G) : conjugate K 1 = K := by
-  ext y
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
 
 theorem mem_normalizer_conjugate_iff {L : Subgroup G} {m x : G} :
     x ∈ normalizer (conjugate L m : Set G) ↔ m * x * m⁻¹ ∈ normalizer (L : Set G) := by
@@ -34,27 +31,17 @@ theorem mem_normalizer_conjugate_iff {L : Subgroup G} {m x : G} :
   constructor
   · intro h y
     have h1 := h (m⁻¹ * y * m)
-    rw [mem_conjugate_iff, mem_conjugate_iff,
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
       show m * (m⁻¹ * y * m) * m⁻¹ = y by group,
       show m * (x * (m⁻¹ * y * m) * x⁻¹) * m⁻¹ = m * x * m⁻¹ * y * (m * x * m⁻¹)⁻¹ by group]
       at h1
     exact h1
   · intro h y
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
     have h1 := h (m * y * m⁻¹)
     rw [show m * x * m⁻¹ * (m * y * m⁻¹) * (m * x * m⁻¹)⁻¹ = m * (x * y * x⁻¹) * m⁻¹ by group]
       at h1
     exact h1
-
-theorem mem_coreActionKernel_conjugate_iff {L : Subgroup G} {m x : G} :
-    x ∈ coreActionKernel (conjugate L m) ↔ m * x * m⁻¹ ∈ coreActionKernel L := by
-  constructor
-  · intro h
-    have h1 : m⁻¹ * (m * x * m⁻¹) * m⁻¹⁻¹ ∈ coreActionKernel (conjugate L m) := by
-      rwa [show m⁻¹ * (m * x * m⁻¹) * m⁻¹⁻¹ = x by group]
-    have h2 := FooteLit.mem_coreActionKernel_conjugate h1
-    rwa [conjugate_conjugate_mul, mul_inv_cancel, conjugate_one] at h2
-  · exact FooteLit.mem_coreActionKernel_conjugate
 
 theorem movedConjugates_conj {M K : Subgroup G} {m : G} (hm : m ∈ M) (w : G) :
     movedConjugates M K (m⁻¹ * w * m) = (fun L => conjugate L m) '' movedConjugates M K w := by
@@ -67,9 +54,9 @@ theorem movedConjugates_conj {M K : Subgroup G} {m : G} (hm : m ∈ M) (w : G) :
       exact mem_normalizer_conjugate_iff.mpr h1
     · intro h1
       apply hC
-      have h2 := mem_coreActionKernel_conjugate_iff.mp h1
+      have h2 := FooteLit.mem_coreActionKernel_conjugate_iff.mp h1
       rw [show (m' * m⁻¹) * w * (m' * m⁻¹)⁻¹ = m' * (m⁻¹ * w * m) * m'⁻¹ by group] at h2
-      exact mem_coreActionKernel_conjugate_iff.mpr h2
+      exact FooteLit.mem_coreActionKernel_conjugate_iff.mpr h2
     · show conjugate (conjugate K (m' * m⁻¹)) m = conjugate K m'
       rw [conjugate_conjugate_mul, inv_mul_cancel_right]
   · rintro ⟨L', ⟨⟨m', hm', rfl⟩, hN, hC⟩, rfl⟩
@@ -78,7 +65,7 @@ theorem movedConjugates_conj {M K : Subgroup G} {m : G} (hm : m ∈ M) (w : G) :
       rwa [show m * (m⁻¹ * w * m) * m⁻¹ = w by group]
     · intro h1
       apply hC
-      have h2 := mem_coreActionKernel_conjugate_iff.mp h1
+      have h2 := FooteLit.mem_coreActionKernel_conjugate_iff.mp h1
       rwa [show m * (m⁻¹ * w * m) * m⁻¹ = w by group] at h2
 
 theorem ncard_movedConjugates_conj {M K : Subgroup G} {m : G} (hm : m ∈ M) (w : G) :
@@ -86,7 +73,7 @@ theorem ncard_movedConjugates_conj {M K : Subgroup G} {m : G} (hm : m ∈ M) (w 
   rw [movedConjugates_conj hm w]
   refine Set.ncard_image_of_injective _ fun L L' h => ?_
   have h1 := congrArg (fun H => conjugate H m⁻¹) h
-  simp only [conjugate_conjugate_mul, mul_inv_cancel, conjugate_one] at h1
+  simp only [conjugate_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h1
   exact h1
 
 variable [Finite G]
@@ -103,7 +90,7 @@ theorem movedConjugates_mul {M K : Subgroup G} (hKM : K ≤ M)
   rw [Set.mem_insert_iff]
   by_cases hLK : L = K
   · subst hLK
-    refine ⟨fun _ => Or.inl rfl, fun _ => ⟨⟨1, one_mem _, (conjugate_one L).symm⟩,
+    refine ⟨fun _ => Or.inl rfl, fun _ => ⟨⟨1, one_mem _, (OddStandard.SmallF3.Omega.sec5b517_conjugate_one L).symm⟩,
       mul_mem hkN hwN, fun h => hkC ?_⟩⟩
     have := mul_mem h (inv_mem hw)
     rwa [mul_inv_cancel_right] at this
@@ -179,7 +166,7 @@ theorem l34Lemma43UnitaryStep_of_centre
   have ha2 : orderOf a = 2 := hU3.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
   have hP : IsSylowTwoIn (S ⊓ J) J := GrS4.isSylowTwoIn_inf hS
   have hZc : IsCyclic ↥(S ⊓ zStarIn J) := by
@@ -198,7 +185,7 @@ theorem l34Lemma43UnitaryStep_of_centre
   have hzJg : y * y ∈ conjugate J g := hGS3 G a x J S A hset hcent hrun h3 hZ1 W hW hWodd hWB hNJ
     K hKM hKc hKL hsup hSM hSyl hSK hKn hOK g hgS hU hno y hyP hyb hy2
   have hbN : b ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer hgS) hU.1
+    mem_normalizer_inf_of_mem (le_normalizer hgS) hU.1
   obtain ⟨-, -, -, -, -, -, -, hconjinv⟩ :=
     L34Facts.l34UnitaryCentralizerFact G J (S ⊓ J) b hJper hL34 hU hP hbN
   have hzb : y * y * b = b * (y * y) := by
@@ -223,7 +210,7 @@ theorem l34Lemma43UnitaryStep_of_centre
       _ = z' * (h⁻¹ * b * h) := by rw [hz'def]; group
       _ = z' * a := by rw [hbh]
   have hz'aS : z' * a ∈ S := mul_mem hz'S haS
-  have hz'aK : z' * a ∈ withKernel J := mul_mem hz'K (mem_sup_right haK)
+  have hz'aK : z' * a ∈ withKernel J := mul_mem hz'K (Subgroup.mem_sup_right haK)
   obtain ⟨m, hm, hmz⟩ := GrS5S.exists_conj_of_mem_withKernel hset hcent h3 hWB hNJ hSyl
     (g := g * q * h) (hz'a ▸ hz'aS) (hz'a ▸ hz'aK)
   have hgh : g * h ∈ normalizer (J : Set G) := by
@@ -232,7 +219,7 @@ theorem l34Lemma43UnitaryStep_of_centre
       _ = a * (g * h) := by rw [hbdef]; group
   have hz'J : z' ∈ J := by
     have h1 := (mem_normalizer_iff.mp (inv_mem hgh) (g * (y * y) * g⁻¹)).mp
-      (mem_conjugate_iff.mp hzJg)
+      (SolAltLit.mem_conjugate_iff_conj.mp hzJg)
     rwa [show (g * h)⁻¹ * (g * (y * y) * g⁻¹) * (g * h)⁻¹⁻¹ = z' by rw [hz'def]; group] at h1
   have hz'1 : z' ≠ 1 := fun h1 => hy2 (by
     calc y * y = h * z' * h⁻¹ := by rw [hz'def]; group

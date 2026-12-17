@@ -2,26 +2,14 @@ module
 
 public import Certificates.Data.Kernel.Spor.EnumBase
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KS.EnumBase
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.PEnum CFSG.KS.BaseEq
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
-
-theorem blt_eq (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
-
-theorem ble_eq (a b : Nat) : Nat.ble a b = decide (a ≤ b) := by
-  rw [Bool.eq_iff_iff, Nat.ble_eq, decide_eq_true_iff]
 
 theorem beq_eq (a b : Nat) : Nat.beq a b = decide (a = b) := by
   rw [Bool.eq_iff_iff, Nat.beq_eq, decide_eq_true_iff]
@@ -33,7 +21,7 @@ theorem allL_spec {ps : List Nat} {f : Nat → Bool} (h : allL ps f = true) :
   | cons q ps ih =>
     intro p hp
     change bAnd(f q, allL ps f) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h
     rcases List.mem_cons.1 hp with e | e
     · rw [e]
       exact h.1
@@ -58,7 +46,7 @@ theorem sqFixK_iff {w m : Nat} {ps : List Nat} {b : Nat} :
     | nil => rfl
     | cons q ps ih =>
       change bAnd(Nat.beq (pg w m b (pg w m b q)) q, allL ps _) = true
-      rw [bAnd_eq, Bool.and_eq_true, beq_eq, decide_eq_true_eq]
+      rw [KC.C690.gcBA, Bool.and_eq_true, beq_eq, decide_eq_true_eq]
       exact ⟨h q List.mem_cons_self, ih fun p hp => h p (List.mem_cons_of_mem q hp)⟩
 
 theorem cntN_eq (n : Nat) (f : Nat → Bool) : cntN n f = (List.range n).countP f := by
@@ -67,7 +55,7 @@ theorem cntN_eq (n : Nat) (f : Nat → Bool) : cntN n f = (List.range n).countP 
   | succ n ih =>
     change strictN (cntN n f) (fun a => Nat.add a (Bool.rec (motive := fun _ => Nat) (nat_lit 0)
       (nat_lit 1) (f n))) = _
-    rw [strictN_eq, ih, List.range_succ, List.countP_append]
+    rw [QMdlK.strictN_q, ih, List.range_succ, List.countP_append]
     by_cases hf : f n = true
     · simp [hf]
     · simp [Bool.eq_false_iff.2 hf]
@@ -78,7 +66,7 @@ theorem sliceK_spec {N L S : Nat} {f : Nat → Bool} (hL : 0 < L) (hN : N ≤ L 
   have hs : i / L < S := (Nat.div_lt_iff_lt_mul hL).2 (by rw [Nat.mul_comm]; omega)
   have h1 := allN_spec (h (i / L) hs) (i % L) (Nat.mod_lt _ hL)
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
-  rw [strictB_eq, e, bIf_eq, ite_eq_left (by rw [blt_eq]; exact decide_eq_true hi)] at h1
+  rw [KC.C690.gcSB, e, ON.bIfE, ite_eq_left (by rw [blt_eq_decide]; exact decide_eq_true hi)] at h1
   exact h1
 
 theorem recK_spec {n w m ng : Nat} {G T PL : Nat → Nat} {k : Nat}
@@ -87,7 +75,7 @@ theorem recK_spec {n w m ng : Nat} {G T PL : Nat → Nat} {k : Nat}
       (k ≠ 0 → parOf PL k < k ∧ labOf PL k < ng ∧
         T k = pcomp n w m (G (labOf PL k)) (T (parOf PL k))) := by
   unfold recK at h
-  rw [strictB_eq, bIf_eq] at h
+  rw [KC.C690.gcSB, ON.bIfE] at h
   refine ⟨fun hk => ?_, fun hk => ?_⟩
   · subst hk
     have e : Nat.beq 0 0 = true := rfl
@@ -95,7 +83,7 @@ theorem recK_spec {n w m ng : Nat} {G T PL : Nat → Nat} {k : Nat}
     exact Nat.eq_of_beq_eq_true h
   · have e : Nat.beq k 0 = false := by rw [beq_eq]; simpa using hk
     rw [e, ite_eq_right Bool.false_ne_true] at h
-    simp only [strictB_eq, bAnd_eq, Bool.and_eq_true] at h
+    simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true] at h
     exact ⟨Nat.blt_eq.mp h.1, Nat.blt_eq.mp h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem leftK_spec {w m : Nat} {ps : List Nat} {ng N : Nat} {G T POS : Nat → Nat} {k : Nat}
@@ -104,9 +92,9 @@ theorem leftK_spec {w m : Nat} {ps : List Nat} {ng N : Nat} {G T POS : Nat → N
       ∀ p ∈ ps, pg w m (G g) (pg w m (T k) p) = pg w m (T (r32 POS (k * ng + g))) p := by
   intro g hg
   unfold leftK at h
-  rw [strictB_eq] at h
+  rw [KC.C690.gcSB] at h
   have h1 := allN_spec h g hg
-  rw [strictB_eq, bAnd_eq, Bool.and_eq_true, blt_eq, decide_eq_true_eq] at h1
+  rw [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at h1
   exact ⟨h1.1, left2K_spec h1.2⟩
 
 theorem classPtK_spec {w m : Nat} {ps : List Nat} {ng N : Nat}
@@ -125,16 +113,16 @@ theorem classPtK_spec {w m : Nat} {ps : List Nat} {ng N : Nat}
         (FG (o + FQ ((o + j) * ng + g))) = false)) := by
   unfold classPtK at h
   simp only [Nat.add_eq, Nat.mul_eq, Nat.succ_eq_add_one] at h
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true] at h
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   refine ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, fun hj => ?_,
     fun g hg => ?_⟩
   · have e : Nat.beq j 0 = false := by rw [beq_eq]; simpa using hj
-    rw [bIf_eq, e, ite_eq_right Bool.false_ne_true] at h4
+    rw [ON.bIfE, e, ite_eq_right Bool.false_ne_true] at h4
     simp only [Bool.and_eq_true] at h4
     obtain ⟨a1, a2, a3, a4⟩ := h4
     refine ⟨Nat.blt_eq.mp a1, Nat.blt_eq.mp a2, conj3K_spec a3, fun hc => ?_⟩
-    rw [bIf_eq, ite_eq_left (Nat.blt_eq.mpr hc)] at a4
+    rw [ON.bIfE, ite_eq_left (Nat.blt_eq.mpr hc)] at a4
     exact a4
   · have hq := allN_spec h5 g hg
     simp only [Bool.and_eq_true] at hq
@@ -143,7 +131,7 @@ theorem classPtK_spec {w m : Nat} {ps : List Nat} {ng N : Nat}
     by_cases e : FQ ((o + j) * ng + g) = 0
     · exact Or.inl e
     · have e' : Nat.beq (FQ ((o + j) * ng + g)) 0 = false := by rw [beq_eq]; simpa using e
-      rw [bIf_eq, e', ite_eq_right Bool.false_ne_true, bIf_eq] at a3
+      rw [ON.bIfE, e', ite_eq_right Bool.false_ne_true, ON.bIfE] at a3
       right
       cases hl : lexLtK j g (FP (o + FQ ((o + j) * ng + g))) (FG (o + FQ ((o + j) * ng + g)))
       · rfl
@@ -158,7 +146,7 @@ theorem classK_spec {w m : Nat} {ps : List Nat} {ng N : Nat}
       ∀ j < CO (c + 1) - CO c,
         classPtK w m ps ng N G GI T FL FP FG FQ MK PIX c (CO c) (CO (c + 1) - CO c) j = true := by
   unfold classK at h
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, blt_eq, ble_eq, beq_eq,
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, ble_dec, beq_eq,
     decide_eq_true_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, allN_spec h7⟩
@@ -167,8 +155,8 @@ theorem coverK_spec {w m : Nat} {ps : List Nat} {nc : Nat} {T FL CO MK PIX : Nat
     (h : coverK w m ps nc T FL CO MK PIX k = true) (hs : sqFixK w m ps (T k) = true) :
     MK k < nc ∧ PIX k < CO (MK k + 1) - CO (MK k) ∧ FL (CO (MK k) + PIX k) = k := by
   unfold coverK at h
-  rw [bIf_eq, ite_eq_left hs] at h
-  simp only [strictB_eq, bAnd_eq, Bool.and_eq_true, blt_eq, beq_eq, decide_eq_true_eq] at h
+  rw [ON.bIfE, ite_eq_left hs] at h
+  simp only [KC.C690.gcSB, KC.C690.gcBA, Bool.and_eq_true, blt_eq_decide, beq_eq, decide_eq_true_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem posRK_spec {POS : Nat → Nat} {ng g : Nat} :
@@ -178,7 +166,7 @@ theorem posRK_spec {POS : Nat → Nat} {ng g : Nat} :
   | x :: xs, i, h, j, hj => by
     change bAnd(Nat.beq x (r32 POS (Nat.add (Nat.mul i ng) g)), posRK POS ng g xs (Nat.succ i)) =
       true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KC.C690.gcBA, Bool.and_eq_true] at h
     cases j with
     | zero => simpa using Nat.eq_of_beq_eq_true h.1
     | succ j =>
@@ -205,7 +193,7 @@ theorem parRK_spec {PL : Nat → Nat} :
   | r :: rs, i, h, j, hj => by
     change bAnd(Nat.beq (fstN r) (parOf PL i), bAnd(Nat.beq (sndN r) (labOf PL i),
       parRK PL rs (Nat.succ i))) = true at h
-    simp only [bAnd_eq, Bool.and_eq_true] at h
+    simp only [KC.C690.gcBA, Bool.and_eq_true] at h
     cases j with
     | zero =>
       simp only [List.getElem!_cons_zero, Nat.add_zero]

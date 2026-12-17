@@ -23,7 +23,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -41,7 +40,6 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -49,7 +47,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -62,19 +59,16 @@ import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -88,51 +82,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzRe
   CFSG.StandardType.GGHalf CFSG.StandardType.GGSixE6Two CFSG.Timmesfeld.LieEmbed
 
 local instance halfFusE6NeZeroRank : NeZero Tag.E6.rank := ⟨by decide⟩
-
-private theorem commutator_map_conj {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : commutator ↥J = ⊤) (g : G) :
-    commutator ↥(J.map (MulAut.conj g).toMonoidHom) = ⊤ := by
-  let e : ↥J ≃* ↥(J.map (MulAut.conj g).toMonoidHom) :=
-    Subgroup.equivMapOfInjective J (MulAut.conj g).toMonoidHom (MulEquiv.injective _)
-  have hmap : Subgroup.map e.toMonoidHom (commutator ↥J) =
-      commutator ↥(J.map (MulAut.conj g).toMonoidHom) := by
-    simp only [commutator]
-    rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-  rw [hJ, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hmap
-  exact hmap.symm
-
-private theorem conj_normalizer_mem {G : Type*} [Group G] {g n a : G} {T : Subgroup G}
-    (hn : n ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ T : Subgroup G) : Set G))
-    (hT : n * a * n⁻¹ ∈ T) (hne : n * a * n⁻¹ ≠ 1) :
-    g * n * g⁻¹ ∈ Subgroup.normalizer ((Subgroup.zpowers (g * a * g⁻¹) ⊔
-        T.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ∧
-      (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ ∈
-        T.map (MulAut.conj g).toMonoidHom ∧
-      (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ ≠ 1 := by
-  have hmap : ((Subgroup.zpowers a ⊔ T : Subgroup G).map (MulAut.conj g).toMonoidHom) =
-      (Subgroup.zpowers (g * a * g⁻¹) ⊔ T.map (MulAut.conj g).toMonoidHom :
-        Subgroup G) := by
-    rw [Subgroup.map_sup, MonoidHom.map_zpowers]
-    rfl
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← hmap]
-    exact Subgroup.le_normalizer_map (MulAut.conj g).toMonoidHom
-      (Subgroup.mem_map.mpr ⟨n, hn, rfl⟩)
-  · have heq : (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ =
-        (MulAut.conj g) (n * a * n⁻¹) := by
-      rw [MulAut.conj_apply]
-      group
-    rw [heq]
-    exact Subgroup.mem_map.mpr ⟨n * a * n⁻¹, hT, rfl⟩
-  · intro h
-    apply hne
-    have h' : g * (n * a * n⁻¹) * g⁻¹ = 1 := by
-      calc g * (n * a * n⁻¹) * g⁻¹ =
-          (g * n * g⁻¹) * (g * a * g⁻¹) * (g * n * g⁻¹)⁻¹ := by group
-        _ = 1 := h
-    calc n * a * n⁻¹ = g⁻¹ * (g * (n * a * n⁻¹) * g⁻¹) * g := by group
-      _ = g⁻¹ * 1 * g := by rw [h']
-      _ = 1 := by group
 
 private def wE6 : List (Fin (Tag.rank .E6)) := [2, 1, 3, 4, 5, 2, 1, 3, 4, 2, 3, 0, 2, 1]
 
@@ -237,12 +186,9 @@ private theorem fusion_model
     · rw [show nW * zE⁻¹ * nW⁻¹ = (nW * zE * nW⁻¹)⁻¹ by group, cz]
       exact inv_ne_one.mpr hu0ne
 
-private theorem card_F2 : Nat.card F2 = 2 := by
-  rw [GaloisField.card 2 1 (by omega), pow_one]
-
 private theorem slToAdjointE6_injective :
     Function.Injective (E6Pilot.slToAdjointE6 F2) :=
-  E6Pilot.injective_slToAdjointE6_two card_F2
+  E6Pilot.injective_slToAdjointE6_two FF81.CentE6.card_F2
 
 private theorem slToAdjointE6_omegaBlock
     (k : Fin 5) :
@@ -381,13 +327,6 @@ private theorem le_lE_of_perfect
     rw [← Subgroup.map_subtype_commutator P, hP, Subgroup.map_top]
     exact le_of_eq (Subgroup.range_subtype P).symm
   exact hPeq.le.trans ((Subgroup.commutator_mono hPZ hPZ).trans hcommZ')
-
-private theorem lieModel_of_hasLabel_E6 {X : Type} [Group X] (hX : GGHasLabel ⟨.E6, 0, 1⟩ X) :
-    CFSG.Blueprint.LieModel X .E6 0 2 1 := by
-  obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ := hX
-  refine CFSG.Blueprint.LieModel.of_mulEquiv e.symm ?_
-  exact Or.inr (Or.inl ⟨rfl, by decide, ⟨Nat.prime_two, le_rfl, rfl⟩,
-    untwistedChevalleyModel_largeEven .E6 hK⟩)
 
 private theorem exists_ecLift
     {G : Type} [Group G] [Finite G]

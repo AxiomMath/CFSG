@@ -16,7 +16,7 @@ section Tits
 set_option linter.unusedSectionVars false
 
 theorem burnsideF4m_tEl_mem_titsK : CFSG.Quasithin.H13.F431.TwoF4.tEl.1 ∈ titsK :=
-  (mem_titsK_iff_sift CFSG.Quasithin.H13.F431.TwoF4.rep_tEl).1 Certificates.certificate7450
+  (mem_titsK_iff_sift CFSG.Quasithin.H13.F431.TwoF4.rep_tEl).1 CertificateChecks.Batch7450.inK_t
 
 theorem burnsideF4m_tD_mem_O2N : CFSG.Quasithin.H13.F431.TitsD.tD ∈ pCoreOf 2 titsND := by
   have hp : IsPGroup 2 titsK := by
@@ -27,7 +27,7 @@ theorem burnsideF4m_tD_mem_O2N : CFSG.Quasithin.H13.F431.TitsD.tD ∈ pCoreOf 2 
   have hmap : titsND.map titsD.subtype = titsN := by
     rw [Subgroup.subgroupOf_map_subtype]
     exact inf_eq_left.mpr titsN_le_titsD
-  have h := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective titsD.subtype
+  have h := burnsideB46_pCoreOf_map titsD.subtype
     titsD.subtype_injective titsND
   rw [hmap] at h
   have ht : (CFSG.Quasithin.H13.F431.TitsD.tD : Equiv.Perm (Fin 1755)) ∈ pCoreOf 2 titsN :=

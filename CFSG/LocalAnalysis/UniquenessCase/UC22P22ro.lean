@@ -211,7 +211,7 @@ theorem uc22p22r_rho_ne_one_of_le {M : Subgroup G} {x : G} {q : ℕ} (hq : q.Pri
         simp [uc22p22rRho0_apply, hnx]
       rw [e] at h6
       exact h6
-    have h7 := uc22p22f_conj_mem_pCoreOf_self hk ((pCoreOf 2 K).inv_mem h4)
+    have h7 := Quasithin.H13.kzPCoreOfConj_kz3 hk ((pCoreOf 2 K).inv_mem h4)
     have e : k * ((x * k * x⁻¹)⁻¹ * k)⁻¹ * k⁻¹ = x * k * x⁻¹ * k⁻¹ := by group
     rwa [e] at h7
   have hC : ∀ k ∈ K, x * k * x⁻¹ = k → k ∈ M := by

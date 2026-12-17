@@ -16,7 +16,7 @@ open scoped MatrixGroups
 theorem isSwap_of_sq_of_sign {σ : Equiv.Perm (Fin 5)} (h2 : σ ^ 2 = 1)
     (hs : Equiv.Perm.sign σ = -1) : σ.IsSwap := by
   classical
-  rw [← Equiv.Perm.card_support_eq_two]
+  rw [← Equiv.Perm.card_supportFinset_eq_two]
   have hct : ∀ k ∈ σ.cycleType, k = 2 := by
     intro k hk
     have h1 := Equiv.Perm.dvd_of_mem_cycleType hk
@@ -25,10 +25,10 @@ theorem isSwap_of_sq_of_sign {σ : Equiv.Perm (Fin 5)} (h2 : σ ^ 2 = 1)
     omega
   have hrep : σ.cycleType = Multiset.replicate (Multiset.card σ.cycleType) 2 :=
     Multiset.eq_replicate_card.mpr hct
-  have hsum : σ.support.card = Multiset.card σ.cycleType * 2 := by
+  have hsum : σ.supportFinset.card = Multiset.card σ.cycleType * 2 := by
     rw [← Equiv.Perm.sum_cycleType, hrep, Multiset.sum_replicate, Multiset.card_replicate,
       smul_eq_mul]
-  have hle : σ.support.card ≤ 5 := (Finset.card_le_univ _).trans (by simp)
+  have hle : σ.supportFinset.card ≤ 5 := (Finset.card_le_univ _).trans (by simp)
   rw [Equiv.Perm.sign_of_cycleType, hrep, Multiset.sum_replicate, Multiset.card_replicate,
     smul_eq_mul] at hs
   set k := Multiset.card σ.cycleType
@@ -96,11 +96,6 @@ theorem realizesVia_of_secEquiv {D : FFModel} (hD : D.IsActionModel) (hker : D.k
 
 end Real
 
-theorem symDn_five_ker : (FFModel.symDn 5).ker = ⊥ := by
-  have h := Explicit.card_dnZ (n := 5) (by norm_num)
-  simp only [show ¬ Even 5 from by decide, ↓reduceIte] at h
-  exact Subgroup.eq_bot_of_card_eq _ h
-
 section Case5
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -131,7 +126,7 @@ theorem case5_of_deleted (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
     FFC.eq_of_card_mulAut_le le_sup_left (sup_le hLG hQ.1) hne hLn hself' haut
   have hJ : ffJ G = L ⊔ Q := by
     refine le_antisymm (hGLQ ▸ B6.ffJ_le G) (sup_le (B5.Ln.le_ffJ_of_center hHyp hZ hA) ?_)
-    exact B6.le_ffJ hQ
+    exact B19.le_ffJ hQ
   let κ : ↥(ffJ G) ≃* ↥(L ⊔ Q) := MulEquiv.subgroupCongr hJ
   let π : Equiv.Perm (Fin 5) →* ↥(ffJ G) := (κ.symm.toMonoidHom).comp σ.symm.toMonoidHom
   have hπinj : Function.Injective π := κ.symm.injective.comp σ.symm.injective
@@ -173,7 +168,7 @@ theorem case5_of_deleted (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)}
     rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul]
     exact hcommA _ ht.1 _ ht'.1
   · rw [MonoidHom.map_closure]
-    have hAJ : A ≤ ffJ G := B6.le_ffJ hA
+    have hAJ : A ≤ ffJ G := B19.le_ffJ hA
     have himg : π '' T = {x | x ∈ A.subgroupOf (ffJ G) ∧ x ∉ L.subgroupOf (ffJ G)} := by
       ext x
       constructor

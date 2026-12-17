@@ -15,66 +15,8 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsSp4)
 
 namespace Sp44
 
-private theorem w183finSp44G3_mem_Pel_of_mem_invs {x : El} (hx : x ∈ invs) : x ∈ Pel :=
-  (List.mem_filter.mp hx).1
-
-private theorem w183finSp44G3_ne_one_of_mem_invs {x : El} (hx : x ∈ invs) : x ≠ oneE := by
-  have hcond := (List.mem_filter.mp hx).2
-  rw [Bool.and_eq_true_iff] at hcond
-  exact of_decide_eq_true hcond.1
-
-private theorem w183finSp44G3_invsA_mem {i : Nat} (hi : i < n127) : invsA[i]! ∈ invs := by
-  rw [invsA, List.getElem!_toArray, List.getElem!_eq_getElem?_getD]
-  have hsome : invs[i]? = some (invs[i]'hi) :=
-    (List.getElem?_eq_some_getElem_iff hi).mpr trivial
-  simpa [hsome] using List.mem_of_getElem? hsome
-
-private theorem w183finSp44G3_invsA_ne_one {i : Nat} (hi : i < n127) : invsA[i]! ≠ oneE :=
-  w183finSp44G3_ne_one_of_mem_invs (w183finSp44G3_invsA_mem hi)
-
-private theorem w183finSp44G3_valid_invsA {i : Nat} (hi : i < n127) :
-    validB invsA[i]! = true :=
-  Pel_valid _ (w183finSp44G3_mem_Pel_of_mem_invs (w183finSp44G3_invsA_mem hi))
-
 private def w183finSp44G3_invsKey (x : El) : Nat :=
   e2 x.1 0 1 + 4 * (e2 x.1 0 2 + 4 * (e2 x.1 0 3 + 4 * (e2 x.1 1 2 + 4 * x.2)))
-
-private theorem w183finSp44G3_invs_nodup : invs.Nodup :=
-  CFSG.Decide.nodup_of_bitsetNodup w183finSp44G3_invsKey (by decide +kernel)
-
-private theorem w183finSp44G3_invsA_ne {i j : Nat} (hi : i < n127) (hj : j < n127)
-    (hij : i < j) : invsA[i]! ≠ invsA[j]! := by
-  intro h
-  have hi' : i < invs.length := hi
-  have hj' : j < invs.length := hj
-  have h1 : invs[i]! = invs[i]'hi' := by
-    rw [List.getElem!_eq_getElem?_getD, ← List.getD_eq_getElem?_getD]
-    exact (List.getElem_eq_getD (l := invs) (i := i) (h := hi') default).symm
-  have h2 : invs[j]! = invs[j]'hj' := by
-    rw [List.getElem!_eq_getElem?_getD, ← List.getD_eq_getElem?_getD]
-    exact (List.getElem_eq_getD (l := invs) (i := j) (h := hj') default).symm
-  have e1 : invsA[i]! = invs[i]'hi' := by
-    rw [invsA, List.getElem!_toArray]; exact h1
-  have e2 : invsA[j]! = invs[j]'hj' := by
-    rw [invsA, List.getElem!_toArray]; exact h2
-  have h' : invs[i]'hi' = invs[j]'hj' := by
-    rw [← e1, ← e2]; exact h
-  exact absurd ((List.Nodup.getElem_inj_iff w183finSp44G3_invs_nodup (hi := hi')
-    (hj := hj')).mp h') (ne_of_lt hij)
-
-private theorem w183finSp44G3_mem_klein_iff {a b x : El} :
-    x ∈ klein a b ↔ x = oneE ∨ x = a ∨ x = b ∨ x = gmulE a b := by
-  rw [klein]
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-
-private theorem w183finSp44G3_valid_klein {a b x : El} (ha : validB a = true)
-    (hb : validB b = true) (hx : x ∈ klein a b) : validB x = true := by
-  rw [w183finSp44G3_mem_klein_iff] at hx
-  rcases hx with rfl | rfl | rfl | rfl
-  · exact validB_oneE
-  · exact ha
-  · exact hb
-  · exact validB_gmulE ha hb
 
 private theorem w183finSp44G3_memK_eq_true {K : List El} {x : El} :
     memK K x = true ↔ x ∈ K := by
@@ -284,22 +226,22 @@ theorem ti1_four_group (A : Subgroup (MulAut S4)) (hcard : Nat.card A = 4)
   obtain ⟨h12, h2, -⟩ := (mem_pairsL_iff p).mp hp
   have h2n : p.2 < n127 := by rw [n127, invs_length]; exact h2
   have h1n : p.1 < n127 := lt_trans h12 h2n
-  have ha_valid : validB invsA[p.1]! = true := w183finSp44G3_valid_invsA h1n
-  have hb_valid : validB invsA[p.2]! = true := w183finSp44G3_valid_invsA h2n
-  have ha_ne : invsA[p.1]! ≠ oneE := w183finSp44G3_invsA_ne_one h1n
-  have hb_ne : invsA[p.2]! ≠ oneE := w183finSp44G3_invsA_ne_one h2n
-  have hab_ne : invsA[p.1]! ≠ invsA[p.2]! := w183finSp44G3_invsA_ne h1n h2n h12
+  have ha_valid : validB invsA[p.1]! = true := w183finSp44_valid_invsA h1n
+  have hb_valid : validB invsA[p.2]! = true := w183finSp44_valid_invsA h2n
+  have ha_ne : invsA[p.1]! ≠ oneE := w183finSp44_invsA_ne_one h1n
+  have hb_ne : invsA[p.2]! ≠ oneE := w183finSp44_invsA_ne_one h2n
+  have hab_ne : invsA[p.1]! ≠ invsA[p.2]! := w183finSp44_invsA_ne h1n h2n h12
   obtain ⟨-, helk⟩ := card_isElemAbelian_kleinSub hp
   have haa : autOf invsA[p.1]! * autOf invsA[p.1]! = 1 := by
     have hmem : autOf invsA[p.1]! ∈ kleinSub invsA[p.1]! invsA[p.2]! :=
       (mem_kleinSub_iff hp (autOf invsA[p.1]!)).mpr
-        ⟨invsA[p.1]!, w183finSp44G3_mem_klein_iff.mpr (Or.inr (Or.inl rfl)), rfl⟩
+        ⟨invsA[p.1]!, w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl)), rfl⟩
     have := helk.2 (autOf invsA[p.1]!) hmem
     simpa [pow_two] using this
   have hbb : autOf invsA[p.2]! * autOf invsA[p.2]! = 1 := by
     have hmem : autOf invsA[p.2]! ∈ kleinSub invsA[p.1]! invsA[p.2]! :=
       (mem_kleinSub_iff hp (autOf invsA[p.2]!)).mpr
-        ⟨invsA[p.2]!, w183finSp44G3_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩
+        ⟨invsA[p.2]!, w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩
     have := helk.2 (autOf invsA[p.2]!) hmem
     simpa [pow_two] using this
   obtain ⟨k, hk8, e, he, hcheck⟩ := w183finSp44G3_exists_row p hp
@@ -377,10 +319,10 @@ theorem ti1_four_group (A : Subgroup (MulAut S4)) (hcard : Nat.card A = 4)
         rcases List.mem_cons.mp
             (List.getElem_mem (l := [invsA[p.1]!, invsA[p.2]!]) hx_lt) with h0 | h0
         · rw [h0]
-          exact w183finSp44G3_mem_klein_iff.mpr (Or.inr (Or.inl rfl))
+          exact w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inl rfl))
         · rcases List.mem_cons.mp h0 with h0 | h0
           · rw [h0]
-            exact w183finSp44G3_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))
+            exact w183finSp44_mem_klein_iff.mpr (Or.inr (Or.inr (Or.inl rfl)))
           · exact (List.not_mem_nil h0).elim
       have hx_valid : validB x = true :=
         w183finSp44G3_valid_klein ha_valid hb_valid hx_mem
@@ -404,7 +346,7 @@ theorem ti1_four_group (A : Subgroup (MulAut S4)) (hcard : Nat.card A = 4)
       have hle_k : kleinSub invsA[p.1]! invsA[p.2]! ≤ innAutOf S4 := by
         intro y hy
         obtain ⟨xc, hxc_mem, rfl⟩ := (mem_kleinSub_iff hp y).mp hy
-        rw [w183finSp44G3_mem_klein_iff] at hxc_mem
+        rw [w183finSp44_mem_klein_iff] at hxc_mem
         rcases hxc_mem with h0 | h0 | h0 | h0
         · rw [h0, autOf_oneE]; exact Subgroup.one_mem _
         · rw [h0]; exact (autOf_inner_iff ha_valid).mpr ha0
@@ -419,7 +361,7 @@ theorem ti1_four_group (A : Subgroup (MulAut S4)) (hcard : Nat.card A = 4)
         obtain ⟨xc, hxc_mem, rfl⟩ := (mem_kleinSub_iff hp y).mp hy
         have hxc_valid : validB xc = true := w183finSp44G3_valid_klein ha_valid hb_valid hxc_mem
         rw [← autOf_conjE hpool_valid hxc_valid]
-        have hxc_cases := (w183finSp44G3_mem_klein_iff).mp hxc_mem
+        have hxc_cases := (w183finSp44_mem_klein_iff).mp hxc_mem
         rcases hxc_cases with h0 | h0 | h0 | h0
         · rw [h0, autOf_conjE hpool_valid validB_oneE, autOf_oneE, mul_one, mul_inv_cancel]
           exact Subgroup.one_mem _
@@ -450,7 +392,7 @@ theorem ti1_four_group (A : Subgroup (MulAut S4)) (hcard : Nat.card A = 4)
           apply hy1
           rw [h0, autOf_oneE]
         have hcne : conjE (g3Pool.getD (e / 16) 0, 0) xc ≠ xc := by
-          have hxc_cases := (w183finSp44G3_mem_klein_iff).mp hxc_mem
+          have hxc_cases := (w183finSp44_mem_klein_iff).mp hxc_mem
           rcases hxc_cases with h0 | h0 | h0 | h0
           · rw [h0] at hxc_ne ⊢
             exact absurd rfl hxc_ne

@@ -1,7 +1,7 @@
 module
 
-public import CFSG.Sporadic.Co2Schreier.TextCheck
 public import CFSG.Sporadic.Co2Cert.Cert
+public import Certificates.Certificate2060
 
 public noncomputable section
 
@@ -43,7 +43,7 @@ structure LocalShape (L : LocalCert) : Prop where
   chainJoin : ChainShape L.chains.join 2300 4 17 [0, 1, 2, 3, 4, 5]
 
 theorem localShape : LocalShape localRec := by
-  have h := localShapeOK_eq_true
+  have h := Certificates.certificate2060
   simp only [localShapeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, h29, h30⟩ := h
@@ -280,5 +280,17 @@ theorem AT_Co2_local_certificate_data :
     localShape.chainQ.origArrs_size, localShape.chainQ.strongArrs_size,
     localShape.chainR.origArrs_size, localShape.chainR.strongArrs_size,
     localShape.profiles_length, localShape.profiles_rows⟩
+
+end CFSG.Sporadic.Co2Schreier
+
+end
+
+namespace CFSG.Sporadic.Co2Schreier
+
+public theorem dTuple_getD_mem_D (i : ℕ) : dTuple.getD i 1 ∈ locD := by
+  rw [List.getD_eq_getElem?_getD]
+  cases h : dTuple[i]? with
+  | none => exact locD.one_mem
+  | some g => exact Subgroup.subset_closure (List.mem_of_getElem? h)
 
 end CFSG.Sporadic.Co2Schreier

@@ -29,7 +29,7 @@ theorem eq_one_of_entrywiseAdjointAut_eq_conj {τ : Tag} {ℓ : ℕ} [Fact ℓ.P
       ((β ⟨_, hyC⟩ : adjointGroup τ K) : ModGL τ K)) hσh
     change Units.map (entrywiseHom σ.toRingHom) (baseChangeGL ι g0) =
       (h : ModGL τ K) * baseChangeGL ι g0 * (h : ModGL τ K)⁻¹ at h1
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       RingHom.ext_zmod (σ.toRingHom.comp ι) ι] at h1
     exact mul_inv_eq_iff_eq_mul.1 h1.symm
   refine ⟨hh1, ?_⟩

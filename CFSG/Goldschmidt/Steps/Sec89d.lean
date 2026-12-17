@@ -5,6 +5,9 @@ import CFSG.Goldschmidt.Steps.Sec89c
 import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,14 +24,14 @@ omit [Finite G] in
 theorem exists_conjHom {x : G} (hxS : x ∈ Subgroup.normalizer ((S : Subgroup G) : Set G)) :
     ∃ φ : (S : Subgroup G) →* (S : Subgroup G), ∀ s, ((φ s : (S : Subgroup G)) : G) =
       x⁻¹ * s * x :=
-  ⟨MonoidHom.mk' (fun s => ⟨x⁻¹ * s * x, conj_mem_of_mem_normalizer hxS s.2⟩)
+  ⟨MonoidHom.mk' (fun s => ⟨x⁻¹ * s * x, Quasithin.Asc94.conj_mem_of_normalizer hxS s.2⟩)
     (fun a b => Subtype.ext (by simp only [Subgroup.coe_mul]; group)), fun _ => rfl⟩
 
 omit [Finite G] in
 theorem orbitProd_mem {x : G} (hxS : x ∈ Subgroup.normalizer ((S : Subgroup G) : Set G))
     {s : G} (hs : s ∈ (S : Subgroup G)) : orbitProd x s ∈ (S : Subgroup G) :=
-  (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem hs (conj_mem_of_mem_normalizer hxS hs))
-    (conj_mem_of_mem_normalizer hxS (conj_mem_of_mem_normalizer hxS hs))
+  (S : Subgroup G).mul_mem ((S : Subgroup G).mul_mem hs (Quasithin.Asc94.conj_mem_of_normalizer hxS hs))
+    (Quasithin.Asc94.conj_mem_of_normalizer hxS (Quasithin.Asc94.conj_mem_of_normalizer hxS hs))
 
 omit [Finite G] in
 theorem orbitProd_mul_mem {N : Subgroup G} (hNS : N ≤ (S : Subgroup G))
@@ -93,14 +96,6 @@ theorem exists_ker {N : Subgroup G} (hNS : N ≤ (S : Subgroup G))
     exact N.mul_mem (N.inv_mem hsN) h2
 
 omit [Finite G] in
-theorem mul_comm_of_sq_eq_one {a b : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (hab : (a * b) ^ 2 = 1) : a * b = b * a := by
-  rw [pow_two] at ha hb hab
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hb, inv_eq_of_mul_eq_one_right ha]
-
-omit [Finite G] in
 theorem commutator_mem_of_sq_mem {N : Subgroup G} (hsq : ∀ s ∈ (S : Subgroup G), s ^ 2 ∈ N) :
     ∀ s ∈ (S : Subgroup G), ∀ w ∈ (S : Subgroup G), s⁻¹ * w⁻¹ * s * w ∈ N := fun s hs w hw => by
   have e : s⁻¹ * w⁻¹ * s * w = s⁻¹ ^ 2 * (s * w⁻¹) ^ 2 * w ^ 2 := by
@@ -148,7 +143,7 @@ theorem exists_orbitProd_mem (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
         rw [eq_inv_of_mul_eq_one_left h1]
         exact inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hu2)
       exact hcuA (mul_mem_of_commute hset h4 hrank hc huS hc2 hu2
-        (mul_comm_of_sq_eq_one hc2 hu2 (hfix2 _ hcuS hcux)) hcA huA)
+        (EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul hc2 hu2 (hfix2 _ hcuS hcux)) hcA huA)
     · push Not at h
       exact ⟨1, (S : Subgroup G).one_mem, one_pow 2, by group, fun c hc hcx =>
         Or.inl (by by_contra h1; exact h c hc h1 hcx)⟩
@@ -156,8 +151,8 @@ theorem exists_orbitProd_mem (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     intro s hs
     have hmS := orbitProd_mem hxS hs
     have hyS : (x⁻¹ * s * x) * (x⁻¹ * (x⁻¹ * s * x) * x) ∈ (S : Subgroup G) :=
-      (S : Subgroup G).mul_mem (conj_mem_of_mem_normalizer hxS hs)
-        (conj_mem_of_mem_normalizer hxS (conj_mem_of_mem_normalizer hxS hs))
+      (S : Subgroup G).mul_mem (Quasithin.Asc94.conj_mem_of_normalizer hxS hs)
+        (Quasithin.Asc94.conj_mem_of_normalizer hxS (Quasithin.Asc94.conj_mem_of_normalizer hxS hs))
     have hmx : (orbitProd x s)⁻¹ * (x⁻¹ * orbitProd x s * x) ∈ N := by
       have h3 := hx3 s hs
       have e : (orbitProd x s)⁻¹ * (x⁻¹ * orbitProd x s * x) =

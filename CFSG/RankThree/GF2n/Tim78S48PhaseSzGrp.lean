@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Basic
 public import CFSG.CGT.PushingUpLit.SolKNA.SzModelFacts
 public import CFSG.Open.BenderStronglyEmbedded
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem sz_many_conjugates {a : ℕ} (ha : 1 ≤ a)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hEQ⟩ := hE2.exists_le_sylow
-  obtain ⟨hse, -, -, -, hQcard⟩ := CFSG.Open.Thm.bender_suzuki_borel a ha Q
+  obtain ⟨hse, -, -, -, hQcard⟩ := CFSG.Open.bender_suzuki_borel_full a ha Q
   set Hn := Subgroup.normalizer ((Q : Subgroup ↥(Sz a)) : Set ↥(Sz a)) with hHn
   have hEH : E ≤ Hn := hEQ.trans Subgroup.le_normalizer
   have hEeven : Even (Nat.card E) := by
@@ -55,7 +56,7 @@ theorem sz_many_conjugates {a : ℕ} (ha : 1 ≤ a)
   have key : ∀ u v : ↥(Sz a), conjSubgroup u E = conjSubgroup v E → u⁻¹ * v ∈ Hn := by
     intro u v h
     apply hN
-    rw [← conjSubgroup_eq_self_iff, conjSubgroup_mul, ← h, ← conjSubgroup_mul, inv_mul_cancel,
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, ← h, ← conjSubgroup_mul, inv_mul_cancel,
       conjSubgroup_one]
   let y' : Option ↥Q → ↥(Sz a) := fun o => match o with
     | none => 1
@@ -115,37 +116,11 @@ theorem sz_many_conjugates {a : ℕ} (ha : 1 ≤ a)
   let eqv : Option ↥Q ≃ Fin (2 ^ (2 * (2 * a + 1)) + 1) := Fintype.equivFinOfCardEq hcardO
   exact ⟨fun i => y' (eqv.symm i), fun i j h => eqv.symm.injective (hinj h)⟩
 
-theorem szTorus_coprime (a : ℕ) : Nat.Coprime (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1) := by
-  have hX : 1 ≤ 2 ^ (a + 1) := Nat.one_le_two_pow
-  have hY : 1 ≤ 2 ^ (2 * a + 1) := Nat.one_le_two_pow
-  have key : (2 ^ (a + 1) + 1) * (2 ^ (a + 1) - 1) = 2 * (2 ^ (2 * a + 1) - 1) + 1 := by
-    have h3 : (2 : ℤ) ^ (a + 1) * 2 ^ (a + 1) = 2 * 2 ^ (2 * a + 1) := by
-      rw [← pow_add, ← pow_succ']
-      congr 1
-      ring
-    zify [hX, hY]
-    linear_combination h3
-  show Nat.gcd _ _ = 1
-  have hg1 := Nat.gcd_dvd_left (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1)
-  have hg2 := Nat.gcd_dvd_right (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1)
-  have h4 : Nat.gcd (2 ^ (a + 1) + 1) (2 ^ (2 * a + 1) - 1) ∣ 2 * (2 ^ (2 * a + 1) - 1) + 1 :=
-    key ▸ dvd_mul_of_dvd_left hg1 _
-  exact Nat.dvd_one.mp ((Nat.dvd_add_right (dvd_mul_of_dvd_right hg2 2)).mp h4)
-
-private theorem coe_torusSz' (a : ℕ) (x : (F a)ˣ) :
-    (((torusSz a x : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
-      torusMat a x := rfl
-
-theorem szTorus_one (a : ℕ) : torusSz a 1 = 1 := by
-  refine Subtype.ext (Units.ext ?_)
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_torusSz', torusMat]
-
 theorem szTorus_mul (a : ℕ) (x y : (F a)ˣ) : torusSz a (x * y) = torusSz a x * torusSz a y := by
   refine Subtype.ext (Units.ext ?_)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_torusSz', torusMat, Matrix.mul_apply, Fin.sum_univ_four, mul_pow] <;> ring
+    simp [CFSG.CGT.PushingUpLit.SolKNA.coe_torusSz, torusMat, Matrix.mul_apply, Fin.sum_univ_four, mul_pow] <;> ring
 
 noncomputable def szTorusHom (a : ℕ) : (F a)ˣ →* ↥(Sz a) where
   toFun := torusSz a
@@ -160,7 +135,7 @@ theorem szTorusHom_injective (a : ℕ) : Function.Injective (szTorusHom a) := by
     ((y : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) 0 0) hx'
   have h11 := congrArg (fun y : ↥(Sz a) =>
     ((y : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) 1 1) hx'
-  simp [coe_torusSz', torusMat] at h00 h11
+  simp [CFSG.CGT.PushingUpLit.SolKNA.coe_torusSz, torusMat] at h00 h11
   apply Units.ext
   calc (x : F a) = x * (x : F a) ^ 2 ^ a := by rw [h11, mul_one]
     _ = (x : F a) ^ (1 + 2 ^ a) := by rw [pow_add, pow_one]

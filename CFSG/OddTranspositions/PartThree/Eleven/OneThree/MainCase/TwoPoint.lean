@@ -96,7 +96,7 @@ private theorem sq_mem_pCore_of_mem_DalphaStar_triangle (h : MainHyp hC) {βx : 
   have ht2 : tH * tH = 1 := Subtype.ext (hC.setup.oddT.mul_self_eq_one htD)
   have hy2 : yH * yH = 1 := Subtype.ext (hC.setup.oddT.mul_self_eq_one hyD)
   have hxtsq : (xH * tH) ^ 2 = 1 :=
-    (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hx2 ht2).mp
+    (commute_iff_sq_eq_one hx2 ht2).mp
       (Subtype.ext htri.2.2.2.2.1.eq)
   have htH_eq : tH = r * xH' * r⁻¹ := Subtype.ext ht_eq
   have ht_mk : QuotientGroup.mk' (CFSG.pCore 2 (Halpha D hC.alpha)) tH =

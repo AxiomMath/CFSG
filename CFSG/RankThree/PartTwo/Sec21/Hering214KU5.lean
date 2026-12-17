@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearI
 public import CFSG.RankThree.PartOne.KF.R56Final
 public import CFSG.RankThree.PartOne.KF.R6Levi
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -125,16 +126,6 @@ theorem exists_cube_root (hK : Nat.card K = (2 ^ 2) ^ 2) : ∃ ω : Kˣ, ω ^ 3 
   · intro h
     rw [h, orderOf_one] at hω
     norm_num at hω
-
-theorem sigma_eq_self {ω : Kˣ} (h3 : ω ^ 3 = 1) :
-    CFSG.LieType.BorelTits.unitaryInvolution K 2 2 (ω : K) = ω := by
-  rw [CFSG.LieType.BorelTits.unitaryInvolution_apply]
-  have h : (ω : K) ^ 3 = 1 := by
-    have := congrArg Units.val h3
-    simpa using this
-  have h4 : (ω : K) ^ 2 ^ 2 = (ω : K) ^ 3 * (ω : K) := by
-    rw [show 2 ^ 2 = 3 + 1 by norm_num, pow_succ]
-  rw [h4, h, one_mul]
 
 open CFSG.RankThree.PartOne (suQ isCentralPQuot_suQ)
 open KU5
@@ -311,7 +302,7 @@ theorem eInvNine_projSU_five_four : EInvNine (projSU 5 2 2) := by
     center_eq_bot_of_simple_of_not_prime (isSimpleGroup_projSU_of_admissible hadm)
       (by rw [hcard]; norm_num)
   have hY : EInvNine (StatedProj (StatedSU 5 (2 ^ 2) K)) := by
-    refine eInvNine_statedSU_five hK (center_eq_bot_of_mulEquiv e hZ) ?_ ?_
+    refine eInvNine_statedSU_five hK (kdSporC_center_eq_bot_of_equiv e hZ) ?_ ?_
     · intro α hα
       obtain ⟨y, hy⟩ := CFSG.RankThree.PartTwo.Sec8.Hering418.inner_projSU hadm (by decide)
         (by decide) e.symm hα

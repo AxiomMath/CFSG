@@ -123,3 +123,28 @@ theorem le_ncard_orbit_of_translatesOK (hrep : ∀ k < gens.size, Rep n gens[k]!
 end Translates
 
 end CFSG.Certificates
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix
+open CFSG.Certificates
+open scoped Pointwise
+
+public theorem ncard_finSet {n : ℕ} {l : List ℕ} (hl : PointList n l) :
+    (finSet n l).ncard = l.length := by
+  have hnd : l.Nodup := hl.sorted.nodup
+  let f : Fin l.length → Fin n := fun k => ⟨l.get k, hl.lt _ (List.get_mem l k)⟩
+  have hf : Function.Injective f := fun a b h =>
+    (List.Nodup.get_inj_iff hnd).1 (congrArg Fin.val h)
+  have hrange : Set.range f = finSet n l := by
+    ext p
+    simp only [Set.mem_range, finSet, Set.mem_ofPred_eq]
+    constructor
+    · rintro ⟨k, rfl⟩
+      exact List.get_mem l k
+    · intro hp
+      obtain ⟨k, hk⟩ := List.get_of_mem hp
+      exact ⟨k, Fin.ext hk⟩
+  rw [← hrange, Set.ncard_range_of_injective hf, Nat.card_fin]
+
+end CFSG.EvenSmallLie.UnitarySix

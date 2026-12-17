@@ -38,16 +38,16 @@ theorem negCoordGL_mem_orthogonalGroup_sumSqForm {ι K : Type*} [Fintype ι] [De
     funext i
     simp only [Pi.mul_apply, Pi.one_apply]
     split_ifs <;> simp
-  have h1 : TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) *
-      TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) = 1 := by
-    rw [← TauCeti.diagGL.map_mul, ht, TauCeti.diagGL.map_one]
-  have hT : ((TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) :
+  have h1 : Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) *
+      Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) = 1 := by
+    rw [← Matrix.GeneralLinearGroup.diagonal.map_mul, ht, Matrix.GeneralLinearGroup.diagonal.map_one]
+  have hT : ((Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) :
       Matrix ι ι K)ᵀ =
-      TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) := by
-    rw [TauCeti.diagGL_coe, Matrix.diagonal_transpose]
-  change ((TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) :
+      Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) := by
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_transpose]
+  change ((Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) :
       Matrix ι ι K)ᵀ *
-    (TauCeti.diagGL (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) = 1
+    (Matrix.GeneralLinearGroup.diagonal (fun i : ι => if i ∈ s then (-1 : Kˣ) else 1) : GL ι K) = 1
   rw [hT, ← Units.val_mul, h1, Units.val_one]
 
 theorem sq_apply_self_eq_one_of_mem {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]

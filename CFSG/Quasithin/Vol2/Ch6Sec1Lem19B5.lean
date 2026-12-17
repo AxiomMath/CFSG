@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19NDec
 public import CFSG.Quasithin.Background.SzG11G64Old
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -44,9 +47,9 @@ theorem eq_one_of_conj_eq {D : Set (MulAut V)}
     (hV : commV (Subgroup.closure D) = ⊤) {c : MulAut V} (hc : ∀ d ∈ D, c * d * c⁻¹ = d) :
     c = 1 := by
   have hle : commV (Subgroup.closure D) ≤ (MonoidHom.id V).eqLocus c.toMonoidHom :=
-    G6.commV_closure_le fun d hd v =>
+    FixVLat.commV_closure_le fun d hd v =>
       (apply_eq_of_conj_eq (hc d hd) (hD d hd)
-        (G6.mem_commV_of_mem (Subgroup.mem_zpowers d) v)).symm
+        (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers d) v)).symm
   rw [hV] at hle
   exact MulEquiv.ext fun v => (hle (Subgroup.mem_top v)).symm
 
@@ -88,7 +91,7 @@ theorem mem_or_eq_mul_of_mem_sup_zpowers {N K : Subgroup (MulAut V)} {t x : MulA
   have hx' : x ∈ ((K ⊔ Subgroup.zpowers t : Subgroup (MulAut V)) : Set (MulAut V)) := hx
   rw [Subgroup.coe_mul_of_right_le_normalizer_left K _ hzK] at hx'
   obtain ⟨k, hk, t', ht', rfl⟩ := Set.mem_mul.mp hx'
-  rcases G64.eq_one_or_eq_of_mem_zpowers (by rw [pow_two]; exact ht) ht' with rfl | rfl
+  rcases mem_zpowers_of_sq (by rw [pow_two]; exact ht) ht' with rfl | rfl
   · left
     simpa using hk
   · exact Or.inr ⟨k, hk, rfl⟩
@@ -102,19 +105,19 @@ theorem card_commV_ne_two_of_swap [Finite V] {K : Subgroup (MulAut V)}
     hd.commV_indep.pairwiseDisjoint (by decide : (0 : Fin 2) ≠ 1)
   have hmap : ∀ v ∈ commV (Ks 1), x v ∈ commV (Ks 0) := by
     have hle : commV (Ks 1) ≤ (commV (Ks 0)).comap x.toMonoidHom := by
-      rw [G6.commV_le_iff]
+      rw [FixVLat.commV_le_iff]
       intro k hk w
       rw [Subgroup.mem_comap]
       have hk' : x * k * x⁻¹ ∈ Ks 0 := by
         rw [← hx] at hk
         exact mem_conjSubgroup_iff.mp hk
-      have := G6.mem_commV_of_mem hk' (x w)
+      have := AGLEmbeddingD2.GN.mem_commV_gen' hk' (x w)
       simpa using this
     exact fun v hv => hle hv
   obtain ⟨⟨k, hk⟩, hk1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (hd.ne_bot 1)
   have hk1' : k ≠ 1 := fun h => hk1 (Subtype.ext h)
   have htop : commV (Ks 0) ⊔ commV (Ks 1) = ⊤ := by
-    have := G6.iSup_fin_two (fun i => commV (Ks i))
+    have := iSup_fin_two (fun i => commV (Ks i))
     rw [hd.iSup_commV] at this
     exact this.symm
   obtain ⟨u, hu, hku⟩ : ∃ u ∈ commV (Ks 1), k u ≠ u := by
@@ -140,7 +143,7 @@ theorem card_commV_ne_two_of_swap [Finite V] {K : Subgroup (MulAut V)}
     (commV (Ks 1)).mul_mem hu ((commV (Ks 1)).inv_mem hkuV)
   have hw1 : u * (k u)⁻¹ ≠ 1 := fun h => hku (mul_inv_eq_one.mp h).symm
   have hC : ∀ w, x w * w⁻¹ ∈ commV (Subgroup.zpowers x) := fun w =>
-    G6.mem_commV_of_mem (Subgroup.mem_zpowers x) w
+    AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers x) w
   have he := eq_of_card_eq_two h2 (hC u) (hC (k u)) (hf u hu hu1) (hf _ hkuV hku1)
   apply hf _ hw hw1
   rw [mul_inv_eq_one, map_mul, map_inv, mul_inv_eq_mul_inv_iff_mul_eq_mul,
@@ -157,7 +160,7 @@ theorem commV_zpowers_act0_le {C : Subgroup G} {g : ↥(normWZX W Z X)}
     (hg : ∀ w ∈ W, (g : G) * w * (g : G)⁻¹ * w⁻¹ ∈ C) :
     commV (Subgroup.zpowers (act0 hW Z X g)) ≤ (imgSub hW Z C).comap (V0 hW Z X).subtype := by
   rw [Subgroup.zpowers_eq_closure]
-  refine G6.commV_closure_le fun s hs v => ?_
+  refine FixVLat.commV_closure_le fun s hs v => ?_
   rw [Set.mem_singleton_iff] at hs
   subst hs
   show ((act0 hW Z X g v * v⁻¹ : ↥(V0 hW Z X)) : IntMod W hW ⧸ modSub hW Z) ∈ imgSub hW Z C
@@ -242,21 +245,21 @@ theorem exists_decomposition_b5 (h56 : AsB56) (h432 : Stmt4_3_2) (h6110 : Stmt6_
   have hNsq : IsQuotientOfSQTK ↥Nst := by
     have := h.toHyp5_0_1.simple
     have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-      B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+      Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
     have hZI : ch6ZS T L V ≤ ch619I T L V := fun a ha =>
-      Subgroup.mem_centralizer_iff.mpr fun b hb => B2F.isElemAbelian_comm hZel hb ha
+      Subgroup.mem_centralizer_iff.mpr fun b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hZel hb ha
     have hON : pCoreOf 2 N ≠ ⊥ := by
       intro h0
       apply h.toHyp611Nat.ZS_ne_bot
       rw [eq_bot_iff, ← h0]
       exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-        (hZI.trans (hY.I_le.trans hYN)) (fun g hg => hg.1.2) (B2F.isPGroup_of_isElemAbelian hZel)
+        (hZI.trans (hY.I_le.trans hYN)) (fun g hg => hg.1.2) (G92.isPGroup_two_of_elem hZel)
     have hNs : CFSG.SectionRank.IsSQTKCat ↥N :=
       (qtkeCore_of_cat h.toHyp5_0_1.nonabelian h.toHyp5_0_1.qtke).1 _ hON
     exact ⟨↥N, inferInstance, inferInstance, hNs, φ.rangeRestrict, φ.rangeRestrict_surjective⟩
   have hspan : G6.submoduleClosure Nst (commV (Subgroup.zpowers a)) = ⊤ := by
     rw [eq_top_iff, ← htop, ← hgen]
-    refine G6.commV_closure_le fun d hd v => ?_
+    refine FixVLat.commV_closure_le fun d hd v => ?_
     obtain ⟨g, hg, e', he', hx, rfl, -⟩ := hd
     have hcard := c.card_imgSub_conj_ZE h hz hY hW hg
     have hxg : g * e * g⁻¹ ∈ N := hXN (CFSG.Quasithin.mem_conjClosure hg he)
@@ -287,7 +290,7 @@ theorem exists_decomposition_b5 (h56 : AsB56) (h432 : Stmt4_3_2) (h6110 : Stmt6_
     have hmem : φ ⟨g * e' * g⁻¹, hx⟩ v * v⁻¹ ∈
         commV (Subgroup.zpowers (φ ⟨g, hYN hg⟩ * a * (φ ⟨g, hYN hg⟩)⁻¹)) := by
       rw [← ha', heq]
-      exact hle1 (G6.mem_commV_of_mem (Subgroup.mem_zpowers _) v)
+      exact hle1 (AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_zpowers _) v)
     rw [G6.commV_zpowers_conj] at hmem
     unfold G6.submoduleClosure
     exact (le_iSup₂ (f := fun (k : MulAut ↥(L619.V0 hW (ch6ZS T L V) X)) (_ : k ∈ Nst) =>

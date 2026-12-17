@@ -153,10 +153,11 @@ theorem CoordHyp.exists_coord [Finite V] (hV : Nat.card V = 81) {I J ε : V →�
   have hrepr : ∀ (k a : Fin 2 × Fin 2), b.repr (b k) a = if k = a then 1 else 0 := by
     intro k a
     rw [Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hrneg : ∀ (x : V) (a : Fin 2 × Fin 2), b.repr (-x) a = -b.repr x a := fun x a => by
-    rw [map_neg]; exact Finsupp.neg_apply _ a
+    rw [map_neg]; exact neg_apply _ a
   have hrsub : ∀ (x y : V) (a : Fin 2 × Fin 2), b.repr (x - y) a = b.repr x a - b.repr y a :=
-    fun x y a => by rw [map_sub]; exact Finsupp.sub_apply _ _ a
+    fun x y a => by rw [map_sub]; exact sub_apply _ _ a
   have I00 : I (b (0, 0)) = b (0, 1) := by rw [b00, b01]
   have I01 : I (b (0, 1)) = -b (0, 0) := by rw [b00, b01, hIIu]
   have I10 : I (b (1, 0)) = b (1, 1) := by rw [b10, b11, hIεu]

@@ -5,24 +5,23 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -138,5 +137,38 @@ end Four
     ∃ L : Subgroup G, Setting16 D V₀ V L ∧
       barSub V₀ V h.hyp125.isElemAbelian L ≠ ⊥ ∧
       Conc4_136 D V₀ V h.hyp125.isElemAbelian L
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+variable {W : Type} [CommGroup W] {M : Subgroup (MulAut W)} {Z : Subgroup W}
+
+public theorem SevenCfg.map_mem {g : MulAut W} (hg : g ∈ M) {Y : Subgroup W}
+    (hY : Y ∈ conjSubs M Z) : Y.map g.toMonoidHom ∈ conjSubs M Z := by
+  obtain ⟨h, hh, rfl⟩ := hY
+  refine ⟨g * h, M.mul_mem hg hh, ?_⟩
+  rw [Subgroup.map_map]
+  rfl
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16h_conc4_133_of_prime_card {W : Type} [CommGroup W] {A L : Subgroup (MulAut W)}
+    {t : MulAut W} {p : ℕ} (hp : p.Prime) (hL : Nat.card ↥L = p) (h : Conc4_136W A t L) :
+    Conc4_133 A t L := by
+  obtain ⟨-, -, hcases⟩ := h
+  rcases hcases with h133 | ⟨K, hK, g, -, -, hKL, -⟩ | ⟨hcomp, -⟩ | ⟨-, -, hcomp, -⟩
+  · exact h133
+  · have hKle : K ≤ L := by rw [hKL]; exact le_sup_left
+    have hdK : Nat.card ↥K ∣ p := by
+      rw [← hL]
+      exact Subgroup.card_dvd_of_le hKle
+    exact absurd hK.2.2 (s16h_not_quasisimple_of_card_dvd_prime hp hdK)
+  · exact absurd hcomp.2.2 (s16h_prime_card_not_quasisimple hp hL)
+  · exact absurd hcomp.2.2 (s16h_prime_card_not_quasisimple hp hL)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

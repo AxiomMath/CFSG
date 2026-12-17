@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public section
 
@@ -18,15 +19,6 @@ theorem card_rootsOfUnity_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   have : NeZero p := ⟨hp.ne_zero⟩
   have : NeZero (p : L) := ⟨hp0⟩
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L p
-  exact hζ.card_rootsOfUnity
-
-theorem card_rootsOfUnity_of_odd {m : ℕ} (hm : Odd m) : Nat.card (rootsOfUnity m L) = m := by
-  have hm0 : (m : L) ≠ 0 := fun h => by
-    have := (CharP.cast_eq_zero_iff L 2 m).1 h
-    exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 this)
-  have : NeZero m := ⟨hm.pos.ne'⟩
-  have : NeZero (m : L) := ⟨hm0⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L m
   exact hζ.card_rootsOfUnity
 
 theorem card_range_of_odd {m : ℕ} (hm : Odd m) {M : Type*} [Group M]

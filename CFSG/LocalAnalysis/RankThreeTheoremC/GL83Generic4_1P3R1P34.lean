@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34g
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem m11_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hQsyl : IsSylowOf 3 Q C := hgen.2.2.1
   have hQab : IsMulCommutative Q := p34_isMulCommutative_of_isSylowOf hY hKM hKA hQsyl
   have hQc : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a := fun a ha b hb =>
-    p34_comm_of_isMulCommutative hQab ha hb
+    szb_comm_of_isMulComm hQab ha hb
   have hrank : CFSG.Open.pRank 3 Q = 3 := hgen.2.2.2
   obtain ⟨K₀, hK₀Q, hK₀el, hK₀card, hxK₀, hK₀tr⟩ :=
     p34_exists_K₀ hS hU0 hKM hKA hKT hp hM hgen hJ
@@ -48,10 +51,10 @@ theorem m11_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   set E : Subgroup G := K₀ ⊔ zpowers x with hE
   have hEQ : E ≤ Q := sup_le hK₀Q' (zpowers_le.mpr hxQ)
   have hK₀cent : K₀ ≤ centralizer ((zpowers x : Subgroup G) : Set G) := fun k hk => by
-    rw [p34_centralizer_zpowers x]; exact hK₀C hk
+    rw [centralizer_zpowers' x]; exact hK₀C hk
   have hEel : IsElemAbelian 3 E :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hK₀el
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3) hK₀cent
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) hK₀cent
   have hEcard : Nat.card E = 3 ^ 3 := by
     rw [hE, CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three K₀ hx3 hxK₀
       (fun e he => mem_centralizer_singleton_iff.mp (hK₀C he)), hK₀card]
@@ -62,10 +65,10 @@ theorem m11_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
     have hcomm : ∀ e ∈ E, e * y = y * e := fun e he => hQc e (hEQ he) y hyQ
     have hcard := CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hy3 hyE hcomm
     have hcent : E ≤ centralizer ((zpowers y : Subgroup G) : Set G) := fun e he => by
-      rw [p34_centralizer_zpowers y]
+      rw [centralizer_zpowers' y]
       exact mem_centralizer_singleton_iff.mpr (hcomm e he)
     have hel := CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3 hEel
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hy3) hcent
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcent
     have hle : E ⊔ zpowers y ≤ Q := sup_le hEQ (zpowers_le.mpr hyQ)
     have h4 := le_pRank_of_elemAbelian_card (p := 3) hle hel (k := 4)
       (by rw [hcard, hEcard]; norm_num)
@@ -73,9 +76,9 @@ theorem m11_prop34 (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : TheoremD1 G)
   have hPC : (P : Subgroup G) ≤ C := by
     by_contra hnot
     have hlt : Q < (P : Subgroup G) := inf_lt_left.mpr hnot
-    have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 3 Nat.prime_three
+    have hgrow := pgroup_normalizer_strict_growth 3 Nat.prime_three
       (P : Subgroup G) Q P.isPGroup hlt
-    obtain ⟨y, hy, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
+    obtain ⟨y, hy, hyQ⟩ := exists_mem_notMem_of_lt hgrow
     have hyP : y ∈ (P : Subgroup G) := hy.1
     have hyN : y ∈ normalizer (Q : Set G) := hy.2
     have hx'Q : y * x * y⁻¹ ∈ Q := (mem_normalizer_iff.mp hyN x).mp hxQ

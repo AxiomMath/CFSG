@@ -9,10 +9,6 @@ namespace CFSG.OddStandard.SmallF3.HypA2
 
 open CFSG.Blueprint
 
-private lemma ordA_one_eq (q : ℕ) :
-    CFSG.Open.ordA 1 q = q * (q ^ 2 - 1) / Nat.gcd 2 (q - 1) := by
-  norm_num [CFSG.Open.ordA, Finset.Icc_self]
-
 theorem eight_le_of_lieModel_psl_two_three {X : Type} [Group X] {e : ℕ}
     (h : LieModel X .PSL 2 3 e) (hb : classSBound ≤ Nat.card X) : 8 ≤ e := by
   by_contra hle
@@ -20,7 +16,7 @@ theorem eight_le_of_lieModel_psl_two_three {X : Type} [Group X] {e : ℕ}
   have hcard : Nat.card X = CFSG.Open.ordA 1 (3 ^ e) := by
     simpa using CFSG.GH74.card_of_lieModel_PSL (G := X) (n := 2) (p := 3) (f := e)
       (by norm_num) h
-  rw [hcard, ordA_one_eq] at hb
+  rw [hcard, ComponentClassification.GSThmB.Cov.ordA_one_formula] at hb
   interval_cases e <;> norm_num [classSBound] at hb
 
 theorem thirtyTwo_dvd_card_of_lieModel_psl_two_three {X : Type} [Group X] {e : ℕ}
@@ -29,7 +25,7 @@ theorem thirtyTwo_dvd_card_of_lieModel_psl_two_three {X : Type} [Group X] {e : �
     simpa using CFSG.GH74.card_of_lieModel_PSL (G := X) (n := 2) (p := 3) (f := e)
       (by norm_num) h
   obtain ⟨m, rfl⟩ := he
-  rw [hcard, ordA_one_eq]
+  rw [hcard, ComponentClassification.GSThmB.Cov.ordA_one_formula]
   have hodd : Odd (3 ^ (8 * m)) := (by norm_num : Odd 3).pow
   have hg : Nat.gcd 2 (3 ^ (8 * m) - 1) = 2 :=
     Nat.gcd_eq_left (even_iff_two_dvd.mp (Nat.Odd.sub_odd hodd odd_one))

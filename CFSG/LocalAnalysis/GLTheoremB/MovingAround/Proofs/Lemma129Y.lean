@@ -100,25 +100,6 @@ theorem not_dvd_card_of_isSCp_of_normalized {p : ℕ} [Fact p.Prime] {Ab K M : S
   exact hx1 (hfaith _ (mem_of_isSCp_of_commute_of_pow_eq_one hAb hxc hxp)
     fun y hy => hMK _ hxM y hy)
 
-theorem subnormal_coprime_eq_bot {p : ℕ} (hp : p.Prime) (hcore : GLAPPrimeCore p Y = ⊥)
-    {L : Subgroup Y} (hL : IsSubnormal L ⊤) (hcop : Nat.Coprime p (Nat.card L)) : L = ⊥ := by
-  have h1 := glaPPrimeCoreOf_le_of_isSubnormal hp hL
-  have h2 : GLAPPrimeCoreOf p (⊤ : Subgroup Y) = ⊥ := by
-    have h3 : GLAPPrimeCore p ↥(⊤ : Subgroup Y) = ⊥ := by
-      have := glaPPrimeCore_map_iso p (Subgroup.topEquiv (G := Y))
-      rw [hcore] at this
-      exact (Subgroup.map_eq_bot_iff_of_injective _ Subgroup.topEquiv.injective).1 this
-    show (GLAPPrimeCore p ↥(⊤ : Subgroup Y)).map (⊤ : Subgroup Y).subtype = ⊥
-    rw [h3, Subgroup.map_bot]
-  have h3 : GLAPPrimeCoreOf p L = L := by
-    have h4 : GLAPPrimeCore p ↥L = ⊤ := by
-      refine top_unique (le_sSup ⟨inferInstance, ?_⟩)
-      simpa using hcop
-    show (GLAPPrimeCore p ↥L).map L.subtype = L
-    rw [h4, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h2, h3] at h1
-  exact le_bot_iff.1 h1
-
 omit [Finite Y] in
 theorem conj_mem_iSup_of_permuted {Ab : Subgroup Y} {𝒜 : Set (Subgroup Y)}
     (h𝒜 : ∀ a ∈ Ab, ∀ K ∈ 𝒜, GLBConj a K ∈ 𝒜) :

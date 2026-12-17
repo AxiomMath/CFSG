@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -27,35 +31,6 @@ structure Lemma313 (L T : Subgroup G) (q : ℕ) : Prop where
       rightConjugate (T ⊓ centralizer (L : Set G)) x = T ⊓ centralizer (L : Set G) ∨
         rightConjugate (T ⊓ centralizer (L : Set G)) x = gmsA L T
 
-theorem exists_mem_normalizer_of_not_isSylowOf {P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPG : ¬ IsSylowOf 2 P ⊤) :
-    ∃ S : Sylow 2 G, P ≤ S ∧ ∃ z ∈ (S : Subgroup G), z ∈ normalizer (P : Set G) ∧ z ∉ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hPS⟩ := hP.exists_le_sylow
-  have hne : P ≠ (S : Subgroup G) := by
-    intro hPS'
-    apply hPG
-    rw [isSylowOf_iff]
-    refine ⟨le_top, hP, ?_⟩
-    rw [hPS', relIndex_top_right]
-    exact Sylow.not_dvd_index S
-  set I := P.subgroupOf (S : Subgroup G) with hI
-  have hIlt : I < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hPS fun x hx => ?_)
-    have : (⟨x, hx⟩ : (S : Subgroup G)) ∈ I := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent (S : Subgroup G) := S.isPGroup.isNilpotent
-  have hlt := Group.normalizerCondition_of_isNilpotent (G := (S : Subgroup G)) I hIlt
-  obtain ⟨x, hxN, hxI⟩ := IsConcreteLE.exists_of_lt hlt
-  have hxN' : (x : G) ∈ normalizer (P : Set G) := by
-    have : x ∈ (normalizer (P : Set G)).subgroupOf (S : Subgroup G) := by
-      rw [subgroupOf_normalizer_eq hPS]
-      exact hxN
-    exact mem_subgroupOf.mp this
-  exact ⟨S, hPS, x, x.2, hxN', fun hx => hxI (mem_subgroupOf.mpr hx)⟩
-
 namespace Sec3
 
 variable {L T : Subgroup G}
@@ -79,7 +54,7 @@ theorem mem_of_mem_normalizer (h : Sec3 G L T) {S : Subgroup G} (hS : IsPGroup 2
   have hP : IsPGroup 2 (T ⊔ zpowers y : Subgroup G) := hS.to_le (sup_le hTS (zpowers_le.mpr hyS))
   have heq := h.sylow.eq_of_le le_sup_left (sup_le h.sylow.le (zpowers_le.mpr hyM)) hP
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_mem_normalizer_not_mem (h : Sec3 G L T) (hTG : ¬ IsSylowOf 2 T ⊤) :
     ∃ y ∈ normalizer (T : Set G), y ∉ normalizer (L : Set G) := by
@@ -153,7 +128,7 @@ theorem commutator_eq_gmsA (hX : Facts L T q) (h : Sec3 G L T) :
     apply hba
     rw [← hm, mul_assoc, ← hc, inv_mul_cancel_left]
   set V₀ := ⁅L ⊓ normalizer (gmsV L T : Set G), gmsV L T⁆ with hV₀def
-  have hc0 : ⁅y, c⁆ ∈ V₀ := commutator_mem_commutator hyV (mem_sup_left hc)
+  have hc0 : ⁅y, c⁆ ∈ V₀ := commutator_mem_commutator hyV (Subgroup.mem_sup_left hc)
   have hc1 : ⁅y, c⁆ ≠ 1 := fun h1 => hyc (commutatorElement_eq_one_iff_mul_comm.mp h1)
   have hV₀n : ∀ n ∈ L ⊓ normalizer (gmsV L T : Set G), rightConjugate V₀ n = V₀ := by
     intro n hn
@@ -180,9 +155,9 @@ theorem exists_le_of_mem
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hVel, -, hVC, -⟩ := hX.vFacts h hF
   have hNK := AS76b.normalizer_centralizer_eq h.hyp.standard
-  have hKz := AS76b.tightlyEmbedded_rightConjugate
-    (AS76b.tightlyEmbedded_centralizer h.hyp.standard) z
-  have haV : a ∈ gmsV L T := mem_sup_left ha
+  have hKz := CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj
+    (standardComponentIsStandard.tightlyEmbedded_centralizer h.hyp.standard) z
+  have haV : a ∈ gmsV L T := Subgroup.mem_sup_left ha
   have haK : a ∈ rightConjugate (centralizer (L : Set G)) z :=
     (map_mono inf_le_right : rightConjugate (T ⊓ centralizer (L : Set G)) z ≤
       rightConjugate (centralizer (L : Set G)) z) haz
@@ -198,14 +173,14 @@ theorem exists_le_of_mem
       ((Subgroup.centralizer_le_normalizer _).trans hNZ)
   have hTz : IsSylowOf 2 (rightConjugate T z)
       (normalizer (rightConjugate (centralizer (L : Set G)) z : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate h.sylow z
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj h.sylow z
     have h2 : rightConjugate (normalizer (L : Set G)) z =
         normalizer (rightConjugate (centralizer (L : Set G)) z : Set G) := by
       ext x
       rw [mem_rightConjugate_iff, AS76b.mem_normalizer_rightConjugate_iff, hNK]
     rwa [h2] at h1
   have hW2 : IsPGroup 2 (gmsW L T) := h.sylow.isPGroup.to_le (sup_le inf_le_left inf_le_left)
-  obtain ⟨P, hP, hWP⟩ := AS76b.exists_isSylowOf_le hWN hW2
+  obtain ⟨P, hP, hWP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hWN hW2
   obtain ⟨c, hc, hPc⟩ := IsSylowOf.exists_map_conj hTz hP
   rw [Sec3.map_conj_rightConjugate] at hPc
   set u := z * c⁻¹ with hu
@@ -220,7 +195,7 @@ theorem exists_le_of_mem
       simpa using inv_mem ((rightConjugate_eq_self_iff _ _).mp (hX.weakClosure u⁻¹ hWu)))
   have haP : a ∈ rightConjugate T u := by
     rw [← hPc]
-    exact hWP (mem_sup_left (mem_inf.mp ha).1)
+    exact hWP (Subgroup.mem_sup_left (mem_inf.mp ha).1)
   have hKu : rightConjugate (centralizer (L : Set G)) u =
       rightConjugate (centralizer (L : Set G)) z := by
     rw [hu, ← rightConjugate_mul]
@@ -265,11 +240,11 @@ theorem not_deltaPair_of_lt
     have ha2 : a ^ 2 ≠ 1 := fun h1 => haA (hinvA a ha h1)
     have ha2A : a ^ 2 ∈ gmsA L T := hX.sq_mem a ha
     rw [← h4, mem_rightConjugate_iff] at ha2A
-    have hya : y * a * y⁻¹ ∈ gmsW L T := (mem_normalizer_iff.mp hyW a).mp (mem_sup_left ha)
+    have hya : y * a * y⁻¹ ∈ gmsW L T := (mem_normalizer_iff.mp hyW a).mp (Subgroup.mem_sup_left ha)
     have hT₁N : T ⊓ L ≤ normalizer ((T ⊓ centralizer (L : Set G) : Subgroup G) : Set G) :=
       fun x hx => Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun t ht =>
         (mem_centralizer_iff.mp (mem_inf.mp ht).2 x (mem_inf.mp hx).2).symm)
-    obtain ⟨a', ha', t', ht', heq⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N hya
+    obtain ⟨a', ha', t', ht', heq⟩ := gmh_exists_mul_of_mem_sup hT₁N hya
     have hc : a' * t' = t' * a' := mem_centralizer_iff.mp (mem_inf.mp ht').2 a' (mem_inf.mp ha').2
     have hT₀el := h.isElemAbelian_T₀ hF
     have hsq : (y * a * y⁻¹) ^ 2 = a' ^ 2 := by
@@ -347,7 +322,7 @@ theorem lemma313_of_not_pair
         rw [mem_rightConjugate_iff] at hgx
         simpa [mul_assoc] using hgx
       obtain ⟨x', hx'V, hax'⟩ := hX.exists_le_of_mem h hF ha ha1 hax
-      exact ((hcov' a (mem_sup_left ha)).mpr ⟨_, ⟨⟨x', rfl⟩, hx'V⟩, hax', ha1⟩) ha
+      exact ((hcov' a (Subgroup.mem_sup_left ha)).mpr ⟨_, ⟨⟨x', rfl⟩, hx'V⟩, hax', ha1⟩) ha
     ·
       rintro Q₁ ⟨⟨x₁, rfl⟩, h₁⟩ Q₂ ⟨⟨x₂, rfl⟩, h₂⟩ Q₁' ⟨⟨x₁', rfl⟩, h₁'⟩ Q₂' ⟨⟨x₂', rfl⟩, h₂'⟩
         hne hne'

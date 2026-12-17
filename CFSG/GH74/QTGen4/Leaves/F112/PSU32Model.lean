@@ -4,6 +4,7 @@ public import CFSG.Open.StatedDefs
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -216,10 +217,6 @@ theorem unit_scalar (c : F) (hc : c ^ 3 = 1) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Matrix.scalar_apply, Matrix.diagonal_apply] <;> grind
 
-theorem det_scalar' (c : F) (hc : c ^ 3 = 1) :
-    (Matrix.scalar (Fin 3) c : Matrix (Fin 3) (Fin 3) F).det = 1 := by
-  simp [hc]
-
 @[expose] noncomputable def zS (c : F) (hc : c ^ 3 = 1) : SUg F :=
   suMk (Matrix.scalar (Fin 3) c) (det_scalar' c hc) (unit_scalar c hc)
 
@@ -395,10 +392,6 @@ theorem theta_injective : Function.Injective (theta o) := by
     exact h3.symm
   exact not_scalar o.hω o.h2 i.val j.val (ZMod.val_lt i) (ZMod.val_lt j) hij u hmat.symm
 
-theorem val_zero3 : (0 : ZMod 3).val = 0 := rfl
-theorem val_one3 : (1 : ZMod 3).val = 1 := rfl
-theorem val_two3 : (2 : ZMod 3).val = 2 := rfl
-
 theorem pow_four_a : ua o ^ 4 = ua o := by
   rw [show (4 : ℕ) = 3 + 1 from rfl, pow_add, ua_cube, one_mul, pow_one]
 theorem pow_four_b : ub o ^ 4 = ub o := by
@@ -413,7 +406,7 @@ theorem conj_to_a (x : Multiplicative (ZMod 3 × ZMod 3)) (hx : x ≠ 1) :
   have hi := hz i
   have hj := hz j
   rcases hi with rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl <;>
-    simp only [val_zero3, val_one3, val_two3, pow_zero, pow_one, one_mul, mul_one]
+    simp only [val_zero3, CFSG.val_one3, CFSG.val_two3, pow_zero, pow_one, one_mul, mul_one]
   · exact absurd rfl hx
   ·
     exact ⟨uf o, conj_f_a o⟩

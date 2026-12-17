@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32a
 public import CFSG.Quasithin.Background.B4Models
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -204,7 +205,7 @@ theorem exists_five {S : Subgroup (MulAut W)} (hSX : S ≤ X) (hS : Nat.card S =
     (hwU : w ∈ U) (hw : ∀ f ∈ S, f w = w) :
     ∃ f ∈ X, f w = w ∧ f ^ 5 = 1 ∧ f ≠ 1 := by
   obtain ⟨g, hg, -⟩ := exists_conj hR hF hSX hS
-  have h2 : (2 : F) = 0 := two_eq_zero hF
+  have h2 : (2 : F) = 0 := two_eq_zero_of_card_eq_four hF
   obtain ⟨ω, hω⟩ := exists_omega hF
   have hgU : (g : MulAut W) w ∈ U := invariant_of_nat hR _ g.2 _ hwU
   have hfixg : ∀ γ ∈ Uni F,

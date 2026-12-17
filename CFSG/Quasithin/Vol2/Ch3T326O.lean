@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3T326H
 public import CFSG.Quasithin.Vol2.Ch3T326K
 public import CFSG.Quasithin.Background.SmithD321Count
 public import CFSG.Quasithin.Vol2.Ch3T326G
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -79,11 +80,11 @@ theorem exists_not_fix :
   intro v hv
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
-  have h1 := hcon _ (Setup.mem_autOn_iff.mpr ⟨⟨l, c.L₀_le_NVM hl⟩, hl, rfl⟩) ⟨v, hV₀VM hv⟩
+  have h1 := hcon _ (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨l, c.L₀_le_NVM hl⟩, hl, rfl⟩) ⟨v, hV₀VM hv⟩
     (Subgroup.mem_subgroupOf.mpr hv)
   have h2 : l * v * l⁻¹ = v := by
     have h3 := congrArg Subtype.val h1
-    rwa [Setup.coe_conjAct_apply] at h3
+    rwa [F95gens_conjAct_apply] at h3
   calc l * v = l * v * l⁻¹ * l := by group
     _ = v * l := by rw [h2]
 
@@ -134,7 +135,7 @@ theorem d36_label (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
   have htT : conjAct (conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G))) ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ ∈
       autOn T (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))) :=
-    Setup.mem_autOn_iff.mpr ⟨⟨s⁻¹, hsVM⟩, T.inv_mem hs, rfl⟩
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s⁻¹, hsVM⟩, T.inv_mem hs, rfl⟩
   have ht2 : conjAct (conjClosure (conjClosure V₀ T)
       (Subgroup.normalizer (conjClosure L T : Set G))) ⟨s⁻¹, c.T_le_NVM (T.inv_mem hs)⟩ *
       conjAct (conjClosure (conjClosure V₀ T)
@@ -146,7 +147,7 @@ theorem d36_label (h316 : Theorem316Statement) (hA37 : Vol2Native.A37ForSQTKCat)
       exact Subgroup.inv_mem _ hss
     rw [← map_mul]
     exact H13.autOn_le_normalizer c.L_le_NVM inf_le_right inf_le_left
-      (Setup.mem_autOn_iff.mpr ⟨⟨s⁻¹, hsVM⟩ * ⟨s⁻¹, hsVM⟩,
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨s⁻¹, hsVM⟩ * ⟨s⁻¹, hsVM⟩,
         ⟨hss', Subgroup.mul_mem _ hsVM hsVM⟩, rfl⟩)
   rcases d36c_label hD36 hD hlt htT htn hMp ht2 hnt with h | h
   · refine ⟨1, T.one_mem, ?_, ?_⟩ <;> rw [conjugate_one]

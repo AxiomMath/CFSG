@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CI3A6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58S
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,23 +16,12 @@ namespace Eight2.Three
 
 variable {X : Type} [Group X]
 
-theorem le_of_open {H K : Subgroup X} (h : Open.IsSubnormal H K) : H ≤ K :=
-  h.le
-
-theorem open_trans {A B C : Subgroup X} (h₁ : Open.IsSubnormal A B)
-    (h₂ : Open.IsSubnormal B C) : Open.IsSubnormal A C :=
-  h₁.trans h₂
-
-theorem open_inf {A B : Subgroup X} (h : Open.IsSubnormal A B) (K : Subgroup X) :
-    Open.IsSubnormal (A ⊓ K) (B ⊓ K) :=
-  h.inf K
-
 theorem open_sup {A H O : Subgroup X} (h : Open.IsSubnormal A H)
     (hO : H ≤ normalizer (O : Set X)) : Open.IsSubnormal (A ⊔ O) (H ⊔ O) := by
   induction h with
   | refl => exact .refl _
   | @step A M H hAM hn hMH ih =>
-    have hMH' : M ≤ H := le_of_open hMH
+    have hMH' : M ≤ H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hMH
     have hconj : ∀ y : X, (∀ x ∈ A, y * x * y⁻¹ ∈ A ⊔ O) → (∀ x ∈ O, y * x * y⁻¹ ∈ A ⊔ O) →
         ∀ x ∈ A ⊔ O, y * x * y⁻¹ ∈ A ⊔ O := by
       intro y hA hO' x hx
@@ -42,18 +32,18 @@ theorem open_sup {A H O : Subgroup X} (h : Open.IsSubnormal A H)
       refine sup_le (le_normalizer_iff.mpr fun m hm => hconj m ?_ ?_)
         (le_normalizer_iff.mpr fun o ho => hconj o ?_ ?_)
       · intro x hx
-        exact mem_sup_left ((normal_subgroupOf_iff hAM).mp hn x m hx hm)
+        exact Subgroup.mem_sup_left ((normal_subgroupOf_iff hAM).mp hn x m hx hm)
       · intro x hx
-        exact mem_sup_right ((mem_normalizer_iff.mp (hO (hMH' hm)) x).mp hx)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hO (hMH' hm)) x).mp hx)
       · intro x hx
         have hxH : x⁻¹ ∈ normalizer (O : Set X) := hO (hMH' (hAM (inv_mem hx)))
         have h1 : x⁻¹ * o * x ∈ O := by
           have := (mem_normalizer_iff.mp hxH o).mp ho
           rwa [inv_inv] at this
         rw [show o * x * o⁻¹ = x * (x⁻¹ * o * x) * o⁻¹ by group]
-        exact mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right h1)) (mem_sup_right (inv_mem ho))
+        exact mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right h1)) (Subgroup.mem_sup_right (inv_mem ho))
       · intro x hx
-        exact mem_sup_right (mul_mem (mul_mem ho hx) (inv_mem ho))
+        exact Subgroup.mem_sup_right (mul_mem (mul_mem ho hx) (inv_mem ho))
     refine .step (sup_le_sup_right hAM O) ?_ (ih hO)
     rw [normal_subgroupOf_iff (sup_le_sup_right hAM O)]
     intro x k hx hk
@@ -62,10 +52,6 @@ theorem open_sup {A H O : Subgroup X} (h : Open.IsSubnormal A H)
 theorem open_of_isSubnormal {C N : Subgroup X} (hNC : N ≤ C) (h : (N.subgroupOf C).IsSubnormal) :
     Open.IsSubnormal N C :=
   (Open.IsSubnormal.iff_subgroupOf hNC).2 h
-
-theorem isSubnormal_of_open {N C : Subgroup X} (h : Open.IsSubnormal N C) :
-    (N.subgroupOf C).IsSubnormal :=
-  h.subgroupOf
 
 theorem open_map {Y : Type} [Group Y] (f : X →* Y) {H K : Subgroup X}
     (h : Open.IsSubnormal H K) : Open.IsSubnormal (H.map f) (K.map f) :=
@@ -109,9 +95,9 @@ theorem exists_mem_centralizer {J : Subgroup X} {z c : X} (hzJ : z ∈ J) (hzz :
     have := (mem_normalizer_iff.mp (inv_mem hcN) z).mp hzJ
     rwa [inv_inv] at this
   have hu : IsPGroup 2 (zpowers (⟨z, hzJ⟩ : ↥J)) :=
-    GrSLit.ONanBal.isPGroup_zpowers_of_pow_two (k := 1) (Subtype.ext (by simpa [sq] using hzz))
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (Subtype.ext (by simpa [sq] using hzz))
   have hv : IsPGroup 2 (zpowers (⟨c⁻¹ * z * c, hvJ⟩ : ↥J)) := by
-    refine GrSLit.ONanBal.isPGroup_zpowers_of_pow_two (k := 1) (Subtype.ext ?_)
+    refine HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (Subtype.ext ?_)
     change (c⁻¹ * z * c) ^ 2 ^ 1 = 1
     rw [pow_one, sq, show c⁻¹ * z * c * (c⁻¹ * z * c) = c⁻¹ * (z * z) * c by group, hzz, mul_one,
       inv_mul_cancel]
@@ -140,7 +126,7 @@ theorem isSubnormal_sup {a z : X} {J N : Subgroup X}
     Open.IsSubnormal (N ⊔ (pPrimeCore 2 ↥J).map J.subtype) (centralizer ({a} : Set X)) := by
   set Oj := (pPrimeCore 2 ↥J).map J.subtype with hOj
   set Ch := centralizer ({a} : Set X) ⊓ coreActionKernel J with hCh
-  have hNX := le_of_open hNs
+  have hNX := LocalAnalysis.UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hNs
   have hNK : N ≤ coreActionKernel J := le_coreActionKernel hJt hzJ hzz hz1
     (hNX.trans (inf_le_left.trans hCJ)) (hNX.trans inf_le_right) eN
   have hNCh : N ≤ Ch ⊓ centralizer ({z} : Set X) :=
@@ -152,16 +138,16 @@ theorem isSubnormal_sup {a z : X} {J N : Subgroup X}
     rwa [inf_eq_left.mpr hNCh, inf_eq_right.mpr (inf_le_inf_right _ inf_le_left)] at h1
   have hnO : Ch ⊓ centralizer ({z} : Set X) ≤ normalizer (Oj : Set X) :=
     (inf_le_left.trans inf_le_left).trans
-      (hCJ.trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J _))
+      (hCJ.trans (normalizer_le_normalizer_map_characteristic J _))
   have hN2 := open_sup hN1 hnO
   have hsup : (Ch ⊓ centralizer ({z} : Set X)) ⊔ Oj = Ch := by
     refine le_antisymm (sup_le inf_le_left hOCh) fun c hc => ?_
     obtain ⟨m, hm, hcm⟩ := exists_mem_centralizer hzJ hzz (mem_inf.mp hc).2
     have hmCh : m⁻¹ ∈ Ch := inv_mem (hOCh hm)
     rw [show c = c * m⁻¹ * m by group]
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨mul_mem hc hmCh, hcm⟩)) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨mul_mem hc hmCh, hcm⟩)) (Subgroup.mem_sup_right hm)
   rw [hsup] at hN2
-  exact open_trans hN2 (.step inf_le_left (normal_hat hCJ) (.refl _))
+  exact LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 hN2 (.step inf_le_left (normal_hat hCJ) (.refl _))
 
 theorem nonempty_quotient_sup_equiv {J N : Subgroup X} (hNJ : N ≤ normalizer (J : Set X)) :
     Nonempty (↥(N ⊔ (pPrimeCore 2 ↥J).map J.subtype) ⧸
@@ -170,7 +156,7 @@ theorem nonempty_quotient_sup_equiv {J N : Subgroup X} (hNJ : N ≤ normalizer (
   set Oj := (pPrimeCore 2 ↥J).map J.subtype with hOj
   set A := N ⊔ Oj with hA
   have hNO : N ≤ normalizer (Oj : Set X) :=
-    hNJ.trans (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J _)
+    hNJ.trans (normalizer_le_normalizer_map_characteristic J _)
   have hAO : A ≤ normalizer (Oj : Set X) := sup_le hNO le_normalizer
   have hOn : (Oj.subgroupOf A).Normal := by
     rw [normal_subgroupOf_iff le_sup_right]

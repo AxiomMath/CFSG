@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3S13472B
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -62,12 +67,12 @@ theorem V0_le (hS : SettingX D X) :
 
 theorem pCoreOf_le_centralizer (hS : SettingX D X) :
     pCoreOf 2 X ≤ centralizer (conjClosure (quasithinOmegaOneCenter T) X : Set G) :=
-  pCoreOf_le_centralizer_of_reduced' hS.reduced
+  pCoreOf_le_centralizer_of_reduced hS.reduced
 
 theorem le_T (hS : SettingX D X) : conjClosure (quasithinOmegaOneCenter T) X ≤ T := by
   have hred := hS.reduced
   refine (QuasithinUnique.le_pCoreOf_of_le_normalizer hred.1 hred.2.1 ?_).trans
-    (pCoreOf_two_le_of_isSylowTwoOf hS.sylow)
+    (F53Push.pCoreOf_le_of_sylow hS.sylow)
   rintro ⟨w, hw⟩
   exact ⟨1, Subtype.ext (by simpa using hred.2.2.1.2 w hw)⟩
 
@@ -113,14 +118,6 @@ theorem card_eq_two_pow_of_le {P Q : Subgroup G} (hP : IsPGroup 2 P) (hQP : Q �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact (hP.to_le hQP).exists_card_eq
 
-theorem relIndex_eq_two_pow {A B : Subgroup G} (hA : IsPGroup 2 A) :
-    ∃ n, B.relIndex A = 2 ^ n := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hA.exists_card_eq
-  have hd : B.relIndex A ∣ 2 ^ m := hm ▸ Subgroup.relIndex_dvd_card B A
-  obtain ⟨n, -, hn⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact ⟨n, hn⟩
-
 theorem card_V0_eq (D : Data2 S H₁ H₂) {A : Subgroup G} (hA : IsElemAbelianCorank T 1 A)
     (hAC : ¬ A ≤ centralizer (v0Of T H₁ H₂ : Set G)) :
     Nat.card ↥(v0Of T H₁ H₂) = (A ⊓ centralizer (v0Of T H₁ H₂ : Set G)).relIndex A *
@@ -138,29 +135,6 @@ theorem isMaxElemAbelian_B (D : Data2 S H₁ H₂) {A : Subgroup G}
     (hA : IsElemAbelianCorank T 1 A) (hAC : ¬ A ≤ centralizer (v0Of T H₁ H₂ : Set G)) :
     IsMaxElemAbelian T ((A ⊓ centralizer (v0Of T H₁ H₂ : Set G)) ⊔ v0Of T H₁ H₂) :=
   isMaxElemAbelian_sup_of_eq D.reduced.2.2.1 (s1347_V0_le_T S D.hH₀) hA (card_V0_eq D hA hAC)
-
-omit [Finite G] in
-theorem conj_mem_commutator {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) {c : G} (hc : c ∈ ⁅A, B⁆) : g * c * g⁻¹ ∈ ⁅A, B⁆ := by
-  rw [Subgroup.commutator_def] at hc
-  induction hc using Subgroup.closure_induction with
-  | mem w hw =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hw
-    have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact commutator_mem_commutator ((mem_normalizer_iff.1 hA a).1 ha)
-      ((mem_normalizer_iff.1 hB b).1 hb)
-  | one => rw [mul_one, mul_inv_cancel]; exact one_mem _
-  | mul a b _ _ ha hb =>
-    have e : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [e]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have e : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem ha
 
 @[expose] def centQuot (V₀ W : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ normalizer (V₀ : Set G) ∧ g ∈ normalizer (W : Set G) ∧
@@ -218,7 +192,7 @@ theorem eq_V0_of_B (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) 
     congrArg Subtype.val (hWe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hcomm : ∀ a ∈ V₀, ∀ b ∈ W ⊓ centralizer (A : Set G), a * b = b * a := fun a ha b hb =>
     hWc a (hV0W ha) b hb.1
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   have hinf : V₀ ⊓ (W ⊓ centralizer (A : Set G)) = V₀ ⊓ centralizer (A : Set G) := by
     rw [← inf_assoc, inf_eq_left.2 hV0W]
   rw [hinf, heq0] at hcard
@@ -236,7 +210,7 @@ theorem eq_V0_of_B (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) 
     have hCn : W ⊓ centralizer (A : Set G) ≤ normalizer (V₀ : Set G) := fun c hc =>
       centralizer_le_normalizer _ (mem_centralizer_iff.2 fun v hv => hWc v (hV0W hv) c hc.1)
     rw [← hWeq] at hw
-    obtain ⟨v, hv, c, hc, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hCn hw
+    obtain ⟨v, hv, c, hc, rfl⟩ := SBd8.mem_sup_of_le_normalizer hCn hw
     have hac : a * c = c * a := (mem_centralizer_iff.1 hc.2 a ha)
     have hca : c * a⁻¹ = a⁻¹ * c := by
       rw [mul_inv_eq_iff_eq_mul, mul_assoc, ← hac, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -261,7 +235,7 @@ theorem eq_V0_of_B (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) 
   have hcK : a * k * a⁻¹ * k⁻¹ ∈ D.K₀ :=
     mul_mem ((mem_normalizer_iff.1 (D.hN haH) k).1 hk) (inv_mem hk)
   have hcO : a * k * a⁻¹ * k⁻¹ ∉ pCoreOf 2 D.K₀ := fun h =>
-    hkO (pCoreOf_le_pCoreOf D.KH D.hN h)
+    hkO (S1549D.pCoreOf_le_pCoreOf_of_normalizes D.KH D.hN h)
   have haQ : a ∈ centQuot V₀ W :=
     ⟨hAV ha, hS.reduced.2.1 (hS.TX (hA.1 ha)), hWA a ha⟩
   have hcQ : a * k * a⁻¹ * k⁻¹ ∈ centQuot V₀ W := by
@@ -272,7 +246,7 @@ theorem eq_V0_of_B (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) 
   have hperf : ⁅D.K₀, D.K₀⁆ = D.K₀ := D.hK₀.2.1
   have hs : IsSimpleGroup (↥D.K₀ ⧸ CFSG.pCore 2 ↥D.K₀) := by
     obtain ⟨e⟩ := (quasithinO2QuotientIso_iff _ _).1 D.hK
-    have : IsSimpleGroup SL3.S := HSType.isSimpleGroup_SL_three_two
+    have : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     exact e.isSimpleGroup
   have hKWV := comm_le_of_simple hperf hs hKW hKV hcK hcO hcQ.2.2
   have hcommle : ⁅D.K₀, W⁆ ≤ V₀ := by
@@ -281,7 +255,7 @@ theorem eq_V0_of_B (D : Data2 S H₁ H₂) {X : Subgroup G} (hS : SettingX D X) 
   have hWle : W ≤ ⁅D.K₀, W⁆ := by
     refine conjClosure_le fun g hg z hz => ?_
     have hz' : z ∈ ⁅D.K₀, W⁆ := commutator_mono le_rfl hV0W (D.Z_le_commutator hz)
-    exact conj_mem_commutator (hS.hNX hg) (hred.2.1 hg) hz'
+    exact conj_mem_commutator_of_normalizer (hS.hNX hg) (hred.2.1 hg) hz'
   exact le_antisymm (hWle.trans hcommle) hV0W
 
 end CFSG.Quasithin.H13.U3.P2

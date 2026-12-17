@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K72Lift
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.PartTwo.Sec11.Notation
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -13,11 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_card_inSubgroup_theta (L : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) L) := by
-  rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
-  exact (solvable_prime_complement_core_characterization Nat.prime_three).2.2.1
 
 theorem exists_lift_of_fixed {L : Subgroup G} {x : G} (hxN : x ∈ Subgroup.normalizer (L : Set G))
     (hx3 : x ^ 3 = 1) (y : L)
@@ -100,7 +96,7 @@ theorem exists_lift_of_fixed {L : Subgroup G} {x : G} (hxN : x ∈ Subgroup.norm
 theorem eq_bot_of_normal_solvable_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q)
     (hZ : Subgroup.center Q = ⊥) (N : Subgroup Q) [N.Normal] (hN : Group.IsSolvable N) :
     N = ⊥ := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ N with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ N with h | h
   · rwa [hZ, le_bot_iff] at h
   · exfalso
     obtain ⟨-, hsimple, a, b, hab⟩ := hQ
@@ -270,19 +266,6 @@ theorem le_ker_kMap_of_normal_solvable {L : Subgroup G} {x : G}
   rw [hbot, Subgroup.mem_bot] at h1
   rw [MonoidHom.mem_ker]
   exact congrArg Subtype.val h1
-
-theorem isSolvable_inSubgroup_theta (Y : Subgroup G) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) Y) := by
-  have := (solvable_prime_complement_core_characterization (H := Y) Nat.prime_three).1
-  exact Group.isSolvable_of_surjective ((Y.subtype).subgroupMap_surjective _)
-
-theorem eq_one_of_mem_inSubgroup_theta {L : Subgroup G} {z : G}
-    (hz : z ∈ inSubgroup (aschbacherSolvableCore 3) L) (hz3 : z ^ 3 = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 3 := orderOf_dvd_of_pow_eq_one hz3
-  have h2 := Subgroup.orderOf_dvd_natCard _ hz
-  have hcop : Nat.Coprime 3 (Nat.card (inSubgroup (aschbacherSolvableCore 3) L)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_card_inSubgroup_theta L)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
 theorem mem_theta_of_mem_sectionCentralizer_of_le {L Y A : Subgroup G} {x z : G}
     (hxN : x ∈ Subgroup.normalizer (L : Set G)) (hx3 : x ^ 3 = 1)

@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGNbrKGF4ThreeAddHolds
 import CFSG.LocalAnalysis.StandardType.GGNbrKGFieldE6TwE6
 import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLift
 import CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -44,7 +45,7 @@ theorem ggF4Sh_A2A2_baseChange
     ext x
     exact ῑ.commutes x
   refine ⟨baseChangeGL (ῑ : AlgebraicClosure k →+* AlgebraicClosure K) g,
-    TableBExcTwo.baseChangeGL_mem_adjointGroup _ hg,
+    Quasithin.R3c18.baseChangeGL_mem_adj _ hg,
     fun i => Units.map (ῑ : AlgebraicClosure k →+* AlgebraicClosure K).toMonoidHom (a i),
     fun i => ?_, ?_, ?_⟩
   · rw [← map_pow, ha3 i, map_one]
@@ -69,7 +70,7 @@ theorem ggF4Sh_A2A2_baseChange
     exact h12
   · rw [hz, CFSG.SeitzReduction.F4Pilot.baseChangeGL_baseChangeGL, ← hcomp,
       ← CFSG.SeitzReduction.F4Pilot.baseChangeGL_baseChangeGL, hga, map_mul, map_mul, map_inv,
-      baseChangeGL_rootDiagUnit]
+      SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
 
 theorem ggF4Sh_weylIrred_of_notA2A2
     (K : Type) [Field K] [Finite K] [CharP K 2] (hpq : 3 ∣ Nat.card K + 1)
@@ -110,20 +111,6 @@ theorem ggF4Sh_weylIrred_of_notA2A2
       ext x; simp
     rw [hcomp, Subgroup.map_id]
   rwa [hEE] at hthis
-
-private theorem ggF4ShAux_conj_mem_zpowers {G : Type} [Group G] {a c x : G}
-    (hca : c * a * c⁻¹ ∈ Subgroup.zpowers a) (hx : x ∈ Subgroup.zpowers a) :
-    c * x * c⁻¹ ∈ Subgroup.zpowers a := by
-  have hmap : (Subgroup.zpowers a).map (MulAut.conj c).toMonoidHom ≤ Subgroup.zpowers a := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
-    change (MulAut.conj c) a ∈ Subgroup.zpowers a
-    rw [MulAut.conj_apply]
-    exact hca
-  have h1 : (MulAut.conj c).toMonoidHom x ∈ Subgroup.zpowers a :=
-    hmap (Subgroup.mem_map_of_mem _ hx)
-  change (MulAut.conj c) x ∈ Subgroup.zpowers a at h1
-  rw [MulAut.conj_apply] at h1
-  exact h1
 
 theorem ggF4Sh_noLineSh
     (K : Type) [Field K] [Finite K] [CharP K 2] (hpq : 3 ∣ Nat.card K + 1) :
@@ -282,7 +269,7 @@ theorem ggF4Sh_noLineSh
     have hinvE : ∀ g ∈ Subgroup.normalizer (E : Set (TableBF4.RecipeGroup K)), ∀ e ∈ E', g * e * g⁻¹ ∈ E' := by
       intro g hg e he
       obtain ⟨n, rfl⟩ := hψ g
-      have h1 := ggF4ShAux_conj_mem_zpowers (hcon' n (hnorm_to n hg)) he
+      have h1 := f4t_conj_mem_zpowers (hcon' n (hnorm_to n hg)) he
       rw [← hΛn, ← map_inv, ← map_mul, ← map_mul] at h1
       exact h1
     rcases hirr E' hE'E hinvE with hbot | htop

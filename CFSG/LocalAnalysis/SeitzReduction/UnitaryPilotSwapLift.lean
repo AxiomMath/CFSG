@@ -9,6 +9,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotBLiftSetting
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourParamNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -231,7 +234,7 @@ theorem nonempty_swapNeighbourParam_of_swapRow_of_split (hset : SeitzSetting G L
   have hDbne : Db ≠ ⊥ := CFSG.SeitzReduction.ne_bot_of_isQuasisimple hcomp.2.2
   have hDbp : ⁅Db, Db⁆ = Db := Subgroup.isPerfect_iff.1 (⟨hcomp.2.2.1⟩ : Group.IsPerfect _)
   have hττ : (Kc.map (MulAut.conj τ).toMonoidHom).map (MulAut.conj τ).toMonoidHom = Kc := by
-    rw [F4Pilot.map_conj_map_conj_eq_map_conj_mul, hdata.mul_self, map_one]
+    rw [szz_map_conj_mul, hdata.mul_self, map_one]
     ext x
     simp
   have h1 : ⁅Kc, Db⁆ ≠ ⊥ := fun hb => hDbne (eq_bot_of_le_sup_of_commutator_eq_bot hDKK hDbp hb
@@ -242,7 +245,7 @@ theorem nonempty_swapNeighbourParam_of_swapRow_of_split (hset : SeitzSetting G L
   obtain ⟨-, -, hB⟩ := bLift_unitaryRootTorus_of_seitzSetting h hset e hn htC ht hab (X := X) rfl
     (D := D) rfl
   obtain ⟨hBK, hBsup⟩ := hB Kc (Kc.map (MulAut.conj τ).toMonoidHom) hKc
-    (F4Pilot.isComponent_map_conj hKc τ) h1 h2
+    (CGT.PushingUpLit.CGT6.isComponent_map_conj hKc τ) h1 h2
   let eN : N ≃ Fin (n - 2) := N.equivFinOfCardEq hcard
   have hZDb : center Db = ⊥ := by
     rw [eq_bot_iff]
@@ -339,7 +342,7 @@ theorem nonempty_swapNeighbourParam_of_swapRow_of_split (hset : SeitzSetting G L
     have hg't : g' * t' = t' * g' := Subtype.ext (mem_centralizer_iff.1 htC _ (e.symm _).2)
     have hr : Odd (Nat.card Kˣ) := by
       rw [Nat.card_units]
-      exact LinearPilot.odd_natCard_sub_one
+      exact odd_card_sub_one_of_charTwo
     have hgr : g' ^ Nat.card Kˣ = 1 := Subtype.ext (by
       change ((e.symm (unitaryProj h n (torusDiagSU h c)) : L) : G) ^ Nat.card Kˣ = 1
       rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, ← map_pow,

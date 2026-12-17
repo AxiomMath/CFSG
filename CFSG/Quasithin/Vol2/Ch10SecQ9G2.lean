@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9G1
 public import CFSG.Quasithin.Vol2.Ch10SecB6S21
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem mem_fsuM_of_coprime_three (hK : LocalSQTK G) (h331 : Stmt3_3_1)
     rw [orderOf_inv, hj, hwN, Subgroup.orderOf_mk]
     exact Nat.Coprime.pow_right j hcop
   have hc : Commute wN z⁻¹ := Group.IsNilpotent.commute_of_orderOf_coprime hcop'
-  obtain ⟨k, hk⟩ := SecB.exists_pow_eq_of_commute_coprime hc hcop'
+  obtain ⟨k, hk⟩ := exists_pow_eq_of_commute_coprime hc hcop'
   have hmw : mN = wN * z⁻¹ := by rw [hrel]; group
   rw [← hmw] at hk
   have hk' : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ((⟨m, hYH hm.2⟩ : ↥H) ^ k) =
@@ -119,16 +121,16 @@ theorem false_of_le_cComp (hF1 : SecB.Fact10_2_6Pair) (hK : LocalSQTK G)
   have hcomm : ⁅modO2Image H L, modO2Image H (CFSG.conjugate L t)⁆ ≤
       pCoreOf 2 (modO2Image H L) ⊓ pCoreOf 2 (modO2Image H (CFSG.conjugate L t)) := by
     refine (SecB.commutator_modO2Image_le (SecA.commutator_conjugate_le h37 hyp ht htn)).trans ?_
-    exact le_inf ((SecB.modO2Image_mono' inf_le_left).trans SecB.modO2Image_pCoreOf_le)
-      ((SecB.modO2Image_mono' inf_le_right).trans SecB.modO2Image_pCoreOf_le)
+    exact le_inf ((L32A.modO2Image_mono inf_le_left).trans SecB.modO2Image_pCoreOf_le)
+      ((L32A.modO2Image_mono inf_le_right).trans SecB.modO2Image_pCoreOf_le)
   exact hF1 _ (Vol2Native.sqtkHypCat_quotient_of_pCoreOf_ne_bot hK c.two) (modO2Image H R)
     (modO2Image H K) (modO2Image H L) (modO2Image H (CFSG.conjugate L t))
-    (SecB.isSylowTwoOf_modO2Image c.sylow) (modO2Image_mem_cComp hKc)
+    (P134.sylow_bar c.sylow) (modO2Image_mem_cComp hKc)
     (modO2Image_mem_lFamily c.sylow (hle₁.trans hL0H) hfam₁)
     (modO2Image_mem_lFamily c.sylow (hle₂.trans hL0H) hfam₂)
     (SecB.modO2Image_le_normalizer' (c.le_T1.trans hn₁))
     (SecB.modO2Image_le_normalizer' (c.le_T1.trans hn₂))
-    (SecB.modO2Image_mono' hLK) (SecB.modO2Image_mono' hLtK) hcomm
+    (L32A.modO2Image_mono hLK) (L32A.modO2Image_mono hLtK) hcomm
     ⟨(f₁.trans e₂.symm).trans f₂.symm⟩
 
 theorem lt_or_lt (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat) {t : G}

@@ -212,3 +212,12 @@ open CFSG.Monster.B.Fischer CFSG.RankThree.Native
 @[expose] def minusEnum (_ : Unit := ()) : ArrCert := enumBfs 65 minusTable minusBase 15600
 
 end CFSG.OddTranspositions.PartThree
+
+end
+
+namespace CertificateChecks.KernelMinusEnum
+open CFSG.OddTranspositions.PartThree
+
+public theorem keysM : ∀ p ∈ minusBase, p < 65 := by decide
+
+end CertificateChecks.KernelMinusEnum

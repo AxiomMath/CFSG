@@ -26,7 +26,7 @@ theorem centralizer_ne_top (hc : P23Cfg n Y R S t K' W u e g) {V : Subgroup Y} (
     Subgroup.centralizer (V : Set Y) ≠ ⊤ := by
   intro htop
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hc.std.perp.core.simple hc.std.perp.core.nonab
+    TL4.center_eq_bot_of_fstar_simple hc.std.perp.core.simple hc.std.perp.core.nonab
   apply hV
   rw [eq_bot_iff]
   intro v hv

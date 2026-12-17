@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Section5.P56AbQ0
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,7 +32,7 @@ theorem factorization_card_GL_le {v n : ℕ} (hv : v.Prime) (hvn : orderOf (3 : 
     rw [Finset.mem_range] at hi
     have : 3 ^ i < 3 ^ (2 * n) := Nat.pow_lt_pow_right (by norm_num) hi
     omega
-  rw [Nat.factorization_prod hne, Finset.sum_apply']
+  rw [Nat.factorization_prod hne, _root_.sum_apply]
   have hfac : ∀ i ∈ Finset.range (2 * n),
       (3 ^ (2 * n) - 3 ^ i).factorization v = (3 ^ (2 * n - i) - 1).factorization v := by
     intro i hi
@@ -41,8 +42,8 @@ theorem factorization_card_GL_le {v n : ℕ} (hv : v.Prime) (hvn : orderOf (3 : 
     have h2 : 3 ^ (2 * n - i) - 1 ≠ 0 := by
       have : 1 < 3 ^ (2 * n - i) := Nat.one_lt_pow (by omega) (by norm_num)
       omega
-    rw [h1, Nat.factorization_mul (by positivity) h2, Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply,
+    rw [h1, Nat.factorization_mul (by positivity) h2, add_apply,
+      Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hv3 ((Nat.prime_dvd_prime_iff_eq hv
         Nat.prime_three).mp h)), smul_zero, zero_add]
   rw [Finset.sum_congr rfl hfac]
@@ -88,7 +89,7 @@ theorem factorization_card_GL_le {v n : ℕ} (hv : v.Prime) (hvn : orderOf (3 : 
   have hne1 : 3 ^ n - 1 ≠ 0 := by
     have : 1 < 3 ^ n := Nat.one_lt_pow hn.ne' (by norm_num)
     omega
-  rw [h2n, Nat.factorization_mul hne1 (by positivity), Finsupp.add_apply,
+  rw [h2n, Nat.factorization_mul hne1 (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hplus]
   omega
 
@@ -219,7 +220,7 @@ theorem pow_le_card_U {v : ℕ} [hv : Fact v.Prime] :
 
 theorem factorization_card_B {v : ℕ} [hv : Fact v.Prime] (hvn : orderOf (3 : ZMod v) = d.n) :
     (3 ^ d.n - 1).factorization v = (Nat.card d.B).factorization v := by
-  rw [← d.card_B, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← d.card_B, Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => d.v_ne_two hvn
       ((Nat.prime_dvd_prime_iff_eq hv.out Nat.prime_two).mp h)), zero_add]
 
@@ -229,7 +230,7 @@ theorem vsubgroup_mulAut {v : ℕ} [hv : Fact v.Prime] (hvn : orderOf (3 : ZMod 
       ∀ E : Subgroup (MulAut d.V), E ≤ R → (∀ x ∈ E, x ^ v = 1) → Nat.card E ≤ v ^ 2 := by
   set T := (d.theta v).range with hTdef
   have hT : (Nat.card (MulAut d.V)).factorization v ≤ (Nat.card T).factorization v := by
-    obtain ⟨e⟩ := SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3)
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 3)
       (W := d.V) (fun a b => Subtype.ext (d.V_comm a.2 b.2))
       (fun a => Subtype.ext (by simpa using d.V_pow a.2)) d.card_V
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

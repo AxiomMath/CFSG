@@ -6,6 +6,11 @@ public import CFSG.RankThree.SteinbergR3ESuzukiInvolutionCentralizers
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Dihedral.BrauerSuzuki.Helpers
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,30 +19,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique B6
 
 namespace E2
-
-theorem not_three_dvd_card_suzuki (a : ℕ) :
-    ¬ 3 ∣ (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have hq2 : (2 ^ (2 * a + 1)) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod, hq]
-  generalize 2 ^ (2 * a + 1) = q at hq hq2
-  intro h
-  rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h1 with h2 | h2
-    · omega
-    · omega
-  · omega
-
-theorem three_dvd_two_pow_mul_sq_sub_one (f : ℕ) : 3 ∣ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  have h : ¬ 3 ∣ 2 ^ f := fun h =>
-    absurd (Nat.prime_three.dvd_of_dvd_pow h) (by norm_num)
-  have hq : (2 ^ f) ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    have : 2 ^ f % 3 = 1 ∨ 2 ^ f % 3 = 2 := by omega
-    rcases this with h1 | h1 <;> rw [h1]
-  exact Dvd.dvd.mul_left (by omega) _
 
 theorem three_dvd_card_psu3_model {F : Type} [Field F] [Finite F] {f : ℕ} (hf : 1 ≤ f)
     (hF : Nat.card F = (2 ^ f) ^ 2) :
@@ -126,92 +107,6 @@ theorem dvd_of_card_suzuki_dvd {a b : ℕ}
     simpa using this
   exact hk4.dvd_of_dvd_mul_left h9
 
-private theorem mem_of_two_pow_of_odd_index {X : Type*} [Group X] (N : Subgroup X) [N.Normal]
-    (hN : Odd N.index) {x : X} (hx : ∃ n : ℕ, x ^ 2 ^ n = 1) : x ∈ N := by
-  obtain ⟨n, hn⟩ := hx
-  have h1 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hn, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) N.index := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hN)
-  have h3 : orderOf (QuotientGroup.mk x : X ⧸ N) = 1 :=
-    (hcop.coprime_dvd_left h1).eq_one_of_dvd h2
-  exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 h3)
-
-private theorem eq_one_of_two_pow_mem_odd {X : Type*} [Group X] (M : Subgroup X)
-    (hM : Odd (Nat.card M)) {m : X} (hm : m ∈ M) (hn : ∃ n : ℕ, m ^ 2 ^ n = 1) : m = 1 := by
-  obtain ⟨n, hn⟩ := hn
-  have h1 : orderOf m ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have h2 : orderOf m ∣ Nat.card M := Subgroup.orderOf_dvd_natCard M hm
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card M) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hM)
-  exact orderOf_eq_one_iff.1 ((hcop.coprime_dvd_left h1).eq_one_of_dvd h2)
-
-private theorem conj_eq_inv_of_fpf {X : Type*} [Group X] (M : Subgroup X) [M.Normal]
-    [Finite M] (w : X) (hw : w * w = 1) (hfix : ∀ m ∈ M, w * m * w⁻¹ = m → m = 1) :
-    ∀ m ∈ M, w * m * w⁻¹ = m⁻¹ := by
-  classical
-  have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  let ψ : M → M := fun m => ⟨(m : X)⁻¹ * (w * m * w⁻¹),
-    mul_mem (inv_mem m.2) (Subgroup.Normal.conj_mem _ m.2 w)⟩
-  have hψ : Function.Injective ψ := by
-    intro m m' h
-    have h' : (m : X)⁻¹ * (w * m * w⁻¹) = (m' : X)⁻¹ * (w * m' * w⁻¹) := congrArg Subtype.val h
-    have hB : w * (m' : X) * w⁻¹ = m' * ((m : X)⁻¹ * (w * m * w⁻¹)) :=
-      inv_mul_eq_iff_eq_mul.1 h'.symm
-    have hd : w * ((m' : X) * (m : X)⁻¹) * w⁻¹ = (m' : X) * (m : X)⁻¹ := by
-      calc w * ((m' : X) * (m : X)⁻¹) * w⁻¹
-          = (w * (m' : X) * w⁻¹) * (w * (m : X) * w⁻¹)⁻¹ := by group
-        _ = (m' : X) * ((m : X)⁻¹ * (w * m * w⁻¹)) * (w * (m : X) * w⁻¹)⁻¹ := by rw [hB]
-        _ = (m' : X) * (m : X)⁻¹ := by group
-    have h1 : (m' : X) * (m : X)⁻¹ = 1 := hfix _ (mul_mem m'.2 (inv_mem m.2)) hd
-    exact (Subtype.ext (mul_inv_eq_one.1 h1)).symm
-  have hsurj := Finite.injective_iff_surjective.1 hψ
-  intro m hm
-  obtain ⟨⟨n, hn⟩, hnm⟩ := hsurj ⟨m, hm⟩
-  have hn' : (n : X)⁻¹ * (w * n * w⁻¹) = m := congrArg Subtype.val hnm
-  rw [← hn', hw']
-  simp only [mul_inv_rev, inv_inv, mul_assoc, hw', hw, mul_one]
-
-private theorem stronglyEmbedded_inf {Y : Type*} [Group Y] [Finite Y] {B H : Subgroup Y}
-    (hB : fusionStronglyEmbedded B) (hHB : ¬ H ≤ B) (hev : ∃ u ∈ H ⊓ B, orderOf u = 2) :
-    fusionStronglyEmbedded ((H ⊓ B).subgroupOf H) := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro htop
-    rw [Subgroup.subgroupOf_eq_top] at htop
-    exact hHB (htop.trans inf_le_right)
-  · obtain ⟨u, hu, hu2⟩ := hev
-    have hmem : (⟨u, hu.1⟩ : H) ∈ (H ⊓ B).subgroupOf H := hu
-    have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
-    rw [Subgroup.orderOf_mk, hu2] at hdvd
-    exact even_iff_two_dvd.mpr hdvd
-  · intro g hg
-    have hgB : (g : Y) ∉ B := fun hgB => hg ⟨g.2, hgB⟩
-    have hodd := hB.2.2 (g : Y) hgB
-    have hle : ((((H ⊓ B).subgroupOf H) ⊓
-        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ≤
-        B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom := by
-      rintro _ ⟨y, ⟨hy1, hy2⟩, rfl⟩
-      refine ⟨hy1.2, ?_⟩
-      obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy2
-      refine Subgroup.mem_map.mpr ⟨(z : Y), hz.2, ?_⟩
-      simp
-    have hdvd : Nat.card ↥(((H ⊓ B).subgroupOf H ⊓
-        ((H ⊓ B).subgroupOf H).map (MulAut.conj g⁻¹).toMonoidHom).map H.subtype) ∣
-        Nat.card ↥(B ⊓ B.map (MulAut.conj (g : Y)⁻¹).toMonoidHom) :=
-      Subgroup.card_dvd_of_le hle
-    rw [Subgroup.card_map_of_injective H.subtype_injective] at hdvd
-    exact hodd.of_dvd_nat hdvd
-
-private theorem eq_of_orderOf_two_of_isCyclic' {A : Type*} [Group A] [Finite A] [IsCyclic A]
-    {x y : A} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have : Fintype A := Fintype.ofFinite A
-  have hd : 2 ∣ Fintype.card A := hx ▸ orderOf_dvd_card
-  have hcard := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at hcard
-  exact Finset.card_le_one.1 hcard.le x (by simp [hx]) y (by simp [hy])
-
 theorem fusionIsBenderGroup_sup_map_conj {Y : Type} [Group Y]
     [Finite Y] {q k : ℕ} (hB : fusionBenderBorel Y q k) (P : Sylow 2 Y) {V : Subgroup Y}
     (hVP : V ≤ (P : Subgroup Y)) (hV : ∀ v ∈ V, v ^ 2 = 1) (hV4 : 4 ≤ Nat.card V)
@@ -237,7 +132,7 @@ theorem fusionIsBenderGroup_sup_map_conj {Y : Type} [Group Y]
     have := congrArg (fun X : Subgroup Y => Nat.card X) h
     simp only [Nat.card_zpowers, hv₁2] at this
     omega
-  obtain ⟨v₂, hv₂V, hv₂z⟩ := IsConcreteLE.exists_of_lt hzlt
+  obtain ⟨v₂, hv₂V, hv₂z⟩ := exists_mem_notMem_of_lt hzlt
   have hv₂1 : v₂ ≠ 1 := fun h => hv₂z (h ▸ Subgroup.one_mem _)
   have hv12 : (v₁ : Y) ≠ v₂ := fun h => hv₂z (h ▸ Subgroup.mem_zpowers _)
   have hv₂2 : orderOf v₂ = 2 := orderOf_eq_prime (hV _ hv₂V) hv₂1
@@ -300,7 +195,7 @@ theorem fusionIsBenderGroup_sup_map_conj {Y : Type} [Group Y]
         rw [Subgroup.orderOf_mk, hx₁2]
       have h2 : orderOf (⟨x₂, hx₂Q⟩ : (Q : Subgroup ↥H)) = 2 := by
         rw [Subgroup.orderOf_mk, hx₂2]
-      exact hx12 (congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic' h1 h2))
+      exact hx12 (congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic h1 h2))
     · exact hx12 (CFSG.BrauerSuzuki.Helpers.unique_order_two_in_quaternion_sylow r Q he hx₁Q hx₂Q
         hx₁2 hx₂2)
   ·
@@ -320,7 +215,7 @@ theorem fusionIsBenderGroup_sup_map_conj {Y : Type} [Group Y]
       exact top_le_iff.mp (hsup ▸ sup_le hVN hWN)
     have hfpf : ∀ w : ↥H, orderOf w = 2 → ∀ m ∈ M, w * m * w⁻¹ = m → m = 1 := by
       intro w hw m hm hfix
-      apply eq_one_of_two_pow_mem_odd M hMo hm
+      apply eq_one_of_pow_two_pow_eq_one_of_odd M hMo hm
       have hw' : orderOf (w : Y) = 2 := by rw [Subgroup.orderOf_coe]; exact hw
       have hmc : ((m : ↥H) : Y) ∈ Subgroup.centralizer {(w : Y)} := by
         rw [Subgroup.mem_centralizer_singleton_iff]
@@ -331,7 +226,7 @@ theorem fusionIsBenderGroup_sup_map_conj {Y : Type} [Group Y]
       obtain ⟨n, hn⟩ := hC _ hw' ⟨_, hmc⟩
       exact ⟨n, Subtype.ext (by simpa using congrArg Subtype.val hn)⟩
     have hinv : ∀ w : ↥H, orderOf w = 2 → ∀ m ∈ M, w * m * w⁻¹ = m⁻¹ := fun w hw =>
-      conj_eq_inv_of_fpf M w (by rw [← pow_two, ← hw, pow_orderOf_eq_one]) (hfpf w hw)
+      conj_eq_inv_of_fixed_point_free M w (by rw [← pow_two, ← hw, pow_orderOf_eq_one]) (hfpf w hw)
     have hMbot : M = ⊥ := by
       rw [eq_bot_iff]
       intro m hm
@@ -467,7 +362,7 @@ theorem kgBenderSubSz_holds :
       (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) * ((2 ^ (2 * a + 1)) ^ 2 + 1) := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.LieType.Ree.suzuki_order hcard
-  have h3K : ¬ 3 ∣ Nat.card ↥K := hKcard ▸ not_three_dvd_card_suzuki a
+  have h3K : ¬ 3 ∣ Nat.card ↥K := hKcard ▸ not_three_dvd_suzuki_order a
   rcases hBen with ⟨f, hf, ⟨eI⟩⟩ | ⟨f, hf, ⟨eI⟩⟩ | ⟨b, hb, ⟨eI⟩⟩
   ·
     exfalso
@@ -479,7 +374,7 @@ theorem kgBenderSubSz_holds :
     rw [CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
       (CharTwo.neg_eq 1), hF, mul_one] at hc
     rw [hc]
-    exact three_dvd_two_pow_mul_sq_sub_one f
+    exact three_dvd_card_mul f
   ·
     exfalso
     apply h3K

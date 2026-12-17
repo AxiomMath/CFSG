@@ -40,13 +40,8 @@ theorem dec14_codeOf (M : Matrix (Fin 14) (Fin 14) (ZMod 3)) : dec14 (codeOf (of
   rw [codeOf_getD]
   exact ZMod.natCast_zmod_val _
 
-theorem nthV_eq : ∀ (l : List ℕ) (i : ℕ), nthV l i = l.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => nthV_eq l i
-
 theorem RK_nth (j : Fin 4) : nthV RK j.val = pkK (codeOf (rootArr j)) := by
-  simp [RK, nthV_eq, List.getD_eq_getElem?_getD]
+  simp [RK, CFSG.KC.Misc.Spec.nthV_eq, List.getD_eq_getElem?_getD]
 
 theorem RK_sound (j : Fin 4) :
     Canon3 196 (nthV RK j.val) ∧ mat3 14 196 (nthV RK j.val) = rootMat j := by

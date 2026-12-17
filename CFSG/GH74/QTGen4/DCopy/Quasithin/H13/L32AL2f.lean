@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32AL2f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A702
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL2e
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -150,7 +151,7 @@ theorem act_eq_one_iff_F4 (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma14
   have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥(A6.g1 T V)) h = 1 :=
     X.actDot_injective_F4 hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334
       (by rw [actDot_mk, h1, map_one])
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf] at h2
   exact h2
 

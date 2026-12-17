@@ -7,6 +7,7 @@ import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LieType.SeitzGeneration.OuterSpData
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentSp
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_conj_proj_of_mem_innAutDerived_statedSp {p r ℓ f : ℕ} {K : Ty
   have hZ : Subgroup.center (StatedProj (StatedSp r K)) = ⊥ :=
     CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (k := K) hr
   have ht_p : t ^ p = 1 := by
-    apply mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_pow, ht, hβp, map_one]
   obtain ⟨x, hx, hxp⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (r := r) (K := K)
     (by omega) hp hp2 ht_p
@@ -53,7 +54,7 @@ theorem commute_of_conj_proj_commute {r : ℕ} {K : Type} [Field K] [Finite K] (
     rw [map_mul, map_mul]
     exact h.eq
   have hcomm : Commute (proj r K x) (proj r K y) :=
-    mulAutConj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       (CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (k := K) hr) hmap
   exact commute_of_map_commute (proj r K) hZc hcop hy hcomm
 
@@ -61,14 +62,8 @@ section Eight
 
 variable {r : ℕ} {K : Type} [Field K] [Finite K]
 
-private theorem charP_two_of_card_eq_eight (hK8 : Nat.card K = 8) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 3)
-    (by rw [Fintype.card_eq_nat_card, hK8]; norm_num)
-
 private theorem three_ne_zero_of_card_eq_eight (hK8 : Nat.card K = 8) : (3 : K) ≠ 0 := by
-  have := charP_two_of_card_eq_eight hK8
+  have := charP_two_of_card_eight hK8
   intro h
   have hd : 2 ∣ 3 := (CharP.cast_eq_zero_iff K 2 3).1 h
   norm_num at hd
@@ -84,7 +79,7 @@ theorem eq_X_sub_one_or_X_sq_add_X_add_one_of_mem_primaryFactors (hK8 : Nat.card
   · exact Or.inl hX
   · right
     have hdvd2 := CFSG.AGLEmbedding.ToralCensus.dvd_X_sq_add_X_add_one hirr hmon hdvd hX
-    have : CharP K 2 := charP_two_of_card_eq_eight hK8
+    have : CharP K 2 := charP_two_of_card_eight hK8
     exact CFSG.AGLEmbedding.ToralCensus.eq_of_dvd_of_natDegree_eq_two
       (CFSG.RankThree.PartOne.KFOUT3.irreducible_quad (by rw [hK8]; norm_num))
       CFSG.AGLEmbedding.ToralCensus.monic_X_sq_add_X_add_one (dvd_refl _)
@@ -513,7 +508,7 @@ private theorem centerQuotientHom_mem_innAutDerived_of_unitaryComponent_literal
       exact CFSG.AGLEmbedding.ToralCensus.natDegree_X_sq_add_X_add_one
     omega
   subst hd1
-  have : CharP K 2 := charP_two_of_card_eq_eight hK8
+  have : CharP K 2 := charP_two_of_card_eight hK8
   have : Fact (Irreducible (h : K[X])) :=
     ⟨CFSG.RankThree.PartOne.KFOUT3.irreducible_quad (K := K) (by rw [hK8]; norm_num)⟩
   have : Finite (AdjoinRoot (h : K[X])) := hE.finite
@@ -542,7 +537,7 @@ private theorem centerQuotientHom_mem_innAutDerived_of_unitaryComponent_literal
     obtain ⟨-, -, -, -, hker, -⟩ :=
       CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl rfl (by omega)
     have hθ : θ.range = commutator ↥(sesqUnitaryGroup Hf) := by
-      refine range_eq_commutator_of_perfect θ hperf (CFSG.LinearGroups.unitaryDet Hf)
+      refine lieSEightSp_range_eq_commutator_of_perfect θ hperf (CFSG.LinearGroups.unitaryDet Hf)
         fun u hu => ?_
       rw [hker] at hu
       exact ⟨⟨u, hu⟩, Subtype.ext rfl⟩

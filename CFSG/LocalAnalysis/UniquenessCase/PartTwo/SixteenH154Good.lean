@@ -238,21 +238,6 @@ theorem s16h_unique₂_of_condU2 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V L : Sub
   · exact hU x hx y hy (s16h_barSub_ne_of_wSub_ne D h.hyp151 hx hy hne) w
       ⟨hlex hw, hley hw⟩ hw0
 
-omit [Finite G] in
-private theorem s16h_isPGroup_two_sub_v {V U : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hUV : U ≤ V) : IsPGroup 2 U := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hV.2 g.1 (hUV g.2)
-
-private theorem s16h_wConj_le_v (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
-    {Z : Subgroup G} (hZ : Z ∈ wConj D.M V₀ V h.isElemAbelian L) : Z ≤ V := by
-  obtain ⟨m, hm, rfl⟩ := hZ
-  have hMs : D.M ≤ stabTil V₀ V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  rw [← s15_Infra_wSub_conjSubgroup V₀ V L h.isElemAbelian (hMs hm)]
-  exact preTil_le V₀ V h.isElemAbelian _
-
 theorem s16h_hyp154_of_condU2 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V L : Subgroup G}
     (h : Setting16 D V₀ V L) (hσ : ∃ p ∈ D.sig, 3 ≤ CFSG.Open.pRank p D.M)
     (hU : s16h_CondU2 D V₀ V L h.hyp151.isElemAbelian)
@@ -302,11 +287,11 @@ theorem s16h_hyp154_of_condU2 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V L : Subgro
     · exact s16h_v0_good D h61 h.hyp16 hσ w hw0 hw1
     · exact hU x hx y hy (s16h_barSub_ne_of_wSub_ne D h.hyp151 hx hy hxy) w
         ⟨hleX hw, hleY hw⟩ hw0
-  have hV1 : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp151.hyp125 hV
+  have hV1 : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp151.hyp125 hV
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
-  have hP₁ := s16h_isPGroup_two_sub_v hV
-    (sup_le (sup_le (s16h_wConj_le_v D h.hyp151 hX) (s16h_wConj_le_v D h.hyp151 hY)) hV1)
-  have hP₂ := s16h_isPGroup_two_sub_v hV (sup_le hWV hV1)
+  have hP₁ := RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV
+    (sup_le (sup_le (s16c34_wConj_le_v D h.hyp151 hX) (s16c34_wConj_le_v D h.hyp151 hY)) hV1)
+  have hP₂ := RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le hWV hV1)
   exact hne (inf_conjSubgroup_eq_bot_of_uniqueMax D.maxLocal hP₁ hP₂ hU₁ hu₁ hg)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

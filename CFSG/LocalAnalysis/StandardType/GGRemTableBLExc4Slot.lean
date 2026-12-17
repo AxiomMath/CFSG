@@ -29,11 +29,11 @@ theorem ggRemainderTableBL_of_exc4
   have hMod1 : GGTableBModuleInputOn fun p lab =>
       GGRemTableBLExc3Label p lab ∧ ¬ GGTableBE6DivLabel p lab :=
     ggTableBModuleInputOn_of_not_e7TwoThree hE7 (ggTableBModuleInputOn_of_not_e8TwoThree hE8
-      (ggTableBModuleInputOn_mono_exc (fun p lab h => ggRemTableBLExc4Label_of p lab h) hMod))
+      (CFSG.StandardType.GGTableBModuleInputOn.mono (fun p lab h => ggRemTableBLExc4Label_of p lab h) hMod))
   have hAct1 : GGTableBActionInputOn fun p lab =>
       GGRemTableBLExc3Label p lab ∧ ¬ GGTableBE6DivLabel p lab :=
     ggTableBActionInputOn_of_not_e7TwoThree hE7 (ggTableBActionInputOn_of_not_e8TwoThree hE8
-      (ggTableBActionInputOn_mono_exc (fun p lab h => ggRemTableBLExc4Label_of p lab h) hAct))
+      (CFSG.StandardType.GGTableBActionInputOn.mono (fun p lab h => ggRemTableBLExc4Label_of p lab h) hAct))
   have hLine1 : GGLNoInvariantLineInputOn fun p lab =>
       GGRemTableBLExc3Label p lab ∧ ¬ GGTableBE6DivLabel p lab :=
     ggLNoInvariantLineInputOn_of_not_e7TwoThree hE7 (ggLNoInvariantLineInputOn_of_not_e8TwoThree

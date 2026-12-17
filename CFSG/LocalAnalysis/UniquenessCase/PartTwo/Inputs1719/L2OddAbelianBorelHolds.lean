@@ -28,7 +28,7 @@ theorem k_L2_oddAbelianBorel_holds : K_L2_oddAbelianBorel := by
     obtain ⟨ω, hω⟩ := CFSG.GroupTheory.exists_sylow_forall_smul_eq_of_mulEquiv e φ.range ω'
       (by rintro _ ⟨b, rfl⟩; exact hω' _ ⟨b, rfl⟩)
     exact UC6S846.exists_isSylowOf_le_normalizer_of_rhoL hBN ω fun b => hω _ ⟨b, rfl⟩
-  have hinj := P22y.conj_injective_of_center_eq_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
+  have hinj := conj_inj_of_center_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
   by_cases hinn : ψ.range ⊓ (MulAut.conj : CFSG.GorensteinWalter.PSL2 F →* _).range = ⊥
   · exact CFSG.GorensteinWalter.psl2_even_exists_sylow_fixed_of_inf_inner_eq_bot hF _ hAodd hinn
   obtain ⟨⟨a, ⟨b, rfl⟩, y, hy⟩, ha1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hinn
@@ -42,7 +42,7 @@ theorem k_L2_oddAbelianBorel_holds : K_L2_oddAbelianBorel := by
   have hfix : ∀ a ∈ ψ.range, a y = y := by
     rintro _ ⟨b', rfl⟩
     apply hinj
-    rw [← CFSG.InnerNormalizedAutomorphisms.mul_conj_mul_inv_eq, hy, ← map_mul, ← map_inv,
+    rw [← mul_conj_mul_inv, hy, ← map_mul, ← map_inv,
       ← map_mul, show b' * b * b'⁻¹ = b by
         rw [hcomm.is_comm.comm b' b, mul_inv_cancel_right]]
   obtain ⟨ω, -, hω⟩ :=

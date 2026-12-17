@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityChief
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

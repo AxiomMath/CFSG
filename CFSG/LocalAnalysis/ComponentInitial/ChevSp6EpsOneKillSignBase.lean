@@ -96,10 +96,10 @@ theorem wr_zero' : wpart 0 = xpart 0 := rfl
 
 theorem wr_xor' : ∀ v w, v < 64 → w < 64 → wpart v = xpart v → wpart w = xpart w →
     wpart (v ^^^ w) = xpart (v ^^^ w) :=
-  fun v w hv hw h1 h2 => by rw [wpart_xor v hv w hw, xpart_xor v hv w hw, h1, h2]
+  fun v w hv hw h1 h2 => by rw [KC.Misc.Oq.wpart_xor v hv w hw, KC.Misc.Oq.xpart_xor v hv w hw, h1, h2]
 
 theorem wl_xor' : ∀ v w, v < 64 → w < 64 → wpart v = 0 → wpart w = 0 → wpart (v ^^^ w) = 0 :=
-  fun v w hv hw h1 h2 => by rw [wpart_xor v hv w hw, h1, h2]; rfl
+  fun v w hv hw h1 h2 => by rw [KC.Misc.Oq.wpart_xor v hv w hw, h1, h2]; rfl
 
 theorem sgnOK_false_iff {σ : Equiv.Perm (Fin 64)} (hσ : ∀ v w, σ (fx v w) = fx (σ v) (σ w)) :
     sgnOK false (tupleOf σ) = true ↔

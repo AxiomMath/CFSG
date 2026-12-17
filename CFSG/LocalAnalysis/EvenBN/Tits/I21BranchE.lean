@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21Excl
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Filter
 public import CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution
 public import CFSG.Milestones.LR_dihedral_simple_recognition
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +90,7 @@ theorem card_le_sixteen {G : Type} [Group G] {P : Subgroup G}
 theorem uniqueInv_of_isCyclic {G : Type} [Group G] [Finite G] {M : Subgroup G}
     (hc : IsCyclic M) : Sec622UniqueInv M := by
   intro a ha b hb hao hbo
-  have h := CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution.eq_of_orderOf_eq_two_of_isCyclic
+  have h := eq_of_orderOf_eq_two_of_cyclic
     (P := M) (a := ⟨a, ha⟩) (b := ⟨b, hb⟩) (by rwa [Subgroup.orderOf_mk])
     (by rwa [Subgroup.orderOf_mk])
   exact congrArg Subtype.val h
@@ -147,7 +148,7 @@ omit [Finite G] in
 theorem exists_sylow_dihedral {L M : Subgroup G} (hM : fusionIsSylowIn 2 M L) {m : ℕ}
     (e : M ≃* DihedralGroup (2 ^ m)) :
     ∃ S : Sylow 2 L, Nonempty ((S : Subgroup L) ≃* DihedralGroup (2 ^ m)) := by
-  obtain ⟨S, hS⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨S, hS⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   exact ⟨S, ⟨((MulEquiv.subgroupCongr hS).trans (Subgroup.subgroupOfEquivOfLe hM.1)).trans e⟩⟩
 
 theorem conclusion_of_recognition {L M : Subgroup G} [IsSimpleGroup L]
@@ -172,7 +173,7 @@ theorem conclusion_of_recognition {L M : Subgroup G} [IsSimpleGroup L]
     have hpf : p ≤ p ^ f := Nat.le_self_pow (by omega) p
     obtain ⟨k, hk⟩ := hodd
     omega
-  obtain ⟨S, hS⟩ := I21.Excl.exists_sylow hM
+  obtain ⟨S, hS⟩ := Goldschmidt.G3a.exists_sylow_of_fusionIsSylowIn hM
   have hSM : Nat.card (S : Subgroup L) = Nat.card M :=
     Nat.card_congr ((MulEquiv.subgroupCongr hS).trans
       (Subgroup.subgroupOfEquivOfLe hM.1)).toEquiv

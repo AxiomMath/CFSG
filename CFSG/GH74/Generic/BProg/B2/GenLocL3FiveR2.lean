@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NineR3
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -15,7 +16,7 @@ namespace GenLocL3Five
 variable {K : Type} [Field K]
 
 theorem sigma_eq_one [Finite K] (hK : Nat.card K = 5) (σ : K ≃+* K) : σ = 1 :=
-  GenLocL3Seven.eq_one_of_card_prime Nat.prime_five hK σ
+  Quasithin.H13.S126C.ringAut_eq_one Nat.prime_five hK σ
 
 theorem goodBlk_of_ker_not_inner [Finite K] (hK : Nat.card K = 5)
     (D : Subgroup (MulAut (LinearFlag.projectiveSL 3 K))) (hfs : D ≤ frameStab 3 K) (hA : IsRank23 ↥D)

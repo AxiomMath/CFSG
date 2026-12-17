@@ -20,25 +20,17 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G]
 
-theorem gorenstein_maximum_family_top_eq :
-    CFSG.thompsonAbelianSubgroups (⊤ : Subgroup G) = maxOrderAbelianFamily G :=
-  CFSG.thompsonAbelianSubgroups_top_eq
-
-theorem gorenstein_thompson_top_eq :
-    CFSG.thompsonSubgroup (⊤ : Subgroup G) = orderThompson G :=
-  CFSG.thompsonSubgroup_top_eq
-
 theorem gorenstein_zj_eq (Q : Subgroup G) :
     CFSG.thompsonCenter Q = (orderZJ Q).map Q.subtype :=
   CFSG.thompsonCenter_eq_ambientOrderZJ Q
 
 omit [Finite G] in
 theorem indexed_order_thompson_eq : thompsonOrderSubgroup G = orderThompson G :=
-  thompsonOrderSubgroup_eq_orderThompson G
+  RankThreeEvenClassification.Helpers.thompsonOrderSubgroup_eq_canonical G
 
 omit [Finite G] in
 theorem indexed_order_zj_eq : thompsonOrderCenter G = orderZJ G :=
-  thompsonOrderCenter_eq_orderZJ G
+  RankThreeEvenClassification.Helpers.thompsonOrderCenter_eq_canonical G
 
 omit [Finite G] in
 theorem native_prime_complement_core_eq {p : ℕ} (hp : p.Prime) :

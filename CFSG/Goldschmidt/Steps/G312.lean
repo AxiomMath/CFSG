@@ -120,7 +120,7 @@ theorem G312 : S_G312 := by
     exact le_qCoreOf_of_centralizes H hp (hQZ.trans (inf_le_left.trans hH₀H)) hQp
       (by rw [hcentbot hP₀]; exact le_top) (hQZ.trans inf_le_right)
   have hPn : IsNormalIn P H := qCoreOf_normal_in H p
-  have hHP : H ≤ Subgroup.normalizer (P : Set G) := le_normalizer_of_isNormalIn hPn
+  have hHP : H ≤ Subgroup.normalizer (P : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hPn
   have : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).mpr hP₀
   obtain ⟨D, hDc, -, hDexp, -, -, hker⟩ := supercritical_witness hp2 hPp
   have hDp : IsPGroup p D := hPp.to_subgroup D

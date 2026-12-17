@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicRed
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,9 +45,6 @@ theorem genProp_of_genSub [Finite J] (h : GenSub J) : GenProp J := by
     rw [hg, ← gammaSub_eq_gammaAct]
     exact h α.range hR.1 hR.2
 
-theorem genLoc_of_mulEquiv {J' : Type} [Group J'] (e : J ≃* J') (h : GenLoc J) : GenLoc J' :=
-  GenLoc.of_mulEquiv e h
-
 theorem fixedIn_map_conj (B : Subgroup J) :
     fixedIn J (B.map (MulAut.conj : J →* MulAut J)) = centralizer (B : Set J) := by
   ext x
@@ -62,18 +61,6 @@ theorem fixedIn_map_conj (B : Subgroup J) :
 
 namespace GenLocBasic
 
-theorem conj_injective_of_center_trivial (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1) :
-    Function.Injective (MulAut.conj : J →* MulAut J) := by
-  intro g h hgh
-  have hc : ∀ x : J, g * x * g⁻¹ = h * x * h⁻¹ := fun x => by
-    simpa [MulAut.conj_apply] using congrArg (fun φ : MulAut J => φ x) hgh
-  have := hZ (h⁻¹ * g) fun x => by
-    have := hc x
-    calc x * (h⁻¹ * g) = h⁻¹ * (h * x * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * x * g⁻¹) * g := by rw [this]
-      _ = (h⁻¹ * g) * x := by group
-  exact (inv_mul_eq_one.1 this).symm
-
 end GenLocBasic
 
 theorem map_comap_conj_of_le_inn [Finite J] (hZ : ∀ z : J, (∀ g : J, g * z = z * g) → z = 1)
@@ -83,7 +70,7 @@ theorem map_comap_conj_of_le_inn [Finite J] (hZ : ∀ z : J, (∀ g : J, g * z =
   have hmap := Subgroup.map_comap_eq_self hD
   refine ⟨hmap, GenLocBasic.pRank_congr ?_⟩
   exact ((D.comap (MulAut.conj : J →* MulAut J)).equivMapOfInjective _
-    (GenLocBasic.conj_injective_of_center_trivial hZ)).trans (MulEquiv.subgroupCongr hmap)
+    (conj_injective_of_center_trivial hZ)).trans (MulEquiv.subgroupCongr hmap)
 
 theorem gammaSub_map_conj [Finite J] {B : Subgroup J} (hB : CFSG.IsElementaryAbelian 2 ↥B) :
     gammaSub J (B.map (MulAut.conj : J →* MulAut J)) =
@@ -109,19 +96,6 @@ theorem centralizer_le_gammaAct_conj [Finite J] {B : Subgroup J} (hB : CFSG.IsEl
 
 namespace GenLocBasic
 
-theorem exists_two_ne_one {B : Subgroup J} [Finite B] (h : 2 < Nat.card ↥B) :
-    ∃ t ∈ B, ∃ u ∈ B, t ≠ 1 ∧ u ≠ 1 ∧ t ≠ u := by
-  have := Fintype.ofFinite ↥B
-  have h' : 2 < Fintype.card ↥B := by rwa [Fintype.card_eq_nat_card]
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.1 h'
-  by_cases ha : a = 1
-  · refine ⟨b, b.2, c, c.2, fun h => hab (ha.trans (Subtype.ext h.symm)), fun h => hac (ha.trans (Subtype.ext h.symm)),
-      fun h => hbc (Subtype.ext h)⟩
-  · by_cases hb : b = 1
-    · refine ⟨a, a.2, c, c.2, fun h => ha (Subtype.ext h), fun h => hbc (hb.trans (Subtype.ext h.symm)),
-        fun h => hac (Subtype.ext h)⟩
-    · refine ⟨a, a.2, b, b.2, fun h => ha (Subtype.ext h), fun h => hb (Subtype.ext h), fun h => hab (Subtype.ext h)⟩
-
 end GenLocBasic
 
 theorem gammaSub_inner_two [Finite J] {B : Subgroup J} (hB : CFSG.IsElementaryAbelian 2 ↥B)
@@ -131,12 +105,12 @@ theorem gammaSub_inner_two [Finite J] {B : Subgroup J} (hB : CFSG.IsElementaryAb
     gammaSub J (B.map (MulAut.conj : J →* MulAut J)) = ⊤ := by
   rw [gammaSub_map_conj hB]
   have hcard : Nat.card ↥B = 4 := by rw [GenLocBasic.card_eq_two_pow_pRank_type hB, hr]; norm_num
-  obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := GenLocBasic.exists_two_ne_one (B := B) (by omega)
+  obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := exists_ne_one_of_two_lt (B := B) (by omega)
   have key : ∀ t ∈ B, t ≠ 1 → centralizer ({t} : Set J) ≤
       gammaAct ((MulAut.conj : J →* MulAut J).comp B.subtype) := by
     intro t ht ht1
     have hsq : t ^ 2 = 1 := by
-      rw [sq]; exact (WeakSigGen.forall_of_isElementaryAbelian hB).2 t ht
+      rw [sq]; exact (GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hB).2 t ht
     have h2 : orderOf t = 2 := have := Fact.mk Nat.prime_two; orderOf_eq_prime hsq ht1
     have hV : Nat.card ↥(zpowers t) = 2 := by rw [Nat.card_zpowers, h2]
     have := centralizer_le_gammaAct_conj hB (V := zpowers t) (zpowers_le.2 ht) (by omega)
@@ -153,7 +127,7 @@ theorem gammaSub_inner_three [Finite J] {B : Subgroup J} (hB : CFSG.IsElementary
     gammaSub J (B.map (MulAut.conj : J →* MulAut J)) = ⊤ := by
   rw [gammaSub_map_conj hB]
   have hcard : Nat.card ↥B = 8 := by rw [GenLocBasic.card_eq_two_pow_pRank_type hB, hr]; norm_num
-  obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := GenLocBasic.exists_two_ne_one (B := B) (by omega)
+  obtain ⟨t, ht, u, hu, ht1, hu1, htu⟩ := exists_ne_one_of_two_lt (B := B) (by omega)
   have key : ∀ t ∈ B, t ≠ 1 → centralizer ({t} : Set J) ≤
       gammaAct ((MulAut.conj : J →* MulAut J).comp B.subtype) := by
     intro t ht ht1

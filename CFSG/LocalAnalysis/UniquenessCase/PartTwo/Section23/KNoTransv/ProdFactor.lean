@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Subgroup.Simple
 import CFSG.GroupTheory.PerfectCoverProduct
 import TauCeti.GroupTheory.DerivedCentralQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,44 +20,6 @@ theorem prodFst_le (g : ↥H →* S₀ × S₀) : prodFst g ≤ H := by
 
 theorem prodSnd_le (g : ↥H →* S₀ × S₀) : prodSnd g ≤ H := by
   exact Subgroup.map_subtype_le _
-
-private theorem prodFst_subgroupOf_eq (g : ↥H →* S₀ × S₀) :
-    (prodFst g).subgroupOf H = ((MonoidHom.snd S₀ S₀).comp g).ker := by
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.map_subgroupOf_eq_of_le (prodFst_le g)]
-  rfl
-
-private theorem prodSnd_subgroupOf_eq (g : ↥H →* S₀ × S₀) :
-    (prodSnd g).subgroupOf H = ((MonoidHom.fst S₀ S₀).comp g).ker := by
-  apply Subgroup.map_subtype_inj.mp
-  rw [Subgroup.map_subgroupOf_eq_of_le (prodSnd_le g)]
-  rfl
-
-private theorem map_prodFst_subgroupOf_eq (g : ↥H →* S₀ × S₀)
-    (hg : Function.Surjective g) :
-    ((prodFst g).subgroupOf H).map g = (MonoidHom.snd S₀ S₀).ker := by
-  refine le_antisymm ?_ ?_
-  · rintro y ⟨x, hx, rfl⟩
-    rw [prodFst_subgroupOf_eq] at hx
-    exact hx
-  · intro y hy
-    obtain ⟨x, rfl⟩ := hg y
-    refine ⟨x, ?_, rfl⟩
-    rw [prodFst_subgroupOf_eq]
-    exact hy
-
-private theorem map_prodSnd_subgroupOf_eq (g : ↥H →* S₀ × S₀)
-    (hg : Function.Surjective g) :
-    ((prodSnd g).subgroupOf H).map g = (MonoidHom.fst S₀ S₀).ker := by
-  refine le_antisymm ?_ ?_
-  · rintro y ⟨x, hx, rfl⟩
-    rw [prodSnd_subgroupOf_eq] at hx
-    exact hx
-  · intro y hy
-    obtain ⟨x, rfl⟩ := hg y
-    refine ⟨x, ?_, rfl⟩
-    rw [prodSnd_subgroupOf_eq]
-    exact hy
 
 private theorem isPerfect_ker_snd [IsSimpleGroup S₀]
     (hS : ∃ a b : S₀, a * b ≠ b * a) :
@@ -124,7 +87,7 @@ private theorem exists_mul_of_mem_prodFst [IsSimpleGroup S₀]
     have := isPerfect_ker_snd hS
     exact Subgroup.commutator_eq_self
   have hK : (prodFst g).subgroupOf H = ((MonoidHom.snd S₀ S₀).ker).comap g := by
-    rw [prodFst_subgroupOf_eq, MonoidHom.comap_ker]
+    rw [subgroupOf_prodFst, MonoidHom.comap_ker]
   obtain ⟨y, hy, z, hz, hxy⟩ :=
     CFSG.GroupTheory.PerfectCover.exists_mul_of_mem_comap (π := g) hg hL (hK ▸ hx)
   exact ⟨y, hK.symm ▸ hy, z, hz, hxy⟩
@@ -139,7 +102,7 @@ private theorem exists_mul_of_mem_prodSnd [IsSimpleGroup S₀]
     have := isPerfect_ker_fst hS
     exact Subgroup.commutator_eq_self
   have hK : (prodSnd g).subgroupOf H = ((MonoidHom.fst S₀ S₀).ker).comap g := by
-    rw [prodSnd_subgroupOf_eq, MonoidHom.comap_ker]
+    rw [subgroupOf_prodSnd, MonoidHom.comap_ker]
   obtain ⟨y, hy, z, hz, hxy⟩ :=
     CFSG.GroupTheory.PerfectCover.exists_mul_of_mem_comap (π := g) hg hL (hK ▸ hx)
   exact ⟨y, hK.symm ▸ hy, z, hz, hxy⟩
@@ -155,7 +118,7 @@ theorem commutator_commutator_prodFst [IsSimpleGroup S₀] (hS : ∃ a b : S₀,
   have hperfH : Group.IsPerfect ↥⁅K, K⁆ := by
     change Group.IsPerfect
       ↥⁅(prodFst g).subgroupOf H, (prodFst g).subgroupOf H⁆
-    rw [prodFst_subgroupOf_eq, ← MonoidHom.comap_ker]
+    rw [subgroupOf_prodFst, ← MonoidHom.comap_ker]
     exact CFSG.GroupTheory.PerfectCover.isPerfect_commutator_comap g hg hker hL
   have hmap : (⁅K, K⁆).map H.subtype = ⁅prodFst g, prodFst g⁆ := by
     change (⁅(prodFst g).subgroupOf H, (prodFst g).subgroupOf H⁆).map H.subtype = _
@@ -178,7 +141,7 @@ theorem commutator_commutator_prodSnd [IsSimpleGroup S₀] (hS : ∃ a b : S₀,
   have hperfH : Group.IsPerfect ↥⁅K, K⁆ := by
     change Group.IsPerfect
       ↥⁅(prodSnd g).subgroupOf H, (prodSnd g).subgroupOf H⁆
-    rw [prodSnd_subgroupOf_eq, ← MonoidHom.comap_ker]
+    rw [subgroupOf_prodSnd, ← MonoidHom.comap_ker]
     exact CFSG.GroupTheory.PerfectCover.isPerfect_commutator_comap g hg hker hL
   have hmap : (⁅K, K⁆).map H.subtype = ⁅prodSnd g, prodSnd g⁆ := by
     change (⁅(prodSnd g).subgroupOf H, (prodSnd g).subgroupOf H⁆).map H.subtype = _
@@ -239,7 +202,7 @@ theorem exists_hom_prodFst [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ 
     have hx2 : (g xH).2 = 1 := by
       have hmem : xH ∈ (prodFst g).subgroupOf H :=
         Subgroup.commutator_le_self ((prodFst g).subgroupOf H) hxK'
-      rwa [prodFst_subgroupOf_eq] at hmem
+      rwa [subgroupOf_prodFst] at hmem
     have hxker : xH ∈ g.ker := by
       rw [MonoidHom.mem_ker]
       ext <;> assumption
@@ -298,7 +261,7 @@ theorem exists_hom_prodSnd [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ 
     have hx1 : (g xH).1 = 1 := by
       have hmem : xH ∈ (prodSnd g).subgroupOf H :=
         Subgroup.commutator_le_self ((prodSnd g).subgroupOf H) hxK'
-      rwa [prodSnd_subgroupOf_eq] at hmem
+      rwa [subgroupOf_prodSnd] at hmem
     have hx2 : (g xH).2 = 1 := by
       rw [← hinclx]
       simpa [f₀] using hx
@@ -353,11 +316,11 @@ theorem le_sup_commutator [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ b
     obtain ⟨a₂, ha₂g⟩ := hg (1, (g x).2)
     have ha₁ : a₁ ∈ K₁ := by
       change a₁ ∈ (prodFst g).subgroupOf H
-      rw [prodFst_subgroupOf_eq]
+      rw [subgroupOf_prodFst]
       exact congrArg Prod.snd ha₁g
     have ha₂ : a₂ ∈ K₂ := by
       change a₂ ∈ (prodSnd g).subgroupOf H
-      rw [prodSnd_subgroupOf_eq]
+      rw [subgroupOf_prodSnd]
       exact congrArg Prod.fst ha₂g
     have hz : (a₁ * a₂)⁻¹ * x ∈ Z := by
       change g ((a₁ * a₂)⁻¹ * x) = 1
@@ -376,7 +339,7 @@ theorem le_sup_commutator [IsSimpleGroup S₀] (hS : ∃ a b : S₀, a * b ≠ b
     intro a ha b hb
     obtain ⟨l₁, hl₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
     obtain ⟨l₂, hl₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-    rw [CFSG.GroupTheory.PerfectCover.commutatorElement_mul_mul_of_mem_center
+    rw [commutatorElement_mul_center
       (hker hz₁) (hker hz₂)]
     exact (Subgroup.commutator_le_self L) (Subgroup.commutator_mem_commutator hl₁ hl₂)
   have : Group.IsPerfect ↥H := Subgroup.isPerfect_iff.mpr hH

@@ -8,6 +8,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.H13.A6S1372L76A
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +28,7 @@ theorem isSimpleGroup_of_a5_or_l32 {G : Type} [Group G] {K : Subgroup G}
     IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := by
   rcases h with h | h
   · obtain ⟨e⟩ := h
-    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := A6L76A.isSimpleGroup_alt (by norm_num)
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := Bridge.alt_isSimple (by norm_num)
     exact e.isSimpleGroup
   · exact (LieType.Simplicity.fam_PSL_simplicity _ 3 2 1
       (statedClassicalModel_of_lieModel_psl32 h)).2
@@ -66,7 +69,7 @@ theorem isFaithfulLocal_of_cComp
   have hp : IsPGroup 2 ↥(⁅U₀, K⁆) := (pCoreOf_isPGroup 2 H).to_le (hc2.trans hU₀Q)
   have hcO : ⁅U₀, K⁆ ≤ pCoreOf 2 K :=
     le_pCoreOf_of_le_normalizer 2 hc1 (fun k hk =>
-      SBd5.mem_normalizer_commutator_of (hKN hk) (Subgroup.le_normalizer hk)) hp
+      mem_normalizer_commutator_of_mem (hKN hk) (Subgroup.le_normalizer hk)) hp
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 H := A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKc)
   have hΩ : ⁅U₀, K⁆ ≤ omegaOneCenterOf (pCoreOf 2 K) := by
     intro x hx
@@ -92,7 +95,7 @@ theorem isFaithfulLocal_of_cComp
   have hXC : IsXClass K := ⟨ne_bot_of_mem_cComp hKc, eq_oTwoUpper_of_perfect hperf,
     A4.charTwo_of_subnormal (subnormal_of_mem_cComp hKc) hF.charTwo_H⟩
   have hloc := isLocal_of_mem_cComp_of_sylow
-    (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH) hH.1.2 hKc
+    (isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH) hH.1.2 hKc
   exact isFaithfulLocal_iff_isXf.mpr ⟨hloc, hXC, hVY⟩
 
 omit hNS h13315 h1356two in
@@ -101,7 +104,7 @@ theorem le_normalizer_of_T_le (h37 : A37ForSQTK) (h38 : A38ForSQTK) {K : Subgrou
     H ≤ Subgroup.normalizer (K : Set G) := by
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have h := normal_conjClosure_of_pCoreOf_ne_bot S.h13.qtke S.h13.simple S.h13.nonabelian h37 h38
-    hH.1.2 (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH) hKc
+    hH.1.2 (isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH) hKc
   have he : conjClosure K T = K := le_antisymm
     (conjClosure_le fun t ht k hk => (Subgroup.mem_normalizer_iff.mp (hTK ht) k).mp hk)
     (le_conjClosure K T)
@@ -131,7 +134,7 @@ theorem inf_centralizer_U0_le_of_simple {K : Subgroup G} (hKH : K ≤ H)
     refine ⟨fun n hn g => ?_⟩
     rw [hNdef, Subgroup.mem_subgroupOf] at hn ⊢
     refine ⟨K.mul_mem (K.mul_mem g.2 hn.1) (K.inv_mem g.2), ?_⟩
-    exact InternalSec.le_normalizer_centralizer hKN g.2 |> fun h =>
+    exact CFSG.le_normalizer_centralizer_of_le hKN g.2 |> fun h =>
       (Subgroup.mem_normalizer_iff.mp h _).mp hn.2
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -141,7 +144,7 @@ theorem inf_centralizer_U0_le_of_simple {K : Subgroup G} (hKH : K ≤ H)
   · intro x hx
     have h1 : π ⟨x, hx.1⟩ ∈ N.map π := ⟨⟨x, hx.1⟩, hx, rfl⟩
     rw [h, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (A6L74.mem_pCoreOf_iff (H := K) ⟨x, hx.1⟩).2 h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) ⟨x, hx.1⟩).2 h1
   · exfalso
     apply hKU
     intro k hk
@@ -152,7 +155,7 @@ theorem inf_centralizer_U0_le_of_simple {K : Subgroup G} (hKH : K ≤ H)
         QuotientGroup.mk_inv]
       have : (n : ↥K ⧸ CFSG.pCore 2 ↥K) = (⟨k, hk⟩ : ↥K) := hnk
       rw [this, inv_mul_cancel]
-    have h3 := hQU (hOQ ((A6L74.mem_pCoreOf_iff (H := K) _).2 h2))
+    have h3 := hQU (hOQ ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) _).2 h2))
     have hn' : (n : G) ∈ Subgroup.centralizer (U₀ : Set G) := hn.2
     have e : k = (n : G) * ((n⁻¹ * ⟨k, hk⟩ : ↥K) : G) := by simp
     rw [e]
@@ -174,7 +177,7 @@ theorem L1_le_of_hat (hF : A318Facts) (h36 : A36ForSQTK)
   have hSQ' := SQTKHyp.of_sqtkGroup ↥H hSQ
   have hQ : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := by
     obtain ⟨e⟩ := hE
-    have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := A6L76A.isSimpleGroup_alt (by norm_num)
+    have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := Bridge.alt_isSimple (by norm_num)
     have ha : swap (0 : Fin 6) 1 * swap 1 2 ∈ alternatingGroup (Fin 6) := by
       rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (by decide),
         Equiv.Perm.sign_swap (by decide)]
@@ -212,7 +215,7 @@ theorem L1_le_of_hat (hF : A318Facts) (h36 : A36ForSQTK)
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ pCoreOf 2 K := (A6L74.mem_pCoreOf_iff (H := K) x).2 hx
+    have hxO : (x : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) x).2 hx
     set O : Subgroup ↥H := (pCoreOf 2 K).subgroupOf H with hOdef
     have hOn : O.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer
       ((pCoreOf_le 2 K).trans hKH)).mpr (hHK.trans (normalizer_le_normalizer_pCoreOf 2 K))

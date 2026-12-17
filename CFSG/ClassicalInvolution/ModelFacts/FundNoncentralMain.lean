@@ -56,8 +56,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -87,7 +85,7 @@ theorem fundNoncentral_core (t : StatedLieTag) (n p e : ℕ) [hp : Fact p.Prime]
         r * y * r⁻¹ * y⁻¹ ∈ Subgroup.center (modelUniv t n p e hp.out).K) → r = 1 := by
   intro R hR r hrR hr
   have hK := isQuasisimple_modelUniv t n p e hp.out hfund hadm
-  have hrc := mem_center_of_commutators_mem_center hK hr
+  have hrc := ComponentClassification.RankTwoOddLie.mem_center_of_commutator_mem_center hK hr
   by_cases hPSp : t = .PSp
   · subst hPSp
     exact eq_one_of_mem_center_PSp n p e hp.out hfund hadm hR hrR hrc

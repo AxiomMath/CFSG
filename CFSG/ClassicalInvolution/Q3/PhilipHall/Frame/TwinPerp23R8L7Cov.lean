@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7Abs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8ZTwoP
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLT237
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLT237
 
 public section
 
@@ -87,7 +88,7 @@ theorem not_centModE_orbit (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u
   obtain ⟨x, rfl⟩ := ZTwo.piE_surjective hc q
   have hcx : (m * e * m⁻¹) * (x : Y) * (m * e * m⁻¹)⁻¹ ∈ rLayer (Om R) e := by
     have := conj_mem_conjSub (n := m * e * m⁻¹) x.2
-    rwa [conjSub_rLayer_eq hΩ hyC] at this
+    rwa [TwinMu.Pf3.conjSub_rLayer hΩ hyC] at this
   rw [ZTwo.secAut_piE hc hyC x hcx, ZTwo.piE_eq_iff hc]
   have h1 := hcm ((x : Y)⁻¹) ((rLayer (Om R) e).inv_mem x.2)
   have h2 : (((m * e * m⁻¹) * (x : Y) * (m * e * m⁻¹)⁻¹)⁻¹ * (x : Y)) =
@@ -95,23 +96,6 @@ theorem not_centModE_orbit (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u
   show (((m * e * m⁻¹) * (x : Y) * (m * e * m⁻¹)⁻¹)⁻¹ * (x : Y)) ∈ oddCoreOf (rLayer (Om R) e)
   rw [h2]
   exact h1
-
-theorem centModE_of_central (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z) (hVZ : V ≤ Z)
-    {c₁ c₂ : Y} (hc₁ : c₁ ∈ p23Orb Z t e) (hVc₁ : V ≤ aSub R Z c₁) (hc₂ : c₂ ∈ Z)
-    (hc₂X : c₂ ∈ rLayerSub (Om R) V)
-    (hcen : QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub (Om R) V)) ⟨c₂, hc₂X⟩ ∈
-      Subgroup.center (SecQuot (rLayerSub (Om R) V))) : CentModE R c₁ c₂ := by
-  have hΩ : HypOmegaGen (Om R) := ZTwo.hΩ_of hc
-  obtain ⟨-, hE₀E, hE₀X, hcov⟩ := LemL.p23_cover_V hc hZ hVZ hc₁ hVc₁
-  have hc₁Z : c₁ ∈ Z := hZ.orb_le hc₁
-  have hA : c₂ ∈ Subgroup.centralizer ((V ⊔ Subgroup.zpowers c₁ : Subgroup Y) : Set Y) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact hZ.comm h ((sup_le hVZ (Subgroup.zpowers_le.mpr hc₁Z)) hh) c₂ hc₂
-  have hN := F7L.mem_normalizer_rLayerSub hΩ hA
-  exact centMod_of_central_cover hE₀E hE₀X hcov hc₂X hcen
-    (fun y hy => (Subgroup.mem_normalizer_iff.mp hN y).mp hy)
-    (fun o ho => F7C.conj_mem_oddCoreOf_rLayer hΩ (hZ.le_cent hc₁Z hc₂) ho)
 
 theorem not_central_f (hc : P23Cfg n Y R S t K' W u e g) (hZ : P23ZData t u e Z) (hVZ : V ≤ Z)
     (D : ZTwo.AECover (SecQ R e) (TwinDisc.secFam (Om R) e)) {f : Y} (hf : f ∈ p23Orb Z t e)

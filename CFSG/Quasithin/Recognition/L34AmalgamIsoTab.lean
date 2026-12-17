@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoP2
+import Certificates.Kernel.LocalComp.WittA7035
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_bWord {σ : M22}
     ∃ s ∈ bWords, evalW gen (word s) = σ := by
   obtain ⟨h0, h11⟩ := mem_m22TwoStab_iff.mp h1
   have hh := (M22Witt.mem_m22PtHexStab_iff.mp h2).2
-  have hc := not_of_count_eq_zero _ count_B σ
+  have hc := not_of_count_eq_zero _ CertificateChecks.KernelLC.Witt.count_B σ
   simp only [not_and, not_not] at hc
   obtain ⟨T, hT, hσT⟩ := hc h0 h11 hh
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hT

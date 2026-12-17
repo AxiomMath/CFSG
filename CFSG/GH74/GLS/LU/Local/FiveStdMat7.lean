@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveStdMat6
 public import CFSG.GH74.GLS.LU.Local.FiveBundles
 public import CFSG.GH74.GLS.LU.Local.FiveStdMat4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,15 +17,6 @@ open CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.FiveStd.Mat CFSG.GH74
 section Block
 
 variable {F : Type} [Field F] [CharP F 5]
-
-omit [CharP F 5] in
-theorem cjL_eq_of_conj_mem {G : Type} [Group G] [Finite G] {g : G} {K : Subgroup G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : cjL g K = K := by
-  have hle : cjL g K ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem glE_commute_y {x : E} (hx : validE x = true) (hs : x.s = false) :
     glE x * yGL F = yGL F * glE x := by

@@ -23,14 +23,10 @@ import CFSG.Certificates.CentralKernel
 import CFSG.Certificates.CosetTableWalkC
 import CFSG.Certificates.FusionF2
 import CFSG.Certificates.WordSubgroupHom
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
@@ -77,8 +73,6 @@ import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -131,16 +125,16 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
-import CFSG.Sporadic.Presentation.Co2Base
-import CFSG.Sporadic.Presentation.Co2Cover
-import CFSG.Sporadic.Presentation.Co2Fusion
 import CFSG.Sporadic.Presentation.Co2FusionInputs
-import CFSG.Sporadic.Presentation.McLExactData
 import CFSG.Sporadic.Presentation.McLExactInputs
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate9530
+import Certificates.Certificate9102
+import Certificates.Certificate9103
+import CFSG.Certificates.KernelBound
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -159,7 +153,7 @@ private theorem spFourEight_false_of_fix_proj {K : Type} [Field K] [Finite K]
     (hJ1 : J ≠ ⊥) (hfix : ∀ c ∈ Eb, ∀ y ∈ J, c y = y) : False := by
   classical
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have : CharP K 2 := CFSG.HardMathSupport.Dickson.Bal207.charP_two_of_card_eight hK8
+  have : CharP K 2 := charP_two_of_card_eight hK8
   have hF4 : 4 ≤ Nat.card K := by rw [hK8]; norm_num
   have hinj := CFSG.RankThree.PartOne.KCSpFull.spConj_injective Nat.prime_two (by norm_num) hK
     le_rfl (fun h => by omega)
@@ -202,10 +196,10 @@ private theorem spFourEight_false_of_fix_proj {K : Type} [Field K] [Finite K]
       hF4 ψ hγ3 hγ1
   set L := CFSG.inSubgroup CFSG.perfectResidual (Subgroup.centralizer {γ}) with hL
   have hJL : J ≤ L :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect hJC
+    RankThree.PartOne.U4F.le_inSubgroup_perfectResidual_of_perfect hJC
       (Subgroup.isPerfect_iff.2 hJ)
   have hLJ : L ≤ J := by
-    have := CFSG.Adapters.certificate43_holds
+    have := certificate43_holds
     let _ : Fintype K := Fintype.ofFinite K
     let _ : Fintype (GaloisField 2 3) := Fintype.ofFinite _
     have hcard : Fintype.card K = Fintype.card (GaloisField 2 3) := by
@@ -250,7 +244,7 @@ private theorem spFourEight_false_of_fix_proj {K : Type} [Field K] [Finite K]
       intro s
       obtain ⟨l, rfl⟩ := eL.surjective s
       rw [← map_mul, ← map_mul, hgc l]
-    rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.mem_bot] at hz
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hz
     have h1 : (⟨g, hgL⟩ : ↥L) = 1 := eL.injective (by rw [hz, map_one])
     exact Subgroup.mem_bot.2 (congrArg Subtype.val h1)
   rw [hbot, Subgroup.card_bot, mul_one] at hle3

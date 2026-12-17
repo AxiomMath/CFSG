@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigDefs
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08DatumIrr
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08DatumCoxeter
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08DatumConn
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoTransport
 
 public section
 
@@ -14,36 +16,6 @@ open CFSG CFSG.Assembly Matrix TestLin
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
-
-private theorem ggQ2s08bf1_linRefl_conj {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V')
-    {T : V ≃ₗ[ZMod 3] V} (h : GGLinRefl T) : GGLinRefl (ggLinConj κ T) := by
-  rw [ggDepA_linRefl_iff (p := 3) (by norm_num : (3 : ℕ) ≠ 2)] at h ⊢
-  obtain ⟨c, f, hcf, hT⟩ := h
-  refine ⟨κ c, f.comp κ.symm.toLinearMap, ?_, fun v => ?_⟩
-  · change f (κ.symm (κ c)) = 2
-    rw [LinearEquiv.symm_apply_apply]
-    exact hcf
-  · rw [ggLinConj_apply, hT (κ.symm v)]
-    change κ (κ.symm v - f (κ.symm v) • c) = v - f (κ.symm v) • κ c
-    simp only [map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
-private lemma ggQ2s08bf1_mem_span_map {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V') (y : V) (v : V') :
-    v ∈ Submodule.span (ZMod 3) {κ y} ↔ κ.symm v ∈ Submodule.span (ZMod 3) {y} := by
-  have hmap : (Submodule.span (ZMod 3) {y}).map κ.toLinearMap =
-      Submodule.span (ZMod 3) {κ y} := by
-    rw [Submodule.map_span]
-    simp
-  rw [← hmap, Submodule.mem_map]
-  constructor
-  · rintro ⟨z, hz, hzv⟩
-    have hzv' : κ.symm v = z := by
-      rw [← hzv]
-      exact LinearEquiv.symm_apply_apply κ z
-    simpa [hzv'] using hz
-  · intro hv
-    exact ⟨κ.symm v, hv, by simp⟩
 
 private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Subgroup G} {x : G}
     {ℓ : ℕ} (M : GGQ2LDatum 3 Bs L x) (hF : M.ShapeFull)
@@ -104,7 +76,7 @@ private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Sub
   · refine ⟨hx, hH, hX, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     ·
       intro i
-      exact ggQ2s08bf1_linRefl_conj κ (ggQ2s08d_simple_refl M (e i)).2.1
+      exact ggQ2s08at_linRefl_conj κ (ggQ2s08d_simple_refl M (e i)).2.1
     ·
       intro i
       obtain ⟨hne, -, hmove⟩ := ggQ2s08d_simple_refl M (e i)
@@ -121,7 +93,7 @@ private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Sub
           rw [Submodule.map_span]
           simp
         have hval : s i v - v = κ (T i (κ.symm v) - κ.symm v) := by
-          rw [hs i, ggLinConj_apply, map_sub, LinearEquiv.apply_symm_apply]
+          rw [hs i, ggQ2xT_apply, map_sub, LinearEquiv.apply_symm_apply]
         rw [hval, ← hspan]
         exact Submodule.mem_map_of_mem hmem
     ·
@@ -147,20 +119,20 @@ private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Sub
       rw [hclos]
       constructor
       · intro hv
-        apply (ggQ2s08bf1_mem_span_map κ M.xV v).mpr
+        apply (ggQ2s08at_mem_span_map κ M.xV v).mpr
         exact (hfix (κ.symm v)).mp (fun u hu => by
           have hu' : ggLinConj κ u ∈ ((ggAutomizer L Bs).map
               (ggLin (p := 3) M.model)).map (ggLinConj κ).toMonoidHom :=
             Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
           have h1 := hv _ hu'
-          rw [ggLinConj_apply] at h1
+          rw [ggQ2xT_apply] at h1
           exact κ.injective (by rw [h1, LinearEquiv.apply_symm_apply]))
       · intro hv w hw
         obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
         change (ggLinConj κ u) v = v
-        rw [ggLinConj_apply]
+        rw [ggQ2xT_apply]
         have hufix : u (κ.symm v) = κ.symm v :=
-          (hfix (κ.symm v)).mpr ((ggQ2s08bf1_mem_span_map κ M.xV v).mp hv) u hu
+          (hfix (κ.symm v)).mpr ((ggQ2s08at_mem_span_map κ M.xV v).mp hv) u hu
         rw [hufix, LinearEquiv.apply_symm_apply]
     ·
       intro w hw h hh
@@ -168,7 +140,7 @@ private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Sub
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hw
       obtain ⟨y, hy, rfl⟩ := Submodule.mem_map.mp hh
       change (ggLinConj κ u) (κ y) ∈ H
-      rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+      rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
       exact Submodule.mem_map.mpr ⟨u y, hWpres u hu y hy, rfl⟩
     ·
       intro U hU hUinv
@@ -186,7 +158,7 @@ private theorem ggQ2s08bf1_coords_of {G : Type} [Group G] [Finite G] {Bs L : Sub
           exact Subgroup.mem_map.mpr ⟨w, hw, rfl⟩
         change κ (w u) ∈ U
         have hkey : κ (w u) = ggLinConj κ w (κ u) := by
-          rw [ggLinConj_apply, LinearEquiv.symm_apply_apply]
+          rw [ggQ2xT_apply, LinearEquiv.symm_apply_apply]
         rw [hkey]
         exact hUinv _ hw' _ (Submodule.mem_comap.mp hu)
       rcases ggQ2s08d_irr M hF hconn h6 U₀ hU₀le hU₀inv with hbot | htop

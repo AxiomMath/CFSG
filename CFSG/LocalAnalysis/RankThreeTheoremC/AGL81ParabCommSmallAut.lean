@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiagK
 public import CFSG.GH74.KGroups.L27
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 import CFSG.Adapters.LinearCatalogStated
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -148,7 +149,7 @@ theorem parabCommGroupOn_psl27 :
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hpq, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq
+  obtain ⟨hpq, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
   have h := CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hpq, hf] at h
   obtain ⟨e₇⟩ := CFSG.GH74.KGroups.L27.equiv_of_lieModel (Or.inl ⟨by decide, h⟩)

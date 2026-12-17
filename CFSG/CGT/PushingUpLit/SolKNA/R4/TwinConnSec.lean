@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinConnThin
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinConnBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinH1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -85,7 +86,7 @@ theorem datumInO2_quotient {r n : ℕ} (hr : 4 ≤ r) (hT : Thm1RTwinInO2 r n)
     image_conjClass (N := N₀) J₀
   have hR2 : IsPGroup 2 (J₀.map (QuotientGroup.mk' N₀)) := h2.map _
   have htc : tightCore (J₀.map (QuotientGroup.mk' N₀)) = J₀.map (QuotientGroup.mk' N₀) :=
-    PhilipHall.Frame.tightCore_eq_self_of_isPGroup hR2
+    TA3.tightCore_eq_of_pGroup hR2
   have hq := OddQuot.hypOmegaGen_quotFamily hΩ hmem hNodd
   have hAall := aEmpty_forall_of_transitive hΩ.conjInvariant (fun _ ⟨g, hg⟩ => ⟨g, hg⟩) hA
   have hAq := OddQuot.aEmpty_quotFamily hΩ hmem hNodd hAall (J₀.map (QuotientGroup.mk' N₀))
@@ -153,13 +154,6 @@ end SectionIH
 section Conn
 
 
-theorem card_quaternion_pow {r : ℕ} (hr : 2 ≤ r) :
-    Nat.card (QuaternionGroup (2 ^ (r - 2))) = 2 ^ r := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-  obtain ⟨k, rfl⟩ : ∃ k, r = k + 2 := ⟨r - 2, by omega⟩
-  rw [Nat.add_sub_cancel, pow_add]
-  ring
-
 structure TwinConnPreR (r : ℕ) {Y : Type} [Group Y] [Finite Y] (R : Subgroup Y) : Prop where
   oddCent : ∀ K ∈ CoreAssembly.conjClass (tightCore R), ∀ z : Y, IsUniqueInvolution K z →
     classicalInvolutionOddCore ↥(Subgroup.centralizer ({z} : Set Y)) = ⊥
@@ -177,7 +171,7 @@ theorem false_of_conn_R {r n : ℕ} (hr : 4 ≤ r) (hT : Thm1RTwinInO2 r n) {Y :
       K' ≠ tightCore R)
     (hpre : TwinConnPreR r R) : False := by
   classical
-  have hZ : Subgroup.center Y = ⊥ := PhilipHall.InductionBridge.center_eq_bot_of_fstar_simple hS hnab
+  have hZ : Subgroup.center Y = ⊥ := TL4.center_eq_bot_of_fstar_simple hS hnab
   have hK₀Ω : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
     CoreAssembly.mem_conjClass_self _
   have hgs := hpre.gs
@@ -206,7 +200,7 @@ theorem false_of_conn_R {r n : ℕ} (hr : 4 ≤ r) (hT : Thm1RTwinInO2 r n) {Y :
   have hcardJ : ∀ J ∈ CoreAssembly.conjClass (tightCore R), Nat.card J = 2 ^ r := by
     intro J hJ
     rw [Nat.card_congr (hpre.mem J hJ).2.some.toEquiv]
-    exact card_quaternion_pow (by omega)
+    exact CFSG.card_quat (by omega)
   exact ThinSettingR.false_of_four_le
     ⟨hgs, hK₀Ω, hK', hne, hcardJ, hA, ht, hπ, hH1, hg, hO, hthin⟩ hr
 

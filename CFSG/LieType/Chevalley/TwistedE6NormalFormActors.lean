@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.GraphFixedE6CommonField
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public noncomputable section
 
@@ -48,21 +49,6 @@ theorem compatDiagAutHom_fixedOrbitY
     compatDiagAutHom t K σ u (fixedOrbitY t K σ a c) =
       fixedOrbitY t K σ a (((u a)⁻¹ : (orbitField t K σ a)ˣ) * c) :=
   Subtype.ext ((coe_compatDiagAutHom u _).trans (compatDiag_conj_orbitY u a c))
-
-theorem units_map_entrywiseHom_orbitX
-    {δ : K ≃+* K} (hδ : ∀ c, δ (σ c) = σ (δ c))
-    (a : Fin t.foldedTag.rank) (c : orbitField t K σ a) :
-    Units.map (entrywiseHom δ.toRingHom) (orbitX t K σ a c : ModGL t.tag K) =
-      orbitX t K σ a ⟨δ c, map_mem_orbitField hδ c.2⟩ := by
-  rw [coe_orbitX, coe_orbitX, map_list_prod, List.map_map]
-  refine congrArg List.prod (List.map_congr_left fun k _ => ?_)
-  refine Units.ext ?_
-  rw [Function.comp_apply, Units.coe_map]
-  change entrywise δ.toRingHom (xOp t.tag K _ ((σ ^ k) (c : K))) =
-    xOp t.tag K _ ((σ ^ k) (δ (c : K)))
-  rw [entrywise_xOp]
-  congr 1
-  exact ringHom_pow_comm hδ k c
 
 theorem units_map_entrywiseHom_orbitY
     {δ : K ≃+* K} (hδ : ∀ c, δ (σ c) = σ (δ c))
@@ -246,7 +232,7 @@ theorem exists_conj_eq_compatDiagAutHom
   have hC : (graphFixedRootGroup t K σ).map
       (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom =
         graphFixedRootGroup t K σ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   have e : graphFixedRootGroup t K σ ⊓
       Subgroup.normalizer (graphFixedNegUnipotent t K σ : Set (ModGL t.tag K)) =
         (graphFixedRootBorel t K σ).map
@@ -326,3 +312,36 @@ theorem eq_of_normalActor_eq_E6
 end E6
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.OddStandard.GH71.S55
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
+
+public theorem d4_fieldActor_map_U (δ : K ≃+* K) :
+    ((graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
+        (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).map (fieldActor σ δ).toMonoidHom =
+      (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
+        (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
+  have h := (normalActor_mem (t := TwistTag.D4) σ 1 δ).1
+  rwa [normalActor_one_left] at h
+
+end CFSG.OddStandard.GH71.S55
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K]
+
+public theorem fieldActor_cube {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) :
+    fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
+  have h1 : fieldActor (t := TwistTag.D4) σ (σ ^ 3) = fieldActor σ σ ^ 3 :=
+    map_pow (fieldActorHom (t := TwistTag.D4) σ) σ 3
+  rw [← h1, hσ3, fieldActor_one]
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence

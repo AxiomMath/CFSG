@@ -82,7 +82,7 @@ theorem threeRank2_of_case5 {H : Subgroup (MulAut W)} (h : B56Case5 H) : ThreeRa
       exact ⟨e₂.symm y', fun h => hy1 (e₂.symm.injective (h.trans (map_one _).symm)),
         by rw [← map_pow, hy3, map_one]⟩
     · obtain ⟨y', hy1, hy3⟩ := exists_order_three_statedSL (n := 2) (by norm_num) (K := K)
-      have hinj := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       let π' : ↥(StatedSL 2 K) →* ↥G₂ := π
       have hinj' : Function.Injective π' := hinj
       exact ⟨π' y', fun h => hy1 (hinj' (h.trans (map_one π').symm)),

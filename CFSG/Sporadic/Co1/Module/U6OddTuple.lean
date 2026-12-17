@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co1.Module.U6OddChain
 public import CFSG.Sporadic.Co1.Module.Pairs
+import CFSG.Certificates.Kernel.Co1M.OrbitSizesBase
+import Certificates.Kernel.Co1M.C10076
 
 public section
 
@@ -16,8 +18,7 @@ open CFSG.Sporadic.Co1.U6OddNative
 open CFSG.Sporadic.Co1.Module (co1Act)
 open CFSG.Sporadic.Co1.Module.CoTwo
 open CFSG.Perm.Native
-open CFSG.Sporadic.Co1.Module.Pairs (tyOrb tyOrbC tyOrbC_eq tyOrbC_smul_mem tyLab tyLab_lt
-  tyLab_spec)
+open CFSG.Sporadic.Co1.Module.Pairs (tyOrb tyOrbC tyOrbC_eq tyLab tyLab_lt tyLab_spec)
 
 attribute [local instance] Odd.vecAct Odd.vecSMul
 
@@ -36,15 +37,11 @@ theorem lab_inv
   have hj := hL.1 w
   have h1 : toVecD 24 w ∈ tyOrb (L w) := (hL.2 w hw (L w) hj).1 rfl
   have h2 : toVecD 24 w ∈ tyOrbC (L w) := by rw [tyOrbC_eq]; exact h1
-  have h3 : n • toVecD 24 w ∈ tyOrbC (L w) := tyOrbC_smul_mem n h2
+  have h3 : n • toVecD 24 w ∈ tyOrbC (L w) := CertificateChecks.KernelCo1M.tyOrbC_smul n h2
   have h4 : toVecD 24 w' ∈ tyOrb (L w) := by
     rw [← tyOrbC_eq, h]
     exact h3
   exact (hL.2 w' hw' (L w) hj).2 h4
-
-theorem co1Act_add (g : NativeSporadic.Co1) (v w : Vec24) :
-    co1Act g (v + w) = co1Act g v + co1Act g w := by
-  simp [Odd.co1Act_eq_mulVec, Matrix.mulVec_add]
 
 theorem co1Act_zero (g : NativeSporadic.Co1) : co1Act g 0 = 0 := by
   simp [Odd.co1Act_eq_mulVec]
@@ -81,7 +78,7 @@ theorem xcN_equiv {n : NativeSporadic.Co1} :
       cases c' with
       | nil => simp at hlen
       | cons y ys => exact ⟨y, ys, rfl⟩
-    simp only [xcN, toVecD_xor, co1Act_add]
+    simp only [xcN, toVecD_xor, KC.Co1Orb.co1Act_add']
     have hA : toVecD 24 (if m % 2 = 1 then y else 0) =
         co1Act n (toVecD 24 (if m % 2 = 1 then x else 0)) := by
       split_ifs
@@ -91,13 +88,13 @@ theorem xcN_equiv {n : NativeSporadic.Co1} :
       simpa using h (i + 1) (by simpa using hi)) (m / 2)
     rw [hA, hB]
 
-noncomputable def codeOf (v : Vec24) : ℕ := Classical.choose (Odd.exists_toVecD v)
+noncomputable def codeOf (v : Vec24) : ℕ := Classical.choose (KC.Co1Orb.toVecD_surj24 v)
 
 theorem codeOf_lt (v : Vec24) : codeOf v < 2 ^ 24 :=
-  (Classical.choose_spec (Odd.exists_toVecD v)).1
+  (Classical.choose_spec (KC.Co1Orb.toVecD_surj24 v)).1
 
 theorem toVecD_codeOf (v : Vec24) : toVecD 24 (codeOf v) = v :=
-  (Classical.choose_spec (Odd.exists_toVecD v)).2
+  (Classical.choose_spec (KC.Co1Orb.toVecD_surj24 v)).2
 
 theorem codeOf_toVecD {x : ℕ} (hx : x < 2 ^ 24) : codeOf (toVecD 24 x) = x :=
   toVecD_injective (codeOf_lt _) hx (toVecD_codeOf _)
@@ -114,33 +111,6 @@ theorem xcN_mem_of {Wl : List ℕ} (h0 : 0 ∈ Wl) (hxor : ∀ x ∈ Wl, ∀ y �
     split_ifs
     · exact hc x (List.mem_cons_self ..)
     · exact h0
-
-theorem mem_normalizer_zpowers {G : Type*} [Group G] [Finite G] {g x : G} {j : ℕ}
-    (h : x * g = g ^ j * x) :
-    x ∈ Subgroup.normalizer ((Subgroup.zpowers g : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  have hconj : x * g * x⁻¹ = g ^ j := by rw [h]; group
-  have hle : ∀ y ∈ Subgroup.zpowers g, x * y * x⁻¹ ∈ Subgroup.zpowers g := by
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have : x * g ^ k * x⁻¹ = (x * g * x⁻¹) ^ k := (conj_zpow).symm
-    rw [this, hconj, ← zpow_natCast, ← _root_.zpow_mul]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers g) _
-  have hmap : (Subgroup.zpowers g).map (MulAut.conj x).toMonoidHom ≤ Subgroup.zpowers g := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact hle y hy
-  have hcard : Nat.card (Subgroup.zpowers g) ≤
-      Nat.card ((Subgroup.zpowers g).map (MulAut.conj x).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-  have heq := Subgroup.eq_of_le_of_card_ge hmap hcard
-  intro y
-  refine ⟨hle y, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨z, hz, hzy⟩ := hy
-  have hzy' : x * z * x⁻¹ = x * y * x⁻¹ := hzy
-  have : z = y := mul_left_cancel (mul_right_cancel hzy')
-  rw [← this]
-  exact hz
 
 theorem fixed_of_normalizer {g n : NativeSporadic.Co1}
     (hn : n ∈ Subgroup.normalizer ((Subgroup.zpowers g : Subgroup NativeSporadic.Co1) : Set _))

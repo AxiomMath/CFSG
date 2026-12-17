@@ -187,7 +187,7 @@ theorem ggSix_false_of_plusFour {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs 
     rw [GaloisField.card 2 f (by omega)]
     exact hpq
   revert ψ
-  rw [ggU_POmegaPlus_eq (by norm_num : 3 ≤ 4)]
+  rw [ggU_pOmegaPlus (by norm_num : 3 ≤ 4)]
   intro ψ hctx
   exact D4Vac.false_of_plusFour hctx s1 hpK
 

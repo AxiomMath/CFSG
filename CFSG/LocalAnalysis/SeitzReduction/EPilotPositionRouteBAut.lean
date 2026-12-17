@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteB
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotIntertwine
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotO2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,17 +73,17 @@ theorem sup_leviImage (hMN : M ≤ normalizer (Q : Set C))
     have hy : (y : C) ∈ ((Q ⊔ M : Subgroup C) : Set C) := y.2
     rw [coe_mul_of_right_le_normalizer_left Q M hMN] at hy
     obtain ⟨q, hq, m₀, hm₀, hqm⟩ := hy
-    have hyqm : y = ⟨q, mem_sup_left hq⟩ * inclusion le_sup_right (⟨m₀, hm₀⟩ : M) :=
+    have hyqm : y = ⟨q, Subgroup.mem_sup_left hq⟩ * inclusion le_sup_right (⟨m₀, hm₀⟩ : M) :=
       Subtype.ext hqm.symm
     have hβy : β y = inclusion le_sup_right (⟨m, hm⟩ : M) := β.apply_symm_apply _
-    have e : m = (β ⟨q, mem_sup_left hq⟩ : C) *
+    have e : m = (β ⟨q, Subgroup.mem_sup_left hq⟩ : C) *
         (β (inclusion le_sup_right (⟨m₀, hm₀⟩ : M)) : C) := by
       have h1 := congrArg Subtype.val hβy
       rw [hyqm, map_mul] at h1
       exact h1.symm
     rw [e]
-    exact mul_mem (mem_sup_left ((coe_mem_iff_of_map_eq hβ _).2 hq))
-      (mem_sup_right (mem_leviImage_iff.2 ⟨⟨m₀, hm₀⟩, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left ((coe_mem_iff_of_map_eq hβ _).2 hq))
+      (Subgroup.mem_sup_right (mem_leviImage_iff.2 ⟨⟨m₀, hm₀⟩, rfl⟩))
   · exact sup_le le_sup_left leviImage_le
 
 variable (Q M β) in
@@ -357,7 +358,7 @@ theorem exists_conj_le_centralizer_mulEquiv_of_fusion_aut (hset : StandardSettin
     (hXJ : X ≤ (J.map e.symm.toMonoidHom).map L.subtype) :
     ∃ P : Subgroup G, P ≤ centralizer (X : Set G) ⊓ centralizer ({g⁻¹ * t * g} : Set G) ∧
       Nonempty (P ≃* D) := by
-  have htC := mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨w', hw'L, hact⟩ := hinner
   have hw'2 : orderOf w' = 2 :=
     orderOf_eq_two_of_inner ht hKt (e.symm (rep k)).2 hg hne hw'L hact
@@ -400,7 +401,7 @@ theorem exists_conj_le_centralizer_mulEquiv_of_conj_mem_aut (hset : StandardSett
       ∃ P : Subgroup G, P ≤ centralizer (X : Set G) ⊓ centralizer ({g₁⁻¹ * t * g₁} : Set G) ∧
         Nonempty (P ≃* D) := by
   classical
-  have htC := mem_centralizer_of_inf_centralizer_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hCN : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
     centralizer_le_normalizer_of_standard hset.standard htC ht
   have hOut' : Group.IsSolvable (Outer L) := inferInstance

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.TL4S289Kind2
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdE3S3
 public import CFSG.ClassicalInvolution.Q3.TL4S289Brg
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdMu
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -40,25 +42,6 @@ open scoped commutatorElement
 
 variable {Q : Type} [Group Q]
 
-theorem isQuasisimple_of_perfect (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hno
-  push Not at hno
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [commutatorElement_def, ← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [← commutatorElement_def, commutatorElement_eq_one_iff_mul_comm]
-    exact hno _ _
-  rw [hperf.commutator_eq_top, top_le_iff] at hle
-  obtain ⟨y, hy⟩ := exists_ne (1 : Q ⧸ Subgroup.center Q)
-  obtain ⟨y0, rfl⟩ := QuotientGroup.mk_surjective y
-  apply hy
-  rw [QuotientGroup.eq_one_iff, hle]
-  exact Subgroup.mem_top y0
-
 theorem isPerfect_of_simple (hs : IsSimpleGroup Q) (hZ : Subgroup.center Q = ⊥) :
     Group.IsPerfect Q := by
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
@@ -72,20 +55,6 @@ theorem isPerfect_of_simple (hs : IsSimpleGroup Q) (hZ : Subgroup.center Q = ⊥
     rw [hZ] at hc
     exact Subgroup.mem_bot.mp hc
   · exact ⟨h⟩
-
-theorem isSimpleGroup_of_lieModel3 {p f : ℕ}
-    (h : LieModel Q .PSL 3 p f ∨ LieModel Q .PSU 3 p f) : IsSimpleGroup Q := by
-  rcases h with h | h
-  · rcases h with ⟨-, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-    · exact (LieType.Simplicity.fam_PSL_simplicity Q 3 p f h).2
-    · simp [chevalleyExceptionalTags] at ht
-    · simp [reeTitsTags] at ht
-    · cases ht
-  · rcases h with ⟨-, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-    · exact (ClassicalGroups.Unitary.fam_PSU_simplicity Q 3 p f h).2
-    · simp [chevalleyExceptionalTags] at ht
-    · simp [reeTitsTags] at ht
-    · cases ht
 
 theorem eq_of_le_of_exitType {C L₀ : Subgroup Q}
     (hC : IsComponent C)
@@ -194,8 +163,8 @@ theorem exitIdent3_of_fstar {Φ : Set (Subgroup X)}
     exact sq_mem_of_index_dvd_six hidx hσ4
   · rcases hid with ⟨p, f, hp, hp2, hk⟩ | he
     · exact Or.inl ⟨hsimp, p, f, hp, hp2,
-        hk.imp (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm)
-          (LieType.CurtisTits.lieModel_of_mulEquiv eZ.symm)⟩
+        hk.imp (LieModel.of_mulEquiv eZ.symm)
+          (LieModel.of_mulEquiv eZ.symm)⟩
     · exact Or.inr ⟨isPerfect_of_simple hsimp hZ, he⟩
 
 theorem exitIdent3_of_datum (hL2 : SecIdE3L2NoStar)

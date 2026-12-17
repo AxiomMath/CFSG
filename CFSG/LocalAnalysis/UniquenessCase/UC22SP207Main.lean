@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Prod
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Linear
 import CFSG.LocalAnalysis.UniquenessCase.Lie.SL3Cover
 import CFSG.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -29,7 +30,7 @@ private theorem uc22sp207_linear_of_lieModel {X : Type} [Group X] [Finite X] {m 
       Nonempty (↥(Opp p (⊤ : Subgroup (Bar2 Y))) ≃*
         CFSG.Open.StatedSL (m - 1) (GaloisField 2 n)) := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine uc22sp207_linear hm hn hK (e.symm.toMonoidHom.comp (LinearFlag.proj m K))
     (e.symm.surjective.comp (LinearFlag.proj_surjective m K)) (fun A hA => ?_) hp hp2 hY hYp
   exact LinearFlag.scalars_le_center m K (by simpa using hA)
@@ -52,13 +53,13 @@ theorem uc22sp207_strongParab207 :
   · exact (hcl (uc22sp207_hasCentralLongest_Sz h)).elim
   · exact (hcl (uc22sp207_hasCentralLongest_L2 h)).elim
   · obtain ⟨hq, -⟩ := uc22p20g_qs_L3 hnab hn h
-    have hZ := uc22p20g_center_bot_of_simple hq
+    have hZ := PartTwo.Inputs1719.r1asm_center_eq_bot hq
       (LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h)
     exact ⟨3, n, by norm_num, by norm_num, hn, hq, LieModel.quotient_center hZ h,
       uc22sp207_linear_of_lieModel (Or.inl rfl) hn h hp hp2 hY hYp⟩
   · exact (hcl (uc22sp207_hasCentralLongest_U3 h)).elim
   · obtain ⟨hq, -⟩ := uc22p20g_qs_L4 hnab hn h
-    have hZ := uc22p20g_center_bot_of_simple hq
+    have hZ := PartTwo.Inputs1719.r1asm_center_eq_bot hq
       (LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h)
     exact ⟨4, n, by norm_num, le_rfl, hn, hq, LieModel.quotient_center hZ h,
       uc22sp207_linear_of_lieModel (Or.inr rfl) hn h hp hp2 hY hYp⟩

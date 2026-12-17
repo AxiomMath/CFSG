@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightCoordinates
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.RingTheory.Flat.TorsionFree
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -13,16 +17,8 @@ section Elementary
 
 variable {U : Subgroup Y} [IsElementaryAbelian 2 U]
 
-theorem mul_self_eq_one_of_mem {x : Y} (hx : x ∈ U) : x * x = 1 := by
-  have h := congrArg Subtype.val (show (⟨x, hx⟩ : U) * ⟨x, hx⟩ = 1 by
-    rw [← pow_two]; exact sq_eq_one_of_isElementaryAbelian _)
-  simpa using h
-
 theorem inv_eq_self_of_mem {x : Y} (hx : x ∈ U) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (mul_self_eq_one_of_mem hx)
-
-theorem mul_comm_of_mem {x y : Y} (hx : x ∈ U) (hy : y ∈ U) : x * y = y * x :=
-  congrArg Subtype.val (mul_comm_of_isElementaryAbelian (⟨x, hx⟩ : U) ⟨y, hy⟩)
+  inv_eq_of_mul_eq_one_right (QuasithinUnique.Setup.X7Sec.sq_of_mem hx)
 
 end Elementary
 
@@ -102,8 +98,8 @@ theorem exists_coords_U {x : Y} (hx : x ∈ U) :
 omit [U.Normal] in
 theorem mem_B_cases {b : Y} (hb : b ∈ B) : b = 1 ∨ b = b₁ ∨ b = b₂ ∨ b = b₁ * b₂ := by
   obtain ⟨a, b', c, habc⟩ := h.exists_coords_U (h.le hb)
-  rcases zmod_two_cases c with rfl | rfl
-  · rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases b' with rfl | rfl <;>
+  rcases zmod2_cases c with rfl | rfl
+  · rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b' with rfl | rfl <;>
       simp at habc <;> subst habc <;> simp
   · exfalso
     apply h.u₀_not_mem
@@ -119,15 +115,15 @@ theorem mem_U_cases {x : Y} (hx : x ∈ U) : x ∈ B ∨ u₀ * x ∈ B := by
   obtain ⟨a, b, c, habc⟩ := h.exists_coords_U hx
   have hp : b₁ ^ a.val * b₂ ^ b.val ∈ B :=
     B.mul_mem (B.pow_mem h.b₁_mem _) (B.pow_mem h.b₂_mem _)
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left
     rw [← habc]
     simpa using hp
   · right
     rw [← habc]
     simp only [ZMod.val_one, pow_one]
-    rw [← mul_assoc, mul_comm_of_mem h.u₀_mem (U.mul_mem (U.pow_mem h.b₁_mem_U _)
-      (U.pow_mem h.b₂_mem_U _)), mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, mul_one]
+    rw [← mul_assoc, LargeExtraspecial.DW.MaxEA.comm_of_mem h.u₀_mem (U.mul_mem (U.pow_mem h.b₁_mem_U _)
+      (U.pow_mem h.b₂_mem_U _)), mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, mul_one]
     exact hp
 
 omit [U.Normal] in
@@ -146,7 +142,7 @@ theorem U_le_centralizer : U ≤ Subgroup.centralizer (B : Set Y) := by
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro b hb
-  exact mul_comm_of_mem (h.le hb) hx
+  exact LargeExtraspecial.DW.MaxEA.comm_of_mem (h.le hb) hx
 
 omit [U.Normal] [IsElementaryAbelian 2 U] h in
 theorem centralizer_le_normalizer :
@@ -194,13 +190,13 @@ theorem planeTau_mem {y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)) :
 
 omit [U.Normal] in
 theorem conj_u₀ (y : Y) : y * u₀ * y⁻¹ = u₀ * planeTau u₀ y := by
-  rw [planeTau, ← mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, one_mul]
+  rw [planeTau, ← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, one_mul]
 
 theorem conj_of_not_mem {x y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)) (hx : x ∈ U)
     (hxB : x ∉ B) : y * x * y⁻¹ = x * planeTau u₀ y := by
   have hb := (h.not_mem_iff hx).mp hxB
   have hx' : x = u₀ * (u₀ * x) := by
-    rw [← mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, one_mul]
+    rw [← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, one_mul]
   have hyb := conj_eq_of_mem_centralizer hy hb
   have hτU : planeTau u₀ y ∈ U := h.le (h.planeTau_mem hy)
   calc y * x * y⁻¹ = (y * u₀ * y⁻¹) * (y * (u₀ * x) * y⁻¹) := by
@@ -208,7 +204,7 @@ theorem conj_of_not_mem {x y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)) 
         group
     _ = u₀ * planeTau u₀ y * (u₀ * x) := by rw [h.conj_u₀ y, hyb]
     _ = x * planeTau u₀ y := by
-        rw [mul_assoc, mul_comm_of_mem hτU (h.le hb), ← mul_assoc, ← hx']
+        rw [mul_assoc, LargeExtraspecial.DW.MaxEA.comm_of_mem hτU (h.le hb), ← mul_assoc, ← hx']
 
 theorem planeTau_mul {y y' : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y))
     (hy' : y' ∈ Subgroup.centralizer (B : Set Y)) :
@@ -236,7 +232,7 @@ theorem planeTau_eq_one_iff {y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)
     rcases h.mem_U_cases hx with hxB | hxB
     · exact (Subgroup.mem_centralizer_iff.mp hy) x hxB
     · have hx' : x = u₀ * (u₀ * x) := by
-        rw [← mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, one_mul]
+        rw [← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, one_mul]
       have hcx := conj_eq_of_mem_centralizer hy hxB
       have hconj : y * x * y⁻¹ = x := by
         calc y * x * y⁻¹ = (y * u₀ * y⁻¹) * (y * (u₀ * x) * y⁻¹) := by
@@ -246,8 +242,8 @@ theorem planeTau_eq_one_iff {y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)
       calc x * y = y * x * y⁻¹ * y := by rw [hconj]
         _ = y * x := by group
   · intro hyU
-    rw [planeTau, mul_comm_of_mem hyU h.u₀_mem, mul_inv_cancel_right,
-      mul_self_eq_one_of_mem h.u₀_mem]
+    rw [planeTau, LargeExtraspecial.DW.MaxEA.comm_of_mem hyU h.u₀_mem, mul_inv_cancel_right,
+      QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem]
 
 omit [U.Normal] in
 theorem planeTau_of_mem_U {x : Y} (hx : x ∈ U) : planeTau u₀ x = 1 :=
@@ -294,7 +290,7 @@ theorem exists_translation {b : Y} (hb : b ∈ B) :
     calc c * y = y * c * y⁻¹ * y := by rw [hfix]
       _ = y * c := by group
   refine ⟨y, hyC, ?_⟩
-  rw [planeTau, hyu, ← mul_assoc, mul_self_eq_one_of_mem h.u₀_mem, one_mul]
+  rw [planeTau, hyu, ← mul_assoc, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem, one_mul]
 
 theorem planeTau_conj {n y : Y} (hn : n ∈ Subgroup.normalizer (B : Set Y))
     (hy : y ∈ Subgroup.centralizer (B : Set Y)) :
@@ -314,7 +310,7 @@ theorem planeTau_conj {n y : Y} (hn : n ∈ Subgroup.normalizer (B : Set Y))
     _ = u₀ * (n * (u₁ * planeTau u₀ y) * n⁻¹) := by rw [hc]
     _ = u₀ * (n * u₁ * n⁻¹) * (n * planeTau u₀ y * n⁻¹) := by group
     _ = n * planeTau u₀ y * n⁻¹ := by
-        rw [hu₁, show n * (n⁻¹ * u₀ * n) * n⁻¹ = u₀ by group, mul_self_eq_one_of_mem h.u₀_mem,
+        rw [hu₁, show n * (n⁻¹ * u₀ * n) * n⁻¹ = u₀ by group, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem,
           one_mul]
 
 theorem mul_self_mem_B {y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)) : y * y ∈ B := by
@@ -322,22 +318,22 @@ theorem mul_self_mem_B {y : Y} (hy : y ∈ Subgroup.centralizer (B : Set Y)) : y
   have hτB : planeTau u₀ y ∈ B := h.planeTau_mem hy
   have hτ : planeTau u₀ (y * y) = 1 := by
     rw [h.planeTau_mul hy hy]
-    exact mul_self_eq_one_of_mem (h.le hτB)
+    exact QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le hτB)
   have hyyU : y * y ∈ U := (h.planeTau_eq_one_iff hyy).mp hτ
   by_contra hB
   have hc := h.conj_of_not_mem hy hyyU hB
   rw [show y * (y * y) * y⁻¹ = y * y by group] at hc
   have hτ1 : planeTau u₀ y = 1 := left_eq_mul.mp hc
   have hyU : y ∈ U := (h.planeTau_eq_one_iff hy).mp hτ1
-  exact hB (by rw [mul_self_eq_one_of_mem hyU]; exact B.one_mem)
+  exact hB (by rw [QuasithinUnique.Setup.X7Sec.sq_of_mem hyU]; exact B.one_mem)
 
 omit [U.Normal] in
 theorem isElementaryAbelian_B : IsElementaryAbelian 2 B where
-  is_comm := ⟨fun a b => Subtype.ext (mul_comm_of_mem (h.le a.2) (h.le b.2))⟩
+  is_comm := ⟨fun a b => Subtype.ext (LargeExtraspecial.DW.MaxEA.comm_of_mem (h.le a.2) (h.le b.2))⟩
   exponent_dvd_p := by
     refine Monoid.exponent_dvd_of_forall_pow_eq_one fun b => Subtype.ext ?_
     rw [Subgroup.coe_pow, pow_two, OneMemClass.coe_one]
-    exact mul_self_eq_one_of_mem (h.le b.2)
+    exact QuasithinUnique.Setup.X7Sec.sq_of_mem (h.le b.2)
 
 omit [U.Normal] in
 theorem isKleinFour_B : IsKleinFour B where
@@ -447,17 +443,17 @@ theorem card_Y : Nat.card Y = 1344 := by
       apply MulEquiv.ext
       intro z
       apply Subtype.ext
-      rw [hρ, MulAut.one_apply, mul_comm_of_mem hg z.2, mul_inv_cancel_right]
+      rw [hρ, MulAut.one_apply, LargeExtraspecial.DW.MaxEA.comm_of_mem hg z.2, mul_inv_cancel_right]
   have : Finite U := Nat.finite_of_card_ne_zero (by rw [h.card_U]; omega)
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ρ.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hsurj).toEquiv,
-    card_mulAut_eq_168 h.card_U, hker, h.card_U]
+    BenderSuzuki.ii1Hering31_mulAut_card_eq_168 h.card_U, hker, h.card_U]
 
 @[expose] noncomputable def tauHom : Subgroup.centralizer (B : Set Y) →* B where
   toFun y := ⟨planeTau u₀ y, h.planeTau_mem y.2⟩
   map_one' := by
     apply Subtype.ext
-    simp [planeTau, mul_self_eq_one_of_mem h.u₀_mem]
+    simp [planeTau, QuasithinUnique.Setup.X7Sec.sq_of_mem h.u₀_mem]
   map_mul' y y' := Subtype.ext (h.planeTau_mul y.2 y'.2)
 
 theorem card_C : Nat.card (Subgroup.centralizer (B : Set Y)) = 32 := by
@@ -516,7 +512,7 @@ theorem card_N : Nat.card (Subgroup.normalizer (B : Set Y)) = 192 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
       ((Subgroup.centralizer (B : Set Y)).subgroupOf (Subgroup.normalizer (B : Set Y))),
     Nat.card_congr h.normalizerQuotientEquiv.toEquiv,
-    CFSG.GorensteinWalter.kleinFourAut_card,
+    kleinFourAut_card,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe (centralizer_le_normalizer (B := B))).toEquiv,
     h.card_C]
 

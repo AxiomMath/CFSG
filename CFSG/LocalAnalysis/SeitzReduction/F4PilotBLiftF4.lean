@@ -5,14 +5,16 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.SeitzReduction.F4Pilot
 
 open Subgroup CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-open CFSG.ComponentClassification.M12Cover.CyclicKernel
-  (eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two)
 
 section General
 
@@ -138,13 +140,6 @@ section F4
 variable {K : Type} [Field K]
 
 
-private theorem mem_C3Levi_iff_mem_c3PerpLevi' {x : adjointGroup .F4 K} :
-    x ∈ C3Levi K ↔ (x : ModGL .F4 K) ∈ c3PerpLevi K := by
-  have h : c3PerpRoots = c3LeviRoots := by
-    ext γ
-    rw [mem_c3PerpRoots_iff, mem_c3LeviRoots]
-  rw [mem_C3Levi_iff, c3PerpLevi, h]
-
 variable {G : Type*} [Group G] {L : Subgroup G}
 
 theorem exists_mem_inv_mul_mem_zpowers [Finite G] {f : ℕ} (hKc : Nat.card K = 2 ^ f)
@@ -158,8 +153,8 @@ theorem exists_mem_inv_mul_mem_zpowers [Finite G] {f : ℕ} (hKc : Nat.card K = 
     (hcX : c ∈ centralizer (X : Set G)) (hct : c * t = t * c)
     (hcD : c ∈ centralizer (D : Set G)) :
     ∃ y ∈ (Y.map e.symm.toMonoidHom).map L.subtype, y⁻¹ * c ∈ zpowers t := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := one_le_of_natCard_eq_two_pow hKc
   set XC : Subgroup (adjointGroup .F4 K) := (X.subgroupOf L).map e.toMonoidHom with hXCdef
   have hcN : c ∈ normalizer (L : Set G) :=
@@ -173,7 +168,7 @@ theorem exists_mem_inv_mul_mem_zpowers [Finite G] {f : ℕ} (hKc : Nat.card K = 
   have hfixD : ∀ x : adjointGroup .F4 K, (x : ModGL .F4 K) ∈ c3PerpLevi K →
       MulAut.congr e β x = x := by
     intro x hx
-    have hxD : x ∈ C3Levi K := mem_C3Levi_iff_mem_c3PerpLevi'.2 hx
+    have hxD : x ∈ C3Levi K := mem_C3Levi_iff_mem_c3PerpLevi.2 hx
     have hmem : ((e.symm x : L) : G) ∈ D := by
       rw [hDe]
       exact ⟨e.symm x, ⟨x, hxD, rfl⟩, rfl⟩
@@ -194,7 +189,7 @@ theorem exists_mem_inv_mul_mem_zpowers [Finite G] {f : ℕ} (hKc : Nat.card K = 
     calc e.toMonoidHom a * g = g * e a * g⁻¹ * g := by rw [h2]; rfl
       _ = g * e.toMonoidHom a := by simp
   have hgD' : g ∈ centralizer (C3Levi K : Set (adjointGroup .F4 K)) :=
-    mem_centralizer_iff.2 fun x hx => (hgD x (mem_C3Levi_iff_mem_c3PerpLevi'.1 hx)).symm
+    mem_centralizer_iff.2 fun x hx => (hgD x (mem_C3Levi_iff_mem_c3PerpLevi.1 hx)).symm
   have hgY : g ∈ Y := mem_of_mem_sup_of_mem_centralizer hYD center_C3Levi_eq_bot (hXc hgX) hgD'
   set a₀ : L := e.symm g with ha₀
   have hga₀ : e a₀ = g := by rw [ha₀, MulEquiv.apply_symm_apply]
@@ -239,8 +234,8 @@ theorem mem_map_of_mem_oddCore_of_commute [Finite G] {f : ℕ} (hKc : Nat.card K
     (hD : D = inSubgroup layer (L ⊓ centralizer (X : Set G)))
     {c : centralizer (X : Set G)} (hc : c ∈ oddCore (centralizer (X : Set G)))
     (hct : c * ⟨t, htX⟩ = ⟨t, htX⟩ * c) : (c : G) ∈ (Y.map e.symm.toMonoidHom).map L.subtype := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hOodd : Odd (Nat.card (oddCore (centralizer (X : Set G)))) :=
     CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
   have hLt : centralizer ({t} : Set G) ≤ normalizer (L : Set G) :=
@@ -261,7 +256,7 @@ theorem mem_map_of_mem_oddCore_of_commute [Finite G] {f : ℕ} (hKc : Nat.card K
     rw [hY', card_map_of_injective L.subtype_injective,
       card_map_of_injective e.symm.injective]
     exact hYodd
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ht hyc with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements ht hyc with h1 | h1
   · have hcy : (c : G) = y := by
       calc (c : G) = y * (y⁻¹ * c) := by group
         _ = y := by rw [h1, mul_one]
@@ -404,8 +399,8 @@ theorem mem_center_of_mem_oddCore_of_commute_sup [Finite G] {f : ℕ} (hKc : Nat
     {D : Subgroup G} (hDe : D = ((C3Levi K).map e.symm.toMonoidHom).map L.subtype) :
     ∀ c ∈ oddCore (centralizer (X : Set G)), c * ⟨t, htX⟩ = ⟨t, htX⟩ * c →
       c ∈ center (centralizer (X : Set G)) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hXc : centralizer (((X.subgroupOf L).map e.toMonoidHom : Subgroup (adjointGroup .F4 K)) :
       Set (adjointGroup .F4 K)) ≤ Y ⊔ C3Levi K := by
     rw [hX, map_subgroupOf_map_symm]
@@ -484,8 +479,8 @@ theorem hasBLift_neighbour_nonsplit [Finite G] (hL : standardComponentIsStandard
       normalizer (E : Set (centralizer (X : Set G) ⧸ oddCore (centralizer (X : Set G)))))
     (hEt : E ≤ ⁅E, zpowers (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)⁆) :
     HasBLift E := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit hXJ hcyc hX₀
   have hodd : Odd (Nat.card X₀) := by

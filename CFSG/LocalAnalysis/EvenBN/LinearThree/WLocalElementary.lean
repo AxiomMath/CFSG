@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.WLocalAbelian
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -546,7 +547,7 @@ theorem theta_one_eq_zero [Finite K] [CharP K 2] (hK : 8 ≤ Nat.card K)
     Fintype.sum_equiv (Equiv.inv Kˣ) _ _ (fun σ => by simp)
   have hC : ∑ _σ : Kˣ, c = -c := by
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_units, nsmul_eq_mul,
-      Nat.cast_sub (Fintype.card_pos), FiniteField.cast_card_eq_zero, Nat.cast_one, zero_sub,
+      Nat.cast_sub (Fintype.card_pos), Nat.cast_card_eq_zero, Nat.cast_one, zero_sub,
       neg_one_mul]
   have hD : ∑ σ : Kˣ, (σ : K) ^ 2 * e 1 = 0 := by rw [← Finset.sum_mul, hsq, zero_mul]
   have hE : ∑ σ : Kˣ, (σ : K) ^ 2 * c = 0 := by rw [← Finset.sum_mul, hsq, zero_mul]

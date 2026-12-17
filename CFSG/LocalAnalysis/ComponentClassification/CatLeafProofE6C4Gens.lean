@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofE6C4Frame
 public import CFSG.LieType.Chevalley.E6SignedGraphLongRoot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public noncomputable section
 
@@ -57,10 +59,6 @@ theorem commutator_pinnedX_mul_mem
     (commute_pinnedX_of_not_isRoot hε hδ h6.1 h6.2.1 h6.2.2 e₂ v)]
   exact mul_mem (mem_rootSubgroup.2 ⟨e₁, rfl⟩) (mem_rootSubgroup.2 ⟨e₂, rfl⟩)
 
-theorem conj_mul_eq {G : Type*} [Group G] (n x y : G) :
-    n * (x * y) * n⁻¹ = (n * x * n⁻¹) * (n * y * n⁻¹) := by
-  group
-
 theorem e6C4Rho_zero_gens
     (c : K) :
     (∃ t₁ t₂ : K, e6C4Rho K 0 (tv 0 1 c) =
@@ -81,10 +79,10 @@ theorem e6C4Rho_zero_gens
   refine ⟨⟨ε₂ * c, ε₄ * ((orbitSign K e6C4Word ⟨1, by decide⟩ : K) * c), ?_⟩,
     ⟨η₂ * c, η₄ * ((orbitSign K e6C4Word ⟨1, by decide⟩ : K) * c), ?_⟩⟩
   · change orbitSL2 K e6C4Word ⟨1, by decide⟩ (tv 0 1 c) = _
-    rw [tv_zero_one_eq_uSL, orbitSL2_uSL_pair e6C4Word hp, hm, hq, conj_mul_eq, hx₂, hx₄, hw₂,
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, orbitSL2_uSL_pair e6C4Word hp, hm, hq, aux_conj_mul, hx₂, hx₄, hw₂,
       hw₄]
   · change orbitSL2 K e6C4Word ⟨1, by decide⟩ (tv 1 0 c) = _
-    rw [tv_one_zero_eq_vSL, orbitSL2_vSL_pair e6C4Word hp, hm, hq, conj_mul_eq, hy₂, hy₄,
+    rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, orbitSL2_vSL_pair e6C4Word hp, hm, hq, aux_conj_mul, hy₂, hy₄,
       smul_neg, smul_neg, hw₂, hw₄]
 
 theorem e6C4Rho_mem_fixedGroup

@@ -10,6 +10,10 @@ import CFSG.RankThree.GF2n.Item310BridgesLie
 import CFSG.Adapters.ClassicalCatalogLinearUnitary
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 import CFSG.GF2Type.Aschbacher1976Common.DihedralRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Blueprint.LieModelAPI
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,14 +22,10 @@ namespace CFSG.RankThree.PartTwo.Sec19.SolSeven
 open CFSG CFSG.QuasithinUnique CFSG.RankThree.PartTwo
 open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.CGT.PushingUpLit.SolK (pCoreOf_normalized isMaximalTwoLocal_conj local_le_of_unique
-  mem_centralizer_zpowers_iff isPGroup_pCoreOf' pCoreOf_le_self eq_one_of_odd_card
-  comm_of_cyclic_or_elem two_element_mem_of_sylow tightSmallGroupOrders)
+  mem_centralizer_zpowers_iff pCoreOf_le_self comm_of_cyclic_or_elem two_element_mem_of_sylow
+  tightSmallGroupOrders)
 open CFSG.Assembly (InCatalog pCoreOf)
 open CFSG.CGT.Timmesfeld75 (ListGroup)
-
-theorem nodeStatement_holds :
-    CFSG.CGT.Timmesfeld75.NodeStatement :=
-  CFSG.CGT.Timmesfeld75.node_final_rest ⟨CFSG.CGT.A8S.a8SylowInput, CFSG.CGT.M24S.m24SylowInput⟩
 
 theorem inCatalog_of_listGroup
     {G : Type} [Group G]
@@ -233,11 +233,11 @@ theorem inCatalog_or_tightData
   ·
     have hodd : Odd (Nat.card ↥(Subgroup.centralizer (X : Set G))) := Nat.not_even_iff_odd.1 hev
     have h1 : ∀ r ∈ pCoreOf 2 (Subgroup.centralizer (X : Set G)), r = 1 := fun r hr => by
-      obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G)) ⟨r, hr⟩
-      exact eq_one_of_odd_card hodd (pCoreOf_le_self _ hr) (j := j)
+      obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G)) ⟨r, hr⟩
+      exact eq_one_of_mem_odd_of_pow hodd (pCoreOf_le_self _ hr) (n := j)
         (by simpa using congrArg Subtype.val hj)
     refine Or.inr ⟨fun a ha b hb => by rw [h1 a ha, h1 b hb], fun c hc k hk => ?_⟩
-    rw [eq_one_of_odd_card hodd hc hk]
+    rw [eq_one_of_mem_odd_of_pow hodd hc hk]
     exact Subgroup.one_mem _
 
 end CFSG.RankThree.PartTwo.Sec19.SolSeven

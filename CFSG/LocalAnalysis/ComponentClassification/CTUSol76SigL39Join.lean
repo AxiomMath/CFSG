@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigGoodJoin
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigLift
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigGammaCore
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigGammaLift
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -15,40 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 section Conj
 
 variable {X : Type} [Group X]
-
-private theorem map_conj_map_conj_l39 (E : Subgroup X) (g h : X) :
-    (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      E.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-private theorem map_conj_one_l39 (E : Subgroup X) :
-    E.map (MulAut.conj (1 : X)).toMonoidHom = E := by
-  ext x
-  simp
-
-private theorem map_conj_of_mem_l39 {D : Subgroup X} {d : X} (hd : d ∈ D) :
-    D.map (MulAut.conj d).toMonoidHom = D := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact mul_mem (mul_mem hd hy) (inv_mem hd)
-  · intro hx
-    refine ⟨d⁻¹ * x * d, mul_mem (mul_mem (inv_mem hd) hx) hd, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-private theorem le_normalizer_of_normal_l39 {O : Subgroup X} (hO : O.Normal) (E : Subgroup X) :
-    E ≤ normalizer (O : Set X) := fun a _ => mem_normalizer_iff.mpr fun y =>
-  ⟨fun hy => hO.conj_mem y hy a, fun hy => by
-    have h1 := hO.conj_mem _ hy a⁻¹
-    have e : a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y := by group
-    rwa [e] at h1⟩
 
 end Conj
 
@@ -69,10 +36,10 @@ theorem exists_ker_conj_eq (ψ : Y →* Q) (hker : Odd (Nat.card ψ.ker)) {D₁ 
     obtain ⟨d', hd'D, hd'⟩ := hdD
     have e : d = d' * (d'⁻¹ * d) := by group
     rw [e]
-    refine mul_mem (mem_sup_left hd'D) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left hd'D) (Subgroup.mem_sup_right ?_)
     rw [MonoidHom.mem_ker, map_mul, map_inv, hd', inv_mul_cancel]
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_sup_odd le_sup_left
-    (le_normalizer_of_normal_l39 (MonoidHom.normal_ker ψ) D) hker rfl hD₁M
+    (sd_hBN (MonoidHom.normal_ker ψ) D) hker rfl hD₁M
     (isPGroup_of_isKleinFour hD₁)
   obtain ⟨d, hdD, k, hk, rfl⟩ := mem_sup_of_normal_right.mp hmM
   refine ⟨k, hk, ?_⟩
@@ -81,8 +48,8 @@ theorem exists_ker_conj_eq (ψ : Y →* Q) (hker : Odd (Nat.card ψ.ker)) {D₁ 
       rw [Subgroup.card_map_of_injective (MulAut.conj (d * k)).injective, hD₁.card_four,
         hD.card_four])
   have h2 := congrArg (fun X : Subgroup Y => X.map (MulAut.conj d⁻¹).toMonoidHom) heq
-  rwa [map_conj_map_conj_l39, ← mul_assoc, inv_mul_cancel, one_mul,
-    map_conj_of_mem_l39 (inv_mem hdD)] at h2
+  rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, ← mul_assoc, inv_mul_cancel, one_mul,
+    ggRCS_map_conj_eq_of_mem (inv_mem hdD)] at h2
 
 theorem exists_elemAbelian_eight_lift (ψ : Y →* Q) (hψ : Function.Surjective ψ)
     (hker : Odd (Nat.card ψ.ker)) {Ab : Subgroup Q} (hAb : CFSG.Open.IsElemAbelian 2 Ab)
@@ -139,20 +106,20 @@ theorem reflTransGen_of_twoConnected_quot (ψ : Y →* Q) (hψ : Function.Surjec
         (E₀.map (MulAut.conj g).toMonoidHom)}
       one_mem' := by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj (1 : Y)).toMonoidHom)
-        exact (congrArg (Relation.ReflTransGen (CommFourAdj Y) E₀) (map_conj_one_l39 E₀)).mpr
+        exact (congrArg (Relation.ReflTransGen (CommFourAdj Y) E₀) (conj_map_one E₀)).mpr
           Relation.ReflTransGen.refl
       mul_mem' := fun {g h} hg hh => by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj (g * h)).toMonoidHom)
-        rw [← map_conj_map_conj_l39 E₀ g h]
+        rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul E₀ g h]
         exact hg.trans (reflTransGen_commFourAdj_map_conj hh g)
       inv_mem' := fun {g} hg => by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj g⁻¹).toMonoidHom)
         have h := reflTransGen_commFourAdj_map_conj hg g⁻¹
-        rw [map_conj_map_conj_l39 E₀ g⁻¹ g, inv_mul_cancel, map_conj_one_l39 E₀] at h
+        rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul E₀ g⁻¹ g, inv_mul_cancel, conj_map_one E₀] at h
         exact reflTransGen_commFourAdj_symm h }
   have hkerL : ψ.ker ≤ L := by
     refine le_of_forall_inf_centralizer_le hker
-      (le_normalizer_of_normal_l39 (MonoidHom.normal_ker ψ) A) hA hA8 fun H hHA hH => ?_
+      (sd_hBN (MonoidHom.normal_ker ψ) A) hA hA8 fun H hHA hH => ?_
     rintro c ⟨-, hc⟩
     show Relation.ReflTransGen (CommFourAdj Y) E₀ (E₀.map (MulAut.conj c).toMonoidHom)
     have hE₀H : CommFourAdj Y E₀ H := ⟨hE₀, hH, fun e he => mem_centralizer_iff.mpr fun h hh =>
@@ -224,7 +191,7 @@ theorem not_kDisc_of_twoConnected {K' V B : Subgroup G} (hP : SigPair N K K' V B
         Relation.ReflTransGen (CommFourIn (K ⊓ centralizer (U : Set G))) E F := by
   intro hdisc
   obtain ⟨hK, hK', hne, -, -, hBQ, -, hB, -, -, E, hE, hEB, hEK⟩ := hP
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   obtain ⟨U, hU, hUY⟩ := exists_isKleinFour_inf_centralizer hK' hB2 hBQ
   have hUQ : U ≤ coreActionKernel K :=
     (hUY.trans inf_le_left).trans (le_coreActionKernel_of_ne hK hK' hne)
@@ -272,7 +239,7 @@ theorem not_isTwoDisconnected_coreQuot_of_not_isSolomonI (hBig : QuasisimpleBigC
     exact h3
   obtain ⟨T⟩ : Nonempty (Sylow 2 (coreQuot K)) := inferInstance
   have hΓ := gamma_eq_top_of_not_isSolomonI hBig hq hO hcat
-    (R12.isPGroup_center_of_pPrimeCore_eq_bot hO) h3' hI T
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO) h3' hI T
   exact not_isTwoDisconnected_of_gamma_eq_top T (fun E F hE hES hF hFS =>
     sylowFourJoined_of_SCN hSJ hq hO hcat h3'' T hE hES hF hFS) hΓ
 

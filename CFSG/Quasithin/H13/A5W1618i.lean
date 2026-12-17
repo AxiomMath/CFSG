@@ -17,19 +17,6 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem commutatorElement_mul_of_mem_center {M : Type*} [Group M] {x y c d : M}
-    (hc : c ∈ Subgroup.center M) (hd : d ∈ Subgroup.center M) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  rw [Subgroup.mem_center_iff] at hc hd
-  have h1 : c * (y * d) = y * d * c := (hc _).symm
-  have h2 : d * x⁻¹ = x⁻¹ * d := (hd _).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * c * (y * d) * (x * c)⁻¹ * (y * d)⁻¹
-      = x * (c * (y * d)) * c⁻¹ * x⁻¹ * d⁻¹ * y⁻¹ := by group
-    _ = x * (y * d * c) * c⁻¹ * x⁻¹ * d⁻¹ * y⁻¹ := by rw [h1]
-    _ = x * y * (d * x⁻¹) * d⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * d) * d⁻¹ * y⁻¹ := by rw [h2]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem comm_mem_commutator_of_perfect {K Q : Subgroup G} {a : G} (hQK : Q ≤ K)
     (hQn : K ≤ Subgroup.normalizer (Q : Set G)) (hKp : ⁅K, K⁆ = K)
     (ha : a ∈ Subgroup.normalizer (K : Set G)) (h : ∀ k ∈ K, k⁻¹ * a * k * a⁻¹ ∈ Q) :
@@ -88,7 +75,7 @@ theorem comm_mem_commutator_of_perfect {K Q : Subgroup G} {a : G} (hQK : Q ≤ K
       rw [hdx, hdy, commutatorElement_def, commutatorElement_def]; group
     have e2 : π ⟨⁅x * dx, y * dy⁆, by
         rw [← e1]; exact haK _ hxy⟩ = π ⟨⁅x, y⁆, hxy⟩ := by
-      have h3 := commutatorElement_mul_of_mem_center (x := π ⟨x, hx⟩) (y := π ⟨y, hy⟩)
+      have h3 := CFSG.commutatorElement_mul_center (d := π ⟨x, hx⟩) (d' := π ⟨y, hy⟩)
         (hcen ⟨dx, hdxK⟩ hdxQ) (hcen ⟨dy, hdyK⟩ hdyQ)
       rw [← map_mul, ← map_mul, ← map_commutatorElement, ← map_commutatorElement] at h3
       convert h3 using 2

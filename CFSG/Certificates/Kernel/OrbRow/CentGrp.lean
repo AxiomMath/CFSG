@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,13 +23,6 @@ theorem mem_of_orderOf_coprime (N : Subgroup H) [N.Normal] {x : H} {a : ℕ} (hx
   exact (QuotientGroup.eq_one_iff x).1 h3
 
 @[expose] def c3 : Equiv.Perm (Fin 5) := Equiv.swap 0 1 * Equiv.swap 1 2
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 5)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have : Nat.factorial 5 = 120 := by decide
-  omega
 
 theorem dvd_card_of_orderOf {G : Type*} [Group G] (S : Subgroup G) {g : G} (hg : g ∈ S) {p : ℕ}
     (hp : orderOf g = p) : p ∣ Nat.card S := by
@@ -50,7 +45,7 @@ theorem closure_c3_rot : closure {c3, finRotate 5} = alternatingGroup (Fin 5) :=
     (orderOf_eq_prime (by decide) (by decide))
   have h5 : 5 ∣ Nat.card G' := dvd_card_of_orderOf G' m2
     (orderOf_eq_prime (by decide) (by decide))
-  have h60 : Nat.card G' ∣ 60 := card_alt5 ▸ Subgroup.card_dvd_of_le hle
+  have h60 : Nat.card G' ∣ 60 := card_alternatingGroup_fin_five ▸ Subgroup.card_dvd_of_le hle
   have h30 : 30 ∣ Nat.card G' := by
     have := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 2 3) h2 h3
     exact Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 6 5) this h5
@@ -72,7 +67,7 @@ theorem closure_c3_rot : closure {c3, finRotate 5} = alternatingGroup (Fin 5) :=
       exact Nat.card_congr (subgroupOfEquivOfLe hle).toEquiv
     have hidx : N.index = 2 := by
       have := N.card_mul_index
-      rw [hN, card_alt5] at this
+      rw [hN, card_alternatingGroup_fin_five] at this
       omega
     have hn : N.Normal :=
       ⟨fun x hxH g => by
@@ -81,9 +76,9 @@ theorem closure_c3_rot : closure {c3, finRotate 5} = alternatingGroup (Fin 5) :=
         (alternatingGroup.isSimpleGroup (by simp)) N hn with hb | ht
     · rw [hb, Subgroup.card_bot] at hN
       omega
-    · rw [ht, Subgroup.card_top, card_alt5] at hN
+    · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at hN
       omega
-  · exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_alt5, h])
+  · exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_alternatingGroup_fin_five, h])
 
 theorem range_eq_alt {G : Type*} [Group G] (φ : G →* Equiv.Perm (Fin 5))
     (h1 : c3 ∈ φ.range) (h2 : finRotate 5 ∈ φ.range) (h3 : Equiv.swap 0 1 ∉ φ.range) :
@@ -154,21 +149,6 @@ theorem conj_mem_of_closure {R : Subgroup H} {X Y : Set H} (hR : R = closure Y)
   exact fun x hx r hr => hX hx r hr
 
 omit [Finite H] in
-theorem centralizer_normal (R : Subgroup H) [hRn : R.Normal] :
-    (centralizer (R : Set H)).Normal := by
-  constructor
-  intro z hz g
-  rw [mem_centralizer_iff] at hz ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g ∈ R := by
-    have := hRn.conj_mem r hr g⁻¹
-    simpa using this
-  have hc := hz _ hr'
-  calc r * (g * z * g⁻¹) = g * ((g⁻¹ * r * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * r * g)) * g⁻¹ := by rw [hc]
-    _ = g * z * g⁻¹ * r := by group
-
-omit [Finite H] in
 theorem centralizer_le (K R T : Subgroup H) [K.Normal] [R.Normal] (hRK : R ≤ K)
     (hK : Nat.card K = 2 ^ 5 * 3 ^ 5) (hR : Nat.card R = 3 ^ 5) (hTK : T ≤ K)
     (hT : Nat.card T = 2 ^ 5) (hTc : ∀ t ∈ T, t ∈ centralizer (R : Set H) → t = 1)
@@ -177,9 +157,9 @@ theorem centralizer_le (K R T : Subgroup H) [K.Normal] [R.Normal] (hRK : R ≤ K
     centralizer (R : Set H) ≤ R := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set Z := centralizer (R : Set H)
-  have hZn : Z.Normal := centralizer_normal R
+  have hZn : Z.Normal := normal_centralizer_of_normal R
   have hQ : Nat.card (H ⧸ φ.ker) = 60 := by
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hrange, card_alt5]
+    rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hrange, card_alternatingGroup_fin_five]
   have hKc : Nat.card φ.ker = 2 ^ 5 * 3 ^ 5 := by rw [hker]; exact hK
   have hH : Nat.card H = 466560 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker, hQ, hKc]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FLcP0Main
 public import CFSG.Quasithin.Background.FLcR2Mat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -81,7 +82,7 @@ theorem dec_inv [Finite G] {x : G} {l : ↥L} (h : Dec L S UL x l) : Dec L S UL 
 theorem dec_pow [Finite G] {x : G} {l : ↥L} (h : Dec L S UL x l) (k : ℕ) :
     Dec L S UL (x ^ k) (l ^ k) := by
   obtain ⟨c, hc, rfl⟩ := h
-  obtain ⟨c', hc', h'⟩ := exists_pow_mul_of_normal D.kc_norm (Subgroup.mem_sup_left l.2) hc k
+  obtain ⟨c', hc', h'⟩ := exists_pow_mul_mem D.kc_norm (Subgroup.mem_sup_left l.2) hc k
   exact ⟨c', hc', h'⟩
 
 omit D in
@@ -133,7 +134,7 @@ theorem two_elt_of_Ut [Finite G] {x : G} {l : ↥L} (hd : Dec L S UL x l) (hU : 
     have := congrArg Subtype.val hb
     simpa using this
   obtain ⟨c', hc', hxm⟩ :=
-    exists_pow_mul_of_normal D.kc_norm (Subgroup.mem_sup_left l.2) hc (2 ^ (a + b))
+    exists_pow_mul_mem D.kc_norm (Subgroup.mem_sup_left l.2) hc (2 ^ (a + b))
   have hlm : (l : G) ^ 2 ^ (a + b) = 1 := by
     rw [pow_add, pow_mul, hb']
   rw [hlm, one_mul] at hxm

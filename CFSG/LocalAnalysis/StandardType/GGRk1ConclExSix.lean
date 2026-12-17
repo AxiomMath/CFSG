@@ -8,6 +8,7 @@ import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
 public import CFSG.LocalAnalysis.StandardType.GGMemberE7TwoRankOne
 import CFSG.LocalAnalysis.StandardType.GGNSJoinBaseLabel
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 

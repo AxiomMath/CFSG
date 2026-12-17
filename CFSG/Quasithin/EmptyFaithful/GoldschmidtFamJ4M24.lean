@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Main
 public import CFSG.Quasithin.Background.A312SporGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -69,11 +70,11 @@ theorem a312C14_of_lFamily (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24La
     (hq : CFSG.IsQuasisimple G24) {T : Subgroup G24}
     (hT : IsSylowTwoOf T ⊤) {B : Subgroup G24} (hB : B ∈ lFamily T) (hBtop : B ≠ ⊤) :
     A312C14 B ⊤ := by
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf (m24_S_sylow' hM24Lat) hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq (m24_S_sylow' hM24Lat) hT
   let e : G24 ≃* G24 := (MulAut.conj g).symm
   have hT' : T.map e.toMonoidHom = (m24CtxE hM24Lat).S := by
     rw [← hg]
-    exact map_map_symm (MulAut.conj g) (m24CtxE hM24Lat).S
+    exact map_symm_map_equiv (MulAut.conj g) (m24CtxE hM24Lat).S
   have hB' : B.map e.toMonoidHom ∈ lFamily (m24CtxE hM24Lat).S := by
     have h1 := cComp_map_mulEquiv e (show B ∈ cComp (B ⊔ T) from hB)
     rw [Subgroup.map_sup, hT'] at h1
@@ -82,7 +83,7 @@ theorem a312C14_of_lFamily (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24La
     intro htop
     apply hBtop
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   exact A312C14.of_equiv (mapEquiv e B) (topMapEquiv e) (a312C14_of_lFamily_S hM24Lat hq _ hB' hne)
 

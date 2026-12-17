@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusGlobal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -32,8 +35,8 @@ theorem blockSpecialLinear_pair_le_sup {m : ℕ} {F : Type*} [Field F] {a b c : 
       {x y : Matrix.SpecialLinearGroup (Fin m) F}, x ∈ A → y ∈ B → ⁅x, y⁆ ∈ A ⊔ B := by
     intro A B x y hx hy
     rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right hy))
-      (inv_mem (mem_sup_left hx))) (inv_mem (mem_sup_right hy))
+    exact mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy))
+      (inv_mem (Subgroup.mem_sup_left hx))) (inv_mem (Subgroup.mem_sup_right hy))
   rw [LinearPilot.blockSpecialLinear_eq_closure, Subgroup.closure_le]
   rintro _ ⟨i, j, hij, x, hi, hj, rfl⟩
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
@@ -69,12 +72,6 @@ theorem consecutiveBlock_two_eq_pair {m i : ℕ} (h : i + 2 ≤ m) :
   rw [mem_consecutiveBlock, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff, Fin.ext_iff]
   simp only
   omega
-
-theorem commutator_sup_of_perfect {M : Type*} [Group M] {A B : Subgroup M} (hA : ⁅A, A⁆ = A)
-    (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B :=
-  le_antisymm (Subgroup.commutator_le_self _) (sup_le
-    (hA.symm.le.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
-    (hB.symm.le.trans (Subgroup.commutator_mono le_sup_right le_sup_right)))
 
 end Model
 
@@ -140,9 +137,9 @@ theorem MinusFieldCover.minusLevelCore_pair_le_sup [CharP F 2] (C : MinusFieldCo
       (fun h => hne a' h.symm) (fun h => hne b'' h.symm)).trans (sup_le_sup ?_ ?_)
     · exact siegelBlockGL_le_map_statedOmega hF (hcard a')
     · exact siegelBlockGL_le_map_statedOmega hF (hcard b'')
-  have hA := commutator_subgroupOf_eq_of_le_perfect hUE (commutator_centralizerPerfectCore _)
-  have hB := commutator_subgroupOf_eq_of_le_perfect (sup_le hPaE hPbE)
-    (commutator_sup_of_perfect (commutator_centralizerPerfectCore _)
+  have hA := commutator_subgroupOf_self hUE (commutator_centralizerPerfectCore _)
+  have hB := commutator_subgroupOf_self (sup_le hPaE hPbE)
+    (commutator_sup_eq_of_perfect (commutator_centralizerPerfectCore _)
       (commutator_centralizerPerfectCore _))
   have hle := le_of_map_le_of_perfect C.ker_comp_subtype_le hA hB (by
     rw [Subgroup.subgroupOf_sup hPaE hPbE, Subgroup.map_sup, ← Subgroup.map_map,
@@ -290,9 +287,9 @@ theorem exists_weakCT_minus_of_covers_of_three_le (hr : 3 ≤ r) {f : ℕ}
   obtain ⟨Ψ', -, hcen, hmodel⟩ := exists_weakCT_spinPlus_of_pieces_two_pow (n := r + 2)
     (by omega) (by omega : 1 ≤ 2 * f) hF hF4 (minusNode (hC 0)) hG₀ hcomm hpair
   have hZ : center G₀ = ⊥ := by
-    rw [hcen, center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
+    rw [hcen, SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
   have hG₀L : LieModel G₀ .POmegaPlus (r + 2) 2 (2 * f) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   have hE : minusNeighbourCore e (0 : Fin (r + 1)) ≤ G₀ := by
     refine (minusNeighbourCore_zero_le_iSup (by omega) hC hq hF hF4).trans ?_

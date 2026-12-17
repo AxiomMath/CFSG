@@ -24,7 +24,7 @@ theorem uSub_inf_centralizer_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Univer
           (MulAut.conj g).toMonoidHom := by
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
-  rw [S5B.uSub_smul h.le hLn, zm_smul, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, zm_smul, centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
 
 theorem zm_inf_zm_inf_zm_smul (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
@@ -233,7 +233,7 @@ theorem three56ResL_of_core (h14 : MS14AS) (hSQ : SQTKQuot)
   obtain ⟨-, -, -, -, hμρ, hρα, -, -, -, hαγ, -, -⟩ := S512T.pair_facts h hb4 hcμ
   rw [hmid] at hρα hαγ
   have hdwγ : (puAmalgam h.le).treeGraph.dist (baseA _) (w • γ) = 2 := by
-    have := dist_smul _ w (baseA (puAmalgam h.le)) γ
+    have := PU.dist_smul _ w (baseA (puAmalgam h.le)) γ
     rw [(mem_stab _).1 hwst] at this
     rw [this, hαγ]
   have hmidw : geo _ μ₁ (w • γ) 2 = baseA _ := by

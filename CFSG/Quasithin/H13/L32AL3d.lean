@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AL3c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -87,7 +88,7 @@ theorem l2Cfg (hA37 : A37ForSQTK) (hA38 : A38ForSQTK) (h76 : Lemma14_7_6)
   have hR1T : (pCoreOf 2 (l1 T L V ⊔ T)).relIndex T = 2 := by
     have hMod := stmtL32NModule_of_inputs h1332 h1334
     have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-    obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+    obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
     have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
     have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
     exact hl1eq ▸ S14.index2_eq

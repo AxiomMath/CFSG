@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryOuter
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryFamily
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -154,7 +155,7 @@ noncomputable def uniUpperModel (hp : p.Prime) (hp7 : 7 ≤ p) (hpq : p ∣ ℓ 
       localDeltaIn_eq_bot_of_not_le_primeFormD h hn hne hp hp2 hpq hq0 hD hDl hH
     cyc := fun A hA hfin => by
       have hcyc : IsCyclic (K ≃+* K) :=
-        CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+        fieldAut_isCyclic K
       refine ⟨K ≃+* K, inferInstance, hcyc,
         (primeFormFieldFactor h isPrimeFormGram_one hn hne).comp A.subtype, fun x hx => ?_⟩
       have hx' : (x : MulAut (primeFormP h (idGram K p))) ∈

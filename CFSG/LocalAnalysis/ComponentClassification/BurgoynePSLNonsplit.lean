@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLQuad
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -90,18 +92,13 @@ theorem quadMat_mul_self :
     · simp [diagonal_apply_ne _ hij, one_apply_ne hij]
   rw [this, map_smul, map_one]
 
-omit [Finite K] in
-theorem l_ne_zero_of_not_isSquare (hl : ¬ IsSquare l) : l ≠ 0 := by
-  rintro rfl
-  exact hl ⟨0, by ring⟩
-
 variable (l m) in
 @[expose] def quadGL (hl : ¬ IsSquare l) : GL (Fin (m * 2)) K :=
   ⟨quadMat l m, l⁻¹ • quadMat l m,
     by rw [Matrix.mul_smul, quadMat_mul_self, smul_smul, inv_mul_cancel₀
-      (l_ne_zero_of_not_isSquare hl), one_smul],
+      (ne_zero_of_not_isSquare hl), one_smul],
     by rw [Matrix.smul_mul, quadMat_mul_self, smul_smul, inv_mul_cancel₀
-      (l_ne_zero_of_not_isSquare hl), one_smul]⟩
+      (ne_zero_of_not_isSquare hl), one_smul]⟩
 
 omit [Finite K] in
 theorem coe_quadGL (hl : ¬ IsSquare l) :
@@ -111,7 +108,7 @@ theorem coe_quadGL (hl : ¬ IsSquare l) :
 omit [Finite K] in
 theorem quadGL_sq (hl : ¬ IsSquare l) :
     ∃ ν : Kˣ, quadGL l m hl * quadGL l m hl = GeneralLinearGroup.scalar (Fin (m * 2)) ν := by
-  refine ⟨Units.mk0 l (l_ne_zero_of_not_isSquare hl), Units.ext ?_⟩
+  refine ⟨Units.mk0 l (ne_zero_of_not_isSquare hl), Units.ext ?_⟩
   rw [Units.val_mul, coe_quadGL, quadMat_mul_self]
   ext i j
   simp [GeneralLinearGroup.scalar, Matrix.smul_apply, Matrix.one_apply, diagonal_apply]
@@ -306,7 +303,7 @@ theorem nonsplit_oddCoreIn (hl : ¬ IsSquare l) (hm : 2 ≤ m)
       (conjAut (m * 2) K D * fieldAut (m * 2) K τ) (proj (m * 2) K g) = proj (m * 2) K g :=
     fun g hg => apply_proj_eq_of_commute hinj (commute_oddCoreIn_of_component hn hB _
       (range_blockSLE_le hl hm) (normalizes_range_blockSLE hl hm) hq
-      (even_card_of_isQuasisimple hq) hy hg)
+      (GH74.GLS.Prop27.even_card_of_quasisimple hq) hy hg)
   have hfix : ∀ {i j : Fin m} (hij : i ≠ j), τ = 1 ∧
       (D : Matrix (Fin (m * 2)) (Fin (m * 2)) K) * blockRep l m (single i j 1) =
         blockRep l m (single i j 1) * (D : Matrix (Fin (m * 2)) (Fin (m * 2)) K) := by

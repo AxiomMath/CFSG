@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBRowDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwenty
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Three
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

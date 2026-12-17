@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecE42S1b
 public import CFSG.Quasithin.Vol2.Ch11SecE42S1a
 public import CFSG.Quasithin.Vol2.Ch11SecE42Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -72,7 +75,7 @@ theorem le_centralizer_of_case21 (h3214 : TmpL6_3_2_14) (h : Hyp11 G T L I n) {z
     exact (Subgroup.mem_normalizer_iff.mp (hLbOL (hfLb k)) (f a)).mp ha⟩
   have hOLs : Group.IsSolvable ↥OL := by
     have hs : Group.IsSolvable ↥(CFSG.oddCore ↥Lb) :=
-      CFSG.FeitThompson.isSolvable_of_odd_natCard _ (SecD.odd_card_oddCore _)
+      CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddStandard.SmallF3.Omega.ff_odd_card_oddCore _)
     exact Group.isSolvable_of_isSolvable_injective (f := (Subgroup.equivMapOfInjective
       (CFSG.oddCore ↥Lb) Lb.subtype Lb.subtype_injective).symm.toMonoidHom)
       (Subgroup.equivMapOfInjective _ _ Lb.subtype_injective).symm.injective
@@ -89,7 +92,7 @@ theorem le_centralizer_of_case21 (h3214 : TmpL6_3_2_14) (h : Hyp11 G T L I n) {z
     exact Group.isSolvable_of_ker_le_range fA.ker.subtype fA (by rw [Subgroup.range_subtype])
   have hAsol : A.map Kp.subtype ≤ solvRad Kp := by
     refine le_solvRad (Subgroup.map_subtype_le _) ?_ ?_
-    · rw [map_subtype_subgroupOf']
+    · rw [map_subtype_subgroupOf_eq]
       exact hAn
     · exact Group.isSolvable_of_isSolvable_injective (f := (Subgroup.equivMapOfInjective A
         Kp.subtype Kp.subtype_injective).symm.toMonoidHom)
@@ -100,7 +103,7 @@ theorem le_centralizer_of_case21 (h3214 : TmpL6_3_2_14) (h : Hyp11 G T L I n) {z
     (Subgroup.map_mono (fun x hx => Subgroup.mem_subgroupOf.mpr
       (hKKp (Subgroup.mem_subgroupOf.mp hx)))).trans hLbOL
   have hO2z : pCoreOf 2 (Kp ⊔ T) ≤ Subgroup.centralizer ({z} : Set G) :=
-    (pCoreOf_two_le_of_sylowIn hS.1 hS.2.1 hS.2.2).trans (le_centralizer_of_mem hz.2)
+    (pCoreOf_two_le_of_sylowIn hS.1 hS.2.1 hS.2.2).trans (le_centralizer_of_mem_centralizer hz.2)
   intro k hk
   have hk' : f ⟨k, hk⟩ ∈ ((modO2Image (Kp ⊔ T) K ⊔ OL : Subgroup _) : Set _) := by
     rw [← h21.2]
@@ -123,7 +126,7 @@ theorem le_centralizer_of_case21 (h3214 : TmpL6_3_2_14) (h : Hyp11 G T L I n) {z
     rw [map_mul, ho'eq]
     exact hbo
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at heq
-  rw [← SecD.pCoreOf_subgroupOf, Subgroup.mem_subgroupOf] at heq
+  rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at heq
   have hq := hO2z heq
   have e : k = (b : G) * (o : G) *
       (((b * o)⁻¹ * ⟨k, Subgroup.mem_sup_left hk⟩ : ↥(Kp ⊔ T)) : G) := by

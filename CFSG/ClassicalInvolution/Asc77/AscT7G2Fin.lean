@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7F2Bsub
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Act
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Idx4
 public import CFSG.ClassicalInvolution.Asc77.AscT7G2Swap
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -110,7 +112,7 @@ theorem c25_20_of_ex (h11 : C25_11 p f) (h16 : C25_16 p f) (hex : C25_20_ex p f)
         · exact Subgroup.subset_closure (Or.inl hyR)
         · have hs1 : s⁻¹ ∉ R ⊔ R' := fun h1 => hsn (by simpa using (R ⊔ R').inv_mem h1)
           have hmem : s⁻¹ * y ∈ R ⊔ R' :=
-            (mul_mem_iff_of_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
+            (mul_mem_iff_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
               (iff_of_false hs1 hyR)
           have e : y = s * (s⁻¹ * y) := by group
           rw [e]
@@ -150,7 +152,7 @@ theorem c25_20_ex_of_c25_20 (h : C25_20 p f) : C25_20_ex p f := by
   refine ⟨t', ht'S, ht'2, ⟨g, hg⟩, ht'R, s, hsS, hsR, ?_, hst', hs2⟩
   intro hs
   apply hnot
-  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := Out.exists_mul_of_mem_sup_of_commute hcomm hs
+  obtain ⟨ρ, hρ, ρ', hρ', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hs
   have h1 : ρ' * r = r * ρ' := (hcomm r hr ρ' hρ').symm
   have e : ⁅ρ * ρ', r⁆ = ⁅ρ, r⁆ := by
     simp only [commutatorElement_def]

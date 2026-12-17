@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGDepASmall
 public import Certificates.Data.DepASmall
 public import CFSG.LocalAnalysis.StandardType.GGDepAPerm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -25,11 +28,7 @@ private lemma l05nNA_dot_eq_one {p N : ℕ} (a v : GGDepAE p N) (i : Fin N)
     rw [hzero x hx, zero_mul])]
   rw [Finset.sum_singleton]
 
-private lemma l05nNA_dot_sub {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  simp only [ggDepAdot, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
-
-private lemma l05nNA_dot_add {p N : ℕ} (a v w : GGDepAE p N) :
+public lemma l05nNA_dot_add {p N : ℕ} (a v w : GGDepAE p N) :
     ggDepAdot a (v + w) = ggDepAdot a v + ggDepAdot a w := by
   simp only [ggDepAdot, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
@@ -37,7 +36,7 @@ private lemma l05nNA_dot_one {p N : ℕ} (a : GGDepAE p N) :
     ggDepAdot a (1 : GGDepAE p N) = ∑ j : Fin N, a j := by
   simp only [ggDepAdot, Pi.one_apply, mul_one]
 
-private lemma l05nNA_dot_single {p N : ℕ} (a : GGDepAE p N) (i : Fin N) :
+public lemma l05nNA_dot_single {p N : ℕ} (a : GGDepAE p N) (i : Fin N) :
     ggDepAdot a (Pi.single i 1) = a i := by
   rw [ggDepAdot]
   rw [← Finset.sum_subset (Finset.subset_univ ({i} : Finset (Fin N))) (by
@@ -697,66 +696,13 @@ theorem ggDepANAa_complete {p N : ℕ} [Fact p.Prime] (hpN : p ∣ N) (hN : 5 �
       rw [ZMod.natCast_mod, Nat.cast_add, ZMod.natCast_zmod_val, hcast]
       exact hcoord
 
-private lemma l05nNB_sum_zipWith_fin {p : ℕ} :
-    ∀ (a b : List ℕ), a.length = b.length →
-      ((List.zipWith (fun x y => ((x * y : ℕ) : ZMod p)) a b).sum) =
-        ∑ j : Fin a.length,
-          ((a.getD j.val 0 : ℕ) : ZMod p) * ((b.getD j.val 0 : ℕ) : ZMod p) := by
-  intro a
-  induction a with
-  | nil =>
-      intro b h
-      have hb : b = [] := List.length_eq_zero_iff.mp h.symm
-      subst hb
-      simp
-  | cons x as ih =>
-      intro b h
-      cases b with
-      | nil => simp at h
-      | cons y bs =>
-          have h' : as.length = bs.length := Nat.succ.inj h
-          rw [List.zipWith, List.sum_cons, ih bs h', List.length_cons,
-            Fin.sum_univ_succ (n := as.length)]
-          simp only [Fin.val_zero, List.getD_cons_zero, Fin.val_succ, List.getD_cons_succ]
-          rw [Nat.cast_mul]
-
 theorem ggDepANDot_cast {p N : ℕ} [Fact p.Prime] (a b : List ℕ) (ha : a.length = N)
     (hb : b.length = N) :
     ((ggDepANDot p a b : ℕ) : ZMod p) = ggDepAdot (ggDepANToZ p N a) (ggDepANToZ p N b) := by
   subst N
   have hlen : a.length = b.length := hb.symm
   unfold ggDepANDot ggDepAdot ggDepANToZ
-  rw [ZMod.natCast_mod, Nat.cast_list_sum, List.map_zipWith, l05nNB_sum_zipWith_fin a b hlen]
-
-private lemma l05nNB_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
-private lemma l05nNB_refl_apply {p N : ℕ} (c f v : GGDepAE p N) :
-    ggDepARefl c f v = v - ggDepAdot f v • c := by
-  simp [ggDepARefl, l05nNB_form_apply]
-
-private lemma l05nNB_dot_sub {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  rw [← l05nNB_form_apply a (v - w), map_sub, l05nNB_form_apply a v, l05nNB_form_apply a w]
-
-private lemma l05nNB_dot_add {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v + w) = ggDepAdot a v + ggDepAdot a w := by
-  rw [← l05nNB_form_apply a (v + w), map_add, l05nNB_form_apply a v, l05nNB_form_apply a w]
-
-private lemma l05nNB_dot_smul {p N : ℕ} (a : GGDepAE p N) (k : ZMod p) (v : GGDepAE p N) :
-    ggDepAdot a (k • v) = k * ggDepAdot a v := by
-  rw [← l05nNB_form_apply a (k • v), map_smul, l05nNB_form_apply a v]
-  simp
-
-private lemma l05nNB_dot_sub_left {p N : ℕ} (a b v : GGDepAE p N) :
-    ggDepAdot (a - b) v = ggDepAdot a v - ggDepAdot b v := by
-  simp only [ggDepAdot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-private lemma l05nNB_dot_smul_left {p N : ℕ} (k : ZMod p) (a v : GGDepAE p N) :
-    ggDepAdot (k • a) v = k * ggDepAdot a v := by
-  simp only [ggDepAdot, Pi.smul_apply, smul_eq_mul, mul_assoc]
-  rw [← Finset.mul_sum]
+  rw [ZMod.natCast_mod, Nat.cast_list_sum, List.map_zipWith, pk3_sum_zipWith_fin a b hlen]
 
 private lemma l05nNB_form_ne_zero {p N : ℕ} (f : GGDepAE p N) (hf : f ≠ 0) :
     ggDepAform f ≠ 0 := by
@@ -764,7 +710,7 @@ private lemma l05nNB_form_ne_zero {p N : ℕ} (f : GGDepAE p N) (hf : f ≠ 0) :
   apply hf
   ext j
   have h1 := congrArg (fun g : GGDepAE p N →ₗ[ZMod p] ZMod p => g (Pi.single j 1)) h
-  rw [l05nNB_form_apply] at h1
+  rw [lr7sv_form_apply] at h1
   have h2 : ggDepAdot f (Pi.single j 1) = f j := by
     rw [ggDepAdot, Finset.sum_eq_single j]
     · simp
@@ -798,23 +744,10 @@ private lemma l05nNB_isTv_one_add {p N : ℕ} [Fact p.Prime] (d f : GGDepAE p N)
     exact finrank_span_singleton hd
   · intro w
     have hg : ∀ x, (1 + (ggDepAform f).smulRight d) x = x + ggDepAdot f x • d := by
-      intro x; simp [l05nNB_form_apply]
+      intro x; simp [lr7sv_form_apply]
     rw [hg, hg]
     simp only [l05nNB_dot_smul, hfd, mul_zero, zero_smul,
       add_zero, add_sub_cancel_left]
-
-private lemma l05nNB_refl_mul_same {p N : ℕ} (c f1 f2 : GGDepAE p N)
-    (h1 : ggDepAdot f1 c = 2) (_h2 : ggDepAdot f2 c = 2) :
-    ggDepARefl c f1 * ggDepARefl c f2 =
-      1 + (ggDepAform (f2 - f1)).smulRight c := by
-  apply LinearMap.ext; intro v
-  ext j
-  have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [mul_apply_eq_comp, l05nNB_refl_apply, LinearMap.add_apply,
-    LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-    l05nNB_dot_sub, l05nNB_dot_smul, l05nNB_dot_sub_left, l05nNB_form_apply, h1]
-  rw [hone]
-  ring
 
 private lemma l05nNB_refl_mul_prop {p N : ℕ} [Fact p.Prime] (c1 c2 f1 f2 : GGDepAE p N)
     (k : ZMod p) (_h1 : ggDepAdot f1 c1 = 2) (hf : f2 = k • f1) (hk0 : k ≠ 0)
@@ -825,9 +758,9 @@ private lemma l05nNB_refl_mul_prop {p N : ℕ} [Fact p.Prime] (c1 c2 f1 f2 : GGD
   apply LinearMap.ext; intro v
   ext j
   have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
-  simp only [mul_apply_eq_comp, l05nNB_refl_apply, LinearMap.add_apply,
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, LinearMap.add_apply,
     LinearMap.smulRight_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-    l05nNB_dot_sub, l05nNB_dot_smul, l05nNB_dot_smul_left, l05nNB_form_apply]
+    l05nNA_dot_sub, l05nNB_dot_smul, l05nNB_dot_smul_left, lr7sv_form_apply]
   rw [hone, hk]
   field_simp
   ring
@@ -835,29 +768,11 @@ private lemma l05nNB_refl_mul_prop {p N : ℕ} [Fact p.Prime] (c1 c2 f1 f2 : GGD
 private lemma l05nNB_refl_smul_center {p N : ℕ} (c f : GGDepAE p N) (lam : ZMod p) :
     ggDepARefl (lam • c) f = ggDepARefl c (lam • f) := by
   apply LinearMap.ext; intro v
-  rw [l05nNB_refl_apply, l05nNB_refl_apply, l05nNB_dot_smul_left]
+  rw [l05nPT_refl_apply, l05nPT_refl_apply, l05nNB_dot_smul_left]
   congr 1
   rw [smul_smul, mul_comm]
 
-private lemma l05nNB_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  have hp2' : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : Nat.Prime p).two_le
-    omega
-  exact hp2 hp2'
-
-private lemma l05nNB_natCast_mod_ne_zero {p x : ℕ} (hx : x % p ≠ 0) : (x : ZMod p) ≠ 0 := by
-  intro h0
-  exact hx (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff x p).mp h0))
-
-private lemma l05nNB_natCast_eq_of_mod_eq {p x y : ℕ} (h : x % p = y % p) :
-    (x : ZMod p) = (y : ZMod p) :=
-  (ZMod.natCast_eq_natCast_iff' x y p).mpr h
-
-private lemma l05nNB_firstNZ_spec {p : ℕ} {l : List ℕ} {i : ℕ}
+public lemma l05nNB_firstNZ_spec {p : ℕ} {l : List ℕ} {i : ℕ}
     (h : ggDepANFirstNZ p l = some i) :
     i < l.length ∧ (l.getD i 0 % p != 0) = true := by
   rw [ggDepANFirstNZ] at h
@@ -884,7 +799,7 @@ private lemma l05nNB_par_smul {p N : ℕ} [Fact p.Prime] (a b : List ℕ) (ha : 
   have heq : (a.getD i 0 : ZMod p) * (b.getD j.val 0 : ZMod p)
       = (b.getD i 0 : ZMod p) * (a.getD j.val 0 : ZMod p) := by
     rw [← Nat.cast_mul, ← Nat.cast_mul,
-      l05nNB_natCast_eq_of_mod_eq (beq_iff_eq.mp hcross)]
+      castEq (beq_iff_eq.mp hcross)]
   calc ((b.getD j.val 0 : ℕ) : ZMod p)
       = (a.getD i 0 : ZMod p)⁻¹ * ((a.getD i 0 : ZMod p) * (b.getD j.val 0 : ZMod p)) := by
         rw [← mul_assoc, inv_mul_cancel₀ hai, one_mul]
@@ -965,7 +880,7 @@ theorem ggDepANTestPair_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (q1 q2 
         have h2prime : ggDepAdot (lam • ggDepANToZ p N q2.2) (ggDepANToZ p N q1.1) = 2 := by
           rw [l05nNB_dot_smul_left, ← l05nNB_dot_smul, ← hc2eq, h2]
         rw [hc2eq, l05nNB_refl_smul_center,
-          l05nNB_refl_mul_same (p := p) (N := N) (ggDepANToZ p N q1.1) (ggDepANToZ p N q1.2)
+          l05nPC_refl_mul_same (p := p) (N := N) (ggDepANToZ p N q1.1) (ggDepANToZ p N q1.2)
             (lam • ggDepANToZ p N q2.2) h1 h2prime]
         refine l05nNB_isTv_one_add _ _ ?_ ?_ ?_
         · rw [l05nNB_dot_sub_left, h2prime, h1, sub_self]
@@ -973,7 +888,7 @@ theorem ggDepANTestPair_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (q1 q2 
           have hzero : (2 : ZMod p) = 0 := by
             rw [← h1, hc1]
             simp [ggDepAdot]
-          exact l05nNB_two_ne_zero hp2 hzero
+          exact two_ne_zero_of_ne_two hp2 hzero
         · intro hzero
           exact hneqvec (sub_eq_zero.mp hzero).symm
   · cases hf2 : ggDepANFirstNZ p q1.2 with
@@ -1007,7 +922,7 @@ theorem ggDepANTestPair_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (q1 q2 
         rw [l05nNB_refl_mul_prop (p := p) (N := N) (ggDepANToZ p N q1.1) (ggDepANToZ p N q2.1)
           (ggDepANToZ p N q1.2) (ggDepANToZ p N q2.2) mu h1 hf2eq hmu0 hc2']
         refine l05nNB_isTv_one_add _ _ ?_ ?_ hfj_ne
-        · rw [l05nNB_dot_sub, l05nNB_dot_smul, h1, hc2', ← mul_assoc, mul_inv_cancel₀ hmu0,
+        · rw [l05nNA_dot_sub, l05nNB_dot_smul, h1, hc2', ← mul_assoc, mul_inv_cancel₀ hmu0,
             one_mul, sub_self]
         · exact sub_ne_zero.mpr hneqvec
 
@@ -1019,13 +934,6 @@ private lemma l05nNC_cast_hterm (p : ℕ) [Fact p.Prime] (x y z : ℕ) (hy : y �
 private lemma l05nNC_cast_aterm (p : ℕ) [Fact p.Prime] (x y : ℕ) (hy : y ≤ p) :
     (((x + (p - y)) % p : ℕ) : ZMod p) = (x : ZMod p) - (y : ZMod p) := by
   rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub hy, ZMod.natCast_self]
-  ring
-
-private lemma l05nNC_cast_sub (p : ℕ) [Fact p.Prime] (x y : ℕ) :
-    (((x + (p - y % p)) % p : ℕ) : ZMod p) = (x : ZMod p) - (y : ZMod p) := by
-  have hp : 0 < p := (Fact.out : p.Prime).pos
-  rw [ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub (le_of_lt (Nat.mod_lt y hp)),
-    ZMod.natCast_self, ZMod.natCast_mod]
   ring
 
 private lemma l05nNC_cast_hterm' (p : ℕ) [Fact p.Prime] (c1 c2 c3 : Prop)
@@ -1207,7 +1115,7 @@ lemma l05nNC_toZ_sub {p N : ℕ} [Fact p.Prime] {a b : List ℕ} (ha : a.length 
     List.getD_eq_getElem (l := a) (d := 0) (n := j.val) hja,
     List.getD_eq_getElem (l := b) (d := 0) (n := j.val) hjb]
   rw [List.getElem_zipWith]
-  exact l05nNC_cast_sub p _ _
+  exact kHK_cast_sub p _ _
 
 lemma l05nNC_toZ_smul {p N : ℕ} [Fact p.Prime] {a : List ℕ} (ha : a.length = N) (k : ℕ) :
     ggDepANToZ p N (ggDepANSmul p k a) = (k : ZMod p) • ggDepANToZ p N a := by
@@ -1237,47 +1145,11 @@ lemma l05nNC_toZ_conj {p N : ℕ} [Fact p.Prime] {q g : GGDepANPair} (hq1 : q.1.
     rw [l05nNC_toZ_sub hq2 (l05nNC_smul_length hg2), l05nNC_toZ_smul hg2,
       ggDepANDot_cast q.2 g.1 hq2 hg1]
 
-private lemma l05nNC_form_apply {p N : ℕ} (f v : GGDepAE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot]
-
-lemma l05nNC_refl_apply {p N : ℕ} (c f v : GGDepAE p N) :
-    ggDepARefl c f v = v - ggDepAdot f v • c := by
-  simp [ggDepARefl, l05nNC_form_apply]
-
-private lemma l05nNC_dot_sub {p N : ℕ} (a v w : GGDepAE p N) :
-    ggDepAdot a (v - w) = ggDepAdot a v - ggDepAdot a w := by
-  rw [← l05nNC_form_apply a (v - w), map_sub, l05nNC_form_apply a v, l05nNC_form_apply a w]
-
-private lemma l05nNC_dot_smul {p N : ℕ} (a : GGDepAE p N) (k : ZMod p) (v : GGDepAE p N) :
-    ggDepAdot a (k • v) = k * ggDepAdot a v := by
-  rw [← l05nNC_form_apply a (k • v), map_smul, l05nNC_form_apply a v]
-  simp
-
-private lemma l05nNC_dot_sub_left {p N : ℕ} (a b v : GGDepAE p N) :
-    ggDepAdot (a - b) v = ggDepAdot a v - ggDepAdot b v := by
-  simp only [ggDepAdot, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib]
-
-lemma l05nNC_dot_smul_left {p N : ℕ} (k : ZMod p) (a v : GGDepAE p N) :
-    ggDepAdot (k • a) v = k * ggDepAdot a v := by
-  simp only [ggDepAdot, Pi.smul_apply, smul_eq_mul, mul_assoc]
-  rw [← Finset.mul_sum]
-
-lemma l05nNC_refl_conj {p N : ℕ} (c f gc gf : GGDepAE p N)
-    (h : ggDepAdot gf gc = 2) :
-    ggDepARefl gc gf * ggDepARefl c f * ggDepARefl gc gf =
-      ggDepARefl (c - ggDepAdot gf c • gc) (f - ggDepAdot f gc • gf) := by
-  apply LinearMap.ext; intro v
-  ext j
-  simp only [mul_apply_eq_comp, l05nNC_refl_apply, Pi.sub_apply, Pi.smul_apply,
-    l05nNC_dot_sub, l05nNC_dot_smul, l05nNC_dot_sub_left, l05nNC_dot_smul_left, h]
-  ring
-
 lemma l05nNC_conj_dot {p N : ℕ} (c f gc gf : GGDepAE p N)
     (h : ggDepAdot f c = 2) (hg : ggDepAdot gf gc = 2) :
     ggDepAdot (f - ggDepAdot f gc • gf) (c - ggDepAdot gf c • gc) = 2 := by
-  rw [l05nNC_dot_sub, l05nNC_dot_sub_left, l05nNC_dot_smul_left, l05nNC_dot_smul,
-    l05nNC_dot_sub_left, l05nNC_dot_smul_left, h, hg]
+  rw [l05nNA_dot_sub, l05nNB_dot_sub_left, l05nNB_dot_smul_left, l05nNB_dot_smul,
+    l05nNB_dot_sub_left, l05nNB_dot_smul_left, h, hg]
   ring
 
 lemma l05nNC_gen_dot {p N : ℕ} [Fact p.Prime] {ha aa : List ℕ} (hha : ha.length = N)
@@ -1345,7 +1217,7 @@ lemma l05nNC_word {p N : ℕ} [Fact p.Prime] (ha aa : List ℕ) (hha : ha.length
         (ggDepANToZ p N (ggDepANGen p N ha aa g).2) (hdg g)]
       exact Submonoid.mul_mem _ (Submonoid.mul_mem _ (hmem g) ihm) (hmem g)
 
-private theorem l05nNC_main {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (_hN : 5 ≤ N)
+public theorem l05nNC_main {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (_hN : 5 ≤ N)
     (w : GGDepANWit) (_hw : ggDepANWitValid N w = true) (ha aa : List ℕ) (hha : ha.length = N)
     (haa : aa.length = N) (hdot : ggDepANDot p aa ha = 2 % p)
     (ht : ggDepANWitTest p N w ha aa = true) :
@@ -1409,15 +1281,6 @@ private theorem l05nNC_main {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (_hN : 5 
   rw [hSdef] at hfin
   exact ⟨_, hfin, htv.2.2⟩
 
-theorem ggDepANWitTest_sound {p N : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hN : 5 ≤ N)
-    (w : GGDepANWit) (hw : ggDepANWitValid N w = true) (ha aa : List ℕ) (hha : ha.length = N)
-    (haa : aa.length = N) (hdot : ggDepANDot p aa ha = 2 % p)
-    (ht : ggDepANWitTest p N w ha aa = true) :
-    ∃ g ∈ Submonoid.closure (Set.range (fun i : Fin (N - 1) =>
-        ggDepARefl (ggDepAh p N i) (ggDepAα p N i)) ∪
-        {ggDepARefl (ggDepANToZ p N ha) (ggDepANToZ p N aa)}), GGDepAIsTv g := by
-  exact l05nNC_main hp2 hN w hw ha aa hha haa hdot ht
-
 theorem ggDepANPatB_iff {N : ℕ} (b c0 : Fin (N - 1)) (mi ni : ℕ) (hmi : mi = 1 ∨ mi = 2)
     (hni : ni = 1 ∨ ni = 2) :
     ggDepANPatB N b.val c0.val mi ni = true ↔ GGDepAPat N b c0 (-(mi : ℤ)) (-(ni : ℤ)) := by
@@ -1427,7 +1290,7 @@ theorem ggDepANPatB_iff {N : ℕ} (b c0 : Fin (N - 1)) (mi ni : ℕ) (hmi : mi =
     simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.true_and, Bool.and_true, decide_eq_true_iff, beq_iff_eq]
     simp [Fin.ext_iff, and_assoc, or_assoc]
 
-private lemma l05nND_pat_wit {N : ℕ} (b c0 : Fin (N - 1)) {m n : ℤ}
+public lemma l05nND_pat_wit {N : ℕ} (b c0 : Fin (N - 1)) {m n : ℤ}
     (h : GGDepAPat N b c0 m n) :
     ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧
       m = -(mi : ℤ) ∧ n = -(ni : ℤ) ∧ ggDepANPatB N b.val c0.val mi ni = true := by
@@ -1476,13 +1339,6 @@ lemma l05nND_cast_neg (p mi : ℕ) (hmi : mi ≤ p) :
     (((p - mi) % p : ℕ) : ZMod p) = -((mi : ℕ) : ZMod p) := by
   rw [ZMod.natCast_mod, Nat.cast_sub hmi, ZMod.natCast_self, zero_sub]
 
-private lemma l05nND_dot_single {p N : ℕ} (f : GGDepAE p N) (j : Fin N) :
-    ggDepAdot f (Pi.single j 1) = f j := by
-  rw [ggDepAdot, Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb; simp [Pi.single_eq_of_ne hb]
-  · intro hj; exact absurd (Finset.mem_univ j) hj
-
 lemma l05nND_dot_ax {p N : ℕ} (f : GGDepAE p N) (hN : 1 ≤ N) :
     ggDepAdot f (ggDepAx p N) = f ⟨N - 1, by omega⟩ := by
   have hax : ggDepAx p N = Pi.single ⟨N - 1, by omega⟩ (1 : ZMod p) := by
@@ -1499,7 +1355,7 @@ lemma l05nND_dot_ax {p N : ℕ} (f : GGDepAE p N) (hN : 1 ≤ N) :
         rw [hh] at hj
         exact hj (Nat.sub_add_cancel hN)
       rw [ite_eq_right hj, Pi.single_eq_of_ne hji]
-  rw [hax, l05nND_dot_single]
+  rw [hax, l05nNA_dot_single]
 
 lemma l05nND_AaParam_getD (p N b c0 m u v : ℕ) (hN : 1 ≤ N) :
     (ggDepANAaParam p N b c0 m u v).getD (N - 1) 0 = v % p := by
@@ -1606,7 +1462,7 @@ theorem ggDepANCheck_sound {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hpN : p �
     have hlenA : (ggDepANAaParam p N b.val c0.val ((p - mi) % p) (u % p) (v % p)).length = N :=
       l05nND_AaParam_length ..
     obtain ⟨g, hgmem, hgtv⟩ :=
-      ggDepANWitTest_sound (by omega : p ≠ 2) hN w hwvalid
+      l05nNC_main (by omega : p ≠ 2) hN w hwvalid
         (ggDepANHaParam p N b.val c0.val ((p - ni) % p) (s % p) (t % p))
         (ggDepANAaParam p N b.val c0.val ((p - mi) % p) (u % p) (v % p))
         hlenH hlenA hdotN hwtest
@@ -1621,5 +1477,56 @@ theorem ggDepANCheck_sound {p N : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (hpN : p �
       exact huv.symm
     rw [hHa, hAa] at hgmem
     exact hgmem
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+open Certificates.DepASmall
+
+public lemma l05nDB_X_length (N : ℕ) : (ggDepANX N).length = N := by
+  simp [ggDepANX]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open Certificates.DepASmall
+
+public lemma cs6_refl_toZ_sub {c f v : List Nat} (hc : c.length = 6) (hf : f.length = 6)
+    (hv : v.length = 6) :
+    ggDepARefl (ggDepANToZ 3 6 c) (ggDepANToZ 3 6 f) (ggDepANToZ 3 6 v) =
+      ggDepANToZ 3 6 (ggDepANSub 3 v (ggDepANSmul 3 (ggDepANDot 3 f v) c)) := by
+  rw [l05nPT_refl_apply, ← ggDepANDot_cast f v hf hv,
+    l05nNC_toZ_sub hv (l05nNC_smul_length hc), l05nNC_toZ_smul hc]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma l05nLB_depA_refl_mul_self {p N : ℕ} (c f : GGDepAE p N) (h : ggDepAdot f c = 2) :
+    ggDepARefl c f * ggDepARefl c f = 1 := by
+  apply LinearMap.ext; intro v
+  ext j
+  have hd : ggDepAdot f (v - ggDepAdot f v • c) =
+      ggDepAdot f v - ggDepAdot f v * ggDepAdot f c := by
+    rw [l05nNA_dot_sub, l05nNB_dot_smul]
+  have hone : (1 : Module.End (ZMod p) (GGDepAE p N)) v = v := rfl
+  simp only [mul_apply_eq_comp, l05nPT_refl_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  rw [hd, h, hone]
+  ring
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open Certificates.DepASmall
+
+public lemma l05nDB_toZ_X {p N : ℕ} :
+    ggDepANToZ p N (ggDepANX N) = ggDepAx p N := by
+  funext j
+  have hj : j.val < (ggDepANX N).length := by simp [ggDepANX, j.isLt]
+  rw [ggDepANToZ, List.getD_eq_getElem (l := ggDepANX N) (d := 0) (n := j.val) hj]
+  simp only [ggDepANX, ggDepAx, List.getElem_map, List.getElem_range]
+  split <;> simp
 
 end CFSG.StandardType

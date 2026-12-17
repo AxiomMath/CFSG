@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1L33B
 public import CFSG.Quasithin.Vol2.Ch11SecU1L33E
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E1 CFSG.LieType.BorelTits
   CFSG.QuasithinUnique.Vol2Native.L239.L33Insp
 
 variable {G : Type} [Group G] {L : Subgroup G}
-
-theorem le_normalizer_of_conj {K Q : Subgroup G} (h : ∀ k ∈ K, ∀ q ∈ Q, k * q * k⁻¹ ∈ Q) :
-    K ≤ Subgroup.normalizer (Q : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  refine ⟨h k hk q, fun hq => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hq
-  simpa [mul_assoc] using this
 
 namespace Model
 
@@ -108,10 +101,10 @@ theorem conj_mem_of_check {l₁ l₂ : List Code} {n₁ n₂ : Nat} (h₁ : SubF
   exact hg
 
 theorem K0_le_normalizer_Q0 : M.K0 ≤ Subgroup.normalizer (M.Q0 : Set G) :=
-  le_normalizer_of_conj (M.conj_mem_of_check k0l_facts q0l_facts normal_check.1)
+  CFSG.le_normalizer_of_conj (M.conj_mem_of_check k0l_facts q0l_facts normal_check.1)
 
 theorem K0_le_normalizer_R0 : M.K0 ≤ Subgroup.normalizer (M.R0 : Set G) :=
-  le_normalizer_of_conj (M.conj_mem_of_check k0l_facts r0l_facts normal_check.2)
+  CFSG.le_normalizer_of_conj (M.conj_mem_of_check k0l_facts r0l_facts normal_check.2)
 
 theorem Q0_le_K0 : M.Q0 ≤ M.K0 := fun _ hg => (tk0l_check.2 _ (sub_check.1 _ hg).1).2
 

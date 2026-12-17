@@ -10,7 +10,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T6.Mu
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.Thompson
   CFSG.ClassicalInvolution.Disconnected.AschTight
-open CFSG.ClassicalInvolution.Asc77.MuTab (muTabElt exists_sylow2In)
+open CFSG.ClassicalInvolution.Asc77.MuTab (muTabElt)
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
 
@@ -40,7 +40,7 @@ end Ctx
 theorem exists_conj_mem_DSet (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (S : Sylow 2 G) :
     ∃ g : G, ∀ R ∈ RSet Ω, R ≤ (S : Subgroup G) → conjSub g R ∈ DSet Ω W := by
   obtain ⟨S', hWS'⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S'
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S'
   refine ⟨g, fun R hR hRS => ?_⟩
   refine Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hW hWS' (RSet.conj hΩ.conjInvariant hR g) ?_
   rw [← hg]
@@ -66,7 +66,7 @@ end Realize
 
 theorem exists_rep (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ g : G, ∃ ρ : Rep Ω W, ρ.K = conjSub g K := by
-  obtain ⟨R, hR⟩ := exists_sylow2In K
+  obtain ⟨R, hR⟩ := Sec7.exists_isSylow2In K
   obtain ⟨g, hg⟩ := exists_rep_of_member_sylow (ι := Unit) hP hW (fun _ => K) (fun _ => R)
     (fun _ => hK) (fun _ => hR) R hR.2.1 (fun _ => le_rfl)
   obtain ⟨ρ, hρ⟩ := hg ()

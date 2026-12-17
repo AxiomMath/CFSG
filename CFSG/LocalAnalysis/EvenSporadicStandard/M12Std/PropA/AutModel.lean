@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
@@ -21,9 +22,6 @@ theorem sigma_mem_AA : m12Sigma ∈ AA :=
 theorem card_D24 : Nat.card D24 = 95040 := by
   rw [← m12D.orderCertificate_eq_card m12D_check.1, m12D_check.2]
 
-theorem sigma_mul_self : m12Sigma * m12Sigma = 1 :=
-  (m12_sigma_check).1
-
 theorem sigma_conj_mem :
     ∀ h ∈ D24, m12Sigma * h * m12Sigma⁻¹ ∈ D24 :=
   m12D_sigma_normalizes
@@ -33,13 +31,11 @@ theorem sigma_not_mem_D24 : m12Sigma ∉ D24 := by
   exact m12D_sigma_outer m12Sigma⁻¹ (D24.inv_mem h) fun x _ => by simp
 
 theorem card_AA : Nat.card AA = 190080 := by
-  have h := card_sup_zpowers (P := D24) (u := m12Sigma) sigma_mul_self sigma_conj_mem
+  have h := card_sup_zpowers (P := D24) (u := m12Sigma)
+    ((pow_two _).trans CertificateChecks.KernelSporSch.M12MOC.ssq) sigma_conj_mem
     sigma_not_mem_D24
   show Nat.card ↥(D24 ⊔ zpowers m12Sigma) = 190080
   rw [h, card_D24]
-
-private theorem sigma_inv : m12Sigma⁻¹ = m12Sigma :=
-  inv_eq_of_mul_eq_one_right sigma_mul_self
 
 private instance normal_subgroupOf_AA :
     (D24.subgroupOf AA).Normal := by
@@ -53,10 +49,10 @@ private instance normal_subgroupOf_AA :
   · intro hh
     have h2 := sigma_conj_mem (m12Sigma * h * m12Sigma⁻¹) hh
     have heq : m12Sigma * (m12Sigma * h * m12Sigma⁻¹) * m12Sigma⁻¹ = h := by
-      rw [sigma_inv]
+      rw [ComponentClassification.M12Cover.sigma_inv]
       calc m12Sigma * (m12Sigma * h * m12Sigma) * m12Sigma
           = (m12Sigma * m12Sigma) * h * (m12Sigma * m12Sigma) := by group
-        _ = h := by rw [sigma_mul_self]; group
+        _ = h := by rw [CertificateChecks.KernelSporSch.M12MOC.ssq]; group
     rwa [heq] at h2
 
 private noncomputable def conjHom :
@@ -88,7 +84,8 @@ private theorem conjHom_eq_one
     have h := congrArg (fun x : Perm (Fin 24) => x⁻¹) (hcomm d⁻¹)
     simp only [mul_inv_rev] at h
     exact h.symm
-  rcases (mem_sup_zpowers_iff (P := D24) (u := m12Sigma) sigma_mul_self
+  rcases (mem_sup_zpowers_iff (P := D24) (u := m12Sigma)
+    ((pow_two _).trans CertificateChecks.KernelSporSch.M12MOC.ssq)
     sigma_conj_mem).mp a.2 with haD | haD
   · let aD : ↥D24 := ⟨(a : Perm (Fin 24)), haD⟩
     have hcenter : aD ∈ Subgroup.center ↥D24 := by
@@ -101,7 +98,7 @@ private theorem conjHom_eq_one
     exact Subtype.ext (by simpa using this)
   · have hainv : (a : Perm (Fin 24))⁻¹ =
         m12Sigma * ((a : Perm (Fin 24)) * m12Sigma)⁻¹ := by
-      rw [mul_inv_rev, sigma_inv, ← mul_assoc, sigma_mul_self, one_mul]
+      rw [mul_inv_rev, ComponentClassification.M12Cover.sigma_inv, ← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
     have hcomm_inv2 : ∀ d : ↥D24,
         (m12Sigma * ((a : Perm (Fin 24)) * m12Sigma)⁻¹) * d =
           d * (m12Sigma * ((a : Perm (Fin 24)) * m12Sigma)⁻¹) := by

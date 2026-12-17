@@ -5,6 +5,10 @@ public import CFSG.Quasithin.MS93.Sec2Two
 public import CFSG.Quasithin.MS93.ASGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -40,13 +44,6 @@ section Commutator
 
 variable {M T L : Subgroup G}
 
-theorem isPGroup_pCore_two [Finite G] (L : Subgroup G) : IsPGroup 2 ↥(CFSG.pCore 2 ↥L) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.pCore_isPGroup 2
-
-theorem mem_pCoreOf_of_mem_pCore_two {L : Subgroup G} {o : ↥L} (ho : o ∈ CFSG.pCore 2 ↥L) :
-    (o : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff o).mpr ho
-
 theorem le_normalizer_pCoreOf_of_le_normalizer {M L : Subgroup G}
     (hLn : M ≤ Subgroup.normalizer (L : Set G)) :
     M ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
@@ -62,7 +59,7 @@ theorem PUHyp.commutator_inf_le_pCoreOf [Finite G] (h : PUHyp M T L) {N : Subgro
     simpa using this
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hHn : (D.map π).Normal := hDn.map π (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.quasisimple (D.map π)
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.quasisimple (D.map π)
     with hc | htop
   · rw [Subgroup.commutator_le]
     intro x hx l hl
@@ -74,7 +71,7 @@ theorem PUHyp.commutator_inf_le_pCoreOf [Finite G] (h : PUHyp M T L) {N : Subgro
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp hcen _).symm
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hk
-    exact mem_pCoreOf_of_mem_pCore_two hk
+    exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk
   · exfalso
     apply hLN
     have hperf : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr h.perfect
@@ -106,7 +103,7 @@ theorem PUHyp.commutator_le_pCoreOf_of_not_le [Finite G] (h : PUHyp M T L) {N : 
     (Subgroup.commutator_mono hNL le_rfl).trans (h.commutator_inf_le_pCoreOf hNn hLN)
   have h2 : ⁅⁅L, N⁆, L⁆ ≤ pCoreOf 2 L := by rwa [Subgroup.commutator_comm L N]
   have h3 : ⁅⁅L, L⁆, N⁆ ≤ pCoreOf 2 L :=
-    three_subgroups_le (h.L_le.trans hP) (h.L_le.trans hP) (hNM.trans hP) h2 h1
+    covtwoc_three_subgroups_le (h.L_le.trans hP) (h.L_le.trans hP) (hNM.trans hP) h2 h1
   rwa [h.perfect, Subgroup.commutator_comm] at h3
 
 theorem PUHyp.commutator_le_pCoreOf_M [Finite G] (h : PUHyp M T L) {N : Subgroup G} (hNM : N ≤ M)
@@ -122,14 +119,14 @@ variable {M T L : Subgroup G}
 
 theorem omegaOneCenterOf_le_Z0q (M T : Subgroup G) (hTM : T ≤ M) :
     omegaOneCenterOf T ≤ Z0q M T :=
-  le_normalClosureIn ((PU.omegaOneCenterOf_le T).trans hTM)
+  le_normalClosureIn ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T).trans hTM)
 
 variable [Finite G]
 
 theorem PUHyp.pCoreOf_le_centralizer_Z0q (h : PUHyp M T L) :
     pCoreOf 2 M ≤ Subgroup.centralizer (Z0q M T : Set G) := by
   rw [← Subgroup.le_centralizer_iff]
-  refine h.Z0q_le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans ?_)
+  refine h.Z0q_le_Xq.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans ?_)
   exact inf_le_right
 
 theorem PUHyp.not_le_centralizer_Z0q (h : PUHyp M T L) :
@@ -139,11 +136,11 @@ theorem PUHyp.not_le_centralizer_Z0q (h : PUHyp M T L) :
     hL.trans (Subgroup.centralizer_le (omegaOneCenterOf_le_Z0q M T h.le))
   have hTΩ : T ≤ Subgroup.centralizer (omegaOneCenterOf T : Set G) := by
     rw [← Subgroup.le_centralizer_iff]
-    exact (PU.omegaOneCenterOf_le_centerOf T).trans inf_le_right
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T).trans inf_le_right
   have hM : M ≤ Subgroup.centralizer (omegaOneCenterOf T : Set G) := by
     rw [h.eq_sup]
     exact sup_le hLΩ hTΩ
-  exact h.noChar _ (PU.omegaOneCenterOf_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
+  exact h.noChar _ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T) (PU.omegaOneCenterOf_ne_bot h.isPGroup h.ne_bot)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T)
     (hM.trans (Subgroup.centralizer_le_normalizer _))
 
@@ -159,9 +156,9 @@ theorem PUHyp.centralizer_Z0q (h : PUHyp M T L) :
   have hCcomm : ⁅C, L⁆ ≤ pCoreOf 2 M :=
     (Subgroup.commutator_mono (le_inf hCM inf_le_right) le_rfl).trans h.commutator_Cq_le
   have hcent : M ≤ Subgroup.normalizer (Subgroup.centralizer (Z0q M T : Set G) : Set G) :=
-    le_normalizer_centralizer (le_normalizer_Z0q M T)
+    le_normalizer_centralizer_of_le_normalizer (le_normalizer_Z0q M T)
   have hTn : T ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (h.le.trans hcent)
+    le_normalizer_inf' Subgroup.le_normalizer (h.le.trans hcent)
   have hLn : L ≤ Subgroup.normalizer (C : Set G) := by
     intro l hl
     have key : ∀ g ∈ L, ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
@@ -195,3 +192,41 @@ theorem PUHyp.centHyp (h : PUHyp M T L) : CentHyp (puAmalgam h.le) := by
 end Centralizer
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S38G
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Quasithin.MS93
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+end CFSG.Quasithin.MS93.S38G
+
+namespace CFSG.Quasithin.MS93.S512T
+open CFSG.Quasithin
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G}
+
+omit [Finite G] in
+public theorem le_normalizer_of_imM (hTM : T ≤ M) {K X : Subgroup G} (hK : K ≤ M) (hX : X ≤ M)
+    (hn : imM hTM K ≤ Subgroup.normalizer (imM hTM X : Set (puAmalgam hTM).Universal)) :
+    K ≤ Subgroup.normalizer (X : Set G) := by
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => ?_
+  rintro _ ⟨x, hx, rfl⟩
+  have htM := hK ht
+  have hxM := hX hx
+  have h1 : (puAmalgam hTM).ofA ⟨t, htM⟩ ∈
+      Subgroup.normalizer (imM hTM X : Set (puAmalgam hTM).Universal) :=
+    hn ⟨⟨t, htM⟩, Subgroup.mem_subgroupOf.2 ht, rfl⟩
+  have h2 := (Subgroup.mem_normalizer_iff.1 h1 ((puAmalgam hTM).ofA ⟨x, hxM⟩)).1
+    ⟨⟨x, hxM⟩, Subgroup.mem_subgroupOf.2 hx, rfl⟩
+  rw [← map_inv, ← map_mul, ← map_mul] at h2
+  obtain ⟨m, hm, he⟩ := h2
+  have hme := (puAmalgam hTM).ofA_injective he
+  subst hme
+  exact Subgroup.mem_subgroupOf.1 hm
+
+end CFSG.Quasithin.MS93.S512T

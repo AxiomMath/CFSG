@@ -6,26 +6,12 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_19
 
 public section
 namespace CFSG.KS.LyOm.SB4
 open CFSG.KC.LyOm CFSG.KC.Ord CFSG.KC.LL CFSG.KS.LyOm CFSG.KC.Loop
-
-private theorem nIf_eq' (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem bAnd_eq' (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem bEnt_eq (X i j : ℕ) : bEnt X i j = X / 2 ^ (1332 * i + 12 * j) % 2 ^ 12 := by
-  unfold bEnt fldW
-  change (X >>> (1332 * i + 12 * j)) &&& (2 ^ 12 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 private theorem run_spec (X : ℕ) (cs : List Char) : ∀ i, digLanesRun X cs i ≠ 1048576 →
     digLanesRun X cs i = i + (cs.filter (· ≠ '\n')).length ∧
@@ -42,7 +28,7 @@ private theorem run_spec (X : ℕ) (cs : List Char) : ∀ i, digLanesRun X cs i 
               Nat.beq (Nat.sub c (nat_lit 48))
                 (bEnt X (i / 111) (i % 111)))),
             digLanesRun X cs (i + 1), nat_lit 1048576))) := rfl
-    rw [e, strictN_eq', nIf_eq', nIf_eq', bAnd_eq', bAnd_eq'] at hi ⊢
+    rw [e, Ord.strictN_eqO, nIf_eq, nIf_eq, KC.C690.gcBA, KC.C690.gcBA] at hi ⊢
     by_cases h10 : ch = '\n'
     · have hb : Nat.beq ch.toNat 10 = true := by rw [h10]; rfl
       rw [ite_eq_left hb] at hi ⊢
@@ -86,7 +72,7 @@ theorem digLanesK_sound {cs : List Char} {X n : ℕ} (hn : n < 2 ^ 20) (h : digL
   refine ⟨h1.symm, fun t ht => ?_⟩
   have hk : t < (cs.filter (· ≠ '\n')).length := by omega
   have e2 := h2 t hk
-  rw [Nat.zero_add, bEnt_eq] at e2
+  rw [Nat.zero_add, SB2.bEnt_eq] at e2
   obtain ⟨e1, e2⟩ := e2
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Option.getD_some]
   have h3 : (cs.filter (· ≠ '\n'))[t].toNat = 48 + X / 2 ^ (1332 * (t / 111) + 12 * (t % 111)) % 2 ^ 12 := by

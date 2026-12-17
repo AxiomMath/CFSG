@@ -31,7 +31,7 @@ abbrev frameS0 {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (x : Fin 3 → ↥c.L) : Subgroup G :=
   ⨆ i, frameE x i ⊓ frameS c
 
-private theorem frame_E_le_L {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
+public theorem frame_E_le_L {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (F : c.SL3Facts) (x : Fin 3 → ↥c.L) (i : Fin 3) : frameE x i ≤ c.L := by
   have hE : c.E ≤ c.L :=
     (Ctx2311.E_le_K c F.h1930 F.h4 F.h12 F.hN8).trans c.K_le_L
@@ -94,13 +94,13 @@ theorem SL3Facts.frame_Z_le_V {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch
     (x : Fin 3 → ↥c.L) (i : Fin 3) :
     conjSubgroup D.Z (x i : G) ≤ conjSubgroup c.V (x i : G) :=
   Subgroup.map_mono (f := (MulAut.conj (x i : G)⁻¹).toMonoidHom)
-    (uc22p22v_le_conjClosure c.N D.Z)
+    (InS3.Campbell340.le_conjClosure_self c.N D.Z)
 
 theorem SL3Facts.frame_V_le_E {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (x : Fin 3 → ↥c.L) (i : Fin 3) :
     conjSubgroup c.V (x i : G) ≤ frameE x i :=
   Subgroup.map_mono (f := (MulAut.conj (x i : G)⁻¹).toMonoidHom)
-    (uc22p22v_le_conjClosure D.M c.V)
+    (InS3.Campbell340.le_conjClosure_self D.M c.V)
 
 theorem SL3Facts.frame_E_le_K {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (F : c.SL3Facts) (x : Fin 3 → ↥c.L) (i : Fin 3) :
@@ -547,7 +547,7 @@ private theorem frame_pCore_shape_quotient {D : Data G} {Ch : Choice2011 G}
     QuotientGroup.liftEquiv (φ := c.phiL F.hV) (N := SL)
       (c.phiL_surjective F.hV) F.hker.symm
   simpa [S0L, SL, Z] using
-    (PartTwo.IsSLn.of_mulEquiv (e1.trans e2).symm F.hSL)
+    (KAdjE.isSLn_of_mulEquiv_A01 (e1.trans e2).symm F.hSL)
 
 private theorem frame_pCore_le_S0 {D : Data G} {Ch : Choice2011 G} {c : Ctx2311 D Ch}
     (F : c.SL3Facts) (x : Fin 3 → ↥c.L)

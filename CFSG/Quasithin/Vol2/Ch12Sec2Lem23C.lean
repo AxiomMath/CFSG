@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem23B
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22S
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,10 +13,6 @@ open scoped IsMulCommutative
 
 namespace Lem22
 
-theorem L3_transitive : ∀ a b : L3.Vec, a ≠ 0 → b ≠ 0 → ∃ γ : L3.Γ, L3.act γ a = b := by
-  unfold L3.act
-  decide +kernel
-
 variable {G : Type} [Group G] [Finite G]
 
 abbrev yY (L V H P : Subgroup G) : Subgroup G := conjClosure (rR V H P) L
@@ -23,7 +20,7 @@ abbrev yY (L V H P : Subgroup G) : Subgroup G := conjClosure (rR V H P) L
 theorem le_normalizer_conjClosure (X K : Subgroup G) :
     K ≤ Subgroup.normalizer ((conjClosure X K : Subgroup G) : Set G) := by
   intro g hg
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hle : conjClosure X K ≤ (conjClosure X K).comap (MulAut.conj g).toMonoidHom := by
     unfold conjClosure
     rw [Subgroup.closure_le]
@@ -53,7 +50,7 @@ theorem exists_conj_eq (e : Extra3 T L V H P U I h) {v w : G} (hv : v ∈ V) (hw
     have h2 := (DV.ker_β _).mp h1
     rw [Subgroup.mem_bot] at h2
     exact congrArg Subtype.val h2
-  obtain ⟨γ, hγ⟩ := L3_transitive _ _ (hne ⟨v, hv⟩ hv1) (hne ⟨w, hw⟩ hw1)
+  obtain ⟨γ, hγ⟩ := L3.act_trans _ _ (hne ⟨v, hv⟩ hv1) (hne ⟨w, hw⟩ hw1)
   obtain ⟨⟨l, hlN⟩, hl, hlγ⟩ := DV.rho_mem γ
   replace hl : l ∈ L := Subgroup.mem_subgroupOf.mp hl
   refine ⟨l, hl, ?_⟩
@@ -90,7 +87,7 @@ theorem L_le_normalizer_CT
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := e.hyp.irrPlus.2.2.1
   have hC := e.centralizer_le_CT h1222
   intro l hl
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun q hq => ?_
+  refine mem_normalizer_of_forall_conj_mem fun q hq => ?_
   have hlq : l * q * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
     (Subgroup.mem_normalizer_iff.mp (B6.le_normalizer_centralizer hLV hl) q).mp hq.2
   have hcomm : l * q * l⁻¹ * q⁻¹ ∈ L ⊓ Subgroup.centralizer (V : Set G) := by

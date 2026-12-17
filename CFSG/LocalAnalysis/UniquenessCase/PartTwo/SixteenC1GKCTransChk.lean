@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKCLev
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GKCSyl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Vec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -35,14 +37,6 @@ open CFSG.LargeExtraspecial.O62 CFSG.LargeExtraspecial.O62.Code CFSG.LargeExtras
 theorem s16c1c_transCheck : (s16c1cLev 4).all s16c1cTransOK = true := by
   decide +kernel
 
-theorem s16c1c_vec_inj {n m : ℕ} (hn : n < 64) (hm : m < 64) (h : vec n = vec m) : n = m := by
-  have hall : ∀ a b : Fin 64, vec (a : ℕ) = vec (b : ℕ) → a = b := by decide +kernel
-  have := hall ⟨n, hn⟩ ⟨m, hm⟩ h
-  simpa using congrArg Fin.val this
-
-theorem s16c1c_vec_zero : vec 0 = (0 : V₀) := by
-  decide +kernel
-
 theorem s16c1c_isTrans_sound {y : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hy : Coded y c)
     (h : s16c1cIsTrans c = true) :
     ∃ w₀ : V₀, w₀ ≠ 0 ∧ (∀ u, y u - u = 0 ∨ y u - u = w₀) ∧ ∃ u, y u - u = w₀ := by
@@ -54,17 +48,17 @@ theorem s16c1c_isTrans_sound {y : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hy : Code
   have hwlt : w < 64 := List.mem_range.mp hwmem
   have hstep : ∀ k, y (vec k) - vec k = vec (act c k ^^^ k) := by
     intro k
-    rw [s16c1c_coded_apply hy k, CFSG.LargeExtraspecial.OrthoF2.vec_sub, ← s16c1G_vec_xor]
+    rw [s16c1c_coded_apply hy k, e_sub, ← GF2Type.Smith1979W3.Cert690.vec_xor]
   refine ⟨vec w, ?_, ?_, ?_⟩
   · intro hz
-    exact hwne (s16c1c_vec_inj hwlt (by norm_num) (hz.trans s16c1c_vec_zero.symm))
+    exact hwne (s16c1cE_vec_inj hwlt (by norm_num) (hz.trans s16c1_vec_zero.symm))
   · intro u
     obtain ⟨k, hk, hku⟩ := s16c1G_exists_vec u
     rw [← hku, hstep k]
     have hk' := hwall k hk
     simp only [Bool.or_eq_true, beq_iff_eq] at hk'
     rcases hk' with h0 | hw'
-    · left; rw [h0, s16c1c_vec_zero]
+    · left; rw [h0, s16c1_vec_zero]
     · right; rw [hw']
   · exact ⟨vec n, by rw [hstep n, beq_iff_eq.mp hnw]⟩
 
@@ -83,7 +77,7 @@ theorem s16c1c_spans_sound {y₁ y₂ : V₀ ≃ₗ[ZMod 2] V₀} {c₁ c₂ : �
   · rw [s16c1c_coded_apply h₁ m, hm1]
   · rw [← hnu]
     have hsub : vec n - vec m = vec (n ^^^ m) := by
-      rw [CFSG.LargeExtraspecial.OrthoF2.vec_sub, ← s16c1G_vec_xor]
+      rw [e_sub, ← GF2Type.Smith1979W3.Cert690.vec_xor]
     rw [hsub, s16c1c_coded_apply h₂ (n ^^^ m), hm2]
 
 theorem s16c1c_exists_trans_pair {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
@@ -96,7 +90,7 @@ theorem s16c1c_exists_trans_pair {P : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)}
   have hcode : ∀ x ∈ P, ∃ c ∈ (sylowWords true).map wordC, Coded x c :=
     fun x hx => s16c1c_exists_coded_of_mem_T (hT x hx)
   obtain ⟨H, hH, hcodeP, hcodeH⟩ := s16c1c_describe hab h2 hcode hcard
-  obtain ⟨y, hyP, hyΩ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hyP, hyΩ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨w, hw, hyw⟩ := s16c1c_mem_T.mp (hT y hyP)
   have hodd : w.length % 2 = 1 := by
     have hwq : ∀ k ∈ w, qB true k = true := s16c1c_spec.1 w hw

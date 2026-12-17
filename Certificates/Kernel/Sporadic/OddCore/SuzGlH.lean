@@ -35,11 +35,7 @@ theorem rhoK_of {i : Nat} (hi : i < 192) : rhoK (SuzC1EQ.T i) = true := by
 
 theorem a4_tabs {j : Nat} (hj : j < 12) : a4Enum.tabs[j]! = unpack 1782 11 (SuzC1EA.T j) := by
   rw [a4E.1]
-  exact ofFn_get (fun i => unpack 1782 11 (SuzC1EA.T i)) (by rw [kCnt.2]; exact hj)
-
-theorem a4_size : a4Enum.tabs.size = 12 := by
-  rw [a4E.1]
-  simp [penumRec, kCnt.2]
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => unpack 1782 11 (SuzC1EA.T i)) (by rw [kCnt.2]; exact hj)
 
 theorem a4_canon {j : Nat} (hj : j < 12) : cn (SuzC1EA.T j) = true :=
   penumPt_canon (ptA j (by rw [kCnt.2]; exact hj))
@@ -52,7 +48,7 @@ theorem memA_iff {X : Nat} : memA X = true ↔ ∃ j < 12, SuzC1EA.T j = X := by
     have : allN 12 (fun j => Bool.not (Nat.beq (SuzC1EA.T j) X)) = true := by
       refine CFSG.KS.PEnum.allN_of fun j hj => ?_
       have hne : SuzC1EA.T j ≠ X := fun e => hn ⟨j, hj, e⟩
-      simp [beq_false hne]
+      simp [CFSG.KC.SlpM.chk_beq_false hne]
     rw [this] at h
     exact absurd h (by decide)
   · rintro ⟨j, hj, e⟩
@@ -64,7 +60,7 @@ theorem memA_iff {X : Nat} : memA X = true ↔ ∃ j < 12, SuzC1EA.T j = X := by
 theorem found_a4 {X : Nat} (hX : cn X = true) :
     found (indexOf a4Enum.tabs) a4Enum.tabs (unpack 1782 11 X) = memA X := by
   apply Bool.eq_iff_iff.2
-  rw [found_indexOf_iff, memA_iff, a4_size]
+  rw [found_indexOf_iff, memA_iff, CFSG.Sporadic.SuzRecog.C1Model.cent_a4Size]
   constructor
   · rintro ⟨j, hj, e⟩
     rw [a4_tabs hj] at e
@@ -93,7 +89,7 @@ theorem rhoBody_eq {c : Tab} {X : Nat} (hc : P c X) :
   rw [beqP (pc' hc pcc) pId', beqP hc pId', beqP (pc' pu pw0) (pc' pw0 pu), beqP pu pw0,
     beqP pv (pc' pw0 pu), hc.1, found_a4 hc.2]
   unfold rhoK
-  rw [strictB_app', strictB_app']
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB]
   simp only [Bool.and_assoc]
   rfl
 

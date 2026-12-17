@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 import CFSG.RankThree.PartTwo.KFacts.K71Sp4
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.LieType.Chevalley.ExactG2FiniteOrder
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -106,7 +107,7 @@ theorem Sec8Pair.eq_one_of_isUnitaryTwo (hXY : Item89XY) (h87 : Item87) (h84 : P
     simpa using hX
   obtain ⟨-, ⟨ι⟩⟩ := KFacts.barCentralizer_mulEquiv_projSp one_ne_zero ha3 hout hX'
   have hC : Nat.card (barCentralizer (Subgroup.zpowers a) X) = 720 := by
-    rw [Nat.card_congr ι.toEquiv, Item812Res2.card_projSp_two_one]
+    rw [Nat.card_congr ι.toEquiv, PGLModel.card_projSp_two_two]
   have hn1 : 1 ≤ n := h.isGammaIndex.2.2.1
   rcases h.centralizer_of_unitary ⟨3 * n, hU⟩ with hG2 | hSp
   · exact absurd hC (Item812Res3.card_ne_seven_twenty_of_isoGTwoEven hG2)

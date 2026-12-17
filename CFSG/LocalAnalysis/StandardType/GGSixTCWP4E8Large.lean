@@ -34,7 +34,7 @@ private theorem tc_rho_eq_wEnd
     {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup .E8 L p₀) (w : WeylGroup .E8)
     (hρ : ∀ γ, IsRoot .E8 γ → S.ρ γ = w • γ) (x : Fin Tag.E8.rank → ℤ) :
     S.ρ x = tcrWEnd Tag.E8 w x := by
-  let ψ : AddMonoid.End (Fin Tag.E8.rank → ℤ) := AddMonoidHom.mk' (S.ρ : _ → _) (rho_add' S)
+  let ψ : AddMonoid.End (Fin Tag.E8.rank → ℤ) := AddMonoidHom.mk' (S.ρ : _ → _) (LangSetup.rho_add S)
   have h1 : ψ x = ∑ j, x j • ψ (Pi.single j 1) := tch_map_decomp ψ x
   have h2 : tcrWEnd Tag.E8 w x = ∑ j, x j • tcrWEnd Tag.E8 w (Pi.single j 1) :=
     tch_map_decomp _ x
@@ -91,7 +91,7 @@ theorem false_E8_four_large_of_inputs
   have hφ2 : ∀ y, tcrWEnd Tag.E8 w (tcrWEnd Tag.E8 w y) = -y := fun y => by
     rw [← hρg y, ← hρg (S₁.ρ y)]
     exact hρ2 y
-  exact tcC3_of_certificate hp13 hc (tcrWEnd Tag.E8 w) (tcrWEnd_iform _)
+  exact Certificates.certificate715752 hp13 hc (tcrWEnd Tag.E8 w) (tcrWEnd_iform _)
     (fun γ hγ => IsRoot.smul hγ _) hφ2 S₁.ρ hρg P hP2 hfrob iJ hJ2
     ⟨a₁, hiJ ▸ ha₁, b₁, hiJ ▸ hb₁, hab⟩ hxP hx0 ix hJx hne hsplit hoth
 

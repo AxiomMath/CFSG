@@ -17,9 +17,6 @@ open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KD.HN1408 CFSG.KD.HN1408.Cz
 open CFSG.KD.HN1408.TabX CFSG.EvenSporadicStandard.HNRecog
 open CFSG.EvenSporadicStandard.HNRecog.Section3Model CFSG.EvenSporadicStandard.HNRecog.Section3
 
-theorem band3_iff (a b : Bool) : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
 theorem beq_iff {H : Nat} {h : Equiv.Perm (Fin 1408)} (hH : RepC H h) {i j x : Nat}
     (hi : i < 1280) (hj : j < 24) (hx : x < 1408) :
     Nat.beq (pt (T0 i) (pt (T1 j) (pt H x))) (pt H (pt (T0 i) (pt (T1 j) x))) = true ↔
@@ -45,7 +42,7 @@ theorem comm3_iff {H : Nat} {h : Equiv.Perm (Fin 1408)} (hH : RepC H h) {i j : N
         ((t0P i * t1P j) * h) ⟨1, by norm_num⟩ = (h * (t0P i * t1P j)) ⟨1, by norm_num⟩) ∧
         ((t0P i * t1P j) * h) ⟨2, by norm_num⟩ = (h * (t0P i * t1P j)) ⟨2, by norm_num⟩ := by
   unfold comm3 commB
-  rw [band3_iff, band3_iff, beq_iff hH hi hj (by norm_num : (0 : Nat) < 1408),
+  rw [KS.bAnd_iff, KS.bAnd_iff, beq_iff hH hi hj (by norm_num : (0 : Nat) < 1408),
     beq_iff hH hi hj (by norm_num : (1 : Nat) < 1408),
     beq_iff hH hi hj (by norm_num : (2 : Nat) < 1408)]
 
@@ -55,7 +52,7 @@ theorem card_le_of_stab3K (hP : Nat.card ↥P1408 = 177408000) {H n : Nat}
       centralizer ({h} : Set (Equiv.Perm (Fin 1408)))) ≤ n := by
   have hc : stab3Cnt H = n := Nat.eq_of_beq_eq_true hk
   unfold stab3Cnt at hc
-  rw [strictN_eq'] at hc
+  rw [CFSG.KS.PF.strictN_eqP] at hc
   have hQ := ncard_eq_czCnt hP (F := fun A B => comm3 A B H)
     (Q := fun g => ((g * h) ⟨0, by norm_num⟩ = (h * g) ⟨0, by norm_num⟩ ∧
       (g * h) ⟨1, by norm_num⟩ = (h * g) ⟨1, by norm_num⟩) ∧
@@ -85,7 +82,7 @@ theorem repC_row {r : OrbRow} (hl : lettersOK (r.conj ++ wordAZ ++ r.conj.revers
 theorem cent_wordAZ :
     P1408 ⊓ centralizer ({elemW wordAZ} : Set (Equiv.Perm (Fin 1408))) =
       P1408 ⊓ centralizer ({elemZ} : Set (Equiv.Perm (Fin 1408))) := by
-  rw [W441872.elemW_wordAZ]
+  rw [CFSG.EvenSporadicStandard.HNRecog.elemW_wordAZ]
   exact cent_az basic_ab.2.2.1
 
 @[expose] def tab6N : Fin 8 → Nat := ![384, 1024, 48, 64, 32, 240, 20, 16]

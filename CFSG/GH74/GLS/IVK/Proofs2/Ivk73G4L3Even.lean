@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L3EvenA
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvL3Aut
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvL3Graph
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvL3Field
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -76,7 +79,7 @@ theorem Ivk73Cfg.false_of_L3even
   obtain ⟨F, _, _, hF, ⟨θ⟩⟩ := exists_projectiveSL_equiv hst
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow
-  have h2 : (2 : F) ≠ 0 := Generic.S3.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hF2 : ringChar F ≠ 2 := fun h' => h2 (by
     have : CharP F 2 := h' ▸ ringChar.charP F
     exact CharTwo.two_eq_zero)
@@ -163,7 +166,7 @@ theorem Ivk73Cfg.false_of_L3even
   have hterm := h.terminal e₂ hord₂ (h.Q_sylow.le (hEQ he₂E))
   have hKM : K ≤ centralizer ({e₂} : Set N) ⊓ L := le_inf hterm.1 h.K_le
   have hM : IsCompIn (centralizer ({e₂} : Set N) ⊓ L) K :=
-    LU.Local.isCompIn_mono' hterm hKM inf_le_left
+    E2.isCompIn_mono hterm hKM inf_le_left
   have hB : IsCompIn ((centralizer ({e₂} : Set N) ⊓ L).subgroupOf L) (K.subgroupOf L) :=
     ⟨Subgroup.subgroupOf_mono L hKM,
       (LU.Local.isComponent_subgroupOf_iff' (K := K) (M := centralizer ({e₂} : Set N) ⊓ L)
@@ -250,7 +253,7 @@ theorem Ivk73Cfg.false_of_L3even
 theorem ivk73_L3even :
     IVK73_L3even := by
   rintro N _ _ L K Q h ⟨p, f, hp, hp2, hf, hfe, hL⟩
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hL
   have hf0 : f ≠ 0 := by omega
   have h5 : 5 ≤ p ^ f := by
     have hp3 : 3 ≤ p := by

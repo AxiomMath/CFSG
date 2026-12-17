@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Inputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Derived
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,7 +16,7 @@ theorem lemma2_4_19 (hTIA : TIAbelianTwoGroupCommute) (h8 : Lemma2_4_8) (h14 : L
   intro G _ _ T M H S L D n hcfg Z hZ
   obtain ⟨⟨hTS, -, hTnR⟩, -, ⟨-, -, h3⟩, -⟩ := h8 G T M H S L D n hcfg
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   obtain ⟨x₀, hx₀T, hx₀S⟩ := hcfg.exists_mem_T_not_mem_S
   obtain ⟨hZ1, -, hZ3⟩ := h16 G T M H S L D n hcfg Z hZ
@@ -48,7 +49,7 @@ theorem lemma2_4_19 (hTIA : TIAbelianTwoGroupCommute) (h8 : Lemma2_4_8) (h14 : L
     have hSZg : S ⊓ conjR Z g ≠ ⊥ := by
       intro hbot
       have := card_le_two_of_forall (A := conjR Z g) (N := S)
-        (fun a ha haS b hb hbS => inv_mul_mem_of_relIndex_two hTS (hg ha) (hg hb) haS hbS)
+        (fun a ha haS b hb hbS => index_two_inv_mul_mem hTS (hg ha) (hg hb) haS hbS)
         (by rw [inf_comm]; exact hbot)
       rw [hZgcard] at this
       omega
@@ -73,7 +74,7 @@ theorem lemma2_4_19 (hTIA : TIAbelianTwoGroupCommute) (h8 : Lemma2_4_8) (h14 : L
     rcases h17a with hCT | ⟨-, t₀, ht₀T, ht₀S, ht₀2, hCT, -, hZC⟩
     · rw [hCT] at hZgC
       exact hgR hZgC
-    · obtain ⟨t, htZg, htR⟩ := IsConcreteLE.not_le_iff_exists.1 hgR
+    · obtain ⟨t, htZg, htR⟩ := not_le_iff_exists_mem_notMem.1 hgR
       have ht₀n : t₀ ∈ Subgroup.normalizer (thompsonJ S : Set G) := hTnR ht₀T
       have htC : t ∈ T ⊓ Subgroup.centralizer (Z : Set G) := hZgC htZg
       have hsq : t₀ ^ 2 ∈ thompsonJ S := by rw [ht₀2]; exact one_mem _

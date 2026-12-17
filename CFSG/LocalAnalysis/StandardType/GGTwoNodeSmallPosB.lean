@@ -3,8 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosK
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosModel
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosCycle
-public import Certificates.Certificate708601
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallTransport
+import Certificates.Kernel.TwoNodeSmall.PosBAssembly
+public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosClosed
 
 public section
 
@@ -105,6 +106,6 @@ namespace CFSG.StandardType
 
 theorem lr6SmallRankPosB_of_certificate :
     LR6SmallRankPosB :=
-  CFSG.TwoNodeSmall.lr6SmallRankPosB_of_closed Certificates.certificate708601
+  CFSG.TwoNodeSmall.lr6SmallRankPosB_of_closed KD.TNS708601.posB_closed_all
 
 end CFSG.StandardType

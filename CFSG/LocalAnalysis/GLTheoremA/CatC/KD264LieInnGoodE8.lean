@@ -11,6 +11,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyE8Three
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.SmallQE8Eight
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Classes
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerSevenClasses
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +120,7 @@ theorem perfectCentralizerPlanes_cat_E8_one_two (q : TauCeti.PrimePower)
   have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
   rcases hord with h1 | h2
   · have hd : p ∣ Nat.card K - 1 :=
-      CFSG.HardMathSupport.Timmesfeld.LocalTwo.dvd_sub_one_of_orderOf_eq_one
+      dvd_sub_one_of_orderOf_eq_one'
         Nat.card_pos h1
     by_cases hp5eq : p = 5
     · obtain rfl := hp5eq
@@ -130,14 +132,14 @@ theorem perfectCentralizerPlanes_cat_E8_one_two (q : TauCeti.PrimePower)
         (perfectCentralizerPlanes_adjointGroup_E8_seven_steinberg K (Or.inl hd))
     · have hp7 : 7 ≤ p := seven_le_of_prime_of_five_lt hp (by omega)
       have hp11 : 11 ≤ p :=
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.eleven_le_of_prime_seven_le_ne hp hp7 hp7eq
+        eleven_le_of_prime_of_seven_le hp hp7 hp7eq
       exact PerfectCentralizerPlanes.of_mulEquiv φ.symm
         (perfectCentralizerPlanes_of_conj_into_torus hp hp2 hd
           (fun A hA hAp =>
             CFSG.HardMathSupport.Timmesfeld.LocalTwo.exists_conj_into_torus_E8 hp hp11 hd
               hA hAp))
   · have hd : p ∣ Nat.card K + 1 :=
-      CFSG.LieType.SeitzGeneration.ExcHigh.dvd_add_one_of_orderOf_eq_two hp h2
+      dvd_add_one_of_orderOf_eq_two hp h2
     by_cases hp5eq : p = 5
     · obtain rfl := hp5eq
       exact PerfectCentralizerPlanes.of_mulEquiv φ.symm
@@ -148,7 +150,7 @@ theorem perfectCentralizerPlanes_cat_E8_one_two (q : TauCeti.PrimePower)
         (perfectCentralizerPlanes_adjointGroup_E8_seven_steinberg K (Or.inr hd))
     · have hp7 : 7 ≤ p := seven_le_of_prime_of_five_lt hp (by omega)
       have hp11 : 11 ≤ p :=
-        CFSG.HardMathSupport.Timmesfeld.CrossChar.eleven_le_of_prime_seven_le_ne hp hp7 hp7eq
+        eleven_le_of_prime_of_seven_le hp hp7 hp7eq
       refine perfectCentralizerPlanes_cat_of_langTorusAtAlgM (k := .E8) trivial
         (langTorusAtAlgM_E8_2 frobeniusOnRoots_proved) ?_ q hv hp ⟨hp11, ?_⟩ hpq
       · intro L _ _ p' S q' hR hSq hAlg hρ D₁ hD₁E hD₁c
@@ -199,7 +201,7 @@ theorem perfectCentralizerPlanes_cat_E8_three_four_six (q : TauCeti.PrimePower)
     · obtain rfl := hp5eq
       exact PerfectCentralizerPlanes.of_mulEquiv φ.symm
         (perfectCentralizerPlanes_adjointGroup_E8_four_five K
-          (CFSG.LieType.SeitzGeneration.dvd_sq_add_one_of_orderOf_eq_four hp h4))
+          (dvd_sq_add_one_of_orderOf hp h4))
     · have hdvd : 4 ∣ p - 1 := h4 ▸ ZMod.orderOf_dvd_card_sub_one hq0
       have hp7 : 7 ≤ p := seven_le_of_prime_of_five_lt hp (by omega)
       refine perfectCentralizerPlanes_cat_of_langTorusAtAlgM (k := .E8) trivial

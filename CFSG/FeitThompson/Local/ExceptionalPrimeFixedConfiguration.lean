@@ -10,6 +10,11 @@ import CFSG.FeitThompson.Local.FittingSharpTISetNormalizer
 import CFSG.FeitThompson.Local.CommonFixedOddActionFittingBound
 import CFSG.FeitThompson.Local.PComplementControlSylowNormalizer
 import CFSG.FeitThompson.Local.SigmaComplementPrimeData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -24,37 +29,6 @@ open Subgroup Pointwise
 universe u
 
 variable {G : Type*} [Group G]
-
-theorem sup_subgroupOf_eq_top_of_sup_eq {M A B : Subgroup G} (hAM : A ≤ M) (hBM : B ≤ M)
-    (h : A ⊔ B = M) : A.subgroupOf M ⊔ B.subgroupOf M = ⊤ := by
-  refine Subgroup.map_injective M.subtype_injective ?_
-  rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hAM,
-    Subgroup.map_subgroupOf_eq_of_le hBM, h, ← MonoidHom.range_eq_map, M.range_subtype]
-
-theorem map_subgroupOfEquivOfLe_subgroupOf {L A B : Subgroup G} (hAL : A ≤ L) :
-    ((B.subgroupOf L).subgroupOf (A.subgroupOf L)).map
-        (Subgroup.subgroupOfEquivOfLe hAL).toMonoidHom = B.subgroupOf A := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom]
-  refine ⟨?_, fun hx => ⟨⟨⟨x, hAL x.2⟩, x.2⟩, by simpa [Subgroup.mem_subgroupOf] using hx, rfl⟩⟩
-  rintro ⟨y, hy, rfl⟩
-  exact hy
-
-theorem map_subtype_centralizer (M : Subgroup G) (N : Subgroup ↥M) :
-    (centralizer ((N : Subgroup ↥M) : Set ↥M)).map M.subtype
-      = M ⊓ centralizer ((N.map M.subtype : Subgroup G) : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, ?_⟩
-    rintro g ⟨n, hn, rfl⟩
-    exact congrArg Subtype.val (hy n hn)
-  · rintro ⟨hxM, hx⟩
-    refine ⟨⟨x, hxM⟩, ?_, rfl⟩
-    intro n hn
-    exact Subtype.ext (hx (n : G) ⟨n, hn, rfl⟩)
 
 theorem isCommonPrimeFixedSetup_subgroupOf [Finite G] {M K Z : Subgroup G} {q : ℕ}
     (hodd : Odd (Nat.card G)) (hMsolv : Group.IsSolvable ↥M)
@@ -87,7 +61,7 @@ theorem isCommonPrimeFixedSetup_subgroupOf [Finite G] {M K Z : Subgroup G} {q : 
       normal_S := hSnormal
       isComplement := Subgroup.isComplement'_of_card_mul_and_disjoint ?_ (disjoint_iff.2 hdisj)
       coprime := ?_
-      K_ne_bot := subgroupOf_ne_bot hKM hK
+      K_ne_bot := subgroupOf_ne_bot_of_ne_bot hKM hK
       not_isNilpotent_S := ?_
       commutator_eq := ?_
       Z_eq := by rw [hZ, subgroupOf_inf_centralizer hKM]
@@ -197,7 +171,7 @@ theorem FBG_prime_fixed_exceptional_hall_core
   ·
     rw [← hSeq]
     have hnormal : (H.subgroupOf (sigmaCore M)).Normal :=
-      normal_subgroupOf_of_le_normalizer hHSle (hSM.trans hMnorm)
+      resX_normal hHSle (hSM.trans hMnorm)
     refine ⟨hnormal, ?_⟩
     have := hnilq
     have h0 : hallCore ↥M = H.subgroupOf M := by
@@ -217,7 +191,7 @@ theorem FBG_prime_fixed_exceptional_hall_core
   ·
     have hmap : _root_.CFSG.FeitThompson.fittingIn M
         = H ⊔ (M ⊓ centralizer ((H : Subgroup G) : Set G)) := by
-      rw [hFcoe, hFeq, Subgroup.map_sup, map_subtype_centralizer, ← hHcoe]
+      rw [hFcoe, hFeq, Subgroup.map_sup, map_subtype_centralizer_eq_inf, ← hHcoe]
     rw [hmap]
     exact Subgroup.coe_mul_of_right_le_normalizer_left _ _ (inf_le_left.trans hMnorm)
   ·

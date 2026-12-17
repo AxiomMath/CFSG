@@ -104,11 +104,11 @@ theorem false_of_singleFrame [IsSimpleGroup G] (hV : LayerFrattiniFact p f)
       exact Relation.ReflTransGen.refl
     · have := F.hadj 0 i (Ne.symm h0)
       rw [F.h0] at this
-      exact T8.mem_dComp_of_mem_omegaNbr this
+      exact T7A.mem_dComp_of_mem_omegaNbr this
   have hNle : ∀ n ∈ sigmaNorm Ω K, conjSub n F.vGroup ≤ F.vGroup := by
     intro n hn
     have hKn : conjSub n K ∈ dComp Ω K := (T8.mem_sigmaNorm_iff hΩ.conjInvariant hK).mp hn
-    have hdeq : dComp Ω (conjSub n K) = dComp Ω K := T8.dComp_eq_of_mem hK hKn
+    have hdeq : dComp Ω (conjSub n K) = dComp Ω K := T7A.dComp_eq_of_mem hK hKn
     have hperm : ∀ i, ∃ j, conjSub n (F.ρ i).K = (F.ρ j).K := by
       intro i
       have h1 := mem_dComp_conjSub hΩ.conjInvariant (hFm i) n
@@ -206,7 +206,7 @@ theorem false_of_singleFrame [IsSimpleGroup G] (hV : LayerFrattiniFact p f)
         _ = b * a := by
           rw [inv_eq_of_mul_eq_one_right (hall a), inv_eq_of_mul_eq_one_right (hall b)]
     have : Group.IsSolvable G := Group.isSolvable_of_comm hcomm
-    exact not_isSolvable_of_mem_mod hΩ hK hs.hz
+    exact StronglyEmbedded.UniqueCoset.not_isSolvable_of_mem hΩ hK hs.hz
       (Group.isSolvable_of_isSolvable_injective (f := K.subtype) K.subtype_injective)
 
 end T8YY

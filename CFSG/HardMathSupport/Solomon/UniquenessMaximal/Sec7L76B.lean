@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma23Proof
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Case1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Interface2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -58,12 +60,12 @@ theorem le_normalizer_component_of_input11_6 (i : Input11_6) (hS : GLStanding G 
     have h1 := glaTwoLocalRank_subgroup_le (by norm_num : 1 < 3) N
     rw [hS.rank_eq] at h1
     exact h1.trans (CFSG.SectionRank.le_pRank (by norm_num) le_rfl
-      (isElemAbelian_subgroupOf (hB.1.1) N) hcardB)
+      (IsElemAbelian.subgroupOf (hB.1.1) N) hcardB)
   have hYcard : Nat.Coprime 3 (Nat.card (Y.subgroupOf N)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYN).toEquiv]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hY3
   have hnorm : B.subgroupOf N ≤ Subgroup.normalizer ((Y.subgroupOf N : Subgroup ↥N) : Set ↥N) := by
-    rw [normalizer_subgroupOf_eq hYN]
+    rw [normalizer_subgroupOf hYN]
     intro x hx
     exact hBY hx
   have key := i ↥N hK 3 Nat.prime_three (by norm_num) _ hSC hrank _ hYcard hnorm _
@@ -71,7 +73,7 @@ theorem le_normalizer_component_of_input11_6 (i : Input11_6) (hS : GLStanding G 
   intro y hy
   have hy' : (⟨y, hYN hy⟩ : ↥N) ∈ Y.subgroupOf N := hy
   have := key hy'
-  rw [normalizer_subgroupOf_eq (hL.1)] at this
+  rw [normalizer_subgroupOf (hL.1)] at this
   exact this
 
 omit [Finite G] in

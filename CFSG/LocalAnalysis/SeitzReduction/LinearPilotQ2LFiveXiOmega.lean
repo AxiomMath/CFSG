@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveUniMain
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveXiA
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveXiGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

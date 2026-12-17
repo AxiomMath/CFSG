@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKRestClosure
 public import CFSG.RankThree.PartOne.CTP.SporadicFusionTh
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSeven
 public import CFSG.Sporadic.Bridge.ThSurj
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -12,8 +15,8 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Blueprint CFSG.RankThree.PartOne.CTP.Fus
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
-open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair
-  (card_closure_pair_eq_sq exists_pow_mul_pow_of_mem factorization_pow_mul orderOf_inv_mul_mul)
+open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair (card_closure_pair_eq_sq
+  exists_pow_mul_pow_of_mem)
 open scoped Pointwise
 
 theorem sporKRestControlsAt_of_isConj {K : Type} [Group K] {x y : K} {Y : Subgroup K}
@@ -62,7 +65,7 @@ theorem sporKRest_generating_of_fusionGeneration {K : Type} [Group K] [Finite K]
       exact E.pow_mem hge _
     have he₁Y : k⁻¹ * e ^ (orderOf e / p) * k ∈ Y := hconj _ he'E
     have he₁o : orderOf (k⁻¹ * e ^ (orderOf e / p) * k) = p := by
-      rw [orderOf_inv_mul_mul]; exact he'o
+      rw [FeitThompson.Proofs.orderOf_conj_eq]; exact he'o
     have hctl₁ := sporKRestControlsAt_of_isConj hctl (hone x _ hx he₁o) he₁Y
     have hg₁ : (k⁻¹ * g * k) * (k⁻¹ * e ^ (orderOf e / p) * k) * (k⁻¹ * g * k)⁻¹ ∈ Y := by
       have h := hconj _ hge'
@@ -95,9 +98,9 @@ theorem sporKRest_exists_conj_of_pair {G : Type*} [Group G] [Finite G] {p : ℕ}
   have hQfull : Nat.card (Subgroup.closure ({x, y} : Set G)) =
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, hi, j, hj, hw⟩ := exists_pow_mul_pow_of_mem hp.out.pos hcomm hx hy hgQ
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [FeitThompson.Proofs.orderOf_conj_eq, hs]
   have hij : i + j ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega
@@ -124,12 +127,6 @@ theorem sporKRest_isConj_orderOf_of_pair {G : Type*} [Group G] [Finite G] {p : �
     exact orderOf_eq_prime hx hx1
   · obtain ⟨m, hm⟩ := sporKRest_exists_conj_of_pair hcomm hx hy hx1 hpow hfac hconj hs
     exact isConj_iff.2 ⟨m⁻¹, by rw [← hm]; group⟩
-
-theorem sporKRest_isConj_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {a b : G}
-    (h : IsConj (e a) (e b)) : IsConj a b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine isConj_iff.2 ⟨e.symm c, e.injective ?_⟩
-  simpa using hc
 
 section Th
 
@@ -159,7 +156,7 @@ theorem thSeven_oneClass_J :
     exact hcomm
   · rw [CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)]
   · obtain ⟨m, hm⟩ := thSeven_conj hi hj hij
     refine ⟨m, matJ_injective ?_⟩
     simp only [matJ_mul, matJ_pow] at hm ⊢
@@ -179,13 +176,13 @@ theorem sporKRest_cover_Th_7_carrier :
     intro s t hs ht
     have hs' : orderOf (CFSG.Sporadic.Th.thEquivJ s) = 7 := by rw [MulEquiv.orderOf_eq]; exact hs
     have ht' : orderOf (CFSG.Sporadic.Th.thEquivJ t) = 7 := by rw [MulEquiv.orderOf_eq]; exact ht
-    exact @sporKRest_isConj_of_mulEquiv Blueprint.NativeSporadic.Th ↥CFSG.Sporadic.Th.J
+    exact @isConj_of_equiv Blueprint.NativeSporadic.Th ↥CFSG.Sporadic.Th.J
       inferInstance inferInstance CFSG.Sporadic.Th.thEquivJ s t
       ((hzone _ hs').symm.trans (hzone _ ht'))
   have hval : (Nat.card Blueprint.NativeSporadic.Th).factorization 7 = 2 := by
     rw [Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv, CFSG.Sporadic.Th.Max3.natCard_J,
       show (90745943887872000 : ℕ) = 7 ^ 2 * 1851958038528000 by norm_num,
-      CommutingPair.factorization_pow_mul Nat.prime_seven 2 _ (by norm_num)]
+      factorization_pow_mul' Nat.prime_seven 2 _ (by norm_num)]
   have hx₀o : orderOf (CFSG.Sporadic.Th.thEquivJ.symm z) = 7 := by
     rw [MulEquiv.orderOf_eq]; exact hz7
   refine sporKRest_cover_of_orderE Nat.prime_seven hval (CFSG.Sporadic.Th.thEquivJ.symm z) ?_ ?_ ?_

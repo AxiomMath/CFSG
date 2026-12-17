@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big37
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -28,10 +29,10 @@ theorem z2BigT1_of_xplus (hX : Z2BigXPlusA r n) : Z2BigT1 r n := by
     pow_half_eq_of_mem_zpowers (by omega) hL (Subgroup.mem_zpowers b) hab hs.tu_mul_self
       hs.tu_ne_one
   have heL : (g⁻¹ * b * g) ^ 2 ^ L = 1 := by
-    rw [conj_pow', ← hL, pow_orderOf_eq_one]
+    rw [conj_pow_inv, ← hL, pow_orderOf_eq_one]
     group
   have he0 : (g⁻¹ * b * g) ^ 2 ^ (L - 1) = g⁻¹ * (t * u) * g := by
-    rw [conj_pow', hbL]
+    rw [conj_pow_inv, hbL]
   have hx := hs.eq_tu_of_pi4 hr hX h1 hall hno he hL2 heL (g := g) (by rw [he0]; group)
   rw [he0] at hx
   exact hbA ((hs.mem_edgeCent_conj_iff_of_fix h1 hbP hx he.1.1).mpr he)

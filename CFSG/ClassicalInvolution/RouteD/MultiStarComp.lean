@@ -14,25 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Generic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
-theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hperf, hsimple⟩ := hQ
-  have := hsimple
-  have hNmap : (N.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
-    hN.map _ (QuotientGroup.mk'_surjective _)
-  rcases hNmap.eq_bot_or_eq_top with h | h
-  · right
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hperf' : (⊤ : Subgroup Q) ≤ ⁅(⊤ : Subgroup Q), ⊤⁆ := by
-      rw [← _root_.commutator_def, hperf]
-    exact eq_top_iff.mpr (le_of_perfect_of_le_sup_center le_rfl hperf' hsup.ge)
-
 theorem isQuasisimple_range {X : Type} [Group X] {Φ : Set (Subgroup X)}
     (D : LieSystemData p f X Φ) (i : Fin D.card) : CFSG.Open.IsQuasisimple (D.hom i).range := by
   have hK : CFSG.Open.IsQuasisimple
@@ -41,7 +22,7 @@ theorem isQuasisimple_range {X : Type} [Group X] {Φ : Set (Subgroup X)}
       (D.admissible i)).1
   have hq := CFSG.ComponentClassification.Quasisimple.central_quotient hK (D.hom i).ker
     (D.ker_le_center i)
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (QuotientGroup.quotientKerEquivRange (D.hom i)).symm hq
 
 
@@ -108,7 +89,7 @@ theorem range_le_iSup_locImg [Finite G] (hΩ : InClass p f Ω) (hex : ExactMembe
       rw [e]
       exact H.mul_mem hu hv
   have hsub : (H.subgroupOf (D.hom i).range).Normal := hnorm.subgroupOf _
-  rcases normal_eq_top_or_le_center (isQuasisimple_range D i) hsub with h | h
+  rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal (isQuasisimple_range D i) hsub with h | h
   · exact Subgroup.subgroupOf_eq_top.mp h
   · exfalso
     refine Gaps.locImg_not_commutative hΩ hex ha.1 fun u hu v hv => ?_
@@ -176,7 +157,7 @@ theorem linked_of_mem_compMembers [Finite G] (hΩ : InClass p f Ω) (hex : Exact
   have haE : a ∈ E := ⟨ha, Relation.ReflTransGen.refl⟩
   have haH₁ : locImg Ω x a ≤ H₁ := le_iSup (fun N : ↥E => locImg Ω x N.1) ⟨a, haE⟩
   have hrange : (D.hom i).range ≤ H₁ := by
-    rcases normal_eq_top_or_le_center (isQuasisimple_range D i) hsub with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal (isQuasisimple_range D i) hsub with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exfalso
       refine Gaps.locImg_not_commutative hΩ hex ha.1 fun u hu v hv => ?_

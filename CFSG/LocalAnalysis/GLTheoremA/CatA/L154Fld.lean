@@ -44,7 +44,7 @@ theorem fieldOn_of_notInner {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgro
       (lab.tag ≠ .triD4 ∨ p ≠ 3) ∧ ¬ (lab.tag = .D ∧ lab.rank = 4 ∧ p = 3) ∧
         MulAut.congr θ (indAut p L g hg) ∉ I) :
     FieldOn p g L := by
-  have h := canon_marking_and_labelAll_simple' (P' := fun lab => NIDFacts p lab)
+  have h := I2015.largeEvenMarking_and_all (P' := fun lab => NIDFacts p lab)
     (fun lab hlab => canonNIDFacts hp hp2 hlab) hP
   refine ⟨hg, Canonical.largeEvenMarking_mono ?_ h⟩
   rintro lab _R _ I F θ ⟨⟨hlt, hD, hnot⟩, hO, hLS⟩

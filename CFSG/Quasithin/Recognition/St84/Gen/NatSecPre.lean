@@ -27,13 +27,6 @@ structure NatPre (P L E K : Subgroup G) (n : ℕ) : Prop where
   quot : IsL2Quot n (oTwoQuot ↥L)
   nontriv : ∃ l ∈ L, ∃ e ∈ E, ⁅l, e⁆ ∉ K
 
-private theorem pCoreOf_le_pCoreOf_of_le_normalizer {P L : Subgroup G} (hLP : L ≤ P)
-    (hN : P ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 L ≤ pCoreOf 2 P :=
-  CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 L).trans hLP)
-    (hN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L)
-
 theorem NatPre.isNatSecOf {P L E K T : Subgroup G} [Finite ↥P] {F : Type} [Field F]
     [Fintype F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ n)
     {α : ↥L →* SL(2, F)} (hα : Function.Surjective α)
@@ -45,7 +38,7 @@ theorem NatPre.isNatSecOf {P L E K T : Subgroup G} [Finite ↥P] {F : Type} [Fie
     Finite.of_injective (Subgroup.inclusion h.le) (Subgroup.inclusion_injective h.le)
   have : Finite ↥E :=
     Finite.of_injective (Subgroup.inclusion hEP) (Subgroup.inclusion_injective hEP)
-  have hcoreLP := pCoreOf_le_pCoreOf_of_le_normalizer h.le h.norm_L
+  have hcoreLP := H13.pCoreOf_le_pCoreOf_kz3 h.le h.norm_L
   refine isNatSecOf_of_two_pow_le_of_nontrivial (L := L) (E := E) (Z := K) (T := T)
     hn hF hα hker h.sec ?_ ?_ h.card h.nontriv h.quot hT hC
   · exact le_inf (h.le.trans h.norm_E) (h.le.trans h.norm_K)
@@ -61,7 +54,7 @@ theorem natQuot_of_two_pow_le {P L E Z T : Subgroup G} [Finite ↥P] {n : ℕ} (
     Finite.of_injective (Subgroup.inclusion h.le) (Subgroup.inclusion_injective h.le)
   have : Finite ↥E :=
     Finite.of_injective (Subgroup.inclusion hEP) (Subgroup.inclusion_injective hEP)
-  have hcoreLP := pCoreOf_le_pCoreOf_of_le_normalizer h.le h.norm_L
+  have hcoreLP := H13.pCoreOf_le_pCoreOf_kz3 h.le h.norm_L
   have hL : L ≤ Subgroup.normalizer (E : Set G) ⊓ Subgroup.normalizer (Z : Set G) :=
     le_inf (h.le.trans h.norm_E) (h.le.trans h.norm_K)
   obtain ⟨α, hα, hker, hnat⟩ :=
@@ -90,7 +83,7 @@ theorem comm_le_of_natPre {P L E V Z : Subgroup G} [Finite ↥P] {n : ℕ} (hn :
     have h := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective
       (Subgroup.subtype_injective L) hR
     simpa [T, Subgroup.map_top, Subgroup.range_subtype] using h
-  have hcoreE := pCoreOf_le_pCoreOf_of_le_normalizer hE.le hE.norm_L
+  have hcoreE := H13.pCoreOf_le_pCoreOf_kz3 hE.le hE.norm_L
   have hLE : L ≤ Subgroup.normalizer (E : Set G) ⊓ Subgroup.normalizer (V : Set G) :=
     le_inf (hE.le.trans hE.norm_E) (hE.le.trans hE.norm_K)
   obtain ⟨α, hα, hker, hEVnat⟩ :=

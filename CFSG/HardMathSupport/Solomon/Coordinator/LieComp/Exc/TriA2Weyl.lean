@@ -77,10 +77,6 @@ theorem w4_one (j : Fin 4) : w4 j (1 : Kˣ) = CFSG.LieType.Chevalley.weylElement
   rw [h1, one_mul] at h
   exact h
 
-theorem conj_triple {G : Type*} [Group G] (g a b c : G) :
-    g * (a * b * c) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) * (g * c * g⁻¹) := by
-  group
-
 theorem w4_conj_X' (j : Fin 4) (a a' : ℕ) (s e : ℤ) (ha : a < 24) (t : Kˣ) (u : K)
     (h1 : (Tag.rootCertificate d4).image a j = a') (h2 : RootOps.signOf d4 a j = s)
     (h3 : ∑ k, d4.cartan j k * d4Root a' k = e) :

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOCycle
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOThree
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +80,7 @@ theorem ClO.eq_one_three_of_sets (h3 : Nat.card K = 3) (hK : ringChar K ≠ 2)
       oκ (oQ (diagGL hw)) (sgnPair h2 hw M) * y = y * oκ (oQ (diagGL hw)) (sgnPair h2 hw M) →
       y = 1 := by
     intro M hM y hy hcomm
-    have hodd := ClSp.odd_orderOf_of_mem hRodd hy
+    have hodd := ABGTheoremB.odd_orderOf_of_mem hRodd hy
     obtain ⟨g, rfl⟩ := hsurj y hy
     have hDJ := commute_sign_of_commute h2 hw hker hJd (hRi _ hy)
     have hDM := commute_sign_of_commute h2 hw hker (hMd M hM) hcomm.symm

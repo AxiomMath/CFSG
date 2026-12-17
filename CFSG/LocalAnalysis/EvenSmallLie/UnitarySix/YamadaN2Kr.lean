@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2IdCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2SL3
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Span
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem commDecCheck_spec {z : ℕ} (hz : z < 2) :
     candBlock z 0 = bxor 8 (commBlk 3 (candBlock z 2)) (commBlk 3 (candBlock z 3)) ∧
     candBlock z 3 = commBlk 1 (candBlock z 0) ∧
     candBlock z 2 = bxor 8 (commBlk 1 (candBlock z 0)) (commBlk 1 (candBlock z 1)) := by
-  have h := commDecCheck_eq_true
+  have h := CertificateChecks.Batch3702.commDecCheck_eq_true_0
   simp only [commDecCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h z hz
   exact ⟨h1, h2, h3, h4⟩
@@ -105,7 +106,7 @@ theorem R3bHyp.ker_central [Finite Γ]
     have h0 : betaG e π (d n * a * b) = 0 := by
       rw [h.beta_mul hK (mul_mem (hd n hn) haD) hbD, h.beta_mul hK (hd n hn) haD, hβ n hn, hsum]
       rw [show ∀ A B : Mat8, A + B + A + B = 0 from fun A B => by
-        rw [show A + B + A + B = (A + A) + (B + B) by abel, mat8_add_self', mat8_add_self',
+        rw [show A + B + A + B = (A + A) + (B + B) by abel, YamadaPar.mat8_add_self, YamadaPar.mat8_add_self,
           add_zero]]
     have h1 := hβ0 _ hx h0
     have : d n = (a * b)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← mul_assoc]; exact h1)

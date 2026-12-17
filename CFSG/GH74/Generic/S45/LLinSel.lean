@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.S45.LQSmall
 public import CFSG.GH74.Generic.S45.LOddPSU
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelector
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -31,11 +32,11 @@ theorem QData.psl_source {S X : Type} [Group S] [Group X] {ya : MulAut S} {Lb : 
     refine ⟨eLb a, eLb b, fun h => hab (eLb.injective ?_)⟩
     rw [map_mul, map_mul]
     exact h
-  have hZ : Subgroup.center ↥L' = ⊥ := center_eq_bot_of_simple_nonab hs' hnab'
+  have hZ : Subgroup.center ↥L' = ⊥ := center_eq_bot_of_simple' hs' hnab'
   let e : ↥L' ⧸ Subgroup.center ↥L' ≃* ↥Lb :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eLb.symm
   exact ⟨p, f, hp, hp2, hf, hP,
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm (LQ.stated_of_lieModel_PSL hmodel), hZ⟩
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm (BProg.B2.T4.T4OutCore.stated_PSL hmodel), hZ⟩
 
 theorem linear_selector_five_false {A : Type} [Group A] [Finite A] {W : Subgroup A} [W.Normal]
     (hCW : centralizer (W : Set A) = ⊥) {a : A} (ha : orderOf a = 2) {L : Subgroup A}
@@ -81,7 +82,7 @@ theorem psl_ge_five_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     (hmodel : StatedClassicalModel S .PSL m r f) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ}
     (hQ : QData S ya Lb q) : False := by
   classical
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hS hnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hS hnab
   obtain ⟨L', hL', ⟨eLb⟩⟩ := exists_component_conj hZ ya hQ.le hQ.sub hQ.simple hQ.nonab
   have hι : Function.Injective (MulAut.conj : S →* MulAut S) := by
     intro g g' h
@@ -114,7 +115,7 @@ theorem psl_ge_five_false {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   have ha : orderOf ya = 2 := orderOf_eq_prime (by rw [pow_two]; exact hQ.sq) hQ.ne
   have hLW : L' ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner S := hL'.1.trans inf_le_left
   have hL : CFSG.Assembly.IsComponentOf L' (Subgroup.centralizer ({ya} : Set (MulAut S))) :=
-    isComponentOf_of_normal_inf' (inner_normal S) hL'
+    LocalAnalysis.ComponentInitial.isComponentOf_of_normal_inf (inner_normal S) hL'
   obtain ⟨p, f', -, hp2, -, -, hsrc, hZL⟩ := hQ.psl_source L' eLb
   obtain ⟨⟨hr, hf, -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := hmodel
   have hodd : Odd (Nat.card (center L')) := by rw [hZL]; simp

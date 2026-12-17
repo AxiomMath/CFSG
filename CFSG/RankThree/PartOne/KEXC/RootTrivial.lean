@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KEXC.KeyBalanced
 public import CFSG.RankThree.PartOne.KEXC.TorusConj
 public import CFSG.RankThree.PartOne.KLR.StarRad
 public import CFSG.RankThree.PartOne.KLR.FrobTrick
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,20 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.RankThree.PartOne.KE CFSG.RankThree.PartOne.KF4 CFSG.RankThree.PartOne.RF4
   CFSG.RankThree.Chevalley CFSG.RankThree.PartOne.KLR
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem mem_normalizer_map {G H : Type*} [Group G] [Group H] (f : G →* H) {S : Subgroup G}
-    {x : G} (hx : x ∈ Subgroup.normalizer (S : Set G)) :
-    f x ∈ Subgroup.normalizer ((S.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    exact ⟨x * s * x⁻¹, (Subgroup.mem_normalizer_iff.1 hx s).1 hs, by simp [map_mul, map_inv]⟩
-  · rintro ⟨s', hs', hh⟩
-    refine ⟨x⁻¹ * s' * x, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 hx (x⁻¹ * s' * x)).2 (by simpa [mul_assoc] using hs')
-    · rw [map_mul, map_mul, map_inv, hh]
-      group
 
 section Torus
 
@@ -152,7 +139,7 @@ theorem exists_root_trivial_on (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)
   have hb'N : rootDiagUnit ReeTag.F4.tag b' ∈
       Subgroup.normalizer (R : Set (ModGL ReeTag.F4.tag L)) := by
     rw [hb'conj]
-    exact mem_normalizer_map (MulAut.conj ū).toMonoidHom (hEN hb)
+    exact map_mem_normalizer (MulAut.conj ū).toMonoidHom (hEN hb)
   have hk := key_balanced D ha hK hn'ad hperm hJ hstab hp hp2 hpq hR0' hR2' hRP hb'p hb'fix hb'N
   have hα₀J : u • α₀ ∈ parabolicRoots ReeTag.F4.tag (J : Set (Fin ReeTag.F4.tag.rank)) := by
     rw [← hΦ]

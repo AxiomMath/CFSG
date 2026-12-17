@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,13 +129,6 @@ end Power
 
 section FrameK
 
-theorem map_map_conj_eq {Q Γ : Type*} [Group Q] [Group Γ] (κ : Q →* Γ) (S : Subgroup Q) (q : Q) :
-    (S.map (MulAut.conj q).toMonoidHom).map κ = (S.map κ).map (MulAut.conj (κ q)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
 variable {K V : Type*} [Group K] [Finite K] [Group V] [Finite V]
 
 theorem frame_false_K (hc : ∀ a b : V, a * b = b * a) {θ : K →* MulAut V}
@@ -158,9 +153,9 @@ theorem frame_false_K (hc : ∀ a b : V, a * b = b * a) {θ : K →* MulAut V}
   set Y₁ : Subgroup K := Y₀.map (MulAut.conj κ₁).toMonoidHom with hY₁
   set Y₃ : Subgroup K := Y₀.map (MulAut.conj κ₃).toMonoidHom with hY₃
   have hY₁π : Y₁.map π = (Y₀.map π).map (MulAut.conj (π κ₁)).toMonoidHom :=
-    map_map_conj_eq π Y₀ κ₁
+    Timmesfeld.RankOne.map_map_conj π Y₀ κ₁
   have hY₃π : Y₃.map π = (Y₀.map π).map (MulAut.conj (π κ₃)).toMonoidHom :=
-    map_map_conj_eq π Y₀ κ₃
+    Timmesfeld.RankOne.map_map_conj π Y₀ κ₃
   have hperf₁ : ⁅Y₁, Y₁⁆ = Y₁ := by
     rw [hY₁, ← Subgroup.map_commutator, hperf]
   have hperf₃ : ⁅Y₃, Y₃⁆ = Y₃ := by

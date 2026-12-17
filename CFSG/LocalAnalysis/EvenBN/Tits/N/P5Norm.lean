@@ -55,7 +55,7 @@ theorem commutator_commutator_eq [Finite Γ] {p r : ℕ} [Fact p.Prime] [Fact r.
   · rw [Subgroup.commutator_le]
     intro a ha b hb
     have hn : b ∈ normalizer ((⁅P, X⁆ : Subgroup Γ) : Set Γ) :=
-      (CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized P X) (mem_sup_right hb)
+      (CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized P X) (Subgroup.mem_sup_right hb)
     have h1 : b * a⁻¹ * b⁻¹ ∈ (⁅P, X⁆ : Subgroup Γ) :=
       ((mem_normalizer_iff.1 hn) a⁻¹).1 (Subgroup.inv_mem _ ha)
     have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by
@@ -88,7 +88,7 @@ theorem centralizer_commutator_eq_bot [Finite Γ] {p r : ℕ} [Fact p.Prime] [Fa
     exact Subgroup.mul_mem _ ha h1
   have hW : IsPGroup p (⁅P, X⁆ : Subgroup Γ) := hP.to_le hle
   have hXW : X ≤ normalizer ((⁅P, X⁆ : Subgroup Γ) : Set Γ) := fun x hx =>
-    (CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized P X) (mem_sup_right hx)
+    (CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized P X) (Subgroup.mem_sup_right hx)
   have h := CFSG.LocalAnalysis.EvenBN.Tits.S56.centralizer_le_derived_of_commutator_eq hpr hW hX hXW
     (commutator_commutator_eq hpr hP hX hXP)
   rw [eq_bot_iff]

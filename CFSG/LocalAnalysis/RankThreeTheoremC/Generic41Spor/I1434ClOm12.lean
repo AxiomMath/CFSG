@@ -6,25 +6,26 @@ import CFSG.Timmesfeld.Orders.ClassicalOmega
 import CFSG.Assembly.Subnormal
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 import CFSG.GroupTheory.LocalCores.Fitting
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Exceptional.E6E7
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Steinberg.G2
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.LieType.Steinberg.G2.Perfect
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LieType.Universal.Unitary.Clause0
+import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -417,7 +418,7 @@ theorem TG_pow_val_add (j : Fin 3) (x y : ZMod 5) :
 
 theorem torZ_add (v w : Fin 3 → ZMod 5) : torZ (v + w) = torZ v * torZ w := by
   unfold torZ
-  rw [survivor_mul_comm_three ((TG_comm 1 0).pow_pow _ _) ((TG_comm 2 0).pow_pow _ _)
+  rw [prod_three_mul ((TG_comm 1 0).pow_pow _ _) ((TG_comm 2 0).pow_pow _ _)
     ((TG_comm 2 1).pow_pow _ _)]
   simp only [Pi.add_apply, TG_pow_val_add]
 
@@ -519,11 +520,11 @@ theorem eight_le_finrank_ker {v : Fin 3 → ZMod 5} {i j : Fin 3} (hij : i ≠ j
       · subst h
         simp [hl]
       · rfl
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply, hM, ← Matrix.mulVec_mulVec,
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hM, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, hu, hbd, Matrix.mulVec_zero]
   have := survivor_card_le_finrank_ker (matZ (torZ v) - 1) PM PiM Pi_P x hx (fun s => by
     have h := hmem s
-    rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at h)
+    rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h)
   simpa using this
 
 theorem exactly_one_zero {v : Fin 3 → ZMod 5}
@@ -548,7 +549,7 @@ theorem exactly_one_zero {v : Fin 3 → ZMod 5}
     have hbot : LinearMap.ker (Matrix.toLin' (matZ (torZ v) - 1)) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro w hw
-      rw [Matrix.toLin'_apply] at hw
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw
       exact eq_zero_of_mulVec_torus v hv w hw
     rw [hbot, finrank_bot] at h
     omega
@@ -581,11 +582,6 @@ variable {F : Type} [Field F] [Fintype F]
 noncomputable def psi2 (hF : Fintype.card F = 2) : ZMod 2 ≃+* F :=
   FiniteField.ringEquivOfCardEq (by rw [hF, ZMod.card])
 
-theorem eq_zero_or_one (hF : Fintype.card F = 2) (x : F) : x = 0 ∨ x = 1 := by
-  obtain ⟨y, rfl⟩ := (psi2 hF).surjective x
-  have : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases this y with rfl | rfl <;> simp
-
 theorem coeffs_eq_one (hF : Fintype.card F = 2) {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
     b = 1 ∧ c = 1 := by
   have h2 : (2 : F) = 0 := by
@@ -594,9 +590,9 @@ theorem coeffs_eq_one (hF : Fintype.card F = 2) {b c : F} (hirr : ∀ s : F, s ^
     exact this.symm
   have hc : c ≠ 0 := by simpa using hirr 0
   have hb : 1 + b + c ≠ 0 := by simpa using hirr 1
-  have hc1 : c = 1 := (eq_zero_or_one hF c).resolve_left hc
+  have hc1 : c = 1 := (UniquenessCase.PartTwo.s16k_eq_zero_or_one hF c).resolve_left hc
   subst hc1
-  refine ⟨(eq_zero_or_one hF b).resolve_left fun hb0 => hb ?_, rfl⟩
+  refine ⟨(UniquenessCase.PartTwo.s16k_eq_zero_or_one hF b).resolve_left fun hb0 => hb ?_, rfl⟩
   rw [hb0]
   linear_combination h2
 
@@ -724,7 +720,7 @@ theorem scalars_subgroupOf_eq_bot (hF : Fintype.card F = 2) (H : Subgroup (GL Om
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨u, hu⟩ := Subgroup.mem_subgroupOf.1 hx
-  have hu1 : u = 1 := Units.ext ((eq_zero_or_one hF u).resolve_left u.ne_zero)
+  have hu1 : u = 1 := Units.ext ((UniquenessCase.PartTwo.s16k_eq_zero_or_one hF u).resolve_left u.ne_zero)
   rw [Subgroup.mem_bot]
   apply Subtype.ext
   rw [← hu, hu1, map_one]
@@ -752,7 +748,7 @@ theorem factorization_card_omega (hF : Fintype.card F = 2) :
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hirr : ∀ s : F, s ^ 2 + 1 * s + 1 ≠ 0 := by
     intro s
-    rcases eq_zero_or_one hF s with rfl | rfl
+    rcases UniquenessCase.PartTwo.s16k_eq_zero_or_one hF s with rfl | rfl
     · simp
     · intro h
       have : (1 : F) = 0 := by linear_combination h - h2
@@ -771,7 +767,7 @@ theorem factorization_card_omega (hF : Fintype.card F = 2) :
   have h5 : Nat.factorization (2 ^ 30 * 13 * (3 * 3 * 63 * 51 * 1023)) 5 = 0 := by
     apply Nat.factorization_eq_zero_of_not_dvd
     norm_num
-  rw [hN, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, h5,
+  rw [hN, Nat.factorization_mul (by norm_num) (by norm_num), add_apply, h5,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5)]
   simp
 
@@ -799,7 +795,7 @@ theorem TF_pow_val_two_mul (hF : Fintype.card F = 2) (x : Fin 3) (a : ZMod 5) :
 theorem FF_conj_torGL (hF : Fintype.card F = 2) (x : Fin 3) (v : Fin 3 → ZMod 5) :
     FF hF x * torGL hF (Multiplicative.ofAdd v) * (FF hF x)⁻¹ =
       torGL hF (Multiplicative.ofAdd (Function.update v x (2 * v x))) := by
-  rw [torGL_apply, torGL_apply, survivor_conj_mul_three]
+  rw [torGL_apply, torGL_apply, conj_mul3]
   have hx : x = 0 ∨ x = 1 ∨ x = 2 := by
     fin_cases x <;> simp
   rcases hx with rfl | rfl | rfl

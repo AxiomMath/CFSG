@@ -16,15 +16,6 @@ namespace Conf16
 
 variable (c : Conf16 Z M)
 
-theorem u_mem_M : c.u ∈ M := (mem_inf.mp c.hu).1
-
-theorem u_mul_self : c.u * c.u = 1 := by rw [← sq, ← c.hu2, pow_orderOf_eq_one]
-
-theorem u_ne_one : c.u ≠ 1 := fun h => by
-  have := c.hu2
-  rw [h, orderOf_one] at this
-  omega
-
 theorem z_mem_BM : c.z ∈ c.B ⊓ M := c.hT1.le c.hz_T1.1
 
 theorem not_B_le : ¬ c.B ≤ M := fun h => c.htM (h c.ht_B)
@@ -40,7 +31,7 @@ theorem ZDSetup.inter_eq_singleton_of_solvable
     (S : ZDSetup X Z M) (c : Conf16 Z M)
     (hsol : Group.IsSolvable ↥(cenHull Z c.u)) :
     Z ∩ ((c.B ⊓ M : Subgroup X) : Set X) = {c.z} := by
-  have hBtop : c.B ≠ ⊤ := A2.centralizer_ne_top S c.u_ne_one
+  have hBtop : c.B ≠ ⊤ := ZDSetup.sec126_centralizer_singleton_ne_top S c.u_ne_one
   obtain ⟨-, h | h⟩ := S.corollary713 c.B hBtop c.not_B_le c.nonempty_BM
   · obtain ⟨-, u₀, -, hu₀, -⟩ := h
     have hz : c.z ∈ Z ∩ ((c.B ⊓ M : Subgroup X) : Set X) := ⟨c.hz, c.z_mem_BM⟩
@@ -143,15 +134,15 @@ theorem ZDSetup.false_of_not_four_le_D
     obtain ⟨g, hg1, hg2⟩ := S.theorem4.1 M (self_mem_omega M) γ hγ (Ne.symm hγM) M
       (self_mem_omega M) (conjugate M c.t) hβ (Ne.symm hβM)
     apply hno
-    refine ⟨conjugate V g, fun x hx => ?_, by rw [card_conjugate]; exact hV4, fun v hv => ?_⟩
-    · rw [mem_conjugate_iff] at hx
+    refine ⟨conjugate V g, fun x hx => ?_, by rw [GLS.Stage1.Thm3.Sec8.conjugate_card]; exact hV4, fun v hv => ?_⟩
+    · rw [Bender.mem_conjugate_iff_mul_inv] at hx
       obtain ⟨hx1, hx2⟩ := mem_inf.mp (hV hx)
-      have h1 : x ∈ conjugate M g := mem_conjugate_iff.mpr hx1
-      have h2 : x ∈ conjugate γ g := mem_conjugate_iff.mpr hx2
+      have h1 : x ∈ conjugate M g := Bender.mem_conjugate_iff_mul_inv.mpr hx1
+      have h2 : x ∈ conjugate γ g := Bender.mem_conjugate_iff_mul_inv.mpr hx2
       rw [hg1] at h1
       rw [hg2] at h2
       exact mem_inf.mpr ⟨h1, h2⟩
-    · rw [mem_conjugate_iff] at hv
+    · rw [Bender.mem_conjugate_iff_mul_inv] at hv
       have h := hV2 _ hv
       calc v * v = g⁻¹ * ((g * v * g⁻¹) * (g * v * g⁻¹)) * g := by group
         _ = 1 := by rw [h]; group
@@ -168,17 +159,17 @@ theorem ZDSetup.false_of_not_four_le_D
   have huZ : c.u ∉ Z := by
     intro huZ
     have hut := (mem_inf.mp c.hu).2
-    rw [mem_conjugate_iff] at hut
+    rw [Bender.mem_conjugate_iff_mul_inv] at hut
     have htinv : c.t⁻¹ ∈ M := S.prodDisc.mem_of_conj_mem huZ c.u_mem_M (by simpa using hut)
     exact c.htM (by simpa using M.inv_mem htinv)
   obtain ⟨E, hEB, hE8, hE2⟩ := S.exists_elemAbelian_eight_le_centralizer c.hu2 huZ
   have hEp : IsPGroup 2 E := fun g => ⟨1, Subtype.ext (by simpa [sq] using hE2 g g.2)⟩
   obtain ⟨b, -, hEb⟩ := exists_conjugate_le_of_isSylowOf (c.isSylowOf_T1 S) hEB hEp
   set E' := conjugate E b with hE'
-  have hE'8 : Nat.card E' = 8 := by rw [hE', card_conjugate]; exact hE8
+  have hE'8 : Nat.card E' = 8 := by rw [hE', GLS.Stage1.Thm3.Sec8.conjugate_card]; exact hE8
   have hE'2 : ∀ e ∈ E', e * e = 1 := by
     intro e he
-    rw [hE', mem_conjugate_iff] at he
+    rw [hE', Bender.mem_conjugate_iff_mul_inv] at he
     have h := hE2 _ he
     calc e * e = b⁻¹ * ((b * e * b⁻¹) * (b * e * b⁻¹)) * b := by group
       _ = 1 := by rw [h]; group
@@ -233,10 +224,10 @@ theorem ZDSetup.false_of_not_four_le_D
     have hkw' : k * w = w * k := mem_centralizer_singleton_iff.mp hkw
     refine hno2 (conjugate M k) hγ hγM (fourSub c.u w c.u_mul_self hww huw) (fourSub_le ?_ ?_)
       (card_fourSub c.u_ne_one hw1 huw_ne) mul_self_of_mem_fourSub
-    · refine mem_inf.mpr ⟨c.u_mem_M, mem_conjugate_iff.mpr ?_⟩
+    · refine mem_inf.mpr ⟨c.u_mem_M, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       rw [hku, mul_inv_cancel_right]
       exact c.u_mem_M
-    · refine mem_inf.mpr ⟨hwM, mem_conjugate_iff.mpr ?_⟩
+    · refine mem_inf.mpr ⟨hwM, Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       rw [hkw', mul_inv_cancel_right]
       exact hwM
   have hNM : N ≤ M := le_of_inf_centralizer_le_of_four hNodd hW'4 mul_self_of_mem_fourSub
@@ -256,13 +247,13 @@ theorem ZDSetup.not_solvable_cenHull
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hu2grp : IsPGroup 2 (zpowers c.u) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, c.hu2, pow_one])
-    obtain ⟨P, hP, huP⟩ := exists_isSylowOf_ge_of_le (zpowers_le.mpr c.hu) hu2grp
+    obtain ⟨P, hP, huP⟩ := stage2_exists_isSylowOf_ge (zpowers_le.mpr c.hu) hu2grp
     have hVp : IsPGroup 2 V := fun g => ⟨1, Subtype.ext (by simpa [sq] using hV2 g g.2)⟩
     obtain ⟨d, -, hVd⟩ := exists_conjugate_le_of_isSylowOf hP hVD hVp
-    have hVd4 : Nat.card (conjugate V d) = 4 := by rw [card_conjugate]; exact hV4
+    have hVd4 : Nat.card (conjugate V d) = 4 := by rw [GLS.Stage1.Thm3.Sec8.conjugate_card]; exact hV4
     have hVd2 : ∀ v ∈ conjugate V d, v * v = 1 := by
       intro v hv
-      rw [mem_conjugate_iff] at hv
+      rw [Bender.mem_conjugate_iff_mul_inv] at hv
       have h := hV2 _ hv
       calc v * v = d⁻¹ * ((d * v * d⁻¹) * (d * v * d⁻¹)) * d := by group
         _ = 1 := by rw [h]; group
@@ -276,7 +267,7 @@ theorem ZDSetup.not_solvable_cenHull
 theorem ZDSetup.lemma163
     (S : ZDSetup X Z M) : Lemma163Stmt Z M := by
   intro c
-  have hBtop : c.B ≠ ⊤ := A2.centralizer_ne_top S c.u_ne_one
+  have hBtop : c.B ≠ ⊤ := ZDSetup.sec126_centralizer_singleton_ne_top S c.u_ne_one
   have hns := S.not_solvable_cenHull c
   refine ⟨S.benderSub_exists hBtop c.not_B_le c.nonempty_BM hns, ?_, c.isSylowOf_T1 S, ?_⟩
   ·

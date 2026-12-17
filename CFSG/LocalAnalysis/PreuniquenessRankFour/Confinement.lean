@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.HyperplaneGeneration
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

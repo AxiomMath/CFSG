@@ -97,7 +97,7 @@ theorem map_facts (h : Config426 X α P) {Y : Type} [Group Y] (e : X ≃* Y) :
       IsTripleCover (P.map e.toMonoidHom ⧸ aschbacherSolvableCore 3 (P.map e.toMonoidHom))
         (alternatingGroup (Fin 6)) := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
-  refine ⟨?_, isTripleCover_of_mulEquiv
+  refine ⟨?_, KS14.isTripleCover_congr
     (quotThetaEquiv (P.equivMapOfInjective e.toMonoidHom e.injective)) h.tripleCover⟩
   have hmem := map_mem_thetaComponentsIn e h.mem
   rwa [map_fixSub_eq] at hmem

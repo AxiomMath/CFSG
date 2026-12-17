@@ -24,7 +24,7 @@ theorem chunks_all' {F : Nat → Nat → Bool} {N nc : Nat} (hN : N ≤ 64 * nc)
   have h2 : orB (Nat.ble N i) (F (i / 64) i) = true := by
     rw [e] at h1
     exact h1
-  rcases orB_true h2 with h3 | h3
+  rcases CFSG.KC.Co1M.orB_true h2 with h3 | h3
   · exact absurd (Nat.le_of_ble_eq_true h3) (by omega)
   · exact h3
 
@@ -85,7 +85,7 @@ theorem exact_E (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true)
     intro c hc
     have h := hcl c hc
     unfold closEC at h
-    rw [strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq] at h
     exact h
   have hall := chunks_all' (F := fun c => closE (getL 0 JE c)) (N := 12600) (nc := 197) (by decide) hcl'
   unfold exactOK
@@ -103,12 +103,12 @@ theorem exact_E (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true)
   · refine orbClosed_of orbE_size' ptPE (fun i hi => orbE_pt' hi) (fun k hk l hl => ?_)
     have h := hall k hk
     unfold closE at h
-    rw [strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq] at h
     have h1 := allN_true h l hl
-    rw [strictB_eq'] at h1
+    rw [KernelCo1B.strictB_eq] at h1
     obtain ⟨h2, h3⟩ := CFSG.KC.TreeK.andB_true h1
     rw [orbE_mem, memE_iff]
-    exact ⟨_, lt_of_blt' h2, h3⟩
+    exact ⟨_, CFSG.KS.Co2LE.blt_lt' h2, h3⟩
 
 theorem orbOK_4c (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true) :
     orbOK brayArr brayInvArr (repRows 3) orb4c = true := by
@@ -150,7 +150,7 @@ theorem exact_4c (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true)
     intro c hc
     have h := hcl c hc
     unfold clos4TC at h
-    rw [strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq] at h
     exact h
   have hall := chunks_all' (F := fun c => clos4T (getL 0 J4 c)) (N := 34560) (nc := 540) (by decide) hcl'
   unfold exactOK
@@ -164,11 +164,11 @@ theorem exact_4c (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true)
     unfold clos4T at h
     obtain ⟨h0, h2⟩ := CFSG.KC.TreeK.andB_true h
     obtain ⟨h1, -⟩ := CFSG.KC.TreeK.andB_true h0
-    rw [strictB_eq'] at h2
+    rw [KernelCo1B.strictB_eq] at h2
     have h3 := allN_true h2 l hl
-    rw [strictB_eq'] at h3
+    rw [KernelCo1B.strictB_eq] at h3
     obtain ⟨h4, h5⟩ := CFSG.KC.TreeK.andB_true h3
-    have hj := lt_of_blt' h4
+    have hj := CFSG.KS.Co2LE.blt_lt' h4
     have hJ := hall _ hj
     unfold clos4T at hJ
     obtain ⟨hJ0, -⟩ := CFSG.KC.TreeK.andB_true hJ
@@ -205,7 +205,7 @@ theorem orbOK_A4 (hb : andB (Nat.beq (lenL BK) 8) (invsOK BK BIK) = true)
     intro c hc
     have h := hk c hc
     unfold keyA4_chunk at h
-    rw [strictB_eq', strictB_eq'] at h
+    rw [KernelCo1B.strictB_eq, KernelCo1B.strictB_eq] at h
     have e1 : pfK 64 SKA4 c (getL 0 SKA4 c) = skA4 := funext fun s => pfK_eq 64 SKA4 c s
     have e2 : pfK 16 IXA4 c (getL 0 IXA4 c) = ixA4 := funext fun s => pfK_eq 16 IXA4 c s
     rw [e1, e2] at h
@@ -257,7 +257,7 @@ theorem qTreeOK_of (hq : andB qClosT (distinctK 10 (modL QL)) = true) : qTreeOK 
       rw [hg j (by rw [← hl]; exact hj)]
       rfl
   unfold qTreeOK CFSG.Sporadic.Co1.TwoBNative.gtOK
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, CFSG.Sporadic.Th.allIn_eq_true]
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, CFSG.KS.PK.mth_allIn_iff]
   rw [hT]
   have ep : (CFSG.Sporadic.Co1Block.gtOfMasks CFSG.Sporadic.Co1Block.twoAQRows.toArray
       (treeArr (recsT CFSG.Sporadic.Co1Block.twoAQMasks))).par =
@@ -288,7 +288,7 @@ theorem qTreeOK_of (hq : andB qClosT (distinctK 10 (modL QL)) = true) : qTreeOK 
   · rw [hpts]
     exact distinctKeys_of_nodup (nodup_keys (distinctK_sound hd))
   · unfold CFSG.Sporadic.Co1.TwoBNative.gtClosed
-    simp only [CFSG.Sporadic.Th.allIn_eq_true]
+    simp only [CFSG.KS.PK.mth_allIn_iff]
     intro i _ hi l _ hl'
     rw [hs] at hi
     rw [hG8] at hl'

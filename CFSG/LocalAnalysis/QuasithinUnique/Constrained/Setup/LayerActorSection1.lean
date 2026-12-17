@@ -45,7 +45,7 @@ theorem linToMulAut_eq_one_iff (f : M ≃ₗ[ZMod 2] M) :
 theorem map_linToMulAut (X : Subgroup (M ≃ₗ[ZMod 2] M)) :
     (X.map (linToMulAut (M := M))).map
         (binPsi (MulEquiv.refl (Multiplicative M))).toMonoidHom = X :=
-  CFSG.LocalCores.map_map_symm (binPsi (MulEquiv.refl (Multiplicative M))).symm X
+  LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (binPsi (MulEquiv.refl (Multiplicative M))).symm X
 
 end Linear
 
@@ -54,15 +54,10 @@ section Quadratic
 variable {V : Type} [CommGroup V] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   (θ : V ≃* Multiplicative W)
 
-theorem binPsi_toAdd (x : MulAut V) (v : V) :
-    binPsi θ x (Multiplicative.toAdd (θ v)) = Multiplicative.toAdd (θ (x v)) := by
-  rw [binPsi_apply]
-  simp
-
 theorem binPsi_sub (x : MulAut V) (v : V) :
     binPsi θ x (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v) =
       Multiplicative.toAdd (θ (x v * v⁻¹)) := by
-  rw [binPsi_toAdd]
+  rw [B42L2.toAdd_binPsi]
   simp [map_mul, map_inv, sub_eq_add_neg]
 
 theorem isQuadratic_iff_map (X : Subgroup (MulAut V)) :
@@ -79,14 +74,14 @@ theorem isQuadratic_iff_map (X : Subgroup (MulAut V)) :
     have h1 : y (x v * v⁻¹) = x v * v⁻¹ := h ⟨x, hx, v, rfl⟩ y hy
     change binPsi θ y (binPsi θ x (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v)) =
       binPsi θ x (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v)
-    rw [binPsi_sub, binPsi_toAdd, h1]
+    rw [binPsi_sub, B42L2.toAdd_binPsi, h1]
   · intro h w hw
     obtain ⟨x, hx, v, rfl⟩ := hw
     intro y hy
     have h1 := h _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ (Multiplicative.toAdd (θ v))
     change binPsi θ y (binPsi θ x (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v)) =
       binPsi θ x (Multiplicative.toAdd (θ v)) - Multiplicative.toAdd (θ v) at h1
-    rw [binPsi_sub, binPsi_toAdd] at h1
+    rw [binPsi_sub, B42L2.toAdd_binPsi] at h1
     exact θ.injective (Multiplicative.toAdd.injective h1)
 
 end Quadratic

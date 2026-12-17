@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321E
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321GExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +56,7 @@ theorem inf_centralizer_eq_of_model (h9 : Stmt3_3_9) (h14 : Stmt3_3_14) (h : Hyp
   have hUPz : FLc.Ut 4 ≤ Pz := by
     rw [← hαU]
     refine Subgroup.map_mono (Subgroup.subgroupOf_mono L fun t ht => ⟨ht.2, ?_⟩)
-    exact CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1
+    exact A5.T_le_centralizer_omegaOneCenter T ht.1
   have hP2Pz : P2 ≤ Pz := by
     intro g hg
     obtain ⟨l, rfl⟩ := hαs g
@@ -106,23 +110,6 @@ theorem vPlus_le_T (h : Hyp331 G T M L D) : vPlus L T ≤ T :=
   ((Hyp331.vPlus_reduced h.toSetup331).1.trans inf_le_left).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf h.toSetup331.isSylowTwoOf)
 
-theorem exists_mem_center_of_ne_bot {U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    ∃ v ∈ U, v ≠ 1 ∧ v ∈ Subgroup.centralizer (T : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h1
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h1, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  obtain ⟨hyU, hyZ⟩ := Subgroup.mem_inf.1 hy
-  refine ⟨y, Subgroup.mem_subgroupOf.1 hyU, fun h1 => hy1 (Subtype.ext (Subtype.ext h1)),
-    Subgroup.mem_centralizer_iff.2 fun t ht => ?_⟩
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hyZ ⟨t, ht⟩)
-
 theorem vPlus_inf_centralizer_eq_bot (he : Step3_3_21e) (h : Hyp331 G T M L D)
     (e : Nonempty (↥(autOn L (vPlus L T)) ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)))
     (hmod : Mod3321 T L) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
@@ -132,8 +119,8 @@ theorem vPlus_inf_centralizer_eq_bot (he : Step3_3_21e) (h : Hyp331 G T M L D)
   have hTV := Hyp331.le_normalizer_vPlus L T
   have hUn : T ≤ Subgroup.normalizer
       ((vPlus L T ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    ChiefCount.mem_normalizer_inf (hTV ht) (mem_normalizer_centralizer (hTL ht))
-  obtain ⟨v, hv, hv1, hvC⟩ := exists_mem_center_of_ne_bot h.sylow.1
+    mem_normalizer_inf_of_mem (hTV ht) (mem_normalizer_centralizer_of_mem_normalizer (hTL ht))
+  obtain ⟨v, hv, hv1, hvC⟩ := exists_ne_one_mem_centralizer h.sylow.1
     (inf_le_left.trans (vPlus_le_T h)) hUn hne
   have hvZ : v ∈ quasithinOmegaOneCenter T :=
     Subgroup.subset_closure ⟨⟨vPlus_le_T h hv.1, hvC⟩, hVe.2 v hv.1⟩
@@ -151,7 +138,7 @@ theorem eq_bot_of_le_fixV [IsMulCommutative ↥(vPlus L T)] (h : Hyp331 G T M L 
     have h1 := hZ₀ hz (conjAct (vPlus L T) ⟨l, L3317.le_normalizer_vPlus h hl⟩)
       (FLc.mem_autOn_iff.2 ⟨l, _, hl, rfl⟩)
     have h2 := congrArg Subtype.val h1
-    rw [FLc.conjAct_coe] at h2
+    rw [SimsF5.tr_conjAct_apply] at h2
     calc l * (z : G) = (l * z * l⁻¹) * l := by group
       _ = z * l := by rw [h2]
   rw [hVL, Subgroup.mem_bot] at hzC
@@ -164,7 +151,7 @@ theorem card_vPlus [IsMulCommutative ↥(vPlus L T)]
       (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) FLc.actW) :
     Nat.card ↥(vPlus L T) = 64 := by
   have h1 : Nat.card ↥(commV (autOn L (vPlus L T))) = 2 ^ 6 := by
-    rw [← FLc.card_X_ext4]
+    rw [← B513N.card_wedge4]
     exact Nat.card_congr (Equiv.ofBijective D₀.β ⟨FLc.VModel.β_injective D₀, D₀.surj⟩)
   rw [hcomm, Subgroup.card_top] at h1
   rw [h1]
@@ -173,7 +160,7 @@ theorem card_vPlus [IsMulCommutative ↥(vPlus L T)]
 theorem vPlus_le_L (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hV : ⁅vPlus L T, L⁆ = vPlus L T) : vPlus L T ≤ L := by
   rw [← hV]
-  exact Ch3Sec3.commutator_le_right_of_le_normalizer ((vPlus_le_T h).trans hTL)
+  exact commutator_le_right_of_le_normalizer ((vPlus_le_T h).trans hTL)
 
 theorem le_L (h7 : Stmt3_3_7) (h14 : Stmt3_3_14) (hD : FData G T M L D α)
     (hfQ : pCoreOf 2 (L ⊔ T) = vPlus L T) (hVL : vPlus L T ≤ L) : T ≤ L := by

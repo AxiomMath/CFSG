@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.TrialityTorus
 public import CFSG.LieType.Steinberg.CentralExt.TorusLift
 public import CFSG.LieType.Steinberg.CentralExt.AlternatingPairing
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -33,7 +34,7 @@ theorem commute_lift_of_rev_sep (hπ : Function.Surjective π) {k : Type*} [Fiel
       TorusLift.commutatorElement_eq_of_map_eq hcen (by
         rw [map_mul, TorusLift.map_lift, TorusLift.map_lift, TorusLift.map_lift, hx]) rfl
     rw [e1]
-    exact TorusLift.commutatorElement_mul_left_of_central (hc s')
+    exact commutatorElement_mul_left_of_mem_center (hc s')
   have hinv : ∀ s, φ (a * s) = φ s := fun s => by
     set e := TorusLift.lift hπ g
     have e1 : e * φ s * e⁻¹ = φ (a * s) := by
@@ -237,14 +238,14 @@ theorem commutator_xPar_d10_d13 (a b : K) : ⁅𝕩 d10 a, 𝕩 d13 b⁆ = 𝕩 
   have h22 : 22 < (Tag.rootCertificate d4).roots.length := by decide
   have hcheck : RootOps.repCheck d4 2 19 [(1, 1, 22, 1)] = true := by decide +kernel
   have key := commutator_eltElement_of_repCheck (τ := d4)
-    (RootOps.d4_allValid : RootOps.allValid d4 = true) hcheck h22
+    (CertificateChecks.Batch48.d4_allValid : RootOps.allValid d4 = true) hcheck h22
     (α := ⟨d4Root 2, isRoot_d4Root h2⟩) (β := ⟨d4Root 19, isRoot_d4Root h19⟩)
     (RootOps.rootPos_eq h2 rfl) (RootOps.rootPos_eq h19 rfl) a b
   rw [commutatorElement_def, xPar_of_isRoot (isRoot_d4Root h2),
     xPar_of_isRoot (isRoot_d4Root h19), xPar_of_isRoot (isRoot_d4Root h22), key]
-  congr 1
-  push_cast
-  ring
+  have e : RootOps.rootAt d4 22 h22 = ⟨d4Root 22, isRoot_d4Root h22⟩ := rfl
+  rw [e]
+  simp only [Int.cast_one, one_mul]
 
 theorem commutator_xPar_d23_n10 (a b : K) : ⁅𝕩 d23 a, 𝕩 n10 b⁆ = 𝕩 d13 (-(a * b)) := by
   have h8 : 8 < (Tag.rootCertificate d4).roots.length := by decide
@@ -252,14 +253,14 @@ theorem commutator_xPar_d23_n10 (a b : K) : ⁅𝕩 d23 a, 𝕩 n10 b⁆ = 𝕩 
   have h22 : 22 < (Tag.rootCertificate d4).roots.length := by decide
   have hcheck : RootOps.repCheck d4 22 8 [(1, 1, 19, -1)] = true := by decide +kernel
   have key := commutator_eltElement_of_repCheck (τ := d4)
-    (RootOps.d4_allValid : RootOps.allValid d4 = true) hcheck h19
+    (CertificateChecks.Batch48.d4_allValid : RootOps.allValid d4 = true) hcheck h19
     (α := ⟨d4Root 22, isRoot_d4Root h22⟩) (β := ⟨d4Root 8, isRoot_d4Root h8⟩)
     (RootOps.rootPos_eq h22 rfl) (RootOps.rootPos_eq h8 rfl) a b
   rw [commutatorElement_def, xPar_of_isRoot (isRoot_d4Root h22),
     xPar_of_isRoot (isRoot_d4Root h8), xPar_of_isRoot (isRoot_d4Root h19), key]
-  congr 1
-  push_cast
-  ring
+  have e : RootOps.rootAt d4 19 h19 = ⟨d4Root 19, isRoot_d4Root h19⟩ := rfl
+  rw [e]
+  simp only [Int.cast_neg, Int.cast_one, neg_mul, one_mul]
 
 variable {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
   {E : Type*} [Group E] {π : E →* twistedGroup σ} (hcen : π.ker ≤ Subgroup.center E)

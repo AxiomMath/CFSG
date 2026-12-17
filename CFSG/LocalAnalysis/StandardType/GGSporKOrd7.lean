@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSporKLamOrders
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrdersB
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7Defs
 public import CFSG.LocalAnalysis.StandardType.GGSporKOrd7Rows
+import CFSG.Shared.Certificates.Kernel.B433Alt.Bound
 
 public section
 

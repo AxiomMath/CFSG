@@ -10,14 +10,6 @@ open Subgroup
 
 variable {E : Type*} [Group E]
 
-theorem commutator_le_of_isQuasisimple {K : Subgroup E} (hK : CFSG.IsQuasisimple K) :
-    K ≤ commutator E := by
-  have h := congrArg (Subgroup.map K.subtype) (Group.isPerfect_def.1 hK.1)
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  rw [← h, _root_.commutator_def]
-  exact Subgroup.commutator_mono le_top le_top
-
 theorem not_le_center_of_isQuasisimple {Q : Subgroup E} {K : Subgroup Q}
     (hK : CFSG.IsQuasisimple K) : ¬ K ≤ center Q := by
   intro hle
@@ -29,20 +21,6 @@ theorem not_le_center_of_isQuasisimple {Q : Subgroup E} {K : Subgroup Q}
   congr 1
   apply Subtype.ext
   exact mem_center_iff.1 (hle b.2) (a : Q)
-
-theorem subnormal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {H : Subgroup Q} (hH : H.IsSubnormal) : H = ⊤ ∨ H ≤ center Q := by
-  induction hH with
-  | top => exact .inl rfl
-  | step H K hHK _ hHn ih =>
-    rcases ih with rfl | hK
-    · have hN : H.Normal := by
-        constructor
-        intro n hn g
-        have := hHn.conj_mem ⟨n, Subgroup.mem_top n⟩ hn ⟨g, Subgroup.mem_top g⟩
-        exact this
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hQ hN
-    · exact .inr (hHK.trans hK)
 
 theorem unique_component_of_quasisimple_commutator [Finite E]
     (hq : CFSG.IsQuasisimple (commutator E)) :

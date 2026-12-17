@@ -11,34 +11,9 @@ open CFSG.CGT.Timmesfeld75 CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_map {G' : Type} [Group G'] (f : G →* G') {X : Subgroup G}
-    (hX : IsElemAbelian 2 X) : IsElemAbelian 2 (X.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := a.2
-    obtain ⟨b', hb', hb⟩ := b.2
-    apply Subtype.ext
-    show (a : G') * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hX.1.is_comm.comm (⟨a', ha'⟩ : X) ⟨b', hb'⟩))
-  · obtain ⟨x', hx', rfl⟩ := hx
-    rw [← map_pow, hX.2 x' hx', map_one]
-
 theorem isElemAbelian_conjSubgroup (g : G) {X : Subgroup G} (hX : IsElemAbelian 2 X) :
     IsElemAbelian 2 (conjSubgroup g X) :=
-  isElemAbelian_map _ hX
-
-theorem card_conjSubgroup (g : G) (X : Subgroup G) :
-    Nat.card (conjSubgroup g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-private lemma mem_sylow_smul_iff' {p : ℕ} {P : Sylow p G} {g y : G} :
-    y ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * y * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨s, hs, rfl⟩
-    simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hs
-  · intro hs
-    exact ⟨g⁻¹ * y * g, hs, by simp [MulAut.smul_def, MulAut.conj_apply, mul_assoc]⟩
+  CGT.PushingUpLit.ThmOne.ThreeTen.isElemAbelian_two_map_of_hom _ hX
 
 theorem weaklyClosedIn_of_sylow [Finite G] (T : Sylow 2 G) {R : Subgroup G}
     (hR : WeaklyClosedIn R (T : Subgroup G)) :
@@ -49,7 +24,7 @@ theorem weaklyClosedIn_of_sylow [Finite G] (T : Sylow 2 G) {R : Subgroup G}
   have hmem : ∀ x : G, x ∈ (P : Subgroup G) ↔ k⁻¹ * x * k ∈ (T : Subgroup G) := by
     intro x
     rw [← hk]
-    exact mem_sylow_smul_iff'
+    exact mem_sylow_smul_iff
   have h1 : conjSubgroup k⁻¹ R = R := by
     refine hR.2 k⁻¹ ?_
     intro y hy
@@ -89,16 +64,8 @@ theorem normal_subgroupOf_of_conj {T A : Subgroup G} (h : ∀ t ∈ T, ∀ a ∈
 theorem mem_cj {g x : G} {T : Subgroup G} : x ∈ conjSubgroup g T ↔ g⁻¹ * x * g ∈ T :=
   mem_conjSubgroup
 
-theorem mem_normalizer_iff_cj {T : Subgroup G} {g : G} :
-    g ∈ Subgroup.normalizer (T : Set G) ↔ conjSubgroup g T = T :=
-  mem_normalizer_iff_conjSubgroup_eq
-
 theorem cj_inv_cj (n : G) (X : Subgroup G) : conjSubgroup n⁻¹ (conjSubgroup n X) = X := by
   rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
-
-theorem cj_inf (n : G) (X Y : Subgroup G) :
-    conjSubgroup n (X ⊓ Y) = conjSubgroup n X ⊓ conjSubgroup n Y :=
-  Subgroup.map_inf_eq X Y _ (MulAut.conj n).injective
 
 end CFSG.Quasithin.A94.Gen
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitSubspaceCountFlags
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalPointCount
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,37 +15,6 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin Mo
 section Std
 
 variable {r : ℕ} {K : Type*} [Field K]
-
-theorem mem_flag {i : ℕ} {v : Fin r ⊕ Fin r → K} :
-    v ∈ flag r K i ↔ (∀ j, v (Sum.inr j) = 0) ∧ ∀ j : Fin r, i ≤ (j : ℕ) → v (Sum.inl j) = 0 := by
-  constructor
-  · intro hv
-    induction hv using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨l, hl, rfl⟩ := hx
-      refine ⟨fun j => by simp, fun j hj => ?_⟩
-      have hlj : l ≠ j := fun h => by
-        subst h
-        exact absurd hl (not_lt.mpr hj)
-      simp [hlj.symm]
-    | zero => exact ⟨fun _ => rfl, fun _ _ => rfl⟩
-    | add x y _ _ hx hy =>
-      exact ⟨fun j => by simp [hx.1 j, hy.1 j], fun j hj => by simp [hx.2 j hj, hy.2 j hj]⟩
-    | smul c x _ hx => exact ⟨fun j => by simp [hx.1 j], fun j hj => by simp [hx.2 j hj]⟩
-  · rintro ⟨h1, h2⟩
-    rw [← Finset.univ_sum_single v]
-    refine Submodule.sum_mem _ fun x _ => ?_
-    rcases x with j | j
-    · by_cases hj : (j : ℕ) < i
-      · have : (Pi.single (Sum.inl j) (v (Sum.inl j)) : Fin r ⊕ Fin r → K) =
-            v (Sum.inl j) • Pi.single (Sum.inl j) 1 := by
-          rw [← Pi.single_smul, smul_eq_mul, mul_one]
-        rw [this]
-        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩)
-      · rw [h2 j (not_lt.mp hj), Pi.single_zero]
-        exact Submodule.zero_mem _
-    · rw [h1 j, Pi.single_zero]
-      exact Submodule.zero_mem _
 
 theorem polar_flag_eq_zero_iff {i : ℕ} {v : Fin r ⊕ Fin r → K} :
     (∀ w ∈ flag r K i, polar (quadPlus r K) v w = 0) ↔
@@ -206,7 +178,7 @@ theorem card_singularOrthOutside_map {V : Type*} [AddCommGroup V] [Module K V]
     · rintro ⟨h1, h2, h3⟩
       refine ⟨by rwa [hmem], by rw [map_of_mem hg]; exact h2, ?_⟩
       rintro _ ⟨w, hw, rfl⟩
-      rw [LinearEquiv.coe_coe, polar_map_of_mem hg]
+      rw [LinearEquiv.coe_toLinearMap, polar_map_of_mem hg]
       exact h3 w hw
     · rintro ⟨h1, h2, h3⟩
       refine ⟨by rwa [hmem] at h1, by rwa [map_of_mem hg] at h2, fun w hw => ?_⟩
@@ -232,7 +204,7 @@ theorem card_extensionsWith_singular [Finite K] {j : ℕ} (hj : j ≤ r)
     (S := singularOrthOutside (quadPlus r K) U) (fun x hx => hx.1) fun c w x hc hw hx => by
       refine ⟨fun h => hx.1 ?_, ?_, fun w' hw' => ?_⟩
       · simpa [smul_smul, inv_mul_cancel₀ hc] using U.smul_mem c⁻¹ (U.sub_mem h hw)
-      · rw [QuadraticMap.map_add (quadPlus r K), map_smul_eq_sq, hx.2.1, hUs w hw,
+      · rw [QuadraticMap.map_add (quadPlus r K), ClassicalGroups.Orthogonal.map_smul_eq_sq, hx.2.1, hUs w hw,
           polar_smul_left_eq, hx.2.2 w hw]
         ring
       · rw [polar_add_left, polar_smul_left_eq, hx.2.2 w' hw',
@@ -273,14 +245,9 @@ end Extensions
 
 section Products
 
-theorem prod_Icc_one_eq_prod_range {M : Type*} [CommMonoid M] (f : ℕ → M) (k : ℕ) :
-    ∏ i ∈ Finset.Icc 1 k, f i = ∏ j ∈ Finset.range k, f (j + 1) := by
-  rw [Finset.range_eq_Ico, Finset.prod_Ico_add' f 0 k 1, zero_add,
-    Finset.Ico_add_one_right_eq_Icc]
-
 theorem prod_range_pow_sub_one (q : ℚ) (k : ℕ) :
     ∏ j ∈ Finset.range k, (q ^ (k - j) - 1) = ∏ i ∈ Finset.Icc 1 k, (q ^ i - 1) := by
-  rw [prod_Icc_one_eq_prod_range, ← Finset.prod_range_reflect (fun j => q ^ (j + 1) - 1) k]
+  rw [prod_Icc_one_range, ← Finset.prod_range_reflect (fun j => q ^ (j + 1) - 1) k]
   refine Finset.prod_congr rfl fun j hj => ?_
   rw [Finset.mem_range] at hj
   rw [show k - 1 - j + 1 = k - j by omega]
@@ -408,7 +375,7 @@ theorem card_singularSubspaces_top (hr : 1 ≤ r) :
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [Nat.sub_sub, Nat.add_comm j 1, ← Nat.sub_sub]
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
-  rw [hrefl, Finset.prod_range_succ', pow_zero, Nat.add_sub_cancel, prod_Icc_one_eq_prod_range]
+  rw [hrefl, Finset.prod_range_succ', pow_zero, Nat.add_sub_cancel, prod_Icc_one_range]
   ring
 
 end Count

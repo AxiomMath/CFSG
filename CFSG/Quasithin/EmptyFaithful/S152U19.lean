@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152U18
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -118,17 +119,17 @@ theorem lemma_15_2_19_two (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
   have hRV : pCoreOf 2 (M ⊓ I) ≤ Subgroup.centralizer (V154 T Mc M : Set G) := by
     by_contra hcon
     have hne : autOn (pCoreOf 2 (M ⊓ I)) (V154 T Mc M) ≠ ⊥ :=
-      autOn_ne_bot_of_not_le_centralizer hRV' hcon
+      AutOn.autOn_ne_bot_of_not_le_centralizer hRV' hcon
     have hRb : autOn (pCoreOf 2 (M ⊓ I)) (V154 T Mc M) ≤
         pCoreOf 2 (autOn (M ⊓ I) (V154 T Mc M)) :=
       le_pCoreOf_of_le_normalizer 2 (A4.autOn_mono hRN)
-        (autOn_le_normalizer_autOn (hNiM.trans hMV) hRV' (le_normalizer_pCoreOf 2 (M ⊓ I)))
+        (Setup.Lift.autOn_le_normalizer_autOn (hNiM.trans hMV) hRV' (le_normalizer_pCoreOf 2 (M ⊓ I)))
         (isPGroup_autOn hR2 hRV')
     rw [hO2] at hRb
     exact hne (le_bot_iff.mp hRb)
   have hCvN : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_centralizer' Subgroup.le_normalizer hMV
+    le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer hMV
   have hRCv : pCoreOf 2 (M ⊓ I) ≤ M ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
     le_inf (hRN.trans hNiM) hRV
   have hRle : pCoreOf 2 (M ⊓ I) ≤ pCoreOf 2 (M ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) :=
@@ -148,7 +149,7 @@ theorem lemma_15_2_19_two (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
     le_inf hVM (fun x hx => by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      exact comm_of_isElemAbelian152 (isElemAbelian_V152 hs) hy hx)
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_V152 hs) hy hx)
   have hVR : V154 T Mc M ≤ pCoreOf 2 (M ⊓ I) := by
     rw [hReq]
     exact le_pCoreOf_of_le_normalizer 2 hVCv (inf_le_left.trans hMV) hVp
@@ -163,7 +164,7 @@ theorem lemma_15_2_19_two (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
   · rw [hNR, inf_comm]
   · refine iSup_le fun C => iSup_le fun hCR => iSup_le fun hC1 => iSup_le fun hCch => ?_
     have hMC : M ≤ Subgroup.normalizer (C : Set G) := by
-      have h1 := normalizer_le_normalizer_map_of_characteristic
+      have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (C.subgroupOf (pCoreOf 2 (M ⊓ I)))
       rw [Subgroup.map_subgroupOf_eq_of_le hCR] at h1
       exact hNR ▸ h1

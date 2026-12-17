@@ -10,16 +10,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddLieFamil
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTrialityD4CubeReturn
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Export
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
@@ -28,6 +25,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -140,7 +139,7 @@ theorem cl24_orbitGroup_of_quadGroup
   obtain ⟨e₂⟩ := LocalAnalysis.ComponentInitial.center_quotient_equiv_of_surjective hq₁
     (π.subgroupMap C₁) (π.subgroupMap_surjective C₁) hker
   exact cl24_of_mulEquiv eC.symm
-    ⟨τ', n', f', hR, hadm, LieType.CurtisTits.lieModel_of_mulEquiv e₂.symm hlie⟩
+    ⟨τ', n', f', hR, hadm, Blueprint.LieModel.of_mulEquiv e₂.symm hlie⟩
 
 end
 

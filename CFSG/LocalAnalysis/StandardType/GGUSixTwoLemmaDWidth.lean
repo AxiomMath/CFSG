@@ -59,7 +59,7 @@ variable {ω : K} {hω : ω ^ 2 + ω + 1 = 0} {b : G} {L : Subgroup G}
         exact Subgroup.mem_zpowers_iff.mpr ⟨k, hxt.symm⟩
     · intro h
       have hmem : g * t * g⁻¹ ∈ Subgroup.zpowers t := (h t).mp (Subgroup.mem_zpowers t)
-      rw [CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self ht_sq] at hmem
+      rw [SectionRank.mem_zpowers_iff_eq_or_of_sq ht_sq] at hmem
       rcases hmem with h1 | h1
       · exfalso
         apply ht_ne_one
@@ -80,7 +80,7 @@ variable {ω : K} {hω : ω ^ 2 + ω + 1 = 0} {b : G} {L : Subgroup G}
       orderOf_z := ht2
       Q := CFSG.pCore 2 (Subgroup.centralizer ({t} : Set G))
       normal := CFSG.pCore_normal
-      extraspecial := CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv
+      extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
         (Subgroup.equivMapOfInjective (CFSG.pCore 2 (Subgroup.centralizer ({t} : Set G)))
           (Subgroup.centralizer ({t} : Set G)).subtype
           (Subgroup.subtype_injective _)).symm
@@ -235,7 +235,7 @@ theorem settingOfInvolution_width [Finite G] [Finite K] (hG : IsCharTwoType G)
         have h := hyzp
         rw [← hSz] at h
         exact h
-      rw [CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self S.z_mul_z] at hz'
+      rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at hz'
       rcases hz' with h1 | h1
       · rw [show y = 1 from Subtype.ext (Subtype.ext h1), S.toQt_one]
       · have hyz : ((y : S.M) : G) = ((S.zQ : S.M) : G) := by

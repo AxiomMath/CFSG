@@ -6,6 +6,8 @@ public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.LocalAnalysis.WeakClosure81.InFSqQuasisimple
 public import CFSG.Quasithin.H13.NQTermSymplecticFour
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -149,7 +151,7 @@ theorem delta17_12_nonempty_case_two
     exact (QuotientGroup.eq_one_iff (ρ s)).mp hκs
   choose b hb using hinner
   have hconj_inj : Function.Injective (MulAut.conj : Bar2 L →* MulAut (Bar2 L)) :=
-    CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.conj_injective_of_center_eq_bot hZX
+    conj_injective_of_center_bot hZX
   have hb_mul : ∀ s t : S, b (s * t) = b s * b t := by
     intro s t
     apply hconj_inj
@@ -192,7 +194,7 @@ theorem delta17_12_nonempty_case_two
     dsimp only [Kx]
     rw [Subgroup.map_commutator, hC]
   let Xx : Subgroup G := barPreimage L Kx
-  have hXxL : Xx ≤ L := uc22p21c_barPreimage_le L Kx
+  have hXxL : Xx ≤ L := s13_barPreimage_le L Kx
   have hXx_norm : S ≤ Subgroup.normalizer (Xx : Set G) := by
     intro s hs
     rw [Subgroup.mem_normalizer_iff]
@@ -271,10 +273,10 @@ theorem delta17_12_nonempty_case_three
   obtain ⟨Kb, hKb⟩ := hFunNe (Bar2 L) r q hr hr2 ⟨t, n, f, hadm, hq, hmodel'⟩ hXq hodd
     hnotL2 hnotL3 h2 h9 P
   refine ⟨D.T ⊔ barPreimage L Kb, ?_⟩
-  refine mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L Kb) (uc22p21c_barPreimage_le L Kb)
+  refine mem_delta_third D V₀ V L r q hC h1 h2 (barPreimage L Kb) (s13_barPreimage_le L Kb)
     (pCoreOf_le_barPreimage L Kb) ?_
   change barImage L (barPreimage L Kb) ∈ _
-  rw [barImage_barPreimage]
+  rw [s13_barImage_barPreimage]
   exact hPcoe ▸ hKb
 
 theorem delta17_12_nonempty

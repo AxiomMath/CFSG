@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Final19C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -44,7 +47,7 @@ theorem layer_le_commutator {y : Y}
     (hy : ¬ ∀ e ∈ layer Y, y * e = e * y) : layer Y ≤ ⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆ := by
   have : (layer Y).Characteristic := layer_characteristic
   have hEn : (layer Y).Normal := inferInstance
-  have hBn : (⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆).Normal := commutator_top_normal _
+  have hBn : (⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆).Normal := normal_commutator_top _
   have hKn : (⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆ ⊓ layer Y).Normal := inferInstance
   have hnc : ¬ ∀ k ∈ ⁅(⊤ : Subgroup Y), Subgroup.zpowers y⁆ ⊓ layer Y, ∀ e ∈ layer Y, k * e = e * k := by
     intro hall
@@ -109,7 +112,7 @@ theorem pLayer_le_commutator_of_bar (t : X)
     (h : layer (X ⧸ pPrimeCore 2 X) ≤
       ⁅(⊤ : Subgroup (X ⧸ pPrimeCore 2 X)), Subgroup.zpowers (QuotientGroup.mk' (pPrimeCore 2 X) t)⁆) :
     pLayer X 2 ≤ ⁅(⊤ : Subgroup X), Subgroup.zpowers t⁆ := by
-  have hBn : (⁅(⊤ : Subgroup X), Subgroup.zpowers t⁆).Normal := commutator_top_normal _
+  have hBn : (⁅(⊤ : Subgroup X), Subgroup.zpowers t⁆).Normal := normal_commutator_top _
   have hmapB : (⁅(⊤ : Subgroup X), Subgroup.zpowers t⁆).map (QuotientGroup.mk' (pPrimeCore 2 X)) =
       ⁅(⊤ : Subgroup (X ⧸ pPrimeCore 2 X)), Subgroup.zpowers (QuotientGroup.mk' (pPrimeCore 2 X) t)⁆ := by
     rw [Subgroup.map_commutator, Subgroup.map_top,

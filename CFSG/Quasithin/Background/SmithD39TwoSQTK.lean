@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Rank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -11,13 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_pow_three_of_two_pow {x : G} (h3 : x ^ 3 = 1) {k : ℕ} (h2 : x ^ 2 ^ k = 1) :
-    x = 1 := by
-  have hc : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hc.gcd_eq_one, Nat.dvd_one] at h
-  exact orderOf_eq_one_iff.mp h
 
 theorem eq_one_of_two_pow_of_odd_zpow {x : G} {k : ℕ} (hk : x ^ 2 ^ k = 1) {j : ℤ} (hj : Odd j)
     (hx : x ^ j = 1) : x = 1 := by
@@ -33,14 +30,6 @@ theorem eq_one_of_two_pow_of_odd_zpow {x : G} {k : ℕ} (hk : x ^ 2 ^ k = 1) {j 
     obtain ⟨i, rfl⟩ := hj
     obtain ⟨l, hl⟩ := h2.trans h1
     omega
-
-theorem eq_one_of_eq_inv_of_pow_three {c : G} (h3 : c ^ 3 = 1) (h : c = c⁻¹) : c = 1 := by
-  have h5 : c * c = 1 := by
-    nth_rewrite 2 [h]
-    exact mul_inv_cancel c
-  have h6 : c ^ 3 = c := by rw [pow_succ, pow_two, h5, one_mul]
-  rw [← h6]
-  exact h3
 
 end Elementary
 
@@ -92,7 +81,7 @@ theorem false_of_inverted_cube_core {P : Subgroup H} [hPn : P.Normal]
   have hdisj : ∀ z ∈ P, z ∈ Z → z = 1 := by
     intro z hzP hzZ
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hzZ
-    refine eq_one_of_pow_three_of_two_pow (hP3 _ hzP) (k := k) ?_
+    refine eq_one_of_pow_three_of_pow_two (hP3 _ hzP) (m := k) ?_
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← pow_mul, mul_comm,
       pow_mul, htk, one_pow, one_zpow]
   set mk : H →* H ⧸ Z := QuotientGroup.mk' Z with hmk
@@ -241,7 +230,7 @@ theorem false_of_inverted_cube {M : Subgroup G} (hMq : IsQuotientOfSQTKTC ↥M)
   have hcP : c ∈ P := Subgroup.subset_closure (by simp [hSg])
   have hP3 : ∀ z ∈ P, z ^ 3 = 1 := fun z hz => S1417.pow_eq_one_of_mem_closure_comm hS3 hcomm hz
   have hPc : ∀ z ∈ P, ∀ z' ∈ P, z * z' = z' * z := fun z hz z' hz' =>
-    S1417.comm_of_mem_closure_comm hcomm hz hz'
+    closure_comm hcomm hz hz'
   have hconj : ∀ g : G, (∀ x ∈ Sg, g * x * g⁻¹ ∈ P) → ∀ z ∈ P, g * z * g⁻¹ ∈ P := by
     intro g hg z hz
     have hle : P ≤ P.comap (MulAut.conj g).toMonoidHom := by

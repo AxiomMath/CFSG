@@ -74,8 +74,8 @@ theorem Hyp.sec38c1_card_le_in (hd : d.Hyp) {x : G} (hx : x ∈ d.tP) (hxB : x �
     intro hpA
     refine hxB ?_
     rcases hxp with rfl | rfl
-    · exact mem_sup_right hpA
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right hpA)
+    · exact Subgroup.mem_sup_right hpA
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right hpA)
   have hYle : Y ≤ d.A₂ ⊓ d.A₃ := by
     intro a ha
     refine d.sec2_2_five.2 p hp hpA a (hY ha) ?_

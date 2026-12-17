@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RepNontriv
 import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 import CFSG.ClassicalInvolution.SL2Facts
 import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -152,7 +153,7 @@ section Torus
 
 @[expose] noncomputable def dEltHom : Kˣ →* SL(2, K) where
   toFun := dElt
-  map_one' := dElt_one
+  map_one' := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_3.torus_diag_one
   map_mul' := dElt_mul
 
 @[expose] noncomputable def dSlotHom (l : Fin 3) : Kˣ →* StatedSp 3 K :=
@@ -241,11 +242,6 @@ theorem Pt_apply_eq_zero_iff (ρ : Representation K (StatedSp 3 K) Y) (l : Fin 3
     (Pt ρ l c) y = 0 ↔ ρ (dSlot l c) y = y := by
   rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
-omit [CharP K 2] in
-theorem two_le_card : 2 ≤ Fintype.card K := by
-  have := Fintype.one_lt_card (α := K)
-  omega
-
 omit [Fintype K] [CharP K 2] in
 theorem zeta_sub_one (hsc : SingleCoord ρ) (c : Kˣ) :
     (ρ (zeta c) - 1 : Module.End K Y) = Pt ρ 0 c + Pt ρ 1 c + Pt ρ 2 c := by
@@ -295,7 +291,7 @@ theorem zeta_sub_one_pow (hsc : SingleCoord ρ) (c : Kˣ) :
   have hne : ∀ {l m : Fin 3}, l ≠ m → Pt ρ l c * Pt ρ m c = 0 :=
     fun hlm => torus_mul_eq_zero hsc hlm c c
   rw [zeta_sub_one hsc, sum_three_pow (hne (by decide)) (hne (by decide)) (hne (by decide))
-    (hne (by decide)) (hne (by decide)) (hne (by decide)) _ (by have := two_le_card (K := K); omega),
+    (hne (by decide)) (hne (by decide)) (hne (by decide)) _ (by have := two_le_card (F := K); omega),
     torus_pow_card, torus_pow_card, torus_pow_card]
 
 @[expose] def stabSub {G : Type*} [Group G] (σ : Representation K G Y) (y : Y) : Subgroup G where
@@ -326,7 +322,7 @@ theorem mem_fixT_iff_gen {c₀ : Kˣ} (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpower
 theorem mem_zeroSp_iff (hsc : SingleCoord ρ) {c₀ : Kˣ}
     (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀) (y : Y) :
     y ∈ zeroSp ρ ↔ (ρ (zeta c₀) - 1 : Module.End K Y) y = 0 := by
-  have hq := two_le_card (K := K)
+  have hq := two_le_card (F := K)
   have hne : ∀ {l m : Fin 3}, l ≠ m → Pt ρ l c₀ * Pt ρ m c₀ = 0 :=
     fun hlm => torus_mul_eq_zero hsc hlm c₀ c₀
   rw [zeta_sub_one hsc]
@@ -363,7 +359,7 @@ theorem mem_zeroSp_iff (hsc : SingleCoord ρ) {c₀ : Kˣ}
 
 theorem proj0_mem (hsc : SingleCoord ρ) {c₀ : Kˣ} (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀)
     (y : Y) : proj0 ρ c₀ y ∈ zeroSp ρ := by
-  have hq := two_le_card (K := K)
+  have hq := two_le_card (F := K)
   rw [mem_zeroSp_iff hsc hgen, proj0, ← mul_apply_eq_comp, mul_sub, mul_one, ← pow_succ',
     Nat.sub_add_cancel (by omega), zeta_sub_one_pow hsc, sub_self, LinearMap.zero_apply]
 
@@ -374,7 +370,7 @@ theorem proj0_commute_levi (c₀ : Kˣ) (A : GL (Fin 3) K) : Commute (ρ (levi A
 
 theorem proj0_range (hsc : SingleCoord ρ) (c₀ : Kˣ) (l : Fin 3) (z : Y) :
     proj0 ρ c₀ ((Pt ρ l c₀) z) = 0 := by
-  have hq := two_le_card (K := K)
+  have hq := two_le_card (F := K)
   have hne : ∀ {l m : Fin 3}, l ≠ m → Pt ρ l c₀ * Pt ρ m c₀ = 0 :=
     fun hlm => torus_mul_eq_zero hsc hlm c₀ c₀
   have hQ : (ρ (zeta c₀) - 1 : Module.End K Y) * Pt ρ l c₀ = Pt ρ l c₀ * Pt ρ l c₀ := by
@@ -627,7 +623,7 @@ theorem slotSL0_fix_compl12 (hK : 3 ≤ Fintype.card K) (hsc : SingleCoord ρ) (
 theorem exists_M_add_compl12 (hsc : SingleCoord ρ) {c₀ : Kˣ}
     (hgen : ∀ c : Kˣ, c ∈ Subgroup.zpowers c₀) (y : Y) :
     ∃ m ∈ fixT ρ 1 ⊓ fixT ρ 2, ∃ n ∈ compl12 ρ c₀, y = m + n := by
-  have hq := two_le_card (K := K)
+  have hq := two_le_card (F := K)
   set q := Fintype.card K
   set E1 := Pt ρ 1 c₀ ^ (q - 1)
   set E2 := Pt ρ 2 c₀ ^ (q - 1)
@@ -671,7 +667,7 @@ theorem slot0_functional_eq_zero (hK : 3 ≤ Fintype.card K) (hirr : ρ.IsIrredu
     (hφ : ∀ (g : SL(2, K)) (m : (fixT ρ 1 ⊓ fixT ρ 2 : Submodule K Y)),
       φ ⟨ρ (slotSL 0 g) m, slotSL0_mem_M (ρ := ρ) g m.2⟩ = φ m) : φ = 0 := by
   obtain ⟨c₀, hgen⟩ := exists_gen (K := K)
-  have hq := two_le_card (K := K)
+  have hq := two_le_card (F := K)
   set q := Fintype.card K
   have hsub : ∀ y, proj0 ρ c₀ y ∈ fixT ρ 1 ⊓ fixT ρ 2 := fun y =>
     ⟨(proj0_mem hsc hgen y).1.2, (proj0_mem hsc hgen y).2⟩
@@ -832,7 +828,7 @@ theorem rec_main (hK : 4 ≤ Fintype.card K) [FiniteDimensional K Y] (hirr : ρ.
       have h1 := LinearMap.congr_fun (e.isIntertwining' g) (W.toSubmodule.mkQ m)
       rw [LinearMap.comp_apply, LinearMap.comp_apply, Representation.trivial_apply] at h1
       exact h1
-    obtain ⟨m, -, hm⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hWne)
+    obtain ⟨m, -, hm⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hWne)
     have hne : W.toSubmodule.mkQ m ≠ 0 := by
       rwa [Ne, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
     have hφm : φ m = 0 := by rw [hφ0]; rfl

@@ -3,16 +3,13 @@ module
 public import CFSG.Fischer.Uniq.Fi22Facts
 public import CFSG.Fischer.Uniq.F23
 public import CFSG.Fischer.Uniq.CompTau
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
 public import Certificates.Certificate1006
-public import Certificates.Certificate1009
 public import Certificates.Certificate1010
 public import Certificates.Certificate1000
 public import CFSG.Fischer.Polar.Lines
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

@@ -46,7 +46,7 @@ theorem not_diagRel_of_diagWit (ha : Om5StabDiag) {K₀ K₀' : Type} [Group K�
   obtain ⟨⟨eK⟩, ⟨eK'⟩⟩ :=
       CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.CX.exists_sl2_equiv_of_isOm5 h₁
   obtain ⟨Φ, z', a₀, b₀, hD⟩ := h₁
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := C5O.M.two_ne_zero_gf 1 (by norm_num : (3 : ℕ) ≠ 2)
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num : (3 : ℕ) ≠ 2)
   have hchar : ringChar (GaloisField 3 1) = 3 := ringChar.eq (GaloisField 3 1) 3
   have hsl : C5P.TwoClasses 3 (SL(2, GaloisField 3 1)) := by
     have h := C5P.twoClasses_sl2 h2

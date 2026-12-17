@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.E7.UwMat
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,8 +106,6 @@ theorem Tset_mono {H : Subgroup GL6} {r : ℕ} : Tset H (r + 1) ⊆ Tset H r := 
   rw [mem_Tset] at hh ⊢
   exact ⟨hh.1, fun a b hab hlt => hh.2 a b hab (by omega)⟩
 
-theorem zmod2_ne_zero_eq_one : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-
 theorem Tset_card_double {H : Subgroup GL6} (hUT : ∀ h ∈ H, IsUT (h : M6))
     (hsq : ∀ h ∈ H, h * h = 1) {r : ℕ} {a₀ b₀ : Fin 6} (hab : a₀ < b₀) (hr : rkA a₀ b₀ = r)
     {h₀ : GL6} (hh₀ : h₀ ∈ Tset H r) (hX : ((h₀ : M6) - 1) a₀ b₀ ≠ 0) :
@@ -118,8 +118,8 @@ theorem Tset_card_double {H : Subgroup GL6} (hUT : ∀ h ∈ H, IsUT (h : M6))
     · refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨h₀ * h, ?_, ?_⟩)
       · refine Tset_succ_of (Tset_mul hUT hh₀ hh) hab hr ?_
         rw [Tset_coord_add hUT hh₀ hh hab hr]
-        have e1 : ((h₀ : M6) - 1) a₀ b₀ = 1 := zmod2_ne_zero_eq_one _ hX
-        have e2 : ((h : M6) - 1) a₀ b₀ = 1 := zmod2_ne_zero_eq_one _ h0
+        have e1 : ((h₀ : M6) - 1) a₀ b₀ = 1 := zmod2_eq_one _ hX
+        have e2 : ((h : M6) - 1) a₀ b₀ = 1 := zmod2_eq_one _ h0
         rw [e1, e2]
         decide
       · have : h₀ * h₀ = 1 := hsq h₀ (mem_Tset.1 hh₀).1
@@ -191,7 +191,7 @@ theorem Tset_bound {H : Subgroup GL6} (hUT : ∀ h ∈ H, IsUT (h : M6))
       have hdbl := Tset_card_double hUT hsq hab hr0 hh₀ hX
       have hmem : (a₀, b₀) ∈ Spos H := by
         rw [mem_Spos]
-        refine ⟨h₀, (mem_Tset.1 hh₀).1, hab, zmod2_ne_zero_eq_one _ hX, ?_⟩
+        refine ⟨h₀, (mem_Tset.1 hh₀).1, hab, zmod2_eq_one _ hX, ?_⟩
         intro a b hab' hlt
         have hlt' : rkA a b < rkA a₀ b₀ := hlt
         exact (mem_Tset.1 hh₀).2 a b hab' (by omega)

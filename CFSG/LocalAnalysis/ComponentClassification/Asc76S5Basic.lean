@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
 import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -17,7 +18,7 @@ theorem le_centerOf_or_eq_of_le_normalizer {A X : Subgroup G} (hq : Open.IsQuasi
     (hXA : X ≤ A) (hAX : A ≤ normalizer (X : Set G)) :
     X ≤ A ⊓ centralizer (A : Set G) ∨ X = A := by
   have hn : (X.subgroupOf A).Normal := (normal_subgroupOf_iff_le_normalizer hXA).mpr hAX
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (X.subgroupOf A) with h | h
   · refine Or.inl fun x hx => ⟨hXA hx, ?_⟩
     show x ∈ centralizer (A : Set G)
@@ -28,21 +29,6 @@ theorem le_centerOf_or_eq_of_le_normalizer {A X : Subgroup G} (hq : Open.IsQuasi
   · refine Or.inr (le_antisymm hXA fun a ha => ?_)
     have : (⟨a, ha⟩ : A) ∈ X.subgroupOf A := h ▸ mem_top _
     exact this
-
-theorem commutator_eq_bot_of_commutator_commutator_eq_bot {X A : Subgroup G}
-    (hA : ⁅A, A⁆ = A) (h : ⁅⁅X, A⁆, A⁆ = ⊥) : ⁅X, A⁆ = ⊥ := by
-  have h1 : ⁅⁅A, X⁆, A⁆ = ⊥ := by rw [commutator_comm A X]; exact h
-  have h3 := commutator_commutator_eq_bot_of_rotate h1 h
-  rw [hA] at h3
-  rw [commutator_comm]
-  exact h3
-
-theorem commutator_self_of_isQuasisimple {A : Subgroup G} (hq : Open.IsQuasisimple A) :
-    ⁅A, A⁆ = A := by
-  have h1 := hq.1
-  have h2 : (commutator A).map A.subtype = ⁅A, A⁆ := by
-    rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, range_subtype]
-  rw [← h2, h1, ← MonoidHom.range_eq_map, range_subtype]
 
 theorem commutator_eq_bot_of_inf_le_centerOf {X A : Subgroup G} (hq : Open.IsQuasisimple A)
     (hXA : X ≤ normalizer (A : Set G)) (hAX : A ≤ normalizer (X : Set G))
@@ -60,7 +46,7 @@ theorem commutator_eq_bot_of_inf_le_centerOf {X A : Subgroup G} (hq : Open.IsQua
       rw [this]
       exact A.mul_mem h (A.inv_mem ha)
   refine commutator_eq_bot_of_commutator_commutator_eq_bot
-    (commutator_self_of_isQuasisimple hq) ?_
+    (QuasithinUnique.L246C127.MAbs.comm_eq_self hq) ?_
   rw [eq_bot_iff, commutator_le]
   intro c hc a ha
   have hcA := mem_centralizer_iff.mp (hZ (hle hc)) a ha
@@ -93,13 +79,6 @@ theorem normalizer_le_normalizer_of_tightlyEmbedded {K V : Subgroup G} (hK : Tig
     normalizer (V : Set G) ≤ normalizer (K : Set G) :=
   CFSG.StandardSubgroupAPI.normalizer_le_normalizer_of_le_of_even hK hVK hV
 
-theorem card_le_of_isSylowOf {P Q H : Subgroup G} (hP : IsSylowOf 2 P H) (hQH : Q ≤ H)
-    (hQ : IsPGroup 2 Q) : Nat.card Q ≤ Nat.card P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_le hQH hQ
-  rw [hP.card_eq, ← hS.card_eq]
-  exact card_le_of_le hQS
-
 theorem card_le_card_of_overlap {K T P : Subgroup G} (hK : TightlyEmbedded K) {g : G}
     (hg : g ∉ normalizer (K : Set G))
     (hT : IsSylowOf 2 T (rightConjugate K g ⊓ normalizer (K : Set G))) (hT1 : T ≠ ⊥)
@@ -107,7 +86,7 @@ theorem card_le_card_of_overlap {K T P : Subgroup G} (hK : TightlyEmbedded K) {g
     Nat.card T ≤ Nat.card P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTN : T ≤ normalizer (K : Set G) := hT.le.trans inf_le_right
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
+  obtain ⟨S, hS, hTS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_right : T ≤ K ⊔ T) hT.isPGroup
   have hR : IsSylowOf 2 (S ⊓ K) K := hS.inf_of_le_normalizer le_sup_left (sup_le le_normalizer hTN)
   have hTR : T ≤ normalizer ((S ⊓ K : Subgroup G) : Set G) := by
     intro t ht
@@ -125,7 +104,7 @@ theorem card_le_card_of_overlap {K T P : Subgroup G} (hK : TightlyEmbedded K) {g
       exact even_two.mul_left _
   have hCle : (S ⊓ K) ⊓ centralizer (T : Set G) ≤ K ⊓ normalizer (rightConjugate K g : Set G) :=
     le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans ((centralizer_le_normalizer _).trans
-      (normalizer_le_normalizer_of_tightlyEmbedded (tightlyEmbedded_rightConjugate hK g)
+      (normalizer_le_normalizer_of_tightlyEmbedded (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hK g)
         (hT.le.trans inf_le_left) hTeven)))
   have hCp : IsPGroup 2 ((S ⊓ K) ⊓ centralizer (T : Set G) : Subgroup G) :=
     hR.isPGroup.to_le inf_le_left
@@ -155,7 +134,7 @@ theorem card_eq_card_of_overlap {K T P : Subgroup G} (hK : TightlyEmbedded K) {g
       normalizer (rightConjugate K g : Set G)) := by rwa [hKg]
   have hT' : IsSylowOf 2 T (rightConjugate K g ⊓
       normalizer (rightConjugate (rightConjugate K g) g⁻¹ : Set G)) := by rwa [hKg]
-  exact le_antisymm (card_le_card_of_overlap (tightlyEmbedded_rightConjugate hK g) hg' hP' hP1
+  exact le_antisymm (card_le_card_of_overlap (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj hK g) hg' hP' hP1
     hT') hle
 
 theorem le_normalizer_of_weaklyClosed {K R T : Subgroup G} (hRK : R ≤ K) (hRp : IsPGroup 2 R)
@@ -173,7 +152,7 @@ theorem le_normalizer_of_weaklyClosed {K R T : Subgroup G} (hRK : R ≤ K) (hRp 
     have : (⟨x, hx⟩ : S) ∈ H := h ▸ mem_top _
     exact (mem_subgroupOf.mp this).2
   obtain ⟨s, hsN, hsH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHlt)
   have hsT : (s : G) ∉ normalizer (T : Set G) := fun h => hsH (mem_subgroupOf.mpr ⟨s.2, h⟩)
   have hTsS : rightConjugate T s ≤ S := by
     intro x hx

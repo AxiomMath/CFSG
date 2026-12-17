@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoS1Transport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoQuandleE
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInnerDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -75,11 +79,6 @@ private theorem ggQ2xD5_S1 (D : GGQ2Lin 3) (hbas : D.Basis) (e : Fin 5 ≃ D.ι)
     rfl
   exact (hφ v).trans (congrArg (fun x => ε * x) hdot)
 
-private theorem ggQ2xD5a_simpleRefl_apply (D : GGQ2Lin 3) (k : D.ι) (v : D.V) :
-    D.simpleRefl k v = v - D.root k v • D.coroot k := by
-  rw [show D.simpleRefl k = Module.reflection (D.root_coroot_self k) from rfl]
-  exact Module.reflection_apply v (D.root_coroot_self k)
-
 private lemma ggQ2xD5a_coroot_ne_zero (D : GGQ2Lin 3) (k : D.ι) : D.coroot k ≠ 0 := by
   intro h
   have h2 : D.root k (D.coroot k) = 2 := D.root_coroot_self k
@@ -88,7 +87,7 @@ private lemma ggQ2xD5a_coroot_ne_zero (D : GGQ2Lin 3) (k : D.ι) : D.coroot k �
 
 private lemma ggQ2xD5a_fixed_iff (D : GGQ2Lin 3) (k : D.ι) (w : D.V) :
     D.simpleRefl k w = w ↔ D.root k w = 0 := by
-  rw [ggQ2xD5a_simpleRefl_apply]
+  rw [ggQ2xCN_simpleRefl_apply]
   constructor
   · intro h
     rcases smul_eq_zero.mp (sub_eq_self.mp h) with h0 | h0
@@ -146,8 +145,8 @@ private lemma ggQ2xD5a_dsimple_zero (i : Fin 5) (hi : i ≠ 0) :
     have h2 : ¬ ((0 : Fin 5) : ℕ) = (i : ℕ) + 1 := by
       intro h
       omega
-    rw [ggQ2_DW_eval_chain 3 5 i hlt (0 : Fin 5), ite_eq_right h1, ite_eq_right h2, add_zero]
-  · rw [ggQ2_DW_eval_fork 3 5 i (Nat.not_lt.mpr hge) (0 : Fin 5)]
+    rw [ggQ2x_eval_chain 3 5 i hlt (0 : Fin 5), ite_eq_right h1, ite_eq_right h2, add_zero]
+  · rw [ggQ2x_eval_fork 3 5 i (Nat.not_lt.mpr hge) (0 : Fin 5)]
     simp
 
 private theorem ggQ2xD5_tau_x (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
@@ -163,17 +162,17 @@ private theorem ggQ2xD5_tau_x (D : GGQ2Lin 3) (e : Fin 5 ≃ D.ι)
   have heq1 : (τ x) (⟨1, by decide⟩ : Fin 5) = (τ x) (⟨2, by decide⟩ : Fin 5) := by
     have h := hxroot (⟨1, by decide⟩ : Fin 5) (by decide)
     rw [hroot (⟨1, by decide⟩ : Fin 5) x,
-      ggQ2_DW_sum_ggDSimple 3 5 (⟨1, by decide⟩ : Fin 5) (by decide) (τ x)] at h
+      ggQ2x_sum_ggDSimple 3 5 (⟨1, by decide⟩ : Fin 5) (by decide) (τ x)] at h
     exact sub_eq_zero.mp h
   have heq2 : (τ x) (⟨2, by decide⟩ : Fin 5) = (τ x) (⟨3, by decide⟩ : Fin 5) := by
     have h := hxroot (⟨2, by decide⟩ : Fin 5) (by decide)
     rw [hroot (⟨2, by decide⟩ : Fin 5) x,
-      ggQ2_DW_sum_ggDSimple 3 5 (⟨2, by decide⟩ : Fin 5) (by decide) (τ x)] at h
+      ggQ2x_sum_ggDSimple 3 5 (⟨2, by decide⟩ : Fin 5) (by decide) (τ x)] at h
     exact sub_eq_zero.mp h
   have heq3 : (τ x) (⟨3, by decide⟩ : Fin 5) = (τ x) (⟨4, by decide⟩ : Fin 5) := by
     have h := hxroot (⟨3, by decide⟩ : Fin 5) (by decide)
     rw [hroot (⟨3, by decide⟩ : Fin 5) x,
-      ggQ2_DW_sum_ggDSimple 3 5 (⟨3, by decide⟩ : Fin 5) (by decide) (τ x)] at h
+      ggQ2x_sum_ggDSimple 3 5 (⟨3, by decide⟩ : Fin 5) (by decide) (τ x)] at h
     exact sub_eq_zero.mp h
   have heq4 : (τ x) (⟨3, by decide⟩ : Fin 5) = -(τ x) (⟨4, by decide⟩ : Fin 5) := by
     have h := hxroot (⟨4, by decide⟩ : Fin 5) (by decide)
@@ -239,18 +238,6 @@ private theorem ggQ2xD5_Zroots (A : Subgroup (GGBCV 5 ≃ₗ[ZMod 3] GGBCV 5))
     decide
   exact ⟨hz0, hW (Subgroup.subset_closure ⟨z, hz, hz0, rfl⟩)⟩
 
-private lemma ggQ2xD5b_conj_reflection {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
-    (a : V ≃ₗ[K] V) {ψ : Module.Dual K V} {cc : V} (h : ψ cc = 2) :
-    a * Module.reflection h * a.symm =
-      Module.reflection (show (ψ.comp (a.symm : V →ₗ[K] V)) (a cc) = 2 by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-        exact h) := by
-  ext w
-  rw [mul_apply_eq_comp, mul_apply_eq_comp,
-    Module.reflection_apply (a.symm w) h, Module.reflection_apply w]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
-  rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
 private lemma ggQ2xD5b_refl_eq_bc {n : ℕ} {c : GGBCV n}
     {φ : Module.Dual (ZMod 3) (GGBCV n)} (hφ : φ c = 2) (ε : ZMod 3)
     (hφv : ∀ v, φ v = ε * (c ⬝ᵥ v)) :
@@ -292,7 +279,7 @@ private theorem ggQ2xD5_perm (A : Subgroup (GGBCV 5 ≃ₗ[ZMod 3] GGBCV 5))
     rw [LinearEquiv.symm_apply_apply]
     exact hψ
   have hconj : a * Module.reflection hψ * a.symm = Module.reflection hφ :=
-    ggQ2xD5b_conj_reflection a hψ
+    ggQ2xDg_conj_reflection a hψ
   have htA : a * Module.reflection hψ * a.symm ∈ A :=
     A.mul_mem (A.mul_mem ha hreflA) (A.inv_mem ha)
   have hreflA' : Module.reflection hφ ∈ A := by
@@ -324,7 +311,7 @@ private lemma ggQ2xD5b_scalar_of_refl
     rw [LinearEquiv.symm_apply_apply]
     exact hψ
   have hconj : a * Module.reflection hψ * a.symm = Module.reflection hφ :=
-    ggQ2xD5b_conj_reflection a hψ
+    ggQ2xDg_conj_reflection a hψ
   have htA : a * Module.reflection hψ * a.symm ∈ A :=
     A.mul_mem (A.mul_mem ha hreflA) (A.inv_mem ha)
   have hreflA' : Module.reflection hφ ∈ A := by
@@ -1000,11 +987,11 @@ private theorem ggQ2xD5_Z_cases (Z : Set (GGBCV 5)) (hZ0 : ∀ z ∈ Z, z ⬝ᵥ
           · exact absurd ⟨z, hz, h⟩ h5
         · intro hz; exact hZroots hz
 
-private lemma ggQ2xD5c_isReflLin_bc {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
+public lemma ggQ2xD5c_isReflLin_bc {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
     IsReflLin (ggBCRefl c hc) := by
   refine ⟨c, (2 / (c ⬝ᵥ c)) • (ggBCDot c : ggQ2_DW_Dualc n), ?_, ?_⟩
   · change (2 / (c ⬝ᵥ c)) * ((ggBCDot c : ggQ2_DW_Dualc n) c) = 2
-    rw [ggQ2_DW_dot_apply_c]
+    rw [CFSG.StandardType.ggQ2x_ggBCDot_apply]
     field_simp
   · rfl
 
@@ -1141,13 +1128,13 @@ private theorem ggQ2xD5_wt1 (A : Subgroup (GGBCV 5 ≃ₗ[ZMod 3] GGBCV 5))
     refine ⟨1, Subgroup.one_mem _, ?_⟩
     rw [hspan]
     simp
-  · rcases ggQ2_DW_eq_one_or_neg_one c hc with hc1 | hcm1
+  · rcases omm_sign_eq c hc with hc1 | hcm1
     · subst hc1
       have hnorm : (Pi.single 0 (1 : ZMod 3) - Pi.single j 1 : GGBCV 5) ⬝ᵥ
           (Pi.single 0 1 - Pi.single j 1) ≠ 0 := by
         rw [ggQ2_DW_sub_norm 0 j (Ne.symm hj)]; decide
       refine ⟨ggBCRefl _ hnorm,
-        ggQ2xD5c_root_refl_mem A hW _ (ggQ2_DW_Wt_sub_single 0 j (Ne.symm hj)) hnorm, ?_⟩
+        ggQ2xD5c_root_refl_mem A hW _ (ggQ2x_wt_sub_single 0 j (Ne.symm hj)) hnorm, ?_⟩
       rw [hspan, ggQ2xD5c_refl_sub_gen j hj _ rfl hnorm]
     · subst hcm1
       have hnorm : (Pi.single 0 (1 : ZMod 3) + Pi.single j 1 : GGBCV 5) ⬝ᵥ
@@ -1427,14 +1414,6 @@ private lemma ggQ2xD5e_wt_eq_one_or_four {n : ℕ} (hle : n ≤ 5) (h : (n : ZMo
 private abbrev ggQ2xD5e_Dualc (n : ℕ) : Type :=
   @Module.Dual (ZMod 3) (GGBCV n) _ _ (ggBCModule n)
 
-private lemma ggQ2xD5e_isReflLin_bc {n : ℕ} (c : GGBCV n) (hc : c ⬝ᵥ c ≠ 0) :
-    IsReflLin (ggBCRefl c hc) := by
-  refine ⟨c, (2 / (c ⬝ᵥ c)) • (ggBCDot c : ggQ2xD5e_Dualc n), ?_, ?_⟩
-  · change (2 / (c ⬝ᵥ c)) * ((ggBCDot c : ggQ2xD5e_Dualc n) c) = 2
-    rw [ggQ2x_ggBCDot_apply]
-    field_simp
-  · rfl
-
 private lemma ggQ2xD5e_exists_prod_applyWord
     (A : Subgroup (GGBCV 5 ≃ₗ[ZMod 3] GGBCV 5)) (word : List (List ℕ))
     (hcent : ∀ z ∈ word, ggQ2xD5e_vec z ∈ ggQ2xD5_Z A) :
@@ -1445,7 +1424,7 @@ private lemma ggQ2xD5e_exists_prod_applyWord
       have hz : ggQ2xD5e_vec z ∈ ggQ2xD5_Z A := hcent z (by simp)
       obtain ⟨hzn, hzA⟩ := hz
       obtain ⟨r', hr', hr'w⟩ := ih (fun y hy => hcent y (by simp [hy]))
-      have hsR : IsReflLin (ggBCRefl (ggQ2xD5e_vec z) hzn) := ggQ2xD5e_isReflLin_bc _ hzn
+      have hsR : IsReflLin (ggBCRefl (ggQ2xD5e_vec z) hzn) := ggQ2xD5c_isReflLin_bc _ hzn
       have hs : ggBCRefl (ggQ2xD5e_vec z) hzn ∈ reflGp A :=
         Subgroup.subset_closure ⟨hzA, hsR⟩
       refine ⟨r' * ggBCRefl (ggQ2xD5e_vec z) hzn, mul_mem hr' hs, fun w => ?_⟩

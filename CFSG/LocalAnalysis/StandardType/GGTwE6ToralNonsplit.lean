@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcAssembly
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviAut
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotClassesRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -24,11 +27,11 @@ theorem ordTwistedA_five_eq (b : ℕ) :
   rw [CFSG.Open.ordTwistedA, show Finset.Icc 2 (5 + 1) = {2, 3, 4, 5, 6} by rfl,
     Finset.prod_insert (by decide), Finset.prod_insert (by decide),
     Finset.prod_insert (by decide), Finset.prod_pair (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_odd (by decide),
-    CFSG.Timmesfeld.Orders.toNat_pow_sub_neg_one_pow_of_even hq (by decide),
+    toNat_even hq (by decide),
+    toNat_odd (by decide),
+    toNat_even hq (by decide),
+    toNat_odd (by decide),
+    toNat_even hq (by decide),
     show 5 * (5 + 1) / 2 = 15 by rfl]
   congr 1
   ring
@@ -74,14 +77,6 @@ theorem dvd_ordTwistedA_five {b p : ℕ} (hb : 1 ≤ b) (hp : p.Prime) (hp2 : p 
     rw [hd3]
     exact hN (Nat.mul_dvd_mul (h3q.trans ⟨q - 1, hsq⟩) (h3q.trans hq3))
 
-theorem map_conj_map_conj_inv {L : Type} [Group L] (g : L) (A' : Subgroup L) :
-    (A'.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A' := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A'
-  refine MonoidHom.ext fun x => ?_
-  change g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x
-  group
-
 end TwE6Toral
 
 section Defs
@@ -126,7 +121,7 @@ theorem su6Levi_subgroupOf_props (hf : 1 ≤ f) {k : Type} [Field k]
       push Not at hc
       have := TwistedE6Pilot.isPerfect_su6Levi (k := k) hf hk hK hσ
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun a b => hc a b⟩⟩
-    exact F4Pilot.center_eq_bot_congr
+    exact center_eq_bot_congr
       (Subgroup.subgroupOfEquivOfLe (TwistedE6Pilot.su6Levi_le_graphFixedRootGroup _)).symm
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
   have hcard := TwistedE6Pilot.card_su6Levi_map_conj (k := k) hf hk hK hσ 1
@@ -212,7 +207,7 @@ theorem exists_subCoreFamily_autFix_highSplit (hf : 1 ≤ f)
   obtain ⟨k, _, _, hk, g, Y₀, hYT, hY1, rfl⟩ := h
   rw [LayerSixE.autFix_map_conj]
   refine LayerExc.exists_subCoreFamily_centralizer_of_conj g _ ?_
-  rw [map_conj_map_conj_inv]
+  rw [pairMap_conj_conj_inv]
   obtain ⟨hq, hZ, -⟩ := su6Levi_subgroupOf_props hf hk
   obtain ⟨hC, hWc, hWD⟩ := centralizer_subgroupOf_highSplit hf hk hYT hY1
   rw [hC]

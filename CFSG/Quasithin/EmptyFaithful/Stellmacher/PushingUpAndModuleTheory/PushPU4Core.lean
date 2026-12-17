@@ -26,13 +26,13 @@ theorem pu4_core (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
   set Q := pCoreOf 2 X with hQ
   set W := omegaOneCenterOf J with hW
   have hSX : S ≤ X := h.le_self
-  have hJS : J ≤ S := thompsonJ_le_self S
+  have hJS : J ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hJX : J ≤ X := hJS.trans hSX
   have hLX : L ≤ X := pResidualOf_le_self X
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := le_normalizer_pResidualOf X
   obtain ⟨A₀, hA₀, hA₀Q⟩ := exists_offender hJ
   obtain ⟨hmS, -, -, hWWQ⟩ := offender_equality h hA₀ (hall A₀ hA₀ hA₀Q)
-  have hZJ : Z ≤ J := le_sup_right.trans (le_thompsonJ_of_isMax' hmS)
+  have hZJ : Z ≤ J := le_sup_right.trans (CGT.PushingUpLit.T2K.le_thompsonJ' hmS)
   obtain ⟨g₀, hg₀, hgen'⟩ := hgen
   obtain ⟨hIeq, hLI⟩ := conjJoin_eq_sup_cj h hg₀ hgen'
   set I := conjJoin X J with hI
@@ -72,7 +72,7 @@ theorem pu4_core (h : PushHyp X S Z) (hJ : ¬ thompsonJ S ≤ pCoreOf 2 X)
     have := h.elemAbelian.2 z hz.1
     exact this
   · intro r hr w hw
-    obtain ⟨z, hz, c, hc, hwzc⟩ := mem_sup_of_le_normalizer (N := Z) (K := D) hDZ
+    obtain ⟨z, hz, c, hc, hwzc⟩ := ABGTheoremB.exists_mul_of_mem_sup (A := Z) (B := D) hDZ
       (hMD (le_sup_left (a := W) (b := Z) hw))
     have hrz : z * r = r * z := Subgroup.mem_centralizer_iff.mp (h.core_le_centralizer hr.2) z hz
     have hrc : r * c = c * r := Subgroup.mem_centralizer_iff.mp hc.2 r hr.1
@@ -89,7 +89,7 @@ theorem baum_image_le (h : PushHyp X S Z) (hF : OrthFacts X S Z Z₀ θ)
     {s : G} (hsX : s ∈ X) (hsB : s ∈ baum S) : θ ⟨s, hsX⟩ ∈ S5That := by
   by_contra hσT
   set J := thompsonJ S with hJdef
-  have hJX : J ≤ X := (thompsonJ_le_self S).trans h.le_self
+  have hJX : J ≤ X := (Setup.Campbell.thompsonJ_le_self' S).trans h.le_self
   obtain ⟨hFeq, hF4⟩ := centralizer_thompsonJ h hF hJ
   have hsS : s ∈ S := hsB.1
   have hsC : s ∈ Subgroup.centralizer (omegaOneCenterOf J : Set G) := hsB.2

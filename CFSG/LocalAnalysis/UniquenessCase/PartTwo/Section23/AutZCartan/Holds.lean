@@ -37,8 +37,8 @@ private theorem zpow_conj_transitive {D : Data G} {Ch : Choice2011 G} (c : Ctx23
     ∀ z ∈ D.Z, ∀ w ∈ D.Z, z ≠ 1 → w ≠ 1 →
       ∃ k : ℤ, (y : G) ^ k * z * ((y : G) ^ k)⁻¹ = w := by
   intro z hz w hw hz1 hw1
-  have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hz
-  have hwV : w ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hw
+  have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hz
+  have hwV : w ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hw
   let vz : IntMod c.V hV := IntMod.mk hV ⟨z, hzV⟩
   let vw : IntMod c.V hV := IntMod.mk hV ⟨w, hwV⟩
   have hvz : mkTil (⊥ : Subgroup G) c.V hV vz ∈ c.Ztil hV :=
@@ -47,11 +47,11 @@ private theorem zpow_conj_transitive {D : Data G} {Ch : Choice2011 G} (c : Ctx23
     (mem_imgTil (⊥ : Subgroup G) c.V hV D.Z _).2 ⟨vw, hw, rfl⟩
   have hvz1 : mkTil (⊥ : Subgroup G) c.V hV vz ≠ 1 := by
     intro h1
-    have h2 : vz = 1 := mkTil_injective_bot c.V hV (h1.trans (map_one _).symm)
+    have h2 : vz = 1 := PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV (h1.trans (map_one _).symm)
     exact hz1 (congrArg IntMod.val h2)
   have hvw1 : mkTil (⊥ : Subgroup G) c.V hV vw ≠ 1 := by
     intro h1
-    have h2 : vw = 1 := mkTil_injective_bot c.V hV (h1.trans (map_one _).symm)
+    have h2 : vw = 1 := PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV (h1.trans (map_one _).symm)
     exact hw1 (congrArg IntMod.val h2)
   obtain ⟨k, hk⟩ := htr _ hvz _ hvw hvz1 hvw1
   refine ⟨k, ?_⟩
@@ -63,7 +63,7 @@ private theorem zpow_conj_transitive {D : Data G} {Ch : Choice2011 G} (c : Ctx23
     exact h
   have heq : actStab (⊥ : Subgroup G) c.V hV
       ⟨g, c.L_le_stabTil g.2⟩ vz = vw := by
-    apply mkTil_injective_bot c.V hV
+    apply PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV
     rw [← c.phiL_apply_mkTil hV g vz]
     exact hk'
   have hval := congrArg IntMod.val heq

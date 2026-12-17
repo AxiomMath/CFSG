@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec9Alg
 public import CFSG.RankThree.GF2n.Stroth80.Sec92Basic
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Core
 public import CFSG.Quasithin.H13.NQRigidWMGroups
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,19 +31,6 @@ theorem Sec9R0_conj_mem (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {x ρ :
       exact Subgroup.mem_zpowers _
   exact hle ha
 
-theorem sec9_nonabelian_of_commutator_eq_top {Y : Type} [Group Y] [Nontrivial Y]
-    (h : commutator Y = ⊤) : ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hno
-  push Not at hno
-  have hbot : commutator Y = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_def, hno a b, mul_inv_cancel_right, mul_inv_cancel]
-  obtain ⟨y, hy⟩ := exists_ne (1 : Y)
-  have : y ∈ commutator Y := h ▸ Subgroup.mem_top y
-  rw [hbot, Subgroup.mem_bot] at this
-  exact hy this
-
 theorem step92Quot : Step92QuotStatement := by
   intro G _ _ M Q Z B hc n t hs x hxL hxN hlt
   have hs5 := hs.toSec5
@@ -54,9 +42,9 @@ theorem step92Quot : Step92QuotStatement := by
   have h4 : 4 ≤ Nat.card K := by rw [hK]; exact hc.hyp.q4
   obtain ⟨e⟩ := statedOmega_plus_four_nonempty_equiv K h4
   have hsimple : IsSimpleGroup ↥(StatedSL 2 K) :=
-    CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+    Quasithin.H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have hnonab : ∃ a b : ↥(StatedSL 2 K), a * b ≠ b * a :=
-    sec9_nonabelian_of_commutator_eq_top
+    simpleFactors_exists_noncomm
       (statedSL_quasisimple_of_card 2 K le_rfl h4).1.commutator_eq_top
   let ψ : ↥(Rt M (LB M Q B) t) →* ↥(StatedSL 2 K) × ↥(StatedSL 2 K) :=
     e.toMonoidHom.comp ((MulEquiv.subgroupCongr hφr).toMonoidHom.comp φ.rangeRestrict)

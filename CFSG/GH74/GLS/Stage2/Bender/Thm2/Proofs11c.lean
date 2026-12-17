@@ -4,6 +4,11 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs11b
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48Stmt
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Proofs11
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23eRes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -33,7 +38,7 @@ theorem mem_centralizer_U {y : G} (hU : U = zpowers z ⊔ zpowers t) (hz : y * z
 theorem Ctx10.cen_eq_one_of_Op_bot (h : Ctx10 G z k S M p Q T U t g) (hbot : Op p (centralizer (U : Set G)) = ⊥)
     {x : G} (hx : x ∈ Op p M) (hxc : x ∈ centralizer (U : Set G)) : x = 1 := by
   have hn : centralizer (U : Set G) ≤ normalizer ((Op p M ⊓ centralizer (U : Set G) : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_inf (le_normalizer_Op' p M (h.cenU_le_M hc)) (Subgroup.le_normalizer hc)
+    fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M (h.cenU_le_M hc)) (Subgroup.le_normalizer hc)
   have hle := le_Op_of_normal inf_le_right hn ((op_isPGroup M).to_le inf_le_left)
   rw [hbot] at hle
   exact Subgroup.mem_bot.mp (hle ⟨hx, hxc⟩)
@@ -49,7 +54,7 @@ theorem Ctx10.eq_one_of_cen_z (h : Ctx10 G z k S M p Q T U t g) (hone : TypeOneC
     rw [← hyz]
     group
   have hCn : ∀ c ∈ Cen z, c ∈ normalizer (P₁ : Set G) := fun c hc =>
-    mem_normalizer_inf (le_normalizer_Op' p M (h.ctx9.cen_le hc)) (Subgroup.le_normalizer hc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M (h.ctx9.cen_le hc)) (Subgroup.le_normalizer hc)
   have htN : t ∈ normalizer (P₁ : Set G) := hCn t (h.U_le_Cen h.t_mem_U)
   have hfix : ∀ y ∈ P₁, t * y * t⁻¹ = y → y = 1 := by
     intro y hy hty
@@ -109,7 +114,7 @@ theorem prop_11_2_caseB (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t g) 
   obtain ⟨n, hnU, hnz⟩ := h.exists_swap hone
   have hUS : U ≤ S := h.choice.U_le
   set H : Subgroup G := M.map (MulAut.conj n).toMonoidHom with hHdef
-  have hHmem : ∀ x, x ∈ H ↔ n⁻¹ * x * n ∈ M := fun x => mem_map_conj_iff M n x
+  have hHmem : ∀ x, x ∈ H ↔ n⁻¹ * x * n ∈ M := fun x => gamma_le_of_le_lift_aux_mem_map_conj M n x
   have hnU' : ∀ u ∈ U, n⁻¹ * u * n ∈ U := by
     intro u hu
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hnU) u).mp hu
@@ -142,13 +147,13 @@ theorem prop_11_2_caseB (h48 : L48.Lemma4_8w) (h : Ctx10 G z k S M p Q T U t g) 
     rw [MulAut.conj_apply, hnz] at this
     exact this
   have hzNPH : z ∈ normalizer (((Op p M ⊓ H : Subgroup G)) : Set G) :=
-    mem_normalizer_inf hzN (Subgroup.le_normalizer hzH)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hzN (Subgroup.le_normalizer hzH)
   have hXle : ⁅Op p M ⊓ H, zpowers z⁆ ≤ Op p M ⊓ H :=
-    commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzNPH)
+    commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzNPH)
   have hnormX : ∀ c : G, c ∈ M → c ∈ H → c * z = z * c →
       c ∈ normalizer ((⁅Op p M ⊓ H, zpowers z⁆ : Subgroup G) : Set G) := fun c hcM hcH hcz =>
-    mem_normalizer_commutator (mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcH))
-      (mem_normalizer_zpowers_of_comm hcz)
+    mem_normalizer_commutator_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_Op' p M hcM) (Subgroup.le_normalizer hcH))
+      (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hcz)
   have haH : a ∈ H := hCtH (Subgroup.mem_centralizer_singleton_iff.mpr hta.symm)
   have haX : a ∈ ⁅Op p M ⊓ H, zpowers z⁆ :=
     mem_commutator_of_inverts (hzinv a haP) (odd_orderOf_of_pgroup hp h.ctx9.odd_p (op_isPGroup M) a haP)

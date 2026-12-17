@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -22,23 +23,6 @@ open CFSG.ComponentClassification.CatalogueSchreierAlternating
 @[expose] def IsList47 (X : Type) [Group X] : Prop :=
   (∃ n : ℕ, IsPSL n 2 1 X) ∨ (∃ n : ℕ, IsAlt n X) ∨ IsPSU 3 3 1 X
 
-theorem center_eq_bot_of_isSimpleGroup {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
-theorem exists_noncomm_of_isQuasisimple {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X) :
-    ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem isSimpleGroup_of_list47 {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
     (h : IsList47 X) : IsSimpleGroup X := by
   rcases h with ⟨n, hn⟩ | ⟨n, ⟨e⟩⟩ | hu
@@ -51,8 +35,8 @@ theorem isSimpleGroup_of_list47 {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
 
 theorem center_eq_bot_of_list47 {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
     (h : IsList47 X) : Subgroup.center X = ⊥ :=
-  center_eq_bot_of_isSimpleGroup (isSimpleGroup_of_list47 hq h)
-    (exists_noncomm_of_isQuasisimple hq)
+  sd_center_eq_bot_of_simple (isSimpleGroup_of_list47 hq h)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
 
 theorem isPGroup_two_outer_of_dvd_two {X : Type*} [Group X] [Finite X]
     (h : Nat.card (Outer X) ∣ 2) : IsPGroup 2 (Outer X) := by

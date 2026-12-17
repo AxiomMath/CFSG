@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec17.Item17Q0ProofTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,13 +35,6 @@ private theorem thmc_top_le_oPrimeResidual {Y : Subgroup G} (hY3 : Y = oPrimeRes
   rw [← hzx']
   exact hz
 
-private theorem thmc_coprime_three_card_pCore (Y : Subgroup G) :
-    Nat.Coprime 3 (Nat.card (CFSG.pCore 2 ↥Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥Y))
-  rw [hn]
-  exact Nat.Coprime.pow_right n (by norm_num)
-
 omit [Finite G] in
 private theorem thmc_commutator_Y_zpowers_le {Y V : Subgroup G} {x : G} (hVY : V ≤ Y)
     (hYV : Y ≤ Subgroup.normalizer (V : Set G)) (hV2 : IsPGroup 2 V)
@@ -50,7 +44,7 @@ private theorem thmc_commutator_Y_zpowers_le {Y V : Subgroup G} {x : G} (hVY : V
   have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hYV
   have hNY : N ≤ Y := hNV.trans hVY
   have hYN : Y ≤ Subgroup.normalizer (N : Set G) :=
-    CFSG.RankThree.PartTwo.Sec14.le_normalizer_commutator (A := Y) hYV Subgroup.le_normalizer
+    le_normalizer_commutator_of (H := Y) hYV Subgroup.le_normalizer
   have hxs : Subgroup.zpowers x ≤ CFSG.RankThree.PartTwo.Sec14.commutatorInSubgroup Y V :=
     Subgroup.zpowers_le.mpr (CFSG.RankThree.PartTwo.Sec14.mem_commutatorInSubgroup.mpr ⟨hxV, hYx⟩)
   have hYT : Y ≤ CFSG.RankThree.PartTwo.Sec14.commutatorInSubgroup (Subgroup.zpowers x) N := by
@@ -91,7 +85,7 @@ theorem lemma7_perfect {A : Subgroup G} {Y : Subgroup G} (hY : Y ∈ scriptY0 A 
         inv_mul_cancel]
     have hmk := Subgroup.mul_mem_sup hm hk
     rwa [mul_inv_cancel_left] at hmk
-  have hcop : Nat.Coprime 3 (Nat.card (CFSG.pCore 2 ↥Y)) := thmc_coprime_three_card_pCore Y
+  have hcop : Nat.Coprime 3 (Nat.card (CFSG.pCore 2 ↥Y)) := AGLEmbedding.coprime_three_card_pCore_two Y
   have hCD : CFSG.pCore 2 ↥Y ≤ Subgroup.normalizer
       ((⁅(⊤ : Subgroup ↥Y), ⊤⁆ : Subgroup ↥Y) : Set ↥Y) :=
     Subgroup.le_normalizer_of_normal
@@ -115,7 +109,7 @@ theorem lemma7_center {A : Subgroup G} {Y : Subgroup G} (hY : Y ∈ scriptY0 A (
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hker : ¬ 3 ∣ Nat.card (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)).ker := by
     rw [QuotientGroup.ker_mk']
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (thmc_coprime_three_card_pCore Y)
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (AGLEmbedding.coprime_three_card_pCore_two Y)
   have hmap : Subgroup.map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) (CFSG.pPrimeCore 3 ↥Y) =
       CFSG.pPrimeCore 3 (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
     (CFSG.prime_complement_kernel_core_preimage (QuotientGroup.mk' (CFSG.pCore 2 ↥Y))

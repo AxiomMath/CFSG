@@ -9,6 +9,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiComponentSection
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsChevMap
 import CFSG.GroupTheory.SylowIntersectionControl.GomiParabolicSwapConj
 import CFSG.GroupTheory.SylowIntersectionControl.GomiProductSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,19 +19,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.SignalizerFunctorTheorem.McBride CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210
 
 variable {G : Type} [Group G]
-
-private theorem map_conj_mem_range (L : Subgroup G) (g : G) {J : Subgroup G}
-    (hJ : J ∈ Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom) :
-    J.map (MulAut.conj g).toMonoidHom ∈
-      Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨k, rfl⟩ := hJ
-  exact ⟨g * k, (map_conj_map_conj L k g).symm⟩
-
-private theorem exists_map_conj_eq (L : Subgroup G) (g₀ : G) {B : Subgroup G}
-    (hB : B ∈ Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom) :
-    ∃ g : G, (L.map (MulAut.conj g₀).toMonoidHom).map (MulAut.conj g).toMonoidHom = B := by
-  obtain ⟨k, rfl⟩ := hB
-  exact ⟨k * g₀⁻¹, by rw [map_conj_map_conj, inv_mul_cancel_right]⟩
 
 private theorem not_isGomiParabolicSwap_map_conj_map_conj {S L : Subgroup G} {x : G}
     (h : ¬ IsGomiParabolicSwap S L) :
@@ -136,7 +124,7 @@ theorem exists_of_not_isSylowTwoOf_inf_normalClosure (hIso : GomiChevIsolated)
     hA hexcA hswapA inf_le_right (hH.to_le inf_le_left)
     (hiso.normalizer_inf_sup_of_component hN hSG hH ⟨g₀, rfl⟩ hKA)
   have hQ : twoResidual (Q ⊓ centralizer (pCoreOf 2 Q : Set G)) = ⊥ :=
-    le_bot_iff.mp (hc.trans (le_of_eq (map_conj_inf_centralizer_eq_bot hZ g₀)))
+    le_bot_iff.mp (hc.trans (le_of_eq (RankThree.PartTwo.Sec14.Item148Res6.map_conj_inf_centralizer_eq_bot hZ g₀)))
   obtain ⟨M, hMo, hHM, hMA, hMne, hMN, hMB⟩ := exists_odd_index_inf_eq hN hSG ⟨g₀, rfl⟩
     (fun B hB => exists_map_conj_eq L g₀ hB) hL.isPGroup_quotient hH hQA hQN hTQ hIQ
   refine ⟨M, hMne hQne, hMo, fun a ha ha2 => hiso.mem_of_component hN hSG hH ⟨g₀, rfl⟩ hKA hHM

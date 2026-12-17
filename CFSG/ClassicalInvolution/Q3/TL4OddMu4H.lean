@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4G
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4SecG
 public import CFSG.ClassicalInvolution.Q3.TL4OddMu4Z
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -102,7 +104,7 @@ theorem oddCoreOf_linkLayer_le_rankTwoSpan_e4 (hL : TightLargeHypR r n Y R S t)
     oddCoreOf (linkLayer R t) ≤ rankTwoSpan (Subgroup.closure ({t, u, x * y * x'} : Set Y)) := by
   have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 2
     Nat.prime_two _ _ (hF.isElemAbelian hL) (by rw [hF.natCard hL]; norm_num)
-    (fun a ha => Asc77.T7L.mem_normalizer_oddCoreOf
+    (fun a ha => Asc77.mem_normalizer_oddCore_of_mem_normalizer
       (mem_normalizer_linkLayer hL (hF.closure_le_centralizer ha)))
     (Nat.coprime_two_left.mpr (Asc77.oddCoreOf_odd_natCard _))
   conv_lhs => rw [← hgen]
@@ -142,7 +144,7 @@ theorem linkLayer_le_rankTwoSpan_e4 (hodd : E4CoverOddFree) (hgen : E4CoverGen)
     fun b hbB hb2 hb1 hbt hcb => le_rankTwoSpan_of_le_centralizer
       (RouteD.TwinY.closure_pair_mem_signalizer hm.1 hbB ht.sq hb2 ht.ne_one hb1 (Ne.symm hbt)
         hcb)
-      (RouteD.TwinY.le_centralizer_pair (inf_le_left.trans linkLayerAt_le_centralizer)
+      (le_centralizer_closure_pair (inf_le_left.trans linkLayerAt_le_centralizer)
         inf_le_right)
   have hs2 := hF.sq_s ht.sq hu.sq
   have htc : t ∈ Subgroup.closure ({t, u} : Set Y) := Subgroup.subset_closure (by simp)
@@ -153,7 +155,7 @@ theorem linkLayer_le_rankTwoSpan_e4 (hodd : E4CoverOddFree) (hgen : E4CoverGen)
   have hst : x * y * x' ≠ t := fun h => hF.notMem (h ▸ htc)
   have hus := Subgroup.mul_mem _ hm.2.1 hm.2.2
   have hus2 : u * (x * y * x') * (u * (x * y * x')) = 1 := by
-    rw [mul_mul_self_of_comm hF.comm_us, hu.sq, hs2, one_mul]
+    rw [alg_sq hF.comm_us, hu.sq, hs2, one_mul]
   have hus1 : u * (x * y * x') ≠ 1 := fun h => hF.notMem (by
     rw [show x * y * x' = u⁻¹ * (u * (x * y * x')) by group, h, mul_one]
     exact Subgroup.inv_mem _ huc)
@@ -216,7 +218,7 @@ theorem linkLayer_le_rankTwoSpan_e4 (hodd : E4CoverOddFree) (hgen : E4CoverGen)
     rw [← map_mul]
     congr 1
     exact Subtype.ext (show y * x' * (y * x') = t by
-      rw [mul_mul_self_of_comm hF.cyx', hF.sqy, hF.sqx', hutu])
+      rw [alg_sq hF.cyx', hF.sqy, hF.sqx', hutu])
   have huu : π ⟨u, huΛ⟩ * π ⟨u, huΛ⟩ = 1 := by
     rw [← map_mul, show (⟨u, huΛ⟩ : ↥(linkLayer R t)) * ⟨u, huΛ⟩ = 1 from Subtype.ext hu.sq,
       map_one]

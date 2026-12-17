@@ -18,13 +18,13 @@ theorem autSub_map_le_autOn (hUW : U ≤ W) (hYU : Y ≤ Subgroup.normalizer (U 
         (MulAut.congr (Subgroup.subgroupOfEquivOfLe hUW)).toMonoidHom ≤ autOn Y U := by
   rintro _ ⟨ψ, hψ, rfl⟩
   obtain ⟨g', hg'X, rfl⟩ := mem_autSub.1 hψ
-  obtain ⟨g, hgY, hgg'⟩ := Setup.mem_autOn_iff.1 hg'X
-  refine Setup.mem_autOn_iff.2 ⟨⟨g, hYU hgY⟩, hgY, ?_⟩
+  obtain ⟨g, hgY, hgg'⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hg'X
+  refine CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨g, hYU hgY⟩, hgY, ?_⟩
   ext u
-  rw [coe_conjAct_apply]
+  rw [H13.Ch4.G2Ru.conjAct_apply_coe]
   simp only [MulEquiv.coe_toMonoidHom, MulAut.congr_apply]
   show (g : G) * u * (g : G)⁻¹ = (((g' : MulAut ↥W) ⟨u, hUW u.2⟩ : ↥W) : G)
-  rw [← hgg', coe_conjAct_apply]
+  rw [← hgg', H13.Ch4.G2Ru.conjAct_apply_coe]
 
 theorem isFFModule_autOn_of_offender (hW2 : ∀ w ∈ W, w ^ 2 = 1) (hUW : U ≤ W)
     (hYU : Y ≤ Subgroup.normalizer (U : Set G)) {A : Subgroup (MulAut ↥W)}
@@ -32,8 +32,8 @@ theorem isFFModule_autOn_of_offender (hW2 : ∀ w ∈ W, w ^ 2 = 1) (hUW : U ≤
     IsFFModule (autOn Y U) := by
   have hAinv : ∀ a ∈ A, ∀ w ∈ U.subgroupOf W, a w ∈ U.subgroupOf W := by
     intro a ha w hw
-    obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 (hA.1 ha)
-    rw [Subgroup.mem_subgroupOf, coe_conjAct_apply]
+    obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 (hA.1 ha)
+    rw [Subgroup.mem_subgroupOf, H13.Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp (hYU hg) w).mp hw
   have hWA : commSub (U.subgroupOf W) A ≠ ⊥ := by
     intro h
@@ -48,7 +48,7 @@ theorem isFFModule_autOn_of_offender (hW2 : ∀ w ∈ W, w ^ 2 = 1) (hUW : U ≤
   have hFF : IsFFModule (autSub (autOn Y W) (U.subgroupOf W)) :=
     ((B1_4_5 hV (autSub (autOn Y W) (U.subgroupOf W))).out 1 2).2 hne
   exact B1Red.isFFModule_mono (autSub_map_le_autOn hUW hYU)
-    (B1Red.isFFModule_map_congr' (Subgroup.subgroupOfEquivOfLe hUW) hFF)
+    (SimsD1.TransMod.isFFModule_map_congr (Subgroup.subgroupOfEquivOfLe hUW) hFF)
 
 theorem not_isFFModule_autOn_of_sec {Y' L Cg : Subgroup G} (h : ISec U Y' L Cg)
     (hW2 : ∀ w ∈ W, w ^ 2 = 1) (hUW : U ≤ W)

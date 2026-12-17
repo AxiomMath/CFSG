@@ -30,10 +30,6 @@ theorem hasLabel_of_centerQuot {X : Type} [Group X] {S : GLALabel → Prop}
   exact CFSG.LocalAnalysis.GLTheoremA.Y10F.hasLabel_of_equiv_centerQuot (X := X ⧸ Subgroup.center X)
     (Y := X) hX.1 ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot) h
 
-theorem hasLabel_of_innDiagKind {S : Type} [Group S] {labK : GLALabel} {α : MulAut S}
-    (h : InnDiagKind S labK α) : HasLabel S (fun l : GLALabel => l = labK) :=
-  CFSG.StandardType.Canonical.largeEvenMarking_mono (fun _ _ _ _ _ _ hl => hl.1) h
-
 theorem i167C_innDiag {Y : Type} [Group Y] [Finite Y] {p : ℕ} {B X : Subgroup Y} {x : Y}
     (hX : CFSG.Open.IsQuasisimple ↥X)
     (hBN : B ≤ Subgroup.normalizer (X : Set Y)) (hxB : x ∈ B)
@@ -105,15 +101,6 @@ theorem i167C_halfSplitLab {Y : Type} [Group Y] {p : ℕ} {X : Subgroup Y} {labK
   obtain ⟨hlamK, -, hGK⟩ := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.ggHasLabel_of_hasLabel hlab
   exact ⟨lab, hRig lab labK (↥X ⧸ Subgroup.center ↥X) hlam hlamK hG hGK,
     halfSplit16_mono (fun _ => trivial) hhs16⟩
-
-theorem type167J_of_equiv {G G' : Type} [Group G] [Group G'] {p : ℕ} {J : Subgroup G} {J' : Subgroup G'}
-    (e : PSimple p J ≃* PSimple p J') (h : Type167J p J) : Type167J p J' := by
-  rcases h with ⟨hp, n, h1, h2, h3⟩ | ⟨hp, n, h1, h2, h3⟩ | ⟨n, k, h1, h2, h3, h4, h5, h6⟩
-  · subst hp
-    exact Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr e).1 h3⟩
-  · subst hp
-    exact Or.inr (Or.inl ⟨rfl, n, h1, h2, (catalogIs_congr e).1 h3⟩)
-  · exact Or.inr (Or.inr ⟨n, k, h1, h2, h3, h4, h5, (catalogIs_congr e).1 h6⟩)
 
 theorem type167_of_type167S {Y : Type} [Group Y] {p : ℕ} {X J : Subgroup Y} {S : Type} [Group S]
     {J' : Subgroup S} (eX : S ≃* PSimple p X) (eJ : PSimple p J ≃* PSimple p J')

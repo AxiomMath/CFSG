@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Pre
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Hyp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82ReSXChoice
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4NoFus71
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -91,8 +94,8 @@ theorem card_P_of_prop62Output {h h' : Hyp52 X} {y : X} (hrel : Seven.Prop62Outp
   have hcJ : c ∈ normalizer (h.J : Set X) := (mem_inf.mp hc).2
   have hP' : h'.P = conjugate h.P c := by
     show h'.S ⊓ coreActionKernel h'.J = conjugate (h.S ⊓ coreActionKernel h.J) c
-    rw [hS', hJ', conjugate_inf, Six.conjugate_coreActionKernel hcJ]
-  rw [hP', card_conjugate_eq]
+    rw [hS', hJ', OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, Six.conjugate_coreActionKernel hcJ]
+  rw [hP', GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
 
 theorem exists_setting0_of_reChoice (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     (hCF23 : CFProp23Fusion) (hCF24 : CFProp24c) (hCFc : CFProp23Center)
@@ -252,7 +255,7 @@ theorem exists_commutator_eq : ∃ b' ∈ s.h.B, ∃ b₀ ∈ s.h.secB0 s.y, ⁅
     intro hall
     apply hyT
     have hyN : s.y ∈ normalizer (s.h.B : Set X) := by
-      refine mem_normalizer_of_conj_mem_fin fun w hw => ?_
+      refine mem_normalizer_of_forall fun w hw => ?_
       have h1 := hall w⁻¹ (inv_mem hw)
       have h2 : s.y * w * s.y⁻¹ = w * ⁅w⁻¹, s.y⁆ := by
         rw [commutatorElement_def]; group
@@ -266,7 +269,7 @@ theorem exists_commutator_eq : ∃ b' ∈ s.h.B, ∃ b₀ ∈ s.h.secB0 s.y, ⁅
   have hB0B := s.h.secB0_le_B s.y
   rcases s.lemma61 with h1 | ⟨b, hb2, -, -, hbB0, -, hle, -⟩
   · rw [h1] at hmem
-    rcases eq_one_or_of_mem_zpowers_sq (Six.a_mul_a_self s.h) hmem with h2 | h2
+    rcases mem_zpowers_involution (Six.a_mul_a_self s.h) hmem with h2 | h2
     · exact absurd (h2 ▸ one_mem _) hnot
     · exact ⟨b', hb', 1, one_mem _, by rw [h2, mul_one]⟩
   · have hb : b * b = 1 := by rw [← pow_two, ← hb2, pow_orderOf_eq_one]

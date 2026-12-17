@@ -36,6 +36,7 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -83,7 +84,7 @@ theorem sq_scalar_bar (hf : 1 ≤ f) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       (unitaryInvolution (GaloisField p (2 * f)) p f).mapMatrix
         (g : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f))) =
         a • (1 : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f))) := by
-  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := card_K hq
   have hσ := isUnitaryInvolution_unitaryInvolution (p := p) (f := f) hK
   have hSS : ∀ A : Matrix (Fin 6) (Fin 6) (GaloisField p (2 * f)),
       (σU).mapMatrix ((σU).mapMatrix A) = A := fun A => Matrix.ext fun i j => hσ.invol _

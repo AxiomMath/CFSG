@@ -11,10 +11,6 @@ namespace CFSG.Quasithin.H13.U43
 
 open CFSG.KGroups.U43 CFSG.LieType.Multipliers.U43
 
-theorem card_of_lieModel_psl_three_two {Y : Type} [Group Y]
-    (h : CFSG.Blueprint.LieModel Y .PSL 3 2 1) : Nat.card Y = 168 :=
-  CFSG.Blueprint.LieModel.card_psl_three_two h
-
 theorem factorization_seven_X₀ : (Nat.card X₀).factorization 7 = 1 := by
   rw [card_X₀, show (3265920 : ℕ) = 7 * 466560 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num)]
@@ -35,7 +31,7 @@ theorem stmtU43NoL32Local_of_checks (hck : noSevenCheck 820 tabA tabB = true)
     refine ⟨i, fun hc => hi ?_⟩
     have := congrArg e hc
     simpa only [map_mul, map_pow, map_inv] using this
-  have h168 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := card_of_lieModel_psl_three_two hPSL
+  have h168 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 := Blueprint.LieModel.card_psl_three_two hPSL
   have h7 : 7 ∣ Nat.card ↥L := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L), h168]
     exact Dvd.dvd.mul_right (by norm_num) _

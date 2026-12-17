@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQRigidInputs
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -19,11 +20,6 @@ omit [Q.Normal] in
 theorem resQ_normal (hXA : X ≤ A)
     (hAQ : A ≤ normalizer ((Q.map X.subtype : Subgroup H) : Set H)) : (resQ A Q).Normal :=
   (normal_subgroupOf_iff_le_normalizer ((map_subtype_le _).trans hXA)).mpr hAQ
-
-omit [Q.Normal] in
-theorem resX_normal (hXA : X ≤ A) (hAX : A ≤ normalizer (X : Set H)) :
-    (X.subgroupOf A).Normal :=
-  (normal_subgroupOf_iff_le_normalizer hXA).mpr hAX
 
 omit [Q.Normal] in
 theorem resQ_le_resX : resQ A Q ≤ X.subgroupOf A := fun _ ha =>
@@ -84,7 +80,7 @@ theorem card_frattini_resBar :
         frattini ((X.subgroupOf A).map (QuotientGroup.mk' (resQ A Q)))) =
       Nat.card ((X ⧸ Q) ⧸ frattini (X ⧸ Q)) :=
   (Nat.card_congr (QuotientGroup.congr _ _ (resEquiv Q hXA)
-    (map_frattini_mulEquiv (resEquiv Q hXA))).toEquiv).symm
+    (CFSG.map_frattini_mulEquiv (resEquiv Q hXA))).toEquiv).symm
 
 include hXA in
 theorem irreducible_resBar (hlat : IsFrattiniLatticeIrreducible X A Q) :
@@ -100,7 +96,7 @@ theorem irreducible_resBar (hlat : IsFrattiniLatticeIrreducible X A Q) :
   intro K hΦK hKX hKn
   set Xb := (X.subgroupOf A).map (QuotientGroup.mk' (resQ A Q)) with hXb
   set e : X ⧸ Q ≃* Xb := resEquiv Q hXA with he
-  have hfr : (frattini (X ⧸ Q)).map e.toMonoidHom = frattini Xb := map_frattini_mulEquiv e
+  have hfr : (frattini (X ⧸ Q)).map e.toMonoidHom = frattini Xb := CFSG.map_frattini_mulEquiv e
   have he_mk : ∀ x : X, ((e (x : X ⧸ Q) : Xb) : A ⧸ resQ A Q) = resι Q hXA x := fun x => rfl
   have hmemΦ : ∀ x : X, (x : H) ∈ frattiniPreimage X Q ↔
       resι Q hXA x ∈ (frattini Xb).map Xb.subtype := by

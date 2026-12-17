@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.HNFTree
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.HNFOrb
 public import CFSG.Sporadic.HNSchreier.ArchEq
 public import CFSG.Open.MonsterY443Defs
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -166,10 +167,6 @@ attribute [local irreducible] pword pcomp pinvCand
 
 theorem wordProd_hnfAB_one : wordProd hnfAB [1] = aJ := by
   simp [wordProd, letterVal, hnfAB]
-
-theorem plettersOK_iff {j : ℕ} {w : List ℤ} :
-    plettersOK j w = true ↔ ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ j := by
-  simp [plettersOK, List.all_eq_true]
 
 theorem plettersOK_rep {g : List ℤ} (hg : plettersOK 2 g = true) :
     plettersOK 2 (g ++ [1] ++ hnfInvWord g) = true := by

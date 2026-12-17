@@ -5,6 +5,7 @@ import all CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups.IsExtraspecialExpP
 import CFSG.GroupTheory.PCore.FixedSubgroupCore
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddChain
 import CFSG.GroupTheory.PCoreSurjective
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.LocalAnalysis.RankThreeUC (uniqueSet)
 open CFSG.LocalAnalysis.RankThreeUC.SmallClassTwoGroups (IsExtraspecialExpP)
 open CFSG.ABGLocalTools (IsSylowOf)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem k891gbasic_opp_le {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    Opp p X ≤ X := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  exact (Subgroup.closure_le X).mpr fun _ hx => hx.1
 
 theorem r891g211_basic {G : Type} [Group G] [Finite G] (D : Data G) {L S R A : Subgroup G}
     (hst : R891State D L S R A 1) :
@@ -40,7 +36,7 @@ theorem r891g211_basic {G : Type} [Group G] [Finite G] (D : Data G) {L S R A : S
       rw [ite_eq_left rfl]
     rw [hXeq]
     change Opp 2 (L ⊓ centralizer (R891Z L S : Set G)) ≤ centralizer (R891Z L S : Set G)
-    exact (k891gbasic_opp_le 2 (L ⊓ centralizer (R891Z L S : Set G))).trans inf_le_right
+    exact (F09.opp_le_self 2 (L ⊓ centralizer (R891Z L S : Set G))).trans inf_le_right
   have hZp : IsPGroup 3 ↥(R891Z L S) :=
     IsPGroup.of_card (n := 1) (by rw [hst.basic.zOrder]; norm_num)
   have hExtra := hst.ctx.xShape.rExtra
@@ -100,7 +96,7 @@ theorem r891g211_uniq {G : Type} [Group G] [Finite G] (D : Data G) {L S R A : Su
   have hRL : R ≤ L := hst.ctx.xShape.rSylow.trans inf_le_right
   have hWM : W ≤ D.M := hWR.trans (hRL.trans hLM)
   have hRexp : Monoid.exponent ↥R = 3 := hst.ctx.xShape.rExtra.2.1
-  obtain ⟨w, hwW, hwZ⟩ := _root_.IsConcreteLE.exists_of_lt hZW
+  obtain ⟨w, hwW, hwZ⟩ := _root_.exists_mem_notMem_of_lt hZW
   have hwR : w ∈ R := hWR hwW
   have hw3 : w ^ 3 = 1 := by
     have h := Monoid.pow_exponent_eq_one (⟨w, hwR⟩ : ↥R)
@@ -157,7 +153,7 @@ theorem r891g211_sylow_le_M {G : Type} [Group G] [Finite G] (D : Data G) {L S R 
   have hP0 : IsSylowOf 3 ((Q : Subgroup ↥(R891H L S)).map (R891H L S).subtype) (R891H L S) :=
     ⟨Q, rfl⟩
   exact ⟨_, hP0, hle,
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hRU hle hP0.isPGroup⟩
 
 private theorem k891gpprime_zcenter {G : Type} [Group G] {H Z : Subgroup G}
@@ -176,7 +172,7 @@ private theorem k891gpprime_zpgroup {G : Type} [Group G] {Z : Subgroup G} (H : S
     (hZ : IsPGroup 3 ↥Z) : IsPGroup 3 (Z.subgroupOf H) :=
   hZ.comap_of_injective H.subtype Subtype.coe_injective
 
-private theorem k891gpprime_ker_eq {G : Type} [Group G] [Finite G] {H Z : Subgroup G}
+public theorem k891gpprime_ker_eq {G : Type} [Group G] [Finite G] {H Z : Subgroup G}
     (hHZ : H ≤ centralizer (Z : Set G)) :
     R891Ker H Z = CFSG.pPrimeCore 3 ↥H ⊔ Z.subgroupOf H := by
   have hZc : Z.subgroupOf H ≤ Subgroup.center ↥H := k891gpprime_zcenter hHZ
@@ -230,13 +226,6 @@ private theorem k891ginfker_subgroupOf_normal {G : Type} [Group G] {H Z : Subgro
   rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
   exact hz
 
-private theorem k891ginfker_ker_eq {G : Type} [Group G] [Finite G] {H Z : Subgroup G}
-    (hHZ : H ≤ centralizer (Z : Set G)) :
-    R891Ker H Z = CFSG.pPrimeCore 3 ↥H ⊔ Z.subgroupOf H := by
-  have hZn : (Z.subgroupOf H).Normal := k891ginfker_subgroupOf_normal hHZ
-  rw [R891Ker, Subgroup.normalClosure_union, Subgroup.normalClosure_eq_self,
-    Subgroup.normalClosure_eq_self]
-
 private theorem k891ginfker_eq_one_of_mem_inf {G : Type} [Group G] [Finite G]
     {H : Subgroup G} {K0 R' : Subgroup ↥H} (hK0 : Nat.Coprime 3 (Nat.card K0))
     (hR' : IsPGroup 3 R') {k : ↥H} (hk0 : k ∈ K0) (hkR : k ∈ R') : k = 1 := by
@@ -248,7 +237,7 @@ private theorem k891ginfker_eq_one_of_mem_inf {G : Type} [Group G] [Finite G]
 theorem r891g211_inf_ker {G : Type} [Group G] [Finite G] {H Z R : Subgroup G}
     (hHZ : H ≤ centralizer (Z : Set G)) (hR : IsPGroup 3 ↥R) (hZR : Z ≤ R) :
     R.subgroupOf H ⊓ R891Ker H Z = Z.subgroupOf H := by
-  rw [k891ginfker_ker_eq hHZ]
+  rw [k891gpprime_ker_eq hHZ]
   refine le_antisymm ?_ (le_inf (Subgroup.subgroupOf_mono H hZR) le_sup_right)
   intro x hx
   have hxR : x ∈ R.subgroupOf H := hx.1
@@ -267,23 +256,6 @@ theorem r891g211_inf_ker {G : Type} [Group G] [Finite G] {H Z R : Subgroup G}
   rw [← hkz, hk1, one_mul]
   exact hz
 
-private theorem k891geinff_ker_eq {G : Type} [Group G] [Finite G] {H Z : Subgroup G}
-    (hHZ : H ≤ centralizer (Z : Set G)) :
-    R891Ker H Z = CFSG.pPrimeCore 3 ↥H ⊔ Z.subgroupOf H := by
-  have hZc : Z.subgroupOf H ≤ Subgroup.center ↥H := by
-    intro x hx
-    rw [Subgroup.mem_center_iff]
-    intro y
-    apply Subtype.ext
-    have hx' : (x : G) ∈ Z := hx
-    have hcomm : (x : G) * (y : G) = (y : G) * (x : G) :=
-      Subgroup.mem_centralizer_iff.mp (hHZ y.2) (x : G) hx'
-    simpa using hcomm.symm
-  have hZn : (Z.subgroupOf H).Normal := Subgroup.normal_of_le_center hZc
-  show Subgroup.normalClosure ((CFSG.pPrimeCore 3 ↥H : Set ↥H) ∪ (Z.subgroupOf H : Set ↥H)) = _
-  rw [Subgroup.normalClosure_union]
-  simp
-
 private theorem k891geinff_W_le_M {G : Type} [Group G] [Finite G]
     {H Z R P0 M : Subgroup G} (hHZ : H ≤ centralizer (Z : Set G)) (hZH : Z ≤ H)
     (hZR : Z ≤ R) (hRP0 : R ≤ P0) (hP0 : IsSylowOf 3 P0 H) (hP0M : P0 ≤ M)
@@ -294,7 +266,7 @@ private theorem k891geinff_W_le_M {G : Type} [Group G] [Finite G]
   let F : Subgroup (R891Star H Z) := CFSG.pCore 3 (R891Star H Z)
   let V : Subgroup ↥H := F.comap (QuotientGroup.mk' Ker)
   let W : Subgroup G := V.map H.subtype
-  have hK : Ker = CFSG.pPrimeCore 3 ↥H ⊔ Z.subgroupOf H := k891geinff_ker_eq hHZ
+  have hK : Ker = CFSG.pPrimeCore 3 ↥H ⊔ Z.subgroupOf H := k891gpprime_ker_eq hHZ
   have hZ'leKer : Z.subgroupOf H ≤ Ker := by
     intro x hx
     exact Subgroup.subset_normalClosure (Set.mem_union_right _ hx)
@@ -628,19 +600,9 @@ theorem r891g211_star_sylow {G : Type} [Group G] [Finite G] {H Z R X P0 M : Subg
       (f := (QuotientGroup.mk' (R891Ker H Z)).subgroupMap (X.subgroupOf H))
       (MonoidHom.subgroupMap_surjective _ _)
 
-private theorem k891gstare_ZOf_eq_map {G : Type} [Group G] (Q : Subgroup G) :
-    ZOf Q = (Subgroup.center ↥Q).map Q.subtype := by
-  ext x
-  rw [ZOf, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨hxQ, hx⟩
-    exact ⟨⟨x, hxQ⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (hx y y.2), rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun h hh => congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨h, hh⟩)⟩
-
 private theorem k891gstare_card_ZOf {G : Type} [Group G] {Q : Subgroup G}
     (hQ : IsExtraspecialExpP 3 1 ↥Q) : Nat.card (ZOf Q) = 3 := by
-  rw [k891gstare_ZOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
+  rw [g211s_zof_eq, Subgroup.card_map_of_injective Q.subtype_injective]
   exact hQ.2.2.2
 
 open scoped commutatorElement in
@@ -654,7 +616,7 @@ private theorem k891gstare_commutator_mem_ZOf {G : Type} [Group G] {R H : Subgro
     rw [← hR, _root_.commutator_def]
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_top xR) (Subgroup.mem_top yR)
   have hZOf : ((⁅xR, yR⁆ : ↥R) : G) ∈ ZOf R := by
-    rw [k891gstare_ZOf_eq_map]
+    rw [g211s_zof_eq]
     exact Subgroup.mem_map_of_mem R.subtype hcenter
   have hcoe : ((⁅x, y⁆ : ↥H) : G) = ((⁅xR, yR⁆ : ↥R) : G) := by
     simp [commutatorElement_def, xR, yR]
@@ -967,7 +929,7 @@ private theorem k891glift_Zprime_eq_commutator {G : Type} [Group G] {H Z R : Sub
     (hZ : ZOf R = Z) (hRH : R ≤ H) (hR : IsExtraspecialExpP 3 1 ↥R) :
     Z.subgroupOf H = ⁅R.subgroupOf H, R.subgroupOf H⁆ := by
   have hZeq : Z = ⁅R, R⁆ := by
-    rw [← hZ, k891gstare_ZOf_eq_map, ← hR.2.2.1]
+    rw [← hZ, g211s_zof_eq, ← hR.2.2.1]
     exact Subgroup.map_subtype_commutator R
   rw [hZeq]
   apply Subgroup.map_injective H.subtype_injective

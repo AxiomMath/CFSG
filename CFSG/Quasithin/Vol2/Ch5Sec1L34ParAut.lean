@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModelL34
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -70,8 +73,6 @@ omit hk in
 omit hk in
 theorem chiP_projB (g : upperTriangular 3 k) : chiP (projB g) = chiB g :=
   projB.liftOfRightInverse_comp_apply _ _ ⟨chiB, ker_projB_le⟩ g
-
-theorem unit_pow_three (u : kˣ) : u ^ 3 = 1 := LinearThreeFourOuter.units_pow_three hk u
 
 theorem chiP_eq_one_iff (x : projUpperTriangular 3 k) :
     chiP x = 1 ↔ (x : projectiveSL 3 k) ∈ projUnitriangular 3 k := by
@@ -164,7 +165,7 @@ theorem inversionAction_pow_left (w : Multiplicative (ZMod 2) × Multiplicative 
 theorem outL34_cases {u v : OutL34 k} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1)
     (hv : ∃ m, orderOf v = 2 ^ m) (hvu : v * u = u * v) :
     v = 1 ∨ v = ⟨1, (Multiplicative.ofAdd 1, Multiplicative.ofAdd 1)⟩ := by
-  have hk3 : ∀ x : kˣ, x ^ 3 = 1 := fun x => LinearThreeFourOuter.units_pow_three hk x
+  have hk3 : ∀ x : kˣ, x ^ 3 = 1 := fun x => units_pow_three_of_card_four hk x
   have hwr : ∀ w : Multiplicative (ZMod 2) × Multiplicative (ZMod 2), w * w = 1 := by
     rintro ⟨a, b⟩
     refine Prod.ext ?_ ?_ <;>
@@ -218,7 +219,7 @@ theorem outL34_cases {u v : OutL34 k} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1)
     simp only at this
     rw [← CharTwo.add_eq_zero]
     exact this
-  rcases LinearThreeFourOuter.zmod_two_cases (Multiplicative.toAdd a) with ha | ha
+  rcases zmod2_cases (Multiplicative.toAdd a) with ha | ha
   · left
     refine SemidirectProduct.ext hvl ?_
     rw [hvr, SemidirectProduct.one_right]
@@ -399,7 +400,7 @@ theorem eq_conj_of_twoAut {α δ : MulAut (projectiveSL 3 k)} (hα : ∃ m : ℕ
       group
     have hcl : c = SemidirectProduct.inl c.left := SemidirectProduct.ext rfl hcr
     have hc3 : c ^ 3 = 1 := by
-      rw [hcl, ← map_pow, LinearThreeFourOuter.units_pow_three hk, map_one]
+      rw [hcl, ← map_pow, units_pow_three_of_card_four hk, map_one]
     have hord : orderOf c ∣ Nat.gcd (2 ^ m) 3 :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hc2) (orderOf_dvd_of_pow_eq_one hc3)
     rw [Nat.Coprime.pow_left _ (by norm_num : Nat.Coprime 2 3)] at hord
@@ -476,3 +477,32 @@ theorem eq_conj_of_twoAut {α δ : MulAut (projectiveSL 3 k)} (hα : ∃ m : ℕ
     exact hbU ((chiP_eq_one_iff hk _).mp hχb)
 
 end CFSG.Quasithin.H13.KGL34P
+
+end
+
+namespace CFSG.Quasithin.H13.TorusComm
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.Quasithin.H13.KGL34P
+open scoped Pointwise
+variable {k : Type} [Field k]
+
+public theorem chiP_fieldAut {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2) (u : projUpperTriangular 3 k) :
+    chiP (⟨fieldAut 3 k σ u, fieldAut_mem_projUpper σ u.2⟩ : projUpperTriangular 3 k) =
+      chiP u ^ 2 := by
+  obtain ⟨g, rfl⟩ := projB_surjective u
+  have he : (⟨fieldAut 3 k σ (projB g), fieldAut_mem_projUpper σ (projB g).2⟩ :
+      projUpperTriangular 3 k) = projB ⟨_, fieldAut_map_mem_upper σ g.2⟩ := by
+    apply Subtype.ext
+    show fieldAut 3 k σ (proj 3 k (g : SpecialLinearGroup (Fin 3) k)) = _
+    rw [fieldAut_proj]
+    rfl
+  rw [he, chiP_projB, chiP_projB]
+  apply Units.ext
+  rw [val_chiB, Units.val_pow_eq_pow_val, val_chiB]
+  simp only [SpecialLinearGroup.map_apply_coe, Matrix.map_apply,
+    RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
+  ring
+
+end CFSG.Quasithin.H13.TorusComm

@@ -206,7 +206,7 @@ theorem finU4_fourteen_normalizer_matrix
   have hDcard2 : Nat.card D = 2 := by rw [hDcard, hd_eq]; norm_num
   have hD01 : ∀ x : D, x = 0 ∨ x = 1 := by
     obtain ⟨y, -, hyuniq⟩ := (Nat.card_eq_two_iff' (0 : D)).mp hDcard2
-    have hy1 : y = 1 := (hyuniq 1 one_ne_zero).symm
+    have hy1 : y = 1 := (hyuniq 1 isUnit_one.ne_zero).symm
     intro d
     by_cases hd : d = 0
     · exact Or.inl hd
@@ -321,14 +321,15 @@ theorem finU4_fourteen_normalizer_matrix
         rw [h1, h2]
         show Matrix.toLin' (B σ) (Matrix.toLin' (B x₀) w) =
           Matrix.toLin' (B y₀) (Matrix.toLin' (B σ) w)
-        rw [← Matrix.toLin'_mul_apply, ← Matrix.toLin'_mul_apply, hB]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hB]
       have hPhi_v : ∀ v : TIdx finU4Label → E,
           Φl (Matrix.toLin' (Tmod K finU4Label E x) v) =
           CFSG.QuasithinUnique.Setup.SL2Modules.matRepE b₀ ιD x (Φl v) := by
         intro v
         show Φ.toLinearEquiv (Matrix.toLin' (Tmod K finU4Label E x) v) =
           CFSG.QuasithinUnique.Setup.SL2Modules.matRepE b₀ ιD x (Φ.toLinearEquiv v)
-        rw [Matrix.toLin'_apply, ← CFSG.QuasithinUnique.Setup.X7.matRep_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← CFSG.QuasithinUnique.Setup.X7.matRep_apply]
         exact CFSG.QuasithinUnique.Setup.SL2Modules.equiv_apply Φ x v
       have hPhiY_v : ∀ u : Fin m → E,
           Φs (CFSG.QuasithinUnique.Setup.SL2Modules.matRepE b₀ ιD (η y₀) u) =
@@ -337,7 +338,7 @@ theorem finU4_fourteen_normalizer_matrix
         show Φ.toLinearEquiv.symm
             (CFSG.QuasithinUnique.Setup.SL2Modules.matRepE b₀ ιD (η y₀) u) =
           Matrix.toLin' (Tmod K finU4Label E (η y₀)) (Φ.toLinearEquiv.symm u)
-        rw [Matrix.toLin'_apply, ← CFSG.QuasithinUnique.Setup.X7.matRep_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← CFSG.QuasithinUnique.Setup.X7.matRep_apply]
         exact CFSG.QuasithinUnique.Setup.SL2Modules.equiv_apply Φ.symm (η y₀) u
       have hgoal : Nlin * Matrix.toLin' (Tmod K finU4Label E x) =
           Matrix.toLin' (Tmod K finU4Label E (η y₀)) * Nlin := by
@@ -349,7 +350,7 @@ theorem finU4_fourteen_normalizer_matrix
       calc N * Tmod K finU4Label E x
           = LinearMap.toMatrix' Nlin *
               LinearMap.toMatrix' (Matrix.toLin' (Tmod K finU4Label E x)) := by
-            rw [LinearMap.toMatrix'_toLin']
+            rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
         _ = LinearMap.toMatrix' (Nlin * Matrix.toLin' (Tmod K finU4Label E x)) := by
             rw [LinearMap.toMatrix'_mul]
         _ = LinearMap.toMatrix' (Matrix.toLin' (Tmod K finU4Label E (η y₀)) * Nlin) := by
@@ -358,12 +359,12 @@ theorem finU4_fourteen_normalizer_matrix
               LinearMap.toMatrix' Nlin := by
             rw [LinearMap.toMatrix'_mul]
         _ = Tmod K finU4Label E (η y₀) * N := by
-            rw [LinearMap.toMatrix'_toLin']
+            rw [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
   · intro hσ2
     have hBB : B σ * B σ = 1 := by rw [← map_mul, hσ2, map_one]
     have hBlin2 : Blin.comp Blin = 1 := by
       change (Matrix.toLin' (B σ)).comp (Matrix.toLin' (B σ)) = 1
-      rw [← Matrix.toLin'_mul, hBB, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hBB, Matrix.mulVecLin_one]
       rfl
     have hNlin : Nlin * Nlin = 1 :=
       w183_conj_involution Φl Φs Blin hΦlΦs hΦsΦl hBlin2
@@ -403,7 +404,7 @@ theorem finU4_fourteen_normalizer_matrix
       have hBlin1 : Blin - 1 = Matrix.toLin' (B σ - 1) := by
         apply LinearMap.ext
         intro v
-        simp only [Blin, LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply,
+        simp only [Blin, LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
           Matrix.sub_mulVec, Matrix.one_mulVec]
       have hNlin1 : Nlin - 1 = Φs.comp ((Blin - 1).comp Φl) := by
         apply LinearMap.ext
@@ -414,7 +415,7 @@ theorem finU4_fourteen_normalizer_matrix
       show (LinearMap.toMatrix' (Nlin - 1)).rank = (B σ - 1).rank
       rw [show (LinearMap.toMatrix' (Nlin - 1)).rank =
         Module.finrank E (LinearMap.range (Nlin - 1)) from by
-          rw [Matrix.rank, ← Matrix.toLin'_apply', Matrix.toLin'_toMatrix']]
+          rw [← Matrix.finrank_range_mulVecLin, LinearMap.mulVecLin_toMatrix']]
       have hsurj : Function.Surjective Φl := fun y => Φ.toLinearEquiv.surjective y
       rw [hNlin1, LinearMap.range_comp, LinearMap.range_comp,
         LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
@@ -422,8 +423,7 @@ theorem finU4_fourteen_normalizer_matrix
         Submodule.map (Φ.toLinearEquiv.symm :
           (Fin m → E) →ₗ[E] (TIdx finU4Label → E))
           (LinearMap.range (Blin - 1)) from rfl]
-      rw [LinearEquiv.finrank_map_eq, hBlin1, Matrix.rank]
-      rfl
+      rw [LinearEquiv.finrank_map_eq, hBlin1, ← Matrix.finrank_range_mulVecLin, ← Matrix.toLin'_apply']
     rw [← hMrank, ← finU4_rank_map_zmod_two (E := E) (M σ - 1), hmap2]
     exact hNrank.symm
 

@@ -26,7 +26,7 @@ theorem exists_noncomm_involutions_of_triangle [Finite G] {Ω : Set (Subgroup G)
       orderOf s = 2 := fun {s} hs hs' =>
     orderOf_eq_prime (by rw [pow_two]; exact hs) (fun h1 => hs' (h1 ▸ Subgroup.one_mem _))
   have hle : K₁ ⊔ K₂ ⊔ K₃ ≤ Subgroup.centralizer ({z₁} : Set G) :=
-    sup_le (sup_le (isSubnormal_le h.edge.cls₁.subnormal) h.edge.le_centralizer_left)
+    sup_le (sup_le (IsSubnormal.le h.edge.cls₁.subnormal) h.edge.le_centralizer_left)
       (fun k hk => Subgroup.mem_centralizer_singleton_iff.mpr
         (h.comm₁₃ z₁ h.edge.cls₁.mem k hk).symm)
   have hmem : ∀ {u v w : G}, u ∈ K₁ → v ∈ K₂ → w ∈ K₃ → u * v * w ∈ K₁ ⊔ K₂ ⊔ K₃ :=
@@ -55,17 +55,5 @@ theorem exists_noncomm_involutions_of_triangle [Finite G] {Ω : Set (Subgroup G)
   apply h.edge.cls₂.ne_one
   rw [← hcomm₂, h22]
   group
-
-theorem mem_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b :=
-  CFSG.ClassicalInvolution.Q3.mem_closure_pair_cases ha hb hab hx
-
-theorem isPGroup_sup_of_commute {A B : Subgroup G} (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 2 ↥(A ⊔ B) :=
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  hA.to_sup_of_normal_right' hB fun a ha =>
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-      (hAB a ha b hb).symm)
 
 end CFSG.ClassicalInvolution.Q3.Q3CH

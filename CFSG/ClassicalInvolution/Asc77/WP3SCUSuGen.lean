@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3SCUGenC
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Balance.StrongBalanc
 theorem suPairGen : SuPairGen := by
   intro p _ e n hp2 h5 hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hK := CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq h5
+  have hK := card_K h5
   have hq : p ^ e ≠ 2 := by omega
   rw [eq_top_iff, ← iSup_range_blockEmb2 hK hq m]
   refine iSup_le fun i => ?_

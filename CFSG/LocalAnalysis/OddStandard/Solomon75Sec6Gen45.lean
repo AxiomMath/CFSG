@@ -6,8 +6,12 @@ public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Consistency
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataMain
 public import CFSG.Sporadic.Ly.GenSpecBase
-public import Certificates.Certificate36500
-public import Certificates.Certificate36501
+import Certificates.Kernel.McLGen.Final
+import Certificates.Kernel.Misc.LyGen45Facts
+public import Certificates.Data.GH74.LyGen45
+public import Certificates.Data.GH74.McLGen45
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Recognition.McLASInvolutions
 
 public section
 
@@ -24,17 +28,12 @@ section Check
 
 variable {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]
 
-theorem eq_of_rep [FaithfulSMul G (Fin n)] {T : Table} {g h : G} (hg : Rep n T g)
-    (hh : Rep n T h) : g = h := by
-  refine FaithfulSMul.eq_of_smul_eq_smul (α := Fin n) fun i => Fin.ext ?_
-  rw [smul_val_eq_idx, smul_val_eq_idx, ← hg i.val i.isLt, ← hh i.val i.isLt]
-
 theorem commute_of_commTab [FaithfulSMul G (Fin n)] {P Q : Table} {g h : G} (hP : Rep n P g)
     (hQ : Rep n Q h) (hc : commTab n P Q = true) : g * h = h * g := by
   have e : compT n P Q = compT n Q P := by simpa [commTab] using hc
   have h1 : Rep n (compT n P Q) (g * h) := Rep.compT hP hQ
   rw [e] at h1
-  exact eq_of_rep h1 (Rep.compT hQ hP)
+  exact AGLEmbedding.KFactProofs.Fi22Guest.eq_of_rep h1 (Rep.compT hQ hP)
 
 theorem orderOf_eq_two_of_invoOK [FaithfulSMul G (Fin n)] {P : Table} {g : G} (hP : Rep n P g)
     (h : invoOK n P = true) {p : ℕ} (hp : p < n) (hmove : ¬ap P p = p) : orderOf g = 2 := by
@@ -49,19 +48,6 @@ theorem ne_of_ap_ne {P Q : Table} {g h : G} (hP : Rep n P g) (hQ : Rep n Q h) {p
   rintro rfl
   exact hne (by rw [hP p hp, hQ p hp])
 
-omit [Group G] [MulAction G (Fin n)] in
-theorem prod_orbitSizes (T : Array Tree) :
-    ∏ l ∈ Finset.Ico 0 T.size, T[l]!.pts.size = (orbitSizes T).prod := by
-  unfold orbitSizes
-  rw [← Finset.range_eq_Ico, ← Array.length_toList]
-  simp only [← Array.getElem!_toList]
-  generalize T.toList = l
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    rw [List.length_cons, Finset.prod_range_succ', List.map_cons, List.prod_cons, ← ih, mul_comm]
-    simp only [List.getElem!_cons_zero, List.getElem!_cons_succ]
-
 theorem pair_of_pairCheck [Finite G] [FaithfulSMul G (Fin n)] (hn : n < 2 ^ 32)
     {gens : ℤ → Table} {gensG : ℤ → G} (hgens : ∀ z, Rep n (gens z) (gensG z)) {D : PairData}
     (h : pairCheck n gens D = true) (hcard : Nat.card G ≤ D.sizes.prod) :
@@ -74,11 +60,11 @@ theorem pair_of_pairCheck [Finite G] [FaithfulSMul G (Fin n)] (hn : n < 2 ^ 32)
   set L := slpLetters n gens D.words
   set T := levelTrees n L D.starts D.base
   have hinv' : ∀ j < D.words.size, invOK n L[2 * j]! L[2 * j + 1]! = true :=
-    fun j hj => (allIn_eq_true.1 hinv) j (Nat.zero_le _) hj
+    fun j hj => (KS.PK.mth_allIn_iff.1 hinv) j (Nat.zero_le _) hj
   have hrep : ∀ j < D.words.size, Rep n L[2 * j]! (slpG gensG D.words j) :=
     rep_slpLetters hn hgens hslp hinv'
   have hmono' : ∀ i < D.base.size, D.starts[i]! ≤ D.starts[i + 1]! := fun i hi => by
-    simpa using (allIn_eq_true.1 hmono) i (Nat.zero_le _) hi
+    simpa using (KS.PK.mth_allIn_iff.1 hmono) i (Nat.zero_le _) hi
   have hs2 : D.starts[0]! + 2 ≤ D.words.size := by
     have := starts_mono hmono' 1 D.base.size hm1 le_rfl
     rw [hs1, hsm] at this
@@ -100,7 +86,7 @@ theorem pair_of_pairCheck [Finite G] [FaithfulSMul G (Fin n)] (hn : n < 2 ^ 32)
     have hw : ∀ z ∈ D.words[j]!,
         D.starts[i - 1]! + 3 ≤ z.natAbs ∧ z.natAbs < D.starts[i]! + 3 := by
       intro z hz
-      have := (allIn_eq_true.1 ((allIn_eq_true.1 hnest) i hi1 hi2)) j hj1 hj2
+      have := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hnest) i hi1 hi2)) j hj1 hj2
       rw [List.all_eq_true] at this
       simpa using this z hz
     rw [slpG_eq]
@@ -120,16 +106,16 @@ theorem pair_of_pairCheck [Finite G] [FaithfulSMul G (Fin n)] (hn : n < 2 ^ 32)
   have hfix' : ∀ i, 1 ≤ i → i < D.base.size → ∀ j, D.starts[i]! ≤ j → j < D.starts[i + 1]! →
       ap L[2 * j]! D.base[i - 1]! = D.base[i - 1]! := by
     intro i hi1 hi2 j hj1 hj2
-    simpa using (allIn_eq_true.1 ((allIn_eq_true.1 hfix) i hi1 hi2)) j hj1 hj2
+    simpa using (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 hfix) i hi1 hi2)) j hj1 hj2
   have htree' : ∀ i < D.base.size, treeOK n D.base[i]! T[i]! L (levelLv D.starts i) = true :=
-    fun i hi => (allIn_eq_true.1 htree) i (Nat.zero_le _) hi
+    fun i hi => (KS.PK.mth_allIn_iff.1 htree) i (Nat.zero_le _) hi
   have hlow := card_lvlGroup_ge (n := n) (letters := L) (gs := slpG gensG D.words)
     (starts := D.starts) (base := D.base) (trees := T) (fun j hj => hrep j (by omega))
     (fun j hj => hinv' j (by omega)) (by omega) hsts hmono' htree' hfix' hnest' 0
     (Nat.zero_le _)
   have hprod : ∏ l ∈ Finset.Ico 0 D.base.size, T[l]!.pts.size = D.sizes.prod := by
     rw [← hsizes, ← hTsz]
-    exact prod_orbitSizes T
+    exact CFSG.Sporadic.Mathieu.prod_pts_size T
   rw [hprod] at hlow
   have htop : lvlGroup D.starts (slpG gensG D.words) 0 = ⊤ :=
     Subgroup.eq_top_of_card_eq _ (le_antisymm (Subgroup.card_le_card_group _) (hcard.trans hlow))
@@ -159,9 +145,9 @@ theorem exists_pair_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     simp [Set.image_insert_eq, Set.image_singleton]
   rw [eq_top_iff, ← hgen', closure_le]
   rintro _ (rfl | rfl)
-  · refine mem_sup_left (mem_centralizer_singleton_iff.2 ?_)
+  · refine Subgroup.mem_sup_left (mem_centralizer_singleton_iff.2 ?_)
     rw [commute_iff_eq, ← map_mul, ← map_mul, hz]
-  · refine mem_sup_right (mem_centralizer_singleton_iff.2 ?_)
+  · refine Subgroup.mem_sup_right (mem_centralizer_singleton_iff.2 ?_)
     rw [commute_iff_eq, ← map_mul, ← map_mul, hw]
 
 theorem sup_centralizer_eq_top_of_conj {X : Type*} [Group X] {x y a b g : X}
@@ -258,7 +244,7 @@ noncomputable abbrev mclGensG (z : ℤ) : ↥mclP :=
 
 theorem rep_mclGenTbl {k : ℕ} (hk : k < 13) :
     Rep 275 (mclGenTbl k) (mclGen k) :=
-  CFSG.Sporadic.SmallOddCore.rep_arrayMap_ofNat (by norm_num) (rep_mclStrongPerm hk)
+  EvenSmallLie.Child3.SelK3.rep_ofNatArr (by norm_num) (rep_mclStrongPerm hk)
 
 theorem rep_subtype {n : ℕ} {t} {S : Subgroup (Equiv.Perm (Fin n))} {g : Equiv.Perm (Fin n)}
     (hg : g ∈ S) (h : Rep n t g) : Rep n t (↑(⟨g, hg⟩ : S)) := h
@@ -266,7 +252,7 @@ theorem rep_subtype {n : ℕ} {t} {S : Subgroup (Equiv.Perm (Fin n))} {g : Equiv
 theorem mcl_pair_gen :
     ∃ a b z w : ↥mclP, orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ a * b = b * a ∧
       a * z = z * a ∧ b * w = w * b ∧ closure ({z, w} : Set ↥mclP) = ⊤ := by
-  have h : mclGenCertificate () = true := Certificates.certificate36501
+  have h : mclGenCertificate () = true := CertificateChecks.KernelMcLGen.gen_cert
   simp only [mclGenCertificate, mclGenCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hinv0, hinv1⟩, hpair⟩ := h
   have h0 : Rep 275 (mclGenTbl 0) mclA0 := rep_subtype _ (rep_mclGenTbl (by norm_num))
@@ -282,13 +268,6 @@ theorem mcl_pair_gen :
   refine pair_of_pairCheck (by norm_num) hgens hpair ?_
   rw [card_mclP]
   decide
-
-theorem isConj_of_equiv_McL
-    {G : Type} [Group G] (e : G ≃* Blueprint.NativeSporadic.McL) (u v : G) (hu : orderOf u = 2)
-    (hv : orderOf v = 2) : IsConj u v :=
-  @Sporadic.Recognition.LyonsSims.isConj_of_equiv_of_involutions G Blueprint.NativeSporadic.McL _
-    Units.instGroup e (fun s t hs ht => Sporadic.Recognition.McLAS.mcl_involutions_conj s t hs ht)
-    u v hu hv
 
 end McL
 
@@ -344,7 +323,7 @@ theorem mat_genG (z : ℤ) :
   by_cases h1 : z = 1
   · rw [ite_eq_left h1, ite_eq_left (Or.inl h1), mat_a, toMat_matA]
   · by_cases h2 : z = -1
-    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left (Or.inr h2), a_inv, mat_a, toMat_matA]
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left (Or.inr h2), Sporadic.LySchreier.a_inv', mat_a, toMat_matA]
     · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right (not_or.2 ⟨h1, h2⟩)]
       by_cases h3 : z = 2
       · rw [ite_eq_left h3, ite_eq_left h3, mat_b, toMat_matB]
@@ -393,7 +372,7 @@ theorem toMat_ne_one_of_mod {X : Array (Array ℕ)} {i j : ℕ} (hi : i < 111) (
 theorem ly_pair_gen :
     ∃ a b z w : ↥(J lySeed), orderOf a = 2 ∧ orderOf b = 2 ∧ a ≠ b ∧ a * b = b * a ∧
       a * z = z * a ∧ b * w = w * b ∧ Subgroup.closure ({z, w} : Set ↥(J lySeed)) = ⊤ := by
-  have h : Gen45.bCertificate () = true := Certificates.certificate36500
+  have h : Gen45.bCertificate () = true := CertificateChecks.KernelLyGen45.bCertificate_true
   simp only [Gen45.bCertificate, Gen45.bCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
     and_assoc] at h
   obtain ⟨hall, hD2, hD02, hD00, hAD, hTD⟩ := h
@@ -449,7 +428,7 @@ theorem ly_sup_centralizer_eq_top
   have hcov : ∀ t : G, orderOf t = 2 → IsDoubleCoverOfAlt ↥(centralizer ({t} : Set G)) 11 :=
     fun t ht => Sporadic.LySchreier.involution_centralizers_quasisimple ⟨e⟩ t ht
   have hconj : ∀ u v : G, orderOf u = 2 → orderOf v = 2 → IsConj u v := fun u v hu hv =>
-    @Sporadic.Recognition.LyonsSims.isConj_of_equiv_of_involutions G Blueprint.NativeSporadic.Ly _
+    @isConj_of_mulEquiv G Blueprint.NativeSporadic.Ly _
       Units.instGroup e
       (fun s t hs ht => Sporadic.Recognition.LyonsSims.ly_isConj_of_involutions hs ht) u v hu hv
   obtain ⟨g, hgx, hgy⟩ := exists_conj_pair alternatingBalanceData_eleven_of_certificate hconj hcov

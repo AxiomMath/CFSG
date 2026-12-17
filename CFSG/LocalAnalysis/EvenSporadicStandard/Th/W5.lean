@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.LocalG
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Fused
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,10 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B : Subgroup G} {z : G}
-
-omit [Finite G] in
-theorem conj_inv_toMonoidHom_apply (g x : G) :
-    (MulAut.conj g⁻¹).toMonoidHom x = g⁻¹ * x * g := by simp
 
 theorem mem_iff_conj_of_conj_le (S : Subgroup G) {g : G} (h : ∀ s ∈ S, g⁻¹ * s * g ∈ S) :
     ∀ s, s ∈ S ↔ g * s * g⁻¹ ∈ S := by
@@ -82,7 +80,7 @@ theorem ThCyc.exists_fusing_z :
     H.exists_fusing_element W.isThSylow
   have hez : e = z := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 (W.center_le e he heZ)
-    rcases zpow_eq_one_or_self W.z_sq k with h | h
+    rcases rankBound_zpow_cases W.z_sq k with h | h
     · exact absurd h he1
     · exact h
   exact ⟨P, g, hSP, hgP, hgn, hgS, by rw [hge, hez]⟩
@@ -114,7 +112,7 @@ theorem ThCyc.normalizes_S {g : G} (hgn : g ∈ normalizer ((S ⊔ R : Subgroup 
   have hLt : ∀ m ∈ L, t * m = m * t := fun m hm => by
     have : m ∈ centralizer ({t} : Set G) := by
       rw [H.centralizer_eq]
-      exact mem_sup_left hm
+      exact Subgroup.mem_sup_left hm
     exact (mem_centralizer_singleton_iff.1 this).symm
   have hSMz : S ≤ Mz := fun s hs =>
     ⟨⟨s, W.S_le hs⟩, mem_centralizer_singleton_iff.2 (Subtype.ext (W.z_central s hs).symm), rfl⟩
@@ -156,7 +154,7 @@ theorem ThCyc.normalizes_S {g : G} (hgn : g ∈ normalizer ((S ⊔ R : Subgroup 
       have := (mem_normalizer_iff.1 hgn (g⁻¹ * s * g)).2 (by
         have : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
         rw [this]
-        exact mem_sup_left hs)
+        exact Subgroup.mem_sup_left hs)
       exact this
     exact H.sup_inf_le W hsSR hsL
   exact mem_iff_conj_of_conj_le S hconj
@@ -169,7 +167,7 @@ omit [Finite G] in
 theorem ThCyc.comm_of_mem_L (H : ThCyc G L R t) {m : G} (hm : m ∈ L) : t * m = m * t := by
   have : m ∈ centralizer ({t} : Set G) := by
     rw [H.centralizer_eq]
-    exact mem_sup_left hm
+    exact Subgroup.mem_sup_left hm
   exact (mem_centralizer_singleton_iff.1 this).symm
 
 theorem ThCyc.sq_t (H : ThCyc G L R t) : t ^ 2 = 1 := by
@@ -183,17 +181,17 @@ theorem ThCyc.mem_W5_iff (H : ThCyc G L R t) (hA : A ≤ L) {x : G} :
     have hc : zpowers t ≤ centralizer (A : Set G) := by
       rw [zpowers_le]
       exact mem_centralizer_iff.2 fun a ha => (H.comm_of_mem_L (hA ha)).symm
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_le_centralizer hc hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rcases zpow_eq_one_or_self H.sq_t k with h | h
+    rcases rankBound_zpow_cases H.sq_t k with h | h
     · left
       rw [h, mul_one]
       exact ha
     · right
       exact ⟨a, ha, by rw [h]⟩
   · rintro (hx | ⟨a, ha, rfl⟩)
-    · exact mem_sup_left hx
-    · exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hx
+    · exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers t))
 
 section Normalizer
 
@@ -218,7 +216,7 @@ theorem ThCyc.exists_conj_mul_t {g : G} (hgt : g * t * g⁻¹ = z * t) {a : G} (
 theorem ThCyc.W5_normalizer_mem {g : G} (hgt : g * t * g⁻¹ = z * t) {r : G}
     (hr : r ∈ normalizer ((W5 A t : Subgroup G) : Set G)) {a : G} (ha : a ∈ A) :
     r * a * r⁻¹ ∈ A := by
-  have haW : a ∈ W5 A t := mem_sup_left ha
+  have haW : a ∈ W5 A t := Subgroup.mem_sup_left ha
   have hra : r * a * r⁻¹ ∈ W5 A t := (mem_normalizer_iff.1 hr a).1 haW
   have hA : A ≤ L := le_trans (fun x hx => (W.mem_A_iff x).1 hx |>.1) W.S_le
   rcases (H.mem_W5_iff hA).1 hra with h | ⟨a', ha', h⟩
@@ -243,7 +241,7 @@ theorem ThCyc.mem_normalizer_W5_of_L {n : G} (hnL : n ∈ L) (hn : ∀ x ∈ A, 
   have hinv : ∀ x ∈ A, n⁻¹ * x * n ∈ A := fun x hx => conj_inv_mem_of_conj_mem hn hx
   have key := mem_iff_conj_of_conj_le (W5 A t) (g := n) (fun w hw => by
     rcases (H.mem_W5_iff hA).1 hw with h | ⟨a, ha, rfl⟩
-    · exact mem_sup_left (hinv w h)
+    · exact Subgroup.mem_sup_left (hinv w h)
     · have hnt : n⁻¹ * t * n = t := by
         rw [← H.comm_of_mem_L (L.inv_mem hnL)]
         group
@@ -251,7 +249,7 @@ theorem ThCyc.mem_normalizer_W5_of_L {n : G} (hnL : n ∈ L) (hn : ∀ x ∈ A, 
         calc n⁻¹ * (a * t) * n = n⁻¹ * a * n * (n⁻¹ * t * n) := by group
           _ = (n⁻¹ * a * n) * t := by rw [hnt]
       rw [this]
-      exact mul_mem (mem_sup_left (hinv a ha)) (mem_sup_right (mem_zpowers t)))
+      exact mul_mem (Subgroup.mem_sup_left (hinv a ha)) (Subgroup.mem_sup_right (mem_zpowers t)))
   exact mem_normalizer_iff.2 key
 
 theorem ThCyc.exists_translation {g : G} (hgt : g * t * g⁻¹ = z * t)
@@ -284,7 +282,7 @@ theorem ThCyc.exists_translation {g : G} (hgt : g * t * g⁻¹ = z * t)
     have key := mem_iff_conj_of_conj_le (W5 A t) (g := r₀) (fun w hw => by
       rcases (H.mem_W5_iff hA).1 hw with h | ⟨a', ha', rfl⟩
       · rw [hr₀A' w h]
-        exact mem_sup_left h
+        exact Subgroup.mem_sup_left h
       · have h2 : r₀⁻¹ * t * r₀ = z * t := by
           have hzt : r₀⁻¹ * (z * t) * r₀ = t := by
             rw [← hr₀t]
@@ -299,8 +297,8 @@ theorem ThCyc.exists_translation {g : G} (hgt : g * t * g⁻¹ = z * t)
           calc r₀⁻¹ * (a' * t) * r₀ = (r₀⁻¹ * a' * r₀) * (r₀⁻¹ * t * r₀) := by group
             _ = a' * (z * t) := by rw [hr₀A' a' ha', h2]
         rw [this]
-        exact mul_mem (mem_sup_left ha')
-          (mul_mem (mem_sup_left hzA) (mem_sup_right (mem_zpowers t))))
+        exact mul_mem (Subgroup.mem_sup_left ha')
+          (mul_mem (Subgroup.mem_sup_left hzA) (Subgroup.mem_sup_right (mem_zpowers t))))
     exact mem_normalizer_iff.2 key
   by_cases ha1 : a = 1
   · exact ⟨1, one_mem _, by simp [ha1], fun x _ => by simp⟩
@@ -331,14 +329,14 @@ theorem ThCyc.mem_centralizer_W5_iff {y : G} :
   constructor
   · intro hy
     have hy' := mem_centralizer_iff.1 hy
-    have hyt : t * y = y * t := hy' t (mem_sup_right (mem_zpowers t))
+    have hyt : t * y = y * t := hy' t (Subgroup.mem_sup_right (mem_zpowers t))
     have hyC : y ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.2 hyt.symm
     rw [H.centralizer_eq, H.eq_zpowers] at hyC
     obtain ⟨l, hl, r, hr, rfl⟩ :=
-      exists_mul_of_mem_sup (by rw [← H.eq_zpowers]; exact H.le_centralizer) hyC
+      CFSG.exists_mul_of_mem_sup_of_le_centralizer (by rw [← H.eq_zpowers]; exact H.le_centralizer) hyC
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
     refine ⟨l, (W.mem_B_iff l hl).2 fun a ha => ?_, k, rfl⟩
-    have h1 := hy' a (mem_sup_left ha)
+    have h1 := hy' a (Subgroup.mem_sup_left ha)
     have h2 : a * l * t ^ k = l * a * t ^ k := by
       calc a * l * t ^ k = a * (l * t ^ k) := by rw [mul_assoc]
         _ = l * t ^ k * a := h1

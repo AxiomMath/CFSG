@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.SporSch.Co1RankBnd
 public import CFSG.Certificates.Kernel.SporSch.Co1RankElSound
 public import CFSG.Certificates.Kernel.SporSch.Co1RankRCSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,8 +30,6 @@ theorem bvec_inj {n x y : ℕ} (hx : x < 2 ^ n) (hy : y < 2 ^ n) (h : bvec n x =
       exact absurd this (by decide)
   · have hd : 2 ^ n ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx hd), Nat.testBit_lt_two_pow (lt_of_lt_of_le hy hd)]
-
-theorem z2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 theorem lor_shift {d p q : ℕ} (hp : p < 2 ^ d) : Nat.lor p (Nat.shiftLeft q d) = 2 ^ d * q + p := by
   change p ||| q <<< d = _
@@ -61,14 +61,6 @@ theorem shl_xor (a b d : ℕ) :
     Nat.testBit_xor]
   cases decide (j ≥ d) <;> simp
 
-theorem xor_lt {a b n : ℕ} (ha : a < 2 ^ n) (hb : b < 2 ^ n) : Nat.xor a b < 2 ^ n :=
-  Nat.xor_lt_two_pow ha hb
-
-theorem xor4 (a b c e : ℕ) :
-    Nat.xor (Nat.xor a b) (Nat.xor c e) = Nat.xor (Nat.xor a c) (Nat.xor b e) := by
-  change (a ^^^ b) ^^^ (c ^^^ e) = (a ^^^ c) ^^^ (b ^^^ e)
-  rw [Nat.xor_assoc, Nat.xor_assoc, ← Nat.xor_assoc b, ← Nat.xor_assoc c, Nat.xor_comm b c]
-
 theorem phiR_xor (row : ℕ → ℕ) (a b : ℕ) :
     ∀ n, phiR row n (Nat.xor a b) = Nat.xor (phiR row n a) (phiR row n b)
   | 0 => (Nat.xor_zero 0).symm
@@ -90,7 +82,7 @@ theorem phiR_xor (row : ℕ → ℕ) (a b : ℕ) :
     · change _ = ((phiR row n a) ^^^ row n) ^^^ (phiR row n b)
       rw [Nat.xor_assoc, Nat.xor_comm (row n), ← Nat.xor_assoc]
       rfl
-    · rw [xor4, z]
+    · rw [HatA6.hatXor4, z]
       exact (Nat.xor_zero _).symm
 
 theorem phi_xor (d PH i a b : ℕ) :
@@ -111,7 +103,7 @@ theorem blk_lt (C : Co1RankCoord.Dat) (i : ℕ) {u : ℕ} (hu : u < 2 ^ C.d) : b
 
 theorem blk_xor (C : Co1RankCoord.Dat) (i a b : ℕ) :
     blk C i (Nat.xor a b) = Nat.xor (blk C i a) (blk C i b) := by
-  rw [blk, blk, blk, phi_xor, xor4]
+  rw [blk, blk, blk, phi_xor, HatA6.hatXor4]
 
 theorem lhsL_xor (C : Co1RankCoord.Dat) {a b : ℕ} (ha : a < 2 ^ C.d) (hb : b < 2 ^ C.d) :
     ∀ gs : List ℕ, lhsL C gs (Nat.xor a b) = Nat.xor (lhsL C gs a) (lhsL C gs b)
@@ -122,7 +114,7 @@ theorem lhsL_xor (C : Co1RankCoord.Dat) {a b : ℕ} (ha : a < 2 ^ C.d) (hb : b <
       Nat.xor (Nat.lor (blk C (Nat.shiftRight x C.d) a) (Nat.shiftLeft (lhsL C gs a) C.d))
         (Nat.lor (blk C (Nat.shiftRight x C.d) b) (Nat.shiftLeft (lhsL C gs b) C.d))
     rw [lor_eq_xor (blk_lt C _ (xor_lt ha hb)), lor_eq_xor (blk_lt C _ ha),
-      lor_eq_xor (blk_lt C _ hb), lhsL_xor C ha hb gs, blk_xor, shl_xor, xor4]
+      lor_eq_xor (blk_lt C _ hb), lhsL_xor C ha hb gs, blk_xor, shl_xor, HatA6.hatXor4]
 
 theorem lhsL_lt (C : Co1RankCoord.Dat) {u : ℕ} (hu : u < 2 ^ C.d) :
     ∀ gs : List ℕ, lhsL C gs u < 2 ^ (C.d * gs.length)
@@ -141,7 +133,7 @@ theorem lhs_xor (C : Co1RankCoord.Dat) (j : ℕ) (gs : List ℕ) {a b : ℕ} (ha
     lhs C j gs (Nat.xor a b) = Nat.xor (lhs C j gs a) (lhs C j gs b) := by
   rw [lhs_eq, lhs_eq, lhs_eq, lor_eq_xor (blk_lt C _ (xor_lt ha hb)),
     lor_eq_xor (blk_lt C _ ha), lor_eq_xor (blk_lt C _ hb), lhsL_xor C ha hb gs, blk_xor, shl_xor,
-    xor4]
+    HatA6.hatXor4]
 
 theorem lhs_zero (C : Co1RankCoord.Dat) (j : ℕ) (gs : List ℕ) : lhs C j gs 0 = 0 := by
   have h := lhs_xor C j gs (Nat.two_pow_pos C.d) (Nat.two_pow_pos C.d)
@@ -209,19 +201,15 @@ theorem packR_bit (W : ℕ) (R : ℕ → ℕ) (t k : ℕ) (hk : k < W) : ∀ n, 
         (lt_of_lt_of_le (hR m (by omega)) (Nat.pow_le_pow_right (by norm_num) (by omega)))
       simp [hb, show ¬ t < m by omega, show ¬ t < m + 1 by omega]
 
-theorem shl1 (s : ℕ) : Nat.shiftLeft 1 s = 2 ^ s := by
-  change 1 <<< s = _
-  rw [Nat.one_shiftLeft]
-
 theorem rowsF_bit (C : Co1RankCoord.Dat) (j : ℕ) (gs : List ℕ) (t k : ℕ)
     (hk : k < C.d * (gs.length + 1)) :
     (rowsF C j gs (C.d * (gs.length + 1))).testBit (C.d * (gs.length + 1) * t + k) =
       (decide (t < C.d) && (lhs C j gs (2 ^ t)).testBit k) := by
   have e := packR_bit (C.d * (gs.length + 1)) (fun s => lhs C j gs (Nat.shiftLeft 1 s)) t k hk C.d
     (fun s hs => by
-      rw [shl1]
+      rw [shl_one]
       exact lhs_lt C j gs (Nat.pow_lt_pow_right (by norm_num) hs))
-  rw [rowsF, e, shl1]
+  rw [rowsF, e, shl_one]
 
 theorem rowsF_row (C : Co1RankCoord.Dat) (j : ℕ) (gs : List ℕ) {t : ℕ} (ht : t < C.d) :
     Co1RankRC.rowV (C.d * (gs.length + 1)) (rowsF C j gs (C.d * (gs.length + 1))) t =
@@ -275,7 +263,7 @@ theorem rhs_eq (C : Co1RankCoord.Dat) (j : ℕ) (gs : List ℕ) :
 theorem rhsL_cons (C : Co1RankCoord.Dat) (j x : ℕ) (gs : List ℕ) :
     rhsL C j (x :: gs) = Nat.lor (rblk C j x) (Nat.shiftLeft (rhsL C j gs) C.d) := by
   unfold rhsL
-  simp only [strictN_eq]
+  simp only [Ord.strictN_eqO]
   rfl
 
 theorem lhs_eq_rhs (C : Co1RankCoord.Dat) (j u : ℕ) (gs : List ℕ)
@@ -338,20 +326,13 @@ theorem comm_facts (C : Co1RankCoord.Dat) {g x : ℕ} (h : mulC C g x = mulC C x
   obtain ⟨h1, h2⟩ := split_inj (lo_lt _ _ _ _ _) (lo_lt _ _ _ _ _) h
   exact ⟨h1, xor_rearr h2⟩
 
-theorem bAnd_ck {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-theorem strictB_ck (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem rec_get {α : Type} (N : ℕ) (P : ℕ → α → Bool) : ∀ (L : List α) (i0 : ℕ),
     List.rec (motive := fun _ => ℕ → Bool) (fun i => Nat.beq i N)
       (fun e _ ih i => bAnd(P i e, strictB (Nat.succ i) ih)) L i0 = true →
     ∀ i, i0 ≤ i → i < N → ∃ e ∈ L, P i e = true
   | [], i0, h, i, h1, h2 => absurd (Nat.eq_of_beq_eq_true h) (by omega)
   | e :: L, i0, h, i, h1, h2 => by
-    obtain ⟨ha, hb⟩ := bAnd_ck h
+    obtain ⟨ha, hb⟩ := Pf.band_t h
     rw [strictB_ck] at hb
     rcases Nat.eq_or_lt_of_le h1 with rfl | hlt
     · exact ⟨e, List.mem_cons_self, ha⟩
@@ -366,7 +347,7 @@ theorem chkC_mem {D : Co1RankCand.Dat} (h : chkC D = true) {gs : List ℕ} {Ts :
   induction R with
   | nil => exact absurd hp List.not_mem_nil
   | cons p R ih =>
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hp with rfl | hp
     · exact h1
     · exact ih h2 hp
@@ -379,8 +360,8 @@ theorem bndOK_mem {D : Co1RankCand.Dat} (h : bndOK D = true) {gs : List ℕ} {Ts
   induction R with
   | nil => exact absurd hp List.not_mem_nil
   | cons p R ih =>
-    obtain ⟨-, h⟩ := bAnd_ck h
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨-, h⟩ := Pf.band_t h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hp with rfl | hp
     · exact h1
     · exact ih h2 hp
@@ -389,7 +370,7 @@ theorem entriesLt_mem {m : ℕ} : ∀ es : List (ℕ × ℕ × List ℕ × List 
     ∀ a K cs, (1, a, K, cs) ∈ es → a < m
   | [], _, _, _, _, h => absurd h List.not_mem_nil
   | (mode, a', K', cs') :: es, h, a, K, cs, hm => by
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     simp only [List.mem_cons, Prod.mk.injEq] at hm
     rcases hm with ⟨rfl, rfl, rfl, rfl⟩ | hm
     · exact Nat.blt_eq.mp h1
@@ -400,7 +381,7 @@ theorem listAll_lhs {C : Co1RankCoord.Dat} {j : ℕ} {gs : List ℕ} : ∀ K : L
       (fun k _ ih => bAnd(Nat.beq (lhs C j gs k) 0, ih)) K = true → ∀ k ∈ K, lhs C j gs k = 0
   | [], _, k, hk => absurd hk List.not_mem_nil
   | k :: K, h, k', hk => by
-    obtain ⟨h1, h2⟩ := bAnd_ck h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hk with rfl | hk
     · exact Nat.eq_of_beq_eq_true h1
     · exact listAll_lhs K h2 k' hk
@@ -428,16 +409,16 @@ theorem entryOK_cases {D : Co1RankCand.Dat} {gs : List ℕ} {Ts : ℕ} {El : Lis
     cases h0 : Nat.beq mode 0
     · rw [h0] at h
       dsimp only at h
-      obtain ⟨hk, h⟩ := bAnd_ck h
+      obtain ⟨hk, h⟩ := Pf.band_t h
       simp only [strictB_ck] at h
       cases h2 : Nat.beq mode 2
       · rw [h2] at h
         dsimp only at h
-        obtain ⟨hm1, h⟩ := bAnd_ck h
-        obtain ⟨hl, h⟩ := bAnd_ck h
-        obtain ⟨hK, h⟩ := bAnd_ck h
-        obtain ⟨hr, h⟩ := bAnd_ck h
-        obtain ⟨hKr, hc⟩ := bAnd_ck h
+        obtain ⟨hm1, h⟩ := Pf.band_t h
+        obtain ⟨hl, h⟩ := Pf.band_t h
+        obtain ⟨hK, h⟩ := Pf.band_t h
+        obtain ⟨hr, h⟩ := Pf.band_t h
+        obtain ⟨hKr, hc⟩ := Pf.band_t h
         exact Or.inr (Or.inr (Or.inr ⟨Nat.eq_of_beq_eq_true hm1, Nat.eq_of_beq_eq_true hl,
           listAll_lhs K hK, Nat.eq_of_beq_eq_true hr, Nat.eq_of_beq_eq_true hKr, hc⟩))
       · rw [h2] at h
@@ -477,7 +458,7 @@ theorem codeOK_cases {D : Co1RankCand.Dat} {Ts : ℕ} {El : List ℕ} {y c : ℕ
     · rw [h2] at h
       dsimp only at h
       simp only [strictB_ck] at h
-      obtain ⟨h3, h4⟩ := bAnd_ck h
+      obtain ⟨h3, h4⟩ := Pf.band_t h
       refine Or.inr (Or.inr ⟨Nat.sub c (Nat.add (lenL El) (lenL El)), ?_, ?_⟩)
       · have e := Nat.eq_of_beq_eq_true h4
         change (Ts >>> _) &&& 1 = 1 at e
@@ -695,7 +676,7 @@ theorem spanK_sol (d : ℕ) : ∀ (K : List ℕ), (∀ k ∈ K, k < 2 ^ d) → �
     obtain ⟨c, z, hz, rfl⟩ := hw
     have hk := hK k List.mem_cons_self
     have hK' : ∀ x ∈ K, x < 2 ^ d := fun x hx => hK x (List.mem_cons_of_mem _ hx)
-    rcases z2_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · obtain ⟨i, hi, hlt, hv⟩ := spanK_sol d K hK' q hq z hz
       refine ⟨2 * i, ?_, ?_, ?_⟩
       · rw [List.length_cons, pow_succ]
@@ -805,13 +786,13 @@ theorem chkC_cand {D : Co1RankCand.Dat} (h : chkC D = true) (hb : bndOK D = true
     exact (mode2_false (toC D) j gs hu h2).elim
   · have ha : a < 2 ^ (toC D).d := by
       have := entriesLt_mem es (bndOK_mem hb hp) a K cs hmem
-      rw [shl1] at this
+      rw [shl_one] at this
       exact this
     rw [lenL_eq gs] at hrk
     obtain ⟨idx, hidx, hsp⟩ := mode1_sol (toC D) j gs hu ha (hLR.trans hla.symm) hK0 hrk hKr
     obtain ⟨c, -, hc'⟩ := rec_get (Nat.shiftLeft 1 (lenL K)) (fun idx c => Co1RankCand.codeOK D Ts
       (spanL (toC D) gs) (lenL (spanL (toC D) gs)) (Nat.lor (Nat.shiftLeft j D.d) (spanK K a idx)) c)
-      cs 0 hcodes idx (Nat.zero_le _) (by rw [shl1, lenL_eq]; exact hidx)
+      cs 0 hcodes idx (Nat.zero_le _) (by rw [shl_one, lenL_eq]; exact hidx)
     rw [hsp, lor_hi hu] at hc'
     exact codeOK_cases hc'
 

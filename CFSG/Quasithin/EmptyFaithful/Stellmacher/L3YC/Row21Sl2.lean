@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OrderReductions.LinearOrders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,15 +13,9 @@ namespace Stellmacher.L3YC
 
 namespace Row21
 
-theorem card_sl2 (p : ℕ) [Fact p.Prime] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) = p * (p ^ 2 - 1) := by
-  have := CFSG.OrderReductions.LinearOrders.card_specialLinear (ZMod p) 2 (by norm_num)
-  rw [this]
-  simp [Finset.Icc_self]
-
 theorem card_sl2_seven : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 7)) = 336 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  rw [card_sl2]
+  rw [card_sl2_zmod]
   norm_num
 
 theorem sq_eq_one : ∀ M : Matrix.SpecialLinearGroup (Fin 2) (ZMod 7), M * M = 1 → M = 1 ∨ M = -1 := by

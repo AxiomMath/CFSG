@@ -205,13 +205,13 @@ theorem HypCGen.inf_le_normalizer_sup_pPrimeCore
   have hOcharNorm : H ≤ Subgroup.normalizer (O : Set G) := by
     refine (hK 3 E H h).trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := by
     refine (hA.le.trans (Subgroup.le_normalizer (H := K))) |>.trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hBeq : (B : Set G) = (A : Set G) * (O : Set G) := by
     have h := Subgroup.coe_mul_of_left_le_normalizer_right A O hAO
     simpa [B] using h
@@ -294,8 +294,8 @@ theorem HypCGen.pPrimeCore_kSub_le_of_isSylowOf
   have hHnormO : H ≤ Subgroup.normalizer (O : Set G) := by
     refine (hK 3 E H h).trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hTnorm : T ≤ Subgroup.normalizer (O : Set G) :=
     hT.le.trans (inf_le_left.trans hHnormO)
   have hsupP : IsPGroup 2 (O ⊔ T : Subgroup G) :=
@@ -318,8 +318,8 @@ theorem HypCGen.pPrimeCore_kSub_le_pCoreOf
   have hHnormO : H ≤ Subgroup.normalizer (O : Set G) := by
     refine (hK 3 E H h).trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hTH : T ≤ H := hT.le.trans inf_le_left
   have hATnorm : A ⊔ T ≤ Subgroup.normalizer (O : Set G) :=
     sup_le (hAH.trans hHnormO) (hTH.trans hHnormO)
@@ -373,8 +373,8 @@ theorem HypCGen.coe_mul_comm_of_isSylowOf
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := by
     refine (hAK.trans (Subgroup.le_normalizer (H := K))) |>.trans ?_
     simpa [O, K] using
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-        (H := K) (K := CFSG.pPrimeCore 3 ↥K))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map
+        (M := K) (K := CFSG.pPrimeCore 3 ↥K))
   have hcommBT : (B : Set G) * (T : Set G) = (T : Set G) * (B : Set G) := by
     have h1 := Subgroup.coe_mul_of_right_le_normalizer_left B T hTB
     have h2 := Subgroup.coe_mul_of_left_le_normalizer_right T B hTB

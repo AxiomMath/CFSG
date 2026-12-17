@@ -26,7 +26,7 @@ private theorem exists_maximal_invariant_normal_of_solvable {K R : Subgroup G}
   have : Group.IsSolvable ↥R := hRs
   have hRRlt : ⁅R, R⁆ < R := CFSG.commutator_lt_self_of_isSolvable R
   have hKRR : K ≤ normalizer (⁅R, R⁆ : Subgroup G) :=
-    CFSG.GroupTheory.FT63ChII.le_normalizer_commutator hRK hRK
+    le_normalizer_commutator_of_le_normalizer₂ hRK hRK
   obtain ⟨N, -, hmax⟩ := Finite.exists_le_maximal
     (p := fun X : Subgroup G => ⁅R, R⁆ ≤ X ∧ X < R ∧ K ≤ normalizer (X : Set G))
     ⟨le_rfl, hRRlt, hKRR⟩
@@ -338,7 +338,7 @@ private theorem le_centralizer_of_odd_of_characteristic_complement (hK462 : UCK.
   obtain ⟨hR₀_le_R, -, hR₀solv, hR₀coprime⟩ :=
     characteristic_complement_image_properties hRcChar hRs hRodd h3Rc
   have hK_norm_R₀ : K ≤ normalizer (Rc.map R.subtype : Set G) :=
-    hRK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Rc)
+    hRK.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map Rc)
   have hR₀cent : Rc.map R.subtype ≤ centralizer (K : Set G) :=
     le_centralizer_of_coprime_six hK462 hK hKk hm4 hme hL2 hK_norm_R₀ hR₀solv hR₀coprime
       hDK hD3 (fun y hy hyd => hCD y (hR₀_le_R hy) hyd)

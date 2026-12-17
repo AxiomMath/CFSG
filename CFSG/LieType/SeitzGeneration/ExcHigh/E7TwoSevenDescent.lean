@@ -4,6 +4,8 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoSevenLang
 public import CFSG.RankThree.PartOne.KE.E7FourHI
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralSevenProved
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TwoLowEven
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -276,8 +278,8 @@ theorem frame_descent {K : Type} [Field K] [Finite K] (ℓ f : ℕ) [Fact ℓ.Pr
     exact hy
   · obtain ⟨a, ha⟩ := hT K hpq
     have htG : bc (rootDiagUnit Tag.E7 a) ∈ adjointGroup Tag.E7 L := by
-      rw [hbc, CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
-      exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+      rw [hbc, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+      exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
     have htF : Units.map (entrywiseHom (iterateFrobenius L ℓ f)) (bc (rootDiagUnit Tag.E7 a)) =
         bc (rootDiagUnit Tag.E7 a) := hbcF _
     have hts : bc (rootDiagUnit Tag.E7 a) ∉ Gs := by
@@ -388,10 +390,10 @@ theorem e7TwoSylowSeven_of_frame_inputs (hS : E7SevenPlaneWeyl) (hF : E7SevenFra
   have hzC := mem_familyCentralizer.1
     (familyGroup_le_familyCentralizer (K := AlgebraicClosure K) a hz)
   have hzG : z ∈ adjointGroup Tag.E7 (AlgebraicClosure K) := hzC.1
-  have hz1 : z * ψ x1 = ψ x1 * z := comm_of_conj_eq (by
+  have hz1 : z * ψ x1 = ψ x1 * z := eq_of_conj_eq (by
     rw [ha1]
     exact hzC.2 0)
-  have hz2 : z * ψ x2 = ψ x2 * z := comm_of_conj_eq (by
+  have hz2 : z * ψ x2 = ψ x2 * z := eq_of_conj_eq (by
     rw [ha2]
     exact hzC.2 1)
   have hzS : ∀ t ∈ E₀.map ψ, z * t = t * z := by

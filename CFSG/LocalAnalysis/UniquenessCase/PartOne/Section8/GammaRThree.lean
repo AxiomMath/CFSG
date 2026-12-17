@@ -58,12 +58,10 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.Background.SmithC27Star
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
@@ -71,7 +69,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
@@ -87,11 +84,19 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.Sporadic.Schreier.J1QT
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
+public import Certificates.Certificate7014
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -120,7 +125,7 @@ theorem rankThreeGamma_le_of_isSL3Four_of_three_le {M L R : Subgroup G} {p : ℕ
       (N := Subgroup.center (Bar2 L)) (p := 3) Nat.prime_three
       (by norm_num : (3 : ℕ) ≠ 2) ?_
     obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hSL.1.2
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hSL.1.2
     let := hfield
     let := hfin
     have hk : Nat.card K = 4 := by rw [hKcard]; norm_num
@@ -156,7 +161,7 @@ theorem rankThreeGamma_le_of_isSL3Four_of_three_le {M L R : Subgroup G} {p : ℕ
   have hcardAut : Nat.card (MulAut (Bar2 L ⧸ Subgroup.center (Bar2 L))) =
       2 ^ 8 * 3 ^ 3 * 5 * 7 := by
     obtain ⟨K, hfield, hfin, hKcard, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hSL.1.2
+      ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hSL.1.2
     let := hfield
     let := hfin
     have hk : Nat.card K = 4 := by rw [hKcard]; norm_num

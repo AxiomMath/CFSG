@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Dict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,11 +25,6 @@ private theorem image_setOf_of_base {S' : Set ↥(Gx b)} {S : Set G}
   · rintro ⟨c', ⟨hc', hQ⟩, rfl⟩
     exact ⟨by rw [hS]; exact ⟨c', hc', rfl⟩, (hPQ c' hc').2 hQ⟩
 
-private theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact (MulEquiv.orderOf_eq (MulAut.conj c) x).symm.trans
-    (congrArg orderOf (MulAut.conj_apply c x))
-
 theorem sBase_eq (L : HLab b z z₀ b₀ u₀) {y : ↥(Gx b)} (hy : IsConj b₀ y) :
     sBase (y : G) b = Subtype.val '' tab4Base (GxSelf b) b₀ y := by
   have hbord : orderOf b = 2 := by
@@ -40,7 +36,7 @@ theorem sBase_eq (L : HLab b z z₀ b₀ u₀) {y : ↥(Gx b)} (hy : IsConj b₀
   have hyb : b * (y : G) = (y : G) * b := mem_Gx.1 y.2
   have hy2 : (y : G) ^ 2 = 1 := by
     have h := pow_orderOf_eq_one (y : G)
-    have h2 : orderOf (y : G) = 2 := (orderOf_eq_of_isConj hyA).symm.trans hbord
+    have h2 : orderOf (y : G) = 2 := (orderOf_eq_of_isConj_class hyA).symm.trans hbord
     rwa [h2] at h
   ext c
   constructor

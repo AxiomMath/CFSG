@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankFourTheoremC.Refined
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FullCoreReduction
 import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,14 +53,14 @@ theorem normalizer_sup_zpowers_of_comm {Z P : Subgroup G} {x : G}
   intro g hg
   have hle : (Z ⊔ zpowers x).map (MulAut.conj g).toMonoidHom ≤ Z ⊔ zpowers x := by
     rw [map_le_iff_le_comap]
-    refine sup_le (fun z hz => mem_sup_left ?_) ?_
+    refine sup_le (fun z hz => Subgroup.mem_sup_left ?_) ?_
     · change g * z * g⁻¹ ∈ Z
       rw [hZ z hz g hg]; exact hz
     · rw [zpowers_le]
       change g * x * g⁻¹ ∈ Z ⊔ zpowers x
       have h1 : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
       rw [h1]
-      exact mul_mem (mem_sup_left (hx g hg)) (mem_sup_right (mem_zpowers x))
+      exact mul_mem (Subgroup.mem_sup_left (hx g hg)) (Subgroup.mem_sup_right (mem_zpowers x))
   exact mem_normalizer_iff_map_conj_eq.mpr
     (Subgroup.eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge)
 
@@ -255,7 +256,7 @@ theorem ExtraspecialFrame.mem_sup_of_comm_mem (F : ExtraspecialFrame p P D Z x y
     mem_centralizer_iff.2 fun h hh => (hcall h hh).symm
   have : e = d * (d⁻¹ * e) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hdD) (mem_sup_right ⟨hcP, hcC⟩)
+  exact mul_mem (Subgroup.mem_sup_left hdD) (Subgroup.mem_sup_right ⟨hcP, hcC⟩)
 
 end Frame
 
@@ -290,7 +291,7 @@ theorem ExtraspecialFrame.card_le_of_elemAbelian {p : ℕ} {P D Z : Subgroup G} 
       rintro _ ⟨e, he, rfl⟩
       exact F.mem_sup_of_comm_mem (hEP e.2)
         (mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 he))
-    have hE0e : IsElemAbelian p E0 := isElemAbelian_mono hE hE0E
+    have hE0e : IsElemAbelian p E0 := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hE0E
     obtain ⟨k, hk⟩ := (elementary_isPGroup p E0 hE0e).exists_card_eq
     have hkle : k ≤ Open.pRank p (D ⊔ ((P : Subgroup G) ⊓ centralizer (D : Set G))) := by
       unfold Open.pRank
@@ -346,7 +347,7 @@ theorem exists_extraspecialFrame {p : ℕ} (hp : p.Prime) {P D Z : Subgroup G} (
   have hDeq : Z ⊔ zpowers x ⊔ zpowers y = D := by
     have hWD : Z ⊔ zpowers x ⊔ zpowers y ≤ D := sup_le hUD (zpowers_le.mpr hyD)
     have hUW : Z ⊔ zpowers x < Z ⊔ zpowers x ⊔ zpowers y :=
-      lt_of_le_of_ne le_sup_left fun h => hyU (h ▸ mem_sup_right (mem_zpowers y))
+      lt_of_le_of_ne le_sup_left fun h => hyU (h ▸ Subgroup.mem_sup_right (mem_zpowers y))
     have hlt : p ^ 2 < Nat.card ↥(Z ⊔ zpowers x ⊔ zpowers y) :=
       hUc ▸ Subgroup.card_lt_of_lt hUW
     have hdvd : Nat.card ↥(Z ⊔ zpowers x ⊔ zpowers y) ∣ p ^ 3 :=
@@ -371,7 +372,7 @@ theorem card_le_of_elemAbelian_normalizing {p : ℕ} (hp : p.Prime) {P D E : Sub
   set Z : Subgroup G := (center D).map D.subtype with hZ
   have hZD : Z ≤ D := map_subtype_le _
   have hZcomm : ∀ z ∈ Z, ∀ d ∈ D, d * z = z * d := fun z hz d hd =>
-    mul_comm_of_mem_center_map hz hd
+    commute_of_mem_center_map hz hd
   have hZne : Z ≠ D := by
     intro h
     apply hD
@@ -406,7 +407,7 @@ theorem not_le_normalizer_of_four_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact not_elemAbelian_cube_le_normalizer_of_isIsolatedPlane hp P.isPGroup hiso
       (le_inf (hE'E.trans hEP) ((hE'E.trans hEP).trans hPD))
       ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p E').2
-        (isElemAbelian_mono hE hE'E)) hE'c
+        (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE hE'E)) hE'c
   ·
     have hcard := card_le_of_elemAbelian_normalizing hp P.isPGroup hDP hPD hDab
       (hext.card_eq_of_not_isMulCommutative hp hp2 hDab)

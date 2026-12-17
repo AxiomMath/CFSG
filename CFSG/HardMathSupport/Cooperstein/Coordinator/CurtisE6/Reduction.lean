@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.OuterTransv
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSection
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcOrder
 public import CFSG.Adapters.TauCetiExceptional.EvenB1
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

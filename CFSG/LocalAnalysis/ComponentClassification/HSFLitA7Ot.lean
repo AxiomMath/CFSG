@@ -18,10 +18,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -39,12 +37,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -57,6 +52,9 @@ public import Certificates.Certificate9
 public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.Coprod.Basic
 
 public section
 
@@ -133,7 +131,7 @@ theorem mem_B_cases {b : X} (hb : b ∈ S.B) :
       b = S.t * S.z * S.k := by
   have hbE : b ∈ S.E S.y := by
     rw [S.E_eq_B_sup]
-    exact mem_sup_left hb
+    exact Subgroup.mem_sup_left hb
   obtain ⟨a, β, γ, δ, rfl⟩ := S.eq_of_mem_E S.y_mem S.y_sq (S.z_comm_of_mem_T S.y_mem.1) hbE
   have hzt : S.z * S.t = S.t * S.z := S.z_comm_of_mem_T S.data.t_mem_T
   have hzB : S.z ∈ S.B := subset_closure (by simp)
@@ -209,7 +207,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
   have hT₁N : T₁ ≤ N := map_subtype_le _
   have hUT₁ : T ⊔ zpowers w₀ ≤ T₁ := fun g hg => ⟨⟨g, hU hg⟩, hQ hg, rfl⟩
   have hTT₁ : T ≤ T₁ := le_sup_left.trans hUT₁
-  have hw₀T₁ : w₀ ∈ T₁ := hUT₁ (mem_sup_right (mem_zpowers _))
+  have hw₀T₁ : w₀ ∈ T₁ := hUT₁ (Subgroup.mem_sup_right (mem_zpowers _))
   have hcardT₁ : Nat.card T₁ = 2 ^ (Nat.card N).factorization 2 := by
     rw [hT₁, card_map_of_injective (subtype_injective _), Sylow.card_eq_multiplicity]
   have hmax : ∀ Q' : Subgroup X, IsPGroup 2 Q' → T₁ ≤ Q' → Q' ≤ N → Q' = T₁ := by
@@ -222,7 +220,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
     exact Nat.pow_le_pow_right (by norm_num)
       ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp hdvd)
   obtain ⟨n, hn⟩ : ∃ n : ℕ, w₀ ^ 2 ^ n = 1 := by
-    obtain ⟨n, hn⟩ := hw₀p ⟨w₀, mem_sup_right (mem_zpowers _)⟩
+    obtain ⟨n, hn⟩ := hw₀p ⟨w₀, Subgroup.mem_sup_right (mem_zpowers _)⟩
     exact ⟨n, by simpa using congrArg Subtype.val hn⟩
   obtain ⟨m, hwT, hw2⟩ := exists_pow_not_mem_sq_mem hw₀T hn
   set w := w₀ ^ 2 ^ m with hw
@@ -237,7 +235,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
     have hle : T ⊔ zpowers w ≤ T₁ := sup_le hTT₁ (zpowers_le.mpr hwT₁)
     have heq := S.eq_T_of_le' (hT₁p.to_le hle) le_sup_left
       (sup_le S.data.T_le_centralizer (zpowers_le.mpr hwC))
-    exact hwT (heq ▸ mem_sup_right (mem_zpowers w))
+    exact hwT (heq ▸ Subgroup.mem_sup_right (mem_zpowers w))
   obtain ⟨c, hc, hfix⟩ := S.exists_fix_B hwN hw2 hwt
   have hzB : S.z ∈ S.B := subset_closure (by simp)
   have htB : S.t ∈ S.B := subset_closure (by simp)
@@ -264,7 +262,7 @@ theorem exists_T₁ (hnot : ¬ SectRank4 X) :
     refine lt_of_le_of_ne le_sup_left fun h => hwT ?_
     change w ∈ T
     rw [h]
-    exact mem_sup_right (mem_zpowers w)
+    exact Subgroup.mem_sup_right (mem_zpowers w)
   have hOsub : ∀ b ∈ O, b = S.t ∨ b = S.t * S.z ∨ b = S.t * c ∨ b = S.t * S.z * c := by
     intro b hbO
     have hb := hOB b hbO

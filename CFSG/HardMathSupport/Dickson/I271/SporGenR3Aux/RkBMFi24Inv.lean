@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.RkBMCoverReps
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24ThreeTables
 public import Certificates.Certificate17372
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Blueprint CFSG.HardMathSupport.Timmesfeld.Coordinator
   Timmesfeld.Fi24Cl CFSG.HardMathSupport.Dickson.I271.RkBMFi24Inv
 
 section Words
-
-theorem rkBMFi24_wordElt_append (u v : List ℕ) : wordElt (u ++ v) = wordElt u * wordElt v := by
-  unfold wordElt
-  rw [List.map_append, List.prod_append]
 
 theorem rkBMFi24_wordElt_nil : wordElt ([] : List ℕ) = 1 := by
   unfold wordElt
@@ -33,12 +30,6 @@ theorem rkBMFi24_invWord_lt {r : List ℕ} (hr : ∀ l ∈ r, l < 26) : ∀ l �
   obtain ⟨l₀, hl₀, rfl⟩ := hl
   have := hr l₀ hl₀
   split_ifs <;> omega
-
-theorem rkBMFi24_append_lt {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26) :
-    ∀ l ∈ u ++ v, l < 26 := fun l hl => by
-  rcases List.mem_append.1 hl with h | h
-  · exact hu l h
-  · exact hv l h
 
 theorem rkBMFi24_eq_of_eqOnBase {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26)
     (h : eqOnBase CFSG.Sporadic.Fi24.letters u v = true) : wordElt u = wordElt v := by
@@ -84,17 +75,17 @@ theorem rkBMInvAt_of_invAt {r s t t' : List ℕ} (hr : ∀ l ∈ r, l < 26)
     hall l (List.mem_append_left _ (List.mem_append_right _ hl))
   have ht' : ∀ l ∈ t', l < 26 := fun l hl => hall l (List.mem_append_right _ hl)
   have hnil : ∀ l ∈ ([] : List ℕ), l < 26 := fun l hl => absurd hl List.not_mem_nil
-  have e1 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt hs hs) hnil h1
-  have e2 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt (rkBMFi24_append_lt hs hr) hs)
+  have e1 := rkBMFi24_eq_of_eqOnBase (app_lt hs hs) hnil h1
+  have e2 := rkBMFi24_eq_of_eqOnBase (app_lt (app_lt hs hr) hs)
     (rkBMFi24_invWord_lt hr) h2
-  have e3 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt ht ht) hnil h3
-  have e4 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt ht' ht') hnil h4
-  have e5 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt ht hr) (rkBMFi24_append_lt hr ht) h5
-  have e6 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt ht' hr) (rkBMFi24_append_lt hr ht') h6
-  have htt' := rkBMFi24_append_lt ht ht'
-  have e7 := rkBMFi24_eq_of_eqOnBase (rkBMFi24_append_lt (rkBMFi24_append_lt
-    (rkBMFi24_append_lt (rkBMFi24_append_lt htt' ht) ht') ht) ht') hnil h7
-  simp only [rkBMFi24_wordElt_append, rkBMFi24_wordElt_nil] at e1 e2 e3 e4 e5 e6 e7
+  have e3 := rkBMFi24_eq_of_eqOnBase (app_lt ht ht) hnil h3
+  have e4 := rkBMFi24_eq_of_eqOnBase (app_lt ht' ht') hnil h4
+  have e5 := rkBMFi24_eq_of_eqOnBase (app_lt ht hr) (app_lt hr ht) h5
+  have e6 := rkBMFi24_eq_of_eqOnBase (app_lt ht' hr) (app_lt hr ht') h6
+  have htt' := app_lt ht ht'
+  have e7 := rkBMFi24_eq_of_eqOnBase (app_lt (app_lt
+    (app_lt (app_lt htt' ht) ht') ht) ht') hnil h7
+  simp only [KD.Fi24Pump.wordElt_append, rkBMFi24_wordElt_nil] at e1 e2 e3 e4 e5 e6 e7
   refine ⟨⟨wordElt s, by rw [sq]; exact e1, by rw [e2, Fi24Sylow.wordElt_invWord]⟩, wordElt t,
     wordElt t', by rw [sq]; exact e3, by rw [sq]; exact e4, e5, e6, ?_, ?_⟩
   · rw [show (wordElt t * wordElt t') ^ 3 =
@@ -103,7 +94,7 @@ theorem rkBMInvAt_of_invAt {r s t t' : List ℕ} (hr : ∀ l ∈ r, l < 26)
     exact e7
   · intro h0
     have := rkBMFi24_eqOnBase_of_eq htt' hnil
-      (by rw [rkBMFi24_wordElt_append, h0, rkBMFi24_wordElt_nil])
+      (by rw [KD.Fi24Pump.wordElt_append, h0, rkBMFi24_wordElt_nil])
     rw [this] at h8
     exact Bool.noConfusion h8
 

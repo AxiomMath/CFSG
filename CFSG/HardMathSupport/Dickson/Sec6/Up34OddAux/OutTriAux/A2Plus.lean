@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.TriD4A2Aux.Plus
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.OutTriAux.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem noL34Layer_a2_plus (h : A2Std σ d q) (hq5 : 5 ≤ q)
   have hSne : S ≠ ⊥ := by
     have := hsimple
     exact (Subgroup.nontrivial_iff_ne_bot S).1 IsSimpleGroup.toNontrivial
-  have hnab := exists_noncomm_of_perfect S hSne hperf
+  have hnab := exists_noncomm_of_perfect_sub S hSne hperf
   obtain ⟨r₁', r₂', -, -, -, -, R'⟩ := hFD.exists_rgd2
   have hcardU := a2_card_U_fix h φ hφ R'
   have hxS : q ^ 3 ∣ Nat.card ↥S := by

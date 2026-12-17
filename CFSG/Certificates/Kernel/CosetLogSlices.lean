@@ -41,12 +41,6 @@ namespace CFSG.KC.CLog
 
 open CFSG.KC.Enum CFSG.KS.PEnum
 
-theorem sB' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bIfE' (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 public section
 
 theorem clogK_slices {m nR NC NF SM k : Nat} {RL RN FD FS FW SD DT : Nat → Nat}
@@ -55,7 +49,7 @@ theorem clogK_slices {m nR NC NF SM k : Nat} {RL RN FD FS FW SD DT : Nat → Nat
     ∀ t < NF, factK m nR NC SM RL RN FD FS FW SD DT t = true := by
   intro t ht
   have h := CFSG.KS.allN_spec (hs (t / 4000) (by omega)) (t - 4000 * (t / 4000)) (by omega)
-  simp only [sB', bIfE'] at h
+  simp only [C690.gcSB, KS.ON.bIfE] at h
   have e : Nat.add (Nat.mul 4000 (t / 4000)) (t - 4000 * (t / 4000)) = t := by
     change 4000 * (t / 4000) + (t - 4000 * (t / 4000)) = t
     omega

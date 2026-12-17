@@ -13,10 +13,6 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.Sporadic.SmallOddCore.Native (natArr)
 open CFSG.EvenSporadicStandard.HSStd (facW tables_spec hsC1_enum wordPerm_mem_hsC1)
 
-theorem oddFix_parts :
-    hsOdd1PowA = true ∧ hsOdd1PowB = true ∧ hsOdd1PowAB = true ∧ hsOdd1Quart = true :=
-  Certificates.certificate25551
-
 noncomputable abbrev hsOdd1A : Equiv.Perm (Fin 3850) := (hsOdd1WordA.map hsC1Perm).prod
 
 noncomputable abbrev hsOdd1B : Equiv.Perm (Fin 3850) := (hsOdd1WordB.map hsC1Perm).prod
@@ -51,19 +47,19 @@ theorem pow_eq_of_wordTabS {m k : ℕ} {a t : Tab} {A T : Equiv.Perm (Fin m)} (h
 
 theorem hsOdd1A_pow :
     hsOdd1A ^ 5 = 1 := by
-  have h := oddFix_parts.1
+  have h := Certificates.certificate25551.1
   simp only [hsOdd1PowA, beq_iff_eq] at h
   exact pow_eq_of_wordTabS tabRep_hsOdd1A TabRep.idTab h
 
 theorem hsOdd1B_pow :
     hsOdd1B ^ 5 = 1 := by
-  have h := oddFix_parts.2.1
+  have h := Certificates.certificate25551.2.1
   simp only [hsOdd1PowB, beq_iff_eq] at h
   exact pow_eq_of_wordTabS tabRep_hsOdd1B TabRep.idTab h
 
 theorem hsOdd1_prod_pow :
     (hsOdd1A * hsOdd1B) ^ 10 = hsT1 := by
-  have h := oddFix_parts.2.2.1
+  have h := Certificates.certificate25551.2.2.1
   simp only [hsOdd1PowAB, beq_iff_eq] at h
   obtain ⟨-, -, -, -, -, -, tT, -⟩ := tables_spec
   exact pow_eq_of_wordTabS (tabRep_hsOdd1A.comp tabRep_hsOdd1B) tT h
@@ -104,7 +100,7 @@ theorem hs_odd1 :
     interval_cases j
     · simpa using hzA
     · simpa using hzB
-  obtain ⟨h1, h2⟩ := quartCheck_spec hsC1_enum tW hgs (oddFix_parts.2.2.2)
+  obtain ⟨h1, h2⟩ := quartCheck_spec hsC1_enum tW hgs (Certificates.certificate25551.2.2.2)
   rcases mem_hsC1_or_of_mem_hsR hy hyt with hc | hc
   · exact h1 y hc (hG y hA hB)
   · have e : facW * (facW⁻¹ * y) = y := mul_inv_cancel_left _ _

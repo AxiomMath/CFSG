@@ -46,7 +46,7 @@ theorem g248_L5_F4 (hG : StmtG248CoreProv)
     rw [S.lOne_L5]
     exact hA.pCoreOf_L1_le hn
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hG G S.V3 (fsuV1 T V) S.L5 S.T5 H
-    (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) hV1 (S.V1_le_V2.trans S.V2_le_V3)
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) hV1 (S.V1_le_V2.trans S.V2_le_V3)
     S.oTwoUpper_L5 (S.V3_le_V.trans S.V_le_T5) S.T5_le_NV1 S.T5_le_NV3 S.T5_le_normalizer_L5
     (S.isSylowTwoOf_T5 hhat) (S.H_le_NV1 hH) (S.lOne_T5_le_H hH) (S.charTwo_H hH)
     (S.isA5ModuleFor_L5 hhat) S.card_V1 (S.V3_eq_commutator_L5 hhat)
@@ -85,9 +85,9 @@ theorem obl_five_F4 (hG : StmtG248CoreProv)
     simp
   have hcH : c⁻¹ ∈ H := H.inv_mem (S.T5_le_H hH hcT5)
   have hUc : conjSub c⁻¹ (conjClosure S.V3 H) = conjClosure S.V3 H :=
-    conjSub_eq_self_of_normalizes (le_normalizer_conjClosure _ _ hcH)
+    conjSub_eq_self152 (le_normalizer_conjClosure _ _ hcH)
   have hL5c : conjSub c⁻¹ S.L5 = S.L5 :=
-    conjSub_eq_self_of_normalizes (S.T5_le_normalizer_L5 (S.T5.inv_mem hcT5))
+    conjSub_eq_self152 (S.T5_le_normalizer_L5 (S.T5.inv_mem hcT5))
   have hKH : S.KH H l = S.L5 := by
     have e1 : S.KH H l = conjClosure S.V3 H ⊔ conjSub (l : G)⁻¹ (conjClosure S.V3 H) := rfl
     have e2 : rconj (conjClosure S.V3 H) x = conjSub (x : G)⁻¹ (conjClosure S.V3 H) := rfl
@@ -127,7 +127,7 @@ theorem obl_four_F4 (hG : StmtG248CoreProv)
     S.obl_five_F4 hG hNS h13315 h1356two hH hn hna hhat hl'L hl'T h5
   have htH : (t : G) ∈ H := (le_sup_right.trans hH.1.1) htT
   have hUt : ∀ g ∈ H, conjSub g (conjClosure S.V3 H) = conjClosure S.V3 H := fun g hg =>
-    conjSub_eq_self_of_normalizes (le_normalizer_conjClosure _ _ hg)
+    conjSub_eq_self152 (le_normalizer_conjClosure _ _ hg)
   have hconj : S.KH H (t * l * t⁻¹ : ↥(Subgroup.normalizer (V : Set G))) =
       conjSub (t : G) (S.KH H l) := by
     have e1 : ∀ k : G, S.KH H k = conjClosure S.V3 H ⊔ conjSub k⁻¹ (conjClosure S.V3 H) :=
@@ -143,10 +143,10 @@ theorem obl_four_F4 (hG : StmtG248CoreProv)
   have hK : S.KH H l = conjSub (t : G)⁻¹ S.L5 := by
     rw [← hKH, conjSub_conjSub_inv]
   have htQ : conjSub (t : G)⁻¹ (pCoreOf 2 (L ⊔ T)) = pCoreOf 2 (L ⊔ T) :=
-    conjSub_eq_self_of_normalizes (le_normalizer_pCoreOf 2 _
+    conjSub_eq_self152 (le_normalizer_pCoreOf 2 _
       ((le_sup_right : T ≤ L ⊔ T) (T.inv_mem htT)))
   have htV : conjSub (t : G)⁻¹ V = V :=
-    conjSub_eq_self_of_normalizes (S.frame.T_le (T.inv_mem htT))
+    conjSub_eq_self152 (S.frame.T_le (T.inv_mem htT))
   refine ⟨?_, ?_, ?_, ?_, hU, hQ8⟩
   · rw [hK]
     nth_rewrite 1 [← htQ]
@@ -154,7 +154,7 @@ theorem obl_four_F4 (hG : StmtG248CoreProv)
   · rw [hK]
     exact (Lin2.isShort2_map_equiv_iff (MulAut.conj (t : G)⁻¹) S.L5).2 hsh
   · rw [hK]
-    exact L238.IsAltType.map_equiv halt (MulAut.conj (t : G)⁻¹)
+    exact AppCS2.isAltType_map_equiv halt (MulAut.conj (t : G)⁻¹)
   · rw [hK, pCoreOf_conjSub, hO2, htV]
 
 end Setting4

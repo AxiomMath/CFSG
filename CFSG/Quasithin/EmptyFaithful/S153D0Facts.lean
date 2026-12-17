@@ -33,7 +33,7 @@ theorem R_ne_bot_of_eq (h : Hyp153 G T Mc M) {R : Subgroup G}
   have hVR : VZ T M ≤ R := by
     rw [hR]
     refine le_inf h.VZ_le_T fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-    exact B2F.isElemAbelian_comm h.elemAbelian hw hv
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm h.elemAbelian hw hv
   have hV : VZ T M = ⊥ := le_bot_iff.mp (hbot ▸ hVR)
   have h16 := h.card_VZ
   rw [hV, Subgroup.card_bot] at h16
@@ -50,7 +50,7 @@ theorem facts15311_of_partial (h11 : StageLemma14111) (h113 : StageLemma14113)
   have hcgs : CGS (R153 T V₁ Yp) ≤ M := CGS_le_of_eq h113 h.hyp hR
   have hR1 : R153 T V₁ Yp ≠ ⊥ := R_ne_bot_of_eq h.hyp hR
   have hRM : Subgroup.normalizer ((R153 T V₁ Yp : Subgroup G) : Set G) ≤ M :=
-    (normalizer_le_CGS le_rfl hR1 (by rw [Subgroup.subgroupOf_self]; infer_instance)).trans hcgs
+    (S152Y.normalizer_le_CGS' le_rfl hR1 (by rw [Subgroup.subgroupOf_self]; infer_instance)).trans hcgs
   obtain ⟨hsylR, hrad⟩ := sylow_radical_of_normalizer_le h.oTwoUpper_eq.symm
     (le_sup_left.trans hI.1.1) hsyl (inf_le_left.trans h.hyp.T_le) hnorm hR1 hRM
   exact

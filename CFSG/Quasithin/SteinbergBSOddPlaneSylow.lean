@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeLinear
 public import CFSG.LinearAlgebra.LinearGroups.CyclicSylowIndexTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -160,7 +162,7 @@ theorem nq_perfect_odd_plane_sylow_two_irreducibility
     rw [hcz1, one_smul] at hcz
     obtain ⟨m, hm⟩ := P.isPGroup z
     have hz1 : ((z : J) : GL (Fin 2) (ZMod p)) = 1 :=
-      eq_one_of_mulVec_eq_self_of_two_pow (CFSG.SectionRank.Ccomm.two_ne_zero_zmod hp2)
+      eq_one_of_mulVec_eq_self_of_two_pow (two_ne_zero_of_ne_two hp2)
         (hdet _ (z : J).2) hv hcz
         (by rw [← Subgroup.coe_pow, ← Subgroup.coe_pow, hm]; rfl)
     have hz1' : z = 1 := Subtype.ext (Subtype.ext hz1)
@@ -185,7 +187,7 @@ theorem nq_perfect_odd_plane_sylow_two_irreducibility
     exact even_iff_two_dvd.2 hdvd
   obtain ⟨-, hsurj, -, -⟩ := CFSG.LinearGroups.cyclic_sylow_index_two heven P hPcyc
   obtain ⟨x, hx⟩ := hsurj (-1)
-  rw [CFSG.SectionRank.Ccomm.perfect_hom_eq_one] at hx
+  rw [ext_perfect_hom_eq_one] at hx
   exact absurd hx (by decide)
 
 end CFSG.Quasithin.SteinbergBS

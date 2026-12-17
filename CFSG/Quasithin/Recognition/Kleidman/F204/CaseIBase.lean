@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F204.NatAThree
 public import CFSG.Quasithin.MS93.S46I469Grp
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,20 +21,6 @@ set_option linter.unusedSectionVars false
 variable {G : Type} [Group G] [Finite G]
 
 section Generic
-
-omit [Finite G] in
-private theorem elem_comm {V : Subgroup G} (hV : IsElemAbelian 2 V) {a b : G} (ha : a ∈ V)
-    (hb : b ∈ V) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hV ha hb
-
-omit [Finite G] in
-private theorem mul_six_comm {V : Subgroup G} (hV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
-    {a b c d e f : G} (hb : b ∈ V) (hc : c ∈ V) (hd : d ∈ V) (he : e ∈ V) :
-    a * b * (c * d) * (e * f) = a * c * e * (b * d * f) := by
-  calc a * b * (c * d) * (e * f) = a * (b * c) * d * (e * f) := by group
-    _ = a * (c * b) * d * (e * f) := by rw [hV b hb c hc]
-    _ = a * c * (b * d * e) * f := by group
-    _ = a * c * (e * (b * d)) * f := by rw [hV (b * d) (Subgroup.mul_mem _ hb hd) e he]
-    _ = a * c * e * (b * d * f) := by group
 
 theorem le_of_relIndex_le_two_of_norm {V K : Subgroup G} (hV : IsElemAbelian 2 V) {ρ : G}
     (hρV : ρ ∈ Subgroup.normalizer (V : Set G))
@@ -68,7 +55,7 @@ theorem le_of_relIndex_le_two_of_norm {V K : Subgroup G} (hV : IsElemAbelian 2 V
     rwa [show v⁻¹ * (ρ * v * ρ⁻¹) * ((ρ * v * ρ⁻¹)⁻¹ * (ρ ^ 2 * v * (ρ ^ 2)⁻¹)) =
       v⁻¹ * (ρ ^ 2 * v * (ρ ^ 2)⁻¹) by group] at this
   have hvv : v * v = 1 := by rw [← pow_two]; exact hV.2 v hv
-  have hcomm : v * (ρ * v * ρ⁻¹) = (ρ * v * ρ⁻¹) * v := elem_comm hV hv hv1
+  have hcomm : v * (ρ * v * ρ⁻¹) = (ρ * v * ρ⁻¹) * v := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hv1
   have e3 : v⁻¹ * (ρ ^ 2 * v * (ρ ^ 2)⁻¹) = ρ * v * ρ⁻¹ := by
     have h := hN v hv
     have e4 : ρ ^ 2 * v * (ρ ^ 2)⁻¹ = (v * (ρ * v * ρ⁻¹))⁻¹ := eq_inv_of_mul_eq_one_right h
@@ -124,7 +111,7 @@ theorem relIndex_Qv_sup_Qv (F : Frame L1 L2 S D X) {μ l : Geo (P1 L1 L2 S) (P2 
     have := vtype_smul g (γ₀ (P1 L1 L2 S ⊔ P2 L1 L2 S) (P1 L1 L2 S) (P2 L1 L2 S))
     rw [hg0, hμ, vtype_γ₀] at this
     exact Bool.noConfusion this
-  · rw [← hg0, ← hg1, Qv_smul, Qv_smul, hQ0, hQ1, ← conjSub_sup, Q1_sup_Q2 F, relIndex_conjSub]
+  · rw [← hg0, ← hg1, Qv_smul, Qv_smul, hQ0, hQ1, ← conjSub_sup, Q1_sup_Q2 F, S152Fin.relIndex_conjSub]
     exact relIndex_Q2_S F
 
 section T1
@@ -172,7 +159,7 @@ theorem conj_mul_mem_Zv {μ l : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hμ : vtype μ =
     have huu : u * u = 1 := by rw [← pow_two]; exact (hA.isElemAbelian_Zv μ).2 u hu
     have haa : (q * u * q⁻¹) * (q * u * q⁻¹) = 1 := by
       rw [← pow_two]; exact (hA.isElemAbelian_Zv μ).2 _ ha
-    have hua : u * (q * u * q⁻¹) = (q * u * q⁻¹) * u := elem_comm (hA.isElemAbelian_Zv μ) hu ha
+    have hua : u * (q * u * q⁻¹) = (q * u * q⁻¹) * u := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hA.isElemAbelian_Zv μ) hu ha
     have hconj : q * (u⁻¹ * (q * u * q⁻¹)) * q⁻¹ = u⁻¹ * (q * u * q⁻¹) := by
       have e1 : q * (u⁻¹ * (q * u * q⁻¹)) * q⁻¹ =
           (q * u * q⁻¹)⁻¹ * (q * (q * u * q⁻¹) * q⁻¹) := by group
@@ -214,7 +201,7 @@ theorem conj_mul_mem_Zv_of_mem_Vn (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), v
   · intro x y hx hy hCx hCy
     rw [← e] at hx hy
     have hyC : y * (x⁻¹ * (q * x * q⁻¹)) = (x⁻¹ * (q * x * q⁻¹)) * y :=
-      elem_comm hV2 hy (hZV hCx)
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV2 hy (hZV hCx)
     have e1 : (x * y)⁻¹ * (q * (x * y) * q⁻¹) =
         (x⁻¹ * (q * x * q⁻¹)) * (y⁻¹ * (q * y * q⁻¹)) := by
       calc (x * y)⁻¹ * (q * (x * y) * q⁻¹)
@@ -237,7 +224,7 @@ theorem Zv_eq_Zv_of_not_le {x y x1 y1 : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vty
   have hy1le : Zv y1 ≤ Zv y := by
     rw [Zv_eq_inf_centralizer F hT1 hy hy1]; exact inf_le_left
   have hcy : ∀ a ∈ Zv y, ∀ b ∈ Zv y, a * b = b * a := fun a ha b hb =>
-    elem_comm (hA.isElemAbelian_Zv y) ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hA.isElemAbelian_Zv y) ha hb
   obtain ⟨z, hz, hzQ⟩ : ∃ z ∈ Zv x, z ∉ Qv y := by
     by_contra h; push Not at h; exact hnot fun z hz => h z hz
   have hzz : z * z = 1 := by rw [← pow_two]; exact (hA.isElemAbelian_Zv x).2 z hz
@@ -355,7 +342,7 @@ theorem norm_three_Vn (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = tru
       rw [hρ3, one_mul, inv_one, mul_one] at e1
       have hcomm : u * ((ρ * u * ρ⁻¹) * (ρ ^ 2 * u * (ρ ^ 2)⁻¹)) =
           ((ρ * u * ρ⁻¹) * (ρ ^ 2 * u * (ρ ^ 2)⁻¹)) * u :=
-        elem_comm (hA.isElemAbelian_Zv μ.1) hu (Subgroup.mul_mem _ h1 h2)
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hA.isElemAbelian_Zv μ.1) hu (Subgroup.mul_mem _ h1 h2)
       have e2 : ρ * (u * (ρ * u * ρ⁻¹) * (ρ ^ 2 * u * (ρ ^ 2)⁻¹)) * ρ⁻¹ =
           u * (ρ * u * ρ⁻¹) * (ρ ^ 2 * u * (ρ ^ 2)⁻¹) := by
         rw [e1, mul_assoc u, hcomm]
@@ -379,7 +366,7 @@ theorem norm_three_Vn (hN : ∀ x : Geo (P1 L1 L2 S) (P2 L1 L2 S), vtype x = tru
             ((ρ ^ 2 * x * (ρ ^ 2)⁻¹) * (ρ ^ 2 * y * (ρ ^ 2)⁻¹)) := by group
       _ = x * (ρ * x * ρ⁻¹) * (ρ ^ 2 * x * (ρ ^ 2)⁻¹) *
             (y * (ρ * y * ρ⁻¹) * (ρ ^ 2 * y * (ρ ^ 2)⁻¹)) :=
-          mul_six_comm (fun a ha b hb => elem_comm hV2 ha hb) hy hx1 hy1 hx2
+          mul_rearrange6 (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV2 ha hb) hy hx1 hy1 hx2
       _ = 1 := by rw [hCx, hCy, one_mul]
 
 end T1

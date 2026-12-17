@@ -48,7 +48,7 @@ theorem inf_centralizer_WK_eq {K K₀ : Subgroup G} (hK₀W : K₀ ≤ Subgroup.
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   refine le_antisymm ?_ (le_inf hQK₀ hQW)
   obtain ⟨F, iF, iFt, hcard, α, hαs, hαk, -⟩ := hlin
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := n)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card]; exact hcard)
   have h4 : 4 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card, hcard]
@@ -58,7 +58,7 @@ theorem inf_centralizer_WK_eq {K K₀ : Subgroup G} (hK₀W : K₀ ≤ Subgroup.
     have hbij : Function.Bijective (slOf (K := F)) :=
       ⟨fun a b h => Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val h),
         slOf_surjective⟩
-    exact @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4)
+    exact @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4)
       (MulEquiv.ofBijective _ hbij)
   set N₀ : Subgroup ↥K₀ := (K₀ ⊓ Subgroup.centralizer ((W : Subgroup G) : Set G)).subgroupOf K₀
     with hN₀
@@ -150,11 +150,11 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
   have hK₀W := hK₀K.trans hKW
   have hK₀G : K₀ ≤ Subgroup.centralizer ({S.v12} : Set G) := hK₀K.trans hK.1
   have hK₀p : ⁅K₀, K₀⁆ = K₀ := perfect_of_mem_cComp hK₀
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow (f := 2) (by rw [hF4]; norm_num)
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hF4]; norm_num)
   have hsimp : IsSimpleGroup ↥(S.plus K) :=
-    @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo hF4.ge) e
+    @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 hF4.ge) e
   have h60 : Nat.card ↥(S.plus K) = 60 := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow (n := 2) (by rw [hF4]; norm_num)]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two (n := 2) (by rw [hF4]; norm_num)]
     norm_num
   have h3 : 3 ∣ Nat.card ↥(S.plus K) := by rw [h60]; norm_num
   have hCQ := S.inf_centralizer_WK_eq hK₀W hK₀im hsimp h3 hn hlin
@@ -174,7 +174,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
     A4.isSylowTwoOf_inf_normal hsylX le_sup_left (sup_le Subgroup.le_normalizer hTK₀)
   obtain ⟨⟨-, -, ⟨hUQ, hU2⟩, -, -⟩, -, -⟩ := hblk
   obtain ⟨F', iF', iFt', hcard', α, -, hαk, β, -, hβk, hβe⟩ := hlin
-  have hcharF' : CharP F' 2 := R3c.charP_two_of_natCard_eq_two_pow (f := n)
+  have hcharF' : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n)
     (by rw [Nat.card_eq_fintype_card]; exact hcard')
   set U := blockU K₀ with hU
   have hUQ₀ : U ≤ Q₀ := hUQ.trans inf_le_left
@@ -225,10 +225,10 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
   set aW : MulAut ↥W := conjAct W ⟨S.a, haW⟩ with haWdef
   have haWN : aW ∈ Subgroup.normalizer ((S.plus K : Subgroup (MulAut ↥W)) : Set (MulAut ↥W)) :=
     CFSG.Quasithin.H13.A5.autOn_le_normalizer_autOn hT
-      (Setup.mem_autOn_iff.2 ⟨⟨S.a, haW⟩, haTv, rfl⟩)
+      (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨S.a, haW⟩, haTv, rfl⟩)
   set ψ : MulAut ↥(S.plus K) := conjAct (S.plus K) ⟨aW, haWN⟩ with hψ
   have hψapp : ∀ y : ↥(S.plus K), ((ψ y : ↥(S.plus K)) : MulAut ↥W) = aW * y * aW⁻¹ :=
-    fun y => InternalSec.coe_conjAct_apply _ y
+    fun y => Ch4.G2Ru.conjAct_apply_coe _ y
   have hfixW : ∀ y : G, ∀ hy : y ∈ Subgroup.normalizer ((W : Subgroup G) : Set G),
       S.a * y * S.a⁻¹ * y⁻¹ ∈ Subgroup.centralizer ((W : Subgroup G) : Set G) →
       aW * conjAct W ⟨y, hy⟩ * aW⁻¹ = conjAct W ⟨y, hy⟩ := by
@@ -251,7 +251,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
   have hS₀pK : autOn (S.Tv ⊓ K₀) W ≤ S.plus K := hK₀im ▸ A4.autOn_mono inf_le_right
   have hx₂N : x₂ ∈ Subgroup.normalizer ((W : Subgroup G) : Set G) := hK₀W hx₂K₀
   have hx₂Wp : conjAct W ⟨x₂, hx₂N⟩ ∈ S.plus K := by
-    rw [← hK₀im]; exact Setup.mem_autOn_iff.2 ⟨⟨x₂, hx₂N⟩, hx₂K₀, rfl⟩
+    rw [← hK₀im]; exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨x₂, hx₂N⟩, hx₂K₀, rfl⟩
   set y₂ : ↥(S.plus K) := ⟨conjAct W ⟨x₂, hx₂N⟩, hx₂Wp⟩ with hy₂
   have hS₀Fix : S₀p ≤ Fix := by
     intro y hy
@@ -259,7 +259,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
     apply Subtype.ext
     rw [hψapp]
     have hy' : (y : MulAut ↥W) ∈ autOn (S.Tv ⊓ K₀) W := hy
-    obtain ⟨⟨s, hsN⟩, hs, hse⟩ := Setup.mem_autOn_iff.1 hy'
+    obtain ⟨⟨s, hsN⟩, hs, hse⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy'
     rw [← hse]
     refine hfixW s hsN ?_
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (S.comm_a_Tv hs.1)
@@ -280,7 +280,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
   set H₁ : Subgroup ↥(S.plus K) := S₀p ⊔ Subgroup.zpowers y₂ with hH₁
   have hH₁Fix : H₁ ≤ Fix := sup_le hS₀Fix ((Subgroup.zpowers_le).mpr hy₂Fix)
   have hS₀card : Nat.card ↥(autOn (S.Tv ⊓ K₀) W) = 4 :=
-    card_eq_four_of_isSylowTwoOf (Setup.isSylowTwoOf_autOn hS₀ hK₀W) (hK₀im ▸ h60)
+    card_eq_four_of_isSylowTwoOf (AutOn.isSylowTwoOf_autOn hS₀ hK₀W) (hK₀im ▸ h60)
   have h4H₁ : 4 ∣ Nat.card ↥H₁ := by
     have h1 : Nat.card ↥S₀p = 4 := by
       rw [hS₀p, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS₀pK).toEquiv, hS₀card]
@@ -324,7 +324,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
     intro k hk
     have hkN := hK₀W hk
     have hkp : conjAct W ⟨k, hkN⟩ ∈ S.plus K := by
-      rw [← hK₀im]; exact Setup.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
+      rw [← hK₀im]; exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkN⟩, hk, rfl⟩
     have h1 := congrArg Subtype.val (hψtriv ⟨_, hkp⟩)
     rw [hψapp] at h1
     have hm : k⁻¹ * S.a * k * S.a⁻¹ ∈ K₀ := by
@@ -348,7 +348,7 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
     comm_mem_commutator_of_perfect hQK₀ hQn hK₀p (hTK₀ haTv) hstepA
   let ρ : ↥K₀ →* MulAut ↥U := (conjAct U).comp (Subgroup.inclusion hK₀NU)
   have hρ : ∀ (g : ↥K₀) (u : ↥U), ((ρ g u : ↥U) : G) = g * u * (g : G)⁻¹ := fun g u =>
-    InternalSec.coe_conjAct_apply _ u
+    Ch4.G2Ru.conjAct_apply_coe _ u
   let δ : ↥K₀ → ↥U := fun k => ⟨(k : G)⁻¹ * S.a * k * S.a⁻¹, hcommU k k.2⟩
   have hδ : ∀ g h, δ (g * h) = ρ h⁻¹ (δ g) * δ h := by
     intro g h
@@ -419,8 +419,8 @@ theorem false_of_lin2Block_of_baum (h1222 : Stmt12_2_2)
     intro k hk
     have hkW := hKW hk
     have hkp : conjAct W ⟨k, hkW⟩ ∈ autOn K₀ W := by
-      rw [hK₀im]; exact Setup.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
-    obtain ⟨⟨k₀, hk₀N⟩, hk₀, hk₀e⟩ := Setup.mem_autOn_iff.1 hkp
+      rw [hK₀im]; exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨k, hkW⟩, hk, rfl⟩
+    obtain ⟨⟨k₀, hk₀N⟩, hk₀, hk₀e⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hkp
     have hc : k₀⁻¹ * k ∈ Subgroup.centralizer ((W : Subgroup G) : Set G) := by
       have h1 : conjAct W ((⟨k₀, hk₀N⟩ : ↥(Subgroup.normalizer ((W : Subgroup G) : Set G)))⁻¹ *
           ⟨k, hkW⟩) = 1 := by

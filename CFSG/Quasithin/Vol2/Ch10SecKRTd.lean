@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2r
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4a
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -19,16 +22,16 @@ theorem rows_KF1 (hD : BarData B n) (h : A312Case B L) (hJ : B56Card M)
       h | h | h | h | h | h | h | h | h | h | h
   · exact Or.inl h
   · exfalso
-    apply not_three_dvd_card_of_isSz hf
+    apply H13.A6.SzCase.not_three_dvd_of_isSz hf
     rw [hD.cardQ]
     exact dvd_mul_of_dvd_right (three_dvd_oSL2 n) _
   · exact absurd (hD.oSL2_eq' (d := 3) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
+      (by rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_21
   · exact absurd (hD.oSL2_eq' (d := 6) (by decide)
-      (by rw [card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
+      (by rw [H13.Ch4.L4314Row.card_of_isPSL (by norm_num) hB]; decide)) oSL2_ne_315
   · exact Or.inr h6
-  · exact absurd (hD.oSL2_eq (by decide) (card_alt6 hB)) oSL2_ne_45
-  · exact absurd (hD.oSL2_eq (by decide) (card_hat6 hB)) oSL2_ne_135
+  · exact absurd (hD.oSL2_eq (by decide) (H13.Ch4.L4314Row.card_alt6 hB)) oSL2_ne_45
+  · exact absurd (hD.oSL2_eq (by decide) (H13.Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
   ·
     exfalso
     rcases h with ⟨p, hp, hp3, hB, hL⟩ | ⟨-, p, hp, hL, hp5, hp8⟩
@@ -45,8 +48,8 @@ theorem rows_KF1 (hD : BarData B n) (h : A312Case B L) (hJ : B56Card M)
       obtain ⟨rfl, -⟩ := eq_five_of_sl2 hp (by omega) hD.two_le (b := a + n) (by omega)
         (by rw [← card_of_isSL2 hp hB, ha])
       exact hbad (Or.inr (Or.inr (Or.inl ⟨s, hL⟩)))
-    · exact absurd (hD.oSL2_eq (by decide) (card_alt6 hB)) oSL2_ne_45
-    · exact absurd (hD.oSL2_eq (by decide) (card_hat6 hB)) oSL2_ne_135
+    · exact absurd (hD.oSL2_eq (by decide) (H13.Ch4.L4314Row.card_alt6 hB)) oSL2_ne_45
+    · exact absurd (hD.oSL2_eq (by decide) (H13.Ch4.L4314Row.card_hat6 hB)) oSL2_ne_135
   ·
     exfalso
     obtain ⟨p, hp, hp3, ⟨V, hV, ⟨e⟩, -⟩, -⟩ := h
@@ -62,7 +65,7 @@ theorem rows_KF1 (hD : BarData B n) (h : A312Case B L) (hJ : B56Card M)
     rw [hbot, Subgroup.card_bot] at hcard
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  · exact absurd (hD.oSL2_eq (by decide) (card_alt6 h.1)) oSL2_ne_45
+  · exact absurd (hD.oSL2_eq (by decide) (H13.Ch4.L4314Row.card_alt6 h.1)) oSL2_ne_45
   ·
     exfalso
     rcases h with ⟨-, hL⟩ | ⟨-, hL⟩

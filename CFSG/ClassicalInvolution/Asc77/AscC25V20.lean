@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1911F0b
+import CFSG.Mathlib.Tactic.Determinant.Bird.Meta
 
 public section
 

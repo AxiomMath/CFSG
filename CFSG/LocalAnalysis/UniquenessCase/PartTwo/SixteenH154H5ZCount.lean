@@ -31,12 +31,6 @@ private theorem s16h_zcount_tilde_sup_fixV (J : Subgroup U) :
   rw [Subgroup.map_sup, s16h_zcount_fixV_map_mk_eq_bot, sup_bot_eq]
 
 omit [Finite U] in
-private theorem s16h_zcount_tilde_iSup {ι : Sort*} (J : ι → Subgroup U) :
-    (⨆ i, tilde L (⊤ : Subgroup U) (J i)) = tilde L (⊤ : Subgroup U) (⨆ i, J i) := by
-  unfold tilde
-  rw [Subgroup.map_iSup]
-
-omit [Finite U] in
 private theorem s16h_zcount_shape_one (hsl3 : IsSLn ↥L 3 1) {I : Subgroup U}
     (hZI : fixV L ≤ I) (hnat : BinaryNaturalSL L I (fixV L) 3 1) :
     SumOfNatShape L I (fixV L) 1 := by

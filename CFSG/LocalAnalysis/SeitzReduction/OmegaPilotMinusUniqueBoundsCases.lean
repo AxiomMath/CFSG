@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsField
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYDescent
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem involution_cases_omegaPlus_minusForm (hn : 5 ≤ n) {σ : F ≃+* F} (h�
         matrixProjectiveDerived (coordinateQuadMinus n F (by omega) b c),
       MulAut.congr Θ β = fieldAutT (coordinateQuadMinus n F (by omega) b c) σ
         (coordinateQuadMinus_fieldMap_of_fixed (by omega) hb hc)) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := commutator_coordinateQuadPlus n F (by omega)
   have hβim : β ∈ matrixProjectiveImage (coordinateQuadPlus n F) := by

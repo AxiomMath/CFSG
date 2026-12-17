@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailLinearRigidity
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -142,7 +143,7 @@ theorem dotProduct_iff_of_image {v : (Fin r ⊕ Fin r → K) × A} (hv0 : v ≠ 
       simp [quadTail_apply, quadPlus_apply]
     have hle : (pointMk (Q := quadTail r q) _ hu0 huQ).val ≤ (flag r K r).prod ⊥ := by
       rw [pointMk_submodule, span_singleton_le_iff_mem, Submodule.mem_prod]
-      exact ⟨mem_flag_top_iff.2 fun i => rfl, Submodule.zero_mem _⟩
+      exact ⟨OrthogonalSplit.mem_flag_top.2 fun i => rfl, Submodule.zero_mem _⟩
     have h := hφ (pointMk v hv0 hv) (pointMk _ hu0 huQ)
     rw [hX _ hle, hw, pointMk_submodule, pointMk_submodule, polarOrtho_span_singleton_iff_polar,
       polarOrtho_span_singleton_iff_polar, polar_quadTail, polar_quadTail] at h
@@ -433,7 +434,7 @@ theorem orthogonal_geometry_tail_mixed_coordinates {K : Type*} [Field K] {A : Ty
         have hxk0 : ∀ k, k ≠ i → u (Sum.inl k) = 0 := fun k hk => by
           by_contra hxk
           exact hyi (hij k i hk hxk)
-        obtain ⟨j, hji, -⟩ := exists_third_index hr i i
+        obtain ⟨j, hji, -⟩ := exists_ne_ne hr i i
         set t := -u (Sum.inr i) / u (Sum.inl i) with ht
         have ht0 : t ≠ 0 := div_ne_zero (neg_ne_zero.2 hyi) hxi'
         set f : Fin r → K := Pi.single i 1 + Pi.single j 1 with hf

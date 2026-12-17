@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FF
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFFix
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,20 +93,6 @@ theorem card_inf_centralizer_conj {G : Type*} [Group G] [Finite G] {V : Subgroup
         show g * (g⁻¹ * (w : G) * g) * g⁻¹ = w
         group) }
 
-theorem map_subtype_conj {G : Type*} [Group G] {L : Subgroup G} (A : Subgroup L) (g : L) :
-    ((A.map (MulAut.conj g).toMonoidHom).map L.subtype : Subgroup G) =
-      (A.map L.subtype).map (MulAut.conj (g : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem map_map_conj {L N : Type*} [Group L] [Group N] (φ : L →* N) (B : Subgroup L) (g : L) :
-    (B.map (MulAut.conj g).toMonoidHom).map φ =
-      (B.map φ).map (MulAut.conj (φ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.conj_apply]
-
 theorem exists_not_mem_normalizer_of_card_four (K : Subgroup (alternatingGroup (Fin 5)))
     (hK : Nat.card K = 4) :
     ∃ x : alternatingGroup (Fin 5), x ∉ Subgroup.normalizer (K : Set (alternatingGroup (Fin 5))) := by
@@ -116,7 +105,7 @@ theorem exists_not_mem_normalizer_of_card_four (K : Subgroup (alternatingGroup (
   rcases Subgroup.Normal.eq_bot_or_eq_top K with hb | ht
   · rw [hb, Subgroup.card_bot] at hK
     norm_num at hK
-  · rw [ht, Subgroup.card_top, natCard_alt5] at hK
+  · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at hK
     norm_num at hK
 
 theorem map_conj_ne {G : Type*} [Group G] (K : Subgroup G) (x : G)
@@ -177,7 +166,7 @@ theorem fa5_ff_card {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
   have hA₂ : IsPGroup 2 (A.map (MulAut.conj g).toMonoidHom) := hA.map _
   have hmapA₂ : (A.map (MulAut.conj g).toMonoidHom).map φ =
       (A.map φ).map (MulAut.conj x).toMonoidHom := by
-    rw [map_map_conj, hg]
+    rw [Timmesfeld.RankOne.map_map_conj, hg]
   have hinjx : Function.Injective (MulAut.conj x).toMonoidHom := (MulAut.conj x).injective
   have hK₂ : Nat.card ((A.map (MulAut.conj g).toMonoidHom).map φ) = 4 := by
     rw [hmapA₂, Subgroup.card_map_of_injective hinjx, hK1]

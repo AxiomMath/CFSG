@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S152FinKLA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -77,12 +79,12 @@ theorem pairStep_of_shape
     exact X₂.mul_mem (hLX₂ h) hx
   have hBN₁ : thompsonJ H ⊔ pCoreOf 2 H ≤ Subgroup.normalizer (X₁ : Set G) := by
     calc thompsonJ H ⊔ pCoreOf 2 H = F₁ ⊔ F₂ := hFFB.symm
-      _ ≤ _ := sup_le (le_normalizer_of_conj (NatSn.normalizes hNat₁))
-        (le_normalizer_of_conj hF₂X₁')
+      _ ≤ _ := sup_le (CFSG.le_normalizer_of_conj (NatSn.normalizes hNat₁))
+        (CFSG.le_normalizer_of_conj hF₂X₁')
   have hBN₂ : thompsonJ H ⊔ pCoreOf 2 H ≤ Subgroup.normalizer (X₂ : Set G) := by
     calc thompsonJ H ⊔ pCoreOf 2 H = F₁ ⊔ F₂ := hFFB.symm
-      _ ≤ _ := sup_le (le_normalizer_of_conj hF₁X₂')
-        (le_normalizer_of_conj (NatSn.normalizes hNat₂))
+      _ ≤ _ := sup_le (CFSG.le_normalizer_of_conj hF₁X₂')
+        (CFSG.le_normalizer_of_conj (NatSn.normalizes hNat₂))
   have hBnormal : ((thompsonJ H ⊔ pCoreOf 2 H).subgroupOf H).Normal :=
     Subgroup.normal_of_index_eq_two hBidx
   refine ⟨thompsonJ H ⊔ pCoreOf 2 H, F₁, F₂, X₁, X₂, ?_⟩

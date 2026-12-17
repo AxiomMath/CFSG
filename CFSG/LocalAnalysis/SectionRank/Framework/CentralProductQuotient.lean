@@ -158,3 +158,9 @@ theorem central_product_quotient_criterion (hE : layer G = ⊤) (hG : IsStrongly
     _ ≤ 2 := h2
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.Quasithin.GoldS146P
+
+end CFSG.Quasithin.GoldS146P

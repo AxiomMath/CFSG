@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearEnd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphLinearGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LULinear
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -35,14 +38,14 @@ theorem nsRowGlobal_of_sp2mKindType_linearUnitary (hset : SeitzSetting G L) {m :
     (hκ : IsLinearUnitaryKind κ) (hty : Sp2mKindType (nsGlobal e) (m + 1) 1 κ) :
     NsRowGlobal e t κ := by
   have hKc : Nat.card K = 2 ^ 1 := by rw [hK, pow_one]
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   obtain ⟨τ, r, hτ, hr, hτm⟩ := exists_lieModel_of_isLinearUnitaryKind hκ hty
-  have hadm : StatedLieAdmissible τ r 2 1 := F4Pilot.statedLieAdmissible_of_lieModel hτm
+  have hadm : StatedLieAdmissible τ r 2 1 := LieModel.admissible hτm
   have hS : IsSimpleGroup (nsGlobal e) := by
     rcases hτ with rfl | rfl
-    · exact LinearPilot.isSimpleGroup_of_lieModel_PSL hτm
+    · exact OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hτm
     · exact LinearPilot.isSimpleGroup_of_lieModel_PSU hτm
   have hLm : LieModel L .PSp (m + 1) 2 1 := lieModel_of_mulEquiv_statedSp e hKc (by omega) (by
     intro h
@@ -92,7 +95,7 @@ theorem nsRowGlobal_of_sp2mKindType_linearUnitary (hset : SeitzSetting G L) {m :
     have heq : nsGlobal e = L :=
       le_antisymm (std_perfect_le hset.standardSetting hOut htC ht hSperf hSt) hLS
     have hLτ : LieModel L τ r 2 1 :=
-      LieType.CurtisTits.lieModel_of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
+      LieModel.of_mulEquiv (MulEquiv.subgroupCongr heq) hτm
     exact false_of_lieModel_ne_PSp (sp2mEvenTypeDetClassical (m + 1)) hLm
       (Or.inl (by rcases hτ with rfl | rfl <;> decide)) (by rcases hτ with rfl | rfl <;> decide)
       hadm hLτ
@@ -100,7 +103,7 @@ theorem nsRowGlobal_of_sp2mKindType_linearUnitary (hset : SeitzSetting G L) {m :
   let D : Subgroup (fixedSubgroup θ) := (L.subgroupOf (nsGlobal e)).subgroupOf (fixedSubgroup θ)
   have eD : D ≃* L :=
     (Subgroup.subgroupOfEquivOfLe hLS').trans (Subgroup.subgroupOfEquivOfLe hLS)
-  have hDm : LieModel D .PSp (m + 1) 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLm
+  have hDm : LieModel D .PSp (m + 1) 2 1 := LieModel.of_mulEquiv eD.symm hLm
   have hDq : IsQuasisimple D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv
       (isComponent_top_of_lieModel_PSp hDm).1.1
@@ -137,7 +140,7 @@ theorem false_of_linearRow_of_subgroup (hset : SeitzSetting G L) {M : Subgroup G
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (M : Set G) → g ∈ normalizer (M : Set G)) :
     False := by
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  have hadm : StatedLieAdmissible .PSL r 2 f := F4Pilot.statedLieAdmissible_of_lieModel hty
+  have hadm : StatedLieAdmissible .PSL r 2 f := LieModel.admissible hty
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty
   set ε : M ≃* LinearFlag.projectiveSL r F :=
     eJ.trans (CatalogueBLinearHigherB.nativeEquiv r F).symm with hεdef
@@ -148,9 +151,9 @@ theorem false_of_linearRow_of_subgroup (hset : SeitzSetting G L) {M : Subgroup G
   have hα2 : MulAut.congr ε θ ^ 2 = 1 := by rw [_root_.sq, ← map_mul, hθθ, map_one]
   have hαo : MulAut.congr ε θ ∉
       (MulAut.conj : LinearFlag.projectiveSL r F →* MulAut _).range := fun h =>
-    hout ((FixedFourGroup.congr_mem_inner_iff ε θ).1 h)
+    hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv ε θ).1 h)
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp n' 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   have hαE := not_mem_semilinearAutGroup_of_lieModel_PSp hr hadm.2.1 hF hα2 hαo hαfix
   obtain ⟨χ, hχInn, hχE⟩ := exists_linearGraphCoordinate (F := F) hr
   have : IsSimpleGroup G := hset.1
@@ -178,7 +181,7 @@ theorem exists_mulAut_conj_of_nsRowGlobal_linearOdd (hset : SeitzSetting G L) {m
   obtain ⟨hty, -⟩ := hglob
   have hty' : LieModel (nsGlobal e) .PSL (2 * (m + 1) + 1) 2 1 := hty
   have hadm : StatedLieAdmissible .PSL (2 * (m + 1) + 1) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : nsGlobal e ≃* LinearFlag.projectiveSL (2 * (m + 1) + 1) F :=
@@ -191,11 +194,11 @@ theorem exists_mulAut_conj_of_nsRowGlobal_linearOdd (hset : SeitzSetting G L) {m
     rw [← map_mul, hθw, normalizerMonoidHom_mul_self (mul_self_inv_conj_eq_one htt g) hg, map_one]
   have hdt : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp (m + 1) K) * 1) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN
   have hdw : Nat.card (fixedSubgroup (MulAut.congr ε θw)) ∣
       2 * (Nat.card (StatedSp (m + 1) K) * 1) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg
   obtain ⟨H₁, C₁, hc₁, he₁⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
     le_rfl hF hKc (Or.inr rfl) hαt hdt
@@ -223,7 +226,7 @@ theorem unique_of_nsRowGlobal_linearOdd (hset : SeitzSetting G L) {m : ℕ} (hK 
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) →
       g ∈ normalizer (nsGlobal e : Set G) := by
   intro g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨β, hβ⟩ := exists_mulAut_conj_of_nsRowGlobal_linearOdd hset hK hm e ht hKt hglob htN g hg
   exact mem_normalizer_nsGlobal_of_conj_mulAut hset hK hm e ht hKt htN hg β hβ
@@ -252,7 +255,7 @@ theorem exists_mulAut_conj_of_nsRowGlobal_linearEven (hset : SeitzSetting G L) {
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hty' : LieModel (nsGlobal e) .PSL (2 * (m + 1)) 2 1 := hglob.1
   have hadm : StatedLieAdmissible .PSL (2 * (m + 1)) 2 1 :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : nsGlobal e ≃* LinearFlag.projectiveSL (2 * (m + 1)) F :=
@@ -272,7 +275,7 @@ theorem exists_mulAut_conj_of_nsRowGlobal_linearEven (hset : SeitzSetting G L) {
     have hdw : Nat.card (fixedSubgroup (MulAut.congr ε
         ((nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩))) ∣
           2 * (Nat.card (StatedSp (m + 1) K) * 1) := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg
     obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
       le_rfl hF hKc (Or.inl rfl) hαw hdw
@@ -284,7 +287,7 @@ theorem exists_mulAut_conj_of_nsRowGlobal_linearEven (hset : SeitzSetting G L) {
       have hδ : LinearFlag.dualAut (2 * (m + 1)) F =
           LinearFlag.conjAut (2 * (m + 1)) F 1 * LinearFlag.dualAut (2 * (m + 1)) F := by
         rw [map_one, one_mul]
-      rw [hδ, ← LinearPilot.mulAut_congr_eq_mul] at he
+      rw [hδ, ← mulAut_congr_eq] at he
       obtain ⟨E⟩ := CatLeafProof.nonempty_fixed_canonical_equiv le_rfl hF (by omega)
         (1 : GL (Fin (2 * (m + 1))) F) (Or.inl rfl)
       have hch := CatLeafProof.isCharacteristicP_matrixIsometryGroup_one (k := F)
@@ -315,7 +318,7 @@ theorem unique_of_nsRowGlobal_linearEven (hset : SeitzSetting G L) {m : ℕ} (hK
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) →
       g ∈ normalizer (nsGlobal e : Set G) := by
   intro g hg
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   obtain ⟨β, hβ⟩ :=
     exists_mulAut_conj_of_nsRowGlobal_linearEven hset hK hm e ht hKt hglob htN h2 g hg
@@ -337,7 +340,7 @@ theorem false_of_sp2mKindType_nsGlobal_linearOdd {G : Type} [Group G] [Finite G]
     {m : ℕ} (hK : Nat.card K = 2) (hm : 3 ≤ m) (e : L ≃* StatedSp (m + 1) K) {t : G}
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hty : Sp2mKindType (nsGlobal e) (m + 1) 1 .linearOdd) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hglob := nsRowGlobal_of_sp2mKindType_linearUnitary hset hK hm e ht hKt
     (Or.inr (Or.inr (Or.inl rfl))) hty
@@ -354,7 +357,7 @@ theorem false_of_sp2mKindType_nsGlobal_linearEven {G : Type} [Group G] [Finite G
       ∀ (g : G) (hg : g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G)),
       ¬ IsCharacteristicP 2
         (fixedSubgroup ((nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hg⟩))) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_nsGlobal e htC
   have hglob := nsRowGlobal_of_sp2mKindType_linearUnitary hset hK hm e ht hKt (Or.inl rfl) hty
   obtain ⟨hout, hfix⟩ := hglob.2 htN

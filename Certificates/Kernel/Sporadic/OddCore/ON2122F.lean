@@ -10,7 +10,6 @@ public import Certificates.Kernel.Sporadic.OddCore.ON2121
 public import Certificates.Kernel.Sporadic.OddCore.ON2123
 public import Certificates.Kernel.Sporadic.ON3.Elements
 public import CFSG.Certificates.Kernel.BfsPinUnpack
-public import CFSG.Certificates.Kernel.Spor.DecSLSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Sporadic.ONOddCore.GraphEnum
 import CFSG.Certificates.Kernel.Common.Harness
@@ -18,6 +17,9 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
 public import CFSG.Certificates.Kernel.Kc3E16TSound
+import CFSG.Certificates.Kernel.Spor.DecSLProved
+import Certificates.Kernel.Sporadic.OddCore.ON2127
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -37,7 +39,7 @@ theorem digits : digitsSLOK LiftResT.chars = true := by
   quickRfl
 
 theorem nats_eq : liftResNats = natsSL LiftResT.chars := by
-  rw [liftResNats, LiftResT.eq, natsOf_ofList digits]
+  rw [liftResNats, LiftResT.eq, DecSL.natsOf_ofList_proved digits]
 
 @[expose] noncomputable def YK : Array Nat := ((natsSL LiftResT.chars).take 480).toArray
 
@@ -59,14 +61,6 @@ theorem resArrs_get_eq {j : Nat} (hj : j < 3) : resArrs[j]! = RK j := by
   wd.foldr (fun l acc => CFSG.KC.Enum.pcomp n w (mask w)
     (if l - 1 < k then G (l - 1) else pidn n w) acc) (pidn n w)
 
-theorem getD_eq {gs : Array (Array Nat)} {i : Nat} {d : Array Nat} :
-    gs.getD i d = if i < gs.size then gs[i]! else d := by
-  by_cases h : i < gs.size
-  · simp only [h, ↓reduceIte]
-    rw [getElem!_pos gs i h]
-    simp [Array.getD, h]
-  · simp [Array.getD, h]
-
 theorem posArr_unpack {n w k : Nat} {G : Nat → Nat} {gs : Array (Array Nat)}
     (hid : idK n w (mask w) = true) (hcI : canonK n w (mask w) (n * w) (pidn n w) = true)
     (hs : gs.size = k)
@@ -84,7 +78,7 @@ theorem posArr_unpack {n w k : Nat} {G : Nat → Nat} {gs : Array (Array Nat)}
     have hl : gs.getD (l - 1) (CFSG.ONSchreier.Native.pid n) =
         unpack n w (if l - 1 < k then G (l - 1) else pidn n w) ∧
         canonK n w (mask w) (n * w) (if l - 1 < k then G (l - 1) else pidn n w) = true := by
-      rw [getD_eq, hs]
+      rw [ON2127.getD_eq, hs]
       by_cases h : l - 1 < k
       · simp only [h, ↓reduceIte]
         exact hg _ h
@@ -203,12 +197,9 @@ theorem ascB_spec : ∀ (l : List Nat), ascB l = true →
       have := ascB_spec (y :: l) h'.2 k (by simp only [List.length_cons] at hk ⊢; omega)
       simpa using this
 
-theorem getD_eq_getK (l : List Nat) {k : Nat} (hk : k < l.length) : l.getD k 0 = l[k] := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]
-
 theorem YK_get {k : Nat} (hk : k < YL.length) : YK[k]! = YL.getD k 0 := by
   have e : YK = YL.toArray := rfl
-  rw [e, getElem!_pos YL.toArray k (by simpa using hk), List.getElem_toArray, getD_eq_getK YL hk]
+  rw [e, getElem!_pos YL.toArray k (by simpa using hk), List.getElem_toArray, CFSG.getD_eq_getK YL hk]
 
 theorem YP_get (hlen : YL.length = 480) (hlt : ∀ y ∈ YL, y < 245520) {k : Nat} (hk : k < 480) :
     pg 18 (mask 18) YP k = YL.getD k 0 :=
@@ -217,7 +208,7 @@ theorem YP_get (hlen : YL.length = 480) (hlt : ∀ y ∈ YL, y < 245520) {k : Na
 
 theorem RK_get {j k : Nat} (hj : j < 3) (hk : k < 480) :
     (RK j)[k]! = pg 9 (mask 9) (PM2122.S j) k := by
-  rw [← resArrs_get_eq hj, resArrs_bind.2 j hj, Orb.unpack_get hk]
+  rw [← resArrs_get_eq hj, resArrs_bind.2 j hj, SporSch.unpack_getT hk]
 
 theorem RK_size {j : Nat} (hj : j < 3) : (RK j).size = 480 := by
   rw [← resArrs_get_eq hj, resArrs_bind.2 j hj, unpack, Array.size_ofFn]
@@ -232,7 +223,7 @@ theorem res_ok : liftResOK (wordArrs Data.MWords) = true := by
   have hY : ∀ k < 480, resY[k]! = YL.getD k 0 := fun k hk => by
     rw [resY_eq, YK_get (by rw [hlen]; exact hk)]
   have hYl : ∀ k < 480, YL.getD k 0 < 245520 := fun k hk => by
-    rw [getD_eq_getK YL (by omega)]
+    rw [CFSG.getD_eq_getK YL (by omega)]
     exact hlt _ (List.getElem_mem _)
   unfold liftResOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
@@ -261,10 +252,10 @@ theorem res_ok : liftResOK (wordArrs Data.MWords) = true := by
       (ON3.m_get hj _ (by rw [YP_get hlen hlt hk]; exact hYl k hk)).1]
 
 theorem localCert_eq : localCert = decodeCert (natsSL LocAutT.chars) := by
-  rw [localCert, LocAutT.eq, natsOf_ofList ON2123.digits]
+  rw [localCert, LocAutT.eq, DecSL.natsOf_ofList_proved ON2123.digits]
 
 theorem liftData_eq : liftData = decodeLifts (natsSL LiftsT.chars) := by
-  rw [liftData, LiftsT.eq, natsOf_ofList ON2121.digits]
+  rw [liftData, LiftsT.eq, DecSL.natsOf_ofList_proved ON2121.digits]
 
 @[expose] noncomputable def liftK (k i : Nat) : LiftEntry :=
   ((decodeCert (natsSL LocAutT.chars)).records.getD k default).lifts.getD i default
@@ -306,12 +297,12 @@ theorem dbl_unpack_of {n w w2 A B P : Nat}
   intro i hi1 hi2
   have hi : i < n + n := hsP ▸ hi2
   rw [← getElem!_pos (dbl n (unpack n w A) (unpack n w B)) i hi1,
-    ← getElem!_pos (unpack (n + n) w2 P) i hi2, Orb.unpack_get hi]
+    ← getElem!_pos (unpack (n + n) w2 P) i hi2, SporSch.unpack_getT hi]
   rcases Nat.lt_or_ge i n with hlt | hge
-  · rw [dbl_get_left hsA hlt, Orb.unpack_get hlt, h1 i hlt]
+  · rw [dbl_get_left hsA hlt, SporSch.unpack_getT hlt, h1 i hlt]
   · obtain ⟨t, rfl⟩ : ∃ t, i = n + t := ⟨i - n, by omega⟩
     have ht : t < n := by omega
-    rw [dbl_get_right hsA hsB ht, Orb.unpack_get ht, h2 t ht]
+    rw [dbl_get_right hsA hsB ht, SporSch.unpack_getT ht, h2 t ht]
 
 theorem dbl_unpack {A B P : Nat} (h : pairK A B P = true) :
     dbl 480 (unpack 480 9 A) (unpack 480 9 B) = unpack 960 10 P := by
@@ -331,11 +322,6 @@ theorem resLift_bind {e : LiftEntry} (hl : e.words.length = 3) :
       List.getD_eq_getElem _ _ hjl]
   rw [e1]
   exact posArr_res _
-
-theorem peq_self (n : Nat) (t : Array Nat) : peq n t t = true := by
-  rw [peq, allBelowN_iff]
-  intro i _
-  exact beq_self_eq_true _
 
 theorem resQPow_unpack : ∀ p : Nat, resQPow p = unpack 480 9 (qPowK p) ∧
     canonK 480 9 (mask 9) (480 * 9) (qPowK p) = true
@@ -371,7 +357,7 @@ theorem graph_of {k i : Nat} {P : Nat → Nat} (hk : graphK (liftK k i) P = true
   refine ⟨hc hO, ?_⟩
   have hp := posArr_unpack idK9 canonI9 hs hg liftData.qWord
   rw [hp.1, (resQPow_unpack _).1, liftData_eq, qW_eq, Nat.eq_of_beq_eq_true hq]
-  exact peq_self _ _
+  exact HNArr.peq_refl _ _
 
 theorem hn960 : 0 < 960 ∧ 960 + 1 < 2 ^ 10 ∧ 960 < 65536 := by norm_num
 

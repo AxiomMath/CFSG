@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim78S46
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -36,7 +39,7 @@ theorem le_P_of_inf_conj_P_eq_bot (hCen : BenderCenterInput) (hU : UnitaryTwoGen
     have hne' : T ⊓ Tg ≠ ⊥ := by rwa [inf_comm]
     obtain ⟨b, hbD, hbB, hb1⟩ := H.exists_mem_B_of_normalizes H.T_le_Q H.B_le_T
       H.M_le_normalizer_T (inf_le_left : T ⊓ Tg ≤ T) hne'
-      (fun t ht => mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
+      (fun t ht => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
     have : b ∈ B ⊓ Tg := ⟨hbB, hbD.2⟩
     rw [H.inf_B_conj_T_eq_bot hCen hU hBgB, Subgroup.mem_bot] at this
     exact hb1 this
@@ -49,7 +52,7 @@ theorem le_P_of_inf_conj_P_eq_bot (hCen : BenderCenterInput) (hU : UnitaryTwoGen
   have hQg : conjSubgroup g Q = Pg ⊔ Tg := by
     rw [H.Q_eq_sup]
     exact Subgroup.map_sup _ _ _
-  have hTgNPg : Tg ≤ Subgroup.normalizer (Pg : Set G) := le_normalizer_of_comm fun s hs a ha =>
+  have hTgNPg : Tg ≤ Subgroup.normalizer (Pg : Set G) := shift_le_normalizer_of_comm fun s hs a ha =>
     H.conj_T_le_centralizer_conj_P g s hs a ha
   have hBgNormal : ∀ m ∈ conjSubgroup g M, ∀ b ∈ Bg, m * b * m⁻¹ ∈ Bg := fun m hm b hb =>
     (Subgroup.mem_normalizer_iff.mp
@@ -79,7 +82,7 @@ theorem le_P_of_inf_conj_P_eq_bot (hCen : BenderCenterInput) (hU : UnitaryTwoGen
       rw [e]
       exact hBgNormal s' hs'M _ hw
     rw [hQg] at hs
-    obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_of_mem_sup hTgNPg hs
+    obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_of_sup hTgNPg hs
     have hs₁M : s₁ ∈ conjSubgroup g M := by
       rw [hPgdef, mem_conjSubgroup] at hs₁
       rw [mem_conjSubgroup]
@@ -142,7 +145,7 @@ theorem tim78_4_7 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
       have hne'' : T ⊓ conjSubgroup g P ≠ ⊥ := by rwa [inf_comm]
       obtain ⟨b, hbD, hbB, hb1⟩ := H.exists_mem_B_of_normalizes H.T_le_Q H.B_le_T
         H.M_le_normalizer_T (inf_le_left : T ⊓ conjSubgroup g P ≤ T) hne''
-        (fun t ht => mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNPg ht))
+        (fun t ht => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNPg ht))
       have : b ∈ B ⊓ conjSubgroup g P := ⟨hbB, hbD.2⟩
       rw [hBPg, Subgroup.mem_bot] at this
       exact hb1 this

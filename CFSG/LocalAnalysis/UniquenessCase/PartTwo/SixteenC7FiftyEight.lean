@@ -51,7 +51,7 @@ theorem exists_noncyclic_seven_fix {M V₀ V L : Subgroup G} (hV : IsElemAbelian
   · refine s16c7_not_isCyclic_of_elemAbelian (by norm_num) hBel ?_
     omega
   · rw [hbar]
-    have hsq := s15_Infra_vtil_sq_eq_one V₀ V hV
+    have hsq := s15_LP_vtil_sq_eq_one V₀ V hV
     have h8 : Nat.card ↥(fixV Q) = 2 ^ rk ↥(fixV Q) := card_eq_two_pow hsq (fixV Q)
     rw [h8] at hfix
     by_contra hlt

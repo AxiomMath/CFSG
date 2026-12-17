@@ -2,6 +2,10 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,11 +32,6 @@ theorem NoPQuotient.of_surjective {p : ℕ} {X Y : Type*} [Group X] [Group Y] (f
   have : x ∈ N.comap f := this ▸ mem_top x
   exact this
 
-private theorem orderOf_conj' {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
 private theorem closure_pPrime_normal {X : Type*} [Group X] (p : ℕ) :
     (Subgroup.closure {x : X | ¬ p ∣ orderOf x}).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -40,7 +39,7 @@ private theorem closure_pPrime_normal {X : Type*} [Group X] (p : ℕ) :
   | mem x hx =>
     apply Subgroup.subset_closure
     show ¬ p ∣ orderOf (g * x * g⁻¹)
-    rw [orderOf_conj']
+    rw [Monster.GMS.orderOf_conj_aux]
     exact hx
   | one => simp
   | mul x y _ _ ihx ihy =>
@@ -217,49 +216,13 @@ theorem commutator_le_of_gen {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.
   have h2 := inv_mem this
   simpa [commutatorElement_def, mul_assoc] using h2
 
-theorem commutator_le_left_of_normalizes {G : Type*} [Group G] {Q L : Subgroup G}
-    (hL : L ≤ normalizer (Q : Set G)) : ⁅Q, L⁆ ≤ Q := by
-  rw [Subgroup.commutator_le]
-  intro q hq l hl
-  have h1 : l * q⁻¹ * l⁻¹ ∈ Q := by
-    have := (Subgroup.mem_normalizer_iff.mp (hL hl) q⁻¹).mp (inv_mem hq)
-    exact this
-  have := mul_mem hq h1
-  simpa [commutatorElement_def, mul_assoc] using this
-
-theorem le_normalizer_commutator {G : Type*} [Group G] {Q L : Subgroup G}
-    (hL : L ≤ normalizer (Q : Set G)) : L ≤ normalizer ((⁅Q, L⁆ : Subgroup G) : Set G) := by
-  have key : ∀ l ∈ L, ∀ x ∈ (⁅Q, L⁆ : Subgroup G), l * x * l⁻¹ ∈ (⁅Q, L⁆ : Subgroup G) := by
-    intro l hl x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨q, hq, l', hl', rfl⟩ := hx
-      have h1 : l * q * l⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp (hL hl) q).mp hq
-      have h2 : l * l' * l⁻¹ ∈ L := mul_mem (mul_mem hl hl') (inv_mem hl)
-      have := Subgroup.commutator_mem_commutator h1 h2
-      convert this using 1
-      simp only [commutatorElement_def]; group
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have := mul_mem ihx ihy
-      simpa [mul_assoc] using this
-    | inv x _ ih =>
-      have := inv_mem ih
-      simpa [mul_assoc] using this
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key l hl x, fun hx => ?_⟩
-  have := key l⁻¹ (inv_mem hl) _ hx
-  simpa [mul_assoc] using this
-
 theorem prime_residual_central_commutator_saturation {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {Q L : Subgroup G} (hQ : IsPGroup p Q) (hL : L ≤ normalizer (Q : Set G))
     (hno : NoPQuotient p L) (hU : ⁅Q, L⁆ ≤ Subgroup.centralizer (Q : Set G)) :
     ⁅⁅Q, L⁆, L⁆ = ⁅Q, L⁆ := by
-  have hUQ : ⁅Q, L⁆ ≤ Q := commutator_le_left_of_normalizes hL
+  have hUQ : ⁅Q, L⁆ ≤ Q := comm_le_of_le_normalizer hL
   have hWU : ⁅⁅Q, L⁆, L⁆ ≤ ⁅Q, L⁆ :=
-    commutator_le_left_of_normalizes (le_normalizer_commutator hL)
+    comm_le_of_le_normalizer (AGLEmbedding.le_normalizer_commutator_of_le_normalizer hL)
   refine le_antisymm hWU ?_
   refine commutator_le_of_gen (p := p) (U := ⁅Q, L⁆) hUQ hWU (hQ.to_le hUQ) ?_
     hno.closure_eq_ambient le_rfl le_rfl hL

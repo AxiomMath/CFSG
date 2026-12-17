@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuter
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.RankThree.PartOne.TCB.Final
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -35,17 +37,6 @@ theorem orderOf_eq_three_pow_of_pow_three_eq_one {G : Type*} [Monoid G] {α : G}
   rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hα) with h | h
   · exact ⟨0, by rw [h, pow_zero]⟩
   · exact ⟨1, by rw [h, pow_one]⟩
-
-theorem exists_mul_ne_mul_of_center_eq_bot {K : Type*} [Group K] [Nontrivial K]
-    (hZ : Subgroup.center K = ⊥) : ∃ a b : K, a * b ≠ b * a := by
-  by_contra hc'
-  have hc : ∀ a b : K, a * b = b * a := fun a b => by_contra fun h => hc' ⟨a, b, h⟩
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne K
-  have hone : ∀ z : K, z = 1 := fun z => by
-    have hz : z ∈ Subgroup.center K := Subgroup.mem_center_iff.2 fun g => hc g z
-    rw [hZ] at hz
-    exact Subgroup.mem_bot.1 hz
-  exact hxy ((hone x).trans (hone y).symm)
 
 theorem mem_inner_of_pow_three_of_lieModel (hLie : LieOrderFormulasInput)
     (hb : CFSG.AGLEmbedding.OuterSylow.OuterFixedOrderBound)
@@ -93,7 +84,7 @@ theorem r891GrossCoreOrderThree_of_residual
             GrossThreeInnerOrderThree K) :
     R891GrossCoreOrderThree := by
   intro K _ _ hs hZ hcat h3 α hα P hP hfix
-  have hnab := exists_mul_ne_mul_of_center_eq_bot hZ
+  have hnab := exists_ne_comm_of_center_eq_bot hZ
   refine exists_eq_conj_of_isSylowOf_top_of_mem_inner hZ α
     (orderOf_eq_three_pow_of_pow_three_eq_one hα) P hP hfix ?_
   rcases CFSG.RankThree.PartOne.PlaneCases.catalog_cases
@@ -113,7 +104,7 @@ theorem r891GrossCoreOrderThree_of_residual
         CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
         CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBound_holds hadm hmodel ht
         (fun hr => hres K t n ℓ f hadm hmodel hr hs hZ h3) h3 hα hP hfix
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     refine CFSG.AGLEmbedding.OuterSylow.mem_inner_of_not_dvd_card_outer Nat.prime_three ?_ hα
     rw [Nat.card_congr (equivalence (e.trans e')).toEquiv]

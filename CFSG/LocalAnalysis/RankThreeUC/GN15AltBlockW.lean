@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.GN15AltBlockI532
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
 public import CFSG.LocalAnalysis.RankThreeUC.GN15AltBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbeddingD2.GN
   CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56
   CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542 CFSG.AGLEmbedding CFSG.RankThree.PartTwo Equiv
-open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound (le_closure_odd_of_isShort2 mem_normalizer_sup)
+open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound (le_closure_odd_of_isShort2)
 open CFSG.HardMathSupport.Cooperstein.Coordinator (GF2EightFive)
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (altHeart_irreducible)
 open scoped commutatorElement
@@ -103,7 +105,7 @@ theorem commutator_gnV_le_of_isBlock2 (hX : GNSetting X T)
   have hKbN_Z : Kb ≤ Subgroup.normalizer (blockZ Kb : Set X) :=
     (Subgroup.le_centralizer_iff.1 hZc).trans (Subgroup.centralizer_le_normalizer _)
   rcases hirr (blockU Kb ⊓ U ⊔ blockZ Kb) le_sup_right (sup_le inf_le_left inf_le_left)
-      (fun y hy => mem_normalizer_sup (hKbN_S hy) (hKbN_Z hy)) with h | h
+      (fun y hy => mem_normalizer_sup' (hKbN_S hy) (hKbN_Z hy)) with h | h
   ·
     exfalso
     apply hnt
@@ -186,7 +188,7 @@ theorem commutator_gnV_le_of_block (hX : GNSetting X T) (h5 : 5 ≤ n) (hCK : gn
       commutatorElement_eq_one_iff_mul_comm.2 (Subgroup.mem_centralizer_iff.1 hc v hv)
     rw [this]; exact U.one_mem⟩
   have hKerN : (Ker.subgroupOf K).Normal :=
-    normal_subgroupOf_of_forall_conj_mem hKerK fun k hk y hy =>
+    normal_of_normIn hKerK fun k hk y hy =>
       ⟨K.mul_mem (K.mul_mem hk (hKerK hy)) (K.inv_mem hk), fun v hv => by
         have e : ⁅v, k * y * k⁻¹⁆ = k * ⁅k⁻¹ * v * k, y⁆ * k⁻¹ := by
           simp only [commutatorElement_def]; group

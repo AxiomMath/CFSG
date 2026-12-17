@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.PuL4GraphUni
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutGraph
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -150,7 +151,7 @@ theorem false_of_graph_alt4 {N : Type} [Group N] [Finite N] (H : Subgroup N) [H.
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) (hN : SectionalTwoRankLE N 4) :
     False := by
   have hk2 : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hk2
   obtain ⟨r, hmr, σ, hker⟩ := exists_sp_cover (A := N) (a := t) (L := L) (m := 4) le_rfl hk2
     hodd (rhoOf_injective hs.faithful e) (isComponentOf_map_rho hs e) (B := A)
@@ -230,7 +231,7 @@ theorem false_of_graph_nonsplit4 {N : Type} [Group N] [Finite N] (H : Subgroup N
     (hτ : MulAut.congr e (MulAut.conjNormal t : MulAut ↥H) =
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) : False := by
   have hchar : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   obtain ⟨-, E, _, _, hE, ⟨eL⟩⟩ :=
     CFSG.ComponentClassification.OddSelector.selectorRowO_of_nonsplit
       (W := H) (a := t) (L := L) hodd (rhoOf_injective hs.faithful e)
@@ -260,7 +261,7 @@ theorem false_of_graph_split4 {N : Type} [Group N] [Finite N] (H : Subgroup N) [
     (hτ : MulAut.congr e (MulAut.conjNormal t : MulAut ↥H) =
       LinearFlag.conjAut 4 F A * LinearFlag.dualAut 4 F) : False := by
   have hchar : ringChar F ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   obtain ⟨p, f, hp, hpodd, hf, hF⟩ :=
     CFSG.ComponentClassification.CatalogueBLinearHigherB.exists_odd_prime_pow_card F hchar
   have hp2 : p ≠ 2 := by rintro rfl; exact (Nat.not_odd_iff_even.mpr even_two) hpodd
@@ -351,7 +352,7 @@ theorem false_of_uni_not_diag {N : Type} [Group N] [Finite N] (H : Subgroup N) [
   · have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     exact B2.PuL4GraphUniAlt.false_of_sp_cover hs htH h2 (eLX.symm.toMonoidHom.comp ρ)
       (fun x hx => hρk (MonoidHom.mem_ker.mpr
         ((MulEquiv.map_eq_one_iff eLX.symm).mp

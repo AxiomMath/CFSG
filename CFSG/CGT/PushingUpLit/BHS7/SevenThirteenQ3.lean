@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.BHS7.QuotModuleW
 public import CFSG.CGT.PushingUpLit.BHS7.QuotAmbient
 public import CFSG.CGT.PushingUpLit.BHS6.OffenderNormalizes
 public import CFSG.CGT.PushingUpLit.BHS7.QuotBlock
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -17,14 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.A1b CFSG.QuasithinUnique CFSG.RankT
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ]
-
-theorem isPGroup_autOn {R V : Subgroup Γ} (hR : IsPGroup 2 ↥R) : IsPGroup 2 ↥(autOn R V) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hR
-
-theorem autOn_sup {X Z V : Subgroup Γ} (hX : X ≤ Subgroup.normalizer (V : Set Γ))
-    (hZ : Z ≤ Subgroup.normalizer (V : Set Γ)) : autOn (X ⊔ Z) V = autOn X V ⊔ autOn Z V := by
-  unfold autOn
-  rw [Subgroup.subgroupOf_sup hX hZ, Subgroup.map_sup]
 
 @[expose] noncomputable def preSub (V A : Subgroup Γ) (Y : Subgroup (MulAut ↥V)) : Subgroup Γ :=
   A ⊓ (Y.comap (conjAct V)).map (Subgroup.normalizer (V : Set Γ)).subtype
@@ -73,7 +66,7 @@ theorem false_of_offQ {G T E H P M V W : Subgroup Γ}
   have hHK : HK ≤ K := autOn_le_autOn V hHG
   have hKPE : K ≤ PK ⊔ EK := by
     have h1 : autOn G V ≤ autOn (P ⊔ E) V := autOn_le_autOn V hPE
-    rwa [autOn_sup hPV hEV] at h1
+    rwa [H13.autOn_sup_eq_sup_autOn hPV hEV] at h1
   have hEgen : EK ≤ Subgroup.closure {x | x ∈ EK ∧ Odd (orderOf x)} := by
     have h1 : opResidual 2 EK = EK := by
       rw [hEKdef, opResidual_autOn hEV, opResidual_eq_of_isBTBlock hE]
@@ -97,14 +90,14 @@ theorem false_of_offQ {G T E H P M V W : Subgroup Γ}
   set RK : Subgroup (MulAut ↥V) := autOn (pCoreOf 2 P) V with hRKdef
   have hRT : RK ≤ TK := autOn_le_autOn V hOT
   have hR2 : IsPGroup 2 ↥RK :=
-    isPGroup_autOn (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 P)
+    H13.autOn_isPGroup (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 P)
   have hkeyR : ∀ g : ↥(Subgroup.normalizer (V : Set Γ)), (g : Γ) ∈ P → ∀ y ∈ RK,
       conjAct V g * y * (conjAct V g)⁻¹ ∈ RK := by
     intro g hg y hy
     obtain ⟨x, hxO, rfl⟩ := mem_autOn_iff.mp hy
     refine mem_autOn_iff.mpr ⟨g * x * g⁻¹, ?_, ?_⟩
     · show (g : Γ) * x * (g : Γ)⁻¹ ∈ pCoreOf 2 P
-      exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf_self P hg) x).mp hxO
+      exact (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore P hg) x).mp hxO
     · rw [map_mul, map_mul, map_inv]
   have hPR : PK ≤ Subgroup.normalizer (RK : Set (MulAut ↥V)) := by
     intro g' hg'
@@ -177,7 +170,7 @@ theorem false_of_offQ {G T E H P M V W : Subgroup Γ}
     have hxX : (x : Γ) ∈ X := mem_preSub.mpr ⟨hxT, x.2, le_qSubQ hBmin hb⟩
     have h1 := commutator_mem_centralizer_opResidual hG hT hE hVQ hGV hne hMP.syl hPE hW hXT hXn
       hXE ⟨hxX, hxO⟩ (Subgroup.mem_subgroupOf.mp hw)
-    rw [hfixeq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, conjAct_apply', Subgroup.coe_inv]
+    rw [hfixeq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv]
     exact h1.2
   have hf2 : ∀ c ∈ B, (∀ w ∈ Wv, c w * w⁻¹ ∈ BHS5.fixOp K) → c ∈ RK := by
     intro c hc hcw
@@ -185,7 +178,7 @@ theorem false_of_offQ {G T E H P M V W : Subgroup Γ}
     refine mem_autOn_iff.mpr ⟨t, ?_, rfl⟩
     refine hW.cen_le t htT fun w hw => ?_
     have h1 := hcw ⟨w, hW.le_V hw⟩ (Subgroup.mem_subgroupOf.mpr hw)
-    rw [hfixeq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, conjAct_apply', Subgroup.coe_inv] at h1
+    rw [hfixeq, Subgroup.mem_subgroupOf, Subgroup.coe_mul, AutOn.coe_conjAct_apply, Subgroup.coe_inv] at h1
     refine ⟨?_, Subgroup.centralizer_le (opResidual_mono 2 hPG) h1⟩
     have hwV : w ∈ V := hW.le_V hw
     have htw : (t : Γ) * w * (t : Γ)⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp t.2 w).mp hwV

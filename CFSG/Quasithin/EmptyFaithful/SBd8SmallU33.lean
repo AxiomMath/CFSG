@@ -13,9 +13,7 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSp
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B69Core
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -78,7 +76,7 @@ theorem trioShape_U33
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
   obtain ⟨g⟩ := CFSG.Quasithin.H13.nonempty_g2Two_commutator_equiv hF
   exact TrioShape.of_equiv_sylow (e.trans (g.trans u33EquivSubG2.symm)).symm
-    CFSG.Quasithin.GoldS146R.isSylowTwoOf_u33_T trioShape_u33G hU
+    GoldC3.u33_isSylowT trioShape_u33G hU
 
 omit [Finite X] in
 theorem trioIsPSU33

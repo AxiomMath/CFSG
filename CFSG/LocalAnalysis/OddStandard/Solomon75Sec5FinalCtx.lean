@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5FinalGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +119,7 @@ theorem zbar_ne_one (h : Sec5Ctx X n z N A M) : h.zbar ≠ 1 := by
     exact h1
   have h3 := (QuotientGroup.eq_one_iff _).1 h2
   have h4 : z ∈ oddCoreOf A := mem_oddCoreOf_iff.2 ⟨h.hzA, h3⟩
-  have h5 := eq_one_of_sq_eq_one_of_mem_odd (odd_card_oddCoreOf A) h4 h.sq_z
+  have h5 := eq_one_of_mul_self_of_odd (odd_card_oddCoreOf A) h4 h.sq_z
   have := h.hz
   rw [h5, orderOf_one] at this
   exact absurd this (by norm_num)
@@ -176,7 +177,7 @@ theorem exists_data_of_involution (h : Sec5Ctx X n z N A M) {w : X} (hwN : w ∈
     have h5 : w ∈ oddCoreOf N := by
       rw [hwao]
       exact mul_mem (h.oddCoreOf_le_oddCoreOf h4) ho
-    exact hw1 (eq_one_of_sq_eq_one_of_mem_odd hodd h5 hw2)
+    exact hw1 (eq_one_of_mul_self_of_odd hodd h5 hw2)
   refine ⟨a, ha, ⟨o, ho, hwao⟩, ?_, ?_⟩
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [sq]; exact hsqA) hne1
@@ -203,7 +204,7 @@ theorem exists_data_of_involution (h : Sec5Ctx X n z N A M) {w : X} (hwN : w ∈
         _ = z * (p * z) * p := by rw [hzp]
         _ = (z * p) * (z * p) := by group
         _ = 1 := h6
-    have hp1 := eq_one_of_sq_eq_one_of_mem_odd hodd hpO hpp
+    have hp1 := eq_one_of_mul_self_of_odd hodd hpO hpp
     apply hwz
     rw [hwzp, hp1, mul_one]
 

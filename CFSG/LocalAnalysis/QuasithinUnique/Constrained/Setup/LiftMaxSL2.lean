@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftMaxTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -45,7 +46,7 @@ theorem localNormalizer_coatom_of {N : Type*} [Finite G] [Group N] {T L : Subgro
   · rw [hloc]
     have h1 : N' < ⊤ := hcoat'.lt_top
     have := (Subgroup.map_lt_map_iff_of_injective L.subtype_injective).2 h1
-    rwa [map_top_subtype] at this
+    rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
   · intro Y hNY hYL
     have h1 : N' ≤ Y.subgroupOf L := by
       intro x hx
@@ -55,7 +56,7 @@ theorem localNormalizer_coatom_of {N : Type*} [Finite G] [Group N] {T L : Subgro
       exact hNY this
     rcases hcoat'.le_iff.1 h1 with h | h
     · right
-      rw [← Subgroup.map_subgroupOf_eq_of_le hYL, h, map_top_subtype]
+      rw [← Subgroup.map_subgroupOf_eq_of_le hYL, h, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     · left
       rw [hloc, ← h, Subgroup.map_subgroupOf_eq_of_le hYL]
   · rw [hloc]
@@ -63,26 +64,12 @@ theorem localNormalizer_coatom_of {N : Type*} [Finite G] [Group N] {T L : Subgro
     rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
     exact hidx'
 
-theorem charP_two_of_card_pow {F : Type*} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : p.Prime := CharP.char_is_prime F p
-  have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨k, hk, hpk⟩ := FiniteField.card F p
-  have h1 : p ^ (k : ℕ) = 2 ^ n := by rw [← hpk, hF]
-  have : p ∣ 2 ^ n := by
-    rw [← h1]
-    exact dvd_pow_self p k.pos.ne'
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 (hpp.dvd_of_dvd_pow this)
-  subst hp2
-  exact hp
-
 theorem localNormalizer_coatom [Finite G] {F : Type} [Field F] [Fintype F] {n : ℕ}
     (hF : Fintype.card F = 2 ^ n) {T L : Subgroup G} (hU : IsSylowOf 2 (T ⊓ L) L)
     (θ : ↥L ≃* SL(2, F)) :
     localNormalizer T L < L ∧ (∀ Y : Subgroup G, localNormalizer T L ≤ Y → Y ≤ L →
       Y = localNormalizer T L ∨ Y = L) ∧ (localNormalizer T L).relIndex L = 2 ^ n + 1 := by
-  have : CharP F 2 := charP_two_of_card_pow hF
+  have : CharP F 2 := charP_two_of_card_pow_nl2 hF
   refine localNormalizer_coatom_of hU θ (m := 2 ^ n + 1) fun Q' => ?_
   obtain ⟨g, -, -, hcoat, -, hidx⟩ :=
     (SL2Modules.sl2_defining_characteristic_Sylow_normalizer_maximal_Borel (F := F)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension212Group
 public import CFSG.CGT.Stroth77.Extension25Common
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -292,7 +293,7 @@ theorem exists_torusBasis_idx4_of_data (hk : ∀ i, 1 ≤ τ.k i) (hBC : B ≤ C
       rw [inv_mul_cancel_right] at this
       exact this
   have hcard : Nat.card (Torus K) = Nat.card C := by
-    rw [card_torus, hrel, D.card, hK0, hK1, hK2]
+    rw [CFSG.CGT.Stroth77.natCard_torus, hrel, D.card, hK0, hK1, hK2]
     rw [show τ.k 0 + (τ.k 1 + 1) + (τ.k 2 + 1) = (τ.k 0 + τ.k 1 + τ.k 2) + 2 by ring, pow_add]
     ring
   obtain ⟨E, hE⟩ := exists_torusEquiv_Idx4 hcomm x hx hgen hcard

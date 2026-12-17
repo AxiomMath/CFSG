@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.StandardType.GGF4QGeFourInputs
 public import CFSG.ClassicalInvolution.WeakCT.F4Even
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6Chain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Model
 
 public section

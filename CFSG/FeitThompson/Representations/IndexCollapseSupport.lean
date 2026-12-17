@@ -2,6 +2,11 @@ module
 
 public import CFSG.FeitThompson.Representations.TypeThreeFourPrincipalRowProjection
 import CFSG.FeitThompson.Representations.AbelianByAbelianFrobeniusCharacters
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,7 +84,7 @@ theorem exists_mem_Irr_axis [Fintype L] :
     rw [← Finset.card_pos]
     have hppos : 0 < p - 1 := by have := hc.three_le_p; omega
     have hvpos : 0 < (⁅U, U⁆ : Subgroup L).relIndex U :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     rcases Nat.eq_zero_or_pos T.card with h0 | h0
     · rw [h0, zero_mul] at hcard
       exact absurd hcard.symm (Nat.mul_ne_zero hppos.ne' hvpos.ne')
@@ -293,7 +298,7 @@ theorem isScalarCoreConfig_hallCoreLineFamily
   have hf := hallCoreQuotBotHom_injective M
   have hqprime : (Nat.card W₁).Prime := hcfg0.prime_natCard_W₁
   have hpprime : (Nat.card W₂).Prime := h₅ G hG M U W₁ W₂ hM (by tauto) hc
-  have hcardB : Nat.card (W₁.subgroupOf M) = Nat.card W₁ := natCard_subgroupOf_eq_of_le hc.le_M_W₁
+  have hcardB : Nat.card (W₁.subgroupOf M) = Nat.card W₁ := LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   set b' : ↥M := ⟨b, hc.le_M_W₁ hb.1⟩ with hb'
   have hmapB : ∀ g : ↥M, (Subgroup.zpowers g).map M.subtype = Subgroup.zpowers (g : G) := fun g =>
     MonoidHom.map_zpowers _ _
@@ -367,7 +372,7 @@ theorem isScalarCoreConfig_hallCoreLineFamily
   · have hhall := hcfg.hall_B
     rw [hcardB] at hhall
     rwa [hcfg.isComplement'_J_B.index_eq_card] at hhall
-  · rw [centralizer_coe_eq_centralizer_singleton hBgen.symm]
+  · rw [centralizer_coe_eq_of_zpowers_eq hBgen.symm]
     exact hcfg.inf_centralizer_U_eq_bot _ hbmem hb1
   · rw [hHcard]
     exact (h₁ G hG M U W₁ W₂ hM htype hc).2.1
@@ -388,7 +393,7 @@ theorem isScalarCoreConfig_hallCoreLineFamily
     rw [← Subgroup.card_map_of_injective hf, hmapLine, hcard]
   · intro g hg i
     rw [hmapConj]
-    exact (FreeCore.mem_normalizer_iff_map _ _).1 (hUnorm _ (Subgroup.mem_subgroupOf.1 hg))
+    exact (mem_normalizer_iff_map_eq _ _).1 (hUnorm _ (Subgroup.mem_subgroupOf.1 hg))
   · intro i heq
     rw [lineFixer_hallCoreLineFamily hEH] at heq
     have h1 := Subgroup.relIndex_subgroupOf (H := U ⊓ centralizer

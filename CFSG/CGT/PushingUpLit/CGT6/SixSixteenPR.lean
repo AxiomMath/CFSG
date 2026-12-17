@@ -78,10 +78,10 @@ theorem oTwoIn_normalizer_eq_of_normalized_j [Finite G] {Y R S J : Subgroup G}
   set P : Subgroup G := oTwoIn N with hP
   have hYN : Y ≤ N := Glue.le_normalizer_of_isSylowOf_centralizerModCore hR
   have hRP : R ≤ P := le_oTwoIn_of_isPGroup Subgroup.le_normalizer hR.2.1 le_rfl
-  have hP2 : IsPGroup 2 P := ThreeFromEight.isPGroup_oTwoIn _
+  have hP2 : IsPGroup 2 P := SixThree.isPGroup_oTwoIn _
   have hPN : P ≤ N := SixThree.oTwoIn_le N
   have hNP : N ≤ Subgroup.normalizer (P : Set G) :=
-    Subgroup.le_normalizer.trans (SixThree.normalizer_le_normalizer_oTwoIn N)
+    Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn N)
   have hPS : P ≤ S := Nine.le_of_isSylowOf_of_normal hS hP2 hPN hNP
   have hYP : Y ≤ Subgroup.normalizer (P : Set G) := hYN.trans hNP
   have hRY : R ≤ Subgroup.normalizer (Y : Set G) := fun r hr => (hR.1 hr).1

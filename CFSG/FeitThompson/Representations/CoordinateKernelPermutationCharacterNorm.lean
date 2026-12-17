@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Complement
 public import CFSG.FeitThompson.Representations.ClassFunctionInductionTransitivity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,10 +41,6 @@ lemma sum_extendByZero_one [Fintype L] (I : Subgroup L) :
   congr 1
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-lemma mem_conj_smul_iff {g x : L} {I : Subgroup L} :
-    x ∈ MulAut.conj g • I ↔ g⁻¹ * x * g ∈ I := by
-  simp [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.conj, mul_assoc]
-
 lemma conj_smul_le_of_le_normal {D I : Subgroup L} [D.Normal] (hID : I ≤ D) (g : L) :
     MulAut.conj g • I ≤ D := fun x hx => by
   have h : g⁻¹ * x * g ∈ D := hID (mem_conj_smul_iff.1 hx)
@@ -61,11 +59,6 @@ lemma conj_smul_eq_self {D K : Subgroup L} [IsMulCommutative D] (hKD : K ≤ D) 
       simpa [mul_assoc] using this
     rwa [conj_eq_self_of_mem hd hxD] at h
   · exact mem_conj_smul_iff.2 (by rwa [conj_eq_self_of_mem hd (hKD hx)])
-
-lemma card_mul_relIndex {D I : Subgroup L} (hID : I ≤ D) :
-    Nat.card I * I.relIndex D = Nat.card D := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hID).toEquiv]
-  exact Subgroup.card_mul_index _
 
 lemma index_eq_card_mul_relIndex {D B I : Subgroup L} (hDB : D.IsComplement' B) (hID : I ≤ D) :
     I.index = Nat.card B * I.relIndex D := by

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoFlag
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoAdj
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -88,48 +92,10 @@ private lemma rckRPdp_B_adjoint {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
     rw [hmat]
   rw [h1, h2]
 
-private lemma rckRPdp_rank_fromBlocks_one_zero (F : Type) [Field F] (r s : ℕ) :
-    (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)).rank = r := by
-  classical
-  have h : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)) =
-      Matrix.diagonal (Sum.elim (fun _ : Fin r => (1 : F)) (fun _ : Fin s => (0 : F))) := by
-    rw [← Matrix.fromBlocks_diagonal, Matrix.diagonal_one, Matrix.diagonal_zero]
-  rw [h, Matrix.rank_diagonal, Fintype.card_subtype, Finset.card_filter, Fintype.sum_sum_type]
-  simp
-
-private lemma rckRPdp_rank_map_ringHom {F E : Type} [Field F] [Field E] (φ : F →+* E) {m : Type}
-    [Fintype m] [DecidableEq m] (M : Matrix m m F) : (M.map φ).rank = M.rank := by
-  classical
-  obtain ⟨V, U, e, hV, hU, h⟩ := Matrix.exists_rank_normal_form M
-  have hVf : IsUnit (V.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hV.map φ.mapMatrix)
-  have hUf : IsUnit (U.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hU.map φ.mapMatrix)
-  have hE : (M.map φ).rank = ((V.map φ) * (M.map φ) * (U.map φ)).rank := by
-    rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hUf,
-      Matrix.rank_mul_eq_right_of_isUnit_det _ _ hVf]
-  have h1 : (V * M * U).map φ =
-      ((Matrix.fromBlocks (1 : Matrix (Fin M.rank) (Fin M.rank) F) 0 0
-        (0 : Matrix (Fin (Fintype.card m - M.rank)) (Fin (Fintype.card m - M.rank)) F)).submatrix
-          e e).map φ := by rw [h]
-  simp only [Matrix.map_mul, ← Matrix.submatrix_map, Matrix.fromBlocks_map,
-    Matrix.map_one _ (map_zero φ) (map_one φ), Matrix.map_zero _ (map_zero φ)] at h1
-  rw [hE, h1, Matrix.rank_submatrix, rckRPdp_rank_fromBlocks_one_zero]
-
-private lemma rckRPdp_rank_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) {G : Matrix ι ι F} (hG : IsUnit G.det) (M : Matrix ι ι F) :
-    Matrix.rank (formAdj σ G M) = Matrix.rank M := by
-  have hX : (G⁻¹ * Matrix.transpose (M.map σ)).rank = M.rank := by
-    rw [Matrix.rank_mul_eq_right_of_isUnit_det G⁻¹ (Matrix.transpose (M.map σ))
-      (Matrix.isUnit_nonsing_inv_det G hG), Matrix.rank_transpose,
-      rckRPdp_rank_map_ringHom σ M]
-  unfold formAdj
-  rw [Matrix.rank_mul_eq_left_of_isUnit_det G (G⁻¹ * Matrix.transpose (M.map σ)) hG, hX]
-
 private lemma rckRPdp_finrank_range {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (M : Matrix ι ι F) :
     Module.finrank F (LinearMap.range (Matrix.toLin' M)) = M.rank := by
-  rw [Matrix.range_toLin', ← Matrix.rank_eq_finrank_span_cols]
+  exact Matrix.finrank_range_mulVecLin M
 
 private lemma rckRPdp_finrank_ker_map_sigma {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (σ : F →+* F) (M : Matrix ι ι F) :
@@ -140,7 +106,7 @@ private lemma rckRPdp_finrank_ker_map_sigma {ι F : Type} [Fintype ι] [Decidabl
   have h2 := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
   have h3 : Module.finrank F (LinearMap.range (Matrix.toLin' (M.map σ))) =
       Module.finrank F (LinearMap.range (Matrix.toLin' M)) := by
-    rw [rckRPdp_finrank_range, rckRPdp_finrank_range, rckRPdp_rank_map_ringHom σ M]
+    rw [rckRPdp_finrank_range, rckRPdp_finrank_range, ClassicalPosition.brd_rank_map_ringHom σ M]
   omega
 
 private lemma rckRPdp_perp_ker_eq_orthogonal {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -150,7 +116,7 @@ private lemma rckRPdp_perp_ker_eq_orthogonal {ι F : Type} [Fintype ι] [Decidab
         (LinearMap.ker (Matrix.toLin' (M.map σ))) := by
   ext v
   simp only [rckRPdp_mem_perp, LinearMap.BilinForm.mem_orthogonal_iff, LinearMap.mem_ker,
-    Matrix.toLin'_apply, Matrix.toBilin'_apply']
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toBilin'_apply']
   constructor
   · intro hv w hw
     have hu : M *ᵥ (fun j => σ (w j)) = 0 :=
@@ -173,7 +139,7 @@ private lemma rckRPdp_finrank_perp_ker {ι F : Type} [Fintype ι] [DecidableEq �
   rw [LinearMap.BilinForm.finrank_orthogonal
     (LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr (isUnit_iff_ne_zero.mp hG))]
   rw [rckRPdp_finrank_ker_map_sigma σ M]
-  rw [rckRPdp_finrank_range (formAdj σ G M), rckRPdp_rank_formAdj σ hG M]
+  rw [rckRPdp_finrank_range (formAdj σ G M), ClassicalPosition.brd_rank_formAdj σ hG M]
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.toLin' M)
   rw [rckRPdp_finrank_range M] at h
   omega
@@ -187,8 +153,8 @@ private lemma rckRPdp_range_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] 
   · rintro v ⟨w, rfl⟩
     rw [rckRPdp_mem_perp]
     intro u hu
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hu
-    rw [Matrix.toLin'_apply, ← rckRPdp_B_adjoint σ hG M u w]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← rckRPdp_B_adjoint σ hG M u w]
     simp [rckRPdp_B, hu]
   · rw [rckRPdp_finrank_perp_ker σ hσ hG M]
 
@@ -200,13 +166,13 @@ private lemma rckRPdp_ker_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [F
   ext v
   constructor
   · intro hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
     rw [rckRPdp_mem_perp]
     rintro _ ⟨u, rfl⟩
-    rw [Matrix.toLin'_apply, rckRPdp_B_adjoint σ hG M u v]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, rckRPdp_B_adjoint σ hG M u v]
     simp [rckRPdp_B, hv]
   · intro hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hz : ∀ z : ι → F, z ⬝ᵥ (G *ᵥ (formAdj σ G M *ᵥ v)) = 0 := by
       intro z
       have h := hv (M *ᵥ (fun i => σ (z i))) ⟨_, rfl⟩
@@ -253,22 +219,11 @@ private lemma rckRPdp_comm_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [
             ← Matrix.mul_assoc (x : Matrix ι ι F) ((x⁻¹ : GL ι F) : Matrix ι ι F)
               (formAdj σ G e), hxxinv, Matrix.one_mul]
 
-private lemma rckRPdp_formAdj_neg {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) (G a : Matrix ι ι F) :
-    formAdj σ G (-a) = -formAdj σ G a := by
-  unfold formAdj
-  rw [Matrix.map_neg σ (map_neg σ), Matrix.transpose_neg, Matrix.mul_neg, Matrix.neg_mul]
-
-private lemma rckRPdp_formAdj_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) (G a b : Matrix ι ι F) :
-    formAdj σ G (a - b) = formAdj σ G a - formAdj σ G b := by
-  rw [sub_eq_add_neg, sub_eq_add_neg, Geo.formAdj_add, rckRPdp_formAdj_neg]
-
 private lemma rckRPdp_formAdj_sub_one {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     (σ : F →+* F) {G : Matrix ι ι F} (hG : IsUnit G.det) {x : GL ι F}
     (hiso : Matrix.transpose ((x : Matrix ι ι F).map σ) * G * (x : Matrix ι ι F) = G) :
     formAdj σ G ((x : Matrix ι ι F) - 1) = ((x⁻¹ : GL ι F) : Matrix ι ι F) - 1 := by
-  rw [rckRPdp_formAdj_sub, Geo.formAdj_eq_inv_of_isometry σ hG x hiso,
+  rw [ClassicalPosition.brd_formAdj_sub, Geo.formAdj_eq_inv_of_isometry σ hG x hiso,
     Geo.formAdj_one σ hG]
 
 private lemma rckRPdp_sub_one_eq_mul {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -288,20 +243,20 @@ private lemma rckRPdp_ker_mul_e {ι F : Type} [Fintype ι] [DecidableEq ι] [Fie
         LinearMap.range (Matrix.toLin' e) = U₂) :
     LinearMap.ker (Matrix.toLin' (((x : Matrix ι ι F) - 1) * e)) =
       Submodule.comap (Matrix.toLin' e) U₂ := by
-  rw [Matrix.toLin'_mul, LinearMap.ker_comp, ← hU₂]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.ker_comp, ← hU₂]
   ext v
   constructor
   · intro hv
     rw [Submodule.mem_comap] at hv
     constructor
     · change (Matrix.toLin' ((x : Matrix ι ι F) - 1)) ((Matrix.toLin' e) v) = 0
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv
-      rwa [Matrix.toLin'_apply]
+      rw [LinearMap.mem_ker] at hv
+      exact hv
     · exact ⟨v, rfl⟩
   · intro hv
     rw [Submodule.mem_comap] at hv
-    rw [Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply] at hv
-    rw [Submodule.mem_comap, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
+    rw [Submodule.mem_comap, LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     simpa [Matrix.mulVec_mulVec] using hv.1
 
 private lemma rckRPdp_range_ker_add {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -314,25 +269,27 @@ private lemma rckRPdp_range_ker_add {ι F : Type} [Fintype ι] [DecidableEq ι] 
   constructor
   · apply le_antisymm
     · rintro v ⟨u, rfl⟩
-      rw [Matrix.toLin'_apply, Matrix.add_mulVec]
+      rw [Matrix.toLin'_apply' (M + N), Matrix.mulVecLin_apply, Matrix.add_mulVec]
       exact Submodule.add_mem_sup ⟨u, rfl⟩ ⟨u, rfl⟩
     · apply sup_le
       · rintro v ⟨u, rfl⟩
         refine ⟨e *ᵥ u, ?_⟩
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec u (M + N) e, hMeN]
+        rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec u (M + N) e, hMeN]
       · rintro v ⟨u, rfl⟩
         refine ⟨f *ᵥ u, ?_⟩
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec u (M + N) f, hNeM]
+        rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          Matrix.mulVec_mulVec u (M + N) f, hNeM]
   · apply le_antisymm
     · intro v hv
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv
       rw [Submodule.mem_inf]
       constructor
-      · rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      · rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         have h := congrArg (fun w => e *ᵥ w) hv
         rw [Matrix.mulVec_zero] at h
         rwa [Matrix.mulVec_mulVec, heMN] at h
-      · rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+      · rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         have h := congrArg (fun w => f *ᵥ w) hv
         rw [Matrix.mulVec_zero] at h
         rwa [Matrix.mulVec_mulVec, hfMN] at h
@@ -340,9 +297,9 @@ private lemma rckRPdp_range_ker_add {ι F : Type} [Fintype ι] [DecidableEq ι] 
       change (Matrix.toLin' (M + N)) v = 0
       have hMv' : (Matrix.toLin' M) v = 0 := hMv
       have hNv' : (Matrix.toLin' N) v = 0 := hNv
-      rw [Matrix.toLin'_apply, Matrix.add_mulVec]
-      have hMv'' : M *ᵥ v = 0 := by simpa [Matrix.toLin'_apply] using hMv'
-      have hNv'' : N *ᵥ v = 0 := by simpa [Matrix.toLin'_apply] using hNv'
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec]
+      have hMv'' : M *ᵥ v = 0 := by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hMv'
+      have hNv'' : N *ᵥ v = 0 := by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hNv'
       rw [hMv'', hNv'', add_zero]
 
 private lemma rckRPdp_flag_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
@@ -452,7 +409,8 @@ private lemma rckRPdp_flag_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
     rw [Submodule.mem_comap]
     have hvM : v ∈ LinearMap.range (Matrix.toLin' M) := by rw [hU₁]; exact hv
     obtain ⟨a, rfl⟩ := hvM
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec a e M, heM]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec a e M, heM]
     exact hU (by
       dsimp only [M]
       rw [← hU₁]
@@ -479,7 +437,7 @@ private lemma rckRPdp_flag_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
     have huM : u ∈ LinearMap.range (Matrix.toLin' M) := by rw [hU₁]; exact hu
     obtain ⟨a, rfl⟩ := huM
     obtain ⟨b, rfl⟩ := hvM
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, rckRPdp_B_adjoint σ hG M a (M *ᵥ b),
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, rckRPdp_B_adjoint σ hG M a (M *ᵥ b),
       ← hNadj, Matrix.mulVec_mulVec b N M, hNM, Matrix.zero_mulVec]
     simp [rckRPdp_B]
   have hP_Q : rckRPdp_perp σ G (Submodule.comap (Matrix.toLin' e) U₂) ≤
@@ -488,8 +446,8 @@ private lemma rckRPdp_flag_eq {ι F : Type} [Fintype ι] [DecidableEq ι] [Field
     rw [Submodule.mem_comap]
     have hvN : v ∈ LinearMap.range (Matrix.toLin' N) := by rw [hNrange, hMker]; exact hv
     obtain ⟨b, rfl⟩ := hvN
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec b e N, heN,
-      Matrix.zero_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec b e N, heN, Matrix.zero_mulVec]
     exact Submodule.zero_mem U₂
   have hP_perp : rckRPdp_perp σ G (Submodule.comap (Matrix.toLin' e) U₂) ≤
       rckRPdp_perp σ G U₁ := by
@@ -720,48 +678,6 @@ theorem dotProduct_mulVec_sub_one_eq_zero_of_dualPair {ι F : Type} [Fintype ι]
   rw [hq_e m, hq_f m, hq_c m]
   ring
 
-private theorem rckRPdp_J_transpose {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).transpose =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.transpose, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem rckRPdp_J_mul_self {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) * Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sum_type,
-      CharTwo.neg_eq]
-
-private theorem rckRPdp_J_isUnit_det {F : Type} [Field F] [CharP F 2] (n : ℕ) :
-    IsUnit (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).det :=
-  Matrix.isUnit_det_of_right_inverse (rckRPdp_J_mul_self n)
-
-private theorem rckRPdp_J_mulVec_inl {F : Type} [Field F] (n : ℕ)
-    (x : Fin n ⊕ Fin n → F) (i : Fin n) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x
-      (Sum.inl i) = x (Sum.inr i) := by
-  simp [Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
-
-private theorem rckRPdp_J_mulVec_inr {F : Type} [Field F] (n : ℕ)
-    (x : Fin n ⊕ Fin n → F) (i : Fin n) :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x
-      (Sum.inr i) = -x (Sum.inl i) := by
-  simp [Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]
-
-private theorem rckRPdp_J_alt {F : Type} [Field F] (n : ℕ) (x : Fin n ⊕ Fin n → F) :
-    x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F).mulVec x = 0 := by
-  have h1 := rckRPdp_J_mulVec_inl n x
-  have h2 := rckRPdp_J_mulVec_inr n x
-  rw [dotProduct, Fintype.sum_sum_type]
-  simp only [h1, h2, mul_neg, Finset.sum_neg_distrib]
-  rw [Finset.sum_congr rfl (fun i _ => mul_comm (x (Sum.inl i)) (x (Sum.inr i)))]
-  simp
 theorem glGeoFlag_spForm_of_dualPair {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F} (he : IsIdempotentElem e)
     (he₁ : e * formAdj (RingHom.id F)
@@ -847,12 +763,12 @@ theorem glGeoFlag_polar_of_dualPair {ι F : Type} [Fintype ι] [DecidableEq ι] 
     have hB : (QuadraticMap.polarBilin Q).compl₁₂ (Matrix.toLin' (x : Matrix ι ι F))
         (Matrix.toLin' (x : Matrix ι ι F)) = QuadraticMap.polarBilin Q :=
       LinearMap.ext₂ fun v w => by
-        simp only [LinearMap.compl₁₂_apply, Matrix.toLin'_apply,
+        simp only [LinearMap.compl₁₂_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
           QuadraticMap.polarBilin_apply_apply]
         exact hiso x hx v w
     have h := LinearMap.toMatrix₂'_compl₁₂ (QuadraticMap.polarBilin Q)
       (Matrix.toLin' (x : Matrix ι ι F)) (Matrix.toLin' (x : Matrix ι ι F))
-    rw [hB, LinearMap.toMatrix'_toLin', hGdef] at h
+    rw [hB, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, hGdef] at h
     simpa [Matrix.map_id] using h.symm
   obtain ⟨W, H, hWH, hflagW, -⟩ :=
     glGeoFlag_none_of_dualPair (σ := RingHom.id F) (hσ := fun c => rfl) hQ hGsymm

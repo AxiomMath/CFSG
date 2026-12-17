@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS4
 public import CFSG.Quasithin.Vol2.E2TenSevenPair
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Background.F6Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -175,14 +176,14 @@ theorem twoResidual_top_quotient [Finite Γ] (hPX : P ≤ X) :
     rw [h2]
     exact (Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective X) _).symm
   calc twoResidual (⊤ : Subgroup (↥X ⧸ P.subgroupOf X))
-      = oTwoUpper (⊤ : Subgroup (↥X ⧸ P.subgroupOf X)) := F6.twoResidual_eq_oTwoUpper _
+      = oTwoUpper (⊤ : Subgroup (↥X ⧸ P.subgroupOf X)) := H13.twoResidual_eq_oTwoUpper_bridge _
     _ = oTwoUpper (Subgroup.map (QuotientGroup.mk' (P.subgroupOf X)) ⊤) := by
         rw [Subgroup.map_top_of_surjective _ hq]
     _ = (oTwoUpper (⊤ : Subgroup ↥X)).map (QuotientGroup.mk' (P.subgroupOf X)) :=
         oTwoUpper_map _ _
     _ = ((oTwoUpper X).subgroupOf X).map (QuotientGroup.mk' (P.subgroupOf X)) := by rw [h1]
     _ = imageModP X P (twoResidual X ⊔ P) := by
-        rw [F6.twoResidual_eq_oTwoUpper, imageModP_sup_self (oTwoUpper_le X) hPX]
+        rw [H13.twoResidual_eq_oTwoUpper_bridge, imageModP_sup_self (oTwoUpper_le X) hPX]
         rfl
 
 theorem isPerfectCentralExtOfTwoGroupBySz8_imageModP {Z : Subgroup Γ} (hSX : S ≤ X) (hPZ : P ≤ Z)
@@ -237,9 +238,9 @@ theorem seven_of_AS (hS7 : ASInputs.AS_E_2_10_seven) {Γ : Type} [Group Γ] [Fin
   have hLX : oTwoUpper X ≤ X := oTwoUpper_le X
   have hSX : oTwoUpper X ⊔ PP M V X g ≤ X := sup_le hLX hPX
   have hPS : PP M V X g ≤ oTwoUpper X ⊔ PP M V X g := le_sup_right
-  rw [F6.twoResidual_eq_oTwoUpper X]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge X]
   refine ⟨hJ.symm, ⟨imageModP X (PP M V X g) E, isElemAbelian_imageModP hE2 hEc, ?_⟩, ?_⟩
-  · rw [twoResidual_top_quotient hPX, F6.twoResidual_eq_oTwoUpper X]
+  · rw [twoResidual_top_quotient hPX, H13.twoResidual_eq_oTwoUpper_bridge X]
     unfold IsInternalDirectProd
     refine ⟨imageModP_inf_eq_bot hPS hPE (by rw [inf_comm]; exact hEinf),
       imageModP_sup_eq_top (by rw [sup_comm]; exact hEsup), ?_⟩
@@ -263,7 +264,7 @@ theorem eight_of_AS (hS8 : ASInputs.AS_E_2_10_eight) {Γ : Type} [Group Γ] [Fin
     hN2, ⟨e2⟩⟩ := hS8 Γ X T M V g h hY
   have hPX : PP M V X g ≤ X := hPC.trans hCX
   have hSX : oTwoUpper X ⊔ PP M V X g ≤ X := sup_le (oTwoUpper_le X) hPX
-  rw [F6.twoResidual_eq_oTwoUpper X]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge X]
   refine ⟨hJ, ⟨imageModP X (PP M V X g) C, imageModP X (PP M V X g) E,
     ⟨(imageModPEquiv (P := PP M V X g) hCX).trans e⟩, isElemAbelian_imageModP hE2 hEc, ?_⟩, hpc,
     ⟨(imageModPEquiv (P := PP M V X g) hSX).trans e2⟩⟩

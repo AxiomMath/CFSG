@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.S1277KSvSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -42,7 +43,7 @@ theorem hpChk_spec {vg sl : List ℕ} {sp36 hp : ℕ} (h : hpChk vg sl sp36 hp =
     Nat.eq_of_beq_eq_true ((allLt_iff.1 h.1) t ht)
   refine ⟨h1, fun k hk t ht => ?_⟩
   have h2 := (allLt_iff.1 h.2) k hk
-  rw [strictB_eq] at h2
+  rw [KC.C690.gcSB] at h2
   rw [← h1 t ht]
   exact Nat.eq_of_beq_eq_true ((allLt_iff.1 h2) t ht)
 
@@ -60,7 +61,7 @@ theorem covR_eq (r p : ℕ) :
       bif Nat.blt r 74880 && Nat.blt p (cvQ sp36 hp r) &&
           (Nat.beq (rd2 vt (r / 576)) 1 || memL (cvQ sp36 hp r) (tyL (rd2 vt (r / 576)) sl a1 a2))
         then cvQ sp36 hp r else 68719476736 := by
-  rw [covR, strictN_eq]
+  rw [covR, QMdlK.strictN_q]
   rfl
 
 theorem covL_cons (r : ℕ) (rs : List ℕ) (p : ℕ) :
@@ -68,7 +69,7 @@ theorem covL_cons (r : ℕ) (rs : List ℕ) (p : ℕ) :
       covL sp36 hp vt sl a1 a2 rs (covR sp36 hp vt sl a1 a2 r p) := by
   have e : covL sp36 hp vt sl a1 a2 (r :: rs) p =
       strictN (covR sp36 hp vt sl a1 a2 r p) (covL sp36 hp vt sl a1 a2 rs) := rfl
-  rw [e, strictN_eq]
+  rw [e, QMdlK.strictN_q]
 
 theorem covL_big : ∀ (rs : List ℕ) (p : ℕ), 68719476736 ≤ p →
     68719476736 ≤ covL sp36 hp vt sl a1 a2 rs p

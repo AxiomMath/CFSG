@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanF918Five
 public import CFSG.Quasithin.Background.RonanF918FourCases
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,22 +17,6 @@ section Iii
 attribute [local instance] CFSG.Quasithin.commGroupOfFact
 
 variable {G : Type} [Group G] [Finite G] {T V L V₁ Vp H K I : Subgroup G}
-
-omit [Finite G] in
-theorem tildeOf_commutator' {V₁ U X : Subgroup G} (hU : U ≤ Subgroup.normalizer (V₁ : Set G))
-    (hX : X ≤ Subgroup.normalizer (V₁ : Set G)) :
-    tildeOf V₁ ⁅U, X⁆ = ⁅tildeOf V₁ U, tildeOf V₁ X⁆ := by
-  have hc : ⁅U, X⁆.subgroupOf (Subgroup.normalizer (V₁ : Set G)) =
-      ⁅U.subgroupOf (Subgroup.normalizer (V₁ : Set G)),
-        X.subgroupOf (Subgroup.normalizer (V₁ : Set G))⁆ := by
-    apply Subgroup.map_injective (Subgroup.normalizer (V₁ : Set G)).subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hU,
-      Subgroup.map_subgroupOf_eq_of_le hX,
-      Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le.2 fun u hu k hk =>
-        Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hU hu) (hX hk))
-          (Subgroup.inv_mem _ (hU hu))) (Subgroup.inv_mem _ (hX hk)))]
-  unfold tildeOf secImg
-  rw [hc, Subgroup.map_commutator]
 
 variable [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]
 
@@ -314,7 +299,7 @@ theorem realizes_orthModelU_iff {F : Type} [Field F] [CharP F 2] (a : ℕ) {V : 
 
 theorem isSimpleGroup_statedSL_two {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 2 ≤ n)
     (hcard : Nat.card F = 2 ^ n) : IsSimpleGroup ↥(StatedSL 2 F) := by
-  have : CharP F 2 := charP_two_of_card_pow_two hcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -359,17 +344,17 @@ theorem five_iii_a_of_modFiveA (h : HypF918 T V L V₁ Vp H K)
     · refine Or.inl (Or.inl ⟨n, F, hF, hFin, hcard, ?_,
         modelOnU_of_realizes_le h hIU hKI hKK hAV hreal⟩)
       obtain ⟨π, hπ⟩ := hreal
-      have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       exact ⟨eA.trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩
     · refine Or.inl (Or.inr (Or.inr (Or.inr ⟨F, hF, hFin, hcard, ?_,
         modelOnU_of_realizes_le h hIU hKI hKK hAV hreal⟩)))
       obtain ⟨π, hπ⟩ := hreal
-      have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       exact ⟨eA.trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩
     · refine Or.inl (Or.inr (Or.inl ⟨a, F, hF, hFin, ha1, hf ▸ hcard, ?_,
         modelOnU_of_realizes_le h hIU hKI hKK hAV hreal⟩))
       obtain ⟨π, hπ⟩ := hreal
-      have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
       exact ⟨eA.trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩
     ·
       right
@@ -396,9 +381,9 @@ theorem actH_mem_normalizer_autIH (h : HypF918 T V L V₁ Vp H K) {X : Subgroup 
     (hsH : s ∈ H) (hsX : s ∈ Subgroup.normalizer (X : Set G)) :
     actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨s, hsH⟩ ∈
       Subgroup.normalizer ((autIH V₁ I H X : Subgroup _) : Set _) := by
-  rw [← A38.map_conj_eq_iff]
+  rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
   have h1 := conjAutSub_autIH (I := I) h hXH hsH
-  have h2 : conjSub s X = X := A38.map_conj_eq_iff.mpr hsX
+  have h2 : conjSub s X = X := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hsX
   rw [h2] at h1
   exact h1
 
@@ -421,7 +406,7 @@ theorem five_iii_b_of_modFiveB (h : HypF918 T V L V₁ Vp H K)
   obtain ⟨eA⟩ := autIH_equiv h hH hA37 hA38 hK hIU hnt
   have hprel := five_prelim h hH hK hIU hnt hA37 hA38
   have hle : tildeOf V₁ I ≤ tildeOf V₁ (conjClosure I H) := secImg_mono (le_conjClosure I H)
-  refine ⟨lieModel_of_isPSL (isPSL_congr eA.symm hPSL), ?_, ?_⟩
+  refine ⟨H13.T326.lieModel_of_isPSL (isPSL_congr eA.symm hPSL), ?_, ?_⟩
   ·
     have hs'T' : s' ∈ (T.subgroupOf H).map
         (actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H)) := by

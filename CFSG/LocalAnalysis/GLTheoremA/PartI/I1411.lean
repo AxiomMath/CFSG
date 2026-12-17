@@ -39,7 +39,7 @@ theorem i1411At_of_kdClub (hClub : KDClub) {p : ℕ} (hp : p.Prime) : I1411At G 
   intro X K y hK hyp hyN J hJ hclub
   have h3 : p = 3 := hclub.1
   subst h3
-  have hy3 : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hy3 : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   by_cases hCM : CentMod 3 K y
   · obtain ⟨-, hall, -, -, -, ⟨e⟩⟩ := glaPLayer_inf_centralizer hp hK hy3 hCM
     rw [hall J hJ]

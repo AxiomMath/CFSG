@@ -58,7 +58,7 @@ theorem fixed_seven_subset (hF : J4Facts) {y : J} (hyH : y ∈ Hj)
     p = w₀ ∨ p ∈ Dlt 5 := by
   have hM := hF.mat
   obtain ⟨g, rfl⟩ := hp
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF g
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF g
   have hpD : (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') • w₀ ∈ Dlt ℓ :=
     ⟨h, hh, by rw [mul_smul, mul_smul, smul_root_of_mem_Hj hM hh']; rfl⟩
   set p := (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') • w₀ with hpdef
@@ -82,7 +82,7 @@ theorem fixed_seven_subset (hF : J4Facts) {y : J} (hyH : y ∈ Hj)
     rw [← this]
     exact orderOf_dvd_natCard _
   have h49 : ¬ 49 ∣ Nat.card ↥Hj := by
-    rw [card_Hj hF]
+    rw [J4Facts.cardHj hF]
     decide
   have hnd : ¬ 7 ∣ (Dlt ℓ).ncard := by
     intro hd

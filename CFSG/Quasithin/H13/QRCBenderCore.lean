@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.StrongEmbeddingRecognition
 public import CFSG.Quasithin.SteinbergBSConjugateOrbits
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,21 +28,6 @@ theorem not_odd_card_of_le {E Y : Subgroup G} (hE : IsPGroup 2 E) (hE1 : E ≠ �
     exact hE1 hm
   have h2 : 2 ∣ Nat.card Y := (dvd_pow_self 2 hm0).trans (hm ▸ Subgroup.card_dvd_of_le hEY)
   exact (Nat.not_even_iff_odd.2 hY) (even_iff_two_dvd.2 h2)
-
-omit [Finite G] in
-theorem eq_one_of_mem_odd {Y : Subgroup G} (hY : Odd (Nat.card Y)) {y : G} (hy : y ∈ Y)
-    {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf (⟨y, hy⟩ : Y) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simp [hk]))
-  have h2 : orderOf (⟨y, hy⟩ : Y) ∣ Nat.card Y := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card Y) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hY)
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop h1 h2))
-
-omit [Finite G] in
-theorem conjugate_ne_bot {X : Subgroup G} (hX : X ≠ ⊥) (g : G) : conjugate X g ≠ ⊥ := fun h =>
-  hX ((map_eq_bot_iff_of_injective X (f := (MulAut.conj g⁻¹).toMonoidHom)
-    (fun _ _ hab => (MulAut.conj g⁻¹).injective hab)).1 h)
 
 theorem mem_of_le_inf_conjugate {N X : Subgroup G} (hN : fusionStronglyEmbedded N)
     (hX : IsPGroup 2 X) (hX1 : X ≠ ⊥) {g : G} (hXg : X ≤ N ⊓ conjugate N g) : g ∈ N := by
@@ -68,7 +54,7 @@ theorem isSylowOf_inf_of_stronglyEmbedded {U E L : Subgroup G} (hU : IsPGroup 2 
   obtain ⟨k, -, hk⟩ := hUsyl.exists_mem_conj hRsyl
   have hEk : E ≤ normalizer (U : Set G) ⊓ conjugate (normalizer (U : Set G)) k⁻¹ := by
     intro e he
-    refine ⟨le_normalizer (hEU he), mem_conjugate_iff.2 ?_⟩
+    refine ⟨le_normalizer (hEU he), GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
     rw [inv_inv]
     exact le_normalizer ((hk e).1 (hPR (hUP ⟨hEU he, hEL he⟩)))
   have hkN : k⁻¹ ∈ normalizer (U : Set G) :=
@@ -93,7 +79,7 @@ theorem inf_normalizer_eq {U E L : Subgroup G} (hU : IsPGroup 2 U)
     refine ⟨hyL, mem_of_le_inf_conjugate (X := U ⊓ L) hN hU.to_inf_left ?_ ?_⟩
     · exact fun h => hE1 (eq_bot_iff.2 fun e he => h ▸ (⟨hEU he, hEL he⟩ : e ∈ U ⊓ L))
     · intro z hz
-      exact ⟨le_normalizer hz.1, mem_conjugate_iff.2
+      exact ⟨le_normalizer hz.1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2
         (le_normalizer ((mem_normalizer_iff.1 hy z).1 hz).1)⟩
   · rintro y ⟨hyL, hy⟩
     refine ⟨hyL, mem_normalizer_iff.2 fun z => ?_⟩
@@ -139,7 +125,7 @@ theorem fusionStronglyEmbedded_subgroupOf {L P : Subgroup G} (hPL : P ≤ L) (hn
   · have hle : (P.subgroupOf L ⊓ (P.subgroupOf L).map (MulAut.conj y⁻¹).toMonoidHom).map
         L.subtype ≤ P ⊓ conjugate P y := by
       rintro _ ⟨z, ⟨hz1, w, hw, hwz⟩, rfl⟩
-      refine ⟨hz1, mem_conjugate_iff.2 ?_⟩
+      refine ⟨hz1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 ?_⟩
       rw [← hwz]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, coe_subtype, coe_mul,
         coe_inv]
@@ -187,7 +173,7 @@ theorem oddCore_eq_bot_of_four_group {L E : Subgroup G} (hEL : E ≤ L) [IsEleme
   set R : Subgroup G := (oddCore L).map L.subtype with hRdef
   have hRodd : Odd (Nat.card R) := by
     rw [hRdef, Subgroup.card_map_of_injective L.subtype_injective]
-    exact odd_card_oddCore
+    exact GH74.GLS.SP.Local.zstar_odd_card_oddCore
   have hRn : ∀ l ∈ L, l ∈ normalizer (R : Set G) := by
     intro l hl
     have hn : (oddCore L).Normal := by
@@ -216,7 +202,7 @@ theorem oddCore_eq_bot_of_four_group {L E : Subgroup G} (hEL : E ≤ L) [IsEleme
       calc r * a = a * r * a⁻¹ * a := by rw [har]
         _ = a * r := by group
     obtain ⟨k, hk⟩ := hC a ha ha1 ⟨r, hrc⟩
-    exact eq_one_of_mem_odd hRodd hr (k := k) (congrArg Subtype.val hk)
+    exact eq_one_of_mem_odd hRodd hr (a := k) (congrArg Subtype.val hk)
   have hE2 : ∀ x ∈ E, x * x = 1 := fun x hx => by
     rw [← sq]
     exact elemPow_eq_one_of_isElementaryAbelian x hx
@@ -290,8 +276,8 @@ theorem kerIn_eq_bot_of_odd_inter {L P : Subgroup G} (hPL : P ≤ L) (hne : ¬ L
     kerIn P L = ⊥ := by
   have hCP : kerIn P L ≤ P := fun c hc => by simpa using hc 1 (one_mem L)
   have hCL : kerIn P L ≤ L := hCP.trans hPL
-  obtain ⟨y, hyL, hyP⟩ := IsConcreteLE.not_le_iff_exists.1 hne
-  have hCy : kerIn P L ≤ P ⊓ conjugate P y := fun c hc => ⟨hCP hc, mem_conjugate_iff.2 (hc y hyL)⟩
+  obtain ⟨y, hyL, hyP⟩ := not_le_iff_exists_mem_notMem.1 hne
+  have hCy : kerIn P L ≤ P ⊓ conjugate P y := fun c hc => ⟨hCP hc, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.2 (hc y hyL)⟩
   have hCodd : Odd (Nat.card (kerIn P L)) := Odd.of_dvd_nat (hodd y hyL hyP) (card_dvd_of_le hCy)
   have hCn : ((kerIn P L).subgroupOf L).Normal := ⟨fun c hc l => by
     rw [mem_subgroupOf] at hc ⊢
@@ -301,7 +287,7 @@ theorem kerIn_eq_bot_of_odd_inter {L P : Subgroup G} (hPL : P ≤ L) (hne : ¬ L
     simp only [coe_mul, coe_inv]
     rw [h2]
     exact h1⟩
-  have hle := le_oddCore_of_normal hCn
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hCn
     (by rwa [Nat.card_congr (subgroupOfEquivOfLe hCL).toEquiv])
   rw [hO, le_bot_iff] at hle
   rw [eq_bot_iff]
@@ -345,11 +331,11 @@ theorem exists_mem_sup_conjugate {N E : Subgroup G} (hN : fusionStronglyEmbedded
     exact hN.1 (eq_top_iff.2 fun x _ => h x)
   obtain ⟨x₁, hx₁, hmin⟩ := Set.exists_min_image {x : G | x ∉ N}
     (fun x => Nat.card ↥(E ⊔ conjugate E x)) (Set.toFinite _) ⟨x₀, hx₀⟩
-  obtain ⟨y, hyL, hyN⟩ := IsConcreteLE.not_le_iff_exists.1 fun h : E ⊔ conjugate E x₁ ≤ N =>
+  obtain ⟨y, hyL, hyN⟩ := not_le_iff_exists_mem_notMem.1 fun h : E ⊔ conjugate E x₁ ≤ N =>
     conjugate_not_le hN hEN hE hE1 hx₁ (le_sup_right.trans h)
   have hle : E ⊔ conjugate E y ≤ E ⊔ conjugate E x₁ := by
     refine sup_le le_sup_left fun z hz => ?_
-    have h1 := mem_conjugate_iff.1 hz
+    have h1 := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hz
     have h2 : z = y⁻¹ * (y * z * y⁻¹) * y := by group
     rw [h2]
     exact (E ⊔ conjugate E x₁).mul_mem ((E ⊔ conjugate E x₁).mul_mem

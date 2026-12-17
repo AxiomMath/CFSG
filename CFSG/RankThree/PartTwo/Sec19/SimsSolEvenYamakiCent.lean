@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenYamakiOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -47,7 +50,7 @@ theorem pCoreOf_le_of_maximal {G : Type} [Group G] [Finite G] {L R : Subgroup G}
     (hR : IsPGroup 2 R) (hmax : ∀ Q : Subgroup G, IsPGroup 2 Q → R ≤ Q → Q ≤ L → Q = R) :
     pCoreOf 2 L ≤ R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ2 : IsPGroup 2 (pCoreOf 2 L) := CFSG.CGT.PushingUpLit.SolK.isPGroup_pCoreOf' L
+  have hQ2 : IsPGroup 2 (pCoreOf 2 L) := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L
   have hRN : R ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hRL.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   have hsup : IsPGroup 2 (R ⊔ pCoreOf 2 L : Subgroup G) := hR.to_sup_of_normal_right' hQ2 hRN
@@ -64,7 +67,7 @@ theorem exists_mem_normalizer_not_mem {G : Type} [Group G] [Finite G] {P Q : Sub
     refine lt_top_iff_ne_top.mpr fun h => hne (le_antisymm hQP fun x hx => ?_)
     have : (⟨x, hx⟩ : ↥P) ∈ Q.subgroupOf P := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨g, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨g, hgN, hgQ⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine ⟨g, g.2, fun h => hgQ h, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -148,15 +151,11 @@ theorem exists_conj_mem_A_of_mem_C (P : Sylow 2 G) (hP : (P : Subgroup G) = Y.T)
   rw [show c₂ * c₁ * x * (c₂ * c₁)⁻¹ = c₂ * (c₁ * x * c₁⁻¹) * c₂⁻¹ by group]
   exact hA
 
-omit [Finite G] in
-theorem zz_one (hz : orderOf z = 2) : z * z = 1 := by
-  rw [← sq, ← hz, pow_orderOf_eq_one]
-
 theorem mem_K_of_conj_mem_C (P : Sylow 2 G) (hP : (P : Subgroup G) = Y.T)
     (hE : ∀ B : Subgroup G, B ≤ Y.T → IsE64 B → B = Y.A) (hz : orderOf z = 2) {g : G}
     (hg : g * z * g⁻¹ ∈ Subgroup.centralizer ({z} : Set G)) : g ∈ Y.KK := by
   have h2 : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
-    rw [show (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, zz_one hz]
+    rw [show (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ by group, mul_self_eq_one_of_orderOf_eq_two hz]
     group
   obtain ⟨c, hc, hca⟩ := Y.exists_conj_mem_A_of_mem_C P hP hg h2
   have hca' : (c * g) * z * (c * g)⁻¹ ∈ Y.A := by
@@ -290,7 +289,7 @@ theorem cc_mem_LS (n : ↥Y.NA) {x : SC} (hx : x ∈ LS c) : Y.cc n x ∈ LS c :
 omit hstd hc hL [Finite G] in
 theorem π12_mul_z (hz : orderOf z = 2) : Y.π12 * z = Y.π3 := by
   have h1 : Y.π3 * z = z * Y.π3 := Subgroup.mem_centralizer_singleton_iff.mp Y.π3_mem_C
-  rw [← Y.z_mul_π3, mul_assoc, h1, ← mul_assoc, zz_one hz, one_mul]
+  rw [← Y.z_mul_π3, mul_assoc, h1, ← mul_assoc, mul_self_eq_one_of_orderOf_eq_two hz, one_mul]
 
 theorem coord_conj_pi12 (hchar : IsCharTwoType G) (P : Sylow 2 G) (hP : (P : Subgroup G) = Y.T)
     (hz : orderOf z = 2) (h3 : ¬ IsConj z Y.π3) (h12 : ¬ IsConj z Y.π12) :
@@ -370,23 +369,6 @@ theorem centralizer_N_le_C {y : G} (hyA : y ∈ Y.A)
 
 end Classes
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_eq {B : Subgroup G} {r : G}
-    (h : B.map (MulAut.conj r).toMonoidHom = B) : r ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨a, ha, hax⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hax
-    have : a = x := mul_left_cancel (mul_right_cancel hax)
-    rw [← this]
-    exact ha
-
 section Classes2
 
 variable (hstd : Y.coord (conjSet Y.NA z) = scOrb 0 ∪ scOrb 6)
@@ -439,7 +421,7 @@ theorem centralizer_le_K_of_point (hchar : IsCharTwoType G) (P : Sylow 2 G)
     have hR'le : R' ≤ C ⊓ Cy := by
       rintro r ⟨hrN, hrR⟩
       have hrA : r ∈ Y.NA := by
-        refine mem_normalizer_of_map_eq (hAuniq _ ?_ (isE64_map_conj Y.isE64_A r))
+        refine mem_normalizer_of_map_conj_eq_self (hAuniq _ ?_ (isE64_map_conj Y.isE64_A r))
         rintro _ ⟨a, ha, rfl⟩
         exact (Subgroup.mem_normalizer_iff.mp hrN a).mp (hAQ ha)
       have hrCy : r ∈ Cy := hRCy hrR

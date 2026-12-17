@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SmallReeFrattiniTorusNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiOppositeSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {G : Type*} [Group G]
 
-theorem apply_mem_iff_of_map_eq {α : MulAut G} {H : Subgroup G} (hα : H.map α.toMonoidHom = H)
-    (y : G) : α y ∈ H ↔ y ∈ H := by
-  conv_lhs => rw [← hα]
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-
 theorem apply_mem_normalizer_of_map_eq {α : MulAut G} {H : Subgroup G}
     (hα : H.map α.toMonoidHom = H) {t : G} (ht : t ∈ Subgroup.normalizer (H : Set G)) :
     α t ∈ Subgroup.normalizer (H : Set G) := by
@@ -24,7 +20,7 @@ theorem apply_mem_normalizer_of_map_eq {α : MulAut G} {H : Subgroup G}
   intro x
   have e : α t * x * (α t)⁻¹ = α (t * α.symm x * t⁻¹) := by
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  rw [e, apply_mem_iff_of_map_eq hα, ← ht, ← apply_mem_iff_of_map_eq hα (α.symm x),
+  rw [e, forall_iff_of_map_eq hα, ← ht, ← forall_iff_of_map_eq hα (α.symm x),
     MulEquiv.apply_symm_apply]
 
 theorem small_Ree_Sylow_torus_Schreier_criterion {Ω : Type*} [Finite G] [MulAction G Ω]

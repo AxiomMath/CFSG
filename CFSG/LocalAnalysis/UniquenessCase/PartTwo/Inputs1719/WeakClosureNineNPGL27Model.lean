@@ -8,6 +8,7 @@ public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
 public import CFSG.Sporadic.He.Setup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 

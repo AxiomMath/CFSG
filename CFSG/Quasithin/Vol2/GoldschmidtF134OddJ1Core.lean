@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF134OddJ1Sylow
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddJ1Four
 public import CFSG.Walter.J1Props.Aut
 public import CFSG.Walter.Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -32,19 +34,6 @@ theorem normalizes_of_odd_prime_local {G : Type} [Group G] [Finite G] (h : Janko
     rwa [MonoidHom.map_zpowers] at h2
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hUB).mp hUn hyB
 
-theorem center_eq_bot_of_simple_of_not_prime {L : Type*} [Group L] [Finite L] [IsSimpleGroup L]
-    (hc : ¬ (Nat.card L).Prime) : Subgroup.center L = ⊥ := by
-  open scoped IsMulCommutative in
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h0 | h0
-  · exact h0
-  · exfalso
-    have : IsMulCommutative L := Subgroup.center_eq_top_iff.mp h0
-    exact hc (IsSimpleGroup.prime_card (α := L))
-
-theorem mem_map_subgroupOf_iff_of_equiv {A G : Type*} [Group A] [Group G] {L K : Subgroup A}
-    (ψ : ↥L ≃* G) (m : ↥L) : ψ m ∈ (K.subgroupOf L).map ψ.toMonoidHom ↔ (m : A) ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_subgroupOf]
-
 theorem j1_local_of_odd_prime
     (A : Type) [Group A] [Finite A] (L B U : Subgroup A) (p : ℕ) (y g : A)
     (e : ↥L ≃* CFSG.Blueprint.NativeSporadic.Carrier .J1) (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -59,7 +48,7 @@ theorem j1_local_of_odd_prime
   have hSimple : IsSimpleGroup CFSG.Open.walterJ1 := isSimpleGroup_walterJ1
   have hZ : Subgroup.center ↥L = ⊥ := by
     have : IsSimpleGroup ↥L := ε.isSimpleGroup
-    refine center_eq_bot_of_simple_of_not_prime ?_
+    refine ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime ?_
     rw [Nat.card_congr ε.toEquiv, card_walterJ1]
     norm_num
   have hyU : y ∈ normalizer (U : Set A) := by
@@ -79,15 +68,15 @@ theorem j1_local_of_odd_prime
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy]
     have hN := normalizes_of_odd_prime_local jankoHyp₀ card_walterJ1 hp hp5 hUw hUwi
       (Subgroup.map_mono (Subgroup.subgroupOf_mono L hUB)) hBw
-      ((mem_map_subgroupOf_iff_of_equiv ε ⟨y, hyL⟩).2 hyB) hyw
+      ((mem_map_subgroupOf_iff ε ⟨y, hyL⟩).2 hyB) hyw
     have hsub : ∀ z : ↥L, ε z ∈ normalizer (((U.subgroupOf L).map ε.toMonoidHom : Subgroup _) :
         Set _) → ∀ u ∈ U, (z : A) * u * (z : A)⁻¹ ∈ U := by
       intro z hz u hu
       have huw : ε ⟨u, hU.1 hu⟩ ∈ (U.subgroupOf L).map ε.toMonoidHom :=
-        (mem_map_subgroupOf_iff_of_equiv ε _).2 hu
+        (mem_map_subgroupOf_iff ε _).2 hu
       have h1 := (Subgroup.mem_normalizer_iff.mp hz _).1 huw
       rw [← map_inv, ← map_mul, ← map_mul] at h1
-      exact (mem_map_subgroupOf_iff_of_equiv ε _).1 h1
+      exact (mem_map_subgroupOf_iff ε _).1 h1
     rw [Subgroup.mem_normalizer_iff]
     intro u
     refine ⟨hsub ⟨y, hyL⟩ hN u, fun hu => ?_⟩

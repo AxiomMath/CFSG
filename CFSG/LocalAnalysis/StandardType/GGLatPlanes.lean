@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLatRootBridge
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Shared.LocalAnalysis.StandardType.GGLatDefs
 
 public section
 
@@ -23,48 +25,15 @@ private lemma latChar_single {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (m : Fin
   · intro hm
     exact absurd (Finset.mem_univ m) hm
 
-private lemma latChar_add {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α β : Fin N → ℤ) :
-    latChar p f (α + β) = latChar p f α + latChar p f β := by
-  simp only [latChar, Pi.add_apply, Int.cast_add, add_mul, Finset.sum_add_distrib]
-
-private lemma latChar_neg {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α : Fin N → ℤ) :
-    latChar p f (-α) = -latChar p f α := by
-  simp only [latChar, Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib]
-
 private lemma latChar_sub {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α β : Fin N → ℤ) :
     latChar p f (α - β) = latChar p f α - latChar p f β := by
   rw [sub_eq_add_neg, latChar_add, latChar_neg, sub_eq_add_neg]
-
-private lemma latChar_smul {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (c : ℤ) (α : Fin N → ℤ) :
-    latChar p f (c • α) = (c : ZMod p) * latChar p f α := by
-  simp only [latChar, Pi.smul_apply, smul_eq_mul, Int.cast_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
 
 private lemma latChar_reflection_single {N : ℕ} (p : ℕ) (f : Fin N → ZMod p)
     (A : Matrix (Fin N) (Fin N) ℤ) (a b : Fin N) :
     latChar p f (reflection A a (Pi.single b 1)) = f b - (A a b : ZMod p) * f a := by
   rw [reflection_apply_coroot, coroot_single, latChar_sub, latChar_smul, latChar_single,
     latChar_single]
-
-private lemma latGram_single_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (m m' : Fin N) :
-    latGram S (Pi.single m 1) (Pi.single m' 1) = S m m' := by
-  simp only [latGram]
-  rw [Finset.sum_eq_single m (fun b _ hb => by simp [Pi.single_eq_of_ne hb]) (by simp)]
-  rw [Finset.sum_eq_single m' (fun b _ hb => by simp [Pi.single_eq_of_ne hb]) (by simp)]
-  simp
-
-private lemma latGram_add_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
-    latGram S (α + β) γ = latGram S α γ + latGram S β γ := by
-  simp only [latGram, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_assoc]
-
-private lemma latGram_neg_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram S (-α) β = -latGram S α β := by
-  simp only [latGram, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
-
-private lemma latGram_neg_right {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram S α (-β) = -latGram S α β := by
-  simp only [latGram, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
 
 private lemma latGram_smul_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (c : ℤ) (α β : Fin N → ℤ) :
     latGram S (c • α) β = c * latGram S α β := by
@@ -74,14 +43,14 @@ private lemma latGram_smul_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (c : 
 
 private lemma latGram_sub_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
     latGram S (α - β) γ = latGram S α γ - latGram S β γ := by
-  rw [sub_eq_add_neg, latGram_add_left, latGram_neg_left, sub_eq_add_neg]
+  rw [sub_eq_add_neg, LatFixedRoot.latGram_add_left, LatFixedRoot.latGram_neg_left, sub_eq_add_neg]
 
 private lemma latGram_reflection_single_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ)
     (A : Matrix (Fin N) (Fin N) ℤ) (hsym : ∀ i j, S i j = S j i)
     (hcart : ∀ i j, 2 * S i j = A i j * S i i) (a b : Fin N) :
     latGram S (reflection A a (Pi.single b 1)) (Pi.single a 1) = -S a b := by
   rw [reflection_apply_coroot, coroot_single, latGram_sub_left, latGram_smul_left,
-    latGram_single_single, latGram_single_single, hsym b a, ← hcart a b]
+    LatPerp.latGram_single_single, LatPerp.latGram_single_single, hsym b a, ← hcart a b]
   ring
 
 private lemma latPerm_single {N : ℕ} (π : Equiv.Perm (Fin N)) {k : Fin N} (hk : π k = k) :
@@ -125,17 +94,6 @@ private lemma latLinked_of_reflTransGen {N : ℕ} {α : Type*} (S : Matrix (Fin 
     | tail hab hbc ih => exact Relation.EqvGen.trans _ _ _ ih (hstep _ _ hbc)
   exact key h
 
-private lemma latLinked_iff_mem {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ} {Φ : Set (Fin N → ℤ)}
-    {α β : Fin N → ℤ} (h : latLinked S Φ α β) : (α ∈ Φ ↔ β ∈ Φ) := by
-  let : IsEquiv (Fin N → ℤ) (fun x y => x ∈ Φ ↔ y ∈ Φ) :=
-    { refl := fun x => Iff.rfl
-      symm := fun _ _ h => h.symm
-      trans := fun _ _ _ h1 h2 => h1.trans h2 }
-  exact Relation.EqvGen.eqvGen_le
-    (r := fun x y : Fin N → ℤ => x ∈ Φ ∧ y ∈ Φ ∧ latGram S x y ≠ 0)
-    (r' := fun x y : Fin N → ℤ => x ∈ Φ ↔ y ∈ Φ)
-    (fun x y hxy => ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩) α β h
-
 private lemma latLinked_right_mem {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ} {Φ : Set (Fin N → ℤ)}
     {α β : Fin N → ℤ} (h : latLinked S Φ α β) (hα : α ∈ Φ) : β ∈ Φ :=
   (latLinked_iff_mem h).mp hα
@@ -164,15 +122,6 @@ private lemma lat_neg_mem_roots {N : ℕ} {A : Matrix (Fin N) (Fin N) ℤ}
       rw [weylAction_mul_apply, weylAction_simple_single, map_neg]⟩
   · exact Or.inr ⟨w * (coxeterMatrix hA).toCoxeterSystem.simple i, i, hi, by
       rw [weylAction_mul_apply, weylAction_simple_single, map_neg, smul_neg]⟩
-
-private lemma single_one_injective {N : ℕ} : Function.Injective
-    (fun m : Fin N => (Pi.single m (1 : ℤ) : Fin N → ℤ)) := by
-  intro m m' h
-  by_contra hne
-  have := congrFun h m
-  dsimp only at this
-  rw [Pi.single_eq_same, Pi.single_eq_of_ne hne] at this
-  exact one_ne_zero this
 
 private lemma single_ne_single {N : ℕ} {a b : Fin N} (h : a ≠ b) :
     (Pi.single a 1 : Fin N → ℤ) ≠ Pi.single b 1 :=
@@ -341,7 +290,7 @@ theorem latAdmPlane_of_latPlane (Δ : UniversalRootDatum U') (_hΔ : Δ.divisibl
     intro m hm m' hm' hcart
     have hgram : latGram S (e m) (e m') ≠ 0 := by
       change latGram S (Pi.single m 1) (Pi.single m' 1) ≠ 0
-      rw [latGram_single_single]
+      rw [LatPerp.latGram_single_single]
       intro hzero
       have h2 := hS.2.1 m m'
       rw [hzero, mul_zero] at h2
@@ -364,7 +313,7 @@ theorem latAdmPlane_of_latPlane (Δ : UniversalRootDatum U') (_hΔ : Δ.divisibl
     intro m hm
     have hgram : latGram S (e m) (-e m) ≠ 0 := by
       change latGram S (Pi.single m 1) (-Pi.single m 1) ≠ 0
-      rw [latGram_neg_right, latGram_single_single]
+      rw [LatFixedRoot.latGram_neg_right, LatPerp.latGram_single_single]
       exact neg_ne_zero.mpr (ne_of_gt (hS.2.2 m))
     exact Relation.EqvGen.rel _ _ ⟨he_m_Φ m hm, hneg_m_Φ m hm, hgram⟩
   have href_link : ∀ m ∈ C, ∀ m' ∈ C, m ≠ m' → Δ.cartan m m' ≠ 0 →
@@ -404,7 +353,7 @@ theorem latAdmPlane_of_latPlane (Δ : UniversalRootDatum U') (_hΔ : Δ.divisibl
     have hgram : latGram S (-reflection Δ.cartan m (e m')) (-e m) ≠ 0 := by
       rw [show latGram S (-reflection Δ.cartan m (e m')) (-e m) =
           latGram S (reflection Δ.cartan m (e m')) (e m) from by
-        rw [latGram_neg_left, latGram_neg_right, neg_neg]]
+        rw [LatFixedRoot.latGram_neg_left, LatFixedRoot.latGram_neg_right, neg_neg]]
       change latGram S (reflection Δ.cartan m (Pi.single m' 1)) (Pi.single m 1) ≠ 0
       rw [latGram_reflection_single_single S Δ.cartan hS.1 hS.2.1 m m']
       intro hzero
@@ -460,9 +409,9 @@ theorem latAdmPlane_of_latPlane (Δ : UniversalRootDatum U') (_hΔ : Δ.divisibl
       have hcart : Δ.cartan a0 u.1 ≠ 0 := by
         rcases hu.2 with h | h
         · exact h
-        · exact fun hz => h (Δ.isFiniteType.apply_eq_zero_symm hz)
+        · exact fun hz => h ((Δ.isFiniteType.isGeneralizedCartan.zero_comm _ _).mp hz)
       have hAle : Δ.cartan a0 u.1 ≤ -1 := by
-        have := Δ.isFiniteType.apply_le_zero_of_ne hune
+        have := Δ.isFiniteType.isGeneralizedCartan.offDiag_nonpos _ _ hune
         omega
       obtain ⟨c, hc, hcnot⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard
         (s := ({a0, u.1} : Set (Fin Δ.rank))) (t := C)
@@ -490,8 +439,8 @@ theorem latAdmPlane_of_latPlane (Δ : UniversalRootDatum U') (_hΔ : Δ.divisibl
         · exact href_O a0 ha0 u.1 u.2 hune hcart
         · exact href_neg_O a0 ha0 u.1 u.2 hune hcart
       exact ncard_le_of_injective_range hw hrange hO_finite
-    · have hAle : Δ.cartan m m' ≤ 0 := Δ.isFiniteType.apply_le_zero_of_ne hne
-      have hBle : Δ.cartan m' m ≤ 0 := Δ.isFiniteType.apply_le_zero_of_ne hne.symm
+    · have hAle : Δ.cartan m m' ≤ 0 := Δ.isFiniteType.isGeneralizedCartan.offDiag_nonpos _ _ hne
+      have hBle : Δ.cartan m' m ≤ 0 := Δ.isFiniteType.isGeneralizedCartan.offDiag_nonpos _ _ hne.symm
       have hcart : Δ.cartan m m' ≠ 0 := by
         intro h; rw [h, zero_mul] at hbond; omega
       have hcart' : Δ.cartan m' m ≠ 0 := by

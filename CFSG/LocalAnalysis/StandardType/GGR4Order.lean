@@ -86,8 +86,8 @@ private theorem r4o_matrix_entry {G : Type} [Group G] {Bs : Subgroup G}
   rw [map_sub, map_smul, Module.Basis.repr_self, Module.Basis.repr_self]
   trans (Finsupp.single j (1 : ZMod 3)) i -
       (((↑(ggAttachCartan C c (ee k) (ee j)) : ZMod 3)) • (Finsupp.single k (1 : ZMod 3))) i
-  · exact Finsupp.sub_apply _ _ _
-  · rw [Finsupp.smul_apply, smul_eq_mul]
+  · exact sub_apply _ _ _
+  · rw [smul_apply, smul_eq_mul]
     by_cases hik : i = k
     · rw [hik, Finsupp.single_eq_same]
       by_cases hkj : k = j

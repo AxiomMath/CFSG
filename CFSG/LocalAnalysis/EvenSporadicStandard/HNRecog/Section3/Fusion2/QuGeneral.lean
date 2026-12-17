@@ -2,43 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.QuNotMem
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.QuCoreLe
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem natCard_A5WrTwo : Nat.card A5WrTwo = 7200 := by
-  unfold A5WrTwo
-  rw [RegularWreathProduct.card, nat_card_alternatingGroup, Nat.card_fin,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  norm_num
-
-private theorem natCard_of_isExtraspecialPlusByA5WrTwo {C : Type} [Group C]
-    (h : IsExtraspecialPlusByA5WrTwo C) : Nat.card C = 2 ^ 9 * 7200 := by
-  obtain ⟨Q, hQ, hw⟩ := h
-  have : Q.Normal := hQ
-  obtain ⟨hplus, _hcent, hquot⟩ := hw
-  obtain ⟨_hext, hcardQ, _E, _hEQ, _hEab, _hEcard⟩ := hplus
-  obtain ⟨eQ⟩ := hquot
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Q, Nat.card_congr eQ.toEquiv,
-    natCard_A5WrTwo, hcardQ]
-  norm_num
-
-private theorem eq_of_mem_zpowers_of_orderOf_eq_two {G : Type} [Group G] [DecidableEq G] {x y : G}
-    (hx : orderOf x = 2) (hy : y ∈ Subgroup.zpowers x) (hy1 : y ≠ 1) : y = x := by
-  have hxfin : IsOfFinOrder x := by
-    rw [isOfFinOrder_iff_pow_eq_one]
-    exact ⟨2, by norm_num, by rw [← hx]; exact pow_orderOf_eq_one x⟩
-  rw [hxfin.mem_zpowers_iff_mem_range_orderOf, hx, Finset.mem_image] at hy
-  obtain ⟨n, hn, hny⟩ := hy
-  rw [Finset.mem_range] at hn
-  interval_cases n
-  · simp at hny
-    exact absurd hny.symm hy1
-  · simp at hny
-    exact hny.symm
 
 private lemma two_mul_card_le_of_lt {G : Type} [Group G] {H K : Subgroup G} [Finite K]
     (h : H < K) : 2 * Nat.card ↥H ≤ Nat.card ↥K := by
@@ -86,7 +56,7 @@ theorem qu_general {G : Type} [Group G] {a u : G} (ha : a ^ 2 = 1) (hu : u ^ 2 =
   have hT_le_Gxa : T ≤ Gx a := inf_le_right
   have ha_not_T : a ∉ T := fun h => haQ h.1
   have hcard_Gu : Nat.card ↥(Gx u) = 2 ^ 9 * 7200 :=
-    natCard_of_isExtraspecialPlusByA5WrTwo hC
+    card_eq_of_isExtraspecialPlusByA5WrTwo hC
   have : Finite ↥(Gx u) := Nat.finite_of_card_ne_zero (by rw [hcard_Gu]; norm_num)
   have : Finite ↥X :=
     Finite.of_injective (Subgroup.inclusion hXu) (Subgroup.inclusion_injective hXu)

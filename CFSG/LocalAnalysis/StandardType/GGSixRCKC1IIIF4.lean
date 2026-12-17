@@ -11,6 +11,7 @@ import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 import CFSG.LocalAnalysis.RankThreeUC.CatalogClosureExcF4
 import CFSG.LocalAnalysis.RankThreeUC.Assembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -197,7 +198,7 @@ theorem rckF4_component_mulEquiv_statedSp
       (Subgroup.centralizer ({x} : Set ↥G₀)) := by
     have h := hKGcompH
     rw [Subgroup.inf_subgroupOf_left, hcent_eq,
-      CFSG.GroupTheory.centralizer_subgroupOf_singleton x.2] at h
+      subgroupOf_centralizer_singleton x.2] at h
     exact h
   obtain ⟨eC3⟩ :=
     CFSG.StandardType.A6Red.ggA6F4_three (K := F₂) hF2card (G := ↥G₀)

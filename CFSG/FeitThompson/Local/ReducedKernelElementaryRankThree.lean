@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.TwoPrimeComplementFaithfulAction
 import CFSG.FeitThompson.Local.FixedOrderElementaryAbelianCover
 import CFSG.FeitThompson.Local.OddRankTwoAutomorphismDerivedPrimePower
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -78,7 +80,7 @@ theorem index_center_dvd_sq : (Subgroup.center ↥K).index ∣ q ^ 2 := by
     have h := hc.inf_conj_le_center hxP hne
     intro y hy
     have hy' : (y : G) ∈ K ⊓ centralizer (K : Set G) := h (Subgroup.mem_subgroupOf.1 hy)
-    rw [← map_center_subtype_eq_inf_centralizer K] at hy'
+    rw [← center_map_subtype_eq_inf_centralizer K] at hy'
     obtain ⟨z, hz, hzy⟩ := hy'
     exact (Subtype.ext hzy : z = y) ▸ hz
   exact (Subgroup.index_dvd_of_le hle).trans (dvd_of_eq (hc.index_inf_conj hxP hne))

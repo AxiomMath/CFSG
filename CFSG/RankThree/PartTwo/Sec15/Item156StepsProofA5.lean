@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofCQ
 import CFSG.RankThree.PartTwo.Sec16.Item161Proof
 import CFSG.Sporadic.ON
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,7 +32,7 @@ theorem step156CQA6_of_a5 {A : Subgroup G}
   · exfalso
     obtain ⟨e⟩ := h5
     have hX60 : Nat.card (↥X₁ ⧸ CFSG.pCore 2 ↥X₁) = 60 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     have hchoice : Y = X₁ ⊔ CFSG.Open.pCoreOf 2 Y := by
       refine D.choice.resolve_left fun h6 => ?_
       have h := card_of_isTripleCover h6
@@ -48,7 +49,7 @@ theorem step156CQA6_of_a5 {A : Subgroup G}
         norm_num at h
       · exfalso
         have h := card_of_isTripleCover hON
-        rw [CFSG.Sporadic.ON.card_ON, hY60] at h
+        rw [CFSG.Sporadic.ON.card_ON_eq, hY60] at h
         norm_num at h
     exact hA5 Y hY hY5 c₀ L₀ d X₁ D hΩ hLN ⟨e⟩ hchoice
   · exact h6

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T27
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -115,7 +117,7 @@ theorem sepHyp : TC.SepHyp Ω := by
   refine ⟨hJ.1, (TC.mem_omegaNbr_iff hS.hyp hS.two).mpr ⟨hJ''.1, ?_, ?_⟩⟩
   · intro h
     exact hnc ⟨1, Subgroup.one_mem _, by rw [conjSub_one, h]⟩
-  · exact le_normalizer_of_comm fun x hx y hy => (hJJ' y hy x hx).symm
+  · exact q_normalizes_of_comm fun x hx y hy => (hJJ' y hy x hx).symm
 
 theorem graphFam {K : Subgroup G} (hK : K ∈ Ω) : GraphFam Ω (TC.nbrAdj Ω) :=
   TC.graphFam hS.hyp hS.two hS.sepHyp (fun J hJ => hS.trans K hK J hJ) hS.gen hS.conn

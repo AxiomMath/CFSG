@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.A1cA131Reduced
 public import CFSG.Quasithin.Background.A1cKlein
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -158,24 +161,6 @@ theorem card_le_mul_of_forall_mul {Q : Type*} [Group Q] [Finite Q] {Pb C₁ C₂
   rw [← Nat.card_prod]
   exact Nat.card_le_card_of_surjective f hf
 
-theorem isPGroup_two_zpowers {Q : Type*} [Group Q] {x : Q} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem centralizer_singleton_le_zpowers {Q : Type*} [Group Q] (x : Q) :
-    Subgroup.centralizer ({x} : Set Q) ≤
-      Subgroup.centralizer ((Subgroup.zpowers x : Subgroup Q) : Set Q) := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro g hg
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have : x * y = y * x := hy x (Set.mem_singleton x)
-  exact ((Commute.zpow_left (show Commute x y from this) k).eq)
-
 theorem reduced_exists_invariant_subgroup (hp2 : p ≠ 2) {G : Type u} [Group G] [Finite G]
     {Q : Type*} [Group Q] [Finite Q] {φ : G →* Q} (hφ : Function.Surjective φ)
     (hker : IsPGroup p φ.ker) (hrk : pRank p (⊤ : Subgroup G) ≤ 2)
@@ -323,13 +308,13 @@ theorem reduced_exists_invariant_subgroup (hp2 : p ≠ 2) {G : Type u} [Group G]
     have htsb2 : (tb * sb) ^ 2 = 1 := by rw [htb, hsb, ← map_mul, ← map_pow, hts2, map_one]
     have hcyc₁ : IsCyclic ↥(pCore p Q ⊓ Subgroup.centralizer (Subgroup.zpowers sb : Set Q)) :=
       reduced_isCyclic_centralizer hp2 hφ hker hrk hF
-        (isPGroup_two_zpowers (by rw [pow_two]; exact hsb2))
+        (GroupTheory.isPGroup_zpowers_of_sq_eq_one (by rw [pow_two]; exact hsb2))
         (fun h => hsb1 (by
           have : sb ∈ Subgroup.zpowers sb := Subgroup.mem_zpowers sb
           rw [h] at this; exact Subgroup.mem_bot.1 this))
     have hcyc₂ : IsCyclic ↥(pCore p Q ⊓
         Subgroup.centralizer (Subgroup.zpowers (tb * sb) : Set Q)) :=
-      reduced_isCyclic_centralizer hp2 hφ hker hrk hF (isPGroup_two_zpowers htsb2)
+      reduced_isCyclic_centralizer hp2 hφ hker hrk hF (GroupTheory.isPGroup_zpowers_of_sq_eq_one htsb2)
         (fun h => htsb1 (by
           have : tb * sb ∈ Subgroup.zpowers (tb * sb) := Subgroup.mem_zpowers _
           rw [h] at this; exact Subgroup.mem_bot.1 this))

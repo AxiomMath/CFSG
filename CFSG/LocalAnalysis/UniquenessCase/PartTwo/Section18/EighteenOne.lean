@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.Statements
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.MSubBasic
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem card_L0_le_four {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : Hyp65 n M
   have hZ : Nat.card (Z0Of M V₀ g) ≤ 2 :=
     (Subgroup.card_le_of_le inf_le_left).trans h2
   have hYcard : Nat.card (conjSubgroup V₀ g) = Nat.card V₀ :=
-    CFSG.Quasithin.E3.card_conjSubgroup V₀ g
+    S153E.card_conjSubgroup153 V₀ g
   have hY : Nat.card (YOf M V₀ g) ≤ 2 :=
     (Subgroup.card_le_of_le (inf_le_left : YOf M V₀ g ≤ conjSubgroup V₀ g)).trans
       (by rw [hYcard]; exact h2)
@@ -92,7 +93,7 @@ theorem card_mulAut_L0 {n : ℕ} {M V₀ V : Subgroup G} {g : G} (h : Hyp65 n M 
       norm_num
       exact hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hle
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥(L0Of M V₀ g)) (fun a b => hL0.1.is_comm.comm a b)
     (fun a => Subtype.ext (by simpa using hL0.2 a a.2)) hcardpow
   have h0 : mSub (L0Of M V₀ g) = 0 ∨ mSub (L0Of M V₀ g) = 1 ∨
@@ -172,7 +173,7 @@ theorem inCalO_one_of_hyp65
   have hmq := mQuot_le_one_of_hyp65 h hsmall
   have hsmall' : mSub (conjSubgroup V₀ g) ≤ 1 := by
     rw [mSub_le_one_iff (CFSG.Quasithin.E3.isElemAbelian_conjSubgroup (h.elemAbelian.mono h.le) g),
-      CFSG.Quasithin.E3.card_conjSubgroup]
+      S153E.card_conjSubgroup153]
     exact (mSub_le_one_iff (h.elemAbelian.mono h.le)).1 hsmall
   have hmq' : CFSG.Quasithin.E3.mQuot (conjSubgroup V g) M ≤ 1 := by
     have h' := mQuot_le_one_of_hyp65 (Hyp65.swap h) hsmall'

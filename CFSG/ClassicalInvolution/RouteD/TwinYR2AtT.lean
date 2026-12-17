@@ -4,6 +4,11 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYR2Trans
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2XO
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2Rows
 public import CFSG.ClassicalInvolution.RouteD.TwinSL4BridgeBase
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -325,7 +330,7 @@ theorem twinYNoCentralOn_of_model {P : StatedLieTag → ℕ → Prop}
   push Not at hno
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   obtain ⟨J, J', t, hJ, hJK, hJT, hJt, htz, -, -, -, -⟩ :=
     exists_frameMembers hnab S hrow hshape hT clsT e
   obtain ⟨A⟩ := exists_atT S hrow hshape hT clsT hJ hJK hJT hJt htz
@@ -450,7 +455,7 @@ theorem involution_ne_of_member [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠
     (hshape : LocalShapeT p f 2 tY nY (𝒞 K) z) (hT : IsTwinAt (𝒞 K) K T z)
     (hJ : J ∈ centralizingMembers (𝒞 K) {z}) (hJK : J ≠ K) (hJT : J ≠ T)
     (hJt : IsClassicalMember p f J t) : t ≠ z := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
   have rf := LocalShapeT.twinRowFacts hshape S.odd S.five hG2 hD4 hnA1
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT2 hD4 rf.fsc S.inClass
@@ -598,13 +603,13 @@ theorem twinYGenTOn_of_model {P : StatedLieTag → ℕ → Prop}
   intro G _ _ _ hnab K z S tY nY hrow hP hshape T hT clsT e J t hJ hJK hJT hJt
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   have hKex := S.exact K hKΩ
   have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two S.cls.orderOf_eq_two
   have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hJt.orderOf_eq_two
   have hu2 : e.u * e.u = 1 := e.u_mul_self hKT' hz2
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two S.cls.orderOf_eq_two
-  have ht1 : t ≠ 1 := ne_one_of_orderOf_eq_two hJt.orderOf_eq_two
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one S.cls.orderOf_eq_two
+  have ht1 : t ≠ 1 := OddStandard.Solomon75.sca_ne_one hJt.orderOf_eq_two
   have hu1 : e.u ≠ 1 := e.u_ne_one S.cls hKex hodd hKT'
   have huz : e.u ≠ z := e.u_ne_z S.cls hKex hodd hKT'
   have htz : t ≠ z := involution_ne_of_member hnab S hrow hshape hT hJ hJK hJT hJt
@@ -674,7 +679,7 @@ theorem twinYGenTOn_of_model {P : StatedLieTag → ℕ → Prop}
       rcases hNJ with rfl | rfl
       · exact hJ.2
       · exact A.hJ₂z.2
-    exact le_sup_of_le_right (le_iSup₂_of_le _ hF₁ (le_inf (le_centralizer_pair hNz hNt)
+    exact le_sup_of_le_right (le_iSup₂_of_le _ hF₁ (le_inf (le_centralizer_closure_pair hNz hNt)
       (le_centLayer hN)))
   push Not at hNJ
   obtain ⟨RN, hRN, hNR⟩ := big_of_ne S.inClass S.exact A.hP1 A.rf A.d A.hJt A.hJ₂t A.hJ₂J.symm

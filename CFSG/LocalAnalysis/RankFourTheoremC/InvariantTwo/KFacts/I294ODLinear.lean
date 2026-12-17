@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODToru
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODLinLift
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverLie
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -55,9 +56,9 @@ theorem odFamily_linear {K : Type} [Field K] [Finite K] {p n : ℕ} (hp : p.Prim
   · intro w
     constructor
     · rintro ⟨_, ⟨c, rfl⟩, rfl⟩
-      exact ⟨c, by rw [l212in_det_scalar]⟩
+      exact ⟨c, by rw [det_scalar_GL]⟩
     · rintro ⟨c, rfl⟩
-      exact ⟨_, ⟨c, rfl⟩, l212in_det_scalar c⟩
+      exact ⟨_, ⟨c, rfl⟩, det_scalar_GL c⟩
   · exact fun α β => l212in_comm_mem_range_conjAut hn3 α β
   · exact fun B h => l212in_conjAut_mem_inner B h
   · intro ℓ

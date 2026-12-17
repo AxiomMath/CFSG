@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
 public import CFSG.RankThree.PartOne.SEITZ4.SpConf
 public import CFSG.RankThree.PartOne.SEITZ4.SpQ
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -22,15 +24,6 @@ variable {r : ℕ} {K : Type} [Field K]
 theorem spMat_spT (a : Fin r ⊕ Fin r → K) (c : K) (x : Fin r ⊕ Fin r → K) :
     spMat (spT a c) *ᵥ x = x + (c * spForm r K x a) • a :=
   spTrans_mulVec a c x
-
-theorem eq_zero_or_one_of_card_two {k : Subfield K} (hk : Nat.card k = 2) {c : K} (hc : c ∈ k) :
-    c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : k)).1 hk
-  have h1 : (⟨1, k.one_mem⟩ : k) = y := huniq _ (fun h' => one_ne_zero (congrArg Subtype.val h'))
-  have h2 : (⟨c, hc⟩ : k) = y := huniq _ (fun h' => h.1 (congrArg Subtype.val h'))
-  exact h.2 (congrArg Subtype.val (h2.trans h1.symm))
 
 section Char2
 
@@ -214,7 +207,7 @@ theorem z_mem_rootSet [Finite K] {k : Subfield K}
   have hγ : (β₂ * β₁⁻¹) ^ 2 ∉ k := by
     intro hmem
     have hk' : β₂ * β₁⁻¹ ∈ k := mem_subfield_of_sq_mem k hmem
-    rcases eq_zero_or_one_of_card_two hk2 hk' with h0 | h1
+    rcases zero_or_one_of_mem_card_two hk2 hk' with h0 | h1
     · rcases mul_eq_zero.1 h0 with h0 | h0
       · exact hβ₂ h0
       · exact inv_ne_zero hβ₁ h0
@@ -227,8 +220,8 @@ theorem z_mem_rootSet [Finite K] {k : Subfield K}
     have hu1 : u2 (1 : K) ∈ liftSub H z e u' hvw := u2_one_mem_liftSub hvw hTe hze
     have huγ : u2 ((β₂ * β₁⁻¹) ^ 2) ∈ liftSub H z e u' hvw :=
       u2_sq_mem_liftSub hvw hTw hzw hw hew hu'w
-    rcases eq_zero_or_one_of_card_two hk2 hc₁ with rfl | rfl <;>
-      rcases eq_zero_or_one_of_card_two hk2 hc₂ with rfl | rfl
+    rcases zero_or_one_of_mem_card_two hk2 hc₁ with rfl | rfl <;>
+      rcases zero_or_one_of_mem_card_two hk2 hc₂ with rfl | rfl
     · simp [u2_zero]
     · simpa using huγ
     · simpa using hu1
@@ -330,11 +323,11 @@ theorem eq_top_of_F2Hyp [Finite K] {k : Subfield K}
   have hsr : IsRat k s := isRat_single k _
   have hBes : spForm r K e s = 1 := by
     rw [hs, spForm_single_right, Sum.swap_swap]
-    rcases eq_zero_or_one_of_card_two hk2 (h.isRat_e i₀) with h0 | h1
+    rcases zero_or_one_of_mem_card_two hk2 (h.isRat_e i₀) with h0 | h1
     · exact absurd h0 (by simpa using hi₀)
     · exact h1
   have hBws : spForm r K w s = 0 ∨ spForm r K w s = 1 :=
-    eq_zero_or_one_of_card_two hk2 (spForm_mem_of_isRat h.isRat_w hsr)
+    zero_or_one_of_mem_card_two hk2 (spForm_mem_of_isRat h.isRat_w hsr)
   set δ : K := spForm r K z s with hδdef
   have hδ : δ ≠ 0 := by
     have hδe : δ = β₂ * 1 + β₁ * spForm r K w s := by
@@ -359,11 +352,11 @@ theorem eq_top_of_F2Hyp [Finite K] {k : Subfield K}
     exact mul_ne_zero hδ hδ
   have hδs : δ • s ∈ rootSet H := by
     have := add_smul_mem_rootSet hz hzs' hab 1
-    rwa [one_smul, ← add_assoc, add_self_vec', zero_add] at this
+    rwa [one_smul, ← add_assoc, add_self_vec, zero_add] at this
   have hsm : s ∈ rootSet H := by
     have := smul_mem_rootSet hδs δ⁻¹
     rwa [smul_smul, inv_mul_cancel₀ hδ, one_smul] at this
-  exact eq_top_of_rootSet_eq_univ (rootSet_eq_univ hH hsm hsr (single_ne_zero _))
+  exact eq_top_of_rootSet_eq_univ (rootSet_eq_univ hH hsm hsr (SymplecticHigher.single_ne_zero _))
 
 theorem eq_top_of_rank_one [Finite K] {k : Subfield K}
     {H : Subgroup (StatedSp r K)} (hH : spSub r k ≤ H) (hk2 : Nat.card k = 2) {p : ℕ}
@@ -374,7 +367,7 @@ theorem eq_top_of_rank_one [Finite K] {k : Subfield K}
   have hsr : IsRat k s := isRat_single k _
   have hvs : spForm r K v s = 1 := by
     rw [hs, spForm_single_right, Sum.swap_swap]
-    rcases eq_zero_or_one_of_card_two hk2 (hvr i₀) with h0 | h1
+    rcases zero_or_one_of_mem_card_two hk2 (hvr i₀) with h0 | h1
     · exact absurd h0 (by simpa using hi₀)
     · exact h1
   set M : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K) := H.comap (planeHom hvs) with hM
@@ -400,8 +393,8 @@ theorem eq_top_of_rank_one [Finite K] {k : Subfield K}
     refine sl2_eq_top_of_root_groups hp hp2 hK (a₁ := 1) (a₂ := b ^ 2) (b₀ := 1) one_ne_zero
       (by simpa using fun h => hb (mem_subfield_of_sq_mem k h)) one_ne_zero ?_ hl1
     intro c₁ hc₁ c₂ hc₂
-    rcases eq_zero_or_one_of_card_two hk2 hc₁ with rfl | rfl <;>
-      rcases eq_zero_or_one_of_card_two hk2 hc₂ with rfl | rfl
+    rcases zero_or_one_of_mem_card_two hk2 hc₁ with rfl | rfl <;>
+      rcases zero_or_one_of_mem_card_two hk2 hc₂ with rfl | rfl
     · simp [u2_zero]
     · simpa using hub
     · simpa using hu1

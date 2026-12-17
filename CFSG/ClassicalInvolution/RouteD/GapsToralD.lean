@@ -15,11 +15,6 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (S
   {K : Subgroup G} {z : G} {tY : StatedLieTag} {nY : ℕ}
 
 omit [Finite G] in
-theorem conjSub_conjSub_self {t : G} (h2t : t * t = 1) (L : Subgroup G) :
-    conjSub t (conjSub t L) = L := by
-  rw [← conjSub_mul, h2t, conjSub_one]
-
-omit [Finite G] in
 theorem conjSub_mem_centralizingMembers (hΩ : ConjInvariant Ω) {t : G} (htz : t * z * t⁻¹ = z)
     {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {z}) :
     conjSub t L ∈ centralizingMembers Ω {z} := by
@@ -120,21 +115,6 @@ theorem range_le_iSup_fund_plus {m : ℕ} (hm : 4 ≤ m)
     ⟨1, γ, Or.inl (hlong γ hγ), rfl⟩ le_rfl
 
 section Wiring
-
-omit [Finite G] in
-theorem conjSub_map_equiv {A B : Type} [Group A] [Group B] (ι : A ≃* B) (k : A) (S : Subgroup A) :
-    conjSub (ι k) (S.map ι.toMonoidHom) = (S.map (MulAut.conj k).toMonoidHom).map ι.toMonoidHom := by
-  unfold conjSub
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem charOf_comp_equiv {r m : ℕ} (e : Fin r ≃ Fin m) (v : Fin m → ZMod 2) (γ : Fin r → ℤ) :
-    charOf (v ∘ e) γ = ∑ i, ((γ ∘ e.symm) i : ZMod 2) * v i := by
-  unfold charOf
-  rw [← Equiv.sum_comp e (fun j : Fin m => ((γ ∘ e.symm) j : ZMod 2) * v j)]
-  simp
 
 @[expose] def IsoCompatPlus {m : ℕ} (hm3 : 3 ≤ m)
     (e : Fin (modelUniv .POmegaPlus m p f Fact.out).D.rank ≃ Fin m)

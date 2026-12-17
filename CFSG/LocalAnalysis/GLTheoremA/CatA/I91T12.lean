@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T6
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs105
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T13
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I91T15
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 
@@ -40,7 +41,7 @@ theorem i91TypeAt_of_residuals
 
 theorem i91TypeAt_of_TD4C1NotExc
     (G : Type) [Group G] [Finite G] (hTD4 : TD4C1NotExc) : I91TypeAt G :=
-  i91TypeAt_of_residuals G (excChev2_class catDistinctCtx_holds) a6NoChar2Lambda_holds hTD4
+  i91TypeAt_of_residuals G (excChev2_class CatDistinct.ctx_holds) a6NoChar2Lambda_holds hTD4
 
 end I91T
 

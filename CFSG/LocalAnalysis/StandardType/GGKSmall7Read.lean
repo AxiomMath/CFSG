@@ -19,9 +19,6 @@ private instance lr6rd_decPredIn : DecidablePred GGDepED4In :=
 private instance lr6rd_decLeaf : DecidablePred GGDepED4Leaf :=
   fun c => by unfold GGDepED4Leaf; infer_instance
 
-private lemma lr6rd_coxE6_diag (i : Fin 6) : CoxeterMatrix.E₆ i i = 1 :=
-  (CoxeterMatrix.E₆).diagonal i
-
 private lemma lr6rd_coxE6_leaf_leaf (x y : Fin 6) (hx : GGDepED4Leaf x) (hy : GGDepED4Leaf y)
     (hxy : x ≠ y) : CoxeterMatrix.E₆ x y = 2 := by
   rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
@@ -42,21 +39,10 @@ private lemma lr6rd_embJ_inj : Function.Injective lr6rd_embJ := by
   intro a b h
   fin_cases a <;> fin_cases b <;> simp_all [lr6rd_embJ]
 
-private lemma lr6rd_J_val (j : {c : Fin 6 // GGDepED4In c}) :
-    j.1 = 1 ∨ j.1 = 2 ∨ j.1 = 3 ∨ j.1 = 4 := by
-  obtain ⟨v, hv⟩ := j
-  fin_cases v
-  · exact (hv.1 rfl).elim
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inr (Or.inr (Or.inr rfl))
-  · exact (hv.2 rfl).elim
-
 private lemma lr6rd_J_exists (j : {c : Fin 6 // GGDepED4In c}) :
     ∃ i : Fin 4, lr6rd_embJ i = j := by
   obtain ⟨v, hv⟩ := j
-  rcases lr6rd_J_val ⟨v, hv⟩ with h | h | h | h
+  rcases l05nD4Q_J_val ⟨v, hv⟩ with h | h | h | h
   · exact ⟨0, Subtype.ext (by rw [h]; rfl)⟩
   · exact ⟨1, Subtype.ext (by rw [h]; rfl)⟩
   · exact ⟨2, Subtype.ext (by rw [h]; rfl)⟩
@@ -121,7 +107,7 @@ theorem ggDepED4_E6_of_pat6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa :
   let eK : Fin 6 ≃ ({c : Fin 6 // GGDepED4In c} ⊕ Λa) := Equiv.ofBijective eKf hbij
   have hMKJ : ∀ i j : {c : Fin 6 // GGDepED4In c},
       MK (Sum.inl i) (Sum.inl j) = CoxeterMatrix.E₆ i.1 j.1 :=
-    lr6p6_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) hJ
+    l05nD4Q_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) hJ
   have hCa1 : ∀ j : {c : Fin 6 // GGDepED4In c},
       CK (Sum.inr a₁) (Sum.inl j) = (if j.1 = c then (-1 : ℤ) else 0) :=
     fun j => (hpairJ j).1
@@ -216,7 +202,7 @@ theorem ggDepED4_E6_of_pat6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa :
     rw [CoxeterMatrix.reindex_apply]
     simpa using hMKtot (eK.symm x) (eK.symm y)
   have hCKtot : ∀ i j : Fin 6, CK (eK i) (eK j) = CartanMatrix.E 6 i j :=
-    l05nEU_cartan_of_reindex eK hCK hMKeq
+    e6Cartan_reindex eK hCK hMKeq
   exact ⟨eK, hMKeq, hCKtot⟩
 
 private lemma lr6rd_M_of_zero {Γ : Type*} {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
@@ -246,13 +232,14 @@ private lemma lr6rd_D6_diag (i : Fin 6) : CartanMatrix.D 6 i i = 2 := by
 private lemma lr6rd_cartan_of_D6_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     {MK : CoxeterMatrix Λ} {CK : Matrix Λ Λ ℤ}
     (hCK : GGIntCartan MK CK) (e : Fin 6 ≃ Λ) (he : MK = (ggCoxeterMatrixD 6).reindex e) :
-    ∀ i j, CK (e i) (e j) = CartanMatrix.D 6 i j := by
+    ∀ i j, CK (e i) (e j) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j := by
   intro i j
   by_cases hij : i = j
   · subst hij
     rw [hCK.1]
-    exact (lr6rd_D6_diag i).symm
-  · have hC₂ : GGIntCartan MK (Matrix.reindex e e (CartanMatrix.D 6)) := by
+    exact (lr6rd_D6_diag i.rev).symm
+  · have hC₂ : GGIntCartan MK
+        (Matrix.reindex e e ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev)) := by
       rw [he]
       exact GGIntCartan.reindex e (ggIntCartan_D 6)
     have hle : MK (e i) (e j) ≤ 3 := by
@@ -271,7 +258,8 @@ theorem ggDepED4_D6_of_pat6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa :
       (CK (Sum.inl i) (Sum.inl j) : ZMod 3) = (CartanMatrix.E 6 i.1 j.1 : ZMod 3))
     (hP : GGDepED4PatD6 CK) :
     ∃ eD : Fin 6 ≃ ({c : Fin 6 // GGDepED4In c} ⊕ Λa),
-      MK = (ggCoxeterMatrixD 6).reindex eD ∧ ∀ i j, CK (eD i) (eD j) = CartanMatrix.D 6 i j := by
+      MK = (ggCoxeterMatrixD 6).reindex eD ∧
+        ∀ i j, CK (eD i) (eD j) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j := by
   classical
   obtain ⟨a₁, a₂, c, hane, hleafc, hpairJ, h12, h21, h11, h22⟩ := hP
   have hc : GGDepED4In c := by
@@ -310,7 +298,7 @@ theorem ggDepED4_D6_of_pat6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa :
   let eD : Fin 6 ≃ ({c : Fin 6 // GGDepED4In c} ⊕ Λa) := Equiv.ofBijective eDf hbij
   have hMKJ : ∀ i j : {c : Fin 6 // GGDepED4In c},
       MK (Sum.inl i) (Sum.inl j) = CoxeterMatrix.E₆ i.1 j.1 :=
-    lr6p6_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) hJ
+    l05nD4Q_MJ hCK (emb := Sum.inl) (fun _ _ h => Sum.inl.inj h) hJ
   have hCa1 : ∀ j : {c : Fin 6 // GGDepED4In c},
       CK (Sum.inr a₁) (Sum.inl j) = (if j.1 = c then (-1 : ℤ) else 0) :=
     fun j => (hpairJ j).1
@@ -368,7 +356,8 @@ theorem ggDepED4_D6_of_pat6 {Λa : Type} [Fintype Λa] [DecidableEq Λa] (hΛa :
     funext x y
     rw [CoxeterMatrix.reindex_apply]
     simpa using hMKtot (eD.symm x) (eD.symm y)
-  have hCKtot : ∀ i j : Fin 6, CK (eD i) (eD j) = CartanMatrix.D 6 i j :=
+  have hCKtot : ∀ i j : Fin 6,
+      CK (eD i) (eD j) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j :=
     lr6rd_cartan_of_D6_reindex hCK eD hMKeq
   exact ⟨eD, hMKeq, hCKtot⟩
 
@@ -404,7 +393,7 @@ theorem ggKSmall7_cases_of_alignedW {G : Type} [Group G] [Finite G] {Bs F J O : 
         (CK (Sum.inl (eJ i)) (Sum.inl (eJ j)) : ZMod 3) := hpk
     rw [hck, ← hgoal]
     show α (Sum.inl (e i.1)) (h (Sum.inl (e j.1))) = CartanMatrix.E 6 i.1 j.1
-    rw [hpairL (e i.1) (e j.1), l05nEU_cartan_of_reindex e hCLcartan hML i.1 j.1]
+    rw [hpairL (e i.1) (e j.1), e6Cartan_reindex e hCLcartan hML i.1 j.1]
   have hAKrange : Set.range (fun o : {i : Λ // i ≠ b₁ ∧ i ≠ b₂} ⊕ Λa =>
       φ (o.map Subtype.val id)) =
       Set.range (fun j : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} => φ (Sum.inl j.1)) ∪
@@ -463,7 +452,8 @@ theorem ggKSmall7_cases_of_alignedW {G : Type} [Group G] [Finite G] {Bs F J O : 
         (Set.range (fun i : Fin 6 => φ (Sum.inl (e i)))) := by
       rw [hAL, hrangeE]
     have hpairD : ∀ i j : Fin 6, α (((eD.trans ee) i).map Subtype.val id)
-        (h (((eD.trans ee) j).map Subtype.val id)) = (CartanMatrix.D 6 i j : ZMod 3) := by
+        (h (((eD.trans ee) j).map Subtype.val id)) =
+          ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j : ZMod 3) := by
       intro i j
       have hp := hpairK ((eD.trans ee) i) ((eD.trans ee) j)
       rw [hp]
@@ -473,7 +463,7 @@ theorem ggKSmall7_cases_of_alignedW {G : Type} [Group G] [Finite G] {Bs F J O : 
     have hpairE : ∀ i j : Fin 6, α (Sum.inl (e i)) (h (Sum.inl (e j))) =
         ((CartanMatrix.E 6) i j : ZMod 3) := by
       intro i j
-      rw [hpairL (e i) (e j), l05nEU_cartan_of_reindex e hCLcartan hML i j]
+      rw [hpairL (e i) (e j), e6Cartan_reindex e hCLcartan hML i j]
     have hcardMK : Nat.card ↥(ggAutomizer O Bs) = Nat.card MK.Group :=
       (Nat.card_congr fK.toEquiv).symm
     have hcardD : Nat.card MK.Group = Nat.card (ggCoxeterMatrixD 6).Group := by

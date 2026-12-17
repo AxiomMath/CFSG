@@ -114,7 +114,7 @@ theorem A_le_W23_1 {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch) {A : Subgr
     refine Subgroup.map_le_iff_le_comap.mpr fun s hs => ?_
     exact (Subgroup.mem_normalizer_iff.mp (hAL hl) s).1 (Subgroup.mem_inf.mp hs).1
   have hne : conjClosure c.L (A ⊓ D.Z) ≠ ⊥ := fun h =>
-    hinf (le_bot_iff.mp (h ▸ TwelveTwentyThree.le_conjClosure c.L (A ⊓ D.Z)))
+    hinf (le_bot_iff.mp (h ▸ InS3.Campbell340.le_conjClosure_self c.L (A ⊓ D.Z)))
   have hNL : c.L ≤ Subgroup.normalizer (conjClosure c.L (A ⊓ D.Z) : Set G) :=
     TwelveTwentyThree.le_normalizer_conjClosure c.L (A ⊓ D.Z)
   have heq : conjClosure c.L (A ⊓ D.Z) = A := by
@@ -133,7 +133,7 @@ theorem mBar_V_le_of_omegaMinus {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D C
     {hV : IsElemAbelian 2 c.V} {k : ℕ} {hW : IsElemAbelian 2 (W23_1 c)}
     (haW : aBar (c.L0 ⊔ D.T) ⊥ (W23_1 c) hW ≤ k) :
     mBar c.N ⊥ c.V hV ≤ k + 1 := by
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have heq : c.V = conjClosure c.N (c.V ⊓ D.Z) := by
     rw [inf_eq_right.mpr hZleV]
     rfl

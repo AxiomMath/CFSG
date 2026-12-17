@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeFullCentre1585RowTable
 public import CFSG.LocalAnalysis.StandardType.GGKacTableShapes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.LocalAnalysis.StandardType.GGKacTable
 
 public section
 
@@ -100,50 +103,6 @@ private theorem ltrv4d3_check_1_twD4 : ltrv4d3_check 1 .twD 4 = true := by decid
 
 private theorem ltrv4d3_check_2_twD4 : ltrv4d3_check 2 .twD 4 = true := by decide
 
-private lemma ltrv4d3_mul_eq_self {k n : ℕ} (hn : 1 ≤ n) (h : k * n = n) : k = 1 := by
-  have h' : k * n = 1 * n := by rw [one_mul]; exact h
-  exact Nat.mul_right_cancel (by omega) h'
-
-private lemma ltrv4d3_not_dvd_neg {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : ¬ 3 ∣ 2 ^ n - 1 := by
-  intro h'
-  have hsub : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h h'
-  have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    omega
-  rw [heq] at hsub
-  obtain ⟨c, hc⟩ := hsub
-  omega
-
-private lemma ltrv4d3_label_lab (fam : LargeEvenLieTag) (rank twv m : ℕ) (hm : m ≠ 1) :
-    (k0LabelOf fam rank twv m).lab =
-      ⟨(k0LabelOf fam rank twv 2).lab.tag, (k0LabelOf fam rank twv 2).lab.rank, m⟩ := by
-  cases fam <;> simp only [k0LabelOf] <;> split_ifs <;> simp_all
-
-private lemma ltrv4d3_label_transfer (fam : LargeEvenLieTag) (rank twv k n : ℕ) (hn : 2 ≤ n)
-    (t : LargeEvenLieTag) (r : ℕ) :
-    (k0LabelOf fam rank twv (k * n)).lab = ⟨t, r, n⟩ ↔
-      (k0LabelOf fam rank twv (k * 2)).lab = ⟨t, r, 2⟩ := by
-  have h2 : k * 2 ≠ 1 := by omega
-  have hn1 : k * n ≠ 1 := by
-    intro h
-    have hdiv : n ∣ 1 := ⟨k, by rw [mul_comm]; exact h.symm⟩
-    have hle : n ≤ 1 := Nat.le_of_dvd (by norm_num) hdiv
-    omega
-  rw [ltrv4d3_label_lab fam rank twv (k * n) hn1,
-    ltrv4d3_label_lab fam rank twv (k * 2) h2]
-  constructor
-  · intro h
-    injection h with h1 h2' h3
-    have hk : k = 1 := ltrv4d3_mul_eq_self (by omega) h3
-    subst hk
-    rw [h1, h2']
-  · intro h
-    injection h with h1 h2' h3
-    have hk : k = 1 := by omega
-    subst hk
-    rw [h1, h2']
-    rw [one_mul]
-
 private lemma ltrv4d3_s_mem {s : List ℕ}
     (hmem : s ∈ k0VecsAux (k0DiagOf (GGKacType.E6)).marks 3)
     (hmin : k0OrbMin (k0DiagOf (GGKacType.E6)) s = s) : s ∈ ltrv4d3_sList := by
@@ -167,7 +126,7 @@ private lemma ltrv4d3_extract2 {t : LargeEvenLieTag} {r n : ℕ} {c : Ltrv4d3Can
     (hdesc : (k0LabelOf c.fam c.rank c.twv (c.k * n)).lab = ⟨t, r, n⟩)
     (hchk : ltrv4d3_check 2 t r = true) : ltrv4d3_good t r c = true := by
   have hdesc2 : (k0LabelOf c.fam c.rank c.twv (c.k * 2)).lab = ⟨t, r, 2⟩ :=
-    (ltrv4d3_label_transfer c.fam c.rank c.twv c.k n hn t r).mp hdesc
+    (ltrv4d1_label_transfer c.fam c.rank c.twv c.k n hn t r).mp hdesc
   have h := List.all_eq_true.mp hchk c hc
   rw [ite_eq_left hdesc2] at h
   exact h
@@ -252,7 +211,7 @@ theorem e6RowTableR4Opp_holds : E6RowTableR4Opp := by
     simp only [ggKacTypeOfLabel, Option.some.injEq, Prod.mk.injEq] at hreq
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = false := hreq.2.symm
-    have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right (ltrv4d3_not_dvd_neg h3)]
+    have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right (not_three_dvd_two_pow_sub_one_of_add_one h3)]
     have hbase : k0KacBase (k0DiagOf (GGKacType.E6)) ltrv4d3_rho0 ρ.row.s = some ρ.row.base := by
       have hb := ρ.row.base_eq
       have hdiag : k0DiagOf ρ.row.T = k0DiagOf (GGKacType.E6) := by rw [hT]
@@ -294,7 +253,7 @@ theorem e6RowTableR16Opp_holds : E6RowTableR16Opp := by
     simp only [ggKacTypeOfLabel, Option.some.injEq, Prod.mk.injEq] at hreq
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = false := hreq.2.symm
-    have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right (ltrv4d3_not_dvd_neg h3)]
+    have hd : ρ.row.d = 2 := by rw [ρ.row.d_eq, ite_eq_right (not_three_dvd_two_pow_sub_one_of_add_one h3)]
     have hbase : k0KacBase (k0DiagOf (GGKacType.E6)) ltrv4d3_rho0 ρ.row.s = some ρ.row.base := by
       have hb := ρ.row.base_eq
       have hdiag : k0DiagOf ρ.row.T = k0DiagOf (GGKacType.E6) := by rw [hT]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelFacts
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelSimple
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelClosure
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelEA
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,28 +28,6 @@ theorem set_replicate_true (R : Rep M H) : R.set (Array.replicate M.N true) = Se
   rw [getElem!_pos _ _ (by simpa using R.pt_lt h)]
   simp
 
-theorem size3 (R : Rep M H) (a b c : H) : (M.closure [R.pt a, R.pt b, R.pt c]).size = M.N :=
-  R.closure_size (by simp [R.pt_lt])
-
-theorem size5 (R : Rep M H) (a b c d e : H) :
-    (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]).size = M.N :=
-  R.closure_size (by simp [R.pt_lt])
-
-theorem set3 (R : Rep M H) (a b c : H) :
-    R.set (M.closure [R.pt a, R.pt b, R.pt c]) = (closure {a, b, c} : Set H) := by
-  have e : {h : H | R.pt h ∈ [R.pt a, R.pt b, R.pt c]} = {a, b, c} := by
-    ext h
-    simp [R.pt_inj.eq_iff]
-  rw [R.set_closure (by simp [R.pt_lt]), e]
-
-theorem set5 (R : Rep M H) (a b c d e : H) :
-    R.set (M.closure [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]) =
-      (closure {a, b, c, d, e} : Set H) := by
-  have e' : {h : H | R.pt h ∈ [R.pt a, R.pt b, R.pt c, R.pt d, R.pt e]} = {a, b, c, d, e} := by
-    ext h
-    simp [R.pt_inj.eq_iff]
-  rw [R.set_closure (by simp [R.pt_lt]), e']
-
 theorem natCard_eq (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) (K : Subgroup H)
     (hK : R.set B = K) : Nat.card K = card B := by
   rw [R.card_eq_ncard hB, hK, ← SetLike.coe_sort_coe, Nat.card_coe_set_eq]
@@ -66,17 +45,6 @@ theorem commutator_top_eq :
   · rintro ⟨a, b, rfl⟩
     exact ⟨a⁻¹, b⁻¹, by simp⟩
 
-theorem invols_length_eq (R : Rep M H) {B : Array Bool} (hB : B.size = M.N) :
-    (M.invols B).length = {h : H | h ∈ R.set B ∧ h ≠ 1 ∧ h * h = 1}.ncard := by
-  refine R.length_eq_ncard (Rep.invols_nodup B) (R.invols_lt hB) (fun h => ?_)
-  rw [R.mem_invols hB]
-  constructor
-  · rintro ⟨h', hpt, hh⟩
-    rw [R.pt_inj hpt] at hh
-    exact hh
-  · intro hh
-    exact ⟨h, rfl, hh⟩
-
 theorem hasRoot_iff (R : Rep M H) (a : H) :
     ((List.range M.N).any fun s => M.pw s 2 == R.pt a) = true ↔ ∃ s : H, s ^ 2 = a := by
   rw [List.any_eq_true]
@@ -88,17 +56,11 @@ theorem hasRoot_iff (R : Rep M H) (a : H) :
   · rintro ⟨s, rfl⟩
     exact ⟨R.pt s, List.mem_range.2 (R.pt_lt s), by rw [beq_iff_eq, R.pt_pow]⟩
 
-theorem isPGroup_two (E : Subgroup H) (h2 : ∀ a ∈ E, a * a = 1) : IsPGroup 2 E := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, pow_two, h2 g g.2]
-  rfl
-
 theorem elemAb_le (R : Rep M H) (h6 : (eaL M 6).size = 0) (E : Subgroup H)
     (hab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (h2 : ∀ a ∈ E, a * a = 1) : Nat.card E ≤ 32 := by
   have := R.finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := (isPGroup_two E h2).exists_card_eq
+  obtain ⟨n, hn⟩ := (he42s7_isPGroup_two E h2).exists_card_eq
   rw [hn]
   by_cases hn5 : n ≤ 5
   · calc 2 ^ n ≤ 2 ^ 5 := Nat.pow_le_pow_right (by norm_num) hn5

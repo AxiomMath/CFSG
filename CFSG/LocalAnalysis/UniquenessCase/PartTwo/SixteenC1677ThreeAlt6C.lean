@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeAlt6A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1TwoCommonFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,55 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Generic
 
 variable {W : Type} [CommGroup W]
-
-private lemma s168e3_alt6C_two_mul_le {Γ : Type*} [Group Γ] [Finite Γ] {H N : Subgroup Γ}
-    (hlt : H < N) : 2 * Nat.card H ≤ Nat.card N := by
-  have h1 : Nat.card H ∣ Nat.card N := Subgroup.card_dvd_of_le hlt.le
-  have h2 : Nat.card H < Nat.card N := Subgroup.card_lt_of_lt hlt
-  by_contra hcon
-  have h3 : Nat.card N < 2 * Nat.card H := not_le.1 hcon
-  have := Nat.eq_of_dvd_of_lt_two_mul (Nat.card_pos.ne') h1 h3
-  omega
-
-private lemma s168e3_alt6C_mem_stabSub {W : Type} [CommGroup W] {U : Subgroup W}
-    {g : MulAut W} (hg : U.map g.toMonoidHom = U) : g ∈ stabSub U := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    obtain ⟨v, hv, hvu⟩ := Subgroup.mem_map.1 (hg.ge hu)
-    have : v = u := g.injective hvu
-    rw [← this]
-    exact hv
-  · intro hu
-    exact hg.le (Subgroup.mem_map_of_mem g.toMonoidHom hu)
-
-private lemma s168e3_alt6C_autSub_le_normalizer {W : Type} [CommGroup W]
-    {X H : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W} (F : Cfg2Setting X H J₀ J₁) :
-    autSub X J₀ ≤ Subgroup.normalizer (autSub H J₀ : Set (MulAut ↥J₀)) := by
-  have hnorm : ∀ y ∈ X, ∀ h ∈ H, y * h * y⁻¹ ∈ H := fun y hy h hh => by
-    have := Subgroup.mem_map_of_mem (MulAut.conj y).toMonoidHom hh
-    rwa [F.norm y hy] at this
-  have key : ∀ g : ↥(stabSub J₀), (g : MulAut W) ∈ X → ∀ φ ∈ autSub H J₀,
-      resHom J₀ g * φ * (resHom J₀ g)⁻¹ ∈ autSub H J₀ := by
-    intro g hgX φ hφ
-    obtain ⟨g', hg'H, rfl⟩ := mem_autSub.1 hφ
-    refine mem_autSub.2 ⟨g * g' * g⁻¹, ?_, ?_⟩
-    · exact hnorm _ hgX _ hg'H
-    · rw [map_mul, map_mul, map_inv]
-  intro r hr
-  obtain ⟨g, hgX, rfl⟩ := mem_autSub.1 hr
-  rw [Subgroup.mem_normalizer_iff]
-  intro φ
-  constructor
-  · exact key g hgX φ
-  · intro h
-    have hgXinv : ((g⁻¹ : ↥(stabSub J₀)) : MulAut W) ∈ X := X.inv_mem hgX
-    have h1 := key g⁻¹ hgXinv _ h
-    rw [map_inv, inv_inv] at h1
-    have e : (resHom J₀ g)⁻¹ * (resHom J₀ g * φ * (resHom J₀ g)⁻¹) * resHom J₀ g = φ := by
-      group
-    rwa [e] at h1
 
 theorem s168e3_alt6_equiv_aut [Finite W] {X H : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W}
     (F : Cfg2Setting X H J₀ J₁) (hHX : H ≤ X) (hA : UC22.IsAlt ↥H 6)
@@ -158,11 +111,11 @@ theorem s168e3_alt6_equiv_aut [Finite W] {X H : Subgroup (MulAut W)} {J₀ J₁ 
     exact h1.symm
   have hU : StableUnder H J₀ := (s16e_two_isIrrOn_of_mem F F.irr₀).2.1
   have hK₀stab : s16e_two_fixIrr X H ≤ stabSub J₀ :=
-    fun n hn => s168e3_alt6C_mem_stabSub (hn.2 J₀ F.irr₀)
+    fun n hn => s16e_twoO_mem_stabSub (hn.2 J₀ F.irr₀)
   have hρmem : ∀ n : ↥(s16e_two_fixIrr X H),
       (resHom J₀).comp (Subgroup.inclusion hK₀stab) n ∈
         Subgroup.normalizer (autSub H J₀ : Set (MulAut ↥J₀)) :=
-    fun n => s168e3_alt6C_autSub_le_normalizer F
+    fun n => s16e_twoO_autSub_le_normalizer F
       (mem_autSub.2 ⟨Subgroup.inclusion hK₀stab n, n.2.1, rfl⟩)
   let ρ : ↥(s16e_two_fixIrr X H) →*
       ↥(Subgroup.normalizer (autSub H J₀ : Set (MulAut ↥J₀))) :=
@@ -218,7 +171,7 @@ theorem s168e3_alt6_equiv_aut [Finite W] {X H : Subgroup (MulAut W)} {J₀ J₁ 
   have hHK₀_lt : H < s16e_two_fixIrr X H :=
     lt_of_le_of_ne hHK₀ (fun h => htH (h.symm ▸ htK₀))
   have h2H : 2 * Nat.card ↥H ≤ Nat.card ↥(s16e_two_fixIrr X H) :=
-    s168e3_alt6C_two_mul_le hHK₀_lt
+    two_mul_card_le_of_lt hHK₀_lt
   have hK₀ge : 720 ≤ Nat.card ↥(s16e_two_fixIrr X H) := by
     rw [hHcard] at h2H
     omega

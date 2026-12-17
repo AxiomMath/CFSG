@@ -6,6 +6,7 @@ public import CFSG.Adapters.LieModelSimple
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec21.Item221ProofCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,15 +21,6 @@ open CFSG.Blueprint (LieModel)
       IsPGroup 3 Z → ⁅(⊤ : Subgroup J), (⊤ : Subgroup J)⁆ = ⊤ →
         Nonempty ((J ⧸ Z) ≃* A) → Z = ⊥
 
-private theorem w183br4_center_eq_bot_of_simple_perfect {S : Type} [Group S]
-    (hS : IsSimpleGroup S) (hperf : Group.IsPerfect S) : Subgroup.center S = ⊥ := by
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative S := Subgroup.center_eq_top_iff.mp h
-    have : Group.IsPerfect S := hperf
-    exact (not_subsingleton S) Group.IsPerfect.subsingleton_of_isMulCommutative
-
 private theorem w183br4_exceptionalOrders_psl_three {s f : ℕ} (hs2 : s ≠ 2) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSL 3 s f = (1, 1) := by
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
@@ -38,25 +30,6 @@ private theorem w183br4_exceptionalOrders_psp_two (p : ℕ) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .PSp 2 p 1 = (1, 1) := by
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
   split <;> first | rfl | simp_all
-
-private theorem w183br4_exists_e9_of_two_le_pRank {X : Type} [Group X] [Finite X]
-    (h : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X)) :
-    ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, -, hE, hcard⟩ :=
-    CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) (⊤ : Subgroup X)
-  obtain ⟨D, hD⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := E) (n := 2)
-    (by rw [hcard]; exact pow_dvd_pow 3 h)
-  refine ⟨D.map E.subtype, ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩, ?_⟩
-  · obtain ⟨_, ⟨x, -, rfl⟩⟩ := a
-    obtain ⟨_, ⟨y, -, rfl⟩⟩ := b
-    apply Subtype.ext
-    change (x : X) * y = y * x
-    exact congrArg Subtype.val (hE.1.is_comm.comm x y)
-  · rintro _ ⟨x, -, rfl⟩
-    exact hE.2 x x.2
-  · rw [Subgroup.card_map_of_injective E.subtype_injective, hD]
-    norm_num
 
 private theorem w183br4_two_le_pRank_psp {X : Type} [Group X] [Finite X] {p : ℕ}
     (h : LieModel X .PSp 2 p 1) :
@@ -88,7 +61,7 @@ private theorem w183br4_good_of_table
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom.comp (QuotientGroup.mk' Z))
       (e.surjective.comp (QuotientGroup.mk'_surjective Z))
   have hcenterX : Subgroup.center X = ⊥ :=
-    w183br4_center_eq_bot_of_simple_perfect hsimp hperfX
+    w183_center_eq_bot_of_simple_perfect hsimp hperfX
   have hcenter_le_Z : Subgroup.center J ≤ Z := by
     intro c hc
     have hcX : e (c : J ⧸ Z) ∈ Subgroup.center X := by

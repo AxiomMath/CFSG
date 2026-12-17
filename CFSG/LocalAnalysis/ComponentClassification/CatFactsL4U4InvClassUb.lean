@@ -114,14 +114,14 @@ theorem false_of_pow_four_eq_neg_one (h : UnitaryFieldData p f K) (hp : p ≠ 2)
     · rw [h1, neg_one_mul, neg_eq_iff_eq_neg] at hN
       rw [hN]
       ring
-  exact two_ne_zero_of_odd h hp (by linear_combination hz - h4)
+  exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by linear_combination hz - h4)
 
 theorem false_of_pow_four_eq_one (h : UnitaryFieldData p f K) (hp : p ≠ 2)
     (hq : p ^ f % 4 = 3) {z : K} (hz : z ^ 4 = 1) (hN : h.norm z = -1) : False := by
   rw [h.norm_eq_pow] at hN
   obtain ⟨j, hj⟩ : ∃ j, p ^ f + 1 = 4 * j := ⟨(p ^ f + 1) / 4, by omega⟩
   rw [hj, pow_mul, hz, one_pow] at hN
-  exact two_ne_zero_of_odd h hp (by linear_combination hN)
+  exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp (by linear_combination hN)
 
 section Outer
 

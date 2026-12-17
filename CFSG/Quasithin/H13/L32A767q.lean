@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.L32A764d
 public import CFSG.Quasithin.H13.L32A767f
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -10,37 +13,6 @@ namespace CFSG.Quasithin.H13.L32A
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem relIndex_le_two_of {P R : Subgroup G}
-    (h : ∀ a ∈ R, ∀ b ∈ R, a ∉ P → b ∉ P → a⁻¹ * b ∈ P) : P.relIndex R ≤ 2 := by
-  by_cases hRP : R ≤ P
-  · rw [Subgroup.relIndex_eq_one.mpr hRP]
-    norm_num
-  obtain ⟨a, haR, haP⟩ := Set.not_subset.mp hRP
-  rw [Subgroup.relIndex, Subgroup.index_eq_card]
-  let f : Bool → ↥R ⧸ P.subgroupOf R := fun b =>
-    if b then QuotientGroup.mk ⟨a, haR⟩ else QuotientGroup.mk (1 : ↥R)
-  have hf : Function.Surjective f := by
-    intro x
-    obtain ⟨r, rfl⟩ := QuotientGroup.mk_surjective x
-    by_cases hr : (r : G) ∈ P
-    · refine ⟨false, ?_⟩
-      show QuotientGroup.mk (1 : ↥R) = (QuotientGroup.mk r : ↥R ⧸ P.subgroupOf R)
-      rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-      simpa using hr
-    · refine ⟨true, ?_⟩
-      show QuotientGroup.mk ⟨a, haR⟩ = (QuotientGroup.mk r : ↥R ⧸ P.subgroupOf R)
-      rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-      simpa using h a haR r r.2 haP hr
-  have hle := Nat.card_le_card_of_surjective f hf
-  rwa [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at hle
-
-omit [Finite G] in
-theorem mulAut_mul_conj {Q : Type} [Group Q] (α : MulAut Q) (w : Q) :
-    α * MulAut.conj w * α⁻¹ = MulAut.conj (α w) :=
-  MulEquiv.ext fun x => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem exists_normalizing_odd {K' R : Subgroup G} {Q : Type} [Group Q] [Finite Q]
     (π : ↥K' →* Q) (hπs : Function.Surjective π) (hπk : π.ker = (pCoreOf 2 K').subgroupOf K')
@@ -77,7 +49,7 @@ theorem exists_normalizing_odd {K' R : Subgroup G} {Q : Type} [Group Q] [Finite 
         ΦR ⟨r, hr⟩ * ΦR ⟨x, hxR⟩ * (ΦR ⟨r, hr⟩)⁻¹ := by
       rw [← map_inv, ← map_mul, ← map_mul]
       rfl
-    rw [e, ← hwx, mulAut_mul_conj]
+    rw [e, ← hwx, mul_conj_mul_inv]
     exact ⟨_, hRW ⟨r, hr⟩ w hw, rfl⟩
   have hidx : P.relIndex R ≤ 2 := by
     refine relIndex_le_two_of fun a ha b hb haP hbP => ?_
@@ -148,7 +120,7 @@ theorem exists_normalizing_odd {K' R : Subgroup G} {Q : Type} [Group Q] [Finite 
       Φ ⟨y, hyN⟩ * ΦR ⟨x, hxR⟩ * (Φ ⟨y, hyN⟩)⁻¹ := by
     rw [hΦR, MonoidHom.comp_apply, MonoidHom.comp_apply, ← map_inv, ← map_mul, ← map_mul]
     rfl
-  rw [e, hΦy, ← hwx, mulAut_mul_conj, MulAut.conj_apply]
+  rw [e, hΦy, ← hwx, mul_conj_mul_inv, MulAut.conj_apply]
   exact ⟨_, (Subgroup.mem_normalizer_iff.mp hcW w).mp hw, rfl⟩
 
 end CFSG.Quasithin.H13.L32A

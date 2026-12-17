@@ -101,7 +101,7 @@ theorem hD_of_f5Split (h : HypF918 T V L V₁ Vp H K) {I : Subgroup G}
         hKK₀ hK₂H hs2 a b ha hb y
     · rw [conjAutSub_inv_conjAutSub, UB.conjAutSub_autIH h hKH hsH] at hs2
       have hne : K ≠ conjSub s K := fun h' =>
-        hsN (CosetGeom.mem_normalizer_of_conjSub_eq h'.symm)
+        hsN (SBc13.mem_normalizer_of_conjSub_eq_self h'.symm)
       have P : UA.CompPair H K (conjSub s K) := UA.CompPair.of_cComp h.K_cComp hK₂ hne hs
       have hcomm := fun (a b : ↥H) (ha : (a : G) ∈ conjSub s K) (hb : (b : G) ∈ K) =>
         actH_comm_of_compPair h P.symm a b ha hb

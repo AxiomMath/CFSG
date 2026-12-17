@@ -23,7 +23,7 @@ theorem starFrameGenAll_of_pkg {X : Type} [Group X] [Finite X] {Φ : Set (Subgro
   obtain ⟨-, hperf, hsingle, -, V, _, _, _, Q, θ, z₀, D, hV, -⟩ := hpkg
   obtain ⟨ψ, hs, hker, hfund⟩ := h
   obtain ⟨Ra, Rb, -, a, b, u, -, hRa, hRb, -, hUa, hUb, -, hu, hu4, huu, hau, -, -, hnc, hgen⟩ :=
-    Q3AM.S4L.exists_kframe ModelFacts.TG3.odd_natCard_galoisField_three D hV
+    Q3AM.S4L.exists_kframe Quasithin.Ch3E213M.OLB.odd_card_gf3 D hV
   have hZ : ∀ {R : Subgroup c.G} {r : c.G}, R ∈ c.fund → IsUniqueInvolution R r →
       r ∈ Subgroup.center c.G → b * a⁻¹ ∈ Subgroup.center c.G := by
     intro R r hR hr hrZ
@@ -57,7 +57,7 @@ theorem modelPkg_odd3 : Q3AM.S4L.ModelPkg (CompData.model .POmegaOdd 3) := by
   have hadm : StatedLieAdmissible .POmegaOdd 3 3 1 :=
     ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hM : modelUniv .POmegaOdd 3 3 1 Nat.prime_three =
       ⟨spinGroup (quadOdd 3 (GaloisField 3 1)), oddDatum 3 (GaloisField 3 1)⟩ := rfl
   have hsingle : FundamentalSingleClass .POmegaOdd (modelUniv .POmegaOdd 3 3 1 Nat.prime_three).D :=

@@ -74,31 +74,6 @@ theorem pact_faithful : ∀ σ : Perm (Fin 5),
 theorem vact_faithful {σ : Perm (Fin 5)} (h : ∀ w, vact σ w = w) : σ = 1 :=
   pact_faithful σ fun x hx => congrArg Subtype.val (h ⟨x, hx⟩)
 
-theorem cent_alt : ∀ τ : Perm (Fin 5),
-    (∀ a : Perm (Fin 5), Perm.sign a = 1 → τ * a = a * τ) → τ = 1 := by
-  intro τ h
-  have hfix : ∀ a : Perm (Fin 5), Perm.sign a = 1 → ∀ x : Fin 5, a x = x → a (τ x) = τ x := by
-    intro a ha x hx
-    have := congrArg (fun π : Perm (Fin 5) => π x) (h a ha)
-    simp only [Perm.mul_apply, hx] at this
-    exact this.symm
-  have two : ∀ (x : Fin 5) (a b : Perm (Fin 5)), Perm.sign a = 1 → Perm.sign b = 1 →
-      a x = x → b x = x → (∀ z : Fin 5, a z = z → b z = z → z = x) → τ x = x :=
-    fun x a b ha hb hax hbx hz => hz _ (hfix a ha x hax) (hfix b hb x hbx)
-  refine Perm.ext fun x => ?_
-  rw [Perm.one_apply]
-  fin_cases x
-  · exact two 0 c[1, 2, 3] c[1, 2, 4] (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-  · exact two 1 c[0, 2, 3] c[0, 2, 4] (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-  · exact two 2 c[0, 1, 3] c[0, 1, 4] (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-  · exact two 3 c[0, 1, 2] c[0, 1, 4] (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-  · exact two 4 c[0, 1, 2] c[0, 1, 3] (by decide +kernel) (by decide +kernel) (by decide +kernel)
-      (by decide +kernel) (by decide +kernel)
-
 @[expose] def a0 : Perm (Fin 5) := c[0, 1, 2, 3, 4]
 
 @[expose] def b0 : Perm (Fin 5) := c[0, 3, 1]
@@ -396,3 +371,31 @@ theorem rigid (g : evenWeight 5 → evenWeight 5) (hadd : ∀ x y, g (x + y) = g
     rw [hw', hadd, gpair i j (pair_mem i j), gpair k l (pair_mem k l)]
 
 end CFSG.QuasithinUnique.A5.Delta5
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecF
+
+public theorem a0_orderOf : orderOf CFSG.QuasithinUnique.A5.Delta5.a0 = 5 :=
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  orderOf_eq_prime (by decide) (by decide)
+
+end CFSG.Quasithin.Vol2.Ch10.SecF
+
+namespace CFSG.QuasithinUnique.A5.S2
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5.Delta5
+open Equiv
+
+end CFSG.QuasithinUnique.A5.S2
+
+namespace CFSG.GH74.QTGen4.DSGen4
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.A5.Delta5 (Alt5 pact vact pact_add pact_one pact_mul pact_mem pact_faithful isEven mem_evenWeight_iff)
+open Equiv (Perm)
+open scoped commutatorElement Matrix
+
+public theorem pact_isEven (σ : Perm (Fin 5)) {x : Fin 5 → ZMod 2} (hx : isEven x) : isEven (pact σ x) :=
+  (mem_evenWeight_iff _).mp (pact_mem σ ((mem_evenWeight_iff _).mpr hx))
+
+end CFSG.GH74.QTGen4.DSGen4

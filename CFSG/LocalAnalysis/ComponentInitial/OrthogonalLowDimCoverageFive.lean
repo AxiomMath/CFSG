@@ -38,7 +38,7 @@ variable [Finite K]
 theorem selfAdjointSymplecticImage_quasisimple (hodd : Odd (Nat.card K)) :
     CFSG.IsQuasisimple
       (selfAdjointSymplecticImage (CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd)) :=
-  isQuasisimple_range_of_ker_le_center (symplecticKernel_quasisimple hodd) _
+  GH74.Generic.S1.isQuasisimple_range_of_ker (symplecticKernel_quasisimple hodd) _
     (selfAdjointSymplecticAction_kernel_le_center _)
 
 theorem selfAdjoint_commutator_eq (hodd : Odd (Nat.card K)) :

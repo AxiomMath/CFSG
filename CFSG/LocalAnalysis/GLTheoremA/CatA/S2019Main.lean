@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019A
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Inputs62
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_5
 
 public section
 
@@ -15,14 +16,6 @@ open scoped commutatorElement
 section Ambient
 
 variable {G : Type} [Group G]
-
-theorem subgroupOf_inf_centralizer_subgroup {H K D : Subgroup G} (hDH : D ≤ H) :
-    (K ⊓ Subgroup.centralizer (D : Set G)).subgroupOf H =
-      K.subgroupOf H ⊓ Subgroup.centralizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  refine and_congr Iff.rfl ⟨fun h d hd => Subtype.ext (h d hd), fun h d hd => ?_⟩
-  exact congrArg Subtype.val (h ⟨d, hDH hd⟩ hd)
 
 end Ambient
 
@@ -62,8 +55,8 @@ theorem i2019At_of_full (hFull : S2019Full) (G : Type) [Group G] [Finite G] (p :
     intro g _
     rw [Subgroup.normalizer_eq_top_iff.2 hK'n]
     exact Subgroup.mem_top _
-  have hBel' : IsElemAbelian p B' := isElemAbelian_subgroupOf hBel H
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hBel
+  have hBel' : IsElemAbelian p B' := IsElemAbelian.subgroupOf hBel H
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   have hcB' : Nat.card B' = Nat.card B := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBH).toEquiv
   have hcD' : Nat.card D' = Nat.card D := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDH).toEquiv
   have hKB' : K' ⊔ B' = ⊤ := by
@@ -100,7 +93,7 @@ theorem i2019At_of_full (hFull : S2019Full) (G : Type) [Group G] [Finite G] (p :
   have hJ'' : GLAPComponent p (K' ⊓ Subgroup.centralizer (D' : Set ↥H)) J' := by
     have h1 := glaPComponent_subgroupOf hp (H := H) (X := K ⊓ Subgroup.centralizer (D : Set G))
       (inf_le_left.trans hKH) hJ
-    rwa [subgroupOf_inf_centralizer_subgroup hDH] at h1
+    rwa [S265.subgroupOf_inf_centralizer' hDH] at h1
   have hBJ' : B' ≤ Subgroup.normalizer (J' : Set ↥H) := by
     intro b hb
     have h1 : H.subtype b ∈ Subgroup.normalizer (J : Set G) := hBJ hb

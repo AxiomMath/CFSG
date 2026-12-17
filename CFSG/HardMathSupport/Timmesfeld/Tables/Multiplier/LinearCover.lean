@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Cover
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ScalarCover
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,8 +13,7 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
 
 open Matrix CFSG.Assembly.LowTwoRank
 open CFSG.RankThree.PerfectCover (hopfMultiplier)
-open CFSG.SectionRank.OddCover (scalar_injective exists_scalar_of_mem_scalars
-  scalar_quotient_diagonal_torus_rank)
+open CFSG.SectionRank.OddCover (exists_scalar_of_mem_scalars scalar_quotient_diagonal_torus_rank)
 
 variable {K : Type} [Field K] [Finite K]
 
@@ -20,7 +22,7 @@ theorem isPerfect_linUni {p f n : ℕ} (hp : p.Prime) (hn : 4 ≤ n) {H : Subgro
       (Nat.card K = (p ^ f) ^ 2 ∧ H = StatedSU n (p ^ f) K)) :
     Group.IsPerfect H := by
   rcases hH with ⟨-, rfl⟩ | ⟨hK, rfl⟩
-  · have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := n)
+  · have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := n)
       (by omega)
     exact Group.IsPerfect.ofSurjective
       (f := (specialLinearGroupEquivStatedSL n K).toMonoidHom)
@@ -38,18 +40,6 @@ theorem isPerfect_linUni {p f n : ℕ} (hp : p.Prime) (hn : 4 ≤ n) {H : Subgro
       CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK n
     exact Group.IsPerfect.ofSurjective (f := (MulEquiv.subgroupCongr heq).toMonoidHom)
       (MulEquiv.subgroupCongr heq).surjective
-
-theorem exists_unit_orderOf {d : ℕ} (hd : d ∣ Nat.card Kˣ) : ∃ ζ : Kˣ, orderOf ζ = d := by
-  classical
-  have := Fintype.ofFinite Kˣ
-  rw [Nat.card_eq_fintype_card] at hd
-  have h := IsCyclic.card_orderOf_eq_totient (α := Kˣ) hd
-  have hd0 : 0 < d := Nat.pos_of_dvd_of_pos hd Fintype.card_pos
-  have hpos : 0 < (Finset.univ.filter fun a : Kˣ => orderOf a = d).card := by
-    rw [h]
-    exact Nat.totient_pos.2 hd0
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 hpos
-  exact ⟨a, (Finset.mem_filter.1 ha).2⟩
 
 omit [Finite K] in
 theorem scalar_mem_linUni {n q d : ℕ} (hq : q ≠ 0) {H : Subgroup (GL (Fin n) K)}
@@ -89,9 +79,9 @@ theorem dvd_card_scalars {n q d : ℕ} (hn : 1 ≤ n) (hq : 1 ≤ q) {H : Subgro
     rw [CFSG.SectionRank.OddCover.card_units_eq]
     rcases hH with ⟨hK, -, -, hd⟩ | ⟨hK, -, -, hd⟩
     · rw [hK]; exact hd
-    · rw [hK, CFSG.SectionRank.OddCover.sq_sub_one_eq hq]
+    · rw [hK, sq_sub_one_eq_3a hq]
       exact Dvd.dvd.mul_right hd _
-  obtain ⟨ζ, hζ⟩ := exists_unit_orderOf hcard
+  obtain ⟨ζ, hζ⟩ := u5t_exists_orderOf hcard
   have hζd : ζ ^ d = 1 := hζ ▸ pow_orderOf_eq_one ζ
   have hmem : Matrix.GeneralLinearGroup.scalar (Fin n) ζ ∈ H := by
     refine scalar_mem_linUni (q := q) (d := d) (by omega) ?_ hζd
@@ -103,22 +93,9 @@ theorem dvd_card_scalars {n q d : ℕ} (hn : 1 ≤ n) (hq : 1 ≤ q) {H : Subgro
   have hy : orderOf y = d := by
     rw [← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe]
     change orderOf (Matrix.GeneralLinearGroup.scalar (Fin n) ζ) = d
-    rw [orderOf_injective (Matrix.GeneralLinearGroup.scalar (Fin n)) (scalar_injective hn) ζ, hζ]
+    rw [orderOf_injective (Matrix.GeneralLinearGroup.scalar (Fin n)) (l937z_suu_scalar_units_injective hn) ζ, hζ]
   rw [← hy]
   exact orderOf_dvd_natCard y
-
-omit [Finite K] in
-theorem scalars_le_center {n : ℕ} (H : Subgroup (GL (Fin n) K)) :
-    (StatedScalars (Fin n) K).subgroupOf H ≤ Subgroup.center H := by
-  intro x hx
-  obtain ⟨c, hc⟩ := exists_scalar_of_mem_scalars hx
-  rw [Subgroup.mem_center_iff]
-  intro g
-  apply Subtype.ext
-  have hmem : (x : GL (Fin n) K) ∈ Subgroup.center (GL (Fin n) K) := by
-    rw [hc, Matrix.GeneralLinearGroup.center_eq_range_scalar]
-    exact ⟨c, rfl⟩
-  exact (Subgroup.mem_center_iff.mp hmem (g : GL (Fin n) K))
 
 theorem rank_of_cover {L : Type} [Group L] [Finite L] (hLperf : Group.IsPerfect L)
     {p f n r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr2 : r ≠ 2) (hn : 4 ≤ n)
@@ -138,7 +115,7 @@ theorem rank_of_cover {L : Type} [Group L] [Finite L] (hLperf : Group.IsPerfect 
     · exact Or.inr ⟨h1, h2⟩
   have hHperf := isPerfect_linUni hp hn hHK
   set D := (StatedScalars (Fin n) K).subgroupOf H with hD
-  have hDc : D ≤ Subgroup.center H := scalars_le_center H
+  have hDc : D ≤ Subgroup.center H := LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H
   let α : H →* StatedProj H := QuotientGroup.mk' D
   have hα : Function.Surjective α := QuotientGroup.mk'_surjective D
   have hαk : α.ker = D := QuotientGroup.ker_mk' D

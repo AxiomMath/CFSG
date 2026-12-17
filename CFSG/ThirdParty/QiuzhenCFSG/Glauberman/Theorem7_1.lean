@@ -9,6 +9,7 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Index
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -125,140 +126,6 @@ private lemma pPart_card_eq_card_of_sylow {p : ℕ} [Fact p.Prime] {G : Type*} [
   exact hn.symm
 
 /-! ## Local infrastructure: the normalizer grows in a finite `p`-group -/
-
-/-- A proper subgroup of a finite `p`-group is properly contained in its normalizer
-(Gorenstein, *Finite Groups*, Theorem 2.7). -/
-private lemma normalizer_lt_of_lt_of_isPGroup {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] (hP : IsPGroup p P) {H : Subgroup P} (hH : H < ⊤) :
-    H < Subgroup.normalizer (H : Set P) := by
-  classical
-  have htop : IsPGroup p (⊤ : Subgroup P) :=
-    IsPGroup.of_equiv (hG := hP) (Subgroup.topEquiv (G := P)).symm
-  have hHp : IsPGroup p H := htop.to_le hH.le
-  -- H acts on the left cosets P ⧸ H; the fixed points are the cosets of N_G(H).
-  have hmod : Nat.card (P ⧸ H) ≡ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) [MOD p] :=
-    hHp.card_modEq_card_fixedPoints (α := P ⧸ H)
-  have htotal : p ∣ Nat.card (P ⧸ H) := by
-    rw [← Subgroup.index_eq_card]
-    have hindex_ne_one : H.index ≠ 1 := by
-      intro h1
-      exact hH.ne' (Subgroup.index_eq_one.mp h1).symm
-    rcases (hP.index H) with ⟨k, hk⟩
-    have hk0 : k ≠ 0 := by
-      intro hk0
-      apply hindex_ne_one
-      simp [hk, hk0]
-    rw [hk]
-    exact dvd_pow_self p hk0
-  have hfixed : p ∣ Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) :=
-    Nat.modEq_zero_iff_dvd.mp ((hmod.symm).trans htotal.modEq_zero_nat)
-  have hfixed_card : Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-      (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-    calc
-      Nat.card (MulAction.fixedPoints (↥H) (P ⧸ H)) =
-          Nat.card (Subgroup.normalizer (H : Set P) ⧸
-            H.comap (Subgroup.normalizer (H : Set P)).subtype) := by
-            exact Nat.card_congr
-              (Sylow.fixedPointsMulLeftCosetsEquivQuotient (H := H))
-      _ = (H.comap (Subgroup.normalizer (H : Set P)).subtype).index := by
-            rw [Subgroup.index_eq_card]
-  have hfixed' : p ∣ (H.subgroupOf (Subgroup.normalizer (H : Set P))).index := by
-    simpa [hfixed_card, Subgroup.comap_subtype] using hfixed
-  have hindex_ne_one : (H.subgroupOf (Subgroup.normalizer (H : Set P))).index ≠ 1 := by
-    intro h1
-    have : p ∣ (1 : ℕ) := by
-      simpa [h1] using hfixed'
-    exact (Nat.Prime.not_dvd_one (Fact.out : Nat.Prime p)) this
-  refine lt_of_le_of_ne H.le_normalizer ?_
-  intro heq
-  apply hindex_ne_one
-  rw [← heq]
-  rw [Subgroup.subgroupOf_self]
-  exact Subgroup.index_top
-
-/-- A Sylow `p`-subgroup of its own normalizer is a Sylow `p`-subgroup of `G`
-(Sylow's theorem; cf. [6, §7, proof of Theorem 7.1]). -/
-private lemma isSylow_of_sylow_normalizer {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
-    [Finite G] {T : Subgroup G} (hTp : IsPGroup p T)
-    (TN : Sylow p ↥(Subgroup.normalizer (T : Set G)))
-    (hTN_eq : (TN : Subgroup ↥(Subgroup.normalizer (T : Set G))) =
-      T.subgroupOf (Subgroup.normalizer (T : Set G))) :
-    ∃ S : Sylow p G, (S : Subgroup G) = T := by
-  classical
-  obtain ⟨S, hTS⟩ := hTp.exists_le_sylow
-  refine ⟨S, ?_⟩
-  apply le_antisymm
-  · by_contra hnot
-    -- hnot : ¬ (S : Subgroup G) ≤ T; with T ≤ S this is a strict inclusion.
-    have hlt : T < (S : Subgroup G) := lt_of_le_of_ne hTS (by
-      intro heq
-      apply hnot
-      rw [heq])
-    let H : Subgroup ↥(S : Subgroup G) := T.subgroupOf (S : Subgroup G)
-    have hHlt : H < ⊤ := by
-      rw [lt_top_iff_ne_top]
-      intro htop
-      exact hlt.ne' (by
-        calc
-          (S : Subgroup G) = (⊤ : Subgroup ↥(S : Subgroup G)).map (S : Subgroup G).subtype := by
-            simpa using (Subgroup.subgroupOf_map_subtype (H := (S : Subgroup G)) (K := (S : Subgroup G))).symm
-          _ = (T.subgroupOf (S : Subgroup G)).map (S : Subgroup G).subtype := by
-            simpa [H] using congrArg
-              (fun X : Subgroup ↥(S : Subgroup G) => X.map (S : Subgroup G).subtype) htop.symm
-          _ = T := by
-            exact (Subgroup.map_subgroupOf_eq_of_le hTS))
-    have hHp : IsPGroup p (↥(S : Subgroup G)) := S.isPGroup
-    have hgrowth := normalizer_lt_of_lt_of_isPGroup (P := ↥(S : Subgroup G)) (p := p) hHp hHlt
-    -- N_{S}(H) = (N_G(T) ∩ S).subgroupOf S
-    have hnorm : Subgroup.normalizer (H : Set ↥(S : Subgroup G)) =
-        ((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)).subgroupOf (S : Subgroup G) := by
-      have h : (Subgroup.normalizer (T : Set G)).subgroupOf (S : Subgroup G) =
-          Subgroup.normalizer (T.subgroupOf (S : Subgroup G)) :=
-        Subgroup.subgroupOf_normalizer_eq (H := T) (N := (S : Subgroup G)) hTS
-      simpa [H, Subgroup.inf_subgroupOf_right] using h.symm
-    -- Q is the p-subgroup of N_G(T) corresponding to N_G(T) ∩ S
-    let Q : Subgroup ↥(Subgroup.normalizer (T : Set G)) :=
-      ((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)).subgroupOf (Subgroup.normalizer (T : Set G))
-    have hQp : IsPGroup p Q := by
-      have hXp : IsPGroup p (((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)) : Subgroup G) := by
-        apply IsPGroup.to_le (hK := S.isPGroup)
-        exact inf_le_right
-      exact IsPGroup.of_equiv (hG := hXp)
-        (Subgroup.subgroupOfEquivOfLe (show (Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G) ≤
-          Subgroup.normalizer (T : Set G) from inf_le_left)).symm
-    have hQleT : (T.subgroupOf (Subgroup.normalizer (T : Set G)) : Subgroup ↥(Subgroup.normalizer (T : Set G))) ≤ Q := by
-      intro x hx
-      dsimp [Q]
-      rw [Subgroup.mem_subgroupOf] at hx ⊢
-      exact ⟨Subgroup.le_normalizer hx, hTS hx⟩
-    have hQleT' : (TN : Subgroup ↥(Subgroup.normalizer (T : Set G))) ≤ Q :=
-      by simpa [hTN_eq] using hQleT
-    have hQeq : Q = (TN : Subgroup ↥(Subgroup.normalizer (T : Set G))) :=
-      le_antisymm (TN.maximal_isPGroup.2 hQp hQleT') hQleT'
-    -- N_G(T) ∩ S = T
-    have hXeq : (Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G) = T := by
-      calc
-        (Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G) =
-            (((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)).subgroupOf
-              (Subgroup.normalizer (T : Set G))).map (Subgroup.normalizer (T : Set G)).subtype := by
-          rw [Subgroup.subgroupOf_map_subtype]
-          exact (inf_eq_left.mpr (show (Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G) ≤
-            Subgroup.normalizer (T : Set G) from inf_le_left)).symm
-        _ = Q.map (Subgroup.normalizer (T : Set G)).subtype := by
-          rfl
-        _ = (T.subgroupOf (Subgroup.normalizer (T : Set G))).map
-            (Subgroup.normalizer (T : Set G)).subtype := by
-              rw [hQeq, hTN_eq]
-        _ = T := by
-              exact (Subgroup.map_subgroupOf_eq_of_le Subgroup.le_normalizer)
-    -- contradiction with the growth of H
-    have hne : H ≠ Subgroup.normalizer (H : Set ↥(S : Subgroup G)) := ne_of_lt hgrowth
-    apply hne
-    rw [hnorm]
-    change (T.subgroupOf (S : Subgroup G)) =
-      ((Subgroup.normalizer (T : Set G)) ⊓ (S : Subgroup G)).subgroupOf (S : Subgroup G)
-    rw [hXeq]
-  · exact hTS
 
 /-! ## Condition `(F_p)` -/
 

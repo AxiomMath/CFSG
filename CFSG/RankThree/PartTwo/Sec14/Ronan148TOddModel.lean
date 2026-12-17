@@ -37,15 +37,21 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 import CFSG.RankThree.SubgroupLists.ExtraspecialNormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -87,17 +93,6 @@ theorem det_eq_one_of_mem_slPi (hK : PiField π p f K) {x : GL (Fin 3) K}
   have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
   exact ((mem_slPi_iff hπ).mp hx).2
 
-theorem pow_three_eq_one_of_mem_center_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f))
-    {z : slPi π 3 (p ^ f) K} (hz : z ∈ Subgroup.center (slPi π 3 (p ^ f) K)) : z ^ 3 = 1 := by
-  have hπ : π = false → UnitaryFieldData p f K := fun h => by subst h; exact hK.unitary
-  obtain ⟨ζ, hζ⟩ := (mem_center_slPi_iff hK hq z).mp hz
-  have hζL : GeneralLinearGroup.scalar (Fin 3) ζ ∈ slPi π 3 (p ^ f) K := by
-    rw [hζ]
-    exact z.2
-  have h3 := pow_three_eq_one_of_scalar_mem_slPi hπ hζL
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, ← hζ, ← map_pow, h3, map_one, Subgroup.coe_one]
-
 theorem one_lt_card_center_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
     1 < Nat.card (Subgroup.center (slPi π 3 (p ^ f) K)) := by
   have := hK.finite
@@ -121,16 +116,6 @@ theorem one_lt_card_center_slPi (hK : PiField π p f K) (hq : ModThree π (p ^ f
     exact ht1 htZ
   exact (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
 
-theorem charP_of_piField (hK : PiField π p f K) : CharP K p := by
-  have := hK.finite
-  refine CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow (n := cond π f (f * 2))
-    hK.prime ?_
-  rw [hK.card]
-  cases π
-  · change (p ^ f) ^ 2 = p ^ (f * 2)
-    rw [pow_mul]
-  · rfl
-
 theorem odd_card_of_piField (hK : PiField π p f K) (hp2 : p ≠ 2) : Odd (Nat.card K) := by
   have hodd : Odd p := hK.prime.odd_of_ne_two hp2
   rw [hK.card]
@@ -144,7 +129,7 @@ theorem exists_slPi_quotient {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he
     (hiso : Sec4.IsoLThreePi X p e) :
     ∃ (π : Bool) (F : Type) (_ : Field F), PiField π p e F ∧ ModThree π (p ^ e) ∧
       Nonempty (X ≃* ↥(slPi π 3 (p ^ e) F) ⧸ Subgroup.center ↥(slPi π 3 (p ^ e) F)) := by
-  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   refine ⟨π, F, inferInstance, hF, hq, ⟨φ.trans ?_⟩⟩
   exact (QuotientGroup.quotientKerEquivOfSurjective _ (projOf_surjective _)).symm.trans
     (QuotientGroup.quotientMulEquivOfEq (center_slPi_eq_ker hF hq).symm)
@@ -153,10 +138,10 @@ theorem oddFive : OddFive := by
   intro X _ _ p e _ he hiso x g hx5 hx1 hg
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := exists_slPi_quotient he hiso
   have hp : p.Prime := Fact.out
-  have := charP_of_piField hF
+  have := PiField.charP hF
   have h5 : (5 : F) = 0 := SubgroupLists.five_eq_zero_of_rational_five
     (H := slPi π 3 (p ^ e) F) (fun y hy => det_eq_one_of_mem_slPi hF hy)
-    (fun z hz => pow_three_eq_one_of_mem_center_slPi hF hq hz) (s := φ x) (g := φ g)
+    (fun z hz => Sec4.pow_three_eq_one_of_mem_center hF hq hz) (s := φ x) (g := φ g)
     (by rw [← map_pow, hx5, map_one]) (fun h => hx1 (φ.injective (by rw [h, map_one])))
     (by rw [← map_inv, ← map_mul, ← map_mul, hg, map_pow])
   have h5' : ((5 : ℕ) : F) = 0 := by exact_mod_cast h5
@@ -173,7 +158,7 @@ theorem oddTwoRank : OddTwoRank := by
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 h2
     have hg3 : g ^ 3 = 1 := Subtype.ext (by
       rw [Subgroup.coe_pow, Subgroup.coe_one]
-      exact pow_three_eq_one_of_mem_center_slPi hF hq g.2)
+      exact Sec4.pow_three_eq_one_of_mem_center hF hq g.2)
     have := orderOf_dvd_of_pow_eq_one hg3
     rw [hg] at this
     omega
@@ -188,26 +173,11 @@ theorem oddTwoRank : OddTwoRank := by
   exact h1.trans (SubgroupLists.twoRank_le_two_of_det_eq_one (odd_card_of_piField hF hp2)
     fun y hy => det_eq_one_of_mem_slPi hF hy)
 
-theorem card_comap_mk' {G : Type*} [Group G] [Finite G] (N : Subgroup G) [N.Normal]
-    (Q : Subgroup (G ⧸ N)) :
-    Nat.card (Q.comap (QuotientGroup.mk' N)) = Nat.card Q * Nat.card N := by
-  have h1 := Subgroup.card_mul_index (Q.comap (QuotientGroup.mk' N))
-  have h2 := Subgroup.card_mul_index Q
-  have h3 : (Q.comap (QuotientGroup.mk' N)).index = Q.index :=
-    Subgroup.index_comap_of_surjective Q (QuotientGroup.mk'_surjective N)
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  have hpos : 0 < Q.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  rw [h3] at h1
-  have : Nat.card (Q.comap (QuotientGroup.mk' N)) * Q.index = Nat.card Q * Nat.card N * Q.index := by
-    rw [h1, h4, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
 theorem oddThreeRank : OddThreeRank := by
   intro X _ _ p e _ he hiso P hP
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := exists_slPi_quotient he hiso
   have := hF.finite
-  have := charP_of_piField hF
+  have := PiField.charP hF
   have hp : p.Prime := Fact.out
   have hp3 : p ≠ 3 := by
     rintro rfl
@@ -268,7 +238,7 @@ theorem oddThreeRank : OddThreeRank := by
   have hR27 := SubgroupLists.card_le_twentyseven_of_scalar_commutators h3 R hRdet hRcomm hRcube
   have hRM : Nat.card R = Nat.card M := Subgroup.card_map_of_injective H.subtype_injective
   have hMQ : Nat.card M = Nat.card Q * Nat.card (Subgroup.center H) :=
-    card_comap_mk' (Subgroup.center H) Q
+    card_comap_mk (Subgroup.center H) Q
   have hQP : Nat.card Q = Nat.card P := Subgroup.card_map_of_injective φ.injective
   have hZ := one_lt_card_center_slPi hF hq
   rw [hRM, hMQ, hQP] at hR27
@@ -380,7 +350,7 @@ theorem oddU34Excl : OddU34Excl := by
   obtain ⟨π, F, _, hF, hq, ⟨φ⟩⟩ := exists_slPi_quotient he hiso
   have := hF.finite
   have hp : p.Prime := Fact.out
-  have := charP_of_piField hF
+  have := PiField.charP hF
   have h2 : (2 : F) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
@@ -403,7 +373,7 @@ theorem oddU34Excl : OddU34Excl := by
   rw [map_mul, map_mul]
   exact commute_of_centralize_four_group' h2 (H := slPi π 3 (p ^ e) F)
     (fun z hz => det_eq_one_of_mem_slPi hF hz)
-    (fun z hz => pow_three_eq_one_of_mem_center_slPi hF hq hz)
+    (fun z hz => Sec4.pow_three_eq_one_of_mem_center hF hq hz)
     (by rw [← map_pow, ha2, map_one]) (by rw [← map_pow, hb2, map_one]) (hne a ha1) (hne b hb1)
     (fun h => hab (hιi h)) (by rw [← map_mul, ← map_mul, habc])
     (by rw [← map_mul, ← map_mul, hxa]) (by rw [← map_mul, ← map_mul, hxb])

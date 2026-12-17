@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitBalance
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem solomon_normalizes (hSol : SolomonCommutingCoreInput) {G : Type} [Group 
       (pPrimeCore 2 A).map A.subtype ⊓ K ≤ normalizer (M : Set G)
   have h2' : Q (centralizer (zpowers e : Set G)) (centralizer (zpowers x : Set G)) :=
     fun M hMC hM => (h2 M hMC hM).1
-  rw [centralizer_zpowers_eq, centralizer_zpowers_eq] at h2'
+  rw [centralizer_zpowers_om, centralizer_zpowers_om] at h2'
   exact h2' L hLC hL
 
 theorem ordA_one_ne_held_of_odd {m : ℕ} (hm : Odd m) : Open.ordA 1 m ≠ 4030387200 := by
@@ -63,13 +64,6 @@ theorem ordA_one_ne_held_of_odd {m : ℕ} (hm : Odd m) : Open.ordA 1 m ≠ 40303
       Nat.mul_le_mul hk (Nat.sub_le_sub_right (Nat.pow_le_pow_left hk 2) 1)
     norm_num at h1
     omega
-
-theorem fusionZStar_ne_top_of_card {K : Type*} [Group K]
-    (h : Nat.card (K ⧸ Open.fusionZStar K) ≠ 1) : Open.fusionZStar K ≠ ⊤ := by
-  intro htop
-  apply h
-  rw [htop]
-  exact Nat.card_eq_one_iff_unique.mpr ⟨QuotientGroup.subsingleton_quotient_top, inferInstance⟩
 
 theorem commutator_wGroup_le_of_alternating_seven (hCorC : GSThmB.CorollaryCStatement)
     (hSol : SolomonCommutingCoreInput)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrKernelTools
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerIsoCorrSylowGrowth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,28 +13,10 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem mem_coreActionKernel_subgroupOf_iff {Y V : Subgroup G} (hVY : V ≤ Y) (h : Y) :
-    h ∈ UnbalancedLayer.coreActionKernel (V.subgroupOf Y) ↔
-      (h : G) ∈ UnbalancedLayer.coreActionKernel V := by
-  have hO : ∀ y : Y, y ∈ (pPrimeCore 2 ↥(V.subgroupOf Y)).map (V.subgroupOf Y).subtype ↔
-      (y : G) ∈ (pPrimeCore 2 ↥V).map V.subtype := by
-    intro y
-    rw [← pPrimeCore_map_subgroupOf 2 V Y hVY]
-    exact (mem_map_iff_mem Y.subtype_injective).symm
-  rw [UnbalancedLayer.mem_coreActionKernel, UnbalancedLayer.mem_coreActionKernel]
-  constructor
-  · rintro ⟨hN, hk⟩
-    refine ⟨UnbalancedLayer.mem_normalizer_of_subgroupOf hVY hN, fun v hv => ?_⟩
-    have h1 := (hO _).mp (hk ⟨v, hVY hv⟩ (show (⟨v, hVY hv⟩ : Y) ∈ V.subgroupOf Y from hv))
-    exact h1
-  · rintro ⟨hN, hk⟩
-    refine ⟨UnbalancedLayer.mem_normalizer_subgroupOf_of_mem hN, fun v hv => ?_⟩
-    exact (hO _).mpr (hk (v : G) hv)
-
 theorem mem_coreActionKernel_iff_mem_fusionZStar {V : Subgroup G} (v : V) :
     (v : G) ∈ UnbalancedLayer.coreActionKernel V ↔ v ∈ CFSG.Open.fusionZStar ↥V := by
   set O := CFSG.Open.fusionOddCore ↥V
-  have hOeq : O = pPrimeCore 2 ↥V := UnbalancingLocal.fusionOddCore_eq_pPrimeCore ↥V
+  have hOeq : O = pPrimeCore 2 ↥V := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥V
   have hmem : ∀ u : V, (u : G) ∈ (pPrimeCore 2 ↥V).map V.subtype ↔ u ∈ O := by
     intro u
     rw [hOeq]
@@ -66,31 +49,17 @@ theorem center_eq_bot_of_sup_centerless {S₁ S₂ W : Subgroup G} (hW : S₁ �
     rcases hc with h | h
     · exact hzS y (h ▸ hy)
     · exact (h z z.2 y hy).symm
-  have hzW : (z : G) ∈ W := hW ▸ mem_sup_left z.2
+  have hzW : (z : G) ∈ W := hW ▸ Subgroup.mem_sup_left z.2
   have hzC : (z : G) ∈ centralizer (W : Set G) :=
     mem_centralizer_iff.mpr fun w hw => mem_centralizer_singleton_iff.mp (hle hw)
   have h1 : (z : G) ∈ W ⊓ centralizer (W : Set G) := mem_inf.mpr ⟨hzW, hzC⟩
   rw [hZ, mem_bot] at h1
   exact Subtype.ext h1
 
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {Q : Type*} [Group Q]
-    (hQ : IsQuasisimple Q) (hZ : center Q = ⊥) : IsSimpleGroup Q := by
-  have := hQ.2.1
-  exact ((QuotientGroup.quotientBot (G := Q)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq hZ.symm)).isSimpleGroup
-
-theorem exists_ne_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
-    ∃ u v : Q, u * v ≠ v * u := by
-  obtain ⟨u, v, huv⟩ := hQ.2.2
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (center Q) u
-  obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective (center Q) v
-  refine ⟨u, v, fun h => huv ?_⟩
-  rw [← map_mul, ← map_mul, h]
-
 theorem isSimpleGroup_of_sup_centerless {S₁ S₂ W : Subgroup G} (h₁ : IsQuasisimple ↥S₁)
     (hW : S₁ ⊔ S₂ = W) (hZ : W ⊓ centralizer (W : Set G) = ⊥)
     (hc : S₁ = S₂ ∨ ∀ x ∈ S₁, ∀ y ∈ S₂, x * y = y * x) : IsSimpleGroup ↥S₁ :=
-  isSimpleGroup_of_isQuasisimple_of_center_eq_bot h₁ (center_eq_bot_of_sup_centerless hW hZ hc)
+  Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h₁ (center_eq_bot_of_sup_centerless hW hZ hc)
 
 theorem exists_simple_factors_of_sup {S₁ S₂ W : Subgroup G} (h₁ : IsQuasisimple ↥S₁)
     (h₂ : IsQuasisimple ↥S₂) (hW : S₁ ⊔ S₂ = W) (hZ : W ⊓ centralizer (W : Set G) = ⊥)
@@ -107,7 +76,7 @@ theorem exists_simple_factors_of_sup {S₁ S₂ W : Subgroup G} (h₁ : IsQuasis
   have hs₂ := isSimpleGroup_of_sup_centerless h₂ ((sup_comm S₂ S₁).trans hW) hZ hc'
   by_cases h12 : S₁ = S₂
   · refine ⟨Unit, inferInstance, fun _ => S₁, Or.inl Nat.card_unique, fun _ => hs₁,
-      fun _ => exists_ne_of_isQuasisimple h₁, fun i j hij => absurd (Subsingleton.elim i j) hij,
+      fun _ => HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h₁, fun i j hij => absurd (Subsingleton.elim i j) hij,
       ?_, ?_⟩
     · intro i
       have h1 : (⨆ (j : Unit) (_ : j ≠ i), S₁) = ⊥ := by
@@ -132,8 +101,8 @@ theorem exists_simple_factors_of_sup {S₁ S₂ W : Subgroup G} (h₁ : IsQuasis
       · exact hs₂
       · exact hs₁
     · cases t
-      · exact exists_ne_of_isQuasisimple h₂
-      · exact exists_ne_of_isQuasisimple h₁
+      · exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h₂
+      · exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h₁
     · intro i j hij u v hu hv
       cases i <;> cases j
       · exact absurd rfl hij

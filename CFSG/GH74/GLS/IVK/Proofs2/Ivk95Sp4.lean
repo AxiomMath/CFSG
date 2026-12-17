@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Sp4Aux
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Inner
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,23 +25,8 @@ theorem isComponent_E1 (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) :
     (fun _ hb _ ha => conj_mem_E1 h2 hb ha)
     (fun _ hc _ hb => conj_mem_map_centralizer (T1 F) hc hb)
 
-theorem isComponent_E2 (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) :
-    IsComponent ((E2 F).subgroupOf (centralizer ({u1 F} : Set (StatedProj (StatedSp 2 F))))) := by
-  have hE2C : E2 F ≤ centralizer ({u1 F} : Set (StatedProj (StatedSp 2 F))) :=
-    (E2_le_X0 h2).trans X0_le_centralizer
-  refine ⟨LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE2C).symm
-    (isQuasisimple_E2 h2 h4), ?_⟩
-  exact isSubnormal_subgroupOf_of_normalizes (B := X0 F) (E2_le_X0 h2)
-    (fun _ hb _ ha => conj_mem_E2 h2 hb ha)
-    (fun _ hc _ hb => conj_mem_map_centralizer (T1 F) hc hb)
-
-theorem four_le_card_of_odd (hodd : Odd (Nat.card F)) (h3 : Nat.card F ≠ 3) : 4 ≤ Nat.card F := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 theorem false_of_u2 (hodd : Odd (Nat.card F)) (h : Ivk95Cfg (u2 F)) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hle : Ez (u2 F) ≤ Lsub F := perfect_le_L h2 h.le_cent h.perfect
   by_cases h3 : Nat.card F = 3
   · have := isSolvable_Lsub_of_card_three h3
@@ -50,7 +36,7 @@ theorem false_of_u2 (hodd : Odd (Nat.card F)) (h : Ivk95Cfg (u2 F)) : False := b
       Lsub_le_centralizer
 
 theorem false_of_u1 (hodd : Odd (Nat.card F)) (h : Ivk95Cfg (u1 F)) : False := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hX0 : Ez (u1 F) ≤ X0 F := perfect_le_map_centralizer (T1 F) h.le_cent h.perfect
   by_cases h3 : Nat.card F = 3
   · have := isSolvable_X0_of_card_three h2 h3
@@ -65,7 +51,7 @@ theorem false_of_u1 (hodd : Odd (Nat.card F)) (h : Ivk95Cfg (u1 F)) : False := b
     have := le_Ez_of_isComponent (isComponent_E1 h2 h4)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hE1C] at this
   have hE2K : E2 F ≤ Ez (u1 F) := by
-    have := le_Ez_of_isComponent (isComponent_E2 h2 h4)
+    have := le_Ez_of_isComponent (ComponentClassification.GSThmB.X10.isComponent_E2 h2 h4)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hE2C] at this
   rcases eq_or_commute_of_isComponent hE1C h.le_cent (isComponent_E1 h2 h4) h.isComponent with
     heq | hcomm

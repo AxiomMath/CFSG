@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.FS77Orth
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 

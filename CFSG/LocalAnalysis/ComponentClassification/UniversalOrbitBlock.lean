@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalComponentBlock
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingComponentFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,7 +70,7 @@ theorem orbit_quasisimple {G : Type*} [Group G] (component : Subgroup G)
     (hquasisimple : IsQuasisimple component) (factor : Subgroup G)
     (hfactor : factor ∈ orbit component) : IsQuasisimple factor := by
   obtain ⟨actor, rfl⟩ := hfactor
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (component.equivMapOfInjective (MulAut.conj actor).toMonoidHom
       (MulAut.conj actor).injective).symm hquasisimple
 
@@ -153,7 +155,7 @@ theorem factor_normalizer_le {G : Type*} [Group G] [Finite G] (component : Subgr
     Subgroup.normalizer (factor : Set G) ≤ normalizer component := by
   intro actor hactor
   apply normalizes_of_anchor_image component heven huniversal hquasisimple factor hfactor actor
-  have heq := (CommutingComponentFamily.normalizer_iff_conjugate_eq factor actor).mp hactor
+  have heq := (mem_normalizer_iff_map_eq factor actor).mp hactor
   change factor.map (MulAut.conj actor).toMonoidHom ∈ block component
   rwa [heq]
 
@@ -172,7 +174,7 @@ theorem involution_centralizer_le {G : Type*} [Group G] [Finite G] (component : 
     rw [hcommutes, mul_assoc, mul_inv_cancel, mul_one]
   have hcentralizerMap : (Subgroup.centralizer {involution}).map (MulAut.conj actor).toMonoidHom =
       Subgroup.centralizer {involution} := by
-    rw [UniversalComponentBlock.singleton_centralizer_map, hfixed]
+    rw [map_centralizer_singleton_eq, hfixed]
   have himageComponent := OrdinaryComponentTransport.map_nested (MulAut.conj actor) factor
     (Subgroup.centralizer {involution}) hfactorComponent
   rw [hcentralizerMap] at himageComponent

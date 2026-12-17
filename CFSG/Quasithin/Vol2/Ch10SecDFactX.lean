@@ -29,10 +29,6 @@ theorem L3.eq_fix_add_comm :
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
 omit [Finite G] in
-theorem conjAct_apply_coe {V : Subgroup G} (g : Subgroup.normalizer (V : Set G)) (v : ↥V) :
-    ((conjAct V g v : ↥V) : G) = (g : G) * v * (g : G)⁻¹ := rfl
-
-omit [Finite G] in
 theorem pow_twelve_mem_centralizer_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = ⊥)
     {x : G} (hxN : x ∈ Subgroup.normalizer (fsuUL T L I : Set G)) {v : G} (hv : v ∈ fsuUL T L I)
     (hv1 : v ≠ 1) (hxv : x * v = v * x) :
@@ -48,7 +44,7 @@ theorem pow_twelve_mem_centralizer_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM 
     (by rw [autOn_L_V1_eq_top h3 hc]; trivial)
   have hσv : conjAct (fsuUL T L I) ⟨x, hxN⟩ ⟨v, hv⟩ = ⟨v, hv⟩ := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     change x * v * x⁻¹ = v
     rw [hxv, mul_inv_cancel_right]
   have hfix : CFSG.Quasithin.L3.act γ (Multiplicative.toAdd (D.β ⟨⟨v, hv⟩, trivial⟩)) =
@@ -72,7 +68,7 @@ theorem pow_twelve_mem_centralizer_V1 (h3 : Case10_1_1Three T L I) (hc : fsuCVM 
   have h12 := L3.pow_twelve_eq_one_of_fix γ _ hc0 hfix
   have hσ12 : conjAct (fsuUL T L I) (⟨x, hxN⟩ ^ 12) = 1 := by
     rw [map_pow, ← hγ, ← map_pow, h12, map_one]
-  exact (conjAct_eq_one_iff _).mp hσ12
+  exact (a6br_conjAct_eq_one_iff _).mp hσ12
 
 omit [Finite G] in
 theorem pow_twelve_mem_centralizer_V2 (h3 : Case10_1_1Three T L I) (hc : fsuCVM T L I = ⊥)
@@ -87,7 +83,7 @@ theorem pow_twelve_mem_centralizer_V2 (h3 : Case10_1_1Three T L I) (hc : fsuCVM 
       exact hxN
     exact mem_conjSubgroup_iff.mp h1
   have hvt : t * v * t⁻¹ ∈ fsuUL T L I := by
-    rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff] at hv
+    rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
     exact hv
   have hvt1 : t * v * t⁻¹ ≠ 1 := fun h' => hv1 (by
     calc v = t⁻¹ * (t * v * t⁻¹) * t := by group
@@ -102,7 +98,7 @@ theorem pow_twelve_mem_centralizer_V2 (h3 : Case10_1_1Three T L I) (hc : fsuCVM 
   intro w hw
   have hwt : t * w * t⁻¹ ∈ fsuUL T L I := by
     have hw' : w ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := hw
-    rw [V2_eq_conjugate ht, SecA.mem_conjugate_iff] at hw'
+    rw [V2_eq_conjugate ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hw'
     exact hw'
   have h1 := (Subgroup.mem_centralizer_iff.mp h12) _ hwt
   calc w * x ^ 12 = t⁻¹ * (t * w * t⁻¹ * (t * x ^ 12 * t⁻¹)) * t := by group

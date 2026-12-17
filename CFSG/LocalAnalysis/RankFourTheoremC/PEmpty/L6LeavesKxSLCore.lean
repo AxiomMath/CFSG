@@ -13,7 +13,7 @@ theorem kxSporadicCore_of_inputs (hL613 : L613) (h2401 : KFact2401Spor) (hloc : 
     KxSporadicCore := by
   intro G _ _ p _ M _ z _ _ L c hsp h3 hclos _ hy hnorm _
   obtain ⟨s, e⟩ := hsp
-  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.conf.config.B_le_M (mem_sup_right (mem_zpowers z))⟩
+  have hzK : z ∈ L ⊓ M := ⟨c.z_mem, c.conf.config.B_le_M (Subgroup.mem_sup_right (mem_zpowers z))⟩
   have hclos2 : ∀ U : Subgroup G, U ≤ L → IsPGroup 2 U → z ∈ normalizer (U : Set G) →
       U ⊓ (L ⊓ M) ≠ ⊥ → normalizer (U : Set G) ⊓ L ≤ L ⊓ M := by
     intro U hUL hU2 hz hUK

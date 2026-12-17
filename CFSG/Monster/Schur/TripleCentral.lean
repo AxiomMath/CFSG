@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1cTransfer
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,12 +20,6 @@ theorem false_of_normal_prime_index {E : Type*} [Group E] [Group.IsPerfect E] (K
 section Kernel
 
 variable {E G : Type*} [Group E] [Group G] (π : E →* G)
-
-theorem card_eq_card_mul_card_ker3 {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Surjective f) : Nat.card A = Nat.card B * Nat.card f.ker := by
-  rw [← Subgroup.index_mul_card f.ker, Subgroup.index_ker]
-  congr 1
-  rw [MonoidHom.range_eq_top.mpr hf, Subgroup.card_top]
 
 theorem exists_ker_gen3 (h : Nat.card π.ker = 3) :
     ∃ z : E, z ∈ π.ker ∧ z ≠ 1 ∧ z ^ 3 = 1 ∧ ∀ k ∈ π.ker, k = 1 ∨ k = z ∨ k = z ^ 2 := by
@@ -145,7 +140,7 @@ theorem false_of_complement_sylow {E G : Type} [Group E] [Finite E] [Group G] [F
   have : IsMulCommutative π.ker :=
     ⟨⟨fun a b => Subtype.ext (Subgroup.mem_center_iff.1 (hZc a.2) b).symm⟩⟩
   have hE : Nat.card E = Nat.card G * 3 := by
-    rw [card_eq_card_mul_card_ker3 π hπ, hk]
+    rw [card_eq_mul_card_ker π hπ, hk]
   have hSinj : Function.Injective (π.comp S.subtype) := by
     rw [injective_iff_map_eq_one]
     intro x hx

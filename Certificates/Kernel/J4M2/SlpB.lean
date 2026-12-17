@@ -7,6 +7,7 @@ public import Certificates.Kernel.SporSch.J4S.InvP
 public import Certificates.Kernel.J4M2.C12611Checks
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4SlpPrefixData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -68,9 +69,9 @@ theorem slpB_init_ok {n : Nat} (hn : 3 ≤ n) :
 theorem slpB_neOK {X Y : Array Nat} (hX : WfN X) (hY : WfN Y) :
     neOK X Y = neK rm (encN X) (encN Y) := by
   have e1 : ∀ t, O.vmul (O.unit t) X = vecJ rm (1 <<< t) (encN X) := fun t =>
-    vec_enc CertificateChecks.KernelSporSch.J4Real.hK hX _
+    CFSG.KS.SporSch.J4B.vec_enc' CertificateChecks.KernelSporSch.J4Real.hK hX _
   have e2 : ∀ t, O.vmul (O.unit t) Y = vecJ rm (1 <<< t) (encN Y) := fun t =>
-    vec_enc CertificateChecks.KernelSporSch.J4Real.hK hY _
+    CFSG.KS.SporSch.J4B.vec_enc' CertificateChecks.KernelSporSch.J4Real.hK hY _
   unfold neOK
   simp only [e1, e2]
   rfl
@@ -118,7 +119,7 @@ theorem cEOK_ok : cEOK = true := by
   rw [hz, Array.size_map, hw.1, h3]
   simp only [beq_self_eq_true, Bool.true_and, Bool.and_true, List.all_eq_true]
   intro i hi
-  rw [CertificateChecks.KernelJ4M2.get!_map natV2 cEr (by rw [hw.1]; exact List.mem_range.1 hi)]
+  rw [CFSG.arr_map_get! natV2 cEr (by rw [hw.1]; exact List.mem_range.1 hi)]
   exact CFSG.Sporadic.J4.Native.V2.beq_iff.2 rfl
 
 end CertificateChecks.KernelJ4Gam

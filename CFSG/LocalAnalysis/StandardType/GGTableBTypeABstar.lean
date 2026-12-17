@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -81,7 +82,7 @@ theorem ggBstarBound_coprime (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.car
   exfalso
   have h1 := card_le_mul_card_inf_linear hp hp2 hd hEh
   have h2 : Nat.card (Eh ⊓ linearAutGroup d K : Subgroup _) ≤ p ^ (d - 1) :=
-    card_le_of_subset_conjAut hp hpK (by omega) hpd (TableB.isElemAbelian_mono hEh inf_le_left)
+    card_le_of_subset_conjAut hp hpK (by omega) hpd (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left)
       (fun x hx => mem_linearAutGroup_iff.mp hx.2)
   have h4 : p ^ (d + 1) ≤ Nat.card Eh :=
     calc p ^ (d + 1) = p ^ 2 * p ^ (d - 1) := by rw [← pow_add]; congr 1; omega

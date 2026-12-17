@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3PlanParamsComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,9 +24,9 @@ theorem le_or_commutator_eq_bot_of_isSubnormal_of_normal {C E A N : Subgroup G}
     rcases ih hEC hEn with hAM | hAM
     · have hMn : M ≤ Subgroup.normalizer (H : Set G) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hHM).mp hHn
-      have hMC : M ≤ K' := CFSG.ClassicalInvolution.isSubnormal_le hM
+      have hMC : M ≤ K' := IsSubnormal.le hM
       have hT : H ⊓ E ≤ Subgroup.normalizer (A : Set G) := fun x hx =>
-        le_normalizer_of_forall_conj_mem hAn hx.2
+        le_normalizer_of_forall_conj hAn hx.2
       rcases le_or_commutator_eq_bot_of_normalizes hA hT inf_le_left (hAM.trans hMn) with
         hAH | hAT
       · exact Or.inl hAH
@@ -59,7 +60,7 @@ theorem commute_of_isSubnormal_of_isSolvable_of_normal {C E A N : Subgroup G}
     have hAs : Group.IsSolvable ↥A :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion h)
         (Subgroup.inclusion_injective h)
-    exact false_of_isQuasisimple_of_isSolvable hA hAs
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable hA hAs
   · intro n hn a ha
     have hle : A ≤ Subgroup.centralizer (N : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp h

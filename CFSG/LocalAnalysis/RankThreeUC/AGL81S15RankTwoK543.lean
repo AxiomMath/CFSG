@@ -49,10 +49,6 @@ private theorem cyclo3_eval_one_ne_zero :
   simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one]
   decide
 
-private theorem mulAut_congr_apply_apply {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (f : MulAut A) (y : A) : (MulAut.congr e f) (e y) = e (f y) := by
-  simp [MulAut.congr_apply]
-
 theorem k543DynkinB2 : K543DynkinB2 := by
   intro X _ _ T hGN Ls hL hJ n hn e s
   have hV : IsElemAbelian 2 (gnV T) := isElemAbelian_gnV T hGN
@@ -78,7 +74,7 @@ theorem k543DynkinB2 : K543DynkinB2 := by
   have heℓ₁ : e ℓ₁ = β x₀ := by
     have h1 : e ℓ₁ = e ((Ls.normalizerMonoidHom s) ℓ₀) := rfl
     rw [h1, show x₀ = e ℓ₀ from heℓ₀.symm]
-    exact (mulAut_congr_apply_apply e (Ls.normalizerMonoidHom s) ℓ₀).symm
+    exact (congr_apply_mk e (Ls.normalizerMonoidHom s) ℓ₀).symm
   have hℓ₀3 : ℓ₀ ^ 3 = 1 := by
     show (e.symm x₀) ^ 3 = 1
     rw [← map_pow e.symm x₀ 3, hx₀3, map_one]

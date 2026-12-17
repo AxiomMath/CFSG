@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,55 +17,17 @@ section Maps
 
 variable {A G : Type*} [Group A] [Group G] {f : A →* G}
 
-theorem map_inf_centralizer_of_injective (hf : Function.Injective f) (M H : Subgroup A) :
-    (M ⊓ centralizer (H : Set A)).map f = M.map f ⊓ centralizer ((H.map f : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    obtain ⟨hmM, hmC⟩ := mem_inf.1 hm
-    refine mem_inf.2 ⟨⟨m, hmM, rfl⟩, mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.1 hmC h hh]
-  · intro hx
-    obtain ⟨⟨m, hmM, rfl⟩, hC⟩ := mem_inf.1 hx
-    refine ⟨m, mem_inf.2 ⟨hmM, mem_centralizer_iff.2 fun h hh => ?_⟩, rfl⟩
-    apply hf
-    rw [map_mul, map_mul]
-    exact mem_centralizer_iff.1 hC (f h) ⟨h, hh, rfl⟩
-
-theorem map_centralizer_singleton_of_injective (hf : Function.Injective f) (a : A) :
-    (centralizer ({a} : Set A)).map f = f.range ⊓ centralizer ({f a} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    refine mem_inf.2 ⟨⟨b, rfl⟩, ?_⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hb
-    rw [mem_centralizer_singleton_iff]
-    exact hb.map f
-  · intro hx
-    obtain ⟨⟨b, rfl⟩, hb⟩ := mem_inf.1 hx
-    refine ⟨b, ?_, rfl⟩
-    rw [mem_centralizer_singleton_iff] at hb
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact Commute.of_map hf hb
-
 theorem map_perfectCore_centralizer_singleton [Finite A] [Finite G] (hf : Function.Injective f)
     (a : A) :
     (perfectCore (centralizer ({a} : Set A))).map f =
       perfectCore (f.range ⊓ centralizer ({f a} : Set G)) := by
-  rw [map_perfectCore, map_centralizer_singleton_of_injective hf]
+  rw [map_perfectCore, LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hf]
 
 end Maps
 
 section Intrinsic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem perfectCore_subgroupOf {H M : Subgroup G} (hHM : H ≤ M) :
-    perfectCore (H.subgroupOf M) = (perfectCore H).subgroupOf M := by
-  apply map_injective M.subtype_injective
-  rw [map_perfectCore, subgroupOf_map_subtype, inf_of_le_left hHM,
-    subgroupOf_map_subtype, inf_of_le_left ((perfectCore_le H).trans hHM)]
 
 theorem inf_sup_eq_of_perfectCore_inf_centralizer {Q M M' Z : Subgroup G}
     (hMN : M ≤ normalizer (Q : Set G)) (hQM : Disjoint Q M) (hQM' : Disjoint Q M')
@@ -103,7 +67,7 @@ theorem inf_sup_eq_of_perfectCore_inf_centralizer {Q M M' Z : Subgroup G}
         rw [hιm]
   have hcore : ((perfectCore (M ⊓ centralizer (Z : Set G))).subgroupOf M).map f =
       perfectCore (M' ⊓ centralizer (Z : Set G)) := by
-    rw [← perfectCore_subgroupOf inf_le_left, map_perfectCore, hcen]
+    rw [← OmegaPilot.perfectCore_subgroupOf_of_le' inf_le_left, map_perfectCore, hcen]
   rw [← hcore, hf, ← Subgroup.map_map]
   exact (EPilot.map_mulEquivOfComplements hMN hQM hQM' hMM'
     ((perfectCore_le _).trans inf_le_left)).symm

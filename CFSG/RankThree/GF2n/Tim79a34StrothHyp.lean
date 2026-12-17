@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79a34QaFacts
 public import CFSG.GroupTheory.GroupAction.CoprimeSeriesTrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,13 +25,6 @@ theorem sh_exists_v {M V Q P H : Subgroup G} {n : ℕ}
   by_contra hcon
   push Not at hcon
   exact hc.not_V_le_wOf (fun v hv => hcon v hv)
-
-theorem sh_Q_eq_P {M V Q P H : Subgroup G} {n : ℕ}
-    {Φ : ↥(StatedSp n (GaloisField 2 1)) ≃* Xbar V H}
-    {ψ : (Fin n ⊕ Fin n → GaloisField 2 1) ≃+ Additive ↥(wOf V H)}
-    {a : Fin n ⊕ Fin n → GaloisField 2 1} {T : Subgroup ↥(StatedSp n (GaloisField 2 1))}
-    (cfg : QPCfg M V Q P H Φ ψ a T) : Q = P :=
-  le_antisymm cfg.qp cfg.hyp.setup.mc.toMinCex.P_le_Q
 
 theorem sh_coatom_avoid {P : Subgroup G} (hP2 : IsPGroup 2 P) {v : G} (hvP : v ∈ P)
     (hv : v ∉ inSubgroup frattini P) :
@@ -210,13 +205,6 @@ theorem sh_comm_factor {Q : Subgroup G} {e e' f f' : G}
     rw [(he _ hX).eq, mul_assoc, mul_inv_cancel, mul_one]
   rw [hL, hR, h1, h2]
 
-omit [Finite G] in
-theorem sh_derived_le {F : Subgroup G} : ⁅F, F⁆ ≤ F := by
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  rw [commutatorElement_def]
-  exact F.mul_mem (F.mul_mem (F.mul_mem hg hh) (F.inv_mem hg)) (F.inv_mem hh)
-
 theorem sh_V_four {V : Subgroup G} (hcard : Nat.card V = 4) {z v : G} (hz : z ∈ V)
     (hv : v ∈ V) (hz1 : z ≠ 1) (hv1 : v ≠ 1) (hzv : z ≠ v) (hvz : v * z ≠ 1) :
     ∀ x ∈ V, x = 1 ∨ x = z ∨ x = v ∨ x = v * z := by
@@ -299,12 +287,6 @@ theorem sh_odd_kill_fix {M V : Subgroup G} {k z v : G} {m : ℕ} (_hkM : k ∈ M
       calc k * v = k * v * k⁻¹ * k := by group
         _ = v * z * k := by rw [h]
     exact sh_odd_conj_contra hm hkm hkz hz2 hz1 hkv
-
-omit [Finite G] in
-theorem sh_zpow_comm {k y : G} (hky : k * y = y * k) {a : G} (ha : a ∈ Subgroup.zpowers k) :
-    a * y = y * a := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  exact ((show Commute k y from hky).zpow_left i).eq
 
 omit [Finite G] in
 theorem sh_conj_mem_V {M V Q : Subgroup G} (hMN : M ≤ Subgroup.normalizer (Q : Set G))
@@ -409,7 +391,7 @@ theorem sh_coprime_step {M V Q : Subgroup G} (hMN : M ≤ Subgroup.normalizer (Q
     rw [Subgroup.mem_bot]
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hsmul, Subgroup.coe_one]
-    have hcm : (a : G) * (m : G) = (m : G) * (a : G) := sh_zpow_comm (hkV _ hm) a.2
+    have hcm : (a : G) * (m : G) = (m : G) * (a : G) := vc_comm_zpow (hkV _ hm) a.2
     rw [hcm]
     group
   have hNQ_triv : ∀ a : ↥(Subgroup.zpowers k), ∀ x : ↥Q,

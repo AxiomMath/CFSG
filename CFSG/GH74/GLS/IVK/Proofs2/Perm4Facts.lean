@@ -79,8 +79,4 @@ theorem card_centralizer_kleinB :
     (fun g => by simp [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy])]
   decide +kernel
 
-theorem card_perm_four : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 end CFSG.GH74.GLS.IVK.Proofs2

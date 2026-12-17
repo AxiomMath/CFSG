@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T35
 public import CFSG.ClassicalInvolution.Q3.TL3T34
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -178,9 +180,9 @@ theorem mem_of_zBar_mem (hn : 5 ≤ n) {H : Subgroup (AEQ n)}
   obtain ⟨b, hbj, hbk, hba, -⟩ := exists_ne_four hn j k a a
   obtain ⟨c, hcj, hck, hca, hcb⟩ := exists_ne_four hn j k a b
   have h1 : ({j, a, b, c} : Finset (Fin n)).card = 4 :=
-    card_four (Ne.symm haj) (Ne.symm hbj) (Ne.symm hcj) (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb)
+    pos_card_four (Ne.symm haj) (Ne.symm hbj) (Ne.symm hcj) (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb)
   have h2 : ({k, a, b, c} : Finset (Fin n)).card = 4 :=
-    card_four (Ne.symm hak) (Ne.symm hbk) (Ne.symm hck) (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb)
+    pos_card_four (Ne.symm hak) (Ne.symm hbk) (Ne.symm hck) (Ne.symm hba) (Ne.symm hca) (Ne.symm hcb)
   have hv : pairVec j k = indv {j, a, b, c} + indv {k, a, b, c} := by
     funext x
     simp only [pairVec, indv, Pi.add_apply, Pi.single_apply, Finset.mem_insert,

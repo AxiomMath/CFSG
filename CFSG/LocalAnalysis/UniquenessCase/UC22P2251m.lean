@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataKParam
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 import CFSG.Quasithin.H13.KG14726Alt
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S22c
 
 public section
 
@@ -19,9 +20,9 @@ theorem BadShape22.not_dvd_card_mulAut_of_not_dvd {X : Type} [Group X] [Finite X
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpX : ¬ p ∣ Nat.card X) : ¬ p ∣ Nat.card (MulAut X) := by
   have h2 : Nat.card (MulAut X) ∣ 2 * Nat.card X := by
     rcases h with h | h
-    · obtain ⟨e⟩ := BadShape22.nonempty_mulEquiv_alt_five_of_isL2Ev_two h
+    · obtain ⟨e⟩ := P2251f.nonempty_mulEquiv_alt_five h
       rw [Nat.card_congr (MulAut.congr e).toEquiv, Nat.card_congr e.toEquiv,
-        CFSG.Quasithin.H13.KG14726.card_mulAut_alternatingGroup (by norm_num) (by norm_num),
+        GLTheoremB.MovingAround.Input236gt.card_mulAut_alt (by norm_num) (by norm_num),
         Nat.card_eq_fintype_card, card_alternatingGroup]
       decide
     · rw [PartTwo.card_eq_of_isL3 h]
@@ -106,8 +107,8 @@ theorem uc22p2251m_eq (D : Data G) (hx : DataExt D) (hSg : UC6S846.SigmaStd D) (
   obtain ⟨R, E, A, hR, hEZ, hEel, hEc, hA, hAel, hAc⟩ := P2251m.exists_elemAbelian_of_pair_of_not_dvd hK hKn hL
     (Ne.symm hLK) hKs hLs hM3 hpp hp5 (hx.three_le p hp) hpK
   have hΓ := h76 K hK p hp 3 Nat.prime_three E (hEZ.trans (inf_le_left.trans hR.le)) hEel hEc
-    (lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp hA hAel hAc))
-    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (UC6S846.le_pRank' hpp
+    (lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp hA hAel hAc))
+    (fun X hXE _ => lt_of_lt_of_le (by norm_num) (GLTheoremA.S11.y10xE_le_pRank hpp
       (hA.trans (inf_le_inf_left _ ((centralizer_le hXE).trans (centralizer_le_normalizer _)))) hAel hAc))
   exact h3 (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E hEZ hEel hEc hΓ)
 

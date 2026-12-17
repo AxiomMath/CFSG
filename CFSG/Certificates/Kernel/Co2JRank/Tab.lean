@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Certificates.Kernel.Co2JRank.Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 set_option exponentiation.threshold 1100
 
@@ -33,7 +39,7 @@ theorem fldJ_lt (W i : Nat) : fldJ W i < 1024 :=
 theorem popJ_eq (S : Nat) :
     popJ S = ((Finset.range 1024).filter fun v => S.testBit v = true).card := by
   unfold popJ
-  rw [sumBelow_eq' _ _ _ (by decide), Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (by decide), Finset.card_filter]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [oneIf_eq, tbK_eq]
 
@@ -57,12 +63,12 @@ theorem tabJ_parts {K1 K3 vr CNT OM OL m NT W5 W3 C : Nat}
 theorem cntJ_eq (K1 K3 vr c : Nat) :
     cntJ K1 K3 vr c = ((Finset.range 1024).filter fun v => clsJ K1 K3 vr v = c).card := by
   unfold cntJ
-  rw [sumBelow_eq' _ _ _ (by decide), Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (by decide), Finset.card_filter]
   refine Finset.sum_congr rfl fun v _ => ?_
   rw [oneIf_eq]
   by_cases h : clsJ K1 K3 vr v = c
   · rw [ite_eq_left h, h, Nat.beq_refl, ite_eq_left rfl]
-  · rw [ite_eq_right h, beq_false h, ite_eq_right Bool.false_ne_true]
+  · rw [ite_eq_right h, nbeqF h, ite_eq_right Bool.false_ne_true]
 
 theorem cntK_sound {K1 K3 vr CNT : Nat} (h : cntK K1 K3 vr CNT = true) :
     ∀ c < 10, ((Finset.range 1024).filter fun v => clsJ K1 K3 vr v = c).card =
@@ -80,20 +86,10 @@ theorem omK_sound {K1 K3 vr OM : Nat} (h : omK K1 K3 vr OM = true) :
   · have e : Nat.shiftLeft (nat_lit 1) (nat_lit 1024) = 2 ^ 1024 := by
       change 1 <<< 1024 = 2 ^ 1024
       rw [Nat.one_shiftLeft]
-    exact lt_of_lt_of_eq (blt_iff.1 h.1) e
-  · have := allBelow_spec h.2 v hv (lt_of_lt_of_le hv (by decide))
+    exact lt_of_lt_of_eq (blt_eq_true.1 h.1) e
+  · have := KS.RouteP.allBelow_spec' h.2 v hv (lt_of_lt_of_le hv (by decide))
     rw [eqB_iff, tbK_eq] at this
     exact this
-
-theorem inc_of_succ {f : Nat → Nat} {m : Nat} (h : ∀ i, i + 1 < m → f i < f (i + 1)) :
-    ∀ i j, i < j → j < m → f i < f j := by
-  intro i j hij hj
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
-    · exact (ih hij (by omega)).trans (h j hj)
-    · exact h i hj
 
 theorem olK_sound {OM OL m : Nat} (h : olK OM OL m = true) :
     (Finset.range m).image (fldJ OL) = (Finset.range 1024).filter (fun v => OM.testBit v = true) ∧
@@ -110,8 +106,8 @@ theorem olK_sound {OM OL m : Nat} (h : olK OM OL m = true) :
   have hinc : ∀ i, i + 1 < m → fldJ OL i < fldJ OL (i + 1) := fun i hi => by
     have := hl' i (by omega)
     rw [andK_eq, Bool.and_eq_true, implK_eq,
-      ite_eq_left (blt_iff.2 (show Nat.succ i < m from hi))] at this
-    exact blt_iff.1 this.2
+      ite_eq_left (blt_eq_true.2 (show Nat.succ i < m from hi))] at this
+    exact blt_eq_true.1 this.2
   have hinj : Set.InjOn (fldJ OL) (Finset.range m) := by
     intro a ha b hb e
     have ha' : a < m := Finset.mem_range.1 (Finset.mem_coe.1 ha)
@@ -141,9 +137,9 @@ theorem nK_sound {K1 K3 vr OM OL m NT : Nat} (hom : omK K1 K3 vr OM = true)
   intro y hy hc
   obtain ⟨-, hOM⟩ := omK_sound hom
   obtain ⟨himg, hinj⟩ := olK_sound hol
-  have e := allBelow_spec h y hy (lt_of_lt_of_le hy (by decide))
+  have e := KS.RouteP.allBelow_spec' h y hy (lt_of_lt_of_le hy (by decide))
   simp only [letB_eq, implK_eq] at e
-  rw [ite_eq_left (blt_iff.2 hc)] at e
+  rw [ite_eq_left (blt_eq_true.2 hc)] at e
   have hs : (∑ i ∈ Finset.range m, if OM.testBit (fldJ OL i ^^^ y) then 1 else 0) =
       ∑ t ∈ (Finset.range m).image (fldJ OL), if OM.testBit (t ^^^ y) then 1 else 0 :=
     (Finset.sum_image (f := fun t => if OM.testBit (t ^^^ y) then 1 else 0) hinj).symm
@@ -267,7 +263,7 @@ theorem spK_sound {K1 K3 vr C : Nat} (h : spK K1 K3 vr C = true) :
     6 hc i hi⟩
   · rw [himg, ← popJ_eq]
     exact Nat.eq_of_beq_eq_true hp
-  · have := allBelow_spec hv v hv' (lt_of_lt_of_le hv' (by decide))
+  · have := KS.RouteP.allBelow_spec' hv v hv' (lt_of_lt_of_le hv' (by decide))
     rw [implK_eq, ite_eq_left hvc, tbK_eq, spanJ_testBit] at this
     exact this
 
@@ -279,7 +275,7 @@ theorem evenK_eq (n v : Nat) :
     simp
   | succ n ih =>
     change bIf(tbK v n, notK (evenK n v), evenK n v) = _
-    rw [bIf_eq', tbK_eq, notK_eq, ih, Finset.range_add_one, Finset.filter_insert]
+    rw [KS.Raw.Orb.bIf_eq, tbK_eq, notK_eq, ih, Finset.range_add_one, Finset.filter_insert]
     by_cases hb : v.testBit n = true
     · rw [ite_eq_left hb, ite_eq_left hb, Finset.card_insert_of_notMem (by simp)]
       simp [Nat.even_add_one, -Nat.not_even_iff_odd]
@@ -293,13 +289,13 @@ theorem parK_sound {K1 n : Nat} (h : parK K1 n = true) (hn : 2 ^ n ≤ 64) :
     change v < 1 <<< n
     rw [Nat.one_shiftLeft]
     exact hv
-  have := allBelow_spec h v hv' (by change v < 64 * 1; omega)
+  have := KS.RouteP.allBelow_spec' h v hv' (by change v < 64 * 1; omega)
   simp only [eqB_iff, andK_eq, notK_eq, evenK_eq, Bool.and_eq_true, Bool.not_eq_true',
     decide_eq_true_eq, Nat.beq_eq] at this
   have e1 : Nat.beq v 0 = false ↔ v ≠ 0 :=
     ⟨fun h e => by
       subst e
-      exact absurd h (by decide), beq_false⟩
+      exact absurd h (by decide), nbeqF⟩
   rw [e1] at this
   exact this
 
@@ -398,7 +394,7 @@ theorem allPt_ranks {CR JE : Nat → Nat} {K1 K3 R vr N hi : Nat}
     (h : allBelow N hi (fun v => ptJ CR K1 K3 R vr (JE v) v) = true) (hN : N ≤ 64 * hi) :
     ∀ v < N, (MatP 22 (JE v) + 1).rank = kAt K1 v ∧ (kAt K1 v = 10 → kAt K1 (v ^^^ vr) = 10 →
       ((MatP 22 R + 1) * (MatP 22 (JE v) + 1)).rank = kAt K3 v) :=
-  fun v hv => ptJ_sound (allBelow_spec h v hv (by omega))
+  fun v hv => ptJ_sound (KS.RouteP.allBelow_spec' h v hv (by omega))
 
 end CFSG.KC.Co2JRank
 

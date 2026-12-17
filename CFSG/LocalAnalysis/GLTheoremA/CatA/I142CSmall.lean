@@ -79,7 +79,7 @@ theorem perfectInLayer_conj_u33 {S : Type} [Group S] [Finite S] [IsSimpleGroup S
     (h7 : ∀ x : S, x ^ 3 = 1 → x ≠ 1 → ¬ 7 ∣ Nat.card (Subgroup.centralizer ({x} : Set S)))
     {β : MulAut S} (hβ3 : β ^ 3 = 1) (hβ1 : β ≠ 1) : PerfectInLayer β := by
   have hz : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnc
-  have hinj := conj_injective_of_center hz
+  have hinj := conj_inj_of_center_bot hz
   have hfin : Finite (MulAut S) := inferInstance
   have hO : ¬ 3 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) := by
     change ¬ 3 ∣ (MulAut.conj : S →* MulAut S).range.index
@@ -97,7 +97,7 @@ theorem perfectInLayer_conj_u33 {S : Type} [Group S] [Finite S] [IsSimpleGroup S
     exact hβ3
   have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
   intro P hP hperf
-  rw [CFSG.LocalAnalysis.GLTheoremA.fixSubgroup_conj_eq_centralizer'] at hP ⊢
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hP ⊢
   rw [perfect_eq_bot_of_not_seven hc (h7 x hx3 hx1) hP hperf]
   exact bot_le
 

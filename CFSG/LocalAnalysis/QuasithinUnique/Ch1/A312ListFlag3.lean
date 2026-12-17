@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -15,17 +17,6 @@ open scoped commutatorElement
 section Lift
 
 variable {n : ℕ} {K : Type*} [Field K]
-
-theorem eq_zero_or_eq_one_of_card_two [Finite K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have := Fintype.ofFinite K
-  have h3 : ({0, 1, c} : Finset K).card = 3 :=
-    Finset.card_eq_three.mpr ⟨0, 1, c, zero_ne_one, hcon.1.symm, hcon.2.symm, rfl⟩
-  have := Finset.card_le_univ ({0, 1, c} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at this
-  omega
 
 @[expose] def blkIdxN (a m : ℕ) (h : a + m ≤ n) (i : Fin m) : Fin n :=
   ⟨a + i, by have := i.isLt; omega⟩
@@ -133,7 +124,7 @@ theorem bigBlockHom_surjective [Finite K] (hK : Nat.card K = 2) {I : Set ℕ} {a
   have hE : ∀ x ∈ CFSG.LinearGroups.elementarySet m K,
       x ∈ (bigBlockHom (K := K) I a m h ha hb).range := by
     rintro _ ⟨i, j, hij, c, rfl⟩
-    rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
     · have : (SpecialLinearGroup.transvection hij (0 : K) : SpecialLinearGroup (Fin m) K) = 1 :=
         Subtype.ext (by rw [CFSG.LinearGroups.coe_transvection]; simp)
       rw [this]

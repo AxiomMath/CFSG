@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporShape
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.OrthOuterThreeAux.SympPrimeSubfieldOdd
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp4EFrame
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,13 +36,6 @@ noncomputable def eQ : TF ≃* ↥(StatedSp 2 F8) :=
   (QuotientGroup.quotientMulEquivOfEq (statedScalars_subgroupOf_statedSp_eq_bot (n := 2) (K := F8))).trans
     QuotientGroup.quotientBot
 
-theorem isSimple_A6 : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem card_A6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem not_comm_A6 : ¬ IsMulCommutative ↥(alternatingGroup (Fin 6)) := by
   intro h
   have ha : (Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 6) := by
@@ -67,7 +63,7 @@ theorem level_of_comp_H0 {T : Type} [Group T] [Finite T] (H₀ : Subgroup T)
   have hJD : J ≤ ⁅H₀, H₀⁆ := by
     calc J = ⁅J, J⁆ := (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ).symm
       _ ≤ ⁅H₀, H₀⁆ := Subgroup.commutator_mono hJ.1 hJ.1
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := isSimple_A6
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := isSimpleGroup_alt6
   have : IsSimpleGroup ↥⁅H₀, H₀⁆ := f.isSimpleGroup
   have hsub : CFSG.Open.IsSubnormal (J ⊓ ⁅H₀, H₀⁆) ⁅H₀, H₀⁆ := hJ.2.1.inf_of_le hD6le
   rw [inf_eq_left.2 hJD] at hsub
@@ -77,9 +73,9 @@ theorem level_of_comp_H0 {T : Type} [Group T] [Finite T] (H₀ : Subgroup T)
   rw [hJeq]
   have hnc : ¬ IsMulCommutative ↥⁅H₀, H₀⁆ := not_comm_of_mulEquiv f not_comm_A6
   have h3 : 3 ∣ Nat.card ↥⁅H₀, H₀⁆ := by
-    rw [Nat.card_congr f.toEquiv, card_A6]
+    rw [Nat.card_congr f.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
-  obtain ⟨eP⟩ := pSimple_equiv_of_simple' ⁅H₀, H₀⁆ hnc h3
+  obtain ⟨eP⟩ := LevelLieU4E.pSimple_equiv_of_simple ⁅H₀, H₀⁆ hnc h3
   have hA6 : CFSG.HardMathSupport.Dickson.I271.IsA6At 3 (PSimple 3 ⁅H₀, H₀⁆) :=
     ⟨rfl, ⟨eP.trans f⟩⟩
   exact (CFSG.LocalAnalysis.GLTheoremA.KDSpor.kLevel_le_one_of_A6 hA6).trans (by norm_num)
@@ -90,7 +86,7 @@ theorem level_of_comp_conj {T : Type} [Group T] [Finite T] (H₀ : Subgroup T)
   have h1 := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hJ x
   rw [gLBConj_gLBConj_inv] at h1
   have h2 := level_of_comp_H0 H₀ hD h1
-  obtain ⟨eP⟩ := pSimple_map_equiv' 3 (MulAut.conj x⁻¹) J
+  obtain ⟨eP⟩ := LevelLieU.pSimple_map_equiv 3 (MulAut.conj x⁻¹) J
   rw [← CFSG.LocalAnalysis.GLTheoremA.kLevel_congr 3 eP]
   exact h2
 

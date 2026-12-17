@@ -2,18 +2,14 @@ module
 
 public import Certificates.Data.Kernel.AE6Par.Defs
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLF
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
 namespace CFSG.KC.AE6Par
 
 open Equiv Finset CFSG.ClassicalInvolution.Q3 Certificates.AE6Par Certificates.AE6Par.K
-
-theorem ai (σ : Perm (Fin 8)) (x : Fin 8) : σ (σ⁻¹ x) = x := by
-  rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply]
-
-theorem ia (σ : Perm (Fin 8)) (x : Fin 8) : σ⁻¹ (σ x) = x := by
-  rw [← Perm.mul_apply, inv_mul_cancel, Perm.one_apply]
 
 theorem inS0_iff (σ : Perm (Fin 8)) :
     inS0 σ = true ↔ (∀ i, σ (pt i) = pt (σ i)) ∧ Perm.sign σ = 1 := by
@@ -33,7 +29,7 @@ def S0g : Subgroup (Perm (Fin 8)) where
     rw [Set.mem_ofPred_eq, inS0_iff] at *
     refine ⟨fun i => ?_, by rw [Perm.sign_inv, ha.2]⟩
     apply a.injective
-    rw [ha.1, ai, ai]
+    rw [ha.1, perm_apply_inv, perm_apply_inv]
 
 theorem codeOf_eq_iff (σ τ : Perm (Fin 8)) :
     codeOf σ = codeOf τ ↔ ∀ i, (τ⁻¹ * σ) (pt i) = pt ((τ⁻¹ * σ) i) := by
@@ -43,13 +39,13 @@ theorem codeOf_eq_iff (σ τ : Perm (Fin 8)) :
   constructor
   · intro h i
     have h1 := h (σ i)
-    rw [ia] at h1
-    rw [h1, ia]
+    rw [ae8k_inv_apply] at h1
+    rw [h1, ae8k_inv_apply]
   · intro h x
     have h1 := h (σ⁻¹ x)
-    rw [ai] at h1
+    rw [perm_apply_inv] at h1
     apply τ⁻¹.injective
-    rw [h1, ia]
+    rw [h1, ae8k_inv_apply]
 
 theorem inS0_of_code {σ τ : Perm (Fin 8)} (h : codeOf σ = codeOf τ) (hσ : Perm.sign σ = 1)
     (hτ : Perm.sign τ = 1) : inS0 (τ⁻¹ * σ) = true := by
@@ -542,14 +538,6 @@ theorem vk_dtl {a b c d : Fin 8} (hab : a < b) (hbc : b < c) (hcd : c < d) :
       ext x; simp only [mem_insert, mem_singleton]; tauto
     rw [this]
     exact vk_dt h3 h1 h2 h5.symm h6.symm h4
-
-theorem card_inter_of_symmDiff {α β : Finset (Fin 8)} (ha : α.card = 4) (hb : β.card = 4)
-    (h : (symmDiff α β).card = 4) : (α ∩ β).card = 2 := by
-  rw [symmDiff_def, card_union_of_disjoint disjoint_sdiff_sdiff] at h
-  have h1 := card_sdiff_add_card_inter α β
-  have h2 := card_sdiff_add_card_inter β α
-  rw [inter_comm] at h2
-  omega
 
 theorem inC_iff {c : List (Fin 8)} {T : List (List (Fin 8))} : inC c T = true ↔ c ∈ T := by
   unfold inC

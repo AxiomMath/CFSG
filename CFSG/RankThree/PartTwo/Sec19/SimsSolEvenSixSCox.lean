@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixSInv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -62,15 +64,11 @@ theorem class_conj {x r t g : G} (hgr : g * r * g⁻¹ = r)
         _ = (g * k * g⁻¹) * (g * r * g⁻¹) * (g * k * g⁻¹)⁻¹ := by group
         _ = _ := by rw [hgr]
 
-theorem conj_mul_conj {g t : G} (ht : t * t = 1) : g * t * g⁻¹ * (g * t * g⁻¹) = 1 := by
-  calc g * t * g⁻¹ * (g * t * g⁻¹) = g * (t * t) * g⁻¹ := by group
-    _ = 1 := by rw [ht]; group
-
 theorem conj_mul_lift {M : Subgroup G} {t : ↥M} (htt : (t : G) * t = 1) (m m' : ↥M) :
     ((m * t * m⁻¹ * m' : ↥M) : G) * t * ((m * t * m⁻¹ * m' : ↥M) : G)⁻¹ =
       ((m * t * m⁻¹ * (m' * t * m'⁻¹) * (m * t * m⁻¹) : ↥M) : G) := by
   have hsi : (m * t * m⁻¹)⁻¹ = m * t * m⁻¹ :=
-    inv_eq_of_mul_eq_one_right (conj_mul_conj (Subtype.ext htt))
+    inv_eq_of_mul_eq_one_right (sec41_conj_sq (Subtype.ext htt))
   calc _ = ((m * t * m⁻¹ * (m' * t * m'⁻¹) * (m * t * m⁻¹)⁻¹ : ↥M) : G) := by
         push_cast
         group
@@ -128,7 +126,7 @@ theorem sixCox_conj_eq (hR : Nat.card ↥(Rc X) ≤ 2) (_hsurj : Function.Surjec
   have hθ : C.θ (m⁻¹ * m') ∈ setStab ({i, j} : Finset (Fin 6)) := by
     rw [← image_eq_iff_mem_setStab, map_mul, map_inv, Perm.coe_mul, ← Finset.image_image,
       Finset.image_insert, Finset.image_singleton, ← hmm, Finset.image_insert,
-      Finset.image_singleton, perm_inv_apply_self, perm_inv_apply_self]
+      Finset.image_singleton, bk_inv_apply, bk_inv_apply]
   have hk : ((m⁻¹ * m' : ↥M) : G) ∈ CMOf M x := by
     rw [D.CMOf_eq_thetaPre hR hx hij hπ]
     exact C.mem_thetaPre.2 ⟨(m⁻¹ * m').2, hθ⟩
@@ -224,8 +222,8 @@ theorem sixCox_comm (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Surjective
       rw [map_mul, Perm.mul_apply, Perm.mul_apply, hθs', hma, hmb,
         swap_apply_of_ne_of_ne hac had, swap_apply_of_ne_of_ne hbc hbd])
   have htt' : t * t = 1 := Subtype.ext htt
-  have hss : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := SixCoxAux.conj_mul_conj htt'
-  have hss' : (m' * t * m'⁻¹) * (m' * t * m'⁻¹) = 1 := SixCoxAux.conj_mul_conj htt'
+  have hss : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := sec41_conj_sq htt'
+  have hss' : (m' * t * m'⁻¹) * (m' * t * m'⁻¹) = 1 := sec41_conj_sq htt'
   rw [SixCoxAux.conj_mul_lift htt m m'] at h1
   rw [SixCoxAux.conj_mul_lift htt m' m] at h2
   rcases h1 with h1 | h1
@@ -271,8 +269,8 @@ theorem sixCox_braid (hR : Nat.card ↥(Rc X) ≤ 2) (hsurj : Function.Surjectiv
   have h1 := D.sixCox_same_pair hR hsurj hx hij hπ hr ht hcl (n := m * t * m⁻¹ * m')
     (n' := m' * t * m'⁻¹ * m) (by rw [hni, hnj, hn'i, hn'j])
   have htt' : t * t = 1 := Subtype.ext htt
-  have hss : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := SixCoxAux.conj_mul_conj htt'
-  have hss' : (m' * t * m'⁻¹) * (m' * t * m'⁻¹) = 1 := SixCoxAux.conj_mul_conj htt'
+  have hss : (m * t * m⁻¹) * (m * t * m⁻¹) = 1 := sec41_conj_sq htt'
+  have hss' : (m' * t * m'⁻¹) * (m' * t * m'⁻¹) = 1 := sec41_conj_sq htt'
   have hsi : (m * t * m⁻¹)⁻¹ = m * t * m⁻¹ := inv_eq_of_mul_eq_one_right hss
   rw [SixCoxAux.conj_mul_lift htt m m', SixCoxAux.conj_mul_lift htt m' m] at h1
   rcases h1 with h1 | h1
@@ -329,7 +327,7 @@ theorem sixCox_exists_section_of_class (hR : Nat.card ↥(Rc X) ≤ 2)
   have hcox : Permutation.SymmetricCoxeter.IsCoxeterA 5 g := by
     refine ⟨fun k hk => ?_, fun k hk => ?_, fun k l hkl hl => ?_⟩
     · rw [hg k hk]
-      exact SixCoxAux.conj_mul_conj (Subtype.ext htt)
+      exact sec41_conj_sq (Subtype.ext htt)
     · rw [hg k (by omega), hg (k + 1) hk]
       exact D.sixCox_braid hR hsurj hx hij hπ hr htt ht hcl (hne (by omega)) (hne (by omega))
         (hne (by omega)) (hmk k (by omega)).1 (hmk k (by omega)).2 (hmk (k + 1) hk).1

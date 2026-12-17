@@ -144,7 +144,7 @@ theorem kTab23c_minus_of_le_normalizer
   obtain ⟨-, K, hK, hKfin, b, c, hKcard, hirr, hR⟩ := hN
   let : Field K := hK
   let : Finite K := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hn : 1 ≤ n := by
     have h2 : 1 < 2 ^ n := hKcard ▸ Finite.one_lt_card (α := K)
     rcases Nat.eq_zero_or_pos n with h | h
@@ -208,7 +208,7 @@ theorem kTab23c_minus_of_le_normalizer
     intro g hg v
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hg
     exact CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+      (RankFourTheoremC.crossExcCl_statedOmega_le
         (StatedQuadMinus 2 K b c) (σ y).2) v
   have hEfix : ∀ g ∈ (B ⊓ vecStab ρ w₀).map (Γ.subtype.comp σ),
       ((g : GL ιM K) : Matrix ιM ιM K) *ᵥ e1M K = e1M K := by
@@ -261,7 +261,7 @@ theorem kTab23c_plus_of_le_normalizer
   obtain ⟨-, K, hK, hKfin, hKcard, hR⟩ := hN
   let : Field K := hK
   let : Finite K := hKfin
-  have hchar : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -324,7 +324,7 @@ theorem kTab23c_plus_of_le_normalizer
     intro g hg v
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hg
     exact CFSG.GroupTheory.WeirSylow.apply_mulVec_of_mem_isometryCore
-      (CFSG.GroupTheory.WeirSylow.statedOmega_le_isometryCore
+      (RankFourTheoremC.crossExcCl_statedOmega_le
         (StatedQuadPlus 2 K) (σ y).2) v
   have hEfix : ∀ g ∈ (B ⊓ vecStab ρ w₀).map (Γ.subtype.comp σ),
       ((g : GL ιP K) : Matrix ιP ιP K) *ᵥ e1P K = e1P K := by

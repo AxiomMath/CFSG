@@ -24,6 +24,7 @@ import CFSG.FeitThompson.Local.RankThreeNormalAbelianSelfCentralizing
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Foundations.PiSubgroupInHallSolvable
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 namespace CFSG.FeitThompson.Proofs
 

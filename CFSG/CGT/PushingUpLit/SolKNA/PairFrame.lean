@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddin
 import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Basic
 import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma24
 import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ variable {R T : Subgroup G} (P : TIPair R T)
 include P
 
 theorem exists_mul {x : G} (hx : x ∈ R ⊔ T) : ∃ r ∈ R, ∃ t ∈ T, x = r * t :=
-  CFSG.RankThree.GF2n.exists_mul_of_mem_sup P.T_norm hx
+  exists_mul_of_sup P.T_norm hx
 
 theorem two_S : IsPGroup 2 (R ⊔ T : Subgroup G) :=
   P.two_R.to_sup_of_normal_left' P.two_T P.T_norm
@@ -169,7 +171,7 @@ theorem sq_mem {y : G} (hy : y ∈ R ⊔ T) : y ^ 2 ∈ W := by
     B.T_ne (Subgroup.eq_bot_of_card_eq _ (by rw [← B.card_N, h, Subgroup.card_bot]))
   have hU : (R ⊓ Subgroup.normalizer (T : Set G)) ⊓
       ((R ⊔ T) ⊓ Subgroup.centralizer ((R ⊔ T : Subgroup G) : Set G)) ≠ ⊥ :=
-    CFSG.ComponentClassification.Asc76X.inf_center_ne_bot' B.two_S
+    inf_center_ne_bot B.two_S
       (inf_le_left.trans le_sup_left) B.S_le_normalizer_N hNne
   have hU2 : IsPGroup 2 ↥((R ⊓ Subgroup.normalizer (T : Set G)) ⊓
       ((R ⊔ T) ⊓ Subgroup.centralizer ((R ⊔ T : Subgroup G) : Set G))) :=

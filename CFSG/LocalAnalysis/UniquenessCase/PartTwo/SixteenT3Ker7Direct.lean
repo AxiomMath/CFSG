@@ -12,15 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private theorem s16t_eq_one_of_fix_summands {ι : Type} {Y : ι → Subgroup T}
-    (hsup : ⨆ i, Y i = ⊤) {x : MulAut T} (h : ∀ i, ∀ v ∈ Y i, x v = v) : x = 1 := by
-  have hle : (⨆ i, Y i) ≤ fixV (Subgroup.zpowers x) :=
-    iSup_le fun i v hv => mem_fixV_zpowers_iff_apply.2 (h i v hv)
-  rw [hsup] at hle
-  ext v
-  exact mem_fixV_zpowers_iff_apply.1 (hle (Subgroup.mem_top v))
-
 theorem s16t_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup (MulAut T)}
     {r : ℕ} (hr : 1 < r) (hA : IsElemAbelianOfRank 7 r ↥A) (hAP : A ≤ pCoreOf 7 X)
     (hS : SymSumOfConj X (⊤ : Subgroup T) r (dParam 7)) :
@@ -38,7 +29,7 @@ theorem s16t_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup (Mul
   have horder2 : orderOf φ = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime hφ2 hφne
-  have hrki : rk ↥(Y i) = 3 := by rw [hY.rank i, s16c1610_dParam_seven]
+  have hrki : rk ↥(Y i) = 3 := by rw [hY.rank i, s16n9b_dParam_seven]
   have hQi := s16n9b_case4_aut_norm7 hT hrki hQp (fun q hq => hQY q hq i)
     ⟨1, by simpa using horder2⟩ hφY (hnorm φ hφX) ⟨y, hy, hne⟩
   have hQall : ∀ q ∈ Q, ∀ j, ∀ v ∈ Y j, q v = v := by
@@ -59,7 +50,7 @@ theorem s16t_stab_trivial_seven (hT : ∀ t : T, t ^ 2 = 1) {X A : Subgroup (Mul
       simpa using this
     exact h4
   obtain ⟨q, hq1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hQne
-  exact hq1 (Subtype.ext (s16t_eq_one_of_fix_summands hY.sup (hQall q.1 q.2)))
+  exact hq1 (Subtype.ext (s16c1610_eq_one_of_fix_summands hY.sup (hQall q.1 q.2)))
 
 theorem s16t_false_of_direct_seven (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subgroup (MulAut T)}
     {r : ℕ} (hr : 1 < r) (hA : IsElemAbelianOfRank 7 r ↥A) (hAP : A ≤ pCoreOf 7 X)
@@ -78,7 +69,7 @@ theorem s16t_false_of_direct_seven (hT : ∀ t : T, t ^ 2 = 1) {X A B : Subgroup
         by_contra hi
         exact hcon ⟨i, hi⟩))
   have hlt : rkIdx Ut < rk ↥(Y i) := by
-    rw [hY.rank i, s16c1610_dParam_seven]
+    rw [hY.rank i, s16n9b_dParam_seven]
     omega
   have hinf_ne : Y i ⊓ Ut ≠ ⊥ := s16c1610_inf_ne_bot_of_rkIdx_lt hT hlt
   obtain ⟨u, hu1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hinf_ne
@@ -142,7 +133,7 @@ theorem s16t_two_lt_mParam_of_case4_seven (hT : ∀ t : T, t ^ 2 = 1)
   obtain ⟨ι, hι, Y, hind, hinj, hsup, hcard, hrk, hperm, hsurj⟩ := s16n9b_case4_data hS
   obtain ⟨Q, hQX, hQp, hQne, hnorm, hQY⟩ :=
     s16t_ker7_exists_Q hT hr hA hAP hind hinj hsup hcard hrk hperm hsurj
-  have hd7 : dParam 7 = 3 := s16c1610_dParam_seven
+  have hd7 : dParam 7 = 3 := s16n9b_dParam_seven
   have hinv : ∀ φ ∈ X, orderOf φ = 2 → 3 ≤ rkIdx (fixV (Subgroup.zpowers φ)) := by
     intro φ hφX hφ
     by_contra hlt
@@ -158,7 +149,7 @@ theorem s16t_two_lt_mParam_of_case4_seven (hT : ∀ t : T, t ^ 2 = 1)
       obtain ⟨i, y, hy, hφy⟩ : ∃ i, ∃ y ∈ Y i, φ y ≠ y := by
         by_contra hcon
         push Not at hcon
-        exact hφne (s16t_eq_one_of_fix_summands hsup hcon)
+        exact hφne (s16c1610_eq_one_of_fix_summands hsup hcon)
       have hrki : rk ↥(Y i) = 3 := by rw [hrk i, hd7]
       have hQi := s16n9b_case4_aut_norm7 hT hrki hQp (fun q hq => hQY q hq i)
         ⟨1, by simpa using hφ⟩ (hid i) (hnorm φ hφX) ⟨y, hy, hφy⟩
@@ -182,7 +173,7 @@ theorem s16t_two_lt_mParam_of_case4_seven (hT : ∀ t : T, t ^ 2 = 1)
           simpa using this
         exact h4
       obtain ⟨q, hq1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hQne
-      exact hq1 (Subtype.ext (s16t_eq_one_of_fix_summands hsup (hQall q.1 q.2)))
+      exact hq1 (Subtype.ext (s16c1610_eq_one_of_fix_summands hsup (hQall q.1 q.2)))
     · have h := s16c1610_le_rkIdx_fixV_swap hT (hind.pairwiseDisjoint hab) (hrk a) (hrk b) hφa hφb
       rw [hd7] at h
       omega

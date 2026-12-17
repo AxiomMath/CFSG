@@ -149,3 +149,17 @@ theorem FAM_McL_order :
   · rw [orderOf_mclSeed, map_mul, Subgroup.coe_mul, mclPermEquiv_seedA, mclPermEquiv_seedB, o3]
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155L143
+open CFSG.Sporadic.Schreier (mclP)
+
+public theorem factorization_three_card_mclP :
+    (Nat.card mclP).factorization 3 = 6 := by
+  rw [CFSG.Sporadic.Schreier.card_mclP, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155L143

@@ -13,33 +13,6 @@ open CFSG.StandardType CFSG.StandardType.GGFinModel CFSG.Open CFSG.Assembly CFSG
 
 section Conj
 
-private theorem g5_latChar_latPerm_fixed {N p : ℕ} {π : Equiv.Perm (Fin N)}
-    {z : Fin N → ZMod p} (hz : ∀ i, z (π i) = z i) (γ : Fin N → ℤ) :
-    latChar p z (latPerm π γ) = latChar p z γ := by
-  simp only [latChar, latPerm]
-  have h : (∑ i, (γ (π.symm i) : ZMod p) * z i) = ∑ i, (γ i : ZMod p) * z (π i) := by
-    rw [← Equiv.sum_comp π (fun i => (γ (π.symm i) : ZMod p) * z i)]
-    simp
-  rw [h]
-  exact Finset.sum_congr rfl fun i _ => by rw [hz i]
-
-private theorem g5_ggLangReidx_symm {R N : ℕ} (h : R = N) (w : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm w) = w := by
-  subst h
-  rfl
-
-private theorem g5_ggLangReidx_injective {R N : ℕ} (h : R = N) :
-    Function.Injective (ggLangReidx h) := by
-  intro a b hab
-  have := congrArg (ggLangReidx h.symm) hab
-  rwa [g5_ggLangReidx_symm, g5_ggLangReidx_symm] at this
-
-private theorem g5_ggLangReidx_single {R N : ℕ} (h : R = N) (k : Fin R) :
-    ggLangReidx h (Pi.single k 1 : Fin R → ℤ) = Pi.single (Fin.cast h k) 1 := by
-  subst h
-  ext j
-  simp [ggLangReidx, Pi.single_apply]
-
 private theorem g5_ggLangReidx_add {R N : ℕ} (h : R = N) (a b : Fin R → ℤ) :
     ggLangReidx h (a + b) = ggLangReidx h a + ggLangReidx h b := by
   subst h
@@ -152,9 +125,9 @@ theorem ggG5_Y_conj_uMap
     rw [h3, hT_apply]
     have h4 := ggReidx_latPerm_permLattice hR (piB t p f)
       (ggLangReidx hR.symm (u • ggLangReidx hR δ))
-    rw [g5_ggLangReidx_symm] at h4
-    apply g5_ggLangReidx_injective hR
-    rw [g5_ggLangReidx_symm hR, h4]
+    rw [dictOrb_reidx_symm] at h4
+    apply g5_reidx_injective hR
+    rw [dictOrb_reidx_symm hR, h4]
   have hz'fixed : ∀ k, z'₁ (piB t p f k) = z'₁ k := by
     intro k
     have hsingle : (Pi.single (piB t p f k) 1 : Fin (ggU (absTag t) 6 f).D.rank → ℤ) =
@@ -213,7 +186,7 @@ theorem ggG5_Y_conj_uMap
   have hparam : ggParam hR ζ z'₁ = weylTuple u⁻¹ (ggParam hR ζ z₁) := by
     funext i
     rw [weylTuple, inv_inv]
-    rw [← g5_ggLangReidx_symm hR (u • Pi.single i 1), g5_rootChar_ggParam]
+    rw [← dictOrb_reidx_symm hR (u • Pi.single i 1), g5_rootChar_ggParam]
     rw [ggParam]
     rw [← zpow_natCast ζ (z'₁ (Fin.cast hR.symm i)).val]
     apply g5_zeta_zpow_eq_of_dvd hT.ζ_order
@@ -238,8 +211,8 @@ theorem ggG5_Y_conj_uMap
   · intro γ γ' hγ
     rw [hz'toAdd, hchar γ]
     have : T γ = γ' := by
-      apply g5_ggLangReidx_injective hR
-      rw [hT_apply, g5_ggLangReidx_symm hR]
+      apply g5_reidx_injective hR
+      rw [hT_apply, dictOrb_reidx_symm hR]
       exact hγ.symm
     rw [this]
 

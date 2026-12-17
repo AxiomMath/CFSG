@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -59,12 +60,6 @@ theorem three_mul_pow_mul_dvd {x m P Q : ℕ} (hm : 1 ≤ m) (hPQ : P ∣ Q)
   · have hxm : x ^ m ∣ (x ^ 3) ^ m := pow_dvd_pow_of_dvd (dvd_pow_self x (by norm_num)) m
     calc 3 * (x ^ m * P) = x ^ m * (3 * P) := by ring
       _ ∣ (x ^ 3) ^ m * Q := mul_dvd_mul hxm (h3 hx)
-
-theorem one_le_choose_two {n : ℕ} (hn : 2 ≤ n) : 1 ≤ n * (n - 1) / 2 := by
-  rw [Nat.le_div_iff_mul_le (by norm_num)]
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-  rw [show k + 2 - 1 = k + 1 by omega]
-  nlinarith
 
 theorem three_mul_lieOrderNumerator_psl_dvd {n : ℕ} (hn : 2 ≤ n) (x : ℕ) :
     3 * lieOrderNumerator .PSL n x ∣ lieOrderNumerator .PSL n (x ^ 3) := by

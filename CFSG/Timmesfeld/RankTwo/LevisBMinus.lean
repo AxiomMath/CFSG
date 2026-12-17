@@ -46,12 +46,6 @@ theorem msr_add (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (i : Fin (n - 1)) (s
     (p q : Fin 2 → F) : msr n hirr i s (p + q) = msr n hirr i s p * msr n hirr i s q := by
   rw [msr, msr, msr, ofAdd_add, map_mul]
 
-theorem longWeylSign_charTwo [CharP F 2] {m : ℕ} (i k : Fin m) : (longWeylSign i k : F) = 1 := by
-  unfold longWeylSign
-  split_ifs
-  · exact CharTwo.neg_eq 1
-  · rfl
-
 theorem longWeyl_conj_mlr [CharP F 2] {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool)
     {k l : Fin (n - 1)} (hkl : k ≠ l) (u v : Bool) (a : F) :
     (minusFrame n b c).longWeyl hij s t * mlr n b c k l u v a *
@@ -59,7 +53,7 @@ theorem longWeyl_conj_mlr [CharP F 2] {i j : Fin (n - 1)} (hij : i ≠ j) (s t :
       mlr n b c (Equiv.swap i j k) (Equiv.swap i j l) (longWeylBool i j s t k u)
         (longWeylBool i j s t l v) a := by
   rw [mlr_of_ne hkl, HypFrame.longWeyl_conj_longRoot,
-    mlr_of_ne ((Equiv.swap i j).injective.ne hkl), longWeylSign_charTwo, longWeylSign_charTwo,
+    mlr_of_ne ((Equiv.swap i j).injective.ne hkl), LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one, LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one,
     one_mul, one_mul]
 
 theorem longWeyl_conj_msr [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -68,20 +62,20 @@ theorem longWeyl_conj_msr [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0
     (minusFrame n b c).longWeyl hij s t * msr n hirr k u p *
         ((minusFrame n b c).longWeyl hij s t)⁻¹ =
       msr n hirr (Equiv.swap i j k) (longWeylBool i j s t k u) p := by
-  rw [msr, longWeyl_conj_twShortRoot, longWeylSign_charTwo, one_smul]
+  rw [msr, longWeyl_conj_twShortRoot, LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one, one_smul]
 
 theorem shortWeyl_conj_mlr [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (i : Fin (n - 1)) {k l : Fin (n - 1)} (hkl : k ≠ l) (u v : Bool) (a : F) :
     shortWeyl n hirr i * mlr n b c k l u v a * (shortWeyl n hirr i)⁻¹ =
       mlr n b c k l (shortWeylBool i k u) (shortWeylBool i l v) a := by
-  rw [mlr_of_ne hkl, shortWeyl_conj_longRoot, mlr_of_ne hkl, longWeylSign_charTwo,
-    longWeylSign_charTwo, one_mul, one_mul]
+  rw [mlr_of_ne hkl, shortWeyl_conj_longRoot, mlr_of_ne hkl, LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one,
+    LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one, one_mul, one_mul]
 
 theorem shortWeyl_conj_msr [CharP F 2] (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (i k : Fin (n - 1)) (u : Bool) (p : Fin 2 → F) :
     shortWeyl n hirr i * msr n hirr k u p * (shortWeyl n hirr i)⁻¹ =
       msr n hirr k (shortWeylBool i k u) (planeRefl b c planeOne p) := by
-  rw [msr, shortWeyl_conj_twShortRoot, longWeylSign_charTwo, one_smul]
+  rw [msr, shortWeyl_conj_twShortRoot, LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one, one_smul]
 
 end Helpers
 

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,18 +33,18 @@ theorem maximal_local (h : TIConfig H V N) {D : Subgroup X} (hDH : D ≤ H) (hD1
   have hP_le : (D ⊔ N : Subgroup X) ⊓ NormIn H V ≤ N := by
     refine h.pcore_le ((D ⊔ N : Subgroup X) ⊓ NormIn H V) inf_le_right (fun k hk => ?_)
       (IsPGroup.to_inf_left hDNp)
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     obtain ⟨hzDN, hzK⟩ := Subgroup.mem_inf.1 hz
     exact Subgroup.mem_inf.2
-      ⟨conj_mem_of_mem_normalizer (hK_DN k hk) hzDN,
+      ⟨uq_conj_mem (hK_DN k hk) hzDN,
         (NormIn H V).mul_mem ((NormIn H V).mul_mem hk hzK) ((NormIn H V).inv_mem hk)⟩
   have hDN : D ≤ N := by
     by_contra hnDN
     have hnle : ¬ (D ⊔ N : Subgroup X) ≤ N :=
       fun hle => hnDN (fun d hd => hle (Subgroup.mem_sup_left hd))
-    obtain ⟨x, hxDN, hxnorm, hxN⟩ := exists_mem_normalizer_not_mem hDNp le_sup_right hnle
+    obtain ⟨x, hxDN, hxnorm, hxN⟩ := exists_mem_normalizer_of_not_le hDNp le_sup_right hnle
     have hxV : x ∈ normalizer (V : Set X) := by
-      refine mem_normalizer_of_conj_mem fun z hz => ?_
+      refine mem_normalizer_of_forall fun z hz => ?_
       have hzc : z ∈ cenIn N := by
         rw [h.cenIn_N_eq]
         exact hz
@@ -56,7 +61,7 @@ theorem maximal_local (h : TIConfig H V N) {D : Subgroup X} (hDH : D ≤ H) (hD1
     fun x hx => h.N_le (hDVN (mem_cenIn.1 hx).1)
   have hAn : ∀ k ∈ NormIn H V,
       k ∈ normalizer (cenIn (D ⊔ V : Subgroup X) : Set X) :=
-    fun k hk => mem_normalizer_of_conj_mem fun z hz => conj_mem_cenIn (hK_DV k hk) hz
+    fun k hk => mem_normalizer_of_forall fun z hz => conj_mem_cenIn (hK_DV k hk) hz
   have hAab : ∀ x ∈ cenIn (D ⊔ V : Subgroup X), ∀ y ∈ cenIn (D ⊔ V : Subgroup X),
       x * y = y * x :=
     fun x hx y hy => (mem_cenIn.1 hx).2 y (mem_cenIn.1 hy).1

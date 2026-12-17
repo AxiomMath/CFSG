@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
+import Certificates.Kernel.SporSch.Mathieu.M11Facts
 
 public section
 
@@ -58,12 +59,6 @@ abbrev m11gP : Equiv.Perm (Fin 11) :=
 @[expose] def m11wordG : List ℤ :=
   [-1, -2, -1, -1, -2, -1, -2, -2, -1, -2, -1, -2, -1, -1, -2, -1, 2, -1]
 
-theorem m11_gens_mem : ∀ g ∈ [m11gA, m11gB], g ∈ NativeSporadic.M11 := by
-  intro g hg
-  rcases List.mem_pair.1 hg with rfl | rfl
-  · exact m11a.2
-  · exact m11b.2
-
 set_option maxRecDepth 100000 in
 theorem m11aP_mem : m11aP ∈ NativeSporadic.M11 := by
   have h : evalCodes [m11gA, m11gB] m11wordA = m11aP := by decide
@@ -113,8 +108,8 @@ theorem m11_conj_inv :
     ∀ u v : NativeSporadic.M11, orderOf u = 2 → orderOf v = 2 → IsConj u v := by
   have hn : (11 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m11Certificate := m11Certificate_check.1
-  obtain ⟨hok, -, -⟩ := m11_oddcore_cover
-  obtain ⟨hoa, -, -, -⟩ := m11_oddcore_aut
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.cover
+  obtain ⟨hoa, -, -, -⟩ := CertificateChecks.KernelSporSch.M11OC.aut
   obtain ⟨hr, hro, -, -, -⟩ := m11_rep_data
   have hA : m11gA ∈ m11Certificate.originalSubgroup := by
     rw [m11Certificate_originalSubgroup]; exact m11a.2
@@ -149,6 +144,6 @@ theorem m11_conj_inv :
 
 theorem m11Facts_native :
     M11Facts NativeSporadic.M11 :=
-  ⟨m11_exists_elts, m11_card, at_m11_image_pair_count.2.2.2.2.1, m11_conj_inv⟩
+  ⟨m11_exists_elts, CFSG.Sporadic.Mathieu.card_M11, at_m11_image_pair_count.2.2.2.2.1, m11_conj_inv⟩
 
 end CFSG.EvenSporadicStandard.M11Std

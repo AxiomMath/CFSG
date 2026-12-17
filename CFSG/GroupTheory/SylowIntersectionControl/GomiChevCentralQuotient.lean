@@ -119,6 +119,6 @@ theorem isSylowOf_top_map_of_surjective {X Y : Type} [Group X] [Group Y] [Finite
     [Fact p.Prime] {f : X →* Y} (hf : Function.Surjective f) {U : Subgroup X}
     (hU : IsSylowOf p U ⊤) : IsSylowOf p (U.map f) ⊤ := by
   rw [← Subgroup.map_top_of_surjective f hf]
-  exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c7_isSylowOf_map hU f
+  exact LocalAnalysis.RankThreeUC.S15.kSecLift_isSylowOf_map hU f
 
 end CFSG.GroupTheory

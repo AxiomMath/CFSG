@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11G2Q8Norm
 public import CFSG.Quasithin.Vol2.Ch11G2Q8CartanW
 public import CFSG.Quasithin.Vol2.Ch11G2Q8N13
 public import CFSG.Quasithin.Vol2.KGNatSL3Par
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -19,7 +20,7 @@ variable {K : Type} [Field K] [CharP K 2]
 theorem scalar_eq_one {γ : ↥(cayleyGroup K)} {c : K} (h : ∀ w, g2Act γ w = c • w) : c = 1 := by
   have hq : ∀ a b k d e f : K, g2Act γ (q6 a b k d e f) =
       q6 (c * a) (c * b) (c * k) (c * d) (c * e) (c * f) := fun a b k d e f => by
-    rw [h, smul_q6]
+    rw [h, JonesParshall.q6_smul]
   have hc0 : c ≠ 0 := by
     rintro rfl
     have h1 := h (eu 0 1)
@@ -152,9 +153,9 @@ theorem sigma_eq_id_of_centralizesG [Finite K] (h4 : 4 ≤ Nat.card K)
         σ t • T (g2Act g (q6 0 0 0 0 0 1)) := by
       rw [← hTf, hk, psiG_apply, IsCoord.actG hf hc0 hc1, hw₀]
       simp only [g2Act_mul_apply, g2Act_inv_apply]
-      rw [g2Act_uSL_v1, q6_v1t, map_add, g2Act_smul, map_add, hσ]
+      rw [g2Act_uSL_v1, q6_v1t, map_add, JonesParshall.g2Act_smul, map_add, hσ]
     have h1 := congrArg (g2Act g⁻¹) (hLHS.symm.trans ((congrArg f hid).trans hRHS))
-    rw [g2Act_inv_apply, map_add, g2Act_smul, hydef, hzdef] at h1
+    rw [g2Act_inv_apply, map_add, JonesParshall.g2Act_smul, hydef, hzdef] at h1
     have hγz : g2Act (g2A (uSL 0 0 t)) z ∈ stdF K 3 := mapsF3_of_mem hγS z hz3
     have h2 := congrArg vpart h1
     rw [vpart_act hmS hγz, hm1, Matrix.one_mulVec, vpart_act hγS hz3, levi1Mat_uSL, vpart_add,
@@ -198,7 +199,7 @@ theorem factParG2_holds : Ch11.SecB.FactParG2 := by
       (fun h hh z hz => mem_fixV.mp hz h (perfectCore_le _ hh).1)
       (factPointG2A_holds K n hn hK W hW H (fixV H) π hπ P hP U hU)
   refine ⟨ha, fun s hs hcomm u hu => ?_⟩
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 : Ch11.SecA.IsFlagW H P (fixV H) (Nat.card K) 1 U := by rw [hK]; exact hU
@@ -267,7 +268,7 @@ theorem factParG2_holds : Ch11.SecB.FactParG2 := by
     have h1 := hAeq (g2Act g⁻¹ v)
     rw [hAapp, g2Act_apply_inv] at h1
     have h2 := congrArg (g2Act g) h1
-    rw [g2Act_apply_inv, g2Act_smul] at h2
+    rw [g2Act_apply_inv, JonesParshall.g2Act_smul] at h2
     rw [h2, g2Act_mul_apply, g2Act_mul_apply]
   obtain ⟨m, hm⟩ := hS2 ⟨s, hs⟩
   have hm' : s ^ 2 ^ m = 1 := by
@@ -322,12 +323,12 @@ theorem factParG2_holds : Ch11.SecB.FactParG2 := by
       rw [← hseq, hhdef, IsCoord.actG hf hc0 hc1]
     rw [hlam₀, hu₀, g2Act_mul_apply, g2Act_mul_apply, g2Act_inv_apply] at h1
     have h2 := congrArg (g2Act g⁻¹) h1
-    rwa [g2Act_inv_apply, g2Act_smul, g2Act_inv_apply, eq_comm] at h2
+    rwa [g2Act_inv_apply, JonesParshall.g2Act_smul, g2Act_inv_apply, eq_comm] at h2
   have hiter : ∀ j : ℕ, g2Act (h₀ ^ j) (eu 0 1) = lam₀ ^ j • eu 0 1 := by
     intro j
     induction j with
     | zero => rw [pow_zero, pow_zero, one_smul, map_one]; rfl
-    | succ j ih => rw [pow_succ', g2Act_mul_apply, ih, g2Act_smul, hh₀, smul_smul, pow_succ]
+    | succ j ih => rw [pow_succ', g2Act_mul_apply, ih, JonesParshall.g2Act_smul, hh₀, smul_smul, pow_succ]
   have hh₀1 : h₀ ^ 2 ^ m = 1 := by
     have h1 := hh1
     rw [conj_pow, mul_inv_eq_one, mul_eq_left] at h1

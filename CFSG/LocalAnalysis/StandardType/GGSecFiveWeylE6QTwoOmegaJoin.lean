@@ -158,7 +158,7 @@ theorem GGSecFiveRouteCfg.exists_sup_eq_of_omegaPlus
           a * (ψ * b * ψ⁻¹) = ψ * b * ψ⁻¹ * a :=
     fun ψ hψ hψy => ggAutomizer_conj_mem_or_commute hy₂B hcomp₂ (hAJle hψ) hψy
   have hres := E6QTwo.sup_eq_or_sup_eq_of_card_192 (Bs := Bs)
-    hBs hNT hcard card_coxeterE6_group
+    hBs hNT hcard OrthF3.ct_od2_card_coxeterE6
     (A := ggAutomizerJoin L Bs {K₁, K₂}) hW hAind
     (AL := ggAutomizer L Bs) hALA hAL192 hALr
     (x := (⟨x, hxB⟩ : ↥Bs)) hb hfixAL

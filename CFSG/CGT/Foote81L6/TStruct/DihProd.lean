@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote81L6.TStruct.OddAut
 public import CFSG.CGT.Foote81L6.TStruct.DihSub
 public import CFSG.GroupTheory.DihedralSubgroups
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,7 +88,7 @@ private theorem prod3_injective (hi0 : H₀ ⊓ (H₁ ⊔ H₂) = ⊥) (hi1 : H�
     have hmem : ((e₀.symm (p 0) : H₀) : G) ∈ H₀ ⊓ (H₁ ⊔ H₂) := by
       refine mem_inf.2 ⟨(e₀.symm (p 0)).2, ?_⟩
       rw [eq_inv_of_mul_eq_one_left hp]
-      exact inv_mem (mul_mem (mem_sup_left (e₁.symm (p 1)).2) (mem_sup_right (e₂.symm (p 2)).2))
+      exact inv_mem (mul_mem (Subgroup.mem_sup_left (e₁.symm (p 1)).2) (Subgroup.mem_sup_right (e₂.symm (p 2)).2))
     rw [hi0] at hmem
     exact mem_bot.1 hmem
   rw [hx0, one_mul] at hp
@@ -112,8 +113,8 @@ private theorem prod3_range : (prod3 e₀ e₁ e₂ h01 h02 h12).range = H₀ �
   apply le_antisymm
   · rintro _ ⟨p, rfl⟩
     rw [prod3_apply]
-    exact mul_mem (mem_sup_left (e₀.symm (p 0)).2)
-      (mem_sup_right (mul_mem (mem_sup_left (e₁.symm (p 1)).2) (mem_sup_right (e₂.symm (p 2)).2)))
+    exact mul_mem (Subgroup.mem_sup_left (e₀.symm (p 0)).2)
+      (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left (e₁.symm (p 1)).2) (Subgroup.mem_sup_right (e₂.symm (p 2)).2)))
   · refine sup_le (fun u hu => ⟨Pi.mulSingle 0 (e₀ ⟨u, hu⟩), ?_⟩)
       (sup_le (fun u hu => ⟨Pi.mulSingle 1 (e₁ ⟨u, hu⟩), ?_⟩)
         (fun u hu => ⟨Pi.mulSingle 2 (e₂ ⟨u, hu⟩), ?_⟩))

@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAdapter
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,12 +18,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G}
-    (h : ∀ x ∈ K, g * x * g⁻¹ ∈ K) (h' : ∀ x ∈ K, g⁻¹ * x * g ∈ K) :
-    g ∈ normalizer (K : Set G) :=
-  Subgroup.mem_normalizer_iff.mpr fun x =>
-    ⟨fun hx => h x hx, fun hx => by simpa [mul_assoc] using h' _ hx⟩
 
 theorem signalizer_action_ambient [Finite G] {H K R : Subgroup G} (hKH : K ≤ H)
     (hsub : (K.subgroupOf H).IsSubnormal) (hno : NoPQuotient 2 K) (hR : IsPGroup 2 R)
@@ -33,7 +32,7 @@ theorem signalizer_action_ambient [Finite G] {H K R : Subgroup G} (hKH : K ≤ H
       (Subgroup.subgroupOfEquivOfLe hRH).symm.surjective
   have hKR' : K.subgroupOf H ≤ normalizer ((R.subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_of_both (fun y hy => ?_) (fun y hy => ?_)
     · have hxK : (x : G) ∈ K := Subgroup.mem_subgroupOf.mp hx
       have hyR : (y : G) ∈ R := Subgroup.mem_subgroupOf.mp hy
       exact Subgroup.mem_subgroupOf.mpr
@@ -47,7 +46,7 @@ theorem signalizer_action_ambient [Finite G] {H K R : Subgroup G} (hKH : K ≤ H
   · intro r hr
     have hr' : (⟨r, hRH hr⟩ : H) ∈ normalizer ((K.subgroupOf H : Subgroup H) : Set H) :=
       h1 (Subgroup.mem_subgroupOf.mpr hr)
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_both (fun x hx => ?_) (fun x hx => ?_)
     · have := (Subgroup.mem_normalizer_iff.mp hr' ⟨x, hKH hx⟩).mp (Subgroup.mem_subgroupOf.mpr hx)
       exact Subgroup.mem_subgroupOf.mp this
     · have hr'' : (⟨r, hRH hr⟩ : H)⁻¹ ∈ normalizer ((K.subgroupOf H : Subgroup H) : Set H) :=
@@ -67,12 +66,6 @@ theorem conjSubgroup_iSup {ι : Sort*} (A : ι → Subgroup G) (g : G) :
   simp only [C5.conjSubgroup_def]
   exact Subgroup.map_iSup _ _
 
-theorem mem_normalizer_iSup {ι : Sort*} (A : ι → Subgroup G) {g : G}
-    (h : ∀ i, g ∈ normalizer (A i : Set G)) :
-    g ∈ normalizer ((⨆ i, A i : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer, conjSubgroup_iSup]
-  exact iSup_congr fun i => C5.conjSubgroup_eq_self (h i)
-
 theorem mem_normalizer_iSup_of_perm {ι : Sort*} (A : ι → Subgroup G) {g : G}
     (h1 : ∀ i, ∃ j, conjSubgroup (A i) g = A j) (h2 : ∀ i, ∃ j, conjSubgroup (A i) g⁻¹ = A j) :
     g ∈ normalizer ((⨆ i, A i : Subgroup G) : Set G) := by
@@ -87,7 +80,7 @@ theorem mem_normalizer_iSup_of_perm {ι : Sort*} (A : ι → Subgroup G) {g : G}
   rw [← conjSubgroup_eq_iff_mem_normalizer]
   refine le_antisymm (hle g h1) ?_
   have := C5.conjSubgroup_mono (hle g⁻¹ h2) g
-  rwa [C5.conjSubgroup_inv_conjSubgroup] at this
+  rwa [E3.conjSubgroup_inv_conj] at this
 
 theorem conjSubgroup_blockQ (L : Subgroup G) (g : G) :
     conjSubgroup (blockQ L) g = blockQ (conjSubgroup L g) :=
@@ -96,7 +89,7 @@ theorem conjSubgroup_blockQ (L : Subgroup G) (g : G) :
 theorem conjSubgroup_blockU (L : Subgroup G) (g : G) :
     conjSubgroup (blockU L) g = blockU (conjSubgroup L g) := by
   unfold blockU
-  rw [C5.conjSubgroup_commutator, conjSubgroup_blockQ]
+  rw [E3.conjSubgroup_commutator, conjSubgroup_blockQ]
 
 theorem blockU_ne_bot_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : blockU L ≠ ⊥ := by
   intro h
@@ -105,12 +98,12 @@ theorem blockU_ne_bot_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : blockU L 
   exact not_lt_bot h5
 
 theorem blockU_le_self_of_isShort2 {L : Subgroup G} (hL : IsShort2 L) : blockU L ≤ L :=
-  (C1.blockU_le_blockQ hL).trans (C1.blockQ_le L)
+  (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (blockQ_le_self L)
 
 theorem le_normalizer_of_commute {A B C : Subgroup G} (hAB : A ≤ B)
     (h : ∀ x ∈ B, ∀ y ∈ C, Commute x y) : C ≤ normalizer (A : Set G) := by
   intro y hy
-  refine mem_normalizer_of_conj_mem (fun a ha => ?_) (fun a ha => ?_)
+  refine mem_normalizer_of_both (fun a ha => ?_) (fun a ha => ?_)
   · have e : y * a * y⁻¹ = a := (h a (hAB ha) y hy).symm.mul_inv_cancel
     rw [e]
     exact ha
@@ -138,7 +131,7 @@ theorem conj_mem_centerTorsion {p : ℕ} {Q : Subgroup G} {g : G} (hg : g ∈ no
 theorem mem_normalizer_centerTorsion {p : ℕ} {Q : Subgroup G} {g : G}
     (hg : g ∈ normalizer (Q : Set G)) :
     g ∈ normalizer ((centerTorsion p Q : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem (fun _ hz => conj_mem_centerTorsion hg hz)
+  mem_normalizer_of_both (fun _ hz => conj_mem_centerTorsion hg hz)
     (fun _ hz => by simpa using conj_mem_centerTorsion (inv_mem hg) hz)
 
 end Tools
@@ -172,7 +165,7 @@ variable {G : Type*} [Group G] [Finite G]
 
 theorem inf_centralizer_blockU_eq_blockQ {L : Subgroup G} (hL : IsShort2 L) :
     L ⊓ centralizer (blockU L : Set G) = blockQ L := by
-  refine le_antisymm (C1.inf_centralizer_blockU_le hL) (le_inf (C1.blockQ_le L) ?_)
+  refine le_antisymm (C1.inf_centralizer_blockU_le hL) (le_inf (blockQ_le_self L) ?_)
   intro q hq
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
@@ -216,7 +209,7 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
     fun i j hij A hA => le_normalizer_of_commute hA (fun x hx y hy => hcomm' i j hij x hx y hy)
   have hKU : K ≤ normalizer (U : Set G) := by
     refine iSup_le fun j x hx => ?_
-    refine mem_normalizer_iSup (fun i => blockU (L i)) (fun i => ?_)
+    refine fam_normalizer_iSup (fun i => blockU (L i)) (fun i => ?_)
     by_cases hij : i = j
     · subst hij
       exact C1.le_normalizer_blockU (L i) hx
@@ -225,16 +218,16 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
     have : K ⊔ T ≤ normalizer (U : Set G) := sup_le hKU hTU
     rwa [hKT] at this
   have hP2 : IsPGroup 2 P := C1.blockQ_isPGroup H
-  have hPH : P ≤ H := C1.blockQ_le H
+  have hPH : P ≤ H := blockQ_le_self H
   have hPn : H ≤ normalizer (P : Set G) := C1.le_normalizer_blockQ H
   have hUiP : ∀ i, blockU (L i) ≤ P := fun i =>
-    (C1.blockU_le_blockQ (hshort i)).trans (pCoreOf_le_of_isSubnormal 2 (hLH i) (hsubn i))
+    (H13.Ch4.G2Ru.blockU_le_blockQ (hshort i)).trans (pCoreOf_le_of_isSubnormal 2 (hLH i) (hsubn i))
   have hsig : ∀ i, P ≤ normalizer (L i : Set G) ∧ ⁅L i, P⁆ ≤ blockQ (L i) := fun i =>
     signalizer_action_ambient (hLH i) (hsubn i) (hshort i).1 hP2 hPH ((hLH i).trans hPn)
   have hPcU : ∀ i, ∀ y ∈ P, ∀ u ∈ blockU (L i), u * y = y * u := by
     intro i y hy
     refine C1.commute_blockU_of_mem (hshort i) ((hsig i).1 hy)
-      (C1.exists_pow_eq_one_of_isPGroup hP2 hy) ?_
+      (exists_pow_two_pow_eq_one hP2 hy) ?_
     intro l hl
     have hmem : ⁅y, l⁆ ∈ ⁅P, L i⁆ := Subgroup.commutator_mem_commutator hy hl
     rw [Subgroup.commutator_comm] at hmem
@@ -282,9 +275,9 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
     by_cases hij : i = j
     · subst hij
       exact C1.le_normalizer_blockQ (L i) hx
-    · exact hLnorm i j hij _ (C1.blockQ_le (L i)) hx
+    · exact hLnorm i j hij _ (blockQ_le_self (L i)) hx
   have hQK : ∀ i, blockQ (L i) ≤ pCoreOf 2 K := fun i =>
-    C1.le_pCoreOf_of_normalized ((C1.blockQ_le (L i)).trans (le_iSup L i)) (hKnorm i)
+    C1.le_pCoreOf_of_normalized ((blockQ_le_self (L i)).trans (le_iSup L i)) (hKnorm i)
       (C1.blockQ_isPGroup (L i))
   have hCP : H ⊓ centralizer (U : Set G) ≤ P := by
     set C : Subgroup G := H ⊓ centralizer (U : Set G) with hC
@@ -292,8 +285,8 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
     have hCn : (C.subgroupOf H).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hCH]
       intro x hx
-      exact C5.mem_normalizer_inf (Subgroup.le_normalizer hx)
-        (C5.mem_normalizer_centralizer (hHU hx))
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
+        (mem_normalizer_centralizer_of_mem (hHU hx))
     have hodd : ∀ c ∈ C, Odd (orderOf c) → c = 1 := by
       intro c hc hco
       have hcH : c ∈ H := hCH hc
@@ -301,8 +294,8 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
         have hcKT : c ∈ K ⊔ T := by
           rw [hKT]
           exact hcH
-        obtain ⟨m, hm⟩ := C1.exists_pow_mem_of_mem_sup hT2 hTK hcKT
-        exact mem_of_odd_orderOf_of_pow_mem hco hm
+        obtain ⟨m, hm⟩ := exists_pow_mem hT2 hTK hcKT
+        exact mem_of_pow_two_mem hco hm
       obtain ⟨g, hg, hgc, hcg⟩ := exists_noncommProd_of_mem_iSup L hcomm' hcK
       have hgQ : ∀ i, g i ∈ blockQ (L i) := by
         intro i
@@ -334,7 +327,7 @@ theorem commuting_short_product_core_centralizer {H T : Subgroup G} (hT : IsSylo
       have hcO : c ∈ blockQ K := by
         rw [hcg]
         exact Subgroup.noncommProd_mem _ hgc (fun i _ => hQK i (hgQ i))
-      exact eq_one_of_isPGroup_of_odd (C1.blockQ_isPGroup K) hcO hco
+      exact eq_one_of_odd_of_mem (C1.blockQ_isPGroup K) hcO hco
     have hC2 : IsPGroup 2 C := isPGroup_two_of_forall_odd hodd
     exact le_pCoreOf_of_normal_subgroupOf 2 hCH hCn hC2
   have hCeq : H ⊓ centralizer (U : Set G) = P := le_antisymm hCP (le_inf hPH hPU)

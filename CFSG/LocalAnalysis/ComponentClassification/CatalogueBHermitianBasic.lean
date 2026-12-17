@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryNorm
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -26,7 +27,7 @@ theorem self_fixed (hsym : h.IsSymm) (x : V) : sigma (h x x) = h x x :=
 theorem polarization (hne : sigma ≠ 1)
     (S : Submodule K V) (hS : ∀ x ∈ S, h x x = 0)
     {x y : V} (hx : x ∈ S) (hy : y ∈ S) : h x y = 0 := by
-  obtain ⟨c, hc⟩ := CatalogueBUnitaryNorm.exists_not_fixed sigma hne
+  obtain ⟨c, hc⟩ := spUFix_exists_apply_ne_of_ne_one sigma hne
   have h1 := hS (x + y) (S.add_mem hx hy)
   have h2 := hS (x + c • y) (S.add_mem hx (S.smul_mem c hy))
   simp only [add_left h] at h1 h2

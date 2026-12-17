@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelCases
 import CFSG.RankThree.PartTwo.Sec15.Item1510StepsProofTools
 import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -83,7 +84,7 @@ private lemma centralizer_singleton_mul_mem_center {H : Type*} [Group H] {e z : 
 private lemma card_map_eq_of_ker_subgroupOf_eq_bot {X Y : Type*} [Group X] [Group Y] [Finite X]
     (f : X →* Y) (H : Subgroup X) (h : f.ker.subgroupOf H = ⊥) :
     Nat.card (H.map f) = Nat.card H := by
-  have hcard := CFSG.RankThree.PartTwo.Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf f H
+  have hcard := card_map_mul_card_ker_subgroupOf f H
   have h1 : Nat.card (f.ker.subgroupOf H) = 1 := (Subgroup.card_eq_one).mpr h
   rw [h1, mul_one] at hcard
   exact hcard
@@ -105,7 +106,7 @@ private lemma sRho_conj_eq {L : Subgroup G} {e g z : G}
   have h2 : ρtot ⟨z, hzN⟩ = 1 := by
     have hz_normHom : L.normalizerMonoidHom ⟨z, hzN⟩ = 1 := by
       ext x
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       exact hzL x
     change Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨z, hzN⟩) = 1
     rw [hz_normHom, map_one]
@@ -150,7 +151,7 @@ private lemma centralizer_conj_eq_of_mem_center {X : Type*} [Group X] {e z : X}
     (hz : z ∈ Subgroup.center X) {g : X} (hge : g * e * g⁻¹ = e * z) :
     (Subgroup.centralizer ({e} : Set X)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({e} : Set X) := by
-  rw [CFSG.RankThree.PartTwo.map_centralizer_singleton]
+  rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
   rw [show (MulAut.conj g) e = e * z by rw [MulAut.conj_apply, hge]]
   exact centralizer_singleton_mul_mem_center hz
 
@@ -259,7 +260,7 @@ private lemma isSolvable_of_map_le_theta {L : Subgroup G} {Y : Subgroup ↥L}
   let Yim : Subgroup (↥L ⧸ θL) := Y.map κ
   have hYim_le : Yim ≤ inSubgroup (aschbacherSolvableCore 3) W := hY
   have hThetaSolv : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) W) :=
-    Sec15.Proof1510Steps.isSolvable_theta W
+    Sec11.isSolvable_inSubgroup_theta W
   have hYim_solv : Group.IsSolvable ↥Yim :=
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion hYim_le)
@@ -310,9 +311,9 @@ private lemma not_three_dvd_card_of_map_le_theta {L : Subgroup G} {Y : Subgroup 
   let Yim : Subgroup (↥L ⧸ θL) := Y.map κ
   have hYim_3 : ¬ 3 ∣ Nat.card Yim := by
     intro h
-    exact Sec15.Proof1510Steps.not_three_dvd_card_theta W
+    exact Sec11.not_three_dvd_card_inSubgroup_theta W
       (h.trans (Subgroup.card_dvd_of_le hY))
-  have hcard := CFSG.RankThree.PartTwo.Sec19.Step1914TriProof.card_map_mul_card_ker_subgroupOf κ Y
+  have hcard := card_map_mul_card_ker_subgroupOf κ Y
   have hcard' : Nat.card Yim * Nat.card ((QuotientGroup.mk' θL).ker.subgroupOf Y) =
       Nat.card Y := hcard
   rw [QuotientGroup.ker_mk'] at hcard'

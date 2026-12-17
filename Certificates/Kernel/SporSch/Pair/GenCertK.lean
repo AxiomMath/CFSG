@@ -61,10 +61,6 @@ theorem gens_ok {n w k : Nat} {S : Array (Array Nat)} {PS PSI : Nat → Nat} (hS
   rw [hm, harr j hj, hI.1, hI.2]
   simp [unpack]
 
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos _ i (by simp [unpack]; omega)]
-  simp [unpack]
-
 theorem lt_of_isInvA {n : Nat} {t r : Array Nat} (h : isInvA n t r = true) {i : Nat} (hi : i < n) :
     t[i]! < n := by
   unfold isInvA at h

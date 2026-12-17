@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section7V
 public import CFSG.Walter.ReeOrder.JT.Ward
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +74,7 @@ theorem exists_zpow_mul_eq
   have hle : Subgroup.zpowers μ ≤
       Subgroup.normalizer ((Subgroup.centralizer (s.T : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun y hy => s.conj_mem_centralizer_T hμT hy
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => s.conj_mem_centralizer_T hμT hy
   rw [s.normalizer_T_eq_sup hp hμT (s.not_mem_centralizer_T_of_orderOf hp3 hμ3),
     ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hg
   obtain ⟨a, ha, y, hy, hgay⟩ := hg
@@ -129,7 +131,7 @@ theorem mem_Q_of_coprime
     {z : G} (hz : z ∈ Subgroup.normalizer (s.T : Set G))
     (hz6 : Nat.Coprime (orderOf z) 6) : z ∈ s.Q := by
   have hp := h.p_ne_two_of_eq_three hp3
-  have := centralizer_subgroupOf_normalizer_normal s.T
+  have := centralizer_normal_normalizer s.T
   have h3 := Subgroup.pow_index_mem
     ((Subgroup.centralizer (s.T : Set G)).subgroupOf (Subgroup.normalizer (s.T : Set G)))
     (⟨z, hz⟩ : Subgroup.normalizer (s.T : Set G))
@@ -169,14 +171,14 @@ theorem le_Q_of_isPGroup
   have hz'1 : ((z : L) : G) ≠ 1 := fun h0 => hz1 (Subtype.ext (Subtype.ext h0))
   have hz'T : ((z : L) : G) ∈ Subgroup.normalizer (s.T : Set G) := by
     rw [← hN x hxQ hx1]
-    exact mem_normalizer_zpowers_of_commute hzx
+    exact normalizer_zpowers_of_commute hzx
   have hz'Q : ((z : L) : G) ∈ s.Q := s.mem_Q_of_coprime hp3 hz'T (hL6 _ (z : L).2)
   intro w hw
   have hwz : w * ((z : L) : G) = ((z : L) : G) * w :=
     congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨w, hw⟩)
   have hwT : w ∈ Subgroup.normalizer (s.T : Set G) := by
     rw [← hN _ hz'Q hz'1]
-    exact mem_normalizer_zpowers_of_commute hwz
+    exact normalizer_zpowers_of_commute hwz
   exact s.mem_Q_of_coprime hp3 hwT (hL6 w hw)
 
 end Setup
@@ -237,7 +239,7 @@ theorem lemma_7_12_a :
     {H | IsPGroup 3 H ∧ μ ∈ H ∧ x ∈ Subgroup.normalizer (H : Set G)} with hFam
   have hFne : Fam.Nonempty := by
     refine ⟨Subgroup.zpowers μ, ?_, Subgroup.mem_zpowers μ,
-      mem_normalizer_zpowers_of_commute hxμ⟩
+      normalizer_zpowers_of_commute hxμ⟩
     exact IsPGroup.of_card (by rw [Nat.card_zpowers, hμ3, pow_one] :
       Nat.card (Subgroup.zpowers μ) = 3 ^ 1)
   obtain ⟨P, ⟨hP3, hμP, hxP⟩, hPmax⟩ :=
@@ -392,7 +394,7 @@ theorem lemma_7_12_a :
     intro y hyP hyx
     have hyT : y ∈ Subgroup.normalizer (s.T : Set G) := by
       rw [← hxN]
-      exact mem_normalizer_zpowers_of_commute hyx.symm
+      exact normalizer_zpowers_of_commute hyx.symm
     have hyμ := hcommP y hyT (hPN hyP)
     have hyodd : Odd (orderOf y) := by
       obtain ⟨k, hk⟩ := hP3 ⟨y, hyP⟩

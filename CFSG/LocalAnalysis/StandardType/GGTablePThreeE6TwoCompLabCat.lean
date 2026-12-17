@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6CompLabCat
 public import CFSG.LocalAnalysis.StandardType.GGTorsionDefs
-public import Certificates.Certificate707002
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLangComp
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoCoset
 import CFSG.LocalAnalysis.StandardType.GGLangRatComp
@@ -48,6 +47,9 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -73,22 +75,12 @@ open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.Coord
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.StandardType.LangRat
 
-private theorem e6TwoCompLab_ggHasLabel_of_centerQuotEquiv {G H : Type} [Group G] [Group H]
-    {X : Subgroup G} {Y : Subgroup H} {lab : LargeEvenLabel}
-    (θ : ↥X ⧸ Subgroup.center ↥X ≃* ↥Y ⧸ Subgroup.center ↥Y)
-    (h : GGHasLabel lab (↥X ⧸ Subgroup.center ↥X)) :
-    GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R' _ I F ⟨ψ⟩
-  exact ⟨θ.symm.trans ψ⟩
-
 private theorem e6TwoCompLab_centre {J R : Type} [Group J] [Group R] (e : J ≃* R)
     (h : Subgroup.center R ≠ ⊥) : Subgroup.center J ≠ ⊥ := by
   intro hJ
   exact h (by rw [← Subgroup.map_center_eq e, hJ, Subgroup.map_bot])
 
-private theorem e6TwoCompLab_of_mulEquiv {untw : Prop} {S S' : Type} [Group S] [Group S']
+public theorem e6TwoCompLab_of_mulEquiv {untw : Prop} {S S' : Type} [Group S] [Group S']
     (e : S ≃* S') (h : CompLabE6TwoAt untw S) : CompLabE6TwoAt untw S' := by
   intro b hbmem hbp hb1 K' hK' hK'uniq
   set α : MulAut S := MulAut.congr e.symm b with hα
@@ -109,7 +101,7 @@ private theorem e6TwoCompLab_of_mulEquiv {untw : Prop} {S S' : Type} [Group S] [
     rw [← hconj, h1, map_one]
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (fixSubgroup b).map (e.symm : S' →* S) = fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, LocalAnalysis.GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hfix' : (fixSubgroup α).map (e : S →* S') = fixSubgroup b := by
@@ -136,7 +128,7 @@ private theorem e6TwoCompLab_of_mulEquiv {untw : Prop} {S S' : Type} [Group S] [
   let ε : ↥K ≃* ↥K' :=
     (K.equivMapOfInjective (e : S →* S') e.injective).trans (MulEquiv.subgroupCongr hKmap)
   refine ⟨lab, hlab, ?_, ?_, hTlab⟩
-  · refine e6TwoCompLab_ggHasLabel_of_centerQuotEquiv ?_ hhas
+  · refine TwE6TwA2K.ggHasLabel_of_centerQuotEquiv ?_ hhas
     exact QuotientGroup.congr (Subgroup.center ↥K) (Subgroup.center ↥K') ε
       (Subgroup.map_center_eq ε)
   · intro hun
@@ -166,7 +158,7 @@ private theorem e6TwoCompLab_core
   obtain ⟨i, hqs, hJR⟩ :=
     components_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1 hTame hJ
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hinj β (rootDiagUnit Tag.E6 a) hconj, hrange]
+    rw [LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding ι hinj β (rootDiagUnit Tag.E6 a) hconj, hrange]
   have hcomapfix : (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}).comap ι =
       fixSubgroup β := by
     rw [← hfix]
@@ -182,7 +174,7 @@ private theorem e6TwoCompLab_core
     obtain ⟨hle', hsub'⟩ := langSubnormal_of_mem_torus S hT i'
     have hcompR' : CFSG.Open.IsComponentOf (rationalComponent S.ρ S.Γ (rootCharHom a) i')
         (S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a}) :=
-      ⟨hle', (CFSG.Open.IsSubnormal.iff_subgroupOf hle').2 hsub', open_isQuasisimple hqs'⟩
+      ⟨hle', (CFSG.Open.IsSubnormal.iff_subgroupOf hle').2 hsub', LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs'⟩
     have hRrange : rationalComponent S.ρ S.Γ (rootCharHom a) i' ≤ ι.range := hle'.trans hCd
     have hK'i : CFSG.Open.IsComponentOf ((rationalComponent S.ρ S.Γ (rootCharHom a) i').comap ι)
         (fixSubgroup β) := by
@@ -225,7 +217,7 @@ private theorem e6TwoCompLab_core
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)
   have hhasJ : GGHasLabel lab (↥J ⧸ Subgroup.center ↥J) := by
-    refine e6TwoCompLab_ggHasLabel_of_centerQuotEquiv ?_ hRL.2
+    refine TwE6TwA2K.ggHasLabel_of_centerQuotEquiv ?_ hRL.2
     exact (QuotientGroup.congr (Subgroup.center ↥J)
       (Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) eJ
       (Subgroup.map_center_eq eJ)).symm
@@ -263,8 +255,8 @@ private theorem e6TwoCompLab_untw
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
   have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hpL
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three (by rw [hℓL]; exact hpℓ.symm)
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hpL
     (fun hG2 => absurd hG2 (by decide)) hT hap h1
   have hq2 : S.D.q = 2 := hSq.trans (by rw [hK, hcard])
   have hAlg : S.IsAlgebraic := S.isAlgebraic_of_algebraic K 1 (by rw [pow_one, hSq])
@@ -336,7 +328,7 @@ private theorem e6TwoCompLab_tw
       (by have := q.exponent_pos; omega) (by rw [hK, ← pow_mul])
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := hℓL.trans hqp
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three
     (natCast_ne_zero_algebraicClosure_of_ne q.prime_p Nat.prime_three hK hpq)
     (fun h => absurd h (by decide)) hT hap h1
   have hq2 : S.D.q = 2 := hSq.trans hcard

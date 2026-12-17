@@ -26,6 +26,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma106107
 import CFSG.LocalAnalysis.GLTheoremA.S4S.I145GW
 import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -129,7 +130,7 @@ private theorem hdRo7DDFBAux_sub_mem_others {K V : Type} [Field K] [AddCommGroup
       (Polynomial.X - 1) := by
   obtain ⟨hc, -⟩ := hx.fixed_others
   obtain ⟨w, hw, r, hr, rfl⟩ :=
-    CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl hc v
+    exists_add_of_isCompl hc v
   have hxw : x w = w := CFSG.RankThree.PartOne.KCOrthogonal.mem_fixedSpace.mp hw
   have hxr : x r ∈ CFSG.RankThree.PartOne.KCOrthogonal.othersSpace x.toLinearMap
       (Polynomial.X - 1) :=
@@ -156,14 +157,6 @@ private theorem hdRo7DDFBAux_lam2_twA3 : LargeEvenInLambda2 ⟨.twA, 3, 1⟩ := 
 private theorem hdRo7DDFBAux_lam2_A12 : LargeEvenInLambda2 ⟨.A, 1, 2⟩ := by
   simp [LargeEvenInLambda2]
 
-private theorem hdRo7DDFBAux_lam2_twA {k : ℕ} (h : 4 ≤ k) :
-    LargeEvenInLambda2 ⟨.twA, k - 1, 1⟩ := by
-  refine ⟨le_rfl, ?_, ?_⟩
-  · show 2 ≤ k - 1
-    omega
-  · show k - 1 = 2 → 2 ≤ 1
-    omega
-
 theorem d_fixBlock_holds : DFixBlockLeaf := by
   intro hRig F hFld hFin hChar hFcard V hVadd hVmod hVfd Q hQ ℓ hdim hℓ t ht C hC hlab
   obtain ⟨lab, hΛ, hlabC, htagD, hn1, hrank⟩ := hlab
@@ -181,7 +174,7 @@ theorem d_fixBlock_holds : DFixBlockLeaf := by
         = centralizerImage Q (t : V ≃ₗ[F] V) :=
       CFSG.RankThree.PartOne.map_centralizer_eq_centralizerImage t
     rw [← hmap]
-    exact isComponentOf_map_mulEquiv
+    exact LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map
       (MulEquiv.ofBijective ρ ⟨hinj, QuotientGroup.mk'_surjective _⟩)
       (isComponentOf_iff_open.mp hC)
   have hlabJ' : GGHasLabel lab (↥J' ⧸ Subgroup.center ↥J') :=
@@ -204,7 +197,7 @@ theorem d_fixBlock_holds : DFixBlockLeaf := by
       · have hm4 : 4 ≤ primaryMultiplicity (t : V ≃ₗ[F] V).toLinearMap h := by omega
         exact absurd
           (hRig lab ⟨.twA, primaryMultiplicity (t : V ≃ₗ[F] V).toLinearMap h - 1, 1⟩ _
-            hΛ (hdRo7DDFBAux_lam2_twA hm4) hlabJ' htwA)
+            hΛ (TablePThreeKG.lambda2_twA_of hm4) hlabJ' htwA)
           (hdRo7DDFBAux_not_ggLabelIso_D_twA htagD hr4)
   ·
     obtain ⟨s, hs, hcases⟩ := TablePThreeKG.orthT_fixedLabel (K := F) (n := 1)

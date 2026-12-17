@@ -30,7 +30,7 @@ theorem solvableRadical_oTwoQuot_eq_bot {H : Subgroup G} (h : OddCoreModTwoTrivi
   have : Fact q.Prime := ⟨hq⟩
   have hqg : IsPGroup q ↥N := CFSG.IsElementaryAbelian.isPGroup q ↥N
   have hle : N ≤ CFSG.pCore q (OTwoQuot H) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hNn hqg
+    SteinbergCC.le_pCore_of_normal_of_isPGroup hNn hqg
   by_cases hq2 : q = 2
   · subst hq2
     rw [pCore_two_quot_eq_bot H, le_bot_iff] at hle

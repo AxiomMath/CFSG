@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.AutModelNoSig
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -85,7 +86,7 @@ theorem noSig_planes_of_autModel_rank {M : Type*} [Group M] [Finite M] {P R : Su
   have : Fact p.Prime := ⟨hp⟩
   have hcen : Subgroup.center ↥P = ⊥ := autModel_center_eq_bot h
   have hinj : Function.Injective (MulAut.conj : ↥P →* MulAut ↥P) :=
-    conj_injective_of_center_bot_sg hcen
+    conj_injective_of_center_bot hcen
   have hÊP : ∀ α ∈ Ê, h.hom α ∈ P := fun α hα =>
     hom_mem_of_pow_eq_one h hidx hp hp2 (hÊ.2 α hα)
   set Q2 : Subgroup ↥P := (Ê.map h.hom).subgroupOf P with hQ2def

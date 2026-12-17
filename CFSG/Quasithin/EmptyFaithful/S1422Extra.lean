@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1422Center
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem isExtraspecial_of_isQ8Sq {P : Type*} [Group P] [Finite P] (h : IsQ8Sq P)
   have hφ : ∀ p : A × B, φ p = (p.1 : P) * p.2 := fun _ => rfl
   have hφsurj : ∀ x : P, ∃ p : A × B, φ p = x := by
     intro x
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB (hgen ▸ Subgroup.mem_top x)
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hAB (hgen ▸ Subgroup.mem_top x)
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   have hsq : ∀ x : P, x ^ 2 ∈ Subgroup.center P := by
     intro x
@@ -148,5 +149,19 @@ theorem isExtraspecial_of_isQ8Sq {P : Type*} [Group P] [Finite P] (h : IsQ8Sq P)
     have h3 := congrArg eA h2
     simp only [map_mul, MulEquiv.apply_symm_apply] at h3
     exact h3.symm
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+
+public theorem isQ8Sq_pCoreOf_of_mulEquiv {G K : Type*} [Group G] [Group K] (H : Subgroup G)
+    (L : Subgroup K) (e : ↥H ≃* ↥L) (h : IsQ8Sq ↥(CFSG.Open.pCoreOf 2 H)) :
+    IsQ8Sq ↥(CFSG.Open.pCoreOf 2 L) := by
+  have h1 : IsQ8Sq ↥(CFSG.pCore 2 ↥H) := IsQ8Sq.of_mulEquiv (pCoreEquiv H).symm h
+  have h2 : ↥(CFSG.pCore 2 ↥H) ≃* ↥(CFSG.pCore 2 ↥L) :=
+    (e.subgroupMap (CFSG.pCore 2 ↥H)).trans (MulEquiv.subgroupCongr (CFSG.pCore_map_iso 2 e))
+  exact IsQ8Sq.of_mulEquiv (pCoreEquiv L) (IsQ8Sq.of_mulEquiv h2 h1)
 
 end CFSG.Quasithin

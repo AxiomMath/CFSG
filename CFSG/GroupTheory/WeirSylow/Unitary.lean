@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.WeirSylow.UnitaryBridge
 public import CFSG.GroupTheory.WeirSylow.Symplectic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -282,7 +283,7 @@ theorem exists_injective_sigmaModel_GU {p : ℕ} [hp : Fact p.Prime] (L : Type) 
     have hτ : ∀ c : L, τ (algebraMap L M c) = algebraMap L M (h.bar c) := fun c => by
       rw [hτpow, ← map_pow, pow_pow_odd_eq hq heo, unitaryBar_eq_pow h hqf]
     have hττ : ∀ x, τ (τ x) = x := fun x => by
-      rw [hτpow, hτpow, ← pow_mul, ← sq, ← hMcard, pow_natCard_eq]
+      rw [hτpow, hτpow, ← pow_mul, ← sq, ← hMcard, pow_natCard]
     have hζτ : τ ζ * ζ = 1 := by
       rw [hτpow, ← pow_succ]
       have : ζ ^ (q ^ e + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζ ▸ hdvd1)

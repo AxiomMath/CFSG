@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesU4Lo
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 public import CFSG.GroupTheory.BaerSuzuki
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -36,12 +35,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.Asc83Table.Automizer
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
@@ -60,7 +57,6 @@ public import CFSG.RankThree.PartTwo.Sec21.SylowThree
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.StronglyEmbedded.ParityCriterion
@@ -117,12 +113,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -134,6 +127,11 @@ import Certificates.Certificate8
 import Certificates.Certificate9
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -210,8 +208,8 @@ theorem u4_notationA (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2)
   have hp2 : p ≠ 2 := by
     rintro rfl
     have hodd : Odd (2 ^ b + 1) := by
-      simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_add_one
-        (f := 1) (n := b) (by norm_num) (by omega)
+      simpa using GLTheoremA.CatDistinct.odd_pow_two_pow_add_one
+        (a := 1) (j := b) (by norm_num) (by omega)
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hpq)
   refine ⟨u4_card_zpowers_torusD hv3 (by simpa using hω),
     u4_zpowers_torusD_le_SU hbe ((ω, 1) : D8Mod 3 F), Or.inr ?_, ?_⟩
@@ -284,14 +282,14 @@ theorem u4_not_notationB_line (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 
       norm_num
     rwa [h4] at hc
   have hodd1 : Odd (4 ^ (2 * b) - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one
-      (f := 2) (n := 2 * b) (by norm_num) (by omega)
+    simpa using odd_pow_sub_one_two_pow
+      (n := 2) (j := 2 * b) (by norm_num) (by omega)
   have hodd2 : Odd (4 ^ b - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one
-      (f := 2) (n := b) (by norm_num) (by omega)
+    simpa using odd_pow_sub_one_two_pow
+      (n := 2) (j := b) (by norm_num) (by omega)
   have heq : 2 ^ (2 * b) * (4 ^ (2 * b) - 1) = 2 ^ b * (4 ^ b - 1) := by
     rw [← hcard2, hcard1]
-  have hx := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd1 hodd2 heq
+  have hx := eq_of_pow_mul_odd hodd1 hodd2 heq
   omega
 
 theorem u4_not_notationA_line (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2)
@@ -306,11 +304,11 @@ theorem u4_not_notationA_line (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 
   have hcard : Nat.card X = 2 ^ (2 * b) * (4 ^ (2 * b) - 1) := by
     simpa [X] using u4_card_bar2_line_three hb hbe hF hω
   have hodd1 : Odd (4 ^ (2 * b) - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one
-      (f := 2) (n := 2 * b) (by norm_num) (by omega)
+    simpa using odd_pow_sub_one_two_pow
+      (n := 2) (j := 2 * b) (by norm_num) (by omega)
   have hodd2 : Odd (4 ^ b - 1) := by
-    simpa using CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one
-      (f := 2) (n := b) (by norm_num) (by omega)
+    simpa using odd_pow_sub_one_two_pow
+      (n := 2) (j := b) (by norm_num) (by omega)
   rcases hOr with hU3 | hL2
   · have hSC : StatedClassicalModel X .PSU 3 2 2 :=
       CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hU3
@@ -319,7 +317,7 @@ theorem u4_not_notationA_line (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 
     have heq : 2 ^ (2 * b) * (4 ^ (2 * b) - 1) = 2 ^ 6 * 975 := by
       rw [← hcard, hc]
       norm_num
-    have hx := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd1 (by norm_num : Odd 975) heq
+    have hx := eq_of_pow_mul_odd hodd1 (by norm_num : Odd 975) heq
     obtain ⟨k, hk⟩ := hbe
     omega
   · have hcardL2 : Nat.card X = 2 ^ b * (4 ^ b - 1) := by
@@ -332,7 +330,7 @@ theorem u4_not_notationA_line (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 
       simpa [h4] using hc
     have heq : 2 ^ (2 * b) * (4 ^ (2 * b) - 1) = 2 ^ b * (4 ^ b - 1) := by
       rw [← hcard, hcardL2]
-    have hx := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hodd1 hodd2 heq
+    have hx := eq_of_pow_mul_odd hodd1 hodd2 heq
     omega
 
 theorem u4_kTypesAt (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2)

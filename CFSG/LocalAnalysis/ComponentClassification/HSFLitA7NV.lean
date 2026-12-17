@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7ND
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -70,10 +71,10 @@ theorem d_mem_Q₁ {q : X} (hq : q ∈ P.Q₁) : P.d * q * P.d⁻¹ ∈ P.Q₁ :
 
 theorem conj_mem_Q₁ {s q : X} (hs : s ∈ P.S₁) (hq : q ∈ P.Q₁) : s * q * s⁻¹ ∈ P.Q₁ :=
   mem_inf.mpr ⟨mul_mem (mul_mem hs (mem_inf.mp hq).1) (inv_mem hs),
-    conj_mem_oddTwoCoreIn' (P.le hs) (mem_inf.mp hq).2⟩
+    Sec7.conj_mem_oddTwoCoreIn (P.le hs) (mem_inf.mp hq).2⟩
 
 theorem S₁_le_normalizer_Q₁ : P.S₁ ≤ normalizer (P.Q₁ : Set X) := fun _ hs =>
-  mem_normalizer_of_conj_mem fun _ hq => P.conj_mem_Q₁ hs hq
+  mem_normalizer_of_forall fun _ hq => P.conj_mem_Q₁ hs hq
 
 theorem mem_Q₁_of_Mat {s : X} (hs : s ∈ P.S₁) {c : Fin 4 → V4} (hc : I.Mat s c)
     (htr : ∀ j, blk (lin c (pt j)) = j + blk (lin c (pt 0))) : s ∈ P.Q₁ := by

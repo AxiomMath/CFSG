@@ -2,13 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Quot
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Norm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.Prop95I1920
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
-open CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.Input18 (le_pCoreOf_of_normal)
 open CFSG.LocalAnalysis.GLTheoremB.Prop95I1921
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
 open scoped commutatorElement
@@ -27,7 +27,7 @@ theorem subgroupOf_pCoreOf_le {N : Subgroup X} {d : X} (hdN : d ∈ N) :
     (pCoreOf 2 (Subgroup.centralizer ({d} : Set X))).subgroupOf N ≤
       pCoreOf 2 (Subgroup.centralizer ({(⟨d, hdN⟩ : ↥N)} : Set ↥N)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine le_pCoreOf_of_normal ?_ ?_ ?_
+  refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two ?_ ?_ ?_
   · intro x hx
     have hx' : (x : X) ∈ pCoreOf 2 (Subgroup.centralizer ({d} : Set X)) := hx
     have h1 := Subgroup.mem_centralizer_singleton_iff.1
@@ -63,7 +63,7 @@ theorem quotAutOfCentreHom_injective {X : Type} [Group X] {K : Subgroup X}
     Function.Injective (quotAutOfCentreHom : MulAut ↥K →* MulAut (Kbar K)) := by
   rw [injective_iff_map_eq_one]
   intro φ hφ
-  refine eq_one_of_forall_mk_eq_aut hK.2.2.1 φ fun x => ?_
+  refine eq_one_of_forall_mk_eq hK.2.2.1 φ fun x => ?_
   have := congrArg (fun ψ : MulAut (Kbar K) => ψ (QuotientGroup.mk x)) hφ
   simpa [quotAutOfCentreHom, quotAutOfCentre_mk] using this
 

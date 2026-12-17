@@ -60,6 +60,7 @@ public import CFSG.Goldschmidt.StatementsH
 public import CFSG.Goldschmidt.StatementsX
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 public import CFSG.LocalAnalysis.ComponentClassification.QuasisimpleNormalizerCommutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -177,17 +178,6 @@ theorem twistedIncl_injective (σ : K →+* K) : Function.Injective (twistedIncl
 theorem twistedIncl_apply (σ : K →+* K) (x : twistedGroup σ) :
     twistedIncl σ x = ((x : adjointGroup d4 K) : ModGL d4 K) := rfl
 
-theorem mem_normalizer_of_map_injective {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {L : Subgroup G} {g : G}
-    (h : f g ∈ Subgroup.normalizer ((L.map f : Subgroup H) : Set H)) :
-    g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at h ⊢
-  intro y
-  have := h (f y)
-  rw [Subgroup.mem_map_iff_mem hf, show f g * f y * (f g)⁻¹ = f (g * y * g⁻¹) by simp,
-    Subgroup.mem_map_iff_mem hf] at this
-  exact this
-
 theorem map_twistedRootGroup (σ : K →+* K) {β : Fin (Tag.rank .G2) → ℤ} (hβ : IsRoot .G2 β) :
     (twistedRootGroup σ β).map (twistedIncl σ) =
       (twistedRootSubgroupD4 σ β).map (adjointGroup d4 K).subtype := by
@@ -258,7 +248,7 @@ theorem centralizer_le_normalizer_long {σ : K →+* K} (hσ : ∀ c, σ (σ (σ
     exact congrArg (twistedIncl σ) hgc
   have h := mem_normalizer_nodeGroup_long σ hσ hK (hgF g) hga
   rw [← map_rankOne_long] at h
-  exact mem_normalizer_of_map_injective (twistedIncl_injective σ) h
+  exact mem_normalizer_of_map_injective' (twistedIncl_injective σ) h
 
 theorem centralizer_le_normalizer_short {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
     (hK : (-1 : Kˣ) ≠ 1)
@@ -282,7 +272,7 @@ theorem centralizer_le_normalizer_short {σ : K →+* K} (hσ : ∀ c, σ (σ (�
     exact congrArg (twistedIncl σ) hgc
   have h := mem_normalizer_nodeGroup_short σ hσ hK (hgF g) hga
   rw [← map_rankOne_short] at h
-  exact mem_normalizer_of_map_injective (twistedIncl_injective σ) h
+  exact mem_normalizer_of_map_injective' (twistedIncl_injective σ) h
 
 end Core
 

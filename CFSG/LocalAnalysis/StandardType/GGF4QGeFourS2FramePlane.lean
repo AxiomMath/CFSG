@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
 import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
 import CFSG.LieType.BorelTits.LeviOrder
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -131,17 +133,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
   (coordinateQuadMinus minusIndexEquiv reindexVectorEquiv)
 
-theorem reindexVectorEquiv_single {ι : Type} [DecidableEq ι] {d : ℕ} (e : ι ≃ Fin d) (y : ι) :
-    reindexVectorEquiv (K := K) e (Pi.single y 1) = Pi.single (e y) 1 := by
-  funext i
-  rw [CFSG.ComponentClassification.CatalogueBOrthogonalPointData.reindexVectorEquiv_apply]
-  by_cases h : i = e y
-  · subst h
-    simp
-  · rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne]
-    intro h'
-    exact h (by rw [← h', Equiv.apply_symm_apply])
-
 @[expose] noncomputable def spinPilotMinus [Finite K] :
     spinGroup (quadMinus 4 K b c) →* matrixProjectiveDerived (coordinateQuadMinus 4 K (by omega) b c) :=
   (matrixProjectiveProjection _).comp (AutOm.spinModelMinus le_rfl hirr)
@@ -165,9 +156,9 @@ theorem spinPilotMinus_mem_minusPairPerp [Finite K] {z : spinGroup (quadMinus 4 
     projHom_derivedEquiv_spinModelMinus hirr z⟩
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, mem_stabSub, coe_derivedEquiv]
   constructor
-  · rw [← reindexVectorEquiv_single, matrixLinearIso_spinModelMinus]
+  · rw [← AutOm.reindex_single, matrixLinearIso_spinModelMinus]
     exact congrArg _ he
-  · rw [← reindexVectorEquiv_single, matrixLinearIso_spinModelMinus]
+  · rw [← AutOm.reindex_single, matrixLinearIso_spinModelMinus]
     exact congrArg _ hf
 
 theorem torusLin_single_of_ne {ι : Type} [DecidableEq ι] {a b y : ι} (hya : y ≠ a) (hyb : y ≠ b)
@@ -178,17 +169,6 @@ theorem torusLin_single_of_ne {ι : Type} [DecidableEq ι] {a b y : ι} (hya : y
   · subst hi
     simp [torusEntry, hya, hyb]
   · simp [Pi.single_eq_of_ne hi]
-
-theorem single_plane_eq_planeVec (j : Fin 2) :
-    (Pi.single (.inr (.inr j)) 1 : Vm 4 K) = planeVec 4 (Pi.single j 1) := by
-  funext y
-  rcases y with l | l | j'
-  · simp [planeVec]
-  · simp [planeVec]
-  · by_cases h : j' = j
-    · subst h
-      simp [planeVec]
-    · simp [planeVec, h]
 
 theorem spinPilotMinus_mem_minusPairTorus [Finite K] {t : spinGroup (quadMinus 4 K b c)}
     (hfr : ∀ (l : Fin (4 - 1)), l ≠ 0 → ∀ r : Bool,
@@ -215,7 +195,7 @@ theorem spinPilotMinus_mem_minusPairTorus [Finite K] {t : spinGroup (quadMinus 4
         exact hf.trans (torusLin_single_right (by simp) μ).symm
       · rw [torusLin_single_of_ne (by simp) (by simpa using hl)]
         exact hfr l hl false
-    · rw [torusLin_single_of_ne (by simp) (by simp), single_plane_eq_planeVec]
+    · rw [torusLin_single_of_ne (by simp) (by simp), LocalAnalysis.WeakClosure81.ommInvol_single_inr_inr]
       exact hpl _
   refine ⟨derivedEquiv _ (AutOm.spinModelMinus le_rfl hirr t), ?_,
     projHom_derivedEquiv_spinModelMinus hirr t⟩
@@ -606,7 +586,7 @@ theorem exists_su4Plane_of_tableBPos_POmegaMinus {G : Type} [Group G] [Finite G]
     · exact hbig _ (Or.inl rfl) (IOneOrthEnd.card_of_isU42 hU ▸ hdvd)
     · obtain ⟨e6⟩ := hA
       exact hbig _ (Or.inr rfl)
-        ((Nat.card_congr e6.toEquiv).trans IOneOrthEnd.card_alternatingGroup_six ▸ hdvd)
+        ((Nat.card_congr e6.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six ▸ hdvd)
   exact ⟨J', hlay, hcompJ, hcent, hrJ, huJ,
     lieModel_map_minusPairPerp_four (GaloisField.card 2 f (by omega)) hirr hφinj 0, hpJ, hsmall⟩
 

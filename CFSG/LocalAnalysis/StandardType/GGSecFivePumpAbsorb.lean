@@ -15,7 +15,7 @@ open CFSG.Assembly
 
 open scoped commutatorElement
 
-private theorem ggOTwoPrime_subgroupOf_normal {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
+public theorem ggOTwoPrime_subgroupOf_normal {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
     ((ggOTwoPrime Y).subgroupOf Y).Normal := by
   rw [Subgroup.normal_subgroupOf_iff (ggOTwoPrime_le Y)]
   intro h g hh hg
@@ -57,3 +57,22 @@ theorem ggRankOneIn_le_of_isSubnormal {G : Type} [Group G] [Finite G]
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem nsRG_rankOneIn_isComponentOf {G : Type} [Group G] [Finite G]
+    {Bs K Y : Subgroup G} {r : MulAut ↥Bs}
+    (hK : CFSG.Assembly.IsComponentOf K Y)
+    (hY : Subgroup.centralizer (ggHyperplane Bs r : Set G) ≤ Y)
+    (hq : CFSG.Assembly.IsQuasisimple ↥(ggRankOneIn K Bs r)) :
+    CFSG.Assembly.IsComponentOf (ggRankOneIn K Bs r)
+      (Subgroup.centralizer (ggHyperplane Bs r : Set G)) := by
+  set H := Subgroup.centralizer (ggHyperplane Bs r : Set G)
+  have hSle : ggRankOneIn K Bs r ≤ K ⊓ H := ggOTwoPrime_le _
+  have hKH : CFSG.Assembly.IsSubnormal (K ⊓ H) H := by
+    have h := hK.2.1.inf H
+    rwa [inf_eq_right.mpr hY] at h
+  exact ⟨hSle.trans inf_le_right,
+    CFSG.Assembly.IsSubnormal.step hSle (ggOTwoPrime_subgroupOf_normal (K ⊓ H)) hKH, hq⟩
+
+end CFSG.StandardType

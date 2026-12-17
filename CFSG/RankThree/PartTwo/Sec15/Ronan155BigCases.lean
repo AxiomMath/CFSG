@@ -17,6 +17,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Ronan155RDiamond
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.RankThree.PartTwo.Sec15.Item1424ProofFive
 import CFSG.RankThree.PartTwo.Sec15.Item1424ProofNotHJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -174,7 +175,7 @@ theorem exists_p_of_ctx155_big {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
     refine le_normalizer_of_isPGroup_of_le_normalizer_big h h152 h153 hC.mem_k hKb
       (isPerfect_of_mem_scriptY4 hX4) (ne_bot_of_mem_scriptY4 hX4) hC.le_k
       (hQ2.to_le inf_le_left) inf_le_right ?_
-    exact Late.le_normalizer_inf hXQ
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXQ
       ((hC.le_k.trans (Subgroup.le_normalizer.trans
         (normalizer_le_n155w_big h153 hC.mem_k hKb))).trans Subgroup.le_normalizer)
   have hRQN : Q ⊓ n155 A K ≤ R :=
@@ -186,11 +187,11 @@ theorem exists_p_of_ctx155_big {A : Subgroup G} {c : G} {L : Subgroup G} (h : Se
   have hQR : Q ≤ R := by
     have hQ𝓠' : Q ∈ scriptQ A (lB A) := hQ𝓠
     have hAQ : A ≤ Subgroup.normalizer (Q : Set G) :=
-      (le_normalizer_sup hP.prop.1.1.1.2.2 hJ0.1.1.2).trans
+      (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hP.prop.1.1.1.2.2 hJ0.1.1.2).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
     have hNQ𝓠 : Q ⊓ Subgroup.normalizer (R : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hQ𝓠' inf_le_left
-        (Late.le_normalizer_inf hAQ (hAR.trans (Sec6.normalizer_le_normalizer_normalizer R)))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAQ (hAR.trans (normalizer_le_normalizer_normalizer R)))
     have hNQN : Q ⊓ Subgroup.normalizer (R : Set G) ≤ n155 A K :=
       (le_delta hNQ𝓠 inf_le_right).trans (hclaim R hR1 le_rfl hRchar)
     exact le_of_inf_normalizer_le155 hR2 hQ2 hRQn ((le_inf inf_le_left hNQN).trans hRQN)
@@ -254,7 +255,7 @@ theorem diamondCharBigR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152BigR)
     hRJ.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 J)
   have hXR : X ≤ Subgroup.normalizer (R : Set G) :=
     hXY.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
-  have hMchar : CFSG.QuasithinUnique.CharTwo M := inf_centralizer_le_pCoreOf_of_fitting hF
+  have hMchar : CFSG.QuasithinUnique.CharTwo M := Sec19.SolSeven.inf_centralizer_le_of_fitting hF
   have hJsn : (J.subgroupOf M).IsSubnormal := ((mem_thetaComponentsIn_iff.mp hJM).2).2.1
   have hCV : J ⊓ Subgroup.centralizer (V : Set G) ≤ V :=
     CFSG.QuasithinUnique.CharTwo.of_isSubnormal hMchar (le_of_mem_thetaComponentsIn hJM) hJsn
@@ -273,7 +274,7 @@ theorem diamondCharBigR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152BigR)
     Ronan155R.le_or_eq_of_normal hJp hsJ hVJ hV2 hWJ hJW
   have hXV : X ⊓ V ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Ronan155R.le_normalizer_inf' Subgroup.le_normalizer (hXJ.trans hJV))
+      (le_normalizer_inf' Subgroup.le_normalizer (hXJ.trans hJV))
       (hV2.to_le inf_le_right)
   set g := Ronan155R.secHom hXJ φ' with hg
   have hHp : ⁅g.range, g.range⁆ = g.range := Ronan155R.commutator_range_secHom hXJ φ' hXp
@@ -290,13 +291,13 @@ theorem diamondCharBigR_of_kf (hY4 : Y4LThreePiNHJR) (h152 : Item152BigR)
   have hO2V : CFSG.Open.pCoreOf 2 X ≤ V := by
     intro x hx
     have hxX : x ∈ X := CFSG.LieType.BorelTits.pCoreOf_le 2 X hx
-    have hx' : (⟨x, hxX⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := (CFSG.mem_openPCoreOf_iff _).mp hx
+    have hx' : (⟨x, hxX⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := (Sec17.PropU.pu_mem_pCoreOf_iff _).mp hx
     have h1 : g ⟨x, hxX⟩ ∈ (CFSG.pCore 2 ↥X).map g := Subgroup.mem_map_of_mem g hx'
     rw [hNbot, Subgroup.mem_bot] at h1
     exact (Ronan155R.mem_ker_secHom hXJ φ' ⟨x, hxX⟩).mp h1
   have hRXO : X ⊓ R ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (Ronan155R.le_normalizer_inf' Subgroup.le_normalizer hXR) (hR2.to_le inf_le_right)
+      (le_normalizer_inf' Subgroup.le_normalizer hXR) (hR2.to_le inf_le_right)
   have hRX : ∀ r ∈ R, ∀ x ∈ X, r * x * r⁻¹ * x⁻¹ ∈ V := by
     intro r hr x hx
     have h1 : r * x * r⁻¹ * x⁻¹ ∈ X :=

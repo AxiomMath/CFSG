@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137CompSporFive
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I137CompSporThree
 import CFSG.LocalAnalysis.GLTheoremA.CatA.YS10I1416ROdd
 import CFSG.LocalAnalysis.GLTheoremA.CatB.List93IdNot2b
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -87,13 +89,13 @@ theorem i137ChevClosureComp_holds
     : I137ChevClosureComp :=
   i137ChevClosureComp_of_rows CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
     chev2OddAmb_holds CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    List93.notChev2_holds CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    List93.notChev2_holds RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (kdChevDownQ_three_of_lieComp lieComp_holds)
     (fun _ => GLTheoremB.MovingAround.Inputs1315.kdChevDownQ_five_le Nat.prime_five le_rfl)
     (fun name hname hK => sporTypes_notList93_three
       CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds chev2OddAmb_holds
       List93.notChev2_holds CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds name hname hK)
     (sporTypes_notList93_five CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds)

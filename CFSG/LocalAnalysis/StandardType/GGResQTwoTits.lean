@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJConfigFacts
 public import CFSG.GroupTheory.ConjKerCenter
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Schreier.TitsCert
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -120,7 +121,7 @@ theorem ggQTwoTitsExcl_of_noTransvection_three
     rintro a ⟨b, rfl⟩
     have hbInv : (((b : ↥Bs) : G))⁻¹ ∈ Bs := Bs.inv_mem b.2
     obtain ⟨φ, hφI, hφind⟩ := h3 (((b : ↥Bs) : G))⁻¹ hbInv
-    obtain ⟨r, rfl⟩ := chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4)
+    obtain ⟨r, rfl⟩ := GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4)
       (LargeEvenTwF4H 0 K) hφI
     have hind : ∀ l : ↥L, MulAut.conj r (ggQuotHom θ l) =
         ggQuotHom θ (ggGamma L hBN b l) := by
@@ -178,7 +179,7 @@ theorem ggQTwoTitsExcl_of_noTransvection_three
   have hScard : Nat.card ↥((MulAut.conj : L →* MulAut L).range) = 17971200 := by
     calc Nat.card ↥((MulAut.conj : L →* MulAut L).range)
         = Nat.card (L ⧸ Subgroup.center L) := by
-          rw [← CFSG.GroupTheory.ker_conj_eq_center]
+          rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
           exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange
             (MulAut.conj : L →* MulAut L)).toEquiv).symm
       _ = Nat.card (LargeEvenCenterQuot (LargeEvenTwF4H 0 K)) := Nat.card_congr θ.toEquiv

@@ -47,10 +47,6 @@ theorem layerExcludesQ8_of_normalSimpleShape {t : X} (h : NormalSimpleShape X t)
   · exact Subgroup.mem_centralizer_iff.mpr fun k hk => (ha k hk).symm
   · exact Subgroup.mem_centralizer_iff.mpr fun k hk => (hb k hk).symm
 
-theorem statedClassicalModel_of_lieModel_psp {n p f : ℕ} (h : LieModel X .PSp n p f) :
-    StatedClassicalModel X .PSp n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 end General
 
 section Model
@@ -86,21 +82,21 @@ theorem isComponentOf_E2 (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
 theorem layerExcludesQ8_u1 [Finite (StatedProj (StatedSp 2 K))]
     (hF : TwoSubgroupsFourGenerated (StatedProj (StatedSp 2 K))) (hodd : Odd (Nat.card K))
     (h4 : 4 ≤ Nat.card K) : LayerExcludesQ8 (StatedProj (StatedSp 2 K)) (u1 K) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   exact layerExcludesQ8_of_sl2Pair hF (isComponentOf_E1 h2 h4) (isComponentOf_E2 h2 h4) le_rfl
     le_rfl (fun _ ha _ hb => commute_E1_E2 ha hb) hodd hodd (E1Equiv h2).symm (E2Equiv h2).symm
 
 theorem layerExcludesQ8_u2 (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K) :
     LayerExcludesQ8 (StatedProj (StatedSp 2 K)) (u2 K) :=
   layerExcludesQ8_of_normalSimpleShape
-    (Sp4.normalSimpleShape_u2 (two_ne_zero_of_odd_card hodd) h4)
+    (Sp4.normalSimpleShape_u2 (Models.two_ne_zero_of_odd_natCard hodd) h4)
 
 end Model
 
 theorem layerExcludesQ8_psp4 {X : Type} [Group X] [Finite X] (hF : TwoSubgroupsFourGenerated X)
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ f) (hm : LieModel X .PSp 2 p f) (t : X)
     (ht : orderOf t = 2) : LayerExcludesQ8 X t := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_psp hm
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.stated_of_lieModel_PSp hm
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have h4 : 4 ≤ Nat.card K := by rw [hK]; omega
   have hu : orderOf (e t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht

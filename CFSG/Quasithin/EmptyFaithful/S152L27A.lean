@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -48,28 +51,6 @@ theorem odd_conj_mem_of_mem_pGroup {x : G} (hx : Odd (orderOf x)) {Z₀ L : Subg
     exact (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hcn) h2).symm
   have hmem := A4.mem_zpowers_pow_of_coprime (x := c) (n := orderOf x) hcop
   exact (Subgroup.zpowers_le.mpr hck) hmem
-
-theorem isPGroup_two_of_forall_odd_eq_one [Finite G] {X : Subgroup G}
-    (h : ∀ y ∈ X, Odd (orderOf y) → y = 1) : IsPGroup 2 X := by
-  intro g
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (g : G)).ne'
-  have hpos : 0 < 2 ^ a := by positivity
-  have hgb : orderOf ((g : G) ^ 2 ^ a) = b := by
-    rw [orderOf_pow' _ (pow_ne_zero a two_ne_zero), hab, Nat.gcd_eq_right (dvd_mul_right _ _),
-      Nat.mul_div_cancel_left _ hpos]
-  have h1 : (g : G) ^ 2 ^ a = 1 := h _ (X.pow_mem g.2 _) (hgb ▸ hb)
-  exact ⟨a, Subtype.ext (by simpa using h1)⟩
-
-theorem eq_one_of_odd_of_mem_pGroup {X : Subgroup G} (hX : IsPGroup 2 X) {y : G} (hy : y ∈ X)
-    (ho : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := hX ⟨y, hy⟩
-  have hk' : y ^ 2 ^ k = 1 := by
-    have := congrArg (fun z : X => (z : G)) hk
-    simpa using this
-  have hcop : Nat.Coprime (orderOf y) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr ho)
-  have h1 : orderOf y = 1 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one hk')
-  exact orderOf_eq_one_iff.mp h1
 
 theorem mem_pCoreOf_of_comm_mod_central [Finite G] {Mc Z : Subgroup G} (hZ : IsPGroup 2 Z)
     (hZc : ∀ g ∈ Mc, ∀ z ∈ Z, g * z * g⁻¹ = z)
@@ -122,7 +103,7 @@ theorem mem_pCoreOf_of_comm_mod_central [Finite G] {Mc Z : Subgroup G} (hZ : IsP
     have := key g⁻¹ (Mc.inv_mem hg) _ hy
     simpa [mul_assoc] using this
   have h2 : IsPGroup 2 X := by
-    refine isPGroup_two_of_forall_odd_eq_one fun y hy ho => ?_
+    refine isPGroup_two_of_forall_odd fun y hy ho => ?_
     have hcomm : ∀ q ∈ Q, y * q * y⁻¹ * q⁻¹ ∈ (⊥ : Subgroup G) := fun q hq =>
       odd_conj_mem_of_mem_pGroup ho (Z₀ := ⊥) (L := Z) bot_le hZ
         (fun l hl => by rw [hZc y hy.1 l hl]; simp) (hy.2 q hq)
@@ -132,7 +113,7 @@ theorem mem_pCoreOf_of_comm_mod_central [Finite G] {Mc Z : Subgroup G} (hZ : IsP
       have := Subgroup.mem_bot.mp (hcomm q hq)
       calc q * y = (y * q * y⁻¹ * q⁻¹) * (q * y) := by rw [this]; simp
         _ = y * q := by group
-    exact eq_one_of_odd_of_mem_pGroup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Mc)
+    exact eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Mc)
       (hchar ⟨hy.1, hyc⟩) ho
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hXMc hXn h2 ⟨hx, hxq⟩
 

@@ -3,6 +3,9 @@ module
 
 public import CFSG.Monster.B.TwoA.Base.RankThreeBase
 public import CFSG.Monster.B.TwoA.Base.Space34ABase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -15,8 +18,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.Griess CFSG.Monster.Visible CFSG.Monster.Generated CFSG.Monster.B.Short
   CFSG.Monster.B CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2
   CFSG.Monster.Lifts CFSG.Monster.VisCert
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 theorem PairSpace.qV_eq_zero
     {U : Submodule (ZMod 2) (Wv v0)}
@@ -94,18 +95,18 @@ theorem U3_le_U4 :
   exact Submodule.subset_span ⟨_, rfl⟩
 
 theorem tauhat_mem_normalizer_E4 : tauhat ∈ Subgroup.normalizer (E4 : Set Dfull) := by
-  refine mem_normalizer_of_closure ?_
+  refine mem_normalizer_closure ?_
   rintro _ (rfl | h)
   · rw [tauhat_mul_dhat, mul_inv_cancel_right]
     exact d45_mem_E4
-  · exact E3_le_E4 (conj_mem_of_normalizer tauhat_mem_normalizer_E3 h)
+  · exact E3_le_E4 (conj_mem_of_norm tauhat_mem_normalizer_E3 h)
 
 theorem tauhat_mem_normalizer_E5 : tauhat ∈ Subgroup.normalizer (E5 : Set Dfull) := by
-  refine mem_normalizer_of_closure ?_
+  refine mem_normalizer_closure ?_
   rintro _ (rfl | h)
   · rw [tauhat_mul_dhat, mul_inv_cancel_right]
     exact d89_mem_E5
-  · exact E4_le_E5 (conj_mem_of_normalizer tauhat_mem_normalizer_E4 h)
+  · exact E4_le_E5 (conj_mem_of_norm tauhat_mem_normalizer_E4 h)
 
 def H4 : Subgroup Dfull := Jhat ⊓ Subgroup.normalizer (E4 : Set Dfull)
 

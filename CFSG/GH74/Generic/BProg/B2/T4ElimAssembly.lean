@@ -6,6 +6,7 @@ public import CFSG.GH74.Generic.BProg.B2.T4ElimE8
 public import CFSG.GH74.Generic.BProg.B2.PuL4Gen4
 public import CFSG.GH74.Generic.BProg.B2.Prop31
 public import CFSG.GH74.Generic.BProg.Stage1Split
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -19,18 +20,10 @@ namespace T4ElimAssembly
 theorem qShape1_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape1 A) :
     QShape1 B := IsSL4Model.of_mulEquiv h e
 
-theorem qShape3_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3 A) :
-    QShape3 B := by
-  obtain ⟨p, f, hp, hp2, hq, h⟩ := h
-  refine ⟨p, f, hp, hp2, hq, ?_⟩
-  rcases h with h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-
 theorem qShape4_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape4 A) :
     QShape4 B := by
   obtain ⟨f, h⟩ := h
-  exact ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩
+  exact ⟨f, LieModel.of_mulEquiv e h⟩
 
 theorem qShape5_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape5 A) :
     QShape5 B := by
@@ -98,9 +91,9 @@ theorem exists_shape_iso {K M : Subgroup G} (hKM : K ≤ M) (hq : IsQuasisimple 
     rintro ⟨y, m, hm, rfl⟩
     exact ⟨⟨m, hm⟩, rfl⟩
   have hker : φ.ker ≤ pPrimeCore 2 ↥K :=
-    (MonoidHom.ker_codRestrict _ _ _).le.trans (Prop31.ker_le_pPrimeCore hKM)
+    (MonoidHom.ker_codRestrict _ _ _).le.trans (ComponentClassification.FooteLit.ker_le_pPrimeCore hKM)
   obtain ⟨Z, hZ, hodd, ⟨e⟩⟩ := Prop31.exists_odd_quotient_equiv φ hφs hker
-  exact ⟨Z, Prop31.normal_le_center_of_odd hq hZ hodd, hodd, hZ, ⟨e⟩⟩
+  exact ⟨Z, Quasithin.Gold14610.normal_le_center_of_odd hq hZ hodd, hodd, hZ, ⟨e⟩⟩
 
 omit [Finite G] in
 theorem mk_mem_commutator {M : Subgroup G} {x : G} (hx : x ∈ derivedIn M) (hxM : x ∈ M) :

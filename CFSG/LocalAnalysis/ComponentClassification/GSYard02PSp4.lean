@@ -6,6 +6,9 @@ import CFSG.GH74.GLS.Stage1.Main.BrPairModel
 import CFSG.GH74.GLS.Stage2.Final.ModelIVK410Final
 import CFSG.CGT.PushingUpLit.SolK.GenFourPSp
 import CFSG.CGT.PushingUpLit.SolK.GenFourA8
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSYard02QuatTensor
 
 public section
 
@@ -17,114 +20,11 @@ section Counting
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-private theorem card_sup_mul_card_inf_of_comm (L R : Subgroup K)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup K) * Nat.card (L ⊓ R : Subgroup K) = Nat.card L * Nat.card R := by
-  let μ : L × R →* K := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : K) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup K) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : K), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : K)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]; exact this
-
-private theorem card_inf_eq_of_normal {A B N : Subgroup K} (hNB : N ≤ B)
-    (hn : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N)
-    (hAB : Nat.card ↥(A ⊓ B) = 2 ^ (Nat.card ↥B).factorization 2) :
-    Nat.card ↥(A ⊓ N) = 2 ^ (Nat.card ↥N).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS : Nat.card ↥((A ⊓ B).subgroupOf B) = 2 ^ (Nat.card ↥B).factorization 2 := by
-    rw [← hAB]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-  let S : Sylow 2 ↥B := Sylow.ofCard _ hS
-  have : (N.subgroupOf B).Normal :=
-    ⟨fun x hx g => by
-      rw [Subgroup.mem_subgroupOf] at hx ⊢
-      exact hn g g.2 x hx⟩
-  obtain ⟨Q, hQ⟩ := CFSG.Glauberman.sylow_inf_normal S (N := N.subgroupOf B)
-  have hcard := Sylow.card_eq_multiplicity Q
-  have h1 : Nat.card ↥(Q : Subgroup ↥(N.subgroupOf B)) = Nat.card ↥(A ⊓ N) := by
-    rw [hQ]
-    refine (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).trans ?_
-    have hSc : (S : Subgroup ↥B) = (A ⊓ B).subgroupOf B := rfl
-    have : (S : Subgroup ↥B) ⊓ N.subgroupOf B = (A ⊓ N).subgroupOf B := by
-      rw [hSc]
-      ext x
-      simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
-      exact ⟨fun ⟨⟨h1, _⟩, h3⟩ => ⟨h1, h3⟩, fun ⟨h1, h3⟩ => ⟨⟨h1, x.2⟩, h3⟩⟩
-    rw [this]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right.trans hNB)).toEquiv
-  have h2 : Nat.card ↥(N.subgroupOf B) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNB).toEquiv
-  rw [← h1, hcard, h2]
-
 end Counting
 
 section Dat410
 
 variable {K : Type} [Group K] [Finite K]
-
-private theorem card_sylow_inf_of_le (P : Sylow 2 K) {C : Subgroup K} (hPC : (P : Subgroup K) ≤ C) :
-    Nat.card ↥((P : Subgroup K) ⊓ C) = 2 ^ (Nat.card ↥C).factorization 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [inf_of_le_left hPC]
-  have h := Sylow.card_eq_multiplicity (P.subtype hPC)
-  rw [← h]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPC).toEquiv).symm
-
-private theorem quatIn_of_sylow_sl2 {q : ℕ} (hq : Odd q) {E₁ Q₁ : Subgroup K} {z : K}
-    (hsl2 : HasSL2Model ↥E₁ (fun r => r = q)) (hQE : Q₁ ≤ E₁)
-    (hQcard : Nat.card ↥Q₁ = 2 ^ (Nat.card ↥E₁).factorization 2) (hzQ : z ∈ Q₁)
-    (hz2 : z * z = 1) (hz1 : z ≠ 1) : QuatIn z Q₁ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨F, iF, fF, hF, ⟨e⟩⟩ := hsl2
-  have hFodd : Odd (Nat.card F) := by rw [show Nat.card F = q from hF]; exact hq
-  let e' : ↥E₁ ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-    e.trans (specialLinearGroupEquivStatedSL 2 F).symm
-  have hS : Nat.card ↥(Q₁.subgroupOf E₁) = 2 ^ (Nat.card ↥E₁).factorization 2 := by
-    rw [← hQcard]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQE).toEquiv
-  let S₁ : Sylow 2 ↥E₁ := Sylow.ofCard _ hS
-  have hS₁ : (S₁ : Subgroup ↥E₁) = Q₁.subgroupOf E₁ := rfl
-  let P₂ : Sylow 2 (Matrix.SpecialLinearGroup (Fin 2) F) :=
-    S₁.mapSurjective (f := e'.toMonoidHom) e'.surjective
-  obtain ⟨n, hn3, ⟨eq⟩⟩ := CFSG.Semidihedral.OddFieldSL2.sylow_two_quaternion F hFodd P₂
-  have hP₂ : (P₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) =
-      (Q₁.subgroupOf E₁).map e'.toMonoidHom := by
-    rw [← hS₁]
-    exact Sylow.coe_mapSurjective _ _
-  let eQ : ↥Q₁ ≃* ↥(P₂ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)) :=
-    ((Subgroup.subgroupOfEquivOfLe hQE).symm.trans
-      (Subgroup.equivMapOfInjective _ e'.toMonoidHom e'.injective)).trans
-        (MulEquiv.subgroupCongr hP₂.symm)
-  have hz2' : (⟨z, hzQ⟩ : ↥Q₁) * ⟨z, hzQ⟩ = 1 := Subtype.ext hz2
-  have hz1' : (⟨z, hzQ⟩ : ↥Q₁) ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
-  have hm : ∃ h, 2 ^ (n - 2) = 2 * h :=
-    ⟨2 ^ (n - 3), by rw [show n - 2 = (n - 3) + 1 by omega, pow_succ, mul_comm]⟩
-  exact QuatIn.of_quatData hzQ
-    (QuatData.of_equiv_quaternion hm (pow_pos (by norm_num) _) (eQ.trans eq) hz2' hz1')
 
 theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K) {z t : K}
     {E E₁ E₂ : Subgroup K} (hz2 : z * z = 1) (hz1 : z ≠ 1)
@@ -149,11 +49,11 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
   have hPC : (P : Subgroup K) ≤ centralizer ({z} : Set K) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (hzc x hx)
   have hcardE : Nat.card ↥((P : Subgroup K) ⊓ E) = 2 ^ (Nat.card ↥E).factorization 2 :=
-    card_inf_eq_of_normal hEC hEN (card_sylow_inf_of_le P hPC)
+    L4U4.card_inf_eq_of_normal hEC hEN (card_sylow_inf_of_le P hPC)
   have hnorm₁ : ∀ b ∈ E, ∀ n ∈ E₁, b * n * b⁻¹ ∈ E₁ := by
     intro b hb n hn
     rw [hE] at hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm hb
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
     have h1 : a₂ * n = n * a₂ := (hcomm n hn a₂ ha₂).symm
     have : a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₁ * n * a₁⁻¹ := by
       calc a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₁ * (a₂ * n) * a₂⁻¹ * a₁⁻¹ := by group
@@ -164,7 +64,7 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
   have hnorm₂ : ∀ b ∈ E, ∀ n ∈ E₂, b * n * b⁻¹ ∈ E₂ := by
     intro b hb n hn
     rw [hE] at hb
-    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm hb
+    obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup' hcomm hb
     have hc : a₂ * n * a₂⁻¹ ∈ E₂ := E₂.mul_mem (E₂.mul_mem ha₂ hn) (E₂.inv_mem ha₂)
     have h2 : a₁ * (a₂ * n * a₂⁻¹) = (a₂ * n * a₂⁻¹) * a₁ := hcomm a₁ ha₁ _ hc
     have : a₁ * a₂ * n * (a₁ * a₂)⁻¹ = a₂ * n * a₂⁻¹ := by
@@ -174,9 +74,9 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
     rw [this]
     exact hc
   have hcard₁ : Nat.card ↥((P : Subgroup K) ⊓ E₁) = 2 ^ (Nat.card ↥E₁).factorization 2 :=
-    card_inf_eq_of_normal hE₁E hnorm₁ hcardE
+    L4U4.card_inf_eq_of_normal hE₁E hnorm₁ hcardE
   have hcard₂ : Nat.card ↥((P : Subgroup K) ⊓ E₂) = 2 ^ (Nat.card ↥E₂).factorization 2 :=
-    card_inf_eq_of_normal hE₂E hnorm₂ hcardE
+    L4U4.card_inf_eq_of_normal hE₂E hnorm₂ hcardE
   have hQ₁₂ : ((P : Subgroup K) ⊓ E₁) ⊓ ((P : Subgroup K) ⊓ E₂) = zpowers z := by
     apply le_antisymm
     · intro g hg
@@ -188,12 +88,12 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
   have hcardQ₁₂ : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊓ ((P : Subgroup K) ⊓ E₂)) = 2 := by
     rw [hQ₁₂, Nat.card_zpowers, hzord]
   have hE_card : Nat.card ↥E * 2 = Nat.card ↥E₁ * Nat.card ↥E₂ := by
-    have := card_sup_mul_card_inf_of_comm E₁ E₂ hcomm
+    have := L4U4.card_sup_mul_card_inf_of_comm E₁ E₂ hcomm
     rw [← hE, hint, Nat.card_zpowers, hzord] at this
     exact this
   have hQ_card : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊔ ((P : Subgroup K) ⊓ E₂)) * 2 =
       Nat.card ↥((P : Subgroup K) ⊓ E₁) * Nat.card ↥((P : Subgroup K) ⊓ E₂) := by
-    have := card_sup_mul_card_inf_of_comm ((P : Subgroup K) ⊓ E₁) ((P : Subgroup K) ⊓ E₂)
+    have := L4U4.card_sup_mul_card_inf_of_comm ((P : Subgroup K) ⊓ E₁) ((P : Subgroup K) ⊓ E₂)
       (fun x hx y hy => hcomm x hx.2 y hy.2)
     rw [hcardQ₁₂] at this
     exact this
@@ -203,7 +103,7 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
         (Nat.card ↥E₁ * Nat.card ↥E₂).factorization 2 := by rw [hE_card]
     rw [Nat.factorization_mul Nat.card_pos.ne' (by norm_num),
       Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at h
-    simpa [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] using h
+    simpa [add_apply, Nat.Prime.factorization_self Nat.prime_two] using h
   have hQcard : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊔ ((P : Subgroup K) ⊓ E₂)) =
       Nat.card ↥((P : Subgroup K) ⊓ E) := by
     have h2 : Nat.card ↥(((P : Subgroup K) ⊓ E₁) ⊔ ((P : Subgroup K) ⊓ E₂)) * 2 =
@@ -245,7 +145,7 @@ theorem reflTransGen_commFourAdj_of_dat410 {q : ℕ} (hq : Odd q) (P : Sylow 2 K
       rw [hat]
       group
   have hq₁ : QuatIn z ((P : Subgroup K) ⊓ E₁) :=
-    quatIn_of_sylow_sl2 hq hsl2 inf_le_right hcard₁ ⟨hzP, hz.1⟩ hz2 hz1
+    L4U4.quatIn_of_sylow_sl2 hq hsl2 inf_le_right hcard₁ ⟨hzP, hz.1⟩ hz2 hz1
   have hfz : (MulAut.conj t) z = z := by
     rw [MulAut.conj_apply]
     have := hzc t htP
@@ -490,7 +390,7 @@ private theorem vSub_le_normalizer : vSub ≤ normalizer (aSub : Set PSp43) := b
 private noncomputable def vSyl : Sylow 2 PSp43 :=
   IsPGroup.toSylow (P := vSub) (IsPGroup.of_card (n := 6) (by rw [card_vSub]; norm_num)) (by
     have h := Subgroup.card_mul_index vSub
-    rw [card_vSub, card_PSp43'] at h
+    rw [card_vSub, CFSG.LieType.Multipliers.U42.card_PSp43] at h
     have : vSub.index = 405 := by omega
     rw [this]
     norm_num)

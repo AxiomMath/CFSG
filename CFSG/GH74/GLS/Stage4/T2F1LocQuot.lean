@@ -60,18 +60,6 @@ theorem centralizer_mk_eq_map {X : Type} [Group X] (R : Subgroup X) [R.Normal]
     rw [← hcg]
     exact h
 
-private theorem oPrimeResidualOf_eq_closure_aux {G : Type} [Group G] (p : ℕ) (K : Subgroup G) :
-    oPrimeResidualOf p K = Subgroup.closure {x : G | x ∈ K ∧ ∃ k : ℕ, x ^ p ^ k = 1} := by
-  unfold oPrimeResidualOf oPrimeResidual
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨y, ⟨k, hk⟩, rfl⟩
-    exact ⟨y.2, k, by simpa using congrArg Subtype.val hk⟩
-  · rintro ⟨hx, k, hk⟩
-    exact ⟨⟨x, hx⟩, ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
-
 theorem oPrimeResidualOf_map_mk {X : Type} [Group X] [Finite X] (R : Subgroup X) [R.Normal]
     (A : Subgroup X) :
     oPrimeResidualOf 2 (A.map (QuotientGroup.mk' R)) =
@@ -88,7 +76,7 @@ theorem oPrimeResidualOf_map_mk {X : Type} [Group X] [Finite X] (R : Subgroup X)
 theorem oPrimeResidualOf_eq_of_two_elements {X : Type} [Group X] {A B : Subgroup X} (hAB : A ≤ B)
     (h : ∀ b ∈ B, (∃ k : ℕ, b ^ (2 ^ k) = 1) → b ∈ A) :
     oPrimeResidualOf 2 A = oPrimeResidualOf 2 B := by
-  rw [oPrimeResidualOf_eq_closure_aux, oPrimeResidualOf_eq_closure_aux]
+  rw [t2C_oPrimeResidualOf_eq_closure, t2C_oPrimeResidualOf_eq_closure]
   congr 1
   ext x
   constructor

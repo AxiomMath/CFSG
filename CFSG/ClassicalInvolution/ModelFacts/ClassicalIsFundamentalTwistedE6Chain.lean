@@ -52,7 +52,7 @@ theorem e6_exists_conj_eq_fixedRankOne (hp : p ≠ 2)
   obtain ⟨-, h6, -⟩ := rational_toral_sign_diagram_arithmetic
   obtain ⟨-, n6, -⟩ := rational_toral_twist_semilinear_pinning_normalization (k := k) p hp e he
   refine exists_conj_eq_fixedRankOne_of_isPComponent p TwistTag.E6 hp hk he e6SignDiagramReps
-    (r₀ := 2) symmetrizedCartan_perm_E6 h6.permChar_eq h6.exists_rep ?_
+    (r₀ := 2) StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.permChar_eq h6.exists_rep ?_
     (fun r hr => h6.theta r hr [] (nil_mem_omegaWords_e6 hr))
     (fun r hr => n6 r hr [] (nil_mem_omegaWords_e6 hr)) hx hx2 hL hLc φ₀ O hO hF₂ h5 eY
   intro r hr

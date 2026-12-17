@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Cong
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22i
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem s21_22R3_of_residuals {D : Data G} {Ch : Choice2011 G}
     have : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by have := hmo.pos; omega)
     omega
   obtain ⟨q, hq, hqm⟩ := Nat.exists_prime_and_dvd h7
-  have hq7 := PartTwo.s13_seven_le_of_dvd hmo hq hqm
+  have hq7 := seven_le_of_prime_dvd_two_pow_sub_one hmo hq hqm
   have hqB : q ∈ piSet c.B0 := by
     rw [c.hpi]
     refine ⟨hq, hqm.trans ?_⟩

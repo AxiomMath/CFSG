@@ -4,6 +4,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.Assembly
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryC1
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryOut
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.FrameItems
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,11 +24,6 @@ namespace Extra
 @[expose] def OuterCoprimeSix (p : ℕ) (X : Type*) [Group X] : Prop :=
   ∀ g : MulAut X, Nat.Coprime p (orderOf g) → g ^ 6 ∈ (MulAut.conj : X →* MulAut X).range
 
-theorem congr_conj (e : X ≃* Y) (x : X) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp
-
 theorem OuterPerfect.of_equiv (e : X ≃* Y) (h : OuterPerfect Y) : OuterPerfect X := by
   intro P hP g hg
   have hP' : Group.IsPerfect (P.map (MulAut.congr e).toMonoidHom) := by
@@ -34,17 +31,17 @@ theorem OuterPerfect.of_equiv (e : X ≃* Y) (h : OuterPerfect Y) : OuterPerfect
     rw [← Subgroup.map_commutator, hP]
   obtain ⟨y, hy⟩ := h _ hP' (Subgroup.mem_map_of_mem _ hg)
   refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-  rw [congr_conj, MulEquiv.apply_symm_apply]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply]
   exact hy
 
 theorem OuterCoprimeSix.of_equiv {p : ℕ} (e : X ≃* Y) (h : OuterCoprimeSix p Y) :
     OuterCoprimeSix p X := by
   intro g hg
   have hg' : Nat.Coprime p (orderOf (MulAut.congr e g)) := by
-    rwa [orderOf_congr]
+    rwa [gdf_orderOf_congr]
   obtain ⟨y, hy⟩ := h (MulAut.congr e g) hg'
   refine ⟨e.symm y, (MulAut.congr e).injective ?_⟩
-  rw [congr_conj, MulEquiv.apply_symm_apply, map_pow]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply, map_pow]
   exact hy
 
 theorem fixedCore1_eq_of_congr (e : X ≃* Y) {f : MulAut X}
@@ -134,19 +131,19 @@ theorem NearSimple.exists_prime_overgroup_C₁'
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact exists_prime_overgroup_of_fixedCore1_eq hF hO
-      (fixedCore1_eq_of_congr e (fixedCore1_psl2Even h.prime hcop _ (by rw [orderOf_congr, hf])))
+      (fixedCore1_eq_of_congr e (fixedCore1_psl2Even h.prime hcop _ (by rw [gdf_orderOf_congr, hf])))
   · have hcop : Nat.Coprime p (Nat.card PSL(2, GaloisField 3 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact exists_prime_overgroup_of_fixedCore1_eq hF hO
-      (fixedCore1_eq_of_congr e (fixedCore1_psl2Three h.prime hcop _ (by rw [orderOf_congr, hf])))
+      (fixedCore1_eq_of_congr e (fixedCore1_psl2Three h.prime hcop _ (by rw [gdf_orderOf_congr, hf])))
   · have hcop : Nat.Coprime (2 * n + 1) (Nat.card (Sz n)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     exact exists_prime_overgroup_of_fixedCore1_eq hF hO
-      (fixedCore1_eq_of_congr e (fixedCore1_sz h.prime hcop _ (by rw [orderOf_congr, hf])))
+      (fixedCore1_eq_of_congr e (fixedCore1_sz h.prime hcop _ (by rw [gdf_orderOf_congr, hf])))
   · have hcop : Nat.Coprime p (Nat.card (PSU3 2 p)) := by
       rw [← Nat.card_congr e.toEquiv]; exact h.coprime
     have hY := TransportA.nearPSolvable_of_mulEquiv e h.nearPSolvable
     exact exists_prime_overgroup_of_equiv e
-      (exists_prime_overgroup_psu3 h.prime hcop hY _ (by rw [orderOf_congr, hf]))
+      (exists_prime_overgroup_psu3 h.prime hcop hY _ (by rw [gdf_orderOf_congr, hf]))
 
 end CFSG.SignalizerFunctorTheorem.McBride

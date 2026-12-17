@@ -4,6 +4,7 @@ public import CFSG.Monster.B.GSide.TriangleData
 public import CFSG.Monster.B.GSide.EdgeQCertL
 public import CFSG.Monster.B.GSide.BT2Reduce
 public import CFSG.Monster.B.TwoA.Amalgam.TypeFourDistFinal
+import CFSG.Shared.Monster.B.TwoA.Amalgam.NativeChain
 
 public noncomputable section
 
@@ -141,11 +142,11 @@ theorem triType_cv0_cw0_of_cPi0
     · rw [hf x hx]
       refine ⟨clabel_mem_Ehat_of_cPi0 hx.1, ⟨x, rfl⟩, fun h => ?_, fun h => ?_⟩
       · have e : clabelS x = clabelS cv0 := congrArg Subtype.val h
-        exact hx.2.1.ne (clabelS_injective e).symm
+        exact hx.2.1.ne (Existence.clabelS_injective e).symm
       · have e : clabelS x = clabelS cw0 := congrArg Subtype.val h
-        exact hx.2.2.ne (clabelS_injective e).symm
+        exact hx.2.2.ne (Existence.clabelS_injective e).symm
     · rw [hf x hx, hf y hy] at hxy
-      exact clabelS_injective (congrArg Subtype.val hxy)
+      exact Existence.clabelS_injective (congrArg Subtype.val hxy)
   have hle : triType cv0 cw0 u ≤ 1782 :=
     (Set.ncard_le_ncard hsub (Set.toFinite X)).trans (hXL.trans ncard_edgeL.le)
   omega

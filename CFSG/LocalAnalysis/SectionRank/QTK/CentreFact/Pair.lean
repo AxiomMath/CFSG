@@ -3,6 +3,11 @@ module
 public import CFSG.Open.LocalVocabulary
 import CFSG.LocalAnalysis.SectionRank.QTK.CoverBSigned
 import CFSG.LocalAnalysis.SectionRank.QTK.Witness3
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,8 +58,8 @@ theorem commute_of_pair {r : ℕ} (hr : r.Prime) {x y d : Y} {k l : ℕ} (hc : �
       rw [hcdef]; simp only [commutatorElement_def]; group
     have hdx' : d * x * d⁻¹ = x⁻¹ * (x * (d * x * d⁻¹)) := by group
     have hdy' : d * y * d⁻¹ = (x ^ k * y ^ l) * ((x ^ k * y ^ l)⁻¹ * (d * y * d⁻¹)) := by group
-    rw [h5, hdx', hdy', CFSG.SectionRank.commutatorElement_mul_central_left hdx,
-      CFSG.SectionRank.commutatorElement_mul_central_right hdy,
+    rw [h5, hdx', hdy', commutatorElement_mul_center_left hdx,
+      commutator_mul_central_right hdy,
       commutator_inv_mul_pow hc hxy k l]
   have hfix : d * c * d⁻¹ = c := by rw [mem_center_iff.mp hc d, mul_inv_cancel_right]
   have hcl : c ^ (l + 1) = 1 := by
@@ -190,7 +195,7 @@ theorem not_dvd_card_center_of_pair (he : CFSG.Open.evenRank G ≤ 2) {Y : Subgr
     rw [Subgroup.card_map_of_injective Y.subtype_injective, hEcard]
   have hR₂' : R₂.map Y.subtype ≠ ⊥ := fun h =>
     hR₂ ((Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h)
-  have := le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (isElemAbelian_map _ hEel)
+  have := le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hEel)
     hE'N hE'card
   omega
 
@@ -224,7 +229,7 @@ theorem not_dvd_card_center_of_pair_inv (he : CFSG.Open.evenRank G ≤ 2) {Y : S
     (hd₁a : d₁ * a * d₁⁻¹ = a⁻¹) {k l : ℕ} (hd₁b : d₁ * b * d₁⁻¹ = a ^ k * b ^ l)
     (hl : ¬ r ∣ l + 1) (hd₂b : d₂ * b * d₂⁻¹ = b⁻¹) : ¬ r ∣ Nat.card (center ↥Y) :=
   not_dvd_card_center_of_pair_equiv he e hr hr2 (R := zpowers t)
-    (fun h => ht1 (Subgroup.zpowers_eq_bot.mp h)) (isPGroup_zpowers_of_sq ht)
-    (mem_normalizer_zpowers hta) (mem_normalizer_zpowers htb) har hbr hab hind hd₁a hd₁b hl hd₂b
+    (fun h => ht1 (Subgroup.zpowers_eq_bot.mp h)) (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht)
+    (zElement_mem_normalizer_zpowers_of_commute hta) (zElement_mem_normalizer_zpowers_of_commute htb) har hbr hab hind hd₁a hd₁b hl hd₂b
 
 end CFSG.SectionRank.QTK.CentreFact

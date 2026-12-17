@@ -159,7 +159,7 @@ theorem qTwoD_gn_of_unitaryChart {p : ℕ} {B Bs L D J : Subgroup G} {x y : G} {
   subst hrange
   have hM := qTwoNbrModelOfChart (B := B) (L := L) (D := D) (y := y) ψ hxBs hJX hcomp hF hn
     hloc.ker hdiag
-  exact qTwoNbr_gen hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
+  exact qTwoNbrH_K_le_joinSup hM (qTwoNbr_comp_transport hM) (qTwoNbr_fourBlock hM)
     (qTwoNbr_normalTransport hcfg.2.1 hM)
 
 end CFSG.StandardType.QTwo

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A3Structure36AQuasi
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure37Base
+import CFSG.Shared.Quasithin.Background.A3Structure36AQuasi
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Open
 open scoped commutatorElement
 
 namespace SBc13
-
-theorem card_center_of_quasisimple {X : Type} [Group X] (hq : CFSG.IsQuasisimple X)
-    (h : A36Common X) :
-    Nat.card (Subgroup.center X) = 1 ∨ Nat.card (Subgroup.center X) = 3 := by
-  have hF : CFSG.fittingSubgroup X ≤ Subgroup.center X := A37.fitting_le_center hq h
-  obtain ⟨-, -, halt, -, -⟩ := h
-  rcases halt with ⟨hgf, -⟩ | ⟨hFZ, -, hcard⟩
-  · exact absurd hgf (A36A.generalizedFitting_ne_fittingSubgroup hq hF)
-  · rw [← hFZ]
-    exact hcard
 
 theorem not_mem_of_commutes {G : Type} [Group G] [Finite G] {X J : Subgroup G}
     (hX : SQTKGroup ↥X) (h36 : A36Statement (↥X ⧸ CFSG.pCore 2 ↥X)) (hJ : J ∈ cComp X)

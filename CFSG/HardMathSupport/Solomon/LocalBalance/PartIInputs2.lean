@@ -69,3 +69,17 @@ theorem input11_2_of_full (h : Input11_2Full) : Input11_2 := fun G _ _ m p hS X 
     ∀ A : Subgroup (MulAut K), IsPGroup 3 A → IsLocallyBalanced 3 2 A
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I113
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+
+public theorem isSUThreeTwoPow_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
+    (h : IsSUThreeTwoPow X) : IsSUThreeTwoPow Y := by
+  obtain ⟨F, hF, hfin, n, h1, h2, h3, hc, ⟨f⟩⟩ := h
+  exact ⟨F, hF, hfin, n, h1, h2, h3, hc, ⟨e.symm.trans f⟩⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I113

@@ -26,7 +26,7 @@ theorem isPGroup_of_inO2_typeR (h : TypeRFam r Φ) (hO : classicalInvolutionOddC
 omit [Finite X] in
 theorem card_of_isPGroup_typeR (h : TypeRFam 3 Φ) {L : Subgroup X} (hL : L ∈ Φ)
     (h2 : IsPGroup 2 ↥L) : Nat.card ↥L = 2 ^ 3 := by
-  obtain ⟨e⟩ := h.quat L hL L (AlphaFr.E2A.isSylow2In_self h2)
+  obtain ⟨e⟩ := h.quat L hL L (Sec13.e15b_isSylow2In_self h2)
   rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   norm_num
 

@@ -6,6 +6,8 @@ import CFSG.GH74.Generic.OuterInvolution
 import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.BProg.B2.T3Sect13C1
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.FooteLitLemma43
 
 public section
 
@@ -26,7 +28,7 @@ theorem not_centralizes_conj_A_cx {x : G} {K A M P Q : Subgroup G} (hs : Stage2S
   have hB : InU0 M (conjugate A u⁻¹) := T3Sect13.inU0_conjugate (inU0_A hs) hu
   have hBy : ∀ b ∈ conjugate A u⁻¹, b * (h * x * h⁻¹) = (h * x * h⁻¹) * b := by
     intro b hb
-    rw [C3.Layer1.Back.mem_conjugate_iff'] at hb
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hb
     have := hall _ hb
     rw [show u * (u⁻¹ * b * u⁻¹⁻¹) * u⁻¹ = b by group] at this
     exact this.symm

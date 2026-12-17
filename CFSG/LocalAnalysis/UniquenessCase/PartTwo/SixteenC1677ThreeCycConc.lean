@@ -72,30 +72,6 @@ private lemma s168e3_cyc_stabSub_map_conj (g : MulAut W) (U : Subgroup W) :
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 
-private lemma s168e3_cyc_centSub_map_conj (g : MulAut W) (U : Subgroup W) :
-    (centSub U).map (MulAut.conj g).toMonoidHom = centSub (U.map g.toMonoidHom) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [mem_centSub] at hy ⊢
-    intro v hv
-    obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hv
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self]
-    rw [hy u hu]
-  · intro hx
-    rw [mem_centSub] at hx
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [mem_centSub]
-      intro u hu
-      have hgu : g u ∈ U.map g.toMonoidHom := Subgroup.mem_map_of_mem g.toMonoidHom hu
-      change g⁻¹ (x (g u)) = u
-      rw [hx (g u) hgu]
-      simp
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
 theorem s168e3_cyc_conc [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     {Z₁ Z₂ : Subgroup W} {p d : ℕ} (hpd : (p = 3 ∧ d = 2) ∨ (p = 7 ∧ d = 3))
     (hZ : Z₁ ⊓ Z₂ = ⊥) (hZtop : Z₁ ⊔ Z₂ = ⊤) (hrk : rk ↥Z₁ = d)
@@ -155,7 +131,7 @@ theorem s168e3_cyc_conc [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     exact hBmap g hgA
   have hKB : K ≤ B := by rw [hK]; exact inf_le_left
   have hKpCore : K ≤ pCoreOf p A :=
-    hKB.trans (CFSG.LocalAnalysis.UniquenessCase.UCK.le_pCoreOf_of_normal hBA hBnorm hBp)
+    hKB.trans (H13.NQBlock.le_pCoreOf_of_subgroupOf_normal hBA hBnorm hBp)
   have hconjZ : conjSubs A Z₁ = ({Z₁, Z₂} : Set (Subgroup W)) := by
     ext X
     constructor

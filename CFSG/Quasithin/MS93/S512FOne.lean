@@ -19,6 +19,9 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.KGNatSL2
 public import CFSG.Quasithin.Vol2.KGNatSemi
 public import CFSG.Quasithin.Vol2.KGNatSp4Flag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -35,179 +38,6 @@ open S5B S512Z
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
-
-private theorem le_of_le_sup_stabCenter (h : PUHyp M T L) {α' ε : Vtx (puAmalgam h.le)}
-    (hα' : IsMVtx _ α') (hεα' : (puAmalgam h.le).treeGraph.Adj ε α')
-    {R R₁ K : Subgroup (puAmalgam h.le).Universal} (hRst : R ≤ stab _ α') (hRX : R ≤ XM _ α')
-    (hR1 : R₁ ≤ R ⊔ stabCenter _ α') (hR₁X : R₁ ≤ XM _ α') (hRK : R ≤ K)
-    (hεK : ZH _ ε ≤ K) : R₁ ≤ K := by
-  intro r₁ hr₁
-  have h1 := hR1 hr₁
-  have hZn : stabCenter _ α' ≤ Subgroup.normalizer (R : Set (puAmalgam h.le).Universal) :=
-    (stabCenter_le_inf α').trans (inf_le_right.trans ((Subgroup.centralizer_le hRst).trans
-      (Subgroup.centralizer_le_normalizer _)))
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hZn] at h1
-  obtain ⟨r, hr, z, hz, rfl⟩ := h1
-  have hzX : z ∈ XM _ α' := by
-    have e : z = r⁻¹ * (r * z) := by group
-    rw [e]
-    exact mul_mem (inv_mem (hRX hr)) (hR₁X hr₁)
-  exact mul_mem (hRK hr) (hεK (stabCenter_inf_xm_le_zh h hα' hεα'.symm ⟨hz, hzX⟩))
-
-omit [Fintype F] in
-private theorem xm_facts (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
-    (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G)) (l : Submodule F (MSP.V4 F)) :
-    XM _ (baseA (puAmalgam h.le)) ⊓ Subgroup.centralizer
-        (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) : Set _) ≤
-      S5.uSub h.le L (baseA _) ⊔ XM _ (baseA (puAmalgam h.le)) ⊓ stabCenter _ (baseA _) ∧
-    XM _ (baseA (puAmalgam h.le)) ⊓
-        Subgroup.centralizer (S5.vPre h.le a (MSP.qLine l) : Set (puAmalgam h.le).Universal) ≤
-      ZM _ (baseA (puAmalgam h.le)) :=
-  ⟨inf_le_left.trans (S5B.xm_eq_uSub_sup h hXU hZc).le,
-    inf_le_left.trans (S5B.xm_eq_zm h hXU hZc).le⟩
-
-private theorem commutator_uSub_le_zm_baseA (h54 : S54)
-    (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G))
-    (h : PUHyp M T L) (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le))
-    (hd : S5.IsSp4Data M T L k F a) (hXU : Xq M = Uq M T L ⊔ Zq M L)
-    {δ : Vtx (puAmalgam h.le)} (hβδ : (puAmalgam h.le).treeGraph.Adj (baseB _) δ)
-    {l : Submodule F (MSP.V4 F)} (hl : S5.Case56 h (2 ^ k) a δ l)
-    {y : (puAmalgam h.le).Universal} (hy : y ∈ stab _ (baseA (puAmalgam h.le)))
-    {A : Subgroup (puAmalgam h.le).Universal} (hAQ : A ≤ Qv _ (baseA (puAmalgam h.le))) :
-    ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ ≤ ZM _ (baseA (puAmalgam h.le)) := by
-  have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
-  obtain ⟨hXZ, hXQ⟩ := xm_facts (k := k) (a := a) h hXU hZc l
-  have hcomm := commutator_zm_qv_le_baseA h hmin hb hd h54 hβδ hl hXZ
-  intro r hr
-  have h1 : r ∈ ⁅ZM _ (y • δ), Qv _ (baseA (puAmalgam h.le))⁆ :=
-    Subgroup.commutator_mono (inf_le_left.trans (uSub_le_zm h.le _)) hAQ hr
-  have e1 : ZM _ (y • δ) = (ZM _ δ).map (MulAut.conj y).toMonoidHom := zm_smul _ _ _
-  have e2 : Qv _ (baseA (puAmalgam h.le)) =
-      (Qv _ (baseA (puAmalgam h.le))).map (MulAut.conj y).toMonoidHom := by
-    rw [← qv_smul, hyα]
-  rw [e1, e2, ← Subgroup.map_commutator, mem_map_conj] at h1
-  have h3 := hXQ (hcomm h1)
-  have h4 := (Subgroup.mem_normalizer_iff.1 (stab_le_normalizer_zm _ _ hy) _).1 h3
-  have e3 : y * (y⁻¹ * r * y) * y⁻¹ = r := by group
-  rw [e3] at h4
-  exact h4
-
-private theorem commutator_eq_bot_of_le_stabCenter (h : PUHyp M T L)
-    (hd : S5.IsSp4Data M T L k F a) {δ : Vtx (puAmalgam h.le)} (hδM : IsMVtx _ δ)
-    (hdδ : (puAmalgam h.le).treeGraph.dist (baseA _) δ = 2)
-    {y : (puAmalgam h.le).Universal} (hy : y ∈ stab _ (baseA (puAmalgam h.le)))
-    {A : Subgroup (puAmalgam h.le).Universal} (hAQ : A ≤ Qv _ (baseA (puAmalgam h.le)))
-    (hZα : ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ ≤ stabCenter _ (baseA (puAmalgam h.le)))
-    (hZδ : ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ ≤ stabCenter _ δ) :
-    ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ = ⊥ := by
-  have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
-  have hμM : IsMVtx _ (y • δ) := (isMVtx_smul _ y _).2 hδM
-  have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _) (y • δ) = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) δ
-    rw [hyα] at this
-    rw [this, hdδ]
-  have hQαμ : Qv _ (baseA (puAmalgam h.le)) ≤ stab _ (y • δ) :=
-    qv_le_stab_of_dist_le_two _ h.hyp20 (isMVtx_baseA _) hdμ.le
-  have hZμ : ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ ≤ stabCenter _ (y • δ) := by
-    intro r hr
-    rw [S510.stabCenter_smul, mem_map_conj]
-    have hc1 : y⁻¹ * r * y = r := by
-      have := S5C56.mul_comm_of_mem_stabCenter (hZα hr) hy
-      calc y⁻¹ * r * y = y⁻¹ * (r * y) := by group
-        _ = y⁻¹ * (y * r) := by rw [this]
-        _ = r := by group
-    rw [hc1]
-    exact hZδ hr
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro u hu a' ha'
-  have hc1 : ⁅u, a'⁆ ∈ ⁅S5.uSub h.le L (y • δ) ⊓ Qv _ δ, A⁆ :=
-    Subgroup.commutator_mem_commutator hu ha'
-  have hmem1 : a' * u * a'⁻¹ * u⁻¹ ∈ Subgroup.centralizer
-      (puTrans h.le L (y • δ) : Set (puAmalgam h.le).Universal) := by
-    have e : a' * u * a'⁻¹ * u⁻¹ = ⁅u, a'⁆⁻¹ := by rw [commutatorElement_def]; group
-    rw [e]
-    refine inv_mem (Subgroup.mem_centralizer_iff.2 fun x hx => ?_)
-    exact S510.commute_of_mem_stabCenter (hZμ hc1) (puTrans_le_stab h.le L _ hx)
-  have h1 := lift_at h hd hμM (hQαμ (hAQ ha')) hu.1 hmem1
-  have h2 : u * a' = a' * u := by
-    calc u * a' = (a' * u * a'⁻¹) * a' := by rw [h1]
-      _ = a' * u := by group
-  rw [Subgroup.mem_bot, commutatorElement_def, h2]
-  group
-
-private theorem commutator_zm_zm_le_of_frame (h54 : S54)
-    (hZc : Zq M L ≤ Subgroup.centralizer (M : Set G))
-    (h : PUHyp M T L) (hmin : PUMin M T L) (hb : 2 < critDist (puAmalgam h.le))
-    (hd : S5.IsSp4Data M T L k F a) (hXU : Xq M = Uq M T L ⊔ Zq M L)
-    {δ ε α' : Vtx (puAmalgam h.le)} {g₀ : (puAmalgam h.le).Universal}
-    (hg₀δ : g₀ • δ = baseA _) (hg₀ε : g₀ • ε = baseB _)
-    (hεα' : (puAmalgam h.le).treeGraph.Adj ε α')
-    (hdδ : (puAmalgam h.le).treeGraph.dist (baseA _) δ = 2) {l₀ : Submodule F (MSP.V4 F)}
-    (hlm : S5.Case56 h (2 ^ k) a (g₀ • α') l₀) :
-    ⁅ZM _ (baseA (puAmalgam h.le)), ZM _ α'⁆ ≤ ZM _ δ := by
-  have hβm : (puAmalgam h.le).treeGraph.Adj (baseB _) (g₀ • α') := by
-    have := (adj_smul _ g₀ _ _).2 hεα'
-    rwa [hg₀ε] at this
-  obtain ⟨hXZm, hXQm⟩ := xm_facts (k := k) (a := a) h hXU hZc l₀
-  have hcm := commutator_zm_qv_le_baseA h hmin hb hd h54 hβm hlm hXZm
-  have hdgα : (puAmalgam h.le).treeGraph.dist (g₀ • baseA (puAmalgam h.le)) (baseA _) = 2 := by
-    have := dist_smul _ g₀ (baseA (puAmalgam h.le)) δ
-    rw [hg₀δ] at this
-    rw [this, hdδ]
-  have hZgαQ : ZM _ (g₀ • baseA (puAmalgam h.le)) ≤ Qv _ (baseA (puAmalgam h.le)) :=
-    zm_le_qv_of_dist_lt _ ((isMVtx_smul _ g₀ _).2 (isMVtx_baseA _)) (by omega)
-  intro r hr
-  have h1 : g₀ * r * g₀⁻¹ ∈ ⁅ZM _ (g₀ • baseA (puAmalgam h.le)), ZM _ (g₀ • α')⁆ := by
-    rw [zm_smul, zm_smul, ← Subgroup.map_commutator]
-    exact conj_mem_map_conj hr
-  have h2 := (Subgroup.commutator_mono hZgαQ le_rfl) h1
-  rw [Subgroup.commutator_comm] at h2
-  have h3 := hXQm (hcm h2)
-  rw [← hg₀δ, zm_smul, mem_map_conj] at h3
-  have e : g₀⁻¹ * (g₀ * r * g₀⁻¹) * g₀ = r := by group
-  rwa [e] at h3
-
-private theorem zm_inf_le_stabCenter_of_frame (h : PUHyp M T L)
-    (hd : S5.IsSp4Data M T L k F a) {δ δ' α' δ₀ : Vtx (puAmalgam h.le)}
-    {g₀ g' x' : (puAmalgam h.le).Universal} {l₀ : Submodule F (MSP.V4 F)}
-    (hg₀δ : g₀ • δ = baseA _)
-    (hg' : g' ∈ stab _ (baseA (puAmalgam h.le))) (hx' : x' ∈ puTrans h.le L (baseA _))
-    (hl₀ : S5.Case56 h (2 ^ k) a δ₀ l₀) (hc56 : S5.Concl56 h (2 ^ k) a (g₀ • δ') l₀ g' x')
-    (hν : g₀ • baseA (puAmalgam h.le) = g'⁻¹ • δ₀ ∨
-      g₀ • baseA (puAmalgam h.le) = x'⁻¹ • (g'⁻¹ • δ₀))
-    (hZm : ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ (g₀ • α') ≤
-      Subgroup.centralizer (S5.vPre h.le a (MSP.qLine l₀) : Set (puAmalgam h.le).Universal))
-    (hZδ₀ : ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ δ₀ ≤
-      Subgroup.centralizer (S5.vPre h.le a (MSP.qLine l₀) : Set (puAmalgam h.le).Universal))
-    (hidxo : g₀ • baseA (puAmalgam h.le) = x'⁻¹ • (g'⁻¹ • δ₀) →
-      (Qv _ δ').relIndex (ZM _ δ) = 2 ^ k ∨ S5.Opp56 h (2 ^ k) a l₀ g' x') :
-    ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ δ ⊓ ZM _ α' ≤ stabCenter _ δ := by
-  have hcen : ZM _ (g₀ • baseA (puAmalgam h.le)) ⊓ ZM _ (baseA (puAmalgam h.le)) ⊓
-      ZM _ (g₀ • α') ≤ stabCenter _ (baseA (puAmalgam h.le)) := by
-    rcases hν with hν | hν
-    · rw [hν]
-      exact S5C56.c56g_two h hd hl₀.2.1 hZm hZδ₀ hg' hc56
-    · rw [hν]
-      rcases hidxo hν with hidx | hopp
-      · have hidxb : (Qv _ (g₀ • δ')).relIndex (ZM _ (baseA (puAmalgam h.le))) = 2 ^ k := by
-          rw [qv_smul, ← hg₀δ, zm_smul,
-            Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g₀).injective]
-          exact hidx
-        exact S5C56.c56x_two h hd hl₀.2.1 hZm hZδ₀ hg' hx' hc56 hidxb
-      · exact S5C56.c56x_two_of_opp h hd hl₀.2.1 hZm hZδ₀ hg' hx' hopp
-  intro r hr
-  have h1 : g₀ * r * g₀⁻¹ ∈ ZM _ (g₀ • baseA (puAmalgam h.le)) ⊓
-      ZM _ (baseA (puAmalgam h.le)) ⊓ ZM _ (g₀ • α') := by
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rw [zm_smul]
-      exact conj_mem_map_conj hr.1.1
-    · rw [← hg₀δ, zm_smul]
-      exact conj_mem_map_conj hr.1.2
-    · rw [zm_smul]
-      exact conj_mem_map_conj hr.2
-  have hδg : δ = g₀⁻¹ • baseA (puAmalgam h.le) := by rw [← hg₀δ, inv_smul_smul]
-  rw [hδg, S510.stabCenter_smul, mem_map_conj, inv_inv]
-  exact hcen h1
 
 theorem false_of_data (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
     (hb4 : critDist (puAmalgam h.le) = 4) (hd : S5.IsSp4Data M T L k F a)
@@ -248,7 +78,7 @@ theorem false_of_data (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have hb : 2 < critDist (puAmalgam h.le) := by omega
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hα' : IsMVtx _ α' := hc.isMVtx_right _ hyp
   have hd4 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb4
   set δ := geo _ (baseA (puAmalgam h.le)) α' 2 with hδ
@@ -299,7 +129,7 @@ theorem false_of_data (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
   obtain ⟨y, hy, rfl⟩ := exists_mem_stab_of_mem_lam (id hμ)
   have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
   have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _) (y • δ) = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) δ
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) δ
     rw [hyα] at this
     rw [this, hdδ]
   set Y := S5.uSub h.le L (y • δ) ⊓ Qv _ δ with hY
@@ -323,23 +153,23 @@ theorem false_of_data (h54 : S54) (h : PUHyp M T L) (hmin : PUMin M T L)
     refine commutator_le_left_of_le_normalizer ?_
     exact ((zm_le_qv_of_dist_lt _ hα (by omega)).trans hQδα').trans (stab_le_normalizer_zm _ _)
   have hRZδ : R ≤ ZM _ δ :=
-    commutator_zm_zm_le_of_frame h54 hZc h hmin hb hd hXU hg₀δ hg₀ε hεα' hdδ hlm
+    S512Z.commutator_zm_zm_le_of_frame h54 hZc h hmin hb hd hXU hg₀δ hg₀ε hεα' hdδ hlm
   have hR₁Zδα' : ⁅Y, A⁆ ≤ ZM _ δ ⊓ ZM _ α' :=
-    le_of_le_sup_stabCenter h hα' hεα'
+    S512Z.le_of_le_sup_stabCenter h hα' hεα'
       (hRZ'.trans ((zm_le_qv_self _ hα' hb0).trans (qv_le_stab _ _)))
       (hRZ'.trans (zm_le_xm _ hyp hb0 hα')) hR1 hR₁X (le_inf hRZδ hRZ')
       (le_inf (zh_le_zm _ hδε) (zh_le_zm _ hεα'.symm))
   have hR₁Zα : ⁅Y, A⁆ ≤ ZM _ (baseA (puAmalgam h.le)) :=
-    commutator_uSub_le_zm_baseA h54 hZc h hmin hb hd hXU hβδ hl hy hAQ
+    S512Z.commutator_uSub_le_zm_baseA h54 hZc h hmin hb hd hXU hβδ hl hy hAQ
   have hR₁ZGα : ⁅Y, A⁆ ≤ stabCenter _ (baseA (puAmalgam h.le)) := fun r hr =>
     S5C56.zm_inf_le_stabCenter_of_mem_lam h hd
       (fun l' hl' => zz56_of_large hZc h hd hXU hβδ hl' hLαδ) ⟨l, hl⟩ hidx hμ
       ⟨⟨hR₁Zμ hr, hR₁Zα hr⟩, (hR₁Zδα' hr).1⟩
   have hR₁ZG : ⁅Y, A⁆ ≤ stabCenter _ δ := fun r hr =>
-    zm_inf_le_stabCenter_of_frame h hd hg₀δ hg' hx' hl₀ hc56 hν hZm hZδ₀ hidxo
+    S512Z.zm_inf_le_stabCenter_of_frame h hd hg₀δ hg' hx' hl₀ hc56 hν hZm hZδ₀ hidxo
       ⟨⟨hR₁Zα hr, (hR₁Zδα' hr).1⟩, (hR₁Zδα' hr).2⟩
   have hbot : ⁅Y, A⁆ = ⊥ :=
-    commutator_eq_bot_of_le_stabCenter h hd hδM hdδ hy hAQ hR₁ZGα hR₁ZG
+    S512Z.commutator_eq_bot_of_le_stabCenter h hd hδM hdδ hy hAQ hR₁ZGα hR₁ZG
   rw [hbot, Subgroup.card_bot] at hcard
   exact absurd hcard (Nat.one_lt_two_pow (by have := hd.1; omega)).ne
 
@@ -354,11 +184,11 @@ theorem commutator_zm_qv_le_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   obtain ⟨hJδ, hl, -, hJl⟩ := hc56
   set J := S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _) with hJ
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hδ : IsMVtx _ δ := by
     have := isMVtx_iff_of_adj _ hβδ
-    have hβ := not_isMVtx_baseB (puAmalgam h.le)
+    have hβ := PU.not_isMVtx_baseB (puAmalgam h.le)
     tauto
   have hQJ : Qv _ (baseA (puAmalgam h.le)) ≤ J :=
     qv_le_jOff h (Nat.one_le_two_pow) hα hαβ
@@ -372,7 +202,7 @@ theorem commutator_zm_qv_le_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
   have hquadδ : ⁅S5.uSub h.le L δ, J⁆ ≤ Subgroup.centralizer (J : Set _) := by
     have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom)
       (commutator_uSub_le_centralizer_baseA h hd hl hJl)
-    rw [Subgroup.map_commutator, ← PU.centralizer_map_mulEquiv, ← uSub_smul h.le hLn, hgα,
+    rw [Subgroup.map_commutator, ← centralizer_map_mulEquiv_toMonoidHom, ← uSub_smul h.le hLn, hgα,
       hJg] at h1
     exact h1
   have hZδ := zm_eq_zh_sup_uSub h hδ hβδ.symm
@@ -383,15 +213,15 @@ theorem commutator_zm_qv_le_xm (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h
         (qv_le_qv _ hyp hδ hβδ.symm))
   have hZβc : ZH _ (baseB (puAmalgam h.le)) ≤
       Subgroup.centralizer (Qv _ (baseB (puAmalgam h.le)) : Set _) :=
-    (PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
   have hZJ : ⁅ZM _ δ, J⁆ ≤ ⁅S5.uSub h.le L δ, J⁆ := by
     rw [Subgroup.commutator_le]
     intro z hz j hj
     rw [hZδ] at hz
     have hn : ZH _ (baseB (puAmalgam h.le)) ≤
         Subgroup.normalizer (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal) :=
-      ((PU.omegaOneCenterOf_le _).trans hδst).trans
-        (le_normalizer_commutator (stab_le_normalizer_zm _ _)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _).trans hδst).trans
+        (CFSG.le_normalizer_commutator_of (stab_le_normalizer_zm _ _)
           (stab_le_normalizer_puTrans h.le hLn δ))
     have hz' : z ∈ ((ZH _ (baseB (puAmalgam h.le)) : Set (puAmalgam h.le).Universal) *
         (S5.uSub h.le L δ : Set (puAmalgam h.le).Universal)) := by
@@ -468,9 +298,9 @@ theorem commutator_le_xm (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54)
     rwa [hαβ] at this
   obtain ⟨y, hy, hyμ⟩ := exists_mem_stab_of_mem_lam hμ
   have hδM := isMVtx_geo_two _ hyp hb0 hc
-  have hμM : IsMVtx _ μ := hyμ ▸ (isMVtx_smul _ y _).2 hδM
+  have hμM : IsMVtx _ μ := hyμ ▸ (PU.isMVtx_smul _ y _).2 hδM
   have hdμ : (puAmalgam h.le).treeGraph.dist (baseA _) μ = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
     rw [(mem_stab _).1 hy, ← hyμ] at this
     rw [this, hdδ]
   obtain ⟨-, -, -, hRX, hXX, hQQ⟩ := crit_facts h hc

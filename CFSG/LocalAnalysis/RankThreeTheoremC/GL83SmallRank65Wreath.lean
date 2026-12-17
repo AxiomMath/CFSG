@@ -3,6 +3,7 @@ module
 public import CFSG.Open.Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627WreathR
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -69,10 +70,6 @@ end Commutator
 
 private theorem wreath65_commutator_eq : commutator W₃ = wreath65Abel.ker :=
   le_antisymm (Group.Abelianization.commutator_le_ker _) wreath65_ker_le_commutator
-
-private theorem wreath65_isElemAbelian_of_le {G : Type*} [Group G] {A B : Subgroup G}
-    (hBA : B ≤ A) (hA : IsElemAbelian 3 A) : IsElemAbelian 3 B :=
-  CFSG.Open.IsElemAbelian.mono hA hBA
 
 theorem exists_wreath_commutator {G : Type} [Group G] {R : Subgroup G}
     (e : R ≃* (Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3))) :

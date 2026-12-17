@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_2
 
 public section
 
@@ -274,10 +276,6 @@ theorem S6A_sup_zpowers_ccA : S6A ⊔ Subgroup.zpowers ccA = ⊤ := by
     exact absurd this (by decide)
   exact hne (hcoatom.2 _ hlt)
 
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem card_PstdA : Nat.card (Pstd.subgroupOf (alternatingGroup (Fin 7))) = 8 := by
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Pstd_le_alt).toEquiv]
   exact card_Pstd
@@ -384,9 +382,6 @@ theorem not_chiOrder_360 : ¬ ChiOrder 360 := by
       · simp [Nat.factorial] at h
       · simp [Nat.factorial] at h
 
-theorem mem_evenWeight_iff (x : Fin 7 → ZMod 2) :
-    x ∈ CFSG.QuasithinUnique.evenWeight 7 ↔ ∑ i, x i = 0 := Iff.rfl
-
 theorem support_of_norm {x : Fin 7 → ZMod 2} (h : x + pact cc x + pact (cc * cc) x = 0) :
     ∀ i : Fin 7, i.val < 4 → x i = 0 := by
   intro i hi
@@ -431,10 +426,26 @@ theorem eq_of_support {x x' : Fin 7 → ZMod 2} (hx : ∑ i, x i = 0) (hx' : ∑
 @[expose] def w0 : Fin 7 → ZMod 2 := ![1, 0, 0, 0, 1, 1, 1]
 
 theorem w0_mem : w0 ∈ CFSG.QuasithinUnique.evenWeight 7 := by
-  rw [mem_evenWeight_iff]
+  rw [AGLEmbeddingD2.McLaughlin.FiveThreeAlt.mem_evenWeight_iff]
   decide +kernel
 
 theorem w0_twice_ne :
     ((w0 + pact g1 w0) + pact g1 (w0 + pact g1 w0)) 0 ≠ 0 := by decide +kernel
 
 end CFSG.QuasithinUnique.L246A7
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.O11
+open Equiv
+open CFSG.QuasithinUnique.L246A7
+
+public theorem card_range_jA : Nat.card jA.range = 360 := by
+  have : Nontrivial ↥pts6 := by
+    rw [← Fintype.one_lt_card_iff_nontrivial, card_pts6]
+    norm_num
+  rw [← Nat.card_congr (MonoidHom.ofInjective jA_injective).toEquiv, nat_card_alternatingGroup,
+    Nat.card_eq_fintype_card, card_pts6]
+  rfl
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.O11

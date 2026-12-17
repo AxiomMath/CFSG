@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviSwap
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviNoInv
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -127,7 +130,7 @@ theorem exists_blk_of_mem_centralizer (hθ : Function.Surjective θ) {c : Kˣ} (
     exact congrArg θ (Subtype.ext h1.symm)
   obtain ⟨t, ht⟩ := hθ (proj (2 + 2) K (torus c))
   have htT : (t : G) ∈ liftSub θ (barT K) ⊔ zpowers x :=
-    mem_sup_left (mem_liftSub.mpr ⟨t.2, by rw [ht]; exact ⟨c, rfl⟩⟩)
+    Subgroup.mem_sup_left (mem_liftSub.mpr ⟨t.2, by rw [ht]; exact ⟨c, rfl⟩⟩)
   have h1 := hcomm t htT t.2
   rw [show (⟨(t : G), t.2⟩ : ↥A) = t from rfl, ht, ← hg, ← map_mul, ← map_mul] at h1
   have h1' : (g : Matrix (Fin (2 + 2)) (Fin (2 + 2)) K) *
@@ -137,7 +140,7 @@ theorem exists_blk_of_mem_centralizer (hθ : Function.Surjective θ) {c : Kˣ} (
     rwa [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul] at this
   obtain ⟨X, D, hXD⟩ := exists_blk_of_commute_torus hc h1'
   refine ⟨X, D, hXD, ?_⟩
-  have h2 := hcomm x (mem_sup_right (mem_zpowers x)) hxA
+  have h2 := hcomm x (Subgroup.mem_sup_right (mem_zpowers x)) hxA
   rw [hxθ, ← hg, ← map_mul, ← map_mul] at h2
   have h3 := congrArg Subtype.val (proj_injective_four h2)
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_blkSL₂, hXD,
@@ -239,7 +242,7 @@ theorem noInv_five (hA : commutator ↥A = ⊤) (hker : θ.ker = center ↥A)
   obtain ⟨α, hα⟩ := exists_inducedAut hker hθ σ
   have hT := inducedAut_fix_of_liftSub hθ (le_sup_left.trans le_sup_left) hfix hα _ ⟨c, rfl⟩
   have hx : α (proj (2 + 2) K (blkSL₂ (fiveSL ω))) = proj (2 + 2) K (blkSL₂ (fiveSL ω)) := by
-    rw [← hxθ, hα, hfix ⟨x, hxA⟩ (mem_sup_left (mem_sup_right (mem_zpowers x)))]
+    rw [← hxθ, hα, hfix ⟨x, hxA⟩ (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers x)))]
   have h1 := eq_one_of_fixes_five α (inducedAut_sq hθ hσ hα)
     (inducedAut_fix_of_levLift hθ (commutator_barW h4) le_sup_right hfix hα) hc hT hω0 hx
   exact eq_one_of_theta_eq hker hA σ fun a => by rw [← hα, h1, MulAut.one_apply]

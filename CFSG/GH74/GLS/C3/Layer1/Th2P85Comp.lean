@@ -112,7 +112,7 @@ theorem isPCompIn_of_eq_sup {K M L : Subgroup G} (hKM : K ≤ M) (hKperf : ⁅K,
       rw [MonoidHom.mem_ker, map_mul, map_inv, hjl, inv_mul_cancel]
     rw [TwoThin.ker_barMk] at hker
     have h1 : ((j⁻¹ * l : ↥M) : G) ∈ pPrimeCoreOf 2 M :=
-      C3.Layer1.Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨(j⁻¹ * l).2, hker⟩
+      Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(j⁻¹ * l).2, hker⟩
     have h2 : ((j⁻¹ * l : ↥M) : G) ∈ L := by
       have hjl' : (j : G) ∈ L := by
         have := hJL hj
@@ -121,10 +121,10 @@ theorem isPCompIn_of_eq_sup {K M L : Subgroup G} (hKM : K ≤ M) (hKperf : ⁅K,
       simpa using L.mul_mem (L.inv_mem hjl') hll
     exact Subgroup.mem_subgroupOf.2 (Th2.inf_le_pPrimeCoreOf hLM ⟨h1, h2⟩)
   have hNL : (pPrimeCoreOf 2 L).subgroupOf M ≤ L.subgroupOf M :=
-    fun n hn => Subgroup.mem_subgroupOf.2 (TwoThin.pPrimeCoreOf_le L (Subgroup.mem_subgroupOf.1 hn))
+    fun n hn => Subgroup.mem_subgroupOf.2 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L (Subgroup.mem_subgroupOf.1 hn))
   have hNodd : Odd (Nat.card ↥((pPrimeCoreOf 2 L).subgroupOf M)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (TwoThin.pPrimeCoreOf_le L |>.trans hLM)).toEquiv]
-    exact TwoThin.card_pPrimeCoreOf_odd L
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L |>.trans hLM)).toEquiv]
+    exact Stage2.Signalizer.L52Two.odd_card_O L
   have h2elt := mem_of_two_elt_of_cover' hJL (hJsub.subgroupOf) hNL hNodd hcov
   have hKJ : K ≤ J.map M.subtype := by
     have hperf : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hKperf

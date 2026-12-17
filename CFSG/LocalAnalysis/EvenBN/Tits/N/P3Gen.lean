@@ -61,18 +61,6 @@ theorem imgIn_le_stabilizer (S K : Subgroup Γ) (v : ↥S)
   obtain ⟨g, hgK, hgN, rfl⟩ := (mem_imgIn_iff S K).1 hx
   exact (actFun_fixes_iff S hgN v).2 (h g hgK hgN)
 
-theorem eq_one_or_of_mem_zpowers {t a : Γ} (ht : t * t = 1) (ha : a ∈ zpowers t) :
-    a = 1 ∨ a = t := by
-  obtain ⟨n, rfl⟩ := ha
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd' n with ⟨k, rfl | rfl⟩
-  · left
-    show t ^ (2 * k) = 1
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    show t ^ (2 * k + 1) = t
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 end Gen
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N

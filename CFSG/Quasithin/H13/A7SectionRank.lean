@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 public section
 
@@ -105,11 +106,6 @@ theorem card_le_pow_of_fixes {α : Type*} [DecidableEq α] [Fintype α] {p : ℕ
         rw [Nat.le_div_iff_mul_le hp.out.pos, mul_comm, ← hpa']
         exact hpa
       omega
-
-theorem finRotate_pow_self {p : ℕ} (hp : 2 ≤ p) : finRotate p ^ p = 1 := by
-  have h := (isCycle_finRotate_of_le hp).orderOf
-  rw [support_finRotate_of_le hp, Finset.card_univ, Fintype.card_fin] at h
-  rw [← pow_orderOf_eq_one (finRotate p), h]
 
 @[expose] def blockEquiv {n p : ℕ} (k : ℕ) (hk : (k + 1) * p ≤ n) :
     Fin p ≃ {x : Fin n // k * p ≤ x.val ∧ x.val < k * p + p} where

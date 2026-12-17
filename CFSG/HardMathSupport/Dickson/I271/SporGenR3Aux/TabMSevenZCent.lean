@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMSevenEmb
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,7 +25,7 @@ section Cent
 
 theorem seven_pow_dvd_card_cent_zG :
     7 ^ 6 ∣ Nat.card ↥(Subgroup.centralizer ({zG} : Set Gmat)) := by
-  have : Finite Gmat := CFSG.Monster.Generated.finite_Gmat
+  have : Finite Gmat := CFSG.Monster.Generated.instFiniteSubtypeLinearEquivRatIdSpaceBMemSubgroupGmat
   have hP : CFSG.KC.BM.PcFive.PSub (gq 0) qR ≤ Subgroup.centralizer ({gq 5} : Set Gmat) := by
     refine sup_le ((Subgroup.closure_le _).2 ?_) (Subgroup.zpowers_le.2 ?_)
     · rintro _ ⟨i, rfl⟩
@@ -31,7 +33,7 @@ theorem seven_pow_dvd_card_cent_zG :
       exact (pcHyp_gq.rel.zc i).symm
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact gq_comm_five (by norm_num)
-  rw [← card_centralizer_eq_of_isConj isConj_gq_five, ← card_PSub_gq]
+  rw [← natCard_centralizer_eq_of_isConj isConj_gq_five, ← card_PSub_gq]
   exact Subgroup.card_dvd_of_le hP
 
 end Cent
@@ -49,7 +51,7 @@ theorem isConj_zG_of_not_conj {z : Gmat} (hz : orderOf z = 7)
 theorem seven_pow_dvd_of_not_conj {z : Gmat} (hz : orderOf z = 7)
     (hzd : ∀ (g : Gmat) (m : ℕ), g * z * g⁻¹ ≠ dG ^ m) :
     7 ^ 6 ∣ Nat.card ↥(Subgroup.centralizer ({z} : Set Gmat)) := by
-  rw [card_centralizer_eq_of_isConj (isConj_zG_of_not_conj hz hzd)]
+  rw [natCard_centralizer_eq_of_isConj (isConj_zG_of_not_conj hz hzd)]
   exact seven_pow_dvd_card_cent_zG
 
 end Classes

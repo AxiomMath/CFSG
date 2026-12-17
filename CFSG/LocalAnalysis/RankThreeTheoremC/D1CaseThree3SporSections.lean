@@ -29,7 +29,7 @@ theorem false_of_mem_sectionExcluded3 (hsec : SporSectionFacts3)
     · exact hsec.babyMonster H H₁ H₂ ⟨φ.trans (e.trans b.symm)⟩
     · exact hsec.monster H H₁ H₂ (K ⧸ Subgroup.center K) hKnonab ⟨φ⟩ ⟨e.trans b.symm⟩
   have h3 : CFSG.Assembly.evenRank G = 3 := hS
-  have hle := CFSG.RankThree.PartTwo.evenRank_subgroup_le H
+  have hle := RankThree.PartOne.Sec9A.evenRank_subgroup_le H
   omega
 
 theorem noExcludedSection3_of_sections (hsec : SporSectionFacts3)

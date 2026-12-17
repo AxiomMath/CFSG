@@ -13,7 +13,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma513
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7OS1
@@ -27,7 +26,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7SecL
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypB2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBSections
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitAssembly
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Inputs
@@ -45,23 +43,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -72,6 +58,17 @@ public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -130,7 +127,7 @@ theorem isPComponent_pLayer_of_isSimpleGroup {C : Type*} [Group C] [Finite C]
   rcases hsn'.eq_bot_or_top_of_isSimpleGroup hs with hb | ht
   · exfalso
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hb
-    have h1 := Pump516.eq_bot_of_perfect_of_le_odd hKp hb OddQuot.odd_card_pPrimeCore
+    have h1 := Pump516.eq_bot_of_perfect_of_le_odd hKp hb Burgoyne.C.odd_card_pPrimeCore
     have h2 : K = ⊥ := by
       rw [← map_subgroupOf_eq_of_le hKL, h1, Subgroup.map_bot]
     apply Pump516.not_le_coreActionKernel_of_isPComponent hK
@@ -145,7 +142,7 @@ theorem isPComponent_pLayer_of_isSimpleGroup {C : Type*} [Group C] [Finite C]
         K.subgroupOf (pLayer C 2) ⊔ pPrimeCore 2 ↥(pLayer C 2) := by
       rw [← h1, ht, comap_top]
     have hsol : Group.IsSolvable (pPrimeCore 2 ↥(pLayer C 2)) :=
-      CFSG.FeitThompson.isSolvable_of_odd_natCard _ OddQuot.odd_card_pPrimeCore
+      CFSG.FeitThompson.isSolvable_of_odd_natCard _ Burgoyne.C.odd_card_pPrimeCore
     have hΛp : Group.IsPerfect ↥(pLayer C 2) := by
       have h2 := LBalance.pLayer_perfect 2 (⊤ : Subgroup C)
       rwa [LBalance.Asm.lBalancePLayer_top] at h2
@@ -197,7 +194,7 @@ theorem exists_isComponent_le_of_inner (hX : LBalance.SchreierSections X) {P : S
   have haN : ∀ L : Subgroup Xb, IsComponent L → π a ∈ normalizer (L : Set Xb) := by
     intro L hL
     have h1 : π (a * b) ∈ normalizer (L : Set Xb) :=
-      Pump516.layer_le_normalizer hL (hKE (mem_map_of_mem π habK))
+      LocalCores.layer_le_normalizer hL (hKE (mem_map_of_mem π habK))
     have h2 : π a = π (a * b) * (π b)⁻¹ := by rw [map_mul, mul_inv_cancel_right]
     rw [h2]
     exact mul_mem h1 (inv_mem (hbN L))
@@ -207,10 +204,10 @@ theorem exists_isComponent_le_of_inner (hX : LBalance.SchreierSections X) {P : S
     intro hle
     have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥(K.map π)).map (K.map π).subtype)) := by
       rw [card_map_of_injective (K.map π).subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     have h1 := Pump516.eq_bot_of_perfect_of_le_odd (by rw [← map_commutator, hJBp]) hle hodd
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 OddQuot.odd_card_pPrimeCore)
+    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 Burgoyne.C.odd_card_pPrimeCore)
   exact ⟨L₀, hL₀, Pump516.le_of_isPComponent_of_perfect (map_mono hKC) hKb hL₀.2
     (map_mono hJBK) ((map_mono hJBJ).trans hJL₀) (by rw [← map_commutator, hJBp]) hJBb⟩
 
@@ -273,7 +270,7 @@ theorem Setting.exists_pComponent_le_sup (hS : SchreierFor Blueprint.Catalog)
         exact huv ((mem_center_iff.mp (h1 ▸ mem_top v : v ∈ center X)) u)
     rw [hbot] at hcen
     exact mem_bot.mp hcen
-  have hYS := schreierSections_of_isKGroupCat hS (isKGroupCat_of_ne_top' hK hYne)
+  have hYS := schreierSections_of_isKGroupCat hS (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hYne)
   have hB0Y : B0 s.h s.y ≤ Y := fun c hc =>
     normalizer_B0_le_U hb0 (mem_inf.mpr ⟨s.B0_le_S hc, le_normalizer hc⟩)
   have hCB0Y : centralizer (B0 s.h s.y : Set X) ≤ Y :=
@@ -285,7 +282,7 @@ theorem Setting.exists_pComponent_le_sup (hS : SchreierFor Blueprint.Catalog)
   have hJq := B5a.isQuasisimple_J s.h
   have hbJ : zpowers b ≤ coreActionKernel s.h.J := (zpowers_le.mpr hbB0).trans s.B0_le_kernel
   have hb2g : IsPGroup 2 (zpowers b) :=
-    Pump516.isPGroup_zpowers_of_pow ⟨1, by rw [pow_one, pow_two, hbb]⟩
+    LocalAnalysis.GLTheoremB.MovingAround.AltFacts2.isPGroup_zpowers_two ⟨1, by rw [pow_one, pow_two, hbb]⟩
   have hbCa : zpowers b ≤ centralizer ({s.h.a} : Set X) :=
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (s.h.comm_a (s.B0_le_S hbB0)))
   obtain ⟨-, -, hJs, -, -⟩ := id s.h.isPComponent_J
@@ -316,7 +313,7 @@ theorem Setting.exists_pComponent_le_sup (hS : SchreierFor Blueprint.Catalog)
   set P : Subgroup Y := (B0 s.h s.y).subgroupOf Y with hPdef
   have hP : IsPGroup 2 P := s.isPGroup_B0.comap_subtype
   have hCP : centralizer (P : Set Y) = (centralizer (B0 s.h s.y : Set X)).subgroupOf Y :=
-    B5a.centralizer_subgroupOf hB0Y
+    StandardSubgroupAPI.centralizer_subgroupOf hB0Y
   set K : Subgroup Y := (Lay s.h s.y).subgroupOf Y with hKdef
   have hKC : K ≤ centralizer (P : Set Y) := by
     rw [hCP]

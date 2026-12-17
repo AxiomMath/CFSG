@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14323b
 public import CFSG.Quasithin.H13.L32NThm1443
-public import CFSG.Quasithin.H13.L32NSp4Main
+public import Certificates.Certificate7138
 
 public section
 
@@ -308,12 +308,12 @@ theorem case_i
     have h := Subgroup.orderOf_dvd_natCard Z hzZ
     rw [hZ2] at h
     exact orderOf_dvd_iff_pow_eq_one.mp h
-  have hzK : z ∈ D.img K := img_mono D (le_conjClosure _ _) hzZ
+  have hzK : z ∈ D.img K := L1294.img_mono D (le_conjClosure _ _) hzZ
   have hKeq : D.img K = X := Sp4Cert.eq_of_le_card_six hX6 hXnc hKX hKn hzK hz1' hz2
   have hK6 : Nat.card ↥(D.img K) = 6 := by rw [hKeq, hX6]
   have hJeq : D.img K ⊔ D.img (lOne L (fsuV1 T V)) ⊔ D.img T = D.img (l32nH T V) := by
     have hle : D.img K ⊔ D.img (lOne L (fsuV1 T V)) ⊔ D.img T ≤ D.img (l32nH T V) :=
-      sup_le (sup_le (img_mono D hKH) (img_mono D L14332.lOne_le_l32nH)) C.imgT_le
+      sup_le (sup_le (L1294.img_mono D hKH) (L1294.img_mono D L14332.lOne_le_l32nH)) C.imgT_le
     refine le_antisymm hle ?_
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨x₃, hx₃⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 3 (by rw [hX6]; norm_num)
@@ -368,8 +368,8 @@ theorem case_i
       (oTwoUpper_le _).trans (inf_le_left.trans Subgroup.le_normalizer)
     have hJ : D.img (l32nH T V) ≤ D.img (l32nH T V ⊓ Subgroup.normalizer (L : Set G)) := by
       rw [← hJeq]
-      exact sup_le (sup_le (img_mono D (le_inf hKH hKM))
-        (img_mono D (le_inf L14332.lOne_le_l32nH hL1M))) (img_mono D (le_inf C.TH C.TL))
+      exact sup_le (sup_le (L1294.img_mono D (le_inf hKH hKM))
+        (L1294.img_mono D (le_inf L14332.lOne_le_l32nH hL1M))) (L1294.img_mono D (le_inf C.TH C.TL))
     have hle : l32nH T V ≤ (l32nH T V ⊓ Subgroup.normalizer (L : Set G)) ⊔ l32nCHat T V := by
       intro h hh
       have hhN := hHN hh
@@ -475,7 +475,7 @@ theorem lemma14323Two_of_inputs (h1332 : Stmt13_3_2)
   intro G _ _ T L V h V₂ g hV₂ hgP hgN D hd
   obtain ⟨a, c, C⟩ := L14323.exists_ctx h1332 h1334 h1222 h12213 h1288 h12811 h12811h h12813
     hG112 h hV₂ hgP hgN D hd
-  rcases Sp4Cert.sp4_classify (L128A.HatU.B_isAlt D) D.nondegenerate C.d4
+  rcases Certificates.certificate7138 (L128A.HatU.B_isAlt D) D.nondegenerate C.d4
       (L14323.img_le_sp D _) C.dvd_card C.hatV_eq C.pi_a_mem C.pi_c_mem C.pi_a_ne C.pi_c_ne
       C.pi_a_ne_c C.B_ac C.hT C.h3 C.hne C.h2 with
     ⟨h18, hE⟩ | ⟨hiso, hE, hF2, X, hXΓ, hX6, hXnc, hXn, hFX, hXy⟩ |

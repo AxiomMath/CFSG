@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.CGT.PushingUp.TwoLocals
 public import CFSG.RankThree.PartTwo.Sec15.Item152Proof
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -81,8 +82,8 @@ theorem claim155_of_le_normalizer_big (h153 : Ronan153Big.Item153Big A (lB A))
   intro C hC1 hCR hCc
   have hNC : Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y : Set G) ≤
       Subgroup.normalizer (C : Set G) := by
-    have h' := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := CFSG.Open.pCoreOf 2 Y) (C.subgroupOf (CFSG.Open.pCoreOf 2 Y))
+    have h' := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := CFSG.Open.pCoreOf 2 Y) (C.subgroupOf (CFSG.Open.pCoreOf 2 Y))
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCR] at h'
   have hC2 : IsPGroup 2 C := (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y).to_le hCR
   have hloc := CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hC2 hC1
@@ -108,7 +109,7 @@ theorem le_of_le_n155'_big (h : Sec14Std G A c L) (h152 : Item152Big A (lB A))
   set O := CFSG.pCore 2 ↥J with hO
   set V := (J ⊓ K).subgroupOf J with hV
   have hVn : V.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (Late.le_normalizer_inf Subgroup.le_normalizer hJNK)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hJNK)
   have hVmap : (V.map (QuotientGroup.mk' O)).Normal := hVn.map _ (QuotientGroup.mk'_surjective O)
   have hXV : X.subgroupOf J ≤ V := fun x hx => Subgroup.mem_subgroupOf.mpr
     ⟨x.2, hXK (Subgroup.mem_subgroupOf.mp hx)⟩
@@ -123,7 +124,7 @@ theorem le_of_le_n155'_big (h : Sec14Std G A c L) (h152 : Item152Big A (lB A))
       rw [Subgroup.mem_sup_of_normal_left] at hx'
       obtain ⟨v, hv, o, ho, hvo⟩ := hx'
       have hvG : (v : G) ∈ J ⊓ K := Subgroup.mem_subgroupOf.mp hv
-      have hoG : (o : G) ∈ CFSG.Open.pCoreOf 2 J := (mem_pCoreOf_iff155 o).mpr ho
+      have hoG : (o : G) ∈ CFSG.Open.pCoreOf 2 J := (mem_pCoreOf_iff1523 o).mpr ho
       have hxe : x = (v : G) * (o : G) := by
         have := congrArg Subtype.val hvo
         simpa using this.symm
@@ -189,7 +190,7 @@ theorem le_normalizer_of_isPGroup_of_le_normalizer_big (h : Sec14Std G A c L)
     rintro _ ⟨x, hx, rfl⟩
     exact mul_mem (mul_mem hyD (hXD hx)) (inv_mem hyD)
   set W := X ⊔ Xy with hW
-  have hWp : Group.IsPerfect ↥W := Proof155w2.isPerfect_sup hXp hXyp
+  have hWp : Group.IsPerfect ↥W := isPerfect_sup hXp hXyp
   have hWN : W ≤ N := sup_le hXN hXyN
   have hWK : W ≤ Subgroup.normalizer (K : Set G) :=
     le_normalizer_of_isPerfect_of_le_n155_big h h152 h153 hK hKb hWp hWN
@@ -200,13 +201,13 @@ theorem le_normalizer_of_isPGroup_of_le_normalizer_big (h : Sec14Std G A c L)
     have : Group.IsNilpotent ↥(W ⊓ D) := (hD2.to_le inf_le_right).isNilpotent
     infer_instance
   have hWleK : W ≤ K := Sec17.Proof171Steps.le_of_isPerfect_of_le_sup hWp le_sup_left
-    (Late.le_normalizer_inf Subgroup.le_normalizer hWD) hWDs inf_le_left hWXD hXK hWK
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hWD) hWDs inf_le_left hWXD hXK hWK
   have hXyK : Xy ≤ K := le_sup_right.trans hWleK
   have hK𝓛 : K ∈ thetaComponentsIn N :=
     Ronan152Six.mem_thetaComponentsIn_of_big h h152 hK hKb
       (n155_mem_maximalTwoLocalsContaining_big h153 hK hKb)
   have hyN : y ∈ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer (hDN hy)
-  have hKy𝓛 := map_conj_mem_thetaComponentsIn hyN hK𝓛
+  have hKy𝓛 := Proof1423.map_conj_mem_thetaComponentsIn1423 hyN hK𝓛
   have hXyKy : Xy ≤ K.map (MulAut.conj y).toMonoidHom := Subgroup.map_mono hXK
   have heq := Sec6.eq_of_mem_thetaComponentsIn_of_le hK𝓛 hKy𝓛 hXyp hXy1 hXyK hXyKy
   exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr heq.symm

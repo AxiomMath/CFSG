@@ -20,13 +20,6 @@ theorem diagHom_eq_diagGL {m : ℕ} (τ : Fin (m + 1) → Kˣ) :
     diagHom (m + 1) τ = InnerDiagA.diagGL τ :=
   Units.ext (by rw [coe_diagHom, InnerDiagA.coe_diagGL])
 
-theorem det_scalar (c : Kˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) c) = c ^ n := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    det_diagonal, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    Units.val_pow_eq_pow_val]
-
 theorem scalar_mem_unitary [NeZero n] (h : UnitaryFieldData 2 f K) {c : Kˣ}
     (hc : c ^ (2 ^ f + 1) = 1) :
     GeneralLinearGroup.scalar (Fin n) c ∈ primeFormUnitary h (idGram K n) := by
@@ -79,13 +72,13 @@ theorem exists_conj_mem_frameTorus_of_det [Finite K] (h : UnitaryFieldData 2 f K
     SUTorus.pow_add_one_eq_one_of_pow h hp hp2 hpq hc (UnitModel.det_pow_eq_one_of_mem h hYU)
   set Y₁ := GeneralLinearGroup.scalar (Fin n) c⁻¹ * Y with hY₁
   have hY₁det : GeneralLinearGroup.det Y₁ = 1 := by
-    rw [hY₁, map_mul, det_scalar, hpow, inv_pow, hc, inv_mul_cancel]
+    rw [hY₁, map_mul, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, hpow, inv_pow, hc, inv_mul_cancel]
   set l := (c⁻¹) ^ p * l' with hl
   have hY₁p : Y₁ ^ p = GeneralLinearGroup.scalar (Fin n) l := by
     rw [hY₁, (TypeA.PGLTor.commute_scalar c⁻¹ Y).mul_pow, hl', ← map_pow, ← map_mul, hl]
   have hlp : l ^ p = 1 := by
     have h1 := congrArg GeneralLinearGroup.det hY₁p
-    rw [map_pow, hY₁det, one_pow, det_scalar, hpow] at h1
+    rw [map_pow, hY₁det, one_pow, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, hpow] at h1
     exact h1.symm
   obtain ⟨ν, hν⟩ : ∃ ν : Kˣ, ν ^ p = l := by
     by_contra hne
@@ -175,7 +168,7 @@ theorem exists_mem_suPairs_of_det [Finite K] (h : UnitaryFieldData 2 f K) {p : �
     rw [hc']
     group
   have hSdet : GeneralLinearGroup.det S = 1 := by
-    rw [hS, map_mul, map_mul, map_zpow, det_scalar, hpow, hdA',
+    rw [hS, map_mul, map_mul, map_zpow, HardMathSupport.Timmesfeld.Tables.T1b.det_scalar_gl, hpow, hdA',
       mul_comm (GeneralLinearGroup.det A₀ ^ k) (c ^ p)]
     group
   have hSSU : S ∈ unitarySU 2 f K n := by

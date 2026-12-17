@@ -12,7 +12,6 @@ public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -40,11 +39,9 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -55,8 +52,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -114,18 +109,27 @@ public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import CFSG.Sporadic.Th.Chain
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Orders.Exceptional
-public import CFSG.Walter.J1
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.Th.Key2311
 public import Certificates.Kernel.SporSch.Th.Orb2315
 public import Certificates.Kernel.SporSch.Th.Plane2320
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -179,7 +183,7 @@ theorem input15122HSModel_holds :
     HSRuLoc.Input15122HSModel := by
   intro H _ _ hH P hP
   obtain ⟨e⟩ := hH
-  have hXΓ : Nonempty (H ≃* J hsData) := ⟨e.trans (seedEquiv hs_facts.toBaseFacts)⟩
+  have hXΓ : Nonempty (H ≃* J hsData) := ⟨e.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)⟩
   obtain ⟨ψ, hψ, huniqψ⟩ := unique_member_of_lattice (S := (hsCtx hsLat_of_cert).S)
     (hs_S_sylow hsLat_of_cert) 5 (hsCtx hsLat_of_cert).Y (hs_complete hsLat_of_cert)
     (j₀ := 2) (by norm_num) hs_dist hXΓ hP
@@ -224,7 +228,7 @@ theorem input15122HSModel_holds :
     push Not at hcon
     have hrank := CFSG.QuasithinUnique.Lin2.RankCert.ElemAbelianLt.of_mulEquiv (X := H)
       (Y := Carrier .HS) e CFSG.QuasithinUnique.Lin2.hs_native_rank
-    have := hrank _ (isElemAbelian_of_sq_eq_one hcon)
+    have := hrank _ (H13.Lem3331.isElemAbelian_of_sq_eq_one hcon)
     rw [show Nat.card (pCoreOf 2 K) = 64 by omega] at this
     omega
   exact ⟨K, pCoreOf 2 K, 6, hsruModel_of_data hP.2.1 hPK hcard huniq hO2

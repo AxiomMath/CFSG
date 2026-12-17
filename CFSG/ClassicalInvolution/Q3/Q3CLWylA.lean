@@ -52,11 +52,6 @@ theorem muIso_of_cent (hnc : ¬ DbarConnected Ω W) (ρ : Rep Ω W) :
 
 end Cent
 
-theorem exists_four {α : Type*} {C : Set α} (hC : C.ncard = 4) {a b : α}
-    (ha : a ∈ C) (hb : b ∈ C) (hab : a ≠ b) :
-    ∃ c d : α, C = {a, b, c, d} ∧ c ≠ d ∧ c ≠ a ∧ c ≠ b ∧ d ≠ a ∧ d ≠ b :=
-  CFSG.ClassicalInvolution.Asc77.T8X.exists_four_gen hC ha hb hab
-
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
@@ -110,7 +105,7 @@ theorem exists_frame (hs : Std8Core Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω W)
   have h1C : muTabElt ρ1 ∈ C := ⟨muTabElt_mem ρ1,
     ((Q3T8.Asc77.MuTab.muTab_commute_iff hP hW ρ0 ρ1 hne01).mpr
       (by rw [hK0, hK1]; exact hs.hJ)).symm⟩
-  obtain ⟨c, d, hCe, hcd, hca, hcb, hda, hdb⟩ := exists_four hC4 h0C h1C hd01
+  obtain ⟨c, d, hCe, hcd, hca, hcb, hda, hdb⟩ := CFSG.ClassicalInvolution.Asc77.T8X.exists_four_gen hC4 h0C h1C hd01
   have hcC : c ∈ C := by rw [hCe]; simp
   have hdC : d ∈ C := by rw [hCe]; simp
   obtain ⟨ρ2, hρ2⟩ := MuTab.exists_rep_of_mem_muDelta hcC.1
@@ -219,31 +214,6 @@ theorem mem_W_of_uniqueInvolution (c : Q3CL.Thompson.Ctx Ω W) (σ : Rep Ω W) {
     (hv : IsUniqueInvolution σ.K v) : v ∈ W :=
   (Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW σ.hK σ.hR σ.hRK hv).2
 
-theorem rep_le_centralizer (c : Q3CL.Thompson.Ctx Ω W) (ρ σ : Rep Ω W)
-    (hσ : σ.K = ρ.K ∨ σ.K ∈ omegaNbr Ω ρ.K) {v : G} (hv : IsUniqueInvolution σ.K v) :
-    ρ.R ≤ Subgroup.centralizer ({v} : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  rcases hσ with h | h
-  · rw [h] at hv
-    have := hv.conj_eq (n := y) (conjSub_eq_self_of_mem (ρ.hRK.1 hy))
-    calc y * v = (y * v * y⁻¹) * y := by group
-      _ = v * y := by rw [this]
-  · have hvW : v ∈ σ.K ⊓ W :=
-      Q3CL.Thompson.uniqueInvolution_mem_W c.hΩ c.hW σ.hK σ.hR σ.hRK hv
-    have hrv : ρ.r * v = v * ρ.r := c.centralizes ρ σ h hvW
-    by_cases hyW : y ∈ W
-    · exact c.comm_W y hyW v hvW.2
-    · have hw : ρ.r⁻¹ * y ∈ W :=
-        Q3CL.Thompson.D_inv_mul_mem c.hΩ c.hW ρ.hR ρ.hr hy ρ.hrW hyW
-      have hwv : (ρ.r⁻¹ * y) * v = v * (ρ.r⁻¹ * y) := c.comm_W _ hw v hvW.2
-      have hy' : y = ρ.r * (ρ.r⁻¹ * y) := by group
-      calc y * v = ρ.r * ((ρ.r⁻¹ * y) * v) := by rw [hy']; group
-        _ = ρ.r * (v * (ρ.r⁻¹ * y)) := by rw [hwv]
-        _ = (ρ.r * v) * (ρ.r⁻¹ * y) := by group
-        _ = (v * ρ.r) * (ρ.r⁻¹ * y) := by rw [hrv]
-        _ = v * y := by group
-
 theorem rep_comm_frame_prod (c : Q3CL.Thompson.Ctx Ω W) (ρ : Fin 4 → Rep Ω W)
     (hadj : ∀ i j, i ≠ j → (ρ j).K ∈ omegaNbr Ω (ρ i).K)
     (hclos : ∀ (σ : Rep Ω W) (i : Fin 4), (σ.K = (ρ i).K ∨ σ.K ∈ omegaNbr Ω (ρ i).K) →
@@ -258,7 +228,7 @@ theorem rep_comm_frame_prod (c : Q3CL.Thompson.Ctx Ω W) (ρ : Fin 4 → Rep Ω 
         by_cases hks : k = s
         · exact Or.inl (by rw [hks, hs])
         · exact Or.inr (by rw [hs]; exact hadj s k (Ne.symm hks))
-      have hR := rep_le_centralizer c σ (ρ k) hσ (hz k)
+      have hR := Q3T8.Asc77.T8.rep_le_centralizer c σ (ρ k) hσ (hz k)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hR σ.hr)
     calc σ.r * (zz i * zz j) = (σ.r * zz i) * zz j := by group
       _ = (zz i * σ.r) * zz j := by rw [key i]

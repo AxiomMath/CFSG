@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Fac
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Zero
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Fix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1P
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -25,7 +28,7 @@ theorem l34g_commute_core [Finite G] (hO3 : Asc82FactO3Cent) (hC3 : Asc82FactCen
     fun k hk => hO.T_normalizes (Subgroup.mem_sup_left hk)
   have hCN : sSup 𝒪 ⊓ centralizer ({x} : Set G) ≤ normalizer ((sSup 𝒪 : Subgroup G) : Set G) :=
     inf_le_left.trans Subgroup.le_normalizer
-  have hx : x * x = 1 := sec63P_mul_self hO.invol
+  have hx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hO.invol
   have hP : l34gImg (sSup 𝒪) K = ⊥ :=
     l34g_act hO3 hC3 (hO.fac hxN) (l34g_c0_le hxN) (l34g_c0_normal hxN) (l34g_c0_odd hx hxN)
       (hO.c0_fixed hNF hxN) (hO.c0_swap hxN) (l34g_p_pGroup hKN hK3)

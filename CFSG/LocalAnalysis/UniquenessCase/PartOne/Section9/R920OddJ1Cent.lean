@@ -111,9 +111,9 @@ theorem normalizer_le_wbar9_of_not_dvd (S : Slice D L D₃ Y H q)
   obtain ⟨A, hAX, hAc, hAD⟩ := S.exists_le_opp_card_eq_img9_eq hp hp2
     (IsPGroup.of_card (n := 1) (by rw [hAb, pow_one])) hAbX
   rw [hAb] at hAc
-  have hAH : A ≤ H := hAX.trans ((opp_le 3 Y).trans S.Y_le_H)
+  have hAH : A ≤ H := hAX.trans ((F09.opp_le_self 3 Y).trans S.Y_le_H)
   have hAL : A ≤ F09.L9 Y H := hAX.trans (F09.opp_le_L9 Y H)
-  have hNA : normalizer (A : Set G) ≤ D.M := hN A (hAX.trans (opp_le 3 Y))
+  have hNA : normalizer (A : Set G) ≤ D.M := hN A (hAX.trans (F09.opp_le_self 3 Y))
     (by rw [hAc]; exact hp) (by rw [hAc]; exact hp.odd_of_ne_two hp2)
   have hAp' : IsPGroup p (A.subgroupOf H) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hAc, pow_one])

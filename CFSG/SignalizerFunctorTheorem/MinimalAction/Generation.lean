@@ -41,7 +41,7 @@ theorem centralizes_of_elemAbelian_nine {E P S : Subgroup G}
         rw [heq]
         exact Subgroup.mem_subgroupOf.mpr hsS
       exact hcomm ⟨s, hSE hsS⟩ hmem
-    · obtain ⟨t, ht, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+    · obtain ⟨t, ht, htS⟩ := not_le_iff_exists_mem_notMem.mp hle
       have hg1 : (g : G) = 1 :=
         hfree t t.2 (fun h => htS (Subgroup.mem_subgroupOf.mpr h)) g g.2 (hcomm t ht)
       intro s hs

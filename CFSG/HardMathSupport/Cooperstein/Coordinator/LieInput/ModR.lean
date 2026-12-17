@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.CentralLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,13 +27,6 @@ theorem isQuasisimple_of_central_quotient (π : P →* Q) (hπ : Function.Surjec
 end Quasisimple
 
 variable {Γ : Type} [Group Γ]
-
-theorem exists_mul_of_mem_sup {C R : Subgroup Γ} (hCn : C ≤ Subgroup.normalizer (R : Set Γ))
-    {x : Γ} (hx : x ∈ C ⊔ R) : ∃ c ∈ C, ∃ r ∈ R, c * r = x := by
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right C R hCn
-  have hx' : x ∈ (↑(C ⊔ R) : Set Γ) := hx
-  rw [h] at hx'
-  exact hx'
 
 theorem mem_center_of_mem_inf_of_quasisimple [Finite Γ] {C R : Subgroup Γ}
     (hq : CFSG.IsQuasisimple ↥C) (hR2 : IsPGroup 2 R)
@@ -101,7 +95,7 @@ theorem leviModR_of_leviStructure [Finite Γ] {L R : Subgroup Γ} (hR2 : IsPGrou
     have hψs : Function.Surjective ψ := by
       intro y
       obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ y
-      obtain ⟨c, hc, r, hr, hcr⟩ := exists_mul_of_mem_sup (hCn i) v.2
+      obtain ⟨c, hc, r, hr, hcr⟩ := mem_sup_prod (hCn i) v.2
       refine ⟨⟨c, hc⟩, ?_⟩
       have hv : v = Subgroup.inclusion le_sup_left ⟨c, hc⟩ *
           (⟨r, Subgroup.mem_sup_right hr⟩ : ↥(C i ⊔ R)) := Subtype.ext hcr.symm
@@ -117,12 +111,12 @@ theorem leviModR_of_leviStructure [Finite Γ] {L R : Subgroup Γ} (hR2 : IsPGrou
       exact mem_center_of_mem_inf_of_quasisimple hq hR2 (hCn i) h2
     obtain ⟨hQq, ⟨e⟩⟩ := isQuasisimple_of_central_quotient ψ hψs hψk hq
     exact ⟨_, inferInstance, φ, QuotientGroup.mk'_surjective _, QuotientGroup.ker_mk' _, hQq,
-      isClassicalTwoOrG2_of_mulEquiv e hcl⟩
+      AGLEmbedding.isClassicalTwoOrG2_of_iso e hcl⟩
   · intro i j hij
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    obtain ⟨c, hc, r, hr, rfl⟩ := exists_mul_of_mem_sup (hCn i) ha
-    obtain ⟨d, hd, s, hs, rfl⟩ := exists_mul_of_mem_sup (hCn j) hb
+    obtain ⟨c, hc, r, hr, rfl⟩ := mem_sup_prod (hCn i) ha
+    obtain ⟨d, hd, s, hs, rfl⟩ := mem_sup_prod (hCn j) hb
     have hcN := hCn i hc
     have hdN := hCn j hd
     have hdsN : d * s ∈ Subgroup.normalizer (R : Set Γ) :=

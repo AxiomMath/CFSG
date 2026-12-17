@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFPaperReduce
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFNormal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec21
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.Open (IsElemAbelian IsTwoLocal)
-
-private theorem ffL_false_of_central_three {G : Type} [Group G] [Finite G] {X : Subgroup G}
-    (hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥X)) (e : ↥X) (he : e ∈ Subgroup.center ↥X)
-    (he3 : e ^ 3 = 1) (he1 : e ≠ 1) : False := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let z : ↥(Subgroup.center ↥X) := ⟨e, he⟩
-  have hz3 : z ^ 3 = 1 := Subtype.ext he3
-  have hz1 : z ≠ 1 := fun h => he1 (congrArg (fun w : ↥(Subgroup.center ↥X) => (w : ↥X)) h)
-  exact hZ3 ((orderOf_eq_prime hz3 hz1) ▸ orderOf_dvd_natCard z)
 
 theorem exists_elemAbelian_card_mul {H : Type} [Group H] [Finite H] {N P Q : Subgroup H}
     (hP : IsElemAbelian 3 P) (hQ : IsElemAbelian 3 Q) (hPN : P ≤ N) (hQN : Q ≤ N)
@@ -88,7 +80,7 @@ theorem ffLocalRankC_of_kE9 (hK : FFKE9) : FFLocalRankC := by
   have ha'1 : a' ≠ 1 := fun h => ha1 (congrArg Subtype.val h)
   have hZcard : Nat.card (Subgroup.zpowers a') = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha'3 ha'1]
-  have hZab : IsElemAbelian 3 (Subgroup.zpowers a') := CFSG.Open.isElemAbelian_zpowers ha'3
+  have hZab : IsElemAbelian 3 (Subgroup.zpowers a') := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha'3
   set ι : ↥X →* ↥C := Subgroup.inclusion hXC with hι
   have hιinj : Function.Injective ι := Subgroup.inclusion_injective hXC
   set E : Subgroup ↥C := E₀.map ι with hE
@@ -124,7 +116,7 @@ theorem ffLocalRankC_of_kE9 (hK : FFKE9) : FFLocalRankC := by
   have hK27 : Nat.card K = 3 ^ 3 := by rw [hKcard, hE9, hZcard]; norm_num
   have hH2 : IsTwoLocal (Subgroup.normalizer (V : Set ↥C)) := ⟨V, hVne, hV2, rfl⟩
   have hp3 : 3 ≤ CFSG.Open.pRank 3 (Subgroup.normalizer (V : Set ↥C)) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
       (Subgroup.normalizer (V : Set ↥C))) ⟨K, hKN, hKab, hK27⟩
   have hbdd : BddAbove {k | ∃ H : Subgroup ↥C, IsTwoLocal H ∧ CFSG.Open.pRank 3 H = k} := by
     refine ⟨Nat.card ↥C, ?_⟩

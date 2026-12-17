@@ -99,7 +99,7 @@ theorem rootDiagUnit_mem_twistedFixed_canonicalRep_iff [IsAlgClosed L] (hF : IsR
       ∀ v : Fin ReeTag.F4.tag.rank → ℤ,
         rootChar b (w • v) = rootChar (reeTuple a b) v := by
   have hadj : rootDiagUnit ReeTag.F4.tag b ∈ adjointGroup ReeTag.F4.tag L :=
-    torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup b)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup b)
   rw [mem_twistedFixed, hF.fext_rootDiagUnit b, ← rootDiagUnit_eq_conj_canonicalRep_iff b
     (reeTuple a b) w]
   constructor

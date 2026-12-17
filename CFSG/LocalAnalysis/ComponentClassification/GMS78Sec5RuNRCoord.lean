@@ -2,7 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNRModel
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModel
-public import Certificates.Certificate15118
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Certificates.Kernel.GMS78RuNMGlue
+import CFSG.Certificates.Kernel.GMS78RuSoundS
+import Certificates.Kernel.GMS78.N
+public import Certificates.Data.GMS78RuNCoord
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_5
 
 public section
 
@@ -20,43 +27,28 @@ theorem gamN_zero_left (c' n : Nat) : gamN 0 c' n = 0 := by
 
 theorem gam_zero_left (c' : Nat) : gam 0 c' = 0 := gamN_zero_left c' 8
 
-theorem dPartN_fst_lt' (d : Fin 8) (c n : Nat) : (dPartN d c n).1 < 256 := by
-  induction n with
-  | zero => simp [dPartN]
-  | succ n ih =>
-    simp only [dPartN]
-    split_ifs
-    · have h : 2 ^ (dMul d (fin8Of n)).val < 256 := by
-        have := (dMul d (fin8Of n)).isLt
-        calc 2 ^ (dMul d (fin8Of n)).val < 2 ^ 8 := Nat.pow_lt_pow_right (by norm_num) this
-          _ = 256 := by norm_num
-      exact xor_lt ih h
-    · exact ih
-
-theorem dPart_fst_lt (d : Fin 8) (c : Nat) : (dPart d c).1 < 256 := dPartN_fst_lt' d c 8
+theorem dPart_fst_lt (d : Fin 8) (c : Nat) : (dPart d c).1 < 256 := RuSModel.dPartN_fst_lt d c 8
 
 theorem dMul_zero_zero : dMul 0 0 = 0 := by decide
 
 theorem dMul_zero_left : ∀ d : Fin 8, dMul 0 d = d := by decide
-
-theorem dCode_zero_linId : dCode 0 = linId := rfl
 
 section Cert
 
 
 theorem gam_eq_nBeta {c c' : Nat} (hc : c < 256) (hc' : c' < 256) :
     gam c c' = nBeta (sMask c) (sMask c') := by
-  have h := Certificates.certificate15118.1
+  have h := CertificateChecks.KernelGMS78.nCoord_eq.1
   simp only [gamColCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   rw [nBeta, nCo_eq_cOf, nCo_eq_cOf, cOf_sMask hc, cOf_sMask hc']
   have hj : ∀ j < 8, xs8 c' (nBT j) = bC (sBasis.getD j 0) (sMaskN c' j) := fun j hj =>
     h j hj c' hc'
-  rw [xs8_congr c hj]
+  rw [KC.GMS.NG.xs8_congr c hj]
   simp only [gam, gamN, xs8, fin8_zero_xor]
 
 theorem dPart_eq_nAut (d : Fin 8) {c : Nat} (hc : c < 256) :
     (dPart d c).1 = cOf (nAd (dCode d) (sMask c)) ∧ (dPart d c).2 = nTau (dCode d) (sMask c) := by
-  have h := Certificates.certificate15118.2
+  have h := CertificateChecks.KernelGMS78.nCoord_eq.2
   simp only [dPartCheck, List.all_eq_true, List.mem_finRange, List.mem_range, Bool.and_eq_true,
     beq_iff_eq, forall_const] at h
   obtain ⟨h1, h2⟩ := h d c hc
@@ -67,14 +59,14 @@ theorem dPart_zero_left {c : Nat} (hc : c < 256) : dPart 0 c = (c, 0) := by
   obtain ⟨h1, h2⟩ := dPart_eq_nAut 0 hc
   have hm : sMask c < 256 := sMaskN_lt c 8
   have hid := (nIdCheck_parts.1 (sMask c) hm)
-  rw [dCode_zero_linId, hid.1, cOf_sMask hc] at h1
-  rw [dCode_zero_linId, hid.2.1] at h2
+  rw [dCode_zero, hid.1, cOf_sMask hc] at h1
+  rw [dCode_zero, hid.2.1] at h2
   exact Prod.ext h1 h2
 
 theorem sMul_R {m n : Nat} (hm : m < 256) (hn : n < 256) (t s : Fin 8) :
     sMul false (cOf m, t, 0) (cOf n, s, 0) = (cOf (m ^^^ n), t ^^^ s ^^^ nBeta m n, 0) := by
   have hdp := dPart_zero_left (cOf_lt n)
-  simp only [sMul, hdp, dCode_zero_linId, linApply_linId, dMul_zero_zero, Bool.false_and,
+  simp only [sMul, hdp, CFSG.ComponentClassification.GMS78.RuN.dCode_zero, KC.GMS.Snd.linApply_id, dMul_zero_zero, Bool.false_and,
     Bool.false_eq_true, ↓reduceIte, fin8_xor_zero]
   rw [gam_eq_nBeta (cOf_lt m) (cOf_lt n), sMask_cOf hm, sMask_cOf hn,
     show cOf (m ^^^ n) = cOf m ^^^ cOf n from maskApply_xor _ _ _]
@@ -117,7 +109,7 @@ theorem range_thetaR (hM : Sec3.SzR.MaskCoords L T R μ ν)
   · have hrN : r ∈ normalizer (R : Set G) := le_normalizer hr
     have hcode : ∀ b ∈ gmsA L T, ν (r * b * r⁻¹) = linApply (dCode 0) (ν b) := by
       intro b hb
-      rw [hM.central r hr b hb, mul_inv_cancel_right, dCode_zero_linId, linApply_linId]
+      rw [hM.central r hr b hb, mul_inv_cancel_right, dCode_zero, KC.GMS.Snd.linApply_id]
     obtain ⟨p, hp, hp0, hpr⟩ := hS.surj r hrN 0 hcode
     refine ⟨⟨⟨sMask p.1, sMaskN_lt _ 8⟩, p.2.1⟩, ?_⟩
     rw [thetaR_apply, ← hpr]
@@ -145,7 +137,7 @@ theorem conj_thetaR_D (hS : Sec3.SzR.SModel L T R μ ν false Φ) (d : Fin 8) (x
   rw [sMask_cOf x.m.isLt] at h1 h2
   have hz := dPart_zero 0
   simp only [sMul, h1, h2, hz, gam_zero_left, gam_zero_right, dMul_zero_right, dMul_zero_left,
-    dCode_zero_linId, linApply_zero, Bool.false_and, Bool.false_eq_true, ↓reduceIte, fin8_xor_zero,
+    CFSG.ComponentClassification.GMS78.RuN.dCode_zero, linApply_zero, Bool.false_and, Bool.false_eq_true, ↓reduceIte, fin8_xor_zero,
     fin8_zero_xor, Nat.zero_xor, Nat.xor_zero, nAut_m, nAut_t]
 
 @[expose] noncomputable def thetaE (hM : Sec3.SzR.MaskCoords L T R μ ν)
@@ -157,15 +149,6 @@ theorem thetaE_apply (hM : Sec3.SzR.MaskCoords L T R μ ν)
     (hS : Sec3.SzR.SModel L T R μ ν false Φ) (x : RuR) :
     (thetaE hM hS x : G) = thetaR hS x := rfl
 
-theorem conj_mem_R {n : G} (hn : n ∈ normalizer (R : Set G)) {x : G} (hx : x ∈ R) :
-    n * x * n⁻¹ ∈ R :=
-  (mem_normalizer_iff.mp hn x).mp hx
-
-theorem conj_inv_mem_R {n : G} (hn : n ∈ normalizer (R : Set G)) {x : G} (hx : x ∈ R) :
-    n⁻¹ * x * n ∈ R := by
-  have := conj_mem_R (inv_mem hn) hx
-  rwa [inv_inv] at this
-
 theorem thetaR_thetaE_symm (hM : Sec3.SzR.MaskCoords L T R μ ν)
     (hS : Sec3.SzR.SModel L T R μ ν false Φ) (r : R) :
     thetaR hS ((thetaE hM hS).symm r) = r := by
@@ -174,8 +157,8 @@ theorem thetaR_thetaE_symm (hM : Sec3.SzR.MaskCoords L T R μ ν)
 @[expose] noncomputable def conjR (hM : Sec3.SzR.MaskCoords L T R μ ν)
     (hS : Sec3.SzR.SModel L T R μ ν false Φ) {n : G} (hn : n ∈ normalizer (R : Set G)) :
     MulAut RuR where
-  toFun x := (thetaE hM hS).symm ⟨n * thetaR hS x * n⁻¹, conj_mem_R hn (thetaR_mem hS x)⟩
-  invFun x := (thetaE hM hS).symm ⟨n⁻¹ * thetaR hS x * n, conj_inv_mem_R hn (thetaR_mem hS x)⟩
+  toFun x := (thetaE hM hS).symm ⟨n * thetaR hS x * n⁻¹, conj_mem_of_normalizer hn (thetaR_mem hS x)⟩
+  invFun x := (thetaE hM hS).symm ⟨n⁻¹ * thetaR hS x * n, inv_conj_mem_of_mem_normalizer hn (thetaR_mem hS x)⟩
   left_inv x := thetaR_injective hS (by
     simp only [thetaR_thetaE_symm]
     group)

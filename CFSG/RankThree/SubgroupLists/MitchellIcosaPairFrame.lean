@@ -87,7 +87,7 @@ theorem mul_comm_or_neg_of_graph (hp5 : 5 ≤ p)
     (hneg : (-1 : GL V₄ K) ∈ G) (hU0 : ∀ x ∈ G, IsSqZero x → x = 1) (φ : K →+* K')
     {k : GL V₄ K'} (hk : k ∈ StatedSp 2 K') {s : K'} (hs : s ≠ 0) {v w : Matrix V₄ V₄ K}
     (hv : frameMat φ k v = s • tStdMat) (hvw : v * w = -(w * v))
-    (hA5 : Nonempty (plusImage (two_ne_zero_of_charP (p := p) (by omega))
+    (hA5 : Nonempty (plusImage (PartOne.Census3.two_ne_zero_of_charP (p := p) (by omega))
       (frameGroup φ (k * swapGL) G) ≃* alternatingGroup (Fin 5)))
     {x y : GL V₄ K} (hxG : x ∈ G) (hyG : y ∈ G)
     (hxv : (x : Matrix V₄ V₄ K) * v = v * x) (hyv : (y : Matrix V₄ V₄ K) * v = v * y)
@@ -98,7 +98,7 @@ theorem mul_comm_or_neg_of_graph (hp5 : 5 ≤ p)
     {z : GL V₄ K} (hzG : z ∈ G) (hzv : (z : Matrix V₄ V₄ K) * v = v * z) :
     (z : Matrix V₄ V₄ K) * w = w * z ∨ (z : Matrix V₄ V₄ K) * w = -(w * z) := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hzC := frameHom_mem_stdCent φ hk hv hs (hGS hzG) hzv
   obtain ⟨h, hh, hzh⟩ := hgraph _ (mem_frameGroup φ k hzG) hzC
   have hh' : h ∈ (Subgroup.closure {x, y}).map (frameHom φ k) := by

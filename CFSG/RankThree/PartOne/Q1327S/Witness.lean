@@ -69,26 +69,6 @@ section Pair
 
 variable [Finite Q]
 
-theorem mem_normalizer_of_conj_le {P : Subgroup Q} {h : Q} (hh : ∀ z ∈ P, h * z * h⁻¹ ∈ P) :
-    h ∈ Subgroup.normalizer (P : Set Q) := by
-  have hle : P.map (MulAut.conj h).toMonoidHom ≤ P := by
-    rintro _ ⟨z, hz, rfl⟩
-    exact hh z hz
-  have hcard : Nat.card P ≤ Nat.card (P.map (MulAut.conj h).toMonoidHom) :=
-    (Subgroup.card_map_of_injective (MulAut.conj h).injective).ge
-  have heq : P.map (MulAut.conj h).toMonoidHom = P :=
-    Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact hh z
-  · intro hz
-    rw [← heq] at hz
-    obtain ⟨w, hw, hwz⟩ := hz
-    have : w = z := (MulAut.conj h).injective hwz
-    rw [← this]
-    simpa using hw
-
 omit [Finite Q] in
 theorem conj_closure_le {x y h : Q} (hx : h * x * h⁻¹ ∈ Subgroup.closure ({x, y} : Set Q))
     (hy : h * y * h⁻¹ ∈ Subgroup.closure ({x, y} : Set Q)) :

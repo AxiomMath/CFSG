@@ -9,40 +9,17 @@ namespace CFSG.KS.RouteP
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.RouteP CFSG.KC.Benes CFSG.KS.Fi24Net
 
-theorem s1_and {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
-
-theorem s1_or {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> first | exact Or.inl rfl | exact Or.inr rfl | exact absurd h (by decide)
-
-theorem s1_not {a : Bool} (h : notB a = true) : a = false := by
-  cases a <;> first | rfl | exact absurd h (by decide)
-
-theorem s1_letB (v : Nat) (k : Nat → Bool) : letB v k = k v := by cases v <;> rfl
-
-theorem s1_memS_land (a b N : Nat) : memS (Nat.land a b) N = (memS a N && memS b N) := by
-  unfold memS
-  change (a &&& b).testBit _ = _
-  rw [Nat.testBit_and]
-
-theorem s1_memS_xor (a b N : Nat) : memS (Nat.xor a b) N = (memS a N ^^ memS b N) := by
-  unfold memS
-  change (a ^^^ b).testBit _ = _
-  rw [Nat.testBit_xor]
-
-theorem s1_memS_zero (N : Nat) : memS 0 N = false := Nat.zero_testBit _
-
 theorem s1_subP {a b : Nat} (h : subP a b = true) {N : Nat} (hN : memS a N = true) :
     memS b N = true := by
   have e : Nat.land a b = a := Nat.eq_of_beq_eq_true h
-  have h2 := s1_memS_land a b N
+  have h2 := memS_land a b N
   rw [e, hN] at h2
   simpa using h2.symm
 
 theorem s1_allL {α : Type} {f : α → Bool} : ∀ {l : List α}, allL l f = true → ∀ a ∈ l, f a = true
   | [], _, a, ha => absurd ha List.not_mem_nil
   | b :: l, h, a, ha => by
-    obtain ⟨h1, h2⟩ := s1_and h
+    obtain ⟨h1, h2⟩ := Fi24FreeK.and_t h
     rcases List.mem_cons.1 ha with rfl | ha
     · exact h1
     · exact s1_allL h2 a ha
@@ -57,16 +34,16 @@ theorem s1CoverCore_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NW
       ∀ N, memS G0 N = true →
         memS (single 1479) N = true ∨ memS A N = true ∨ memS O N = true := by
   unfold s1CoverCore at h
-  obtain ⟨h1, h⟩ := s1_and h
-  obtain ⟨h2, h⟩ := s1_and h
-  obtain ⟨h3, h⟩ := s1_and h
-  obtain ⟨h4, h⟩ := s1_and h
-  obtain ⟨h5, h⟩ := s1_and h
-  obtain ⟨h6, h⟩ := s1_and h
-  obtain ⟨h7, h⟩ := s1_and h
-  obtain ⟨h8, h⟩ := s1_and h
-  obtain ⟨h9, h10⟩ := s1_and h
-  refine ⟨h1, h2, s1_not h3, h4, Nat.eq_of_beq_eq_true h5, s1_not h6, s1_not h7,
+  obtain ⟨h1, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h2, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h3, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h4, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h5, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h6, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h7, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h8, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h9, h10⟩ := Fi24FreeK.and_t h
+  refine ⟨h1, h2, ThCent.notB_tt h3, h4, Nat.eq_of_beq_eq_true h5, ThCent.notB_tt h6, ThCent.notB_tt h7,
     fun N hN => s1_subP h8 hN, fun N hN => s1_subP h9 hN, fun N hN => ?_⟩
   have h11 := s1_subP h10 hN
   rw [memS_lor, memS_lor] at h11
@@ -90,11 +67,11 @@ theorem s1HubsGo_spec {NWO : Nat → Nat → Nat} {KAO KBO : Nat → Nat} {B2 A 
             (andB (orB (Nat.beq prev.length 0)
                 (andB (Nat.blt e.2.1 prev.length) (memP (prev.getD e.2.1 0) e.1)))
               (s1HubsGo NWO KAO KBO B2 A By fin hs (prev ++ [N]) (Nat.lor U N)))))) = true := h
-    rw [s1_letB] at h'
-    obtain ⟨h1, h'⟩ := s1_and h'
-    obtain ⟨h2, h'⟩ := s1_and h'
-    obtain ⟨h3, h'⟩ := s1_and h'
-    obtain ⟨h4, h5⟩ := s1_and h'
+    rw [CFSG.KS.Fi24Net.letB_eq'] at h'
+    obtain ⟨h1, h'⟩ := Fi24FreeK.and_t h'
+    obtain ⟨h2, h'⟩ := Fi24FreeK.and_t h'
+    obtain ⟨h3, h'⟩ := Fi24FreeK.and_t h'
+    obtain ⟨h4, h5⟩ := Fi24FreeK.and_t h'
     obtain ⟨ih1, V, hV, hfin⟩ := s1HubsGo_spec hs _ _ h5
     have happ : prev ++ (e :: hs).map (fun e => imgW NWO KAO KBO e.2.2 B2) =
         (prev ++ [imgW NWO KAO KBO e.2.2 B2]) ++ hs.map fun e => imgW NWO KAO KBO e.2.2 B2 := by
@@ -102,9 +79,9 @@ theorem s1HubsGo_spec {NWO : Nat → Nat → Nat} {KAO KBO : Nat → Nat} {B2 A 
     refine ⟨fun i hi => ?_, V, fun N hN => ?_, hfin⟩
     · rcases i with _ | i
       · refine ⟨h1, h2, h3, ?_⟩
-        rcases s1_or h4 with h4 | h4
+        rcases KD.Fi24FreeK.or_t h4 with h4 | h4
         · exact Or.inl (by simpa using Nat.eq_of_beq_eq_true h4)
-        · obtain ⟨h6, h7⟩ := s1_and h4
+        · obtain ⟨h6, h7⟩ := Fi24FreeK.and_t h4
           have hlt : e.2.1 < prev.length := Eq.mp Nat.blt_eq h6
           refine Or.inr ⟨by simpa using hlt, ?_⟩
           change memS ((prev ++ _).getD e.2.1 0) e.1 = true
@@ -144,10 +121,10 @@ theorem s1HubsOK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO :
               (imgW NWP KAP KBP tY (closeS NWO KAO KBO ag 10 (single 99705))))) U)) hs [] 0 =
         true := by
   unfold s1HubsOK at h
-  rw [s1_letB, s1_letB, s1_letB, s1_letB, s1_letB] at h
-  obtain ⟨h1, h⟩ := s1_and h
-  obtain ⟨h2, h⟩ := s1_and h
-  obtain ⟨h3, h4⟩ := s1_and h
+  rw [CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq'] at h
+  obtain ⟨h1, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h2, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := Fi24FreeK.and_t h
   exact ⟨h1, h2, h3, h4⟩
 
 theorem s1StabOK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO : Nat → Nat → Nat}
@@ -158,11 +135,11 @@ theorem s1StabOK_spec {NWP : Nat → Nat → Nat} {KAP KBP : Nat → Nat} {NWO :
         memS (imgW NWP KAP KBP t2 (closeS NWO KAO KBO ag 10 (single 99705))) N = true →
         memS (closeW NWO KAO KBO ss rC (single c0)) N = true := by
   unfold s1StabOK at h
-  rw [s1_letB, s1_letB] at h
-  obtain ⟨h1, h⟩ := s1_and h
-  obtain ⟨h2, h3⟩ := s1_and h
+  rw [CFSG.KS.Fi24Net.letB_eq', CFSG.KS.Fi24Net.letB_eq'] at h
+  obtain ⟨h1, h⟩ := Fi24FreeK.and_t h
+  obtain ⟨h2, h3⟩ := Fi24FreeK.and_t h
   refine ⟨h1, s1_allL h2, fun N hA hB => s1_subP h3 ?_⟩
-  rw [s1_memS_land, hA, hB]
+  rw [memS_land, hA, hB]
   rfl
 
 end CFSG.KS.RouteP

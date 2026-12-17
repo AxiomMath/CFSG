@@ -5,6 +5,11 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueGWLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
 public import CFSG.Assembly.Defs
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueStep
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,10 +21,6 @@ namespace GW
 
 variable {G : Type} [Group G] [Fintype G] (D : DValueData G)
 
-theorem oddCore_eq_pPrimeCore_two (K : Type*) [Group K] :
-    CFSG.oddCore K = CFSG.pPrimeCore 2 K :=
-  (CFSG.oddCore_eq_piCore K).trans (CFSG.pPrimeCore_eq_piCore K 2).symm
-
 theorem oddCore_sup_sylow_eq_top {K : Type*} [Group K] [Finite K] (P : Sylow 2 K)
     (h : IsPGroup 2 (K ⧸ CFSG.pPrimeCore 2 K)) :
     CFSG.oddCore K ⊔ (P : Subgroup K) = ⊤ := by
@@ -29,24 +30,20 @@ theorem oddCore_sup_sylow_eq_top {K : Type*} [Group K] [Finite K] (P : Sylow 2 K
     (P.mapSurjective hπs).maximal_isPGroup.eq_of_le (h.to_subgroup ⊤) le_top
   have h1 := Subgroup.comap_map_eq π (P : Subgroup K)
   rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h1
-  rw [oddCore_eq_pPrimeCore_two, sup_comm, ← h1]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, sup_comm, ← h1]
 
 theorem factorization_two_card_quotient {K : Type*} [Group K] [Finite K] :
     (Nat.card (K ⧸ CFSG.pPrimeCore 2 K)).factorization 2 = (Nat.card K).factorization 2 := by
   have hodd : Odd (Nat.card (CFSG.pPrimeCore 2 K)) :=
     Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pPrimeCore 2 K),
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hodd)
       (even_iff_two_dvd.mpr h)), add_zero]
 
 theorem three_le_factorization_of_eight_dvd {X : Type*} [Group X] [Finite X]
     (h : 8 ∣ Nat.card X) : 3 ≤ (Nat.card X).factorization 2 :=
   (Nat.prime_two.pow_dvd_iff_le_factorization Nat.card_pos.ne').mp (by norm_num; exact h)
-
-theorem eight_dvd_card_alternatingGroup_seven : 8 ∣ Nat.card (alternatingGroup (Fin 7)) := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 end GW
 
@@ -62,7 +59,7 @@ theorem gwStep_of_m_eq_two
   have hwC : w ∈ D.C := D.W_le hw
   have hyp := sylowU_hyp D hw hw1 htw
   have hK2 := factorization_two_card_centralizer D hm hw hw1 htw
-  have hOeq := oddCore_eq_pPrimeCore_two (Subgroup.centralizer ({w} : Set G))
+  have hOeq := ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two (Subgroup.centralizer ({w} : Set G))
   have hOC := oddCore_le_C D hw hw1 htw
   have hfirst : (CFSG.oddCore (Subgroup.centralizer ({w} : Set G)) ⊔
       (D.sylowU hwC hyp : Subgroup (Subgroup.centralizer ({w} : Set G)))).Normal →
@@ -118,13 +115,13 @@ theorem gwStep_of_m_eq_two
     refine CFSG.Wreathed.isKleinFour_closure_pair hao hbo hab ?_
     rw [Subgroup.disjoint_def]
     intro g hg1 hg2
-    rcases eq_one_or_eq_of_mem_zpowers hao hg1 with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hao hg1 with h | h
     · exact h
-    · rcases eq_one_or_eq_of_mem_zpowers hbo hg2 with h' | h'
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements hbo hg2 with h' | h'
       · exact h'
       · exact absurd (h'.symm.trans h) (Ne.symm hne)
   have hVmem : ∀ v ∈ Subgroup.closure ({a, b} : Set (K ⧸ O')),
-      v = 1 ∨ v = a ∨ v = b ∨ v = a * b := fun v hv => mem_closure_pair ha hb hab hv
+      v = 1 ∨ v = a ∨ v = b ∨ v = a * b := fun v hv => closure_pair_subset ha hb hab hv
   have hTimg : ∀ (v : G) (hv : v ∈ D.T), π ⟨v, T_le_centralizer D hwC hv⟩ = 1 ∨
       π ⟨v, T_le_centralizer D hwC hv⟩ = a ∨ π ⟨v, T_le_centralizer D hwC hv⟩ = b ∨
       π ⟨v, T_le_centralizer D hwC hv⟩ = a * b := by
@@ -169,7 +166,7 @@ theorem gwStep_of_m_eq_two
   ·
     exfalso
     have h3 := three_le_factorization_of_eight_dvd (X := K ⧸ O')
-      (by rw [Nat.card_congr eA.toEquiv]; exact eight_dvd_card_alternatingGroup_seven)
+      (by rw [Nat.card_congr eA.toEquiv]; exact eight_dvd_card_alternating_seven)
     omega
   · have hqodd : Odd (Nat.card F) := by
       obtain ⟨p, n, hp, hpodd, hn, hq⟩ := hF
@@ -300,7 +297,7 @@ theorem gwStep_of_m_eq_two
           · rw [← mul_assoc, hea, mul_assoc, heb, mul_assoc]
         have heodd : Odd (orderOf (π e')) := by
           obtain ⟨j, hj⟩ := hc3
-          have h1 : orderOf (D.t * c * D.t⁻¹) = 3 ^ j := by rw [orderOf_conj_eq, hj]
+          have h1 : orderOf (D.t * c * D.t⁻¹) = 3 ^ j := by rw [Monster.GMS.orderOf_conj_aux, hj]
           have h2 : orderOf c⁻¹ = 3 ^ j := by rw [orderOf_inv, hj]
           have hcomm : Commute (D.t * c * D.t⁻¹) c⁻¹ :=
             D.C_comm _ (D.conj_mem_C D.t_mem_normalizer_T hcC) _ (D.C.inv_mem hcC)

@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.BHS6.BlockFacts
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.CGT.PushingUpLit.BHS.OffenderInternal
 public import CFSG.CGT.PushingUpLit.BHS6.SixThree
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,21 +19,13 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {G T E : Subgroup Γ}
 
-omit [Finite Γ] in
-theorem pCoreOf_le_self (G : Subgroup Γ) : pCoreOf 2 G ≤ G := CFSG.openPCoreOf_le 2 G
-
-omit [Finite Γ] in
-theorem le_normalizer_pCoreOf_self' (G : Subgroup Γ) :
-    G ≤ Subgroup.normalizer (pCoreOf 2 G : Set Γ) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 G
-
 theorem pCoreOf_le_normalizer_of_isBTBlock (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
     pCoreOf 2 G ≤ Subgroup.normalizer (E : Set Γ) := by
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
-  refine six_three hT hE (pCoreOf_le_self G)
+  refine six_three hT hE (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le G)
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G) ?_
-  exact sup_le (((inf_le_left : baum T ≤ T).trans hT'.1).trans (le_normalizer_pCoreOf_self' G))
-    (hE.le.trans (le_normalizer_pCoreOf_self' G))
+  exact sup_le (((inf_le_left : baum T ≤ T).trans hT'.1).trans (AGLEmbeddingD2.le_normalizer_twoCore G))
+    (hE.le.trans (AGLEmbeddingD2.le_normalizer_twoCore G))
 
 theorem charTwo_of_isBTBlock (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
     CharTwo E :=
@@ -39,7 +35,7 @@ theorem commutator_pCoreOf_le (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E) :
     ⁅E, pCoreOf 2 G⁆ ≤ pCoreOf 2 E := by
   have hQN := pCoreOf_le_normalizer_of_isBTBlock hT hE
   have hEQ : E ≤ Subgroup.normalizer (pCoreOf 2 G : Set Γ) :=
-    hE.le.trans (le_normalizer_pCoreOf_self' G)
+    hE.le.trans (AGLEmbeddingD2.le_normalizer_twoCore G)
   have h1 : ⁅E, pCoreOf 2 G⁆ ≤ E := Subgroup.le_normalizer_iff_commutator_le_left.mp hQN
   have h2 : ⁅E, pCoreOf 2 G⁆ ≤ pCoreOf 2 G := Subgroup.le_normalizer_iff_commutator_le_right.mp hEQ
   have hnorm : ((E ⊓ pCoreOf 2 G).subgroupOf E).Normal :=
@@ -60,8 +56,8 @@ theorem commutator_pCoreOf_eq_bot (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
   have hQ2 : IsPGroup 2 ↥Q := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G
   have hW2 : IsPGroup 2 ↥W := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 E
   have hQN : Q ≤ Subgroup.normalizer (E : Set Γ) := pCoreOf_le_normalizer_of_isBTBlock hT hE
-  have hEQ : E ≤ Subgroup.normalizer (Q : Set Γ) := hE.le.trans (le_normalizer_pCoreOf_self' G)
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEQ : E ≤ Subgroup.normalizer (Q : Set Γ) := hE.le.trans (AGLEmbeddingD2.le_normalizer_twoCore G)
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hQW : Q ≤ Subgroup.normalizer (W : Set Γ) :=
     hQN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := hE.elemAbelian.1
@@ -69,13 +65,13 @@ theorem commutator_pCoreOf_eq_bot (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
   have hNW : ⁅W, Q⁆ ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hQW
   have hNE : ∀ g ∈ E, ∀ n ∈ (⁅W, Q⁆ : Subgroup Γ), g * n * g⁻¹ ∈ (⁅W, Q⁆ : Subgroup Γ) :=
     fun g hg n hn =>
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator (hEW hg) (hEQ hg)) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator_of_mem (hEW hg) (hEQ hg)) n).mp hn
   have hCW : C ≤ W := inf_le_left
   have hCz : C ≤ Subgroup.centralizer (E : Set Γ) := inf_le_right
   have hNC_inv : ∀ g ∈ E, ∀ x ∈ (⁅W, Q⁆ ⊔ C : Subgroup Γ),
       g * x * g⁻¹ ∈ (⁅W, Q⁆ ⊔ C : Subgroup Γ) := by
     intro g hg x hx
-    obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup'
+    obtain ⟨n, hn, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun n hn c hc => hWab n (hNW hn) c (hCW hc)) hx
     have hgc : g * c = c * g := Subgroup.mem_centralizer_iff.mp (hCz hc) g hg
     have : g * (n * c) * g⁻¹ = (g * n * g⁻¹) * c := by
@@ -108,7 +104,7 @@ theorem commutator_pCoreOf_eq_bot (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
         rw [Subgroup.commutator_le]
         intro x hx e he
         have hx' : x ∈ (⁅W, Q⁆ ⊔ C : Subgroup Γ) := by rw [h1]; exact hx
-        obtain ⟨n, hn, c, hc, rfl⟩ := exists_mul_of_mem_sup'
+        obtain ⟨n, hn, c, hc, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
           (fun n hn c hc => hWab n (hNW hn) c (hCW hc)) hx'
         have hec : e * c = c * e := Subgroup.mem_centralizer_iff.mp (hCz hc) e he
         have h3 : c * e * c⁻¹ = e := by
@@ -151,14 +147,14 @@ theorem six_four_d (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsBTBlock G T E
   rw [blockW_eq_pCoreOf hE]
   set W : Subgroup Γ := pCoreOf 2 E with hW
   have hWab : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := hE.elemAbelian.1
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_forall' hWab hE.elemAbelian.2
+  have hWe : IsElemAbelian 2 W := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hWab hE.elemAbelian.2
   have hWne : W ≠ ⊥ := pCoreOf_ne_bot hE hchar
-  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (W : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hWE : ⁅W, E⁆ = W := hE.perfect
   have hWT : W ≤ T := by
     have h1 := (six_four_a hG hT hE).2
     rw [blockW_eq_pCoreOf hE] at h1
-    exact (h1.trans (C1GN.omegaOneCenterOf_le_self _)).trans hT'.pCoreOf_le
+    exact (h1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).trans hT'.pCoreOf_le
   intro hJ
   have hWJ : W ≤ Subgroup.centralizer (thompsonJ T : Set Γ) := by
     intro w hw

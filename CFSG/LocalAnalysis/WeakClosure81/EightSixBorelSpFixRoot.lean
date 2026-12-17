@@ -27,9 +27,9 @@ variable {k n : ℕ} {F : Type} [Field F]
 
 theorem borel86_spr_fieldSp_spTransvection (σ : F ≃+* F) (v : Fin k ⊕ Fin k → F) (t : F) :
     fieldSp k F σ (spTransvection v t) = spTransvection (σ ∘ v) (σ t) := by
-  refine eq_of_spEnd_eq fun y => ?_
+  refine borel86_spn_ext fun y => ?_
   obtain ⟨z, rfl⟩ : ∃ z, σ ∘ z = y := ⟨fun i => σ.symm (y i), by ext i; simp⟩
-  rw [spEnd_fieldSp, spEnd_spTransvection, spEnd_spTransvection]
+  rw [RankThree.PartOne.spEnd_fieldSp, spEnd_spTransvection, spEnd_spTransvection]
   have h1 := CFSG.RankThree.PartOne.KCSpFull.spForm_comp_ringEquiv (r := k) σ z v
   ext i
   simp only [Function.comp, Pi.add_apply, Pi.smul_apply, smul_eq_mul, map_add, map_mul, h1]
@@ -149,7 +149,7 @@ theorem borel86_spr_mem_range_conj_two [Finite F] (hF : Nat.card F = 2 ^ n) (hn 
       (StatedProj (StatedSp 2 F)) :=
     even_symplectic_rank_two_inner_of_fixes_transvections (f := n) (by omega) hF a ha β hβ
   have hin : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (StatedSp 2 F) :=
-    (CFSG.ComponentClassification.OuterAutomorphisms.congr_mem_inner_iff πe α).mp hβin
+    (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv πe α).mp hβin
   simpa [CFSG.ComponentClassification.OuterAutomorphisms.inner] using hin
 
 theorem borel86_spr_mem_range_conj [Finite F] (hF : Nat.card F = 2 ^ n) (hn : 1 < n) (hk : 1 ≤ k)

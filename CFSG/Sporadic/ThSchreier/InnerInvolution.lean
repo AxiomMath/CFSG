@@ -5,15 +5,13 @@ public import CFSG.Sporadic.ThSchreier.AutAssembly
 public import CFSG.GroupTheory.LocalCores.PrimeSetCoreIsomorphism
 import CFSG.GroupTheory.PCore.Transport
 public import CFSG.Assembly.DichotomyDefs
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3 CFSG.Assembly.Dichotomy
-
-theorem assemblyPCore_eq (p : ℕ) (X : Type*) [Group X] :
-    CFSG.Assembly.pCore p X = CFSG.pCore p X := CFSG.Assembly.pCore_eq_pCore p X
 
 theorem charP_of_equiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H') {p : ℕ}
     (h : dichotomyCharP p H) : dichotomyCharP p H' := by
@@ -38,22 +36,9 @@ theorem oddCore_eq_bot_of_equiv {H H' : Type*} [Group H] [Group H'] [Finite H] [
   rw [CFSG.oddCore_eq_piCore] at h ⊢
   rw [← CFSG.LocalCores.prime_set_core_isomorphism e, h, Subgroup.map_bot]
 
-theorem centralizer_map_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (u : G) :
-    (Subgroup.centralizer {u}).map e.toMonoidHom = Subgroup.centralizer {e u} := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy.map e.toMonoidHom
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hx.eq
-
 @[expose] noncomputable def centralizerEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (u : G) : Subgroup.centralizer {u} ≃* Subgroup.centralizer {e u} :=
-  (e.subgroupMap _).trans (MulEquiv.subgroupCongr (centralizer_map_equiv e u))
+  (e.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e u))
 
 theorem charP_M :
     dichotomyCharP 2 ↥M := by
@@ -109,7 +94,7 @@ theorem nonempty_centralizer_equiv_M
     Nonempty (Subgroup.centralizer {u} ≃* ↥M) := by
   obtain ⟨g, rfl⟩ := isConj_iff.1 (hInv u hu)
   have e1 : Subgroup.centralizer {a} ≃* Subgroup.centralizer {g * a * g⁻¹} :=
-    ((MulAut.conj g).subgroupMap _).trans (MulEquiv.subgroupCongr (centralizer_map_conj g a))
+    ((MulAut.conj g).subgroupMap _).trans (MulEquiv.subgroupCongr (map_conj_cen g a))
   exact ⟨e1.symm.trans (MulEquiv.subgroupCongr hM)⟩
 
 theorem charP_oddCore_J

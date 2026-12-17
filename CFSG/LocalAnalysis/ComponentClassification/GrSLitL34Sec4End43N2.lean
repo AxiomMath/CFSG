@@ -40,7 +40,7 @@ theorem l34Lemma43HeldAutStep_of_inputs
     obtain ⟨F, hFJ, hF, hF8⟩ :=
       exists_isElemTwo_of_three_le_pRank (GrS5.three_le_pRank_of_l34 hL34)
     have hodd : Odd (Nat.card F) :=
-      (odd_card_map_pPrimeCore M).of_dvd_nat (card_dvd_of_le (hFJ.trans hJO))
+      (UnbalancedGS.odd_card_map_pPrimeCore_two M).of_dvd_nat (card_dvd_of_le (hFJ.trans hJO))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := hF.isPGroup.exists_card_eq
     rw [hk] at hodd hF8

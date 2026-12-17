@@ -125,7 +125,7 @@ theorem isTI_of_atMostTwo (hΔ : IsWeakTI R Δ)
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hne, hneq⟩ := hcon
-  obtain ⟨A, hA, hAg⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨A, hA, hAg⟩ := Set.ne_empty_iff_nonempty.1 hne
   have hgΔ : conjSet Δ g ≠ Δ := fun h => hneq (by rw [h, Set.inter_self])
   have hsec : ∀ P ∈ Δ, ∃ x : G, P ∈ conjSet Δ x ∧ conjSet Δ x ≠ Δ := by
     intro P hP

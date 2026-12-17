@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2K.Offender
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -36,7 +37,7 @@ theorem V_le_T : blockU L ≤ T := NatBlock.blockU_le_sylow H.le H.normal H.sylo
 theorem A_isElemAbelian : IsElemAbelian 2 A := H.max.2.1
 
 theorem A_comm {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a :=
-  isElemAbelian_comm' H.A_isElemAbelian ha hb
+  LocalAnalysis.RankThreeTheoremC.parity_comm H.A_isElemAbelian ha hb
 
 theorem offender_data :
     (A ⊓ Subgroup.centralizer (blockU L : Set G)).relIndex A = 2 ^ n ∧
@@ -57,7 +58,7 @@ theorem centralizer_blockU_eq :
     refine ⟨hxV, ?_⟩
     have hx2 : x ^ 2 = 1 := H.block.sq_eq_one_of_mem_blockU hxV
     have hZ : IsElemAbelian 2 (Subgroup.zpowers x) := by
-      refine isElemAbelian_of_forall' (fun a ha b hb => ?_) (fun a ha => ?_)
+      refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
       · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (Commute.zpow_zpow_self x i j).eq
@@ -99,7 +100,7 @@ theorem card_inf_centralizer :
   (A ⊓ Subgroup.centralizer (blockU L : Set G)) ⊔ blockU L
 
 theorem B_isElemAbelian : IsElemAbelian 2 (bGrp L A) := by
-  refine isElemAbelian_sup' (isElemAbelian_mono' H.A_isElemAbelian inf_le_left)
+  refine isElemAbelian_sup' (LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono H.A_isElemAbelian inf_le_left)
     H.block.isElemAbelian_blockU fun x hx y hy => ?_
   exact (Subgroup.mem_centralizer_iff.1 hx.2 y hy).symm
 
@@ -109,7 +110,7 @@ theorem B_le_T : bGrp L A ≤ T :=
 theorem card_B : Nat.card ↥(bGrp L A) = Nat.card ↥A := by
   have hcomm : ∀ x ∈ A ⊓ Subgroup.centralizer (blockU L : Set G), ∀ y ∈ blockU L,
       x * y = y * x := fun x hx y hy => (Subgroup.mem_centralizer_iff.1 hx.2 y hy).symm
-  have h1 := card_sup_mul_card_inf' hcomm
+  have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
   have hinf : (A ⊓ Subgroup.centralizer (blockU L : Set G)) ⊓ blockU L = blockU L ⊓ A := by
     ext x
     simp only [Subgroup.mem_inf]

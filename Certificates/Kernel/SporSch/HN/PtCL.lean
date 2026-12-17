@@ -7,6 +7,10 @@ public import CFSG.Certificates.Kernel.Spor.PWord
 public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
 public import Certificates.Data.CFSGNative.ONSchreier.Tools
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Certificates.Kernel.HNLocal.Mat
+import Certificates.Kernel.SporSch.HN.Pt2109
 
 public section
 
@@ -70,16 +74,6 @@ theorem chunk_list {r : RH}
   rw [← hf]
   exact chunk_img (IL := fun m => sliceP Q m) hW hm hT hN h hp h1 (by rw [hf]; exact h2)
 
-theorem countP_range (n : ℕ) (p : ℕ → Bool) :
-    (List.range n).countP p = ((Finset.range n).filter fun x => p x = true).card := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [List.range_succ, List.countP_append, ih, Finset.range_add_one, Finset.filter_insert]
-    by_cases hp : p n = true
-    · rw [ite_eq_left hp, Finset.card_insert_of_notMem (by simp), List.countP_singleton, ite_eq_left hp]
-    · rw [ite_eq_right hp, List.countP_singleton, ite_eq_right hp, Nat.add_zero]
-
 theorem subI_mat {W : ℕ} (hW : Canon 5 133 13 W) :
     Canon 5 133 13 (CFSG.KC.LL.HN.subI W) ∧ OM (CFSG.KC.LL.HN.subI W) = OM W - 1 := by
   have e : CFSG.KC.LL.HN.subI W = CFSG.KC.Ord.redP 13 CFSG.KD.OrdHN.L
@@ -87,7 +81,7 @@ theorem subI_mat {W : ℕ} (hW : Canon 5 133 13 W) :
     unfold CFSG.KC.LL.HN.subI
     congr 1
   rw [e]
-  exact CFSG.KS.HNLocal.subOne_sound CFSG.KD.OrdHN.consts hW
+  exact HNLocal.MatPf.subOne_sound' CFSG.KD.OrdHN.consts hW
 
 theorem countP_fix {t : Array ℕ}
     {r : RH} (ht : PRep hnsData.n t (permR r)) {W G v : ℕ} (hW : Canon 5 133 13 W)
@@ -98,7 +92,7 @@ theorem countP_fix {t : Array ℕ}
   obtain ⟨hs1, hs2⟩ := subI_mat hW
   have h := HNXP.card_fix_eq (T := CFSG.KD.LgHNX.TX) consts_parts.1 hs1
   rw [hG, hs] at h
-  rw [countP_range, ← h]
+  rw [CFSG.countP_range, ← h]
   refine congrArg Finset.card (Finset.filter_congr fun i hi => ?_)
   have hi' : i < nPts := Finset.mem_range.1 hi
   rw [hs2, ← PK_eq hi', Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero, hm, beq_iff_eq,
@@ -123,30 +117,6 @@ theorem fixSum_of {G lo n v lo' n' v' : ℕ} (h : Nat.beq (fixSum CFSG.KD.LgHNX.
   subst h1 h2 h3
   exact Nat.eq_of_beq_eq_true h
 
-theorem total8 {G v0 v1 v2 v3 v4 v5 v6 v7 : ℕ}
-    (h0 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 0 2227 = v0)
-    (h1 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 2227 2227 = v1)
-    (h2 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 4454 2227 = v2)
-    (h3 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 6681 2227 = v3)
-    (h4 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 8908 2227 = v4)
-    (h5 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 11135 2227 = v5)
-    (h6 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 13362 2227 = v6)
-    (h7 : fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G 15589 2224 = v7) :
-    ∑ b ∈ Finset.range 17813, fixLeaf CFSG.KD.LgHNX.TX 464 CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M [G] b
-      (hnxC b) = v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 := by
-  have z : ∑ b ∈ Finset.range 0, fixLeaf CFSG.KD.LgHNX.TX 464 CFSG.KD.LgHNX.CM3
-      CFSG.KD.LgHNX.M [G] b (hnxC b) = 0 := rfl
-  have s0 := HNXP.fixSum_add _ _ _ _ h0 z
-  have s1 := HNXP.fixSum_add _ _ _ _ h1 s0
-  have s2 := HNXP.fixSum_add _ _ _ _ h2 s1
-  have s3 := HNXP.fixSum_add _ _ _ _ h3 s2
-  have s4 := HNXP.fixSum_add _ _ _ _ h4 s3
-  have s5 := HNXP.fixSum_add _ _ _ _ h5 s4
-  have s6 := HNXP.fixSum_add _ _ _ _ h6 s5
-  have s7 := HNXP.fixSum_add _ _ _ _ h7 s6
-  rw [Nat.zero_add] at s7
-  exact s7
-
 theorem total8' {G a0 a1 a2 a3 a4 a5 a6 a7 n0 n1 n2 n3 n4 n5 n6 n7 v0 v1 v2 v3 v4 v5 v6 v7 : ℕ}
     (h0 : Nat.beq (fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G a0 n0) v0 = true)
     (h1 : Nat.beq (fixSum CFSG.KD.LgHNX.TX CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M G a1 n1) v1 = true)
@@ -162,7 +132,7 @@ theorem total8' {G a0 a1 a2 a3 a4 a5 a6 a7 n0 n1 n2 n3 n4 n5 n6 n7 v0 v1 v2 v3 v
     ∑ b ∈ Finset.range 17813, fixLeaf CFSG.KD.LgHNX.TX 464 CFSG.KD.LgHNX.CM3 CFSG.KD.LgHNX.M [G] b
       (hnxC b) = v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 := by
   obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, c0, c1, c2, c3, c4, c5, c6, c7⟩ := hb
-  exact total8 (fixSum_of h0 b0 c0 rfl) (fixSum_of h1 b1 c1 rfl) (fixSum_of h2 b2 c2 rfl)
+  exact HNPt2109.sum8 (fixSum_of h0 b0 c0 rfl) (fixSum_of h1 b1 c1 rfl) (fixSum_of h2 b2 c2 rfl)
     (fixSum_of h3 b3 c3 rfl) (fixSum_of h4 b4 c4 rfl) (fixSum_of h5 b5 c5 rfl)
     (fixSum_of h6 b6 c6 rfl) (fixSum_of h7 b7 c7 rfl)
 
@@ -170,7 +140,7 @@ theorem fix_listed {t : Array ℕ} {N : ℕ} {L : ℕ → ℕ}
     (hc : (List.range nPts).countP (fun x => t[x]! == x) = N)
     (hL : ∀ k < N, L k < nPts ∧ t[L k]! = L k) (hinj : ∀ k < N, ∀ k' < N, L k = L k' → k = k')
     {i : ℕ} (hi : i < nPts) (hf : t[i]! = i) : ∃ k < N, L k = i := by
-  rw [countP_range] at hc
+  rw [CFSG.countP_range] at hc
   have hsub : (Finset.range N).image L ⊆ (Finset.range nPts).filter fun x => (t[x]! == x) = true := by
     intro y hy
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hy
@@ -186,16 +156,6 @@ theorem fix_listed {t : Array ℕ} {N : ℕ} {L : ℕ → ℕ}
     exact ⟨hi, hf⟩
   obtain ⟨k, hk, e⟩ := Finset.mem_image.1 hm
   exact ⟨k, Finset.mem_range.1 hk, e⟩
-
-theorem incr_lt {N : ℕ} {L : ℕ → ℕ} (h : ∀ k, k + 1 < N → L k < L (k + 1)) :
-    ∀ i j, i < j → j < N → L i < L j := by
-  intro i j hij hj
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h1 | rfl
-    · exact lt_trans (ih h1 (by omega)) (h j hj)
-    · exact h i hj
 
 theorem sorted_pairwise : ∀ {L : List ℕ}, (L.zip L.tail).all (fun p => decide (p.1 < p.2)) = true →
     L.Pairwise (· < ·)
@@ -216,7 +176,7 @@ theorem sorted_lt {F : Array ℕ} (h : (F.toList.zip F.toList.tail).all (fun p =
     true) {i j : ℕ} (hij : i < j) (hj : j < F.size) : F[i]! < F[j]! := by
   have hp := List.pairwise_iff_getElem.1 (sorted_pairwise h) i j (by simp; omega) (by simpa using hj)
     hij
-  rw [HNXP.arr_get_toList, HNXP.arr_get_toList, getElem!_pos F.toList i (by simp; omega),
+  rw [CFSG.arr_get_toList, CFSG.arr_get_toList, getElem!_pos F.toList i (by simp; omega),
     getElem!_pos F.toList j (by simpa using hj)]
   exact hp
 

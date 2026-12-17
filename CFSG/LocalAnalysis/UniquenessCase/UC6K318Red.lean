@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,7 +21,7 @@ omit [Finite L] in
 theorem eq_top_of_isSolvable_quotient [Group.IsPerfect L] (N : Subgroup L) [N.Normal]
     (h : Group.IsSolvable (L ⧸ N)) : N = ⊤ := by
   by_contra hN
-  obtain ⟨g, -, hg⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hN)
+  obtain ⟨g, -, hg⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hN)
   have : Nontrivial (L ⧸ N) := ⟨⟨(g : L ⧸ N), 1, fun h1 => hg ((QuotientGroup.eq_one_iff g).1 h1)⟩⟩
   exact Group.IsPerfect.not_isSolvable (L ⧸ N) h
 
@@ -101,15 +102,6 @@ theorem le_centralizer_of_isPGroup_range [Group.IsPerfect L] {q : ℕ} [Fact q.P
   simp only [hc, MulAut.conjNormal_apply, MulAut.one_apply] at h2
   calc x * g = g * x * g⁻¹ * g := by rw [h2]
     _ = g * x := by group
-
-theorem pRank_le_of_le {q : ℕ} (hq : 1 < q) {Q Y : Subgroup L} (hQY : Q ≤ Y) (D : Subgroup Q) :
-    CFSG.pRank q D ≤ CFSG.Open.pRank q Y := by
-  rw [pRank_eq_open_pRank_top]
-  have hf : Function.Injective (Q.subtype.comp D.subtype) :=
-    Q.subtype_injective.comp D.subtype_injective
-  refine (pRank_le_map hq _ hf ⊤).trans (pRank_mono hq ?_)
-  rintro _ ⟨d, -, rfl⟩
-  exact hQY (d : Q).2
 
 theorem le_four_of_card_frattini {q : ℕ} [Fact q.Prime] {D : Type*} [Group D] [Finite D]
     (hD : IsPGroup q D) (hexp : ∀ x : D, x ^ q = 1) (hclass : commutator D ≤ center D)

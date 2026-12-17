@@ -121,7 +121,7 @@ theorem exists_component_of_diag [Finite G] (h : UnitaryFieldData 2 f K) (hn : 3
     rw [Set.mem_singleton_iff.mp he']
     exact hδE e (hE₀ he)
   have hsub := isSubnormal_map_blockSU hker hδe i
-  exact ⟨(TableBUE.blockSU (K := K) (n := f) V).map ψ, ⟨isSubnormal_le_of_assembly hsub, hsub,
+  exact ⟨(TableBUE.blockSU (K := K) (n := f) V).map ψ, ⟨IsSubnormal.le hsub, hsub,
     isQuasisimple_map_blockSU h hker hV3 hVq⟩, hJI.trans (Subgroup.map_mono (blockSU_mono hIV)),
     V.card, hV3, Or.inr (lieModel_map_blockSU h hker hV3 hVq)⟩
 

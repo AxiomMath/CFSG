@@ -173,7 +173,7 @@ theorem isSolvable_perpOf {Z E : Subgroup G} (h3 : ¬ 3 ∣ Nat.card Z)
   have hK2 : IsPGroup 2 K :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 E).to_le hKcore
   have hKq : IsQuasisimple (K ⧸ aschbacherSolvableCore 3 K) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423 hKZ
+    Sec18.quasisimple_of_mem_thetaComponentsIn hKZ
   have : Nontrivial ↥K := by
     have : Nontrivial (K ⧸ aschbacherSolvableCore 3 K) :=
       LocalCores.isQuasisimple_nontrivial hKq

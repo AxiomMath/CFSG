@@ -8,6 +8,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.PFsection2_7_11
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection7.PFsection7_8_b
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Basic.Complex.Basic
 
 namespace CFSG
 end CFSG
@@ -34,144 +36,6 @@ public theorem section14_eq_mul_of_pred_bounds {p q e : ℕ}
     e = p * q := by
   omega
 
-public theorem section14_scalarProduct_self_of_irreducibleCharacterOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  rw [hchar]
-  exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).1 hirr
-
-public theorem section14_scalarProduct_irreducible_eq_zero_of_ne
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hne : χ ≠ ψ) :
-    Section1.scalarProduct G χ ψ = 0 := by
-  rcases hχ with ⟨nχ, ρχ, hρχ, hχchar⟩
-  rcases hψ with ⟨nψ, ρψ, hρψ, hψchar⟩
-  exact Section1.scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
-    χ ψ ρχ ρψ hχchar hψchar hρχ hρψ hne
-
-public theorem section14_scalarProduct_self_signedIrreducible
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hε with rfl | rfl
-  · simpa using section14_scalarProduct_self_of_irreducibleCharacterOnGroup hμ
-  · calc
-      Section1.scalarProduct G ((-1 : ℂ) • μ) ((-1 : ℂ) • μ)
-          = (-1 : ℂ) * star (-1 : ℂ) * Section1.scalarProduct G μ μ := by
-              rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-              ring
-      _ = 1 := by
-              simp [section14_scalarProduct_self_of_irreducibleCharacterOnGroup hμ]
-
-public theorem section14_signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ ≠ 0) :
-    ψ = χ ∨ ψ = -χ := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  rcases hψ with ⟨δ, hδ, ν, hν, rfl⟩
-  by_cases hμν : μ = ν
-  · subst hμν
-    rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-    · left
-      simp
-    · right
-      simp
-    · right
-      simp
-    · left
-      simp
-  · have horth : Section1.scalarProduct G μ ν = 0 :=
-      section14_scalarProduct_irreducible_eq_zero_of_ne hμ hν hμν
-    exfalso
-    rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-    · exact hsp (by simpa using horth)
-    · have hzero : Section1.scalarProduct G μ (-ν) = 0 := by
-        rw [show (-ν : Section1.ClassFunction G) = (-1 : ℂ) • ν by
-              ext g
-              simp,
-            Section1.scalarProduct_smul_right]
-        simp [horth]
-      exact hsp (by simpa using hzero)
-    · have hzero : Section1.scalarProduct G (-μ) ν = 0 := by
-        rw [show (-μ : Section1.ClassFunction G) = (-1 : ℂ) • μ by
-              ext g
-              simp,
-            Section1.scalarProduct_smul_left]
-        simp [horth]
-      exact hsp (by simpa using hzero)
-    · have hzero : Section1.scalarProduct G (-μ) (-ν) = 0 := by
-        rw [show (-μ : Section1.ClassFunction G) = (-1 : ℂ) • μ by
-              ext g
-              simp,
-            show (-ν : Section1.ClassFunction G) = (-1 : ℂ) • ν by
-              ext g
-              simp,
-            Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-        simp [horth]
-      exact hsp (by simpa using hzero)
-
-public theorem section14_signedIrreducible_eq_of_scalarProduct_eq_one
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ = 1) :
-    ψ = χ := by
-  rcases section14_signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
-      hχ hψ (by simp [hsp]) with hEq | hEq
-  · exact hEq
-  · have hcontra : (-1 : ℂ) = 1 := by
-      calc
-        (-1 : ℂ) = Section1.scalarProduct G χ (-χ) := by
-            rw [show -χ = (-1 : ℂ) • χ by
-              ext g
-              simp]
-            rw [Section1.scalarProduct_smul_right,
-              section14_scalarProduct_self_signedIrreducible hχ]
-            simp
-        _ = 1 := by
-            rw [← hEq]
-            exact hsp
-    norm_num at hcontra
-
-public theorem section14_eq_neg_of_scalarProduct_eq_neg_one_signed
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ = -1) :
-    ψ = -χ := by
-  rcases section14_signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
-      hχ hψ (by simp [hsp]) with hEq | hEq
-  · have hself : Section1.scalarProduct G χ χ = 1 :=
-      section14_scalarProduct_self_signedIrreducible hχ
-    have hcontra : (1 : ℂ) = -1 := by
-      simpa [hEq, hself] using hsp
-    norm_num at hcontra
-  · exact hEq
-
-public theorem section14_signedIrreducible_conjugateCharacter
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-    Section3.IsSignedIrreducibleCharacter (Section1.conjugateCharacter χ) := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  refine ⟨ε, hε, Section1.conjugateCharacter μ,
-    Section1.isIrreducibleCharacterOnGroup_conjugateCharacter hμ, ?_⟩
-  rcases hε with rfl | rfl <;>
-    ext g <;> simp [Section1.conjugateCharacter]
-
 public theorem section14_scalarProduct_signedIrreducible_eq_neg_one_or_zero_or_one
     {G : Type u} [Group G] [Finite G]
     {χ ψ : Section1.ClassFunction G}
@@ -182,19 +46,19 @@ public theorem section14_scalarProduct_signedIrreducible_eq_neg_one_or_zero_or_o
         Section1.scalarProduct G χ ψ = 1 := by
   by_cases hzero : Section1.scalarProduct G χ ψ = 0
   · exact Or.inr (Or.inl hzero)
-  rcases section14_signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero
+  rcases Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
       hχ hψ hzero with hEq | hEq
   · right
     right
     rw [hEq]
-    exact section14_scalarProduct_self_signedIrreducible hχ
+    exact Section5.scalarProduct_self_of_signedIrreducible_pf54 hχ
   · left
     rw [hEq]
     rw [show (-χ : Section1.ClassFunction G) = (-1 : ℂ) • χ by
       ext g
       simp]
     rw [Section1.scalarProduct_smul_right,
-      section14_scalarProduct_self_signedIrreducible hχ]
+      Section5.scalarProduct_self_of_signedIrreducible_pf54 hχ]
     simp
 
 public theorem section14_scalarProduct_sign_of_diff_scalar_eq_one
@@ -209,11 +73,11 @@ public theorem section14_scalarProduct_sign_of_diff_scalar_eq_one
     Section1.scalarProduct G χ ψτ = 1 ∨
       Section1.scalarProduct G χ (Section1.conjugateCharacter ψτ) = -1 := by
   have hχSigned : Section3.IsSignedIrreducibleCharacter χ :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hχVirt hχSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hχVirt hχSelf
   have hconjSigned :
       Section3.IsSignedIrreducibleCharacter
         (Section1.conjugateCharacter ψτ) :=
-    section14_signedIrreducible_conjugateCharacter hψτ
+    Section5.isSignedIrreducibleCharacter_conjugateCharacter_pf59 hψτ
   let a : ℂ := Section1.scalarProduct G χ ψτ
   let b : ℂ :=
     Section1.scalarProduct G χ (Section1.conjugateCharacter ψτ)
@@ -237,7 +101,7 @@ public theorem section14_scalarProduct_sign_of_diff_scalar_eq_one
     exact (Section1.scalarProduct_star_swap (G := G)
       (Section1.conjugateCharacter ψτ) χ).symm
   have hdiff' : star a - star b = 1 := by
-    rw [Section5.scalarProduct_sub_left] at hdiff
+    rw [Section5.scalarProduct_sub_left_pf53] at hdiff
     rw [hswap₁, hswap₂] at hdiff
     simpa [a, b] using hdiff
   rcases ha with ha | ha | ha
@@ -274,9 +138,9 @@ public theorem section14_psiTau_signedIrreducible_of_hypothesis_14_10
     calc
       Section1.scalarProduct G (τM₁ ψ) (τM₁ ψ)
           = Section1.scalarProduct M ψ ψ := hIso ψ ψ hψspan hψspan
-      _ = 1 := section14_scalarProduct_self_of_irreducibleCharacterOnGroup hψirr
+      _ = 1 := Section1.scalarProduct_irreducibleCharacter_self hψirr
   have hsigned : Section3.IsSignedIrreducibleCharacter (τM₁ ψ) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself
   simpa [hψτ] using hsigned
 
 public theorem section14_phiTau_signedIrreducible_of_hypothesis_14_3
@@ -308,9 +172,9 @@ public theorem section14_phiTau_signedIrreducible_of_hypothesis_14_3
     calc
       Section1.scalarProduct G (τL₁ φ) (τL₁ φ)
           = Section1.scalarProduct L φ φ := hIso φ φ hφspan hφspan
-      _ = 1 := section14_scalarProduct_self_of_irreducibleCharacterOnGroup hφirr
+      _ = 1 := Section1.scalarProduct_irreducibleCharacter_self hφirr
   have hsigned : Section3.IsSignedIrreducibleCharacter (τL₁ φ) :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself
   simpa [hφτ] using hsigned
 
 public theorem section14_expansion_alternative_of_signed_remainder
@@ -325,14 +189,14 @@ public theorem section14_expansion_alternative_of_signed_remainder
     β = sum - ψτ ∨ β = sum + Section1.conjugateCharacter ψτ := by
   rcases hsp with hsp | hsp
   · have hψeq : ψτ = χ :=
-      section14_signedIrreducible_eq_of_scalarProduct_eq_one hχ hψτ hsp
+      Section5.signed_irreducible_eq_of_scalarProduct_eq_one_pf59 hχ hψτ hsp
     left
     simpa [hψeq] using hβ
   · have hconjSigned :
       Section3.IsSignedIrreducibleCharacter (Section1.conjugateCharacter ψτ) :=
-      section14_signedIrreducible_conjugateCharacter hψτ
+      Section5.isSignedIrreducibleCharacter_conjugateCharacter_pf59 hψτ
     have hconjEq : Section1.conjugateCharacter ψτ = -χ :=
-      section14_eq_neg_of_scalarProduct_eq_neg_one_signed hχ hconjSigned hsp
+      Section5.eq_neg_of_scalarProduct_eq_neg_one_signed_pf59 hχ hconjSigned hsp
     right
     rw [hβ, hconjEq]
     ext g
@@ -688,11 +552,11 @@ public theorem section14_betaInput_CFOn_typeIASet
         exact hlnotK hlKsub
       have hprincipal_zero : Section7.principalInducedCharacter M K l = 0 := by
         unfold Section7.principalInducedCharacter
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (K.subgroupOf M) (Section1.principalCharacter (K.subgroupOf M)) hlnotKsub
       have hψ_zero : ψ l = 0 := by
         rw [hψeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (K.subgroupOf M) θψ hlnotKsub
       simp [Section7.theorem_7_8_betaInput, Pi.sub_apply,
         hprincipal_zero, hψ_zero]
@@ -756,7 +620,7 @@ public theorem section14_betaInput_tau_principal_scalar_typeIASet
     change Section1.scalarProduct M
       (Section7.principalInducedCharacter M K - ψ)
         (Section1.principalCharacter M) = 1
-    rw [Section5.scalarProduct_sub_left,
+    rw [Section5.scalarProduct_sub_left_pf53,
       Section7.theorem_7_8_principalInduced_principal_scalar,
       hψ_principal]
     simp
@@ -860,33 +724,6 @@ public theorem section14_betaM_tau_isVirtualCharacter_of_hypothesis_14_10
       βM hβVirtOn
   simpa [Section2.virtualCharacterOfG, hτβ] using hDadeVirt
 
-public theorem section14_inducedFamilyNotation_insert_principal_of_punctured
-    {L : Type u} [Group L] [Finite L]
-    {H : Subgroup L}
-    {S : Finset (Section1.ClassFunction L)}
-    (hS : Section7.puncturedInducedFamily H S) :
-    Section7.inducedFamilyNotation H
-      (insert (Section1.inducedCF H (Section1.principalCharacter H)) S) := by
-  classical
-  intro χ
-  constructor
-  · intro hχ
-    rw [Finset.mem_insert] at hχ
-    rcases hχ with hχ | hχ
-    · refine ⟨Section1.principalCharacter H, ?_, ?_⟩
-      · exact Section3.principalCharacter_isIrreducibleCharacterOnGroup
-      · simp [hχ]
-    · rcases (hS χ).mp hχ with ⟨θ, hθirr, _hθne, hχeq⟩
-      exact ⟨θ, hθirr, hχeq⟩
-  · intro hχ
-    rcases hχ with ⟨θ, hθirr, hχeq⟩
-    rw [Finset.mem_insert]
-    by_cases hθ : θ = Section1.principalCharacter H
-    · left
-      rw [hχeq, hθ]
-    · right
-      exact (hS χ).mpr ⟨θ, hθirr, hθ, hχeq⟩
-
 public theorem section14_hypothesis_7_6_typeI_typeIASet_of_dade
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {L H : Subgroup G}
@@ -947,7 +784,7 @@ public theorem section14_theorem_7_8_hypothesis_of_typeI_punctured
   have hζchar : Section1.IsCharacter ζ := by
     rcases (hS ζ).mp hζmem with ⟨θ, hθirr, _hθne, rfl⟩
     exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ
-      (Section12.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθirr)
   have hnonempty : Section5.integerSpanOnNonempty S Section5.puncturedSet :=
     Section5.integerSpanOnNonempty_of_conjugate_pair hζmem hζbar hζne hζchar
   have hsrc : Section5.sourceVirtualCharacters S :=
@@ -1027,7 +864,7 @@ public theorem section14_frobenius_relIndex_two_mul_le_kernel_pred
       have hxbot : (x : L) ∈ (⊥ : Subgroup L) := by
         simpa [hcent_eq] using hxcent
       exact Subtype.ext (by simpa using hxbot)
-    exact section14_natCard_actor_dvd_group_card_sub_one hfree
+    exact Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   have hdvd : Nat.card R ∣ Nat.card H - 1 := by
     rw [hHsubcard] at hdvdSub
     exact hdvdSub
@@ -1223,7 +1060,7 @@ public theorem section14_theorem_14_11_2_col_odd_of_pf13_19_source
     (fun i j => ν j i) (fun i j => μ j i)
     (fun i => νsum i) (fun i => μsum i) δ' δ σ q p v u d c
     (K.relIndex M)
-    (section14_hypothesis_13_1_sourceData_swap hctx.1)
+    (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1)
     (section14_hypothesis_13_1_characterNotationDataFor_swap hnotation)
     hhyp
   rcases h111 with ⟨_hKgt, _hratio, hupper⟩
@@ -1534,7 +1371,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_source_bridge
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -1658,7 +1495,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_source_bridge
               ((a : ℂ) • Section7.theorem_7_8_weightedSum Mfam τM₁
                 (K.relIndex M)))
             (σ (ω ij.1 ij.2)) = 0 := by
-        rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+        rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
           Section1.scalarProduct_smul_left]
         rw [hprincipal_off ij hij, hMfam_orth ψ hψmem ij.1 ij.2,
           hweighted_orth ij]
@@ -1686,7 +1523,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_source_bridge
                 (Section1.scalarProduct G r (σ (ω ij.1 ij.2)))) ≤
           Section5.cfNormSq r := by
       simpa using
-        section14_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
+        Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
           (fun ij : Fin q × Fin p => σ (ω ij.1 ij.2)) horth_sigma r
     have huniv :
         (Finset.univ : Finset (Fin q × Fin p)) =
@@ -1807,7 +1644,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_without_111_source_bridg
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -1926,7 +1763,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_without_111_source_bridg
               ((a : ℂ) • Section7.theorem_7_8_weightedSum Mfam τM₁
                 (K.relIndex M)))
             (σ (ω ij.1 ij.2)) = 0 := by
-        rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+        rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
           Section1.scalarProduct_smul_left]
         rw [hprincipal_off ij hij, hMfam_orth ψ hψmem ij.1 ij.2,
           hweighted_orth ij]
@@ -1954,7 +1791,7 @@ public theorem section14_theorem_14_11_2_off_base_bound_without_111_source_bridg
                 (Section1.scalarProduct G r (σ (ω ij.1 ij.2)))) ≤
           Section5.cfNormSq r := by
       simpa using
-        section14_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
+        Section6.theorem_6_8_finite_orthonormal_coeff_normSq_sum_le_cfNormSq
           (fun ij : Fin q × Fin p => σ (ω ij.1 ij.2)) horth_sigma r
     have huniv :
         (Finset.univ : Finset (Fin q × Fin p)) =
@@ -2025,12 +1862,12 @@ public theorem section14_int_weighted_sigma_double_sum_isVirtualCharacter
       (∑ i : Fin q, ∑ j : Fin p,
         ((coeff i j : ℂ) • σ (ω i j))) := by
   classical
-  refine Section12.isVirtualCharacter_finset_sum
+  refine Section5.isVirtualCharacter_finset_sum_pf56
     (G := G) (s := (Finset.univ : Finset (Fin q)))
     (Φ := fun i : Fin q =>
       ∑ j : Fin p, ((coeff i j : ℂ) • σ (ω i j))) ?_
   intro i _hi
-  refine Section12.isVirtualCharacter_finset_sum
+  refine Section5.isVirtualCharacter_finset_sum_pf56
     (G := G) (s := (Finset.univ : Finset (Fin p)))
     (Φ := fun j : Fin p => ((coeff i j : ℂ) • σ (ω i j))) ?_
   intro j _hj
@@ -2039,7 +1876,7 @@ public theorem section14_int_weighted_sigma_double_sum_isVirtualCharacter
       (Section3.isVirtualCharacter_of_irreducibleCharacterOnGroup
         (hωirr i j))
   rw [Int.cast_smul_eq_zsmul ℂ]
-  exact Section12.isVirtualCharacter_zsmul (coeff i j) hbase
+  exact Section5.isVirtualCharacter_zsmul_pf56 (coeff i j) hbase
 
 public theorem section14_scalarProduct_self_eq_of_virtual_cfNormSq_nat
     {G : Type u} [Group G] [Finite G]
@@ -2047,7 +1884,7 @@ public theorem section14_scalarProduct_self_eq_of_virtual_cfNormSq_nat
     (hχVirt : Theory.Character.IsVirtualCharacter χ)
     (hχNorm : Section5.cfNormSq χ = (n : ℝ)) :
     Section1.scalarProduct G χ χ = (n : ℂ) := by
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hχVirt hχVirt with
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hχVirt hχVirt with
     ⟨z, hz⟩
   have hz_real : (z : ℝ) = (n : ℝ) := by
     unfold Section5.cfNormSq at hχNorm
@@ -2079,7 +1916,7 @@ public theorem section14_betaM_tau_self_scalar_of_hypothesis_14_10
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -2143,7 +1980,7 @@ public theorem section14_tauM1_psi_diff_conjugate_betaM_tau_scalar_of_hypothesis
       Section7.inducedFamilyNotation (K.subgroupOf M) MfullFam := by
     dsimp [MfullFam]
     simpa [Section7.principalInducedCharacter] using
-      (section14_inducedFamilyNotation_insert_principal_of_punctured
+      (Section13.theorem_13_5_inducedFamilyNotation_insert_principal_of_punctured
         (H := K.subgroupOf M) (S := Mfam) hPunctM)
   have h76M :
       Section7.hypothesis_7_6_statement (Section12.typeIASet M K)
@@ -2174,7 +2011,7 @@ public theorem section14_tauM1_psi_diff_conjugate_betaM_tau_scalar_of_hypothesis
   rcases Section7.theorem_7_8_beta_zeta_coeff_int h76M hDadeAgreeM h78M with
     ⟨a, hβψ⟩
   have hψchar : Section1.IsCharacter ψ :=
-    Section12.isCharacter_of_isIrreducibleCharacterOnGroup hψirr
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hψirr
   have hrel_ne : (K.relIndex M : ℂ) ≠ 0 := by
     have : (K.subgroupOf M).FiniteIndex := inferInstance
     have hrel : K.relIndex M ≠ 0 := by
@@ -2215,7 +2052,7 @@ public theorem section14_tauM1_psi_diff_conjugate_betaM_tau_scalar_of_hypothesis
             (τM₁ ψ) -
           Section1.scalarProduct G (Section7.theorem_7_8_beta M K τM ψ)
             (τM₁ (Section1.conjugateCharacter ψ)) := by
-            rw [Section5.scalarProduct_sub_right]
+            rw [Section5.scalarProduct_sub_right_pf53]
       _ = ((a : ℂ) - 1) - (a : ℂ) := by
             rw [hβψ, hβψbar]
       _ = -1 := by ring
@@ -2877,8 +2714,8 @@ public theorem section14_theorem_14_11_2_norm_one_remainder_self_diff_source_bri
           (G := G) (M := M) (K := K) (V := V) (Mfam := Mfam)
           (τM := τM) (τM₁ := τM₁) (ψ := ψ) (βM := βM) h1410
     change Section1.scalarProduct G (Sigma - τM βM) (Sigma - τM βM) = 1
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hSigmaSelf, hSigmaBeta, hBetaSigma, hBetaSelf]
     ring
   ·
@@ -2936,7 +2773,7 @@ public theorem section14_theorem_14_11_2_norm_one_remainder_self_diff_source_bri
     have hDiffSigma :
         Section1.scalarProduct G
             ((τM₁ ψ) - τM₁ (Section1.conjugateCharacter ψ)) Sigma = 0 := by
-      rw [Section5.scalarProduct_sub_left, hψSigma, hψbarSigma]
+      rw [Section5.scalarProduct_sub_left_pf53, hψSigma, hψbarSigma]
       ring
     have hConjTau :
         Section1.conjugateCharacter (τM₁ ψ) =
@@ -2951,7 +2788,7 @@ public theorem section14_theorem_14_11_2_norm_one_remainder_self_diff_source_bri
         (M := M) (K := K) (V := V) (Mfam := Mfam)
         (τM := τM) (τM₁ := τM₁) (ψ := ψ) (βM := βM) h1410Saved
     rw [hConjTau]
-    rw [Section5.scalarProduct_sub_right, hDiffSigma, hDiffBeta]
+    rw [Section5.scalarProduct_sub_right_pf53, hDiffSigma, hDiffBeta]
     ring
 
 public theorem section14_theorem_14_11_2_norm_one_remainder_norm_sign_source_bridge
@@ -3296,7 +3133,7 @@ public theorem section14_theorem_14_11_2_raw_coefficients_source_bridge
       ∀ i j, ∃ z : ℤ,
         Section1.scalarProduct G (τM βM) (σ (ω i j)) = (z : ℂ) := by
     intro i j
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hβVirt
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hβVirt
       (hσωVirt i j)
   let coeff : Fin q → Fin p → ℤ := fun i j =>
     Classical.choose (hcoeffInt i j)
@@ -4000,7 +3837,7 @@ public theorem section14_theorem_14_11_2_signed_expansion_source_bridge
       hctx h143 h1410 heta hKV hβMτ hψτ h111 heq with
     ⟨hlower, ε, hεsign, χ, hχVirt, hχSelf, hβrem, hsp⟩
   have hχSigned : Section3.IsSignedIrreducibleCharacter χ :=
-    Section5.signed_irreducible_of_virtual_norm_one_pf59 hχVirt hχSelf
+    Section3.signed_irreducible_of_virtual_norm_one_pf39 hχVirt hχSelf
   exact ⟨hlower, ε, hεsign,
     section14_expansion_alternative_of_signed_remainder
       hχSigned hψτSigned hβrem hsp⟩

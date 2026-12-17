@@ -88,7 +88,7 @@ private theorem ggRootKer_exists_coroot_not_dvd {I : Type} [Fintype I] [Decidabl
     have hd := hcon k
     rw [map_sub] at hd
     have hxy : coroot A k a = coroot A k b := by omega
-    have hkk : A k k = 2 := hA.apply_self k
+    have hkk : A k k = 2 := hA.isGeneralizedCartan.diag k
     rcases (by omega : coroot A k a = 0 ∨ coroot A k a = 1 ∨ coroot A k a = -1) with h0 | h0 | h0
     · exact Or.inl ⟨h0, hxy ▸ h0⟩
     all_goals
@@ -134,7 +134,7 @@ private theorem ggRootKer_exists_coroot_not_dvd {I : Type} [Fintype I] [Decidabl
         ggRootKer_cartanPair_smul_left, ggRootKer_cartanPair_smul_right, hqa, hqb, hab, hba]
       ring
     have hne : A x y ≠ 0 := hval ▸ ggRootKer_a2_pair_ne_zero Q hQ P hP
-    have hle := hA.apply_le_zero_of_ne hxy
+    have hle := hA.isGeneralizedCartan.offDiag_nonpos _ _ hxy
     have hmem := hA.apply_mul_apply_mem_of_ne hxy
     rw [← hsymm x y] at hmem
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
@@ -149,7 +149,7 @@ private theorem ggRootKer_exists_coroot_not_dvd {I : Type} [Fintype I] [Decidabl
   rw [← cartanPair_self] at hpos
   simp only [ggRootKer_cartanPair_add_right, cartanPair_single,
     coroot_single, map_add] at hpos
-  linarith [hA.apply_self i, hA.apply_self j, hA.apply_self l, hjoin i j hij, hjoin j i hij.symm,
+  linarith [hA.isGeneralizedCartan.diag i, hA.isGeneralizedCartan.diag j, hA.isGeneralizedCartan.diag l, hjoin i j hij, hjoin j i hij.symm,
     hjoin i l hil, hjoin l i hil.symm, hjoin j l hjl, hjoin l j hjl.symm]
 
 theorem ggRootKer_eq_of_rad {I : Type} [Fintype I] [DecidableEq I] {A : Matrix I I ℤ}

@@ -85,7 +85,7 @@ theorem phiT_gen {v : Additive V} (hv : ∀ τ : S6, sigma6 ι τ v = v) (b : Bo
         Additive V →ₗ[ZMod 2] Additive V).comp (phiT ι v) := by
     apply linearMap_ext_basis (d := 7)
     intro k
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [permL_single, phiT_single, phiT_single, ← mul_apply_eq_comp, ← map_mul]
     have h1 : gen7 b * tk k = tk ((gen7 b : Perm (Fin 7)) k) * j6 (evalG (cosW b k.val)) :=
       Subtype.ext (coset_rel b k)

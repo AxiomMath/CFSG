@@ -144,15 +144,15 @@ variable {F : Type} [Field F]
 
 theorem rootElt01_conj_mem_qLn (c : F) {g : SL3 F} (hg : g ∈ (qLn : Subgroup (SL3 F))) :
     rootElt 0 1 c * g * (rootElt 0 1 c)⁻¹ ∈ (qLn : Subgroup (SL3 F)) := by
-  obtain ⟨b, d, rfl⟩ := mem_qLn_iff_uniTri.mp hg
-  refine mem_qLn_iff_uniTri.mpr ⟨b + c * d, d, ?_⟩
+  obtain ⟨b, d, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp hg
+  refine ML3.mem_qLn_iff_uniTri.mpr ⟨b + c * d, d, ?_⟩
   rw [rootElt01_eq_uniTri, uniTri_inv, uniTri_mul, uniTri_mul]
   congr 1 <;> ring
 
 theorem rootElt10_conj_mem_qLn (c : F) {g : SL3 F} (hg : g ∈ (qLn : Subgroup (SL3 F))) :
     rootElt 1 0 c * g * (rootElt 1 0 c)⁻¹ ∈ (qLn : Subgroup (SL3 F)) := by
-  obtain ⟨b, d, rfl⟩ := mem_qLn_iff_uniTri.mp hg
-  refine mem_qLn_iff_uniTri.mpr ⟨b, d + c * b, ?_⟩
+  obtain ⟨b, d, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp hg
+  refine ML3.mem_qLn_iff_uniTri.mpr ⟨b, d + c * b, ?_⟩
   rw [← rootElt_neg]
   apply Subtype.ext
   rw [coe_mul_SL3, coe_mul_SL3, coe_rootElt (by decide), coe_rootElt (by decide), coe_uniTri,
@@ -225,18 +225,18 @@ theorem mem_of_normalizer_invariant [Finite F] [CharP F 2] {A : Subgroup (SL3 F)
         have := congrFun he1 0
         simpa [uniTri_mulVec] using this
       subst ha
-      exact mem_qLn_iff_uniTri.mpr ⟨b, d, rfl⟩
+      exact ML3.mem_qLn_iff_uniTri.mpr ⟨b, d, rfl⟩
     have hcard : Nat.card A' = Nat.card F ^ 2 := by
       rw [hA', ← hAc]
       exact Nat.card_congr (Subgroup.equivMapOfInjective A _
         (MulAut.conj x).injective).toEquiv.symm
     have : Finite (qLn : Subgroup (SL3 F)) := Nat.finite_of_card_ne_zero (by
-      rw [card_qLn]; exact pow_ne_zero _ Nat.card_pos.ne')
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_qLn, hcard])
+      rw [ML3.card_qLn]; exact pow_ne_zero _ Nat.card_pos.ne')
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [ML3.card_qLn, hcard])
   set e := Matrix.SpecialLinearGroup.toLin' x with he
   set S' : AddSubgroup (Fin 3 → F) := S.map (e : (Fin 3 → F) →+ (Fin 3 → F)) with hS'
   have hxS : ∀ y, ((x : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y = e y := fun y => by
-    simp [he, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp [he, Matrix.SpecialLinearGroup.toLin'_apply]
   have hconj : ∀ g : SL3 F, g ∈ Subgroup.normalizer (A' : Set (SL3 F)) → ∀ y ∈ S',
       ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y ∈ S' := by
     rintro g hg _ ⟨y, hy, rfl⟩
@@ -348,14 +348,14 @@ theorem exists_conj_eq_qLn [Finite F] [CharP F 2] {A : Subgroup (SL3 F)} (hA : I
       have := congrFun he1 0
       simpa [uniTri_mulVec] using this
     subst ha
-    exact mem_qLn_iff_uniTri.mpr ⟨b, d, rfl⟩
+    exact ML3.mem_qLn_iff_uniTri.mpr ⟨b, d, rfl⟩
   have hcard : Nat.card A' = Nat.card F ^ 2 := by
     rw [hA', ← hAc]
     exact Nat.card_congr (Subgroup.equivMapOfInjective A _
       (MulAut.conj x).injective).toEquiv.symm
   have : Finite (qLn : Subgroup (SL3 F)) := Nat.finite_of_card_ne_zero (by
-    rw [card_qLn]; exact pow_ne_zero _ Nat.card_pos.ne')
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_qLn, hcard])
+    rw [ML3.card_qLn]; exact pow_ne_zero _ Nat.card_pos.ne')
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [ML3.card_qLn, hcard])
 
 theorem dualMat_qLn_fix_iff (y : Fin 3 → F) :
     (∀ g ∈ (qLn : Subgroup (SL3 F)), dualMat g *ᵥ y = y) ↔ y 0 = 0 ∧ y 1 = 0 := by
@@ -369,7 +369,7 @@ theorem dualMat_qLn_fix_iff (y : Fin 3 → F) :
     simp at e1 e2
     exact ⟨e1, e2⟩
   · rintro ⟨h0, h1⟩ g hg
-    obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hg
+    obtain ⟨b, c, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp hg
     rw [dualMat, uniTri_inv, coe_uniTri]
     funext k
     fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h0, h1]
@@ -395,8 +395,8 @@ theorem diagLn_mem_normalizer_qLn (l : F) (hl : l ≠ 0) :
   have key : ∀ (l : F) (hl : l ≠ 0), ∀ g ∈ (qLn : Subgroup (SL3 F)),
       diagLn l hl * g * (diagLn l hl)⁻¹ ∈ (qLn : Subgroup (SL3 F)) := by
     intro l hl g hg
-    obtain ⟨b, c, rfl⟩ := mem_qLn_iff_uniTri.mp hg
-    refine mem_qLn_iff_uniTri.mpr ⟨b * l, l * c * l, ?_⟩
+    obtain ⟨b, c, rfl⟩ := ML3.mem_qLn_iff_uniTri.mp hg
+    refine ML3.mem_qLn_iff_uniTri.mpr ⟨b * l, l * c * l, ?_⟩
     have hinv : (diagLn l hl)⁻¹ = diagLn l⁻¹ (inv_ne_zero hl) := by
       rw [inv_eq_iff_mul_eq_one]
       apply Subtype.ext

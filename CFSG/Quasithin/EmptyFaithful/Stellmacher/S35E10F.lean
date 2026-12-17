@@ -77,12 +77,12 @@ theorem lam_symm (hS : Sit H M S) (hR : ClaimR H M) (h9 : Claim9 H M) (h8a : Cla
   have hne := hZB α hα hαZ
   have hle1 : ⁅B, Zv α⁆ ≤ Zv β := by
     rw [Subgroup.commutator_comm]
-    exact (Subgroup.commutator_mono (Zv_le_Vn hα) hBQ).trans (comm_Vn_Qv hS hvβ).le
+    exact (Subgroup.commutator_mono (S34.Zv_le_Vn_nbr hα) hBQ).trans (comm_Vn_Qv hS hvβ).le
   have hle2 : Zv β ≤ ⁅B, Zv α⁆ := le_of_ne_bot (hS.cardZ5 β hvβ) hle1 hne
   have hle3 : ⁅B, Zv α⁆ ≤ Vn α' := by
     rw [Subgroup.commutator_le]
     intro b hb' z hz
-    have hzs : z ∈ stab α' := (PD_Vn_le_stab hS hp).1 (Zv_le_Vn hα hz)
+    have hzs : z ∈ stab α' := (PD_Vn_le_stab hS hp).1 (S34.Zv_le_Vn_nbr hα hz)
     have h : z * b⁻¹ * z⁻¹ ∈ Vn α' :=
       (Subgroup.mem_normalizer_iff.mp (Vn_normal α' hzs) _).mp ((Vn α').inv_mem (hB hb'))
     have e : ⁅b, z⁆ = b * (z * b⁻¹ * z⁻¹) := by rw [commutatorElement_def]; group

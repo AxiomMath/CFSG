@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.F106.OddRadAt
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.RankThree.PartOne.F106
 
 open CFSG
 open scoped commutatorElement
-
-theorem eqLocus_conj_eq_centralizer {T : Type*} [Group T] (t : T) :
-    ((MulAut.conj t : MulAut T) : T →* T).eqLocus (MonoidHom.id T) = Subgroup.centralizer {t} := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  show (MulAut.conj t) x = x ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    exact ((mul_inv_eq_iff_eq_mul.1 h).symm)
-  · intro h
-    rw [← h, mul_inv_cancel_right]
 
 theorem card_radical_residual_of_embedding {T M : Type*} [Group T] [Group M] (ι : T →* M)
     (hι : Function.Injective ι) (t : T) :
@@ -101,7 +91,7 @@ theorem card_radical_residual_of_simple_commutator {Y : Type*} [Group Y] [Finite
   let e : ↥(perfectResidual Y) ≃* ↥(commutator Y) := MulEquiv.subgroupCongr hres
   have : IsSimpleGroup ↥(perfectResidual Y) := e.isSimpleGroup
   have hnsol : ¬ Group.IsSolvable ↥(perfectResidual Y) := fun hsol =>
-    CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect (G := ↥(commutator Y))
+    AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect (K := ↥(commutator Y))
       (Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective)
   have hnorm : (solvableRadical ↥(perfectResidual Y)).Normal := inferInstance
   have hsol : Group.IsSolvable ↥(solvableRadical ↥(perfectResidual Y)) :=
@@ -150,20 +140,6 @@ theorem factorization_eq_of_sylow_le {M : Type*} [Group M] [Finite M] {p : ℕ} 
   refine le_antisymm ?_ ((Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').2 h4 p)
   exact (hp.out.pow_dvd_iff_le_factorization Nat.card_pos.ne').1 (h1 ▸ h3 ▸ h2)
 
-theorem isPerfect_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hb, Subgroup.mem_bot, commutatorElement_def] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact ht
-
 theorem card_radical_residual_of_simple_perfect {Y : Type*} [Group Y] [Finite Y]
     [IsSimpleGroup Y] (hp : Group.IsPerfect Y) :
     Nat.card ↥(solvableRadical ↥(perfectResidual Y)) = 1 := by
@@ -177,47 +153,6 @@ theorem card_radical_residual_of_simple_perfect {Y : Type*} [Group Y] [Finite Y]
 theorem card_radical_residual_of_simple_nonabelian {Y : Type*} [Group Y] [Finite Y]
     [IsSimpleGroup Y] (h : ∃ a b : Y, a * b ≠ b * a) :
     Nat.card ↥(solvableRadical ↥(perfectResidual Y)) = 1 :=
-  card_radical_residual_of_simple_perfect (isPerfect_of_simple_nonabelian h)
-
-theorem exists_noncomm_of_perfect {T : Type*} [Group T] [Nontrivial T] (hp : Group.IsPerfect T) :
-    ∃ a b : T, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨g, hg⟩ := exists_ne (1 : T)
-  have hc : commutator T = ⊤ := hp.commutator_eq_top
-  have hb : commutator T ≤ ⊥ := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_def, hcon a b]
-    group
-  have hg' : g ∈ commutator T := by
-    rw [hc]
-    exact Subgroup.mem_top g
-  exact hg (Subgroup.mem_bot.1 (hb hg'))
-
-theorem center_eq_bot_of_simple_nonabelian {T : Type*} [Group T] [IsSimpleGroup T]
-    (h : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases (inferInstance : (Subgroup.center T).Normal).eq_bot_or_eq_top with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center T := by
-      rw [ht]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem orderOf_conj_eq {T : Type*} [Group T] (hc : Subgroup.center T = ⊥) (t : T) :
-    orderOf (MulAut.conj t) = orderOf t := by
-  have hinj : Function.Injective (MulAut.conj : T →* MulAut T) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro t ht
-    have h1 : ∀ g : T, g * t = t * g := fun g => by
-      have h2 : (MulAut.conj t) g = g := by rw [MonoidHom.mem_ker.1 ht]; rfl
-      rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at h2
-      exact h2.symm
-    have h3 : t ∈ Subgroup.center T := Subgroup.mem_center_iff.2 h1
-    rw [hc] at h3
-    exact h3
-  exact orderOf_injective _ hinj t
+  card_radical_residual_of_simple_perfect (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup h)
 
 end CFSG.RankThree.PartOne.F106

@@ -1,14 +1,13 @@
 module
 
 public import CFSG.Permutation.FinPackWalk
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.MS93.S38EAPack
 
 open Equiv CFSG.Permutation.FinPack
-
-theorem h16 : 6 ≤ 16 := by norm_num
 
 theorem enc_one : enc (1 : Perm (Fin 6)) = 5517840 := by decide +kernel
 
@@ -48,19 +47,19 @@ theorem mem_invCodes {σ : Perm (Fin 6)} (h : σ * σ = 1 ∧ Perm.sign σ = 1 �
     enc σ ∈ invCodes := by
   have hw := walkK_sound qInv_walk σ
   have h1 : Nat.beq (mulK 6 (enc σ) (enc σ)) 5517840 = true := by
-    rw [← enc_mul h16, ← enc_one]
-    exact (beq_enc_iff h16).2 h.1
-  have h2 : evenK 6 (enc σ) = true := (sign_eq_one_iff_evenK h16 σ).1 h.2.1
+    rw [← enc_mul six_le, ← enc_one]
+    exact (beq_enc_iff six_le).2 h.1
+  have h2 : evenK 6 (enc σ) = true := (sign_eq_one_iff_evenK six_le σ).1 h.2.1
   have h3 : Nat.beq (enc σ) 5517840 = false := by
     rw [← enc_one]
-    exact beq_enc_false h16 h.2.2
+    exact beq_enc_false six_le h.2.2
   rw [qInv.eq_1, h1, h2, h3] at hw
   simp only [Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or] at hw
   exact memK_iff.1 hw
 
 theorem rd_beq_iff (σ : Perm (Fin 6)) (i j : Fin 6) :
     Nat.beq (rd (enc σ) i) j = true ↔ σ i = j := by
-  rw [rd_enc h16, Nat.beq_eq]
+  rw [rd_enc six_le, Nat.beq_eq]
   exact Fin.val_inj
 
 theorem rd_beq_false (σ : Perm (Fin 6)) (i j : Fin 6) :
@@ -94,7 +93,7 @@ theorem exists_two_moved {σ : Perm (Fin 6)} (h : σ * σ = 1 ∧ Perm.sign σ =
   refine ⟨⟨i, hi⟩, ⟨k, hk⟩, (rd_beq_false σ ⟨i, hi⟩ ⟨i, hi⟩).1 h1,
     (rd_beq_false σ ⟨k, hk⟩ ⟨k, hk⟩).1 h2, (beq_val_false ⟨k, hk⟩ ⟨i, hi⟩).1 h3, ?_⟩
   have h4' : Nat.beq ((⟨k, hk⟩ : Fin 6) : ℕ) (σ ⟨i, hi⟩ : ℕ) = false := by
-    rw [← rd_enc h16 σ ⟨i, hi⟩]
+    rw [← rd_enc six_le σ ⟨i, hi⟩]
     exact h4
   exact (beq_val_false _ _).1 h4'
 
@@ -108,13 +107,13 @@ theorem exists_ne {σ₁ σ₂ : Perm (Fin 6)} (h₁ : σ₁ * σ₁ = 1 ∧ Per
     (h₂ : σ₂ * σ₂ = 1 ∧ Perm.sign σ₂ = 1 ∧ σ₂ ≠ 1) (hne : σ₁ ≠ σ₂) :
     ∃ i, σ₂ i ≠ i ∧ σ₁ i ≠ σ₂ i := by
   have hc := allK_iff.1 (allK_iff.1 ne_check _ (mem_invCodes h₁)) _ (mem_invCodes h₂)
-  rw [qNe.eq_1, beq_enc_false h16 hne, Bool.false_or] at hc
+  rw [qNe.eq_1, beq_enc_false six_le hne, Bool.false_or] at hc
   obtain ⟨i, hi, hf⟩ := exLtK_iff.1 hc
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hf
   obtain ⟨h1, h2⟩ := hf
   refine ⟨⟨i, hi⟩, (rd_beq_false σ₂ ⟨i, hi⟩ ⟨i, hi⟩).1 h1, fun e => ?_⟩
   have h3 : rd (enc σ₁) i = rd (enc σ₂) i := by
-    rw [rd_enc h16 σ₁ ⟨i, hi⟩, rd_enc h16 σ₂ ⟨i, hi⟩, e]
+    rw [rd_enc six_le σ₁ ⟨i, hi⟩, rd_enc six_le σ₂ ⟨i, hi⟩, e]
   rw [h3, Nat.beq_refl] at h2
   exact absurd h2 (by decide)
 

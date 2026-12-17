@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage4.LocalAssembly
 public import CFSG.GH74.GLS.Stage4.RestSetupRank
 public import CFSG.GH74.GLS.IVK.Prod.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -47,34 +48,6 @@ theorem exists_SL2_quaternion_pair (F : Type) [Field F] [Finite F] (hodd : Odd (
       _ = OddFieldSL2.minusIdentity F * (OddFieldSL2.secondGenerator F a b hab *
             OddLinearNormals.quarterTurn F) :=
           hcen (OddFieldSL2.secondGenerator F a b hab * OddLinearNormals.quarterTurn F)
-
-theorem mem_sup_iff_of_comm {G : Type} [Group G] {K₁ K₂ : Subgroup G}
-    (hcomm : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) (x : G) :
-    x ∈ K₁ ⊔ K₂ ↔ ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ K₁, ∃ b ∈ K₂, x = a * b}
-        one_mem' := ⟨1, K₁.one_mem, 1, K₂.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', K₁.mul_mem ha ha', b * b', K₂.mul_mem hb hb', ?_⟩
-          calc a * b * (a' * b') = a * (b * a') * b' := by group
-            _ = a * (a' * b) * b' := by rw [← hcomm a' ha' b hb]
-            _ = a * a' * (b * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, K₁.inv_mem ha, b⁻¹, K₂.inv_mem hb, ?_⟩
-          have := hcomm a ha b⁻¹ (K₂.inv_mem hb)
-          calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-            _ = a⁻¹ * b⁻¹ := by
-              have h1 : a⁻¹ * b⁻¹ = (b * a)⁻¹ := (mul_inv_rev b a).symm
-              rw [h1, ← hcomm a ha b hb, mul_inv_rev] }
-    have hle : K₁ ⊔ K₂ ≤ S := sup_le (fun a ha => ⟨a, ha, 1, K₂.one_mem, by simp⟩)
-      (fun b hb => ⟨1, K₁.one_mem, b, hb, by simp⟩)
-    exact hle hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
 
 theorem eq_one_or_eq_of_central {G : Type} [Group G] {K : Subgroup G} {F : Type} [Field F]
     (e : ↥K ≃* Matrix.SpecialLinearGroup (Fin 2) F) {a : G} (haK : a ∈ K)
@@ -188,7 +161,7 @@ theorem z_mem_inter_of_pRank_le {G : Type} [Group G] [Finite G] {K₁ K₂ : Sub
   have hae₂ : e₂ ⟨a, ha₂⟩ = OddFieldSL2.minusIdentity F₂ :=
     (CFSG.GH74.GLS.IVK.sl_central_involution e₂ ⟨a, ha₂⟩ hord₂
       (fun k => Subtype.ext (hcomm a ha₁ k k.2).symm)).2
-  obtain ⟨k₁, hk₁, k₂, hk₂, hzk⟩ := (mem_sup_iff_of_comm hcomm z).1 hzmem
+  obtain ⟨k₁, hk₁, k₂, hk₂, hzk⟩ := (mem_sup_iff_of_comm' hcomm z).1 hzmem
   have hk₁c : ∀ y ∈ K₁, y * k₁ = k₁ * y := by
     intro y hy
     have h1 := hzK y (Subgroup.mem_sup_left hy)

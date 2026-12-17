@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherRankOneSchreier
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -10,35 +11,6 @@ namespace CFSG.AGLEmbedding.UnitaryModel
 
 open CFSG.BenderSuzuki.MatrixGroups CFSG.UnitaryThreeRecognition.Model
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem isSolvable_of_stabilizer {Γ : Type*} [Group Γ] (U : Subgroup Γ)
-    (hB : Group.IsSolvable ↥(Subgroup.normalizer (U : Set Γ)))
-    (hO : Group.IsSolvable (Outer Γ)) (A : Subgroup (MulAut Γ))
-    (hA : ∀ α ∈ A, U.map α.toMonoidHom = U) : Group.IsSolvable A := by
-  set S₀ : Subgroup Γ := A.comap (MulAut.conj : Γ →* MulAut Γ) with hS₀
-  have hle : S₀ ≤ Subgroup.normalizer (U : Set Γ) := by
-    intro x hx
-    have h1 := hA _ hx
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    have h2 : (MulAut.conj x) y ∈ U ↔ y ∈ U := by
-      conv_lhs => rw [← h1]
-      rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-    rw [← h2]
-    simp [MulAut.conj_apply]
-  have : Group.IsSolvable S₀ :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-  let f : S₀ →* A := ((MulAut.conj : Γ →* MulAut Γ).comp S₀.subtype).codRestrict A fun x => x.2
-  let g : A →* Outer Γ := (QuotientGroup.mk' (inner Γ)).comp A.subtype
-  refine Group.isSolvable_of_ker_le_range f g ?_
-  intro α hα
-  rw [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff] at hα
-  obtain ⟨x, hx⟩ := hα
-  refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
-  show (MulAut.conj : Γ →* MulAut Γ) x ∈ A
-  rw [hx]
-  exact α.2
 
 section Borel
 
@@ -131,7 +103,7 @@ theorem kFactUnitarySylowNormalizerSolvable : KFactUnitarySylowNormalizerSolvabl
   have hmodel := UnitaryModel.statedClassicalModel hd h
   obtain ⟨-, hf, hq, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ := UnitaryModel.exists_equiv_psu hmodel
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set (ProjectiveSpecialUnitaryMatrixGroup J)) := by
     rw [Subgroup.map_equiv_normalizer_eq, he', hS]
@@ -145,7 +117,7 @@ theorem kFactUnitarySylowNormalizerSolvable : KFactUnitarySylowNormalizerSolvabl
         (MulEquiv.subgroupCongr hN)).toMonoidHom)
       ((Subgroup.equivMapOfInjective _ e'.toMonoidHom e'.injective).trans
         (MulEquiv.subgroupCongr hN)).injective
-  exact UnitaryModel.isSolvable_of_stabilizer (U : Subgroup L) hB
+  exact ReeModel.isSolvable_of_stabilizer (U : Subgroup L) hB
     (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_rank_one_classical_model_schreier
       hmodel).2 A hA
 

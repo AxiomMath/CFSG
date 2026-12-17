@@ -6,6 +6,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.QdSLPCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.QdSLNotInvolvedOfDihedralSylowTwo
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 namespace CFSG
 end CFSG
@@ -39,15 +43,6 @@ namespace CFSG.Glauberman
 universe u
 
 /-! ## Explicit quaternion subgroup of `SL₂(p)` -/
-
-/-- For every prime `p`, `ZMod p` contains `a,b` with `a² + b² = -1`. -/
-private theorem exists_qd_parameters {p : ℕ} [Fact p.Prime] :
-    ∃ a b : ZMod p, a ^ 2 + b ^ 2 = -1 := by
-  rcases Nat.sq_add_sq_zmodEq p (-1) with ⟨a, b, _ha, _hb, hab⟩
-  refine ⟨(a : ZMod p), (b : ZMod p), ?_⟩
-  have hc := (ZMod.intCast_eq_intCast_iff
-    ((a : ℤ) ^ 2 + (b : ℤ) ^ 2) (-1) p).2 hab
-  simpa using hc
 
 /-- The quaternion generator `i` in `SL₂(p)`. -/
 private def qi {p : ℕ} [Fact p.Prime] : qdSL p :=
@@ -94,22 +89,6 @@ private lemma qi_mul_qj {p : ℕ} [Fact p.Prime]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-private lemma neg_one_ne_one_qdSL {p : ℕ} [Fact p.Prime]
-    (hpodd : p ≠ 2) : -(1 : qdSL p) ≠ 1 := by
-  intro h
-  have hentry := congrArg
-    (fun A : qdSL p => (A : Matrix (Fin 2) (Fin 2) (ZMod p)) 0 0) h
-  have hz : (-1 : ZMod p) = 1 := by simpa using hentry
-  have htwo : (2 : ZMod p) = 0 := by
-    calc
-      (2 : ZMod p) = 1 + 1 := by norm_num
-      _ = -1 + 1 := by rw [hz]
-      _ = 0 := neg_add_cancel 1
-  have hpdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp htwo
-  rcases (Nat.dvd_prime Nat.prime_two).mp hpdiv with hp1 | hp2
-  · exact (Fact.out : p.Prime).ne_one hp1
-  · exact hpodd hp2
-
 private lemma qi_inv {p : ℕ} [Fact p.Prime] :
     (qi (p := p))⁻¹ = -qi := by
   apply inv_eq_of_mul_eq_one_right
@@ -136,98 +115,13 @@ private lemma qi_order {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
   change orderOf (qi (p := p)) = 2 ^ 2
   apply orderOf_eq_prime_pow (p := 2) (n := 1)
   · intro h
-    apply neg_one_ne_one_qdSL hpodd
+    apply GorensteinWalter.neg_one_ne_one_qdSL hpodd
     rw [← qi_sq]
     exact h
   · calc
       qi ^ (2 ^ 2) = (qi ^ 2) ^ 2 := by rw [← pow_mul]; norm_num
       _ = (-(1 : qdSL p)) ^ 2 := by rw [qi_sq]
       _ = 1 := by simp
-
-private lemma pow_val_add_eq {D : Type*} [Group D] [Finite D]
-    {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hcong : (i.val + j.val) % n ≡ i.val + j.val [MOD n] :=
-    Nat.mod_modEq (i.val + j.val) n
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  calc
-    ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % n) := by
-      rw [ZMod.val_add (n := n) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
-
-private lemma pow_val_sub_zpow {D : Type*} [Group D] [Finite D]
-    {ρ : D} {n : ℕ} (hn : orderOf ρ = n)
-    (i j : ZMod n) : ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hji : (i + (j - i) : ZMod n) = j := by
-    simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % n := by
-    calc
-      j.val = (i + (j - i) : ZMod n).val := by rw [hji]
-      _ = (i.val + (j - i).val) % n := ZMod.val_add (n := n) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD n] := by
-    rw [hval]
-    exact Nat.mod_modEq _ _
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc
-      ρ ^ j.val = ρ ^ (i.val + (j - i).val) :=
-        pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc
-    ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-      rw [← zpow_natCast (a := ρ) (n := i.val),
-        ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-        ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-      rw [← zpow_add]
-      congr 1
-      ring
-
-private lemma rel_zpow_mul {D : Type*} [Group D] {ρ σ : D}
-    (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    σ * ρ ^ t = ρ ^ (-(t : ℤ)) * σ := by
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      have h' : σ * ρ = ρ⁻¹ * σ := by
-        simpa [mul_assoc] using congrArg (fun x : D => x * σ) hrel
-      calc
-        σ * ρ ^ (t + 1) = σ * (ρ ^ t * ρ) := by rw [pow_succ]
-        _ = (σ * ρ ^ t) * ρ := by rw [mul_assoc]
-        _ = (ρ ^ (-(t : ℤ)) * σ) * ρ := by rw [ih]
-        _ = ρ ^ (-(t : ℤ)) * (σ * ρ) := by rw [mul_assoc]
-        _ = ρ ^ (-(t : ℤ)) * (ρ⁻¹ * σ) := by rw [h']
-        _ = (ρ ^ (-(t : ℤ)) * ρ⁻¹) * σ := by rw [mul_assoc]
-        _ = ρ ^ (-((t + 1 : ℕ) : ℤ)) * σ := by
-          rw [← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => ρ ^ e * σ) (by omega)
-
-private lemma pow_mul_rel {D : Type*} [Group D] {ρ σ : D}
-    (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have hconjInv : σ * ρ⁻¹ * σ⁻¹ = ρ := by
-    have h := congrArg Inv.inv hrel
-    simpa [mul_assoc] using h
-  have hρσ : ρ * σ = σ * ρ⁻¹ := by
-    calc
-      ρ * σ = (σ * ρ⁻¹ * σ⁻¹) * σ := by rw [hconjInv]
-      _ = σ * ρ⁻¹ := by group
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      calc
-        ρ ^ (t + 1) * σ = (ρ ^ t * ρ) * σ := by rw [pow_succ]
-        _ = ρ ^ t * (ρ * σ) := by rw [mul_assoc]
-        _ = ρ ^ t * (σ * ρ⁻¹) := by rw [hρσ]
-        _ = (ρ ^ t * σ) * ρ⁻¹ := by rw [mul_assoc]
-        _ = (σ * ρ ^ (-(t : ℤ))) * ρ⁻¹ := by rw [ih]
-        _ = σ * ρ ^ (-((t + 1 : ℕ) : ℤ)) := by
-          rw [mul_assoc, ← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => σ * ρ ^ e) (by omega)
 
 /-- The quaternion subgroup of `SL₂(p)` used for odd `p`. -/
 private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
@@ -245,7 +139,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
       qj_conj_qi a b hab
     rintro (i | i) (j | j)
     · change qi ^ (i + j).val = qi ^ i.val * qi ^ j.val
-      exact pow_val_add_eq hn i j
+      exact pow_val_add_eq' hn i j
     · change qj a b hab * qi ^ (j - i).val =
         qi ^ i.val * (qj a b hab * qi ^ j.val)
       symm
@@ -253,7 +147,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
         qi ^ i.val * (qj a b hab * qi ^ j.val) =
             (qi ^ i.val * qj a b hab) * qi ^ j.val := by rw [mul_assoc]
         _ = (qj a b hab * qi ^ (-(i.val : ℤ))) * qi ^ j.val := by
-          rw [pow_mul_rel hrel i.val]
+          rw [pow_mul_rel' hrel i.val]
         _ = qj a b hab *
             (qi ^ (-(i.val : ℤ)) * qi ^ (j.val : ℤ)) := by
           rw [mul_assoc, zpow_natCast]
@@ -261,10 +155,10 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
           rw [← zpow_add]
           congr 2
           ring
-        _ = qj a b hab * qi ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+        _ = qj a b hab * qi ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
     · change qj a b hab * qi ^ (i + j).val =
         (qj a b hab * qi ^ i.val) * qi ^ j.val
-      rw [pow_val_add_eq hn]
+      rw [pow_val_add_eq' hn]
       simp [mul_assoc]
     · change qi ^ (((2 : ZMod 4) + j - i).val) =
         (qj a b hab * qi ^ i.val) * (qj a b hab * qi ^ j.val)
@@ -273,7 +167,7 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
         (qj a b hab * qi ^ i.val) * (qj a b hab * qi ^ j.val) =
             qj a b hab * (qi ^ i.val * qj a b hab) * qi ^ j.val := by group
         _ = qj a b hab * (qj a b hab * qi ^ (-(i.val : ℤ))) *
-            qi ^ j.val := by rw [pow_mul_rel hrel i.val]
+            qi ^ j.val := by rw [pow_mul_rel' hrel i.val]
         _ = (qj a b hab) ^ 2 *
             (qi ^ (-(i.val : ℤ)) * qi ^ (j.val : ℤ)) := by
           rw [pow_two]
@@ -285,10 +179,10 @@ private def quaternionToQdSL {p : ℕ} [Fact p.Prime]
           rw [← zpow_add]
           congr 2
           ring
-        _ = qi ^ 2 * qi ^ (j - i).val := by rw [pow_val_sub_zpow hn i j]
+        _ = qi ^ 2 * qi ^ (j - i).val := by rw [pow_val_sub_zpow' hn i j]
         _ = qi ^ ((2 : ZMod 4) + (j - i)).val := by
           simpa only [show (2 : ZMod 4).val = 2 by decide] using
-            (pow_val_add_eq hn (2 : ZMod 4) (j - i)).symm
+            (pow_val_add_eq' hn (2 : ZMod 4) (j - i)).symm
         _ = qi ^ ((2 : ZMod 4) + j - i).val := by
           congr 2
           ring
@@ -311,7 +205,7 @@ private lemma qj_not_mem_zpowers_qi {p : ℕ} [Fact p.Prime]
       _ = (qi * qj a b hab)⁻¹ * (-(qi * qj a b hab)) :=
         congrArg (fun y : qdSL p => (qi * qj a b hab)⁻¹ * y) hneg
       _ = -1 := by rw [mul_neg]; simp
-  exact neg_one_ne_one_qdSL hpodd hone.symm
+  exact GorensteinWalter.neg_one_ne_one_qdSL hpodd hone.symm
 
 private lemma quaternionToQdSL_injective {p : ℕ} [Fact p.Prime]
     (hpodd : p ≠ 2) (a b : ZMod p) (hab : a ^ 2 + b ^ 2 = -1) :
@@ -357,23 +251,6 @@ private lemma quaternionToQdSL_injective {p : ℕ} [Fact p.Prime]
     congr 1
     apply hpows
     exact mul_left_cancel h
-
-private lemma quaternionGroupTwo_not_isMulCommutative :
-    ¬ IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup 2) := h
-  have hcomm := (IsMulCommutative.is_comm
-    (M := QuaternionGroup 2)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup 2)
-      (QuaternionGroup.xa 0 : QuaternionGroup 2)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad := QuaternionGroup.xa.inj hcomm
-  exact (by decide : (-(1 : ZMod 4)) ≠ 1) hbad
-
-private lemma quaternionGroupTwo_isPGroup : IsPGroup 2 (QuaternionGroup 2) := by
-  rw [IsPGroup.iff_card]
-  refine ⟨3, ?_⟩
-  norm_num [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 /-! ## Abelian Sylow 2-subgroups obstruct the quaternion subgroup -/
 
@@ -426,11 +303,11 @@ private theorem qdSL_not_hasAbelianSylowTwo
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) :
     ¬ ∀ S : Sylow 2 (qdSL p), IsMulCommutative (S : Subgroup (qdSL p)) := by
   intro hSylow
-  obtain ⟨a, b, hab⟩ := exists_qd_parameters (p := p)
+  obtain ⟨a, b, hab⟩ := GorensteinWalter.exists_qd_parameters (p := p)
   let φ : QuaternionGroup 2 →* qdSL p := quaternionToQdSL hpodd a b hab
   have hφinj : Function.Injective φ := quaternionToQdSL_injective hpodd a b hab
   have hR : IsPGroup 2 φ.range :=
-    quaternionGroupTwo_isPGroup.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
+    q8_isPGroup.of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
   obtain ⟨P, hRangeLe⟩ := hR.exists_le_sylow
   have hRcomm : IsMulCommutative φ.range :=
     isMulCommutative_of_le_local (hSylow P) hRangeLe
@@ -443,7 +320,7 @@ private theorem qdSL_not_hasAbelianSylowTwo
     apply eφ.injective
     rw [map_mul, map_mul]
     exact hRcomm.is_comm.comm (eφ x) (eφ y)
-  exact quaternionGroupTwo_not_isMulCommutative hQcomm
+  exact quaternionEight_noncommutative hQcomm
 
 /-! ## The public theorem -/
 

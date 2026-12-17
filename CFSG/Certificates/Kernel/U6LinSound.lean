@@ -34,16 +34,6 @@ theorem getLD_map_range {α : Type} (x : α) (f : ℕ → α) {n l : ℕ} (hl : 
   rw [getLD_eq_getD, List.getD_eq_getElem _ _ (by simpa using hl)]
   simp
 
-theorem orN_congr {k : ℕ} {f g : ℕ → ℕ} (h : ∀ s < k, f s = g s) : orN k f = orN k g := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    change Nat.lor (f k) (orN k f) = Nat.lor (g k) (orN k g)
-    rw [h k (Nat.lt_succ_self k), ih fun s hs => h s (Nat.lt_succ_of_lt hs)]
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem shiftRight_lor_shiftLeft {P U n : ℕ} (hP : P < 2 ^ n) :
     Nat.shiftRight (Nat.lor P (Nat.shiftLeft U n)) n = U := by
   apply Nat.eq_of_testBit_eq

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OFLa
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OCLb
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +52,7 @@ theorem diag_setup_L4 (hcfg : OutInv.OuterL2Config G N p f α J) (hp : p.Prime) 
   have hAy : conjAut 4 F A (e ⟨y, hyN⟩) = e ⟨y, hyN⟩ := by
     rw [← hαA]
     have := actP_comm_conj e hyN hyα.symm
-    rw [← mul_inv_eq_iff_eq_mul, mul_conj_mul_inv] at this
+    rw [← mul_inv_eq_iff_eq_mul, Fischer.mul_conj_mul_inv] at this
     exact conj_injective this
   have hys' : orderOf (e ⟨y, hyN⟩) = s := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hys]
   obtain ⟨l, hl2, hns⟩ := exists_nonsquare_of_conjAut hq hs hs2 (by rw [hFq]; exact hsq) A hA1
@@ -71,7 +75,7 @@ theorem diag_setup_L4 (hcfg : OutInv.OuterL2Config G N p f α J) (hp : p.Prime) 
     rw [he', actP_trans, hαA, ← map_inv, ← map_mul, ← map_mul, inv_inv, hP]
   set J' : Subgroup (projectiveSL 4 F) := (J.subgroupOf N).map e'.toMonoidHom with hJ'
   have hJ'p : ⁅J', J'⁆ = J' := by
-    rw [hJ', ← Subgroup.map_commutator, AZ.subgroupOf_perfect hJN hJp]
+    rw [hJ', ← Subgroup.map_commutator, perfect_subgroupOf hJN hJp]
   have hJ'k : ∀ x ∈ J', conjAut 4 F (kG hl) x = x := by
     rw [← hα']
     rintro _ ⟨z, hz, rfl⟩

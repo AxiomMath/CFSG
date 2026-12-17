@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2Y4
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,17 +12,10 @@ open CFSG.Open CFSG.LieType.BorelTits
 variable {V : Type*} [CommGroup V] [Finite V]
 
 omit [Finite V] in
-theorem zpow_cube_eq_one {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) (n : ℤ) :
-    (g ^ n) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  have : g ^ (3 : ℤ) = 1 := by exact_mod_cast hg
-  simp [this]
-
-omit [Finite V] in
 theorem cube_eq_one_of_mem_E {a b y : MulAut V} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (hab : a * b = b * a) {i j : ℤ} (hy : y = a ^ i * b ^ j) : y ^ 3 = 1 := by
   have hc : Commute (a ^ i) (b ^ j) := (show Commute a b from hab).zpow_zpow i j
-  rw [hy, hc.mul_pow, zpow_cube_eq_one ha3, zpow_cube_eq_one hb3, one_mul]
+  rw [hy, hc.mul_pow, zpow_pow_three ha3, zpow_pow_three hb3, one_mul]
 
 omit [Finite V] in
 theorem zpowers_conj (g y : MulAut V) :
@@ -155,7 +149,7 @@ theorem commV_le_fixV_of_trivial (hV : ∀ v : V, v ^ 2 = 1) {x q : MulAut V}
       Subgroup.zpowers_le.mpr (hq w hw)
     exact hs hg
   have hgc : g c ∈ fixV (Subgroup.zpowers x) := by
-    refine fixV_smul_mem (fun p hp => ?_) hc
+    refine B69.mem_fixV_of_conj (fun p hp => ?_) hc
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
     have hcom : Commute (q ^ k) (x ^ m) := ((show Commute q x from hqx).zpow_zpow k m)
@@ -203,7 +197,7 @@ theorem E_faithful_pattern6 (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X)
   rw [hbot, rk_bot, d.rk_x hV c hX1] at hsum
   have hle2 : (commV (Subgroup.zpowers x) ⊔ commV (Subgroup.zpowers q) : Subgroup V) ≤
       commV (Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
-    sup_le (commV_mono le_sup_left) (commV_mono hqE)
+    sup_le (H13.Mat.commV_mono_mat le_sup_left) (H13.Mat.commV_mono_mat hqE)
   have := rk_mono hle2
   omega
 
@@ -274,7 +268,7 @@ theorem centR_eq_E (hV : ∀ v : V, v ^ 2 = 1) (c : CycCtx X) (hX1 : ∀ Y ∈ X
   have hdvd : Nat.card (centR X x) ∣ 9 := by
     refine card_dvd_nine_of_faithful hV hPp (d.rk_x hV c hX1) (fun g hg w hw => ?_)
       (fun g hg hgW => centR_faithful_pattern6 hV c hX1 d h6 hg hgW)
-    refine commV_smul_mem (fun p hp => ?_) hw
+    refine commV_apply_mem_of_normalizes (fun p hp => ?_) hw
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
     have hcom : Commute g (x ^ m) :=
       (show Commute g x from (mem_centR.mp hg).2).zpow_right m

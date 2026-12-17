@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A5S1515b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1515a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -113,7 +115,7 @@ theorem Q_le_NV_F4 : pCoreOf 2 H ≤ Subgroup.normalizer (V : Set G) := by
 
 theorem Q_le_NI_F4 :
     pCoreOf 2 H ≤ Subgroup.normalizer ((V ⊔ conjSub P.g⁻¹ V : Subgroup G) : Set G) := by
-  refine B2F.le_normalizer_sup P.Q_le_NV_F4 fun q hq => ?_
+  refine A1a.le_normalizer_sup P.Q_le_NV_F4 fun q hq => ?_
   rw [Subgroup.mem_normalizer_iff]
   intro x
   have hq' : P.g * q * P.g⁻¹ ∈ pCoreOf 2 H :=
@@ -159,7 +161,7 @@ theorem mem_U_of_mem_L1_Q_F4 {x : G} (hx : x ∈ S.L1) (hq : x ∈ pCoreOf 2 H) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [P.U_eq_F4]
   refine le_pCoreOf_of_le_normalizer 2 (inf_le_left : S.L1 ⊓ pCoreOf 2 H ≤ S.L1)
-    (B2F.le_normalizer_inf Subgroup.le_normalizer (P.L1_le_H_F4.trans (le_normalizer_pCoreOf 2 H)))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (P.L1_le_H_F4.trans (le_normalizer_pCoreOf 2 H)))
     ((pCoreOf_isPGroup 2 H).to_le inf_le_right) ⟨hx, hq⟩
 
 theorem mem_U_of_mem_L1_rho_F4 {x : ↥(Subgroup.normalizer (V : Set G))} (hx : (x : G) ∈ S.L1)
@@ -171,7 +173,7 @@ theorem mem_U_of_mem_L1_rho_F4 {x : ↥(Subgroup.normalizer (V : Set G))} (hx : 
     exact ⟨le_sup_left (a := L) (S.L1_le_L hx), hxC⟩
   rw [P.U_eq_F4]
   refine le_pCoreOf_of_le_normalizer 2 (inf_le_left : S.L1 ⊓ pCoreOf 2 (L ⊔ T) ≤ S.L1)
-    (B2F.le_normalizer_inf Subgroup.le_normalizer
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       ((S.L1_le_L.trans le_sup_left).trans (le_normalizer_pCoreOf 2 _)))
     ((pCoreOf_isPGroup 2 _).to_le inf_le_right) ⟨hx, hxO⟩
 
@@ -394,7 +396,7 @@ theorem S3_facts_F4 : P.g⁻¹ * P.v * P.g * P.v⁻¹ ∉ pCoreOf 2 H ∧
       rcases hV'img w hw with h | h
       · exact Or.inl h
       · exact Or.inr (h.trans hab.symm)
-    obtain ⟨ρ, hρ1, hρa⟩ := perm3_exists_ne (e (π a))
+    obtain ⟨ρ, hρ1, hρa⟩ := s3_exists_ne (e (π a))
     obtain ⟨q, hq⟩ := QuotientGroup.mk_surjective (e.symm ρ)
     obtain ⟨y, hy, hyq⟩ := hIK q.2
     have hyq' : y = q := Subtype.ext hyq
@@ -532,7 +534,7 @@ theorem centralizer_T_L_F4 : T ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
   by_contra hD
   have hDp : IsPGroup 2 D := S.isPGroup_T.to_le inf_le_left
   have hloc : IsTwoLocal (Subgroup.normalizer (D : Set G)) := ⟨D, hD, hDp, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hLTD : L ⊔ T ≤ Subgroup.normalizer (D : Set G) := by
     refine sup_le ?_ ?_
     · intro l hl
@@ -551,8 +553,8 @@ theorem centralizer_T_L_F4 : T ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
             _ = l * x * l⁻¹ := by group
         rw [e]
         exact hx
-    · exact B2F.le_normalizer_inf Subgroup.le_normalizer
-        (S.T_le_NL.trans (normalizer_le_normalizer_centralizer' L))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (S.T_le_NL.trans (normalizer_le_normalizer_CE L))
   have hM'eq := S.uniqueM.2 M' ⟨hM', hLTD.trans hle⟩
   have hyND : y ∈ Subgroup.normalizer (D : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -709,7 +711,7 @@ theorem Q_eq_U_F4 : pCoreOf 2 H = conjClosure S.V3 H := by
       refine S.frame.rho_eq_one_of_mem _ ?_
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      exact B2F.isElemAbelian_comm S.elemAbelian_V hw h.2
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V hw h.2
   have hcard := card_le_of_range_subset inf_le_left f hfker {σ | InK4 σ} fun q =>
     hK4 q q.2
   have hX : Nat.card ({σ | InK4 σ} : Set (Equiv.Perm (Fin 5))) = 4 := by

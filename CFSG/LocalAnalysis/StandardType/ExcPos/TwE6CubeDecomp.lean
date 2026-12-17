@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreCent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,32 +11,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.E6GraphLevi CFSG.LieType.Chevalley.E6GraphHighestRoot
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.SeitzReduction
   CFSG.SeitzReduction.TwistedE6Pilot
-
-private theorem mem_sup_of_commute' {G : Type*} [Group G] {C M : Subgroup G}
-    (hcomm : ∀ c ∈ C, ∀ y ∈ M, c * y = y * c) {g : G} (hg : g ∈ C ⊔ M) :
-    ∃ c ∈ C, ∃ y ∈ M, g = c * y := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ c ∈ C, ∃ y ∈ M, g = c * y}
-      mul_mem' := by
-        rintro _ _ ⟨c₁, hc₁, y₁, hy₁, rfl⟩ ⟨c₂, hc₂, y₂, hy₂, rfl⟩
-        refine ⟨c₁ * c₂, C.mul_mem hc₁ hc₂, y₁ * y₂, M.mul_mem hy₁ hy₂, ?_⟩
-        have h := hcomm c₂ hc₂ y₁ hy₁
-        calc c₁ * y₁ * (c₂ * y₂) = c₁ * (y₁ * c₂) * y₂ := by group
-          _ = c₁ * (c₂ * y₁) * y₂ := by rw [h]
-          _ = c₁ * c₂ * (y₁ * y₂) := by group
-      one_mem' := ⟨1, C.one_mem, 1, M.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨c, hc, y, hy, rfl⟩
-        refine ⟨c⁻¹, C.inv_mem hc, y⁻¹, M.inv_mem hy, ?_⟩
-        have h := hcomm c hc y hy
-        have h' : c⁻¹ * y⁻¹ = y⁻¹ * c⁻¹ := by
-          calc c⁻¹ * y⁻¹ = (y * c)⁻¹ := by group
-            _ = (c * y)⁻¹ := by rw [h]
-            _ = y⁻¹ * c⁻¹ := by group
-        rw [mul_inv_rev, h'] }
-  have hCS : C ≤ S := fun c hc => ⟨c, hc, 1, M.one_mem, by simp⟩
-  have hMS : M ≤ S := fun y hy => ⟨1, C.one_mem, y, hy, by simp⟩
-  exact sup_le hCS hMS hg
 
 private theorem cyclic_cube_mem_zpowers {G : Type*} [Group G] {C : Subgroup G} [IsCyclic C]
     [Finite C] {x : G} (hxC : x ∈ C) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) {c : G} (hc : c ∈ C)
@@ -95,7 +70,7 @@ theorem exists_cube_decomp_of_cyclic {G : Type*} [Group G] {C M : Subgroup G} [I
   classical
   have hm'0 : m' ≠ 0 := fun h => hm' (h ▸ dvd_zero 3)
   have : Finite C := Nat.finite_of_card_ne_zero (by rw [hC]; positivity)
-  obtain ⟨c, hc, y, hy, rfl⟩ := mem_sup_of_commute' hcomm hg
+  obtain ⟨c, hc, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hg
   have hcy : Commute c y := hcomm c hc y hy
   have hs : m' ^ 2 % 3 = 1 := by
     have h3 : m' % 3 = 1 ∨ m' % 3 = 2 := by omega

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.S14SMEFour
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,12 +27,12 @@ theorem four_gen (hLoc : SmithU62LocalInput) (h34a : SmithE34a) (hLine : SmithE2
   obtain ⟨c, rfl⟩ := isConj_iff.mp hu
   have h1 := (SmithGraph.commute_conj_iff c x (c * S.z * c⁻¹)).mpr hxu
   have h2 := (SmithGraph.commute_conj_iff c (c * S.z * c⁻¹) w).mpr huw
-  rw [conj_conj_inv] at h1 h2
-  obtain ⟨v, hv, hxv, hvy⟩ := four_base hLoc h34a hLine S hw hU (SmithGraph.isConj_conj hx c)
-    (SmithGraph.isConj_conj hwc c) (SmithGraph.isConj_conj hy c) h1 h2
+  rw [conj_cancel_left] at h1 h2
+  obtain ⟨v, hv, hxv, hvy⟩ := four_base hLoc h34a hLine S hw hU (starHom_isConj_conj hx c)
+    (starHom_isConj_conj hwc c) (starHom_isConj_conj hy c) h1 h2
     ((SmithGraph.commute_conj_iff c w y).mpr hwy)
     (fun h => hxw ((SmithGraph.commute_conj_iff c x w).mp h))
-    (by rw [show c⁻¹ * x * c * (c⁻¹ * w * c) = c⁻¹ * (x * w) * c by group, orderOf_conj_inv]
+    (by rw [show c⁻¹ * x * c * (c⁻¹ * w * c) = c⁻¹ * (x * w) * c by group, orderOf_kconj]
         exact h4)
   have hvv : c⁻¹ * (c * v * c⁻¹) * c = v := by group
   refine ⟨c * v * c⁻¹, hv.trans (isConj_iff.mpr ⟨c, rfl⟩), ?_, ?_⟩
@@ -55,15 +58,15 @@ theorem smithU62PathInput_of (h34a : SmithE34a) (h34b : SmithE34b) (h23 : SmithE
     have hzM : k⁻¹ * S.z * k ∈ S.M := (SME.mem_M_conj_iff S k S.z).mpr (by rw [hk]; exact hzw)
     have hyM : k⁻¹ * y * k ∈ S.M :=
       (SME.mem_M_conj_iff S k y).mpr (by rw [hk]; exact hwy.symm)
-    have h := (hloc _ _ (SmithGraph.isConj_conj hz k) (SmithGraph.isConj_conj hy k) hzM hyM).1
+    have h := (hloc _ _ (starHom_isConj_conj hz k) (starHom_isConj_conj hy k) hzM hyM).1
     rw [show k⁻¹ * S.z * k * (k⁻¹ * y * k) = k⁻¹ * (S.z * y) * k by group,
-      SME.orderOf_conj_inv] at h
+      orderOf_kconj] at h
     exact SME.orderOf_eq_three_or_four S hz hy hzy h
   rcases hxw34 with h3 | h4
   · rcases hzy34 with h3' | h4'
     · exact h421 G S hw hU x w y hx hwc hy hxz hzw hwy hxw hzy hxy h3 h3'
     · have hyz : orderOf (y * S.z) = 4 := by
-        rw [show y * S.z = S.z⁻¹ * (S.z * y) * S.z by group, SME.orderOf_conj_inv]
+        rw [show y * S.z = S.z⁻¹ * (S.z * y) * S.z by group, orderOf_kconj]
         exact h4'
       obtain ⟨v, hv, hyv, hvx⟩ := SME.four_gen hLoc h34a hLine S hw hU hy hwc hz hx hwy.symm
         hzw.symm hxz.symm (fun h => hzy h.symm) hyz

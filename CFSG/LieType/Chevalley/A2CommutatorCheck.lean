@@ -120,11 +120,6 @@ theorem a2PairCheck_of_a2CheckAll (h : a2CheckAll τ = true) {i j : Fin τ.rank}
     Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, beq_eq_false_iff_ne] at h
   exact (h i j).resolve_left (by rintro (h' | h') <;> contradiction)
 
-theorem val_lt_rootCertificate_length
-    (j : Fin τ.rank) :
-    (j : ℕ) < τ.rootCertificate.roots.length :=
-  lt_of_lt_of_le j.2 rootCertificate_basis_table.1
-
 theorem validEntries_entries_one
     (h : allValid τ = true) {a : ℕ}
     (ha : a < τ.rootCertificate.roots.length) : ValidEntries τ (entries τ a 1) :=
@@ -173,8 +168,8 @@ theorem brackets_of_a2PairCheck
           infF τ R j := by
   simp only [a2PairCheck, a2PairCheckAux, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
-  have hi := val_lt_rootCertificate_length i
-  have hj := val_lt_rootCertificate_length j
+  have hi := Steinberg.Adjoint.simple_lt i
+  have hj := Steinberg.Adjoint.simple_lt j
   have hi' := rootCertificate_image_lt hi i
   have hj' := rootCertificate_image_lt hj j
   have vEi := validEntries_entries_one hd.valid hi

@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.SolK.ThreeR1
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -41,6 +42,6 @@ theorem false_of_tiData (hT75 : T75Structural) {G : Type} [Group G] [Finite G]
     ?_ ?_ ?_ S.hyp.short S.hyp.nat
   · rw [hnormQ]; exact S.hyp.le
   · rw [hnormQ]; exact S.hyp.normal
-  · rw [← pCoreOf_eq_map]; exact S.xnorm.Y_le_Q
+  · rw [← openPCoreOf_eq_map_pCore]; exact S.xnorm.Y_le_Q
 
 end CFSG.CGT.PushingUpLit.SolK

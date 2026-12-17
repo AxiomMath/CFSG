@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qLocBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -80,27 +81,13 @@ theorem not_isSolvable_La : ¬ Group.IsSolvable ↥(La σ) := by
   have : Group.IsPerfect ↥(La σ) := ⟨hperf⟩
   exact Group.IsPerfect.not_isSolvable ↥(La σ)
 
-theorem normal_centralizer_subgroupOf {G : Type*} [Group G] {X V : Subgroup G}
-    (hVn : ∀ x ∈ X, ∀ v ∈ V, x * v * x⁻¹ ∈ V) :
-    ((Subgroup.centralizer (V : Set G)).subgroupOf X).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at hn ⊢
-  intro v hv
-  have hv' : (g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹ ∈ V := hVn _ (X.inv_mem g.2) v hv
-  have h := hn _ hv'
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  calc v * ((g : G) * (n : G) * (g : G)⁻¹)
-      = (g : G) * (((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹) * (n : G)) * (g : G)⁻¹ := by group
-    _ = (g : G) * ((n : G) * ((g : G)⁻¹ * v * ((g : G)⁻¹)⁻¹)) * (g : G)⁻¹ := by rw [h]
-    _ = (g : G) * (n : G) * (g : G)⁻¹ * v := by group
-
 include hf hK hσq in
 theorem isSolvable_La_inf_cent {V : Subgroup (Cm σ)}
     (hN : ∀ l ∈ La σ, ∀ v ∈ V, l * v * l⁻¹ ∈ V) (hx5 : x5C σ ∈ V) :
     Group.IsSolvable ↥(La σ ⊓ Subgroup.centralizer (V : Set (Cm σ))) := by
   obtain ⟨-, hsimp⟩ := La_facts σ hf hK hσq
   have hnorm : ((Subgroup.centralizer (V : Set (Cm σ))).subgroupOf (La σ)).Normal :=
-    normal_centralizer_subgroupOf hN
+    centralizer_subgroupOf_normal hN
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       ((Subgroup.centralizer (V : Set (Cm σ))).subgroupOf (La σ)) with h | h
   · refine Group.isSolvable_of_comm (fun a b => ?_)

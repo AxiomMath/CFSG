@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2Even
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenFieldInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenInvolutions
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -18,16 +19,6 @@ namespace CFSG.Quasithin.F7Two.G2Ev
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.ComponentClassification.UnbalancedCatalog CFSG.LocalAnalysis.ComponentInitial
   CFSG.Assembly.LowTwoRank
-
-theorem mul_self_eq_one_of_conj {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) {g : G}
-    (h : MulAut.conj g * MulAut.conj g = 1) : g * g = 1 := by
-  have hc : g * g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut G => φ x) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * (g * g) = g * (g * x * g⁻¹) * g⁻¹ * (g * g) := by rw [hx]
-      _ = g * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
 
 section Assembly
 

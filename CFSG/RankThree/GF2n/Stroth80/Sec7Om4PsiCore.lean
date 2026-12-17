@@ -56,7 +56,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   classical
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have htM : t ∈ M := hc.LB_le_M ht
   obtain ⟨hf, hr⟩ := sec7_model_form M₀
   have hr1 : LinearMap.range ψ = hc.VtSub hS.model t := Submodule.ext fun e => hrange e
@@ -101,7 +101,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   have hcomm_act : ∀ a b : Mbar M Q, a * b = b * a → ∀ e,
       (ρ a).toAdd ((ρ b).toAdd e) = (ρ b).toAdd ((ρ a).toAdd e) := by
     intro a b hab e
-    rw [← act_mul_apply ρ a b e, ← act_mul_apply ρ b a e, hab]
+    rw [← toAdd_mul_apply ρ a b e, ← toAdd_mul_apply ρ b a e, hab]
   have hψS : ∀ (r : ↥(Rt M (LB M Q B) t)) (e : M₀.E),
       ψ ((ρ (QuotientGroup.mk ⟨(r : G), hRM r.2⟩)).toAdd e) =
         (ρ (QuotientGroup.mk ⟨(r : G), hRM r.2⟩)).toAdd (ψ e) := by
@@ -134,7 +134,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
   let 𝒢 : Type := {g : G // g ∈ M ∧ g ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G)}
   have hνU : ∀ (g : 𝒢) (e : M₀.E), e ∈ hc.VtSub hS.model t ↔
       (ρ (QuotientGroup.mk ⟨g.1, g.2.1⟩)).toAdd e ∈ hc.VtSub hS.model t := fun g e =>
-    sec7_nu_img hc M₀ ρ b hS g.2.1 hZV hVQ (conjSubgroup_eq_self_iff.mpr g.2.2) e
+    sec7_nu_img hc M₀ ρ b hS g.2.1 hZV hVQ (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr g.2.2) e
   let eg : 𝒢 → M₀.E := fun g => (ρ (QuotientGroup.mk ⟨g.1, g.2.1⟩)).toAdd e₀
   have heg : ∀ g : 𝒢, eg g ∈ hc.VtSub hS.model t := fun g => (hνU g e₀).mp he₀U
   let xg : 𝒢 → (Sec7Om4Idx → K') := fun g => Ψ ⟨eg g, heg g⟩
@@ -173,7 +173,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
     have hBV : conjSubgroup g.1 B ≤ Vt M (LB M Q B) B Z t :=
       calc conjSubgroup g.1 B ≤ conjSubgroup g.1 (Vt M (LB M Q B) B Z t) :=
             Subgroup.map_mono (hc.B_le_Vt ht)
-        _ = Vt M (LB M Q B) B Z t := conjSubgroup_eq_self_iff.mpr g.2.2
+        _ = Vt M (LB M Q B) B Z t := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr g.2.2
     exact M₀.img_mono (le_sup_of_le_left (le_inf hBV (Ctx.B_le_QB (hc.conj_of_mem g.2.1)))) hmem
   have hcard : ∀ g : 𝒢, Nat.card (Hg g) = Nat.card K' ^ 3 := by
     intro g
@@ -187,7 +187,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
       rw [hHg, hHg]
       rw [hT' y]
       have h2 := sec7_Hset_conj hc M₀ ρ b hS g.2.1 (Vt M (LB M Q B) B Z t)
-        (conjSubgroup_eq_self_iff.mpr g.2.2) 1
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr g.2.2) 1
         ((Ψ.symm y : ↥(hc.VtSub hS.model t)) : M₀.E)
       rw [mul_one, conjSubgroup_one] at h2
       show ((Ψ.symm y : ↥(hc.VtSub hS.model t)) : M₀.E) ∈
@@ -229,7 +229,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
           (ρ (QuotientGroup.mk ⟨(r : G), hrM⟩)).toAdd (eg g) := by
         have : (QuotientGroup.mk ⟨(r : G) * g.1, M.mul_mem hrM g.2.1⟩ : Mbar M Q) =
             QuotientGroup.mk ⟨(r : G), hrM⟩ * QuotientGroup.mk ⟨g.1, g.2.1⟩ := rfl
-        rw [this, act_mul_apply]
+        rw [this, toAdd_mul_apply]
       have e2 : xg ⟨(r : G) * g.1, M.mul_mem hrM g.2.1, Subgroup.mul_mem _ hrV g.2.2⟩ =
           Ψ (act r ⟨eg g, heg g⟩) := congrArg Ψ (Subtype.ext e1)
       rw [e2, hactΨ]
@@ -245,7 +245,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
         rw [Ψ.apply_symm_apply, hactΨ, Ψ.apply_symm_apply, hφz]
       rw [hy]
       exact sec7_Hset_conj hc M₀ ρ b hS hrM (Vt M (LB M Q B) B Z t)
-        (conjSubgroup_eq_self_iff.mpr hrV) g.1
+        (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hrV) g.1
         ((Ψ.symm (((((φ r)⁻¹ : GL Sec7Om4Idx K')) : Matrix Sec7Om4Idx Sec7Om4Idx K') *ᵥ y) :
           ↥(hc.VtSub hS.model t)) : M₀.E)
   have hperp := sec7_om4_perp_family hirr φ hφ xg Hg g₀ hx₀ hQ₀ hH₀ hscal hcard hsame hact
@@ -259,7 +259,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
       (sec7_singPts_line_ncard_le_two hirr) (sec7_singPts_plane_ncard_le hirr)
   obtain ⟨σ, a, ha, hνσ, hνf⟩ := sec7_nu_data hc M₀ ρ b hS hm
   have hmV' : conjSubgroup m (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
-    conjSubgroup_eq_self_iff.mpr hmV
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmV
   have hνU' : ∀ e, e ∈ hc.VtSub hS.model t ↔
       (ρ (QuotientGroup.mk ⟨m, hm⟩)).toAdd e ∈ hc.VtSub hS.model t := fun e =>
     sec7_nu_img hc M₀ ρ b hS hm hZV hVQ hmV' e
@@ -305,7 +305,7 @@ theorem stroth73aOm4PsiCore_of (h34 : Stroth34Statement) (hRoot : Stroth310RootS
           have : (QuotientGroup.mk ⟨m * (r : G), M.mul_mem hm hrM⟩ : Mbar M Q) =
               QuotientGroup.mk ⟨m, hm⟩ * QuotientGroup.mk ⟨(r : G), hrM⟩ := rfl
           show (ρ (QuotientGroup.mk ⟨m * (r : G), M.mul_mem hm hrM⟩)).toAdd e₀ = _
-          rw [this, act_mul_apply]
+          rw [this, toAdd_mul_apply]
         rw [e1, hxeg1, hx']
       have hx2 : xg g₂ = Ψ x' := congrArg Ψ (Subtype.ext heg2 :
         (⟨eg g₂, heg g₂⟩ : ↥(hc.VtSub hS.model t)) = x')

@@ -57,7 +57,7 @@ theorem seventeen_thirtysix_a_bot
     have hm : E3.mParam (Mbar D.M ⊥ V hV) ≤ 2 * n + 2 := by
       change mBar D.M ⊥ V hV ≤ 2 * n + 2
       omega
-    have h2n := (hNat (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) (Mbar D.M ⊥ V hV) Kbar n
+    have h2n := (hNat (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) (Mbar D.M ⊥ V hV) Kbar n
       hcomp.1 hcomp hLbar_ne hSU hn3 hO2 hbasic hfix' hm).2
     change mBar D.M ⊥ V hV = 2 * n at h2n
     omega

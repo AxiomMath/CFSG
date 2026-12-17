@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSchreier
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotBLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -176,7 +178,7 @@ theorem isSolvable_outer_of_lieModel_POmegaPlus {K : Type} [Group K] {m p e : �
     (h : LieModel K .POmegaPlus m p e) : Group.IsSolvable (Outer K) :=
   (CFSG.ComponentClassification.CatalogueBOrthogonalPointSchreier.orthogonal_geometry_classical_model_Schreier
     .POmegaPlus (Or.inr (Or.inl rfl))
-    (CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide) h)).2.2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2.2
 
 theorem neighbourCore_of_field {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
@@ -227,7 +229,7 @@ theorem neighbourCore_of_field {G : Type} [Group G] [Finite G] {L : Subgroup G} 
   · obtain ⟨-, -, q, hqs, hqker, hkodd, hqapp⟩ := exists_surjective_neighbourCore_of_field htC ht
       hLt htX hD hDq hXo hsyl hKc hDK.le hsN hout (isSolvable_outer_of_lieModel_POmegaPlus hmodel)
     refine ⟨hsN, hout, hZ, hmodel, hall, q, hqs,
-      LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZ, hkodd, hqapp,
+      ker_eq_center_of_surjective_of_center_eq_bot hqs hqker hZ, hkodd, hqapp,
       exists_mem_normalizer_neighbourCore_comm htX hsN q hqapp, ?_⟩
     have hDX : D ≤ centralizer (X : Set G) := (hD ▸ map_subtype_le _ : D ≤ L ⊓ _).trans inf_le_right
     exact exists_injective_neighbourCore_restrict hDX hDq hZD q hqker hqapp
@@ -283,7 +285,7 @@ theorem neighbourCoreField_pairTorus (hset : SeitzSetting G L) {n f : ℕ} {K : 
     (hKt : Kc.map (MulAut.conj
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)).toMonoidHom = Kc) :
     NeighbourCoreField t X D htX Kc (n - 1) f .POmegaPlus := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨hLt, hD, hDq, hXo⟩ := bLift_inputs_pairTorus hset hKc hq hn k e htC ht hX hDe
   obtain ⟨-, -, -, -, -, -, -, -, hZ, -, -⟩ := neighbour_data_pairTorus hKc hq hn k e htC hX hDe
@@ -308,7 +310,7 @@ theorem neighbourCoreField_minusPairTorus (hset : SeitzSetting G L) {n f : ℕ} 
     (hKt : Kc.map (MulAut.conj
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)).toMonoidHom = Kc) :
     NeighbourCoreField t X D htX Kc (n - 1) f .POmegaMinus := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hLt := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht

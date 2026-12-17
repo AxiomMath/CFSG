@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.S7E7Incl
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelCent
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -27,7 +28,7 @@ theorem mem_sup_map_of_centralizes_rootThree {G : Type} [Group G]
     rw [Set.mem_singleton_iff] at hh
     subst hh
     exact hι (by simpa only [map_mul] using hyc.symm)
-  rw [centralizer_rootThree_highRoot_E8 (K := GF₂) natCard_galoisField_two_one] at hm
+  rw [centralizer_rootThree_highRoot_E8 (K := GF₂) card_galoisField_two_one] at hm
   rw [← MonoidHom.map_zpowers, ← Subgroup.map_sup]
   exact Subgroup.mem_map_of_mem ι hm
 
@@ -35,7 +36,7 @@ theorem map_perpLevi_centralizes_disjoint {G : Type} [Group G]
     (ι : adjointGroup .E8 GF₂ →* G) (hι : Function.Injective ι) :
     (∀ x ∈ (Dθ).map ι, x * ι sθ = ι sθ * x) ∧
       ∀ x ∈ (Dθ).map ι, x ∈ Subgroup.zpowers (ι sθ) → x = 1 := by
-  have hC := centralizer_rootThree_highRoot_E8 (K := GF₂) natCard_galoisField_two_one
+  have hC := centralizer_rootThree_highRoot_E8 (K := GF₂) card_galoisField_two_one
   have hD : Dθ ≤ Subgroup.centralizer ({sθ} : Set (adjointGroup .E8 GF₂)) := by
     rw [hC]
     exact le_sup_right

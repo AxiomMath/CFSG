@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F7
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -83,15 +84,6 @@ theorem as_F_8_5 : F_8_5 := by
     (g : ↥((L ⊔ T) ⊔ H)), HypF_8_1 T V L V₁ H → F8Setup T V L H γ γ' g →
       conjSub (g : G) (L₁Of L V₁) = oTwoRes (stab γ' ⊓ stab γ)
 
-private theorem f86_oTwoRes_mono {G : Type} [Group G] {A B : Subgroup G} (h : A ≤ B) :
-    oTwoRes A ≤ oTwoRes B :=
-  (Subgroup.closure_le _).mpr fun _ hx => Subgroup.subset_closure ⟨h hx.1, hx.2⟩
-
-private theorem f86_oTwoRes_oTwoRes {G : Type} [Group G] (X : Subgroup G) :
-    oTwoRes (oTwoRes X) = oTwoRes X :=
-  le_antisymm (oTwoRes_le _) ((Subgroup.closure_le _).mpr fun _x hx =>
-    Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩)
-
 private theorem f86_oTwoRes_sup_le {G : Type} [Group G] [Finite G] {N T : Subgroup G}
     (hT : IsPGroup 2 T) (hTN : T ≤ Subgroup.normalizer (N : Set G)) :
     oTwoRes (N ⊔ T) ≤ N := by
@@ -128,7 +120,7 @@ private theorem f86_oTwoRes_sup_le {G : Type} [Group G] [Finite G] {N T : Subgro
     have h1 : n' * t ^ m = 1 := by rw [← hpowm]; exact hxm
     rw [eq_inv_of_mul_eq_one_right h1]
     exact N.inv_mem hn'
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_mem hT ht
+  obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hT ht
   have hcop : Nat.Coprime m (orderOf t) :=
     Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hk)
       (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hm))
@@ -142,21 +134,21 @@ private theorem f86_le_normalizer_L₁Of {G : Type} [Group G] {L V₁ T : Subgro
     (hL : T ≤ Subgroup.normalizer (L : Set G)) (hV₁ : T ≤ Subgroup.normalizer (V₁ : Set G)) :
     T ≤ Subgroup.normalizer (L₁Of L V₁ : Set G) := by
   intro t ht
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   unfold L₁Of
   rw [conjSub_oTwoRes]
   congr 1
-  rw [conjSub_inf, conjSub_eq_of_mem_normalizer (hL ht), ← conjSub_normalizer,
-    conjSub_eq_of_mem_normalizer (hV₁ ht)]
+  rw [conjSub_inf, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hL ht), ← conjSub_normalizer,
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hV₁ ht)]
 
 private theorem f86_oTwoRes_sup_L₁Of {G : Type} [Group G] [Finite G] {L V₁ T : Subgroup G}
     (hT : IsPGroup 2 T) (hL : T ≤ Subgroup.normalizer (L : Set G))
     (hV₁ : T ≤ Subgroup.normalizer (V₁ : Set G)) :
     oTwoRes (L₁Of L V₁ ⊔ T) = L₁Of L V₁ := by
   have hsub : L₁Of L V₁ ≤ oTwoRes (L₁Of L V₁) :=
-    le_of_eq (f86_oTwoRes_oTwoRes (L ⊓ Subgroup.normalizer (V₁ : Set G))).symm
+    le_of_eq (H13.A6.S14.oTwoRes_idem (L ⊓ Subgroup.normalizer (V₁ : Set G))).symm
   exact le_antisymm (f86_oTwoRes_sup_le hT (f86_le_normalizer_L₁Of hL hV₁))
-    (hsub.trans (f86_oTwoRes_mono le_sup_left))
+    (hsub.trans (burnsideF4j_oTwoRes_mono le_sup_left))
 
 theorem as_F_8_6 : F_8_6 := by
   intro G _ _ T V L V₁ H γ γ' g h s

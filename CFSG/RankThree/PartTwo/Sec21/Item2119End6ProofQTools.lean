@@ -4,6 +4,12 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofTools
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQ8
 import CFSG.RankThree.PartTwo.Sec21.Item2119End3Proof2125Unique
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End4Proof2125
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -35,16 +41,11 @@ theorem pow_three_eq_one_of_mem_tD {A : Subgroup G} {d : G} (hd3 : d ^ 3 = 1)
   rw [MulAut.one_apply, pow_three, MulAut.mul_apply, MulAut.mul_apply, e3,
     show x * m * m * m = x * m ^ 3 by simp only [pow_three, mul_assoc], hm3, mul_one]
 
-theorem card_eq_card_ker_mul_card_range {H M : Type*} [Group H] [Group M] [Finite H]
-    (ψ : H →* M) : Nat.card H = Nat.card ψ.ker * Nat.card ψ.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker, mul_comm,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv]
-
 omit [Finite G] in
 theorem conj_eq_of_mem_zpowers_of_pow {d p : G} (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
     (hp : p * d * p⁻¹ ∈ Subgroup.zpowers d) {k : ℕ} (hpk : p ^ 3 ^ k = 1) :
     p * d * p⁻¹ = d := by
-  obtain ⟨j, hj, hjd⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 hp
+  obtain ⟨j, hj, hjd⟩ := exists_pow_lt_three_of_mem_zpowers hd3 hp
   interval_cases j
   · exfalso
     apply hd1
@@ -57,7 +58,7 @@ theorem conj_eq_of_mem_zpowers_of_pow {d p : G} (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1
   · exfalso
     have hinv : p * d * p⁻¹ = d⁻¹ := by
       rw [hjd]
-      exact Item21LateProof.sq_eq_inv_of_pow_three hd3
+      exact pow_two_eq_inv hd3
     have h2 : p ^ 2 * d * (p ^ 2)⁻¹ = d := by
       calc p ^ 2 * d * (p ^ 2)⁻¹ = p * (p * d * p⁻¹) * p⁻¹ := by rw [pow_two]; group
         _ = p * d⁻¹ * p⁻¹ := by rw [hinv]
@@ -112,7 +113,7 @@ theorem exists_fixed_of_trivOnQuot {A : Subgroup G} {d u : G} (hAe : IsElemAbeli
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.zpowers_le.mpr hdA)).toEquiv,
       Nat.card_zpowers]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hd3)
-  have hcard := card_eq_card_ker_mul_card_range ψ
+  have hcard := card_eq_ker_mul_range ψ
   have hker9 : 9 ≤ Nat.card ψ.ker := by
     have h1 : Nat.card ψ.range ≤ 3 := (Subgroup.card_le_of_le hrange).trans hD3
     have h2 : 27 ≤ Nat.card ψ.ker * 3 := by
@@ -154,7 +155,7 @@ theorem exists_ne_one_fix_of_le_tD {A : Subgroup G} {d : G} (hAe : IsElemAbelian
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Subgroup.zpowers_le.mpr hdA)).toEquiv,
       Nat.card_zpowers]
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hd3)
-  have hcard := card_eq_card_ker_mul_card_range ψ
+  have hcard := card_eq_ker_mul_range ψ
   have hker3 : 3 ≤ Nat.card ψ.ker := by
     have h1 : Nat.card ψ.range ≤ 3 := (Subgroup.card_le_of_le hrange).trans hD3
     have h2 : 9 ≤ Nat.card ψ.ker * 3 := by
@@ -282,7 +283,7 @@ theorem card_le_three_mul_card_centralizer {A P : Subgroup G} {d e : G}
   have hker : Nat.card ψ.ker =
       Nat.card (P ⊓ Subgroup.centralizer ({e} : Set G) : Subgroup G) := by
     rw [← hmap, Subgroup.card_map_of_injective P.subtype_injective]
-  rw [card_eq_card_ker_mul_card_range ψ, mul_comm, hker]
+  rw [card_eq_ker_mul_range ψ, mul_comm, hker]
   exact Nat.mul_le_mul_right _ hr3
 
 theorem isFOf2127_of_sylow {A Le R : Subgroup G} {d e : G} (hAe : IsElemAbelian 3 A)
@@ -311,21 +312,21 @@ theorem isFOf2127_of_sylow {A Le R : Subgroup G} {d e : G} (hAe : IsElemAbelian 
     (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left heA))
   have hAF : A ≤ Subgroup.normalizer (F : Set G) := by
     intro a ha
-    refine mem_normalizer_sup ?_ (mem_normalizer_zpowers_of_commute (hAc a ha e heA))
+    refine mem_normalizer_sup_of_mem ?_ (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc a ha e heA))
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hAR ha), hALe ha⟩
   have hQ8 := nonempty_autIn_sup_zpowers eLe inf_le_right hRS hLeC heLe he3
   have hAFR : A ⊔ F ≤ R :=
     sup_le hAR (sup_le inf_le_left (Subgroup.zpowers_le.mpr (hAR heA)))
   have hdS : d ∈ S := ⟨hAR hdA, hdLe⟩
-  have hde : d ∉ Subgroup.zpowers e := Item2119End4Proof.not_mem_zpowers_symm he3 hd1 hed
+  have hde : d ∉ Subgroup.zpowers e := not_mem_zpowers_symm he3 hd1 hed
   have he1 : e ≠ 1 := fun h => hed (h ▸ Subgroup.one_mem _)
   set M := Subgroup.zpowers e ⊔ Subgroup.zpowers d with hM
   have hM9 : Nat.card M = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hAc e heA d hdA) he3 hd3 he1 hde
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hAc e heA d hdA) he3 hd3 he1 hde
   have hMF : M ≤ F := sup_le le_sup_right (Subgroup.zpowers_le.mpr (Subgroup.mem_sup_left hdS))
   have hMA : M ≤ A := sup_le (Subgroup.zpowers_le.mpr heA) (Subgroup.zpowers_le.mpr hdA)
   have hcardAF : Nat.card (A ⊔ F : Subgroup G) ≤ 81 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer' hAF
+    have h1 := nfCard_sup_mul_card_inf hAF
     have h2 : 9 ≤ Nat.card (A ⊓ F : Subgroup G) := hM9 ▸ Subgroup.card_le_of_le (le_inf hMA hMF)
     rw [h27, hF27] at h1
     have h3 : Nat.card (A ⊔ F : Subgroup G) * 9 ≤ 27 * 27 := by

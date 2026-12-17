@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,19 +13,6 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem smul_mk_eq_iff {N : Subgroup G} (z g : G) :
-    z • (g : G ⧸ N) = (g : G ⧸ N) ↔ g⁻¹ * z * g ∈ N := by
-  rw [MulAction.Quotient.smul_mk, smul_eq_mul, QuotientGroup.eq,
-    show (z * g)⁻¹ * g = (g⁻¹ * z * g)⁻¹ by group, inv_mem_iff]
-
-theorem mk_eq_mk_one_iff {N : Subgroup G} (g : G) :
-    (g : G ⧸ N) = ((1 : G) : G ⧸ N) ↔ g ∈ N := by
-  rw [QuotientGroup.eq, mul_one, inv_mem_iff]
-
-theorem orderOf_inv_mul_mul (g z : G) : orderOf (g⁻¹ * z * g) = orderOf z := by
-  have h := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulEquiv.injective _) z
-  simpa [MulAut.conj_apply] using h
-
 theorem rank3II_23_5 [Finite G] {N : Subgroup G} (h233 : GLBStronglyEmbedded 3 N) {z : G}
     (hzN : z ∈ N) (hz : orderOf z = 2) (h234_1 : Subgroup.centralizer {z} ≤ N)
     (h234_2 : ∀ x ∈ N, orderOf x = 2 →
@@ -31,7 +21,7 @@ theorem rank3II_23_5 [Finite G] {N : Subgroup G} (h233 : GLBStronglyEmbedded 3 N
   intro q
   induction q using QuotientGroup.induction_on with
   | H g =>
-    rw [smul_mk_eq_iff, mk_eq_mk_one_iff]
+    rw [smul_mk_eq_iff, mk_eq_base_iff]
     constructor
     · intro hx
       by_contra hgN
@@ -44,7 +34,7 @@ theorem rank3II_23_5 [Finite G] {N : Subgroup G} (h233 : GLBStronglyEmbedded 3 N
           _ = g * (g⁻¹ * z * g * y) * g⁻¹ := by rw [hyc]
           _ = z * (g * y * g⁻¹) := by group
       exact not_dvd_card_inf_conj h233 hgN
-        ((h234_2 _ hx ((orderOf_inv_mul_mul g z).trans hz)).trans (Subgroup.card_dvd_of_le hle))
+        ((h234_2 _ hx ((orderOf_conj_inv g z).trans hz)).trans (Subgroup.card_dvd_of_le hle))
     · intro hg
       exact N.mul_mem (N.mul_mem (N.inv_mem hg) hzN) hg
 

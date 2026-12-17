@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate919001
 public import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.CGT.Foote82.T66.MC2Arith
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -12,25 +13,10 @@ open Matrix CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.ClassicalInvolution.S
   CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
-theorem involCheck_holds : involCheck () = true :=
-  Certificates.certificate919001.1
-
-theorem isomCheck_holds : isomCheck () = true :=
-  Certificates.certificate919001.2.1
-
-theorem commCheck_holds : commCheck () = true :=
-  Certificates.certificate919001.2.2.1
-
-theorem enumCheck_holds : enumCheck () = true :=
-  Certificates.certificate919001.2.2.2.1
-
-theorem relCheck_holds : relCheck () = true :=
-  Certificates.certificate919001.2.2.2.2
-
 theorem involCheck_spec :
     aMat * aMat = 1 ∧ bMat * (bMat * (bMat * (bMat * bMat))) = 1 ∧ c1Mat * c1Mat = 1 ∧
       c2Mat * c2Mat = 1 ∧ d1Mat * d1Mat = 1 ∧ d2Mat * d2Mat = 1 := by
-  have h := involCheck_holds
+  have h := CFSG.KD.OmegaSix.involCheck_ok
   simp only [involCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -72,21 +58,21 @@ theorem isomCheck_spec :
       c2GL ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 ∧
       d1GL ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 ∧
       d2GL ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 := by
-  have h := isomCheck_holds
+  have h := CFSG.KD.OmegaSix.isomCheck_ok
   simp only [isomCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   exact ⟨mem_orthogonalMinus_of_isomB h1, mem_orthogonalMinus_of_isomB h2,
     mem_orthogonalMinus_of_isomB h3, mem_orthogonalMinus_of_isomB h4⟩
 
 theorem aGL_eq : aGL = ⁅c1GL, c2GL⁆ := by
-  have h := commCheck_holds
+  have h := CFSG.KD.OmegaSix.commCheck_ok
   simp only [commCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   refine Units.ext ?_
   rw [commutatorElement_def, Units.val_mul, Units.val_mul, Units.val_mul]
   exact h.1.symm
 
 theorem bGL_eq : bGL = ⁅d1GL, d2GL⁆ := by
-  have h := commCheck_holds
+  have h := CFSG.KD.OmegaSix.commCheck_ok
   simp only [commCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   refine Units.ext ?_
   rw [commutatorElement_def, Units.val_mul, Units.val_mul, Units.val_mul]
@@ -115,12 +101,6 @@ theorem q6_mulVec_of_mem {A : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
   | inv A _ hA =>
     rw [← hA, mulVec_mulVec, Units.mul_inv, one_mulVec]
 
-theorem omegaMinusTwo_le_orthogonalMinus :
-    omegaMinusTwo 2 ≤ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1 :=
-  Subgroup.commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
 theorem conj_mulVec (T x : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2))
     (v : Fin 2 ⊕ Fin 2 ⊕ Fin 2 → ZMod 2) :
     ((T * x * T⁻¹ : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) :
@@ -130,15 +110,6 @@ theorem conj_mulVec (T x : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2))
         ((x : Matrix (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)) *ᵥ v) := by
   rw [mulVec_mulVec, Units.val_mul, Units.val_mul, mul_assoc, Units.inv_mul, mul_one,
     ← mulVec_mulVec]
-
-theorem conj_mem_omegaMinusTwo {g y : GL (Fin 2 ⊕ Fin 2 ⊕ Fin 2) (ZMod 2)}
-    (hg : g ∈ CFSG.PGLModel.orthogonalMinus 2 (ZMod 2) 1 1) (hy : y ∈ omegaMinusTwo 2) :
-    g * y * g⁻¹ ∈ omegaMinusTwo 2 := by
-  have h : g * y * g⁻¹ = ⁅g, y⁆ * y := by
-    rw [commutatorElement_def]
-    group
-  rw [h]
-  exact mul_mem (Subgroup.commutator_mem_commutator hg (omegaMinusTwo_le_orthogonalMinus hy)) hy
 
 @[expose] def gen6 (i : ℕ) : ↥(omegaMinusTwo 2) :=
   if i = 0 then ⟨aGL, aGL_mem⟩ else ⟨bGL, bGL_mem⟩
@@ -164,7 +135,7 @@ theorem isActArr_gen6 :
 
 theorem omegaEnum_spec :
     enumOK (omegaEnum ()) (genA6 ()) = true ∧ (omegaEnum ()).elems.size = 25920 := by
-  have h := enumCheck_holds
+  have h := CFSG.KD.OmegaSix.enumCheck_ok
   simp only [enumCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h
 
@@ -194,17 +165,14 @@ theorem lookup_glArr_isSome (x : ↥(omegaMinusTwo 2)) :
   rw [genA6_size, closure_gen6]
   exact Subgroup.mem_top x
 
-theorem relators_letters : ∀ w ∈ relators, ∀ i ∈ w, i < 2 := by
-  decide
-
 theorem relators_spec :
     ∀ w ∈ relators, (∀ i ∈ w, i < 2) ∧ (w.map gen6).prod = 1 := by
   intro w hw
-  refine ⟨relators_letters w hw, (isArrCode_glArr (omegaMinusTwo 2)).injective ?_⟩
-  have h := relCheck_holds
+  refine ⟨KC.OmegaSix.relators_lt w hw, (isArrCode_glArr (omegaMinusTwo 2)).injective ?_⟩
+  have h := CFSG.KD.OmegaSix.relCheck_ok
   simp only [relCheck, List.all_eq_true, beq_iff_eq] at h
   rw [arr_prod_map (isArrCode_glArr (omegaMinusTwo 2)) w fun i hi =>
-      genA6_get i (by rw [genA6_size]; exact relators_letters w hw i hi),
+      genA6_get i (by rw [genA6_size]; exact KC.OmegaSix.relators_lt w hw i hi),
     (isArrCode_glArr (omegaMinusTwo 2)).one, h w hw]
 
 end CFSG.CGT.Foote82.OmegaSix

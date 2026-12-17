@@ -35,8 +35,4 @@ theorem sec124SupEquiv_symm_coe {H K : Subgroup G} (hc : ∀ a ∈ H, ∀ b ∈ 
     (hd : H ⊓ K = ⊥) (p : ↥H × ↥K) :
     (((sec124SupEquiv hc hd).symm p : ↥(H ⊔ K)) : G) = p.1 * p.2 := rfl
 
-theorem sec124_card_sup {H K : Subgroup G} (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a)
-    (hd : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  rw [Nat.card_congr (sec124SupEquiv hc hd).toEquiv, Nat.card_prod]
-
 end CFSG.OddStandard.SmallF3.Omega

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KLCE.Descent
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public noncomputable section
 
@@ -112,7 +113,7 @@ variable {τ : Tag} {L : Type} [Field L]
 theorem twisted_pow_fixed {n₀ : ModGL τ L} {Φ₀ : ModGL τ L →* ModGL τ L} (hn : Φ₀ n₀ = n₀)
     (p : ℕ) {u : ModGL τ L} (hu : n₀ * Φ₀ u * n₀⁻¹ = u) :
     n₀ ^ p * (⇑Φ₀)^[p] u * (n₀ ^ p)⁻¹ = u := by
-  have h := iterate_F0 Φ₀ hn p u
+  have h := iterate_conj_map_eq Φ₀ hn p u
   rw [Function.iterate_fixed hu p] at h
   exact h.symm
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux11
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux9
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -124,8 +125,8 @@ theorem scalClosed₁ (hH1 : D.frame TwClass.e8Ten.S₁ ≤ H) : (toSetup D H).S
   refine ⟨dθ (Units.mk0 _ ha'), rootSpan Tag.E8 D.L TwClass.e8Ten.S₁,
     xlink D H _ hH1, ?_, dθ_mem_adj _, ?_, fun q hq => dθ_scal _ hq⟩
   · have hle : Heis.Uθ Tag.E8 D.L ⊔ Heis.Uneg Tag.E8 D.L ≤ rootSpan Tag.E8 D.L TwClass.e8Ten.S₁ :=
-      sup_le (rootSubgroup_le_rootSpan_of_mem (TwBasicAux.highRoot_mem_S₁ TwClass.e8Ten))
-        (rootSubgroup_le_rootSpan_of_mem (TwBasicAux.neg_highRoot_mem_S₁ TwClass.e8Ten))
+      sup_le (rootSubgroup_le_rootSpan_of_mem (CoordsAux.highRoot_mem_S₁ TwClass.e8Ten))
+        (rootSubgroup_le_rootSpan_of_mem (CoordsAux.neg_highRoot_mem_S₁ TwClass.e8Ten))
     exact hle (dθ_mem _)
   · exact conj_Frob_dθ D.Fr D.hFr _ (unit_pow_card D a ha') w8 (toSetup D H).hθ
 

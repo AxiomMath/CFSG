@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.NormalOddIndexFullCenterLayerBasic
 import CFSG.GroupTheory.Fitting.SelfCentralizingComponent
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ theorem normal_simple_isComponent (Q : Subgroup H) [Q.Normal] [IsSimpleGroup Q]
   let e : Q ⧸ Subgroup.center Q ≃* Q :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
   refine ⟨⟨inferInstance, e.isSimpleGroup, ?_⟩, (inferInstance : Q.Normal).isSubnormal⟩
-  exact CFSG.ComponentClassification.Helpers.nonabelian_of_equiv e hnonab
+  exact nonabelian_of_mulEquiv e hnonab
 
 theorem generalizedFitting_eq_simple [Finite H]
     (Q : Subgroup H) [Q.Normal] [IsSimpleGroup Q]
@@ -109,7 +111,7 @@ theorem ambient_generalizedFitting [Finite H] (M : Subgroup H) [M.Normal]
   let e := projectiveImageEquiv M hcentralizer
   let : IsSimpleGroup Q := e.symm.isSimpleGroup
   have hnonab : ∃ a b : Q, a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv e.symm hM.2.2
+    nonabelian_of_mulEquiv e.symm hM.2.2
   exact generalizedFitting_eq_simple Q hnonab (projectiveImage_centralizer M hcentralizer)
 
 theorem local_generalizedFitting [Finite H] (M D : Subgroup H) [M.Normal]
@@ -128,7 +130,7 @@ theorem local_generalizedFitting [Finite H] (M D : Subgroup H) [M.Normal]
     ((MulEquiv.subgroupCongr hmap).trans (projectiveImageEquiv M hcentralizer).symm)
   let : IsSimpleGroup P := e.isSimpleGroup
   have hnonab : ∃ a b : P, a * b ≠ b * a :=
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv e hM.2.2
+    nonabelian_of_mulEquiv e hM.2.2
   have hc : Subgroup.centralizer (P.map i : Set (H ⧸ Subgroup.center H)) = ⊥ := by
     rw [hmap]
     exact projectiveImage_centralizer M hcentralizer
@@ -180,7 +182,7 @@ theorem projectiveImage_simple (M : Subgroup H) (hM : CFSG.IsQuasisimple M)
   let : IsSimpleGroup (M ⧸ Subgroup.center M) := hM.2.1
   let e := projectiveImageEquiv M hcentralizer
   exact ⟨e.symm.isSimpleGroup,
-    CFSG.ComponentClassification.Helpers.nonabelian_of_equiv e.symm hM.2.2⟩
+    nonabelian_of_mulEquiv e.symm hM.2.2⟩
 
 theorem ambient_layer_centralizer [Finite H] (M : Subgroup H) [M.Normal]
     (hM : CFSG.IsQuasisimple M)

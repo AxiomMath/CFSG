@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.RawSiftK
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Shared.Milestones.ASVolI.F48.Rest.Perm
 
 set_option maxRecDepth 400000
 
@@ -85,10 +86,6 @@ theorem vH : Nat.beq (pg 9 (mask 9) (hAP 0) 0) 1 = true ∧ Nat.beq (pg 9 (mask 
     Nat.beq (pg 9 (mask 9) (hBP 0) 165) 166 = true ∧
     Nat.beq (pg 9 (mask 9) (hBP 1) 165) 175 = true :=
   ⟨by quickRfl, by quickRfl, by quickRfl, by quickRfl⟩
-
-private theorem bS0 : allN 4 (fun j => Nat.beq
-    (evFK 462 9 (mask 9) (pidn 462 9) LP LPI (burnsideF48t_u52SW.getD j [])) (CS0.S j)) = true := by
-  quickRfl
 
 private theorem kS0 : allN 2 (fun i => burnsideF48t_u52SW.all fun w =>
     siftK 462 9 (mask 9) (462 * 9) (pidn 462 9) CS0.LR CS0.TRI CS0.BP 3 0
@@ -286,7 +283,7 @@ private theorem oS0 : (burnsideF48t_u52S0Arr ()).size = 4 ∧
   have hl : burnsideF48t_u52SW.length = 4 := by decide +kernel
   refine ⟨by simp [burnsideF48t_u52S0Arr, hl], fun j hj => ?_⟩
   rw [burnsideF48t_u52S0Arr, getD_map_toArray _ _ [] (by omega), ev_eq,
-    Nat.eq_of_beq_eq_true (allN_spec bS0 j hj)]
+    Nat.eq_of_beq_eq_true (allN_spec Batch7767.bS0 j hj)]
 
 private theorem s0Binds : Binds 462 9 CS0.S 6 3 CS0.BP
     (CFSG.Sporadic.HNOddCore.strongArrs 462 (burnsideF48t_u52S0Arr ()) burnsideF48t_u52WS0)
@@ -301,7 +298,7 @@ private theorem siftS0_eq {G : Nat} (hG : Canon 462 9 G) (hr : Rng 462 9 G) :
   rw [burnsideF48t_sift, burnsideF48t_u52LevS0, burnsideF48t_levels, burnsideF48t_baseArr]
   exact sift_unpack s0Binds (Orb.head_facts CS0.head).1 CS0.hl hG hr
 
-theorem s0Norm : burnsideF48t_u52S0NormOK () = true := by
+public theorem s0Norm : burnsideF48t_u52S0NormOK () = true := by
   unfold burnsideF48t_u52S0NormOK
   dsimp only
   refine CFSG.ONSchreier.allBelowN_iff.2 fun i hi => ?_

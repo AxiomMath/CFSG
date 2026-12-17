@@ -11,27 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.RootSystem CFSG.RankThree.CentralCover Multiplicative
 
-theorem ggWTSX_weylTypeW_of_card_lt {p r : ℕ} {R : Type} [Group R] {I : Set (MulAut R)}
-    (hX : ∀ X : Subgroup (MulAut R), (X : Set (MulAut R)) ⊆ I → IsElemAbelian p X →
-      Nat.card X < p ^ 3) :
-    GGTorusWeylTypeW p r R I := by
-  classical
-  intro L' _ _ ψ A hA
-  obtain ⟨hψ, hker, hperf, hAe, hAI, -, h3, -⟩ := hA
-  exfalso
-  have hXA : IsElemAbelian p (TypeA.inducedSub ψ A) := TypeA.isElemAbelian_inducedSub hψ hAe
-  have hXI : ((TypeA.inducedSub ψ A : Subgroup (MulAut R)) : Set (MulAut R)) ⊆ I := by
-    rintro x ⟨a, ha, hxa⟩
-    obtain ⟨φa, hφaI, hφa⟩ := hAI a ha
-    exact TypeA.induced_unique ψ hψ hφa hxa ▸ hφaI
-  have hcardX : Nat.card (TypeA.inducedSub ψ A) = Nat.card A :=
-    TypeA.card_inducedSub hψ hker hperf (fun a ha => by
-      obtain ⟨φa, -, hφa⟩ := hAI a ha
-      exact ⟨φa, hφa⟩)
-  have hlt := hX _ hXI hXA
-  rw [hcardX] at hlt
-  omega
-
 theorem ggWTSX_frame_base
     {τ : Tag} {K : Type} [Field K] {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) (hsymm : ∀ i j, τ.cartan i j = τ.cartan j i) (ζ : Kˣ) (hζ : ζ ^ p = 1)

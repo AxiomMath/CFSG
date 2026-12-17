@@ -62,7 +62,7 @@ theorem edge_gen {α β : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hα : vtype α = true)
     have := pow_gcd_eq_one.mpr ⟨hk, hρpd ▸ hρ3⟩
     rw [hg, pow_one] at this
     exact hρ1 (hρpd ▸ this)
-  have hD'3 : Nat.card D' = 3 := by rw [hD', card_conjSub, F.D_card]
+  have hD'3 : Nat.card D' = 3 := by rw [hD', Loc442Q.card_conjSub_eq, F.D_card]
   have hd3 : d ^ 3 = 1 := by
     have := pow_card_eq_one' (G := ↥D') (x := ⟨d, hd⟩)
     rw [hD'3] at this

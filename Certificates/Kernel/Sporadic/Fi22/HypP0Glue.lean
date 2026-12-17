@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.HypP0
 public import Certificates.Kernel.Sporadic.Fi22.HypR1Glue
 public import CFSG.Certificates.Kernel.Spor.CommBaseFSound
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public section
 
@@ -29,28 +31,20 @@ variable {g₁ g₂ t : Equiv.Perm (Fin 3510)}
   {k | ∃ i < nA, ((k : Equiv.Perm (Fin 3510)) = hval g₁ g₂ (S.getD i ([], 0)) ∨
     (k : Equiv.Perm (Fin 3510)) = (hval g₁ g₂ (S.getD i ([], 0)))⁻¹)}
 
-theorem strictN_eqP (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eqP (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
-    (hQ : PRep 3510 12 Q h) : PRep 3510 12 (Fi22X.c P Q) (g * h) :=
-  prep_pcomp (by norm_num) hP hQ
-
 theorem prep_one : PRep 3510 12 one 1 := prep_pidn (by norm_num) (by norm_num)
 
 theorem commute_of_commOK {P Q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
     (hQ : PRep 3510 12 Q h) (e : commOK P Q = true) : Commute g h := by
   rw [commOK, Nat.beq_eq] at e
-  refine prep_unique (prep_c hP hQ) ?_
+  refine Suz27216.suzPrep_eq (A54F22G.prep_c hP hQ) ?_
   rw [e]
-  exact prep_c hQ hP
+  exact A54F22G.prep_c hQ hP
 
 theorem eq_one_of_ppow {P : ℕ} {g : Equiv.Perm (Fin 3510)} (_hP : PRep 3510 12 P g) {e : ℕ}
     (h : ppow P e = one) (hp : ∀ e, PRep 3510 12 (ppow P e) (g ^ e)) : g ^ e = 1 := by
   have h1 := hp e
   rw [h] at h1
-  exact prep_unique h1 prep_one
+  exact Suz27216.suzPrep_eq h1 prep_one
 
 theorem prep_ppow {P : ℕ} {g : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g) :
     ∀ e, PRep 3510 12 (ppow P e) (g ^ e)
@@ -58,22 +52,22 @@ theorem prep_ppow {P : ℕ} {g : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g) 
     rw [pow_zero]
     exact prep_one
   | e + 1 => by
-    have e1 : ppow P (e + 1) = Fi22X.c P (ppow P e) := strictN_eqP _ _
+    have e1 : ppow P (e + 1) = Fi22X.c P (ppow P e) := CFSG.KS.PF.strictN_eqP _ _
     rw [e1, pow_succ']
-    exact prep_c hP (prep_ppow hP e)
+    exact A54F22G.prep_c hP (prep_ppow hP e)
 
 theorem prep_wval {g : ℕ → ℕ} (hG : ∀ j < 4, PRep 3510 12 (g j) (gp g₁ g₂ j)) :
     ∀ {W : List ℕ}, (∀ z ∈ W, z < 4) → PRep 3510 12 (wval g W) (word (gp g₁ g₂) W)
   | [], _ => prep_one
   | z :: W, h => by
     have ih := prep_wval hG (W := W) fun y hy => h y (List.mem_cons_of_mem z hy)
-    have e1 : wval g (z :: W) = Fi22X.c (g z) (wval g W) := strictN_eqP _ _
+    have e1 : wval g (z :: W) = Fi22X.c (g z) (wval g W) := CFSG.KS.PF.strictN_eqP _ _
     rw [e1, word, List.map_cons, List.prod_cons]
-    exact prep_c (hG z (h z List.mem_cons_self)) ih
+    exact A54F22G.prep_c (hG z (h z List.mem_cons_self)) ih
 
 theorem prep_wpow {g : ℕ → ℕ} (hG : ∀ j < 4, PRep 3510 12 (g j) (gp g₁ g₂ j))
     {s : List ℕ × ℕ} (hs : ∀ z ∈ s.1, z < 4) : PRep 3510 12 (wpow g s) (hval g₁ g₂ s) := by
-  rw [wpow, strictN_eqP]
+  rw [wpow, CFSG.KS.PF.strictN_eqP]
   exact prep_ppow (prep_wval hG hs) s.2
 
 theorem specsOK_eq {M g : ℕ → ℕ} :
@@ -95,7 +89,7 @@ theorem prep_lettersOK {M g : ℕ → ℕ} {T nA E : ℕ} {S : List (List ℕ ×
     (hS : ∀ s ∈ S, ∀ z ∈ s.1, z < 4) (h : lettersOK M g T nA E S = true) :
     (∀ z < 2 * S.length + 1, PRep 3510 12 (M z) (letterP g₁ g₂ t S z)) ∧
       ∀ i, nA ≤ i → i < S.length → (S.getD i ([], 0)).2 = E := by
-  rw [lettersOK, strictB_eqP] at h
+  rw [lettersOK, CFSG.KS.PF.strictB_eqP] at h
   simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, allN_iff, allL_iff, Nat.add_eq] at h
   obtain ⟨-, hm, hinv, hE, hsp⟩ := h
   have hsp' := specsOK_eq hsp
@@ -112,7 +106,7 @@ theorem prep_lettersOK {M g : ℕ → ℕ} {T nA E : ℕ} {S : List (List ℕ ×
     · rw [h2, hm]
       exact ht
     · have hi : z - (S.length + 1) < S.length := by omega
-      have := prep_inv_of_permOK (hh _ hi) (hinv _ hi)
+      have := SporSch.MOC.prep_inv_of_permOK (hh _ hi) (hinv _ hi)
       rwa [show S.length + 1 + (z - (S.length + 1)) = z by omega] at this
   · rw [List.getD_eq_getElem _ _ hi2]
     have hmem : S[i] ∈ S.drop nA := by
@@ -185,8 +179,8 @@ theorem fourClassesLarge_C0
     interval_cases j
     · exact h1
     · exact h2
-    · exact prep_inv_of_permOK h1 hp02
-    · exact prep_inv_of_permOK h2 hp13
+    · exact SporSch.MOC.prep_inv_of_permOK h1 hp02
+    · exact SporSch.MOC.prep_inv_of_permOK h2 hp13
   have k1 : g₁ ∈ K := mem_centralizerIn.2 ⟨hPH m1, (commute_of_commOK h1 ht c0).eq⟩
   have k2 : g₂ ∈ K := mem_centralizerIn.2 ⟨hPH m2, (commute_of_commOK h2 ht c1).eq⟩
   have hgK : ∀ j < 4, gp g₁ g₂ j ∈ K := by
@@ -259,7 +253,7 @@ theorem fourClassesLarge_C0
     refine Subgroup.pow_mem _ ((Subgroup.zpowers g₁).list_prod_mem fun x hx => ?_) _
     obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hx
     have := hw z hz
-    rw [bIf_eqC] at this
+    rw [Raw.Orb.bIf_eq] at this
     split_ifs at this with h0
     · rw [Nat.eq_of_beq_eq_true h0]
       exact Subgroup.mem_zpowers g₁

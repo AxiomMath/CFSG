@@ -39,25 +39,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LargeExtraspecial.AS35QTh
 
 variable {H : Type*} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem exists_sq_eq_of_odd {u : H} (hu : Odd (orderOf u)) : ∃ k : ℕ, u ^ k * u ^ k = u := by
-  obtain ⟨m, hm⟩ := hu
-  refine ⟨m + 1, ?_⟩
-  rw [← pow_add, show m + 1 + (m + 1) = orderOf u + 1 by omega, pow_succ, pow_orderOf_eq_one,
-    one_mul]
-
-omit [Finite H] in
-theorem odd_orderOf_of_mem {X : Subgroup H} (hX : Odd (Nat.card X)) {x : H} (hx : x ∈ X) :
-    Odd (orderOf x) := by
-  have h := Subgroup.orderOf_dvd_natCard X hx
-  exact hX.of_dvd_nat h
 
 omit [Finite H] in
 theorem exists_fixed_mul_inverted {X : Subgroup H} (hX : Odd (Nat.card X)) {t : H}
@@ -73,7 +62,7 @@ theorem exists_fixed_mul_inverted {X : Subgroup H} (hX : Odd (Nat.card X)) {t : 
       _ = t * x⁻¹ * t * x := by rw [ht, mul_one]
       _ = (x⁻¹ * (t * x * t))⁻¹ := by
         rw [show (x⁻¹ * (t * x * t))⁻¹ = t⁻¹ * x⁻¹ * t⁻¹ * x by group, htinv]
-  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd (odd_orderOf_of_mem hX huX)
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd (ABGTheoremB.odd_orderOf_of_mem hX huX)
   have hσpow : ∀ n : ℕ, t * u ^ n * t⁻¹ = (u ^ n)⁻¹ := by
     intro n
     rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, hσu, inv_pow]

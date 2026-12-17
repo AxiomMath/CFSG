@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec1Aux
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -74,16 +75,16 @@ theorem thompsonJ_le (hD : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V 
 
 theorem thompsonJ_eq (hD : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V hD.reduced.2.2.1) :
     thompsonJ T = thompsonJ (pCoreOf 2 G₁) :=
-  (B6.thompsonJ_eq_of_le (hD.thompsonJ_le hnff) hD.pCoreOf_le_T).symm
+  (GammaExtra.thompsonJ_eq_of_le (hD.thompsonJ_le hnff) hD.pCoreOf_le_T).symm
 
 theorem not_thompsonJ_le_pCoreOf (hD : D11Hyp G₁ G₂ T V M₂)
     (hnff : ¬ IsFFInt G₁ V hD.reduced.2.2.1) :
     ¬ thompsonJ (pCoreOf 2 G₁) ≤ pCoreOf 2 G₂ := by
   intro hle
   have hJT := hD.thompsonJ_eq hnff
-  have hR₂T : pCoreOf 2 G₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hD.sylow₂
+  have hR₂T : pCoreOf 2 G₂ ≤ T := pCoreOf_le_of_isSylowTwoOf hD.sylow₂
   have hJ₂ : thompsonJ (pCoreOf 2 G₂) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le (hJT ▸ hle) hR₂T
+    GammaExtra.thompsonJ_eq_of_le (hJT ▸ hle) hR₂T
   have h2 : G₂ ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     rw [← hJ₂]
     exact (le_normalizer_pCoreOf 2 G₂).trans (normalizer_le_normalizer_thompsonJ _)
@@ -101,7 +102,7 @@ theorem minParabolic (hD : D11Hyp G₁ G₂ T V M₂) (hnff : ¬ IsFFInt G₁ V 
   refine ⟨hD.sylow₂, ?_, hD.unique_max⟩
   intro hN
   have hRT : pCoreOf 2 G₂ = T :=
-    le_antisymm (B6.pCoreOf_two_le_of_isSylowTwoOf hD.sylow₂)
+    le_antisymm (pCoreOf_le_of_isSylowTwoOf hD.sylow₂)
       (le_pCoreOf_of_le_normalizer 2 hD.sylow₂.1 hN hD.sylow₂.2.1)
   apply hD.not_thompsonJ_le_pCoreOf hnff
   rw [hRT]

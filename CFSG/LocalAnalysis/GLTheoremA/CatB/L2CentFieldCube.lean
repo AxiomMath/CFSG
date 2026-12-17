@@ -70,7 +70,7 @@ theorem l2c_field_case_cube {Q : Type} [Group Q] [Finite Q] (hZ : Subgroup.cente
       (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hT4)
   have hSimpFix : IsSimpleGroup ↥(fixS a) := (MulEquiv.isSimpleGroup_congr τ).2 hTs
   rcases eq_bot_or_eq_of_isSubnormal_of_simple hSimpFix hS.2.1 with hb | hSeq
-  · exact (l2c_ne_bot_of_comp hS hb).elim
+  · exact (HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs.p7a_ne_bot_of_comp hS hb).elim
   subst hSeq
   have hq := isQuasisimple_pQuot_of_glaPComponent hp hS
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥(fixS a)) with hO' | hO'

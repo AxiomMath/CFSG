@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QShapeDefs
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearCover
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,21 +30,6 @@ theorem cube_eq_one_of_scalar_mem {K : Type} [Field K] {x : StatedSL 3 K} {c : K
     Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hx
   exact hx
 
-theorem eq_one_or_eq_or_eq_sq {K : Type} [Field K] {c c' : K} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1)
-    (hc'3 : c' ^ 3 = 1) : c' = 1 ∨ c' = c ∨ c' = c ^ 2 := by
-  have hs : c ^ 2 + c + 1 = 0 := by
-    have h : (c - 1) * (c ^ 2 + c + 1) = 0 := by linear_combination hc3
-    rcases mul_eq_zero.1 h with h | h
-    · exact absurd (sub_eq_zero.1 h) hc1
-    · exact h
-  have h : (c' - 1) * (c' - c) * (c' - c ^ 2) = 0 := by
-    linear_combination hc'3 - (c' ^ 2 - c * c' + c - 1) * hs
-  rcases mul_eq_zero.1 h with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact Or.inl (sub_eq_zero.1 h)
-    · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-  · exact Or.inr (Or.inr (sub_eq_zero.1 h))
-
 theorem eq_bot_or_eq_scalars {K : Type} [Field K] (F : Subgroup (StatedSL 3 K))
     (hF : F ≤ (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K)) :
     F = ⊥ ∨ F = (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K) := by
@@ -62,7 +49,7 @@ theorem eq_bot_or_eq_scalars {K : Type} [Field K] (F : Subgroup (StatedSL 3 K))
     apply Subtype.ext
     rw [← hc, hc1', map_one]
     rfl
-  rcases eq_one_or_eq_or_eq_sq hc3 hc1 hc'3 with h | h | h
+  rcases eq_of_cube_eq_one hc3 hc1 hc'3 with h | h | h
   · have : c' = 1 := Units.ext h
     have hd1 : d = 1 := by
       apply Subtype.ext
@@ -108,11 +95,6 @@ theorem equiv_psp_of_odd_center {K : Type} [Field K] [Finite K] [CharP K 2] {r :
 
 end Cover
 
-theorem charP_two_of_card_two_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hF])
-
 theorem odd_card_center_of_odd_orderOf {X : Type} [Group X] [Finite X]
     (hodd : ∀ x ∈ Subgroup.center X, Odd (orderOf x)) : Odd (Nat.card (Subgroup.center X)) := by
   by_contra h
@@ -142,16 +124,6 @@ theorem odd_orderOf_of_central {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.pCore 
   have h2 : z ^ m = 1 := eq_one_of_central_pow_two hQ (Subgroup.pow_mem _ hz m) h1
   exact Odd.of_dvd_nat (Nat.odd_iff.mpr (by omega)) (orderOf_dvd_of_pow_eq_one h2)
 
-theorem isPerfect_oTwoQuot_of_commutator_eq {G : Type} [Group G] {K : Subgroup G}
-    (hK : ⁅K, K⁆ = K) : Group.IsPerfect (OTwoQuot K) := by
-  have hKp : Group.IsPerfect ↥K := by
-    refine ⟨?_⟩
-    rw [commutator_def]
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, hK]
-  exact Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.Open.pCore 2 ↥K))
-    (QuotientGroup.mk'_surjective _)
-
 end QEx
 
 open QEx
@@ -163,12 +135,12 @@ theorem exactType_of_isCentralL3Sp4
   have hcard : Odd (Nat.card (Subgroup.center X)) := odd_card_center_of_odd_orderOf hodd
   rcases h with h | h
   · obtain ⟨hadm, K, iK, iFin, hK, ⟨e⟩⟩ := h
-    have : CharP K 2 := charP_two_of_card_two_pow hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     rcases equiv_psl_or_sl_of_odd_center hcard e with ⟨⟨e'⟩⟩ | ⟨⟨e'⟩⟩
     · exact Or.inl ⟨hadm, K, iK, iFin, hK, ⟨e'⟩⟩
     · exact Or.inr (Or.inl ⟨K, iK, iFin, hK, ⟨e'⟩⟩)
   · obtain ⟨hadm, K, iK, iFin, hK, ⟨e⟩⟩ := h
-    have : CharP K 2 := charP_two_of_card_two_pow hK
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨e'⟩ := equiv_psp_of_odd_center hcard e
     exact Or.inr (Or.inr ⟨hadm, K, iK, iFin, hK, ⟨e'⟩⟩)
 

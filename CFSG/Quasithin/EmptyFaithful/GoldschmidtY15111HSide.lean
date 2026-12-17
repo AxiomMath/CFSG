@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Background.E2Seventeen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtY15111Cop
 public import CFSG.Quasithin.Recognition.GoldschmidtBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem card_conjClosure_eq {H V D : Subgroup G}
     (hφk : φ.ker = D.subgroupOf (conjClosure V H)) : Nat.card (conjClosure V H) = 192 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-    gold_card_perm_fin_three, hφk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDY).toEquiv,
+    card_perm_three, hφk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDY).toEquiv,
     hD.2.1] at h1
   rw [h1]
   norm_num
@@ -69,7 +70,7 @@ theorem relIndex_eq_three {T Mc M H V D : Subgroup G} (hq : quasithinQTFE14Cat G
   have hinH : InH T (T ⊔ Y) := inH_of_le S le_sup_left (sup_le hTH hYH) hH.1
   have hHeq : T ⊔ Y = H := hH.2.2 (T ⊔ Y) hinH (sup_le hTH hYH) hnotM
   have hTN : T ≤ Subgroup.normalizer (Y : Set G) := hTH.trans hHY
-  have e1 : Y.relIndex (T ⊔ Y) = Y.relIndex T := relIndex_sup_eq hTN
+  have e1 : Y.relIndex (T ⊔ Y) = Y.relIndex T := H13.L32A.C.relIndex_sup_eq hTN
   rw [hHeq] at e1
   have e2 := Subgroup.relIndex_mul_card Y H
   have e3 := Subgroup.relIndex_mul_card Y T

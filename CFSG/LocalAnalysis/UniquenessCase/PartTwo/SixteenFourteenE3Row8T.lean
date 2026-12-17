@@ -7,31 +7,13 @@ public import CFSG.RankThree.PartTwo.Sec3.ElemNineAut
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.Asc83Table.GL23
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Shared.Quasithin.Background.A1bPGroups_4
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s1614e3_card_ieor {X : Type} [Group X] {p r : ℕ} [NeZero p]
-    (h : IsElemAbelianOfRank p r X) : Nat.card X = p ^ r := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s1614e3_card_mulAut_E9 {X : Type} [Group X] (h : IsElemAbelianOfRank 3 2 X) :
-    Nat.card (MulAut X) = 48 := by
-  obtain ⟨e⟩ := h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.card_congr (MulAut.congr e).toEquiv,
-    Nat.card_congr (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL (p := 3) 2).toEquiv]
-  exact CFSG.RankThree.Asc83Table.card_GL23
-
-private theorem s1614e3_isPGroup_three_of_iea {Y : Type} [Group Y] {E : Subgroup Y}
-    (hE : IsElemAbelian 3 E) : IsPGroup 3 ↥E := fun x => ⟨1, by
-  rw [pow_one]
-  exact Subtype.ext (by simpa using hE.2 (x : Y) x.2)⟩
 
 private def s1614e3_conjAut {Y : Type} [Group Y] {X A : Subgroup Y}
     (hn : ∀ g ∈ X, ∀ a ∈ A, g * a * g⁻¹ ∈ A) (e : Y) (he : e ∈ X) : MulAut ↥A :=
@@ -91,7 +73,7 @@ private theorem s1614e3_card_le_three_mul_inf {Y : Type} [Group Y] [Finite Y] {X
     hE.of_surjective ρ.rangeRestrict ρ.rangeRestrict_surjective
   obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 hrange_pg
   have hdvd : Nat.card ρ.range ∣ 48 := by
-    rw [← s1614e3_card_mulAut_E9 hA]
+    rw [← s16c167_card_mulAut_E9 hA]
     exact Subgroup.card_subgroup_dvd_card ρ.range
   rw [hm] at hdvd
   have hm1 : m ≤ 1 := by
@@ -120,7 +102,7 @@ private theorem s1614e3_card_le_nine_of_inf {Y : Type} [Group Y] [Finite Y] {X A
     {E : Subgroup Y} (hEX : E ≤ X) (hE : IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ 2 := by
   have hcardA : Nat.card ↥A = 9 := s1614e3_card_ieor hA
   have hle := s1614e3_card_le_three_mul_inf hAX hA hn hc hEX
-    (s1614e3_isPGroup_three_of_iea hE)
+    (GLTheoremA.H1017.isPGroup_of_elemAbelian3' hE)
   have hdvd : Nat.card ↥(E ⊓ A) ∣ 9 := by
     rw [← hcardA]
     exact Subgroup.card_dvd_of_le inf_le_right
@@ -185,7 +167,7 @@ theorem s1614e3_row8_inter {Y : Type} [Group Y] [Finite Y] {X A E : Subgroup Y} 
     · simpa using congrArg Subtype.val (hexp ⟨x, hx⟩)
   have hcardE : Nat.card ↥E = 9 := s1614e3_card_ieor hE
   have hle := s1614e3_card_le_three_mul_inf hAX hA hn hc hEX
-    (s1614e3_isPGroup_three_of_iea hEea)
+    (GLTheoremA.H1017.isPGroup_of_elemAbelian3' hEea)
   have hS : 1 < Nat.card ↥(E ⊓ A) := by
     rw [hcardE] at hle
     omega

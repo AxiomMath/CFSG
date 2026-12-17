@@ -4,17 +4,11 @@ public import CFSG.LocalAnalysis.StandardType.GGF4H4Psl64Fix
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.CharP.CharAndCard
 import Mathlib.Algebra.GroupWithZero.Units.Fintype
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.StandardType
-
-private lemma ggF4H4Psl64_two_eq_zero {F : Type*} [Field F] [Finite F]
-    (hF : Nat.card F = 4) : (2 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F = 4 := by rwa [Nat.card_eq_fintype_card] at hF
-  have : CharP F 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2) (by simpa using hcard)
-  exact CharP.cast_eq_zero F 2
 
 private lemma ggF4H4Psl64_cube_eq_zero_or_one {F : Type*} [Field F] [Finite F]
     (hF : Nat.card F = 4) (t : F) : t ^ 3 = 0 ∨ t ^ 3 = 1 := by
@@ -128,7 +122,7 @@ theorem ggF4H4Psl64_cube_two_dim {F U : Type*} [Field F] [Finite F] (hF : Nat.ca
     obtain ⟨h1, h2⟩ := (LinearIndependent.pair_iff.mp hli) (β * α - c) (α + β ^ 2) hzero
     have hcβ : c = β * α := (sub_eq_zero.mp h1).symm
     have hnegone : (-1 : F) = 1 := by
-      have htwo : (2 : F) = 0 := ggF4H4Psl64_two_eq_zero hF
+      have htwo : (2 : F) = 0 := ndq_char_two hF
       have h2eq : (2 : F) = 1 + 1 := by norm_num
       have hone : (1 : F) + 1 = 0 := by rw [← h2eq]; exact htwo
       exact (eq_neg_of_add_eq_zero_left hone).symm
@@ -152,7 +146,7 @@ theorem ggF4H4Psl64_scalar_of_commute {F V : Type*} [Field F] [Finite F] (hF : N
     (haz : a * z = z * a) (hbz : b * z = z * b) (hz3 : ∃ c : F, ∀ v, (z ^ 3) v = c • v) :
     ∃ c : F, ∀ v, z v = c • v := by
   obtain ⟨c, hc⟩ := hz3
-  have htwo : (2 : F) = 0 := ggF4H4Psl64_two_eq_zero hF
+  have htwo : (2 : F) = 0 := ndq_char_two hF
   have : Nontrivial V := by
     rw [← Module.finrank_pos_iff (R := F) (M := V)]
     rw [hV]; norm_num

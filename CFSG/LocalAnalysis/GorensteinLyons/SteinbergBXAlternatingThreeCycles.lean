@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXAlternatingPCycles
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -13,18 +14,18 @@ universe u
 variable {n : ℕ}
 
 theorem exists_alternating_conj_sq_of_threeCycle {c d : Perm (Fin n)} (hc : c.IsThreeCycle)
-    (hd : d.IsThreeCycle) (hcd : Disjoint c.support d.support) :
+    (hd : d.IsThreeCycle) (hcd : Disjoint c.supportFinset d.supportFinset) :
     ∃ g : alternatingGroup (Fin n), (g : Perm (Fin n)) * c * (g : Perm (Fin n))⁻¹ = c ^ 2 ∧
-      ∀ x, x ∉ c.support → x ∉ d.support → (g : Perm (Fin n)) x = x := by
+      ∀ x, x ∉ c.supportFinset → x ∉ d.supportFinset → (g : Perm (Fin n)) x = x := by
   obtain ⟨h, hh, hfix⟩ := exists_conj_pow_support hc.isCycle (m := 2)
     (by rw [hc.orderOf]; norm_num)
-  obtain ⟨x₀, hx₀⟩ : d.support.Nonempty := Finset.card_pos.mp (by rw [hd.card_support]; norm_num)
-  have hdx₀ : d x₀ ≠ x₀ := mem_support.mp hx₀
+  obtain ⟨x₀, hx₀⟩ : d.supportFinset.Nonempty := Finset.card_pos.mp (by rw [hd.card_supportFinset]; norm_num)
+  have hdx₀ : d x₀ ≠ x₀ := mem_supportFinset_iff.mp hx₀
   set τ := swap x₀ (d x₀) with hτ
-  have hτfix : ∀ x ∉ d.support, τ x = x := fun x hx =>
-    swap_apply_of_ne_of_ne (fun h => hx (h ▸ hx₀)) (fun h => hx (h ▸ apply_mem_support.mpr hx₀))
+  have hτfix : ∀ x ∉ d.supportFinset, τ x = x := fun x hx =>
+    swap_apply_of_ne_of_ne (fun h => hx (h ▸ hx₀)) (fun h => hx (h ▸ apply_mem_supportFinset.mpr hx₀))
   have hτc : Commute τ c := commute_of_apply_eq_self hcd.symm hτfix fun x hx =>
-    notMem_support.mp hx
+    notMem_supportFinset_iff.mp hx
   rcases Int.units_eq_one_or (sign h) with hs | hs
   · exact ⟨⟨h, mem_alternatingGroup.mpr hs⟩, hh, fun x hx _ => hfix x hx⟩
   · have hmem : h * τ ∈ alternatingGroup (Fin n) := by
@@ -37,15 +38,6 @@ theorem exists_alternating_conj_sq_of_threeCycle {c d : Perm (Fin n)} (hc : c.Is
         _ = c ^ 2 := hh
     · change (h * τ) x = x
       rw [Perm.mul_apply, hτfix x hx', hfix x hx]
-
-theorem exists_fin_ne_ne {k : ℕ} (hk : 3 ≤ k) (i j : Fin k) : ∃ l : Fin k, l ≠ i ∧ l ≠ j := by
-  have h2 : ({i, j} : Finset (Fin k)).card < (Finset.univ : Finset (Fin k)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact ((Finset.card_insert_le _ _).trans (by rw [Finset.card_singleton])).trans_lt
-      (by omega)
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card h2
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
-  exact ⟨l, hl.1, hl.2⟩
 
 theorem alternating_central_cover_injective_disjoint_three_cycles {k : ℕ} (hk : 3 ≤ k)
     (_hn : 3 * k ≤ n) {K : Type*} [Group K] [Finite K] (π : K →* alternatingGroup (Fin n))
@@ -68,10 +60,10 @@ theorem alternating_central_cover_injective_disjoint_three_cycles {k : ℕ} (hk 
     rw [h, orderOf_one] at this
     omega
   have hdisj' : Pairwise fun i j =>
-      Disjoint (c i : Perm (Fin n)).support (c j : Perm (Fin n)).support :=
-    fun i j hij => disjoint_iff_disjoint_support.mp (hdisj hij)
-  have hsupp : ∀ i, ∀ x ∉ (c i : Perm (Fin n)).support, (c i : Perm (Fin n)) x = x :=
-    fun i x hx => notMem_support.mp hx
+      Disjoint (c i : Perm (Fin n)).supportFinset (c j : Perm (Fin n)).supportFinset :=
+    fun i j hij => disjoint_iff_disjoint_supportFinset.mp (hdisj hij)
+  have hsupp : ∀ i, ∀ x ∉ (c i : Perm (Fin n)).supportFinset, (c i : Perm (Fin n)) x = x :=
+    fun i x hx => notMem_supportFinset_iff.mp hx
   have hcomm : ∀ i j, Commute (c i) (c j) := by
     intro i j
     by_cases hij : i = j
@@ -79,19 +71,19 @@ theorem alternating_central_cover_injective_disjoint_three_cycles {k : ℕ} (hk 
     · exact commute_of_coe_commute (hdisj hij).commute
   have hind : iSupIndep fun i => zpowers (c i) :=
     iSupIndep_zpowers_of_apply_eq_self (alternatingGroup (Fin n)).subtype Subtype.val_injective
-      c (fun i => (c i : Perm (Fin n)).support) hdisj' hsupp
+      c (fun i => (c i : Perm (Fin n)).supportFinset) hdisj' hsupp
   have hg : ∀ i j, ∃ g : alternatingGroup (Fin n), g * c i * g⁻¹ = c i ^ (2 : ℤ) ∧
       (i ≠ j → g * c j * g⁻¹ = c j) := by
     intro i j
-    obtain ⟨l, hli, hlj⟩ := exists_fin_ne_ne hk i j
+    obtain ⟨l, hli, hlj⟩ := exists_ne_ne hk i j
     obtain ⟨g, hgc, hgfix⟩ := exists_alternating_conj_sq_of_threeCycle (hc i) (hc l)
       (hdisj' hli.symm)
     refine ⟨g, Subtype.ext ?_, fun hij => ?_⟩
     · simpa only [Subgroup.coe_mul, Subgroup.coe_inv, zpow_ofNat, Subgroup.coe_pow] using hgc
     · have hgj : Commute g (c j) := by
         refine commute_of_coe_commute (commute_of_apply_eq_self
-          (s := (c i : Perm (Fin n)).support ∪ (c l : Perm (Fin n)).support)
-          (t := (c j : Perm (Fin n)).support) ?_ ?_ (hsupp j))
+          (s := (c i : Perm (Fin n)).supportFinset ∪ (c l : Perm (Fin n)).supportFinset)
+          (t := (c j : Perm (Fin n)).supportFinset) ?_ ?_ (hsupp j))
         · exact Finset.disjoint_union_left.mpr ⟨hdisj' hij, hdisj' hlj⟩
         · intro x hx
           rw [Finset.mem_union, not_or] at hx

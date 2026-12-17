@@ -9,6 +9,8 @@ public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -154,7 +156,7 @@ theorem isNonabelianMaximalClass_dihedral {m : ℕ} (hm : 2 ≤ m) :
   refine isNonabelianMaximalClass_of_cyclic_index_two (a := DihedralGroup.r 1) (s := DihedralGroup.sr 0)
     (k := m) (e := 2 ^ m - 1) hm ?_ ?_ ?_ ?_ ?_
   · rw [DihedralGroup.orderOf_r_one]
-  · exact CFSG.ProperTwoGeneratedCore.Lemma37.dihedral_index_zpowers_r_one
+  · exact index_zpowers_r_one
   · exact DihedralGroup.sr_mul_self 0
   · rw [DihedralGroup.r_one_pow, DihedralGroup.inv_sr, DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
     congr 1
@@ -215,7 +217,7 @@ theorem isPGroup_sup_zpowers_of_normalizes {G : Type} [Group G] [Finite G] {Y : 
     IsPGroup 2 ↥(Y ⊔ zpowers v) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hv2
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer (A := Y)
+  have hprod := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Y)
     (B := zpowers v) (zpowers_le.2 hvN)
   obtain ⟨a, ha⟩ := hY.exists_card_eq
   have hxo : orderOf v ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk

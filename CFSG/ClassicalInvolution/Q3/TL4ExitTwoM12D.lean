@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinOddCent
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoM12B
 public import CFSG.ClassicalInvolution.Q3.TL4MF163M12
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -23,9 +24,6 @@ theorem quat_conj_eq_inv : ∀ p q : QuaternionGroup 2, q * q = QuaternionGroup.
 theorem mem_q8L_quat : ∀ p : QuaternionGroup 2,
     p ∈ q8L (QuaternionGroup.a 1) (QuaternionGroup.xa 0) := by
   decide
-
-theorem card_quat : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 @[expose] def r1 : ↥NativeSporadic.M12 := ⟨m12Rep1, rep1_mem⟩
 
@@ -66,11 +64,11 @@ theorem isPGroup (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ) : IsPGroup 
 
 theorem exists_equiv (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ) :
     Nonempty (↥K ≃* QuaternionGroup 2) :=
-  S.hyp.quat K hK K (TL4.Vtx.isSylow2In_self (S.isPGroup hK))
+  S.hyp.quat K hK K (Sec13.e15b_isSylow2In_self (S.isPGroup hK))
 
 theorem card_eq (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ) : Nat.card ↥K = 8 := by
   obtain ⟨eK⟩ := S.exists_equiv hK
-  rw [Nat.card_congr eK.toEquiv, card_quat]
+  rw [Nat.card_congr eK.toEquiv, card_quaternion_two]
 
 theorem pow_four (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ) {k : G} (hk : k ∈ K) :
     k ^ 4 = 1 := by
@@ -150,7 +148,7 @@ theorem le_of_rep (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ)
     rw [MulAut.conjNormal_apply]
     exact hxi
   have hxz : x * (S.e.symm r1 : G) = (S.e.symm r1 : G) * x :=
-    Subgroup.mem_centralizer_singleton_iff.mp (le_centralizer_of_isUniqueInvolution hz hxK)
+    Subgroup.mem_centralizer_singleton_iff.mp (PhilipHall.Frame.le_centralizer_of_unique hz hxK)
   have hΦr : phi S.e x r1 = r1 := by
     have h1 : phi S.e x (S.e (S.e.symm r1)) = S.e (S.e.symm r1) := by
       rw [phi_apply]
@@ -159,7 +157,7 @@ theorem le_of_rep (S : Setting N Δ) {K : Subgroup G} (hK : K ∈ Δ)
       rw [MulAut.conjNormal_apply, hxz, mul_inv_cancel_right]
     rwa [MulEquiv.apply_symm_apply] at h1
   have hβr : beta r1 = r1 := by
-    have h1 : r1 = m12a := Subtype.ext m12Rep1_eq
+    have h1 : r1 = m12a := Subtype.ext CertificateChecks.Batch11004.m12Rep1_eq_0
     rw [h1, beta_m12a]
   have hgr : (g : Equiv.Perm (Fin 12)) * m12Rep1 = m12Rep1 * g := by
     rw [hg, MulAut.mul_apply, hβr, MulAut.conj_apply] at hΦr

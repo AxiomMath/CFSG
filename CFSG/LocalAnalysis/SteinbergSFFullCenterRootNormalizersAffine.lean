@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFFullCenterRootNormalizersOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -353,7 +355,7 @@ theorem actHyp (h : FCHyp L K n φ t) (i : Axis) :
   conj_U := fun g hg u hu => (mem_normalizer_iff.mp (h.N_le_normalizer_U i hg) u).mp hu
   conj_t := fun g hg => by
     have hxB : g⁻¹⁻¹ * t * g⁻¹ ∈ 𝐁[i] :=
-      (mem_normalizer_iff''.mp (inv_mem hg) t).mp (mem_sup_left (mem_zpowers t))
+      (mem_normalizer_iff''.mp (inv_mem hg) t).mp (Subgroup.mem_sup_left (mem_zpowers t))
     have h1 := h.conj_t_mem_tA i hxB ⟨g⁻¹, rfl⟩
     rw [inv_inv] at h1
     rw [h.twoCore.t_inv]
@@ -431,7 +433,7 @@ theorem mem_B_of_lin_eq_one (h : FCHyp L K n φ t) (i : Axis) {g : G} (hgC : g �
     h.twoCore.mem_zpowers_of_mem h0 (mul_mem (inv_mem (h.setup.L_le (φ.symm a₀).2)) hgC)
   have e : g = ((φ.symm a₀ : L) : G) * (((φ.symm a₀ : L) : G)⁻¹ * g) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (symm_mem_pull.mpr ha₀)) (mem_sup_left hτ)
+  exact mul_mem (Subgroup.mem_sup_right (symm_mem_pull.mpr ha₀)) (Subgroup.mem_sup_left hτ)
 
 theorem exists_linear (h : FCHyp L K n φ t) (i : Axis) (A₀ : GL (Fin 2) K) :
     ∃ g ∈ 𝐂 ⊓ 𝐍[i], ∀ a ∈ 𝐀[i],
@@ -439,7 +441,7 @@ theorem exists_linear (h : FCHyp L K n φ t) (i : Axis) (A₀ : GL (Fin 2) K) :
   have hst := h.twoCore.axisStr i
   have hdet : (A₀ : Matrix (Fin 2) (Fin 2) K).det ≠ 0 :=
     (Matrix.isUnit_iff_isUnit_det _).mp (Units.isUnit A₀) |>.ne_zero
-  obtain ⟨l₀, hl₀⟩ := exists_sq_eq (A₀ : Matrix (Fin 2) (Fin 2) K).det
+  obtain ⟨l₀, hl₀⟩ := exists_sq_K (A₀ : Matrix (Fin 2) (Fin 2) K).det
   have hl₀0 : l₀ ≠ 0 := by
     rintro rfl
     exact hdet (by rw [← hl₀]; ring)
@@ -453,7 +455,7 @@ theorem exists_linear (h : FCHyp L K n φ t) (i : Axis) (A₀ : GL (Fin 2) K) :
   have hds : dHom K i l * sHom K i M ∈
       normalizer ((rootU K i : Subgroup (antiSp K)) : Set (antiSp K)) := hst.ds_mem_N l M
   have hgA : g ∈ normalizer (𝐀[i] : Set G) := by
-    refine RootAxisTwoCore.mem_normalizer_of_conj_le fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     obtain ⟨z, hz, rfl⟩ := exists_eq_symm_of_mem_pull ha
     rw [symm_conj_eq]
     exact symm_mem_pull.mpr (hst.A_normal_N _ hds z hz)
@@ -589,7 +591,7 @@ theorem kernel_B (h : FCHyp L K n φ t) (i : Axis) {g : G} (hg : g ∈ 𝐍[i]) 
   rw [← h.aff_eq_one_iff_mem_D i ⟨g, hg⟩, hA.aff_eq_one_iff]
   constructor
   · intro hB a ha
-    have htaB : t * a ∈ 𝐁[i] := mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right ha)
+    have htaB : t * a ∈ 𝐁[i] := mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right ha)
     have h1 := hB _ htaB
     refine ((hA.psi_eq_iff ha (hA.mem_A_aff hg ha)).mpr ?_).symm
     rwa [show a⁻¹ * (t⁻¹ * (g * (t * a) * g⁻¹)) = (t * a)⁻¹ * (g * (t * a) * g⁻¹) by group]

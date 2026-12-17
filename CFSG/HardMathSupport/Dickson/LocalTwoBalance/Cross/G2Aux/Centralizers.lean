@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie7Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.G2Aux
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartTwo.Sec11
   CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
 
-
-theorem le_commutator_of_isPerfect {G : Type*} [Group G] {N C : Subgroup G}
-    (hN : Group.IsPerfect N) (hNC : N ≤ C) : N ≤ ⁅C, C⁆ := by
-  have h := congrArg (Subgroup.map N.subtype) hN.commutator_eq_top
-  rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact fun x hx => Subgroup.commutator_mono hNC hNC (by rw [h]; exact hx)
 
 theorem le_commutator_of_isQuasisimple {G : Type*} [Group G] {N C : Subgroup G}
     (hN : CFSG.IsQuasisimple N) (hNC : N ≤ C) : N ≤ ⁅C, C⁆ :=
@@ -75,25 +70,6 @@ theorem commutator_centralizer_of_mem_long (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤
     ring
   exact Dvd.dvd.mul_left (h2 ▸ Dvd.dvd.mul_right h3 _) _
 
-theorem centralizer_conj_eq_map {G : Type*} [Group G] (g z : G) :
-    Subgroup.centralizer ({g * z * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [hx]
-      _ = z * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * z * g⁻¹) = g * (y * z) * g⁻¹ := by group
-      _ = g * (z * y) * g⁻¹ := by rw [hy]
-      _ = g * z * g⁻¹ * (g * y * g⁻¹) := by group
-
 theorem commutator_centralizer_isQuasisimple (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K)
     (h3 : 3 ∣ Nat.card K + 1) {z : adjointGroup .G2 K} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) :
     CFSG.IsQuasisimple ↥⁅Subgroup.centralizer ({z} : Set (adjointGroup .G2 K)),
@@ -110,7 +86,7 @@ theorem commutator_centralizer_isQuasisimple (hK3 : ringChar K ≠ 3) (hK4 : 4 �
   have hcls := hg.elim
     (fun h => commutator_centralizer_of_mem_short hK3 hK4 h hz'3 hz'1)
     (fun h => commutator_centralizer_of_mem_long hK3 hK4 h3 h hz'3 hz'1)
-  rw [centralizer_conj_eq_map, ← Subgroup.map_commutator] at hcls
+  rw [Assembly.Dichotomy.centralizer_conj_eq, ← Subgroup.map_commutator] at hcls
   let e := Subgroup.equivMapOfInjective
     ⁅Subgroup.centralizer ({z} : Set (adjointGroup .G2 K)),
       Subgroup.centralizer ({z} : Set (adjointGroup .G2 K))⁆

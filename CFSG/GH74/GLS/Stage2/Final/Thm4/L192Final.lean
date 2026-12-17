@@ -112,7 +112,7 @@ theorem layer_centralizes_Op (ctx : Stage2Ctx G z k S) {r : ℕ} [Fact r.Prime] 
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact (hcomm y hy).symm
-  rw [pLayerOf_eq_map]
+  rw [P34.pLayerOf_eq_map_P34]
   rintro _ ⟨j, hj, rfl⟩ y hy
   exact ((Subgroup.mem_centralizer_iff.mp (hle hj)) y hy).symm
 
@@ -165,11 +165,11 @@ theorem lemma19_2_thm (h171 : Prop17_1) : Lemma19_2 := by
   apply hfail.fail
   refine ⟨?_, fun h => absurd h (lt_irrefl _), ?_⟩
   · show pLayerOf 2 (Cen z) = Em (Cen z)
-    rw [pLayerOf_eq_map, Em_eq]
+    rw [P34.pLayerOf_eq_map_P34, Em_eq]
     congr 1
     refine pLayer_eq_layer_of_centralizes fun j hj f hf => ?_
     have hj' : (j : G) ∈ pLayerOf 2 (Cen z) := by
-      rw [pLayerOf_eq_map]
+      rw [P34.pLayerOf_eq_map_P34]
       exact ⟨j, hj, rfl⟩
     exact Subtype.ext (hB1 (j : G) hj' (f : G) ⟨f, hf, rfl⟩)
   · exact fun _ => isInternalDirectProduct_of_sylow_of_centralizes hSyl fun s hs f hf => hB2 s hs f hf

@@ -35,6 +35,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,27 +44,6 @@ namespace CFSG.AGLEmbedding.LeviBlock
 open scoped commutatorElement
 
 variable {Q : Type} [Group Q]
-
-theorem commutator_mem_of_mem_torus_sup {T N : Subgroup Q}
-    (hTN : T ≤ Subgroup.normalizer (N : Set Q)) (hTc : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
-    {x y : Q} (hx : x ∈ T ⊔ N) (hy : y ∈ T ⊔ N) : ⁅x, y⁆ ∈ N := by
-  have hx' : x ∈ ((T ⊔ N : Subgroup Q) : Set Q) := hx
-  have hy' : y ∈ ((T ⊔ N : Subgroup Q) : Set Q) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T N hTN] at hx' hy'
-  obtain ⟨t₁, ht₁, n₁, hn₁, rfl⟩ := hx'
-  obtain ⟨t₂, ht₂, n₂, hn₂, rfl⟩ := hy'
-  have hc : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N := fun t ht n hn =>
-    (Subgroup.mem_normalizer_iff.1 (hTN ht) n).1 hn
-  have h1 : t₁ * t₂ * t₁⁻¹ * t₂⁻¹ = 1 := by
-    rw [hTc t₁ ht₁ t₂ ht₂]
-    group
-  have e : ⁅t₁ * n₁, t₂ * n₂⁆ = (t₁ * n₁ * t₁⁻¹) * ((t₁ * t₂) * (n₂ * n₁⁻¹) * (t₁ * t₂)⁻¹) *
-      (t₁ * t₂ * t₁⁻¹ * t₂⁻¹) * (t₂ * n₂⁻¹ * t₂⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e, h1, mul_one]
-  exact mul_mem (mul_mem (hc t₁ ht₁ n₁ hn₁)
-    (hc _ (mul_mem ht₁ ht₂) _ (mul_mem hn₂ (inv_mem hn₁)))) (hc t₂ ht₂ _ (inv_mem hn₂))
 
 theorem isPGroup_ker_oneBlock (U : Subgroup Q) [U.Normal] (hU : IsPGroup 2 U) :
     IsPGroup 2 (MonoidHom.pi fun _ : Fin 1 => QuotientGroup.mk' U).ker := by
@@ -116,14 +96,9 @@ theorem inf_eq_bot_of_simple_of_isPGroup {Λ U : Subgroup Q} [Finite Λ] [IsSimp
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (U.subgroupOf Λ) with h | h
   · exact disjoint_iff.mp (Subgroup.subgroupOf_eq_bot.mp h).symm
   · exfalso
-    refine not_isPGroup_two_of_simple hnc fun g => ?_
+    refine LocalAnalysis.WeakClosure81.kbr_not_isPGroup_of_simple hnc fun g => ?_
     have hg : (g : Q) ∈ U := Subgroup.mem_subgroupOf.1 (h ▸ Subgroup.mem_top g)
     obtain ⟨k, hk⟩ := hU ⟨g, hg⟩
     exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-
-theorem card_quotient_center_of_eq_bot {S : Type} [Group S] (h : Subgroup.center S = ⊥) :
-    Nat.card (S ⧸ Subgroup.center S) = Nat.card S := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center S), h, Subgroup.card_bot,
-    mul_one]
 
 end CFSG.AGLEmbedding.LeviBlock

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5AbsConj
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5Pattern
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 
 public section
@@ -14,21 +16,12 @@ namespace Conf
 
 variable {G : Type} [Group G] {n : ℕ}
 
-private theorem map_conj_map_conj (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      K.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev]
-  group
-
 private theorem map_list_conj_mul (l : List (Subgroup G)) (a b : G) :
     (l.map fun T => T.map (MulAut.conj a).toMonoidHom).map
         (fun T => T.map (MulAut.conj b).toMonoidHom) =
       l.map fun T => T.map (MulAut.conj (b * a)).toMonoidHom := by
   rw [List.map_map]
-  exact List.map_congr_left fun T _ => map_conj_map_conj T a b
+  exact List.map_congr_left fun T _ => LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj T a b
 
 variable [Finite G] (c : Conf G n)
 
@@ -107,10 +100,10 @@ private theorem series_map_conj_tau_one {C D : Subgroup G} {l : List (Subgroup G
   obtain ⟨hl1, hμ1⟩ := c.series_map_conj_x₁ hl hμ
   obtain ⟨hl2, hμ2⟩ := c.series_map_conj_x₂ hl1 hμ1
   refine ⟨?_, ?_⟩
-  · have hD := map_conj_map_conj D c.x₁ c.x₂
-    rw [hD, map_conj_map_conj, map_list_conj_mul] at hl2
+  · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D c.x₁ c.x₂
+    rw [hD, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_list_conj_mul] at hl2
     exact hl2
-  · have hD := map_conj_map_conj D c.x₁ c.x₂
+  · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D c.x₁ c.x₂
     rw [hD, map_list_conj_mul] at hμ2
     rw [hμ2, Multiset.map_map]
     congr 1
@@ -132,10 +125,10 @@ private theorem series_map_conj_tau_neg_one {C D : Subgroup G} {l : List (Subgro
   obtain ⟨hl1, hμ1⟩ := c.series_map_conj_x₂_inv hl hμ
   obtain ⟨hl2, hμ2⟩ := c.series_map_conj_x₁_inv hl1 hμ1
   refine ⟨?_, ?_⟩
-  · have hD := map_conj_map_conj D c.x₂⁻¹ c.x₁⁻¹
-    rw [hD, map_conj_map_conj, map_list_conj_mul] at hl2
+  · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D c.x₂⁻¹ c.x₁⁻¹
+    rw [hD, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_list_conj_mul] at hl2
     exact hl2
-  · have hD := map_conj_map_conj D c.x₂⁻¹ c.x₁⁻¹
+  · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D c.x₂⁻¹ c.x₁⁻¹
     rw [hD, map_list_conj_mul] at hμ2
     rw [hμ2, Multiset.map_map]
     congr 1
@@ -174,10 +167,10 @@ private theorem series_map_conj_tau (t : ℤ) {C D : Subgroup G} {l : List (Subg
     obtain ⟨hl2, hμ2⟩ := ih hl1 hμ1
     rw [zpow_add_one]
     refine ⟨?_, ?_⟩
-    · have hD := map_conj_map_conj D (c.x₂ * c.x₁) ((c.x₂ * c.x₁) ^ (k : ℤ))
-      rw [hD, map_conj_map_conj, map_list_conj_mul] at hl2
+    · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D (c.x₂ * c.x₁) ((c.x₂ * c.x₁) ^ (k : ℤ))
+      rw [hD, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_list_conj_mul] at hl2
       exact hl2
-    · have hD := map_conj_map_conj D (c.x₂ * c.x₁) ((c.x₂ * c.x₁) ^ (k : ℤ))
+    · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D (c.x₂ * c.x₁) ((c.x₂ * c.x₁) ^ (k : ℤ))
       rw [hD, map_list_conj_mul] at hμ2
       simpa [Multiset.map_map, mPow_add] using hμ2
   | pred k ih =>
@@ -185,11 +178,11 @@ private theorem series_map_conj_tau (t : ℤ) {C D : Subgroup G} {l : List (Subg
     obtain ⟨hl2, hμ2⟩ := ih hl1 hμ1
     rw [show -(k : ℤ) - 1 = -(k : ℤ) + (-1) by ring, zpow_add]
     refine ⟨?_, ?_⟩
-    · have hD := map_conj_map_conj D ((c.x₂ * c.x₁) ^ (-1 : ℤ))
+    · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D ((c.x₂ * c.x₁) ^ (-1 : ℤ))
           ((c.x₂ * c.x₁) ^ (-(k : ℤ)))
-      rw [hD, map_conj_map_conj, map_list_conj_mul] at hl2
+      rw [hD, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, map_list_conj_mul] at hl2
       exact hl2
-    · have hD := map_conj_map_conj D ((c.x₂ * c.x₁) ^ (-1 : ℤ))
+    · have hD := LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj D ((c.x₂ * c.x₁) ^ (-1 : ℤ))
           ((c.x₂ * c.x₁) ^ (-(k : ℤ)))
       rw [hD, map_list_conj_mul] at hμ2
       simpa [Multiset.map_map, mPow_add] using hμ2

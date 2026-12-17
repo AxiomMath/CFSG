@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixBasisTransport
 public import CFSG.LocalAnalysis.LargeEvenClassification.AbelianGeneratorRank
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -16,23 +18,6 @@ open scoped Pointwise
 section Elementary
 
 variable {G : Type*} [Group G] {E : Subgroup G}
-
-theorem mul_comm_of_isElementaryAbelian (hE : IsElementaryAbelian 2 E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem mul_self_of_isElementaryAbelian (hE : IsElementaryAbelian 2 E) {x : G} (hx : x ∈ E) :
-    x * x = 1 := by
-  have := hE
-  have h := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) x hx
-  rwa [sq] at h
-
-theorem isElementaryAbelian_of_forall (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (hsq : ∀ x ∈ E, x * x = 1) : IsElementaryAbelian 2 E :=
-  CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
-
-theorem isPGroup_of_mul_self (hsq : ∀ x ∈ E, x * x = 1) : IsPGroup 2 E := fun x =>
-  ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, sq, hsq x x.2, Subgroup.coe_one])⟩
 
 end Elementary
 
@@ -172,8 +157,8 @@ theorem existsUnique_elementary_le_sylow (hb : b.IsAlt) (hnd : b.Nondegenerate)
     (isTotallyIsotropic_map h (isTotallyIsotropic_lagrangianOf he))
     (by rw [finrank_map_eq, finrank_lagrangianOf])
   refine ⟨_, ⟨hRP, ?_, ?_⟩, fun E ⟨hEP, hEA, hE64⟩ => (hP E hEP
-    (fun x hx y hy => mul_comm_of_isElementaryAbelian hEA hx hy)
-    (fun x hx => mul_self_of_isElementaryAbelian hEA hx)).2 hE64⟩
+    (fun x hx y hy => Sporadic.LySchreier.ea_comm hEA hx hy)
+    (fun x hx => Sporadic.LySchreier.ea_sq hEA hx)).2 hE64⟩
   · rw [hW']
     exact isElementaryAbelian_pointwiseStabilizer_lagrangianOf he'
   · rw [hW']
@@ -361,8 +346,8 @@ theorem binary_symplectic_six_maximal_elementary_and_involution_radicals (hb : b
   refine ⟨fun W hW hd => ?_, fun e he => ⟨mem_pointwiseStabilizer_iff_toMatrix he,
     fun g r B hB hr => spMatrixOf_spCoord_conj he g hr hB⟩,
     fun E hE => card_le_of_elementary hb hnd hV
-      (fun x hx y hy => mul_comm_of_isElementaryAbelian hE hx hy)
-      (fun x hx => mul_self_of_isElementaryAbelian hE hx),
+      (fun x hx y hy => Sporadic.LySchreier.ea_comm hE hx hy)
+      (fun x hx => Sporadic.LySchreier.ea_sq hE hx),
     existsUnique_elementary_le_sylow hb hnd hV,
     fun D hcomm hD2 hgen => eq_pointwiseStabilizer_of_six_le_generators hb hnd hV hcomm hD2 hgen,
     exists_lagrangian_mem_pointwiseStabilizer hb hnd hV,

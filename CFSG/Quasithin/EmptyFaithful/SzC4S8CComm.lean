@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,19 +44,11 @@ theorem comm_mul_right_eq {c u v d : G} {Q : Subgroup G} (hcQ : ∀ q ∈ Q, q *
       exact hcQ v hv
   rw [h, h2]
 
-theorem comm_conj_eq (l x q : G) : ⁅l * x * l⁻¹, q⁆ = l * ⁅x, l⁻¹ * q * l⁆ * l⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_conj_conj (l x y : G) : ⁅l * x * l⁻¹, l * y * l⁻¹⁆ = l * ⁅x, y⁆ * l⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem commMod_conj {c x l : G} {Q : Subgroup G} (hx : ∀ q ∈ Q, ⁅x, q⁆ = 1 ∨ ⁅x, q⁆ = c)
     (hlc : l * c * l⁻¹ = c) (hlQ : ∀ q ∈ Q, l⁻¹ * q * l ∈ Q) :
     ∀ q ∈ Q, ⁅l * x * l⁻¹, q⁆ = 1 ∨ ⁅l * x * l⁻¹, q⁆ = c := by
   intro q hq
-  rw [comm_conj_eq]
+  rw [commutator_conj_left]
   rcases hx _ (hlQ q hq) with h | h
   · left
     rw [h]
@@ -104,11 +97,6 @@ theorem zpowers_sq {c : G} (hc : c * c = 1) (a : ↥(Subgroup.zpowers c)) : a ^ 
   apply Subtype.ext
   show (a : G) ^ 2 = 1
   rw [← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, hc, one_zpow]
-
-theorem card_zpowers_two {c : G} (hc : c * c = 1) (hc1 : c ≠ 1) :
-    Nat.card ↥(Subgroup.zpowers c) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hc) hc1
 
 theorem comm_eq_one_of_recur {Q Q₂ Φ L : Subgroup G} {c a x z : G} (hc2 : c * c = 1)
     (hcQ : ∀ q ∈ Q, q * c * q⁻¹ = c) (hLc : ∀ l ∈ L, l * c * l⁻¹ = c) (haL : a ∈ L)

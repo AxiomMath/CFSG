@@ -42,8 +42,8 @@ theorem inD_of_quot {p : ℕ} (hp : p.Prime) (π : A →* Ω) (hN : ¬ p ∣ Nat
     {D' J' : Subgroup Ω} (hIn : InD p (B₁.map π) 1 (M.map π) D' J') :
     ∃ J : Subgroup A, J.map π = J' ∧ InD p B₁ 1 M (B₁ ⊓ D'.comap π) J := by
   obtain ⟨⟨hDB, hD2, hDB2⟩, ⟨hJc, hBJ, hCM⟩, hE⟩ := hIn
-  have hBp : IsPGroup p B₁ := isPGroup_of_isElemAbelian hB
-  have hBc : ∀ x ∈ B₁, ∀ y ∈ B₁, x * y = y * x := fun x hx y hy => isElemAbelian_commute hB hx hy
+  have hBp : IsPGroup p B₁ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
+  have hBc : ∀ x ∈ B₁, ∀ y ∈ B₁, x * y = y * x := fun x hx y hy => RankThreeUC.S15.tiPair_comm hB hx hy
   set D : Subgroup A := B₁ ⊓ D'.comap π with hD
   have hDB₁ : D ≤ B₁ := inf_le_left
   have hDmap : D.map π = D' := by
@@ -77,7 +77,7 @@ theorem inD_of_quot {p : ℕ} (hp : p.Prime) (π : A →* Ω) (hN : ¬ p ∣ Nat
       · intro y hy
         obtain ⟨b, hb, rfl⟩ := hĒB hy
         exact ⟨b, ⟨hb, hy⟩, rfl⟩
-    have hEel : IsElemAbelian p E := isElemAbelian_mono hB hEB
+    have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hB hEB
     have hEp : IsPGroup p E := hBp.to_le hEB
     have hcE : Nat.card E = Nat.card Ē := by
       rw [← hEmap]; exact (card_map_of_isPGroup hp π hN hEp).symm

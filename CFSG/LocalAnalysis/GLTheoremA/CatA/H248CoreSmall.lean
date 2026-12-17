@@ -12,6 +12,8 @@ import CFSG.ClassicalInvolution.Orders.Classical
 import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofL2
 import CFSG.LieType.Simplicity.Classical
 import CFSG.HardMathSupport.Malle.E27Lie.Cross.Index
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.H248
 
 public section
 
@@ -31,7 +33,7 @@ theorem coreSmallVac_of_i713 (hI : GL83.I_7_13_1) : CoreSmallVac := by
   rcases hshape with ⟨Q, hd, hQ⟩ | ⟨Q, hd, hQ⟩ | ⟨Q, hd, hQ⟩
   ·
     obtain rfl : d1 = .A 1 Q := hd
-    obtain ⟨hpQ, hfQ⟩ := CFSG.LocalAnalysis.GLTheoremA.S2019.primePower_eight Q hQ
+    obtain ⟨hpQ, hfQ⟩ := primePower_eight Q hQ
     have hm : StatedClassicalModel S .PSL 2 2 3 := by
       simpa [hpQ, hfQ] using CFSG.HardMathSupport.Malle.E27Lie.statedClassicalModel_typeA' hv e
     have hS : IsSimpleGroup S := (CFSG.LieType.Simplicity.fam_PSL_simplicity S 2 2 3 hm).2
@@ -47,7 +49,7 @@ theorem coreSmallVac_of_i713 (hI : GL83.I_7_13_1) : CoreSmallVac := by
   ·
     obtain rfl : d1 = .twistedA 3 Q := hd
     rcases hQ with hQ | hQ
-    · obtain ⟨hpQ, hfQ⟩ := CFSG.LocalAnalysis.GLTheoremA.S2019.primePower_two Q hQ
+    · obtain ⟨hpQ, hfQ⟩ := primePower_two Q hQ
       have hm : StatedClassicalModel S .PSU 4 2 1 := by
         simpa [hpQ, hfQ] using CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 Q hv e
       have hS : IsSimpleGroup S :=
@@ -61,7 +63,7 @@ theorem coreSmallVac_of_i713 (hI : GL83.I_7_13_1) : CoreSmallVac := by
       exact CFSG.Quasithin.H13.NQCore.not_sq_dvd_of_squarefree (α := 6) (β := 4) (u := 5)
         (hn := by norm_num) hp hp5
         ((by norm_num : Nat.Prime 5).squarefree)
-    · obtain ⟨hpQ, hfQ⟩ := CFSG.RankThree.PartOne.N143.primePower_eq_three hQ
+    · obtain ⟨hpQ, hfQ⟩ := primePower_eq_three hQ
       have hm : StatedClassicalModel S .PSU 4 3 1 := by
         simpa [hpQ, hfQ] using CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 3 Q hv e
       have hS : IsSimpleGroup S :=
@@ -80,7 +82,7 @@ theorem coreSmallVac_of_i713 (hI : GL83.I_7_13_1) : CoreSmallVac := by
             (by norm_num : Nat.Prime 7).squarefree⟩)
   ·
     obtain rfl : d1 = .B 3 Q := hd
-    obtain ⟨hpQ, hfQ⟩ := CFSG.RankThree.PartOne.N143.primePower_eq_three hQ
+    obtain ⟨hpQ, hfQ⟩ := primePower_eq_three hQ
     have hm : StatedClassicalModel S .POmegaOdd 3 3 1 := by
       have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 Q hv
         (by omega : Q.p ≠ 2) (by norm_num : 3 ≤ 3) e

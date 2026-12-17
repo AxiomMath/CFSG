@@ -33,7 +33,7 @@ theorem pRank_le_of_frameNormalizer {X : Type} [Group X] [Finite X] {B T N : Sub
   have hlay : GLAPLayer 3 N = ⊥ :=
     CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt.glaPLayer_eq_bot_of_isSolvable hp
   have hlayer : GLAPLayer 3 (⊤ : Subgroup ↥N) = ⊥ :=
-    CFSG.LocalAnalysis.RankFourTheoremC.glaPLayer_top_eq_bot_of_subgroup hp N hlay
+    GLTheoremB.MovingAround.Lemma1114.top_layer_eq_bot hp N hlay
   have hSC' : IsSCp 3 ⊤ (B.subgroupOf N) := isSCp_subgroupOf hSC hBN
   have key := GL83.I_20_1_proved ↥N 3 hp hp2 hlayer (B.subgroupOf N) hSC'.2.1
     (fun E hE hBE => hSC'.2.2 E le_top hE hBE)

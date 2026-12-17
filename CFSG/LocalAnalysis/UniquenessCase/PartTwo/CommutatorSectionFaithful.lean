@@ -46,20 +46,13 @@ theorem autSubEquivOfFaithful_map_conj {L : Subgroup (MulAut W)} {U : Subgroup W
             ((resHom U ⟨t, htU⟩ : MulAut U))⁻¹) u : U) : W) := by
           simp [MulAut.mul_apply, resHom_apply]
 
-theorem autSub_zpowers_eq_zpowers_resHom {U : Subgroup W} {t : MulAut W}
-    (htU : t ∈ stabSub U) :
-    autSub (Subgroup.zpowers t) U = Subgroup.zpowers (resHom U ⟨t, htU⟩) := by
-  show ((Subgroup.zpowers t).subgroupOf (stabSub U)).map (resHom U) =
-    Subgroup.zpowers (resHom U ⟨t, htU⟩)
-  exact CFSG.Quasithin.F53Mod.map_zpowers_subgroupOf (resHom U) htU
-
 theorem map_commSub_zpowers_resHom {U : Subgroup W} {t : MulAut W}
     (htU : t ∈ stabSub U) :
     (commSub (⊤ : Subgroup U) (Subgroup.zpowers (resHom U ⟨t, htU⟩))).map U.subtype =
       commSub U (Subgroup.zpowers t) := by
   have h := CFSG.Quasithin.FFC.map_commSub_autSub (V₂ := U) (G₂ := Subgroup.zpowers t)
     (Subgroup.zpowers_le.mpr htU) (⊤ : Subgroup U)
-  rwa [autSub_zpowers_eq_zpowers_resHom htU, Subgroup.map_top, Subgroup.range_subtype] at h
+  rwa [autSub_zpowers htU, Subgroup.map_top, Subgroup.range_subtype] at h
 
 end CFSG.Quasithin
 
@@ -111,7 +104,7 @@ theorem mem_irrSet_autSub_of_mem_irrSet {X : Subgroup (MulAut W)} {U : Subgroup 
     commSub (⊤ : Subgroup U) (autSub X U) ∈ irrSet (W := U) (autSub X U) := by
   have h : commSub U X = U ∧ IsIrrOn (W := W) X U (U ⊓ fixV X) := by
     simpa only [irrSet, Set.mem_ofPred_eq] using hirr
-  have hcomm := commSub_top_autSub_eq_top (W := W) hXU h.1
+  have hcomm := s15_T7_commSub_autSub_top (W := W) hXU h.1
   rw [irrSet, Set.mem_ofPred_eq, hcomm, top_inf_eq]
   exact ⟨hcomm, isIrrOn_top_fixV_autSub_of_isIrrOn (W := W) hXU h.2⟩
 
@@ -134,7 +127,7 @@ theorem mem_centralizer_of_commSub_sup_fixV_mQuot_eq_zero
   have hirr' := hirr
   rw [irrSet, Set.mem_ofPred_eq] at hirr'
   obtain ⟨hcommU, hIirr⟩ := hirr'
-  have hHU : H ≤ stabSub U := CFSG.Quasithin.le_stabSub_of_forall_mem hIirr.2.1
+  have hHU : H ≤ stabSub U := RonanD34.leStab_of_inv hIirr.2.1
   have hne : ¬ H ≤ centSub U := by
     intro hHc
     have hUfix : U ≤ fixV H := fun u hu h hh => hHc hh u hu
@@ -174,7 +167,7 @@ theorem mem_centralizer_of_commSub_sup_fixV_mQuot_eq_zero
     have hzu : z = tU u * u⁻¹ := Subtype.ext hzv
     rwa [hzu] at hz
   have hcommHU : commSub (⊤ : Subgroup U) HU = ⊤ :=
-    commSub_top_autSub_eq_top hHU hcommU
+    s15_T7_commSub_autSub_top hHU hcommU
   have hqHU : CFSG.Open.IsQuasisimple ↥HU :=
     CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hHq
   obtain ⟨Q, hQc, hQf, qU, ρU, hqsurj, hqker, hρinj, heq, -, -, -⟩ :=

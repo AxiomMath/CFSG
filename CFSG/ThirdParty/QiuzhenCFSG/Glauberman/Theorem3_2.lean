@@ -8,6 +8,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -122,7 +123,7 @@ private theorem exists_mem_thompsonAbelianSubgroups (S : Subgroup G) [Finite ↥
 `A ↦ A^g` is a bijection of `A(P)` onto itself.  This is the content of the first half of
 the proof of `thompsonCenter_normal_subgroupOf_sylow` in `Chapter8_2.lean`, generalised
 from `g ∈ S` to `g ∈ N_G(P)`; it is exactly "J is characteristic in P". -/
-private lemma thompsonSubgroup_map_conj_of_normalizer (P : Subgroup G) {g : G}
+public lemma thompsonSubgroup_map_conj_of_normalizer (P : Subgroup G) {g : G}
     (hg : g ∈ Subgroup.normalizer (P : Set G)) :
     (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom =
       thompsonSubgroup (G := G) P := by
@@ -196,41 +197,6 @@ private lemma normalizer_le_normalizer_of_thompsonSubgroup (P : Subgroup G) :
       Subgroup.normalizer ((thompsonSubgroup (G := G) P : Subgroup G) : Set G) := by
   intro g hg
   exact (Subgroup.mem_normalizer_iff_map_conj_eq).2 (thompsonSubgroup_map_conj_of_normalizer P hg)
-
-/-- If `P` is a subgroup of `G`, then `N_G(J(P)) ≤ N_G(Z(J(P)))`: `Z(J(P))` is
-characteristic in `J(P)`. -/
-private lemma normalizer_le_normalizer_of_thompsonCenter (P : Subgroup G) :
-    Subgroup.normalizer ((thompsonSubgroup (G := G) P : Subgroup G) : Set G) ≤
-      Subgroup.normalizer ((thompsonCenter (G := G) P : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hJ : (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom =
-      thompsonSubgroup (G := G) P :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq).1 hg
-  have hcen : (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
-      (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G) := by
-    rw [map_centralizer_eq_of_equiv (G := G) (G' := G) (e := MulAut.conj g)
-      (P := thompsonSubgroup (G := G) P), hJ]
-  calc
-    (thompsonCenter (G := G) P).map (MulAut.conj g).toMonoidHom
-        = ((thompsonSubgroup (G := G) P ⊓
-            Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)) : Subgroup G).map
-            (MulAut.conj g).toMonoidHom := rfl
-    _ = (thompsonSubgroup (G := G) P).map (MulAut.conj g).toMonoidHom ⊓
-        (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G)).map
-          (MulAut.conj g).toMonoidHom := by
-          exact Subgroup.map_inf (thompsonSubgroup (G := G) P)
-            (Subgroup.centralizer (thompsonSubgroup (G := G) P : Set G))
-            (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
-    _ = thompsonCenter (G := G) P := by
-      rw [hJ, hcen]
-      rfl
-
-/-- The centralizer of `H` is contained in the normalizer of `H`. -/
-private lemma centralizer_le_normalizer (H : Subgroup G) :
-    Subgroup.centralizer (H : Set G) ≤ Subgroup.normalizer (H : Set G) :=
-  Subgroup.centralizer_le_normalizer (H : Set G)
 
 /-! ## The `pStableLocal` application for arbitrary normal `p`-subgroups -/
 
@@ -394,7 +360,7 @@ public theorem pStableLocal_apply_of_normal_pSubgroup {G : Type*} [Group G] [Fin
 commutes with `A ⊆ J(P)`) and contained in `P`, so maximality of `|A|` forces
 `Z(J(P)) ⊆ A`.  This is the first conclusion of Lemma 3.5(a), stated for an arbitrary
 subgroup `P` (no Sylow hypothesis needed). -/
-private lemma lemma3_5a [Finite G] {P A : Subgroup G}
+public lemma lemma3_5a [Finite G] {P A : Subgroup G}
     (hA : A ∈ thompsonAbelianSubgroups (G := G) P) :
     thompsonCenter (G := G) P ≤ A := by
   classical
@@ -531,92 +497,6 @@ public lemma lemma3_5 {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G]
     exact hJS_eq_JS.trans hJT_eq_JP.symm
 
 /-! ## Sylow subgroups of normal subgroups and the Frattini argument -/
-
-/-- If `N ⊴ G` and `S ∈ Syl_p G`, then `S ∩ N` (viewed as a subgroup of `N`) is a Sylow
-`p`-subgroup of `N`: it is a `p`-group (as a subgroup of `S`), and it is maximal among the
-`p`-subgroups of `N` because every `p`-subgroup `Q` of `N` is conjugate in `G` to a
-subgroup of `S`, hence (conjugating back into the normal subgroup `N`) to a subgroup of
-`S ∩ N`, so `|Q| ≤ |S ∩ N|`.  This is the standard "Sylow ∩ normal = Sylow of normal". -/
-private lemma sylow_subgroupOf_normal {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G]
-    (S : Sylow p G) (N : Subgroup G) [N.Normal] :
-    ∃ P : Sylow p (↥N), (P : Subgroup (↥N)).map N.subtype = (S : Subgroup G) ⊓ N := by
-  classical
-  let T : Subgroup (↥N) := (S : Subgroup G).subgroupOf N
-  have hT_map : T.map N.subtype = (S : Subgroup G) ⊓ N := by
-    simp [T, Subgroup.subgroupOf_map_subtype]
-  have hT_p : IsPGroup p T := by
-    intro x
-    let xs : ↥(S : Subgroup G) := ⟨x.1.1, x.2⟩
-    rcases (S.isPGroup xs) with ⟨n, hn⟩
-    refine ⟨n, ?_⟩
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa [Subgroup.coe_pow] using congrArg Subtype.val hn
-  have hT_max : ∀ {Q : Subgroup (↥N)}, IsPGroup p Q → T ≤ Q → Q = T := by
-    intro Q hQ hTQ
-    let QG : Subgroup G := Q.map N.subtype
-    have hQG_p : IsPGroup p QG := IsPGroup.map hQ N.subtype
-    obtain ⟨T', hQ_le_T'⟩ := IsPGroup.exists_le_sylow hQG_p
-    obtain ⟨x, hx⟩ : ∃ x : G, x • S = T' := MulAction.exists_smul_eq G S T'
-    have hQG_le_xS : QG ≤ ((x • S : Sylow p G) : Subgroup G) := by
-      simpa [hx] using hQ_le_T'
-    have hQGx_le_S : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ (S : Subgroup G) := by
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ ((x • S : Sylow p G) : Subgroup G).map (MulAut.conj (x⁻¹ : G)).toMonoidHom :=
-              Subgroup.map_mono hQG_le_xS
-        _ = (S : Subgroup G) := by
-          rw [sylow_smul_subgroup_eq_map_conj x S]
-          calc
-            ((S : Subgroup G).map (MulAut.conj (x : G)).toMonoidHom).map
-                (MulAut.conj (x⁻¹ : G)).toMonoidHom
-                = (S : Subgroup G).map
-                    ((MulAut.conj (x⁻¹ : G)).toMonoidHom.comp (MulAut.conj (x : G)).toMonoidHom) := by
-                      rw [Subgroup.map_map]
-            _ = (S : Subgroup G) := by
-              ext g
-              simp [MulAut.conj_apply, mul_assoc]
-    have hQGx_le_N : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ N := by
-      have hNinv : N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom = N := by
-        have hxN : x⁻¹ ∈ Subgroup.normalizer (N : Set G) :=
-          (Subgroup.normalizer_eq_top_iff.mpr (inferInstance : N.Normal)) ▸ trivial
-        exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hxN
-      calc
-        QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom
-            ≤ N.map (MulAut.conj (x⁻¹ : G)).toMonoidHom := by
-              exact Subgroup.map_mono (by
-                intro y hy
-                rcases Subgroup.mem_map.mp hy with ⟨n, hn, rfl⟩
-                exact n.2)
-        _ = N := hNinv
-    have hQGx_le_T : QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom ≤ T.map N.subtype := by
-      rw [hT_map]
-      exact le_inf hQGx_le_S hQGx_le_N
-    have hcard_Q_le_T : Nat.card Q ≤ Nat.card T := by
-      calc
-        Nat.card Q = Nat.card QG := by
-          symm
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ = Nat.card (QG.map (MulAut.conj (x⁻¹ : G)).toMonoidHom) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := QG) (f := (MulAut.conj (x⁻¹ : G)).toMonoidHom)
-            (MulAut.conj (x⁻¹ : G)).injective
-        _ ≤ Nat.card (T.map N.subtype) := Subgroup.card_le_of_le hQGx_le_T
-        _ = Nat.card T := by
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_le : T.map N.subtype ≤ QG := Subgroup.map_mono hTQ
-    have hcard_QT : Nat.card QG ≤ Nat.card (T.map N.subtype) := by
-      calc
-        Nat.card QG = Nat.card Q := by
-          exact Subgroup.card_map_of_injective (K := Q) (f := N.subtype) N.subtype_injective
-        _ ≤ Nat.card T := hcard_Q_le_T
-        _ = Nat.card (T.map N.subtype) := by
-          symm
-          exact Subgroup.card_map_of_injective (K := T) (f := N.subtype) N.subtype_injective
-    have hTQ_map_eq : T.map N.subtype = QG := Subgroup.eq_of_le_of_card_ge hTQ_map_le hcard_QT
-    apply (Subgroup.map_injective (f := N.subtype) N.subtype_injective)
-    simpa [QG] using hTQ_map_eq.symm
-  refine ⟨⟨T, hT_p, fun {Q} hQ hTQ => (hT_max (Q := Q) hQ hTQ).le⟩, hT_map⟩
 
 /-- The Frattini argument: if `L ⊴ G` and `S ∈ Syl_p G`, then `G = L·N_G(L ∩ S)`; here
 `L ∩ S` is the Sylow `p`-subgroup of `L` supplied by `sylow_subgroupOf_normal`.  This is

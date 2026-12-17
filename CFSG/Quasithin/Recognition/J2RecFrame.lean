@@ -79,10 +79,6 @@ variable (F : J2Frame G z)
         linePermHom (IsTypeH2.czAct F.χ ⟨l', F.le l'.2⟩)
     rw [map_mul, map_mul])
 
-theorem eq_of_linePerm_eq {α β : MulAut QM} (hα : α ∈ L0) (hβ : β ∈ L0)
-    (h : linePerm α = linePerm β) : α = β :=
-  aut_ext fun j => by rw [mem_L0.mp hα, mem_L0.mp hβ, h]
-
 theorem lineHomL_bijective : Function.Bijective F.lineHomL := by
   refine ⟨fun l l' hll' => ?_, fun σ => ?_⟩
   · have h1 : linePerm (IsTypeH2.czAct F.χ ⟨l, F.le l.2⟩) =

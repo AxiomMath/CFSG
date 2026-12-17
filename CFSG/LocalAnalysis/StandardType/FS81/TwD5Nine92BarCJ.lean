@@ -49,7 +49,7 @@ theorem nineJ_inf_primeCoreCentralizerBTwo_eq_bot {G : Type} [Group G] [Finite G
     have hcopO : Nat.Coprime 3 (Nat.card O) := by
       change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥H).map H.subtype))
       rw [Subgroup.card_map_of_injective H.subtype_injective]
-      exact coprime_card_pPrimeCore 3 ↥H
+      exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥H
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hcopO
       (h3J.trans (Subgroup.card_dvd_of_le hJO))
 
@@ -117,7 +117,7 @@ theorem exists_isPSingular_of_mem_centralizer_bar {G : Type} [Group G] [Finite G
   have hcopO : Nat.Coprime 3 (Nat.card O) := by
     change Nat.Coprime 3 (Nat.card ↥((pPrimeCore 3 ↥H).map H.subtype))
     rw [Subgroup.card_map_of_injective H.subtype_injective]
-    exact coprime_card_pPrimeCore 3 ↥H
+    exact LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any 3 ↥H
   have hcardN : Nat.card ↥N = Nat.card O :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOH).toEquiv
   have hcardY : Nat.card ↥Y = 3 := by

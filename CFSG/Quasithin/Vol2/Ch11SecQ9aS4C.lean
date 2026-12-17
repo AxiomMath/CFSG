@@ -47,10 +47,6 @@ theorem Usp_eq_unipotent [Finite K] : Usp K = unipotent 2 K := by
   · rw [card_unipotent, card_Usp]
     norm_num
 
-theorem card_torus [Finite K] : Nat.card ↥(torus 2 K) = (Nat.card K - 1) ^ 2 := by
-  rw [torus, ← Nat.card_congr (MonoidHom.ofInjective torusHom_injective).toEquiv, Nat.card_fun,
-    Nat.card_units, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
-
 theorem unipotent_inf_torus [Finite K] [CharP K 2] : unipotent 2 K ⊓ torus 2 K = ⊥ := by
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unipotent (K := K) 2 2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -60,9 +56,9 @@ theorem unipotent_inf_torus [Finite K] [CharP K 2] : unipotent 2 K ⊓ torus 2 K
     have := Fintype.ofFinite K
     have h2 : 2 ∣ Nat.card K := by
       rw [Nat.card_eq_fintype_card, ← CharP.cast_eq_zero_iff K 2]
-      exact FiniteField.cast_card_eq_zero K
+      exact Nat.cast_card_eq_zero K
     have h1 : 1 ≤ Nat.card K := Nat.card_pos
-    rw [card_torus]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.S19.tcsp_card_torus]
     exact (Nat.Even.sub_odd h1 (even_iff_two_dvd.mpr h2) odd_one).pow
   exact (Subgroup.disjoint_of_coprime_natCard (by
     rw [hm]

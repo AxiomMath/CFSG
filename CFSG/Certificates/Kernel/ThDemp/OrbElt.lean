@@ -34,7 +34,7 @@ theorem inLayout_chainEl (hF : DempFacts D) (e : ℕ) : InLayout (chainEl D e) :
 theorem ordChk_sound (hF : DempFacts D) {X p : ℕ} (h : ordChk D X p = true) (hp : p < 32)
     (hX : InLayout X) : pkMat X ^ p = 1 ∧ pkMat X ≠ 1 := by
   have hk := hF.consts
-  obtain ⟨h1, h2⟩ := Unfold.andB_split h
+  obtain ⟨h1, h2⟩ := Spec.andB_split h
   have e1 : pow5 D X p = D.ONE := Nat.eq_of_beq_eq_true h1
   have e2 := Unfold.notB_true h2
   refine ⟨?_, fun h1' => ?_⟩
@@ -68,7 +68,7 @@ theorem mat_elt {e : ℕ} (h : codeChk D e = true) : 𝕄 (elt C e) = pkMat (cha
   have b5 : bitsN e 40 8 % 32 = bitsN e 40 8 :=
     Nat.mod_eq_of_lt (by have := hb 5 (by omega); rwa [o5] at this)
   unfold elt chainProd coordsOf
-  simp only [mat_mul', b0, b1, b2, b3, b4, b5]
+  simp only [CFSG.KC.Th.Spec.FwdRel.mat_mul, b0, b1, b2, b3, b4, b5]
   rw [C.mat 5 (by omega) (bitsN e 40 8) (hb 5 (by omega)),
     C.mat 4 (by omega) (bitsN e 32 8) (hb 4 (by omega)),
     C.mat 3 (by omega) (bitsN e 24 8) (hb 3 (by omega)),
@@ -90,7 +90,7 @@ theorem mapM_U0 (h1 : Elt1Facts D O) : ∀ d ∈ C.Dg, mapM (𝕄 d) (sp (U0 D))
       mapM (𝕄 d) (sp (U0 D)) = sp (U0 D) := by
     intro d g G hd hc
     rw [Cent.Ctx.hrm hF, cR_eq] at hc
-    have hl := lil_mulB (P := U0 D) (N := gen D g) (M' := 𝕄 d⁻¹) (by rw [← hd]; exact mat_mul_inv d) hU
+    have hl := lil_mulB (P := U0 D) (N := gen D g) (M' := 𝕄 d⁻¹) (by rw [← hd]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv d) hU
     rw [hd, ← sp_mulB]
     exact sp_eq_of_combChk hc hl hU
   intro d hd
@@ -206,10 +206,10 @@ theorem qChk_sound (h : qChk D O = true) (hrm : D.rm = 2 ^ 248 - 1)
     {k | 0 < k ∧ k < 31 ∧ KillU D (Qm O.qm (pkMat (chainEl D O.x31) ^ k))}.ncard ≤ 5 ∧
     {k | 0 < k ∧ k < 31 ∧ KillU D (Qm O.qm (pkMat (chainEl D O.yb) ^ k))}.ncard ≤ 5 := by
   unfold qChk at h
-  obtain ⟨h1, h⟩ := Unfold.andB_split h
-  obtain ⟨h5, h⟩ := Unfold.andB_split h
-  obtain ⟨h25, h⟩ := Unfold.andB_split h
-  obtain ⟨ha, hb⟩ := Unfold.andB_split h
+  obtain ⟨h1, h⟩ := Spec.andB_split h
+  obtain ⟨h5, h⟩ := Spec.andB_split h
+  obtain ⟨h25, h⟩ := Spec.andB_split h
+  obtain ⟨ha, hb⟩ := Spec.andB_split h
   have iff := qRows_eq_zero_iff hrm hbv hX O.qm
   refine ⟨?_, fun hk => ?_, fun hk => ?_, ncard_killU_le hrm hbv hX O.qm (Nat.le_of_ble_eq_true ha),
     ncard_killU_le hrm hbv hY O.qm (Nat.le_of_ble_eq_true hb)⟩

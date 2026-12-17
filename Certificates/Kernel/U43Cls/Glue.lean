@@ -32,7 +32,7 @@ theorem cls_cover {f : Equiv.Perm (Fin 820)} (hf : f ∈ conjClass P (CP 0)) :
 theorem rep_x : Rep 820 (wArr 820 tabA tabB sevenWord) xP := by
   have h := rep_wArr' (w := sevenWord) (by decide)
   have e : evalG CP sevenWord = xP := by
-    simp [evalG, sevenWord, letterVal, xP]
+    simp -implicitDefEqProofs [evalG, sevenWord, letterVal, xP]
   rwa [e] at h
 
 theorem not_both {f : Equiv.Perm (Fin 820)} (hf : f ∈ conjClass P (CP 0)) :
@@ -59,7 +59,7 @@ theorem noSeven_ok : noSevenCheck 820 tabA tabB = true := by
   simp only [noSevenCheck, Bool.and_eq_true, Bool.not_eq_true']
   refine ⟨⟨⟨⟨⟨invsOK_AB, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · exact (eqA_iff (rep_compA rep_A rep_A) rep_idA).2 CP0_sq
-  · exact isInvA_of_rep hx hxi
+  · exact CFSG.KS.Raw.isInvA_of_rep hx hxi
   · refine (eqA_iff (rep_compA hx2 (rep_compA hx2 (rep_compA hx2 hx))) rep_idA).2 ?_
     rw [← xP_pow]
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]

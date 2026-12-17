@@ -14,10 +14,6 @@ open CFSG Matrix
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (pglAction pglAction_toPGL)
 open scoped MatrixGroups commutatorElement
 
-theorem sq_mem_range_toPGL {K : Type*} [Field K] (g : PGL(2, K)) :
-    g ^ 2 ∈ (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
-  CFSG.GorensteinWalter.pgl2_sq_mem_psl2Range g
-
 section Aut
 
 variable {p : ℕ} [hp : Fact p.Prime]
@@ -27,7 +23,7 @@ theorem exists_sq_eq_conj_PSL2 (α : MulAut PSL(2, ZMod p)) :
   obtain ⟨g, σ, hα⟩ := KFacts.exists_pglAction_mul_psl2FieldAut α
   have hσ : σ = 1 := RingEquiv.toRingHom_injective (RingHom.ext_zmod _ _)
   rw [hσ, map_one, mul_one] at hα
-  obtain ⟨x, hx⟩ := sq_mem_range_toPGL g
+  obtain ⟨x, hx⟩ := GorensteinWalter.pgl2_sq_mem_psl2Range g
   refine ⟨x, ?_⟩
   rw [hα, ← map_pow, ← hx, pglAction_toPGL]
 

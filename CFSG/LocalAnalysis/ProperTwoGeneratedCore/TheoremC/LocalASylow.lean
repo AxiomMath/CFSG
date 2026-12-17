@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.LocalAQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ variable {a : X ⧸ CFSG.Open.pCore 2 X}
 
 omit [Finite X] in
 theorem quasiPreimage_isPGroup (ha : orderOf a = 2) : IsPGroup 2 (quasiPreimage a) :=
-  (isPGroup_zpowers_of_orderOf_eq_two ha).comap_of_ker_isPGroup _
+  (isPGroup_zpowers_of_two ha).comap_of_ker_isPGroup _
     (by rw [QuotientGroup.ker_mk']; exact twoCore_isPGroup X)
 
 omit [Finite X] in
@@ -111,7 +112,7 @@ theorem exists_sylow_le (hc : CoreConfig Y u z) {a : X ⧸ CFSG.Open.pCore 2 X}
   set N := Subgroup.normalizer (V : Set X)
   have hzN : z ∈ N := lever_mem_normalizer ha haz
   have hzp : IsPGroup 2 (Subgroup.zpowers (⟨z, hzN⟩ : N)) :=
-    isPGroup_zpowers_of_orderOf_eq_two (by rw [Subgroup.orderOf_mk]; exact hc.lever_order)
+    isPGroup_zpowers_of_two (by rw [Subgroup.orderOf_mk]; exact hc.lever_order)
   obtain ⟨S, hzS⟩ := hzp.exists_le_sylow
   set R := (S : Subgroup N).map N.subtype with hR
   have hRN : R ≤ N := Subgroup.map_subtype_le _
@@ -153,7 +154,7 @@ theorem exists_sylow_le (hc : CoreConfig Y u z) {a : X ⧸ CFSG.Open.pCore 2 X}
     exact (hz'c y (hVR hy)).eq
   have hz'R : z' ∈ R := by
     have hsup : IsPGroup 2 (R ⊔ Subgroup.zpowers z' : Subgroup X) :=
-      hR2.to_sup_of_normal_right' (isPGroup_zpowers_of_orderOf_eq_two hz'2) fun r hr =>
+      hR2.to_sup_of_normal_right' (isPGroup_zpowers_of_two hz'2) fun r hr =>
         Subgroup.centralizer_le_normalizer _
           (zpowers_le_centralizer_zpowers (hz'c r hr) (Subgroup.mem_zpowers r))
     have heq : R = R ⊔ Subgroup.zpowers z' :=

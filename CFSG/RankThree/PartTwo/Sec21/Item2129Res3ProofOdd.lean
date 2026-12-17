@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End5Proof2127C
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartOne.S10.PlaneLocalRankTwoLocal
 import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,8 +34,8 @@ theorem exists_sylow_R (hL : Loc2129 F H Q Y e d) :
     ∃ R : Subgroup G, IsSylowOf 3 R (Y ⊓ Subgroup.centralizer (H : Set G)) ∧
       Q ≤ Subgroup.normalizer (R : Set G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨P, hP, hQP⟩ := Item2119End5Proof.exists_isSylowOf_ge hL.le_Q
-    (Loc2129.isPGroup_of_pow hL.pow_Q)
+  obtain ⟨P, hP, hQP⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hL.le_Q
+    (isPGroup_three_of_pow_three hL.pow_Q)
   have hYK := le_normalizer_K hL
   refine ⟨P ⊓ (Y ⊓ Subgroup.centralizer (H : Set G)),
     hP.inf_of_le_normalizer inf_le_left hYK, ?_⟩
@@ -174,7 +175,7 @@ theorem comm_inf_normalizer (hL : Loc2129 F H Q Y e d) {R : Subgroup G}
     have hZN : Subgroup.zpowers x ≤ Subgroup.normalizer (R : Set G) :=
       Subgroup.zpowers_le.mpr hx.1.2
     have h3 : IsPGroup 3 (Subgroup.zpowers x ⊔ R : Subgroup G) :=
-      IsPGroup.to_sup_of_normal_right' (Loc2129.isPGroup_zpowers hxn) hR3 hZN
+      IsPGroup.to_sup_of_normal_right' (a6vi_isPGroup_zpowers hxn) hR3 hZN
     have heq := hR.eq_of_le le_sup_right (sup_le (Subgroup.zpowers_le.mpr hxK) hRK) h3
     rw [← heq]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
@@ -258,7 +259,7 @@ theorem odd_card_centralizer (hL : Loc2129 F H Q Y e d)
   have hFC : F ≤ Y ⊓ Subgroup.centralizer (F : Set G) :=
     le_inf hL.le_F_Y fun f hf => Subgroup.mem_centralizer_iff.mpr fun x hx => hL.comm_F x hx f hf
   have hFS : IsSylowOf 3 F (Y ⊓ Subgroup.centralizer (F : Set G)) := by
-    obtain ⟨S₃, hS₃, hFS₃⟩ := Item2119End5Proof.exists_isSylowOf_ge hFC hL.isPGroup_F
+    obtain ⟨S₃, hS₃, hFS₃⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hFC hL.isPGroup_F
     have hS₃F : S₃ ≤ F := hL.le_F S₃ hS₃.isPGroup (hS₃.le.trans inf_le_right)
     rwa [le_antisymm hS₃F hFS₃] at hS₃
   have hn : ¬ 3 ∣ Nat.card (Sylow 2 (Y ⊓ Subgroup.centralizer (F : Set G) : Subgroup G)) := by
@@ -279,7 +280,7 @@ theorem odd_card_centralizer (hL : Loc2129 F H Q Y e d)
       group
     rw [hfx]
     exact hx
-  have hS3 : IsPGroup 3 S := Loc2129.isPGroup_of_pow hSe.2
+  have hS3 : IsPGroup 3 S := isPGroup_three_of_pow_three hSe.2
   let φ : S →* MulAut (Y ⊓ Subgroup.centralizer (F : Set G) : Subgroup G) :=
     (Y ⊓ Subgroup.centralizer (F : Set G)).normalizerMonoidHom.comp (Subgroup.inclusion hSC)
   let _ : MulDistribMulAction S (Y ⊓ Subgroup.centralizer (F : Set G) : Subgroup G) :=

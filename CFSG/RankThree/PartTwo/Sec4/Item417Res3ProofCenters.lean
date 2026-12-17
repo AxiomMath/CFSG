@@ -6,6 +6,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherEasy
 import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Models.PGL
+import CFSG.Shared.Models.Transport
+import CFSG.Shared.Open.GriessAllModelsStatement_2
 
 public section
 
@@ -32,7 +37,7 @@ theorem false_of_sp42 {Y : Type} [Group Y] [Group.IsPerfect Y]
     (k := GaloisField 2 1)
     (by rw [← Nat.card_eq_fintype_card, GaloisField.card 2 1 one_ne_zero, pow_one])
   let θ := ((φ.trans (projSpEquivStatedProj 2 (GaloisField 2 1))).trans ψ).trans ω
-  exact Item434SmallTwoOther.not_isPerfect_perm_six
+  exact not_isPerfect_perm_six
     (Group.IsPerfect.ofSurjective (f := θ.toMonoidHom) θ.surjective)
 
 theorem not_dvd_center_of_lieModel (hGA : GriessMultipliersAllModels) {Y : Type} [Group Y]
@@ -42,7 +47,7 @@ theorem not_dvd_center_of_lieModel (hGA : GriessMultipliersAllModels) {Y : Type}
     (h2 : t = .PSU → r ∣ n → r ∣ p ^ f + 1 → False) : ¬ r ∣ Nat.card (Subgroup.center Y) := by
   intro hrZ
   rcases CFSG.RankThree.PartOne.prime_dvd_table hr hr3
-      (hrZ.trans (CFSG.RankThree.PartOne.Mult.card_center_dvd_of_lieModel hGA hY hm)) with
+      (hrZ.trans (OddStandard.SmallF3.Omega.l34g_card_center_dvd_table hGA hY hm)) with
     ⟨ht, hrn, hq⟩ | ⟨ht, hrn, hq⟩
   · exact h1 ht hrn hq
   · exact h2 ht hrn hq
@@ -52,7 +57,7 @@ theorem k417CenterChevTwo_of_griess
   intro Y _ _ hY hX r hr hr3 hrZ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsPerfect Y := hY.1
-  have hr5 : 5 ≤ r := CFSG.RankThree.PartOne.five_le_of_prime' hr hr3
+  have hr5 : 5 ≤ r := five_le_of_prime hr hr3
   have hr4 : ¬ r ∣ 4 := fun h => absurd (Nat.le_of_dvd (by norm_num) h) (by omega)
   rcases hX with ⟨n, hn, ⟨⟨φ⟩⟩ | ⟨⟨φ⟩⟩⟩ | ⟨f, hG2 | hD4 | hF4 | hT⟩
   · rcases Nat.lt_or_ge n 2 with hn2 | hn2
@@ -67,14 +72,14 @@ theorem k417CenterChevTwo_of_griess
           rw [h2] at h4
           omega⟩
       exact not_dvd_center_of_lieModel hGA hY
-        (KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSp hadm)) hr hr3
+        (KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSp hadm)) hr hr3
         (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hrZ
   · have hadm : StatedLieAdmissible .PSU 4 2 n :=
       ⟨Nat.prime_two, hn, by norm_num, fun h => by
         have h2 : (4 : ℕ) = 3 := congrArg Prod.fst h
         omega⟩
     exact not_dvd_center_of_lieModel hGA hY
-      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSU hadm)) hr hr3
+      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSU hadm)) hr hr3
       (fun h => absurd h (by decide)) (fun _ h => absurd h hr4) hrZ
   · exact CFSG.RankThree.PartOne.Mult.exceptionalCenterSmallPrimes_of_griess hGA Y hY
       (Or.inl ⟨.G2, 2, f, by simp [chevalleyExceptionalTags], hG2⟩) r hr hr3 hrZ
@@ -97,7 +102,7 @@ theorem k417CenterSmallTwo_of_griess (hGA : GriessMultipliersAllModels)
   · have hadm : StatedLieAdmissible .PSL 5 2 1 :=
       ⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩
     exact not_dvd_center_of_lieModel hGA hY
-      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSL hadm)) hr hr3
+      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSL hadm)) hr hr3
       (fun _ _ h => by
         have := Nat.le_of_dvd (by norm_num) h
         have := hr.two_le
@@ -105,12 +110,12 @@ theorem k417CenterSmallTwo_of_griess (hGA : GriessMultipliersAllModels)
       (fun h => absurd h (by decide)) hrZ
   · have hadm : StatedLieAdmissible .PSp 3 2 1 := ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩
     exact not_dvd_center_of_lieModel hGA hY
-      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSp hadm)) hr hr3
+      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSp hadm)) hr hr3
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hrZ
   · have hadm : StatedLieAdmissible .PSU 5 2 2 := ⟨Nat.prime_two, by norm_num, by norm_num,
       by decide⟩
     refine not_dvd_center_of_lieModel hGA hY
-      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSU hadm)) hr hr3
+      (KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSU hadm)) hr hr3
       (fun h => absurd h (by decide)) (fun _ h5 _ => ?_) hrZ
     have hr5 : r = 5 := (Nat.prime_dvd_prime_iff_eq hr (by norm_num)).mp h5
     subst hr5

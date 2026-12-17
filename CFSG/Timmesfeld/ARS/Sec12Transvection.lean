@@ -59,7 +59,7 @@ theorem pointsDetermined_restrict :
     fun Z hZ => ?_
   have hZV : Z ≤ levi R A A₀ := le_gen hZ
   have h' := h _ ⟨Z, ⟨hZ, hZV⟩, rfl⟩
-  rwa [commuting_subgroupOf_iff' hXV hZV, commuting_subgroupOf_iff' hYV hZV] at h'
+  rwa [RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hXV hZV, RankThree.PartOne.D4RC.rcs_commuting_subgroupOf hYV hZV] at h'
 
 theorem exists_ne_commuting_restrict :
     ∃ X ∈ restrict (leviSet R A A₀) (levi R A A₀), ∃ Y ∈ restrict (leviSet R A A₀) (levi R A A₀),
@@ -77,7 +77,7 @@ theorem exists_ne_commuting_restrict :
     exact (hfr.commuting 0 1 (by decide)).mono le_sup_left le_sup_right
   exact ⟨_, ⟨Q 0, ⟨h0, le_gen h0⟩, rfl⟩, _, ⟨Q 1, ⟨h1, le_gen h1⟩, rfl⟩,
     fun e => hne ((subgroupOf_inj_of_le (le_gen h0) (le_gen h1)).1 e),
-    (commuting_subgroupOf_iff' (le_gen h0) (le_gen h1)).2 hc⟩
+    (RankThree.PartOne.D4RC.rcs_commuting_subgroupOf (le_gen h0) (le_gen h1)).2 hc⟩
 
 theorem card_eq_two_of_exists_restrict
     (h : ∃ X ∈ restrict (leviSet R A A₀) (levi R A A₀), Nat.card X = 2) : Nat.card A = 2 := by

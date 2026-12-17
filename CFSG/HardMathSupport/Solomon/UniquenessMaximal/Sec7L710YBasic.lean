@@ -2,6 +2,10 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,56 +16,6 @@ open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {K A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ A) :
-    ∃ k ∈ K, ∃ a ∈ A, x = k * a := by
-  let M : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ a ∈ A, x = k * a}
-      one_mem' := ⟨1, K.one_mem, 1, A.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨k, hk, a, ha, rfl⟩ ⟨k', hk', a', ha', rfl⟩
-        refine ⟨k * (a * k' * a⁻¹), K.mul_mem hk ?_, a * a', A.mul_mem ha ha', by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hA ha) k').1 hk'
-        exact this
-      inv_mem' := by
-        rintro _ ⟨k, hk, a, ha, rfl⟩
-        refine ⟨a⁻¹ * k⁻¹ * a, ?_, a⁻¹, A.inv_mem ha, by group⟩
-        have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha)) k⁻¹).1 (K.inv_mem hk)
-        simpa [mul_assoc] using this }
-  have : K ⊔ A ≤ M :=
-    sup_le (fun k hk => ⟨k, hk, 1, A.one_mem, by simp⟩) (fun a ha => ⟨1, K.one_mem, a, ha, by simp⟩)
-  exact this hx
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A N : Subgroup G}
-    (hAN : A ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
-theorem le_normalizer_inf_of_le {M A C : Subgroup G}
-    (hA : M ≤ Subgroup.normalizer (A : Set G)) (hC : M ≤ Subgroup.normalizer (C : Set G)) :
-    M ≤ Subgroup.normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have h1 := Subgroup.mem_normalizer_iff.1 (hA hg) h
-  have h2 := Subgroup.mem_normalizer_iff.1 (hC hg) h
-  exact ⟨fun hh => ⟨h1.1 hh.1, h2.1 hh.2⟩, fun hh => ⟨h1.2 hh.1, h2.2 hh.2⟩⟩
 
 omit [Finite G] in
 theorem y_le_normalizer_I {B T I : Subgroup G} (h : Setup710 B T I) :
@@ -107,8 +61,8 @@ theorem exists_mul_of_mem_yOf {B T I : Subgroup G} (h : Setup710 B T I) {y : G}
   have hy' : y ∈ I ⊔ (T ⊔ B) := by
     rw [yOf, sup_assoc] at hy
     exact hy
-  obtain ⟨i, hi, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hTB hy'
-  obtain ⟨t, ht, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer h.bnT ha
+  obtain ⟨i, hi, a, ha, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hTB hy'
+  obtain ⟨t, ht, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer h.bnT ha
   exact ⟨i, hi, t, ht, b, hb, by rw [mul_assoc]⟩
 
 theorem factorization_card_le {B T I : Subgroup G} (h : Setup710 B T I) :
@@ -131,8 +85,8 @@ theorem b_sylow_y {B T I : Subgroup G} (h : Setup710 B T I) :
   set H : Subgroup G := T ⊔ B with hH
   have hHN : H ≤ Subgroup.normalizer (I : Set G) := sup_le h.tnI h.bnI
   have hY : yOf B T I = H ⊔ I := by rw [yOf, sup_assoc, sup_comm]
-  have hBTc := card_sup_mul_card_inf_of_le_normalizer h.bnT
-  have hHIc := card_sup_mul_card_inf_of_le_normalizer hHN
+  have hBTc := nfCard_sup_mul_card_inf h.bnT
+  have hHIc := nfCard_sup_mul_card_inf hHN
   rw [← hY] at hHIc
   have hBH : B ⊔ T = H := sup_comm _ _
   rw [hBH, h.card_b] at hBTc
@@ -153,7 +107,7 @@ theorem b_sylow_y {B T I : Subgroup G} (h : Setup710 B T I) :
         (81 * 2 ^ k).factorization 3 := by rw [hBTc]
     rw [Nat.factorization_mul hHpos.ne' hBTpos.ne',
       Nat.factorization_mul (by norm_num) (by positivity)] at hfac
-    simp only [Finsupp.add_apply] at hfac
+    simp only [add_apply] at hfac
     omega
   have hvHI : 2 ≤ (Nat.card ↥(H ⊓ I : Subgroup G)).factorization 3 := by
     have hd : 9 ∣ Nat.card ↥(H ⊓ I : Subgroup G) := by
@@ -166,25 +120,25 @@ theorem b_sylow_y {B T I : Subgroup G} (h : Setup710 B T I) :
   have hvY : (Nat.card ↥(yOf B T I)).factorization 3 ≤ 4 := by
     have := congrArg (fun n => n.factorization 3) hHIc
     simp only [Nat.factorization_mul hYpos.ne' hHIpos.ne', Nat.factorization_mul hHpos.ne'
-      hIpos.ne', Finsupp.add_apply] at this
+      hIpos.ne', add_apply] at this
     omega
   have hrel := Subgroup.relIndex_mul_card B (yOf B T I)
   rw [inf_of_le_left (B_le_yOf B T I), h.card_b] at hrel
   have hrpos : B.relIndex (yOf B T I) ≠ 0 := by
     intro h0; rw [h0] at hrel; simp at hrel; exact hYpos.ne' hrel.symm
   have h1 := congrArg (fun n => n.factorization 3) hrel
-  simp only [Nat.factorization_mul hrpos (by norm_num : (81 : ℕ) ≠ 0), Finsupp.add_apply] at h1
+  simp only [Nat.factorization_mul hrpos (by norm_num : (81 : ℕ) ≠ 0), add_apply] at h1
   have hpos := hp3.factorization_pos_of_dvd hrpos hdvd
   omega
 
 omit [Finite G] in
 theorem b_le_wOf {B T I : Subgroup G} (h : Setup710 B T I) : B ≤ wOf B T I :=
-  le_inf (le_normalizer_inf_of_le h.bnT
+  le_inf (le_normalizer_inf' h.bnT
     ((B_le_yOf B T I).trans (y_le_normalizer_pOf B T I))) (B_le_yOf B T I)
 
 omit [Finite G] in
 theorem t_le_wOf {B T I : Subgroup G} (_h : Setup710 B T I) : T ≤ wOf B T I :=
-  le_inf (le_normalizer_inf_of_le Subgroup.le_normalizer
+  le_inf (le_normalizer_inf' Subgroup.le_normalizer
     ((T_le_yOf B T I).trans (y_le_normalizer_pOf B T I))) (T_le_yOf B T I)
 
 theorem not_two_dvd_card_zOf (B T I : Subgroup G) : ¬ 2 ∣ Nat.card ↥(zOf B T I) :=

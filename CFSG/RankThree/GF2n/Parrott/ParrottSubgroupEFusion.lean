@@ -13,30 +13,6 @@ open CFSG CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {K : Type} [Group K] [Finite K] {w : K}
 
-omit [Finite K] in
-private theorem H_commute_w {y : K} (hy : y ∈ H w) : y * w = w * y :=
-  Subgroup.mem_centralizer_singleton_iff.mp hy
-
-omit [Finite K] in
-private theorem mem_conjugate_iff'' {S : Subgroup K} {g x : K} :
-    x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ S
-    rw [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-    exact hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by
-      show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group⟩
-
-omit [Finite K] in
-private theorem exists_isSylowOf_ge'' {p : ℕ} {L P : Subgroup K} (hPL : P ≤ L)
-    (hP : IsPGroup p P) : ∃ R : Subgroup K, IsSylowOf p R L ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := L)).exists_le_sylow
-  exact ⟨(Q : Subgroup L).map L.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPL hx⟩, hQ hx, rfl⟩⟩
-
 theorem hfus_of_isConj_mem {E : Subgroup K} (hEH : E ≤ H w) (hE2 : IsElemAbelian 2 E)
     (hweak : ∀ T : Subgroup K, IsSylowOf 2 T (H w) → E ≤ T →
       ∀ g : K, CFSG.conjugate E g ≤ T → CFSG.conjugate E g = E)
@@ -48,7 +24,7 @@ theorem hfus_of_isConj_mem {E : Subgroup K} (hEH : E ≤ H w) (hE2 : IsElemAbeli
   obtain ⟨g, hg⟩ := isConj_iff.mp hc
   have hE₁H : CFSG.conjugate E g ≤ H w := by
     intro x hx
-    rw [mem_conjugate_iff''] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
     have h1 := hE2.comm hx hyE
     rw [← hg] at h1
@@ -61,9 +37,9 @@ theorem hfus_of_isConj_mem {E : Subgroup K} (hEH : E ≤ H w) (hE2 : IsElemAbeli
   obtain ⟨k, hkH, hk⟩ := hT₁.exists_mem_conj hT
   have hle : CFSG.conjugate E (g * k⁻¹) ≤ T := by
     intro x hx
-    rw [mem_conjugate_iff''] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     refine (hk x).mpr (hE₁T₁ ?_)
-    rw [mem_conjugate_iff'']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have : g * (k⁻¹ * x * k) * g⁻¹ = (g * k⁻¹) * x * (g * k⁻¹)⁻¹ := by group
     rw [this]
     exact hx
@@ -71,7 +47,7 @@ theorem hfus_of_isConj_mem {E : Subgroup K} (hEH : E ≤ H w) (hE2 : IsElemAbeli
   have hn : g * k⁻¹ ∈ Subgroup.normalizer (E : Set K) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff'', heq]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, heq]
   refine ⟨y, hyE, hyw, g * k⁻¹, hn, ?_⟩
   have hkw : k⁻¹ * w * k = w := by
     have := H_commute_w (inv_mem hkH)

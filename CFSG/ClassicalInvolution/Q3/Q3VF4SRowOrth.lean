@@ -14,8 +14,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.RouteD.Exotic
   CFSG.ClassicalInvolution.RouteD.NonClassical
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
-open CFSG.ClassicalInvolution.ModelFacts.TG3 (natCard_galoisField_three
-  odd_natCard_galoisField_three two_ne_zero_three)
 open CFSG.ClassicalInvolution.RouteD (modelUniv_POmegaPlus_eq)
 open CFSG.ClassicalInvolution.Q3.Q3W (orth_layer_count3)
 open CFSG.ClassicalInvolution.Q3.Q3W.EB (central3_odd central3_plus central3_minus
@@ -55,20 +53,20 @@ theorem f4_eq_odd3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaOdd n 3 1)
       S ∈ fundamentalSubgroups .POmegaOdd (modelUniv .POmegaOdd n 3 1 Nat.prime_three).D ∧
         Commutes S R₀} = f4Core 3 + 1) : n = 4 := by
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have hodd := odd_natCard_galoisField_three
-  have h2 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 := two_ne_zero_gf3
   have : Finite (spinGroup (quadOdd n 𝔽₃)) := finite_spin_odd hadm
   have hC := central3_odd hadm
   obtain ⟨j, rfl⟩ : ∃ j, n = j + 3 := ⟨n - 3, by omega⟩
   have key := orth_layer_eq_f43 (Q := quadOdd (j + 3) 𝔽₃) hodd hC hR₀
     ((oddIsometry 𝔽₃ (j + 2)).trans (hypSumCongr (oddIsometry 𝔽₃ (j + 1))))
-    (by rw [natCard_galoisField_three]; exact hN)
+    (by rw [Q3Z.natCard_galoisField_three]; exact hN)
   rcases j with _ | j
   · exfalso
     have e0 : Nat.card (OFrame (quadOdd (0 + 1) 𝔽₃)) = 0 := card_frame_odd_one 𝔽₃ h2
-    rw [e0, natCard_galoisField_three] at key
+    rw [e0, Q3Z.natCard_galoisField_three] at key
     exact f4Core_mul_o4Val_ne_zero3 le_rfl (by simpa using key)
-  · rw [card_frame_odd 𝔽₃ h2 j, natCard_galoisField_three] at key
+  · rw [card_frame_odd 𝔽₃ h2 j, Q3Z.natCard_galoisField_three] at key
     have := f4_odd_eq3 Nat.prime_three (by norm_num) le_rfl (by norm_num) le_rfl key
     omega
 
@@ -80,7 +78,7 @@ theorem f4_false_plus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1)
         Commutes S R₀} = f4Core 3 + 1) : False := by
   have hn4 : 4 ≤ n := hadm.2.2
   have hn3 : 3 ≤ n := by omega
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Finite (spinGroup (quadPlus n 𝔽₃)) := finite_spin_plus hadm hn3
   have hC := central3_plus hadm hn3
   have key : ∀ M : LieUniversal, M = ⟨spinGroup (quadPlus n 𝔽₃), plusDatum n 𝔽₃ hn3⟩ →
@@ -92,8 +90,8 @@ theorem f4_false_plus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 3 1)
     obtain ⟨j, rfl⟩ : ∃ j, n = j + 4 := ⟨n - 4, by omega⟩
     have hk := orth_layer_eq_f43 (Q := quadPlus (j + 4) 𝔽₃) hodd hC hR₀
       ((plusIsometry 𝔽₃ (j + 3)).trans (hypSumCongr (plusIsometry 𝔽₃ (j + 2))))
-      (by rw [natCard_galoisField_three]; exact hN)
-    rw [card_frame_plus 𝔽₃ j, natCard_galoisField_three] at hk
+      (by rw [Q3Z.natCard_galoisField_three]; exact hN)
+    rw [card_frame_plus 𝔽₃ j, Q3Z.natCard_galoisField_three] at hk
     exact f4_plus_impossible3 Nat.prime_three (by norm_num) le_rfl (by norm_num) le_rfl hk
   exact key _ (modelUniv_POmegaPlus_eq (p := 3) (f := 1) hn3) R₀ hR₀ hN
 
@@ -104,8 +102,8 @@ theorem f4_false_minus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3 1
       S ∈ fundamentalSubgroups .POmegaMinus (modelUniv .POmegaMinus n 3 1 Nat.prime_three).D ∧
         Commutes S R₀} = f4Core 3 + 1) : False := by
   have hn4 : 4 ≤ n := hadm.2.2
-  have hodd := odd_natCard_galoisField_three
-  have h2 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 := two_ne_zero_gf3
   have hirr := minusCoeffs_irr 3 1
   have : Finite (spinGroup (quadMinus n 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
     finite_spin_minus hadm
@@ -115,13 +113,13 @@ theorem f4_false_minus3 {n : ℕ} (hadm : StatedLieAdmissible .POmegaMinus n 3 1
     (Q := quadMinus (j + 4) 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2) hodd hC hR₀
     ((minusIsometry 𝔽₃ (j + 2) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2).trans
       (hypSumCongr (minusIsometry 𝔽₃ (j + 1) (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)))
-    (by rw [natCard_galoisField_three]; exact hN)
+    (by rw [Q3Z.natCard_galoisField_three]; exact hN)
   rcases j with _ | j
   · have e0 : Nat.card (OFrame (quadMinus (0 + 2) 𝔽₃ (minusCoeffs 3 1).1
         (minusCoeffs 3 1).2)) = 0 := card_frame_minus_two 𝔽₃ hirr
-    rw [e0, natCard_galoisField_three] at key
+    rw [e0, Q3Z.natCard_galoisField_three] at key
     exact f4Core_mul_o4Val_ne_zero3 le_rfl (by simpa using key)
-  · rw [card_frame_minus 𝔽₃ h2 hirr j, natCard_galoisField_three] at key
+  · rw [card_frame_minus 𝔽₃ h2 hirr j, Q3Z.natCard_galoisField_three] at key
     exact f4_minus_impossible3 Nat.prime_three (by norm_num) le_rfl (by norm_num) le_rfl key
 
 end CFSG.ClassicalInvolution.Q3.Q3V.F4S

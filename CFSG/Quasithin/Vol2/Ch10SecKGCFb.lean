@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecKGCFa
 public import CFSG.Quasithin.Background.HConj
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.C10KG
 open CFSG.Quasithin CFSG.Quasithin.H CFSG.Assembly.LowTwoRank
 open scoped Matrix
 
-theorem eq_one_of_pow_prime {G : Type*} [Group G] [Finite G] {r : ℕ} (hr : r.Prime)
-    (hrG : ¬ r ∣ Nat.card G) {g : G} (hg : g ^ r = 1) : g = 1 := by
-  rcases (Nat.dvd_prime hr).mp (orderOf_dvd_of_pow_eq_one hg) with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ orderOf_dvd_natCard g) hrG
-
 theorem eq_one_of_pow_prime_of_dvd {L : Type*} [Field L] [Finite L] {r N : ℕ} (hr : r.Prime)
     (hN : Nat.card L - 1 ∣ N) (hrN : ¬ r ∣ N) {c : L} (hc : c ^ r = 1) : c = 1 := by
   have hc0 : c ≠ 0 := by
@@ -24,7 +20,7 @@ theorem eq_one_of_pow_prime_of_dvd {L : Type*} [Field L] [Finite L] {r N : ℕ} 
     rw [zero_pow hr.ne_zero] at hc
     exact zero_ne_one hc
   have hu : Units.mk0 c hc0 ^ r = 1 := Units.ext (by simp [hc])
-  have h1 := eq_one_of_pow_prime hr (fun h => hrN (h.trans (by rw [Nat.card_units]; exact hN))) hu
+  have h1 := CFSG.eq_one_of_pow_prime hr (fun h => hrN (h.trans (by rw [Nat.card_units]; exact hN))) hu
   simpa using congrArg Units.val h1
 
 section Nat
@@ -119,7 +115,7 @@ theorem congrHom_mem_natNorm [Finite V] (hπ : Function.Surjective π)
     (he : ∀ γ v, e (((π γ : ↥H) : MulAut V) v) = natAct Γ γ (e v)) {x : MulAut V}
     (hxH : ∀ h ∈ H, x * h * x⁻¹ ∈ H) : congrHom e x ∈ natNorm Γ := by
   have : Finite (MulAut V) := MulEquiv.finite_left
-  have hxH' := inv_conj_mem hxH
+  have hxH' := conj_inv_mem_of_conj_mem hxH
   have hx : x ∈ Subgroup.normalizer (H : Set (MulAut V)) :=
     Subgroup.mem_normalizer_iff.mpr fun h =>
       ⟨fun hh => hxH h hh, fun hh => by simpa [mul_assoc] using hxH' _ hh⟩
@@ -149,7 +145,7 @@ theorem eq_one_natSL [Finite K] {H : Subgroup (MulAut V)} {π : ↥(StatedSL 2 K
     · rw [← Matrix.det_pow, ← Units.val_pow_eq_pow_val, hAr, Units.val_one, Matrix.det_one]
   have hAm : A ∈ StatedSL 2 K := Subgroup.subset_closure hdet
   have h1 : (⟨A, hAm⟩ : ↥(StatedSL 2 K)) = 1 :=
-    eq_one_of_pow_prime hr (by rwa [← card_eq_of_natAct hπ he]) (Subtype.ext (by simp [hAr]))
+    CFSG.eq_one_of_pow_prime hr (by rwa [← card_eq_of_natAct hπ he]) (Subtype.ext (by simp [hAr]))
   have hA1 : A = 1 := congrArg Subtype.val h1
   apply congrHom_injective e
   rw [hA, hA1, map_one]

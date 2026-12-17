@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -20,144 +22,6 @@ universe u
   theorem_8_8_source_case_b_data W W1 W2 S T SF TF →
     typePDefinitionData S SF U W1 W2S →
       W2 = W2S
-
-/-- Peterfalvi Definition and Notation `(8.10)`. -/
-
-
-private theorem section8ComplementIn_isComplement'_subgroupOf
-    {G : Type u} [Group G] [Finite G]
-    {M K L : Subgroup G}
-    (hcomp : section12ComplementIn M K L)
-    [hKNormal : (K.subgroupOf M).Normal] :
-    (L.subgroupOf M).IsComplement' (K.subgroupOf M) := by
-  rcases hcomp with ⟨hKM, hLM, hsup, hdisj⟩
-  have hsup_local : L.subgroupOf M ⊔ K.subgroupOf M = ⊤ := by
-    calc
-      L.subgroupOf M ⊔ K.subgroupOf M = (L ⊔ K).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := L) (A' := K) (B := M) hLM hKM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxL hxK
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxK,
-      by simpa [Subgroup.mem_subgroupOf] using hxL⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (L.subgroupOf M) (K.subgroupOf M)).symm
-
-private theorem section8_subgroup_le_of_subgroupOf_quotient_map_eq_bot
-    {G : Type u} [Group G] {N L C : Subgroup G} [hN : (N.subgroupOf L).Normal]
-    (hCL : C ≤ L)
-    (hmap : (C.subgroupOf L).map (QuotientGroup.mk' (N.subgroupOf L)) = ⊥) :
-    C ≤ N := by
-  intro x hxC
-  have hxsub : (⟨x, hCL hxC⟩ : L) ∈ C.subgroupOf L := by
-    simpa [Subgroup.mem_subgroupOf] using hxC
-  have hxmap :
-      QuotientGroup.mk' (N.subgroupOf L) (⟨x, hCL hxC⟩ : L) ∈
-        (C.subgroupOf L).map (QuotientGroup.mk' (N.subgroupOf L)) :=
-    Subgroup.mem_map_of_mem (QuotientGroup.mk' (N.subgroupOf L)) hxsub
-  have hxbot :
-      QuotientGroup.mk' (N.subgroupOf L) (⟨x, hCL hxC⟩ : L) = 1 := by
-    simpa [hmap] using hxmap
-  have hxker : (⟨x, hCL hxC⟩ : L) ∈ (QuotientGroup.mk' (N.subgroupOf L)).ker := by
-    simpa [MonoidHom.mem_ker] using hxbot
-  have hxNsub : (⟨x, hCL hxC⟩ : L) ∈ N.subgroupOf L := by
-    simpa [QuotientGroup.ker_mk'] using hxker
-  simpa [Subgroup.mem_subgroupOf] using hxNsub
-
-/-- In a cyclic internal direct product, the two factors have coprime orders. -/
-private theorem section8_natCard_coprime_of_section12InternalDirectProduct_cyclic
-    {G : Type u} [Group G] [Finite G]
-    {W1 W2 W : Subgroup G}
-    (hprod : section12InternalDirectProduct W1 W2 W)
-    (hcyc : IsCyclic W) :
-    Nat.Coprime (Nat.card W1) (Nat.card W2) := by
-  classical
-  rcases hprod with ⟨hW1le, hW2le, hW, hdisj, hcent⟩
-  let J : Subgroup G := W1 ⊔ W2
-  have hW1_norm_W2 : W1 ≤ Subgroup.normalizer (W2 : Set G) :=
-    hcent.trans (centralizer_le_normalizer W2)
-  let W1J : Subgroup J := W1.subgroupOf J
-  let W2J : Subgroup J := W2.subgroupOf J
-  have : W2J.Normal := by
-    simpa [J, W2J] using
-      (Subgroup.normal_subgroupOf_sup_of_le_normalizer
-        (H := W1) (N := W2) hW1_norm_W2)
-  let f : W1 × W2 →* W :=
-    { toFun := fun p =>
-        ⟨(p.1 : G) * (p.2 : G), W.mul_mem (hW1le p.1.2) (hW2le p.2.2)⟩
-      map_one' := by
-        ext
-        simp
-      map_mul' := by
-        intro p q
-        ext
-        have hcomm : (q.1 : G) * (p.2 : G) = (p.2 : G) * (q.1 : G) :=
-          (Subgroup.mem_centralizer_iff.mp (hcent q.1.2) (p.2 : G) p.2.2).symm
-        change ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
-          ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G))
-        calc
-          ((p.1 : G) * (q.1 : G)) * ((p.2 : G) * (q.2 : G)) =
-              (p.1 : G) * ((q.1 : G) * (p.2 : G)) * (q.2 : G) := by
-                simp [mul_assoc]
-          _ = (p.1 : G) * ((p.2 : G) * (q.1 : G)) * (q.2 : G) := by
-                rw [hcomm]
-          _ = ((p.1 : G) * (p.2 : G)) * ((q.1 : G) * (q.2 : G)) := by
-                simp [mul_assoc] }
-  have hf_inj : Function.Injective f := by
-    rintro ⟨h₁, k₁⟩ ⟨h₂, k₂⟩ heq
-    have hmul : (h₁ : G) * (k₁ : G) = (h₂ : G) * (k₂ : G) :=
-      Subtype.ext_iff.mp heq
-    have hleft_eq_right : (h₂ : G)⁻¹ * (h₁ : G) = (k₂ : G) * (k₁ : G)⁻¹ := by
-      calc
-        (h₂ : G)⁻¹ * (h₁ : G) =
-            (h₂ : G)⁻¹ * ((h₁ : G) * (k₁ : G)) * (k₁ : G)⁻¹ := by
-              simp [mul_assoc]
-        _ = (h₂ : G)⁻¹ * ((h₂ : G) * (k₂ : G)) * (k₁ : G)⁻¹ := by
-              rw [hmul]
-        _ = (k₂ : G) * (k₁ : G)⁻¹ := by
-              simp
-    have hmemW1 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W1 :=
-      W1.mul_mem (W1.inv_mem h₂.2) h₁.2
-    have hmemW2 : (h₂ : G)⁻¹ * (h₁ : G) ∈ W2 := by
-      rw [hleft_eq_right]
-      exact W2.mul_mem k₂.2 (W2.inv_mem k₁.2)
-    have hh_eq_one : (h₂ : G)⁻¹ * (h₁ : G) = 1 :=
-      Subgroup.disjoint_def.mp hdisj hmemW1 hmemW2
-    have hh : h₁ = h₂ := by
-      apply Subtype.ext
-      calc
-        (h₁ : G) = (h₂ : G) * ((h₂ : G)⁻¹ * (h₁ : G)) := by simp
-        _ = (h₂ : G) := by simp [hh_eq_one]
-    have hk : k₁ = k₂ := by
-      apply Subtype.ext
-      have hmul' := congrArg (fun z : G => (h₂ : G)⁻¹ * z) hmul
-      simpa [hh, mul_assoc] using hmul'
-    exact Prod.ext hh hk
-  have hf_surj : Function.Surjective f := by
-    intro w
-    let j : J := ⟨(w : G), by simp [J, ← hW, w.2]⟩
-    have htop : W1J ⊔ W2J = ⊤ := by
-      simpa [J, W1J, W2J] using
-        (Subgroup.subgroupOf_sup (A := W1) (A' := W2) (B := J)
-          le_sup_left le_sup_right).symm
-    have hjmem : j ∈ W1J ⊔ W2J := by
-      rw [htop]
-      trivial
-    rcases (Subgroup.mem_sup_of_normal_right.mp hjmem) with ⟨x, hx, y, hy, hxy⟩
-    refine ⟨(⟨(x : G), by simpa [W1J, Subgroup.mem_subgroupOf] using hx⟩,
-      ⟨(y : G), by simpa [W2J, Subgroup.mem_subgroupOf] using hy⟩), ?_⟩
-    ext
-    change (x : G) * (y : G) = (w : G)
-    simpa [j] using congrArg Subtype.val hxy
-  let e : W1 × W2 ≃* W := MulEquiv.ofBijective f ⟨hf_inj, hf_surj⟩
-  have hprodcyc : IsCyclic (W1 × W2) := e.isCyclic.mpr hcyc
-  let : IsCyclic (W1 × W2) := hprodcyc
-  simpa [Nat.card_eq_fintype_card] using coprime_card_of_isCyclic_prod W1 W2
 
 private theorem caseB_W2_le_ambientDerived_S
     {G : Type u} [Group G] [Finite G]
@@ -183,7 +47,7 @@ private theorem caseB_W2_le_ambientDerived_S
       Nat.card (S ⧸ D.subgroupOf S) = (D.subgroupOf S).index := by
         simpa using (Subgroup.index_eq_card (D.subgroupOf S)).symm
       _ = Nat.card (W1.subgroupOf S) := hcompLocal.index_eq_card
-      _ = Nat.card W1 := natCard_subgroupOf_eq W1 S hcompS.2.1
+      _ = Nat.card W1 := rankThree_card_subgroupOf_eq W1 S hcompS.2.1
   have hmap_dvd_quot : Nat.card (W2sub.map q) ∣ Nat.card W1 := by
     have h : Nat.card (W2sub.map q) ∣ Nat.card (S ⧸ D.subgroupOf S) :=
       Subgroup.card_subgroup_dvd_card (W2sub.map q)
@@ -191,74 +55,15 @@ private theorem caseB_W2_le_ambientDerived_S
   have hmap_dvd_W2 : Nat.card (W2sub.map q) ∣ Nat.card W2 := by
     have h : Nat.card (W2sub.map q) ∣ Nat.card W2sub :=
       Subgroup.card_map_dvd W2sub q
-    simpa [W2sub, natCard_subgroupOf_eq W2 S hW2_le_S] using h
+    simpa [W2sub, rankThree_card_subgroupOf_eq W2 S hW2_le_S] using h
   have hcop : Nat.Coprime (Nat.card W1) (Nat.card W2) :=
-    section8_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hcyc
+    CFSG.Section8.section8_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hcyc
   have hmap_card_one : Nat.card (W2sub.map q) = 1 :=
     Nat.eq_one_of_dvd_coprimes hcop hmap_dvd_quot hmap_dvd_W2
   have hmap_bot : W2sub.map q = ⊥ :=
     (Subgroup.card_eq_one (H := W2sub.map q)).1 hmap_card_one
-  exact section8_subgroup_le_of_subgroupOf_quotient_map_eq_bot
+  exact section12_subgroup_le_of_subgroupOf_quotient_map_eq_bot_pre
     (N := D) (L := S) (C := W2) hW2_le_S hmap_bot
-
-private theorem typeP_W2_le_ambientDerived_89
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ ambientDerivedSubgroup M := by
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil, _hW1normU,
-      _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, hW2le, _hW2cyc, _hW2ne,
-      _hcentW1, _hnormX⟩
-  exact hW2le.trans inf_le_right |>.trans
-    (section12_ambientDerivedSubgroup_mono (G := G)
-      (section12_ambientDerivedSubgroup_le (G := G) (E := M)))
-
-private theorem typeP_W2_le_centralizer_W1_89
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : typePDefinitionData M MF U W1 W2) :
-    W2 ≤ Subgroup.centralizer (W1 : Set G) := by
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, _hUnil, _hW1normU,
-      _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD, _hW2le, _hW2cyc, _hW2ne,
-      hcentW1, _hnormX⟩
-  intro y hy
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  by_cases hx1 : x = 1
-  · simp [hx1]
-  · have hyCent : y ∈ elementCentralizerIn (ambientDerivedSubgroup M) x := by
-      simpa [hcentW1 x hx hx1] using hy
-    exact (Subgroup.mem_centralizer_singleton_iff.mp hyCent.2).symm
-
-private theorem section8_mem_normalizer_singleton_of_mem_centralizer_singleton
-    {G : Type u} [Group G] {a c : G}
-    (hc : c ∈ Subgroup.centralizer ({a} : Set G)) :
-    c ∈ Subgroup.normalizer ({a} : Set G) := by
-  have hcomm : c * a = a * c :=
-    Subgroup.mem_centralizer_singleton_iff.mp hc
-  have hfix : c * a * c⁻¹ = a := by
-    calc
-      c * a * c⁻¹ = a * c * c⁻¹ := by rw [hcomm]
-      _ = a := by simp [mul_assoc]
-  change ∀ y : G, y ∈ ({a} : Set G) ↔ c * y * c⁻¹ ∈ ({a} : Set G)
-  intro y
-  constructor
-  · intro hy
-    have hy_eq : y = a := by simpa using hy
-    simp [hy_eq, hfix]
-  · intro hy
-    have hy_eq : c * y * c⁻¹ = a := by simpa using hy
-    have hfix_inv : c⁻¹ * a * c = a := by
-      have h := congrArg (fun z : G => c⁻¹ * z * c) hfix
-      simpa [mul_assoc] using h.symm
-    have hy_a : y = a := by
-      calc
-        y = c⁻¹ * (c * y * c⁻¹) * c := by group
-        _ = c⁻¹ * a * c := by rw [hy_eq]
-        _ = a := hfix_inv
-    simp [hy_a]
 
 private theorem caseB_W2_le_typeP_W2
     {G : Type u} [Group G] [Finite G]
@@ -375,7 +180,7 @@ private theorem caseB_W2S_le_W2
       _ = (a * b) * y := by simp [mul_assoc]
       _ = v * y := rfl
   have hyNorm : y ∈ Subgroup.normalizer ({v} : Set G) :=
-    section8_mem_normalizer_singleton_of_mem_centralizer_singleton hyCentV
+    typeP_mem_normalizer_singleton_of_mem_centralizer_singleton hyCentV
   have hyW : y ∈ W := by
     simpa [hnormSingleton] using hyNorm
   let W1W : Subgroup W := W1.subgroupOf W
@@ -436,7 +241,7 @@ public theorem theorem_8_9
       simpa [hST] using hxW
     exact hxST.1
   have hcompS : section12ComplementIn S (ambientDerivedSubgroup S) W1 :=
-    ⟨section12_ambientDerivedSubgroup_le,
+    ⟨section15_ambientDerived_le,
       hprod.1.trans hW_le_S, hSeq, hSdisj⟩
   have hW2_le_D : W2 ≤ ambientDerivedSubgroup S :=
     caseB_W2_le_ambientDerived_S

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerCommonFixed
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeProductFixed
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

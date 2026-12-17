@@ -149,7 +149,7 @@ theorem witness_of_notClosed {T : Subgroup M} {J : List Bool}
   simp only [gverdictOK, verdictOK, Bool.and_eq_true, Bool.not_eq_true'] at hok
   obtain ⟨⟨hi, hj⟩, hU⟩ := hok
   have hprod := T.mul_mem (hD.hcontains hi) (hD.hcontains hj)
-  have := (hD.hmemU (Rep.compT (rep_el hn hgen i) (rep_el hn hgen j)) (size_compT' _ _)).2 hprod
+  have := (hD.hmemU (Rep.compT (rep_el hn hgen i) (rep_el hn hgen j)) (Asc83Table.size_compT _ _)).2 hprod
   rw [hU] at this
   exact absurd this (by decide)
 
@@ -181,7 +181,7 @@ theorem witness_of_bad {T : Subgroup M} {J : List Bool}
   have hyT : wG P.D genG g * eltG (pcG P.D genG) y * (wG P.D genG g)⁻¹ ∈ T := by
     rw [← hc, mem_conjSubgroup]
     simpa [mul_assoc] using hD.hcontains hy
-  have := (hD.hmemU (rep_conjW hn hgen hinv g (rep_el hn hgen y)) (size_compT' _ _)).2 hyT
+  have := (hD.hmemU (rep_conjW hn hgen hinv g (rep_el hn hgen y)) (Asc83Table.size_compT _ _)).2 hyT
   rw [hU] at this
   exact absurd this (by decide)
 
@@ -267,7 +267,7 @@ theorem subpairWitness_of_masks (hgen : ∀ l, Rep P.D.n (P.D.gens l) (genG l))
     rw [this]
     exact hm.not_two_dvd_nat
   let P₀ : Sylow 2 M := hp.toSylow hidx
-  obtain ⟨Q, hTQ⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨Q, hTQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq M Q P₀
   have hT'S : conjSubgroup c T ≤ S0 P.D genG := by
     intro x hx
@@ -278,7 +278,7 @@ theorem subpairWitness_of_masks (hgen : ∀ l, Rep P.D.n (P.D.gens l) (genG l))
     rw [hc] at h2
     exact h2
   have hT' : IsWC (conjSubgroup c T) := hT.conj c
-  have hcard' : Nat.card (conjSubgroup c T) = Nat.card T := card_conjSubgroup c T
+  have hcard' : Nat.card (conjSubgroup c T) = Nat.card T := Stroth80.natCard_conjSubgroup c T
   obtain ⟨g', hg'⟩ := witness_of_le (P := P) hn hgen hinv hF hv hT'
     (hcard' ▸ h4) hT'S
   obtain ⟨g, hg⟩ := SubpairWitnessAt.of_mulEquiv (e := MulAut.conj c) (T := T) hg'

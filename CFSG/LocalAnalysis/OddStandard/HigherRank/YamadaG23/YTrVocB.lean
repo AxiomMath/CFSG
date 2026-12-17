@@ -12,26 +12,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] [Finite Γ₁] [Finite Γ₂] {f : Γ₁ →* Γ₂}
 
-omit [Finite Γ₁] [Finite Γ₂] in
-theorem isElemAbelian_map (hf : Function.Injective f) (p : ℕ) (E : Subgroup Γ₁) :
-    IsElemAbelian p (E.map f) ↔ IsElemAbelian p E := by
-  constructor
-  · intro h
-    have : IsMulCommutative (E.map f) := h.1
-    refine ⟨IsMulCommutative.of_setLike_mul_comm ?_, ?_⟩
-    · intro a ha b hb
-      apply hf
-      rw [map_mul, map_mul]
-      exact setLike_mul_comm (s := E.map f) ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    · intro x hx
-      apply hf
-      simpa using h.2 (f x) (show f x ∈ E.map f from ⟨x, hx, rfl⟩)
-  · intro h
-    have : IsMulCommutative E := h.1
-    refine ⟨inferInstance, ?_⟩
-    rintro y ⟨x, hx, rfl⟩
-    simpa using congrArg f (h.2 x hx)
-
 private lemma isElementaryAbelian_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (p : ℕ)
     (e : X ≃* Y) (h : IsElementaryAbelian p X) : IsElementaryAbelian p Y where
   toIsMulCommutative := ⟨⟨fun a b => by
@@ -180,13 +160,13 @@ theorem maxElemAbelian_map (hf : Function.Injective f) (T : Subgroup Γ₁) :
     refine ⟨Y.comap f, ⟨?_, ?_, ?_⟩, hYeq⟩
     · rw [← Subgroup.comap_map_eq_self_of_injective hf T]
       exact Subgroup.comap_mono hY.1
-    · exact (isElemAbelian_map hf 2 (Y.comap f)).mp (hYeq.symm ▸ hY.2.1)
+    · exact (ASVolI.burnsideC56_tr_isElemAbelian hf 2 (Y.comap f)).mp (hYeq.symm ▸ hY.2.1)
     · intro Y' hY'le hY'T hY'c
       have h := hY.2.2 (Y'.map f) (hYeq ▸ Subgroup.map_mono hY'le)
-        (Subgroup.map_mono hY'T) ((isElemAbelian_map hf 2 Y').mpr hY'c)
+        (Subgroup.map_mono hY'T) ((ASVolI.burnsideC56_tr_isElemAbelian hf 2 Y').mpr hY'c)
       exact Subgroup.map_injective hf (h.trans hYeq.symm)
   · rintro ⟨Y₁, hY₁, rfl⟩
-    refine ⟨Subgroup.map_mono hY₁.1, (isElemAbelian_map hf 2 Y₁).mpr hY₁.2.1, ?_⟩
+    refine ⟨Subgroup.map_mono hY₁.1, (ASVolI.burnsideC56_tr_isElemAbelian hf 2 Y₁).mpr hY₁.2.1, ?_⟩
     intro Y' hle hY'T hY'c
     have hY'eq : (Y'.comap f).map f = Y' :=
       Subgroup.map_comap_eq_self (le_trans hY'T (Subgroup.map_le_range f T))
@@ -194,7 +174,7 @@ theorem maxElemAbelian_map (hf : Function.Injective f) (T : Subgroup Γ₁) :
       rw [← Subgroup.comap_map_eq_self_of_injective hf T]
       exact Subgroup.comap_mono hY'T
     have hY'c' : IsElemAbelian 2 (Y'.comap f) :=
-      (isElemAbelian_map hf 2 (Y'.comap f)).mp (hY'eq.symm ▸ hY'c)
+      (ASVolI.burnsideC56_tr_isElemAbelian hf 2 (Y'.comap f)).mp (hY'eq.symm ▸ hY'c)
     have hY₁le : Y₁ ≤ Y'.comap f :=
       (Subgroup.map_le_map_iff_of_injective hf).mp (by rw [hY'eq]; exact hle)
     have h := hY₁.2.2 (Y'.comap f) hY₁le hY'T' hY'c'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.SL2Sylow
 public import CFSG.ClassicalInvolution.AschTight.S19COrd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -44,14 +46,14 @@ theorem card_sylow_two_sl2 (hF : Nat.card F % 8 = 3) (P : Sylow 2 SL(2, F)) :
       rw [hq2'] at h0
       norm_num at h0
     · have h8 : 8 ∣ Nat.card F ^ 2 - 1 :=
-        CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.eight_dvd_sq_sub_one hodd
+        Nat.eight_dvd_sq_sub_one_of_odd hodd
       exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hne).mp (by simpa using h8)
   have hfac2 : (Nat.card F * (Nat.card F ^ 2 - 1)).factorization 2 = 3 := by
     rw [CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.factorization_two_mul_sq_sub_one hodd,
       hfac]
   calc Nat.card P = 2 ^ (Nat.card SL(2, F)).factorization 2 := Sylow.card_eq_multiplicity P
     _ = 2 ^ 3 := by
-      rw [CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.card_sl2 F, hfac2]
+      rw [WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F, hfac2]
     _ = 8 := by norm_num
 
 theorem card_normalizer_sylow_two_sl2 (hF : Nat.card F % 8 = 3) (P : Sylow 2 SL(2, F)) :

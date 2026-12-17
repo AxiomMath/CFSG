@@ -21,7 +21,6 @@ import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
 import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-import CFSG.ClassicalGroups
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.LocalAnalysis.ComponentClassification.GSFMMaximal
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
@@ -42,16 +41,13 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Open.SplitBNPair
 import CFSG.Quasithin.Background.B3Facts
 import CFSG.Quasithin.Background.B3FourConj
 import CFSG.Quasithin.Background.C4Statement
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
 import CFSG.Quasithin.Background.E2TwoLieQuotLift
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.E4Solv
 import CFSG.Quasithin.Background.F9FiveStruct
@@ -71,7 +67,6 @@ import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 import CFSG.Quasithin.EmptyFaithful.S14110
-import CFSG.Quasithin.EmptyFaithful.S14117
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
@@ -96,8 +91,19 @@ import CFSG.Sporadic.Schreier.J4SProfileNode
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix5
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -255,20 +261,6 @@ private theorem a9_subgroupOf_map_conj {K W : Subgroup G} (hWK : W ≤ K) (g : G
   change (W.subgroupOf K).map (MulAut.conj (⟨g, hg⟩ : ↥K)).toMonoidHom =
       (W.map (MulAut.conj g).toMonoidHom).subgroupOf K at h
   exact h
-
-omit [Finite G] in
-private theorem a9_centralizer_subgroupOf {K W : Subgroup G} (hWK : W ≤ K) :
-    Subgroup.centralizer ((W.subgroupOf K : Subgroup ↥K) : Set ↥K) =
-      (Subgroup.centralizer (W : Set G) ⊓ K).subgroupOf K := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx
-    refine ⟨fun w hw => ?_, x.2⟩
-    exact congrArg Subtype.val (hx ⟨w, hWK hw⟩ (Subgroup.mem_subgroupOf.mpr hw))
-  · rintro ⟨hx, -⟩ w hw
-    exact Subtype.ext (hx (w : G) (Subgroup.mem_subgroupOf.mp hw))
 
 private theorem a9_centralizer_map_eq {K W : Subgroup G} {O : Subgroup ↥K} [O.Normal]
     (hWK : W ≤ K) (hWcard : Nat.card W = 3) (hN : ¬ 3 ∣ Nat.card O) :

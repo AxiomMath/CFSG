@@ -68,7 +68,7 @@ theorem Sec4Hyp.false_of_acts_like_t (h : Sec4Hyp T T₁ a T₂) (hxD : x ∈ cl
     (hcomm : ∀ m ∈ sec4N T T₁ T₂, (x * t) * m * (x * t)⁻¹ = m) : False := by
   have hTab := h.pair.wc.1
   have hxx : x * x = 1 := mul_self_eq_one_of_mem_classD hTab hxD
-  have htt : t * t = 1 := elemAbelian_mul_self hTab ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab ht
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hLC : normIn T T₁ ≤ T ⊓ Subgroup.centralizer ({x} : Set G) := by
@@ -105,7 +105,7 @@ theorem Sec4Hyp.false_of_acts_like_t (h : Sec4Hyp T T₁ a T₂) (hxD : x ∈ cl
   have hsY : ∀ y ∈ sec4Y T T₁ T₂, ((x * t) * (x * t)) * y * ((x * t) * (x * t))⁻¹ = y := by
     intro y hy
     obtain ⟨κ, hκ, hwy⟩ := hact.conj_eq hy
-    have hκκ : κ * κ = 1 := elemAbelian_mul_self h.isElemAbelian_sec4N hκ
+    have hκκ : κ * κ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isElemAbelian_sec4N hκ
     have e : ((x * t) * (x * t)) * y * ((x * t) * (x * t))⁻¹ =
         (x * t) * ((x * t) * y * (x * t)⁻¹) * (x * t)⁻¹ := by group
     rw [e, hwy]

@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.C137.Hat1
 public import CFSG.Milestones.ASVolI.C137.A6Case
 public import CFSG.Quasithin.H13.GoldschmidtC137H6CaseI
 public import CFSG.Quasithin.H13.GoldschmidtC137H6Two
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem burnsideC137_hatA
     exact hVL
   have h360 : Nat.card ↥(autI hU L) = 360 := by
     rw [card_eq_of_faithful (FFC.altDn_faithful (by norm_num)) hπ]
-    exact burnsideC137_card_alt6
+    exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hnoB : ¬ IsHatA6Block L := fun hB => by
     have h1 := burnsideC137_card_autI_of_hatBlock hred hLX hn hUU hVL hU hB
     rw [h360, hcard] at h1

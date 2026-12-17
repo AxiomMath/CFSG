@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SolvableSignalizer.CoprimeAction
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Res
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLinear
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -220,7 +221,7 @@ theorem exists_cube_root_of_commute [CharP k 2] {M U : GL (Fin 3) k} {a : kˣ}
       noncomm_ring
     rw [this, h2M, zero_mul, sub_zero, hU2', sub_self]
   have hN2 : Matrix.toLin' N * Matrix.toLin' N = 0 := by
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hNN, map_zero]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hNN, Matrix.mulVecLin_zero]
   have hR1 := finrank_range_eq_one_of_mul_self_eq_zero (Module.finrank_fin_fun k) hN0 hN2
   obtain ⟨⟨v, hvR⟩, hv0, hall⟩ := finrank_eq_one_iff'.1 hR1
   have hv0' : v ≠ 0 := fun h => hv0 (Subtype.ext h)
@@ -229,7 +230,7 @@ theorem exists_cube_root_of_commute [CharP k 2] {M U : GL (Fin 3) k} {a : kˣ}
   have hMvR : (M : Matrix (Fin 3) (Fin 3) k) *ᵥ v ∈ LinearMap.range (Matrix.toLin' N) := by
     obtain ⟨w, hw⟩ := hvR
     refine ⟨(M : Matrix (Fin 3) (Fin 3) k) *ᵥ w, ?_⟩
-    rw [Matrix.toLin'_apply] at hw ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
     rw [← hw, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hMN]
   obtain ⟨c, hc⟩ := hall ⟨_, hMvR⟩
   have hc' : (M : Matrix (Fin 3) (Fin 3) k) *ᵥ v = c • v := (congrArg Subtype.val hc).symm

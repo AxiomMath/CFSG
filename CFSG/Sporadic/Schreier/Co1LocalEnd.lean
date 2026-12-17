@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1WeightStab
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -137,7 +138,7 @@ theorem end_A
         rw [mulVec_mulVec, mulVec_mulVec, hTr]
       have hr0 := hr j 0
       rw [ZMod.val_zero, pow_zero, one_mulVec, mul_zero, add_zero, id_eq] at hr0
-      rw [hr0, hzpow, he, mulVec_mulVec, ← pow_val_add_of_pow_three zM_cube, hr j e] at h1
+      rw [hr0, hzpow, he, mulVec_mulVec, ← pow_val_add3 zM_cube, hr j e] at h1
       have := (zq_inj h1).2
       have he0 : e = 0 := by
         have h2 : (msData ((r : GL24) : Mat24)).2.1 j + e =

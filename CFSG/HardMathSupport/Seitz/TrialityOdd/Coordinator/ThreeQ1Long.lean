@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylTwist
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBCentralizerL
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.UBSL3
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 set_option linter.unusedSectionVars false
 
@@ -24,26 +26,6 @@ open scoped MatrixGroups commutatorElement
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem le_centralizer_of_perfect_of_le_normalizer {Z P : Subgroup G} [IsCyclic Z]
-    (hP : ⁅P, P⁆ = P) (hPN : P ≤ Subgroup.normalizer (Z : Set G)) :
-    P ≤ Subgroup.centralizer (Z : Set G) := by
-  have hcomm : ∀ x y : MulAut Z, x * y = y * x := fun x y => by
-    apply (IsCyclic.mulAutMulEquiv Z).injective
-    rw [map_mul, map_mul, mul_comm]
-  have hcomm' : ⁅P, P⁆ ≤ Subgroup.centralizer (Z : Set G) := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    set a' : Subgroup.normalizer (Z : Set G) := ⟨a, hPN ha⟩
-    set b' : Subgroup.normalizer (Z : Set G) := ⟨b, hPN hb⟩
-    have hker : ⁅a', b'⁆ ∈ (Subgroup.normalizerMonoidHom Z).ker := by
-      rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
-        hcomm ((Subgroup.normalizerMonoidHom Z) a') ((Subgroup.normalizerMonoidHom Z) b')]
-      group
-    rw [Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf] at hker
-    exact hker
-  rw [hP] at hcomm'
-  exact hcomm'
 
 end Abstract
 
@@ -158,7 +140,7 @@ theorem mem_zpowers_of_central_longSub [Finite K] {v z : twistedGroup σ}
       rw [← hmv, hm1]
       simp
     rw [hgv1, map_one]
-  rcases CFSG.GH74.GLS.Stage2.Bender.Thm1.units_pow_three_eq_one_cases hmu3 hmu1 hlu3 with
+  rcases cube_root_cases hmu3 hmu1 hlu3 with
     h | h | h
   · have hl1 : l = 1 := by
       have := congrArg Units.val h
@@ -248,43 +230,6 @@ theorem exists_noncentral_three_longSub [Finite K] (ω : (fixedField σ)ˣ) (hω
     rw [← h00, h22]
     rfl
 
-theorem two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (hHK : H ≤ K)
-    (hne : H ≠ K) : 2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hHK
-  have hpos : 0 < Nat.card H := Nat.card_pos (α := ↥H)
-  have hposK : 0 < Nat.card K := Nat.card_pos (α := ↥K)
-  have hm1 : m ≠ 1 := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hHK (by rw [hm, mul_one]))
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    omega
-  have h2m : 2 ≤ m := by omega
-  calc 2 * Nat.card H ≤ m * Nat.card H := Nat.mul_le_mul_right (Nat.card H) h2m
-    _ = Nat.card K := by rw [hm, mul_comm]
-
-theorem isElemAbelian_closure_of_commute {G : Type*} [Group G] {p : ℕ} {S : Set G}
-    (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hp : ∀ a ∈ S, a ^ p = 1) :
-    CFSG.Open.IsElemAbelian p (Subgroup.closure S) := by
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure S : Set G) := by
-    rw [Subgroup.centralizer_closure, Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact hc b hb a ha
-  have hcomm : ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-    intro a ha b hb
-    exact (Subgroup.mem_centralizer_iff.1 (hle hb) a ha)
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, ?_⟩
-  intro x hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hp x hx
-  | one => exact one_pow p
-  | mul x y hx hy hx' hy' =>
-    rw [(Commute.mul_pow (show Commute x y from hcomm x hx y hy)), hx', hy', one_mul]
-  | inv x _ hx' => rw [inv_pow, hx', inv_one]
-
 include hσ in
 theorem exists_mem_centralizer_not_normalizer_three [Finite K]
     (hcen : Subgroup.center (twistedGroup σ) = ⊥) (ω : (fixedField σ)ˣ) (hω3 : ω ^ 3 = 1)
@@ -360,8 +305,8 @@ theorem exists_mem_centralizer_not_normalizer_three [Finite K]
       calc (((ω : fixedField σ) : K) ^ 2) ^ 3 = (((ω : fixedField σ) : K) ^ 3) ^ 2 := by ring
         _ = 1 := by rw [hω3K, one_pow]
         _ = ((1 : Kˣ) : K) := rfl
-    rw [hv, ← map_pow, CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_pow, ht3,
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_one', map_one]
+    rw [hv, ← map_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, ht3,
+      LieType.Chevalley.HSL_one, map_one]
   by_contra hall
   push Not at hall
   have hRC : R ≤ C := by
@@ -399,7 +344,7 @@ theorem exists_mem_centralizer_not_normalizer_three [Finite K]
       have := fwd y⁻¹ (R.inv_mem hy) _ hh
       rwa [show y⁻¹ * (y * h * y⁻¹) * y⁻¹⁻¹ = h by group] at this
   have hRv : R ≤ Subgroup.centralizer ({v} : Set (twistedGroup σ)) :=
-    (le_centralizer_of_perfect_of_le_normalizer hperf hRnv).trans
+    (GH74.GLS.LU.Local.perfect_le_centralizer_of_cyclic hperf hRnv).trans
       (Subgroup.centralizer_le (by
         rintro _ rfl
         exact Subgroup.mem_zpowers v))
@@ -426,7 +371,7 @@ theorem exists_mem_centralizer_not_normalizer_three [Finite K]
     · exact hv3
     · exact hx3
     · exact ht₀3
-  have hFab := isElemAbelian_closure_of_commute hScomm hSp
+  have hFab := Open.IsElemAbelian.closure_of_commute hScomm hSp
   have hvord : orderOf v = 3 := orderOf_eq_prime hv3 hv1
   have hzcard : Nat.card (Subgroup.zpowers v) = 3 := by rw [Nat.card_zpowers, hvord]
   set M := Subgroup.closure ({v, x} : Set (twistedGroup σ)) with hM
@@ -449,8 +394,8 @@ theorem exists_mem_centralizer_not_normalizer_three [Finite K]
     intro h
     have ht₀M : t₀ ∈ M := h ▸ ht₀F
     exact ht₀l (Subgroup.mem_centralizer_iff.1 (hMcent ht₀M) l₀ hl₀L).symm
-  have h1 := two_mul_card_le_of_lt hzM hzM'
-  have h2 := two_mul_card_le_of_lt hMF hMF'
+  have h1 := two_mul_card_le_of_le_of_ne hzM hzM'
+  have h2 := two_mul_card_le_of_le_of_ne hMF hMF'
   have h3 := hrank _ hFab
   rw [hzcard] at h1
   omega

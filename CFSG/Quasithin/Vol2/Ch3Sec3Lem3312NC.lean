@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312NB
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312D
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312NA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem inf_oddCore_eq_bot {B : Subgroup Q} (h : Type3312R (ModO2 B)) :
     have h1 : Nat.card ((CFSG.oddCore Q).subgroupOf B) ∣ Nat.card (CFSG.oddCore Q) := by
       rw [← Subgroup.card_map_of_injective B.subtype_injective, Subgroup.subgroupOf_map_subtype]
       exact Subgroup.card_dvd_of_le inf_le_left
-    exact Odd.of_dvd_nat odd_card_oddCore h1
+    exact Odd.of_dvd_nat OddTranspositions.oddCore_odd_cfsg h1
   have hbot := odd_normal_eq_bot h _ hodd
   rw [eq_bot_iff]
   intro x hx
@@ -84,14 +85,6 @@ noncomputable def equivQuotOfCompl {B O : Subgroup Q} [O.Normal] (hBO : B ⊓ O 
     rw [MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     simpa using ho⟩
 
-omit [Finite Q] in
-theorem commutator_eq_top_of_equiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : commutator Y = ⊤) : commutator X = ⊤ := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup Y) ⊤ e.symm.toMonoidHom
-  rw [Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
-  rw [commutator_def, ← h1, ← commutator_def, hY,
-    Subgroup.map_top_of_surjective _ e.symm.surjective]
-
 theorem sl2_data {B : Subgroup Q} {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     (e : ↥B ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod p)) :
     ⁅B, B⁆ = B ∧ ∃ z ∈ B, z * z = 1 ∧ z ≠ 1 ∧ ∀ t ∈ B, t * t = 1 → t = 1 ∨ t = z := by
@@ -105,7 +98,7 @@ theorem sl2_data {B : Subgroup Q} {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p)
     exact ⟨s, hs⟩
   have hBperf : ⁅B, B⁆ = B := by
     rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-    exact commutator_eq_top_of_equiv' e (Group.isPerfect_def.mp hperf)
+    exact commutator_eq_top_of_equiv e (Group.isPerfect_def.mp hperf)
   refine ⟨hBperf, ?_⟩
   have h2B : 2 ∣ Nat.card ↥B := by
     rw [Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,

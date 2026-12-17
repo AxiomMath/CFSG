@@ -63,7 +63,4 @@ theorem isTvElt_exists_conj_Lg {h h' : MulAut (PairN 4)} (hh : IsTvElt h) (hh' :
   refine ⟨pairActN 4 C, pairActN_mem_Lg C, ?_⟩
   rw [← hC, map_mul, map_mul, map_inv]
 
-theorem ncard_isTvElt_le : Set.ncard {g : MulAut (PairN 4) | IsTvElt g} ≤ 105 := by
-  exact ncard_isTvElt_le_105
-
 end CFSG.ASVolI.ChH

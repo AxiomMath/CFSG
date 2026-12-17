@@ -12,7 +12,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.RankThree.PartOne.KE CFSG.Open
 open CFSG.HardMathSupport.Lang.TwE6Step3 (exists_fixed_split exists_fixed_split₂
-  canonicalRep_conj_mem_rootSpan canonicalRep_inv_conj_mem_rootSpan rootSpan_union')
+  canonicalRep_conj_mem_rootSpan canonicalRep_inv_conj_mem_rootSpan)
 
 set_option linter.unusedSectionVars false
 
@@ -53,7 +53,7 @@ theorem torusGroup_inf_sup_le_E7 (J₀ J₁ : Set (Fin Tag.E7.rank)) :
   have hsub : rootSpan Tag.E7 L (parabolicRoots Tag.E7 J₀) ⊔
       rootSpan Tag.E7 L (parabolicRoots Tag.E7 J₁) ≤
         rootSpan Tag.E7 L (parabolicRoots Tag.E7 (J₀ ∪ J₁)) := by
-    rw [← rootSpan_union']
+    rw [← RankThree.PartOne.KE.rootSpan_union_eq]
     refine biSup_mono (Set.union_subset ?_ ?_)
     · exact fun α hα => ⟨hα.1, fun i hi => hα.2 i fun h => hi (Or.inl h)⟩
     · exact fun α hα => ⟨hα.1, fun i hi => hα.2 i fun h => hi (Or.inr h)⟩
@@ -136,7 +136,7 @@ theorem e7_fixedSplit_two [IsAlgClosed L] {Fr : L →+* L} (hFrb : Function.Bije
   have hm' : V⁻¹ * m * V ∈ torusGroup Tag.E7 L ⊔
       (rootSpan Tag.E7 L (parabolicRoots Tag.E7 J₀) ⊔
         rootSpan Tag.E7 L (parabolicRoots Tag.E7 J₁)) := by
-    rw [← rootSpan_union']
+    rw [← RankThree.PartOne.KE.rootSpan_union_eq]
     have hle : (torusGroup Tag.E7 L ⊔
         rootSpan Tag.E7 L ((fun γ => v • γ) '' parabolicRoots Tag.E7 J₀ ∪
           (fun γ => v • γ) '' parabolicRoots Tag.E7 J₁)).map

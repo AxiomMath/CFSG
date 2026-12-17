@@ -42,7 +42,7 @@ theorem item153Main_of_l3
     Close.closed_sec4Item4_8 Sec4.Sporadic.rank3II_4_15 Sec14.Ronan148M.concl142S14_holds
     Sec14.Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds
     Sec14.Ronan149.item1444S14_holds Sec14.Ronan149.item145BotS14_holds
-    (item148HJS14_of_wired Sec14.Ronan148M.item148S14_holds) KFacts.kpSz hR
+    (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) KFacts.kpSz hR
     (Proof15Res6.isEmpty_j2_of_types (Or.inl hL3))
 
 theorem claim153Normal_of_tau_l3

@@ -10,6 +10,7 @@ public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Data.Finset.Slice
 
 public section
 
@@ -63,11 +64,6 @@ theorem min_le_of_ratio_anti {a R : ℕ → ℚ} {m n : ℕ} (ha : ∀ i, m ≤ 
     nlinarith
   have := hdec i j hmi (by omega) hjn
   linarith
-
-theorem prod_Icc_one_range {M : Type*} [CommMonoid M] (f : ℕ → M) (k : ℕ) :
-    ∏ i ∈ Finset.Icc 1 k, f i = ∏ j ∈ Finset.range k, f (j + 1) := by
-  rw [Finset.range_eq_Ico, Finset.prod_Ico_add' f 0 k 1, zero_add,
-    Finset.Ico_add_one_right_eq_Icc]
 
 section Arith
 

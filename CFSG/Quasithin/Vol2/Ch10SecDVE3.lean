@@ -25,11 +25,11 @@ theorem le_of_component (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38Fo
     fpf_of_odd h h3 hc hv1 hv11 hxN hxo hxv1 hxC hu hxu
   have hV := SecA.isElemAbelian_fsuVM h
   have hcomm : ∀ a ∈ fsuUL T L I, ∀ b ∈ fsuUL T L I, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm hV (V1_le_V ha) (V1_le_V hb)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV (V1_le_V ha) (V1_le_V hb)
   have hsq : ∀ a ∈ fsuUL T L I, a * a = 1 := fun a ha => by
     rw [← pow_two]; exact hV.2 a (V1_le_V ha)
   have hxu2 : x * u2 * x⁻¹ = u2 := by
-    rw [(Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hu2) x hxL)]
+    rw [(Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hu2) x hxL)]
     group
   set w := x * u1 * x⁻¹ * u1⁻¹ with hw
   have hxu1V : x * u1 * x⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp hxN u1).mp hu1

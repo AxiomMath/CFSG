@@ -45,7 +45,7 @@ theorem false_of_two_slides (d : Doubled A B z V c V₂) (h3 : GoldAmL3.GoldHyp3
     hreach (r 1) (r (m + 2)) (by have := hdist 1 (m + 2) (by omega) le_rfl; omega)
   obtain ⟨t, htx, hty⟩ := exists_isLab_pair h (x := r 1) (y := μ) (p := r 2) (q := r (m + 2))
     hμ.symm (hadj 1 (by omega)).symm hxq (hreach μ (r 2) hμ2) hnot1
-  obtain ⟨g, hgN, hgn⟩ := IsConcreteLE.not_le_iff_exists.mp hνn
+  obtain ⟨g, hgN, hgn⟩ := not_le_iff_exists_mem_notMem.mp hνn
   have hν2 : CosetGeom.dist ν (r 2) < m + 2 := by
     have h1 := CosetGeom.dist_triangle (G₁ := A) (G₂ := B) rfl ν (r 0) (r 2)
     have h2 := hdist 0 2 (by omega) (by omega)

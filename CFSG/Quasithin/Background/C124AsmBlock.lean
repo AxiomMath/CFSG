@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.C124BlockLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
 public import CFSG.Quasithin.Background.C124BlockA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -34,7 +38,7 @@ theorem isBlock2_of_short_of_mem_cComp {X L : Subgroup G} (hL : L ∈ cComp X) (
   ⟨hs, le_of_mem_cComp hL, by
     have := A4.subnormal_subgroupOf X (subnormal_of_mem_cComp hL)
     rw [Subgroup.subgroupOf_self] at this
-    exact A3.subnormal_top_iff.1 this⟩
+    exact IsSubnormal.top_iff.1 this⟩
 
 namespace EntryPlus
 
@@ -44,7 +48,7 @@ variable {X T V L R : Subgroup G} {m : ℕ} {hV : IsElemAbelian 2 V}
 include E
 
 theorem comm_V_le_V : ⁅V, L⁆ ≤ V :=
-  CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing V L E.hLN
+  commutator_le_of_normalized V L E.hLN
 
 theorem comm_Q_L_le {Y : Subgroup G} (hY : YData X V L R hV Y) (hs : IsShort2 Y) :
     ⁅pCoreOf 2 X, L⁆ ≤ ⁅V, L⁆ := by
@@ -74,7 +78,7 @@ theorem comm_Q_L_le {Y : Subgroup G} (hY : YData X V L R hV Y) (hs : IsShort2 Y)
     L246C127.blockU_le_commutator_of_ne_bot hs (hYX.trans E.hXN) E.hV2 h2 hne
   have h4 : ⁅Q, Y⁆ ≤ ⁅V, L⁆ := (h1.trans h3).trans (Subgroup.commutator_mono le_rfl hY.le_L)
   have hXU : X ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' E.hXN E.normal
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator E.hXN E.normal
   set C := cqSub X Q ⁅V, L⁆ (le_normalizer_pCoreOf 2 X) hXU with hCdef
   have hCL : ((C ⊓ L).subgroupOf L).Normal := by
     refine ⟨fun x hx g => ?_⟩
@@ -92,7 +96,7 @@ theorem blockU_eq {Y : Subgroup G} (hY : YData X V L R hV Y) (hs : IsShort2 Y) :
   · exact (Subgroup.commutator_mono E.pCoreOf_L_le_Q le_rfl).trans (E.comm_Q_L_le hY hs)
   · have h1 : ⁅V, L⁆ ≤ ⁅⁅V, L⁆, L⁆ :=
       L246C127.commutator_le_commutator_commutator_two E.hV2 E.hLN
-        (L246C127.le_closure_oddPPow (noTwoQuot_of_perfect E.perf))
+        (L246C127.le_closure_oddPPow (noTwoQuotient_of_perfect E.perf))
     exact h1.trans (Subgroup.commutator_mono E.comm_V_L_le le_rfl)
 
 theorem ker_le (hU : blockU L = ⁅V, L⁆) :
@@ -163,19 +167,19 @@ theorem blockData_of_short {Y : Subgroup G} (hY : YData X V L R hV Y) (hs : IsSh
     unfold blockZ
     rw [hU]
   have hirr := E.irr_group
-  refine ⟨⟨noTwoQuot_of_perfect E.perf, E.charTwoL, ⟨?_, ?_⟩, Or.inl E.Lq, ?_⟩, ?_, hU.ge, ?_⟩
+  refine ⟨⟨noTwoQuotient_of_perfect E.perf, E.charTwoL, ⟨?_, ?_⟩, Or.inl E.Lq, ?_⟩, ?_, hU.ge, ?_⟩
   · rw [hU]
     refine le_inf E.comm_V_L_le fun x hx => ?_
     refine Subgroup.mem_centralizer_iff.2 fun q hq => ?_
     have hqC : q ∈ Subgroup.centralizer (V : Set G) :=
-      (E.pCoreOf_L_le_Q.trans (pCoreOf_le_centralizer E.red)) hq
+      (E.pCoreOf_L_le_Q.trans (H13.U3.pCoreOf_le_centralizer_of_reduced E.red)) hq
     exact (Subgroup.mem_centralizer_iff.1 hqC x (E.comm_V_le_V hx)).symm
   · rw [hU]
     exact fun x hx => E.red.2.2.1.2 x (E.comm_V_le_V hx)
   · rw [hZ, hU]
     exact hirr
   · refine le_antisymm (le_inf (pCoreOf_le 2 L) ?_) (E.ker_le hU)
-    exact E.pCoreOf_L_le_Q.trans (pCoreOf_le_centralizer E.red)
+    exact E.pCoreOf_L_le_Q.trans (H13.U3.pCoreOf_le_centralizer_of_reduced E.red)
   · rw [hU]
     exact (sup_eq_left.2 (hZ.le.trans inf_le_left)).symm
 

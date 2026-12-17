@@ -8,6 +8,8 @@ public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -84,20 +86,6 @@ private lemma dihedralIndex_eq_two_pow {G : Type*} [Group G] [Finite G]
       rw [pow_succ, Nat.mul_comm (2 ^ m) 2] at hr
       exact ⟨m, Nat.mul_left_cancel zero_lt_two hr⟩
 
-lemma commutator_eq_top_of_noncommutative {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
-
-lemma center_eq_bot_of_noncommutative {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  rcases (inferInstance : (Subgroup.center G).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp (Subgroup.center_eq_top_iff.mp h)) a b)).elim
-
 private lemma sylow_ne_top_of_noncommutative {G : Type*} [Group G] [Finite G]
     [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) (P : Sylow 2 G) :
     (P : Subgroup G) ≠ ⊤ := by
@@ -163,7 +151,7 @@ private lemma focalSubgroup_eq_sylow {G : Type*} [Group G] [Finite G] [IsSimpleG
     (hnonab : ∃ a b : G, a * b ≠ b * a) (P : Sylow 2 G) :
     P.focalSubgroup = P := by
   rw [← Subgroup.commutator_inf_eq_focalSubgroup P,
-    commutator_eq_top_of_noncommutative hnonab]
+    commutator_eq_top_of_simple hnonab]
   simp
 
 private lemma exists_focal_generator_outside_rotations {G : Type*} [Group G] [Finite G]
@@ -574,7 +562,7 @@ private lemma cosetAction_mem_alternating_of_noncommutative {G : Type*} [Group G
     MulAction.toPerm g ∈ alternatingGroup (G ⧸ H) := by
   rw [Equiv.Perm.mem_alternatingGroup]
   have hgComm : g ∈ commutator G := by
-    rw [commutator_eq_top_of_noncommutative hnonab]
+    rw [commutator_eq_top_of_simple hnonab]
     exact Subgroup.mem_top g
   exact MonoidHom.mem_ker.mp
     (Group.Abelianization.commutator_le_ker
@@ -730,19 +718,19 @@ private lemma involution_mem_center_sylow_of_sylow_le_centralizer {G : Type*} [G
 private lemma four_dvd_card_support_of_orderOf_eq_two_mem_alternating {α : Type*}
     [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
     (hσOrder : orderOf σ = 2) (hσEven : σ ∈ alternatingGroup α) :
-    4 ∣ σ.support.card := by
+    4 ∣ σ.supportFinset.card := by
   have hσSq : σ ^ 2 = 1 := by
     simpa [hσOrder] using pow_orderOf_eq_one σ
-  have hSupportEven : 2 ∣ σ.support.card :=
-    Equiv.Perm.two_dvd_card_support hσSq
+  have hSupportEven : 2 ∣ σ.supportFinset.card :=
+    Equiv.Perm.two_dvd_card_supportFinset hσSq
   have hSupportFormula :
-      Fintype.card α - Fintype.card (Function.fixedPoints σ) = σ.support.card := by
+      Fintype.card α - Fintype.card (Function.fixedPoints σ) = σ.supportFinset.card := by
     rw [Equiv.Perm.card_fixedPoints, Nat.sub_sub_self σ.sum_cycleType_le,
       Equiv.Perm.sum_cycleType]
   have hSign := Equiv.Perm.sign_of_pow_two_eq_one hσSq
   rw [Equiv.Perm.mem_alternatingGroup.mp hσEven, hSupportFormula] at hSign
-  have hHalfEven : Even (σ.support.card / 2) := by
-    rcases Nat.even_or_odd (σ.support.card / 2) with hEven | hOdd
+  have hHalfEven : Even (σ.supportFinset.card / 2) := by
+    rcases Nat.even_or_odd (σ.supportFinset.card / 2) with hEven | hOdd
     · exact hEven
     · rw [hOdd.neg_one_pow] at hSign
       norm_num at hSign
@@ -754,13 +742,13 @@ private lemma four_dvd_card_support_of_orderOf_eq_two_mem_alternating {α : Type
 private lemma card_support_eq_four_or_eight_le_of_orderOf_eq_two_mem_alternating
     {α : Type*} [Fintype α] [DecidableEq α] {σ : Equiv.Perm α}
     (hσOrder : orderOf σ = 2) (hσEven : σ ∈ alternatingGroup α) :
-    σ.support.card = 4 ∨ 8 ≤ σ.support.card := by
+    σ.supportFinset.card = 4 ∨ 8 ≤ σ.supportFinset.card := by
   have hσNe : σ ≠ 1 := by
     intro hσ
     have : orderOf σ = 1 := orderOf_eq_one_iff.mpr hσ
     omega
-  have hSupportNe : σ.support.card ≠ 0 :=
-    (Equiv.Perm.card_support_eq_zero.not).mpr hσNe
+  have hSupportNe : σ.supportFinset.card ≠ 0 :=
+    (Equiv.Perm.card_supportFinset_eq_zero.not).mpr hσNe
   obtain ⟨k, hk⟩ :=
     four_dvd_card_support_of_orderOf_eq_two_mem_alternating hσOrder hσEven
   omega
@@ -769,8 +757,8 @@ private lemma card_support_eq_four_or_eight_le_of_faithful_even_involution
     {G : Type*} [Group G] [Finite G] (M : Subgroup G)
     (hcore : M.normalCore = ⊥) {b : G} (hbOrder : orderOf b = 2)
     (hbEven : MulAction.toPerm b ∈ alternatingGroup (G ⧸ M)) :
-    (MulAction.toPermHom G (G ⧸ M) b).support.card = 4 ∨
-      8 ≤ (MulAction.toPermHom G (G ⧸ M) b).support.card := by
+    (MulAction.toPermHom G (G ⧸ M) b).supportFinset.card = 4 ∨
+      8 ≤ (MulAction.toPermHom G (G ⧸ M) b).supportFinset.card := by
   let : FaithfulSMul G (G ⧸ M) :=
     faithfulSMul_quotient_of_normalCore_eq_bot M hcore
   have hbPermOrder : orderOf (MulAction.toPerm b : Equiv.Perm (G ⧸ M)) = 2 := by
@@ -790,7 +778,7 @@ lemma cosetAction_range_eq_alternating_of_involution_support_inter_card_one
     {τ : Equiv.Perm (G ⧸ M)}
     (hτMem : τ ∈ (MulAction.toPermHom G (G ⧸ M)).range)
     (hτSq : τ ^ 2 = 1)
-    (hInter : ((MulAction.toPermHom G (G ⧸ M) b).support ∩ τ.support).card = 1) :
+    (hInter : ((MulAction.toPermHom G (G ⧸ M) b).supportFinset ∩ τ.supportFinset).card = 1) :
     (MulAction.toPermHom G (G ⧸ M)).range = alternatingGroup (G ⧸ M) := by
   let φ := MulAction.toPermHom G (G ⧸ M)
   let H := φ.range
@@ -828,22 +816,22 @@ private lemma five_le_card_quotient_of_faithful_even_involution {G : Type*} [Gro
     intro hσ
     have : orderOf σ = 1 := orderOf_eq_one_iff.mpr hσ
     omega
-  have hSupportNeTwo : σ.support.card ≠ 2 := by
+  have hSupportNeTwo : σ.supportFinset.card ≠ 2 := by
     intro hSupport
-    have hSwap : σ.IsSwap := Equiv.Perm.card_support_eq_two.mp hSupport
+    have hSwap : σ.IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp hSupport
     have hSign : Equiv.Perm.sign σ = 1 :=
       Equiv.Perm.mem_alternatingGroup.mp hbEven
     have hSignSwap := hSwap.sign_eq
     rw [hSign] at hSignSwap
     norm_num at hSignSwap
-  have hSupportFour : 4 ≤ σ.support.card := by
-    have hSupportTwo := Equiv.Perm.two_le_card_support_of_ne_one hσNe
-    have hSupportEven := Equiv.Perm.two_dvd_card_support hσSq
+  have hSupportFour : 4 ≤ σ.supportFinset.card := by
+    have hSupportTwo := Equiv.Perm.two_le_card_supportFinset_of_ne_one hσNe
+    have hSupportEven := Equiv.Perm.two_dvd_card_supportFinset hσSq
     omega
   have hDegreeFour : 4 ≤ Nat.card (G ⧸ M) := by
     calc
-      4 ≤ σ.support.card := hSupportFour
-      _ ≤ Fintype.card (G ⧸ M) := σ.support.card_le_univ
+      4 ≤ σ.supportFinset.card := hSupportFour
+      _ ≤ Fintype.card (G ⧸ M) := σ.supportFinset.card_le_univ
       _ = Nat.card (G ⧸ M) := Fintype.card_eq_nat_card
   obtain ⟨k, hk⟩ := hOdd
   omega
@@ -858,8 +846,8 @@ private lemma exists_faithful_primitive_odd_degree_alternating_coset_representat
       (Q : Subgroup G) ≤ Subgroup.centralizer {b} ∧
       Subgroup.centralizer {b} ≤ M ∧ (Q : Subgroup G) ≤ M ∧ IsCoatom M ∧
       Odd (Nat.card (G ⧸ M)) ∧ 5 ≤ Nat.card (G ⧸ M) ∧
-      ((MulAction.toPermHom G (G ⧸ M) b).support.card = 4 ∨
-        8 ≤ (MulAction.toPermHom G (G ⧸ M) b).support.card) ∧
+      ((MulAction.toPermHom G (G ⧸ M) b).supportFinset.card = 4 ∨
+        8 ≤ (MulAction.toPermHom G (G ⧸ M) b).supportFinset.card) ∧
       M.normalCore = ⊥ ∧
       MulAction.IsPreprimitive G (G ⧸ M) ∧
       Nonempty (G ≃* (MulAction.toPermHom G (G ⧸ M)).range) ∧
@@ -885,8 +873,8 @@ private lemma exists_faithful_primitive_odd_degree_alternating_coset_representat
     five_le_card_quotient_of_faithful_even_involution M hcore hbOrder
       (cosetAction_mem_alternating_of_noncommutative hnonab M b) hMOddCard
   have hSupportDichotomy :
-      (MulAction.toPermHom G (G ⧸ M) b).support.card = 4 ∨
-        8 ≤ (MulAction.toPermHom G (G ⧸ M) b).support.card :=
+      (MulAction.toPermHom G (G ⧸ M) b).supportFinset.card = 4 ∨
+        8 ≤ (MulAction.toPermHom G (G ⧸ M) b).supportFinset.card :=
     card_support_eq_four_or_eight_le_of_faithful_even_involution M hcore hbOrder
       (cosetAction_mem_alternating_of_noncommutative hnonab M b)
   let : Nontrivial (G ⧸ M) := QuotientGroup.nontrivial_iff.mpr hMne
@@ -910,8 +898,8 @@ lemma exists_faithful_primitive_odd_degree_alternating_coset_representation_with
       Subgroup.centralizer {(b : G)} ≤ M ∧ (Q : Subgroup G) ≤ M ∧
       IsCoatom M ∧
       Odd (Nat.card (G ⧸ M)) ∧ 5 ≤ Nat.card (G ⧸ M) ∧
-      ((MulAction.toPermHom G (G ⧸ M) (b : G)).support.card = 4 ∨
-        8 ≤ (MulAction.toPermHom G (G ⧸ M) (b : G)).support.card) ∧
+      ((MulAction.toPermHom G (G ⧸ M) (b : G)).supportFinset.card = 4 ∨
+        8 ≤ (MulAction.toPermHom G (G ⧸ M) (b : G)).supportFinset.card) ∧
       M.normalCore = ⊥ ∧
       MulAction.IsPreprimitive G (G ⧸ M) ∧
       Nonempty (G ≃* (MulAction.toPermHom G (G ⧸ M)).range) ∧

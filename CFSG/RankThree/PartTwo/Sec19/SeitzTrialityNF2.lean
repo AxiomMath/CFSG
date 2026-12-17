@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNFDefs
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,68 +14,6 @@ open scoped commutatorElement
 namespace CFSG.RankThree.PartTwo.Sec19
 
 section SL2
-
-theorem sl2_cube_quad {F : Type*} [Field F] {x : Matrix.SpecialLinearGroup (Fin 2) F}
-    (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) :
-    (x : Matrix (Fin 2) (Fin 2) F) ^ 2 + (x : Matrix (Fin 2) (Fin 2) F) + 1 = 0 := by
-  have hM3 : (x : Matrix (Fin 2) (Fin 2) F) ^ 3 = 1 := by
-    have := congrArg (fun y : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (y : Matrix (Fin 2) (Fin 2) F)) hx3
-    simpa [Matrix.SpecialLinearGroup.coe_pow] using this
-  have hdet : (x : Matrix (Fin 2) (Fin 2) F).det = 1 := x.2
-  obtain ⟨a, b, c, d, hM⟩ : ∃ a b c d : F, (x : Matrix (Fin 2) (Fin 2) F) = !![a, b; c, d] :=
-    ⟨_, _, _, _, Matrix.eta_fin_two _⟩
-  rw [hM] at hM3 hdet ⊢
-  rw [Matrix.det_fin_two_of] at hdet
-  have e00 := congrFun (congrFun hM3 0) 0
-  have e01 := congrFun (congrFun hM3 0) 1
-  have e10 := congrFun (congrFun hM3 1) 0
-  have e11 := congrFun (congrFun hM3 1) 1
-  simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  have hb : b * ((a + d) ^ 2 - 1) = 0 := by linear_combination e01 + b * hdet
-  have hc : c * ((a + d) ^ 2 - 1) = 0 := by linear_combination e10 + c * hdet
-  have ha : ((a + d) ^ 2 - 1) * a = 1 + (a + d) := by
-    linear_combination e00 + (2 * a + d) * hdet
-  have hd : ((a + d) ^ 2 - 1) * d = 1 + (a + d) := by
-    linear_combination e11 + (a + 2 * d) * hdet
-  by_cases ht : a + d + 1 = 0
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [pow_two]
-    · linear_combination a * ht - hdet
-    · linear_combination b * ht
-    · linear_combination c * ht
-    · linear_combination d * ht - hdet
-  · exfalso
-    have hsq : (a + d) ^ 2 - 1 ≠ 0 := by
-      intro h0
-      rw [h0, zero_mul] at ha
-      exact ht (by linear_combination -ha)
-    have hb0 : b = 0 := (mul_eq_zero.mp hb).resolve_right hsq
-    have hc0 : c = 0 := (mul_eq_zero.mp hc).resolve_right hsq
-    have h1a : (a + d - 1) * a = 1 := by
-      apply mul_left_cancel₀ ht
-      linear_combination ha
-    have h1d : (a + d - 1) * d = 1 := by
-      apply mul_left_cancel₀ ht
-      linear_combination hd
-    have had : a = d := by
-      have : (a + d - 1) * (a - d) = 0 := by linear_combination h1a - h1d
-      have hne : a + d - 1 ≠ 0 := by
-        intro h0
-        rw [h0, zero_mul] at h1a
-        exact zero_ne_one h1a
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hne)
-    subst had
-    subst hb0
-    subst hc0
-    have ha2 : a * a = 1 := by linear_combination hdet
-    have ha3 : a * a * a = 1 := by linear_combination e00
-    have ha1 : a = 1 := by linear_combination ha3 - a * ha2
-    subst ha1
-    apply hx1
-    apply Subtype.ext
-    rw [hM, Matrix.SpecialLinearGroup.coe_one, Matrix.one_fin_two]
 
 theorem aux_three_zero {R : Type*} [Ring R] {G H : R} (hc : Commute H G) (hG3 : G ^ 3 = 1)
     (hG : G ^ 2 + G + 1 = 0) (hH : H ^ 2 + H + 1 = 0)
@@ -119,10 +59,10 @@ theorem sl2_commuting_cube_one {F : Type*} [Field F] (h3 : (3 : F) ≠ 0)
       one_pow, one_mul]
   have hu1 : h * g ≠ 1 := fun e => hhg2 (by rw [eq_inv_of_mul_eq_one_left e, hgi])
   have hv1 : h * g ^ 2 ≠ 1 := fun e => hhg (by rw [eq_inv_of_mul_eq_one_left e, hg2i])
-  have hG := sl2_cube_quad hg3 hg1
-  have hH := sl2_cube_quad hh3 hh1
-  have hU := sl2_cube_quad hu3 hu1
-  have hV := sl2_cube_quad hv3 hv1
+  have hG := sq_add_self_add_one_eq_zero_of_pow_three hg3 hg1
+  have hH := sq_add_self_add_one_eq_zero_of_pow_three hh3 hh1
+  have hU := sq_add_self_add_one_eq_zero_of_pow_three hu3 hu1
+  have hV := sq_add_self_add_one_eq_zero_of_pow_three hv3 hv1
   have hG3' : (g : Matrix (Fin 2) (Fin 2) F) ^ 3 = 1 := by
     have := congrArg (fun y : Matrix.SpecialLinearGroup (Fin 2) F =>
       (y : Matrix (Fin 2) (Fin 2) F)) hg3
@@ -217,7 +157,7 @@ variable {X : Type} [Field X] [Finite X] (σ : X ≃+* X)
 
 theorem asub_commutator_eq (n : ℕ) (hn : 1 ≤ n) (hX : Nat.card X = (2 ^ n) ^ 3)
     (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) : ⁅Asub σ, Asub σ⁆ = Asub σ := by
-  have hσ3 := sigma_pow_three σ n hX hσ
+  have hσ3 := nf1_sigma_pow_three σ n hX hσ
   have hK4 := four_le_card_of_cube n hn hX
   exact (Subgroup.isPerfect_iff).mp (KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4).1
 
@@ -265,12 +205,6 @@ theorem mem_sup_AB_decomp {e : C0 σ} (he : e ∈ Asub σ ⊔ Bsub σ) :
   exact (Subgroup.mem_centralizer_iff.mp hb a ha).symm
 
 
-theorem sl2_nontrivial (F : Type*) [Field F] : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) F) :=
-  ⟨⟨1, ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩, fun h => by
-    have := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
-    simp at this⟩⟩
-
 theorem sup_AB_ne_top (hAB : TrialityABFacts σ) (n : ℕ) (hn : 1 ≤ n)
     (hX : Nat.card X = (2 ^ n) ^ 3) (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) :
     Asub σ ⊔ Bsub σ ≠ ⊤ := by
@@ -278,8 +212,8 @@ theorem sup_AB_ne_top (hAB : TrialityABFacts σ) (n : ℕ) (hn : 1 ≤ n)
   have := isSimpleGroup_C0 σ n hn hX hσ
   obtain ⟨eA⟩ := hAB.sl2A
   obtain ⟨eB⟩ := hAB.sl2B
-  have := sl2_nontrivial X
-  have := sl2_nontrivial (fixSubfield σ)
+  have := nontrivial_sl2 X
+  have := nontrivial_sl2 (fixSubfield σ)
   have hAne : Asub σ ≠ ⊥ := by
     have : Nontrivial (Asub σ) := eA.toEquiv.nontrivial
     exact (Subgroup.nontrivial_iff_ne_bot _).mp this
@@ -318,7 +252,7 @@ theorem sup_AB_ne_top (hAB : TrialityABFacts σ) (n : ℕ) (hn : 1 ≤ n)
 
 theorem asub_ne_bot (hAB : TrialityABFacts σ) : Asub σ ≠ ⊥ := by
   obtain ⟨eA⟩ := hAB.sl2A
-  have := sl2_nontrivial X
+  have := nontrivial_sl2 X
   have : Nontrivial (Asub σ) := eA.toEquiv.nontrivial
   exact (Subgroup.nontrivial_iff_ne_bot _).mp this
 

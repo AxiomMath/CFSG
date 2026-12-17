@@ -56,7 +56,7 @@ theorem isHat_autOn_of_hatA6 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hB : IsHa
 
 theorem card_autOn_of_hatA6 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hB : IsHatA6Block K) :
     Nat.card ↥(autOn K V) = 1080 :=
-  card_of_isHat_alt6 (isHat_autOn_of_hatA6 h hs hB)
+  H13.card_hat_six (isHat_autOn_of_hatA6 h hs hB)
 
 theorem exists_coord_of_hatA6 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hB : IsHatA6Block K)
     (hT : ∃ hV : IsElemAbelian 2 V,
@@ -87,7 +87,7 @@ theorem exists_coord_of_hatA6 (h : Hyp27 H R M K) (hs : StarHyp R K V) (hB : IsH
     exact commutator_V_K_le_V hs
   have hπs : Function.Surjective (π : ↥Γ₀ → ↥(autI hV K)) := hπ.1
   have hπb : Function.Bijective π := hπs.bijective_of_nat_card_le (by
-    rw [card_of_isHat_alt6 hHat0]
+    rw [H13.card_hat_six hHat0]
     exact (card_autOn_of_hatA6 h hs hB).ge)
   let πe : ↥Γ₀ ≃* ↥(autI hV K) := MulEquiv.ofBijective π hπb
   let _ : Fintype F := Fintype.ofFinite F

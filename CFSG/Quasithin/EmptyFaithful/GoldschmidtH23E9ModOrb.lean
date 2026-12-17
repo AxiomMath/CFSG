@@ -148,7 +148,7 @@ theorem odd_trivial_on_vE (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 256)
     have h4 := S.card_fix_reflection₂ hW hcard hx₂ hx₂2
     omega
   have hzfix : g z = z := htriv z (Subgroup.mem_sup_right hzL)
-  have hzp : z ∈ fixV (Subgroup.zpowers g) := mem_fixV_zpowers_iff.mpr hzfix
+  have hzp : z ∈ fixV (Subgroup.zpowers g) := mem_fixV_zpowers_iff_apply.mpr hzfix
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hεg
   apply hεf z hzL.1 hz1
   rw [← hk]

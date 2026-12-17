@@ -121,7 +121,7 @@ theorem le_normalizer_of_le_centralizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hcomm]
     group
   have h2 := (QuotientGroup.eq_one_iff _).mp h1
-  rw [← SecD.pCoreOf_subgroupOf, Subgroup.mem_subgroupOf] at h2
+  rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at h2
   simpa using h2
 
 end Setting

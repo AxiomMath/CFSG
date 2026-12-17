@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -42,13 +45,9 @@ theorem card_P0 : Nat.card P0 = 8 := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
 
-theorem card_SL3 : Nat.card SL(3, ZMod 2) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 @[expose] noncomputable def sylowP0 : Sylow 2 SL(3, ZMod 2) :=
   Sylow.ofCard P0 (by
-    rw [card_P0, card_SL3]
+    rw [card_P0, E9P2.FinL3.card_sl3]
     have : (168 : ℕ).factorization 2 = 3 := by
       rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
         (by norm_num), Nat.Prime.factorization_pow Nat.prime_two]
@@ -59,7 +58,7 @@ theorem card_SL3 : Nat.card SL(3, ZMod 2) = 168 := by
 theorem exists_conj_eq_P0 {P : Subgroup SL(3, ZMod 2)} (hP : Nat.card P = 8) :
     ∃ g : SL(3, ZMod 2), P = P0.map (MulAut.conj g).toMonoidHom := by
   have hfact : (Nat.card SL(3, ZMod 2)).factorization 2 = 3 := by
-    rw [card_SL3, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
+    rw [E9P2.FinL3.card_sl3, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num, Nat.factorization_mul (by norm_num)
       (by norm_num), Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 21 by norm_num)]
   let SP : Sylow 2 SL(3, ZMod 2) := Sylow.ofCard P (by rw [hP, hfact]; norm_num)
@@ -343,25 +342,6 @@ theorem stComb_injective : Function.Injective stComb := by
     exact this _
   exact sub_eq_zero.mp (stComb_eq_zero _ this)
 
-theorem card_traceZero :
-    Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0} = 256 := by
-  let f : Matrix (Fin 3) (Fin 3) (ZMod 2) →+ ZMod 2 := Matrix.traceAddMonoidHom (Fin 3) (ZMod 2)
-  have hf : Function.Surjective f := fun c =>
-    ⟨Matrix.diagonal (fun i => if i = 0 then c else 0), by simp [f, Matrix.trace]⟩
-  have h := AddSubgroup.card_ker_mul_card_of_surjective hf
-  have hM : Nat.card (Matrix (Fin 3) (Fin 3) (ZMod 2)) = 512 := by
-    rw [Nat.card_eq_fintype_card]
-    show Fintype.card (Fin 3 → Fin 3 → ZMod 2) = 512
-    rw [Fintype.card_fun, Fintype.card_fun, ZMod.card, Fintype.card_fin]
-    norm_num
-  have h2 : Nat.card (ZMod 2) = 2 := Nat.card_zmod 2
-  have hk : Nat.card f.ker =
-      Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0} := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun A => by simp [f, AddMonoidHom.mem_ker])
-  rw [h2, hM, hk] at h
-  omega
-
 @[expose] def stCombTZ (c : Fin 8 → ZMod 2) :
     {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0} :=
   ⟨stComb c, stComb_trace c⟩
@@ -376,7 +356,7 @@ theorem exists_stComb {A : Matrix (Fin 3) (Fin 3) (ZMod 2)} (hA : A.trace = 0) :
     ∃ c, stComb c = A := by
   have hcard : Fintype.card (Fin 8 → ZMod 2) =
       Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0} := by
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, card_traceZero]
+    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, CFSG.card_sl3]
     norm_num
   obtain ⟨c, hc⟩ := ((Fintype.bijective_iff_injective_and_card stCombTZ).mpr
     ⟨stCombTZ_injective, hcard⟩).2 ⟨A, hA⟩
@@ -427,3 +407,27 @@ theorem st_irreducible (X : AddSubgroup (Matrix (Fin 3) (Fin 3) (ZMod 2)))
     exact hMi
 
 end CFSG.Quasithin.RuType.SL3
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_dec_R0 : ∀ r : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2), r ∈ SL3.R0 → r ≠ 1 →
+    Fintype.card {A : Matrix (Fin 3) (Fin 3) (ZMod 2) // A.trace = 0 ∧ stAct r A = A} = 16 ∧
+    (∀ A : Matrix (Fin 3) (Fin 3) (ZMod 2), A.trace = 0 → stAct r A = A →
+      ∃ B : Matrix (Fin 3) (Fin 3) (ZMod 2), B.trace = 0 ∧ stAct r B + B = A) ∧
+    Fintype.card {u : Fin 3 → ZMod 2 // natAct3 r u = u} = 4 := by
+  decide +kernel
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.ASVolI.ChIJK in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ8b_R0_sq : ∀ g ∈ SL3.R0, g * g = 1 := by decide +kernel
+
+end CFSG.ASVolI

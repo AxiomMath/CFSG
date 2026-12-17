@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Lam
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,31 +31,6 @@ theorem m1FirstFactor_perfect : ⁅m1FirstFactor, m1FirstFactor⁆ = m1FirstFact
     exact commutator_alternatingGroup_eq_top (by simp)
   rw [this]
 
-theorem m1f_comm_mul_left_central {G : Type*} [Group G] (a b k : G) (hk : ∀ g, g * k = k * g) :
-    ⁅a * k, b⁆ = ⁅a, b⁆ := by
-  have h : k * b * k⁻¹ = b := by
-    rw [← hk b]
-    group
-  calc ⁅a * k, b⁆ = a * (k * b * k⁻¹) * a⁻¹ * b⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆ := by rw [h, commutatorElement_def]
-
-theorem m1f_comm_mul_right_central {G : Type*} [Group G] (a b k : G) (hk : ∀ g, g * k = k * g) :
-    ⁅a, b * k⁆ = ⁅a, b⁆ := by
-  have h : k * a⁻¹ * k⁻¹ = a⁻¹ := by
-    rw [← hk a⁻¹]
-    group
-  calc ⁅a, b * k⁆ = a * b * (k * a⁻¹ * k⁻¹) * b⁻¹ := by
-        rw [commutatorElement_def]
-        group
-    _ = ⁅a, b⁆ := by rw [h, commutatorElement_def]
-
-theorem m1f_comm_mul_eq {G : Type*} [Group G] (a c b : G) :
-    ⁅a * c, b⁆ = a * ⁅c, b⁆ * a⁻¹ * ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  group
-
 theorem m1f_comm_comm_eq_one {G : Type*} [Group G] (x y b : G)
     (hx : ⁅x, b⁆ ∈ Subgroup.center G) (hy : ⁅y, b⁆ ∈ Subgroup.center G) :
     ⁅⁅x, y⁆, b⁆ = 1 := by
@@ -62,17 +39,17 @@ theorem m1f_comm_comm_eq_one {G : Type*} [Group G] (x y b : G)
   have hzc : ∀ g, g * (⁅x, b⁆ * ⁅y, b⁆) = (⁅x, b⁆ * ⁅y, b⁆) * g :=
     Subgroup.mem_center_iff.1 (Subgroup.mul_mem _ hx hy)
   have h1 : ⁅x * y, b⁆ = ⁅y, b⁆ * ⁅x, b⁆ := by
-    rw [m1f_comm_mul_eq, hvc x]
+    rw [commutatorElement_mul_left_eq_conj_mul, hvc x]
     group
   have h2 : ⁅y * x, b⁆ = ⁅x, b⁆ * ⁅y, b⁆ := by
-    rw [m1f_comm_mul_eq, huc y]
+    rw [commutatorElement_mul_left_eq_conj_mul, huc y]
     group
   have h3 : x * y = ⁅x, y⁆ * (y * x) := by
     rw [commutatorElement_def]
     group
   have h4 : ⁅x * y, b⁆ = ⁅x, y⁆ * ⁅y * x, b⁆ * ⁅x, y⁆⁻¹ * ⁅⁅x, y⁆, b⁆ := by
     rw [h3]
-    exact m1f_comm_mul_eq _ _ _
+    exact commutatorElement_mul_left_eq_conj_mul _ _ _
   have h5 : ⁅x, y⁆ * ⁅y * x, b⁆ * ⁅x, y⁆⁻¹ = ⁅y * x, b⁆ := by
     rw [h2, hzc ⁅x, y⁆]
     group
@@ -106,7 +83,7 @@ theorem exists_M1 {T : Type} [Group T] [Finite T] (E : Subgroup T) (hE : ⁅E, E
     rw [hQ, Subgroup.map_commutator, hfP, m1FirstFactor_perfect]
   have hQP : Q ≤ P := by
     rw [hQ]
-    exact commutator_le_self_of_subgroup P
+    exact sd_commutator_self_le P
   have hdec : ∀ p ∈ P, ∃ q ∈ Q, ∃ k ∈ Subgroup.center ↥E, p = q * k := by
     intro p hp
     have h1 : f p ∈ Q.map f := by
@@ -116,14 +93,14 @@ theorem exists_M1 {T : Type} [Group T] [Finite T] (E : Subgroup T) (hE : ⁅E, E
     refine ⟨q, hq, q⁻¹ * p, hker ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, hqp, inv_mul_cancel]
   have hQperf : ⁅Q, Q⁆ = Q := by
-    refine le_antisymm (commutator_le_self_of_subgroup Q) ?_
+    refine le_antisymm (sd_commutator_self_le Q) ?_
     calc Q = ⁅P, P⁆ := hQ
       _ ≤ ⁅Q, Q⁆ := by
         rw [Subgroup.commutator_le]
         intro p1 hp1 p2 hp2
         obtain ⟨q1, hq1, k1, hk1, rfl⟩ := hdec p1 hp1
         obtain ⟨q2, hq2, k2, hk2, rfl⟩ := hdec p2 hp2
-        rw [m1f_comm_mul_right_central _ _ _ (Subgroup.mem_center_iff.1 hk2),
+        rw [comm_central_mul _ _ _ (Subgroup.mem_center_iff.1 hk2),
           m1f_comm_mul_left_central _ _ _ (Subgroup.mem_center_iff.1 hk1)]
         exact Subgroup.commutator_mem_commutator hq1 hq2
   refine ⟨Q.map E.subtype, ?_, ?_, ?_, ?_⟩

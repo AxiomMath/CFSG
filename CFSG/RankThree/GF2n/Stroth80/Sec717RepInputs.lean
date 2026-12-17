@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec717Layers
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -166,7 +167,7 @@ theorem exists_normal_of_mapsTo (I : Sec717RepInputs B Qf φ V L Nb Rb T) (U : S
     refine ⟨Rb.inv_mem ha, fun p hp => ?_⟩
     have e : opm (φ a⁻¹) p = -(φ a⁻¹ (opm (φ a) p)) := by
       simp only [opm_apply, map_sub, map_inv]
-      rw [show (φ a)⁻¹ (φ a p) = p from linearEquiv_inv_apply_apply (φ a) p]
+      rw [show (φ a)⁻¹ (φ a p) = p from ClassicalGroups.Orthogonal.LinearEquiv.inv_apply_apply' (φ a) p]
       abel
     rw [e]
     exact U.neg_mem (by simpa using hU a⁻¹ (Rb.inv_mem ha) _ (ha' p hp))

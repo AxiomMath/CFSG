@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSpFrameIsoCoord
 public import CFSG.LocalAnalysis.StandardType.GGSpFrameClosure
 import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
 import CFSG.LocalAnalysis.StandardType.GGSpJoinReflAlgebra
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -77,10 +78,6 @@ theorem GGWeylOfType.exists_bSignedFull_coords
     SpFrame.exists_induced_of_spSignedGroup Φ fun k =>
       ⟨_, (e ((coxeterMatrix (isFiniteType_cartanC (m + 1))).simple k)).2, hΦ k⟩⟩
 
-private theorem ggIsWeylMatrix_B {n : ℕ} (hn : 2 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.B n) :=
-  Or.inl ⟨n, Equiv.refl _, by omega,
-    Or.inr (Or.inl ⟨hn, CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)⟩)⟩
-
 theorem GGCoxeterPres.of_reindex_B {G : Type} [Group G] [Finite G] {p : ℕ} {Bs : Subgroup G}
     {ι : Type} {n : ℕ} {e' : Fin n ≃ ι} {A : Subgroup (MulAut ↥Bs)}
     {e : ((CoxeterMatrix.B n).reindex e').Group ≃* ↥A} (hn : 2 ≤ n)
@@ -109,7 +106,7 @@ theorem GGSecFiveRouteCfg.exists_bSignedFull_coords {G : Type} [Group G] [Finite
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : 1 ≤ m := by omega
   have hM : GGIsWeylMatrixB (CoxeterMatrix.B (m + 1)) :=
-    ⟨m + 1, Equiv.refl _, by omega, (ggCoxeterMatrix_reindex_refl _).symm⟩
+    ⟨m + 1, Equiv.refl _, by omega, (ggBCDE_reindex_refl _).symm⟩
   have hW : GGWeylOfType p (CoxeterMatrix.B (m + 1)) (ggAutomizerJoin L Bs 𝒦) :=
     ⟨e, hP.2⟩
   obtain ⟨y, K, hN, hsup⟩ := hR.exists_join_eq_of_typeB hTBF hWI e hP hM

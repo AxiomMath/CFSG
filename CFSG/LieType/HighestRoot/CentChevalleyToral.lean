@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.OddToralInvolutionComponents
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -8,21 +9,6 @@ namespace CFSG.LieType.HighestRoot
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem commutator_self_eq_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) : ⁅H, H⁆ = H := by
-  have h := congrArg (Subgroup.map H.subtype) hH.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem le_derivedSeries_of_isPerfect {G : Type*} [Group G] {H : Subgroup G}
-    (hH : Group.IsPerfect H) : ∀ n, H ≤ Subgroup.derivedSeries G n
-  | 0 => by rw [Subgroup.derivedSeries_zero]; exact le_top
-  | n + 1 => by
-    rw [Subgroup.derivedSeries_succ, ← commutator_self_eq_of_isPerfect hH]
-    exact Subgroup.commutator_mono (le_derivedSeries_of_isPerfect hH n)
-      (le_derivedSeries_of_isPerfect hH n)
 
 variable {τ : Tag} {K : Type} [Field K]
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309LieCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309Main
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I291P65Plane
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD309LieLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

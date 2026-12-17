@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.MS93.ASC134
 public import CFSG.Quasithin.EmptyFaithful.S153F19
 public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.EmptyFaithful.SBd5UL
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_c134Case_of_ctx_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) {T Mc M V�
   have hLI : L ∈ cComp I := S153D.mem_cComp_of_mem_cComp_thompsonJ c.conc.1
   have hRN : R153 T V₁ Yp ≤ Subgroup.normalizer (L : Set G) := c.c16.R_norm
   have hMSp : IsMSPair (L ⊔ R153 T V₁ Yp) (R153 T V₁ Yp) := c27_caseG hq c.c16.desc
-  have hcomp : L ∈ cComp (L ⊔ R153 T V₁ Yp) := mem_cComp_sup' hLI hRN
+  have hcomp : L ∈ cComp (L ⊔ R153 T V₁ Yp) := S151TC.mem_cComp_sup_of_normalizer hLI hRN
   have hset : ((L ⊔ R153 T V₁ Yp : Subgroup G) : Set G) =
       (L : Set G) * (R153 T V₁ Yp : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left L _ hRN
@@ -98,10 +100,10 @@ theorem l3ULDichotomy_holds_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) : L3ULDichoto
     intro y hy hodd
     obtain ⟨hyYp, hyL, -, hyc⟩ := hy
     have hyO : y ∈ Subgroup.normalizer (O : Set G) := hNO y hyL (hYpR hyYp)
-    have hyQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_commutator_of hyO hyL
+    have hyQ : y ∈ Subgroup.normalizer (Q : Set G) := mem_normalizer_commutator_of_mem hyO hyL
     have hyZQ : y ∈ Subgroup.normalizer (centerOf Q : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hyQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hyQ⟩
+        ⟨hyQ, mem_normalizer_centralizer_of_mem_normalizer hyQ⟩
     match i, hi with
     | 0, hi => exact hi.elim
     | 1, hi =>
@@ -119,7 +121,7 @@ theorem l3ULDichotomy_holds_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) : L3ULDichoto
     | 4, hi =>
       obtain ⟨⟨n, F, _, _, α, hFc, hα, -, -, -, hZ, -⟩, -⟩ := hi
       have hyU : y ∈ Subgroup.normalizer ((⁅centerOf Q, L⁆ : Subgroup G) : Set G) :=
-        mem_normalizer_commutator_of hyZQ hyL
+        mem_normalizer_commutator_of_mem hyZQ hyL
       have hAU : ⁅W, L⁆ ≤ ⁅centerOf Q, L⁆ := by
         rw [← hAA]
         exact Subgroup.commutator_mono hAZ le_rfl
@@ -128,7 +130,7 @@ theorem l3ULDichotomy_holds_corr_F4 (hMS : MS93.AS_C_1_34_corr_F4) : L3ULDichoto
       obtain ⟨⟨α, hα, hC2, hZ⟩, -⟩ := hi
       have hyC : y ∈ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
         Subgroup.inf_normalizer_le_normalizer_inf
-          ⟨hyQ, S153F.mem_normalizer_centralizer_of_mem_normalizer hyL⟩
+          ⟨hyQ, mem_normalizer_centralizer_of_mem_normalizer hyL⟩
       exact Or.inl (kc_of_module5 hα hC2 hZ hyQ hyC hyL hyc hodd hAQ hAc)
     | n + 6, hi => exact hi.elim
 

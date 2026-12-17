@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -34,41 +37,6 @@ theorem mul_mul_inv_mem_slPi (hπ : π = false → UnitaryFieldData p f K) {g s 
   have h := inv_mul_mul_mem_slPi hπ (inv_mem hg) hs
   rwa [inv_inv] at h
 
-theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
-    diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
-  induction n with
-  | zero =>
-    apply Units.ext
-    rw [pow_zero, pow_zero, pow_zero, pow_zero, Units.val_one, coe_diagUnits, ← diagonal_one]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, pow_succ, pow_succ, pow_succ]
-
-theorem diagUnits_commute (a b c a' b' c' : Kˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
-theorem diagUnits_self_eq_scalar (ζ : Kˣ) :
-    diagUnits ζ ζ ζ = GeneralLinearGroup.scalar (Fin 3) ζ := by
-  apply Units.ext
-  rw [coe_diagUnits, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-theorem det_diagUnits (a b c : Kˣ) :
-    ((diagUnits a b c : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = (a : K) * b * c := by
-  rw [coe_diagUnits, det_diagonal, Fin.prod_univ_three]
-  rfl
-
-theorem diagUnits_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
-    diagUnits a b c * diagTau hτ = diagTau hτ * diagUnits a b c := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  rw [diagTau_eq_diagUnits hτ hτ0, diagUnits_commute]
-
 theorem exists_diagUnits_of_commute (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {D : GL (Fin 3) K} (hD : D ∈ glPi π 3 (p ^ f) K)
     (hc : D * diagTau hτ = diagTau hτ * D) :
@@ -83,7 +51,7 @@ theorem exists_diagUnits_of_commute (hK : PiField π p f K) (hq : ModThree π (p
   have hD₁H : D₁ ∈ glPi π 3 (p ^ f) K :=
     mul_mem hD (diagUnits_mem_glPi hK (inv_mem hlμ) h1μ h1μ)
   have hD₁det : (D₁ : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [hD₁, Units.val_mul, det_mul, det_diagUnits]
+    rw [hD₁, Units.val_mul, det_mul, KFacts.KF163L3.det_coe_diagUnits]
     have : (D : Matrix (Fin 3) (Fin 3) K).det = (l : K) := by
       rw [hl, GeneralLinearGroup.val_det_apply]
     rw [this, Units.val_one, mul_one, mul_one, Units.val_inv_eq_inv_val,
@@ -91,7 +59,7 @@ theorem exists_diagUnits_of_commute (hK : PiField π p f K) (hq : ModThree π (p
   have hD₁L : D₁ ∈ slPi π 3 (p ^ f) K := (mem_slPi_iff hπ).mpr ⟨hD₁H, hD₁det⟩
   have hD₁C : D₁ ∈ Subgroup.centralizer {diagTau hτ} := by
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    rw [hD₁, mul_assoc, diagUnits_commute_diagTau hτ, ← mul_assoc, hc, mul_assoc]
+    rw [hD₁, mul_assoc, Sec12.km4_diagUnits_comm hτ, ← mul_assoc, hc, mul_assoc]
   have hmem : D₁ ∈ slPi π 3 (p ^ f) K ⊓ Subgroup.centralizer {diagTau hτ} := ⟨hD₁L, hD₁C⟩
   rw [centralizer_diagTau_eq hK hq hτ hτ1] at hmem
   obtain ⟨⟨a, b⟩, hab⟩ := hmem
@@ -100,7 +68,7 @@ theorem exists_diagUnits_of_commute (hK : PiField π p f K) (hq : ModThree π (p
   have hD : D = D₁ * diagUnits l 1 1 := by
     rw [hD₁, mul_assoc, diagUnits_mul, inv_mul_cancel, mul_one]
     have : diagUnits (1 : Kˣ) 1 1 = 1 := by
-      have := diagUnits_self_eq_scalar (1 : Kˣ)
+      have := Item434L34Seitz.diagUnits_self (1 : Kˣ)
       rw [this, map_one]
     rw [this, mul_one]
   rw [hD, ← hab]
@@ -116,12 +84,12 @@ theorem exists_slPi_conj_diagTau (hK : PiField π p f K) {τ : K} (hτ : τ ^ 3 
   have h1μ : (1 : Kˣ) ∈ rootsOfUnity (qSubPi π (p ^ f)) K := one_mem _
   refine ⟨h * diagUnits δ⁻¹ 1 1, (mem_slPi_iff hπ).mpr
     ⟨mul_mem hh (diagUnits_mem_glPi hK (inv_mem hδμ) h1μ h1μ), ?_⟩, ?_⟩
-  · rw [Units.val_mul, det_mul, det_diagUnits]
+  · rw [Units.val_mul, det_mul, KFacts.KF163L3.det_coe_diagUnits]
     have : (h : Matrix (Fin 3) (Fin 3) K).det = (δ : K) := by
       rw [hδ, GeneralLinearGroup.val_det_apply]
     rw [this, Units.val_one, mul_one, mul_one, Units.val_inv_eq_inv_val,
       mul_inv_cancel₀ δ.ne_zero]
-  · have hc := diagUnits_commute_diagTau hτ δ⁻¹ 1 1
+  · have hc := Sec12.km4_diagUnits_comm hτ δ⁻¹ 1 1
     calc h * diagUnits δ⁻¹ 1 1 * diagTau hτ * (h * diagUnits δ⁻¹ 1 1)⁻¹ =
         h * (diagUnits δ⁻¹ 1 1 * diagTau hτ) * (diagUnits δ⁻¹ 1 1)⁻¹ * h⁻¹ := by group
       _ = h * (diagTau hτ * diagUnits δ⁻¹ 1 1) * (diagUnits δ⁻¹ 1 1)⁻¹ * h⁻¹ := by rw [hc]
@@ -162,35 +130,15 @@ section CubeRoot
 
 variable {K : Type} [Field K] {π : Bool} {p f : ℕ}
 
-theorem det_inv_mul_mul (g y : GL (Fin 3) K) :
-    ((g⁻¹ * y * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      (y : Matrix (Fin 3) (Fin 3) K).det := by
-  have h1 : ((g⁻¹ * y * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det =
-      ((g⁻¹ * g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det *
-        (y : Matrix (Fin 3) (Fin 3) K).det := by
-    simp only [Units.val_mul, det_mul]
-    ring
-  rw [h1, inv_mul_cancel, Units.val_one, det_one, one_mul]
-
-theorem three_ne_zero_of_tau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) : (3 : K) ≠ 0 := by
-  intro h3
-  apply hτ1
-  have h : (τ - 1) ^ 3 = 0 := by linear_combination hτ + (τ - τ ^ 2) * h3
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-
-theorem diagTau_not_mem_statedScalars {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
-    diagTau hτ ∉ StatedScalars (Fin 3) K :=
-  CFSG.RankThree.PartTwo.Sec4.diagTau_not_mem_statedScalars hτ hτ1
-
 theorem diagUnits_cube_identity {d₀ d₁ d₂ ξ ζ ν : Kˣ} {k : ℕ} (hk : k < 3)
     (hζ : ζ ^ 3 = 1) (hν : ν ^ 3 = ζ * ξ ^ k) :
     diagUnits (ν * d₀⁻¹ ^ k * ζ⁻¹) (ν * d₁⁻¹ ^ k) (ν * d₂⁻¹ ^ k) ^ 3 *
         (diagUnits d₀ d₁ d₂ ^ 3 * (GeneralLinearGroup.scalar (Fin 3) ξ)⁻¹) ^ k =
       GeneralLinearGroup.scalar (Fin 3) ζ := by
-  rw [← diagUnits_self_eq_scalar ξ, ← diagUnits_self_eq_scalar ζ]
+  rw [← Item434L34Seitz.diagUnits_self ξ, ← Item434L34Seitz.diagUnits_self ζ]
   have hinv : (diagUnits ξ ξ ξ)⁻¹ = diagUnits ξ⁻¹ ξ⁻¹ ξ⁻¹ := by
-    rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, diagUnits_self_eq_scalar, map_one]
-  rw [hinv, diagUnits_pow, diagUnits_pow, diagUnits_mul, diagUnits_pow, diagUnits_mul]
+    rw [inv_eq_iff_mul_eq_one, diagUnits_mul, mul_inv_cancel, Item434L34Seitz.diagUnits_self, map_one]
+  rw [hinv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, diagUnits_mul, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, diagUnits_mul]
   have hν' : (ν : K) ^ 3 = ζ * ξ ^ k := by
     have := congrArg (fun u : Kˣ => (u : K)) hν
     simpa using this
@@ -236,7 +184,7 @@ theorem sLTwoData_exists_cube_root {X : Type} [Group X] (D : SLTwoData X π p f 
   have hq' : π = false → ModThree false (p ^ f) := fun h => by subst h; exact hq
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
-  have h3K := three_ne_zero_of_tau hτ hτ1
+  have h3K := twThree_ne_zero hτ hτ1
   set zL : D.L₀ := ⟨z, hz⟩ with hzL
   have hεL : ((D.e zL : slPi π 3 (p ^ f) K) : GL (Fin 3) K) ∈ slPi π 3 (p ^ f) K := (D.e zL).2
   have hzL3 : zL ^ 3 = 1 := Subtype.ext (by simp [hzL, hz3])
@@ -288,7 +236,7 @@ theorem sLTwoData_exists_cube_root {X : Type} [Group X] (D : SLTwoData X π p f 
   have hε'3 : Φ azL ^ 3 = 1 := by rw [hε', conj_pow, diagTau_pow_three hτ, mul_one, mul_inv_cancel]
   have hε'Z : Φ azL ∉ zPi π 3 (p ^ f) K := by
     intro hZ
-    apply diagTau_not_mem_statedScalars hτ hτ1
+    apply Sec15.Sylow155R3.diagTau_notMem_statedScalars' hτ hτ1
     have hS := mem_statedScalars_of_mem_zPi hK hq hτ hτ1 hZ
     have e1 : diagTau hτ = y'⁻¹ * Φ azL * y' := by rw [hε']; group
     rw [e1, mul_assoc, ← commute_of_mem_statedScalars hS y', ← mul_assoc, inv_mul_cancel,
@@ -324,7 +272,7 @@ theorem sLTwoData_exists_cube_root {X : Type} [Group X] (D : SLTwoData X π p f 
     have h1 : (D' : Matrix (Fin 3) (Fin 3) K).det = ξ := by
       rw [hD', Units.val_mul, det_mul, hy', det_inv_mul_mul, hdety,
         ((mem_slPi_iff hπ).mp (inv_mem hℓ₀L)).2, one_mul]
-    rw [hD'eq, det_diagUnits] at h1
+    rw [hD'eq, KFacts.KF163L3.det_coe_diagUnits] at h1
     exact Units.ext (by simpa using h1)
   set cL : D.L₀ := ⟨c₀, hc₀.1⟩ with hcL
   have hcS : ((D.e cL : slPi π 3 (p ^ f) K) : GL (Fin 3) K) ∈ StatedScalars (Fin 3) K := by
@@ -359,7 +307,7 @@ theorem sLTwoData_exists_cube_root {X : Type} [Group X] (D : SLTwoData X π p f 
     diagUnits_mem_glPi hK (mul_mem (mul_mem ν.2 (pow_mem (inv_mem hd₀) k)) (inv_mem hζμ))
       (mul_mem ν.2 (pow_mem (inv_mem hd₁) k)) (mul_mem ν.2 (pow_mem (inv_mem hd₂) k))
   have hsdet : (s : Matrix (Fin 3) (Fin 3) K).det = 1 := by
-    rw [hs, det_diagUnits]
+    rw [hs, KFacts.KF163L3.det_coe_diagUnits]
     have hνK : ((ν : Kˣ) : K) ^ 3 = (ζ : K) * ((d₀ : K) * d₁ * d₂) ^ k := by
       have h1 := congrArg (fun u : Kˣ => (u : K)) hνU
       have h2 := congrArg (fun u : Kˣ => (u : K)) hdetD'
@@ -397,9 +345,9 @@ theorem sLTwoData_exists_cube_root {X : Type} [Group X] (D : SLTwoData X π p f 
       _ = z * g₁ := by rw [h2]
   have hσz : (σ : X) * z = z * σ := by
     have h1 : Φ (σ * zL) = Φ (zL * σ) := by
-      rw [map_mul, map_mul, hσ, hΦz, hs, diagUnits_commute_diagTau]
+      rw [map_mul, map_mul, hσ, hΦz, hs, Sec12.km4_diagUnits_comm]
     exact congrArg Subtype.val (hΦinj h1)
-  have hD's : D' * s = s * D' := by rw [hD'eq, hs]; exact diagUnits_commute _ _ _ _ _ _
+  have hD's : D' * s = s * D' := by rw [hD'eq, hs]; exact Sec12.KS128Move.diagUnits_comm _ _ _ _ _ _
   have hg₁σ : g₁ * σ = σ * g₁ := by
     have h1 := hg₁act σ
     rw [hσ, hD's, mul_inv_cancel_right, ← hσ] at h1

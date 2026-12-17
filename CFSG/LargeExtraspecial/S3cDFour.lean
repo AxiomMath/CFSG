@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S3cD
 public import CFSG.LargeExtraspecial.S3cFive
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -80,7 +82,7 @@ theorem mem_Qa_of_commute_of_card_Dbar_eq_four (hTI : WeaklyClosedTITransitive.{
   rw [Subgroup.coe_mul, mul_apply_eq_comp,
     S.apply_cl_eq_add_of_not_mem_Qa hTI hn haQ hne hno hirr hh hab hbQa ht₂ ht₂'.1, map_add,
     S.apply_cl_eq_add_of_not_mem_Qa hTI hn haQ hne hno hirr hh hab hbQa ht₁ ht₁', hfix,
-    add_assoc, vec_add_self, add_zero] at e
+    add_assoc, f2_add_self, add_zero] at e
   exact S.cl_conj_z_ne_zero haQ hne (by simpa using e.symm)
 
 theorem false_of_forall_commute_mem_Qa (hTI : WeaklyClosedTITransitive.{u}) (hn : 4 ≤ S.width)

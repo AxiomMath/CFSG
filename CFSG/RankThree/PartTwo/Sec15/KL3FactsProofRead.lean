@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Item1518Res2ProofRead
 public import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3TwoMod
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverRanks
-import CFSG.RankThree.PartTwo.Sec15.KL3FactsProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.Classical.SiegelRadical
 import CFSG.RankThree.PartTwo.Sec17.Item17HeadProofPrime
@@ -11,6 +10,10 @@ import CFSG.RankThree.PartTwo.KFacts.KP4
 import CFSG.RankThree.SubgroupLists.SL3Involutions
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -167,7 +170,7 @@ theorem commute_of_mk_commute_involution {g t : GL (Fin 3) K}
     (h : ProjGenLinGroup.mk g * ProjGenLinGroup.mk t =
       ProjGenLinGroup.mk t * ProjGenLinGroup.mk g) :
     g * t = t * g := by
-  obtain ⟨μ, hμ⟩ := exists_scalar_of_mk_commute h
+  obtain ⟨μ, hμ⟩ := exists_conj_of_mk_comm h
   set z := GeneralLinearGroup.scalar (Fin 3) μ with hz
   have hc : ∀ x : GL (Fin 3) K, x * z = z * x := fun x =>
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar μ x).eq
@@ -184,7 +187,7 @@ theorem commute_of_mk_commute_involution {g t : GL (Fin 3) K}
   have hdet : (μ : K) ^ 3 = 1 := by
     have e := congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K).det) hμ
     simp only [Units.val_mul, det_mul] at e
-    rw [det_scalar, ht, mul_one] at e
+    rw [det_scalar_val, ht, mul_one] at e
     have hgi : (g : Matrix (Fin 3) (Fin 3) K).det * ((g⁻¹ : GL (Fin 3) K) :
         Matrix (Fin 3) (Fin 3) K).det = 1 := by
       rw [← det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, det_one]
@@ -219,14 +222,14 @@ theorem exists_lift_sq_eq_one {q : ℕ} {z : projImage (slPi true 3 q K)} (hz : 
   have hl3 : (l : K) ^ 3 = 1 := by
     have e := congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K).det) hl
     simp only [Units.val_mul, det_mul, hdet0, mul_one] at e
-    rw [det_scalar] at e
+    rw [det_scalar_val] at e
     exact e
   have hl3' : l ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, hl3, Units.val_one])
   set s := GeneralLinearGroup.scalar (Fin 3) l with hs
   have hc : ∀ x : GL (Fin 3) K, x * s = s * x := fun x =>
     (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar l x).eq
   refine ⟨s * g₀, ?_, ?_, ?_⟩
-  · rw [mem_slPi_true, Units.val_mul, det_mul, det_scalar, hl3, hdet0, one_mul]
+  · rw [mem_slPi_true, Units.val_mul, det_mul, det_scalar_val, hl3, hdet0, one_mul]
   · rw [map_mul, hzg]
     have : ProjGenLinGroup.mk s = 1 := ProjGenLinGroup.mk_scalar l
     rw [this, one_mul]
@@ -490,7 +493,7 @@ open KL3FactsProof
 
 theorem ks1518InvRank : KS1518InvRank := by
   intro X _ _ p e _ hp2 he hiso
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   obtain ⟨E, hEC, hE, hEcard⟩ : ∃ E : Subgroup (projImage (slPi π 3 (p ^ e) K)),
       E ≤ Subgroup.centralizer {tM hK hp2 _ isTInv_tOne} ∧ CFSG.Assembly.IsElemAbelian p E ∧
@@ -510,7 +513,7 @@ theorem ks1518InvRank : KS1518InvRank := by
   refine ⟨ψ.symm (tM hK hp2 _ isTInv_tOne), ?_, E.map ψ.symm.toMonoidHom, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact orderOf_eq_prime (tM_sq hK hp2 _) (tM_ne_one hK hp2 _)
-  · rw [← CFSG.RankThree.PartTwo.KFacts.KP4.map_centralizer_singleton]
+  · rw [← map_centralizer_singleton_eq]
     exact Subgroup.map_mono hEC
   · exact CFSG.SectionRank.isElemAbelian_map hE _
   · rw [Subgroup.card_map_of_injective ψ.symm.injective, hEcard]

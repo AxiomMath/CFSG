@@ -25,8 +25,8 @@ theorem w4q_sq_decomp_mem
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) {l d : G}
     (hl : l ∈ ctxO t tau x₁ x₂) (hd : d ∈ ctxO t tau x₁ x₂) (hdt : d * t = t * d)
     (hl2 : l * l ∈ ctxE t x₁ x₂) : (l * d) * (l * d) ∈ ctxE t x₁ x₂ := by
-  have hVE := w4q_V_le_E t x₁ x₂
-  have hl2X : l * l ∈ ctxX t tau x₁ x₂ := w4q_E_le_X t tau x₁ x₂ hl2
+  have hVE := S4A.fourGrp_le_ctxE t x₁ x₂
+  have hl2X : l * l ∈ ctxX t tau x₁ x₂ := S4A.ctxE_le_ctxX t tau x₁ x₂ hl2
   have hv₂ : d * (l * l) * d⁻¹ * (l * l)⁻¹ ∈ fourGrp x₁ x₂ := w4q_O_comm_X hc hd hl2X
   rw [w4q_sq_formula]
   exact mul_mem (mul_mem (mul_mem (w4q_comm_O_D hc hl hd hdt) (hVE hv₂)) hl2)
@@ -36,7 +36,7 @@ theorem w4q_sq_of_sq_one
     (hc : Ctx4C t L S x₁ x₂ lam rho tau) {l d : G}
     (hl : l ∈ ctxO t tau x₁ x₂) (hd : d ∈ ctxO t tau x₁ x₂) (hdt : d * t = t * d)
     (h : (l * d) * (l * d) = 1) : l * l ∈ ctxE t x₁ x₂ := by
-  have hVE := w4q_V_le_E t x₁ x₂
+  have hVE := S4A.fourGrp_le_ctxE t x₁ x₂
   have hl2X : l * l ∈ ctxX t tau x₁ x₂ := by
     simpa [pow_two] using hc.O_quot.1 l hl
   have hv₂ : d * (l * l) * d⁻¹ * (l * l)⁻¹ ∈ fourGrp x₁ x₂ := w4q_O_comm_X hc hd hl2X
@@ -70,7 +70,7 @@ theorem w4q_H_of_bad
     have hl₀2E : l₀ * l₀ ∈ ctxE t x₁ x₂ := by
       have h1 : l₀ * l₀ = (l * l) * w⁻¹ := by rw [hsq]; group
       rw [h1]
-      exact mul_mem hl2E (inv_mem (w4q_V_le_E t x₁ x₂ hw))
+      exact mul_mem hl2E (inv_mem (S4A.fourGrp_le_ctxE t x₁ x₂ hw))
     rcases w4q_E_cases hc hl₀2E with h | h
     · exact hl₀sq h
     · apply w4q_not_sq_tV hc l₀ h
@@ -90,7 +90,7 @@ theorem w4q_sq_mem_V
   by_cases hL : ∀ l ∈ ctxO t tau x₁ x₂, l * tau = tau * l → l * l ∈ fourGrp x₁ x₂
   · intro g hg
     obtain ⟨l, hl, d, hd, hlτ, hdt, rfl⟩ := w4q_decomp hc hg
-    have hl2E : l * l ∈ ctxE t x₁ x₂ := w4q_V_le_E t x₁ x₂ (hL l hl hlτ)
+    have hl2E : l * l ∈ ctxE t x₁ x₂ := S4A.fourGrp_le_ctxE t x₁ x₂ (hL l hl hlτ)
     have hgE : (l * d) * (l * d) ∈ ctxE t x₁ x₂ := w4q_sq_decomp_mem hc hl hd hdt hl2E
     rcases w4q_E_cases hc hgE with h | h
     · exact h

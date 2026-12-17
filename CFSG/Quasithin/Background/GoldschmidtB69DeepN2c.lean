@@ -13,25 +13,6 @@ open B6 B42Alt6
 
 namespace B69
 
-theorem exists_n6Equiv_of_altDn {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {π : ↥(alternatingGroup (Fin 6)) →* ↥H} (h : (FFModel.altDn 6).RealizesVia H ⊤ ⊥ π) :
-    ∃ Θ : W ≃* S143.N6, ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : W),
-      Θ (((π γ : ↥H) : MulAut W) w) = S143.n6Act γ (Θ w) := by
-  obtain ⟨e, he⟩ := G64.RealizesVia.exists_modEquiv h
-  let e' : W ≃* (FFModel.symDn 6).Mod := e
-  refine ⟨e'.trans S1549D.psiN6, fun γ w => ?_⟩
-  obtain ⟨m₀, hm⟩ : ∃ m₀ : ↥(G6.coreMod 6), (QuotientGroup.mk m₀ : (FFModel.symDn 6).Mod) = e' w :=
-    QuotientGroup.mk_surjective _
-  have hact : G6.permAct 6 (γ : Equiv.Perm (Fin 6)) (m₀ : G6.PermMod 6) ∈ G6.coreMod 6 :=
-    G6.permAct_mem_coreMod (γ : Equiv.Perm (Fin 6)) m₀.2
-  have h1 : e' (((π γ : ↥H) : MulAut W) w) =
-      (QuotientGroup.mk ⟨G6.permAct 6 (γ : Equiv.Perm (Fin 6)) (m₀ : G6.PermMod 6), hact⟩ :
-        (FFModel.symDn 6).Mod) :=
-    he γ w m₀ hact hm.symm
-  show S1549D.psiN6 (e' (((π γ : ↥H) : MulAut W) w)) = S143.n6Act γ (S1549D.psiN6 (e' w))
-  rw [h1, ← hm]
-  exact S1549D.n6Rep_permAct (γ : Equiv.Perm (Fin 6)) m₀
-
 theorem asB69NoRankTwoA6_proved :
     AsB69NoRankTwoA6 := by
   intro V _ _ hV X T M A L hH W hW B hBA hBo hc
@@ -40,7 +21,7 @@ theorem asB69NoRankTwoA6_proved :
   obtain ⟨π, hπ⟩ : ∃ π : ↥(alternatingGroup (Fin 6)) →* ↥(wtL L W),
       (FFModel.altDn 6).RealizesVia (wtL L W) ⊤ ⊥ π := hAlt
   have hLq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
-  obtain ⟨Θ, hΘ⟩ := exists_n6Equiv_of_altDn hπ
+  obtain ⟨Θ, hΘ⟩ := B42Alt6.exists_n6Equiv_alt hπ
   have hρπ : ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : Sec W (W ⊓ fixV L)),
       rhoOf Θ (γ : Equiv.Perm (Fin 6)) w = ((π γ : ↥(wtL L W)) : MulAut _) w := by
     intro γ w

@@ -17,17 +17,6 @@ namespace T7R
 
 variable {G : Type} [Group G]
 
-theorem conj_mem_oddCoreOf {Y : Subgroup G} {y o : G} (hy : y ∈ Y) (ho : o ∈ oddCoreOf Y) :
-    y * o * y⁻¹ ∈ oddCoreOf Y := by
-  obtain ⟨hoY, ho'⟩ := mem_oddCoreOf_iff.mp ho
-  have hyoy : y * o * y⁻¹ ∈ Y := Y.mul_mem (Y.mul_mem hy hoY) (Y.inv_mem hy)
-  refine mem_oddCoreOf_iff.mpr ⟨hyoy, ?_⟩
-  have hmem := Subgroup.Normal.conj_mem (H := classicalInvolutionOddCore ↥Y)
-    (self := inferInstance) _ ho' ⟨y, hy⟩
-  have e : (⟨y * o * y⁻¹, hyoy⟩ : ↥Y) = (⟨y, hy⟩ : ↥Y) * ⟨o, hoY⟩ * (⟨y, hy⟩ : ↥Y)⁻¹ := rfl
-  rw [e]
-  exact hmem
-
 variable [Finite G]
 
 theorem exists_conj_le_centralizer_of_comm_mem_oddCore {Y R : Subgroup G} {c : G}
@@ -48,9 +37,9 @@ theorem exists_conj_le_centralizer_of_comm_mem_oddCore {Y R : Subgroup G} {c : G
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => conj_mem_oddCoreOf hg hx
+    · exact fun hx => Q3.PhilipHall.Frame.conj_mem_oddCoreOf hg hx
     · intro hx
-      have := conj_mem_oddCoreOf (Y.inv_mem hg) hx
+      have := Q3.PhilipHall.Frame.conj_mem_oddCoreOf (Y.inv_mem hg) hx
       have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
       rwa [e] at this
   have hRN : R ≤ Subgroup.normalizer (O : Set G) := hRY.trans hYN

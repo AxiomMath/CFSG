@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.PrimeCoreNaturality.Pr
 public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.LayerNaturality.LayerNaturality
 public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.WeakClosureNaturality.WeakClosureNaturality
 public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.FrobeniusProductNaturality.FrobeniusProductNaturality
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,7 +39,7 @@ theorem clauseB_map (e : MulAut G) {M P : Subgroup G} {p : ℕ} (h : rankThreeCl
     intro hle
     exact hnle ((Subgroup.map_le_map_iff_of_injective e.injective).1 hle)
   · rw [hlay, CFSG.LocalAnalysis.RankThreeUC.ProofSupport.PrimeCoreNaturality.map_primeCore,
-      CFSG.LargeExtraspecial.Bridge.pCoreOf_map 2 e M,
+      HardMathSupport.Cooperstein.Transport.pCoreOf_map_mulEquiv 2 e M,
       ← CFSG.RankThreeCoreUniqueness.Helpers.centralizer_map_automorphism]
     exact CFSG.LocalAnalysis.RankThreeUC.ProofSupport.FrobeniusProductNaturality.map_product e hfrob
   · intro Y hYP hYc hYne

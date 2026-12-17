@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.Ree.Thompson3.Base
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -8,30 +10,15 @@ namespace CFSG.Walter.Ree.T2
 
 variable {k : Type} [Field k] [CharP k 3]
 
-theorem two_ne_zero' : (2 : k) ≠ 0 := by
-  intro h
-  have h3 := three_eq_zero' (k := k)
-  exact one_ne_zero (by linear_combination h3 - h)
-
 theorem ppv_mul_J (σ : k ≃+* k) (v : k × k × k) :
     coords (ppv σ v * ThompsonN.J σ) = (-v.1, v.2.1, -v.2.2) := by
   simp [coords, ThompsonN.J, ThompsonN.mul_def, thompsonMul, pp]
 
-omit [CharP k 3] in
-theorem units_sq_eq_one {t : kˣ} (h : t * t = 1) : t = 1 ∨ t = -1 := by
-  have h' : ((t : k) - 1) * ((t : k) + 1) = 0 := by
-    have := congrArg Units.val h
-    simp only [Units.val_mul, Units.val_one] at this
-    linear_combination this
-  rcases mul_eq_zero.mp h' with h1 | h1
-  · left; exact Units.ext (by simpa using sub_eq_zero.mp h1)
-  · right; exact Units.ext (by simpa using eq_neg_of_add_eq_zero_left h1)
-
 theorem thompsonN_invol_form {σ : k ≃+* k} {n : ThompsonN k σ} (h : n * n = 1) (h1 : n ≠ 1) :
     n.κ = -1 ∧ n.β = 0 := by
   have hk : n.κ * n.κ = 1 := by simpa using congrArg ThompsonN.κ h
-  have h2 := two_ne_zero' (k := k)
-  rcases units_sq_eq_one hk with hk1 | hk1
+  have h2 := two_ne_zero_of_charThree (k := k)
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one hk with hk1 | hk1
   · exfalso
     apply h1
     have hα : n.α = 0 := by
@@ -59,7 +46,7 @@ theorem thompsonN_invol_form {σ : k ≃+* k} {n : ThompsonN k σ} (h : n * n = 
 theorem conj_J_pp (σ : k ≃+* k) (x y z : k) :
     (pp σ x y z)⁻¹ * ThompsonN.J σ * pp σ x y z =
       ⟨-1, -x, 0, x * y + σ x * x ^ 2 - z⟩ := by
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   rw [ThompsonN.inv_def]
   ext
   · simp [ThompsonN.J, ThompsonN.mul_def, thompsonMul, pp]
@@ -122,7 +109,7 @@ theorem fixSet_J :
   · simp [mem_fixSet, act_none_J]
   · simp only [mem_fixSet, act_J, Set.mem_insert_iff, reduceCtorEq, Set.mem_range,
       Option.some.injEq, Prod.mk.injEq, false_or]
-    have h2 := two_ne_zero' (k := k)
+    have h2 := two_ne_zero_of_charThree (k := k)
     constructor
     · rintro ⟨ha, -, hc⟩
       refine ⟨b, ?_, rfl, ?_⟩
@@ -194,7 +181,7 @@ theorem invol_of_fixes_two
     simp only [map_mul, ← ht, map_one]
     calc g⁻¹ * x * g * (g⁻¹ * x * g) = g⁻¹ * (x * x) * g := by group
       _ = 1 := by rw [hx]; group
-  rcases units_sq_eq_one htt with rfl | rfl
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one htt with rfl | rfl
   · exfalso; apply hx1
     have : g⁻¹ * x * g = 1 := by rw [ht, map_one, map_one]
     calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
@@ -230,7 +217,7 @@ theorem exists_invol_fixes_two
         _ = 1 := by rw [h1]; group
     have h2 := congrArg (fun z => R.act (some (1, 0, 0)) z) this
     simp only [act_J, act_one, Option.some.injEq, Prod.mk.injEq] at h2
-    exact two_ne_zero' (by linear_combination -h2.1)
+    exact two_ne_zero_of_charThree (by linear_combination -h2.1)
   · exact (hg _).mpr ⟨-1, by rw [show g⁻¹ * (g * R.Jg * g⁻¹) * g = R.Jg by group]; rfl⟩
 
 theorem eq_torus_mul_K_of_swap

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec20.OneBasics
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 import CFSG.RankThree.PartTwo.Late.Item2010
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -60,7 +62,7 @@ theorem step202O2_of (h1811 : Sec18.Item181_1) (h184 : Sec18.Item184_1)
   have hO : inSubgroup (CFSG.pPrimeCore 3) X ≠ inSubgroup (CFSG.pPrimeCore 3) (X ⊓ M) :=
     fun heq => hne (le_antisymm (Late.pCoreOf_inf_le_of_pPrimeCore_eq heq) hle)
   have hXtop : X ≠ ⊤ :=
-    Late.ne_top_of_pCoreOf_ne_bot h.1.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.1.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
   obtain ⟨Y, hY, S, hS, hI⟩ := h1811 G A M h18 X hAX hXtop hO
   obtain ⟨H, hH18, hH187, -, -⟩ := exists_sec18H_of_hyp201One h
   obtain ⟨w, hw, hcent⟩ := h1843 G A M H c hH18 _ hI
@@ -82,7 +84,7 @@ theorem step202O2_of (h1811 : Sec18.Item181_1) (h184 : Sec18.Item184_1)
   have hYK := hKY G A M L N c h X hX hXM hne Y hY S hS hI hcent
   have hc := Res6.orderOf_c_of_hyp201One h184 h
   have hK2 : ¬ IsPGroup 2 K := fun hK2 =>
-    Res6.not_mem_of_isPGroup_two hK2 hc (self_mem_normalClosureIn M c)
+    Late.not_mem_of_isPGroup_two hK2 hc (self_mem_normalClosureIn M c)
   have hNK : Subgroup.normalizer (K : Set G) ≤ M :=
     Res6.normalizer_le_of_le_normalizer h.1.charTwoType h.1.mem_scriptM.1 hKM
       (le_normalizer_normalClosureIn M c) hK2

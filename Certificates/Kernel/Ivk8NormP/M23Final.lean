@@ -16,12 +16,13 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlp
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1AutModel
 public import CFSG.Perm.CentralizerOrbit
 public import CFSG.Sporadic.Ly.ThreeBCount
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
-public import CFSG.Sporadic.Th.KernelContractBase
 public import CFSG.Sporadic.ThSchreier.FullAutCoreBase
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -57,7 +58,7 @@ theorem strong_eq : m23CentQ1.strong.toList = strong.map pkp := by
 
 theorem mem_K_iff (y : Equiv.Perm (Fin 23)) :
     y ∈ m23CentQ1.originalSubgroup ↔ y ∈ (enumV strong #v[2, 0, 5, 4]).map pkp := by
-  rw [← mem_enumeration_iff m23CentQ1 m23_oddcore_cent1.1,
+  rw [← mem_enumeration_iff m23CentQ1 CertificateChecks.KernelSporSch.M23OC.cent1.1,
     enumeration_eq_enumV m23CentQ1 strong strong_eq]
   rfl
 
@@ -112,8 +113,8 @@ theorem m23_noP
       exact ev_mem w
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := kleinOK_spec ch5253_m23_klein
   have hHc : ∀ h ∈ closure S, h * pkp a = pkp a * h ∧ h * pkp b' = pkp b' * h := fun h hh =>
-    ⟨comm_of_mem_closure hcommS h hh _ (hxsH a haxs),
-      comm_of_mem_closure hcommS h hh _ (hxsH b' hbxs)⟩
+    ⟨GroupTheory.TwoWeights.closure_comm hcommS h hh _ (hxsH a haxs),
+      GroupTheory.TwoWeights.closure_comm hcommS h hh _ (hxsH b' hbxs)⟩
   have hcent := CFSG.ClassicalInvolution.m23_cover_and_centralizers.2 _
     (List.mem_singleton_self _)
   have hrep : m23Rep1 = m23PermA := by

@@ -28,7 +28,7 @@ theorem autOn_le_normalizer (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
       rintro _ ⟨⟨x, hxN⟩, hxE, rfl⟩ _ ⟨⟨y, hyN⟩, hyE, rfl⟩
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (B2F.isElemAbelian_comm hEa (Subgroup.mem_subgroupOf.mp hxE)
+      exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hEa (Subgroup.mem_subgroupOf.mp hxE)
         (Subgroup.mem_subgroupOf.mp hyE))
     refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, ?_⟩
     rintro _ ⟨⟨x, hxN⟩, hxE, rfl⟩
@@ -44,8 +44,8 @@ theorem rank_le_of_bound (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
   obtain ⟨hsub, hel⟩ := autOn_le_normalizer h37 h38 h hE hEa
   have hcard : Nat.card (autOn E (fsuUL T L I)) =
       2 ^ mQuot E (E ⊓ Subgroup.centralizer (fsuUL T L I : Set G)) := by
-    rw [card_autOn_eq_relIndex (hE.trans inf_le_right)]
-    exact relIndex_eq_two_pow (B2F.isPGroup_of_isElemAbelian hEa) _
+    rw [AutOn.card_autOn_eq_relIndex (hE.trans inf_le_right)]
+    exact relIndex_eq_two_pow (G92.isPGroup_two_of_elem hEa) _
   have := hb _ hsub hel
   rw [hcard] at this
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
@@ -99,7 +99,7 @@ theorem a_le_of_bound (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
       rw [hxσ]
       exact hσ
   have hEB : mQuot E B = mQuot (autOn E (fsuUL T L I)) B' := by
-    have hE2 := B2F.isPGroup_of_isElemAbelian hEa
+    have hE2 := G92.isPGroup_two_of_elem hEa
     have hKB : E ⊓ Subgroup.centralizer (fsuUL T L I : Set G) ≤ B := by
       intro x hx
       refine ⟨hx.1, ⟨x, hEN hx.1⟩, ?_, rfl⟩
@@ -110,11 +110,11 @@ theorem a_le_of_bound (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForS
         E ⊓ Subgroup.centralizer (fsuUL T L I : Set G) :=
       le_antisymm (inf_le_inf_right _ hBE) (le_inf hKB inf_le_right)
     have h1 := card_eq_two_pow_mul hE2 hBE
-    have h2 := card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hel) hB'
+    have h2 := card_eq_two_pow_mul (G92.isPGroup_two_of_elem hel) hB'
     have h3 := Subgroup.relIndex_mul_card (E ⊓ Subgroup.centralizer (fsuUL T L I : Set G)) E
     have h4 := Subgroup.relIndex_mul_card (B ⊓ Subgroup.centralizer (fsuUL T L I : Set G)) B
-    rw [inf_eq_left.mpr inf_le_left, ← card_autOn_eq_relIndex hEN] at h3
-    rw [inf_eq_left.mpr inf_le_left, ← card_autOn_eq_relIndex hBN, hautB, hBC] at h4
+    rw [inf_eq_left.mpr inf_le_left, ← AutOn.card_autOn_eq_relIndex hEN] at h3
+    rw [inf_eq_left.mpr inf_le_left, ← AutOn.card_autOn_eq_relIndex hBN, hautB, hBC] at h4
     have hc : 0 < Nat.card ↥(E ⊓ Subgroup.centralizer (fsuUL T L I : Set G)) := Nat.card_pos
     have hb : 0 < Nat.card B' := Nat.card_pos
     have h5 : 2 ^ mQuot E B * (Nat.card B' * Nat.card ↥(E ⊓ Subgroup.centralizer

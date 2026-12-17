@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.BinaryRepresentations.BinaryHyperplaneSourceCorrect
 public import CFSG.LargeExtraspecial.RepresentationSupport.ExtraspecialCenterFaithfulness
 public import CFSG.LinearAlgebra.CoprimeActions.IrreducibleNormalFixedSpace
+import CFSG.Mathlib.RepresentationTheory.Irreducible
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,45 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 namespace Section5
 
 namespace CentralCase
-
-open scoped MonoidAlgebra in
-theorem finiteDimensional {F G V : Type*} [Field F] [Group G] [Finite G]
-    [AddCommGroup V] [Module F V] (ρ : Representation F G V) (h : ρ.IsIrreducible) :
-    FiniteDimensional F V := by
-  have : IsSimpleModule F[G] ρ.asModule :=
-    (Representation.irreducible_iff_isSimpleModule_asModule ρ).mp h
-  have : Module.Finite F[G] ρ.asModule := inferInstance
-  have : Module.Finite F ρ.asModule := Module.Finite.trans F[G] ρ.asModule
-  exact this
-
-private theorem center_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-private theorem frattini_map_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (frattini G).map e.toMonoidHom = frattini H :=
-  OrderIso.map_radical (MulEquiv.mapSubgroup e)
-
-private theorem isExtraspecial_of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (h : CFSG.IsExtraspecialPGroup p G) : CFSG.IsExtraspecialPGroup p H := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv]
-  · rw [← frattini_map_mulEquiv e, hfrat, center_map_mulEquiv]
-  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem bound {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {P : Subgroup G} (hP : CFSG.IsExtraspecialPGroup p ↥P) (hexp : Monoid.exponent ↥P = p)
@@ -60,7 +24,7 @@ theorem bound {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Prime) (hp2 : 
     p ^ (n - 1) * WeakClosure.dOfPrime p * (p - 1) ≤
       2 * Module.finrank (ZMod 2) ↥(BinaryRepresentations.commSpace ρ (Subgroup.zpowers t)) := by
   classical
-  have := finiteDimensional ρ hirr
+  have := finiteDimensional_of_irreducible ρ hirr
   set W : Submodule (ZMod 2) V := BinaryRepresentations.commSpace ρ (Subgroup.zpowers t) with hW
   have hzc : Subgroup.zpowers t ≤ Subgroup.centralizer (P : Set G) :=
     (Subgroup.zpowers_le).2 htc
@@ -137,7 +101,7 @@ theorem bound {G : Type} [Group G] [Finite G] {p n : ℕ} (hp : p.Prime) (hp2 : 
   have hfaith : Function.Injective σ :=
     CFSG.LargeExtraspecial.RepresentationSupport.ExtraspecialCenterFaithfulness.injective_of_center_invariants_eq_bot hp hP σ hinv
   have hHtop : CFSG.IsExtraspecialPGroup p ↥(⊤ : Subgroup ↥P) :=
-    isExtraspecial_of_mulEquiv Subgroup.topEquiv.symm hP
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv Subgroup.topEquiv.symm hP
   have hexpTop : Monoid.exponent ↥(⊤ : Subgroup ↥P) = p := by
     rw [← hexp]; exact Monoid.exponent_eq_of_mulEquiv Subgroup.topEquiv
   have hcardTop : Nat.card ↥(⊤ : Subgroup ↥P) = p ^ (1 + 2 * n) := by

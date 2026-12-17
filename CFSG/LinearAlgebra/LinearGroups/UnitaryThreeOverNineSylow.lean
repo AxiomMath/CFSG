@@ -111,14 +111,6 @@ theorem sq_eq_neg_one_of_orderOf {i : Fˣ} (hi : orderOf i = 4) : (i : F) ^ 2 = 
   · exact absurd (Units.ext (by rw [Units.val_pow_eq_pow_val, h, Units.val_one])) h2
   · exact h
 
-theorem exists_units_orderOf_eq_four (hF : Nat.card F = 9) : ∃ i : Fˣ, orderOf i = 4 := by
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; norm_num)
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hord : orderOf g = 8 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hF]
-  refine ⟨g ^ 2, ?_⟩
-  rw [orderOf_pow_of_dvd (by norm_num) (by rw [hord]; norm_num), hord]
-
 theorem wreath_sylow_model (hF : Nat.card F = 9) (i : Fˣ) (hi : orderOf i = 4) :
     (∃ s t w : StatedSU 3 3 F,
       ((s : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = diagonal ![(i : F)⁻¹, (i : F), 1] ∧

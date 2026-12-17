@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.AnyKindThreeDefs
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyE8Three
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -181,10 +183,6 @@ theorem setupRigid_E8_three_of_pbig
 
 end Rigid
 
-theorem primePower_p_eq_three {q : TauCeti.PrimePower} (hq3 : q.card = 3) : q.p = 3 := by
-  rw [TauCeti.PrimePower.card_def] at hq3
-  exact ((Nat.Prime.pow_eq_iff Nat.prime_three).1 hq3).1
-
 theorem orderOf_three_zmod_seven : orderOf ((3 : ℕ) : ZMod 7) = 6 := by
   rw [orderOf_eq_iff (by norm_num)]
   refine ⟨by decide, fun m hm hm0 => ?_⟩
@@ -209,11 +207,11 @@ theorem innerPlaneBalance_three_of_class (k : LieFamily) (hk : IsExceptionalFam 
       InnerPlaneBalance p (CatT ⟨excIndex k q, hv⟩) := by
   intro q hv hq3
   have hpq : p ≠ q.p := by
-    rw [primePower_p_eq_three hq3]
+    rw [p_eq_three_of_card hq3]
     omega
   obtain ⟨L, hF, hA, S, hSq, hAlg, hC, hsyl, ⟨ε⟩⟩ :=
     ha hk q hv p hp ⟨hp7, by rw [hq3]; exact he⟩ hpq
-  have hinj := conj_injective_of_mulEquiv ε (conj_injective_of_center_bot (hZ q hv))
+  have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε (conj_injective_of_center_bot (hZ q hv))
   exact InnerPlaneBalance.of_mulEquiv ε
     (innerPlaneBalance_of_langSetup_rigid S hsyl (hrig L S (hSq.trans hq3) hAlg hC) hcp hinj)
 

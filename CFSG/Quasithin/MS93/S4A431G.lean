@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A431F
 public import CFSG.Quasithin.MS93.S46Gen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -136,7 +137,7 @@ theorem commutator_critR0_qv_le (hC : CentHyp (puAmalgam h.le)) {F : Type} [Fiel
   have hb0 := h.critDist_pos
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc := hs.1
   have hc' := ms22_iii _ h20 hb0 hC hc
@@ -169,7 +170,7 @@ theorem commutator_critR0_qv_le (hC : CentHyp (puAmalgam h.le)) {F : Type} [Fiel
   obtain ⟨ψ', -, hψ'⟩ := exists_natural_Uloc h hφ hα'
   have hUn : stab (puAmalgam h.le) α' ≤
       Subgroup.normalizer (Uloc h.le L α' : Set (puAmalgam h.le).Universal) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α'
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α'
   have hR0 : critR0 (puAmalgam h.le) α α' = ⁅Uloc h.le L α', Vv (puAmalgam h.le) α⁆ := by
     rw [critR0, Subgroup.commutator_comm, commutator_zm_eq_uloc h hfull hα' hVs']
   have hR : critR (puAmalgam h.le) α α' = ⁅Uloc h.le L α', ZM (puAmalgam h.le) α⁆ := by
@@ -207,7 +208,7 @@ theorem commutator_critR0_qv_le (hC : CentHyp (puAmalgam h.le)) {F : Type} [Fiel
     have hn : Qv (puAmalgam h.le) (geo (puAmalgam h.le) α' α 2) ≤
         Subgroup.normalizer ((⁅Uloc h.le L α', A⁆ : Subgroup (puAmalgam h.le).Universal) :
           Set (puAmalgam h.le).Universal) :=
-      le_normalizer_commutator (hQs'.trans hUn) hQA
+      CFSG.le_normalizer_commutator_of (hQs'.trans hUn) hQA
     have hmemU : t * (u : (puAmalgam h.le).Universal) * t⁻¹ ∈ Uloc h.le L α' :=
       (Subgroup.mem_normalizer_iff.mp (hUn (hQs' ht)) _).mp u.2
     have hmem : t * (u : (puAmalgam h.le).Universal) * t⁻¹ ∈ ⁅Uloc h.le L α', A⁆ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Timmesfeld.Transvection.QTwoThin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,13 +43,13 @@ theorem linearIndependent_pair {a b : ι → ZMod 2} (ha : a ≠ 0) (hb : b ≠ 
   intro c hc i
   rw [Fin.sum_univ_two] at hc
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hc
-  rcases zmod_two_eq_zero_or_one (c 0) with h0 | h0 <;>
-    rcases zmod_two_eq_zero_or_one (c 1) with h1 | h1 <;>
+  rcases zmod2_cases (c 0) with h0 | h0 <;>
+    rcases zmod2_cases (c 1) with h1 | h1 <;>
     rw [h0, h1] at hc <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hc
   · fin_cases i <;> simp [h0, h1]
   · exact absurd hc hb
   · exact absurd hc ha
-  · exact absurd (eq_of_add_eq_zero_zmod_two hc) hab
+  · exact absurd (S12InspSp.eq_of_add_eq_zero_vec hc) hab
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem linearIndependent_triple {u v w : ι → ZMod 2} (hu : u ≠ 0) (hv : v ≠ 0) (hw : w ≠ 0)
@@ -59,26 +60,26 @@ theorem linearIndependent_triple {u v w : ι → ZMod 2} (hu : u ≠ 0) (hv : v 
   rw [Fin.sum_univ_three] at hc
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons] at hc
-  rcases zmod_two_eq_zero_or_one (c 0) with h0 | h0 <;>
-    rcases zmod_two_eq_zero_or_one (c 1) with h1 | h1 <;>
-    rcases zmod_two_eq_zero_or_one (c 2) with h2 | h2 <;>
+  rcases zmod2_cases (c 0) with h0 | h0 <;>
+    rcases zmod2_cases (c 1) with h1 | h1 <;>
+    rcases zmod2_cases (c 2) with h2 | h2 <;>
     rw [h0, h1, h2] at hc <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hc
   · fin_cases i <;> simp [h0, h1, h2]
   · exact absurd hc hw
   · exact absurd hc hv
-  · exact absurd (eq_of_add_eq_zero_zmod_two hc) hvw
+  · exact absurd (S12InspSp.eq_of_add_eq_zero_vec hc) hvw
   · exact absurd hc hu
-  · exact absurd (eq_of_add_eq_zero_zmod_two hc) huw
-  · exact absurd (eq_of_add_eq_zero_zmod_two hc) huv
+  · exact absurd (S12InspSp.eq_of_add_eq_zero_vec hc) huw
+  · exact absurd (S12InspSp.eq_of_add_eq_zero_vec hc) huv
   · refine absurd ?_ hw'
     have := congrArg (· + w) hc
-    simp only [add_assoc, add_self_zmod_two, add_zero, zero_add] at this
+    simp only [add_assoc, add_self_pi, add_zero, zero_add] at this
     exact this.symm
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem exists_mem_pair_map_eq_one {u v : ι → ZMod 2} (hv : Q v = 1) (huv : polar Q u v = 0) :
     ∃ a, (a = u ∨ a = u + v) ∧ Q a = 1 := by
-  rcases zmod_two_eq_zero_or_one (Q u) with h0 | h1
+  rcases zmod2_cases (Q u) with h0 | h1
   · exact ⟨u + v, Or.inr rfl, by rw [map_add_polar, h0, hv, huv]; rfl⟩
   · exact ⟨u, Or.inl rfl, h1⟩
 
@@ -104,7 +105,7 @@ theorem exists_pair_perp (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0) (h6 :
       exact one_ne_zero hu₁x
     · apply hu₁0
       have := congrArg (· + a) h
-      simpa [add_assoc, add_self_zmod_two] using this.symm
+      simpa [add_assoc, add_self_pi] using this.symm
   have ha0 := Timmesfeld.Transvection.QTwo.ne_zero_of_eq_one haQ
   obtain ⟨x₁, hx₁⟩ := exists_polar_pairings hnd (linearIndependent_pair hv0 ha0 hane.symm)
     ![0, 1]
@@ -142,13 +143,13 @@ theorem exists_pair_perp (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0) (h6 :
     · exact hu₂ne_a h.symm
     · apply hu₂ne_av
       have := congrArg (· + v) h
-      simpa [add_assoc, add_self_zmod_two] using this.symm
+      simpa [add_assoc, add_self_pi] using this.symm
   · rintro rfl
     rcases hb with h | h
     · exact hu₂ne_v h.symm
     · apply hu₂0
       have := congrArg (· + b) h
-      simpa [add_assoc, add_self_zmod_two] using this.symm
+      simpa [add_assoc, add_self_pi] using this.symm
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem exists_cond (hnd : ∀ x, (∀ y, polar Q x y = 0) → x = 0) {v a b : ι → ZMod 2}

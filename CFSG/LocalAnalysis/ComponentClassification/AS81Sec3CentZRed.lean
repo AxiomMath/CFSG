@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentZ
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentZOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,10 +50,10 @@ theorem sec3CentZNormalizes_of
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (inf_le_left.trans (Quasithin.perfectCore_le _))
   have hS2 : IsPGroup 2 S := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hMN : S ⊔ O ≤ normalizer ((Q₀ ⊔ Q : Subgroup G) : Set G) := sup_le hSN hON
-  have hMC : S ⊔ O ≤ C := sup_le hSC (AS76b.oddCoreIn_le C)
+  have hMC : S ⊔ O ≤ C := sup_le hSC (Asc76X.oddCoreIn_le C)
   have hSO : S ≤ normalizer (O : Set G) := hSC.trans (AS76b.le_normalizer_oddCoreIn C)
   have hcardM : Nat.card ↥(S ⊔ O) = Nat.card S * Nat.card O := by
-    have h := card_sup_mul_card_inf hSO
+    have h := card_sup_mul_card_inf_ch62 hSO
     have hinf : O ⊓ S = ⊥ := AS76b.oddCoreIn_inf_eq_bot hS2
     rw [hinf, card_bot, mul_one, sup_comm, mul_comm] at h
     exact h
@@ -70,12 +73,12 @@ theorem sec3CentZNormalizes_of
   set S' := S.map (MulAut.conj c).toMonoidHom with hS'def
   have hS'M : S' ≤ S ⊔ O := by
     rintro _ ⟨s, hs, rfl⟩
-    exact (mem_normalizer_iff.mp hcM s).mp (mem_sup_left hs)
+    exact (mem_normalizer_iff.mp hcM s).mp (Subgroup.mem_sup_left hs)
   have hS'card : Nat.card S' = Nat.card S := card_map_of_injective (MulAut.conj c).injective
   obtain ⟨k, hkM, hk⟩ := IsSylowOf.exists_mem_conj (hsyl S le_sup_left hS2 rfl)
     (hsyl S' hS'M (hS2.map _) hS'card)
   have hkcS : k⁻¹ * c ∈ normalizer (S : Set G) := by
-    refine AS76b.mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨s, hs, rfl⟩
     have h1 : c * s * c⁻¹ ∈ S' := ⟨s, hs, rfl⟩
     have h2 := (hk _).mp h1

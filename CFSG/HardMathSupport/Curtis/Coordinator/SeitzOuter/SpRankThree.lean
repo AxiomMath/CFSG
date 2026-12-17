@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.Defs
 public import CFSG.LieType.SeitzGeneration.SpBlockPlanes
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem card_closure_three {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {a b c
     (hind : b ∉ Subgroup.zpowers a) (hind' : c ∉ Subgroup.closure ({a, b} : Set G)) :
     Nat.card ↥(Subgroup.closure ({a, b, c} : Set G)) = p ^ 3 := by
   have hH : Nat.card ↥(Subgroup.closure ({a, b} : Set G)) = p ^ 2 :=
-    card_closure_pair' hp hab ha hb hind
+    card_closure_pair_sq hp hab ha hb hind
   have hle : Subgroup.closure ({a, b} : Set G) ≤ Subgroup.centralizer ({c} : Set G) := by
     rw [Subgroup.closure_le]
     intro x hx

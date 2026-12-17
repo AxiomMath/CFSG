@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.MatrixExtensionSymmetric
+import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -185,7 +187,7 @@ theorem sym_three_exists_invariant_complement
     have hkx := hstab x₁ hx₁ k hk
     have hhk : h * gv v = g' * k := by
       simp only [k, mul_inv_cancel_left]
-    rw [← act_mul_apply, hhk, act_mul_apply, hkx]
+    rw [← rep_mul_apply, hhk, rep_mul_apply, hkx]
   set δ := s₀ (Pi.single 0 1) + s₀ (Pi.single 1 1) + s₀ (Pi.single 2 1) +
     s₀ (Pi.single 0 1 + Pi.single 1 1) + s₀ (Pi.single 0 1 + Pi.single 2 1) +
     s₀ (Pi.single 1 1 + Pi.single 2 1) + s₀ (Pi.single 0 1 + Pi.single 1 1 + Pi.single 2 1)
@@ -215,7 +217,7 @@ theorem sym_three_exists_invariant_complement
     obtain ⟨n₁, n₂, n₃, n₄, n₅, n₆, n₇⟩ := seven_ne_zero
     rw [hsne _ n₁, hsne _ n₂, hsne _ n₃, hsne _ n₄, hsne _ n₅, hsne _ n₆, hsne _ n₇]
     have h8 : δ + δ + δ + δ + δ + δ + δ + δ = 0 := by
-      have h2 : δ + δ = 0 := zmod_two_add_self δ
+      have h2 : δ + δ = 0 := f2_add_self δ
       rw [h2, zero_add, h2, zero_add, h2, zero_add, h2]
     rw [← h8, hδ]
     abel

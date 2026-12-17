@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.KStructure
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -114,26 +115,11 @@ end Lift
 
 section Co2
 
-private theorem center_eq_bot_of_isSimpleGroup_of_not_prime {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (h : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h0 | h0
-  · exact h0
-  · exfalso
-    let : CommGroup Y := { ‹Group Y› with
-      mul_comm := fun a b => (mem_center_iff.mp (h0 ▸ mem_top a) b).symm }
-    exact h (IsSimpleGroup.prime_card (α := Y))
-
-private theorem center_eq_bot_of_mulEquiv_aux {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    (h : Subgroup.center Z = ⊥) : Subgroup.center Y = ⊥ := by
-  have hmap : (Subgroup.center Y).map e.toMonoidHom = Subgroup.center Z := map_center_eq e
-  rw [h] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 hmap
-
 theorem center_eq_bot_of_mulEquiv_co2 {Y : Type*} [Group Y]
     (e : Y ≃* Carrier .Co2) : Subgroup.center Y = ⊥ := by
   have := CFSG.Sporadic.Co2.isSimpleGroup_Co2
-  exact center_eq_bot_of_mulEquiv_aux (Z := NativeSporadic.Co2) e
-    (center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [CFSG.Sporadic.Co2.card_Co2]; norm_num))
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv (H := NativeSporadic.Co2) e
+    (HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.Co2.card_Co2]; norm_num))
 
 variable
   {G : Type} [Group G] {K C : Subgroup G}

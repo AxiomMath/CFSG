@@ -10,6 +10,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -503,9 +504,6 @@ theorem finrank_image_conj (σ b : Perm (Fin 7)) :
   exact LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj _).symm
 
 
-theorem zmod_two_add_self : ∀ a : ZMod 2, a + a = 0 := by
-  decide
-
 theorem A7_even_weight_hyperplane_centralizer_geometry {B : Subgroup (Perm (Fin 7))}
     (hB : CFSG.IsElementaryAbelian 2 B) (hB4 : 4 ≤ Nat.card B)
     (hW : ∀ v ∈ commSpan B, v ≠ 0 → hammingNorm v = 4) :
@@ -597,7 +595,7 @@ theorem A7_even_weight_hyperplane_centralizer_geometry {B : Subgroup (Perm (Fin 
       rw [map_add, permAct7_single, permAct7_single, hj b hb]
       funext k
       simp only [Pi.add_apply]
-      linear_combination (-1 : ZMod 2) * zmod_two_add_self ((Pi.single j 1 : Fin 7 → ZMod 2) k)
+      linear_combination (-1 : ZMod 2) * two_add_self ((Pi.single j 1 : Fin 7 → ZMod 2) k)
     obtain ⟨hw2, hne⟩ := hammingNorm_pair i (b i) (fun h => hbi h.symm)
     have := hW _ hu hne
     omega

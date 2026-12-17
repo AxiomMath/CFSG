@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.Spor.M11Sound
 public import CFSG.Certificates.Kernel.SporSch.ChainKZTot
 public import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
 public import CFSG.Certificates.Kernel.Spor.PK.MBase
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -14,15 +16,7 @@ open CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Monster.B.Mathieu CFSG.Sporad
 open CFSG.KC.Enum CFSG.KS.M11 CFSG.KS.PK CFSG.KS.SporSch.MOC CFSG.Sporadic.Th CFSG.KS
 open CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch.ClsSpec
 
-private theorem sum_ite_eq_countP {α : Type*} (L : List α) (p : α → Prop) [DecidablePred p] :
-    (L.map fun x => if p x then 1 else 0).sum = L.countP fun x => decide (p x) := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.map_cons, List.sum_cons, ih, List.countP_cons]
-    by_cases h : p a <;> simp [h, Nat.add_comm]
-
-private theorem szOK_of {n w : Nat} (h1 : n < 2 ^ 24) (h2 : n + 1 < 2 ^ w) : szOK n w = true := by
+public theorem szOK_of {n w : Nat} (h1 : n < 2 ^ 24) (h2 : n + 1 < 2 ^ w) : szOK n w = true := by
   unfold szOK
   simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, Nat.blt_eq]
   refine ⟨by simpa using h1, ?_⟩
@@ -290,7 +284,7 @@ theorem mCntZ_sound_proved {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : L
   have hsumC : ((CL.map fun d => d.2.2.2.2.2.2.length).sum) =
       ∑ j ∈ Finset.range CL.length, (C j).card := by
     rw [← range_map_getD (d0 := d0) (fun d : ClassDatum => d.2.2.2.2.2.2.length) rfl,
-      sum_range_list]
+      list_sum_range]
     exact Finset.sum_congr rfl fun j hj => (hCcard j (Finset.mem_range.1 hj)).symm
   have hU : (Finset.range CL.length).biUnion C = XF := by
     apply Finset.eq_of_subset_of_card_le
@@ -351,7 +345,7 @@ theorem mCntZ_sound_proved {n w k : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : L
     change (XG.map fun x => partners E ky r 6 x).sum = _
     rw [hXG, ← hU, Finset.sum_biUnion hpd]
     unfold clsTotR
-    rw [sum_range_list]
+    rw [list_sum_range]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' := Finset.mem_range.1 hj
     by_cases hpos : 0 < (S j).length

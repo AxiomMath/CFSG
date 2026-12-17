@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TWY25
 public import CFSG.ClassicalInvolution.Q3.Q3TWY14
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +44,7 @@ theorem node_mem_z3 (c : TCtx3 .POmegaOdd (u + 5) Ω K z) (nd : DNodes3 (u + 5) 
     (h0 : nd.J ⟨0, by omega⟩ = K) {a : ℕ} (ha : a < u + 5) (h2 : 2 ≤ a) :
     nd.J ⟨a, ha⟩ ∈ centralizingMembers Ω {z} :=
   mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-    (commutes_symm (node_commutes_K3 nd h0 ha h2))
+    (Commutes.symm (node_commutes_K3 nd h0 ha h2))
 
 theorem node_commutes_β3 (nd : DNodes3 (u + 5) Ω M) {β : Subgroup G}
     (h1 : nd.J ⟨1, by omega⟩ = β) {a : ℕ} (ha : a < u + 5) (h3 : 3 ≤ a) :
@@ -116,7 +117,7 @@ theorem LayerChain3.adj (hch : LayerChain3 c nd Rz RzM) (h0 : nd.J ⟨0, by omeg
     (hab : DNodes3.DAdj (⟨a, ha⟩ : Fin (u + 5)) ⟨b, hb⟩) :
     ModelAdj (Subgroup.center (modelUniv .POmegaOdd (u + 5) 3 1 Nat.prime_three).K)
       (Rz a) (Rz b) :=
-  modelAdj_of_adj3 c (node_mem_z3 c nd h0 ha ha2) (node_mem_z3 c nd h0 hb hb2)
+  TCtx3.modelAdj_of_adj3 c (node_mem_z3 c nd h0 ha ha2) (node_mem_z3 c nd h0 hb hb2)
     (hch.fund a ha ha2) (hch.fund b hb hb2) (hch.img a ha ha2) (hch.img b hb hb2) (nd.cl _)
     (nd.cl _) (nd.ne_J hab.ne) (nd.not_commutes_of_adj hab) (nd.commute_w two_ne_zero_gf3 _ _)
     (nd.conjSub_w two_ne_zero_gf3 hab)
@@ -133,7 +134,7 @@ theorem LayerChain3.lin (hch : LayerChain3 c nd Rz RzM) (h0 : nd.J ⟨0, by omeg
   obtain ⟨W₂, hW₂⟩ := linearBlockStandardPair_locImg_of_members c.hP1
     (node_mem_z3 c nd h0 ha ha2) (node_mem_z3 c nd h0 hb hb2) hW₁
   rw [hch.img a ha ha2, hch.img b hb hb2] at hW₂
-  exact exists_lin_of_map3' (not_three_dvd_card_center' c.hY.cop) c.d.ψ c.d.ker_le
+  exact Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center c.hY.cop) c.d.ψ c.d.ker_le
     (c.hY.pow3 _ (hch.fund a ha ha2)) (c.hY.pow3 _ (hch.fund b hb hb2)) ⟨W₂, hW₂⟩
 
 theorem LayerChain3.ne (hch : LayerChain3 c nd Rz RzM) (h0 : nd.J ⟨0, by omega⟩ = K) {a b : ℕ}

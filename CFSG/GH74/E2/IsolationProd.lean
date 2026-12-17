@@ -22,6 +22,7 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,10 +31,6 @@ namespace CFSG.GH74.E2
 open Subgroup
 
 section Aux
-
-private theorem sd16_center :
-    ∃ z : SD16M, z ≠ 1 ∧ z * z = 1 ∧ ∀ y : SD16M, y * z = z * y :=
-  Certificates.certificate5010
 
 private theorem quat_data {m : ℕ} [NeZero m] (hm : m = 2 ∨ m = 4) :
     QuaternionGroup.a (m : ZMod (2 * m)) ≠ 1 ∧
@@ -101,7 +98,7 @@ theorem isolation_direct_product
         apply eD.injective
         rw [h, heD]
       exact congrArg Subtype.val this
-  obtain ⟨z0, hz01, hz02, hz0c⟩ := sd16_center
+  obtain ⟨z0, hz01, hz02, hz0c⟩ := Certificates.certificate5010
   have hsK : ((eK.symm z0 : ↥SK) : G) ∈ SK := (eK.symm z0).2
   have hsK1 : ((eK.symm z0 : ↥SK) : G) ≠ 1 := by
     intro h
@@ -122,7 +119,7 @@ theorem isolation_direct_product
   have hcl : ∀ u ∈ SK ⊔ SD, orderOf u = 2 → ∃ c : G, c * t = t * c ∧ c⁻¹ * u * c ∈ SK ⊔ SD ∧
       ∀ s ∈ SK ⊔ SD, s * (c⁻¹ * u * c) = (c⁻¹ * u * c) * s := by
     intro u hu hu2
-    obtain ⟨k, hk, d, hd, hkd⟩ := (mem_sup_iff_of_commute hcommS).1 hu
+    obtain ⟨k, hk, d, hd, hkd⟩ := (mem_sup_iff_of_comm hcommS).1 hu
     subst hkd
     have hsq : (k * d) * (k * d) = 1 := by
       have := pow_orderOf_eq_one (k * d)
@@ -180,7 +177,7 @@ theorem isolation_direct_product
       · rw [e]
         exact mul_mem_sup_of_commute hsK hd
       · intro s hs
-        obtain ⟨k', hk', d', hd', hs'⟩ := (mem_sup_iff_of_commute hcommS).1 hs
+        obtain ⟨k', hk', d', hd', hs'⟩ := (mem_sup_iff_of_comm hcommS).1 hs
         subst hs'
         rw [e]
         have h1 : Commute k' ((eK.symm z0 : ↥SK) : G) := hsKc k' hk'

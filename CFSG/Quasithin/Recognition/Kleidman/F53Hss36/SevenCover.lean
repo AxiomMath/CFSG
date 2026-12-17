@@ -39,8 +39,8 @@ theorem card_map_edge {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ ∈ n
 theorem map_Qv_eq_map_edge {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ ∈ nbrs δ)
     {θ : ↥(stab δ) →* Perm (Fin 5)} (hθk : θ.ker = (Qv δ).subgroupOf (stab δ)) :
     ((Qv μ).subgroupOf (stab δ)).map θ = ((stab δ ⊓ stab μ).subgroupOf (stab δ)).map θ := by
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ hδ
-  have hδμ : δ ∈ nbrs μ := mem_nbrs_comm hμ
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ hδ
+  have hδμ : δ ∈ nbrs μ := S42B1.nbrs_symm hμ
   have hQμs : Qv μ ≤ stab δ := Qv_le_stab_of_mem_nbrs C.hA hδμ
   have hQδn : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) := le_normalizer_pCoreOf 2 (stab δ)
   have h28 : Qv μ ⊔ Qv δ = stab μ ⊓ stab δ := C.h28 C.hb1 μ δ hδμ (C.bAt_eq_of_true hvμ)
@@ -124,7 +124,7 @@ theorem exists_moves_point (h4 : Claim4Spec H M S) (hH8 : FactH8) (P : CritPath 
   have hb := C.hb5
   have hvδ := C.vtype_P_δ P
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
-  have hε : P.ε ∈ nbrs P.δ := mem_nbrs_comm (P.ε_adj (by omega))
+  have hε : P.ε ∈ nbrs P.δ := S42B1.nbrs_symm (P.ε_adj (by omega))
   have h7a := C.Wnn_le_of_claim4 h4 C.vtype_beta hvδ (C.dist_beta_P_δ P).le
     (C.dist_beta_P_ε P).le
   have hWδ : Wnn β ≤ stab P.δ := C.Wnn_le_stab_of_dist C.vtype_beta (C.dist_beta_P_δ P).le
@@ -146,7 +146,7 @@ theorem cover_eq (h4 : Claim4Spec H M S) (hH8 : FactH8) (P : CritPath α β α')
   have hvδ := C.vtype_P_δ P
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
   have hWδ : Wnn β ≤ stab P.δ := C.Wnn_le_stab_of_dist C.vtype_beta (C.dist_beta_P_δ P).le
-  have hQγ : Qv P.γ ≤ stab P.δ := Qv_le_stab_of_mem_nbrs C.hA (mem_nbrs_comm hγ)
+  have hQγ : Qv P.γ ≤ stab P.δ := Qv_le_stab_of_mem_nbrs C.hA (S42B1.nbrs_symm hγ)
   have hXs : Wnn β ⊔ Qv P.γ ≤ stab P.δ := sup_le hWδ hQγ
   obtain ⟨-, θ, -, hθs, hθk, -⟩ := C.exists_secData hvδ
   obtain ⟨p₀, hp₀, htr⟩ := exists_fix_trans_of_card_eight _ (C.card_map_edge hvδ hγ hθk)

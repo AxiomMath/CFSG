@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ComponentLayerPerfect
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PStability
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.Data.Nat.PrimeFin
 
 public section
 
@@ -191,7 +192,7 @@ theorem bender1970_1_4 {H : Subgroup G} (hH : HasAbelianSylowTwo H) {p : ℕ} (h
     rw [SetLike.mem_coe, Subgroup.mem_bot] at hy
     rw [hy, one_mul, mul_one]
   have hP₀n : IsNormalIn P₀ H := qCoreOf_normal_in H p
-  have hHP₀ : H ≤ Subgroup.normalizer (P₀ : Set G) := le_normalizer_of_isNormalIn hP₀n
+  have hHP₀ : H ≤ Subgroup.normalizer (P₀ : Set G) := GorensteinWalter.le_normalizer_of_isNormalIn_local hP₀n
   have hP₀p : IsPGroup p P₀ := qCoreOf_isPGroup H p
   have : Nontrivial P₀ := (Subgroup.nontrivial_iff_ne_bot P₀).mpr hP₀
   obtain ⟨D, hDc, -, hDexp, -, -, hker⟩ := supercritical_witness hp2 hP₀p

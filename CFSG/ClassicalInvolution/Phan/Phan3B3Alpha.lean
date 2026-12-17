@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.Phan3B3Twist
 public import CFSG.ClassicalInvolution.Phan.Phan3B3SpRel
 public import CFSG.ClassicalInvolution.Phan.PhanB10Family
 public import CFSG.ClassicalInvolution.Phan.Phan3ASound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

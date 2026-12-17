@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,16 +15,11 @@ section Squares
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_eq_mul_self_mul (a b : G) :
-    ⁅a, b⁆ = a * b * (a * b) * (b⁻¹ * a⁻¹ * b * (b⁻¹ * a⁻¹ * b)) * (b⁻¹ * b⁻¹) := by
-  rw [commutatorElement_def]
-  group
-
 theorem commutator_le_closure_mul_self (G : Type*) [Group G] :
     commutator G ≤ closure {x : G | ∃ y, y * y = x} := by
   rw [_root_.commutator_def, commutator_le]
   intro a _ b _
-  rw [commutatorElement_eq_mul_self_mul]
+  rw [commutatorElement_eq_mul_squares]
   exact mul_mem (mul_mem (subset_closure ⟨_, rfl⟩) (subset_closure ⟨_, rfl⟩))
     (subset_closure ⟨_, rfl⟩)
 

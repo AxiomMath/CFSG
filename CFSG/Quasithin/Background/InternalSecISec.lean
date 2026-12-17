@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Background.InternalSecTwo
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -71,11 +72,11 @@ theorem isQuasisimple_autOn (hLU : L ≤ Subgroup.normalizer (U : Set G))
     have : (QuotientGroup.mk l : ↥L ⧸ CFSG.pCore 2 ↥L) ∈ ρ.ker := by rw [h]; trivial
     exact this
   have h1 := CFSG.ComponentClassification.Quasisimple.range_quasisimple_of_ker_ne_top
-    (B1Red.isQuasisimple_to_open hq) ρ hker
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) ρ hker
   have e : ↥ρ.range ≃* ↥(autOn L U) :=
     (MulEquiv.subgroupCongr (MonoidHom.range_eq_top.2 hρ)).trans Subgroup.topEquiv
   exact B1Red.isQuasisimple_of_open
-    (CFSG.ComponentClassification.Components.quasisimple_of_equiv e.symm h1)
+    (Open.IsQuasisimple.of_mulEquiv e.symm h1)
 
 variable [Finite G]
 
@@ -152,7 +153,7 @@ variable {G : Type} [Group G]
 theorem two_of_sup {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) : ∀ y ∈ L ⊔ T, ∃ e : ℕ, y ^ 2 ^ e ∈ L := by
   intro y hy
-  obtain ⟨l, hl, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).1 hy
+  obtain ⟨l, hl, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).1 hy
   have key : ∀ n : ℕ, (l * t) ^ n * (t ^ n)⁻¹ ∈ L := by
     intro n
     induction n with
@@ -171,9 +172,6 @@ theorem two_of_sup {L T : Subgroup G} (hT : IsPGroup 2 ↥T)
   refine ⟨e, ?_⟩
   have := key (2 ^ e)
   rwa [he', inv_one, mul_one] at this
-
-theorem open_pCore_eq (p : ℕ) (H : Type*) [Group H] : CFSG.Open.pCore p H = CFSG.pCore p H :=
-  CFSG.RankThreeCoreUniqueness.Helpers.pCore_eq_sSup (G := H) p
 
 theorem pCoreOf_le_centralizer_of_isPrimeReduced {V M X : Subgroup G} (hVM : V ≤ M)
     (hR : IsPrimeReduced 2 (V.subgroupOf M)) (hX : IsSubnormal X M) :

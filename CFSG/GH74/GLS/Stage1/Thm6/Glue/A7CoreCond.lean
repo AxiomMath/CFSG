@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.A7Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,17 +19,6 @@ local notation "A₇" => alternatingGroup (Fin 7)
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem zpowers_sq_one {x : G} (hx : x * x = 1) : ∀ b ∈ Subgroup.zpowers x, b * b = 1 := by
-  intro b hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hx, one_zpow]
-
-theorem isEA_subgroupOf' {X : Type*} [Group X] {H V : Subgroup X} (hV : Dihedral.IsEA V) :
-    Dihedral.IsEA (V.subgroupOf H) := by
-  intro a ha
-  have ha' : (a : X) ∈ V := ha
-  refine ⟨Subtype.ext ((hV _ ha').1), fun b hb => Subtype.ext ((hV _ ha').2 _ hb)⟩
 
 end Generic
 
@@ -103,7 +97,7 @@ theorem Rd_dihedral (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = zpowers x)
       intro a ha b hb
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (show Commute a x from hxC a (hP'C a ha)) k).eq
-    obtain ⟨p', hp', b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hpRd
+    obtain ⟨p', hp', b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcomm).1 hpRd
     have hbQ : b ∈ Q := by rw [hQ]; exact hb
     refine ⟨⟨p', hp'⟩, Subtype.ext ?_⟩
     show ρ p' = a
@@ -135,7 +129,7 @@ theorem elemAb8_data [Finite G] (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = z
     have hE₁C : E ⊔ zpowers x ≤ C := sup_le hEC (zpowers_le.2 hxC')
     have hE₁ : IsElemAb2 (E ⊔ zpowers x) := by
       intro g hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hg
+      obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcomm).1 hg
       have hbb := zpowers_sq_one hx b hb
       have haa := (hE a ha).1
       have hab := hcomm a ha b hb
@@ -145,7 +139,7 @@ theorem elemAb8_data [Finite G] (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = z
           _ = (a * a) * (b * b) := by simp only [mul_assoc]
           _ = 1 := by rw [haa, hbb, mul_one]
       · intro g' hg'
-        obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hg'
+        obtain ⟨a', ha', b', hb', rfl⟩ := (reduce_mem_sup_of_commute hcomm).1 hg'
         have h1 : a * a' = a' * a := (hE a ha).2 a' ha'
         have h2 : b * b' = b' * b := by
           obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
@@ -164,7 +158,7 @@ theorem elemAb8_data [Finite G] (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = z
     have heq : E = E ⊔ zpowers x :=
       Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hc]; simpa using hcard)
     rw [heq]
-    exact mem_sup_right (mem_zpowers x)
+    exact Subgroup.mem_sup_right (mem_zpowers x)
   have hchar : ∀ t ∈ T, t ∈ E ↔ ρ t ∈ h.img E hEC := by
     intro t ht
     constructor
@@ -195,7 +189,7 @@ theorem elemAb8_data [Finite G] (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = z
       exact h.rho_Q this
   have hxorder : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
   have hkercard : Nat.card Φ.ker = 2 := by
-    rw [hker, card_subgroupOf (zpowers_le.2 hxE), Nat.card_zpowers, hxorder]
+    rw [hker, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (zpowers_le.2 hxE), Nat.card_zpowers, hxorder]
   have h1 := Subgroup.card_mul_index Φ.ker
   rw [Subgroup.index_ker, hkercard, hc] at h1
   show Nat.card Φ.range = 4
@@ -218,7 +212,7 @@ theorem E8_two [Finite G] (h : Abs C T P Q Rd ρ Tp f) {x : G} (hQ : Q = zpowers
     obtain ⟨-, hchar, hEA, hcard⟩ := h.elemAb8_data hQ hrk hx hx1 hxC hxT hET hE hc
     have hEC := hET.trans h.T_le_C
     have hle : h.img E hEC ≤ Tp ⊓ A₇ := h.img_le_Pbar hEC (hRd E hET hE)
-    exact ⟨hEC, hchar, isEA_subgroupOf' hEA, by rw [card_subgroupOf hle]; exact hcard⟩
+    exact ⟨hEC, hchar, isEA_subgroupOf' hEA, by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hle]; exact hcard⟩
   obtain ⟨hC₁, hch₁, hEA₁, hcard₁⟩ := data E₁ hT₁ h₁ c₁
   obtain ⟨hC₂, hch₂, hEA₂, hcard₂⟩ := data E₂ hT₂ h₂ c₂
   obtain ⟨hC₃, hch₃, hEA₃, hcard₃⟩ := data E₃ hT₃ h₃ c₃
@@ -270,7 +264,7 @@ theorem cent_Rd_mem (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ :
     intro a ha b hb
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
     exact (Commute.zpow_right (show Commute a x from hxC a (h.P_le_C ha)) k).eq
-  obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 huPQ
+  obtain ⟨p, hp, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcomm).1 huPQ
   have hpc : ∀ q ∈ P, p * q = q * p := by
     intro q hq
     have h1 := hcent q hq
@@ -282,10 +276,10 @@ theorem cent_Rd_mem (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ :
         _ = q * (p * b) := h1
         _ = q * p * b := by rw [mul_assoc]
     exact mul_right_cancel this
-  have hb' : b ∈ zpowers x ⊔ zpowers z := mem_sup_left hb
+  have hb' : b ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_left hb
   rcases h.central_eq hz hp hpc with h1 | h1
   · rw [h1, one_mul]; exact hb'
-  · rw [h1]; exact mul_mem (mem_sup_right (mem_zpowers z)) hb'
+  · rw [h1]; exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) hb'
 
 theorem T_normal (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ : Q = zpowers x)
     (hΩ : omega1 T ≤ Rd) (hx : x * x = 1) (hxT : x ∈ T) (hxC : ∀ c ∈ C, c * x = x * c) :
@@ -344,7 +338,7 @@ theorem T_normal (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ : Q 
       rw [h.rho_mul ft hftC ft hftC, hρft, h.sp.f_sq]⟩
     have hftx : ft * ft = x := by
       have hfsq' : ft * ft ∈ zpowers x := by rw [← hQ]; exact hfsq
-      rcases zpowers_cases hx hfsq' with h1 | h1
+      rcases mem_zpowers_involution hx hfsq' with h1 | h1
       · exfalso
         have hmem : ft ∈ omega1 T := Subgroup.subset_closure ⟨hftT, h1⟩
         have := ((h.mem_Rd ft).1 (hΩ hmem)).2
@@ -416,10 +410,10 @@ theorem T_normal (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ : Q 
     · apply le_antisymm (sup_le h.Rd_le_T (zpowers_le.2 hftT))
       intro t ht
       rcases hdecomp t ht with h1 | h1
-      · exact mem_sup_left h1
+      · exact Subgroup.mem_sup_left h1
       · have : t = (t * ft⁻¹) * ft := by group
         rw [this]
-        exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers ft))
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers ft))
     · intro w hw _
       have hwT' := hwT w hw
       have hwf' := hwf w hw
@@ -430,7 +424,7 @@ theorem T_normal (h : Abs C T P Q Rd ρ Tp f) {x z : G} (hz : HZ T P z) (hQ : Q 
       have hQmem : w * b * w⁻¹ * b⁻¹ ∈ Q := (h.mem_Q _).2
         ⟨T.mul_mem (T.mul_mem (T.mul_mem hwT' hbT) (T.inv_mem hwT')) (T.inv_mem hbT), hcomm⟩
       rw [hQ] at hQmem
-      exact mem_sup_left hQmem
+      exact Subgroup.mem_sup_left hQmem
     · intro _ t ht hcent
       rcases hdecomp t ht with h1 | h1
       · exact ⟨t, h.cent_Rd_mem hz hQ hxC h1 hcent, 1, one_mem _, one_pow _, (mul_one t).symm⟩

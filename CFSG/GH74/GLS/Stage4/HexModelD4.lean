@@ -6,9 +6,7 @@ public import CFSG.LieType.Steinberg.TwistedD4.Quasisimple
 public import CFSG.Timmesfeld.RankTwo.ModelD43Weyl
 public import CFSG.CharacterTheory.Blocks.Defs
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LieType.BorelTits.CompleteFlag
-public import CFSG.LieType.TitsSimplicity
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
@@ -36,7 +34,7 @@ theorem card_fixedField_of_cube {K : Type} [Field K] [Finite K] (σ : K →+* K)
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let σE : K ≃+* K :=
     RingEquiv.ofBijective σ ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
-  let σA : K ≃ₐ[ZMod p] K := AlgEquiv.ofRingEquiv (f := σE) (fun x =>
+  let σA : K ≃ₐ[ZMod p] K := AlgEquiv.ofCommutes (e := σE) (fun x =>
     DFunLike.congr_fun (RingHom.ext_zmod (σ.comp (algebraMap (ZMod p) K))
       (algebraMap (ZMod p) K)) x)
   have hσA : ∀ c, σA c = σ c := fun c => rfl

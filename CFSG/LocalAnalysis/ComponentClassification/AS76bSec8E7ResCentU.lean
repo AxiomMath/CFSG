@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF4Perfect
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7LineTransport
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcResCent
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.SeitzReduction.E6Pilot (rootProd RootCommFamily conjCoeff)
 open scoped commutatorElement
 
 local instance e7ResCentUNeZeroRank : NeZero Tag.E7.rank := ⟨by decide⟩
-
-theorem commutatorElement_mul_left_eq_three {G : Type*} [Group G] (x y z : G) :
-    ⁅x * y, z⁆ = ⁅x, ⁅y, z⁆⁆ * ⁅y, z⁆ * ⁅x, z⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 theorem sum_map_single_apply_ite {K : Type} [Field K] {l : List (Fin Tag.E7.rank → ℤ)}
     (hnd : l.Nodup) (β₀ : Fin Tag.E7.rank → ℤ) (v : K) :
@@ -408,7 +404,7 @@ theorem uThree [CharP K 2] {a b bp β₁ β₂ β₃ : Fin Tag.E7.rank → ℤ}
       pinnedX .E7 K β₃ t * pinnedX .E7 K β₁ t * pinnedX .E7 K β₂ t := by
   simp only [uThreeB, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, e1⟩, h2⟩, e2⟩, h3⟩, e3⟩ := h
-  rw [commutatorElement_mul_left_eq_three, commutator_pinnedX_one h1 e1,
+  rw [gmp_comm_mul_comm, commutator_pinnedX_one h1 e1,
     commutator_pinnedX_one h3 e3, commutator_pinnedX_one h2 e2]
 
 theorem pinnedElt_mem_commutator_of {g : adjointGroup .E7 K} (hg : g ∈ uF4AS K)
@@ -437,7 +433,7 @@ theorem uOffPairL [CharP K 2] {g : adjointGroup .E7 K} (hg : g ∈ uF4AS K)
   simp only [uOffPairLB, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨hbp, h1⟩, h2⟩, e⟩ := h
   refine pinnedElt_mem_commutator_of hg hbp t ?_
-  rw [hgab, commutatorElement_mul_left_eq_three,
+  rw [hgab, gmp_comm_mul_comm,
     commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_of_commuteB h1 1 t),
     commutatorElement_one_right, one_mul, one_mul, commutator_pinnedX_one h2 e]
 
@@ -449,7 +445,7 @@ theorem uOffPairR [CharP K 2] {g : adjointGroup .E7 K} (hg : g ∈ uF4AS K)
   simp only [uOffPairRB, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hbp, h1⟩, h2⟩, h3⟩, e⟩ := h
   refine pinnedElt_mem_commutator_of hg hbp t ?_
-  rw [hgab, commutatorElement_mul_left_eq_three, commutator_pinnedX_one h1 e,
+  rw [hgab, gmp_comm_mul_comm, commutator_pinnedX_one h1 e,
     commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_of_commuteB h3 1 t),
     commutatorElement_eq_one_iff_commute.2 (commute_pinnedX_of_commuteB h2 1 t), one_mul,
     mul_one]
@@ -558,7 +554,7 @@ theorem radicalAS_le_commutator_sup [CharP K 2] :
   have hL : ∀ t : K, EPilot.pinnedElt .E7 uφ t * EPilot.pinnedElt .E7 uψ t *
       EPilot.pinnedElt .E7 uθ t ∈ S := fun t => by
     rw [← e7FrameElt_uFrame]
-    exact mem_sup_right (e7FrameElt_mem_e7FrameLine uFrame t)
+    exact Subgroup.mem_sup_right (e7FrameElt_mem_e7FrameLine uFrame t)
   have hθ : ∀ t : K, EPilot.pinnedElt .E7 uθ t ∈ S := fun t => by
     rw [← inv_mul_cancel_left (EPilot.pinnedElt .E7 uφ t * EPilot.pinnedElt .E7 uψ t)
       (EPilot.pinnedElt .E7 uθ t)]

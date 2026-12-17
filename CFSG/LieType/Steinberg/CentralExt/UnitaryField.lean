@@ -103,3 +103,35 @@ theorem exists_norm_one_orderOf_eq :
     exact Nat.mul_div_cancel_left _ (by omega)
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.SU4Pattern
+open CFSG.LieType.BorelTits
+open CFSG.LieType.Steinberg
+variable {K : Type} [Field K] [Finite K] {p : ℕ} {f : ℕ} [Fact p.Prime] [CharP K p]
+
+public theorem exists_sqrt_neg_one_three (hK : Nat.card K = (p ^ f) ^ 2) (hq3 : p ^ f % 4 = 3) :
+    ∃ ι : K, ι * ι = -1 ∧ unitaryInvolution K p f ι = -ι := by
+  classical
+  have := Fintype.ofFinite K
+  have hsq : IsSquare (-1 : K) := by
+    rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hK, Nat.pow_mod, hq3]
+    norm_num
+  obtain ⟨ι, hι⟩ := hsq
+  have hι' : ι * ι = -1 := hι.symm
+  set σ := unitaryInvolution K p f with hσ
+  refine ⟨ι, hι', ?_⟩
+  have h1 : σ ι * σ ι = -1 := by rw [← map_mul, hι', map_neg, map_one]
+  have h2 : (σ ι - ι) * (σ ι + ι) = 0 := by linear_combination h1 - hι'
+  rcases mul_eq_zero.mp h2 with h | h
+  · exfalso
+    have hfix : ι ∈ fixedSubfield K p f := mem_fixedSubfield.2 (sub_eq_zero.mp h)
+    have := Fintype.ofFinite (fixedSubfield K p f)
+    have hsq' : IsSquare (-1 : fixedSubfield K p f) := ⟨⟨ι, hfix⟩, Subtype.ext (by
+      simpa using hι'.symm)⟩
+    rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, card_fixedSubfield hK] at hsq'
+    exact hsq' hq3
+  · exact eq_neg_of_add_eq_zero_left h
+
+end CFSG.ClassicalInvolution.RouteD.SU4Pattern

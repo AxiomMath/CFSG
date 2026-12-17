@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4CGlue
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Ncl
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4L34
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt43E
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -61,7 +63,7 @@ theorem inf_centralizer_eq_bot_of_card_three {X : Subgroup A} {a : A} (h3 : Nat.
     have hle : X ≤ X ⊓ centralizer ({a} : Set A) := Subgroup.subgroupOf_eq_top.mp h
     rw [← hcomm, eq_bot_iff, Subgroup.commutator_le]
     intro x hx w hw
-    rcases mem_zpowers_involution ha2 hw with rfl | rfl
+    rcases zpowers_cases ha2 hw with rfl | rfl
     · simp
     · have h' := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp (hle hx)).2
       rw [Subgroup.mem_bot]
@@ -72,7 +74,7 @@ theorem case_d (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A a p X}
   have : Fact p.Prime := ⟨c.A4.prime⟩
   obtain ⟨hk, hPGL, hLie, hX3, hCzCX, hL2, hCent⟩ := hd
   have hLieHat : LieModel (Hat J) .PSL 3 2 2 :=
-    Transport.lieModel_of_mulEquiv (secJ_equiv d.hyp).some hLie
+    LieModel.of_mulEquiv (secJ_equiv d.hyp).some hLie
   have hf : ∀ c' : A, orderOf c' = 2 → c' ∈ centralizer (J : Set A) → False :=
     fun c' h1 h2 => F.f3 A a c.sec J d.comp 2 2 Nat.prime_two (by norm_num) (Or.inr (by norm_num))
       hLieHat c' h1 h2
@@ -114,7 +116,7 @@ theorem case_d (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A a p X}
   have hker : (secPsi a X J).ker = ⊥ := secPsi_ker_eq_bot d.hyp hN1
   have hXC : X ⊓ centralizer (J : Set A) = ⊥ := by
     have hb := c.b41
-    rw [hR2, bot_sup_eq, layer_eq_of_unique d.comp hcomp1] at hb
+    rw [hR2, bot_sup_eq, Ivk8.P2S2.layer_eq_of_forall_eq d.comp hcomp1] at hb
     exact hb
   have hX3A : Nat.card ↥X = 3 := (card_X_eq_secX_of_chi d.hyp hXC).trans hX3
   have hKX : secX a X J ⊓ secJ a X J = ⊥ := by
@@ -131,7 +133,7 @@ theorem case_d (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A a p X}
       omega
   have hN : pPrimeCore 2 ↥(secY a X J) = ⊥ := pPrimeCore_secY_eq_bot d hJn hker hXC hKX
   have hLieJ : LieModel ↥J .PSL 3 2 2 :=
-    Transport.lieModel_of_mulEquiv (secPsiEquiv d.hyp hN1).symm hLie
+    LieModel.of_mulEquiv (secPsiEquiv d.hyp hN1).symm hLie
   have hP : (J ⊔ centralizer (J : Set A) ⊔ X).Normal := by
     have := hJn
     exact hOut A J hLieJ X hX3A
@@ -255,7 +257,7 @@ theorem case_d (F : E4Hyp G z k) (hOut : L34DiagClosure) {c : E4Ctx G z A a p X}
   have hIsL2 : IVK.IsL2 ↥(J ⊓ centralizer ({a} : Set A)) (fun q => q = 4) := by
     have e := secImgEquiv hN hSa
     rw [himgCa] at e
-    exact Transport.isL2_of_mulEquiv e.symm hL2
+    exact P27.QId.isL2_of_mulEquiv e.symm hL2
   have hXZ : X ⊔ zpowers a ≤ secY a X J := sup_le hXY (zpowers_le.mpr (z_mem_secY a X J))
   have hcentr : (J ⊔ X ⊔ zpowers a) ⊓ centralizer ((J ⊓ centralizer ({a} : Set A) : Subgroup A) : Set A) =
       X ⊔ zpowers a := by

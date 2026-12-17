@@ -29,40 +29,13 @@ theorem i271h_primeCore_eq_bot {p : ℕ} (hO : GLAPPrimeCore p X = ⊥) {K : Sub
 
 end PrimeCore
 
-theorem i271h_center_isPGroup {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
-    (hO : GLAPPrimeCore p Y = ⊥) : IsPGroup p (Subgroup.center Y) := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk]
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos g).ne' p hp.ne_one
-  refine ⟨k, ?_⟩
-  have hy : orderOf (g ^ (p ^ k)) = m := by
-    rw [orderOf_pow_of_dvd (pow_ne_zero _ hp.ne_zero) (hkm ▸ dvd_mul_right _ _), hkm,
-      Nat.mul_div_cancel_left _ (pow_pos hp.pos _)]
-  have hnormal : (Subgroup.zpowers (g ^ (p ^ k))).Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ hg _))
-  have hcop : Nat.Coprime p (Nat.card (Subgroup.zpowers (g ^ (p ^ k)))) := by
-    rw [Nat.card_zpowers, hy]
-    exact (Nat.Prime.coprime_iff_not_dvd hp).2 hm
-  have hle : Subgroup.zpowers (g ^ (p ^ k)) ≤ GLAPPrimeCore p Y := le_sSup ⟨hnormal, hcop⟩
-  rw [hO] at hle
-  have h1 : g ^ (p ^ k) = 1 := Subgroup.mem_bot.mp (hle (Subgroup.mem_zpowers _))
-  rw [h1, orderOf_one] at hy
-  rw [hkm, ← hy, mul_one]
-
 theorem i271h_pCore_three_eq_center {Y : Type} [Group Y] [Finite Y]
     (hq : CFSG.Open.IsQuasisimple Y) (hO : GLAPPrimeCore 3 Y = ⊥) :
     CFSG.pCore 3 Y = Subgroup.center Y := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine le_antisymm (Proving.pCore_three_le_center_of_quasisimple hq) ?_
+  refine le_antisymm (Lemma210Ns.KQ1_pCore_le_center hq) ?_
   exact CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCore 3 _ inferInstance
     (i271h_center_isPGroup Nat.prime_three hO)
-
-theorem i271h_pRank_coe {G : Type*} [Group G] [Finite G] (p : ℕ) (H : Subgroup G) :
-    CFSG.pRank p ↥H = CFSG.Open.pRank p H :=
-  (CFSG.SectionRank.pRank_eq_open_pRank_top p H).trans
-    (CFSG.SectionRank.pRank_eq_pRank_top_subgroup H).symm
 
 section GOne
 
@@ -123,3 +96,19 @@ theorem i271h_autOrderIn_eq_relIndex {B K : Subgroup X} (hBN : B ≤ Subgroup.no
 end Aut
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+
+public theorem card_of_isLTwoTwentySeven {X : Type} [Group X] (h : IsLTwoTwentySeven X) :
+    Nat.card X = 9828 := by
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
+  rw [Nat.card_congr e.toEquiv,
+    CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd (by rw [hF]; decide), hF]
+  norm_num
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted

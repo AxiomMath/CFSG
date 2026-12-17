@@ -12,7 +12,6 @@ public import CFSG.LieType.Steinberg.CentralExt.FieldThreeE7Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Three
 public import CFSG.ClassicalInvolution.Q3.OddCoreCentral
 public import CFSG.ClassicalInvolution.Q3.Q3NTAlpha
-public import CFSG.ClassicalInvolution.Q3.Q3OFAlg
 public import CFSG.ClassicalInvolution.Q3.Q3OFUnique
 public import CFSG.ClassicalInvolution.Q3.Q3TY1
 public import CFSG.ClassicalInvolution.Q3.Q3URDict
@@ -24,6 +23,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WMain
 public import CFSG.ClassicalInvolution.Q3.RankThreeBootstrap
 public import CFSG.LieType.Steinberg.CentralExt.POmegaMinusMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
+public import CFSG.ClassicalInvolution.Q3.Q3OFStmt
 
 set_option linter.unusedSectionVars false
 

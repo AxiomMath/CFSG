@@ -21,7 +21,7 @@ theorem sec715Irr_of_leaves (hExt : Ext1VanishingD4Statement)
   have hA := sec7AExistsStatement_unconditional
   have hCent : Sec715CentStatement :=
     sec715Cent_of_parts h34 h310chi stroth51Statement_unconditional stroth52aStatement_holds hA
-      sec7ZCardStatement_holds sec7VtIrredStatement_holds sec7CVStatement_holds
+      sec7ZCardStatement_holds CFSG.RankThree.GF2n.Stroth80.sec7VtIrred_holds sec7CVStatement_holds
       sec7SchurStatement_holds
   exact sec715Irr_of_configs h34 stroth310RootStatement_unconditional h310chi
     stroth51Statement_unconditional stroth52aStatement_holds stroth52bStatement_holds

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310C
 public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8313
 public import CFSG.Quasithin.Vol2.Ch8Input812Proved
 public import CFSG.Quasithin.Background.HL3WrOff
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_model_sylU {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I)
     rw [he] at h1
     exact h1.symm.trans card_img
   have hfac : (2 ^ 6 * 441 : ℕ).factorization 2 = 6 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hS : Nat.card ↥(autI hV (T ⊓ fsuL0 T L)) = 2 ^ 6 := by
@@ -274,14 +276,14 @@ theorem stmt8_3_11_of
   have hTX : T ≤ Subgroup.normalizer (ch83X T L z : Set G) := fun t ht => by
     have h1 : t ∈ Subgroup.normalizer
         ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (hTM ht) (Subgroup.le_normalizer (hTz ht))
+      mem_normalizer_inf_of_mem (hTM ht) (Subgroup.le_normalizer (hTz ht))
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [ch83X, E1.map_twoResidual, h1]
   have hKzM : ¬ ch83Kz T L z ≤ fsuM T L := fun h => h1b.2.1 (sup_le h hTM)
   have hB : ch83X T L z ⊔ (T ⊓ ch83Kz T L z) ≤ fsuM T L := sup_le hXM (inf_le_left.trans hTM)
   have hA5 : Nonempty (OTwoQuot K ≃* alternatingGroup (Fin 5)) := by
-    obtain ⟨e₅⟩ := Ch8310.a5_of_sl24 hF4
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥K).symm).trans
+    obtain ⟨e₅⟩ := S153D.nonempty_SL_two_four_equiv_alt_five hF4
+    exact ⟨(QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K).symm).trans
       (eF.trans e₅)⟩
   obtain ⟨e₁, he₁, hz, hez⟩ := exists_model_eW00 hyp hV hrow hz1 hzV
   obtain ⟨-, -, kX, hkX⟩ := Ch8310.borel_setting (mem_cComp_iff.mpr hKC) (hTsyl _ hTz) hsT hsN
@@ -353,7 +355,7 @@ theorem stmt8_3_11_of
     have hsup : (A ⊓ Subgroup.centralizer (fsuV T I : Set G)) ⊔ fsuV T I ≤
         fsuM T L ⊓ Subgroup.centralizer (U : Set G) := sup_le (inf_le_left.trans hAX) hVX
     have hsupel : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (fsuV T I : Set G)) ⊔ fsuV T I) :=
-      B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hAel) hV
+      B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hAel) hV
         fun c hc v hv => (Subgroup.mem_centralizer_iff.1 hc.2 v hv).symm
     have hcard := card_le_two_mul_card_autI hV hAel hAN (by
       have h1 := hAmax _ hsup hsupel

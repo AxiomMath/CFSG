@@ -5,6 +5,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Bas
 public import CFSG.ClassicalInvolution.Sp62Rec.FourLift
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalizedSylowContainment
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -35,7 +38,7 @@ theorem le_twoLocalPrimeRank_of_quotient {G : Type} [Group G] [Finite G] {N : Su
   set H : Subgroup G := X.comap π with hH
   have hcardH : Nat.card H = Nat.card X * Nat.card N := by
     rw [hH]
-    exact CFSG.ClassicalInvolution.Sp62Rec.natCard_comap_mk N X
+    exact card_comap_mk N X
   obtain ⟨B, hBle, hBelem, hBcard⟩ :=
     CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.exists_elemAbelian_lift hr
       (by rw [hπ, QuotientGroup.ker_mk']; exact hrN)
@@ -56,7 +59,7 @@ theorem le_twoLocalPrimeRank_of_quotient {G : Type} [Group G] [Finite G] {N : Su
     · exact (hr.coprime_iff_not_dvd).2 hrN
   obtain ⟨S, -, hSnorm⟩ :=
     CFSG.SignalizerFunctor.Helpers.normalized_pgroup_actor_sylow_containing r 2 hr
-      Nat.prime_two B H ⊥ (isPGroup_of_isElemAbelian hBelem) hBnle hcoprime bot_le
+      Nat.prime_two B H ⊥ (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBelem) hBnle hcoprime bot_le
       (IsPGroup.of_bot (p := 2)) (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have hP2 : IsPGroup 2 ((S : Subgroup H).map H.subtype) := S.isPGroup.map H.subtype
   have h2H : 2 ∣ Nat.card H := by
@@ -120,7 +123,7 @@ theorem twoLocalPrimeRank_le_of_quotient {G : Type} [Group G] [Finite G] {N : Su
   rintro k ⟨M, hM, rfl⟩
   obtain ⟨P, hPne, hP2, rfl⟩ := hM
   obtain ⟨E, hEM, hE, hEcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained r hr
+    PreuniquenessRankFour.Helpers.pRank_attained r hr
       (Subgroup.normalizer (P : Set G))
   have hEker : E ⊓ π.ker = ⊥ := by
     rw [hπker]

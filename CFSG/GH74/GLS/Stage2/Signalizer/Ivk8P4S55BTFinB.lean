@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLinkZ
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTRk
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrImg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +29,7 @@ theorem cellV_of_finCellB (hInv : InvSec) {F : (Y : Type) → [Group Y] → Prop
   have hs : IsSimpleGroup (↥J ⧸ center ↥J) := hJ.1.2.1
   obtain ⟨hbad, hfin⟩ := hF k hd.u.kind _ hs hFJ
   obtain ⟨hJn, hJC, -⟩ := EL3.hbarComp_of_bad hInv h.ctx H hJ hbad
-  have hZ : center ↥J = ⊥ := EL3.center_eq_bot_of_centralizer_eq_bot hJC
+  have hZ : center ↥J = ⊥ := kdSporC_center_eq_bot hJC
   have hp : p.Prime := prime h
   have hpf : Fact p.Prime := ⟨hp⟩
   have hgH : g ∈ H := g_mem_H h
@@ -55,7 +57,7 @@ theorem cellV_of_finCellB (hInv : InvSec) {F : (Y : Type) → [Group Y] → Prop
   have hQH : Q₁ ≤ H := hd.Q₁_le.trans hIH
   have hUf := isFourSubgroup_map_barIn hd.u.four hUH hφi
   have hQf := isFourSubgroup_map_barIn hd.Q₁_four hQH hφi
-  have hQI : (barIn H Q₁).map φ ≤ (barIn H I).map φ := map_mono (L52Two.barIn_mono hd.Q₁_le)
+  have hQI : (barIn H Q₁).map φ ≤ (barIn H I).map φ := map_mono (Final.Thm6.barIn_mono hd.Q₁_le)
   have hUQ : (barIn H (L52Two.U4 z t)).map φ ⊓ (barIn H Q₁).map φ = ⊥ := by
     rw [← Subgroup.map_inf_eq _ _ φ hφi, barIn_inf_eq_bot hd.u.four hd.Q₁_four
       (fun u hu w hw => (Subgroup.mem_centralizer_iff.mp (Q₁_le_centralizer hd hw) u hu))
@@ -71,13 +73,13 @@ theorem cellV_of_finCellB (hInv : InvSec) {F : (Y : Type) → [Group Y] → Prop
   have hUX : (barIn H (L52Two.U4 z t)).map φ ≤
       normalizer (((barIn H P).map φ : Subgroup _) : Set (MulAut _)) := by
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-    exact mem_normalizer_map_br φ (mem_normalizer_map_br ν
-      (mem_normalizer_subgroupOf ((hd.u.U_le_T.trans (T_norm h)) hu)))
+    exact map_mem_normalizer φ (map_mem_normalizer ν
+      (ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem ((hd.u.U_le_T.trans (T_norm h)) hu)))
   have hIX : (barIn H I).map φ ≤
       normalizer (((barIn H P).map φ : Subgroup _) : Set (MulAut _)) := by
     rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
-    exact mem_normalizer_map_br φ (mem_normalizer_map_br ν
-      (mem_normalizer_subgroupOf (hd.i.norm_P hi)))
+    exact map_mem_normalizer φ (map_mem_normalizer ν
+      (ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem (hd.i.norm_P hi)))
   have hXp : IsPGroup p ↥((barIn H P).map φ) := (map_isPGroup ν (P_pgroup h)).map φ
   have hbX : b ∈ (barIn H P).map φ :=
     ⟨ν ⟨g, hgH⟩, ⟨⟨g, hgH⟩, Subgroup.mem_subgroupOf.mpr (g_mem h), rfl⟩, rfl⟩

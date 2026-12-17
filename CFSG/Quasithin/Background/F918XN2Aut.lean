@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918X0
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,25 +68,6 @@ end SemilinearType
 
 section TwoElements
 
-theorem eq_zero_or_one_of_card_two {F : Type} [Field F] (hF : Nat.card F = 2) (x : F) :
-    x = 0 ∨ x = 1 := by
-  by_contra hx
-  push Not at hx
-  obtain ⟨hx0, hx1⟩ := hx
-  have hfin : Finite F := Nat.finite_of_card_ne_zero (by omega)
-  have hinj : Function.Injective (![0, 1, x] : Fin 3 → F) := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
-  omega
-
-theorem ringEquiv_apply_of_card_two {F : Type} [Field F] (hF : Nat.card F = 2) (σ : F ≃+* F)
-    (x : F) : σ x = x := by
-  rcases eq_zero_or_one_of_card_two hF x with rfl | rfl
-  · simp
-  · simp
-
 variable {n : ℕ} {K : Type} [Field K]
 
 theorem exists_conj_of_isSemilinearAut_card_two (hK : Nat.card K = 2)
@@ -95,14 +77,14 @@ theorem exists_conj_of_isSemilinearAut_card_two (hK : Nat.card K = 2)
   have hdet : (A : Matrix (Fin n) (Fin n) K).det = 1 := by
     have hu : IsUnit (A : Matrix (Fin n) (Fin n) K).det :=
       (Matrix.isUnit_iff_isUnit_det _).mp A.isUnit
-    rcases eq_zero_or_one_of_card_two hK (A : Matrix (Fin n) (Fin n) K).det with h | h
+    rcases eq_zero_or_eq_one_of_card hK (A : Matrix (Fin n) (Fin n) K).det with h | h
     · exact absurd h hu.ne_zero
     · exact h
   have hσ : ∀ g : SpecialLinearGroup (Fin n) K,
       (g : Matrix (Fin n) (Fin n) K).map σ = (g : Matrix (Fin n) (Fin n) K) := by
     intro g
     ext i j
-    exact ringEquiv_apply_of_card_two hK σ _
+    exact StandardType.ringEquiv_apply_eq_of_card_two hK σ _
   let a : SpecialLinearGroup (Fin n) K := ⟨A, hdet⟩
   refine ⟨a, MulEquiv.ext fun g => ?_⟩
   apply SpecialLinearGroup.toGL_injective

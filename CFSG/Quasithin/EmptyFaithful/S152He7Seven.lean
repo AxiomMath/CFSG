@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152He7Nat
 public import CFSG.Quasithin.EmptyFaithful.S152He6AutL2
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem pureShapeSeven_of_b42
   have hfam : FamPSL ↥P.A := Or.inr ⟨7, Nat.prime_seven, by norm_num, ⟨e7⟩⟩
   have hK : Vb ⊓ (P.A ⊔ P.A') ≠ ⊥ := by
     intro hK
-    obtain ⟨v, hvV, hv1, hvc⟩ := exists_central_of_normal hT2 hVT hVn hVne
+    obtain ⟨v, hvV, hv1, hvc⟩ := exists_mem_inf_center hT2 hVT hVn hVne
     have hvK := P.caseB_mem autL2SylowInner_holds hAX hA'X hTX hT2 hconj2 hXKT hO2 hτ hτA hfam
       (hVT hvV) hvc
     have : v ∈ Vb ⊓ (P.A ⊔ P.A') := ⟨hvV, hvK⟩

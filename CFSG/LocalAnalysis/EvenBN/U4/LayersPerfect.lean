@@ -15,7 +15,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (card_sup_mul_card_inf_eq)
 open scoped commutatorElement
 
 theorem exists_eq_inv_mul_conj_of_inf_centralizer_eq_bot {G : Type*} [Group G] [Finite G]

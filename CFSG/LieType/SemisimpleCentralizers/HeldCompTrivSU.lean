@@ -4,6 +4,7 @@ public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSL
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -51,7 +52,7 @@ theorem hct_comp_top_statedSU {a Q : ℕ} {M : Type} [Field M] [Finite M]
   rcases Nat.lt_or_ge a 2 with ha | ha
   ·
     have : Subsingleton ↥(StatedSU a (p ^ k) M) := by
-      have := hct_subsingleton_statedSL_of_le_one (K := M) (d := a) (by omega)
+      have := LocalAnalysis.UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := M) (n := a) (by omega)
       refine ⟨fun x y => ?_⟩
       have h := Subsingleton.elim (α := ↥(StatedSL a M))
         ⟨x.1, statedSU_le_statedSL a (p ^ k) M x.2⟩ ⟨y.1, statedSU_le_statedSL a (p ^ k) M y.2⟩
@@ -68,11 +69,11 @@ theorem hct_comp_top_statedSU {a Q : ℕ} {M : Type} [Field M] [Finite M]
       have hQ : p ^ k = 2 ∨ p ^ k = 3 := by omega
       rcases hQ with h | h
       · have hs : Group.IsSolvable ↥(StatedSU 2 (p ^ k) M) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
             Nat.prime_three (by norm_num) (by rw [hcard, h]; norm_num)
         exact (hct_not_component_top_of_isSolvable hs hX).elim
       · have hs : Group.IsSolvable ↥(StatedSU 2 (p ^ k) M) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two
             Nat.prime_three (by norm_num) (by rw [hcard, h]; norm_num)
         exact (hct_not_component_top_of_isSolvable hs hX).elim
     ·
@@ -100,7 +101,7 @@ theorem hct_comp_top_statedSU {a Q : ℕ} {M : Type} [Field M] [Finite M]
         rw [h2]
         simpa using hcard
       have hs : Group.IsSolvable ↥(StatedSU 3 (p ^ k) M) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
           Nat.prime_three (by norm_num) (by rw [hcard']; norm_num)
       exact (hct_not_component_top_of_isSolvable hs hX).elim
     · have hnq : (a, p ^ k) ≠ (3, 2) := fun h => h32 ⟨(Prod.mk.inj h).1, (Prod.mk.inj h).2⟩
@@ -118,3 +119,34 @@ theorem SUComponentsTrivial_holds : SUComponentsTrivial := by
 end CFSG.LieType.SemisimpleCentralizers.Held
 
 end
+
+namespace CFSG.StandardType
+open CFSG.Open (StatedSU StatedSL)
+
+public theorem isSolvable_statedSU_three_two {E : Type} [Field E] [Finite E] [CharP E 2]
+    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 3 2 E) := by
+  have hcard' : Nat.card (StatedSU 3 (2 ^ 1) E) = 216 := by
+    rw [CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two (F := E) (f := 1)
+      (by rw [hE]; norm_num)]
+    norm_num
+  have hcard : Nat.card (StatedSU 3 2 E) = 216 := by simpa using hcard'
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
+    (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
+    (by rw [hcard]; norm_num)
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+open CFSG.Open (StatedSU StatedSL)
+
+public theorem isSolvable_statedSU_two_two {E : Type} [Field E] [Finite E] [CharP E 2]
+    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 2 2 E) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hcard : Nat.card (StatedSU 2 2 E) = 2 * (2 ^ 2 - 1) :=
+    CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E) (r := 2) (f := 1) (by
+      rw [hE]; norm_num)
+  exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard
+    (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
+    (by rw [hcard]; norm_num)
+
+end CFSG.StandardType

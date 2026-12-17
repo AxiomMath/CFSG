@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotUniqueField
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotStep3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem le_iSup_perfectCore_of_quotient_mulEquiv {M : Subgroup G} (hMp : ⁅M, M
       Subgroup (M ⧸ center M)) : Set (M ⧸ center M))) = ⊤ := by
     apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
     rw [Subgroup.map_iSup]
-    simp_rw [CFSG.Quasithin.map_perfectCore, F4Pilot.map_centralizer_mulEquiv, Subgroup.map_map]
+    simp_rw [CFSG.Quasithin.map_perfectCore, map_centralizer_tri, Subgroup.map_map]
     rw [hgen, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.2 ψ.surjective]
   have hmapTop : (⨆ i, perfectCore (centralizer (((T i).subgroupOf M : Subgroup M) :
       Set M))).map π = ⊤ := by
@@ -97,7 +98,7 @@ theorem iSup_perfectCore_centralizer_conj_relLeviTorus_eq_top {K : Type} [Field 
       ((relLevi K I.1).subgroupOf (adjointGroup TwistTag.E6.tag K)).map
         (MulAut.conj g).toMonoidHom := by
     intro I
-    rw [← F4Pilot.map_centralizer_mulEquiv, ← CFSG.Quasithin.map_perfectCore,
+    rw [← map_centralizer_tri, ← CFSG.Quasithin.map_perfectCore,
       perfectCore_centralizer_relLeviTorus_subgroupOf hA I.2 (hTC I.1)]
   simp_rw [h1]
   rw [← Subgroup.map_iSup, iSup_relLevi_subgroupOf_eq_top, ← MonoidHom.range_eq_map,
@@ -250,7 +251,7 @@ theorem le_iSup_perfectCore_of_mem_normalizer_twistedE6_cover (hset : StandardSe
   have htC : t ∈ centralizer (L : Set G) := (hKt ▸ mem_zpowers t :
     t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G)).1
   have hC₀C : graphFixedRootGroup TwistTag.E6 K σE.toRingHom ≤ adjointGroup TwistTag.E6.tag K :=
-    graphFixedRootGroup_le_adjointGroup' _
+    F4Pilot.graphFixedRootGroup_E6_le_adjointGroup _
   set ψ : M ⧸ center M ≃* adjointGroup TwistTag.E6.tag K := eM.trans φ with hψdef
   set π : M →* adjointGroup TwistTag.E6.tag K :=
     ψ.toMonoidHom.comp (QuotientGroup.mk' (center M)) with hπdef
@@ -414,7 +415,7 @@ theorem unique_of_fieldRow_twistedE6_of_neighbourCore (hset : StandardSetting G 
     (hX : neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .X ≤ G₀)
     (hY : neighbourCore e (Units.map (algebraMap k K).toMonoidHom).range .Y ≤ G₀) :
     ∀ g : G, g⁻¹ * t * g ∈ normalizer (G₀ : Set G) → g ∈ normalizer (G₀ : Set G) := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   obtain ⟨hA3, -, hAσ, -⟩ := unitsRange_facts (K := K) hf2 hk hσ
   exact unique_of_fieldRow_twistedE6 hset hK hσ e ht hKt hA3 hAσ
     (unitsRange_stable_twistedE6 hk hσ).2 hG₀p hZ Ψ

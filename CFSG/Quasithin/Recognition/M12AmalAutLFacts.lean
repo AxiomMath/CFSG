@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.M12AmalAutJFacts
 public import CFSG.Quasithin.Recognition.M12AmalAutLCheck
 public import CFSG.Quasithin.Recognition.M12AmalAutLIso
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,12 +39,12 @@ theorem normFwd_of_le_normalizer {H Q : Subgroup AutG} {L : List ℕ} (hlt : ∀
   intro k hk j hj
   obtain ⟨hk5, hkH⟩ := hgs k hk
   have hjQ : telG j ∈ Q := (hQL _).2 ⟨j, hj, rfl⟩
-  have h1 : genG k * telG j * (genG k)⁻¹ ∈ Q := conj_mem_of_mem_normalizer (hN hkH) hjQ
+  have h1 : genG k * telG j * (genG k)⁻¹ ∈ Q := conj_mem_of_norm (hN hkH) hjQ
   obtain ⟨i', hi', hi'e⟩ := (hQL _).1 h1
   exact ⟨i', hi', conj_gen_idx hk5 (hlt j hj) (hlt i' hi') hi'e⟩
 
 theorem telG_sq_eq_one_iff {i : ℕ} (hi : i < 128) : telG i ^ 2 = 1 ↔ telMul i i = 0 := by
-  rw [pow_two, telG_mul hi hi, ← telG_zero_idx]
+  rw [pow_two, telG_mul hi hi, ← CFSG.Quasithin.M12AmalAut.tel_zero]
   exact ⟨fun h => telG_inj_idx (telMul_chk i hi i hi).1 (by norm_num) h, fun h => by rw [h]⟩
 
 theorem telG_comm {i j : ℕ} (hi : i < 128) (hj : j < 128) :
@@ -55,38 +57,10 @@ theorem telG_comm {i j : ℕ} (hi : i < 128) (hj : j < 128) :
   unfold commI
   rw [telG_inv hi, telG_inv hj, telG_mul hi hj, telG_mul h1 h2, telG_mul h3 h4]
 
-theorem pCoreOf_le_T_of_le {H : Subgroup AutG} (hH : autData.T ≤ H) :
-    CFSG.Open.pCoreOf 2 H ≤ autData.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S : Sylow 2 AutG := aut_syl.1.toSylow aut_syl.2
-  have hP : IsPGroup 2 (CFSG.Open.pCoreOf 2 H) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
-  have hnorm : autData.T ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 H : Set AutG) :=
-    hH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
-  have hsup : IsPGroup 2 (CFSG.Open.pCoreOf 2 H ⊔ autData.T : Subgroup AutG) :=
-    hP.to_sup_of_normal_left' aut_syl.1 hnorm
-  have h1 : CFSG.Open.pCoreOf 2 H ⊔ autData.T = (S : Subgroup AutG) :=
-    (S.maximal_isPGroup.2 hsup le_sup_right).antisymm le_sup_right
-  have h2 : (S : Subgroup AutG) = autData.T := rfl
-  rw [h2] at h1
-  exact le_sup_left.trans h1.le
-
-theorem conj_mem_pCoreOf_aut {H : Subgroup AutG} {g : AutG} (hg : g ∈ H) {p : AutG}
-    (hp : p ∈ CFSG.Open.pCoreOf 2 H) :
-    g * p * g⁻¹ ∈ CFSG.Open.pCoreOf 2 H ∧ g⁻¹ * p * g ∈ CFSG.Open.pCoreOf 2 H := by
-  refine ⟨(Subgroup.mem_normalizer_iff.1
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg) p).1 hp, ?_⟩
-  have h2 := (Subgroup.mem_normalizer_iff.1
-      (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (H.inv_mem hg)) p).1 hp
-  simpa using h2
-
-theorem core_tel_of_le {H : Subgroup AutG} (hH : autData.T ≤ H) {q : AutG}
-    (hq : q ∈ CFSG.Open.pCoreOf 2 H) : ∃ i : Fin 128, telG i = q :=
-  (autData.mem_T_iff q).1 (pCoreOf_le_T_of_le hH hq)
-
 theorem LAq_of_mem_core {i : Fin 128} (hq : telG i ∈ CFSG.Open.pCoreOf 2 autData.A) : LAq i := by
-  obtain ⟨h1, h2⟩ := conj_mem_pCoreOf_aut autData.x_mem_A hq
-  obtain ⟨j₁, hj₁⟩ := core_tel_of_le autData.T_le_A h1
-  obtain ⟨j₂, hj₂⟩ := core_tel_of_le autData.T_le_A h2
+  obtain ⟨h1, h2⟩ := aut_conj_mem_pCoreOf autData.x_mem_A hq
+  obtain ⟨j₁, hj₁⟩ := aut_core_tel autData.T_le_A h1
+  obtain ⟨j₂, hj₂⟩ := aut_core_tel autData.T_le_A h2
   have hj₁' : telG j₁ = genG 3 * telG i * (genG 3)⁻¹ := hj₁
   have hj₂' : telG j₂ = (genG 3)⁻¹ * telG i * genG 3 := hj₂
   have r1 : ReprG (compL (compL (gl 3) (tl i)) (gil 3)) (genG 3 * telG i * (genG 3)⁻¹) :=
@@ -115,7 +89,7 @@ theorem A_le_normalizer_idx {L : List ℕ} {h0 : 0 ∈ L} {hlt : ∀ i ∈ L, i 
     (hN : NormBoth [0, 1, 2, 3] L) :
     autData.A ≤ Subgroup.normalizer (idxSubgroup L h0 hlt hmul hinv : Set AutG) := by
   show Subgroup.closure ({genG 0, genG 1, genG 2, genG 3} : Set AutG) ≤ _
-  refine closure_le_normalizer_of_conj' _ _ ?_
+  refine closure_le_normalizer_of_conj _ _ ?_
   intro s hs k hk
   obtain ⟨j, hj, rfl⟩ := hk
   have hj128 := hlt j hj
@@ -144,7 +118,7 @@ theorem A_le_normalizer_idx {L : List ℕ} {h0 : 0 ∈ L} {hlt : ∀ i ∈ L, i 
 theorem pCoreOf_A_eq : CFSG.Open.pCoreOf 2 autData.A = LAsub := by
   apply le_antisymm
   · intro g hg
-    obtain ⟨i, rfl⟩ := core_tel_of_le autData.T_le_A hg
+    obtain ⟨i, rfl⟩ := aut_core_tel autData.T_le_A hg
     exact ⟨i, (laIdx_iff_chk i i.2).1 (LAq_of_mem_core hg), rfl⟩
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (LAsub_le_T.trans autData.T_le_A)
       (A_le_normalizer_idx laIdx_norm_chk) (isPGroup_T.to_le LAsub_le_T)
@@ -211,7 +185,7 @@ theorem sq_of_mem_secondCenterOf_A {x : AutG}
   obtain ⟨i, hi, rfl⟩ := (mem_secondCenter_LA x).1 hx
   have hi' := fIdx_lt i hi
   rw [telG_mul hi' hi', fIdx_chk.2.2.2.1 i hi]
-  exact telG_zero_idx
+  exact CFSG.Quasithin.M12AmalAut.tel_zero
 
 @[expose] noncomputable def Wsub : Subgroup AutG :=
   idxSubgroup wIdx wIdx_chk.2.2.2.1 (fun i hi => laIdx_chk.2.2.1 i (wIdx_chk.2.2.1 i hi))
@@ -248,7 +222,7 @@ theorem omegaOneOf_LA : omegaOneOf LAsub = Wsub := by
     · obtain ⟨hlL, hl0, hl2⟩ := invPIdx_chk.1 l (hwinv l hl)
       have hl128 := laIdx_chk.2.2.1 l hlL
       exact ⟨hl128, Subgroup.subset_closure ⟨⟨l, hlL, rfl⟩, (telG_sq_eq_one_iff hl128).2 hl2⟩⟩
-    · rw [telG_zero_idx]
+    · rw [CFSG.Quasithin.M12AmalAut.tel_zero]
       exact Subgroup.one_mem _
 
 theorem card_Wsub : Nat.card Wsub = 32 := by
@@ -260,7 +234,7 @@ theorem card_Wsub : Nat.card Wsub = 32 := by
   map_one' := by
     show telG (q8Idx' A X 1) = 1
     rw [h.2.2]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12AmalAut.tel_zero
   map_mul' g g' := by
     obtain ⟨hg, hg', he⟩ := h.1 g g'
     have hgg := (h.1 (g * g') 1).1
@@ -355,7 +329,7 @@ theorem exists_mask (Q : Subgroup AutG) (hFQ : secondCenterOf LAsub ≤ Q) (hQP 
       exact Q.mul_mem hhQ (hF f hf)
   refine ⟨fun k => decide (telG ((cosetOf k).headD 0) ∈ Q), ?_, fun g => ?_⟩
   · rw [maskOf_getD _ 0 (by norm_num)]
-    simp only [c8, telG_zero_idx]
+    simp only [c8, CFSG.Quasithin.M12AmalAut.tel_zero]
     simp
   · constructor
     · intro hg
@@ -425,7 +399,7 @@ theorem ERsub_le_Wsub : ERsub ≤ Wsub := by
   exact ⟨i, erIdx_chk8.2.2 i hi, rfl⟩
 
 theorem ERsub_elem : IsElemAbelian 2 ERsub := by
-  refine isElemAbelian_mono ?_ Esub_elem
+  refine MS93.S512G.isElemAbelian_two_of_le ?_ Esub_elem
   rw [ERsub_eq]
   exact inf_le_left
 
@@ -489,7 +463,7 @@ theorem V4_le_ERsub (V : Subgroup AutG) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     · intro hg
       rcases hall ⟨g, hg⟩ with h | h | h | h
       · refine ⟨0, by simp, ?_⟩
-        rw [telG_zero_idx]
+        rw [CFSG.Quasithin.M12AmalAut.tel_zero]
         exact congrArg Subtype.val h
       · exact ⟨ia, by simp, (congrArg Subtype.val h).trans hae⟩
       · exact ⟨ib, by simp, (congrArg Subtype.val h).trans hbe⟩
@@ -499,7 +473,7 @@ theorem V4_le_ERsub (V : Subgroup AutG) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     · rintro ⟨k, hk, rfl⟩
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
       rcases hk with rfl | rfl | rfl | rfl
-      · rw [telG_zero_idx]
+      · rw [CFSG.Quasithin.M12AmalAut.tel_zero]
         exact V.one_mem
       · rw [← hae]
         exact a.2
@@ -536,14 +510,14 @@ theorem V4_le_ERsub (V : Subgroup AutG) (hVP : V ≤ LAsub) (hV4 : Nat.card V = 
     apply Subtype.ext
     show (a : AutG) = 1
     rw [hae, h]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12AmalAut.tel_zero
   have hib0 : ib ≠ 0 := by
     intro h
     apply hb1
     apply Subtype.ext
     show (b : AutG) = 1
     rw [hbe, h]
-    exact telG_zero_idx
+    exact CFSG.Quasithin.M12AmalAut.tel_zero
   have hibia : ib ≠ ia := by
     intro h
     apply hba

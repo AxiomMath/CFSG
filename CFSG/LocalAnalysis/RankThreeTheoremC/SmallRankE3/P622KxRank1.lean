@@ -12,8 +12,7 @@ open CFSG CFSG.Open Subgroup
 open CFSG.Yardstones.Md0ec50421ce4 (catalogIs onLie)
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty (S622IsSimpleSection KFactDihedralTypeAut
   KFactReeSylowTwo KFactReeL28 KFactReeBorel IsDihedralTypeIndex IsReeIndex
-  not_isSolvable_of_simpleSection eq_seven_of_not_centralizes
-  normalizer_le_of_stronglyEmbedded_sub exists_isSylowOf_ge)
+  not_isSolvable_of_simpleSection eq_seven_of_not_centralizes normalizer_le_of_stronglyEmbedded_sub)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -38,7 +37,7 @@ theorem false_of_ree (hL613 : P622L613) (hE : KFactReeSylowTwo) (h27 : KFactReeL
   set R : Subgroup G := ⁅zpowers z, S⁆ with hR
   have hzR : z ∈ normalizer (R : Set G) := c.conf.z_le_normalizer_R (mem_zpowers z)
   have hRM : R ≤ M := c.conf.R_le_S.trans c.S_le_M
-  obtain ⟨E, hEsyl, hRE⟩ := exists_isSylowOf_ge (f := 2) c.commutator_le c.conf.R_isPGroup
+  obtain ⟨E, hEsyl, hRE⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 2) c.commutator_le c.conf.R_isPGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hEcard⟩ := hE G L E c.isSimple h hEsyl
   have hRcard : Nat.card R ∣ 8 := hEcard ▸ Subgroup.card_dvd_of_le hRE
@@ -59,7 +58,7 @@ theorem false_of_ree (hL613 : P622L613) (hE : KFactReeSylowTwo) (h27 : KFactReeL
   have he3 : IsPGroup 3 (zpowers (e : G)) := by
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, he, pow_one]
-  obtain ⟨E₃, hE₃syl, hXE₃⟩ := exists_isSylowOf_ge (f := 3)
+  obtain ⟨E₃, hE₃syl, hXE₃⟩ := UniquenessCase.PartTwo.sylowOf_ge (p := 3)
     (zpowers_le.mpr (hHL e.2)) he3
   have he1 : (e : G) ≠ 1 := by
     intro h1

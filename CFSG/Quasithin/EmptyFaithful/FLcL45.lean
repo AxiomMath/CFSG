@@ -11,10 +11,6 @@ open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s1516_le_mZ1516 {T Mc M Z₁ : Subgroup G} (h18 : Lemma15118Concl T Mc M Z₁) :
-    s1516 T Z₁ ≤ mZ1516 Mc Z₁ :=
-  le_inf (s1516_le_g1 T Z₁) ((s1516_le T Z₁).trans (le_sup_right.trans h18.seven.1.1.2))
-
 theorem isParabolic2_mZ1516_inf {T Mc M Z₁ L : Subgroup G} (h18 : Lemma15118Concl T Mc M Z₁)
     (hL : IsL1520 T Mc Z₁ L) (hlist : ListC15120 L) :
     IsParabolic2 L (mZ1516 Mc Z₁ ⊓ L) := by

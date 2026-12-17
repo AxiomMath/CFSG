@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3YSw
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -53,7 +55,7 @@ theorem Std20.z_scalar (d : Std20 p f K K' J S R R' W V z t) {u : G} {k : ℕ}
   rw [hl w hw]
   have hw' := hw
   rw [hWgen] at hw'
-  obtain ⟨i, j, rfl⟩ := T3V.mem_sup_zpowers_of_commute huv hw'
+  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_of_commute huv hw'
   have hc : Commute (u ^ i) (v₀ ^ j) := (show Commute u v₀ from huv).zpow_zpow i j
   rw [hc.mul_zpow, hc.mul_zpow]
   have e1 : (u ^ i) ^ l = (u ^ i) ^ κ := by

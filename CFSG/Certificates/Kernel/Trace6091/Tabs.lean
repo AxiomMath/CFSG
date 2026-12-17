@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Trace6091.TwinEq
 public import Certificates.Data.Kernel.Trace6091.Scan
 public import CFSG.Monster.B.Rep4371.GlueDefs
+import CFSG.Init.Prelude
 
 public section
 
@@ -32,9 +33,6 @@ theorem pW_eq (c : Nat) : pW (wordT c) = (Model.pN c).toNat := by
   rcases Nat.mod_two_eq_zero_or_one (Model.popcN 24 (Model.wordN c) / 2 ^ 2) with h | h <;>
     simp [h]
 
-theorem beq_eq_decide (x y : Nat) : Nat.beq x y = decide (x = y) :=
-  Bool.eq_iff_iff.mpr (by simp [Nat.beq_eq])
-
 theorem octTab_twin : (List.range 4096).filter (fun a => Nat.beq (popcT 24 (wordT a)) 8) =
     (List.range 759).map octT := by
   decide +kernel
@@ -48,7 +46,7 @@ theorem octTab_eq : Native.octTab () = ((List.range 759).map octT).toArray := by
   have h : (List.range 4096).filter (fun a => Native.popcN 24 (Native.wordN a) == 8) =
       (List.range 4096).filter (fun a => Nat.beq (popcT 24 (wordT a)) 8) :=
     List.filter_congr fun a _ => by
-      rw [beq_eq_decide, popcT_eq, wordT_eq, native_popcN, native_wordN]
+      rw [cen_beq, popcT_eq, wordT_eq, native_popcN, native_wordN]
       exact Bool.eq_iff_iff.mpr (by simp only [beq_iff_eq, decide_eq_true_eq])
   rw [h, octTab_twin]
 
@@ -57,7 +55,7 @@ theorem evenTab_eq : Native.evenTab () = ((List.range 64).map evenT).toArray := 
   have h : (List.range 128).filter (fun m => Native.popcN 8 m % 2 == 0) =
       (List.range 128).filter (fun m => Nat.beq (popcT 8 m % 2) 0) :=
     List.filter_congr fun m _ => by
-      rw [beq_eq_decide, popcT_eq, native_popcN]
+      rw [cen_beq, popcT_eq, native_popcN]
       exact Bool.eq_iff_iff.mpr (by simp only [beq_iff_eq, decide_eq_true_eq])
   rw [h, evenTab_twin]
 

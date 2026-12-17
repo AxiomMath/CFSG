@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item221ProofZGenStatements
 public import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofCore
 import CFSG.RankThree.PartTwo.Sec21.Item221ProofZGen
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -46,7 +49,7 @@ theorem nonempty_u4OddCtx [Finite G] {A Z : Subgroup G} {m : ℕ} (hm1 : 1 < m) 
     hFcard
   exact ⟨{ hU := hU
            hf2 := by omega
-           hpq := Item223KFactsProof.three_dvd_two_pow_add_one hmo
+           hpq := CFSG.three_dvd_two_pow_add_one hmo
            hAe := hAe
            hA81 := hA81
            hcA := hzA
@@ -111,7 +114,7 @@ theorem permN_mem (π : Equiv.Perm (Fin 4)) :
 theorem exists_actA_swap_eq_conj {a b c d : Fin 4} (hab : a ≠ b) (hcd : c ≠ d) :
     ∃ π : Equiv.Perm (Fin 4), C.actA (Equiv.swap a b) =
       wConj A (C.permN π) * C.actA (Equiv.swap c d) * (wConj A (C.permN π))⁻¹ := by
-  obtain ⟨π, h1, h2⟩ := CFSG.RankThree.PartOne.KFU.exists_perm_pair hcd hab
+  obtain ⟨π, h1, h2⟩ := exists_perm_pair hcd hab
   refine ⟨π, ?_⟩
   rw [← actA_eq_wConj, ← map_inv, ← map_mul, ← map_mul, ← Equiv.swap_apply_apply, h1, h2]
 

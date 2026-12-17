@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusOTwo
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaMinusHolds
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_conj_longRoot_one (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j) (s
   set z : Fin n := ⟨0, by omega⟩ with hz
   by_cases hi : i = z
   · subst hi
-    obtain ⟨k, hk0, hkj⟩ := exists_ne_and_ne hn z j
+    obtain ⟨k, hk0, hkj⟩ := exists_ne_ne hn z j
     have h0k : z ≠ k := Ne.symm hk0
     have hj : j ≠ z := Ne.symm hij
     refine ⟨(plusFrame n K hn).longWeyl h0k true true * h, Equiv.swap z k z, Equiv.swap z k j,
@@ -123,7 +124,7 @@ theorem exists_conj_longRoot_one (hn : 3 ≤ n) {i j : Fin n} (hij : i ≠ j) (s
         one_mul, one_mul]
   · by_cases hj : j = z
     · subst hj
-      obtain ⟨k, hk0, hki⟩ := exists_ne_and_ne hn z i
+      obtain ⟨k, hk0, hki⟩ := exists_ne_ne hn z i
       have h0k : z ≠ k := Ne.symm hk0
       refine ⟨(plusFrame n K hn).longWeyl h0k true true * h, Equiv.swap z k i, Equiv.swap z k z,
         (Equiv.swap z k).injective.ne hij, longWeylBool z k true true i s,

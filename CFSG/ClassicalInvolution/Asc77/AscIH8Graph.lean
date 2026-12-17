@@ -39,11 +39,6 @@ theorem ih8_exists_edge_of_connected {p : ℕ} [Fact p.Prime] {t : StatedLieTag}
   · refine ⟨c, hc, fun hcR => ?_, hRc⟩
     exact not_commutes_self_modelFund hp2 hfund hq hadm hR (hcR ▸ hRc)
 
-theorem ih8_commutes_map {K G : Type} [Group K] [Group G] (ψ : K →* G) {U V : Subgroup K}
-    (h : Commutes U V) : Commutes (U.map ψ) (V.map ψ) := by
-  rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-  rw [← map_mul, ← map_mul, h u hu v hv]
-
 namespace Ih8Model
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G)} {t : StatedLieTag}
@@ -54,8 +49,8 @@ include M
 theorem dAdj_of_commutes (hp2 : p ≠ 2) (hD4 : t ≠ .trialityD4) (hq : 5 ≤ p ^ f)
     {R S : Subgroup (modelUniv t k p e Fact.out).K} (hR : R ∈ M.cls) (hS : S ∈ M.cls)
     (hRS : R ≠ S) (hc : Commutes R S) : dAdj Ω (R.map M.ψ) (S.map M.ψ) := by
-  refine Disconnected.dAdj_of_commutes (M.map_mem hS) (fun h => hRS ?_) (ih8_commutes_map M.ψ hc)
-  exact ih8_eq_of_map_eq M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
+  refine Disconnected.dAdj_of_commutes (M.map_mem hS) (fun h => hRS ?_) (RouteD.commutes_map M.ψ hc)
+  exact RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center (M.cls_perfect hp2 hD4 hq hR)
     (M.cls_perfect hp2 hD4 hq hS) h
 
 theorem not_dEdgeless_of_commutes (hp2 : p ≠ 2) (hD4 : t ≠ .trialityD4) (hq : 5 ≤ p ^ f)

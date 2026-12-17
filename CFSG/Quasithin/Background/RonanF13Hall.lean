@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanF13Defs
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -164,7 +165,7 @@ theorem b2_fin : Finite ↥(borelOf L2 S) :=
 theorem decomp {x : G} (hx : x ∈ borelOf L1 S ⊔ borelOf L2 S ⊔ S) :
     ∃ b1 ∈ borelOf L1 S, ∃ b2 ∈ borelOf L2 S, ∃ s ∈ S, x = b1 * b2 * s := by
   have hS : S ≤ Subgroup.normalizer ((borelOf L1 S ⊔ borelOf L2 S : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup h.s_le_nb1 h.s_le_nb2
+    A1a.le_normalizer_sup h.s_le_nb1 h.s_le_nb2
   obtain ⟨a, ha, s, hs, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hS).mp hx
   obtain ⟨b1, hb1, b2, hb2, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes h.b2_le_nb1).mp ha
   exact ⟨b1, hb1, b2, hb2, s, hs, rfl⟩

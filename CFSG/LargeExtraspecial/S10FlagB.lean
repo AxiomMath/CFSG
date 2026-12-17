@@ -44,7 +44,7 @@ theorem map_commSpace_resV (r : Rbar S g t) :
     (commSpace (resV X.haQ t r)).map (F.φ : Vt S g t →ₗ[ZMod 2] M2) =
       commSpace (ρ₀ (F.π r)) := by
   ext m
-  simp only [Submodule.mem_map, mem_commSpace, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, mem_commSpace, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
     exact ⟨F.φ v, by rw [map_sub, F.compat, ρ₀_apply]⟩

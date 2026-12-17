@@ -122,9 +122,6 @@ theorem phi4ml_conj_B_vt (hK : Nat.card K = 2 ^ (2 * m + 1)) (b c e k l g i : K)
     ring_nf
   rw [← hL, ← hR, h1, h2]
 
-theorem phi4ml_sylowB_zero : sylowB m K 0 0 = 1 := by
-  simp [sylowB, sylowX, largeReeSigma_zero, pinnedX_zero]
-
 @[expose] def phi4ml_WWord : Word :=
   [(24, [[0]]), (33, [[10]]), (26, [[1]]), (34, [[11]]), (36, [[2]]), (39, [[1, 1, 11], [12]]),
     (29, [[3]]), (37, [[13]]), (43, [[4]]), (46, [[3, 3, 13], [14]]), (35, [[5]]), (32, [[15]]),

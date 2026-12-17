@@ -20,15 +20,6 @@ theorem zpow_eq_zpow_emod {x : G} {p : ℕ} (hx : x ^ p = 1) (k : ℤ) :
   rw [zpow_add, zpow_mul, zpow_natCast, hx, one_zpow, mul_one]
 
 omit [Finite G] in
-theorem exists_nat_pow_eq {x : G} {p : ℕ} (hp : 0 < p) (hx : x ^ p = 1) (k : ℤ) :
-    ∃ n : ℕ, n < p ∧ x ^ k = x ^ n := by
-  have hpz : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
-  have h0 : 0 ≤ k % (p : ℤ) := Int.emod_nonneg _ hpz
-  have h1 : k % (p : ℤ) < (p : ℤ) := Int.emod_lt_of_pos _ (by exact_mod_cast hp)
-  refine ⟨(k % (p : ℤ)).toNat, by omega, ?_⟩
-  rw [zpow_eq_zpow_emod hx k, ← zpow_natCast, Int.toNat_of_nonneg h0]
-
-omit [Finite G] in
 theorem zpow_not_mem_normalizer {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1)
     {K : Subgroup G} (hxK : x ∉ Subgroup.normalizer (K : Set G)) {k : ℤ}
     (hk : ¬ (p : ℤ) ∣ k) : x ^ k ∉ Subgroup.normalizer (K : Set G) := by
@@ -54,18 +45,6 @@ theorem glbConj_zpow_eq_self {x : G} {p : ℕ} (hx : x ^ p = 1) (K : Subgroup G)
   have : x ^ ((p : ℤ) * m) = 1 := by
     rw [zpow_mul, zpow_natCast, hx, one_zpow]
   rw [this, gLBConj_one]
-
-omit [Finite G] in
-theorem glbConj_eq_self_of_mem {X : Subgroup G} {a : G} (ha : a ∈ X) :
-    GLBConj a X = X := by
-  ext y
-  rw [mem_gLBConj]
-  constructor
-  · intro h
-    have := X.mul_mem (X.mul_mem (X.inv_mem ha) h) ha
-    simpa [mul_assoc] using this
-  · intro h
-    exact X.mul_mem (X.mul_mem ha h) (X.inv_mem ha)
 
 omit [Finite G] in
 theorem glaPComponent_zpow {p : ℕ} {X K : Subgroup G} {x : G} (hx : x ∈ X)
@@ -142,20 +121,6 @@ theorem closureIn_le_normalizer {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1
   (closureIn_le_sup_centMod hp hx hxX hK hxK).trans
     (sup_le Subgroup.le_normalizer fun _g hg => hg.1)
 
-omit [Finite G] in
-theorem le_glaPPrimeCoreOf_of_normal' {p : ℕ} {A N : Subgroup G} (hNA : N ≤ A)
-    (hn : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) (hc : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p A := by
-  have hnorm : (N.subgroupOf A).Normal := by
-    refine ⟨fun n hn' a => ?_⟩
-    have := hn a a.2 n hn'
-    simpa [Subgroup.mem_subgroupOf] using this
-  have hcard : Nat.card (N.subgroupOf A) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNA).toEquiv
-  have h1 : N.subgroupOf A ≤ GLAPPrimeCore p ↥A := le_sSup ⟨hnorm, hcard ▸ hc⟩
-  have h2 := Subgroup.map_mono (f := A.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNA] at h2
-
 theorem commutator_glbConj_le_core {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p = 1)
     {X K : Subgroup G} (hxX : x ∈ X) (hK : GLAPComponent p X K)
     (hxK : x ∉ Subgroup.normalizer (K : Set G)) {i j : ℤ} (hij : ¬ (p : ℤ) ∣ i - j) :
@@ -184,7 +149,7 @@ theorem commutator_glbConj_le_core {x : G} {p : ℕ} (hp : p.Prime) (hx : x ^ p 
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       ((Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_glaPPrimeCoreOf hp X))
   have hN : GLAPPrimeCoreOf p X ⊓ Ks ≤ GLAPPrimeCoreOf p Ks :=
-    le_glaPPrimeCoreOf_of_normal' inf_le_right hO hcop
+    HardMathSupport.Solomon.UniquenessMaximal.le_glaPPrimeCoreOf inf_le_right hO hcop
   exact (le_inf hc1 hc2).trans hN
 
 end CFSG.LocalAnalysis.GLTheoremA.I155X

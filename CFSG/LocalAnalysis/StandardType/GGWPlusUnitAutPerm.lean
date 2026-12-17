@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdNbr
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitTvRat
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitActCore
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPermAut
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -75,7 +76,7 @@ theorem permSU_eq_one_of_conj_comm {d n p : ℕ} {K : Type} [Field K] [Finite K]
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
   exact permSU_eq_one_of_conj_comm_of_pairVec hM hp hp2 hpq (by omega) hζ
     (TypeANbrDvd.perm_eq_one_of_pairVec hd (hζ.ne_one hp.one_lt)
-      (TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2)) hsc hdiag hσ
+      (ne_inv_of_isPrimitiveRoot hζ hp hp2)) hsc hdiag hσ
 
 theorem permSU_eq_one_of_conj_comm_of_coprime {d n p : ℕ} {K : Type} [Field K] [Finite K]
     {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'} (hM : Model φ)

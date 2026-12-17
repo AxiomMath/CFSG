@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcE6OneVad
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenHat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,12 +18,6 @@ theorem four_le_card_of_card_eq_sq {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ 
     hℓ.two_le.trans (by simpa using Nat.pow_le_pow_right hℓ.pos hf)
   rw [hK]
   nlinarith
-
-private theorem three_dvd_sq_sub_one_of_not_dvd {q : ℕ} (h3 : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have h : q ^ 2 % 3 = 1 := by
-    rcases (by omega : q % 3 = 1 ∨ q % 3 = 2) with h | h <;> rw [Nat.pow_mod, h]
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  omega
 
 
 @[expose] noncomputable def twInndiagHom (K : Type) [Field K] (σ : K ≃+* K) :
@@ -86,7 +81,7 @@ theorem card_le_of_le_twInndiag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) 
     (hX : IsElemAbelian 3 X) (hXI : X ≤ twistedE6Inn K σ ⊔ twistedE6Diag K σ) :
     Nat.card X ≤ 3 ^ 6 := by
   rw [← card_twInndiagLift hℓ hf hK σ hσ hXI]
-  exact E6One.card_le_of_le_hatAut (by rw [hK]; exact three_dvd_sq_sub_one_of_not_dvd h3)
+  exact E6One.card_le_of_le_hatAut (by rw [hK]; exact rest_three_dvd_sq_sub_one h3)
     (isElemAbelian_twInndiagLift hℓ hf hK σ hσ hX) (twInndiagLift_le_hatAut_range K σ X)
 
 theorem exists_conj_eq_of_le_twInndiag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type}
@@ -131,7 +126,7 @@ theorem exists_conj_eq_of_le_twInndiag {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   have hcc : Nat.card (Y'.map c) = 3 ^ 6 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hY'c]
   have hce : IsElemAbelian 3 (Y'.map c) := CFSG.StandardType.TableB.isElemAbelian_map hY'e c
-  have hK3 : 3 ∣ Nat.card K - 1 := by rw [hK]; exact three_dvd_sq_sub_one_of_not_dvd h3
+  have hK3 : 3 ∣ Nat.card K - 1 := by rw [hK]; exact rest_three_dvd_sq_sub_one h3
   have heq : X'.map ψ = (Y'.map c).map ψ :=
     E6One.eq_of_le_of_isPGroup hK3 (P.isPGroup.map ψ)
       ((Subgroup.map_le_range _ _).trans (range_twInndiagHom_le K σ))

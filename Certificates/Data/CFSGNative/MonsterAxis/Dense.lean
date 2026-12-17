@@ -158,3 +158,23 @@ inductive Gen where
   checkEqsC (mkCtx ()) vs items
 
 end CFSG.Monster.AxisCount.Native
+
+end
+
+namespace CertificateChecks.KernelKDenseP.Q7
+open CFSG.Monster.AxisCount
+set_option maxRecDepth 100000
+
+public theorem evalWord_append' (w₁ w₂ : List Native.Gen) (v : Native.DVec) :
+    Native.evalWord (w₁ ++ w₂) v = Native.evalWord w₂ (Native.evalWord w₁ v) := by
+  simp only [Native.evalWord, Native.evalWordC, List.foldl_append]
+
+end CertificateChecks.KernelKDenseP.Q7
+
+namespace CertificateChecks.KernelKDenseP.HeSeven
+open CFSG.Monster.AxisCount
+set_option maxRecDepth 100000
+
+public theorem _root_.CertificateChecks.KernelKDenseP.Q7.evalWord_nil' (v : Native.DVec) : Native.evalWord [] v = v := rfl
+
+end CertificateChecks.KernelKDenseP.HeSeven

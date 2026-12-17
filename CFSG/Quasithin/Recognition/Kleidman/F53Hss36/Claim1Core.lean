@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.NatAPI
 public import CFSG.Quasithin.Recognition.F112WSetup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,11 +45,11 @@ theorem not_Vn_le_Qv_symm {δ δ' : Geo H M} (hδ : vtype δ = false) (hδ' : vt
     have hpos : 0 < Nat.card ↥((Zv δ ⊓ F53B3.Cv δ') ⊓ Zv δ) := Nat.card_pos
     nlinarith
   have h3 := Subgroup.relIndex_le_of_le_right (H := F53B3.Cv δ') hle2
-    (relIndex_ne_zero_of_finite _ _)
+    (relIndex_ne_zero_of_finite' _ _)
   omega
 
 theorem not_Vn_beta_le : ¬ Vn β ≤ Qv α' := fun h =>
-  C.hc.not_le ((Zv_le_Vn_of_mem_nbrs (mem_nbrs_comm C.hc.adj)).trans h)
+  C.hc.not_le ((Zv_le_Vn_of_mem_nbrs (S42B1.nbrs_symm C.hc.adj)).trans h)
 
 theorem dist_beta : dist β α' + 1 = bMin H M := C.hc.dist_eq'
 
@@ -61,7 +62,7 @@ theorem exists_mirror : ∃ μ : Geo H M, Ctx H M S μ α' β := by
     by_contra h
     push Not at h
     exact hne (iSup₂_le fun μ hμ => h μ hμ)
-  have hvμ : vtype μ = true := vtype_true_of_mem_nbrs_false hμ C.vtype_alpha'
+  have hvμ : vtype μ = true := Stellmacher.tabE_vtype_of_adj_false hμ C.vtype_alpha'
   have hd' : dist α' β + 1 = bMin H M := by rw [CosetGeom.dist_comm]; exact C.dist_beta
   have hdμ : dist μ β = bMin H M := by
     have h1 : dist μ β ≤ dist α' β + 1 := by
@@ -69,7 +70,7 @@ theorem exists_mirror : ∃ μ : Geo H M, Ctx H M S μ α' β := by
       rwa [CosetGeom.dist_comm β μ, CosetGeom.dist_comm β α'] at this
     have h2 : ¬ dist μ β < bMin H M := fun hlt => hZμ (C.Zv_le_Qv_of_true hvμ hlt)
     omega
-  refine ⟨μ, ⟨C.hA, C.h28, C.h32, ⟨mem_nbrs_comm hμ, C.bAt_eq_of_true hvμ, hdμ, hd', hZμ⟩,
+  refine ⟨μ, ⟨C.hA, C.h28, C.h32, ⟨S42B1.nbrs_symm hμ, C.bAt_eq_of_true hvμ, hdμ, hd', hZμ⟩,
     hvμ, ?_, C.card_Zv_true hvμ, C.card_Zv_false C.vtype_alpha', C.isNatSec C.vtype_alpha',
     C.hb5⟩⟩
   have hZs : Zv μ ≤ stab β := C.Zv_le_stab_of_true hvμ hdμ.le

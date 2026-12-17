@@ -141,7 +141,7 @@ theorem isHypFamily_axisV {g : G} (hxA : g * S.z * g⁻¹ ∈ A) (hxz : g * S.z 
     fun c hc hc0 u hu u' hu' h1 h2 =>
       add_mem_of_finrank_add_one (axisV_le c) (hdim c hc hc0) hu hu' h1 h2,
     fun c hc c' hc' hc0 hc'0 => mem_axisV_comm hWs hc hc' hc0 hc'0⟩
-  obtain ⟨u, hu, hu'⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨u, hu, hu'⟩ := exists_mem_notMem_of_lt
     (lt_of_le_of_ne (axisV_le c) (hA.axisV_ne hM hII hbad hc hc0))
   exact ⟨u, hu, hu'⟩
 

@@ -49,13 +49,6 @@ theorem fixed_mem_of_isL24Section {K X Y : Subgroup G} (h : IsL24Section K X Y) 
   rw [← MonoidHom.mem_ker, hβk, Subgroup.mem_subgroupOf] at h4
   exact h4
 
-theorem not_dvd_card_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 ↥P) {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ∣ Nat.card ↥P := by
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  rw [hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem eq_four_of_dvd_sixteen {r : ℕ} (hr : r ∣ 16) (h3 : r ≡ 1 [MOD 3]) (h1 : r ≠ 1)
     (h16 : r ≠ 16) : r = 4 := by
   have : r ∈ Nat.divisors 16 := Nat.mem_divisors.mpr ⟨hr, by norm_num⟩

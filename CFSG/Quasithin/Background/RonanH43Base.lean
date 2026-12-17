@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3One
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -38,21 +39,8 @@ theorem mem_conjR {g : MulAut PV} {A : Subgroup (MulAut PV)} {y : MulAut PV} :
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
 
-theorem card_zmod_two : Nat.card (ZMod 2) = 2 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-
-theorem mem_statedSL_two (g : GL (Fin 3) (ZMod 2)) : g ∈ StatedSL 3 (ZMod 2) := by
-  rw [mem_statedSL_iff]
-  have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp g.isUnit
-  rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det
-    with h | h
-  · rw [h] at hu
-    exact absurd hu not_isUnit_zero
-  · exact h
-
 theorem pairHom_mem_pairSL (g : GL (Fin 3) (ZMod 2)) : pairHom g ∈ pairSL (ZMod 2) :=
-  ⟨g, mem_statedSL_two g, rfl⟩
+  ⟨g, S153E58.mem_statedSL_three_two g, rfl⟩
 
 theorem le_pairNorm_of_perfectCore {M : Subgroup (MulAut PV)}
     (h : perfectCore M = pairSL (ZMod 2)) : M ≤ pairNorm (ZMod 2) := by
@@ -64,11 +52,11 @@ theorem le_pairNorm_of_perfectCore {M : Subgroup (MulAut PV)}
 theorem norm_cases {x : MulAut PV} (hx : x ∈ pairNorm (ZMod 2)) :
     x ∈ pairSL (ZMod 2) ∨ ∃ h : GL (Fin 3) (ZMod 2), x = swapAut (ZMod 2) * pairHom h := by
   rcases mem_pairSub_or hx with h | h
-  · exact Or.inl (mem_pairSL_of_mem_pairSub card_zmod_two hx h)
+  · exact Or.inl (mem_pairSL_of_mem_pairSub Sporadic.Co1Patterson.TwistNative.card_zmod_two hx h)
   · right
     have hy : swapAut (ZMod 2) * x ∈ pairNorm (ZMod 2) :=
       Subgroup.mul_mem _ swapAut_mem_pairNorm hx
-    obtain ⟨γ, -, hγ⟩ := mem_pairSL_of_mem_pairSub card_zmod_two hy h
+    obtain ⟨γ, -, hγ⟩ := mem_pairSL_of_mem_pairSub Sporadic.Co1Patterson.TwistNative.card_zmod_two hy h
     refine ⟨γ, ?_⟩
     rw [hγ, ← mul_assoc, swapAut_mul_self, one_mul]
 

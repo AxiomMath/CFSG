@@ -54,7 +54,7 @@ theorem case1ii_conclusion
       simp only [inspOrders, Finset.mem_insert, Finset.mem_singleton] at hmem
       omega
   subst hn1
-  have hbij : Function.Bijective π := ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩
+  have hbij : Function.Bijective π := ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
   let e1 : ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 K) ≃* ↥L := MulEquiv.ofBijective π hbij
   let e2 := Insp9.statedSLEquivZMod2 K (by simpa using hK) 3
   exact ⟨(MulEquiv.subgroupCongr hHL).trans (e1.symm.trans e2)⟩
@@ -67,9 +67,9 @@ theorem case1iii_false
   obtain ⟨hmem, -, -⟩ := inspList_facts hI
   rw [hHL, hLcard] at hmem
   rcases hn with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at hmem
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at hmem
     simp [inspOrders] at hmem
-  · rw [card_statedSL_five_zmod1527d] at hmem
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at hmem
     simp [inspOrders] at hmem
 
 theorem case1iv_false
@@ -80,9 +80,9 @@ theorem case1iv_false
   obtain ⟨hmem, -, -⟩ := inspList_facts hI
   rw [hHL, hLcard] at hmem
   rcases hn with rfl | rfl
-  · rw [card_statedSL_four_zmod1527d] at hmem
+  · rw [StatedAPI.card_statedSL_four_zmod_two] at hmem
     simp [inspOrders] at hmem
-  · rw [card_statedSL_five_zmod1527d] at hmem
+  · rw [StatedAPI.card_statedSL_five_zmod_two] at hmem
     simp [inspOrders] at hmem
 
 end CaseOne

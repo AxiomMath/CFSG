@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
 public import CFSG.Quasithin.H13.A5S1327r
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -19,7 +21,7 @@ include S
 theorem exists_alt5 : ∃ φ : ↥L →* alternatingGroup (Fin 5), Function.Surjective φ ∧
     φ.ker = CFSG.pCore 2 ↥L := by
   obtain ⟨φ, hφ, hker⟩ := S.a5
-  exact ⟨φ, hφ, hker.trans (openPCore_eq_pCore' 2 ↥L)⟩
+  exact ⟨φ, hφ, hker.trans (Open.pCore_eq_pCore 2 ↥L)⟩
 
 theorem card_of_surj {K : Type*} [Group K] (α : ↥L →* K) (hα : Function.Surjective α)
     (hker : α.ker = CFSG.pCore 2 ↥L) : Nat.card K = 60 := by
@@ -118,7 +120,7 @@ theorem not_isLin2Type (hL : IsShort2 L) {n : ℕ} (h : IsLin2Type L n) : False 
   have h1 := SL2_eq_one_of_fix_of_odd (α ⟨l, hlL⟩) hodd hne hfix.symm
   have h2 : (⟨l, hlL⟩ : ↥L) ∈ α.ker := h1
   rw [hker] at h2
-  exact hlO ((AppC.mem_pCore_iff_mem_blockQ _).1 h2)
+  exact hlO ((ModA5.mem_pCore_iff_mem_blockQ' _).1 h2)
 
 theorem eq_five_of_isAltType {m : ℕ} (hm3 : 3 ≤ m) (h : IsAltType L m) : m = 5 := by
   obtain ⟨α, hα, hker, -⟩ := h

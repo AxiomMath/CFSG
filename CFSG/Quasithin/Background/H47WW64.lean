@@ -1,8 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.H47WBase
-public import Certificates.Certificate7258
 public import CFSG.Quasithin.Vol2.Ch9L34Norm64
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.L34M64.FourGlue
+public import CFSG.Quasithin.Background.H47WChk64
 
 public section
 
@@ -26,7 +28,7 @@ theorem rk_fixV_w64_le
     (hN : t ∈ Subgroup.normalizer (img64 : Set (MulAut (Wn 64)))) :
     rk ↥(fixV (Subgroup.zpowers t)) ≤ 60 := by
   obtain ⟨n, -, hn⟩ := exists_conj_le64 (A := Subgroup.zpowers t)
-    (Subgroup.zpowers_le.2 hN) (isPGroup_two_zpowers ht)
+    (Subgroup.zpowers_le.2 hN) (isPGroup_two_zpowers_of_mul_self ht)
   set t' : MulAut (Wn 64) := MulAut.conj n t with ht'def
   have ht' : t' * t' = 1 := by
     rw [ht'def, ← map_mul, ht, map_one]
@@ -35,7 +37,7 @@ theorem rk_fixV_w64_le
     rfl
   rw [hmapz] at hn
   obtain ⟨g, hg⟩ := CFSG.Quasithin.H13.Ch9.L34M.exists_conj_le rho64 sylSig
-    (B := Subgroup.zpowers t') hn (isPGroup_two_zpowers ht')
+    (B := Subgroup.zpowers t') hn (isPGroup_two_zpowers_of_mul_self ht')
   have hmem := hg (Subgroup.mem_map.2 ⟨t', Subgroup.mem_zpowers t', rfl⟩)
   obtain ⟨x, hx, hxe⟩ := Subgroup.mem_map.1 hmem
   rw [coe_sylSig] at hx
@@ -58,7 +60,7 @@ theorem rk_fixV_w64_le
     group
   have hsS : rho64 x ∈ Sig.map rho64 := Subgroup.mem_map.2 ⟨x, hx, rfl⟩
   obtain ⟨d0, hd0, hdA⟩ := cov64 (rho64 x) hsS hs2 hs1
-  have hchk : CFSG.Quasithin.H47W.chk64four = true := Certificates.certificate7258
+  have hchk : CFSG.Quasithin.H47W.chk64four = true := CertificateChecks.KernelL34M64.chk64four_true
   have hmem4 : (d0.1, pickWit 64 4 d0.1) ∈ CFSG.Quasithin.H47W.dat64four :=
     List.mem_map.2 ⟨d0, hd0, rfl⟩
   have hd4 := List.all_eq_true.1 hchk _ hmem4

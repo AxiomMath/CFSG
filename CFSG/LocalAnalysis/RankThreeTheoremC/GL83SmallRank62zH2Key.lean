@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zLayer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH2Rank
 import CFSG.HardMathSupport.Timmesfeld.Proving.ElemAbelianSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zMSylow
 
 public section
 
@@ -22,7 +23,7 @@ theorem k631b_key {f : ℕ} {X Q J : Subgroup G} (hf : f.Prime)
     (hWL : W ≤ GLAPLayer f X) (hAW : A ≤ normalizer (W : Set G)) (hWA : ⁅W, A⁆ = W) :
     False := by
   have hf1 : 1 < f := hf.one_lt
-  obtain ⟨D, hDle, hDp, hDi, hDc⟩ := k631_centralizing_sylow hL hJ hW2 hWL hAQ hAT hAW hWA
+  obtain ⟨D, hDle, hDp, hDi, hDc⟩ := k631m_centralizing_sylow hL hJ hW2 hWL hAQ hAT hAW hWA
   have hDJ : D ≤ J := hDle.trans inf_le_left
   have hD2 : 2 ≤ CFSG.Open.pRank f D := by
     have h1 : CFSG.Open.pRank f (Q ⊓ J) ≤ CFSG.Open.pRank f J :=

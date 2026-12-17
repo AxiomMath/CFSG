@@ -126,7 +126,7 @@ theorem S48Ctx.S49_two_comp (c : S48Ctx b L B K b₁ b₂)
   have hℓS : (ℓ : G) ∈ Nor (Op 2 (Nor U)) := hcen hℓx
   have hℓb : (ℓ : G) ∈ Cen b := hpost.sec.hyp.hLC ℓ.2
   have hℓU : (ℓ : G) ∈ Nor U := by
-    have := nor_inf hℓS (Subgroup.le_normalizer hℓb)
+    have := FF79.nor_inf hℓS (Subgroup.le_normalizer hℓb)
     rwa [c.S48_CSb hU] at this
   rw [mem_nor_trX_iff e ℓ.2 hUL] at hℓU
   have h6 : e ⟨(ℓ : G), ℓ.2⟩ = ⟨z, hzA⟩ := hℓe

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CertPrefix
+import CFSG.Init.Prelude
 
 public section
 
@@ -610,9 +611,6 @@ private def a8bRowF (a : ℕ) : Bool :=
     [0, 1, 2].all fun g => [0, 1, 2].all fun d =>
       !prefCondB f (prefVec 7 a b g) (prefFun f (prefVec 7 a b g) d) ||
         decide ((prefVec 7 a b g, prefFun f (prefVec 7 a b g) d) ∈ a8bPats.map Prod.fst)
-
-private theorem of_decide_inst {p : Prop} {i : Decidable p} (h : @decide p i = true) : p :=
-  @of_decide_eq_true p i h
 
 private theorem a8bRow_of_F (a : ℕ) (h : a8bRowF a = true) : a8bRow 7 a8bPats a = true :=
   List.all_eq_true.mpr fun b hb => List.all_eq_true.mpr fun f hf =>

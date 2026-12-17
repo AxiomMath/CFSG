@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearTraceZero
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -37,10 +38,6 @@ theorem RowSparse.pow {M : Matrix (Fin 3) (Fin 3) F} {τ : Fin 3 → Fin 3}
   | succ n ih =>
     rw [pow_succ, Function.iterate_succ']
     exact ih.mul hM
-
-theorem perm_three_pow_six (σ : Equiv.Perm (Fin 3)) : σ ^ 6 = 1 := by
-  revert σ
-  decide
 
 theorem pow_ninety_eq_one [Fintype F] (hF : Fintype.card F = 16) {M : Matrix (Fin 3) (Fin 3) F}
     (hdet : M.det ≠ 0) {τ : Fin 3 → Fin 3} (hM : RowSparse M τ) : M ^ 90 = 1 := by

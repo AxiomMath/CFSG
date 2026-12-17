@@ -26,3 +26,24 @@ theorem mem_fixedPoints {Y : Type} [Group Y] {k : MulAut Y} {y : Y} :
           φ = 1 ∨ φ = k
 
 end CFSG.ComponentClassification.HarrisLit
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.Hin
+
+public theorem _root_.CFSG.ComponentClassification.HarrisLit.N36.card_fixedPoints_congr' {Y Z : Type} [Group Y] [Group Z] (φ : Y ≃* Z) (τ : MulAut Y) :
+    Nat.card (fixedPoints τ) = Nat.card (fixedPoints (MulAut.congr φ τ)) := by
+  have hmap : (fixedPoints τ).map φ.toMonoidHom = fixedPoints (MulAut.congr φ τ) := by
+    ext z
+    rw [Subgroup.mem_map_equiv, mem_fixedPoints, mem_fixedPoints]
+    change τ (φ.symm z) = φ.symm z ↔ φ (τ (φ.symm z)) = z
+    constructor
+    · intro h
+      rw [h, MulEquiv.apply_symm_apply]
+    · intro h
+      apply φ.injective
+      rw [MulEquiv.apply_symm_apply]
+      exact h
+  rw [← hmap, Subgroup.card_map_of_injective φ.injective]
+
+end CFSG.ComponentClassification.HarrisLit.Hin

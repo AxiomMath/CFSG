@@ -314,7 +314,7 @@ theorem isExtraspecial_heis_quot (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
     have := center_fst_eq_zero J hF hK hw0
     rw [hw₀] at this
     exact one_ne_zero this
-  exact CFSG.LargeExtraspecial.S9.isExtraspecialPGroup_of_center (hP.to_quotient V)
+  exact Quasithin.RonanF95.isExtraspecial_of_pairing (hP.to_quotient V)
     hZbcard hZbc hcomm hsq hcent hnab
 
 include hF hK in
@@ -352,7 +352,7 @@ theorem exists_sylowAmb_u38 : ∃ T : Subgroup U38Model, SylowAmb T := by
   let ψ : hermitianUnipotentCoord J →* U38Model :=
     e.toMonoidHom.comp (hermitianUnipotentPSU J hJ)
   have hψ : Function.Injective ψ := e.injective.comp
-    (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ)
+    (Converse.hUPSU_injective J hJ)
   have hstr := sylowStr_heis J (by rw [hfix]; norm_num) (by rw [hK]; norm_num) hJ
   exact ⟨ψ.range, sylowAmb_of_str (hstr.of_mulEquiv (MonoidHom.ofInjective hψ))⟩
 

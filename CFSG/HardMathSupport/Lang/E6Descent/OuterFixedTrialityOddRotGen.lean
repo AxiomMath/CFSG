@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTrialityOddEllFrame
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -44,17 +45,6 @@ theorem xO_zero : xO (0 : L) = 1 := by
 
 theorem yO_zero : yO (0 : L) = 1 := by
   simp [yO, yUnit_zero]
-
-theorem prod3_mul_prod3 {M : Type*} [Group M] (a b c a' b' c' : M) (h1 : Commute c a')
-    (h2 : Commute b a') (h3 : Commute c b') :
-    (a * b * c) * (a' * b' * c') = (a * a') * (b * b') * (c * c') := by
-  calc (a * b * c) * (a' * b' * c') = a * b * (c * a') * b' * c' := by group
-    _ = a * b * (a' * c) * b' * c' := by rw [h1.eq]
-    _ = a * (b * a') * c * b' * c' := by group
-    _ = a * (a' * b) * c * b' * c' := by rw [h2.eq]
-    _ = a * a' * b * (c * b') * c' := by group
-    _ = a * a' * b * (b' * c) * c' := by rw [h3.eq]
-    _ = (a * a') * (b * b') * (c * c') := by group
 
 theorem xO_add (c d : L) : xO (c + d) = xO c * xO d := by
   have h1 := commute_x_outer (L := L) (i := 3) (j := 0) (by simp) (by simp) c d
@@ -278,21 +268,11 @@ theorem yUnit_inj {i : Fin TwistTag.D4.tag.rank} {c d : L}
   rw [← pinnedX_neg_single, ← pinnedX_neg_single] at h
   exact pinnedX_injective _ _ _ h
 
-theorem z0_conj_xUnit (i : Fin TwistTag.D4.tag.rank) :
-    ∃ μ : Lˣ, ∀ c : L, trialityOpposition L * xUnit TwistTag.D4.tag L i c *
-      (trialityOpposition L)⁻¹ = yUnit TwistTag.D4.tag L i ((μ : L) * c) := by
-  obtain ⟨μ, hμ⟩ := conj_pinnedX_of_smul_eq_neg (τ := TwistTag.D4.tag) (L := L)
-    trialityOpposition_mem_monomialSubgroup weylQuotientHom_trialityOpposition_smul
-    (γ := Pi.single i 1) (isRoot_single _ i)
-  refine ⟨μ, fun c => ?_⟩
-  have := hμ c
-  rwa [pinnedX_single, pinnedX_neg_single] at this
-
 theorem z0_conj_xO : ∃ μ : Lˣ, ∀ c : L, trialityOpposition L * xO c *
     (trialityOpposition L)⁻¹ = yO ((μ : L) * c) := by
-  obtain ⟨μ0, h0⟩ := z0_conj_xUnit (L := L) 0
-  obtain ⟨μ1, h1⟩ := z0_conj_xUnit (L := L) 1
-  obtain ⟨μ3, h3⟩ := z0_conj_xUnit (L := L) 3
+  obtain ⟨μ0, h0⟩ := GH74.GLS.Stage2.Bender.Thm1.un_conj_xUnit (K := L) 0
+  obtain ⟨μ1, h1⟩ := GH74.GLS.Stage2.Bender.Thm1.un_conj_xUnit (K := L) 1
+  obtain ⟨μ3, h3⟩ := GH74.GLS.Stage2.Bender.Thm1.un_conj_xUnit (K := L) 3
   have hcomm := diagramMap_comm_trialityOpposition (L := L)
   have key : ∀ (i j : Fin TwistTag.D4.tag.rank) (μi μj : Lˣ),
       TwistTag.D4.perm i = j →

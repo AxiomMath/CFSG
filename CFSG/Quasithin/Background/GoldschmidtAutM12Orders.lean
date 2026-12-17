@@ -26,7 +26,7 @@ theorem excl_of_card {K : Type} [Group K] [Finite K] {a : ℕ} (ha : 8 ≤ a)
     Sylow.card_eq_multiplicity Q
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card K).factorization 2 = a := by
-    rw [hK, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hK, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hm.not_two_dvd_nat)]
     simp

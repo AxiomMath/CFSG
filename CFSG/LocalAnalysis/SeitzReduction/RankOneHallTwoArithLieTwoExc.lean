@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHallTwoArithLieTwoBasic
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -73,7 +78,7 @@ theorem twistedE6 {f e h : ℕ} (hf : 1 ≤ f)
   refine false_of_ppd (f := f) (k := 8) (N := 36) (by omega) (by omega) (by rw [he, mul_comm])
     (by decide) (fun r hr => ?_) (fun r hr => not_dvd_thirtySix hr.prime ?_) hdiv
   · refine ppd_dvd_left hr (by omega) (g := Nat.gcd 3 (2 ^ f + 1)) (j := 2)
-      ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one _))
+      ((Nat.gcd_dvd_right _ _).trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _))
       (by decide) ?_
     rw [← hcof]
     exact ((((ppd_dvd_pow_sub_one hr (a := 8) dvd_rfl).mul_left _).mul_right _).mul_right
@@ -102,7 +107,7 @@ theorem g2 {f e h : ℕ} (hf : 2 ≤ f)
   have hq : 4 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
   have hX : 0 < (2 ^ f) ^ 6 - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow (by norm_num) (by omega))
   have h1 := Nat.le_of_dvd (by omega) (Nat.dvd_of_mul_dvd_mul_left hX hdiv)
-  have h8 : 4 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul hq (two_mul_le_two_pow f)
+  have h8 : 4 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul hq (CGT.PushingUpLit.BHS.two_mul_le_two_pow f)
   rw [sq] at h1
   omega
 
@@ -140,7 +145,7 @@ theorem trialityD4 {f e h : ℕ} (hf : 1 ≤ f)
     (he : e = 12 * f) (hdiv : h ∣ (2 ^ e - 1) * e) : False := by
   rw [mul_one] at hcof
   have h64 : 2 ^ 6 * f ≤ (2 ^ f) ^ 6 := two_pow_mul_le_pow hf (by norm_num)
-  have hodd : Odd ((2 ^ f) ^ 6 - 1) := odd_two_pow_pow_sub_one hf (by norm_num)
+  have hodd : Odd ((2 ^ f) ^ 6 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
   set q := 2 ^ f with hq
   have hq2 : 2 ≤ q := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
   have h2 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
@@ -176,7 +181,7 @@ theorem twistedF4 {f e h : ℕ} (hf : 1 ≤ f)
   rw [mul_one] at hcof
   have hcop : Nat.Coprime ((2 ^ f) ^ 2 + 1) (2 ^ f) :=
     Nat.Coprime.pow_right f
-      (Nat.coprime_two_right.2 (odd_two_pow_pow_add_one hf (by norm_num)))
+      (Nat.coprime_two_right.2 (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf (by norm_num)))
   have key : (2 ^ f) ^ 2 + 1 ∣ 12 * f := by
     rw [← he]
     set q := 2 ^ f with hq
@@ -204,7 +209,7 @@ theorem twistedF4 {f e h : ℕ} (hf : 1 ≤ f)
   · exact absurd key (by decide)
   · exact absurd key (by decide)
   · have hq8 : 8 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf3)
-    have h16 : 8 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul hq8 (two_mul_le_two_pow f)
+    have h16 : 8 * (2 * f) ≤ 2 ^ f * 2 ^ f := Nat.mul_le_mul hq8 (CGT.PushingUpLit.BHS.two_mul_le_two_pow f)
     have h5 := Nat.le_of_dvd (by omega) key
     rw [sq] at h5
     omega

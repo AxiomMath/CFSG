@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveK
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -33,12 +35,12 @@ theorem exists_klein_on {n : ℕ} {D : Finset (Fin n)} (hD : D.card = 4) :
     have h1 := (alternatingGroup.mem_range_ofSubtype_iff D (alternatingGroup.ofSubtype D τ)).mp
       ⟨τ, rfl⟩
     by_contra hc
-    exact hω (h1 (Equiv.Perm.mem_support.mpr hc))
+    exact hω (h1 (Equiv.Perm.mem_supportFinset_iff.mpr hc))
   · intro σ hσ2 hσD
-    have hsupp : (σ : Perm (Fin n)).support ⊆ D := by
+    have hsupp : (σ : Perm (Fin n)).supportFinset ⊆ D := by
       intro ω hω
       by_contra hωD
-      exact (Equiv.Perm.mem_support.mp hω) (hσD ω hωD)
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hω) (hσD ω hωD)
     obtain ⟨s, rfl⟩ := (alternatingGroup.mem_range_ofSubtype_iff D σ).mpr hsupp
     have hs2 : s * s = 1 := by
       apply alternatingGroup.ofSubtype_injective
@@ -54,14 +56,14 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
     (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9)) {c e₀ a j₀ : X} (he₀ : e₀ ∈ J)
     (hcN : c ∈ normalizer (J : Set X)) (hc2 : c * c = 1)
     (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) (haN : a ∈ normalizer (J : Set X))
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) (haN : a ∈ normalizer (J : Set X))
     (ha2 : a * a = 1) (hac : a * c = c * a) (hj₀ : j₀ ∈ J)
     (haj₀ : a * j₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hj₀F : (coreImage θ hj₀).support ⊆ (coreImage θ he₀).supportᶜ) :
+    (hj₀F : (coreImage θ hj₀).supportFinset ⊆ (coreImage θ he₀).supportFinsetᶜ) :
     ∃ E₀ : Subgroup X, E₀ ≤ J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X) ∧
       Nonempty (E₀ ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ∧
       ∀ (x : X) (hx : x ∈ J), x ∈ E₀ →
-        (coreImage θ hx).support ⊆ (coreImage θ he₀).support := by
+        (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinset := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set σ₀ := coreImage θ he₀ with hσ₀def
@@ -89,7 +91,7 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
       change σ₀ * σ₀ = 1
       rw [← h4, h3]
     · by_contra hc
-      exact hω (Equiv.Perm.mem_support.mpr hc)
+      exact hω (Equiv.Perm.mem_supportFinset_iff.mpr hc)
   have hcommV : ∀ b ∈ V, (b : Perm (Fin 9)) * σ₀ = σ₀ * b := by
     intro b hb
     have h1 := hVsq _ (mul_mem hb hσ₀V)
@@ -105,11 +107,11 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
   have hcommA : ∀ b ∈ V, (b : Perm (Fin 9)) * coreImage θ hj₀ = coreImage θ hj₀ * b := by
     intro b hb
     refine (Perm.Disjoint.commute ?_).eq
-    rw [Perm.disjoint_iff_disjoint_support]
+    rw [Perm.disjoint_iff_disjoint_supportFinset]
     refine Finset.disjoint_of_subset_right hj₀F ?_
     rw [Finset.disjoint_right]
     intro ω hω hωb
-    exact (Perm.mem_support.mp hωb) (hVsupp b hb ω (Finset.mem_compl.mp hω))
+    exact (Perm.mem_supportFinset_iff.mp hωb) (hVsupp b hb ω (Finset.mem_compl.mp hω))
   set G : Subgroup X := J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X) with hGdef
   have hGJ : G ≤ J := inf_le_left.trans inf_le_left
   let f : ↥G →* alternatingGroup (Fin 9) :=
@@ -131,7 +133,7 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
   have hVr : V ≤ f.range := by
     intro b hb
     obtain ⟨x, hxc, hxa, hxb⟩ := hρJ.exists_lift_of_two_two hcN
-      (isPGroup_zpowers_of_mul_self hc2) haN ha2 (by rw [hac])
+      (isPGroup_two_zpowers_of_mul_self hc2) haN ha2 (by rw [hac])
       (by rw [hρc]; exact hcommV b hb) (by rw [hρa]; exact hcommA b hb)
     exact ⟨⟨x, mem_inf.2 ⟨mem_inf.2 ⟨x.2, hxc⟩, hxa⟩⟩, hxb⟩
   obtain ⟨P, hPV, hPinj⟩ := exists_lift_two_subgroup' f hker V hV2 hVr
@@ -159,7 +161,7 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
       change (p : X) * p = 1
       rw [← Subgroup.coe_mul, this]
       rfl
-    have := isKleinFour_of_card hE4 hEsq
+    have := isKleinFour_of_card_four' hE4 hEsq
     have := isKleinFour_prod
     exact IsKleinFour.nonempty_mulEquiv
   · obtain ⟨p, hp, rfl⟩ := hxE
@@ -167,7 +169,7 @@ theorem exists_four_of_acts [Finite X] {J : Subgroup X}
     intro ω hω
     by_contra hωD
     have h1 := hVsupp _ hfp ω hωD
-    exact (Perm.mem_support.mp hω) h1
+    exact (Perm.mem_supportFinset_iff.mp hω) h1
 
 theorem signalizerFivePumpExactDataInput_mono
     {P Q : ∀ (X : Type) [Group X], X → ∀ J : Subgroup X,
@@ -187,10 +189,10 @@ theorem signalizerFivePumpExactDataInput_mono
   SignalizerFivePumpExactDataInput fun X _ _ J θ c _ he₀ Jc M a =>
     a ∈ Jc ∧ (∃ (θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 7))
       (ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 7)) (haM : a ∈ normalizer (M : Set X)),
-      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportᶜ.card = 3) ∧
+      IsPermAction θM ρ ∧ (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 3) ∧
     ∃ E₀ : Subgroup X, E₀ ≤ J ⊓ centralizer ({c} : Set X) ⊓ centralizer ({a} : Set X) ∧
       Nonempty (E₀ ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) ∧
-      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).support ⊆ (coreImage θ he₀).support
+      ∀ (x : X) (hx : x ∈ J), x ∈ E₀ → (coreImage θ hx).supportFinset ⊆ (coreImage θ he₀).supportFinset
 
 theorem signalizerFivePumpThreeFixMemInput_of_four (h : SignalizerFivePumpThreeFixFourInput) :
     SignalizerFivePumpThreeFixMemInput := by

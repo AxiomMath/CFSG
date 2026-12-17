@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE42S2d
 public import CFSG.Quasithin.EmptyFaithful.E22RSyl
 public import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.RankThree.PartOne.LIT.FiveRecords
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -167,7 +168,7 @@ theorem OuterData.inCalEi_two_centralizer_five {L : Subgroup Q} [L.Normal]
   obtain ⟨eJ⟩ := hb.psl2
   have hPSLsimple : IsSimpleGroup
       (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod 5)) :=
-    CFSG.Quasithin.Vol2.Ch11.SecE.isSimpleGroup_psl (p := 5) (by norm_num)
+    isSimpleGroup_psl (p := 5) (by norm_num)
   have hJsimple : IsSimpleGroup ↥J := eJ.isSimpleGroup
   have hJqRoot : CFSG.IsQuasisimple ↥J :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eJ.symm

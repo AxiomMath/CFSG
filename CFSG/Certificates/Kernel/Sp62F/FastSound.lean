@@ -12,8 +12,6 @@ open CFSG.KD.Sp62F CFSG.KD.Sp62W CFSG.KD.BfsK CFSG.KC.Sp62W CFSG.KC.Mat8P CFSG.K
 
 theorem validB_oneC : validB oneC = true := by decide
 
-theorem numC_oneC : numC oneC = oneP := by decide
-
 theorem eq_oneC_iff {c : List ℕ} (hc : validB c = true) : c = oneC ↔ numC c = oneP := by
   rw [← numC_oneC]
   exact ⟨fun h => h ▸ rfl, numC_inj hc validB_oneC⟩

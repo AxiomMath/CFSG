@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -76,11 +77,6 @@ theorem isPGroup_sup_zpowers {X : Type*} [Group X] {a b : X} (hab : Commute a b)
     hP.of_surjective φ.rangeRestrict (MonoidHom.rangeRestrict_surjective φ)
   rw [← hrange]
   exact h2
-
-theorem card_subgroupOf_eq_inf {X : Type*} [Group X] (S E : Subgroup X) :
-    Nat.card ↥(E.subgroupOf S) = Nat.card ↥(S ⊓ E : Subgroup X) := by
-  rw [inf_comm, ← Subgroup.subgroupOf_map_subtype E S]
-  exact (Subgroup.card_map_of_injective S.subtype_injective).symm
 
 theorem card_dvd_four {Y : Type*} [Group Y] [Finite Y] (T : Subgroup Y) (hT : IsPGroup 2 T) {o : ℕ}
     (ho : Odd o) (hdvd : Nat.card T ∣ 4 * o) : Nat.card T ∣ 4 := by

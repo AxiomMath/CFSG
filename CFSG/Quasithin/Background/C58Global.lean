@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.C58Gamma
 public import CFSG.Quasithin.Background.C58Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.Background.C58IndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -89,7 +93,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
   have htN₁ : t ∉ N₁ := by
     intro htN
     have h1 : zpowers t ≤ T₁ :=
-      le_of_isPGroup_of_normal hsylN₁ hN₁T₁ (zpowers_le.mpr htN)
+      E2.le_of_normal_sylow' hsylN₁ hN₁T₁ (zpowers_le.mpr htN)
         (hT2.to_le (zpowers_le.mpr hs.tT))
     exact htT₁ (h1 (mem_zpowers t))
   have hidxY : (N₁.subgroupOf Y).index = 2 := hidxN₁
@@ -171,7 +175,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
       rw [e]
       exact mul_mem (hUV (mul_mem hku (inv_mem hu))) hv
     intro k hk
-    exact B6.mem_normalizer_of_forall_mem (fun v hv => key k hk v hv)
+    exact r5e_mem_normalizer_of_conj (fun v hv => key k hk v hv)
       (fun v hv => by simpa using key k⁻¹ (inv_mem hk) v hv)
   set X := N₁ ⊔ K₁ with hX
   have hXV : X ≤ normalizer (V : Set G) := sup_le hN₁V hKV
@@ -186,7 +190,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     rw [hP.rank1.idx_W, hA.card_U] at h1
     omega
   obtain ⟨e, heU, he1, heT₁⟩ := hs.exists_central
-  obtain ⟨y, hyB, hyC⟩ := IsConcreteLE.not_le_iff_exists.mp hBnt
+  obtain ⟨y, hyB, hyC⟩ := not_le_iff_exists_mem_notMem.mp hBnt
   have hyQ : y ∉ Q := fun h => hyC h.2
   have heW : e ∈ W := (hP.rank1.cent_y y hyB hyQ e heU).mpr (heT₁ y (hBT₁ hyB)).symm
   have he2 : e ^ 2 = 1 := hA.sq_U e heU
@@ -204,7 +208,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     have h1 := conjSubgroup_mono hUT₁ t
     rwa [conjSubgroup_eq_iff_mem_normalizer.mpr (hs.le_normalizer_T₁ hs.tT)] at h1
   have hWtV : conjSubgroup W t ≤ V := by
-    rw [← hWc.1, C5.conjSubgroup_commutator, conjSubgroup_conjSubgroup]
+    rw [← hWc.1, E3.conjSubgroup_commutator, conjSubgroup_conjSubgroup]
     refine (Subgroup.commutator_mono le_rfl (hconjV _ hxtN₁)).trans ?_
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -228,8 +232,8 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     rw [h] at hz
     exact hz1 hz
   have hNVc : CharTwo (normalizer (V : Set G)) :=
-    CT.charTwo_normalizer_of_inf_center hs.even hTtop hV2 hVZ
-  obtain ⟨S', hS', hT₁S'⟩ := A4.exists_isSylowTwoOf_ge (hT₁N₁.trans hN₁V) hT₁2
+    QuasithinUnique.charTwo_normalizer_of_inf_center hs.even hTtop hV2 hVZ
+  obtain ⟨S', hS', hT₁S'⟩ := Loc442Q.exists_sylowTwo_ge (hT₁N₁.trans hN₁V) hT₁2
   have hS'card : Nat.card S' ≤ Nat.card T := by
     obtain ⟨P, hP'⟩ := hS'.2.1.exists_le_sylow
     have h1 : Nat.card S' ≤ Nat.card P := Subgroup.card_le_of_le hP'
@@ -250,7 +254,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     have h0 : T₁.relIndex S' ≠ 0 := Subgroup.index_ne_zero_of_finite (H := T₁.subgroupOf S')
     exact (Nat.le_of_dvd (Nat.pos_of_ne_zero h0) h1).trans h2
   have hsylX : IsSylowTwoOf T₁ X := by
-    obtain ⟨S'', hS'', hT₁S''⟩ := A4.exists_isSylowTwoOf_ge hT₁X hT₁2
+    obtain ⟨S'', hS'', hT₁S''⟩ := Loc442Q.exists_sylowTwo_ge hT₁X hT₁2
     by_cases heq : T₁ = S''
     · rw [heq]; exact hS''
     exfalso
@@ -261,9 +265,9 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
         exact this
     have : Group.IsNilpotent S'' := hS''.2.1.isNilpotent
     have hlt' := Group.normalizerCondition_of_isNilpotent _ hlt
-    obtain ⟨g, hgN, hgT⟩ := IsConcreteLE.exists_of_lt hlt'
+    obtain ⟨g, hgN, hgT⟩ := exists_mem_notMem_of_lt hlt'
     have hgY : (g : G) ∈ Y := by
-      refine B6.mem_normalizer_of_forall_mem (fun a ha => ?_) (fun a ha => ?_)
+      refine r5e_mem_normalizer_of_conj (fun a ha => ?_) (fun a ha => ?_)
       · have := (mem_normalizer_iff.mp hgN ⟨a, hT₁S'' ha⟩).mp (by simpa [mem_subgroupOf] using ha)
         simpa [mem_subgroupOf] using this
       · have := (mem_normalizer_iff.mp (inv_mem hgN) ⟨a, hT₁S'' ha⟩).mp
@@ -273,7 +277,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     have hgN₁ : (g : G) ∉ N₁ := by
       intro h
       have h1 : zpowers (g : G) ≤ T₁ :=
-        le_of_isPGroup_of_normal hsylN₁ hN₁T₁ (zpowers_le.mpr h)
+        E2.le_of_normal_sylow' hsylN₁ hN₁T₁ (zpowers_le.mpr h)
           (hS''.2.1.to_le (zpowers_le.mpr g.2))
       exact hgT₁ (h1 (mem_zpowers _))
     have hgN₁' : (g : G)⁻¹ ∉ N₁ := fun h => hgN₁ (by simpa using inv_mem h)
@@ -294,7 +298,7 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
     exact hVcomm u (hUV hu) v hv'
   obtain ⟨c, hcK, hc3, hcN, hcfp, hKc⟩ := hA.exists_c
   have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
-  obtain ⟨a, haUx, hna⟩ := IsConcreteLE.not_le_iff_exists.mp hs.xU
+  obtain ⟨a, haUx, hna⟩ := not_le_iff_exists_mem_notMem.mp hs.xU
   have hUxT₁ : conjSubgroup U₁ x ≤ T₁ := by
     have h1 := conjSubgroup_mono hUT₁ x
     rwa [conjSubgroup_eq_iff_mem_normalizer.mpr hxY] at h1
@@ -369,9 +373,9 @@ theorem false_of_input [Finite G] (hsimple : IsSimpleGroup G) (hnonab : ∃ a b 
         exact (le_inf (hUT₁.trans hT₁X) (hUV.trans hVV)).trans le_sup_right
     rw [heq]
     intro g hg
-    exact C1.mem_normalizer_sup (hT₁K hg)
-      (mem_normalizer_inf ((hT₁X.trans Subgroup.le_normalizer) hg)
-        (mem_normalizer_centralizer (hT₁N hg)))
+    exact mem_normalizer_sup' (hT₁K hg)
+      (mem_normalizer_inf_of_mem ((hT₁X.trans Subgroup.le_normalizer) hg)
+        (mem_normalizer_centralizer_of_mem (hT₁N hg)))
   have hXeq : X = X ⊓ normalizer (T₁ : Set G) ⊔ zpowers c := by
     apply le_antisymm
     · refine sup_le ((le_inf hN₁X hN₁Y).trans le_sup_left) ?_

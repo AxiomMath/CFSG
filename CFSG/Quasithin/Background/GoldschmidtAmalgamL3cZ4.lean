@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2SShape
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,23 +35,14 @@ theorem zpow_cases_order_four {c κ : D} (h4 : orderOf c = 4) (hcc : c * c = κ)
       simp only [zpow_ofNat, pow_succ, pow_zero, one_mul, mul_assoc]
     rw [e, hc4, mul_one, hcc]
 
-theorem orderOf_eq_four_of_sq {w κ : D} (hw : w * w = κ) (hκ : κ * κ = 1) (hκ1 : κ ≠ 1) :
-    orderOf w = 4 := by
-  have h2 : ¬ w ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two, hw]; exact hκ1
-  have h4 : w ^ 2 ^ (1 + 1) = 1 := by
-    have e : (2 : ℕ) ^ (1 + 1) = 4 := by norm_num
-    rw [e, show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two, hw, hκ]
-  have := orderOf_eq_prime_pow h2 h4
-  rw [this]; norm_num
-
 theorem nonempty_mulEquiv_of_commuting_order_four [Finite D] {c c' κ κ' : D}
     (hc : c * c = κ) (hc' : c' * c' = κ') (hκ : κ * κ = 1) (hκ' : κ' * κ' = 1)
     (hκ1 : κ ≠ 1) (hκ'1 : κ' ≠ 1) (hne : κ ≠ κ') (hcomm : c * c' = c' * c) :
     Nat.card ↥(Subgroup.zpowers c ⊔ Subgroup.zpowers c') = 16 ∧
     Nonempty (↥(Subgroup.zpowers c ⊔ Subgroup.zpowers c') ≃*
       Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) := by
-  have hoc := orderOf_eq_four_of_sq hc hκ hκ1
-  have hoc' := orderOf_eq_four_of_sq hc' hκ' hκ'1
+  have hoc := orderOf_y_eq_four hc hκ hκ1
+  have hoc' := orderOf_y_eq_four hc' hκ' hκ'1
   have hdisj : Subgroup.zpowers c ⊓ Subgroup.zpowers c' = ⊥ := by
     rw [eq_bot_iff]
     rintro w ⟨hw1, hw2⟩
@@ -105,7 +100,7 @@ theorem le_sup_zpowers_of_card_four [Finite D] {V : Subgroup D} (hV : Nat.card �
     have hmem : κ' ∈ Subgroup.zpowers κ := by
       rw [heq]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers κ')
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    rcases zpow_eq_one_or_self (show κ ^ 2 = 1 by rw [pow_two]; exact hκ) k with e | e
+    rcases zpow_sq_eq (show κ ^ 2 = 1 by rw [pow_two]; exact hκ) k with e | e
     · exact hκ'1 (hk.symm.trans e)
     · exact hne (hk.symm.trans e)
   have hpos : 0 < Nat.card ↥(Subgroup.zpowers κ ⊔ Subgroup.zpowers κ') := Nat.card_pos

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoSplit
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.OddStandard.AltStdSmall4
 open Subgroup Equiv MulAction
 
 section Perm
-
-private theorem mul_comm_of_sq_eq_one {H : Type*} [Group H] (h : ∀ x : H, x ^ 2 = 1) (x y : H) :
-    x * y = y * x := by
-  have h1 : ∀ w : H, w⁻¹ = w := fun w => inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h w)
-  calc x * y = (x * y)⁻¹ := (h1 _).symm
-    _ = y * x := by rw [mul_inv_rev, h1, h1]
 
 private theorem le_div_two_of_two_pow (k : ℕ) : k ≤ 2 ^ k / 2 := by
   rcases k with _ | k
@@ -43,7 +38,7 @@ omit [Fintype α] in
 private theorem smul_eq_of_mem_stabilizer {E : Subgroup (Perm α)} (hE : ∀ x ∈ E, x ^ 2 = 1)
     {a : α} {x : E} (hx : x ∈ stabilizer E a) {b : α} (hb : b ∈ orbit E a) : x • b = b := by
   obtain ⟨y, rfl⟩ := mem_orbit_iff.1 hb
-  rw [smul_smul, mul_comm_of_sq_eq_one (sq_eq_one_coe hE) x y, mul_smul,
+  rw [smul_smul, gold_comm_of_sq_eq_one (sq_eq_one_coe hE) x y, mul_smul,
     mem_stabilizer_iff.1 hx]
 
 private theorem exists_ncard_orbit_eq_two_pow {E : Subgroup (Perm α)} (hE : ∀ x ∈ E, x ^ 2 = 1)
@@ -160,14 +155,14 @@ theorem card_le_sixteen_of_le_alternatingGroup [DecidableEq α] (hα : Fintype.c
       exfalso
       simp only [Subgroup.mem_iInf, mem_stabilizer_iff] at hy
       have hσ1 : (y : Perm α) ≠ 1 := fun h => hy1 (Subtype.ext h)
-      have hsupp : (y : Perm α).support ⊆ O := by
+      have hsupp : (y : Perm α).supportFinset ⊆ O := by
         intro b hb
-        rw [Perm.mem_support] at hb
+        rw [Perm.mem_supportFinset_iff] at hb
         by_contra hbO
         exact hb (hy b (Finset.mem_compl.2 hbO))
-      have hcard2 : (y : Perm α).support.card = 2 :=
-        le_antisymm (hOcard ▸ Finset.card_le_card hsupp) (Perm.two_le_card_support_of_ne_one hσ1)
-      have hsign : Perm.sign (y : Perm α) = -1 := (Perm.card_support_eq_two.1 hcard2).sign_eq
+      have hcard2 : (y : Perm α).supportFinset.card = 2 :=
+        le_antisymm (hOcard ▸ Finset.card_le_card hsupp) (Perm.two_le_card_supportFinset_of_ne_one hσ1)
+      have hsign : Perm.sign (y : Perm α) = -1 := (Perm.card_supportFinset_eq_two.1 hcard2).sign_eq
       have hmem : Perm.sign (y : Perm α) = 1 := Perm.mem_alternatingGroup.1 (hA y.2)
       rw [hsign] at hmem
       exact absurd hmem (by decide)
@@ -229,7 +224,7 @@ theorem conj_not_mem_of_elementary (c : Config G L Q n θ z) {T : Subgroup G}
     (hT2 : ∀ x ∈ T, x ^ 2 = 1) (hT : Nat.card T = 64) (g : G) : g * z * g⁻¹ ∉ T := by
   intro hzT
   have hcomm : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (mul_comm_of_sq_eq_one (H := T)
+    congrArg Subtype.val (gold_comm_of_sq_eq_one (V := T)
       (fun x => Subtype.ext (by simpa using hT2 x x.2)) ⟨a, ha⟩ ⟨b, hb⟩)
   have hEC : T.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({z} : Set G) := by
     rintro _ ⟨t, ht, rfl⟩

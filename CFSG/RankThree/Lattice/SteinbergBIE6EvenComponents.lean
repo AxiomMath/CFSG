@@ -173,10 +173,6 @@ theorem e6JComponent_subset {J T : Set (Fin Tag.E6.rank)} {i : Fin Tag.E6.rank} 
   | refl => exact hi
   | tail _ h ih => exact hT _ ih _ h
 
-theorem parabolicRoots_mono {T T' : Set (Fin Tag.E6.rank)} (h : T ⊆ T') :
-    parabolicRoots Tag.E6 T ⊆ parabolicRoots Tag.E6 T' :=
-  fun _ hα => ⟨hα.1, fun i hi => hα.2 i fun h' => hi (h h')⟩
-
 theorem e6Supp24_closed (m : Fin 15) (hm : m = 12 ∨ m = 13) :
     ∀ a ∈ e6Supp24, ∀ b, e6JAdj (e6QpSupport m) a b → b ∈ e6Supp24 := by
   intro a ha b hab
@@ -264,7 +260,7 @@ theorem e6XiOrth_or_e6Supp24 (m : Fin 15) {i : Fin Tag.E6.rank} (hi : i ∈ e6Qp
       refine e6XiOrth_of_subset 13 (T := e6QpSupport 1) ?_ fun α hα hne =>
         orth_of_mem_parabolicRoots 13 hα hne
       rw [e6Xi_eq_parabolicRoots_union 13 hi]
-      exact parabolicRoots_mono (Set.union_subset (e6JComponent_subset hi16 e6Supp16_closed)
+      exact E6.parabolicRoots_mono (Set.union_subset (e6JComponent_subset hi16 e6Supp16_closed)
         (e6JComponent_subset hπ16 e6Supp16_closed))
   · left
     have hidx : e6QpOrthIdx m = m := by
@@ -275,7 +271,7 @@ theorem e6XiOrth_or_e6Supp24 (m : Fin 15) {i : Fin Tag.E6.rank} (hi : i ∈ e6Qp
       · rfl
     refine e6XiOrth_of_subset m (T := e6QpSupport m) ?_ fun α hα hne => ?_
     · rw [e6Xi_eq_parabolicRoots_union m hi]
-      exact parabolicRoots_mono (Set.union_subset (fun j hj => mem_of_mem_e6JComponent hi hj)
+      exact E6.parabolicRoots_mono (Set.union_subset (fun j hj => mem_of_mem_e6JComponent hi hj)
         (fun j hj => mem_of_mem_e6JComponent hπ hj))
     · exact orth_of_mem_parabolicRoots m (by rw [hidx]; exact hα) hne
 

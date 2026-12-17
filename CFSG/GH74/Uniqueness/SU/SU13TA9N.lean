@@ -100,7 +100,7 @@ theorem invClass (hπ : TwoCover π) (c : Cfg π) (hE : IsE π E) {z : H} (hz : 
   have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hord; omega
   have huk : u ∉ π.ker := fun h => huz (hπ.eq_of_mem_ker_ne_one' h hz hu1 hz1)
   have hct := hπ.cycleType_of_orderOf_eq_two (by norm_num) (by norm_num) hord huk
-  have hsupp : ((π u : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 8 := by
+  have hsupp : ((π u : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 8 := by
     rw [← Perm.sum_cycleType, hct]
     rfl
   have hsq : π u * π u = 1 := by

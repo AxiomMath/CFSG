@@ -2,6 +2,8 @@ module
 
 public import CFSG.Mathlib.FieldTheory.Finite.FrobeniusEightCoordinates
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterQ3
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -18,19 +20,6 @@ private theorem commute_conj_of_conj_scale {G : Type*} [Group G] {z z₀ h₀ P 
       z₀ * (h₀ * P * h₀⁻¹) * z₀⁻¹ := by group
   rw [e, hscale] at h'
   exact h'
-
-private theorem pair_triple_product {G : Type*} [Group G] (A0 B0 C0 A1 B1 C1 : G)
-    (hCA : Commute C0 A1) (hBA : Commute B0 A1) (hCB : Commute C0 B1) :
-    (A0 * B0 * C0) * (A1 * B1 * C1) = (A0 * A1) * (B0 * B1) * (C0 * C1) := by
-  calc
-    (A0 * B0 * C0) * (A1 * B1 * C1) = A0 * B0 * (C0 * A1) * B1 * C1 := by group
-    _ = A0 * B0 * (A1 * C0) * B1 * C1 := by rw [hCA.eq]
-    _ = A0 * (B0 * A1) * C0 * B1 * C1 := by group
-    _ = A0 * (A1 * B0) * C0 * B1 * C1 := by rw [hBA.eq]
-    _ = (A0 * A1) * (B0 * C0) * B1 * C1 := by group
-    _ = (A0 * A1) * B0 * (C0 * B1) * C1 := by group
-    _ = (A0 * A1) * B0 * (B1 * C0) * C1 := by rw [hCB.eq]
-    _ = (A0 * A1) * (B0 * B1) * (C0 * C1) := by group
 
 private theorem cyclic_three {G : Type*} [Group G] {A B C : G}
     (hAB : Commute A B) (hAC : Commute A C) (_hBC : Commute B C) :
@@ -66,19 +55,6 @@ open scoped MatrixGroups
 variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L]
 
 
-private theorem not_isRoot_add_of_orthogonal (hsl : SimplyLacedTag τ)
-    {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hβ : IsRoot τ β)
-    (h0 : iform α β = 0) : ¬ IsRoot τ (α + β) := by
-  intro hr
-  have hαn : iform α α = 2 := outer_iform_self_of_simplyLaced hsl hα
-  have hβn : iform β β = 2 := outer_iform_self_of_simplyLaced hsl hβ
-  have h4 : iform (α + β) (α + β) = 4 := by
-    rw [iform_add_left, iform_add_right, iform_add_right, hαn, h0,
-      iform_comm β α, h0, hβn]
-    norm_num
-  have h2 := outer_iform_self_of_simplyLaced hsl hr
-  omega
-
 private theorem rootTorus_conj_pinnedX_of_iform_neg_one {δ γ : Fin τ.rank → ℤ}
     (hδ : IsRoot τ δ) (hγ : IsRoot τ γ) (hδγ : iform δ γ = -1)
     (hδn : iform δ δ = 2) (lam : Lˣ) (s : L) :
@@ -87,7 +63,7 @@ private theorem rootTorus_conj_pinnedX_of_iform_neg_one {δ γ : Fin τ.rank →
   have e : 2 * iform δ γ / iform δ δ = -1 := by
     rw [hδγ, hδn]
     norm_num
-  rw [outer_rootTorusSL2_conj_pinnedX hδ hγ lam s, e]
+  rw [rootTorusSL2_conj_pinnedX_two hδ hγ lam s, e]
   simp
 
 private noncomputable def tripleFixedPoint (γ γ₁ γ₂ : Fin τ.rank → ℤ) (μ0 b tBase : L) (k : L) :
@@ -452,7 +428,7 @@ theorem outer_three_commute_nonfixed [CharP L 2] (hsl : SimplyLacedTag τ)
         (pinnedX τ L γ a0 * pinnedX τ L γ a1) *
           (pinnedX τ L (f γ) b0 * pinnedX τ L (f γ) b1) *
             (pinnedX τ L (f (f γ)) cc0 * pinnedX τ L (f (f γ)) cc1) :=
-      pair_triple_product _ _ _ _ _ _
+      prod3_mul_prod3 _ _ _ _ _ _
         (hcomm02 a1 cc0).symm (hcomm01 a1 b0).symm (hcomm12 b1 cc0).symm
     have hpair12 :
         ((pinnedX τ L γ a0 * pinnedX τ L γ a1) *
@@ -463,7 +439,7 @@ theorem outer_three_commute_nonfixed [CharP L 2] (hsl : SimplyLacedTag τ)
           ((pinnedX τ L (f γ) b0 * pinnedX τ L (f γ) b1) * pinnedX τ L (f γ) b2) *
             ((pinnedX τ L (f (f γ)) cc0 * pinnedX τ L (f (f γ)) cc1) *
               pinnedX τ L (f (f γ)) cc2) :=
-      pair_triple_product _ _ _ _ _ _
+      prod3_mul_prod3 _ _ _ _ _ _
         (Commute.mul_left (hcomm02 a2 cc0).symm (hcomm02 a2 cc1).symm)
         (Commute.mul_left (hcomm01 a2 b0).symm (hcomm01 a2 b1).symm)
         (Commute.mul_left (hcomm12 b2 cc0).symm (hcomm12 b2 cc1).symm)

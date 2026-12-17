@@ -279,22 +279,27 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (10, 9, .tri (2, [5, 4]) 3),
  (10, 10, .tri (2, [5, 4]) 3)]
 
-theorem hchk : checkTreeI ((exc.map (· ^ 20)).prod) (ggStdTableSymI (CartanMatrix.D 5) 4 3 (-2) (-1)) 4
+theorem hchk : checkTreeI ((exc.map (· ^ 20)).prod)
+    (ggStdTableSymI ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2) (-1)) 4
     [] tree = true := by decide +kernel
 
-theorem hcell3 : GGCellCheckI 3 (CartanMatrix.D 5) 4 3 (-2) (-1) cell3 := by
+theorem hcell3 : GGCellCheckI 3 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2)
+    (-1) cell3 := by
   unfold GGCellCheckI; decide +kernel
 
-theorem hcell5 : GGCellCheckI 5 (CartanMatrix.D 5) 4 3 (-2) (-1) cell5 := by
+theorem hcell5 : GGCellCheckI 5 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2)
+    (-1) cell5 := by
   unfold GGCellCheckI; decide +kernel
 
-theorem hcell7 : GGCellCheckI 7 (CartanMatrix.D 5) 4 3 (-2) (-1) cell7 := by
+theorem hcell7 : GGCellCheckI 7 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2)
+    (-1) cell7 := by
   unfold GGCellCheckI; decide +kernel
 
-theorem hcell11 : GGCellCheckI 11 (CartanMatrix.D 5) 4 3 (-2) (-1) cell11 := by
+theorem hcell11 : GGCellCheckI 11 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2) (-1)
+    cell11 := by
   unfold GGCellCheckI; decide +kernel
 
-theorem ok : GGResIShapeOK (CartanMatrix.D 5) 4 3 (-2) (-1) := by
+theorem ok : GGResIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 3 (-2) (-1) := by
   refine ggResI_shape_ok (L := exc) (by decide) hchk ⟨cell3, hcell3⟩ ?_
   intro q hq hq2 hq3 _
   simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq

@@ -17,15 +17,6 @@ section Components
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem commutator_ne_bot_of_isComponent {K : Subgroup X} (hK : CFSG.IsComponent K) :
-    ⁅K, K⁆ ≠ ⊥ := by
-  intro h
-  have hperf : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hK.1.1
-  have hbot : K = ⊥ := hperf ▸ h
-  have := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  exact (Subgroup.nontrivial_iff_ne_bot K).mp this hbot
-
 theorem eq_of_isComponent_of_le {K K' : Subgroup X} (hK : CFSG.IsComponent K)
     (hK' : CFSG.IsComponent K') (h : K ≤ K') : K = K' := by
   rcases CFSG.LocalCores.component_subnormal_subgroup hK' hK.2 with h1 | h1
@@ -40,7 +31,7 @@ theorem isComponent_imageOTwoQuot_of_isSubnormal {M B : Subgroup G} (hsub : IsSu
     CFSG.IsComponent (imageOTwoQuot M B) := by
   obtain ⟨e⟩ := nonempty_mulEquiv_pCore_quotient_imageOTwoQuot hsub
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hBq, ?_⟩
-  have h1 := (isSubnormal_iff_subgroupOf (A4.subnormal_le hsub)).mp hsub
+  have h1 := (IsSubnormal.iff_subgroupOf (IsSubnormal.le hsub)).mp hsub
   exact h1.map (QuotientGroup.mk'_surjective _)
 
 theorem le_of_perfect_le_sup {A R P : Subgroup G} (hR2 : IsPGroup 2 R)
@@ -52,9 +43,9 @@ theorem le_of_perfect_le_sup {A R P : Subgroup G} (hR2 : IsPGroup 2 R)
     obtain ⟨a, ha, r, hr, rfl⟩ := hy'
     obtain ⟨j, hj⟩ := hR2 ⟨r, hr⟩
     have hj' : r ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨a', ha', h⟩ := A4.exists_pow_mul_eq ha (hRA hr) (2 ^ j)
+    obtain ⟨a', ha', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hRA hr) (2 ^ j)
     exact ⟨j, by rw [h, hj', mul_one]; exact ha'⟩
-  calc P = oTwoUpper P := (C2Nine.oTwoUpper_eq_of_perfect hP).symm
+  calc P = oTwoUpper P := (H13.A5.oTwoUpper_eq_of_perfect' hP).symm
     _ ≤ A := h1
 
 theorem exists_eq_conjByElt_of_isBlock2 {M R L B : Subgroup G} (hR : IsTwoRadicalIn M R)

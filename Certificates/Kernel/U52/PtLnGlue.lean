@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Misc.HexFlatSound
 import CFSG.Certificates.Kernel.Misc.ArrBind
 import CFSG.Certificates.Kernel.Spor.HexText
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Core
+import CFSG.Init.Data.ByteArray.Basic
 
 public section
 
@@ -16,9 +18,6 @@ namespace CFSG.KC.U52PL
 
 open CFSG.ASVolI CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CertificateChecks.KernelU52
   CertificateChecks.KernelU52G
-
-private theorem beq_t {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 private theorem chars_rec : ∀ cs : List Char,
     List.rec (motive := fun _ => Bool) true
@@ -36,7 +35,7 @@ theorem chars_facts : PtsT.chars.length = 825 ∧ ∀ c ∈ PtsT.chars, c.toNat 
   have h := chars_ok
   unfold charsK at h
   rw [bAnd_iff] at h
-  exact ⟨beq_t.1 h.1, chars_rec _ h.2⟩
+  exact ⟨beq_eq_true.1 h.1, chars_rec _ h.2⟩
 
 theorem byte_lt {m : Nat} (hm : m < 825) :
     (burnsideF48t_u52PtStr.toUTF8.get! m).toNat < 58 := by
@@ -51,16 +50,6 @@ theorem byte_lt {m : Nat} (hm : m < 825) :
   have := hch m hm
   rw [Nat.mod_eq_of_lt (by omega)]
   exact this
-
-private theorem bytes_get (b : ByteArray) (n : Nat) : b[n]! = b.get! n := by
-  rcases b with ⟨bs⟩
-  by_cases h : n < bs.size
-  · rw [getElem!_pos (ByteArray.mk bs) n h]
-    change bs[n] = bs[n]!
-    rw [getElem!_pos bs n h]
-  · rw [getElem!_neg (ByteArray.mk bs) n h]
-    change default = bs[n]!
-    rw [getElem!_neg bs n h]
 
 theorem pts_eq {k : Nat} (hk : k < 165) : (burnsideF48t_u52Pt ())[k]! = unpack 5 2 (PtsT.F k) := by
   have hT := CFSG.KC.Misc.HexFlat.hexTable_sound PtsT.all k hk

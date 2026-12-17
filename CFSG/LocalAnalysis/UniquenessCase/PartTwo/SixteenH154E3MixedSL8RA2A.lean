@@ -40,7 +40,7 @@ theorem s16h_sl28_seven_zmod_rk_le_three
     rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) ≤ 3 := by
   have hrow3 := s16fh_row_SL2_three (W := Vtil ⊥ V h.hyp151.isElemAbelian)
-    (s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hrow
+    (s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hrow
   obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hrow.2
   have hdim := s16fh_rk_of_realizes_nat (W := Vtil ⊥ V h.hyp151.isElemAbelian)
     (K := K) (d := 2) (a := 3) hKcard hreal

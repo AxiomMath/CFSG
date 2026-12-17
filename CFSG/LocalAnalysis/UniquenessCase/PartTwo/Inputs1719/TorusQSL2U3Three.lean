@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Basic
 public import CFSG.Quasithin.H13.L32NSp4Over
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -77,7 +78,7 @@ theorem not_three_dvd_relIndex_of_l2u3 {X : Type} [Group X] [Finite X] {I A : Su
     Finite.of_surjective _ (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥I))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).exists_card_eq
-  have hm := CFSG.two_pow_mod_three_of_even heven
+  have hm := two_pow_mod_three_even heven
   have hgcd : Nat.gcd 3 (2 ^ n + 1) = 1 :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
   have hbar := S17.card_mul_gcd_of_isL2U3Product_eq hI

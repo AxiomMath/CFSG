@@ -80,7 +80,7 @@ theorem tw_mem_range_phiG {q : ℕ} {K : Type} [Field K] [Finite K] (σ : K ≃+
     rw [baseChangeGL_baseChangeGL]
     have hcomm : Fr.comp ι = ι.comp σ.toRingHom := by
       ext c
-      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hFr, hσ,
+      simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hFr, hσ,
         map_pow]
     rw [hcomm, ← baseChangeGL_baseChangeGL]
     have h3 : baseChangeGL σ.toRingHom zK = zK := hσz

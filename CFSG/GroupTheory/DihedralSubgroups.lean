@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 

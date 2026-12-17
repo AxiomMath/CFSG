@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm32Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,7 +48,7 @@ theorem exists_solvable_of_pair
   have hAnorD : A ≤ Subgroup.normalizer (D : Set Γ) :=
     hAcenD.trans (Subgroup.centralizer_le_normalizer _)
   have hG : NearAsolvAction p A (X₁ ⊔ D) :=
-    Thm211.nearAsolvAction_of_le h hGX (le_normalizer_sup hAnorX₁ hAnorD)
+    Thm211.nearAsolvAction_of_le h hGX (le_normalizer_sup' hAnorX₁ hAnorD)
   have hcenG : cenIn (X₁ ⊔ D) (A : Set Γ) = D :=
     le_antisymm (inf_le_inf_right _ hGX) (le_inf le_sup_right hDA)
   have hX₂G : X₂ ≤ X₁ ⊔ D := hX₂X₁.trans le_sup_left
@@ -83,7 +85,7 @@ theorem exists_solvable_of_pair
     have : g = n⁻¹ * (n * g) := by group
     rw [this]
     exact mul_mem (inv_mem (hX₂X₁ hn)) hx
-  have hZ₁adm : Admits (D ⊔ A) Z₁ := le_normalizer_inf hX₁.2 (hDAT.trans Subgroup.le_normalizer)
+  have hZ₁adm : Admits (D ⊔ A) Z₁ := le_normalizer_inf_of_le hX₁.2 (hDAT.trans Subgroup.le_normalizer)
   have hE₁ : Z₁ ⊔ D ⊔ A ≤ Subgroup.normalizer (T : Set Γ) :=
     sup_le (sup_le hZ₁nor (le_sup_left.trans hDAT)) (le_sup_right.trans hDAT)
   have hE₁' : Z₁ ⊔ D ⊔ A ≤ Subgroup.normalizer (Z₁ : Set Γ) :=
@@ -103,7 +105,7 @@ theorem exists_solvable_of_pair
       hLZ₁.trans (hZ₁X₁.trans (le_sup_left.trans (le_sup_left.trans hch.1.2)))
     have hEn₂ : Z₁ ⊔ D ⊔ A ≤ Subgroup.normalizer (X₂ : Set Γ) := hE₁X.trans hch.1.2
     have hMn : Z₁ ⊔ D ⊔ A ≤ Subgroup.normalizer ((X₂ ⊔ L : Subgroup Γ) : Set Γ) :=
-      le_normalizer_sup hEn₂ hL.2
+      le_normalizer_sup' hEn₂ hL.2
     have hX₂M : X₂ ≤ Subgroup.normalizer ((X₂ ⊔ L : Subgroup Γ) : Set Γ) :=
       le_sup_left.trans Subgroup.le_normalizer
     have hX₁M : X₁ ≤ Subgroup.normalizer ((X₂ ⊔ L : Subgroup Γ) : Set Γ) := by

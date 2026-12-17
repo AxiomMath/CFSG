@@ -46,6 +46,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Shared.Monster.VisCert.Basis
 
 public section
 
@@ -56,23 +57,9 @@ namespace CFSG.Monster.Schur
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.SpinLattice CFSG.Monster.VisCert
 
-theorem dec_one_shiftLeft (i : Fin 24) : dec (1 <<< (i : ℕ)) = ellCls i := by
-  unfold dec
-  rw [Finset.sum_eq_single i]
-  · simp [bvec_apply, Nat.one_shiftLeft]
-  · intro j _ hj
-    have : (i : ℕ) ≠ j := fun h => hj (Fin.ext h.symm)
-    simp [bvec_apply, Nat.one_shiftLeft, this]
-  · simp
-
-theorem eq_of_smul_ellCls {g h : GLV} (H : ∀ i : Fin 24, g • ellCls i = h • ellCls i) : g = h := by
-  refine Units.ext (Module.Basis.ext ellBasis fun i => ?_)
-  rw [ellBasis_apply]
-  exact H i
-
 theorem wordGL_eq_one_of_actWord {r : List ℕ} (hr : ∀ g ∈ r, g < 15)
     (h : ∀ i < 24, actWord frameMatrices r (1 <<< i) = 1 <<< i) : wordGL r = 1 := by
-  refine eq_of_smul_ellCls fun i => ?_
+  refine VisQuot.GLV_ext_ellCls fun i => ?_
   rw [← dec_one_shiftLeft, wordGL_smul_dec r hr, h i i.2, one_smul]
 
 theorem wordGL_foxRelators {r : List ℕ} (hr : r ∈ foxRelators) : wordGL r = 1 :=
@@ -151,9 +138,6 @@ theorem cocycle_gen_dec {f : Nvis → Module.Dual (ZMod 2) L2} {g : ℕ} (hg1 : 
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [coAval_gen hg1 hg i.2, mul_comm]
   rfl
-
-theorem kGenN_eq {j : ℕ} (hj : j < 15) : kGenN j = kGen ⟨j, hj⟩ := by
-  simp [kGenN, hj]
 
 noncomputable def foxPhi (f : Nvis → Module.Dual (ZMod 2) L2) : Module.Dual (ZMod 2) L2 :=
   ellBasis.constr (ZMod 2) fun c : Fin 24 => maskDot 336 (coAval f) (foxB.getD c 0)

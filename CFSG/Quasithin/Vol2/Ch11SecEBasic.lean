@@ -17,7 +17,7 @@ variable {G : Type} [Group G]
 theorem cComp_of_normal {X N K : Subgroup G} (hXN : X ≤ N)
     (hX : N ≤ Subgroup.normalizer (X : Set G)) (hK : quasithinIsCComponent K X) :
     quasithinIsCComponent K N := by
-  refine ⟨hK.1, hK.2.1, A3.subnormal_trans hK.2.2.1 (A3.subnormal_of_normal hXN
+  refine ⟨hK.1, hK.2.1, LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hK.2.2.1 (A3.subnormal_of_normal hXN
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hXN).mpr hX)), ?_⟩
   intro J hJK hJ1 hJp hJN
   exact hK.2.2.2 J hJK hJ1 hJp
@@ -31,9 +31,9 @@ theorem cComp_eq_of_normal [Finite G] {N K K₁ A : Subgroup G} (hK : quasithinI
   have hP1 : perfectCore (K ⊓ K₁) ≠ ⊥ := fun h => hA (le_bot_iff.mp (h ▸ hAP))
   have hnorm : ((K ⊓ K₁).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (B2F.le_normalizer_inf Subgroup.le_normalizer (hKN.trans hK₁n))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hKN.trans hK₁n))
   have hsub : IsSubnormal (perfectCore (K ⊓ K₁)) N :=
-    A3.subnormal_perfectCore (A3.subnormal_trans (A3.subnormal_of_normal inf_le_left hnorm)
+    A3.subnormal_perfectCore (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal inf_le_left hnorm)
       hK.2.2.1)
   have hPK : perfectCore (K ⊓ K₁) = K := by
     by_contra hne
@@ -51,7 +51,7 @@ theorem isElemAbelian_autOn {E : Subgroup G} (V : Subgroup G) (hE : IsElemAbelia
     apply Subtype.ext
     change (a : MulAut ↥V) * b = b * a
     rw [hxa, hyb, ← SecA.conjV_mul, ← SecA.conjV_mul]
-    have hxy : x * y = y * x := B2F.isElemAbelian_comm hE hx hy
+    have hxy : x * y = y * x := LocalAnalysis.RankThreeTheoremC.parity_comm hE hx hy
     simp only [hxy]
   · obtain ⟨x, hx, hxV, rfl⟩ := SecA.mem_autOn_iff.mp ha
     rw [pow_two, ← SecA.conjV_mul]

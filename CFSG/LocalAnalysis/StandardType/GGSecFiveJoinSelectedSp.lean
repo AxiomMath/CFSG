@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveNbr
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 public import CFSG.LocalAnalysis.StandardType.GGExclNoIso
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelSelfDualPSp
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 namespace CFSG.StandardType
@@ -22,7 +23,7 @@ theorem GGPresentsG0.injective_PSp
     (hpres : GGPresentsG0 G0 (ggU .PSp n f).D .PSp n f psi) : Function.Injective psi := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcenter : Subgroup.center (ggU .PSp n f).K = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n
   exact (MonoidHom.ker_eq_bot_iff psi).mp
     (le_antisymm (hpres.2.1.2.trans_eq hcenter) bot_le)
 
@@ -139,7 +140,7 @@ theorem fixed_sp_block_of_guarded_component
       heq | ⟨_, e', he', hne, hεe⟩
     · exact (hneε heq).elim
     · obtain ⟨d, m, E, hEF, hfinE, hd, hEcard, _, hdeg, ⟨iso⟩⟩ :=
-        blockGroup_iso_Sp_linear b hb hodd hε he he' hne hεe
+        ClassicalBlocks.ggJS1_linear_strong b hb hodd hε he he' hne hεe
       let : Field E := hEF
       let : Fintype E := hfinE
       have hKcard : Fintype.card (GaloisField 2 f) = 2 ^ f := by
@@ -298,7 +299,7 @@ theorem ggActualMember_PSp_explicit_source
         Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f))) hS hprim.1 hε.2.2.2.1
         (by omega) hCDer hA6
   have hCtr : Subgroup.center (ggU .PSp r f).K = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot r
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot r
   have hi : Function.Injective ι := by
     apply (MonoidHom.ker_eq_bot_iff ι).mp
     refine le_antisymm ?_ bot_le

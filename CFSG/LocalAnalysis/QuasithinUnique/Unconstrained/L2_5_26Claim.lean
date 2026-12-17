@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimStage
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimSC
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimP0
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -88,7 +93,7 @@ theorem lemma2526Claim : Lemma2526Claim := by
   have hKleKi : N.K ≤ Ki := by
     rcases hcases with ⟨hne, -⟩ | ⟨hKeq, -⟩
     · exfalso
-      exact hne (BenderBranch.conjugate_eq_iff_mem_normalizer.mpr htN).symm
+      exact hne (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr htN).symm
     · rw [hKeq]
       exact (Subgroup.map_subtype_le _).trans inf_le_left
   have hzKK : zK ∈ N.K := hK0 ▸ hf.zK_mem
@@ -113,7 +118,7 @@ theorem lemma2526Claim : Lemma2526Claim := by
   have hUexp : ∀ u ∈ Subgroup.closure ({t, i} : Set G), u ^ 2 = 1 := by
     intro u hu
     rw [sq]
-    exact V0set_sq D8 (mem_closure_pair_of_involutions ht2 hi2' hti hu)
+    exact V0set_sq D8 (closure_pair_subset ht2 hi2' hti hu)
   set U := Subgroup.closure ({t, i} : Set G) with hU
   have hUSC : U ≤ N.SC := (Subgroup.closure_le _).mpr (by
     intro x hx
@@ -135,7 +140,7 @@ theorem lemma2526Claim : Lemma2526Claim := by
       apply Subtype.ext
       simpa [sq] using hUexp _ hmem
     have : Fact (IsPGroup 2 ↥N.SC) := ⟨hSC2⟩
-    exact h.concl2524 (frattini_eq_bot_of_exponent_two (fun a b => comm_of_exponent_two hUsq a b)
+    exact h.concl2524 (frattini_eq_bot_of_exponent_two (fun a b => SzN31.comm_of_sq_eq_one hUsq a b)
       (fun y => by rw [sq]; exact hUsq y))
   have hSCx_le : CFSG.conjugate N.SC N.x ≤ N.S := h.concl255.2.1
   have hexp4 : ∀ s ∈ N.SC, s ^ 4 = 1 := by
@@ -150,20 +155,20 @@ theorem lemma2526Claim : Lemma2526Claim := by
         rw [Subgroup.mem_centralizer_singleton_iff]; exact hci.symm
       have hKic : IsComponentIn (CFSG.conjugate Ki c) (Subgroup.centralizer ({i} : Set G)) :=
         Unc25G2.isComponentIn_conjugate hKi hcC
-      rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+      rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
       by_contra hne'
       have hcomm : ⁅Ki, CFSG.conjugate Ki c⁆ = ⊥ :=
         (BenderBranch.eq_or_commute_of_isComponentIn hKi hKic).resolve_left fun h' =>
           hne' h'.symm
       have hKc : CFSG.conjugate N.K c = N.K :=
-        BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hKH (N.S_le_H hcS))
+        OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hKH (N.S_le_H hcS))
       have hKle : N.K ≤ CFSG.conjugate Ki c := by
         calc N.K = CFSG.conjugate N.K c := hKc.symm
-          _ ≤ CFSG.conjugate Ki c := BenderBranch.conjugate_mono hKleKi c
+          _ ≤ CFSG.conjugate Ki c := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hKleKi c
       apply hzK1
       apply hZK zK hzKK
       intro y hy
-      exact (BenderBranch.commute_of_commutator_eq_bot hcomm (hKleKi hy) (hKle hzKK)).symm
+      exact (commute_of_commutator_eq_bot hcomm (hKleKi hy) (hKle hzKK)).symm
     · intro c hcS hcent
       rw [hSCeq]
       exact ⟨hcS, Subgroup.mem_centralizer_iff.mpr fun k hk => (hcent k (hKleKi hk)).symm⟩
@@ -219,7 +224,7 @@ theorem lemma2526Claim : Lemma2526Claim := by
     refine t_conj_cases hT2 N.S_le_T N.SC_le_S hCT hv2 hv4 hf.t_ne_one hvSC hVN hCSC
       N.tuple.z_sq hzS' hf.not_conj hsq ?_
     intro y hy
-    rw [BenderBranch.mem_conjugate_iff] at hy
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hy
     have hyT : g * y * g⁻¹ ∈ T := N.S_le_T (hVS hy)
     have e' : y = g⁻¹ * (g * y * g⁻¹) * g := by group
     rw [e']

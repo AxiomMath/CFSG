@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.WAJ4
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4D2Assembly
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4RRep
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KNormalizer
+import Certificates.Kernel.J4M2.C12609
+import Certificates.Kernel.J4Q.Mat
 
 public noncomputable section
 
@@ -24,9 +26,9 @@ theorem normMax_Q11_of_inputs
 
 theorem normMax_Q11 :
     NormMax (Q11Sylow : Subgroup J) :=
-  normMax_Q11_of_inputs NormalizerAction.exists_rRep_of_mem_Qgrp
-    (MaximalityAmbient.KCheck.mElt_conj_K3set matFacts)
-    (MaximalityAmbient.KCheck.K3set_normalizer matFacts)
+  normMax_Q11_of_inputs CertificateChecks.KernelJ4M2.c12609
+    (MaximalityAmbient.KCheck.mElt_conj_K3set CertificateChecks.KernelJ4Q.matFacts)
+    (MaximalityAmbient.KCheck.K3set_normalizer CertificateChecks.KernelJ4Q.matFacts)
 
 theorem d2HeisLocalAt_J4 :
     D2HeisLocalAt (.sporadic .J4) fun p => p = 11 :=

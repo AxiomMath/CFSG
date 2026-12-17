@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusFourAniso
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem IsHypFrame.pairSwap_conj_frameLin (h : IsHypFrame Q a b) {p p' : Fin m} 
       rw [← Pi.single_smul, smul_eq_mul, mul_one]
     rw [hx, LinearMap.map_smul, LinearMap.map_smul]
     congr 1
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
     by_cases hA : ∃ k, i = a k
     · obtain ⟨k, rfl⟩ := hA
       have h1 := h.pairSwap_coordFrameVec hpp k true
@@ -285,7 +286,7 @@ theorem minusFourPlanes_swap_facts :
 theorem omegaMinusFourRootParamOneTwoInput_of_rootParam (hparam : OmegaMinusFourRootParamInput) :
     OmegaMinusFourRootParamOneTwoInput := by
   intro G _ _ L hset f K _ _ _ b c hirr hKc hf2 e t ht hKt hrow F _ _ _ ι σ hσ hfix
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   set x₁ := minusSwapElt (n := 2 + 2) le_rfl hirr ⟨0, by omega⟩ ⟨1, by omega⟩ with hx₁
   set x₂ := minusSwapElt (n := 2 + 2) le_rfl hirr ⟨1, by omega⟩ ⟨2, by omega⟩ with hx₂
   set e₁ := e.trans (MulAut.conj x₁) with he₁

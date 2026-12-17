@@ -7,6 +7,8 @@ import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnLift
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddClassical
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019A1
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -15,39 +17,35 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S2019
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 TauCeti
 open CFSG.HardMathSupport.Solomon.Coordinator.I1420 (lieOrderFormula)
 
-private theorem dvd_mul_div' {a b c : ℕ} (hc : c ∣ b) : a ∣ a * b / c := by
-  rw [Nat.mul_div_assoc a hc]
-  exact dvd_mul_right a _
-
 private theorem pow_dvd_orderA {r : ℕ} (hr : 1 ≤ r) : 3 ^ (r * (r + 1) / 2) ∣ orderA r 3 := by
   unfold orderA
-  refine dvd_mul_div' ((Nat.gcd_dvd_right _ _).trans ?_)
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
   exact (show 3 - 1 ∣ 3 ^ 2 - 1 by norm_num).trans
     (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩))
 
 private theorem pow_dvd_orderTwistedA {r : ℕ} (hr : 1 ≤ r) :
     3 ^ (r * (r + 1) / 2) ∣ orderTwistedA r 3 := by
   unfold orderTwistedA
-  refine dvd_mul_div' ((Nat.gcd_dvd_right _ _).trans ?_)
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
   exact (show 3 + 1 ∣ (if Even 2 then 3 ^ 2 - 1 else 3 ^ 2 + 1) by decide).trans
     (Finset.dvd_prod_of_mem (fun i => if Even i then 3 ^ i - 1 else 3 ^ i + 1)
       (Finset.mem_Icc.2 ⟨le_rfl, by omega⟩))
 
 private theorem pow_dvd_orderBC {r : ℕ} (hr : 1 ≤ r) : 3 ^ (r * r) ∣ orderBC r 3 := by
   unfold orderBC
-  refine dvd_mul_div' ((Nat.gcd_dvd_right _ _).trans ?_)
+  refine dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans ?_)
   exact (show 3 - 1 ∣ 3 ^ (2 * 1) - 1 by norm_num).trans
     (Finset.dvd_prod_of_mem (fun i => 3 ^ (2 * i) - 1) (Finset.mem_Icc.2 ⟨le_rfl, hr⟩))
 
 private theorem pow_dvd_orderD (r : ℕ) : 3 ^ (r * (r - 1)) ∣ orderD r 3 := by
   unfold orderD
   rw [mul_assoc]
-  exact dvd_mul_div' ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
+  exact dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
 
 private theorem pow_dvd_orderTwistedD (r : ℕ) : 3 ^ (r * (r - 1)) ∣ orderTwistedD r 3 := by
   unfold orderTwistedD
   rw [mul_assoc]
-  exact dvd_mul_div' ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
+  exact dvd_mul_div_of_dvd ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _))
 
 private theorem not_sq_dvd_of_primes {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (a b : ℕ)
     (l : List ℕ) (hl : ∀ r ∈ l, r.Prime) (hsq : ∀ r ∈ l, ¬ r ^ 2 ∣ l.prod) :
@@ -86,7 +84,7 @@ private theorem card_le_eleven_of_L5 {Y : Type} [Group Y] [Finite Y] (Q : PrimeP
   have hcl : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL (4 + 1) 3 1 := by
     rcases hT.2 with h | ⟨h0, -⟩
     · rw [hchar, hQe] at h
-      exact CFSG.QuasithinUnique.Setup.Family.statedClassicalModel_of_mulEquiv e.symm h
+      exact StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
     · omega
   obtain ⟨K, _, _, hK, ⟨e₂⟩⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel

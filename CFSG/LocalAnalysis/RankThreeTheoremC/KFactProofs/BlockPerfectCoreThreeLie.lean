@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusMain
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusVoid
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoVoid
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsThreeDvd
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 

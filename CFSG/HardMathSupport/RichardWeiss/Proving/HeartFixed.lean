@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -12,23 +13,9 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator
 
 variable {n : ℕ}
 
-theorem exists_ne_pair_heart (hn : 3 ≤ n) (a b : Fin n) :
-    ∃ c : Fin n, c ≠ a ∧ c ≠ b := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b} := by
-    intro e _
-    by_cases h1 : e = a
-    · simp [h1]
-    · simp [h e h1]
-  have h4 := Finset.card_le_card hsub
-  have h5 : ({a, b} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-  simp at h4
-  omega
-
 theorem pairEW_ne_zero_altHeart (hn : 3 ≤ n) {a j : Fin n} (haj : a ≠ j) :
     (pairEW a j : altHeart n) ≠ 0 := by
-  obtain ⟨c, hca, hcj⟩ := exists_ne_pair_heart hn a j
+  obtain ⟨c, hca, hcj⟩ := exists_ne_ne hn a j
   exact mk_pairEW_ne_zero haj hca hcj
 
 theorem altHeart_fixed_form (hn : 6 ≤ n) (hev : Even n) (a j : Fin n) (haj : a ≠ j)
@@ -50,7 +37,7 @@ theorem altHeart_fixed_form (hn : 6 ≤ n) (hev : Even n) (a j : Fin n) (haj : a
     have := apply_inv_eq_of_mk_eq ha hyσ (σ i)
     simp only [Equiv.Perm.inv_def, Equiv.symm_apply_apply] at this
     exact this.symm
-  obtain ⟨p0, hp0a, hp0j⟩ := exists_ne_pair_heart (by omega : 3 ≤ n) a j
+  obtain ⟨p0, hp0a, hp0j⟩ := exists_ne_ne (by omega : 3 ≤ n) a j
   have hconst : ∀ p q : Fin n, p ≠ a → p ≠ j → q ≠ a → q ≠ j →
       (xv : Fin n → ZMod 2) p = (xv : Fin n → ZMod 2) q := by
     intro p q hpa hpj hqa hqj

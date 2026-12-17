@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Misc.HexDropSound
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 import all CFSG.Certificates.Kernel.Misc.HexFlatSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.GetElem
 
 public section
 
@@ -213,10 +214,6 @@ theorem size_ofList {cs : List Char} (h : ∀ k < cs.length, (cs[k]!).toNat < 12
 @[expose] def RowsOK (cs : List Char) (n : Nat) (F : Nat → Nat) (a b : Nat) : Prop :=
   ∀ j, a ≤ j → j < b → ∀ i < n, pg 24 (mask 24) (F j) i = numA cs (6 * (n * j + i)) 6 ∧
     ∀ s < 6, 6 * (n * j + i) + s < cs.length ∧ hexV (Char.toNat cs[6 * (n * j + i) + s]!) < 16
-
-theorem dropL_dropL (cs : List Char) (x y : Nat) : dropL x (dropL y cs) = cs.drop (y + x) := by
-  simp only [dropL_eq, List.drop_drop]
-  all_goals (congr 1; omega)
 
 open CFSG.KS.PackFld in
 theorem rows_of_run {cs : List Char} {n a b x y : Nat} {F : Nat → Nat} (hn : 0 < n)

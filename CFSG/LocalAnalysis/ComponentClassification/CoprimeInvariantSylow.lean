@@ -36,25 +36,6 @@ theorem image_subgroup {G : Type*} [Group G] [Finite G]
     exact congrArg (fun automorphism : MulAut G => automorphism member)
       (homomorphism.map_mul first second)
 
-theorem exists_invariant {A G : Type*} [Group A] [Group G] [Finite G]
-    (actionPrime sylowPrime : ℕ) [Fact actionPrime.Prime] [Fact sylowPrime.Prime]
-    (htype : IsPGroup actionPrime A) (hcoprime : ¬ actionPrime ∣ Nat.card G)
-    (homomorphism : A →* MulAut G) :
-    ∃ sylow : Sylow sylowPrime G, ∀ actor : A,
-      (sylow : Subgroup G).map (homomorphism actor).toMonoidHom = sylow := by
-  let := action sylowPrime homomorphism
-  let sylow : Sylow sylowPrime G := Classical.choice inferInstance
-  have hcount : Nat.card (Sylow sylowPrime G) ∣ Nat.card G :=
-    sylow.card_dvd_index.trans (sylow : Subgroup G).index_dvd_card
-  have hnot : ¬ actionPrime ∣ Nat.card (Sylow sylowPrime G) :=
-    fun hdivides => hcoprime (hdivides.trans hcount)
-  obtain ⟨fixed, hfixed⟩ := htype.nonempty_fixed_point_of_prime_not_dvd_card
-    (Sylow sylowPrime G) hnot
-  refine ⟨fixed, fun actor => ?_⟩
-  have heq := MulAction.mem_fixedPoints.mp hfixed actor
-  have hsubgroup := congrArg (fun sylow : Sylow sylowPrime G => (sylow : Subgroup G)) heq
-  exact (image_subgroup sylowPrime (homomorphism actor) fixed).symm.trans hsubgroup
-
 @[expose] noncomputable def restriction {A G : Type*} [Group A] [Group G]
     (homomorphism : A →* MulAut G) (subgroup : Subgroup G)
     (hinvariant : ∀ actor : A, subgroup.map (homomorphism actor).toMonoidHom = subgroup) :

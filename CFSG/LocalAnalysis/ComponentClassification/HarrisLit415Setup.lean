@@ -11,16 +11,6 @@ open CFSG Subgroup CFSG.ABGLocalTools HarrisEnd
 
 namespace L415
 
-theorem simple_nonabelian_of_lieModel {Y : Type} [Group Y] {p f : ℕ}
-    (h : Blueprint.LieModel Y .PSL 2 p f) : IsSimpleGroup Y ∧ ∃ a b : Y, a * b ≠ b * a := by
-  obtain ⟨-, -, h2, h3, F, _, _, hF, ⟨e⟩⟩ := AutL2Facts.lieModel_psl2_data h
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    BenderSuzuki.External.huppert_II_6_13 2 le_rfl (Or.inr (by rw [hF]; exact h2))
-      (Or.inr (by rw [hF]; exact h3))
-  obtain ⟨x, y, hxy⟩ := CatalogueBSmallRee.projectiveSpecialLinear_two_nonabelian F
-    (by rw [hF]; exact h2) (by rw [hF]; exact h3)
-  exact ⟨e.isSimpleGroup, e.symm x, e.symm y, fun hc => hxy (by simpa using congrArg e hc)⟩
-
 end L415
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S : Subgroup X}
@@ -58,7 +48,7 @@ theorem Setting46e.exists_config415 (hs : Setting46e t L p f S w z V i j)
   have h45 := hs.lemma45
   rcases h412.lemma46d with ⟨hq, -⟩ | ⟨Kb₁, Kb₂, hsup, hinf, hcen, hmap, ⟨e₁⟩, -, hlie, hK, -⟩
   · exact absurd hq hnq
-  obtain ⟨hsimp, hnab⟩ := L415.simple_nonabelian_of_lieModel hlie
+  obtain ⟨hsimp, hnab⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hlie
   have hprod : L415.IsProd (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) Kb₁ Kb₂
       (hs.setup.tBar i j) :=
     { sup_eq := hsup
@@ -75,7 +65,7 @@ theorem Setting46e.exists_config415 (hs : Setting46e t L p f S w z V i j)
     rw [← sq, ← hs.standing.config.orderOf_eq, pow_orderOf_eq_one]
   have hTU := hs.beta.lt.le
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hTU.trans hUW
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
   set Dst := S ⊓ L ⊓ centralizerResidual L (w ^ (orderOf w / 2) * t ^ i * z ^ j) with hDst
   have hDT : Dst ≤ zpowers t ⊔ (S ⊓ L) ⊔ zpowers w :=
     inf_le_left.trans (le_sup_right.trans le_sup_left)
@@ -90,7 +80,7 @@ theorem Setting46e.exists_config415 (hs : Setting46e t L p f S w z V i j)
       rw [← isSylowOf_map_subtype_iff, subgroupOf_map_subtype, subgroupOf_map_subtype,
         inf_of_le_left (inf_le_right.trans hKM), inf_of_le_left hKM]
       exact h45.isSylowOf_Dstar
-    have h2 := HarrisLit.isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer
+    have h2 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer
       ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)))) h1
     have h3 : Standing.Setup42.KBar L (w ^ (orderOf w / 2) * t ^ i * z ^ j) =
         layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊓

@@ -93,7 +93,7 @@ theorem classificationD
         rw [Pt.vec_applyRefl, hform']
       have hev_e : ∀ u, e (P0.vec u) = P0.vec (P0.applyRefl r u) := fun u => by
         rw [Pt.vec_applyRefl, he]
-      apply pww2_le_ext_unit P0
+      apply TwoNodeSmall.pff_le_ext_unit P0
       intro j
       show s (e (P0.vec (P0.unit j))) = e (s (P0.vec (P0.unit j)))
       rw [hev_e, hev_s, hev_s, hev_e]
@@ -102,7 +102,7 @@ theorem classificationD
             (P0.applyRefl rp.r (P0.applyRefl g (P0.unit m)))) = true := hk
       have hcj := List.all_eq_true.mp (List.all_eq_true.mp hcent' r hr) j.val
         (List.mem_range.mpr j.isLt)
-      exact (pww2_vec_of_vecEq P0 _ _ hcj).symm
+      exact (TwoNodeSmall.pww_vec_of_vecEq P0 _ _ hcj).symm
 
 theorem depFrame_core
     (P0 : Pt) [Fact P0.p.Prime] {Bstab : ℕ} {T : NTables} (hp2 : P0.p ≠ 2)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.RegRun
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -177,9 +178,6 @@ theorem ordOf_sound {tab : List Ent} {P : List (ℕ × ℕ × ℕ)} {ords : List
         exact this
   exact key ords fun _ h => h
 
-theorem pow_mod_of {a : M} {n : ℕ} (h : a ^ n = 1) (m : ℕ) : a ^ m = a ^ (m % n) := by
-  conv_lhs => rw [← Nat.div_add_mod m n, pow_add, pow_mul, h, one_pow, one_mul]
-
 theorem rulesP_sound {tab : List Ent} {P : List (ℕ × ℕ × ℕ)} {ords : List (ℕ × ℕ)}
     (ht : TabSound val tab) (hP : PwSound val P) (ho : ordsOK tab P ords = true)
     (hcomm : ∀ x y, val x * val y = 1 → val y * val x = 1) :
@@ -219,7 +217,7 @@ theorem rulesP_sound {tab : List Ent} {P : List (ℕ × ℕ × ℕ)} {ords : Lis
         cases z with
         | none =>
           simp only [Bool.and_eq_true] at h
-          rw [pow_mod_of (hord b), Nat.eq_of_beq_eq_true h.2, pow_zero]
+          rw [pow_eq_pow_mod_of_pow_eq_one (hord b), Nat.eq_of_beq_eq_true h.2, pow_zero]
           rfl
         | some w =>
           simp only at h
@@ -235,7 +233,7 @@ theorem rulesP_sound {tab : List Ent} {P : List (ℕ × ℕ × ℕ)} {ords : Lis
             rw [pwOf_sound hP hw]
             cases hn : Nat.beq (ordOf ords d) 0
             · rw [hn, Bool.cond_false] at h
-              rw [pow_mod_of (hord d), Nat.eq_of_beq_eq_true h, ← pow_mod_of (hord d)]
+              rw [pow_eq_pow_mod_of_pow_eq_one (hord d), Nat.eq_of_beq_eq_true h, ← pow_eq_pow_mod_of_pow_eq_one (hord d)]
             · rw [hn, _root_.Bool.cond_true] at h
               rw [Nat.eq_of_beq_eq_true h]
 
@@ -260,7 +258,7 @@ theorem powOK_sound {P : List (ℕ × ℕ × ℕ)} {ords : List (ℕ × ℕ)} (h
       rw [pwOf_sound hP hv, pwOf_sound hP hp, ← pow_mul]
       cases hn : Nat.beq (ordOf ords b) 0
       · rw [hn, Bool.cond_false] at h
-        rw [pow_mod_of (hord b), Nat.eq_of_beq_eq_true h, ← pow_mod_of (hord b)]
+        rw [pow_eq_pow_mod_of_pow_eq_one (hord b), Nat.eq_of_beq_eq_true h, ← pow_eq_pow_mod_of_pow_eq_one (hord b)]
       · rw [hn, _root_.Bool.cond_true] at h
         rw [Nat.eq_of_beq_eq_true h]
 

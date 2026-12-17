@@ -33,7 +33,7 @@ theorem almostSpecialHyp_fix_F4 (h432 : Stmt4_3_2_F4) (h : Hyp611Nat G T M L V n
   have hlOne : lOne L U ≤ L ⊓ Subgroup.normalizer (U : Set G) := oTwoUpper_le _
   have hV := h.toHyp611.isElemAbelian
   have hVU : V ≤ Subgroup.centralizer (U : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_iff.mpr fun u hu => B2F.isElemAbelian_comm hV hu.1 hv
+    Subgroup.mem_centralizer_iff.mpr fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm hV hu.1 hv
   have h1 := h.lemma_6_1_14_one_F4 h432 htT ht hSyl
   have hUcard : Nat.card U = 2 ^ n := h.card_fix_of_fieldAut htT ht
   exact
@@ -82,13 +82,13 @@ theorem conjClosure_le_pCoreOf_centralizer_F4 (h432 : Stmt4_3_2_F4) (h : Hyp611N
   have hVUQ : conjClosure V H ≤ pCoreOf 2 H := by
     intro x hx
     have hcc := hA.conjClosure_le_N
-    have hQ := omegaOneCenterOf_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hx⟩ hx)
+    have hQ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hx⟩ hx)
     exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 hQ
 
   have hVUC : conjClosure V H ≤ Subgroup.centralizer (U : Set G) := by
     refine conjClosure_le fun g hg v hv => ?_
     have hvC : v ∈ Subgroup.centralizer (U : Set G) :=
-      Subgroup.mem_centralizer_iff.mpr fun u hu => B2F.isElemAbelian_comm hV hu.1 hv
+      Subgroup.mem_centralizer_iff.mpr fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm hV hu.1 hv
     exact (Subgroup.mem_normalizer_iff.mp (F7.normalizer_le_normalizer_centralizer _ hg) v).mp hvC
   have hX : pCoreOf 2 H ⊓ Subgroup.centralizer (U : Set G) ≤
       pCoreOf 2 (Subgroup.centralizer (U : Set G)) := by
@@ -142,7 +142,7 @@ theorem lemma_6_1_14_four_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (h : 
   have h1 := h.lemma_6_1_14_one_F4 h432 htT ht hSyl
   have hVUR : conjClosure V H ≤ R :=
     (h.conjClosure_le_pCoreOf_centralizer_F4 h432 htT ht hSyl).trans
-      (pCoreOf_two_le_of_isSylowTwoOf h1.1)
+      (F53Push.pCoreOf_le_of_sylow h1.1)
 
   have hW0 := (h.lemma_6_1_14_three_F4 h6110 htT ht).1
   have hf : ∀ g ∈ H, ∀ v ∈ V, g * v * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
@@ -173,9 +173,9 @@ theorem lemma_6_1_14_four_F4 (h432 : Stmt4_3_2_F4) (h6110 : Stmt6_1_10_F4) (h : 
   have hsq : ∀ x ∈ {x | ∃ h' ∈ H, ∃ z ∈ V, h' * z * h'⁻¹ = x}, x ^ 2 = 1 := by
     rintro _ ⟨g, -, v, hv, rfl⟩
     rw [conj_pow, hV.2 v hv, mul_one, mul_inv_cancel]
-  have hEA : IsElemAbelian 2 (conjClosure V H) := F7.isElemAbelian_closure _ hpair hsq
+  have hEA : IsElemAbelian 2 (conjClosure V H) := ComponentClassification.Sol76.Sig.GSYard02.elemAbelian_closure _ hpair hsq
   have hcommVU : ∀ x ∈ conjClosure V H, ∀ y ∈ conjClosure V H, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hEA hx hy
+    fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hEA hx hy
   refine ⟨hEA, ⟨(inf_le_left : U ≤ V).trans (le_conjClosure V H), hcc,
     le_normalizer_conjClosure V H, le_rfl, fun u hu v hv => ⟨?_, ?_⟩, ?_⟩, ?_⟩
   · rw [hcommVU u hu v hv, mul_inv_cancel_right, mul_inv_cancel]

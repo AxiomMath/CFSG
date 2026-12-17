@@ -3,18 +3,13 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec4CaseIGDich
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
 namespace CFSG.CGT.Timmesfeld75
 
 open CFSG CFSG.Open
-
-theorem exists_noncomm_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∃ a b : G, a * b ≠ b * a) : ∃ a b : H, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e a, e b, fun h' => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h']
 
 theorem stronglyClosed_contains_involutions (hG : Goldschmidt1974) {F : Type} [Group F] [Finite F]
     [IsSimpleGroup F] (hnab : ∃ a b : F, a * b ≠ b * a) (T : Sylow 2 F) {A : Subgroup F}

@@ -68,3 +68,78 @@ theorem parabolicFiltration_antitone (J : Set (Fin τ.rank)) {d d' : ℤ} (h : d
   iSup₂_le fun s hs => le_iSup₂_of_le s (h.trans hs) le_rfl
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {A : Set (Fin τ.rank)}
+
+public theorem single_mem_parabolicRoots {i : Fin τ.rank} (hi : i ∈ A) :
+    (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ A :=
+  ⟨isRoot_single τ i, fun k hk => by
+    rw [Pi.single_apply, ite_eq_right]
+    rintro rfl
+    exact hk hi⟩
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.SeitzReduction
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+
+public theorem f4Desc_single_mem_parabolicPosRoots {τ : Tag} {J : Set (Fin τ.rank)} {i : Fin τ.rank}
+    (hi : i ∈ J) : (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicPosRoots τ J :=
+  ⟨⟨isRoot_single τ i, fun l hl => Pi.single_eq_of_ne (by rintro rfl; exact hl hi) 1⟩,
+    isRoot_single τ i, by rw [height_single]; exact one_pos⟩
+
+end CFSG.SeitzReduction
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {A : Set (Fin τ.rank)}
+
+public theorem neg_mem_parabolicRoots
+    {α : Fin τ.rank → ℤ} (hα : α ∈ parabolicRoots τ A) :
+    -α ∈ parabolicRoots τ A :=
+  ⟨IsRoot.neg hα.1, fun i hi => by rw [Pi.neg_apply, hα.2 i hi, neg_zero]⟩
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.AnisoCube
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem parabolicLevi_mono {τ : Tag} {K : Type} [Field K]
+    {A B : Set (Fin τ.rank)} (h : A ⊆ B) :
+    parabolicLevi τ K A ≤ parabolicLevi τ K B := by
+  refine sup_le_sup_left (Subgroup.closure_mono ?_) _
+  rintro g ⟨j, hj, c, hc⟩
+  exact ⟨j, h hj, c, hc⟩
+
+end CFSG.HardMathSupport.Foote.Coordinator.AnisoCube
+
+namespace CFSG.SeitzReduction
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem twKill_perm_mem_parabolicPosRoots {J : Set (Fin TwistTag.E6.tag.rank)}
+    (hJ : ∀ j ∈ J, TwistTag.E6.perm j ∈ J) {δ : Fin TwistTag.E6.tag.rank → ℤ}
+    (hδ : δ ∈ parabolicPosRoots TwistTag.E6.tag J) :
+    permLattice TwistTag.E6.perm δ ∈ parabolicPosRoots TwistTag.E6.tag J := by
+  obtain ⟨⟨hδr, hδJ⟩, -, hδp⟩ := hδ
+  have hr := hδr.permLattice TwistTag.E6.cartan_perm
+  refine ⟨⟨hr, fun l hl => ?_⟩, hr, by rw [twKill_height_perm]; exact hδp⟩
+  simp only [permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply]
+  refine hδJ _ fun h => hl ?_
+  have := hJ _ h
+  rwa [twistedE6_perm_perm] at this
+
+end CFSG.SeitzReduction

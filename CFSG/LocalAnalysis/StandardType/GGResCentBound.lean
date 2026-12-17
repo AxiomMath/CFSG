@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGReflClosedOfWeyl
 import CFSG.LocalAnalysis.StandardType.GGWeylSimpleSystemsConj
 import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
 import CFSG.LocalAnalysis.StandardType.GGTBFix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -223,7 +224,7 @@ theorem ggResCent_ker_card {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Pri
   have hμ_unique (c : ↥Z) {μ' : ZMod p}
       (hμ' : ∀ i w, α i (T c w) = μ' * α i w) : μ' = μ c := by
     obtain ⟨i0⟩ := hΛ
-    have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+    have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
     have hα : α i0 (h i0) = (2 : ZMod p) := by
       rw [hpair i0 i0, hC.1 i0]
       norm_num

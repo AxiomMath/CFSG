@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.GapNEHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.AltLocal17Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L33ParabolicPairHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L33GraphOuterHolds
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -71,7 +72,7 @@ theorem normalizer_wClos_le_of_outer_17_8 (hTim : CFSG.CGT.Timmesfeld75.NodeStat
     have hx' : x⁻¹ ∉ D.M := fun h => hx (by simpa using D.M.inv_mem h)
     simpa [conjSubgroup] using hsp.inf_map_conj_eq_bot Nat.prime_three hXM hXp x⁻¹ hx'
   have hV0Q : V₀ ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((uc22p22p_le_T_of_inCalV D hW).trans hTH) (hNV ▸ hHM) (CFSG.Open.IsElemAbelian.isPGroup hVab)
+    ((UC22.uc22p22na_le_T_of_inCalV D hW).trans hTH) (hNV ▸ hHM) (CFSG.Open.IsElemAbelian.isPGroup hVab)
   have hgM : g ∉ D.M := by
     intro hg
     apply hgout
@@ -90,12 +91,12 @@ theorem normalizer_wClos_le_of_outer_17_8 (hTim : CFSG.CGT.Timmesfeld75.NodeStat
       (hsp.rankThreeGamma_one_le_of_le Nat.prime_three hY3 hYM) hYT).2
   have hAW : A ≤ E3.wClos V₀ 0 D.T := conjSubgroup_le_wClos_zero hgT
   have hW0T : E3.wClos V₀ 0 D.T ≤ D.T := wClos_zero_le V₀ D.T
-  have hAab : IsElemAbelian 2 A := isElemAbelian_conjSubgroup' hVab g
+  have hAab : IsElemAbelian 2 A := Quasithin.conjSubgroup_isElemAbelian hVab g
   obtain ⟨hcard4, y, hyY, hnc⟩ := hP (E3.wClos V₀ 0 D.T) A hW0T h16 hAW hAab hgout
   set e : ℕ := E3.mQuot A (A ⊓ Q) with hedef
   have hA2 : IsPGroup 2 A := CFSG.Open.IsElemAbelian.isPGroup hAab
   have hcardA : Nat.card A = 2 ^ e * Nat.card ↥(A ⊓ Q) := E3.card_eq_two_pow_mul hA2 inf_le_left
-  have hcardAV : Nat.card A = Nat.card V₀ := E3.card_conjSubgroup V₀ g
+  have hcardAV : Nat.card A = Nat.card V₀ := S153E.card_conjSubgroup153 V₀ g
   have hpos : 0 < Nat.card ↥(A ⊓ Q) := Nat.card_pos
   have he2 : e ≤ 2 := by
     have h1 : 2 ^ e * Nat.card ↥(A ⊓ Q) ≤ 4 * Nat.card ↥(A ⊓ Q) := hcardA ▸ hcard4

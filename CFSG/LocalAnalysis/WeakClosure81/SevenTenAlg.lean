@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTenEn
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+public import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -18,24 +22,6 @@ structure SwapDisjoint (ε : Γ →* Perm (Fin n)) (ρ : Representation (ZMod 2)
     LinearMap.range (ρ g - 1) ⊓ LinearMap.range (ρ h - 1) = ⊥
 
 variable {ε : Γ →* Perm (Fin n)} {ρ : Representation (ZMod 2) Γ M}
-
-private lemma seven_ten_alg_add_self_eq_zero {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
-    (x : A) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
-
-private lemma seven_ten_alg_neg_eq_self {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
-    (x : A) : -x = x := by
-  have h : x + x = 0 := seven_ten_alg_add_self_eq_zero x
-  calc -x = -x + 0 := (add_zero _).symm
-    _ = -x + (x + x) := by rw [h]
-    _ = (-x + x) + x := by abel
-    _ = x := by rw [neg_add_cancel, zero_add]
-
-private lemma seven_ten_alg_sub_eq_add {A : Type} [AddCommGroup A] [Module (ZMod 2) A]
-    (x y : A) : x - y = x + y := by
-  rw [sub_eq_add_neg, seven_ten_alg_neg_eq_self y]
 
 private lemma seven_ten_alg_rho_eq_of_eps_eq (hS : SwapDisjoint ε ρ) {x y : Γ}
     (h : ε x = ε y) : ρ x = ρ y := by
@@ -93,10 +79,10 @@ theorem SwapDisjoint.apply_eq_self_of_mem_range (hS : SwapDisjoint ε ρ) {g : �
     have hexp : (ρ g - 1) * (ρ g - 1) = ρ g * ρ g + 1 := by
       calc (ρ g - 1) * (ρ g - 1) = ρ g * ρ g - (ρ g + ρ g) + 1 := by noncomm_ring
         _ = ρ g * ρ g + 1 := by
-              rw [seven_ten_alg_add_self_eq_zero (ρ g)]
+              rw [add_self_V (ρ g)]
               abel
     rw [hexp, ← map_mul ρ g g, hS.ker_trivial (g * g) hgg]
-    exact seven_ten_alg_add_self_eq_zero (1 : M →ₗ[ZMod 2] M)
+    exact add_self_V (1 : M →ₗ[ZMod 2] M)
   have hzero : ρ g ((ρ g - 1) m) - ((ρ g - 1) m) = 0 := by
     have := congrArg (fun f : M →ₗ[ZMod 2] M => f m) hsq
     simpa [mul_apply_eq_comp] using this
@@ -365,7 +351,7 @@ private noncomputable def seven_ten_alg_W2 {Γ : Type} [Group Γ] {n : ℕ} {M :
     (hab : a ≠ b) (w : M) (i j : Fin n) : M :=
   if hij : i = j then 0
   else
-    ρ (Classical.choose (hε (Classical.choose (exists_perm_apply_two hab hij)))) w
+    ρ (Classical.choose (hε (Classical.choose (exists_perm_pair hab hij)))) w
 
 theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn : 3 ≤ n)
     (hε : Function.Surjective ε) {s : Γ} {a b : Fin n} (hab : a ≠ b) (hs : ε s = swap a b)
@@ -379,11 +365,11 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
     intro h i j hi hj hij
     change seven_ten_alg_W2 ε ρ hε hab w i j = ρ h w
     rw [seven_ten_alg_W2, dite_eq_right hij]
-    let σ : Perm (Fin n) := Classical.choose (exists_perm_apply_two hab hij)
+    let σ : Perm (Fin n) := Classical.choose (exists_perm_pair hab hij)
     let g₀ : Γ := Classical.choose (hε σ)
     change ρ g₀ w = ρ h w
-    have hσa : σ a = i := (Classical.choose_spec (exists_perm_apply_two hab hij)).1
-    have hσb : σ b = j := (Classical.choose_spec (exists_perm_apply_two hab hij)).2
+    have hσa : σ a = i := (Classical.choose_spec (exists_perm_pair hab hij)).1
+    have hσb : σ b = j := (Classical.choose_spec (exists_perm_pair hab hij)).2
     have hg₀ : ε g₀ = σ := Classical.choose_spec (hε σ)
     have hka : ε (g₀⁻¹ * h) a = a := by
       simp only [map_mul, map_inv, Equiv.Perm.mul_apply]
@@ -408,10 +394,10 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
     intro i j
     by_cases hij : i = j
     · subst hij; rfl
-    · let σ : Perm (Fin n) := Classical.choose (exists_perm_apply_two hab hij)
+    · let σ : Perm (Fin n) := Classical.choose (exists_perm_pair hab hij)
       let h : Γ := Classical.choose (hε σ)
-      have hσa : σ a = i := (Classical.choose_spec (exists_perm_apply_two hab hij)).1
-      have hσb : σ b = j := (Classical.choose_spec (exists_perm_apply_two hab hij)).2
+      have hσa : σ a = i := (Classical.choose_spec (exists_perm_pair hab hij)).1
+      have hσb : σ b = j := (Classical.choose_spec (exists_perm_pair hab hij)).2
       have hh : ε h = σ := Classical.choose_spec (hε σ)
       have hha : ε h a = i := by rw [hh, hσa]
       have hhb : ε h b = j := by rw [hh, hσb]
@@ -437,10 +423,10 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
     by_cases hij : i = j
     · rw [hij]
       rw [W₂_aa j, map_zero, W₂_aa (ε g j)]
-    · let σ : Perm (Fin n) := Classical.choose (exists_perm_apply_two hab hij)
+    · let σ : Perm (Fin n) := Classical.choose (exists_perm_pair hab hij)
       let h : Γ := Classical.choose (hε σ)
-      have hσa : σ a = i := (Classical.choose_spec (exists_perm_apply_two hab hij)).1
-      have hσb : σ b = j := (Classical.choose_spec (exists_perm_apply_two hab hij)).2
+      have hσa : σ a = i := (Classical.choose_spec (exists_perm_pair hab hij)).1
+      have hσb : σ b = j := (Classical.choose_spec (exists_perm_pair hab hij)).2
       have hh : ε h = σ := Classical.choose_spec (hε σ)
       have hha : ε h a = i := by rw [hh, hσa]
       have hhb : ε h b = j := by rw [hh, hσb]
@@ -482,7 +468,7 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
   have W₂_triple : ∀ i j k : Fin n, i ≠ j → j ≠ k → i ≠ k →
       W₂ i j + W₂ j k + W₂ i k = 0 := by
     intro i j k hij hjk hik
-    obtain ⟨σ, hσa, hσb, hσd⟩ := exists_perm_apply_three hab had hbd hij hik hjk
+    obtain ⟨σ, hσa, hσb, hσd⟩ := StandardType.ggPhanNSAPairAux_exists_perm_three hab had hbd hij hik hjk
     obtain ⟨g, hg⟩ := hε σ
     have htrans := congrArg (fun x : M => ρ g x) hbase
     simp only [map_add, map_zero] at htrans
@@ -493,7 +479,7 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
     intro i j
     by_cases hij : i = j
     · rw [hij]
-      rw [seven_ten_alg_add_self_eq_zero (W₂ a j), W₂_aa j]
+      rw [add_self_V (W₂ a j), W₂_aa j]
     by_cases hia : i = a
     · rw [hia]
       rw [W₂_aa a, zero_add]
@@ -506,7 +492,7 @@ theorem SwapDisjoint.exists_equivariant_evenWeight (hS : SwapDisjoint ε ρ) (hn
       have hzero : W₂ a i + W₂ a j + W₂ i j = 0 := by
         rw [show W₂ a i + W₂ a j + W₂ i j = W₂ a i + W₂ i j + W₂ a j by abel]
         exact htriple
-      rw [← sub_eq_zero, seven_ten_alg_sub_eq_add]
+      rw [← sub_eq_zero, sub_V]
       exact hzero
   let θ : (Fin n → ZMod 2) →ₗ[ZMod 2] M :=
     Fintype.linearCombination (ZMod 2) (fun i => W₂ a i)

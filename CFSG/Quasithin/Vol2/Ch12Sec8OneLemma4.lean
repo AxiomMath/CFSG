@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma3
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -62,12 +64,6 @@ theorem exists_rotation {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
   · show ρ0 x = x
     rw [hρ0, hfaP x hx, hfbP x hx, zero_smul, zero_smul, add_zero, add_zero]
 
-theorem two_pow_mod_three (k : ℕ) : 2 ^ k % 3 = 1 ∨ 2 ^ k % 3 = 2 := by
-  have h : ¬ 3 ∣ 2 ^ k := fun h =>
-    absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).1
-      (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)) (by norm_num)
-  omega
-
 variable {G : Type} [Group G]
 
 theorem subOf_mono {V : Subgroup G} [IsMulCommutative ↥V] [Module (ZMod 2) (Additive ↥V)]
@@ -110,7 +106,7 @@ theorem irred_lOne (h1222 : Stmt12_2_2) [Finite G] {T L V : Subgroup G} {n : ℕ
     intro hmem
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hmem
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hz
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, add_zero] at hyz
       exact haV₁ (mem_subOf.1 (hyz ▸ hy))
     · rw [one_smul] at hyz

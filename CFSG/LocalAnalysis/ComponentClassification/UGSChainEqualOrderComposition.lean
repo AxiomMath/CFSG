@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -44,20 +47,20 @@ theorem equal_order_core_trivial_correspondence_composition_of_schreier {G : Typ
   have hLNb : (pPrimeCore 2 L).map L.subtype ≤ (pPrimeCore 2 Hb).map Hb.subtype :=
     map_pPrimeCore_le_of_isPComponent hLb hL
   have hHbN : Hb ≤ normalizer (((pPrimeCore 2 Hb).map Hb.subtype : Subgroup G) : Set G) :=
-    fun g hg => normalizer_le_normalizer_map_of_characteristic Hb (pPrimeCore 2 Hb)
+    fun g hg => normalizer_le_normalizer_map_characteristic Hb (pPrimeCore 2 Hb)
       (le_normalizer hg)
   obtain ⟨hLaHb, hLa⟩ := conjugate_isPComponent_centralizer hab hLb hL
   have hKe : ∀ k ∈ L ⊔ conjugate L a, k⁻¹ * e⁻¹ * k * e ∈ (pPrimeCore 2 Hb).map Hb.subtype := by
     intro k hk
     refine commutator_mem_of_mem_sup hHbN hLb hLaHb (fun l hl => hLNb (hLe l hl))
       (fun l hl => ?_) hk
-    have h3 := hLNb (hLe _ (mem_conjugate_iff.mp hl))
+    have h3 := hLNb (hLe _ (SolAltLit.mem_conjugate_iff_conj.mp hl))
     rw [commutator_conj_eq hae]
     exact (mem_normalizer_iff.mp (hHbN (inv_mem haHb)) _).mp h3
   obtain ⟨-, heLa, -, hLae, hTeHbe, hTepc, hTeV, hVE, -, -, φTe, -⟩ :=
     kProper_core_trivial_orbit_fixed_layer_containment_of_schreier hS hK hb he hab hbe heZ hLb
       hL hKe
-  have hJaJ : conjugate J a = J := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hJa
+  have hJaJ : conjugate J a = J := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hJa
   have hKeJ : ∀ k ∈ J ⊔ conjugate J a, k⁻¹ * e⁻¹ * k * e ∈ (pPrimeCore 2 Ca).map Ca.subtype := by
     intro k hk
     rw [hJaJ, sup_idem] at hk
@@ -70,10 +73,10 @@ theorem equal_order_core_trivial_correspondence_composition_of_schreier {G : Typ
   obtain ⟨hAaCe, hAa⟩ := conjugate_isPComponent_centralizer hae hACe hA
   have hEF : (pLayer Ce 2).map Ce.subtype ≤
       normalizer ((A ⊔ conjugate A a : Subgroup G) : Set G) := fun g hg =>
-    UnbalancedCorr.mem_normalizer_sup (map_pLayer_le_normalizer hACe hA hg)
+    mem_normalizer_sup' (map_pLayer_le_normalizer hACe hA hg)
       (map_pLayer_le_normalizer hAaCe hAa hg)
   have heK : e ∈ normalizer ((L ⊔ conjugate L a : Subgroup G) : Set G) :=
-    UnbalancedCorr.mem_normalizer_sup heL heLa
+    mem_normalizer_sup' heL heLa
   obtain ⟨hWTU, -, -, -, -, hWV, hWcl⟩ :=
     UnbalancedCorr.correspondence_nested_fixed_layer_normal_closure h1 he hbe heJ heK hJe hKe
       rfl rfl rfl rfl
@@ -96,7 +99,7 @@ theorem equal_order_core_trivial_correspondence_composition_of_schreier {G : Typ
     have hle : (⨆ g ∈ (pLayer Ce 2).map Ce.subtype, conjugate (gsFixedLayer L e) g) ≤
         A ⊔ conjugate A a := by
       refine iSup₂_le fun g hg => fun y hy => ?_
-      rw [mem_conjugate_iff] at hy
+      rw [SolAltLit.mem_conjugate_iff_conj] at hy
       have h3 := (mem_normalizer_iff.mp (inv_mem (hEF hg)) _).mp ((hTeV.trans hVF) hy)
       rwa [show g⁻¹ * (g * y * g⁻¹) * g⁻¹⁻¹ = y by group] at h3
     rw [hcl2] at hle
@@ -109,10 +112,10 @@ theorem equal_order_core_trivial_correspondence_composition_of_schreier {G : Typ
     rcases le_or_le_of_le_sup hMe hM hACe hAaCe hAsub hAasub hMF with h | h
     · have h3 := (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ _
         hM hA).1 (fun x hx => h hx)
-      rw [eq_of_subgroupOf_eq hMe hACe h3]
+      rw [subgroupOf_injective_of_le hMe hACe h3]
     · have h3 := (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ _
         hM hAa).1 (fun x hx => h hx)
-      rw [eq_of_subgroupOf_eq hMe hAaCe h3, conjugate_conjugate_self_of_mul_self haa, sup_comm]
+      rw [subgroupOf_injective_of_le hMe hAaCe h3, conjugate_conjugate_self_of_mul_self haa, sup_comm]
   have hUK : gsFixedLayer J e ≤ (M ⊔ conjugate M a) ⊓ Ca :=
     le_inf (hF ▸ hUF) (hUae.trans inf_le_left)
   have hUKpc : IsPComponent 2 ((gsFixedLayer J e).subgroupOf ((M ⊔ conjugate M a) ⊓ Ca)) :=
@@ -163,7 +166,7 @@ theorem equal_order_core_trivial_correspondence_composition_of_schreier {G : Typ
     have hq2 := map_mk_eq_of_sup_pPrimeCore hLaHb hLa
       (gsFixedLayer_sup_map_pPrimeCore he hLaq heLa hLae)
     rw [hTeq] at hq1
-    exact hLne (eq_of_subgroupOf_eq hLb hLaHb (pComponent_eq_of_map_eq hL hLa (hq1.trans hq2.symm)))
+    exact hLne (subgroupOf_injective_of_le hLb hLaHb (pComponent_eq_of_map_eq hL hLa (hq1.trans hq2.symm)))
   refine ⟨hMne, fun hiso => hMne ?_⟩
   have hMaM : conjugate M a ≤ M := le_sup_right.trans hiso.2.1.le
   have hcard : Nat.card M ≤ Nat.card (conjugate M a) := by

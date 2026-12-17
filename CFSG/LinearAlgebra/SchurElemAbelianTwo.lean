@@ -59,12 +59,12 @@ private theorem sub_one_mem_flag {n : ℕ} (b : Basis (Fin n) K V) {T : V →ₗ
     rcases hjk.lt_or_eq with hlt | heq
     · have h0 : LinearMap.toMatrixAlgEquiv b T k j = 0 := hTu (show id j < id k from hlt)
       rw [LinearMap.toMatrixAlgEquiv_apply] at h0
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h0, one_apply_eq_self,
-        Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne, sub_zero]
+      rw [LinearMap.sub_apply, map_sub, sub_apply, h0, one_apply_eq_self,
+        Basis.repr_self, Finsupp.single_apply, ite_eq_right hlt.ne', sub_zero]
     · subst heq
       have h1 : LinearMap.toMatrixAlgEquiv b T j j = 1 := hTd j
       rw [LinearMap.toMatrixAlgEquiv_apply] at h1
-      rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, h1, one_apply_eq_self,
+      rw [LinearMap.sub_apply, map_sub, sub_apply, h1, one_apply_eq_self,
         Basis.repr_self, Finsupp.single_eq_same, sub_self]
   exact hle hv
 

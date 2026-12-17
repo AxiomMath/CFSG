@@ -10,19 +10,12 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3
 open Equiv
 open CFSG.RankThree.PartTwo.Sec4.Ronan148R (a11A0 a11P0 a11c1 a11c2 a11c3)
 
-private theorem factorization_card_a11 :
-    (Nat.card (alternatingGroup (Fin 11))).factorization 3 = 4 := by
-  rw [show Nat.card (alternatingGroup (Fin 11)) = 19958400 from
-    CFSG.RankThree.PartTwo.Sec4.Ronan148R.card_a11]
-  exact CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
-    (show (19958400 : ℕ) = 3 ^ 4 * 246400 by norm_num) (by norm_num)
-
 private theorem exists_le_map_conj_a11P0 {Q : Subgroup (alternatingGroup (Fin 11))}
     (hQ : IsPGroup 3 Q) :
     ∃ g : alternatingGroup (Fin 11), Q ≤ a11P0.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.exists_le_map_conj_of_card
-    (by rw [CFSG.RankThree.PartTwo.Sec4.Ronan148R.a11P0_spec.1, factorization_card_a11]; norm_num)
+    (by rw [CFSG.RankThree.PartTwo.Sec4.Ronan148R.a11P0_spec.1, RankThree.PartTwo.Sec18.Item185Proof.factorization_card_A11]; norm_num)
     hQ
 
 private theorem eq_map_conj_a11A0_of_le {E : Subgroup (alternatingGroup (Fin 11))}
@@ -121,7 +114,7 @@ theorem existsUnique_elemAbelian_card_27_of_mulEquiv_a11 {X : Type*} [Group X]
   have : Finite X := Finite.of_equiv _ e.symm.toEquiv
   have hP : Nat.card ((P : Subgroup X).map e.toMonoidHom) = 81 := by
     rw [Subgroup.card_map_of_injective e.injective, P.card_eq_multiplicity,
-      Nat.card_congr e.toEquiv, factorization_card_a11]
+      Nat.card_congr e.toEquiv, RankThree.PartTwo.Sec18.Item185Proof.factorization_card_A11]
     norm_num
   obtain ⟨E, ⟨hEP, hE, hE27⟩, hEu⟩ := existsUnique_elemAbelian_card_27_of_card_eq_81_a11 hP
   have hmap : (E.comap e.toMonoidHom).map e.toMonoidHom = E :=

@@ -71,14 +71,6 @@ theorem burnsideF429_U4_isElemAbelian_q2 : CFSG.Open.IsElemAbelian 2 (radQ2 h) :
   rw [pow_two]
   exact burnsideF429_U4_q2_sq h hx
 
-theorem burnsideF429_U4_q2_le_U : radQ2 h ≤ hypUnitriangular h 2 0 := by
-  intro q hq
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12⟩ := hq
-  refine mem_hypUnitriangular.mpr ⟨fun i j hij => ?_, fun i => ?_⟩
-  · rcases ix_cases i with rfl | rfl | rfl | rfl <;> rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp_all [fullPos_ie1, fullPos_ie2, fullPos_if1, fullPos_if2]
-  · rcases ix_cases i with rfl | rfl | rfl | rfl <;> assumption
-
 theorem burnsideF429_U4_conj_q2 (g : hypSU h 2 0) {q : hypSU h 2 0} (hq : q ∈ radQ2 h) {a b : Ix}
     (hab : a ≠ b) :
     (((g * q * g⁻¹ : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) a b =
@@ -237,7 +229,7 @@ theorem burnsideF429_U4_mem_q2_of_psi {u : hypSU h 2 0} (hu : u ∈ hypUnitriang
   obtain ⟨h1, h2, h3, -, -⟩ := burnsideF429_U4_U_entries h hu
   have huP : u ∈ parP2 h := by
     have := hypUnitriangular_le_hypBorel h hu
-    rw [← burnsideF4gU4Inv_parP_inf_parP2] at this
+    rw [← Quasithin.H13.Sec53F.Unit.parP_inf_parP2] at this
     exact this.2
   refine mem_radQ2_of_rho2 h huP ?_
   ext i j
@@ -319,7 +311,7 @@ theorem burnsideF429_U4_card_elemAb_le [Finite K] {B : Subgroup (hypSU h 2 0)}
     exact burnsideF429_U4_mem_q2_of_psi h (hBU (u : B).2) (Multiplicative.ofAdd.injective hu)
   have hrel : ∀ b ∈ B, ∀ q ∈ B, q ∈ radQ2 h → _ := fun b hb q hqB hq =>
     burnsideF429_U4_rel_of_comm h (hBU hb) hq (by rw [hcomm b hb q hqB, mul_inv_cancel_right])
-  obtain ⟨b₀, hb₀B, hb₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp hBQ
+  obtain ⟨b₀, hb₀B, hb₀Q⟩ := not_le_iff_exists_mem_notMem.mp hBQ
   have ha₀ : aa b₀ ≠ 0 := fun h0 => hb₀Q (burnsideF429_U4_mem_q2_of_psi h (hBU hb₀B) h0)
   have hba₀ : h.bar (aa b₀) ≠ 0 := fun h0 => ha₀ ((map_eq_zero_iff h.bar h.bar.injective).mp h0)
   have hδ : ∀ q ∈ B, q ∈ radQ2 h → ((q : GL Ix K) : Matrix Ix Ix K) ie2 if2 = 0 := fun q hqB hq =>

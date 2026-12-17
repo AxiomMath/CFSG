@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 namespace KGA
 
-private theorem f4w_ggHasLabel_of_mulEquiv {lab : LargeEvenLabel} {R R' : Type} [Group R]
-    [Group R'] (e : R ≃* R') (h : GGHasLabel lab R) : GGHasLabel lab R' :=
-  largeEvenRawDatum_mono (fun _ _ _ _ ⟨f⟩ => ⟨e.symm.trans f⟩) h
-
 theorem ggF4_fix_one_not_c3 (hRig : GGLabelRigidInput) {f : ℕ} (hf : 1 ≤ f) {R : Type} [Group R]
     [IsSimpleGroup R]
     (hnab : ∃ a b : R, a * b ≠ b * a) (hF4 : GGHasLabel ⟨.F4, 4, f⟩ R)
@@ -123,8 +119,8 @@ theorem ggF4_fix_one_not_c3 (hRig : GGLabelRigidInput) {f : ℕ} (hf : 1 ≤ f) 
       exact QuotientGroup.congr (Subgroup.center (⊤ : Subgroup L'))
         (Subgroup.center L') (Subgroup.topEquiv (G := L')) hcenterJtop
     have h3' : GGHasLabel ⟨.C, 3, f⟩ (L' ⧸ Subgroup.center L') :=
-      f4w_ggHasLabel_of_mulEquiv hJcenter hC3
-    have h3R : GGHasLabel ⟨.C, 3, f⟩ R := f4w_ggHasLabel_of_mulEquiv hL'R h3'
+      ggTP_hasLabel_of_mulEquiv hJcenter hC3
+    have h3R : GGHasLabel ⟨.C, 3, f⟩ R := ggTP_hasLabel_of_mulEquiv hL'R h3'
     have h := hRig ⟨.F4, 0, f⟩ ⟨.C, 3, f⟩ R ⟨hf, rfl⟩
       ⟨hf, by norm_num, by norm_num⟩ hF4 h3R
     simp [GGLabelIso] at h

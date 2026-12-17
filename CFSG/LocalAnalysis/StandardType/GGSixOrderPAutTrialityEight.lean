@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityEightLin
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613C3Frame
 public import CFSG.RankThree.PartOne.AUTSL.OmegaDickson
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -86,7 +88,7 @@ theorem exists_omega_sq_eigen (hω : ω ^ 2 + ω + 1 = 0) (hz3 : z ^ 3 = 1)
   change polar (coordinateQuadPlus 4 K) u y = 0
   rw [eq_eproj_add (z := z) hω y, polar_add_right, polar_add_right,
     L613C3.polar_eq_zero_of_eigen hu (act_eproj hz3 (one_pow 3) y)
-      (by rw [mul_one]; exact omega_ne_one hω),
+      (by rw [mul_one]; exact CFSG.omega_ne_one hω),
     L613C3.polar_eq_zero_of_eigen hu (act_eproj hz3 (omega_cube hω) y) (omega_mul_self_ne_one hω),
     hcon _ (act_eproj hz3 (omega_sq_cube hω) y), polar_zero_right, add_zero, add_zero]
 
@@ -107,7 +109,7 @@ theorem exists_omega_eigen (hω : ω ^ 2 + ω + 1 = 0) (hz3 : z ^ 3 = 1)
 
 theorem injective_eigenvalues (hω : ω ^ 2 + ω + 1 = 0) :
     Function.Injective ![(1 : K), ω, ω ^ 2] := by
-  have h12 : (1 : K) ≠ ω := fun h => omega_ne_one hω h.symm
+  have h12 : (1 : K) ≠ ω := fun h => CFSG.omega_ne_one hω h.symm
   have h13 : (1 : K) ≠ ω ^ 2 := fun h => omega_sq_ne_one hω h.symm
   have h23 : ω ≠ ω ^ 2 := fun h => by
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero

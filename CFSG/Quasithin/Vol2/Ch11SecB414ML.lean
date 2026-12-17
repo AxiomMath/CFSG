@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB414MK
 public import CFSG.Quasithin.Vol2.Ch11SecB414MD
 public import CFSG.Quasithin.Vol2.Ch11SecB414ME
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -80,13 +82,6 @@ theorem Model.isNatEigSection_layer (hF : Nat.card F = 4) (hLΓ : L ≤ Γ)
       hdg _ s.2.2]
 
 omit [Finite F] [CharP F 2] in
-theorem pow_four_eq (hF : Nat.card F = 4) (x : F) : x ^ 4 = x := by
-  by_cases hx : x = 0
-  · subst hx
-    simp
-  · rw [pow_succ, pow_three_eq_one hF hx, one_mul]
-
-omit [Finite F] [CharP F 2] in
 @[expose] def kpHom : Matrix (Fin 3) (Fin 3) F →+ (Fin 2 → F) where
   toFun := kp
   map_zero' := by funext i; fin_cases i <;> rfl
@@ -120,7 +115,7 @@ theorem delta_eq (hF : Nat.card F = 4) {A : Matrix (Fin 3) (Fin 3) F} (h10 : A 1
     (h20 : A 2 0 = 0) (hdet : A.det = 1) : A 1 1 * A 2 2 - A 1 2 * A 2 1 = A 0 0 ^ 2 := by
   rw [det_of_par h10 h20] at hdet
   have h0 : A 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
-  have h3 := pow_three_eq_one hF h0
+  have h3 := pow_three_eq_one_of_card_four hF h0
   linear_combination A 0 0 ^ 2 * hdet - (A 1 1 * A 2 2 - A 1 2 * A 2 1) * h3
 
 omit [Finite F] [CharP F 2] in

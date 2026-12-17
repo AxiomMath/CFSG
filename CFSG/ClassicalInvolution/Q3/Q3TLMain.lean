@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLTwin
 public import CFSG.ClassicalInvolution.Q3.Q3TK
 public import CFSG.ClassicalInvolution.Q3.Q3TLNeg
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_orth_hypPairs {K V : Type} [Field K] [AddCommGroup V] [Module K V
 
 theorem d4OuterThree3_proved : D4OuterThree3 := by
   intro Y _ _ _ _ z L hz T _ _ _ _ hTn hCT f hf hker x hx hx3
-  have hK := natCard_galoisField_three
+  have hK := Q3Z.natCard_galoisField_three
   have hZ : Subgroup.center T = ⊥ := by
     refine eq_bot_iff.mpr fun c hc => ?_
     have hc' : (c : Y) ∈ Subgroup.centralizer (T : Set Y) :=
@@ -42,7 +43,7 @@ theorem d4OuterThree3_proved : D4OuterThree3 := by
     rw [hCT, Subgroup.mem_bot] at hc'
     exact Subgroup.mem_bot.mpr (Subtype.ext hc')
   have hker' : f.ker = Subgroup.center _ :=
-    le_antisymm hker (ModelFacts.ChevAut.center_le_ker_of_surjective hf hZ)
+    le_antisymm hker (SeitzReduction.E7Pilot.center_le_ker_of_surjective_of_center_eq_bot hf hZ)
   obtain ⟨e, -⟩ := exists_mulEquiv_apply_eq f hf (d4Proj (GaloisField 3 1))
     (spinToStatedProj_quadPlus three_le_four).1
     (hker'.trans (spinToStatedProj_quadPlus three_le_four).2.2.symm)

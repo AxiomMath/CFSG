@@ -32,7 +32,7 @@ theorem pow_mem_of_hom_ker_eq_inn {R C Γ : Type*} [Group R] [Group C] [Group Γ
   obtain ⟨c, hc⟩ := h2
   have h3 : φ = MulAut.conj (e.symm c) := by
     apply (MulAut.congr e).injective
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, hc]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hc]
   rw [h3]
   exact hinn _
 
@@ -74,9 +74,9 @@ theorem recipeSuzuki_pow_mem {a p : ℕ} (ha : 1 ≤ a)
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
   suffices key : ∀ H : Subgroup (GL (Fin 4) K), H = suzukiGroup a K →
       ∀ φ : MulAut (LargeEvenCenterQuot H), φ ^ p = 1 → φ ∈ LargeEvenInnSet _ from
-    key _ (largeEvenSzGroup_eq a K)
+    key _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   rintro H rfl
-  have hZ := CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   have hcard := (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hK).2
   exact pow_mem_of_hom_ker_eq_inn (centerQuotEquivOfBot hZ)
     (fun r => show MulAut.conj r ∈ Set.range MulAut.conj from Set.mem_range_self r)

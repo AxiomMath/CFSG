@@ -2,13 +2,14 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperCoverLift
 public import CFSG.LieType.SeitzGeneration.ExcHigh.FrameLayer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311o
 
 open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley
-open CFSG.LieType.SeitzGeneration.ExcHigh (card_sup_eq_mul_of_commute_disjoint)
 
 theorem exists_rElement_preimage {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
     {r : ℕ} (hr : r.Prime) (x : G) {n : ℕ} (hx : f x ^ r ^ n = 1) :
@@ -58,7 +59,7 @@ theorem top_le_closure_hyperRSet_of_central_lift {G H : Type*} [Group G] [Group 
         exact Subgroup.mem_centralizer_iff.1 hsC (π b) hbC
       exact (commute_lift_of_coprime π hcen (Nat.Coprime.pow_right n hpr) hc (hBp b hbB)
         (by rw [hy]; exact hn)).eq
-  exact (eq_top_of_map_eq_top_of_perfect π hcen hmap).ge
+  exact (eq_top_of_map_eq_top_central π hcen hmap).ge
 
 theorem le_closure_hyperRSet_of_layer {G : Type*} [Group G] {p r : ℕ} (hp : p.Prime)
     {A B L : Subgroup G} (hAc : Nat.card A = p) (hBc : Nat.card B = p ^ 3) (hd : Disjoint A B)
@@ -73,10 +74,10 @@ theorem le_closure_hyperRSet_of_layer {G : Type*} [Group G] {p r : ℕ} (hp : p.
     have : p * Nat.card F = p * p ^ 2 := by rw [h1]; ring
     exact Nat.eq_of_mul_eq_mul_left hp.pos this
   have hV : Nat.card ↥(A ⊔ B) = p ^ 4 := by
-    rw [card_sup_eq_mul_of_commute_disjoint hAB hd, hAc, hBc]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hAB hd, hAc, hBc]
     ring
   have hAF : Nat.card ↥(A ⊔ F) = p ^ 3 := by
-    rw [card_sup_eq_mul_of_commute_disjoint (fun a ha f hf => hAB a ha f (hFB hf))
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun a ha f hf => hAB a ha f (hFB hf))
       (hd.mono_right hFB), hAc, hFc]
     ring
   have hle : A ⊔ F ≤ A ⊔ B := sup_le_sup_left hFB A
@@ -109,11 +110,11 @@ theorem le_closure_hyperRSet_of_frame {G : Type*} [Group G] {p r : ℕ} (hp : p.
     rw [Nat.card_zpowers, orderOf_eq_prime (hpow x hxV) hx1]
   have hzV : Subgroup.zpowers x ≤ V₁ := (Subgroup.zpowers_le).2 hxV
   have hDc : Nat.card ↥(Subgroup.zpowers x ⊔ V₂) = p ^ 3 := by
-    rw [card_sup_eq_mul_of_commute_disjoint (fun a ha b hb => hcomm a (hzV ha) b hb)
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint (fun a ha b hb => hcomm a (hzV ha) b hb)
       (hd.mono_left hzV), hzx, hV₂c]
     ring
   have hV : Nat.card ↥(V₁ ⊔ V₂) = p ^ 4 := by
-    rw [card_sup_eq_mul_of_commute_disjoint hcomm hd, hV₁c, hV₂c]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hd, hV₁c, hV₂c]
     ring
   have hDV : Subgroup.zpowers x ⊔ V₂ ≤ V₁ ⊔ V₂ := sup_le_sup_right hzV V₂
   refine ⟨Subgroup.mem_top g, hgr, Subgroup.zpowers x ⊔ V₂, hDV, ?_, ?_⟩

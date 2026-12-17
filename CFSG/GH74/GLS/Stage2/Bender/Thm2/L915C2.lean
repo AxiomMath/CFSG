@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutC
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Gen
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,7 +25,7 @@ noncomputable def actQuot (J : Subgroup Y) (hJn : ∀ y : Y, y ∈ normalizer (J
     Y →* MulAut (↥J ⧸ center ↥J) :=
   have : J.Normal := Subgroup.normalizer_eq_top_iff.mp (eq_top_iff.mpr fun y _ => hJn y)
   { toFun := fun y => QuotientGroup.congr (center ↥J) (center ↥J) (MulAut.conjNormal y : MulAut ↥J)
-      (L46E.AutC.map_center_eq_of_mulAut _)
+      (map_center_mulAut _)
     map_one' := by
       ext q
       induction q using QuotientGroup.induction_on with

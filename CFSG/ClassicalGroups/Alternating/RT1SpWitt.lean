@@ -34,11 +34,11 @@ theorem exists_gsp_apply_eq_of_isotropic_pair [FiniteDimensional K N] (hBN : BN.
     ⟨b.equiv b' (Equiv.refl _), fun i => by simp only [Basis.equiv_apply, Equiv.refl_apply]⟩
   have hext : BN.compl₁₂ (e : N →ₗ[K] N) (e : N →ₗ[K] N) = BN :=
     BilinForm.ext_basis b fun i j => by
-      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, he]
+      simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, he]
       exact (hgram i j).symm
   have hiso : ∀ u v, BN (e u) (e v) = BN u v := fun u v => by
     have h0 := LinearMap.congr_fun₂ hext u v
-    simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe] using h0
+    simpa only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap] using h0
   refine ⟨⟨LinearMap.GeneralLinearGroup.ofLinearEquiv e,
     CFSG.LocalAnalysis.ComponentInitial.mem_bilinIsometryGroup.mpr hiso⟩, ?_, ?_⟩
   · show e x = x'

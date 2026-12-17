@@ -6,7 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenKG
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
 public import CFSG.LocalAnalysis.StandardType.GGRootGenResQFourDefs
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenExcRefl
-public import CFSG.GroupTheory.SelfCentralizingMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -95,7 +95,7 @@ theorem ggF4ThreePlusKGAvoid_holds :
   have hEmap : IsElemAbelian 3 (E.map e.toMonoidHom) := hE.map e.toMonoidHom
   have hsc' : ∀ x : adjointGroup .F4 K,
       (∀ b ∈ E.map e.toMonoidHom, x * b = b * x) → x ^ 3 = 1 → x ∈ E.map e.toMonoidHom :=
-    CFSG.GroupTheory.selfCentralizing_map_mulEquiv e hsc
+    selfCent_map_mulEquiv e hsc
   have hcen : ∀ x ∈ Subgroup.centralizer
       ((E.map e.toMonoidHom : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)),
       x ^ 3 = 1 → x ∈ E.map e.toMonoidHom :=

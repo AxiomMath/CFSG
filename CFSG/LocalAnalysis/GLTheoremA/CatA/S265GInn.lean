@@ -18,7 +18,7 @@ theorem chevAut_notMem_range_conj_of_fieldOn {p : ℕ} (hp : p.Prime) (hp2 : p �
     {L : Subgroup G} {g : G} (hF : FieldOn p g L) :
     chevAut p L ⟨g, hF.1⟩ ∉ (MulAut.conj : PSimple p L →* MulAut (PSimple p L)).range := by
   rintro ⟨s, hs⟩
-  obtain ⟨-, lab, hlam, hraw⟩ := FP.canon_marking_and_labelAll_simple' (P' := FP.DataFacts p)
+  obtain ⟨-, lab, hlam, hraw⟩ := I2015.largeEvenMarking_and_all (P' := FP.DataFacts p)
     (fun lab hlab => FP.canonDataFacts hp hp2 hlab) hF.2
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, f, hf, u, hu, hord, hind⟩, ⟨hmul, hinv, hconj, hfI⟩, -, -⟩ :=
     CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw

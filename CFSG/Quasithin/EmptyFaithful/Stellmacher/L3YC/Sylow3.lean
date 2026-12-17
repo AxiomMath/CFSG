@@ -60,10 +60,6 @@ theorem exists_conj_le_of_odd_relIndex {X S E : Subgroup G} (hSX : S ≤ X) (hEX
   rw [this]
   exact Subgroup.mem_subgroupOf.mp hs'
 
-omit [Finite G] in
-theorem orderOf_conj_eq (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 end Sylow3
 
 end Stellmacher.L3YC

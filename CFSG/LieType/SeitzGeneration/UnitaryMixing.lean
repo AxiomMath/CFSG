@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityMixing
+import CFSG.Mathlib.Algebra.Polynomial.AlgebraMap
+import CFSG.Mathlib.Algebra.Algebra.Basic
 
 public section
 
@@ -72,31 +74,6 @@ theorem transvection_isometry (Hf : W →ₛₗ[bar] W →ₗ[E] E) (hsymm : ∀
     mul_zero, add_zero, map_mul, hc, ← hsymm e y, RingHom.id_apply]
   ring
 
-theorem exists_anisotropic_of_pairing (Hf : W →ₛₗ[bar] W →ₗ[E] E)
-    (hsymm : ∀ a b, bar (Hf a b) = Hf b a) (hbar : ∃ s, bar s ≠ s) (R : Submodule E W)
-    {w₀ w₁ : W} (h₀ : w₀ ∈ R) (h₁ : w₁ ∈ R) (hz : Hf w₀ w₁ ≠ 0) :
-    ∃ w ∈ R, Hf w w ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  have key : ∀ t : E, t + bar t = 0 := by
-    intro t
-    set z := Hf w₀ w₁ with hzdef
-    have h00 := hcon w₀ h₀
-    have h11 := hcon w₁ h₁
-    have h10 : Hf w₁ w₀ = bar z := (hsymm w₀ w₁).symm
-    have hc := hcon (w₀ + (t * z⁻¹) • w₁) (R.add_mem h₀ (R.smul_mem _ h₁))
-    have hexp : Hf (w₀ + (t * z⁻¹) • w₁) (w₀ + (t * z⁻¹) • w₁) =
-        t * z⁻¹ * z + bar (t * z⁻¹) * bar z := by
-      simp only [map_add, LinearMap.add_apply, map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul,
-        RingHom.id_apply, h00, h11, h10]
-      ring
-    rw [hexp, ← map_mul, inv_mul_cancel_right₀ hz] at hc
-    exact hc
-  obtain ⟨s, hs⟩ := hbar
-  have h2 : (1 : E) + 1 = 0 := by simpa using key 1
-  apply hs
-  linear_combination (key s) - s * h2
-
 theorem eq_zero_of_trace_mul_eq_zero {K : Type*} [Field K] [Finite K] (h : K[X])
     [Fact (Irreducible h)] (z : AdjoinRoot h)
     (hz : ∀ c : AdjoinRoot h, Algebra.trace K (AdjoinRoot h) (c * z) = 0) : z = 0 := by
@@ -117,7 +94,7 @@ theorem coe_smul_mem_of_stable {T : Module.End K V} {a : K[X]} {Sub : Submodule 
     (hv : (v : V) ∈ Sub) : ((c • v : primaryComponent T a) : V) ∈ Sub := by
   obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
   rw [coe_mk_smul_primaryComponent]
-  exact KCUnitaryMixing.aeval_apply_mem hstab g hv
+  exact aeval_apply_mem hstab g hv
 
 theorem apply_of_supported (hsq : Squarefree (minpoly K (x : Module.End K V)))
     {g : LinearMap.GeneralLinearGroup K V} {a : K[X]}
@@ -205,7 +182,7 @@ theorem exists_mixing_element_of_selfDual (hB : B.IsSymm) (hBl : B.SeparatingLef
     set y₁ : primaryComponent (x : Module.End K V) (a : K[X]) :=
       ⟨primaryProjection (x : Module.End K V) (a : K[X]) s,
         primaryProjection_mem hsq haX s⟩ with hy₁
-    have hy₁S : (y₁ : V) ∈ S := KCUnitaryMixing.aeval_apply_mem hS _ hs
+    have hy₁S : (y₁ : V) ∈ S := aeval_apply_mem hS _ hs
     have h1 : B (y₁ : V) (v : V) = B s (v : V) := by
       rw [hy₁]
       change B (primaryProjection (x : Module.End K V) (a : K[X]) s) (v : V) = _
@@ -256,7 +233,7 @@ theorem exists_mixing_element_of_selfDual (hB : B.IsSymm) (hBl : B.SeparatingLef
   set ω : primaryComponent (x : Module.End K V) (a : K[X]) :=
     ⟨primaryProjection (x : Module.End K V) (a : K[X]) w₀, primaryProjection_mem hsq haX w₀⟩
     with hω
-  have hωS : (ω : V) ∈ S₂ := KCUnitaryMixing.aeval_apply_mem hS₂ _ hw₀S
+  have hωS : (ω : V) ∈ S₂ := aeval_apply_mem hS₂ _ hw₀S
   have hBω : B (z₂ : V) (ω : V) = B (z₂ : V) w₀ := by
     rw [hω]
     change B (z₂ : V) (primaryProjection (x : Module.End K V) (a : K[X]) w₀) = _

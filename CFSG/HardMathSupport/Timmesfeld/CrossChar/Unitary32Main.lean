@@ -9,7 +9,6 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Curtis.Proving.ToralCaseSplit
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
@@ -75,7 +74,7 @@ theorem exists_orthonormal_eigenbasis_of_elem (hp : p.Prime) (hpq : p ∣ ℓ ^ 
     (Ahat : Subgroup (gramSU h (idGram K n))) [IsElementaryAbelian p Ahat] :
     ∃ b : Module.Basis (Fin n) K (Fin n → K), IsOrthonormalFamily h b ∧
       ∀ x ∈ Ahat, ∀ i, ∃ c : K, xlin h n x (b i) = c • b i := by
-  obtain ⟨ζ, hζ⟩ := KCUnitaryPlane.exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ζ, hζ⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   have : NeZero p := ⟨hp.ne_zero⟩
   have := h.finite
   have : Finite ↥Ahat := inferInstance
@@ -103,10 +102,6 @@ theorem exists_orthonormal_eigenbasis_of_elem (hp : p.Prime) (hpq : p ∣ ℓ ^ 
 end Eigen
 
 section Main
-
-private theorem isElemAbelian_comap' {M N : Type*} [Group M] [Group N] (φ : M →* N)
-    (hφ : Function.Injective φ) {p : ℕ} {E : Subgroup N} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap φ) := CFSG.Open.IsElemAbelian.comap hE hφ
 
 theorem localDeltaIn_eq_bot_three_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) (hn : 7 ≤ n)
     (h3n : ¬ 3 ∣ n)

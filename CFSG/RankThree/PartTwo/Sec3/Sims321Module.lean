@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -287,12 +288,6 @@ private theorem core {V : Type*} [CommGroup V] [Finite V] (hV2 : ∀ v : V, v ^ 
   have := Subgroup.relIndex_le_of_le_right (H := fixSubgroup β) (le_top : W ≤ ⊤) hne
   rw [Subgroup.relIndex_top_right] at this
   exact this
-
-private theorem coe_normalizerMonoidHom_pow {G : Type*} [Group G] (V : Subgroup G)
-    (g : Subgroup.normalizer (V : Set G)) (n : ℕ) (v : V) :
-    (((V.normalizerMonoidHom g ^ n) v : V) : G) = (g : G) ^ n * v * ((g : G) ^ n)⁻¹ := by
-  rw [← map_pow]
-  rfl
 
 theorem two_pow_le_relIndex_centralizer {G : Type*} [Group G] [Finite G] {V : Subgroup G}
     (hVc : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v) (hV2 : ∀ v ∈ V, v * v = 1) {y s : G}

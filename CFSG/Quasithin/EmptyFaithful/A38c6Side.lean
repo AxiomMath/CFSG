@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A38c6Model
 public import CFSG.Quasithin.EmptyFaithful.A38c6Klein
 public import CFSG.Quasithin.EmptyFaithful.S153GCountIneq
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +58,7 @@ theorem coreHyp_of_ctx {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
   have hIL : I ≤ Subgroup.normalizer (L : Set G) := c.c27.normal
   have hIU : I ≤ Subgroup.normalizer (UI153 T I : Set G) := le_normalizer_conjClosure _ I
   obtain ⟨hle, hel⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
-    c25.ctx.charTwo (omegaOneCenter_le_S hyp)
+    c25.ctx.charTwo (SBc5.omegaOneCenter_le_Sgp hyp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUIpc : UI153 T I ≤ pCoreOf 2 I := hle.trans inf_le_left
   have hUIc : pCoreOf 2 I ≤ Subgroup.centralizer (UI153 T I : Set G) := fun x hx =>
@@ -63,10 +66,10 @@ theorem coreHyp_of_ctx {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
       (Subgroup.mem_centralizer_iff.mp (hle hu).2 x hx).symm
   have hUUI : UL153 T I L ≤ UI153 T I :=
     (Subgroup.le_normalizer_iff_commutator_le_left (H := L) (K := UI153 T I)).mp (hLI.trans hIU)
-  have hUe : IsElemAbelian 2 (UL153 T I L) := isElemAbelian_of_le' hel hUUI
+  have hUe : IsElemAbelian 2 (UL153 T I L) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hel hUUI
   have hUS : UL153 T I L ≤ Sgp153 T V₁ := hUUI.trans (hUIpc.trans (S153D.pCoreOf_le_Sgp153' hF))
   have hIN : I ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun i hi =>
-    mem_normalizer_commutator' (hIU hi) (hIL hi)
+    mem_normalizer_commutator_of_mem (hIU hi) (hIL hi)
   have hSN : Sgp153 T V₁ ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun s hs => hIN (hSI hs)
   obtain ⟨-, hb, hc⟩ := hPre
   have hCS : I ⊓ Subgroup.centralizer (UL153 T I L : Set G) ≤ Sgp153 T V₁ :=
@@ -224,26 +227,6 @@ theorem autI_P_eq {U S I L K X P : Subgroup G} (hV : IsElemAbelian 2 U)
     hC2.to_le (inf_le_inf_right _ hXSI)
   rw [hP, autI_pCoreOf hV hXSN hC2', autI_sup hV hXN hSN, hX, autI_oPrimeResidualOf hV hKN]
 
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_normalizes' {E A : Subgroup G}
-    (hEA : ∀ e ∈ E, ∀ x ∈ A, e * x * e⁻¹ ∈ A) {y : G} (hy : y ∈ E ⊔ A) :
-    ∃ e ∈ E, ∃ x ∈ A, y = e * x := by
-  let M : Subgroup G :=
-    { carrier := {y | ∃ e ∈ E, ∃ x ∈ A, y = e * x}
-      one_mem' := ⟨1, E.one_mem, 1, A.one_mem, by rw [one_mul]⟩
-      mul_mem' := by
-        rintro _ _ ⟨e₁, he₁, x₁, hx₁, rfl⟩ ⟨e₂, he₂, x₂, hx₂, rfl⟩
-        refine ⟨e₁ * e₂, E.mul_mem he₁ he₂, e₂⁻¹ * x₁ * e₂⁻¹⁻¹ * x₂,
-          A.mul_mem (hEA e₂⁻¹ (E.inv_mem he₂) x₁ hx₁) hx₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨e, he, x, hx, rfl⟩
-        refine ⟨e⁻¹, E.inv_mem he, e * x⁻¹ * e⁻¹, hEA e he x⁻¹ (A.inv_mem hx), ?_⟩
-        group }
-  have hle : E ⊔ A ≤ M := sup_le (fun e he => ⟨e, he, 1, A.one_mem, by rw [mul_one]⟩)
-    (fun x hx => ⟨1, E.one_mem, x, hx, by rw [one_mul]⟩)
-  exact hle hy
 
 theorem card_autI_cjSub {U S P M : Subgroup G} {t' : G} (hV : IsElemAbelian 2 U)
     (hSN : S ≤ Subgroup.normalizer (U : Set G)) (hSCP : S ⊓ Subgroup.centralizer (U : Set G) ≤ P)
@@ -528,7 +511,7 @@ theorem hat_abstract {U S I L K X P A : Subgroup G} {t' : G}
         Set (MulAut (IntMod U hV))) := (Subgroup.normal_subgroupOf_iff_le_normalizer hPS').1 hPn
     exact (autI_mono hV hAS).trans this
   have hrel : (autI hV P).relIndex (autI hV A ⊔ autI hV P) = (autI hV P).relIndex (autI hV A) :=
-    B2F.relIndex_sup_eq_of_le_normalizer' hAN'
+    relIndex_sup_of_le_normalizer_ctl hAN'
   have hAe : IsElemAbelian2 (autI hV A) := hFF.2.2.1
   have hcA : Nat.card ↥(autI hV A) = 2 ^ rk ↥(autI hV A) := B1.card_elemAbelian hAe
   have hcAP : Nat.card ↥(autI hV P ⊓ autI hV A) = 2 ^ rk ↥(autI hV A ⊓ autI hV P) := by
@@ -553,8 +536,8 @@ theorem hat_abstract {U S I L K X P A : Subgroup G} {t' : G}
     omega
   have hs₃ : ∀ x ∈ autI hV A ⊔ autI hV P, x * x ∈ autI hV P := by
     intro x hx
-    obtain ⟨e, he, p, hp, rfl⟩ := exists_mul_of_mem_sup_of_normalizes' (E := autI hV A)
-      (A := autI hV P) (fun e he y hy => (Subgroup.mem_normalizer_iff.mp (hAN' he) y).1 hy) hx
+    obtain ⟨e, he, p, hp, rfl⟩ := exists_mul_of_mem_sup_of_normalizes (K := autI hV A)
+      (O := autI hV P) (fun e he y hy => (Subgroup.mem_normalizer_iff.mp (hAN' he) y).1 hy) hx
     have he2 : e * e = 1 := by
       have := hAe.2 e he
       rwa [pow_two] at this
@@ -634,7 +617,7 @@ theorem strongD_refined (hPre : Input32Preamble) :
   have ht'N : t' ∈ Subgroup.normalizer (Sgp153 T V₁ : Set G) :=
     Hyp153.T_le_normalizer_Sgp153 hyp.hyp hyp.decomp ht'T
   have ht'XS : t' ∈ Subgroup.normalizer ((X153 T M V₁ ⊔ Sgp153 T V₁ : Subgroup G) : Set G) :=
-    S153H.mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
+    b5_mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
   have ht'P : t' ∈ Subgroup.normalizer (P153 T M V₁ : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 _ ht'XS
   obtain ⟨A', hA', rfl⟩ : ∃ A' : Subgroup G, IsMaxElemAbelian (Sgp153 T V₁) A' ∧ A = cjSub t' A' :=
@@ -673,11 +656,11 @@ theorem countTHat_holds (hPre : Input32Preamble) : CountTHat := by
   have ht'N : t' ∈ Subgroup.normalizer (Sgp153 T V₁ : Set G) :=
     Hyp153.T_le_normalizer_Sgp153 hyp.hyp hyp.decomp ht'T
   have ht'XS : t' ∈ Subgroup.normalizer ((X153 T M V₁ ⊔ Sgp153 T V₁ : Subgroup G) : Set G) :=
-    S153H.mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
+    b5_mem_normalizer_sup (S153H.T_le_normalizer_X c ht'T) ht'N
   have ht'P : t' ∈ Subgroup.normalizer (P153 T M V₁ : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 _ ht'XS
-  have hSeq : cjSub t' (Sgp153 T V₁) = Sgp153 T V₁ := map_conj_eq_of_mem_normalizer ht'N
-  have hPeq : cjSub t' (P153 T M V₁) = P153 T M V₁ := map_conj_eq_of_mem_normalizer ht'P
+  have hSeq : cjSub t' (Sgp153 T V₁) = Sgp153 T V₁ := map_conj_eq_of_mem_normalizer' ht'N
+  have hPeq : cjSub t' (P153 T M V₁) = P153 T M V₁ := map_conj_eq_of_mem_normalizer' ht'P
   obtain ⟨h1, h2, h3⟩ := side_abstract hc c.I_eq hb hA.1 hA.2.1 hA.2.2
   have hcase : cm3 (UL153 T I L) A = 3 ∧ cm1 (P153 T M V₁) (UL153 T I L) A = 2 ∧
       ¬ A ≤ S0153 T V₁ L := by

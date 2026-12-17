@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXBinaryIndexThreeParabolics
 public import CFSG.Quasithin.H13.A5S136h
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316J
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,7 +39,7 @@ theorem relIndex_le_of_isMaxElemAbelian {R W A : Subgroup G} (hWR : W ≤ R)
   have hWN : W ≤ Subgroup.normalizer (H₁ : Set G) := fun w hw =>
     (Subgroup.centralizer_le_normalizer (H₁ : Set G))
       (Subgroup.mem_centralizer_iff.mpr fun a ha => hcomm a ha w hw)
-  have hsup := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hWN
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hWN
   have hA1 := Subgroup.relIndex_mul_card (H := H₁) (K := A)
   rw [inf_eq_left.mpr inf_le_left] at hA1
   have hW1 := Subgroup.relIndex_mul_card (H := W ⊓ Subgroup.centralizer (A : Set G)) (K := W)
@@ -100,7 +103,7 @@ theorem T_le_normalizer_centralizer_V2 :
     T ≤ Subgroup.normalizer ((Subgroup.centralizer ({S.v12} : Set G) ⊓
       Subgroup.centralizer ({S.z} : Set G) : Subgroup G) : Set G) := by
   intro t ht
-  refine L3316.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨c, hc, rfl⟩
   have hcv := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).1
   have hcz := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2
@@ -128,7 +131,7 @@ theorem T_le_normalizer_centralizer_V2 :
 
 theorem T_le_normalizer_Tv : T ≤ Subgroup.normalizer (S.Tv : Set G) := by
   intro t ht
-  refine L3316.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨s, hs, rfl⟩
   have hsT : s ∈ T := (Subgroup.mem_inf.mp hs).1
   have hsv := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hs).2
@@ -151,7 +154,7 @@ end Setting
 theorem mem_normalizer_oPrimeResidualOf {G : Type} [Group G] [Finite G] {p : ℕ}
     {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer (oPrimeResidualOf p H : Set G) := by
-  refine L3316.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [oPrimeResidualOf, MonoidHom.map_closure]
   refine Subgroup.closure_mono ?_
   rintro _ ⟨x, ⟨hxH, k, hk⟩, rfl⟩

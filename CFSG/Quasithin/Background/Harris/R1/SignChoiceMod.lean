@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.R1.SignChoice
 public import CFSG.Quasithin.Background.Harris.R1.InvolKer
 public import CFSG.Quasithin.Recognition.J2RecCzModel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -41,8 +42,8 @@ theorem fb_conj (g : ↥(K1 ⊔ S)) {v : G}
     rw [this]; group
   unfold fb
   rw [hzf]
-  have e := F112J2.commutator_mul_central (a := (g : G) * v * (g : G)⁻¹)
-    (b := (g : G) * C.zf ω * (g : G)⁻¹) (ε := 1) (δ := ε⁻¹) (by simp) (by simp) hεiu
+  have e := commutator_mul_mul (t := (g : G) * v * (g : G)⁻¹)
+    (t' := (g : G) * C.zf ω * (g : G)⁻¹) (u := 1) (w := ε⁻¹) (by simp) (by simp) hεiu
   simp only [mul_one] at e
   rw [e]
   have e2 : (g : G) * v * (g : G)⁻¹ * ((g : G) * C.zf ω * (g : G)⁻¹) *

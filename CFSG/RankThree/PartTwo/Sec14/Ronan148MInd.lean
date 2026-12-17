@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
 import CFSG.RankThree.PartTwo.Sec14.Item148StepCases
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -205,7 +206,7 @@ theorem img148_deltaZero_centPre148_le {LB : Subgroup G → Subgroup G} :
     img148 A Y (deltaZero A LB (centPre148 A Y J)) ≤
       img148 A Y (deltaZero A LB Y) ⊓
         Subgroup.centralizer (img148 A Y J : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
-  refine le_inf (img148_mono (deltaZero_mono148 centPre148_le)) ?_
+  refine le_inf (img148_mono (deltaZero_mono centPre148_le)) ?_
   intro x hx
   obtain ⟨g, hg, hgX, rfl⟩ := mem_img148_iff.mp hx
   have hle : deltaZero A LB (centPre148 A Y J) ≤ centPre148 A Y J := sSup_le fun _ hQ => hQ.2

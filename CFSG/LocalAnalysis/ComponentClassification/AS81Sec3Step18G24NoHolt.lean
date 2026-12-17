@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSE
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalCo1TwoCDefs
 public import CFSG.Sporadic.Co1Patterson.GenerationClasses
 public import CFSG.Sporadic.Co1Patterson.GenerationCount
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -32,9 +36,9 @@ theorem rightConjugate_eq_of_centralizer_le_of_fus {L : Subgroup G} {z : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N' := normalizer (rightConjugate L c : Set G) with hN'
   have hSc : rightConjugate S c ≤ N' :=
-    rightConjugate_le_normalizer_rightConjugate (hSz.trans hzL) c
+    AschbacherTheorem3.rightConjugate_le_normalizer (hSz.trans hzL) c
   have hScG : IsSylowOf 2 (rightConjugate S c) ⊤ := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hS c
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hS c
     rwa [rightConjugate_top] at h
   have hNodd : ¬ 2 ∣ N'.relIndex ⊤ := by
     have h1 := hScG
@@ -47,7 +51,7 @@ theorem rightConjugate_eq_of_centralizer_le_of_fus {L : Subgroup G} {z : G}
   obtain ⟨a, haN, hay⟩ := AS76b.exists_conj_mem_of_isSylowOf hQ hc (n := 1)
     (by rw [pow_one, ← hy, pow_orderOf_eq_one])
   have hPN : IsSylowOf 2 (rightConjugate Q a) N' := by
-    have h := AschbacherTheorem3.isSylowOf_rightConjugate hQ a
+    have h := RankTwoSporadic.J2End.isSylowOf_conj hQ a
     rwa [(rightConjugate_eq_self_iff N' a).mpr (le_normalizer haN)] at h
   have hyP : y ∈ rightConjugate Q a := (mem_rightConjugate_iff _ _ _).mpr hay
   have hPG : IsSylowOf 2 (rightConjugate Q a) ⊤ := by
@@ -68,36 +72,16 @@ theorem rightConjugate_eq_of_centralizer_le_of_fus {L : Subgroup G} {z : G}
       _ = k * (k⁻¹ * y * k * z) * k⁻¹ := by rw [h1]
       _ = y * (k * z * k⁻¹) := by group
   have hkN : k ∈ normalizer (L : Set G) :=
-    (rightConjugate_eq_self_iff L k).mp (hfus k (mem_normalizer_rightConjugate_iff.mpr (hyN hz'y)))
+    (rightConjugate_eq_self_iff L k).mp (hfus k (Asc76.Sec5.mem_normalizer_rightConjugate.mpr (hyN hz'y)))
   have h3 : rightConjugate (rightConjugate L c) k = L := by
     have h4 : z ∈ normalizer (rightConjugate (rightConjugate L c) k : Set G) :=
-      mem_normalizer_rightConjugate_iff.mpr (hPN.le hz'P)
+      Asc76.Sec5.mem_normalizer_rightConjugate.mpr (hPN.le hz'P)
     rw [rightConjugate_mul] at h4 ⊢
     exact hfus _ h4
   calc rightConjugate L c = rightConjugate (rightConjugate (rightConjugate L c) k) k⁻¹ :=
-        (rightConjugate_rightConjugate_inv_cancel _ _).symm
+        (Asc76.L26.rightConjugate_inv _ _).symm
     _ = rightConjugate L k⁻¹ := by rw [h3]
     _ = L := (rightConjugate_eq_self_iff L k⁻¹).mpr (inv_mem hkN)
-
-omit [Finite G] in
-theorem card_centralizer_conj_mul {Y : Type*} [Group Y] (c σ : Y) :
-    Nat.card (centralizer ({c * σ * c⁻¹} : Set Y)) = Nat.card (centralizer ({σ} : Set Y)) := by
-  have e : (centralizer ({σ} : Set Y)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({c * σ * c⁻¹} : Set Y) := by
-    ext w
-    simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨v, hv, rfl⟩
-      calc c * v * c⁻¹ * (c * σ * c⁻¹) = c * (v * σ) * c⁻¹ := by group
-        _ = c * (σ * v) * c⁻¹ := by rw [hv]
-        _ = c * σ * c⁻¹ * (c * v * c⁻¹) := by group
-    · intro hw
-      refine ⟨c⁻¹ * w * c, ?_, by group⟩
-      calc c⁻¹ * w * c * σ = c⁻¹ * (w * (c * σ * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * σ * c⁻¹ * w) * c := by rw [hw]
-        _ = σ * (c⁻¹ * w * c) := by group
-  rw [← e, card_map_of_injective (MulAut.conj c).injective]
 
 section Classes
 
@@ -124,7 +108,7 @@ theorem centralizer_le_normalizer_of_co1TwoC (h2C : RankTwoExceptional.Co1TwoCCo
       Nat.card (centralizer ({τ} : Set Co₁)) =
         Nat.card (centralizer ({σ} : Set Co₁)) := fun h => by
     obtain ⟨c, rfl⟩ := isConj_iff.mp h
-    exact card_centralizer_conj_mul c _
+    exact natCard_centralizer_conj c _
   have hrange : φ.range = ⊤ := eq_top_iff.mpr (le_range_actionHom hφ)
   have hz2c : ¬ 2 ∣ (centralizer ({φ ⟨z, le_normalizer hzLm⟩} :
       Set Co₁)).index := by
@@ -187,7 +171,7 @@ theorem false_of_co1TwoC_g24
   have hB := hSt.base
   have hstd := hB.hyp.standard
   have hq : Open.IsQuasisimple ↥A := hstd.1
-  have hK := AS76b.tightlyEmbedded_centralizer hstd
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hRK : R ≤ centralizer (A : Set G) := hSt.sylowR.le
   have hAH : A ≤ CFSG.generalizedFitting G := hHA ▸ subset_normalClosure
@@ -344,7 +328,7 @@ theorem false_of_co1TwoC_g24
   have hinj : Function.Injective f := fun a b h =>
     Subtype.ext (congrArg (fun y : ↥NH => ((y : ↥(CFSG.generalizedFitting G)) : G)) h)
   have : Group.IsSolvable ↥A := Group.isSolvable_of_isSolvable_injective hinj
-  exact not_isSolvable_of_isQuasisimple hq this
+  exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hq this
 
 theorem oddCoreIn_centralizer_eq_bot_of_sec3Suz_of_co1TwoC (h17 : Step17G24Odd)
     (h2C : RankTwoExceptional.Co1TwoCControl)

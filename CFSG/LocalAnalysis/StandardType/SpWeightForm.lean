@@ -199,7 +199,7 @@ theorem card_fiber_le (hcard : Fintype.card D = 9) (hexp : ∀ a ∈ D, a ^ 3 = 
     (hk : ∃ a, k a ≠ 1) : (W.fiber k).card ≤ n - 1 := by
   by_cases hfib : W.fiber k = ∅
   · rw [hfib]; simp
-  · obtain ⟨α₀, hα₀⟩ := (Finset.nonempty_iff_ne_empty).2 hfib
+  · obtain ⟨α₀, hα₀⟩ := (Finset.ne_empty_iff_nonempty.symm).2 hfib
     have hk_eq : W.wt α₀ = k := (Finset.mem_filter.mp hα₀).2
     have hk_ne : k ≠ k⁻¹ := by
       intro hkk

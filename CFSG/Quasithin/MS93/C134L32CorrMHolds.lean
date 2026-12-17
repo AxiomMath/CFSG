@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C135.WMain
 public import CFSG.Quasithin.Background.C134L32CorrM
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -113,7 +114,7 @@ theorem burnsideC134w_case13WX_of_baseA (h : PUHyp M T L) {φ : ↥M →* ↥(St
   obtain ⟨-, hZM, -, -⟩ := s41_holds G M T L h hfull
   obtain ⟨n, hn⟩ := hφ.1
   have hZU : Zq M L ⊓ Uq M T L = ⊥ := hφ.2.2.2.1
-  have hOM : pCoreOf 2 M ≤ M := pCoreOf_le' M
+  have hOM : pCoreOf 2 M ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hVM : Vq M L ≤ M := Vq_le h.L_le
   have hZqM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
@@ -169,14 +170,14 @@ theorem burnsideC134w_case13WX_of_baseA (h : PUHyp M T L) {φ : ↥M →* ↥(St
     rw [← imM_le_imM_iff h.le hCLM, eCL, ← hZl]
     exact hHZ
   have hZs : centerOf V = Uq M T L ⊔ V ⊓ Subgroup.centralizer (L : Set G) := by
-    rw [← S46.imM_eq_imM_iff h.le hZVM (sup_le hUM hCLM), imM_sup h.le hUM hCLM, eZ, eCL, ← hUl,
+    rw [← S46.imM_eq_imM_iff h.le hZVM (sup_le hUM hCLM), S33.imM_sup h.le hUM hCLM, eZ, eCL, ← hUl,
       hF3]
   have hUH : Uq M T L ⊓ (V ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
     refine le_bot_iff.mp ((inf_le_inf_left _ hHpZ).trans ?_)
     rw [inf_comm, hZU]
   have hUc : Uq M T L ≤ Subgroup.centralizer (Uq M T L : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      isMulCommutative_subgroup_iff.mp h.isElemAbelian_Uq.1 y hy x hx
+      wsup_isMulCommutative_iff.mp h.isElemAbelian_Uq.1 y hy x hx
   have hψ : Function.Surjective
       (ψ₀.comp ((S46.imMEquiv h.le le_rfl).trans (MulEquiv.subgroupCongr hstab)).toMonoidHom) :=
     hψ₀.comp (MulEquiv.surjective _)
@@ -242,20 +243,20 @@ theorem burnsideC134w_s45WX_of (h43 : S43) (h44 : S44) (h14 : MS14AS) (hSQ : SQT
     · exact c.hZV_of_ne_two hq
   obtain ⟨p, hp⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   obtain ⟨ψ₀, hψ₀, hU₀, hHZ, hF3, hZL, h₁, h₂, h₃⟩ :=
     burnsideC134w_exists_case13W_of_isGoodPath c h14 hSQ hZV (hp.smul g) (by omega) hg
   obtain ⟨hHV, hH1⟩ := burnsideC134w_hloc_facts c hZV (hp.smul g) (by omega) hg
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hA := isMVtx_baseA (puAmalgam h.le)
+  have hA := PU.isMVtx_baseA (puAmalgam h.le)
   have hT : (pCoreOf 2 M).relIndex T = Fintype.card F ^ 2 := by
     have := c.relIndex_qv hA hab
     rwa [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, puAmalgam.qv_baseB,
-      S46.relIndex_imM h.le h.le] at this
+      S33.relIndex_imM h.le h.le] at this
   have hU : (Uq M T L ⊓ Subgroup.centralizer (T : Set G)).relIndex (Uq M T L) =
       Fintype.card F := by
     have := c.relIndex_zh hA hab
-    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S46.relIndex_imM h.le (normalClosureIn_le _ _),
+    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S33.relIndex_imM h.le (normalClosureIn_le _ _),
       ← S46.relIndex_Uq_inf_centralizer h hφ] at this
   exact burnsideC134w_case13WX_of_baseA h hφ hT hU hψ₀ hU₀ hHZ hF3 hZL h₁ h₂ h₃ hHV hH1
 

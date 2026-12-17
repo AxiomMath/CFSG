@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -18,59 +19,16 @@ namespace Lem1227Eq
 
 variable {G : Type} [Group G]
 
-theorem cjSub_eq_of_mem_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) : cjSub t K = K := by
-  ext x
-  rw [mem_cjSub]
-  simpa using (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ ht) x).symm
-
 theorem not_exists_cjSub_ne {T K : Subgroup G} (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     ¬ ∃ t ∈ T, cjSub t K ≠ K := by
   rintro ⟨t, ht, hne⟩
-  exact hne (cjSub_eq_of_mem_normalizer (hTK ht))
+  exact hne (U3.cjSub_eq_self (hTK ht))
 
 section Cores
 
 variable [Finite G] {T K H M₀ : Subgroup G}
 
-theorem pCoreOf_le_pCoreOf_of_normal (hKH : K ≤ H)
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((LieType.BorelTits.pCoreOf_le 2 K).trans hKH) ?_ (LieType.BorelTits.pCoreOf_isPGroup 2 K)
-  exact hHK.trans (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
-
-theorem inf_pCoreOf_le (hKH : K ≤ H) : K ⊓ pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-    ((LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
-  intro k hk
-  have hkQ : k ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 H (hKH hk)
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact ⟨K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk),
-      (Subgroup.mem_normalizer_iff.1 hkQ x).1 hx.2⟩
-  · intro hx
-    have hxK : x ∈ K := by
-      simpa [mul_assoc] using K.mul_mem (K.mul_mem (K.inv_mem hk) hx.1) hk
-    exact ⟨hxK, (Subgroup.mem_normalizer_iff.1 hkQ x).2 hx.2⟩
-
 end Cores
-
-theorem mem_pCore_iff_coe {K : Subgroup G} (x : ↥K) :
-    x ∈ CFSG.pCore 2 ↥K ↔ (x : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff x).symm
-
-theorem mk_comm_iff {X : Type*} [Group X] (N : Subgroup X) [N.Normal] (a b : X) :
-    (QuotientGroup.mk a : X ⧸ N) * QuotientGroup.mk b = QuotientGroup.mk b * QuotientGroup.mk a ↔
-      a * b * a⁻¹ * b⁻¹ ∈ N := by
-  have h1 : (QuotientGroup.mk (a * b * a⁻¹ * b⁻¹) : X ⧸ N) =
-      ⁅(QuotientGroup.mk a : X ⧸ N), (QuotientGroup.mk b : X ⧸ N)⁆ := by
-    rw [commutatorElement_def]
-    rfl
-  rw [← QuotientGroup.eq_one_iff, h1, commutatorElement_eq_one_iff_mul_comm]
 
 section Kernel
 
@@ -90,14 +48,14 @@ theorem mem_kerIn_iff_central (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (
       (QuotientGroup.mk k : ↥K ⧸ CFSG.pCore 2 ↥K) * QuotientGroup.mk y =
         QuotientGroup.mk y * QuotientGroup.mk k := by
     intro y
-    rw [mk_comm_iff, mem_pCore_iff_coe]
+    rw [mk_comm_iff, szN4_mem_pCore_iff]
     have hc : (k : G) * y * (k : G)⁻¹ * (y : G)⁻¹ ∈ K :=
       K.mul_mem (K.mul_mem (K.mul_mem k.2 y.2) (K.inv_mem k.2)) (K.inv_mem y.2)
     constructor
     · intro h
-      exact inf_pCoreOf_le hKH ⟨hc, h⟩
+      exact U3.inf_pCoreOf_le_pCoreOf_of_le hKH ⟨hc, h⟩
     · intro h
-      exact pCoreOf_le_pCoreOf_of_normal hKH hHK h
+      exact S1549D.pCoreOf_le_pCoreOf_of_normalizes hKH hHK h
   constructor
   · rintro ⟨-, hk⟩
     refine Subgroup.mem_center_iff.2 fun g => ?_
@@ -156,7 +114,7 @@ theorem nonempty_mulEquiv_star (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer 
     Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) ≃*
       ↥(E2.star M₀ H K)) := by
   have hOK : pCoreOf 2 K ≤ kerIn M₀ H :=
-    (pCoreOf_le_pCoreOf_of_normal hKH hHK).trans hmin.pCoreOf_le_kerIn
+    (S1549D.pCoreOf_le_pCoreOf_of_normalizes hKH hHK).trans hmin.pCoreOf_le_kerIn
   obtain ⟨φ, hφs, hφk⟩ := Vol2.Ch11.SecB.exists_starHom hKH hOK
   let e₂ : ↥K ⧸ CFSG.pCore 2 ↥K ≃* ↥K ⧸ CFSG.Open.pCore 2 ↥K :=
     QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)
@@ -213,10 +171,10 @@ theorem isSylowTwoOf_star (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K : 
       IsSylowTwoOf (E2.star M₀ H (T ⊓ K)) (E2.star M₀ H K) := by
   let J' := (kerIn M₀ H).subgroupOf H
   let π : ↥H →* E2.StarQuot M₀ H := QuotientGroup.mk' J'
-  have hT := Setup.Wreath.isSylowTwoOf_map_hom hmin.isSylow π
+  have hT := A38c7.isSylowTwoOf_map_hom_range hmin.isSylow π
   have hTK : IsSylowTwoOf (T ⊓ K) K := B6.isSylowTwoOf_inf_normal hmin.isSylow hKH hHK
   let ρ : ↥K →* E2.StarQuot M₀ H := π.comp (Subgroup.inclusion hKH)
-  have hS := Setup.Wreath.isSylowTwoOf_map_hom hTK ρ
+  have hS := A38c7.isSylowTwoOf_map_hom_range hTK ρ
   have e1 : (T.subgroupOf H).map π = E2.star M₀ H T := rfl
   have e2 : ρ.range = E2.star M₀ H K := by
     ext y
@@ -266,12 +224,6 @@ theorem inner_star {M₀ : Subgroup G} (hKH : K ≤ H)
           (starMk M₀ H k')⁻¹ := by rw [hcomm]
     _ = starMk M₀ H k' * starMk M₀ H x₀ * (starMk M₀ H k')⁻¹ := by group
 
-omit [Finite G] in
-theorem star_mono {M X Y : Subgroup G} (h : X ≤ Y) : E2.star M H X ≤ E2.star M H Y := by
-  intro y hy
-  obtain ⟨h', hh, rfl⟩ := mem_star_iff.1 hy
-  exact mem_star_iff.2 ⟨h', h hh, rfl⟩
-
 @[expose] noncomputable def starHom (M : Subgroup G) (hKH : K ≤ H) :
     ↥K →* ↥(E2.star M H K) :=
   ((QuotientGroup.mk' ((kerIn M H).subgroupOf H)).comp (Subgroup.inclusion hKH)).codRestrict _
@@ -312,7 +264,7 @@ theorem hyp_facts {T K V : Subgroup G} (h : Hyp1223 G T K V) :
   obtain ⟨h1, h2⟩ := reducedAggregate_elem_central (K ⊔ T)
   refine ⟨fun v hv => h1 v (hV hv), ?_⟩
   have hle : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ T) :=
-    pCoreOf_le_pCoreOf_of_normal le_sup_left (sup_le Subgroup.le_normalizer h.normalizes)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left (sup_le Subgroup.le_normalizer h.normalizes)
   exact fun x hx => Subgroup.centralizer_le (show (V : Set G) ⊆ reducedAggregate (K ⊔ T) from hV)
     (h2 (hle hx))
 

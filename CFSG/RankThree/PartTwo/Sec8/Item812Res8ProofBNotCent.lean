@@ -14,6 +14,12 @@ import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 import CFSG.Quasithin.Background.FFC2G2
 public import CFSG.LieType.Simplicity.TitsModel
 import CFSG.RankThree.PartTwo.KFacts.K71Sp48Graph
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -26,14 +32,6 @@ open CFSG.Assembly.LowTwoRank (StatedSp StatedProj)
 open CFSG.Assembly.RankThreeEven (projSL projSp)
 
 namespace Item812Res8
-
-theorem le_of_two_pow_dvd {a b r : ℕ} (hr : Odd r) (h : 2 ^ a ∣ 2 ^ b * r) : a ≤ b := by
-  by_contra hab
-  push Not at hab
-  have h1 : 2 ^ (b + 1) ∣ 2 ^ b * r := (Nat.pow_dvd_pow 2 hab).trans h
-  rw [pow_succ] at h1
-  have h2 : 2 ∣ r := Nat.dvd_of_mul_dvd_mul_left (by positivity) h1
-  exact (Nat.not_even_iff_odd.mpr hr) (even_iff_two_dvd.mpr h2)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -128,9 +126,9 @@ theorem not_dvd_card_perfectResidual_projSp {m : ℕ} (hm : 1 ≤ m) :
     obtain ⟨hq, -⟩ := CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour E
     obtain ⟨⟨e6⟩, -⟩ := CFSG.RankThree.PartOne.derived_alt_index_of_mulEquiv_sympFour E
     have heq : perfectResidual H = commutator H :=
-      le_antisymm (perfectResidual_le_commutator H)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hq.1)
-    rw [heq, Nat.card_congr e6.toEquiv, KFacts.card_alternatingGroup_six]
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+        (Res4Seven.le_perfectResidual_of_isPerfect hq.1)
+    rw [heq, Nat.card_congr e6.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · set F := GaloisField 2 m
     set H := projSp 2 F
@@ -143,9 +141,9 @@ theorem not_dvd_card_perfectResidual_projSp {m : ℕ} (hm : 1 ≤ m) :
         (Or.inl (Or.inr h4))
     have eH : StatedSp 2 F ≃* H := KFacts.statedSpEquivProjSpOfCharTwo F
     set eP : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
-      MulEquiv.ofBijective (proj 2 F) ⟨KFacts.proj_injective_of_charTwo, proj_surjective⟩
+      MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
     have hS : IsSimpleGroup (StatedSp 2 F) := MulEquiv.isSimpleGroup eP
-    have hZ : Subgroup.center (StatedSp 2 F) = ⊥ := KFacts.center_statedSp_eq_bot
+    have hZ : Subgroup.center (StatedSp 2 F) = ⊥ := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2
     have hnc : ∃ u v : H, u * v ≠ v * u := by
       by_contra hc
       push Not at hc
@@ -159,8 +157,8 @@ theorem not_dvd_card_perfectResidual_projSp {m : ℕ} (hm : 1 ≤ m) :
       have hnt : Nontrivial (StatedSp 2 F) := IsSimpleGroup.toNontrivial
       exact (bot_ne_top htop)
     have hSH : IsSimpleGroup H := MulEquiv.isSimpleGroup eH.symm
-    have hperf : Group.IsPerfect H := Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf, Subgroup.card_top,
+    have hperf : Group.IsPerfect H := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf, Subgroup.card_top,
       Sec19.Step1911Proof.card_projSp_two hm]
     intro hd
     have hodd : Odd ((2 ^ (3 * m)) ^ 2 - 1) := by
@@ -171,7 +169,7 @@ theorem not_dvd_card_perfectResidual_projSp {m : ℕ} (hm : 1 ≤ m) :
       exact Nat.Even.sub_odd h1 h2 odd_one
     have h2 := (Dvd.intro _ rfl : 2 ^ (m * 4) ∣ 2 ^ (m * 4) *
       (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 4 - 1))).trans hd
-    have := le_of_two_pow_dvd hodd h2
+    have := StandardType.ggAKFG_le_of_two_pow_dvd hodd h2
     omega
 
 
@@ -187,10 +185,10 @@ theorem not_dvd_card_perfectResidual_g2
     obtain ⟨hs, hnc, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hK (Subgroup.topEquiv.trans E)
     have hcard := card_commutator_g2_two hK (Subgroup.topEquiv.trans E)
     have hP : Group.IsPerfect ↥⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      le_antisymm (perfectResidual_le_commutator H)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+        (Res4Seven.le_perfectResidual_of_isPerfect hP)
     rw [heq, hcard]
     norm_num
   · have h3 : 3 ≤ Nat.card K := by
@@ -198,7 +196,7 @@ theorem not_dvd_card_perfectResidual_g2
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
     have hperf := CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card K h3
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf, Subgroup.card_top,
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf, Subgroup.card_top,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK, h3m, CFSG.Open.ordG2]
     intro hd
     have h2 : 4 ≤ (2 ^ m) ^ 2 := by nlinarith
@@ -231,10 +229,10 @@ theorem noThetaNormal_perfectResidual_g2
     obtain ⟨hs, hnc, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hK (Subgroup.topEquiv.trans E)
     have hcard := card_commutator_g2_two hK (Subgroup.topEquiv.trans E)
     have hP : Group.IsPerfect ↥⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      le_antisymm (perfectResidual_le_commutator H)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+        (Res4Seven.le_perfectResidual_of_isPerfect hP)
     refine Item87Proof.NoThetaNormal.of_mulEquiv (MulEquiv.subgroupCongr heq)
       (noThetaNormal_of_isSimpleGroup ?_)
     rw [hcard]
@@ -252,8 +250,8 @@ theorem noThetaNormal_perfectResidual_g2
       refine Dvd.dvd.mul_left ?_ _
       have h4' : (2 ^ m) ^ 2 = 4 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
       rw [h4']
-      exact Item87Proof.three_dvd_four_pow_sub_one m
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hq.1]
+      exact three_dvd_four_pow_sub_one m
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hq.1]
     exact Item87Proof.NoThetaNormal.of_mulEquiv Subgroup.topEquiv
       (noThetaNormal_of_isSimpleGroup h3)
 
@@ -276,8 +274,8 @@ theorem two_pow_dvd_card_perfectResidual_reeGamma {b : ℕ} {k : Type} [Field k]
     have hsup : commutator R ⊔ Subgroup.zpowers hT.g₁ = ⊤ := hT.commutator_sup_zpowers_eq_top hk2
     have hg2 := hT.g₁_sq_mem
     have heq : perfectResidual R = commutator R :=
-      le_antisymm (perfectResidual_le_commutator R)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hperf)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator R)
+        (Res4Seven.le_perfectResidual_of_isPerfect hperf)
     have : (commutator R).Normal := Subgroup.commutator_normal ⊤ ⊤
     have hQ : Nat.card (R ⧸ commutator R) ≤ 2 := by
       set g := QuotientGroup.mk' (commutator R) hT.g₁ with hgdef
@@ -313,12 +311,12 @@ theorem two_pow_dvd_card_perfectResidual_reeGamma {b : ℕ} {k : Type} [Field k]
     have h11' : 2 ^ 11 ∣ Nat.card (commutator R) := by
       rw [show (2 : ℕ) ^ 12 = 2 * 2 ^ 11 by norm_num] at h11
       exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h11
-    rw [← KFacts.perfectResidual_map_mulEquiv eR, Subgroup.card_map_of_injective eR.injective,
+    rw [← perfectResidual_map_mulEquiv eR, Subgroup.card_map_of_injective eR.injective,
       heq]
     exact (Nat.pow_dvd_pow 2 (by norm_num)).trans h11'
   · have hperf : Group.IsPerfect (ReeTag.F4.reeGamma k b) :=
       ⟨ReeTag.commutator_reeGamma_eq_top (t := ReeTag.F4) hb hk⟩
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf, Subgroup.card_top]
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf, Subgroup.card_top]
     exact (Nat.pow_dvd_pow 2 (by omega)).trans hcardR
 
 end Item812Res8
@@ -380,7 +378,7 @@ theorem kF89BNotCentI_of
     have hRm := (Sec4.Census.bridgeExceptional46).reeF4 k hk
     obtain ⟨-, k₁, hk₁, hkk₁, K, _, _, _, hK, ⟨e₁⟩⟩ := Sec4.exists_mulEquiv_reeGamma hRm
     obtain ⟨b', k'', _, _, _, hk'', hrel, ⟨φ⟩⟩ :=
-      exists_barCentralizer_mulEquiv_reeGamma' hk₁ hK (e₀.trans e₁) ha3 hout
+      Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index hk₁ hK (e₀.trans e₁) ha3 hout
     have hb' : 2 * b' + 1 = n := by omega
     have hθ : NoThetaNormal (perfectResidual (barCentralizer (Subgroup.zpowers a) L)) :=
       Item87Proof.NoThetaNormal.of_mulEquiv (perfectResidualCongr φ) (hR b' k'' hk'').1
@@ -403,7 +401,7 @@ theorem kF89BNotCentI_of
       rw [← pow_mul, show 3 * n * 3 = 9 * n by ring]
       ring
     rw [e9] at h2
-    have := le_of_two_pow_dvd hodd h2
+    have := StandardType.ggAKFG_le_of_two_pow_dvd hodd h2
     omega
   · have hN : Nat.card (imageModTheta L
         (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)))) =

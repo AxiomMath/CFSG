@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.HParabL34Gen
 public import CFSG.Quasithin.Background.HB82L34
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +19,7 @@ theorem vM_mul_self (t : ℕ) : sM (4 * t) * sM (4 * t) = 1 := by
   have h : fc (4 * t) = 0 := f4_eq_of_code (by show 4 * t % 4 = 0; omega)
   show um (fc (4 * t)) (fc (4 * t / 4)) (fc (4 * t / 16)) *
     um (fc (4 * t)) (fc (4 * t / 4)) (fc (4 * t / 16)) = 1
-  rw [h, um_mul, add_self_F4, zero_mul, add_zero, add_self_F4, add_self_F4]
+  rw [h, um_mul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_mul, add_zero, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4]
   exact um_zero
 
 @[expose] def vG (t : ℕ) : GL (Fin 3) F4 := ⟨sM (4 * t), sM (4 * t), vM_mul_self t, vM_mul_self t⟩
@@ -146,7 +148,7 @@ theorem actsBy_rho9_y2 : ActsBy (rho9 y2G) (p2Cols 1) :=
   actsBy_rho9 cols_x2.2.1 rfl
 
 theorem le_card_P2 : 960 ≤ Nat.card P2 := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   have hgen : ∀ gi : ℕ, ∃ g ∈ P2, ActsBy g (p2Cols gi) := by
     intro gi
     by_cases hg : gi = 0
@@ -194,7 +196,7 @@ theorem card_stab_U0_le :
   omega
 
 theorem stab_U0_eq : img9 ⊓ stabSub U0 = P2 := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   exact (Subgroup.eq_of_le_of_card_ge P2_le (card_stab_U0_le.trans le_card_P2)).symm
 
 theorem card_P2 : Nat.card P2 = 960 :=
@@ -206,7 +208,7 @@ theorem perfectCore_stab_U0 :
 
 theorem pCoreOf_P2_le : pCoreOf 2 P2 ≤ QW9 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   set N := CFSG.Open.pCore 2 ↥P2 with hN
   have hNn : N.Normal := CFSG.LieType.BorelTits.pCore_normal 2
   have hNp : IsPGroup 2 N := CFSG.LieType.BorelTits.pCore_isPGroup 2

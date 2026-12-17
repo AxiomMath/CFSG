@@ -225,8 +225,7 @@ theorem exists_blockEmbedding_PSL {m f : ℕ} (s : GL (Fin (m + 1)) (GaloisField
       simp
     rw [← hconv, hD1, Matrix.mul_one, hPinvP]
   refine ⟨m', bmPSL_embedHom eidx P Pinv hPP hPinvP, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hr]
-    rfl
+  · rw [hr, ← Matrix.finrank_range_mulVecLin, ← Matrix.toLin'_apply']
   · intro hε1
     have := hr'pos hε1
     omega

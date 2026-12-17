@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2DerivedSubgroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -240,3 +241,33 @@ public theorem pgl2InnerAutPSL2_injective
   simpa using this
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GH72
+open Subgroup
+open scoped MatrixGroups
+open CFSG.GorensteinWalter (PSL2 PGL2 IsOddPrimePower HasDihedralSylowTwo)
+variable {F : Type} [Field F] [Finite F]
+
+public theorem pgl2_index_range_toPGL (hF : IsOddPrimePower (Nat.card F)) :
+    (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range.index = 2 :=
+  CFSG.GorensteinWalter.pgl2_psl2Range_index_eq_two F hF
+
+end CFSG.GH72
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29GW
+open CFSG
+open CFSG.GorensteinWalter
+
+public theorem isSolvable_pgl2_of_card_three {K : Type} [Field K] [Finite K] (h : Nat.card K = 3) :
+    Group.IsSolvable (PGL2 K) := by
+  let : Fintype K := Fintype.ofFinite K
+  have hFcard : Fintype.card K = 3 := by simpa [Nat.card_eq_fintype_card] using h
+  let eK : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hFcard
+  let eP : PGL2 K ≃* Equiv.Perm (Fin 4) :=
+    (pgl2RingEquiv eK).symm.trans pgl2_three_equiv_perm
+  have : Group.IsSolvable (Equiv.Perm (Fin 4)) := Equiv.Perm.isSolvable (by simp)
+  exact Group.isSolvable_of_isSolvable_injective (f := eP.toMonoidHom) eP.injective
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.L29GW

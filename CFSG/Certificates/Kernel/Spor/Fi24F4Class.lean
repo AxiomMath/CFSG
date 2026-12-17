@@ -17,14 +17,10 @@ theorem prep_pconj {n w G X GI : Nat} {g x : Equiv.Perm (Fin n)} (hn : n < 2 ^ 3
     PRep n w (pconj n w G X GI) (g * x * g⁻¹) := by
   unfold pconj
   rw [mul_assoc]
-  exact prep_mul hn hG (prep_mul hn hX hGI)
+  exact CFSG.KS.Raw.Orb.prep_pcomp hn hG (CFSG.KS.Raw.Orb.prep_pcomp hn hX hGI)
 
 theorem pconj_shr {n w G X GI : Nat} (hn : n < 2 ^ 32) (hw : 0 < w) :
     pconj n w G X GI >>> (n * w) = 0 := pcomp_shr' hn hw
-
-theorem prep_unique {n w P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (hh : PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem card_eq_mul_of_tree {n w r m wt wp TF : Nat} (hn : n < 2 ^ 32) (hw : 0 < w)
     (H : Subgroup (Equiv.Perm (Fin n))) {g : ℕ → Equiv.Perm (Fin n)}
@@ -77,11 +73,11 @@ theorem card_eq_mul_of_tree {n w r m wt wp TF : Nat} (hn : n < 2 ^ 32) (hw : 0 <
     · have := hD j.val j.isLt k.val h
       rw [heq, Nat.beq_refl] at this
       exact Bool.noConfusion this
-  have hy0 : y ∈ Set.range e := ⟨⟨0, hm⟩, prep_unique (he ⟨0, hm⟩).1 h0⟩
+  have hy0 : y ∈ Set.range e := ⟨⟨0, hm⟩, Suz27216.suzPrep_eq (he ⟨0, hm⟩).1 h0⟩
   have hgens : ∀ s ∈ Set.range e, ∀ x ∈ g '' {l | l < r}, x * s * x⁻¹ ∈ Set.range e := by
     rintro _ ⟨j, rfl⟩ _ ⟨l, hl, rfl⟩
     obtain ⟨hj', heq⟩ := hA j.val j.isLt l hl
-    refine ⟨⟨_, hj'⟩, prep_unique (he _).1 ?_⟩
+    refine ⟨⟨_, hj'⟩, Suz27216.suzPrep_eq (he _).1 ?_⟩
     rw [← heq]
     exact prep_pconj hn (hg l hl).1 (he j).1 (hg l hl).2
   have hcls : CFSG.Sporadic.SmallOddCore.conjClass H y = Set.range e := by

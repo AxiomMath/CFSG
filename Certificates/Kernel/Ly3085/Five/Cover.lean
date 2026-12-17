@@ -34,7 +34,7 @@ theorem tr_mem {t : List ℤ} (ht : ∀ z ∈ t, z = 1 ∨ z = 2) {W : ℕ} {w :
     (cW : LCanon 12 111 111 W) (eW : bigM W = mat hseed w) (h : CFSG.KD.LyFive.trOK t W = true) :
     (evalWord (seedFam hseed) t)⁻¹ * w * evalWord (seedFam hseed) t ∈ lyH hseed := by
   unfold CFSG.KD.LyFive.trOK at h
-  rw [CFSG.KS.LyFive.letB_eq] at h
+  rw [CFSG.KS.SporSch.HNXP.letB_eq'] at h
   obtain ⟨e1, e2⟩ := evalWord_eq hseed ht
   have lt1 : ∀ l ∈ t.map abL, l < 4 := fun l hl => by
     obtain ⟨z, -, rfl⟩ := List.mem_map.1 hl
@@ -54,7 +54,7 @@ theorem tr_mem {t : List ℤ} (ht : ∀ z ∈ t, z = 1 ∨ z = 2) {W : ℕ} {w :
   have m3 := fmul m2.1 hE.1
   have m4 := fmul hE.1 m2.1
   have hc : mat hseed z * CFSG.Sporadic.LySchreier.lyE = CFSG.Sporadic.LySchreier.lyE * mat hseed z := by
-    rw [← m2.2, ← hE.2, ← m3.2, ← m4.2, CFSG.KS.LyFive.beq_eq h]
+    rw [← m2.2, ← hE.2, ← m3.2, ← m4.2, Nat.eq_of_beq_eq_true h]
   rw [← (F1 hseed).1, mem_stabilizer_iff]
   apply LyOperator.ext
   rw [LyOperator.smul_val hseed]

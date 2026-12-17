@@ -33,7 +33,7 @@ include hy K hCE
 theorem Conf.apply_sub_mem_Vt_of_mem_Nbar {x : S.O} (hx : x ∈ Nbar S g t) {w : S.Qt}
     (hw : w ∈ commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
     (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Vt S g t := by
-  obtain ⟨y, hyu, rfl⟩ := (S4.mem_Lbar S).mp (K.timmesfeld_11_5 hy hCE hx)
+  obtain ⟨y, hyu, rfl⟩ := (Setting.mem_Lbar_iff S).mp (K.timmesfeld_11_5 hy hCE hx)
   obtain ⟨c, hcQ, rfl⟩ := S.exists_cl w
   have hcτ : c * τ = τ * c := commute_of_cl_mem_commSpace K.rho_eq K.conj_eq
     (isTypeA_of_linCase hy.hyp4 K.ne_one K.lin).2.2.2.2 hcQ hw

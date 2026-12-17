@@ -15,6 +15,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,23 +27,6 @@ open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Ree
 open CFSG.RankThree.PartTwo.Census.Carrier.G2Three (H3 R3 tH X0H orbitElt card_R3 card_X0H
   card_S2H X0H_le_centralizer orbitElt_injective orbitElt_conj exists_conj_of_mem_S2H
   card_centralizer_mul_le exists_conj_of_sylow adjointEquivR3)
-
-theorem card_centralizer_map_equiv {X X' : Type*} [Group X] [Group X'] (e : X ≃* X') (s : X) :
-    Nat.card (centralizer {e s}) = Nat.card (centralizer {s}) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    show e x * e s = e s * e x
-    rw [← map_mul, ← map_mul, h]
-  · intro h
-    apply e.injective
-    rwa [map_mul, map_mul]
-
-theorem mulAut_mul_conj_mul_inv {X : Type*} [Group X] (θ : MulAut X) (c : X) :
-    θ * MulAut.conj c * θ⁻¹ = MulAut.conj (θ c) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 
 section Centralizer
@@ -57,7 +43,7 @@ theorem card_centralizer_tH : Nat.card (centralizer {tH}) = 576 := by
 theorem card_centralizer_H3 {s : H3} (hs : orderOf s = 2) :
     Nat.card (centralizer {s}) = 576 := by
   obtain ⟨g, rfl⟩ := exists_conj_of_sylow card_R3 card_S2H exists_conj_of_mem_S2H hs
-  have h := card_centralizer_map_equiv (MulAut.conj g) tH
+  have h := card_centralizer_equiv (MulAut.conj g) tH
   rw [MulAut.conj_apply] at h
   rw [h, card_centralizer_tH]
 
@@ -69,7 +55,7 @@ theorem card_centralizer_of_orderOf_eq_two {K : Type} [Field K] [Finite K]
     rw [Fintype.card_eq_nat_card, hK, ZMod.card])⟩
   obtain ⟨e⟩ : Nonempty (adjointGroup Tag.G2 K ≃* H3) :=
     ⟨(CFSG.TauCetiBridge.adjointGroupCongr (τ := Tag.G2) φ).trans adjointEquivR3⟩
-  have h1 := @card_centralizer_map_equiv _ H3 _ R3.toGroup e s
+  have h1 := @card_centralizer_equiv _ H3 _ R3.toGroup e s
   have h2 : orderOf (e s) = 2 := by rw [MulEquiv.orderOf_eq]; exact hs
   rw [← h1]
   exact card_centralizer_H3 h2
@@ -132,7 +118,7 @@ theorem exists_conj_eq_conj_mul_phi (g : adjointGroup ReeTag.G2.tag K)
   have hφinv : φ⁻¹ = φ := inv_eq_of_mul_eq_one_right hφ2
   have hconj : ∀ (θ : MulAut (adjointGroup ReeTag.G2.tag K)) (c : adjointGroup ReeTag.G2.tag K),
       θ * MulAut.conj c * θ⁻¹ = MulAut.conj (θ c) :=
-    mulAut_mul_conj_mul_inv
+    Fischer.mul_conj_mul_inv
   rcases aut_cases hK ψ with ⟨b', rfl⟩ | ⟨b', rfl⟩
   ·
     refine ⟨b'⁻¹, ?_⟩

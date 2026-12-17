@@ -10,6 +10,7 @@ import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.RankThree.Classical.SteinbergBJUnitaryThreeInvolutions
 import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
 import CFSG.CharacterTheory.Semidihedral.InvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -65,23 +66,11 @@ theorem isConj_of_forall_isConj {c : G} (h : ∀ x : G, orderOf x = 2 → IsConj
     (hx : orderOf x = 2) (hy : orderOf y = 2) : IsConj x y :=
   (h x hx).trans (h y hy).symm
 
-theorem isInvolution_of_orderOf {x : G} (hx : orderOf x = 2) :
-    CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x := by
-  refine ⟨fun h => ?_, by rw [← hx, pow_orderOf_eq_one]⟩
-  rw [h, orderOf_one] at hx
-  exact absurd hx (by norm_num)
-
 end Generic
 
 @[expose] def Concl (G : Type) [Group G] : Prop :=
   (∀ x y : G, orderOf x = 2 → orderOf y = 2 → IsConj x y) ∧
     ∀ S : Sylow 2 G, ¬ IsMulCommutative (Omega1 (S : Subgroup G))
-
-theorem sixteen_dvd_sq_sub_one {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) : 16 ∣ q ^ 2 - 1 := by
-  have h16 : q % 16 = 1 ∨ q % 16 = 7 ∨ q % 16 = 9 ∨ q % 16 = 15 := by omega
-  have hq2 : q ^ 2 % 16 = 1 := by
-    rcases h16 with h | h | h | h <;> simp [Nat.pow_mod, h]
-  omega
 
 theorem psl2_concl (G : Type) [Group G] [Finite G] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (h8 : p ^ f % 8 = 1 ∨ p ^ f % 8 = 7)
@@ -93,7 +82,7 @@ theorem psl2_concl (G : Type) [Group G] [Finite G] {p f : ℕ} (hp : p.Prime) (h
     ⟨p, f, hp, hp.odd_of_ne_two hp2, hf, hK⟩
   refine ⟨isConj_of_mulEquiv φ fun x y hx hy => ?_, fun S => ?_⟩
   · obtain ⟨g, hg⟩ := CFSG.GorensteinWalter.psl2_involutions_conjugate_of_odd_prime_power K hKodd
-      x y (isInvolution_of_orderOf hx) (isInvolution_of_orderOf hy)
+      x y (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hx) (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy)
     exact isConj_iff.mpr ⟨g, hg⟩
   · obtain ⟨S₀⟩ := (inferInstance : Nonempty (Sylow 2 (CFSG.GorensteinWalter.PSL2 K)))
     obtain ⟨m, hm, ⟨eS⟩⟩ := CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model K hKodd S₀
@@ -177,7 +166,7 @@ theorem isConj_negDiagSL [Finite F] (hF : Odd (Nat.card F)) {z : SL3 F} (hz : or
     rw [hd j] at h
     rw [Module.Basis.reindex_apply]
     change Matrix.SpecialLinearGroup.toLin' z _ = _ at h
-    rwa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] at h
+    rwa [Matrix.SpecialLinearGroup.toLin'_apply] at h
   set U : Matrix (Fin 3) (Fin 3) F := (Pi.basisFun F (Fin 3)).toMatrix b with hU
   have hUij : ∀ i j, U i j = b j i := fun i j => by
     rw [hU, Module.Basis.toMatrix_apply, Pi.basisFun_repr]
@@ -374,7 +363,7 @@ theorem a7_concl
     Concl G := by
   refine ⟨isConj_of_mulEquiv e fun x y hx hy => ?_, fun S => ?_⟩
   · obtain ⟨g, hg⟩ := CFSG.GorensteinWalter.aSeven_involutions_conjugate x y
-      (isInvolution_of_orderOf hx) (isInvolution_of_orderOf hy)
+      (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hx) (ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf hy)
     exact isConj_iff.mpr ⟨g, hg⟩
   · obtain ⟨hx, hy, hk, hxy⟩ := a7_pair
     exact not_isMulCommutative_omega1_of_injective e.symm.toMonoidHom e.symm.injective hx hy hk
@@ -453,7 +442,7 @@ theorem m11_pair : sb ^ 2 = 1 ∧ (sa ^ 2 * sb) ^ 2 = 1 ∧ (sb * (sa ^ 2 * sb))
 theorem m11_concl
     (G : Type) [Group G] [Finite G] (e : G ≃* StatedM11) : Concl G := by
   let e' : G ≃* CFSG.Blueprint.NativeSporadic.M11 := e.trans
-    (MulEquiv.subgroupCongr CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)
+    (MulEquiv.subgroupCongr Semidihedral.GL2Recognition.statedM11_eq_nativeM11)
   refine ⟨isConj_of_mulEquiv e' (isConj_of_forall_isConj m11_isConj_sb), fun S => ?_⟩
   obtain ⟨h1, h2, h3, h4⟩ := m11_pair
   have hsa : sa ∈ CFSG.Blueprint.NativeSporadic.M11 := pw_mem _

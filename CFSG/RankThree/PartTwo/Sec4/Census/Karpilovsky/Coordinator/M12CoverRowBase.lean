@@ -22,7 +22,7 @@ theorem toNative_bijective : Function.Bijective M12.toNative := by
 
 theorem isPresentation_g12 : IsPresentation g12 (wordSet m12Rels) :=
   isPresentation_of_presHom_bijective (P := TauCeti.Sporadic.m12Presentation)
-    M12.generatorCount_eq (by
+    TauCeti.Sporadic.m12Presentation_generatorCount (by
       rw [TauCeti.Sporadic.m12Presentation_relatorLetters]
       decide +kernel) M12.img M12.relators_eval toNative_bijective
 

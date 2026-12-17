@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Representations.DadeMapPreservesGenChars
 import CFSG.FeitThompson.Representations.DadeMapPreservesInnerProduct
 import CFSG.FeitThompson.Representations.CoherentQuotientLinearImageConstant
 import CFSG.FeitThompson.Representations.CoherentJoiningOneBridge
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
 
 public section
 
@@ -58,7 +59,7 @@ theorem mem_dadeDomain_of_mem_charSpanZero [Finite G]
     fun x hx => ?_
   rcases eq_or_ne x 1 with rfl | hx1
   · exact h1
-  · refine NormalLinearInduced.apply_eq_zero_of_mem_span (x := x) ?_ hspan
+  · refine apply_eq_zero_of_mem_span_int (x := x) ?_ hspan
     intro s hs
     exact eq_zero_of_notMem_insert_one_coreCentralizerSupport hs
       (by simp only [Set.mem_insert_iff]; exact fun h => h.elim hx1 (fun h => hx ((hA x).2 h)))
@@ -153,7 +154,7 @@ theorem dadeAverage_apply_eq_apply_of_notMem_commutator
       rw [indClassFun_one, indClassFun_one, hdeg]
     have hmem := map_sub_mem_span_rootPairSet (η := η) hodd H hτ hη hS h1 h2 hdeg'
     rw [← dadeExtend_eq_dadeMap hD (indClassFun_sub_mem_dadeDomain hNA hdeg)]
-    refine cfInner_eq_zero_of_mem_span_of_mem_span (A := {Ψ}) ?_ (Submodule.subset_span rfl) hmem
+    refine CoherentJoin.cfInner_eq_zero_of_mem_span_of_mem_span (A := {Ψ}) ?_ (Submodule.subset_span rfl) hmem
     rintro u rfl ρ hρ
     rcases hρ with hρ | hρ
     · exact isOrthogonal_iff.1 (hortho _ h1 _ hρ)

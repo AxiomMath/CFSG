@@ -1,17 +1,11 @@
 module
 
 public import Mathlib.NumberTheory.LucasLehmer
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross
-
-theorem tw_two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  intro h
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this)
 
 theorem tw_not_dvd_sign_pow {p q e k : ℕ} {s : ℤ} (hp : p.Prime) (hp2 : p ≠ 2)
     (he : orderOf (q : ZMod p) = e) (h : (s = -1 ∧ e ∣ k) ∨ (s = 1 ∧ ¬ e ∣ k)) :
@@ -29,7 +23,7 @@ theorem tw_not_dvd_sign_pow {p q e k : ℕ} {s : ℤ} (hp : p.Prime) (hp2 : p �
       rw [pow_mul, hqe, one_pow]
     push_cast at hz
     rw [hqk] at hz
-    apply tw_two_ne_zero_zmod hp hp2
+    apply two_ne_zero_zmod hp hp2
     linear_combination -hz
   · have hqk : (q : ZMod p) ^ k = 1 := by
       push_cast at hz

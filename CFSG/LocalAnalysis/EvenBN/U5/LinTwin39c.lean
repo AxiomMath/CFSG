@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.LinLayer
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineC
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -45,7 +46,7 @@ theorem lin_Y₂_mem_odd (hl : d.LinCtx) (k8 : d.Know8) : d.Sec39cY₂ := by
     have hsH : d.s ∈ sec39cH d := d.N₂_le_centralizer_I₂ d.s_mem_N₂
     have hsl : sec39cθ d ⟨d.s, hsH⟩ ∈ layer (sec39cQ d) := by
       rw [← hlay]
-      exact ⟨⟨d.s, hsH⟩, Subgroup.mem_subgroupOf.2 (sec39c_N₂_le_M₂ d d.s_mem_N₂), rfl⟩
+      exact ⟨⟨d.s, hsH⟩, Subgroup.mem_subgroupOf.2 (s39a1_N₂_le_M₂ d d.s_mem_N₂), rfl⟩
     obtain ⟨y, hy, hys⟩ := hlayK hsl
     have ho : y⁻¹ * ⟨d.s, hsH⟩ ∈ standardComponentOddCore ↥(sec39cH d) :=
       QuotientGroup.eq.1 hys

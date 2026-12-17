@@ -23,28 +23,11 @@ theorem exists_of_card_eq_two {X : Type*} [Group X] (h : Nat.card X = 2) :
     · exact Or.inl hw
     · exact Or.inr (huniq w hw)⟩
 
-theorem twoPart_eq_of_card {G : Type*} [Group G] {H : Subgroup G} {n m : ℕ} (hm : ¬ 2 ∣ m)
-    (hc : Nat.card H = 2 ^ n * m) : twoPart H = 2 ^ n := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 2)
-  unfold twoPart
-  rw [hc, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
-  simp
-
 theorem pow_le_twoPart {G : Type*} [Group G] [Finite G] {H : Subgroup G} {k : ℕ}
     (h : 2 ^ k ∣ Nat.card H) : 2 ^ k ≤ twoPart H := by
   unfold twoPart
   exact Nat.pow_le_pow_right (by norm_num)
     ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').mp h)
-
-theorem card_eq_card_oTwoQuot_mul {G : Type} [Group G] (H : Subgroup G) :
-    Nat.card H = Nat.card (OTwoQuot H) * Nat.card (pCoreOf 2 H) := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.Open.pCore 2 ↥H)
-  have h2 : Nat.card (pCoreOf 2 H) = Nat.card (CFSG.Open.pCore 2 ↥H) := by
-    unfold pCoreOf
-    exact Subgroup.card_map_of_injective H.subtype_injective
-  rw [h2]
-  exact h1
 
 end Elementary
 
@@ -84,24 +67,18 @@ theorem centralizer_eq_mcOf {z : G} (hzZ : z ∈ quasithinOmegaOneCenter T)
 
 theorem T_le_mcOf (h : Hyp1421 G T M) : T ≤ mcOf T := h.toQTFE14.t_le_mc
 
-theorem charTwo_mcOf (h : Hyp1421 G T M) : CharTwo (mcOf T) :=
-  charTwo_of_inH' h.qtke h.sylow (inH_of_inM ⟨h.mc_max, T_le_mcOf h⟩)
-
 theorem isSylowTwoOf_T_mcOf (h : Hyp1421 G T M) : IsSylowTwoOf T (mcOf T) :=
   isSylowTwoOf_of_isSylowTwo h.sylow (T_le_mcOf h)
 
 theorem le_mcOf_of_isHStar (h : Hyp1421 G T M) (hH : IsHStar T M H) : H ≤ mcOf T :=
   (h.isUniqueM_centralizer hH.1 hH.2.1).1.2
 
-theorem K1_le_mcOf (st : Setting1427 T M H K1) : K1 ≤ mcOf T :=
-  st.notation_.le_K.trans ((oTwoUpper_le H).trans (le_mcOf_of_isHStar st.hyp st.hStar))
-
 theorem exists_theta_mcOf (h : Hyp1421 G T M) (hQ : IsQ8D8 ↥(pCoreOf 2 (mcOf T))) :
     ∃ θ : ↥(mcOf T) →* Equiv.Perm (Fin 5),
       θ.ker = (pCoreOf 2 (mcOf T)).subgroupOf (mcOf T) := by
   refine exists_hom_perm5 (pCoreOf_le 2 _) (le_normalizer_pCoreOf 2 _) hQ ?_
   intro x hx hc
-  exact charTwo_mcOf h ⟨hx, Subgroup.mem_centralizer_iff.mpr fun q hq => (hc q hq).symm⟩
+  exact S1421QA18.charTwo_mcOf h ⟨hx, Subgroup.mem_centralizer_iff.mpr fun q hq => (hc q hq).symm⟩
 
 theorem eq_mcOf_of_card (h : Hyp1421 G T M) (hK1 : K1 ≤ mcOf T)
     (hQ : IsQ8D8 ↥(pCoreOf 2 (mcOf T))) (hK1c : Nat.card K1 = 1920)

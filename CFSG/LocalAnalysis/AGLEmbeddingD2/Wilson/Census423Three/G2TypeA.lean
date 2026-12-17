@@ -107,7 +107,7 @@ theorem threeA_of_split {K : Type} [Field K] [Finite K] (h31 : 3 ∣ Nat.card K 
       rootSL2 .G2 K g2v A = (z : ModGL .G2 K) := by
     have hz' : (z : ModGL .G2 K) ∈ rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ) := hzS
     rw [show (g2δ : Fin Tag.G2.rank → ℤ) = g2v from rfl,
-      ← range_rootSL2_of_isRoot isRoot_g2v] at hz'
+      ← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_g2v] at hz'
     exact hz'
   have hA3 : A ^ 3 = 1 := rootSL2_injective_of_field g2v (by
     rw [map_pow, hA, map_one]

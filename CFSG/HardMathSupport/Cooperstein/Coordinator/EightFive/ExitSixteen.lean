@@ -11,10 +11,6 @@ open CFSG.Quasithin CFSG.RankThree.PartTwo Equiv Equiv.Perm MulAction
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.Offender
 
-theorem card_fixV_zpowers_conj_eq {V : Type*} [CommGroup V] (g x : MulAut V) :
-    Nat.card (fixV (Subgroup.zpowers (g * x * g⁻¹))) = Nat.card (fixV (Subgroup.zpowers x)) :=
-  CFSG.Quasithin.card_fixV_zpowers_conj g x
-
 theorem cycleRange_six_pow_seven : (Fin.cycleRange (6 : Fin 8)) ^ 7 = 1 := by
   have h1 := lcm_cycleType (Fin.cycleRange (6 : Fin 8))
   rw [Fin.cycleType_cycleRange (by decide)] at h1
@@ -69,7 +65,7 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
     fun hK d hd => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh => by
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact (Commute.zpow_left (show Commute (a : MulAut V) d from (hK d hd).symm) j).eq)
-  have hAW := le_stabSub_fixV (hnormal fun g hg => hcomm g hg _ haA)
+  have hAW := FixVLat.le_stabSub_fixV_of_le_normalizer (hnormal fun g hg => hcomm g hg _ haA)
   have hAMW : autSub A (fixV (Subgroup.zpowers (a : MulAut V))) ≤
       autSub (transM ψ ι (ψ a)) (fixV (Subgroup.zpowers (a : MulAut V))) := by
     intro φ hφ
@@ -79,7 +75,7 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
     · refine mem_autSub.2 ⟨⟨a * g, hAW (A.mul_mem haA hg)⟩, hBM hagB, ?_⟩
       refine MulEquiv.ext fun w => Subtype.ext ?_
       change (a : MulAut V) ((g : MulAut V) w) = (g : MulAut V) w
-      exact mem_fixV_zpowers_iff.1 ((g.2 w).2 w.2)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.1 ((g.2 w).2 w.2)
   have hWA : commSub (fixV (Subgroup.zpowers (a : MulAut V))) A ≠ ⊥ := by
     intro hbot
     obtain ⟨b, hb, hbij⟩ := hBtr 0 1
@@ -109,14 +105,14 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
       · have hagW : ∀ w ∈ fixV (Subgroup.zpowers (a : MulAut V)),
             ((a : MulAut V) * g) w = w := fun w hw => by
           rw [MulAut.mul_apply, hgW w hw]
-          exact mem_fixV_zpowers_iff.1 hw
+          exact Quasithin.mem_fixV_zpowers_iff_apply.1 hw
         have h1 := hC ⟨_, hBM hagB⟩ hagW
         have h2 : (⟨_, hBM hagB⟩ : ↥(transM ψ ι (ψ a))) = 1 := hκinj (h1.trans (map_one _).symm)
         have h3 : (a : MulAut V) * g = 1 := congrArg Subtype.val h2
         rw [eq_inv_of_mul_eq_one_right h3, hainv]
         exact Subgroup.mem_zpowers _
     · rw [Subgroup.zpowers_le]
-      exact ⟨haA, fun w hw => mem_fixV_zpowers_iff.1 hw⟩
+      exact ⟨haA, fun w hw => Quasithin.mem_fixV_zpowers_iff_apply.1 hw⟩
   have hAW8 : Nat.card (autSub A (fixV (Subgroup.zpowers (a : MulAut V)))) = 8 := by
     have h := card_autSub_mul hAW
     rw [hcent, Nat.card_zpowers, orderOf_eq_prime ha2 ha1, hcardA] at h
@@ -125,7 +121,7 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
       Nat.card (fixV A) := by
     have h1 := map_subtype_fixV_autSub hAW
     have h2 : fixV (Subgroup.zpowers (a : MulAut V)) ⊓ fixV A = fixV A :=
-      inf_eq_right.2 fun v hv => mem_fixV_zpowers_iff.2 (hv _ haA)
+      inf_eq_right.2 fun v hv => Quasithin.mem_fixV_zpowers_iff_apply.2 (hv _ haA)
     rw [h2] at h1
     rw [← h1, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   have hkey : Nat.card (autSub A (fixV (Subgroup.zpowers (a : MulAut V)))) *
@@ -256,13 +252,13 @@ theorem exitSixteenTransitive : ExitSixteenTransitive := by
   have hcardY : Nat.card (fixV (Subgroup.zpowers ((a : MulAut V) *
       ((z * a * z⁻¹ * a : ↥H) : MulAut V)))) = Nat.card (fixV (Subgroup.zpowers (a : MulAut V))) := by
     rw [hconj]
-    exact card_fixV_zpowers_conj_eq _ _
+    exact Quasithin.card_fixV_zpowers_conj _ _
   have hinf : fixV (Subgroup.zpowers (a : MulAut V)) ⊓ fixV (Subgroup.zpowers ((a : MulAut V) *
       ((z * a * z⁻¹ * a : ↥H) : MulAut V))) ≤
         fixV (Subgroup.zpowers ((z * a * z⁻¹ * a : ↥H) : MulAut V)) := by
     intro v hv
     obtain ⟨hvX, hvY⟩ := Subgroup.mem_inf.1 hv
-    rw [mem_fixV_zpowers_iff] at hvX hvY ⊢
+    rw [Quasithin.mem_fixV_zpowers_iff_apply] at hvX hvY ⊢
     rw [MulAut.mul_apply] at hvY
     exact (a : MulAut V).injective (hvY.trans hvX.symm)
   have hsup := card_sup_mul_card_inf (fixV (Subgroup.zpowers (a : MulAut V)))

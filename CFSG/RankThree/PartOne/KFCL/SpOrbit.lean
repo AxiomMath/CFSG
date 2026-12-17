@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KFCL.SpBlocks
 public import CFSG.RankThree.PartOne.KFCL.OrbitRoot
 public import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -350,9 +351,9 @@ theorem hsimple_Sp (h4 : 4 ≤ Nat.card K) :
   intro S hS N hN hnorm
   rcases hS with rfl | rfl
   · have := isSimpleGroup_Sl K h4
-    exact L4.eq_bot_or_eq_of_normal_subgroupOf _ N hN hnorm
+    exact normal_bot_or_eq _ N hN hnorm
   · have := isSimpleGroup_Ss K h4
-    exact L4.eq_bot_or_eq_of_normal_subgroupOf _ N hN hnorm
+    exact normal_bot_or_eq _ N hN hnorm
 
 variable {ζ : Kˣ}
 

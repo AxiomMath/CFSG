@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitFourClause
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,25 +19,6 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.Steinberg
 
 variable {K : Type} [Field K] [Finite K] {V : Type*} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {p : ℕ} {x : V ≃ₗ[K] V}
-
-theorem orth3_isQuasisimple_specialBlock_paired (hx : OddOrderIsometry Q p x) (hp : p.Prime)
-    (hp2 : p ≠ 2) {h : K[X]} [Fact (Irreducible h)]
-    (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1) (hne : h ≠ reciprocalPolynomial h)
-    (hm : 2 ≤ primaryMultiplicity x.toLinearMap h) :
-    CFSG.IsQuasisimple ↥(specialBlock Q x h) := by
-  have h4 : 4 ≤ Nat.card (AdjoinRoot h) := by
-    have := hx.p_lt_card_adjoinRoot hp hh hne1
-    have := hp.two_le
-    omega
-  let b : Module.Basis (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h)
-      (primaryComponent x.toLinearMap h) := Module.finBasisOfFinrankEq _ _ rfl
-  let e₁ : ↥(specialBlock Q x h) ≃*
-      SpecialLinearGroup (AdjoinRoot h) (primaryComponent x.toLinearMap h) :=
-    MulEquiv.ofBijective (specialToSL Q x h)
-      ⟨hx.specialToSL_injective hh, hx.specialToSL_surjective_paired hh hne⟩
-  exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    ((Matrix.SpecialLinearGroup.toLin_equiv b).trans e₁.symm)
-    (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hm h4)
 
 theorem orth3_isQuasisimple_specialBlock_selfDual (hx : OddOrderIsometry Q p x) (hp : p.Prime)
     (hp2 : p ≠ 2) (hK4 : 4 ≤ Nat.card K) {h : K[X]} [Fact (Irreducible h)]
@@ -104,7 +86,7 @@ theorem orth3_quasisimple_specialBlock (hx : OddOrderIsometry Q p x) (hp : p.Pri
   have : Fact (Irreducible h) := ⟨irreducible_of_mem_primaryFactors hh⟩
   by_cases hself : h = reciprocalPolynomial h
   · exact orth3_isQuasisimple_specialBlock_selfDual hx hp hp2 hK4 hh hne1 hself hm
-  · exact orth3_isQuasisimple_specialBlock_paired hx hp hp2 hh hne1 hself hm
+  · exact Solomon.Coordinator.LieSemisimple.isQuasisimple_specialBlock_of_paired hx hp hp2 hh hne1 hself hm
 
 theorem orth3_specialBlock_le_orthDerived (hx : OddOrderIsometry Q p x) (hp : p.Prime)
     (hp2 : p ≠ 2) (hK4 : 4 ≤ Nat.card K) {h : K[X]} (hh : h ∈ primaryFactors x.toLinearMap)
@@ -144,7 +126,7 @@ theorem orth3_conj_injective_and_centralizer
   obtain ⟨x₀, ⟨-, -⟩, huniq, hcent⟩ := hlift p hp hp2 a ha
   have hxx₀ : x = x₀ := huniq x hxa hxp
   subst hxx₀
-  refine ⟨conj_injective_of_center_eq_bot hcenterT, ?_⟩
+  refine ⟨conj_injective_of_center_bot hcenterT, ?_⟩
   rw [hcent]
   exact map_centralizer_eq_centralizerImage x
 

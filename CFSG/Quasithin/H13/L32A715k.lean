@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A715j
 public import CFSG.Quasithin.H13.L32A715g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,13 +47,13 @@ theorem fpf_c {c : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)}
     rw [hcL]
     exact mem_modO2Image_iff.mpr ⟨_, hy, rfl⟩
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  obtain ⟨k, -, hk⟩ := Heis.exists_pow_lt_three_of_zpow hc3 n
+  obtain ⟨k, -, hk⟩ := exists_pow_eq_zpow hc3 n
   exact ⟨k, by rw [← hk, hn]⟩
 
 omit E in
 include hF in
 theorem umod_nontrivial : ∃ w : UMod hF.toHypF91, w ≠ 1 := by
-  obtain ⟨v, hvV, hvV1⟩ := IsConcreteLE.exists_of_lt hF.V₁_lt_Vp
+  obtain ⟨v, hvV, hvV1⟩ := exists_mem_notMem_of_lt hF.V₁_lt_Vp
   have hvU : v ∈ conjClosure V (hz T V) := le_conjClosure V _ hvV
   exact ⟨clsU hF.toHypF91 hvU, fun e => hvV1 ((clsU_eq_one_iff _ hvU).mp e)⟩
 
@@ -122,7 +124,7 @@ theorem mem_kdot_of_pow {x : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)} {m : ℕ}
   intro a haK haZ j hj
   have haZ' : (⟨a, haK⟩ : ↥(modO2Image (hz T V) (oTwoUpper H))) ∉ Subgroup.center _ :=
     fun e => haZ ⟨_, e, rfl⟩
-  obtain ⟨b', hb'⟩ := Heis.exists_comm_ne_one_of_not_mem haZ'
+  obtain ⟨b', hb'⟩ := exists_comm_ne_one_of_not_mem haZ'
   set b : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V) := b'.1 with hbdef
   have hbK : b ∈ modO2Image (hz T V) (oTwoUpper H) := b'.2
   set ζ := a⁻¹ * b⁻¹ * a * b with hζ
@@ -143,7 +145,7 @@ theorem mem_kdot_of_pow {x : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)} {m : ℕ}
     calc a * b * a⁻¹ * b⁻¹ = (a * b) * a⁻¹ * b⁻¹ := rfl
       _ = 1 := by rw [e']; group
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hζZ
-  obtain ⟨s, hs3, hs⟩ := Heis.exists_pow_lt_three_of_zpow hc3 n
+  obtain ⟨s, hs3, hs⟩ := exists_pow_eq_zpow hc3 n
   have hs0 : s % 3 ≠ 0 := by
     rw [Nat.mod_eq_of_lt hs3]
     intro e
@@ -156,7 +158,7 @@ theorem mem_kdot_of_pow {x : ↥(hz T V) ⧸ CFSG.pCore 2 ↥(hz T V)} {m : ℕ}
   have hinva := hinv a haK
   rw [← hcz] at hinva
   obtain ⟨n', hn'⟩ := Subgroup.mem_zpowers_iff.mp hinva
-  obtain ⟨k, -, hk⟩ := Heis.exists_pow_lt_three_of_zpow hc3 n'
+  obtain ⟨k, -, hk⟩ := exists_pow_eq_zpow hc3 n'
   have hyinv : (y ^ 2)⁻¹ = y ^ 2 := inv_eq_of_mul_eq_one_right hy22
   have hck : c ^ k * a⁻¹ = a⁻¹ * c ^ k := by
     have h1 := ((show Commute a c from hcent a haK).pow_right k).eq

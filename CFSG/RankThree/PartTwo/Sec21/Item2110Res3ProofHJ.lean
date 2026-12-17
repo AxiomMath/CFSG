@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item83ProofDistinct
 import CFSG.RankThree.PartTwo.Sec21.Item2113Res3ProofRankTools
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwelve
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -128,7 +129,7 @@ theorem isTripleCover_of_item219_J2
       norm_num at h1'
   have hv : padicValNat 2 604800 = 7 := by
     rw [show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num]
-    exact Sec8.Item83Proof.padicValNat_two_pow_mul_odd (by decide)
+    exact CFSG.padicValNat_two_pow_mul_odd (by decide)
   rcases h with ⟨⟨eHe⟩, -⟩ | ⟨-, hA6⟩ | ⟨⟨eJ4⟩, -⟩ | ⟨n, hn, -, hG | hD, -⟩
   · exfalso
     have : IsSimpleGroup NativeSporadic.He := CFSG.Sporadic.He.isSimpleGroup_He
@@ -210,9 +211,9 @@ theorem item2112TwoGroupHJ_of (h2 : Item2110Two) (h45 : Sec4.Item4_5) (hJ : Item
   obtain ⟨hB9, hsup⟩ := hC G A E U c L hpair hL d hdA hd1 hdcen J₀ hJ₀ hJ₀I
   have hBcd := centA_eq h45 hpair hL hdA hd1 hdcen hJ₀ hJ₀I hB9
   have hcJ : c ∈ Sec4.thetaQuotCentralizer J₀ :=
-    (hBcd ▸ mem_sup_left (mem_zpowers c) : c ∈ A ⊓ Sec4.thetaQuotCentralizer J₀).2
+    (hBcd ▸ Subgroup.mem_sup_left (mem_zpowers c) : c ∈ A ⊓ Sec4.thetaQuotCentralizer J₀).2
   have hdJ : d ∈ Sec4.thetaQuotCentralizer J₀ :=
-    (hBcd ▸ mem_sup_right (mem_zpowers d) : d ∈ A ⊓ Sec4.thetaQuotCentralizer J₀).2
+    (hBcd ▸ Subgroup.mem_sup_right (mem_zpowers d) : d ∈ A ⊓ Sec4.thetaQuotCentralizer J₀).2
   set T := inSubgroup (aschbacherSolvableCore 3) J₀ with hT
   have hJd : J₀ ≤ centralizer ({d} : Set G) := Sec6.le_centralizer_of_mem_thetaComponentsAt hJ₀
   have hTJ : T ≤ J₀ := map_subtype_le _
@@ -238,7 +239,7 @@ theorem item2112TwoGroupHJ_of (h2 : Item2110Two) (h45 : Sec4.Item4_5) (hJ : Item
       _ = d * y := by rw [hyd]
   have hdJ₀ : d ∈ J₀ := by
     rw [hJ₀I]
-    exact mem_sup_left hdI
+    exact Subgroup.mem_sup_left hdI
   have hyN : y ∈ normalizer (J₀ : Set G) := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj y) hJ₀
     have hyd' : (MulAut.conj y) d = d := by rw [MulAut.conj_apply, hyd]
@@ -251,7 +252,7 @@ theorem item2112TwoGroupHJ_of (h2 : Item2110Two) (h45 : Sec4.Item4_5) (hJ : Item
     exact le_sup_left
   obtain ⟨eIJ⟩ := nonempty_lBar_equiv_of_eq_sup hIJ hJ₀I
   have hA6 : Sec4.IsTripleCover (lBar J₀) (alternatingGroup (Fin 6)) :=
-    Sec13.isTripleCover_of_mulEquiv eIJ (isTripleCover_of_item219_J2 hJ2 hcases)
+    KFacts.KS14.isTripleCover_congr eIJ (isTripleCover_of_item219_J2 hJ2 hcases)
   obtain ⟨-, ⟨eA6⟩⟩ := hA6
   have hJp : Group.IsPerfect ↥J₀ := Sec6.isPerfect_of_mem_thetaComponentsAt hJ₀
   have hJbp : Group.IsPerfect (lBar J₀) :=
@@ -294,7 +295,7 @@ theorem item2112TwoGroupHJ_of (h2 : Item2110Two) (h45 : Sec4.Item4_5) (hJ : Item
     simp only [hg]
     group
   have hAT : A ≤ normalizer (T : Set G) := fun a ha => hNT a (hAJ ha)
-  have hATb : A ⊓ T = ⊥ := Sec12.inf_inSubgroup_theta_eq_bot hAp
+  have hATb : A ⊓ T = ⊥ := Sec6.Res611E81.inf_theta_eq_bot hAp
   have hA_eq : A = (zpowers c ⊔ zpowers d) ⊔ (A ⊓ J₀) := by rw [hBcd, hsup]
   have hgA : A.map (MulAut.conj g).toMonoidHom ≤ A ⊔ T := by
     rw [Subgroup.map_le_iff_le_comap]
@@ -309,23 +310,23 @@ theorem item2112TwoGroupHJ_of (h2 : Item2110Two) (h45 : Sec4.Item4_5) (hJ : Item
           rw [hg, show j⁻¹ * y * c * (j⁻¹ * y)⁻¹ = j⁻¹ * (y * c * y⁻¹) * j by group, hyc]
           group
         rw [h2]
-        exact mul_mem (mem_sup_right h1) (mem_sup_left (A.mul_mem hcA hdA))
+        exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left (A.mul_mem hcA hdA))
       · rw [mem_comap]
         change g * d * g⁻¹ ∈ A ⊔ T
         rw [hgd]
-        exact mem_sup_left hdA
+        exact Subgroup.mem_sup_left hdA
       · rw [mem_comap]
         change g * a * g⁻¹ ∈ A ⊔ T
         have h1 := (Sec6.mem_thetaQuotCentralizer_iff.mp hgC).2 a ha.2
         have h2 : g * a * g⁻¹ = a * (a⁻¹ * (g * a * g⁻¹)) := by group
         rw [h2]
-        exact mul_mem (mem_sup_left ha.1) (mem_sup_right h1)
+        exact mul_mem (Subgroup.mem_sup_left ha.1) (Subgroup.mem_sup_right h1)
     exact hA_eq.le.trans key
   have hT3 : ¬ 3 ∣ Nat.card T := by
     rw [hT, inSubgroup, card_map_of_injective J₀.subtype_injective]
     exact three_not_dvd_card_aschbacherSolvableCore
   have hKcard : Nat.card (A ⊔ T : Subgroup G) = Nat.card A * Nat.card T := by
-    have h1 := Sec6.card_sup_mul_card_inf hAT
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAT
     rw [hATb, card_bot, mul_one] at h1
     exact h1
   have hApos : 0 < Nat.card A := Nat.card_pos

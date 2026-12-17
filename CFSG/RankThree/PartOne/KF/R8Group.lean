@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.R8Torus
 public import CFSG.RankThree.PartOne.KF.SpSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem det_eq_one_of_pow_eq_one {V : Type*} [AddCommGroup V] [Module K V] (hp :
 
 theorem d8Emb_mem_M8 (hp : p.Prime) (hp2 : p ≠ 2)
     (hpq : p ∣ Nat.card K + 1) (v : D8Mod p (Qext K)) : d8Emb v ∈ M8 K :=
-  (mem_M8_iff _).mpr (det_eq_one_of_pow_eq_one hp (not_dvd_pred hp hp2 hpq) _ (d8Emb_pow v))
+  (mem_M8_iff _).mpr (det_eq_one_of_pow_eq_one hp (not_dvd_card_sub_one hp hp2 hpq) _ (d8Emb_pow v))
 
 theorem finrank_qv : Module.finrank K (QV K (Fin 2)) = 4 := by
   rw [Module.finrank_pi_fintype]

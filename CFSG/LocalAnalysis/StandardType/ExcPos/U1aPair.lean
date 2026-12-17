@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.OddKernelImage
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongE6
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2E7Bridge
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2LongE8
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_pair {t : StatedLieTag} (ht : t = .E6 ∨ t = .E7 ∨ t = .E8) {X
   have hαroot : IsRoot (langTag t) α :=
     CFSG.LieType.Chevalley.isRoot_of_mem_componentRoots hα
   have hwAdj : w ∈ adjointGroup (langTag t) GGL :=
-    sup_le (CFSG.RankThree.Classical2.torusGroup_le_adjointGroup_of_field)
+    sup_le (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup)
       (CFSG.LieType.Chevalley.rootSpan_le_adjointGroup GGL (kernelRoots F.chiD)) hw
   obtain ⟨β, k, hβ, hlong, hRη, hRmη, hRcard, hRmcard⟩ :=
     exists_rootSub ht h1 F hαroot hwAdj hV hVm

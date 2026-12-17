@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -80,31 +82,6 @@ theorem commutator_le_of_decomp {G : Type*} [Group G] (M X : Subgroup G) (Z : Se
   rw [commutatorElement_mul_left_of_comm (hZ z hz (y * w) hb) x,
     commutatorElement_mul_right_of_comm hwx, commutatorElement_def]
   exact X.mul_mem (X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)) (X.inv_mem hy)
-
-theorem mem_sup_eq_mul_of_comm {G : Type*} [Group G] (A B : Subgroup G)
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ g ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let T : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        have h : a₂ * b₁ = b₁ * a₂ := hcomm a₂ ha₂ b₁ hb₁
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [← h]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h : a * b = b * a := hcomm a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [h]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hT : A ⊔ B ≤ T :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  intro g hg
-  exact hT hg
 
 theorem conj_mem_of_mem_sup {G : Type*} [Group G] (A B : Subgroup G)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
@@ -203,10 +180,6 @@ theorem decomp_mod_center {G : Type*} [Group G] (A B X : Subgroup G)
 
 abbrev centralProd {G : Type*} [Group G] (A B : Subgroup G) : Set G :=
   {z | ∃ z1 : A, z1 ∈ Subgroup.center ↥A ∧ ∃ z2 : B, z2 ∈ Subgroup.center ↥B ∧ z = (z1 : G) * (z2 : G)}
-
-theorem comm_mul_mul {G : Type*} [Group G] {z a b : G} (ha : z * a = a * z)
-    (hb : z * b = b * z) : z * (a * b) = (a * b) * z := by
-  rw [← mul_assoc, ha, mul_assoc, hb, ← mul_assoc]
 
 theorem goursat_commute_perfect {G : Type*} [Group G] (A B X : Subgroup G)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)

@@ -11,7 +11,6 @@ public import CFSG.Sporadic.Schreier.ClassSpec
 public import CFSG.Sporadic.Schreier.PairJ2Order
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.Sporadic.Schreier.PairJ2Check
-public import Certificates.Certificate2280
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -20,6 +19,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -86,7 +86,7 @@ theorem sub_facts {k cnt m : Nat}
     rw [getElem!_pos _ j (by simpa [gs] using hj)]
     simp [gs]
   have hen : enumOK 315 40 m gs = true :=
-    enumOK_of J2Cn.hn (fun j hj => (hg j hj).1) htabs
+    enumOK_of CertificateChecks.KernelSpor.J2Loc.hn (fun j hj => (hg j hj).1) htabs
       (fun j hj => ⟨(hg j hj).2.2.2.1, (hg j hj).2.2.1⟩) hh
       (fun i hi => penumSl_spec hE i (Nat.zero_le _) (by omega) hi)
       (fun i hi => slK_spec hH i (Nat.zero_le _) (by omega) hi)
@@ -120,9 +120,9 @@ theorem countComm :
   set x := tp 315 ⟪bK⟫
   have hx : Rep 315 ⟪bK⟫ x := rep_tp (permOK_unpack cb ib)
   have hpair := J2Cn.pair_of bG
-  obtain ⟨-, htree, hdist⟩ := conjH_sound J2Cn.hn (TabsOK_congr hpair.1 J2Cn.pg_tabs)
+  obtain ⟨-, htree, hdist⟩ := conjH_sound CertificateChecks.KernelSpor.J2Loc.hn (TabsOK_congr hpair.1 J2Cn.pg_tabs)
     (TabsOK_congr hpair.2 J2Cn.pgi_tabs) (x := ⟪bK⟫) (by rw [Nat.eq_of_beq_eq_true bR]) bhd
-    (J2Cn.pe_all' bE) (J2Cn.sl_all' bH)
+    (CertificateChecks.KernelSpor.J2Loc.pe_all bE) (CertificateChecks.KernelSpor.J2Loc.sl_all bH)
   set E := (hRec 315 9 C246B.cnt C246B.T C246B.PL).1
   have hsz : E.size = 560 := by
     rw [hRec_size]
@@ -149,7 +149,7 @@ theorem countComm :
   unfold j2CountComm
   rw [show PairJ2.blocks = blocksOf 315 (rawLevels 315 j2StrongArrs PairJ2.baseArr)
     PairJ2.groups from rfl]
-  refine CFSG.KC.ConjKeys.countW_eq_of_conj_keys j2ChainArrays (by norm_num)
+  refine CFSG.KC.ConjKeys.countW_eq_of_conj_keys KernelSporSch.PJ2Fib.arrs (by norm_num)
     PairJ2.chain_check.1 j2_groups (x := x) (fun w g hw _ => ?_) (N := 560) (m := 1080)
     (by rw [← j2P_eq_original, card_j2P]) c
     (fun j hj => by rw [← j2P_eq_original]; exact hcP j (by omega)) id hk
@@ -194,7 +194,7 @@ theorem countSq :
   have hrep17 : Rep 315 (j2CentTbl 17) (tp 315 (j2CentTbl 17)) :=
     rep_tp (J2Cn.permF (by norm_num))
   have hcount := card_eq_countW (f := sqW 315 (natArr (j2CentTbl 17)))
-    (Pr := fun g => g * g = tp 315 (j2CentTbl 17)) j2ChainArrays (by norm_num)
+    (Pr := fun g => g * g = tp 315 (j2CentTbl 17)) KernelSporSch.PJ2Fib.arrs (by norm_num)
     PairJ2.chain_check.1 j2_groups (fun w g hw _ => sqW_iff' (co2Rep_natArr_iff.2 hrep17) hw)
   unfold j2CountSq
   rw [show PairJ2.blocks = blocksOf 315 (rawLevels 315 j2StrongArrs PairJ2.baseArr)
@@ -224,7 +224,7 @@ theorem countSq :
   have hsq : Rep 315 ⟪pcomp 315 9 (mask 9) (J2C1.T k) (J2C1.T k)⟫ (s * s) := by
     rw [← compT_unpack hcT hcT]
     exact Rep.compT hkrep hkrep
-  have heq := (tblEq_iff_eq hsq hrep17).2 hs'
+  have heq := (Tbl.tblEq_iff_eq hsq hrep17).2 hs'
   rw [J2Cn.tabF (by norm_num), tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hcT hcT) (J2Cn.Fc (by norm_num))] at heq
   have hq := k_sq
   simp only [bAnd_iff] at hq

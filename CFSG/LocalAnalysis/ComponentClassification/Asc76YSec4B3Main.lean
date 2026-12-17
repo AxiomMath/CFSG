@@ -12,10 +12,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.ComponentClassification.AschbacherTightEmb
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {S : Subgroup G}
 
 omit [Finite G] in
-theorem DSet.le_mGrp {W T : Subgroup G} (hT : T ∈ DSet Ω W) : T ≤ MGrp Ω W :=
-  le_iSup₂_of_le (f := fun T (_ : T ∈ DSet Ω W) => T) T hT le_rfl
-
-omit [Finite G] in
 theorem MGrp.le_normalizer {W : Subgroup G} : MGrp Ω W ≤ normalizer (W : Set G) :=
   iSup_le fun _ => iSup_le fun hT => by
     obtain ⟨-, h⟩ := hT
@@ -59,7 +55,7 @@ theorem DSet.exists_mGrp_conj (H : Sec4Hyp Ω) (hS : IsSylowOf 2 S ⊤)
   obtain ⟨⟨J₁, hJ₁, h₁⟩, -⟩ := hT₁
   obtain ⟨⟨J₂, hJ₂, h₂⟩, hT₂W⟩ := hT₂
   have hJ₁n := H.hΩ.conj_mem J₁ hJ₁ n
-  have h₁n := isSylowOf_rightConjugate h₁ (n : G)
+  have h₁n := AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' h₁ (n : G)
   obtain ⟨-, hT₁nW⟩ := hT₁n
   have hJJ := member_eq_of_bar_eq H hS hJ₁n hJ₂ h₁n h₂ hT₁nW hT₂W hbar hd₂
   rw [hJJ] at h₁n
@@ -72,7 +68,7 @@ theorem DSet.exists_mGrp_conj (H : Sec4Hyp Ω) (hS : IsSylowOf 2 S ⊤)
   have hP : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate T₁ (n : G))
       (J₂ ⊓ MGrp Ω (sec4W Ω S)) := h₁n.of_le (le_inf h₁n.le hT₁nM) inf_le_left
   have hP' : IsSylowOf 2 T₂ (J₂ ⊓ MGrp Ω (sec4W Ω S)) := h₂.of_le (le_inf h₂.le hT₂M) inf_le_left
-  obtain ⟨k, hk, hkx⟩ := CFSG.ComponentClassification.Asc76.L26.IsSylowOf.exists_conj_mem hP hP'
+  obtain ⟨k, hk, hkx⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hP hP'
   refine ⟨(n : G) * k⁻¹, mul_mem hnM (inv_mem (mem_inf.mp hk).2), ?_⟩
   ext x
   rw [hkx x, mem_rightConjugate_iff, mem_rightConjugate_iff]

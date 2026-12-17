@@ -15,7 +15,7 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem even_card_of_mem_involution
+public theorem even_card_of_mem_involution
     {G : Type u} [Group G] [Finite G]
     (M : Subgroup G) {s : G} (hsM : s ∈ M) (hs : IsInvolution s) :
     Even (Nat.card M) := by
@@ -68,7 +68,7 @@ public theorem firstCase_klein_oddCore_parity
       (⟨d, hd⟩ : D)
   have hsH : s ∈ c.Hhat := hDle hsD
   have hsNormO : s ∈ Subgroup.normalizer (O : Set G) :=
-    (le_normalizer_of_isNormalIn hOnormD) hsD
+    (le_normalizer_of_isNormalIn_local hOnormD) hsD
   let R : Subgroup G := Subgroup.zpowers x
   have hRleO : R ≤ O := by
     apply (Subgroup.zpowers_le).2

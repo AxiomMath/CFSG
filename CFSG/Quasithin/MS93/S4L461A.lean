@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S43FFF
 public import CFSG.Quasithin.MS93.S46I461
 public import CFSG.Quasithin.MS93.S34FGen
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -104,11 +105,11 @@ theorem commutator_vv_le_of_ltil_flat (hb : 2 < critDist (puAmalgam h.le))
         rw [← hgρ, ← hlρ]; exact (adj_smul _ l _ _).mpr hρμ
       have hle : ZM (puAmalgam h.le) μ ≤ Vv _ ρ ⊔ Ut := by
         have h1 : ZM (puAmalgam h.le) μ ≤ W.map (MulAut.conj l).toMonoidHom := by
-          rw [map_conj_eq_of_mem_normalizer (hWn hl)]
+          rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWn hl)]
           exact le_sup_left
         refine h1.trans ?_
-        rw [hW, Subgroup.map_sup, ← zm_smul, map_conj_eq_of_mem_normalizer (hUtn hl)]
-        have hgμM : IsMVtx (puAmalgam h.le) (l • μ) := (isMVtx_smul _ l μ).mpr hμM
+        rw [hW, Subgroup.map_sup, ← zm_smul, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hUtn hl)]
+        have hgμM : IsMVtx (puAmalgam h.le) (l • μ) := (PU.isMVtx_smul _ l μ).mpr hμM
         exact sup_le_sup_right (zm_le_vv_of_adj hgμ hgμM) _
       have hVρab := vv_le_centralizer_of_not_isMVtx h20 hb (ρ := ρ)
         (by have := isMVtx_iff_of_adj _ hρ; tauto)
@@ -180,7 +181,7 @@ theorem card_natImage_eq_relIndex_flat {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx
     (hψ : IsSumOfNaturalModulesVia (S34F.flat h δ) (Uloc h.le L δ) ⊥ ψ false 1)
     {A : Subgroup (puAmalgam h.le).Universal} (hA : A ≤ S34F.flat h δ) :
     Nat.card ↥(natImage ψ A) = (Qv _ δ).relIndex A := by
-  have hfinS := finite_stab h hδ
+  have hfinS := S310.finite_stab_of_isMVtx h hδ
   have hfinA : Finite ↥A := Finite.of_injective _ (Subgroup.inclusion_injective
     (hA.trans (S43F.flat_le_stab h δ)))
   have h1 := card_natImage_mul hψ hA
@@ -191,7 +192,7 @@ theorem card_natImage_eq_relIndex_flat {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx
     · exact fun x hx => ⟨⟨hA hx.1, hx.2⟩, hx.1⟩
     · exact fun x hx => ⟨hx.2, hx.1.2⟩
   rw [hinf] at h1
-  have h2 := relIndex_mul_card_inf (Qv (puAmalgam h.le) δ) A
+  have h2 := Subgroup.relIndex_mul_card (Qv (puAmalgam h.le) δ) A
   have : Finite ↥(Qv (puAmalgam h.le) δ ⊓ A) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_right : Qv _ δ ⊓ A ≤ A))
   have hpos : 0 < Nat.card ↥(Qv (puAmalgam h.le) δ ⊓ A) := Nat.card_pos

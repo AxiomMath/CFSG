@@ -43,9 +43,6 @@ theorem crossMat_sum_right {ι : Type*} (s : Finset ι) (u : Fin 24 → ℚ) (v 
     simp [coe_crossMat]
   | insert i s hi ih => rw [Finset.sum_insert hi, Finset.sum_insert hi, crossMat_add_right, ih]
 
-theorem tensor_smul_left (c : ℚ) (q : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
-    tensor (c • q) v = c • tensor q v := smul_vecMulVec c q v
-
 theorem tensor_smul_right (c : ℚ) (q : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
     tensor q (c • v) = c • tensor q v := by
   ext i j
@@ -73,12 +70,6 @@ theorem inA_sum {ι : Type*} (s : Finset ι) (A : ι → symMat) :
   | insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi, ← ih]
     simp [inA, Prod.mk_add_mk]
-
-theorem inX_smul (c : ℚ) (x : SpaceX) : inX (c • x) = c • inX x := by
-  simp [inX, Prod.smul_mk]
-
-theorem inW_smul (c : ℚ) (N : SpaceW) : inW (c • N) = c • inW N := by
-  simp [inW, Prod.smul_mk]
 
 theorem inW_sum {ι : Type*} (s : Finset ι) (N : ι → SpaceW) :
     inW (∑ i ∈ s, N i) = ∑ i ∈ s, inW (N i) := by
@@ -140,7 +131,7 @@ theorem keyAct_pauli_sound (q : Model.Pauli) (κ : Model.Key) :
         [Model.signedTerm (Model.Key.W (Model.ePauliN q (x != 0) y).2.1
           (Model.ePauliN q (x != 0) y).2.2) (Model.ePauliN q (x != 0) y).1] := rfl
     rw [theta_keyVec_W, coe_rhoPair, mat_one, vecMul_one, qmatR_toSC_eq, Evec_vecMul_qmatR,
-      tensor_smul_left, inW_smul, hk, interp_signedTerm, keyVec_W]
+      tensor_smul_left, Griess.inW_smul', hk, interp_signedTerm, keyVec_W]
 
 theorem wvec_vecMul_Pmat (p : Equiv.Perm (Fin 24)) {arr : Array ℕ} (hp : RepPerm p arr)
     (hw : (arr[0]! = 0 ∧ arr[1]! = 1) ∨ (arr[0]! = 1 ∧ arr[1]! = 0)) :
@@ -192,7 +183,7 @@ theorem keyAct_perm_sound (p : AutPerm) {arr : Array ℕ} (hp : RepPerm p arr)
     rw [theta_keyVec_W]
     show inW (tensor (Evec (x != 0) y ᵥ* smat p) (wvec ᵥ* Pmat p)) = _
     rw [wvec_vecMul_Pmat p hp hw, Evec_vecMul_smat p hp, tensor_smul_left, tensor_smul_right,
-      smul_smul, inW_smul, hk, interp_signedTerm, sgn_boolZ, sgn_boolZ, sgnI_xor, keyVec_W]
+      smul_smul, Griess.inW_smul', hk, interp_signedTerm, sgn_boolZ, sgn_boolZ, sgnI_xor, keyVec_W]
 
 theorem wvec_vecMul_gmat (a : ℕ) (ha : (Model.wordN a).testBit 0 = (Model.wordN a).testBit 1) :
     wvec ᵥ* gmat (toC a) = sgn (boolZ ((Model.wordN a).testBit 0)) • wvec := by
@@ -231,6 +222,6 @@ theorem keyAct_sign_sound (a : ℕ) (ha : (Model.wordN a).testBit 0 = (Model.wor
     rw [theta_keyVec_W]
     show inW (tensor (Evec (x != 0) y ᵥ* Ymat ⟨toC a, 0⟩) (wvec ᵥ* gmat (toC a))) = _
     rw [wvec_vecMul_gmat a ha, Evec_vecMul_Ymat, tensor_smul_left, tensor_smul_right, smul_smul,
-      inW_smul, hk, interp_signedTerm, sgn_boolZ, sgn_boolZ, sgn_boolZ, sgnI_xor, keyVec_W]
+      Griess.inW_smul', hk, interp_signedTerm, sgn_boolZ, sgn_boolZ, sgn_boolZ, sgnI_xor, keyVec_W]
 
 end CFSG.Monster.B.Rep4371

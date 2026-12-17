@@ -121,7 +121,7 @@ theorem caseA_stab_le_normalizer_N (v : f112Gamma L1 L2 S) :
   obtain ⟨hxG, hxv⟩ := CosetGeom.mem_stab.mp hx
   have h := caseA_N_smul (⟨x, hxG⟩ : f112Acting L1 L2 S) v
   rw [hxv] at h
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h.symm
+  exact SBc13.mem_normalizer_of_conjSub_eq_self h.symm
 
 theorem caseA_R_le_Qy_two
     {a : ℕ}
@@ -368,7 +368,7 @@ private theorem a1d_pCoreOf_Lhat_eq_Qy
     fun a b h => Subtype.ext (hinjα (caseALhat_le_stab α a.2) (caseALhat_le_stab α b.2) h)
   have hrange : (φ.comp (caseALhat α).subtype).range = L1 ⊔ S := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hLhat]
-  have hmap := CFSG.Quasithin.H.ZTrans.pCoreOf_map_of_injective 2
+  have hmap := LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2
     (φ.comp (caseALhat α).subtype) hψ (⊤ : Subgroup ↥(caseALhat α))
   have hpcQ1 : (pCoreOf 2 (caseALhat α)).map φ = Q1 L1 L2 S := by
     calc (pCoreOf 2 (caseALhat α)).map φ
@@ -462,11 +462,11 @@ theorem caseA_sq_le_relIndex_centralizerMod_N
       pCore 2 ↥(caseALhat α) := by
     apply Subgroup.map_injective (caseALhat α).subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le hQy_le,
-      ← CFSG.Quasithin.E1.pCoreOf_top_eq 2 ↥(caseALhat α),
+      ← B6.pCoreOf_top 2 ↥(caseALhat α),
       CFSG.Quasithin.E1.map_subtype_pCoreOf_top (caseALhat α), hcore]
   have hUQ' : (CosetGeom.Qy α).subgroupOf (caseALhat α) ≤
       pCoreOf 2 (⊤ : Subgroup ↥(caseALhat α)) := by
-    rw [CFSG.Quasithin.E1.pCoreOf_top_eq]
+    rw [B6.pCoreOf_top]
     exact le_of_eq hQySub
   have hZU : IsNormalIn (caseALhat α) (CosetGeom.Qy α) (caseAX α) :=
     F112W.isNormalIn_of_le_normalizer
@@ -508,13 +508,13 @@ theorem caseA_sq_le_relIndex_centralizerMod_N
     le_iSup₂ (f := fun w (_ : w ∈ CosetGeom.nbrs α) => caseAS α w) τ hτ ht
   have ht' : (⟨t, htH⟩ : ↥(caseALhat α)) * ⟨t, htH⟩ ∈
       pCoreOf 2 (⊤ : Subgroup ↥(caseALhat α)) := by
-    rw [CFSG.Quasithin.E1.pCoreOf_top_eq, ← hQySub, Subgroup.mem_subgroupOf]
+    rw [B6.pCoreOf_top, ← hQySub, Subgroup.mem_subgroupOf]
     change t * t ∈ CosetGeom.Qy α
     rw [ht2]
     exact Subgroup.one_mem _
   have htO' : (⟨t, htH⟩ : ↥(caseALhat α)) ∉
       pCoreOf 2 (⊤ : Subgroup ↥(caseALhat α)) := by
-    rw [CFSG.Quasithin.E1.pCoreOf_top_eq, ← hQySub, Subgroup.mem_subgroupOf]
+    rw [B6.pCoreOf_top, ← hQySub, Subgroup.mem_subgroupOf]
     simpa using htQ
   have hM7 := caseA_sq_le_relIndex_centralizerMod_section
     (H := (⊤ : Subgroup ↥(caseALhat α)))

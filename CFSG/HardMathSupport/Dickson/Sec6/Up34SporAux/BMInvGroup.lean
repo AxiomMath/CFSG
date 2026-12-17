@@ -37,6 +37,10 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -70,7 +74,7 @@ theorem pow_card_le_card_iSup_of_commuting {G : Type} [Group G] [Finite G] (m : 
         fun x y hxy => Subtype.ext (congrArg (fun z : Subgroup.center ↥A => ((z : ↥A) : G)) hxy)
     have key : m * Nat.card ↥P * Nat.card ↥(A ⊓ P) ≤
         Nat.card ↥(A ⊔ P) * Nat.card ↥(A ⊓ P) := by
-      rw [card_sup_mul_card_inf A P hPA]
+      rw [k3_card_sup_mul_card_inf A P hPA]
       calc m * Nat.card ↥P * Nat.card ↥(A ⊓ P)
           = m * Nat.card ↥(A ⊓ P) * Nat.card ↥P := by ring
         _ ≤ m * Nat.card ↥(Subgroup.center ↥A) * Nat.card ↥P :=
@@ -80,31 +84,6 @@ theorem pow_card_le_card_iSup_of_commuting {G : Type} [Group G] [Finite G] (m : 
     calc m ^ S.card * m = m * m ^ S.card := mul_comm _ _
       _ ≤ m * Nat.card ↥P := Nat.mul_le_mul_left _ hih
       _ ≤ Nat.card ↥(A ⊔ P) := Nat.le_of_mul_le_mul_right key Nat.card_pos
-
-theorem mem_map_conj_iff {G : Type} [Group G] {K : Subgroup G} {g y : G} :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem map_conj_mul {G : Type} [Group G] (K : Subgroup G) (g₁ g₂ : G) :
-    K.map (MulAut.conj (g₁ * g₂)).toMonoidHom =
-      (K.map (MulAut.conj g₂).toMonoidHom).map (MulAut.conj g₁).toMonoidHom := by
-  ext y
-  simp only [mem_map_conj_iff, mul_inv_rev, mul_assoc]
-
-theorem map_conj_one {G : Type} [Group G] (K : Subgroup G) :
-    K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext y
-  simp only [mem_map_conj_iff, inv_one, one_mul, mul_one]
-
-theorem card_map_conj {G : Type} [Group G] (K : Subgroup G) (g : G) :
-    Nat.card ↥(K.map (MulAut.conj g).toMonoidHom) = Nat.card ↥K :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-
-theorem card_center_map_conj {G : Type} [Group G] (K : Subgroup G) (g : G) :
-    Nat.card ↥(Subgroup.center ↥(K.map (MulAut.conj g).toMonoidHom)) =
-      Nat.card ↥(Subgroup.center ↥K) :=
-  (Nat.card_congr (Subgroup.centerCongr (K.equivMapOfInjective (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective)).toEquiv).symm
 
 theorem simple_normalizes_of_commuting_conj {G : Type} [Group G] [Finite G] {H J : Subgroup G}
     (hH : IsSimpleGroup ↥H) (m : ℕ)
@@ -128,21 +107,21 @@ theorem simple_normalizes_of_commuting_conj {G : Type} [Group G] [Finite G] {H J
       exact hcomm g₁ g₁.2 g₂ g₂.2 hne a ha b hb
     · intro A hA
       obtain ⟨g, rfl⟩ := (hS A).1 hA
-      rw [card_map_conj, card_center_map_conj]
+      rw [card_map_mulAutConj, card_center_map_conj]
       exact hJ
   let : MulAction ↥H ↥S :=
     { smul := fun h A => ⟨A.1.map (MulAut.conj (h : G)).toMonoidHom, by
         obtain ⟨g, hg⟩ := (hS A.1).1 A.2
-        exact (hS _).2 ⟨h * g, by rw [← hg]; exact map_conj_mul J h g⟩⟩
-      one_smul := fun A => Subtype.ext (map_conj_one A.1)
-      mul_smul := fun h₁ h₂ A => Subtype.ext (map_conj_mul A.1 h₁ h₂) }
+        exact (hS _).2 ⟨h * g, by rw [← hg]; exact conj_map_mul J h g⟩⟩
+      one_smul := fun A => Subtype.ext (conj_map_one A.1)
+      mul_smul := fun h₁ h₂ A => Subtype.ext (conj_map_mul A.1 h₁ h₂) }
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hH (MulAction.toPermHom ↥H ↥S).ker _
     with hbot | htop
   · have hle := Nat.card_le_card_of_injective _ ((MonoidHom.ker_eq_bot_iff _).1 hbot)
     rw [Nat.card_perm, Nat.card_eq_finsetCard] at hle
     exact absurd hfac (not_lt.2 hle)
   · intro h hh j hj
-    have hJS : J ∈ S := (hS J).2 ⟨1, map_conj_one J⟩
+    have hJS : J ∈ S := (hS J).2 ⟨1, conj_map_one J⟩
     have hker : (⟨h, hh⟩ : ↥H) ∈ (MulAction.toPermHom ↥H ↥S).ker := by
       rw [htop]
       exact Subgroup.mem_top _
@@ -150,7 +129,7 @@ theorem simple_normalizes_of_commuting_conj {G : Type} [Group G] [Finite G] {H J
       congrArg (fun σ : Equiv.Perm ↥S => σ ⟨J, hJS⟩) (MonoidHom.mem_ker.1 hker)
     have hJ' : J.map (MulAut.conj h).toMonoidHom = J := congrArg Subtype.val hfix
     have hmem : h * j * h⁻¹ ∈ J.map (MulAut.conj h).toMonoidHom := by
-      rw [mem_map_conj_iff, show h⁻¹ * (h * j * h⁻¹) * h = j by group]
+      rw [mem_conj_map, show h⁻¹ * (h * j * h⁻¹) * h = j by group]
       exact hj
     rwa [hJ'] at hmem
 
@@ -184,7 +163,7 @@ theorem lemmaInv_core {G : Type} [Group G] [Finite G] {α s : G} (hα : α * α 
     have h3 := hdis _ h1 h2
     rwa [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h3
   set J' := J.map (MulAut.conj α).toMonoidHom with hJ'
-  have hmemJ' : ∀ y, y ∈ J' ↔ α⁻¹ * y * α ∈ J := fun y => mem_map_conj_iff
+  have hmemJ' : ∀ y, y ∈ J' ↔ α⁻¹ * y * α ∈ J := fun y => mem_conj_map
   have hαJ : ∀ j ∈ J, α * j * α⁻¹ ∈ J' := fun j hj => by
     rw [hmemJ', show α⁻¹ * (α * j * α⁻¹) * α = j by group]
     exact hj
@@ -220,7 +199,7 @@ theorem lemmaInv_core {G : Type} [Group G] [Finite G] {α s : G} (hα : α * α 
       exact hle hx
     rcases hdich (J ⊔ J') hHK with hle | hdisK
     · refine (Subgroup.card_dvd_of_le hle).trans ⟨Nat.card ↥(J ⊓ J'), ?_⟩
-      rw [card_sup_mul_card_inf J J' hc, hJ', card_map_conj, sq]
+      rw [k3_card_sup_mul_card_inf J J' hc, hJ', card_map_mulAutConj, sq]
     have hd : ∀ j ∈ J, α * j * α⁻¹ = j⁻¹ := by
       intro j hj
       have hjt : j * (α * j * α⁻¹) = α * j * α⁻¹ * j := hc j hj _ (hαJ j hj)
@@ -237,7 +216,7 @@ theorem lemmaInv_core {G : Type} [Group G] [Finite G] {α s : G} (hα : α * α 
       exact eq_inv_of_mul_eq_one_right (hcent _ hHK hdisK _
         (mul_mem (Subgroup.mem_sup_left hj) (Subgroup.mem_sup_right (hαJ j hj))) hαd
         (hsj.mul_right hst))
-    refine absurd (Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (card_map_conj J α).ge) hJJ
+    refine absurd (Subgroup.eq_of_le_of_card_ge (fun y hy => ?_) (card_map_mulAutConj J α).ge) hJJ
     rw [hmemJ'] at hy
     have h1 := hd _ hy
     rw [show α * (α⁻¹ * y * α) * α⁻¹ = y by group] at h1

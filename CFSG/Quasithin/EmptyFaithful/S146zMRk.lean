@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zMFit
 public import CFSG.Quasithin.EmptyFaithful.S146zLSgn
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_elemAbelian_lift (N : Subgroup X) [N.Normal] (hN : ¬ p ∣ Nat.c
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P))
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* X := P.subtype.comp (S : Subgroup P).subtype
@@ -71,11 +72,8 @@ section Sup
 
 variable {p : ℕ} {G : Type*} [Group G]
 
-theorem zmComm {A : Subgroup G} (hA : IsElemAbelian p A) {a b : G} (ha : a ∈ A) (hb : b ∈ A) :
-    a * b = b * a := CFSG.Open.IsElemAbelian.comm hA ha hb
-
 theorem zmElemAbelian_zpowers {x : G} (hx : x ^ p = 1) : IsElemAbelian p (Subgroup.zpowers x) :=
-  CFSG.Open.isElemAbelian_zpowers hx
+  isElemAbelian_zpowers_of_pow_eq_one hx
 
 theorem zmElemAbelian_sup {A B : Subgroup G} (hA : IsElemAbelian p A) (hB : IsElemAbelian p B)
     (hc : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) : IsElemAbelian p (A ⊔ B) :=
@@ -236,7 +234,7 @@ theorem IsRedCE.exists_pow_eq_one (S : Setting146 G T M) (hred : IsRedCE T M H P
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
   have hTH : T ≤ H := hred.isHTM.1.1
   have hxPT : x ∈ PQ ⊔ T := by rw [← hred.eq]; exact hx
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) hxPT
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) hxPT
   obtain ⟨j, hj⟩ := hred.pSec _ hk
   have hQ2 := CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) H
   obtain ⟨i, hi⟩ := hQ2 ⟨_, hj⟩
@@ -296,7 +294,7 @@ theorem IsRedCE.isSolvable (S : Setting146 G T M) (hred : IsRedCE T M H PQ p) :
       induction z using QuotientGroup.induction_on with
       | H y =>
         have hxPT : (y : G) ∈ PQ ⊔ T := by rw [← hred.eq]; exact y.2
-        obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT2 (hTH.trans hred.normal) hxPT
+        obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT2 (hTH.trans hred.normal) hxPT
         refine ⟨k, ?_⟩
         rw [← QuotientGroup.mk_pow, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
         exact ⟨y ^ 2 ^ k, Subgroup.mem_subgroupOf.mpr (by simpa using hk), rfl⟩

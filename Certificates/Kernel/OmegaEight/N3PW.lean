@@ -45,22 +45,22 @@ theorem cE_okN3P : enumOK cGens wN3P.cE = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PC.head
     EnN3PC.blocks
   rwa [genPairsK_eq (gs := cGens)
-    (by simp only [cGens, splitCGens, kronK_eq]; decide +kernel)
-    (by simp only [cGens, splitCGens, kronK_eq]; decide +kernel)] at h
+    (by simp only [cGens, splitCGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)
+    (by simp only [cGens, splitCGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)] at h
 
 theorem tcE_okN3P : enumOK tGens wN3P.tcE = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PT.head
     EnN3PT.blocks
   rwa [genPairsK_eq (gs := tGens)
-    (by simp only [tGens, splitTGens, kronK_eq]; decide +kernel)
-    (by simp only [tGens, splitTGens, kronK_eq]; decide +kernel)] at h
+    (by simp only [tGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)
+    (by simp only [tGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)] at h
 
 theorem ukE_okN3P : enumOK ukGens wN3P.ukE = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PUK.head
     EnN3PUK.blocks
   rwa [genPairsK_eq (gs := ukGens)
-    (by simp only [ukGens, tGens, splitTGens, kronK_eq]; decide +kernel)
-    (by simp only [ukGens, tGens, splitTGens, kronK_eq]; decide +kernel)] at h
+    (by simp only [ukGens, tGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)
+    (by simp only [ukGens, tGens, splitTGens, CFSG.KC.O8.kronK_eq_proved]; decide +kernel)] at h
 
 theorem c2E_okN3P : enumOK c2Gens wN3P.c2E = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PC2.head
@@ -91,18 +91,18 @@ theorem sE0_okN3P : enumOK sGens0 wN3P.sE0 = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PS0.head
     EnN3PS0.blocks
   rwa [genPairsK_eq (gs := sGens0)
-    (by simp only [sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens, kronK_eq,
+    (by simp only [sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens, CFSG.KC.O8.kronK_eq_proved,
       runK_eq, fpowK_eq]; decide +kernel)
-    (by simp only [sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens, kronK_eq,
+    (by simp only [sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens, CFSG.KC.O8.kronK_eq_proved,
       runK_eq, fpowK_eq]; decide +kernel)] at h
 
 theorem sE1_okN3P : enumOK sGens1 wN3P.sE1 = true := by
   have h := enum_sound (by decide +kernel) (by decide +kernel) (by decide +kernel) EnN3PS1.head
     EnN3PS1.blocks
   rwa [genPairsK_eq (gs := sGens1)
-    (by simp only [sGens1, slpGens, base, cGens, tGens, splitCGens, splitTGens, kronK_eq,
+    (by simp only [sGens1, slpGens, base, cGens, tGens, splitCGens, splitTGens, CFSG.KC.O8.kronK_eq_proved,
       runK_eq, fpowK_eq]; decide +kernel)
-    (by simp only [sGens1, slpGens, base, cGens, tGens, splitCGens, splitTGens, kronK_eq,
+    (by simp only [sGens1, slpGens, base, cGens, tGens, splitCGens, splitTGens, CFSG.KC.O8.kronK_eq_proved,
       runK_eq, fpowK_eq]; decide +kernel)] at h
 
 theorem s2E_okN3P : enumOK s2Gens wN3P.s2E = true := by
@@ -110,8 +110,8 @@ theorem s2E_okN3P : enumOK s2Gens wN3P.s2E = true := by
     EnN3PS2.blocks
   rwa [genPairsK_eq (gs := s2Gens)
     (by simp only [s2Gens, sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens,
-      kronK_eq, runK_eq, fpowK_eq]; decide +kernel)
+      CFSG.KC.O8.kronK_eq_proved, runK_eq, fpowK_eq]; decide +kernel)
     (by simp only [s2Gens, sGens0, slpGens, base, cGens, tGens, splitCGens, splitTGens,
-      kronK_eq, runK_eq, fpowK_eq]; decide +kernel)] at h
+      CFSG.KC.O8.kronK_eq_proved, runK_eq, fpowK_eq]; decide +kernel)] at h
 
 end CertificateChecks.KernelO8

@@ -6,7 +6,9 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.StatedClassicalOrders
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
 
 @[expose] public section
 
@@ -316,7 +318,7 @@ theorem conj_mem_J {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
     · exact hKle k (hJX hkJ) (Subgroup.mem_map_of_mem (MulAut.conj k).toMonoidHom hhK)
     · exact J.mul_mem (J.mul_mem hkJ hhJ) (J.inv_mem hkJ)
   have hJsimple : IsSimpleGroup ↥J :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hJ.model
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hJ.model
   have h2dvd : 2 ∣ Nat.card ↥J :=
     two_dvd_card_of_statedClassicalModel_psl hJ.model h.hypA.n_cases
   obtain ⟨s₀, hs₀ord⟩ := exists_prime_orderOf_dvd_card' 2 h2dvd

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsGrp
 import CFSG.Quasithin.Background.KnownMultTypes
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.Basic
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 

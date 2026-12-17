@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K412AlternatingSix
 public import CFSG.RankThree.Native.ONTripleA6
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -241,7 +242,7 @@ theorem alternatingGroup_le_closure_signal {t : Perm (Fin 6)}
     exact orderOf_eq_prime ht3 ht1)
   have hE0 : IsPGroup 3 KFacts.K412.eSix :=
     IsPGroup.of_card (n := 2) (by rw [KFacts.K412.card_eSix]; norm_num)
-  obtain ⟨g, hg⟩ := KFacts.K412.exists_conj_le_sylow htp
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow htp
     (hE0.toSylow (KFacts.K412.not_three_dvd_index_six KFacts.K412.card_eSix))
   have hgt : g * t * g⁻¹ ∈ KFacts.K412.eSix := by
     have : (MulAut.conj g).toMonoidHom t ∈ (zpowers t).map (MulAut.conj g).toMonoidHom :=

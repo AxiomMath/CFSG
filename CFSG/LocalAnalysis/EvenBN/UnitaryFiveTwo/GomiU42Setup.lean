@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -48,34 +49,11 @@ theorem normal_zpowers_e (h : GomiU42Setup B e t J₀ E₂) : (zpowers e).Normal
   rw [this]
   exact hn
 
-theorem card_sup_mul_card_inf_of_le_normalizer' {G : Type*} [Group G] [Finite G]
-    (H K : Subgroup G) (hK : K ≤ normalizer (H : Set G)) :
-    Nat.card (H ⊔ K : Subgroup G) * Nat.card (H ⊓ K : Subgroup G) =
-      Nat.card H * Nat.card K := by
-  have := normal_subgroupOf_of_le_normalizer hK
-  have := normal_subgroupOf_sup_of_le_normalizer hK
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient K H hK
-  have h1 := card_eq_card_quotient_mul_card_subgroup (H.subgroupOf K)
-  have h2 := card_eq_card_quotient_mul_card_subgroup (H.subgroupOf (K ⊔ H))
-  have h3 : Nat.card (H.subgroupOf K) = Nat.card (H ⊓ K : Subgroup G) := by
-    rw [← inf_subgroupOf_right]
-    exact Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv
-  have h4 : Nat.card (H.subgroupOf (K ⊔ H)) = Nat.card H :=
-    Nat.card_congr (subgroupOfEquivOfLe le_sup_right).toEquiv
-  have h5 : Nat.card (↥K ⧸ H.subgroupOf K) = Nat.card (↥(K ⊔ H) ⧸ H.subgroupOf (K ⊔ H)) :=
-    Nat.card_congr e.toEquiv
-  rw [sup_comm, h2, h4, ← h5, h1, h3]
-  ring
-
 @[expose] noncomputable def equivMapOfInjOn {G H : Type*} [Group G] [Group H] (f : G →* H)
     (K : Subgroup G) (hf : Set.InjOn f K) : K ≃* K.map f :=
   MulEquiv.ofBijective (f.subgroupMap K)
     ⟨fun x y hxy => Subtype.ext (hf x.2 y.2 (congrArg Subtype.val hxy)),
       f.subgroupMap_surjective K⟩
-
-theorem card_map_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (K : Subgroup G) (hf : Set.InjOn f K) : Nat.card (K.map f) = Nat.card K :=
-  (Nat.card_congr (equivMapOfInjOn f K hf).toEquiv).symm
 
 section Quot
 
@@ -191,7 +169,7 @@ theorem nonabelian_Jb (h : GomiU42Setup B e t J₀ E₂) :
 
 theorem card_Jb (h : GomiU42Setup B e t J₀ E₂) :
     Nat.card (J₀.map (QuotientGroup.mk' (zpowers e))) = 25920 := by
-  rw [card_map_of_injOn _ J₀ h.injOn_J₀]
+  rw [card_subgroup_map_eq_of_injOn _ J₀ h.injOn_J₀]
   exact h.card_J₀
 
 omit [Finite B] in
@@ -226,7 +204,7 @@ theorem inf_bar_eq_bot (h : GomiU42Setup B e t J₀ E₂) :
     refine mem_inf.2 ⟨mem_zpowers_iff.2 ⟨i, rfl⟩, ?_⟩
     have : t ^ i = j * ((t ^ i)⁻¹ * j)⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_right hj) (inv_mem (mem_sup_left hz))
+    exact mul_mem (Subgroup.mem_sup_right hj) (inv_mem (Subgroup.mem_sup_left hz))
   rw [h.inf_t, mem_bot] at ht
   rw [← map_zpow, ht, map_one]
   exact one_mem _
@@ -248,7 +226,7 @@ theorem card_centralizer_bar (h : GomiU42Setup B e t J₀ E₂) :
     rintro _ ⟨j, hj, rfl⟩
     have hjt : j * t = t * j := mem_centralizer_singleton_iff.1 (h.le_centralizer hj)
     rw [← map_mul, ← map_mul, hjt]
-  have key := card_sup_mul_card_inf_of_le_normalizer' (J₀.map (QuotientGroup.mk' (zpowers e)))
+  have key := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer (J₀.map (QuotientGroup.mk' (zpowers e)))
     (zpowers (QuotientGroup.mk' (zpowers e) t)) hn
   rw [sup_comm, inf_comm, h.inf_bar_eq_bot, Subgroup.card_bot, h.card_Jb, Nat.card_zpowers,
     h.orderOf_mk_t] at key
@@ -285,7 +263,7 @@ theorem exists_four_group (h : GomiU42Setup B e t J₀ E₂) :
       rw [← map_mul, ← map_mul, hcomm x (hP'E hx) y (hP'E hy)]
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_mul, hsq x (hP'E hx), map_one]
-  · rw [card_map_of_injOn _ P' (h.injOn_of_isPGroup hP'p), hP',
+  · rw [card_subgroup_map_eq_of_injOn _ P' (h.injOn_of_isPGroup hP'p), hP',
       card_map_of_injective C.subtype_injective, hP]
     norm_num
 

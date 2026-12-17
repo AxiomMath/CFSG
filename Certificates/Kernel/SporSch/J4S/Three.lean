@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.Spor.Loops
 meta import CFSG.Sporadic.Schreier.J4SThreeDataInputs
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -31,11 +33,6 @@ namespace CertificateChecks.KernelSporSch.J4Three
 open CFSG.KC.Enum CFSG.KS CFSG.KS.SporSch.C11
 open CFSG.Sporadic.J4Schreier CFSG.Sporadic.Schreier.PairText CFSG.Sporadic.SmallF2.Native
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.J4XY
-
-theorem beq_ne {k : Nat} (h : 0 < k) : Nat.beq k 0 = false :=
-  Bool.eq_false_iff.2 fun e => by have := Nat.eq_of_beq_eq_true e; omega
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
 
 theorem words_eq : q3Words = J4Q3T.ws.toArray := by
   rw [q3Words, J4Q3T.eq, CFSG.KS.SporSch.tokK_sound J4Q3T.tok]
@@ -109,16 +106,16 @@ theorem facts : (∀ i < 2, powCols (wordCols q3Words[i]!) q3Exps[i]! = q3Cols[i
   · rw [C_eq hk]
     refine ⟨(unpack11_bounded _).1, (unpack11_bounded _).2, fun hk0 => ?_, fun g hg => ?_⟩
     · have h := allN_spec par k hk
-      rw [show Nat.beq k 0 = false from beq_ne (by omega)] at h
+      rw [show Nat.beq k 0 = false from CFSG.tree_ne (by omega)] at h
       obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
-      have l1 := lt_of_blt h1
-      have l2 := lt_of_blt h3
+      have l1 := CFSG.lt_of_blt h1
+      have l2 := CFSG.lt_of_blt h3
       rw [P_get hk (by omega), P_get hk (by omega), C_eq (by omega), C_eq (by omega), comp_eq]
       exact ⟨l1, l2, (congrArg unpack11 (Nat.eq_of_beq_eq_true h4)).symm⟩
     · have h := allN_spec (allN_spec edge k hk) g hg
       obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-      have l1 := lt_of_blt h1
+      have l1 := CFSG.lt_of_blt h1
       rw [E_get hk hg, C_eq l1, C_eq (by omega), comp_eq]
       exact ⟨l1, (congrArg unpack11 (Nat.eq_of_beq_eq_true h2)).symm⟩
   · rw [C_eq (by omega), CFSG.KS.SporSch.C11.id_eq]
@@ -126,7 +123,7 @@ theorem facts : (∀ i < 2, powCols (wordCols q3Words[i]!) q3Exps[i]! = q3Cols[i
   · rw [C_eq (by omega), C_eq hk]
     exact ne_sound (allN_spec (allN_spec dist k hk) k' hk')
   · have h := allN_spec fix k hk
-    rw [show Nat.beq k 0 = false from beq_ne (by omega)] at h
+    rw [show Nat.beq k 0 = false from CFSG.tree_ne (by omega)] at h
     rw [C_eq hk]
     exact fixLe_sound h
 

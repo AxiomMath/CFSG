@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Lift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
 public import CFSG.GroupTheory.StronglyPEmbeddedRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +68,7 @@ theorem nineteen_seven_one_le_pRank_centralizer (D : Data G) {V₀ V : Subgroup 
   refine CFSG.SectionRank.le_pRank (p := 5)
     (H := D.M ⊓ centralizer ({v} : Set G))
     (E := Subgroup.zpowers ((x : ↥(centModInM D V₀ v)) : G)) (by norm_num)
-    (Subgroup.zpowers_le.2 hmem) (CFSG.Open.isElemAbelian_zpowers (p := 5) ?_) ?_
+    (Subgroup.zpowers_le.2 hmem) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 5) ?_) ?_
   · rw [← hxord]
     exact pow_orderOf_eq_one _
   · rw [Nat.card_zpowers, hxord, pow_one]
@@ -181,7 +182,7 @@ theorem nineteen_seven_noncyclic_cent_of_index (D : Data G) {q : ℕ} (hq : q.Pr
   refine ⟨X₁.map (F11.CElt D.M V₀ x.val).subtype, ?_, hX₁p.map _, ?_⟩
   · rintro _ ⟨c, hc, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (hX₁K hc)
-  · exact SpLift.not_isCyclic_map (F11.CElt D.M V₀ x.val).subtype
+  · exact not_isCyclic_map (F11.CElt D.M V₀ x.val).subtype
       (F11.CElt D.M V₀ x.val).subtype_injective hX₁c
 
 theorem nineteen_seven_noncyclic_cent_of_perfect_bar (D : Data G) {V₀ V : Subgroup G} {p : ℕ}

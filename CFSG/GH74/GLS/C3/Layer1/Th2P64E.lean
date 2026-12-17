@@ -24,7 +24,7 @@ theorem orderOf_mk_eq_two {K : Subgroup G} {x : G} (hx : x ∈ K) (hx2 : x * x =
     have h3 : x ∈ pPrimeCoreOf 2 K := ⟨_, h2, rfl⟩
     have h4 : orderOf x ∣ Nat.card (pPrimeCoreOf 2 K) := Subgroup.orderOf_dvd_natCard _ h3
     rw [hxo] at h4
-    have hodd := TwoThin.card_pPrimeCoreOf_odd K
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O K
     exact absurd (hodd.of_dvd_nat h4) (by decide)
 
 theorem exists_conj_of_isConj_kBar {K : Subgroup G} {a a' : G} (ha : a ∈ K) (ha' : a' ∈ K)
@@ -56,9 +56,9 @@ theorem exists_conj_of_isConj_kBar {K : Subgroup G} {a a' : G} (ha : a ∈ K) (h
     intro o ho
     have := TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hxK)
     exact (Subgroup.mem_normalizer_iff.1 this o).1 ho
-  obtain ⟨o, ho, hoeq⟩ := exists_conj_of_inv_mul_mem (TwoThin.card_pPrimeCoreOf_odd K) hx2 hx1 ha'2
+  obtain ⟨o, ho, hoeq⟩ := exists_conj_of_inv_mul_mem (Stage2.Signalizer.L52Two.odd_card_O K) hx2 hx1 ha'2
     ha'1 hn hO
-  have hoK : o ∈ K := TwoThin.pPrimeCoreOf_le K ho
+  have hoK : o ∈ K := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho
   refine ⟨o * c', K.mul_mem hoK c'.2, ?_⟩
   rw [hoeq]
   group
@@ -70,7 +70,7 @@ theorem card_inf_pPrimeCoreOf_eq {K P' : Subgroup G} (hP' : IsPGroup 2 ↥P') {g
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hP') ⟨g, hg⟩
   have hk' : orderOf g = 2 ^ k := by rw [← Subgroup.orderOf_mk g hg]; exact hk
   rw [hk'] at h1
-  have hodd := TwoThin.card_pPrimeCoreOf_odd K
+  have hodd := Stage2.Signalizer.L52Two.odd_card_O K
   by_contra hne
   have hk0 : k ≠ 0 := by
     rintro rfl
@@ -227,7 +227,7 @@ theorem isSylowOf_of_factor {M K D V : Subgroup G} (hKM : K ≤ M) (hDM : D ≤ 
       (Nat.card K * Nat.card D).factorization 2 := by rw [h]
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-  simp only [Finsupp.add_apply] at hfac
+  simp only [add_apply] at hfac
   have hP' : (Nat.card K).factorization 2 ≤ (Nat.card ↥(K ⊓ D)).factorization 2 := by
     unfold twoPartCard at hP
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hP

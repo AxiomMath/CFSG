@@ -3,6 +3,9 @@ module
 import CFSG.Adapters.StatedQuasisimple
 import CFSG.Open.StatedCenterThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LieType.Universal.SpecialLinear
 
 public section
 
@@ -121,12 +124,6 @@ private theorem k328r1p_shape {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
   · rw [k328r1p_emb2_cc]
     rfl
 
-private theorem k328r1p_mem_C_comm {F : Type} [Field F] {z₀ g : GL (Fin 4) F}
-    (hg : g ∈ StatedSL 4 F ⊓ Subgroup.centralizer {z₀}) :
-    (z₀ : Matrix (Fin 4) (Fin 4) F) * g = g * z₀ := by
-  have h : g * z₀ = z₀ * g := Subgroup.mem_centralizer_singleton_iff.mp hg.2
-  exact (congrArg (fun x : GL (Fin 4) F => (x : Matrix (Fin 4) (Fin 4) F)) h).symm
-
 private theorem k328r1p_exists_emb2 {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
     {z₀ g : GL (Fin 4) F}
     (hz : (z₀ : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal ![ω, ω, ω, 1])
@@ -210,7 +207,7 @@ private theorem k328r1p_Y_le_stdComp {F : Type} [Field F] {ω : F} {z₀ : GL (F
     (hperf : commutator ↥(StatedSL 3 F) = ⊤) :
     k328r1p_Y F ≤ stdComp (StatedSL 4 F) z₀ := by
   have h1 := Subgroup.map_commutator (StatedSL 3 F) (StatedSL 3 F) (k328r1p_iota F)
-  rw [commutator_self_of_perfect hperf] at h1
+  rw [commutator_self_eq_of_perfect hperf] at h1
   exact h1.le.trans (Subgroup.commutator_mono (k328r1p_Y_le_C hz) (k328r1p_Y_le_C hz))
 
 private theorem k328r1p_stdComp_eq_Y {F : Type} [Field F] {ω : F} (hω1 : ω ≠ 1)
@@ -235,20 +232,6 @@ private theorem k328r1p_omega_facts {F : Type} [Field F] [Fintype F] (hF : Finty
   refine ⟨by linear_combination (ω - 1) * hω, ?_⟩
   rintro rfl
   exact one_ne_zero (by linear_combination hω - h2)
-
-private theorem k328r1p_orderOf_diag {F : Type} [Field F] (g : GL (Fin 4) F) (v : Fin 4 → F)
-    (hg : (g : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal v) (h3 : ∀ i, v i ^ 3 = 1)
-    (i : Fin 4) (hi : v i ≠ 1) : orderOf g = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  refine orderOf_eq_prime ?_ ?_
-  · apply Units.ext
-    rw [Units.val_pow_eq_pow_val, hg, Matrix.diagonal_pow, Units.val_one]
-    have : v ^ 3 = 1 := funext fun j => by simpa using h3 j
-    rw [this, Matrix.diagonal_one']
-  · intro h1
-    apply hi
-    have := congrArg (fun m : GL (Fin 4) F => (m : Matrix (Fin 4) (Fin 4) F) i i) h1
-    simpa [hg] using this
 
 private theorem k328r1p_pos_basic {G : Type} [Group G] {H : Subgroup G} {z₀ : G} (hz₀ : z₀ ∈ H)
     (hzC : z₀ ∈ stdComp H z₀) (ho : orderOf z₀ = 3) :
@@ -293,7 +276,7 @@ private theorem k328r1p_quasi_fields {F : Type} [Field F] [Fintype F] (hF : Fint
   obtain ⟨e⟩ := he
   have hq := CFSG.Open.StatedAPI.isQuasisimple_statedSL_of_two_le (m := 2) (by norm_num) F
   have hcard : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF]
-  refine ⟨isQuasisimple_of_mulEquiv' e ⟨hq.1.1, hq.2.1⟩, ?_, ?_⟩
+  refine ⟨GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e ⟨hq.1.1, hq.2.1⟩, ?_, ?_⟩
   · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
     exact CFSG.Open.StatedCenterThree.card_center_statedSL_three (by rw [hcard])
   · have hcen : Subgroup.center (StatedSL 3 F) =
@@ -321,7 +304,7 @@ theorem row1_pos (F : Type) [Field F] [Fintype F] [DecidableEq F]
     rw [hstd]
     exact k328r1p_z_mem_Y hω3 hz
   have ho : orderOf z₀ = 3 :=
-    k328r1p_orderOf_diag z₀ ![ω, ω, ω, 1] hz (fun i => by fin_cases i <;> simp [hω3]) 0
+    k328r1f_orderOf_diag z₀ ![ω, ω, ω, 1] hz (fun i => by fin_cases i <;> simp [hω3]) 0
       (by simpa using hω1)
   obtain ⟨ha, hb, hc, hd⟩ := k328r1p_pos_basic hz₀ hzC ho
   have he : Nonempty (↥(StatedSL 3 F) ≃*

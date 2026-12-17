@@ -4,7 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSpor
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Model
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolution
-public import Certificates.Certificate5162
+import Certificates.Kernel.SporSch.Mathieu.M23OFacts
+public import Certificates.Data.Odd87F3M23
+public meta import Certificates.Data.Odd87F3M23
 
 public section
 
@@ -18,7 +20,7 @@ theorem m23_F3S :
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
   have hrows : Certificates.Odd87F3.rowsOK 23 m23Certificate [m23PermA, m23PermB]
-      (m23InvReps.getD 0 1) Certificates.Odd87F3.M23.rows = true := Certificates.certificate5162
+      (m23InvReps.getD 0 1) Certificates.Odd87F3.M23.rows = true := CertificateChecks.KernelSporSch.M23W.f3OK
   have := f3S_of_rowsOK_primes hn m23Certificate hQ m23_gens_mem hrows (ps := [3, 5, 7, 11, 23])
     (by decide) (by intro p hp; simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
                     rcases hp with rfl | rfl | rfl | rfl | rfl <;> norm_num)
@@ -31,7 +33,7 @@ theorem sporKL_M23 :
   obtain ⟨e⟩ := hY
   have e' : Y ≃* ↥NativeSporadic.M23 := e
   have hrec := m23_innerRecordsValid
-  refine false_of_F3_inner_model NativeSporadic.M23 e' m23_center_eq_bot' m23_mulAut_card
+  refine false_of_F3_inner_model NativeSporadic.M23 e' ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card
     [m23InvReps.getD 0 1] ?_ (ps := [3, 5, 7, 11, 23]) ?_ ?_ ?_ h
   · intro u hu hu2
     obtain ⟨r, hr, c, hc, hur⟩ := hrec.2.2 u hu hu2

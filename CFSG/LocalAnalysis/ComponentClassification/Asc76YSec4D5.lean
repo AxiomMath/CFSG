@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +17,7 @@ theorem exists_isDihedralRot_of_isCyclic (hΩ : Assumption41 Ω) {J K R U V : Su
     (hV2 : IsPGroup 2 V) (hVc : IsCyclic V) (hcard : Nat.card V = Nat.card U) :
     ∃ T, IsSylowOf 2 T J ∧ IsDihedralRot V T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T, hT, hVT⟩ := exists_isSylowOf_le hV2 hVJ
+  obtain ⟨T, hT, hVT⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV2 hVJ
   obtain ⟨V', hV'⟩ := Assumption41.exists_rot hΩ hJ hT
   have hidx : V.relIndex T = 2 := by
     have h1 := Subgroup.relIndex_mul_card V T
@@ -55,13 +56,13 @@ theorem conj_eq_inv_of_not_dStarAdj (h22 : Asc76Lemma22) (hΩ : Assumption41 Ω)
     ∀ u ∈ U, t * u * t⁻¹ = u⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set V : Subgroup G := zpowers t with hVdef
-  have hV2 : IsPGroup 2 V := isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
+  have hV2 : IsPGroup 2 V := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
   have hVle : V ≤ J ⊓ normalizer (L : Set G) :=
     (zpowers_le).mpr (mem_inf.mpr ⟨htJ, htL⟩)
   have hVcard : Nat.card V = 2 := by
     rw [hVdef, Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
-  obtain ⟨V₁, hV₁, hVV₁⟩ := exists_isSylowOf_le hV2 hVle
+  obtain ⟨V₁, hV₁, hVV₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV2 hVle
   have hV₁1 : V₁ ≠ ⊥ := by
     intro h
     rw [h] at hVV₁

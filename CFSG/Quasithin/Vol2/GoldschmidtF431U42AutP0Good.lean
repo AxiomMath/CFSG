@@ -74,7 +74,7 @@ theorem card_centralizer_fhat :
   have h := card_centralizer_mul_of_closed_class (Γ := ({x45, y45, f45} : Set P45))
     QA45_closure_eq.symm fhat_mem clsP_nodup clsP_conj fhat_mem_clsP clsP_closed
   have hl : clsP.length = 36 := by simp [clsP, clsW]
-  rw [hl, card_A] at h
+  rw [hl, RankThree.GF2n.Parrott.card_QA45] at h
   have h' : Nat.card (Subgroup.centralizer
       ({(⟨fhat, fhat_mem⟩ : ↥QA45.originalSubgroup)} : Set ↥QA45.originalSubgroup)) * 36 =
         51840 := h

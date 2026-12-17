@@ -177,3 +177,14 @@ variable {G : Type} [Group G]
             CFSG.pCore 2 ρ.range = ⊥
 
 end CFSG.ShultStronglyClosedTI.FinalChain
+
+end
+
+namespace CFSG.ShultStronglyClosedTI.FinalChain.FourSection
+variable {G : Type} [Group G]
+
+public theorem conjSet_one (S : Set G) : conjSet S 1 = S := by
+  ext x
+  simp only [conjSet, inv_one, one_mul, mul_one, Set.image_id']
+
+end CFSG.ShultStronglyClosedTI.FinalChain.FourSection

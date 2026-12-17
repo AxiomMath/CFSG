@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TriD4NCC0
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ExcNCRoots
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,10 +18,10 @@ theorem ggRootNoCentral_triD4_highRoot
     GGRootNoCentralAt (⊤ : Subgroup (twistedGroup σ))
       ((twistedDatum σ).rootGroup (highRoot .G2)) := by
   have hC0 := triD4_noCentral_C0 σ hf hK hσ
-  have h := ggRootNoCentralAt_top_map_mulEquiv
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv
     (Bridge.triD4BridgeEquiv σ hf hK hσ).symm hC0
   have hEq := Bridge.triD4BridgeEquiv_twistedRootGroup_highRoot σ hf hK hσ
-  rw [← hEq, GGRootNorm.map_symm_map] at h
+  rw [← hEq, map_symm_map_mulEquiv] at h
   exact h
 
 end CFSG.StandardType.LieKnownR2.TriD4.NC

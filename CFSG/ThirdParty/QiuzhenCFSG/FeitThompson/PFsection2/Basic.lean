@@ -197,19 +197,6 @@ public structure Hypothesis2 {G : Type u} [Group G] [Finite G]
     ∀ {a b : G}, a ∈ A → b ∈ A →
       Nat.Coprime (Nat.card (H a)) (Nat.card (centralizerIn L b))
 
-public theorem hypothesis2_of_subset {G : Type u} [Group G] [Finite G]
-    {A A1 : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) (hsub : A1 ⊆ A)
-    (hnorm : L ≤ setNormalizer A1) :
-    Hypothesis2 A1 L H where
-  subset_punctured a ha := h.subset_punctured a (hsub ha)
-  subset_L a ha := h.subset_L a (hsub ha)
-  L_le_normalizer := hnorm
-  G_conjugate_imp_L_conjugate ha hb hconj :=
-    h.G_conjugate_imp_L_conjugate (hsub ha) (hsub hb) hconj
-  centralizer_eq_product ha := h.centralizer_eq_product (hsub ha)
-  coprime_orders ha hb := h.coprime_orders (hsub ha) (hsub hb)
-
 @[expose] public def CFOn {G : Type u} [Group G] (L : Subgroup G) (A : Set G)
     (α : Section1.ClassFunction L) : Prop :=
   Section1.IsClassFunction α ∧ ∀ l : L, (l : G) ∉ A → α l = 0
@@ -345,5 +332,485 @@ defining equation on the product decomposition `M(B)=H(B)N_L(B)`.
 @[expose] public def transporterSet {G : Type u} [Group G]
     (g : G) (X : Set G) : Set G :=
   {x | conjBy x⁻¹ g ∈ X}
+
+end CFSG.Section2
+
+end
+
+namespace CFSG.Section10
+universe u
+
+/-- If `L = K ⋊ W` and no nonidentity element of the complement fixes a class
+function of `K`, then its inertia subgroup is exactly `K`. -/
+public theorem inertiaSubgroup_eq_of_semidirect_no_nontrivial_complement_fixed
+    {L : Type u} [Group L] [Finite L]
+    (K W : Subgroup L) [K.Normal]
+    (hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) K W)
+    {X : Section1.ClassFunction K}
+    (hXclass : Section1.IsClassFunction X)
+    (hnoFix :
+      ∀ g : L, g ∈ W → g ≠ 1 →
+        Section1.conjugateOnNormal K X g ≠ X) :
+    Section1.inertiaSubgroup K X = K := by
+  have hKleI : K ≤ Section1.inertiaSubgroup K X := by
+    intro x hx
+    change Section1.conjugateOnNormal K X x = X
+    funext h
+    have hclass := hXclass ⟨x, hx⟩ h
+    change X ⟨x * (h : L) * x⁻¹, _⟩ = X h at hclass
+    exact hclass
+  apply le_antisymm
+  · intro g hgI
+    rcases hsemi.mul_surjective g (by trivial) with ⟨k, hkK, w, hwW, hkw⟩
+    have hkI : k ∈ Section1.inertiaSubgroup K X := hKleI hkK
+    have hwI : w ∈ Section1.inertiaSubgroup K X := by
+      have :
+          k⁻¹ * g ∈ Section1.inertiaSubgroup K X :=
+        (Section1.inertiaSubgroup K X).mul_mem
+          ((Section1.inertiaSubgroup K X).inv_mem hkI) hgI
+      simpa [hkw, mul_assoc] using this
+    have hw1 : w = 1 := by
+      by_contra hwne
+      have hfixw : Section1.conjugateOnNormal K X w = X := by
+        simpa [Section1.inertiaSubgroup] using hwI
+      exact hnoFix w hwW hwne hfixw
+    have hgk : g = k := by
+      calc
+        g = k * w := hkw
+        _ = k := by simp [hw1]
+    simpa [hgk] using hkK
+  · exact hKleI
+
+end CFSG.Section10
+
+namespace CFSG.Section3
+universe u
+
+public theorem _root_.CFSG.Section5.isVirtualCharacter_zsmul_pf56
+    {G : Type u} [Group G] [Finite G]
+    (n : ℤ) {χ : Section1.ClassFunction G}
+    (hχ : Theory.Character.IsVirtualCharacter χ) :
+    Theory.Character.IsVirtualCharacter (n • χ) := by
+  classical
+  rcases hχ with ⟨r, m, k, ρ, rfl⟩
+  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
+  ext g
+  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
+
+end CFSG.Section3
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped IsMulCommutative
+open Section1
+
+public theorem step7_value_isIntegral_of_irreducible
+    {G : Type u} [Group G] [Finite G]
+    {psi : ClassFunction G}
+    (hpsi : IsIrreducibleCharacterOnGroup psi) (g : G) :
+    IsIntegral Int (psi g) := by
+  rcases hpsi with ⟨_n, rho, _hrho, hpsiEq⟩
+  rw [hpsiEq]
+  exact Theory.Character.representation_character_isIntegral (ρ := rho) g
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section2
+universe u
+
+public theorem internalSemidirectProduct_mul_unique
+    {G : Type u} [Group G] {C H K : Subgroup G}
+    (h : IsInternalSemidirectProduct C H K)
+    {h₁ h₂ k₁ k₂ : G}
+    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
+    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
+    (hmul : h₁ * k₁ = h₂ * k₂) :
+    h₁ = h₂ ∧ k₁ = k₂ := by
+  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
+    calc
+      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
+        simp [mul_assoc]
+      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
+        rw [hmul]
+      _ = k₂ * k₁⁻¹ := by
+        simp
+  have hmemH : h₂⁻¹ * h₁ ∈ H :=
+    H.mul_mem (H.inv_mem hh₂) hh₁
+  have hmemK : h₂⁻¹ * h₁ ∈ K := by
+    rw [hleft_eq_right]
+    exact K.mul_mem hk₂ (K.inv_mem hk₁)
+  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
+    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K :=
+      Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
+    simpa [h.inf_eq_bot] using hinf
+  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
+    simpa using hbot
+  have hh : h₁ = h₂ := by
+    calc
+      h₁ = h₂ * (h₂⁻¹ * h₁) := by
+        simp
+      _ = h₂ := by
+        simp [hh_eq_one]
+  have hk : k₁ = k₂ := by
+    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
+    simpa [hh, mul_assoc] using hmul'
+  exact ⟨hh, hk⟩
+
+end CFSG.Section2
+
+namespace CFSG.Section1
+universe u
+
+public theorem isIrreducibleCharacterOnGroup_conjugateCharacter
+    {G : Type u} [Group G] [Finite G]
+    {χ : ClassFunction G}
+    (hχ : IsIrreducibleCharacterOnGroup χ) :
+    IsIrreducibleCharacterOnGroup (conjugateCharacter χ) := by
+  rcases hχ with ⟨n, ρ, hρirr, hχchar⟩
+  refine ⟨Module.finrank ℂ (Module.Dual ℂ (Fin n → ℂ)),
+    standardizeRepresentation ρ.dual, ?_, ?_⟩
+  · exact standardizeRepresentation_irreducible ρ.dual
+      (representation_dual_irreducible_of ρ hρirr)
+  · calc
+      conjugateCharacter χ = conjugateCharacter ρ.character := by rw [hχchar]
+      _ = ρ.dual.character := conjugateCharacter_representationCharacter_eq_dual ρ
+      _ = (standardizeRepresentation ρ.dual).character := by
+            ext g
+            exact (standardizeRepresentation_character ρ.dual g).symm
+
+end CFSG.Section1
+
+namespace CFSG.Section12
+universe u
+
+/-- Dade transforms commute with complex conjugation. -/
+public theorem conjugateCharacter_dadeTransform
+    {G : Type u} [Group G]
+    {A : Set G} {L : Subgroup G}
+    (R : G → Subgroup G)
+    (hAL : ∀ a : G, a ∈ A → a ∈ L)
+    (α : Section1.ClassFunction L) :
+    Section1.conjugateCharacter (Section2.dadeTransform R hAL α) =
+      Section2.dadeTransform R hAL (Section1.conjugateCharacter α) := by
+  classical
+  ext g
+  by_cases hg : ∃ a ∈ A, ∃ h ∈ R a, Section2.conjugateIn g (a * h)
+  · simp [Section2.dadeTransform, hg, Section1.conjugateCharacter]
+  · simp [Section2.dadeTransform, hg, Section1.conjugateCharacter]
+
+end CFSG.Section12
+
+namespace CFSG.Section2
+universe u
+
+public theorem internalSemidirectProduct_left_normal {G : Type u} [Group G]
+    {C H K : Subgroup G} (h : IsInternalSemidirectProduct C H K) :
+    (H.subgroupOf C).Normal := by
+  refine ⟨?_⟩
+  intro y hyH x
+  rcases h.mul_surjective (x : G) x.2 with ⟨h0, hh0, k0, hk0, hx⟩
+  change ((x : G) * (y : G) * (x : G)⁻¹) ∈ H
+  rw [hx]
+  have hky : conjBy k0 (y : G) ∈ H :=
+    h.right_normalizes_left k0 hk0 (y : G) hyH
+  have hcalc :
+      h0 * k0 * (y : G) * (h0 * k0)⁻¹ =
+        h0 * conjBy k0 (y : G) * h0⁻¹ := by
+    simp [conjBy, mul_assoc]
+  rw [hcalc]
+  exact H.mul_mem (H.mul_mem hh0 hky) (H.inv_mem hh0)
+
+end CFSG.Section2
+
+namespace CFSG.Section2
+universe u
+
+public theorem conjugateIn_symm {G : Type u} [Group G] {a b : G}
+    (h : conjugateIn a b) :
+    conjugateIn b a := by
+  rcases h with ⟨x, hx⟩
+  refine ⟨x⁻¹, ?_⟩
+  have hx' := congrArg (fun t : G => x⁻¹ * t * x) hx
+  simpa [conjBy, mul_assoc] using hx'.symm
+
+end CFSG.Section2
+
+namespace CFSG.Section2
+universe u
+
+public theorem mem_elementCentralizer_commute {G : Type u} [Group G] {g c : G}
+    (hc : c ∈ elementCentralizer g) : g * c = c * g := by
+  unfold elementCentralizer at hc
+  rw [Subgroup.mem_centralizer_iff] at hc
+  exact hc g (by simp)
+
+end CFSG.Section2
+
+namespace CFSG.Section3
+universe u
+
+public theorem internalDirectProduct_mul_unique
+    {G : Type u} [Group G] {C H K : Subgroup G}
+    (h : Section2.IsInternalDirectProduct C H K)
+    {h₁ h₂ k₁ k₂ : G}
+    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
+    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
+    (hmul : h₁ * k₁ = h₂ * k₂) :
+    h₁ = h₂ ∧ k₁ = k₂ := by
+  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
+    calc
+      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
+        simp [mul_assoc]
+      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
+        rw [hmul]
+      _ = k₂ * k₁⁻¹ := by
+        simp
+  have hmemH : h₂⁻¹ * h₁ ∈ H := H.mul_mem (H.inv_mem hh₂) hh₁
+  have hmemK : h₂⁻¹ * h₁ ∈ K := by
+    rw [hleft_eq_right]
+    exact K.mul_mem hk₂ (K.inv_mem hk₁)
+  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
+    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K := Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
+    simpa [h.inf_eq_bot] using hinf
+  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
+    simpa using hbot
+  have hh : h₁ = h₂ := by
+    calc
+      h₁ = h₂ * (h₂⁻¹ * h₁) := by simp
+      _ = h₂ := by simp [hh_eq_one]
+  have hk : k₁ = k₂ := by
+    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
+    simpa [hh, mul_assoc] using hmul'
+  exact ⟨hh, hk⟩
+
+end CFSG.Section3
+
+namespace CFSG.Section2
+universe u
+
+public theorem conjBy_pow {G : Type u} [Group G] (x y : G) (n : ℕ) :
+    conjBy x (y ^ n) = conjBy x y ^ n := by
+  simp [conjBy]
+
+end CFSG.Section2
+
+namespace CFSG.Section2
+universe u
+
+public theorem conjugateIn_trans {G : Type u} [Group G] {a b c : G}
+    (hab : conjugateIn a b) (hbc : conjugateIn b c) :
+    conjugateIn a c := by
+  rcases hab with ⟨x, rfl⟩
+  rcases hbc with ⟨y, rfl⟩
+  refine ⟨y * x, ?_⟩
+  simp [conjBy, mul_assoc]
+
+end CFSG.Section2
+
+namespace CFSG.Section2
+universe u
+
+public theorem mem_elementCentralizer_of_conjBy_eq_self {G : Type u} [Group G]
+    {a g : G} (hga : conjBy g a = a) :
+    g ∈ elementCentralizer a := by
+  unfold elementCentralizer
+  rw [Subgroup.mem_centralizer_iff]
+  intro z hz
+  rw [Set.mem_singleton_iff] at hz
+  subst z
+  calc
+    a * g = conjBy g a * g := by rw [hga]
+    _ = g * a := by simp [conjBy, mul_assoc]
+
+end CFSG.Section2
+
+namespace CFSG.Section3
+
+end CFSG.Section3
+
+namespace CFSG.Section8
+universe u
+
+public theorem one_not_mem_dadeSupport_of_hypothesis2
+    {G : Type u} [Group G] [Finite G]
+    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
+    (h22 : Section2.Hypothesis2 A L H) :
+    (1 : G) ∉ Section2.dadeSupport A H := by
+  intro hmem
+  rcases hmem with ⟨a, ha, h0, hh0, hconj⟩
+  rcases hconj with ⟨x, hx⟩
+  have hprod : a * h0 = 1 := by
+    simpa [Section2.conjBy] using hx.symm
+  have haH : a ∈ H a := by
+    have hhInv : h0⁻¹ ∈ H a := (H a).inv_mem hh0
+    have ha_eq : a = h0⁻¹ := by
+      calc
+        a = a * 1 := by simp
+        _ = a * (h0 * h0⁻¹) := by simp
+        _ = (a * h0) * h0⁻¹ := by simp [mul_assoc]
+        _ = 1 * h0⁻¹ := by rw [hprod]
+        _ = h0⁻¹ := by simp
+    simpa [ha_eq] using hhInv
+  have haCent : a ∈ Section2.centralizerIn L a := by
+    refine ⟨h22.subset_L a ha, ?_⟩
+    change a ∈ Subgroup.centralizer ({a} : Set G)
+    rw [Subgroup.mem_centralizer_iff]
+    intro y hy
+    rw [Set.mem_singleton_iff] at hy
+    subst y
+    simp
+  have haInf : a ∈ H a ⊓ Section2.centralizerIn L a := ⟨haH, haCent⟩
+  have haBot : a ∈ (⊥ : Subgroup G) := by
+    simpa [(h22.centralizer_eq_product ha).inf_eq_bot] using haInf
+  exact h22.subset_punctured a ha (by simpa using haBot)
+
+end CFSG.Section8
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped BigOperators
+open Section1
+
+public theorem lemma_2_b_virtualCharacter_zsmul
+    {X : Type u} [Group X]
+    (z : ℤ) {chi : ClassFunction X}
+    (hchi : Theory.Character.IsVirtualCharacter chi) :
+    Theory.Character.IsVirtualCharacter ((z : ℂ) • chi) := by
+  classical
+  rcases hchi with ⟨r, m, k, rho, rfl⟩
+  refine ⟨r, fun i => z * m i, k, rho, ?_⟩
+  ext x
+  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
+
+end CFSG.BenderSuzuki.PFAppendixIV
+
+namespace CFSG.Section4Scratch
+universe u
+
+public theorem normalizesSet_subgroup_of_normal_pf45
+    {L : Type u} [Group L]
+    (K : Subgroup L) [K.Normal] (g : L) :
+    Section2.normalizesSet (K : Set L) g := by
+  intro x
+  constructor
+  · intro hx
+    have hx' : g⁻¹ * (g * x * g⁻¹) * g ∈ K := by
+      simpa [mul_assoc] using
+        (show K.Normal from inferInstance).conj_mem (g * x * g⁻¹) hx g⁻¹
+    simpa [Section2.conjBy, mul_assoc] using hx'
+  · intro hx
+    simpa [Section2.conjBy] using
+      (show K.Normal from inferInstance).conj_mem x hx g
+
+end CFSG.Section4Scratch
+
+namespace CFSG.Section9
+universe u
+
+public theorem internalSemidirectProduct_top_of_normal_isComplement'_sec9
+    {L : Type u} [Group L]
+    {H K : Subgroup L} [H.Normal]
+    (hcomp : H.IsComplement' K) :
+    Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) H K := by
+  refine ⟨by intro _ _; trivial, by intro _ _; trivial, ?_, ?_, ?_⟩
+  · intro k _ h hh
+    simpa [Section2.conjBy] using
+      (inferInstance : H.Normal).conj_mem h hh k
+  · apply le_antisymm
+    · intro x hx
+      exact (Subgroup.disjoint_def.mp hcomp.disjoint) hx.1 hx.2
+    · exact bot_le
+  · intro c _hc
+    rcases hcomp.2 c with ⟨⟨⟨h, hhH⟩, ⟨k, hkK⟩⟩, hck⟩
+    exact ⟨h, hhH, k, hkK, hck.symm⟩
+
+end CFSG.Section9
+
+namespace CFSG.Section10
+universe u
+
+public theorem isVirtualCharacter_intCast_smul_sec10
+    {G : Type u}
+    [Group G]
+    [Finite G]
+    {χ : Section1.ClassFunction G}
+    (n : ℤ)
+    (hχ : Theory.Character.IsVirtualCharacter χ) :
+    Theory.Character.IsVirtualCharacter ((n : ℂ) • χ) := by
+  classical
+  rcases hχ with ⟨r, m, k, ρ, rfl⟩
+  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
+  ext g
+  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
+
+end CFSG.Section10
+
+namespace CFSG.Section2
+universe u
+
+public theorem conjBy_mem_H_of_mem_elementCentralizer {G : Type u} [Group G] [Finite G]
+    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
+    (h : Hypothesis2 A L H) {a g u : G}
+    (ha : a ∈ A) (hg : g ∈ elementCentralizer a) (hu : u ∈ H a) :
+    conjBy g u ∈ H a := by
+  let C := elementCentralizer a
+  have hprod := h.centralizer_eq_product ha
+  have : ((H a).subgroupOf C).Normal := by
+    simpa [C] using internalSemidirectProduct_left_normal hprod
+  have hmem :=
+    (inferInstance : ((H a).subgroupOf C).Normal).conj_mem
+      (⟨u, hprod.left_le hu⟩ : C) hu (⟨g, hg⟩ : C)
+  change (((⟨g, hg⟩ : C) * (⟨u, hprod.left_le hu⟩ : C) *
+    (⟨g, hg⟩ : C)⁻¹ : C) : G) ∈ H a at hmem
+  simpa [C, conjBy, mul_assoc] using hmem
+
+end CFSG.Section2
+
+namespace CFSG.Section5
+
+public theorem scalarProduct_sub_right_pf53
+    {G : Type*} [Finite G] (φ ψ1 ψ2 : Section1.ClassFunction G) :
+    Section1.scalarProduct G φ (ψ1 - ψ2) =
+      Section1.scalarProduct G φ ψ1 - Section1.scalarProduct G φ ψ2 := by
+  calc
+    Section1.scalarProduct G φ (ψ1 - ψ2)
+        = Section1.scalarProduct G φ (ψ1 + (-1 : ℂ) • ψ2) := by
+            congr 1
+            ext g
+            simp [sub_eq_add_neg]
+    _ = Section1.scalarProduct G φ ψ1 +
+          Section1.scalarProduct G φ ((-1 : ℂ) • ψ2) := by
+            rw [Section3.sp_add_right]
+    _ = Section1.scalarProduct G φ ψ1 - Section1.scalarProduct G φ ψ2 := by
+          rw [Section1.scalarProduct_smul_right]
+          simp [sub_eq_add_neg]
+
+end CFSG.Section5
+
+namespace CFSG.Section2
+universe u
+
+public theorem conjBy_mem_cosetProduct_of_mem_elementCentralizer'
+    {G : Type u} [Group G] [Finite G]
+    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
+    (h : Hypothesis2 A L H) {a g z : G}
+    (ha : a ∈ A) (hg : g ∈ elementCentralizer a)
+    (hz : z ∈ cosetProduct a (H a)) :
+    conjBy g z ∈ cosetProduct a (H a) := by
+  rcases hz with ⟨s, hs, u, hu, rfl⟩
+  rw [Set.mem_singleton_iff] at hs
+  subst s
+  refine ⟨a, by simp, conjBy g u, conjBy_mem_H_of_mem_elementCentralizer h ha hg hu, ?_⟩
+  calc
+    conjBy g (a * u) = conjBy g a * conjBy g u := by
+      simp [conjBy, mul_assoc]
+    _ = a * conjBy g u := by
+      rw [show conjBy g a = a by
+        calc
+          conjBy g a = g * a * g⁻¹ := rfl
+          _ = a * g * g⁻¹ := by rw [mem_elementCentralizer_commute hg]
+          _ = a := by simp [mul_assoc]]
 
 end CFSG.Section2

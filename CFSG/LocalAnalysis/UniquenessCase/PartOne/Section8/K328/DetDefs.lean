@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Leaves
 import CFSG.Adapters.LieModelOrders
 import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,16 +22,12 @@ private theorem k328dpc_card_psu_three_eight {G : Type} [Group G]
   rw [h.card_eq_lieOrd (by norm_num)]
   decide +kernel
 
-private theorem k328dpc_card_eq_mul {K : Type} [Group K] (X : Subgroup K) :
-    Nat.card X = Nat.card (X ⧸ Subgroup.center X) * Nat.card (Subgroup.center X) :=
-  Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X)
-
 theorem k328det_posCard :
     ∀ (K : Type) [Group K] [Finite K] (Z X : Subgroup K), Pos K Z X →
       Nat.card X = 60480 ∨ Nat.card X = 16547328 := by
   intro K _ _ Z X hp
   obtain ⟨-, -, -, -, -, hcen, hlie⟩ := hp
-  rw [k328dpc_card_eq_mul X, hcen]
+  rw [card_eq_mul_center X, hcen]
   rcases hlie with hl | hl
   · exact Or.inl (by rw [hl.card_psl_three_four])
   · exact Or.inr (by rw [k328dpc_card_psu_three_eight hl])

@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,21 +46,21 @@ theorem simple_normalizes_of_commuting_conj_dvd {G : Type} [Group G] [Finite G]
       exact hcomm g₁ g₁.2 g₂ g₂.2 hne a ha b hb
     · intro A hA
       obtain ⟨g, rfl⟩ := (hS A).1 hA
-      rw [card_map_conj, card_center_map_conj]
+      rw [card_map_mulAutConj, card_center_map_conj]
       exact hJ
   let : MulAction ↥H ↥S :=
     { smul := fun h A => ⟨A.1.map (MulAut.conj (h : G)).toMonoidHom, by
         obtain ⟨g, hg⟩ := (hS A.1).1 A.2
-        exact (hS _).2 ⟨h * g, by rw [← hg]; exact map_conj_mul J h g⟩⟩
-      one_smul := fun A => Subtype.ext (map_conj_one A.1)
-      mul_smul := fun h₁ h₂ A => Subtype.ext (map_conj_mul A.1 h₁ h₂) }
+        exact (hS _).2 ⟨h * g, by rw [← hg]; exact conj_map_mul J h g⟩⟩
+      one_smul := fun A => Subtype.ext (conj_map_one A.1)
+      mul_smul := fun h₁ h₂ A => Subtype.ext (conj_map_mul A.1 h₁ h₂) }
   rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hH (MulAction.toPermHom ↥H ↥S).ker _
     with hbot | htop
   · have hdvd := Subgroup.card_dvd_of_injective _ ((MonoidHom.ker_eq_bot_iff _).1 hbot)
     rw [Nat.card_perm, Nat.card_eq_finsetCard] at hdvd
     exact absurd hdvd (hk S.card hpow)
   · intro h hh j hj
-    have hJS : J ∈ S := (hS J).2 ⟨1, map_conj_one J⟩
+    have hJS : J ∈ S := (hS J).2 ⟨1, conj_map_one J⟩
     have hker : (⟨h, hh⟩ : ↥H) ∈ (MulAction.toPermHom ↥H ↥S).ker := by
       rw [htop]
       exact Subgroup.mem_top _
@@ -63,7 +68,7 @@ theorem simple_normalizes_of_commuting_conj_dvd {G : Type} [Group G] [Finite G]
       congrArg (fun σ : Equiv.Perm ↥S => σ ⟨J, hJS⟩) (MonoidHom.mem_ker.1 hker)
     have hJ' : J.map (MulAut.conj h).toMonoidHom = J := congrArg Subtype.val hfix
     have hmem : h * j * h⁻¹ ∈ J.map (MulAut.conj h).toMonoidHom := by
-      rw [mem_map_conj_iff, show h⁻¹ * (h * j * h⁻¹) * h = j by group]
+      rw [mem_conj_map, show h⁻¹ * (h * j * h⁻¹) * h = j by group]
       exact hj
     rwa [hJ'] at hmem
 
@@ -86,7 +91,7 @@ theorem false_of_inverted_component {G : Type} [Group G] [Finite G] {s α : G}
       exact hHs g hg
   have hconjComp : ∀ g ∈ H, GLAPComponent 3 C (J.map (MulAut.conj g).toMonoidHom) := by
     intro g hg
-    rw [map_conj_eq_gLBConj_inv]
+    rw [LocalAnalysis.GLTheoremA.S11.lemma117_map_conj_eq_GLBConj_inv]
     exact glaPComponent_gLBConj_of_mem hJ (C.inv_mem (hHC g hg))
   have hcomm_of_ne : ∀ {A B : Subgroup G}, GLAPComponent 3 C A → GLAPComponent 3 C B → A ≠ B →
       ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
@@ -117,7 +122,7 @@ theorem glaPComponent_of_isComponentOf_of_core_eq_bot {G : Type} [Group G] [Fini
   refine ⟨hJ.1, hJ.2.1, ⟨le_top, barX_isSubnormal_top 3 hJ.2.1, ?_⟩, ?_⟩
   · let e : ↥J ≃* ↥(barX 3 C J) :=
       (Subgroup.subgroupOfEquivOfLe hJ.1).symm.trans (Subgroup.equivMapOfInjective _ _ hinj)
-    exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hJ.2.2
+    exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hJ.2.2
   · intro J' hlt _ heq
     have h1 : J'.subgroupOf C = J.subgroupOf C := Subgroup.map_injective hinj heq
     have h2 : J' = J := by
@@ -126,40 +131,12 @@ theorem glaPComponent_of_isComponentOf_of_core_eq_bot {G : Type} [Group G] [Fini
         Subgroup.map_subgroupOf_eq_of_le hJ.1] at this
     exact hlt.ne h2
 
-theorem bmInv_map_centralizer_singleton {S S' : Type*} [Group S] [Group S'] (φ : S ≃* S')
-    (s : S) : (Subgroup.centralizer ({s} : Set S)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ s} : Set S') := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map φ.toMonoidHom
-  · intro hy
-    refine ⟨φ.symm y, φ.injective ?_, φ.apply_symm_apply y⟩
-    simpa [map_mul] using hy.eq
-
 theorem bmInv_isComponentOf_map {S S' : Type*} [Group S] [Group S'] (φ : S ≃* S') {s : S}
     {K : Subgroup S} (hK : IsComponentOf K (Subgroup.centralizer ({s} : Set S))) :
     IsComponentOf (K.map φ.toMonoidHom) (Subgroup.centralizer ({φ s} : Set S')) := by
-  rw [← bmInv_map_centralizer_singleton φ s]
+  rw [← map_centralizer_singleton_eq φ s]
   exact ⟨Subgroup.map_mono hK.1, hK.2.1.map φ.toMonoidHom,
     CFSG.Open.IsQuasisimple.of_mulEquiv (K.equivMapOfInjective _ φ.injective).symm hK.2.2⟩
-
-theorem bmInv_hat_of_mulEquiv {X X' Q : Type*} [Group X] [Group X'] [Group Q] (e : X ≃* X')
-    (h : commutator X = ⊤ ∧ Nat.card (Subgroup.center X) = 3 ∧
-      Nonempty ((X ⧸ Subgroup.center X) ≃* Q)) :
-    commutator X' = ⊤ ∧ Nat.card (Subgroup.center X') = 3 ∧
-      Nonempty ((X' ⧸ Subgroup.center X') ≃* Q) := by
-  obtain ⟨hc, hcard, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center X).map e.toMonoidHom = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ?_, ⟨(QuotientGroup.congr _ _ e hcen).symm.trans f⟩⟩
-  · have h1 := congrArg (Subgroup.map e.toMonoidHom) hc
-    rw [commutator, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at h1
-    rw [commutator]
-    exact h1
-  · rw [← hcen, Subgroup.card_map_of_injective e.injective, hcard]
 
 theorem exists_noncomm_of_perfect_center_card_three {X : Type*} [Group X]
     (hperf : commutator X = ⊤) (hZ : Nat.card (Subgroup.center X) = 3) :

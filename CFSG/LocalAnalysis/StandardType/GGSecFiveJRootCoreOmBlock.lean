@@ -90,13 +90,13 @@ theorem jcoreOm_special {n p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] 
   have hm : 2 ≤ primaryMultiplicity x.toLinearMap (X - C (μ : F)) := by
     have hpos := hx.primaryMultiplicity_pos hh
     have hne : primaryMultiplicity x.toLinearMap (X - C (μ : F)) ≠ 1 := fun h' =>
-      CFSG.RankThree.PartOne.KCOrthogonal.ne_bot_of_isQuasisimple hq
+      LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
         (hx.specialBlock_eq_bot_of_finrank_eq_one hh h')
     omega
   have hW : ∀ v, v ∈ primaryComponent x.toLinearMap (X - C (μ : F)) ↔ x v = (μ : F) • v := by
     intro v
     rw [mem_primaryComponent, map_sub, aeval_X, aeval_C, LinearMap.sub_apply,
-      Module.algebraMap_end_apply, sub_eq_zero, LinearEquiv.coe_coe]
+      Module.algebraMap_end_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap]
   have hcard := jcoreOm_finrank_eigen hxa (μ : F) hW
   rw [finrank_primaryComponent, natDegree_X_sub_C, one_mul] at hcard
   have h2 : 1 < Nat.card {c // ((Sum.elim a (fun k => (a k)⁻¹) c : Fˣ) : F) = μ} := by

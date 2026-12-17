@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a_2
 
 public section
 
@@ -9,50 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
-
-private theorem s16h_perm_eq_one_of_fixes {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)}
-    (hgen : (⨆ X ∈ conjSubs A (commSub (⊤ : Subgroup W) L), X) = ⊤)
-    (h2 : ∀ g ∈ A, g ∉ normalizer (L : Set (MulAut W)) →
-      ⁅L, L.map (MulAut.conj g).toMonoidHom⁆ = ⊥ ∧
-        commSub (commSub (⊤ : Subgroup W) L) (L.map (MulAut.conj g).toMonoidHom) = ⊥)
-    {l : MulAut W} (hl : l ∈ L)
-    (hfix : ∀ u ∈ commSub (⊤ : Subgroup W) L, l u = u) : l = 1 := by
-  have hF : fixV (Subgroup.zpowers l) = ⊤ := by
-    rw [← top_le_iff, ← hgen]
-    apply iSup_le
-    intro X
-    apply iSup_le
-    intro hX
-    obtain ⟨a, ha, rfl⟩ := hX
-    intro u hu
-    rw [mem_fixV_zpowers_iff_apply]
-    obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hu
-    by_cases haN : a ∈ normalizer (L : Set (MulAut W))
-    · have haw : a w ∈ commSub (⊤ : Subgroup W) L :=
-        commSub_top_map151b (X := L) (Y := L) (g := a)
-          (fun x hx => (Subgroup.mem_normalizer_iff.mp haN x).mp hx) w hw
-      exact hfix (a w) haw
-    · have hainvN : a⁻¹ ∉ normalizer (L : Set (MulAut W)) := by
-        intro hcon
-        exact haN ((normalizer (L : Set (MulAut W))).inv_mem hcon)
-      have hbot := (h2 a⁻¹ (A.inv_mem ha) hainvN).2
-      have hle := commSub_eq_bot_iff.mp hbot
-      have hy : (MulAut.conj a⁻¹).toMonoidHom l ∈ L.map (MulAut.conj a⁻¹).toMonoidHom :=
-        Subgroup.mem_map_of_mem (MulAut.conj a⁻¹).toMonoidHom hl
-      have hconj : (MulAut.conj a⁻¹).toMonoidHom l = a⁻¹ * l * a := rfl
-      have hfixy : (a⁻¹ * l * a) w = w := by
-        rw [← hconj]
-        exact (mem_fixV.mp (hle hw)) _ hy
-      have h1 : a⁻¹ (l (a w)) = w := by
-        simpa [MulAut.mul_apply] using hfixy
-      have h2' : l (a w) = a w := by
-        have := congrArg (fun z => a z) h1
-        rwa [MulAut.apply_inv_self] at this
-      exact h2'
-  ext v
-  have hv : v ∈ fixV (Subgroup.zpowers l) := by rw [hF]; trivial
-  simpa using (mem_fixV_zpowers_iff_apply.mp hv)
 
 theorem s16h_sSupIndep_conj_of_conc {W : Type} [CommGroup W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (h : Conc4_136W A t L) :
@@ -145,16 +102,6 @@ theorem s16h_sSupIndep_conj_of_conc {W : Type} [CommGroup W] {A L : Subgroup (Mu
     exact a.injective h1
   have hl1 : l = 1 := s16h_perm_eq_one_of_fixes h.1 h.2.1 hl hfixl
   rw [← hl_eq, hl1, map_one]
-
-private theorem s16h_isElemAbelian_of_card_eq_prime {A : Type*} [Group A] {p : ℕ}
-    (hp : p.Prime) {H : Subgroup A} (hH : Nat.card ↥H = p) : IsElemAbelian p H := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : IsCyclic ↥H := isCyclic_of_prime_card hH
-  refine ⟨inferInstance, ?_⟩
-  intro x hx
-  have h := pow_card_eq_one' (G := ↥H) (x := ⟨x, hx⟩)
-  rw [hH] at h
-  simpa using Subtype.ext_iff.mp h
 
 theorem s16h_closure_inf_commutator {A : Type*} [Group A] [Finite A] {Mb Lb : Subgroup A}
     {p : ℕ} (hp : p.Prime) (hLb : Nat.card ↥Lb = p) (hLM : Lb ≤ Mb)

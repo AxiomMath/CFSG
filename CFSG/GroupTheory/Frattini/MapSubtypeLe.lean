@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -84,7 +86,7 @@ private theorem commutator_mem_frattini_map_of_le_sup {W R P H : Subgroup G}
     congrArg Subtype.val ((IsMulCommutative.is_comm (M := R)).comm ⟨r, hr⟩ ⟨s, hs⟩)
   have hcommut : ⁅x, y⁆ = ⁅p, q⁆ := by
     rw [← hxrp, ← hysq,
-      CFSG.GroupTheory.commutatorElement_mul_of_commute (A := R) (B := P) hcomm hr hs hp hq,
+      commutatorElement_mul_ch615 (M := R) (N := P) hcomm hr hs hp hq,
       commutatorElement_eq_one_iff_mul_comm.mpr hrs, one_mul]
   rw [hcommut]
   have : Fact (IsPGroup 2 ↥P) := ⟨hW2.to_le (hW.symm ▸ le_sup_right)⟩

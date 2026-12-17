@@ -25,6 +25,7 @@ public import Certificates.Certificate116
 public import Certificates.Certificate119
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -46,12 +47,12 @@ variable {n : ℕ} {K : Type} [Field K]
 theorem slEnd_mul (A B : Matrix.SpecialLinearGroup (Fin n) K) :
     slEnd (A * B) = slEnd A * slEnd B := by
   unfold slEnd
-  rw [map_mul, Units.val_mul, Matrix.toLin'_mul]
+  rw [map_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   rfl
 
 theorem slEnd_one : slEnd (1 : Matrix.SpecialLinearGroup (Fin n) K) = 1 := by
   unfold slEnd
-  rw [map_one, Units.val_one, Matrix.toLin'_one]
+  rw [map_one, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 theorem slEnd_pow (A : Matrix.SpecialLinearGroup (Fin n) K) (k : ℕ) :
@@ -85,14 +86,6 @@ theorem blkSL_quasisimple [Finite K] {hsq : Squarefree (minpoly K (slEnd A))}
     (Subgroup.equivMapOfInjective (blkSL hsq b) Matrix.SpecialLinearGroup.toGL
       Matrix.SpecialLinearGroup.toGL_injective).trans (MulEquiv.subgroupCongr (blkSL_map hb))
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_blockImage_of_good hsq b hb)
-
-theorem toGL_mem_centralizer {G : Matrix.SpecialLinearGroup (Fin n) K}
-    (hG : G ∈ Subgroup.centralizer ({A} : Set (Matrix.SpecialLinearGroup (Fin n) K))) :
-    Matrix.SpecialLinearGroup.toGL G ∈
-      Subgroup.centralizer ({Matrix.SpecialLinearGroup.toGL A} : Set (GL (Fin n) K)) := by
-  have hG' : Commute G A := Subgroup.mem_centralizer_singleton_iff.mp hG
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact hG'.map Matrix.SpecialLinearGroup.toGL
 
 theorem blockImage_le_centralizer {hsq : Squarefree (minpoly K (slEnd A))}
     (b : primaryFactors (slEnd A)) :

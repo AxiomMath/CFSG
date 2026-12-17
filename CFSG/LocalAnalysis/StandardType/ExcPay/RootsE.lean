@@ -13,11 +13,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.PartOne.KE8F Matrix
   CFSG.LieType.Steinberg.Adjoint
 
-private lemma excPayR_symmetrizedCartan_eq_cartan {τ : Tag}
-    (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : τ.symmetrizedCartan = τ.cartan := by
-  rcases hτ with rfl | rfl | rfl <;>
-    simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 private lemma excPayR_posDef_cartan {τ : Tag}
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
     (τ.cartan.map (Int.cast : ℤ → ℚ)).PosDef := by
@@ -161,17 +156,6 @@ private lemma excPayR_form_add_self {τ : Tag}
     excPayR_form_comm hpd y x]
   ring
 
-private lemma excPayR_rootChar_mulSingle {τ : Tag} {K : Type} [Field K]
-    (j : Fin τ.rank) (ζ : Kˣ) (v : Fin τ.rank → ℤ) :
-    CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar (Pi.mulSingle j ζ) v =
-      ζ ^ v j := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar, Finset.prod_eq_single j]
-  · simp
-  · intro i _ hi
-    rw [Pi.mulSingle_eq_of_ne hi, _root_.one_zpow]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
 private lemma excPayR_exists_abs_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℤ) :
     ∃ c : ℤ, (p : ℤ) ∣ n - c ∧ 2 * |c| ≤ (p : ℤ) - 1 := by
   have hp_pos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast hp.pos
@@ -227,7 +211,7 @@ private lemma excPayR_dvd_of_rootChar_eq_one {τ : Tag} {p : ℕ} (hp : p.Prime)
     · exact Pi.mulSingle_eq_of_ne (M := fun _ => GGLˣ) (i := j) (i' := k) hjk.symm ζ₀
   have h1 := hker a ha_mem
   have h2 : CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar a α =
-      ζ₀ ^ α j := excPayR_rootChar_mulSingle j ζ₀ α
+      ζ₀ ^ α j := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv j ζ₀ α
   rw [h2] at h1
   exact (IsPrimitiveRoot.zpow_eq_one_iff_dvd hζprim (α j)).mp h1
 
@@ -469,20 +453,6 @@ private lemma excPayR_iform_eq_form {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ 
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       ring
 
-private lemma excPayR_iform_single_self {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    (i : Fin τ.rank) : @iform τ (Pi.single i 1) (Pi.single i 1) = 2 := by
-  rw [excPayR_iform_eq_form hτ, excPayR_form_single_single]
-
-private lemma excPayR_iform_single_pair {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
-    (i j : Fin τ.rank) : @iform τ (Pi.single i 1) (Pi.single j 1) = τ.cartan i j := by
-  rw [excPayR_iform_eq_form hτ, excPayR_form_single_left τ i (Pi.single j 1)]
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro l _ hl
-    simp [hl]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
 private theorem excPayR_isA2Pair_simple {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {i j : Fin τ.rank} (h : excPayR_coxeter τ i j = 3) :
     CFSG.HardMathSupport.Timmesfeld.CrossChar.IsA2Pair (τ := τ)
@@ -502,8 +472,8 @@ private theorem excPayR_isA2Pair_simple {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 
         exact absurd (Finset.mem_univ j) h
     rwa [h2] at h1
   exact ⟨IsRoot.basis (τ := τ) i, IsRoot.basis (τ := τ) j, hroot_add,
-    by rw [excPayR_iform_single_self hτ j, excPayR_iform_single_self hτ i],
-    by rw [excPayR_iform_single_pair hτ i j, hcart, excPayR_iform_single_self hτ i]
+    by rw [PhiTwoRootGen.iform_single_self_E hτ j, PhiTwoRootGen.iform_single_self_E hτ i],
+    by rw [TableCRes.famProper_iform_single_single hτ i j, hcart, PhiTwoRootGen.iform_single_self_E hτ i]
        norm_num⟩
 
 private theorem excPayR_orth_simple {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -513,7 +483,7 @@ private theorem excPayR_orth_simple {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ 
         α ⬝ᵥ (τ.symmetrizedCartan *ᵥ β) = 0 := by
   have hzero : τ.cartan i j = 0 := excPayR_cartan_eq_zero_of_coxeter hτ i j hij h
   have hpd := excPayR_posDef_cartan hτ
-  have hsymm : τ.symmetrizedCartan = τ.cartan := excPayR_symmetrizedCartan_eq_cartan hτ
+  have hsymm : τ.symmetrizedCartan = τ.cartan := LieType.Chevalley.symmetrizedCartan_eq_of_E hτ
   have hdot : ∀ x y : Fin τ.rank → ℤ,
       x ⬝ᵥ (τ.symmetrizedCartan *ᵥ y) = excPayR_form τ x y := by
     intro x y

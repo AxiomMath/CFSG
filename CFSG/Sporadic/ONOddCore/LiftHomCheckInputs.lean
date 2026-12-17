@@ -1,7 +1,7 @@
 module
+public import CFSG.Sporadic.ONOddCore.LiftCheckInputs
+public meta import CFSG.Sporadic.ONOddCore.LiftCheckInputs
 
-public import CFSG.Sporadic.ONOddCore.LiftCheck
-public meta import CFSG.Sporadic.ONOddCore.LiftCheck
 
 public section
 

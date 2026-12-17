@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.SortTreeChunks
+import CFSG.Init.Core
 
 public section
 
@@ -26,7 +27,7 @@ theorem sl_add {P : ℕ → Bool} {a m b : ℕ} (ha : ∀ c < a, P c = true)
 theorem closeOK_of_chunks {act : ℕ → ℕ → ℕ} {ng : ℕ} {rec : ℕ → ℕ} {E : ℕ → ℕ → ℕ}
     {n wv B C : ℕ} (hcov : n ≤ C * B) (hc : ∀ c < C, closeChunk act ng rec E n wv B c = true) :
     closeOK act ng rec E n wv B C = true := by
-  rw [closeOK, andB_true_iff, ble_iff, allN_iff]
+  rw [closeOK, andB_true_iff, ble_gl, allN_iff]
   exact ⟨hcov, hc⟩
 
 end CFSG.KC.SortTree

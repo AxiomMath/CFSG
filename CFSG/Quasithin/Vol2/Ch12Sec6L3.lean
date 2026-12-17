@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6T2K
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
 public import CFSG.Quasithin.Vol2.Ch12Sec6T2Stmts
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NNK
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,7 +30,7 @@ theorem false_of_nine_le {A B : Subgroup G} (hA : IsElemAbelian 3 A) (hcA : Nat.
   obtain ⟨a, ha⟩ := exists_ne (1 : ↥A)
   obtain ⟨e, he⟩ := hB ⟨a, hAB a.2⟩
   have he' : (a : G) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  exact ha (Subtype.ext (Sec1211Kv.eq_one_of_two_three he' (hA.2 _ a.2)))
+  exact ha (Subtype.ext (cube_two_pow_eq_one he' (hA.2 _ a.2)))
 
 theorem exists_psiLv (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V) {v : G}
     (hv : v ∈ V) (hβ : F.β ⟨v, hv⟩ = QuotientGroup.mk (pe 0 1)) :
@@ -133,7 +135,7 @@ theorem eq_one_of_comm_mem (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp12
     have haC := (S126L19a.psi_eq_one_iff F hH al).1 hq
     obtain ⟨k, hk⟩ := isPGroup_CL h1222 hH ⟨a, hLvL ha, haC⟩
     have hk' : a ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    exact Sec1211Kv.eq_one_of_two_three hk' ha3
+    exact cube_two_pow_eq_one hk' ha3
   · exfalso
     have h0 := (mem_A6s.1 (psiP_mem_A6s h1222 F hH hv hβ (l := al) ha)).1
     rw [h1] at h0
@@ -274,7 +276,7 @@ theorem false_of_map_sl2 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
     obtain ⟨e, he⟩ := hφ ⟨x, hx⟩
     have he' : (x : G) ^ 2 ^ e = 1 := by
       simpa using congrArg (fun z : ↥φ.ker => ((z : ↥(Lv L v)) : G)) he
-    exact Sec1211Kv.eq_one_of_two_three he' (hA.2 _ hxA)
+    exact cube_two_pow_eq_one he' (hA.2 _ hxA)
   set Φ := ψ.comp φ with hΦ
   set K₀ : Subgroup G := Φ.ker.map (Lv L v).subtype with hK₀
   have hK₀L : K₀ ≤ Lv L v := Subgroup.map_subtype_le _
@@ -323,7 +325,7 @@ theorem false_of_map_sl2 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
     have : Group.IsSolvable ↥φ.range :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hR)
         (Subgroup.inclusion_injective hR)
-    have hR1 := CFSG.LieType.SteinbergBR.eq_bot_of_perfect_of_isSolvable hRp
+    have hR1 := eq_bot_of_perfect_of_isSolvable hRp
     obtain ⟨a, ha⟩ := hAne
     apply ha
     have hφa : φ (Subgroup.inclusion hALv a) = 1 := by
@@ -340,7 +342,7 @@ theorem false_of_map_sl2 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
     have hmem : (a : G) ∈ K₀ := ⟨Subgroup.inclusion hALv a, ha, rfl⟩
     obtain ⟨e, he⟩ := h ⟨a, hmem⟩
     have he' : (a : G) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-    exact Subtype.ext (Sec1211Kv.eq_one_of_two_three he' (hA.2 _ a.2))
+    exact Subtype.ext (cube_two_pow_eq_one he' (hA.2 _ a.2))
 
 theorem isQuasisimple_Kv (h1222 : Stmt12_2_2)
     (h36 : QuasithinUnique.Vol2Native.A36CoreForSQTKCat) (F : Frame126 T L V)
@@ -460,7 +462,7 @@ theorem not_three_dvd_of_ne (h1222 : Stmt12_2_2) (h37 : QuasithinUnique.Vol2Nati
     obtain ⟨e, he⟩ := (pCoreOf_isPGroup 2 H) ⟨_, h2⟩
     have he' : ((y : G)⁻¹) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
     have h4 : (y : G)⁻¹ = 1 :=
-      Sec1211Kv.eq_one_of_two_three he' (by rw [inv_pow, hy3, inv_one])
+      cube_two_pow_eq_one he' (by rw [inv_pow, hy3, inv_one])
     have h5 : (y : G) = 1 := inv_eq_one.mp h4
     have : orderOf (y : G) = 1 := by rw [h5, orderOf_one]
     rw [Subgroup.orderOf_coe, hy] at this

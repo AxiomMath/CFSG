@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ReeResidual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6LargeRee
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

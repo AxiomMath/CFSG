@@ -12,12 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
 
-private theorem sec8a_mem_normalizer_of_conjugate_eq {G : Type} [Group G] {H : Subgroup G} {c : G}
-    (h : CFSG.conjugate H c = H) : c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff' (H := H) (g := c) (x := x), h]
-
 private theorem sec8a_cent_le_normalizer {G : Type} [Group G] [Finite G]
     (h36 : Asc82Lemma36) {t : G}
     {L : Subgroup G} (hS : Sec3SettingLB G t L) {B : Subgroup G} :
@@ -27,7 +21,7 @@ private theorem sec8a_cent_le_normalizer {G : Type} [Group G] [Finite G]
     Subgroup.mem_centralizer_singleton_iff.mpr
       ((Subgroup.mem_centralizer_iff.mp hc t
         (Subgroup.mem_sup_left (Subgroup.mem_zpowers t))).symm)
-  exact sec8a_mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_lemma36 h36 hS c hct)
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (conjugate_eq_self_of_lemma36 h36 hS c hct)
 
 private theorem sec8a_A_elem {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     {z g : G} {B : Subgroup G}
@@ -35,7 +29,7 @@ private theorem sec8a_A_elem {G : Type} [Group G] [Finite G] {t : G} {L S : Subg
   have hS : Sec3SettingLB G t L := hctx.toSec3SettingLB
   have ht2 : t ^ 2 = 1 := by rw [← hS.involution]; exact pow_orderOf_eq_one t
   have hzt : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) ht2
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ht2
   have hB' : CFSG.Open.IsElemAbelian 2 B := hctx.B_e16.1
   have hcomm : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ B, a * b = b * a := by
     intro a ha b hb
@@ -111,7 +105,7 @@ private theorem sec8a_oddCore_M_le_cent {G : Type} [Group G] [Finite G] {t : G} 
     infer_instance
   have hOn : ((oddCoreIn (Nsub8 t B)).subgroupOf (Nsub8 t B)).Normal :=
     (oddCoreIn_normal (Nsub8 t B)).2
-  have hOodd : Odd (Nat.card (oddCoreIn (Nsub8 t B))) := odd_card_oddCoreIn (Nsub8 t B)
+  have hOodd : Odd (Nat.card (oddCoreIn (Nsub8 t B))) := s888GT3_odd_card_oddCoreIn (Nsub8 t B)
   have hcomm := commute_of_normal_two_odd hAN (oddCoreIn_normal (Nsub8 t B)).1 hAn hOn hA2 hOodd
   intro o ho
   exact Subgroup.mem_centralizer_iff.mpr fun a ha => hcomm a ha o ho

@@ -15,13 +15,13 @@ open scoped BigOperators
 theorem sum_eventCount_conjugates
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (h5 : MulAction.IsMultiplyPretransitive P X 5)
-    (g u : Perm X) (S : Finset X) (hS : S.card = 3) (hSA : S ⊆ g.support)
-    {a c : X} (ha : a ∈ S) (hc : c ∈ g.support) (hcS : c ∉ S)
+    (g u : Perm X) (S : Finset X) (hS : S.card = 3) (hSA : S ⊆ g.supportFinset)
+    {a c : X} (ha : a ∈ S) (hc : c ∈ g.supportFinset) (hcS : c ∉ S)
     (hmove : u a ≠ a) (hfix : ∀ x ∈ S, x ≠ a → u x = x) (hu3 : u ^ 3 = 1)
     [Fintype (Fixer P S)] :
     (∑ k : Fixer P S, ExceptionalThreeAverage.eventCount g (conjugate u k) a c) *
       ((Fintype.card X - 3) * (Fintype.card X - 4)) =
-        2 * Nat.card (Fixer P S) * (Fintype.card X - g.support.card) := by
+        2 * Nat.card (Fixer P S) * (Fintype.card X - g.supportFinset.card) := by
   have h2 := remainder_two_transitive P h5 S hS
   have hnot2 : u (u a) ≠ a := by
     intro he

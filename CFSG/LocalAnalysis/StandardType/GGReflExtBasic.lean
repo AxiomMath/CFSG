@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGReflExtLin
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallVerifyO
 public import Certificates.Data.CFSGNative.ReflExt.Core
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylLemmas
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -155,10 +156,10 @@ theorem realizes_hasRefl {P : Pt} [Fact P.p.Prime] (hwf : P.WF) {w : Word} {r : 
   let ρ : P.V →ₗ[ZMod P.p] P.V :=
     LinearMap.id - (pww2_dotLM P (P.vec r.f)).smulRight (P.vec r.h)
   have hext : (γ : P.V →ₗ[ZMod P.p] P.V) = ρ := by
-    apply pww2_lin_ext_unit P
+    apply TwoNodeSmall.pff_lin_ext_unit P
     intro j
     show γ (P.vec (P.unit j)) = ρ (P.vec (P.unit j))
-    rw [hγ, pww2_vec_of_vecEq P _ _ (hall j.val j.isLt), Pt.vec_applyRefl]
+    rw [hγ, TwoNodeSmall.pww_vec_of_vecEq P _ _ (hall j.val j.isLt), Pt.vec_applyRefl]
     simp [ρ, pww2_dotLM, LinearMap.smulRight_apply]
   intro x
   have := congrArg (fun m : P.V →ₗ[ZMod P.p] P.V => m x) hext

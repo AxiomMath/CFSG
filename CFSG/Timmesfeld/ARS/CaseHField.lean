@@ -179,7 +179,7 @@ theorem cxy_ne_one (S : Setup R A A₀ P P') {x y : G} (hx : x ∈ shortRoot R A
       rw [hWD]
       exact conjSub_sup_eq_of_mem_M h hP'R hD hyx
     rw [show x = y⁻¹ * g * y by rw [← hg]; group, conjSub_mul, conjSub_mul, hfix,
-      Plane.conjSub_conjSub_inv]
+      RankThree.PartOne.SEITZ3.conjSub_conjSub_inv']
   obtain ⟨-, -, hreg⟩ := shortRoot_moufang_of h S.hH S.hT hP₁R ⟨hA₀R, hop.symm⟩ ⟨hP'l, S.hP'.2⟩
   obtain ⟨u, -, huniq⟩ := hreg V hV V hV hP'V hP'V
   exact hx1 (congrArg Subtype.val ((huniq ⟨x, hxU⟩ hxV).trans (huniq 1 (conjSub_one _)).symm))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure38Basic
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,24 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace Q9
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_le [Finite G] {K : Subgroup G} {t : G}
-    (h : ∀ k ∈ K, t * k * t⁻¹ ∈ K) : t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h x hx, fun hx => ?_⟩
-  let φ : K → K := fun k => ⟨t * k * t⁻¹, h k k.2⟩
-  have hinj : Function.Injective φ := by
-    intro a b hab
-    have h1 := congrArg Subtype.val hab
-    simp only [φ] at h1
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨k, hk⟩ := Finite.injective_iff_surjective.mp hinj ⟨t * x * t⁻¹, hx⟩
-  have h1 := congrArg Subtype.val hk
-  simp only [φ] at h1
-  have h2 : (k : G) = x := by simpa using h1
-  rw [← h2]
-  exact k.2
 
 theorem covBy_map_conj {A B : Subgroup G} (g : G) (h : A ⋖ B) :
     A.map (MulAut.conj g).toMonoidHom ⋖ B.map (MulAut.conj g).toMonoidHom :=
@@ -53,10 +36,6 @@ theorem conj_eq_or_eq_of_covBy {K U P P' : Subgroup G}
     exact Subgroup.map_mono hUP
   · rw [← hK]
     exact Subgroup.map_mono hPK
-
-theorem eq_of_isSylowTwoOf_of_le [Finite G] {A B K : Subgroup G} (hA : IsSylowTwoOf A K)
-    (hB : IsSylowTwoOf B K) (hAB : A ≤ B) : A = B :=
-  le_antisymm hAB ((A4.isSylowTwoOf_iff_maximal.mp hA).2.2 B hB.1 hB.2.1 hAB)
 
 theorem exists_swap_of_sylow [Finite G] {N T T1 K U P P' : Subgroup G}
     (hT : IsSylowTwoOf T N) (hT1 : IsSylowTwoOf T1 N)
@@ -86,7 +65,7 @@ theorem exists_swap_of_sylow [Finite G] {N T T1 K U P P' : Subgroup G}
     have h2 := Subgroup.mem_normalizer_iff.mp (hT1P h1)
     rw [Subgroup.mem_normalizer_iff]
     intro y
-    simp only [A38.mem_map_conj, inv_inv]
+    simp only [burnsideJ27_mem_map_conj, inv_inv]
     have h3 := h2 (g * y * g⁻¹)
     have h4 : g * t * g⁻¹ * (g * y * g⁻¹) * (g * t * g⁻¹)⁻¹ = g * (t * y * t⁻¹) * g⁻¹ := by
       group

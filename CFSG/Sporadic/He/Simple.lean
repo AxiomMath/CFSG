@@ -4,6 +4,7 @@ public import CFSG.Sporadic.He.Action
 public import CFSG.Sporadic.He.Primitive
 public import CFSG.Perm.ChainSpec
 public import CFSG.Sporadic.Fi23.SlpSpec
+import Certificates.Kernel.Sporadic.HeK.Final
 
 public section
 
@@ -105,8 +106,6 @@ theorem card_lvl_zero : Nat.card (lvl 0) = 4030387200 := by
 
 theorem chainBase_zero : chainBase[0]! = 0 := rfl
 
-theorem chainWords_size : chainWords.size = 8 := rfl
-
 theorem gs_zero : gs 0 = a := by
   rw [gs, slpG_eq, actionFacts.word0]
   simp [wordG, genG]
@@ -117,7 +116,7 @@ theorem gs_one : gs 1 = b := by
 
 theorem lvl_zero : lvl 0 = ⊤ := by
   rw [eq_top_iff, ← closure_ab, Subgroup.closure_le]
-  have hsz : 2 < letters.size := by rw [letters_size, chainWords_size]; decide
+  have hsz : 2 < letters.size := by rw [letters_size, CertificateChecks.KernelSpor.HeK.wsize]; decide
   rintro _ (rfl | rfl)
   · have : pairG gs 0 = a := by simp [pairG, gs_zero]
     rw [← this]
@@ -191,12 +190,12 @@ theorem sub_parts :
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, h3, fun i hi => ?_, fun p hp => ?_, h6⟩
-  · have := (allIn_eq_true.1 h4) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 h4) i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true] at this
     refine ⟨this.1, fun k hk => ?_⟩
-    have := (allIn_eq_true.1 this.2) k (Nat.zero_le _) hk
+    have := (KS.PK.mth_allIn_iff.1 this.2) k (Nat.zero_le _) hk
     simpa using this
-  · have := (allIn_eq_true.1 h5) p (Nat.zero_le _) hp
+  · have := (KS.PK.mth_allIn_iff.1 h5) p (Nat.zero_le _) hp
     simp only [Bool.and_eq_true, decide_eq_true_eq] at this
     exact this
 
@@ -363,3 +362,12 @@ theorem card_He :
   rw [Nat.card_congr heEquivJ.toEquiv, card_J]
 
 end CFSG.Sporadic.He
+
+end
+
+namespace CFSG.KD.HeDc
+
+public theorem he_card : Nat.card CFSG.Sporadic.He.J = 2 ^ 10 * 3935925 := by
+  rw [CFSG.Sporadic.He.card_J]; norm_num
+
+end CFSG.KD.HeDc

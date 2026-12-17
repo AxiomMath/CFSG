@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.M24S.NSOrbit
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -115,10 +117,10 @@ theorem exists_fixed_over_v₀ (hF : Fixes c v₀) :
     rw [disp_mul_stab c h₁ h₂ he, d₁, d₂, mulVec_zero, add_zero]
   have dω : disp c ω (e₀ * s) = 0 := by
     rw [disp_mul_right' c hω hs (mem_T_of_stab c sω he₀), hsu, hau, hωB, ← add_assoc,
-      vec_add_self, zero_add, vec_add_self]
+      inv_add_self_fin, zero_add, inv_add_self_fin]
   have dτ : disp c τ (e₀ * s) = 0 := by
     rw [disp_mul_right' c hτ hs (mem_T_of_stab c sτ he₀), hsu, hbu, hτB, ← add_assoc,
-      vec_add_self, zero_add, vec_add_self]
+      inv_add_self_fin, zero_add, inv_add_self_fin]
   have d1 : disp c 1 (e₀ * s) = 0 := disp_of_mem_E c c.E.one_mem he.1
   have key : ∀ (g r : G) (cc : Fin 3 → ZMod 2), StabV₀ c g → v₀ ⬝ᵥ cc = 0 → StabV₀ c r →
       disp c r (e₀ * s) = 0 → blk (c.mat g) = lv cc v₀ * blk (c.mat r) →

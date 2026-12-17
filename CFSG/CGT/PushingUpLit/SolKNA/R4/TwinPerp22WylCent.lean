@@ -110,7 +110,7 @@ theorem cent_pair (hr : 4 ≤ r) (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r
       c.centralizes (F.ρ m) (F.ρ j) (F.hadj m j hmj) ⟨F.a_mem_K j, F.a_mem_W j⟩
     have hrt : (F.ρ m).r * t = t * (F.ρ m).r :=
       Subgroup.mem_centralizer_singleton_iff.mp
-        (isUniqueInvolution_le_centralizer (F.hz m) ((F.ρ m).hRK.1 (F.ρ m).hr))
+        (PhilipHall.Frame.le_centralizer_of_unique (F.hz m) ((F.ρ m).hRK.1 (F.ρ m).hr))
     have hu : (F.ρ m).r * (F.a i * F.a j) = (F.a i * F.a j) * (F.ρ m).r := by
       calc (F.ρ m).r * (F.a i * F.a j) = ((F.ρ m).r * F.a i) * F.a j := by group
         _ = (F.a i * (F.ρ m).r) * F.a j := by rw [hai]
@@ -173,7 +173,7 @@ theorem wylD4ExclR_of_thmE {r n : ℕ} (hr : 4 ≤ r) (hNo : NoQ16E4) (hE : Twin
   have hcard := Perp22.ncard_twins_eq_four h.partIHypG d hperp hWyl
   obtain ⟨W, hW, ⟨F⟩⟩ := exists_wylFrame h.partIHypG d hperp hcard hWyl
   have c := Q3CL.T8.ctxOf h.partIHypG hW
-  have hc := WTool.comm_of_mem_wSet h.core.hyp hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet h.core.hyp hW
   exact F.false_of_frame h c hc hr hE h4 hT
     (fun i j hij cc hcc => cent_pair hr h4 hT h F c hc hij hcc)
 

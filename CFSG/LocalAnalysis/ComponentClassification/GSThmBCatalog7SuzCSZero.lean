@@ -1,8 +1,10 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7SuzCSGrp
 public import CFSG.Sporadic.SuzOddCore.CTIFirst
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Sporadic.OddCore.Suz23000F
+public import Certificates.Data.GSThmBCatalog7SuzCS
 
 public section
 
@@ -55,7 +57,7 @@ theorem betaOK_parts :
     allBelow (invInnerGenArrs 0).size (fun k => betaConjOK (invInnerGenArrs 0)[k]!) = true ∧
     eqA 1782 (compA 1782 (invInnerGenArrs 0)[4]! betaArr)
       (compA 1782 betaArr (invInnerGenArrs 0)[4]!) = false := by
-  have h := suzCS_zero_check.1
+  have h := CertificateChecks.KernelSpor.Suz23000.check23000.1
   simp only [betaOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -90,15 +92,12 @@ theorem betaPerm_ne_t :
   rw [betaOK_parts.2.2.2.1] at this
   exact Bool.false_ne_true this
 
-theorem invInnerGenArrs_size0' : (invInnerGenArrs 0).size = 22 := by
-  simp [invInnerGenArrs, invInnerGenCounts]
-
 theorem e4_conj_beta :
     invInnerGen 0 4 * betaPerm = suzInv 0 * betaPerm * invInnerGen 0 4 := by
-  have h4 : (4 : ℕ) < (invInnerGenArrs 0).size := by rw [invInnerGenArrs_size0']; norm_num
+  have h4 : (4 : ℕ) < (invInnerGenArrs 0).size := by rw [EvenSporadicStandard.SuzN0.size_inner0]; norm_num
   have hrep := rep_invInnerGen (i := 0) (by norm_num) h4
   have hc := betaOK_parts.2.2.2.2.1
-  rw [allBelow_eq_true] at hc
+  rw [KS.BfsReplay.allBelow_iff] at hc
   have hc4 := hc 4 h4
   simp only [betaConjOK, Bool.or_eq_true] at hc4
   rcases hc4 with h | h
@@ -158,7 +157,7 @@ theorem mem_ker_rho0
     mem_ker_rho0_of_fix _ fun x hx => betaPerm_fix hx
   have htb := rho0.ker.mul_mem ht hb
   have ht1 : suzInv 0 ≠ 1 := suzInv_ne_one (i := 0) (by norm_num)
-  have h := eq_of_mem_of_card_eq_four card_ker_rho0 rho0.ker.one_mem ht hb htb
+  have h := eq_of_card_four card_ker_rho0 rho0.ker.one_mem ht hb htb
     (fun h => ht1 (congrArg Subtype.val h).symm)
     (fun h => betaPerm_ne_one (congrArg Subtype.val h).symm)
     (fun h => tb_ne_one (congrArg Subtype.val h).symm)
@@ -195,7 +194,7 @@ theorem card_centralizer_beta :
     Nat.card (Subgroup.centralizer {betaPerm} ⊓ invE 0 : Subgroup (Equiv.Perm (Fin 1782))) =
       80640 := by
   set C : Subgroup (Equiv.Perm (Fin 1782)) := Subgroup.centralizer {betaPerm} ⊓ invE 0 with hC
-  have h4 : (4 : ℕ) < (invInnerGenArrs 0).size := by rw [invInnerGenArrs_size0']; norm_num
+  have h4 : (4 : ℕ) < (invInnerGenArrs 0).size := by rw [EvenSporadicStandard.SuzN0.size_inner0]; norm_num
   have hE := invInnerGen_mem (i := 0) (by norm_num) h4
   have key : ∀ y : invE 0, y ∈ C.subgroupOf (invE 0) ↔
       (y : Equiv.Perm (Fin 1782)) * betaPerm * (y : Equiv.Perm (Fin 1782))⁻¹ = betaPerm := by
@@ -247,8 +246,8 @@ theorem pinOK_parts : pinWords.length = 42 ∧ ∀ p < 42,
         (w.all fun j => decide (j < dGens.size)) && (wordTab 42 dGens w)[p]! == p) = true ∧
       ∀ q < 42, (q == p || (pinWords.getD p []).any fun w => (wordTab 42 dGens w)[q]! != q) =
         true := by
-  have h := suzCS_zero_check.2.2
-  simp only [pinOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  have h := CertificateChecks.KernelSpor.Suz23000.check23000.2.2
+  simp only [pinOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   exact ⟨h.1, fun p hp => ⟨(h.2 p hp).1, fun q hq => (h.2 p hp).2 q hq⟩⟩
 
 theorem dperm_word_mem
@@ -298,7 +297,7 @@ theorem eq_one_of_comm_suzD
 theorem outerOK_parts :
     6 < (invFullGenArrs 0).size ∧ inM outerArr = false ∧
     notInOK (enumOf 42 (kGens 0) 40320).tabs (restrictArr (fixList 0) outerArr) = true := by
-  have h := suzCS_zero_check.2.1
+  have h := CertificateChecks.KernelSpor.Suz23000.check23000.2.1
   simp only [outerOK, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

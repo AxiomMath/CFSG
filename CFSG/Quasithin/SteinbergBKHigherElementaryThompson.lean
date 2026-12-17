@@ -12,14 +12,6 @@ open Subgroup CFSG
 
 variable {S : Type*} [Group S]
 
-theorem mem_omegaOneCenter_iff (J : Subgroup S) (z : S) :
-    z ∈ omegaOneCenter J ↔ z ∈ J ∧ (∀ y ∈ J, y * z = z * y) ∧ z ^ 2 = 1 := by
-  constructor
-  · rintro ⟨⟨w, hw, rfl⟩, hz⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (mem_center_iff.mp hw ⟨y, hy⟩), hz⟩
-  · rintro ⟨hzJ, hc, hz⟩
-    exact ⟨⟨⟨z, hzJ⟩, mem_center_iff.mpr fun y => Subtype.ext (hc y y.2), rfl⟩, hz⟩
-
 theorem map_subtype_omegaOneCenter (R : Subgroup S) (J : Subgroup R) :
     (omegaOneCenter J).map R.subtype = omegaOneCenter (J.map R.subtype) := by
   ext s
@@ -38,10 +30,6 @@ theorem map_subtype_omegaOneCenter (R : Subgroup S) (J : Subgroup R) :
     · apply Subtype.ext
       rw [coe_pow]
       exact hz2
-
-theorem isElementaryAbelian_of_le_of_isElementaryAbelian {A B : Subgroup S}
-    (hA : IsElementaryAbelian 2 A) (hBA : B ≤ A) : IsElementaryAbelian 2 B :=
-  CFSG.IsElementaryAbelian.of_le hA hBA
 
 variable [Finite S]
 
@@ -73,19 +61,6 @@ theorem exists_mem_higherElemThompsonFamily (j : ℕ) :
     (by rw [hA0c]; exact Nat.pow_dvd_pow 2 (Nat.sub_le _ _)) bot_le
   exact ⟨A, (mem_higherElemThompsonFamily_iff j A).mpr
     ⟨isElementaryAbelian_of_le_of_isElementaryAbelian hA0e hAA0, hA⟩⟩
-
-theorem higherElemThompson_characteristic (j : ℕ) : (higherElemThompson S j).Characteristic := by
-  rw [characteristic_iff_map_le]
-  intro ϕ
-  rw [map_le_iff_le_comap]
-  refine sSup_le fun A hA => ?_
-  rw [← map_le_iff_le_comap]
-  refine le_sSup ?_
-  rw [mem_higherElemThompsonFamily_iff] at hA ⊢
-  obtain ⟨hAe, hAc⟩ := hA
-  have := hAe
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsElementaryAbelian.map ϕ.toMonoidHom, by rw [card_map_of_injective ϕ.injective, hAc]⟩
 
 theorem higherElemThompsonOmega_characteristic (j : ℕ) :
     (higherElemThompsonOmega S j).Characteristic := by
@@ -126,7 +101,7 @@ theorem omegaOne_centralizer_eq {i : ℕ} (hi : i < pRank 2 S) :
       rw [hAc, hb] at h1
       exact (Nat.pow_le_pow_iff_right one_lt_two).mp h1
     have hBJ := le_higherElemThompson_of_le_pRank hi hBe hrank
-    have hxJ : x ∈ J := hBJ (mem_sup_right (mem_zpowers x))
+    have hxJ : x ∈ J := hBJ (Subgroup.mem_sup_right (mem_zpowers x))
     rw [SetLike.mem_coe, higherElemThompsonOmega, mem_omegaOneCenter_iff]
     exact ⟨hxJ, fun y hy => mem_centralizer_iff.mp hxC y hy, hx2⟩
   · rw [higherElemThompsonOmega, mem_omegaOneCenter_iff] at hz

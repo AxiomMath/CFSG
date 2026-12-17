@@ -13,7 +13,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront09R9R5
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09e
 import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -34,6 +33,7 @@ import CFSG.Quasithin.Background.B1Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -43,19 +43,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC CFSG.Quasithin Subgroup
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem charTwo_of_fstar {H : Subgroup G} (hF : Fstar H = pCoreOf 2 H) :
-    CFSG.QuasithinUnique.CharTwo H := by
-  rintro y ⟨hyH, hyc⟩
-  have hc : (⟨y, hyH⟩ : ↥H) ∈ centralizer (CFSG.Open.genFittingFStar ↥H : Set ↥H) := by
-    rw [mem_centralizer_iff]
-    intro w hw
-    have hw' : (w : G) ∈ pCoreOf 2 H := by
-      rw [← hF]
-      exact mem_map_of_mem _ hw
-    exact Subtype.ext ((mem_centralizer_iff.1 hyc) _ hw')
-  rw [← hF]
-  exact mem_map_of_mem H.subtype (CFSG.Adapters.generalized_fitting_self_centralizing ↥H hc)
 
 variable {Y H S : Subgroup G}
 
@@ -68,11 +55,11 @@ theorem le_L9_sup {D : Data G} {D₃ : Subgroup G} (hY : Hyp97 D Y H D₃ S) : Y
 theorem isTwoReducedIn_conjClosure_L9 {D : Data G} {D₃ : Subgroup G} (hY : Hyp97 D Y H D₃ S)
     (hSH : IsSylowOf 2 S H) : IsTwoReducedIn (L9 Y H ⊔ S) V₀ ∧ V₀ ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLH : L9 Y H ≤ H := L9_le_of_le hY.1.2.1.1
+  have hLH : L9 Y H ≤ H := PartOne.Section9.L9_le_of_le hY.1.2.1.1
   obtain ⟨hSG, hS2, hodd⟩ := isSylowOf_iff.1 (hSH.of_le le_sup_right (sup_le hLH hSH.le))
   have hF : CFSG.QuasithinUnique.CharTwo (L9 Y H ⊔ S) :=
     ((charTwo_of_fstar hY.2.2.1.2).of_normal hLH ((normal_subgroupOf_iff_le_normalizer hLH).2
-      (le_normalizer_L9 Y H))).sup_of_le_normalizer hS2 (hSH.le.trans (le_normalizer_L9 Y H))
+      (PartOne.Section9.le_normalizer_L9 Y H))).sup_of_le_normalizer hS2 (hSH.le.trans (PartOne.Section9.le_normalizer_L9 Y H))
   refine ⟨isTwoReducedIn_conjClosure_of_sylowIn hSG hS2 hodd hF le_rfl, ?_⟩
   exact (conjClosure_le_centerOf_pCoreOf_of_sylowIn hSG hS2 hodd hF le_rfl).1.trans
     (inf_le_left.trans (pCoreOf_two_le_of_sylowIn hSG hS2 hodd))
@@ -107,7 +94,7 @@ theorem inf_centralizer_le_I9 {D : Data G} {D₃ : Subgroup G} (hY : Hyp97 D Y H
   have hLV : L9 Y H ≤ normalizer (V₀ : Set G) :=
     le_sup_left.trans (le_normalizer_conjClosure _ _)
   rcases le_I9_or_le_of_isSimpleGroup hY.1.2.1.1 inf_le_left
-    (B2F.le_normalizer_inf le_normalizer (B2F.le_normalizer_centralizer hLV)) hs with h | h
+    (SteinbergBV.ConstantRank.le_normalizer_inf le_normalizer (B6.le_normalizer_centralizer hLV)) hs with h | h
   · exact h
   · exact absurd (h.trans inf_le_right) (not_L9_le_centralizer hY hR hSM)
 
@@ -117,8 +104,8 @@ theorem inf_centralizer_le_of_hyp97 {D : Data G} {D₃ : Subgroup G} (hY : Hyp97
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set E := Y ⊓ centralizer (V₀ : Set G) with hE
   have hXY : Opp 3 Y ≤ Y := opp_le_self 3 Y
-  have hYE : Y ≤ normalizer (E : Set G) := B2F.le_normalizer_inf le_normalizer
-    (B2F.le_normalizer_centralizer ((le_L9_sup hY).trans (le_normalizer_conjClosure _ _)))
+  have hYE : Y ≤ normalizer (E : Set G) := SteinbergBV.ConstantRank.le_normalizer_inf le_normalizer
+    (B6.le_normalizer_centralizer ((le_L9_sup hY).trans (le_normalizer_conjClosure _ _)))
   have hXE : Opp 3 Y ⊓ E ≤ CFSG.Open.pCoreOf 2 (Opp 3 Y) :=
     (le_inf inf_le_left ((le_inf (inf_le_left.trans (opp_le_L9 Y H))
       (inf_le_right.trans inf_le_right)).trans (inf_centralizer_le_I9 hY hR hSM hs))).trans
@@ -128,7 +115,7 @@ theorem inf_centralizer_le_of_hyp97 {D : Data G} {D₃ : Subgroup G} (hY : Hyp97
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (Opp 3 Y)).to_le hXE).exists_card_eq
   obtain ⟨k, hk⟩ := hY.2.1.1.2.2.2.2
   have hidx : (Opp 3 Y ⊓ E).relIndex E ∣ 2 ^ k := by
-    rw [← CFSG.AGLEmbedding.L34FF.relIndex_left_sup
+    rw [← F53Push.relIndex_sup_eq_relIndex_inf_right
       (inf_le_left.trans (le_normalizer_opp_self 3 Y))]
     exact ⟨_, hk.symm.trans (relIndex_mul_relIndex _ _ Y le_sup_left
       (sup_le hXY inf_le_left)).symm⟩

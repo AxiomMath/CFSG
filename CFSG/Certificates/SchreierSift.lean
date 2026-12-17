@@ -123,3 +123,14 @@ theorem sift_empty_base_mem {n : ℕ} (Q : RawSchreierDatum n)
 end RawSchreierDatum
 
 end CFSG.Certificates
+
+end
+
+namespace CertificateChecks.Batch75337
+
+public theorem getElem!_append_left {a b : Array (Array ℕ)} {k : ℕ} (hk : k < a.size) :
+    (a ++ b)[k]! = a[k]! := by
+  rw [getElem!_pos (a ++ b) k (by rw [Array.size_append]; omega), getElem!_pos a k hk,
+    Array.getElem_append_left hk]
+
+end CertificateChecks.Batch75337

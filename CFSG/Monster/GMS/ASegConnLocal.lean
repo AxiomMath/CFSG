@@ -3,17 +3,13 @@ module
 public import CFSG.Monster.GMS.S4FamilyGroup
 public import CFSG.Monster.GMS.S365
 import CFSG.Monster.GMS.S31Three
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10043
-public import Certificates.Certificate10069
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
-public import CFSG.Monster.GMS.S365Coset
-public import Certificates.Certificate10042Base
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +29,7 @@ theorem exists_adj_of_not_mem_leechQ
   obtain ⟨b, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
   obtain ⟨y₁, p, hy₁C, hpC, hpy, hy₁A, hay₁, hpA, hpa, -, hpay⟩ :=
     S4Family.exists_eight_data I hG (eightGroupExists_of I hG)
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf hG.1.1
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two hG.1.1
   have hpa' : p * a = a * p := Subgroup.mem_centralizer_singleton_iff.mp hpC
   have hy₁a : y₁ * a = a * y₁ := Subgroup.mem_centralizer_singleton_iff.mp hy₁C
   have hpy₁ : p * y₁ = y₁ * p := Subgroup.mem_centralizer_singleton_iff.mp hpy
@@ -98,7 +94,7 @@ theorem exists_mem_leechQ_of_isConj
     (hz : IsConj z₀ z) (hx₀ : IsConj a x₀) (hx₀Q : x₀ ∈ leechQ z) (hx₀P : P x₀) {s : G}
     (hs : IsConj z₀ s) (hsC : s ∈ Subgroup.centralizer ({z} : Set G)) :
     ∃ x : G, IsConj a x ∧ x ∈ leechQ s ∧ P x := by
-  have hs2 : orderOf s = 2 := (orderOf_eq_of_isConj hs).symm.trans hG.2.1
+  have hs2 : orderOf s = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hs).symm.trans hG.2.1
   obtain ⟨y, hyC, hys, hyA⟩ := s31_four I.sls I.tableV I.leech hG I.leechInv hz hsC hs2
   have hyP : P y := mem_of_isConj_mem_centralizer P hadj hQ I hG hz hx₀ hx₀Q hx₀P hyA hyC
   by_cases hyQ : y ∈ leechQ s

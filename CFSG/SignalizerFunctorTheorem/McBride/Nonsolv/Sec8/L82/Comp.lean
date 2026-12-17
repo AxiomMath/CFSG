@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.L82.Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem kOf_inf_centralizer_le
     exact inf_eq_bot_of_not_le h.prime (h.card_zpowers hb hb1)
       (fun hle => hbE (hle (Subgroup.mem_zpowers b)))
   have hfam := hΩE.smear_family h.elemAbelian.1 hFA hFN
-  rw [← centralizer_zpowers_eq_singleton, ← hfam.isDirectProduct.sSup_eq]
+  rw [← centralizer_zpowers_om, ← hfam.isDirectProduct.sSup_eq]
   refine sSup_le ?_
   rintro _ ⟨J₁, hJ₁, rfl⟩
   exact smear_le h hr hS hB hb hbE hJ₁

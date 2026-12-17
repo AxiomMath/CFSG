@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalL3Four
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Ten
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Nine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -21,14 +26,6 @@ private theorem conj_mul_mul_inv_aux {g a z : G} (ha : a * g = g * a) :
   calc g * (a * z) * g⁻¹ * (a * z)⁻¹ = (g * a) * z * g⁻¹ * z⁻¹ * a⁻¹ := by group
     _ = (a * g) * z * g⁻¹ * z⁻¹ * a⁻¹ := by rw [ha]
     _ = a * (g * z * g⁻¹ * z⁻¹) * a⁻¹ := by group
-
-omit [Finite G] in
-private theorem conj_mul_mul_inv_aux' {g n b : G} (hb : b * g = g * b) :
-    g * (n * b) * g⁻¹ * (n * b)⁻¹ = g * n * g⁻¹ * n⁻¹ := by
-  have hb' : b * g⁻¹ * b⁻¹ = g⁻¹ := by
-    rw [show b * g⁻¹ * b⁻¹ = (b * g * b⁻¹)⁻¹ by group, hb, mul_inv_cancel_right]
-  calc g * (n * b) * g⁻¹ * (n * b)⁻¹ = g * n * (b * g⁻¹ * b⁻¹) * n⁻¹ := by group
-    _ = g * n * g⁻¹ * n⁻¹ := by rw [hb']
 
 omit [Finite G] in
 private theorem mem_centralizerModNC9_iff {Z : Subgroup G} {K : Set G} {x : G} :
@@ -57,7 +54,7 @@ private theorem exists_mul_eq_of_coprime {p : ℕ} [Fact p.Prime] {P K A : Subgr
     ∃ n ∈ K, ∃ c ∈ P ⊓ centralizer (A : Set G), n * c = x := by
   have hcard := card_inf_centralizer_eq_of_coprime_D4 hKP hPK hAP hAK hK hA htriv
   have hBK : P ⊓ centralizer (A : Set G) ≤ normalizer (K : Set G) := inf_le_left.trans hPK
-  have h1 := card_sup_mul_card_inf_eq_D4 hBK
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBK
   have hinf : K ⊓ (P ⊓ centralizer (A : Set G)) = K ⊓ centralizer (A : Set G) := by
     rw [← inf_assoc, inf_eq_left.2 hKP]
   have hrel := Subgroup.relIndex_mul_card K P
@@ -134,7 +131,7 @@ private theorem yamadaL₆_le_normalizer_yamadaW₃ (h : Setup G L f t) (d : Tri
   have hxL₃ : x ∈ normalizer (yamadaL₃ d t : Set G) :=
     (Subgroup.mem_inf.1 (yamadaL₆_le d t hx)).1
   have hxW₂ : x ∈ normalizer (yamadaW₂ d t : Set G) := by
-    have := normalizer_le_normalizer_commutator_C8 (yamadaL₃ d t) hxL₃
+    have := normalizer_le_normalizer_commutator (yamadaL₃ d t) hxL₃
     rwa [h.yamada_5_18 d hlay] at this
   exact mem_normalizer_inf_D4 hxL₃ (mem_normalizer_centralizer_D4 hxW₂)
 
@@ -196,7 +193,7 @@ private theorem leviThree_commutator_mem_yamadaY₂_of_mem_yamadaW₃ (h : Setup
     refine Subgroup.mem_inf.2 ⟨hn, ?_⟩
     have := mul_mem hx (inv_mem hbW₃)
     rwa [← e, mul_inv_cancel_right] at this
-  rw [← e, conj_mul_mul_inv_aux' hbg]
+  rw [← e, comm_mul_central_right hbg]
   exact leviThree_commutator_mem_yamadaY₂_of_mem_yamadaW₂ h d hlay hnW₂
 
 private theorem mem_yamadaW₃_of_mem_yamadaM₆ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f))
@@ -224,13 +221,13 @@ private theorem mem_yamadaW₃_of_mem_yamadaM₆ (h : Setup G L f t) (d : Triali
   have hmW₃ : m ∈ yamadaW₃ d t := h.mem_yamadaW₃_of_mem_yamadaM₃ d hlay hmM₃ hmg
   have htL₃ : t ∈ yamadaL₃ d t := by
     rw [h.yamadaL₃_eq_sup d hlay]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   have htW₃ : t ∈ normalizer (yamadaW₃ d t : Set G) :=
     h.yamadaL₃_le_normalizer_yamadaW₃ d hlay htL₃
   have hcN : c ∈ normalizer ((yamadaW₃ d t ⊔ zpowers t : Subgroup G) : Set G) :=
     h.mem_normalizer_sup_zpowers_D3 htW₃ (yamadaL₆_le_normalizer_yamadaW₃ h d hlay hcL₆) (by
       rw [hm]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left hmW₃))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left hmW₃))
   have hcL₃ : c ∈ yamadaL₃ d t := hker.le (Subgroup.mem_inf.2 ⟨hcL₆, hcN⟩)
   have hcM₃ : c ∈ yamadaM₃ d t := Subgroup.mem_inf.2 ⟨hcL₃, hcY₂⟩
   exact h.mem_yamadaW₃_of_mem_yamadaM₃ d hlay hcM₃ hcg.symm
@@ -249,12 +246,12 @@ theorem commutator_mem_yamadaY₂_of_mem_yamadaM₆ (h : Setup G L f t)
   have hgNY : ((d.leviThree : L) : G) ∈ centralizer ({t} : Set G) ⊓
       normalizer ((d.Y.map L.subtype : Subgroup G) : Set G) :=
     Subgroup.mem_inf.2 ⟨h.L_le_centralizer d.leviThree.2,
-      coe_mem_normalizer_map (d.leviLong_le_normalizer_Y d.leviThree_mem_leviLong)⟩
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (d.leviLong_le_normalizer_Y d.leviThree_mem_leviLong)⟩
   have hgNN := hNCY hgNY
   have hgY₂ : ((d.leviThree : L) : G) ∈ normalizer (yamadaY₂ d t : Set G) :=
     h.leviLong_map_le_normalizer_yamadaY₂ d hlay ⟨_, d.leviThree_mem_leviLong, rfl⟩
   have hgW₂ : ((d.leviThree : L) : G) ∈ normalizer (yamadaW₂ d t : Set G) :=
-    mem_normalizer_sup (coe_mem_normalizer_map
+    conj_sup_mem (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map
       (d.leviLong_le_normalizer_W d.leviThree_mem_leviLong)) hgY₂
   have hgW₃ : ((d.leviThree : L) : G) ∈ normalizer (yamadaW₃ d t : Set G) :=
     mem_normalizer_inf_D4 (Subgroup.mem_inf.1 hgNN).1 (mem_normalizer_centralizer_D4 hgW₂)

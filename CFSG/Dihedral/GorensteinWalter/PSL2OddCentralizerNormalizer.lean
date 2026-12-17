@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePS
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseReflection
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.InvolutionRootSupport
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -95,7 +97,7 @@ theorem odd_centralizer_normalizer_of_even_torus
     _ = (Subgroup.centralizer ({s0} : Set (PSL2 K))).map e.toMonoidHom := by
       rw [hbase]
     _ = Subgroup.centralizer ({t} : Set (PSL2 K)) := by
-      rw [centralizer_singleton_map]
+      rw [map_centralizer_singleton_eq]
       change Subgroup.centralizer ({g * s0 * g⁻¹} : Set (PSL2 K)) = _
       rw [hgt]
 

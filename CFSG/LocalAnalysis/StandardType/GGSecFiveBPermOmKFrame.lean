@@ -20,7 +20,18 @@ import CFSG.ClassicalInvolution.RouteD.TypeAChain
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
-import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced
 
 public section
 
@@ -43,11 +54,6 @@ private theorem omk_eq_sum_single {ι : Type*} [Fintype ι] [DecidableEq ι] {F 
     Finset.sum_eq_single a (fun e _ hea => ?_) (fun ha => absurd (Finset.mem_univ a) ha)]
   · simp
   · simp [hea]
-
-private theorem omk_single_plane {n : ℕ} {F : Type} [Field F] (t : Fin 2) :
-    (Pi.single (Sum.inr (Sum.inr t)) (1 : F) : Vm n F) = planeVec n (Pi.single t 1) := by
-  funext z
-  rcases z with a | a | a <;> simp [planeVec, Pi.single_apply]
 
 private theorem omk_diagAct_unique {n : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
     {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -678,7 +684,7 @@ private theorem omk_centralizer_le_normalizer [Finite G]
         simp only [map_mul]
         exact hF.1 (by simp only [map_mul]; exact hcomm)
       exact rLong_injective hd0 h5
-    rw [CFSG.ClassicalInvolution.WeakCT.tv01_eq_upperSL2,
+    rw [LocalAnalysis.WeakClosure81.tv_zero_one_eq_upperSL2,
       CFSG.ClassicalInvolution.Models.TwistedPairs.torusHom_eq_diagSL2] at h3
     have h6 := congrFun (congrFun (congrArg (fun M : SL(2, GaloisField 2 f) =>
       ((M : Matrix (Fin 2) (Fin 2) (GaloisField 2 f)))) h3) 0) 1

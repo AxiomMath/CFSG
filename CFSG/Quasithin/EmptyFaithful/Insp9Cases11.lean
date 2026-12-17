@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases10
 public import CFSG.Quasithin.Background.F6CatRecogTools3
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.B5Statement
 
 public section
 
@@ -42,7 +49,7 @@ theorem B56Setting.normal_quasisimple_cases₂ {D : Type} [Group D] [Finite D] {
     have hB51 := h1.2.1
     rw [hE] at hQL hB51
     left
-    refine ⟨b56QL_of_mulEquiv eK hQL, ?_⟩
+    refine ⟨FFC.B56QuasisimpleList.of_mulEquiv eK hQL, ?_⟩
     have hNK : N.map ρ = K.map ρ → N = K := fun h => Subgroup.map_injective hρ h
     rcases hB51.1.2 with hi | hii | ⟨n, hiii⟩ | hiv
     · obtain ⟨S, hS⟩ := B5.exists_isSylowTwoOf (N.map ρ)
@@ -91,7 +98,7 @@ theorem B56Setting.normal_quasisimple_cases₂ {D : Type} [Group D] [Finite D] {
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rcases le_or_le_of_sup_zpowers hJt hc ht₁ ht₂ hKJ hn hq' with h | h
     · have hG1 : Nat.card ↥G₁ = 360 := by
-        rw [Nat.card_congr e₁.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+        rw [Nat.card_congr e₁.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
         simp [Nat.factorial]
       rw [← hcK]
       exact Or.inr (Or.inr (Or.inl ((Subgroup.card_dvd_of_le h).trans hG1.dvd)))
@@ -105,7 +112,7 @@ theorem B56Setting.normal_quasisimple_cases₂ {D : Type} [Group D] [Finite D] {
       exact Or.inr (Or.inr (Or.inr (Or.inl ((Subgroup.card_dvd_of_le h).trans hG1.dvd))))
     · rw [← hcK]
       refine Or.inr (Or.inr (Or.inr (Or.inr ⟨Nat.card ↥G₂, Subgroup.card_dvd_of_le h, ?_⟩)))
-      have hprod := card_sup_eq_mul hc hinf
+      have hprod := card_sup_of_comm hc hinf
       rw [hsup, hG1] at hprod
       rw [← hcN, hprod]
 
@@ -126,11 +133,11 @@ theorem case8_s6 (h : Data D₁ D₂ J N) (hs : B56Setting D N) (e : D ≃* Equi
     push Not at hcomm
     have : IsMulCommutative ↥K := ⟨⟨fun a b => hcomm a b⟩⟩
     have hq : (Nat.card ↥K).Prime := IsSimpleGroup.prime_card
-    rw [Nat.card_congr eK.symm.toEquiv, card_alternatingGroup1527d 6 (by norm_num)] at hq
+    rw [Nat.card_congr eK.symm.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hq
     norm_num [Nat.factorial] at hq
   have hKq : CFSG.IsQuasisimple ↥K := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   have hZ : Nat.card ↥(Subgroup.center ↥K) ∣ 3 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc, Subgroup.card_bot]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc, Subgroup.card_bot]
     exact one_dvd _
   have hK2 : K.index = 2 := by
     rw [Subgroup.index_map_of_bijective e.symm.bijective, alternatingGroup.index_eq_two]
@@ -160,7 +167,7 @@ theorem case8_hat6 (h : Data D₁ D₂ J N) (hs : B56Setting D N) (hH : F6.IsHat
   obtain ⟨φ, hφ, -, hQ⟩ := hH
   set K : Subgroup D := (alternatingGroup (Fin 6)).comap φ with hKdef
   have hKn : K.Normal := inferInstance
-  have hKq : CFSG.IsQuasisimple ↥K := isQuasisimple_of_open hQ.1
+  have hKq : CFSG.IsQuasisimple ↥K := ClassicalInvolution.ModelFacts.native_isQuasisimple hQ.1
   have hZ : Nat.card ↥(Subgroup.center ↥K) ∣ 3 := by rw [hQ.2.1]
   have hK2 : K.index = 2 := by
     rw [hKdef, Subgroup.index_comap_of_surjective _ hφ, alternatingGroup.index_eq_two]
@@ -246,39 +253,6 @@ theorem inspCase8 :
 end Case8
 
 section GraphExt
-
-theorem exists_index_two_isSLEps3 {D : Type} [Group D] {p : ℕ} (h : F6.IsSLEps3GraphExt p D) :
-    ∃ Kq : Subgroup D, Kq.index = 2 ∧ F6.IsSLEps3 p ↥Kq := by
-  obtain ⟨hp, F, _, _, h1 | h3⟩ := h
-  · obtain ⟨hmod, hF, hext | hext⟩ := h1
-    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
-      refine ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inl ⟨hmod, hF, Or.inl ⟨?_⟩⟩⟩
-      exact e.trans ((QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf _)).trans
-        QuotientGroup.quotientBot)
-    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
-      exact ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inl ⟨hmod, hF, Or.inr ⟨e⟩⟩⟩
-  · obtain ⟨hmod, hF, hext | hext⟩ := h3
-    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
-      refine ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inr ⟨hmod, hF, Or.inl ⟨?_⟩⟩⟩
-      exact e.trans ((QuotientGroup.quotientMulEquivOfEq (Subgroup.bot_subgroupOf _)).trans
-        QuotientGroup.quotientBot)
-    · obtain ⟨M, e, t, g, hidx, -, -⟩ := hext
-      exact ⟨M, hidx, hp, F, inferInstance, inferInstance, Or.inr ⟨hmod, hF, Or.inr ⟨e⟩⟩⟩
-
-theorem center_eq_bot_of_simple_of_qs {X : Type} [Group X] [IsSimpleGroup X]
-    (hq : CFSG.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have := hq.2.1.toNontrivial
-    obtain ⟨x, y, hxy⟩ := exists_pair_ne (X ⧸ Subgroup.center X)
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-    exact hxy (QuotientGroup.eq.mpr (by rw [h]; trivial))
-
-theorem card_center_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    Nat.card ↥(Subgroup.center X) = Nat.card ↥(Subgroup.center Y) := by
-  rw [← map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective]
 
 theorem isSimpleGroup_statedProj_statedSL_three (K : Type) [Field K] [Finite K] :
     IsSimpleGroup (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSL 3 K)) := by
@@ -386,7 +360,7 @@ theorem isSLEps3_center_dvd_three {D : Type} [Group D] [Finite D] {p : ℕ} (h :
     · obtain ⟨e⟩ := he
       have h2 := Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity'
         (R := K) (⟨0, by norm_num⟩ : Fin 3)).toEquiv
-      rw [Fintype.card_fin, CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd] at h2
+      rw [Fintype.card_fin, natCard_rootsOfUnity_eq_gcd] at h2
       rw [card_center_congr e,
         card_center_congr (specialLinearGroupEquivStatedSL 3 K).symm, h2]
       exact Nat.gcd_dvd_right _ _
@@ -394,7 +368,7 @@ theorem isSLEps3_center_dvd_three {D : Type} [Group D] [Finite D] {p : ℕ} (h :
       have : IsSimpleGroup (CFSG.Assembly.LowTwoRank.StatedProj
           (CFSG.Assembly.LowTwoRank.StatedSL 3 K)) := isSimpleGroup_statedProj_statedSL_three K
       have : IsSimpleGroup D := e.isSimpleGroup
-      rw [center_eq_bot_of_simple_of_qs hq.1, Subgroup.card_bot]
+      rw [EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hq.1, Subgroup.card_bot]
       exact one_dvd _
   · have hp3 : 3 ≤ p := by have := hp.two_le; omega
     obtain ⟨hmod, hK, he | he⟩ := h3
@@ -406,7 +380,7 @@ theorem isSLEps3_center_dvd_three {D : Type} [Group D] [Finite D] {p : ℕ} (h :
           (CFSG.Assembly.LowTwoRank.StatedSU 3 p K)) :=
         isSimpleGroup_statedProj_statedSU_three hp hp3 K hK
       have : IsSimpleGroup D := e.isSimpleGroup
-      rw [center_eq_bot_of_simple_of_qs hq.1, Subgroup.card_bot]
+      rw [EvenSporadicStandard.Induction.center_eq_bot_of_simple_isQuasisimple_row hq.1, Subgroup.card_bot]
       exact one_dvd _
 
 end GraphExt

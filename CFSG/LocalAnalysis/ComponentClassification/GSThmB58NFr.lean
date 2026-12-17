@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58NFp
 public import CFSG.LocalAnalysis.ComponentClassification.SporRestrictedLocal
 public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.HNOddCore.OuterFix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -31,10 +35,10 @@ theorem false_of_HN_fixed_card
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by rw [sq]; exact hσσ) hσ1
   have hcore : CFSG.oddCore (fixedSubgroup σ) = ⊥ :=
     CatLeaf.oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (CatLeaf.mulAut_oddCore_eq_bot_of_sporadicOddCoreFree
+      (HarrisLit.N36.mulAut_oddCore_eq_bot
         Sporadic.HNOddCore.sporadicOddCoreFree_HN hna e) hσ2
   have hO : pPrimeCore 2 ↥(fixedSubgroup σ) = ⊥ := by
-    rw [← Sol78.oddCore_eq_pPrimeCore]
+    rw [← BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hcore
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
   have hcomp : IsComponent L := B5a.isComponent_of_isPComponent hO h.2.2.1
@@ -51,10 +55,10 @@ theorem false_of_HN_fixed_card
     obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact SolMax.fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
     have h1 := RestrictedStd.Spor.hnLocalComponentsInput_holds S e t ht2 _
-      (CatLeaf.isComponent_map_mulEquiv φ hcomp)
+      (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp)
     rw [← Nat.card_congr (Sol78.centerQuotCongr
       (L.equivMapOfInjective φ.toMonoidHom φ.injective)).toEquiv, hL] at h1
     norm_num at h1
@@ -73,7 +77,7 @@ theorem false_of_HN_fixed_card
     have hcs := RestrictedStd.Spor.CompsSatisfy.of_mulEquiv hiso θ
       RestrictedStd.Spor.compsSatisfy_perm_ten
     have h1 : Nat.card (↥(L.map φ.toMonoidHom) ⧸ center ↥(L.map φ.toMonoidHom)) ∈
-        ({1814400} : Set ℕ) := hcs _ (CatLeaf.isComponent_map_mulEquiv φ hcomp)
+        ({1814400} : Set ℕ) := hcs _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp)
     rw [Set.mem_singleton_iff, ← Nat.card_congr (Sol78.centerQuotCongr
       (L.equivMapOfInjective φ.toMonoidHom φ.injective)).toEquiv, hL] at h1
     norm_num at h1
@@ -93,7 +97,7 @@ theorem false_of_HN_A6
       (center (↥M ⧸ pPrimeCore 2 ↥M))
     rw [Nat.card_congr ((Sol78.coreQuotientCenterEquiv ↥M).trans eM).toEquiv,
       show Nat.card (Blueprint.NativeSporadic.Carrier .HN) = 273030912000000 from
-        Sporadic.HNSchreier.card_HN] at h1
+        CFSG.Sporadic.HN.card_HN] at h1
     have h2 : 0 < Nat.card ↥(center (↥M ⧸ pPrimeCore 2 ↥M)) := Nat.card_pos
     omega
   obtain ⟨σ, hPF, ⟨eP⟩⟩ := CatLeaf.exists_properFixedComponent_of_stable_image ha hM hMa hTM hTp hlt
@@ -110,16 +114,12 @@ namespace Hyp52
 
 variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
 
-theorem SecCond.mem_normalizer_T (hc : h.SecCond y) : y ∈ normalizer (h.T : Set X) :=
-  Subgroup.inf_normalizer_le_normalizer_inf
-    (mem_inf.mpr ⟨hc.mem_normalizer_Q, le_normalizer hc.mem_P⟩)
-
 theorem sq_mem_secB0_of_row515 (hc : h.SecCond y) (h15 : h.Row515) {b : X} (hb : b ∈ h.B) :
     b ^ 2 ∈ h.secB0 y := by
   obtain ⟨-, hsq⟩ := CatFactsSmall.cfProp21A10 X h h15
-  have h1 : y * b * y⁻¹ ∈ h.T := (mem_normalizer_iff.mp hc.mem_normalizer_T b).mp (B5a.B_le_T h hb)
+  have h1 : y * b * y⁻¹ ∈ h.T := (mem_normalizer_iff.mp hc.mem_normalizer_T b).mp (B_le_T' h hb)
   refine mem_inf.mpr ⟨pow_mem hb 2, ?_⟩
-  rw [mem_conjugate_iff, ← conj_pow]
+  rw [LiteratureLocal.mem_conjugate_iff', ← conj_pow]
   exact hsq _ h1
 
 theorem card_B_le_of_row515 (hc : h.SecCond y) (h15 : h.Row515) :
@@ -127,19 +127,19 @@ theorem card_B_le_of_row515 (hc : h.SecCond y) (h15 : h.Row515) :
   obtain ⟨hT4, -⟩ := CatFactsSmall.cfProp21A10 X h h15
   have hByT : conjugate h.B y ≤ h.T := by
     rw [← conjugate_eq_of_mem_normalizer hc.mem_normalizer_T]
-    exact map_mono (B5a.B_le_T h)
+    exact map_mono (B_le_T' h)
   have hTN : h.T ≤ normalizer (h.B : Set X) := inf_le_left.trans inf_le_right
   have hcardT : Nat.card h.T = 4 * Nat.card h.B := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (h.B.subgroupOf h.T)
-    rw [hT4, Nat.card_congr (subgroupOfEquivOfLe (B5a.B_le_T h)).toEquiv] at h1
+    rw [hT4, Nat.card_congr (subgroupOfEquivOfLe (B_le_T' h)).toEquiv] at h1
     exact h1
   have hcardBy : Nat.card (conjugate h.B y) = Nat.card h.B :=
     card_map_of_injective (MulAut.conj y⁻¹).injective
-  have hprod := RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hByT.trans hTN)
   rw [hcardBy] at hprod
   have hsupT : Nat.card ↥(h.B ⊔ conjugate h.B y) ≤ Nat.card h.T :=
-    card_le_of_le (sup_le (B5a.B_le_T h) hByT)
+    card_le_of_le (sup_le (B_le_T' h) hByT)
   have hpos : 0 < Nat.card h.B := Nat.card_pos
   have h1 : Nat.card h.B * Nat.card h.B ≤ Nat.card h.B * (4 * Nat.card (h.secB0 y)) := by
     rw [← hprod, show h.B ⊓ conjugate h.B y = h.secB0 y from rfl]
@@ -165,9 +165,9 @@ theorem noFusion_of_row515 (hEAP : EvenAltPumpUp)
       _ = h.a * g := by rw [hga, one_mul]
   obtain ⟨M, hMY, hM, hVM, hJM, hJpc, hMN, hMa⟩ := exists_component_row515 hc h15
   have hG₀ne : h.secG0 y ≠ ⊤ :=
-    UnbalancedCorr.normalizer_ne_top_of_isSimpleGroup hnonab hB0 (h.isPGroup_secB0 y)
+    normalizer_ne_top_of_simple hnonab hB0 (h.isPGroup_secB0 y)
   have hKG : SectionRank.IsKGroupCat ↥(h.secG0 y) :=
-    UnbalancedCorr.isKGroupCat_of_ne_top h.kProper hG₀ne
+    EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.kProper hG₀ne
   have hYG : centralizer (h.secB0 y : Set X) ≤ h.secG0 y := h.centralizer_le_G0 y
   have hMG : M ≤ h.secG0 y := hMY.trans hYG
   have hM₁ : IsPComponent 2 (M.subgroupOf (h.secG0 y)) :=
@@ -183,7 +183,7 @@ theorem noFusion_of_row515 (hEAP : EvenAltPumpUp)
     fun e he => UnbalancedLayer.mem_normalizer_subgroupOf_of_mem (hBN e (mem_subgroupOf.mp he))
   have hB0K : ∀ b : ↥(h.secG0 y), (b : X) ∈ h.secB0 y →
       b ∈ coreActionKernel (M.subgroupOf (h.secG0 y)) := fun b hb =>
-    NFAlt.mem_coreActionKernel_of_commute fun m hm =>
+    SolMax.mem_coreActionKernel_of_forall_commute fun m hm =>
       Subtype.ext (mem_centralizer_iff.mp (hMY (mem_subgroupOf.mp hm)) b hb).symm
   have hEsq : ∀ e ∈ h.B.subgroupOf (h.secG0 y),
       e ^ 2 ∈ coreActionKernel (M.subgroupOf (h.secG0 y)) := fun e he =>
@@ -208,7 +208,7 @@ theorem noFusion_of_row515 (hEAP : EvenAltPumpUp)
   have hKC : h.K ≤ centralizer (h.B : Set X) := hKV.trans (B5a.V_le_centralizer h)
   have hcE : centralizer ((h.B.subgroupOf (h.secG0 y) : Subgroup ↥(h.secG0 y)) :
       Set ↥(h.secG0 y)) = (centralizer (h.B : Set X)).subgroupOf (h.secG0 y) :=
-    B5a.centralizer_subgroupOf hBG
+    StandardSubgroupAPI.centralizer_subgroupOf hBG
   have hCBG : centralizer (h.B : Set X) ≤ h.secG0 y :=
     (centralizer_le (SetLike.coe_subset_coe.mpr (h.secB0_le_B y))).trans hYG
   have hTC : h.K.subgroupOf (h.secG0 y) ≤ centralizer ((h.B.subgroupOf (h.secG0 y) :
@@ -219,7 +219,7 @@ theorem noFusion_of_row515 (hEAP : EvenAltPumpUp)
       (centralizer ((h.B.subgroupOf (h.secG0 y) : Subgroup ↥(h.secG0 y)) :
         Set ↥(h.secG0 y)))) := by
     rw [hcE, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hCBG 2 Nat.prime_two]
-    exact UnbalancedCorr.isPComponent_subgroupOf_of_le hKC (centralizer_le_normalizer _)
+    exact B5a.isPComponent_subgroupOf_of_le hKC (centralizer_le_normalizer _)
       h.isPComponent_K.2
   have hTA : Nonempty (↥(h.K.subgroupOf (h.secG0 y)) ⧸ pPrimeCore 2 ↥(h.K.subgroupOf (h.secG0 y))
       ≃* alternatingGroup (Fin 10)) := by

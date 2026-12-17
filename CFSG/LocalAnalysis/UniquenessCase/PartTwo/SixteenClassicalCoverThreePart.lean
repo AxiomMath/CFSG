@@ -30,21 +30,17 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -59,7 +55,6 @@ public import CFSG.Quasithin.Background.InternalSecB56B
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
@@ -79,7 +74,6 @@ public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
-public import CFSG.Walter.J1
 public import Certificates.Kernel.SporSch.J4S.NoCP
 import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
 import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
@@ -187,8 +181,8 @@ theorem s16lc_sp_center_three_free
     fun _ _ _ π hπ hcen hC => s16lc_sp_split hπ hcen hC
   have hcp : GGCenterPrime 3 (StatedSp m F) :=
     (OrthRest.center_data (H := ↥(StatedSp m F)) (R := StatedSp m F) (MulEquiv.refl _)
-      (CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two
-        (m := m) (F := F) (by omega)) hsplit Nat.prime_three (by norm_num)).2
+      (Timmesfeld.Transvection.center_statedSp_eq_bot
+        (n := m) (K := F) (by omega)) hsplit Nat.prime_three (by norm_num)).2
   exact s16lc_center_three_free_of_ggCenterPrime hcp e
 
 theorem s16lc_omegaPlus_center_three_free

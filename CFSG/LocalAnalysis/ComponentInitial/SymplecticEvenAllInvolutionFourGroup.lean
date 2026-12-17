@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,12 +18,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem mul_conj_mul_inv {G : Type*} [Group G] (η : MulAut G) (x : G) :
-    η * MulAut.conj x * η⁻¹ = MulAut.conj (η x) := by
-  refine MulEquiv.ext fun y => ?_
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, MulAut.inv_apply,
-    map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem exists_conj_eq_minorAut_pow {m : ℕ} [Finite K] [CharP K 2]
     (hK : Nat.card K = 2 ^ (2 * m + 1)) (hZ : Subgroup.center (antiSp K) = ⊥) (g : antiSp K)
     (hB : (MulAut.conj g * minorAut K ^ (2 * m + 1)) ^ 2 = 1) :
@@ -33,7 +29,7 @@ theorem exists_conj_eq_minorAut_pow {m : ℕ} [Finite K] [CharP K 2]
   have hgg : g * η g = 1 := by
     have h1 : MulAut.conj (g * η g) = 1 := by
       calc MulAut.conj (g * η g) = MulAut.conj g * (η * MulAut.conj g * η⁻¹) := by
-            rw [map_mul, mul_conj_mul_inv]
+            rw [map_mul, Fischer.mul_conj_mul_inv]
         _ = (MulAut.conj g * η) * (MulAut.conj g * η) * (η * η)⁻¹ := by group
         _ = 1 := by rw [← pow_two, ← pow_two, hB, hη2, inv_one, one_mul]
     have hc : g * η g ∈ Subgroup.center (antiSp K) := by
@@ -66,7 +62,7 @@ theorem exists_conj_eq_minorAut_pow {m : ℕ} [Finite K] [CharP K 2]
       MulAut.conj (h * g) * (η * MulAut.conj h⁻¹ * η⁻¹) * η := by
         rw [map_mul, map_inv]
         group
-    _ = MulAut.conj (h * g * η h⁻¹) * η := by rw [mul_conj_mul_inv, ← map_mul]
+    _ = MulAut.conj (h * g * η h⁻¹) * η := by rw [Fischer.mul_conj_mul_inv, ← map_mul]
     _ = η := by
         rw [show h * g * η h⁻¹ = 1 from hleft, map_one, one_mul]
 

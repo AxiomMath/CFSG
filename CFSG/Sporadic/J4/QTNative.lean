@@ -67,3 +67,14 @@ open CFSG.Sporadic.J4.Native
   eqRows (mulRows xp xp) idRows && eqRows (powRows (mulRows s xp) 33) idRows
 
 end CFSG.Sporadic.J4.QT
+
+end
+
+namespace CertificateChecks.KernelJ4Q
+open CFSG.Sporadic.J4.Native
+open CFSG.Sporadic.J4.QT
+set_option maxRecDepth 400000
+
+public theorem w0_wf : w0.wf = true := by decide
+
+end CertificateChecks.KernelJ4Q

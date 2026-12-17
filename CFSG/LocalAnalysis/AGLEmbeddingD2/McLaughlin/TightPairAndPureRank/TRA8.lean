@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.TRKill
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,12 +35,6 @@ section A8
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem card_alt_fin {m : ℕ} (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.mpr hm
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-omit [Finite G] in
 theorem eq_eight_of_alt {X : Type} [Group X] [Finite X] {m : ℕ} (hm : 5 ≤ m)
     (e : X ≃* alternatingGroup (Fin m))
     (e8 : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin 8)) : m = 8 := by
@@ -45,8 +42,8 @@ theorem eq_eight_of_alt {X : Type} [Group X] [Finite X] {m : ℕ} (hm : 5 ≤ m)
   have h1 : Nat.card (X ⧸ Subgroup.center X) = Nat.card X :=
     Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hc).trans
       (QuotientGroup.quotientBot (G := X))).toEquiv
-  have h2 := (Nat.card_congr e8.toEquiv).trans (card_alt_fin (by norm_num : 2 ≤ 8))
-  have h3 := (Nat.card_congr e.toEquiv).trans (card_alt_fin (by omega : 2 ≤ m))
+  have h2 := (Nat.card_congr e8.toEquiv).trans (card_altGroup (by norm_num : 2 ≤ 8))
+  have h3 := (Nat.card_congr e.toEquiv).trans (card_altGroup (by omega : 2 ≤ m))
   have h4 : m.factorial / 2 = (8 : ℕ).factorial / 2 := by rw [← h3, ← h1, h2]
   have h5 : 2 ∣ m.factorial := Nat.dvd_factorial (by norm_num) (by omega)
   have h6 : 2 ∣ (8 : ℕ).factorial := Nat.dvd_factorial (by norm_num) (by norm_num)

@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoFrameNorm
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoGF4Layer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173XDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +57,7 @@ private lemma comSp_inv (e : V ≃ₗ[ZMod 2] V) : comSp e⁻¹ = comSp e := by
     show e⁻¹ v - v = e⁻¹ (e v - v)
     rw [map_sub]
     rw [show e⁻¹ (e v) = v from LinearEquiv.symm_apply_apply e v]
-    rw [S172A.GL.sub_V, S172A.GL.sub_V, add_comm]
+    rw [sub_V, sub_V, add_comm]
   calc comSp e⁻¹ = LinearMap.range (S172A.GL.ds e⁻¹) := rfl
     _ = LinearMap.range (((e⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V).comp
           (S172A.GL.ds e)) := by rw [hds]
@@ -61,16 +65,6 @@ private lemma comSp_inv (e : V ≃ₗ[ZMod 2] V) : comSp e⁻¹ = comSp e := by
         LinearMap.range_comp _ _
     _ = (comSp e).map ((e⁻¹ : V ≃ₗ[ZMod 2] V) : V →ₗ[ZMod 2] V) := rfl
     _ = comSp e := hmapinv
-
-private theorem le_closureIn_self' {G : Type} [Group G] (K H : Subgroup G) : K ≤ closureIn K H := by
-  intro k hk
-  exact le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) 1 H.one_mem
-    ⟨k, hk, by simp⟩
-
-private theorem conj_mem_closureIn' {G : Type} [Group G] {K H : Subgroup G} {n k : G} (hn : n ∈ H)
-    (hk : k ∈ K) : n * k * n⁻¹ ∈ closureIn K H :=
-  le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) n hn
-    ⟨k, hk, by simp [MulAut.conj_apply]⟩
 
 private def twoOddLin (g : V ≃ₗ[ZMod 2] V) (a : V) (f : V →ₗ[ZMod 2] ZMod 2) :
     V →ₗ[ZMod 2] V :=
@@ -109,11 +103,11 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     rw [hcomW]; exact Submodule.mem_iSup_of_mem i ha
   have hquad : g (g a) + g a + a = 0 := S172A.GL.quad_of_mem_comSp hg3 haW
   have hg2a : g (g a) + g a = a := by
-    have h : (g (g a) + g a) + a = (a) + a := by rw [hquad, S172A.GL.add_self_V]
+    have h : (g (g a) + g a) + a = (a) + a := by rw [hquad, add_self_V]
     exact add_right_cancel h
   have hg2a' : g (g a) = a + g a := by
     have h := congrArg (· + g a) hg2a
-    rw [add_assoc, S172A.GL.add_self_V, add_zero] at h
+    rw [add_assoc, add_self_V, add_zero] at h
     exact h
   have hgPk : ∀ k, ∀ v ∈ P k, g v ∈ P k := by
     intro k v hv
@@ -160,7 +154,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       ⟨hFcent, IsSubnormal.step hFcent hFnorm (IsSubnormal.refl _), hFq⟩
   have hsumf' : ∀ v, f (v + g v + g (g v)) = 0 := by
     intro v
-    obtain ⟨u, u', huv⟩ := S172A.GL.exists_decomp (S172A.GL.isCompl_fixSp_comSp hg3) v
+    obtain ⟨u, u', huv⟩ := exists_decomp_glue (S172A.GL.isCompl_fixSp_comSp hg3) v
     have hgu : g (u : V) = u := mem_fixSp.1 u.2
     have hg2u : g (g (u : V)) = u := by rw [hgu, hgu]
     have hqu : (u' : V) + g (u' : V) + g (g (u' : V)) = 0 := by
@@ -179,7 +173,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
             abel
           rw [hfac]
           have hu : (u : V) + g (u : V) + g (g (u : V)) = (u : V) := by
-            rw [hg2u, hgu, add_assoc, S172A.GL.add_self_V, add_zero]
+            rw [hg2u, hgu, add_assoc, add_self_V, add_zero]
           rw [hu]
       _ = f ((u : V) + 0) := by rw [hqu]
       _ = f (u : V) := by rw [add_zero]
@@ -191,9 +185,9 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     have h1 := hsumf v
     have h1' : f (g v) + f (g (g v)) = f v := by
       have h1a : f v + (f (g v) + f (g (g v))) = 0 := by rw [← add_assoc]; exact h1
-      exact add_left_cancel (by rw [h1a, S172A.GL.add_self_V])
+      exact add_left_cancel (by rw [h1a, add_self_V])
     rw [twoOddLin_apply, twoOddLin_apply, map_add, map_smul, map_smul,
-      S172A.GL.cube hg3 a, hg2a', smul_add]
+      cube_apply' hg3 a, hg2a', smul_add]
     have hrearr : (f (g v) • a + f (g v) • g a) + f (g (g v)) • a
         = (f (g v) + f (g (g v))) • a + f (g v) • g a := by
       rw [add_smul]; abel
@@ -235,7 +229,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       ext w; simp [smul_add]
     have h2 : (f.comp (g : V →ₗ[ZMod 2] V)).smulRight a
         + (f.comp (g : V →ₗ[ZMod 2] V)).smulRight a = 0 :=
-      S172A.GL.add_self_V _
+      add_self_V _
     rw [show f.smulRight (g (g a)) + (f.comp (g : V →ₗ[ZMod 2] V)).smulRight a
           + (f.smulRight (g a) + (f.comp (g : V →ₗ[ZMod 2] V)).smulRight a)
         = (f.smulRight (g (g a)) + f.smulRight (g a))
@@ -271,11 +265,11 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     apply LinearEquiv.ext
     intro v
     rw [mul_apply_eq_comp, hAlin_apply (Alin v), hAlin_apply v, map_add, hlin_sq v, add_zero,
-      add_assoc, S172A.GL.add_self_V, add_zero]
+      add_assoc, add_self_V, add_zero]
     rfl
   have hAlin_in : Alin ∈ innerClosure A g := by
     rw [innerClosure]
-    exact le_closureIn_self' (stdLayer g) (Subgroup.normalizer (A : Set (V ≃ₗ[ZMod 2] V)))
+    exact T173S.le_closureIn_self (stdLayer g) (Subgroup.normalizer (A : Set (V ≃ₗ[ZMod 2] V)))
       (hFstd (hFinv Alin hAlin_cent hAlin_fix hAlin_sq))
   obtain ⟨s, hsN, hsx, hsV0, hsP⟩ := lin_two_frame_inv (V := V) hF j
   set h : V ≃ₗ[ZMod 2] V := s * g * s⁻¹ with hh
@@ -364,7 +358,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     change x + h x + g x ∈ U
     rcases o with _ | k
     · rw [hV0act x hx, (lin_two_frame_action hF hgA).1 x hx]
-      rw [S172A.GL.add_self_V x, zero_add]
+      rw [add_self_V x, zero_add]
       exact Submodule.mem_sup_left hx
     · by_cases hk : k = j
       · have hx' : x ∈ P j := by rwa [← hk]
@@ -375,7 +369,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
         rw [hzero]
         exact Submodule.zero_mem _
       · rw [hPkact k hk x hx]
-        have hzero : x + g x + g x = x := by rw [add_assoc, S172A.GL.add_self_V, add_zero]
+        have hzero : x + g x + g x = x := by rw [add_assoc, add_self_V, add_zero]
         rw [hzero]
         exact Submodule.mem_sup_right
           (Submodule.mem_iSup_of_mem k (Submodule.mem_iSup_of_mem hk hx))
@@ -397,12 +391,12 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
     change x + g (h x) ∈ U
     rcases o with _ | k
     · rw [hV0act x hx, (lin_two_frame_action hF hgA).1 x hx]
-      rw [S172A.GL.add_self_V x]
+      rw [add_self_V x]
       exact Submodule.zero_mem _
     · by_cases hk : k = j
       · have hx' : x ∈ P j := by rwa [← hk]
-        rw [hPjact x hx', S172A.GL.cube hg3 x]
-        rw [S172A.GL.add_self_V x]
+        rw [hPjact x hx', cube_apply' hg3 x]
+        rw [add_self_V x]
         exact Submodule.zero_mem _
       · rw [hPkact k hk x hx]
         have hgx : g x ∈ P k := hgPk k x hx
@@ -457,7 +451,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       rw [hpsi_apply (g v), hpsi_apply v, hsgs, map_add, map_smul, map_smul,
         hrearr, h1, h2, zero_smul, zero_smul, add_zero]
     have h : psi (g v) + g (psi v) = g (psi v) + g (psi v) := by
-      rw [hsum0, S172A.GL.add_self_V]
+      rw [hsum0, add_self_V]
     exact add_right_cancel h
   set T : V ≃ₗ[ZMod 2] V := s⁻¹ * Aanti * s with hT
   have hT_apply : ∀ v, T v = v + psi v := by
@@ -486,7 +480,7 @@ theorem lin_two_oddFull_transv_mem {A : Subgroup (V ≃ₗ[ZMod 2] V)}
       apply LinearEquiv.ext
       intro v
       rw [mul_apply_eq_comp, hAanti_apply (Aanti v), hAanti_apply v, map_add, hanti_sq v,
-        add_zero, add_assoc, S172A.GL.add_self_V, add_zero]
+        add_zero, add_assoc, add_self_V, add_zero]
       rfl
     rw [hT, show s⁻¹ * Aanti * s * (s⁻¹ * Aanti * s) = s⁻¹ * (Aanti * Aanti) * s by group,
       hAanti_sq]

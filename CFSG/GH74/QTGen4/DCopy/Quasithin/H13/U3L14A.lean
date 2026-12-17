@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.U3L14A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -30,7 +31,7 @@ theorem K_A5_or_L32_F4
     S.V1_ne (le_bot_iff.1 (h ▸ S.ash.V₁_le_pCoreOf))
   have hKq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).symm
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).symm
       (A3.isQuasisimple_iff_open.2 hD.quasi)
   have htheta : ∀ (_ : Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ center (↥K ⧸ CFSG.pCore 2 ↥K) ≃*
       alternatingGroup (Fin 6))), Lp ≤ K := fun hA6 =>

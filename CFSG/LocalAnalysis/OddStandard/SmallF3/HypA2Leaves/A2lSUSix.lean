@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lWeilSp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCoverStated
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

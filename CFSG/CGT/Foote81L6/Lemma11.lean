@@ -6,6 +6,7 @@ public import CFSG.CGT.Foote81L6.Normalizer.Lemma11Core
 public import CFSG.CGT.Foote81L6.E64Fix
 public import CFSG.CGT.Foote81L6.NBar
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -140,7 +141,7 @@ theorem lemma11_core (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
   by_contra hmove
   have hF2 := hF.mul_self
   have hFc : ∀ u ∈ F, ∀ v ∈ F, u * v = v * u := fun u hu v hv =>
-    TStruct.comm_of_mul_self hF2 hu hv
+    comm_of_sq hF2 hu hv
   have haF : D.a ∈ F := D.a_mem_E64 hF
   have hb₀F : D.b₀ ∈ F := D.b₀_mem_E64 hF
   have hb₁F : D.b₁ ∈ F := D.b₁_mem_E64 hF
@@ -192,7 +193,7 @@ theorem lemma11_core (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
     fun g hg v hv => (h.mem_fix_iff.1 hv) g hg
   have hx₀O : ∀ g ∈ zpowers x₀, g ∈ pPrimeCore 2 (NBar.Q F) := fun g hg => by
     rw [h.core_eq]
-    exact mem_sup_left hg
+    exact Subgroup.mem_sup_left hg
   set e : ↥F := NBar.ρ F x₀ w with he_def
   have hconj_e : IsConj D.a (e : G) := hconjX x₀ (v := w) rfl
   have he_ne : e ≠ w := hmove

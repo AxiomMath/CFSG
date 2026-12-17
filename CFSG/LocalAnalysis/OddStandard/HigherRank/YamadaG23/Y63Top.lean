@@ -18,6 +18,6 @@ theorem sec63'_of_cert
 theorem sec63'_of_certs
     (hB : Sec3Inputs) :
     Sec63' :=
-  sec63'_of_cert hB lemma26HS_holds CFSG.Sporadic.Presentation.HS.finite_card_le.1
+  sec63'_of_cert hB lemma26HS_holds Certificates.certificate9116.1
 
 end CFSG.OddStandard.HigherRank.YamadaG23

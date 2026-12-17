@@ -123,30 +123,6 @@ public theorem Proposition82aAtBase.proposition82aConclusion
   intro omega homega hfixed
   exact h82a.exists_involution_centralizing_at_fixedPoint homega hfixed
 
-private theorem proposition82_isInvolution_subtype_of_mem
-    {X : Type u} [Group X] {H : Subgroup X} {x : X}
-    (hxH : x ∈ H) (hx : IsInvolution x) :
-    IsInvolution (⟨x, hxH⟩ : H) := by
-  constructor
-  · intro h
-    exact hx.ne_one (congrArg Subtype.val h)
-  · apply Subtype.ext
-    exact hx.sq_eq_one
-
-/-- An ambient involution in `H` lies in the embedded involution core of
-`H`. -/
-private theorem involution_mem_involutionCoreIn
-    {X : Type u} [Group X] {H : Subgroup X} {x : X}
-    (hxH : x ∈ H) (hx : IsInvolution x) :
-    x ∈ involutionCoreIn H := by
-  let xh : H := ⟨x, hxH⟩
-  have hxh : IsInvolution xh :=
-    proposition82_isInvolution_subtype_of_mem hxH hx
-  have hxhCore : xh ∈ involutionCore H := by
-    rw [involutionCore_eq_closure]
-    exact Subgroup.subset_closure hxh
-  exact ⟨xh, hxhCore, rfl⟩
-
 namespace IsStronglyEmbedded
 
 /-- Proposition 8.2(b), derived from its pointwise part (a) and Lemma 8.1. -/

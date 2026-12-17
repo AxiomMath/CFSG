@@ -49,11 +49,11 @@ theorem Fvec_vecMul_smat (p : AutPerm) (u : C) :
 
 theorem eq_smat_of_forall {p : AutPerm} {M : Matrix SpinIdx SpinIdx ℚ}
     (h : ∀ u : C, Fvec u ᵥ* M = sgn (kappaP p u) • Fvec (permC p u)) : M = smat p := by
-  have key : toLin' Mᵀ = toLin' (smat p)ᵀ := by
+  have key : Mᵀ.mulVecLin = (smat p)ᵀ.mulVecLin := by
     refine Fbasis.ext fun u => ?_
-    rw [toLin'_apply, toLin'_apply, mulVec_transpose, mulVec_transpose, coe_Fbasis, h,
-      Fvec_vecMul_smat]
-  have := congrArg transpose (toLin'.injective key)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_transpose, mulVec_transpose,
+      coe_Fbasis, h, Fvec_vecMul_smat]
+  have := congrArg transpose (Matrix.mulVecLin_injective key)
   rwa [transpose_transpose, transpose_transpose] at this
 
 theorem smat_mul_transpose_self (p : AutPerm) : smat p * (smat p)ᵀ = 1 := by
@@ -125,3 +125,21 @@ theorem code_permutation_spin_lift_data :
     vecMul_Pmat, fun p => ⟨Pmat_mul_transpose_self p, Pmat_transpose_mul_self p⟩⟩
 
 end CFSG.Monster.Lifts
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoCo1
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Lifts
+
+public theorem eq_one_of_forall_permC {p : AutPerm} (h : ∀ b : C, permC p b = b) : p = 1 := by
+  refine Subtype.ext (Equiv.ext fun i => ?_)
+  by_contra hne
+  obtain ⟨k, hk⟩ := separate i ((p : Equiv.Perm (Fin 24)) i) (Ne.symm hne)
+  have := congrArg (fun x : C => (x : Fin 24 → ZMod 2) ((p : Equiv.Perm (Fin 24)) i))
+    (h ⟨B k, B_mem_C k⟩)
+  simp only [coe_permC, permWord_apply] at this
+  exact hk this
+
+end CFSG.EvenSporadicStandard.TwoCo1

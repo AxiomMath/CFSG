@@ -59,7 +59,7 @@ theorem baum_even [Finite G] {X S Z : Subgroup G} [((zZero X Z).subgroupOf Z).No
   have hY4 : Y.relIndex Z ≤ 4 := (offender_count h hA₀).trans hoff.2.1
   set J := thompsonJ S with hJdef
   set W := omegaOneCenterOf J with hW
-  have hAJ : A₀ ≤ J := le_thompsonJ_of_isMax hA₀
+  have hAJ : A₀ ≤ J := B6.le_thompsonJ hA₀
   have hJAQ : J ≤ A₀ ⊔ pCoreOf 2 X := d.thompsonJ_le h hA₀ hA₀Q
   have hYW : Y ≤ W := by
     intro y hy
@@ -73,7 +73,7 @@ theorem baum_even [Finite G] {X S Z : Subgroup G} [((zZero X Z).subgroupOf Z).No
       have hel : IsElemAbelian 2 (A₀ ⊔ Subgroup.zpowers y) := by
         refine CFSG.Quasithin.B2F.isElemAbelian_sup_of_commute hA₀.2.1 ?_ ?_
         · rw [← hcl]
-          exact CFSG.Quasithin.B2F.isElemAbelian_closure (fun a ha b hb => by
+          exact Sporadic.Th.Max3.Rank.isElemAbelian_closure (fun a ha b hb => by
             rw [Set.mem_singleton_iff] at ha hb; rw [ha, hb]) (fun a ha => by
             rw [Set.mem_singleton_iff] at ha; rw [ha]; exact hy2)
         · intro a ha b hb

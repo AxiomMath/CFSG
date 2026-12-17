@@ -78,20 +78,20 @@ theorem y6f4a_not_residual (hO : LieOrderFormulasInput)
   ·
     unfold Recognition.Exact.ResidualB at hB
     obtain ⟨-, hG2 | hF4 | hE6⟩ := hB
-    · have hg := y6f4a_card_g2_four hO hG2
+    · have hg := EvenSporadicStandard.Induction.Thm54Reach.card_g2_four hO hG2
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
-    · have hg := y6f4a_card_f4_two hO hF4
+    · have hg := EvenSporadicStandard.Induction.Thm54Reach.card_f4_two hO hF4
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
-    · have hg := y6f4a_card_twistedE6_two hO hE6
+    · have hg := EvenSporadicStandard.Induction.Thm54Reach.card_twistedE6_two hO hE6
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
   ·
     unfold Recognition.Exact.ResidualC at hC
     rcases hC with hSp6 | hU6 | hO8
     · have hg := y6f4a_card_psp_three_two hO hSp6
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
-    · have hg := y6f4a_card_psu_six_two hO hU6
+    · have hg := EvenSporadicStandard.Induction.Thm54Reach.card_psu_six_two hO hU6
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
-    · have hg := y6f4a_card_pomegaPlus_eight_two hO hO8
+    · have hg := EvenSporadicStandard.Induction.Thm54Reach.card_pomegaPlus_eight_two hO hO8
       rcases y6f4a_card_target hO h with hc | hc | hc <;> omega
   ·
     unfold Recognition.Exact.ResidualD at hD
@@ -99,7 +99,7 @@ theorem y6f4a_not_residual (hO : LieOrderFormulasInput)
     have hq : Nat.card (L ⧸ Subgroup.center L) = Nat.card L := by
       rw [hz]
       exact Nat.card_congr QuotientGroup.quotientBot.toEquiv
-    have hg := y6f4a_card_pomegaMinus_eight_two hO hL
+    have hg := EvenSporadicStandard.Induction.Thm54Reach.card_pomegaMinus_eight_two hO hL
     rcases y6f4a_card_target hO h with hc | hc | hc <;> rw [hq] at hc <;> omega
 
 end CFSG.OddStandard.HigherRank.YamadaG23

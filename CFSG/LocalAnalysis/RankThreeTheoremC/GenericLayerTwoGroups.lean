@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerFacts
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericCaseLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -261,7 +263,7 @@ theorem eq_bot_of_isPGroup_two_of_le_normalizer_layer [Finite G] {p : ℕ} [Fact
     (hWC : W ≤ C) (hW : IsPGroup 2 W) (hN : U ≤ normalizer (W : Set G)) : W = ⊥ := by
   have hUL : U ≤ normalizer (L : Set G) := hU.le.trans Subgroup.le_normalizer
   have h1 : W ⊓ L = ⊥ := eq_bot_of_isPGroup_two_of_le_normalizer_isSylowOf_psl hK hp2 e hU
-    inf_le_right hW.to_inf_left (le_normalizer_inf hN hUL)
+    inf_le_right hW.to_inf_left (le_normalizer_inf_of hN hUL)
   have hcomm : ∀ w ∈ W, ∀ u ∈ U, w * u = u * w := by
     intro w hw u hu
     have hwu : w * u * w⁻¹ ∈ L :=

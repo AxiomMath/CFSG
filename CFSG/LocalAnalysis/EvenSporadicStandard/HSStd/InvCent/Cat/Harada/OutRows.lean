@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.OutHom
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Util.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryModelOuterTwoPart
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,7 +53,7 @@ theorem lieModel_commutator_of_L225 {G : Type} [Group G] [Finite G] {S : Subgrou
   have hperf := perfect_of_simple_nonab hS hnab
   have heq : commutator G = S :=
     le_antisymm (commutator_le_of_card_outer_dvd_four hcent (card_outer_L225 hL))
-      (le_commutator_of_perfect hperf)
+      (le_commutator_of_isPerfect hperf)
   exact LieModel.of_mulEquiv (MulEquiv.subgroupCongr heq.symm) hL
 
 theorem lieModel_commutator_of_L35 {G : Type} [Group G] [Finite G] {S : Subgroup G}
@@ -63,7 +64,7 @@ theorem lieModel_commutator_of_L35 {G : Type} [Group G] [Finite G] {S : Subgroup
   have hperf := perfect_of_simple_nonab hS hnab
   have heq : commutator G = S :=
     le_antisymm (commutator_le_of_card_outer_dvd_four hcent (card_outer_L35 hL))
-      (le_commutator_of_perfect hperf)
+      (le_commutator_of_isPerfect hperf)
   exact LieModel.of_mulEquiv (MulEquiv.subgroupCongr heq.symm) hL
 
 theorem lieModel_commutator_commutator_of_U35 {G : Type} [Group G] [Finite G] {S : Subgroup G}

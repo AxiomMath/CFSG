@@ -127,7 +127,7 @@ theorem not_mulEquiv_m11 {p : ℕ} [Fact p.Prime] {H : Subgroup (GL (Fin 3) (ZMo
     rw [← map_inv, ← map_mul, ← map_mul, m11B_conj, map_pow]
   obtain ⟨-, h9⟩ := eq_five_and_not_dvd_of_rational_five hdet hZ3 hs5 hs1 hg
   apply h9
-  rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_lowTwoRankStatedM11]
+  rw [Nat.card_congr e.toEquiv, CFSG.Semidihedral.GL2Recognition.card_statedM11]
   norm_num
 
 end CFSG.RankThree.SubgroupLists

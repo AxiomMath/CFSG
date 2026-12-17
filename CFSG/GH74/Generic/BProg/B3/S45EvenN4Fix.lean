@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S45EvenN4Lin
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutGraph
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutNF
 public import CFSG.GH74.Generic.S45.LSymFix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_isometry_skew [Finite F] (hF4 : Nat.card F % 4 = 3) {B : GL (Fin 
     (hB : (B : Matrix (Fin 4) (Fin 4) F)ᵀ = -(B : Matrix (Fin 4) (Fin 4) F)) :
     ∃ c : Matrix.SpecialLinearGroup (Fin 4) F,
       (c : Matrix (Fin 4) (Fin 4) F) * B * (c : Matrix (Fin 4) (Fin 4) F)ᵀ = B ∧ c ^ 4 = 1 ∧ c ^ 2 ≠ 1 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_mod hF4
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_field hF4
   have hdet : (B : Matrix (Fin 4) (Fin 4) F).det ≠ 0 :=
     ((Matrix.isUnit_iff_isUnit_det _).1 B.isUnit).ne_zero
   obtain ⟨P, hP⟩ := exists_cong_skew hF4 (B : Matrix (Fin 4) (Fin 4) F) hB hdet
@@ -114,7 +115,7 @@ theorem exists_fixed_order_four_sl4 [Finite F] (hF4 : Nat.card F % 4 = 3)
     (u : MulAut (Matrix.SpecialLinearGroup (Fin 4) F)) (hu : u * u = 1) :
     ∃ c : Matrix.SpecialLinearGroup (Fin 4) F, u c = c ∧ c ^ 4 = 1 ∧ c ^ 2 ≠ 1 := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_mod hF4
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_field hF4
   have hu' : ∀ g, u (u g) = g := fun g => by
     simpa using congrArg (fun φ : MulAut (Matrix.SpecialLinearGroup (Fin 4) F) => φ g) hu
   by_cases hin : IsInnerDiag4 u

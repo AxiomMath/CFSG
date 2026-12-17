@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15221Odd
 public import CFSG.Quasithin.EmptyFaithful.S152NWreath
 public import CFSG.Quasithin.EmptyFaithful.S152U18
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,19 +13,11 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isHStar_le {T M K : Subgroup G} (hK : InH T K) (hKM : ¬ K ≤ M) :
-    ∃ H : Subgroup G, IsHStar T M H ∧ H ≤ K := by
-  obtain ⟨H, ⟨hH1, hH2, hHK⟩, hmin⟩ := WellFounded.has_min wellFounded_lt
-    {H : Subgroup G | InH T H ∧ ¬ H ≤ M ∧ H ≤ K} ⟨K, hK, hKM, le_rfl⟩
-  refine ⟨H, ⟨hH1, hH2, fun Y hY hYH hYM => ?_⟩, hHK⟩
-  by_contra hne
-  exact hmin Y ⟨hY, hYM, hYH.trans hHK⟩ (lt_of_le_of_ne hYH hne)
-
 theorem not_nine_dvd_sup {Y T : Subgroup G} (hT : T ≤ Subgroup.normalizer (Y : Set G))
     (hT2 : IsPGroup 2 T) (h : (pCoreOf 2 Y).relIndex Y = 3) : ¬ 9 ∣ Nat.card ↥(Y ⊔ T) := by
-  obtain ⟨a, ha⟩ := exists_card_eq_three_mul h
+  obtain ⟨a, ha⟩ := H13.L14413.card_of_relIndex_three h
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hT2
-  have h1 : Y.relIndex (T ⊔ Y) = Y.relIndex T := relIndex_sup_eq_of_le_normalizer' hT
+  have h1 : Y.relIndex (T ⊔ Y) = Y.relIndex T := relIndex_sup_of_le_normalizer_ctl hT
   have h2 := Subgroup.relIndex_mul_card Y (Y ⊔ T)
   rw [inf_of_le_left le_sup_left, sup_comm Y T, h1, ha] at h2
   have h3 := Subgroup.relIndex_mul_card Y T
@@ -53,7 +46,7 @@ theorem Y0_le_M (h08 : StageLemma15208) {T Mc M : Subgroup G} (hs : Setting152 T
     intro hbot
     exact hne (le_bot_iff.mp (hbot ▸ hle))
   have hNM : ¬ Y₀ ⊔ T ≤ M := fun h => hY (le_sup_left.trans h)
-  obtain ⟨H', hH', hH'le⟩ := exists_isHStar_le hN hNM
+  obtain ⟨H', hH', hH'le⟩ := H13.A5.exists_isHStar_le' hN hNM
   obtain ⟨e⟩ := h08 G T Mc M hs H' hH'
   have h72 : Nat.card (OTwoQuot H') = 72 := by
     rw [Nat.card_congr e.toEquiv]

@@ -13,6 +13,8 @@ public import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Sporadic.ThSchreier.GlobalData
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,24 +32,6 @@ set_option linter.unusedSectionVars false
 section PairInj
 
 variable {τ : Tag} (K : Type) [Field K]
-
-theorem pinnedX_pair_inj' {γ δ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ ∧ 0 < height γ)
-    (hδ : IsRoot τ δ ∧ 0 < height δ) (hne : γ ≠ δ) {c d c' d' : K}
-    (h : pinnedX τ K γ c * pinnedX τ K δ d = pinnedX τ K γ c' * pinnedX τ K δ d') :
-    c = c' ∧ d = d' := by
-  classical
-  have hnd : [γ, δ].Nodup := by simp [hne]
-  have hprod : ∀ x y : K,
-      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then x else y)).prod =
-        pinnedX τ K γ x * pinnedX τ K δ y := fun x y => by simp [hne.symm]
-  have heq : ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c else d)).prod =
-      ([γ, δ].map fun ε => pinnedX τ K ε (if ε = γ then c' else d')).prod := by
-    rw [hprod, hprod, h]
-  have key := pinnedX_list_prod_injective [γ, δ] hnd (by simp [hγ, hδ]) _ _ heq
-  have h1 := key γ (by simp)
-  have h2 := key δ (by simp)
-  simp only [ite_true, hne.symm, ite_false] at h1 h2
-  exact ⟨h1, h2⟩
 
 end PairInj
 
@@ -291,7 +275,7 @@ theorem invPair_type1 (f : ℕ) (hf : 1 ≤ f) (l : List (Fin τ.rank)) (a : Fin
         pinnedX τ L α 0 * pinnedX τ L β 0 := by
       rw [pinnedX_zero, pinnedX_zero, mul_one]
       exact hij
-    obtain ⟨h1, h2⟩ := pinnedX_pair_inj' L ⟨hα, hhα⟩ ⟨hβ, hhβ⟩ hne hij'
+    obtain ⟨h1, h2⟩ := CGT.PushingUpLit.CGT6M.pinnedX_pair_inj L ⟨hα, hhα⟩ ⟨hβ, hhβ⟩ hne hij'
     exact ⟨zmod_eq_zero_of_cast_eq_zero ((mul_eq_zero.1 h1).resolve_right hc₁),
       zmod_eq_zero_of_cast_eq_zero ((mul_eq_zero.1 h2).resolve_right hc₂)⟩
   · rw [pinnedX_conj_neg hα haα, ← pinnedX_neg]
@@ -436,7 +420,7 @@ theorem invPair_type2 (f : ℕ) (hf : 1 ≤ f) (l : List (Fin τ.rank)) (a : Fin
         pinnedX τ L α 0 * pinnedX τ L β 0 := by
       rw [pinnedX_zero, pinnedX_zero, mul_one]
       exact hij
-    obtain ⟨h1, -⟩ := pinnedX_pair_inj' L ⟨hα, hhα⟩ ⟨hβ, hhβ⟩ hne hij'
+    obtain ⟨h1, -⟩ := CGT.PushingUpLit.CGT6M.pinnedX_pair_inj L ⟨hα, hhα⟩ ⟨hβ, hhβ⟩ hne hij'
     have h2 : c₀ * (((i.val : ℕ) : L) + ((j.val : ℕ) : L) * ζ) = 0 := by
       linear_combination h1
     exact hζind i j ((mul_eq_zero.1 h2).resolve_left hc₀0)
@@ -581,7 +565,7 @@ theorem e7_five_invData {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
   obtain ⟨r, hr, l, hl, -, hQfin, g₁, hg₁G, hconj, hcoc, -⟩ :=
     isFiniteToralTwistReduction_of_reps_exact 5 hp2 (e := f) hf (map_conj_one_adjointGroup _ L)
       1 (fun b hb => by
-        rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign 5 f hb, one_mul, inv_one,
+        rw [frobTwistGL_apply, LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit 5 f hb, one_mul, inv_one,
           mul_one]
         rfl)
       e7SignDiagramReps h7.permChar_eq h7.exists_rep h7.coe_kernelPosStabilizer
@@ -626,7 +610,7 @@ theorem coverInv_e7_charFive (hECS : ExceptionalCenterSmallPrimes) {f : ℕ} (Q 
     exact invData_of_equiv e (e7_five_invData hf K' hK'c (e w) hew1 hew2)
   · have hmod : ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .E7 5 f :=
       ⟨hadm, K, hKf, hKfin, hKc, ⟨e'.trans e0⟩⟩
-    exact hECS L (isQuasisimple_of_open hq)
+    exact hECS L (Quasithin.E2.isQuasisimple_of_open hq)
       (Or.inl ⟨.E7, 5, f, by simp [chevalleyExceptionalTags], hmod⟩) 5 Nat.prime_five
       (by norm_num)
 

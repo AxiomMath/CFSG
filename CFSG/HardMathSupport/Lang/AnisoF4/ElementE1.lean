@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Lang.AnisoF4.Closing
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4FrameB4
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLeviFrame
 public import CFSG.Timmesfeld.ARS.LinearLevis
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -104,8 +105,8 @@ theorem exists_sl4_b4Chain [Finite K] :
       fin_cases i <;> fin_cases j <;> simp at hij
       ·
         obtain ⟨emb, -, -, hv⟩ := ClassicalInvolution.WeakCT.exists_sl3Levi hE rfl
-          (i := f4Node 1) (j := f4Node 0) (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10
-          f4_cartan_01 f4_sl3_witness_10
+          (i := f4Node 1) (j := f4Node 0) (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10
+          ClassicalInvolution.Q3.Q3V.f4_cartan_01 f4_sl3_witness_10
         obtain ⟨h0, h1⟩ := sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))
         refine ⟨(MulAut.conj n).toMonoidHom.comp emb, ?_, ?_⟩
         · rw [MonoidHom.comp_assoc, h0]
@@ -120,8 +121,8 @@ theorem exists_sl4_b4Chain [Finite K] :
           rfl
       ·
         obtain ⟨emb, -, -, hv⟩ := ClassicalInvolution.WeakCT.exists_sl3Levi hE rfl
-          (i := f4Node 0) (j := f4Node 1) (k := f4Node 2) f4Node_zero_ne_one f4_cartan_01
-          f4_cartan_10 f4_sl3_witness_01
+          (i := f4Node 0) (j := f4Node 1) (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01
+          ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
         exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 0)) (hρFv (f4Node 1))⟩)
   exact ⟨Ψ, hker, hrange⟩
 

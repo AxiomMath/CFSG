@@ -14,7 +14,7 @@ variable {G : Type} [Group G]
 theorem s7fActs_mul {φ : (Fin 5 → ZMod 2) → G} {h₁ h₂ : G} {σ₁ σ₂ : Equiv.Perm (Fin 5)}
     (h1 : s7fActs φ h₁ σ₁) (h2 : s7fActs φ h₂ σ₂) : s7fActs φ (h₁ * h₂) (σ₁ * σ₂) := by
   intro v hv
-  have hv' : IsEvenVec (permVec σ₂ v) := isEvenVec_permVec σ₂ hv
+  have hv' : IsEvenVec (permVec σ₂ v) := permVec_even σ₂ hv
   calc h₁ * h₂ * φ v * (h₁ * h₂)⁻¹ = h₁ * (h₂ * φ v * h₂⁻¹) * h₁⁻¹ := by group
     _ = h₁ * φ (permVec σ₂ v) * h₁⁻¹ := by rw [h2 v hv]
     _ = φ (permVec σ₁ (permVec σ₂ v)) := h1 _ hv'
@@ -23,7 +23,7 @@ theorem s7fActs_mul {φ : (Fin 5 → ZMod 2) → G} {h₁ h₂ : G} {σ₁ σ₂
 theorem s7fActs_inv {φ : (Fin 5 → ZMod 2) → G} {h : G} {σ : Equiv.Perm (Fin 5)}
     (hh : s7fActs φ h σ) : s7fActs φ h⁻¹ σ⁻¹ := by
   intro v hv
-  have hv' : IsEvenVec (permVec σ⁻¹ v) := isEvenVec_permVec σ⁻¹ hv
+  have hv' : IsEvenVec (permVec σ⁻¹ v) := permVec_even σ⁻¹ hv
   have h1 := hh (permVec σ⁻¹ v) hv'
   have h2 : permVec σ (permVec σ⁻¹ v) = v := by
     show permVec (σ * σ⁻¹) v = v
@@ -85,7 +85,7 @@ theorem H_B (F : S7FFrame t B E H φ) {h b : G} (hh : h ∈ H) (hb : b ∈ B) : 
   obtain ⟨v, hv, rfl⟩ := F.mem_B_iff.mp hb
   obtain ⟨σ, hσ⟩ := F.acts hh
   rw [hσ v hv]
-  exact F.mem_B_iff.mpr ⟨_, isEvenVec_permVec σ hv, rfl⟩
+  exact F.mem_B_iff.mpr ⟨_, permVec_even σ hv, rfl⟩
 
 theorem comm_of_acts_one (F : S7FFrame t B E H φ) {h : G} (h1 : s7fActs φ h 1) :
     ∀ b ∈ B, h * b = b * h := by

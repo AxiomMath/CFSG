@@ -5,6 +5,7 @@ public import CFSG.Open.StatedZModTwo
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleGraph
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -45,7 +46,7 @@ private theorem s16k_glActMulEquiv_apply {K : Type} [Field K] {ι : Type} [Finty
     (s16k_glActMulEquiv M x).toAdd = (M : Matrix ι ι K) *ᵥ x.toAdd := by
   change ((Matrix.toLinearEquiv' (M : Matrix ι ι K) (Units.invertible M) :
     Module.End K (ι → K)) : (ι → K) → (ι → K)) x.toAdd = _
-  rw [Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
 
 private noncomputable def s16k_vecConjMulEquiv {K₁ K₂ : Type} [Field K₁] [Field K₂] {ι : Type}
     [Fintype ι] [DecidableEq ι] (e : K₁ ≃+* K₂) (M : GL ι K₁) :
@@ -124,7 +125,7 @@ private theorem s16k_omegaPlus_module_equiv {K₁ K₂ : Type} [Field K₁] [Fie
   obtain ⟨σ, A, μ, hμ, hAQ, hβ⟩ :=
     CFSG.ComponentClassification.RankTwoClassical.exists_semilinear_plus (n := m) hm β
   have hσ : σ = (1 : K₁ ≃+* K₁) :=
-    CFSG.ComponentClassification.OutcomeLocal.ringEquiv_eq_one_of_card_two h₁ σ
+    GLTheoremA.CatB.U42Cat.E81C.ringEquiv_eq_one h₁ σ
   have hglAut : ∀ g : GL (Fin m ⊕ Fin m) K₁, glAut σ g = g := by
     intro g
     rw [hσ]

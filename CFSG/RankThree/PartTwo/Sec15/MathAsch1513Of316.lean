@@ -108,7 +108,7 @@ theorem item1513R_of_item316
   have h146 := Proof148FourK.item146S14_holds
   have h1444 := Ronan149.item1444S14_holds
   have hbot := Ronan149.item145BotS14_holds
-  have h148HJ := item148HJS14_of_wired Ronan148M.item148S14_holds
+  have h148HJ := item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier
   have h1411 := item1411_1R_holds
   have hloc := claim1411LocalR_holds
   have hcl := claim1515M12_of KFacts.ks1515M12Cover h131
@@ -163,10 +163,10 @@ theorem omegaA_eq_of_isoLThreePi
       rcases hMJ with hψ | hψ
       · obtain ⟨ψ⟩ := hψ
         obtain ⟨-, -, -, ⟨χ⟩⟩ := facts_of_prod hD hM12p hM12z ψ
-        exact KFacts.KS14.not_isoLThreePi_M12 p m (Proof1511.isoLThreePi_of_mulEquiv χ hL)
+        exact KFacts.KS14.not_isoLThreePi_M12 p m (isoLThreePi_of_mulEquiv' χ hL)
       · obtain ⟨ψ⟩ := hψ
         obtain ⟨-, -, -, ⟨χ⟩⟩ := facts_of_prod hD hJ2p hJ2z ψ
-        exact KFacts.KS14.ks17J2NotList.1 p m (Proof1511.isoLThreePi_of_mulEquiv χ hL)
+        exact KFacts.KS14.ks17J2NotList.1 p m (isoLThreePi_of_mulEquiv' χ hL)
     · exact (hnPGL hPGL).elim
     · exact (h.hypS.2.2 c h.zpowers_mem_omegaA L h.mem_lA hcL).elim
   rcases item1513R_of_item316 h316 G A c L h hY0 key.2 key.1 with ⟨-, hW, -⟩ | hΩ

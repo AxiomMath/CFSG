@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.LayerThompson
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,37 +42,16 @@ theorem commutator_commutator_eq (hL : L.Normal) [hE : E.Normal]
     exact Subgroup.commutator_mem_commutator hr hj
 
 
-theorem commutator_eq_bot_of_commute {A B : Subgroup Y} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ⁅A, B⁆ = ⊥ := by
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro a ha b hb
-  rw [Subgroup.mem_bot]
-  exact commutatorElement_eq_one_iff_mul_comm.mpr (h a ha b hb)
-
-theorem commutator_bot_left (B : Subgroup Y) : ⁅(⊥ : Subgroup Y), B⁆ = ⊥ :=
-  commutator_eq_bot_of_commute fun a ha b _ => by
-    rw [Subgroup.mem_bot] at ha; subst ha; simp
-
-theorem comm_mem' {S : Subgroup Y} {a b : Y} (ha : a ∈ S) (hb : b ∈ S) : ⁅a, b⁆ ∈ S := by
-  rw [commutatorElement_def]
-  exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
-theorem commutator_self_le (H : Subgroup Y) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
-
 theorem inf_commutes (hL : L.Normal) [hE : E.Normal]
     (hEJ : ∀ j ∈ J, ∀ e ∈ E, j * e = e * j) (hLJ : L ≤ ⁅L, J⁆ ⊔ E) :
     ∀ n ∈ ⁅L, J⁆ ⊓ E, ∀ r ∈ ⁅L, J⁆, n * r = r * n := by
   set R := ⁅L, J⁆ with hR
   have hRJ : ⁅R, J⁆ = R := commutator_commutator_eq hL hEJ hLJ
-  have hEJ' : ⁅E, J⁆ = ⊥ := commutator_eq_bot_of_commute fun e he j hj => (hEJ j hj e he).symm
+  have hEJ' : ⁅E, J⁆ = ⊥ := ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun e he j hj => (hEJ j hj e he).symm
   have h1 : ⁅⁅J, R ⊓ E⁆, R⁆ = ⊥ := by
     have : ⁅J, R ⊓ E⁆ = ⊥ :=
-      commutator_eq_bot_of_commute fun j hj n hn => hEJ j hj n hn.2
-    rw [this]; exact commutator_bot_left R
+      ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun j hj n hn => hEJ j hj n hn.2
+    rw [this]; exact Subgroup.commutator_bot_left R
   have h2 : ⁅⁅R ⊓ E, R⁆, J⁆ = ⊥ := by
     have h3 : ⁅R ⊓ E, R⁆ ≤ E :=
       (Subgroup.commutator_mono inf_le_right le_rfl).trans (Subgroup.commutator_le_left E R)
@@ -82,33 +65,6 @@ theorem inf_commutes (hL : L.Normal) [hE : E.Normal]
   exact (commutatorElement_eq_one_iff_mul_comm.mp this).symm
 
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnc : ¬ IsMulCommutative S) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    refine hnc ⟨⟨fun a b => ?_⟩⟩
-    have : b ∈ Subgroup.center S := by rw [h]; trivial
-    exact Subgroup.mem_center_iff.mp this a
-
-theorem commutator_eq_self_of_simple {Q : Type*} [Group Q] {S : Subgroup Q} [IsSimpleGroup ↥S]
-    (hnc : ¬ IsMulCommutative ↥S) : ⁅S, S⁆ = S := by
-  have hle : ⁅S, S⁆ ≤ S := commutator_self_le S
-  have hN : (⁅S, S⁆.subgroupOf S).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hle]
-    exact le_normalizer_commutator_left S S
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅S, S⁆.subgroupOf S) with h | h
-  · exfalso
-    refine hnc ⟨⟨fun a b => ?_⟩⟩
-    have hm : (⟨⁅(a : Q), (b : Q)⁆, comm_mem' a.2 b.2⟩ : ↥S) ∈ ⁅S, S⁆.subgroupOf S :=
-      Subgroup.commutator_mem_commutator a.2 b.2
-    rw [h, Subgroup.mem_bot] at hm
-    apply Subtype.ext
-    exact (commutatorElement_eq_one_iff_mul_comm.mp (congrArg Subtype.val hm))
-  · refine le_antisymm hle fun s hs => ?_
-    have : (⟨s, hs⟩ : ↥S) ∈ ⁅S, S⁆.subgroupOf S := by rw [h]; trivial
-    exact this
-
 
 theorem commutator_mul_of_commute {p e j : Y} (hcomm : j * e = e * j) :
     ⁅p * e, j⁆ = ⁅p, j⁆ := by
@@ -116,12 +72,6 @@ theorem commutator_mul_of_commute {p e j : Y} (hcomm : j * e = e * j) :
   simp only [commutatorElement_def]
   calc p * e * j * (p * e)⁻¹ * j⁻¹ = p * (e * j * e⁻¹) * p⁻¹ * j⁻¹ := by group
     _ = p * j * p⁻¹ * j⁻¹ := by rw [h2]
-
-theorem commutator_central_right {r z x : Y} (h : z * x = x * z) : ⁅r * z, x⁆ = ⁅r, x⁆ := by
-  have h2 : z * x * z⁻¹ = x := by rw [h]; group
-  simp only [commutatorElement_def]
-  calc r * z * x * (r * z)⁻¹ * x⁻¹ = r * (z * x * z⁻¹) * r⁻¹ * x⁻¹ := by group
-    _ = r * x * r⁻¹ * x⁻¹ := by rw [h2]
 
 theorem commutator_central_left {r z x : Y} (h : z * x = x * z) : ⁅x, r * z⁆ = ⁅x, r⁆ := by
   have h2 : z * x⁻¹ * z⁻¹ = x⁻¹ := by
@@ -134,11 +84,6 @@ theorem commutator_central_left {r z x : Y} (h : z * x = x * z) : ⁅x, r * z⁆
   simp only [commutatorElement_def]
   calc x * (r * z) * x⁻¹ * (r * z)⁻¹ = x * r * (z * x⁻¹ * z⁻¹) * r⁻¹ := by group
     _ = x * r * x⁻¹ * r⁻¹ := by rw [h2]
-
-theorem le_normalizer_commutator_right (L J : Subgroup Y) :
-    J ≤ Subgroup.normalizer ((⁅L, J⁆ : Subgroup Y) : Set Y) := by
-  rw [Subgroup.commutator_comm L J]
-  exact le_normalizer_commutator_left J L
 
 theorem commutator_self_eq (hL : L.Normal) [hE : E.Normal]
     (hEJ : ∀ j ∈ J, ∀ e ∈ E, j * e = e * j) (hLJ : L ≤ ⁅L, J⁆ ⊔ E)
@@ -168,10 +113,10 @@ theorem commutator_self_eq (hL : L.Normal) [hE : E.Normal]
     rw [this]
     exact Subgroup.mul_mem_sup hp h2
   have hjN : ∀ j ∈ J, j ∈ Subgroup.normalizer (R : Set Y) := fun j hj =>
-    le_normalizer_commutator_right L J hj
+    Subgroup.normalizer_commutator_ge_right L J hj
   have hjRp : ∀ j ∈ J, j ∈ Subgroup.normalizer ((⁅R, R⁆ : Subgroup Y) : Set Y) := fun j hj =>
-    mem_normalizer_commutator (hjN j hj) (hjN j hj)
-  apply le_antisymm (commutator_self_le R)
+    mem_normalizer_commutator' (hjN j hj) (hjN j hj)
+  apply le_antisymm (Subgroup.commutator_le_self R)
   calc R = ⁅R, J⁆ := hRJ.symm
     _ ≤ ⁅R, R⁆ := by
       rw [Subgroup.commutator_le]
@@ -200,14 +145,14 @@ theorem commutator_commutator_E (hL : L.Normal) [hE : E.Normal] (hEL : E ≤ L)
     rw [Subgroup.commutator_le]
     intro r hr e he
     have h1 : e * r⁻¹ * e⁻¹ ∈ R :=
-      (Subgroup.mem_normalizer_iff.mp (le_normalizer_commutator_left L J (hEL he)) r⁻¹).mp
+      (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left L J (hEL he)) r⁻¹).mp
         (R.inv_mem hr)
     have e1 : ⁅r, e⁆ = r * (e * r⁻¹ * e⁻¹) := by simp [commutatorElement_def, mul_assoc]
     rw [e1]; exact R.mul_mem hr h1
   have h1 : ⁅⁅R, E⁆, R⁆ = ⊥ := by
     rw [eq_bot_iff]
     refine (Subgroup.commutator_mono hRE le_rfl).trans ?_
-    rw [commutator_eq_bot_of_commute (A := R ⊓ E) (B := R) fun n hn r hr => hcomm n hn r hr]
+    rw [ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm (A := R ⊓ E) (B := R) fun n hn r hr => hcomm n hn r hr]
   have h2 : ⁅⁅E, R⁆, R⁆ = ⊥ := by rw [Subgroup.commutator_comm E R]; exact h1
   have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate (H₁ := R) (H₂ := R) (H₃ := E) h1 h2
   rwa [hperf] at h3
@@ -254,11 +199,11 @@ theorem normal_commutator_commutator (hL : L.Normal) [hE : E.Normal] (hEL : E �
     have hcen : ∀ z ∈ D0, z ∈ E → ∀ x ∈ D0, z * x = x * z := fun z _ hzE x hx =>
       Subgroup.mem_centralizer_iff.mp hx.2 z hzE
     have h1 : ⁅r * e, r' * e'⁆ = ⁅r, r' * e'⁆ :=
-      commutator_central_right (hcen e heD he _ hd')
+      commutatorElement_mul_left_of_commute (hcen e heD he _ hd')
     have h2 : ⁅r, r' * e'⁆ = ⁅r, r'⁆ :=
       commutator_central_left (hcen e' he'D he' r (hRD0 hr))
     rw [h1, h2]
-    exact Subgroup.commutator_mem_commutator hr hr' |> fun h => (commutator_self_le R) h
+    exact Subgroup.commutator_mem_commutator hr hr' |> fun h => (Subgroup.commutator_le_self R) h
   have : ⁅D0, D0⁆ = R := by
     apply le_antisymm hD0R
     calc R = ⁅R, R⁆ := hperf.symm
@@ -288,7 +233,7 @@ theorem mem_of_central (hL : L.Normal) [_hE : E.Normal]
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
     rw [← map_mul, ← map_mul, hzc r hr]
-  rw [center_eq_bot_of_simple hnc, Subgroup.mem_bot] at hcen
+  rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc, Subgroup.mem_bot] at hcen
   have : f z = 1 := congrArg Subtype.val hcen
   rw [← hf]; exact this
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Vol2.Ch10SecC9S3a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -144,7 +145,7 @@ theorem le_centralizer_of_ffJ {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : 
   have hMlt : Nat.card ↥(⁅N, N⁆ : Subgroup (MulAut V)) < Nat.card N :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hMN (commutator_ne_self_of_isSolvable hsN hb))
   have hMC := ih _ (hcard ▸ hMlt) ⁅N, N⁆ (hMN.trans hN)
-    (SecA.le_normalizer_commutator hNn hNn) rfl
+    (A5.le_normalizer_commutator hNn hNn) rfl
   have hnil : Group.IsNilpotent ↥N := isNilpotent_of_commutator_le_center fun a ha b hb c hc => by
     have hab : a * b * a⁻¹ * b⁻¹ ∈ ⁅N, N⁆ := by
       rw [← commutatorElement_def]

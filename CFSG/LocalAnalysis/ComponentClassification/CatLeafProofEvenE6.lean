@@ -29,21 +29,6 @@ theorem pPrimeCore_eq_bot_of_isCharacteristicP {H : Type*} [Group H] [Finite H] 
   rw [eq_bot_iff, ← hinf]
   exact le_inf le_rfl (hle.trans h)
 
-theorem not_isPComponent_of_isCharacteristicP {H : Type*} [Group H] [Finite H]
-    (h : IsCharacteristicP 2 H) (L : Subgroup H) : ¬ IsPComponent 2 L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hL
-  obtain ⟨hs, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 L).1 hL
-  have hcore : pPrimeCore 2 L = ⊥ := by
-    have h1 := Walter.map_pPrimeCore_le_of_isSubnormal hs
-    rw [pPrimeCore_eq_bot_of_isCharacteristicP h, le_bot_iff,
-      map_eq_bot_iff_of_injective _ L.subtype_injective] at h1
-    exact h1
-  exact RootWeightDatum.not_isComponent_of_isCharacteristicP h L
-    ⟨(LocalAnalysis.ComponentInitial.isQuasisimple_congr
-      ((QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot)).1 hq, hs⟩
-
 set_option linter.style.haveILetI false in
 theorem isSimpleGroup_of_isPComponent_of_mulEquiv_simple {X Y : Type*} [Group X] [Finite X]
     [Group Y] [IsSimpleGroup Y] (e : X ≃* Y) {P : Subgroup X} (hP : IsPComponent 2 P) :
@@ -126,7 +111,7 @@ theorem not_isPComponent_of_fixed_iff_centralizer {G H : Type*} [Group G] [Group
         exact hh
       exact (congrArg Subtype.val h1).symm
   intro hL
-  exact not_isPComponent_of_isCharacteristicP hH _
+  exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hH _
     (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
       ((MulEquiv.subgroupCongr hF).trans
         ((centralizer ({e ⟨t, htJ⟩} : Set H)).equivMapOfInjective ι hιinj).symm) hL)
@@ -394,7 +379,7 @@ theorem evenOuterFamilyInput_E6
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hu
   have : Finite (ModGL .E6 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -402,7 +387,7 @@ theorem evenOuterFamilyInput_E6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E6 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact Or.inl (even_E6_outer_lieModel hf hF β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP)
 
@@ -411,7 +396,7 @@ theorem evenOuterFamilyInput_twistedE6
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -420,7 +405,7 @@ theorem evenOuterFamilyInput_twistedE6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact Or.inl ⟨.F4, 0, f,
     even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP⟩

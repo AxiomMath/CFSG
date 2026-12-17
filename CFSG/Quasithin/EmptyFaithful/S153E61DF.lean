@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153E61DE
 public import CFSG.Quasithin.EmptyFaithful.S152N2Lin
 public import CFSG.Quasithin.EmptyFaithful.S153E60
 public import CFSG.Quasithin.EmptyFaithful.S153E61DD
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_tau_aux {cx : Ctx15350 T Mc M V₁ V₂ t} (d : Dat61 cx N N' g s
     · exact h.2.1
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := d.c54.h52
-      exact hne (B2F.isElemAbelian_comm hab ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
   have hKle : autI hV (UH153 T M V₁ Mc) ≤ N ⊔ N' := by
     rw [← S153E55.autI_YU_eq cx h53]
     exact autI_mono hV le_sup_right
@@ -84,7 +85,7 @@ theorem exists_tau {cx : Ctx15350 T Mc M V₁ V₂ t} (d : Dat61 cx N N' g s) {�
       omega
     have hu2 : (⟨_, hūN'⟩ : ↥N') * ⟨_, hūN'⟩ = 1 := Subtype.ext hūsq
     have hu1 : (⟨_, hūN'⟩ : ↥N') ≠ 1 := fun h => hū1 (congrArg Subtype.val h)
-    have hinv := perm3_invert (e₂ ⟨_, hūN'⟩) (e₂ ⟨convI hV ⟨δ, hδN⟩, hdbar⟩)
+    have hinv := s3_comm_inv (e₂ ⟨_, hūN'⟩) (e₂ ⟨convI hV ⟨δ, hδN⟩, hdbar⟩)
       (by rw [← map_mul, hu2, map_one]) (fun h => hu1 (e₂.injective (h.trans (map_one e₂).symm)))
       (by rw [← map_pow, hd3, map_one]) (fun h => hd1 (e₂.injective (h.trans (map_one e₂).symm)))
     have hinv' : (⟨_, hūN'⟩ : ↥N') * ⟨convI hV ⟨δ, hδN⟩, hdbar⟩ * (⟨_, hūN'⟩ : ↥N')⁻¹ *
@@ -114,7 +115,7 @@ theorem exists_tau {cx : Ctx15350 T Mc M V₁ V₂ t} (d : Dat61 cx N N' g s) {�
         Nat.card ↥(fixV (Subgroup.zpowers (convI hV τ'))) := by
       let f : ↥(VZ T M ⊓ UH153 T M V₁ Mc) → ↥(fixV (Subgroup.zpowers (convI hV τ'))) := fun x =>
         ⟨IntMod.mk hV ⟨x.1, x.2.1⟩, by
-          rw [mem_fixV_zpowers_iff]
+          rw [mem_fixV_zpowers_iff_apply]
           apply IntMod.val_injective
           rw [convI_apply_val]
           exact hcon x.1 x.2.1 x.2.2⟩

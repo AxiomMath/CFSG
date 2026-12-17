@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.RankThree.SubgroupLists.DicksonGL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -140,7 +141,7 @@ theorem centerQuotientAction_eq (E : Subgroup G)
           Multiplicative.toAdd (e (u : E ⧸ Subgroup.center E))) :
     centerQuotientAction E e g = a := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun w => ?_
   obtain ⟨q, hq⟩ := e.surjective (Multiplicative.ofAdd w)
   obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective q
@@ -148,7 +149,7 @@ theorem centerQuotientAction_eq (E : Subgroup G)
     rw [hq]
     rfl
   have huv : ((E.normalizerMonoidHom g u : E) : G) = (g : G) * u * (g : G)⁻¹ := rfl
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hw, centerQuotientAction_mulVec E e g huv,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hw, centerQuotientAction_mulVec E e g huv,
     ha u _ huv]
 
 theorem statedSL_le_map_centerQuotientAction (E L : Subgroup G)

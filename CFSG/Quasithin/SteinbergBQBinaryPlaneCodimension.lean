@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -100,16 +101,6 @@ theorem card_mul_card_fixed_le [Finite V] (hV : finrank (ZMod 2) V = 2)
       exact Nat.card_le_card_of_injective (fun y => y.1) Subtype.val_injective
     calc Nat.card S * Nat.card {y : V // ∀ s ∈ S, s y = y} ≤ 1 * 4 := Nat.mul_le_mul hS1 hF4
       _ = 4 := rfl
-
-theorem four_mul_le_four_pow {m : ℕ} (hm : 1 ≤ m) : 4 * m ≤ 4 ^ m := by
-  induction m with
-  | zero => omega
-  | succ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm'
-    · norm_num
-    · have := ih hm'
-      rw [pow_succ]
-      omega
 
 section Planes
 

@@ -5,7 +5,6 @@ import CFSG.Foundations.DecideEnum
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
@@ -41,8 +40,10 @@ public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.Schreier.MathieuOddCore
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -126,7 +127,7 @@ theorem theta_QH_mem {θ : ↥L →* H6.Γ} (hθs : Function.Surjective θ)
     θ q = 1 ∨ θ q = stU1 ∨ θ q = stU2 ∨ θ q = stU1 * stU2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, hV1, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
-  have hNC := normalizer_eq_centralizer_of_card_two hV1
+  have hNC := CFSG.normalizer_eq_centralizer_of_card_two hV1
   have hqH : (q : G) ∈ hz T V := pCoreOf_le 2 _ hq
   have hθq : θ q ∈ H6.Ll := (hθLl q).mpr (by rw [hNC]; exact hqH)
   refine ll_o2_eq _ hθq fun h hh => ?_

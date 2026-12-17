@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSolvableRowReduct
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNonthinComponentCount
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5JPBase
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKMQuot
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -100,7 +101,7 @@ theorem r16_3FComp_of_std_of_r880_of_alt67_three
     rcases hprod with ⟨K, hK, g, hg, hKgne, hEq, -⟩
     have hKg : IsComponentOf (K.map (MulAut.conj g).toMonoidHom)
         (Mbar D.M V₀ V hV) :=
-      CFSG.Quasithin.F918V5G.isComponentOf_map_conj hK hg
+      CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
     exact (false_of_isComponentOf_sup_of_distinct_components hcomp hK hKg hKgne hEq).elim
   ·
     rcases hnat with ⟨-, hsum3, htrans⟩

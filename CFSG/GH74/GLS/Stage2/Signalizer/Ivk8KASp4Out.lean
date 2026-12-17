@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Odd
 public import CFSG.RankThree.Classical.SteinbergBYSymplecticFieldDescent
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerD
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -103,7 +105,7 @@ theorem ka_outCyc_psp4 {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2)
     have hB : conjAut 2 F B ∈ N := ⟨B, rfl⟩
     have := hNn.conj_mem _ hB (fieldAut 2 F σ)⁻¹
     simpa [mul_assoc] using this
-  have := CFSG.GH74.GLS.IVK.ringAut_isCyclic F
+  have := isCyclic_ringEquiv F
   have hq : IsCyclic (MulAut (StatedProj (StatedSp 2 F)) ⧸ N) := isCyclic_of_surjective ψ hψ
   let φ : ↥P →* MulAut (StatedProj (StatedSp 2 F)) ⧸ N := (QuotientGroup.mk' N).comp P.subtype
   have hinj : Function.Injective φ := by
@@ -112,7 +114,7 @@ theorem ka_outCyc_psp4 {F : Type} [Field F] [Finite F] (hodd : ringChar F ≠ 2)
     have heN : (e : MulAut (StatedProj (StatedSp 2 F))) ∈ N := (QuotientGroup.eq_one_iff _).1 he
     obtain ⟨A, hA⟩ := heN
     have ho : Odd (orderOf (e : MulAut (StatedProj (StatedSp 2 F)))) :=
-      ka_odd_of_mem_pGroup hp hp2 hPp e.2
+      odd_orderOf_of_isPGroup hp hp2 hPp e.2
     have hinn : (e : MulAut (StatedProj (StatedSp 2 F))) ∈
         innSub (StatedProj (StatedSp 2 F)) := by
       rw [← hA]

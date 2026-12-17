@@ -338,3 +338,18 @@ theorem weylB_commute {k l : Fin n} (hkl : k ≠ l) (h₁ : k.val + 1 ≠ l.val)
     · exact absurd (Fin.ext (by omega)) hkl
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.OrthAut
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+open scoped Matrix MatrixGroups
+variable {F : Type} {V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V} {m : ℕ} (Fr : HypFrame Q m)
+
+public theorem polar_vec_ne_zero (i : Fin m) (s : Bool) : Fr.vec i s ≠ 0 := fun h => by
+  have := Fr.polar_vec_not i s
+  rw [h, polar_zero_left] at this
+  exact zero_ne_one this
+
+end CFSG.ClassicalInvolution.ModelFacts.OrthAut

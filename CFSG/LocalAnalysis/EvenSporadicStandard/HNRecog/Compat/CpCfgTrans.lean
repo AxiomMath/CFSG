@@ -10,15 +10,6 @@ open Section3
 
 variable {G : Type} [Group G] {a z : G}
 
-private theorem isConj_conj {c x : G} (hx : IsConj c x) (g : G) :
-    IsConj c (g * x * g⁻¹) :=
-  hx.trans (isConj_iff.2 ⟨g, rfl⟩)
-
-private theorem mul_self_eq_one_of (h : F5Std a z) {x : G}
-    (hx : IsConj a x ∨ IsConj z x) : x * x = 1 := by
-  have h2 : x ^ 2 = 1 := by simpa [h.orderOf_eq_two hx] using pow_orderOf_eq_one x
-  rwa [← pow_two]
-
 private theorem conj_eq_self_of_mem_Gx {g x : G} (hg : g ∈ Gx x) : g * x * g⁻¹ = x := by
   rw [← mem_Gx.1 hg]
   group
@@ -58,13 +49,13 @@ theorem cp_pairs_ABBB (h : F5Std a z) {t t' s s' : G} (ht : t ∈ orb2A a a) (ht
   have ht'' : g₁ * t * g₁⁻¹ ∈ orb2A a a := by simpa [tab5Set] using ht''mem
   have ht''z : IsConj z ((g₁ * t * g₁⁻¹) * s') := by
     have e : (g₁ * t * g₁⁻¹) * s' = g₁ * (t * t') * g₁⁻¹ := by rw [← hg₁t']; group
-    rw [e]; exact isConj_conj htt.1 g₁
+    rw [e]; exact isConj_conj_of htt.1 g₁
   have hcomm : (g₁ * t * g₁⁻¹) * s' = s' * (g₁ * t * g₁⁻¹) :=
     h.mul_comm (Or.inl ht''.1) (Or.inl hs'.1) (Or.inr ht''z)
   have hs't''z : IsConj z (s' * (g₁ * t * g₁⁻¹)) := by
     have h2 := ht''z
     rwa [hcomm] at h2
-  have haa : a * a = 1 := mul_self_eq_one_of h (Or.inl (IsConj.refl a))
+  have haa : a * a = 1 := cp_mul_self_eq_one h (Or.inl (IsConj.refl a))
   have ht''a : g₁ * t * g₁⁻¹ ≠ a := by
     intro heq
     have ht_eq_a : t = a := eq_of_conj_eq_of_mem_Gx hg₁ heq

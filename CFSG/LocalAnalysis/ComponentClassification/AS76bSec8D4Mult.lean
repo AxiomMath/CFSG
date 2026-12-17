@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Defs
 public import CFSG.LocalAnalysis.SectionRank.TrialityEvenCover
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem d4CentralExtSplit :
     sigma_three_of_card (σ := σ.toRingHom) hK hσq
   set eT := twistedGroupEquivD4C σ hm hK hσq
   set ψ : E →* twistedGroup σ.toRingHom := eT.symm.toMonoidHom.comp π with hψdef
-  have hψker : ψ.ker = π.ker := ker_mulEquiv_comp π eT.symm
+  have hψker : ψ.ker = π.ker := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv π eT.symm
   have hψ : Function.Surjective ψ := eT.symm.surjective.comp hπ
   obtain ⟨s, hs, -, -⟩ := triality_even_central_odd_extension_splitting hσ3 hψ
     (by rw [hψker]; exact hker) (by rw [hψker]; exact hodd)
@@ -63,7 +64,7 @@ theorem center_eq_bot_of_d4
   have : Group.IsPerfect A := ⟨hA⟩
   set π : A →* ↥(d4C K σ) := e.toMonoidHom.comp (QuotientGroup.mk' (center A)) with hπdef
   have hπker : π.ker = center A := by
-    rw [hπdef, ker_mulEquiv_comp, QuotientGroup.ker_mk']
+    rw [hπdef, EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv, QuotientGroup.ker_mk']
   have hπ : Function.Surjective π := e.surjective.comp (QuotientGroup.mk'_surjective _)
   obtain ⟨s, hs⟩ := d4CentralExtSplit m hm K hK σ hσq A π hπ hπker.le
     (by rw [hπker]; exact hZ)

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalModelAbelianization
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFour
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -138,7 +142,7 @@ theorem mem_commutator_of_pow_eq_one {G : Type*} [Group G] {H : Subgroup G}
     (hab : ∀ x : Group.Abelianization H, x ^ 2 = 1) {p : ℕ} (hp : Odd p) {g : G} (hg : g ∈ H)
     (hgp : g ^ p = 1) : g ∈ ⁅H, H⁆ := by
   have h1 : Group.Abelianization.of (⟨g, hg⟩ : H) = 1 :=
-    eq_one_of_sq_eq_one_of_pow_eq_one hp (hab _) (by
+    StandardType.TableBExc.eq_one_of_sq_of_pow_odd hp (hab _) (by
       rw [← map_pow]
       convert map_one Group.Abelianization.of
       exact Subtype.ext hgp)
@@ -173,23 +177,10 @@ theorem eq_one_of_mem_scalars_of_pow {K V : Type*} [Field K] [AddCommGroup V] [M
     change v₀ = c ^ p • v₀ at h
     have h' : (c ^ p - 1) • v₀ = 0 := by rw [sub_smul, one_smul, ← h, sub_self]
     exact sub_eq_zero.1 ((smul_eq_zero.1 h').resolve_right hv0)
-  have hc1 := eq_one_of_sq_eq_one_of_pow_eq_one hp h2 hp1
+  have hc1 := StandardType.TableBExc.eq_one_of_sq_of_pow_odd hp h2 hp1
   ext v
   rw [hc, hc1, one_smul]
   rfl
-
-theorem eq_of_ne_one_of_card_le_two {A : Type*} [Group A] [Finite A] (hA : Nat.card A ≤ 2)
-    {x y : A} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  have := Fintype.ofFinite A
-  have h3 : ({1, x, y} : Finset A).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx, Ne.symm hy⟩
-  have h4 := Finset.card_le_univ ({1, x, y} : Finset A)
-  rw [Nat.card_eq_fintype_card] at hA
-  omega
 
 section Swap
 
@@ -278,7 +269,7 @@ theorem coordAut_swap_mem_orthDerived [Finite K] [FiniteDimensional K V] [CharP 
       (fun a => ⟨ψ.symm (0, Pi.single i a), by simp⟩)
     rw [hrange, LinearMap.finrank_range_of_inj hι]
     refine LinearMap.BilinForm.IsAlt.even_finrank (B := polarBilin QW) (fun a => ?_) hQW
-    rw [polarBilin_apply_apply, polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+    rw [polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
   by_contra hns
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) :=
@@ -343,7 +334,7 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
             (by rw [Submodule.mem_bot]; exact hx0)
         · exact eq_smul_of_polar_eq_zero_of_finrank_two h2'
             (polarNondegOn_tailSpace hP hQ le_rfl) hx hx0
-            (by rw [polar_self_eq_two_mul, h2, zero_mul]) hy hxy
+            (by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]) hy hxy
       obtain ⟨hEA, hcard⟩ := char_two_orthogonal_abelianization_bound h2 hQ
         (hP 0 1 (by omega) (by omega) (by omega))
         (commutator_orthogonalGroup_eq_of_two_eq_zero hP hQ h2 hA hA' hs).ge
@@ -372,7 +363,7 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
     (coordAut ψ).comp ((piAut K W m).comp (powPi m h hh)) with hτ
   have hτO : ∀ a, τ a ∈ O := fun a =>
     coordAut_piAut_mem hψ fun i => Subgroup.pow_mem _ hhO _
-  have hτp : ∀ a, τ a ^ p = 1 := fun a => by rw [← map_pow, pow_eq_one_of_zmod, map_one]
+  have hτp : ∀ a, τ a ^ p = 1 := fun a => by rw [← map_pow, pow_eq_one_zmod, map_one]
   have hτΩ : ∀ a, τ a ∈ orthDerived Q := fun a =>
     mem_commutator_of_pow_eq_one hab.1 hodd (hτO a) (hτp a)
   have hτinj : Function.Injective τ := by
@@ -398,9 +389,9 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
   set D := θ.range
   have hDp : ∀ x ∈ D, x ^ p = 1 := by
     rintro _ ⟨a, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have hDcard : Nat.card D = p ^ m := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv, card_multiplicative_fin_zmod]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv, SectionRank.OddCover.card_multiplicative_zmod]
   have hconj : ∀ (σ : Equiv.Perm (Fin m)) (hσ : coordAut ψ (permAut K W m σ) ∈ orthDerived Q)
       (v : Fin m → ZMod p), ρ ⟨_, hσ⟩ * θ (.ofAdd v) * (ρ ⟨_, hσ⟩)⁻¹ =
         θ (.ofAdd fun t => v (σ⁻¹ t)) := by
@@ -441,7 +432,7 @@ theorem orthogonal_repeated_summands_actual_central_cover_local_rank {G : Type*}
         Function.comp_apply, Equiv.swap_apply_right, Equiv.swap_apply_left, ne_eq, hk.1,
         not_false_eq_true, hkl, Equiv.swap_apply_of_ne_of_ne, hk.2, π, σ]
     refine liftComm_eq_one_of_conj_swap hφ hker hodd ((Commute.all _ _).map θ)
-      (by rw [← map_pow, pow_eq_one_of_zmod, map_one]) (ρ ⟨_, hπΩ⟩) ?_ ?_
+      (by rw [← map_pow, pow_eq_one_zmod, map_one]) (ρ ⟨_, hπΩ⟩) ?_ ?_
     · rw [hconj, single_comp_perm_inv, hπi]
     · rw [hconj, single_comp_perm_inv, hπj]
   have hall : ∀ a b, liftComm φ hφ (θ a) (θ b) = 1 :=

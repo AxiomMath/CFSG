@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Fusion.Squares
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -16,10 +17,6 @@ theorem exists_sq_eq_r_two_dihedral : ∀ A₁ A₂ c : DihedralGroup 4,
     (∀ x, dihedralFourMap A₁ A₂ (dihedralFourMap A₁ A₂ x) = c * x * c⁻¹) →
       dihedralFourMap A₁ A₂ c = c → (∀ x, x * dihedralFourMap A₁ A₂ x * c ≠ 1) →
         ∃ x, (x * dihedralFourMap A₁ A₂ x * c) ^ 2 = r 2 := by
-  decide
-
-theorem comm_eq_one_or_r_two_dihedral :
-    ∀ x y : DihedralGroup 4, x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = r 2 := by
   decide
 
 namespace FooteCore
@@ -87,8 +84,8 @@ theorem exists_comm_s_not_mem_T₀ :
       _ = D.s * (β⁻¹ * D.t) := by group
   · rw [show β⁻¹ * D.t * (β⁻¹ * D.t) = β⁻¹ * (D.t * β⁻¹ * D.t⁻¹) * (D.t * D.t) by group,
       D.t_mul_t, mul_one]
-    exact mul_mem (mem_sup_left (inv_mem hβ))
-      (D.conj_mem_B₀B₁ D.t_mem_T (mem_sup_left (inv_mem hβ)))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hβ))
+      (D.conj_mem_B₀B₁ D.t_mem_T (Subgroup.mem_sup_left (inv_mem hβ)))
 
 private theorem zc_two_eq : zc 2 = (r 2 : DihedralGroup (2 ^ 2)) := by
   rw [← rho_pow (by norm_num : 1 ≤ 2), r_one_pow]
@@ -197,8 +194,8 @@ theorem conj_A_of_two (D : FooteCore G T 2 n) {x α' : G} (hx : x ∈ T) (hα' :
   rw [hαA α' hα']
   obtain ⟨e⟩ := D.At_iso
   have hea := D.At_iso_apply_a e
-  have hα'' : α' ∈ D.A ⊔ zpowers D.t := mem_sup_left hα'
-  rcases comm_eq_one_or_r_two_dihedral (e ⟨α, hα⟩) (e ⟨α', hα''⟩) with h | h
+  have hα'' : α' ∈ D.A ⊔ zpowers D.t := Subgroup.mem_sup_left hα'
+  rcases dih_comm (e ⟨α, hα⟩) (e ⟨α', hα''⟩) with h | h
   · left
     rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← e.map_one] at h
     have h' := congrArg Subtype.val (e.injective h)

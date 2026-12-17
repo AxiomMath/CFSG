@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c17B
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,23 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.Chevalley CFSG.B
 open scoped commutatorElement Pointwise
 
 section Transport
-
-theorem mem_normalizer_map_of_mem {X Y : Type*} [Group X] [Group Y] (ψ : X →* Y) {V : Subgroup X}
-    {t : X} (ht : t ∈ Subgroup.normalizer (V : Set X)) :
-    ψ t ∈ Subgroup.normalizer ((V.map ψ : Subgroup Y) : Set Y) := by
-  have hti : t⁻¹ ∈ Subgroup.normalizer (V : Set X) := inv_mem ht
-  refine Subgroup.mem_normalizer_iff.2 fun h => ⟨?_, ?_⟩
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨t * v * t⁻¹, (Subgroup.mem_normalizer_iff.1 ht v).1 hv, by simp [map_mul, map_inv]⟩
-  · rintro ⟨v, hv, hvh⟩
-    refine ⟨t⁻¹ * v * t, ?_, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.1 hti v).1 hv
-      simpa using this
-    · have : h = (ψ t)⁻¹ * ψ v * ψ t := by
-        rw [hvh]
-        group
-      rw [this]
-      simp [map_mul, map_inv]
 
 end Transport
 
@@ -102,7 +86,7 @@ theorem centralScalar_triality
         Set (ModGL TwistTag.D4.tag K)) := by
     rw [← hTU]
     rintro _ ⟨t, ht, rfl⟩
-    exact mem_normalizer_map_of_mem ψ (hTV ht)
+    exact map_mem_normalizer ψ (hTV ht)
   have hMne : graphFixedRootGroup TwistTag.D4 K σ.toRingHom ⊓
       Subgroup.normalizer ((V.map ψ : Subgroup (ModGL TwistTag.D4.tag K)) :
         Set (ModGL TwistTag.D4.tag K)) ≠ graphFixedRootGroup TwistTag.D4 K σ.toRingHom := by
@@ -143,7 +127,7 @@ theorem centralScalar_triality
     omega
   have hyM : ψ y ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom ⊓
       Subgroup.normalizer ((V.map ψ : Subgroup (ModGL TwistTag.D4.tag K)) :
-        Set (ModGL TwistTag.D4.tag K)) := ⟨hψC y, mem_normalizer_map_of_mem ψ hyV⟩
+        Set (ModGL TwistTag.D4.tag K)) := ⟨hψC y, map_mem_normalizer ψ hyV⟩
   have hk' : (ψ y) ^ (3 ^ k) = 1 := by rw [← map_pow, hk, map_one]
   have hyn' : ¬ ∀ v ∈ V.map ψ, ψ y * v = v * ψ y := by
     intro h
@@ -162,7 +146,7 @@ theorem centralScalar_triality
     rw [map_mul, map_mul]
     exact ha (ψ t) (hTU ▸ Subgroup.mem_map_of_mem ψ ht) (ψ v) (Subgroup.mem_map_of_mem ψ hv)
   · intro g hg z hzT hzc hz1 hgz v hv
-    obtain ⟨l, hl⟩ := hb (ψ g) ⟨hψC g, mem_normalizer_map_of_mem ψ hg⟩
+    obtain ⟨l, hl⟩ := hb (ψ g) ⟨hψC g, map_mem_normalizer ψ hg⟩
     have hzU : ψ z ∈ graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom :=
       hTU ▸ Subgroup.mem_map_of_mem ψ hzT
     obtain ⟨c, hc⟩ := triality_center_x6' σ hσ3 hzU (fun q hq => by

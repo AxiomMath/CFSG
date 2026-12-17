@@ -2,9 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.AS35QCoFrL
 public import CFSG.LargeExtraspecial.AS35TPSym
-public import CFSG.Sporadic.Co2Smith.CCensusCheck
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.Sporadic.Co2Smith.GlAssembly
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+public import Certificates.Certificate21100
 
 public section
 
@@ -65,7 +66,7 @@ theorem eq_one_of_mem_cg (hS : S.SixHyp) (hsp : S.Asc512SpSix) (hfix : fixL S = 
     intro u hu g hg
     by_cases hu0 : u = 0
     · rw [hu0, map_zero]
-    · refine Frame.eq_of_finrank_eq_one h1 (apply_mem_commSpace (hlin g hg) hu) hu ?_ hu0
+    · refine eq_of_finrank_eq_one h1 (DW.apply_mem_commSpace_of_commute (hlin g hg) hu) hu ?_ hu0
       intro h
       exact hu0 ((g : S.Qt ≃ₗ[ZMod 2] S.Qt).injective (h.trans (map_zero _).symm))
   ·
@@ -89,8 +90,8 @@ theorem eq_one_of_mem_cg (hS : S.SixHyp) (hsp : S.Asc512SpSix) (hfix : fixL S = 
       exact fixSpace_inf_commSpace ⟨1, rfl⟩ hc3'
     have hD : ∀ a ∈ S.DbarAsc, ∀ u ∈ commSpace (c : S.Qt ≃ₗ[ZMod 2] S.Qt),
         (a : S.Qt ≃ₗ[ZMod 2] S.Qt) u = u := fun a ha u hu =>
-      eq_of_isTypeA (isTypeA_of_mem_dbar S hS ha) hU2 hnd
-        (fun v hv => apply_mem_commSpace (hlin a (subset_closure ha)) hv) hu
+      eq_of_isTypeA (Setting.typeA_of_mem_DbarAsc_ZM S hS ha) hU2 hnd
+        (fun v hv => DW.apply_mem_commSpace_of_commute (hlin a (subset_closure ha)) hv) hu
     apply hcne
     exact hbot _ fun u hu g hg => fixed_of_mem_lbar S hD hg u hu
 
@@ -271,6 +272,6 @@ open CFSG.Sporadic.Co2Smith
 
 theorem asc512Co2Branch (hSym : Asc512SymStmt) (hP : Asc512PbarStmt) : Asc512Co2Branch :=
   fun hG1 _ _ _ S hS hst hsp => AS35QCo.zGen_co2_of S hSym hP
-    (smith_co2_of_residual ccCensus_check (smithGlobalResidual_of_G1 hG1)) hS hst hsp
+    (smith_co2_of_residual Certificates.certificate21100 (smithGlobalResidual_of_G1 hG1)) hS hst hsp
 
 end CFSG.LargeExtraspecial.S14

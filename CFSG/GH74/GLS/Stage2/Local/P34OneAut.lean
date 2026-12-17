@@ -46,7 +46,7 @@ theorem blk4_smul (c : F) (X Y : Matrix (Fin 2) (Fin 2) F) :
 theorem B0_similitude (ν : Fˣ) :
     ((B0 ν : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)ᵀ * blk4 (J2m F) (J2m F) *
         ((B0 ν : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = (ν : F) • blk4 (J2m F) (J2m F) := by
-  rw [B0, coe_diagGL, blk4_transpose, blk4_mul, blk4_mul, transpose_mul_J2m_mul, det_g0,
+  rw [B0, coe_diagGL, ClassicalInvolution.Q3.TA3.TwinFr.blk4_transpose, blk4_mul, blk4_mul, transpose_mul_J2m_mul, det_g0,
     blk4_smul]
 
 theorem glSigma_symm_mem_gsp {B : GL (Fin 4) F} {μ : Fˣ}
@@ -88,7 +88,7 @@ theorem multiplierUnit_A0g (ν : Fˣ) : multiplierUnit (A0g ν : gsp 2 F) = ν :
   (glSigma_symm_mem_gsp (B0_similitude ν)).2
 
 theorem conjAut_A0g_sq (ν : Fˣ) [Finite F] : conjAut 2 F (A0g ν * A0g ν) = 1 := by
-  rw [CFSG.RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (by norm_num)]
+  rw [ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (by norm_num)]
   refine ⟨-ν, ?_⟩
   apply (glSigma F).injective
   rw [Subgroup.coe_mul, map_mul, glSigma_A0g, B0_mul_B0, glSigma_scalar]
@@ -180,7 +180,7 @@ theorem conjAut_not_inner [Finite F] (A : gsp 2 F) (hA : ∀ l : F, l ^ 2 ≠ (m
     rw [conjAut_statedSp]; exact hx.symm
   have h2 : conjAut 2 F (⟨g, statedSp_le_gsp g.2⟩⁻¹ * A) = 1 := by
     rw [map_mul, map_inv, h1, inv_mul_cancel]
-  obtain ⟨c, hc⟩ := (CFSG.RankThree.PartOne.KCSpComm.conjAut_eq_one_iff (by norm_num) _).1 h2
+  obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff (by norm_num) _).1 h2
   have hAeq : (A : GL (Fin 2 ⊕ Fin 2) F) =
       (g : GL (Fin 2 ⊕ Fin 2) F) * Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c := by
     have : ((⟨g, statedSp_le_gsp g.2⟩⁻¹ * A : gsp 2 F) : GL (Fin 2 ⊕ Fin 2) F) =

@@ -23,6 +23,8 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -181,13 +183,9 @@ theorem getD_range_map (f : ℕ → ℕ) (m k : ℕ) :
   · rw [ite_eq_right h, List.getElem?_eq_none (by simpa using h)]
     rfl
 
-theorem getD_eq_get {α : Type} {l : List α} {i : ℕ} (d : α) (hi : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
-
 theorem getD_ofP {L : List ℕ} {i : ℕ} (hi : i < L.length) :
     (L.map B6.ofP).getD i B6.id = B6.ofP (L.getD i 0) := by
-  rw [getD_eq_get _ (by simpa using hi), getD_eq_get _ hi, List.getElem_map]
+  rw [KC.Mtx.getD_of_lt _ (by simpa using hi), KC.Mtx.getD_of_lt _ hi, List.getElem_map]
 
 theorem modFacts_of {L : List ℕ} {AP CP IP idb : ℕ} (h : modChk L AP CP IP idb = true) :
     ModFacts (L.map B6.ofP) L.length AP CP IP idb := by
@@ -200,7 +198,7 @@ theorem modFacts_of {L : List ℕ} {AP CP IP idb : ℕ} (h : modChk L AP CP IP i
   have hmem : ∀ i < n, G0.getD i B6.id = bAt AP i := fun i hi => by
     rw [hG0, getD_ofP hi, ofP_eq_bAt ha hi]
   have hget : ∀ i (hi : i < G0.length), G0[i] = bAt AP i := fun i hi => by
-    rw [← hmem i (hlen ▸ hi), getD_eq_get]
+    rw [← hmem i (hlen ▸ hi), KC.Mtx.getD_of_lt]
   have hnd : G0.Nodup := by
     rw [List.nodup_iff_injective_get]
     rintro ⟨i, hi⟩ ⟨k, hk⟩ e

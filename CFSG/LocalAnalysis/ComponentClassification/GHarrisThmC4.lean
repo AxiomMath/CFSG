@@ -124,9 +124,9 @@ theorem T_le_normalizer : (D.T : Subgroup X) ≤ normalizer (D.E : Set X) := by
 theorem psi_toX (u : UT3 F4c) :
     ((D.psi ⟨D.toX u, D.T_le_normalizer (D.toX_mem u)⟩ : GL4) : M4) =
       (e0 u.b.a u.b.b).toMat := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have hv : Multiplicative.toAdd (D.eE ⟨D.toX ⟨⟨v 0, v 1⟩, 0, ⟨v 2, v 3⟩⟩,
       D.toX_mem_E_iff.mpr rfl⟩) = v := by
     rw [D.eE_toX rfl]

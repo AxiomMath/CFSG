@@ -94,7 +94,7 @@ theorem false_of_sq_eq_smul_of_sq (hp2 : p ≠ 2) (h8 : p ^ f % 8 ≠ 7) {X : un
     (hX : ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * (X : GL (Fin 4) K) = c • 1)
     (hc2 : c ^ 2 = -1) : False := by
   classical
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨R₀, hR₀⟩ := exists_isHypTransport (r := 2) (ε := 0) h
   set A : hypSU h 2 0 := (hypTransport h hR₀).symm X with hAdef
   set M : Matrix (Fin (2 * 2 + 0)) (Fin (2 * 2 + 0)) K :=
@@ -146,7 +146,7 @@ theorem inv_split (hp2 : p ≠ 2) (h8 : p ^ f % 8 ≠ 7) {z : StatedProj (Stated
       ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * (X : GL (Fin 4) K) = -1) := by
   classical
   have := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨X, rfl⟩ := QuotientGroup.mk_surjective z
   have hns := ne_smul_of_orderOf hz
   have hX2 : X * X ∈ scal p f K := by

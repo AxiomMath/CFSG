@@ -53,16 +53,10 @@ private theorem s16t3_quadPlus_ne_zero {K : Type} [Field K] (m : ℕ) (hm : 1 �
     simp [hi]
   · simp
 
-private theorem s16t3_quadMinus_ne_zero {K : Type} [Field K] (m : ℕ) (b c : K) :
-    ∃ v : Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2 → K, quadMinus m K b c v ≠ 0 := by
-  refine ⟨fun i => if i = Sum.inr (Sum.inr 0) then 1 else 0, ?_⟩
-  rw [coe_quadMinus]
-  simp [StatedQuadMinus]
-
 theorem s16t3_card_ne_of_isOmegaPlus {n : ℕ} (h : IsOmegaPlus X n 1) : Nat.card X ≠ 360 := by
   intro hN
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
   have hX : Nat.card X =
       Nat.card (StatedProj (StatedOmega (StatedQuadPlus (n / 2) K))) :=
@@ -119,7 +113,7 @@ theorem s16t3_card_ne_of_isOmegaPlus {n : ℕ} (h : IsOmegaPlus X n 1) : Nat.car
 theorem s16t3_card_ne_of_isOmegaMinus {n : ℕ} (h : IsOmegaMinus X n 1) : Nat.card X ≠ 360 := by
   intro hN
   obtain ⟨-, K, _, _, b, c, hK, hirr, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK2 : Nat.card K = 2 := by rw [hK]; norm_num
   have hX : Nat.card X =
       Nat.card (StatedProj (StatedOmega (StatedQuadMinus (n / 2) K b c))) :=

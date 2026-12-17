@@ -3,19 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofIrred
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Ronan1422S
 
 open CFSG.Assembly.RankThreeEven (projSp)
-
-theorem aut_eq_conj_symm_of_congr {S Y : Type*} [Group S] [Group Y] (e : S ≃* Y) (α : MulAut S)
-    (y : Y) (h : MulAut.congr e α = MulAut.conj y) : α = MulAut.conj (e.symm y) := by
-  apply (MulAut.congr e).injective
-  rw [h]
-  ext z
-  simp [MulAut.congr_apply, map_mul, map_inv]
 
 theorem alt9_aut_inner_of_cube (α : MulAut (alternatingGroup (Fin 9))) (hα : α ^ 3 = 1) :
     ∃ s : alternatingGroup (Fin 9), α = MulAut.conj s := by

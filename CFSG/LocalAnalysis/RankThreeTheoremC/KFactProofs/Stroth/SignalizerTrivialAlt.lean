@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialCases
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714AltAut
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,27 +19,6 @@ namespace AltCore
 section Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem relIndex_eq_relIndex_sup_of_normal (S N : Subgroup G) [N.Normal] :
-    S.relIndex N = S.relIndex (S ⊔ N) := by
-  have h1 : N.relIndex (S ⊔ N) = N.relIndex S := Subgroup.relIndex_sup_right S N
-  have h2 := Subgroup.relIndex_mul_card S N
-  have h3 := Subgroup.relIndex_mul_card S (S ⊔ N)
-  have h4 := Subgroup.relIndex_mul_card N (S ⊔ N)
-  have h5 := Subgroup.relIndex_mul_card N S
-  rw [inf_eq_left.mpr le_sup_left] at h3
-  rw [inf_eq_left.mpr le_sup_right, h1] at h4
-  rw [inf_comm N S] at h5
-  have hs : 0 < Nat.card S := Nat.card_pos
-  have hd : 0 < Nat.card ↥(S ⊓ N) := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hs hd)
-  calc S.relIndex N * (Nat.card S * Nat.card ↥(S ⊓ N))
-      = Nat.card N * Nat.card S := by rw [← h2]; ring
-    _ = (N.relIndex S * Nat.card ↥(S ⊓ N)) * Nat.card N := by rw [h5]; ring
-    _ = (N.relIndex S * Nat.card N) * Nat.card ↥(S ⊓ N) := by ring
-    _ = Nat.card ↥(S ⊔ N) * Nat.card ↥(S ⊓ N) := by rw [h4]
-    _ = (S.relIndex (S ⊔ N) * Nat.card S) * Nat.card ↥(S ⊓ N) := by rw [h3]
-    _ = S.relIndex (S ⊔ N) * (Nat.card S * Nat.card ↥(S ⊓ N)) := by ring
 
 theorem ncard_orbit_normal_dvd {X : Type} [MulAction G X] (N : Subgroup G) [N.Normal] (x : X) :
     (orbit N x).ncard ∣ (orbit G x).ncard := by
@@ -54,30 +36,6 @@ end Generic
 section Orbits
 
 variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-
-theorem not_sq_dvd_factorial {p : ℕ} (hp : p.Prime) : ¬ p ^ 2 ∣ p.factorial := by
-  intro h
-  have h1 : p * p ∣ p * (p - 1).factorial := by
-    rw [Nat.mul_factorial_pred hp.ne_zero, ← sq]
-    exact h
-  have h2 : p ∣ (p - 1).factorial := Nat.dvd_of_mul_dvd_mul_left hp.pos h1
-  rw [hp.dvd_factorial] at h2
-  have := hp.two_le
-  omega
-
-theorem minFac_pow_eq {p a : ℕ} (hp : p.Prime) (ha : a ≠ 0) : (p ^ a).minFac = p := by
-  have hne : p ^ a ≠ 1 := by
-    intro h
-    have := Nat.one_lt_pow ha hp.one_lt
-    omega
-  have hmf := Nat.minFac_prime hne
-  have hdvd : (p ^ a).minFac ∣ p := hmf.dvd_of_dvd_pow (Nat.minFac_dvd _)
-  exact (Nat.prime_dvd_prime_iff_eq hmf hp).mp hdvd
-
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem mem_orbit_subgroup_iff {P : Subgroup (Perm Ω)} {a v : Ω} :
-    v ∈ orbit P a ↔ ∃ g ∈ P, g a = v :=
-  ⟨fun ⟨g, hg⟩ => ⟨g, g.2, hg⟩, fun ⟨g, hg, h⟩ => ⟨⟨g, hg⟩, h⟩⟩
 
 omit [Fintype Ω] [DecidableEq Ω] in
 theorem orbit_subgroupOf_eq {H K : Subgroup (Perm Ω)} (hHK : H ≤ K) (z : Ω) :
@@ -214,7 +172,7 @@ theorem stabilizer_normal {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Perm Ω)}
     have := Nat.le_of_dvd one_pos hPp
     nlinarith [hp.out.two_le]
   apply Subgroup.normal_of_index_eq_minFac_card
-  rw [index_stabilizer, hpz, ha, minFac_pow_eq hp.out ha1]
+  rw [index_stabilizer, hpz, ha, Nat.Prime.pow_minFac hp.out ha1]
 
 omit [Fintype Ω] [DecidableEq Ω] in
 theorem two_block_absurd {p : ℕ} [hp : Fact p.Prime] {P W : Subgroup (Perm Ω)}

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622KxEmb
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKxDefs
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -36,7 +37,7 @@ theorem le_of_section_three (hL613 : P622L613) (hp3 : p ≠ 3) (h2401 : KFact240
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, he, pow_one]
   obtain ⟨E₃, hE₃syl, hXE₃⟩ :=
-    CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.exists_isSylowOf_ge (f := 3)
+    UniquenessCase.PartTwo.sylowOf_ge (p := 3)
       (zpowers_le.mpr (hHL e.2)) he3
   have he1 : (e : G) ≠ 1 := by
     intro h1

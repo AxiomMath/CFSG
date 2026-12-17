@@ -57,9 +57,9 @@ theorem w₁_comm_vN : P.V.D.w₁ * P.V.vN * P.V.D.w₁⁻¹ * P.V.vN⁻¹ = S.z
         (P.V.yi * b * P.V.yi⁻¹) := by group
       _ = S.z * (S.x * P.V.yi) * b := by
           rw [hinv, show P.V.yi * b * P.V.yi⁻¹ = b by
-            rw [← central_of_mem_B S hb P.V.yi_mem_TE, mul_inv_cancel_right], mul_assoc S.z]
+            rw [← KD46.comm_B_TE S hb P.V.yi_mem_TE, mul_inv_cancel_right], mul_assoc S.z]
   have hcx : c * (S.x * P.V.yi * b) * c⁻¹ = S.x * P.V.yi * b := by
-    rw [central_of_mem_B S hcB (mul_mem P.V.xyi_mem_TE hbTE), mul_inv_cancel_right]
+    rw [KD46.comm_B_TE S hcB (mul_mem P.V.xyi_mem_TE hbTE), mul_inv_cancel_right]
   have hmn : P.W.D.w₁ * P.W.D.v * P.W.D.w₁⁻¹ * P.W.D.v⁻¹ = 1 ∨
       P.W.D.w₁ * P.W.D.v * P.W.D.w₁⁻¹ * P.W.D.v⁻¹ = P.V.ki := by
     rcases P.W.w₁_comm_C P.W.v_mem_C with h | h
@@ -107,7 +107,7 @@ theorem w₁_comm_vN : P.V.D.w₁ * P.V.vN * P.V.D.w₁⁻¹ * P.V.vN⁻¹ = S.z
         P.V.ki * P.V.D.w₁ * (S.z * P.V.ki * ((S.x * P.V.yi) * (b' * b⁻¹) *
           (S.x * P.V.yi)⁻¹)) * P.V.D.w₁⁻¹ := by group
       _ = P.V.ki * P.V.D.w₁ * (P.V.ki * (S.z * (b' * b⁻¹))) * P.V.D.w₁⁻¹ := by
-          rw [← central_of_mem_B S hd P.V.xyi_mem_TE, mul_inv_cancel_right,
+          rw [← KD46.comm_B_TE S hd P.V.xyi_mem_TE, mul_inv_cancel_right,
             ← P.V.ki_comm (R_le_TE S (z_mem_R S)), mul_assoc P.V.ki S.z]
       _ = P.V.ki * (P.V.D.w₁ * P.V.ki * P.V.D.w₁⁻¹) * (P.V.D.w₁ * (S.z * (b' * b⁻¹)) *
           P.V.D.w₁⁻¹) := by group

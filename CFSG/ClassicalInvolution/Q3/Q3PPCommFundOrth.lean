@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7E9OrthModel
 public import CFSG.ClassicalInvolution.Q3.LieSystem
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem commFund_spin_of_corr [Nontrivial V] (hodd : Odd (Nat.card K))
   have hker : π.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hk2 : ∀ x ∈ π.ker, x * x = 1 := spinAction_ker_sq h2 hQ
   have hk3 : ∀ x ∈ π.ker, x ^ 3 = 1 → x = 1 := fun x hx h3 =>
-    CFSG.ClassicalInvolution.ModelFacts.eq_one_of_sq_eq_one_of_pow_three (hk2 x hx) h3
+    eq_one_of_sq_cube (hk2 x hx) h3
   obtain ⟨i, hi⟩ := hcorr R hR
   obtain ⟨L', hL', -, hcomm, -⟩ := IsFundamental.exists_twin hodd hi
   obtain ⟨S, hS, hSL⟩ := hlift L' ⟨i, hL'⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.OddTranspListCorrected
 import CFSG.Fischer.Classification.Orthogonal3.Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -67,22 +68,6 @@ theorem injective_mk_comp_reflGroup {m : ℕ} (hm : 4 ≤ m)
   · rw [map_one]
     exact Subtype.ext h
   · exact absurd h (hne g)
-
-private theorem eq_of_mem_zpowers_of_mul_self {G : Type} [Group G] {g x : G} (hg : g * g = 1)
-    (hx : x ∈ Subgroup.zpowers g) (hx1 : x ≠ 1) : x = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : g ^ (2 : ℤ) = 1 := by rw [zpow_two, hg]
-  rw [← Int.emod_add_ediv_mul k 2, zpow_add, zpow_mul', h2, one_zpow, mul_one] at hx1 ⊢
-  rcases Int.emod_two_eq k with h | h <;> rw [h] at hx1 ⊢
-  · exact absurd (zpow_zero g) hx1
-  · exact zpow_one g
-
-private theorem orthReflSet_three_eq {m : ℕ}
-    (f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)) :
-    orthReflSet 3 m f = F3.reflSet f := by
-  ext g
-  simp only [orthReflSet, F3.reflSet, fischerTransvections, Set.mem_ofPred_eq,
-    show (-2 : ZMod 3) = 1 by decide]
 
 theorem exists_sevenNine_of_reflQuot {G : Type} [Group G] {m : ℕ} (hm : 7 ≤ m)
     {f : LinearMap.BilinForm (ZMod 3) (Fin m → ZMod 3)} (hf : IsF3Form f)

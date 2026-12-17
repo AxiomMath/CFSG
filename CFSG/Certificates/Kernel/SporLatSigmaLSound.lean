@@ -27,10 +27,6 @@ variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
 
 theorem ctabL_tab (g h : Γ) : ctabL (tab n g) (tab n h) = tab n (g * h) := (tab_mul g h).symm
 
-theorem tab_one_eq : tab n (1 : Γ) = List.range n := by
-  unfold tab
-  simp
-
 theorem eq_one_of_tab [FaithfulSMul Γ (Fin n)] {g : Γ} (h : tab n g = List.range n) : g = 1 := by
   refine base_of_faithful (n := n) g fun b hb => ?_
   have hb' : b < n := List.mem_range.mp hb
@@ -52,7 +48,7 @@ theorem isOrd3L_of_orderOf [FaithfulSMul Γ (Fin n)] {e : Γ} (he : orderOf e = 
   refine ⟨?_, ?_⟩
   · rw [Bool.not_eq_true', beq_eq_false_iff_ne]
     exact fun h => h1 (eq_one_of_tab h)
-  · rw [beq_iff_eq, ctabL_tab, ctabL_tab, mul_mul_eq_one he, tab_one_eq]
+  · rw [beq_iff_eq, ctabL_tab, ctabL_tab, mul_mul_eq_one he, Quasithin.A312M24.tab_one_L]
 
 theorem wordTabT_eq (tabs : Array (Array ℕ)) (w : List ℕ) :
     wordTabT tabs n w = (wordTabA tabs n w).toList := by
@@ -78,7 +74,7 @@ theorem tab_mem_of_closed {LS : List (List ℕ)}
     rw [← Subgroup.closure_toSubmonoid_of_finite]; exact hs
   clear hs
   induction hs' using Submonoid.closure_induction_left with
-  | one => rw [tab_one_eq]; exact hS.1
+  | one => rw [Quasithin.A312M24.tab_one_L]; exact hS.1
   | mul_left x hx y _ ih =>
     rw [← ctabL_tab]
     have hx' : tab n x ∈ C.D.sTabs.map Array.toList := by

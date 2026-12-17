@@ -32,7 +32,7 @@ theorem e4_of_1711Out {n : ℕ} (_hSp : TwinCentRes.ModelFactSp62)
   intro Y _ _ R S t h hconn π hπ hH1 g hg hE4
   obtain ⟨hθ', hmem, -, hgs⟩ := hPre _ _ _ _ h hconn
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hK₀Ω : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
     CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := Q8Datum.isUniqueInvolution_core h.datum
@@ -77,7 +77,7 @@ theorem twinE4Untwisted_of_fin3TOut {n : ℕ} (_hSp : TwinCentRes.ModelFactSp62)
   intro Y _ _ R S t h hconn π hπ hH1 g hg hKX z hz hnot hE4
   obtain ⟨hθ', hmem, -, hgs⟩ := hPre _ _ _ _ h hconn
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   have hK₀Ω : tightCore R ∈ CoreAssembly.conjClass (tightCore R) :=
     CoreAssembly.mem_conjClass_self _
   have hos := hgs.orbitStd
@@ -128,7 +128,7 @@ theorem TwinConnPreS.of_outV {Y : Type} [Group Y] [Finite Y] {n : ℕ} {R : Subg
     TwinConnPreS n R t := by
   obtain ⟨hθ', hmem, -, hgs⟩ := hPre _ _ _ _ h hconn
   have hZ : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+    TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
   exact ⟨h.card, h.simple, h.nonab, h.below, hT, h.aEmpty, Q8Datum.isUniqueInvolution_core h.datum,
     h.twin, hθ', hmem, hgs, hEdg _ _ _ _ h hZ⟩
 

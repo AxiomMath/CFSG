@@ -10,6 +10,7 @@ public import CFSG.GroupTheory.PermSylowTwo.SymCore
 public import CFSG.RankThree.PartTwo.Sec14.Item146General
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1Defs
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1VDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -303,8 +304,8 @@ private theorem wE155_normalizer_le_res1C {A L X K Y M T : Subgroup G}
       ((oPrimeResidualOf 3 (delta A (lB A) M) : Subgroup G) : Set G) :=
     Sec14.le_normalizer_oPrimeResidualOf (Sec14.le_normalizer_delta (A := A) (LB := lB A) M)
   have hAW : A ≤ Subgroup.normalizer ((wE155 A M : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (hAM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
-      fun a ha => CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer (hAE ha)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
+      fun a ha => mem_normalizer_centralizer_of_mem_normalizer (hAE ha)
   have hWleC : wE155 A M ≤ Res1C A L :=
     (inf_le_right : wE155 A M ≤ Subgroup.centralizer
       ((oPrimeResidualOf 3 (delta A (lB A) M) : Subgroup G) : Set G)).trans
@@ -418,7 +419,7 @@ theorem res1_exists_commutator_ne_one {A L : Subgroup G} {c : G} {X K Y M T : Su
   push Not at hcon
   obtain ⟨hAW, hWleC, hW2⟩ := wE155_normalizer_le_res1C (A := A) (L := L) (M := M) hC hLX
   have hW3 : ¬ 3 ∣ Nat.card (wE155 A M) :=
-    CFSG.GroupTheory.PermSylowTwo.not_three_dvd_card_of_isPGroup_two hW2
+    not_three_dvd_of_isPGroup_two hW2
   have hWle := wE155_le_sup_of_forall_conj (M := M) hS hA hWleC hW3 hcon
   exact hW (mem_scriptQ_of_le_sup hS hhyp hAW hW3 hWle)
 

@@ -27,13 +27,6 @@ open CFSG.Open
     (∀ H : Subgroup G, H ≤ Subgroup.normalizer ((X₁ ⊔ X₂ : Subgroup G) : Set G) →
       Group.IsSolvable ↥(H ⊓ (X₁ ⊔ X₂)) → Group.IsSolvable ↥H)
 
-theorem isElemAbelian_image {A B : Type*} [Group A] [Group B] {p : ℕ} (σ : A →* B)
-    {V : Subgroup A} (hV : IsElemAbelian p V) : IsElemAbelian p (V.map σ) := by
-  have := hV.1
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-  rw [← map_pow, hV.2 x hx, map_one]
-
 theorem isSolvable_image_of_injective {A B : Type*} [Group A] [Group B] (σ : A →* B)
     (hσ : Function.Injective σ) (K : Subgroup A) [Group.IsSolvable ↥K] :
     Group.IsSolvable ↥(K.map σ) :=
@@ -67,8 +60,8 @@ theorem FrameDatumIn.of_bijective {G H : Type*} [Group G] [Group H] (σ : H →*
     refine ⟨Subgroup.mem_map_of_mem σ hkX, σ x, Subgroup.mem_map_of_mem σ hxV,
       fun h1 => hx1 (hinj (h1.trans (map_one σ).symm)), ?_⟩
     rw [← map_mul, ← map_mul, hkx]
-  refine ⟨V₁.map σ, V₂.map σ, X₁.map σ, X₂.map σ, isElemAbelian_image σ hV₁,
-    isElemAbelian_image σ hV₂, ?_, ?_, Subgroup.disjoint_map hinj hdisj, ?_,
+  refine ⟨V₁.map σ, V₂.map σ, X₁.map σ, X₂.map σ, StandardType.ExcFrames.isElemAbelian_map_frame σ hV₁,
+    StandardType.ExcFrames.isElemAbelian_map_frame σ hV₂, ?_, ?_, Subgroup.disjoint_map hinj hdisj, ?_,
     Subgroup.map_mono hVX₁, Subgroup.map_mono hVX₂, ?_, ?_, ?_, hcl V₁ X₁ hcl₁,
     hcl V₂ X₂ hcl₂, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hinj, hc₁]
@@ -119,28 +112,5 @@ theorem FrameDatumIn.of_bijective {G H : Type*} [Group G] [Group H] (σ : H →*
 theorem FrameDatumIn.of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {p o : ℕ}
     (h : FrameDatumIn H p o) : FrameDatumIn G p o :=
   FrameDatumIn.of_bijective e.symm.toMonoidHom e.symm.bijective h
-
-theorem closure_eq_top_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (V : Subgroup G)
-    (h : Subgroup.closure {k : H | ∃ x ∈ V.map e.toMonoidHom, x ≠ 1 ∧ k * x = x * k} = ⊤) :
-    Subgroup.closure {g : G | ∃ x ∈ V, x ≠ 1 ∧ g * x = x * g} = ⊤ := by
-  have himg : e.symm.toMonoidHom ''
-      {k : H | ∃ x ∈ V.map e.toMonoidHom, x ≠ 1 ∧ k * x = x * k} =
-      {g : G | ∃ x ∈ V, x ≠ 1 ∧ g * x = x * g} := by
-    ext g
-    constructor
-    · rintro ⟨k, ⟨x', hx', hx'1, hkx⟩, rfl⟩
-      obtain ⟨x, hxV, rfl⟩ := Subgroup.mem_map.1 hx'
-      refine ⟨x, hxV, fun hx => hx'1 (by rw [hx, map_one]), ?_⟩
-      show e.symm k * x = x * e.symm k
-      apply e.injective
-      simp only [map_mul, MulEquiv.apply_symm_apply]
-      exact hkx
-    · rintro ⟨x, hxV, hx1, hgx⟩
-      refine ⟨e g, ⟨e x, Subgroup.mem_map.2 ⟨x, hxV, rfl⟩,
-        fun h1 => hx1 (e.injective (h1.trans (map_one e).symm)), ?_⟩, e.symm_apply_apply g⟩
-      rw [← map_mul, ← map_mul, hgx]
-  rw [← himg, ← MonoidHom.map_closure, h,
-    Subgroup.map_top_of_surjective e.symm.toMonoidHom e.symm.surjective]
 
 end CFSG.LieType.SeitzGeneration.ExcHigh

@@ -84,7 +84,7 @@ theorem reflectionWordProd_mul_self
     have hc : Commute (rootReflection β) (reflectionWordProd l) := by
       refine Commute.list_prod_right _ _ fun x hx => ?_
       obtain ⟨δ, hδ, rfl⟩ := List.mem_map.1 hx
-      exact commute_rootReflection_of_iform_eq_zero hβ (hl' δ hδ) (horth.1 δ hδ)
+      exact rootReflection_commute hβ (hl' δ hδ) (horth.1 δ hδ)
     rw [reflectionWordProd_cons, mul_assoc, ← mul_assoc (reflectionWordProd l), ← hc.eq,
       mul_assoc, ih hl' horth.2, mul_one, rootReflection_mul_self hβ]
 
@@ -318,7 +318,7 @@ theorem iform_nonpos_of_mem_unionSimpleRoots
   by_cases hij : i = j
   · subst hij
     exact iform_simpleRoots_nonpos (isRootComponent_componentRoots i) hβi hγj hne
-  · rw [iform_eq_zero_of_mem_componentRoots hij (simpleRoots_subset hβi)
+  · rw [iform_eq_zero_of_ne_class hij (simpleRoots_subset hβi)
       (simpleRoots_subset hγj)]
 
 end UnionWeyl
@@ -598,7 +598,7 @@ theorem mul_setReflection_mul_inv
     obtain ⟨β₀, hβ₀, rfl⟩ := hO
     have hβ₀K := D.mem_kernelRoots_of_mem_simpleRootsJ hβ₀
     have h0 : iform β γ = 0 := D.orbit_orthogonal β₀ hβ₀K β hβ γ hγ hβγ
-    exact commute_rootReflection_of_iform_eq_zero
+    exact rootReflection_commute
       (IsRoot.smul (D.thetaOrbit_subset_kernelRoots hβ₀K hβ).1 u)
       (IsRoot.smul (D.thetaOrbit_subset_kernelRoots hβ₀K hγ).1 u) (by rw [iform_smul, h0])
   refine (setReflection_eq_list_prod ((D.finite_of_mem_orbits hO).image _) hcomm

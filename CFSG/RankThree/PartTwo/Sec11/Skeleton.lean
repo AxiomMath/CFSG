@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec11.Item1133Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1125Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1113
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,30 +68,6 @@ theorem Sec11Std.closure_eq_of_not_mem {A : Subgroup G} {c : G} {L : Subgroup G}
   ext y
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   tauto
-
-omit [Finite G] in
-theorem le_R_of_hyp91 {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G}
-    [Finite G] (h : Sec9.Hyp91 G A c L a R) : A ≤ R := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set K := Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
-    Subgroup.normalizer (A : Set G) with hK
-  have hAe := h.mem_partTwoF.1
-  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
-  have hAK : A ≤ K := by
-    refine le_inf (fun y hy => Subgroup.centralizer_le_normalizer _ ?_) Subgroup.le_normalizer
-    rw [← GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy c h.mem_A)
-  have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
-  have hN : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr inf_le_right
-  obtain ⟨Q, hQ⟩ := h.isSylowOf_inf
-  have hle := @IsPGroup.le_sylow_of_normal 3 K _ _ hN (hA3.comap_subtype (K := K)) Q
-  intro y hy
-  have h1 : (⟨y, hAK hy⟩ : K) ∈ (Q : Subgroup K) := hle (Subgroup.mem_subgroupOf.mpr hy)
-  have h2 : y ∈ (Q : Subgroup K).map K.subtype := ⟨_, h1, rfl⟩
-  rw [hQ] at h2
-  exact h2.1
 
 @[expose] def Choose1128 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (A : Subgroup G) (c : G) (L : Subgroup G) (a : G)

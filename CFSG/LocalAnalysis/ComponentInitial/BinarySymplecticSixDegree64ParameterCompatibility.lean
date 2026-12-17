@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64OtherParabolic
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64MiddleSubgroup
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NoncentralPoint
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -53,10 +55,10 @@ theorem center_eq_radA_of_kappa_zero {D₂ : Subgroup G} {κ₂ : ZMod 2}
       _ = a * d := by group
   refine ⟨?_, ?_, hfix⟩
   · ext x
-    rw [mem_map_center_subtype_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     constructor
     · rintro ⟨hxD, hc⟩
-      have hzD : z ∈ D₂ := hRD₂ (mem_sup_right (mem_zpowers z))
+      have hzD : z ∈ D₂ := hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
       have hxR : x ∈ ℛ := by
         rw [← hD₂H]
         exact mem_inf.2 ⟨hxD, mem_centralizer_singleton_iff.2 (hc z hzD).symm⟩
@@ -80,7 +82,7 @@ theorem center_eq_radA_of_kappa_zero {D₂ : Subgroup G} {κ₂ : ZMod 2}
       rw [← radHom_apply φ he hzC hz, radHom_tau]
       exact (mem_pullSub_iff φ he).2 ⟨_, rfl⟩
     · intro hx
-      exact ⟨hRD₂ (mem_sup_left hx), fun d hd => hcomm d hd x hx⟩
+      exact ⟨hRD₂ (Subgroup.mem_sup_left hx), fun d hd => hcomm d hd x hx⟩
   · rw [commutator_eq_bot_iff_le_centralizer]
     intro a ha
     exact mem_centralizer_iff.2 fun d hd => hcomm d hd a ha

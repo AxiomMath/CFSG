@@ -29,7 +29,7 @@ theorem M11Pic.layer_dichotomy (hA : M11AutInner) (c : LocOK Ω x) (P : M11Pic �
   have hcomp : ∀ N ∈ compMembers3 Ω x P.D P.i₁, conjSub s N ∈ compMembers3 Ω x P.D P.i₁ := by
     intro N hN
     have hN' : conjSub s N ∈ centralizingMembers Ω {x} :=
-      conjSub_mem_centralizingMembers3 c.hΩ.conjInvariant hs1 hN.1
+      TypeEPattern.conjSub_mem_centralizingMembers c.hΩ.conjInvariant hs1 hN.1
     rcases P.mem_cases c hN' with h | h
     · exfalso
       have h1 : conjSub s N = V := P.a1_eq c h hV
@@ -100,7 +100,7 @@ theorem M11Pic.layer_dichotomy (hA : M11AutInner) (c : LocOK Ω x) (P : M11Pic �
     have hfixed : ∀ y, Gaps.locAut c.hΩ.conjInvariant hsz (P.D.hom P.i₁ y) =
         P.D.hom P.i₁ y := by
       intro y
-      rw [locAut_mul3 c.hΩ.conjInvariant hs1 hzx hsz, locAut_eq_conj3 c.hΩ.conjInvariant hzY hzx,
+      rw [locAut_mul3 c.hΩ.conjInvariant hs1 hzx hsz, RouteD.locAut_eq_conj c.hΩ.conjInvariant hzY hzx,
         hlm]
       have e1 : P.D.hom P.i₁ r₀ * P.D.hom P.i₁ y * (P.D.hom P.i₁ r₀)⁻¹ =
           P.D.hom P.i₁ (r₀ * y * r₀⁻¹) := by simp [map_mul, map_inv]

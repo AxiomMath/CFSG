@@ -43,14 +43,6 @@ theorem cs_card_dvd_card_sub_one {B M : Type*} [Group B] [Finite B] [MulAction B
   exact (Nat.dvd_add_left (dvd_refl _)).mp h3
 
 omit [Finite A] in
-theorem cs_exists_ne {W : Sylow 2 K} {Z' : Subgroup A} (h : Hyp ρ W Z') :
-    ∃ w ∈ (W : Subgroup K), w ≠ 1 := by
-  have h1 : 1 < Nat.card (W : Subgroup K) := by rw [h.cardV]; norm_num
-  have := Finite.one_lt_card_iff_nontrivial.1 h1
-  obtain ⟨⟨w, hw⟩, hw1⟩ := exists_ne (1 : (W : Subgroup K))
-  exact ⟨w, hw, fun h' => hw1 (Subtype.ext h')⟩
-
-omit [Finite A] in
 theorem cs_fixed_iff {W : Sylow 2 K} {Z' : Subgroup A} (h : Hyp ρ W Z') (a : A) :
     (∀ w ∈ (W : Subgroup K), ρ w a = a) ↔ a ∈ Z' := by
   obtain ⟨w, hw, hw1⟩ := cs_exists_ne h

@@ -25,10 +25,10 @@ variable (S) in
 theorem d_conj_x : C.d * S.x * C.d⁻¹ = S.x⁻¹ := by
   obtain ⟨b, hb, hx⟩ := ψX_x S
   have hdx : C.d * S.x * C.d⁻¹ ∈ A.R := Subgroup.mem_inf.mpr
-    ⟨mul_mem (mul_mem C.d_mem (x_mem_T S)) (inv_mem C.d_mem),
+    ⟨mul_mem (mul_mem C.d_mem (KD46.x_mem_T S)) (inv_mem C.d_mem),
       L2K.conj_mem_L (A := A) (A.T_le_centralizer C.d_mem) S.x_mem.2⟩
   refine L2K.eq_of_ψX_eq hdx (inv_mem S.x_mem) ?_
-  rw [L2K.ψX_conj C.d_mem (x_mem_T S), L2KD.ψX_d C, L2K.ψX_inv (x_mem_T S), hx]
+  rw [L2K.ψX_conj C.d_mem (KD46.x_mem_T S), L2KD.ψX_d C, L2K.ψX_inv (KD46.x_mem_T S), hx]
   rcases hb with rfl | rfl <;> decide
 
 namespace AD
@@ -169,8 +169,8 @@ theorem nonempty_DC : Nonempty H.DC := by
     rcases hr with rfl | rfl | rfl | rfl
     · rw [map_one]; exact one_mem _
     · rw [ι_t]; exact A.t_mem_T
-    · rw [ι_uy]; exact x_mem_T S
-    · rw [map_mul, ι_uy, ι_t]; exact mul_mem (x_mem_T S) A.t_mem_T
+    · rw [ι_uy]; exact KD46.x_mem_T S
+    · rw [map_mul, ι_uy, ι_t]; exact mul_mem (KD46.x_mem_T S) A.t_mem_T
   · calc C.d * H.ι r * (C.d * H.ι r) = (C.d * H.ι r * C.d⁻¹) * (C.d * C.d) * H.ι r := by group
       _ = H.ι (tE e) := by rw [← hd _ hrT1, he, ← map_mul, ← map_mul, hrsq]
   · rw [hconj _ (by simp [gens7]), dc, g1]

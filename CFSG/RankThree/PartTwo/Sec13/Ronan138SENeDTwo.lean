@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,12 +33,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commute_of_mem_zpowers {d g z : G} (hdg : Commute d g) (hz : z ∈ Subgroup.zpowers d) :
-    Commute z g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  exact hdg.zpow_left k
 
 theorem step138ENeDTwo_of (hKF : KF138OmegaCent) (hcore : Step13PZeroCore) :
     Step138ENeDTwo := by
@@ -83,8 +78,8 @@ theorem step138ENeDTwo_of (hKF : KF138OmegaCent) (hcore : Step13PZeroCore) :
     rw [commutatorElement_def]
     exact hya e⁻¹ (inv_mem heE)
   have hw3 : w ^ 3 = 1 := by
-    rw [hw, mul_pow_three_of_commute (commute_of_mem_zpowers hdy hk)
-      (commute_of_mem_zpowers hde hk), hy3, inv_pow, hfr.hE3 e heE, inv_one, one_mul, mul_one]
+    rw [hw, mul_pow_three_of_commute (fixRR_commute_of_zpowers hdy hk)
+      (fixRR_commute_of_zpowers hde hk), hy3, inv_pow, hfr.hE3 e heE, inv_one, one_mul, mul_one]
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hk
     rw [← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hfr.hd3, one_zpow]
   have hwd : w ∉ Subgroup.zpowers d := by
@@ -96,8 +91,8 @@ theorem step138ENeDTwo_of (hKF : KF138OmegaCent) (hcore : Step13PZeroCore) :
     rw [commutatorElement_def, hfr.hEab x hfr.hxE y hyE]
     group
   have hdw : ∀ a ∈ Subgroup.zpowers d, a * w = w * a := fun a ha =>
-    (commute_of_mem_zpowers (hde.mul_right hdy) ha).eq
-  obtain ⟨hWel, hW9⟩ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hfr.hd3) hwd hw3 hdw
+    (fixRR_commute_of_zpowers (hde.mul_right hdy) ha).eq
+  obtain ⟨hWel, hW9⟩ := Sec5.isElemAbelian_sup_zpowers (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hfr.hd3) hwd hw3 hdw
   rw [card_zpowers_of_pow_three hfr.hd3 hfr.hd1] at hW9
   have hWC : Subgroup.zpowers d ⊔ Subgroup.zpowers w ≤ Sec4.thetaQuotCentralizer K :=
     sup_le (Subgroup.zpowers_le.mpr hdC) (Subgroup.zpowers_le.mpr hey)

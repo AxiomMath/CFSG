@@ -11,22 +11,9 @@ open Module CFSG.Monster.B.Geometry CFSG.ClassicalInvolution.Phan.PhanE
 
 variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2] {n : ℕ} {d : List ℕ}
 
-private theorem q2cFPo_getD_le (hd : IsCut n d) {i j : ℕ} (hij : i ≤ j) (hj : j < d.length) :
-    d.getD i 0 ≤ d.getD j 0 := by
-  obtain ⟨k, rfl⟩ : ∃ k, j = i + k := ⟨j - i, by omega⟩
-  clear hij
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    exact le_trans (ih (by omega)) (le_of_lt (hd.strict (i + k) (by omega)))
-
-theorem q2cFPo_le_last (hd : IsCut n d) {b : ℕ} (hb : b < d.length) : d.getD b 0 ≤ n := by
-  have h := q2cFPo_getD_le hd (i := b) (j := d.length - 1) (by omega) (by omega)
-  rwa [hd.last] at h
-
 theorem q2cFPo_blockSize_le (hd : IsCut n d) {b : ℕ} (hb : b + 1 < d.length) :
     blockSize d b ≤ n := by
-  have h := q2cFPo_le_last hd hb
+  have h := CFSG.ClassicalInvolution.Phan.PhanE.Flag.q2cFPt_le_last hd hb
   unfold blockSize
   omega
 

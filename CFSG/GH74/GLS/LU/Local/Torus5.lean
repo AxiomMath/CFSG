@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.A3Reduce
 public import CFSG.GH74.GLS.LU.Local.Torus1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -124,7 +128,7 @@ theorem perfect_le_K₁ (X : LUCtx G p f z S K₁ K₂ t u ε) {x : G} {r : ℕ}
   have hab := hx.abelian₂ hc
   have hdec : ∀ l ∈ Λ, ∃ a ∈ K₁, ∃ b ∈ K₂, l = a * b ∧ b * x = x * b := by
     intro l hl
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hc.comm (hΛK hl)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm (hΛK hl)
     refine ⟨a, ha, b, hb, rfl, ?_⟩
     have h1 := hΛx _ hl
     have h2 := hx.c₁ a ha
@@ -170,7 +174,7 @@ theorem kcomp_CY (X : LUCtx G p f z S K₁ K₂ t u ε) {x : G} {r : ℕ} (hx : 
     have hcC : (c : G) ∈ Cz z := mem_centralizer_singleton_iff.mpr hcz
     have hcx : (c : G) * x = x * (c : G) := mem_centralizer_singleton_iff.mp c.2
     rcases hc.perm hcC with ⟨e1, -⟩ | ⟨e1, -⟩
-    · exact Subgroup.mem_subgroupOf.mpr (LUComps.mem_of_map e1 (Subgroup.mem_subgroupOf.mp hk))
+    · exact Subgroup.mem_subgroupOf.mpr (mem_of_map e1 (Subgroup.mem_subgroupOf.mp hk))
     · exfalso
       apply hx.nc₂
       intro k₂ hk₂

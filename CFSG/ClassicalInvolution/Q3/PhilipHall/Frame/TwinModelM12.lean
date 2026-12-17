@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinCentResModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,14 +27,14 @@ theorem m12_oddCoreIn_top :
   rcases hN.eq_bot_or_eq_top with h | h
   · exact h
   · exfalso
-    rw [h, Subgroup.card_top, CFSG.Sporadic.Schreier.m12_card] at hodd
+    rw [h, Subgroup.card_top, CFSG.Sporadic.Mathieu.card_M12] at hodd
     exact absurd hodd (by decide)
 
 theorem m12_odd_aut_inner (α : MulAut NativeSporadic.M12) (hα : Odd (orderOf α)) :
     α ∈ innSubgroup NativeSporadic.M12 := by
   have : Finite NativeSporadic.M12 := CFSG.Sporadic.Mathieu.fam_m12_simplicity.1
   have hZ := CFSG.Sporadic.Schreier.m12_center_eq_bot'
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hcard : Nat.card (MulAut NativeSporadic.M12) ≤ 2 * Nat.card NativeSporadic.M12 :=
     CFSG.Sporadic.Schreier.m12_mulAut_card
   have hinn : inner NativeSporadic.M12 = innSubgroup NativeSporadic.M12 := rfl
@@ -74,7 +75,7 @@ theorem m12_fixedOddFree : FixedOddFree NativeSporadic.M12 := by
   by_cases hin : σ ∈ innSubgroup NativeSporadic.M12
   · obtain ⟨s, rfl⟩ := hin
     have hss : s * s = 1 := by
-      apply conj_injective_of_center_eq_bot hZ
+      apply conj_inj_of_center_bot hZ
       rw [map_mul, map_one]
       exact hσ
     by_cases hs1 : s = 1

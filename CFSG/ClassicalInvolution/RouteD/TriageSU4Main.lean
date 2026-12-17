@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.RouteD.TriageSU4Chain
 public import CFSG.ClassicalInvolution.RouteD.TriageSU4Frame
 public import CFSG.ClassicalInvolution.RouteD.TriageP1Rows
 public import CFSG.ClassicalInvolution.Asc77.SU4ThreeStmt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +30,7 @@ theorem su4LinearLift_of_frame (hP1 : P1RowSU4 p f) (hb : D4FrameRigid p f .POme
   have hq := S.five
   have hΩ : InClass p f (conjClass K) := S.inClass
   have hex := S.exact
-  have hcen := center_eq_bot hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   have hMFZ := Gaps.fundNoncentral p
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField f hp2
@@ -73,8 +75,8 @@ theorem su4LinearLift_of_frame (hP1 : P1RowSU4 p f) (hb : D4FrameRigid p f .POme
   obtain ⟨N₄, hN₄c, d14, d24, d34, k14, k24, k34⟩ := exists_fourth_member hp2 hq hΩ hex hP1x D
     htag hrank hexp hKc hT₁c hK₂c hT₁K.symm hK₂K.symm hK₂T.symm cKT c02 cTK₂
   have hN₄z : N₄ ∈ centralizingMembers (conjClass K) {z} :=
-    ⟨hN₄c.1.1, le_centralizer_of_commutes (Commutes.symm k14) S.cls.mem⟩
-  have hK := card_galoisField_two_mul_eq (p := p) hq
+    ⟨hN₄c.1.1, Q3.Q3W.le_centralizer_of_commutes3 (Commutes.symm k14) S.cls.mem⟩
+  have hK := card_K (p := p) hq
   obtain ⟨l, hl, hl4⟩ :=
     exists_norm_one_pow_four (K := GaloisField p (2 * f)) (p := p) (f := f) hK hq
   obtain ⟨R, hR, hK₂R⟩ := Λ.exists_longRoot_of_mem hp2 hΩ S.p1 hK₂z hK₂i
@@ -203,7 +205,7 @@ theorem su4LinearLift_of_frame (hP1 : P1RowSU4 p f) (hb : D4FrameRigid p f .POme
     obtain ⟨A₀, hA₀⟩ := exists_blockEmb_not_central hK hp2 hq
     refine stab_of_noncentral hK hq ψ₁ ?_ (Gaps.locAut hΩ.conjInvariant hz₁z) hA₀ ?_
     · rw [hψ₁range]
-      exact range_normal_of_lieSystem Λ.D Λ.i₁
+      exact LieSystemData.range_normal Λ.D Λ.i₁
     · have hmem : ψ₁ (blockEmb (GaloisField p (2 * f)) p f 4 2 0 (by omega) A₀) ∈ θ.range := by
         rw [hθ]
         exact ⟨_, ⟨A₀, rfl⟩, rfl⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Quasithin.H13.A7Nat1238QTabA314
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.Quasithin.H13.Ch9.KGFF
 open CFSG.Quasithin
 
 section Tools
-
-theorem nonempty_centerQuot_equiv {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
-    (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact (CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker).symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
 
 theorem nonempty_centerQuot_equiv_simple {X Q : Type*} [Group X] [Group Q]
     (hX : CFSG.IsQuasisimple X) (f : X →* Q) (hf : Function.Surjective f) (hQ : IsSimpleGroup Q) :
@@ -42,55 +35,8 @@ theorem nonempty_centerQuot_equiv_simple {X Q : Type*} [Group X] [Group Q]
         rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
         exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (f b)) (f a))
       exact top_le_iff.mp ((Group.isPerfect_def.mp hX.1).symm.le.trans hc)
-  obtain ⟨e⟩ := nonempty_centerQuot_equiv hX.1 f hf hker
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hX.1 f hf hker
   exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq hZQ).trans QuotientGroup.quotientBot)⟩
-
-theorem center_centerQuot_eq_bot {Q : Type*} [Group Q]
-    (hp : Group.IsPerfect (Q ⧸ Subgroup.center Q)) :
-    Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  obtain ⟨hsup, hP, hsurj⟩ :=
-    CFSG.LocalCores.central_extension_derived (Subgroup.center Q) le_rfl hp
-  set P := commutator Q with hPdef
-  set f : ↥P →* Q ⧸ Subgroup.center Q := (QuotientGroup.mk' (Subgroup.center Q)).comp P.subtype
-    with hf
-  have hker : f.ker ≤ Subgroup.center ↥P := by
-    intro x hx
-    have hx' : (x : Q) ∈ Subgroup.center Q :=
-      (QuotientGroup.eq_one_iff _).mp (MonoidHom.mem_ker.mp hx)
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (Subgroup.mem_center_iff.mp hx' y)
-  have hc := CFSG.LocalCores.comap_center_eq_of_perfect hP f hsurj hker
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨p, rfl⟩ := hsurj z
-  have hpP : p ∈ Subgroup.center ↥P := by
-    rw [← hc]
-    exact hz
-  have hpQ : (p : Q) ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    have hq : q ∈ P ⊔ Subgroup.center Q := hsup ▸ Subgroup.mem_top q
-    obtain ⟨a, ha, c, hc', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hq
-    have h1 : a * (p : Q) = p * a :=
-      congrArg Subtype.val (Subgroup.mem_center_iff.mp hpP ⟨a, ha⟩)
-    have h2 : c * (p : Q) = p * c := (Subgroup.mem_center_iff.mp hc' p).symm
-    calc a * c * p = a * (c * p) := mul_assoc _ _ _
-      _ = a * (p * c) := by rw [h2]
-      _ = a * p * c := (mul_assoc _ _ _).symm
-      _ = p * a * c := by rw [h1]
-      _ = p * (a * c) := mul_assoc _ _ _
-  show (QuotientGroup.mk' (Subgroup.center Q)) (p : Q) ∈ ⊥
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hpQ
-
-theorem nonempty_centerQuot_equiv_of_center {X M : Type*} [Group X] [Group M] (e : X ≃* M)
-    (hM : Subgroup.center M = ⊥) : Nonempty (X ⧸ Subgroup.center X ≃* M) := by
-  have hX : Subgroup.center X = ⊥ := by
-    have h := Subgroup.map_center_eq e
-    rw [hM] at h
-    exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hX).trans QuotientGroup.quotientBot).trans e⟩
 
 theorem nonempty_centerQuot_equiv_centerQuot {X Q : Type*} [Group X] [Group Q]
     (hX : Group.IsPerfect X) (e : X ≃* Q ⧸ Subgroup.center Q) :
@@ -98,19 +44,7 @@ theorem nonempty_centerQuot_equiv_centerQuot {X Q : Type*} [Group X] [Group Q]
   have hp : Group.IsPerfect (Q ⧸ Subgroup.center Q) := by
     have := hX
     exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact nonempty_centerQuot_equiv_of_center e (center_centerQuot_eq_bot hp)
-
-theorem oddCore_le_center_of_quasisimple {X : Type} [Group X] [Finite X]
-    (hq : CFSG.IsQuasisimple X) : CFSG.oddCore X ≤ Subgroup.center X := by
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hq (CFSG.oddCore_normal X) with h | h
-  · exfalso
-    have hs := A312.oddCore_isSolvable X
-    rw [h] at hs
-    exact H13.A7.not_isSolvable_of_isQuasisimple_qtab hq
-      (Group.isSolvable_of_surjective
-        (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup X) ≃* X).toMonoidHom)
-        Subgroup.topEquiv.surjective)
-  · exact h
+  exact nonempty_quotientCenter_equiv e (center_quotient_center_eq_bot_of_isPerfect hp)
 
 end Tools
 

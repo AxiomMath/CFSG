@@ -463,3 +463,34 @@ theorem fam_mcl_simplicity :
   ⟨inferInstance, isSimpleGroup_McL.toNontrivial, isSimpleGroup_McL⟩
 
 end CFSG.Sporadic.McL
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+
+public theorem card_of_mcl {S : Type} [Group S] (h : IsSporadic S .McL) :
+    Nat.card S = 898128000 := by
+  obtain ⟨e⟩ := h
+  exact (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.McL.card_McL
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+
+namespace CFSG.Sporadic.Recognition.LyonsSims
+open Subgroup
+open CFSG.Blueprint
+
+public theorem center_eq_bot_of_equiv_mcl {K : Type} [Group K] (e : K ≃* NativeSporadic.McL) :
+    Subgroup.center K = ⊥ := by
+  have hs : IsSimpleGroup K :=
+    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.McL.isSimpleGroup_McL e
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
+  · exact h
+  · exfalso
+    have hc : IsMulCommutative K := Subgroup.center_eq_top_iff.mp h
+    have hp : (Nat.card K).Prime := Group.is_simple_iff_prime_card.mp hs
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.McL.card_McL] at hp
+    exact absurd hp (by norm_num)
+
+end CFSG.Sporadic.Recognition.LyonsSims

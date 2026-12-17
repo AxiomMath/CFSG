@@ -19,15 +19,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S265BU8 (exists_perm_of_support eq_of_mul_dia
 
 variable {K : Type} [Field K]
 
-private theorem units_pow_three' (h : UnitaryFieldData 2 1 K) (u : Kˣ) : u ^ 3 = 1 := by
-  have := h.finite
-  have hc : Nat.card Kˣ = 3 := by
-    have := Nat.card_units K
-    rw [h.card] at this
-    simpa using this
-  rw [← hc]
-  exact pow_card_eq_one'
-
 private theorem diag_pair_of_frames (h : UnitaryFieldData 2 1 K) {ω : K}
     (hω : ω ^ 2 + ω + 1 = 0) {D Y X₁ X₂ T D₀ Q : primeFormUnitary h (idGram K 6)}
     (hY11 : Y ^ 11 = 1) (hY1 : Y ≠ 1) (hDY : D * Y = Y * D) (hD3 : D ^ 3 = 1)
@@ -129,7 +120,7 @@ private theorem diag_pair_of_frames (h : UnitaryFieldData 2 1 K) {ω : K}
   ·
     set u : Kˣ := Units.mk0 ν⁻¹ (inv_ne_zero hν0) with hu_def
     have hu : h.norm (u : K) = 1 := (pow_succ_eq_one_iff_norm h u).mp
-      (units_pow_three' h u)
+      (HardMathSupport.Foote.E27.Uni.unit_cube h u)
     refine ⟨scalarU h 6 u hu * D, Q, k, k', μ * ν⁻¹, ?_, hkk', ?_, ?_, hQX⟩
     · rw [map_mul, conjHom_scalarU (by norm_num) hne u hu, one_mul]
     · have hζ3 : (μ * ν⁻¹) ^ 3 = 1 := by rw [mul_pow, inv_pow, hμ3, hν3, inv_one, one_mul]
@@ -184,7 +175,7 @@ theorem exists_diag_pair_of_frame_six [CharP K 2] (h : UnitaryFieldData 2 1 K) {
   have hD3 : D ^ 3 = 1 :=
     pow_three_eq_one_of_commute_order_eleven (by norm_num) hDY.symm hY11 hY1 hM3
   have hMs : ∀ c : Kˣ, (D : GL (Fin 6) K) ≠ GeneralLinearGroup.scalar (Fin 6) c := fun c hc =>
-    hd1 ((primeFormConjHom_eq_one_iff_of_ne (by norm_num) hne D).2 ⟨c, units_pow_three' h c, hc⟩)
+    hd1 ((primeFormConjHom_eq_one_iff_of_ne (by norm_num) hne D).2 ⟨c, HardMathSupport.Foote.E27.Uni.unit_cube h c, hc⟩)
   obtain ⟨T, D₀, i₀, ν, μ, hνμ, hDT, hD₀⟩ :=
     exists_diag_form (by norm_num) hDY.symm hY11 hY1 hM3 hMs
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallLocal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallM11
 public import CFSG.GH74.KGroups.M11Tables
 public import Certificates.Certificate9623
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction.OfStabilizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,22 +16,6 @@ open Certificates.ONanSmallM11 CFSG.GH74.KGroups CFSG.Sporadic.Schreier CFSG.Blu
 
 section Model
 
-
-theorem m11_facts :
-    m11x ∈ NativeSporadic.M11 ∧ m11y ∈ NativeSporadic.M11 ∧
-    m11s ∈ NativeSporadic.M11 ∧ m11E.Nodup ∧
-    (∀ a ∈ m11E, ∀ b ∈ m11E, a * b ∈ m11E) ∧ (∀ a ∈ m11E, a⁻¹ ∈ m11E) ∧
-    m11x ^ 3 = 1 ∧ m11y ^ 3 = 1 ∧ m11x * m11y = m11y * m11x ∧ m11x ≠ 1 ∧
-    m11y ∉ ([1, m11x, m11x ^ 2] : List (Equiv.Perm (Fin 11))) ∧
-    (∀ g ∈ NativeSporadic.M11, g 0 = 0 → g 1 = 1 → g 2 = 2 → g 3 = 3 → g = 1) ∧
-    (∀ g ∈ NativeSporadic.M11, (g * m11x * g⁻¹ ∈ m11E ∧ g * m11y * g⁻¹ ∈ m11E) ↔
-      ((g 0 = 0 ∧ g 1 = 1) ∨ (g 0 = 1 ∧ g 1 = 0))) ∧
-    (∀ g ∈ NativeSporadic.M11, g * m11x = m11x * g → g * m11y = m11y * g → g ∈ m11E) ∧
-    (∀ v ∈ m11E, v ≠ 1 → ∀ t ∈ m11E, t ≠ 1 → ∃ n ∈ NativeSporadic.M11,
-      ((n 0 = 0 ∧ n 1 = 1) ∨ (n 0 = 1 ∧ n 1 = 0)) ∧ n * v * n⁻¹ = t) ∧
-    (((m11s 0 = 0 ∧ m11s 1 = 1) ∨ (m11s 0 = 1 ∧ m11s 1 = 0)) ∧ m11s ^ 8 = 1 ∧ m11s ^ 4 ≠ 1 ∧
-      ∀ t ∈ m11E, t ≠ 1 → m11s * t * m11s⁻¹ ≠ t) :=
-  Certificates.certificate9623
 
 @[expose] def m11Sub : Subgroup (Equiv.Perm (Fin 11)) := Subgroup.closure {m11x, m11y}
 
@@ -66,49 +53,6 @@ theorem card_m11Sub (hnodup : m11E.Nodup) (hmul : ∀ a ∈ m11E, ∀ b ∈ m11E
     Nat.card_congr (Equiv.refl _)
   rw [h1, h, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnodup]
   rfl
-
-theorem exists_smul_four_of_card {G : Subgroup (Equiv.Perm (Fin 11))} (hcard : Nat.card G = 7920)
-    (hfree : ∀ g ∈ G, g 0 = 0 → g 1 = 1 → g 2 = 2 → g 3 = 3 → g = 1) :
-    ∀ u v w z : Fin 11, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
-      ∃ g : G, g • (0 : Fin 11) = u ∧ g • (1 : Fin 11) = v ∧ g • (2 : Fin 11) = w ∧
-        g • (3 : Fin 11) = z := by
-  classical
-  let c : Fin 4 ↪ Fin 11 := Fin.castLEEmb (by norm_num)
-  let f : G → (Fin 4 ↪ Fin 11) := fun g => c.trans (g : Equiv.Perm (Fin 11)).toEmbedding
-  have hfinj : Function.Injective f := by
-    intro g h hgh
-    have h0 : (g : Equiv.Perm (Fin 11)) 0 = (h : Equiv.Perm (Fin 11)) 0 :=
-      DFunLike.congr_fun hgh 0
-    have h1 : (g : Equiv.Perm (Fin 11)) 1 = (h : Equiv.Perm (Fin 11)) 1 :=
-      DFunLike.congr_fun hgh 1
-    have h2 : (g : Equiv.Perm (Fin 11)) 2 = (h : Equiv.Perm (Fin 11)) 2 :=
-      DFunLike.congr_fun hgh 2
-    have h3 : (g : Equiv.Perm (Fin 11)) 3 = (h : Equiv.Perm (Fin 11)) 3 :=
-      DFunLike.congr_fun hgh 3
-    have hmem : (h : Equiv.Perm (Fin 11))⁻¹ * (g : Equiv.Perm (Fin 11)) ∈ G :=
-      G.mul_mem (G.inv_mem h.2) g.2
-    have key := hfree _ hmem
-      (by rw [Equiv.Perm.mul_apply, h0]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h1]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h2]; exact Equiv.symm_apply_apply _ _)
-      (by rw [Equiv.Perm.mul_apply, h3]; exact Equiv.symm_apply_apply _ _)
-    apply Subtype.ext
-    exact (inv_mul_eq_one.1 key).symm
-  have hbij : Function.Bijective f := by
-    rw [Fintype.bijective_iff_injective_and_card]
-    refine ⟨hfinj, ?_⟩
-    rw [← Nat.card_eq_fintype_card, hcard, Fintype.card_embedding_eq]
-    simp [Nat.descFactorial]
-  intro u v w z huv huw huz hvw hvz hwz
-  let t : Fin 4 ↪ Fin 11 := ⟨![u, v, w, z], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> tauto⟩
-  obtain ⟨g, hg⟩ := hbij.2 t
-  refine ⟨g, ?_, ?_, ?_, ?_⟩
-  · exact DFunLike.congr_fun hg 0
-  · exact DFunLike.congr_fun hg 1
-  · exact DFunLike.congr_fun hg 2
-  · exact DFunLike.congr_fun hg 3
 
 theorem isPreprimitive_duads_of_four {G : Subgroup (Equiv.Perm (Fin 11))}
     (h4 : ∀ u v w z : Fin 11, u ≠ v → u ≠ w → u ≠ z → v ≠ w → v ≠ z → w ≠ z →
@@ -151,9 +95,9 @@ theorem mem_m11T0_iff {g : ↥NativeSporadic.M11} : g ∈ m11T0 ↔ (g : Equiv.P
   Iff.rfl
 
 theorem card_m11T0 : Nat.card m11T0 = 9 := by
-  obtain ⟨-, -, -, hnodup, hmul, hinv, -⟩ := m11_facts
-  have hx : m11x ∈ NativeSporadic.M11 := (m11_facts).1
-  have hy : m11y ∈ NativeSporadic.M11 := (m11_facts).2.1
+  obtain ⟨-, -, -, hnodup, hmul, hinv, -⟩ := Certificates.certificate9623
+  have hx : m11x ∈ NativeSporadic.M11 := (Certificates.certificate9623).1
+  have hy : m11y ∈ NativeSporadic.M11 := (Certificates.certificate9623).2.1
   have hle : m11Sub ≤ NativeSporadic.M11 := by
     rw [m11Sub, Subgroup.closure_le]
     rintro _ (rfl | rfl)
@@ -179,7 +123,7 @@ theorem mem_normalizer_m11T0_iff {g : ↥NativeSporadic.M11} :
     g ∈ Subgroup.normalizer ((m11T0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ↔
       ((g : Equiv.Perm (Fin 11)) * m11x * (g : Equiv.Perm (Fin 11))⁻¹ ∈ m11E ∧
         (g : Equiv.Perm (Fin 11)) * m11y * (g : Equiv.Perm (Fin 11))⁻¹ ∈ m11E) := by
-  obtain ⟨hx, hy, -, -, hmul, hinv, -⟩ := m11_facts
+  obtain ⟨hx, hy, -, -, hmul, hinv, -⟩ := Certificates.certificate9623
   have hxT : (⟨m11x, hx⟩ : ↥NativeSporadic.M11) ∈ m11T0 := by
     rw [mem_m11T0_iff]; exact (mem_m11Sub_iff hmul hinv).2 (by simp [m11E])
   have hyT : (⟨m11y, hy⟩ : ↥NativeSporadic.M11) ∈ m11T0 := by
@@ -239,20 +183,20 @@ theorem mem_stabilizer_duad_iff (g : ↥NativeSporadic.M11) (h01 : (0 : Fin 11) 
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.pair_eq_pair_iff]
     exact h
 
-theorem m11x_mem_m11T0 : (⟨m11x, (m11_facts).1⟩ : ↥NativeSporadic.M11) ∈ m11T0 :=
+theorem m11x_mem_m11T0 : (⟨m11x, (Certificates.certificate9623).1⟩ : ↥NativeSporadic.M11) ∈ m11T0 :=
   Subgroup.subset_closure (Set.mem_insert _ _)
 
-theorem m11y_mem_m11T0 : (⟨m11y, (m11_facts).2.1⟩ : ↥NativeSporadic.M11) ∈ m11T0 :=
+theorem m11y_mem_m11T0 : (⟨m11y, (Certificates.certificate9623).2.1⟩ : ↥NativeSporadic.M11) ∈ m11T0 :=
   Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
 
 theorem mem_m11T0_iff_mem_m11E {g : ↥NativeSporadic.M11} :
     g ∈ m11T0 ↔ (g : Equiv.Perm (Fin 11)) ∈ m11E := by
-  obtain ⟨-, -, -, -, hmul, hinv, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, hmul, hinv, -⟩ := Certificates.certificate9623
   rw [mem_m11T0_iff, mem_m11Sub_iff hmul hinv]
 
 theorem m11_isPreprimitive_duads :
     MulAction.IsPreprimitive ↥NativeSporadic.M11 (Set.powersetCard (Fin 11) 2) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hfree, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hfree, -⟩ := Certificates.certificate9623
   exact isPreprimitive_duads_of_four
     (exists_smul_four_of_card CFSG.Sporadic.Mathieu.card_M11 hfree)
 
@@ -265,7 +209,7 @@ theorem normalizer_m11T0 :
     Subgroup.normalizer ((m11T0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) =
       MulAction.stabilizer ↥NativeSporadic.M11
         (CFSG.Sporadic.Mathieu.duad (0 : Fin 11) 1 (by decide)) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hnorm, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hnorm, -⟩ := Certificates.certificate9623
   ext g
   rw [mem_normalizer_m11T0_iff, mem_stabilizer_duad_iff g (by decide)]
   exact hnorm g g.2
@@ -302,13 +246,13 @@ theorem isSolvable_normalizer_m11T0 :
 
 theorem centralizer_le_m11T0 (g : ↥NativeSporadic.M11)
     (hg : ∀ t ∈ m11T0, g * t = t * g) : g ∈ m11T0 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hcent, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hcent, -⟩ := Certificates.certificate9623
   have h1 := congrArg Subtype.val (hg _ m11x_mem_m11T0)
   have h2 := congrArg Subtype.val (hg _ m11y_mem_m11T0)
   exact mem_m11T0_iff_mem_m11E.2 (hcent g g.2 h1 h2)
 
 theorem center_m11 : Subgroup.center ↥NativeSporadic.M11 = ⊥ := by
-  obtain ⟨hx, -, hs, -, -, -, -, -, -, hx1, -, -, -, -, -, -, -, -, hstor⟩ := m11_facts
+  obtain ⟨hx, -, hs, -, -, -, -, -, -, hx1, -, -, -, -, -, -, -, -, hstor⟩ := Certificates.certificate9623
   have hsimple : IsSimpleGroup ↥NativeSporadic.M11 :=
     CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
   have hnab : ∃ a b : ↥NativeSporadic.M11, a * b ≠ b * a := by
@@ -318,13 +262,13 @@ theorem center_m11 : Subgroup.center ↥NativeSporadic.M11 = ⊥ := by
     change m11s * m11x = m11x * m11s at h1
     refine hstor m11x (mem_m11T0_iff_mem_m11E.1 m11x_mem_m11T0) hx1 ?_
     rw [h1, mul_assoc, mul_inv_cancel, mul_one]
-  exact center_eq_bot_of_isSimpleGroup_nonabelian (L := ↥NativeSporadic.M11) hnab
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (G := ↥NativeSporadic.M11) hnab
 
 theorem torus_m11T0 : ∃ T₀ : Subgroup ↥NativeSporadic.M11,
     T₀ ≤ Subgroup.normalizer ((m11T0 : Subgroup ↥NativeSporadic.M11) : Set ↥NativeSporadic.M11) ∧
     Nat.Coprime 3 (Nat.card T₀) ∧
       m11T0 ⊓ Subgroup.centralizer (T₀ : Set ↥NativeSporadic.M11) = ⊥ := by
-  obtain ⟨-, -, hs, -, -, -, -, -, -, -, -, -, -, -, -, hst, hs8, hs4, hstor⟩ := m11_facts
+  obtain ⟨-, -, hs, -, -, -, -, -, -, -, -, -, -, -, -, hst, hs8, hs4, hstor⟩ := Certificates.certificate9623
   refine ⟨Subgroup.zpowers ⟨m11s, hs⟩, ?_, ?_, ?_⟩
   · rw [normalizer_m11T0, Subgroup.zpowers_le]
     exact (mem_stabilizer_duad_iff _ (by decide)).2 hst
@@ -355,7 +299,7 @@ theorem eq_m11T0_of_normalizer_le (V : Subgroup ↥NativeSporadic.M11) (hVT : V 
     (hVN : Subgroup.normalizer ((m11T0 : Subgroup ↥NativeSporadic.M11) :
       Set ↥NativeSporadic.M11) ≤ Subgroup.normalizer (V : Set ↥NativeSporadic.M11)) :
     V = m11T0 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, htrans, -⟩ := m11_facts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, htrans, -⟩ := Certificates.certificate9623
   refine le_antisymm hVT fun t ht => ?_
   obtain ⟨v, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hV
   have hvK : (v : ↥NativeSporadic.M11) ≠ 1 := fun h => hv1 (Subtype.ext h)

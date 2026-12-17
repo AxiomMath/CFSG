@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterNorm
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Linear
 public import CFSG.RankThree.PartOne.KE.A1Fixed
+import CFSG.Mathlib.Algebra.Field.ULift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,8 +32,8 @@ theorem OuterPinned.mem_rankOne {φ₁ : ModGL τ L →* ModGL τ L}
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (hneg : g (-β) = -g β) {x : ModGL τ L}
     (hx : x ∈ rootRankOneGroup τ L β) : φ₁ x ∈ rootRankOneGroup τ L (g β) := by
   have hgβ : IsRoot τ (g β) := (h β hβ).1
-  rw [rootRankOneGroup, range_rootSL2_of_isRoot hβ] at hx
-  rw [rootRankOneGroup, range_rootSL2_of_isRoot hgβ]
+  rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hx
+  rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hgβ]
   have hle : (rootSubgroup τ L β ⊔ rootSubgroup τ L (-β)).map φ₁ ≤
       rootSubgroup τ L (g β) ⊔ rootSubgroup τ L (-g β) := by
     rw [Subgroup.map_sup]
@@ -64,47 +66,15 @@ theorem outer_rankOne_le_rootSpan {M : Type*} [CommGroup M]
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {i : KernelComponent χ} {δ : Fin τ.rank → ℤ}
     (hδ : δ ∈ componentRoots χ i) :
     rootRankOneGroup τ L δ ≤ rootSpan τ L (componentRoots χ i) := by
-  rw [rootRankOneGroup, range_rootSL2_of_isRoot (isRoot_of_mem_componentRoots hδ)]
-  exact sup_le (rootSubgroup_le_rootSpan hδ)
-    (rootSubgroup_le_rootSpan ((isRootComponent_componentRoots i).neg_mem _ hδ))
+  rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_of_mem_componentRoots hδ)]
+  exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hδ)
+    (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ((isRootComponent_componentRoots i).neg_mem _ hδ))
 
 end Pinned
 
 section Commute
 
-theorem outer_commute_closure {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ a ∈ S, ∀ b ∈ T, Commute a b) :
-    ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure T, Commute x y := by
-  have h1 : ∀ a ∈ S, ∀ y ∈ Subgroup.closure T, Commute a y := by
-    intro a ha y hy
-    induction hy using Subgroup.closure_induction with
-    | mem b hb => exact h a ha b hb
-    | one => exact Commute.one_right a
-    | mul b c _ _ hb hc => exact hb.mul_right hc
-    | inv b _ hb => exact hb.inv_right
-  intro x hx y hy
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => exact h1 a ha y hy
-  | one => exact Commute.one_left y
-  | mul b c _ _ hb hc => exact hb.mul_left hc
-  | inv b _ hb => exact hb.inv_left
-
-theorem outer_noG2 {τ : Tag} (hτ : τ ≠ .G2) : NoG2 τ := by
-  cases τ with
-  | G2 => exact absurd rfl hτ
-  | F4 => exact noG2_F4
-  | D4 => exact fun _ => Or.inl (by simp [Tag.symmetrizer])
-  | E6 => exact fun _ => Or.inl (by simp [Tag.symmetrizer])
-  | E7 => exact fun _ => Or.inl (by simp [Tag.symmetrizer])
-  | E8 => exact noG2_E8
-
 variable {τ : Tag} {L : Type} [Field L]
-
-theorem outer_iform_neg_left (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y :=
-  iform_neg_left_aux x y
-
-theorem outer_iform_neg_right (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y :=
-  iform_neg_right_aux x y
 
 theorem outer_not_isRoot_nsmul_add_nsmul {α α' : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (hα' : IsRoot τ α') (h0 : iform α α' = 0) (hadd : ¬ IsRoot τ (α + α')) {i j : ℕ}
@@ -113,7 +83,7 @@ theorem outer_not_isRoot_nsmul_add_nsmul {α α' : Fin τ.rank → ℤ} (hα : I
   have hpos : 0 < iform α α := iform_self_pos_of_isRoot hα
   have hne : α ≠ α' := fun h => by rw [← h] at h0; omega
   have hne' : α ≠ -α' := fun h => by
-    rw [h, outer_iform_neg_left] at h0
+    rw [h, CrossChar.iform_neg_fst] at h0
     have : 0 < iform α' α' := iform_self_pos_of_isRoot hα'
     omega
   by_cases hG : τ = .G2
@@ -145,7 +115,7 @@ theorem outer_not_isRoot_nsmul_add_nsmul {α α' : Fin τ.rank → ℤ} (hα : I
              have : (2 : ℤ) ≤ i := by exact_mod_cast hi2
              nlinarith
            nlinarith)
-  · rcases exponent_pair_cases (outer_noG2 hG) hα hα' hne hne' hi hj hr with h | h | h
+  · rcases exponent_pair_cases (Dickson.Sec6.I1431.excTL_noG2 hG) hα hα' hne hne' hi hj hr with h | h | h
     · obtain ⟨rfl, rfl⟩ := h
       rw [one_smul, one_smul] at hr
       exact hadd hr
@@ -158,7 +128,7 @@ theorem outer_commute_pinnedX {α α' : Fin τ.rank → ℤ} (hα : IsRoot τ α
   have hpos : 0 < iform α α := iform_self_pos_of_isRoot hα
   have hne : α ≠ α' := fun h => by rw [← h] at h0; omega
   have hne' : α ≠ -α' := fun h => by
-    rw [h, outer_iform_neg_left] at h0
+    rw [h, CrossChar.iform_neg_fst] at h0
     have : 0 < iform α' α' := iform_self_pos_of_isRoot hα'
     omega
   obtain ⟨-, hmem, -, -, hF⟩ := root_commutator_formula τ hα hα' hne hne'
@@ -179,18 +149,18 @@ theorem outer_commute_rankOne {β β' : Fin τ.rank → ℤ} (hβ : IsRoot τ β
   have hQ : ∀ {α : Fin τ.rank → ℤ}, IsRoot τ α → rootRankOneGroup τ L α =
       Subgroup.closure (Set.range (pinnedX τ L α) ∪ Set.range (pinnedX τ L (-α))) := by
     intro α hα
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot hα, rootSubgroup, rootSubgroup,
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq hα, rootSubgroup, rootSubgroup,
       Subgroup.closure_union]
   rw [hQ hβ, hQ hβ']
   refine outer_commute_closure ?_
   rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩) _ (⟨d, rfl⟩ | ⟨d, rfl⟩)
   · exact outer_commute_pinnedX hβ hβ' h0 hadd c d
   · refine outer_commute_pinnedX hβ (IsRoot.neg hβ')
-      (by rw [outer_iform_neg_right, h0, neg_zero]) (by rwa [← sub_eq_add_neg]) c d
-  · refine outer_commute_pinnedX (IsRoot.neg hβ) hβ' (by rw [outer_iform_neg_left, h0, neg_zero])
+      (by rw [CrossChar.iform_neg_snd, h0, neg_zero]) (by rwa [← sub_eq_add_neg]) c d
+  · refine outer_commute_pinnedX (IsRoot.neg hβ) hβ' (by rw [CrossChar.iform_neg_fst, h0, neg_zero])
       (fun h => hsub (hnegroot _ (by rwa [neg_sub, sub_eq_neg_add]))) c d
   · refine outer_commute_pinnedX (IsRoot.neg hβ) (IsRoot.neg hβ')
-      (by rw [outer_iform_neg_left, outer_iform_neg_right, h0, neg_zero, neg_zero])
+      (by rw [CrossChar.iform_neg_fst, CrossChar.iform_neg_snd, h0, neg_zero, neg_zero])
       (fun h => hadd (hnegroot _ (by rwa [neg_add]))) c d
 
 end Commute
@@ -209,7 +179,7 @@ theorem outer_return_fix {φ₁ : ModGL τ L →* ModGL τ L} (σ : L ≃+* L) {
   have hinj := rootSL2_injective_of_field (τ := τ) (K := L) γ
   have hQ : ∀ B : SL2 L, φ₁ (rootSL2 τ L γ B) ∈ (rootSL2 τ L γ).range := by
     intro B
-    rw [range_rootSL2_of_isRoot hγ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
     have hle : (rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ)).map φ₁ ≤
         rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ) := by
       rw [Subgroup.map_sup]
@@ -223,7 +193,7 @@ theorem outer_return_fix {φ₁ : ModGL τ L →* ModGL τ L} (σ : L ≃+* L) {
         rw [hv]
         exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨_, rfl⟩)
     have hB : rootSL2 τ L γ B ∈ rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ) := by
-      rw [← range_rootSL2_of_isRoot hγ]
+      rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
       exact ⟨B, rfl⟩
     exact hle ⟨_, hB, rfl⟩
   let T : SL2 L →* SL2 L := (MonoidHom.ofInjective hinj).symm.toMonoidHom.comp
@@ -275,7 +245,7 @@ theorem outer_return_neg {φ₁ : ModGL τ L →* ModGL τ L} (σ : L ≃+* L) {
   have hinj := rootSL2_injective_of_field (τ := τ) (K := L) γ
   have hQ : ∀ B : SL2 L, φ₁ (rootSL2 τ L γ B) ∈ (rootSL2 τ L γ).range := by
     intro B
-    rw [range_rootSL2_of_isRoot hγ]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
     have hle : (rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ)).map φ₁ ≤
         rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ) := by
       rw [Subgroup.map_sup]
@@ -289,7 +259,7 @@ theorem outer_return_neg {φ₁ : ModGL τ L →* ModGL τ L} (σ : L ≃+* L) {
         rw [hv]
         exact Subgroup.mem_sup_left (Subgroup.subset_closure ⟨_, rfl⟩)
     have hB : rootSL2 τ L γ B ∈ rootSubgroup τ L γ ⊔ rootSubgroup τ L (-γ) := by
-      rw [← range_rootSL2_of_isRoot hγ]
+      rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hγ]
       exact ⟨B, rfl⟩
     exact hle ⟨_, hB, rfl⟩
   let T : SL2 L →* SL2 L := (MonoidHom.ofInjective hinj).symm.toMonoidHom.comp
@@ -358,34 +328,6 @@ theorem outer_iterate_neg_mem {Ψ : Set (Fin τ.rank → ℤ)} {g : (Fin τ.rank
     exact ⟨rfl, hmaps _ h2⟩
 
 variable {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} (S : LangSetup τ L p)
-
-theorem outer_isIsometry_rho {Ψ : Set (Fin τ.rank → ℤ)} {s : ℕ}
-    (hs : (S.ρ : (Fin τ.rank → ℤ) → _)^[s] '' Ψ = Ψ) :
-    IsIsometry Ψ ((S.ρ : (Fin τ.rank → ℤ) → _)^[s]) := by
-  have hinj : Function.Injective ((S.ρ : (Fin τ.rank → ℤ) → _)^[s]) :=
-    S.ρ.injective.iterate s
-  have hform : ∀ n : ℕ, ∀ γ δ, iform ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ)
-      ((S.ρ : (Fin τ.rank → ℤ) → _)^[n] δ) = iform γ δ := by
-    intro n
-    induction n with
-    | zero => intro γ δ; rfl
-    | succ n ih =>
-      intro γ δ
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', S.frob.iform_eq, ih]
-  have hneg : ∀ n : ℕ, ∀ γ, (S.ρ : (Fin τ.rank → ℤ) → _)^[n] (-γ) =
-      -(S.ρ : (Fin τ.rank → ℤ) → _)^[n] γ := by
-    intro n
-    induction n with
-    | zero => intro γ; rfl
-    | succ n ih =>
-      intro γ
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, S.frob.neg_eq]
-  refine ⟨⟨fun γ hγ => ?_, hinj.injOn, fun γ hγ => ?_⟩, fun γ _ δ _ => hform s γ δ,
-    fun γ _ => hneg s γ⟩
-  · rw [← hs]
-    exact Set.mem_image_of_mem _ hγ
-  · rw [hs]
-    exact hγ
 
 theorem outer_exists_frob (n : ℕ) : ∃ σm : L ≃+* L, ∀ c, σm c = c ^ (S.D.q ^ n) := by
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S

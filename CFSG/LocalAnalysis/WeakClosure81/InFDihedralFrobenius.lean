@@ -65,7 +65,7 @@ private theorem mul_eGenP_zpowers_eq_top {r p : ℕ} (hr : r.Prime) (hr2 : r ≠
     dsimp [T]; rw [Nat.card_zpowers, ht]
   have hTel : IsElemAbelian 2 T := by
     dsimp [T]
-    refine CFSG.Open.isElemAbelian_zpowers (p := 2) ?_
+    refine Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) ?_
     simpa [pow_two] using ht2
   have hτ : CFSG.Quasithin.E1.tauOf (⊤ : Subgroup Q) T T = T := by
     refine le_antisymm (CFSG.Quasithin.E1.tauOf_le _ _ _) ?_
@@ -105,7 +105,7 @@ private theorem mul_eGenP_zpowers_eq_top {r p : ℕ} (hr : r.Prime) (hr2 : r ≠
     obtain ⟨g, -, hAle⟩ :=
       CFSG.Quasithin.E3.exists_le_conj_of_isSylowIn hTin le_top hA2
     have hconjcard : Nat.card ↥(CFSG.Quasithin.conjSubgroup T g) = 2 := by
-      rw [CFSG.Quasithin.E3.card_conjSubgroup, hTcard]
+      rw [S153E.card_conjSubgroup153, hTcard]
     have hAcard : Nat.card ↥A = 2 := by
       refine le_antisymm ?_ hAge2
       rw [← hconjcard]
@@ -398,7 +398,7 @@ theorem inF_one_of_dihedral_frobenius {r p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
       ← CFSG.ABGLocalTools.IsSylowOf.card_eq hSyl, Nat.card_zpowers, ht]
   have hTeq : T = CFSG.Quasithin.conjSubgroup (Subgroup.zpowers t) g := by
     refine Subgroup.eq_of_le_of_card_ge hleT ?_
-    rw [hTcard2, CFSG.Quasithin.E3.card_conjSubgroup, Nat.card_zpowers, ht]
+    rw [hTcard2, S153E.card_conjSubgroup153, Nat.card_zpowers, ht]
   have hzn : Subgroup.zpowers (g⁻¹ * t * g) = T := by
     rw [hTeq, CFSG.Quasithin.conjSubgroup, MonoidHom.map_zpowers]
     congr 1

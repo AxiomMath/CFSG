@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoTableBI1
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemmaH4
 import CFSG.LocalAnalysis.StandardType.GGQ2MixedCentreRefl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitLabelTwo
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -12,28 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem gg2ldml_zpowers_subtype_iff {G : Type} [Group G] {Bs : Subgroup G} {y : G}
-    (hy : y ∈ Bs) (b : ↥Bs) :
-    (b : G) ∈ Subgroup.zpowers y ↔ b ∈ Subgroup.zpowers (⟨y, hy⟩ : ↥Bs) := by
-  constructor
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
-  · intro h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h
-    rw [Subgroup.mem_zpowers_iff]
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-private theorem gg2ldml_zpow_mem_span {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
-    {Bs : Subgroup G} {x : G} (hx : x ∈ Bs) {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {b : ↥Bs} (hb : b ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs)) :
-    ι (Additive.ofMul b) ∈
-      Submodule.span (ZMod p) ({ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))} : Set V) := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← hk, ofMul_zpow, map_zsmul]
-  exact Submodule.mem_span_singleton.mpr ⟨(k : ZMod p), Int.cast_smul_eq_zsmul (R := ZMod p) k _⟩
 
 private theorem gg2ldml_model_span_iff {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]

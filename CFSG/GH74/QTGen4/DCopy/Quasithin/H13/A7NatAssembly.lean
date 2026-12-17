@@ -28,7 +28,7 @@ theorem normalizer_le_of_hyp1223_F4 (h331 : Stmt3_3_1_F4) {T L V : Subgroup G}
   rw [hyp.conjClosure_eq] at huniq
   have hV1 : V ≠ ⊥ := hyp.irrPlus.2.1
   have hV2 : IsPGroup 2 V := hyp.sylow.1.to_le hVT
-  obtain ⟨M', hM', hVM'⟩ := exists_maxTwoLocal_ge (L := normalizer (V : Set G)) ⟨V, hV1, hV2, rfl⟩
+  obtain ⟨M', hM', hVM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := normalizer (V : Set G)) ⟨V, hV1, hV2, rfl⟩
   have hLT : L ⊔ T ≤ M' := (sup_le hyp.irrPlus.2.2.1 hTV).trans hVM'
   rw [← huniq M' hM' hLT]
   exact hVM'

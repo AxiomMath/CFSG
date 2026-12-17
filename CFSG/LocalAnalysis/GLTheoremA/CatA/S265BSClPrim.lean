@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
 import CFSG.RankThree.PartOne.LIT.RankAbstract
 import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux.Quad
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -14,7 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265.BSCl
 open Module CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.GLTheoremA.Y10F.HypBlocks (fixedByEnd mem_fixedByEnd)
-open CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.OrthTwoAux (card_two_charP)
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] [FiniteDimensional F V]
 
@@ -24,7 +24,7 @@ theorem exists_pow_mul_fixedSpace_eq_two (hF : Nat.card F = 2) (hV : finrank F V
     ∃ k : ℕ, finrank F ↥(fixedSpace (d * e ^ k)) = 2 ∧
       ∀ v ∈ primaryComponent (d * e ^ k : V ≃ₗ[F] V).toLinearMap (cyc3 F), e v = v := by
   classical
-  have := card_two_charP hF
+  have := EvenSmallLie.Child3.SelOmega.charP_two_of_card_eq_two hF
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have hww : ∀ x : V, x + x = 0 := fun x => by rw [← two_smul F x, h2, zero_smul]
   have hc := LIT.isCompl_fixedSpace_commSpace (cast_three_ne_zero_of_card_two hF) he3

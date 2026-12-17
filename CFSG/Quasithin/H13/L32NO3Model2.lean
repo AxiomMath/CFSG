@@ -3,17 +3,14 @@ module
 public import CFSG.Quasithin.H13.L32NO3Model
 public import CFSG.Quasithin.H13.L32NG5Model
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.O3Cert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M S7Cert S8Cert G5Cert
-
-theorem xor_lt_256 {a b : ℕ} (ha : a < 256) (hb : b < 256) : a ^^^ b < 256 := by
-  have h256 : (256 : ℕ) = 2 ^ 8 := by norm_num
-  rw [h256] at ha hb ⊢
-  exact Nat.xor_lt_two_pow ha hb
 
 theorem exists_small_image {x : GL (Fin 8) (ZMod 2)}
     (h : smallImgB (colsOf (x : Matrix (Fin 8) (Fin 8) (ZMod 2))) = true) :
@@ -137,9 +134,6 @@ theorem exists_mem_gam {c : ℕ} (hc : c < 2) {x : List ℕ}
   exact hx
 
 @[expose] def PP (c : ℕ) : Subgroup (GL (Fin 8) (ZMod 2)) := genSub (pG c)
-
-theorem mem_zero_one {c : ℕ} (hc : c < 2) : c ∈ [0, 1] := by
-  interval_cases c <;> simp
 
 theorem pB_spec {c : ℕ} (hc : c < 2) :
     subB (pG c) (pE c) = true ∧ (pE c).length = pOrd c ∧ (∀ g ∈ pG c, g ∈ gamE c) ∧
@@ -369,14 +363,14 @@ theorem inv_spec {c : ℕ} (hc : c < 2) {x : GL (Fin 8) (ZMod 2)}
       rfl
     · intro h0
       have : mv8 (colsOf (x : Matrix (Fin 8) (Fin 8) (ZMod 2))) n ^^^ n = 0 := by
-        apply vec8_inj (xor_lt_256 (mv8_lt (valid8_colsOf _) n) (List.mem_range.mp hn))
+        apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) n) (List.mem_range.mp hn))
           (by norm_num)
         rw [vec8_xor, ← mulVec_vec8, h0, vec8_zero]
       rw [this] at hnot
       simp at hnot
     · intro h0
       have : mv8 (colsOf (x : Matrix (Fin 8) (Fin 8) (ZMod 2))) n ^^^ n = vS c := by
-        apply vec8_inj (xor_lt_256 (mv8_lt (valid8_colsOf _) n) (List.mem_range.mp hn)) hvlt
+        apply vec8_inj (CFSG.xor_lt_256 (mv8_lt (valid8_colsOf _) n) (List.mem_range.mp hn)) hvlt
         rw [vec8_xor, ← mulVec_vec8, h0]
       rw [this] at hnot
       simp at hnot

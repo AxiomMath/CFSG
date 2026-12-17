@@ -96,7 +96,7 @@ theorem noSylowZ2D8_of_sporadic {S : Type} [Group S] [Finite S] {s : TauCeti.Spo
     exact noSylowZ2D8_of_card_eq (a := 7) (by norm_num) ⟨3465, by decide, by rw [hc]; norm_num⟩
   · have hc : Nat.card S = 10200960 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Quasithin.H13.card_native_M23_eq
+      exact Sporadic.Schreier.m23_card
     exact noSylowZ2D8_of_card_eq (a := 7) (by norm_num) ⟨79695, by decide, by rw [hc]; norm_num⟩
   · have hc : Nat.card S = 244823040 := by
       rw [Nat.card_congr e.toEquiv]

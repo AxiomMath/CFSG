@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralAlpha
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -29,7 +30,7 @@ theorem le_of_exists_genLift (h : ReducedNongeneration p X R X₀) {z : X}
   refine (Subgroup.closure_le (X₀.comap K.subtype)).mpr ?_ hxmem
   rintro k ⟨f, hfA, hf, hk⟩
   refine h.mem_of_conjNormal_apply_eq hz hzp hAR hA hA3 hfA (fun h1 => hf ?_) (Subtype.ext hk)
-  rw [← ker_conjNormal_eq_centralizer K]
+  rw [← ker_conjNormal K]
   exact h1
 
 end ReducedNongeneration

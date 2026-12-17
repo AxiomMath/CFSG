@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A5S1327zd
 public import CFSG.Quasithin.Background.C118NoOuter
 public import CFSG.Quasithin.Background.C1CampbellConnect
 public import CFSG.Quasithin.H13.A5S1328Sym1
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,62 +15,6 @@ namespace CFSG.Quasithin.H13.A5
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.A5Model
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inf_centralizer_eq_bot_of {T Y : Subgroup G} (hT : IsPGroup 2 T)
-    (hTY : T ≤ Subgroup.normalizer (Y : Set G))
-    (h : quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (Y : Set G) = ⊥) :
-    T ⊓ Subgroup.centralizer (Y : Set G) = ⊥ := by
-  set N := T ⊓ Subgroup.centralizer (Y : Set G) with hNdef
-  have hNT : N ≤ T := inf_le_left
-  have hn : (N.subgroupOf T).Normal := by
-    refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNT).mpr fun t ht => ?_
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
-    · refine ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht), ?_⟩
-      exact conj_mem_centralizer_of_mem_normalizer (hTY ht) hx.2
-    · refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hx.1) ht, ?_⟩
-      have := conj_mem_centralizer_of_mem_normalizer (Subgroup.inv_mem _ (hTY ht)) hx.2
-      rwa [inv_inv] at this
-  by_contra hne
-  have hne' : N.subgroupOf T ≠ ⊥ := by
-    intro h'
-    apply hne
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hNT hx⟩ : ↥T) ∈ N.subgroupOf T := hx
-    rw [h', Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hW := Group.IsNilpotent.inf_center_ne_bot_of_normal (H := N.subgroupOf T) hne'
-  have hWp : IsPGroup 2 ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) := hT.to_subgroup _
-  obtain ⟨w, hw2⟩ : ∃ w : ↥(N.subgroupOf T ⊓ Subgroup.center ↥T), orderOf w = 2 := by
-    have h1 : 1 < Nat.card ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) :=
-      (Subgroup.one_lt_card_iff_ne_bot _).mpr hW
-    obtain ⟨k, hk⟩ := hWp.exists_card_eq
-    have hk0 : k ≠ 0 := by
-      rintro rfl
-      rw [hk, pow_zero] at h1
-      exact lt_irrefl _ h1
-    exact exists_prime_orderOf_dvd_card' 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
-  have hw1 : ((w : ↥T) : G) ≠ 1 := by
-    intro h'
-    have : w = 1 := Subtype.ext (Subtype.ext h')
-    rw [this, orderOf_one] at hw2
-    exact absurd hw2 (by norm_num)
-  have hwsq : ((w : ↥T) : G) ^ 2 = 1 := by
-    have h1 : w ^ 2 = 1 := hw2 ▸ pow_orderOf_eq_one w
-    have h2 := congrArg (fun x : ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) => ((x : ↥T) : G)) h1
-    simpa using h2
-  have hwN : ((w : ↥T) : G) ∈ N := Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp w.2).1
-  have hwZ : ((w : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
-    refine mem_quasithinOmegaOneCenter_iff.mpr ⟨(w : ↥T).2, ?_, hwsq⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp w.2).2 ⟨t, ht⟩)
-  have hmem : ((w : ↥T) : G) ∈ quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (Y : Set G) :=
-    ⟨hwZ, hwN.2⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hw1 hmem
 
 namespace Setting
 
@@ -161,7 +107,7 @@ theorem isA5Block_or_isA5Block (h331 : Stmt3_3_1) (h512 : Stmt5_1_2)
       have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
       obtain ⟨e⟩ := (quasithinO2QuotientIso_iff K _).1 S'.a5
       have hBK : B = K := eq_of_isBlock2 le_sup_left (sup_le Subgroup.le_normalizer S'.T_le_NL)
-        (fun _ hx => C1.exists_pow_mem_of_mem_sup S.isPGroup_T S'.T_le_NL hx)
+        (fun _ hx => exists_pow_mem S.isPGroup_T S'.T_le_NL hx)
         S'.h13.faithful.2.1 e.isSimpleGroup hblk
       subst hBK
       rcases htype with ⟨n, -, hlin⟩ | h3 | h5
@@ -185,7 +131,7 @@ theorem isA5Block_or_isA5Block (h331 : Stmt3_3_1) (h512 : Stmt5_1_2)
   · rcases hL1 with hLN | hLb
     · exfalso
       have hloc : IsTwoLocal (Subgroup.normalizer (C₂ T : Set G)) := ⟨C₂ T, h2ne, hC₂2, rfl⟩
-      obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hM'eq : M' = Subgroup.normalizer (L : Set G) := S.uniqueM.2 M' ⟨hM', hLN.trans hle⟩
       exact hH.2.1 (hM'eq ▸ hHN.trans hle)
     · exact Or.inr hLb

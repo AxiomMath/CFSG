@@ -10,7 +10,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KE6 CFSG.RankThree.Classical2
-  CFSG.HardMathSupport.Lang.SeitzPlane CFSG.RankThree.PartOne.KD4T
+  CFSG.HardMathSupport.Lang.SeitzPlane
   CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (rootSpan_commute_of_orth)
@@ -24,11 +24,6 @@ variable
   {g₀ : ModGL Tag.E6 (AlgebraicClosure K)} {h₀ : ModGL TwistTag.E6.tag K}
   {L : Fin 3 → Subgroup (ModGL TwistTag.E6.tag K)} {T : Subgroup (ModGL TwistTag.E6.tag K)}
   {n : ModGL TwistTag.E6.tag K}
-
-theorem twCompHat_mem_iff {τ : ModGL TwistTag.E6.tag K} :
-    τ ∈ twTorusHat K σ g₀ ↔ τ ∈ twistedE6InndiagGL K σ ∧
-      twLinePsi K g₀ τ ∈ torusGroup Tag.E6 (AlgebraicClosure K) :=
-  Iff.rfl
 
 theorem twCompHat_psi_fixed {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (pic : TwE6ThreeA2Picture K σ (ℓ ^ f) Fr g₀ h₀ L T n) {ĝ : ModGL TwistTag.E6.tag K}
@@ -73,7 +68,7 @@ theorem TwE6ThreeA2Picture.conj_mem_T {q : ℕ} (pic : TwE6ThreeA2Picture K σ q
 theorem twTorusHat_pow_three_mem {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (pic : TwE6ThreeA2Picture K σ (ℓ ^ f) Fr g₀ h₀ L T n) {τ : ModGL TwistTag.E6.tag K}
     (hτ : τ ∈ twTorusHat K σ g₀) : τ ^ 3 ∈ T := by
-  obtain ⟨hτC, hτH⟩ := twCompHat_mem_iff.1 hτ
+  obtain ⟨hτC, hτH⟩ := mem_twTorusHat.1 hτ
   have : Finite K := Nat.finite_of_card_ne_zero (by
     rw [pic.card_eq]
     exact pow_ne_zero _ (pow_ne_zero _ hℓ.ne_zero))
@@ -107,8 +102,8 @@ theorem twTorusHat_card_three_le {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   let φ : {τ : ModGL TwistTag.E6.tag K // τ ∈ twTorusHat K σ g₀ ∧ τ ^ 3 = 1} →
       {d : ModGL Tag.E6 (AlgebraicClosure K) // d ∈ torusGroup Tag.E6 (AlgebraicClosure K) ∧
         tw6Theta (AlgebraicClosure K) Fr d = d ∧ d ^ 3 = 1} := fun τ =>
-    ⟨twLinePsi K g₀ τ.1, (twCompHat_mem_iff.1 τ.2.1).2,
-      twCompHat_psi_fixed hℓ hf pic (twCompHat_mem_iff.1 τ.2.1).1,
+    ⟨twLinePsi K g₀ τ.1, (mem_twTorusHat.1 τ.2.1).2,
+      twCompHat_psi_fixed hℓ hf pic (mem_twTorusHat.1 τ.2.1).1,
       by rw [← map_pow, τ.2.2, map_one]⟩
   have hφ : Function.Injective φ := fun a b h =>
     Subtype.ext (twLinePsi_injective K g₀ (congrArg Subtype.val h))
@@ -119,7 +114,7 @@ theorem twTorusHat_card_three_le {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
 theorem twTorusHat_pow_three_of_pow_nine {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (pic : TwE6ThreeA2Picture K σ (ℓ ^ f) Fr g₀ h₀ L T n) (h3 : 3 ∣ ℓ ^ f + 1)
     {τ : ModGL TwistTag.E6.tag K} (hτ : τ ∈ twTorusHat K σ g₀) (h9 : τ ^ 9 = 1) : τ ^ 3 = 1 := by
-  obtain ⟨hτC, hτH⟩ := twCompHat_mem_iff.1 hτ
+  obtain ⟨hτC, hτH⟩ := mem_twTorusHat.1 hτ
   have h := twTheta_torus_pow_three_of_pow_nine pic.Fr_apply h3 hτH
     (twCompHat_psi_fixed hℓ hf pic hτC) (by rw [← map_pow, h9, map_one])
   apply twLinePsi_injective K g₀

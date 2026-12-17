@@ -5,6 +5,7 @@ import CFSG.Quasithin.Background.OddCoprimeFixV
 import CFSG.GroupTheory.SylowIntersectionControl.GomiTheorem410Lift
 import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 public import CFSG.GroupTheory.AschbacherBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,22 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.RankThree.PartOne
 open scoped commutatorElement IsMulCommutative
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-private theorem pCoreOf_map_of_injective_ea7b {A B : Type*} [Group A] [Group B]
-    (f : A →* B) (hf : Function.Injective f) (H : Subgroup A) :
-    pCoreOf 2 (H.map f) = (pCoreOf 2 H).map f := by
-  let e : A ≃* f.range := MonoidHom.ofInjective hf
-  have h1 : H.map f = (H.map e.toMonoidHom).map f.range.subtype := by
-    rw [Subgroup.map_map]; rfl
-  have h2 : ∀ Y : Subgroup f.range, pCoreOf 2 (Y.map f.range.subtype) =
-      (pCoreOf 2 Y).map f.range.subtype := by
-    intro Y
-    unfold pCoreOf
-    let φ : Y ≃* Y.map f.range.subtype := Y.equivMapOfInjective _ f.range.subtype_injective
-    rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 φ, Subgroup.map_map, Subgroup.map_map]
-    rfl
-  rw [h1, h2, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e H, Subgroup.map_map]
-  rfl
 
 private theorem not_isMulCommutative_alternating_ea7b {m : ℕ} (hm : 5 ≤ m) :
     ¬ IsMulCommutative (alternatingGroup (Fin m)) := by
@@ -82,24 +67,6 @@ private theorem card_quotient_alt_one_ea7b {D : Type} [Group D] {X Y₀ : Subgro
   rw [hcard, Nat.card_eq_fintype_card]
   decide
 
-private theorem map_subgroupOf_equivMapOfInjective_ea7b {D E : Type*} [Group D] [Group E]
-    (f : D →* E) (hf : Function.Injective f) (X Y₀ : Subgroup D) :
-    (Y₀.subgroupOf X).map (X.equivMapOfInjective f hf).toMonoidHom =
-      (Y₀.map f).subgroupOf (X.map f) := by
-  let eX : ↥X ≃* ↥(X.map f) := X.equivMapOfInjective f hf
-  ext y
-  constructor
-  · intro hy
-    obtain ⟨y₀, hy₀, hyy⟩ := Subgroup.mem_map.mp hy
-    rw [Subgroup.mem_subgroupOf] at hy₀ ⊢
-    exact Subgroup.mem_map.mpr ⟨(y₀ : D), hy₀, congrArg Subtype.val hyy⟩
-  · intro hy
-    rw [Subgroup.mem_subgroupOf] at hy
-    obtain ⟨y₀, hy₀, hyy⟩ := Subgroup.mem_map.mp hy
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
-    have hy0x : y₀ = x := hf (by rw [hyy, hxy])
-    exact Subgroup.mem_map.mpr ⟨⟨y₀, hy0x ▸ hx⟩, hy₀, Subtype.ext hyy⟩
-
 private theorem card_quotient_map_ea7b {D E : Type*} [Group D] [Group E] (f : D →* E)
     (hf : Function.Injective f) (X Y₀ : Subgroup D) :
     Nat.card (↥(X.map f) ⧸ (Y₀.map f).subgroupOf (X.map f)) =
@@ -142,7 +109,7 @@ omit [Finite Ω] in
 private theorem commutator_pCoreOf_map_le_map_ea7b {M : Subgroup Ω} {D : Subgroup ↥M}
     {X : Subgroup ↥D} (hUX : ⁅pCore 2 ↥D, (⊤ : Subgroup ↥D)⁆ ≤ X) :
     ⁅pCoreOf 2 (D.map M.subtype), D.map M.subtype⁆ ≤ X.map (M.subtype.comp D.subtype) := by
-  have hpcmap := pCoreOf_map_of_injective_ea7b M.subtype M.subtype_injective D
+  have hpcmap := ASVolI.burnsideB46_pCoreOf_map M.subtype M.subtype_injective D
   have hrange : (M.subtype.comp D.subtype).range = D.map M.subtype := by
     ext x; constructor
     · rintro ⟨y, rfl⟩; exact ⟨y, y.2, rfl⟩
@@ -199,7 +166,7 @@ private theorem commHom_image_inf_ea7b {M : Subgroup Ω} {D : Subgroup ↥M}
     exact this
   have hfixσ : CFSG.Quasithin.commHom (conjAct V ⟨d, hdN⟩) (u : ↥V) ∈
       CFSG.Quasithin.fixV (Subgroup.zpowers (conjAct V ⟨d, hdN⟩)) := by
-    rw [CFSG.Quasithin.mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply]
     obtain ⟨y₀, hy₀, hyx⟩ := Subgroup.mem_map.mp hu
     have hd' : d ∈ (M.subtype.comp D.subtype).range := by rw [hrange]; exact hd
     obtain ⟨d₀, hd₀⟩ := hd'
@@ -326,7 +293,7 @@ private theorem isMulCommutative_quotient_pCore_ea7b {G M : Subgroup Ω} (hMG : 
     M.subtype_injective.comp D.subtype_injective
   have hpcmap : pCoreOf 2 (D.map M.subtype) =
       (pCore 2 ↥D).map (M.subtype.comp D.subtype) := by
-    have h := pCoreOf_map_of_injective_ea7b M.subtype M.subtype_injective D
+    have h := ASVolI.burnsideB46_pCoreOf_map M.subtype M.subtype_injective D
     rw [h, show pCoreOf 2 D = (pCore 2 ↥D).map D.subtype from rfl, Subgroup.map_map]
   have hQ2 : IsPGroup 2 (pCoreOf 2 G) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 G
   have hDbarG : D.map M.subtype ≤ G := (Subgroup.map_subtype_le D).trans hMG

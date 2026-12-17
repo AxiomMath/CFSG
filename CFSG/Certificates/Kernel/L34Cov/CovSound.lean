@@ -136,7 +136,7 @@ theorem cv_eq_of_cvIdOK {V : ℕ} {TA TB : ℕ → ℕ}
     (h : cvIdOK V TA TB (w.map letterCode) c₁ c₂ c₃ = true) :
     cv w = z₁ ^ c₁ * z₂ ^ c₂ * z₃ ^ c₃ := by
   unfold cvIdOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hr, ha, hb⟩ := h
   have hP := pSL_cv_of_rowsOK hV hr
   set zw := z₁ ^ c₁ * z₂ ^ c₂ * z₃ ^ c₃ with hzw

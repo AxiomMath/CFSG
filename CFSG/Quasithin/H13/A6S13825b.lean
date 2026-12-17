@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A6S13825p
 public import CFSG.Quasithin.H13.A6S1372L76F
 public import CFSG.Quasithin.H13.A5W1623a
 public import CFSG.LieType.SteinbergBRAutGL32
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -156,7 +160,7 @@ theorem nine_dvd_of_two_le_pRank {X : Subgroup G} (h : 2 ≤ CFSG.Open.pRank 3 X
   have hne : s.Nonempty := by
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [hp, hne, csSup_empty] at h
+    rw [hp, hne, sSup_empty] at h
     exact absurd h (by simp)
   have hbdd : BddAbove s := ⟨Nat.card G, fun k hk => by
     obtain ⟨E, -, -, hE⟩ := hk
@@ -225,7 +229,7 @@ theorem star_setup (h21 : Lem13821) (h16 : Lem13816) {S : Setting4 G T L V} (hS 
   have hF := (hS.hF H hH).toHypF91
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hKT : K ⊔ T = H := (h21 G T L V S hS H hH K hK).2.2.1.1
   have hKnH : H ≤ Subgroup.normalizer (K : Set G) := (h16 G T L V S hS H hH K hK).1.1
   have hKsHs : S.KSt H K ≤ S.KSt H H := S.kst_mono hF hKH le_rfl
@@ -254,20 +258,6 @@ theorem star_setup (h21 : Lem13821) (h16 : Lem13816) {S : Setting4 G T L V} (hS 
   have hC := inf_centralizer_eq_bot hHsN hHsKT hTsHs hTs2 hZ (S.kst_O2 hF)
   obtain ⟨e, he⟩ := exists_std_equiv hn hTK e₀
   exact ⟨hKsHs, hHsN, hTsHs, hHsKT, hC, e, he⟩
-
-theorem mem_normalizer_sup {Y : Type} [Group Y] {A B : Subgroup Y} {g : Y}
-    (hA : g ∈ Subgroup.normalizer (A : Set Y)) (hB : g ∈ Subgroup.normalizer (B : Set Y)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Y) : Set Y) := by
-  rw [← CFSG.Quasithin.A38.map_conj_eq_iff] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem exists_order_three_L1 (S : Setting4 G T L V) :
-    ∃ c ∈ S.L1, c ^ 3 = 1 ∧ c ≠ 1 := by
-  by_cases hhat : IsHatA6 L
-  · obtain ⟨c, hc, hc3, hcO, -⟩ := l0_decomp hhat
-    exact ⟨c, S.l0_le_L1 hc, hc3, fun h => hcO (by rw [h]; exact Subgroup.one_mem _)⟩
-  · exact ⟨S.cL1 hhat, S.cL1_mem hhat, S.cL1_cube hhat,
-      fun h => S.cL1_not_mem hhat (by rw [h]; exact Subgroup.one_mem _)⟩
 
 open Setting4 in
 theorem false_of_pbShape (h21 : Lem13821) {S : Setting4 G T L V} (hS : S.Hyp138)
@@ -317,7 +307,7 @@ theorem lem13825NoL3_of (h21 : Lem13821) (h16 : Lem13816)
         Nat.card_congr (MulAut.congr (e.trans (G11.P4GL.slEquiv 3))).toEquiv]
       exact CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32
     have h168 : Nat.card ↥(S.KSt H K) = 168 := by
-      rw [Nat.card_congr e.toEquiv, card_SL_three]
+      rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     have := Subgroup.card_le_of_le (hHsKT.trans (sup_le le_rfl hTK))
     omega
   obtain ⟨t, htT, htK⟩ : ∃ t ∈ S.KSt H T, t ∉ S.KSt H K := by
@@ -339,14 +329,14 @@ theorem lem13825NoL3_of (h21 : Lem13821) (h16 : Lem13816)
       (Subgroup.inclusion_injective _)
   have hQs := isSolvable_toSL e hBK hBs
   rw [hQ] at hQs
-  obtain ⟨c, hcL, hc3, hc1⟩ := exists_order_three_L1 S
+  obtain ⟨c, hcL, hc3, hc1⟩ := Setting4.exists_L1_cube S
   have h3 : 3 ∣ Nat.card ↥(flagStabilizer 3 (ZMod 2)
       (borelOvergroupCuts (toSL e (S.KSt H S.L1 ⊔ (S.KSt H T ⊓ S.KSt H K))))) := by
     rw [← hQ, card_toSL e hBK]
     exact (three_dvd_card_kst S hF hL1H hcL hc3 hc1).trans (Subgroup.card_dvd_of_le le_sup_left)
   have htB : t ∈ Subgroup.normalizer
       ((S.KSt H S.L1 ⊔ (S.KSt H T ⊓ S.KSt H K) : Subgroup _) : Set _) :=
-    mem_normalizer_sup (S.kst_le_normalizer hF hL1H hTH S.T_le_normalizer_L1 htT)
+    mem_normalizer_sup_of_mem (S.kst_le_normalizer hF hL1H hTH S.T_le_normalizer_L1 htT)
       (Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer htT, hHsN (hTsHs htT)⟩)
   have hrev := revCuts_eq_of_conj (by norm_num) e hKsHs hHsN hC hTsHs he htT htK htB hCc hQ
@@ -368,7 +358,7 @@ theorem lem13825Par_of (h21 : Lem13821) (h16 : Lem13816)
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have hL1H : S.L1 ≤ H := le_sup_left.trans hH.1.1
   have hL1K : S.L1 ≤ K := (h21 G T L V S hS H hH K hK).1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hKleH : S.KSt H T ≤ S.KSt H K ↔ T ≤ K ⊔ pCoreOf 2 H := S.kst_le_iff hF hTH hKH
   have hLK : S.KSt H S.L1 ≤ S.KSt H K := S.kst_mono hF hL1K hKH
   have hBK : S.KSt H S.L1 ⊔ (S.KSt H T ⊓ S.KSt H K) ≤ S.KSt H K := sup_le hLK inf_le_right
@@ -395,7 +385,7 @@ theorem lem13825Par_of (h21 : Lem13821) (h16 : Lem13816)
   have hTN : ∀ t ∈ S.KSt H T, ∀ {X : Subgroup G}, X ≤ H →
       T ≤ Subgroup.normalizer (X : Set G) →
       t ∈ Subgroup.normalizer ((S.KSt H X ⊔ (S.KSt H T ⊓ S.KSt H K) : Subgroup _) : Set _) :=
-    fun t ht X hXH hTX => mem_normalizer_sup (S.kst_le_normalizer hF hXH hTH hTX ht)
+    fun t ht X hXH hTX => mem_normalizer_sup_of_mem (S.kst_le_normalizer hF hXH hTH hTX ht)
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hHsN (hTsHs ht)⟩)
   by_cases hhat : IsHatA6 L
   ·

@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.F2FormIdSound
 public import CFSG.Certificates.Kernel.VecKRegs
 public import CFSG.GF2Type.Widths1112.Co2FormsBase
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,7 +48,7 @@ theorem unpack_wordB (w : List Bool) : ∀ acc : Nat, unpackR 22 (wordB 22 SA.M 
 
 theorem mat_word (w : List Bool) : rowsMatrix 22 (unpackR 22 (wordB 22 SA.M SB.M w (idF 22))) =
     rowsMatrix 22 (w12WordRows (w12Co2RowsA ()) (w12Co2RowsB ()) w) := by
-  rw [unpack_wordB, CFSG.KC.VecK.unpackR_idF]
+  rw [unpack_wordB, CFSG.KC.SurjSeed.unpackR_idF_gen]
   rfl
 
 theorem exists_word_elt (w : List Bool) :
@@ -196,7 +198,7 @@ theorem mat_polF : rowsMatrix 22 (unpackR 22 (polF Fm.Q)) = Qm22 + Qm22ᵀ := by
   rw [unpack_polF, co2F0_eq]
 
 theorem mat_idF : rowsMatrix 22 (unpackR 22 (idF 22)) = 1 := by
-  rw [CFSG.KC.VecK.unpackR_idF, rowsMatrix_idRows]
+  rw [CFSG.KC.SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
 
 theorem mat_mulW (X Y : Nat) :
     rowsMatrix 22 (unpackR 22 (mulW 22 X Y)) = rowsMatrix 22 (unpackR 22 X) * rowsMatrix 22 (unpackR 22 Y) := by
@@ -354,7 +356,7 @@ theorem forms_fixH0 (c : Vec22)
   rw [Nat.eq_of_beq_eq_true hsum, vecMul_fixH0] at hs
   have hc : c = c 3 • toVecD 22 Fm.lam := by
     calc c = c + c 3 • toVecD 22 Fm.lam + c 3 • toVecD 22 Fm.lam := by
-          rw [add_assoc, add_self_vec, add_zero]
+          rw [add_assoc, CFSG.inv_add_self_fin, add_zero]
       _ = c 3 • toVecD 22 Fm.lam := by rw [hs, zero_add]
   have hlamv : toVecD 22 Fm.lam = (Qm22 + Qm22ᵀ) *ᵥ toVecD 22 40 := by
     rw [← mat_polF, mat_mulVec, Nat.eq_of_beq_eq_true hlam]

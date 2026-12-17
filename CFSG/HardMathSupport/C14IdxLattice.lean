@@ -110,23 +110,6 @@ private theorem formQ_isSymm (τ : Tag) :
   rw [symmetrizedCartan_symm τ j i]
   ring
 
-private theorem posDef_symmetrizedCartan_int (τ : Tag) :
-    τ.symmetrizedCartan.PosDef := by
-  rw [Matrix.posDef_iff_dotProduct_mulVec]
-  refine ⟨?_, fun x hx => ?_⟩
-  · ext i j
-    simp only [Matrix.conjTranspose_apply, star_trivial]
-    exact (symmetrizedCartan_symm τ i j).symm
-  · have hpos := iform_self_pos (τ := τ) hx
-    have e : dotProduct (star x) (Matrix.mulVec τ.symmetrizedCartan x) = iform x x := by
-      simp only [dotProduct, Matrix.mulVec, star_trivial, iform, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-    rwa [e]
-
-private theorem posDef_symmetrizedCartan_rat (τ : Tag) :
-    (τ.symmetrizedCartan.map (Int.cast : ℤ → ℚ)).PosDef :=
-  TauCeti.Matrix.posDef_map_intCast (posDef_symmetrizedCartan_int τ)
-
 private theorem formQ_pos {τ : Tag}
     {x : Fin τ.rank → ℚ} (hx : x ≠ 0) : 0 < formQ τ x x := by
   have hPD := posDef_symmetrizedCartan_rat τ

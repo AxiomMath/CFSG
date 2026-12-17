@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Stage
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Sigma
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Fusion
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Orbit
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_tau (hV : 2 ∣ H.V.index) :
       ∃ τ ∈ (T : Subgroup G), τ ∈ normalizer (H.V : Set G) ∧ τ ∉ H.V := by
     by_contra hcon
     push Not at hcon
-    exact hne (J1Std.eq_of_inf_normalizer_le T.isPGroup hVT hcon)
+    exact hne (eq_of_normalizer_le T.isPGroup hVT hcon)
   have hex : ∃ j : ℕ, τ₀ ^ (2 ^ j) ∈ H.V := by
     obtain ⟨a, ha⟩ := IsPGroup.iff_orderOf.1 T.isPGroup ⟨τ₀, hτ₀T⟩
     refine ⟨a, ?_⟩

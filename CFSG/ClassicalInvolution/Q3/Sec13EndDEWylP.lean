@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylG
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEQ2Iso
 import CFSG.ClassicalInvolution.Q3.TL4D1ML32D
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,16 +22,7 @@ include h
 
 omit h in
 omit [Finite G] in
-private theorem dewp1_image_mul (q a : G) (X : Set (Subgroup G)) :
-    conjSub (q * a) '' X = conjSub q '' (conjSub a '' X) := by
-  rw [Set.image_image]
-  congr 1
-  funext K
-  exact conjSub_mul q a K
-
-omit h in
-omit [Finite G] in
-private theorem dewp1_conjSub_one_image (X : Set (Subgroup G)) : conjSub (1 : G) '' X = X := by
+public theorem dewp1_conjSub_one_image (X : Set (Subgroup G)) : conjSub (1 : G) '' X = X := by
   rw [show conjSub (1 : G) = id from funext conjSub_one, Set.image_id]
 
 private theorem dewp1_fix {S : TwinShift Ω} {b : Lab2} (hb : b ≠ 0) {X : Set (Subgroup G)}
@@ -41,7 +33,7 @@ private theorem dewp1_fix {S : TwinShift Ω} {b : Lab2} (hb : b ≠ 0) {X : Set 
         have ha' : conjSub a '' X = X := ha
         have hc' : conjSub c '' X = X := hc
         show conjSub (a * c) '' X = X
-        rw [dewp1_image_mul, hc', ha']
+        rw [conjSub_image_mul, hc', ha']
       one_mem' := by
         show conjSub 1 '' X = X
         exact dewp1_conjSub_one_image X
@@ -49,7 +41,7 @@ private theorem dewp1_fix {S : TwinShift Ω} {b : Lab2} (hb : b ≠ 0) {X : Set 
         have ha' : conjSub a '' X = X := ha
         show conjSub a⁻¹ '' X = X
         calc conjSub a⁻¹ '' X = conjSub a⁻¹ '' (conjSub a '' X) := by rw [ha']
-          _ = conjSub (a⁻¹ * a) '' X := (dewp1_image_mul a⁻¹ a X).symm
+          _ = conjSub (a⁻¹ * a) '' X := (conjSub_image_mul a⁻¹ a X).symm
           _ = X := by
             rw [inv_mul_cancel]
             exact dewp1_conjSub_one_image X }
@@ -61,7 +53,7 @@ private theorem dewp1_fix {S : TwinShift Ω} {b : Lab2} (hb : b ≠ 0) {X : Set 
 
 omit h in
 omit [Finite G] in
-private theorem dewp1_dual_add {f g : G → ZMod 2} (hf : f ∈ DE2Hyp.deq2Dual Ω)
+public theorem dewp1_dual_add {f g : G → ZMod 2} (hf : f ∈ DE2Hyp.deq2Dual Ω)
     (hg : g ∈ DE2Hyp.deq2Dual Ω) : f + g ∈ DE2Hyp.deq2Dual Ω := by
   simp only [DE2Hyp.deq2Dual, Set.mem_ofPred_eq] at hf hg ⊢
   obtain ⟨hf1, hf0, hfm⟩ := hf
@@ -497,12 +489,8 @@ private theorem dewp2_Ph_mem_e64 {σ : Equiv.Perm (Fin 7)} (hσ : σ ∈ AE.l32)
   ⟨AE.Wr.ofPerm σ, AE.ofPerm_mem_aeSubOver hσ (TL4.l32_sign σ hσ), rfl⟩
 
 omit h in
-private theorem dewp2_card_l32 : Nat.card (AE.l32 : Subgroup (Equiv.Perm (Fin 7))) = 168 :=
-  (Nat.card_congr TL4.sl3TwoEquivL32.toEquiv).symm.trans TL4.card_sl3Two
-
-omit h in
 private theorem dewp2_card_M : Nat.card ↥(AE.l32.map dewp2_Ph) = 168 := by
-  rw [Subgroup.card_map_of_injective dewp2_Ph_injective, dewp2_card_l32]
+  rw [Subgroup.card_map_of_injective dewp2_Ph_injective, deqi_G_card_l32]
 
 omit h in
 private theorem dewp2_embedVec_zero (ι : Fin 4 ↪ Fin 7) : AE.embedVec ι 0 = 0 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_5
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection14.PFsection14_2_Quotient
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Order.Basic
 
 namespace CFSG
 end CFSG
@@ -109,46 +112,6 @@ public theorem section14_dvd_square_div_four_of_dvd_half
   rw [section14_square_div_four_eq_half_mul_succ_half]
   exact dvd_mul_of_dvd_left hr_dvd ((n + 1) / 2)
 
-public theorem section14_sylow_map_to_overgroup_sylow
-    {H : Type*} [Group H] [Finite H] {π : Set Nat.Primes} {K : Subgroup H}
-    (hKHall : IsHallSubgroup π K) {p : Nat.Primes} (hpπ : p ∈ π)
-    (P : Sylow p.val K) :
-    ∃ PH : Sylow p.val H, (PH : Subgroup H) = (P : Subgroup K).map K.subtype := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let Psub : Subgroup H := (P : Subgroup K).map K.subtype
-  have hPsubp : IsPGroup p.val Psub :=
-    IsPGroup.map (p := p.val) (H := (P : Subgroup K)) P.isPGroup K.subtype
-  have hnot_index : ¬ p.val ∣ Psub.index := by
-    intro hpidx
-    have hidx : Psub.index = (P : Subgroup K).index * K.index := by
-      simpa [Psub] using
-        (Subgroup.index_map_subtype (H := K) (K := (P : Subgroup K)))
-    have hp_prod : p.val ∣ (P : Subgroup K).index * K.index := by
-      simpa [hidx] using hpidx
-    rcases p.property.dvd_or_dvd hp_prod with hpPidx | hpKidx
-    · exact P.not_dvd_index hpPidx
-    · exact (hKHall.p_in_pi_of_p_dvd_index p hpKidx) hpπ
-  let PH : Sylow p.val H := hPsubp.toSylow hnot_index
-  exact ⟨PH, by simp [PH, Psub, IsPGroup.toSylow_coe]⟩
-
-public theorem section14_complement_isHall_compl_of_isHall
-    {R : Type*} [Group R] [Finite R] {π : Set Nat.Primes}
-    {K D : Subgroup R}
-    (hKHall : IsHallSubgroup π K)
-    (hcomp : K.IsComplement' D) :
-    IsHallSubgroup πᶜ D := by
-  classical
-  refine isHallSubgroup_of (G := R) (π := πᶜ) (H := D) ?_ ?_
-  · intro q hqD hqπ
-    have hqKidx : q.val ∣ K.index := by
-      simpa [hcomp.symm.index_eq_card] using hqD
-    exact (hKHall.p_in_pi_of_p_dvd_index q hqKidx) hqπ
-  · intro q hqπc hqDidx
-    have hqK : q.val ∣ Nat.card K := by
-      simpa [hcomp.index_eq_card] using hqDidx
-    exact hqπc (hKHall.p_in_pi_of_p_dvd_card q hqK)
-
 public theorem section14_mf_hallSubgroup_in_ambientDerived
     {G : Type u} [Group G] [Finite G]
     {M MF : Subgroup G}
@@ -163,10 +126,10 @@ public theorem section14_mf_hallSubgroup_in_ambientDerived
     simpa [D] using hMFleD
   let Dsub : Subgroup M := D.subgroupOf M
   have hMFcardM : Nat.card (MF.subgroupOf M) = Nat.card MF :=
-    natCard_subgroupOf_eq MF M hMFM
+    rankThree_card_subgroupOf_eq MF M hMFM
   have hMFcardD : Nat.card (MF.subgroupOf D) = Nat.card MF :=
-    natCard_subgroupOf_eq MF D hMFleD'
-  have hDleM : D ≤ M := section12_ambientDerivedSubgroup_le
+    rankThree_card_subgroupOf_eq MF D hMFleD'
+  have hDleM : D ≤ M := section15_ambientDerived_le
   have hMFsub_le_Dsub : MF.subgroupOf M ≤ Dsub := by
     intro x hx
     exact hMFleD' hx
@@ -190,59 +153,6 @@ public theorem section14_mf_hallSubgroup_in_ambientDerived
         Subgroup.relIndex_dvd_index_of_le hMFsub_le_Dsub
       simpa [hrel_eq] using hrel_dvd
     exact (hMFHallM.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
-
-public theorem section14_hall_ambientSylow_to_overgroup
-    {G : Type u} [Group G] [Finite G]
-    {H K : Subgroup G} (hKH : K ≤ H) {π : Set Nat.Primes}
-    (hKHall : IsHallSubgroup π (K.subgroupOf H))
-    {p : Nat.Primes} (hpπ : p ∈ π) (P : Sylow p.val K) :
-    ∃ PH : Sylow p.val H,
-      section10AmbientSylowSubgroup H PH = section10AmbientSylowSubgroup K P := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  let Kloc : Subgroup H := K.subgroupOf H
-  let e : Kloc ≃* K := Subgroup.subgroupOfEquivOfLe (H := K) (K := H) hKH
-  let Ploc : Sylow p.val Kloc :=
-    P.mapSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  rcases section14_sylow_map_to_overgroup_sylow
-      (H := H) (π := π) (K := Kloc) hKHall hpπ Ploc with
-    ⟨PH, hPH⟩
-  refine ⟨PH, ?_⟩
-  ext x
-  constructor
-  · intro hx
-    change x ∈ (PH : Subgroup H).map H.subtype at hx
-    have hx' :
-        x ∈ (((Ploc : Subgroup Kloc).map Kloc.subtype : Subgroup H).map H.subtype) := by
-      simpa [section10AmbientSylowSubgroup, hPH] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨yH, hyH, rfl⟩
-    rcases Subgroup.mem_map.mp hyH with ⟨yKloc, hyPloc, hyKloc_eq⟩
-    have hyPloc' : yKloc ∈ (P : Subgroup K).map e.symm.toMonoidHom := by
-      simpa [Ploc, Sylow.coe_mapSurjective] using hyPloc
-    rcases Subgroup.mem_map.mp hyPloc' with ⟨yK, hyP, hyK_eq⟩
-    have hyPamb : ((yK : K) : G) ∈ (P : Subgroup K).map K.subtype :=
-      Subgroup.mem_map.mpr ⟨yK, hyP, rfl⟩
-    change ((yH : H) : G) ∈ (P : Subgroup K).map K.subtype
-    rw [← hyKloc_eq, ← hyK_eq]
-    simpa [e, Subgroup.subgroupOfEquivOfLe] using hyPamb
-  · intro hx
-    change x ∈ (P : Subgroup K).map K.subtype at hx
-    rcases Subgroup.mem_map.mp hx with ⟨yK, hyP, rfl⟩
-    have hyPloc : (e.symm yK : Kloc) ∈ Ploc := by
-      change (e.symm yK : Kloc) ∈
-        ((P : Subgroup K).map e.symm.toMonoidHom : Subgroup Kloc)
-      exact Subgroup.mem_map.mpr ⟨yK, hyP, rfl⟩
-    change ((yK : K) : G) ∈ (PH : Subgroup H).map H.subtype
-    have hyH :
-        ((e.symm yK : Kloc) : H) ∈
-          ((Ploc : Subgroup Kloc).map Kloc.subtype : Subgroup H) :=
-      Subgroup.mem_map.mpr ⟨(e.symm yK : Kloc), hyPloc, rfl⟩
-    have hyMap :
-        ((yK : K) : G) ∈
-          (((Ploc : Subgroup Kloc).map Kloc.subtype : Subgroup H).map H.subtype) := by
-      refine Subgroup.mem_map.mpr ⟨((e.symm yK : Kloc) : H), hyH, ?_⟩
-      simp [e, Subgroup.subgroupOfEquivOfLe]
-    simpa [section10AmbientSylowSubgroup, hPH] using hyMap
 
 public theorem section14_exists_nontrivial_pSubgroup_of_prime_dvd_card_subgroup
     {G : Type u} [Group G] [Finite G]
@@ -368,15 +278,6 @@ public theorem section14_prime_dvd_pm_of_dvd_square_sub_one
   rw [hfac] at hdiv
   exact hp.dvd_or_dvd hdiv
 
-public theorem section14_square_sub_one_eq_mul_pred_succ
-    {r : ℕ} (hr1 : 1 ≤ r) :
-    r ^ 2 - 1 = (r - 1) * (r + 1) := by
-  apply Nat.cast_injective (R := ℤ)
-  have hr2 : 1 ≤ r ^ 2 := by nlinarith
-  rw [Nat.cast_sub hr2, Nat.cast_mul, Nat.cast_sub hr1]
-  norm_num [pow_two]
-  ring
-
 public theorem section14_fixedPointFree_card_prime_square_congruence
     {A E : Type*} [Group A] [Finite A] [Group E] [Finite E]
     [MulDistribMulAction A E]
@@ -440,7 +341,7 @@ public theorem section14_fixedPointFree_card_prime_square_congruence
       have hcardE_fintype : Fintype.card E = r := by
         simpa [Nat.card_eq_fintype_card] using hcardE
       simpa [hcardE_fintype] using hdiv
-    rw [section14_square_sub_one_eq_mul_pred_succ hr.one_le]
+    rw [outerResidual_sq_sub_one hr.one_le]
     exact dvd_mul_of_dvd_left hdiv_r (r + 1)
   · have hcardE_fintype : Fintype.card E = r ^ 2 := by
       simpa [Nat.card_eq_fintype_card] using hcardE
@@ -553,28 +454,6 @@ public theorem section14_caseA_quotient_card_le_square_of_q_eq_three
   rw [← hcardBar]
   exact hquot_le.trans_eq htarget
 
-public theorem section14_omegaOneCenter_ne_bot_of_nontrivial_pSubgroup
-    {G : Type u} [Group G] [Finite G]
-    {p : Nat.Primes} {P : Subgroup G}
-    (hPp : IsPGroup p.val P) [Nontrivial P] :
-    section10OmegaOneCenter p P ≠ ⊥ := by
-  classical
-  have : Fact p.val.Prime := ⟨p.property⟩
-  have hZ_nontrivial : Nontrivial (Subgroup.center P) := hPp.center_nontrivial
-  have hpdvd_center : p.val ∣ Nat.card (Subgroup.center P) := by
-    have hcenter_p : IsPGroup p.val (Subgroup.center P) :=
-      hPp.to_subgroup (Subgroup.center P)
-    rcases (IsPGroup.nontrivial_iff_card
-        (p := p.val) (G := Subgroup.center P) (hG := hcenter_p)).1 hZ_nontrivial with
-      ⟨n, hn, hcard⟩
-    rw [hcard]
-    exact dvd_pow_self p.val (Nat.ne_of_gt hn)
-  have hΩlocal_ne_bot : Ω₁Z p.val P ≠ ⊥ := by
-    simpa [Ω₁Z] using
-      omega₁_map_subtype_ne_bot (M := Subgroup.center P) (p := p.val) hpdvd_center
-  simpa [section10OmegaOneCenter] using
-    section10_map_subtype_ne_bot_of_ne_bot (G := G) (M := P) hΩlocal_ne_bot
-
 public theorem section14_omegaOneCenter_card_eq_prime_or_prime_sq_of_le_square
     {G : Type u} [Group G] [Finite G]
     {R0 R : Subgroup G} {rp : Nat.Primes}
@@ -592,12 +471,12 @@ public theorem section14_omegaOneCenter_card_eq_prime_or_prime_sq_of_le_square
   have : Nontrivial R := (Subgroup.nontrivial_iff_ne_bot R).2 hR_ne
   let Z : Subgroup G := section10OmegaOneCenter rp R
   have hZne : Z ≠ ⊥ :=
-    section14_omegaOneCenter_ne_bot_of_nontrivial_pSubgroup hRp
+    section10_omegaOneCenter_ne_bot_of_nontrivial_pSubgroup hRp
   have hZelem : IsElementaryAbelian rp.val Z := by
     have hΩelem : IsElementaryAbelian rp.val (Ω₁Z rp.val R) :=
       omega1Z_isElementaryAbelian (p := rp.val) (R := R)
     let : IsElementaryAbelian rp.val (Ω₁Z rp.val R) := hΩelem
-    exact section10_isElementaryAbelian_map_pre
+    exact section10_isElementaryAbelian_map_early
       (G := R) (p := rp.val) (A := Ω₁Z rp.val R) (G' := G) R.subtype
   have hZp : IsPGroup rp.val Z := by
     let : IsElementaryAbelian rp.val Z := hZelem
@@ -677,12 +556,12 @@ public theorem section14_omegaOneCenter_card_bound_of_le_rank_two
   let Ω : Subgroup G := section10OmegaOneCenter rp R
   let Ω0 : Subgroup R0 := Ω.subgroupOf R0
   have hΩcard : Nat.card Ω0 = Nat.card Ω :=
-    natCard_subgroupOf_eq Ω R0 hΩR0
+    rankThree_card_subgroupOf_eq Ω R0 hΩR0
   have hΩelem : IsElementaryAbelian rp.val Ω := by
     have hΩlocal : IsElementaryAbelian rp.val (Ω₁Z rp.val R) :=
       omega1Z_isElementaryAbelian (p := rp.val) (R := R)
     let : IsElementaryAbelian rp.val (Ω₁Z rp.val R) := hΩlocal
-    exact section10_isElementaryAbelian_map_pre
+    exact section10_isElementaryAbelian_map_early
       (G := R) (p := rp.val) (A := Ω₁Z rp.val R) (G' := G) R.subtype
   have hΩ0elem : IsElementaryAbelian rp.val Ω0 := by
     let : IsElementaryAbelian rp.val Ω := hΩelem
@@ -1009,52 +888,6 @@ public theorem section14_center_map_le_centralizer_singleton_of_mem
   have hcomm : xR * zc = zc * xR := (Subgroup.mem_center_iff.mp hzc) xR
   exact congrArg Subtype.val hcomm.symm
 
-public theorem section14_mem_normalizer_of_conjugateSet_eq
-    {G : Type u} [Group G]
-    {X : Set G} {g : G}
-    (hX : section16ConjugateSet X g = X) :
-    g ∈ Subgroup.normalizer X := by
-  change ∀ y : G, y ∈ X ↔ g * y * g⁻¹ ∈ X
-  intro y
-  constructor
-  · intro hy
-    rw [← hX]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    have hmem : g * y * g⁻¹ ∈ section16ConjugateSet X g := by
-      simpa [hX] using hy
-    rcases hmem with ⟨x, hx, hxy⟩
-    have hyx : y = x := by
-      calc
-        y = g⁻¹ * (g * y * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * x * g⁻¹) * g := by rw [hxy]
-        _ = x := by group
-    simpa [hyx] using hx
-
-public theorem section14_centralizer_singleton_le_of_tiWithNormalizer_mem
-    {G : Type u} [Group G]
-    {X : Set G} {N : Subgroup G} {x : G}
-    (hXti : section16TISubsetWithNormalizer X N)
-    (hxX : x ∈ X)
-    (hxne : x ≠ 1) :
-    Subgroup.centralizer ({x} : Set G) ≤ N := by
-  intro c hc
-  rcases hXti with ⟨hTI, hNorm⟩
-  have hxConj : x ∈ section16ConjugateSet X c := by
-    refine ⟨x, hxX, ?_⟩
-    have hcomm : c * x = x * c :=
-      Subgroup.mem_centralizer_singleton_iff.mp hc
-    have hfix : c * x * c⁻¹ = x := by
-      rw [hcomm]
-      simp [mul_assoc]
-    exact hfix.symm
-  have hcNorm : c ∈ Subgroup.normalizer X := by
-    rcases hTI c with hsame | hsmall
-    · exact section14_mem_normalizer_of_conjugateSet_eq hsame
-    · have hxone : x ∈ ({1} : Set G) := hsmall ⟨hxX, hxConj⟩
-      exact False.elim (hxne (by simpa using hxone))
-  simpa [hNorm] using hcNorm
-
 public theorem section14_normalizer_nonidentityElements_eq
     {G : Type u} [Group G]
     (H : Subgroup G) :
@@ -1169,7 +1002,7 @@ public theorem section14_exists_elementCentralizerIn_of_BG116
       obtain ⟨n, hn⟩ := ha x
       refine ⟨n, ?_⟩
       exact Subtype.ext (congrArg Subtype.val hn)
-    simpa using proposition_1_16_a (G := (↥P)) (A := (↥R0)) r hcop hR0noncyc'
+    simpa using iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := (↥P)) (A := (↥R0)) r hcop hR0noncyc'
   by_contra hnone
   have hfix_bot :
       ∀ a : R0, ∀ ha : a ≠ 1,
@@ -1239,7 +1072,7 @@ public theorem section14_caseA_P_le_Msigma_source_adapter
   have hMF15 : section15MFSubgroup Smax P := by
     simpa [section16MFSubgroup, section16NilpotentNormalHallIn,
       section15MFSubgroup, section15NilpotentNormalHallIn] using hSmaxMF
-  exact (theorem_15_2_chain (G := G) (M := Smax) (MF := P) hSmax hMF15).2.1
+  exact (section15_theorem15_2_basic_chain (G := G) (M := Smax) (MF := P) hSmax hMF15).2.1
 
 public theorem section14_caseA_r_coprime_card_P_source_adapter
     {G : Type u} [Group G] [Finite G]
@@ -1325,7 +1158,7 @@ public theorem section14_caseA_R0_sylow_in_Smax_source_adapter
     exact hcomp'.symm
   have hUHallD :
       IsHallSubgroup (subgroupPrimeSet P)ᶜ (U.subgroupOf D0) :=
-    section14_complement_isHall_compl_of_isHall hPHallD hCompLocal
+    section15_isHall_compl_of_isHall_complement hPHallD hCompLocal
   have : Fact rp.val.Prime := ⟨rp.property⟩
   have : Nontrivial R0 := (Subgroup.nontrivial_iff_ne_bot R0).2 hR0_ne
   have hrp_dvd_R0 : rp.val ∣ Nat.card R0 := by
@@ -1338,7 +1171,7 @@ public theorem section14_caseA_R0_sylow_in_Smax_source_adapter
     hrp_dvd_R0.trans (Subgroup.card_dvd_of_le hR0U)
   have hpUloc_card : rp.val ∣ Nat.card (U.subgroupOf D0) := by
     have hcardUloc : Nat.card (U.subgroupOf D0) = Nat.card U :=
-      natCard_subgroupOf_eq U D0 (by simpa [D0] using hUleDer)
+      rankThree_card_subgroupOf_eq U D0 (by simpa [D0] using hUleDer)
     rw [hcardUloc]
     exact hrp_dvd_U
   have hpUHallD : rp ∈ (subgroupPrimeSet P)ᶜ :=
@@ -1346,7 +1179,7 @@ public theorem section14_caseA_R0_sylow_in_Smax_source_adapter
   rcases hR0_sylow with ⟨R0U_rp, hR0_eq⟩
   have hR0_eq_rp : R0 = section10AmbientSylowSubgroup U R0U_rp := by
     simpa [section10AmbientSylowSubgroup] using hR0_eq
-  rcases section14_hall_ambientSylow_to_overgroup
+  rcases section16_hall_ambientSylow_to_overgroup
       (G := G) (H := D0) (K := U) (by simpa [D0] using hUleDer)
       hUHallD hpUHallD R0U_rp with
     ⟨R0D, hR0Damb⟩
@@ -1361,7 +1194,7 @@ public theorem section14_caseA_R0_sylow_in_Smax_source_adapter
     have hpDcard : rp.val ∣ Nat.card D0 :=
       hrp_dvd_U.trans (Subgroup.card_dvd_of_le (by simpa [D0] using hUleDer))
     simpa [subgroupPrimeSet] using hpDcard
-  rcases section14_hall_ambientSylow_to_overgroup
+  rcases section16_hall_ambientSylow_to_overgroup
       (G := G) (H := Smax) (K := D0) hDleS hDHallS hpD R0D with
     ⟨R0S, hR0Samb⟩
   refine ⟨R0S, ?_⟩
@@ -1462,7 +1295,7 @@ public theorem section14_caseA_BG116_inputs_source_adapter
           _hZeroDegree, _hConjIndex, _hConjBetaTau, _hChoice,
           hmin, _hFourSixS, _hFourSixT⟩
       let : IsMinCE G := hmin
-      exact odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
+      exact Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card U)
     have hb_odd : Odd b := by
       have hbsq_odd : Odd (b ^ 2) := by
         rw [hUcard_square] at hUodd
@@ -1539,7 +1372,7 @@ public theorem section14_caseA_centralizerInP_element_source_adapter
       hPnormal
   have hR0normP : R0 ≤ Subgroup.normalizer (P : Set G) := by
     intro x hxR0
-    exact hSmax_norm_P (section12_ambientDerivedSubgroup_le (hUleDer (_hR0U hxR0)))
+    exact hSmax_norm_P (section15_ambientDerived_le (hUleDer (_hR0U hxR0)))
   rcases h132 with
     ⟨_hSmaxMF, _htypeS, _htypeII, hUcomm, _hUfrob, _hPelem, _hPcard,
       _huBound, _hSfamCoh, _hA0TI, _hTauS⟩
@@ -1618,7 +1451,7 @@ public theorem section14_caseA_hatMsigma_element_source_adapter
       _hW2cyc, _hW2ne, _hCentralizer, _hHatNorm⟩
   rcases hxPkg with ⟨x, hxR0, hxne, hcentP⟩
   have hxSmax : x ∈ Smax :=
-    section12_ambientDerivedSubgroup_le (hUleDer (_hR0U hxR0))
+    section15_ambientDerived_le (hUleDer (_hR0U hxR0))
   exact ⟨x, hxR0, hxne,
     section14_mem_hatMsigma_of_centralizerIn_ne_bot hPσ hxSmax hcentP⟩
 
@@ -1677,8 +1510,8 @@ public theorem section14_caseA_centralizer_source_adapter
       _hW1normU, _hcompPU, _hPnoncyc, _hSecond, _hFitEq, _hFitLe, _hW2le,
       _hW2cyc, _hW2ne, _hCentralizer, _hHatNorm⟩
   have hxSmax : x ∈ Smax :=
-    section12_ambientDerivedSubgroup_le (hUleDer (_hR0U hxR0))
-  rcases Section13.theorem_13_2_agreesWithInductionOnBookAZero
+    section15_ambientDerived_le (hUleDer (_hR0U hxR0))
+  rcases Section13.section13_theorem_13_2_agreesWithInductionOnBookAZero_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsourceOrig with
     ⟨_Ms, A0book, _H_A0, _hA0M, _hMsChoice, hA0TI, _hMsSharp,
@@ -1690,7 +1523,7 @@ public theorem section14_caseA_centralizer_source_adapter
   have hxA0book : x ∈ A0book := by
     exact hASetA0 hxASet
   exact ⟨x, hxR0, hxne,
-    section14_centralizer_singleton_le_of_tiWithNormalizer_mem hA0TI hxA0book hxne⟩
+    Section12.theorem_12_10_centralizer_le_of_tiWithNormalizer hA0TI hxA0book hxne⟩
 
 public theorem section14_caseA_center_le_Smax_inf_source_adapter
     {G : Type u} [Group G] [Finite G]
@@ -2361,7 +2194,7 @@ public theorem section14_mixed_13_10_q_eq_three_source_data_of_theorem_14_5
     (hnotT : ¬ Section13.theorem_13_10_hypothesis Tmax Q D Tfam q p v)
     (hq3 : q = 3) :
     Section13.case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u := by
-  rcases Section13.theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases Section13.section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hctx.1 with hcaseA | hcaseB
   · exact False.elim
@@ -2464,35 +2297,9 @@ public theorem section14_theorem_14_6_source_data_of_swapped_theorem_13_10
     Section13.case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u := by
   rcases (Section13.theorem_13_4 Tmax Smax W W2 W1 Q P V U D C
       Tfam Sfam τT τS q p v u d c
-      (section14_hypothesis_13_1_sourceData_swap hctx.1) h10T).2 with
+      (Section13.section13_hypothesis_13_1_sourceData_swap hctx.1) h10T).2 with
     ⟨hsource, _hu⟩
   exact hsource
-
-public theorem section14_theorem_14_6_mixed_13_10_source_data_bridge
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {Smax Tmax W W1 W2 P Q U V C D L H : Subgroup G}
-    {Sfam : Finset (Section1.ClassFunction Smax)}
-    {Tfam : Finset (Section1.ClassFunction Tmax)}
-    {τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G}
-    {τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G}
-    {Lfam : Finset (Section1.ClassFunction L)}
-    {RL : G → Subgroup G}
-    {τL τL₁ : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-    {φ : Section1.ClassFunction L}
-    {μ01 : Section1.ClassFunction Smax}
-    {ν10 : Section1.ClassFunction Tmax}
-    {βS : Section1.ClassFunction Smax}
-    {βT : Section1.ClassFunction Tmax}
-    {βL : Section1.ClassFunction L}
-    {p q u v c d : ℕ}
-    (hctx : hypothesis_14_context_data Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (h143 : hypothesis_14_3_data Smax Tmax L H P Q U W1 W2
-      Lfam RL τL τL₁ φ μ01 ν10 βS βT βL)
-    (h10 : Section13.theorem_13_10_hypothesis Smax P C Sfam p q u)
-    (hnotT : ¬ Section13.theorem_13_10_hypothesis Tmax Q D Tfam q p v) :
-    Section13.case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u := by
-  exact section14_mixed_13_10_source_data_bridge hctx h143 h10 hnotT
 
 
 public theorem section14_theorem_14_6_source_data_bridge
@@ -2520,7 +2327,7 @@ public theorem section14_theorem_14_6_source_data_bridge
   by_cases h10 : Section13.theorem_13_10_hypothesis Smax P C Sfam p q u
   · by_cases h10T : Section13.theorem_13_10_hypothesis Tmax Q D Tfam q p v
     · exact section14_theorem_14_6_source_data_of_swapped_theorem_13_10 hctx h10T
-    · exact section14_theorem_14_6_mixed_13_10_source_data_bridge hctx h143 h10 h10T
+    · exact section14_mixed_13_10_source_data_bridge hctx h143 h10 h10T
   · exact section14_theorem_14_6_source_data_of_not_theorem_13_10_hypothesis hctx h10
 
 public theorem section14_theorem_14_6_source_bridge
@@ -2552,3 +2359,30 @@ public theorem section14_theorem_14_6_source_bridge
 
 
 end CFSG.Section14
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.SL3Tor
+
+public theorem sl_card_inj {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (h : a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) = b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 - 1))) : a = b := by
+  rcases lt_trichotomy a b with hlt | heq | hgt
+  · exact absurd h (ne_of_lt (S_lt ha hlt))
+  · exact heq
+  · exact absurd h.symm (ne_of_lt (S_lt hb hgt))
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.SL3Tor
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
+
+public theorem eq_of_card_psl {m n : ℕ} (h : 2 ^ m * ((2 ^ m) ^ 2 - 1) = 2 ^ n * ((2 ^ n) ^ 2 - 1)) :
+    m = n := by
+  have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
+  refine Nat.pow_right_injective le_rfl ?_
+  rcases lt_trichotomy (2 ^ m) (2 ^ n) with hlt | heq | hgt
+  · exact absurd h (Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt h1 hlt).ne
+  · exact heq
+  · exact absurd h (Semidihedral.AllPrime.SL2Sections.mul_sq_sub_one_lt h2 hgt).ne'
+
+end CFSG.Quasithin.Vol2.Ch11.SecA.C10KH

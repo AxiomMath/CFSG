@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec10.Item101
 import CFSG.RankThree.PartTwo.Sec17.Item17Res7ProofL3Defs
 import CFSG.LocalAnalysis.AGLEmbedding.CoprimeSup
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -35,7 +38,7 @@ theorem inf_thetaQuotCentralizer_le_pCore (hspor : SporadicModels131) {A L : Sub
   have hD := P.std.toSec13Data
   have hNK : N ≤ K := inf_le_left
   have hKN : K ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (P.k_le_normalizer.trans (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L))
   refine le_pPrimeCoreOf hNK hKN ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr ?_)
   intro h3
@@ -44,12 +47,12 @@ theorem inf_thetaQuotCentralizer_le_pCore (hspor : SporadicModels131) {A L : Sub
   have hXH : X ≤ H :=
     (pPrimeCoreOf_le 3 _).trans ((Subgroup.centralizer_le
       (Set.singleton_subset_iff.mpr hD.mem_A)).trans
-        (centralizer_singleton_le_normalizer_zpowers c))
+        (ggCentralizer_le_normalizer_zpowers c))
   have hM3 : ¬ 3 ∣ Nat.card M :=
     (isPiSubgroup_piCompl_iff Nat.prime_three M).mp
       (isPiSubgroup_piCompl_sup
-        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (not_three_dvd_pCoreOf _))
-        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (not_three_dvd_pCoreOf _))
+        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _))
+        ((isPiSubgroup_piCompl_iff Nat.prime_three _).mpr (Sec17.PropU.not_three_dvd_card_pPrimeCoreOf _))
         (hXH.trans (le_normalizer_pPrimeCoreOf 3 H)))
   have hMK : M ≤ K := by
     rw [hKdef, P.eq_k]
@@ -71,9 +74,9 @@ theorem inf_thetaQuotCentralizer_le_pCore (hspor : SporadicModels131) {A L : Sub
     rw [Proof142Res.thetaQuotMulAut_of_mem hyL'] at hl1
     have hZ := Item148PtRes2.center_eq_bot_of_sec14 hspor P.std
     have hl2 : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) (⟨y, hyL'⟩ : ↥L) = 1 :=
-      Sec17.Proof17Res7.conj_injective_of_center hZ (hl1.trans (map_one _).symm)
+      conj_injective_of_center_bot hZ (hl1.trans (map_one _).symm)
     exact ⟨⟨y, hyL'⟩, (QuotientGroup.eq_one_iff _).mp hl2, rfl⟩
-  have hθ3 := (Sec6.theta_solvable_and_not_dvd L).2
+  have hθ3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have h1 : orderOf (y : G) = 3 := by rw [Subgroup.orderOf_coe, hy]
   have h2 := Subgroup.orderOf_dvd_natCard θ hyθ
   rw [h1] at h2
@@ -118,11 +121,11 @@ theorem not_two_dvd_centralizer_of_gamma' (hspor : SporadicModels131) (h142 : It
     intro x hx a ha
     rw [hAc] at ha
     have hcom : ∀ z ∈ A ⊓ L', z * c' = c' * z := fun z hz => hD.commute hz.1 hc'A
-    obtain ⟨i, d, hd, rfl⟩ := Sec10.exists_zpow_mul_of_mem_sup_zpowers hcom ha
+    obtain ⟨i, d, hd, rfl⟩ := exists_zpow_mul_of_mem_sup_zpowers hcom ha
     have hxc : Commute x (c' ^ i) :=
       Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.mp hx.1) i
     have hdx : d * x * d⁻¹ * x⁻¹ ∈ θ := by
-      have h1 := commutator_mem_theta_of_mem hx.2 (inv_mem hd.2)
+      have h1 := Sec11.SimsR1.commutator_mem_theta_of_mem_thetaQuotCentralizer hx.2 (inv_mem hd.2)
       have h2 : d * x * d⁻¹ * x⁻¹ = d * (x * d⁻¹ * x⁻¹ * d⁻¹⁻¹) * d⁻¹ := by group
       rw [h2]
       exact (Subgroup.mem_normalizer_iff.mp (hAθ hd.1) _).mp h1
@@ -141,7 +144,7 @@ theorem not_two_dvd_centralizer_of_gamma' (hspor : SporadicModels131) (h142 : It
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, ht, pow_one])
   have htθ : Subgroup.zpowers (t : G) ≤ Subgroup.normalizer (θ : Set G) :=
     Subgroup.zpowers_le.mpr (hN₁θ t.2)
-  have hθ3 := (Sec6.theta_solvable_and_not_dvd L').2
+  have hθ3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L').2
   have hU3 : ¬ 3 ∣ Nat.card U :=
     (isPiSubgroup_piCompl_iff Nat.prime_three U).mp
       (isPiSubgroup_piCompl_sup (isPiSubgroup_piCompl_three_of_piOf_two
@@ -175,9 +178,9 @@ theorem not_two_dvd_centralizer_of_gamma' (hspor : SporadicModels131) (h142 : It
     omega
   have hSN₁ : S ≤ N₁ := hS.1.trans hUN₁
   have hSH : S ≤ H :=
-    (hSN₁.trans inf_le_left).trans (centralizer_singleton_le_normalizer_zpowers c')
+    (hSN₁.trans inf_le_left).trans (ggCentralizer_le_normalizer_zpowers c')
   obtain ⟨Q, hQ, hSQ⟩ := exists_le_mem_maxInvariantPiSubgroups
-    ⟨hSH, (isPiSubgroup_piCompl_iff Nat.prime_three S).mpr (not_three_dvd_of_two hS.2.1), hAS⟩
+    ⟨hSH, (isPiSubgroup_piCompl_iff Nat.prime_three S).mpr (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hS.2.1), hAS⟩
   have hSq : S ∈ scriptQ A (lB A) := mem_scriptQ_of_le (h142' Q hQ).1.1 hSQ hAS
   have hSK : S ≤ K := le_delta hSq hSH
   have hSO : S ≤ O := (le_inf hSK (hSN₁.trans inf_le_right)).trans hCK

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A715i
 public import CFSG.Quasithin.H13.L32A705a
 public import CFSG.Quasithin.H13.L32A715h
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,7 +43,7 @@ theorem relIndex_uα {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz
       pCoreOf 2 (hz T V)) = 2 := by
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have h := E.S.hyp
-  rw [A4.relIndex_sup_eq_of_le_normalizer' (N.uα_le_normalizer h hF)]
+  rw [relIndex_sup_of_le_normalizer_ctl (N.uα_le_normalizer h hF)]
   have hAR : Quasithin.conjSub (k : G) (F8.Uγ V (hz T V) (g : G)) ≤ pCoreOf 2 (l1 T L V ⊔ T) := by
     rw [← l1_eq_L₁Of]
     exact N.uα_le hF

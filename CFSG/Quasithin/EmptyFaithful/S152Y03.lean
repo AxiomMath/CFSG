@@ -47,12 +47,6 @@ theorem card_rotSub : Nat.card (rotSub n) = n := by
       simpa using this, fun ⟨x, i, hx⟩ => ⟨i, Subtype.ext hx.symm⟩⟩
   rw [← Nat.card_congr e, Nat.card_zmod]
 
-omit [NeZero n] in
-theorem sr_conj_r (j i : ZMod n) : sr j * r i * (sr j)⁻¹ = (r i)⁻¹ := by
-  simp only [inv_sr, sr_mul_r, sr_mul_sr, inv_r]
-  congr 1
-  ring
-
 theorem dihedral_shape {A : Type*} [Group A] {X : Subgroup A} (hn : Odd n)
     (e : ↥X ≃* DihedralGroup n) :
     Nat.card (oTwoUpper X) = n ∧ Nat.card X = 2 * n ∧

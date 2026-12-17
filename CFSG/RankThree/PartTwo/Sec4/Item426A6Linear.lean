@@ -25,14 +25,14 @@ theorem eq_top_of_invariant {A B : Matrix (Fin 3) (Fin 3) E} (hA : IsUnit A.det)
     (hAB : ∀ v ∈ W, A.mulVec (B.mulVec v) = ω • B.mulVec (A.mulVec v)) : W = ⊤ := by
   set f := Matrix.toLin' A with hf
   set g := Matrix.toLin' B with hg
-  have hfW : ∀ v ∈ W, f v ∈ W := fun v hv => by rw [hf, Matrix.toLin'_apply]; exact hAW v hv
-  have hgW : ∀ v ∈ W, g v ∈ W := fun v hv => by rw [hg, Matrix.toLin'_apply]; exact hBW v hv
+  have hfW : ∀ v ∈ W, f v ∈ W := fun v hv => by rw [hf, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hAW v hv
+  have hgW : ∀ v ∈ W, g v ∈ W := fun v hv => by rw [hg, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hBW v hv
   set fW := f.restrict hfW with hfWdef
   set gW := g.restrict hgW with hgWdef
   have hrel : fW ∘ₗ gW = ω • (gW ∘ₗ fW) := by
     ext v
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.smul_apply, hfWdef, hgWdef,
-      LinearMap.restrict_apply, Submodule.coe_smul, hf, hg, Matrix.toLin'_apply]
+      LinearMap.restrict_apply, Submodule.coe_smul, hf, hg, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact congrFun (hAB v v.2) _
   have hinj : ∀ {M : Matrix (Fin 3) (Fin 3) E} (hM : IsUnit M.det)
       (hMW : ∀ v ∈ W, Matrix.toLin' M v ∈ W),
@@ -42,7 +42,7 @@ theorem eq_top_of_invariant {A B : Matrix (Fin 3) (Fin 3) E} (hA : IsUnit A.det)
       intro v w h
       apply Subtype.ext
       have h' := congrArg Subtype.val h
-      simp only [LinearMap.restrict_apply, Matrix.toLin'_apply] at h'
+      simp only [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h'
       exact mulVec_injective_of_isUnit hM h'
     have hu : IsUnit ((Matrix.toLin' M).restrict hMW) :=
       (Module.End.isUnit_iff _).mpr ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
@@ -74,21 +74,23 @@ theorem eq_one_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n] {C : Matrix 
     (h : ∀ v, C.mulVec v = v) : C = 1 := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_one, LinearMap.id_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_one,
+    LinearMap.id_apply]
   exact h v
 
 theorem eq_smul_one_of_mulVec_eq {n : Type*} [Fintype n] [DecidableEq n] {C : Matrix n n E}
     {l : E} (h : ∀ v, C.mulVec v = l • v) : C = l • (1 : Matrix n n E) := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    Matrix.smul_mulVec, Matrix.one_mulVec]
   exact h v
 
 theorem mulVec_mem_eigenspace {n : Type*} [Fintype n] [DecidableEq n] {C A : Matrix n n E}
     (hCA : C * A = A * C) {l : E} {v : n → E}
     (hv : v ∈ Module.End.eigenspace (Matrix.toLin' C) l) :
     A.mulVec v ∈ Module.End.eigenspace (Matrix.toLin' C) l := by
-  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv ⊢
+  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
   rw [Matrix.mulVec_mulVec, hCA, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
 
 theorem eq_smul_one_of_commute [IsAlgClosed E] (h3 : (3 : E) ≠ 0)
@@ -105,13 +107,13 @@ theorem eq_smul_one_of_commute [IsAlgClosed E] (h3 : (3 : E) ≠ 0)
   have hQC : Q * C = C * Q := by rw [hQ]; noncomm_ring
   have hCU : ∀ x ∈ U, Matrix.toLin' C x ∈ U := by
     intro x hx
-    rw [hU, LinearMap.mem_ker, Matrix.toLin'_apply] at hx ⊢
-    rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hQC, ← Matrix.mulVec_mulVec, hx,
+    rw [hU, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx ⊢
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hQC, ← Matrix.mulVec_mulVec, hx,
       Matrix.mulVec_zero]
   set w := C.mulVec v - v with hw
   have hw0 : w ≠ 0 := sub_ne_zero.mpr hv
   have hwU : w ∈ U := by
-    rw [hU, LinearMap.mem_ker, Matrix.toLin'_apply, hw, Matrix.mulVec_sub, Matrix.mulVec_mulVec]
+    rw [hU, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hw, Matrix.mulVec_sub, Matrix.mulVec_mulVec]
     have h1 : Q * C = C ^ 3 + C ^ 2 + C := by rw [hQ]; noncomm_ring
     have h2 : C ^ 3 + C ^ 2 + C = Q + (C ^ 3 - 1) := by rw [hQ]; noncomm_ring
     rw [h1, h2, hC3, sub_self, add_zero, sub_self]
@@ -121,12 +123,12 @@ theorem eq_smul_one_of_commute [IsAlgClosed E] (h3 : (3 : E) ≠ 0)
   rw [Module.End.mem_eigenspace_iff] at hu
   have hCu : C.mulVec (u : Fin 3 → E) = l • (u : Fin 3 → E) := by
     have := congrArg Subtype.val hu
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
   have hu0' : (u : Fin 3 → E) ≠ 0 := fun h => hu0 (Subtype.ext h)
   have hl2 : l ^ 2 + l + 1 = 0 := by
     have hQu : Q.mulVec (u : Fin 3 → E) = 0 := by
       have hu2 : (u : Fin 3 → E) ∈ LinearMap.ker (Matrix.toLin' Q) := u.2
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hu2
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hu2
       exact hu2
     have hQu' : Q.mulVec (u : Fin 3 → E) = (l ^ 2 + l + 1) • (u : Fin 3 → E) := by
       rw [hQ, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec, sq,
@@ -143,7 +145,7 @@ theorem eq_smul_one_of_commute [IsAlgClosed E] (h3 : (3 : E) ≠ 0)
   have hlo : orderOf l = 3 := orderOf_eq_prime hl3 hl1
   set W := Module.End.eigenspace (Matrix.toLin' C) l with hWdef
   have huW : (u : Fin 3 → E) ∈ W := by
-    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hCu
   have hW : W ≠ ⊥ := fun h => hu0' (by rw [h] at huW; exact huW)
   have hAW : ∀ x ∈ W, A.mulVec x ∈ W := fun x hx => mulVec_mem_eigenspace hCA hx
@@ -151,12 +153,12 @@ theorem eq_smul_one_of_commute [IsAlgClosed E] (h3 : (3 : E) ≠ 0)
   have hrel : ∀ x ∈ W, A.mulVec (B.mulVec x) = l • B.mulVec (A.mulVec x) := by
     intro x hx
     have hBA : B.mulVec (A.mulVec x) ∈ W := hBW _ (hAW x hx)
-    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hBA
+    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hBA
     rw [Matrix.mulVec_mulVec, hABC, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hBA]
   have htop := eq_top_of_invariant hA hB hlo hW hAW hBW hrel
   refine ⟨l, hlo, eq_smul_one_of_mulVec_eq fun x => ?_⟩
   have hx : x ∈ W := htop ▸ Submodule.mem_top
-  rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hx
+  rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx
   exact hx
 
 theorem exists_scalar_of_commute {F : Type*} [Field F] (h3 : (3 : F) ≠ 0)
@@ -202,7 +204,7 @@ theorem exists_scalar_of_commute {F : Type*} [Field F] (h3 : (3 : F) ≠ 0)
   have htop := eq_top_of_invariant (hunit ha) (hunit hb) hlo hW hAW hBW hrel
   have hY : Φ y = μ • (1 : Matrix (Fin 3) (Fin 3) E) := eq_smul_one_of_mulVec_eq fun x => by
     have hx : x ∈ W := htop ▸ Submodule.mem_top
-    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hx
+    rw [hWdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hx
     exact hx
   have hent : ∀ i j, φ (y i j) = if i = j then μ else 0 := fun i j => by
     have := congrFun (congrFun hY i) j

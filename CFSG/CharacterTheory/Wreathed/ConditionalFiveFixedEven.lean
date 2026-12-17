@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFiveFixedCore
 public import CFSG.CharacterTheory.Wreathed.ConditionalUniformOddFourierTwo
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
 
 public section
 

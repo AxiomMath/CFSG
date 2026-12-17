@@ -92,7 +92,7 @@ theorem img_word {wd : List Int} {P : Nat} (hw : abOK wd = true)
     (h : Nat.beq (abWordK 23 5 (mask 5) (pidn 23 5) (M23Q.S 0) (M23Q.SI 0) (M23Q.S 1) (M23Q.SI 1)
       wd) P = true) :
     imageList (evalCodes [m23PermA, m23PermB] wd) = (unpack 23 5 P).toList := by
-  rw [abWordK_rep szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
+  rw [SporSch.MOC.abWordK_rep' szOK' imgA imgB pA pB hw, Nat.eq_of_beq_eq_true h]
 
 theorem imgRep0 : imageList (m23InvReps.getD 0 1) =
     (unpack 23 5 (M23CK.getD 0 clsD0).R).toList := by
@@ -227,10 +227,10 @@ theorem checksQ : m23Certificate.check = true ∧
 theorem wordOrders : ordTest 23 2 (toTable m23PermA) = true ∧
     ordTest 23 4 (toTable m23PermB) = true ∧
     pairTest 23 23 6 2 4 (toTable m23PermA) (toTable m23PermB) = true := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB, ?_⟩
   rw [← pair_of_words]
-  exact wordsTest_of_wordOrdK szOK' imgA imgB wordsP
+  exact SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsP
 
 theorem counts : (orderTables m23Certificate 2).length = 3795 ∧
       (orderTables m23Certificate 4).length = 318780 ∧
@@ -286,7 +286,7 @@ theorem comm_of {ws : List (List Int)} {P : Nat → Nat} {R c : Nat} {r : Equiv.
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hh
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  exact commT_of_commK himg hr (allN_spec hk j (by simpa [hc] using hj))
+  exact SporSch.MOC.commT_of_commK' himg hr (allN_spec hk j (by simpa [hc] using hj))
 
 theorem cent1 : m23CentQ1.check = true ∧ m23CentQ1.orderCertificate = 2688 ∧
       (m23CentWords1.map (evalCodes [m23PermA, m23PermB])).all
@@ -301,9 +301,9 @@ theorem aut : ordTest 23 2 (toTable m23PermA) = true ∧ ordTest 23 4 (toTable m
       repsTotal 23 (pairTables m23PermA m23PermB) (pairTables m23PermA⁻¹ m23PermB⁻¹)
         (m23InvReps.map toTable) (orderTables m23Certificate 4) 4000
         (wordsTest 23 2 4 m23AutWords) = 10200960 := by
-  refine ⟨ordTest_of_ordIs szOK' imgA cA (by norm_num) ordA,
-    ordTest_of_ordIs szOK' imgB cB (by norm_num) ordB,
-    wordsTest_of_wordOrdK szOK' imgA imgB wordsAB, ?_⟩
+  refine ⟨SporSch.MOC.ordTest_of_ordIs' szOK' imgA cA (by norm_num) ordA,
+    SporSch.MOC.ordTest_of_ordIs' szOK' imgB cB (by norm_num) ordB,
+    SporSch.MOC.wordsTest_of_wordOrdK' szOK' imgA imgB wordsAB, ?_⟩
   exact (zReps_sound (by decide) (by decide) chainQ classEq (by norm_num) tA_eq tB_eq clsOK2
     siftR hR (by norm_num) (by norm_num) (by norm_num) (by decide) scansZA).trans
     (Nat.eq_of_beq_eq_true totA)

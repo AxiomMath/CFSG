@@ -5,6 +5,7 @@ public import Certificates.Kernel.HeOrb.Final
 import CFSG.Certificates.Kernel.Spor.VOrbSound
 import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,14 +14,8 @@ namespace CFSG.KD.HeTab
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KC.HeTab CFSG.KD.HeOrb
   CFSG.EvenSporadicStandard.Induction CFSG.Sporadic.He.Native CFSG.Sporadic.Th.Native
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
   ⟨allN_spec, CFSG.KS.PackFld.allN_of_forall⟩
-
-theorem allIn_iff {n : Nat} {p : Nat → Bool} : allIn 0 n p = true ↔ ∀ i < n, p i = true :=
-  CFSG.KS.TW.allIn_iff
 
 theorem orb_facts {x : Nat} (hx : x < 8330) : r32 AL x < 8330 ∧ r32 BE x < 8330 :=
   ⟨(pt_facts hx).1, (pt_facts hx).2.1⟩
@@ -59,7 +54,7 @@ theorem word_get (k : Nat) (hk : k < 3) : ∀ x < 8330,
   have hc : 9 * k + x / 1000 < 27 := by omega
   have h := W.all (9 * k + x / 1000) hc
   unfold famW at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have e1 : Nat.div (9 * k + x / 1000) 9 = k := by
     change (9 * k + x / 1000) / 9 = k
     omega
@@ -68,11 +63,11 @@ theorem word_get (k : Nat) (hk : k < 3) : ∀ x < 8330,
     rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
   rw [e1, e2] at h
   have h3 := allN_spec h (x % 1000) (Nat.mod_lt _ (by norm_num))
-  rw [strictB_eq] at h3
+  rw [PackFld.strictB_eqP] at h3
   have ei : Nat.add (1000 * (x / 1000)) (x % 1000) = x := Nat.div_add_mod x 1000
   rw [ei] at h3
   have hx' : Nat.blt x (nat_lit 8330) = true := by rw [Nat.blt_eq]; exact hx
-  have h4 := Nat.eq_of_beq_eq_true (CFSG.KS.HeVO.bIf_of h3 hx')
+  have h4 := Nat.eq_of_beq_eq_true (bIf_of h3 hx')
   rw [h1, ← h4]
   exact ⟨rfl, h4 ▸ h2⟩
 
@@ -88,7 +83,7 @@ theorem idT_ap {x : Nat} (hx : x < 8330) : ap (idT 8330) x = x := by
 
 theorem eqTab_iff {T T' : Table} : eqTab 8330 T T' = true ↔ ∀ i < 8330, ap T i = ap T' i := by
   unfold eqTab
-  rw [allIn_iff]
+  rw [CFSG.KS.TW.allIn_iff]
   simp only [beq_iff_eq]
 
 theorem movesK_iff {f g : Nat → Nat} : movesK f g = true ↔ ¬ ∀ x < 8330, f x = g x := by

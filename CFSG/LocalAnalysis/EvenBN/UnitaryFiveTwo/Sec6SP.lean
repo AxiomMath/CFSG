@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec6K
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6P
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsL44
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPstd
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -19,12 +20,6 @@ section SylowTools
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem factorization_two_25920 : (25920 : ℕ).factorization 2 = 6 := by
-  rw [show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 theorem isSylowOf_of_card_ge {K T : Subgroup G} (hTK : T ≤ K) (hT : IsPGroup 2 ↥T)
     (hK : Nat.card ↥K = 25920) (hc : 2 ^ 6 ≤ Nat.card ↥T) :
     CFSG.ABGLocalTools.IsSylowOf 2 T K := by
@@ -39,22 +34,8 @@ theorem isSylowOf_of_card_ge {K T : Subgroup G} (hTK : T ≤ K) (hT : IsPGroup 2
     rw [hn]
     exact Nat.pow_le_pow_right (by norm_num) hn6
   refine CFSG.ABGLocalTools.isSylowOf_of_card hTK ?_
-  rw [hK, factorization_two_25920]
+  rw [hK, CFSG.factorization_25920]
   exact le_antisymm hle6 hc
-
-theorem exists_conj_le_sylow_two {K P E : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 2 P K)
-    (hEK : E ≤ K) (hE : IsPGroup 2 ↥E) : ∃ k ∈ K, ∀ x ∈ E, k * x * k⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hE' : IsPGroup 2 ↥(E.subgroupOf K) :=
-    hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm
-  obtain ⟨Q, hQ⟩ := hE'.exists_le_sylow
-  have hQK : CFSG.ABGLocalTools.IsSylowOf 2 ((Q : Subgroup ↥K).map K.subtype) K := ⟨Q, rfl⟩
-  obtain ⟨k, hk, hconj⟩ := hQK.exists_mem_conj hP
-  refine ⟨k, hk, fun x hx => ?_⟩
-  rw [hconj]
-  have : k⁻¹ * (k * x * k⁻¹) * k = x := by group
-  rw [this]
-  exact ⟨⟨x, hEK hx⟩, hQ hx, rfl⟩
 
 end SylowTools
 
@@ -67,7 +48,7 @@ variable {G : Type} [Group G] [Finite G] {d : Data G}
 
 theorem card_M_sup_Y (h : d.Hyp) (hK : d.KLinear) : Nat.card ↥(d.M ⊔ d.Y) = 2 ^ 12 := by
   have hKY := h.M_le_normalizer_Y_linear hK
-  have e := PGrp.card_sup_mul_card_inf (A := d.M) (B := d.Y) (fun m hm => hKY m hm)
+  have e := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (A := d.M) (B := d.Y) (fun m hm => hKY m hm)
   rw [h.M_inf_Y, h.card_V₂, h.card_M, h.card_Y'] at e
   have hpos : 0 < 2 ^ 6 := by norm_num
   have : Nat.card ↥(d.M ⊔ d.Y) * 2 ^ 6 = 2 ^ 12 * 2 ^ 6 := by rw [e]; norm_num [pow_add]
@@ -159,14 +140,14 @@ theorem exists_standard_position (h : d.Hyp) (hK : d.KLinear) :
   have hEcard : Nat.card ↥E = 2 ^ 6 := by
     rw [hE, Subgroup.card_map_of_injective hψ₀inj,
       CFSG.EvenSmallLie.UnitarySix.YamadaPar.card_msigma_inf_pstd
-        CFSG.EvenSmallLie.UnitarySix.YamadaPar.natCard_F4]
+        GLTheoremA.CatB.I2016U6.F4_card_four]
   have hE2 : IsPGroup 2 ↥E := IsPGroup.of_card hEcard
-  obtain ⟨k, hkK, hk⟩ := exists_conj_le_sylow_two hT₁syl hEK hE2
+  obtain ⟨k, hkK, hk⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hT₁syl hEK hE2
   let χ : msigma F4 ≃* ↥K₃' := χ₀.trans (MulAut.conj (⟨k, hkK⟩ : ↥K₃'))
   have hχ : ∀ A : msigma F4, ((χ A : ↥K₃') : G) =
       k * ψ₀ (A : SL(4, F4)) * k⁻¹ := fun A => rfl
   have hT₁MY : d.X₂ ⊔ d.F ≤ d.M ⊔ d.Y := by
-    refine sup_le (fun x hx => mem_sup_left ?_) (fun x hx => mem_sup_right (h.F_le_Y hx))
+    refine sup_le (fun x hx => Subgroup.mem_sup_left ?_) (fun x hx => Subgroup.mem_sup_right (h.F_le_Y hx))
     exact (Subgroup.mem_inf.2 ⟨h.A₁_le_D₁ (X₂_le_A₁ hx), mem_centralizer_singleton_iff.2
       (X₂_comm_e₂ hx)⟩)
   have hχP : ∀ A : msigma F4, (A : SL(4, F4)) ∈ pstd F4 →
@@ -178,7 +159,7 @@ theorem exists_standard_position (h : d.Hyp) (hK : d.KLinear) :
     rw [(MonoidHom.ker_eq_bot_iff _).2 φ.injective]
     exact bot_le
   obtain ⟨φ', hφ'inj, hφ'range, -, hφ't, hφ'P⟩ :=
-    CFSG.EvenSmallLie.UnitarySix.YamadaInputs.l44Input F4 CFSG.EvenSmallLie.UnitarySix.YamadaPar.natCard_F4 G d.K
+    CFSG.EvenSmallLie.UnitarySix.YamadaInputs.l44Input F4 GLTheoremA.CatB.I2016U6.F4_card_four G d.K
       φ.toMonoidHom φ.surjective hker d.t h.t_mul_t h.t_mem_normalizer_K χ (d.M ⊔ d.Y) hsyl hχP
   exact ⟨φ', hφ'inj, hφ'range, hφ't, hφ'P⟩
 

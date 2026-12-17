@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOrb7
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEConfig
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf9Sev3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -202,7 +204,7 @@ theorem MinCex.part2 (hr : 4 ≤ r) (h : E18_6 r) (h4 : E18_4C r)
     (hzH : Subgroup.centralizer ({z} : Set G) ≤ H) :
     ∀ x : G, x * z * x⁻¹ ∈ H → x ∈ H := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hv8 : ∀ M ∈ Ω, ∀ P : Subgroup G, IsSylow2In P M → ∃ v ∈ P, orderOf v = 8 := by
     intro M hM P hP
     obtain ⟨e⟩ := TwinDisc.forall_sylow_iso_of_exists (c.stand.quat M hM) P hP
@@ -216,7 +218,7 @@ theorem MinCex.part2 (hr : 4 ≤ r) (h : E18_6 r) (h4 : E18_4C r)
   by_contra hg
   have hz2' : orderOf (g * z * g⁻¹) = 2 := by
     rw [orderOf_conj_mul_inv_eq]
-    exact orderOf_eq_two_of_sq hz.ne_one hz.sq
+    exact orderOf_eq_two_of_involution hz.ne_one hz.sq
   have hv : IsPGroup 2 (Subgroup.zpowers (g * z * g⁻¹)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz2']; norm_num)
   obtain ⟨h₁, hh₁H, hh₁⟩ := exists_conj_mem_of_sylow_le hSH hgt hv

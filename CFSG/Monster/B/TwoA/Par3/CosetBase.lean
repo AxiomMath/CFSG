@@ -3,6 +3,9 @@ module
 
 public import CFSG.Monster.B.TwoA.Par2.Blocks
 public import CFSG.Monster.B.TwoA.Base.RankThreeParBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -16,8 +19,6 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
   CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.Lifts CFSG.Monster.VisQuot
   CFSG.Monster.ScalarKernel CFSG.Monster.B.Co2 CFSG.Monster.B.TwoA.Sp8 CFSG.Monster.B.TwoA.Par2
   CFSG.Monster.VisCert
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 abbrev sig :
     Wv v0 := pW rest2 0
@@ -82,11 +83,11 @@ theorem mem_U4_iff
       rw [zero_smul, add_zero]
       exact hy
     · right
-      rw [one_smul, add_assoc, two_add_self, add_zero]
+      rw [one_smul, add_assoc, Unitary.add_self_W, add_zero]
       exact hy
   · rintro (h | h)
     · exact Submodule.mem_sup_left h
-    · have e : x = (x + sig) + sig := by rw [add_assoc, two_add_self, add_zero]
+    · have e : x = (x + sig) + sig := by rw [add_assoc, Unitary.add_self_W, add_zero]
       rw [e]
       exact U4.add_mem (Submodule.mem_sup_left h) sig_mem_U4
 
@@ -95,7 +96,7 @@ theorem qV_U4 :
   intro x hx
   rcases (mem_U4_iff x).1 hx with h | h
   · exact qV_Uplane x h
-  · have e : x = (x + sig) + sig := by rw [add_assoc, two_add_self, add_zero]
+  · have e : x = (x + sig) + sig := by rw [add_assoc, Unitary.add_self_W, add_zero]
     rw [e, qV_add, qV_Uplane _ h, qV_pW, bV_sig_of_mem h, add_zero, add_zero]
 
 theorem Uplane_inf_span_sig :
@@ -183,7 +184,7 @@ theorem mem_cE3_iff
   · rintro ⟨e, he, rfl⟩
     obtain ⟨h, hψ⟩ := (mem_E3_iff e).1 he
     refine ⟨Ehat.mul_mem cQ_mem_Ehat h, ?_⟩
-    rw [psiW_cQ_mul, add_comm, ← add_assoc, two_add_self, zero_add]
+    rw [psiW_cQ_mul, add_comm, ← add_assoc, Unitary.add_self_W, zero_add]
     exact hψ
   · rintro ⟨h, hψ⟩
     refine ⟨cQ * d, (mem_E3_iff _).2 ⟨Ehat.mul_mem cQ_mem_Ehat h, ?_⟩, ?_⟩
@@ -235,12 +236,12 @@ theorem good_pW
   rcases hj with h | h
   · have e : j = rest2 := Subtype.ext h
     subst e
-    rw [add_comm, ← add_assoc, two_add_self, zero_add]
+    rw [add_comm, ← add_assoc, Unitary.add_self_W, zero_add]
     exact Uplane.smul_mem _ wFr_mem_Uplane
   · have e : j = rest3 := Subtype.ext h
     subst e
     rw [pW_rest3, show sig + sW + t • wFr + sig = (sig + sig) + (sW + t • wFr) by abel,
-      two_add_self, zero_add]
+      Unitary.add_self_W, zero_add]
     exact Uplane.add_mem sW_mem_Uplane (Uplane.smul_mem _ wFr_mem_Uplane)
 
 theorem good_of_mem_NUw
@@ -258,7 +259,7 @@ theorem good_mul
     {k k' : Kstab v0} (hk : Good k) (hk' : Good k') (hN : k' ∈ NU) :
     Good (k * k') := by
   have e : wAct v0 k sig = (wAct v0 k sig + sig) + sig := by
-    rw [add_assoc, two_add_self, add_zero]
+    rw [add_assoc, Unitary.add_self_W, add_zero]
   rw [Good, wAct_mul, mul_apply_eq_comp, e, map_add,
     show wAct v0 k' (wAct v0 k sig + sig) + wAct v0 k' sig + sig =
       wAct v0 k' (wAct v0 k sig + sig) + (wAct v0 k' sig + sig) by abel]
@@ -278,12 +279,12 @@ theorem sgnK_mem_NUw :
 theorem tauhat_mem_normalizer_E4 :
     tauhat ∈ Subgroup.normalizer (E4 : Set Dfull) := by
   rw [← closure_eq_E4]
-  refine mem_normalizer_of_closure ?_
+  refine mem_normalizer_closure ?_
   rintro _ (rfl | h)
   · rw [cQ, tauhat_mul_dhat, mul_inv_cancel_right]
     exact Subgroup.subset_closure (Set.mem_insert _ _)
   · exact Subgroup.subset_closure (Set.mem_insert_of_mem _
-      (conj_mem_of_normalizer tauhat_mem_normalizer_E3 h))
+      (conj_mem_of_norm tauhat_mem_normalizer_E3 h))
 
 theorem R3_le_C3 :
     R3 ≤ C3 := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonCenterIntersection
 import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonCanonical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,9 +50,9 @@ theorem embedded_order_thompson_center_properties (target actor : Subgroup Group
       IsMulCommutative (embeddedOrderThompsonCenter target) ∧
       actor ≤ Subgroup.normalizer (embeddedOrderThompsonCenter target : Set GroupType) := by
   unfold embeddedOrderThompsonCenter
-  rw [order_thompson_center_eq_maxCardZJ]
+  rw [orderThompsonCenter_eq_canonical]
   exact ⟨Subgroup.map_subtype_le _, inferInstance,
-    normalized.trans (CFSG.normalizer_le_normalizer_image_of_characteristic target _)⟩
+    normalized.trans (normalizer_le_normalizer_map_characteristic target _)⟩
 
 theorem embedded_order_thompson_center_pgroup (prime : ℕ) (prime_prime : prime.Prime)
     (target : Subgroup GroupType) (pgroup : IsPGroup prime target) (nontrivial : target ≠ ⊥) :

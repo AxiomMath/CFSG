@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTDModelDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,17 +19,6 @@ private def l48g1_pad (K : Type) [Field K] (N : ℕ) :
   toFun f := Fin.cons 1 f
   map_one' := by funext i; cases i using Fin.cases <;> simp
   map_mul' f g := by funext i; cases i using Fin.cases <;> simp [Pi.mul_apply]
-
-private lemma l48g1_range_comp_of_surjective {G N P : Type*} [Group G] [Group N] [Group P]
-    (g : N →* P) (f : G →* N) (hf : Function.Surjective f) :
-    (g.comp f).range = g.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hf]
-  exact (MonoidHom.range_eq_map g).symm
-
-private lemma l48g1_castSucc_ne_succ (k : Fin N) : k.castSucc ≠ k.succ := by
-  intro h
-  have := congrArg Fin.val h
-  simp [Fin.val_castSucc, Fin.val_succ] at this
 
 private lemma l48g1_pv_apply {K : Type} [Field K] (N : ℕ) (k : Fin N) (z : Kˣ)
     (i : Fin (N + 1)) :
@@ -143,7 +134,7 @@ theorem ggTDTsc_le (M : GGTDModel K N m L') :
   have h1 : ((M.φ.comp M.dgm).comp (ggTDpv M.μ N k)).range = (ggTDcor M k).range := by
     rw [show ggTDcor M k =
       (M.φ.comp (M.dgm.comp (ggTDpv M.μ N k))).comp M.ι.symm.toMonoidHom from rfl]
-    rw [l48g1_range_comp_of_surjective (M.φ.comp (M.dgm.comp (ggTDpv M.μ N k)))
+    rw [bmDPS_range_comp_eq_of_surjective (M.φ.comp (M.dgm.comp (ggTDpv M.μ N k)))
       M.ι.symm.toMonoidHom M.ι.symm.surjective]
     rfl
   rw [h1]
@@ -259,7 +250,7 @@ theorem ggTDholdsOne (M : GGTDModel K N m L') {A : Subgroup (MulAut L')}
     have hc1 : c = 1 := by rw [← hc i, hci]
     have hz : ((ggTDpv M.μ N k (z / z') : Fin (N + 1) → Kˣ) k.castSucc) = (z / z' : Kˣ) := by
       show ggTDpvFun N k ((z / z' : M.μ) : Kˣ) k.castSucc = (z / z' : Kˣ)
-      rw [l48g1_pv_apply, ite_eq_left rfl, ite_eq_right (l48g1_castSucc_ne_succ k)]
+      rw [l48g1_pv_apply, ite_eq_left rfl, ite_eq_right (hmbSL_castSucc_ne_succ k)]
       simp
     have hzz : z / z' = 1 := by
       have : ((z / z' : M.μ) : Kˣ) = 1 := by

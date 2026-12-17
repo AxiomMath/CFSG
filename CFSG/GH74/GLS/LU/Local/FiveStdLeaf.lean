@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveStdRed2
 public import CFSG.GH74.GLS.LU.Local.FiveStdOf
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUMap
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,11 +20,6 @@ namespace CFSG.GH74.GLS.LU.Local.Five
 
 open CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.FiveStd.Mat CFSG.GH74.L5U5
   CFSG.GH74.GLS.Stage2.Final
-
-theorem orderOf_eq_of_isConj' {G : Type} [Group G] {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  exact (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
 
 namespace FiveStdSetting
 
@@ -68,7 +68,7 @@ theorem exists_pair (hb : baseCheck = true) {S₀ : Sylow 2 G}
     rw [← st.hK₁] at *
     exact h2
   have hot : ordE tE = 2 :=
-    st.model.ordE_of_orderOf hvt ((orderOf_eq_of_isConj' hsyl.t_conj).symm.trans hsyl.z_inv)
+    st.model.ordE_of_orderOf hvt ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hsyl.t_conj).symm.trans hsyl.z_inv)
       (by norm_num) (by norm_num)
   have hou : ordE uE = 2 := st.model.ordE_of_orderOf hvu hsyl.u_ord (by norm_num) (by norm_num)
   have hne : uE ≠ zE := fun h => hsyl.u_ne (by rw [h])
@@ -167,11 +167,11 @@ theorem fiveModelLeaf_of_check (hc : fiveStdCheck = true) : FiveModelLeaf := by
   have e2 : st₂.K₁ = K₁' := by
     show st.K₁.map Φ₂.symm.toMonoidHom = K₁'
     rw [← hΦK1]
-    exact CFSG.GH74.GLS.Stage2.Final.ModelLUT.map_symm_map Φ₂ K₁'
+    exact map_symm_map_mulEquiv Φ₂ K₁'
   have e3 : st₂.K₂ = K₂' := by
     show st.K₂.map Φ₂.symm.toMonoidHom = K₂'
     rw [← hΦK2]
-    exact CFSG.GH74.GLS.Stage2.Final.ModelLUT.map_symm_map Φ₂ K₂'
+    exact map_symm_map_mulEquiv Φ₂ K₂'
   have e4 : st₂.ι r.1 = t' := by
     show Φ₂.symm (st.ι r.1) = t'
     rw [MulEquiv.symm_apply_eq]
@@ -200,7 +200,7 @@ theorem fiveModelBaseLeaf_of_check (hc : fiveStdCheck = true) : FiveModelBaseLea
   have h5 : 5 ≤ Nat.card F := by rw [hF5]
   refine ⟨?_, ?_, ?_⟩
   · apply Subgroup.map_injective (f := Ψ.toMonoidHom) Ψ.injective
-    rw [ModelLT.layerTimesSylow_map Ψ z' S', hΨz, hΨS, ModelLT.centralizer_map_equiv Ψ z', hΨz]
+    rw [ModelLT.layerTimesSylow_map Ψ z' S', hΨz, hΨS, map_centralizer_singleton_eq Ψ z', hΨz]
     unfold layerTimesSylow
     rw [layer_map_eq (ModelData.lin F) h2 (ModelH2.h2_quasisimple_lin F h5)]
     exact hsup

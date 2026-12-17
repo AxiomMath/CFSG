@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.S7TwinK
 public import Certificates.Data.S7TwinCore
 public import CFSG.Certificates.Kernel.KGC31PSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -23,7 +26,7 @@ theorem spanT_tabP {R Ri Y Yi : Nat} (hR : PP n w R) (hY : PP n w Y) :
 theorem memT_tabP {L : List Nat} {X : Nat} (hL : ∀ a ∈ L, PP n w a) (hX : PP n w X) :
     memT n (L.map (tabP n w)) (tabP n w X) = pmem L X := by
   unfold memT pmem
-  exact any_map_congr fun a ha => tblEq_tabP hX (hL a ha)
+  exact any_mapL fun a ha => tblEq_tabP hX (hL a ha)
 
 theorem sqOneT_tabP {A : Nat} (hA : PP n w A) : sqOneT n (tabP n w A) = psqOne n w A := by
   unfold sqOneT psqOne
@@ -65,18 +68,18 @@ theorem pairWitT_tabP {sp0 sp : List Nat} {R C Ci : Nat} (hsp0 : ∀ a ∈ sp0, 
   set S := sp.map (tabP n w)
   set S0 := sp0.map (tabP n w)
   have e1 : (J.map (tabP n w)).all (memT n S0) = J.all (pmem sp0) :=
-    all_map_congr fun a ha => memT_tabP hsp0 (hJP a ha)
+    all_mapL fun a ha => memT_tabP hsp0 (hJP a ha)
   have e2 : (J.map (tabP n w)).any (fun x => !memT n S x) = J.any (fun x => !pmem sp x) :=
-    any_map_congr fun a ha => by rw [memT_tabP hsp (hJP a ha)]
+    any_mapL fun a ha => by rw [memT_tabP hsp (hJP a ha)]
   have e3 : S.any (fun a => !sqOneT n a && memT n (J.map (tabP n w)) a) =
       sp.any (fun a => !psqOne n w a && pmem J a) :=
-    any_map_congr fun a ha => by rw [sqOneT_tabP (hsp a ha), memT_tabP hJP (hsp a ha)]
+    any_mapL fun a ha => by rw [sqOneT_tabP (hsp a ha), memT_tabP hJP (hsp a ha)]
   have e4 : S.all (fun a => sqOneT n a || !memT n (J.map (tabP n w)) a) =
       sp.all (fun a => psqOne n w a || !pmem J a) :=
-    all_map_congr fun a ha => by rw [sqOneT_tabP (hsp a ha), memT_tabP hJP (hsp a ha)]
+    all_mapL fun a ha => by rw [sqOneT_tabP (hsp a ha), memT_tabP hJP (hsp a ha)]
   have e5 : S.any (fun k => (J.map (tabP n w)).any fun v => !commT n k v) =
       sp.any (fun k => J.any fun v => !Nat.beq (pc n w k v) (pc n w v k)) :=
-    any_map_congr fun k hk => any_map_congr fun v hv => by rw [commT_tabP (hsp k hk) (hJP v hv)]
+    any_mapL fun k hk => any_mapL fun v hv => by rw [commT_tabP (hsp k hk) (hJP v hv)]
   simp only [pairWitT, ppairWit]
   rw [hJ, compT_tabP' hR hR, e1, e2, e3, e4, e5, memT_tabP hJP (hR.pc hR)]
 
@@ -101,7 +104,7 @@ theorem repPairsT_of {sp0 : List Nat} {L4 : List Table} {R : Nat} {cands : List 
       ((pspan n w R (pinv n w R) Y (pinv n w Y)).map (tabP n w)) (tabP n w R) (tabP n w c.1)
       (tabP n w c.2)) =
       cands.any (fun c => ppairWit n w sp0 (pspan n w R (pinv n w R) Y (pinv n w Y)) R c.1 c.2) :=
-    any_congr' fun c hc' => pairWitT_tabP hsp0 hsp hR (hc c hc').1 (hc c hc').2
+    KTabPack.any_congr_mem fun c hc' => pairWitT_tabP hsp0 hsp hR (hc c hc').1 (hc c hc').2
   rw [e]
   exact hp
 

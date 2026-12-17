@@ -33,15 +33,10 @@ section Coords
 variable {G : Type*} [Group G] {E : Type*} [Field E] {T₁ : Subgroup G} {σ : E →+* E}
   {u v : G → E}
 
-theorem coords_v_one (hc : U3RootCoords T₁ σ u v) : v 1 = 0 := by
-  have h := hc.mul_v 1 (one_mem _) 1 (one_mem _)
-  rw [mul_one, hc.u_one, zero_mul, sub_zero] at h
-  linear_combination -h
-
 theorem coords_v_inv (hc : U3RootCoords T₁ σ u v) {z : G} (hz : z ∈ T₁) :
     v z⁻¹ = -v z - u z * σ (u z) := by
   have h := hc.mul_v z hz z⁻¹ (inv_mem hz)
-  rw [mul_inv_cancel, coords_v_one hc, hc.u_inv hz, map_neg] at h
+  rw [mul_inv_cancel, U3RootCoords.v_one_eq_zero hc, hc.u_inv hz, map_neg] at h
   linear_combination -h
 
 theorem coords_commutator (hc : U3RootCoords T₁ σ u v) {y y' : G} (hy : y ∈ T₁)
@@ -80,7 +75,7 @@ theorem conj_of_mem_commutator (hc : U3RootCoords T₁ σ u v) {c : G}
       ring
   | one =>
     refine ⟨one_mem _, hc.u_one, ?_⟩
-    rw [mul_one, mul_inv_cancel, coords_v_one hc, mul_zero]
+    rw [mul_one, mul_inv_cancel, U3RootCoords.v_one_eq_zero hc, mul_zero]
   | mul x y _ _ ihx ihy =>
     obtain ⟨hx, hux, hvx⟩ := ihx
     obtain ⟨hy, huy, hvy⟩ := ihy

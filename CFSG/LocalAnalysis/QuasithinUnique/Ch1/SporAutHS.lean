@@ -16,9 +16,11 @@ public meta import CFSG.Sporadic.Schreier.PairF2Sep
 public meta import Certificates.Data.CFSGNative.HS.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHSInputs
-public import Certificates.Certificate4052
 public import Certificates.Data.CFSGNative.HS.Data
 import CFSG.Sporadic.Schreier.Co3ChainUtil
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.SporSch.PairHS.Aut4052Facts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -29,35 +31,15 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.
 
 namespace SporAutHS
 
-theorem s0_card : Nat.card s0Chain.originalSubgroup = 512 :=
-  Certificates.certificate4052.1
-
 theorem ltr_mem : ∀ k < 4, hsLtr k ∈ hsChain.originalSubgroup :=
-  Certificates.certificate4052.2.1
-
-theorem ltr_comm : ∀ k < 4, hsLtr 0 * hsLtr k = hsLtr k * hsLtr 0 :=
-  Certificates.certificate4052.2.2.1
-
-theorem b_conj :
-    wordElt bWord * hsLtr 0 = wordElt yWord * wordElt bWord :=
-  Certificates.certificate4052.2.2.2.1
-
-theorem a1_word :
-    hsGen 1 = wordElt t0Word * wordElt bWord ^ 2 * wordElt t1Word * wordElt bWord ^ 4 *
-      wordElt t2Word :=
-  Certificates.certificate4052.2.2.2.2.1
-
-theorem b_orders :
-    orderOf (wordElt bWord) = 15 ∧ orderOf (wordElt l1Word * wordElt bWord) = 5 ∧
-      orderOf (wordElt l2Word * wordElt bWord) = 12 :=
-  Certificates.certificate4052.2.2.2.2.2.1
+  CertificateChecks.KernelSporSch.PHSAFacts.facts.2.1
 
 theorem cnt_card :
     Nat.card {g : hsChain.originalSubgroup // CntPr g} = 2 :=
-  Certificates.certificate4052.2.2.2.2.2.2
+  CertificateChecks.KernelSporSch.PHSAFacts.facts.2.2.2.2.2.2
 
 theorem s0_isPGroup : IsPGroup 2 s0Chain.originalSubgroup :=
-  IsPGroup.of_card (n := 9) (by rw [s0_card]; norm_num)
+  IsPGroup.of_card (n := 9) (by rw [CertificateChecks.KernelSporSch.PHSAFacts.card_s0]; norm_num)
 
 theorem ltr_memP (k : ℕ) : hsLtr k ∈ hsChain.originalSubgroup := by
   by_cases hk : k < 4
@@ -90,7 +72,7 @@ theorem s0_le_centralizer :
   subst hh
   dsimp only
   rw [← ltr_lt hi, ← ltr_zero]
-  exact ltr_comm i hi
+  exact CertificateChecks.KernelSporSch.PHSAFacts.ltrK_comm i hi
 
 theorem comm_A0 {s : Equiv.Perm (Fin 3850)}
     (hs : s ∈ s0Chain.originalSubgroup) : hsGen 0 * s = s * hsGen 0 :=
@@ -111,8 +93,8 @@ theorem cntPr_conj_of {g : Equiv.Perm (Fin 3850)} (hg : CntPr g) :
     calc s * (hsGen 0 * g * (hsGen 0)⁻¹) = s * hsGen 0 * g * (hsGen 0)⁻¹ := by group
       _ = hsGen 0 * s * g * (hsGen 0)⁻¹ := by rw [hs]
       _ = hsGen 0 * (s * g) * (hsGen 0)⁻¹ := by group
-  refine ⟨?_, by rw [orderOf_conj']; exact h2, by rw [e _ c1, orderOf_conj']; exact h3,
-    by rw [e _ c2, orderOf_conj']; exact h4⟩
+  refine ⟨?_, by rw [Monster.GMS.orderOf_conj_aux]; exact h2, by rw [e _ c1, Monster.GMS.orderOf_conj_aux]; exact h3,
+    by rw [e _ c2, Monster.GMS.orderOf_conj_aux]; exact h4⟩
   rw [ltr_zero, e _ cY, ← h1]
   group
 
@@ -153,7 +135,7 @@ theorem hs_fixing_A1
       exact this
     · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, ← Subgroup.orderOf_coe]
       exact h2
-  have hPrB : CntPr (el bWord) := ⟨b_conj, b_orders.1, b_orders.2.1, b_orders.2.2⟩
+  have hPrB : CntPr (el bWord) := ⟨CertificateChecks.KernelSporSch.PHSAFacts.bK_conj, CertificateChecks.KernelSporSch.PHSAFacts.bK_orders.1, CertificateChecks.KernelSporSch.PHSAFacts.bK_orders.2.1, CertificateChecks.KernelSporSch.PHSAFacts.bK_orders.2.2⟩
   have hPrC : CntPr (A0 * el bWord * A0⁻¹ : hsChain.originalSubgroup) := cntPr_conj_of hPrB
   have hne : (⟨el bWord, hPrB⟩ : {g : hsChain.originalSubgroup // CntPr g}) ≠
       ⟨A0 * el bWord * A0⁻¹, hPrC⟩ := by
@@ -166,7 +148,7 @@ theorem hs_fixing_A1
     have ct : ∀ w : List ℕ, (∀ k ∈ w, k < 4) → Commute (hsGen 0) (wordElt w) := fun w hw =>
       comm_A0 (wordElt_memS0 hw)
     have c1 : Commute (hsGen 0) (hsGen 1) := by
-      rw [a1_word]
+      rw [CertificateChecks.KernelSporSch.PHSAFacts.a1K_word]
       exact ((((ct t0Word (by decide)).mul_right (cb.pow_right 2)).mul_right
         (ct t1Word (by decide))).mul_right (cb.pow_right 4)).mul_right
         (ct t2Word (by decide))
@@ -175,7 +157,7 @@ theorem hs_fixing_A1
     rw [c1.eq, mul_inv_cancel_right]
   have hall := SporAut.eq_or_eq_of_card_two cnt_card _ _ hne ⟨α (el bWord), hPrα _ hPrB⟩
   have hA1 : A1 = el t0Word * el bWord ^ 2 * el t1Word * el bWord ^ 4 * el t2Word :=
-    Subtype.ext a1_word
+    Subtype.ext CertificateChecks.KernelSporSch.PHSAFacts.a1K_word
   have hT0 := hS t0Word (by decide)
   have hT1 := hS t1Word (by decide)
   have hT2 := hS t2Word (by decide)

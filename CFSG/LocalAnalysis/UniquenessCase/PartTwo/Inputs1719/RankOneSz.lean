@@ -23,7 +23,7 @@ theorem fixed_sup_sylow_eq_top_of_pow_three_of_suzuki [Finite X]
     CFSG.Open.signalizerFixedSubgroup α ⊔ (T : Subgroup X) = ⊤ := by
   by_cases hα1 : α = 1
   · subst hα1
-    exact eq_top_iff.2 fun x _ => mem_sup_left (show (1 : MulAut X) x = x from rfl)
+    exact eq_top_iff.2 fun x _ => Subgroup.mem_sup_left (show (1 : MulAut X) x = x from rfl)
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hord : orderOf α = 3 := orderOf_eq_prime hα hα1
     refine UC22.k108FieldSz_fixed_sup_sylow_eq_top_of_mulEquiv ha hF ψ Nat.prime_three

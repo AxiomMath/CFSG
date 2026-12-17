@@ -35,8 +35,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -50,10 +48,13 @@ public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,11 +65,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 section Aut
 
 
@@ -77,20 +73,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 set_option quotPrecheck false in
 local notation "Inn" =>
   CFSG.ComponentClassification.OuterAutomorphisms.inner (adjointGroup .G2 K)
-
-omit [CharP K 2] in
-theorem conj_injective_adjoint : Function.Injective
-    (MulAut.conj : ↥(adjointGroup .G2 K) →* MulAut ↥(adjointGroup .G2 K)) := by
-  intro g g' e
-  have hc : g'⁻¹ * g ∈ Subgroup.center ↥(adjointGroup .G2 K) :=
-    Subgroup.mem_center_iff.2 fun x => by
-      have h1 := congrArg (fun α : MulAut ↥(adjointGroup .G2 K) => α x) e
-      simp only [MulAut.conj_apply] at h1
-      calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-        _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [h1]
-        _ = g'⁻¹ * g * x := by group
-  rw [center_adjointGroup_eq_bot, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 theorem card_le_of_mulAut {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
     (B : Subgroup (MulAut ↥(adjointGroup .G2 K))) (hc : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x)
@@ -122,7 +104,7 @@ theorem card_le_of_mulAut {f : ℕ} (hf : 2 ≤ f) (hK : Nat.card K = 2 ^ f)
   have hfix : ∀ g ∈ Γ, y g = g := fun g hg => by
     have hc' : y * MulAut.conj g = MulAut.conj g * y :=
       hc _ hyB _ (Subgroup.mem_inf.1 hg).1
-    have := mulAut_mul_conj_mul_inv y g
+    have := Fischer.mul_conj_mul_inv y g
     rw [hc', mul_inv_cancel_right] at this
     exact hinj this.symm
   have hsqΓ := CFSG.Quasithin.B45G2.card_sq_le_of_outer_fixed hf hK y hyo hyL hfix hΓ1 hΓc

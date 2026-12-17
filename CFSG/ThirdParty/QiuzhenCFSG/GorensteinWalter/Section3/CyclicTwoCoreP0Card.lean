@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenKleinFourCentra
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourQuotientOddKernel
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerMap
 import Mathlib.Tactic
+import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCorePPg
 
 namespace CFSG
 end CFSG
@@ -169,7 +170,7 @@ public theorem firstCase_cyclic_P0_card_three_of_a7
 
   have hPleC : qCoreOf od.d.bg.U od.p ≤
       Subgroup.centralizer (fd.V1 : Set G) :=
-    firstCase_cyclic_P_le_centralizer_V1 c od fd
+    firstCase_P_le_centralizer_V1 c od fd
   have hP0leC : P0 ≤ Subgroup.centralizer (fd.V1 : Set G) := by
     intro x hx
     exact hPleC (Subgroup.mem_inf.mp hx).1

@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WPGL
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WTransport
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -75,12 +78,6 @@ theorem ivk93w_comm_of_odd {F : Type} [Field F] {n : ℕ} [Nonempty (Fin n)] (hn
     rw [← hpow n hk]
     exact h3
   exact (scalarDisplacement_eq_one_iff A B).1 h6
-
-theorem ivk93w_gl1_comm {F : Type} [Field F] (a b : GL (Fin 1) F) : a * b = b * a := by
-  apply Units.ext
-  ext i j
-  fin_cases i; fin_cases j
-  simp [Matrix.mul_apply, mul_comm]
 
 theorem ivk93w_l3_key {F : Type} [Field F] [Finite F] {x : StatedProj (StatedSL 3 F)}
     {B : Subgroup (StatedProj (StatedSL 3 F))} (A : GL (Fin 3) F)
@@ -159,18 +156,6 @@ theorem ivk93w_odd_commutator_outer_three {F : Type} [Field F] [Finite F] :
   exact Odd.of_dvd_nat (Odd.of_dvd_nat (by decide : Odd 3) (Nat.gcd_dvd_left 3 _))
     (h1.trans hN)
 
-theorem ivk93w_odd_commutator_outer_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : Odd (Nat.card (commutator (Outer B)))) : Odd (Nat.card (commutator (Outer A))) := by
-  refine h.of_dvd_nat ?_
-  have hinj : Function.Injective (OuterAutomorphisms.equivalence e).toMonoidHom :=
-    (OuterAutomorphisms.equivalence e).injective
-  have h1 : (commutator (Outer A)).map (OuterAutomorphisms.equivalence e).toMonoidHom ≤
-      commutator (Outer B) := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator]
-    exact Subgroup.commutator_mono le_top le_top
-  rw [← Subgroup.card_map_of_injective hinj (K := commutator (Outer A))]
-  exact Subgroup.card_dvd_of_le h1
-
 theorem ivk93w_odd_commutator_outer_psl3 {p f : ℕ} {J : Type} [Group J]
     (hJ : LieModel J .PSL 3 p f) : Odd (Nat.card (commutator (Outer J))) := by
   obtain ⟨F, _, _, -, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hJ
@@ -209,7 +194,7 @@ theorem ivk93w_l3_false {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0)
     rw [map_mul, map_mul, hea, heb]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_mul, ← map_mul, mul_comm]
-    · exact ivk93w_gl1_comm da db
+    · exact gl_one_mul_comm da db
   apply hab
   apply CatFactsL4U4.projToPGL_injective 3
   rw [map_mul, map_mul, ← hga, ← hgb, ← map_mul, ← map_mul]
@@ -219,9 +204,9 @@ theorem ivk93w_l3 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93WEmptyQ (fun X _ => LieModel X .PSL 3 p f) := by
   intro p f hp hp2 hf J _ _ hJ x q B h _ hQ
   have hQx : Ivk93WQuat x B := hQ (ivk93w_odd_commutator_outer_psl3 hJ)
-  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  obtain ⟨⟨-, -, -⟩, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have : Finite (StatedProj (StatedSL 3 F)) := Finite.of_equiv _ e.toEquiv
   exact ivk93w_l3_false h2 (h.of_equiv e) (hQx.of_equiv e)
 

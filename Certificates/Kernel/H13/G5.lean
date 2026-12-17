@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Mat8PSound
 public import Certificates.Kernel.H13.BlkHom
 import CFSG.Certificates.Kernel.Mat8TSound
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -106,7 +107,7 @@ theorem g5_ovC7 : ((gSE.drop (7 * 90)).take 90).all g5ovF = true := by
   decide +kernel
 
 theorem g5_ovY : gSE.all g5ovF = true := by
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 90 8
+  apply CFSG.all_of_keyChunks _ _ 90 8
     (by simp only [gSE, CFSG.KC.Mat8T.elemsOf_T]; decide +kernel)
   intro j hj
   interval_cases j

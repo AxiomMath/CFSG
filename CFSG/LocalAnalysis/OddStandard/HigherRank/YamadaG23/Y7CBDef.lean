@@ -107,3 +107,45 @@ abbrev y7cM6C (c : Ctx7 G L) : Subgroup (y7cGam c.s) := y7cImg c.s (M6 c.e)
 abbrev y7cM7C (c : Ctx7 G L) : Subgroup (y7cGam c.s) := y7cImg c.s (M7 c.s)
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y7cTC_sq' (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ^ 2 = 1 := by
+  have ht2 : c.s.t ^ 2 = 1 := y54_t_sq c.s
+  rw [show y7cTC c hb = y7cPi c.s ⟨c.s.t, y7c_t_mem_X c hb⟩ from rfl, ← map_pow]
+  have h : (⟨c.s.t, y7c_t_mem_X c hb⟩ : ↥(y7cX c.s)) ^ 2 = 1 := by
+    apply Subtype.ext
+    simpa using ht2
+  rw [h, map_one]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
+
+public theorem y7cImg_mono {H₁ H₂ : Subgroup G} (h : H₁ ≤ H₂) : y7cImg s H₁ ≤ y7cImg s H₂ := by
+  intro γ hγ
+  obtain ⟨x, hx, rfl⟩ := (mem_y7cImg s).mp hγ
+  exact (mem_y7cImg s).mpr ⟨x, h hx, rfl⟩
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
+
+public theorem y7cImg_sup {H₁ H₂ : Subgroup G} (h₁ : H₁ ≤ y7cX s) (h₂ : H₂ ≤ y7cX s) :
+    y7cImg s (H₁ ⊔ H₂) = y7cImg s H₁ ⊔ y7cImg s H₂ := by
+  unfold y7cImg
+  rw [Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
+
+end CFSG.OddStandard.HigherRank.YamadaG23

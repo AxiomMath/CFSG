@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,30 +54,6 @@ end Dihedral
 section DihedralPow
 
 variable {X : Type*} [Group X]
-
-theorem dihedral_t_pow {c t : X} (ht2 : t * t = 1) (htc : t * c * t = c⁻¹) (m : ℕ) :
-    t * c ^ m * t = (c ^ m)⁻¹ := by
-  induction m with
-  | zero => simp [ht2]
-  | succ n ih =>
-    calc t * c ^ (n + 1) * t = (t * c ^ n * t) * (t * c * t) := by
-          rw [pow_succ]
-          calc t * (c ^ n * c) * t = t * c ^ n * (t * t) * c * t := by rw [ht2]; group
-            _ = (t * c ^ n * t) * (t * c * t) := by group
-      _ = (c ^ n)⁻¹ * c⁻¹ := by rw [ih, htc]
-      _ = (c ^ (n + 1))⁻¹ := by rw [pow_succ', mul_inv_rev]
-
-theorem pow_odd_of_sq_eq_one {s : X} (hs : s * s = 1) {k : ℕ} (hk : Odd k) : s ^ k = s := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [pow_succ, pow_mul, pow_two, hs, one_pow, one_mul]
-
-theorem pow_eq_one_or_self {t : X} (ht2 : t * t = 1) (j : ℕ) : t ^ j = 1 ∨ t ^ j = t := by
-  induction j with
-  | zero => left; simp
-  | succ n ih =>
-    rcases ih with h | h
-    · right; rw [pow_succ, h, one_mul]
-    · left; rw [pow_succ, h, ht2]
 
 
 theorem dihedral_refl_sq {c t : X} (ht2 : t * t = 1) (htc : t * c * t = c⁻¹) (i : ℕ) :

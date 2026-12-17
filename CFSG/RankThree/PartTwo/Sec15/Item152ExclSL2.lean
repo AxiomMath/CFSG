@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14PGL
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -23,12 +24,6 @@ open scoped MatrixGroups
 variable {G : Type} [Group G] [Finite G]
 
 section CaseB
-
-theorem isoLThreePi_of_mulEquiv' {X X' : Type} [Group X] [Group X'] (e : X ≃* X') {p n : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X p n) : Sec4.IsoLThreePi X' p n := by
-  rcases h with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact Or.inl ⟨hq, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr ⟨hq, ⟨e.symm.trans φ⟩⟩
 
 theorem three_dvd_card_of_isoLThreePi' {X : Type} [Group X] {p n : ℕ} [Fact p.Prime]
     (hn : n ≠ 0) (h : Sec4.IsoLThreePi X p n) : 3 ∣ Nat.card X := by
@@ -46,7 +41,7 @@ theorem false_of_img148_psl2 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   obtain ⟨e⟩ := he
   obtain ⟨hJ, hA5, hA7, hA10, hL37, hL38⟩ := hList p hp5
   set X := img148 A Y (deltaZero A LB Y) with hX
-  have hKs : IsSimpleGroup PSL(2, ZMod p) := isSimpleGroup_PSL2 (by omega)
+  have hKs : IsSimpleGroup PSL(2, ZMod p) := isSimpleGroup_psl (by omega)
   have hXs : IsSimpleGroup ↥X := e.isSimpleGroup
   have hXnab : ∃ a b : ↥X, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := exists_ne_comm_PSL2 (p := p) (by omega)
@@ -144,7 +139,7 @@ theorem false_of_img148_psl2 {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := KFacts.KS14.ks15Z3PGLNonabelian _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h
@@ -165,7 +160,7 @@ theorem facts_of_step152ExclSL2 {A : Subgroup G} {LB : Subgroup G → Subgroup G
     le_normalizer_of_mem_thetaComponentsIn hM.1.2 hX hYX hYp hY1 hY.1.2
   have hX3 : X = oPrimeResidualOf 3 X :=
     eq_oPrimeResidualOf_of_le (isPerfect_of_mem_thetaComponentsIn hX)
-      (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hYX hY.2.1 hYp hY1
+      (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hYX hY.2.1 hYp hY1
   have hXM : X ≤ M := le_of_mem_thetaComponentsIn hX
   have hXtop : X ≠ ⊤ := fun h => hM.1.1 (top_le_iff.mp (h ▸ hXM))
   exact ⟨hAX, hX3, hXtop, hAX⟩

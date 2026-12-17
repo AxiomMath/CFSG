@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.U3L14D6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -122,7 +125,7 @@ theorem false_of_blocks {X Tb Pb L₁ L₂ : Subgroup (MulAut V)}
         have hd := Subgroup.card_dvd_of_le (show Pb ≤ L₂ from hcon)
         rw [hcard, Nat.card_congr e₂.toEquiv, DihedralGroup.nat_card] at hd
         norm_num at hd
-      obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_mem_sup hL₂N (hB.P_le hzP)
+      obtain ⟨l, hl, a, ha, rfl⟩ := SBd8.mem_sup_of_le_normalizer hL₂N (hB.P_le hzP)
       have hla : l * a = a * l := hB.comm l hl a ha
       have hl1 : l ≠ 1 := by
         rintro rfl
@@ -311,13 +314,13 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
       obtain ⟨-, -, -, p, -, -, -, -, hirr⟩ := hP'
       have hO2N : pCoreOf 2 P ≤ N.map (P ⊔ T).subtype := by
         intro o ho
-        exact ⟨⟨o, mem_sup_left (LieType.BorelTits.pCoreOf_le 2 P ho)⟩,
+        exact ⟨⟨o, Subgroup.mem_sup_left (LieType.BorelTits.pCoreOf_le 2 P ho)⟩,
           hkN ((actW_eq_one_iff hN _).2 (hO2W ho)), rfl⟩
       have hTY : T ≤ normalizer
           (((N.map (P ⊔ T).subtype ⊓ P) ⊔ pCoreOf 2 P : Subgroup G) : Set G) := by
         intro t ht
         exact inf_normalizer_le_normalizer_sup _ _ ⟨inf_normalizer_le_normalizer_inf
-          ⟨hnorm N hNn (mem_sup_right ht), hTP ht⟩,
+          ⟨hnorm N hNn (Subgroup.mem_sup_right ht), hTP ht⟩,
           LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 P (hTP ht)⟩
       rcases hirr ((N.map (P ⊔ T).subtype ⊓ P) ⊔ pCoreOf 2 P) (by rw [hsup]; exact le_sup_right)
           (sup_le inf_le_right (LieType.BorelTits.pCoreOf_le 2 P)) hTY with h | h
@@ -332,7 +335,7 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
           rw [e]
           exact mul_mem hn (inv_mem (hkN hk))
         have haY : (a : G) ∈ (N.map (P ⊔ T).subtype ⊓ P) ⊔ pCoreOf 2 P :=
-          mem_sup_left ⟨⟨a, haN, rfl⟩, mem_subgroupOf.1 ha⟩
+          Subgroup.mem_sup_left ⟨⟨a, haN, rfl⟩, mem_subgroupOf.1 ha⟩
         rw [h, hsup] at haY
         exact mul_mem ((actW_eq_one_iff hN a).2 (hO2W haY)) hk
       · right
@@ -348,7 +351,7 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
       intro h
       apply hPW
       intro y hy
-      exact (actW_eq_one_iff hN ⟨y, mem_sup_left hy⟩).1 (h (mem_sup_left (mem_subgroupOf.2 hy)))
+      exact (actW_eq_one_iff hN ⟨y, Subgroup.mem_sup_left hy⟩).1 (h (Subgroup.mem_sup_left (mem_subgroupOf.2 hy)))
     · rw [range_actW]
       exact hq
     · exact ⟨↥(P ⊔ T), inferInstance, inferInstance, fun p hp hp2 => hsq p hp hp2, hkg,
@@ -359,8 +362,8 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
     have hwP : (w : G) ∈ centralizer (P : Set G) := by
       rw [mem_centralizer_iff]
       intro y hy
-      have h1 := hw (actW hN ⟨y, mem_sup_left hy⟩)
-        ⟨⟨y, mem_sup_left hy⟩, mem_sup_left (mem_subgroupOf.2 hy), rfl⟩
+      have h1 := hw (actW hN ⟨y, Subgroup.mem_sup_left hy⟩)
+        ⟨⟨y, Subgroup.mem_sup_left hy⟩, Subgroup.mem_sup_left (mem_subgroupOf.2 hy), rfl⟩
       have h2 := congrArg Subtype.val h1
       rw [actW_apply_coe] at h2
       calc y * (w : G) = (y * w * y⁻¹) * y := by group
@@ -390,8 +393,8 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
     have e : w' = w := Subtype.ext hww
     rw [← e]
     exact hw'
-  have hb₁' : b₁ ∈ P ⊔ T := mem_sup_right hb₁
-  have hb₂' : b₂ ∈ P ⊔ T := mem_sup_right hb₂
+  have hb₁' : b₁ ∈ P ⊔ T := Subgroup.mem_sup_right hb₁
+  have hb₂' : b₂ ∈ P ⊔ T := Subgroup.mem_sup_right hb₂
   rcases class_aut hstr hfix hgen' with ⟨-, h4⟩ | ⟨L₁, L₂, hB⟩
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -419,7 +422,7 @@ theorem false_of_q8 {T P W : Subgroup G} (hP : IsXi T P)
       exact mul_mem (mul_mem (mul_mem hb₁ hb₂) (inv_mem hb₁)) (inv_mem hb₂)
     refine mem_inf.2 ⟨mul_mem ((mem_normalizer_iff.1 (hTP hcT) y).1 hy) (inv_mem hy), ?_⟩
     have h5 : y * ⁅b₁, b₂⁆⁻¹ * y⁻¹ ∈ centralizer (W : Set G) :=
-      (mem_normalizer_iff.1 (mem_normalizer_centralizer_of (hN (mem_sup_left hy))) _).1
+      (mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hN (Subgroup.mem_sup_left hy))) _).1
         (inv_mem hcW)
     have e5 : ⁅b₁, b₂⁆ * y * ⁅b₁, b₂⁆⁻¹ * y⁻¹ = ⁅b₁, b₂⁆ * (y * ⁅b₁, b₂⁆⁻¹ * y⁻¹) := by group
     rw [e5]

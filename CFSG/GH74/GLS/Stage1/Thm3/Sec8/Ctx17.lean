@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic4
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx10
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx11
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem u_mem_V₂V₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z
     (fun x hx1 hx2 => by
       have hx : x ∈ Qof S K₁ ⊓ Qof S K₂ := ⟨hs.W₁_le_Q₁ hx1, hs.W₂_le_Q₂ hx2⟩
       rw [hs.Q_inf_Q hII] at hx
-      exact (M.mem_zpowers_of_sq hs.z_sq).1 hx)
+      exact (mem_zpowers_iff_of_mul_self hs.z_sq).1 hx)
     (hs.U_le hs.u_mem) (hs.four_sq u hs.u_mem)
 
 theorem u_decomp (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
@@ -39,7 +41,7 @@ theorem u_decomp (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
     exact Subgroup.mul_mem_sup hw₁ hw₂
   have hcomm : ∀ a ∈ Vof S K₁ W₂, ∀ b ∈ Vof S K₂ W₁, a * b = b * a :=
     fun a ha b hb => hs.P_comm hII a ha.2 b hb.2
-  obtain ⟨v₁, hv₁, v₂, hv₂, huv⟩ := Basic.mem_sup_of_commute' hcomm hu
+  obtain ⟨v₁, hv₁, v₂, hv₂, huv⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hu
   have hu2 : u * u = 1 := hs.four_sq u hs.u_mem
   have hc : v₁ * v₂ = v₂ * v₁ := hs.P_comm hII v₁ hv₁.2 v₂ hv₂.2
   have h1 : (v₁ * v₁) * (v₂ * v₂) = 1 := by
@@ -56,7 +58,7 @@ theorem u_decomp (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K�
     exact Subgroup.mem_inf.2 ⟨mul_mem hv₁.2 hv₁.2, h2⟩
   rw [hs.P_inf hII] at hv₁sq
   have hz' : z⁻¹ = z := inv_eq_of_mul_eq_one_right hs.z_sq
-  rcases (M.mem_zpowers_of_sq hs.z_sq).1 hv₁sq with h0 | hz
+  rcases (mem_zpowers_iff_of_mul_self hs.z_sq).1 hv₁sq with h0 | hz
   · exfalso
     have hv₂sq : v₂ * v₂ = 1 := by rw [h0, one_mul] at h1; exact h1
     have hv₁' : v₁ = 1 ∨ v₁ = z := (hs.gq_P hII hq (Or.inl rfl)).uniq v₁ hv₁.2 h0

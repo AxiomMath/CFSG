@@ -19,6 +19,7 @@ import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylGenModel
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylGenElt
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylGenLift
 import CFSG.LocalAnalysis.StandardType.GGTableBBstar
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -118,7 +119,7 @@ theorem ggQ2TableBI1FailOn_exc : GGQ2TableBI1FailOn GGQ2TBExcLabel := by
               (lab := ⟨.E7, r, 1⟩) (Or.inl rfl) (by norm_num)))
         obtain ⟨⟨hcp, hlift⟩, hmod⟩ := h
         refine ⟨hcp, 6, 6, Nat.le_succ 6, hlift, ?_, fun L' _ _ ψ A hTB => ?_⟩
-        · rw [FrameRoute.coxeterE7_eq]
+        · rw [pnx_hmat_E7]
           exact ggTorusWeylFrameW_of_excPlusModelSCr (τ := .E7) Nat.prime_three (by norm_num)
             (MulEquiv.refl _) (fun _ => rfl) hmod
         · obtain ⟨Φ, -, -, -⟩ := hmod L' ψ A hTB
@@ -127,7 +128,7 @@ theorem ggQ2TableBI1FailOn_exc : GGQ2TableBI1FailOn GGQ2TBExcLabel := by
               rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin, Fintype.card_fin]
     ·
       refine ⟨Fin 8, inferInstance, inferInstance, CoxeterMatrix.E₈, CartanMatrix.E 8,
-        ?_, ggIsWeylMatrix_E8, ggIntCartan_E₈, SecFiveRootRefl.entries_E 8,
+        ?_, ggQ2xE8_isWeyl, ggIntCartan_E₈, SecFiveRootRefl.entries_E 8,
         SecFiveRootRefl.cartanTree_E 8 (by norm_num), ?_, ?_⟩
       · simp only [GGQ2LabelWeyl]
         exact ⟨Equiv.refl _, rfl⟩
@@ -150,7 +151,7 @@ theorem ggQ2TableBI1FailOn_exc : GGQ2TableBI1FailOn GGQ2TBExcLabel := by
               (lab := ⟨.E8, r, 1⟩) (Or.inr rfl) (by norm_num)))
         obtain ⟨⟨hcp, hlift⟩, hmod⟩ := h
         refine ⟨hcp, 7, 7, Nat.le_succ 7, hlift, ?_, fun L' _ _ ψ A hTB => ?_⟩
-        · rw [FrameRoute.coxeterE8_eq]
+        · rw [pnx_hmat_E8]
           exact ggTorusWeylFrameW_of_excPlusModelSCr (τ := .E8) Nat.prime_three (by norm_num)
             (MulEquiv.refl _) (fun _ => rfl) hmod
         · obtain ⟨Φ, -, -, -⟩ := hmod L' ψ A hTB

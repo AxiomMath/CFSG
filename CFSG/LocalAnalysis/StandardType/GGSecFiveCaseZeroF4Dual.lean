@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCoordDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,7 +92,7 @@ private lemma ggCZRD_smul {c : ZMod p} (hc : c ≠ 0) :
 
 private lemma f4Dual_dual (hp2 : p ≠ 2) (hd : GGCZDual e φ) :
     GGCZDual (f4DualE e) (f4DualPhi φ) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hd' : ∀ i j, φ i (e j) = if i = j then 1 else 0 := hd
   intro i j
   fin_cases i <;> fin_cases j <;>
@@ -100,7 +101,7 @@ private lemma f4Dual_dual (hp2 : p ≠ 2) (hd : GGCZDual e φ) :
 
 private lemma f4Dual_ker (hp2 : p ≠ 2) (v : V) :
     (∀ k, f4DualPhi φ k v = 0) ↔ ∀ k, φ k v = 0 := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   constructor
   · intro h k
     have h0 : φ 0 v + φ 1 v = 0 := by
@@ -137,7 +138,7 @@ private lemma f4DualE_f4DualE : f4DualE (f4DualE e) = fun k => (2 : ZMod p) • 
 
 private lemma f4DualPhi_f4DualPhi (hp2 : p ≠ 2) :
     f4DualPhi (f4DualPhi φ) = fun k => (2 : ZMod p)⁻¹ • φ k := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   funext k
   fin_cases k <;>
     refine LinearMap.ext fun v => ?_ <;>
@@ -148,7 +149,7 @@ private lemma f4_formula_01_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - (f4DualPhi φ 0 v - 1 * f4DualPhi φ 1 v) •
       (f4DualE e 0 - (1 : ZMod p) • f4DualE e 1)) ↔
     (∀ v, r v = v - (2 * φ 1 v) • e 1) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - 1 * f4DualPhi φ 1 v) •
       (f4DualE e 0 - (1 : ZMod p) • f4DualE e 1) = (2 * φ 1 v) • e 1 := by
     intro v
@@ -167,7 +168,7 @@ private lemma f4_formula_01_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - (f4DualPhi φ 0 v - (-1) * f4DualPhi φ 1 v) •
       (f4DualE e 0 - (-1 : ZMod p) • f4DualE e 1)) ↔
     (∀ v, r v = v - (2 * φ 0 v) • e 0) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - (-1) * f4DualPhi φ 1 v) •
       (f4DualE e 0 - (-1 : ZMod p) • f4DualE e 1) = (2 * φ 0 v) • e 0 := by
     intro v
@@ -186,7 +187,7 @@ private lemma f4_formula_23_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - (f4DualPhi φ 2 v - 1 * f4DualPhi φ 3 v) •
       (f4DualE e 2 - (1 : ZMod p) • f4DualE e 3)) ↔
     (∀ v, r v = v - (2 * φ 3 v) • e 3) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 2 v - 1 * f4DualPhi φ 3 v) •
       (f4DualE e 2 - (1 : ZMod p) • f4DualE e 3) = (2 * φ 3 v) • e 3 := by
     intro v
@@ -205,7 +206,7 @@ private lemma f4_formula_23_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - (f4DualPhi φ 2 v - (-1) * f4DualPhi φ 3 v) •
       (f4DualE e 2 - (-1 : ZMod p) • f4DualE e 3)) ↔
     (∀ v, r v = v - (2 * φ 2 v) • e 2) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 2 v - (-1) * f4DualPhi φ 3 v) •
       (f4DualE e 2 - (-1 : ZMod p) • f4DualE e 3) = (2 * φ 2 v) • e 2 := by
     intro v
@@ -226,7 +227,7 @@ private lemma f4_formula_02_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, 1, -1, -1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, 1, -1, -1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - 1 * f4DualPhi φ 2 v) •
       (f4DualE e 0 - (1 : ZMod p) • f4DualE e 2) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, 1, -1, -1] : Fin 4 → ZMod p) k * φ k v) •
@@ -244,7 +245,7 @@ private lemma f4_formula_02_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, 1, 1, 1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, 1, 1, 1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - (-1) * f4DualPhi φ 2 v) •
       (f4DualE e 0 - (-1 : ZMod p) • f4DualE e 2) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, 1, 1, 1] : Fin 4 → ZMod p) k * φ k v) •
@@ -262,7 +263,7 @@ private lemma f4_formula_03_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, 1, -1, 1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, 1, -1, 1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - 1 * f4DualPhi φ 3 v) •
       (f4DualE e 0 - (1 : ZMod p) • f4DualE e 3) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, 1, -1, 1] : Fin 4 → ZMod p) k * φ k v) •
@@ -280,7 +281,7 @@ private lemma f4_formula_03_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, 1, 1, -1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, 1, 1, -1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 0 v - (-1) * f4DualPhi φ 3 v) •
       (f4DualE e 0 - (-1 : ZMod p) • f4DualE e 3) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, 1, 1, -1] : Fin 4 → ZMod p) k * φ k v) •
@@ -298,7 +299,7 @@ private lemma f4_formula_12_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, -1, -1, -1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, -1, -1, -1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 1 v - 1 * f4DualPhi φ 2 v) •
       (f4DualE e 1 - (1 : ZMod p) • f4DualE e 2) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, -1, -1, -1] : Fin 4 → ZMod p) k * φ k v) •
@@ -316,7 +317,7 @@ private lemma f4_formula_12_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, -1, 1, 1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, -1, 1, 1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 1 v - (-1) * f4DualPhi φ 2 v) •
       (f4DualE e 1 - (-1 : ZMod p) • f4DualE e 2) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, -1, 1, 1] : Fin 4 → ZMod p) k * φ k v) •
@@ -334,7 +335,7 @@ private lemma f4_formula_13_one (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, -1, -1, 1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, -1, -1, 1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 1 v - 1 * f4DualPhi φ 3 v) •
       (f4DualE e 1 - (1 : ZMod p) • f4DualE e 3) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, -1, -1, 1] : Fin 4 → ZMod p) k * φ k v) •
@@ -352,7 +353,7 @@ private lemma f4_formula_13_neg (hp2 : p ≠ 2) {r : V ≃ₗ[ZMod p] V} :
     (∀ v, r v = v - ((2 : ZMod p)⁻¹ * ∑ k,
       (![1, -1, 1, -1] : Fin 4 → ZMod p) k * φ k v) •
       ∑ k, (![1, -1, 1, -1] : Fin 4 → ZMod p) k • e k) := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hfg : ∀ v, (f4DualPhi φ 1 v - (-1) * f4DualPhi φ 3 v) •
       (f4DualE e 1 - (-1 : ZMod p) • f4DualE e 3) =
       ((2 : ZMod p)⁻¹ * ∑ k, (![1, -1, 1, -1] : Fin 4 → ZMod p) k * φ k v) •
@@ -602,7 +603,7 @@ theorem ggCZ_F4_dual (hp2 : p ≠ 2) {e : Fin 4 → V} {φ : Fin 4 → Module.Du
     have hscale : ggCZRD (f4DualE (f4DualE e)) (f4DualPhi (f4DualPhi φ)) =
         ggCZRD e φ := by
       rw [f4DualE_f4DualE (p := p) (e := e), f4DualPhi_f4DualPhi (p := p) (φ := φ) hp2]
-      exact ggCZRD_smul (p := p) (e := e) (φ := φ) (c := 2) (zmod_two_ne_zero hp2)
+      exact ggCZRD_smul (p := p) (e := e) (φ := φ) (c := 2) (two_ne_zero_of_ne_two hp2)
     have hdouble := f4_RD_eq (p := p) (e := f4DualE e) (φ := f4DualPhi φ) hp2
     rw [hscale] at hdouble
     exact hdouble.symm

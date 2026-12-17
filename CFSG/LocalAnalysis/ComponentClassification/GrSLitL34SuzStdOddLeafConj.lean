@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdOddLeafRootCert
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzD
+import Certificates.Kernel.Sporadic.OddCore.Suz26680F
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_mem_rho0_conj_eq_repPerm_six
     have h3 : d = 1 := congrArg Subtype.val h2
     rw [h3, orderOf_one] at hd2
     norm_num at hd2
-  have hcls := suzD_involution_class suz_classCheck hxmem hx2 hx1
+  have hcls := suzD_involution_class CertificateChecks.KernelSpor.S26680.clsC hxmem hx2 hx1
   have hconj : IsConj (⟨rho0 ⟨d, hK hd⟩, hxmem⟩ : suzD) ⟨repPerm 6, repPerm_mem 6⟩ :=
     ConjClasses.mk_eq_mk_iff_isConj.1 (hcls.trans rfl)
   obtain ⟨cD, hcD⟩ := isConj_iff.1 hconj

@@ -89,14 +89,14 @@ theorem mem_ker_psiD (h : PairCtx X n z s A A' M M') {u : ↥h.D} :
 theorem Y_mem_D (h : PairCtx X n z s A A' M M') {y : X} (hy : y ∈ h.Y) : y ∈ h.D :=
   ⟨hy.2, h.hAs hy.1⟩
 
-theorem H0_liftY (h : PairCtx X n z s A A' M M') (hσ8' : (M'.permX z).support.card = 8) :
+theorem H0_liftY (h : PairCtx X n z s A A' M M') (hσ8' : (M'.permX z).supportFinset.card = 8) :
     ∀ g ∈ H0 (M'.permX z), ∃ u ∈ h.Y, M'.permX u = g := by
   intro g hg
   obtain ⟨u, hu, hzu, hug⟩ := h.swap.H0_lift hσ8' g hg
   exact ⟨u, ⟨hu, Subgroup.mem_centralizer_singleton_iff.2 hzu.symm⟩, hug⟩
 
 theorem false_of_small [NeZero n] (h : PairCtx X n z s A A' M M') (hn10 : n ≤ 10)
-    (hσ8' : (M'.permX z).support.card = 8) (hfco2 : FCO2 n (M'.permX z))
+    (hσ8' : (M'.permX z).supportFinset.card = 8) (hfco2 : FCO2 n (M'.permX z))
     (hY : ∀ y ∈ h.Y, M.permX y ^ 8 = 1) : False := by
   obtain ⟨ι, hι, hι2, hι1, hι4⟩ := hfco2
   simp only [Wn, hn10, ↓reduceIte] at hι
@@ -131,7 +131,7 @@ theorem false_of_small [NeZero n] (h : PairCtx X n z s A A' M M') (hn10 : n ≤ 
   exact absurd (h.swap.fixCount_le_of_involution_Rbar (hcl hι) hι2 hι1) (by omega)
 
 theorem false_of_eleven [NeZero n] (h : PairCtx X n z s A A' M M') (hn11 : ¬ n ≤ 10)
-    (hσ8' : (M'.permX z).support.card = 8) (hfco2 : FCO2 n (M'.permX z))
+    (hσ8' : (M'.permX z).supportFinset.card = 8) (hfco2 : FCO2 n (M'.permX z))
     (hY : ∀ y₁ ∈ h.Y, ∀ y₂ ∈ h.Y, ∀ y₃ ∈ h.Y, ∀ y₄ ∈ h.Y,
       ⁅⁅M.permX y₁, M.permX y₂⁆, ⁅M.permX y₃, M.permX y₄⁆⁆ = 1) : False := by
   obtain ⟨ι, hι, hι2, hι1, hι4⟩ := hfco2

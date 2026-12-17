@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152NPairC
 public import CFSG.Quasithin.EmptyFaithful.S152N9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -22,7 +24,7 @@ variable (P : PairStep H U L N B F₁ F₂ X₁ X₂)
 include P in
 theorem cSecIn_F₁_eq : cSecIn F₁ L X₁ = F₁ ⊓ pCoreOf 2 H := by
   have hF : F₁ ≤ Subgroup.normalizer (L : Set G) :=
-    le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.F₁_le hf) l hl
+    CFSG.le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.F₁_le hf) l hl
   apply le_antisymm
   · intro f hf
     obtain ⟨hfF, hfX⟩ := mem_cSecIn hF hf
@@ -36,7 +38,7 @@ theorem cSecIn_F₁_eq : cSecIn F₁ L X₁ = F₁ ⊓ pCoreOf 2 H := by
 include P in
 theorem cSecIn_F₂_eq : cSecIn F₂ L X₂ = F₂ ⊓ pCoreOf 2 H := by
   have hF : F₂ ≤ Subgroup.normalizer (L : Set G) :=
-    le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.F₂_le hf) l hl
+    CFSG.le_normalizer_of_conj fun f hf l hl => P.H_norm_L f (P.F₂_le hf) l hl
   apply le_antisymm
   · intro f hf
     obtain ⟨hfF, hfX⟩ := mem_cSecIn hF hf
@@ -115,7 +117,7 @@ theorem four_le_of_both [Finite G] {X : Subgroup G} (hXB : X ≤ B) {x₁ x₂ n
     (hc₂ : x₂ * n₂ * x₂⁻¹ * n₂⁻¹ ∉ L) :
     4 ≤ (fixMod X L N P.N_abelian P.L_le_N).relIndex N := by
   have hN2 : IsPGroup 2 N :=
-    (F7.isPGroup_of_isElemAbelian P.elemAbelian).to_le P.step.1.1
+    (G92.isPGroup_two_of_elem P.elemAbelian).to_le P.step.1.1
   have h₃ : n₁ ∉ fixMod X L N P.N_abelian P.L_le_N := fun h => hc₁ (h.2 x₁ hx₁)
   have h₄ : n₂ ∉ fixMod X L N P.N_abelian P.L_le_N := fun h => hc₂ (h.2 x₂ hx₂)
   have h₅ : n₁ * n₂⁻¹ ∉ fixMod X L N P.N_abelian P.L_le_N := by
@@ -150,8 +152,8 @@ theorem delta_le_aux [Finite G] {A : Subgroup G} (hAH : A ≤ H)
   by_contra hcon
   push Not at hcon
   obtain ⟨hA₁, hA₂⟩ := hcon
-  obtain ⟨x₂, hx₂A, hx₂⟩ := IsConcreteLE.not_le_iff_exists.mp hA₁
-  obtain ⟨x₁, hx₁A, hx₁⟩ := IsConcreteLE.not_le_iff_exists.mp hA₂
+  obtain ⟨x₂, hx₂A, hx₂⟩ := not_le_iff_exists_mem_notMem.mp hA₁
+  obtain ⟨x₁, hx₁A, hx₁⟩ := not_le_iff_exists_mem_notMem.mp hA₂
   rw [← P.C₂_eq] at hx₂
   rw [← P.C₁_eq] at hx₁
   have hn₂ : ∃ n₂ ∈ X₂, x₂ * n₂ * x₂⁻¹ * n₂⁻¹ ∉ L := by

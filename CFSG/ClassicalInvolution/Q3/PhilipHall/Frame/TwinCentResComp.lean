@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinVtxSecOddFree
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -75,15 +76,6 @@ theorem component_eq_of_surj_simple (f : H →* Q)
     have hc : ⁅x, y⁆ ∈ ⁅L₁, L₂⁆ := Subgroup.commutator_mem_commutator hx hy
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
     rw [← map_mul, ← map_mul, hc]
-
-theorem center_eq_bot_of_nonabelian (hnab : ∃ a b : Q, a * b ≠ b * a) :
-    Subgroup.center Q = ⊥ := by
-  rcases (Subgroup.center Q).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
 
 theorem exists_centerQuot_equiv (f : H →* Q)
     (hf : Function.Surjective f) (hk : IsPGroup 2 f.ker) {L : Subgroup H}

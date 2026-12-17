@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionTransport
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -60,23 +61,15 @@ variable (K) in
     yRadical K,
     perfectCore (centralizer ({e6Rep K 2} : Set (adjointGroup .E6 K))) ⊓ zDRadical K]
 
-theorem isPerfect_SL2_of_four_le [Finite K] (hq : 4 ≤ Nat.card K) :
-    Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq
-    (show 4 ≤ (Finset.univ : Finset K).card by
-      rwa [Finset.card_univ, ← Nat.card_eq_fintype_card])
-  exact CFSG.LinearGroups.special_linear_dimension_two_perfect ⟨s, hs⟩
-
 theorem commutator_highRootSL2 [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) :
     ⁅EPilot.highRootSL2 .E6 K, EPilot.highRootSL2 .E6 K⁆ = EPilot.highRootSL2 .E6 K := by
-  have := isPerfect_SL2_of_four_le hq
+  have := isPerfect_sl2 hq
   rw [← range_rootSL2_highRoot (τ := .E6), ← Subgroup.isPerfect_iff]
   exact Group.IsPerfect.range _
 
 theorem commutator_posJ [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) :
     ⁅posJ K, posJ K⁆ = posJ K :=
-  CFSG.SeitzReduction.commutator_subgroupOf_eq_self EPilot.highRootSL2_le_adjointGroup
+  commutator_subgroupOf_self EPilot.highRootSL2_le_adjointGroup
     (commutator_highRootSL2 hq)
 
 theorem exists_rootPerpLevi_single_zero_eq_map :
@@ -85,8 +78,8 @@ theorem exists_rootPerpLevi_single_zero_eq_map :
   obtain ⟨w, hw⟩ := EPilot.exists_smul_highRoot_eq (Or.inl rfl) (isRoot_single .E6 (0 : Fin 6))
   refine ⟨⟨canonicalRep (coxeterSystem .E6) K w, canonicalRep_mem_adjointGroup _ K w⟩, ?_⟩
   rw [EPilot.rootPerpLevi, ← hw, ← EPilot.map_conj_rootSpan_perpRoots (Or.inl rfl) w,
-    a5Levi_eq_subgroupOf_perpRoots K, CFSG.LieType.Chevalley.map_conj_subgroupOf
-      (EPilot.rootSpan_le_adjointGroup' (EPilot.perpRoots .E6))]
+    a5Levi_eq_subgroupOf_perpRoots K, Timmesfeld.Bridge.map_conj_subgroupOf_eq
+      (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint (EPilot.perpRoots .E6))]
 
 theorem nonempty_rootPerpLevi_single_zero_mulEquiv :
     Nonempty (EPilot.rootPerpLevi .E6 K (Pi.single (0 : Fin 6) 1) ≃* a5Levi K) := by
@@ -202,7 +195,7 @@ theorem nonempty_centralizer_map_conj_posJ_mulEquiv [Finite K] [CharP K 2] (hq :
   have hcen : centralizer (((posJ K).map (MulAut.conj c).toMonoidHom :
       Subgroup (adjointGroup .E6 K)) : Set (adjointGroup .E6 K)) =
         (a5Levi K).map (MulAut.conj c).toMonoidHom := by
-    rw [← F4Pilot.map_centralizer_mulEquiv (MulAut.conj c) (posJ K), posJ,
+    rw [← map_centralizer_tri (MulAut.conj c) (posJ K), posJ,
       EPilot.centralizer_highRootSL2_subgroupOf (Or.inl rfl) hq]
     rfl
   exact ⟨(MulEquiv.subgroupCongr hcen).trans

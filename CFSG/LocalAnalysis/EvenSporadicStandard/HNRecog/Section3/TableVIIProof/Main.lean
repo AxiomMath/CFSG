@@ -69,14 +69,14 @@ theorem tableVII_of_hyps_of_fiveAInv (h5 : TableVIIFiveAInv) (hS : SuborbitFacts
     obtain ⟨ht₁a, -, ht₁c⟩ := mem_Gxyz.1 ht₁
     have hk := tableVII_conj_in_Gxy h hPar' hT4' hT5' hT6' hc ht htc ht₁A
       (mem_Gxy.2 ⟨ht₁a, ht₁c⟩)
-    have ht2 : orderOf t = 2 := tableVII_orderOf_of_isConj_a h ht
+    have ht2 : orderOf t = 2 := perp_orderOf_of_isConj_a h ht
     have hsimp : IsSimpleGroup ↥(Gxy a c) :=
-      tableVII_isSimple h28 htc ht2 hY ht₁ (tableVII_sq_of_isConj_a h ht₁A) ht₁t hk
+      tableVII_isSimple h28 htc ht2 hY ht₁ (lines_sq_eq_one h ht₁A) ht₁t hk
     have ht1 : t ≠ 1 := by
       intro h1
       rw [h1, orderOf_one] at ht2
       exact absurd ht2 (by decide)
-    exact tableVII_shape_U35 hS h htc (tableVII_sq_of_isConj_a h ht) ht1 hsimp hY
+    exact tableVII_shape_U35 hS h htc (lines_sq_eq_one h ht) ht1 hsimp hY
 
 theorem tableVII_of_hyps (hS : SuborbitFacts) (h28 : Segev28) {G : Type} [Group G] [Finite G]
     {a z : G} (h : IsF5Type a z) (hF1 : Vert Fusion1Facts a z) (hF2 : Vert Fusion2Facts a z)

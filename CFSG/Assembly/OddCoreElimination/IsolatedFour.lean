@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.Defs
 import CFSG.Assembly.OddCoreElimination.TwoGroups
 import CFSG.LocalAnalysis.ComponentInitial.IsolatedInvolutionSplit
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Assembly.OddCoreElimination.TwoGroups
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,20 +24,6 @@ theorem two_le_and_orderOf_sq_pow_eq_two {r : G} {m : ℕ} (hm : orderOf r = 2 ^
   rw [← pow_mul, ← pow_succ, show m - 2 + 1 = m - 1 by omega,
     orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) (hm ▸ pow_dvd_pow 2 (Nat.sub_le m 1)), hm,
     Nat.pow_div (Nat.sub_le m 1) two_pos, show m - (m - 1) = 1 by omega, pow_one]
-
-private theorem le_centralizer_of_isElemAbelian {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    V ≤ Subgroup.centralizer (V : Set G) := by
-  have := hV.1
-  exact Subgroup.le_centralizer V
-
-private theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  classical
-  have hfin : IsOfFinOrder z := orderOf_pos_iff.mp (by rw [hz]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hz] at hx
-  simp only [Finset.mem_image, Finset.mem_range] at hx
-  obtain ⟨a, ha, rfl⟩ := hx
-  interval_cases a <;> simp
 
 private theorem mul_mem_iff_of_relIndex_eq_two {H K : Subgroup G} (h : H.relIndex K = 2)
     {a b : G} (ha : a ∈ K) (hb : b ∈ K) : a * b ∈ H ↔ (a ∈ H ↔ b ∈ H) :=
@@ -57,18 +46,6 @@ private theorem three_le_pRank_of_le {H E : Subgroup G} (hEH : E ≤ H) (hE : Is
     have : 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right two_pos (by omega)
     omega
   exact h3.trans (CFSG.SectionRank.le_pRank one_lt_two hEH hE hk)
-
-private theorem exists_elemAbelian_eight {H : Subgroup G} (h : 3 ≤ pRank 2 H) :
-    ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian 2 E ∧ Nat.card E = 8 := by
-  obtain ⟨E, hEH, hE, hcard⟩ := CFSG.SectionRank.exists_pRank one_lt_two H
-  have hdiv : 2 ^ 3 ∣ Nat.card E := by
-    rw [hcard]
-    exact Nat.pow_dvd_pow 2 h
-  obtain ⟨F, hFcard, -, hFE⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
-    (H := (⊥ : Subgroup G)) (L := E) (by simp) hdiv bot_le
-  exact ⟨F, hFE.trans hEH,
-    CFSG.LargeEvenClassification.Helpers.elementary_subgroup_of_le E F hE hFE,
-    by simpa using hFcard⟩
 
 private theorem exists_elemAbelian_adjoin {V : Subgroup G} {t : G} {r : ℕ}
     (hV : IsElemAbelian 2 V) (hVc : Nat.card V = 2 ^ r) (ht : orderOf t = 2) (htV : t ∉ V)
@@ -148,30 +125,6 @@ theorem four_involution_centralizer_rank_bound {S : Subgroup G} (hS : IsPGroup 2
     CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top 2 (by decide) S]
   exact h
 
-private theorem relIndex_centralizer_le_two {S A : Subgroup G} (hS : IsPGroup 2 S)
-    (hAS : A ≤ S) (hSA : S ≤ Subgroup.normalizer (A : Set G)) (hA : IsElemAbelian 2 A)
-    (hA4 : Nat.card A = 4) : (S ⊓ Subgroup.centralizer (A : Set G)).relIndex S ≤ 2 := by
-  let A' := A.subgroupOf S
-  have : A'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hAS).mpr hSA
-  have hA' : CFSG.Open.IsElemAbelian 2 A' :=
-    CFSG.RankThreeCoreUniqueness.Helpers.elementary_transport 2 A A'
-      (Subgroup.subgroupOfEquivOfLe hAS).symm hA
-  have hA'4 : Nat.card A' = 4 :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAS).toEquiv).trans hA4
-  obtain ⟨-, -, hind⟩ := CFSG.ProperTwoGeneratedCore.normal_four_centralizer_index hS A' hA' hA'4
-  have heq : Subgroup.centralizer (A' : Set S) =
-      (S ⊓ Subgroup.centralizer (A : Set G)).subgroupOf S := by
-    ext x
-    rw [Subgroup.mem_centralizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_iff]
-    constructor
-    · intro h
-      exact ⟨x.2, fun a ha => congrArg Subtype.val (h ⟨a, hAS ha⟩ ha)⟩
-    · rintro ⟨-, h⟩ y hy
-      exact Subtype.ext (h y hy)
-  rw [Subgroup.relIndex, ← heq]
-  exact hind
-
 theorem isolated_four_centralizer_structure {S A V : Subgroup G} (hS : IsPGroup 2 S)
     (hrank : 3 ≤ pRank 2 S) (hAS : A ≤ S) (hSA : S ≤ Subgroup.normalizer (A : Set G))
     (hA : IsElemAbelian 2 A) (hA4 : Nat.card A = 4) (hVS : V ≤ S) (hV : IsElemAbelian 2 V)
@@ -191,7 +144,7 @@ theorem isolated_four_centralizer_structure {S A V : Subgroup G} (hS : IsPGroup 
         4 ≤ Nat.card R ∧ (∀ x ∈ R, orderOf x = 2 → x = z) ∧ ∃ r ∈ R, r ^ 2 = z := by
   classical
   set S₀ := S ⊓ Subgroup.centralizer (A : Set G) with hS₀
-  have hVab : V ≤ Subgroup.centralizer (V : Set G) := le_centralizer_of_isElemAbelian hV
+  have hVab : V ≤ Subgroup.centralizer (V : Set G) := Quasithin.B2F.le_centralizer_self hV
   have hVC : V ≤ S ⊓ Subgroup.centralizer (V : Set G) := le_inf hVS hVab
   have hno8 : ∀ E : Subgroup G, E ≤ S ⊓ Subgroup.centralizer (V : Set G) →
       IsElemAbelian 2 E → 8 ≤ Nat.card E → False := fun E hE hEe hE8 => by
@@ -219,9 +172,9 @@ theorem isolated_four_centralizer_structure {S A V : Subgroup G} (hS : IsPGroup 
         exact hVeqA (Subgroup.eq_of_le_of_card_ge h2 (by rw [hV4, hA4])).symm
       rw [hk] at h4 hne ⊢
       exact eight_le_of_four_lt_two_pow (lt_of_le_of_ne h4 (Ne.symm hne))
-  obtain ⟨v₀, hv₀V, hv₀S₀⟩ := IsConcreteLE.not_le_iff_exists.mp hVS₀
+  obtain ⟨v₀, hv₀V, hv₀S₀⟩ := not_le_iff_exists_mem_notMem.mp hVS₀
   have hind2 : S₀.relIndex S = 2 := by
-    have hle : S₀.relIndex S ≤ 2 := relIndex_centralizer_le_two hS hAS hSA hA hA4
+    have hle : S₀.relIndex S ≤ 2 := tt_relIndex_centralizer_le_two hS hAS hSA hA hA4
     have hne1 : S₀.relIndex S ≠ 1 := fun h1 =>
       hv₀S₀ (Subgroup.relIndex_eq_one.mp h1 (hVS hv₀V))
     have hne0 : S₀.relIndex S ≠ 0 := Subgroup.index_ne_zero_of_finite
@@ -248,7 +201,7 @@ theorem isolated_four_centralizer_structure {S A V : Subgroup G} (hS : IsPGroup 
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzVS₀) ?_).symm
     rw [hcard2, Nat.card_zpowers, hz2]
   have hzuniq : ∀ x ∈ V ⊓ S₀, x = 1 ∨ x = z := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers hz2 (hzpow ▸ hx)
+    ProperTwoGeneratedCore.involution_zpowers_elements hz2 (hzpow ▸ hx)
   refine ⟨hind2, hVS₀, z, hz2, hzpow, hzuniq, ?_⟩
   intro v hvV hvS₀ R hR
   have hvS : v ∈ S := hVS hvV

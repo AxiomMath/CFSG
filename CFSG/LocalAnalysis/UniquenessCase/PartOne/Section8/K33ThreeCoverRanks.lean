@@ -17,6 +17,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.TitsCert
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcTits
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Sporadic.Schreier.J1QT
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -295,7 +296,7 @@ theorem pRank_three_eq_two_of_lieModel_Tits
         CFSG.LieType.Ree.ReeTag.F4 K 0)) ≤ 2 := by
       rw [← CFSG.SectionRank.pRank_coe_eq_openPRank 3
           (⊤ : Subgroup (CFSG.LieType.Ree.reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0)),
-        CFSG.SectionRank.pRank_coe_eq_assemblyPRank 3
+        SectionRank.pRank_coe_eq_openPRank 3
           (⊤ : Subgroup (CFSG.LieType.Ree.reeFixed CFSG.LieType.Ree.ReeTag.F4 K 0))]
       exact CFSG.RankThree.PartTwo.Census.Carrier.Tits.pRank_three_reeFixed hK2
     exact (CFSG.SectionRank.pRank_top_le_of_injective (p := 3) (by norm_num)

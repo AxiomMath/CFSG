@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6X.End4Cover
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Core
 public import CFSG.CGT.PushingUpLit.CGT6X.End3Cfg
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -31,7 +32,7 @@ theorem toGL_kapSL (t : Kˣ × Kˣ × Kˣ) (ht : t.1 * t.2.1 * t.2.2 = 1) :
   ⟨wm s, by
     have h := congrArg Matrix.det (wm_sq s)
     rw [det_mul, det_one] at h
-    exact eq_one_of_sq_eq_one (by rw [pow_two]; exact h)⟩
+    exact gmb_eq_one_of_sq_eq_one (by rw [pow_two]; exact h)⟩
 
 theorem toGL_wSL : SpecialLinearGroup.toGL (wSL s) = wGL s := Units.ext rfl
 

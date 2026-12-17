@@ -4,6 +4,7 @@ public import Certificates.Data.GMS78RuSModelCheck
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_5
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.ComponentClassification.GMS78
 open CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuQ CFSG.GMS78RuS
 
 namespace RuSModel
-
-theorem dPartN_fst_lt (d : Fin 8) (c n : ℕ) : (dPartN d c n).1 < 256 := by
-  induction n with
-  | zero => simp [dPartN]
-  | succ n ih =>
-    simp only [dPartN]
-    split_ifs
-    · exact Nat.xor_lt_two_pow (by simpa using ih)
-        (Nat.pow_lt_pow_right (by norm_num) (dMul d (fin8Of n)).isLt)
-    · exact ih
 
 theorem dPart_fst_lt (d : Fin 8) (c : ℕ) : (dPart d c).1 < 256 := dPartN_fst_lt d c 8
 

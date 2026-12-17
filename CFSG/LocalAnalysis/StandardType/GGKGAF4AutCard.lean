@@ -165,7 +165,7 @@ theorem ggAutomizer_adjointF4_card_eq_of_card
       1152 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective
       (F4AutWeyl.weylTorusAut_injective hp hp2 hpL)).toEquiv,
-      CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+      Monster.B.Geometry.card_f4WeylGroup]
   have h1 : Nat.card (ggAutomizer ((⊤ : Subgroup (adjointGroup .F4 K)).map ψ)
       (TableBF4.torusPow (FiniteField.Extension K 2 2) p)) = 1152 := by
     rw [F4AutWeyl.ggAutomizer_torusPow_eq_range hp hp2 hpL hW, hcard_range]

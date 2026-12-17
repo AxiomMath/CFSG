@@ -226,14 +226,15 @@ theorem card_le_two_pow_gl (h2 : (2 : K) ≠ 0) (n : ℕ) {E : Subgroup (GL (Fin
   · intro f hf
     obtain ⟨g, -, rfl⟩ := Finset.mem_image.1 hf
     show Matrix.toLin' _ * Matrix.toLin' _ = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Units.val_mul, hsq g g.2, Units.val_one,
-      Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Units.val_mul, hsq g g.2, Units.val_one,
+      Matrix.mulVecLin_one]
     rfl
   · intro f hf f' hf'
     obtain ⟨g, -, rfl⟩ := Finset.mem_image.1 hf
     obtain ⟨g', -, rfl⟩ := Finset.mem_image.1 hf'
     show Matrix.toLin' _ * Matrix.toLin' _ = Matrix.toLin' _ * Matrix.toLin' _
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
+    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
       ← Units.val_mul, ← Units.val_mul, hcomm g g.2 g' g'.2]
 
 end CFSG.Quasithin.H13.CTK

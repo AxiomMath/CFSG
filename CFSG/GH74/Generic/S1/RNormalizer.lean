@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.S1.RA4Facts
 public import CFSG.GH74.Generic.S1.SymNbhd
 public import CFSG.GH74.Generic.S1.RLevelECore
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -49,36 +52,6 @@ theorem exists_conj_of_proj_eq {G : Type} [Group G] [Finite G] {x : G}
     calc b⁻¹ * u * b = (u * b * u) * u * b := by rw [hub]
       _ = u * (b * b) := by simp only [mul_assoc]; rw [← mul_assoc u u, hu, one_mul]
       _ = v := by rw [hbb, ha', ← mul_assoc, hu, one_mul]
-
-theorem mem_closure_pair_of_comm {G : Type} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hc : x * y = y * x) {z : G} (hz : z ∈ Subgroup.closure ({x, y} : Set G)) :
-    z = 1 ∨ z = x ∨ z = y ∨ z = x * y := by
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hyx : y * x = x * y := hc.symm
-  have t1 : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
-  have t2 : (x * y) * x = y := by rw [mul_assoc, hyx, ← mul_assoc, hx, one_mul]
-  have t3 : y * (x * y) = x := by rw [← hyx, ← mul_assoc, hy, one_mul]
-  have t4 : (x * y) * y = x := by rw [mul_assoc, hy, mul_one]
-  have t5 : (x * y) * (x * y) = 1 := by
-    rw [mul_assoc, ← mul_assoc y, hyx, mul_assoc, ← mul_assoc x, hx, one_mul, hy]
-  induction hz using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with rfl | hz
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hz
-      exact Or.inr (Or.inr (Or.inl hz))
-  | one => exact Or.inl rfl
-  | mul a b _ _ ha hb =>
-    rcases ha with ha | ha | ha | ha <;> rcases hb with hb | hb | hb | hb <;> rw [ha, hb] <;>
-      simp only [one_mul, mul_one, hx, hy, hyx, t1, t2, t3, t4, t5, true_or, or_true]
-  | inv a _ ha =>
-    rcases ha with ha | ha | ha | ha <;> rw [ha]
-    · left; simp
-    · right; left; exact hxinv
-    · right; right; left; exact hyinv
-    · right; right; right
-      rw [mul_inv_rev, hxinv, hyinv, hyx]
 
 theorem normalizer_cases {G : Type} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hc : x * y = y * x) (hx1 : x ≠ 1) (hy1 : y ≠ 1) {N : Subgroup G}
@@ -158,7 +131,7 @@ theorem notMem_center_of_ne {G : Type} [Group G] [Finite G] {x : G} (hx : orderO
   rw [hfront.cent_eq] at hcent
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hcent
   have hxx := xbar_mul_self hx
-  rcases zpow_eq_one_or_self hxx k with h | h
+  rcases zpow_eq_one_or_eq hxx k with h | h
   · exact h1 (by rw [← hk, h])
   · exact hx' (by rw [← hk, h])
 

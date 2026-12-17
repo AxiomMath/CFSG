@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Hyp
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Case2
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -66,7 +68,7 @@ theorem centralizer_omegaCenter_eq_of_center (h : CampbellHyp X K R P) {C₀ : S
       have hqO : q ∈ pCoreOf 2 X :=
         (Subgroup.commutator_le.2 fun o ho k _ => by
           have hk' : (k : A) ∈ normalizer (pCoreOf 2 X : Set A) :=
-            normalizer_pCoreOf X (h.K_le ‹k ∈ K›)
+            AGLEmbeddingD2.le_normalizer_twoCore X (h.K_le ‹k ∈ K›)
           have e1 : ⁅o, k⁆ = o * (k * o⁻¹ * k⁻¹) := by rw [commutatorElement_def]; group
           rw [e1]
           exact mul_mem ho ((mem_normalizer_iff.1 hk' o⁻¹).1 (inv_mem ho))) hq
@@ -79,11 +81,11 @@ theorem centralizer_omegaCenter_eq_of_center (h : CampbellHyp X K R P) {C₀ : S
         have hku : (k' : A) * u = u * (k' : A) :=
           mul_inv_eq_iff_eq_mul.1 (hkey u huD huR k' hk')
         rw [mem_centralizer_singleton_iff, hzcu]
-        exact stabCent_comm_mul hkc hku
-      · have hoX : o ∈ X := pCoreOf_le_self X ho
+        exact comm_mul_of hkc hku
+      · have hoX : o ∈ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho
         have hoc : o * c = c * o := mul_inv_eq_iff_eq_mul.1 (hcX _ hoX)
         rw [mem_centralizer_singleton_iff, hzcu]
-        exact stabCent_comm_mul hoc (huQX o ho)
+        exact comm_mul_of hoc (huQX o ho)
     exact (mem_centralizer_singleton_iff.1 (hle hg)).symm
   have hP₂P : stabSub K a e (pCoreOf 2 X) ≤ P := hP₂le.trans h.cent_le
   have hEq : stabSub K a e (pCoreOf 2 X) = P :=

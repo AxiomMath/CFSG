@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.CoverCentCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -30,8 +33,8 @@ theorem noType424_centralizer_j3P (y : ↥j3P) (hy3 : orderOf (y : Equiv.Perm (F
     have hσinj : Function.Injective σ := (MulAut.conj k0).injective
     have hCy : centralizer ({(y : Equiv.Perm (Fin 6156))} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P =
         (centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P).map σ := by
-      rw [Subgroup.map_inf_eq _ _ σ hσinj, hσ, map_conj_eq_of_mem hk0, hyeq,
-        centralizer_conj_map', CFSG.Quasithin.Kleidman.centralizer_pow_eq hA3 he']
+      rw [Subgroup.map_inf_eq _ _ σ hσinj, hσ, map_conj_self_of_mem hk0, hyeq,
+        Assembly.Dichotomy.centralizer_conj_eq, centralizer_pow_eq_of_pow_three hA3 he']
     have h1 : D.map σ ≤ centralizer ({(y : Equiv.Perm (Fin 6156))} : Set _) ⊓ j3P := by
       rw [hCy]; exact Subgroup.map_mono hDC
     have h2 : ⁅centralizer ({(y : Equiv.Perm (Fin 6156))} : Set _) ⊓ j3P,

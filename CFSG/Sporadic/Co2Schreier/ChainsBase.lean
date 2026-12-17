@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Co2Schreier.ChainCheckBase
 public import CFSG.Sporadic.Co2Schreier.Tuples
 public import CFSG.Sporadic.Co2Cert.Order
 public import CFSG.Certificates.NativeSchreierCard

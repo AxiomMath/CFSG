@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFait
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasANormalFour
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBActionKernel
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -37,7 +41,7 @@ theorem exists_normalizer_action {L H : Subgroup X} (hHN : H ≤ normalizer (L :
     rw [PerfectAutomorphisms.onCenterQuotient_apply_mk, hσ]
     rfl
   · simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.map_eq_one_iff]
-    rw [map_eq_one_iff _ (CentralCover.perfect_central_quotient_automorphism_faithful L),
+    rw [map_eq_one_iff _ (PerfectAutomorphisms.centerQuotientHom_injective L),
       mem_centralizer_iff]
     constructor
     · intro h1 x hx
@@ -70,8 +74,6 @@ theorem inner_le_range_action : inner NativeSporadic.M12 ≤ θ.range := by
   obtain ⟨l, rfl⟩ := hπ m
   exact ⟨⟨l, hLH l.2⟩, action_eq_conj hLH hπ hθ l⟩
 
-theorem index_inner_m12 : (inner NativeSporadic.M12).index = 2 := card_outer
-
 include hLH hπ hθ in
 theorem action_mem_inner_iff (hθ1 : ∀ h : H, θ h = 1 ↔ (h : X) ∈ centralizer (L : Set X))
     (h : H) : θ h ∈ inner NativeSporadic.M12 ↔ (h : X) ∈ L ⊔ (centralizer (L : Set X) ⊓ H) := by
@@ -85,9 +87,9 @@ theorem action_mem_inner_iff (hθ1 : ∀ h : H, θ h = 1 ↔ (h : X) ∈ central
     rw [hθ1] at h1
     have h2 : (h : X) = l * ((l : X)⁻¹ * h) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left l.2) (mem_sup_right ⟨h1, H.mul_mem (H.inv_mem (hLH l.2)) h.2⟩)
+    exact mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right ⟨h1, H.mul_mem (H.inv_mem (hLH l.2)) h.2⟩)
   · intro hh
-    obtain ⟨k, hk, n, hn, hkn⟩ := exists_mul_of_mem_sup_of_commute hc hh
+    obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hh
     have hsplit : h = ⟨k, hLH hk⟩ * ⟨n, hn.2⟩ := Subtype.ext hkn
     have hn1 : θ ⟨n, hn.2⟩ = 1 := (hθ1 _).mpr hn.1
     rw [hsplit, map_mul, hn1, mul_one, action_eq_conj hLH hπ hθ ⟨k, hk⟩]
@@ -98,7 +100,7 @@ theorem sq_mem_sup_of_action (hθ1 : ∀ h : H, θ h = 1 ↔ (h : X) ∈ central
     (h : H) : (h : X) ^ 2 ∈ L ⊔ (centralizer (L : Set X) ⊓ H) := by
   have h2 := (action_mem_inner_iff hLH hπ hθ hθ1 (h ^ 2)).mp (by
     rw [map_pow]
-    exact sq_mem_of_index_two index_inner_m12 _)
+    exact sq_mem_of_index_two CFSG.ComponentClassification.M12Cover.index_inner _)
   rwa [SubgroupClass.coe_pow] at h2
 
 end M12Action
@@ -133,9 +135,9 @@ theorem sq_mul_comm_of_m12_kernel {L T : Subgroup G} {t : G}
     have hc : ∀ k ∈ L, ∀ n ∈ T, k * n = n * k := fun k hk n hn => by
       rw [← hT] at hn
       exact mem_centralizer_iff.mp hn.1 k hk
-    obtain ⟨k, hk, n, hn, hkn⟩ := exists_mul_of_mem_sup_of_commute hc h2
+    obtain ⟨k, hk, n, hn, hkn⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc h2
     simp only at hkn
-    rw [hkn, mul_assoc, mul_comm_of_isCyclic hTc hn hs, ← mul_assoc, hc k hk s hs, mul_assoc]
+    rw [hkn, mul_assoc, cyc_comm hTc hn hs, ← mul_assoc, hc k hk s hs, mul_assoc]
 
 theorem m12_cyclic_kernel_obstruction {L T : Subgroup G} {t : G}
     (hLq : CFSG.Assembly.IsQuasisimple L) (π : L →* NativeSporadic.M12)

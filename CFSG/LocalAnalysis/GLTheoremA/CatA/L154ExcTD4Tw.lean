@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4Untw
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcOmegaAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.RootTwD0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem l154td4_langPicture_twE6 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω : 
         Subgroup.center ↥(rationalComponent SL.ρ SL.Γ (rootCharHom a) i))
           (onLie fun | .trialityD4 _ => True | _ => False)) := by
   classical
-  have hxN := l154_mem_normalizer_of_normal hSn x
+  have hxN := CFSG.normalizer_of_normal hSn x
   obtain ⟨K, _, _, e, k, σ, θ, φx, φy, h, T, hchar, he, hK, hσ, hT, hh, hhp, hfix, -, hφx, hφy,
     hindx, hindy⟩ := excTwE6_marking_data hp hp2 hQ hxp hyp hxy hInn hF
   have := hchar

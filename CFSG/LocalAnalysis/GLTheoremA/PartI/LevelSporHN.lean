@@ -160,6 +160,10 @@ public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate12623
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -191,7 +195,7 @@ theorem kdSporRow_of_centShapeRk' {name : TauCeti.SporadicName} {p : ℕ} {Q : T
       GLAPComponent p (Subgroup.centralizer ({x} : Set G)) I → kLevel p (PSimple p I) ≤ 2 := by
     intro x hx I hI
     have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp b.symm hI
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv] at hI'
+    rw [map_centralizer_singleton_eq] at hI'
     have hk : orderOf (b.symm x) = p := by rw [MulEquiv.orderOf_eq, hx]
     have hk1 : b.symm x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hk; exact hp.one_lt.ne' hk.symm
     have hkp : b.symm x ^ p = 1 := by rw [← hk]; exact pow_orderOf_eq_one _
@@ -200,20 +204,20 @@ theorem kdSporRow_of_centShapeRk' {name : TauCeti.SporadicName} {p : ℕ} {Q : T
     rcases h (b.symm x) hk1 hkp with hno | ⟨J0, hJ0, huniq, hg, -⟩
     · exact (hno _ hI').elim
     · rw [huniq _ hI']
-      exact hlev _ hk1 hkp _ hg ((KDL227Rows.card_pSimple_dvd p J0).trans
+      exact hlev _ hk1 hkp _ hg ((H1420.card_pSimple_dvd_card p J0).trans
         (Subgroup.card_dvd_of_le hJ0.1))
-  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
+  exact ⟨fun h2 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_two ⟨_, h2, ⟨MulEquiv.refl _⟩⟩)
       hc,
-    fun h3 => downLe_of_centralizers hncG hout hp hp2 (kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
+    fun h3 => downLe_of_centralizers hncG hout hp hp2 (i1412L_kLevel_le_three ⟨_, h3, ⟨MulEquiv.refl _⟩⟩)
       fun x hx I hI => (hc x hx I hI).trans (by norm_num)⟩
 
 theorem kLevel_le_one_of_leafType_five {T : Type} [Group T]
     (h : CFSG.HardMathSupport.Dickson.I271.LeafType 5 T) {N : ℕ} (hd : Nat.card T ∣ N)
     (hN : ¬ 1814400 ∣ N) : kLevel 5 T ≤ 1 := by
   rcases h with ⟨hC, -, -⟩ | ⟨n, hn5, hn6, h5n, ⟨f⟩⟩
-  · exact kLevel_le_one_of_chev hC
+  · exact i1412L_kLevel_le_one hC
   · have hcT : Nat.card T = n.factorial / 2 := (Nat.card_congr f.toEquiv).trans
-      (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+      (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
     have hn10 : n < 10 := by
       by_contra h10
       push Not at h10
@@ -229,7 +233,7 @@ theorem kLevel_le_one_of_leafType_five {T : Type} [Group T]
       obtain ⟨m, rfl⟩ := h5n
       omega
     subst hn
-    refine kLevel_le_one_of_chev (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
+    refine i1412L_kLevel_le_one (Or.inr ⟨TauCeti.CFSGIndex.alternating 5 (by norm_num),
       Or.inl ⟨rfl, Or.inr rfl⟩, ⟨f.trans (MulEquiv.refl _)⟩⟩)
 
 theorem not_dvd_card_centralizer_five {Y : Type} [Group Y] [Finite Y] {f : Y}
@@ -251,7 +255,7 @@ theorem not_dvd_card_centralizer_five {Y : Type} [Group Y] [Finite Y] {f : Y}
       CFSG.HardMathSupport.Solomon.Coordinator.centralizer_singleton_eq_of_zpowers hz
     have hcx : Nat.card (Subgroup.centralizer ({f ^ e} : Set Y)) =
         Nat.card (Subgroup.centralizer ({x} : Set Y)) := by
-      rw [← hc, CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj,
+      rw [← hc, centralizer_conj_eq,
         Subgroup.card_map_of_injective (MulAut.conj c).injective]
     rw [← hcx, hcent, hcf]
     norm_num
@@ -279,7 +283,7 @@ theorem kdSporRow_HN_five
     @MulEquiv.isSimpleGroup _ _ _ _ fam_hn_certified_simplicity.2 e.symm
   have hpr : ¬ (Nat.card ↥JH).Prime := by rw [card_JH]; norm_num
   have hnc : ∃ a c : ↥JH, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥JH _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥JH _ hfin hs hpr
   have b : ↥JH ≃* (TauCeti.CFSGIndex.sporadic .HN).Group := e.symm.trans (hbr .HN).some
   have hcf : Nat.card (Subgroup.centralizer ({fJ} : Set ↥JH)) = 630000 :=
     ctuc_hn_five_centralizer_perfect_factor.2.2.2.2.1

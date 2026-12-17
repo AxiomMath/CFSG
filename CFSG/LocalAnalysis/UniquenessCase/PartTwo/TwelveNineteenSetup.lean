@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteenPerm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteenMod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -33,11 +34,11 @@ theorem inP11_P1 (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) {p : �
   have hsq : p ^ 2 ≤ Nat.card (P ⊓ UC6.inftyOf (centralizer (P₀ : Set G)) : Subgroup G) := by
     rw [hcard]
     exact Nat.pow_le_pow_right hpP.pos hn
-  have hnc := uc22p22n_not_isCyclic_of_card hpP hE hsq
-  refine ⟨p, hpP, hp2, hP₁M, uc22p22e_isPGroup_of_elem hE, hE.2, hnc, ?_, hΓ, Or.inr ⟨_, hnc,
+  have hnc := s16k_not_isCyclic_of_elemAbelian hpP hE hsq
+  refine ⟨p, hpP, hp2, hP₁M, RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE, hE.2, hnc, ?_, hΓ, Or.inr ⟨_, hnc,
     ⟨P, hH.sylow, inf_le_left, le_normalizer_P1 hpP hH.sylow.isPGroup hH.le hH.card hwc⟩, hΓ⟩⟩
-  exact permutes_of_le_normalizer_sup (uc22p22e_pCoreOf_le_T D) (D.sylowM.le.trans h4b)
-    (hP₁M.trans (uc22p22qu_M_le_normalizer_R D.M))
+  exact permutes_of_le_normalizer_sup (UC22.uc22p22c_pCoreOf_le_T D) (D.sylowM.le.trans h4b)
+    (hP₁M.trans (AGLEmbeddingD2.le_normalizer_twoCore D.M))
 
 theorem mem_pCoreOf_of_centralizes (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {P P₀ : Subgroup G}
     (hH : UC6.Hyp612 D p P P₀) {m : G} (hm : m ∈ D.M)
@@ -48,8 +49,8 @@ theorem mem_pCoreOf_of_centralizes (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {
   set P₁ : Subgroup G := P ⊓ UC6.inftyOf (centralizer (P₀ : Set G)) with hP₁def
   set R : Subgroup G := pCoreOf 2 D.M with hRdef
   have hP₁M : P₁ ≤ D.M := inf_le_left.trans hH.sylow.le
-  have hMR : D.M ≤ normalizer (R : Set G) := uc22p22qu_M_le_normalizer_R D.M
-  obtain ⟨k, hk⟩ := uc22p22qh_isPGroup_pCoreOf D.M ⟨m * m, hm2⟩
+  have hMR : D.M ≤ normalizer (R : Set G) := AGLEmbeddingD2.le_normalizer_twoCore D.M
+  obtain ⟨k, hk⟩ := H13.I1277.pcore_isPGroup D.M ⟨m * m, hm2⟩
   have hmk : m ^ 2 ^ (k + 1) = 1 := by
     have h1 : (m * m) ^ 2 ^ k = 1 := by
       have := congrArg Subtype.val hk
@@ -62,24 +63,24 @@ theorem mem_pCoreOf_of_centralizes (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {
     refine ⟨k + 1, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hmk, one_zpow]
-  obtain ⟨x, hxM, hx⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM (zpowers_le.2 hm) hmp
+  obtain ⟨x, hxM, hx⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM (zpowers_le.2 hm) hmp
   have ht : x⁻¹ * m * x ∈ D.T := hx m (mem_zpowers m)
   have hsetPR : ((P₁ ⊔ R : Subgroup G) : Set G) = (P₁ : Set G) * (R : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right P₁ R (hP₁M.trans hMR)
   have hcomm : ∀ y ∈ P₁, (x⁻¹ * m * x) * y * (x⁻¹ * m * x)⁻¹ * y⁻¹ ∈ R := by
     intro y hy
     have hxy : x * y * x⁻¹ ∈ ((P₁ ⊔ R : Subgroup G) : Set G) :=
-      (mem_normalizer_iff.1 (h4b hxM) y).1 (mem_sup_left hy)
+      (mem_normalizer_iff.1 (h4b hxM) y).1 (Subgroup.mem_sup_left hy)
     rw [hsetPR] at hxy
     obtain ⟨y', hy', r, hr, hyr⟩ := Set.mem_mul.1 hxy
     have hy'M : y' ∈ D.M := hP₁M hy'
     have hrM : m * r * m⁻¹ * r⁻¹ ∈ R :=
-      R.mul_mem (uc22p22qh_conj_mem_pCoreOf hm hr) (R.inv_mem hr)
+      R.mul_mem (H13.kzPCoreOfConj_kz3 hm hr) (R.inv_mem hr)
     have hc : m * (y' * r) * m⁻¹ * (y' * r)⁻¹ ∈ R := by
       have e : m * (y' * r) * m⁻¹ * (y' * r)⁻¹ =
           (m * y' * m⁻¹ * y'⁻¹) * (y' * (m * r * m⁻¹ * r⁻¹) * y'⁻¹) := by group
       rw [e]
-      exact R.mul_mem (hmc y' hy') (uc22p22qh_conj_mem_pCoreOf hy'M hrM)
+      exact R.mul_mem (hmc y' hy') (H13.kzPCoreOfConj_kz3 hy'M hrM)
     have e : (x⁻¹ * m * x) * y * (x⁻¹ * m * x)⁻¹ * y⁻¹ =
         x⁻¹ * (m * (y' * r) * m⁻¹ * (y' * r)⁻¹) * x⁻¹⁻¹ := by
       have hy2 : y = x⁻¹ * (y' * r) * x := by
@@ -88,11 +89,11 @@ theorem mem_pCoreOf_of_centralizes (D : Data G) (h613 : UC6.R6_13 D) {p : ℕ} {
       rw [hy2]
       group
     rw [e]
-    exact uc22p22qh_conj_mem_pCoreOf (D.M.inv_mem hxM) hc
+    exact H13.kzPCoreOfConj_kz3 (D.M.inv_mem hxM) hc
   have htR : x⁻¹ * m * x ∈ R := h4c _ ht hcomm
   have e : m = x * (x⁻¹ * m * x) * x⁻¹ := by group
   rw [e]
-  exact uc22p22qh_conj_mem_pCoreOf hxM htR
+  exact H13.kzPCoreOfConj_kz3 hxM htR
 
 omit [Finite G] in
 theorem card_barSub_of_inf_eq_bot {M V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -186,11 +187,11 @@ theorem mBarGT_three (D : Data G) (hstd : Sigma23Std D) (h613 : UC6.R6_13 D) (h1
     exists_torus hpP hp2 hLm (uc22p22q_isSylowOf_P1 D hstd hH hwc)
   have hP₁M : P₁ ≤ D.M := inf_le_left.trans hH.sylow.le
   have hDtM : Dt ≤ D.M := hDtN.trans hNM
-  have hMR : D.M ≤ normalizer (R : Set G) := uc22p22qu_M_le_normalizer_R D.M
+  have hMR : D.M ≤ normalizer (R : Set G) := AGLEmbeddingD2.le_normalizer_twoCore D.M
   have hRC : R ≤ F11.CTilde D.M V₀ V := hC.ge
   have hP₁R : P₁ ⊓ R = ⊥ :=
     disjoint_iff.1 (IsPGroup.disjoint_of_ne p 2 hp2 P₁ R
-      (hH.sylow.isPGroup.to_le inf_le_left) (uc22p22qh_isPGroup_pCoreOf D.M))
+      (hH.sylow.isPGroup.to_le inf_le_left) (H13.I1277.pcore_isPGroup D.M))
   have hP₀ne : P₀ ≠ ⊥ := by
     intro hb
     have hc := hH.card

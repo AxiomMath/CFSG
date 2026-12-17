@@ -11,15 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
-theorem thetaComponentsAt_inv_eq {G : Type} [Group G] (c : G) :
-    thetaComponentsAt 3 c⁻¹ = thetaComponentsAt 3 c := by
-  have h : Subgroup.centralizer ({c⁻¹} : Set G) = Subgroup.centralizer {c} := by
-    ext z
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    exact Commute.inv_right_iff (a := z) (b := c)
-  unfold thetaComponentsAt
-  rw [h]
-
 theorem sq_centralizes_of_invData {G : Type} [Group G] [Finite G] {E EY Y : Subgroup G}
     {b c t : G} (hEe : CFSG.Assembly.IsElemAbelian 3 E) (hE27 : Nat.card E = 27) (hbE : b ∈ E)
     (hd : InvData E b c Y t EY) : ∀ x ∈ E, t * t * x * (t * t)⁻¹ = x := by

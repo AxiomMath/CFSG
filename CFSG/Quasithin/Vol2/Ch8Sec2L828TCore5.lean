@@ -103,14 +103,14 @@ theorem s828_x_triv_B (hMB2 : MB2_828) (hcard : Mathieu.StmtH13Card)
     intro b hb
     have hb' := (hmemBw b).mp hb
     have hyb : (((conjAct V y) b : ↥V) : G) = (y : G) * (b : G) * (y : G)⁻¹ :=
-      CFSG.QuasithinUnique.Setup.coe_conjAct_apply y b
+      F95gens_conjAct_apply y b
     have hyBB : ((y : G) * (b : G) * (y : G)⁻¹) ∈ B := hLUB _ hyLU _ hb'
     have hxbB : x * (b : G) * x⁻¹ ∈ B := hxB _ hb'
     have hfy : ((fx (conjAct V y b) : ↥V) : G) = x * ((y : G) * (b : G) * (y : G)⁻¹) * x⁻¹ := by
       rw [hfx _ (by rw [hyb]; exact hBV (hxB _ hyBB)), hyb]
     have hyf : (((conjAct V y) (fx b) : ↥V) : G) =
         (y : G) * (x * (b : G) * x⁻¹) * (y : G)⁻¹ := by
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply, hfxB b hb']
+      rw [F95gens_conjAct_apply, hfxB b hb']
     rw [hmemUw]
     show ((((conjAct V y) (fx b) * (fx (conjAct V y b))⁻¹ : ↥V)) : G) ∈ U
     rw [Subgroup.coe_mul, Subgroup.coe_inv, hfy, hyf]

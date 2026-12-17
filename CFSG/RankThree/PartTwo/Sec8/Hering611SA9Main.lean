@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611SK1
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SImg2
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec8.Hering611SImg
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -108,7 +109,7 @@ theorem kF611A9FuseSym_of (h45 : Sec4.Item4_5) : KF611A9FuseSym := by
     rw [← h1]
     exact Subgroup.card_quotient_dvd_card _
   have hAL3 : IsPGroup 3 (A ⊓ L : Subgroup G) :=
-    Sec5.isPGroup_of_isElemAbelian (Sec5.isElemAbelian_of_le hAe inf_le_left)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (Sec5.isElemAbelian_of_le hAe inf_le_left)
   have hEP : imageSub K (A ⊓ L) ≤ imageSub K (Sec11.sec11K L d) :=
     imageSub_mono C.toFrame611.inf_L_le_sec11K
   have hE9 : Nat.card (imageSub K (A ⊓ L)) = 9 := by
@@ -118,13 +119,13 @@ theorem kF611A9FuseSym_of (h45 : Sec4.Item4_5) : KF611A9FuseSym := by
   set D : Subgroup G := Subgroup.zpowers (k : G) ⊔ (A ⊓ L) with hD
   have hDK : D ≤ K := sup_le (Subgroup.zpowers_le.mpr k.2) hALK
   have hDA : D ≤ A := sup_le (Subgroup.zpowers_le.mpr hkA) inf_le_left
-  have hD3 : IsPGroup 3 D := Sec5.isPGroup_of_isElemAbelian (Sec5.isElemAbelian_of_le hAe hDA)
+  have hD3 : IsPGroup 3 D := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (Sec5.isElemAbelian_of_le hAe hDA)
   have hDimg : imageSub K D = Subgroup.zpowers (π k) ⊔ imageSub K (A ⊓ L) := by
     rw [hD, imageSub_sup (Subgroup.zpowers_le.mpr k.2) hALK, imageSub_zpowers]
   have hnorm : wb ∈ Subgroup.normalizer
       (imageSub K D : Set (K ⧸ aschbacherSolvableCore 3 K)) := by
     rw [hDimg]
-    exact mem_normalizer_of_conj_mem hwb1
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hwb1
   obtain ⟨w, hwN, hwπ⟩ := exists_lift_normalizer hDK hD3 hnorm
   set kk : K := w * k * w⁻¹ with hkk
   have hkkG : (kk : G) = (w : G) * k * (w : G)⁻¹ := rfl

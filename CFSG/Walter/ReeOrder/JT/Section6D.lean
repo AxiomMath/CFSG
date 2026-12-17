@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section6C
 public import CFSG.Walter.ReeOrder.JT.Section4IF
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -70,7 +73,7 @@ theorem exists_odd_normal_of_kleinFour {N V : Subgroup X} (hV : IsKleinFour V) (
     have hcop : Nat.Coprime 4 (orderOf y) := by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
       exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hyodd)
-    exact ⟨⟨y, hyN⟩, mem_of_pow_mem_of_coprime h4 h1 hcop, rfl⟩
+    exact ⟨⟨y, hyN⟩, mem_of_coprime_pow_pow h4 h1 hcop, rfl⟩
 
 end General
 
@@ -242,7 +245,7 @@ theorem exists_P
   refine ⟨P, fun x hx => ?_, hPM.trans hMN, hPp, fun g hg => ?_, hmem, k, hk, hPcard⟩
   · obtain ⟨n, hn⟩ := hXp ⟨x, hx⟩
     exact hmem x (Subgroup.le_normalizer hx) n (by simpa using congrArg Subtype.val hn)
-  · refine mem_normalizer_of_conj_mem fun y hy => ?_
+  · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨n, hn⟩ := hPp ⟨y, hy⟩
     have hyn : y ^ h.p ^ n = 1 := by simpa using congrArg Subtype.val hn
     refine hPmem _ ((Subgroup.mem_normalizer_iff.mp (hMn g hg) y).mp (hPM hy)) n ?_
@@ -260,8 +263,8 @@ theorem exists_pow_eq_one_not_mem {X : Subgroup G} (hXp : IsPGroup h.p X)
     have : Nat.card (X.subgroupOf S) = Nat.card S := by rw [h0, Subgroup.card_top]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXS).toEquiv] at this
     exact (hlt S).ne this
-  obtain ⟨y, hyN, hyX⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt')
-  refine ⟨y, mem_normalizer_of_conj_mem fun x hx => ?_, ?_, fun h0 => hyX ?_⟩
+  obtain ⟨y, hyN, hyX⟩ := exists_mem_notMem_of_lt (hnc _ hlt')
+  refine ⟨y, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_, ?_, fun h0 => hyX ?_⟩
   · have h1 := (Subgroup.mem_normalizer_iff.mp hyN ⟨x, hXS hx⟩).mp (by exact hx)
     rw [Subgroup.mem_subgroupOf] at h1
     simpa using h1
@@ -289,7 +292,7 @@ theorem exists_cube
     b.C ≤ Subgroup.normalizer (X : Set G)} with hSxdef
   have hRp : IsPGroup h.p b.R := IsPGroup.of_card (by rw [b.card_R, JTHyp.q_eq])
   have hRS : b.R ∈ Sx := ⟨hRp, le_rfl, Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun x hx => (b.R_comm_t hx)), mem_normalizer_of_conj_mem
+    (Subgroup.mem_centralizer_iff.mpr fun x hx => (b.R_comm_t hx)), CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     fun x hx => by rw [b.τ_inv x hx]; exact Subgroup.inv_mem _ hx, b.C_le_normalizer⟩
   obtain ⟨X, hXS, hXmax⟩ := Set.exists_max_image Sx (fun X => Nat.card X) (Set.toFinite Sx)
     ⟨b.R, hRS⟩
@@ -369,7 +372,7 @@ theorem exists_M₁
   have htR : h.t ∈ Subgroup.normalizer (b.R : Set G) := Subgroup.centralizer_le_normalizer _
     (Subgroup.mem_centralizer_iff.mpr fun x hx => (b.R_comm_t hx))
   have hτR : b.τ ∈ Subgroup.normalizer (b.R : Set G) :=
-    mem_normalizer_of_conj_mem fun x hx => by rw [b.τ_inv x hx]; exact Subgroup.inv_mem _ hx
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by rw [b.τ_inv x hx]; exact Subgroup.inv_mem _ hx
   have hRt : Nat.card (b.R ⊓ Subgroup.centralizer ({h.t} : Set G) : Subgroup G) = h.q := by
     rw [inf_eq_left.mpr (fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
       (b.R_comm_t hx)), b.card_R]
@@ -382,7 +385,7 @@ theorem exists_M₁
     have hxx : x * x = 1 := by
       calc x * x = x * x⁻¹ := by rw [← h1]
         _ = 1 := mul_inv_cancel x
-    exact Subgroup.mem_bot.mpr (eq_one_of_mul_self_of_odd hxx (Odd.of_dvd_nat
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_orderOf_of_mul_self hxx (Odd.of_dvd_nat
       (h.odd_card_of_isPGroup hp hRp) (Subgroup.orderOf_dvd_natCard _ hx.1)))
   obtain ⟨P, hRP, hPN, hPp, hPn, hPmem, k, hk, hPcard⟩ := b.exists_P hp hq5 hp3 hRp hR1 htR hτR
     b.C_le_normalizer b.t_mem_T b.τ_mem_T h.t_ne_one b.τ_ne_one (by rw [hRt, hRτ]; exact hq1)
@@ -393,7 +396,7 @@ theorem exists_M₁
   have hZN : ∀ {g : G}, g ∈ Subgroup.normalizer (X : Set G) →
       g ∈ Subgroup.normalizer (Z : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1,
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1,
       Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
     have hx' : g⁻¹ * x * g ∈ X := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
@@ -437,7 +440,7 @@ theorem exists_M₁
   have hX'N : X' ≤ Subgroup.normalizer (b.R : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [← hg]
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨z, hz, rfl⟩ := hy
     have hzx : z * x = x * z := ((Subgroup.mem_centralizer_iff.mp hz.1.2) x hx).symm
     refine ⟨z, hz, ?_⟩

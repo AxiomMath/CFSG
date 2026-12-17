@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec7OneDihedral
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,19 +35,6 @@ structure Endgame710 {X : Type} [Group X] [Finite X] (D : Set X) (M L : Subgroup
   L_D : ∀ l ∈ L, l ≠ 1 → l ∈ D
   L_TI : ∀ g : X, ∀ l ∈ L, l ≠ 1 → g * l * g⁻¹ ∈ L → ∀ l' ∈ L, g * l' * g⁻¹ ∈ L
   count65 : ∀ e ∈ D, e ∈ M → e ∉ L → Nat.card {l : X | l ∈ L ∧ e * l ∈ D} ≤ q
-
-theorem isPGroup_two_zpowers_of_mul_self {K : Type*} [Group K] {b : K} (hb : b * b = 1) :
-    IsPGroup 2 (Subgroup.zpowers b) := by
-  intro g
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have hb2 : b ^ 2 = 1 := by rw [pow_two]; exact hb
-  rw [Subgroup.coe_pow, ← hn, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hb2]
-
-theorem mem_smul_sylow_iff {H : Type*} [Group H] {p : ℕ} (P : Sylow p H) (g x : H) :
-    x ∈ (g • P : Sylow p H) ↔ g⁻¹ * x * g ∈ P :=
-  Subgroup.mem_pointwise_smul_iff_inv_smul_mem
 
 theorem exists_fixed_conj {X : Type} [Group X] [Finite X] (P : Subgroup X) (hP : IsPGroup 2 P)
     (Δ : Set X) (hΔ : ∀ s ∈ P, ∀ d ∈ Δ, s * d * s⁻¹ ∈ Δ) (hodd : Odd (Nat.card Δ)) :
@@ -177,7 +167,7 @@ theorem exists_conj_mem {d : X} (hd : d ∈ D) : ∃ g : X, g⁻¹ * d * g ∈ M
   obtain ⟨S', hS'⟩ := (isPGroup_two_zpowers_of_mul_self (h.sq_eq_one d hd)).exists_le_sylow
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq X S S'
   have hdS' : d ∈ (g • S : Sylow 2 X) := hS' (Subgroup.mem_zpowers d)
-  have hdS : g⁻¹ * d * g ∈ S := (mem_smul_sylow_iff S g d).1 hdS'
+  have hdS : g⁻¹ * d * g ∈ S := (mem_sylow_smul_iff_inv_mul_mul_mem S g d).1 hdS'
   exact ⟨g, h.mem_M_of_mem_sylow S hMS (by
     simpa [mul_assoc] using h.conj_mem d hd g⁻¹) hdS⟩
 

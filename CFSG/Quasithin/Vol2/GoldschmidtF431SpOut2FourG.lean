@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Four
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -30,8 +32,8 @@ theorem F431SpOutCore.T_le_normalizer_spQ (O : F431SpOutCore T Sb f N1 N2 I) (j 
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  exact ⟨fun hx => pCoreOf_conj_mem (O.T_le_spN j ht) hx, fun hx => by
-    have := pCoreOf_conj_mem ((spN N1 N2 j).inv_mem (O.T_le_spN j ht)) hx
+  exact ⟨fun hx => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (O.T_le_spN j ht) hx, fun hx => by
+    have := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj ((spN N1 N2 j).inv_mem (O.T_le_spN j ht)) hx
     rwa [show t⁻¹ * (t * x * t⁻¹) * t⁻¹⁻¹ = x by group] at this⟩
 
 namespace SpGSetup
@@ -91,7 +93,7 @@ theorem F431SpOutCore.exists_conj (O : F431SpOutCore T Sb f N1 N2 I)
   have hxN1 : x ∈ N1 := O.T_le₁ (O.S_le hx)
   have hxN2 : x ∈ N2 := O.T_le₂ (O.S_le hx)
   obtain ⟨i, hiI, ⟨m, hm, hmx⟩ | ⟨m, hm, hmx⟩⟩ := O.fusion x hx hxo
-  · have hiN : i ∈ N1 := O.T_le₁ (mem_centerOf_iff.mp (O.I_center i hiI)).1
+  · have hiN : i ∈ N1 := O.T_le₁ (A1c.mem_centerOf_iff.mp (O.I_center i hiI)).1
     refine ⟨i, hiI, isConj_iff.mpr ⟨m⁻¹, ?_⟩, ?_⟩
     · rw [← hmx]
       group
@@ -100,7 +102,7 @@ theorem F431SpOutCore.exists_conj (O : F431SpOutCore T Sb f N1 N2 I)
       have : (⟨i, hiN⟩ : ↥N1) = ⟨m, hm⟩ * ⟨x, hxN1⟩ * ⟨m, hm⟩⁻¹ := Subtype.ext hmx.symm
       rw [this, map_mul, map_mul, map_inv]
       group
-  · have hiN : i ∈ N2 := O.T_le₂ (mem_centerOf_iff.mp (O.I_center i hiI)).1
+  · have hiN : i ∈ N2 := O.T_le₂ (A1c.mem_centerOf_iff.mp (O.I_center i hiI)).1
     refine ⟨i, hiI, isConj_iff.mpr ⟨m⁻¹, ?_⟩, ?_⟩
     · rw [← hmx]
       group
@@ -118,8 +120,8 @@ theorem SpGSetup.not_conj_outC [Finite Mb] [Finite G] (S : SpGSetup N1 N2 b1 b2 
     (O : F431SpOutCore T Sb f N1 N2 I) :
     ∀ i ∈ I, ∀ j ∈ I, i ≠ j → ¬ IsConj (amalgamMap b1 b2 i) (amalgamMap b1 b2 j) := by
   intro i hi j hj hij hconj
-  have hiT : i ∈ T := (mem_centerOf_iff.mp (O.I_center i hi)).1
-  have hjT : j ∈ T := (mem_centerOf_iff.mp (O.I_center j hj)).1
+  have hiT : i ∈ T := (A1c.mem_centerOf_iff.mp (O.I_center i hi)).1
+  have hjT : j ∈ T := (A1c.mem_centerOf_iff.mp (O.I_center j hj)).1
   have hiN : i ∈ N1 := O.T_le₁ hiT
   have hjN : j ∈ N1 := O.T_le₁ hjT
   rw [amalgamMap_of_mem₁ b1 b2 hiN, amalgamMap_of_mem₁ b1 b2 hjN] at hconj
@@ -145,22 +147,6 @@ theorem SpGSetup.not_conj_outC [Finite Mb] [Finite G] (S : SpGSetup N1 N2 b1 b2 
   have h1 : j = w := huniq j ⟨hj, isConj_iff.mpr ⟨n'⁻¹, by rw [← hconj']; group⟩⟩
   have h2 : i = w := huniq i ⟨hi, IsConj.refl i⟩
   exact hij (h2.trans h1.symm)
-omit [Group Mb] in
-theorem conj_mem_centerOf_of_normalizer {X : Subgroup G} {n u : G}
-    (hn : n ∈ Subgroup.normalizer (X : Set G)) (hu : u ∈ centerOf X) :
-    n * u * n⁻¹ ∈ centerOf X := by
-  obtain hu1 := mem_centerOf_iff.mp hu
-  have hnX := Subgroup.mem_normalizer_iff.mp hn
-  rw [mem_centerOf_iff]
-  refine ⟨(hnX u).mp hu1.1, fun t ht => ?_⟩
-  have ht' : n⁻¹ * t * n ∈ X := by
-    refine (hnX (n⁻¹ * t * n)).mpr ?_
-    rw [show n * (n⁻¹ * t * n) * n⁻¹ = t by group]
-    exact ht
-  have := hu1.2 _ ht'
-  calc t * (n * u * n⁻¹) = n * ((n⁻¹ * t * n) * u) * n⁻¹ := by group
-    _ = n * (u * (n⁻¹ * t * n)) * n⁻¹ := by rw [this]
-    _ = n * u * n⁻¹ * t := by group
 
 omit [Group Mb] in
 theorem mem_of_normalizes_sylow [Finite G] {Tf K₀ : Subgroup G} (hTf : IsSylowTwoOf Tf K₀) {x : G}
@@ -168,7 +154,7 @@ theorem mem_of_normalizes_sylow [Finite G] {Tf K₀ : Subgroup G} (hTf : IsSylow
     (hx2 : IsPGroup 2 (Subgroup.zpowers x)) : x ∈ Tf := by
   have hZN : Subgroup.zpowers x ≤ Subgroup.normalizer (Tf : Set G) := Subgroup.zpowers_le.mpr hxN
   have hp : IsPGroup 2 (Subgroup.zpowers x ⊔ Tf : Subgroup G) :=
-    CFSG.QuasithinUnique.Lin2.isPGroup_sup_of_le_normalizer hZN hx2 hTf.2.1
+    GM22.CaseA3.isPGroup_sup_two hZN hx2 hTf.2.1
   have hle : (Subgroup.zpowers x ⊔ Tf : Subgroup G) ≤ K₀ :=
     sup_le (Subgroup.zpowers_le.mpr hxK) hTf.le
   have hcard : Nat.card (Subgroup.zpowers x ⊔ Tf : Subgroup G) ≤ Nat.card Tf := by
@@ -230,7 +216,7 @@ theorem SpGSetup.sylow_Tf_four [Finite Mb] [Finite G] {i0 i1 : Mb}
     have e' : b2 ⟨f, hfN2⟩ = b1 ⟨f, hfN1⟩ := (S.comp.agree f hfN1 hfN2).symm
     rw [e, e'] at h
     exact h
-  have hβ1 : ∀ r ∈ I, r ∈ N1 := fun r hr => hC.T_le₁ (mem_centerOf_iff.mp (hC.I_center r hr)).1
+  have hβ1 : ∀ r ∈ I, r ∈ N1 := fun r hr => hC.T_le₁ (A1c.mem_centerOf_iff.mp (hC.I_center r hr)).1
   have hβa : ∀ (r : Mb) (hr : r ∈ N1), amalgamMap b1 b2 r = b1 ⟨r, hr⟩ := fun r hr =>
     amalgamMap_of_mem₁ b1 b2 hr
   have hff : f * f = 1 := by rw [← sq]; exact hC.f_sq
@@ -240,17 +226,17 @@ theorem SpGSetup.sylow_Tf_four [Finite Mb] [Finite G] {i0 i1 : Mb}
       IsConj (amalgamMap b1 b2 r) fg := by
     intro x hxC hxN r hr hmove
     have hrN1 : r ∈ N1 := hβ1 r hr
-    have hrT : r ∈ T := (mem_centerOf_iff.mp (hC.I_center r hr)).1
+    have hrT : r ∈ T := (A1c.mem_centerOf_iff.mp (hC.I_center r hr)).1
     have hrZ : r ∈ centerOf (spTf T f) := by
-      rw [mem_centerOf_iff]
-      refine ⟨⟨hrT, ?_⟩, fun t ht => (mem_centerOf_iff.mp (hC.I_center r hr)).2 t ht.1⟩
+      rw [A1c.mem_centerOf_iff]
+      refine ⟨⟨hrT, ?_⟩, fun t ht => (A1c.mem_centerOf_iff.mp (hC.I_center r hr)).2 t ht.1⟩
       apply Subgroup.mem_centralizer_singleton_iff.mpr
-      exact ((mem_centerOf_iff.mp (hC.I_center r hr)).2 f hfT).symm
+      exact ((A1c.mem_centerOf_iff.mp (hC.I_center r hr)).2 f hfT).symm
     have hβrZ : amalgamMap b1 b2 r ∈ centerOf B := by
       rw [hB, subImg_centerOf hb hTf1, hβa r hrN1]
       exact mem_subImg_of_mem b1 hrN1 hrZ
     have hwZ : x * amalgamMap b1 b2 r * x⁻¹ ∈ centerOf B :=
-      conj_mem_centerOf_of_normalizer hxN hβrZ
+      F112R.St84.conj_mem_centerOf_tor hxN hβrZ
     rw [hB, subImg_centerOf hb hTf1] at hwZ
     obtain ⟨z, hzN, hzZ, hzw⟩ := mem_subImg.mp hwZ
     have hconj : IsConj (amalgamMap b1 b2 r) (b1 ⟨z, hzN⟩) := isConj_iff.mpr ⟨x, hzw.symm⟩
@@ -310,7 +296,7 @@ theorem SpGSetup.sylow_Tf_four [Finite Mb] [Finite G] {i0 i1 : Mb}
   obtain ⟨R, hBR, hR⟩ := exists_isSylowTwoOf_of_le (hsyl1.le.trans inf_le_right) hsyl1.2.1
   have hRB : R = B := by
     by_contra hne
-    obtain ⟨x, hxR, hxN, hxB⟩ := exists_mem_normalizer_not_mem hR.isPGroup hBR (Ne.symm hne)
+    obtain ⟨x, hxR, hxN, hxB⟩ := exists_mem_normalizer_not_mem_of_pGroup hR.isPGroup hBR (Ne.symm hne)
     have hxC : x ∈ Subgroup.centralizer ({fg} : Set G) := hR.le hxR
     have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
       hR.isPGroup.to_le (Subgroup.zpowers_le.mpr hxR)
@@ -318,7 +304,7 @@ theorem SpGSetup.sylow_Tf_four [Finite Mb] [Finite G] {i0 i1 : Mb}
     have hi1I := O.i1_mem
     have hi0N : i0 ∈ N1 := hβ1 i0 hi0I
     have hi1N : i1 ∈ N1 := hβ1 i1 hi1I
-    have hi1N2 : i1 ∈ N2 := hC.T_le₂ (mem_centerOf_iff.mp (hC.I_center i1 hi1I)).1
+    have hi1N2 : i1 ∈ N2 := hC.T_le₂ (A1c.mem_centerOf_iff.mp (hC.I_center i1 hi1I)).1
     by_cases c0 : x * amalgamMap b1 b2 i0 * x⁻¹ = amalgamMap b1 b2 i0
     · have hz0 : b1 ⟨i0, hi0N⟩ ∈ centerOf (perfectCore M1) :=
         map_mem_centerOf_perfectCore hb S.range1 hi0N O.i0_Z
@@ -390,7 +376,7 @@ theorem SpGSetup.out_false4 [Finite Mb] [Finite G] [IsSimpleGroup G] {i0 i1 : Mb
     exact hf1 (congrArg Subtype.val (hb (this.trans (map_one b1).symm)))
   have hso : orderOf s = 2 := orderOf_eq_prime hs2 hs1
   obtain ⟨i, hiI, -, hiφ⟩ := hC.exists_conj S.comp hsS hso
-  have hiT : i ∈ T := (mem_centerOf_iff.mp (hC.I_center i hiI)).1
+  have hiT : i ∈ T := (A1c.mem_centerOf_iff.mp (hC.I_center i hiI)).1
   have hiN : i ∈ N1 := hC.T_le₁ hiT
   rw [amalgamMap_of_mem₁ b1 b2 hiN, amalgamMap_of_mem₁ b1 b2 hsN] at hiφ
   obtain ⟨c, hc⟩ := isConj_iff.mp hiφ
@@ -406,7 +392,7 @@ theorem SpGSetup.out_false4 [Finite Mb] [Finite G] [IsSimpleGroup G] {i0 i1 : Mb
     show b1 ⟨t, htN⟩ ∈ Subgroup.centralizer ({u} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (commute_iff_of_injective hb hiN htN).mpr
-      ((mem_centerOf_iff.mp (hC.I_center i hiI)).2 t htT)
+      ((A1c.mem_centerOf_iff.mp (hC.I_center i hiI)).2 t htT)
   have h1 : Nat.card (subImg b1 T) ≤ twoPart (Subgroup.centralizer ({u} : Set G)) :=
     card_le_twoPart hTg_le hSyl.2.1
   have h2 : twoPart (Subgroup.centralizer ({u} : Set G)) =
@@ -417,7 +403,7 @@ theorem SpGSetup.out_false4 [Finite Mb] [Finite G] [IsSimpleGroup G] {i0 i1 : Mb
       twoPart (Subgroup.centralizer ({b1 ⟨f, hfN1⟩} : Set G)) := hTfSyl.card_eq
   have h4 : Nat.card (spTf T f) < Nat.card T := by
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne inf_le_left fun h => hC.f_not_central ?_)
-    rw [mem_centerOf_iff]
+    rw [A1c.mem_centerOf_iff]
     refine ⟨hfT, fun t ht => ?_⟩
     have : t ∈ spTf T f := by
       rw [h]

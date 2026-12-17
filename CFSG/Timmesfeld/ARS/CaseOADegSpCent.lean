@@ -121,7 +121,7 @@ theorem conjSub_mem_deltaSet {F : Type} [Field F] {Φ : StatedSp 2 F →* G}
   · obtain ⟨v, X', hX'T, hv, rfl⟩ := exists_isTransGroup hΔ hX₁
     have hLv := hL v X' hX'T hv hX
     have hconj : conjSub (X'.map Φ) (Φ z₀) = (conjSub X' z₀).map Φ :=
-      ModelRank.conjSub_map Φ X' z₀
+      CaseH.conjSub_map Φ X' z₀
     have hmem : conjSub (X'.map Φ) (Φ z₀) ∈ leviSet R A A₀ :=
       Levi.conjSub_mem_leviSet_of_mem_levi hR hX.1 hzl
     refine hD.sec12.mem_deltaSet_of_forall_commuting hB hmem fun Y hY => ?_

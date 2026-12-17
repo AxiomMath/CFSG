@@ -173,3 +173,16 @@ theorem sl2_semilinear_exchanged_root_compatibility (σ : K ≃+* K) (a b : Kˣ)
   simp only [Matrix.mul_assoc]
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
+open CFSG.RankThree.Classical
+open scoped MatrixGroups commutatorElement
+variable {L : Type} [Field L]
+
+public theorem _root_.CFSG.RankThree.Chevalley.EvenF4QPlus.conjSL_injective (P : GL (Fin 2) L) : Function.Injective (conjSL P) := fun A B h => by
+  have h1 := congrArg (conjSL P⁻¹) h
+  rwa [← conjSL_mul, ← conjSL_mul, inv_mul_cancel, conjSL_one, conjSL_one] at h1
+
+end CFSG.GH74.GLS.Stage2.Bender.Thm1

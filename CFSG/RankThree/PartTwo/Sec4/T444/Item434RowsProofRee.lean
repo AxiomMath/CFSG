@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Ree
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -48,7 +51,7 @@ theorem exists_elemAbelian_centralizing (hK : Nat.card K = 3 ^ (2 * a + 1))
     exact Subtype.ext (by simpa using hE x x.2)⟩
   obtain ⟨T, hET⟩ := hE3.exists_le_sylow
   obtain ⟨⟨P, hP⟩, -, -, -⟩ := ReeModel.std_facts hK
-  obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq (MulEquiv.refl _) T P
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq (MulEquiv.refl _) T P
   have hT : (T : Subgroup _).map e'.toMonoidHom = ReeModel.stdU a K := he'.trans hP
   have hU1 := isElemAbelian_stdU1 (a := a) (K := K)
   refine ⟨(ReeModel.stdU1 a K).map e'.symm.toMonoidHom,
@@ -95,7 +98,7 @@ theorem false_of_ree
   obtain ⟨D₀, hD₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := ReeModel.stdU1 1 K) (n := 3)
     (by rw [hU1c]; norm_num)
   have hD : CFSG.Assembly.IsElemAbelian 3 (D₀.map (ReeModel.stdU1 1 K).subtype) :=
-    Source.isElemAbelian_of_le hU1 (Subgroup.map_subtype_le D₀)
+    Open.IsElemAbelian.mono hU1 (Subgroup.map_subtype_le D₀)
   have hD27 : Nat.card (D₀.map (ReeModel.stdU1 1 K).subtype) = 27 := by
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hD₀]
     norm_num
@@ -112,7 +115,7 @@ theorem false_of_ree
   obtain ⟨D, hDe, hDc, hDcomm⟩ := exists_elemAbelian_centralizing hK E hEe.2
   set F : Subgroup (MulAut Γ) := E.map (MulAut.conj : Γ →* MulAut Γ) with hF
   have hF9 : 9 ≤ Nat.card F := by
-    rw [hF, Subgroup.card_map_of_injective (Item434Kit.conj_injective_of_center_eq_bot hZΓ),
+    rw [hF, Subgroup.card_map_of_injective (conj_injective_of_center_bot hZΓ),
       hE9]
   have hB9 := hF9.trans (Item434Kit.card_le_card_inf_comap θ hEA)
   refine Item434Kit.false_of_fixed h hZ θ inf_le_left hB9 hDe (by rw [hDc]; norm_num) ?_

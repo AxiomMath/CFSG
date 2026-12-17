@@ -62,7 +62,7 @@ theorem memT_of_mem {t : Table} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) (hg : 
   rw [memT, Array.any_eq_true]
   refine ⟨k, hk, ?_⟩
   rw [getElem!_pos E k hk] at hkrep
-  exact (tblEq_iff_eq ht hkrep).2 rfl
+  exact (KS.Tbl.tblEq_iff_eq ht hkrep).2 rfl
 
 theorem mem_iff_memT {t : Table} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
     g ∈ K ↔ memT n E t = true :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.KernelComponentRoots
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -55,20 +56,12 @@ theorem frameTorusElt_conj_pinnedX
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-theorem frameTorus_exists_sq_eq [Finite K] [CharP K 2] (u : Kˣ) : ∃ a : Kˣ, a ^ 2 = u := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj : Function.Injective fun a : Kˣ => a ^ 2 := fun a b hab => by
-    have h := congrArg (fun x : Kˣ => (x : K)) hab
-    simp only [Units.val_pow_eq_pow_val] at h
-    exact Units.ext (frobenius_inj K 2 (by simpa only [frobenius_def] using h))
-  exact Finite.injective_iff_surjective.1 hinj u
-
 theorem frameTorus_exists_zpow_eq [Finite K] [CharP K 2] {n : ℤ} (hn : n = 2 ∨ n = 4)
     (u : Kˣ) : ∃ a : Kˣ, a ^ n = u := by
-  obtain ⟨b, hb⟩ := frameTorus_exists_sq_eq u
+  obtain ⟨b, hb⟩ := exists_sq_unit u
   rcases hn with rfl | rfl
   · exact ⟨b, by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, hb]⟩
-  · obtain ⟨a, ha⟩ := frameTorus_exists_sq_eq b
+  · obtain ⟨a, ha⟩ := exists_sq_unit b
     refine ⟨a, ?_⟩
     rw [show (4 : ℤ) = ((2 * 2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_mul, ha, hb]
 

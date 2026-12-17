@@ -15,7 +15,6 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd.Basic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
@@ -31,6 +30,7 @@ public import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
 public import CFSG.RankThree.SubgroupLists.UnitaryThreeFamily
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 open CFSG.Open
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4)
@@ -108,7 +108,7 @@ theorem not_isCharTwoType_PSU_block_four [Fact p.Prime] [Finite K]
     (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hm : 1 ≤ m) :
     ¬ IsCharTwoType (StatedProj (StatedSU (4 + m) (p ^ f) K)) := by
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_unitaryFieldData h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hq : 1 ≤ p ^ f := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
   have hq' : Odd (p ^ f) := ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   have hneg : (-1 : K) ≠ 1 := fun h1 => h2 (by linear_combination -h1)
@@ -155,7 +155,7 @@ theorem false_of_statedPSU_odd (hS : Standing4 G) {n p f : ℕ} (hp : p ≠ 2)
   have : Fact p.Prime := ⟨hpp⟩
   have hqodd : Odd (p ^ f) := (hpp.odd_of_ne_two hp).pow
   by_cases hq3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := CFSG.ClassicalModels.eq_three_one_of_pow_eq_three hpp hf hq3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_eq_three hpp hf hq3
     have hK9 : Nat.card K = 9 := by rw [hcard]; norm_num
     have : CharP K 3 :=
       CFSG.SectionRank.ClassicalOdd.charP_of_card (f := 2) (by rw [hK9]; norm_num)

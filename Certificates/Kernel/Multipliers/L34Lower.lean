@@ -133,13 +133,13 @@ theorem walks : ∀ p ∈ walkWords, p.2 ∣ orderOf (PresentedGroup.mk
   have e6 : zTwo = rels.getD 0 [] ++ rels.getD 6 [] := by decide +kernel
   have e0 : zThree = wpow (rels.getD 0 [] ++ rels.getD 0 []) 1 := by decide +kernel
   obtain ⟨E₁, _, φ₁, τ₁, hτ₁, h₁⟩ := model (n := 4) (C := CFSG.KD.L34F4a.Cst)
-    (CFSG.Certificates.Mono.mono_sound (N := 960) rels (fun i => commWords (coverPairs i))
+    (CFSG.Certificates.Mono.mono_sound_proved (N := 960) rels (fun i => commWords (coverPairs i))
       relCodes_eq coverCodes_eq CFSG.KD.L34F4a.sQ pointsF4a) (by decide +kernel)
   obtain ⟨E₂, _, φ₂, τ₂, hτ₂, h₂⟩ := model (n := 4) (C := CFSG.KD.L34F4b.Cst)
-    (CFSG.Certificates.Mono.mono_sound (N := 960) rels (fun i => commWords (coverPairs i))
+    (CFSG.Certificates.Mono.mono_sound_proved (N := 960) rels (fun i => commWords (coverPairs i))
       relCodes_eq coverCodes_eq CFSG.KD.L34F4b.sQ pointsF4b) (by decide +kernel)
   obtain ⟨E₃, _, φ₃, τ₃, hτ₃, h₃⟩ := model (n := 3) (C := CFSG.KD.L34P3.Cst)
-    (CFSG.Certificates.Mono.mono_sound (N := 21) rels (fun i => commWords (coverPairs i))
+    (CFSG.Certificates.Mono.mono_sound_proved (N := 21) rels (fun i => commWords (coverPairs i))
       relCodes_eq coverCodes_eq CFSG.KD.L34P3.sQ pointsP3) (by decide +kernel)
   intro p hp
   simp only [walkWords, List.mem_cons, List.not_mem_nil, or_false] at hp

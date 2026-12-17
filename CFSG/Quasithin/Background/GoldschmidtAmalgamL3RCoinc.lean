@@ -56,7 +56,7 @@ theorem coincidence_even {m : ℕ} (hb : critDist (A ⊔ B) A B V = m + 1)
   have h01 : (graph (A ⊔ B) A B).Adj (p 0) (p 1) := hp.adj (i := 0) (by omega)
   have hmm : (graph (A ⊔ B) A B).Adj (p m) (p (m + 1)) := hp.adj (i := m) (by omega)
   have hV0 : Vv V (p 0) = V := by rw [hp0]; exact Vv_γ₀ h.natural.reduced.2.1
-  obtain ⟨x, hxV, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hcrit
+  obtain ⟨x, hxV, hxn⟩ := not_le_iff_exists_mem_notMem.1 hcrit
   have hx0 : x ∈ Vv V (p 0) := by rw [hV0]; exact hxV
   have hd1 : CosetGeom.dist (p 0) (p (m + 1)) ≤ m + 1 := by
     have := hp 0 (m + 1) (by omega) le_rfl
@@ -98,7 +98,7 @@ theorem coincidence_odd_I (hU : Nat.card (conjClosure V B) = 8) {m : ℕ}
   have hmm : (graph (A ⊔ B) A B).Adj (p m) (p (m + 1)) := hp.adj (i := m) (by omega)
   have hvm : vtype (p m) = false := vtype_eq_false_of_adj hmm.symm hodd
   have hV0 : Vv V (p 0) = V := by rw [hp0]; exact Vv_γ₀ h.natural.reduced.2.1
-  obtain ⟨x, hxV, hxn⟩ := IsConcreteLE.not_le_iff_exists.1 hcrit
+  obtain ⟨x, hxV, hxn⟩ := not_le_iff_exists_mem_notMem.1 hcrit
   have hx0 : x ∈ Vv V (p 0) := by rw [hV0]; exact hxV
   have hd1 : CosetGeom.dist (p 0) (p (m + 1)) ≤ m + 1 := by
     have := hp 0 (m + 1) (by omega) le_rfl
@@ -139,7 +139,7 @@ theorem coincidence_odd_II (hU : Nat.card (conjClosure V B) = 8) {m : ℕ}
   have hmm : (graph (A ⊔ B) A B).Adj (p m) (p (m + 1)) := hp.adj (i := m) (by omega)
   have hv1 : vtype (p 1) = true := vtype_eq_true_of_adj h01 hv0
   have hγt : vtype γ = false := vtype_eq_false_of_adj hγ hodd
-  obtain ⟨w, hwγ, hwn⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+  obtain ⟨w, hwγ, hwn⟩ := not_le_iff_exists_mem_notMem.1 hnot
   have hw : w ∈ Vv V (p (m + 1)) := Vv_le_Vv_of_adj hγ.symm hγt hwγ
   have hd1 : CosetGeom.dist (p 1) (p (m + 1)) ≤ m := by
     have := hp 1 (m + 1) (by omega) le_rfl

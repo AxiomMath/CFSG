@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F1Cartan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,27 +37,6 @@ theorem cj_eq_self {τ : Ω} {A : Subgroup Ω} (h : τ ∈ Subgroup.normalizer (
 
 theorem conj_mem_cj {τ : Ω} {A : Subgroup Ω} {a : Ω} (ha : a ∈ A) : τ * a * τ⁻¹ ∈ cj τ A :=
   ⟨a, ha, by simp [MulAut.conj_apply]⟩
-
-theorem exists_mul_of_normalizes {A E : Subgroup Ω} (hE : E ≤ Subgroup.normalizer (A : Set Ω)) {g : Ω}
-    (hg : g ∈ A ⊔ E) : ∃ a ∈ A, ∃ e ∈ E, g = a * e := by
-  let S : Subgroup Ω :=
-    { carrier := {g | ∃ a ∈ A, ∃ e ∈ E, g = a * e}
-      one_mem' := ⟨1, A.one_mem, 1, E.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, e, he, rfl⟩ ⟨a', ha', e', he', rfl⟩
-        have h1 : e * a' * e⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.1 (hE he) a').1 ha'
-        refine ⟨a * (e * a' * e⁻¹), A.mul_mem ha h1, e * e', E.mul_mem he he', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨a, ha, e, he, rfl⟩
-        have h1 : e⁻¹ * a⁻¹ * e ∈ A := by
-          have := (Subgroup.mem_normalizer_iff.1 (hE (E.inv_mem he)) a⁻¹).1 (A.inv_mem ha)
-          simpa using this
-        refine ⟨e⁻¹ * a⁻¹ * e, h1, e⁻¹, E.inv_mem he, ?_⟩
-        group }
-  have hle : A ⊔ E ≤ S := sup_le (fun a ha => ⟨a, ha, 1, E.one_mem, by simp⟩)
-    (fun e he => ⟨1, A.one_mem, e, he, by simp⟩)
-  exact hle hg
 
 end Basic
 
@@ -124,25 +105,6 @@ section NotSwap
 
 variable {Ω : Type*} [Group Ω]
 
-theorem le_normalizer_of_commute {A B : Subgroup Ω} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set Ω) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ y ∈ B, ∀ a ∈ A, y * a * y⁻¹ = a := fun y hy a ha => by
-    rw [← hc a ha y hy, mul_inv_cancel_right]
-  intro h
-  constructor
-  · intro ha
-    rw [key x hx h ha]
-    exact ha
-  · intro ha
-    have h1 := key x⁻¹ (B.inv_mem hx) _ ha
-    have h2 : h = x * h * x⁻¹ := by
-      calc h = x⁻¹ * (x * h * x⁻¹) * x⁻¹⁻¹ := by group
-        _ = x * h * x⁻¹ := h1
-    rw [h2]
-    exact ha
-
 theorem isSolvable_proj {N₁ N₂ R₀ : Subgroup Ω} (hinf : N₁ ⊓ N₂ = ⊥)
     (hR₀ : R₀ ≤ Subgroup.normalizer (N₂ : Set Ω)) (hs : Group.IsSolvable ↥R₀) :
     Group.IsSolvable ↥((N₂ ⊔ R₀) ⊓ N₁) := by
@@ -156,7 +118,7 @@ theorem isSolvable_proj {N₁ N₂ R₀ : Subgroup Ω} (hinf : N₁ ⊓ N₂ = �
     intro z
     induction z using QuotientGroup.induction_on with
     | H x =>
-      obtain ⟨a, ha, b, hb, hx⟩ := exists_mul_of_normalizes hR₀ x.2
+      obtain ⟨a, ha, b, hb, hx⟩ := ABGTheoremB.exists_mul_of_mem_sup hR₀ x.2
       refine ⟨⟨b, hb⟩, ?_⟩
       show (QuotientGroup.mk (⟨b, Subgroup.mem_sup_right hb⟩ : ↥(N₂ ⊔ R₀)) :
           ↥(N₂ ⊔ R₀) ⧸ N₂.subgroupOf (N₂ ⊔ R₀)) = QuotientGroup.mk x
@@ -205,10 +167,10 @@ theorem not_swap {N₁ N₂ Y M T H : Subgroup Ω}
     have : x ∈ N₁ ⊓ N₂ := ⟨h1, h2⟩
     rw [hinf, Subgroup.mem_bot] at this
     exact this
-  have hN₁n : N₁ ≤ Subgroup.normalizer (N₂ : Set Ω) := le_normalizer_of_commute hc'
+  have hN₁n : N₁ ≤ Subgroup.normalizer (N₂ : Set Ω) := le_normalizer_of_elementwise_commute hc'
   have hXn₂ : N₁ ⊔ N₂ ≤ Subgroup.normalizer (N₂ : Set Ω) := sup_le hN₁n Subgroup.le_normalizer
   have hRs : Group.IsSolvable ↥(Y ⊔ T) :=
-    F1.isSolvable_sup_of_le_normalizer hY (F1.isSolvable_of_isPGroup_two hT) hTY
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hY (H13.S126T2.isSolvable_of_isPGroup hT) hTY
   have hR₀s : Group.IsSolvable ↥((Y ⊔ T) ⊓ (N₁ ⊔ N₂)) :=
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (inf_le_left : (Y ⊔ T) ⊓ (N₁ ⊔ N₂) ≤ Y ⊔ T))
@@ -241,14 +203,14 @@ theorem not_swap {N₁ N₂ Y M T H : Subgroup Ω}
     mem_normalizer_of_cj_eq (hP t ht)
   have hdec : ∀ r ∈ R₀, ∃ a ∈ P₁, ∃ b ∈ P₂, r = a * b := by
     intro r hr
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_normalizes (le_normalizer_of_commute hc) hr.2
+    obtain ⟨a, ha, b, hb, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (le_normalizer_of_elementwise_commute hc) hr.2
     refine ⟨a, ⟨?_, ha⟩, b, ⟨?_, hb⟩, rfl⟩
     · have := (N₂ ⊔ R₀).mul_mem (Subgroup.mem_sup_right hr) ((N₂ ⊔ R₀).inv_mem (Subgroup.mem_sup_left hb))
       simpa using this
     · have := (N₁ ⊔ R₀).mul_mem ((N₁ ⊔ R₀).inv_mem (Subgroup.mem_sup_left ha)) (Subgroup.mem_sup_right hr)
       simpa using this
   have hcP : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a := fun a ha b hb => hc a ha.2 b hb.2
-  have hP₂n : P₂ ≤ Subgroup.normalizer (P₁ : Set Ω) := le_normalizer_of_commute hcP
+  have hP₂n : P₂ ≤ Subgroup.normalizer (P₁ : Set Ω) := le_normalizer_of_elementwise_commute hcP
   have hYR₀ : Y ≤ R₀ := le_inf le_sup_left hYX
   have hR₀le : R₀ ≤ P₁ ⊔ P₂ := fun r hr => by
     obtain ⟨a, ha, b, hb, rfl⟩ := hdec r hr
@@ -261,7 +223,7 @@ theorem not_swap {N₁ N₂ Y M T H : Subgroup Ω}
     intro hle
     have hP₁N : N₁ ≤ P₁ := by
       intro a ha
-      obtain ⟨p, hp, t, ht, hpt⟩ := exists_mul_of_normalizes hTn (hle ha)
+      obtain ⟨p, hp, t, ht, hpt⟩ := ABGTheoremB.exists_mul_of_mem_sup hTn (hle ha)
       have htX : t ∈ N₁ ⊔ N₂ := by
         have h1 : p ∈ N₁ ⊔ N₂ :=
           (sup_le_sup (inf_le_right : P₁ ≤ N₁) (inf_le_right : P₂ ≤ N₂)) hp
@@ -273,7 +235,7 @@ theorem not_swap {N₁ N₂ Y M T H : Subgroup Ω}
       have hap : a ∈ P₁ ⊔ P₂ := by
         rw [hpt]
         exact Subgroup.mul_mem _ hp (hR₀le htR₀)
-      obtain ⟨p₁, hp₁, p₂, hp₂, hpp⟩ := exists_mul_of_normalizes hP₂n hap
+      obtain ⟨p₁, hp₁, p₂, hp₂, hpp⟩ := ABGTheoremB.exists_mul_of_mem_sup hP₂n hap
       have h3 : p₂ ∈ N₁ := by
         have : p₂ = p₁⁻¹ * a := by rw [hpp]; group
         rw [this]

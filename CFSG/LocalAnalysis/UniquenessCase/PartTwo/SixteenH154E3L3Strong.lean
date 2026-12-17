@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoBar2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC7SixtyTwoComp
 public import CFSG.GroupTheory.IsComponentOfMap
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -21,7 +22,7 @@ private theorem s16h_e3_not_isMulCommutative_of_isL3 {Y : Type} [Group Y] [Finit
     (h : IsL3 Y 1) : ¬ IsMulCommutative Y := by
   intro hcomm
   have : IsMulCommutative Y := hcomm
-  have : IsSimpleGroup Y := isSimpleGroup_of_isL3 h
+  have : IsSimpleGroup Y := s168e3_isSimpleGroup_of_isL3 h
   have hp : (Nat.card Y).Prime := Group.is_simple_iff_prime_card.mp inferInstance
   rw [card_eq_of_isL3 h] at hp
   norm_num at hp
@@ -70,7 +71,7 @@ private theorem s16h_e3_frame_components {W : Type} [CommGroup W] [Finite W]
       refine ⟨t⁻¹ * x * t, X.mul_mem (X.mul_mem (X.inv_mem htX) hx) htX, ?_⟩
       simp [MulAut.conj_apply, mul_assoc]
   have hL'c : IsComponentOf L' X := by
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj t) hLc
+    have h := WeakClosure81.fourFive_isComponentOf_map (MulAut.conj t) hLc
     rwa [hXconj, hL'] at h
   have hL'3 : IsL3 ↥L' 1 :=
     CFSG.Blueprint.LieModel.of_mulEquiv
@@ -92,7 +93,7 @@ private theorem s16h_e3_frame_components {W : Type} [CommGroup W] [Finite W]
   have hXnormC : X ≤ Subgroup.normalizer
       (Subgroup.centralizer ((L ⊔ L' : Subgroup (MulAut W)) : Set (MulAut W)) :
         Set (MulAut W)) :=
-    hXnormS.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup
+    hXnormS.trans (normalizer_le_centralizer_normalizer
       (L ⊔ L'))
   have hKnorm : X ≤ Subgroup.normalizer (K : Set (MulAut W)) :=
     (le_inf Subgroup.le_normalizer hXnormC).trans Subgroup.inf_normalizer_le_normalizer_inf
@@ -176,13 +177,13 @@ theorem s16h_e3_l3_K_strong (D : Data G) (S : s16h_Std D) {V₀ V L : Subgroup G
     s16h_e3_frame_components F hL hcomp hK
   obtain ⟨K₁, hK₁mem, hK₁bar, -⟩ := exists_calC_cover_of_simple_component
     (D := D) (V₀ := V₀) (V := V) (hV := h.hyp151.isElemAbelian) h.hyp16.hyp125 S.h127 S.h119
-    hcomp (isSimpleGroup_of_isL3 hL)
+    hcomp (s168e3_isSimpleGroup_of_isL3 hL)
   obtain ⟨K₂, hK₂mem, hK₂bar, -⟩ := exists_calC_cover_of_simple_component
     (D := D) (V₀ := V₀) (V := V) (hV := h.hyp151.isElemAbelian) h.hyp16.hyp125 S.h127 S.h119
-    hL'c (isSimpleGroup_of_isL3 hL'3)
+    hL'c (s168e3_isSimpleGroup_of_isL3 hL'3)
   obtain ⟨K₃, hK₃mem, hK₃bar, -⟩ := exists_calC_cover_of_simple_component
     (D := D) (V₀ := V₀) (V := V) (hV := h.hyp151.isElemAbelian) h.hyp16.hyp125 S.h127 S.h119
-    hKc (isSimpleGroup_of_isL3 hK)
+    hKc (s168e3_isSimpleGroup_of_isL3 hK)
   have hb₁ : IsL3 (Bar2 K₁) 1 :=
     s16h_e3_bar2_of_calC (M := D.M) h.hyp151.isElemAbelian hMs (A3.subnormal_le hK₁mem.1)
       hK₁mem.2.2 (by rw [hK₁bar]; exact hL)

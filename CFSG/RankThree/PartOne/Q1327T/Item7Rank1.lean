@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.RankThree.PartOne.KFR4.At
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -20,11 +21,11 @@ theorem row8U3At_leaf7_zero : Row8U3At (K133.leaf7 0) := by
   have hp := h.prime
   have hp2 : p ≠ 2 := by have := h.five_le; omega
   obtain ⟨A, hAel, hAcard⟩ := h.exists_image
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A (r := 1) hv e0
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 1) hv e0
   rw [hq2] at hmod
   obtain ⟨-, F, _, _, _, -, ⟨e⟩⟩ := S15K.exists_mulEquiv_sl2_of_model hmod
   have hrk := KFR4.pRank_le_one_of_equiv_sl2 hp hp2 e
-  have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt A hAel hAcard
+  have h2 := le_pRank_of_elementaryAbelian hp.one_lt A hAel hAcard
   omega
 
 theorem row8U3At_leaf7_one :

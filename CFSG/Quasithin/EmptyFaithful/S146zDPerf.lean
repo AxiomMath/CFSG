@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zDBase
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,15 +15,6 @@ namespace CFSG.Quasithin.ThreeD
 section AutFix
 
 variable {W : Type*} [Group W] [Finite W]
-
-theorem card_mulAut_eight (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1)
-    (h8 : Nat.card W = 8) : Nat.card (MulAut W) = 168 := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hsq (n := 3)
-    (by rw [h8]; norm_num)
-  rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
-  simp [Fin.prod_univ_succ]
 
 theorem card_stabilizer_mulAut (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1)
     (h8 : Nat.card W = 8) {w : W} (hw : w ≠ 1) :
@@ -50,7 +43,7 @@ theorem card_stabilizer_mulAut (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a
     omega
   have hidx := MulAction.index_stabilizer (MulAut W) w
   have hm := Subgroup.index_mul_card (MulAction.stabilizer (MulAut W) w)
-  rw [hidx, h7, card_mulAut_eight hcomm hsq h8] at hm
+  rw [hidx, h7, card_mulAut_of_card_eight hcomm hsq h8] at hm
   omega
 
 theorem perfect_aut_fix (hcomm : ∀ a b : W, a * b = b * a) (hsq : ∀ a : W, a ^ 2 = 1)
@@ -89,7 +82,7 @@ theorem CCtx.perf_trivial (c : CCtx T M K U₁ U₂ s) {P : Subgroup G} (hP : �
   classical
   have hel := c.hSec.isElemAbelian_tilde
   have hcommW : ∀ x y : ↥(tildeOf Zz U₁), x * y = y * x := fun x y =>
-    Subtype.ext (isElemAbelian_comm hel x.2 y.2)
+    Subtype.ext (StandardType.a8nr_comm_of_mem hel x.2 y.2)
   have hsqW : ∀ x : ↥(tildeOf Zz U₁), x ^ 2 = 1 := fun x =>
     Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel x.2)
   have hUZ : U₁ ≤ Subgroup.normalizer (Zz : Set G) := c.hSec.norm
@@ -129,7 +122,7 @@ theorem CCtx.exists_decomp_sup (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ 
   have hcommU : ∀ x ∈ uOfL22 T M, ∀ y ∈ uOfL22 T M, x * y = y * x := fun x hx y hy =>
     S.comm_of_mem_conjClosure hx hy
   have hN₁₂ : U₁ ≤ Subgroup.normalizer (U₂ : Set G) :=
-    le_normalizer_of_forall_commute fun x hx y hy => hcommU x (c.hU₁U hx) y (c.hU₂U hy)
+    CFSG.q_normalizes_of_comm fun x hx y hy => hcommU x (c.hU₁U hx) y (c.hU₂U hy)
   have hw' : w ∈ ((U₁ ⊔ U₂ : Subgroup G) : Set G) := hw
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN₁₂] at hw'
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hw'
@@ -148,9 +141,9 @@ theorem CCtx.perf_trivial_UK (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
   have hcommU : ∀ x ∈ uOfL22 T M, ∀ y ∈ uOfL22 T M, x * y = y * x := fun x hx y hy =>
     S.comm_of_mem_conjClosure hx hy
   have hP₂ : ∀ p ∈ P, conjSub p U₂ = U₂ := fun p hp =>
-    c.conjSub_U₂ S (hPK hp) (hPU hp) (hPZ hp) (conjSub_eq_of_mem_normalizer (hPU₁ hp))
+    c.conjSub_U₂ S (hPK hp) (hPU hp) (hPZ hp) (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hPU₁ hp))
   have hP₂' : ∀ p ∈ P, p ∈ Subgroup.normalizer (U₂ : Set G) := fun p hp =>
-    mem_normalizer_of_conjSub_eq (hP₂ p hp)
+    SBc13.mem_normalizer_of_conjSub_eq_self (hP₂ p hp)
   have hPU₂ : P ≤ Subgroup.normalizer (U₂ : Set G) := fun p hp => hP₂' p hp
   obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := c.exists_decomp_sup S ha
   have hcomp : ∀ p ∈ P, p * a₁ * p⁻¹ * a₁⁻¹ ∈ Zz ∧ p * a₂ * p⁻¹ * a₂⁻¹ ∈ Zz := by
@@ -191,7 +184,7 @@ theorem CCtx.perf_trivial_UK (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
         rw [hP', conjSub_commutator, hP]
       have hP'Z : P' ≤ Subgroup.normalizer (Zz : Set G) := by
         have := conjSub_le_normalizer (g := s⁻¹) hPZ
-        rwa [conjSub_eq_of_mem_normalizer (Subgroup.inv_mem _ hsZ)] at this
+        rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hsZ)] at this
       have hP'U : P' ≤ Subgroup.normalizer (U₁ : Set G) := by
         have h1 := conjSub_le_normalizer (g := s⁻¹) hPU₂
         have e : conjSub s⁻¹ U₂ = U₁ := by rw [c.hU₂, conjSub_conjSub_inv]
@@ -220,8 +213,8 @@ theorem CCtx.perf_trivial_UK (S : Setting146 G T M) (c : CCtx T M K U₁ U₂ s)
       have hpa'Z : s⁻¹ * p * s ∈ Subgroup.normalizer (Zz : Set G) :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hsZ) (hPZ hp)) hsZ
       have hpa'U₁ : conjSub (s⁻¹ * p * s) U₁ = U₁ :=
-        c.conjSub_s_inner S (hPK hp) (hPU hp) (hPZ hp) (conjSub_eq_of_mem_normalizer (hPU₁ hp))
-      have hcent' := c.centralizes_of_trivial₁ hpa'K hpa'Z (mem_normalizer_of_conjSub_eq hpa'U₁)
+        c.conjSub_s_inner S (hPK hp) (hPU hp) (hPZ hp) (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hPU₁ hp))
+      have hcent' := c.centralizes_of_trivial₁ hpa'K hpa'Z (SBc13.mem_normalizer_of_conjSub_eq_self hpa'U₁)
         (hP'triv _ hpK')
       have hcent : ∀ k ∈ K, p * k * p⁻¹ * k⁻¹ ∈ pCoreOf 2 K := by
         intro k hk

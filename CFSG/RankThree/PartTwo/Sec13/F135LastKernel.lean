@@ -1,18 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec13.F135LastDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG Subgroup
-
-theorem sl4_card_eq_card_mul_card_ker {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Surjective f) :
-    Nat.card G = Nat.card H * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
 
 @[expose] def sl4_iota {M : Type*} [Group M] (R K : Subgroup M) [R.Normal] (J : Subgroup (M ⧸ R))
     (hKJ : K.map (QuotientGroup.mk' R) = J) : ↥K →* ↥J :=
@@ -57,8 +52,8 @@ theorem sl4_card_ker_comp {G H : Type*} [Group G] [Group H] [Finite H]
       Nat.card (Subgroup.center H) * Nat.card ι.ker := by
   have hπ : Function.Surjective ((QuotientGroup.mk' (Subgroup.center H)).comp ι) :=
     (QuotientGroup.mk'_surjective _).comp hι
-  have e1 := sl4_card_eq_card_mul_card_ker ((QuotientGroup.mk' (Subgroup.center H)).comp ι) hπ
-  have e2 := sl4_card_eq_card_mul_card_ker ι hι
+  have e1 := card_eq_mul_card_ker ((QuotientGroup.mk' (Subgroup.center H)).comp ι) hπ
+  have e2 := card_eq_mul_card_ker ι hι
   have e3 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center H)
   have hpos : 0 < Nat.card (H ⧸ Subgroup.center H) := Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_left hpos

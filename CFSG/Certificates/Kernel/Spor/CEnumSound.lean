@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Spor.CEnum
 public import CFSG.Certificates.Kernel.Spor.KEnumSound
 public import CFSG.Sporadic.SuzRecog.ModelGroupsKit
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -25,7 +27,7 @@ theorem invCand_comp_get {a ai b bi : Array Nat} (ha : isInvA 1782 a ai = true)
     (invCand 1782 (compA 1782 a b))[x]! = bi[ai[x]!]! := by
   obtain ⟨ra, rai⟩ := rep_permOfArr ha
   obtain ⟨rb, rbi⟩ := rep_permOfArr hb
-  have hr := CFSG.Sporadic.SuzRecog.ModelGroups.rep_invCand (rep_compA ra rb)
+  have hr := Raw.rep_invCand (rep_compA ra rb)
   rw [hr.apply hx, rai.apply hx, rbi.apply (Fin.isLt _), mul_inv_rev, Equiv.Perm.mul_apply]
 
 theorem key_T {T TI Rho : Nat} (hTI : canonK 1782 11 (mask 11) (1782 * 11) TI = true)
@@ -35,8 +37,8 @@ theorem key_T {T TI Rho : Nat} (hTI : canonK 1782 11 (mask 11) (1782 * 11) TI = 
   unfold CFSG.Sporadic.SuzRecog.ModelGroupsCheck.conjA cKey
   rw [fp_eq_fpOf, hi]
   refine fpOf_congr fun x hx => ?_
-  rw [FpBfs.compA_get hx, FpBfs.compA_get hx, unpack_get hx, unpack_get (canon_lt hTI hx),
-    unpack_get (canon_lt hR (canon_lt hTI hx))]
+  rw [FpBfs.compA_get hx, FpBfs.compA_get hx, CertificateChecks.KernelSpor.S2307.upk_get hx, CertificateChecks.KernelSpor.S2307.upk_get (canon_lt hTI hx),
+    CertificateChecks.KernelSpor.S2307.upk_get (canon_lt hR (canon_lt hTI hx))]
 
 theorem key_S {G GI T TI Rho : Nat} (hGI : canonK 1782 11 (mask 11) (1782 * 11) GI = true)
     (hT : canonK 1782 11 (mask 11) (1782 * 11) T = true)
@@ -52,8 +54,8 @@ theorem key_S {G GI T TI Rho : Nat} (hGI : canonK 1782 11 (mask 11) (1782 * 11) 
   have h1 : pg 11 (mask 11) GI x < 1782 := canon_lt hGI hx
   have h2 : pg 11 (mask 11) TI (pg 11 (mask 11) GI x) < 1782 := canon_lt hTI h1
   have h3 := canon_lt hR h2
-  rw [FpBfs.compA_get hx, FpBfs.compA_get hx, invCand_comp_get hgi hti hx, unpack_get hx,
-    unpack_get h1, unpack_get h2, FpBfs.compA_get h3, unpack_get h3, unpack_get (canon_lt hT h3)]
+  rw [FpBfs.compA_get hx, FpBfs.compA_get hx, invCand_comp_get hgi hti hx, CertificateChecks.KernelSpor.S2307.upk_get hx,
+    CertificateChecks.KernelSpor.S2307.upk_get h1, CertificateChecks.KernelSpor.S2307.upk_get h2, FpBfs.compA_get h3, CertificateChecks.KernelSpor.S2307.upk_get h3, CertificateChecks.KernelSpor.S2307.upk_get (canon_lt hT h3)]
 
 theorem cenumK_sound {k cnt cap R Rho : Nat} {G GI T TI PL POS FP SRT SRI : Nat → Nat}
     {gens : Array (Array Nat)} {root rho : Array Nat}
@@ -77,8 +79,8 @@ theorem cenumK_sound {k cnt cap R Rho : Nat} {G GI T TI PL POS FP SRT SRI : Nat 
   unfold cenumHdK at hh
   simp only [bAnd_iff] at hh
   obtain ⟨hk0, hc0, hT0, hcR, hFP0, hG⟩ := hh
-  have hk0 := blt_true hk0
-  have hc0 := blt_true hc0
+  have hk0 := lt_of_blt hk0
+  have hc0 := lt_of_blt hc0
   have hT0 : T 0 = R := Nat.eq_of_beq_eq_true hT0
   have hFP0 : FP 0 = fpK 11 (mask 11) Rho := Nat.eq_of_beq_eq_true hFP0
   have hG : ∀ s < k, canonK 1782 11 (mask 11) (1782 * 11) (G s) = true ∧
@@ -106,19 +108,19 @@ theorem cenumK_sound {k cnt cap R Rho : Nat} {G GI T TI PL POS FP SRT SRI : Nat 
     simp only [strictB_eq, bAnd_iff] at h
     obtain ⟨c1, c2, a2, a3, a4, a5, ⟨a6, a7⟩, a8, -, a9⟩ := h
     refine ⟨c1, c2, a2, Nat.eq_of_beq_eq_true a3, fun h0 => ?_, fun s hs => ?_,
-      ⟨blt_true a6, Nat.eq_of_beq_eq_true a7⟩, blt_true a8, fun h1 => ?_⟩
+      ⟨lt_of_blt a6, Nat.eq_of_beq_eq_true a7⟩, lt_of_blt a8, fun h1 => ?_⟩
     · have hz : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun e => h0 (Nat.eq_of_beq_eq_true e)
       rw [hz] at a4
       simp only [bAnd_iff] at a4
       obtain ⟨b1, b2, b3⟩ := a4
-      refine ⟨blt_true b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
+      refine ⟨lt_of_blt b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
       have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using h1
       rw [hb] at b3
-      exact blt_true b3
+      exact lt_of_blt b3
     · have h := allN_spec a5 s hs
       simp only [bAnd_iff] at h
       obtain ⟨b1, b2, b3⟩ := h
-      refine ⟨blt_true b1, Nat.eq_of_beq_eq_true b2, ?_⟩
+      refine ⟨lt_of_blt b1, Nat.eq_of_beq_eq_true b2, ?_⟩
       by_cases hz : POS (k * i + s) = 0
       · exact Or.inl hz
       · have hz' : Nat.beq (POS (Nat.add (Nat.mul k i) s)) 0 = false :=
@@ -127,7 +129,7 @@ theorem cenumK_sound {k cnt cap R Rho : Nat} {G GI T TI PL POS FP SRT SRI : Nat 
         exact Or.inr (by simpa [Nat.ble_eq] using b3)
     · have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using h1
       rw [hb] at a9
-      exact blt_true a9
+      exact lt_of_blt a9
   have hinv : ∀ i < cnt, invCand 1782 (unpack 1782 11 (T i)) = unpack 1782 11 (TI i) ∧
       isInvA 1782 (unpack 1782 11 (T i)) (unpack 1782 11 (TI i)) = true :=
     fun i hi => invEqK_sound (sp i hi).2.2.1

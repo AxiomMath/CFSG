@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Normal0
 public import CFSG.GH74.Uniqueness.SU.SU1MaxClassShape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,20 +82,6 @@ theorem normal_of_between (h : NSetting Q a) {X : Subgroup P} (hAX : zpowers a �
 
 end NSetting
 
-theorem abelian_sup_of_commute {A B : Subgroup P} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
-    (hB : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hAB hy
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [← hAB a' ha' b hb]
-    _ = a * a' * (b * b') := by group
-    _ = a' * a * (b' * b) := by rw [hA a ha a' ha', hB b hb b' hb']
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [hAB a ha b' hb']
-    _ = a' * b' * (a * b) := by group
-
 variable [Finite P]
 
 theorem exists_setting (hp : p.Prime) (hP : IsPGroup p P) {Q : Subgroup P} [hQ : Q.Normal]
@@ -122,7 +112,7 @@ theorem exists_setting (hp : p.Prime) (hP : IsPGroup p P) {Q : Subgroup P} [hQ :
     set B : Subgroup P := A ⊔ zpowers c with hB
     have hBQ : B ≤ Q := sup_le hAQ (Subgroup.zpowers_le.mpr hcC.2)
     have hBab : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := by
-      refine abelian_sup_of_commute hAab ?_ ?_
+      refine comm_sup_of hAab ?_ ?_
       · rintro x ⟨m, rfl⟩ y ⟨n, rfl⟩
         exact ((Commute.refl c).zpow_zpow m n).eq
       · rintro x hx y ⟨m, rfl⟩
@@ -149,7 +139,7 @@ theorem exists_setting (hp : p.Prime) (hP : IsPGroup p P) {Q : Subgroup P} [hQ :
     have hAB : A < B := lt_of_le_of_ne le_sup_left (fun h => hcA (h ▸ Subgroup.mem_sup_right
       (Subgroup.mem_zpowers c)))
     have := hAmax B hBQ hBn hBab
-    have := card_lt_of_lt hAB
+    have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hAB
     omega
   have hcyc : IsCyclic A := isCyclic_of_no_normal_Ep2 hp hP hAab
     (fun E hE hEA hEel hEc => hstar E hE (hEA.trans hAQ) hEel hEc)
@@ -182,7 +172,7 @@ theorem exists_setting (hp : p.Prime) (hP : IsPGroup p P) {Q : Subgroup P} [hQ :
     have hg0p : g₀ ^ p = 1 := by
       apply Subtype.ext
       apply Subtype.ext
-      exact (isElemAbelian_iff.mp hE₀).2 _ (Subgroup.mem_subgroupOf.mp g₀.2)
+      exact (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE₀).2 _ (Subgroup.mem_subgroupOf.mp g₀.2)
     have hdvd : orderOf g₀ ∣ p := orderOf_dvd_of_pow_eq_one hg0p
     have hle := Nat.le_of_dvd hp.pos hdvd
     rw [hog, hcardS, hE₀c] at hle
@@ -234,17 +224,5 @@ theorem NSetting.normal_zpowers_pow {Q : Subgroup P} {a : P} (h : NSetting Q a) 
     rw [← conj_pow, hw, ← pow_mul, ← pow_mul, mul_comm]
   rw [← conj_zpow, h1]
   exact zpow_mem (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _) n
-
-omit [Finite P] in
-theorem conj_npow {y a : P} {u : ℕ} (hy : y * a * y⁻¹ = a ^ u) (n : ℕ) :
-    y ^ n * a * (y ^ n)⁻¹ = a ^ (u ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc y ^ (n + 1) * a * (y ^ (n + 1))⁻¹ = y ^ n * (y * a * y⁻¹) * (y ^ n)⁻¹ := by
-          rw [pow_succ]; group
-      _ = y ^ n * a ^ u * (y ^ n)⁻¹ := by rw [hy]
-      _ = (y ^ n * a * (y ^ n)⁻¹) ^ u := by rw [conj_pow]
-      _ = a ^ (u ^ (n + 1)) := by rw [ih, ← pow_mul, pow_succ]
 
 end CFSG.GH74.Uniqueness.SU.SU1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8NegCData
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E8NegCE6Iso
+import CFSG.Shared.HardMathSupport.Curtis.UnitaryLevi.ExcWeylWords
 
 public section
 
@@ -30,15 +31,6 @@ theorem addMonoidHom_apply_eq_sum_single {ι A : Type*} [Fintype ι] [DecidableE
     simp
   · simp [h]
 
-theorem wordW_inv_eq_reverse {τ : Tag} (l : List (Fin τ.rank)) :
-    (wordW τ l)⁻¹ = wordW τ l.reverse := by
-  induction l with
-  | nil => simp [wordW]
-  | cons a l ih =>
-    have e1 : wordW τ (a :: l) = simple τ a * wordW τ l := by simp [wordW]
-    have e2 : wordW τ [a] = simple τ a := by simp [wordW]
-    rw [e1, _root_.mul_inv_rev, ih, simple_inv, List.reverse_cons, wordW_append, e2]
-
 theorem r10_w_smul {w : WeylGroup Tag.E8}
     (hD : ∀ u : Fin Tag.E8.rank → ℤ, w • u = -((SeitzExcOpenRest6.Aux.wc1 *
       SeitzExcOpenRest6.Aux.wc2 * SeitzExcOpenRest6.Aux.wc3) • u))
@@ -52,7 +44,7 @@ theorem r10_conj_smul (k : Fin 13) {w : WeylGroup Tag.E8}
     (x : Fin Tag.E8.rank → ℤ) :
     ((wordW Tag.E8 (r10LineWord k))⁻¹ * w * wordW Tag.E8 (r10LineWord k)) • x = r10WAct k x := by
   rw [mul_smul, mul_smul, SeitzExcOpenRest6.Aux.wordW_smul_foldr_E8, r10_w_smul hD,
-    wordW_inv_eq_reverse, SeitzExcOpenRest6.Aux.wordW_smul_foldr_E8]
+    Curtis.NaturalModuleCensus.ExcCross.wordW_inv, SeitzExcOpenRest6.Aux.wordW_smul_foldr_E8]
   rfl
 
 theorem r10_mem_parabolicRoots_iff {α : Fin Tag.E8.rank → ℤ} :

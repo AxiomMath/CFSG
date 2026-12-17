@@ -12,6 +12,7 @@ import CFSG.RankThree.PartOne.S11c.OuterInner
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -40,7 +41,7 @@ theorem R847E3.exists_B₀_of_not_dvd_outer (hThin : PartTwo.ThinList13) {M : Su
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
   have hKY : CFSG.IsKGroup (Bar2 Y) :=
-    uc22br4_isKGroup_catalog_of_open ((hK.of_le hY.1.le).quotient (CFSG.pCore 2 ↥Y))
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open ((hK.of_le hY.1.le).quotient (CFSG.pCore 2 ↥Y))
   have hs : IsSimpleGroup (Bar2 Y) := (hThin (Bar2 Y) hKY hY.2.2 (PartTwo.s13_pCore_bar_eq_bot Y)
     fun r hr hr2 => PartTwo.s13_pRank_bar_le_one hthin hr hr2).1
   have hZ : center (Bar2 Y) = ⊥ := by

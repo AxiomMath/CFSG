@@ -151,14 +151,14 @@ theorem s15_Twelve_exists_config_caseI
     have hyM : y ∈ D.M := hy.2
     have h1 : y * v * y⁻¹ ∈ v1Sub D.M V₀ V hV L :=
       (Subgroup.mem_normalizer_iff.1
-        (s15_Infra_le_normalizer_v1Sub h.hyp151.hyp125 hV hyM) v).1 hv
+        (s15_LP_le_normalizer_v1Sub h.hyp151.hyp125 hV hyM) v).1 hv
     exact (v1Sub D.M V₀ V hV L).mul_mem h1 ((v1Sub D.M V₀ V hV L).inv_mem hv)
   have hYel : IsElemAbelian 2 (ySub15 D.M V₀ V hV L (wSub V₀ V hV L) k) := by
     refine (E3.isElemAbelian_conjSubgroup hV k).mono ?_
     intro x hx
     exact E3.conjSubgroup_mono_left k
       (sup_le (preTil_le V₀ V hV (wTil V₀ V hV L))
-        (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)) hx.1
+        (s15_LP_v1Sub_le h.hyp151.hyp125 hV)) hx.1
   have hKle : kSub15 D.M V₀ V hV L
       (ySub15 D.M V₀ V hV L (wSub V₀ V hV L) k) Z ≤ fSub15 D.M V₀ V hV L Z :=
     inf_le_left

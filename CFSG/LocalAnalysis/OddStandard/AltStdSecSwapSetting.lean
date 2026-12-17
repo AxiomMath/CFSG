@@ -30,7 +30,7 @@ theorem shapeTwo_mul_z (d : Cyc L Q z) {u : G} (hu : u ∈ centralizer ({z} : Se
       _ = z * (u * z) := mul_assoc _ _ _
   · intro hmem
     apply huL
-    have hzQ : z ∈ L ⊔ Q := mem_sup_right d.mem
+    have hzQ : z ∈ L ⊔ Q := Subgroup.mem_sup_right d.mem
     have := mul_mem hmem (inv_mem hzQ)
     simpa [mul_assoc] using this
   · rw [(Commute.mul_pow hcomm 2), hu2, hz2, one_mul]
@@ -77,7 +77,7 @@ theorem z_notMem_swapComplement (h : Setting G L n) (d : Cyc L Q z) {u : G}
     apply huL
     have : u = l⁻¹ * z := by rw [← hlw]; group
     rw [this]
-    exact mul_mem (inv_mem (mem_sup_left hl)) (mem_sup_right d.mem)
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left hl)) (Subgroup.mem_sup_right d.mem)
 
 theorem swapComplement_le_normalizer (h : Setting G L n) (d : Cyc L Q z) {u : G}
     (hu : u ∈ centralizer ({z} : Set G)) : L ⊔ zpowers u ≤ normalizer (L : Set G) :=
@@ -106,7 +106,7 @@ theorem centralizer_eq_swapComplement (h : Setting G L n) (d : Cyc L Q z) (hQ2 :
     · exact hLQ hc1
     · have : c = u * (u⁻¹ * c) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (mem_sup_right (mem_zpowers u))) (hLQ hc1)
+      exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers u))) (hLQ hc1)
   · exact sup_le (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
       (sup_le (le_centralizer_single h d) (zpowers_le.2 hu))
 
@@ -131,7 +131,7 @@ theorem rhoSwap_bijective (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q 
     rw [MonoidHom.mem_ker, rhoSwap_apply] at hs
     have hK := (rho_eq_one_iff e h.hn ⟨s, hSN s.2⟩).1 hs
     have hC : (s : G) ∈ centralizer ({z} : Set G) :=
-      (by rw [centralizer_eq_swapComplement h d hQ2 hu huL]; exact mem_sup_right s.2)
+      (by rw [centralizer_eq_swapComplement h d hQ2 hu huL]; exact Subgroup.mem_sup_right s.2)
     have hQs : (s : G) ∈ Q := by
       rw [← cent_inf_eq h d]
       exact ⟨hK, hC⟩
@@ -147,7 +147,7 @@ theorem rhoSwap_bijective (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q 
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hσ | hσ
     · have hmem : σ ∈ alternatingGroup (Fin n) := mem_alternatingGroup.2 hσ
       let l : L := e.symm ⟨σ, hmem⟩
-      refine ⟨⟨l, mem_sup_left l.2⟩, ?_⟩
+      refine ⟨⟨l, Subgroup.mem_sup_left l.2⟩, ?_⟩
       rw [rhoSwap_apply]
       have := rho_of_mem e h.hn l (Subgroup.le_normalizer l.2)
       rw [this]
@@ -163,9 +163,9 @@ theorem rhoSwap_bijective (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q 
           σ * (rho e h.hn ⟨u, AltStdBal.centralizer_le_normalizer h d hu⟩)⁻¹ := by
         rw [rho_of_mem e h.hn l hlN]
         simp [l]
-      refine ⟨⟨(l : G) * u, mul_mem (mem_sup_left l.2) (mem_sup_right (mem_zpowers u))⟩, ?_⟩
+      refine ⟨⟨(l : G) * u, mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right (mem_zpowers u))⟩, ?_⟩
       rw [rhoSwap_apply]
-      have : (⟨(l : G) * u, hSN (mul_mem (mem_sup_left l.2) (mem_sup_right (mem_zpowers u)))⟩ :
+      have : (⟨(l : G) * u, hSN (mul_mem (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right (mem_zpowers u)))⟩ :
           normalizer (L : Set G)) =
           ⟨l, hlN⟩ * ⟨u, AltStdBal.centralizer_le_normalizer h d hu⟩ := rfl
       rw [this, map_mul, hρl, inv_mul_cancel_right]
@@ -214,3 +214,27 @@ theorem false_of_caseII_or (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q
     exact false_of_caseII h d hQ2 hu' huL' hu2' e h1
 
 end CFSG.OddStandard.AltStdSec
+
+end
+
+namespace CFSG.OddStandard.AltStdCycTwo.Two
+open Subgroup
+open AltStdSec
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {u : G}
+
+omit [Finite G] in
+public theorem mem_or_mul_mem_of_mem_complement {u : G} (hu : u ∈ normalizer (L : Set G)) (hu2 : u ^ 2 = 1)
+    {c : G} (hc : c ∈ L ⊔ zpowers u) : c ∈ L ∨ c * u ∈ L := by
+  obtain ⟨l, hl, w, hw, rfl⟩ := (mem_sup_zpowers_iff_of_mem_normalizer hu).1 hc
+  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hw
+  obtain ⟨j, rfl | rfl⟩ := Int.even_or_odd' k
+  · left
+    rw [zpow_mul]
+    simpa [hu2] using hl
+  · right
+    rw [zpow_add, zpow_mul, zpow_one]
+    have hu1 : u * u = 1 := by rw [← pow_two, hu2]
+    simpa [hu2, mul_assoc, hu1] using hl
+
+end CFSG.OddStandard.AltStdCycTwo.Two

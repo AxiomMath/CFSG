@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ24
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,8 +37,6 @@ theorem exists_outside_comm : ∀ t : SigmaL2F4, (t ^ 3 = 1 ∧ t ≠ 1) →
     ∃ j : SigmaL2F4, (j ^ 2 = 1 ∧ j.right ≠ 1) ∧ j * t = t * j := by
   decide +kernel
 
-theorem eq_of_ne_one : ∀ a b : Multiplicative (ZMod 2), a ≠ 1 → b ≠ 1 → a = b := by decide
-
 end Sigma
 
 namespace SL3
@@ -49,13 +50,10 @@ theorem not_isRow0_b0 :
 
 end SL3
 
-theorem inv_eq_self_of_sq {i : G} (hi2 : i ^ 2 = 1) : i⁻¹ = i :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hi2)
-
 theorem sq_mul_eq_one_iff {j u : G} (hj : j ^ 2 = 1) (hu : u ^ 2 = 1) :
     (j * u) ^ 2 = 1 ↔ u * j = j * u := by
-  have hj' := inv_eq_self_of_sq hj
-  have hu' := inv_eq_self_of_sq hu
+  have hj' := inv_self_of_sq hj
+  have hu' := inv_self_of_sq hu
   rw [pow_two] at hj hu ⊢
   constructor
   · intro h
@@ -119,7 +117,7 @@ theorem mul_nel_inv_mem_K {h : G} (hh : h ∈ ruH M.T) (hK : h ∉ M.K) :
     rw [← map_inv, ← map_mul]
     rfl
   rw [e, SemidirectProduct.mul_right, SemidirectProduct.inv_right,
-    Sigma.eq_of_ne_one _ _ hr M.φ_nel_right, mul_inv_cancel]
+    eq_of_ne_one _ _ hr M.φ_nel_right, mul_inv_cancel]
 
 theorem conj_HC_of_mem_K {k x : G} (hk : k ∈ M.K) (hx : x ∈ M.HC) :
     x⁻¹ * (k * x * k⁻¹) ∈ ruU M.L M.T := by
@@ -178,7 +176,7 @@ theorem mk_eq_mk_iff {q q' : ruQ M.T} :
 theorem card_Qbar : Nat.card M.Qbar = 64 := by
   show Nat.card (↥(ruQ M.T) ⧸ M.UQ) = 64
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup M.UQ
-  rw [M.toRuData.card_Q, card_subgroupOf_of_le M.U_le_Q, M.toRuData.card_U] at h
+  rw [M.toRuData.card_Q, GH74.GLS.TwoThin.card_subgroupOf_eq M.U_le_Q, M.toRuData.card_U] at h
   norm_num at h
   omega
 
@@ -444,7 +442,7 @@ theorem card_centralizer_U {j : G} (hjH : j ∈ ruH M.T) (hK : j ∉ M.K) (hj2 :
   let f : CU.subgroupOf (ruU M.L M.T) →* Multiplicative (Fin 2 → F4) :=
     M.ψU.comp (CU.subgroupOf (ruU M.L M.T)).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hCU] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hCU] at h
   have hker : Nat.card f.ker = 2 := by
     refine Eq.trans ?_ M.toRuData.card_Z
     refine Nat.card_congr
@@ -503,7 +501,7 @@ theorem card_centralizer_U {j : G} (hjH : j ∈ ruH M.T) (hK : j ∉ M.K) (hj2 :
 omit [Finite G] in
 theorem conj_eq_mul_q0 {i : G} (hiH : i ∈ ruH M.T) (hi2 : i ^ 2 = 1) (x : ruQ M.T) :
     (x : G)⁻¹ * i * x = i * (((M.conjQ ⟨i, hiH⟩ x)⁻¹ * x : ruQ M.T) : G) := by
-  have hi' := inv_eq_self_of_sq hi2
+  have hi' := inv_self_of_sq hi2
   show (x : G)⁻¹ * i * x = i * ((i * x * i⁻¹)⁻¹ * x)
   rw [hi']
   have hii : i * i = 1 := by rw [← pow_two]; exact hi2
@@ -536,7 +534,7 @@ omit [Finite G] in
 theorem mk_fixQ {i : G} (hiH : i ∈ ruH M.T) (hi2 : i ^ 2 = 1) {q : ruQ M.T}
     (hq : (i * (q : G)) ^ 2 = 1) : (q : M.Qbar) ∈ M.fixQ hiH := by
   rw [M.mem_fixQ, M.actQ_mk, M.mk_eq_mk_iff]
-  have hi' := inv_eq_self_of_sq hi2
+  have hi' := inv_self_of_sq hi2
   have e : ((M.conjQ ⟨i, hiH⟩ q : ruQ M.T) : G)⁻¹ * q = (q : G) ^ 2 := by
     show (i * q * i⁻¹)⁻¹ * q = (q : G) ^ 2
     rw [hi', pow_two]
@@ -636,7 +634,7 @@ theorem conj_of_inv_coset {i : G} (hiH : i ∈ ruH M.T) (hK : i ∉ M.K) (hi2 : 
   have hj0 : (x : G)⁻¹ * i * x = i * q0 := M.conj_eq_mul_q0 hiH hi2 x
   obtain ⟨hj0H, hj0K, hj02⟩ := M.j0_props hiH hK hi2 x
   set j0 : G := (x : G)⁻¹ * i * x
-  have hj0i : j0⁻¹ = j0 := inv_eq_self_of_sq hj02
+  have hj0i : j0⁻¹ = j0 := inv_self_of_sq hj02
   have hu : (q0 : G)⁻¹ * q ∈ ruU M.L M.T := by
     have h : (q0 : M.Qbar) = (q : M.Qbar) := by rw [M.mk_q0 hiH x, hx]
     exact (M.mk_eq_mk_iff).mp h
@@ -703,3 +701,38 @@ theorem conj_of_inv_coset {i : G} (hiH : i ∈ ruH M.T) (hK : i ∉ M.K) (hi2 : 
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_inv_mul_V {G : Type} [Group G] [Finite G] (M : RuDataM G) {x0 s v : G}
+    (hx : x0 ^ 2 = 1) (hs : s ∈ ruS M.L) (hv : v ∈ ruV M.L) (hxs : (x0 * s) ^ 2 = 1) :
+    (x0 * (s * v)) ^ 2 = 1 ↔ x0 * v * x0⁻¹ = v := by
+  have h1 : x0 * s * x0⁻¹ = s⁻¹ := (burnsideJ27_j28_inv_iff hx).mp hxs
+  have hc : s * v = v * s := M.V_comm_S hv hs
+  have hv2 : v * v = 1 := by rw [← pow_two]; exact M.sq_eq_one_of_V hv
+  have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv2
+  rw [burnsideJ27_j28_inv_iff hx]
+  constructor
+  · intro h
+    have h2 : x0 * (s * v) * x0⁻¹ = (x0 * s * x0⁻¹) * (x0 * v * x0⁻¹) := by group
+    rw [h2, h1, mul_inv_rev, hvinv] at h
+    have hcs : s⁻¹ * v = v * s⁻¹ := by
+      have := congrArg (fun y => s⁻¹ * y * s⁻¹) hc
+      simpa [mul_assoc] using this.symm
+    calc x0 * v * x0⁻¹ = s * (s⁻¹ * (x0 * v * x0⁻¹)) := by group
+      _ = s * (v * s⁻¹) := by rw [h]
+      _ = s * (s⁻¹ * v) := by rw [hcs]
+      _ = v := by group
+  · intro h
+    have h2 : x0 * (s * v) * x0⁻¹ = (x0 * s * x0⁻¹) * (x0 * v * x0⁻¹) := by group
+    rw [h2, h1, h, mul_inv_rev, hvinv]
+    have hcs : s⁻¹ * v = v * s⁻¹ := by
+      have := congrArg (fun y => s⁻¹ * y * s⁻¹) hc
+      simpa [mul_assoc] using this.symm
+    exact hcs
+
+end CFSG.ASVolI

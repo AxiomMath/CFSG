@@ -61,3 +61,17 @@ variable (K : Type) [Field K]
   (UnipGL K S).map (rhoEquiv K)
 
 end CFSG.RankThree.GF2n.Smith81.A5Cube
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.A5Cube
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem mem_UnipGL_iff {S : Submodule K (Fin 6 → K)} {g : GL (Fin 6) K} :
+    g ∈ UnipGL K S ↔ (g : Matrix (Fin 6) (Fin 6) K).det = 1 ∧
+      (∀ v, (g : Matrix (Fin 6) (Fin 6) K).mulVec v - v ∈ S) ∧
+      ∀ s ∈ S, (g : Matrix (Fin 6) (Fin 6) K).mulVec s = s :=
+  Iff.rfl
+
+end CFSG.RankThree.GF2n.Smith81.A5Cube

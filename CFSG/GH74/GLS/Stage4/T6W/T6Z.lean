@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage4.T6W.T6Irr
 public import CFSG.GH74.GLS.Stage4.T6Inv
 public import CFSG.GH74.GLS.Stage4.T6W.T6Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage4.T6Aut3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -18,7 +23,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem z_not_mem_pGroup {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {P : Subgroup G}
     (hP : IsPGroup p ↥P) : N.z ∉ P := by
   intro hz
-  have := t6_odd_of_pGroup h.prime h.p_ne_two hP hz
+  have := odd_orderOf_of_isPGroup h.prime h.p_ne_two hP hz
   rw [h.sec5.loc.z_ord] at this
   exact absurd this (by decide)
 
@@ -31,7 +36,7 @@ theorem R₂_inf_K₁ {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) : R₂ N
   · rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases t2C_zpowers_cases h.ctx.zz (hle hx) with h1 | h1
+    rcases zpowers_cases h.ctx.zz (hle hx) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.1) (z_not_mem_pGroup h hpg)
   · exfalso
@@ -42,7 +47,7 @@ theorem t6_X₂_irr {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (Y : Subgr
   obtain ⟨F, iF, fF, φ, hcard, hinj, hrange, hz, hX, hX', hw, hHK⟩ := h.coord.coord₂
   have hodd : Odd (Nat.card F) := by rw [hcard]; exact h.sec5.loc.q₂_odd
   have hY' : Y ≤ (uSub F).map φ := hX ▸ hY
-  have := t6_irr_u hinj hodd hY' (fun t ht y hy => by
+  have := T6.t6_irr_u hinj hodd hY' (fun t ht y hy => by
     have : φ t ∈ N.H ⊓ N.K₂ := by rw [hHK]; exact Subgroup.mem_map_of_mem φ ht
     exact hH _ this.1 y hy)
   rwa [← hX] at this
@@ -129,7 +134,7 @@ theorem Cz_gen {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {Y : Subgroup G
     intro c
     apply hYc y hyR
     rw [hX]; exact Subgroup.mem_map_of_mem φ (sl2U_mem_uSub c)
-  obtain ⟨s, hs⟩ := t6_aut_X hinj hodd h3 hyK₂ hyX
+  obtain ⟨s, hs⟩ := T6.t6_aut_X hinj hodd h3 hyK₂ hyX
   have hx₀X : φ (sl2U s) ∈ N.X₂ := by rw [hX]; exact Subgroup.mem_map_of_mem φ (sl2U_mem_uSub s)
   have hx₀R : φ (sl2U s) ∈ Y := hXY hx₀X
   have hy₁R : (φ (sl2U s))⁻¹ * y ∈ Y := Y.mul_mem (Y.inv_mem hx₀R) hyR
@@ -162,7 +167,7 @@ theorem Cz_gen {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {Y : Subgroup G
   have hy₁1 : (φ (sl2U s))⁻¹ * y = 1 := by
     refine h.Rodd _ hy₁z (hYodd _ hy₁R) ?_
     intro k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.sec5.loc.K_comm k).1 hk
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' h.sec5.loc.K_comm k).1 hk
     calc (φ (sl2U s))⁻¹ * y * (a * b) = ((φ (sl2U s))⁻¹ * y * a) * b := by group
       _ = (a * ((φ (sl2U s))⁻¹ * y)) * b := by rw [hy₁K₁ a ha]
       _ = a * (((φ (sl2U s))⁻¹ * y) * b) := by group
@@ -175,7 +180,7 @@ theorem Cz_gen {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {Y : Subgroup G
 
 theorem R₂_Cz {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) :
     ∀ y ∈ R₂ N p, N.z * y * N.z⁻¹ = y → y ∈ N.X₂ :=
-  Cz_gen h (X₂_le_R₂ h) (fun _ hy => t6_odd_of_pGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) hy)
+  Cz_gen h (X₂_le_R₂ h) (fun _ hy => odd_orderOf_of_isPGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) hy)
     (fun _ hk _ hy => R₂_norm N p (K₁_le_M₂ h hk) hy) (R₂_inf_K₁ h) (R₂_cent h)
 
 theorem R₂_inv_comm {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) :

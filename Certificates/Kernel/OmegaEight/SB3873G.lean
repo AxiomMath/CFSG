@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.OmegaEight.SB3873T
 public import CFSG.Certificates.Kernel.O8.SBCenSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -40,7 +42,7 @@ open CFSG.KC.Enum CFSG.KC.SB CFSG.EvenSmallLie.OmegaEight.SpBranch CertificateCh
 theorem rowF_eq (k m x : ℕ) :
     rowF mulK nfEK nfAK (wLit.getD (16 * k + m - 16) 0) (lLit.getD k 0) x = FK k m x := by
   unfold rowF FK WK LK
-  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, fld_eq, fld_eq]
+  rw [show (65535 : ℕ) = 2 ^ 16 - 1 from rfl, CFSG.fld_eq_mod, CFSG.fld_eq_mod]
   rfl
 
 theorem MK_eqF (k m z : ℕ) :
@@ -62,7 +64,7 @@ theorem census_of {k m z : ℕ} {Q B : List ℕ} (h : CenB k m z Q B) :
   rw [← MK_eqF]
   refine sum_cenBlk fun s hs => ?_
   have := h s hs
-  rw [cen_strictB, cen_strictB, cen_strictB, cen_beq, decide_eq_true_eq] at this
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.cen_beq, decide_eq_true_eq] at this
   exact this
 
 theorem t1KillC_of_cen {k m z : ℕ} {n5 : Bool} {Q B : List ℕ} (hA : PartA k m z) (hC : CenC k m z Q B)

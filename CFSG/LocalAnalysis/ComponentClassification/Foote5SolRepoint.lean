@@ -1,13 +1,19 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolIdent
-public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolPsp4
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSolomonFamily
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitStep
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLBalance
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddFixedNormalizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitWeakMaximal
+public import CFSG.Quasithin.Background.Basic
+public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+public import CFSG.RankThree.LocalRank.SelectorCases
+public import CFSG.RankThree.PartOne.Assembly
+public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
+public import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 
 public section
 
@@ -77,8 +83,8 @@ theorem footePointedStep_of_gsWeakCorr {a b : G} {Y X : Subgroup G}
   have hTle : T ≤ centralizer ({a} : Set G) ⊓ Cb := hTcommon.1
   have hTpc : IsPComponent 2 (T.subgroupOf (centralizer ({a} : Set G) ⊓ Cb)) :=
     hTcommon.2
-  have hTperf : ⁅T, T⁆ = T := UnbalancedCorr.commutator_eq_of_isPComponent hTle hTpc
-  have hTne : T ≠ ⊥ := ne_bot_of_isQuasisimple (isQuasisimple_quotient_of_isPComponent hTle hTpc)
+  have hTperf : ⁅T, T⁆ = T := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hTle hTpc
+  have hTne : T ≠ ⊥ := SolMax.ne_bot_of_isQuasisimple_coreQuot (isQuasisimple_quotient_of_isPComponent hTle hTpc)
   have hTL : T ≤ twoLayerIn Cb :=
     hTB.trans (sup_le (le_twoLayerIn_of_isTwoComponentIn hB)
       (le_twoLayerIn_of_isTwoComponentIn hBa))

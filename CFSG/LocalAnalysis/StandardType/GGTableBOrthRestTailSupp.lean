@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -19,8 +23,8 @@ variable [DecidableEq ι]
 
 theorem gl_ext {x y : GL ι K} (h : ∀ v, (x : Matrix ι ι K) *ᵥ v = (y : Matrix ι ι K) *ᵥ v) :
     x = y :=
-  Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h]))
+  Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h]))
 
 theorem mul_mulVec (x y : GL ι K) (v : ι → K) :
     ((x * y : GL ι K) : Matrix ι ι K) *ᵥ v = (x : Matrix ι ι K) *ᵥ ((y : Matrix ι ι K) *ᵥ v) := by
@@ -142,37 +146,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_of_le_normalizer {N H : Subgroup G} (hle : H ≤ Subgroup.normalizer (N : Set G))
-    (hdisj : N ⊓ H = ⊥) : Nat.card (N ⊔ H : Subgroup G) = Nat.card N * Nat.card H := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun x : N × H => (⟨x.1 * x.2, Subgroup.mul_mem_sup x.1.2 x.2.2⟩ : (N ⊔ H : Subgroup G)))
-    ⟨fun x y hxy => ?_, fun z => ?_⟩)
-  · exact Subgroup.mul_injective_of_disjoint (disjoint_iff.mpr hdisj) (congrArg Subtype.val hxy)
-  · have hz : (z : G) ∈ (N : Set G) * (H : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left N H hle]
-      exact z.2
-    obtain ⟨a, ha, b, hb, hab⟩ := hz
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-
-theorem le_normalizer_of_commute {N H : Subgroup G} (h : ∀ x ∈ N, ∀ y ∈ H, x * y = y * x) :
-    H ≤ Subgroup.normalizer (N : Set G) := by
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h x hx y hy, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h _ hx y hy
-    have h2 : y * x = y * (y * x * y⁻¹) := by
-      calc y * x = y * x * y⁻¹ * y := by group
-        _ = y * (y * x * y⁻¹) := h1
-    rw [mul_left_cancel h2]
-    exact hx
-
 end Join
 
 variable [DecidableEq ι]
@@ -180,8 +153,8 @@ variable [DecidableEq ι]
 theorem card_sup_of_suppSub {S T : Set ι} (hST : Disjoint S T) {H H' : Subgroup (GL ι K)}
     (hH : H ≤ suppSub K S) (hH' : H' ≤ suppSub K T) :
     Nat.card (H ⊔ H' : Subgroup (GL ι K)) = Nat.card H * Nat.card H' := by
-  refine card_sup_of_le_normalizer
-    (le_normalizer_of_commute fun x hx y hy => commute_of_mem_suppSub hST (hH hx) (hH' hy)) ?_
+  refine inv_card_sup
+    (le_normalizer_of_elementwise_commute fun x hx y hy => commute_of_mem_suppSub hST (hH hx) (hH' hy)) ?_
   rw [eq_bot_iff]
   intro g hg
   rw [← inf_suppSub_eq_bot (K := K) hST]
@@ -270,13 +243,13 @@ theorem posGL_injective : Function.Injective (posGL (K := K) pos) := by
   rw [injective_iff_map_eq_one]
   intro T hT
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
   have h := congrArg (fun g : GL ι K => (g : Matrix ι ι K) *ᵥ Function.extend pos x 0) hT
   simp only [posGL_mulVec, Units.val_one, one_mulVec] at h
   funext j
   have h2 := congrFun h (pos j)
   rw [posLin_apply_pos, pos.injective.extend_apply] at h2
-  rw [Matrix.toLin'_apply, Units.val_one, Matrix.toLin'_apply, one_mulVec]
+  rw [Matrix.mulVecLin_apply, Units.val_one, Matrix.mulVecLin_apply, one_mulVec]
   rw [show Function.extend pos x 0 ∘ pos = x from
     funext fun i => pos.injective.extend_apply _ _ _] at h2
   exact h2

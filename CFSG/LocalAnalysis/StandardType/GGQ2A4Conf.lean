@@ -156,7 +156,7 @@ theorem word_ker (w : List (Fin 4)) {v : V} (hv : ∀ k, K.α k v = 0) : (w.map 
 @[expose] noncomputable def rootVec (γ : Fin 10) : V :=
   K.κ (ggA4Root γ)
 
-private theorem ggA4B_sum_single (u n : Fin 4 → ZMod 3) :
+public theorem ggA4B_sum_single (u n : Fin 4 → ZMod 3) :
     ggA4B u n = ∑ k, u k * ggA4B (Pi.single k 1) n := by
   change (∑ i, ∑ j, u i * ggA4C i j * n j) =
     ∑ k, u k * ggA4B (Pi.single k 1) n

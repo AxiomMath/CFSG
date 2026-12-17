@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153G93DFac
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,8 +84,8 @@ theorem exists_twoDataG (hS : A38TypesSimple) {H K T' : Subgroup (MulAut W)} (hK
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e₁ hst.comp₁.1
   have ha38 : A38Types ↥L₁ := a38Types_congr e₁ hst.a38
   have hsimple₁ : IsSimpleGroup ↥L₁ := hS _ ha38
-  have hnab₁ := nonab_of_quasisimple hquasi
-  have hcenter : Subgroup.center ↥L₁ = ⊥ := center_eq_bot_of_simple hnab₁
+  have hnab₁ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hquasi
+  have hcenter : Subgroup.center ↥L₁ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab₁
   have hinf : L₁ ⊓ L₂ = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hz1, hz2⟩

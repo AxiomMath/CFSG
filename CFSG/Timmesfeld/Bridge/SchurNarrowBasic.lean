@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -29,39 +31,6 @@ structure SylowBorelData (X : Type*) [Group X] (S : Subgroup X) : Prop where
       (∀ d ∈ D, ∀ a ∈ S, ∀ b ∈ S, β (d⁻¹ * a * d) (d⁻¹ * b * d) = β a b) →
       ∀ a ∈ S, ∀ b ∈ S, β a b = 0)
   center_card : 4 ≤ Nat.card {w : X // CentralIn S w}
-
-theorem mem_commutator_sylow_of_mem_commutator {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [hp : Fact p.Prime] (P : Sylow p G) {z : G} (hz : z ∈ Subgroup.center G)
-    (hzP : z ∈ (P : Subgroup G)) (hzc : z ∈ commutator G) :
-    z ∈ ⁅(P : Subgroup G), (P : Subgroup G)⁆ := by
-  classical
-  have key : ∀ (k : ℕ) (g₀ : G), g₀⁻¹ * z ^ k * g₀ ∈ (P : Subgroup G) →
-      g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hzk : z ^ k ∈ Subgroup.center G := Subgroup.pow_mem _ hz k
-    rw [Subgroup.mem_center_iff.mp hzk g₀⁻¹, inv_mul_cancel_right]
-  let φ : (P : Subgroup G) →* Group.Abelianization (P : Subgroup G) :=
-    Group.Abelianization.of
-  have htr := MonoidHom.transfer_eq_pow φ z key
-  have htriv : φ.transfer z = 1 :=
-    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker (φ.transfer) hzc)
-  rw [htriv] at htr
-  have hpow : (⟨z, hzP⟩ : (P : Subgroup G)) ^ (P : Subgroup G).index ∈
-      commutator (P : Subgroup G) := by
-    rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
-    have heq : (⟨z, hzP⟩ : (P : Subgroup G)) ^ (P : Subgroup G).index =
-        ⟨z ^ (P : Subgroup G).index, MonoidHom.transfer_eq_pow_aux z key⟩ :=
-      Subtype.ext (by simp)
-    rw [heq]
-    exact htr.symm
-  have hcop : Nat.Coprime p (P : Subgroup G).index :=
-    (Nat.Prime.coprime_iff_not_dvd hp.out).mpr P.not_dvd_index
-  have hgcd : ((P : Subgroup G).index).gcd (orderOf (⟨z, hzP⟩ : (P : Subgroup G))) = 1 :=
-    (P.isPGroup.orderOf_coprime hcop _).symm
-  have h := (Subgroup.zpowers_le.mpr hpow) (mem_zpowers_pow_iff.mpr hgcd)
-  have hmap := Subgroup.mem_map_of_mem (P : Subgroup G).subtype h
-  rwa [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at hmap
 
 theorem exists_ker_mul_mem_normalizer {G H : Type*} [Group G] [Group H] [Finite G] {p : ℕ}
     [Fact p.Prime] (φ : G →* H) (P : Sylow p G) {g : G}
@@ -105,29 +74,13 @@ theorem conj_eq_of_mk_eq_central (hZ : Z ≤ Subgroup.center K) {g g' : K}
   calc g' * x * g'⁻¹ = g * ((g⁻¹ * g') * x * (g⁻¹ * g')⁻¹) * g⁻¹ := by group
     _ = g * x * g⁻¹ := by rw [← hc, mul_inv_cancel_right]
 
-theorem commutatorElement_mul_central_left {a b u : K} (hu : u ∈ Subgroup.center K) :
-    ⁅a * u, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hu b
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * b * (a * u)⁻¹ * b⁻¹ = a * (u * b) * u⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * u) * u⁻¹ * a⁻¹ * b⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {a b v : K} (hv : v ∈ Subgroup.center K) :
-    ⁅a, b * v⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hv a⁻¹
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * v) * a⁻¹ * (b * v)⁻¹ = a * b * (v * a⁻¹) * v⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * v) * v⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem commutatorElement_eq_of_mk_eq_central (hZ : Z ≤ Subgroup.center K) {a a' b b' : K}
     (ha : (a : K ⧸ Z) = a') (hb : (b : K ⧸ Z) = b') : ⁅a', b'⁆ = ⁅a, b⁆ := by
   rw [QuotientGroup.eq] at ha hb
   have ha' : a' = a * (a⁻¹ * a') := by group
   have hb' : b' = b * (b⁻¹ * b') := by group
-  rw [ha', hb', commutatorElement_mul_central_left (hZ ha),
-    commutatorElement_mul_central_right (hZ hb)]
+  rw [ha', hb', StandardType.TwoLocalAt.commutatorElement_mul_center_left (hZ ha),
+    StandardType.TwoLocalAt.commutatorElement_mul_center_right (hZ hb)]
 
 variable (Z) in
 @[expose] noncomputable def quotConj (d : K ⧸ Z) (x : K) : K :=

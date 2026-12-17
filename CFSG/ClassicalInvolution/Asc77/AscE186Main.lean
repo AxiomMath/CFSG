@@ -14,41 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G]
 
-theorem center_isPGroup_two [Finite G] (hO : classicalInvolutionOddCore G = ⊥) :
-    IsPGroup 2 ↥(Subgroup.center G) := by
-  rw [IsPGroup.iff_orderOf]
-  intro x
-  have hxo : orderOf (x : G) ≠ 0 := orderOf_pos _ |>.ne'
-  obtain ⟨a, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd hxo
-  refine ⟨a, ?_⟩
-  have hdvd : 2 ^ a ∣ orderOf (x : G) := ⟨m, by rw [hn]⟩
-  set y : G := (x : G) ^ 2 ^ a with hy
-  have hyo : orderOf y = m := by
-    rw [hy, orderOf_pow_of_dvd (by positivity) hdvd, hn]
-    simp
-  have hycent : y ∈ Subgroup.center G := Subgroup.pow_mem _ x.2 _
-  have hnorm : (Subgroup.zpowers y).Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    have : g * y ^ k * g⁻¹ = y ^ k := by
-      have hc : g * y = y * g := (Subgroup.mem_center_iff.mp hycent g)
-      have : g * y ^ k = y ^ k * g := (Commute.zpow_right (show Commute g y from hc) k).eq
-      rw [this]
-      group
-    rw [this]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers y) _
-  have hodd : Odd (Nat.card (Subgroup.zpowers y)) := by
-    rw [Nat.card_zpowers, hyo]
-    exact hm
-  have hle : Subgroup.zpowers y ≤ classicalInvolutionOddCore G :=
-    CFSG.ComponentClassification.OddCore.maximal G _ hnorm hodd
-  rw [hO, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  rw [hle, orderOf_one] at hyo
-  have h1 : m = 1 := hyo.symm
-  rw [h1, mul_one] at hn
-  rw [← Subgroup.orderOf_coe]
-  exact hn
-
 theorem e18_6 (p f : ℕ) [Fact p.Prime] (hq1 : E186QuotOdd p f) (hq2 : E186QuotCent p f)
     (h2 : Thm2 p f) : E18_6 p f := by
   intro G _ _ Ω K S R W H c
@@ -86,7 +51,7 @@ theorem e18_6 (p f : ℕ) [Fact p.Prime] (hq1 : E186QuotOdd p f) (hq2 : E186Quot
       apply hK'ne
       obtain ⟨g, hg⟩ := htrans K' hK'tw.1
       rw [← hg]
-      exact AscThmA.conjSub_eq_of_normal K g
+      exact AscQuot.conjSub_eq_of_normal K g
     obtain ⟨g, hg⟩ := htrans J hJ
     by_contra hne
     have hzJ : IsUniqueInvolution J (g * z * g⁻¹) := by
@@ -123,7 +88,7 @@ theorem e18_6 (p f : ℕ) [Fact p.Prime] (hq1 : E186QuotOdd p f) (hq2 : E186Quot
     intro g
     have hg : g ∈ ⨆ J ∈ Ω, J := by rw [hgen]; exact Subgroup.mem_top g
     exact (Subgroup.mem_centralizer_iff.mp (hle hg) q hq').symm
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := center_isPGroup_two hO
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center G) := Generic.isPGroup_center_of_corefree hO
   have hZH : Subgroup.center G ≤ H := by
     obtain ⟨z', hz', hcz'⟩ := c.exists_centralizer_le p f
     intro x hx

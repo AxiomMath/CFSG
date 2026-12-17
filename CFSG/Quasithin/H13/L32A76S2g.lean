@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32A76S2d
 public import CFSG.Quasithin.EmptyFaithful.S153E57A
 public import CFSG.Quasithin.Background.E2Statements
 public import CFSG.Quasithin.Background.G2Omega4PlusQuot
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -53,7 +54,7 @@ theorem trivial_of_comm (hV : ∀ w : W, w ^ 2 = 1) {U : Subgroup W} {x d : MulA
   · have heq : F = U := eq_of_le_of_rk_le hV hFU h1.ge
     intro u hu
     have : u ∈ F := heq ▸ hu
-    exact mem_fixV_zpowers_iff.mp this.2
+    exact mem_fixV_zpowers_iff_apply.mp this.2
 
 omit [Finite W] in
 theorem rk_cond_five {U : Subgroup W} (h4 : rk U = 4) :

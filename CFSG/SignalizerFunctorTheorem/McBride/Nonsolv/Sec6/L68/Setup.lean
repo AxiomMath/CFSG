@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L62b
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L67
@@ -19,25 +18,10 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L68
 
 variable {p : ℕ} {G : Type u} [Group G] [Finite G] {A : Subgroup G} {θ : G → Subgroup G}
 
-theorem kDown_apply
-    (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    kDown (θ a) A = ⊥ :=
-  h.theorem_6_6_b (h.apply_mem_msig ha ha1) (thetaOf_le_apply ha ha1)
-
 theorem sol_apply
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     sol (θ a) = ⊥ :=
-  sol_eq_bot_of_kDown_eq_bot (kDown_apply h ha ha1)
-
-theorem kDown_thetaOf
-    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A) (hB : B ≠ ⊥) :
-    kDown (thetaOf θ B) A = ⊥ :=
-  h.theorem_6_6_b (h.thetaOf_mem_msig hBA hB) (thetaOf_anti hBA)
-
-theorem sol_thetaOf
-    (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A) (hB : B ≠ ⊥) :
-    sol (thetaOf θ B) = ⊥ :=
-  sol_eq_bot_of_kDown_eq_bot (kDown_thetaOf h hBA hB)
+  sol_eq_bot_of_kDown_eq_bot (Counterexample.kDown_apply h ha ha1)
 
 theorem thetaOf_eq_inf_centralizer (h : Counterexample p A θ) {B : Subgroup G} (hBA : B ≤ A)
     {b : G} (hb : b ∈ B) (hb1 : b ≠ 1) :
@@ -50,7 +34,7 @@ theorem lcal_thetaOf_eq
     (h : Counterexample p A θ) {a : G} (ha : a ∈ A) (ha1 : a ≠ 1) :
     lcal (thetaOf θ A) = {Y | ∃ M ∈ lcal (θ a),
       Y = CFSG.inSubgroup CFSG.generalizedFitting (smear M A)} := by
-  have h1 := (theorem_5_15_f (h.kSetting_apply ha ha1) (kDown_apply h ha ha1) (le_refl A)).2.1
+  have h1 := (theorem_5_15_f (h.kSetting_apply ha ha1) (Counterexample.kDown_apply h ha ha1) (le_refl A)).2.1
   rwa [h.isFunctor.inf_centralizer_self ha ha1] at h1
 
 theorem lcal_apply_nonempty

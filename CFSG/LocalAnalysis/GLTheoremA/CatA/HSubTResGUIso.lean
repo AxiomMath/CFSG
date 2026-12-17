@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldCompTrivSU
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -131,13 +133,13 @@ theorem resGU_solvable (hE : UnitaryFieldData 2 1 E) :
     · rw [hct_heldSU_eq_statedSU (resTau_apply hE)]
       have hc := CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E) (r := 2) (f := 1) hK
       norm_num at hc
-      exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
     · rw [hct_heldSU_eq_statedSU (resTau_apply hE)]
       have hc :=
         CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two (F := E) (f := 1) hK
       norm_num at hc
-      exact hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; norm_num)
 
 end CFSG.LocalAnalysis.GLTheoremA.HSubT

@@ -37,7 +37,7 @@ theorem vv_le_eCore {β δ : Vtx X} (hβδ : X.treeGraph.Adj β δ) : Vv X δ �
 
 theorem stab_le_normalizer_wCore (β : Vtx X) :
     stab X β ≤ Subgroup.normalizer (wCore X β : Set X.Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rintro _ ⟨y, hy, rfl⟩
   refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
   have hgβ : g • β = β := (mem_stab X).mp hg
@@ -50,7 +50,7 @@ theorem stab_le_normalizer_wCore (β : Vtx X) :
     have hv : Vv X δ = (Vv X (g⁻¹ • δ)).map (MulAut.conj g).toMonoidHom := by
       have := vi_smul X g (g⁻¹ • δ) 2
       rwa [smul_inv_smul] at this
-    rw [hv, PU.centerOf_map (MulAut.conj g).injective]
+    rw [hv, AGLEmbedding.KFactProofs.Sp48.centerOf_map (MulAut.conj g).injective]
   rw [← hmap]
   exact Subgroup.mem_map_of_mem _ hy₀
 

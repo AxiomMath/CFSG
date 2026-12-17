@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.Sec2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -30,22 +32,6 @@ theorem zm_le_stab_of_isCritical (h : Hyp20 X) (hb : 0 < critDist X) {α α' : V
   (zm_le_qv_geo_one X h hb hc).trans
     (qv_le_stab_of_isMVtx X h hc.1 (adj_geo_one_of_isCritical X hb hc))
 
-private theorem commutator_sup_le {G : Type*} [Group G] {A B Q : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) (hBQ : B ≤ Subgroup.centralizer (Q : Set G)) :
-    ⁅A ⊔ B, Q⁆ ≤ ⁅A, Q⁆ := by
-  rw [Subgroup.commutator_le]
-  intro y hy q hq
-  have hy' : y ∈ ((A ⊔ B : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hy'
-  obtain ⟨a, ha, b, hb, hab⟩ := hy'
-  have hab' : a * b = y := hab
-  rw [← hab', commutatorElement_mul_left_eq_conj_mul]
-  have hbq : ⁅b, q⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_centralizer_iff.mp (hBQ hb) q hq).symm
-  rw [hbq, mul_one, mul_inv_cancel, one_mul]
-  exact Subgroup.commutator_mem_commutator ha hq
-
 theorem ms21_vi (h : Hyp20 X) (hb : 0 < critDist X) {α α' δ : Vtx X}
     (hc : IsCritical X α α') (hδ : X.treeGraph.dist α δ = 2) (hZδ : ZM X δ ≤ Qv X α)
     (hcomm : ⁅ZM X δ, ZM X α'⁆ ≤ ⁅⁅ZM X δ, Qv X α⁆, ZM X α'⁆ ⊔ ZM X α) :
@@ -72,16 +58,16 @@ theorem ms21_vi (h : Hyp20 X) (hb : 0 < critDist X) {α α' δ : Vtx X}
   set P := Qv X β
   set Y := ⨆ z ∈ ZM X α', W.map (MulAut.conj z).toMonoidHom with hY
   have hWP : W ≤ P := sup_le (hZδ.trans hQβ) (hZα.trans hQβ)
-  have hQW : Qv X α ≤ Subgroup.normalizer (W : Set X.Universal) := le_normalizer_sup hQδ hQα
+  have hQW : Qv X α ≤ Subgroup.normalizer (W : Set X.Universal) := A1a.le_normalizer_sup hQδ hQα
   have hWY : W ≤ Y := le_iSup₂_of_le (1 : X.Universal) (ZM X α').one_mem (map_conj_one W).ge
   have hPP : P ≤ Subgroup.normalizer (P : Set X.Universal) := Subgroup.le_normalizer
   have hYP : Y ≤ P := iSup₂_le fun z hz => by
     calc W.map (MulAut.conj z).toMonoidHom ≤ P.map (MulAut.conj z).toMonoidHom :=
           Subgroup.map_mono hWP
-      _ = P := map_conj_eq_of_mem_normalizer (hPP (hZ'β hz))
+      _ = P := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hPP (hZ'β hz))
   have hconjW : ∀ z ∈ ZM X α', W.map (MulAut.conj z).toMonoidHom =
       (ZM X δ).map (MulAut.conj z).toMonoidHom ⊔ ZM X α := fun z hz => by
-    rw [hW, Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hZ'Zα hz)]
+    rw [hW, Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZ'Zα hz)]
   have hcY : ⁅⁅ZM X δ, Qv X α⁆, ZM X α'⁆ ≤ ⁅Y, Qv X α⁆ := by
     rw [Subgroup.commutator_le]
     intro w hw z hz
@@ -89,8 +75,8 @@ theorem ms21_vi (h : Hyp20 X) (hb : 0 < critDist X) {α α' δ : Vtx X}
       Subgroup.commutator_mono_left (le_sup_left.trans hWY)
     have h2 : z * w⁻¹ * z⁻¹ ∈ ⁅Y, Qv X α⁆ := by
       have hm : z * w⁻¹ * z⁻¹ ∈ (⁅ZM X δ, Qv X α⁆).map (MulAut.conj z).toMonoidHom :=
-        conj_mem_map_conj (Subgroup.inv_mem _ hw)
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hZ'Q hz)] at hm
+        conj_mem_map (Subgroup.inv_mem _ hw)
+      rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZ'Q hz)] at hm
       refine Subgroup.commutator_mono_left ?_ hm
       exact (le_sup_left.trans (hconjW z hz).ge).trans (le_iSup₂_of_le z hz le_rfl)
     have : ⁅w, z⁆ = w * (z * w⁻¹ * z⁻¹) := by
@@ -115,19 +101,19 @@ theorem ms21_vi (h : Hyp20 X) (hb : 0 < critDist X) {α α' δ : Vtx X}
   have hYW : Y = W :=
     eq_of_le_sup_commutator (isNilpotent_qv X h hβ) hWP hYP (hQβ) hQW hWY hYle
   have hN : ZM X α' ≤ Subgroup.normalizer (W : Set X.Universal) :=
-    le_normalizer_of_map_conj_le fun z hz =>
+    AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz =>
       calc W.map (MulAut.conj z).toMonoidHom ≤ Y := le_iSup₂_of_le z hz le_rfl
         _ = W := hYW
-  refine ⟨hN, le_normalizer_of_map_conj_le fun z hz => ?_⟩
+  refine ⟨hN, AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_⟩
   have hδz : (ZM X δ).map (MulAut.conj z).toMonoidHom ≤ W := by
     calc _ ≤ W.map (MulAut.conj z).toMonoidHom := Subgroup.map_mono le_sup_left
-      _ = W := map_conj_eq_of_mem_normalizer (hN hz)
-  rw [Subgroup.map_sup, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hZ'Q hz),
-    map_conj_eq_of_mem_normalizer (hZ'Zα hz)]
+      _ = W := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hz)
+  rw [Subgroup.map_sup, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZ'Q hz),
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZ'Zα hz)]
   refine sup_le_sup_right ?_ _
   calc ⁅(ZM X δ).map (MulAut.conj z).toMonoidHom, Qv X α⁆ ≤ ⁅W, Qv X α⁆ :=
         Subgroup.commutator_mono_left hδz
-    _ ≤ ⁅ZM X δ, Qv X α⁆ := commutator_sup_le (hZδ.trans (qv_le_stab X α) |>.trans
+    _ ≤ ⁅ZM X δ, Qv X α⁆ := commutator_sup_le_left (hZδ.trans (qv_le_stab X α) |>.trans
         (stab_le_normalizer_zm X α)) (zm_le_centralizer_qv X h hα)
 
 theorem ms21_vii {α β α' : Vtx X}

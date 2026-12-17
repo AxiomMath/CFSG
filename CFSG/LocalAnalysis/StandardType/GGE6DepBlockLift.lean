@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepBlockLiftAux
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -8,16 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 open scoped commutatorElement
-
-private lemma commutatorElement_center_left {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (g : G) : ⁅z, g⁆ = 1 := by
-  rw [commutatorElement_eq_one_iff_mul_comm]
-  exact (Subgroup.mem_center_iff.mp hz g).symm
-
-private lemma commutatorElement_center_right {G : Type*} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) (g : G) : ⁅g, z⁆ = 1 := by
-  rw [commutatorElement_eq_one_iff_mul_comm]
-  exact Subgroup.mem_center_iff.mp hz g
 
 private lemma commutatorElement_mul_center {G : Type*} [Group G] {z x w y : G}
     (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) :

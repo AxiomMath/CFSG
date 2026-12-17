@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ2
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicHe
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvPerm
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtZPInvCore
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import Certificates.Kernel.LocalQT.Base.C4141
+import Certificates.Kernel.LocalQT.Base.C4141H
+import Certificates.Kernel.LocalQT.Base.C4142
 
 public section
 
@@ -16,11 +20,11 @@ theorem zpUniq_j2 :
   have hJ : ZPUniq CFSG.Sporadic.J2.J := by
     obtain ⟨Q, z, hQ2, hQi, hQc⟩ := sylow_center_of_baseCertS (n := 315) (List.range 315)
       (fun b hb => List.mem_range.mp hb) base_of_faithful (CFSG.Sporadic.J2.a : CFSG.Sporadic.J2.J)
-      (CFSG.Sporadic.J2.b : CFSG.Sporadic.J2.J) j2Prog j2_valid j2Qp
+      (CFSG.Sporadic.J2.b : CFSG.Sporadic.J2.J) j2Prog KD.LQT.C4142.valid j2Qp
       143 181 185 183 187 j2Enum.1 j2Enum.2.1 j2Enum.2.2 7 4725
       (by rw [CFSG.Sporadic.J2.card_J]; norm_num) (by decide)
-      (by rw [j2_tab_a, j2_tab_b]; exact j2_cert)
-    exact zpUniq_of_central_subset (center_eq_bot_of_simple CFSG.Sporadic.J2.isSimpleGroup_J
+      (by rw [j2_tab_a, j2_tab_b]; exact KD.LQT.C4142.cert)
+    exact zpUniq_of_central_subset (center_eq_bot_of_card_simple CFSG.Sporadic.J2.isSimpleGroup_J
       CFSG.Sporadic.J2.card_J (by norm_num) (by norm_num)) Q hQ2 hQi z hQc
   have h : ZPUniq CFSG.Blueprint.NativeSporadic.J2 := by
     refine ZPUniq.of_mulEquiv (Γ := CFSG.Blueprint.NativeSporadic.J2)
@@ -41,11 +45,11 @@ theorem zpUniq_he :
       simp [heTb, CFSG.Sporadic.He.orb]
     obtain ⟨Q, z, hQ2, hQi, hQc⟩ := sylow_center_of_baseCertS (n := 8330) heB he_base_lt
       he_base_property (CFSG.Sporadic.He.a : CFSG.Sporadic.He.J)
-      (CFSG.Sporadic.He.b : CFSG.Sporadic.He.J) heProg he_valid heQp
+      (CFSG.Sporadic.He.b : CFSG.Sporadic.He.J) heProg KD.LQT.C4141.valid heQp
       170 249 253 251 255 heEnum.1 heEnum.2.1 heEnum.2.2 10 3935925
       (by rw [CFSG.Sporadic.He.card_J]; norm_num) (by decide)
-      (by rw [ha, hb, Array.toArray_toList, Array.toArray_toList]; exact he_cert)
-    exact zpUniq_of_central_subset (center_eq_bot_of_simple CFSG.Sporadic.He.isSimpleGroup_J
+      (by rw [ha, hb, Array.toArray_toList, Array.toArray_toList]; exact KD.LQT.C4141.cert)
+    exact zpUniq_of_central_subset (center_eq_bot_of_card_simple CFSG.Sporadic.He.isSimpleGroup_J
       CFSG.Sporadic.He.card_J (by norm_num) (by norm_num)) Q hQ2 hQi z hQc
   have h : ZPUniq CFSG.Blueprint.NativeSporadic.He := by
     refine ZPUniq.of_mulEquiv (Γ := CFSG.Blueprint.NativeSporadic.He)

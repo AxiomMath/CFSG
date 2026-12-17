@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E8FiveArith
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem e6Four_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : (p : ℤ) ∣ 
   have hx : (q : ZMod p) ^ 2 + 1 = 0 := by
     have := (ZMod.intCast_zmod_eq_zero_iff_dvd ((q : ℤ) ^ 2 + 1) p).2 h
     simpa using this
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have hq1 : (q : ZMod p) ^ 2 ≠ 1 := fun h1 => h2 (by push_cast; linear_combination hx - h1)
   have hq4 : (q : ZMod p) ^ 4 = 1 := by linear_combination ((q : ZMod p) ^ 2 - 1) * hx
   refine ⟨?_, ?_, hx, ?_⟩
@@ -79,8 +80,8 @@ theorem e6Four_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime) 
   set n₀ : ℕ := q ^ 2 + 1 with hn₀def
   have hn₀ : n₀ ≠ 0 := Nat.succ_ne_zero _
   have hn₀Z : (n₀ : ℤ) = (q : ℤ) ^ 2 + 1 := by simp [hn₀def]
-  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
-  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+  have h2 : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
+  have h3 : ((3 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
   have hy4 : (q : ZMod p) ^ 4 = 1 := by linear_combination ((q : ZMod p) ^ 2 - 1) * hx
   have hy8 : (q : ZMod p) ^ 8 = 1 := by linear_combination ((q : ZMod p) ^ 4 + 1) * hy4
   have f1 : (q : ZMod p) ^ 2 - 1 ≠ 0 := fun hc => h2 (by push_cast; linear_combination hx - hc)

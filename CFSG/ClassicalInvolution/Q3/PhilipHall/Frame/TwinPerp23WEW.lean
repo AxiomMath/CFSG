@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23ExU8
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23WLab
 public import CFSG.ClassicalInvolution.Q3.Q3AMTriB01
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,24 +31,6 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 section EW
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
-
-theorem eq_one_of_pgroup_odd {K : Type*} [Group K] {V N : Subgroup K} (hV : IsPGroup 2 V)
-    (hN : Odd (Nat.card N)) {v : K} (hvV : v ∈ V) (hvN : v ∈ N) : v = 1 := by
-  obtain ⟨n, hn⟩ := hV ⟨v, hvV⟩
-  have h1 : orderOf v ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    simpa using congrArg Subtype.val hn
-  have h2 : orderOf v ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hvN
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card N) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hN)
-  have : orderOf v ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2
-    rwa [hcop.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
-
-theorem natCard_conjSub_W (g : G) (A : Subgroup G) : Nat.card ↥(conjSub g A) = Nat.card ↥A :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective A (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).toEquiv).symm
 
 
 @[expose] noncomputable def wImg (Ω : Set (Subgroup G)) (c : G) (Wg : Subgroup G) :
@@ -127,7 +110,7 @@ theorem ecase1_of_hnorm (hΩ : HypOmegaGen Ω)
       have := V'.mul_mem (V'.inv_mem (hWV' hw)) hv
       simpa using this
     have hq1 : q = 1 :=
-      eq_one_of_pgroup_odd hV'2 hOodd hqV hq
+      eq_one_of_mem_of_isPGroup_of_odd hV'2 hOodd hqV hq
     show w * q ∈ Wg
     rw [hq1, mul_one]
     exact hw
@@ -143,10 +126,10 @@ theorem ecase1_of_hnorm (hΩ : HypOmegaGen Ω)
     have : r * w * r⁻¹ = w' * ((r * w * r⁻¹)⁻¹ * w')⁻¹ := by group
     rw [this]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hw') (Subgroup.mem_sup_right (O.inv_mem hzO))
-  obtain ⟨y, hyY, hle⟩ := CFSG.ClassicalInvolution.Asc77.exists_conj_of_isSylow2In hSyl
+  obtain ⟨y, hyY, hle⟩ := Sec7.exists_conj_le_of_isSylow2In hSyl
     (isPGroup_conjSub r hW2) hrY
   have heq : conjSub r Wg = conjSub y Wg :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSub_W, natCard_conjSub_W])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [T7FU.CentQ.natCard_conjSub_eq, T7FU.CentQ.natCard_conjSub_eq])
   have hm : y⁻¹ * r ∈ Subgroup.normalizer (Wg : Set G) := by
     rw [mem_normalizer_iff_conjSub_eq, conjSub_mul, heq, conjSub_inv_conjSub]
   have hyE : y ∈ E := by

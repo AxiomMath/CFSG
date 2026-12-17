@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3L3U3Core
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3ConjThree
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3L3Model
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3U3Model
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c14CentralLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,10 +18,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L.Seven
 theorem isSylowTwoOf_Ugrp : IsSylowTwoOf Ugrp ⊤ :=
   cert.isSylowTwoOf_top (rawIsEnc 22) cert_check (k := 7) (m := 3465) (by decide) (by decide)
     (by omega)
-
-theorem card_Mgrp : Nat.card Mgrp = 443520 :=
-  cert.card_m (rawIsEnc 22) (LatCert.closedOK_of_check cert_check)
-    (LatCert.sizesOK_of_check cert_check)
 
 theorem m22_types (hq : CFSG.IsQuasisimple ↥Mgrp)
     {B : Subgroup ↥Mgrp} (hB : B ∈ lFamily Ugrp) (hBtop : B ≠ ⊤) :
@@ -76,12 +76,12 @@ theorem m22_types (hq : CFSG.IsQuasisimple ↥Mgrp)
     have hcomm : ⁅Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]},
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[2]}⁆ ≤
           Subgroup.closure {g | g ∈ p5Gens} :=
-      commutator_le_of_card_eq_two_mul hAL (by rw [hcardj, hAcard])
+      commutator_le_of_card_two_mul hAL (by rw [hcardj, hAcard])
     have hperf : ⁅Subgroup.closure {g | g ∈ p5Gens}, Subgroup.closure {g | g ∈ p5Gens}⁆ =
         Subgroup.closure {g | g ∈ p5Gens} := perfect_of_perfOK (rawIsEnc 22) perf5_ok
-    have hsimple := Seven.alt5_simple
+    have hsimple := isSimpleGroup_alt5
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt5_nonabelian V hVc hVsq hVcard e
+      RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian V hVc hVsq hVcard e
     exact Or.inl hext
   ·
     have h5760 : cert.sizes.getD 3 0 = 5760 := rfl
@@ -104,12 +104,12 @@ theorem m22_types (hq : CFSG.IsQuasisimple ↥Mgrp)
         Subgroup.closure {g | g ∈ (cert.tGens :: cert.lat)[3]}⁆ ≤
           Subgroup.closure {g | g ∈ l6Gens} := by
       rw [← hLA]
-      exact commutator_self_le _
+      exact Subgroup.commutator_le_self _
     have hperf : ⁅Subgroup.closure {g | g ∈ l6Gens}, Subgroup.closure {g | g ∈ l6Gens}⁆ =
         Subgroup.closure {g | g ∈ l6Gens} := perfect_of_perfOK (rawIsEnc 22) perf6_ok
-    have hsimple := Seven.alt6_simple
+    have hsimple := isSimpleGroup_alt6
     have hext := isExt_of_perfectCore_ext (M := Mgrp) hB hAL hLM hcomm hperf hPL
-      Seven.alt6_nonabelian V hVc hVsq hVcard e
+      LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian V hVc hVsq hVcard e
     exact Or.inr hext
   ·
     have h443520 : cert.sizes.getD 4 0 = 443520 := rfl
@@ -127,18 +127,12 @@ theorem m22_types (hq : CFSG.IsQuasisimple ↥Mgrp)
     rw [hPL]
     exact solvable_subgroupOf_two_three hLM (a := 7) (b := 1) (by rw [hcardj]; norm_num)
 
-theorem card_of_isE2 {V : Type} [Group V] {n : ℕ} (h : IsE2 n V) : Nat.card V = 2 ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod 2) ≃ (Fin n → ZMod 2)), Nat.card_pi]
-  simp
-
 theorem card_of_isExt_alt {B : Type} [Group B] {n c : ℕ}
     (hn : Nat.card (alternatingGroup (Fin n)) = c)
     (h : IsExt B (fun V _ => IsE2 4 V) (fun Y _ => IsAlt n Y)) : Nat.card B = c * 2 ^ 4 := by
   obtain ⟨V, hV, hE, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, Nat.card_congr e.toEquiv, hn,
-    card_of_isE2 hE]
+    H13.Ch4.L4314Row.card_isE2 hE]
 
 
 theorem hatM22 : FamHatM22 := by
@@ -171,9 +165,9 @@ theorem hatM22 : FamHatM22 := by
     rw [hZ3, Nat.card_congr e2.toEquiv, card_Mgrp] at h
     omega
   obtain ⟨T₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hT₀ : IsSylowTwoOf (T₀ : Subgroup X) ⊤ := isSylowTwoOf_top_of_sylow T₀
+  have hT₀ : IsSylowTwoOf (T₀ : Subgroup X) ⊤ := H13.L32A.C.SkPf.isSylowTwoOf_sylow T₀
   have hTb0 : IsSylowTwoOf ((T₀ : Subgroup X).map π) ⊤ := A312.isSylowTwoOf_top_map π hπ hT₀
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hTb0 isSylowTwoOf_Ugrp
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hTb0 isSylowTwoOf_Ugrp
   obtain ⟨g', rfl⟩ := hπ g
   let T : Subgroup X := (T₀ : Subgroup X).map (MulAut.conj g').toMonoidHom
   have hT : IsSylowTwoOf T ⊤ :=
@@ -207,7 +201,7 @@ theorem hatM22 : FamHatM22 := by
     have hinf : B ⊓ π.ker = ⊥ :=
       inf_ker_eq_bot_of_card π hkerc hk3 hBperf (m := 320) (by norm_num) hc
     have hext : IsExt ↥B (fun V _ => IsE2 4 V) (fun Y _ => IsAlt 5 Y) :=
-      A312.isExt_of_mulEquiv hE4 (fun V W _ _ e h => IsAlt.of_mulEquiv e h)
+      A312.isExt_of_mulEquiv hE4 (fun V W _ _ e h => isAlt_congr e h)
         (mapEquivOfInfKerEqBot π hinf).symm hE5
     iterate 10 right
     left
@@ -220,7 +214,7 @@ theorem hatM22 : FamHatM22 := by
       ker_le_of_card_nine π hkerc hk3 hperf (m' := 49280) (by norm_num) hXcard (m := 640)
         (by norm_num) hc
     obtain ⟨Vb, hVbn, hVb, ⟨e6⟩⟩ := hE6
-    have := alt6_simple
+    have := isSimpleGroup_alt6
     let f : ↥B →* ↥(B.map π) := π.subgroupMap B
     have hf : Function.Surjective f := π.subgroupMap_surjective B
     have hfc : f.ker ≤ Subgroup.center ↥B := by
@@ -232,8 +226,8 @@ theorem hatM22 : FamHatM22 := by
     have hfk3 : Nat.card f.ker = 3 := by
       rw [Subgroup.ker_subgroupMap, ← hk3]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hkerB).toEquiv
-    obtain ⟨V, hVn, ⟨eV⟩, hHat⟩ := isExt_hat_of_central_cover alt6_nonabelian hBperf f hf hfc hfk3
-      Vb (k := 4) (card_of_isE2 hVb) e6
+    obtain ⟨V, hVn, ⟨eV⟩, hHat⟩ := isExt_hat_of_central_cover LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian hBperf f hf hfc hfk3
+      Vb (k := 4) (H13.Ch4.L4314Row.card_isE2 hVb) e6
     have hext : IsExt ↥B (fun V _ => IsE2 4 V) (fun Y _ => IsHat Y (alternatingGroup (Fin 6))) :=
       ⟨V, hVn, IsE2.of_mulEquiv eV.symm hVb, hHat⟩
     iterate 10 right

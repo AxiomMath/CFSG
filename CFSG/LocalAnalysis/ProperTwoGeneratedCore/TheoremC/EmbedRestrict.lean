@@ -1,6 +1,7 @@
 module
 
 public import CFSG.StronglyEmbedded.BenderBorelTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.ProperTwoGeneratedCore.TheoremC
 open CFSG.Open
 
 variable {G : Type*} [Group G]
-
-private theorem mem_map_conj_inv_iff {M : Subgroup G} {g x : G} :
-    x ∈ M.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ M := by
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hm
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
 
 theorem fusionStronglyEmbedded_subgroupOf_of_le {H K M : Subgroup G} (hKH : K ≤ H)
     (hM : fusionStronglyEmbedded (M.subgroupOf H)) (hKM : ¬ K ≤ M)
@@ -29,9 +22,9 @@ theorem fusionStronglyEmbedded_subgroupOf_of_le {H K M : Subgroup G} (hKH : K �
   apply Subgroup.card_dvd_of_le
   intro x hx
   obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-  rw [Subgroup.mem_inf, mem_map_conj_inv_iff] at ha
+  rw [Subgroup.mem_inf, mem_conjMap] at ha
   refine Subgroup.mem_map.mpr ⟨⟨a, hKH a.2⟩, Subgroup.mem_inf.mpr ⟨ha.1, ?_⟩, rfl⟩
-  rw [mem_map_conj_inv_iff]
+  rw [mem_conjMap]
   exact ha.2
 
 theorem fusionStronglyEmbedded_map_of_ker_eq {H₁ H₂ : Type*} [Group H₁] [Group H₂] [Finite H₁]

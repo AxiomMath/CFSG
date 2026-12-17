@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthNoA2
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Cases
 public import CFSG.RankThree.GF2n.Stroth80.Sec1110Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,9 +30,6 @@ theorem orthE1_quot_dvd {R S N Q : Subgroup G} (hNR : N ≤ R) (hRS : R ≤ S) (
       Nat.card (↥R ⧸ N.subgroupOf R) * (Nat.card Q * q) := by ring
   rw [e]
   exact h3
-
-theorem orthE1_Nt_le_Rt (M L : Subgroup G) (t : G) : Nt M L t ≤ Rt M L t :=
-  Subgroup.map_subtype_le _
 
 theorem orthE1_card_plus {X : Type} [Group X] {K : Type} [Field K] [Finite K] [CharP K 2]
     {q : ℕ} (hK : Nat.card K = q) (h4 : 4 ≤ q)
@@ -114,17 +112,17 @@ theorem noA2All_of_caseE1_of_not_caseVI [Finite G]
     obtain ⟨hNS3, K₃, fK₃, finK₃, hK₃, ⟨e₃⟩⟩ := hSS
     have hSc := orthE1_card_sl3 hK₃ hq1 e₃
     have hQpos : 0 < Nat.card Q := by rw [hQ]; exact pow_pos (by omega) 9
-    have hdvd := orthE1_quot_dvd (orthE1_Nt_le_Rt M (LB M Q B) t)
-      (Rt_le_Lgen M (LB M Q B) t) (Q_le_Lgen M Q B) hNt hQpos
+    have hdvd := orthE1_quot_dvd (SubCfg.Nt_le_Rt M (LB M Q B) t)
+      (Rt_le_Lgen M (LB M Q B) t) (q_le_lgen M Q B) hNt hQpos
     have hZ := Int.natCast_dvd_natCast.mpr hdvd
     push_cast at hZ
     rcases hR with ⟨hNR, K₂, fK₂, finK₂, hK₂, ⟨eR⟩⟩ | ⟨hNR, K₂, fK₂, finK₂, hK₂, b, c, hirr, ⟨eR⟩⟩
     ·
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       rw [orthE1_card_plus hK₂ hq4 eR, hSc] at hZ
       exact orthE1_not_dvd_plus (by exact_mod_cast hq4) hZ
     ·
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       rw [orthE1_card_minus hK₂ hirr eR, hSc] at hZ
       exact orthE1_not_dvd_minus (by exact_mod_cast hq4) hZ
   ·

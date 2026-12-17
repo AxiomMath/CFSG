@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLiePGL
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofD4Odd
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofD4Even
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,19 +27,6 @@ open CFSG.Assembly.RankThreeEven (projImage)
 section Fix
 
 variable {X : Type*} [Group X]
-
-theorem autFix_inv (γ : MulAut X) : Sec4.autFix γ⁻¹ = Sec4.autFix γ := by
-  ext x
-  rw [Sec4.mem_autFix, Sec4.mem_autFix]
-  constructor
-  · intro h
-    have h' := congrArg γ h
-    rw [← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply] at h'
-    exact h'.symm
-  · intro h
-    have h' := congrArg (γ⁻¹ : MulAut X) h
-    rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply] at h'
-    exact h'.symm
 
 @[expose] noncomputable def autFixConjEquiv (β γ : MulAut X) :
     Sec4.autFix (β * γ * β⁻¹) ≃* Sec4.autFix γ :=
@@ -64,7 +53,7 @@ theorem rowLie_D4 (hG2 : G2Excl429) {S : Type} [Group S] [Finite S] (_hs : IsSim
   have hnaC : ∃ a b : graphFixedRootGroup TwistTag.D4 F σF.toRingHom, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨φ a, φ b, fun h => hab (φ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := center_trivial_of_isSimpleGroup hsimp hnaC
+  have hZ := centerless_of_simple hsimp hnaC
   have hF' : Nat.card F = (2 ^ f) ^ TwistTag.D4.order := hF
   set α := MulAut.congr φ σ with hα
   have hα3 : α ^ 3 = 1 := by rw [hα, ← map_pow, hσ3, map_one]
@@ -107,7 +96,7 @@ theorem rowLie_D4 (hG2 : G2Excl429) {S : Type} [Group S] [Finite S] (_hs : IsSim
           exact ⟨((autFixConjEquiv β _).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
         · rw [hβ]
           exact ⟨(((autFixConjEquiv β _).trans
-            (MulEquiv.subgroupCongr (autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
+            (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
       obtain ⟨eα⟩ := hfixG
       exact hG2 (fixSubfield σF) f (card_fixSubfield_of_cube hf1 hF hσF) hf1 S (Sec4.autFix σ) K
         ⟨hεσ.trans eα⟩ hKC inferInstance hsub htype

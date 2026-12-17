@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -68,8 +71,8 @@ theorem two_dvd_card_psu3 {f : ℕ} (hf : 1 ≤ f) : 2 ∣ Nat.card (PSU3 2 f) :
 theorem not_five_dvd_card_psu3 {f : ℕ} (hf : Odd f) : ¬ 5 ∣ Nat.card (PSU3 2 f) := by
   intro hd
   rw [McBride.NearSolvable.card_psu3_of_odd hf] at hd
-  exact McBride.NearSolvable.not_five_dvd_unitary (McBride.NearSolvable.two_pow_mod_five hf)
-    (hd.trans (McBride.NearSolvable.psu3_order_dvd (McBride.NearSolvable.two_pow_mod_three hf)))
+  exact McBride.NearSolvable.not_five_dvd_unitary (two_pow_odd_mod_five hf)
+    (hd.trans (McBride.NearSolvable.psu3_order_dvd (two_pow_mod_three_odd hf)))
 
 theorem five_le_of_coprime_card_psu3 {p : ℕ} (hp : p.Prime)
     (hcop : Nat.Coprime p (Nat.card (PSU3 2 p))) : 5 ≤ p := by
@@ -85,7 +88,7 @@ theorem five_le_of_coprime_card_psu3 {p : ℕ} (hp : p.Prime)
 
 theorem eq_of_card_psl2_dvd {p f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hf : 2 ≤ f)
     (hdvd : Nat.card PSL(2, GaloisField 2 f) ∣ Nat.card (PSU3 2 p)) : f = p := by
-  rw [McBride.NearSolvable.card_psl2_even (by omega)] at hdvd
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at hdvd
   have hsq : (2 ^ f) ^ 2 = 2 ^ (2 * f) := by rw [← pow_mul, mul_comm]
   rw [hsq] at hdvd
   by_cases hf3 : f = 3
@@ -117,7 +120,7 @@ theorem eq_of_card_psl2_dvd {p f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hf : 2 �
         subst hf3p
         obtain ⟨ℓ', hℓ'⟩ := exists_isPrimitivePrimeDivisor (k := 3 * p) (by omega) (by omega)
         have hdiv : 2 ^ (3 * p) - 1 ∣ 2 ^ (2 * (3 * p)) - 1 := by
-          rw [IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+          rw [two_pow_double_sub_one]
           exact dvd_mul_right _ _
         have hℓ'N : ℓ' ∣ Nat.card (PSU3 2 p) :=
           hℓ'.dvd.trans (hdiv.trans ((dvd_mul_left _ _).trans hdvd))
@@ -146,11 +149,6 @@ theorem eq_of_card_psu3_dvd {p f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hf : 2 �
       (by rw [show 6 * p = 2 * (3 * p) by ring]; exact h)
     rcases (Nat.dvd_prime hp).mp h1 with h' | h' <;> omega
 
-theorem five_dvd_card_sz (a : ℕ) : 5 ∣ Nat.card (Sz a) := by
-  rw [McBride.NearSolvable.card_sz]
-  exact ((McBride.NearSolvable.five_dvd_sq_add_one
-    (McBride.NearSolvable.two_pow_mod_five (odd_two_mul_add_one a))).mul_left _).mul_right _
-
 theorem nearPSolvable_psu3
     {p : ℕ} (hp : p.Prime)
     (hcop : Nat.Coprime p (Nat.card (CFSG.Open.PSU3 2 p))) :
@@ -165,7 +163,7 @@ theorem nearPSolvable_psu3
   by_cases hK : K = ⊤
   · subst hK
     exact nearSimpleModel_top_section (Or.inr (Or.inr (Or.inr ⟨MulEquiv.refl _⟩))) L hsimple
-  · have hB := isBenderGroup_of_simple_section (CFSG.Open.Thm.bender_psu3_borel p (by omega))
+  · have hB := isBenderGroup_of_simple_section (CFSG.Open.bender_psu3_borel_full p (by omega))
       K L hLK hsimple hnonab
     have hdvdK : Nat.card (K ⧸ L.subgroupOf K) ∣ Nat.card K := Subgroup.card_quotient_dvd_card _
     have hdvd : Nat.card (K ⧸ L.subgroupOf K) ∣ Nat.card (PSU3 2 p) :=

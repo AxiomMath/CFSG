@@ -25,7 +25,7 @@ theorem pow_mem_normalizer_map_subtype {X : Subgroup Y} {t : Y}
     t ^ k ∈ Subgroup.normalizer ((F.map X.subtype : Subgroup Y) : Set Y) := by
   set α := X.normalizerMonoidHom ⟨t, htX⟩ ^ k with hαdef
   have hα : ∀ x : X, ((α x : X) : Y) = t ^ k * x * (t ^ k)⁻¹ :=
-    coe_normalizerMonoidHom_pow_apply htX k
+    normalizerMonoidHom_pow_apply_coe htX k
   rw [Subgroup.mem_normalizer_iff]
   intro y
   constructor
@@ -187,7 +187,7 @@ theorem stmtOddCoreRankScalar {Y : Type} [Group Y] [Finite Y] {s p : ℕ} (hs : 
   have hψ : ∃ x : X, ψ x ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxX, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨x, hxX, hx⟩ := not_le_iff_exists_mem_notMem.mp hnc
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hXS hxX⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by
@@ -220,7 +220,7 @@ theorem stmtOddCoreRankScalar {Y : Type} [Group Y] [Finite Y] {s p : ℕ} (hs : 
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp (hcl hmem).2 (z : Sg) z.2)
   have hαm : ∀ x : X, (α ^ ((p + 1) / 2)) x = x ^ lam := fun x =>
     Subtype.ext (by
-      rw [coe_normalizerMonoidHom_pow_apply htX, hscal x x.2]
+      rw [normalizerMonoidHom_pow_apply_coe htX, hscal x x.2]
       rfl)
   obtain ⟨E, hEcomm, hEcard⟩ := exists_isMulCommutative_pow_four_le_card_of_scalar hsp
     (fun x => Subtype.ext (hX.2 x x.2)) hm hD hc ψ hψ hατ hαm hlam

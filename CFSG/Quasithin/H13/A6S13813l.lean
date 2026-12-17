@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F918P3
 public import CFSG.Quasithin.Background.F9Sixteen
 public import CFSG.Quasithin.H13.A6S13710c
 public import CFSG.Quasithin.H13.A6S138Ia
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -30,10 +31,6 @@ theorem card_subM_le {G : Type} [Group G] [Finite G] (V₁ IH J : Subgroup G) :
       (fun x => (⟨((x : ↥(Subgroup.normalizer (V₁ : Set G))) : G), x.2⟩ : ↥J))
       (fun a b h => Subtype.ext (Subtype.ext (congrArg (fun y : ↥J => (y : G)) h)))
   omega
-
-theorem padicValNat_two_le {n k : ℕ} (hn : 0 < n) (h : n ≤ 2 ^ k) : padicValNat 2 n ≤ k :=
-  (Nat.pow_le_pow_iff_right (by norm_num)).1
-    ((Nat.le_of_dvd hn (by rw [Nat.padicValNat_def]; exact pow_multiplicity_dvd 2 n)).trans h)
 
 namespace Setting4
 

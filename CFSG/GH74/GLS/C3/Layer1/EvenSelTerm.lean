@@ -7,6 +7,12 @@ public import CFSG.GH74.GLS.C3.Layer1.St1PumpH1
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.AS16.Defs
 public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,14 +55,14 @@ omit [Finite G] in
 include hK in
 theorem mem_cSec_iff {c : G} :
     c ∈ centralizerSection K (pPrimeCoreOf 2 K) ↔ c ∈ centralizer (K : Set G) := by
-  rw [hK.oddCore, mem_centralizerSection_bot_iff', Subgroup.mem_centralizer_iff]
+  rw [hK.oddCore, mem_centralizerSection_bot_iff, Subgroup.mem_centralizer_iff]
   exact Iff.rfl
 
 omit [Finite G] in
 include hK in
 theorem eq_one_of_mem_centralizer (hs : IsSimpleGroup ↥K) {z : G} (hzK : z ∈ K)
     (hzC : z ∈ centralizer (K : Set G)) : z = 1 := by
-  have hc : Subgroup.center ↥K = ⊥ := center_eq_bot_of_simple_quasisimple hs hK.quasi
+  have hc : Subgroup.center ↥K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hK.quasi
   have hz : (⟨z, hzK⟩ : ↥K) ∈ Subgroup.center ↥K := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -74,7 +80,7 @@ theorem normal_of_involution (hs : IsSimpleGroup ↥K) (hr4 : pRank 2 G ≤ 4)
   have hKu := hK.isPCompIn hu2 huK
   have hK' : IsPCompIn 2 (centralizer ({u} : Set G)) (cj c K) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hKu c
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : cj c K ≠ K := by
     intro h0
     apply hkc
@@ -100,14 +106,14 @@ theorem normal_of_involution (hs : IsSimpleGroup ↥K) (hr4 : pRank 2 G ≤ 4)
     have h2 := hu2
     rw [this, orderOf_one] at h2
     omega
-  have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers u) := Th2.isElementaryAbelian_zpowers_of_orderOf_two hu2
+  have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers u) := isElementaryAbelian_zpowers_of_orderOf_two hu2
   have hcd : CommDisj (cj c E) (zpowers u) := by
     refine ⟨fun e he t ht => ?_, ?_⟩
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 ht
       have : e ∈ centralizer ({u} : Set G) := (hle (hE'K he)).1
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 this) m).symm.eq.symm
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hu2 hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.1) huE'
   have hFel := hcd.isElementaryAbelian_sup' hE'el hxel le_rfl le_rfl
@@ -169,37 +175,6 @@ theorem isTwoTerminal_of_central_sylow
 
 end TermK
 
-omit [Finite G] in
-theorem exists_isSylowOf_ge' {Q R : Subgroup G} (hQ : IsPGroup 2 Q) (hQR : Q ≤ R) :
-    ∃ T : Subgroup G, IsSylowOf 2 T R ∧ Q ≤ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ' : IsPGroup 2 (Q.subgroupOf R) := hQ.comap_subtype
-  obtain ⟨T', hT'⟩ := hQ'.exists_le_sylow
-  refine ⟨(T' : Subgroup R).map R.subtype, ⟨T', rfl⟩, fun q hq => ?_⟩
-  exact ⟨⟨q, hQR hq⟩, hT' (show (⟨q, hQR hq⟩ : R) ∈ Q.subgroupOf R from hq), rfl⟩
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (K : Subgroup G) :
-    normalizer (K : Set G) ≤ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ m ∈ normalizer (K : Set G), ∀ c ∈ centralizer (K : Set G),
-      m * c * m⁻¹ ∈ centralizer (K : Set G) := by
-    intro m hm c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    have hw' : m⁻¹ * w * m ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hm) w).1 hw
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.1 hc _ hw'
-    calc w * (m * c * m⁻¹) = m * ((m⁻¹ * w * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * w * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * w := by group
-  intro c
-  exact ⟨fun hc => key n hn c hc, fun hc => by
-    have := key n⁻¹ (inv_mem hn) _ hc
-    simpa [mul_assoc] using this⟩
-
 structure GoodK (K : Subgroup G) : Prop extends TermK K where
   simple : IsSimpleGroup ↥K
   rank2 : ∃ E : Subgroup G, E ≤ K ∧ CFSG.IsElementaryAbelian 2 ↥E ∧ 2 ≤ pRank 2 ↥E
@@ -222,7 +197,7 @@ theorem sylow_centralizer_of_central (hr4 : pRank 2 G ≤ 4) {T' : Subgroup G}
     IsSylowOf 2 T' (centralizer ({u} : Set G)) := by
   have hTC : T' ≤ centralizer ({u} : Set G) := fun t ht =>
     mem_centralizer_singleton_iff.2 (hTu t ht)
-  obtain ⟨S₁, hS₁, hT'S₁⟩ := exists_isSylowOf_ge' hT'.isPGroup hTC
+  obtain ⟨S₁, hS₁, hT'S₁⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two hT'.isPGroup hTC
   have hS₁N : S₁ ≤ normalizer (K : Set G) := fun s hs =>
     C3.Layer1.U1a.mem_normalizer_of_norm (M := centralizer ({u} : Set G)) (L := K)
       (hK.normal_of_involution hr4 hu2 huK) (hS₁.le hs)
@@ -244,7 +219,7 @@ theorem good_pair (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G) (hr4 : pRank 2
   have hCN : centralizer (K : Set G) ≤ normalizer (K : Set G) :=
     Subgroup.centralizer_le_normalizer (K : Set G)
   have hQsyl : IsSylowOf 2 (T' ⊓ centralizer (K : Set G)) (centralizer (K : Set G)) :=
-    hT'.inf_of_le_normalizer hCN (normalizer_le_normalizer_centralizer' K)
+    hT'.inf_of_le_normalizer hCN (normalizer_le_normalizer_CE K)
   have hCxK : T' ⊓ CxK x K = T' ⊓ centralizer (K : Set G) := by
     ext t
     constructor
@@ -272,7 +247,7 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
   have hOx := hOdd x hxo
   have hKq : CFSG.IsQuasisimple ↥K := Th2.P72c.isQuasisimple_of_isPCompIn hKc hOx
   have hKsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hKc).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hKc).2.1
       Subgroup.IsSubnormal.top
   have hOK : pPrimeCore 2 ↥K = ⊥ := pPrimeCore_eq_bot_of_subnormal hKc.1 hKsub hOx
   have hOKG : pPrimeCoreOf 2 K = ⊥ := by
@@ -289,15 +264,15 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
     Subgroup.mem_centralizer_iff.2 fun k hk => (commute_of_mem_cSec hKq hc.2 k hk).symm
   have hCK_cs : centralizer (K : Set G) ≤ centralizerSection K (pPrimeCoreOf 2 K) := fun c hc =>
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (TwoThin.pPrimeCoreOf_le K)
+      (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hxCx : x ∈ CxK x K := ⟨mem_centralizer_singleton_iff.2 rfl, hCK_cs (by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     exact mem_centralizer_singleton_iff.1 (hKc.1 hk))⟩
   have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers x) :=
-    Th2.isElementaryAbelian_zpowers_of_orderOf_two hxo
+    isElementaryAbelian_zpowers_of_orderOf_two hxo
   have hxel2 : IsPGroup 2 ↥(zpowers x) := CFSG.IsElementaryAbelian.isPGroup 2 _
-  obtain ⟨Q, hQsyl, hxQ'⟩ := exists_isSylowOf_ge' hxel2 (zpowers_le.2 hxCx)
+  obtain ⟨Q, hQsyl, hxQ'⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two hxel2 (zpowers_le.2 hxCx)
   have hxQ : x ∈ Q := hxQ' (mem_zpowers x)
   have hQ2 : IsPGroup 2 ↥Q := hQsyl.isPGroup
   have hQC : Q ≤ centralizer (K : Set G) := hQsyl.le.trans hCxK
@@ -325,7 +300,7 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
     have h3' := Nat.Coprime.coprime_dvd_right h1 CFSG.pPrimeCore_coprime_card
     have h4 := Nat.Coprime.eq_one_of_dvd h3' hev
     omega
-  obtain ⟨Qs, hQs, hQQs⟩ := exists_isSylowOf_ge' hQ2 hQC
+  obtain ⟨Qs, hQs, hQQs⟩ := C3.Layer1.Bk.exists_isSylowOf_ge_two hQ2 hQC
   have hQs2 : IsPGroup 2 ↥Qs := hQs.isPGroup
   have hxQs : x ∈ Qs := hQQs hxQ
   have hW : Qs ⊓ centralizer ({x} : Set G) = Q :=
@@ -337,7 +312,7 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
     rw [Subgroup.mem_bot] at this
     have := hxo
     simp_all
-  obtain ⟨u, huQs, hu2, huc⟩ := Th2.exists_central_involution hQs2 hQsne
+  obtain ⟨u, huQs, hu2, huc⟩ := exists_central_involution_of_isPGroup hQs2 hQsne
   have huQ : u ∈ Q := by
     rw [← hW]
     exact ⟨huQs, mem_centralizer_singleton_iff.2 (huc x hxQs)⟩
@@ -357,7 +332,7 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
   rw [hEq] at hQs
   refine ⟨hKq, hOKG, hev, ?_⟩
   intro y' hy2 hyK
-  have hyel := Th2.isElementaryAbelian_zpowers_of_orderOf_two hy2
+  have hyel := isElementaryAbelian_zpowers_of_orderOf_two hy2
   have hyp : IsPGroup 2 ↥(zpowers y') := CFSG.IsElementaryAbelian.isPGroup 2 _
   obtain ⟨g, hgC, hgW⟩ := Th2.exists_cj_le_of_isSylowOf hQs (zpowers_le.2 hyK) hyp
   have hv : g * y' * g⁻¹ ∈ Q := by
@@ -367,11 +342,11 @@ theorem termK_of_twoTerminal (hG : IsKProperSimple G) (h3 : 3 ≤ pRank 2 G)
     rw [this]
     exact mem_zpowers y'
   have hv2 : orderOf (g * y' * g⁻¹) = 2 := by
-    rw [CFSG.BenderGlauberman.orderOf_conj_eq]; exact hy2
+    rw [Monster.GMS.orderOf_conj_aux]; exact hy2
   have h1 := AS16.isCompIn_conj (hcomp _ hv hv2) g
   have hK : conjugate K g = K := by
     ext k
-    rw [AS16.mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     constructor
     · intro hk
       have hc := Subgroup.mem_centralizer_iff.1 hgC _ hk

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTPNThmUTableClDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,23 +12,11 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggTUClA_odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ k - 1, ?_⟩
-  have h2 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rw [pow_succ']
-  omega
-
-private theorem ggTUClA_odd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n + 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  refine ⟨2 ^ k, ?_⟩
-  rw [pow_succ']
-
 private theorem ggTUClA_odd {p n : ℕ} (hn : 1 ≤ n) (hd : ggMultOrd p n ≠ 0) : Odd p := by
   unfold ggMultOrd at hd
   split_ifs at hd with h1 h2
-  · exact Odd.of_dvd_nat (ggTUClA_odd_two_pow_sub_one hn) h1
-  · exact Odd.of_dvd_nat (ggTUClA_odd_two_pow_add_one hn) h2
+  · exact Odd.of_dvd_nat (odd_two_pow_sub_one' hn) h1
+  · exact Odd.of_dvd_nat (odd_two_pow_add_one_of_pos hn) h2
   · omega
 
 private theorem ggTUClA_two_mul_half_add_one {p : ℕ} (hodd : Odd p) :
@@ -37,62 +28,10 @@ private theorem ggTUClA_two_mul_half_add_one {p : ℕ} (hodd : Odd p) :
     exact Nat.mul_div_left _ (by norm_num : 0 < 2)
   omega
 
-private theorem ggTUClA_dvd_of_ord_eq_one {p n : ℕ} (h : ggMultOrd p n = 1) :
-    p ∣ 2 ^ n - 1 := by
-  unfold ggMultOrd at h
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · exact h1
-  · rw [ite_eq_right h1] at h
-    split_ifs at h; omega
-
-private theorem ggTUClA_dvd_of_ord_eq_two {p n : ℕ} (h : ggMultOrd p n = 2) :
-    p ∣ 2 ^ n + 1 := by
-  unfold ggMultOrd at h
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · rw [ite_eq_left h1] at h
-    omega
-  · rw [ite_eq_right h1] at h
-    by_cases h2 : p ∣ 2 ^ n + 1
-    · exact h2
-    · rw [ite_eq_right h2] at h
-      omega
-
-private theorem ggTUClA_ord_eq_one_or_two {p n : ℕ} (hd : ggMultOrd p n ≠ 0) :
-    ggMultOrd p n = 1 ∨ ggMultOrd p n = 2 := by
-  by_cases h1 : p ∣ 2 ^ n - 1
-  · unfold ggMultOrd
-    rw [ite_eq_left h1]
-    exact Or.inl rfl
-  · by_cases h2 : p ∣ 2 ^ n + 1
-    · unfold ggMultOrd
-      rw [ite_eq_right h1, ite_eq_left h2]
-      exact Or.inr rfl
-    · exfalso
-      unfold ggMultOrd at hd
-      rw [ite_eq_right h1, ite_eq_right h2] at hd
-      exact hd rfl
-
-private theorem ggTUClA_sum_eq_finset (m : List ℕ) :
-    m.sum = ∑ j ∈ Finset.range m.length, m.getD j 0 := by
-  induction m with
-  | nil => simp
-  | cons x xs ih =>
-      rw [List.sum_cons, ih, List.length_cons, Finset.sum_range_succ']
-      simp only [List.getD_cons_succ, List.getD_cons_zero]
-      omega
-
-private theorem ggTUClA_sum_range_eq_finset : ∀ (H : ℕ) (g : ℕ → ℕ),
-    ((List.range H).map g).sum = ∑ j ∈ Finset.range H, g j
-  | 0, g => by simp
-  | H + 1, g => by
-      rw [List.range_succ, List.map_append, List.sum_append, Finset.sum_range_succ,
-        ggTUClA_sum_range_eq_finset H g]
-      simp
-
 private theorem ggTUClA_sum_symm {p H : ℕ} (hp : p = 2 * H + 1) {m : List ℕ}
     (hlen : m.length = p) (hsymm : ∀ j < p, m.getD ((p - j) % p) 0 = m.getD j 0) :
     m.sum = m.getD 0 0 + 2 * ∑ j ∈ Finset.range H, m.getD (j + 1) 0 := by
-  rw [ggTUClA_sum_eq_finset m, hlen, hp]
+  rw [list_sum_eq m, hlen, hp]
   rw [Finset.sum_range_succ' (fun j => m.getD j 0) (2 * H)]
   have hsplit : ∑ k ∈ Finset.range (2 * H), m.getD (k + 1) 0 =
       ∑ k ∈ Finset.range H, m.getD (k + 1) 0 +
@@ -247,16 +186,6 @@ private theorem ggTUClA_length_filter_le_of_imp {l : List ℕ} {P Q : ℕ → Pr
         omega
       · by_cases hqx : Q x <;> simp [hpx, hqx] <;> omega
 
-private theorem ggTUClA_dvd_two_pow_two_mul_sub_one_of_add {p n : ℕ}
-    (h : p ∣ 2 ^ n + 1) : p ∣ 2 ^ (2 * n) - 1 := by
-  have hpow : 2 ^ (2 * n) = (2 ^ n) ^ 2 := by
-    rw [show 2 * n = n * 2 by omega, pow_mul]
-  have hfac : 2 ^ (2 * n) - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
-    rw [hpow]
-    simpa using Nat.sq_sub_sq (2 ^ n) 1
-  rw [hfac]
-  exact dvd_mul_of_dvd_left h _
-
 private theorem ggTUClA_row_A_succ {p n k r : ℕ} (hp : p ∣ 2 ^ n - 1) (hk : 2 ≤ k)
     (hr : r = k + 1) : GGTablePRow p ⟨.A, k, n⟩ ⟨.A, r, n⟩ := by
   subst hr
@@ -292,34 +221,9 @@ private theorem ggTUClA_row_A_two_field {p n : ℕ} (hp : p ∣ 2 ^ (2 * n) - 1)
   refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
     (Or.inl ⟨rfl, rfl, rfl, rfl, hp'⟩)))))))))
 
-private theorem ggTUClA_lambda2_A {k n : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
-    (hk1 : k = 1 → 2 ≤ n) : LargeEvenInLambda2 ⟨.A, k, n⟩ := by
-  unfold LargeEvenInLambda2
-  exact ⟨hn, hk, hk1⟩
-
-private theorem ggTUClA_lambda2_twA {k n : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
-    (hk2 : k = 2 → 2 ≤ n) : LargeEvenInLambda2 ⟨.twA, k, n⟩ := by
-  unfold LargeEvenInLambda2
-  exact ⟨hn, hk, hk2⟩
-
-private theorem ggTUClA_dvd_two_pow_two_mul_sub_one {p n : ℕ} (h : p ∣ 2 ^ n - 1) :
-    p ∣ 2 ^ (2 * n) - 1 := by
-  have h1 : 2 ^ n - 1 ∣ 2 ^ (2 * n) - 1 := by
-    simpa using Nat.pow_sub_pow_dvd_pow_sub_pow (x := 2) (y := 1) (m := n) (k := 2 * n)
-      ⟨2, by omega⟩
-  exact dvd_trans h h1
-
 private theorem ggTUClA_blockA_lab_one {k n : ℕ} :
     (ggMultBlockA k n 1).lab = ⟨.A, k, n⟩ := by
   simp [ggMultBlockA]
-
-private theorem ggTUClA_blockA_lab_two {k n : ℕ} (hk : 2 ≤ k) :
-    (ggMultBlockA k n 2).lab = ⟨.twA, k, n⟩ := by
-  simp [ggMultBlockA, hk]
-
-private theorem ggTUClA_blockA_lab_two_small {k n : ℕ} (hk : ¬ 2 ≤ k) :
-    (ggMultBlockA k n 2).lab = ⟨.A, 1, n⟩ := by
-  simp [ggMultBlockA, hk]
 
 private theorem ggTUClA_qs_two {k n : ℕ} (h : (ggMultBlockA k n 2).qs = true) (hk : k = 2) :
     n ≠ 1 := by
@@ -462,7 +366,7 @@ private theorem ggTUClA_sum_symm_list {p H : ℕ} (hp : p = 2 * H + 1) {m : List
     (hlen : m.length = p) (hsymm : ∀ j < p, m.getD ((p - j) % p) 0 = m.getD j 0) :
     m.sum = m.headD 0 + 2 * ((List.range H).map (fun i => m.getD (i + 1) 0)).sum := by
   rw [ggTUClA_sum_symm hp hlen hsymm, ← List.headD_eq_getD,
-    ← ggTUClA_sum_range_eq_finset H (fun j => m.getD (j + 1) 0)]
+    ← onSeven_list_sum_range H (fun j => m.getD (j + 1) 0)]
 
 private def ggTUClAOrb0 (n : ℕ) (tw : Bool) (m0 : ℕ) : List GGKacOrbit :=
   if 2 ≤ m0 then
@@ -664,7 +568,7 @@ private theorem ggTUClA_reflection_two_A {r p n : ℕ} {m : List ℕ} {j₀ : �
   · have haeq : m.getD j₀ 0 = 2 := by omega
     exact (hrk (by rw [ho, haeq]; exact Or.inl ⟨rfl, rfl⟩)).elim
   · have hpq := ggTUClA_dvd_of_ord_eq_two hd2
-    have hpd := ggTUClA_dvd_two_pow_two_mul_sub_one_of_add hpq
+    have hpd := dvd_two_pow_double_sub_one hpq
     rw [hlab]
     exact ⟨ggTUClA_lambda2_A (by omega) (by omega) (by omega),
       ggTUClA_row_A_double hpd (by omega) (by omega) hpq⟩
@@ -694,7 +598,7 @@ private theorem ggTUClA_reflection_two_twA {r p n : ℕ} {m : List ℕ} {j₀ : 
     · omega
     · have haeq : m.getD j₀ 0 = 3 := by omega
       have hlab : o.lab = ⟨.A, 2, 2 * n⟩ := by rw [ho, haeq]
-      have hpd := ggTUClA_dvd_two_pow_two_mul_sub_one hpq
+      have hpd := dvd_two_pow_two_mul hpq
       rw [hlab]
       exact ⟨ggTUClA_lambda2_A (by omega) (by norm_num) (by omega),
         by simpa [hr5] using ggTUClA_row_A_two_field hpd hpq⟩

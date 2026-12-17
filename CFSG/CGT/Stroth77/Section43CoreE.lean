@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Section42CoreSplit
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -1245,11 +1246,6 @@ include hm in
 theorem iii_parity_e (v : Torus (StrothTypeIndex.t100 m).k) :
     Even (((dD.iiiAction heuv het hue hce hae hbe he).φe v) 0) ↔ Even (v 0) :=
   even_torusDiag_iff hm _ (by decide) v
-
-theorem t100_φu_c : (StrothTypeIndex.t100 m).action.φu Torus.c = Torus.c := by
-  have h := Type100.u_c m
-  rw [one_smul] at h
-  exact h
 
 include hm heuv het hue hce hae hbe he in
 theorem iii_mem_S₁e_iff {y : G} :

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1314c2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -58,12 +62,6 @@ theorem le_core_sup_layer_of_isQuasisimple (p : ℕ) {K : Subgroup X} (hK : CFSG
     exact h.ge
 
 omit [Finite X] in
-theorem gLBConj_inv_eq (k : X) (H : Subgroup X) :
-    GLBConj k⁻¹ H = H.map (MulAut.conj k).toMonoidHom := by
-  show H.map (MulAut.conj k⁻¹⁻¹).toMonoidHom = H.map (MulAut.conj k).toMonoidHom
-  rw [inv_inv]
-
-omit [Finite X] in
 theorem gLBConj_glaPLayer_le (p : ℕ) (g : X) (H : Subgroup X) :
     GLBConj g (GLAPLayer p H) ≤ GLAPLayer p (GLBConj g H) := by
   refine (Subgroup.map_le_iff_le_comap).2 (sSup_le fun L hL => ?_)
@@ -118,13 +116,6 @@ theorem inf_centralizer_mul_of_mem_centralizer {K : Subgroup X} {c : X}
       _ = z * x * c := by rw [h]
       _ = z * c * x := by rw [mul_assoc z x c, hcx, ← mul_assoc]
 
-omit [Finite X] in
-theorem mem_normalizer_sup {H K : Subgroup X} {g : X} (hH : g ∈ Subgroup.normalizer (H : Set X))
-    (hK : g ∈ Subgroup.normalizer (K : Set X)) : g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup X) : Set X) := by
-  rw [← GL83.CompFam.cj_eq_iff_mem_normalizer] at hH hK ⊢
-  unfold GL83.CompFam.cj at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
 theorem exists_mem_inf_of_isSCp {p : ℕ} [hp : Fact p.Prime] {A L : Subgroup X} (hA : IsSCp p ⊤ A)
     (hAL : A ≤ Subgroup.normalizer (L : Set X)) (hpL : p ∣ Nat.card L) :
     ∃ y ∈ A ⊓ L, y ≠ 1 := by
@@ -169,7 +160,7 @@ theorem exists_mem_inf_of_isSCp {p : ℕ} [hp : Fact p.Prime] {A L : Subgroup X}
   have hyC : (x : X) ∈ Subgroup.centralizer (A : Set X) := (Subgroup.mem_inf.1 x.2).2
   have hcomm : ∀ a ∈ A, ∀ b ∈ Subgroup.zpowers (x : X), a * b = b * a :=
     GL83.CompFam.zpowers_commute fun a ha => Subgroup.mem_centralizer_iff.1 hyC a ha
-  have hE := CFSG.Open.IsElemAbelian.sup_of_commute hAel (CFSG.Open.isElemAbelian_zpowers hyp) hcomm
+  have hE := CFSG.Open.IsElemAbelian.sup_of_commute hAel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp) hcomm
   have hEA := hA.2.2 _ le_top hE le_sup_left
   have hyA : (x : X) ∈ A := hEA.le (Subgroup.mem_sup_right (Subgroup.mem_zpowers (x : X)))
   exact ⟨x, Subgroup.mem_inf.2 ⟨hyA, (Subgroup.mem_inf.1 x.2).1⟩, hy1⟩
@@ -262,7 +253,7 @@ theorem card_cen_eq_and_sup {p : ℕ} [hp : Fact p.Prime] {K A Z : Subgroup X} (
   have hCA : C ≤ A := inf_le_left
   have hcomm : ∀ a ∈ Z, ∀ b ∈ C, a * b = b * a := fun a ha b hb => hAel.comm (hZA ha) (hCA hb)
   have hd : Z ⊓ C = ⊥ := le_bot_iff.1 (hfaith ▸ inf_le_inf_left Z inf_le_right)
-  have hcard := GL83.CompFam.card_sup_of_commute_of_inf_eq_bot hcomm hd
+  have hcard := Quasithin.H13.S126L26.card_sup_of_comm hcomm hd
   have hle : Z ⊔ C ≤ A := sup_le hZA hCA
   have hcle : Nat.card ↥(Z ⊔ C) ≤ Nat.card A := Subgroup.card_le_of_le hle
   obtain ⟨k, hk⟩ := GL83.CompFam.exists_card_eq_pow (hAel.mono hCA)
@@ -324,7 +315,7 @@ theorem inf_normalizer_zpowers_le {p : ℕ} [hp : Fact p.Prime] {K A L : Subgrou
   have hnz : n * z = z * n := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hLK hnL)).2
   refine Subgroup.mem_inf.2 ⟨hnK, ?_⟩
   rw [← hEq]
-  refine mem_normalizer_sup (mem_normalizer_sup ?_ ?_) hny
+  refine mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem ?_ ?_) hny
   · apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]
     intro c hc
@@ -343,7 +334,7 @@ theorem inf_normalizer_le_normalizer_hyperW (p : ℕ) {K A Z : Subgroup X} (hZA 
   set C := A ⊓ Subgroup.centralizer (K : Set X) with hCdef
   have hcomm : ∀ a ∈ Z, ∀ b ∈ C, a * b = b * a := fun a ha b hb =>
     hAel.comm (hZA ha) ((inf_le_left : C ≤ A) hb)
-  refine Lemma114Layer.le_normalizer_of_conj fun k hk w hw => ?_
+  refine W_le_normalizer_of fun k hk w hw => ?_
   obtain ⟨hkK, hkA⟩ := Subgroup.mem_inf.1 hk
   have hmap : (Claims1314c2.hyperW p K Z).map (MulAut.conj k).toMonoidHom ≤
       Claims1314c2.hyperW p K Z := by

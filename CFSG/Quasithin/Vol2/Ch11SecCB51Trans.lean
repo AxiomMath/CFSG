@@ -17,19 +17,6 @@ section Comm
 
 variable {G : Type} [Group G] {L W : Subgroup G} [IsMulCommutative ↥W]
 
-theorem map_commV_autOn (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
-    (commV (autOn L W)).map W.subtype = ⁅W, L⁆ :=
-  CFSG.Quasithin.AutOn.map_commV_autOn_eq hLW
-
-theorem commV_autOn (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
-    commV (autOn L W) = (⁅W, L⁆ : Subgroup G).subgroupOf W := by
-  rw [← map_commV_autOn hLW, Subgroup.subgroupOf,
-    Subgroup.comap_map_eq_self_of_injective W.subtype_injective]
-
-theorem fixV_autOn (hLW : L ≤ Subgroup.normalizer (W : Set G)) :
-    fixV (autOn L W) = (Subgroup.centralizer (L : Set G)).subgroupOf W :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hLW
-
 end Comm
 
 section Res
@@ -131,21 +118,6 @@ end Res
 section Inv
 
 variable {G : Type} [Group G] {L W : Subgroup G}
-
-theorem le_normalizer_map_of_inv (hLW : L ≤ Subgroup.normalizer (W : Set G)) {J : Subgroup ↥W}
-    (hJ : ∀ σ ∈ autOn L W, ∀ u ∈ J, σ u ∈ J) :
-    L ≤ Subgroup.normalizer ((J.map W.subtype : Subgroup G) : Set G) := by
-  have key : ∀ l ∈ L, ∀ x ∈ J.map W.subtype, l * x * l⁻¹ ∈ J.map W.subtype := by
-    rintro l hl _ ⟨w, hw, rfl⟩
-    refine ⟨_, hJ _ (conjAct_mem_autOn hLW hl) w hw, ?_⟩
-    show ((conjAct W ⟨l, hLW hl⟩ w : ↥W) : G) = l * (w : G) * l⁻¹
-    rw [coe_conjAct_apply]
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key l hl x hx, fun hx => ?_⟩
-  have := key l⁻¹ (L.inv_mem hl) _ hx
-  simpa [mul_assoc] using this
 
 end Inv
 

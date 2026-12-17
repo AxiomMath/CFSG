@@ -175,7 +175,7 @@ theorem chevTwoOuterFixesPair_F4 : ChevTwoOuterFixesPair LieIndexF4 := by
       subst hp3
       exact not_rankLE2_cat_F4_three q hv (by omega)
         (RankLE2.of_mulEquiv e (RankLE2.of_pRank hp hrk.le))
-    · have hp5 := five_le_of_prime_ne hp hp2 hp3
+    · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       obtain ⟨K, _, _, hK, hchK, ⟨eK⟩⟩ :=
         exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
       have : CharP K 2 := hq2 ▸ hchK
@@ -185,7 +185,7 @@ theorem chevTwoOuterFixesPair_F4 : ChevTwoOuterFixesPair LieIndexF4 := by
       exact FixesIndepPair.of_mulEquiv θ
         (fixesPair_adjointF4 q.exponent_pos K hK2 hp hp5 (not_rankLE1_of_sq hp hE hEc) hrk2
           (α := MulAut.congr θ α) (by rw [← map_pow, hαp, map_one])
-          ((congr_mem_inner_iff θ α).not.2 hα))
+          ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).not.2 hα))
   | A _ _ => exact absurd hF (by simp [LieIndexF4])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexF4])
   | B _ _ => exact absurd hF (by simp [LieIndexF4])

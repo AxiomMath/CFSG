@@ -7,6 +7,7 @@ public import Certificates.Kernel.Co1B.Lvl17324
 public import Certificates.Kernel.Co1B.C17330
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Monster.B.TwoA.Par3.Main
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_3
 
 public section
 
@@ -20,7 +21,7 @@ open CFSG.KC.Co1BBoundN CFSG.KC.Co1BBound CFSG.KC.Co1BSpin CFSG.KC.Co1B CFSG.KC.
   CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1Block
 open CertificateChecks.KernelCo1B.Bound17591 (XB)
-open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB mul_unpackW')
+open CertificateChecks.KernelCo1B.Bound17330 (boundOK_of_sel wf_unpackR not_of_notB)
 open CFSG.KS.SporSch.M24 (unpackR_eq_unpack dagWK_sound)
 
 theorem DA_base : [aR, bR] = (List.range 2).map fun i => CFSG.KS.Raw.unpack 24 24 (DA.M i) := by
@@ -87,10 +88,6 @@ theorem c_wfu : wf (nd (kDag ext) 89) = true := by
   rw [u_eq]
   exact wf_unpackR _
 
-theorem c_wf1 : wf (one ()) = true := by
-  rw [CFSG.KC.Co1B.one_eq]
-  exact wf_unpackR _
-
 theorem c_rep : (nd (kDag ext) 88 == repD0) = true := by
   rw [k_eq, repD0_eq, beq_unpack]
   exact kSmall'.2.2.1
@@ -109,12 +106,12 @@ theorem c_une : (nd (kDag ext) 89 != one ()) = true := by
 
 theorem c_ku : (mul (nd (kDag ext) 88) (nd (kDag ext) 89) ==
     mul (nd (kDag ext) 89) (nd (kDag ext) 88)) = true := by
-  rw [k_eq, u_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [k_eq, u_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.1
 
 theorem c_kv : (mul (nd (kDag ext) 88) (nd (kDag ext) 90) ==
     mul (nd (kDag ext) 90) (nd (kDag ext) 88)) = true := by
-  rw [k_eq, v_eq, mul_unpackW', mul_unpackW', beq_unpack]
+  rw [k_eq, v_eq, mul_unpackWK, mul_unpackWK, beq_unpack]
   exact kSmall'.2.2.2.2.2.1
 
 theorem c_rel1 : (word [nd (kDag ext) 89, nd (kDag ext) 90] [ndI (kDag ext) 89, ndI (kDag ext) 90]
@@ -135,7 +132,7 @@ theorem c_rel3 : (word [nd (kDag ext) 89, nd (kDag ext) 90] [ndI (kDag ext) 89, 
 theorem kT' : KA.T.length = 5 ∧ ∀ i < 5, eqK (getL 0 KA.T i) (trK 24 (powWK KK i)) = true := by
   have h := kT
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  exact ⟨h.1, allN_true' h.2⟩
+  exact ⟨h.1, CFSG.KC.Co1F2.ctAllN_spec h.2⟩
 
 theorem cs1 : colsOf (powList (nd (kDag ext) 88) 5) = (KA.T.map (unpackR 24)).toArray := by
   obtain ⟨hl, hall⟩ := kT'
@@ -153,7 +150,7 @@ theorem kNF {i : Nat} (hi : i < 6) : memK XB (base.getD i 0) = true ∧
     (KA.CNs.getD i []).length = 9 ∧ (KA.CNs.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kNs
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -184,7 +181,7 @@ open Certificates in
 open CFSG.HardMathSupport.Dickson.I271.TabCo1FiveA in
 theorem c17324 : fiveACheck () = true := by
   unfold fiveACheck
-  simp only [hflag, c_wfk, c_wfu, c_wf1, c_rep, c_pow, c_ne, c_ku, c_kv, c_une, c_rel1, c_rel2,
+  simp only [hflag, c_wfk, c_wfu, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.wf_one, c_rep, c_pow, c_ne, c_ku, c_kv, c_une, c_rel1, c_rel2,
     c_rel3, c_bound, c_prod, Bool.and_self]
 
 end CertificateChecks.KernelCo1B.Bound17324

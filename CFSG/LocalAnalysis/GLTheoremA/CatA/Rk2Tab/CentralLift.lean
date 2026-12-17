@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerLiftLocal
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -73,7 +77,7 @@ theorem liftComm_eq_one_of_conj_inv_of_mem_zpowers (hφ : Function.Surjective φ
     have h := CFSG.RankThree.Classical2.liftComm_pow_left hφ hker hst p
     rw [hsp, CFSG.RankThree.Classical2.liftComm_one_left hφ hker] at h
     exact h.symm
-  exact CFSG.RankThree.Classical2.eq_one_of_sq_eq_one_of_pow_eq_one hodd h2sq hcpow
+  exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hodd h2sq hcpow
 
 theorem comap_closure_comm_of_cross {p k : ℕ} (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center Y) (hp : p.Prime) (hp2 : p ≠ 2) {h w : Fin k → T}
@@ -184,7 +188,7 @@ theorem card_closure_le_pow_of_commuting {p k : ℕ} (hp : p.Prime) {y : Fin k �
     simpa [hE] using h3
   have hEc : IsMulCommutative E := by
     refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-    exact (CFSG.RankThree.CentralCover.commute_of_mem_closure hS
+    exact (commute_of_mem_closure_pairwise hS
       (show (a : K) ∈ Subgroup.closure (Set.range y) from a.2)
       (show (b : K) ∈ Subgroup.closure (Set.range y) from b.2)).eq
   let : CommGroup E := IsMulCommutative.instCommGroup

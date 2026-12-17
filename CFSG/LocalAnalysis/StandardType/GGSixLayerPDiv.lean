@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivSL
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFacts
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneRestCX
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,14 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.Assembly.LowTwoRank
-
-theorem ggIsPGroup_zpowers_of_pow_eq_one {G : Type*} [Group G] {p : ℕ} {y : G} (hy : y ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers y) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hy, one_zpow]
 
 section Tags
 
@@ -38,7 +33,7 @@ theorem ggLayerPDivTag_PSL : GGLayerPDivTag .PSL := by
   obtain ⟨⟨hadm, hrk⟩, ⟨hrange, hker⟩, -, -⟩ := hpres
   obtain ⟨-, hf, hn, -⟩ := hadm
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [← hrange, ← ggCentralizer_zpowers_eq] at hK
+  rw [← hrange, ← centralizer_zpowers'] at hK
   obtain ⟨A, hA⟩ : ∃ A : GL (Fin (m + 1)) (GaloisField 2 f),
       (y⁻¹, A) ∈ LinFusion.ggInducedPairs ψ :=
     LinFusion.exists_mem_ggInducedPairs (y := y⁻¹) hrk ψ hker (by rwa [inv_inv])
@@ -54,7 +49,7 @@ theorem ggLayerPDivTag_PSL : GGLayerPDivTag .PSL := by
     exact ⟨A⁻¹ ^ k, e ▸ h⟩
   have hF : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
   exact LayerPDiv.dvd_card_of_isComponentOf_sl (F := GaloisField 2 f) hker hp hp2
-    (by rw [hF]; exact LayerPDiv.dvd_sq_sub_one hpq) (ggIsPGroup_zpowers_of_pow_eq_one hy) hEA hK
+    (by rw [hF]; exact dvd_sq_sub_one_of_dvd_sub_one_or_add_one hpq) (isPGroup_zpowers_four hy) hEA hK
 
 theorem ggLayerPDivTag_of_placeholder (t : StatedLieTag)
     (ht : t = .G2 ∨ t = .trialityD4 ∨ t = .twistedB2 ∨ t = .twistedG2 ∨ t = .twistedF4 ∨

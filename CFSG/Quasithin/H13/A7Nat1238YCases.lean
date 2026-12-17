@@ -25,7 +25,7 @@ theorem commV_eq_of_b56 {J Kst : Subgroup (MulAut W)} {P : Subgroup W}
   have hna' : ∃ a b : ↥Kst, a * b ≠ b * a := by
     obtain ⟨a, ha, b, hb, hab⟩ := hna
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
-  have hKq : CFSG.IsQuasisimple ↥Kst := isQuasisimple_of_simple hna'
+  have hKq : CFSG.IsQuasisimple ↥Kst := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hna'
   have hperf : Group.IsPerfect ↥Kst := hKq.1
   have hJK : J ≤ normalizer (Kst : Set (MulAut W)) := fun x hx =>
     mem_normalizer_iff.mpr fun k => ⟨fun hk => hn x hx k hk, fun hk => by
@@ -46,13 +46,13 @@ theorem commV_eq_of_b56 {J Kst : Subgroup (MulAut W)} {P : Subgroup W}
       exfalso
       refine false_of_binaryNaturalSL_of_fix hnat hKG hk ?_ (fun hc => hw₁f (hCK hc)) hkw hk2
       rw [hWi]
-      exact Subgroup.mem_sup_left (commV_le_commV hKG hw₁)
+      exact Subgroup.mem_sup_left (GroupTheory.commV_mono_g7m hKG hw₁)
     ·
       have hcard := G64.RealizesVia.card_eq hπ
       rw [G64.card_symDn_mod (by norm_num), ite_eq_right (by decide)] at hcard
       refine eq_of_card_le hperf hPX hPinv hPfix ?_ hCK hCW ?_
       · rw [hWi]
-        exact (commV_le_commV hKG).trans le_sup_left
+        exact (GroupTheory.commV_mono_g7m hKG).trans le_sup_left
       · rw [hcard, hP16]
         norm_num
     · exact (false_of_surj_statedSL (Or.inl rfl) π hπ.1 hKG hGK hna h60).elim
@@ -116,7 +116,7 @@ theorem commV_eq_of_b56 {J Kst : Subgroup (MulAut W)} {P : Subgroup W}
       · exact false_of_surj_statedSL (Or.inl rfl) e₂.symm.toMonoidHom e₂.symm.surjective h
           (h₂J.trans hJK) hna h60
       · obtain ⟨k, hk, w₁, hw₁, hw₁f, hkw, w₂, hk2⟩ := hfix
-        exact false_of_binaryNaturalSL_of_fix hnat h hk (commV_le_commV h hw₁)
+        exact false_of_binaryNaturalSL_of_fix hnat h hk (GroupTheory.commV_mono_g7m h hw₁)
           (fun hz => hw₁f fun x hx => hz.1 x (h hx)) hkw hk2
 
 end CFSG.Quasithin.H13.A7

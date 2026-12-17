@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuFrame
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuClique
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuTab
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,12 +24,6 @@ variable {G : Type} [Group G]
 
 theorem conj_ne {g x x' : G} (h : x ≠ x') : g * x * g⁻¹ ≠ g * x' * g⁻¹ := fun e =>
   h (mul_left_cancel (mul_right_cancel e))
-
-theorem conj_commute {g x x' : G} (h : x * x' = x' * x) :
-    (g * x * g⁻¹) * (g * x' * g⁻¹) = (g * x' * g⁻¹) * (g * x * g⁻¹) := by
-  calc (g * x * g⁻¹) * (g * x' * g⁻¹) = g * (x * x') * g⁻¹ := by group
-    _ = g * (x' * x) * g⁻¹ := by rw [h]
-    _ = (g * x' * g⁻¹) * (g * x * g⁻¹) := by group
 
 theorem plusplus {t w v s : G} (hfix : t * (w * v) * t⁻¹ = w * v) (e1 : t * w * t⁻¹ = s * w)
     (e2 : t * v * t⁻¹ = s * v) (hsw : s * w = w * s) : s * s = 1 := by
@@ -149,12 +144,12 @@ theorem frame_prod (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) {ρa ρb ρc ρ
     · rw [← hσb, ← hσc]; exact conj_ne hbc
     · rw [← hσb, ← hσd]; exact conj_ne ndb.symm
     · rw [← hσc, ← hσd]; exact conj_ne ndc.symm
-    · rw [e_a, ← hσb]; exact conj_commute cab
-    · rw [e_a, ← hσc]; exact conj_commute cac
-    · rw [e_a, ← hσd]; exact conj_commute cad
-    · rw [← hσb, ← hσc]; exact conj_commute cbc
-    · rw [← hσb, ← hσd]; exact conj_commute cbd
-    · rw [← hσc, ← hσd]; exact conj_commute ccd
+    · rw [e_a, ← hσb]; exact RankThree.PartTwo.Sec21.FF81.conj_commute cab
+    · rw [e_a, ← hσc]; exact RankThree.PartTwo.Sec21.FF81.conj_commute cac
+    · rw [e_a, ← hσd]; exact RankThree.PartTwo.Sec21.FF81.conj_commute cad
+    · rw [← hσb, ← hσc]; exact RankThree.PartTwo.Sec21.FF81.conj_commute cbc
+    · rw [← hσb, ← hσd]; exact RankThree.PartTwo.Sec21.FF81.conj_commute cbd
+    · rw [← hσc, ← hσd]; exact RankThree.PartTwo.Sec21.FF81.conj_commute ccd
   have hL : piG W (ρd.r * ρc.r * ρb.r * ρa.r) =
       ((muTabElt ρd * muTabElt ρc * muTabElt ρb * muTabElt ρa : ↥(muGroup Ω W)) :
         NQuot (W ⊔ OCW W)) := by
@@ -261,7 +256,7 @@ theorem layer_mem (hP : Q3CL.PartIHypG Ω) (hW : W ∈ WSet Ω) {ρa ρb ρc ρS
   obtain ⟨ws, hws, hws4⟩ := Q3T8.Asc77.Thompson.exists_orderOf_four hΩ hW ρS.hR
   have hwsK : ws ∈ ρS.K ⊓ W := ⟨ρS.hRK.1 hws.1, hws.2⟩
   obtain ⟨zS, hzS⟩ := Sec6Gen.exists_uniqueInvolution hΩ ρS.hK
-  have hws2 : ws * ws = zS := sq_eq_involution_of_orderOf_four hzS hwsK.1 hws4
+  have hws2 : ws * ws = zS := Uniform.U4.mul_self_eq_of_orderOf_four hzS hwsK.1 hws4
   obtain ⟨ρd, zd, hF, hzd, -, -, ka, kb, kc, kd, mka, mkb, mkc, mkd, sa, sb, sc, sd, ra, rb, rc, rd,
     hprod⟩ := frame_prod hP hW hab hac hbc cab cac cbc hconn hwsK hzS hws2 hza hzb hzc
   have hnca : muTabElt ρa * muTabElt ρS ≠ muTabElt ρS * muTabElt ρa := fun h =>

@@ -4,6 +4,7 @@ public import CFSG.RankThree.CentralCover.SteinbergBNReflectionNormalizers
 public import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
 public import CFSG.LieType.Chevalley.TorusCoordinates
 public import CFSG.LieType.Chevalley.RankOneCentralImage
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Classical2 C
   CFSG.Assembly.RankThreeEven
 
 variable {τ : Tag} {K : Type} [Field K] {p : ℕ} [NeZero p]
-
-theorem torusGroup_le_adjointGroup : torusGroup τ K ≤ adjointGroup τ K :=
-  (Subgroup.closure_le _).2 (by rintro _ ⟨⟨i, t⟩, rfl⟩; exact torusElt_mem_adjointGroup i t)
 
 variable (τ) in
 @[expose] def chevTorusExp (ζ : Kˣ) (hζ : ζ ^ p = 1) :
@@ -30,7 +28,7 @@ theorem chevTorusExp_apply (ζ : Kˣ) (hζ : ζ ^ p = 1) (a : Multiplicative (Fi
 variable (τ) in
 @[expose] noncomputable def chevTorus (ζ : Kˣ) (hζ : ζ ^ p = 1) :
     Multiplicative (Fin τ.rank → ZMod p) →* adjointGroup τ K :=
-  (Subgroup.inclusion torusGroup_le_adjointGroup).comp
+  (Subgroup.inclusion LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup).comp
     ((torusCoordHom τ K).comp (chevTorusExp τ ζ hζ))
 
 theorem coe_chevTorus (ζ : Kˣ) (hζ : ζ ^ p = 1) (a : Multiplicative (Fin τ.rank → ZMod p)) :
@@ -146,10 +144,10 @@ theorem chevTorus_injective {ζ : Kˣ} (hζo : orderOf ζ = p) (hζ : ζ ^ p = 1
     intro j
     have h := torusCoordHom_apply_rootVec_single (R := K) (chevTorusExp τ ζ hζ a) j
     rw [ht, OneMemClass.coe_one, Units.val_one, one_apply_eq_self,
-      rootVec_eq_single_of_isRoot (isRoot_single τ j)] at h
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j)] at h
     have h' := congrArg (fun v : RootModule τ K =>
       v (Sum.inr ⟨Pi.single j 1, isRoot_single τ j⟩)) h
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
     have h1 : ∏ i, chevTorusExp τ ζ hζ a i ^ τ.cartan i j = 1 := Units.ext (by
       rw [Units.val_one, ← h'])
     have h2 : zmodPowHom ζ hζ (.ofAdd (∑ i, (τ.cartan i j : ZMod p) * Multiplicative.toAdd a i))
@@ -191,14 +189,14 @@ theorem chevalley_split_torus_witness {G : Type*} [Group G] [Finite G] (Y : Subg
   set D := e.range with hD
   have hDp : ∀ x ∈ D, x ^ p = 1 := by
     rintro _ ⟨a, rfl⟩
-    rw [← map_pow, pow_eq_one_of_zmod, map_one]
+    rw [← map_pow, pow_eq_one_zmod, map_one]
   have hDab : IsElemAbelian p D := ⟨⟨⟨fun x y => by
     obtain ⟨_, ⟨a, rfl⟩⟩ := x
     obtain ⟨_, ⟨b, rfl⟩⟩ := y
     exact Subtype.ext (((Commute.all a b).map e).eq)⟩⟩, hDp⟩
   have hcard : Nat.card D = p ^ τ.rank := by
     rw [hD, ← Nat.card_congr (MonoidHom.ofInjective (chevTorus_injective hζo hζ hdet)).toEquiv,
-      card_multiplicative_fin_zmod]
+      SectionRank.OddCover.card_multiplicative_zmod]
   have hF : ∀ x ∈ D.comap φ, ∀ y ∈ D.comap φ, x * y = y * x :=
     reflection_comap_comm hφ hker hp hp2 e (cartanFunctional τ p)
       (fun i => cartanFunctional_single i)
@@ -253,7 +251,7 @@ theorem chevalley_split_torus_witness {G : Type*} [Group G] [Finite G] (Y : Subg
         have h2 : (2 : K) = 0 := by
           by_contra h2
           have := (smul_eq_zero.1 h1).resolve_left h2
-          rw [rootVec_eq_single_of_isRoot (isRoot_single τ j₀)] at this
+          rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ j₀)] at this
           exact (Finsupp.single_ne_zero.2 one_ne_zero) this
         have : CharP K 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast h2)
         exact hK2 (ringChar.eq K 2)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -16,9 +19,9 @@ theorem exists_map_conj_le_of_card_27 {X : Type*} [Group X] [Finite X]
       E.map (MulAut.conj : X →* MulAut X) ≤ N := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (MulAut X) := MulEquiv.finite_left
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set q : MulAut X →* Outer X := QuotientGroup.mk' (inner X) with hq
-  have h1 := Item434Alt.card_eq_card_inf_ker_mul_card_map q N
+  have h1 := card_eq_card_inf_ker_mul_card_map q N
   have hker : q.ker = (MulAut.conj : X →* MulAut X).range := QuotientGroup.ker_mk' _
   have hle : Nat.card (N.map q) < 9 := (Subgroup.card_le_card_group _).trans_lt hO
   have hpos : 0 < Nat.card (N.map q) := Nat.card_pos
@@ -41,9 +44,9 @@ theorem exists_map_conj_le_of_card_27 {X : Type*} [Group X] [Finite X]
   have hBmap : (B.comap (MulAut.conj : X →* MulAut X)).map MulAut.conj = B :=
     Subgroup.map_comap_eq_self hBinn
   refine ⟨B.comap MulAut.conj, ?_, ?_, by rw [hBmap]; exact hBN⟩
-  · refine Item434Kit.isElemAbelian_of_map_injective hinj ?_
+  · refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj ?_
     rw [hBmap]
-    exact CFSG.RankThree.PartTwo.Source.isElemAbelian_of_le hN hBN
+    exact Open.IsElemAbelian.mono hN hBN
   · rw [← Subgroup.card_map_of_injective hinj, hBmap, hBcard]
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII

@@ -42,8 +42,8 @@ theorem exists_P (hn : Nat.card {x : G // IsConj H.t x} % 4 = 2) :
     rw [← H.card_A_mul, hq]; ring
   have hodd : ¬ 2 ∣ 495 * (2 * q + 1) := by omega
   have hfac : (Nat.card G).factorization 2 = 6 := by
-    rw [hG, Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
-      Nat.factorization_eq_zero_of_not_dvd hodd, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [hG, Nat.factorization_mul (by positivity) (by omega), add_apply,
+      Nat.factorization_eq_zero_of_not_dvd hodd, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_two]
     simp
   rw [hfac] at hcard

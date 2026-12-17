@@ -97,11 +97,6 @@ private theorem isPGroup_rootSub_PSU_of_eq {F : Type} [Field F] [Finite F] [Char
   subst hRr
   exact (h.map (MulAut.conj u).toMonoidHom).map (MonoidHom.id _)
 
-private theorem false_of_mem_roots_trivialUniversal (L : LieUniversal) (hL : L = trivialUniversal)
-    {β : Fin L.D.rank → ℤ} (hβ : β ∈ L.D.roots) : False := by
-  subst hL
-  rcases hβ with ⟨w, i, -⟩ | ⟨w, i, -, -⟩ <;> exact i.elim0
-
 private theorem shortCores_PSU_of_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f) {n : ℕ} (L : LieUniversal)
     (hL : L = ⟨↥(SU (unitaryInvolution F 2 f) n), Unitary.rootDatum hc n⟩)

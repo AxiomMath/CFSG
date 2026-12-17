@@ -15,8 +15,6 @@ open Subgroup CFSG.SectionRank
 
 variable {Y : Type*} [Group Y] [Finite Y]
 
-private instance fact_prime_three : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 private theorem commute_of_mem_of_isComponent {K L : Subgroup Y} (hK : CFSG.IsComponent K)
     (hL : CFSG.IsComponent L) (hKL : K ≠ L) (a b : Y) (ha : a ∈ K) (hb : b ∈ L) :
     Commute a b := by

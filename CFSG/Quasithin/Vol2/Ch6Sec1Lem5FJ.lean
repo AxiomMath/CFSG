@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FI
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -62,35 +69,9 @@ theorem exists_sylow_three_of_card_six_ch615 {F : Subgroup Γ} (h6 : Nat.card F 
   rw [hQQ] at hQ'
   exact ⟨⟨x, hx⟩, hQ' (Subgroup.mem_zpowers _), rfl⟩
 
-omit [Finite Γ] in
-theorem commutatorElement_mul_ch615 {G₁ G₂ : Subgroup Γ}
-    (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) {a a' b b' : Γ} (ha : a ∈ G₁) (ha' : a' ∈ G₁)
-    (hb : b ∈ G₂) (hb' : b' ∈ G₂) : ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
-  simp only [commutatorElement_def]
-  have h1 := hc a' ha' b hb
-  have h7 := hc a⁻¹ (G₁.inv_mem ha) b'⁻¹ (G₂.inv_mem hb')
-  calc a * b * (a' * b') * (a * b)⁻¹ * (a' * b')⁻¹
-      = a * (b * a') * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by group
-    _ = a * (a' * b) * b' * b⁻¹ * a⁻¹ * b'⁻¹ * a'⁻¹ := by rw [h1]
-    _ = a * a' * (b * b' * b⁻¹) * (a⁻¹ * b'⁻¹) * a'⁻¹ := by group
-    _ = a * a' * (b * b' * b⁻¹) * (b'⁻¹ * a⁻¹) * a'⁻¹ := by rw [h7]
-    _ = a * a' * (b * b' * b⁻¹ * b'⁻¹) * (a⁻¹ * a'⁻¹) := by group
-    _ = a * a' * a⁻¹ * a'⁻¹ * (b * b' * b⁻¹ * b'⁻¹) := by
-        have hc' : ∀ x ∈ G₁, ∀ y ∈ G₂, y * x = x * y := fun x hx y hy => (hc x hx y hy).symm
-        have hy : b * b' * b⁻¹ * b'⁻¹ ∈ G₂ :=
-          G₂.mul_mem (G₂.mul_mem (G₂.mul_mem hb hb') (G₂.inv_mem hb)) (G₂.inv_mem hb')
-        have hx : a⁻¹ * a'⁻¹ ∈ G₁ := G₁.mul_mem (G₁.inv_mem ha) (G₁.inv_mem ha')
-        rw [mul_assoc (a * a'), hc' _ hx _ hy]
-        group
-
 end Generic
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
-
-theorem mem_fixV_of_conj_ch615 {W : Type*} [CommGroup W] {F : Subgroup (MulAut W)} {t : MulAut W}
-    (ht : t ∈ Subgroup.normalizer (F : Set (MulAut W))) {w : W} (hw : w ∈ fixV F) :
-    t w ∈ fixV F :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer ht hw
 
 namespace Cx615C
 
@@ -166,7 +147,7 @@ theorem false_of_le_factor_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
       (fun p hp hp2 x hx y hy hxp hyp hxy hx1 =>
         c.mem_zpowers_of_autI_borelL_prime_ch615 hU hp hp2 hx hy hxp hyp hxy hx1) hDc
     obtain ⟨w, hwF, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU)
-      hfix fun t ht w hw => mem_fixV_of_conj_ch615 (hTF ht) hw
+      hfix fun t ht w hw => fixV_apply_mem_of_mem_normalizer (hTF ht) hw
     exact c.false_of_fix_ch615 h432 hU hD hw1 hwT (fun k hk => hwF k (hKF hk)) hdD hd1
       (hwF d hdF)
   ·
@@ -184,7 +165,7 @@ theorem false_of_le_factor_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
       have := hS.isPGroup.isNilpotent
       infer_instance
     have hRs : Group.IsSolvable ↥(autI hU (oTwoUpper H) ⊔ (autI hU T ⊓ F)) :=
-      A3.isSolvable_sup_of_le_normalizer hTK
+      B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hTK
     have hnorm := hBor _ hS _ le_sup_right (sup_le hKF inf_le_right) hRs
     have hKT : autI hU (oTwoUpper H) ≤ autI hU T ⊓ F := by
       refine hKJ.trans (Subgroup.commutator_le.mpr fun k hk s hs => ?_)
@@ -194,7 +175,7 @@ theorem false_of_le_factor_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
     apply hKne
     rw [eq_bot_iff]
     refine hKle ⊥ fun y hy hyo => ?_
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem_l32_ch615 hS.isPGroup (hKT hy) hyo)
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem hS.isPGroup (hKT hy) hyo)
 
 theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
     (hU : IsElemAbelian 2 (UX615 T L H))
@@ -259,7 +240,7 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
     rintro ⟨h1, h2⟩
     apply c.not_hall_normalizes_ch615 hU hD hN
     intro y hy k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hcomm).mp (hKG hk)
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp (hKG hk)
     have hya := Subgroup.mem_centralizer_iff.mp (h1 hy) a ha
     have hyb := Subgroup.mem_centralizer_iff.mp (h2 hy) b hb
     have : y * (a * b) * y⁻¹ = a * b := by
@@ -294,10 +275,10 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
       have h6' : orderOf a ∣ 6 := hGi ▸ Subgroup.orderOf_dvd_natCard Gi ha
       exact (Nat.coprime_two_right.mpr hao).dvd_of_dvd_mul_left (by simpa using h6')
     have hKP : Ks ≤ P₁ ⊔ P₂ := hKle _ fun y hy hyo => by
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hcomm).mp (hKG hy)
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp (hKG hy)
       have hab : (a * b) ^ orderOf (a * b) = 1 := pow_orderOf_eq_one _
       rw [(show Commute a b from hcomm a ha b hb).mul_pow] at hab
-      have hu := Lin2.unique_decomp hinf (G₁.pow_mem ha _) G₁.one_mem (G₂.pow_mem hb _) G₂.one_mem
+      have hu := eq_of_mul_eq_mul hinf (G₁.pow_mem ha _) G₁.one_mem (G₂.pow_mem hb _) G₂.one_mem
         (hab.trans (mul_one 1).symm)
       have hao : Odd (orderOf a) := Odd.of_dvd_nat hyo (orderOf_dvd_of_pow_eq_one hu.1)
       have hbo : Odd (orderOf b) := Odd.of_dvd_nat hyo (orderOf_dvd_of_pow_eq_one hu.2)
@@ -307,9 +288,9 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
         Gi ⊓ Gj = ⊥ → (∀ a ∈ Gi, ∀ b ∈ Gj, a * b = b * a) → Pi ≤ Gi → Pj ≤ Gj →
         Ks ≤ Pi ⊔ Pj → Ks ⊓ Gi ≤ Pi := by
       rintro Gi Gj Pi Pj hij hcij hPi hPj hK x ⟨hxK, hxG⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm
         (fun a ha b hb => hcij a (hPi ha) b (hPj hb))).mp (hK hxK)
-      have hu := Lin2.unique_decomp hij (hPi ha) hxG (hPj hb) Gj.one_mem (mul_one (a * b)).symm
+      have hu := eq_of_mul_eq_mul hij (hPi ha) hxG (hPj hb) Gj.one_mem (mul_one (a * b)).symm
       rw [hu.2, mul_one]
       exact ha
     have hK₁ : Ks ⊓ G₁ ≤ P₁ := hKGi G₁ G₂ P₁ P₂ hinf hcomm hP₁G hP₂G hKP
@@ -367,8 +348,8 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
     change k ∈ Ks at hk
     change y * k * y⁻¹ ∈ Ks
     rw [hKeq] at hk ⊢
-    have hn₁ := mem_normalizer_of_conj_mem_l32_ch615 (hDP G₁ P₁ hD₁ hP₁G hP₁x hP₁3 y hy)
-    have hn₂ := mem_normalizer_of_conj_mem_l32_ch615 (hDP G₂ P₂ hD₂ hP₂G hP₂x hP₂3 y hy)
+    have hn₁ := mem_normalizer_of_forall (hDP G₁ P₁ hD₁ hP₁G hP₁x hP₁3 y hy)
+    have hn₂ := mem_normalizer_of_forall (hDP G₂ P₂ hD₂ hP₂G hP₂x hP₂3 y hy)
     have hn : y ∈ Subgroup.normalizer ((P₁ ⊔ P₂ : Subgroup _) : Set (MulAut _)) := by
       have hle : P₁ ⊔ P₂ ≤ (P₁ ⊔ P₂).map (MulAut.conj y⁻¹).toMonoidHom := by
         refine sup_le (fun x hx => ⟨y * x * y⁻¹, Subgroup.mem_sup_left
@@ -377,7 +358,7 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
           (fun x hx => ⟨y * x * y⁻¹, Subgroup.mem_sup_right
           ((Subgroup.mem_normalizer_iff.mp hn₂ x).mp hx), by
             simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩)
-      refine mem_normalizer_of_conj_mem_l32_ch615 fun x hx => ?_
+      refine mem_normalizer_of_forall fun x hx => ?_
       obtain ⟨z, hz, rfl⟩ := hle hx
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       have : y * (y⁻¹ * z * y⁻¹⁻¹) * y⁻¹ = z := by group
@@ -422,7 +403,7 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hYt)
           (autI_mono hU (hD.1.trans le_sup_left) hd)) hYt
       · rintro _ ⟨d, hd, rfl⟩
-        refine mem_normalizer_of_conj_mem_l32_ch615 fun x hx => ?_
+        refine mem_normalizer_of_forall fun x hx => ?_
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         have h1 := hmem₁ x hx
         have h2 := (Subgroup.mem_normalizer_iff.mp (hD₂ hd) _).mp h1
@@ -458,7 +439,7 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
       fun s hs => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨hTK hs.1, Subgroup.le_normalizer hs.2⟩
     have hR₁s : Group.IsSolvable ↥((Ks ⊓ G₁) ⊔ (autI hU T ⊓ G₁)) :=
-      A3.isSolvable_sup_of_le_normalizer hS₁N
+      B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hS₁N
     have hB₁ := hBor _ hS₁ _ le_sup_right (sup_le inf_le_right inf_le_right) hR₁s
     have hc₁ : ∀ k ∈ Ks ⊓ G₁, ∀ s ∈ autI hU T ⊓ G₁, ⁅k, s⁆ ∈ autI hU T ⊓ G₁ := by
       intro k hk s hs
@@ -479,10 +460,10 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
         hmem₁ _ h1.2⟩
     have hKT : Ks ≤ autI hU T := by
       refine (c.le_commutator_ch615 hU).trans (Subgroup.commutator_le.mpr fun k hk j hj => ?_)
-      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_commute_ch615
+      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm
         (fun a ha b hb => hcomm a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp
         (hsplit hk)
-      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_commute_ch615
+      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_comm
         (fun a ha b hb => hcomm a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp
         (hJ hj)
       rw [commutatorElement_mul_ch615 hcomm (Subgroup.mem_inf.mp hk₁).2
@@ -491,7 +472,7 @@ theorem false_of_swap_ch615 (c : Cx615C G T M L V H n)
     apply hKne
     rw [eq_bot_iff]
     refine hKle ⊥ fun y hy hyo => ?_
-    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem_l32_ch615 (c.isPGroup_autI_ch615 hU)
+    exact Subgroup.mem_bot.mpr (eq_one_of_odd_of_mem (c.isPGroup_autI_ch615 hU)
       (hKT hy) hyo)
 
 theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
@@ -531,11 +512,11 @@ theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
       hGsn.isSubnormal
   have hn₁ : (G₁.subgroupOf (G₁ ⊔ G₂)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
-      (sup_le_normalizer_ch615 hcomm)
+      (sup_le_normalizer_of_commute hcomm)
   have hn₂ : (G₂.subgroupOf (G₁ ⊔ G₂)).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr ?_
     rw [sup_comm]
-    exact sup_le_normalizer_ch615 hc'
+    exact sup_le_normalizer_of_commute hc'
   have hS : ∀ Gi : Subgroup (MulAut (IntMod (UX615 T L H) hU)), Gi ≤ G₁ ⊔ G₂ →
       (Gi.subgroupOf (G₁ ⊔ G₂)).Normal → IsSylowTwoOf (autI hU T ⊓ Gi) Gi := by
     intro Gi hGi hn
@@ -577,7 +558,7 @@ theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
       intro w hw g hg
       have h1 : g w * w⁻¹ ∈ commV Gi := Subgroup.subset_closure ⟨g, hg, w, rfl⟩
       have h2 : g w * w⁻¹ ∈ commV Gj :=
-        (commV Gj).mul_mem (mem_commV_of_conj_ch615 (fun x hx => by
+        (commV Gj).mul_mem (commV_apply_mem_of_normalizes (fun x hx => by
           rw [hcij g hg x hx, mul_inv_cancel_right]; exact hx) hw) ((commV Gj).inv_mem hw)
       have h3 : g w * w⁻¹ ∈ Wi ⊓ Wj := ⟨hWi h1, hWj h2⟩
       rw [hWij, h0, Subgroup.mem_bot, mul_inv_eq_one] at h3
@@ -597,12 +578,12 @@ theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
         x ∈ Subgroup.normalizer (G₂ : Set (MulAut _)) := by
     intro x hx hxo
     rcases hperm x hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact ⟨mem_normalizer_of_map_eq_ch615 h1, mem_normalizer_of_map_eq_ch615 h2⟩
+    · exact ⟨LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h1, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq h2⟩
     · have hx2 : ∀ (Gi Gj : Subgroup (MulAut (IntMod (UX615 T L H) hU))),
           Gi.map (MulAut.conj x).toMonoidHom = Gj → Gj.map (MulAut.conj x).toMonoidHom = Gi →
           x ^ 2 ∈ Subgroup.normalizer (Gi : Set (MulAut _)) := by
         intro Gi Gj hij hji
-        refine mem_normalizer_of_conj_mem_l32_ch615 fun g hg => ?_
+        refine mem_normalizer_of_forall fun g hg => ?_
         have h1' : x * g * x⁻¹ ∈ Gj := by rw [← hij]; exact ⟨g, hg, rfl⟩
         have h2' : x * (x * g * x⁻¹) * x⁻¹ ∈ Gi := by rw [← hji]; exact ⟨_, h1', rfl⟩
         have e2 : x ^ 2 * g * (x ^ 2)⁻¹ = x * (x * g * x⁻¹) * x⁻¹ := by
@@ -624,14 +605,14 @@ theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
   by_cases hsw : ∀ t ∈ autI hU T, G₁.map (MulAut.conj t).toMonoidHom = G₁
   ·
     have hTs₁ : autI hU T ≤ Subgroup.normalizer (G₁ : Set (MulAut _)) := fun t ht =>
-      mem_normalizer_of_map_eq_ch615 (hsw t ht)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq (hsw t ht)
     have hTs₂ : autI hU T ≤ Subgroup.normalizer (G₂ : Set (MulAut _)) := fun t ht =>
       mem_normalizer_right_ch615 hcomm hf₁.center (hnorm t (hTsX ht)) (hTs₁ ht)
     have hor := c.le_or_le_ch615 h331 hU (A := autI hU (oTwoUpper H) ⊓ G₁)
       (B := autI hU (oTwoUpper H) ⊓ G₂) inf_le_left inf_le_left
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hTs₁ ht⟩)
       (fun t ht => Subgroup.inf_normalizer_le_normalizer_inf ⟨hTK ht, hTs₂ ht⟩)
-      (fun k hk => (mem_sup_iff_of_commute_ch615 (fun a ha b hb =>
+      (fun k hk => (mem_sup_iff_of_comm (fun a ha b hb =>
         hcomm a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp (hsplit hk))
     have hKJ : ∀ (Gi Gj : Subgroup (MulAut (IntMod (UX615 T L H) hU))),
         (∀ a ∈ Gi, ∀ b ∈ Gj, a * b = b * a) →
@@ -640,7 +621,7 @@ theorem false_of_b56Case3_ch615 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2)
         autI hU (oTwoUpper H) ≤ ⁅autI hU (oTwoUpper H), autI hU T ⊓ Gi⁆ := by
       intro Gi Gj hcij hJij hKi
       refine (c.le_commutator_ch615 hU).trans (Subgroup.commutator_le.mpr fun k hk j hj => ?_)
-      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_commute_ch615 (fun a ha b hb =>
+      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := (mem_sup_iff_of_comm (fun a ha b hb =>
         hcij a (Subgroup.mem_inf.mp ha).2 b (Subgroup.mem_inf.mp hb).2)).mp (hJij hj)
       have hks : ⁅k, s₂⁆ = 1 := by
         rw [commutatorElement_def, hcij k (hKi hk) s₂ (Subgroup.mem_inf.mp hs₂).2]

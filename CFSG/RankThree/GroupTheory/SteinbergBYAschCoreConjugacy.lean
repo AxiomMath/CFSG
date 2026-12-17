@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,20 +13,6 @@ namespace CFSG.RankThree.GroupTheory.SteinbergBY
 open CFSG CFSG.Assembly.RankThreeEven
 
 variable {G : Type*} [Group G]
-
-theorem map_centralizer_mulEquiv {G' : Type*} [Group G'] (φ : G ≃* G') (X : Subgroup G) :
-    (Subgroup.centralizer (X : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ((X.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨x, hx, rfl⟩
-    have := congrArg φ (h x hx)
-    simpa using this
-  · intro h x hx
-    apply φ.injective
-    have := h (φ x) ⟨x, hx, rfl⟩
-    simpa using this
 
 theorem assembly_pRank_map_mulEquiv [Finite G] {p : ℕ} (hp : 1 < p) (φ : G ≃* G)
     (X : Subgroup G) :
@@ -45,7 +33,7 @@ theorem map_aschCore_le [Finite G] {p : ℕ} (hp : 1 < p) (k : ℕ) (φ : G ≃*
   rw [hN, ← Subgroup.map_le_iff_le_comap, Subgroup.map_equiv_normalizer_eq]
   refine le_sSup ⟨X.map φ.toMonoidHom, Subgroup.map_mono hXP, ?_, ?_, rfl⟩
   · rwa [assembly_pRank_map_mulEquiv hp]
-  · rwa [← map_centralizer_mulEquiv, ← Subgroup.map_inf_eq _ _ _ φ.injective,
+  · rwa [← map_centralizer_tri, ← Subgroup.map_inf_eq _ _ _ φ.injective,
       ← Subgroup.map_sup, assembly_pRank_map_mulEquiv hp]
 
 theorem map_aschCore_mulEquiv [Finite G] {p : ℕ} (hp : 1 < p) (k : ℕ) (φ : G ≃* G)
@@ -79,10 +67,10 @@ theorem aschbacher_core_conjugacy [Finite G] {p : ℕ} (hp : p.Prime) (k : ℕ) 
   refine ⟨hconj, fun g hg => ?_, fun S hS => ⟨fun ⟨H, hH, hΓ⟩ S' => ?_, fun h => ?_⟩⟩
   ·
     have hP : P.map (MulAut.conj g⁻¹).toMonoidHom = P :=
-      map_conj_eq_of_mem_normalizer (inv_mem hg)
+      map_conj_eq_of_mem_normalizer' (inv_mem hg)
     have hΓ : (aschCore k p P).map (MulAut.conj g⁻¹).toMonoidHom = aschCore k p P := by
       rw [map_aschCore_mulEquiv hp.one_lt, hP]
-    simpa using inv_mem (mem_normalizer_of_map_conj_eq hΓ)
+    simpa using inv_mem (mem_normalizer_of_map_conj_eq' hΓ)
   ·
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S S'
     have hS' : (S' : Subgroup G) = P.map (MulAut.conj g).toMonoidHom := by

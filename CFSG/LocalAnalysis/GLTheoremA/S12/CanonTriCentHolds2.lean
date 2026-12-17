@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4ThreeSing
 import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWUnitaryGraph
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -128,7 +130,7 @@ private theorem triD4J_mat_cube {L : Type} [Field L] [IsAlgClosed L] (h3 : (3 : 
     have hli : LinearIndependent L v := by
       refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' A) μ hμinj v fun i => ?_
       refine ⟨?_, hv0 i⟩
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hv i
     set P : Matrix (Fin 3) (Fin 3) L := Matrix.of fun i j => v j i with hP
     have hPu : IsUnit P := by
@@ -223,26 +225,10 @@ private theorem triD4J_comm_rootSpan {c : Fin TwistTag.D4.tag.rank → Lˣ} (hc2
   (Subgroup.mem_centralizer_singleton_iff.1
     (rootSpan_le_centralizer c (triD4J_longA2_subset_kernel hc2 hc) hw)).symm
 
-private theorem triD4J_diagramMap_comm {w : ModGL TwistTag.D4.tag L} (hw : w ∈ rootSpan TwistTag.D4.tag L d4LongA2) :
-    diagramMap TwistTag.D4 L * w = w * diagramMap TwistTag.D4 L :=
-  CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.diagramMap_comm_of_mem_rootSpan_fixed
-    (fun β hβ => ⟨d4LongA2_isRoot hβ, by
-      rw [d4LongA2_eq] at hβ
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
-      rcases hβ with rfl | rfl | rfl | rfl | rfl | rfl <;> exact permLattice_d4LongVec _ _⟩) hw
-
 private theorem triD4J_diagramMap_conj (b : Fin TwistTag.D4.tag.rank → Lˣ) :
     diagramMap TwistTag.D4 L * rootDiagUnit TwistTag.D4.tag b * (diagramMap TwistTag.D4 L)⁻¹ =
       rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm.symm i)) := by
   rw [diagramMap_mul_rootDiagUnit, mul_inv_cancel_right]
-
-private theorem triD4J_diagramMap_inv_conj (b : Fin TwistTag.D4.tag.rank → Lˣ) :
-    (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag b * diagramMap TwistTag.D4 L =
-      rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm i)) := by
-  have h := triD4J_diagramMap_conj (L := L) (fun i => b (TwistTag.D4.perm i))
-  simp only [Equiv.apply_symm_apply] at h
-  rw [← h]
-  group
 
 end Alg
 
@@ -304,8 +290,8 @@ private theorem triD4J_torus_split [IsAlgClosed L] {t : ModGL TwistTag.D4.tag L}
       Or.inr (Or.inr (Or.inr (Or.inl rfl)))
     have h1 : torusElt TwistTag.D4.tag L 0 l * torusElt TwistTag.D4.tag L 2 μ ∈
         rootSpan TwistTag.D4.tag L d4A2Sigma :=
-      mul_mem (CFSG.RankThree.PartTwo.Sec21.Item219LieProof.torusElt_mem_rootSpan hs0 hs0' l)
-        (CFSG.RankThree.PartTwo.Sec21.Item219LieProof.torusElt_mem_rootSpan hs2 hs2' μ)
+      mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan hs0 hs0' l)
+        (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan hs2 hs2' μ)
     have h2 := CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.conj_mem_rootSpan_of_monomial_to
       (canonicalRep_mem_monomialSubgroup L v₀) (S := d4A2Sigma) (S' := d4LongA2)
       (fun γ hγ => ⟨isRoot_of_mem_d4A2Sigma hγ, by
@@ -324,13 +310,13 @@ private theorem triD4J_torus_split [IsAlgClosed L] {t : ModGL TwistTag.D4.tag L}
   have hc22 : TwistTag.D4.tag.cartan 2 2 = 2 := by decide
   have hb2 : b 2 = a 2 := by
     have h := rootChar_weylTuple v₀ b₀ (Pi.single 2 1)
-    rw [hinv0, rootChar_single, rootChar_single] at h
+    rw [hinv0, RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single] at h
     rw [show b 2 = weylTuple v₀ b₀ 2 from rfl, h]
     simp only [hb₀, Pi.mul_apply, hc00, hc20, hμ]
     exact triD4J_val1
   have hsum : (b 0 * b 1 * b 3) * b 2 = (a 0 * a 1 * a 3) * a 2 := by
     have h := rootChar_weylTuple v₀ b₀ (d4LongVec 1 1)
-    rw [hinv2, rootChar_single, triD4J_rootChar_longVec] at h
+    rw [hinv2, RankThree.PartOne.KE.CTTorus.rootChar_single, triD4J_rootChar_longVec] at h
     rw [zpow_one, zpow_one] at h
     rw [show b 0 * b 1 * b 3 * b 2 = weylTuple v₀ b₀ 0 * weylTuple v₀ b₀ 1 * weylTuple v₀ b₀ 3 *
       weylTuple v₀ b₀ 2 from rfl, h]
@@ -416,7 +402,7 @@ private theorem triD4J_diagramPow_conj {p : ModGL TwistTag.D4.tag L}
   · exact ⟨TwistTag.D4.perm.symm, Or.inr rfl, fun c => triD4J_diagramMap_conj c⟩
   · refine ⟨TwistTag.D4.perm, Or.inl rfl, fun c => ?_⟩
     rw [inv_inv]
-    exact triD4J_diagramMap_inv_conj c
+    exact UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t c
 
 private theorem triD4J_alg [IsAlgClosed L] [CharP L 2] {B : Lˣ} (hB3 : B ^ 3 = 1) (hB1 : B ≠ 1)
     {p : ModGL TwistTag.D4.tag L}
@@ -480,9 +466,9 @@ private theorem triD4J_alg [IsAlgClosed L] [CharP L 2] {B : Lˣ} (hB3 : B ^ 3 = 
     fun w hw => triD4J_comm_rootSpan hc2 hc hw
   have hpQ : ∀ w ∈ rootSpan TwistTag.D4.tag L d4LongA2, p * w = w * p := by
     rcases hp with rfl | rfl
-    · exact fun w hw => triD4J_diagramMap_comm hw
+    · exact fun w hw => HardMathSupport.Lang.E6Descent.diagramMap_commute_of_mem_rootSpan hw
     · intro w hw
-      have h := triD4J_diagramMap_comm hw
+      have h := HardMathSupport.Lang.E6Descent.diagramMap_commute_of_mem_rootSpan hw
       calc (diagramMap TwistTag.D4 L)⁻¹ * w =
           (diagramMap TwistTag.D4 L)⁻¹ * (w * diagramMap TwistTag.D4 L) *
             (diagramMap TwistTag.D4 L)⁻¹ := by group
@@ -1024,18 +1010,6 @@ end Model
 
 section Card
 
-private theorem triD4J_card_ne {q : ℕ} (hq : 2 ≤ q) : 3 * (q ^ 6 - 1) ≠ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  intro h
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h6 : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ (by omega)
-  have hz : (3 : ℤ) * ((q : ℤ) ^ 6 - 1) = ((q : ℤ) ^ 2 - 1) * ((q : ℤ) ^ 3 + 1) := by
-    have := congrArg (fun n : ℕ => (n : ℤ)) h
-    push_cast [Nat.cast_sub h1, Nat.cast_sub h6] at this
-    linarith
-  have hq' : (2 : ℤ) ≤ q := by exact_mod_cast hq
-  nlinarith [pow_pos (show (0 : ℤ) < q by linarith) 5, pow_pos (show (0 : ℤ) < q by linarith) 2,
-    pow_pos (show (0 : ℤ) < q by linarith) 3]
-
 end Card
 
 section Holds
@@ -1056,7 +1030,7 @@ theorem triD4LemmaJ_holds : TriD4LemmaJ := by
   set ψ : ↥J ≃* ↥(graphFixedRootGroup TwistTag.D4 K₃ σ₀.toRingHom) :=
     (ggCenterlessEquiv θ hZ).trans e₀ with hψ
   have hZ0 : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K₃ σ₀.toRingHom) = ⊥ :=
-    tcent_center_bot_of_equiv e₀.symm (tcent_center_eq_bot_of_simple hs hna)
+    center_bot_of_mulEquiv e₀.symm (center_eq_bot_of_simple' hs hna)
   set a' : ↥J := ⟨a, haJ⟩ with ha'
   set x := ψ a' with hx
   have hx3 : x ^ 3 = 1 := by
@@ -1121,8 +1095,8 @@ theorem triD4LemmaJ_holds : TriD4LemmaJ := by
     · exact CFSG.Assembly.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKJ) hKc'.2.2
   have hK'c : CFSG.Assembly.IsComponentOf K'
       (Subgroup.centralizer ({x} : Set ↥(graphFixedRootGroup TwistTag.D4 K₃ σ₀.toRingHom))) := by
-    have h := tcent_isComponentOf_map ψ hKcJ
-    rwa [tcent_map_centralizer] at h
+    have h := ClassicalPosition.bmstm_isComponentOf_map ψ hKcJ
+    rwa [lmap_centralizer] at h
   have hψK : ∀ k (hk : k ∈ K), ψ ⟨k, hKJ hk⟩ ∈ K' := fun k hk =>
     ⟨⟨k, hKJ hk⟩, (Subgroup.mem_subgroupOf).2 hk, rfl⟩
   have hK'D : K' ≤ ⁅Subgroup.centralizer ({x} : Set ↥(graphFixedRootGroup TwistTag.D4 K₃ σ₀.toRingHom)),
@@ -1184,8 +1158,8 @@ theorem triD4LemmaJ_holds : TriD4LemmaJ := by
       intro s hs
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_iff.mp hg' s hs
-    have hK''c := tcent_isComponentOf_map (MulAut.conj g') hK'c
-    rw [tcent_map_centralizer, MulAut.conj_apply] at hK''c
+    have hK''c := ClassicalPosition.bmstm_isComponentOf_map (MulAut.conj g') hK'c
+    rw [lmap_centralizer, MulAut.conj_apply] at hK''c
     have hσ3 : σ₀ ^ 3 = 1 := by
       refine RingEquiv.ext fun c => ?_
       have := ringEquiv_cube_apply_eq hK₃ hσ₀ c
@@ -1211,7 +1185,7 @@ theorem triD4LemmaJ_holds : TriD4LemmaJ := by
           ((K'.equivMapOfInjective _ (MulAut.conj g').injective).trans
             ((MulEquiv.subgroupCongr hK''S).trans (eS.symm.trans (projEquiv ↥F).symm))))
     have hZK : Subgroup.center ↥K = ⊥ :=
-      tcent_center_bot_of_equiv eKS (tcent_center_eq_bot_of_simple hsF hnaF)
+      center_bot_of_mulEquiv eKS (center_eq_bot_of_simple' hsF hnaF)
     have hcardK : Nat.card ↥K = Nat.card K₃ * (Nat.card K₃ ^ 2 - 1) := by
       rw [← Sec11.KS11Lie4Proof.card_d4ShortSL2 hσ3, ← hK''S]
       exact Nat.card_congr
@@ -1237,7 +1211,7 @@ theorem triD4LemmaJ_holds : TriD4LemmaJ := by
     have h3 : (2 ^ lab.n) ^ 3 * (3 * ((2 ^ lab.n) ^ 6 - 1)) =
         (2 ^ lab.n) ^ 3 * (((2 ^ lab.n) ^ 2 - 1) * ((2 ^ lab.n) ^ 3 + 1)) := by
       rw [← h2, e6, mul_assoc, mul_comm 3]
-    exact triD4J_card_ne (show 2 ≤ 2 ^ lab.n by omega) (Nat.eq_of_mul_eq_mul_left hq0 h3)
+    exact l3u3_inn_three_mul_ne_sl2_plus (show 2 ≤ 2 ^ lab.n by omega) (Nat.eq_of_mul_eq_mul_left hq0 h3)
 
 end Holds
 

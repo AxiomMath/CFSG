@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Foundations.SylowExponentPrimePart
 import CFSG.FeitThompson.Local.PiCoreLargestNormalSubgroup
 import CFSG.FeitThompson.Local.SplitKernelRemovalExponentAbelianSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG.FeitThompson
 
@@ -34,10 +36,6 @@ theorem natCard_finsetSup_dvd_prod [Finite W] (s : Finset ℕ) (Z : ℕ → Subg
     exact (natCard_sup_dvd _ _).trans
       (Nat.mul_dvd_mul_left _ (ih fun q hq => hZ q (Finset.mem_insert_of_mem hq)))
 
-theorem map_subtype_eq_bot_iff {U : Subgroup W} {K : Subgroup U} :
-    K.map U.subtype = ⊥ ↔ K = ⊥ := by
-  rw [Subgroup.map_eq_bot_iff, Subgroup.ker_subtype, le_bot_iff]
-
 theorem mem_of_orderOf_prime_of_mem_sup [Finite W] {N L : Subgroup W} [N.Normal] {q : ℕ}
     (hq : q.Prime) (hqL : ¬ q ∣ Nat.card L) {x : W} (hx : x ∈ N ⊔ L) (hxq : orderOf x = q) :
     x ∈ N := by
@@ -58,7 +56,7 @@ theorem factorization_natCard_eq_of_not_dvd_index [Finite W] {K : Subgroup W} {r
     (h : ¬ r ∣ K.index) :
     (Nat.card K).factorization r = (Nat.card W).factorization r := by
   rw [← Subgroup.card_mul_index K,
-    Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite, Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite, add_apply,
     Nat.factorization_eq_zero_of_not_dvd h, add_zero]
 
 theorem exponent_eq_of_forall_prime_exists_le [Finite W] {U₀ : Subgroup W}
@@ -233,7 +231,7 @@ theorem exists_le_ne_bot_exponent_eq_of_isHallPiSubgroup [Group.IsSolvable U] [A
   obtain ⟨U₀, hne, hexp, hfr⟩ :=
     exists_ne_bot_exponent_eq_of_isHallPiSubgroup hU hA hfree hS hZS hZnormal hZexp hZfree
   refine ⟨U₀.map U.subtype, Subgroup.map_subtype_le U₀,
-    fun hbot => hne (map_subtype_eq_bot_iff.1 hbot), ?_, ?_⟩
+    fun hbot => hne (Proofs.map_subtype_eq_bot_iff.1 hbot), ?_, ?_⟩
   · rw [← hexp]
     exact (Monoid.exponent_eq_of_mulEquiv
       (Subgroup.equivMapOfInjective U₀ U.subtype U.subtype_injective)).symm

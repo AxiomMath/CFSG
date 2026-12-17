@@ -50,24 +50,6 @@ private theorem ggAutActU_apply {G : Type} [Group G] (H B : Subgroup G)
     (x : ↥(H ⊓ Subgroup.normalizer (B : Set G))) :
     ggAutActU H B x = ggConjAut B (Subgroup.mem_inf.mp x.2).2 := rfl
 
-private theorem ggConjAut_eq_one_iffU {G : Type} [Group G] (B : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) :
-    ggConjAut B hg = 1 ↔ g ∈ Subgroup.centralizer (B : Set G) := by
-  constructor
-  · intro h
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    have h1 := congrArg (fun f : MulAut ↥B => ((f ⟨b, hb⟩ : ↥B) : G)) h
-    simp only [ggConjAut_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  · intro hx
-    apply MulEquiv.ext
-    intro b
-    apply Subtype.ext
-    rw [ggConjAut_apply, MulAut.one_apply]
-    have hb := (Subgroup.mem_centralizer_iff.mp hx) b b.2
-    rw [← hb, mul_assoc, mul_inv_cancel, mul_one]
-
 private noncomputable def ggPermAutU {d : ℕ} {R : Type} [Group R]
     (Eb : Subgroup (MulAut R)) (g : Equiv.Perm (Fin d) →* MulAut R)
     (hN : ∀ σ, g σ ∈ Subgroup.normalizer (Eb : Set (MulAut R))) :
@@ -109,7 +91,7 @@ theorem exists_automizer_hom_PSU
       Function.Surjective ρ ∧
         ρ.ker ≤ (Subgroup.centralizer (Eb : Set (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))))).subgroupOf ((MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →* MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))).range ⊓ Subgroup.normalizer (Eb : Set (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))))) := by
   classical
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hAp : ∀ a ∈ Eb, a ^ p = 1 := hA.2
   obtain ⟨φ, hM, hdiag⟩ :=
     exists_diagModel_PSU hK hn hd hp hpq hpd hperf hA hI hr
@@ -182,7 +164,7 @@ theorem exists_automizer_hom_PSU
   have hact_one : ∀ x : ↥X, act x = 1 ↔ (x : MulAut R) ∈ C := by
     intro x
     rw [hact_apply x]
-    exact ggConjAut_eq_one_iffU Eb (Subgroup.mem_inf.mp x.2).2
+    exact ggConjAut_eq_one_iff Eb (Subgroup.mem_inf.mp x.2).2
   let e : Equiv.Perm (Fin d) ≃* (ggPermAutU Eb permConjU hN).range :=
     MonoidHom.ofInjective hInj
   let actR : ↥X →* (ggPermAutU Eb permConjU hN).range :=

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec19.Item19Res7Proof1915
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowsS
 import CFSG.RankThree.PartTwo.Sec19.RonanCensus1915ImageCfg
 import CFSG.RankThree.PartTwo.Sec18.Item186a
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -74,7 +78,7 @@ theorem census1915Image_of_rowsS (R : Sec4.RonanK429.K429RowsS) (h41 : Sec4.Item
     intro l hl
     have h1 : l ∈ (CFSG.pCore 2 J).comap ψ := hl
     rw [hcomap] at h1
-    exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+    exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
   have hO : ∀ l ∈ L, l ∈ inSubgroup (aschbacherSolvableCore 3) K →
       l ∈ CFSG.Open.pCoreOf 2 L := by
     intro l hl hlθ
@@ -121,7 +125,7 @@ theorem census1915Image_of_rowsS (R : Sec4.RonanK429.K429RowsS) (h41 : Sec4.Item
         rw [hψv, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
         rfl
       refine hmemO ⟨_, hmem⟩ ?_
-      rw [Sec18.mem_pCore_iff_mem_pCoreOf, hψeq]
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf, hψeq]
       exact h _ hlJ
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hsec a haA ha)
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -137,20 +141,20 @@ theorem census1915Image_of_rowsS (R : Sec4.RonanK429.K429RowsS) (h41 : Sec4.Item
     have := hLs
     have : IsSimpleGroup (J ⧸ CFSG.pCore 2 J) := MulEquiv.isSimpleGroup eL.symm
     have := hJp
-    exact Sec4.RonanK429.center_eq_bot_of_isSimpleGroup_of_isPerfect
+    exact center_eq_bot_of_isSimpleGroup_of_isPerfect
   have hZ3 : IsPGroup 3 (Subgroup.center (lOne K A)) :=
     Sec4.RonanK429.isPGroup_center_of_isComponent hθX hL₁
   have hJZ : J.subgroupOf (lOne K A) ⊓ Subgroup.center (lOne K A) = ⊥ :=
     Census1915ImageProof.inf_eq_bot_of_center_quot_eq_bot
-      (Sec4.RonanK429.center_eq_bot_of_mulEquiv
+      (GorensteinWalter.center_eq_bot_of_mulEquiv
         (Sec4.RonanK429.quotPCoreTwoCongr (Subgroup.subgroupOfEquivOfLe hJL₁)) hZJ)
       le_rfl hZ3
   have hcfg := Census1915ImageProof.cfgS429_of_perfect hA₁ hc₁A hL₁.1.1 hAN hAC hL₁c hJC hJp hJsn
     htypeJ hAJ hJZ hfaith
   have hlist := Sec4.RonanK432.list42_quotient_center hL₁.1
-    (Sec4.sectionFourHyp_subgroup hX (lOne K A))
+    (Sec4.Census.sectionFourHyp_subgroup hX (lOne K A))
   have hO2S := (R.rowS_of_list42 hL₁.1.2.1 hL₁.1.2.2 hlist _ _ _ hcfg).1
-  have h1 := Census1915ImageProof.pCore_eq_bot_of_isSubnormal hcfg.isSubnormal hO2S
+  have h1 := Sec4.RonanEps.pCore_eq_bot_of_isSubnormal_bot hcfg.isSubnormal hO2S
   have h2 : CFSG.pCore 2 ((J.subgroupOf (lOne K A)).map
       (QuotientGroup.mk' (Subgroup.center (lOne K A)))) = ⊥ := by
     rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2

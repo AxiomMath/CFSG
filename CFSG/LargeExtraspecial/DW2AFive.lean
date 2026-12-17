@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AFiveMod
 public import CFSG.LargeExtraspecial.DW2AFiveTv
 public import CFSG.LargeExtraspecial.DW2ModSix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +13,8 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.DW
 
 open Module Submodule
-open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply tv_ext
-  isF2Transvection_iff exists_apply_eq_one commutatorSpace)
+open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection tv tv_apply isF2Transvection_iff
+  exists_apply_eq_one commutatorSpace)
 
 section Class
 
@@ -117,12 +118,12 @@ theorem three_le_finrank_of_four {τ₁ τ₂ : LinearMap.GeneralLinearGroup (ZM
   rw [hy₂, hy₂', one_smul, zero_smul, zero_add] at hm2
   have hc'0 : c' + c ≠ 0 := fun h => hcc (by
     have := congrArg (· + c) h
-    simpa [add_assoc, add_self_zmod2] using this.symm)
+    simpa [add_assoc, f2_add_self] using this.symm)
   have hle : finrank (ZMod 2) (ZMod 2 ∙ a) ≤ 1 := (finrank_span_singleton ha0).le
   have e1 := eq_of_finrank_le_one' hle hm1 hm2 hc hc'0
   apply hc'
   have := congrArg (· + c) e1
-  simpa [add_assoc, add_self_zmod2] using this.symm
+  simpa [add_assoc, f2_add_self] using this.symm
 
 end Class
 
@@ -131,7 +132,7 @@ section Main
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Y : Subgroup (V ≃ₗ[ZMod 2] V)} {f : LinearMap.BilinForm (ZMod 2) V}
   {D : Set (V ≃ₗ[ZMod 2] V)} (hf : f.Nondegenerate) (halt : f.IsAlt)
-  (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+  (hY : Y ≤ LinearMap.isometryGroup f)
 
 include hf halt in
 theorem finrank_inf_orth_add (U F : Submodule (ZMod 2) V) :

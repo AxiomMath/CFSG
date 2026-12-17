@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBXSp6TensorModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -85,12 +86,12 @@ theorem finrank_fixFst_eq [FiniteDimensional (ZMod 2) W] :
 
 theorem commutator_S : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := by
   have : IsSimpleGroup S :=
-    CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : (⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆).Normal := Subgroup.commutator_normal _ _
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆
     with h | h
   · exfalso
-    apply not_commute_U3
+    apply OddStandard.Harada75.unitriGL_mul_ne
     rw [← commutatorElement_eq_one_iff_mul_comm]
     exact (Subgroup.mem_bot).1 (h ▸ Subgroup.commutator_mem_commutator (mem_top _) (mem_top _))
   · exact h

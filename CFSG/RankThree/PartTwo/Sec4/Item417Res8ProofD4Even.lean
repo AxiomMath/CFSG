@@ -42,7 +42,7 @@ theorem k417DatumD4Even_holds :
   have : Finite X := Finite.of_equiv _ φ.symm.toEquiv
   have hD9 : Nat.card D ≤ 9 := by
     have h := Sec21.Item223Rank2Proof.card_le_nine_of_graphFixedRootGroup hf1 hK
-      (σ := σ.toRingHom) hσ (D.map φ.toMonoidHom) (isElemAbelian_map φ.toMonoidHom hDe)
+      (σ := σ.toRingHom) hσ (D.map φ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map φ.toMonoidHom hDe)
     rwa [Subgroup.card_map_of_injective φ.injective] at h
   have hFD' : F = D := Subgroup.eq_of_le_of_card_ge hFD (by omega)
   subst hFD'
@@ -96,7 +96,7 @@ theorem k417DatumD4Even_holds :
     rw [conj_pow, conj_pow, ← map_pow, hDe.2 d hd, map_one, mul_one, mul_inv_cancel, mul_one,
       mul_inv_cancel]
   have hTcomm : ∀ s ∈ V.subgroupOf C, ∀ t ∈ V.subgroupOf C, s * t = t * s := fun s hs t ht =>
-    Subtype.ext (K133H.graphFixedRootTorus_comm σ.toRingHom (Subgroup.mem_subgroupOf.1 hs).1
+    Subtype.ext (LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom (Subgroup.mem_subgroupOf.1 hs).1
       (Subgroup.mem_subgroupOf.1 ht).1)
   have hTexp : ∀ t ∈ V.subgroupOf C, t ^ 3 = 1 := fun t ht => Subtype.ext (by
     rw [Subgroup.coe_pow]

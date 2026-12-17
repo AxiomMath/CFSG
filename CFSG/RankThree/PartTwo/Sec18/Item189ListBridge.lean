@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189StepInspectI
 public import CFSG.RankThree.PartTwo.Sec18.Item189KType
 public import CFSG.RankThree.PartTwo.Sec18.Item189StepProofOddL2
 public import CFSG.RankThree.PartTwo.Sec13.Item131aAlpha
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -34,7 +38,7 @@ theorem gammaInv_sAlpha189 (h : Sec18H G A M H c) :
   have hx' : x ∈ (s189 M H).subgroupOf (sk189 M H c) := hx
   refine ⟨(sk189 M H c).normalizerMonoidHom ⟨a, haN⟩ x, ?_, rfl⟩
   show _ ∈ (s189 M H).subgroupOf (sk189 M H c)
-  rw [Subgroup.mem_subgroupOf, Sec4.normalizerMonoidHom_apply_coe]
+  rw [Subgroup.mem_subgroupOf, StandardType.GGRootNorm.coe_normalizerMonoidHom]
   exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_s189 h haA) (x : G)).mp
     (Subgroup.mem_subgroupOf.mp hx')
 
@@ -54,7 +58,7 @@ theorem sAlpha189_maximal (h186 : Item186H) (h : Sec18H G A M H c) (h7 : Hyp187 
         Sec4.autThetaQuot A (sk189 M H c) := Sec4.mem_autThetaQuot_iff.mpr ⟨a, haN, ha, rfl⟩
     rintro _ ⟨k, hk, rfl⟩
     exact ⟨(sk189 M H c).normalizerMonoidHom ⟨a, haN⟩ k, hinv _ hγ _ hk,
-      Sec4.normalizerMonoidHom_apply_coe haN k⟩
+      StandardType.GGRootNorm.coe_normalizerMonoidHom haN k⟩
   have hAT : A ≤ Subgroup.normalizer (Tt : Set G) := by
     intro a ha
     rw [Subgroup.mem_normalizer_iff]
@@ -195,7 +199,7 @@ theorem listData189_of_setting (h186 : Item186H) (hset : Setting189 G A M H c) :
   have hperf : Group.IsPerfect ↥(kAlpha189 M H c) :=
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
   have hZ : Subgroup.center ↥(kAlpha189 M H c) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup189 hperf.commutator_eq_top
+    center_eq_bot_of_simple_perfect_d4cls hperf.commutator_eq_top
   have hc1 : c ≠ 1 := ne_one_of_pRank_eq_one189 hset.pRank_eq
   exact
     { normal := kAlpha189_normal M H c
@@ -254,14 +258,14 @@ theorem step189List_of_families (h186 : Item186H) (hL2e : List189L2Even) (hL3e :
     · exact hL2o _ _ _ _ _ p f hdata hp2 hp3 hf ⟨ψ.symm.trans e⟩
   · by_cases hp2 : p = 2
     · subst hp2
-      exact hL3e _ _ _ _ _ f hdata (odd_of_two_pow_mod_three189 hq) ⟨ψ.symm.trans e⟩
+      exact hL3e _ _ _ _ _ f hdata (odd_of_two_pow_mod_three hq) ⟨ψ.symm.trans e⟩
     · obtain rfl : f = 1 := hL3o G A M H c hset p f hp2 hf hq ⟨ψ.symm.trans e⟩
       rw [pow_one] at hq
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨p, hp, by omega,
         Or.inl ⟨hq, ⟨ψ.symm.trans e⟩⟩⟩))))
   · by_cases hp2 : p = 2
     · subst hp2
-      have hfe := even_of_two_pow_mod_three189 hq
+      have hfe := even_of_two_pow_mod_three_eq_one hq
       have hf2 : 2 ≤ f := by
         obtain ⟨k, rfl⟩ := hfe
         omega

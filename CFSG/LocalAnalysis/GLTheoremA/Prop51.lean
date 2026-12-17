@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma46
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5BTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,16 +45,6 @@ theorem not_centModEqZpowers_of_not_isCyclic {p : ℕ} {B L : Subgroup G} {x : G
     (hE b hb.1).1 (centMod_iff.2 hb.2)
   exact Subgroup.isCyclic_of_le hle
 
-omit [Finite G] in
-theorem isPGroup_pCoreOf (r : ℕ) (N : Subgroup G) : IsPGroup r (pCoreOf r N) := by
-  unfold pCoreOf
-  exact CFSG.pCore_isPGroup.map _
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq (a : G) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set G) = Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
     (hEC : ExcClubHyp G p Exc Club) (h113 : I113UsedAt G p) (hcore : Prop51CoreAt G p) :
     Prop51At G p := by
@@ -92,12 +84,12 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
       ((hS4.2.2.2.2.2.2.1 _ _ (pumpLe_of_reflTransGen hBxL.1.1 hrel)).2 hBxL) hnc
     exact absurd hlt (not_lt.2 this)
   have hxC : x ∈ Subgroup.centralizer (L : Set G) := IsSTriple.mem_centralizer hS
-  have hxE : CentMod p L x := centMod_of_mem_centralizer hxC
+  have hxE : CentMod p L x := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxC
   obtain ⟨b, hbB, hbL, hbx⟩ : ∃ b ∈ B, CentMod p L b ∧ b ∉ Subgroup.zpowers x := by
     by_contra h
     push Not at h
     exact hfailBxL fun b hb =>
-      ⟨h b hb, fun hbx => centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxC) hbx)⟩
+      ⟨h b hb, fun hbx => Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((Subgroup.zpowers_le.2 hxC) hbx)⟩
   obtain ⟨c, hcB, hcL, hcx, hzD⟩ : ∃ c ∈ B, CentMod p L c ∧ c ∉ Subgroup.zpowers x ∧
       ∀ _ : Exc L, ∃ z ∈ B, ∃ hzL : z ∈ L, orderOf z = p ∧
         (QuotientGroup.mk (⟨z, hzL⟩ : L) : PQuot p L) ∈ Subgroup.center (PQuot p L) ∧
@@ -116,7 +108,7 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
   have hx1 : x ≠ 1 := hx.2.1
   have hDcard : Nat.card D = p ^ 2 := by
     rw [hDdef, sup_comm]
-    exact (Prop53.isElemAbelian_card_sup_zpowers hp (isElemAbelian_commute hB.1 hcB hx.1)
+    exact (Prop53.isElemAbelian_card_sup_zpowers hp (RankThreeUC.S15.tiPair_comm hB.1 hcB hx.1)
       (hB.1.2 c hcB) hxp hx1 hcx).2
   have hDnc : ¬ IsCyclic D := fun hcyc => hcx (mem_zpowers_of_card_sup_le hp hxp hx1
     (card_le_of_isCyclic_of_pow hp hcyc fun d hd => hB.1.2 d (hDB hd)))
@@ -142,7 +134,7 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
   have hD₀a : D₀ = Subgroup.zpowers a :=
     (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 haD₀)
       (by rw [hD₀p, card_zpowers_eq_of_pow hp hap' ha1])).symm
-  rw [hD₀a, centralizer_zpowers_eq] at hR
+  rw [hD₀a, centralizer_zpowers'] at hR
   have haL : CentMod p L a := hDE a haD
   have hap : IsPGroup p (Subgroup.zpowers a) := isPGroup_zpowers_of_mem hB.1 haB
   set Ca := Subgroup.centralizer ({a} : Set G)
@@ -164,7 +156,7 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
     obtain ⟨z, hzB, hzL, hzo, hzc, hzD'⟩ := hzD hExcL
     have hz1 : z ≠ 1 := fun h => hp.one_lt.ne (by rw [← hzo, h, orderOf_one])
     have hzCa : z ∈ Ca :=
-      Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hB.1 hzB haB)
+      Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hB.1 hzB haB)
     obtain ⟨-, -, -, hIall, -, -⟩ := glaPLayer_inf_centralizer hp hLc hap haL
     have hzJ : z ∈ J := hIJ (hIall z ⟨hzL, hzCa⟩ (isPGroup_zpowers_of_mem hB.1 hzB))
     have hzN : z ∈ Subgroup.normalizer (K : Set G) := by
@@ -182,7 +174,7 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
         refine Subgroup.eq_of_le_of_card_ge
           (sup_le (Subgroup.zpowers_le.2 hzD') (Subgroup.zpowers_le.2 haD)) ?_
         rw [hDcard, (Prop53.isElemAbelian_card_sup_zpowers hp
-          (isElemAbelian_commute hB.1 hzB haB) (hB.1.2 z hzB) hap' ha1 hza).2]
+          (RankThreeUC.S15.tiPair_comm hB.1 hzB haB) (hB.1.2 z hzB) hap' ha1 hza).2]
       rw [← hzaD]
       exact sup_le (Subgroup.zpowers_le.2 hzN) (Subgroup.zpowers_le.2 haN)
     have haz : a ∈ Subgroup.zpowers z := by
@@ -220,6 +212,6 @@ theorem prop51 {p : ℕ} (hc : Sec5Ctx G p) {Exc Club : Subgroup G → Prop}
       (Subgroup.le_normalizer (isElemAbelian_le_centralizer hB.1 haB hg))
     rw [mem_normalizer_iff_gLBConj_eq, gLBConj_inf, h1, h2]
   exact hcore B J D (pCoreOf 2 N₁ ⊓ Ca) a hBaJ hDB hDnc haD hDJ hDinv
-    ((isPGroup_pCoreOf 2 N₁).to_le inf_le_left) hBQ inf_le_right hR
+    ((ASVolI.burnsideI25b_pCoreOf_isPGroup 2 N₁).to_le inf_le_left) hBQ inf_le_right hR
 
 end CFSG.LocalAnalysis.GLTheoremA

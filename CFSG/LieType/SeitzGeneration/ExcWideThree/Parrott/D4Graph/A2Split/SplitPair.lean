@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Split.SplitSylow
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Split.SplitOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -46,7 +48,7 @@ theorem card_le_of_isPGroup_fixed_gammaP (hq : Nat.card K % 3 = 1) (hK4 : 4 ≤ 
     have hT0 : Nat.card (torusSub (K := K) μ) ≠ 0 := Nat.card_pos.ne'
     exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hT0) (h.trans (mul_comm _ _))
   exact card_le_of_isPGroup_of_fixed conj_injective_adj
-    (gammaP_pow_three (HSL_pow_three hω3)) (gammaP_HSL_not_inner hω (by omega)) hSsyl
+    (gammaP_pow_three (HardMathSupport.Timmesfeld.Tables.Census.HSL_pow_three hω3)) (gammaP_HSL_not_inner hω (by omega)) hSsyl
     (fun x hx => gammaP_HSL_mem_S1 hω3 μ hx) hTS.le (by rw [hTS]; norm_num)
     (fun s hs j hj hj3 F hF hfix => card_fixed_le hω3 μ hs hj hj3 hF hfix) hR hRα
 
@@ -78,16 +80,16 @@ theorem exists_conj_mem_Q0 (hq : Nat.card K % 3 = 1) (hK4 : 4 ≤ Nat.card K) {�
     card_le_of_isPGroup_fixed_gammaP hq hK4 hω3 hω hζ hR (fun y hy => hRC hy)
   have hQC : Q0 (K := K) hω3 μ ≤ C := Q0_le_fixed hω3 μ
   have hQsyl : Nat.card ((Q0 (K := K) hω3 μ).subgroupOf C) = 3 ^ (Nat.card C).factorization 3 := by
-    rw [card_subgroupOf_of_le hQC]
+    rw [natCard_subgroupOf hQC]
     obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 3 C))
     have hP := Sylow.card_eq_multiplicity P
     refine le_antisymm ?_ ?_
     · have hQp' : IsPGroup 3 ((Q0 (K := K) hω3 μ).subgroupOf C) := by
         obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQp
-        exact IsPGroup.of_card (n := n) (by rw [card_subgroupOf_of_le hQC, hn])
+        exact IsPGroup.of_card (n := n) (by rw [natCard_subgroupOf hQC, hn])
       obtain ⟨P', hP'⟩ := hQp'.exists_le_sylow
       have h1 := Subgroup.card_le_of_le hP'
-      rw [card_subgroupOf_of_le hQC, Sylow.card_eq_multiplicity] at h1
+      rw [natCard_subgroupOf hQC, Sylow.card_eq_multiplicity] at h1
       exact h1
     · have hR : IsPGroup 3 ((P : Subgroup C).map C.subtype) := P.isPGroup.map _
       have h2 := hbound _ hR (Subgroup.map_subtype_le _)

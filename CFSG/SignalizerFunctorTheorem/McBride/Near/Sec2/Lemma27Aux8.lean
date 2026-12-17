@@ -160,10 +160,6 @@ theorem exists_lift_complement {V A B : Subgroup Γ} (hAV : A ≤ nrm V) (hAVbot
 variable [Finite Γ]
 
 omit [Finite Γ] in
-theorem isElemAbelian_of_le {p : ℕ} {A E : Subgroup Γ} (hA : IsElemAbelian p A) (hEA : E ≤ A) :
-    IsElemAbelian p E := CFSG.Open.IsElemAbelian.mono hA hEA
-
-omit [Finite Γ] in
 theorem wSub_qimg_le {p : ℕ} (hp : p.Prime) {V A B Y : Subgroup Γ} (hA : IsElemAbelian p A)
     (hAV : A ≤ nrm V) (hAVbot : A ⊓ V = ⊥) (hAY : A ≤ Subgroup.normalizer (Y : Set Γ))
     (hYV : Y ≤ nrm V) (hcop : Nat.Coprime p (Nat.card Y)) (hB : B ≤ A) :
@@ -171,7 +167,7 @@ theorem wSub_qimg_le {p : ℕ} (hp : p.Prime) {V A B Y : Subgroup Γ} (hA : IsEl
   refine iSup₂_le fun E' hE' => ?_
   obtain ⟨hE'A, hE'B, hE'sup⟩ := hE'
   obtain ⟨E, hEA, hEB, hEsup, hEimg⟩ := exists_lift_complement hAV hAVbot hE'A hE'B hE'sup hB
-  have h1 := qimg_inf_centralizer (N := V) hp (isElemAbelian_of_le hA hEA)
+  have h1 := qimg_inf_centralizer (N := V) hp (IsElemAbelian.mono hA hEA)
     (hEA.trans hAY) (hEA.trans hAV) hYV hcop
   unfold cenIn
   rw [← hEimg, ← h1]
@@ -182,7 +178,7 @@ theorem cenIn_qimg {p : ℕ} (hp : p.Prime) {V A B Y : Subgroup Γ} (hA : IsElem
     (hAV : A ≤ nrm V) (hAY : A ≤ Subgroup.normalizer (Y : Set Γ)) (hYV : Y ≤ nrm V)
     (hcop : Nat.Coprime p (Nat.card Y)) (hB : B ≤ A) :
     cenIn (qimg V Y) (qimg V B : Set (QG V)) = qimg V (cenIn Y (B : Set Γ)) := by
-  have h1 := qimg_inf_centralizer (N := V) hp (isElemAbelian_of_le hA hB)
+  have h1 := qimg_inf_centralizer (N := V) hp (IsElemAbelian.mono hA hB)
     (hB.trans hAY) (hB.trans hAV) hYV hcop
   unfold cenIn
   rw [h1]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
 
 public section
 
@@ -16,7 +19,7 @@ theorem hasTwoGeneratingOvergroups_inner {X : Type} [Group X] [Finite X]
     {R : Subgroup (MulAut X)} (hR : IsSylowOf 2 R (inner X)) :
     HasTwoGeneratingOvergroups (inner X) R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set ι : X →* MulAut X := MulAut.conj with hι
   have hinner : inner X = (⊤ : Subgroup X).map ι := by
     rw [← MonoidHom.range_eq_map]
@@ -33,7 +36,7 @@ theorem hasTwoGeneratingOvergroups_inner {X : Type} [Group X] [Finite X]
       exact (Subgroup.map_lt_map_iff_of_injective hinj).2 (lt_top_iff_ne_top.2 h₂)
     · rw [← Subgroup.map_sup, hgen, ← hinner]
   have h2 := hbase.map (MulAut.conj k)
-  rw [map_conj_eq_of_mem' hk] at h2
+  rw [map_conj_self_of_mem hk] at h2
   have hR' : (U.map ι).map (MulAut.conj k).toMonoidHom = R := by
     ext x
     rw [Subgroup.mem_map_equiv]
@@ -126,7 +129,7 @@ theorem GL3_outer_of_unique_max {Q : Type} [Group Q] (e : Q ≃* GL32) {D R P : 
   obtain ⟨U, Q₁, Q₂, hU, h1, h2, h1', h2', hgen⟩ := GL3_overgroup_data
   have hZ : Subgroup.center Q = ⊥ := by
     have := Subgroup.map_center_eq e
-    rw [center_GL32, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at this
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at this
     exact this
   have hmapne : ∀ Q' : Subgroup GL32, Q' ≠ ⊤ → Q'.map e.symm.toMonoidHom ≠ ⊤ := fun Q' hQ h => by
     apply hQ

@@ -3,6 +3,7 @@ module
 public import Mathlib.Order.Interval.Set.Nat
 public import CFSG.FeitThompson.Foundations.FrobeniusNormPrimeDegree
 public import CFSG.FeitThompson.OddOrder.FiniteFieldAutomorphismBound
+import CFSG.Mathlib.Algebra.Star.Rat
 
 namespace CFSG.FeitThompson
 
@@ -12,12 +13,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {p q : ℕ} {F : Type*} [Field F]
-
-theorem ringEquiv_pow_apply_of_apply_eq {σ : F ≃+* F} {x : F} (hx : σ x = x) (n : ℕ) :
-    (σ ^ n) x = x := by
-  have h : (σ ^ n) x = σ^[n] x := by rw [RingAut.coe_pow]
-  rw [h]
-  exact Function.IsFixedPt.iterate hx n
 
 section
 variable (p q F) [Fact p.Prime] [Finite F] [CharP F p]
@@ -48,7 +43,7 @@ theorem setOf_ringEquiv_fixing_bot_eq_image (hq : q.Prime) (hF : Nat.card F = p 
   have hsub : (frobeniusEquiv F p ^ ·) '' Set.Iio q
       ⊆ {σ : F ≃+* F | ∀ x ∈ (⊥ : Subfield F), σ x = x} := by
     rintro σ ⟨i, -, rfl⟩ x hx
-    exact ringEquiv_pow_apply_of_apply_eq ((frobeniusEquiv_eq_self_iff_mem_bot p F).2 hx) i
+    exact ringEquiv_pow_fix ((frobeniusEquiv_eq_self_iff_mem_bot p F).2 hx) i
   have hinj : Set.InjOn (frobeniusEquiv F p ^ ·) (Set.Iio q) := by
     rw [← orderOf_frobeniusEquiv_eq_of_prime p q F hq hF]
     exact pow_injOn_Iio_orderOf
@@ -81,11 +76,11 @@ theorem fixedPoints_frobeniusEquiv_pow_eq_bot (hq : q.Prime) (hF : Nat.card F = 
     rw [← pow_mul, ← pow_mod_orderOf, hord, hm, pow_one]
   have key : ∀ x : F, (frobeniusEquiv F p ^ i) x = x → frobeniusEquiv F p x = x := by
     intro x hx
-    have h2 := ringEquiv_pow_apply_of_apply_eq hx m
+    have h2 := ringEquiv_pow_fix hx m
     rwa [hpow] at h2
   ext x
   exact ⟨fun hx => (frobeniusEquiv_eq_self_iff_mem_bot p F).1 (key x hx),
-    fun hx => ringEquiv_pow_apply_of_apply_eq ((frobeniusEquiv_eq_self_iff_mem_bot p F).2 hx) i⟩
+    fun hx => ringEquiv_pow_fix ((frobeniusEquiv_eq_self_iff_mem_bot p F).2 hx) i⟩
 
 theorem fixedPoints_eq_bot_of_ne_one (hq : q.Prime) (hF : Nat.card F = p ^ q)
     {σ : F ≃+* F} (hfix : ∀ x ∈ (⊥ : Subfield F), σ x = x) (hσ : σ ≠ 1) :

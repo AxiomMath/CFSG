@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32AC48b
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.H13.A6S13816b
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,8 +32,8 @@ theorem IsList13821.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
   · exact Or.inl (IsPSL.of_mulEquiv e h)
   · exact Or.inr (Or.inl (IsPSL.of_mulEquiv e h))
   · exact Or.inr (Or.inr (Or.inl (IsPSL.of_mulEquiv e h)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (IsAlt.of_mulEquiv e h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (IsAlt.of_mulEquiv e h)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (isAlt_congr e h))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isAlt_congr e h)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (IsPSU.of_mulEquiv e h)))))
 
 namespace Setting4
@@ -49,7 +51,7 @@ theorem oTwoRes_solvRad_le_L1 (h139 : Stmt13_3_9) (h1334 : Stmt13_3_4) (h13 : Le
     Subgroup.le_normalizer.trans (normalizer_le_normalizer_solvRad H)
   have hRM : R ≤ M := by
     have hsol : Group.IsSolvable ↥(R ⊔ (S.L1 ⊔ T)) :=
-      C126.isSolvable_sup_of_le_normalizer' (hLT.trans hHR) (solvRad_isSolvable H)
+      RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer (hLT.trans hHR) (solvRad_isSolvable H)
         (S.isSolvable_L1T h1334 hS)
     have hle : R ⊔ (S.L1 ⊔ T) ≤ S.G1 := sup_le ((solvRad_le H).trans hH.2.1) (hLT.trans hH.2.1)
     exact le_sup_left.trans (h13 G T L V S hS _ le_sup_right hle hsol)
@@ -110,7 +112,7 @@ theorem eq_of_mem_cComp_of_L1_le (h37 : A37ForSQTK) {H : Subgroup G} (hH : H ∈
       have hkl : ⁅k, l⁆ ∈ pCoreOf 2 K₁ :=
         (Subgroup.mem_inf.mp (hc (Subgroup.commutator_mem_commutator hk (hL₂ hl)))).1
       have hkl' : ⁅(⟨k, hk⟩ : ↥K₁), (⟨l, hl1⟩ : ↥K₁)⁆ ∈ CFSG.pCore 2 ↥K₁ := by
-        rw [← pCoreOf_subgroupOf_eq K₁, Subgroup.mem_subgroupOf]
+        rw [← subgroupOf_pCoreOf_eq K₁, Subgroup.mem_subgroupOf]
         exact hkl
       have h1 : (QuotientGroup.mk ⁅(⟨k, hk⟩ : ↥K₁), (⟨l, hl1⟩ : ↥K₁)⁆ :
           ↥K₁ ⧸ CFSG.pCore 2 ↥K₁) = 1 := (QuotientGroup.eq_one_iff _).mpr hkl'
@@ -119,7 +121,7 @@ theorem eq_of_mem_cComp_of_L1_le (h37 : A37ForSQTK) {H : Subgroup G} (hH : H ∈
         rw [← h1]
         exact (map_commutatorElement (QuotientGroup.mk' (CFSG.pCore 2 ↥K₁)) _ _).symm
       exact commutatorElement_eq_one_iff_mul_comm.mp h2
-    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf_eq K₁,
+    rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq K₁,
       Subgroup.mem_subgroupOf] at hcen
     exact hcen
   exact S.not_isPGroup_two_L1 ((pCoreOf_isPGroup 2 K₁).to_le hO)
@@ -176,7 +178,7 @@ theorem centralizer_modO2_eq_bot (h139 : Stmt13_3_9) (h1334 : Stmt13_3_4) (h13 :
     exact ⟨⟨x, hx2⟩, rfl⟩
   have hChR : Ch.map H.subtype ≤ solvRad H := by
     refine le_solvRad (Subgroup.map_subtype_le _) ?_ ?_
-    · rw [map_subtype_subgroupOf']
+    · rw [map_subtype_subgroupOf_eq]
       exact hChn
     · exact Group.isSolvable_of_surjective (f := (Subgroup.equivMapOfInjective Ch H.subtype
         H.subtype_injective).toMonoidHom) (Subgroup.equivMapOfInjective Ch H.subtype
@@ -213,7 +215,7 @@ theorem eq_sup_T_of_index {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G} (h
     [hKbn : (modO2Image H K).Normal] {j : ℕ} (hj : (modO2Image H K).index = 2 ^ j) :
     H = K ⊔ T := by
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   set Q := ↥H ⧸ CFSG.pCore 2 ↥H with hQ
   set f : ↥H →* Q := QuotientGroup.mk' (CFSG.pCore 2 ↥H) with hf
   have hfs : Function.Surjective f := QuotientGroup.mk'_surjective _

@@ -197,7 +197,7 @@ theorem ggSixSeventeenWitnessOn_PSUSplit : GGSixSeventeenWitnessOn GGPSUSplit :=
       omega
     have hKq := SURepair.isQuasisimple_map_blockSU_of_two_le hdata (by omega) hkerφ hI2
     have hsub := SUTorus.isSubnormal_map_blockSU hkerφ hδb i
-    have hLeq := LinTypeAk.eq_of_isComponentOf_of_le hL hLI (isSubnormal_le_of_assembly hsub) hKq
+    have hLeq := LinTypeAk.eq_of_isComponentOf_of_le hL hLI (IsSubnormal.le hsub) hKq
     apply hpair.2.2.2
     refine Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hpq, ?_⟩)))
     rw [hLeq]
@@ -207,7 +207,7 @@ theorem ggSixSeventeenWitnessOn_PSUSplit : GGSixSeventeenWitnessOn GGPSUSplit :=
     SURepair.isQuasisimple_map_of_isQuasisimple hkerφ
       (TableBUE.isQuasisimple_blockSU I hdata hK hI3 hIq)
   have hsub := SUTorus.isSubnormal_map_blockSU hkerφ hδb i
-  have hLeq := LinTypeAk.eq_of_isComponentOf_of_le hL hLI (isSubnormal_le_of_assembly hsub) hKq
+  have hLeq := LinTypeAk.eq_of_isComponentOf_of_le hL hLI (IsSubnormal.le hsub) hKq
   have hI5 : f = 0 → 5 ≤ I.card := by
     rintro rfl
     by_contra hlt

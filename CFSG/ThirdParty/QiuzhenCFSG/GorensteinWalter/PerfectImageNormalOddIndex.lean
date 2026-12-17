@@ -46,7 +46,7 @@ public theorem perfect_image_le_normal_odd_index_of_solvable_kernel
     let : Group.IsSolvable O := hOsolvable
     have : Group.IsSolvable (E.subgroupOf O) := inferInstance
     have hEsolvable : Group.IsSolvable E :=
-      isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
     let : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot E).2 hEne
     let : Group.IsPerfect E := hEperfect
     exact Group.IsPerfect.not_isSolvable E hEsolvable

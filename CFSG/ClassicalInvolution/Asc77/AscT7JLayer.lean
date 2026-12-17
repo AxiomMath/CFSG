@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7HS5
 import CFSG.ClassicalInvolution.Asc77.AscIHSectF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -172,7 +174,7 @@ theorem layer_orth_six_weak (hTSF : TwinSquareFact p) (hp : p ≠ 2) (hq : 5 ≤
   have hc1' : toBar Ω c c hcE ≠ 1 := by
     intro h
     have hmem : (⟨c, hcE⟩ : ↥E) ∈ N₀ := (QuotientGroup.eq_one_iff _).mp h
-    have := eq_one_of_mem_odd_of_sq hN₀odd hmem (Subtype.ext hc2)
+    have := eq_one_of_mul_self_of_odd hN₀odd hmem (Subtype.ext hc2)
     exact hc1 (congrArg Subtype.val this)
   have hrel' : toBar Ω c t htE = toBar Ω c b hbE * toBar Ω c b' hb'E * toBar Ω c c hcE := by
     have h1 : (⟨t, htE⟩ : ↥E) = ⟨b, hbE⟩ * ⟨b', hb'E⟩ * ⟨c, hcE⟩ := Subtype.ext hrel

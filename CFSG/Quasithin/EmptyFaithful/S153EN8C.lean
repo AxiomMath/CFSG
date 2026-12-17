@@ -3,16 +3,15 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153OfourFacts
 public import CFSG.Quasithin.EmptyFaithful.S1417NaturalMore
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace S153EN8
-
-theorem odd_orderOf_of_cube {H : Type*} [Group H] {d : H} (h3 : d ^ 3 = 1) : Odd (orderOf d) := by
-  have : orderOf d ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  rcases (Nat.dvd_prime Nat.prime_three).1 this with h | h <;> rw [h] <;> decide
 
 section Generic
 
@@ -150,9 +149,9 @@ theorem mem_sup_of_commute {x d : MulAut W} (hx : x ∈ X) (hd : d ∈ L₂) (ho
 
 theorem cent_decomp {x d : MulAut W} (hx : x ∈ X) (hd : d ∈ L₂) (hd3 : d ^ 3 = 1) (hd1 : d ≠ 1)
     (hc : x * d = d * x) : ∃ l ∈ L₁, ∃ j : ℕ, x = l * d ^ j := by
-  have hodd := odd_orderOf_of_cube hd3
+  have hodd := odd_orderOf_of_pow_three hd3
   have hxN := mem_sup_of_commute h hx hd hodd hd1 hc
-  obtain ⟨a, ha, b, hb, rfl⟩ := S1417.exists_mul_of_mem_sup_of_commute h.comm hxN
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm h.comm hxN
   have hbd : b * d = d * b := by
     have h1 : a * (b * d) = a * (d * b) := by
       calc a * (b * d) = (a * b) * d := by group
@@ -173,7 +172,7 @@ theorem mem_L₂_of_fix {y : MulAut W} (hy : y ∈ X) (hodd : Odd (orderOf y)) {
     rw [MulAut.mul_apply, e2] at hfix
     exact hfix
   have hl1 : l₁ = 1 := S1417.eq_one_of_odd_of_fixed h.nat₁ (fun l hl u hu => commV_stable L₁ hl hu)
-    hl₁ (odd_orderOf_of_cube hl₁3) hw hw1 e1
+    hl₁ (odd_orderOf_of_pow_three hl₁3) hw hw1 e1
   rw [hl1, one_mul]
   exact hl₂
 

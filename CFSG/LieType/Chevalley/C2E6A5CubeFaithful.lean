@@ -37,7 +37,7 @@ theorem eq_one_of_mem_torusGroup_of_fix
     change rootDiag l (rootVec Tag.E6 K (rootA j)) = _ at h1
     rw [rootDiag_rootVec l (isRoot_rootA j)] at h1
     have hne : rootVec Tag.E6 K (rootA j) ≠ 0 := by
-      rw [rootVec_eq_single (isRoot_rootA j)]
+      rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootA j)]
       exact Finsupp.single_ne_zero.2 one_ne_zero
     exact Units.ext (smul_left_injective K hne (h1.trans (one_smul K _).symm))
   have hl : l = 1 := funext fun i => by
@@ -121,7 +121,7 @@ theorem borel_apply_vecA_eq_zero
     {j j' : Fin 20} (h : (labA j).Precedes (labA j')) :
     (c : Module.End K (RootModule Tag.E6 K)) (vecA j) (labA j') = 0 := by
   have := (triangular_borel_structure.{0, 0} Tag.E6 K).2.2.2.2.2.2.2.2.2.1 c hc (labA j') (labA j) h
-  rwa [vecA, rootVec_eq_single (isRoot_rootA j)]
+  rwa [vecA, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootA j)]
 
 theorem cubeHom_eq_one_of_diag_eq_unitriangular {δ υ : SpecialLinearGroup (Fin 6) K}
     (hδ : δ ∈ diagSL) (hυ : υ ∈ LinearFlag.unitriangular 6 K) (h : cubeHom δ = cubeHom υ) :
@@ -174,7 +174,7 @@ theorem psiA_injective :
     intro j j' hj' hp
     obtain ⟨ε, hε, hne⟩ := canonicalRep_rootVec w (isRoot_rootA j)
     have h0 := borel_apply_vecA_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hp
-    rw [← hn j, hne, ← hj', rootVec_eq_single (isRoot_rootA j'), Finsupp.smul_apply,
+    rw [← hn j, hne, ← hj', Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootA j'), smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_rootA (smul_rootA_eq_of_not_precedes hw hprec)

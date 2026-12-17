@@ -29,30 +29,6 @@ theorem evenRank_eq_three (D : Data G) (hx : DataExt D) (hsig : D.sig = {3})
       (by norm_num) D.M D.maxLocal.1
     omega
 
-private theorem s16c1_rankThreeLocalRank_lt_three (hrank : CFSG.Open.evenRank G = 3)
-    (h3 : 3 ∈ CFSG.Open.rankThreeSigmaA G) {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) :
-    CFSG.Open.rankThreeLocalRank q G < 3 := by
-  classical
-  by_contra hlt
-  push Not at hlt
-  have hupper := CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank
-    (G := G) q hq (by omega)
-  have hupper3 := CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank
-    (G := G) 3 Nat.prime_three (by norm_num)
-  have hq_eq : CFSG.Open.rankThreeLocalRank q G = 3 := by omega
-  obtain ⟨H, -, hHrank⟩ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_attained (G := G) q (by omega)
-  have hqdvd : q ∣ Nat.card G :=
-    CFSG.RankThreeCoreUniqueness.Helpers.prime_dvd_card_of_pRank_pos q H (by omega)
-  have hS3 : ({p : ℕ | p.Prime ∧ 3 < p ∧ p ∣ Nat.card G ∧
-      CFSG.Open.rankThreeLocalRank p G = 3}).Nonempty :=
-    ⟨q, hq, hq3, hqdvd, hq_eq⟩
-  dsimp only [CFSG.Open.rankThreeSigmaA] at h3
-  split_ifs at h3
-  · exact absurd h3.2.2.2 (by omega)
-  · exact absurd h3.2.1 (by norm_num)
-  · exact absurd h3.2.1 (by norm_num)
-
 theorem pRank_le_two_of_twoLocal (D : Data G) (hx : DataExt D) (hσ3 : SigmaThree D)
     (hsig : D.sig = {3}) (hm3 : CFSG.Open.pRank 3 D.M = 3) {q : ℕ} (hq : q.Prime) (hq3 : 3 < q)
     {H : Subgroup G} (hH : CFSG.Open.IsTwoLocal H) : CFSG.Open.pRank q H ≤ 2 := by

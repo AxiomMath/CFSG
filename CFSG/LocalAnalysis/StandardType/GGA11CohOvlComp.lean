@@ -12,10 +12,6 @@ namespace CFSG.StandardType.A11
 private lemma a11oc_swap_lt3 {l m : Fin 4} (h : l ≠ m) : (Equiv.swap l 3 m).val < 3 := by
   fin_cases l <;> fin_cases m <;> simp_all <;> decide
 
-private lemma a11oc_swapBlocks_apply_invol (l : Fin 4) (x : Fin 12) :
-    swapBlocks l (swapBlocks l x) = x := by
-  fin_cases l <;> fin_cases x <;> decide
-
 private lemma a11oc_forw {l m : Fin 4} (hlm : l ≠ m) (a : Fin 12)
     (ha : blk a ≠ l) (ham : blk a ≠ m) :
     (swapBlocks l a).val < 9 ∧ blk (swapBlocks l a) ≠ Equiv.swap l 3 m := by
@@ -35,57 +31,6 @@ private lemma a11oc_back {l m : Fin 4} (hlm : l ≠ m) (c : Fin 12)
   all_goals try (exfalso; revert hc; decide)
   all_goals try (exfalso; revert hcs; decide)
   all_goals decide
-
-private lemma a11oc_map_centralizer_of_injective {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') (hf : Function.Injective f) (t : G) :
-    (Subgroup.centralizer ({t} : Set G)).map f =
-      f.range ⊓ Subgroup.centralizer ({f t} : Set G') := by
-  refine le_antisymm ?_ ?_
-  · refine le_inf (Subgroup.map_le_range f _) ?_
-    have h := Subgroup.map_centralizer_le_centralizer_image ({t} : Set G) f
-    simpa using h
-  · rintro x ⟨⟨y, rfl⟩, hx⟩
-    refine Subgroup.mem_map.mpr ⟨y, ?_, rfl⟩
-    have hx' := (Subgroup.mem_centralizer_iff).mp hx
-    exact (Subgroup.mem_centralizer_iff).mpr (fun s hs => by
-      rw [Set.mem_singleton_iff] at hs
-      rw [hs]
-      apply hf
-      rw [map_mul, map_mul]
-      exact hx' (f t) (Set.mem_singleton (f t)))
-
-private lemma a11oc_map_centralizer_conj {G : Type*} [Group G] (g t : G) :
-    (Subgroup.centralizer ({t} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * t * g⁻¹} : Set G) := by
-  rw [a11oc_map_centralizer_of_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective t]
-  have htop : (MulAut.conj g).toMonoidHom.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective
-  rw [htop]
-  simp [MulAut.conj_apply]
-
-private lemma a11oc_map_inf_of_injective {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') (hf : Function.Injective f) (H K : Subgroup G) :
-    (H ⊓ K).map f = H.map f ⊓ K.map f := by
-  refine le_antisymm (le_inf (Subgroup.map_mono inf_le_left) (Subgroup.map_mono inf_le_right)) ?_
-  rintro x ⟨⟨h, hh, rfl⟩, ⟨k, hk, hkf⟩⟩
-  refine Subgroup.mem_map.mpr ⟨h, ⟨hh, ?_⟩, rfl⟩
-  have hkh : k = h := hf hkf
-  rw [← hkh]
-  exact hk
-
-private lemma a11oc_isComponentOf_map_of_injective {G G' : Type*} [Group G] [Group G']
-    (f : G →* G') (hf : Function.Injective f) {L K : Subgroup G}
-    (h : CFSG.Assembly.IsComponentOf L K) :
-    CFSG.Assembly.IsComponentOf (L.map f) (K.map f) := by
-  refine ⟨Subgroup.map_mono h.1, CFSG.Assembly.IsSubnormal.map f h.2.1, ?_⟩
-  exact CFSG.Assembly.IsQuasisimple.of_mulEquiv
-    (Subgroup.equivMapOfInjective L f hf).symm h.2.2
-
-private lemma a11oc_centralizer_pair {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext x
-  simp [Subgroup.mem_centralizer_iff, Subgroup.mem_inf]
 
 theorem a11OvlCompInput_holds :
     A11WsubInput → ∀ (G : Type) [Group G] [Finite G] (φ₃ : SL 9 →* G) (f n : Fin 4 → G),
@@ -126,7 +71,7 @@ theorem a11OvlCompInput_holds :
         refine ⟨swapBlocks l a, swapBlocks l b, ?_, hla, hlb, hlam, hlbm, ?_⟩
         · exact fun h => hab ((swapBlocks l).injective h)
         · rw [hψdef, MonoidHom.comp_apply]
-          simp only [Xe, tvAt, a11oc_swapBlocks_apply_invol]
+          simp only [Xe, tvAt, a11rc_swapBlocks_apply_self]
           rfl
       · intro hg
         obtain ⟨a, b, hab, hal, hbl, ham, hbm, hgXe⟩ := hg
@@ -144,28 +89,28 @@ theorem a11OvlCompInput_holds :
     rw [hOvlGen, hWsub, MonoidHom.map_closure, hset]
   have hKcomp' : CFSG.Assembly.IsComponentOf (φ₃.range.map (MulAut.conj (n l)).toMonoidHom)
       (Subgroup.centralizer ({f l} : Set G)) := by
-    have hmap := a11oc_isComponentOf_map_of_injective (MulAut.conj (n l)).toMonoidHom
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj (n l)).toMonoidHom
       (MulAut.conj (n l)).injective hKcomp
-    rw [a11oc_map_centralizer_conj] at hmap
+    rw [map_conj_cen] at hmap
     rw [hnconj l 3, Equiv.swap_apply_right] at hmap
     exact hmap
   have hφWcomp : CFSG.Assembly.IsComponentOf ((Wsub s3).map φ₃)
       (φ₃.range ⊓ Subgroup.centralizer ({f s4} : Set G)) := by
-    have hmap := a11oc_isComponentOf_map_of_injective φ₃ hφinj hWcomp
-    rw [a11oc_map_centralizer_of_injective φ₃ hφinj (T9 s3)] at hmap
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective φ₃ hφinj hWcomp
+    rw [map_centralizer_single φ₃ hφinj (T9 s3)] at hmap
     rw [← hfs] at hmap
     exact hmap
   have hOvcomp : CFSG.Assembly.IsComponentOf (Ovl φ₃ n l m)
       ((φ₃.range.map (MulAut.conj (n l)).toMonoidHom) ⊓
         Subgroup.centralizer ({f m} : Set G)) := by
-    have hmap := a11oc_isComponentOf_map_of_injective (MulAut.conj (n l)).toMonoidHom
+    have hmap := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj (n l)).toMonoidHom
       (MulAut.conj (n l)).injective hφWcomp
     rw [Subgroup.map_map] at hmap
     rw [← hψdef] at hmap
     rw [← hOvl] at hmap
-    rw [a11oc_map_inf_of_injective (MulAut.conj (n l)).toMonoidHom
+    rw [ggStB_map_inf (MulAut.conj (n l)).toMonoidHom
       (MulAut.conj (n l)).injective] at hmap
-    rw [a11oc_map_centralizer_conj] at hmap
+    rw [map_conj_cen] at hmap
     rw [hnf] at hmap
     exact hmap
   have hKmid : CFSG.Assembly.IsSubnormal
@@ -173,7 +118,7 @@ theorem a11OvlCompInput_holds :
         Subgroup.centralizer ({f m} : Set G))
       (Subgroup.centralizer ({f l, f m} : Set G)) := by
     have h := hKcomp'.2.1.inf (Subgroup.centralizer ({f m} : Set G))
-    rw [a11oc_centralizer_pair]
+    rw [centralizer_pair]
     exact h
   have hOvsub : CFSG.Assembly.IsSubnormal (Ovl φ₃ n l m)
       (Subgroup.centralizer ({f l, f m} : Set G)) :=

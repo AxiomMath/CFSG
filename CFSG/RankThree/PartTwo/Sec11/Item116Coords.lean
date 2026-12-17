@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116Points
 public import CFSG.RankThree.PartTwo.Sec11.Item112
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -14,16 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 section Coords
 
 variable {G : Type*} [Group G]
-
-theorem pow_eq_pow_mod_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
-
-theorem zpow_eq_pow_val {x : G} (hx : x ^ 3 = 1) (m : ℤ) : x ^ m = x ^ ((m : ZMod 3).val) := by
-  have h1 : ((((m : ZMod 3).val : ℕ) : ℤ)) = m % 3 := ZMod.val_intCast m
-  rw [← zpow_natCast, h1]
-  conv_lhs => rw [← Int.mul_ediv_add_emod m 3, zpow_add, zpow_mul]
-  rw [show (x ^ (3 : ℤ)) = 1 by rw [zpow_ofNat, hx], one_zpow, one_mul]
 
 theorem exists_coords_triple {A : Subgroup G} [Finite A]
     (hcomm : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u) (hexp : ∀ u ∈ A, u ^ 3 = 1)
@@ -113,7 +107,7 @@ theorem coordMat_eq {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
       (f (Multiplicative.ofAdd (fun i => M i j)) : G)) :
     coordMat f w = M := by
   ext i j
-  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, wAction_eq_of_conj (h j)]
+  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, wAction_eq_of_conj (h j)]
 
 theorem coordMat_eq' {f : Multiplicative (Fin 3 → ZMod 3) ≃* A}
     {w : Subgroup.normalizer (A : Set G)} {M : KFacts.Mat33}
@@ -161,7 +155,7 @@ theorem conj_not_mem_zpowers_of_coordMat {f : Multiplicative (Fin 3 → ZMod 3) 
       (f (Multiplicative.ofAdd (k • Pi.single 0 1)) : G) := by
     rw [ofAdd_zsmul, map_zpow, Subgroup.coe_zpow]
     exact hk.symm
-  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, wAction_eq_of_conj hk']
+  rw [coordMat, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, wAction_eq_of_conj hk']
   simp
 
 @[expose] def GoodWord (Y : KFacts.Mat33) : Prop := Y 0 2 = 0 ∧ Y 1 2 = 0 ∧ Y 1 0 ≠ 0
@@ -239,7 +233,7 @@ theorem false_of_not_mem_hyperplane {A B : Subgroup G} {c d l₀ l₁ w₀ : G}
     rintro y ⟨h0, h1, h10⟩
     have hyc := conj_mem_zpowers_of_coordMat h0 h1
     rw [hfc'] at hyc
-    have hyd := hH y y.2 (Sec10.mem_normalizer_zpowers_of_conj_mem hyc)
+    have hyd := hH y y.2 (mem_normalizer_zpowers hyc)
     have hyd' := conj_not_mem_zpowers_of_coordMat h10
     rw [hfd'] at hyd'
     exact hyd' hyd

@@ -25,7 +25,7 @@ theorem QQ_le (E : Subgroup G) : QQ E ≤ normalizer (E : Set G) := Subgroup.map
 theorem QQ_odd (E : Subgroup G) : Odd (Nat.card ↥(QQ E)) := by
   rw [QQ, Nat.card_congr (Subgroup.equivMapOfInjective _ _
     (normalizer (E : Set G)).subtype_injective).toEquiv.symm]
-  exact odd_card_oddCore' _
+  exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore _
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_QQ (E : Subgroup G) :

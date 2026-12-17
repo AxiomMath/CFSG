@@ -204,9 +204,9 @@ theorem charSum_span_frame {c₀ : K} (hc₀ : c₀ ∉ (wp K).range) {τ : Bool
       have k1 : polar Q x (f 0) = 0 := by rw [polar_comm]; exact horth _ hf0 _ hx.2
       have k2 : polar Q x (e 0) = 0 := by rw [polar_comm]; exact horth _ he0 _ hx.2
       rw [← hst] at k1 k2
-      simp only [polar_add_left, polar_smul_left, smul_eq_mul, hef, polar_self_charTwo,
+      simp only [polar_add_left, polar_smul_left, smul_eq_mul, hef, ChoiceTwoOm.polar_self_eq_zero,
         mul_zero, mul_one, add_zero] at k1
-      simp only [polar_add_left, polar_smul_left, smul_eq_mul, polar_self_charTwo, hfe, mul_zero,
+      simp only [polar_add_left, polar_smul_left, smul_eq_mul, ChoiceTwoOm.polar_self_eq_zero, hfe, mul_zero,
         mul_one, zero_add] at k2
       rw [← hst, k1, k2, zero_smul, zero_smul, add_zero]
     rw [span_range_fvec_succ, charSum_sup hinf horth,
@@ -273,7 +273,7 @@ theorem exists_frame_castSucc {c₀ : K} {τ' : Bool} {m : ℕ} {e f : Fin (m + 
       · change polar Q (f (Fin.castSucc i)) (e l + a + c₀ • b) = 0
         rw [polar_add_right, polar_add_right, polar_smul_right, hfe, hF.pfa, hF.pfb]
         simp
-      · simp only [polar_add_left, polar_add_right, polar_smul_right, polar_self_charTwo, hfl',
+      · simp only [polar_add_left, polar_add_right, polar_smul_right, ChoiceTwoOm.polar_self_eq_zero, hfl',
           hF.pea l, hF.peb l, hF.pfa l, hF.pfb l, smul_eq_mul, mul_zero, add_zero, zero_add]
       · rw [QuadraticMap.map_add Q, hQe, hQf, hll]
         simp

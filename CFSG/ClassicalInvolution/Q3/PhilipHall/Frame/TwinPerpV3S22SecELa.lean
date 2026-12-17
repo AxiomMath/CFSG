@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf9Lie
+import CFSG.Mathlib.RingTheory.Extension.Presentation.Submersive
 
 public section
 
@@ -33,16 +34,6 @@ end Twins
 section Core
 
 variable {G : Type} [Group G]
-
-theorem not_isPGroup_sl2_three : ¬ IsPGroup 2 SL(2, ZMod 3) := by
-  intro h
-  obtain ⟨x, h3, hne⟩ : ∃ x : SL(2, ZMod 3), x ^ 3 = 1 ∧ x ≠ 1 := by decide
-  obtain ⟨k, hk⟩ := h x
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left _ (by norm_num)
-  have hord : orderOf x ∣ Nat.gcd (2 ^ k) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hk) (orderOf_dvd_of_pow_eq_one h3)
-  rw [hcop] at hord
-  exact hne (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord))
 
 theorem tightCore_eq_of_two {Ω : Set (Subgroup G)} [Finite G] (hΩ : HypOmegaGen Ω) {L : Subgroup G}
     (hL : L ∈ Ω) (h2 : IsPGroup 2 (↥L ⧸ classicalInvolutionOddCore ↥L)) : tightCore L = L := by
@@ -100,15 +91,6 @@ theorem exists_datum_of_edgeless (hS : TwinDisc.Q8Section X Φ)
   exact le_iSup (fun g : X => conjSub g L) g
 
 end Datum
-
-theorem normalizer_le_centralizer_of_unique {X : Type} [Group X] {L : Subgroup X} {z : X}
-    (hz : IsUniqueInvolution L z) :
-    Subgroup.normalizer (L : Set X) ≤ Subgroup.centralizer ({z} : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hg)
-  calc g * z = g * z * g⁻¹ * g := by group
-    _ = z * g := by rw [h1]
 
 section Block
 
@@ -170,7 +152,7 @@ theorem omegaStarNbr_eq_empty_of_gen (hΩ : HypOmegaGen Φ) (hE : Disconnected.D
     exact T3.mem_of_isPGroup hzJ hUJ (Sec6Gen.isPGroup_of_mem_USet hΩ hU) (by omega)
   have hzJN : zJ ∈ Subgroup.normalizer (M : Set X) := hUN hzJU
   have hzJC : zJ ∈ Subgroup.centralizer ({zM} : Set X) :=
-    normalizer_le_centralizer_of_unique hzM hzJN
+    G2D4Models.normalizer_le_centralizer hzM hzJN
   have hcomm : zM * zJ = zJ * zM := (Subgroup.mem_centralizer_singleton_iff.mp hzJC).symm
   have hzne : zJ ≠ zM := fun h => hne (noTwins_of_dEdgeless hΩ hE hM J ⟨hJΦ, zM, hzM, h ▸ hzJ⟩)
   have hgen' := hgen zM zJ hzM.sq hzM.ne_one hzJ.sq hzJ.ne_one hzne hcomm

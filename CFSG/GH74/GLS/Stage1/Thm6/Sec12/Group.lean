@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.NoncommCoprod
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
 public import CFSG.GH74.GLS.Stage1.Thm6.Prelude
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,48 +71,9 @@ theorem IsElemAb2.hconj {E : Subgroup G} (h : IsElemAb2 E) (g : G) : IsElemAb2 (
         _ = g * (b * a) * g⁻¹ := by group
     simpa using this
 
-theorem mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G}
-    (hy : y ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hnorm : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hc a ha b hb]; group
-      rwa [this]
-    · intro hb
-      have h1 := hc a ha _ hb
-      have : a * b * a⁻¹ = b := by
-        calc a * b * a⁻¹ = a⁻¹ * (a * (a * b * a⁻¹)) := by group
-          _ = a⁻¹ * ((a * b * a⁻¹) * a) := by rw [h1]
-          _ = b := by group
-      rwa [this] at hb
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hnorm
-  have hy' : y ∈ (↑(A ⊔ B) : Set G) := hy
-  rw [hset] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hy'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem card_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hd : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype B.subtype hcomm).2 ?_
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(A ⊔ B) = Nat.card (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by
-        rw [hrange]
-    _ = Nat.card (↥A × ↥B) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
-
 theorem IsElemAb2.sup {A B : Subgroup G} (hA : IsElemAb2 A) (hB : IsElemAb2 B)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElemAb2 (A ⊔ B) := by
-  have key : ∀ y ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, y = a * b := fun y hy => mem_sup_of_commute hc hy
+  have key : ∀ y ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, y = a * b := fun y hy => HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hy
   intro y hy
   obtain ⟨a, ha, b, hb, rfl⟩ := key y hy
   refine ⟨?_, fun y' hy' => ?_⟩
@@ -132,12 +95,6 @@ theorem isElemAb2_zpowers {x : G} (hx : x * x = 1) : IsElemAb2 (Subgroup.zpowers
   · rw [← zpow_add, ← two_mul, zpow_mul, hx2, one_zpow]
   · obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact (zpow_mul_comm x k l)
-
-theorem card_zpowers_of_sq {x : G} (hx : x * x = 1) (hx1 : x ≠ 1) :
-    Nat.card (Subgroup.zpowers x) = 2 := by
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime hx2 hx1
 
 noncomputable def sylow2ToSylow {P H : Subgroup G} (h : IsSylow2In P H) : Sylow 2 ↥H :=
   (h.2.1.comap_subtype (K := H)).toSylow h.2.2
@@ -225,7 +182,7 @@ theorem exists_mem_normalizer_of_lt [Finite G] {S T : Subgroup G} (hS : IsPGroup
     intro h
     rw [Subgroup.subgroupOf_eq_top] at h
     exact absurd hTS (not_lt_of_ge h)
-  obtain ⟨a, ha, haT⟩ := IsConcreteLE.exists_of_lt (hcond _ hlt)
+  obtain ⟨a, ha, haT⟩ := exists_mem_notMem_of_lt (hcond _ hlt)
   rw [Subgroup.mem_normalizer_iff] at ha
   refine ⟨a, a.2, haT, fun t => ?_⟩
   by_cases htS : t ∈ S

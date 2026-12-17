@@ -11,7 +11,7 @@ open CFSG.Open CFSG.LieType.Chevalley
 open CFSG.Blueprint.Chevalley (Tag TwistTag ModGL adjointGroup)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem w6X_rootDiagUnit_mem_graphFixed
+public theorem w6X_rootDiagUnit_mem_graphFixed
     {K : Type} [Field K] {σ : K →+* K}
     {t : Fin 6 → Kˣ} (ht : t ∈ TableB.TwE6.torus₀ σ) :
     rootDiagUnit TwistTag.E6.tag t ∈ graphFixedRootGroup TwistTag.E6 K σ := by

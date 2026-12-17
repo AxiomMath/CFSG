@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg2Frame
 public import CFSG.Quasithin.Background.F918V2F
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,118 +11,17 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 
-private lemma s16c167_isIrr_iff {W : Type} [CommGroup W] (A : Subgroup (MulAut W))
-    (J : Subgroup W) : IsIrrOn A J ⊥ ↔ XMod.IsIrr ↥A J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
-private theorem s16c167_commSub_map_conj {W : Type} [CommGroup W] (g : MulAut W)
-    (J : Subgroup W) (A : Subgroup (MulAut W)) :
-    commSub (J.map g.toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) =
-      (commSub J A).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x', ⟨x, hx, rfl⟩, w', ⟨w, hw, rfl⟩, rfl⟩
-    refine ⟨x w * w⁻¹, ⟨x, hx, w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-  · rintro ⟨c₀, ⟨x, hx, w, hw, rfl⟩, rfl⟩
-    refine ⟨(MulAut.conj g).toMonoidHom x, ⟨x, hx, rfl⟩, g w, ⟨w, hw, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply, MulAut.mul_apply]
-
-private lemma s16c167_isIrrOn_map {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
-    {n : MulAut W} (hn : ∀ a ∈ A, n * a * n⁻¹ ∈ A) (hni : ∀ a ∈ A, n⁻¹ * a * n ∈ A)
-    {J : Subgroup W} (hJ : IsIrrOn A J ⊥) : IsIrrOn A (J.map n.toMonoidHom) ⊥ := by
-  have hcomp : (n⁻¹).toMonoidHom.comp n.toMonoidHom = MonoidHom.id W := by ext w; simp
-  have hcomp' : n.toMonoidHom.comp (n⁻¹).toMonoidHom = MonoidHom.id W := by ext w; simp
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [bot_lt_iff_ne_bot]
-    intro h0
-    have h1 : J = ⊥ := by
-      have h2 := congrArg (Subgroup.map (n⁻¹).toMonoidHom) h0
-      rw [Subgroup.map_map, hcomp, Subgroup.map_id, Subgroup.map_bot] at h2
-      exact h2
-    exact hJ.1.ne' h1
-  · intro a ha u hu
-    obtain ⟨j, hj, rfl⟩ := Subgroup.mem_map.1 hu
-    have hb : n⁻¹ * a * n ∈ A := hni a ha
-    exact Subgroup.mem_map.2
-      ⟨(n⁻¹ * a * n) j, hJ.2.1 _ hb j hj, by simp [MulAut.mul_apply]⟩
-  · intro a _ u hu
-    rw [Subgroup.mem_bot] at hu ⊢
-    rw [hu, map_one]
-  · intro K hK _ hKle
-    set K' : Subgroup W := K.map (n⁻¹).toMonoidHom with hK'
-    have hK'le : K' ≤ J := by
-      have h := Subgroup.map_mono (f := (n⁻¹).toMonoidHom) hKle
-      rw [Subgroup.map_map, hcomp, Subgroup.map_id] at h
-      rw [hK']
-      exact h
-    have hK'stab : StableUnder A K' := by
-      intro a ha u hu
-      obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hu
-      have hb : n * a * n⁻¹ ∈ A := hn a ha
-      exact Subgroup.mem_map.2
-        ⟨(n * a * n⁻¹) k, hK _ hb k hk, by simp [MulAut.mul_apply]⟩
-    rcases hJ.2.2.2 K' hK'stab bot_le hK'le with h0 | hjeq
-    · left
-      have h1 := congrArg (Subgroup.map n.toMonoidHom) h0
-      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id, Subgroup.map_bot] at h1
-      exact h1
-    · right
-      have h1 := congrArg (Subgroup.map n.toMonoidHom) hjeq
-      rw [hK', Subgroup.map_map, hcomp', Subgroup.map_id] at h1
-      exact h1
-
-private lemma s16c167_map_mem_irrSet {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
-    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {x : MulAut W} (hx : x ∈ X)
-    {I : Subgroup W} (hI : I ∈ irrSet L) : I.map x.toMonoidHom ∈ irrSet L := by
-  obtain ⟨hIcomm, hIirr⟩ := hI
-  rw [F.fix, inf_bot_eq] at hIirr
-  unfold irrSet
-  change commSub (I.map x.toMonoidHom) L = I.map x.toMonoidHom ∧
-    IsIrrOn L (I.map x.toMonoidHom) ((I.map x.toMonoidHom) ⊓ fixV L)
-  rw [F.fix, inf_bot_eq]
-  refine ⟨?_, ?_⟩
-  · rw [← F.norm x hx, s16c167_commSub_map_conj x I L, hIcomm]
-  · have hn : ∀ a ∈ L, x * a * x⁻¹ ∈ L := by
-      intro a ha
-      have h := Subgroup.mem_map_of_mem (MulAut.conj x).toMonoidHom ha
-      rwa [F.norm x hx] at h
-    have hni : ∀ a ∈ L, x⁻¹ * a * x ∈ L := by
-      intro a ha
-      have h := Subgroup.mem_map_of_mem (MulAut.conj x⁻¹).toMonoidHom ha
-      rwa [F.norm x⁻¹ (X.inv_mem hx)] at h
-    exact s16c167_isIrrOn_map hn hni hIirr
-
-private lemma s16c167_map_injective {W : Type} [CommGroup W] (x : MulAut W) :
-    Function.Injective (fun I : Subgroup W => I.map x.toMonoidHom) := by
-  intro I I' h
-  have h1 := congrArg (Subgroup.map (x⁻¹).toMonoidHom) h
-  rw [Subgroup.map_map, Subgroup.map_map] at h1
-  have hcomp : (x⁻¹).toMonoidHom.comp x.toMonoidHom = MonoidHom.id W := by ext w; simp
-  rwa [hcomp, Subgroup.map_id, Subgroup.map_id] at h1
-
 private noncomputable def s16c167_irrSetActFun {W : Type} [CommGroup W]
     {X L : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁)
     (x : ↥X) : Equiv.Perm ↥(irrSet L) :=
   Equiv.ofBijective
     (fun I : ↥(irrSet L) =>
       ⟨(I : Subgroup W).map (x : MulAut W).toMonoidHom,
-        s16c167_map_mem_irrSet F x.2 I.2⟩)
-    ⟨fun I I' h => Subtype.ext (s16c167_map_injective (x : MulAut W)
+        s16e_two_map_mem_irrSet F x.2 I.2⟩)
+    ⟨fun I I' h => Subtype.ext (s16e_two_map_injective (x : MulAut W)
         (Subtype.ext_iff.mp h)),
      fun I' => ⟨⟨(I' : Subgroup W).map (x⁻¹ : MulAut W).toMonoidHom,
-        s16c167_map_mem_irrSet F (X.inv_mem x.2) I'.2⟩, by
+        s16e_two_map_mem_irrSet F (X.inv_mem x.2) I'.2⟩, by
        apply Subtype.ext
        show ((I' : Subgroup W).map (x⁻¹ : MulAut W).toMonoidHom).map
            (x : MulAut W).toMonoidHom = (I' : Subgroup W)
@@ -161,12 +61,6 @@ private lemma s16c167_irrSetAct_apply {W : Type} [CommGroup W]
     (s16c167_irrSetAct F x I : Subgroup W) =
       (I : Subgroup W).map (x : MulAut W).toMonoidHom :=
   rfl
-
-private lemma s16c167_isIrrOn_of_mem {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
-    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {I : Subgroup W}
-    (hI : I ∈ irrSet L) : IsIrrOn L I ⊥ := by
-  obtain ⟨-, hirr⟩ := hI
-  rwa [F.fix, inf_bot_eq] at hirr
 
 private def s16c167_idx {W : Type} [CommGroup W] [DecidableEq (Subgroup W)]
     (J₀ J₁ I : Subgroup W) : Fin 3 :=
@@ -254,7 +148,7 @@ theorem s16c167_irr_three_abs {W : Type} [CommGroup W] [Finite W] {X L K : Subgr
     rw [F.inf_eq] at h1
     exact hJ₀ne h1.symm
   have hIrrmem : ∀ I ∈ irrSet L, XMod.IsIrr ↥L I := fun I hI =>
-    (s16c167_isIrr_iff L I).1 (s16c167_isIrrOn_of_mem F hI)
+    (s16e_two_isIrr_iff L I).1 (s16e_two_isIrrOn_of_mem F hI)
   have hg_inj : Function.Injective
       (fun I : ↥(irrSet L) => s16c167_idx J₀ J₁ (I : Subgroup W)) := by
     intro I I' h

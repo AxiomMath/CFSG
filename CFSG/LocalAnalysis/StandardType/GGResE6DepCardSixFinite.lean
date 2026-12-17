@@ -9,7 +9,8 @@ namespace CFSG.StandardType
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 @[expose] def cs6TypeCartan : Fin 4 → Matrix (Fin 5) (Fin 5) ℤ :=
-  ![CartanMatrix.A 5, CartanMatrix.B 5, CartanMatrix.C 5, CartanMatrix.D 5]
+  ![CartanMatrix.A 5, CartanMatrix.B 5, CartanMatrix.C 5,
+    (CartanMatrix.D 5).submatrix Fin.rev Fin.rev]
 
 @[expose] def cs6TypeDet : Fin 4 → Nat := ![6, 2, 2, 4]
 

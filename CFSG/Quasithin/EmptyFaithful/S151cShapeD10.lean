@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151cOne
 public import CFSG.Quasithin.EmptyFaithful.S151cCases
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -46,7 +47,7 @@ private theorem d10_noFixed_of_commute (hcard : Nat.card V = 16) {a c : MulAut V
     have hgc : g * c = c * g := by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
       exact ((show Commute a c from hac).zpow_left n).eq
-    rw [mem_fixV_zpowers_iff] at hb ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hb ⊢
     calc c (g b) = (c * g) b := rfl
       _ = (g * c) b := by rw [hgc]
       _ = g (c b) := rfl
@@ -62,14 +63,14 @@ private theorem d10_noFixed_of_commute (hcard : Nat.card V = 16) {a c : MulAut V
       apply hc1
       refine MulEquiv.ext fun u => ?_
       have : u ∈ fixV (Subgroup.zpowers c) := by rw [htop]; exact Subgroup.mem_top u
-      exact mem_fixV_zpowers_iff.mp this
+      exact mem_fixV_zpowers_iff_apply.mp this
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     have hpos := Nat.card_pos (α := fixV (Subgroup.zpowers c))
     unfold Nat.ModEq at hmod
     generalize Nat.card (fixV (Subgroup.zpowers c)) = n at *
     interval_cases n <;> omega
   have hDbot : fixV (Subgroup.zpowers c) = ⊥ := Subgroup.card_eq_one.mp hD1
-  have : v ∈ fixV (Subgroup.zpowers c) := mem_fixV_zpowers_iff.mpr hv
+  have : v ∈ fixV (Subgroup.zpowers c) := mem_fixV_zpowers_iff_apply.mpr hv
   rw [hDbot, Subgroup.mem_bot] at this
   exact this
 
@@ -157,11 +158,6 @@ private theorem d10_isCyclic_of_card {Q : Type*} [Group Q] [Finite Q] {a : Q} (h
     obtain ⟨b, hb⟩ := exists_prime_orderOf_dvd_card' 3 h3
     refine isCyclic_of_orderOf_eq_card (a * b) ?_
     rw [(hc b).orderOf_mul_eq_mul_orderOf_of_coprime (by rw [ha, hb]; norm_num), ha, hb, h]
-
-private theorem d10_nonempty_zmod_of_cyclic {G : Type*} [Group G] (hG : IsCyclic G) {n : ℕ}
-    (h : Nat.card G = n) : Nonempty (G ≃* Multiplicative (ZMod n)) := by
-  subst h
-  exact ⟨(zmodCyclicMulEquiv hG).symm⟩
 
 private theorem d10_fittingOf_structure (hcard : Nat.card V = 16) {X F : Subgroup (MulAut V)}
     (hF5 : Nat.card F = 5) (hfix : fixV F = ⊥) (hFX : F ≤ X) (hn : NormalIn X F)
@@ -320,11 +316,11 @@ theorem shape_D10 (B : OneBlock151c X Tb Xc J r) (e : Nonempty (↥J ≃* Dihedr
       generalize Nat.card Tb = m at *
       interval_cases m <;> omega
     rcases hT24 with h | h
-    · exact Or.inl (d10_nonempty_zmod_of_cyclic hTcyc h)
-    · exact Or.inr (d10_nonempty_zmod_of_cyclic hTcyc h)
+    · exact Or.inl (nine_nonempty_zmod_of_cyclic hTcyc h)
+    · exact Or.inr (nine_nonempty_zmod_of_cyclic hTcyc h)
   · rcases hNcard with h | h
     · exact Or.inl (Subgroup.eq_of_le_of_card_ge hFN (by rw [hF5, h])).symm
-    · exact Or.inr (d10_nonempty_zmod_of_cyclic hNcyc h)
+    · exact Or.inr (nine_nonempty_zmod_of_cyclic hNcyc h)
   · refine ⟨fittingOf X, fittingOf_le X, fun g hg y hy => conj_mem_fittingOf hg hy, hoddX,
       fun x hx => ⟨2, ?_⟩⟩
     have hx4 : x ^ 4 ∈ X ⊓ Subgroup.centralizer (fittingOf J : Set (MulAut V)) :=

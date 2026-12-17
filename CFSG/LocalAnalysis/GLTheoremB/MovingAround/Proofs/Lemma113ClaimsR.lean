@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsCtx
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -145,8 +152,8 @@ theorem zpowers_form (c : Ctx E A e K Q) {y : G} (hyE : y ∈ E)
     intro w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact ((Commute.zpow_left (show Commute e q from c.hKe q hq.2) k).eq)
-  obtain ⟨q', hq', b, hb, hqb⟩ := exists_mul_of_mem_sup hcent hyE'
-  rcases mem_zpowers_cases c.he3 hb with h1 | h1 | h1
+  obtain ⟨q', hq', b, hb, hqb⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcent hyE'
+  rcases eq_one_or_self_or_inv c.he3 hb with h1 | h1 | h1
   · exfalso
     apply hyQ0
     rw [hqb, h1, mul_one]
@@ -303,7 +310,7 @@ theorem mem_N1 {E Q0 : Subgroup G} {n : G} :
 theorem N0_le_N1 {E Q0 : Subgroup G} : N0 E Q0 ≤ N1 E Q0 := by
   intro n hn
   obtain ⟨hnN, hnq, hny⟩ := mem_N0.1 hn
-  refine mem_N1.2 ⟨hnN, mem_normalizer_of_conj_le fun q hq => ?_, hny⟩
+  refine mem_N1.2 ⟨hnN, mem_normalizer_of_forall_conj_mem fun q hq => ?_, hny⟩
   rw [hnq q hq]
   exact hq
 
@@ -357,10 +364,10 @@ theorem invariant_subgroup_eq {Q0 S : Subgroup G} (hcard : Nat.card ↥Q0 = 27) 
     ext y
     rw [conjPermOn_pow, hxa]
     simp
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 13) hσ
-  have hsupp : (conjPermOn (S : Set G) x hxS).supportᶜ = {⟨(1 : G), hS1⟩} := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 13) hσ
+  have hsupp : (conjPermOn (S : Set G) x hxS).supportFinsetᶜ = {⟨(1 : G), hS1⟩} := by
     ext y
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     constructor
     · intro hy
       have hy' : x * (y : G) * x⁻¹ = (y : G) := by
@@ -425,33 +432,11 @@ theorem exists_conj_normalizes {p : ℕ} [Fact p.Prime] {N₀ T : Subgroup G} (h
     rintro _ ⟨t, ht, rfl⟩
     exact hx t (hT.1 ht)
   obtain ⟨c, hcN, hc⟩ := Lemma113b.exists_conj_mem_of_isSylowIn hT hS (hT.2.1.map _)
-  refine ⟨c, hcN, mem_normalizer_of_conj_le fun t ht => ?_⟩
+  refine ⟨c, hcN, mem_normalizer_of_forall_conj_mem fun t ht => ?_⟩
   have := hc (x * t * x⁻¹) ⟨t, ht, rfl⟩
   have e1 : c * x * t * (c * x)⁻¹ = c * (x * t * x⁻¹) * c⁻¹ := by group
   rw [e1]
   exact this
-
-omit [Finite G] in
-theorem isPGroup_zpowers {p : ℕ} {x : G} {a : ℕ} (hx : x ^ p ^ a = 1) :
-    IsPGroup p ↥(Subgroup.zpowers x) := by
-  intro g
-  refine ⟨a, ?_⟩
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  apply Subtype.ext
-  show (g : G) ^ p ^ a = 1
-  rw [← hi, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-omit [Finite G] in
-theorem pow_conj_mem {Q0 : Subgroup G} {g : G} (hg : ∀ q ∈ Q0, g * q * g⁻¹ ∈ Q0) (j : ℕ) :
-    ∀ q ∈ Q0, g ^ j * q * (g ^ j)⁻¹ ∈ Q0 := by
-  induction j with
-  | zero => intro q hq; simpa using hq
-  | succ j ih =>
-    intro q hq
-    have : g ^ (j + 1) * q * (g ^ (j + 1))⁻¹ = g ^ j * (g * q * g⁻¹) * (g ^ j)⁻¹ := by
-      rw [pow_succ]; group
-    rw [this]
-    exact ih _ (hg q hq)
 
 omit [Finite G] in
 theorem pow_act_mod {Q0 : Subgroup G} {g : G} (hg : ∀ q ∈ Q0, g * q * g⁻¹ ∈ Q0) {n : ℕ}
@@ -475,18 +460,7 @@ theorem pow_act_mod {Q0 : Subgroup G} {g : G} (hg : ∀ q ∈ Q0, g * q * g⁻¹
       g ^ (n * (k / n)) * (g ^ (k % n) * q * (g ^ (k % n))⁻¹) * (g ^ (n * (k / n)))⁻¹ := by
     group
   rw [e1]
-  exact hns _ _ (pow_conj_mem hg _ q hq)
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_norm {H K : Subgroup G} (hH : H ≤ Subgroup.normalizer (K : Set G))
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  set L := H ⊔ K with hL
-  have : (K.subgroupOf L).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hH
-  have hx' : (⟨x, hx⟩ : L) ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨y, hy, z, hz, hyz⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  exact ⟨y, hy, z, hz, congrArg Subtype.val hyz⟩
+  exact hns _ _ (WeakClosure81.OddCentral.pow_conj_mem' hg _ q hq)
 
 theorem thompsonJ_eq_of_key {R E : Subgroup G} (hE : IsEkIn 3 4 R E)
     (key : ∀ E1 : Subgroup G, E1 ≤ R → IsElemAbelian 3 E1 → 3 ^ 4 ≤ Nat.card E1 → E1 ≤ E) :
@@ -549,7 +523,7 @@ variable {E A : Subgroup G} {e : G} {K Q : Subgroup G}
 
 omit [Finite G] in
 theorem E_comm (c : Ctx E A e K Q) {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  Lemma113f.comm_of_isElemAbelian c.hEel hx hy
+  RankThreeUC.S15.tiPair_comm c.hEel hx hy
 
 omit [Finite G] in
 theorem Q0_comm (c : Ctx E A e K Q) {x y : G} (hx : x ∈ (Q ⊓ K : Subgroup G))
@@ -597,7 +571,7 @@ theorem mem_normalizer_Q0 (c : Ctx E A e K Q)
       Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G))
     {n : G} (hn : n ∈ Subgroup.normalizer (E : Set G)) :
     n ∈ Subgroup.normalizer (((Q ⊓ K : Subgroup G)) : Set G) :=
-  mem_normalizer_of_conj_le fun _ hq => c.Q0_invariant hB hn hq
+  mem_normalizer_of_forall_conj_mem fun _ hq => c.Q0_invariant hB hn hq
 
 omit [Finite G] in
 theorem mem_N0_of_e (c : Ctx E A e K Q) {n : G} (hn : n ∈ Subgroup.normalizer (E : Set G))
@@ -605,7 +579,7 @@ theorem mem_N0_of_e (c : Ctx E A e K Q) {n : G} (hn : n ∈ Subgroup.normalizer 
     (hne : n * e * n⁻¹ * e⁻¹ ∈ (Q ⊓ K : Subgroup G)) : n ∈ N0 E (Q ⊓ K) := by
   refine mem_N0.2 ⟨hn, hnq, fun y hy => ?_⟩
   have hyE' : y ∈ (Q ⊓ K : Subgroup G) ⊔ Subgroup.zpowers e := c.hEeq ▸ hy
-  obtain ⟨q', hq', b, hb, hqb⟩ := exists_mul_of_mem_sup c.Q0_le_centralizer_zpowers hyE'
+  obtain ⟨q', hq', b, hb, hqb⟩ := exists_mul_of_mem_sup_of_le_centralizer' c.Q0_le_centralizer_zpowers hyE'
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
   set u := n * e * n⁻¹ * e⁻¹ with hu
   have hune : n * e * n⁻¹ = u * e := by rw [hu]; group
@@ -639,7 +613,7 @@ theorem sq_mem_N0 (c : Ctx E A e K Q)
       have hqe : Commute e q := c.hKe q hq.2
       rw [hqe.mul_pow, c.he3, c.Q0_pow_three hq, one_mul]
     have heq : e * q * e⁻¹ = q := c.e_conj_Q0 hq
-    rcases mem_zpowers_cases hy3 hy₁mem with h1 | h1 | h1
+    rcases eq_one_or_self_or_inv hy3 hy₁mem with h1 | h1 | h1
     · exfalso
       apply c.he1
       calc e = n⁻¹ * (n * e * n⁻¹) * n := by group
@@ -835,7 +809,7 @@ theorem card_mulAut_Q0 : Nat.card (MulAut ↥(Q ⊓ K : Subgroup G)) = 11232 := 
     Subtype.ext (r.ctx.Q0_comm a.2 b.2)
   have hpow : ∀ a : ↥(Q ⊓ K : Subgroup G), a ^ 3 = 1 := fun a =>
     Subtype.ext (by simpa using r.ctx.Q0_pow_three a.2)
-  obtain ⟨eQ⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
+  obtain ⟨eQ⟩ := nonempty_mulEquiv_of_elementary (p := 3) hcomm hpow
     (n := 3) r.ctx.card_Q0
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL eQ,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 3) 3]
@@ -990,7 +964,7 @@ theorem theta_T_surj {q : G} (hq : q ∈ (Q ⊓ K : Subgroup G)) :
   have hnk : n ^ k ∈ N0 E (Q ⊓ K) := (N0 E (Q ⊓ K)).pow_mem hn k
   have hSle : Subgroup.zpowers (n ^ k) ≤ N0 E (Q ⊓ K) := Subgroup.zpowers_le.2 hnk
   obtain ⟨c, hcN, hc⟩ := Lemma113b.exists_conj_mem_of_isSylowIn r.T_sylow hSle
-    (isPGroup_zpowers hka)
+    (basic_isPGroup_zpowers_of_pow hka)
   refine ⟨c * n ^ k * c⁻¹, hc _ (Subgroup.mem_zpowers _), ?_⟩
   have := congrArg Subtype.val
     (r.shear_conj_eq r.ctx.heE (⟨c, hcN⟩ : ↥(N0 E (Q ⊓ K))) ⟨n ^ k, hnk⟩)
@@ -1143,7 +1117,7 @@ theorem exists_m :
     exact hxfree j hj0 hj13 q hq hqfix
 
 omit [Finite G] in
-theorem exists_b : ∃ b ∈ A, b ∉ E := IsConcreteLE.not_le_iff_exists.1 r.ctx.hAnE
+theorem exists_b : ∃ b ∈ A, b ∉ E := not_le_iff_exists_mem_notMem.1 r.ctx.hAnE
 
 theorem card_inf_centralizer_b_le_three {b : G} (hbA : b ∈ A) (hbE : b ∉ E) :
     Nat.card ↥((Q ⊓ K : Subgroup G) ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) ≤ 3 := by
@@ -1201,7 +1175,7 @@ theorem card_inf_centralizer_b_le_three {b : G} (hbA : b ∈ A) (hbE : b ∉ E) 
   have heY : e ∉ Y := fun h => c.e_not_mem_Q0 h.1
   have hnormY : Subgroup.zpowers e ≤ Subgroup.normalizer (Y : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_le fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     rw [c.e_conj_Q0 hy.1]
     exact hy
   have hcardsup := l113_card_sup_zpowers Y c.he3 c.he1 heY hnormY
@@ -1218,7 +1192,7 @@ theorem hfix {x : G} (hxR : x ∈ R) {W : Subgroup G} (hWQ : W ≤ Q ⊓ K) (hW9
     have := N0.centralizes hxT.2 hq₁
     calc x * q₁ = (x * q₁ * x⁻¹) * x := by group
       _ = q₁ * x := by rw [this])
-  have hxNT : x ∈ Subgroup.normalizer (T : Set G) := mem_normalizer_of_conj_le fun t ht =>
+  have hxNT : x ∈ Subgroup.normalizer (T : Set G) := mem_normalizer_of_forall_conj_mem fun t ht =>
     ⟨R.mul_mem (R.mul_mem hxR ht.1) (R.inv_mem hxR), r.N0_normal x (r.hRN hxR) t ht.2⟩
   have hRsup : T ⊔ Subgroup.zpowers x = R := by
     have hle : T ⊔ Subgroup.zpowers x ≤ R := sup_le inf_le_left (Subgroup.zpowers_le.2 hxR)
@@ -1245,7 +1219,7 @@ theorem hfix {x : G} (hxR : x ∈ R) {W : Subgroup G} (hWQ : W ≤ Q ⊓ K) (hW9
   have hbsup : b ∈ Subgroup.zpowers x ⊔ T := by
     rw [sup_comm, hRsup]
     exact hbR
-  obtain ⟨y', hy', t, ht, hbyt⟩ := exists_mul_of_mem_sup_norm
+  obtain ⟨y', hy', t, ht, hbyt⟩ := mem_sup_prod
     (Subgroup.zpowers_le.2 hxNT) hbsup
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy'
   have hWb : W ≤ (Q ⊓ K : Subgroup G) ⊓ Subgroup.centralizer ({b} : Set G) := by
@@ -1296,7 +1270,7 @@ theorem key_of_hΩ (hΩ : ∀ y ∈ R ⊓ N0 E (Q ⊓ K), y ^ 3 = 1 → y ∈ E)
   have hxR : x ∈ R := hE1R hx
   have hxc : ∀ q ∈ (Q ⊓ K : Subgroup G), x * q = q * x :=
     r.hfix hxR (W := (E1 ⊓ T) ⊓ (Q ⊓ K)) inf_le_right h3
-      (fun w hw => Lemma113f.comm_of_isElemAbelian hE1ab hx hw.1.1)
+      (fun w hw => RankThreeUC.S15.tiPair_comm hE1ab hx hw.1.1)
   have hxT : x ∈ T := ⟨hxR, r.mem_N0_of_mem_R hxR fun q hq => by
     calc x * q * x⁻¹ = (q * x) * x⁻¹ := by rw [hxc q hq]
       _ = q := by group⟩
@@ -1310,7 +1284,7 @@ theorem thompsonJ_eq (hΩ : ∀ y ∈ R ⊓ N0 E (Q ⊓ K), y ^ 3 = 1 → y ∈ 
 
 theorem R_normalizes_T {x : G} (hxR : x ∈ R) :
     x ∈ Subgroup.normalizer ((R ⊓ N0 E (Q ⊓ K) : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_le fun t ht =>
+  mem_normalizer_of_forall_conj_mem fun t ht =>
     ⟨R.mul_mem (R.mul_mem hxR ht.1) (R.inv_mem hxR), r.N0_normal x (r.hRN hxR) t ht.2⟩
 
 theorem no_big_abelian {M : Subgroup G} {a : G} (haA : a ∈ A)
@@ -1324,12 +1298,12 @@ theorem no_big_abelian {M : Subgroup G} {a : G} (haA : a ∈ A)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have haR : a ∈ R := r.hQR (r.ctx.hAQ haA)
   have haN : a ∈ Subgroup.normalizer (F : Set G) :=
-    mem_normalizer_of_conj_le (hFinv a fun t ht => by
+    mem_normalizer_of_forall_conj_mem (hFinv a fun t ht => by
       have := Subgroup.mem_normalizer_iff.1 (r.R_normalizes_T haR) t
       exact this.1 ht)
   have hFM : F ≤ M := fun f hf => hNM (r.hRN (hFT hf).1)
   have hrank : CFSG.Open.pRank 3 F = 6 := by
-    have h := l113_card_eq_pow_pRank hFel
+    have h := l1110_card_eq_pow_pRank hFel
     rw [hF6] at h
     exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) h).symm
   exact h0 F hFM hFel (by omega) haN
@@ -1439,7 +1413,7 @@ theorem b_not_mem_T {b : G} (hbA : b ∈ A) (hbE : b ∉ E) : b ∉ R ⊓ N0 E (
   intro hbT
   apply hbE
   exact r.mem_E_of_comm_e hbT.1 (fun q hq => N0.centralizes hbT.2 hq)
-    (Lemma113f.comm_of_isElemAbelian r.ctx.hAel hbA r.ctx.heA)
+    (RankThreeUC.S15.tiPair_comm r.ctx.hAel hbA r.ctx.heA)
 
 theorem R_le_N1 : R ≤ N1 E (Q ⊓ K) := by
   obtain ⟨b, hbA, hbE⟩ := r.exists_b
@@ -1447,9 +1421,9 @@ theorem R_le_N1 : R ≤ N1 E (Q ⊓ K) := by
   have hbN1 : b ∈ N1 E (Q ⊓ K) := by
     refine mem_N1.2 ⟨r.hRN hbR, r.ctx.mem_normalizer_Q0 r.hB (r.hRN hbR), fun y hy => ?_⟩
     have hyE' : y ∈ (Q ⊓ K : Subgroup G) ⊔ Subgroup.zpowers e := r.ctx.hEeq ▸ hy
-    obtain ⟨q', hq', b', hb', hqb⟩ := exists_mul_of_mem_sup r.ctx.Q0_le_centralizer_zpowers hyE'
+    obtain ⟨q', hq', b', hb', hqb⟩ := exists_mul_of_mem_sup_of_le_centralizer' r.ctx.Q0_le_centralizer_zpowers hyE'
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb'
-    have hbe : b * e = e * b := Lemma113f.comm_of_isElemAbelian r.ctx.hAel hbA r.ctx.heA
+    have hbe : b * e = e * b := RankThreeUC.S15.tiPair_comm r.ctx.hAel hbA r.ctx.heA
     have hbei : b * e ^ i = e ^ i * b := ((Commute.zpow_right (show Commute b e from hbe) i)).eq
     have hbq : b * q' * b⁻¹ ∈ (Q ⊓ K : Subgroup G) :=
       r.ctx.Q0_invariant r.hB (r.hRN hbR) hq'

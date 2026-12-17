@@ -171,7 +171,7 @@ theorem split_four_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
     LocalAnalysis.ComponentInitial.orthogonal_low_dimensional_fixed_derived_component_coverage
       QE hQE (Or.inr (Or.inr ⟨hE4, hS⟩))
   obtain ⟨ψ, eD, -, heD, hsup, hq₁, hq₂, hn₁, hn₂, hcomm⟩ := hsplit hE4 hS hE2 hE3
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent eO hY₁
+  have hL' := LocalCores.isComponent_map_mulEquiv eO hY₁
   have hact : ∀ z v, (eD.symm (specialRho z)).val v =
       ψ.symm (z.1.val * ψ v * (z.2⁻¹ : SpecialLinearGroup (Fin 2) E).val) := by
     intro z v
@@ -236,7 +236,7 @@ theorem split_four_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
   · obtain ⟨v, hv⟩ := ht₂ns c
     apply hv
     have h1 := LinearMap.congr_fun h v
-    rw [LinearEquiv.coe_coe, hφ, LinearMap.smul_apply, one_apply_eq_self] at h1
+    rw [LinearEquiv.coe_toLinearMap, hφ, LinearMap.smul_apply, one_apply_eq_self] at h1
     exact h1
 
 theorem orth_ext_small_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he : 1 ≤ e)

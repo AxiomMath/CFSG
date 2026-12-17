@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Theorem211Proved
 public import CFSG.Quasithin.Background.RonanE628RTorus
 public import CFSG.ClassicalInvolution.Q3.M11Multiplier
 public import CFSG.ClassicalInvolution.Uniform.UMember
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -232,46 +233,24 @@ theorem conjCrit_sd16 : ConjCrit (CFSG.Open.SemidihedralGroup 4) := by
     (by rw [card_m11SdS])
   exact conjCrit_m11SdS.of_mulEquiv e.symm
 
-theorem m11SdS_card_eq_sylow :
-    Nat.card m11SdS = 2 ^ (Nat.card ↥CFSG.Blueprint.NativeSporadic.M11).factorization 2 := by
-  rw [card_m11SdS, card_m11_kernel]
-  have h2 : (7920 : ℕ).factorization 2 = 4 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
-    have h : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-    have : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-    omega
-  rw [h2]; norm_num
-
 theorem conjCrit_m11 : ∃ Q : Sylow 2 ↥M11, ConjCrit ↥(Q : Subgroup ↥M11) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : ↥CFSG.Blueprint.NativeSporadic.M11 ≃* ↥M11 :=
     (MulEquiv.subgroupCongr CFSG.Semidihedral.GL2Recognition.statedM11_eq_nativeM11).symm.trans
       CFSG.Adapters.RankTwoModelTransports.statedM11EquivM11
   have : Finite ↥M11 := Finite.of_equiv _ e.toEquiv
-  let P₀ : Sylow 2 ↥CFSG.Blueprint.NativeSporadic.M11 := Sylow.ofCard m11SdS m11SdS_card_eq_sylow
+  let P₀ : Sylow 2 ↥CFSG.Blueprint.NativeSporadic.M11 := Sylow.ofCard m11SdS Q3T8.card_m11SdS_eq_sylow
   have hP₀ : ConjCrit ↥(P₀ : Subgroup ↥CFSG.Blueprint.NativeSporadic.M11) := conjCrit_m11SdS
   obtain ⟨Q⟩ : Nonempty (Sylow 2 ↥M11) := inferInstance
   exact ⟨Q, conjCrit_sylow_of_mulEquiv e.symm P₀ hP₀ Q⟩
 
 end M11
 
-theorem center_sl33_eq_bot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have key : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-    obtain rfl := key r (by simpa using hr)
-    exact Subtype.ext (hA.symm.trans (by simp))
-  · rintro rfl
-    exact ⟨1, one_pow _, by ext; simp⟩
-
 theorem conjCrit_psl33 :
     ∃ Q : Sylow 2 PSL(3, ZMod 3), ConjCrit ↥(Q : Subgroup PSL(3, ZMod 3)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e : PSL(3, ZMod 3) ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 3) :=
-    (QuotientGroup.quotientMulEquivOfEq center_sl33_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans QuotientGroup.quotientBot
   obtain ⟨-, hP2, hPi⟩ := CFSG.QuasithinUnique.Unc25L33.isSylowTwoOf_P0
   let P₀ : Sylow 2 (Matrix.SpecialLinearGroup (Fin 3) (ZMod 3)) :=
     IsPGroup.toSylow hP2 (fun hd => hPi (by rwa [← Subgroup.relIndex_top_right] at hd))
@@ -302,7 +281,7 @@ theorem not_uniqueSmallModel
 
 theorem normalizer_le_of_isUniqueM {T M : Subgroup G} (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥)
     (hu : IsUniqueM T M) : Subgroup.normalizer (T : Set G) ≤ M := by
-  obtain ⟨M', hM', hle⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge (G := G)
+  obtain ⟨M', hM', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (G := G)
     (L := Subgroup.normalizer (T : Set G)) ⟨T, hT1, hT, rfl⟩
   have hTM' : T ≤ M' := Subgroup.le_normalizer.trans hle
   rw [← hu.2 M' ⟨hM', hTM'⟩]
@@ -334,7 +313,7 @@ theorem borelTorus_of_bender {T M V : Subgroup G}
     Bender.sylowCenter_le T, fun t ht htt => ?_, hDN.trans hNM, hDc, hDodd, hDN, hDN.trans hNP,
     fun p hp q hq hp1 hq1 => ?_⟩
   · exact ((Bender.mem_sylowCenter.mp b.2).2 a (Bender.sylowCenter_le T a.2))
-  · rw [← hΩ]; exact CFSG.Goldschmidt.GoldType.mem_omega1 ht (by rw [sq]; exact htt)
+  · rw [← hΩ]; exact Goldschmidt.G310.mem_omega1 ht (by rw [sq]; exact htt)
   · obtain ⟨n, hn, hnpq⟩ := Bender.normalizer_transitive_center hSE hZ2 hp hq hp1 hq1
     have hn' : n ∈ ((T ⊔ D : Subgroup G) : Set G) := by rw [hTD]; exact hn
     rw [Subgroup.coe_mul_of_right_le_normalizer_left T D (hTD ▸ le_sup_right)] at hn'

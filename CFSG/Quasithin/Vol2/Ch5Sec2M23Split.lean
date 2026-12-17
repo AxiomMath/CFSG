@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Fus
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Mod
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,39 +12,6 @@ namespace CFSG.Quasithin.H13
 
 open Equiv MulAction CFSG.A7Fano CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 open CFSG.QuasithinUnique.L246.C123 (A7)
-
-theorem mem_normalizer_zpowers_iff_of_order_three {X : Type*} [Group X] {σ g : X}
-    (hσ : orderOf σ = 3) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers σ : Set X) ↔
-      g * σ * g⁻¹ = σ ∨ g * σ * g⁻¹ = σ⁻¹ := by
-  constructor
-  · intro hg
-    have h1 : g * σ * g⁻¹ ∈ Subgroup.zpowers σ :=
-      (Subgroup.mem_normalizer_iff.mp hg σ).mp (Subgroup.mem_zpowers σ)
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rw [← zpow_mod_orderOf, hσ] at hj
-    have hj3 : j % ((3 : ℕ) : ℤ) = 0 ∨ j % ((3 : ℕ) : ℤ) = 1 ∨ j % ((3 : ℕ) : ℤ) = 2 := by omega
-    rcases hj3 with h | h | h
-    · exfalso
-      rw [h, zpow_zero] at hj
-      rw [conj_eq_one_iff.mp hj.symm, orderOf_one] at hσ
-      norm_num at hσ
-    · left
-      rw [h, zpow_one] at hj
-      exact hj.symm
-    · right
-      rw [h] at hj
-      have h3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-      have e : σ ^ ((2 : ℕ) : ℤ) = σ⁻¹ := by
-        rw [zpow_natCast, eq_inv_iff_mul_eq_one, ← pow_succ, h3]
-      rw [← e]
-      exact hj.symm
-  · intro h
-    rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-    simp only [MonoidHom.coe_ofClass, MulAut.conj_apply]
-    rcases h with h | h
-    · rw [h]
-    · rw [h, Subgroup.zpowers_inv]
 
 theorem card_normalizer_zpowers_three_cycle {σ : A7}
     (hσ : (σ : Perm (Fin 7)).cycleType = {3}) :
@@ -246,7 +215,7 @@ theorem exists_isComplement_of_setting
   have hcardM2 : Nat.card M2 = 40320 := by
     have h1 := card_map_mul_card_inf hS.ker_eq (le_refl M2)
     rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hS.range_eq,
-      CFSG.Quasithin.H13.card_alternatingGroup_seven, inf_of_le_right hUM2, hU16] at h1
+      card_alt7, inf_of_le_right hUM2, hU16] at h1
     exact h1.symm
   have hW2 : IsPGroup 2 ↥(Y ⊔ P) := IsPGroup.of_card (n := 7) (by rw [hcardW]; norm_num)
   have hidx : ¬ 2 ∣ (Y ⊔ P).index := by

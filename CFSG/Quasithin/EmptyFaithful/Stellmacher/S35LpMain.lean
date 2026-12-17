@@ -19,27 +19,6 @@ namespace S35.Lp
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-theorem exists_PD (hS : Sit H M S) : ∃ β α' : Geo H M, S34.PD β α' := by
-  obtain ⟨δ, hδ⟩ : ∃ δ : Geo H M, vtype δ = false := by
-    obtain ⟨e, he⟩ := exists_adj (γ₀ (H ⊔ M) H M)
-    have hne := vtype_ne_of_adj he
-    by_cases hv : vtype (γ₀ (H ⊔ M) H M) = false
-    · exact ⟨_, hv⟩
-    · refine ⟨e, ?_⟩
-      cases h : vtype e
-      · rfl
-      · exfalso
-        apply hne
-        rw [h]
-        simpa using hv
-  obtain ⟨l, hl⟩ := exists_adj δ
-  have hl' : l ∈ nbrs δ := hl
-  have hlt := Std.vtype_nbr_S5 hδ hl'
-  obtain ⟨α', hc⟩ := exists_critData hS.glob.amalg (hS.glob.crit l hlt)
-    (Std.mem_nbrs_symm.mpr hl' : δ ∈ nbrs l)
-  obtain ⟨-, -, -, -, hp⟩ := Std.Zv_not_le_Qv_crit hS hc hlt
-  exact ⟨δ, α', hp⟩
-
 theorem claimLP_of_dict (hS : Sit H M S)
     (hch : ∀ δ : Geo H M, vtype δ = false → Nonempty (Ch.Chart δ))
     (hPl : ∀ (δ : Geo H M) (c : Ch.Chart δ) (l : Geo H M), vtype δ = false → l ∈ nbrs δ →

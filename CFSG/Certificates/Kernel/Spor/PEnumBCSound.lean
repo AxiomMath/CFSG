@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Spor.PEnumBSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.MulHCaySound
 import CFSG.Certificates.Kernel.J2ModelsSound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq_2
 
 public section
 
@@ -72,7 +75,7 @@ theorem penumPtK_eq_BC (hF : BaseFaith n w bs M) {k cnt i : Nat}
   simp only [CFSG.KS.Raw.Orb.strictB_eq, CFSG.KS.Raw.Orb.bAnd_eq]
   rw [hF.canon _ (hT i hi), Bool.true_and]
   congr 2
-  apply allN_congr
+  apply KC.U43Case.allN_congr
   intro j hj
   cases hq : Nat.blt (r32 POS (Nat.add (Nat.mul i k) j)) cnt
   · simp
@@ -102,7 +105,7 @@ theorem bkeyLK_congr {m : Nat} {X Y : Nat} (h : ∀ b ∈ bs, pg w m X b = pg w 
 theorem bsortLK_inj {m cnt : Nat} {T HS HSI : Nat → Nat}
     (hs : ∀ i < cnt, bsortLK w m bs cnt T HS HSI i = true) :
     ∀ a < cnt, ∀ a' < cnt, bkeyLK w m bs (T a) = bkeyLK w m bs (T a') → a = a' := by
-  refine CFSG.KS.MulH.inj_of_sortH (T := fun i => bkeyLK w m bs (T i)) (S := HS) (SI := HSI)
+  refine inj_of_sort (T := fun i => bkeyLK w m bs (T i)) (S := HS) (SI := HSI)
     fun i hi => ?_
   have h := hs i hi
   unfold bsortLK at h
@@ -129,7 +132,7 @@ theorem baseFaith_left {k cnt cap : Nat} {G GI T PL POS SRT SRI HS HSI : Nat →
     BaseFaith n w bs (fun X => ∃ a < cnt, X = T a) := by
   have hhd := penumHd_facts hh
   have hc : ∀ a < cnt, canonK n w (mask w) (n * w) (T a) = true := fun a ha =>
-    (CFSG.KS.MulH.penumPt_specH (hpt a ha)).1
+    (PEnum.penumPt_spec (hpt a ha)).1
   have hcomp : ∀ a < cnt, ∀ b < cnt, ∃ c < cnt, pcomp n w (mask w) (T a) (T b) = T c := by
     intro a
     induction a using Nat.strong_induction_on with
@@ -139,12 +142,12 @@ theorem baseFaith_left {k cnt cap : Nat} {G GI T PL POS SRT SRI HS HSI : Nat →
       · subst ha0
         refine ⟨b, hb, ?_⟩
         rw [hhd.2]
-        exact CFSG.KC.J2Models.pcomp_idL (hc b hb)
-      · obtain ⟨hp, hl, e, -⟩ := (CFSG.KS.MulH.penumPt_specH (hpt a ha)).2.1 ha0
+        exact MulH.pidn_pcomp_canon (hc b hb)
+      · obtain ⟨hp, hl, e, -⟩ := (PEnum.penumPt_spec (hpt a ha)).2.1 ha0
         obtain ⟨c, hc', ec⟩ := ih _ hp (by omega) b hb
         have e' : stepK n w (mask w) false G GI (labOf PL a) (T (parOf PL a)) =
             pcomp n w (mask w) (G (labOf PL a)) (T (parOf PL a)) := rfl
-        obtain ⟨hq, eq, -⟩ := (CFSG.KS.MulH.penumPt_specH (hpt c hc')).2.2.1 _ hl
+        obtain ⟨hq, eq, -⟩ := (PEnum.penumPt_spec (hpt c hc')).2.2.1 _ hl
         refine ⟨_, hq, ?_⟩
         rw [e, e', CFSG.KS.MulHCay.pcomp_assoc_c (hGc _ hl) (hc b hb), ec, eq]
         rfl
@@ -168,7 +171,7 @@ theorem left_gen_mem {k cnt cap j : Nat} {G GI T PL POS SRT SRI : Nat → Nat}
     (hpt : ∀ i < cnt, penumPtK n w (mask w) (n * w) false G GI k cnt T PL POS SRT SRI i = true) :
     ∃ a < cnt, G j = T a := by
   have hhd := penumHd_facts hh
-  obtain ⟨hq, eq, -⟩ := (CFSG.KS.MulH.penumPt_specH (hpt 0 hhd.1)).2.2.1 j hj
+  obtain ⟨hq, eq, -⟩ := (PEnum.penumPt_spec (hpt 0 hhd.1)).2.2.1 j hj
   refine ⟨_, hq, ?_⟩
   rw [eq]
   change G j = pcomp n w (mask w) (G j) (T 0)

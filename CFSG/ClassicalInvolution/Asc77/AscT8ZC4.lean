@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscIHSectL
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabD4
 public import CFSG.ClassicalInvolution.Asc77.AscT8X4
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -58,7 +59,7 @@ theorem noTwins_link (hnt : ∀ B ∈ Ψ, ∀ B' ∈ twinSet Ψ B, B' = B) :
   have h2 : L'.map (linkGen Ψ k).subtype = A :=
     hnt A hA.1 _ ⟨hJ.1, w, hwA, hwJ⟩
   calc L' = (L'.map (linkGen Ψ k).subtype).subgroupOf (linkGen Ψ k) :=
-        (subgroupOf_map_subtype' L').symm
+        (EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq L').symm
     _ = A.subgroupOf (linkGen Ψ k) := by rw [h2]
 
 theorem omegaNbr_linkFam_iff (hp : p ≠ 2) (hΨ : HypOmegaMod p f Ψ) {J K : Subgroup X}

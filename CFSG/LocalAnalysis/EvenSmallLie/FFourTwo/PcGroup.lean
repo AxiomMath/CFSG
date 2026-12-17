@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -262,12 +263,6 @@ theorem conjProd_of_ne (g : ℕ → G) (cm : ℕ → ℕ → ℕ) (i : ℕ) {t :
     conjProd g cm i t = g (lowIdx t) * nf g (cm (lowIdx t) i) * conjProd g cm i (dropLow t) := by
   rw [conjProd]; simp [ht]
 
-theorem lt_of_testBit {m n j : ℕ} (hm : m < 2 ^ n) (hj : m.testBit j = true) : j < n := by
-  by_contra h
-  rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hm (Nat.pow_le_pow_right (by omega)
-    (by omega : n ≤ j)))] at hj
-  exact absurd hj (by decide)
-
 theorem nf_split (g : ℕ → G) (E j : ℕ) :
     nf g E = nf g (E % 2 ^ j) * nf g (E &&& 2 ^ j) * nf g ((E >>> (j + 1)) <<< (j + 1)) := by
   have hT : LowZero (j + 1) ((E >>> (j + 1)) <<< (j + 1)) := fun k hk => by
@@ -301,7 +296,7 @@ theorem conj_nf (hP : PcData g cm n) {i : ℕ} (hi : i < n) :
     by_cases h0 : t = 0
     · subst h0; rw [nf_zero, mul_one, conjProd_zero, hP.inv i hi]
     have hk := le_lowIdx_of_lowZero h0 hlow
-    have hkn := lt_of_testBit ht (testBit_lowIdx h0)
+    have hkn := CFSG.bit_lt ht (testBit_lowIdx h0)
     rw [nf_of_ne g h0, conjProd_of_ne g cm i h0, ← ih _ (dropLow_lt h0) (lowZero_dropLow hlow)
       (lt_two_pow_dropLow ht), ← hP.rel i _ (by omega) hkn]
     calc g i * (g (lowIdx t) * nf g (dropLow t)) * g i
@@ -342,10 +337,10 @@ theorem tl_sound (hP : PcData g cm n) {f i : ℕ}
       exact ⟨by rw [tl_zero, conjProd_zero, mul_one], by rw [tl_zero]; exact hr,
         fun k _ h => by rw [tl_zero]; exact h⟩
     have hk := le_lowIdx_of_lowZero h0 hlow
-    have hkn := lt_of_testBit ht (testBit_lowIdx h0)
+    have hkn := CFSG.bit_lt ht (testBit_lowIdx h0)
     obtain ⟨a1, a2, a3⟩ := hgood _ hk hkn r hr
     have hcb : ∀ j, (cm (lowIdx t) i).testBit j = true → lowIdx t < j ∧ j < n := fun j hj => by
-      refine ⟨?_, lt_of_testBit (hP.lt i _ (by omega) hkn) hj⟩
+      refine ⟨?_, CFSG.bit_lt (hP.lt i _ (by omega) hkn) hj⟩
       by_contra hc
       rw [hP.low i _ (by omega) hkn j (by omega)] at hj
       exact absurd hj (by decide)
@@ -452,12 +447,12 @@ theorem lowZero_mg {E j k : ℕ} (hE : E < 2 ^ n) (hj : j < n) (hk : k ≤ j) (h
 
 theorem nf_mul {E F : ℕ} (hE : E < 2 ^ n) (hF : F < 2 ^ n) :
     nf g (mul cm n E F) = nf g E * nf g F ∧ mul cm n E F < 2 ^ n :=
-  have h := mw_sound F (fun _ hj => goodAt_n hP (lt_of_testBit hF hj)) E hE
+  have h := mw_sound F (fun _ hj => goodAt_n hP (CFSG.bit_lt hF hj)) E hE
   ⟨h.1, h.2.1⟩
 
 theorem lowZero_mul {E F k : ℕ} (hE : E < 2 ^ n) (hF : F < 2 ^ n) (h1 : LowZero k E)
     (h2 : LowZero k F) : LowZero k (mul cm n E F) := by
-  refine (mw_sound F (fun j hj => goodAt_n hP (lt_of_testBit hF hj)) E hE).2.2 k h1
+  refine (mw_sound F (fun j hj => goodAt_n hP (CFSG.bit_lt hF hj)) E hE).2.2 k h1
     fun j hj => ?_
   by_contra hc
   rw [h2 j (by omega)] at hj
@@ -474,7 +469,7 @@ theorem nf_inv : ∀ E, E < 2 ^ n →
     · subst h0; rw [inv]
       exact ⟨by simp [nf_zero], by simp, fun _ _ => lowZero_zero _⟩
     obtain ⟨i1, i2, i3⟩ := ih _ (dropLow_lt h0) (lt_two_pow_dropLow hE)
-    have hj := lt_of_testBit hE (testBit_lowIdx h0)
+    have hj := CFSG.bit_lt hE (testBit_lowIdx h0)
     obtain ⟨m1, m2⟩ := nf_mg hP i2 hj
     rw [inv]
     simp only [h0, dite_false]
@@ -515,7 +510,7 @@ theorem nf_mem_gens : ∀ E, E < 2 ^ n → nf g E ∈ gens g n := by
     by_cases h0 : E = 0
     · subst h0; rw [nf_zero]; exact one_mem _
     rw [nf_of_ne g h0]
-    exact mul_mem (g_mem_gens (lt_of_testBit hE (testBit_lowIdx h0)))
+    exact mul_mem (g_mem_gens (CFSG.bit_lt hE (testBit_lowIdx h0)))
       (ih _ (dropLow_lt h0) (lt_two_pow_dropLow hE))
 
 include hP
@@ -592,7 +587,7 @@ theorem conjProd_mem {i k : ℕ} (hik : i < k) :
     by_cases h0 : E = 0
     · subst h0; rw [conjProd_zero]; exact one_mem _
     have hm := le_lowIdx_of_lowZero h0 hk
-    have hmn := lt_of_testBit hE (testBit_lowIdx h0)
+    have hmn := CFSG.bit_lt hE (testBit_lowIdx h0)
     rw [conjProd_of_ne g cm i h0]
     refine mul_mem (mul_mem (g_mem_lowSub hP hm hmn) (nf_mem_lowSub hP (hP.lt i _ (by omega) hmn)
       (lowZero_of_le (hP.low i _ (by omega) hmn) (by omega)))) ?_
@@ -656,7 +651,7 @@ theorem commutator_mem_succ {k : ℕ} {q s : G} (hq : q ∈ lowSub hP k) (hs : s
   by_cases hb : E.testBit k = true
   · have h0 : E ≠ 0 := fun h => by rw [h, Nat.zero_testBit] at hb; exact absurd hb (by decide)
     have hlow : lowIdx E = k := lowIdx_eq hb hEk
-    have hkn := lt_of_testBit hE hb
+    have hkn := CFSG.bit_lt hE hb
     have hq' : nf g (dropLow E) ∈ lowSub hP (k + 1) := by
       refine nf_mem_lowSub hP (lt_two_pow_dropLow hE) fun j hj => ?_
       rw [testBit_dropLow h0, hlow]

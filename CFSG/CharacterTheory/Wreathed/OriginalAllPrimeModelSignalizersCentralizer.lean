@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersBasic
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTools
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
 
 public section
 
@@ -32,7 +33,7 @@ theorem centralizer_le_modelBase [Fintype F] (h2 : (2 : F) ≠ 0) (hb : ¬ IsSqu
     have hconj : g * SemidirectProduct.inl (specialInclusion F b m hm heven t) * g⁻¹ =
         SemidirectProduct.inl (specialInclusion F b m hm heven t) := by
       rw [← hcomm, mul_inv_cancel_right]
-    rw [semidirect_conj_inl, fieldAction_specialInclusion] at hconj
+    rw [conj_inl, fieldAction_specialInclusion] at hconj
     have hσt : fieldSL F g.right t ∈ Subgroup.centralizer {weyl F} :=
       CFSG.Wreathed.OddFieldTorus.fieldAction_mem_torus (g.right : F ≃+* F) ht
     have hiσt := (CFSG.Wreathed.ReducedInvolution.specialInclusion_mem_centralizer_iff

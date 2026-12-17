@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3KCComponentFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -78,7 +79,7 @@ theorem orthogonal_primary_local_components_and_fixed_residue3
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_center_eq_bot hcenterT
+    conj_injective_of_center_bot hcenterT
   obtain ⟨x₀, ⟨hx₀a, hx₀p⟩, huniq, hcent⟩ := hlift p hp (by omega) a ha
   have hxx₀ : x = x₀ := huniq x hxa hxp
   subst hxx₀

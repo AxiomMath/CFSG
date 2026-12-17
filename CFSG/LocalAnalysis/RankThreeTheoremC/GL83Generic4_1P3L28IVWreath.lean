@@ -71,8 +71,8 @@ theorem l28iv_isEmpty_quotient_wreath {Q : Type*} [Group Q] [Finite Q] {t z : Q}
     have : B.index * Nat.card B ≤ 3 * 26 := Nat.mul_le_mul hBidx3 (by omega)
     omega
   have hexp := l28iv_w33_pow_three_of_abelian hBab hBcard
-  have hft : f t ^ 3 = 1 := hexp _ ⟨t, mem_sup_left (mem_zpowers t), rfl⟩
-  have hfz : f z ^ 3 = 1 := hexp _ ⟨z, mem_sup_right (mem_zpowers z), rfl⟩
+  have hft : f t ^ 3 = 1 := hexp _ ⟨t, Subgroup.mem_sup_left (mem_zpowers t), rfl⟩
+  have hfz : f z ^ 3 = 1 := hexp _ ⟨z, Subgroup.mem_sup_right (mem_zpowers z), rfl⟩
   have hle : Nat.card B ≤ 9 := by
     rw [hBeq]
     set U := zpowers (f t)

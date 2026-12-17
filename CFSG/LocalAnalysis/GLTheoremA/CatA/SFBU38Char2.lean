@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Center
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.Models.Transport
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -24,7 +26,7 @@ theorem I2018U38Char2_holds : I2018U38Char2 := by
     CFSG.LocalAnalysis.GLTheoremA.CatSingle.card_isU3eight
       CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hX
   obtain ⟨hq2, hq3⟩ :=
-    primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num) (hq8.trans (by norm_num))
+    primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num) (hq8.trans (by norm_num))
   have hm2 := CFSG.Models.lieModel_twistedA 2 q hv e
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨TauCeti.LieTypeIndex.twistedA 2 q, hv⟩ = q.p :=
     TauCeti.LieTypeIndex.characteristic_twistedA 2 q
@@ -66,10 +68,10 @@ theorem I2018U38Char2_holds : I2018U38Char2 := by
       have hn' : (n = 5 ∧ (r = 2 ∨ r = 5)) ∨ (n = 6 ∧ (r = 2 ∨ r = 3)) ∨ (n = 8 ∧ r = 2) := by
         simpa [ambiguousChev] using hi
       rcases hn' with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, h⟩
-      · have h60 := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hn e'
+      · have h60 := card_alternating_of_iso hn e'
         norm_num [Nat.factorial] at h60
         omega
-      · have h360 := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hn e'
+      · have h360 := card_alternating_of_iso hn e'
         norm_num [Nat.factorial] at h360
         omega
       · exact hr2 h

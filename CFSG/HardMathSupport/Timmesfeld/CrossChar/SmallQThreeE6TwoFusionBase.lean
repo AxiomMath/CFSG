@@ -42,7 +42,7 @@ theorem prod_weylElt_eq_wordElt (l : List (Fin Tag.E6.rank)) :
 theorem coe_tE6Two_eq_wordElt :
     ((tE6Two K : adjointGroup .E6 K) : ModGL .E6 K) = wordElt K tWN := by
   change canonicalRep (coxeterSystem .E6) K tWeyl = _
-  rw [tWeyl, CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo,
+  rw [tWeyl, RankThree.PartOne.KE.qplus_canonicalRep_wordProd,
     prod_weylElt_eq_wordElt]
   rfl
 

@@ -14,7 +14,6 @@ public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2321
 public import Certificates.Certificate2322
@@ -49,7 +48,7 @@ theorem sporadicTwoBalanceFive_Th :
     CFSG.Sporadic.ThSchreier.inner_Th
   have hinn : innerAut S = ⊤ :=
     @innerAut_eq_top_of_mulEquiv S Blueprint.NativeSporadic.Th _ _ f hinnTh
-  refine isLocallyBalancedAbs_two_of_plane_witness (center_eq_bot_of_isSimpleGroup hnab) hinn ?_
+  refine isLocallyBalancedAbs_two_of_plane_witness (Solomon.Coordinator.b3Lie_center_eq_bot hnab) hinn ?_
   intro E hE hEc
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨d, hdE, hd1⟩ : ∃ d ∈ E, d ≠ 1 := by

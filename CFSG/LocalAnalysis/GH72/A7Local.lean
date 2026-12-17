@@ -13,11 +13,24 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78NoStrongEmb
 public import CFSG.LocalAnalysis.ComponentClassification.SolAltLitInputs
 public import CFSG.LocalAnalysis.GH72.GWTwoExtension
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.TwoSignalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -38,7 +51,7 @@ theorem aSeven_exists_card_eq_three_forall_odd_mem {v : A₇} (hv : orderOf v = 
   have hvi : BenderSuzuki.PFAppendixIII.IsInvolution v :=
     ⟨hv1, by rw [← hv]; exact pow_orderOf_eq_one v⟩
   have : IsSimpleGroup A₇ := alternatingGroup.isSimpleGroup (by simp)
-  have h4 : 4 < Nat.card A₇ := by rw [CFSG.ABGDGroups.card_alternatingGroup_fin_seven]; norm_num
+  have h4 : 4 < Nat.card A₇ := by rw [card_alt7]; norm_num
   have hti : BenderSuzuki.PFAppendixIII.IsInvolution CFSG.GorensteinWalter.a7t :=
     ⟨by decide +kernel, by decide +kernel⟩
   obtain ⟨g, hg⟩ := (gw_lemma_2_1_of_isSimpleGroup h4
@@ -206,7 +219,7 @@ theorem card_eq_three_and_isMaxInvIn_of_aSeven {J V : Subgroup X}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hbound : ∀ w ∈ V, w ≠ 1 → ∀ R : Subgroup X, R ≤ J ⊓ centralizer ({w} : Set X) →
       Odd (Nat.card R) → Nat.card R ∣ 3 := fun w hw hw1 R hR hRodd => by
-    have hw2 : orderOf w = 2 := orderOf_eq_prime (sq_eq_one_of_mem_kleinFour hV hw) hw1
+    have hw2 : orderOf w = 2 := orderOf_eq_prime (kleinFour_sq hV hw) hw1
     obtain ⟨Uw, -, hUwc, hodd⟩ := exists_card_eq_three_forall_odd_mem_of_aSeven e (hVJ hw) hw2
     have hle : R ≤ Uw := fun x hx =>
       hodd x (hR hx) (hRodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard R hx))
@@ -284,7 +297,7 @@ theorem eq_bot_of_isSylowOf_le_centralizer_aSeven {X : Type} [Group X]
   have h36 := CFSG.GorensteinWalter.aSeven_order_three_centralizer_card_eq_thirty_six_of_kleinFour
     u' hu'3 _ CFSG.GorensteinWalter.aSeven_structure_fact_1_8_ii_centralizer.2.2.2 hVc
   have h8 := Subgroup.card_dvd_of_le hSc
-  rw [CFSG.ABGDGroups.card_a7S, h36] at h8
+  rw [GorensteinWalter.a7S_card, h36] at h8
   norm_num at h8
 
 end CFSG.GH72

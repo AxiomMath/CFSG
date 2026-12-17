@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Fusion
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Ru
 public import CFSG.RankThree.PartTwo.KFacts.K426J3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -35,13 +37,13 @@ theorem sporL3DownInner_J3
 theorem sporL3DownInner_Ru
     (hbr : SporadicBridges) : SporL3DownInner .Ru := by
   have : Finite ruP := Nat.finite_of_card_ne_zero (by
-    rw [card_ruP']; norm_num)
+    rw [Sporadic.RuSchreier.card_ruP]; norm_num)
   refine sporL3DownInner_of_model _ ⟨ruEquivP.symm.trans (hbr .Ru).some⟩
-    (by rw [card_ruP']; exact noL3Eq_145926144000) ?_
+    (by rw [Sporadic.RuSchreier.card_ruP]; exact noL3Eq_145926144000) ?_
   intro x hx
   obtain ⟨c, hc⟩ := exists_conj_ruThree x hx
-  rw [← centralizer_singleton_eq_of_zpowers_eq hc, ← MulAut.conj_apply,
-    ← map_centralizer_mulEquiv (MulAut.conj c) ruThreeX0,
+  rw [← centralizer_eq_of_zpowers_eq hc, ← MulAut.conj_apply,
+    ← map_centralizer_singleton_eq (MulAut.conj c) ruThreeX0,
     Subgroup.card_map_of_injective (MulAut.conj c).injective,
     card_centralizer_ruThreeX0]
   norm_num

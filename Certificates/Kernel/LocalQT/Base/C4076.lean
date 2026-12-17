@@ -21,7 +21,7 @@ theorem check : FusionCert.fusionCheck ruData.n ruB ruTa ruTb (ruQp.map fun p =>
     ruEnum.1 ruEnum.2.1 ruEnum.2.2 ruZI ruWit ruGW = true := by
   unfold ruEnum ruSLP
   rw [C4143.n_eq, C4143.ta_eq, C4143.tb_eq]
-  exact fusS_sound (hw := by norm_num) (h := C4143.hd) (hnd := C4143.N.all) (hs := C4143.S.all)
+  exact CFSG.KC.LQT.FS.Pf.fusS_core (hw := by norm_num) (h := C4143.hd) (hnd := C4143.N.all) (hs := C4143.S.all)
     (hb := B.all) (hcov := by norm_num) (hf := fh) (hc := C.all) (s := 20) (R := 10) (CP := CP)
     (hcp := Q.all) (hwit := W.all)
 

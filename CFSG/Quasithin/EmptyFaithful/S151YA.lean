@@ -11,44 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise
 
-theorem ya7_stab_conj {σ : Equiv.Perm (Fin 7)} (π : Equiv.Perm (Fin 7))
-    {P : Finset (Finset (Fin 7))} (h : StabilizesPartition σ P) :
-    StabilizesPartition (π * σ * π⁻¹) (P.image (Finset.image π)) := by
-  unfold StabilizesPartition at h ⊢
-  rw [Finset.image_image]
-  have hcomp : (Finset.image (π * σ * π⁻¹)) ∘ (Finset.image π) =
-      (Finset.image π) ∘ (Finset.image σ) := by
-    funext B
-    simp only [Function.comp_apply, Finset.image_image]
-    congr 1
-    funext b
-    simp
-  rw [hcomp, ← Finset.image_image, h]
-
-theorem ya7_isPartitionOfType_image {n : ℕ} {P : Finset (Finset (Fin n))} {sizes : Multiset ℕ}
-    (hP : IsPartitionOfType P sizes) (π : Equiv.Perm (Fin n)) :
-    IsPartitionOfType (P.image (Finset.image π)) sizes := by
-  obtain ⟨hne, hdisj, hcov, hcard⟩ := hP
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro B hB
-    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
-    exact (hne B₀ hB₀).image π
-  · intro B hB B' hB' hne'
-    obtain ⟨B₀, hB₀, rfl⟩ := Finset.mem_image.mp hB
-    obtain ⟨B₀', hB₀', rfl⟩ := Finset.mem_image.mp hB'
-    have hne₀ : B₀ ≠ B₀' := fun h => hne' (by rw [h])
-    exact (Finset.disjoint_image π.injective).mpr (hdisj B₀ hB₀ B₀' hB₀' hne₀)
-  · have : (P.image (Finset.image π)).biUnion id = Finset.image π (P.biUnion id) := by
-      rw [Finset.image_biUnion, Finset.biUnion_image]
-      rfl
-    rw [this, hcov]
-    exact Finset.image_univ_of_surjective π.surjective
-  · have hinj : Function.Injective (Finset.image π) := Finset.image_injective π.injective
-    rw [Finset.image_val_of_injOn hinj.injOn, Multiset.map_map, ← hcard]
-    apply Multiset.map_congr rfl
-    intro B _
-    exact Finset.card_image_of_injective _ π.injective
-
 @[expose] def ya7MkP (t ti : List (Fin 7)) (h1 : ∀ x : Fin 7, ti.getD (t.getD x.val 0).val 0 = x)
     (h2 : ∀ x : Fin 7, t.getD (ti.getD x.val 0).val 0 = x) : Equiv.Perm (Fin 7) :=
   ⟨fun x => t.getD x.val 0, fun x => ti.getD x.val 0, h1, h2⟩
@@ -174,7 +136,7 @@ theorem ya7_partition_data (D : Subgroup (alternatingGroup (Fin 7))) (hD : IsSyl
     rw [← hs45, Finset.image_image]
     ext x
     simp [hgi]
-  refine ⟨ya7P0.image (Finset.image g), ya7_isPartitionOfType_image ya7P0_type g, ?_, ?_, ?_⟩
+  refine ⟨ya7P0.image (Finset.image g), S151TB.isPartitionOfType_image ya7P0_type g, ?_, ?_, ?_⟩
   · rw [hsg]
     exact Finset.mem_image_of_mem _ (by decide : ({4, 5} : Finset (Fin 7)) ∈ ya7P0)
   · intro d hd
@@ -184,9 +146,9 @@ theorem ya7_partition_data (D : Subgroup (alternatingGroup (Fin 7))) (hD : IsSyl
     have hcoe : (((MulEquiv.toMonoidHom (MulAut.conj h)) d₀ : alternatingGroup (Fin 7)) :
         Equiv.Perm (Fin 7)) = g * (d₀ : Equiv.Perm (Fin 7)) * gi := rfl
     rw [hcoe, ← hi]
-    exact ya7_stab_conj g (ya7E_stab i)
+    exact S151TB.stabilizes_conj g (ya7E_stab i)
   · refine ⟨h * ⟨ya7Sigma0, Equiv.Perm.mem_alternatingGroup.mpr ya7Sigma0_sign⟩ * h⁻¹, ?_, ?_⟩
-    · exact ya7_stab_conj g ya7Sigma0_stab
+    · exact S151TB.stabilizes_conj g ya7Sigma0_stab
     · intro heq
       have hcoe : ((h * (⟨ya7Sigma0, Equiv.Perm.mem_alternatingGroup.mpr ya7Sigma0_sign⟩ :
           alternatingGroup (Fin 7)) * h⁻¹ : alternatingGroup (Fin 7)) : Equiv.Perm (Fin 7)) =

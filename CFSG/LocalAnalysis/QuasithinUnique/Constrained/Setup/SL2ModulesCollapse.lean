@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFiel
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.RingTheory.PiTensorProduct
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -88,10 +90,6 @@ theorem exists_conjAut [Finite K] (a : (Module.End k₀ W)ˣ)
         simp only [mul_add, add_mul] }
   exact ⟨RingEquiv.ofBijective g (Finite.injective_iff_bijective.mp g.injective), hf⟩
 
-theorem neg_eq_self_W (k₀ : Type*) [Field k₀] [CharP k₀ 2] {W : Type*} [AddCommGroup W]
-    [Module k₀ W] (w : W) : -w = w :=
-  neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_charTwo k₀ w)
-
 end Involution
 
 section Collapse
@@ -141,7 +139,7 @@ theorem semilinear_collapse
       have := congrArg (fun x : K => ε x u) hlam
       simp only [map_add, LinearMap.add_apply, map_one, one_apply_eq_self] at this
       exact this
-    rw [sub_eq_add_neg, neg_eq_self_W k₀]
+    rw [sub_eq_add_neg, neg_eq_self_mod k₀]
     exact h2'
   have hfix : ∀ b ∈ A, ∀ u : W, a₀.val u = u → b.val u = u := by
     intro b hb u hu
@@ -248,7 +246,7 @@ theorem semilinear_collapse
     rw [hker]
     show a₀.val ((a₀.val - 1) w) = (a₀.val - 1) w
     simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub]
-    rw [← mul_apply_eq_comp, h1, one_apply_eq_self, ← neg_sub, neg_eq_self_W k₀]
+    rw [← mul_apply_eq_comp, h1, one_apply_eq_self, ← neg_sub, neg_eq_self_mod k₀]
   have hker_le : f.ker ≤ f.range := by
     intro u hu
     obtain ⟨w, hw⟩ := hR u ((hker u).mp hu)

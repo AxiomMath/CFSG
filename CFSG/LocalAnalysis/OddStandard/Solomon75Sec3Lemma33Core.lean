@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Local
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Pick
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Tools
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryOvergroup.NormalizerQuotient
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,7 +114,7 @@ theorem isPCompIn_normalizer_of_centralizer {E Z : Subgroup X}
     inferInstance
   obtain ⟨hsub, hquasi⟩ := isPComponent_two_iff.1 hEcomp
   exact isPComponent_two_iff.2
-    ⟨isSubnormal_subgroupOf_of_normal_overgroup hEC hCN hsub hnorm,
+    ⟨isSubnormal_subgroupOf_of_normal hEC hCN hsub hnorm,
       (isTwoGenQuasi_subgroupOf_iff hEN).2 ((isTwoGenQuasi_subgroupOf_iff hEC).1 hquasi)⟩
 
 set_option linter.unusedSectionVars false in
@@ -147,7 +149,7 @@ theorem forall_comm_mem_of_sSup {S : Set (Subgroup X)} {O : Subgroup X} {p : X}
 theorem mem_zStar_of_comm_cover {K E : Subgroup X} {p : X} (hpK : p ∈ K) (hEK : E ≤ K)
     (hKE : K ≤ pPrimeCoreOf 2 K ⊔ E) (hpE : ∀ e ∈ E, ⁅e, p⁆ ∈ pPrimeCoreOf 2 K) :
     p ∈ zStar K := by
-  have hpO : p ∈ normalizer (pPrimeCoreOf 2 K : Set X) := mem_normalizer_pPrimeCoreOf_of_mem hpK
+  have hpO : p ∈ normalizer (pPrimeCoreOf 2 K : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hpK
   refine ⟨hpK, Subgroup.le_normalizer hpK, hpO, ?_⟩
   have hS : ∀ A ∈ ({pPrimeCoreOf 2 K, E} : Set (Subgroup X)),
       A ≤ normalizer (pPrimeCoreOf 2 K : Set X) := by
@@ -156,7 +158,7 @@ theorem mem_zStar_of_comm_cover {K E : Subgroup X} {p : X} (hpK : p ∈ K) (hEK 
     · rw [hA]
       exact Subgroup.le_normalizer
     · rw [Set.mem_singleton_iff.1 hA]
-      exact fun e he => mem_normalizer_pPrimeCoreOf_of_mem (hEK he)
+      exact fun e he => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hEK he)
   have h : ∀ A ∈ ({pPrimeCoreOf 2 K, E} : Set (Subgroup X)), ∀ a ∈ A,
       ⁅a, p⁆ ∈ pPrimeCoreOf 2 K := by
     intro A hA a ha
@@ -189,7 +191,7 @@ theorem le_of_le_sup_of_isPGroup {P Z O : Subgroup X} (hZP : Z ≤ P) (hP : IsPG
   obtain ⟨i, hi⟩ := hP ⟨o, hoP⟩
   have hi' : o ^ (2 ^ i) = 1 := by
     simpa using congrArg Subtype.val hi
-  have ho1 : o = 1 := eq_one_of_pow_two_pow_of_mem_odd_subgroup hO ho hi'
+  have ho1 : o = 1 := eq_one_of_mem_odd hO ho hi'
   rw [← hoζ', ho1, one_mul]
   exact hζ
 

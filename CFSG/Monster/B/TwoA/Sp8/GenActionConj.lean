@@ -39,7 +39,7 @@ theorem h1LiftC_conj_PhiC
     (h : h1ConjN k (foldP v) = foldP w) : h1LiftC k * PhiC v * (h1LiftC k)⁻¹ = PhiC w := by
   apply Subtype.ext
   show thetaEquiv (h1Lift k) * rhoEquiv (PhiQ v) * (thetaEquiv (h1Lift k))⁻¹ = rhoEquiv (PhiQ w)
-  rw [Short.thetaEquiv_conj_rhoEquiv]
+  rw [Visible.thetaEquiv_conj_rhoEquiv]
   exact congrArg rhoEquiv ((conjQ_h1Lift k (foldP v)).trans (congrArg pauliQ h))
 
 theorem h1LiftD_conj_PhiD
@@ -52,21 +52,10 @@ theorem PhiD_add_seven (v : Fin 8 → ZMod 2) : PhiD
     (v + Pi.single 7 1) = PhiD v := by
   rw [PhiD_add, PhiD_seven, mul_one]
 
-theorem liftRowCheck : ∀ k : Fin 44, ∀ j : Fin 7, genRow k j < 128 ∧
-    (h1ConjN k (liftP j.castSucc) = foldP (bvec 8 (genRow k j)) ∨
-      h1ConjN k (liftP j.castSucc) = foldP (bvec 8 (genRow k j) + Pi.single 7 1)) :=
-  Certificates.certificate3074.1
-
-theorem liftDiffCheck :
-    ∀ k : Fin 44, 128 ≤ genRow k 7 ∧ genRow k 7 < 256 ∧
-    (gDiff k = foldP (bvec 8 (genRow k 7)) ∨
-      gDiff k = foldP (bvec 8 (genRow k 7) + Pi.single 7 1)) :=
-  Certificates.certificate3074.2
-
 theorem rhoEquiv_gDiff_mem
     (k : Fin 44) :
     pauliQ (gDiff k) ∈ Subgroup.centralizer {rStar} := by
-  rcases (liftDiffCheck k).2.2 with h | h
+  rcases (CertificateChecks.Batch3074.liftDiffCheck_1 k).2.2 with h | h
   · rw [h]
     exact PhiQ_mem _
   · rw [h]
@@ -87,7 +76,7 @@ theorem h1LiftC_mul_slC
 theorem iotaD_kappa_gDiffC
     (k : Fin 44) :
     iotaD (kappa (gDiffC k)) = PhiD (bvec 8 (genRow k 7)) := by
-  rcases (liftDiffCheck k).2.2 with h | h
+  rcases (CertificateChecks.Batch3074.liftDiffCheck_1 k).2.2 with h | h
   · have e : gDiffC k = PhiC (bvec 8 (genRow k 7)) :=
       Subtype.ext (congrArg rhoEquiv (congrArg pauliQ h))
     rw [e]
@@ -124,11 +113,11 @@ theorem h1LiftD_conj_aT
     h1LiftD k * aT j * (h1LiftD k)⁻¹ =
       (aEquiv (Multiplicative.ofAdd (bvec 8 (genRow k j))) : Dfull) := by
   by_cases hj : (j : ℕ) < 7
-  · obtain ⟨hr, hc⟩ := liftRowCheck k ⟨j, hj⟩
+  · obtain ⟨hr, hc⟩ := CertificateChecks.Batch3074.liftRowCheck_0 k ⟨j, hj⟩
     have hjj : (⟨j, hj⟩ : Fin 7).castSucc = j := Fin.ext rfl
     rw [hjj] at hc
     rw [aEquiv_bvec_lt hr, ← PhiD_single hj]
-    have hf : foldP (Pi.single j 1) = liftP j := foldP_checks.2.1 j
+    have hf : foldP (Pi.single j 1) = liftP j := Certificates.certificate3057.2.1 j
     rcases hc with h | h
     · exact h1LiftD_conj_PhiD k (hf.symm ▸ h)
     · rw [h1LiftD_conj_PhiD k (hf.symm ▸ h), PhiD_add_seven]
@@ -138,7 +127,7 @@ theorem h1LiftD_conj_aT
       have := j.2
       omega
     subst hj7
-    obtain ⟨h1, h2, -⟩ := liftDiffCheck k
+    obtain ⟨h1, h2, -⟩ := CertificateChecks.Batch3074.liftDiffCheck_1 k
     show h1LiftD k * aT 7 * (h1LiftD k)⁻¹ =
       (aEquiv (Multiplicative.ofAdd (bvec 8 (genRow k 7))) : Dfull)
     rw [aEquiv_bvec_ge h1 h2]

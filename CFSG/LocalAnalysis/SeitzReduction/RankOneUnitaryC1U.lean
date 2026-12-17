@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Basic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Untwist
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,26 +92,6 @@ theorem conj_mem_of_inv (hR : U3R2 G L T₁ R₂ t f) (hinv : ∀ r ∈ R₂, t 
 
 end U3R2
 
-theorem exists_two_ne_one {G : Type*} [Group G] {A : Subgroup G} [Finite A]
-    (h : 2 < Nat.card A) : ∃ b ∈ A, ∃ b' ∈ A, b ≠ 1 ∧ b' ≠ 1 ∧ b ≠ b' := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hnt : Nontrivial A := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨⟨b₀, hb₀⟩, hb₀1⟩ := exists_ne (1 : A)
-  have hb₀1' : b₀ ≠ 1 := fun h1 => hb₀1 (Subtype.ext h1)
-  have hinj : Function.Injective (fun x : A => decide ((x : G) = 1)) := by
-    intro x y hxy
-    simp only [decide_eq_decide] at hxy
-    apply Subtype.ext
-    by_cases hx : (x : G) = 1
-    · rw [hx, hxy.mp hx]
-    · have hy : (y : G) ≠ 1 := fun hy => hx (hxy.mpr hy)
-      rw [hcon _ x.2 _ hb₀ hx hb₀1', hcon _ y.2 _ hb₀ hy hb₀1']
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [show Nat.card Bool = 2 by simp] at this
-  omega
-
 namespace U3Start
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {f : ℕ} {t : G} {T : Subgroup G}
@@ -195,17 +177,17 @@ theorem card_le_mul_card_inf_normalizer_szA (h : U3Start G L f t T)
       obtain ⟨r, hr, hnt⟩ := h.exists_conj_t_eq_of_inv hS2 hR hinv
         (hH (mul_mem (inv_mem x.2) y.2))
       have hrt : r * t ∈ szA L T t := by
-        rw [← hnt]; exact (mem_normalizer_iff.mp hnA t).mp (mem_sup_right (mem_zpowers t))
+        rw [← hnt]; exact (mem_normalizer_iff.mp hnA t).mp (Subgroup.mem_sup_right (mem_zpowers t))
       obtain ⟨a, ha, z, hz, haz⟩ := exists_mul_eq_of_mem_sup_zpowers
         (centralizer_le (szA₁_le _) h.mem_centralizer_szT₁) hrt
       have hrA : r ∈ szA₁ (szT₁ L T) := by
-        rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hz with hz1 | hz1
+        rcases mem_zpowers_of_sq hR.t_sq hz with hz1 | hz1
         · exfalso
           rw [hz1, mul_one] at haz
           apply h.t_not_mem_sup_of_card_sylow hS2 hR
           have : t = r⁻¹ * a := by rw [haz]; group
           rw [this]
-          exact mul_mem (mem_sup_right (inv_mem hr)) (mem_sup_left (szA₁_le _ ha))
+          exact mul_mem (Subgroup.mem_sup_right (inv_mem hr)) (Subgroup.mem_sup_left (szA₁_le _ ha))
         · rw [hz1] at haz
           rw [mul_right_cancel haz] at ha
           exact ha
@@ -333,7 +315,7 @@ theorem exists_u3C1U_conj_of_transitive (h : U3Start G L f t T)
       rw [hA₁card]
       calc 2 < 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.two_le
-    obtain ⟨b, hb, b', hb', hb1, hb'1, hbb'⟩ := exists_two_ne_one h3
+    obtain ⟨b, hb, b', hb', hb1, hb'1, hbb'⟩ := exists_two_ne_one_of_two_lt h3
     obtain ⟨r, hr, rfl⟩ := hR.exists_sq_eq_of_inv hinv hb
     obtain ⟨r', hr', rfl⟩ := hR.exists_sq_eq_of_inv hinv hb'
     refine ⟨r, hr, r', hr', fun h1 => hb1 (hR.sq_A₁ r h1), fun h1 => hb'1 (hR.sq_A₁ r' h1),
@@ -388,7 +370,7 @@ theorem isSylowOf_u3C1U_of_transitive (h : U3Start G L f t T)
   have hcard := h.card_u3C1U_of_transitive hS2 hR hinv htr
   have hU2 : IsPGroup 2 (u3C1U L T R₂ t) :=
     IsPGroup.of_card (n := 1 + f * 5) (by rw [hcard, pow_add, pow_mul, pow_one])
-  obtain ⟨P, hP, hUP⟩ := exists_isSylowOf_le_of_isPGroup u3C1U_le_normalizer hU2
+  obtain ⟨P, hP, hUP⟩ := LocalAnalysis.RankThreeTheoremC.zje_exists_isSylowOf_ge u3C1U_le_normalizer hU2
   have hS₁le : T ⊔ R₂ ≤ szR (szT₁ L T) R₂ t :=
     sup_le (hT.trans (sup_le (le_szR_left _ _ _) (zpowers_le.mpr (mem_szR_right _ _ _))))
       (le_szR_mid _ _ _)
@@ -398,7 +380,7 @@ theorem isSylowOf_u3C1U_of_transitive (h : U3Start G L f t T)
       h.card_u3R₁_of_card_sylow hS2] at this
   have hPA2 : IsPGroup 2 (P ⊓ normalizer (szA L T t : Set G) : Subgroup G) :=
     hP.isPGroup.to_le inf_le_left
-  obtain ⟨a, -, ha⟩ := exists_conj_mem_of_isSylowOf hsyl inf_le_right hPA2
+  obtain ⟨a, -, ha⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hsyl inf_le_right hPA2
   have hPAcard : Nat.card (P ⊓ normalizer (szA L T t : Set G) : Subgroup G) ≤ 2 * (2 ^ f) ^ 4 := by
     have hle : (P ⊓ normalizer (szA L T t : Set G)).map (MulAut.conj a⁻¹).toMonoidHom ≤
         T ⊔ R₂ := by

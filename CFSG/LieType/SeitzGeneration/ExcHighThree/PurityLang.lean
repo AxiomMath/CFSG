@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Lang.AnisoE6.E6InF4
 public import CFSG.RankThree.PartOne.KE8F.BaseCase
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwistedFrame
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -14,10 +16,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcHighThree
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem finite_of_le_of_finite {E H : Subgroup G} [Finite E] (h : H ≤ E) : Finite H :=
-  Finite.of_injective (Set.inclusion (SetLike.coe_subset_coe.2 h))
-    (Set.inclusion_injective _)
 
 theorem plane_closure_of_ne_one {E : Subgroup G} (hE : Nat.card E = 3 ^ 2)
     (hexp : ∀ x ∈ E, x ^ 3 = 1) {e : G} (he : e ∈ E) (he1 : e ≠ 1) :
@@ -117,13 +115,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
 
 set_option linter.unusedSectionVars false
 
-
-theorem zpow_sum_finset {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (f : ι → ℤ) (a : G) :
-    a ^ (∑ i ∈ s, f i) = ∏ i ∈ s, a ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.sum_insert hj, Finset.prod_insert hj, zpow_add, ih]
 
 theorem rootChar_pow_exponents {Ω : Type} [Field Ω] {τ : Tag} (ω : Ωˣ) (k : Fin τ.rank → ℕ)
     (v : Fin τ.rank → ℤ) :
@@ -272,8 +263,8 @@ theorem lang_core_three {K : Type} [Field K] [Finite K] {Ω : Type} [Field Ω] [
   have hFmem : ∀ g ∈ adjointGroup Tag.F4 Ω,
       entrywiseFrobGL Tag.F4 Ω p f g ∈ adjointGroup Tag.F4 Ω := by
     intro g hg
-    have h := CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem (iterateFrobenius Ω p f) hg
-    rwa [← units_map_entrywiseHom_eq_baseChangeGL_self] at h
+    have h := Quasithin.R3c18.baseChangeGL_mem_adj (iterateFrobenius Ω p f) hg
+    rwa [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at h
   have hdiag : ∀ x ∈ E₀, ∃ a : Fin Tag.F4.rank → Ωˣ, ∃ k : Fin Tag.F4.rank → ℕ,
       rootDiagUnit Tag.F4 a = P⁻¹ * baseChangeGL (algebraMap K Ω) (x : ModGL Tag.F4 K) * P ∧
         (∀ i, k i < 3) ∧ ∀ i, a i = ω ^ k i := by
@@ -319,11 +310,11 @@ theorem lang_core_three {K : Type} [Field K] [Finite K] {Ω : Type} [Field Ω] [
       · rintro x y ⟨a, ha, hca⟩ ⟨b, hb, hcb⟩
         refine ⟨a * b, ?_, ?_⟩
         · rw [rootDiagUnit_mul_eq, ha, hb, Subgroup.coe_mul, map_mul]; group
-        · rw [CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul, hca, hcb, one_mul]
+        · rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, hca, hcb, one_mul]
       · rintro x ⟨a, ha, hca⟩
         refine ⟨a⁻¹, ?_, ?_⟩
         · rw [rootDiagUnit_inv_eq, ha, Subgroup.coe_inv, map_inv]; group
-        · have h := CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul a⁻¹ a α
+        · have h := ClassicalInvolution.ModelFacts.Levi.rootChar_mul a⁻¹ a α
           rw [inv_mul_cancel, CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one, hca, mul_one] at h
           exact h.symm
       · intro x hx

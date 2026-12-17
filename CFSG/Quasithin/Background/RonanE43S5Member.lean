@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.RonanE43S5
 public import CFSG.Quasithin.Background.RonanE43Normal
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -41,7 +44,7 @@ theorem s5_good {T H A V : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) 
   have hVR : V ≤ R :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hVA.trans hAH) hVn hV2
   have hVT : V ≤ T := hVR.trans hRT
-  have hYnorm : H ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_conj_mem hYn
+  have hYnorm : H ≤ Subgroup.normalizer (Y : Set G) := CFSG.le_normalizer_of_conj hYn
   have hYAn : H ≤ Subgroup.normalizer ((Y ⊓ A : Subgroup G) : Set G) := by
     intro h hh
     rw [Subgroup.mem_normalizer_iff]
@@ -51,7 +54,7 @@ theorem s5_good {T H A V : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) 
     have hAh := Subgroup.mem_normalizer_iff.mp (hAn hh) x
     rw [hYh, hAh]
   have hMn : H ≤ Subgroup.normalizer (((Y ⊓ A) ⊔ V : Subgroup G) : Set G) :=
-    le_normalizer_sup_pair hYAn hVn
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 hYAn hVn
   have hMA : (Y ⊓ A) ⊔ V ≤ A := sup_le inf_le_right hVA
   have hMnorm : (((Y ⊓ A) ⊔ V).subgroupOf A).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hMA).mpr (hAH.trans hMn)

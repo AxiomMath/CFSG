@@ -15,14 +15,10 @@ namespace Model
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem s3Check_eq_true :
-    Certificates.TitsAschbacherNThree.s3Check () = true :=
-  Certificates.certificate27584
-
 theorem parrottV_three_reeW₂
     : parrottV 3 ∈ titsN ∧ reeW₂ ∈ titsN ∧ parrottV 3 * parrottV 3 = 1 ∧ reeW₂ * reeW₂ = 1 ∧
       (parrottV 3 * reeW₂) ^ 3 = 1 ∧ parrottV 3 * reeW₂ ≠ 1 := by
-  have h := s3Check_eq_true
+  have h := CertificateChecks.Batch27584.tits_n_three_check_0
   simp only [Certificates.TitsAschbacherNThree.s3Check, Bool.and_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -72,7 +68,7 @@ theorem Hyp.card_M_N
     intro D hD h32
     obtain ⟨h1, -, h3⟩ := hd.thm51 h49 hD
     have htD : d.t ∈ D := by
-      rcases hD with rfl | rfl <;> exact mem_sup_right (mem_zpowers _)
+      rcases hD with rfl | rfl <;> exact Subgroup.mem_sup_right (mem_zpowers _)
     have horb : {y | ∃ n ∈ normalizer (D : Set G), n * d.t * n⁻¹ = y} = d.tG ∩ D := by
       ext y
       constructor

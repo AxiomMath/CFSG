@@ -5,6 +5,7 @@ public import Certificates.Data.Kernel.PermCent.SylowListC
 public import CFSG.GH74.KGroups.U33TablesInputs
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
 public import Certificates.Data.Kernel.PermCent.SealU33L34
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -120,7 +121,7 @@ theorem kPass15 : (((elemsCL QA u33QACodes).drop (15 * 756)).take 756).all pPass
 
 theorem kPass : passO inP (elemsC QA) (elemsC QS) gS csO csI tO tI = true := by
   rw [inP_eq, elemsC_eq_elemsCL u33QA_strong, elemsC_eq_elemsCL u33QS_strong]
-  exact CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ pPass 756 16 kPassLen fun j hj =>
+  exact all_of_keyChunks _ pPass 756 16 kPassLen fun j hj =>
     match j, hj with
     | 0, _ => kPass0
     | 1, _ => kPass1

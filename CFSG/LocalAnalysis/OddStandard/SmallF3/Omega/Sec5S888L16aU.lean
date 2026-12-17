@@ -105,12 +105,6 @@ section Ctx
 
 variable [Finite G] {t : G} {L S : Subgroup G} {z r : G} {B A K₁ K₂ : Subgroup G} {h : G}
 
-omit [Finite G] in
-private lemma l16a_kfam_two : Kfam5 K₁ K₂ h 2 = CFSG.conjugate K₁ h := by simp [Kfam5]
-
-omit [Finite G] in
-private lemma l16a_kfam_three : Kfam5 K₁ K₂ h 3 = CFSG.conjugate K₂ h := by simp [Kfam5]
-
 theorem l16a_Qsub_eq (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :
     Qsub K₁ K₂ h = Sec5B517Q8 (sec5b517_quad h514 c) := by
   rw [sec5b517_Qsub_eq, (sec5b517_quad h514 c).core_eq]
@@ -120,7 +114,7 @@ theorem l16a_t_mem_Qsub (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K�
   have hq := sec5b517_quad h514 c
   have htR : t ∈ Sec5B517Q8.pair hq 2 3 := by
     refine Sec5B517Q8.mem_pair_of_sq (i := 2) (j := 3) hq ?_ c.t_mul_self
-    rw [l16a_kfam_two, l16a_kfam_three]
+    rw [sec5b517_kfam2, sec5b517_kfam3]
     exact c.t_mem_sup₃₄
   rw [l16a_Qsub_eq h514 c]
   exact htR.1
@@ -128,10 +122,7 @@ theorem l16a_t_mem_Qsub (h514 : Asc82Lemma514) (c : Sec5HCtx G t L S z r B A K�
 theorem l16a_t_mem_Delta (h514 : Asc82Lemma514) (h37 : Asc82Lemma37)
     (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : t ∈ Delta5 z (Gamma5 K₁ K₂ h) :=
   sec5_mem_delta_of_pair h514 c (i := 2) (j := 3) (by decide) c.involution (c.t_ne_z h37)
-    (by rw [l16a_kfam_two, l16a_kfam_three]; exact c.t_mem_sup₃₄)
-
-theorem l16a_sup_le_L (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : K₁ ⊔ K₂ ≤ L :=
-  sup_le (fun _ hx => (c.pocket₁.2.1 hx).1) (fun _ hx => (c.pocket₂.2.1 hx).1)
+    (by rw [sec5b517_kfam2, sec5b517_kfam3]; exact c.t_mem_sup₃₄)
 
 theorem l16a_oddCore_le_centralizer_Q (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     (h514 : Asc82Lemma514) (h73 : Asc82CHdLeN) (c : Sec5HCtx G t L S z r B A K₁ K₂ h) :

@@ -37,6 +37,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -101,24 +103,16 @@ theorem comm_conj {g a y : G} (hgZ : ∀ z ∈ Z, g * z * g⁻¹ = z) (hmem : �
   simp only [commutatorElement_def]
   group
 
-theorem conj_mem {g : G} (hg : g ∈ normalizer (U : Set G)) {u : G} (hu : u ∈ U) :
-    g * u * g⁻¹ ∈ U := (mem_normalizer_iff.mp hg u).mp hu
-
-theorem conj_inv_mem {g : G} (hg : g ∈ normalizer (U : Set G)) {u : G} (hu : u ∈ U) :
-    g⁻¹ * u * g ∈ U := by
-  have := conj_mem (inv_mem hg) hu
-  rwa [inv_inv] at this
-
 theorem adjoint {g c : G} (hZU : Z ≤ U) (hcomm : ∀ a ∈ U, ∀ b ∈ U, ⁅a, b⁆ ∈ Z)
     (hZc : ∀ z ∈ Z, ∀ g ∈ U, z * g = g * z) (hgU : g ∈ normalizer (U : Set G))
     (hgZ : ∀ z ∈ Z, g * z * g⁻¹ = z)
     (hc : ∀ u ∈ U, (c * u * c⁻¹)⁻¹ * ((g * u * g⁻¹) * (g⁻¹ * u * g)) ∈ Z)
     {a w : G} (ha : a ∈ U) (hw : w ∈ U) :
     ⁅c * a * c⁻¹, w⁆ = ⁅a, c * w * c⁻¹⁆ := by
-  have hga : g * a * g⁻¹ ∈ U := conj_mem hgU ha
-  have hga' : g⁻¹ * a * g ∈ U := conj_inv_mem hgU ha
-  have hgw : g * w * g⁻¹ ∈ U := conj_mem hgU hw
-  have hgw' : g⁻¹ * w * g ∈ U := conj_inv_mem hgU hw
+  have hga : g * a * g⁻¹ ∈ U := conj_mem_of_norm hgU ha
+  have hga' : g⁻¹ * a * g ∈ U := Quasithin.Asc94.conj_mem_of_normalizer hgU ha
+  have hgw : g * w * g⁻¹ ∈ U := conj_mem_of_norm hgU hw
+  have hgw' : g⁻¹ * w * g ∈ U := Quasithin.Asc94.conj_mem_of_normalizer hgU hw
   have hza : ((g * a * g⁻¹) * (g⁻¹ * a * g))⁻¹ * (c * a * c⁻¹) ∈ Z := by
     have := inv_mem (hc a ha)
     simpa using this
@@ -152,7 +146,7 @@ theorem conj_comm {g c : G} (hZU : Z ≤ U) (hcomm : ∀ a ∈ U, ∀ b ∈ U, �
   have e : c * ⁅a, y⁆ * c⁻¹ = ⁅c * a * c⁻¹, c * y * c⁻¹⁆ := by
     simp only [commutatorElement_def]
     group
-  rw [e, adjoint hZU hcomm hZc hgU hgZ hc ha (conj_mem hcU hy)]
+  rw [e, adjoint hZU hcomm hZc hgU hgZ hc ha (conj_mem_of_norm hcU hy)]
 
 theorem norm_comm {g c : G} (hZU : Z ≤ U) (hcomm : ∀ a ∈ U, ∀ b ∈ U, ⁅a, b⁆ ∈ Z)
     (hZc : ∀ z ∈ Z, ∀ g ∈ U, z * g = g * z) (hgU : g ∈ normalizer (U : Set G))
@@ -162,8 +156,8 @@ theorem norm_comm {g c : G} (hZU : Z ≤ U) (hcomm : ∀ a ∈ U, ∀ b ∈ U, �
     ⁅a, y⁆ * (c * ⁅a, y⁆ * c⁻¹) * (c * (c * ⁅a, y⁆ * c⁻¹) * c⁻¹) = 1 := by
   set y₁ := c * y * c⁻¹ with hy₁
   set y₂ := c * y₁ * c⁻¹ with hy₂
-  have hy₁U : y₁ ∈ U := conj_mem hcU hy
-  have hy₂U : y₂ ∈ U := conj_mem hcU hy₁U
+  have hy₁U : y₁ ∈ U := conj_mem_of_norm hcU hy
+  have hy₂U : y₂ ∈ U := conj_mem_of_norm hcU hy₁U
   have hc3' : c * (c * c) = 1 := by rw [← hc3]; simp [pow_succ, mul_assoc]
   have hcy₂ : c * y₂ * c⁻¹ = y := by
     calc c * y₂ * c⁻¹ = (c * (c * c)) * y * (c * (c * c))⁻¹ := by rw [hy₂, hy₁]; group
@@ -205,7 +199,7 @@ theorem eq_one_of_fixed {g c : G} (hZU : Z ≤ U) (hcomm : ∀ a ∈ U, ∀ b �
     induction hψ using closure_induction with
     | mem ψ hψ =>
       obtain ⟨a, ha, b, hb, rfl⟩ := hψ
-      refine subset_closure ⟨c * a * c⁻¹, conj_mem hcU ha, c * b * c⁻¹, conj_mem hcU hb, ?_⟩
+      refine subset_closure ⟨c * a * c⁻¹, conj_mem_of_norm hcU ha, c * b * c⁻¹, conj_mem_of_norm hcU hb, ?_⟩
       simp only [commutatorElement_def]
       group
     | one => rw [mul_one, mul_inv_cancel]; exact one_mem _

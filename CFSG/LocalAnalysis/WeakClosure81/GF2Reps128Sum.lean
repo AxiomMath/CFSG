@@ -43,16 +43,16 @@ theorem forall_unique_of_unique (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (M
       rwa [CFSG.Quasithin.commSub_sup_fixV hC] at h3
     have hX'mem : X.map (MulAut.conj g⁻¹).toMonoidHom ∈ conjSet L Y := by
       obtain ⟨n, hn', rfl⟩ := hX
-      exact ⟨g⁻¹ * n, Y.mul_mem (Y.inv_mem hg) hn', CFSG.Quasithin.B19.map_conj_map_conj L _ _⟩
+      exact ⟨g⁻¹ * n, Y.mul_mem (Y.inv_mem hg) hn', Asc81c.Pf.map_conj_map_conj L _ _⟩
     have hXX' : (X.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-      rw [CFSG.Quasithin.B19.map_conj_map_conj, mul_inv_cancel]
+      rw [Asc81c.Pf.map_conj_map_conj, mul_inv_cancel]
       ext x
       simp
     have hX'U : ¬ commSub U (X.map (MulAut.conj g⁻¹).toMonoidHom) ≤ fixV H := by
       intro hle
       apply hXUg
       have h4 := Subgroup.map_mono (f := g.toMonoidHom) hle
-      rwa [← commSub_map_conj, hXX', map_fixV_of_normalizes hgH hgH'] at h4
+      rwa [← UniquenessCase.PartTwo.s16e_two_commSub_map_conj, hXX', map_fixV_of_normalizes hgH hgH'] at h4
     have h5 := huniq _ hX'mem hX'U
     rw [← hXX', h5]
   intro X hX X' hX' hXI hX'I
@@ -168,7 +168,7 @@ theorem isDirSumOver_of_unique (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup (Mu
   obtain ⟨h1, -, hHY, hn, hnorm, hne'⟩ := h_facts hL hH
   have hn' := hn
   set C := fixV H with hC
-  have hstab : Y ≤ stabSub C := le_stabSub_fixV hn
+  have hstab : Y ≤ stabSub C := H13.NQRigid.le_stabSub_fixV hn
   have hXstab : ∀ X ∈ conjSet L Y, X ≤ stabSub C := fun X hX =>
     ((conjSet_facts hL hH hX).2.1.trans hHY).trans hstab
   have hfixmap : ∀ X' : Subgroup (MulAut W), X' ≤ stabSub C →

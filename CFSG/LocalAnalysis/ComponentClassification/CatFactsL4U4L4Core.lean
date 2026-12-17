@@ -33,10 +33,6 @@ theorem projToPGL_injective (n : ℕ) : Function.Injective (projToPGL n F) := by
   rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, StatedScalars]
   exact hx
 
-theorem det_eq_one_of_mem_statedSL {n : ℕ} {A : GL (Fin n) F} (hA : A ∈ StatedSL n F) :
-    (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hA
-
 theorem not_mem_of_isPGroup_two {Y : Type*} [Group Y] {Z : Subgroup Y} (hZ : IsPGroup 2 Z)
     {y : Y} {s : ℕ} (hs : s.Prime) (hs2 : s ≠ 2) (hy : orderOf y = s) : y ∉ Z := by
   intro hyZ
@@ -77,7 +73,7 @@ theorem card_mod_four_of_inner_L4 {Y : Type} [Group Y] [Finite Y]
     (by rw [hg, ← map_pow, show y ^ s = 1 by rw [← hy]; exact pow_orderOf_eq_one y, map_one])
     (by rw [hg, ← hx, ← map_mul, ← map_mul, hyℓ])
   obtain ⟨-, hneg⟩ := sq_eq_neg_one_of_det_eq_one (k₀ : GL (Fin 4) F) l hl hns
-    (det_eq_one_of_mem_statedSL k₀.2)
+    (Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 k₀.2)
   rw [FiniteField.isSquare_neg_one_iff] at hneg
   omega
 

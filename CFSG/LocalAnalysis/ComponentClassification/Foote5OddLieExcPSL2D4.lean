@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcPSL2Fam
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -194,7 +195,7 @@ theorem exists_SL2_equiv_of_d4_involution_component
       (units_map_entrywiseHom_diagramMap (t := TwistTag.D4) (iterateFrobenius k p e))
       (diagramMap_pow_order TwistTag.D4 k)
   have hMG : M ≤ adjointGroup TwistTag.D4.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMFle : fixedPointsIn M F ≤ fixedPointsIn (adjointGroup TwistTag.D4.tag k) F :=
     inf_le_inf_right _ hMG
   have hMFfin : Finite (fixedPointsIn M F) :=
@@ -335,7 +336,7 @@ theorem trialityInnerNoPSL2_holds
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβi : β ∈ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∈ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαi
   obtain ⟨c, hc⟩ := hβi
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
@@ -427,7 +428,7 @@ theorem trialityInnerNoPSL2_holds
   have : Finite X₀ := Finite.of_equiv _ Φ.toEquiv
   set L' := L.map Θ.toMonoidHom with hL'def
   have hL' : IsComponent L' := LocalCores.isComponent_map_mulEquiv Θ hL
-  have hL'2 : IsPComponent 2 L' := CatLeafProof.isPComponent_two_of_isComponent hL'
+  have hL'2 : IsPComponent 2 L' := GH74.E2.isPComponent_two_of_component hL'
   have hof : (L'.map X₀.subtype).subgroupOf X₀ = L' :=
     Subgroup.comap_map_eq_self_of_injective X₀.subtype_injective L'
   obtain ⟨F₂, _, _, d, hd, hF₂, ⟨eS⟩⟩ := exists_SL2_equiv_of_d4_involution_component p

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S1522
 public import CFSG.Quasithin.H13.A5S1521Six
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -136,7 +137,7 @@ theorem commSubOf_L1_eq_top_of_rows
     rintro _ ⟨k, hk, rfl⟩
     exact hcent k (QL.comm _ (Subgroup.mem_subgroupOf.mp hk))
   have hShN : Sh ≤ Subgroup.normalizer (Xh : Set _) := by
-    refine A5.le_normalizer_of_forall_conj_mem ?_
+    refine CFSG.le_normalizer_of_conj ?_
     rintro _ ⟨s, hs, rfl⟩ _ ⟨k, hk, rfl⟩
     refine ⟨s * k * s⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by rw [map_mul, map_mul, map_inv]⟩
     have hsN := hS0L (Subgroup.mem_subgroupOf.mp hs)

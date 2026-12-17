@@ -53,11 +53,11 @@ private theorem barImage_conj_eq_of_acts_trivially {L : Subgroup G} {g v : G}
   change QuotientGroup.mk (⟨v, hvL⟩ * l * ⟨v, hvL⟩⁻¹) =
       QuotientGroup.mk (Subgroup.normalizerMonoidHom L ⟨g, hgN⟩ l)
   rw [QuotientGroup.eq_iff_div_mem]
-  apply (CFSG.mem_openPCoreOf_iff _).mp
+  apply (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp
   have hcoe : (((⟨v, hvL⟩ * l * ⟨v, hvL⟩⁻¹) /
       (Subgroup.normalizerMonoidHom L ⟨g, hgN⟩ l) : ↥L) : G) =
       v * ((v⁻¹ * g) * (l : G) * (v⁻¹ * g)⁻¹ * (l : G)⁻¹)⁻¹ * v⁻¹ := by
-    simp only [Subgroup.coe_div, Subgroup.coe_mul, Subgroup.coe_inv, UC6S846.rhoL_mk_coe]
+    simp only [Subgroup.coe_div, Subgroup.coe_mul, Subgroup.coe_inv, actN_mk_coe]
     rw [div_eq_mul_inv]
     group
   rw [hcoe]
@@ -95,7 +95,7 @@ private theorem mem_normalizer_barImage_of_acts_trivially {L H : Subgroup G} {g 
     rw [hconj, barImage_conj_eq_of_acts_trivially hgN hvL hact k]
     apply congrArg (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
     apply Subtype.ext
-    rw [UC6S846.rhoL_mk_coe]
+    rw [actN_mk_coe]
   · set Kb : Subgroup (Bar2 L) := (H.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))
       with hKb
     set ab : Bar2 L := QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨v, hvL⟩ with hab
@@ -148,7 +148,7 @@ theorem acts_trivially_of_not_le (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D)
     intro ha1
     have ha1' : QuotientGroup.mk v = (1 : Bar2 L) := ha1
     have hvP : v ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff v).1 ha1'
-    have hvQ : (v : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff v).2 hvP
+    have hvQ : (v : G) ∈ pCoreOf 2 L := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff v).2 hvP
     have hlvl : l * (v : G)⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
       (Subgroup.mem_normalizer_iff.1
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl) (v : G)⁻¹).1
@@ -193,7 +193,7 @@ theorem acts_trivially_of_not_le (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D)
       rw [← hbot]
       exact Subgroup.mem_map_of_mem _ hk
     have hkπ : QuotientGroup.mk' (CFSG.pCore 2 ↥L) k = 1 := Subgroup.mem_bot.mp hmem
-    exact hkQ ((CFSG.mem_openPCoreOf_iff k).2 ((QuotientGroup.eq_one_iff k).1 hkπ))
+    exact hkQ ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff k).2 ((QuotientGroup.eq_one_iff k).1 hkπ))
   have hP : Nat.card ((X.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) = 3 := by
     have hdvd : Nat.card ((X.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) ∣ 3 := by
       have h := Subgroup.card_map_dvd (H := X.subgroupOf L)
@@ -239,7 +239,7 @@ theorem acts_trivially_of_not_le (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D)
     rw [hLHS, heq]
     have hk_inv : (Subgroup.normalizerMonoidHom L ⟨m, hmN⟩ k : ↥L) = k⁻¹ := by
       apply Subtype.ext
-      rw [UC6S846.rhoL_mk_coe, Subgroup.coe_inv]
+      rw [actN_mk_coe, Subgroup.coe_inv]
       simpa using hmk
     rw [hk_inv, map_inv]
   have ha : a ∈ normalizer (((H.subgroupOf L).map (QuotientGroup.mk' (CFSG.pCore 2 ↥L))) :
@@ -258,7 +258,7 @@ theorem acts_trivially_of_not_le (h : Hyp141 D L₁ L₂ X) (h1422 : Thm1422 D)
       have hdiv : (⟨x, hxL⟩ / k : ↥L) ∈ CFSG.pCore 2 ↥L :=
         (QuotientGroup.eq_iff_div_mem).1 hkπ.symm
       have hdivQ : ((⟨x, hxL⟩ / k : ↥L) : G) ∈ pCoreOf 2 L :=
-        (CFSG.mem_openPCoreOf_iff (⟨x, hxL⟩ / k)).2 hdiv
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hxL⟩ / k)).2 hdiv
       have hmem : ((⟨x, hxL⟩ / k : ↥L) : G) * (k : G) ∈ (H ⊓ L) ⊔ pCoreOf 2 L := by
         rw [sup_comm]
         exact Subgroup.mul_mem_sup hdivQ

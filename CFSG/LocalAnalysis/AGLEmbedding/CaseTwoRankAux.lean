@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CentralAlphaAux
 public import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedEscapeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.RankOneAutomizer
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedOrbitsAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -15,10 +18,6 @@ open CFSG.Open CFSG.PreuniquenessRankFour.Helpers
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_of_le_of_isElemAbelian {p : ℕ} {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hFE : F ≤ E) : IsElemAbelian p F :=
-  CFSG.Open.IsElemAbelian.mono hE hFE
 
 theorem card_le_of_isElemAbelian_of_isCyclic_sylow {K : Type*} [Group K] [Finite K] {p : ℕ}
     [Fact p.Prime] (T : Sylow p K) (hT : IsCyclic (T : Subgroup K)) {A : Subgroup K}
@@ -59,7 +58,7 @@ theorem pRank_mulAut_le_two_of_kOutRankLeOne {K : Type} [Group K] [Finite K] {p 
   obtain ⟨C, hC⟩ := IsElementaryAbelian.exists_isCompl p E (Inn.subgroupOf E)
   have hcard := card_mul_card_of_isCompl hE.1 hC
   have hI : Nat.card (Inn.subgroupOf E) ≤ p := by
-    have hinj := mulAut_conj_injective hZ
+    have hinj := conj_injective_of_center_bot hZ
     have hJ : IsElemAbelian p (E.comap (MulAut.conj : K →* MulAut K)) := by
       refine ⟨isMulCommutative_iff.mpr fun a b => Subtype.ext (hinj ?_), fun x hx => hinj ?_⟩
       · have : IsMulCommutative E := hE.1
@@ -75,7 +74,7 @@ theorem pRank_mulAut_le_two_of_kOutRankLeOne {K : Type} [Group K] [Finite K] {p 
     exact hJcard ▸ hK _ hJ
   have hCp : Nat.card C ≤ p := by
     rw [← Subgroup.card_map_of_injective E.subtype_injective]
-    refine hOut _ (isElemAbelian_of_le_of_isElemAbelian hE (Subgroup.map_subtype_le C)) ?_
+    refine hOut _ (IsElemAbelian.mono hE (Subgroup.map_subtype_le C)) ?_
     rw [eq_bot_iff]
     rintro _ ⟨⟨c, hcC, rfl⟩, hcI⟩
     have hc : c ∈ Inn.subgroupOf E ⊓ C := ⟨Subgroup.mem_subgroupOf.mpr hcI, hcC⟩
@@ -97,47 +96,11 @@ section Conj
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem commute_of_mem_normalizer_zpowers_of_pow_eq_one {p : ℕ} (hp : p.Prime) {t v : X}
-    (ht : orderOf t = p) (hv : v ∈ Subgroup.normalizer (Subgroup.zpowers t : Set X))
-    (hvp : v ^ p = 1) : Commute v t := by
-  have hle := card_le_card_inf_centralizer_pow hp
-    (isElemAbelian_zpowers (ht ▸ pow_orderOf_eq_one t)) hv hvp
-  rw [Nat.card_zpowers, ht] at hle
-  have hdvd : Nat.card (Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) :
-      Subgroup X) ∣ p := by
-    have := Subgroup.card_dvd_of_le (inf_le_left : Subgroup.zpowers t ⊓
-      Subgroup.centralizer ({v} : Set X) ≤ Subgroup.zpowers t)
-    rwa [Nat.card_zpowers, ht] at this
-  rcases (Nat.dvd_prime hp).mp hdvd with h1 | hpc
-  · rw [h1, one_pow] at hle
-    exact absurd hle (by have := hp.one_lt; omega)
-  · have heq : Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) = Subgroup.zpowers t :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [hpc, Nat.card_zpowers, ht])
-    have htC : t ∈ Subgroup.zpowers t ⊓ Subgroup.centralizer ({v} : Set X) := by
-      rw [heq]
-      exact Subgroup.mem_zpowers t
-    exact (Subgroup.mem_centralizer_singleton_iff.mp htC.2).symm
-
 theorem conj_mem_zpowers_of_isCyclic {T : Subgroup X} [IsCyclic T] {t t' g : X}
     (ht : orderOf t = orderOf t') (ht' : t' ∈ T) (hg : g * t * g⁻¹ ∈ T) :
     g * t * g⁻¹ ∈ Subgroup.zpowers t' :=
   mem_zpowers_of_orderOf_eq_of_isCyclic hg ht'
     ((SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc])).symm.trans ht)
-
-theorem mem_normalizer_zpowers_of_mem_zpowers {a g : X}
-    (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers a : Set X) := by
-  apply mem_normalizer_of_conj_map_le
-  rw [MonoidHom.map_zpowers]
-  exact Subgroup.zpowers_le.mpr ha
-
-theorem mem_normalizer_sup_zpowers {a b g : X}
-    (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
-    (hb : g * b * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup X) : Set X) := by
-  apply mem_normalizer_of_conj_map_le
-  rw [Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-  exact sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)
 
 omit [Finite X] in
 theorem le_centralizer_sup_zpowers {A : Subgroup X} {a b : X} (ha : ∀ v ∈ A, Commute v a)

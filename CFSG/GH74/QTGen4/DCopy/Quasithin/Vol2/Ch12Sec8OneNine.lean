@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneNine
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OnePara
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_transvection_mem_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} 
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.1 hmem
     have h1 := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) ht
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · simp only [zero_smul, toMul_zero, OneMemClass.coe_one, hb', toMul_ofMul] at h1
       exact hbV₁ (h1 ▸ V₁.one_mem)
     · simp only [one_smul, ha', hb', toMul_ofMul] at h1
@@ -52,7 +54,7 @@ theorem exists_transvection_mem_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgroup G} 
     intro x hx
     obtain ⟨t, ht⟩ := hτx (Additive.ofMul ⟨x, hx⟩)
     rw [mulAutOfLin_apply, ht]
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · simp
     · rw [one_smul, toMul_add, toMul_ofMul, ha', toMul_ofMul, Subgroup.coe_mul, hab x hx a haV,
         mul_inv_cancel_right]
@@ -173,7 +175,7 @@ theorem i128_inf_centralizer_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4
   apply le_antisymm
   · exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       ((le_inf Subgroup.le_normalizer
-        (hIN.trans (normalizer_le_normalizer_centralizer'' V₂))).trans
+        (hIN.trans (normalizer_le_centralizer_normalizer V₂))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
       ((isPGroup_centralizer_p128_F4 h1222 hs.hyp hs.v1 hs.le).to_le (inf_le_inf_right _ hIP))
   · refine le_inf (LieType.BorelTits.pCoreOf_le 2 _) ((LieType.BorelTits.le_pCoreOf_of_le_normalizer

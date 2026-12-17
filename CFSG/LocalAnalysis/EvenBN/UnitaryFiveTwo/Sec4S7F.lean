@@ -95,7 +95,7 @@ theorem Data.Hyp.Cv₂_le_comm_sup_Y :
           ⁅Data.Cv₂ h hKU hf, Data.Lam₁ h hKU hf⁆ := by
         rw [Subgroup.commutator_comm]
         exact Subgroup.commutator_mem_commutator g.2 hyC
-      exact mem_sup_left hc
+      exact Subgroup.mem_sup_left hc
     · show QuotientGroup.mk (⟨(g : G) * (y : G) * (g : G)⁻¹, hgy'⟩ * y⁻¹) =
         ρ g (QuotientGroup.mk y) * (QuotientGroup.mk y)⁻¹
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
@@ -110,7 +110,7 @@ theorem Data.Hyp.Cv₂_le_comm_sup_Y :
   have huz' : (QuotientGroup.mk u : d.D₂ ⧸ d.Y.subgroupOf d.D₂) = QuotientGroup.mk ⟨z, hzD⟩ := huz
   have h3 : (u : G)⁻¹ * z ∈ d.Y := Subgroup.mem_subgroupOf.1 (QuotientGroup.eq.1 huz')
   rw [show z = (u : G) * ((u : G)⁻¹ * z) by group]
-  exact mul_mem hu' (mem_sup_right h3)
+  exact mul_mem hu' (Subgroup.mem_sup_right h3)
 
 end Stab
 

@@ -3,6 +3,10 @@ module
 public import CFSG.CGT.PushingUpLit.A78G0.TorusK
 public import CFSG.CGT.PushingUpLit.A78G0.Diag
 public import CFSG.CGT.PushingUpLit.A78G0.KCount
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,15 +74,6 @@ section Eta
 
 variable {G : Type} [Group G] [Finite G] {L₁ L₂ V W Z Z₂ : Subgroup G} {e : ℕ}
 
-theorem sq_ne_one_of_ne_one {F : Type} [Field F] [CharP F 2] {t : F} (ht : t ≠ 1) :
-    t ^ 2 ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h2
-  apply ht
-  have h3 : (t - 1) ^ 2 = t ^ 2 - 1 ^ 2 := sub_pow_char t 1
-  rw [h2, one_pow, sub_self] at h3
-  exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h3)
-
 omit [Finite G] in
 theorem rho_inv_vec {F : Type} [Field F] {L V K : Subgroup G} (D : NatCoordK G L V K F) {l : G}
     (hl : l ∈ L) {w : Fin 2 → F} {c : F} (hc : c ≠ 0)
@@ -107,7 +102,7 @@ variable {h : G0Core G L₁ L₂ V W Z Z₂ e} {D : NatCoordK G L₁ V Z (Galois
 
 theorem normalizer_J (he : EtaSpec h D fr t η) :
     η ∈ Subgroup.normalizer ((V ⊔ W : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_le'
+  apply mem_normalizer_of_forall_conj_mem
   intro j hj
   have hjL : j ∈ L₁ := h.J_le_L hj
   have hηL := he.mem
@@ -164,12 +159,12 @@ theorem pow_card_sub_one (he : EtaSpec h D fr t η) (hy : Torus₀ h y)
         Matrix (Fin 2) (Fin 2) (GaloisField 2 e)) *ᵥ u = u := by
     intro u
     rw [Matrix.SpecialLinearGroup.coe_pow]
-    conv_lhs => rw [eq_basis fr.hdet u]
+    conv_lhs => rw [A78L3.eq_det2_smul fr.hdet u]
     rw [mulVec_add, mulVec_smul, mulVec_smul, pow_mulVec_of_eigen he.w,
       pow_mulVec_of_eigen he.y, htn, inv_pow, htn, inv_one, one_smul, one_smul]
-    exact (eq_basis fr.hdet u).symm
+    exact (A78L3.eq_det2_smul fr.hdet u).symm
   have h1 : D.ρ η ^ (2 ^ e - 1) = 1 :=
-    CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec (fun u => by rw [key u]; simp)
+    eq_of_forall_mulVec (fun u => by rw [key u]; simp)
   have h2 : D.ρ (η ^ (2 ^ e - 1)) = 1 := by rw [rho_pow D he.mem, h1]
   have h3 : η ^ (2 ^ e - 1) ∈ V := (D.ρ_eq_one _ (pow_mem he.mem _)).1 h2
   have h4 : η ^ (2 ^ e - 1) ∈ (L₁ ⊓ Subgroup.centralizer ({y} : Set G)) ⊓ V :=
@@ -294,7 +289,7 @@ theorem eq_cent : A = W ⊓ Subgroup.centralizer ({y} : Set G) := by
 
 theorem normalizer_A {g : G} (hgW : g ∈ Subgroup.normalizer (W : Set G)) (hgy : g * y = y * g) :
     g ∈ Subgroup.normalizer (A : Set G) := by
-  apply mem_normalizer_of_conj_le'
+  apply mem_normalizer_of_forall_conj_mem
   intro a ha
   rw [hb.eq_cent] at ha ⊢
   refine Subgroup.mem_inf.2 ⟨conj_mem_of_mem_normalizer' hgW (Subgroup.mem_inf.1 ha).1,

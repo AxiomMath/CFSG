@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Golay
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44ModelPerm
 public import CFSG.Sporadic.Fi23.InvCoverBase
 public import CFSG.Sporadic.Schreier.M23Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -111,20 +113,6 @@ theorem rhoN_mem_permStab (n : normalizer ((frameE : Subgroup J) : Set J)) :
 
 end Perm
 
-theorem mem_normalizer_of_forall_conj_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {n : G}
-    (h : ∀ x ∈ H, n * x * n⁻¹ ∈ H) : n ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : H → H := fun y => ⟨n * y * n⁻¹, h y y.2⟩
-  have hf : Function.Injective f := fun y z hyz => by
-    have h1 : n * (y : G) * n⁻¹ = n * z * n⁻¹ := congrArg Subtype.val hyz
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.1 hf ⟨n * x * n⁻¹, hx⟩
-  have h1 : n * (y : G) * n⁻¹ = n * x * n⁻¹ := congrArg Subtype.val hy
-  have : (y : G) = x := mul_left_cancel (mul_right_cancel h1)
-  exact this ▸ y.2
-
 section Order
 
 
@@ -196,7 +184,7 @@ theorem orbit_rhoN_zero : (MulAction.orbit (rhoN : normalizer ((frameE : Subgrou
 
 theorem card_range_rhoN_ge : 23 * 443520 ≤ Nat.card (rhoN :
     normalizer ((frameE : Subgroup J) : Set J) →* Equiv.Perm (Fin 23)).range := by
-  have h := natCard_eq_ncard_orbit_mul (rhoN : normalizer ((frameE : Subgroup J) : Set J) →*
+  have h := card_eq_ncard_orbit_mul (rhoN : normalizer ((frameE : Subgroup J) : Set J) →*
     Equiv.Perm (Fin 23)).range (0 : Fin 23)
   rw [orbit_rhoN_zero] at h
   have h2 := card_range_permHom_ge.trans (Subgroup.card_le_of_le permHom_range_le)

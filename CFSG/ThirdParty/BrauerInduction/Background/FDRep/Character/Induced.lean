@@ -135,7 +135,7 @@ theorem ind_ofChar
   have hχ :
       (FDRep.ind H V).character g =
         (FDRep.coind H V).character g :=
-    congrFun (FDRep.char_eq_of_iso (FDRep.indIsoCoind H V)) g
+    congrFun (FDRep.char_iso (FDRep.indIsoCoind H V)) g
 
   let : Fintype G := Fintype.ofFinite G
   rw [hχ, FDRep.char_coind_over_right_cosets]
@@ -229,7 +229,7 @@ lemma char_coind
       (FDRep.ind I σ).character g := by
         exact
           (congrFun
-            (FDRep.char_eq_of_iso (FDRep.indIsoCoind I σ))
+            (char_iso (FDRep.indIsoCoind I σ))
             g).symm
     _ =
       (Nat.card I : k)⁻¹ *

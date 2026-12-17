@@ -12,7 +12,7 @@ open Equiv Equiv.Perm CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandar
 
 variable {G : Type} [Group G] {a z : G}
 
-theorem cycleType_two_two {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.support.card = 4) :
+theorem cycleType_two_two {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.supportFinset.card = 4) :
     σ.cycleType = {2, 2} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn := Equiv.Perm.cycleType_of_pow_prime_eq_one h2
@@ -22,7 +22,7 @@ theorem cycleType_two_two {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.support
   rw [hn, this]
   rfl
 
-theorem cycleType_two_four {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.support.card = 8) :
+theorem cycleType_two_four {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.supportFinset.card = 8) :
     σ.cycleType = {2, 2, 2, 2} := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn := Equiv.Perm.cycleType_of_pow_prime_eq_one h2
@@ -33,12 +33,12 @@ theorem cycleType_two_four {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hc : σ.suppor
   rfl
 
 theorem mem_alternatingGroup_two_two {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1)
-    (hc : σ.support.card = 4) : σ ∈ alternatingGroup (Fin 8) := by
+    (hc : σ.supportFinset.card = 4) : σ ∈ alternatingGroup (Fin 8) := by
   rw [mem_alternatingGroup, sign_of_cycleType, cycleType_two_two h2 hc]
   decide
 
 theorem mem_alternatingGroup_two_four {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1)
-    (hc : σ.support.card = 8) : σ ∈ alternatingGroup (Fin 8) := by
+    (hc : σ.supportFinset.card = 8) : σ ∈ alternatingGroup (Fin 8) := by
   rw [mem_alternatingGroup, sign_of_cycleType, cycleType_two_four h2 hc]
   decide
 
@@ -88,10 +88,10 @@ theorem A8Emb.nonempty (hL : F5Local G a z) : Nonempty (A8Emb a z) := by
     exact (hL.a8pictures.self.fig8b b hb' e t ht).2.2.2
 
 @[expose] def TT (t : alternatingGroup (Fin 8)) : Prop :=
-  (t : Perm (Fin 8)) ^ 2 = 1 ∧ (t : Perm (Fin 8)).support.card = 4
+  (t : Perm (Fin 8)) ^ 2 = 1 ∧ (t : Perm (Fin 8)).supportFinset.card = 4
 
 @[expose] def FF (t : alternatingGroup (Fin 8)) : Prop :=
-  (t : Perm (Fin 8)) ^ 2 = 1 ∧ (t : Perm (Fin 8)).support.card = 8
+  (t : Perm (Fin 8)) ^ 2 = 1 ∧ (t : Perm (Fin 8)).supportFinset.card = 8
 
 instance (t : alternatingGroup (Fin 8)) : Decidable (TT t) := by unfold TT; infer_instance
 
@@ -105,11 +105,11 @@ theorem FF.cycleType {t : alternatingGroup (Fin 8)} (h : FF t) :
     (t : Perm (Fin 8)).cycleType = {2, 2, 2, 2} :=
   cycleType_two_four h.1 h.2
 
-@[expose] def ttElem (σ : Perm (Fin 8)) (h2 : σ ^ 2 = 1) (hc : σ.support.card = 4) :
+@[expose] def ttElem (σ : Perm (Fin 8)) (h2 : σ ^ 2 = 1) (hc : σ.supportFinset.card = 4) :
     alternatingGroup (Fin 8) :=
   ⟨σ, mem_alternatingGroup_two_two h2 hc⟩
 
-@[expose] def ffElem (σ : Perm (Fin 8)) (h2 : σ ^ 2 = 1) (hc : σ.support.card = 8) :
+@[expose] def ffElem (σ : Perm (Fin 8)) (h2 : σ ^ 2 = 1) (hc : σ.supportFinset.card = 8) :
     alternatingGroup (Fin 8) :=
   ⟨σ, mem_alternatingGroup_two_four h2 hc⟩
 

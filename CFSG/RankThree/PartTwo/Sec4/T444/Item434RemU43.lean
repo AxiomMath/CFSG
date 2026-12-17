@@ -4,15 +4,16 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43K3
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Cover
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThree
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
-public import Certificates.Certificate9574
-public import Certificates.Certificate9575
-public import Certificates.Certificate9576
 public import Certificates.Certificate9577
-public import Certificates.Certificate9578
 import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CoverGen
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.U43.Final
+import Certificates.Kernel.U43C.Glue
+import Certificates.Kernel.U43P.Glue
 
 public section
 
@@ -25,21 +26,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open Item434Kit Item434Alt
 
 namespace Item434RemU43
-
-theorem uSylCheck_true : uSylCheck = true :=
-  Certificates.certificate9574
-
-theorem uClassCheck_true : uClassCheck = true :=
-  Certificates.certificate9575
-
-theorem uPairCheck_true : uPairCheck = true :=
-  Certificates.certificate9576
-
-theorem uBadCheck_true : uBadCheck = true :=
-  Certificates.certificate9578
-
-theorem uCoverAll_true : uCoverAll = true :=
-  Certificates.certificate9577
 
 noncomputable def projSUEquivUX : projSU 4 3 1 ≃* UX :=
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -245,15 +231,15 @@ theorem false_of_card_27 {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
       K2Data P ∨ Item434SporGen.NoSignalizer P)
     (hZ : Subgroup.center (layer G) = ⊥) (h27 : Nat.card h.layerStar = 27) : False := by
   have h27' : Nat.card (A.map (quotConj e)) = 27 := by
-    rw [Item434Spor.card_map_quotConj h e]
+    rw [Item434Cover.card_map_quotConj_eq h e]
     exact h27
   set P := (A.map (quotConj e)).comap (MulAut.conj : UX →* MulAut UX) with hPdef
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq h e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP27 : Nat.card P = 27 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, h27']
   have hPe : IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
   rcases hE P hPe hP27 with ⟨B, E, hBP, hB9, hEe, hE81, hBE⟩ | hN
   · exact Item434SporE81.false_of_e81 h hZ e hcen hPmap hBP hB9 hEe hE81 hBE
   · exact false_of_normalizer h e fun Y hY3 hAY => hN Y hY3 (hPmap ▸ hAY)
@@ -262,7 +248,7 @@ theorem exists_E27 {Y : Type*} [Group Y] [Finite Y] {W : Subgroup Y}
     (hW : IsElemAbelian 3 W) (h27 : 27 ≤ Nat.card W) :
     ∃ D : Subgroup Y, D ≤ W ∧ IsElemAbelian 3 D ∧ Nat.card D = 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hW).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hW).exists_card_eq
   have hk3 : 3 ≤ k := by
     by_contra hlt
     have : 3 ^ k ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -292,16 +278,16 @@ theorem not_three_dvd_outer_UX : ¬ 3 ∣ Nat.card (Outer UX) := by
 theorem false_of_projSU_four_three
     {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} (h : Ctx434Core G A M Q)
     (e₀ : layer G ⧸ Subgroup.center (layer G) ≃* projSU 4 3 1) : False := by
-  have hsyl := uSylCheck_true
-  have hcls := uClassCheck_true
-  have hpair := uPairCheck_true
-  have hbad := uBadCheck_true
-  have hcover := uCoverAll_true
+  have hsyl := KC.U43.uSylCheck_kc
+  have hcls := KC.U43C.uClassCheck_kc
+  have hpair := KC.U43P.uPairCheck_kc
+  have hbad := KC.U43.uBadCheck_kc
+  have hcover := Certificates.certificate9577
   set θ : layer G ⧸ Subgroup.center (layer G) ≃* UX := e₀.trans projSUEquivUX with hθ
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := h.isQuasisimple.2.1
   have : IsSimpleGroup UX := θ.symm.isSimpleGroup
   have hcen : Subgroup.center UX = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [card_UX]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [card_UX]; norm_num)
   have hout := not_three_dvd_outer_UX
   obtain ⟨hrt, -, -, -, -⟩ := uClassCheck_parts hcls
   by_cases hZ : Subgroup.center (layer G) = ⊥

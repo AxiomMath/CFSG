@@ -15,27 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-theorem y7a_comm_conj_mem {C : Subgroup G} {x : G} (hx : ∀ m ∈ C, x * m * x⁻¹ ∈ C) {δ : G}
-    (hδ : δ ∈ ⁅C, C⁆) : x * δ * x⁻¹ ∈ ⁅C, C⁆ := by
-  rw [Subgroup.commutator_def] at hδ ⊢
-  refine Subgroup.closure_induction
-    (p := fun δ _ => x * δ * x⁻¹ ∈ Subgroup.closure
-      {g | ∃ g₁ ∈ C, ∃ g₂ ∈ C, ⁅g₁, g₂⁆ = g}) ?_ ?_ ?_ ?_ hδ
-  · rintro _ ⟨g₁, hg₁, g₂, hg₂, rfl⟩
-    refine Subgroup.subset_closure ⟨x * g₁ * x⁻¹, hx g₁ hg₁, x * g₂ * x⁻¹, hx g₂ hg₂, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  · simp
-  · intro a b _ _ ha hb
-    have : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    have : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 theorem y7a_C6_comm_eq (c : Ctx7 G L) (hH : F33Hyp c.s c.e) (hF : c.toCtx5.Facts5)
     (h71 : c.Fact71) (h3a : ⁅M6 c.e, M6 c.e⁆ = V1 c.e) :
     ⁅C6 c.e, C6 c.e⁆ = AV1 c.e := by

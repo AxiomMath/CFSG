@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -175,26 +177,6 @@ theorem sl2_elemAb_card_le {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card
     _ ≤ p := by
         rw [Polynomial.nthRootsFinset_def]
         exact (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots _ _)
-
-theorem exists_ne_zero_sq_ne_one_of_four_le {F : Type*} [Field F] [Finite F]
-    (h4 : 4 ≤ Nat.card F) : ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-  classical
-  have := Fintype.ofFinite F
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1, -1} := by
-    intro a _
-    by_cases ha : a = 0
-    · simp [ha]
-    · have hs : a = 1 ∨ a = -1 := sq_eq_one_iff.mp (hcon a ha)
-      rcases hs with rfl | rfl <;> simp
-  have hle : (Finset.univ : Finset F).card ≤ ({0, 1, -1} : Finset F).card :=
-    Finset.card_le_card hsub
-  have h3 : ({0, 1, -1} : Finset F).card ≤ 3 :=
-    (Finset.card_insert_le _ _).trans
-      (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at hle
-  omega
 
 theorem sl2_normal_neg_one_mem {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) (N : Subgroup SL(2, F)) [N.Normal] (hN : N ≠ ⊥) :

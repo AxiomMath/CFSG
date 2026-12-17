@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
 public import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -59,14 +62,14 @@ theorem outerCoreTrivAt_triality_field
     rw [mem_centralizer_iff]
     rintro _ ⟨j, hj, rfl⟩
     have hrj : r j = j := fix_of_fixed_simple hZ hRodd hRi hRc hfix hJs hJna hr hj
-    have h1 := conj_apply_eq r j
+    have h1 := StandardType.conj_apply_mulAut r j
     rw [hrj] at h1
     calc MulAut.conj j * r = r * MulAut.conj j * r⁻¹ * r := by rw [← h1]
       _ = r * MulAut.conj j := by group
   have hz : r ∈ zpowers (fieldActor (t := TwistTag.D4) σ δ) := by
     rw [← hker]
     exact mem_inf.2 ⟨hr1, hr2⟩
-  exact eq_one_of_odd_of_mem_zpowers h2 hz (odd_orderOf_of_mem hRodd hr)
+  exact eq_one_of_odd_of_mem_zpowers h2 hz (ABGTheoremB.odd_orderOf_of_mem hRodd hr)
 
 theorem outerCoreAt_triality
     {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]

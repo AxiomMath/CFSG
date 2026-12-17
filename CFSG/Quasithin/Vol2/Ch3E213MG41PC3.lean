@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41PC2
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,7 +19,7 @@ theorem exists_quad_of_caseB (hone : Refl.OnePerCentre G₀) (hB : CaseB G₀ F�
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   obtain ⟨μ, hμ0, hμ1⟩ := hB.exists_ne
   have : Finite F₁ := Nat.finite_of_card_ne_zero (by have := hB.four; omega)
-  have hsq : ∀ a : F₁, ∃ r : F₁, r ^ 2 = a := fun a => Refl.exists_sq_eq a
+  have hsq : ∀ a : F₁, ∃ r : F₁, r ^ 2 = a := fun a => exists_sq_K a
   choose r hr using hsq
   obtain ⟨L, hLc, hL⟩ := hB.exists_lift hone
   obtain ⟨A, B, θ, hABθ⟩ := exists_eq_lin_add_h (fun a => ⟨r a, hr a⟩) hr hμ0 hμ1 hLc

@@ -42,7 +42,7 @@ theorem fine_layer_swap
   obtain ⟨eP⟩ := nonempty_equiv_stdLayer hh hlang hP
   exact OmegaMinus8Fine.of_equiv (eP.trans (hstd.layerEquiv (ℓ := ℓ) (f := f) h₂)) hfine
 
-private theorem swapLayerFine_generic
+public theorem swapLayerFine_generic
     (hf : 1 ≤ f)
     (σ : Equiv.Perm (Fin Tag.D4.rank))
     (hE : ∃ n₂ : ModGL Tag.E6 L, Acts n₂ σ ∧ E6Fix (ℓ := ℓ) f n₂ ∧

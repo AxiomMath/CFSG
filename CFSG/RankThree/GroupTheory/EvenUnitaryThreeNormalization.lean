@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -276,37 +277,6 @@ theorem isPGroup_eu3Root : IsPGroup 2 (eu3Root F f) := by
 
 end Elements
 
-theorem exists_prime_gt_three_dvd_two_pow_sq_sub_one {f : ℕ} (hf : 2 ≤ f) :
-    ∃ r : ℕ, r.Prime ∧ 3 < r ∧ r ∣ (2 ^ f) ^ 2 - 1 := by
-  set q := 2 ^ f with hqdef
-  have hq4 : 4 ≤ q := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have h3q : ¬ 3 ∣ q := fun h => by
-    have := Nat.prime_three.dvd_of_dvd_pow h
-    omega
-  have hq2 : 2 ∣ q := dvd_pow_self 2 (by omega)
-  have hfac : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    obtain ⟨k, hk⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
-    rw [hk, Nat.add_sub_cancel]
-    apply Nat.sub_eq_of_eq_add
-    ring
-  have key : ∀ m : ℕ, m ∣ q ^ 2 - 1 → 1 < m → ¬ 2 ∣ m → ¬ 3 ∣ m →
-      ∃ r : ℕ, r.Prime ∧ 3 < r ∧ r ∣ q ^ 2 - 1 := by
-    intro m hm hm1 hm2 hm3
-    obtain ⟨r, hr, hrm⟩ := Nat.exists_prime_and_dvd (by omega : m ≠ 1)
-    have hr2 : r ≠ 2 := by
-      rintro rfl
-      exact hm2 hrm
-    have hr3 : r ≠ 3 := by
-      rintro rfl
-      exact hm3 hrm
-    have := hr.two_le
-    exact ⟨r, hr, by omega, hrm.trans hm⟩
-  rcases (by omega : q % 3 = 1 ∨ q % 3 = 2) with h | h
-  · exact key (q + 1) (hfac ▸ dvd_mul_left _ _) (by omega) (by omega) (by omega)
-  · exact key (q - 1) (hfac ▸ dvd_mul_right _ _) (by omega) (by omega) (by omega)
-
 theorem even_unitary_three_witness [Finite F] {f : ℕ} (hf : 2 ≤ f)
     (hF : Nat.card F = (2 ^ f) ^ 2) :
     ∃ V : Subgroup (StatedProj (StatedSU 3 (2 ^ f) F)), V ≠ ⊥ ∧ IsPGroup 2 V ∧
@@ -316,7 +286,7 @@ theorem even_unitary_three_witness [Finite F] {f : ℕ} (hf : 2 ≤ f)
   have : Fintype F := Fintype.ofFinite F
   have hcard : Fintype.card F = (2 ^ f) ^ 2 := by rw [← Nat.card_eq_fintype_card]; exact hF
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hcard, Nat.cast_pow, Nat.cast_pow] at h
     exact (pow_eq_zero_iff (by omega : f ≠ 0)).1 ((pow_eq_zero_iff two_ne_zero).1 (by
       exact_mod_cast h))
@@ -324,7 +294,7 @@ theorem even_unitary_three_witness [Finite F] {f : ℕ} (hf : 2 ≤ f)
   have hpow : ∀ y : F, y ^ (2 ^ f) ^ 2 = y := fun y => by
     rw [← hcard]
     exact FiniteField.pow_card y
-  obtain ⟨r, hr, hr3, hrd⟩ := exists_prime_gt_three_dvd_two_pow_sq_sub_one hf
+  obtain ⟨r, hr, hr3, hrd⟩ := exists_prime_gt_three_dvd_sq_sub_one hf
   have : Fact r.Prime := ⟨hr⟩
   obtain ⟨a, ha⟩ :=
     exists_prime_orderOf_dvd_card' (G := Fˣ) r (by rw [Nat.card_units, hF]; exact hrd)

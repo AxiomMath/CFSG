@@ -23,36 +23,12 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
         (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)) = Subgroup.center (↥J ⧸ GLAPPrimeCore 3 ↥J) →
     (Nat.card J).factorization 3 = 3 → IsD4Over ↥K q
 
-private theorem normal_eq_top_or_le_center {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 private theorem glaPPrimeCore_eq_bot_of_card_center_dvd {J : Type} [Group J] [Finite J]
     (hq : CFSG.Open.IsQuasisimple J) (h3 : 3 ∣ Nat.card J)
     (hc : Nat.card (Subgroup.center J) ∣ 27) : GLAPPrimeCore 3 J = ⊥ := by
   refine eq_bot_iff.mpr (sSup_le fun N hN => ?_)
   obtain ⟨hNn, hNc⟩ := hN
-  rcases normal_eq_top_or_le_center hq hNn with h | h
+  rcases MovingAround.Claims139.quasisimple_normal hq hNn with h | h
   · exfalso
     subst h
     rw [Subgroup.card_top] at hNc
@@ -63,7 +39,7 @@ private theorem glaPPrimeCore_eq_bot_of_card_center_dvd {J : Type} [Group J] [Fi
         (Nat.Coprime.pow_right 3 hNc.symm : Nat.Coprime (Nat.card N) (3 ^ 3)) (by simpa using hd)
     exact le_of_eq (Subgroup.eq_bot_of_card_eq N h1)
 
-private theorem isSL3EpsOver_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
+public theorem isSL3EpsOver_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     {q : ℕ} (h : IsSL3EpsOver Y q) : IsSL3EpsOver Y' q := by
   obtain ⟨hty, h3⟩ := h
   refine ⟨?_, ?_⟩

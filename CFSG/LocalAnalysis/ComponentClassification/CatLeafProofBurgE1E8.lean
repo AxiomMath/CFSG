@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1F4
 public import CFSG.RankThree.PartOne.KE.OrdinaryEPointwise
 public import CFSG.RankThree.PartOne.KE.E8RootCharacterTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 

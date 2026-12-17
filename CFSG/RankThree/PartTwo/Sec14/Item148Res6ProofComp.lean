@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148Res5ProofComp
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofDefs
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofE9
 import CFSG.RankThree.PartTwo.Sec13.Item131bProofF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,17 +17,8 @@ namespace CFSG.RankThree.PartTwo.Sec14
 namespace Item148Res6
 
 open CFSG CFSG.RankThree.PartTwo.Sec14.Res2LBal CFSG.RankThree.PartTwo.Sec14.Item148Res5
-open CFSG.RankThree.PartTwo.Sec8.Item8KFactsProof (mem_zpowers_of_mem_zpowers isPGroup_of_pow_three)
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem map_conj_inf_centralizer_eq_bot {J : Subgroup X}
-    (hZJ : J ⊓ Subgroup.centralizer (J : Set X) = ⊥) (x : X) :
-    J.map (MulAut.conj x).toMonoidHom ⊓
-      Subgroup.centralizer ((J.map (MulAut.conj x).toMonoidHom : Subgroup X) : Set X) = ⊥ := by
-  rw [← map_conj_centralizer, ← Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, hZJ,
-    Subgroup.map_bot]
 
 @[expose] noncomputable def diagHom {J₁ : Subgroup X} {a : X} (hc₁ : IsComponent J₁)
     (h01 : J₁ ≠ J₁.map (MulAut.conj (a ^ 1)).toMonoidHom)
@@ -32,11 +28,11 @@ theorem map_conj_inf_centralizer_eq_bot {J : Subgroup X}
   toFun u := (u : X) * (a ^ 1 * (u : X) * (a ^ 1)⁻¹) * (a ^ 2 * (u : X) * (a ^ 2)⁻¹)
   map_one' := by simp
   map_mul' u u' := by
-    have hc₂ := isComponent_conj hc₁ (a ^ 1)
-    have hc₃ := isComponent_conj hc₁ (a ^ 2)
-    exact diag_mul (commute_of_ne hc₁ hc₂ h01 u'.2 (conj_mem_map u.2 _))
-      (commute_of_ne hc₁ hc₃ h02 u'.2 (conj_mem_map u.2 _))
-      (commute_of_ne hc₂ hc₃ h12 (conj_mem_map u'.2 _) (conj_mem_map u.2 _))
+    have hc₂ := Sec4.dmr_conj_isComponent hc₁ (a ^ 1)
+    have hc₃ := Sec4.dmr_conj_isComponent hc₁ (a ^ 2)
+    exact diag_mul (ComponentClassification.GSThmB.HConfig.commute_of_isComponent hc₁ hc₂ h01 u'.2 (conj_mem_conjMap u.2 _))
+      (ComponentClassification.GSThmB.HConfig.commute_of_isComponent hc₁ hc₃ h02 u'.2 (conj_mem_conjMap u.2 _))
+      (ComponentClassification.GSThmB.HConfig.commute_of_isComponent hc₂ hc₃ h12 (conj_mem_conjMap u'.2 _) (conj_mem_conjMap u.2 _))
 
 theorem diagHom_apply {J₁ : Subgroup X} {a : X} (hc₁ : IsComponent J₁)
     (h01 : J₁ ≠ J₁.map (MulAut.conj (a ^ 1)).toMonoidHom)
@@ -56,12 +52,12 @@ theorem diagHom_injective {J₁ : Subgroup X} {a : X} (hc₁ : IsComponent J₁)
   rw [injective_iff_map_eq_one]
   intro u hu
   rw [diagHom_apply] at hu
-  have hc₂ := isComponent_conj hc₁ (a ^ 1)
-  have hc₃ := isComponent_conj hc₁ (a ^ 2)
+  have hc₂ := Sec4.dmr_conj_isComponent hc₁ (a ^ 1)
+  have hc₃ := Sec4.dmr_conj_isComponent hc₁ (a ^ 2)
   have h1 : a ^ 1 * (u : X) * (a ^ 1)⁻¹ ∈ Subgroup.centralizer (J₁ : Set X) :=
-    mem_centralizer_of_mem_of_ne hc₁ hc₂ h01 (conj_mem_map u.2 _)
+    mem_centralizer_of_mem_of_ne hc₁ hc₂ h01 (conj_mem_conjMap u.2 _)
   have h2 : a ^ 2 * (u : X) * (a ^ 2)⁻¹ ∈ Subgroup.centralizer (J₁ : Set X) :=
-    mem_centralizer_of_mem_of_ne hc₁ hc₃ h02 (conj_mem_map u.2 _)
+    mem_centralizer_of_mem_of_ne hc₁ hc₃ h02 (conj_mem_conjMap u.2 _)
   have hu' : (u : X) = ((a ^ 1 * (u : X) * (a ^ 1)⁻¹) * (a ^ 2 * (u : X) * (a ^ 2)⁻¹))⁻¹ := by
     rw [eq_inv_iff_mul_eq_one, ← mul_assoc]
     exact hu
@@ -90,29 +86,29 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
   by_contra hn
   set J₁ := J.map (MulAut.conj x).toMonoidHom with hJ₁def
   have hmove : a ∉ Subgroup.normalizer (J₁ : Set X) := fun h =>
-    hn (mem_normalizer_map_conj_iff.mp h)
-  have hc₁ : IsComponent J₁ := isComponent_conj hJ x
+    hn (Quasithin.Vol2.Ch11.SecA.mem_normalizer_map_conj.mp h)
+  have hc₁ : IsComponent J₁ := Sec4.dmr_conj_isComponent hJ x
   have hZ₁ : J₁ ⊓ Subgroup.centralizer (J₁ : Set X) = ⊥ := map_conj_inf_centralizer_eq_bot hZJ x
-  have h3₁ : 3 ∣ Nat.card J₁ := by rw [hJ₁def, card_map_conj]; exact h3
+  have h3₁ : 3 ∣ Nat.card J₁ := by rw [hJ₁def, card_map_mulAutConj]; exact h3
   have hne : ∀ g ∈ A, J₁.map (MulAut.conj g).toMonoidHom ≠ J := by
     intro g hg h
     apply hmove
     have h1 := congrArg (fun L : Subgroup X => L.map (MulAut.conj g⁻¹).toMonoidHom) h
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+    simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, conj_map_one] at h1
     have h2 : J.map (MulAut.conj g⁻¹).toMonoidHom = J :=
-      map_conj_eq_iff.mpr (hAN (A.inv_mem hg))
+      dcm_map_conj_eq_iff.mpr (hAN (A.inv_mem hg))
     rw [h1, h2]
     exact hAN ha
   have hJ₁J : J₁ ≠ J := by
     have := hne 1 A.one_mem
-    rwa [map_conj_one] at this
+    rwa [conj_map_one] at this
   set D : Subgroup X := ⨆ (g : X) (_ : g ∈ A), J₁.map (MulAut.conj g).toMonoidHom with hD
   have hJ₁D : J₁ ≤ D := by
     have h := le_iSup₂_of_le (f := fun (g : X) (_ : g ∈ A) =>
       J₁.map (MulAut.conj g).toMonoidHom) 1 A.one_mem le_rfl
-    rwa [map_conj_one] at h
+    rwa [conj_map_one] at h
   have hDC : D ≤ Subgroup.centralizer (J : Set X) :=
-    iSup₂_le fun g hg _ hy => mem_centralizer_of_mem_of_ne hJ (isComponent_conj hc₁ g)
+    iSup₂_le fun g hg _ hy => mem_centralizer_of_mem_of_ne hJ (Sec4.dmr_conj_isComponent hc₁ g)
       (hne g hg).symm hy
   have hDJ₁ : D ≤ J₁ ⊔ Subgroup.centralizer (J₁ : Set X) := by
     refine iSup₂_le fun g _ => ?_
@@ -120,22 +116,22 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
     · rw [hg]
       exact le_sup_left
     · exact le_sup_of_le_right fun y hy =>
-        mem_centralizer_of_mem_of_ne hc₁ (isComponent_conj hc₁ g) (Ne.symm hg) hy
+        mem_centralizer_of_mem_of_ne hc₁ (Sec4.dmr_conj_isComponent hc₁ g) (Ne.symm hg) hy
   have hAD : A ≤ Subgroup.normalizer (D : Set X) := by
     have hle : ∀ a' ∈ A, D.map (MulAut.conj a').toMonoidHom ≤ D := by
       intro a' ha'
       rw [Subgroup.map_le_iff_le_comap]
       refine iSup₂_le fun g hg => ?_
-      rw [← Subgroup.map_le_iff_le_comap, map_conj_map_conj]
+      rw [← Subgroup.map_le_iff_le_comap, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
       exact le_iSup₂_of_le (f := fun (g : X) (_ : g ∈ A) =>
         J₁.map (MulAut.conj g).toMonoidHom) (a' * g) (A.mul_mem ha' hg) le_rfl
     intro a' ha'
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     refine le_antisymm (hle a' ha') ?_
     have h1 := Subgroup.map_mono (f := (MulAut.conj a').toMonoidHom) (hle a'⁻¹ (A.inv_mem ha'))
-    rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h1
-  have hAp : IsPGroup 3 A := isPGroup_of_pow_three hA3
-  have hmod := Sec6.card_inf_centralizer_modEq hAp hAD
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, mul_inv_cancel, conj_map_one] at h1
+  have hAp : IsPGroup 3 A := isPGroup_of_pow hA3
+  have hmod := LocalAnalysis.UniquenessCase.PartTwo.Sixteen24.card_inf_centralizer_modEq hAp hAD
   have h3D : 3 ∣ Nat.card D := h3₁.trans (Subgroup.card_dvd_of_le hJ₁D)
   have h3C : 3 ∣ Nat.card ↥(D ⊓ Subgroup.centralizer (A : Set X)) :=
     Nat.modEq_zero_iff_dvd.mp (hmod.trans (Nat.modEq_zero_iff_dvd.mpr h3D))
@@ -149,7 +145,7 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
   have hwA : (w : X) ∈ A := hF3 _ w.2.2 hw3
   have hwe : (w : X) ∈ Subgroup.zpowers e := hAJ ⟨hwA, hDC w.2.1⟩
   have he3 : e ^ 3 = 1 := hA3 e he
-  have heW : e ∈ Subgroup.zpowers (w : X) := mem_zpowers_of_mem_zpowers he3 hwe hw1
+  have heW : e ∈ Subgroup.zpowers (w : X) := mem_zpowers_of_mem_zpowers_of_ne_one he3 hwe hw1
   have heD : e ∈ D := (Subgroup.zpowers_le.mpr w.2.1) heW
   have he1 : e ≠ 1 := by
     rintro rfl
@@ -200,8 +196,8 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
       (sup_le (sup_le (Subgroup.zpowers_le.mpr he) (Subgroup.zpowers_le.mpr hbA))
         (Subgroup.zpowers_le.mpr ha)) (by rw [h27, h27'])
   obtain ⟨h01, h02, h12⟩ := orbit_ne (hA3 a ha) hmove
-  have hc₂ := isComponent_conj hc₁ (a ^ 1)
-  have hc₃ := isComponent_conj hc₁ (a ^ 2)
+  have hc₂ := Sec4.dmr_conj_isComponent hc₁ (a ^ 1)
+  have hc₃ := Sec4.dmr_conj_isComponent hc₁ (a ^ 2)
   set δ := diagHom hc₁ h01 h02 h12 with hδ
   have hδinj : Function.Injective δ := diagHom_injective hc₁ h01 h02 h12 hZ₁
   have hne1 : J.map (MulAut.conj x).toMonoidHom ≠ J := hJ₁J
@@ -211,11 +207,11 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
     have hu1 : (u : X) ∈ Subgroup.centralizer (J : Set X) :=
       mem_centralizer_of_mem_of_ne hJ hc₁ hJ₁J.symm u.2
     have hu2 : a ^ 1 * (u : X) * (a ^ 1)⁻¹ ∈ Subgroup.centralizer (J : Set X) :=
-      mem_centralizer_of_mem_of_ne hJ (isComponent_conj hc₁ (a ^ 1))
-        (hne _ (A.pow_mem ha 1)).symm (conj_mem_map u.2 _)
+      mem_centralizer_of_mem_of_ne hJ (Sec4.dmr_conj_isComponent hc₁ (a ^ 1))
+        (hne _ (A.pow_mem ha 1)).symm (conj_mem_conjMap u.2 _)
     have hu3 : a ^ 2 * (u : X) * (a ^ 2)⁻¹ ∈ Subgroup.centralizer (J : Set X) :=
-      mem_centralizer_of_mem_of_ne hJ (isComponent_conj hc₁ (a ^ 2))
-        (hne _ (A.pow_mem ha 2)).symm (conj_mem_map u.2 _)
+      mem_centralizer_of_mem_of_ne hJ (Sec4.dmr_conj_isComponent hc₁ (a ^ 2))
+        (hne _ (A.pow_mem ha 2)).symm (conj_mem_conjMap u.2 _)
     have hJc : δ u ∈ Subgroup.centralizer (J : Set X) := by
       rw [hδ, diagHom_apply]
       exact mul_mem (mul_mem hu1 hu2) hu3
@@ -223,8 +219,8 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
     have hδa : δ u ∈ Subgroup.centralizer ({a} : Set X) := by
       rw [hδ, diagHom_apply]
       exact diag_mem_centralizer (hA3 a ha)
-        (commute_of_ne hc₁ hc₂ h01 u.2 (conj_mem_map u.2 _))
-        (commute_of_ne hc₁ hc₃ h02 u.2 (conj_mem_map u.2 _))
+        (ComponentClassification.GSThmB.HConfig.commute_of_isComponent hc₁ hc₂ h01 u.2 (conj_mem_conjMap u.2 _))
+        (ComponentClassification.GSThmB.HConfig.commute_of_isComponent hc₁ hc₃ h02 u.2 (conj_mem_conjMap u.2 _))
     have hδb : δ u ∈ Subgroup.centralizer ({b} : Set X) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hJc b hbJ).symm
@@ -277,7 +273,7 @@ theorem conj_mem_normalizer_of_component_inf (hJ : IsComponent J)
   have hδu₀e : δ u₀ ∈ Subgroup.zpowers e := hAJ ⟨hF3 _ hu₀A (hδ3 u₀ hu₀3), hu₀J⟩
   have hδv₀e : δ v₀ ∈ Subgroup.zpowers e := hAJ ⟨hF3 _ hv₀A (hδ3 v₀ hv₀3), hv₀J⟩
   have hδu₀1 : δ u₀ ≠ 1 := fun h => hu₀1 (hδinj (h.trans (map_one δ).symm))
-  have heu : e ∈ Subgroup.zpowers (δ u₀) := mem_zpowers_of_mem_zpowers he3 hδu₀e hδu₀1
+  have heu : e ∈ Subgroup.zpowers (δ u₀) := mem_zpowers_of_mem_zpowers_of_ne_one he3 hδu₀e hδu₀1
   have hvu : δ v₀ ∈ Subgroup.zpowers (δ u₀) := (Subgroup.zpowers_le.mpr heu) hδv₀e
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvu
   apply hv₀u₀

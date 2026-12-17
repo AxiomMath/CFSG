@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112a
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.KDOutUsers
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Levels
 public import CFSG.LocalAnalysis.GL83PartI.I713.Final
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -52,7 +53,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ}
 theorem S9Cat2Inputs.toS9CatInputs
     {m : ℕ} (hp : p ∈ Mu G m) (h : S9Cat2Inputs G p) :
     S9CatInputs G p :=
-  ⟨input18_3_4_holds, h.i264, h.i91, h.i147, k3NotChev2At_holds, h.i264b, i712At_holds G p,
+  ⟨HardMathSupport.Solomon.Coordinator.input18_3_4_holds, h.i264, h.i91, h.i147, k3NotChev2At_holds, h.i264b, i712At_holds G p,
     h.list93, h.i137, i71SL34At_holds G, h.i264_3, h.i264b_3, i712At_holds G 3, h.list93_3,
     h.i137_3, lBalanceAt_holds G 3 Nat.prime_three, h.i269, h.i117, h.rank23, h.hy94,
     lBalanceAt_holds G p hp.1.1, h.i145, i321UsedAt_holds p, GL83.I713.i_7_13_1_holds, h.i141,

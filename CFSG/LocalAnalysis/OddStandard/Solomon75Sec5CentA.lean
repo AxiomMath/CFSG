@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentTrans
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentMirror
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -13,26 +16,6 @@ open scoped commutatorElement
 section Aux
 
 variable {X : Type} [Group X]
-
-theorem exists_pow_mul_eq_of_normalizes {P : Subgroup X} {o w : X} (ho : o ∈ P)
-    (hw : w ∈ normalizer (P : Set X)) (m : ℕ) : ∃ p ∈ P, (o * w) ^ m = p * w ^ m := by
-  induction m with
-  | zero => exact ⟨1, P.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨p, hp, h⟩ := ih
-    refine ⟨p * (w ^ m * o * (w ^ m)⁻¹), P.mul_mem hp ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.1 ((normalizer (P : Set X)).pow_mem hw m) o).1 ho
-    · rw [pow_succ, h, pow_succ]; group
-
-theorem exists_pow_two_mem_of_mem_sup {P W : Subgroup X} (hWP : W ≤ normalizer (P : Set X))
-    (hW : IsPGroup 2 ↥W) {v : X} (hv : v ∈ P ⊔ W) : ∃ k : ℕ, v ^ (2 ^ k) ∈ P := by
-  obtain ⟨o, ho, w, hw, hov⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing P W hWP v).1 hv
-  subst hov
-  obtain ⟨k, hk⟩ := hW ⟨w, hw⟩
-  have hk' : w ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨p, hp, h⟩ := exists_pow_mul_eq_of_normalizes ho (hWP hw) (2 ^ k)
-  exact ⟨k, by rw [h, hk', mul_one]; exact hp⟩
 
 end Aux
 
@@ -115,7 +98,7 @@ theorem commutator_image_central {n : ℕ} (hn : 5 ≤ n) {A E₁ 𝒪 W : Subgr
   have hTp : IsPGroup 2 ↥(T.map ψ) := by
     intro g
     obtain ⟨_, ⟨t, ht, rfl⟩⟩ := g
-    obtain ⟨k, hk⟩ := exists_pow_two_mem_of_mem_sup hW𝒪 hW (hTV t ht)
+    obtain ⟨k, hk⟩ := pow_two_mem_of_sup hW𝒪 hW (hTV t ht)
     refine ⟨k, ?_⟩
     have htk : t ^ (2 ^ k) ∈ R := ⟨T.pow_mem ht _, hk⟩
     have : ψ (t ^ (2 ^ k)) ∈ R.map ψ := ⟨_, htk, rfl⟩
@@ -159,10 +142,10 @@ theorem commutator_decomp_of_mirror {s r : X} {Zs : Subgroup X} (hsZs : s ∈ Zs
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 L with h𝒪
   have hLC : L ≤ centralizer ({r} : Set X) := LPlusIn_le _
   have hCn : centralizer ({r} : Set X) ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf L)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two L)
   have hsC : s ∈ centralizer ({r} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hrs.symm
   have hx' : x ∈ 𝒪 ⊔ (normalizer (Zs : Set X) ⊓ L) := by rw [← hL34]; exact hx
-  obtain ⟨o, ho, y, hy, hxy⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing 𝒪
+  obtain ⟨o, ho, y, hy, hxy⟩ := (mem_sup_of_normalizing 𝒪
     (normalizer (Zs : Set X) ⊓ L) (fun y hy => hCn (hLC hy.2)) x).1 hx'
   have hw'Zs : y * s * y⁻¹ ∈ Zs := (Subgroup.mem_normalizer_iff.1 hy.1 s).1 hsZs
   have hw'C : y * s * y⁻¹ ∈ centralizer ({r} : Set X) :=
@@ -183,7 +166,7 @@ theorem sec5_a_of_centralizes (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
   have hr2s : r ^ 2 = 1 := by rw [sq]; exact hr2
   have hr2' : orderOf r = 2 := orderOf_eq_prime hr2s hr1
   have hsAj : s ∈ normalizer (Aj : Set X) :=
-    mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs Aj hAj)
+    Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs Aj hAj)
   set M : AhatModel X n Aj := AhatModel.ofCover hAj.2 with hM
   have hperm : M.perm s hsAj ≠ 1 := by
     intro h1
@@ -224,7 +207,7 @@ theorem sec5_a_of_centralizes (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
     le_antisymm le_top (hcov₀.ge.trans (sup_le_sup_right (Subgroup.subgroupOf_mono Aj hE₀E₁) _))
   set 𝒪 : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({r} : Set X))) with h𝒪
   have hCn : centralizer ({r} : Set X) ≤ normalizer (𝒪 : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   have hsC : s ∈ centralizer ({r} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hrs.symm
   have hE₁L : ∀ x ∈ E₁, x ∈ LPlusIn (centralizer ({r} : Set X)) := fun x hx => hx.2
   have hE₁𝒪 : E₁ ≤ normalizer (𝒪 : Set X) := fun x hx =>

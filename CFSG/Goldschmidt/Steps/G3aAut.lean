@@ -3,6 +3,7 @@ module
 public import CFSG.Goldschmidt.Steps.G3aBorel
 import CFSG.Goldschmidt.Steps.GoldTypeBender
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -224,15 +225,6 @@ theorem map_eq_sylowCenter
 
 end Quasisimple
 
-theorem exists_sylow_of_fusionIsSylowIn {G : Type} [Group G] {T X : Subgroup G}
-    (hTX : fusionIsSylowIn 2 T X) : ∃ P : Sylow 2 X, (P : Subgroup X) = T.subgroupOf X := by
-  obtain ⟨hTX, hT, hmax⟩ := hTX
-  refine ⟨⟨T.subgroupOf X, hT.comap_subtype, fun {Q} hQ hTQ => ?_⟩, rfl⟩
-  have h1 := hmax (Q.map X.subtype) (Subgroup.map_subtype_le Q) (hQ.map X.subtype) fun s hs =>
-    ⟨⟨s, hTX hs⟩, hTQ (show (⟨s, hTX hs⟩ : X) ∈ T.subgroupOf X from hs), rfl⟩
-  rw [← h1]
-  exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective Q).symm.le
-
 end G3a
 
 open G3a CFSG.ComponentClassification.AschbacherToolkit.Bender in
@@ -352,7 +344,7 @@ theorem G33 : S_G33 := by
   rw [hP'] at hs'
   obtain ⟨s, hs, rfl⟩ := hs'
   have hψ : MulAut.conjNormal (α * (s : G))⁻¹ = (1 : MulAut L) := by
-    apply CFSG.GorensteinWalter.perfect_central_automorphism_eq ⟨hLq.1⟩
+    apply perfect_central_automorphism_eq ⟨hLq.1⟩
     intro x
     rw [MulAut.one_apply, ← QuotientGroup.ker_mk' (Subgroup.center L), MonoidHom.mem_ker]
     have e1 : (MulAut.conjNormal (α * (s : G))⁻¹ x : L) = s⁻¹ * φ x * s := by

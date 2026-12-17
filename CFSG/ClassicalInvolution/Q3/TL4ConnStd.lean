@@ -8,7 +8,6 @@ namespace CFSG.ClassicalInvolution.Q3.TL4
 
 open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
-open CFSG.ClassicalInvolution.Asc77.Thompson (le_normalizer_biSup_of_acts)
 open CFSG.ClassicalInvolution.Asc77.T8 (normalizer_le_sigmaNorm)
 open CFSG.ClassicalInvolution.Disconnected (DConnected DEdgeless)
 
@@ -46,14 +45,14 @@ theorem TightLargeHypR.exists_std8 (hL : TightLargeHypR r n Y Rd Sd z) {J : Subg
   have hK : tightCore Rd ∈ CoreAssembly.conjClass (tightCore Rd) :=
     CoreAssembly.mem_conjClass_self _
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := id hJ
-  have hTJ' : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTJ' : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := exists_sylow_normalized hTJ'.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set Y) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := Sec6Gen.exists_invariant_mem_etaSet hΩ S
   have hSN : (S : Subgroup Y) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup Y) : Set Y) :=
-    le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U,
     { large := hL
       hJ := hJ

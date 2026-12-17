@@ -9,11 +9,8 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35BlockD4
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35BlockSL
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.K35PlaneD4
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFiveStructure

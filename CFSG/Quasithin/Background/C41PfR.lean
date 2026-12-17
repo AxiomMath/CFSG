@@ -13,38 +13,6 @@ open Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.Symplec
 
 variable {K : Type} [Field K]
 
-theorem exists_sl2_mulVec_e0 {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ g : SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      ext i
-      fin_cases i <;> simp [h0, h1]
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [det_fin_two, h1]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [det_fin_two, h0]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec_eq {v w : Fin 2 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ g : SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) *ᵥ v = w := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_e0 hv
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_e0 hw
-  refine ⟨b * a⁻¹, ?_⟩
-  have hinv : ((a⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v =
-      ![1, 0] := by
-    rw [← ha, Matrix.mulVec_mulVec]
-    have e : ((a⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
-        (a : Matrix (Fin 2) (Fin 2) K) = 1 :=
-      congrArg Subtype.val (inv_mul_cancel a)
-    rw [e, Matrix.one_mulVec]
-  have e2 : ((b * a⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-      (b : Matrix (Fin 2) (Fin 2) K) * ((a⁻¹ : SpecialLinearGroup (Fin 2) K) :
-        Matrix (Fin 2) (Fin 2) K) := rfl
-  rw [e2, ← Matrix.mulVec_mulVec, hinv, hb]
-
 theorem mem_isoFlag_of_fixed_rad_one [Finite K] [CharP K 2] (hK4 : ∃ s : Finset K, s.card = 4)
     {δ : Kˣ} (hδ : (δ : K) ≠ 1) {w : Fin 2 ⊕ Fin 2 → K}
     (hR : ∀ r ∈ rad (K := K) 1, spMat r *ᵥ w = w) : w ∈ isoFlag 2 K 2 := by
@@ -190,7 +158,7 @@ theorem isParabolic2_map_top [Finite G] {K P : Subgroup G} {X : Type} [Group X]
     (hP : IsParabolic2 K P) : IsParabolic2 (⊤ : Subgroup X) ((P.subgroupOf K).map α) := by
   obtain ⟨hPK, S, hS, hSP⟩ := hP
   have hrange : α.range = ⊤ := MonoidHom.range_eq_top.mpr hα
-  have hSyl := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS α
+  have hSyl := A38c7.isSylowTwoOf_map_hom_range hS α
   rw [hrange] at hSyl
   refine ⟨le_top, _, hSyl, ?_⟩
   rintro y ⟨-, hyN⟩

@@ -42,7 +42,7 @@ theorem mem_zStar_kz_of_isConj_of_mem_cSec_of_even
   have hy'T' : y' ∈ T := hy'T
   have hK' : IsRigidOfType fullQ x K' := by
     have hcx : c * x * c⁻¹ = x :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec4.conj_fix_of_mem_centralizer hc
+      t_conj_of_mem_C hc
     have h := isRigidOfType_conj (Q := fullQ)
       (show IsRigidOfType fullQ x K from hK) c
     rwa [hcx] at h
@@ -50,7 +50,7 @@ theorem mem_zStar_kz_of_isConj_of_mem_cSec_of_even
     hconj.trans (isConj_iff.2 ⟨c, rfl⟩)
   have hysec' : y' ∈ centralizerSection K' (pPrimeCoreOf 2 K') := by
     simpa only [K', y', CFSG.GH74.GLS.Stage1.Thm2.Recip.cSec] using
-      CFSG.GH74.GLS.Bg.Pu5.conj_mem_cSec_cmap (K := K) (x := y) hysec c
+      IVK.Lifted.mem_cSec_cmap (K := K) (x := y) hysec c
   have hy'Z : y' ∈ zStar (Kz fullQ x) :=
     (mem_inf_zStar_kz_of_isConj_of_mem_cSec_of_even
       (G := G) (fullQ := fullQ)

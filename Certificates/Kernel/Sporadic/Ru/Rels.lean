@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Bridge.VecSurj
-public import CFSG.Sporadic.Presentation.RuExact
 public import Certificates.Data.CFSGNative.Bridge.SurjD
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Kernel.CosetJ.RuTab
@@ -14,6 +13,7 @@ public import Certificates.Kernel.Sporadic.ON2.GenWords
 public meta import Certificates.Data.CFSGNative.Bridge.SurjD
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -94,7 +94,7 @@ theorem wordProd_natLetK : ∀ v : List (Nat × Bool), (∀ l ∈ v, l.1 < 3) �
     have e : natLetK (k, s) = (k + 2, s) := (natLetK_of_ne (by
       have e' : natLetK (k, s) = Bool.rec (motive := fun _ => Nat × Bool) badLet
           (Nat.add k 2, s) (Nat.blt k 7) := rfl
-      rw [e', blt_true (by omega)]
+      rw [e', CFSG.blt_t (by omega)]
       intro h'
       have := congrArg Prod.fst h'
       simp [badLet] at this

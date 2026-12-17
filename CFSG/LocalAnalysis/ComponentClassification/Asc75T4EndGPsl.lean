@@ -184,7 +184,7 @@ theorem exists_conj_eq_mul {t r : G} (ht : IsOverlapInv Q t) (hrQ : r ∈ Q)
   set ψ := M.psi with hψ
   obtain ⟨hpgl, hpsl⟩ := M.outerDiagonal hE ht
   have hrpsl : ψ rb ∈ pGammaL2PSLRange M.F :=
-    (M.mem_sup_centralizer_iff rb).mp (mem_sup_left hrL)
+    (M.mem_sup_centralizer_iff rb).mp (Subgroup.mem_sup_left hrL)
   have hprod_pgl : ψ (tb * rb) ∈ pGammaL2PGLRange M.F := by
     rw [map_mul]
     exact mul_mem hpgl (M.pslRange_le_pglRange hrpsl)

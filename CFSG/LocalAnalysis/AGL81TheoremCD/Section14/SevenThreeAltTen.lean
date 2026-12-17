@@ -7,6 +7,9 @@ import CFSG.GroupTheory.ConjNormalFaithful
 import CFSG.LocalAnalysis.ComponentClassification.Sol78AltCentralizer
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactAutAlt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenInner
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
@@ -43,14 +46,9 @@ private lemma index_le_ten_of_perm_nine_quotient {Hs : Subgroup X}
   refine Nat.le_of_mul_le_mul_right (c := 362880) ?_ (by norm_num)
   omega
 
-private lemma card_alternating_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  have : Nontrivial (Fin 10) := Fin.nontrivial_iff_two_le.mpr (by norm_num)
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
 private lemma card_mulAut_alternating_ten :
     Nat.card (MulAut (alternatingGroup (Fin 10))) = Nat.factorial 10 :=
-  CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.card_mulAut_alternatingGroup_eq_factorial
+  OddStandard.AltStdSec.SwapPartner.card_mulAut_alternatingGroup
     10 (by norm_num) (by norm_num)
 
 private lemma alternating_ten_not_isPGroup_two :
@@ -58,7 +56,7 @@ private lemma alternating_ten_not_isPGroup_two :
   intro h
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h
   have h3 : 3 ∣ Nat.card (alternatingGroup (Fin 10)) := by
-    rw [card_alternating_ten]
+    rw [card_alt_ten]
     norm_num
   rw [hn] at h3
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
@@ -131,7 +129,7 @@ theorem false_of_fstar_alternating_ten {L : Subgroup X}
       Nat.card_le_card_of_injective ψ hinj
     have hLcard : Nat.card ↥L = 1814400 := by
       rw [Nat.card_congr e.toEquiv]
-      exact card_alternating_ten
+      exact card_alt_ten
     have h9 : Nat.card (Equiv.Perm (Fin 9)) = 362880 := by
       rw [Nat.card_perm, Nat.card_fin]
       norm_num

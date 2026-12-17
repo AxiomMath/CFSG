@@ -25,7 +25,7 @@ theorem exists_rgroup_of_field_u (h : UnitaryFieldData r f K) {n : ℕ} (hn : 3 
         MulAut (StatedProj (StatedSU n (r ^ f) K))) x) ∈ E := by
   have : CharP K r := h.charP
   obtain ⟨w, hw0, hww, hφw⟩ := exists_isotropic_prime h hn
-  obtain ⟨b, hb0, hb⟩ := exists_bar_eq_neg h
+  obtain ⟨b, hb0, hb⟩ := Generic.S45.Uni.exists_bar_neg h
   set W := Submodule.span K {w} with hW
   have horth : ∀ y ∈ W, stdHermForm h n w y = 0 := by
     intro y hy
@@ -74,7 +74,7 @@ theorem ord3_psu4 (h : UnitaryFieldData r f K) (hr3 : r ≠ 3)
       rfl
     obtain ⟨W, ⟨w, hwW, hw0⟩, hiso, hAW, hAW'⟩ :=
       exists_isotropic_invariant_four h hr3 A.2 c.ne_zero hA3
-    obtain ⟨b, hb0, hb⟩ := exists_bar_eq_neg h
+    obtain ⟨b, hb0, hb⟩ := Generic.S45.Uni.exists_bar_neg h
     have hww : stdHermForm h 4 w w = 0 := hiso w hwW w hwW
     refine ⟨uElatImage W, ?_, isPGroup_uElatImage W, fun x hx =>
       uConjAut_mem_uElatImage h hn1 A hAW hAW' hx⟩
@@ -92,7 +92,7 @@ theorem ord3_psu4 (h : UnitaryFieldData r f K) (hr3 : r ≠ 3)
       rw [← hαeq] at this
       exact this
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      unitary_prime_descent_char h hn hq Nat.prime_three (by norm_num) a' ha' φ hσa hφord
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq Nat.prime_three (by norm_num) a' ha' φ hσa hφord
     have hαh : α = uConjAut h hn1 M * uFieldAut h hn1 φ * (uConjAut h hn1 M)⁻¹ := by
       have h1 : a' = primeFormConjHom h ((1 : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) M *
           primeFormFieldHom h isPrimeFormGram_one φ *

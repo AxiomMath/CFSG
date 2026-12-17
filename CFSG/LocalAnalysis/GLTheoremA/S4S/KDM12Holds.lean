@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanThreeCoverSpor
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.M12CoverRow
 public import CFSG.GH74.KGroups.TwoM12Syl3
 public import CFSG.RankThree.PartTwo.Toolkit.M12Clause
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S4S.Inputs
 
 public section
 
@@ -12,19 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 
-
-private theorem nonempty_native_of_catalogIs {S : Type} [Group S] (h : catalogIs S isM12) :
-    Nonempty (S ≃* ↥CFSG.Blueprint.NativeSporadic.M12) := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  cases i with
-  | cyclic p hp => exact (hi : False).elim
-  | alternating n hn => exact (hi : False).elim
-  | lie j => exact (hi : False).elim
-  | sporadic s =>
-    have hs : s = TauCeti.SporadicName.M12 := hi
-    subst hs
-    obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M12.nonempty_mulEquiv
-    exact ⟨f.trans b.symm⟩
 
 private theorem card_le_nine_mulAut_native
     (R : Subgroup (MulAut ↥CFSG.Blueprint.NativeSporadic.M12)) (hR : IsElemAbelian 3 R) :

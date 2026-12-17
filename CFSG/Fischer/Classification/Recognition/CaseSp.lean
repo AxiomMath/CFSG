@@ -3,6 +3,9 @@ module
 public import CFSG.Fischer.Classification.Recognition.SpUBasic
 public import CFSG.Fischer.Classification.Skeleton
 public import CFSG.Fischer.Classification.Symplectic.OrthoGenSymplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,22 +15,6 @@ open CFSG.Open Matrix
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem add_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem add_self_vec {ι : Type} (z : ι → ZMod 2) : z + z = 0 := by
-  funext i
-  exact add_self_zmod2 (z i)
-
-theorem eq_of_add_eq_zero_zmod2 {a c : ZMod 2} (h : a + c = 0) : a = c := by
-  revert a c
-  decide
-
-theorem eq_one_of_ne_zero_zmod2 {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a
-  decide
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)}
 
@@ -70,19 +57,13 @@ theorem b_act_left {g : SpH b} {v : ι → ZMod 2} (hg : act g v = v) (x : ι �
   exact b_act_act g x v
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem b_symm (halt : ∀ x, b x x = 0) (x y : ι → ZMod 2) : b x y = b y x := by
-  have h := halt (x + y)
-  simp only [map_add, LinearMap.add_apply, halt x, halt y, zero_add, add_zero] at h
-  exact (eq_of_add_eq_zero_zmod2 h).symm
-
-omit [Fintype ι] [DecidableEq ι] in
 theorem exists_b_eq_one (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
     {v : ι → ZMod 2} (hv : v ≠ 0) : ∃ y, b y v = 1 := by
   by_contra h
   apply hv
   refine hnd v fun y => ?_
   by_contra hy
-  exact h ⟨y, by rw [b_symm halt]; exact eq_one_of_ne_zero_zmod2 hy⟩
+  exact h ⟨y, by rw [b_symm halt]; exact zmod_two_eq_one hy⟩
 
 noncomputable def QSp (b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)) (v : ι → ZMod 2) :
     Subgroup (SpH b) where
@@ -103,7 +84,7 @@ noncomputable def QSp (b : LinearMap.BilinForm (ZMod 2) (ι → ZMod 2)) (v : ι
     obtain ⟨c, hc⟩ := hg (act g⁻¹ y) (by rw [b_act_left hv', hy])
     rw [act_act_inv] at hc
     refine ⟨c, ?_⟩
-    calc act g⁻¹ y = act g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_vec, add_zero]
+    calc act g⁻¹ y = act g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_pi, add_zero]
       _ = y + c • v := by rw [← hc]
 
 theorem pow_four_eq_one {g : SpH b} {v : ι → ZMod 2} (hgv : act g v = v)
@@ -111,31 +92,31 @@ theorem pow_four_eq_one {g : SpH b} {v : ι → ZMod 2} (hgv : act g v = v)
   have h2 : ∀ x, ∃ e : ZMod 2, act g (act g x) = x + e • v := by
     intro x
     have ha : b (act g x + x) v = 0 := by
-      rw [map_add, LinearMap.add_apply, b_act_left hgv, add_self_zmod2]
+      rw [map_add, LinearMap.add_apply, b_act_left hgv, two_add_self]
     obtain ⟨e, he⟩ := hg _ ha
     refine ⟨e, ?_⟩
     have hx : act g x = x + (act g x + x) := by
-      rw [add_comm x, add_assoc, add_self_vec, add_zero]
+      rw [add_comm x, add_assoc, add_self_pi, add_zero]
     calc act g (act g x) = act g (x + (act g x + x)) := by rw [← hx]
       _ = (x + (act g x + x)) + (act g x + x + e • v) := by rw [act_add, ← hx, he]
       _ = x + e • v + ((act g x + x) + (act g x + x)) := by abel
-      _ = x + e • v := by rw [add_self_vec, add_zero]
+      _ = x + e • v := by rw [add_self_pi, add_zero]
   refine act_ext fun x => ?_
   obtain ⟨e, he⟩ := h2 x
   have h4 : act (g ^ 4) x = act g (act g (act g (act g x))) := by
     simp only [pow_succ, pow_zero, one_mul, act_mul]
   rw [h4, he, act_add, act_add, act_smul, act_smul, hgv, hgv, he, act_one, add_assoc,
-    add_self_vec, add_zero]
+    add_self_pi, add_zero]
 
 section Transvection
 
 variable (halt : ∀ x, b x x = 0)
 
 noncomputable def tr (w : ι → ZMod 2) : SpH b :=
-  ⟨sympTransvectionGL b halt w, sympTransvectionGL_mem_fischerMatrixGroup w⟩
+  ⟨sympTransvectionGL b halt w, sympTransvectionGL_mem_fischerMatrixGroup_aux w⟩
 
 theorem act_tr (w x : ι → ZMod 2) : act (tr halt w) x = x + b x w • w :=
-  sympTransvectionGL_mulVec w x
+  sympTransvectionGL_mulVec_aux w x
 
 theorem act_tr_mul_tr {v w : ι → ZMod 2} (hw : b w v = 0) {y : ι → ZMod 2} (hy : b y v = 0) :
     act (tr halt w * tr halt (w + v)) y = y + b y w • v := by
@@ -145,7 +126,7 @@ theorem act_tr_mul_tr {v w : ι → ZMod 2} (hw : b w v = 0) {y : ι → ZMod 2}
     LinearMap.smul_apply, hww, smul_zero, add_zero]
   calc y + b y w • (w + v) + b y w • w = y + b y w • v + (b y w • w + b y w • w) := by
         rw [smul_add]; abel
-    _ = y + b y w • v := by rw [add_self_vec, add_zero]
+    _ = y + b y w • v := by rw [add_self_pi, add_zero]
 
 theorem tr_mul_tr_mem_QSp {v w : ι → ZMod 2} (hw : b w v = 0) :
     tr halt w * tr halt (w + v) ∈ QSp b v := by
@@ -174,7 +155,7 @@ theorem act_eq_of_mem_centralizer {c : SpH b} (hc : c ∈ Subgroup.centralizer {
     apply hv
     rw [h0, zero_smul] at e'
     rw [← act_inv_act c v, e', act_zero]
-  · rw [e', eq_one_of_ne_zero_zmod2 h1, one_smul]
+  · rw [e', zmod_two_eq_one h1, one_smul]
 
 include ht in
 theorem QSp_le_centralizer : QSp b v ≤ Subgroup.centralizer {t} := by
@@ -208,23 +189,23 @@ theorem mem_QSp_of_commute {c : SpH b} (hc : c ∈ Subgroup.centralizer {t})
       ← act_mul (tr halt u), act_tr_mul_tr halt hu (by rw [b_act_left hcv, hy]),
       add_right_inj] at e
     have e' : b y u = b (act c y) u := smul_left_injective (ZMod 2) hv e
-    rw [hz, map_add, LinearMap.add_apply, ← e', add_self_zmod2]
+    rw [hz, map_add, LinearMap.add_apply, ← e', two_add_self]
   obtain ⟨y₀, hy₀⟩ := exists_b_eq_one halt hnd hv
   refine ⟨b z y₀, ?_⟩
   have hzv : z + b z y₀ • v = 0 := by
     refine hnd _ fun x => ?_
     have hx : b (x + b x v • y₀) v = 0 := by
       rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hy₀, smul_eq_mul,
-        mul_one, add_self_zmod2]
+        mul_one, two_add_self]
     have h := hzu _ hx
     rw [map_add, map_smul, smul_eq_mul] at h
     rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       b_symm halt v x]
     linear_combination h
   have hz' : z = b z y₀ • v := by
-    calc z = z + b z y₀ • v + b z y₀ • v := by rw [add_assoc, add_self_vec, add_zero]
+    calc z = z + b z y₀ • v + b z y₀ • v := by rw [add_assoc, add_self_pi, add_zero]
       _ = b z y₀ • v := by rw [hzv, zero_add]
-  calc act c y = z + y := by rw [hz, add_assoc, add_self_vec, add_zero]
+  calc act c y = z + y := by rw [hz, add_assoc, add_self_pi, add_zero]
     _ = y + b z y₀ • v := by
       conv_lhs => rw [hz']
       rw [add_comm]
@@ -260,8 +241,8 @@ theorem not_isComponentOf_case2 {G : Type} [Group G] {D : Set G}
     ¬ IsComponentOf K (Subgroup.centralizer ({d} : Set G)) := by
   intro hK
   obtain ⟨m, -, b, halt, hnd, φ, hφ⟩ := hN
-  have h := IsComponentOf.map_mulEquiv φ hK
-  rw [map_centralizer_singleton] at h
+  have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map φ hK
+  rw [Walter.map_centralizer_singleton_mulEquiv] at h
   exact SpU.Sp.not_isComponentOf_centralizer halt hnd ((hφ d).1 hd) _ h
 
 theorem componentOrder_case2 {G : Type} [Group G] [Finite G] {D : Set G} (_hH : Hyp G D)

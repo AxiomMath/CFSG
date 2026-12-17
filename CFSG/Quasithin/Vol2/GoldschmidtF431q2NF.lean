@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2NFAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -26,14 +28,14 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
   intro hconj
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
   have hQH : Q ≤ Subgroup.centralizer ({z} : Set G) := hQT.trans hT.1
-  have hzc : ∀ q ∈ Q, q * z = z * q := fun q hq => (mem_centralizer_singleton.1 (hQH hq)).symm
+  have hzc : ∀ q ∈ Q, q * z = z * q := fun q hq => (sixK_mem_cent_iff.1 (hQH hq)).symm
   set Q' := conjSub c Q with hQ'
   set T' := conjSub c T with hT'
   have hCeq : ∀ h : G, h ∈ Subgroup.centralizer ({v} : Set G) ↔
       c⁻¹ * h * c ∈ Subgroup.centralizer ({z} : Set G) := by
     intro h
     rw [← hc]
-    exact mem_centralizer_conj
+    exact EvenSporadicStandard.HNRecog.HaradaModel.mem_centralizer_conj_singleton_iff
   have hCT : IsSylowTwoOf T' (Subgroup.centralizer ({v} : Set G)) := by
     have h1 := F7.isSylowTwoOf_conj hT c
     have h2 : conjSub c (Subgroup.centralizer ({z} : Set G)) =
@@ -61,8 +63,8 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
     · left; rw [h]; group
     · right; rw [h, hc]
   obtain ⟨a, haQ, b, hbQ, hav, hbv, hab⟩ := hpair
-  have haC : a ∈ Subgroup.centralizer ({v} : Set G) := mem_centralizer_singleton.2 hav.symm
-  have hbC : b ∈ Subgroup.centralizer ({v} : Set G) := mem_centralizer_singleton.2 hbv.symm
+  have haC : a ∈ Subgroup.centralizer ({v} : Set G) := sixK_mem_cent_iff.2 hav.symm
+  have hbC : b ∈ Subgroup.centralizer ({v} : Set G) := sixK_mem_cent_iff.2 hbv.symm
   set U : Subgroup G := Subgroup.closure ({a, b} : Set G) with hU
   have hUQ : U ≤ Q := by
     rw [hU, Subgroup.closure_le]
@@ -83,7 +85,7 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
   have hbT' : m⁻¹ * b * m ∈ T' :=
     mem_conjSub.1 (hUm (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
   have hT'card : Nat.card T' = 2 * Nat.card Q' := by
-    rw [hT', hQ', card_conjSub, card_conjSub, hTcard, hQcard]
+    rw [hT', hQ', GH74.QTGen4.DSGen4.dsa6_card_conjSub, GH74.QTGen4.DSGen4.dsa6_card_conjSub, hTcard, hQcard]
   have hQ'T' : Q' ≤ T' := conjSub_mono c hQT
   have hmz : m⁻¹ * z * m ∈ Q' := by
     have h1 := comm_mem_of_index_two hQ'T' hT'card _ haT' _ hbT'
@@ -98,7 +100,7 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
     rwa [e] at h1
   set H := Subgroup.centralizer ({z} : Set G) with hHdef
   set R : Subgroup G := Q' ⊓ H with hR
-  have hQ'card : Nat.card Q' = 32 := by rw [hQ', card_conjSub, hQcard]
+  have hQ'card : Nat.card Q' = 32 := by rw [hQ', GH74.QTGen4.DSGen4.dsa6_card_conjSub, hQcard]
   have hvne : ∀ q ∈ Q', q ∉ H → q * z * q⁻¹ * z⁻¹ = v := by
     intro q hq hqH
     rcases hQ'comm q hq z hzQ' with h | h
@@ -108,7 +110,7 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
       have h2 : q * z = z * q := by
         calc q * z = (q * z * q⁻¹) * q := by group
           _ = z * q := by rw [h1]
-      exact mem_centralizer_singleton.2 h2.symm
+      exact sixK_mem_cent_iff.2 h2.symm
     · exact h
   have hRcard : Nat.card Q' ≤ 2 * Nat.card R := by
     refine card_le_two_mul_inf_centralizer (c := z) (w := v) fun x hx => ?_
@@ -136,7 +138,7 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
     have hRD : R ≤ Q ⊓ Q' := le_inf hRQ inf_le_left
     have := Subgroup.card_le_of_le hRD
     omega
-  obtain ⟨r, hrR, hrQ⟩ := IsConcreteLE.not_le_iff_exists.1 hRnQ
+  obtain ⟨r, hrR, hrQ⟩ := not_le_iff_exists_mem_notMem.1 hRnQ
   have hR2 : IsPGroup 2 R :=
     (F7.isPGroup_conjSub (g := c) hT.2.1).to_le (inf_le_left.trans (conjSub_mono c hQT))
   obtain ⟨h, hhH, hRh⟩ := F7.isSylowTwoOf_exists_conj_le hT (inf_le_right : R ≤ H) hR2
@@ -146,7 +148,7 @@ theorem not_isConj_of_nf {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) {T Q : Subgro
     have := hQn h⁻¹ (H.inv_mem hhH) q hq
     simpa using this
   set T₁ := conjSub h T with hT₁
-  have hT₁card : Nat.card T₁ = 64 := by rw [hT₁, card_conjSub, hTcard]
+  have hT₁card : Nat.card T₁ = 64 := by rw [hT₁, GH74.QTGen4.DSGen4.dsa6_card_conjSub, hTcard]
   have hRQ_le : R ⊔ Q ≤ T₁ := sup_le hRh hQh
   have hRQcard : Nat.card (R ⊔ Q : Subgroup G) = 64 := by
     have hne : Q ≠ R ⊔ Q := by

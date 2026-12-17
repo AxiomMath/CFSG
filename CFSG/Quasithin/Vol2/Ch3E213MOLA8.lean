@@ -24,7 +24,7 @@ theorem uni_commute_two (hF : Nat.card F = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 �
       ∀ a ∈ (rootU F p f).map θ, ∀ b ∈ (rootU F p f).map θ, a * b ≠ b * a →
       y * a = a * y → y * b = b * y →
       y ∈ Subgroup.centralizer (((rootU F p f).map θ : Subgroup E) : Set E) := by
-  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have hst := Models.isLongRootSU2_standard (K := F) (p := p) (f := f) (by norm_num : 2 ≤ 3)
   intro y hy
   rw [centralizer_map_eq_of_isLongRootSU2 hF hp hq (le_refl 3) hθ hker (Or.inl (by norm_num))
@@ -106,7 +106,7 @@ theorem uni_conj_inv (hF : Nat.card F = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ 
     ∀ t : E, orderOf t = 2 →
       ∃ g : E, t = g * θ (Models.rootInvSU F p f (n := 3) (by norm_num)) * g⁻¹ := by
   intro t ht
-  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : F) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   obtain ⟨y₀, rfl⟩ := hθ t
   have ht2 : θ y₀ * θ y₀ = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have hy₀ : y₀ * y₀ ∈ θ.ker := by rw [MonoidHom.mem_ker, map_mul, ht2]

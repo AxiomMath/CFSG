@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGen
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsGeneration
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -82,19 +86,6 @@ theorem conjugate_le_centralizer_of_le_centralizer {B : Subgroup G}
     _ = h⁻¹ * (y * x) * h⁻¹⁻¹ := by rw [hc]
     _ = h⁻¹ * y * h⁻¹⁻¹ * (h⁻¹ * x * h⁻¹⁻¹) := by group
 
-theorem isQuasisimple_map_conj (hq : CFSG.Open.IsQuasisimple A) (g : G) :
-    CFSG.Open.IsQuasisimple (A.map (MulAut.conj g).toMonoidHom) := by
-  let e : A ≃* A.map (MulAut.conj g).toMonoidHom :=
-    A.equivMapOfInjective _ (MulAut.conj g).injective
-  obtain ⟨hp, hs⟩ := hq
-  have hc : (center A).map (e : A →* A.map (MulAut.conj g).toMonoidHom) =
-      center (A.map (MulAut.conj g).toMonoidHom) :=
-    map_center_eq e
-  refine ⟨?_, (QuotientGroup.congr _ _ e hc).symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← map_top_of_surjective (e : A →* A.map (MulAut.conj g).toMonoidHom) e.surjective,
-    ← map_commutator, hp]
-
 theorem isQuasisimple_conjugate (hq : CFSG.Open.IsQuasisimple A) (h : G) :
     CFSG.Open.IsQuasisimple (CFSG.conjugate A h) :=
   isQuasisimple_map_conj hq h⁻¹
@@ -102,8 +93,8 @@ theorem isQuasisimple_conjugate (hq : CFSG.Open.IsQuasisimple A) (h : G) :
 theorem map_conj_conjugate_eq (h t : G) :
     (CFSG.conjugate A h).map (MulAut.conj (h⁻¹ * t * h)).toMonoidHom =
       CFSG.conjugate (A.map (MulAut.conj t).toMonoidHom) h := by
-  rw [CFSG.conjugate, CFSG.conjugate, F4Pilot.map_conj_map_conj_toMonoidHom,
-    F4Pilot.map_conj_map_conj_toMonoidHom, show h⁻¹ * t * h * h⁻¹ = h⁻¹ * t by group]
+  rw [CFSG.conjugate, CFSG.conjugate, Subgroup.map_conj_map_conj,
+    Subgroup.map_conj_map_conj, show h⁻¹ * t * h * h⁻¹ = h⁻¹ * t by group]
 
 theorem exists_surjective_conjugate_of_linearSwapDiag {S : Subgroup G}
     (hA : A.map (MulAut.conj t).toMonoidHom ≤ centralizer (A : Set G))
@@ -284,7 +275,7 @@ theorem conjugate_eq_of_map_conj_eq (hset : SeitzSetting G L) {m : ℕ} (hm : 2 
         ≤ (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom :=
           map_mono hAle
       _ = G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom :=
-          F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 htG₀
+          mem_normalizer_iff_map.1 htG₀
   have hle : CFSG.conjugate (G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom) h ≤
       G₁ ⊔ G₁.map (MulAut.conj t).toMonoidHom := by
     rw [CFSG.conjugate, Subgroup.map_sup]
@@ -373,8 +364,8 @@ theorem unique_of_swapFactors (hset : SeitzSetting G L) {m : ℕ} (hm : 2 ≤ m)
           Nat.card (CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h) := by
         rw [← hBconj, Subgroup.card_map_of_injective (MulAut.conj _).injective]
         exact hcardA
-      refine hnorm h (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hAA)
-        (F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.2 hBB) ?_ ?_
+      refine hnorm h (mem_normalizer_iff_map.2 hAA)
+        (mem_normalizer_iff_map.2 hBB) ?_ ?_
       · exact not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpA hcardA _
           (hBconj ▸ hAB)
       · exact not_mem_centralizer_of_conj_le_centralizer hset hOut htC ht hpB hcardB _
@@ -382,7 +373,7 @@ theorem unique_of_swapFactors (hset : SeitzSetting G L) {m : ℕ} (hm : 2 ≤ m)
     ·
       exfalso
       have hAB' : CFSG.conjugate (G₁.map (MulAut.conj t).toMonoidHom) h = CFSG.conjugate G₁ h :=
-        F4Pilot.map_conj_toMonoidHom_inj.1 (hBA'.trans hAA.symm)
+        Timmesfeld.RankOne.map_conj_inj.1 (hBA'.trans hAA.symm)
       rw [hAB'] at hAB
       exact hbA (by rw [← hpA, commutator_eq_bot_iff_le_centralizer.2 hAB])
   · exact conjugate_eq_of_map_conj_eq hset hm hK4 e htC ht hq h₁₂ hsup hδ hsurj h hswap

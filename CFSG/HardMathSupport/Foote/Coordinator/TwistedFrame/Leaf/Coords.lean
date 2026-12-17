@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxFrame
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.CoordsAuxCentral
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -16,24 +17,6 @@ set_option linter.unusedSectionVars false
 namespace TwCoordsAux
 
 open CoordsAux
-
-theorem rootSubgroup_le_frame {τ : Tag} {K : Type} [Field K] [Finite K] {w : WeylGroup τ}
-    (D : LangLevi τ K w) {S : Set (Fin τ.rank → ℤ)} {β : Fin τ.rank → ℤ} (hβS : β ∈ S)
-    (hg : D.g ∈ Subgroup.normalizer (rootSubgroup τ D.L β : Set (ModGL τ D.L))) :
-    rootSubgroup τ K β ≤ D.frame S := by
-  intro x hx
-  unfold LangLevi.frame
-  rw [Subgroup.mem_inf, Subgroup.mem_comap]
-  refine ⟨rootSubgroup_le_adjointGroup β hx, ?_⟩
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, inv_inv]
-  obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
-  rw [baseChangeGL_pinnedX]
-  have h1 := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) _).1
-    (mem_rootSubgroup.2 ⟨algebraMap K D.L c, rfl⟩ :
-      pinnedX τ D.L β (algebraMap K D.L c) ∈ rootSubgroup τ D.L β)
-  rw [inv_inv] at h1
-  exact Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβS h1)
 
 theorem Uθ_le_X₁ (c : TwClass) {K : Type} [Field K] [Finite K] (D : LangLevi c.tag K c.w) :
     Uθ c.tag K ≤ c.X₁ D :=
@@ -57,32 +40,6 @@ theorem κ_inv {q : ModGL c.tag K} (hq : q ∈ Qθ c.tag K) : κ D q⁻¹ = -κ 
   rw [inv_mul_cancel, κ_one] at h
   exact eq_neg_of_add_eq_zero_left h.symm
 
-theorem smul_mem_Bset_iff {β : Fin c.tag.rank → ℤ} (hβ : β ∈ Deg1 c.tag) :
-    c.w • β ∈ Bset c ↔ β ∈ Bset c := by
-  have hw := w_smul_highRoot c
-  have hβr : IsRoot c.tag β := (CoordAux.mem_Deg1.1 hβ).1
-  have hwβ : c.w • β ∈ Deg1 c.tag :=
-    CoordAux.mem_Deg1.2 ⟨IsRoot.smul hβr c.w, by
-      rw [degθ_smul_of_fix hw]
-      exact (CoordAux.mem_Deg1.1 hβ).2⟩
-  unfold Bset
-  simp only [Set.mem_ofPred_eq]
-  rw [w_smul_mem_S₁_iff c hβr]
-  exact ⟨fun h => ⟨hβ, h.2⟩, fun h => ⟨hwβ, h.2⟩⟩
-
-open Classical in
-theorem isSig_pB {ε : (Fin c.tag.rank → ℤ) → D.L} {v : (Fin c.tag.rank → ℤ) → D.L}
-    (hv : IsSig D ε v) :
-    IsSig D ε (fun β => if β ∈ Bset c then v β else 0) := by
-  classical
-  refine ⟨fun β hβ => ?_, fun β hβ => ?_⟩
-  · dsimp only
-    rw [ite_eq_right (fun h => hβ h.1)]
-  · dsimp only
-    by_cases hB : β ∈ Bset c
-    · rw [ite_eq_left hB, ite_eq_left ((smul_mem_Bset_iff c hβ).2 hB), hv.2 β hβ]
-    · rw [ite_eq_right hB, ite_eq_right (fun h => hB ((smul_mem_Bset_iff c hβ).1 h)), map_zero, mul_zero]
-
 open Classical in
 theorem isSig_pM {ε : (Fin c.tag.rank → ℤ) → D.L} {v : (Fin c.tag.rank → ℤ) → D.L}
     (hv : IsSig D ε v) :
@@ -94,8 +51,8 @@ theorem isSig_pM {ε : (Fin c.tag.rank → ℤ) → D.L} {v : (Fin c.tag.rank �
     simp
   · dsimp only
     by_cases hB : β ∈ Bset c
-    · rw [ite_eq_left hB, ite_eq_left ((smul_mem_Bset_iff c hβ).2 hB), map_zero, mul_zero]
-    · rw [ite_eq_right hB, ite_eq_right (fun h => hB ((smul_mem_Bset_iff c hβ).1 h)), hv.2 β hβ]
+    · rw [ite_eq_left hB, ite_eq_left ((CoordsAux.smul_mem_Bset_iff c hβ).2 hB), map_zero, mul_zero]
+    · rw [ite_eq_right hB, ite_eq_right (fun h => hB ((CoordsAux.smul_mem_Bset_iff c hβ).1 h)), hv.2 β hβ]
 
 end TwCoordsAux
 
@@ -174,7 +131,7 @@ theorem twCoords (c : TwClass) (K : Type) [Field K] [Finite K] (hK : c.minQ ≤ 
       obtain ⟨q, hq, rfl⟩ := (heisCoord_spec c.tag K).surj f hf
       have hsig := CoordsAux.κ_isSig D hw hε' hq
       obtain ⟨qS, hqS, hκS⟩ := CoordsAux.exists_lift D hw hε'
-        (TwCoordsAux.isSig_pB c D hsig)
+        (CoordsAux.isSig_pB c D hsig)
       obtain ⟨qM, hqM, hκM⟩ := CoordsAux.exists_lift D hw hε'
         (TwCoordsAux.isSig_pM c D hsig)
       have hqSX : qS ∈ X := (hRsupp qS hqS).2 fun β hβ => by

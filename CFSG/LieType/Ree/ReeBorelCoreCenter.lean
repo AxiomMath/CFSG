@@ -128,3 +128,21 @@ theorem ree_Borel_core_center
 end ReeTag
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExcHypII
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem finiteReeFixedGroup_eq_reeFixed
+    (m : ℕ) :
+    ReeTag.F4.finiteReeFixedGroup K m = reeFixed ReeTag.F4 K m := by
+  apply map_injective (adjointGroup ReeTag.F4.tag K).subtype_injective
+  change ReeTag.F4.reeGamma K m = _
+  rw [ReeTag.reeGamma_eq_reeFixedGroup, reeFixedGroup_eq_map_reeFixed]
+
+end CFSG.ComponentClassification.RankTwoExcHypII

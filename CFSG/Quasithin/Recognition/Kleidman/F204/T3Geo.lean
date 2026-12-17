@@ -43,7 +43,7 @@ theorem Q1_le_mul_of_index4 {K : Subgroup G} (hKB : K ≤ bigB L1 L2 S) (hK2 : I
   have hbP2 : b ∈ P2 L1 L2 S := hBP2 hb
   have hQ1b : conjSub b (Q1 L1 L2 S) = Q1 L1 L2 S := conjSub_Q1 F hbP1
   have hQ2b : conjSub b (Q2 L1 L2 S) = Q2 L1 L2 S :=
-    conjSub_eq_of_mem_normalizer (P2_le_normalizer_Q2 L1 L2 S hbP2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P2_le_normalizer_Q2 L1 L2 S hbP2)
   have hQ1S'' : Q1 L1 L2 S ≤ S'' := by
     rw [← hQ1b]; exact conjSub_mono b F.Q1_le_S
   have hS''P : S'' ≤ P2 L1 L2 S := by
@@ -56,7 +56,7 @@ theorem Q1_le_mul_of_index4 {K : Subgroup G} (hKB : K ≤ bigB L1 L2 S) (hK2 : I
   have hidx4 : (S'' ⊓ Q2 L1 L2 S).relIndex S'' = 4 := by
     have e : S'' ⊓ Q2 L1 L2 S = conjSub b (S ⊓ Q2 L1 L2 S) := by
       rw [conjSub_inf, hQ2b]
-    rw [e, hS'', relIndex_conjSub, inf_comm]
+    rw [e, hS'', S152Fin.relIndex_conjSub, inf_comm]
     exact (Subgroup.inf_relIndex_right (H := Q2 L1 L2 S) (K := S)).trans (relIndex_Q2_S F)
   have hc1 := card_inf_of_relIndex h4
   have hc2 := card_inf_of_relIndex hidx4
@@ -97,7 +97,7 @@ theorem Qv_le_mul_of_index4 {x ε : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hx : vtype x
   have h4' : (K' ⊓ Q2 L1 L2 S).relIndex K' = 4 := by
     have e : K' ⊓ Q2 L1 L2 S = conjSub (g : G)⁻¹ (K ⊓ Qv x) := by
       rw [conjSub_inf, hQx, conjSub_conjSub_inv]
-    rw [e, hK', relIndex_conjSub]
+    rw [e, hK', S152Fin.relIndex_conjSub]
     exact h4
   have key := Q1_le_mul_of_index4 F hK'B hK'2 h4'
   intro q hq

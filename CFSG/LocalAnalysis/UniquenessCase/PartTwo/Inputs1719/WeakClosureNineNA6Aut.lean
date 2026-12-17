@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6DataAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.A6AutOrder8Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -49,16 +50,11 @@ theorem Ks_gens : ∀ D ∈ AutData.Ks, ∀ c ∈ D.K.gc,
   fun D hD c hc => decode_autL c (List.contains_iff_mem.mp
     (List.all_eq_true.mp ((List.all_eq_true.mp AutData.gens_ok) D hD) c hc))
 
-theorem factorization_1440 : (1440 : ℕ).factorization 2 = 5 := by
-  norm_num [Nat.factorization]
-
 theorem sylow : IsSylowIn 2 P0 A6Models.autA6 :=
   isSylowIn_of_card_eq P0_le_autA6 (by rw [card_P0, card_autA6, factorization_1440]; norm_num)
 
 theorem sup_eq : A6Models.psl29 ⊔ P0 = A6Models.autA6 :=
   sup_eq_of_card psl29_le_autA6 P0_le_autA6 card_psl29 card_P0 card_autA6 (by norm_num)
-
-theorem tFrob_sq : A6Models.tFrob * A6Models.tFrob = 1 := by decide +kernel
 
 theorem sq_mem : ∀ x ∈ A6Models.autA6, x * x ∈ A6Models.psl29 :=
   sq_mem_of_reps (reps := autRepsP) (by
@@ -66,10 +62,10 @@ theorem sq_mem : ∀ x ∈ A6Models.autA6, x * x ∈ A6Models.psl29 :=
       simp only [autRepsP, List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl | rfl | rfl
       · exact ⟨one_mem _, by simp⟩
-      · exact ⟨Out21.A6.tMul_mem_autA6, Out21.A6.tMul_sq_mem⟩
+      · exact ⟨DoubleA3.tMul_mem, Out21.A6.tMul_sq_mem⟩
       · exact ⟨Out21.A6.tFrob_mem_autA6, by
-          rw [tFrob_sq]; exact one_mem _⟩
-      · exact ⟨mul_mem Out21.A6.tMul_mem_autA6 Out21.A6.tFrob_mem_autA6, by
+          rw [CFSG.QuasithinUnique.A6Facts.tFrob_mul_self]; exact one_mem _⟩
+      · exact ⟨mul_mem DoubleA3.tMul_mem Out21.A6.tFrob_mem_autA6, by
           rw [← Out21.A6.tMulFrob_eq]; exact Out21.A6.tMulFrob_sq_mem⟩)
     fun x hx => (mem_autA6_iff_exists x).mp hx
 

@@ -258,7 +258,7 @@ theorem oddCoreIn_fixed_conjInvol_eq_bot (hF : Nat.card F = 3) {n : ℕ} (D : GL
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · exfalso
       apply hne
-      have : Subsingleton SL(0, F) := subsingleton_specialLinear_of_le_one (by omega)
+      have : Subsingleton SL(0, F) := ModelFacts.subsingleton_sl_of_le_one (by omega)
       exact MulEquiv.ext fun x => Subsingleton.elim _ _
     · exact hn
   obtain ⟨a, han, P, hP⟩ := exists_sl_conj_diagonal h2 hn hDm

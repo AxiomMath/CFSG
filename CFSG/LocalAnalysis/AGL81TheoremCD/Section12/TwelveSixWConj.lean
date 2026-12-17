@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveSixALeMThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,26 +12,6 @@ open CFSG.Open Subgroup
 section Distinct
 
 variable {G : Type} [Group G]
-
-private theorem eq_bot_of_inv_and_comm {W W' : Subgroup G} {t : G}
-    (hW : Nat.card W = 3) (hinv : ∀ w ∈ W, t * w * t⁻¹ = w⁻¹)
-    (hcomm : ∀ w ∈ W', t * w = w * t) (hle : W ≤ W') : W = ⊥ := by
-  refine le_bot_iff.mp ?_
-  intro w hw
-  have hweq : w = w⁻¹ := by
-    have h1 : t * w * t⁻¹ = w := by rw [hcomm w (hle hw)]; group
-    rw [hinv w hw] at h1
-    exact h1.symm
-  have hsq : w ^ 2 = 1 := by
-    rw [pow_two]
-    nth_rewrite 2 [hweq]
-    exact mul_inv_cancel w
-  have hdvd2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-  have hdvd3 : orderOf w ∣ 3 := by
-    have := Subgroup.orderOf_dvd_natCard W hw
-    rwa [hW] at this
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (by norm_num : Nat.Coprime 2 3) hdvd2 hdvd3)
 
 theorem IsE27InvConfig.W₁_ne_W₂ {V W₁ W₂ W₃ : Subgroup G} {t₁ t₂ t₃ : G}
     (h : IsE27InvConfig V W₁ W₂ W₃ t₁ t₂ t₃) : W₁ ≠ W₂ := by
@@ -69,21 +50,6 @@ section Conjugates
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {p : ℕ} {Q H : Subgroup G} {d : ℕ}
   {L₁ L₂ L₃ : Subgroup G} {n₁ n₂ n₃ : ℕ}
 
-omit [Finite G] in
-private theorem W_le_dV (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
-    D.W₁ ≤ D.V ∧ D.W₂ ≤ D.V ∧ D.W₃ ≤ D.V := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [D.cfg.join]; exact le_sup_left.trans le_sup_left
-  · rw [D.cfg.join]; exact le_sup_right.trans le_sup_left
-  · rw [D.cfg.join]; exact le_sup_right
-
-omit [Finite G] in
-private theorem W_le_blocks (D : TwelveSixIData H L₁ L₂ L₃ n₁ n₂ n₃) :
-    D.W₁ ≤ L₁ ∧ D.W₂ ≤ L₂ ∧ D.W₃ ≤ L₃ :=
-  ⟨D.le₁.trans (D.le_inf₁.trans inf_le_right),
-    D.le₂.trans (D.le_inf₂.trans inf_le_right),
-    D.le₃.trans (D.le_inf₃.trans inf_le_right)⟩
-
 private theorem map_conj_eq_of_le_block
     (hc : TwelveSixKCtx G M p Q H d L₁ L₂ L₃ n₁ n₂ n₃)
     {U : Subgroup G} (hU : IsPGroup 3 U) {u : G} (hu : u ∈ U)
@@ -112,8 +78,8 @@ private theorem W₁_map_conj_mem_other
     (hu : u ∈ U) (huV : u ∉ D.V) :
     D.W₁.map (MulAut.conj u).toMonoidHom = D.W₂ ∨
       D.W₁.map (MulAut.conj u).toMonoidHom = D.W₃ := by
-  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_dV D
-  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_blocks D
+  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_DV D
+  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_L D
   have hmem := TwelveFiveData.map_conj_mem hc.data (hUM hu) (by simp : L₁ ∈ _)
   have hne := hc.map_conj_ne_of_not_mem D hn hUM hU hVU hu huV (by simp : L₁ ∈ _)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
@@ -133,8 +99,8 @@ private theorem W₂_map_conj_mem_other
     (hu : u ∈ U) (huV : u ∉ D.V) :
     D.W₂.map (MulAut.conj u).toMonoidHom = D.W₁ ∨
       D.W₂.map (MulAut.conj u).toMonoidHom = D.W₃ := by
-  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_dV D
-  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_blocks D
+  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_DV D
+  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_L D
   have hmem := TwelveFiveData.map_conj_mem hc.data (hUM hu) (by simp : L₂ ∈ _)
   have hne := hc.map_conj_ne_of_not_mem D hn hUM hU hVU hu huV (by simp : L₂ ∈ _)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
@@ -154,8 +120,8 @@ private theorem W₃_map_conj_mem_other
     (hu : u ∈ U) (huV : u ∉ D.V) :
     D.W₃.map (MulAut.conj u).toMonoidHom = D.W₁ ∨
       D.W₃.map (MulAut.conj u).toMonoidHom = D.W₂ := by
-  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_dV D
-  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_blocks D
+  obtain ⟨hW1dV, hW2dV, hW3dV⟩ := W_le_DV D
+  obtain ⟨hW1L1, hW2L2, hW3L3⟩ := W_le_L D
   have hmem := TwelveFiveData.map_conj_mem hc.data (hUM hu) (by simp : L₃ ∈ _)
   have hne := hc.map_conj_ne_of_not_mem D hn hUM hU hVU hu huV (by simp : L₃ ∈ _)
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hmem

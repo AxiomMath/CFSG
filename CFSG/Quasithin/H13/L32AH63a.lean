@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AOddAvg
 public import CFSG.Quasithin.H13.VolIH5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.Quasithin.H6
 open scoped MatrixGroups
 
 @[expose] def zsm {M : Type} [Zero M] (c : ZMod 2) (x : M) : M := if c = 0 then 0 else x
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem zsm_add {M : Type} [AddGroup M] (h2 : ∀ m : M, m + m = 0) (a b : ZMod 2) (x : M) :
     zsm (a + b) x = zsm a x + zsm b x := by

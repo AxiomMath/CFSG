@@ -12,6 +12,7 @@ import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSpecial
 import CFSG.Quasithin.Recognition.St84.Gen.VertexIsoSylow
 public import CFSG.Quasithin.Recognition.St84.G24Vertex2Frame
 public import Certificates.Data.G24LinEq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -31,24 +32,6 @@ open CFSG.Quasithin.H.Q13 (om)
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G]
-
-private lemma mem_iff_of_restrict {G G' : Type*} [Group G] [Group G']
-    {P A : Subgroup G} {P' A' : Subgroup G'} (hA : A ≤ P) (ψ : ↥P ≃* ↥P')
-    (θ : ↥A ≃* ↥A') (hψ : ∀ a : ↥A, (ψ ⟨a, hA a.2⟩ : G') = θ a) (x : ↥P) :
-    (x : G) ∈ A ↔ (ψ x : G') ∈ A' := by
-  constructor
-  · intro hx
-    rw [show (ψ x : G') = θ ⟨x, hx⟩ from hψ ⟨x, hx⟩]
-    exact (θ ⟨x, hx⟩).2
-  · intro hx
-    let a : ↥A := θ.symm ⟨(ψ x : G'), hx⟩
-    have ha : (ψ ⟨a, hA a.2⟩ : G') = (ψ x : G') := by
-      rw [hψ a]
-      exact congrArg Subtype.val (θ.apply_symm_apply _)
-    have hxeq : (⟨a, hA a.2⟩ : ↥P) = x := ψ.injective (Subtype.ext ha)
-    have hxa : (x : G) = (a : G) := by rw [← hxeq]
-    rw [hxa]
-    exact a.2
 
 private theorem isQuotFrame_v2 [Finite G] {L1 L2 S : Subgroup G}
     (F : G24Frame2 L1 L2 S) (hD : G24LocalData L1 L2 S) {u : G} {n : Fin 4 → G}

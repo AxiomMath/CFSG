@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Data
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_T (hT₀ : ∃ T : Sylow 2 H, (T : Subgroup H) ≤ centralizer (h
   obtain ⟨T₀, hT₀⟩ := hT₀
   have hT₀W : (T₀ : Subgroup H) ≤ h.W := hT₀.trans (centralizer_le_normalizer _)
   have haM2 : h.aM * h.aM = 1 := Subtype.ext (Six.a_mul_a_self h.toHyp52)
-  obtain ⟨R₀, hR₀a⟩ := (isPGroup_zpowers_of_mul_self haM2).exists_le_sylow
+  obtain ⟨R₀, hR₀a⟩ := (isPGroup_two_zpowers_of_mul_self haM2).exists_le_sylow
   set R₀' : Subgroup H := (R₀ : Subgroup ↥h.M3).map h.M3.subtype with hR₀'
   have hR₀'M : R₀' ≤ h.M3 := map_subtype_le _
   have hR₀'W : R₀' ≤ h.W := hR₀'M.trans h.toHyp52.M3_le_normalizer
@@ -108,15 +110,15 @@ theorem exists_T (hT₀ : ∃ T : Sylow 2 H, (T : Subgroup H) ≤ centralizer (h
     intro e he
     rw [hmem]
     apply hwE
-    rw [mem_conjugate_iff, show w * (w⁻¹ * e * w) * w⁻¹ = e by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show w * (w⁻¹ * e * w) * w⁻¹ = e by group]
     exact he
   refine ⟨w • T₀, fun y hy => ?_, le_sup_right.trans hET,
-    hET (mem_sup_left ⟨h.aM, hR₀a (mem_zpowers _), rfl⟩), R₀, ?_⟩
+    hET (Subgroup.mem_sup_left ⟨h.aM, hR₀a (mem_zpowers _), rfl⟩), R₀, ?_⟩
   · rw [hmem] at hy
     have h1 := mul_mem (mul_mem hw (hT₀W hy)) (inv_mem hw)
     rwa [show w * (w⁻¹ * y * w) * w⁻¹ = y by group] at h1
   · have hle : (R₀ : Subgroup ↥h.M3) ≤ ((w • T₀ : Sylow 2 H) : Subgroup H).subgroupOf h.M3 :=
-      fun r hr => mem_subgroupOf.mpr (hET (mem_sup_left ⟨r, hr, rfl⟩))
+      fun r hr => mem_subgroupOf.mpr (hET (Subgroup.mem_sup_left ⟨r, hr, rfl⟩))
     exact le_antisymm hle (R₀.maximal_isPGroup.2 ((w • T₀).isPGroup.comap_subtype) hle)
 
 variable {d}

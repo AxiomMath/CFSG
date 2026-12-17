@@ -53,7 +53,7 @@ theorem centerOf_le_centralizer_of_card [Finite G] {L P S : Subgroup G} (hL : �
     CFSG.Quasithin.H13.NQCat.G2Rad.mem_normalizer_centerOf
       (le_normalizer_pCoreOf 2 P (hLP hℓ))
   have hcard : Nat.card (centerOf Q) ≤ 2 ^ f := by
-    rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective]
+    rw [SBd9.centerOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
     exact hZ
   have hpow : ∀ z : ↥(centerOf Q), z ^ 2 = 1 := by
     intro z
@@ -107,7 +107,7 @@ theorem isSpecialPow_radical_one_of_card {f : ℕ} (hK : Nat.card K = 2 ^ f) :
       coord (x : ModGL Tag.G2 K) = 0 := fun x => mem_N1_iff x.2
   have hZ : Subgroup.center ↥Q = (N1 : Subgroup (ModGL Tag.G2 K)).subgroupOf Q := by
     ext z
-    rw [Subgroup.mem_subgroupOf, ← centerOf_parabolicRadical_one, centerOf_eq_map_center]
+    rw [Subgroup.mem_subgroupOf, ← centerOf_parabolicRadical_one, SBd9.centerOf_eq_map]
     exact (Subgroup.mem_map_iff_mem Q.subtype_injective).symm
   have hC : commutator ↥Q = Subgroup.center ↥Q := by
     apply le_antisymm
@@ -122,7 +122,7 @@ theorem isSpecialPow_radical_one_of_card {f : ℕ} (hK : Nat.card K = 2 ^ f) :
     · intro z hz
       have h1 : (z : ModGL Tag.G2 K) ∈ ⁅Q, Q⁆ := by
         apply center_le_one
-        rw [← centerOf, centerOf_eq_map_center]
+        rw [← centerOf, SBd9.centerOf_eq_map]
         exact ⟨z, hz, rfl⟩
       rw [← Subgroup.map_subtype_commutator] at h1
       obtain ⟨w, hw, hwz⟩ := h1

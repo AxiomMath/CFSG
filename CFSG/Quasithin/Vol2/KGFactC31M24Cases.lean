@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactC31M24Nor
+import Certificates.Kernel.KGC31M24.Facts7216
 
 public section
 
@@ -15,10 +16,10 @@ open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 @[expose] def x11 : G₀ := elt w11
 @[expose] def x23 : G₀ := elt w23
 
-theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) a_ord5
-theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) a_ord7
-theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) a_ord11
-theorem orderOf_x23 : orderOf x23 = 23 := orderOf_elt (by norm_num) a_ord23
+theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M24.ord5
+theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M24.ord7
+theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M24.ord11
+theorem orderOf_x23 : orderOf x23 = 23 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M24.ord23
 
 theorem coe_pow_order {x : G₀} {q : ℕ} (hx : orderOf x = q) :
     (x : Equiv.Perm (Fin 24)) ^ q = 1 := by
@@ -43,7 +44,7 @@ theorem forall₂_cand {k : ℕ} (hk : k < 26) {l : ℕ} {v : Fin l → G₀}
       ((cand k : G₀) : Equiv.Perm (Fin 24)) * ((v i : G₀) : Equiv.Perm (Fin 24)) *
         ((cand k : G₀) : Equiv.Perm (Fin 24))⁻¹) := by
   have hc : Rep 24 (candT k) ((cand k : G₀) : Equiv.Perm (Fin 24)) := rep_elt _
-  have h := a_candInv
+  have h := CertificateChecks.KernelKGC31M24.candInv
   rw [List.all_eq_true] at h
   have hci := Rep.inv_of_invOK hc (h k (List.mem_range.mpr hk))
   exact forall₂_conjTab hbs hc hci
@@ -97,7 +98,7 @@ theorem orbSub_cases5
         forall₂_s16) (.cons (forall₂_cand (by norm_num) forall₂_o) (.cons (forall₂_cand
           (by norm_num) forall₂_o) (.cons (forall₂_cand (by norm_num) forall₂_o) (.cons
             (forall₂_cand (by norm_num) forall₂_o) .nil)))))))
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn24 a_orb5 hcands (List.mem_singleton_self _)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck GH74.GLS.C3.Layer1.Bk.M12.hn24 CertificateChecks.KernelKGC31M24.orb5 hcands (List.mem_singleton_self _)
     hT (rep_elt w5) hTt (by norm_num) (coe_pow_order orderOf_x5) hmove' hcomm'
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hcg
   rcases hcg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -179,7 +180,7 @@ theorem orbSub_cases7
       .cons (forall₂_cand (by norm_num) forall₂_u6) <|
       .cons (forall₂_cand (by norm_num) forall₂_u6) <|
       .nil
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn24 a_orb7 hcands (List.mem_singleton_self _)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck GH74.GLS.C3.Layer1.Bk.M12.hn24 CertificateChecks.KernelKGC31M24.orb7 hcands (List.mem_singleton_self _)
     hT (rep_elt w7) hTt (by norm_num) (coe_pow_order orderOf_x7) hmove' hcomm'
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hcg
   rcases hcg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
@@ -208,7 +209,7 @@ theorem not_bad11
     (hcomm : ∀ j < 11, t * (x11 ^ j * t * x11⁻¹ ^ j) = x11 ^ j * t * x11⁻¹ ^ j * t) : False := by
   obtain ⟨T, hT, hTt⟩ := exists_invTab ht
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove hcomm
-  exact false_of_actCheck hn24 a_act11 hT (List.mem_singleton_self _) (rep_elt w11) hTt hmove'
+  exact false_of_actCheck GH74.GLS.C3.Layer1.Bk.M12.hn24 CertificateChecks.KernelKGC31M24.act11 hT (List.mem_singleton_self _) (rep_elt w11) hTt hmove'
     hcomm'
 
 theorem not_bad23
@@ -216,7 +217,7 @@ theorem not_bad23
     (hcomm : ∀ j < 23, t * (x23 ^ j * t * x23⁻¹ ^ j) = x23 ^ j * t * x23⁻¹ ^ j * t) : False := by
   obtain ⟨T, hT, hTt⟩ := exists_invTab ht
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove hcomm
-  exact false_of_actCheck hn24 a_act23 hT (List.mem_singleton_self _) (rep_elt w23) hTt hmove'
+  exact false_of_actCheck GH74.GLS.C3.Layer1.Bk.M12.hn24 CertificateChecks.KernelKGC31M24.act23 hT (List.mem_singleton_self _) (rep_elt w23) hTt hmove'
     hcomm'
 
 end CFSG.Quasithin.KGC31.M24

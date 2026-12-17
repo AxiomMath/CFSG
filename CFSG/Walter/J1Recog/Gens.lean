@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1Recog.Local
 public import CFSG.Walter.J1Recog.A5Facts
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -66,14 +67,14 @@ theorem exists_gens : ∃ s u x : G, orderOf s = 2 ∧ s * X.n * s⁻¹ = X.n⁻
     rintro rfl
     exact X.t_not_inv_n hsn
   obtain ⟨u₀, hu₀, hu₀t, hu₀s, hu₀m⟩ := X.exists_u hs hsm hst
-  have hu₀2 : u₀ * u₀ = 1 := (orderOf_eq_two_iff.mp hu₀).1
+  have hu₀2 : u₀ * u₀ = 1 := (orderOf_two_iff.mp hu₀).1
   have hu₀inv : u₀⁻¹ = u₀ := inv_eq_of_mul_eq_one_right hu₀2
   obtain ⟨x₀, hx₀F, hx₀u, hx₀2, hx₀1, hx₀m⟩ : ∃ x₀ ∈ X.F, (x₀ = u₀ ∨ x₀ = X.t * u₀) ∧
       x₀ * x₀ = 1 ∧ x₀ ≠ 1 ∧ x₀ * X.m * x₀⁻¹ = X.m⁻¹ := by
     have hu₀C : u₀ ∈ Subgroup.centralizer ({X.t} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hu₀t
     rcases X.h.mem_centralizer_t.mp hu₀C with hF | hF
-    · exact ⟨u₀, hF, Or.inl rfl, hu₀2, (orderOf_eq_two_iff.mp hu₀).2, hu₀m⟩
+    · exact ⟨u₀, hF, Or.inl rfl, hu₀2, (orderOf_two_iff.mp hu₀).2, hu₀m⟩
     · refine ⟨X.t * u₀, hF, Or.inr rfl, ?_, ?_, ?_⟩
       · calc X.t * u₀ * (X.t * u₀) = X.t * (u₀ * X.t) * u₀ := by group
           _ = 1 := by rw [hu₀t, ← mul_assoc, X.t_mul_t, one_mul, hu₀2]
@@ -96,7 +97,7 @@ theorem exists_gens : ∃ s u x : G, orderOf s = 2 ∧ s * X.n * s⁻¹ = X.n⁻
   have hmk : ∀ j : ℕ, u₀ * X.m ^ j * u₀⁻¹ = (X.m⁻¹) ^ j := by
     intro j; rw [← conj_pow, hu₀m]
   refine ⟨s, u₀ * X.m ^ k, x₀ * X.m ^ k, hs, hsn, hsm, ?_, ?_, ?_, ?_, ?_, ?_, hk⟩
-  · refine orderOf_eq_two_iff.mpr ⟨?_, ?_⟩
+  · refine orderOf_two_iff.mpr ⟨?_, ?_⟩
     · calc u₀ * X.m ^ k * (u₀ * X.m ^ k) = (u₀ * X.m ^ k * u₀⁻¹) * X.m ^ k := by
             rw [hu₀inv]; group
         _ = 1 := by rw [hmk, inv_pow, inv_mul_cancel]

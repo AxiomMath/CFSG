@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgIso
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowCard
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating10
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -55,13 +57,6 @@ theorem congr_conjPerm {n : ℕ} (g τ : Perm (Fin n)) :
   rw [hs, conjPerm_apply, conjPerm_apply, conjPerm_apply, conjPerm_apply]
   group
 
-theorem isThreeCycle_dThree : dThree.IsThreeCycle := by
-  have h : dThree = swap (8 : Fin 10) 7 * swap 8 9 := by
-    rw [swap_comm]
-    rfl
-  rw [h]
-  exact isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
-
 theorem isThreeCycle_or_card_centralizer_le {τ : Perm (Fin 10)} (h3 : τ ^ 3 = 1) (h1 : τ ≠ 1) :
     τ.IsThreeCycle ∨ Nat.card (Subgroup.centralizer ({τ} : Set (Perm (Fin 10)))) ≤ 432 := by
   have hord : orderOf τ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
@@ -110,7 +105,7 @@ theorem mem_aSevenIn_iff {x : alternatingGroup (Fin 10)} :
     ((alternatingGroup (Fin 7)).equivMapOfInjective embedSeven embedSeven_injective).symm
 
 theorem card_aSevenIn : Nat.card aSevenIn = 2520 := by
-  rw [Nat.card_congr aSevenInEquiv.toEquiv, KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+  rw [Nat.card_congr aSevenInEquiv.toEquiv, card_altGroup (by norm_num)]
   decide
 
 theorem exists_of_mem_autFix_dThree {x : alternatingGroup (Fin 10)}
@@ -118,25 +113,6 @@ theorem exists_of_mem_autFix_dThree {x : alternatingGroup (Fin 10)}
     ∃ i : Fin 3, ∃ s ∈ alternatingGroup (Fin 7),
       (x : Perm (Fin 10)) = dThree ^ (i : ℕ) * embedSeven s :=
   exists_eq_of_commute_dThree_of_mem (mem_autFix_conjPerm_iff.mp hx) x.2
-
-theorem commutator_mul_mul_of_commute {G : Type*} [Group G] {d₁ d₂ e₁ e₂ : G}
-    (h₁₁ : Commute d₁ e₁) (h₁₂ : Commute d₁ e₂) (h₂₁ : Commute d₂ e₁) (h₂₂ : Commute d₂ e₂)
-    (hd : Commute d₁ d₂) :
-    ⁅d₁ * e₁, d₂ * e₂⁆ = ⁅e₁, e₂⁆ := by
-  have hab : (d₁ * e₁) * (d₂ * e₂) = (d₁ * d₂) * (e₁ * e₂) := by
-    rw [mul_assoc, ← mul_assoc e₁, h₂₁.symm.eq, mul_assoc, mul_assoc]
-  have hba : (d₂ * e₂) * (d₁ * e₁) = (d₁ * d₂) * (e₂ * e₁) := by
-    rw [mul_assoc, ← mul_assoc e₂, h₁₂.symm.eq, ← mul_assoc, ← mul_assoc, hd.eq, mul_assoc]
-  have hc : Commute (d₁ * d₂) (e₁ * e₂ * (e₂ * e₁)⁻¹) :=
-    ((h₁₁.mul_right h₁₂).mul_right (h₁₂.mul_right h₁₁).inv_right).mul_left
-      ((h₂₁.mul_right h₂₂).mul_right (h₂₂.mul_right h₂₁).inv_right)
-  rw [commutatorElement_def, commutatorElement_def,
-    show (d₁ * e₁) * (d₂ * e₂) * (d₁ * e₁)⁻¹ * (d₂ * e₂)⁻¹ =
-      ((d₁ * e₁) * (d₂ * e₂)) * ((d₂ * e₂) * (d₁ * e₁))⁻¹ by group, hab, hba]
-  calc d₁ * d₂ * (e₁ * e₂) * (d₁ * d₂ * (e₂ * e₁))⁻¹
-      = (d₁ * d₂) * (e₁ * e₂ * (e₂ * e₁)⁻¹) * (d₁ * d₂)⁻¹ := by group
-    _ = e₁ * e₂ * (e₂ * e₁)⁻¹ := by rw [hc.eq, mul_inv_cancel_right]
-    _ = e₁ * e₂ * e₁⁻¹ * e₂⁻¹ := by group
 
 theorem commutator_mem_aSevenIn {x y : alternatingGroup (Fin 10)}
     (hx : x ∈ autFix (conjPerm 10 dThree)) (hy : y ∈ autFix (conjPerm 10 dThree)) :
@@ -155,7 +131,7 @@ theorem commutator_mem_aSevenIn {x y : alternatingGroup (Fin 10)}
       ⁅(x : Perm (Fin 10)), (y : Perm (Fin 10))⁆ := by
     rw [commutatorElement_def, commutatorElement_def]
     rfl
-  rw [hcoe, hxs, hyt, commutator_mul_mul_of_commute (hcomm _ s) (hcomm _ t) (hcomm _ s)
+  rw [hcoe, hxs, hyt, commutatorElement_mul_mul_of_commute (hcomm _ s) (hcomm _ t) (hcomm _ s)
     (hcomm _ t) ((Commute.refl dThree).pow_pow _ _)]
   exact map_commutatorElement embedSeven s t
 
@@ -228,7 +204,7 @@ theorem pCore_two_autFix_dThree : CFSG.pCore 2 (autFix (conjPerm 10 dThree)) = �
     · exfalso
       rw [h] at hP7p
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP7p
-      rw [Subgroup.card_top, KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at hn
+      rw [Subgroup.card_top, card_altGroup (by norm_num)] at hn
       have h3 : 3 ∣ 2 ^ n := hn ▸ (by decide : 3 ∣ Nat.factorial 7 / 2)
       exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
   rw [eq_bot_iff]

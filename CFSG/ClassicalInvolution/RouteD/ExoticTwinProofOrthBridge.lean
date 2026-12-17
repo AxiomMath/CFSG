@@ -77,7 +77,7 @@ theorem TwinFamily.of_central (π : X →* Y) (hker : π.ker ≤ Subgroup.center
   obtain ⟨F, hF, hinj, hcomm, htw⟩ := hT
   refine ⟨fun i => (F i).map π, fun i => hmap _ (hF i), fun i j hij => ?_,
     fun i j hij => ?_, fun i j S' hS' => ?_⟩
-  · exact hinj (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf _ (hF i)) (hperf _ (hF j)) hij)
+  · exact hinj (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf _ (hF i)) (hperf _ (hF j)) hij)
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     rw [← map_mul, ← map_mul, hcomm i j hij x hx y hy]
   · obtain ⟨S, hS, rfl⟩ := hsurj S' hS'
@@ -87,7 +87,7 @@ theorem TwinFamily.of_central (π : X →* Y) (hker : π.ker ≤ Subgroup.center
       rw [Gaps.commutes_map_iff hker (hperf S hS)]
       constructor
       · rintro (h | h)
-        · exact Or.inl (ModelFacts.eq_of_map_eq_of_isPerfect π hker (hperf _ hS)
+        · exact Or.inl (StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker (hperf _ hS)
             (hperf _ (hF k)) h)
         · exact Or.inr h
       · rintro (h | h)
@@ -120,14 +120,14 @@ theorem spin_fund_correspondence (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).
     have key : (conjSub g R₀).map (spinAction Q) =
         fr₀.La.range.map (MulAut.conj (spinAction Q g)).toMonoidHom := by
       show (R₀.map (MulAut.conj g).toMonoidHom).map (spinAction Q) = _
-      rw [ModelFacts.map_conj_map, himg]
+      rw [k330c_map_conj_map, himg]
     rw [key]
     exact ⟨_, IsFundamental.conj hg (IsFundamental.of_frame fr₀)⟩
   · rintro L ⟨i, fr, rfl, -⟩
     obtain ⟨x, hx⟩ := ModelFacts.exists_spin_conj hodd hQ fr₀ fr hperp
     refine ⟨conjSub x R₀, hconj R₀ hR₀ x, ?_⟩
     show (R₀.map (MulAut.conj x).toMonoidHom).map (spinAction Q) = _
-    rw [ModelFacts.map_conj_map, himg, ModelFacts.La_range_eq_map_conj hx]
+    rw [k330c_map_conj_map, himg, ModelFacts.La_range_eq_map_conj hx]
 
 end Correspondence
 
@@ -261,11 +261,6 @@ section Models
 
 variable {p f : ℕ} [Fact p.Prime]
 
-private theorem commutator_self_eq {G : Type} [Group G] {R : Subgroup G} (h : R ≤ ⁅R, R⁆) :
-    ⁅R, R⁆ = R :=
-  le_antisymm (Subgroup.commutator_le.mpr fun _ ha _ hb =>
-    R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)) h
-
 theorem modelTwinClass_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n a : ℕ}
     (hadm : StatedLieAdmissible .POmegaOdd n p f) (ha : 2 ≤ a)
     (h : ModelTwinClass p .POmegaOdd n f a) : a = 2 := by
@@ -276,7 +271,7 @@ theorem modelTwinClass_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n a : ℕ}
     Gaps.fundPerfect_modelUniv hp2 trivial hadm (by omega)
   have hG : TwinFamily (fundSet (quadOdd n (GaloisField p f))) a :=
     TwinFamily.of_central (spinAction (quadOdd n (GaloisField p f)))
-      (ker_spinAction_le_center _) (fun R hR => commutator_self_eq (hperf R hR))
+      (ker_spinAction_le_center _) (fun R hR => eq_commutator_of_le (hperf R hR))
       (fundCorr_odd hp2 hq hadm).1 (fundCorr_odd hp2 hq hadm).2 hT
   have hdim : Module.finrank (GaloisField p f) (Fin n ⊕ Fin n ⊕ Unit → GaloisField p f) =
       2 * n + 1 := by
@@ -316,7 +311,7 @@ theorem modelTwinClass_plus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n a : ℕ}
         ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum n (GaloisField p f) hn3), ⁅R, R⁆ = R := by
       intro M hM hP
       subst hM
-      exact fun R hR => commutator_self_eq (hP R hR)
+      exact fun R hR => eq_commutator_of_le (hP R hR)
     exact key _ (ModelFacts.modelUniv_POmegaPlus hn3) hperf
   have hG : TwinFamily (fundSet (quadPlus n (GaloisField p f))) a :=
     TwinFamily.of_central (spinAction (quadPlus n (GaloisField p f)))
@@ -345,7 +340,7 @@ theorem modelTwinClass_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {n a : ℕ}
       (minusCoeffs p f).2)) a :=
     TwinFamily.of_central (spinAction (quadMinus n (GaloisField p f) (minusCoeffs p f).1
       (minusCoeffs p f).2)) (ker_spinAction_le_center _)
-      (fun R hR => commutator_self_eq (hperf R hR))
+      (fun R hR => eq_commutator_of_le (hperf R hR))
       (fundCorr_minus hp2 hq hadm).1 (fundCorr_minus hp2 hq hadm).2 hT
   have hdim : Module.finrank (GaloisField p f)
       (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → GaloisField p f) = 2 * (n - 1) + 2 := by

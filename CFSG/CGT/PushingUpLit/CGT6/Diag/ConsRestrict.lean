@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsBasic
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.M3Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -58,7 +60,7 @@ theorem center_eq_bot_of_equiv_sl2 {G : Type*} [Group G] {f : ℕ}
     (e : G ≃* Matrix.SpecialLinearGroup (Fin 2) (Fq f)) : Subgroup.center G = ⊥ := by
   have h1 : (Subgroup.center G).map e.toMonoidHom =
       Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (Fq f)) := Subgroup.map_center_eq e
-  rw [sl2_center_eq_bot] at h1
+  rw [center_sl_eq_bot] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp h1
 
 theorem two_pow_le_card_of_minInv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {K : Subgroup (MulAut V)}
@@ -68,7 +70,7 @@ theorem two_pow_le_card_of_minInv [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {K : Su
   have hcen : Subgroup.center ↥K = ⊥ := center_eq_bot_of_equiv_sl2 e
   set ρ := resW K W hW.2.1 with hρ
   have hker : ρ.ker = ⊥ := by
-    rcases normal_le_center_or_eq_top hq ρ.ker with h1 | h1
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq ρ.ker with h1 | h1
     · rwa [hcen, le_bot_iff] at h1
     · exfalso
       apply hW.1

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.EvenSporSuz.Sylow
 public import CFSG.Certificates.Kernel.Misc.Spec.F3Lanes
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -130,17 +132,12 @@ theorem nodup_of_incK {L : List (Nat × Nat)} (h : incK L = true) : (L.map Prod.
 
 theorem letQ_eq (y : Nat) (k : Nat → Bool) : letQ y k = k y := by cases y <;> rfl
 
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
 theorem ind_eq (a b : Nat) : ind a b = if a = b then 1 else 0 := by
   unfold ind
   by_cases h : a = b
   · subst h
     simp [Nat.beq_refl]
-  · simp [h, beq_false h]
+  · simp [h, nbeqF h]
 
 noncomputable abbrev sqN (L : List (Nat × Nat)) (x : Nat) : Nat := L.countP fun p => decide (mulF3 p.1 p.1 = x)
 
@@ -332,10 +329,6 @@ structure SylFacts (G GI : List Nat) (z x1 x2 : Nat) (R C TG : List Nat)
     (TG.getD k 0 = 1 ∨ TG.getD k 0 = 2) ∧
     mulF3 (R.getD k 0) (C.getD k 0) = mulF3 (C.getD k 0) (tgtL x1 x2 (TG.getD k 0))
 
-theorem getD_mem_of_lt {l : List Nat} {k : Nat} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem hk
-
 theorem syl_sound {G GI : List Nat} {z x1 x2 : Nat} {R C TG : List Nat}
     {ED OD : List (Nat × Nat)} {sz s1 s2 : List Nat}
     (hg : globK G GI z x1 x2 R C TG ED sz s1 s2 = true)
@@ -372,7 +365,7 @@ theorem syl_sound {G GI : List Nat} {z x1 x2 : Nat} {R C TG : List Nat}
   · intro p hp k hk
     have h := hall p hp
     simp only [elemK, Bool.and_eq_true, List.all_eq_true] at h
-    exact isSome_findK_treeOf (h.1.1.2 _ (getD_mem_of_lt (by omega)))
+    exact isSome_findK_treeOf (h.1.1.2 _ (getD_mem (by omega)))
   · rw [hcnt z sz hsz fun c hc' => (hch c hc').2.1, hsum]
   · rw [hcnt x1 s1 hs1 fun c hc' => (hch c hc').2.2.1, hsum1]
   · rw [hcnt x2 s2 hs2 fun c hc' => (hch c hc').2.2.2, hsum2]
@@ -380,13 +373,13 @@ theorem syl_sound {G GI : List Nat} {z x1 x2 : Nat} {R C TG : List Nat}
     have h := hall p hp
     simp only [elemK, Bool.and_eq_true] at h
     have hcov := h.2
-    simp only [hsq, Nat.beq_refl, beq_false hne1, beq_false hnez,
+    simp only [hsq, Nat.beq_refl, nbeqF hne1, nbeqF hnez,
       Bool.not_false, Bool.and_true, Bool.not_true, Bool.false_or] at hcov
     obtain ⟨v, hv⟩ := isSome_findK_treeOf hcov
     obtain ⟨-, hk, h', hh', he⟩ := hO _ _ hv rfl
     exact ⟨_, hk, h', hh', he⟩
   · intro k hk
-    have h := hcen _ (getD_mem_of_lt (by omega : k < G.length))
+    have h := hcen _ (getD_mem (by omega : k < G.length))
     exact ⟨h.1.1, h.1.2, h.2⟩
   · intro k hk
     obtain ⟨⟨⟨a, b⟩, c⟩, d⟩ := hreps k hk

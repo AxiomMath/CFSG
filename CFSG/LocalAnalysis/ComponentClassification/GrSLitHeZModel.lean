@@ -1,10 +1,11 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZStarCheck
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldFixSylowFacts
 public import CFSG.Sporadic.HeldB.OuterCent
-public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHe36Check
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGSLayer
+public import Certificates.Certificate22703
+public import Certificates.Certificate22704
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 
 public noncomputable section
 
@@ -19,8 +20,8 @@ section Outer
 
 theorem exists_twoA_comm_heAutU :
     ∃ v ∈ heP, v * heAutU = heAutU * v ∧ v ∈ Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-  obtain ⟨h2, h1, hf, -⟩ := heZStar_check
-  have hT : TabRep heZOuterTab (heOuterC1 * heOuterC1) := tabRep_comp_of_rep rep_heC1 rep_heC1
+  obtain ⟨h2, h1, hf, -⟩ := Certificates.certificate22704
+  have hT : TabRep heZOuterTab (heOuterC1 * heOuterC1) := Sporadic.SuzRecog.C1Model.tabRep_comp' rep_heC1 rep_heC1
   have hmem : heOuterC1 * heOuterC1 ∈ heP := mul_mem heOuterC1_mem heOuterC1_mem
   refine ⟨_, hmem, ?_, mem_conjClass_t0_of_tab hT hmem h2 h1 hf⟩
   rw [mul_assoc, heOuterC1_comm, ← mul_assoc, heOuterC1_comm, mul_assoc]
@@ -28,16 +29,16 @@ theorem exists_twoA_comm_heAutU :
 theorem exists_four_heOuterD :
     ∃ x₁ ∈ heOuterD, ∃ x₂ ∈ heOuterD, x₁ * x₁ = 1 ∧ x₂ * x₂ = 1 ∧ x₁ ≠ 1 ∧ x₂ ≠ 1 ∧
       x₁ ≠ x₂ ∧ x₁ * x₂ = x₂ * x₁ := by
-  obtain ⟨-, -, -, h11, h22, h1, h2, h12, hc, -⟩ := heZStar_check
+  obtain ⟨-, -, -, h11, h22, h1, h2, h12, hc, -⟩ := Certificates.certificate22704
   have r0 := rep_heD (j := 0) (by norm_num)
   have r2 := rep_heD (j := 2) (by norm_num)
   have m0 := heOuterDGen_mem_D 0 (by norm_num)
   have m2 := heOuterDGen_mem_D 2 (by norm_num)
-  have T1 : TabRep heZD1Tab (heOuterDGen 0 * heOuterDGen 0) := tabRep_comp_of_rep r0 r0
+  have T1 : TabRep heZD1Tab (heOuterDGen 0 * heOuterDGen 0) := Sporadic.SuzRecog.C1Model.tabRep_comp' r0 r0
   have TY : TabRep heZDYTab (heOuterDGen 0 * heOuterDGen 0 * heOuterDGen 2 * heOuterDGen 2) :=
-    tabRep_comp_of_rep (rep_comp T1.2 r2) r2
+    Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_comp T1.2 r2) r2
   set y := heOuterDGen 0 * heOuterDGen 0 * heOuterDGen 2 * heOuterDGen 2 with hy
-  have T2 : TabRep heZD2Tab (y * (y * y)) := tabRep_comp_of_rep TY.2 (rep_comp TY.2 TY.2)
+  have T2 : TabRep heZD2Tab (y * (y * y)) := Sporadic.SuzRecog.C1Model.tabRep_comp' TY.2 (rep_comp TY.2 TY.2)
   have hym : y ∈ heOuterD := mul_mem (mul_mem (mul_mem m0 m0) m2) m2
   refine ⟨_, mul_mem m0 m0, _, mul_mem hym (mul_mem hym hym), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact ((T1.comp T1).eq_iff TabRep.idTab).1 h11
@@ -55,7 +56,7 @@ section Sylow
 theorem sq_eq_one_of_comm_mod {x : Equiv.Perm (Fin 8330)} (hx : x ∈ hfT)
     (hc : ∀ j < 5, x * hfTL j = hfTL j * x ∨ x * hfTL j = heT1P * (hfTL j * x)) :
     x * x = 1 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, hS, -⟩ := heZStar_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, hS, -⟩ := Certificates.certificate22704
   set σ := hfPhiT ⟨x, hx⟩ with hσdef
   have hσ : σ ∈ genGroup 32 hfTTabs32 hfTGen32 := range_hfPhiT ▸ ⟨_, rfl⟩
   obtain ⟨t, ht, hrep⟩ := enumerates_genT32.complete σ hσ
@@ -113,7 +114,7 @@ theorem perm_apply_comm_of_comm {α : Type*} {S : Subgroup (Equiv.Perm α)} {z :
 
 theorem eq_one_of_comm_heD {z : Equiv.Perm (Fin 105)}
     (hz : ∀ d ∈ genGroup 105 heDGens heDPerm, z * d = d * z) : z = 1 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hT, hF, -⟩ := heZStar_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, hT, hF, -⟩ := Certificates.certificate22704
   have hzc : ∀ d ∈ genGroup 105 heDGens heDPerm, ∀ p, z (d p) = d (z p) :=
     perm_apply_comm_of_comm hz
   have hT' : ∀ x < 105, (heZU x)[0]! = x := by
@@ -186,17 +187,17 @@ theorem tabRep_heZUTab :
 
 theorem heGSU_mem_conjClass :
     (heGSU : Equiv.Perm (Fin 8330)) ∈ Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-  obtain ⟨-, -, -, -, hu1, -⟩ := heGS_layer_check
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := heZStar_check
+  obtain ⟨-, -, -, -, hu1, -⟩ := Certificates.certificate22701
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hf, -⟩ := Certificates.certificate22704
   exact mem_conjClass_t0_of_tab tabRep_heZUTab (mem_centralizerIn.mp heGSU.2).1
-    heGS36_check.2.2.2.2 hu1 hf
+    Certificates.certificate22703.2.2.2.2 hu1 hf
 
 theorem heGST0U_mem_conjClass :
     heGenPerm 0 * (heGSU : Equiv.Perm (Fin 8330)) ∈
       Sporadic.Schreier.conjClass heP (heGenPerm 0) := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hf, h2, h1⟩ := heZStar_check
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hf, h2, h1⟩ := Certificates.certificate22704
   have hT : TabRep heZT0UTab (heGenPerm 0 * (heGSU : Equiv.Perm (Fin 8330))) :=
-    tabRep_comp_of_rep (rep_heGen (by norm_num)) tabRep_heZUTab.2
+    Sporadic.SuzRecog.C1Model.tabRep_comp' (rep_heGen (by norm_num)) tabRep_heZUTab.2
   exact mem_conjClass_t0_of_tab hT
     (mul_mem (heGenPerm_mem (by norm_num)) (mem_centralizerIn.mp heGSU.2).1) h2 h1 hf
 

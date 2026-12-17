@@ -1,64 +1,11 @@
 module
 
 public import CFSG.GH74.BNPair.RootCalc
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.GH74.BNPair
-
-theorem intList_nodup (i j : ℤ) : (intList i j).Nodup := by
-  refine List.Nodup.map (fun a b h => ?_) List.nodup_range
-  have : (a : ℤ) = b := by simpa using h
-  exact_mod_cast this
-
-theorem intList_prod_pad {X : Type*} [Group X] {l a b r : ℤ}
-    (hl : l ≤ a) (ha : a ≤ b) (hb : b ≤ r) (f : ℤ → X) :
-    ((intList l r).map (fun k => if a ≤ k ∧ k ≤ b then f k else 1)).prod =
-      ((intList a b).map f).prod := by
-  classical
-  have happ : ∀ {x y z : ℤ}, x ≤ y + 1 → y ≤ z →
-      intList x z = intList x y ++ intList (y + 1) z := by
-    intro x y z h1 h2
-    apply List.ext_getElem
-    · simp only [intList, List.length_append, List.length_map, List.length_range]
-      omega
-    · intro t ht1 ht2
-      simp only [intList, List.length_map, List.length_range] at ht1 ht2 ⊢
-      by_cases ht : t < (y + 1 - x).toNat
-      · rw [List.getElem_append_left (by simpa using ht)]
-        simp
-      · rw [List.getElem_append_right (by simp; omega)]
-        simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
-        omega
-  have e1 : intList l r = intList l (a - 1) ++ (intList a b ++ intList (b + 1) r) := by
-    have h1 := happ (x := l) (y := a - 1) (z := r) (by omega) (by omega)
-    have h2 := happ (x := a) (y := b) (z := r) (by omega) hb
-    rw [show a - 1 + 1 = a by ring, h2] at h1
-    exact h1
-  rw [e1, List.map_append, List.map_append, List.prod_append, List.prod_append]
-  have hA : ((intList l (a - 1)).map
-      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
-    apply List.prod_eq_one
-    intro x hx
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-    have := mem_intList_iff.1 hk
-    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
-    simp [hk']
-  have hC : ((intList (b + 1) r).map
-      (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X))).prod = 1 := by
-    apply List.prod_eq_one
-    intro x hx
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hx
-    have := mem_intList_iff.1 hk
-    have hk' : ¬(a ≤ k ∧ k ≤ b) := by omega
-    simp [hk']
-  have hB : (intList a b).map (fun k => if a ≤ k ∧ k ≤ b then f k else (1 : X)) =
-      (intList a b).map f := by
-    apply List.map_congr_left
-    intro k hk
-    have := mem_intList_iff.1 hk
-    simp [this]
-  rw [hA, hC, hB, one_mul, mul_one]
 
 theorem exists_fun_of_mem_chainProd {X : Type*} [Group X] (A : ℤ → Subgroup X) :
     ∀ (l : List ℤ), l.Nodup → ∀ x ∈ chainProd A l,
@@ -91,14 +38,6 @@ theorem prod_mem_chainProd {X : Type*} [Group X] (A : ℤ → Subgroup X) (f : �
     exact Set.mem_mul.2 ⟨f k, h k (by simp), (l.map f).prod,
       prod_mem_chainProd A f l (fun k' hk' => h k' (by simp [hk'])), rfl⟩
 
-
-theorem list_prod_conj {G : Type*} [Group G] (g : G) (l : List G) :
-    (l.map (fun x => g * x * g⁻¹)).prod = g * l.prod * g⁻¹ := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.map_cons, List.prod_cons, ih, List.prod_cons]
-    group
 
 theorem list_prod_conj_inv_reverse {α : Type*} {G : Type*} [Group G] (g : G) (l : List α)
     (h : α → G) :

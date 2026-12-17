@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.LiftShellGl
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBadBlocks
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslBadEigen
 public import CFSG.RankThree.PartOne.KC.LinearNoninnerPlaneInner
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -50,31 +52,6 @@ theorem lift_commutator_scalar {n : ℕ} (hn : 3 ≤ n) {g h : GL (Fin n) K}
   exact ⟨ζ, hζ.symm⟩
 
 omit [Finite K] in
-theorem glA_scalar_apply {n : ℕ} (ν : Kˣ) (v : Fin n → K) :
-    ((glA (Matrix.GeneralLinearGroup.scalar (Fin n) ν) : LinearMap.GeneralLinearGroup K (Fin n → K)) :
-      Module.End K (Fin n → K)) v = (ν : K) • v := by
-  show (Matrix.toLin' ((Matrix.GeneralLinearGroup.scalar (Fin n) ν : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K)) v = (ν : K) • v
-  rw [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  funext i
-  rw [Matrix.mulVec_diagonal]
-  rfl
-
-omit [Finite K] in
-theorem injective_of_glUnit {W : Type*} [AddCommGroup W] [Module K W]
-    (u : LinearMap.GeneralLinearGroup K W) : Function.Injective (u : Module.End K W) := by
-  intro a b hab
-  have h1 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
-      ((u : Module.End K W) a) = a := by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-    rfl
-  have h2 : ((u⁻¹ : LinearMap.GeneralLinearGroup K W) : Module.End K W)
-      ((u : Module.End K W) b) = b := by
-    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel]
-    rfl
-  rw [← h1, ← h2, hab]
-
-omit [Finite K] in
 theorem commute_of_good {g h : GL (Fin 3) K}
     (hsq : Squarefree (minpoly K (glA g : Module.End K (Fin 3 → K)))) {f : K[X]}
     (hf : f ∈ primaryFactors (glA g : Module.End K (Fin 3 → K))) (hgood : IsGoodFactor g f)
@@ -101,8 +78,8 @@ theorem commute_of_good {g h : GL (Fin 3) K}
       show G (H v) = (ζ : K)⁻¹ • H (G v)
       have h2 : H (G v) = (ζ : K) • G (H v) := h1
       rw [h2, smul_smul, inv_mul_cancel₀ hz0, one_smul]
-    exact eigen_twist_false G (injective_of_glUnit _) (by simp) (M := H)
-      (injective_of_glUnit _) (μ := (ζ : K)⁻¹) (fun h1 => hz (inv_eq_one.1 h1)) key hc
+    exact eigen_twist_false G (unit_injective _) (by simp) (M := H)
+      (unit_injective _) (μ := (ζ : K)⁻¹) (fun h1 => hz (inv_eq_one.1 h1)) key hc
 
 omit [Finite K] in
 theorem twistfree_of_good {g : GL (Fin 3) K}
@@ -134,7 +111,7 @@ theorem twistfree_of_good {g : GL (Fin 3) K}
       have hZl : ∀ w, ((slGL 3 K z : LinearMap.GeneralLinearGroup K (Fin 3 → K)) :
           Module.End K (Fin 3 → K)) w = (c : K) • w := by
         intro w
-        rw [coe_slGL, Matrix.toLin'_apply, hzc, Matrix.scalar_apply]
+        rw [coe_slGL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hzc, Matrix.scalar_apply]
         funext i
         rw [Matrix.mulVec_diagonal]
         rfl
@@ -150,26 +127,10 @@ theorem twistfree_of_good {g : GL (Fin 3) K}
         simp only [Units.val_mul, mul_apply_eq_comp] at h4
         rw [hZl] at h4
         exact h4
-      exact eigen_twist_false G (injective_of_glUnit _) (by simp) (M := M)
-        (injective_of_glUnit _) (μ := (c : K)) hc1 key hc2
+      exact eigen_twist_false G (unit_injective _) (by simp) (M := M)
+        (unit_injective _) (μ := (c : K)) hc1 key hc2
   · rintro ⟨x, hx, rfl⟩
     rw [conjAut_proj, mem_fixSubgroup.1 (SetLike.mem_coe.1 hx)]
-
-theorem commutator_central_mul_left' {G : Type*} [Group G] {z a b : G} (hz : ∀ y, z * y = y * z) :
-    ⁅z * a, b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc z * a * b * (a⁻¹ * z⁻¹) * b⁻¹ = z * (a * b * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = (a * b * a⁻¹) * z * z⁻¹ * b⁻¹ := by rw [hz (a * b * a⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutator_central_mul_right' {G : Type*} [Group G] {z a b : G} (hz : ∀ y, z * y = y * z) :
-    ⁅a, z * b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def, _root_.mul_inv_rev]
-  calc a * (z * b) * a⁻¹ * (b⁻¹ * z⁻¹) = (a * z) * b * a⁻¹ * (b⁻¹ * z⁻¹) := by group
-    _ = (z * a) * b * a⁻¹ * (b⁻¹ * z⁻¹) := by rw [← hz a]
-    _ = z * (a * b * a⁻¹ * b⁻¹) * z⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z * z⁻¹ := by rw [hz (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem isSolvable_fixSub_of_no_good {g : GL (Fin 3) K}
     (hsq : Squarefree (minpoly K (glA g : Module.End K (Fin 3 → K))))
@@ -204,7 +165,7 @@ theorem isSolvable_fixSub_of_no_good {g : GL (Fin 3) K}
     set zb := slConjugation 3 K g xb * xb⁻¹ with hzbdef
     have hxa : slConjugation 3 K g xa = za * xa := by rw [hzadef]; group
     have hxb : slConjugation 3 K g xb = zb * xb := by rw [hzbdef]; group
-    rw [hxa, hxb, commutator_central_mul_left' (fun y => (Subgroup.mem_center_iff.mp hza y).symm),
+    rw [hxa, hxb, commutatorElement_central_mul_left_ch615 (fun y => (Subgroup.mem_center_iff.mp hza y).symm),
       commutator_central_mul_right' (fun y => (Subgroup.mem_center_iff.mp hzb y).symm)]
   set N : Subgroup ↥X := X₀.subgroupOf X with hN
   have : Group.IsSolvable ↥N :=

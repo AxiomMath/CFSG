@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaAut
 public import CFSG.ClassicalInvolution.Asc77.AscT3RAct
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,18 +26,6 @@ theorem conjAut_toGL (g : SL(2, F)) :
   rw [Q3T6.conjAut_apply, Q3T6.coe_conjSL, h1, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
     Matrix.SpecialLinearGroup.coe_GL_coe_matrix, MulAut.conj_apply,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-
-theorem units_eq_one_or_neg_one [Finite F] (hF : Nat.card F = 3) (u : Fˣ) : u = 1 ∨ u = -1 := by
-  have h2 : Nat.card Fˣ = 2 := by rw [Nat.card_units, hF]
-  have hu : u ^ 2 = 1 := by
-    have := pow_card_eq_one' (G := Fˣ) (x := u)
-    rwa [h2] at this
-  have hu' : (u : F) * (u : F) = 1 := by
-    have := congrArg (fun x : Fˣ => (x : F)) hu
-    simpa [pow_two] using this
-  rcases mul_self_eq_one_iff.mp hu' with h | h
-  · exact Or.inl (Units.ext h)
-  · exact Or.inr (Units.ext (by rw [Units.val_neg, Units.val_one]; exact h))
 
 theorem mul_inv_mem_inn_of_not_inn [Finite F] (hF : Nat.card F = 3) {α β : MulAut SL(2, F)}
     (hα : α ∉ (MulAut.conj : SL(2, F) →* MulAut SL(2, F)).range)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.GMS78RuSM.MulCode
 import CFSG.Certificates.Kernel.GMS78RuP.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,7 +17,7 @@ private theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ 
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ n ih =>
     have : allN (n + 1) f = andB (f n) (allN n f) := rfl
-    rw [this, P117.andB_iff, ih]
+    rw [this, SortTree.andB_true_iff, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
@@ -31,7 +34,7 @@ private theorem sZipAll_iff (g : Nat → Nat → Bool) :
       ∀ i < U.length, g (U.getD i 0) (K.getD i 0) = true
   | [], K => ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | u :: U, K => by
-    rw [sZipAll_cons, P117.andB_iff, sZipAll_iff g U K.tail]
+    rw [sZipAll_cons, SortTree.andB_true_iff, sZipAll_iff g U K.tail]
     constructor
     · rintro ⟨h0, h⟩ i hi
       cases i with
@@ -50,17 +53,6 @@ private theorem sAllPairs_iff (f : Nat → Nat → Nat → Nat → Bool) (U K : 
   unfold sAllPairs
   simp only [sZipAll_iff]
 
-private theorem mem_getD {L : List Nat} {u : Nat} (hu : u ∈ L) :
-    ∃ i < L.length, L.getD i 0 = u := by
-  obtain ⟨i, hi, h⟩ := List.mem_iff_getElem.1 hu
-  exact ⟨i, hi, by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]; exact h⟩
-
-private theorem getD_mem {L : List Nat} {i : Nat} (hi : i < L.length) : L.getD i 0 ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
-  exact List.getElem_mem hi
-
-private theorem bf {b : Bool} (h : ¬ b = true) : b = false := by simpa using h
-
 private theorem sKey_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ n : Nat,
     sKey m n u =
       ((List.range n).filter fun p => m p u == m u p).length +
@@ -75,7 +67,7 @@ private theorem sKey_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ n : Nat,
             (Nat.shiftLeft (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq s u)) 14)
             (Nat.shiftLeft (Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq s 256)) 28)))) (m n n))
           (Nat.beq (m n u) (m u n)) := rfl
-    rw [e, P117.strictN_eq, sKey_eq m u n, List.range_succ, List.filter_append]
+    rw [e, KS.Ord.strictN_eqO, sKey_eq m u n, List.range_succ, List.filter_append]
     by_cases h : (m n u == m u n) = true
     · have h' : Nat.beq (m n u) (m u n) = true := h
       rw [h']
@@ -86,15 +78,15 @@ private theorem sKey_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ n : Nat,
         have a2 : Nat.beq (m n n) 256 = true := h2
         rw [a1, a2]; simp only [h1, h2]; simp [Nat.shiftLeft_eq]; omega
       · have a1 : Nat.beq (m n n) u = true := h1
-        have a2 : Nat.beq (m n n) 256 = false := bf h2
+        have a2 : Nat.beq (m n n) 256 = false := Bool.bool_eq_false h2
         rw [a1, a2]; simp only [h1, h2]; simp [Nat.shiftLeft_eq]; omega
-      · have a1 : Nat.beq (m n n) u = false := bf h1
+      · have a1 : Nat.beq (m n n) u = false := Bool.bool_eq_false h1
         have a2 : Nat.beq (m n n) 256 = true := h2
         rw [a1, a2]; simp only [h1, h2]; simp [Nat.shiftLeft_eq]; omega
-      · have a1 : Nat.beq (m n n) u = false := bf h1
-        have a2 : Nat.beq (m n n) 256 = false := bf h2
+      · have a1 : Nat.beq (m n n) u = false := Bool.bool_eq_false h1
+        have a2 : Nat.beq (m n n) 256 = false := Bool.bool_eq_false h2
         rw [a1, a2]; simp only [h1, h2]; simp [Nat.shiftLeft_eq]; omega
-    · have h' : Nat.beq (m n u) (m u n) = false := bf h
+    · have h' : Nat.beq (m n u) (m u n) = false := Bool.bool_eq_false h
       rw [h']
       simp only [List.filter_cons, List.filter_nil, h, Bool.false_eq_true, ite_false, List.append_nil]
 
@@ -126,7 +118,7 @@ private theorem inv_eq (hT : sTabs gA dA dct ε GT DPR LIN DM DO) :
   refine List.filter_congr fun u hu => ?_
   have hu' := List.mem_range.1 hu
   rw [mul16K_eq hT hu' hu']
-  simp only [P117.andB_eq, P117.notB_eq, P117.beq_eq, bne, Bool.and_assoc]
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, P117.beq_eq, bne, Bool.and_assoc]
 
 private theorem key_eq (hT : sTabs gA dA dct ε GT DPR LIN DM DO) {u : Nat} (hu : u < 2048)
     {k : Nat}
@@ -211,10 +203,10 @@ private theorem all_map_key (KG : Nat → Nat × Nat × Nat × Nat) (INVL : List
   rw [List.all_eq_true]
   constructor
   · intro h i hi
-    exact h _ (List.mem_map.2 ⟨_, getD_mem hi, rfl⟩)
+    exact h _ (List.mem_map.2 ⟨_, StandardType.GGK0ExcCentreU.lk0xpa4p_getD_mem hi, rfl⟩)
   · intro h a ha
     obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ha
-    obtain ⟨i, hi, rfl⟩ := mem_getD hu
+    obtain ⟨i, hi, rfl⟩ := mem_reps hu
     exact h i hi
 
 theorem check16_sound (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : List Lin8) (ε : Bool)
@@ -233,9 +225,9 @@ theorem check16_sound (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : Li
     unfold Gen.inv16G at hu
     exact List.mem_range.1 (List.mem_filter.1 hu).1
   have hrd := fun i (hi : i < INVL.length) =>
-    key_eq hT (hmemI _ (getD_mem hi)) (hK i hi)
+    key_eq hT (hmemI _ (StandardType.GGK0ExcCentreU.lk0xpa4p_getD_mem hi)) (hK i hi)
   unfold kFin16 at hF
-  simp only [P117.andB_iff] at hF
+  simp only [SortTree.andB_true_iff] at hF
   obtain ⟨-, h1, h2, h3, h4, h5⟩ := hF
   unfold Gen.check16G
   rw [← hI']
@@ -249,7 +241,7 @@ theorem check16_sound (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : Li
     obtain ⟨a1, a2, a3⟩ := hrd i hi
     obtain ⟨b1, b2, b3⟩ := hrd j hj
     rw [a1, a2, a3, b1, b2, b3] at h
-    simp only [P117.orB_eq, P117.notB_eq, P117.andB_eq, P117.beq_eq] at h
+    simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, CertificateChecks.KernelCo1B.andB_eq_and, P117.beq_eq] at h
     simpa [bne, Bool.and_assoc] using h
   · rw [all_map_key]
     intro i hi
@@ -257,11 +249,11 @@ theorem check16_sound (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : Li
     obtain ⟨a1, a2, a3⟩ := hrd i hi
     by_cases hc : (Gen.key16G gA dA dct ε (INVL.getD i 0)).2.1 = 128
     · rw [a1, hc] at h
-      have hu := hmemI _ (getD_mem hi)
-      rw [P117.orB_eq, Bool.or_eq_true] at h
+      have hu := hmemI _ (StandardType.GGK0ExcCentreU.lk0xpa4p_getD_mem hi)
+      rw [HeAutK.oB_eq, Bool.or_eq_true] at h
       rcases h with h | h
-      · simp [P117.notB_eq] at h
-      · simp only [P117.andB_iff, P117.notB_iff, P117.blt_eq, decide_eq_true_eq] at h
+      · simp [O8.PA.ctNotB_eq] at h
+      · simp only [SortTree.andB_true_iff, U45.notB45, blt_eq_decide, decide_eq_true_eq] at h
         obtain ⟨hp, hw, hc', hpp, hww⟩ := h
         have := wit_sound hT hu hp hw (Nat.eq_of_beq_eq_true hc') hpp hww
         rw [Bool.or_eq_true]
@@ -280,7 +272,7 @@ theorem check16_sound (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : Li
     obtain ⟨a1, a2, a3⟩ := hrd i hi
     rw [a1] at h
     simp only [Gen.key16G] at h ⊢
-    simp only [P117.orB_eq, P117.notB_eq, P117.beq_eq, s] at h
+    simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, P117.beq_eq, s] at h
     simpa [bne] using h
   · refine all_range h5 fun p hp hf => ?_
     have hp' : p < 2048 := hp

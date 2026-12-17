@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S152Y04
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,22 +22,9 @@ theorem exists_conj_mem_sylow {L P : Subgroup A} (hP : IsSylowTwoOf P L) {x : A}
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hord
   have hcard : Nat.card (Subgroup.zpowers x) = 2 ^ j := by rw [Nat.card_zpowers, hj]
   have h2 : IsPGroup 2 (Subgroup.zpowers x) := IsPGroup.of_card hcard
-  obtain ⟨S, hS, hxS⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hxL) h2
+  obtain ⟨S, hS, hxS⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hxL) h2
   obtain ⟨h, hh, hSh⟩ := A4.exists_conj_of_isSylowTwoOf hP hS
   exact ⟨h, hh, (hSh x).mp (hxS (Subgroup.mem_zpowers x))⟩
-
-omit [Finite A] in
-theorem eq_one_of_odd_orderOf_of_isPGroup {P : Subgroup A} (hP : IsPGroup 2 P) {z : A}
-    (hz : z ∈ P) (ho : Odd (orderOf z)) : z = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨z, hz⟩
-  have hk' : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  rw [hi] at ho
-  have hi0 : i = 0 := by
-    by_contra hne
-    exact absurd ho (Nat.not_odd_iff_even.mpr (Nat.even_pow.mpr ⟨even_two, hne⟩))
-  exact orderOf_eq_one_iff.mp (by rw [hi, hi0]; rfl)
 
 theorem le_commutator_sylow {L Y P : Subgroup A} (hP : IsSylowTwoOf P L) (hYL : Y ≤ L)
     (hn : L ≤ Subgroup.normalizer (Y : Set A)) (hY : Y = oTwoUpper L)
@@ -45,7 +34,7 @@ theorem le_commutator_sylow {L Y P : Subgroup A} (hP : IsSylowTwoOf P L) (hYL : 
   have hPL : P ≤ L := hP.1
   have hPY : P ≤ Subgroup.normalizer (Y : Set A) := hPL.trans hn
   have hPc : P ≤ Subgroup.normalizer ((⁅Y, P⁆ : Subgroup A) : Set A) :=
-    le_normalizer_commutator_of_le hPY Subgroup.le_normalizer
+    le_normalizer_commutator_of_le_normalizer₂ hPY Subgroup.le_normalizer
   have hmulP : ((⁅Y, P⁆ ⊔ P : Subgroup A) : Set A) = ((⁅Y, P⁆ : Subgroup A) : Set A) * (P : Set A) :=
     Subgroup.coe_mul_of_right_le_normalizer_left ⁅Y, P⁆ P hPc
   have hLeq : L = Y ⊔ P := by
@@ -77,7 +66,7 @@ theorem le_commutator_sylow {L Y P : Subgroup A} (hP : IsSylowTwoOf P L) (hYL : 
   have hpY : p ∈ Y := by
     have := Y.mul_mem (Y.inv_mem hnY) hy
     simpa using this
-  have hp1 : p = 1 := eq_one_of_odd_orderOf_of_isPGroup hP.2.1 hp
+  have hp1 : p = 1 := F53Push.eq_one_of_odd_of_mem hP.2.1 hp
     (Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard Y hpY))
   rw [hp1, mul_one]
   exact hn1
@@ -87,7 +76,7 @@ theorem eq_bot_of_central_of_abelian {L Y K : Subgroup A} (hYL : Y ≤ L)
     (hgen : L ≤ Subgroup.closure {x : A | x ∈ L ∧ ∃ m : ℕ, x ^ 2 ^ m = 1})
     (hab : ∀ a ∈ Y, ∀ b ∈ Y, a * b = b * a) (hKY : K ≤ Y)
     (hKz : ∀ k ∈ K, ∀ x ∈ L, x * k = k * x) : K = ⊥ := by
-  obtain ⟨P, hP, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup A) ≤ L)
+  obtain ⟨P, hP, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup A) ≤ L)
     (by simp [IsPGroup] : IsPGroup 2 (⊥ : Subgroup A))
   have hle := le_commutator_sylow hP hYL hn hY hodd hgen
   have hPY : P ≤ Subgroup.normalizer (Y : Set A) := hP.1.trans hn
@@ -117,7 +106,7 @@ theorem le_commutator_of_central {L Y K : Subgroup A} (hYL : Y ≤ L)
   have hYY : ⁅Y, Y⁆ ≤ Y := Subgroup.le_normalizer_iff_commutator_le_left.mp Subgroup.le_normalizer
   have hYYL : ⁅Y, Y⁆ ≤ L := hYY.trans hYL
   have hLN : L ≤ Subgroup.normalizer ((⁅Y, Y⁆ : Subgroup A) : Set A) :=
-    le_normalizer_commutator_of_le hn hn
+    le_normalizer_commutator_of_le_normalizer₂ hn hn
   set N₀ : Subgroup ↥L := (⁅Y, Y⁆).subgroupOf L with hN₀
   have hN₀n : N₀.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hYYL).mpr hLN
   let π₀ : ↥L →* ↥L ⧸ N₀ := QuotientGroup.mk' N₀

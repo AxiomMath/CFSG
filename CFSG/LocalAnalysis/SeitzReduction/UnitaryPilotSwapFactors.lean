@@ -25,7 +25,7 @@ theorem dichotomy_map_of_isQuasisimple {H : Subgroup S} (hH : CFSG.Open.IsQuasis
     rw [hM', mem_subgroupOf, mem_comap] at hx ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
     exact (mem_normalizer_iff.1 (hN ⟨g, g.2, rfl⟩) (φ x)).1 hx⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hH M' with hc | ht
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hH M' with hc | ht
   · left
     intro m hm
     obtain ⟨x, hx, rfl⟩ := hM hm
@@ -169,7 +169,7 @@ theorem map_prod_eq_fst_sup_snd (I : Finset (Fin n)) :
     have hxy : ((x, y) : unitaryBlock h N × unitaryBlock h N) = (x, 1) * (1, y) := by
       ext <;> simp
     rw [hxy, map_mul]
-    exact mul_mem (mem_sup_left ⟨x, hx, rfl⟩) (mem_sup_right ⟨y, hy, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, hx, rfl⟩) (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
   · refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨(x, 1), ⟨hx, one_mem _⟩, rfl⟩
@@ -211,7 +211,7 @@ theorem isQuasisimple_unitaryBlock_subgroupOf {I N : Finset (Fin n)} (hIN : I �
     (hI3 : 3 ≤ I.card) (hIq : (I.card, 2 ^ f) ≠ (3, 2)) :
     CFSG.Open.IsQuasisimple ((unitaryBlock h I).subgroupOf (unitaryBlock h N)) := by
   have hq : CFSG.IsQuasisimple ((unitaryBlock h I).subgroupOf (unitaryBlock h N)) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    LocalCores.isQuasisimple_of_mulEquiv
       ((unitaryBlockEquiv h I).trans
         (Subgroup.subgroupOfEquivOfLe (unitaryBlock_mono h hIN)).symm)
       (isQuasisimple_unitarySU h hI3 hIq)

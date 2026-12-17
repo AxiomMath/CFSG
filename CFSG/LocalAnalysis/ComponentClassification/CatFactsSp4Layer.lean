@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerH
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -36,7 +38,7 @@ theorem cfSp4Layer : CFSp4Layer := by
   · norm_num at h5
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hK₀
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hs : IsSimpleGroup (StatedProj (StatedSp 2 K)) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
@@ -82,7 +84,7 @@ theorem cfSp4Layer : CFSp4Layer := by
     exact hidx
   obtain ⟨hrel, y', hy'I, hy'α, hy'E, hy'o⟩ := layer_P hp hp2 hf hK h5 hs B hB α' hα'2 hR'E hR'n
     (map_mono hR₁R) (normal_subgroupOf_map e hR₁R hR₁n)
-    (by rw [card_map_equiv]; exact hR₁o)
+    (by rw [card_map_mulEquiv]; exact hR₁o)
     (by
       rintro _ ⟨r, hr, rfl⟩
       obtain ⟨k, hk⟩ := hR2 r hr
@@ -95,11 +97,11 @@ theorem cfSp4Layer : CFSp4Layer := by
         (Cat8.Inn K₀ ⊔ zpowers ε).map Φ.toMonoidHom := by
       refine sup_le ?_ ?_
       · rintro _ ⟨u, rfl⟩
-        refine ⟨MulAut.conj (e.symm u), mem_sup_left ⟨e.symm u, rfl⟩, ?_⟩
+        refine ⟨MulAut.conj (e.symm u), Subgroup.mem_sup_left ⟨e.symm u, rfl⟩, ?_⟩
         ext x
         simp [hΦ, MulAut.congr_apply, MulAut.conj_apply]
       · rw [zpowers_le]
-        exact ⟨ε, mem_sup_right (mem_zpowers ε), rfl⟩
+        exact ⟨ε, Subgroup.mem_sup_right (mem_zpowers ε), rfl⟩
     rw [← hBε] at hy'I
     obtain ⟨z, hz, hzy⟩ := hle hy'I
     have : Φ.symm y' = z := by

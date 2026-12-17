@@ -3,6 +3,9 @@ module
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuterPSL
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotHR8
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -22,9 +25,9 @@ theorem exists_graphField_normal_form_of_isComponent {m : ℕ} (hm : 4 ≤ m)
         MulAut.congr eS σ =
           LinearFlag.conjAut m K A * LinearFlag.fieldAut m K φ * LinearFlag.dualAut m K := by
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hS).1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hS).1
   have hf : 1 ≤ 2 * f := hadm.2.1
-  have hDp : IsPComponent 2 D := isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   obtain ⟨K, _, _, hK, ⟨eJ⟩⟩ :=
     ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   have hβ : orderOf (MulAut.congr eJ σ) = 2 :=
@@ -33,7 +36,7 @@ theorem exists_graphField_normal_form_of_isComponent {m : ℕ} (hm : 4 ≤ m)
   have hβo : MulAut.congr eJ σ ∉
       ComponentClassification.OuterAutomorphisms.inner
         (ProjectiveSpecialLinearGroup (Fin m) K) := by
-    rw [FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have ψ : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin m) K), MulAut.congr eJ σ = γ →
       fixedSubgroup σ ≃* fixedSubgroup γ := fun γ hγ =>
@@ -63,10 +66,10 @@ theorem exists_graphField_normal_form_of_isComponent {m : ℕ} (hm : 4 ≤ m)
       obtain ⟨hadm', hmP, -⟩ := LinearPilot.psl_field_pComponents (by omega) hf hK A φ hφ
         (hβ' ▸ hβ2) (D.map χ.toMonoidHom) (isPComponent_map_of_isPComponent 2 χ hDp)
       have hmD : LieModel D .PSL m 2 (2 * f / 2) :=
-        LieType.CurtisTits.lieModel_of_mulEquiv
+        LieModel.of_mulEquiv
           (D.equivMapOfInjective χ.toMonoidHom χ.injective).symm hmP
       obtain ⟨htt, -, -⟩ := sumTypeDet_of_simple hdet hD.1
-        (LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
+        (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
       exact absurd htt (by decide)
   · rw [pow_one] at hβ' hAφε
     by_cases hφ : φ = 1
@@ -78,7 +81,7 @@ theorem exists_graphField_normal_form_of_isComponent {m : ℕ} (hm : 4 ≤ m)
       set χ := ψ _ hβ'
       rcases F4Pilot.psl_graph_cases hf hK (by omega) A (hβ' ▸ hβ) with ⟨r, hr1, -, ⟨Φ⟩⟩ | hch
       · exact no_sum_component_statedSp hdet hm hK hr1 (χ.trans Φ) hD hDm
-      · exact ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP hch
+      · exact ComponentClassification.Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch
           (D.map χ.toMonoidHom) (isPComponent_map_of_isPComponent 2 χ hDp)
     ·
       refine ⟨K, inferInstance, inferInstance, hK,
@@ -97,7 +100,7 @@ theorem exists_graphField_conj_of_isComponent {m : ℕ} (hm : 4 ≤ m)
       ∃ (eS : S ≃* LinearFlag.projectiveSL m K) (φ : K ≃+* K), (∀ x, φ x = x ^ 2 ^ f) ∧
         MulAut.congr eS σ = LinearFlag.fieldAut m K φ * LinearFlag.dualAut m K := by
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL m 2 (2 * f) :=
-    (ComponentClassification.CatLeaf.statedClassicalModel_of_lieModel_psl hS).1
+    (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hS).1
   have hf : 1 ≤ 2 * f := hadm.2.1
   obtain ⟨K, _, _, hK, eS, A, φ, hφ, hσ'⟩ :=
     exists_graphField_normal_form_of_isComponent hm hdet hS hσ hout hD hDm

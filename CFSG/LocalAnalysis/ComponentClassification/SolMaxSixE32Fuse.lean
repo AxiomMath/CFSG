@@ -38,7 +38,7 @@ private theorem mem_cak_of_rhoX_eq_one {g : X} (hg : g ∈ normalizer (M : Set X
 private theorem s_not_mem_Yk : s ∉ Yk M t H := fun h => by
   have h1 := Z.rhoX_eq_one_of_mem_cak (mem_inf.mp (mem_inf.mp h).2).2
   have h6 := card_support_σ₀
-  rw [← Z.hρs, h1, Perm.support_one, Finset.card_empty] at h6
+  rw [← Z.hρs, h1, Perm.supportFinset_one, Finset.card_empty] at h6
   omega
 
 private theorem s_mem_normalizer_Yk : s ∈ normalizer (Yk M t H : Set X) := by
@@ -67,7 +67,7 @@ private theorem Q_max_Yk :
   exact Nat.pow_le_pow_right (by norm_num) hkle
 
 theorem fusion {b : X} (hbC : b ∈ centralizer ({t} : Set X)) (hb2 : b * b = 1)
-    (hb6 : (rhoX ρ b).support.card = 6) :
+    (hb6 : (rhoX ρ b).supportFinset.card = 6) :
     ∃ c ∈ centralizer ({t} : Set X), c * s * c⁻¹ = b := by
   have hbN : b ∈ normalizer (M : Set X) := Z.mem_normalizer_of_mem_C hbC
   have hρb2 : rhoX ρ b * rhoX ρ b = 1 := by
@@ -93,7 +93,7 @@ theorem fusion {b : X} (hbC : b ∈ centralizer ({t} : Set X)) (hb2 : b * b = 1)
     mem_inf.mpr ⟨hkC, mem_inf.mpr ⟨Z.hCt hkC,
       Z.mem_cak_of_rhoX_eq_one (Z.mem_normalizer_of_mem_C hkC) hkρ⟩⟩
   have hb'Yss : c₁ * b * c₁⁻¹ ∈ Yk M t H ⊔ zpowers s := by
-    have h1 := mul_mem (mem_sup_left hkY) (mem_sup_right (mem_zpowers s) : s ∈ Yk M t H ⊔ zpowers s)
+    have h1 := mul_mem (Subgroup.mem_sup_left hkY) (Subgroup.mem_sup_right (mem_zpowers s) : s ∈ Yk M t H ⊔ zpowers s)
     rwa [mul_assoc, Z.hs2, mul_one] at h1
   have hb'Y : c₁ * b * c₁⁻¹ ∉ Yk M t H := fun h => by
     apply Z.s_not_mem_Yk

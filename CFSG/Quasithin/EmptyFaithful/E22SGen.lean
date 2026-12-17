@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E22PGen
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -34,7 +35,7 @@ theorem inEFor_top_of_generation {T : Subgroup G} (hT : IsSylowIn 2 T ⊤)
   · push Not at h4
     have hW : weakClosure T Ω = ⊥ := by
       refine le_bot_iff.mp (iSup₂_le fun A hA => iSup_le fun hAT => ?_)
-      have hp := isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA)
+      have hp := IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA)
       obtain ⟨k, hk⟩ := hp.exists_card_eq
       have h4' := h4 A hA hAT
       have h2' := h2 A hA

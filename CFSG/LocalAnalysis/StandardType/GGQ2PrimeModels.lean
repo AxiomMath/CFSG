@@ -22,7 +22,7 @@ open Subgroup CFSG.Open CFSG.Models
 theorem u52SimpleSix : U52SimpleSix := by
   intro K _ _ hK
   have hmod := model_SU K 5 (by norm_num) hK
-  refine ⟨CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod, ?_⟩
+  refine ⟨OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod, ?_⟩
   rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hmod]
   norm_num
 
@@ -32,7 +32,7 @@ theorem u42Nonabelian : U42Nonabelian := by
   have hcard := CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hmod
   have : Finite (StatedProj (StatedSU 4 (2 ^ 1) K)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  have := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
+  have := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
   exact exists_noncomm_of_simple Nat.prime_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
 
 theorem prop_10_10_not_component_closed {G : Type} [Group G] [Finite G]

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QF
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eOrthFam
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Props
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
 
 public noncomputable section
 
@@ -28,54 +30,6 @@ theorem coe_eq_smul_of_projH_eq_one {d : ℕ} {H : Subgroup (GL (Fin d) K)} {s :
 
 variable [Finite K]
 
-theorem exists_pc_model (hK : ringChar K ≠ 2) {n : ℕ} {R : GL (Fin (2 * n)) K}
-    (hR : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R) {T : GL (Fin (2 * n)) K}
-    (hT : T ∈ matrixDerived (oQ R))
-    (hT2 : (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * T = -1) :
-    ∃ (R₁ : GL (Fin (2 * n)) K) (A : matrixDerived (oQ R₁))
-      (θ : StatedProj (matrixDerived (oQ R)) ≃* StatedProj (matrixDerived (oQ R₁))),
-      (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) ∧
-        ((A : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
-          blkDiag n (jMat (-1 : K)) ∧ θ (projH _ ⟨T, hT⟩) = projH _ A := by
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hTiso : T ∈ matrixIsometries (oQ R) := matrixDerived_le_isometries _ hT
-  set Tm := (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hTm
-  set Rm := (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hRm
-  have hiso : Tmᵀ * Rm * Tm = Rm := (CatalogueBGraphForm.mem_isometryGroup _ _ _ _).1
-    ((mem_matrixIsometries_oQ h2 R hR T).1 hTiso)
-  have hTT' : Tm * (-Tm) = 1 := by rw [Matrix.mul_neg, hT2, neg_neg]
-  have hε : Tmᵀ * Rm = (-1 : K) • (Rm * Tm) := by
-    calc Tmᵀ * Rm = Tmᵀ * Rm * (Tm * (-Tm)) := by rw [hTT', Matrix.mul_one]
-      _ = Tmᵀ * Rm * Tm * (-Tm) := by rw [Matrix.mul_assoc (Tmᵀ * Rm)]
-      _ = Rm * (-Tm) := by rw [hiso]
-      _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
-  have hS2 : Tm * Tm = (-1 : K) • 1 := by rw [neg_one_smul]; exact hT2
-  have hc0 : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨H₁, hgram₁, hAH₁⟩ := exists_pc_basis hK hR hc0 hS2 hε (fun _ => 1)
-    (fun _ => one_ne_zero)
-  obtain ⟨R₁, hR₁⟩ : ∃ R₁, R₁ = CatalogueBGraphForm.glTranspose (2 * n) K H₁ * R * H₁ :=
-    ⟨_, rfl⟩
-  have hgramR₁ : (H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ * R * H₁ = R₁ := by
-    rw [hR₁]
-    simp only [Units.val_mul, CatalogueBGraphForm.glTranspose_matrix]
-  have hR₁m : (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) := by
-    rw [← hgramR₁, hgram₁]
-    simp only [one_smul]
-    rfl
-  obtain ⟨hS, -, -⟩ := exists_transport_of_gram hgramR₁ (g := linPair T hTiso)
-    (linPair_right T hTiso)
-  refine ⟨R₁, derivedTransport H₁⁻¹ 1 hS ⟨T, hT⟩, oTransport H₁⁻¹ 1 hS, hR₁m, ?_,
-    oTransport_proj _ _ _ _⟩
-  rw [coe_derivedTransport, Units.val_mul, Units.val_mul, inv_inv]
-  calc ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * Tm * H₁ =
-      ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * (Tm * H₁) := by
-        rw [Matrix.mul_assoc]
-    _ = ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) *
-        ((H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * blkDiag n (jMat (-1 : K))) := by
-        rw [hAH₁]
-    _ = blkDiag n (jMat (-1 : K)) := by
-        rw [← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mul]
-
 theorem famF_concl_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
     (hKc : Nat.card K = p ^ f) (hK3 : Nat.card K ≠ 3) {d : ℕ} (hd : 7 ≤ d) {R : GL (Fin d) K}
     (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) {X : Type} [Group X] [Finite X]
@@ -93,7 +47,7 @@ theorem famF_concl_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
     exact absurd hz (by norm_num)
   have hz'2 : θ₀ z * θ₀ z = 1 := by rw [← map_mul, hz2, map_one]
   have hz'1 : θ₀ z ≠ 1 := fun h => hz1 (θ₀.injective (by rw [h, map_one]))
-  obtain ⟨T, hT, hzT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hz'2
+  obtain ⟨T, hT, hzT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hz'2
   ·
     obtain ⟨w, hw, J, hJ, θ, hJne, hJc, -, hθ⟩ :=
       P51e.Orth.exists_sign_frame hK hR hT hT2 (by rw [← hzT]; exact hz'1)
@@ -124,7 +78,7 @@ theorem famF_concl_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
         _ = Tmᵀ * Rm * Tm * (-Tm) := by rw [Matrix.mul_assoc (Tmᵀ * Rm)]
         _ = Rm * (-Tm) := by rw [hiso]
         _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
-    obtain ⟨m, hm⟩ := P51e.Orth.even_of_skew' h2 hε
+    obtain ⟨m, hm⟩ := even_of_skew h2 hε
     obtain rfl : d = 2 * m := by omega
     obtain ⟨R₁, A, θ, hR₁, hA, hθ⟩ := exists_pc_model hK hR hT hT2
     set π := (θ₀.trans θ).symm.toMonoidHom.comp (projH (matrixDerived (oQ R₁))) with hπdef
@@ -143,7 +97,7 @@ theorem famF_concl_of_model (hK : ringChar K ≠ 2) {p f : ℕ} (hp : p.Prime)
 
 theorem famF_POmegaOdd : FamF .POmegaOdd := by
   intro X _ _ _ n p f hp hp2 hX hq z hz P _ _ h8 hP
-  have hmod := P51e.Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   obtain ⟨⟨-, -, hn, -⟩, F, _, _, hFc, ⟨e⟩⟩ := hmod
   have : Fintype F := Fintype.ofFinite F
   have : Fact p.Prime := ⟨hp⟩
@@ -161,7 +115,7 @@ theorem famF_POmegaOdd : FamF .POmegaOdd := by
 
 theorem famF_POmegaPlus : FamF .POmegaPlus := by
   intro X _ _ _ n p f hp hp2 hX hq z hz P _ _ h8 hP
-  have hmod := P51e.Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   obtain ⟨⟨-, -, hn⟩, F, _, _, hFc, ⟨e⟩⟩ := hmod
   have : Fintype F := Fintype.ofFinite F
   have : Fact p.Prime := ⟨hp⟩
@@ -179,7 +133,7 @@ theorem famF_POmegaPlus : FamF .POmegaPlus := by
 
 theorem famF_POmegaMinus : FamF .POmegaMinus := by
   intro X _ _ _ n p f hp hp2 hX hq z hz P _ _ h8 hP
-  have hmod := P51e.Comp.statedClassicalModel_of_lieModel (by decide) hX
+  have hmod := F3FG.lieModel_classical (by decide) hX
   obtain ⟨⟨-, -, hn⟩, F, _, _, hFc, b, c, hirr, ⟨e⟩⟩ := hmod
   have : Fintype F := Fintype.ofFinite F
   have : Fact p.Prime := ⟨hp⟩

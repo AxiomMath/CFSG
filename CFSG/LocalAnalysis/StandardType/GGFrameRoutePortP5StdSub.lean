@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -162,7 +165,7 @@ theorem not_largeEvenSmall_coverComponent (hJ : CFSG.IsQuasisimple ↥J)
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     omega
   · obtain ⟨e6⟩ := hA
-    rw [Nat.card_congr e6.toEquiv, IOneOrthEnd.card_alternatingGroup_six] at hdvd
+    rw [Nat.card_congr e6.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
     have hle := Nat.le_of_dvd (by norm_num) hdvd
     omega
 
@@ -241,7 +244,7 @@ theorem closure_pair_facts {G : Type} [Group G] [Finite G] {B : Subgroup G} {x z
   have hz3 : z ^ 3 = 1 := hEab.2 z hzB
   have hz1 : z ≠ 1 := fun hz => hznot (hz.symm ▸ Subgroup.one_mem _)
   have hDc : Nat.card (Subgroup.closure {x, z}) = 3 ^ 2 :=
-    CFSG.LieType.SeitzGeneration.card_closure_pair_sq Nat.prime_three hcomm
+    card_closure_pair_sq Nat.prime_three hcomm
       (orderOf_eq_prime hx3 hx1) (orderOf_eq_prime hz3 hz1) hznot
   refine ⟨?_, ?_, hDc, ?_⟩
   · refine (Subgroup.closure_le B).mpr ?_

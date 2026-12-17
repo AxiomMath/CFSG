@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.Schreier.RuOrbit
 import CFSG.Certificates.Kernel.Spor.BfsReplay
 public import CFSG.Sporadic.Schreier.RuCore
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -12,60 +18,10 @@ namespace CFSG.KS.SporSch
 
 open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-private theorem strictB_eqG (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bIf_casesG {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 private theorem blt_falseG {a b : Nat} (h : Nat.blt a b = false) : b ≤ a :=
   Nat.not_lt.1 fun hlt => by
     rw [Nat.blt_eq.mpr hlt] at h
     exact Bool.noConfusion h
-
-private theorem replicate_getG {α : Type} [Inhabited α] {n y : Nat} {v : α} (hy : y < n) :
-    (Array.replicate n v)[y]! = v := by
-  rw [getElem!_pos _ y (by simpa using hy), Array.getElem_replicate]
-
-private theorem size_setG {α : Type} {a : Array α} {i : Nat} {v : α} :
-    (a.set! i v).size = a.size := by
-  rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds]
-
-private theorem set_getG {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α}
-    (hi : i < a.size) : (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by rw [size_setG]; exact hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by rw [size_setG]; exact hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
-
-private theorem push_atG {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat}
-    (h : i = a.size) : (a.push x)[i]! = x := by
-  subst h
-  exact BfsReplay.push_eq
-
-private theorem forIn_rngG {β : Type} (k : Nat) (init : β) (f : Nat → β → Id (ForInStep β)) :
-    forIn (m := Id) [0:k] init f = forIn (List.range' 0 k) init f := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
-  have hl : List.range' [0:k].start [0:k].size [0:k].step = List.range' 0 k := by
-    simp [Std.Legacy.Range.size]
-  rw [hl]
-
-private theorem div_mulAddG {kG j k : Nat} (hk : k < kG) : (kG * j + k) / kG = j := by
-  rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt hk, Nat.add_zero]
-
-private theorem mod_mulAddG {kG j k : Nat} (hk : k < kG) : (kG * j + k) % kG = k := by
-  rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hk]
 
 private theorem mul_leG {kG a b : Nat} (h : a ≤ b) : kG * a ≤ kG * b := Nat.mul_le_mul_left kG h
 
@@ -83,7 +39,7 @@ theorem partKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {LAB Q DEP PAR GI 
   refine ⟨fun x hx => ?_, fun k hk' => ?_⟩
   · have e := hp x hx
     unfold partAtG at e
-    simp only [strictB_eqG] at e
+    simp only [KC.C690.gcSB] at e
     obtain ⟨e0, e2⟩ := (bAnd_iff _ _).1 e
     rw [Bool.and_eq_true, allLt_iff, hs]
     refine ⟨fun k hk => ?_, ?_⟩
@@ -93,7 +49,7 @@ theorem partKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {LAB Q DEP PAR GI 
       rw [hg k hk x hx, hlab _ y0, hlab x hx, Nat.eq_of_beq_eq_true e1b]
       simp [y0]
     · rw [hdep x hx, hlab x hx, hpar x hx, hgl x hx]
-      rcases bIf_casesG e2 with ⟨hd, e3⟩ | ⟨hd, e3⟩
+      rcases bIf_cases e2 with ⟨hd, e3⟩ | ⟨hd, e3⟩
       · have hd' : DEP x = 0 := Nat.eq_of_beq_eq_true hd
         obtain ⟨e4, e5⟩ := (bAnd_iff _ _).1 e3
         have hc : LAB x < R := Nat.blt_eq.mp e4
@@ -110,7 +66,7 @@ theorem partKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {LAB Q DEP PAR GI 
         simp [hd', hpn, hdl, hgk]
   · have e := hk k hk'
     unfold rootAtG at e
-    simp only [strictB_eqG] at e
+    simp only [KC.C690.gcSB] at e
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 e
     have hrn : Q k < n := Nat.blt_eq.mp e1
     rw [hr.2 k hk', hlab _ hrn, Nat.eq_of_beq_eq_true e2]
@@ -178,17 +134,17 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
     intro t ht
     have e := hf t ht
     unfold forestAtG at e
-    simp only [strictB_eqG] at e
+    simp only [KC.C690.gcSB] at e
     obtain ⟨e1, e⟩ := (bAnd_iff _ _).1 e
     obtain ⟨e2, e⟩ := (bAnd_iff _ _).1 e
     refine ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2, fun htR => ?_, fun htR => ?_⟩
-    · rcases bIf_casesG e with ⟨_, e3⟩ | ⟨hc, _⟩
+    · rcases bIf_cases e with ⟨_, e3⟩ | ⟨hc, _⟩
       · obtain ⟨f1, e3⟩ := (bAnd_iff _ _).1 e3
         obtain ⟨f2, f3⟩ := (bAnd_iff _ _).1 e3
         exact ⟨Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f2, Nat.eq_of_beq_eq_true f3⟩
       · have := blt_falseG hc
         omega
-    · rcases bIf_casesG e with ⟨hc, _⟩ | ⟨_, e3⟩
+    · rcases bIf_cases e with ⟨hc, _⟩ | ⟨_, e3⟩
       · have := Nat.blt_eq.mp hc
         omega
       · obtain ⟨f1, e3⟩ := (bAnd_iff _ _).1 e3
@@ -198,7 +154,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
         obtain ⟨f5, f6⟩ := (bAnd_iff _ _).1 e3
         refine ⟨Nat.blt_eq.mp f1, Nat.eq_of_beq_eq_true f2, Nat.eq_of_beq_eq_true f3,
           Nat.eq_of_beq_eq_true f4, Nat.eq_of_beq_eq_true f5, fun ht1 => ?_⟩
-        rcases bIf_casesG f6 with ⟨_, f7⟩ | ⟨hc, _⟩
+        rcases bIf_cases f6 with ⟨_, f7⟩ | ⟨hc, _⟩
         · exact Nat.blt_eq.mp f7
         · have := blt_falseG hc
           omega
@@ -207,10 +163,10 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
     intro e hE
     have h1 := he e hE
     unfold eventAtG at h1
-    simp only [strictB_eqG] at h1
+    simp only [KC.C690.gcSB] at h1
     obtain ⟨g1, g2⟩ := (bAnd_iff _ _).1 h1
     refine ⟨Nat.blt_eq.mp g1, ?_⟩
-    rcases bIf_casesG g2 with ⟨hc, _⟩ | ⟨_, g3⟩
+    rcases bIf_cases g2 with ⟨hc, _⟩ | ⟨_, g3⟩
     · exact Or.inl (Nat.blt_eq.mp hc)
     · exact Or.inr (Nat.ble_eq.mp g3)
   have QI : ∀ t1 < n, ∀ t2 < n, Q t1 = Q t2 → t1 = t2 := by
@@ -271,7 +227,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
       omega
     obtain ⟨hyn, hev⟩ := EA (kG * j + k) hEn
     have e2 : (kG * j + k) % kG = k := mod_mulAddG hk
-    have e3 : (kG * j + k) / kG = j := div_mulAddG hk
+    have e3 : (kG * j + k) / kG = j := idx_div hk
     rw [e2, e3] at hyn hev
     obtain ⟨y, hy⟩ : ∃ y, y = g k (Q j) := ⟨_, rfl⟩
     rw [← hy] at hyn hev
@@ -346,7 +302,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
           rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
           · rw [BfsReplay.push_lt (by rw [s5]; exact h)]
             exact s6 i h
-          · rw [push_atG (by rw [s5]; exact h), h, hyc]
+          · rw [RuOrbKS.push_atR (by rw [s5]; exact h), h, hyc]
         · dsimp only
           rw [set_getG (by rw [s4]; exact hyn), set_getG (by rw [s1]; exact hyn),
             set_getG (by rw [s2]; exact hyn), set_getG (by rw [s3]; exact hyn)]
@@ -375,7 +331,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
     intro s0 hs0
     rw [← Array.forIn_toList, hrl, List.forIn_map, List.range_eq_range'] at hs0
     subst hs0
-    refine BfsReplay.forIn_range'_yield R 0 _ _ (fun i (s : Array Bool × Array Nat) =>
+    refine forIn_range'_yield R 0 _ _ (fun i (s : Array Bool × Array Nat) =>
         s.1.size = n ∧ s.2.size = i ∧ (∀ i' < i, s.2[i']! = Q i') ∧
           ∀ y < n, s.1[y]! = decide (ORD y < i))
       (fun i hi s ⟨h1, h2, h3, h4⟩ => ?_)
@@ -395,7 +351,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with h | h
         · rw [BfsReplay.push_lt (by rw [h2]; exact h)]
           exact h3 i' h
-        · rw [push_atG (by rw [h2]; exact h), h]
+        · rw [RuOrbKS.push_atR (by rw [h2]; exact h), h]
       · dsimp only
         rw [set_getG (by rw [h1]; exact hrn), h4 y hy]
         by_cases hyr : y = Q i
@@ -415,7 +371,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
       ∃ c, FCutG n R FO (kG * n) c ∧
         FInvG n Q ORD DEP PAR GI c (st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1) := by
     intro s0 ⟨i1, i2, i3, i4⟩ st hst
-    rw [forIn_rngG] at hst
+    rw [forIn_rngS] at hst
     subst hst
     have STEPO : ∀ j < n, ∀ st : GStG, (st.2.2.2.2.2 = j ∧ ∃ c, FCutG n R FO (kG * j) c ∧
           FInvG n Q ORD DEP PAR GI c (st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1)) →
@@ -433,7 +389,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
       have hx : st.2.2.2.2.1[st.2.2.2.2.2]! = Q j := by
         rw [hh]
         exact q6 j hjc
-      obtain ⟨c', hc1, -, hc3⟩ := BfsReplay.forIn_range'_yield kG 0
+      obtain ⟨c', hc1, -, hc3⟩ := forIn_range'_yield kG 0
         (st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1) (fStepG n gens (Q j))
         (fun k (s : FStG) => ∃ c, FCutG n R FO (kG * j + k) c ∧ j < c ∧
           FInvG n Q ORD DEP PAR GI c s)
@@ -444,7 +400,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
       refine ⟨(_, _, _, _, _, st.2.2.2.2.2 + 1), ?_, by dsimp only; rw [hh], c',
         by rw [Nat.mul_succ]; exact hc1, hc3⟩
       unfold fRoundG
-      rw [ite_eq_left hlt, hx, hs, forIn_rngG]
+      rw [ite_eq_left hlt, hx, hs, forIn_rngS]
       rfl
     have INIT : (Array.replicate n 0, Array.replicate n 0, Array.replicate n 0, s0.1, s0.2,
           (0 : Nat)).2.2.2.2.2 = 0 ∧ ∃ c, FCutG n R FO (kG * 0) c ∧
@@ -461,7 +417,7 @@ theorem forestKG_sound {n kG R : Nat} {g : Nat → Nat → Nat} {Q ORD FO DEP PA
           rw [(QS y hy).2] at h0
           first | exact h0.1.symm | exact h0.2.1.symm | exact h0.2.2.symm
         · rw [ite_eq_right hp]
-    obtain ⟨-, c, hcut, hinv⟩ := BfsReplay.forIn_range'_yield n 0 _ (fRoundG n gens)
+    obtain ⟨-, c, hcut, hinv⟩ := forIn_range'_yield n 0 _ (fRoundG n gens)
       (fun j (st : GStG) => st.2.2.2.2.2 = j ∧ ∃ c, FCutG n R FO (kG * j) c ∧
         FInvG n Q ORD DEP PAR GI c (st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1))
       STEPO INIT

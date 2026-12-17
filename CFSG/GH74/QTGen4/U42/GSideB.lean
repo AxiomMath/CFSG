@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.U42.GSideCoords
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
 
 public section
 
@@ -76,7 +77,7 @@ theorem card_H_eq_three_mul_B (S : A5.Setting G T L V) (hH : H ∈ S.Hz) (D : Da
     rw [← hinf, hZ,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show I ⊓ (L ⊔ T) ≤ H from
         inf_le_left.trans D.I_le)).toEquiv, hJ]
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_normal
+  have hprod := card_sup_mul_card_inf_of_normal'
     ((H ⊓ (L ⊔ T)).subgroupOf H) (I.subgroupOf H)
   rw [hsup, Subgroup.card_top, hcardAL, hcardA, hcardL] at hprod
   omega

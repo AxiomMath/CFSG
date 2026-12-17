@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGLieParabolicCharSp
 import CFSG.LocalAnalysis.StandardType.GGLieParabolicCharUni
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

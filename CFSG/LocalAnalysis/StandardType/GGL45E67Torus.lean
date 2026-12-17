@@ -51,15 +51,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294KDOutTwE6
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -80,7 +77,6 @@ public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.H13.A7NatMain
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -103,6 +99,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TrialityD4
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import Certificates.Certificate7014
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -138,11 +138,6 @@ private theorem ggL45E67Torus_conj_injective {K : Type*} [Group K] {R : Type} [G
   simp only [MulAut.conj_apply, MulAut.one_apply] at h1
   calc s * r = (r * s * r⁻¹) * r := by rw [h1]
     _ = r * s := by group
-
-private theorem ggL45E67Torus_conj_apply_mul {R : Type*} [Group R] (φ : MulAut R) (r : R) :
-    MulAut.conj (φ r) = φ * MulAut.conj r * φ⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 private theorem ggL45E67Torus_iterate_three {G : Type*} [MulOneClass G] (f : G →* G) (x : G) :
     (⇑f)^[3] x = f (f (f x)) := by
@@ -182,7 +177,7 @@ private theorem ggL45E67Torus_finite_ratPoints {τ : Tag} {L : Type} [Field L]
     {K : Type} [Group K] [Finite K] (θ : K ⧸ Subgroup.center K ≃* R) :
     Finite ↥(ratPoints F₀) := by
   have hRfin : Finite R := Finite.of_surjective θ θ.surjective
-  have hAutfin : Finite (MulAut R) := TableBSymp.finite_mulAut
+  have hAutfin : Finite (MulAut R) := finite_mulAut_82
   have hHfin : Finite H := Finite.of_injective Θ hΘ
   refine Finite.of_injective (fun x : ratPoints F₀ =>
     (⟨x.1, ?_⟩ : H)) (fun x y hxy => Subtype.ext (congrArg (fun z : H => (z : ModGL τ L)) hxy))
@@ -588,10 +583,10 @@ private theorem ggL45E67Torus_r_data
     rw [map_mul, hrx_eq, hry_eq, hΘord]
   have hfrx : f r_x = r_x := by
     refine hinj ?_
-    rw [ggL45E67Torus_conj_apply_mul, hrx_eq, hfx]
+    rw [conj_apply_eq, hrx_eq, hfx]
   have hfry : f r_y = r_y := by
     refine hinj ?_
-    rw [ggL45E67Torus_conj_apply_mul, hry_eq, hfy]
+    rw [conj_apply_eq, hry_eq, hfy]
   exact ⟨r_x, r_y, hrx_eq, hry_eq, hrx2, hry2, hordr, hfrx, hfry⟩
 
 private theorem ggL45E67Torus_fix_of_cent
@@ -621,7 +616,7 @@ private theorem ggL45E67Torus_fix_of_cent
       _ = Θ x * Θ aH := map_mul Θ x aH
   refine hinj ?_
   calc MulAut.conj (Θ aH r)
-      = Θ aH * MulAut.conj r * (Θ aH)⁻¹ := ggL45E67Torus_conj_apply_mul (Θ aH) r
+      = Θ aH * MulAut.conj r * (Θ aH)⁻¹ := conj_apply_eq (Θ aH) r
     _ = Θ aH * Θ x * (Θ aH)⁻¹ := by rw [hrx_eq]
     _ = Θ x := by rw [hcommΘ]; group
     _ = MulAut.conj r := hrx_eq.symm
@@ -726,7 +721,7 @@ private theorem ggL45E67Torus_roots_empty
     (hker : familyKernel a = rootsTrivialOn A) : rootsTrivialOn A = ∅ := by
   by_contra hne
   exact ggL45E67Torus_roots_false hτ he hF₀ hH Θ hΘ hI hInv θ hK hEI hsat hψ hfj hg hFg
-    hA hAtor ha hker (Set.nonempty_iff_ne_empty.mpr hne)
+    hA hAtor ha hker (Set.ne_empty_iff_nonempty.mp hne)
 
 private theorem ggL45E67Torus_familyKernel_eq
     {τ : Tag} {L : Type} [Field L]

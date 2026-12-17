@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigConj
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78HAltPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,13 +32,6 @@ theorem le_normalizer_pPrimeCore {L : Subgroup X} {g : X} (hg : g ∈ normalizer
   rw [mem_normalizer_iff_map_conj_eq]
   have hL : L.map (MulAut.conj g).toMonoidHom = L := mem_normalizer_iff_map_conj_eq.mp hg
   exact SolMax.map_pPrimeCore_map_subtype_of_eq (MulAut.conj g) hL
-
-theorem inf_mem_normalizer' {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [mem_inf] at hA hB ⊢
-  rw [hA h, hB h]
 
 theorem commutator_le_core_join [Finite X] {Y L₁ L₂ : Subgroup X} (h₁ : L₁ ≤ Y) (h₂ : L₂ ≤ Y)
     (hp₁ : IsPComponent 2 (L₁.subgroupOf Y)) (hp₂ : IsPComponent 2 (L₂.subgroupOf Y))
@@ -75,10 +71,10 @@ theorem commutator_le_core_join [Finite X] {Y L₁ L₂ : Subgroup X} (h₁ : L�
   · rw [sup_le_iff]
     constructor
     · intro x hx
-      exact inf_mem_normalizer' (le_normalizer_pPrimeCore (le_normalizer hx))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pPrimeCore (le_normalizer hx))
         (le_normalizer_pPrimeCore (hN₁X hx))
     · intro x hx
-      exact inf_mem_normalizer' (le_normalizer_pPrimeCore (hN₂X hx))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pPrimeCore (hN₂X hx))
         (le_normalizer_pPrimeCore (le_normalizer hx))
   · have h1 : Nat.card ↥((pPrimeCore 2 L₁).map L₁.subtype ⊓ (pPrimeCore 2 L₂).map L₂.subtype) ∣
         Nat.card ↥((pPrimeCore 2 L₁).map L₁.subtype) := Subgroup.card_dvd_of_le inf_le_left
@@ -98,7 +94,7 @@ theorem isPComponent_conj [Finite X] {Y L : Subgroup X} (hLY : L ≤ Y)
   have h2 : (L.subgroupOf Y).map (MulAut.conj (⟨c, hc⟩ : Y)).toMonoidHom =
       (L.map (MulAut.conj c).toMonoidHom).subgroupOf Y := by
     apply Subgroup.map_injective Y.subtype_injective
-    rw [map_subtype_map_conj, map_subgroupOf_eq_of_le hLY, map_subgroupOf_eq_of_le hle]
+    rw [map_subtype_conj, map_subgroupOf_eq_of_le hLY, map_subgroupOf_eq_of_le hle]
   rwa [h2] at h1
 
 namespace Sig36

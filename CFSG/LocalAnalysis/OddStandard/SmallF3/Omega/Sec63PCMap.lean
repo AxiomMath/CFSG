@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCDef
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem sec63PC_sl23PocketIn_map_iff {X : Type} [Group X] (f : X →* G)
         rw [heq, hA]
         exact h3
       have h' := Subgroup.IsSubnormal.map (f := ε.symm.toMonoidHom) ε.symm.surjective hsn
-      rwa [CFSG.LocalCores.map_map_symm] at h'
+      rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h'
     · exact isSL23Mod_of_mulEquiv (K.equivMapOfInjective f hf).symm h4
   · intro h
     unfold Sl23PocketIn at h ⊢
@@ -114,19 +115,6 @@ theorem sec63PC_isI4PlusIn_map_iff {X : Type} [Group X] (f : X →* G)
     · exact (sec63PC_sl23PocketIn_map_iff f hf).mp (by rwa [hEq])
   · rintro ⟨h2, K, hK⟩
     exact ⟨by rw [hord, h2], K.map f, (sec63PC_sl23PocketIn_map_iff f hf).mpr hK⟩
-
-theorem sec63PC_map_conj_of_mem {Y : Subgroup G} {g : G} (hg : g ∈ Y) :
-    Y.map (MulAut.conj g).toMonoidHom = Y := by
-  apply le_antisymm
-  · rintro z ⟨y, hy, rfl⟩
-    show g * y * g⁻¹ ∈ Y
-    exact Y.mul_mem (Y.mul_mem hg hy) (Y.inv_mem hg)
-  · intro y hy
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · show g⁻¹ * y * g ∈ Y
-      exact Y.mul_mem (Y.mul_mem (Y.inv_mem hg) hy) hg
-    · show g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
 
 theorem sec63PC_at_map_iff [Finite G] {X : Type} [Group X] (f : X →* G)
     (hf : Function.Injective f) {Y V : Subgroup X} {b : X} :
@@ -258,14 +246,14 @@ theorem sec63PC_isI4PlusIn_conj {Y : Subgroup G} {y g : G} (hg : g ∈ Y) (h : I
     IsI4PlusIn Y (g * y * g⁻¹) := by
   have h' : IsI4PlusIn (Y.map (MulAut.conj g).toMonoidHom) (MulAut.conj g y) :=
     (sec63PC_isI4PlusIn_map_iff (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).mpr h
-  rwa [sec63PC_map_conj_of_mem hg, MulAut.conj_apply] at h'
+  rwa [ggRCS_map_conj_eq_of_mem hg, MulAut.conj_apply] at h'
 
 theorem sec63PC_at_conj [Finite G] {Y V : Subgroup G} {b g : G} (hgY : g ∈ Y) (hgV : g ∈ V)
     (h : Sec63PCAt Y V b) : Sec63PCAt Y V (g * b * g⁻¹) := by
   have h' : Sec63PCAt (Y.map (MulAut.conj g).toMonoidHom) (V.map (MulAut.conj g).toMonoidHom)
       (MulAut.conj g b) :=
     (sec63PC_at_map_iff (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).mpr h
-  rwa [sec63PC_map_conj_of_mem hgY, sec63PC_map_conj_of_mem hgV, MulAut.conj_apply] at h'
+  rwa [ggRCS_map_conj_eq_of_mem hgY, ggRCS_map_conj_eq_of_mem hgV, MulAut.conj_apply] at h'
 
 theorem sec63PC_fact_conj [Finite G] {Y : Subgroup G} {s g : G} (hg : g ∈ Y)
     (h : Sec63PCFact Y s) : Sec63PCFact Y (g * s * g⁻¹) := by
@@ -275,7 +263,7 @@ theorem sec63PC_fact_conj [Finite G] {Y : Subgroup G} {s g : G} (hg : g ∈ Y)
     rw [MulAut.conj_apply]
     group
   have hYmap : Y.map (MulAut.conj g⁻¹).toMonoidHom = Y :=
-    sec63PC_map_conj_of_mem (Y.inv_mem hg)
+    ggRCS_map_conj_eq_of_mem (Y.inv_mem hg)
   have hcentral : (Y ⊓ centralizer ({g * s * g⁻¹} : Set G)).map
       (MulAut.conj g⁻¹).toMonoidHom = Y ⊓ centralizer ({s} : Set G) := by
     rw [CFSG.centralizer_inter_map (MulAut.conj g⁻¹) Y (g * s * g⁻¹), hYmap, he_apply]
@@ -313,7 +301,7 @@ theorem sec63PC_fact_conj [Finite G] {Y : Subgroup G} {s g : G} (hg : g ∈ Y)
     rw [show b₀ = (MulAut.conj g⁻¹).toMonoidHom b from rfl]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
-  rw [sec63PC_map_conj_of_mem hg, hVmap, hb0] at h'
+  rw [ggRCS_map_conj_eq_of_mem hg, hVmap, hb0] at h'
   exact h'
 
 end CFSG.OddStandard.SmallF3.Omega

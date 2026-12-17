@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm4.Core98
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

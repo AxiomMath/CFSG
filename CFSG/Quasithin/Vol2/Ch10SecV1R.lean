@@ -14,21 +14,6 @@ open CFSG.Quasithin.EmptyFaithfulMultiple
 
 namespace V1C
 
-theorem center_eq_bot_of_simple {X : Type*} [Group X] (hq : CFSG.IsQuasisimple X)
-    (hs : IsSimpleGroup X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      induction b using QuotientGroup.induction_on with
-      | H y =>
-        apply hab
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-        congr 1
-        exact Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x
-
 end V1C
 
 open V1C
@@ -37,20 +22,20 @@ theorem c27NoL2pJ1_of_b56 (h56 : AsB56) : C27NoL2pJ1 := by
   intro G _ _ H R M K hC23 hKc hq hch hKM hRK Q _ ⟨e⟩ htype
   obtain ⟨hsQ, hord, h6Q⟩ := q_facts htype
   have : IsSimpleGroup (ModO2 K) := e.isSimpleGroup
-  have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := center_eq_bot_of_simple hq this
+  have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq this
   set V := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hVdef
   have hR2 : IsPGroup 2 R := hC23.radical.isPGroup
   have hKRK : K ⊔ R ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hRK
   have hKRV : K ⊔ R ≤ Subgroup.normalizer (V : Set G) := C27.sup_le_normalizer K R
   have hKV : K ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hKRV
-  have hV : IsElemAbelian 2 V := B2F.isElemAbelian_omegaOneCenterOf _
+  have hV : IsElemAbelian 2 V := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hCK := C27.inf_centralizer_le hC23 hKc hq hZ hch hKM hRK
   have hQV : pCoreOf 2 (K ⊔ R) ≤ Subgroup.centralizer (V : Set G) :=
-    L15420.le_centralizer_omegaOneCenterOf _
+    AGLEmbedding.AscTenThree.le_centralizer_omegaOneCenterOf_self _
   have hOK : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) :=
-    (C27.pCoreOf_le_pCoreOf_sup hRK).trans hQV
+    (H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRK).trans hQV
   obtain ⟨e'⟩ := L15420.nonempty_mulEquiv_autOn hKV hCK hOK
-  have hq' : CFSG.IsQuasisimple ↥(autI hV K) := FFL.isQuasisimple_of_mulEquiv e' hq
+  have hq' : CFSG.IsQuasisimple ↥(autI hV K) := LocalCores.isQuasisimple_of_mulEquiv e' hq
   have hcard : Nat.card ↥(autI hV K) = Nat.card Q :=
     (Nat.card_congr e'.toEquiv).symm.trans (Nat.card_congr e.toEquiv)
   have hΓ : autI hV (K ⊔ R) ⊓ Subgroup.centralizer (autI hV K : Set (MulAut (IntMod V hV))) =

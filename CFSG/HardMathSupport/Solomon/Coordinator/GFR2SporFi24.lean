@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CommutingPair
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Classes
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -40,20 +43,6 @@ private theorem card_fix_conj (c g : J) :
 private theorem smul_mem_fix {g t : J} (h : t * g = g * t)
     {k : Fin 306936} (hk : g • k = k) : g • (t • k) = t • k := by
   rw [smul_smul, ← h, ← smul_smul, hk]
-
-private theorem conj_comm_iff {G : Type*} [Group G] (c a b : G) :
-    (c * a * c⁻¹) * (c * b * c⁻¹) = (c * b * c⁻¹) * (c * a * c⁻¹) ↔ a * b = b * a := by
-  constructor
-  · intro hh
-    have h1 : c * (a * b) * c⁻¹ = c * (b * a) * c⁻¹ := by
-      calc c * (a * b) * c⁻¹ = (c * a * c⁻¹) * (c * b * c⁻¹) := by group
-        _ = (c * b * c⁻¹) * (c * a * c⁻¹) := hh
-        _ = c * (b * a) * c⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h1)
-  · intro hh
-    calc (c * a * c⁻¹) * (c * b * c⁻¹) = c * (a * b) * c⁻¹ := by group
-      _ = c * (b * a) * c⁻¹ := by rw [hh]
-      _ = (c * b * c⁻¹) * (c * a * c⁻¹) := by group
 
 private theorem card_modEq_fix {G X : Type*} [Group G] [MulAction G X] [Finite X] {P : X → Prop} {b : G}
     (hP : ∀ k, P k → P (b • k)) {p : ℕ} (hp : p.Prime) (hb : b ^ p = 1) :
@@ -96,11 +85,9 @@ private theorem card_option_eq (α : Type*) [Finite α] : Nat.card (Option α) =
 section Five
 
 
-private theorem pump_facts : Fi24PumpFacts := Certificates.certificate36912
-
 private theorem exists_conj_five (u : J) (hu : orderOf u = 5) :
     ∃ c g : J, c⁻¹ * u * c = g ∧ FiveFix g := by
-  obtain ⟨e, f, h5e, he1, h5f, hcomm, hpow, hfive⟩ := pump_facts.1
+  obtain ⟨e, f, h5e, he1, h5f, hcomm, hpow, hfive⟩ := Certificates.certificate36912.1
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   have : Finite J := finite_J
   have hc : Commute e f := hcomm
@@ -110,11 +97,11 @@ private theorem exists_conj_five (u : J) (hu : orderOf u = 5) :
       5 ^ (Nat.card (⊤ : Subgroup J)).factorization 5 := by
     rw [hQ, Subgroup.card_top, CFSG.Sporadic.Fi24.card_J,
       show (1255205709190661721292800 : ℕ) = 5 ^ 2 * 50208228367626468851712 by norm_num,
-      CommutingPair.factorization_pow_mul Nat.prime_five 2 _ (by norm_num)]
-  obtain ⟨c, -, hcQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top u) hu
+      factorization_pow_mul' Nat.prime_five 2 _ (by norm_num)]
+  obtain ⟨c, -, hcQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top u) hu
   obtain ⟨a, ha, b, hb, hw⟩ :=
     @CommutingPair.exists_pow_mul_pow_of_mem J inferInstance 5 (by norm_num) e f hc h5e h5f _ hcQ
-  have hwo : orderOf (c⁻¹ * u * c) = 5 := by rw [CommutingPair.orderOf_inv_mul_mul, hu]
+  have hwo : orderOf (c⁻¹ * u * c) = 5 := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hu]
   have hab : a + b ≠ 0 := by
     intro h0
     have ha0 : a = 0 := by omega
@@ -138,7 +125,7 @@ private theorem not_five_dvd_of_fix {x : J} (hx : orderOf x = 3)
   obtain ⟨c, g, hc, hg⟩ := exists_conj_five (y : J) hyJ
   have hg5 : g ^ 5 = 1 := by
     have := pow_orderOf_eq_one (c⁻¹ * (y : J) * c)
-    rwa [CommutingPair.orderOf_inv_mul_mul, hyJ, hc] at this
+    rwa [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hyJ, hc] at this
   have hcomm : (c⁻¹ * x * c) * g = g * (c⁻¹ * x * c) := by
     calc (c⁻¹ * x * c) * g = (c⁻¹ * x * c) * (c⁻¹ * (y : J) * c) := by rw [hc]
       _ = c⁻¹ * (x * (y : J)) * c := by group
@@ -147,7 +134,7 @@ private theorem not_five_dvd_of_fix {x : J} (hx : orderOf x = 3)
       _ = g * (c⁻¹ * x * c) := by rw [hc]
   have hx3 : (c⁻¹ * x * c) ^ 3 = 1 := by
     have := pow_orderOf_eq_one (c⁻¹ * x * c)
-    rwa [CommutingPair.orderOf_inv_mul_mul, hx] at this
+    rwa [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hx] at this
   have hfix' : Nat.card {k : Fin 306936 // (c⁻¹ * x * c) • k = k} = 162 := by
     have := card_fix_conj c⁻¹ x
     rw [inv_inv] at this
@@ -192,10 +179,10 @@ private theorem no_commute_five {g v : J} (hg : FiveFix g) {p : ℕ} (hp : p.Pri
       · intro h
         apply hk2
         exact MulAction.injective v (h.trans hdv.symm)
-      · have hd' := cls_smul_J v d
+      · have hd' := Sporadic.Fi24.cls_smul v d
         rw [hdv] at hd'
         have e := (conj_comm_iff (jR v) (cls k) (cls d)).2 hk3
-        rw [← hd', ← cls_smul_J v k] at e
+        rw [← hd', ← Sporadic.Fi24.cls_smul v k] at e
         exact e
     have hmod2 := card_modEq_fix (G := J) (X := Fin 306936)
       (P := fun k => g • k = k ∧ k ≠ d ∧ cls k * cls d = cls d * cls k) (b := v)
@@ -248,7 +235,7 @@ private theorem not_five_dvd_of_prime_fix {v : J} {p : ℕ} (hp : p.Prime) (hvp 
       _ = g * (c⁻¹ * v * c) := by rw [hc]
   have hvp' : (c⁻¹ * v * c) ^ p = 1 := by
     have := pow_orderOf_eq_one (c⁻¹ * v * c)
-    rwa [CommutingPair.orderOf_inv_mul_mul, hvp] at this
+    rwa [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hvp] at this
   have hfix' : Nat.card {k : Fin 306936 // (c⁻¹ * v * c) • k = k} =
       Nat.card {k : Fin 306936 // v • k = k} := by
     have := card_fix_conj c⁻¹ v
@@ -264,7 +251,7 @@ private theorem pair_kill {x₀ : J} {p n : ℕ} (hD : ThreePair x₀ p n) (hp :
   obtain ⟨v, hvp, hcomm, hfix⟩ := hD
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
   have hord : orderOf (c⁻¹ * v * c) = p := by
-    rw [CommutingPair.orderOf_inv_mul_mul]
+    rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj]
     exact hvp
   have hfix' : Nat.card {k : Fin 306936 // (c⁻¹ * v * c) • k = k} = n := by
     have := card_fix_conj c⁻¹ v
@@ -287,8 +274,8 @@ private theorem classes_J24 (x : J) (hx : orderOf x = 3) :
     ¬ 5 ∣ Nat.card (Subgroup.centralizer ({x} : Set J)) ∨
       ∃ v : J, v ∈ Subgroup.centralizer ({x} : Set J) ∧ ∃ p : ℕ, p.Prime ∧ 7 ≤ p ∧
         orderOf v = p ∧ ¬ 5 ∣ Nat.card (Subgroup.centralizer ({v} : Set J)) := by
-  obtain ⟨i, hi⟩ := Fi24Sylow.fi24ThreeClasses_holds x hx
-  obtain ⟨-, h0, h1, h2, h4, h3⟩ := pump_facts
+  obtain ⟨i, hi⟩ := Certificates.certificate13693 x hx
+  obtain ⟨-, h0, h1, h2, h4, h3⟩ := Certificates.certificate36912
   fin_cases i
   · exact Or.inr (pair_kill h0 (by norm_num) (by norm_num) (by norm_num) hi)
   · exact Or.inr (pair_kill h1 (by norm_num) (by norm_num) (by norm_num) hi)
@@ -322,7 +309,7 @@ private theorem noComp_generic {S H : Type*} [Group S] [Finite S] [Group H] (φ 
     (h : IsHatSix ↥K ∨ Nonempty (↥K ≃* alternatingGroup (Fin 6))) : False := by
   have hs' : orderOf (φ s) = 3 := by rw [MulEquiv.orderOf_eq]; exact hs
   rcases hcls (φ s) hs' with h5 | ⟨v, hv, p, hp, hp7, hvp, h5v⟩
-  · have hcard := CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv φ s
+  · have hcard := card_centralizer_equiv φ s
     exact false_of_isHatSix_of_not_five hK.1 h (by rw [← hcard]; exact h5)
   · have hvSC : φ.symm v ∈ Subgroup.centralizer ({s} : Set S) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -339,7 +326,7 @@ private theorem noComp_generic {S H : Type*} [Group S] [Finite S] [Group H] (φ 
       norm_num at h3
       exact h3
     have h5 : ¬ 5 ∣ Nat.card (Subgroup.centralizer ({φ.symm v} : Set S)) := by
-      have hcard := CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv φ (φ.symm v)
+      have hcard := card_centralizer_equiv φ (φ.symm v)
       rw [MulEquiv.apply_symm_apply] at hcard
       rw [← hcard]
       exact h5v
@@ -359,7 +346,7 @@ theorem sporNoPumpup_Fi24
   · rw [← Nat.card_congr (hbr .Fi24Prime).some.toEquiv]
     exact (CFSG.Sporadic.Fi24.card_Fi24prime).trans (by norm_num [sporOrd, orderFi24Prime])
   · exact @OPrimeCoreTrivialAt.of_mulEquiv 3 _ _ J (Subgroup.toGroup J) φ
-      (Fi24Three.oPrimeCoreTrivialAt_J_of_classes Fi24Sylow.fi24ThreeClasses_holds)
+      (Fi24Three.oPrimeCoreTrivialAt_J_of_classes Certificates.certificate13693)
   · intro s hs K hK h
     rcases h with h | ⟨h, _⟩
     · exact @noComp_generic _ ↥J _ _ inferInstance φ h125 classes_J24 s hs K hK (Or.inl h)

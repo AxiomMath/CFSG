@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aRootStatements
 public import CFSG.Timmesfeld.Transvection.ModelRadical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,17 +15,6 @@ section Aut
 
 variable {G : Type*} [Group G]
 
-theorem map_mulAut_eq_self {α : MulAut G} {H : Subgroup G} (h : ∀ x ∈ H, α x = x) :
-    H.map α.toMonoidHom = H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change α x ∈ H
-    rw [h x hx]
-    exact hx
-  · intro hy
-    exact ⟨y, hy, h y hy⟩
-
 theorem commuting_map_mulAut_iff (α : MulAut G) {X Y : Subgroup G} :
     Commuting (X.map α.toMonoidHom) (Y.map α.toMonoidHom) ↔ Commuting X Y :=
   commuting_map_iff α.injective
@@ -32,11 +22,6 @@ theorem commuting_map_mulAut_iff (α : MulAut G) {X Y : Subgroup G} :
 theorem map_conjSub_mulAut (α : MulAut G) (H : Subgroup G) (g : G) :
     (conjSub H g).map α.toMonoidHom = conjSub (H.map α.toMonoidHom) (α g) :=
   Subgroup.map_map_conj H α.toMonoidHom g
-
-theorem map_mul_mulAut (α β : MulAut G) (H : Subgroup G) :
-    H.map (α * β).toMonoidHom = (H.map β.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 theorem conjSub_conjSub_comm {H : Subgroup G} {g h : G} (hgh : g * h = h * g) :
     conjSub (conjSub H g) h = conjSub (conjSub H h) g := by
@@ -62,7 +47,7 @@ theorem rootS2Model_sp {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hda : spForm d a = 1 := by rw [spForm_comm, hd1, CharTwo.neg_eq]
   obtain ⟨Td, hTd⟩ := exists_isTransGroup d
   obtain ⟨d', -, hd'⟩ := hmap ha hT α hfix hd0 hTd
-  have hTα : T.map α.toMonoidHom = T := map_mulAut_eq_self hfix
+  have hTα : T.map α.toMonoidHom = T := map_eq_of_fix hfix
   have had' : spForm a d' ≠ 0 := by
     intro h0
     have hc : Commuting (T.map α.toMonoidHom) (Td.map α.toMonoidHom) := by
@@ -126,7 +111,7 @@ theorem rootS2Model_sp {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hβR : ∀ x ∈ spRad a, β x = x := fun x hx => by
     rw [hβapp, hfixR x hx, mul_assoc, hRab x hx x₀ hx₀, inv_mul_cancel_left]
   have hβTd : Td.map β.toMonoidHom = Td := by
-    rw [hβ, map_mul_mulAut, hTdα]
+    rw [hβ, map_mulAut_mul, hTdα]
     change conjSub (conjSub Td x₀) x₀⁻¹ = Td
     rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
   have h1 := hrigid ha hd1 hT hTd β hβR hβTd

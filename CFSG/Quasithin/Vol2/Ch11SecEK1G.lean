@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecEK1F
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +23,7 @@ theorem mem_of_linear_root (hf : IsCoord (linModelNat (StatedSL 3 K)) H ⊥ π f
     (TL : (Fin 3 → K) →ₗ[K] (Fin 3 → K)) (hTL : ∀ w, TL (f w) = f (s w)) : s ∈ H := by
   set A := LinearMap.toMatrix' TL with hA
   have hAv : ∀ v, A *ᵥ v = TL v := fun v => by
-    rw [hA, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [hA, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have hpow : ∀ j : ℕ, ∀ w, (A ^ j) *ᵥ f w = f ((s ^ j) w) := by
     intro j
     induction j with
@@ -30,10 +32,10 @@ theorem mem_of_linear_root (hf : IsCoord (linModelNat (StatedSL 3 K)) H ⊥ π f
       intro w
       rw [pow_succ', pow_succ', ← Matrix.mulVec_mulVec, ih, hAv, hTL, MulAut.mul_apply]
   have hA1 : A ^ m = 1 := by
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     obtain ⟨w, rfl⟩ := hf.surj v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hpow, hm, MulAut.one_apply, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hpow, hm, MulAut.one_apply, Matrix.one_mulVec]
   have hdet : A.det = 1 := hroot _ (by rw [← Matrix.det_pow, hA1, Matrix.det_one])
   set B : Matrix.SpecialLinearGroup (Fin 3) K := ⟨A, hdet⟩
   have hsB : s = ((rho3 π B : ↥H) : MulAut W) := by
@@ -65,7 +67,7 @@ theorem factCentLeviSL3_holds : FactCentLeviSL3 := by
   subst hUeq
   have he0 : (![1, 0, 0] : Fin 3 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   obtain ⟨σ, hσ⟩ := hf.exists_semilinear (fun T hT => commutant_statedSL (by norm_num) T hT)
-    he0 β (bot_maps β) (bot_maps β⁻¹) (inv_conj_mem_of_conj_mem hβH)
+    he0 β (bot_maps β) (bot_maps β⁻¹) (conj_inv_mem_of_conj_mem hβH)
   have hσid := sigma_eq_id_of_centralizes hSL hf g (bot_maps β) hβU hc hσ
   set T := hf.autMap β (bot_maps β) with hTdef
   have hTf : ∀ w, T (f w) = f (β w) := hf.autMap_apply β (bot_maps β)
@@ -109,6 +111,6 @@ theorem factCentLeviSL3_holds : FactCentLeviSL3 := by
     rintro rfl
     exact hv0 hf.map_one
   obtain ⟨a, ha⟩ := htorus β hβH' w₀ hw₀U' hw₀1 hβw₀ hc
-  exact eq_one_of_odd_of_two_pow hmo hβm ha
+  exact eq_one_of_odd_of_two hmo hβm ha
 
 end CFSG.Quasithin.Vol2.Ch11.SecE

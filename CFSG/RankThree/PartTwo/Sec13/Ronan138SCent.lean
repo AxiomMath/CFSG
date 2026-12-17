@@ -112,7 +112,7 @@ private theorem cent_mem_of_normalizes {E K L T : Subgroup G} {c e r : G}
   have hcommu : ∀ x ∈ E, x * r ^ 3 ^ m = r ^ 3 ^ m * x := fun x hx =>
     ((show Commute r x from hcomm x hx).pow_left (3 ^ m)).symm
   have hEu : CFSG.Assembly.IsElemAbelian 3 (E ⊔ Subgroup.zpowers (r ^ 3 ^ m)) :=
-    CFSG.RankThree.PartTwo.Sec15.isElemAbelian_sup_zpowers hE hu3 hcommu
+    LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE hu3 hcommu
   have hsup : E ⊔ Subgroup.zpowers (r ^ 3 ^ m) = E := hEmax _ hEu le_sup_left
   have huE : r ^ 3 ^ m ∈ E := by
     have h : r ^ 3 ^ m ∈ E ⊔ Subgroup.zpowers (r ^ 3 ^ m) :=
@@ -214,7 +214,7 @@ theorem mem_zpowers_of_mem_thetaQuotCentralizer {E K L T : Subgroup G} {c e : G}
       Group.normalizerCondition_of_isNilpotent (G := ↥X) (E.subgroupOf X) hHtop
     obtain ⟨y, hyN, hyH⟩ :
         ∃ y ∈ Subgroup.normalizer ((E.subgroupOf X : Subgroup X) : Set X), y ∉ E.subgroupOf X :=
-      IsConcreteLE.not_le_iff_exists.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
+      not_le_iff_exists_mem_notMem.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
     have hyE : (y : G) ∈ Subgroup.normalizer (E : Set G) := by
       rw [Subgroup.mem_normalizer_iff]
       intro g

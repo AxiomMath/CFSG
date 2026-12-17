@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A767i
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -29,13 +30,13 @@ theorem exists_basis_l1_of (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 :
       z ∈ fsuV1 T V ∧ z ≠ 1 ∧ a ∈ V₂ ∧ a ∉ fsuV1 T V ∧ b ∈ V ∧ b ∉ V₂ ∧
       x ∈ L₁Of L (fsuV1 T V) ∧ y ∈ L₁Of L (fsuV1 T V) ∧ x * a * x⁻¹ = b ∧
       x * b * x⁻¹ = a * b ∧ y * a * y⁻¹ = z * a := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
   have hUe := isElemAbelian_fsuU_of h hMod
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe (le_conjClosure V _ ha) (le_conjClosure V _ hb)
+    StandardType.a8nr_comm_of_mem hUe (le_conjClosure V _ ha) (le_conjClosure V _ hb)
   have hV2' : ∀ a ∈ V, a * a = 1 := fun a ha => by
     rw [← pow_two]
     exact F7.isElemAbelian_pow_eq_one hUe (le_conjClosure V _ ha)
@@ -92,7 +93,7 @@ theorem exists_basis_l1_of (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 :
 
 theorem v_le_l1_of (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) : V ≤ L₁Of L (fsuV1 T V) := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨-, -, -, hV1, -⟩ := hMod G T L V h.hyp h.fsu
   have hVL : ∀ {v : G}, v ∈ V → v ∈ L := fun hv => V_le_L_of h h13322 hv
   have hcomm : ∀ {x g : G}, x ∈ L₁Of L (fsuV1 T V) → g ∈ L →
@@ -107,9 +108,9 @@ theorem v_le_l1_of (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt12_
   have S14 := h.set14 h1222 h1332 h1334 hV2
   have hUe := isElemAbelian_fsuU_of h hMod
   have hVN : ∀ v ∈ V, v ∈ Subgroup.normalizer (fsuV1 T V : Set G) := fun v hv => by
-    rw [normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
+    rw [CFSG.normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
     intro w hw
-    exact F7.isElemAbelian_comm hUe (le_conjClosure V _ (Subgroup.mem_inf.mp hw).1)
+    exact StandardType.a8nr_comm_of_mem hUe (le_conjClosure V _ (Subgroup.mem_inf.mp hw).1)
       (le_conjClosure V _ hv)
   have haV' : a ∈ V := hV2.2.1 ha
   have hz : z ∈ L₁Of L (fsuV1 T V) := by

@@ -31,15 +31,15 @@ theorem false_of_psl_two
     (hm : Blueprint.LieModel (ZStarBar h.K) .PSL 2 p f) : False := by
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   have hcard : Nat.card (center (OddBar h.K)) = 2 :=
     card_center_eq_two hZK (card_center_le_two_of_psl_two h.isQuasisimple_K hZ2 hp hp2
-      (OddQuot.lieModel_of_equiv eZ.symm hm))
+      (Blueprint.LieModel.of_mulEquiv eZ.symm hm))
   obtain ⟨η, hηs, hker⟩ := exists_quotient_zStarBar h.K
   obtain ⟨-, -, F, _, _, hF, ⟨eS⟩⟩ := CatFactsSmall.exists_sl2_equiv_of_perfect
     h.isQuasisimple_K.1 hηs hker.le (by rw [hker]; exact hcard) hp2 hm
   have h2F : (2 : F) ≠ 0 :=
-    CatFactsSp4.two_ne_zero_of_odd_card (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
+    ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
   obtain ⟨x, hx⟩ := exists_involution_imJB hKa
   refine not_mem_center_of_imJB hKa hZJ hx
     (CatFactsSmall.forall_sq_eq_one_mem_center_of_sl2 h2F eS _ ?_)
@@ -53,12 +53,12 @@ theorem false_of_psp_four (hGKF : GH74.Generic.GenericKnownFacts)
     (hp2 : p ≠ 2) (hm : Blueprint.LieModel (ZStarBar h.K) .PSp 2 p f) : False := by
   obtain ⟨eZ⟩ := nonempty_quotient_center_equiv_zStarBar h.K
   have hZ2 : IsPGroup 2 (center (OddBar h.K)) :=
-    isPGroup_two_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+    Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
   rcases hGKF.psp4_cover p f hp hp2 (OddBar h.K) h.isQuasisimple_K hZ2
-      (OddQuot.lieModel_of_equiv eZ.symm hm) with hbot | ⟨F, _, _, hF, ⟨eS⟩⟩
+      (Blueprint.LieModel.of_mulEquiv eZ.symm hm) with hbot | ⟨F, _, _, hF, ⟨eS⟩⟩
   · exact hZK hbot
   have h2F : (2 : F) ≠ 0 :=
-    CatFactsSp4.two_ne_zero_of_odd_card (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
+    ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (by rw [hF]; exact (hp.odd_of_ne_two hp2).pow)
   have hneg : CatFactsSp4.negS F ∈ center (Assembly.LowTwoRank.StatedSp 2 F) :=
     CatFactsSp4.mem_center_of_mem_spScalars ((CatFactsSp4.mem_spScalars_iff _).mpr (Or.inr rfl))
   have key : ∀ w : ↥(imJB h), w * w = 1 → eS (w : OddBar h.K) = CatFactsSp4.negS F →

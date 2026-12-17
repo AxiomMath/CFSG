@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.FixedGrowth
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerConditions
 public import CFSG.LocalAnalysis.SignalizerFunctor.ActionPrimeCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalNilpotentPrimeCore
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +64,7 @@ theorem solvable_conjugate_pair_core [Finite GroupType] [Group.IsSolvable GroupT
       let actionCore := quotientActionPrimeCore prime normal
       let _actionCoreNormal := quotient_action_prime_core_normal prime normal
       have action_core_member : targetElement ∈ actionCore := quotient_member
-      have normal_pgroup := elementary_abelian_isPGroup other normal elementary
+      have normal_pgroup := RankThreeCoreUniqueness.Helpers.elementary_isPGroup other normal elementary
       by_cases same : other = prime
       · have prime_pgroup : IsPGroup prime normal := same ▸ normal_pgroup
         have equality := quotient_action_prime_core_eq_prime_core prime prime_prime normal prime_pgroup

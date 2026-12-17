@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMTorDet
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMTorA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMTorB
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -22,10 +23,6 @@ private lemma commute_scalar_inv {d : ℕ} {F : Type} [Field F] (a : Fˣ)
     (x : GL (Fin d) F) : Commute ((Matrix.GeneralLinearGroup.scalar (Fin d) a)⁻¹) x := by
   rw [← map_inv]
   exact Matrix.GeneralLinearGroup.scalar_commute a⁻¹ x
-
-private lemma commute_scalar {d : ℕ} {F : Type} [Field F] (a : Fˣ)
-    (x : GL (Fin d) F) : Commute (Matrix.GeneralLinearGroup.scalar (Fin d) a) x :=
-  Matrix.GeneralLinearGroup.scalar_commute a x
 
 private theorem dich_rank_aux :
     ∀ d : ℕ, ∀ (p : ℕ) (F : Type) [Field F] [Finite F] [CharP F 2],
@@ -114,7 +111,7 @@ private theorem dich_rank_aux :
                 obtain ⟨a, ha⟩ := hall g hg
                 refine ⟨a⁻¹, ?_⟩
                 have hc : Commute (Matrix.GeneralLinearGroup.scalar (Fin d) a⁻¹) g :=
-                  commute_scalar a⁻¹ g
+                  StandardType.TypeA.commute_scalar_GL a⁻¹ g
                 have hsp : (Matrix.GeneralLinearGroup.scalar (Fin d) a⁻¹) ^ p =
                     ((Matrix.GeneralLinearGroup.scalar (Fin d) a) ^ p)⁻¹ := by
                   simp [← map_pow, inv_pow]

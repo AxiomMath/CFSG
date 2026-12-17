@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.J4.Struct.FixCount
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.Sporadic.J4.Struct
 section Five
 
 variable {L : Type*} [Group L] [Finite L]
-
-omit [Finite L] in
-theorem conj_pow_two_pow {ξ r : L} (hr : r * ξ * r⁻¹ = ξ ^ 2) :
-    ∀ k : ℕ, r ^ k * ξ * (r ^ k)⁻¹ = ξ ^ (2 ^ k)
-  | 0 => by simp
-  | k + 1 => by
-    have e : r ^ (k + 1) * ξ * (r ^ (k + 1))⁻¹ = r * (r ^ k * ξ * (r ^ k)⁻¹) * r⁻¹ := by
-      rw [pow_succ']
-      group
-    rw [e, conj_pow_two_pow hr k, ← MulAut.conj_apply, map_pow, MulAut.conj_apply, hr, ← pow_mul,
-      pow_succ, mul_comm (2 ^ k) 2]
 
 theorem card_normalizer_ge {ξ r : L} (hξ : orderOf ξ = 5) (hr : r * ξ * r⁻¹ = ξ ^ 2) :
     4 * Nat.card (Subgroup.centralizer ({ξ} : Set L)) ≤

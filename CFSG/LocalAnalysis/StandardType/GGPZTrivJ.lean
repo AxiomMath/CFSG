@@ -142,7 +142,7 @@ theorem ggPZEndpointTriv_of_J (hM : GGPZMultInput) (hJ : GGPZEndpointJ) :
   have hJsub : IsSubnormal J (Y ⊓ Subgroup.centralizer ({x} : Set G)) := by
     have hJle : J ≤ Y ⊓ Subgroup.centralizer ({x} : Set G) :=
       le_inf hJY fun j hj => (hJcomp.1 hj).2
-    have h1 := LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hJcomp.2.1
+    have h1 := IsSubnormal.inf hJcomp.2.1
       (Y ⊓ Subgroup.centralizer ({x} : Set G))
     rwa [inf_eq_left.mpr hJle, inf_eq_right.mpr (inf_le_inf_right _ hYz)] at h1
   have hED : Bs = (Bs ⊓ J) ⊔ D := by

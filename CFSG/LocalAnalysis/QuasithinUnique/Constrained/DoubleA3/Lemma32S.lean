@@ -32,19 +32,19 @@ theorem card_conj_orbit_eq_relIndex (H K : Subgroup G) :
         ((a⁻¹ * b : ↥H) : G) ∈ Subgroup.normalizer (K : Set G) := by
       rw [hN, Subgroup.mem_inf]
       exact ⟨fun h => h.2, fun h => ⟨hmem, h⟩⟩
-    rw [hiff, ← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [hiff, ← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     constructor
     · intro h
       have h1 : CFSG.conjugate (CFSG.conjugate K ((a : G)⁻¹)) (b : G) =
           CFSG.conjugate (CFSG.conjugate K ((b : G)⁻¹)) (b : G) := by rw [h]
-      rw [BenderBranch.conjugate_conjugate, BenderBranch.conjugate_conjugate, inv_mul_cancel,
-        BenderBranch.conjugate_one] at h1
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel,
+        ComponentClassification.LiteratureLocal.conjugate_one'] at h1
       exact h1
     · intro h
       have h1 : CFSG.conjugate (CFSG.conjugate K ((a : G)⁻¹ * (b : G))) ((b : G)⁻¹) =
           CFSG.conjugate K ((b : G)⁻¹) := by rw [h]
-      rw [BenderBranch.conjugate_conjugate] at h1
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul] at h1
       have e1 : (a : G)⁻¹ * (b : G) * (b : G)⁻¹ = (a : G)⁻¹ := by group
       rw [e1] at h1
       exact h1

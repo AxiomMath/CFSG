@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGL45NtExcBridgeE6
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTwisted
 public import CFSG.LieType.Chevalley.EvenDiagramFixedAmbientCentralizer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -120,19 +121,6 @@ theorem twisted_fixed_eq_map
     rw [twistHom_baseChangeGL (algebraMap K L) hcomm, twistHom_eq_of_mem_twInndiag hw]
     rfl
 
-theorem congr_conj
-
-
-
-
-
-
-    {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) :=
-  MulEquiv.ext fun y => by
-    show e (g * e.symm y * g⁻¹) = e g * y * (e g)⁻¹
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem markID_subset_range
     {K : Type} [Field K] [Finite K]
     {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -164,7 +152,7 @@ theorem markID_subset_range
     rw [Subgroup.closure_le]
     rintro φ (⟨x, rfl⟩ | ⟨a, ha1, -, hG⟩)
     · refine ⟨⟨E x, graphFixedRootGroup_le_twInndiag σ (E x).2⟩, ?_⟩
-      exact (twConj_of_mem_C0 σ (E x)).trans (congr_conj E x).symm
+      exact (twConj_of_mem_C0 σ (E x)).trans (congr_conj_eq E x).symm
     · set d := rootDiagUnit TwistTag.E6.tag a with hd
       have hN : ∀ c ∈ C₀, d * c * d⁻¹ ∈ C₀ := fun c hc => by
         obtain ⟨h', hh'⟩ := ha1 ⟨c, hc⟩
@@ -253,7 +241,7 @@ theorem field_of_order
   have hpn : p ∣ n :=
     Nat.Coprime.dvd_of_dvd_mul_left ((Nat.coprime_primes hp Nat.prime_two).2 hp2) hp2n
   refine ⟨hpn, j, hpj, fun c => ?_⟩
-  rw [← ha, frob_pow_apply σ₀ hσ₀, haj, Nat.mul_div_assoc 2 hpn]
+  rw [← ha, l937z_sua_frob_pow σ₀ hσ₀, haj, Nat.mul_div_assoc 2 hpn]
 
 theorem bridge_twE6_model
     {K : Type} [Field K] [Finite K]

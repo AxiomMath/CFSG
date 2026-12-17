@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -9,27 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.DX
 
 open CFSG Subgroup
 open scoped MatrixGroups commutatorElement
-
-theorem isQuasisimple_SL2_of_card {k : Type*} [Field k] (h4 : ∃ s : Finset k, s.card = 4) :
-    CFSG.IsQuasisimple SL(2, k) := by
-  have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := k) (n := 2) le_rfl (Or.inr h4)
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := k) (n := 2) le_rfl
-    (Or.inr h4)
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator SL(2, k) ≤ center SL(2, k) := by
-    rw [commutator_def, commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (center SL(2, k))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  rw [Group.isPerfect_def.mp hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (SL(2, k) ⧸ center SL(2, k))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (mem_top _)))
 
 theorem exists_finset_four {k : Type} [Field k] [Finite k] (hk : ringChar k ≠ 2)
     (hperf : Group.IsPerfect SL(2, k)) : ∃ s : Finset k, s.card = 4 := by
@@ -46,7 +27,7 @@ theorem exists_finset_four {k : Type} [Field k] [Finite k] (hk : ringChar k ≠ 
   have h1 : 1 < Nat.card k := Finite.one_lt_card
   have h3 : Nat.card k ≠ 3 := by
     intro h3
-    have hsolv := C.isSolvable_SL_two_of_card_three h3
+    have hsolv := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable h3
     have : Nontrivial SL(2, k) := by
       refine ⟨⟨1, -1, fun h => ?_⟩⟩
       have h00 := congrArg (fun A : SL(2, k) => (A : Matrix (Fin 2) (Fin 2) k) 0 0) h
@@ -80,11 +61,11 @@ theorem eq_top_of_normal {Q : Subgroup X} (hQ : IsPComponent 2 Q) {k : Type} [Fi
   have hSLperf : Group.IsPerfect SL(2, k) :=
     Group.IsPerfect.ofSurjective (f := e.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 Q)))
       (e.surjective.comp (QuotientGroup.mk'_surjective _))
-  have hqs := isQuasisimple_SL2_of_card (exists_finset_four hk hSLperf)
+  have hqs := RankThree.Classical.isQuasisimple_SL2 (exists_finset_four hk hSLperf)
   set N' := (N.map (QuotientGroup.mk' (pPrimeCore 2 Q))).map e.toMonoidHom with hN'def
   have hN' : N'.Normal := (hN.map _ (QuotientGroup.mk'_surjective _)).map _ e.surjective
   have hgN' : e (QuotientGroup.mk g) ∈ N' := ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-  rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hqs hN' with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hqs hN' with h | h
   swap
   · exact absurd (h hgN') hgc
   have hsup : ∀ x : Q, ∃ n ∈ N, n⁻¹ * x ∈ pPrimeCore 2 Q := by

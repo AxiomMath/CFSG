@@ -5,6 +5,7 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -132,10 +133,6 @@ variable {Ξ : Type*} {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [AddActio
 
 theorem mem_stabSub {ξ : Ξ} {v : V} : v ∈ stabSub ξ ↔ v +ᵥ ξ = ξ := by
   simp [stabSub]
-
-omit [AddAction V Ξ] in
-theorem f2_add_self (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem stabSub_vadd (w : V) (ξ : Ξ) : stabSub (w +ᵥ ξ) = stabSub (V := V) ξ := by
   ext v

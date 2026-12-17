@@ -33,15 +33,6 @@ private theorem mem_semilinearAutGroup_of_pow_three {α : MulAut (projectiveSL 3
     · norm_num
   exact mem_of_pow_mem_of_coprime_index hcop (by rw [h]; exact one_mem _)
 
-omit [Finite k] in
-private theorem exists_pow_three_eq (A : GL (Fin 3) k) (σ : k ≃+* k) :
-    ∃ B : GL (Fin 3) k,
-      (conjAut 3 k A * fieldAut 3 k σ) ^ 3 = conjAut 3 k B * fieldAut 3 k (σ ^ 3) := by
-  refine ⟨A * GeneralLinearGroup.map (σ : k →+* k)
-    (A * GeneralLinearGroup.map (σ : k →+* k) A), ?_⟩
-  rw [pow_three, conjAut_mul_fieldAut_mul A A σ σ, conjAut_mul_fieldAut_mul A _ σ (σ * σ),
-    ← pow_three]
-
 end Lift
 
 theorem exists_conj_of_pow_three_eq_one {k : Type} [Field k] [Finite k]
@@ -53,7 +44,7 @@ theorem exists_conj_of_pow_three_eq_one {k : Type} [Field k] [Finite k]
           ((g⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) := by
   have hα : descendAut 3 k θ ^ 3 = 1 := by rw [← map_pow, hθ, map_one]
   obtain ⟨A, τ, hAτ⟩ := mem_semilinearAutGroup_iff.1 (mem_semilinearAutGroup_of_pow_three hα)
-  obtain ⟨B, hB⟩ := exists_pow_three_eq A τ
+  obtain ⟨B, hB⟩ := HardMathSupport.Solomon.Coordinator.conj_pow_three A τ
   rw [hAτ, hB] at hα
   have hτ : τ = 1 :=
     hσ τ (eq_one_of_conjAut_mul_fieldAut_eq_one (le_refl 3) B (τ ^ 3) hα).1

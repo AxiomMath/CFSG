@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage4.T2SylSL
 public import CFSG.GH74.GLS.IVK.Lifted.CentSylow
 public import CFSG.GH74.GLS.Stage4.T2Norm
 public import CFSG.GH74.GLS.Stage4.T2Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -88,7 +92,7 @@ theorem t2C_cent_K (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) (hRem 
   obtain ⟨hs₁, hs₂⟩ := t2C_sylow_inf_K hSet hRem hS
   have hodd₁ : Odd (Nat.card F₁) := by rw [hSet.card₁]; exact hSet.odd₁
   have hodd₂ : Odd (Nat.card F₂) := by rw [hSet.card₂]; exact hSet.odd₂
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hxK
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hxK
   have hP₁ : IsPGroup 2 ↥(S ⊓ K₁) := hS.S2.to_le inf_le_left
   have hP₂ : IsPGroup 2 ↥(S ⊓ K₂) := hS.S2.to_le inf_le_left
   have ha1 : a ∈ Subgroup.zpowers z := by
@@ -134,7 +138,7 @@ theorem t2C_ZS
   · exact t2C_cent_K hSet hRem hS x hxK hxc
   · exfalso
     have h4 : 3 < Nat.card F₁ := by rw [hSet.card₁]; have := hSet.five; omega
-    have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card hodd₁
+    have h2₁ : (2 : F₁) ≠ 0 := two_ne_zero_of_odd_card' hodd₁
     have hq : CFSG.IsQuasisimple ↥K₁ :=
       (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e₁).2
         (CFSG.GH74.GLS.IVK.Lifted.isQuasisimple_sl2' (by omega))
@@ -242,7 +246,7 @@ theorem t2C_cent_structure (hS2 : IsPGroup 2 ↥S) (hSidx : ¬ 2 ∣ S.index) (h
     intro g
     refine ⟨1, ?_⟩
     apply Subtype.ext
-    rcases t2C_zpowers_cases hzz g.2 with h | h
+    rcases zpowers_cases hzz g.2 with h | h
     · simp [h]
     · simp [h, pow_two, hzz]
   have hZp : IsPGroup 2 ↥Z := hZp0.comap_subtype

@@ -29,7 +29,7 @@ theorem exists_central_mod {G : Type*} [Group G] [Group.IsNilpotent G] {Q Z : Su
     by_contra hcon
     exact Nat.find_min hex (show k' < Nat.find hex by omega) hcon
   rw [hk'] at hk_spec
-  obtain ⟨q, ⟨hqQ, hqZ⟩, hqnZ⟩ := IsConcreteLE.not_le_iff_exists.mp hk_spec
+  obtain ⟨q, ⟨hqQ, hqZ⟩, hqnZ⟩ := not_le_iff_exists_mem_notMem.mp hk_spec
   refine ⟨q, hqQ, hqnZ, fun y => hmin ⟨?_, ?_⟩⟩
   · have : q * y * q⁻¹ * y⁻¹ = q * (y * q⁻¹ * y⁻¹) := by group
     rw [this]

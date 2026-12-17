@@ -55,6 +55,9 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -71,7 +74,7 @@ variable {G : Type} [Group G] [Finite G] {T M L D H K : Subgroup G}
 theorem exists_sylow_three_oTwoUpper (c : NFConfig G T M L D H K) :
     ∃ P₃ : Subgroup G, P₃ ≤ oTwoUpper H ∧ Nat.card P₃ = 9 ∧ ∀ p ∈ P₃, p ^ 3 = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow c.inH.1
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo c.hyp.sylow c.inH.1
   obtain ⟨e⟩ := c.wreath
   have hXi := Der6D.xi_of_iso hTsyl c.inH.2 (oTwoQuotEquiv e)
   have hrel := C1Pack12.relIndex_pCoreOf_oTwoUpper (oTwoQuotEquiv e)
@@ -229,7 +232,7 @@ theorem leafYsplit_holds
   have hred := Hyp331.vPlus_reduced c.hyp.toSetup331
   have hV2 : ∀ x ∈ vPlus L T, x ^ 2 = 1 := hred.2.1.2
   have hTsylLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo c.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo c.hyp.sylow le_sup_right
   have hVO : vPlus L T ≤ pCoreOf 2 (L ⊔ T) := hred.1.trans inf_le_left
   have hVT : vPlus L T ≤ T := hVO.trans (pCoreOf_le_of_isSylowTwoOf hTsylLT)
   have hC0 := c.inf_centralizer_mPlus_eq_bot h36 h5 h128 h37 h38 h39
@@ -252,7 +255,7 @@ theorem leafYsplit_holds
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have hvV : v ∈ vPlus L T :=
-      commutator_le_of_le_normalizer (fun y hy => sett.hX (sett.L2_le hy)) hv
+      commutator_le_left_of_le_normalizer (fun y hy => sett.hX (sett.L2_le hy)) hv
     have hlv : (l : G) * v = v * (l : G) := sett.L_centralizes_V2 hI hlL hv
     have hcv : v * ((l : G)⁻¹ * (x : G)) = ((l : G)⁻¹ * (x : G)) * v :=
       Subgroup.mem_centralizer_iff.mp hcent' v hvV

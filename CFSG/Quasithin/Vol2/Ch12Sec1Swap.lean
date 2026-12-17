@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem2
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,10 +22,6 @@ variable {n : ℕ} {R : Type*} [CommRing R]
 theorem transpose_mul_sl (A B : Matrix.SpecialLinearGroup (Fin n) R) :
     (A * B).transpose = B.transpose * A.transpose :=
   Subtype.ext (Matrix.transpose_mul _ _)
-
-theorem transpose_transpose_sl (A : Matrix.SpecialLinearGroup (Fin n) R) :
-    A.transpose.transpose = A :=
-  Subtype.ext (Matrix.transpose_transpose _)
 
 theorem transpose_inv_sl (A : Matrix.SpecialLinearGroup (Fin n) R) :
     (A⁻¹).transpose = (A.transpose)⁻¹ := by
@@ -101,39 +100,19 @@ section Hyp
 
 variable {G : Type} [Group G] [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
 
-omit [Finite G] in
-private theorem pCoreOf_subgroupOf_self' (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {m : G}
-    (h : ∀ a ∈ H, m * a * m⁻¹ ∈ H) : m ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : ↥H → ↥H := fun a => ⟨m * a * m⁻¹, h a a.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.mp hf) ⟨_, hx⟩
-  have := congrArg Subtype.val ha
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact a.2
-
 theorem swap_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative ↥V] {m : G}
     (hm : m ∈ Subgroup.normalizer (L : Set G)) (hm1 : m ∉ Subgroup.normalizer (V₁ : Set G)) :
     (∀ a ∈ V₁, m * a * m⁻¹ ∈ V₂) ∧ ∀ c ∈ V₂, m * c * m⁻¹ ∈ V₁ := by
   obtain ⟨hcard₁, hcard₂, -⟩ := Sec1212.card_eq_of_hyp121 hyp
   have h1 : ∀ a ∈ V₁, m * a * m⁻¹ ∈ V₂ := by
     rcases Sec1212.conj_mem_of_hyp121 hyp hm with ⟨h, -⟩ | h
-    · exact absurd (mem_normalizer_of_conj_mem h) hm1
+    · exact absurd (mem_normalizer_of_forall_conj_mem h) hm1
     · exact h
   have hm1' : m⁻¹ ∉ Subgroup.normalizer (V₁ : Set G) := fun h =>
     hm1 (by simpa using Subgroup.inv_mem _ h)
   have h2 : ∀ a ∈ V₁, m⁻¹ * a * m⁻¹⁻¹ ∈ V₂ := by
     rcases Sec1212.conj_mem_of_hyp121 hyp (Subgroup.inv_mem _ hm) with ⟨h, -⟩ | h
-    · exact absurd (mem_normalizer_of_conj_mem h) hm1'
+    · exact absurd (mem_normalizer_of_forall_conj_mem h) hm1'
     · exact h
   refine ⟨h1, fun c hc => ?_⟩
   let f : ↥V₁ → ↥V₂ := fun a => ⟨m⁻¹ * a * m⁻¹⁻¹, h2 a a.2⟩
@@ -173,7 +152,7 @@ theorem exists_swap_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutati
           (Subgroup.inv_mem _ (Subgroup.le_normalizer hl)) hm) ?_
       refine Sec1212.mem_centralizer_iff_conj.mpr fun a ha => ?_
       have h1 := congrArg (fun φ : MulAut ↥V₁ => ((φ ⟨a, ha⟩ : ↥V₁) : G)) hlτ
-      simp only [A4.actionOn_apply_coe, InternalSec.coe_conjAct_apply] at h1
+      simp only [A4.actionOn_apply_coe, Ch4.G2Ru.conjAct_apply_coe] at h1
       calc l⁻¹ * m * a * (l⁻¹ * m)⁻¹ = l⁻¹ * (m * a * m⁻¹) * l := by group
         _ = l⁻¹ * (l * a * l⁻¹) * l := by rw [h1]
         _ = a := by group
@@ -188,7 +167,7 @@ theorem exists_swap_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutati
       (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
         (Sec121Q.pCoreOf_le_centralizer_of_hyp121 hyp))
   have hcardL : Nat.card (autOn L V) = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
-    rw [card_autOn_eq_relIndex hLV, hCL, Subgroup.relIndex, pCoreOf_subgroupOf_self']
+    rw [AutOn.card_autOn_eq_relIndex hLV, hCL, Subgroup.relIndex, subgroupOf_pCoreOf_eq]
     rfl
   obtain ⟨φ⟩ := hyp.aut
   have hfin : Finite (MulAut (↥L ⧸ CFSG.pCore 2 ↥L)) :=
@@ -249,7 +228,7 @@ theorem exists_mem_not_normalizer (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommu
       exact hm₀1 (by simpa using h3)
     · intro hb1
       have hb1' : (b : G) ∉ Subgroup.normalizer (V₁ : Set G) := fun h => hb1 ⟨hb, h⟩
-      refine ⟨M.mul_mem hb hm₀, mem_normalizer_of_conj_mem fun a ha => ?_⟩
+      refine ⟨M.mul_mem hb hm₀, mem_normalizer_of_forall_conj_mem fun a ha => ?_⟩
       have h1 := (swap_of_hyp121 hyp hm₀ hm₀1).1 a ha
       have h2 := (swap_of_hyp121 hyp hb hb1').2 _ h1
       have e : (b : G) * m₀ * a * ((b : G) * m₀)⁻¹ = b * (m₀ * a * m₀⁻¹) * (b : G)⁻¹ := by group
@@ -274,7 +253,7 @@ theorem setup121Swap_holds :
       Hyp121 G T L V V₁ V₂ n → T ≤ Subgroup.normalizer (L : Set G) →
         ∃ t ∈ T, t ∉ L ⊔ pCoreOf 2 (L ⊔ T) ∧ V₂ = CFSG.conjugate V₁ t := by
   intro G _ _ T L V V₁ V₂ n hyp hTL
-  have hVe := isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   obtain ⟨hcard₁, hcard₂, -⟩ := Sec1212.card_eq_of_hyp121 hyp
   obtain ⟨t, ht, ht1⟩ := exists_mem_not_normalizer hyp hTL

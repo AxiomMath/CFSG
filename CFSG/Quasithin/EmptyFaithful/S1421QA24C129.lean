@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA24Emb
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15H
 public import CFSG.Quasithin.Background.C129Used
 public import CFSG.Quasithin.Background.C2PushBlocks
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,23 +35,6 @@ section Consumer
 
 variable {M R H L : Subgroup G}
 
-theorem isSylowTwoOf_sup_of_normalizes (hR2 : IsPGroup 2 R)
-    (hRL : R ≤ Subgroup.normalizer (L : Set G)) (hsyl : IsSylowTwoOf (R ⊓ L) L) :
-    IsSylowTwoOf R (L ⊔ R) := by
-  rw [A4.isSylowTwoOf_iff_maximal]
-  refine ⟨le_sup_right, hR2, fun P hPY hP2 hRP => ?_⟩
-  intro p hp
-  have hpY : p ∈ (↑(L ⊔ R) : Set G) := hPY hp
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left L R hRL] at hpY
-  obtain ⟨l, hl, r, hr, rfl⟩ := hpY
-  have hlP : l ∈ P := by
-    have : l = (l * r) * r⁻¹ := by group
-    rw [this]
-    exact P.mul_mem hp (P.inv_mem (hRP hr))
-  have hmax := ((A4.isSylowTwoOf_iff_maximal).mp hsyl).2.2 (P ⊓ L) inf_le_right
-    hP2.to_inf_left (inf_le_inf_right _ hRP)
-  exact R.mul_mem (hmax ⟨hlP, hl⟩).1 hr
-
 theorem le_of_isBlock2_card_three_of_normalizes (hL : L ∈ cComp M) (hRM : R ≤ M)
     (hRL : R ≤ Subgroup.normalizer (L : Set G))
     (hO3 : ∀ N : Subgroup (↥L ⧸ CFSG.pCore 2 ↥L), N.Normal → IsPGroup 3 N → N = ⊥)
@@ -66,7 +50,7 @@ theorem le_of_isBlock2_card_three_of_normalizes (hL : L ∈ cComp M) (hRM : R �
   have hLsub : IsSubnormal L Y := subnormal_of_mem_cComp hLY'
   have hLn : (L.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mpr (sup_le Subgroup.le_normalizer hRL)
-  have hOR : pCoreOf 2 Y ≤ R := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOR : pCoreOf 2 Y ≤ R := pCoreOf_le_of_isSylowTwoOf hsyl
   have hOY : pCoreOf 2 Y ≤ Y ⊓ H := le_inf (hOR.trans le_sup_right) (hOR.trans hRH)
   have hB3 : ∀ i, IsPGroup 3 (imageOTwoQuot Y (Lb i)) := by
     intro i
@@ -139,7 +123,7 @@ theorem core3HeOdd_false_of_isSylowTwoOf_rOf
   have hRM : S1421.rOf T M K1 ≤ M := fun x hx =>
     hcgs (inf_normalizer_le_cgsIn hR.2.1 ⟨hRG hx, Subgroup.le_normalizer hx⟩)
   have hYsyl : IsSylowTwoOf (S1421.rOf T M K1) (L ⊔ S1421.rOf T M K1) :=
-    isSylowTwoOf_sup_of_normalizes hR.isPGroup hRL hsyl
+    A5.S2.isSylow_sup_of_inf hR.isPGroup hRL hsyl
   have hYG : L ⊔ S1421.rOf T M K1 ≤ S1421.g0Of T M H K1 := sup_le hLG hRG
   have hYc : CharTwo (L ⊔ S1421.rOf T M K1) :=
     C2Push.charTwo_of_pCoreOf_le hc ((c2_1_pCore_le hR).trans le_sup_right) hYG
@@ -159,7 +143,7 @@ theorem core3HeOdd_false_of_isSylowTwoOf_rOf
     have hBsubY : IsSubnormal (Lb i) (L ⊔ S1421.rOf T M K1) := IsBlock2.isSubnormal hB
     have hBsubL : IsSubnormal (Lb i) L := A3.subnormal_of_le_of_le hBsubY hBL le_sup_left
     have hBsubG : IsSubnormal (Lb i) (S1421.g0Of T M H K1) :=
-      A3.subnormal_trans hBsubL (subnormal_of_mem_cComp c.mem)
+      LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hBsubL (subnormal_of_mem_cComp c.mem)
     have hBne : Lb i ≠ ⊥ := by
       intro h
       have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hBq

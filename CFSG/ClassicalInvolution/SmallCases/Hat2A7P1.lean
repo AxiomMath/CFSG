@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3CLKey
 public import CFSG.ClassicalInvolution.Q3.Q3CLNine3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +68,7 @@ theorem mem_oddCoreOf_of_odd (hcl : ClassicalClause8 Ω) {J W : Subgroup G} (hJ 
   have hDodd : Odd (Nat.card D) :=
     (oddCoreOf_odd_natCard J).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
   have hCND : C ≤ Subgroup.normalizer (D : Set G) := fun c hc =>
-    mem_normalizer_inf (Subgroup.le_normalizer hc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hc)
       (mem_normalizer_oddCoreOf_of_mem_normalizer (Subgroup.le_normalizer (hCJ hc)))
   have h1 := Balance.le_oddCoreIn_of_normalizes (inf_le_left : D ≤ C) hCND hDodd
   rw [← oddCoreOf_eq_oddCoreIn] at h1
@@ -97,7 +99,7 @@ theorem oddCoreOf_inf_centralizer_le_OCW (hcl : ClassicalClause8 Ω) {J W : Subg
   have hsub := hcl.isSubnormal_of_uniqueInvolution hJ hz
   have hCW : Subgroup.centralizer (W : Set G) ≤ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hzW)
-  have h1 := isSubnormal_inf hsub (Subgroup.centralizer (W : Set G))
+  have h1 := IsSubnormal.inf hsub (Subgroup.centralizer (W : Set G))
   rw [inf_eq_right.mpr hCW] at h1
   rw [oddCoreOf_eq_oddCoreIn, OCW, oddCoreOf_eq_oddCoreIn]
   exact Balance.oddCoreIn_le_of_isSubnormal h1
@@ -110,7 +112,7 @@ theorem keyOn (hΩ : HypOmegaGen Ω) (hcl : ClassicalClause8 Ω) (habel : Sec7.E
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR.1
   have hWJ := le_normalizer_of_mem_DSet hΩ habel h611 hW hR hJ hRJ
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1)
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (AschTight.isPGroup_of_mem_rSet hR.1)
     (isPGroup_of_mem_WSet hW) hR.2).exists_le_sylow
   have hJS₁ : 2 < Nat.card ↥(J ⊓ (S₁ : Subgroup G)) := by
     have := Subgroup.card_le_of_le (le_inf hRJ (le_sup_left.trans hS₁))
@@ -137,8 +139,8 @@ theorem keyOn (hΩ : HypOmegaGen Ω) (hcl : ClassicalClause8 Ω) (habel : Sec7.E
   have hHO : J ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (J ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => mem_normalizer_oddCoreOf_of_mem_normalizer
-      (mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (J ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hRJ hR.2, hRsyl.2.1, fun V' hV'H hV'2 hRV' =>
       hRsyl.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩
@@ -172,7 +174,7 @@ theorem l9_3 (hP : PartIHypG8 Ω) :
   by_contra hno
   have hS2 : IsPGroup 2 S := hS.2.1
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
-  have hKC : K ≤ C := le_centralizer_of_uniqueInvolution hz
+  have hKC : K ≤ C := Q3.PhilipHall.Frame.le_centralizer_of_unique hz
   have hsub : IsSubnormal K C := hcl.isSubnormal_of_uniqueInvolution hK hz
   have hR : IsSylow2In (S ⊓ K) K := isSylow2In_inf_of_isSubnormal hS hsub
   set R : Subgroup G := S ⊓ K with hRdef
@@ -181,7 +183,7 @@ theorem l9_3 (hP : PartIHypG8 Ω) :
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hRset
   have hR2 : IsPGroup 2 R := hS2.to_le hRS
-  have hzR : z ∈ R := mem_of_uniqueInvolution_of_isPGroup hz hRK hR2 (by omega)
+  have hzR : z ∈ R := T3.mem_of_isPGroup hz hRK hR2 (by omega)
   set X : Subgroup G := S ⊓ ⨆ L ∈ twinSet Ω K, L with hX
   have hKtw : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
   have hRX : R ≤ X := le_inf hRS (hRK.trans (le_iSup₂_of_le K hKtw le_rfl))
@@ -242,7 +244,7 @@ theorem l9_3 (hP : PartIHypG8 Ω) :
     exact hno ⟨x, hRK hx, hxo, hΓ' w hw hw1 x (hRX hx) hxw⟩
   have hfixR : ∀ w ∈ S, conjSub w K = K → conjSub w R = R := by
     intro w hw hwK
-    rw [hRdef, conjSub_inf_eq, conjSub_eq_self_of_mem hw, hwK]
+    rw [hRdef, T3CII.late_conjSub_infE, conjSub_eq_self_of_mem hw, hwK]
   by_cases hfd : conjSub d K = K
   · by_cases hfu : conjSub u K = K
     · obtain ⟨x, hx, hxo, hc⟩ := exists_centralizer_orderFour_of_normalizes hz hRK hRS hS2 hzR

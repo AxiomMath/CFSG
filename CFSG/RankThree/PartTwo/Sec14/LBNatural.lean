@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Std
 public import CFSG.RankThree.PartTwo.Sec13.Naturality
 public import CFSG.RankThree.PartTwo.Sec14.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +22,7 @@ theorem lA_map_eq_singleton (φ : G ≃* G') {A L : Subgroup G} {b : G} (h : lA 
   constructor
   · intro hL'
     have hL'' : (L'.map φ.symm.toMonoidHom).map φ.toMonoidHom = L' := by
-      have := map_symm_map φ.symm L'
+      have := map_symm_map_mulEquiv φ.symm L'
       rwa [MulEquiv.symm_symm] at this
     rw [← hL''] at hL' ⊢
     have hmem := (mem_lA_map_iff φ).mp hL'
@@ -80,14 +83,14 @@ theorem map_lB_le (φ : G ≃* G') (A B : Subgroup G) :
   refine le_iSup_of_le (φ b) (le_iSup_of_le (φ d) (le_iSup_of_le (L.map φ.toMonoidHom)
     (le_iSup_of_le (hc.map φ) (le_of_eq ?_))))
   rw [map_inSubgroup_perfectResidual, Subgroup.map_inf_eq _ _ _ φ.injective,
-    map_centralizer_singleton]
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
 
 theorem lB_map (φ : G ≃* G') (A B : Subgroup G) :
     (lB A B).map φ.toMonoidHom = lB (A.map φ.toMonoidHom) (B.map φ.toMonoidHom) := by
   refine le_antisymm (map_lB_le φ A B) ?_
   have h := map_lB_le φ.symm (A.map φ.toMonoidHom) (B.map φ.toMonoidHom)
-  rw [map_symm_map, map_symm_map] at h
-  have hback := map_symm_map φ.symm (lB (A.map φ.toMonoidHom) (B.map φ.toMonoidHom))
+  rw [map_symm_map_mulEquiv, map_symm_map_mulEquiv] at h
+  have hback := map_symm_map_mulEquiv φ.symm (lB (A.map φ.toMonoidHom) (B.map φ.toMonoidHom))
   rw [MulEquiv.symm_symm] at hback
   calc lB (A.map φ.toMonoidHom) (B.map φ.toMonoidHom) =
         ((lB (A.map φ.toMonoidHom) (B.map φ.toMonoidHom)).map φ.symm.toMonoidHom).map
@@ -96,6 +99,6 @@ theorem lB_map (φ : G ≃* G') (A B : Subgroup G) :
 
 theorem isNaturalFamily_lB (A : Subgroup G) : IsNaturalFamily A (lB A) := by
   intro w hw B _
-  rw [lB_map (MulAut.conj w), map_conj_eq_of_mem_normalizer hw]
+  rw [lB_map (MulAut.conj w), map_conj_eq_of_mem_normalizer' hw]
 
 end CFSG.RankThree.PartTwo.Sec14

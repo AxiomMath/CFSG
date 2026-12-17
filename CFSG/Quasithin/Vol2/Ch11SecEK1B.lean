@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecAKA8
 public import CFSG.Quasithin.Vol2.Ch11G2Q8ParG2
 public import CFSG.Quasithin.Vol2.Ch11SecAKA2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,7 +17,7 @@ theorem factParInSp4_holds : FactParInSp4 := by
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have hK4 := CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four
-    (KGNat.four_le_card hn hK)
+    (four_le_card hn hK)
   have hpt := KGNat.factPointSp4_holds K n hn hK W hW H ⊥ π hπ P hP U hU
   have hfix := KGNat.factRadicalFixedSp4_holds K n hn hK W hW H ⊥ π hπ P hP U hU
   have hτZ : s ∈ SecA.stabW (⊥ : Subgroup W) :=
@@ -49,7 +50,7 @@ theorem factParInG2_holds : FactParInG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have := finite_cayleyGroup (F := K)
   have h4 := four_le_card hn hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 : SecA.IsFlagW H P ⊥ (Nat.card K) 1 U := by rw [hK]; exact hU
@@ -113,7 +114,7 @@ theorem factParInG2_holds : FactParInG2 := by
     have h1 := hAeq (g2Act g⁻¹ v)
     rw [hAapp, g2Act_apply_inv] at h1
     have h2 := congrArg (g2Act g) h1
-    rw [g2Act_apply_inv, G2Q8.g2Act_smul] at h2
+    rw [g2Act_apply_inv, JonesParshall.g2Act_smul] at h2
     rw [h2, g2Act_mul_apply, g2Act_mul_apply]
   obtain ⟨m, hm⟩ := hS2 ⟨s, hs⟩
   have hm' : s ^ 2 ^ m = 1 := by

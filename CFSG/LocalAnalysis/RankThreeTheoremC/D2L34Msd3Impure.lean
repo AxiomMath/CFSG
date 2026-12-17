@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3SolvableStrong
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2FusionFocal3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,29 +12,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbeddingD2 CFSG.PreuniquenessRankFour.
 open CFSG.RankThreeCoreUniqueness.Helpers (primeComplementCore)
 
 variable {G : Type} [Group G]
-
-theorem centralizer_singleton_conj_eq_map (c x : G) :
-    Subgroup.centralizer ({c * x * c⁻¹} : Set G) =
-      (Subgroup.centralizer ({x} : Set G)).map (MulAut.conj c).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      have h : c * ((c⁻¹ * y * c) * x) * c⁻¹ = c * (x * (c⁻¹ * y * c)) * c⁻¹ := by
-        calc c * ((c⁻¹ * y * c) * x) * c⁻¹ = y * (c * x * c⁻¹) := by group
-          _ = (c * x * c⁻¹) * y := hy
-          _ = c * (x * (c⁻¹ * y * c)) * c⁻¹ := by group
-      exact mul_left_cancel (mul_right_cancel h)
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-  · rintro ⟨z, hz, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc c * z * c⁻¹ * (c * x * c⁻¹) = c * (z * x) * c⁻¹ := by group
-      _ = c * (x * z) * c⁻¹ := by rw [hz]
-      _ = c * x * c⁻¹ * (c * z * c⁻¹) := by group
 
 variable [Finite G]
 
@@ -59,7 +37,7 @@ theorem exists_conj_pRank_centralizer_le_of_sylow {p : ℕ} [hp : Fact p.Prime] 
   refine ⟨(c : G), ?_, ?_⟩
   · refine hc ⟨x₀, hx₀S', ?_⟩
     simp [MulAut.conj_apply]
-  · rw [centralizer_singleton_conj_eq_map]
+  · rw [centralizer_conj_eq]
     have h1 : CFSG.Open.pRank p C₀ = CFSG.Open.pRank p (⊤ : Subgroup C₀) :=
       CFSG.SectionRank.pRank_eq_pRank_top_subgroup C₀
     have h2 : CFSG.Open.pRank p (S : Subgroup C₀) = CFSG.Open.pRank p (⊤ : Subgroup C₀) :=

@@ -3,10 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Check45
 public import CFSG.GH74.M12.HypGroup
-public import Certificates.Certificate10019
 public import Certificates.Certificate8168
 public import Certificates.Certificate8169
-public import Certificates.Certificate3139
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
@@ -21,6 +19,17 @@ public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.Misc.Perm.J2Enum
+import Certificates.Kernel.Misc.Perm.J2EnumLoc
+import Certificates.Kernel.Misc.Perm.J2Fam
+import CFSG.Shared.Certificates.Kernel.Misc.Perm.J2Fam
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,9 +119,6 @@ theorem ok_hV : okA hVArr = true := by obtain ⟨-, -, -, -, -, -, -, h, -⟩ :=
 theorem ok_p0 : okA p0Arr = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ := elts45; exact h
 
-theorem valid_outer : validA 315 outerArr = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := elts45; exact h
-
 @[expose] noncomputable def h1J : GJ := eltOf h1Arr ok_h1
 
 @[expose] noncomputable def v1J : GJ := eltOf v1Arr ok_v1
@@ -140,31 +146,15 @@ theorem h1_conj_x : h1J * xJ * h1J⁻¹ = xJ ^ 2 := by
   exact eq_of_rep (rep_conj rep_h1 (okA_spec ok_h1).1 rep_x)
     (by rw [sq]; exact rep_mul rep_x rep_x) h
 
-theorem gensCa_spec :
-    ∀ k < gensCaArr.size, validA 315 gensCaArr[k]! = true ∧ inP gensCaArr[k]! = true := by
-  intro k hk
-  obtain ⟨h, -⟩ := elts45
-  have := allLt_spec h hk
-  rw [Bool.and_eq_true] at this
-  exact okA_spec this.1
-
-theorem gensCa_comm (k : ℕ) (hk : k < gensCaArr.size) : commA gensCaArr[k]! xArr = true := by
-  obtain ⟨h, -⟩ := elts45
-  have := allLt_spec h hk
-  rw [Bool.and_eq_true] at this
-  exact this.2
-
 theorem centralizer_x : centralizer ({xJ} : Set GJ) = subOf gensCaArr :=
   Certificates.certificate8169.2.1 _ rep_x
 
 theorem gensNa_spec :
     ∀ k < gensNaArr.size, validA 315 gensNaArr[k]! = true ∧ inP gensNaArr[k]! = true :=
-  spec_push gensCa_spec (okA_spec ok_h1)
-
-theorem gensNa_size : gensNaArr.size = 3 := rfl
+  spec_push CertificateChecks.KernelMisc.J2Cent.gensCa_spec (okA_spec ok_h1)
 
 theorem normalizer_x : normalizer ((zpowers xJ : Subgroup GJ) : Set GJ) = subOf gensNaArr :=
-  normalizer_zpowers_eq x_cube xJ_ne_one centralizer_x gensCa_spec rep_h1 (okA_spec ok_h1).1
+  normalizer_zpowers_eq x_cube xJ_ne_one centralizer_x CertificateChecks.KernelMisc.J2Cent.gensCa_spec rep_h1 (okA_spec ok_h1).1
     h1_conj_x
 
 theorem card_normalizer_x : Nat.card (normalizer ((zpowers xJ : Subgroup GJ) : Set GJ)) = 72 := by
@@ -237,7 +227,7 @@ theorem mem_V_of_two {g : GJ} (hg : g ∈ centralizer ({xJ} : Set GJ)) (h2 : g ^
 
 theorem conj_mem_V {n : GJ} (hn : n ∈ normalizer ((zpowers xJ : Subgroup GJ) : Set GJ)) {v : GJ}
     (hv : v ∈ VJ) : n * v * n⁻¹ ∈ VJ := by
-  refine mem_V_of_two (conj_mem_centralizer_of_mem_normalizer hn (V_le_C hv)) (pow128 ⟨1, ?_⟩)
+  refine mem_V_of_two (conj_mem_centralizer_of_mem_normalizer614 hn (V_le_C hv)) (pow128 ⟨1, ?_⟩)
   rw [pow_one, sq, show n * v * n⁻¹ * (n * v * n⁻¹) = n * (v * v) * n⁻¹ by group,
     mul_self_of_mem_kleinSub hv, mul_one, mul_inv_cancel]
 
@@ -296,50 +286,34 @@ theorem pCore_normalizer_x :
 theorem o3_size : o3Sets.size = 3 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
 
-theorem o3_ok : setsOK o3Sets 1 = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
-
 theorem b4_size : b4Sets.size = 4 := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
-
-theorem b4_ok : setsOK b4Sets 3 = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
-
-theorem Na_sets : allLt cNa.pts.size (fun k => permutesSets o3Sets cNa.pts[k]! &&
-      permutesSets b4Sets cNa.pts[k]! &&
-      (!(fixesSets o3Sets cNa.pts[k]! && fixesSets b4Sets cNa.pts[k]!) ||
-        eqA 315 cNa.pts[k]! (idA 315))) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
-
-theorem Na_acts : allLt gensNaArr.size (fun k => actsBy o3Sets gensNaArr[k]! (sig3.getD k []) &&
-      actsBy b4Sets gensNaArr[k]! (sig4.getD k [])) = true := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := local45; exact h
 
 @[expose] def famO3 : Fin 3 → Finset (Fin 315) := famOf o3Sets o3_size
 
 @[expose] def famB4 : Fin 4 → Finset (Fin 315) := famOf b4Sets b4_size
 
-theorem famO3_injective : Function.Injective famO3 := famOf_injective _ o3_ok
+theorem famO3_injective : Function.Injective famO3 := famOf_injective _ CertificateChecks.KernelMisc.J2En.o3ok
 
-theorem famB4_injective : Function.Injective famB4 := famOf_injective _ b4_ok
+theorem famB4_injective : Function.Injective famB4 := famOf_injective _ CertificateChecks.KernelMisc.J2En.b4ok
 
 theorem image_famO3 : ∀ h ∈ normalizer ((zpowers xJ : Subgroup GJ) : Set GJ), ∀ i, ∃ j,
     (famO3 i).image ((CFSG.ComponentClassification.J2Cover.P).subtype h) = famO3 j := by
   intro h hh i
   rw [normalizer_x] at hh
   obtain ⟨k, hk, hr⟩ := exists_rep_subOf (by decide) enum45.2.2.1 hh
-  have hck := allLt_spec Na_sets hk
+  have hck := allLt_spec CertificateChecks.KernelMisc.J2En.naSet hk
   simp only [Bool.and_eq_true] at hck
-  exact image_famOf o3_size o3_ok hr hck.1.1 i
+  exact image_famOf o3_size CertificateChecks.KernelMisc.J2En.o3ok hr hck.1.1 i
 
 theorem image_famB4 : ∀ h ∈ normalizer ((zpowers xJ : Subgroup GJ) : Set GJ), ∀ i, ∃ j,
     (famB4 i).image ((CFSG.ComponentClassification.J2Cover.P).subtype h) = famB4 j := by
   intro h hh i
   rw [normalizer_x] at hh
   obtain ⟨k, hk, hr⟩ := exists_rep_subOf (by decide) enum45.2.2.1 hh
-  have hck := allLt_spec Na_sets hk
+  have hck := allLt_spec CertificateChecks.KernelMisc.J2En.naSet hk
   simp only [Bool.and_eq_true] at hck
-  exact image_famOf b4_size b4_ok hr hck.1.2 i
+  exact image_famOf b4_size CertificateChecks.KernelMisc.J2En.b4ok hr hck.1.2 i
 
 @[expose] noncomputable def act3 :
     normalizer ((zpowers xJ : Subgroup GJ) : Set GJ) →* Equiv.Perm (Fin 3) :=
@@ -362,10 +336,10 @@ theorem rhoN_injective : Function.Injective rhoN := by
   have hg' := hg
   rw [normalizer_x] at hg'
   obtain ⟨k, hk', hr⟩ := exists_rep_subOf (by decide) enum45.2.2.1 hg'
-  have hck := allLt_spec Na_sets hk'
+  have hck := allLt_spec CertificateChecks.KernelMisc.J2En.naSet hk'
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hck
   have hf : (fixesSets o3Sets cNa.pts[k]! && fixesSets b4Sets cNa.pts[k]!) = true := by
-    rw [fixesSets_of_image o3_size o3_ok hr h3, fixesSets_of_image b4_size b4_ok hr h4]
+    rw [fixesSets_of_image o3_size CertificateChecks.KernelMisc.J2En.o3ok hr h3, fixesSets_of_image b4_size CertificateChecks.KernelMisc.J2En.b4ok hr h4]
     rfl
   rcases hck.2 with h1 | h1
   · rw [hf] at h1
@@ -377,15 +351,15 @@ theorem act4_gen (k : ℕ) (hk : k < gensNaArr.size)
     ∀ i, act4 ⟨gElt gensNaArr gensNa_spec k hk, hm⟩ i =
       listFun 4 (by norm_num) (sig4.getD k []) i := by
   intro i
-  have hk3 : k < 3 := lt_of_lt_of_eq hk gensNa_size
+  have hk3 : k < 3 := lt_of_lt_of_eq hk CertificateChecks.KernelMisc.J2En.gna_size
   have hl : ∀ i < 4, (sig4.getD k []).getD i 0 < 4 := by
     interval_cases k <;> decide
-  have hact := allLt_spec Na_acts hk
+  have hact := allLt_spec CertificateChecks.KernelMisc.J2En.naActs hk
   rw [Bool.and_eq_true] at hact
   rw [act4, setAct_eq_of_image famB4_injective image_famB4 (h := ⟨_, hm⟩) (σ := Equiv.ofBijective
       (listFun 4 (by norm_num) (sig4.getD k []))
       ((Finite.injective_iff_bijective).1 (by interval_cases k <;> decide)))
-    (fun j => image_actsBy b4_size b4_ok (rep_elA (gensNa_spec k hk)) hl hact.2 j)]
+    (fun j => image_actsBy b4_size CertificateChecks.KernelMisc.J2En.b4ok (rep_elA (gensNa_spec k hk)) hl hact.2 j)]
   rfl
 
 theorem sig4_even : ∀ k < 3, ∃ σ : Equiv.Perm (Fin 4), σ ∈ alternatingGroup (Fin 4) ∧
@@ -404,7 +378,7 @@ theorem range_rhoN_le :
   refine range_le_of_closure (by rw [normalizer_x, subOf_eq_closure_gElt gensNaArr gensNa_spec])
     rhoN _ ?_
   rintro _ ⟨k, hk, rfl⟩
-  obtain ⟨σ, hσ, hσk⟩ := sig4_even k (lt_of_lt_of_eq hk gensNa_size)
+  obtain ⟨σ, hσ, hσk⟩ := sig4_even k (lt_of_lt_of_eq hk CertificateChecks.KernelMisc.J2En.gna_size)
   rw [Subgroup.mem_prod]
   refine ⟨Subgroup.mem_top _, ?_⟩
   show act4 _ ∈ alternatingGroup (Fin 4)
@@ -431,12 +405,6 @@ theorem normalizer_x_equiv : Nonempty (normalizer ((zpowers xJ : Subgroup GJ) : 
   ⟨(MonoidHom.ofInjective rhoN_injective).trans ((MulEquiv.subgroupCongr range_rhoN).trans
     ((Subgroup.prodEquiv _ _).trans (MulEquiv.prodCongr Subgroup.topEquiv (MulEquiv.refl _))))⟩
 
-theorem gensCv_spec :
-    ∀ k < gensCvArr.size, validA 315 gensCvArr[k]! = true ∧ inP gensCvArr[k]! = true := by
-  intro k hk
-  obtain ⟨-, -, -, -, -, h, -⟩ := elts45
-  exact okA_spec (allLt_spec h hk)
-
 theorem gensCv_comm (k : ℕ) (hk : k < gensCvArr.size) :
     commA gensCvArr[k]! v1Arr = true ∧ commA gensCvArr[k]! v2Arr = true := by
   obtain ⟨-, -, -, -, -, -, h, -⟩ := elts45
@@ -448,7 +416,7 @@ theorem centralizer_v1 : centralizer ({v1J} : Set GJ) = subOf gensCvArr :=
 
 theorem centralizer_v1_le : centralizer ({v1J} : Set GJ) ≤ centralizer ({v2J} : Set GJ) := by
   rw [centralizer_v1]
-  refine subOf_le_of gensCvArr gensCv_spec fun k hk => ?_
+  refine subOf_le_of gensCvArr CertificateChecks.KernelMisc.J2Cent.gensCv_spec fun k hk => ?_
   rw [mem_centralizer_singleton_iff]
   exact (commute_of_commA (rep_gElt _ _ k hk) rep_v2 (gensCv_comm k hk).2).eq
 
@@ -463,7 +431,7 @@ theorem hV_v2 : hVJ * v2J * hVJ⁻¹ = v1J * v2J := by
 theorem mem_normalizer_V_of {g : GJ} {a b : GJ} (ha : g * v1J * g⁻¹ = a)
     (hb : g * v2J * g⁻¹ = b) (ha' : a ∈ VJ) (hb' : b ∈ VJ) :
     g ∈ normalizer ((VJ : Subgroup GJ) : Set GJ) := by
-  refine mem_normalizer_of_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   rcases mem_kleinSub.1 hv with h | h | h | h <;> rw [h]
   · rw [mul_one, mul_inv_cancel]; exact one_mem _
   · rw [ha]; exact ha'
@@ -476,7 +444,7 @@ theorem hV_mem_normalizer : hVJ ∈ normalizer ((VJ : Subgroup GJ) : Set GJ) :=
 
 theorem gensNV_spec :
     ∀ k < gensNVArr.size, validA 315 gensNVArr[k]! = true ∧ inP gensNVArr[k]! = true :=
-  spec_push gensCv_spec (okA_spec ok_hV)
+  spec_push CertificateChecks.KernelMisc.J2Cent.gensCv_spec (okA_spec ok_hV)
 
 theorem normalizer_V : normalizer ((VJ : Subgroup GJ) : Set GJ) = subOf gensNVArr := by
   have hle := subOf_le_push gensCvArr hVArr
@@ -510,7 +478,7 @@ theorem normalizer_V : normalizer ((VJ : Subgroup GJ) : Set GJ) = subOf gensNVAr
       have := (subOf gensNVArr).mul_mem ((subOf gensNVArr).mul_mem hmV hmV)
         (hle (centralizer_v1 ▸ hc))
       rwa [mul_inv_cancel_left] at this
-  · refine subOf_push_le gensCv_spec rep_hV (okA_spec ok_hV).1 ?_ hV_mem_normalizer
+  · refine subOf_push_le CertificateChecks.KernelMisc.J2Cent.gensCv_spec rep_hV (okA_spec ok_hV).1 ?_ hV_mem_normalizer
     rw [← centralizer_v1]
     intro g hg
     have hc1 : g * v1J * g⁻¹ = v1J := by
@@ -565,7 +533,7 @@ theorem apply_mem_zpowers_of_mem_normalizer {α : MulAut GJ} {g : GJ}
     (hα : α ∈ normalizer ((zpowers (MulAut.conj g) : Subgroup (MulAut GJ)) : Set (MulAut GJ))) :
     α g ∈ zpowers g := by
   have h := (mem_normalizer_iff.mp hα (MulAut.conj g)).mp (mem_zpowers _)
-  rw [mulAut_mul_conj] at h
+  rw [Fischer.mul_conj_mul_inv] at h
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp h
   rw [← map_zpow] at hk
   exact mem_zpowers_iff.2 ⟨k, conj_injective_GJ hk⟩
@@ -589,7 +557,7 @@ theorem inv_apply_mem_zpowers {φ : MulAut GJ} {g : GJ} (h : φ g ∈ zpowers g)
 theorem p0_conj : (p0J.1 * permU) * xJ.1 * (p0J.1 * permU)⁻¹ = xJ.1 ∨
     (p0J.1 * permU) * xJ.1 * (p0J.1 * permU)⁻¹ = (xJ * xJ).1 := by
   have hu : Rep 315 (conjA 315 outerArr xArr) (permU * xJ.1 * permU⁻¹) :=
-    rep_conj_perm rep_permU valid_outer rep_x
+    rep_conj_perm rep_permU CertificateChecks.KernelMisc.J2Fam.vou rep_x
   have hp : Rep 315 (conjA 315 p0Arr (conjA 315 outerArr xArr))
       (p0J.1 * (permU * xJ.1 * permU⁻¹) * p0J.1⁻¹) :=
     rep_conj_perm rep_p0 (okA_spec ok_p0).1 hu
@@ -669,7 +637,7 @@ theorem outer_not_mem {Y : Subgroup (MulAut GJ)} (hY2 : IsPGroup 2 Y)
     exact rep_compA hrep (rep_compA rep_p0 rep_permU)
   have h2r : ∀ s : RJ, rAutEquiv s ∈ Y → (s : Equiv.Perm (Fin 315)) ^ 2 ^ 8 = 1 := by
     intro s hs
-    obtain ⟨k, hk⟩ := two_of_mem hY2 hs
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hY2 hs
     refine pow256_R ⟨k, rAutEquiv.injective ?_⟩
     rw [map_pow, hk, map_one]
   have hprod : ∀ k (hk : k < gensNaArr.size),
@@ -701,7 +669,7 @@ theorem V_mem_maxInvariant :
         (piOf 2) := by
   set N := normalizer ((zpowers xJ : Subgroup GJ) : Set GJ)
   have hNV : N ≤ normalizer ((VJ : Subgroup GJ) : Set GJ) := fun n hn =>
-    mem_normalizer_of_conj_mem fun v hv => conj_mem_V hn hv
+    mem_normalizer_of_forall fun v hv => conj_mem_V hn hv
   have hmem : VJ.map (MulAut.conj : GJ →* MulAut GJ) ∈ invariantPiSubgroups
       (normalizer ((zpowers (MulAut.conj xJ) : Subgroup (MulAut GJ)) : Set (MulAut GJ)))
       (N.map (MulAut.conj : GJ →* MulAut GJ)) (piOf 2) := by
@@ -733,14 +701,12 @@ theorem V_mem_maxInvariant :
     have hgN : g ∈ N := mem_normalizer_zpowers_of_mem (by rwa [MulAut.conj_apply] at hαx)
     have h2 : ∀ w : GJ, MulAut.conj w ∈ Y → ∃ k, w ^ 2 ^ k = 1 := by
       intro w hw
-      obtain ⟨k, hk⟩ := two_of_mem hY2 hw
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hY2 hw
       exact ⟨k, conj_injective_GJ (by rw [map_pow, hk, map_one])⟩
     refine mem_map_of_mem _ (mem_V_of_T hgN (h2 g hα) fun n hn => h2 _ ?_)
     have := Y.mul_mem hα ((mem_normalizer_iff.mp (hYA (mem_map_of_mem _ hn)) _).mp hα)
     rwa [← map_inv, ← map_mul, ← map_mul, ← map_mul] at this
   · exact (outer_not_mem hY2 hYA hr hα hαx).elim
-
-theorem neGens_size : neGens.size = 2 := rfl
 
 theorem ne_ok (k : ℕ) (hk : k < neGens.size) : okA neGens[k]! = true ∧
     inE 0 (conjA 315 neGens[k]! zArr) = true ∧ inE 0 (conjA 315 neGens[k]! xArr) = true := by
@@ -755,8 +721,8 @@ theorem gensNE_spec :
   have hk3 : k < 3 := hk
   interval_cases k
   · exact okA_spec elts_spec.1
-  · exact okA_spec (ne_ok 0 (by rw [neGens_size]; norm_num)).1
-  · exact okA_spec (ne_ok 1 (by rw [neGens_size]; norm_num)).1
+  · exact okA_spec (ne_ok 0 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)).1
+  · exact okA_spec (ne_ok 1 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)).1
 
 noncomputable abbrev E0 : Subgroup GJ := Ej 0
 
@@ -782,7 +748,7 @@ theorem inE0_of_mem {t : Array ℕ} {g : GJ} (ht : Rep 315 t g.1) (hg : g ∈ E0
 theorem conj_mem_E0_of_inE {t : Array ℕ} {g : GJ} (ht : Rep 315 t g.1) (hv : validA 315 t = true)
     (hz : inE 0 (conjA 315 t zArr) = true) (hx : inE 0 (conjA 315 t xArr) = true) :
     g ∈ normalizer ((E0 : Subgroup GJ) : Set GJ) := by
-  refine mem_normalizer_of_conj_gens ?_
+  refine mem_normalizer_closure ?_
   rintro s (rfl | rfl)
   · exact mem_Ej_of_inE (rep_conj ht hv rep_z') hz
   · exact mem_Ej_of_inE (rep_conj ht hv rep_x) hx
@@ -823,9 +789,9 @@ theorem normalizer_E0 : normalizer ((E0 : Subgroup GJ) : Set GJ) = subOf gensNE 
         Subtype.ext ((rep_gElt gensNE gensNE_spec 0 hk).unique rep_x)
       rw [e]
       exact le_normalizer x_mem_E0
-    · obtain ⟨hok, hz, hx⟩ := ne_ok 0 (by rw [neGens_size]; norm_num)
+    · obtain ⟨hok, hz, hx⟩ := ne_ok 0 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)
       exact conj_mem_E0_of_inE (rep_gElt gensNE gensNE_spec 1 hk) (okA_spec hok).1 hz hx
-    · obtain ⟨hok, hz, hx⟩ := ne_ok 1 (by rw [neGens_size]; norm_num)
+    · obtain ⟨hok, hz, hx⟩ := ne_ok 1 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)
       exact conj_mem_E0_of_inE (rep_gElt gensNE gensNE_spec 2 hk) (okA_spec hok).1 hz hx
 
 theorem card_normalizer_E0 : Nat.card (normalizer ((E0 : Subgroup GJ) : Set GJ)) = 54 := by
@@ -873,8 +839,8 @@ theorem card_automizer_E0 : Nat.card (Automizer E0) = 6 := by
   omega
 
 theorem automizer_E0 : Nonempty (Automizer E0 ≃* Equiv.Perm (Fin 3)) := by
-  obtain ⟨ok0, hz0, hx0⟩ := ne_ok 0 (by rw [neGens_size]; norm_num)
-  obtain ⟨ok1, hz1, hx1⟩ := ne_ok 1 (by rw [neGens_size]; norm_num)
+  obtain ⟨ok0, hz0, hx0⟩ := ne_ok 0 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)
+  obtain ⟨ok1, hz1, hx1⟩ := ne_ok 1 (by rw [CertificateChecks.KernelMisc.J2Fam.ne_size]; norm_num)
   set u := eltOf neGens[0]! ok0
   set s := eltOf neGens[1]! ok1
   have hu : u ∈ normalizer ((E0 : Subgroup GJ) : Set GJ) :=
@@ -909,3 +875,15 @@ theorem autIn_E0 : Nonempty (autIn ⊤ E0 ≃* Equiv.Perm (Fin 3)) := by
   exact ⟨(automizerEquivAutIn E0).symm.trans e⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+
+end
+
+namespace CertificateChecks.KernelJ2Sig
+open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2
+set_option maxRecDepth 400000
+
+public theorem card_cx : Nat.card (Subgroup.centralizer ({xJ} : Set GJ)) = 36 := by
+  rw [centralizer_x, card_subOf (by decide) KernelMisc.J2En.enumCa KernelMisc.J2Cent.gensCa_spec,
+    KernelMisc.J2En.sizeCa]
+
+end CertificateChecks.KernelJ2Sig

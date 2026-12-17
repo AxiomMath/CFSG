@@ -81,3 +81,14 @@ theorem isA2_iff {Q Z : Subgroup G} {K : Type} [Field K] [Finite K] {γ : G → 
     exact ⟨hnorm, h1, h2, hcard3.mpr h3, hel.mpr h4⟩
 
 end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.B8
+open scoped commutatorElement
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} [(Q.subgroupOf M).Normal]
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.B8

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.SuzOddCore.OddCoreCheck
 public import CFSG.Sporadic.SuzOddCore.OddCoreLines
 public import CFSG.Sporadic.SuzOddCore.SylowFusion
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -10,13 +11,6 @@ namespace CFSG.Sporadic.SuzOddCore
 
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.PSL3Four.Native
   CFSG.ComponentClassification.PSL3Four
-
-theorem factorization_eq_of {n p e m : ℕ} (hp : p.Prime) (hn : n = p ^ e * m) (hm : ¬ p ∣ m) :
-    n.factorization p = e := by
-  have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero p)
-  rw [hn, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    hp.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
 
 theorem oddRecord_of_prime {i : ℕ} (hi : i < 4) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hdvd : p ∣ invInnerOrders.getD i 0) :
@@ -31,13 +25,13 @@ theorem oddRecord_of_prime {i : ℕ} (hi : i < 4) {p : ℕ} (hp : p.Prime) (hp2 
       rfl <;> first
       | exact absurd rfl hp2
       | refine ⟨0, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_three (show 161280 = 3 ^ 2 * 17920 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_three (show 161280 = 3 ^ 2 * 17920 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨1, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_five (show 161280 = 5 ^ 1 * 32256 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_five (show 161280 = 5 ^ 1 * 32256 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨2, by decide, rfl, ?_⟩
-        rw [factorization_eq_of (by norm_num : Nat.Prime 7)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq (by norm_num : Nat.Prime 7)
           (show 161280 = 7 ^ 1 * 23040 by norm_num) (by norm_num)]; rfl
   · simp only [invInnerOrders, List.getD_cons_succ, List.getD_cons_zero] at hmem ⊢
     simp only [Nat.primeFactorsList_ofNat, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -45,10 +39,10 @@ theorem oddRecord_of_prime {i : ℕ} (hi : i < 4) {p : ℕ} (hp : p.Prime) (hp2 
       rfl | rfl | rfl | rfl | rfl | rfl <;> first
       | exact absurd rfl hp2
       | refine ⟨0, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_three (show 3317760 = 3 ^ 4 * 40960 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_three (show 3317760 = 3 ^ 4 * 40960 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨1, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_five (show 3317760 = 5 ^ 1 * 663552 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_five (show 3317760 = 5 ^ 1 * 663552 by norm_num)
           (by norm_num)]; rfl
   · simp only [invInnerOrders, List.getD_cons_succ, List.getD_cons_zero] at hmem ⊢
     simp only [Nat.primeFactorsList_ofNat, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -56,13 +50,13 @@ theorem oddRecord_of_prime {i : ℕ} (hi : i < 4) {p : ℕ} (hp : p.Prime) (hp2 
       first
       | exact absurd rfl hp2
       | refine ⟨0, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_three (show 190080 = 3 ^ 3 * 7040 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_three (show 190080 = 3 ^ 3 * 7040 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨1, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_five (show 190080 = 5 ^ 1 * 38016 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_five (show 190080 = 5 ^ 1 * 38016 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨2, by decide, rfl, ?_⟩
-        rw [factorization_eq_of (by norm_num : Nat.Prime 11)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq (by norm_num : Nat.Prime 11)
           (show 190080 = 11 ^ 1 * 17280 by norm_num) (by norm_num)]; rfl
   · simp only [invInnerOrders, List.getD_cons_succ, List.getD_cons_zero] at hmem ⊢
     simp only [Nat.primeFactorsList_ofNat, List.mem_cons, List.not_mem_nil, or_false] at hmem
@@ -70,13 +64,13 @@ theorem oddRecord_of_prime {i : ℕ} (hi : i < 4) {p : ℕ} (hp : p.Prime) (hp2 
       rfl | rfl <;> first
       | exact absurd rfl hp2
       | refine ⟨0, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_three (show 1209600 = 3 ^ 3 * 44800 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_three (show 1209600 = 3 ^ 3 * 44800 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨1, by decide, rfl, ?_⟩
-        rw [factorization_eq_of Nat.prime_five (show 1209600 = 5 ^ 2 * 48384 by norm_num)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq Nat.prime_five (show 1209600 = 5 ^ 2 * 48384 by norm_num)
           (by norm_num)]; rfl
       | refine ⟨2, by decide, rfl, ?_⟩
-        rw [factorization_eq_of (by norm_num : Nat.Prime 7)
+        rw [CertificateChecks.KernelSporSch.HS72.fact_eq (by norm_num : Nat.Prime 7)
           (show 1209600 = 7 ^ 1 * 172800 by norm_num) (by norm_num)]; rfl
 
 theorem oddEntry_check
@@ -97,9 +91,9 @@ theorem oddRecord_facts
           eqA 1782 (powA 1782 (oddEnum i r).tabs[k]! j) (invOddLineArrs i r)[l]!) = true) ∧
     (∀ l < (invOddLineArrs i r).size, oddLineOK i r l = true) := by
   have h := oddEntry_check hi
-  rw [oddEntryOK, allBelow_eq_true] at h
+  rw [oddEntryOK, KS.BfsReplay.allBelow_iff] at h
   have h' := h r hr
-  simp only [oddRecordOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, and_assoc] at h'
+  simp only [oddRecordOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, and_assoc] at h'
   exact h'
 
 theorem rep_invInnerGen
@@ -181,7 +175,7 @@ theorem oddSylow_lines
   obtain ⟨t, ht, hrep⟩ := (oddSylow_enumerates hi hr).complete y hy
   obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem ht
   have h := hlines k hk
-  simp only [Bool.or_eq_true, Bool.not_eq_true', anyBelow_eq_true] at h
+  simp only [Bool.or_eq_true, Bool.not_eq_true', KS.MaxD2.anyBelow_iff] at h
   have hrep' : Rep 1782 (oddEnum i r).tabs[k]! y := hrep.2
   have hyp1 : y ^ ((oddShape i r).getD 0 0) = 1 := by rw [← hyp]; exact pow_orderOf_eq_one y
   have hy1 : y ≠ 1 := by
@@ -255,7 +249,7 @@ theorem oddCore_conj {Γ : Subgroup (Equiv.Perm (Fin 1782))} {c t : Equiv.Perm (
     (hΓ : ∀ g, g ∈ Γ ↔ c * g * c⁻¹ ∈ Γ) (h : CFSG.oddCore ↥(Γ ⊓ Subgroup.centralizer {t}) = ⊥) :
     CFSG.oddCore ↥(Γ ⊓ Subgroup.centralizer {c * t * c⁻¹}) = ⊥ := by
   rw [← map_conj_inf_centralizer hΓ t]
-  exact oddCore_eq_bot_of_mulEquiv' (Subgroup.equivMapOfInjective _ _
+  exact OddStandard.SmallF3.oddCore_eq_bot_of_mulEquiv_local (Subgroup.equivMapOfInjective _ _
     (MulAut.conj c).injective) h
 
 theorem suzM_conj_iff

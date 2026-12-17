@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -68,8 +73,8 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer_odd {ℓ p f 
       (Or.inl (Or.inr hK4))
   have hTp : Group.IsPerfect (StatedProj (StatedSp r K)) :=
     CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect r K
-      (Or.inl (exists_finset_card_four hK4))
-  have hTnc : ∃ x y : StatedProj (StatedSp r K), x * y ≠ y * x := exists_ne_of_isPerfect
+      (Or.inl (exists_finset_card_four_of_le hK4))
+  have hTnc : ∃ x y : StatedProj (StatedSp r K), x * y ≠ y * x := exists_mul_ne_of_isPerfect
   have hcenter : Subgroup.center (StatedProj (StatedSp r K)) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (StatedProj (StatedSp r K)))
       with h | h
@@ -77,7 +82,7 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer_odd {ℓ p f 
     · exfalso
       obtain ⟨x, y, hxy⟩ := hTnc
       exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
-  have hconj := conj_injective_of_center_eq_bot hcenter
+  have hconj := conj_injective_of_center_bot hcenter
   have hinj := subfieldSpProj_injective hr1 k
   have hodd : Odd (orderOf σ) := hσ ▸ hp.odd_of_ne_two hp2
   have hfixpts : ∀ x, x ∈ H₀ ↔ fieldAut r K σ x = x := fun x =>
@@ -104,7 +109,7 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer_odd {ℓ p f 
     have hperf : Group.IsPerfect (StatedProj (StatedSp r k)) :=
       CFSG.ClassicalGroups.Symplectic.symplectic_projective_perfect r k
         (by rcases hcases with h | h
-            · exact Or.inl (exists_finset_card_four h)
+            · exact Or.inl (exists_finset_card_four_of_le h)
             · exact Or.inr h)
     exact ⟨eH.symm.isSimpleGroup, Group.IsPerfect.ofSurjective (f := eH.toMonoidHom)
       eH.surjective⟩
@@ -189,17 +194,17 @@ theorem symplectic_prime_subfield_fixed_group_and_full_centralizer_odd {ℓ p f 
     · intro h x hx
       rw [MulAut.smul_def]
       have h1 := h (MulAut.conj x) ⟨x, hx, rfl⟩
-      rw [mul_conj_eq] at h1
+      rw [aut_mul_conj] at h1
       exact (hconj (mul_right_cancel h1)).symm
     · rintro h _ ⟨x, hx, rfl⟩
       have h1 := h x hx
       rw [MulAut.smul_def] at h1
       change MulAut.conj x * β = β * MulAut.conj x
-      rw [mul_conj_eq, h1]
+      rw [aut_mul_conj, h1]
   refine ⟨hpf, hk, hTs, hTnc, hinj, hfixpts, hrad, fun hne => ?_, fun he => ?_, hfixing, hfield,
     hord, hcent, fun he hx => ?_⟩
   · obtain ⟨hs, hperf⟩ := hsimple hne
-    exact ⟨hs, exists_ne_of_isPerfect⟩
+    exact ⟨hs, exists_mul_ne_of_isPerfect⟩
   · obtain ⟨e⟩ := hexc he
     refine ⟨⟨e⟩, nonempty_commutator_mulEquiv_alternating e, ?_⟩
     rw [Nat.card_congr e.toEquiv, Nat.card_perm, Nat.card_fin]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldUCDRho
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,10 +15,11 @@ theorem comm_mulVec_iff (M N : Matrix (Fin n) (Fin n) L) :
     (∀ x, M *ᵥ (N *ᵥ x) = N *ᵥ (M *ᵥ x)) ↔ M * N = N * M := by
   constructor
   · intro h
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     exact h x
   · intro h x
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, h]
@@ -36,16 +38,12 @@ theorem hfm_mulVec_iff {τ : L ≃+* L} (hτ : ∀ x, τ (τ x) = x) (M : Matrix
         intro z
         rw [hfm_comm_tau hτ, hfm_sub_right', h' z y, sub_self, map_zero]
       exact sub_eq_zero.mp hz
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro y
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hN y, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hN y, Matrix.one_mulVec]
   · intro h x y
     rw [hfm_mulVec, Matrix.mulVec_mulVec, h, Matrix.one_mulVec]
-
-theorem toLin_val_apply {L' : Type} [Field L'] {n' : ℕ} (g : GL (Fin n') L') (x : Fin n' → L') :
-    (Matrix.GeneralLinearGroup.toLin g).val x = (g : Matrix (Fin n') (Fin n') L') *ᵥ x :=
-  rfl
 
 theorem mem_centralizer_heldGU_iff {τ : L ≃+* L} (hτ : ∀ x, τ (τ x) = x) (s g : GL (Fin n) L) :
     g ∈ Subgroup.centralizer ({s} : Set (GL (Fin n) L)) ⊓ Held.heldGU n L τ hτ ↔

@@ -172,7 +172,9 @@ theorem famOKN_eq (B : List (List ℤ)) (RN : List (List ℤ × ℤ)) (E : List 
     simp only [List.mem_map] at hx
     obtain ⟨_, -, rfl⟩ := hx
     decide
-  rw [hF, famOKN, map_codeK, kerN_eq _ (fibRoots_range RN kb) _ hz]
+  rw [hF, famOKN]
+  dsimp only
+  rw [map_codeK, kerN_eq _ (fibRoots_range RN kb) _ hz]
   congr 1
   congr 1
   funext i

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatG2RadModel
 public import CFSG.Quasithin.H13.NQCatLieCentralG2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Quasithin.H13.RootData.G2
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2 CFSG.Quasithin.H13.NQCat
 open CFSG.Quasithin (perfectCore le_perfectCore_of_perfect)
-
-theorem rC_isRoot : IsRoot Tag.G2 rC :=
-  (isRoot_pos_iff.2 (by simp)).1
 
 theorem torus_conj_gX_rC
     {K : Type} [Field K] {t : ModGL Tag.G2 K} (ht : t ∈ torusGroup Tag.G2 K) :
@@ -37,12 +35,6 @@ theorem torus_conj_gX_rC
           rw [h, inv_inv]
       _ = gX rC (((a⁻¹ : Kˣ) : K) * s) := by group
 
-theorem four_le_card {K : Type} {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
-    4 ≤ Nat.card K := by
-  rw [hK]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 theorem parabolicRadical_le_perfectCore
     {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f)
     (i : Fin Tag.G2.rank) :
@@ -54,7 +46,7 @@ theorem posUnipotent_le_perfectCore
     {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
     posUnipotent Tag.G2 K ≤ perfectCore (parabolicSubgroup Tag.G2 K {i0}) := by
   have : Finite (ModGL Tag.G2 K) := finite_modGL
-  have hK4 := four_le_card hK hf
+  have hK4 := four_le_of_card hK hf
   have hQ := parabolicRadical_le_perfectCore hK hf i0
   obtain ⟨L, hLP, hL, hx, -, -⟩ := leviL_data hK4 i0
   intro x hx'
@@ -74,10 +66,6 @@ theorem weyl_mem_perfectCore_zero
   obtain ⟨L, hLP, hL, hx, hy, -⟩ := leviL_data hK4 i0
   rw [weylElt_eq_xUnit_mul]
   exact le_perfectCore_of_perfect hLP hL (mul_mem (mul_mem (hx _) (hy _)) (hx _))
-
-theorem reflect_i0_rC : reflect Tag.G2 i0 rC = rB := by
-  funext k
-  fin_cases k <;> decide
 
 theorem map_entrywise_posUnipotent
     {K : Type} [Field K] (σ : K ≃+* K) :

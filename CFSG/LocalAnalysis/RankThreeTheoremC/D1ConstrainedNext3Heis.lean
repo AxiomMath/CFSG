@@ -16,7 +16,7 @@ theorem barM_le_normalizer {M L P E : Subgroup G} (hEP : E ≤ P) (hPM : P ≤ M
     barM M E ≤ Subgroup.normalizer ((barM M L : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) :
       Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
   rintro _ ⟨m, hm, rfl⟩
-  exact mk_mem_normalizer_barM (hPM (hEP (Subgroup.mem_subgroupOf.mp hm)))
+  exact TenThreeThree.mem_normalizer_barM (hPM (hEP (Subgroup.mem_subgroupOf.mp hm)))
     (hPL (hEP (Subgroup.mem_subgroupOf.mp hm)))
 
 theorem barM_inf_centralizer_eq_bot {M L P E : Subgroup G} (hEP : E ≤ P)

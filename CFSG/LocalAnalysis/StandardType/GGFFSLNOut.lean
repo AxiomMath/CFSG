@@ -78,9 +78,9 @@ private theorem eq_zero_of_conj_eq_zero {R : Type*} [Ring R] {K B Ki : R}
     _ = Ki * 0 * K := by rw [h]
     _ = 0 := by noncomm_ring
 
-private theorem g6_pow_seven : gOf N6.r N6.r' ^ 7 = 1 := by decide +kernel
+public theorem g6_pow_seven : gOf N6.r N6.r' ^ 7 = 1 := by decide +kernel
 
-private theorem g7_pow_seven : gOf N7.r N7.r' ^ 7 = 1 := by decide +kernel
+public theorem g7_pow_seven : gOf N7.r N7.r' ^ 7 = 1 := by decide +kernel
 
 private theorem pow_six_eq_inv {G : Type*} [Group G] {x : G} (h : x ^ 7 = 1) :
     x ^ 6 = x⁻¹ := by

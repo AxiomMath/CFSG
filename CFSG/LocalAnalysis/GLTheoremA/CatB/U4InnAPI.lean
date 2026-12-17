@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab1
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -207,36 +208,13 @@ theorem pPrimeCore_u4Fix_one {M : Type} [Group M] [Finite M] [IsSimpleGroup M]
   exact pPrimeCore_eq_bot_of_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup M) ≃* M)
     (pPrimeCore_eq_bot_of_simple h3)
 
-theorem centralizer_map_equiv {G H : Type*} [Group G] [Group H] (τ : G ≃* H) (s : G) :
-    (Subgroup.centralizer ({s} : Set G)).map τ.toMonoidHom =
-      Subgroup.centralizer ({τ s} : Set H) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x * s = s * x := Subgroup.mem_centralizer_singleton_iff.1 hx
-    show τ x * τ s = τ s * τ x
-    rw [← map_mul, ← map_mul, hx']
-  · intro hy
-    refine ⟨τ.symm y, ?_, τ.apply_symm_apply y⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply τ.injective
-    rw [map_mul, map_mul, τ.apply_symm_apply]
-    exact hy
-
 theorem pPrimeCore_centralizer_of_equiv {G H : Type*} [Group G] [Group H] (τ : G ≃* H) (s : G)
     (h : CFSG.pPrimeCore 3 ↥(Subgroup.centralizer ({τ s} : Set H)) = ⊥) :
     CFSG.pPrimeCore 3 ↥(Subgroup.centralizer ({s} : Set G)) = ⊥ := by
   let e : ↥(Subgroup.centralizer ({s} : Set G)) ≃* ↥(Subgroup.centralizer ({τ s} : Set H)) :=
     (Subgroup.equivMapOfInjective _ τ.toMonoidHom τ.injective).trans
-      (MulEquiv.subgroupCongr (centralizer_map_equiv τ s))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq τ s))
   exact pPrimeCore_eq_bot_of_mulEquiv e h
-
-theorem centralizer_inv_eq {G : Type*} [Group G] (s : G) :
-    Subgroup.centralizer ({s⁻¹} : Set G) = Subgroup.centralizer ({s} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact (Commute.inv_right_iff (a := x) (b := s))
 
 theorem u4Fix_conj {G : Type} [Group G] (s : G) :
     u4Fix (MulAut.conj s) = Subgroup.centralizer ({s} : Set G) := by
@@ -251,16 +229,6 @@ theorem u4Fix_conj {G : Type} [Group G] (s : G) :
   · intro h
     rw [← h]
     group
-
-theorem center_eq_bot_of_simple_of_not_comm {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnc : ¬ ∀ a b : T, a * b = b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    apply hnc
-    intro a b
-    have ha : a ∈ Subgroup.center T := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem subgroupOf_perfect {G : Type*} [Group G] {C L : Subgroup G} (hLC : L ≤ C)
     (hL : Group.IsPerfect ↥L) :

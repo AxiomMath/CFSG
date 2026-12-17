@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Refine
 public import Certificates.Certificate428001
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem listRow_titsD :
   obtain ⟨P, hPD, hPcard, hP⟩ := Certificates.certificate428001.apply
     titsD titsD (titsWitData_gens_mem) (titsWitData_gens_mem)
   have hP27 : Nat.card (P.subgroupOf titsD) = 3 ^ 3 := by
-    rw [card_subgroupOf_of_le hPD, hPcard]
+    rw [natCard_subgroupOf hPD, hPcard]
     rfl
   refine listRow_of_wit3 ?_
   refine wit3_all_of_sylow (⊤ : Subgroup ↥titsD) (fun _ _ _ => Subgroup.mem_top _)

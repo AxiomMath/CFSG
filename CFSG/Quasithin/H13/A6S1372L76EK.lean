@@ -3,14 +3,13 @@ module
 public import CFSG.Quasithin.H13.A6Model4
 public import CFSG.Permutation.FinPackCount
 public import CFSG.Permutation.FinPackVec
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.H13.A6.A6L76EK
 
 open Equiv CFSG.Permutation.FinPack CFSG.Quasithin
-
-theorem h16 : 6 ≤ 16 := by norm_num
 
 @[expose] noncomputable def vc6 (x : P6) : ℕ := vcode (Multiplicative.toAdd x)
 
@@ -35,7 +34,7 @@ theorem vc6_nrm : ∀ y : P6, vc6 (nrm y) = nrmK (vc6 y) := by decide +kernel
 theorem vc6_act_inv (τ : Perm (Fin 6)) (x : P6) :
     vc6 (act4f τ⁻¹ x) = nrmK (mulK 6 (vc6 x) (enc τ)) := by
   rw [act4f, vc6_nrm]
-  exact congrArg nrmK (vcode_inv_apply h16 (Multiplicative.toAdd x) τ)
+  exact congrArg nrmK (vcode_inv_apply six_le (Multiplicative.toAdd x) τ)
 
 @[expose] noncomputable def in3K (a b c z : ℕ) : Bool := Nat.beq z a || Nat.beq z b || Nat.beq z c
 

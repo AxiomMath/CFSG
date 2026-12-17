@@ -68,3 +68,35 @@ end Defs
 end S153P
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153P.PA2
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] {U : Subgroup G} {Z : Subgroup G} {Mc : Subgroup G} {z : G} {y : G}
+
+public theorem zp_comm (A : Abs56 U Z Mc z y) : z * zp z y = zp z y * z := (A.Z_central _ A.zp_mem).symm
+
+end CFSG.Quasithin.S153P.PA2
+
+namespace CFSG.Quasithin.S153P.PA2
+open scoped commutatorElement Pointwise MatrixGroups
+variable {G : Type} [Group G] {U : Subgroup G} {Z : Subgroup G} {Mc : Subgroup G} {z : G} {y : G}
+
+public theorem memZ (A : Abs56 U Z Mc z y) {x : G} : x ∈ Z ↔ x = 1 ∨ x = z := by
+  have hz2 : z ^ 2 = 1 := by rw [sq]; exact A.z_sq
+  rw [A.Z_eq, Subgroup.mem_zpowers_iff]
+  constructor
+  · rintro ⟨k, rfl⟩
+    obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
+    · left
+      rw [zpow_mul]
+      simp [hz2]
+    · right
+      rw [zpow_add, zpow_mul]
+      simp [hz2]
+  · rintro (h | h)
+    · exact ⟨0, by simp [h]⟩
+    · exact ⟨1, by simp [h]⟩
+
+end CFSG.Quasithin.S153P.PA2

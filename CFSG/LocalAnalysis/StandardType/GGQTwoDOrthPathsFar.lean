@@ -6,7 +6,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -15,15 +15,6 @@ namespace CFSG.StandardType.QTwo
 open CFSG.StandardType CFSG.StandardType.OrthTorus
 
 variable {p r : ℕ}
-
-private theorem plh_injective_vec6 {β : Type*} {a b c d e f : β}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hae : a ≠ e) (haf : a ≠ f)
-    (hbc : b ≠ c) (hbd : b ≠ d) (hbe : b ≠ e) (hbf : b ≠ f)
-    (hcd : c ≠ d) (hce : c ≠ e) (hcf : c ≠ f)
-    (hde : d ≠ e) (hdf : d ≠ f) (hef : e ≠ f) :
-    Function.Injective ![a, b, c, d, e, f] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> tauto
 
 private theorem plh_ne_of_disjoint {s t : Finset (Fin r)} (h : Disjoint s t) {a b : Fin r}
     (ha : a ∈ s) (hb : b ∈ t) : a ≠ b :=
@@ -112,7 +103,7 @@ theorem omFar_six_le {x₁ x₂ x₃ x₄ : OmPlusIdx r} (h12 : omSupp x₁ ≠ 
     hcd, hce, hcf, hde, hdf, hef⟩ :=
     plh_far_coords h12 h12' h34 h34' h13 h14 h23 h24
   have hinj : Function.Injective ![a, b, c, d, e, f] :=
-    plh_injective_vec6 hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde hdf hef
+    injective_six hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde hdf hef
   have hcard := Fintype.card_le_of_injective ![a, b, c, d, e, f] hinj
   simpa using hcard
 
@@ -134,9 +125,9 @@ theorem omMove_far (hr : 6 ≤ r) {x₁ x₂ x₃ x₄ : OmPlusIdx r} (h12 : omS
   let i4 : Fin r := ⟨4, by omega⟩
   let i5 : Fin r := ⟨5, by omega⟩
   have hf : Function.Injective ![a, b, c, d, e, f] :=
-    plh_injective_vec6 hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde hdf hef
+    injective_six hab hac had hae haf hbc hbd hbe hbf hcd hce hcf hde hdf hef
   have hg : Function.Injective ![i0, i1, i2, i3, i4, i5] :=
-    plh_injective_vec6
+    injective_six
       (by simp [i0, i1, Fin.ext_iff]) (by simp [i0, i2, Fin.ext_iff])
       (by simp [i0, i3, Fin.ext_iff]) (by simp [i0, i4, Fin.ext_iff])
       (by simp [i0, i5, Fin.ext_iff]) (by simp [i1, i2, Fin.ext_iff])

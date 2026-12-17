@@ -7,6 +7,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanThreeCoverSpor
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaListLifts
 import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 import CFSG.RankThree.PartOne.K159.CenterRank
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -25,12 +29,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC
   | .sporadic s => s = .M22 ∨ s = .ONan
   | .lie d => IsLieThreeIndex (.lie d) ∨ IsLieE6Index (.lie d)
 
-theorem localRank_le_pRank {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) :
-    CFSG.Assembly.RankThreeEven.localRank p G ≤ Open.pRank p (⊤ : Subgroup G) := by
-  refine csSup_le' ?_
-  rintro _ ⟨H, -, rfl⟩
-  exact CFSG.SectionRank.pRank_mono hp.one_lt le_top
-
 theorem sporadic_three_cases (hSpor : SporadicMultipliers) {K : Type} [Group K] [Finite K]
     (hq : CFSG.IsQuasisimple K) {s : SporadicName}
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.sporadic s).Group)
@@ -45,7 +43,7 @@ theorem sporadic_three_cases (hSpor : SporadicMultipliers) {K : Type} [Group K] 
 theorem statedClassicalModel_psl_of_typeA {G : Type} [Group G] (r : ℕ) (q : PrimePower)
     (hv : (LieTypeIndex.A r q).Valid) (e : G ≃* (CFSGIndex.lie ⟨.A r q, hv⟩).Group) :
     StatedClassicalModel G .PSL (r + 1) q.p q.exponent := by
-  obtain ⟨hadm, hcl | ⟨h0, -⟩⟩ := CFSG.RankThree.PartTwo.Sec4.Census.lieModel_typeA r q hv
+  obtain ⟨hadm, hcl | ⟨h0, -⟩⟩ := HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv
   · obtain ⟨hadm', rest⟩ := hcl
     obtain ⟨k, hkf, hkfin, hk, ⟨e'⟩⟩ := rest
     exact ⟨hadm', k, hkf, hkfin, hk, ⟨e.trans e'⟩⟩
@@ -60,7 +58,7 @@ theorem four_le_pRank_three_or_residual (hGA : GriessMultipliersAllModels)
       ∃ i : CFSGIndex, IsCoverThreeResidualIndex i ∧
         Nonempty (K ⧸ Subgroup.center K ≃* i.Group) := by
   obtain ⟨i, ⟨e⟩⟩ := hcat
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hq
   have h3 : 3 ∣ Nat.card (Subgroup.center K) :=
     dvd_card_center_of_isPGroup Nat.prime_three hZ hZp
   have hodd : Odd (Nat.card (Subgroup.center K)) :=
@@ -123,7 +121,7 @@ theorem four_le_pRank_three_or_residual (hGA : GriessMultipliersAllModels)
     | B r q =>
       exfalso
       obtain ⟨rfl, hq3⟩ := hidx
-      obtain ⟨hp3, -⟩ := CFSG.RankThree.PartOne.N143.primePower_eq_three hq3
+      obtain ⟨hp3, -⟩ := primePower_eq_three hq3
       have hp2 : q.p ≠ 2 := by omega
       obtain ⟨-, F, _, _, hF3, ⟨eF⟩⟩ :=
         CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd 3 q hv hp2 le_rfl
@@ -138,7 +136,7 @@ theorem four_le_pRank_three_or_residual (hGA : GriessMultipliersAllModels)
         CFSG.RankThree.PartOne.K159.ker_comp_mk'_eq_center e'
       have h4 := CFSG.RankThree.PartOne.N143.O7.four_le_localRank_of_cover φ' hφ' hker.le
         (by rw [hker]; exact h3)
-      have := h4.trans (localRank_le_pRank Nat.prime_three)
+      have := h4.trans (RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.localRank_le_pRank_top Nat.prime_three)
       omega
     | G2 q =>
       exfalso

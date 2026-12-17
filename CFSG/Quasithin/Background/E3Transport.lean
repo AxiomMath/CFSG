@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.Background.E1Invariance
 public import CFSG.Quasithin.Background.E1Sec7
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -56,7 +57,7 @@ theorem pRank_le_pRank_map (f : M →* M') (hf : Function.Injective f) {p : ℕ}
   unfold CFSG.Open.pRank
   refine csSup_le' fun k hk => ?_
   obtain ⟨E, hEX, hE, hk⟩ := hk
-  exact le_pRank hp (Subgroup.map_mono hEX) (E1.isElemAbelian_map' f hE)
+  exact HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp (Subgroup.map_mono hEX) (SignalizerFunctorTheorem.Quadratic.lift_elem_map f hE)
     (by rw [Subgroup.card_map_of_injective hf, hk])
 
 theorem pRank_map_mulEquiv' (e : M ≃* M') {p : ℕ} (hp : p.Prime) (X : Subgroup M) :
@@ -85,31 +86,6 @@ end PRankAut
 section FF
 
 variable {W W' : Type*} [CommGroup W] [CommGroup W']
-
-theorem isFFModule_map_congr (φ : W ≃* W') {X : Subgroup (MulAut W)} (h : IsFFModule X) :
-    IsFFModule (X.map (MulAut.congr φ).toMonoidHom) := by
-  obtain ⟨A, hAX, hA1, hAab, hcard⟩ := h
-  have hinj : Function.Injective (MulAut.congr φ).toMonoidHom := (MulAut.congr φ).injective
-  refine ⟨A.map (MulAut.congr φ).toMonoidHom, Subgroup.map_mono hAX, ?_, ⟨?_, ?_⟩, ?_⟩
-  · intro h
-    exact hA1 ((Subgroup.map_eq_bot_iff_of_injective A hinj).1 h)
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, hAab.1 a ha b hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hAab.2 a ha, map_one]
-  · rw [fixV_map_congr, Subgroup.card_map_of_injective hinj,
-      Subgroup.card_map_of_injective φ.injective, Nat.card_congr φ.toEquiv.symm]
-    exact hcard
-
-theorem isFFModule_map_congr_iff (φ : W ≃* W') {X : Subgroup (MulAut W)} :
-    IsFFModule (X.map (MulAut.congr φ).toMonoidHom) ↔ IsFFModule X := by
-  refine ⟨fun h => ?_, isFFModule_map_congr φ⟩
-  have h' := isFFModule_map_congr φ.symm h
-  have hcomp : (MulAut.congr φ.symm).toMonoidHom.comp (MulAut.congr φ).toMonoidHom =
-      MonoidHom.id (MulAut W) := by
-    ext x
-    simp
-  rwa [Subgroup.map_map, hcomp, Subgroup.map_id] at h'
 
 end FF
 

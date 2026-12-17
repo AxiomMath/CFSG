@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveRank
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveDim
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveYBasic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

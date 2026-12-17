@@ -2,8 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporProof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Kit
-public import Certificates.Certificate9521
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Gen
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import Certificates.Kernel.ThLocal.E81Glue
 
 public section
 
@@ -15,16 +16,6 @@ open CFSG.Sporadic.Th (J gA gB thEquivJ th_kernel_facts
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer equivalence)
 
 namespace Item434SporTh
-
-theorem factorization_J :
-    (Nat.card J).factorization 3 = 10 := by
-  rw [CFSG.Sporadic.Bridge.Th.card_J,
-    show (90745943887872000 : ℕ) = 3 ^ 10 * 1536790528000 by norm_num,
-    Item434AltPerm.factorization_three_pow_mul 10 (by norm_num)]
-
-theorem card_outer_congr_sub {W : Type*} [Group W] (J : Subgroup W) {X : Type*} [Group X]
-    (e : X ≃* J) : Nat.card (Outer X) = Nat.card (Outer J) :=
-  Nat.card_congr (equivalence e).toEquiv
 
 end Item434SporTh
 
@@ -44,11 +35,11 @@ theorem item434Spor_Th_27 :
     · exact hZ
   have : IsSimpleGroup J := CFSG.Sporadic.Th.Kernel.isSimpleGroup_J th_kernel_facts
   have hcen : Subgroup.center J = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [CFSG.Sporadic.Bridge.Th.card_J]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [Sporadic.Th.Max3.natCard_J]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer J) := by
     have e' : NativeSporadic.Th ≃* J := thEquivJ
     have hq : Nat.card (Outer NativeSporadic.Th) = Nat.card (Outer J) :=
-      Item434SporTh.card_outer_congr_sub J (X := NativeSporadic.Th) e'
+      Item434SporLy.card_outer_congr_sub J (X := NativeSporadic.Th) e'
     rw [← hq]
     have h' : Nat.card (Outer NativeSporadic.Th) = 1 :=
       CFSG.RankThree.PartOne.SPOR.card_outer_Th
@@ -58,9 +49,9 @@ theorem item434Spor_Th_27 :
   have hgB : gB ∈ J := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   exact (Item434SporE81.false_of_e27 hc e hcen hout
     (fun P hP hP27 => by
-      obtain ⟨Q, z, hQJ, hQ, hz3, hz1, hzQ, hzc, hgood⟩ := Certificates.certificate9521
+      obtain ⟨Q, z, hQJ, hQ, hz3, hz1, hzQ, hzc, hgood⟩ := CertificateChecks.KernelThLocal.th_e81_9521
       have hQ' : Nat.card Q = 3 ^ (Nat.card J).factorization 3 := by
-        rw [Item434SporTh.factorization_J, hQ]
+        rw [HardMathSupport.Timmesfeld.SporadicBalance.ThLocal.factorization_J, hQ]
       refine Item434SporE81.exists_e81_of_e27_ambient hQJ hQ' hz3 hz1 hzQ hzc le_rfl (by omega)
         (fun s hs hs3 hsz => ?_) hP hP27
       obtain ⟨E, hEQ, hE, hE81, hsE, hzE⟩ := hgood s hs hs3 hsz

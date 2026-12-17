@@ -154,7 +154,7 @@ theorem repr_tensorProduct_eq_dualDistrib {ι κ : Type*} (b : Basis ι K V)
   induction t using TensorProduct.inductionOn with
   | tmul m n =>
     simp [Basis.tensorProduct_repr_tmul_apply, TensorProduct.dualDistrib_apply, mul_comm]
-  | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy]
+  | add x y hx hy => simp only [map_add, add_apply, hx, hy]
 
 omit [CharP K 2] in
 theorem coord_contract_eq_dualDistrib {κ : Type*} (c : Basis κ K W)

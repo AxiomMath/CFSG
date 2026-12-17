@@ -5,6 +5,10 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wConjTools
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,26 +35,6 @@ private theorem r10a11_inv_zpow {x z : G} (hc : Commute x z) (j i : ℤ) :
     (x ^ j * z ^ i)⁻¹ = x ^ (-j) * z ^ (-i) := by
   rw [mul_inv_rev, zpow_neg, zpow_neg]
   exact ((hc.zpow_zpow j i).inv_inv).eq.symm
-
-omit [Finite G] in
-private theorem r10a11_mem_sup {x z b : G} (hxz : x * z = z * x)
-    (hb : b ∈ zpowers x ⊔ zpowers z) : ∃ j i : ℤ, b = x ^ j * z ^ i := by
-  have hc : Commute x z := hxz
-  let T : Subgroup G :=
-    { carrier := {g | ∃ j i : ℤ, g = x ^ j * z ^ i}
-      mul_mem' := by
-        rintro _ _ ⟨j, i, rfl⟩ ⟨j', i', rfl⟩
-        exact ⟨j + j', i + i', r10a11_mul_zpow hc j i j' i'⟩
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨j, i, rfl⟩
-        exact ⟨-j, -i, r10a11_inv_zpow hc j i⟩ }
-  have hle : zpowers x ⊔ zpowers z ≤ T := by
-    refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  obtain ⟨j, i, hji⟩ : ∃ j i : ℤ, b = x ^ j * z ^ i := hle hb
-  exact ⟨j, i, hji⟩
 
 omit [Finite G] in
 private theorem r10a11_conj_sq {z g a : G} (hgg : g * g = z) (h : g * a * g⁻¹ = a) :
@@ -80,20 +64,6 @@ private theorem r10a11_zpow_eq_one {z : G} (hz3 : z ^ (3 : ℤ) = 1) {i : ℤ}
   obtain ⟨t, rfl⟩ := h
   rw [zpow_mul, hz3, one_zpow]
 
-omit [Finite G] in
-private theorem r10a11_conj_mem_centralizer {F : Subgroup G} {k g : G}
-    (hk : k ∈ normalizer (F : Set G)) (hg : g ∈ centralizer (F : Set G)) :
-    k * g * k⁻¹ ∈ centralizer (F : Set G) := by
-  rw [mem_centralizer_iff]
-  intro h hh
-  have hh' : k⁻¹ * h * k ∈ F := by
-    have h1 := (mem_normalizer_iff.mp (inv_mem hk) h).mp hh
-    simpa using h1
-  have hc := mem_centralizer_iff.mp hg (k⁻¹ * h * k) hh'
-  calc h * (k * g * k⁻¹) = k * (k⁻¹ * h * k * g) * k⁻¹ := by group
-    _ = k * (g * (k⁻¹ * h * k)) * k⁻¹ := by rw [hc]
-    _ = k * g * k⁻¹ * h := by group
-
 theorem eq_one_of_fixes_of_isPGroup_three {F : Subgroup G} {x z : G}
     (hB : IsSylowOf 3 (zpowers x ⊔ zpowers z) (normalizer (F : Set G)))
     (hxC : x ∈ centralizer (F : Set G)) (_hzC : z ∉ centralizer (F : Set G)) (hz3 : z ^ 3 = 1)
@@ -103,7 +73,7 @@ theorem eq_one_of_fixes_of_isPGroup_three {F : Subgroup G} {x z : G}
   intro m hmN hm3 hmC a haF hma
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz3' : z ^ (3 : ℤ) = 1 := by exact_mod_cast hz3
-  have hzB : z ∈ zpowers x ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hzB : z ∈ zpowers x ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hzN : z ∈ normalizer (F : Set G) := hB.le hzB
   obtain ⟨W, hW, hmW⟩ := sr630e_exists_isSylowOf_le (zpowers_le.mpr hmN) hm3
   obtain ⟨k, hkN, hk⟩ := hB.exists_mem_conj hW
@@ -119,7 +89,7 @@ theorem eq_one_of_fixes_of_isPGroup_three {F : Subgroup G} {x z : G}
       rw [hb]
       group
     rw [hm]
-    exact r10a11_conj_mem_centralizer hkN hbC
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hkN hbC
   have hxjC : x ^ j ∈ centralizer (F : Set G) := zpow_mem hxC j
   have hi3 : ¬ (3 : ℤ) ∣ i := by
     intro h3
@@ -470,19 +440,14 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem r10a16_conj_mul (z x y : G) :
-    z * (x * y) * z⁻¹ = z * x * z⁻¹ * (z * y * z⁻¹) := by
-  group
-
-omit [Finite G] in
 private theorem r10a16_pow_three_eq_one {z r s : G} (hz3 : z ^ 3 = 1) (hzr : z * r = r * z)
     (hzs : z * s * z⁻¹ = r * s) : r ^ 3 = 1 := by
   have hcr : z * r * z⁻¹ = r := by
     rw [hzr, mul_inv_cancel_right]
   have h2 : z * (r * s) * z⁻¹ = r * (r * s) := by
-    rw [r10a16_conj_mul, hcr, hzs]
+    rw [conj_mul_eq_mul_conj, hcr, hzs]
   have h3 : z * (r * (r * s)) * z⁻¹ = r * (r * (r * s)) := by
-    rw [r10a16_conj_mul, hcr, h2]
+    rw [conj_mul_eq_mul_conj, hcr, h2]
   have h4 : z * (z * (z * s * z⁻¹) * z⁻¹) * z⁻¹ = s := by
     have e : z * (z * (z * s * z⁻¹) * z⁻¹) * z⁻¹ = z ^ 3 * s * (z ^ 3)⁻¹ := by
       rw [pow_three]
@@ -495,19 +460,6 @@ private theorem r10a16_pow_three_eq_one {z r s : G} (hz3 : z ^ 3 = 1) (hzr : z *
     rw [one_mul, mul_assoc, mul_assoc, ← h5, h4]
   rw [pow_three]
   exact mul_right_cancel h6
-
-omit [Finite G] in
-private theorem r10a16_eq_one_of_pow_three {S : Subgroup G} (hS : IsPGroup 2 S) {r : G}
-    (hrS : r ∈ S) (h3 : r ^ 3 = 1) : r = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨r, hrS⟩
-  have h2k : r ^ 2 ^ k = 1 := by
-    have h := congrArg Subtype.val hk
-    simpa using h
-  have hg : Nat.gcd 3 (2 ^ k) = 1 :=
-    Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k (by decide))
-  have h1 : r ^ Nat.gcd 3 (2 ^ k) = 1 := pow_gcd_eq_one.mpr ⟨h3, h2k⟩
-  rw [hg, pow_one] at h1
-  exact h1
 
 omit [Finite G] in
 private theorem r10a16_conj_eq_self {S : Subgroup G} {z : G} (hS : IsPGroup 2 S)
@@ -527,7 +479,7 @@ private theorem r10a16_conj_eq_self {S : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     rw [hr]
     exact S.mul_mem hcs (S.inv_mem hs)
   have hr3 : r ^ 3 = 1 := r10a16_pow_three_eq_one hz3 hzr hzs
-  have hr1 : r = 1 := r10a16_eq_one_of_pow_three hS hrS hr3
+  have hr1 : r = 1 := eq_one_of_pow_three hS hrS hr3
   exact mul_inv_eq_one.mp (hr.symm.trans hr1)
 
 omit [Finite G] in
@@ -549,21 +501,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem r10a17_three_dvd_orderOf {Q : Subgroup G} (hQ : IsPGroup 3 Q) {g : G}
-    (hgQ : g ∈ Q) (hg1 : g ≠ 1) : 3 ∣ orderOf g := by
-  obtain ⟨k, hk⟩ := hQ ⟨g, hgQ⟩
-  have hk' : g ^ 3 ^ k = 1 := by
-    simpa using congrArg Subtype.val hk
-  obtain ⟨i, _, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1
-    (orderOf_dvd_of_pow_eq_one hk')
-  have hi0 : i ≠ 0 := by
-    rintro rfl
-    apply hg1
-    exact orderOf_eq_one_iff.mp (by rw [hi, pow_zero])
-  rw [hi]
-  exact dvd_pow_self 3 hi0
-
 private theorem r10a17_orderOf_pow_three_lt {g : G} (h3 : 3 ∣ orderOf g) :
     orderOf (g ^ 3) < orderOf g := by
   rw [orderOf_pow_of_dvd (by norm_num) h3]
@@ -584,54 +521,18 @@ theorem exists_mem_not_mem_pow_three_mem {Q B : Subgroup G} (hQ : IsPGroup 3 Q)
   have hg1 : g ≠ 1 := by
     rintro rfl
     exact hgB B.one_mem
-  have h3 : 3 ∣ orderOf g := r10a17_three_dvd_orderOf hQ hgQ hg1
+  have h3 : 3 ∣ orderOf g := three_dvd_of_mem hQ hgQ hg1
   have hlt : orderOf (g ^ 3) < Nat.find hex := by
     rw [← hgn]
     exact r10a17_orderOf_pow_three_lt h3
   exact Nat.find_min hex hlt ⟨g ^ 3, Q.pow_mem hgQ 3, hcon, rfl⟩
 
 omit [Finite G] in
-private theorem r10a17_plane_decomp {x z b : G} (hxz : x * z = z * x)
-    (hb : b ∈ zpowers x ⊔ zpowers z) : ∃ j i : ℤ, b = x ^ j * z ^ i := by
-  have hxz' : Commute x z := hxz
-  have hc : ∀ j i : ℤ, Commute (x ^ j) (z ^ i) := fun j i => hxz'.zpow_zpow j i
-  have hmul : ∀ j i j' i' : ℤ,
-      x ^ j * z ^ i * (x ^ j' * z ^ i') = x ^ (j + j') * z ^ (i + i') := by
-    intro j i j' i'
-    have hc' : z ^ i * x ^ j' = x ^ j' * z ^ i := (hc j' i).symm.eq
-    calc x ^ j * z ^ i * (x ^ j' * z ^ i')
-        = x ^ j * (z ^ i * x ^ j') * z ^ i' := by simp only [mul_assoc]
-      _ = x ^ j * (x ^ j' * z ^ i) * z ^ i' := by rw [hc']
-      _ = x ^ (j + j') * z ^ (i + i') := by simp only [zpow_add, mul_assoc]
-  have hinv : ∀ j i : ℤ, (x ^ j * z ^ i)⁻¹ = x ^ (-j) * z ^ (-i) := by
-    intro j i
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact (hc (-j) (-i)).eq.symm
-  let M : Subgroup G :=
-    { carrier := {b | ∃ j i : ℤ, b = x ^ j * z ^ i}
-      mul_mem' := by
-        rintro _ _ ⟨j, i, rfl⟩ ⟨j', i', rfl⟩
-        exact ⟨j + j', i + i', hmul j i j' i'⟩
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨j, i, rfl⟩
-        exact ⟨-j, -i, hinv j i⟩ }
-  have hxM : zpowers x ≤ M := by
-    rw [Subgroup.zpowers_le]
-    show ∃ j i : ℤ, x = x ^ j * z ^ i
-    exact ⟨1, 0, by simp⟩
-  have hzM : zpowers z ≤ M := by
-    rw [Subgroup.zpowers_le]
-    show ∃ j i : ℤ, z = x ^ j * z ^ i
-    exact ⟨0, 1, by simp⟩
-  exact (sup_le hxM hzM) hb
-
-omit [Finite G] in
 theorem mem_zpowers_of_mem_plane_of_mem_centralizer {x z : G} {R : Subgroup G}
     (hxz : x * z = z * x) (hx : x ∈ centralizer (R : Set G)) (hz3 : z ^ 3 = 1)
     (hz : z ∉ centralizer (R : Set G)) {b : G} (hb : b ∈ zpowers x ⊔ zpowers z)
     (hbR : b ∈ centralizer (R : Set G)) : b ∈ zpowers x := by
-  obtain ⟨j, i, rfl⟩ := r10a17_plane_decomp hxz hb
+  obtain ⟨j, i, rfl⟩ := r10a11_mem_sup hxz hb
   have hz3' : z ^ (3 : ℤ) = 1 := by
     rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hz3]
   have hC : z ^ i ∈ centralizer (R : Set G) := by

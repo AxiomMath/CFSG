@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfSplit
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentIndex
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentSingular
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -85,7 +87,7 @@ theorem add_fixProj_mem_move (hx3 : ∀ v, x (x (x v)) = v) (v : V) :
   have h : fixProj hx3 ((fixSpace x).subtype (fixProj hx3 v)) = fixProj hx3 v :=
     LinearMap.congr_fun (fixProj_comp_subtype hx3) (fixProj hx3 v)
   rw [h]
-  exact add_self_eq_zero' _
+  exact f2_add_self _
 
 theorem fixProj_apply_apply (hx3 : ∀ v, x (x (x v)) = v) (v : V) :
     fixProj hx3 (x v) = fixProj hx3 v := by
@@ -98,7 +100,7 @@ theorem fixProj_apply_apply (hx3 : ∀ v, x (x (x v)) = v) (v : V) :
   have h : fixProj hx3 ((fixSpace x).subtype (fixProj hx3 v)) = fixProj hx3 v :=
     LinearMap.congr_fun (fixProj_comp_subtype hx3) (fixProj hx3 v)
   rw [map_add, h] at hxu
-  exact eq_of_add_eq_zero' hxu
+  exact eq_of_add_eq_zero_V hxu
 
 theorem exists_perfect_fix [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin Q).Nondegenerate)
     (hx : x ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hx3 : ∀ v, x (x (x v)) = v) {c : ℕ}
@@ -122,7 +124,7 @@ theorem exists_perfect_fix [FiniteDimensional (ZMod 2) V] (hQ : (polarBilin Q).N
     have h := LinearEquiv.congr_fun hST (C.subtype a)
     rw [extHom_apply, extHom_apply, extEquiv_apply', extEquiv_apply'] at h
     have hc1 : fixProj hx3 (C.subtype a) = a := LinearMap.congr_fun hcψ a
-    rw [hc1, add_self_eq_zero', zero_add, zero_add] at h
+    rw [hc1, f2_add_self, zero_add, zero_add] at h
     exact Subtype.ext h
   have := hperf
   refine ⟨(elementaryGroup (Q.restrict C)).map (extHom hcψ), ?_, ?_, ?_, ?_⟩

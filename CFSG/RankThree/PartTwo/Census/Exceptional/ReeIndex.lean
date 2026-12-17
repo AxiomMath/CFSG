@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Census.Exceptional.ReeCarrier
 public import CFSG.Adapters.SpecialLinearPerfect
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.ReeG2.Basic
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -159,14 +160,6 @@ end ReeWitness
 
 section ReeRank
 
-theorem reeMap_injective {K K' : Type*} [Field K] [Field K'] (f : K →+* K') :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := by
-  intro A B h
-  ext a b
-  have := congrArg (fun M : SL(2, K') => (M : Matrix (Fin 2) (Fin 2) K') a b) h
-  simp only [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.map_apply] at this
-  exact f.injective this
-
 open CFSG.Assembly CFSG.Assembly.RankThreeEven
 
 variable {d : ReeG2LieIndex} {m : ℕ}
@@ -183,7 +176,7 @@ theorem mem_center_of_reePsi_eq_one {A : SL(2, d.1.fixedField)} (hA : reePsi d m
     exact ((Commute.inv_right (reePhi_commute d.1.Closure C B'))).eq
   rw [Subgroup.mem_center_iff]
   intro A'
-  apply reeMap_injective d.1.fixedField.subtype
+  apply SL2_map_injective d.1.fixedField.subtype
   rw [map_mul, map_mul]
   exact hB _
 

@@ -24,19 +24,19 @@ open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.G
 
 set_option maxRecDepth 100000
 
-private theorem sh0_R1_not_ge_chk_0 : RhatL0.any (fun p => !(decide (p ∈ R1L))) = true := by
+public theorem sh0_R1_not_ge_chk_0 : RhatL0.any (fun p => !(decide (p ∈ R1L))) = true := by
   decide +kernel
 
-private theorem RhatL1_nodup_1 : RhatL1.Nodup := by
+public theorem RhatL1_nodup_1 : RhatL1.Nodup := by
   decide +kernel
 
-private theorem RhatL1_length_2 : RhatL1.length = 16 := by
+public theorem RhatL1_length_2 : RhatL1.length = 16 := by
   decide +kernel
 
-private theorem RhatL1_sq_chk_3 : RhatL1.all (fun a => decide (a * a = 1)) = true := by
+public theorem RhatL1_sq_chk_3 : RhatL1.all (fun a => decide (a * a = 1)) = true := by
   decide +kernel
 
-private theorem RhatL1_comm_chk_4 : RhatL1.all (fun a => RhatL1.all fun b => decide (a * b = b * a)) = true := by
+public theorem RhatL1_comm_chk_4 : RhatL1.all (fun a => RhatL1.all fun b => decide (a * b = b * a)) = true := by
   decide +kernel
 
 end CertificateChecks.Batch5059

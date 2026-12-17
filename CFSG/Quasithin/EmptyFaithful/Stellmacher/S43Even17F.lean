@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even17Fin
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -117,7 +118,7 @@ theorem exists_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     ∃ w₁ ∈ Wn α₂, ∃ w₂ ∈ Wn α₂, w₁ ∉ Qv α ∧ w₂ ∉ Qv α ∧ w₁⁻¹ * w₂ ∉ Qv α := by
   obtain ⟨D⟩ := hs.exists_dict hA hβ
   have hβv : vtype β = true := Sit43.vtype_true_of_adj hs.vα hβ
-  have hY := hs.Yv_eq_comm_comm hA h26 hβv (nbrs_symm hβ)
+  have hY := hs.Yv_eq_comm_comm hA h26 hβv (S42B1.nbrs_symm hβ)
   set τ := D.ψ ⟨x, hxα⟩ with hτ
   have hτT : τ ∈ S5That := by
     refine (D.mem_centralizer_Y_iff ⟨x, hxα⟩).mp ⟨⟨hxα, pCoreOf_le 2 _ hxQ.1⟩, ?_⟩
@@ -127,7 +128,7 @@ theorem exists_three (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
   have hqS : qq ∈ D.bar (stab α ⊓ stab β) := by rw [D.bar_S]; exact qq_mem
   obtain ⟨s, hsS, hsq⟩ := (D.mem_bar_iff _).mp hqS
   have hsQ : (s : G) ∈ Qv α ⊔ Qv β := by rw [hs.sup_Qv_edge hA h26 hs.vα hβ]; exact hsS
-  have hQβα : Qv β ≤ stab α := Qv_le_stab_of_mem_nbrs hA (nbrs_symm hβ)
+  have hQβα : Qv β ≤ stab α := Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hβ)
   obtain ⟨q₁, hq₁, q₂, hq₂, hs12⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes
     (hQβα.trans (le_normalizer_pCoreOf 2 (stab α)))).mp hsQ
   have hq₂α : q₂ ∈ stab α := hQβα hq₂
@@ -179,11 +180,11 @@ theorem case2_false (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     have hle : Vn δ ⊓ F ≤ Zv α := fun v hv => hR ▸ ⟨hv.1, hcon v hv.1 hv.2⟩
     have h4 := hs.relIndex_Zv_Vn hs.vα hδ hD4
     have h1 : (Zv α).relIndex (Vn δ) ≤ (Vn δ ⊓ F).relIndex (Vn δ) :=
-      Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite' _ _)
     have h3 : (Vn δ ⊓ F).relIndex (Vn δ) ≤ F.relIndex (Wn α) := by
       rw [inf_comm, Subgroup.inf_relIndex_right]
       exact Subgroup.relIndex_le_of_le_right (hs.Vn_le_Wn hA h26 hδ)
-        (relIndex_ne_zero_of_finite _ _)
+        (relIndex_ne_zero_of_finite' _ _)
     omega
   have hvQδ : ∀ k ∈ Qst δ, k * v * k⁻¹ * v⁻¹ ∈ E := fun k hk =>
     hZE (hs.comm_Qst_Vn_mem hA h26 hδ hk hvV)
@@ -191,7 +192,7 @@ theorem case2_false (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     intro l hl
     have t1 := CosetGeom.dist_triangle hG l α₂ α
     have t2 := CosetGeom.dist_triangle hG l α₂ β
-    have e1 : dist α₂ β = 1 := dist_eq_one_iff_adj.mpr (nbrs_symm h2)
+    have e1 : dist α₂ β = 1 := dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm h2)
     rw [CosetGeom.dist_comm α₂ α] at t1
     exact ⟨(hs.of_vtype_false h2v).vtype_of_dist_two hA hl, by omega, by omega⟩
   have hW2 : Wn α₂ ≤ stab α := iSup₂_le fun l hl' =>
@@ -200,7 +201,7 @@ theorem case2_false (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     hs.Zv_le_Qv_of_dist_lt_false (hl l hl').1 (by rw [hb4]; have := (hl l hl').2.2; omega)
   have hW22 : Wn α₂ ≤ Qv α₂ := (hs.of_vtype_false h2v).Wn_le_Qv hA hb
   have hD4β : Nat.card (Vn β) = 2 ^ 6 := (card_Vn_eq hβv hδv).trans hD4
-  have hWQ := hs.comm_Wn_Qv_le hA h26 hb h2v (nbrs_symm h2) hD4β
+  have hWQ := hs.comm_Wn_Qv_le hA h26 hb h2v (S42B1.nbrs_symm h2) hD4β
   have hcZ : ∀ w ∈ Wn α₂, w * v * w⁻¹ * v⁻¹ ∈ Zv α₂ := fun w hw => by
     have h1 := hWQ (Subgroup.commutator_mem_commutator hw (hV2 hvV))
     rwa [commutatorElement_def] at h1

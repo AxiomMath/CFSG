@@ -44,7 +44,7 @@ theorem equivRTensor_nonempty {V V' X : Type} [AddCommGroup V] [Module k V]
   ⟨Representation.Equiv.mk (LinearEquiv.rTensor X e.toLinearEquiv) (fun g => by
     refine TensorProduct.ext' fun v w => ?_
     simp only [LinearMap.comp_apply, Representation.tprod_apply, TensorProduct.map_tmul,
-      LinearEquiv.coe_coe, LinearEquiv.rTensor_tmul]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.rTensor_tmul]
     have h : e.toLinearEquiv (ρ g v) = ρ' g (e.toLinearEquiv v) :=
       IntertwiningMap.isIntertwining ρ ρ' e.toIntertwiningMap g v
     rw [h])⟩

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item424Res4ProofKill
 import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofRee
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
 public import CFSG.LieType.Simplicity.TitsSimple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
 open CFSG.HardMathSupport.Timmesfeld.CrossChar (isQuasisimple_commutator_reeGamma
-  commutator_reeGamma_eq_top map_commutator_mulEquiv)
+  commutator_reeGamma_eq_top)
 
 namespace Item424Res4
 
@@ -22,7 +23,7 @@ theorem mem_commutator_reeGamma_zero {k : Type} [Field k] [Finite k] [CharP k F4
     w ∈ commutator (F4.reeGamma k 0) := by
   set e := reeFixedEquivReeGamma k 0 with he
   set D := commutator (reeFixed F4 k 0) with hDdef
-  have hmapD : D.map e.toMonoidHom = commutator (F4.reeGamma k 0) := map_commutator_mulEquiv e
+  have hmapD : D.map e.toMonoidHom = commutator (F4.reeGamma k 0) := sk_map_commutator e
   have hq := isQuasisimple_commutator_reeGamma (b := 0) (k := k) (by simpa using hk)
   have hD : D ≠ ⊥ := by
     intro h

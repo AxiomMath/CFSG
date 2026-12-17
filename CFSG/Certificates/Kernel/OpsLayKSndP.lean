@@ -3,6 +3,17 @@ module
 public import CFSG.Certificates.Kernel.OpsLayKSnd
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
 public import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.List.Lemmas
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -12,18 +23,6 @@ open CFSG.KC.LQT CFSG.KS.Ord CFSG.SectionRank CFSG.SectionRank.Native
 open CFSG.Sporadic.He.Native (toMat toVec toMat_apply toVec_apply getElem!_ofFn rowsOf mulM idM
   toMat_mulM toMat_idM toMat_rowsOf)
 open scoped Matrix
-
-private theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem beq_false {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem beq_true {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  subst h
-  exact Nat.beq_refl a
 
 theorem p_two {c : Lay} (hc : c.ok = true) : 2 ≤ c.p := (CFSG.KS.SporSch.LyM.cfacts hc).1
 
@@ -101,7 +100,7 @@ theorem arr_eq_of_toMat_eq {p d : ℕ} {X Y : Array (Array ℕ)} (hX : ArrCanon 
       have hbY : Y[i][j] < p := by
         rw [← getElem!_pos (Y[i]) j hYj, ← getElem!_pos Y i hYi]
         exact (hY.2 i hid).2 j hjd
-      exact CFSG.KS.SporSch.LyM.eq_of_cast hbX hbY e
+      exact twNat_eq hbX hbY e
 
 @[expose] def LRel (c : Lay) (X : Array (Array ℕ)) (x : ℕ) : Prop :=
   Canon c.p c.d c.w x ∧ ArrCanon c.p c.d X ∧ toMat c.p c.d X = ordMat c.p c.d c.w c.S x
@@ -132,23 +131,6 @@ theorem rel_decode {c : Lay} (hc : c.ok = true) {M : ℕ} {l : List Char} {s : S
   change toMat c.p c.d (rowsOf c.p c.d s) = _
   rw [toMat_rowsOf, mM, hs]
 
-private theorem powN_succ (c : Lay) (f X e : ℕ) :
-    powN c (f + 1) X e =
-      Bool.rec (motive := fun _ => ℕ)
-        (Bool.rec (motive := fun _ => ℕ)
-          (Bool.rec (motive := fun _ => ℕ) (powN c f (c.mul X X) (e / 2))
-            (c.mul X (powN c f (c.mul X X) (e / 2))) (Nat.beq (e % 2) 1))
-          X (Nat.beq e 1))
-        c.ONE (Nat.beq e 0) := by
-  change Bool.rec (motive := fun _ => ℕ)
-      (Bool.rec (motive := fun _ => ℕ)
-        (CFSG.KC.Loop.strictN (c.mul X X) fun X2 =>
-          CFSG.KC.Loop.strictN (powN c f X2 (e / 2)) fun Y =>
-            Bool.rec (motive := fun _ => ℕ) Y (c.mul X Y) (Nat.beq (e % 2) 1))
-        X (Nat.beq e 1))
-      c.ONE (Nat.beq e 0) = _
-  simp only [strictN_eq]
-
 theorem powN_spec {c : Lay} (hc : c.ok = true) :
     ∀ (f : ℕ) {X : ℕ} (e : ℕ), Canon c.p c.d c.w X → e < 2 ^ f →
       Canon c.p c.d c.w (powN c f X e) ∧
@@ -158,12 +140,12 @@ theorem powN_spec {c : Lay} (hc : c.ok = true) :
     subst e0
     exact ⟨(one_sound hc).1, by rw [pow_zero]; exact (one_sound hc).2⟩
   | f + 1, X, e, hX, he => by
-    rw [powN_succ]
+    rw [Snd.powN_succ]
     rcases Nat.lt_or_ge e 2 with h2 | h2
     · rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl
       · exact ⟨(one_sound hc).1, by rw [pow_zero]; exact (one_sound hc).2⟩
       · exact ⟨hX, (pow_one _).symm⟩
-    · rw [beq_false (show e ≠ 0 by omega), beq_false (show e ≠ 1 by omega)]
+    · rw [nbeqF (show e ≠ 0 by omega), nbeqF (show e ≠ 1 by omega)]
       obtain ⟨cX2, mX2⟩ := SecS.mul_sound c hc hX hX
       have he2 : e / 2 < 2 ^ f := by rw [pow_succ] at he; omega
       obtain ⟨cY, mY⟩ := powN_spec hc f (e / 2) cX2 he2
@@ -171,14 +153,14 @@ theorem powN_spec {c : Lay} (hc : c.ok = true) :
           ordMat c.p c.d c.w c.S X ^ (2 * (e / 2)) := by
         rw [mY, mX2, ← pow_two, ← pow_mul]
       rcases Nat.mod_two_eq_zero_or_one e with ho | ho
-      · rw [beq_false (show e % 2 ≠ 1 by omega)]
+      · rw [nbeqF (show e % 2 ≠ 1 by omega)]
         change Canon c.p c.d c.w (powN c f (c.mul X X) (e / 2)) ∧
           ordMat c.p c.d c.w c.S (powN c f (c.mul X X) (e / 2)) = ordMat c.p c.d c.w c.S X ^ e
         refine ⟨cY, ?_⟩
         rw [mY']
         congr 1
         omega
-      · rw [beq_true ho]
+      · rw [beq_t ho]
         change Canon c.p c.d c.w (c.mul X (powN c f (c.mul X X) (e / 2))) ∧
           ordMat c.p c.d c.w c.S (c.mul X (powN c f (c.mul X X) (e / 2))) =
             ordMat c.p c.d c.w c.S X ^ e
@@ -208,25 +190,6 @@ theorem eq_of_rel {c : Lay} {X Y : Array (Array ℕ)} {x y : ℕ} (hX : LRel c X
   change (X == X) = true
   exact beq_self_eq_true X
 
-private theorem lane_pow_two (w t j : ℕ) (hw : 0 < w) :
-    lane w (2 ^ (w * t)) j = if j = t then 1 else 0 := by
-  have hw2 : 1 < 2 ^ w := Nat.one_lt_two_pow (by omega)
-  unfold lane
-  rcases lt_trichotomy j t with h | h | h
-  · obtain ⟨k, rfl⟩ : ∃ k, t = j + k + 1 := ⟨t - j - 1, by omega⟩
-    rw [ite_eq_right (show j ≠ j + k + 1 by omega)]
-    have e : 2 ^ (w * (j + k + 1)) = 2 ^ (w * j) * (2 ^ (w * k) * 2 ^ w) := by
-      rw [← pow_add, ← pow_add]
-      congr 1
-      ring
-    rw [e, Nat.mul_div_cancel_left _ (show 0 < 2 ^ (w * j) by positivity)]
-    exact Nat.mod_eq_zero_of_dvd (dvd_mul_left _ _)
-  · rw [ite_eq_left h, h, Nat.div_self (show 0 < 2 ^ (w * t) by positivity), Nat.mod_eq_of_lt hw2]
-  · rw [ite_eq_right (show j ≠ t by omega)]
-    have hlt : 2 ^ (w * t) < 2 ^ (w * j) :=
-      Nat.pow_lt_pow_right (by norm_num) (by nlinarith)
-    rw [Nat.div_eq_of_lt hlt, Nat.zero_mod]
-
 theorem toVec_unit (c : Lay) (hc : c.ok = true) (t : ℕ) :
     SecS.toVec c.p c.d c.w (c.unit t) =
       fun j : Fin c.d => if (j : ℕ) = t then (1 : ZMod c.p) else 0 := by
@@ -237,7 +200,7 @@ theorem toVec_unit (c : Lay) (hc : c.ok = true) (t : ℕ) :
     rw [Nat.shiftLeft_eq, Nat.one_mul]
   funext j
   simp only [SecS.toVec]
-  rw [hu, lane_pow_two c.w t (j : ℕ) hw]
+  rw [hu, LocalComp.Ops3Snd.lane_pow_two c.w t (j : ℕ) hw]
   split_ifs <;> simp
 
 theorem toVec_unitP (p d t : ℕ) :
@@ -363,13 +326,13 @@ theorem lcorr_init {c : Lay} (hc : c.ok = true) {A B n : ℕ} {LA LB : List Char
   rw [hlen] at hr
   have e1 : getR c (initR c A B n) r = if r = 0 then A else if r = 1 then B else c.ONE := by
     unfold getR initR
-    rw [Snd.getD_eq_of_lt _ (by simpa using hr), List.getElem_map, List.getElem_range]
+    rw [Mtx.getD_of_lt _ (by simpa using hr), List.getElem_map, List.getElem_range]
   have e2 : ((opsP c.p c.d).initRegs ((opsP c.p c.d).decode sA)
       ((opsP c.p c.d).decode sB) n)[r]! =
       if r = 0 then (opsP c.p c.d).decode sA else if r = 1 then (opsP c.p c.d).decode sB
         else (opsP c.p c.d).one := by
     unfold Ops.initRegs
-    rw [Snd.ofFn_getElem! _ hr]
+    rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hr]
   rw [e1, e2]
   by_cases h0 : r = 0
   · rw [ite_eq_left h0, ite_eq_left h0]
@@ -409,7 +372,7 @@ theorem commsModOK_of {c : Lay} (hc : c.ok = true) {T : Array (Array ℕ)} {t : 
   | cons hX h' ih =>
     intro hk
     simp only [commsModK, Ops.commsModOK, Bool.and_eq_true] at hk ⊢
-    refine ⟨Snd.all_of_forall₂ (fun Y y hY hy => ?_) h' hk.1, ih hk.2⟩
+    refine ⟨all_of_forall₂ (fun Y y hY hy => ?_) h' hk.1, ih hk.2⟩
     simp only [Ops.commModOK, Bool.or_eq_true] at hy ⊢
     rcases hy with hy | hy
     · exact Or.inl (eq_of_rel (rel_mul hc hX hY) (rel_mul hc hY hX) hy)
@@ -431,10 +394,10 @@ theorem kerModOK_of {c : Lay} (hc : c.ok = true) {T : Array (Array ℕ)} {t : �
   rw [Bool.and_eq_true] at hkn
   simp only [Ops.outsideN, Bool.and_eq_true]
   constructor
-  · refine Snd.any_mono (fun k hk' hb => ?_) hkn.1
+  · refine any_mono (fun k hk' hb => ?_) hkn.1
     have hu := vrel_unit hc (htests k hk')
     exact vne_of_vrel hc (vrel_appBase hc 2 h (n + 1) hu) hu (Snd.ne_of_not_beq hb)
-  · refine Snd.any_mono (fun k hk' hb => ?_) hkn.2
+  · refine any_mono (fun k hk' hb => ?_) hkn.2
     have hu := vrel_unit hc (htests k hk')
     exact vne_of_vrel hc (vrel_appBase hc 2 h (n + 1) hu) (vrel_vmul hc hu hT)
       (Snd.ne_of_not_beq hb)
@@ -457,7 +420,7 @@ theorem secOK_of {c : Lay} (hc : c.ok = true) {T : Array (Array ℕ)} {t : ℕ}
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨⟨eq_of_rel (rel_mul hc hT hT) (rel_one hc) hTT, ?_⟩,
     commsModOK_of hc hT h hcomm⟩, kerModOK_of hc hT h htests hker⟩
-  refine Snd.all_of_forall₂ (fun X x hX hx => ?_) h hall
+  refine all_of_forall₂ (fun X x hX hx => ?_) h hall
   rw [Bool.and_eq_true, Bool.or_eq_true] at hx
   simp only [Ops.inN, Bool.and_eq_true, Bool.or_eq_true]
   refine ⟨eq_of_rel (rel_mul hc hX hT) (rel_mul hc hT hX) hx.1, ?_⟩

@@ -34,7 +34,7 @@ theorem star_general_sub (h118 : TheoremC118) (h126 : TheoremC126)
   have hT0 : T ≠ ⊥ := ne_bot_of_le_ne_bot hSet.z1_ne hZ₁T
   have hST : S ≤ T := s1516_le T Z₁
   obtain ⟨h1ne, h1Z, -⟩ := hC.pair T hT2 hT0
-  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (C1GN.omegaOneCenterOf_le_centerOf T)
+  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T)
   have hC1baum : C₁ T ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)
   have hcTS : centerOf T ≤ S := fun z hz =>
     ⟨hz.1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
@@ -68,7 +68,7 @@ theorem star_general_sub (h118 : TheoremC118) (h126 : TheoremC126)
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
       exact hHc (z : G) hzC h hh
-    exact ⟨hHG hh, ya7_centralizer_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hhC⟩
+    exact ⟨hHG hh, S14110.centralizer_singleton_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hhC⟩
   · left
     obtain ⟨-, -, -, h2ne, h2B, h2char, -⟩ := hC.pair S hS2 hS0
     have hNle : Subgroup.normalizer (C₂ S : Set G) ≤ M := by
@@ -105,7 +105,7 @@ theorem l2_isBlock_of_baum (h118 : TheoremC118) (h126 : TheoremC126)
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hLloc
   have hL0 : L ≠ ⊥ := ne_bot_of_mem_cComp hLloc
   have hsub : (L.subgroupOf (L ⊔ S)).IsSubnormal :=
-    (isSubnormal_iff_subgroupOf le_sup_left).mp (subnormal_of_mem_cComp hLloc)
+    (IsSubnormal.iff_subgroupOf le_sup_left).mp (subnormal_of_mem_cComp hLloc)
   have hno3 : ¬ C126Third (L ⊔ R) R := fun h3 =>
     hnb ⟨isShort2_of_c126Third hRN hR2 hperf hc.hL.quasi h3, le_sup_left, hsub⟩
   have hLG : L ≤ g1_1516 Z₁ := hc.hL.mem.1

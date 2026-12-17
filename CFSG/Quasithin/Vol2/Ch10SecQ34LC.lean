@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LB
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LA
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,7 +105,7 @@ theorem mem_of_odd_of_le_normalizer [Finite G] {V Y : Subgroup G}
   · have htop := Subgroup.index_eq_one.mp h
     have hmem : (⟨a, ha⟩ : ↥(Subgroup.normalizer (V : Set G))) ∈ Y' := htop ▸ Subgroup.mem_top _
     exact hmem
-  · have hmem := odd_mem_of_index_two h (x := ⟨a, ha⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
+  · have hmem := mem_of_odd_of_index_two h (g := ⟨a, ha⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
     exact hmem
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.C10P34

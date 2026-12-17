@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Hall82K.DAGlue
 public import Certificates.Kernel.Hall82K.ML
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Monster.B.Co2 CFSG.ComponentClassification.AS81.HeTri
 open CFSG.ComponentClassification.AS81.HeSylow CFSG.Monster.B.Co2.Native CFSG.RankThree.Native
 
 theorem zeta_code : heZeta ∈ addSub ∧ codeL heZeta = DZC := by
-  obtain ⟨-, hA, hc, -⟩ := permK_sound (andB_eq_true ch840002z).1 ch840002zc
+  obtain ⟨-, hA, hc, -⟩ := permK_sound (KS.Mat3.andB_true3 ch840002z).1 ch840002zc
   exact ⟨hA, hc⟩
 
 theorem mem_hexaL_of_code {g : Equiv.Perm (Fin 64)} (hg : g ∈ addSub) {i : ℕ} (hi : i < 1080)
@@ -66,9 +67,9 @@ theorem eq_of_card : ∀ N : Subgroup (Equiv.Perm (Fin 64)), N ≤ hexaM → Nat
     rw [← h]
   obtain ⟨-, hA0, hc0, -⟩ := permK_sound ch840001pk.2.2.1 (zipArrK_getD hz 0 (by norm_num))
   obtain ⟨-, hA1, hc1, -⟩ := permK_sound ch840001pk.2.2.2 (zipArrK_getD hz 1 (by norm_num))
-  obtain ⟨r0, r1⟩ := andB_eq_true ch840001root
-  obtain ⟨r0i, r0c⟩ := andB_eq_true r0
-  obtain ⟨r1i, r1c⟩ := andB_eq_true r1
+  obtain ⟨r0, r1⟩ := KS.Mat3.andB_true3 ch840001root
+  obtain ⟨r0i, r0c⟩ := KS.Mat3.andB_true3 r0
+  obtain ⟨r1i, r1c⟩ := KS.Mat3.andB_true3 r1
   have hroot : ∀ {g : Equiv.Perm (Fin 64)} {c i : ℕ}, g ∈ addSub → codeL g = c → i < 2160 →
       compL (EM i) (EM i) = c → g ∈ N := by
     intro g c i hg hgc hi hsqc
@@ -88,7 +89,7 @@ theorem eq_of_card : ∀ N : Subgroup (Equiv.Perm (Fin 64)), N ≤ hexaM → Nat
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hc, hexaL_enum.1])).symm
 
 theorem zeta_mem : heZeta ∈ hexaL := by
-  obtain ⟨hi, hc⟩ := andB_eq_true ch840001zeta
+  obtain ⟨hi, hc⟩ := KS.Mat3.andB_true3 ch840001zeta
   exact mem_hexaL_of_code zeta_code.1 (Nat.blt_eq.mp hi)
     (zeta_code.2.trans (Nat.eq_of_beq_eq_true hc).symm)
 
@@ -181,7 +182,7 @@ theorem center : ∀ x ∈ hexaL, (∀ y ∈ hexaL, x * y = y * x) → x ∈ Sub
   intro x hx hcen
   obtain ⟨hxA, k, hk, hxk⟩ := hexaL_enum.2.1 x hx
   have hchk := (allN_iff _ _).1 ch840001center k hk
-  simp only [centerAtK, letB_eq] at hchk
+  simp only [centerAtK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hxk] at hchk
   obtain ⟨hzA, hzc⟩ := zeta_code
   rcases orB_eq_true82 hchk with h3 | hw
@@ -196,7 +197,7 @@ theorem center : ∀ x ∈ hexaL, (∀ y ∈ hexaL, x * y = y * x) → x ∈ Sub
       rw [e]
       exact Subgroup.mul_mem _ (Subgroup.mem_zpowers _) (Subgroup.mem_zpowers _)
   · exfalso
-    obtain ⟨hj, hn⟩ := andB_eq_true hw
+    obtain ⟨hj, hn⟩ := KS.Mat3.andB_true3 hw
     obtain ⟨y, hy, hyc⟩ := hexaL_enum.2.2 _ (Nat.blt_eq.mp hj)
     have hyA := (hexaL_enum.2.1 y hy).1
     have hb := commK_of_comm hxA hyA (hcen y hy)
@@ -214,7 +215,7 @@ theorem eq_bot : ∀ X : Subgroup (Equiv.Perm (Fin 64)), X ≤ hexaM → IsPGrou
   by_contra hne
   obtain ⟨hxA, k, hk, hxk⟩ := hexaM_enum.2.1 x (hX hx)
   have hchk := (allN_iff _ _).1 ch840001nv k hk
-  simp only [nvAtZK, letB_eq] at hchk
+  simp only [nvAtZK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hxk] at hchk
   have hn : negK (Nat.beq (codeL x) idK) = true := by
     cases h : Nat.beq (codeL x) idK
@@ -223,11 +224,11 @@ theorem eq_bot : ∀ X : Subgroup (Equiv.Perm (Fin 64)), X ≤ hexaM → IsPGrou
   have hp : Nat.beq (powL (codeL x) 16) idK = true := by
     rw [← codeL_pow hxA, pow16_of_two hX h2 hx, codeL_one]
     exact Nat.beq_refl _
-  have hw := impB_eq_true hchk (by rw [hn, hp]; rfl)
-  simp only [nvWitZK, letB_eq] at hw
-  obtain ⟨hw1, hw⟩ := andB_eq_true hw
-  obtain ⟨hw2, hw⟩ := andB_eq_true hw
-  obtain ⟨hw4, hw5⟩ := andB_eq_true hw
+  have hw := PH.impB_true hchk (by rw [hn, hp]; rfl)
+  simp only [nvWitZK, KC.Misc.E6Std.letB_eq'] at hw
+  obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw4, hw5⟩ := KS.Mat3.andB_true3 hw
   obtain ⟨a, haL, haA, hac, haic⟩ :=
     exists_hexaL_pair (Nat.blt_eq.mp hw1) (Nat.blt_eq.mp hw2) (Nat.eq_of_beq_eq_true hw4)
   have hz : a * x * a⁻¹ ∈ X := hnorm a haL x hx
@@ -248,7 +249,7 @@ theorem fixPts_le_8 : ∀ x ∈ hexaM, x ∉ hexaL → x * x = 1 → Nat.card (f
   intro x hx hxL hxx
   obtain ⟨hxA, k, hk, hxk⟩ := hexaM_enum.2.1 x hx
   have hchk := (allN_iff _ _).1 ch840001fix8 k hk
-  simp only [fix8AtK, letB_eq] at hchk
+  simp only [fix8AtK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hxk] at hchk
   have hsq : Nat.beq (compL (codeL x) (codeL x)) idK = true := by
     rw [← codeL_mul hxA hxA, hxx, codeL_one]
@@ -259,7 +260,7 @@ theorem fixPts_le_8 : ∀ x ∈ hexaM, x ∉ hexaL → x * x = 1 → Nat.card (f
     · exfalso
       rw [← zeta_code.2] at h
       exact hxL ((mem_hexaL_iff hx).2 (comm_of_code hxA zeta_code.1 h))
-  have hall := impB_eq_true hchk (by rw [hsq, hnc]; rfl)
+  have hall := PH.impB_true hchk (by rw [hsq, hnc]; rfl)
   set f := lane (lane MF8 48 281474976710655 k) 6 63 with hf
   let g : Fin 8 → Fin 64 := fun i =>
     ⟨lane (lane MF8 48 281474976710655 k) 6 63 i.val,
@@ -267,7 +268,7 @@ theorem fixPts_le_8 : ∀ x ∈ hexaM, x ∉ hexaL → x * x = 1 → Nat.card (f
   have hsub : fixPts {x} ⊆ Set.range g := by
     intro v hv
     have hxv : x v = v := hv x rfl
-    have hv' := impB_eq_true ((allN_iff _ _).1 hall v.val v.2)
+    have hv' := PH.impB_true ((allN_iff _ _).1 hall v.val v.2)
       (by rw [← apL_code hxA, hxv]; exact Nat.beq_refl _)
     obtain ⟨i, hi, he⟩ := (anyN_iff _ _).1 hv'
     exact ⟨⟨i, hi⟩, Fin.ext (Nat.eq_of_beq_eq_true he)⟩
@@ -279,7 +280,7 @@ theorem conj_t : ∀ x ∈ hexaL, x * x = 1 → x ≠ 1 → ∃ a ∈ hexaL, a *
   intro x hx hxx hne
   obtain ⟨hxA, k, hk, hxk⟩ := hexaL_enum.2.1 x hx
   have hchk := (allN_iff _ _).1 ch840001conjT k hk
-  simp only [conjTAtK, letB_eq] at hchk
+  simp only [conjTAtK, KC.Misc.E6Std.letB_eq'] at hchk
   rw [← hxk] at hchk
   have hn : negK (Nat.beq (codeL x) idK) = true := by
     cases h : Nat.beq (codeL x) idK
@@ -288,10 +289,10 @@ theorem conj_t : ∀ x ∈ hexaL, x * x = 1 → x ≠ 1 → ∃ a ∈ hexaL, a *
   have hsq : Nat.beq (compL (codeL x) (codeL x)) idK = true := by
     rw [← codeL_mul hxA hxA, hxx, codeL_one]
     exact Nat.beq_refl _
-  have hw := impB_eq_true hchk (by rw [hn, hsq]; rfl)
-  obtain ⟨hw1, hw⟩ := andB_eq_true hw
-  obtain ⟨hw2, hw⟩ := andB_eq_true hw
-  obtain ⟨hw3, hw4⟩ := andB_eq_true hw
+  have hw := PH.impB_true hchk (by rw [hn, hsq]; rfl)
+  obtain ⟨hw1, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw2, hw⟩ := KS.Mat3.andB_true3 hw
+  obtain ⟨hw3, hw4⟩ := KS.Mat3.andB_true3 hw
   obtain ⟨a, haL, haA, hac, haic⟩ :=
     exists_hexaL_pair (Nat.blt_eq.mp hw1) (Nat.blt_eq.mp hw2) (Nat.eq_of_beq_eq_true hw3)
   obtain ⟨htA, htc⟩ := t_code
@@ -301,12 +302,12 @@ theorem conj_t : ∀ x ∈ hexaL, x * x = 1 → x ≠ 1 → ∃ a ∈ hexaL, a *
 
 theorem y_mem : hallYP ∈ hexaL := by
   obtain ⟨-, -, -, h, -⟩ := ch840001yt
-  obtain ⟨hi, hc⟩ := andB_eq_true h
+  obtain ⟨hi, hc⟩ := KS.Mat3.andB_true3 h
   exact mem_hexaL_of_code y_code.1 (Nat.blt_eq.mp hi) (y_code.2.trans (Nat.eq_of_beq_eq_true hc).symm)
 
 theorem t_mem : hallTP ∈ hexaL := by
   obtain ⟨-, -, -, -, h, -⟩ := ch840001yt
-  obtain ⟨hi, hc⟩ := andB_eq_true h
+  obtain ⟨hi, hc⟩ := KS.Mat3.andB_true3 h
   exact mem_hexaL_of_code t_code.1 (Nat.blt_eq.mp hi) (t_code.2.trans (Nat.eq_of_beq_eq_true hc).symm)
 
 theorem t_mul_t : hallTP * hallTP = 1 := by

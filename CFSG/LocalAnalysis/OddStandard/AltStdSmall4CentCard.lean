@@ -55,7 +55,7 @@ theorem factorization_card_inf (c : Config G L Q n θ z) :
     rw [← c.ot.card, mul_comm, ← Subgroup.relIndex_mul_card, inf_of_le_left hQM]
   rw [hcard, Nat.factorization_mul (by norm_num)
       (show Q.relIndex M ≠ 0 from Subgroup.index_ne_zero_of_finite),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+    add_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd hi]
 
 theorem range_rhoC_of_inner (c : Config G L Q n θ z)
@@ -115,18 +115,11 @@ theorem range_rhoC_of_outer (c : Config G L Q n θ z) {u : G}
   apply Subgroup.eq_top_of_card_eq
   rw [← hcard, hrel2, mul_comm, two_mul_nat_card_alternatingGroup]
 
-theorem factorization_two_of_eq {m k r : ℕ} (hm : m = 2 ^ k * r) (hr : ¬ 2 ∣ r) :
-    m.factorization 2 = k := by
-  have hr0 : r ≠ 0 := fun h => hr (h ▸ dvd_zero 2)
-  rw [hm, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hr0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hr, add_zero]
-
 theorem factorization_card_centralizer (c : Config G L Q n θ z) :
     (Nat.card (centralizer ({z} : Set G))).factorization 2 =
       1 + (Nat.card (rhoC c).range).factorization 2 := by
   rw [← Subgroup.card_ker_mul_card_range (rhoC c), card_ker_rhoC,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     factorization_card_inf c]
 
 private theorem factorization_alt (m : ℕ) (hm : m = 8 ∨ m = 9 ∨ m = 10 ∨ m = 11) :
@@ -164,3 +157,16 @@ theorem sec4CentSylowCard_holds : Sec4CentSylowCard := by
     exact ⟨fun h => absurd h hA, fun _ => rfl⟩
 
 end CFSG.OddStandard.AltStdSmall4
+
+end
+
+namespace CFSG.OddStandard.AltStdSmall4.G2
+open Subgroup
+open AltStdCycTwo
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {Q : Subgroup G} {n : ℕ} {θ : L ≃* alternatingGroup (Fin n)} {z : G}
+
+public theorem L_le_centralizer_z (c : Config G L Q n θ z) : L ≤ centralizer ({z} : Set G) :=
+  le_cent_single c.ot.std c.ot.cyc
+
+end CFSG.OddStandard.AltStdSmall4.G2

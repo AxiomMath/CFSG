@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareSpinPlus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisEngine
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSpinPlusNode
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -130,7 +131,7 @@ theorem eq_one_of_model [CharP F 2] {W : spinGroup (quadPlus n F)}
     {A : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) F}
     (hW : ∀ u, spinAction (quadPlus n F) W (modelExt ι u) = modelExt ι (A *ᵥ u)) (hA : A = 1) :
     W = 1 := by
-  refine spinAction_injective (spinAction_eq_one_of_forall_single (fun z => ?_) |>.trans
+  refine StandardType.RootCentOmega.spinAction_quadPlus_injective (spinAction_eq_one_of_forall_single (fun z => ?_) |>.trans
     (map_one _).symm)
   by_cases hz : z ∈ Set.range ι
   · obtain ⟨b, rfl⟩ := hz
@@ -316,34 +317,6 @@ theorem weylSL2_mul_weylSL2_one [CharP F 2] (t : Fˣ) : weylSL2 t * weylSL2 1 = 
   have : (-1 : Fˣ) = 1 := Units.ext (by simp [CharTwo.neg_eq])
   rw [this]
 
-theorem matrix_pow_five_aux {F : Type} [Field F] [CharP F 2] {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
-    (!![1 + ω, 1; ω, 1] : Matrix (Fin 2) (Fin 2) F) ^ 5 = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  set A : Matrix (Fin 2) (Fin 2) F := !![1 + ω, 1; ω, 1] with hA
-  have A2 : A * A = !![0, ω; ω + 1, ω + 1] := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hA, Matrix.mul_apply, Fin.sum_univ_two]
-    · linear_combination hω + ω * h2
-    · linear_combination h2
-    · linear_combination hω - h2
-  have A4 : (A * A) * (A * A) = !![1, 1; ω, ω + 1] := by
-    rw [A2]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    · linear_combination hω - h2
-    · linear_combination hω - h2
-    · linear_combination hω
-    · linear_combination (ω ^ 2 + ω) * h2
-  have A5 : (!![1, 1; ω, ω + 1] : Matrix (Fin 2) (Fin 2) F) * A = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hA, Matrix.mul_apply, Fin.sum_univ_two]
-    · linear_combination ω * h2
-    · linear_combination h2
-    · linear_combination (ω + ω ^ 2) * h2
-    · linear_combination ω * h2
-  calc A ^ 5 = (A * A) * (A * A) * A := by noncomm_ring
-    _ = 1 := by rw [A4, A5]
-
 theorem upperSL2_mul_lowerSL2_pow_five [CharP F 2] {ω : F} (hω : ω ^ 2 + ω + 1 = 0) :
     (upperSL2 (1 : F) * lowerSL2 ω) ^ 5 = 1 := by
   apply Subtype.ext
@@ -353,7 +326,7 @@ theorem upperSL2_mul_lowerSL2_pow_five [CharP F 2] {ω : F} (hω : ω ^ 2 + ω +
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   rw [h]
-  exact matrix_pow_five_aux hω
+  exact sl2_matrix_pow_five hω
 
 theorem upperSL2_mul_lowerSL2_ne_one (ω : F) : upperSL2 (1 : F) * lowerSL2 ω ≠ 1 := by
   intro h

@@ -242,7 +242,7 @@ private theorem pce6_pCoreOf_eq_of_transvection {G : Type} [Group G] [Finite G]
   have hQeq : Q =
       (CFSG.SeitzReduction.EPilot.highRadical .E6 CFSG.StandardType.GGHalf.F2).map φ := by
     change pCoreOf 2 (H ⊓ Y) = _
-    rw [hHYeq, CFSG.GroupTheory.pCoreOf_map_of_injective 2 φ hφinj,
+    rw [hHYeq, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 φ hφinj,
       GGSixE6Two.pCoreOf_centralizer_xr_highRoot]
   have hirr : ∀ V : Subgroup G, Subgroup.zpowers t ≤ V → V ≤ Q →
       L ≤ Subgroup.normalizer (V : Set G) → V = Subgroup.zpowers t ∨ V = Q :=
@@ -356,8 +356,8 @@ theorem pCore_centralizer_eq_in_Y_of_e6
     (odd_card_centralizer_inf_centralizer hA hup) hPL hP hb' hb'P hs hb'3 hFS.ord_t hcharH
     φ hφinj hφrange hφx hφL
   dsimp only
-  rw [← CFSG.Assembly.pCoreOf_eq_map_pCore 2 (Subgroup.centralizer ({t} : Set G)),
-    ← CFSG.Assembly.pCoreOf_eq_map_pCore 2 (Subgroup.centralizer ({t} : Set G) ⊓
+  rw [← openPCoreOf_eq_map_pCore 2 (Subgroup.centralizer ({t} : Set G)),
+    ← openPCoreOf_eq_map_pCore 2 (Subgroup.centralizer ({t} : Set G) ⊓
       ⨆ i : Fin (5 + 2), K (i : ℕ))]
   exact hmain
 

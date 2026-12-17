@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4Red
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4NSAlg
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,8 +13,7 @@ namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
 
 open QuadraticAlgebra CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.LieType.Universal.Symplectic.SpExtras CFSG.Assembly.LowTwoRank CFSG.LieType.Steinberg.Sp
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 coe_r0 exists_conj_r0 sl2_sq_cases
-  mem_sup_of_comm isQuasisimple_sl2 sup_le_normalizer_of_comm)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 coe_r0 exists_conj_r0 sl2_sq_cases)
 open scoped Matrix MatrixGroups
 
 variable (F : Type) [Field F]
@@ -53,11 +56,6 @@ theorem mat_u0 : mat 2 F (u0 F) = gram F 2 := by
 
 theorem mat_x0 : mat 2 F (x0 F) =
     Matrix.diagonal (fun a => if a ∈ coords (0 : Fin 2) then (-1 : F) else 1) := mat_longInv 0
-
-theorem longBlock_comm (A B : SL(2, F)) :
-    longBlock F 2 0 A * longBlock F 2 1 B = longBlock F 2 1 B * longBlock F 2 0 A :=
-  (commute_longRootSp2 (show (0 : Fin 2) ≠ 1 by decide) (x := longBlock F 2 0 A)
-    (y := longBlock F 2 1 B) ⟨A, rfl⟩ ⟨B, rfl⟩).eq
 
 theorem R0_comm_R0' {a b : StatedSp 2 F} (ha : a ∈ R0 F) (hb : b ∈ R0' F) : a * b = b * a := by
   obtain ⟨A, rfl⟩ := ha
@@ -111,10 +109,6 @@ theorem zneg_mem_center : zneg F ∈ Subgroup.center (StatedSp 2 F) := by
   intro g
   apply mat_injective
   rw [map_mul, map_mul, mat_zneg]
-  simp
-
-theorem neg_one_comm (A : SL(2, F)) : (-1 : SL(2, F)) * A = A * (-1) := by
-  apply Subtype.ext
   simp
 
 theorem x0_mul_u0 : x0 F * u0 F = u0 F * x0 F := by
@@ -228,17 +222,17 @@ theorem map_conj_swap (h2 : (2 : F) ≠ 0) {g : StatedSp 2 F} (hg : g * x0 F * g
 
 theorem slayer_x0 (h2 : (2 : F) ≠ 0) [Finite F] (h4 : 4 ≤ Nat.card F) :
     SLayer (x0 F) (R0 F ⊔ R0' F) := by
-  have hq : CFSG.IsQuasisimple SL(2, F) := isQuasisimple_sl2 h4
+  have hq : CFSG.IsQuasisimple SL(2, F) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
   have : Group.IsPerfect SL(2, F) := hq.1
   have hperf0 : Group.IsPerfect (R0 F) := Group.IsPerfect.range (longBlock F 2 0)
   have hperf2 : Group.IsPerfect (R0' F) := Group.IsPerfect.range (longBlock F 2 1)
   have hq0 : CFSG.IsQuasisimple ↥(R0 F) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (longBlock_injective 0)) hq
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (longBlock_injective 0)) hq
   have hq2 : CFSG.IsQuasisimple ↥(R0' F) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (longBlock_injective 1)) hq
-  have hn0 := sup_le_normalizer_of_comm (A := R0 F) (B := R0' F) fun a ha b hb =>
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (longBlock_injective 1)) hq
+  have hn0 := sup_le_normalizer_of_commute (L := R0 F) (M := R0' F) fun a ha b hb =>
     R0_comm_R0' ha hb
-  have hn2 := sup_le_normalizer_of_comm (A := R0' F) (B := R0 F) fun a ha b hb =>
+  have hn2 := sup_le_normalizer_of_commute (L := R0' F) (M := R0 F) fun a ha b hb =>
     (R0_comm_R0' hb ha).symm
   rw [sup_comm] at hn2
   have hx0c : ∀ A : SL(2, F), longBlock F 2 0 A * x0 F = x0 F * longBlock F 2 0 A := fun A => by
@@ -423,3 +417,21 @@ theorem x0_not_central (h2 : (2 : F) ≠ 0) : x0 F ∉ Subgroup.center (StatedSp
 
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
+
+end
+
+namespace CFSG.ClassicalInvolution.NDB.Model
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
+open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem zneg_ne_one (h2 : (2 : F) ≠ 0) : zneg F ≠ 1 := by
+  intro h
+  have h1 := congrArg (mat 2 F) h
+  rw [mat_zneg, map_one] at h1
+  have h00 := congrFun (congrFun h1 (Sum.inl 0)) (Sum.inl 0)
+  have h3 : (-1 : F) = 1 := by simpa using h00
+  exact h2 (by linear_combination -h3)
+
+end CFSG.ClassicalInvolution.NDB.Model

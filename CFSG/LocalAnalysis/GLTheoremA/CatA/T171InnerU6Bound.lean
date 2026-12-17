@@ -40,7 +40,7 @@ theorem stepBound_holds : StepBound := by
     · exact h
     · exact absurd (Subgroup.center_eq_top_iff.mp h) hnc
   have hconj_inj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hcenter
+    conj_injective_of_center_bot hcenter
   let α : B →* MulAut ↥K := K.normalizerMonoidHom.comp (Subgroup.inclusion hBN)
   have hOut : ¬ 3 ∣ Nat.card (Outer ↥K) :=
     CFSG.LocalAnalysis.GLTheoremA.CatB.not_three_dvd_outer_u4two hcat
@@ -183,7 +183,7 @@ theorem stepBound_holds : StepBound := by
   have hEge9 : 9 ≤ Nat.card E := by
     have h := Subgroup.card_le_of_le hDE
     rwa [hD9] at h
-  obtain ⟨e, he⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian
+  obtain ⟨e, he⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow
     (p := 3) Nat.prime_three hE_el
   by_cases hbig : 27 ≤ Nat.card E
   · exact Or.inl ⟨E, hE_el, hE_cent, hE_NL, hE_Cx, hbig⟩

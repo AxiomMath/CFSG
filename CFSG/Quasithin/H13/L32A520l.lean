@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A520k
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,18 +71,18 @@ theorem L1D_le_YD : (l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y ≤ Y ⊔ dT T L
 
 theorem Yp_le_N_YD : dT T L V H Y ⊔ R ≤
     Subgroup.normalizer ((Y ⊔ dT T L V H Y : Subgroup G) : Set G) := fun _ hg =>
-  F6.mem_normalizer_sup (B.HY (B.Yp_le_H hg)) (B.Yp_le_N_D hg)
+  mem_normalizer_sup' (B.HY (B.Yp_le_H hg)) (B.Yp_le_N_D hg)
 
 theorem Yp_le_N_L1D : dT T L V H Y ⊔ R ≤
     Subgroup.normalizer (((l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ hg => F6.mem_normalizer_sup (B.toE9Ctx.HL1Q (B.Yp_le_H hg)) (B.Yp_le_N_D hg)
+  fun _ hg => mem_normalizer_sup' (B.toE9Ctx.HL1Q (B.Yp_le_H hg)) (B.Yp_le_N_D hg)
 
 theorem T_le_N_YD : T ≤ Subgroup.normalizer ((Y ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (B.TY ht) (B.toE9Ctx.T_le_N_D ht)
+  fun _ ht => mem_normalizer_sup' (B.TY ht) (B.toE9Ctx.T_le_N_D ht)
 
 theorem T_le_N_L1D : T ≤
     Subgroup.normalizer (((l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (B.toE9Ctx.T_le_N_L1Q ht) (B.toE9Ctx.T_le_N_D ht)
+  fun _ ht => mem_normalizer_sup' (B.toE9Ctx.T_le_N_L1Q ht) (B.toE9Ctx.T_le_N_D ht)
 
 theorem D_inf {W : Subgroup G} (hQW : pCoreOf 2 Y ≤ W) (hWY : W ≤ Y) :
     dT T L V H Y ⊓ W = pCoreOf 2 Y := by

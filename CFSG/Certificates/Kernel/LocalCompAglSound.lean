@@ -17,12 +17,6 @@ open CFSG.KC.Enum CFSG.KS
 def Reach (s f : Equiv.Perm (Fin 8)) (t : ℕ) : Prop :=
   ∃ τ ∈ Subgroup.closure ({s, f} : Set (Equiv.Perm (Fin 8))), encT τ = t
 
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem pg3 (t j : ℕ) : pg 3 7 t j = t / 2 ^ (3 * j) % 8 := by
   change (t >>> (3 * j)) &&& (2 ^ 3 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
@@ -57,7 +51,7 @@ theorem foldN_inv {P : ℕ → Prop} {f : ℕ → ℕ → ℕ} (hf : ∀ i s, P 
     | succ l ih =>
       intro s hs
       change P (strictN (f (Nat.add b l) s) (foldBlk b f l))
-      rw [strictN_eq']
+      rw [QMdlK.strictN_q]
       exact ih _ (hf _ _ hs)
   change P (Nat.rec (motive := fun _ => ℕ → ℕ) (fun s => s)
       (fun h ih s => strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s) ih)
@@ -70,7 +64,7 @@ theorem foldN_inv {P : ℕ → Prop} {f : ℕ → ℕ → ℕ} (hf : ∀ i s, P 
   | zero => exact hs'
   | succ h ih =>
     change P (strictN (foldBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) s') _)
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
     exact ih _ (blk _ _ _ hs')
 
 def Inv (s f : Equiv.Perm (Fin 8)) (S : ℕ) : Prop := ∀ t, S.testBit t = true → Reach s f t
@@ -104,7 +98,7 @@ theorem iterT_inv {s f : Equiv.Perm (Fin 8)} {G H : ℕ} (hG : ∀ i : Fin 8, pg
   | zero => exact hS
   | succ k ih =>
     change Inv s f (strictN (stepT G H S) (iterT G H k))
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
     exact ih (stepT_inv hG hH hS)
 
 theorem affK_tuple {a b d e : ℕ} (ha : a < 8) (hb : b < 8) (hd : d < 8) (he : e < 8)
@@ -113,7 +107,7 @@ theorem affK_tuple {a b d e : ℕ} (ha : a < 8) (hb : b < 8) (hd : d < 8) (he : 
   obtain ⟨h0, h1, h2, h3⟩ := pg_tuple ha hb hd he
   unfold affK
   rw [h0, h1, h2, h3]
-  simp only [strictB_eq']
+  simp only [KC.C690.gcSB]
   have q : ∀ {x y : ℕ}, x ≠ y → Nat.beq x y = false := fun h =>
     Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
   change Bool.rec _ _ (Nat.beq a b) = true
@@ -135,7 +129,7 @@ theorem agl_sound {s f : Equiv.Perm (Fin 8)} {G H : ℕ} (hG : ∀ i : Fin 8, pg
     exact hn
   have hI := iterT_inv hG hH 32 (h0 2184 ⟨1, Subgroup.one_mem _, rfl⟩)
   unfold aglK at h
-  rw [strictB_eq'] at h
+  rw [KC.C690.gcSB] at h
   have := a.2
   have := b.2
   have := d.2

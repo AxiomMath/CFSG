@@ -10,6 +10,10 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.MinParLift
 public import CFSG.Quasithin.Background.C1GNDefs
 public import CFSG.Quasithin.Background.E1Amb
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.BlockExclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -22,15 +26,6 @@ open scoped Pointwise
 section Subnormal
 
 variable {G : Type*} [Group G]
-
-private theorem le_normalizer_of_conj_mem {S M : Subgroup G}
-    (h : ∀ g ∈ S, ∀ x ∈ M, g * x * g⁻¹ ∈ M) : S ≤ Subgroup.normalizer (M : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h g hg y, fun hy => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
 
 private theorem isSubnormal_of_le_centralizer {A U L : Subgroup G} (hAU : A ≤ U) (hUL : U ≤ L)
     (hUc : U ≤ Subgroup.centralizer (L : Set G)) (hL : IsSubnormal L ⊤) : IsSubnormal A ⊤ := by
@@ -137,24 +132,7 @@ private theorem minParabolic_sup_of_minimal {G : Type*} [Group G] [Finite G] {S 
       · exact h
       · exact absurd h hN.1.ne
 
-private theorem mem_center_map_iff {Y : Type*} [Group Y] {L : Subgroup Y} {x : Y} :
-    x ∈ (Subgroup.center ↥L).map L.subtype ↔ x ∈ L ∧ ∀ y ∈ L, x * y = y * x := by
-  constructor
-  · rintro ⟨⟨x, hx⟩, hz, rfl⟩
-    refine ⟨hx, fun y hy => ?_⟩
-    exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩)).symm
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext (h y y.2).symm, rfl⟩
-
 variable {X : Type} [Group X] [Finite X] {T : Subgroup X}
-
-omit [Finite X] in
-private theorem normalizer_le_normalizer_of_char {S C : Subgroup X} (hCS : C ≤ S)
-    (hC : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (C : Set X) := by
-  have := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := S)
-    (C.subgroupOf S)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at this
 
 private theorem isSolvable_sup_of_comm {G : Type*} [Group G] [Finite G] {U S : Subgroup G}
     (hSU : S ≤ Subgroup.normalizer (U : Set G)) (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a)
@@ -196,13 +174,6 @@ private theorem map_perfectCore_le' {G G' : Type*} [Group G] [Group G'] (f : G �
     rw [← map_derivedSeriesOf]
     exact Subgroup.map_mono (iInf_le _ n)
 
-omit [Finite X] in
-private theorem vZ_le_gnV (T H : Subgroup X) : VZ T H ≤ gnV T := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨h, -, z, hz, rfl⟩
-  exact (Subgroup.normalClosure_normal (s := (omegaOneCenterOf T : Set X))).conj_mem z
-    (Subgroup.subset_normalClosure hz) h
-
 theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X}
     (hP : IsC118Pair T C₁ C₂) {L : Subgroup (X ⧸ gnC T)} (hL : Open.IsComponentOf L ⊤)
     (hLT : gnImg T T ≤ Subgroup.normalizer (L : Set (X ⧸ gnC T))) {p : ℕ} (hp : p.Prime)
@@ -213,7 +184,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
   set T' : Subgroup (X ⧸ gnC T) := gnImg T T with hT'
   set Zs : Subgroup (X ⧸ gnC T) := (Subgroup.center ↥L).map L.subtype with hZsdef
   have hTp : IsPGroup 2 T' := hX.sylow.2.1.map _
-  have hZs : ∀ x, x ∈ Zs ↔ x ∈ L ∧ ∀ y ∈ L, x * y = y * x := fun x => mem_center_map_iff
+  have hZs : ∀ x, x ∈ Zs ↔ x ∈ L ∧ ∀ y ∈ L, x * y = y * x := fun x => s16c167_frame_mem_centerF
   let Ω : Subgroup (X ⧸ gnC T) :=
     { carrier := {x | x ∈ Zs ∧ x ^ p = 1}
       mul_mem' := fun {x y} hx hy => by
@@ -224,7 +195,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
       inv_mem' := fun {x} hx => ⟨Zs.inv_mem hx.1, by rw [inv_pow, hx.2, inv_one]⟩ }
   have hΩ : ∀ x, x ∈ Ω ↔ x ∈ Zs ∧ x ^ p = 1 := fun _ => Iff.rfl
   have hΩT : T' ≤ Subgroup.normalizer (Ω : Set (X ⧸ gnC T)) := by
-    refine le_normalizer_of_conj_mem fun t ht x hx => ?_
+    refine le_normalizer_of_forall_conj fun t ht x hx => ?_
     have htL : ∀ y ∈ L, t * y * t⁻¹ ∈ L := fun y hy =>
       (Subgroup.mem_normalizer_iff.mp (hLT ht) y).mp hy
     have htL' : ∀ y ∈ L, t⁻¹ * y * t ∈ L := fun y hy => by
@@ -271,7 +242,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
         (fun R hTR hRT => by rw [le_antisymm hRT hTR])
     have hGN := isGNPair_of_isC118Pair hP
     have hN2 : Subgroup.normalizer (T : Set X) ≤ Subgroup.normalizer (C₂ : Set X) :=
-      normalizer_le_normalizer_of_char hGN.le₂ hGN.char₂
+      normalizer_le_normalizer_of_characteristic hGN.le₂ hGN.char₂
     have hz₀N : z₀ ∈ Subgroup.normalizer (T' : Set (X ⧸ gnC T)) :=
       Subgroup.centralizer_le_normalizer _ (hc hz₀U)
     rw [hNT] at hz₀N
@@ -280,7 +251,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
     have hMP : MinParabolic (U ⊔ T') T' T' :=
       minParabolic_sup_of_minimal hp hp2 hTp hTU hUp hU0 hc hUmin
     obtain ⟨H₁, M₁, hmin, hF₁, hTH₁, hmap⟩ := Tits.GN516.exists_minParabolic_lift_of_le hX le_rfl
-      inf_le_left (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow) hMP
+      inf_le_left (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow) hMP
     have hmap' : gnImg T H₁ = U ⊔ T' := hmap
     have hUH : U ≤ gnImg T H₁ := hmap' ▸ le_sup_left
     have hsolv : perfectCore H₁ ≤ Subgroup.centralizer (VZ T H₁ : Set X) := by
@@ -296,7 +267,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
       have hxC : x ∈ gnC T := by
         have : π x = 1 := Subgroup.mem_bot.1 (hle ⟨x, hx, rfl⟩)
         rwa [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-      exact Subgroup.centralizer_le (vZ_le_gnV T H₁) hxC
+      exact Subgroup.centralizer_le (Tits.GN516.vZ_le_gnV T H₁) hxC
     rcases concl_of_concl1Gen hF₁ hmin.isSylow (concl1Gen_of_perfectCore_le hP hmin hF₁ hsolv) with
       h1 | h2 | ⟨r, K, -, hKb, -, hres, -, -⟩
     · refine ⟨z₀, hUZ z₀ hz₀U, hz₀ord, Or.inl ⟨?_, hz₀L⟩⟩
@@ -319,7 +290,7 @@ theorem exists_central_elem_mem_gnA (hX : GNSetting X T) {C₁ C₂ : Subgroup X
           (((Subgroup.map_mono ((le_iSup K i).trans hres.ge)).trans hYimg.le).trans hYU)
           hUL hUc hL.2.1
       have hbot := Tits.GN516.twoResidual_gnImg_eq_bot_q hX
-        ((B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow).trans hTH₁)
+        ((Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow).trans hTH₁)
         (fun i => ⟨(hKb i).1.1, (hKb i).1.2⟩) hres hKsub
       rw [hmap'] at hbot
       exact hU0 (le_bot_iff.1 (hUY.trans hbot.le))

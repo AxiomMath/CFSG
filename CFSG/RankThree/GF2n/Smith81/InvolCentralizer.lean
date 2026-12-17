@@ -3,6 +3,10 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -59,22 +63,13 @@ theorem involIndepTriple {V : Type} [AddCommGroup V] [Module K V] {w p r : V} (h
   obtain ⟨ha, hb⟩ := involIndepPair hw hp h
   exact ⟨ha, hb, rfl⟩
 
-theorem involExists_mulVec_ne_zero {N : Matrix (Fin 4) (Fin 4) K} (hN : N ≠ 0) :
-    ∃ x : Fin 4 → K, N *ᵥ x ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hN
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
 theorem involNormalForm {N : Matrix (Fin 4) (Fin 4) K} (hNN : N * N = 0) (hN : N ≠ 0) :
     ∃ P : Matrix (Fin 4) (Fin 4) K, IsUnit P ∧
       (N * P = P * involNilOne K ∨ N * P = P * involNilTwo K) := by
   classical
   have hNNv : ∀ v : Fin 4 → K, N *ᵥ (N *ᵥ v) = 0 := fun v => by
     rw [Matrix.mulVec_mulVec, hNN, Matrix.zero_mulVec]
-  obtain ⟨x, hx⟩ := involExists_mulVec_ne_zero hN
+  obtain ⟨x, hx⟩ := exists_ne_zero_mulVec hN
   obtain ⟨w, hxw⟩ : ∃ w, N *ᵥ x = w := ⟨_, rfl⟩
   rw [hxw] at hx
   have hw : w ≠ 0 := hx
@@ -135,7 +130,7 @@ theorem involNormalForm {N : Matrix (Fin 4) (Fin 4) K} (hNN : N * N = 0) (hN : N
           Module.finrank K (LinearMap.ker (Matrix.mulVecLin N)) := by rw [heq]
       rw [finrank_span_singleton hw, hfin] at h1
       omega
-    obtain ⟨p1, hp1W, hp1⟩ := _root_.IsConcreteLE.exists_of_lt hlt1
+    obtain ⟨p1, hp1W, hp1⟩ := _root_.exists_mem_notMem_of_lt hlt1
     have hp1N : N *ᵥ p1 = 0 := (hmemW p1).mp hp1W
     have hsub2 : Submodule.span K {w, p1} ≤ LinearMap.ker (Matrix.mulVecLin N) := by
       rw [Submodule.span_le]
@@ -158,7 +153,7 @@ theorem involNormalForm {N : Matrix (Fin 4) (Fin 4) K} (hNN : N * N = 0) (hN : N
           Module.finrank K (LinearMap.ker (Matrix.mulVecLin N)) := by rw [heq]
       rw [hfin] at h1
       omega
-    obtain ⟨p2, hp2W, hp2⟩ := _root_.IsConcreteLE.exists_of_lt hlt2
+    obtain ⟨p2, hp2W, hp2⟩ := _root_.exists_mem_notMem_of_lt hlt2
     have hp2N : N *ᵥ p2 = 0 := (hmemW p2).mp hp2W
     have hind : LinearIndependent K ![w, p1, p2, x] := by
       rw [Fintype.linearIndependent_iff]
@@ -458,22 +453,10 @@ theorem involKernelSplit {H : Type} [Group H] (Y : Subgroup (GL (Fin 4) K)) (ψ 
       Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, mul_comm]
 
-theorem involCard_GL_two [Finite K] :
-    Nat.card (GL (Fin 2) K) = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by
-  let := Fintype.ofFinite K
-  rw [Matrix.card_GL_field 2, Fin.prod_univ_two, Nat.card_eq_fintype_card]
-  simp
-
 theorem involCard_units_prod [Finite K] :
     Nat.card (Kˣ × GL (Fin 2) K) =
       (Nat.card K - 1) * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K)) := by
-  rw [Nat.card_prod, Nat.card_units, involCard_GL_two]
-
-theorem involCard_even [Finite K] [CharP K 2] : Even (Nat.card K) := by
-  have h2 : addOrderOf (1 : K) = 2 := CharP.eq (R := K) (CharP.addOrderOf_one K) inferInstance
-  have h := addOrderOf_dvd_natCard (1 : K)
-  rw [h2] at h
-  exact even_iff_two_dvd.mpr h
+  rw [Nat.card_prod, Nat.card_units, card_GL_two]
 
 theorem involTwo_le_card [Finite K] [CharP K 2] : 2 ≤ Nat.card K := by
   have h1 := Finite.one_lt_card (α := K)
@@ -522,7 +505,7 @@ theorem involCore_two [Finite K] [CharP K 2] (Y : Subgroup (GL (Fin 4) K))
   have h2 : 2 ≤ Nat.card K := involTwo_le_card (K := K)
   have hdvd : Nat.card (involHomTwo Y hY).range ∣ Nat.card (GL (Fin 2) K) :=
     Subgroup.card_subgroup_dvd_card _
-  rw [involCard_GL_two, (involArith hev h2).2.2.1] at hdvd
+  rw [card_GL_two, (involArith hev h2).2.2.1] at hdvd
   refine ⟨Y₀, hle, hnorm, ?_, Nat.card (involHomTwo Y hY).range, hcard,
     (Nat.card K - 1) * (Nat.card K ^ 2 - 1), (involArith hev h2).2.2.2, hdvd⟩
   intro g hg

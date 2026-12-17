@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineMemberDefLocal
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineOrders
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporHull
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporOrder
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -200,7 +202,7 @@ private theorem false_B_of_data (hloc : SporBigLocal)
         (by rw [hL]; norm_num [d2SporadicOrder]) (by norm_num) hd2M
     · exact h.d_ne rfl
 
-private theorem primeComplementCore_eq_bot_of_isSimpleGroup {S : Type} [Group S] [Finite S]
+public theorem primeComplementCore_eq_bot_of_isSimpleGroup {S : Type} [Group S] [Finite S]
     [IsSimpleGroup S] {d : ℕ} (hd : d.Prime) (hdvd : d ∣ Nat.card S) :
     CFSG.RankThreeEvenClassification.Helpers.primeComplementCore S d = ⊥ := by
   obtain ⟨hN, hnd⟩ :=
@@ -253,7 +255,7 @@ theorem threeNineFiveSporBig_of_overgroup_facts (hob : SporBigOvergroup)
     · rw [hcard s hsM]
       cases s <;> first | exact absurd rfl hsM | norm_num [d2SporadicOrder]
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; exact hNp)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; exact hNp)
   have hOK : Nat.card (Outer ↥K) = Nat.card (Outer (Carrier s)) :=
     Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
   have hO : Nat.card (Outer ↥K) ≤ 2 := hOK.trans_le (hout s)
@@ -290,7 +292,7 @@ theorem threeNineFiveSporBig_of_overgroup (hob : SporBigOvergroup) : ThreeNineFi
   have : Finite (Carrier .M) := hMfacts.1
   have hMout : Nat.card (Outer (Carrier .M)) ≤ 2 :=
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds _ hMfacts.2.1 hMfacts.2.2.2 .M
-      (CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M)
+      (RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M)
   have hfacts : ∀ s, CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.CarrierFacts s :=
     fun s => if hs : s = .M then hs ▸ hMfacts else
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.carrierFacts_of_ne_M s hs

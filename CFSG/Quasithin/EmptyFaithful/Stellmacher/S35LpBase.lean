@@ -22,11 +22,11 @@ variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
 omit [Finite G] in
 theorem back_vtype_m (hp : S34.PD β α') (hb : Back H M β α' m γ') : vtype m = true :=
-  Std.vtype_nbr_S5 hp.vδ' hb.1
+  S34.cii_vtype_true hp.vδ' hb.1
 
 omit [Finite G] in
 theorem back_vtype_γ (hp : S34.PD β α') (hb : Back H M β α' m γ') : vtype γ' = false :=
-  Std.vtype_nbr_S3 (back_vtype_m hp hb) hb.2.1
+  Kleidman.F204.vtype_nbr_false (back_vtype_m hp hb) hb.2.1
 
 omit [Finite G] in
 theorem back_dist_m (hp : S34.PD β α') (hb : Back H M β α' m γ') : dist β m + 2 = bMin H M := by
@@ -53,7 +53,7 @@ theorem back_Vn_le_Qm (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α
 
 theorem back_Vn_le_inf (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m γ') :
     Vn β ≤ stab α' ⊓ stab m :=
-  le_inf (Std.PD_Vn_le_stab hS hp).1 (back_Vn_le_Qm hS hp hb |>.trans (Ch.Qv_le_stab' m))
+  le_inf (Std.PD_Vn_le_stab hS hp).1 (back_Vn_le_Qm hS hp hb |>.trans (S29.S29Step5.Qv_le_stab_self m))
 
 theorem back_comm_γ (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m γ') :
     ∀ a ∈ Vn β, ∀ b ∈ Vn γ', a * b = b * a :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem mem_R_of_chi_eq_one (A : Adapted L R n F) {k : G} (hk : k ∈ L ⊓ Subg
   have hup : (A.α kL : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := A.upper_of_mem hk
   have h00 : (A.α kL : Matrix (Fin 2) (Fin 2) F) 0 0 = 1 := h1
   have h11 : (A.α kL : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    have := apply_zero_zero_mul_apply_one_one hup
+    have := diag_mul_diag hup
     rw [h00, one_mul] at this
     exact this
   have hα : A.α kL = slUpper ((A.α kL : Matrix (Fin 2) (Fin 2) F) 0 1) := by
@@ -116,7 +118,7 @@ theorem mem_pCore_of_comm (A : Adapted L R n F) (hn : 0 < n) {d p : G}
   have hdL : d ∈ L := hd.1
   have hpL : p ∈ L := A.P_le hp
   have hup : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := A.upper_of_mem hd
-  have hsq : A.chi ⟨d, hdL⟩ ^ 2 ≠ 1 := fun h1 => hchi (eq_one_of_sq_eq_one h2 h1)
+  have hsq : A.chi ⟨d, hdL⟩ ^ 2 ≠ 1 := fun h1 => hchi (l154_sq_eq_one_char_two h2 h1)
   obtain ⟨t, ht⟩ := mem_slUni.1 ((A.mem_P ⟨p, hpL⟩).1 hp)
   have hcomm : A.α (⟨d, hdL⟩ * ⟨p, hpL⟩ * ⟨d, hdL⟩⁻¹ * ⟨p, hpL⟩⁻¹) = 1 :=
     (A.mem_pCoreOf_iff _).1 hc
@@ -139,13 +141,13 @@ theorem mem_blockZ_of_comm (A : Adapted L R n F) {d u : G}
   have hdL : d ∈ L := hd.1
   have hup : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := A.upper_of_mem hd
   have hcU : d * u * d⁻¹ * u⁻¹ ∈ blockU L :=
-    Subgroup.mul_mem _ (mem_blockU_conj hdL hu) (Subgroup.inv_mem _ hu)
+    Subgroup.mul_mem _ (H13.conj_mem_blockU_ch6 hdL hu) (Subgroup.inv_mem _ hu)
   have h1 := (A.mem_blockZ_iff hcU).1 hc
   have e : (⟨d * u * d⁻¹ * u⁻¹, hcU⟩ : blockU L) =
-      ⟨d * u * d⁻¹, mem_blockU_conj hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
+      ⟨d * u * d⁻¹, H13.conj_mem_blockU_ch6 hdL hu⟩ * ⟨u, hu⟩⁻¹ := rfl
   rw [e, map_mul, map_inv, toAdd_mul, toAdd_inv, A.toAdd_beta_conj ⟨d, hdL⟩ hu] at h1
   set v : Fin 2 → F := Multiplicative.toAdd (A.β ⟨u, hu⟩) with hv
-  have hdet := apply_zero_zero_mul_apply_one_one hup
+  have hdet := diag_mul_diag hup
   have ha' : (A.α ⟨d, hdL⟩ : Matrix (Fin 2) (Fin 2) F) 1 1 ≠ 1 := by
     intro h5
     rw [h5, mul_one] at hdet

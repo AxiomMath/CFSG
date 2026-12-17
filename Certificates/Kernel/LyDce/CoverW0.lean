@@ -46,8 +46,9 @@ theorem wcp0_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 0) []).drop 771) (Wc0.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk0 : walkSAt (nat_lit 0) = true :=
-  walkSFrom_cut wcp0_0
+theorem wk0 : walkSAt (nat_lit 0) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut wcp0_0
     (walkS_cut (triInv_map _ _ _) (by decide) wcp0_1
       (walkS_cut (triInv_map _ _ _) (by decide) wcp0_2
       wcp0_3))
@@ -68,8 +69,9 @@ theorem wcp1_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 1) []).drop 767) (Wc1.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk1 : walkSAt (nat_lit 1) = true :=
-  walkSFrom_cut wcp1_0
+theorem wk1 : walkSAt (nat_lit 1) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut wcp1_0
     (walkS_cut (triInv_map _ _ _) (by decide) wcp1_1
       (walkS_cut (triInv_map _ _ _) (by decide) wcp1_2
       wcp1_3))
@@ -90,8 +92,9 @@ theorem wcp2_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 2) []).drop 749) (Wc2.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk2 : walkSAt (nat_lit 2) = true :=
-  walkSFrom_cut wcp2_0
+theorem wk2 : walkSAt (nat_lit 2) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut wcp2_0
     (walkS_cut (triInv_map _ _ _) (by decide) wcp2_1
       (walkS_cut (triInv_map _ _ _) (by decide) wcp2_2
       wcp2_3))
@@ -112,8 +115,9 @@ theorem wcp3_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 3) []).drop 768) (Wc3.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk3 : walkSAt (nat_lit 3) = true :=
-  walkSFrom_cut wcp3_0
+theorem wk3 : walkSAt (nat_lit 3) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut wcp3_0
     (walkS_cut (triInv_map _ _ _) (by decide) wcp3_1
       (walkS_cut (triInv_map _ _ _) (by decide) wcp3_2
       wcp3_3))

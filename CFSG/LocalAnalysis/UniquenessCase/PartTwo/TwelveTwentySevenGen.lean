@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Harada75Lin
 public import CFSG.Quasithin.Background.D14Normal
 public import CFSG.GroupTheory.InvariantSubgroupClosure
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_conj_eq_mul_of_inCalV0_gen {M V₀ V X : Subgroup G} (h : InCalV0
   have hKNV : K ≤ Subgroup.normalizer (V : Set G) := hKM.trans hMNV
   have hKNV₀ : K ≤ Subgroup.normalizer (V₀ : Set G) := hKM.trans hMNV₀
   have hKNC : K ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) :=
-    hKNV.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup V)
+    hKNV.trans (normalizer_le_centralizer_normalizer V)
   have hVK : V ≤ K := (le_inf hVM hV_le_cent).trans hCK
   let Ck : Subgroup K := (Subgroup.centralizer (V : Set G)).subgroupOf K
   have : Ck.Normal := Subgroup.normal_subgroupOf_of_le_normalizer hKNC
@@ -250,7 +251,7 @@ theorem exists_conj_eq_mul_of_inCalV0_gen {M V₀ V X : Subgroup G} (h : InCalV0
     have hXZsub : X ≤ Subgroup.normalizer (Zsub : Set G) := by
       have hXNK : X ≤ Subgroup.normalizer (K : Set G) := hXM.trans hMNK
       have hXNC : X ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-        hXNK.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup K)
+        hXNK.trans (normalizer_le_centralizer_normalizer K)
       exact (le_inf hXNV₀ hXNC).trans inf_normalizer_le_normalizer_inf
     rcases hirr Zsub hZsub_le hXZsub with hbot | hV₀eq
     · exact absurd hbot hZsub_ne
@@ -263,7 +264,7 @@ theorem exists_conj_eq_mul_of_inCalV0_gen {M V₀ V X : Subgroup G} (h : InCalV0
     (Subgroup.le_centralizer_iff).mpr hKleV₀
   have hC_V_K : V ⊓ Subgroup.centralizer (K : Set G) = V₀ := by
     have hMNV'' : M ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-      hMNK.trans (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup K)
+      hMNK.trans (normalizer_le_centralizer_normalizer K)
     have hMNU : M ≤ Subgroup.normalizer (V ⊓ Subgroup.centralizer (K : Set G) : Set G) :=
       (le_inf hMNV hMNV'').trans inf_normalizer_le_normalizer_inf
     rcases CFSG.GroupTheory.eq_or_eq_of_le_normalizer_of_closure_conj_eq hgen

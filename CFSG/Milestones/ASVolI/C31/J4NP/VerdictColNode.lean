@@ -39,11 +39,6 @@ theorem burnsideJ4NP_col_Wv_eq_Eg (k : ℕ) :
 
 section Verdict
 
-theorem burnsideJ4NP_col_eq_of_xor_eq_zero {i j : ℕ} (h : i ^^^ j = 0) : i = j := by
-  calc i = i ^^^ (j ^^^ j) := by rw [Nat.xor_self, Nat.xor_zero]
-    _ = (i ^^^ j) ^^^ j := by rw [Nat.xor_assoc]
-    _ = j := by rw [h, Nat.zero_xor]
-
 @[expose] noncomputable def burnsideJ4NP_colO (d : VNode) : Set J :=
   (fun o => eta (burnsideJ4NP_colBasis d.k) (treeWv d.k).length o) '' {o | o ∈ d.o}
 

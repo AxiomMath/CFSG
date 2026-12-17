@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F53Hss36.SevenD
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -38,12 +39,12 @@ theorem four_le_card_R : 4 ≤ Nat.card (⁅Vn β, Vn α'⁆ : Subgroup G) := by
   have hle : commSec (Subgroup.zpowers y) (F53B3.Cv β) (Vn β) ≤ ⁅Vn β, Vn α'⁆ ⊔ F53B3.Cv β :=
     sup_le_sup_right (Subgroup.commutator_mono le_rfl ((Subgroup.zpowers_le).mpr hyV)) _
   have h1 := Subgroup.relIndex_le_of_le_right (H := F53B3.Cv β) hle
-    (relIndex_ne_zero_of_finite _ _)
+    (relIndex_ne_zero_of_finite' _ _)
   have hCn : F53B3.Cv β ≤ Subgroup.normalizer ((⁅Vn β, Vn α'⁆ : Subgroup G) : Set G) := by
     refine fun c hc => Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact isElemAbelian_comm (isElemAbelian_Vn C.hA C.hb3 β) (C.R_le_Vn_beta hx) hc.1
+    exact StandardType.a8nr_comm_of_mem (isElemAbelian_Vn C.hA C.hb3 β) (C.R_le_Vn_beta hx) hc.1
   rw [F112W.relIndex_sup_eq_relIndex_inf hCn] at h1
   have h2 := Subgroup.relIndex_mul_card (H := ⁅Vn β, Vn α'⁆ ⊓ F53B3.Cv β) (K := ⁅Vn β, Vn α'⁆)
   have hpos : 0 < Nat.card ↥(⁅Vn β, Vn α'⁆ ⊓ F53B3.Cv β ⊓ ⁅Vn β, Vn α'⁆) := Nat.card_pos
@@ -57,7 +58,7 @@ theorem seven (h4 : Claim4Spec H M S) (hH8 : FactH8) (h6 : Claim6Spec H M S)
   have hvδ := C.vtype_P_δ P
   have hvγ := C.vtype_P_γ P
   have hγ : P.γ ∈ nbrs P.δ := P.δ_adj (by omega)
-  have hδγ : P.δ ∈ nbrs P.γ := mem_nbrs_comm hγ
+  have hδγ : P.δ ∈ nbrs P.γ := S42B1.nbrs_symm hγ
   have hRV := C.R_le_Vn_of_not_le h4 hH8 h6 hI8 hH7 hH6 hstar P hW
   have hRI : ⁅Vn β, Vn α'⁆ ≤ Iv P.γ := by
     rw [← C.Iv_P_γ_eq P]; exact le_inf hRV C.R_le_Vn_alpha'

@@ -21,6 +21,8 @@ import CFSG.GroupTheory.OrderBelowSixtySolvable
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.OddCover.DegreeThree
 
 public section
 
@@ -57,41 +59,9 @@ private theorem orthTTwATwo_k {R : Type} [Group R] [IsSimpleGroup R]
         exact hab (h a b))
       hsolv).elim
 
-private theorem orthTTwATwo_iso {k : ℕ} {lab0 : LargeEvenLabel}
-    (h : GGLabelIso ⟨.twA, 2, k⟩ lab0) : lab0 = ⟨.twA, 2, k⟩ := by
-  rcases lab0 with ⟨t, r, n⟩
-  cases t <;> simp [GGLabelIso] at h ⊢
-  exact ⟨h.1.symm, h.2.symm⟩
-
-private theorem orthTTwATwo_lambda2_A {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n)
-    (h : m = 2 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, m - 1, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
 private theorem orthTTwATwo_lambda2_twA {m n : ℕ} (hm : 3 ≤ m) (hn : 1 ≤ n)
     (h : m = 3 → 2 ≤ n) :
     LargeEvenInLambda2 (⟨.twA, m - 1, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
-private theorem orthTTwATwo_lambda2_A1 {n : ℕ} (hn : 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, 1, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
-private theorem orthTTwATwo_lambda2_A1sq {n : ℕ} (hn : 1 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
-private theorem orthTTwATwo_lambda2_A3 {n : ℕ} (hn : 1 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  omega
-
-private theorem orthTTwATwo_lambda2_twA3 {n : ℕ} (hn : 1 ≤ n) :
-    LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) := by
   simp only [LargeEvenInLambda2]
   omega
 
@@ -114,7 +84,7 @@ section OrthTTwATwoAux
 
 open Polynomial CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCOrthogonal
 
-private theorem orthTTwATwo_aux
+public theorem orthTTwATwo_aux
     {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -176,7 +146,7 @@ private theorem orthTTwATwo_aux
         simp at hEq
       · rcases hcase with ⟨hm2, hn2, hlabA1⟩ | ⟨hm3, hexc, hlabTwA⟩
         · rw [← hJ] at hlabA1
-          have hEq := hrigid (orthTTwATwo_lambda2_A1 hn2) hlabA1
+          have hEq := hrigid (orthTLabel_lam2_A1 hn2) hlabA1
           simp at hEq
         · have hn2 : primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h = 3 → 2 ≤ n := by
             intro hm
@@ -208,16 +178,16 @@ private theorem orthTTwATwo_aux
         have hEq := hrigid (orthTTwATwo_lambda2_twD hs4 hn1) hlabTwD
         simp at hEq
       · rw [← hJ] at hlabA3
-        have hEq := hrigid (orthTTwATwo_lambda2_A3 hn1) hlabA3
+        have hEq := hrigid (orthTLabel_lam2_A3 hn1) hlabA3
         simp at hEq
       · rw [← hJ] at hlabTwA3
-        have hEq := hrigid (orthTTwATwo_lambda2_twA3 hn1) hlabTwA3
+        have hEq := hrigid (orthTLabel_lam2_twA3 hn1) hlabTwA3
         simp at hEq
       · rw [← hJ] at hlabA1sq
-        have hEq := hrigid (orthTTwATwo_lambda2_A1sq hn1) hlabA1sq
+        have hEq := hrigid (orthTLabel_lam2_A1_two hn1) hlabA1sq
         simp at hEq
       · rw [← hJ] at hlabA1
-        have hEq := hrigid (orthTTwATwo_lambda2_A1 hn2) hlabA1
+        have hEq := hrigid (orthTLabel_lam2_A1 hn2) hlabA1
         simp at hEq
   obtain ⟨h, hh, hphi, hm3, hqsp, hJcomp, hρxJ, hnk, hpqK⟩ := hmain
   have hρx_ne : ρ x ≠ 1 := by
@@ -286,25 +256,12 @@ private theorem orthTTwATwo_aux
     have hmap := hfx F hFq hFle hFn
     have hne1 : h ≠ X - 1 := by
       rw [hphi]
-      exact CFSG.HardMathSupport.Dickson.Bal207.OrthFix.phi_ne
+      exact phi_ne
     have hne := orthT_fixed_ne_block hQ hxodd hh hne1 hqsp hFq hFle
     exact hne (hmap.trans hJcomp.symm)
   exact ⟨hcenter, hrank⟩
 
 end OrthTTwATwoAux
-
-theorem orthT_twA2
-    {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K = 2 ^ n)
-    {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0)
-    {Ā : Subgroup (MulAut (ProjOrthDerived Q))} {δ' : MulAut (ProjOrthDerived Q)}
-    {J' : Subgroup (ProjOrthDerived Q)} (hR : RDatum Ā δ' J')
-    (hĀI : ∀ a ∈ Ā, a ∈ LargeEvenInnSet (ProjOrthDerived Q))
-    {r : ℕ} (hdim : Module.finrank K V = 2 * r) {k : ℕ}
-    (hlab : GGHasLabel ⟨.twA, 2, k⟩ (J' ⧸ Subgroup.center J')) :
-    Subgroup.center J' ≠ ⊥ ∧ r ≤ 4 := by
-  exact orthTTwATwo_aux hK hQ hT hR hĀI hdim hlab
 
 end CFSG.StandardType.TablePThreeKG
 

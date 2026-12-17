@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 import CFSG.GroupTheory.ChiefFactors.OddElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,7 +31,7 @@ theorem le_inSubgroup_pCore_sup_centralizer {G : Type*} [Group G] [Finite G] {X 
     Subgroup.centralizer_le_normalizer (T : Set G)
   have hLR : L ≤ Subgroup.normalizer (R : Set G) := fun l hl =>
     normalizer_le_normalizer_inSubgroup_pCore 2 N₀
-      (mem_normalizer_inf
+      (mem_normalizer_inf_of_mem
         ((Subgroup.le_normalizer_of_normal : L ≤ Subgroup.normalizer (X : Set G)) hl)
         (Subgroup.le_normalizer (hCN (hLT hl))))
   intro l hl
@@ -45,9 +46,9 @@ theorem le_inSubgroup_pCore_sup_centralizer {G : Type*} [Group G] [Finite G] {X 
     exact T.one_mem
   · have h1 := commutator_mem_of_chief (N := N₀ ⊔ L) hL le_sup_right
       (sup_le hNL Subgroup.le_normalizer)
-      (isPGroup_inSubgroup_pCore 2 N₀)
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N₀)
       (lt_of_le_of_ne hTR (Ne.symm hRT))
-      (sup_le (le_normalizer_inSubgroup_pCore 2 N₀) hLR)
+      (sup_le (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N₀) hLR)
       (sup_le inf_le_right (hLT.trans hCN))
       ((inSubgroup_pCore_le 2 N₀).trans inf_le_right)
       (fun Y h1 h2 h3 => hirr Y h1 h2 (le_sup_left.trans h3)) l hl b hb

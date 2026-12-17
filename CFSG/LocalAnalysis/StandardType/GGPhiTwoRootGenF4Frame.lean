@@ -49,29 +49,6 @@ private abbrev f4LangTorsion (K : Type) [Field K]
     t ∈ twistedTorus (canonicalRep (coxeterSystem .F4) (AlgebraicClosure K)
       CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg) Fr ∧ t ^ p = 1}
 
-private theorem frobenius_baseChangeGL_F4Frame
-    {τ : Tag} {K : Type} [Field K]
-    [Finite K]
-    {Fr : AlgebraicClosure K →+* AlgebraicClosure K} (hFr : ∀ c, Fr c = c ^ Nat.card K)
-    (y : ModGL τ K) :
-    Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K (AlgebraicClosure K)) y) =
-      baseChangeGL (algebraMap K (AlgebraicClosure K)) y := by
-  have hcomp : Fr.comp (algebraMap K (AlgebraicClosure K)) =
-      algebraMap K (AlgebraicClosure K) := by
-    refine RingHom.ext fun c => ?_
-    rw [RingHom.comp_apply, hFr, ← map_pow]
-    congr 1
-    let : Fintype K := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card c
-  calc
-    Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K (AlgebraicClosure K)) y)
-        = baseChangeGL Fr (baseChangeGL (algebraMap K (AlgebraicClosure K)) y) :=
-          units_map_entrywiseHom_eq_baseChangeGL Fr _
-    _ = baseChangeGL (Fr.comp (algebraMap K (AlgebraicClosure K))) y :=
-          baseChangeGL_baseChangeGL (f := algebraMap K (AlgebraicClosure K)) Fr y
-    _ = baseChangeGL (algebraMap K (AlgebraicClosure K)) y := by rw [hcomp]
-
 private theorem weylMatrix_f4Neg_eq_neg_one_F4Frame :
     weylMatrix (τ := Tag.F4) CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg = -1 := by
   ext i j
@@ -163,7 +140,7 @@ private theorem exists_rebased_langConj_F4_neg
   have hicC : ic ∈ adjointGroup .F4 (AlgebraicClosure K) :=
     CFSG.LocalAnalysis.ComponentInitial.baseChangeGL_mem_adjointGroup _ c.2
   have hicFr : Units.map (entrywiseHom Fr) ic = ic :=
-    frobenius_baseChangeGL_F4Frame hFr ((c : adjointGroup .F4 K) : ModGL .F4 K)
+    PhiTwoRootGen.frobenius_baseChangeGL hFr ((c : adjointGroup .F4 K) : ModGL .F4 K)
   have hg1 : Units.map (entrywiseHom Fr) (ic⁻¹ * g0) = ic⁻¹ * g0 *
       canonicalRep (coxeterSystem .F4) (AlgebraicClosure K)
         CFSG.HardMathSupport.Timmesfeld.CrossChar.f4Neg := by

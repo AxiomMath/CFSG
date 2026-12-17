@@ -77,8 +77,8 @@ theorem octDataOK_of (h : octChk = true) : Model.octDataOK = true := by
   have hm' := List.mem_range.1 hm
   have hcm := allBelow_spec hc (by decide) m hm'
   simp only [octM, strictB_eq] at hcm
-  obtain ⟨c1, hcm⟩ := bAnd_true hcm
-  obtain ⟨c2, c3⟩ := bAnd_true hcm
+  obtain ⟨c1, hcm⟩ := Benes.andB_true hcm
+  obtain ⟨c2, c3⟩ := Benes.andB_true hcm
   have e1 := Nat.eq_of_beq_eq_true c1
   have e2 := Nat.eq_of_beq_eq_true c2
   have e3 := Nat.eq_of_beq_eq_true c3

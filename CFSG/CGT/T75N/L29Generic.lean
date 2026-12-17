@@ -13,26 +13,11 @@ namespace CFSG.CGT.T75N
 open CFSG.Open CFSG.Timmesfeld CFSG.Assembly.LowTwoRank CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups commutatorElement
 
-theorem charP_two_of_card_pow {F : Type} [Field F] [Finite F] {m : ℕ}
-    (h : Nat.card F = 2 ^ m) : CharP F 2 := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ : ∃ p, CharP F p := CharP.exists F
-  have hpp : p.Prime := CharP.char_is_prime F p
-  obtain ⟨k, -, hk⟩ := FiniteField.card F p
-  have h1 : p ^ (k : ℕ) = 2 ^ m := by rw [← hk, ← Nat.card_eq_fintype_card, h]
-  have h2 : p ∣ 2 ^ m := by
-    rw [← h1]
-    exact dvd_pow_self p k.ne_zero
-  have h3 : p ∣ 2 := hpp.dvd_of_dvd_pow h2
-  have h4 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).1 h3
-  rw [h4] at hp
-  exact hp
-
 theorem lemma29StdInput :
     Lemma29Input := by
   intro n m hn hm Y _ _ E hperf hWC _ hEZ hE4 hF hstd V _ _ hcomm hexp hcard ρ hρ htrans
   obtain ⟨F, hFfield, hFfin, hFcard, ⟨e₀⟩⟩ := hF
-  have hCharP : CharP F 2 := charP_two_of_card_pow hFcard
+  have hCharP : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   obtain ⟨m', rfl⟩ : ∃ m', n = m' + 2 := ⟨n - 2, by omega⟩
   let _ : CommGroup V := { ‹Group V› with mul_comm := hcomm }
   have hVcard : Nat.card V = Nat.card F ^ (m' + 2) := by rw [hcard, hFcard]

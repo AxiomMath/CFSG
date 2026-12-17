@@ -33,22 +33,15 @@ theorem le_perfectResidualOf {G : Type*} [Group G] [Finite G] {H F : Subgroup G}
   rw [hi]
   exact le_ambientDerived hFH (Subgroup.isPerfect_iff.mp hF) i
 
-theorem perfectResidualOf_le' {G : Type*} [Group G] (H : Subgroup G) : perfectResidualOf H ≤ H :=
-  Subgroup.map_subtype_le _
-
-theorem commutator_perfectResidualOf {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
-  Subgroup.isPerfect_iff.mp (finite_perfectResidualOf_isPerfect H)
-
 theorem perfectResidualOf_eq_of_commutator_le {G : Type*} [Group G] [Finite G] {H N : Subgroup G}
     (hNH : N ≤ H) (hc : ⁅H, H⁆ ≤ N) : perfectResidualOf N = perfectResidualOf H := by
   apply le_antisymm
-  · exact le_perfectResidualOf ((perfectResidualOf_le' N).trans hNH)
+  · exact le_perfectResidualOf ((OddStandard.Seitz77.CaseB45.perfectResidualOf_le' N).trans hNH)
       (finite_perfectResidualOf_isPerfect N)
   · have hle : perfectResidualOf H ≤ N := by
       calc perfectResidualOf H = ⁅perfectResidualOf H, perfectResidualOf H⁆ :=
             (commutator_perfectResidualOf H).symm
-        _ ≤ ⁅H, H⁆ := Subgroup.commutator_mono (perfectResidualOf_le' H) (perfectResidualOf_le' H)
+        _ ≤ ⁅H, H⁆ := Subgroup.commutator_mono (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' H) (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' H)
         _ ≤ N := hc
     exact le_perfectResidualOf hle (finite_perfectResidualOf_isPerfect H)
 
@@ -60,7 +53,7 @@ theorem perfectResidualOf_map_equiv {G G' : Type*} [Group G] [Finite G] [Group G
         perfectResidualOf H := by
       refine le_perfectResidualOf ?_ ?_
       · rintro _ ⟨x, hx, rfl⟩
-        obtain ⟨y, hy, rfl⟩ := perfectResidualOf_le' _ hx
+        obtain ⟨y, hy, rfl⟩ := OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _ hx
         simpa using hy
       · have := finite_perfectResidualOf_isPerfect (H.map φ.toMonoidHom)
         exact Group.IsPerfect.map (φ.symm.toMonoidHom)
@@ -69,7 +62,7 @@ theorem perfectResidualOf_map_equiv {G G' : Type*} [Group G] [Finite G] [Group G
     have := h1 ⟨x, hx, rfl⟩
     exact ⟨_, this, by simp⟩
   · refine le_perfectResidualOf ?_ ?_
-    · exact Subgroup.map_mono (perfectResidualOf_le' H)
+    · exact Subgroup.map_mono (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' H)
     · have := finite_perfectResidualOf_isPerfect H
       exact Group.IsPerfect.map (φ.toMonoidHom) (H := perfectResidualOf H)
 
@@ -80,15 +73,15 @@ theorem perfectResidualOf_subgroupOf {G : Type*} [Group G] [Finite G] {H K : Sub
   · refine le_perfectResidualOf ?_ ?_
     · have h1 : (perfectResidualOf (H.subgroupOf K)).map K.subtype ≤
           (H.subgroupOf K).map K.subtype :=
-        Subgroup.map_mono (perfectResidualOf_le' _)
+        Subgroup.map_mono (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' _)
       rwa [Subgroup.subgroupOf_map_subtype, inf_of_le_left hHK] at h1
     · have := finite_perfectResidualOf_isPerfect (H.subgroupOf K)
       exact Group.IsPerfect.map K.subtype (H := perfectResidualOf (H.subgroupOf K))
   · set F := perfectResidualOf H with hF
-    have hFK : F ≤ K := (perfectResidualOf_le' H).trans hHK
+    have hFK : F ≤ K := (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' H).trans hHK
     have hFH : F.subgroupOf K ≤ H.subgroupOf K := by
       intro x hx
-      exact (perfectResidualOf_le' H) hx
+      exact (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' H) hx
     have hperf : Group.IsPerfect (F.subgroupOf K) := by
       rw [Subgroup.isPerfect_iff]
       apply Subgroup.map_injective K.subtype_injective
@@ -113,7 +106,7 @@ theorem exists_perfect_lift {A B : Type*} [Group A] [Finite A] [Group B] (f : A 
     exact ha
   have hmap := finite_perfectResidual_surjects_to_perfect_image g hg
   refine ⟨perfectResidualOf F₀, finite_perfectResidualOf_isPerfect F₀,
-    perfectResidualOf_le' F₀, ?_⟩
+    OddStandard.Seitz77.CaseB45.perfectResidualOf_le' F₀, ?_⟩
   have hcomp : f.comp F₀.subtype = F.subtype.comp g := by
     ext x
     rfl
@@ -245,8 +238,8 @@ theorem residual_centralizer_image (Fm : Subgroup M)
           group
       _ = ⁅(a' : G), (b' : G)⁆ * (w : G) := by rw [← h1]
   have hAeq : A = perfectResidualOf D' := perfectResidualOf_eq_of_commutator_le hCD hcommC
-  have hAX : A ≤ X := (perfectResidualOf_le' C).trans inf_le_left
-  have hAD' : A ≤ D' := by rw [hAeq]; exact perfectResidualOf_le' D'
+  have hAX : A ≤ X := (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' C).trans inf_le_left
+  have hAD' : A ≤ D' := by rw [hAeq]; exact OddStandard.Seitz77.CaseB45.perfectResidualOf_le' D'
   have hAperf : Group.IsPerfect ↥A := finite_perfectResidualOf_isPerfect C
   have hAc : ⁅A, A⁆ = A := commutator_perfectResidualOf C
   set AX : Subgroup ↥X := A.subgroupOf X with hAX'
@@ -273,7 +266,7 @@ theorem residual_centralizer_image (Fm : Subgroup M)
   have hFS : F ≤ AX.map π := by
     obtain ⟨F', hF'perf, hF'le, hF'map⟩ := exists_perfect_lift π F hFperf (by
       rw [MonoidHom.range_eq_top.mpr hπ]; exact le_top)
-    have hF'D : F' ≤ D := fun x hx => (perfectResidualOf_le' Fm) (hF'le hx)
+    have hF'D : F' ≤ D := fun x hx => (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' Fm) (hF'le hx)
     have hF''perf : Group.IsPerfect (F'.map X.subtype) := by
       have := hF'perf
       exact Group.IsPerfect.map X.subtype (H := F')
@@ -296,7 +289,7 @@ theorem residual_centralizer (Fm : Subgroup M)
   have himg := residual_centralizer_image π hπ hker W hWn Fm hFm
   set C : Subgroup G := X ⊓ Subgroup.centralizer (W : Set G) with hC
   set A : Subgroup G := perfectResidualOf C with hA
-  have hAX : A ≤ X := (perfectResidualOf_le' C).trans inf_le_left
+  have hAX : A ≤ X := (OddStandard.Seitz77.CaseB45.perfectResidualOf_le' C).trans inf_le_left
   have hAperf : Group.IsPerfect ↥A := finite_perfectResidualOf_isPerfect C
   set AX : Subgroup ↥X := A.subgroupOf X with hAX'
   set F : Subgroup M := perfectResidualOf Fm with hF

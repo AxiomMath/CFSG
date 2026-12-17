@@ -4,6 +4,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -17,12 +18,6 @@ variable {X N : Subgroup G} [X.Normal] [N.Normal]
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 variable {B : LinearMap.BilinForm (ZMod 2) W}
 variable {π : ↥X →* Multiplicative W}
-
-omit [Finite G] in
-theorem conjNormal_mem_center (g : G) {x : ↥X} (hx : x ∈ Subgroup.center ↥X) :
-    MulAut.conjNormal g x ∈ Subgroup.center ↥X :=
-  (Subgroup.characteristic_iff_map_le.1 Subgroup.centerCharacteristic (MulAut.conjNormal g))
-    ⟨x, hx, rfl⟩
 
 omit [Finite G] in
 theorem center_mem_of_conjNormal_mem_center (g : G) {x : ↥X}
@@ -423,43 +418,6 @@ theorem subgroupOf_sup_eq_comap (hπsurj : Function.Surjective π)
   rw [Subgroup.subgroupOf_sup (Subgroup.commutator_le_left (H₁ := X) (H₂ := Subgroup.zpowers g))
       (Subgroup.map_subtype_le (Subgroup.center ↥X)), subgroupOf_map_center, ← hπker,
     ← comap_rangeSubgroup_eq hπsurj hπker g]
-
-theorem card_comap_of_surjective {G' H' : Type*} [Group G'] [Group H']
-    (f : G' →* H') (hf : Function.Surjective f) (K : Subgroup H') :
-    Nat.card ↥(K.comap f) = Nat.card ↥f.ker * Nat.card ↥K := by
-  let L : Subgroup G' := K.comap f
-  have hker_le : f.ker ≤ L := by
-    intro x hx
-    change x ∈ K.comap f
-    rw [Subgroup.mem_comap]
-    rw [MonoidHom.mem_ker] at hx
-    rw [hx]
-    exact K.one_mem
-  have hcard_ker : Nat.card ↥(f.ker.subgroupOf L) = Nat.card ↥f.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker_le).toEquiv
-  let f' : ↥L →* ↥K :=
-    { toFun := fun x => ⟨f x.1, x.2⟩
-      map_one' := by ext; simp
-      map_mul' := by intro a b; ext; simp }
-  have hf' : Function.Surjective f' := by
-    intro k
-    obtain ⟨x, hx⟩ := hf k.1
-    refine ⟨⟨x, ?_⟩, ?_⟩
-    · rw [Subgroup.mem_comap, hx]; exact k.2
-    · ext; exact hx
-  have hker' : f'.ker = f.ker.subgroupOf L := by
-    ext x
-    simp only [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    constructor
-    · intro h; exact Subtype.ext_iff.mp h
-    · intro h; exact Subtype.ext h
-  calc Nat.card ↥L
-      = Nat.card (↥L ⧸ f'.ker) * Nat.card ↥f'.ker :=
-        Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker
-    _ = Nat.card ↥K * Nat.card ↥f'.ker := by
-        rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hf').toEquiv]
-    _ = Nat.card ↥K * Nat.card ↥f.ker := by rw [hker', hcard_ker]
-    _ = Nat.card ↥f.ker * Nat.card ↥K := Nat.mul_comm _ _
 
 end CFSG.LocalAnalysis.UniquenessCase.UCK.UC46
 

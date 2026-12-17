@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotEndGraphBasic
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4Inner
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,7 +116,7 @@ theorem cartanChar_cube_E6 (d : Fin Tag.E6.rank → Kˣ) :
     _ = ∏ j, ∏ i, d j ^ (cubeE6 j i * Tag.E6.cartan i l) := Finset.prod_comm
     _ = ∏ j, d j ^ (if j = l then (3 : ℤ) else 0) := by
         refine Finset.prod_congr rfl fun j _ => ?_
-        rw [← sum_cubeE6_mul_cartan j l, prod_zpow_eq_zpow_sum]
+        rw [← sum_cubeE6_mul_cartan j l, StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum]
     _ = (d ^ 3) l := by
         rw [Finset.prod_eq_single l
           (fun j _ hj => by rw [ite_eq_right_iff.2 (fun h => absurd h hj), zpow_zero])
@@ -221,12 +223,12 @@ variable {K : Type} [Field K]
           (MulAut.conj y * exactNormalAut .E6 K 1 ρ' ε')
         = MulAut.conj x * (exactNormalAut .E6 K 1 ρ ε * MulAut.conj y) *
             exactNormalAut .E6 K 1 ρ' ε' := by group
-      _ = _ := by rw [CFSG.LieType.Chevalley.mulAut_mul_conj]; group
+      _ = _ := by rw [aut_mul_conj]; group
   inv_mem' := by
     rintro _ ⟨x, ρ, ε, rfl⟩
     refine ⟨exactNormalAut .E6 K 1 ρ⁻¹ ε x⁻¹, ρ⁻¹, ε, ?_⟩
     rw [mul_inv_rev, exactNormalAut_one_inv_E6, ← map_inv MulAut.conj,
-      CFSG.LieType.Chevalley.mulAut_mul_conj]
+      aut_mul_conj]
 
 theorem range_conj_le_innerStdE6 :
     (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range ≤ innerStdE6 K := by
@@ -382,7 +384,7 @@ theorem exists_exact_lift_E6 {n : ℕ} (hK : Nat.card K = 2 ^ n)
       rw [hξ]
       calc w = h * (h⁻¹ * w * h) * h⁻¹ := by group
         _ = h * MulAut.conj s * h⁻¹ * (h * γ * h⁻¹) := by rw [hs, hγ]; group
-    rw [hw', CFSG.LieType.Chevalley.mulAut_mul_conj, mul_inv_cancel_right, map_inv,
+    rw [hw', aut_mul_conj, mul_inv_cancel_right, map_inv,
       inv_mul_cancel_left]
   have hξA : ξ ∈ 𝒜 := by
     rw [hξw]
@@ -412,7 +414,7 @@ theorem exists_exact_lift_E6 {n : ℕ} (hK : Nat.card K = 2 ^ n)
       rw [← pow_succ]
       congr 1
       omega
-    refine EPilot.eq_of_sq_eq_one_of_ne_one_of_isCyclic ?_ hσ2 ?_ hσ1
+    refine eq_of_sq_eq_one_of_isCyclic ?_ hσ2 ?_ hσ1
     · rw [← pow_mul, ← h2c, ← hρo, pow_orderOf_eq_one]
     · refine pow_ne_one_of_lt_orderOf (by positivity) ?_
       rw [hρo]

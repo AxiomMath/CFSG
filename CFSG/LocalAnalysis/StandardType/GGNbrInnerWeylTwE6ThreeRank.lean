@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTwE6ThreeDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylNoLine
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -112,14 +114,14 @@ theorem ggTwoLocalRankDom_ggGamma {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J :
     fun b hb => rfl
   have hρk : ∀ (k : G) (hk : k ∈ K),
       ρ ⟨k, Subgroup.mem_sup_right hk⟩ = MulAut.conj (⟨k, hk⟩ : K) := fun k hk =>
-    normalizerMonoidHom_of_mem K ⟨k, hk⟩
+    s16h_e3_normalizerMonoidHom_conj K ⟨k, hk⟩
   have hEρ : E ≤ ρ.range := by
     refine hEle.trans (sup_le ?_ ?_)
     · rintro _ ⟨b, rfl⟩
       exact ⟨⟨b, Subgroup.mem_sup_left b.2⟩, hρb b b.2⟩
     · rintro _ ⟨k, rfl⟩
       exact ⟨⟨k, Subgroup.mem_sup_right k.2⟩, hρk k k.2⟩
-  have hEp : IsPGroup p E := TableB.isPGroup_of_isElemAbelian hE
+  have hEp : IsPGroup p E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   have hyH : y ∈ Bs ⊔ K := Subgroup.mem_sup_left hyBs
   have hyK : ∀ k ∈ K, k * y = y * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mp (hKy hk)
@@ -157,7 +159,7 @@ theorem ggTwoLocalRankDom_ggGamma {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J :
     intro u hu v hv
     have hc : u * v * u⁻¹ * v⁻¹ = 1 := by
       refine hK1 _ (P.mul_mem (P.mul_mem (P.mul_mem hu hv) (P.inv_mem hu)) (P.inv_mem hv)) ?_ ?_
-      · have h1 := CFSG.SeitzReduction.F4Pilot.commutator_sup_le_of_comm_of_le_normalizer hBc hN
+      · have h1 := shift_commutator_sup_le hBc hN
           (Subgroup.commutator_mem_commutator u.2 v.2)
         simpa [commutatorElement_def] using h1
       · have huv := TableB.IsElemAbelian.comm hE (Subgroup.mem_comap.mp (hPE hu))

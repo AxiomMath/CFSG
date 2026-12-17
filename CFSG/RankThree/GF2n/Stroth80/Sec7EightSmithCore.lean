@@ -100,7 +100,7 @@ theorem step76EightSmithCore_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have htM : t ∈ M := hc.LB_le_M ht
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨huH, hu2, hut, huV, hUtv, hVinf, hconjLB, hUW⟩ :=
     sec7_wild_pre h310chi h71 hZc hZV h52a hA hSec hc hs hno h4 hZ0 hgM hΓ hwild
   have huM : g * t * g⁻¹ ∈ M := huH.1
@@ -148,7 +148,7 @@ theorem step76EightSmithCore_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
     intro e he
     obtain ⟨v₀, hv₀V, hv₀Q, rfl⟩ := M₀.mem_img.mp ((hc.mem_VtSub hS.model t).mp he)
     have h1 := sec7Op_sub_comm hc hS huH hv₀Q
-    rw [(M₀.π_ker _ (sec7_comm_mem_Q hc huM hv₀Q)).mpr (huV v₀ hv₀V)] at h1
+    rw [(M₀.π_ker _ (Ctx.comm_mem_Q_left hc huM hv₀Q)).mpr (huV v₀ hv₀V)] at h1
     exact sub_eq_zero.mp h1
   have hψU : ∀ u ∈ hc.VtSub hS.model t, ψv u = 0 := fun u hu => by
     rw [hψv_apply, hvU u hu, sub_self]
@@ -156,7 +156,7 @@ theorem step76EightSmithCore_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
     intro e
     obtain ⟨x, hxQ, rfl⟩ := M₀.π_surj e
     rw [hψv_apply, sec7Op_sub_comm hc hS huH hxQ]
-    exact (sec7_mem_Wt_iff_perp hc hS ψ hW (sec7_comm_mem_Q hc huM hxQ)).mp
+    exact (sec7_mem_Wt_iff_perp hc hS ψ hW (Ctx.comm_mem_Q_left hc huM hxQ)).mp
       (hUW _ (hQx x hxQ))
   have hrangeiso : ∀ x ∈ LinearMap.range ψv, ∀ y ∈ LinearMap.range ψv, M₀.B x y = 0 := by
     intro x hx y hy
@@ -287,7 +287,7 @@ theorem step76EightSmithCore_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
   have hWR : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r (Wt Q (Vt M (LB M Q B) B Z t)) =
       Wt Q (Vt M (LB M Q B) B Z t) := by
     intro r hr
-    apply conjSubgroup_eq_self_iff.mpr
+    apply LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
     exact Subgroup.mem_normalizer_fintype fun x hx =>
       conj_mem_Wt (hc.hyp.Q_normal.2 (hc.Rt_le_M t hr)) (hc.Rt_normalizes_Vt ht hr) hx
   obtain ⟨r, hrA, hdec⟩ := hSplit G M Q Z B hc n t hs (Wt Q (Vt M (LB M Q B) B Z t)) hVW le_rfl
@@ -342,7 +342,7 @@ theorem step76EightSmithCore_of (h34 : Stroth34Statement) (hRoot : Stroth310Root
     Submodule.subset_span ⟨f, hfL, hfc, M₀.pi_mem_img ha haQ⟩
   have h1 := key _ haS
   rw [hψv_apply, sec7Op_sub_comm hc hS huH haQ] at h1
-  have hvaQ : ⁅g * t * g⁻¹, a⁆ ∈ Q := sec7_comm_mem_Q hc huM haQ
+  have hvaQ : ⁅g * t * g⁻¹, a⁆ ∈ Q := Ctx.comm_mem_Q_left hc huM haQ
   exact ((sec7Asub_iff hc hS ψ hW hdec hvaQ).mp h1).2
 
 end

@@ -52,3 +52,25 @@ theorem exists_coxeterSystem (hS2 : ∀ s ∈ S, orderOf s = 2) (hgen : Subgroup
   exact hφ s
 
 end CFSG.GroupTheory.TitsSystem
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem sp4_symp_entry {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
+    (hM : Mᵀ * Matrix.fromBlocks 0 1 (-1) 0 * M = Matrix.fromBlocks 0 1 (-1) 0)
+    (a b : Fin 2 ⊕ Fin 2) :
+    M (Sum.inl 0) a * M (Sum.inr 0) b - M (Sum.inr 0) a * M (Sum.inl 0) b +
+      (M (Sum.inl 1) a * M (Sum.inr 1) b - M (Sum.inr 1) a * M (Sum.inl 1) b) =
+      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) a b := by
+  rw [← hM]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_sum_type, Fin.sum_univ_two,
+    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+    Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, Matrix.one_apply_eq,
+    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
+    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)]
+  ring
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS

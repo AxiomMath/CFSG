@@ -108,7 +108,7 @@ theorem coprime_abelian_representation_prime_fixedSpaces
       have hequal := congrArg representation.asModuleEquiv
         (hfixed scalar hscalar preimage hpreimage)
       simpa only [Representation.asModuleEquiv_map_smul,
-        Representation.asAlgebraHom_of, LinearEquiv.coe_coe] using hequal
+        Representation.asAlgebraHom_of, LinearEquiv.coe_toLinearMap] using hequal
     apply (le_sSup himage)
     exact ⟨element, helement, rfl⟩
   apply top_unique

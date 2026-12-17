@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer3.A8Cover
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -8,10 +9,6 @@ namespace CFSG.GH74.GLS.C3.Prop121
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74.GLS.Layer3
 open scoped commutatorElement
-
-theorem not_dvd_card_alt7 : ¬ 27 ∣ Nat.card (alternatingGroup (Fin 7)) := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem preimage_closure_pair_commutes_of_commute {E Q : Type*} [Group E] [Group Q] (η : E →* Q)
     (hker : η.ker ≤ Subgroup.center E) {ea eb : E} (hc : Commute ea eb)

@@ -8,6 +8,9 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 public section
 
@@ -65,16 +68,6 @@ private theorem s16t3_map_pPart {G H : Type*} [Group G] [Finite G] [Group H]
       (dvd_trans h3 (orderOf_map_dvd f _)))
     hk
 
-private theorem s16t3_eq_one_of_pElement_of_two {Y : Type*} [Group Y] {O : Subgroup Y}
-    (hO : IsPGroup 2 ↥O) {y : Y} (hyO : y ∈ O) {m : ℕ} (hy : y ^ 3 ^ m = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hO ⟨y, hyO⟩
-  have hk' : y ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hcop : Nat.Coprime (3 ^ m) (2 ^ k) :=
-    Nat.Coprime.pow m k ((Nat.coprime_primes Nat.prime_three Nat.prime_two).2 (by norm_num))
-  rw [← orderOf_eq_one_iff]
-  exact Nat.dvd_one.1 (hcop.gcd_eq_one ▸ Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hy)
-    (orderOf_dvd_of_pow_eq_one hk'))
-
 private theorem s16t3_pow_three_of_threeCycle {E : Type*} [Group E] [Finite E] {n : ℕ}
     (hn : n = 6 ∨ n = 7) (π : E →* alternatingGroup (Fin n))
     (hπ : Function.Surjective π) (hZc : π.ker ≤ center E)
@@ -127,13 +120,13 @@ private theorem s16t3_pow_three_of_threeCycle {E : Type*} [Group E] [Finite E] {
   have hc0 : Equiv.Perm.IsThreeCycle ((c0 : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) := by
     change Equiv.Perm.IsThreeCycle
       ((e0 : Equiv.Perm (Fin 5)).viaEmbedding (Fin.castLEEmb h5))
-    rw [← card_support_eq_three_iff, Equiv.Perm.viaEmbedding]
-    exact (@Equiv.Perm.card_support_extend_domain
+    rw [← card_supportFinset_eq_three_iff, Equiv.Perm.viaEmbedding]
+    exact (@Equiv.Perm.card_supportFinset_extend_domain
       (Fin 5) _ _ (Fin n) _ _
       (fun x => x ∈ Set.range (Fin.castLEEmb h5).toFun)
       (fun a => Classical.propDecidable _)
       (Equiv.ofInjective (Fin.castLEEmb h5).toFun (Fin.castLEEmb h5).2)
-      (e0 : Equiv.Perm (Fin 5))).trans (card_support_eq_three_iff.mpr he0)
+      (e0 : Equiv.Perm (Fin 5))).trans (card_supportFinset_eq_three_iff.mpr he0)
   obtain ⟨g, hg⟩ := alternatingGroup.isThreeCycle_isConj (α := Fin n) (by simpa using h5) hc hc0
   obtain ⟨gE, hgE⟩ := hπ g
   let x' : E := gE * x * gE⁻¹
@@ -421,6 +414,6 @@ theorem s16t3_pow_three_of_alt_cover {Y : Type*} [Group Y] [Finite Y] {n : ℕ}
     rw [map_pow, hmain])
   have hu3 : (u ^ 3) ^ 3 ^ k = 1 := by
     rw [← pow_mul, mul_comm (3 : ℕ) (3 ^ k), pow_mul, hu, one_pow]
-  exact s16t3_eq_one_of_pElement_of_two hO huO hu3
+  exact Quasithin.R3c16.eq_one_of_isPGroup_two_of_threePow hO huO hu3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

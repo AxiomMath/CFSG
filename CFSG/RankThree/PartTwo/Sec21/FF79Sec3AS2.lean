@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AStarDefs
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Exp32
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3AS1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,11 +19,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 variable {b : G} {J B A P D : Subgroup G}
-
-omit [Finite G] in
-theorem comm_of_conj {g a : G} (h : g * a * g⁻¹ = a) : a * g = g * a := by
-  calc a * g = g * a * g⁻¹ * g := by rw [h]
-    _ = g * a := by group
 
 theorem ord_b (h : FF79Sec34Pre b J B A P D) : orderOf b = 3 := h.hyp.ord
 
@@ -41,22 +40,15 @@ theorem pow3_A (h : FF79Sec34Pre b J B A P D) {x : G} (hx : x ∈ A) : x ^ 3 = 1
 theorem b_mem_B (h : FF79Sec34Pre b J B A P D) : b ∈ B :=
   h.supB ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
 
-theorem B0_le_A (h : FF79Sec34Pre b J B A P D) : B ⊓ J ≤ A := h.B0A
-
 theorem A_le_cenS (h : FF79Sec34Pre b J B A P D) : A ≤ CenS A := fun _x hx =>
   Subgroup.mem_centralizer_iff.mpr fun _y hy => comm_A h hy hx
 
 theorem cenS_le_nor (A : Subgroup G) : CenS A ≤ Nor A := fun c hc =>
-  L41.mem_nor_of_forall fun a ha => by
+  StandardType.GGFF.mem_nor_of_conj_mem fun a ha => by
     rw [← Subgroup.mem_centralizer_iff.mp hc a ha]; group; exact ha
 
 theorem isPGroup_A (h : FF79Sec34Pre b J B A P D) : IsPGroup 3 A :=
   IsPGroup.of_card (n := 4) h.elemA.2
-
-omit [Finite G] in
-theorem zpowers_isPGroup_of_mem {X : Subgroup G} (hX : IsPGroup 3 X) {x : G} (hx : x ∈ X) :
-    IsPGroup 3 (Subgroup.zpowers x) :=
-  hX.to_le ((Subgroup.zpowers_le).mpr hx)
 
 theorem b_not_cenS (h : FF79Sec34Pre b J B A P D) : b ∉ CenS A := by
   intro hb
@@ -74,7 +66,7 @@ theorem card_B (h : FF79Sec34Pre b J B A P D) : Nat.card B = 3 * Nat.card ↥(B 
   rw [h.elemB.2, h.elemB0.2]; norm_num
 
 theorem B_inf_cenS (h : FF79Sec34Pre b J B A P D) : B ⊓ CenS A = B ⊓ J := by
-  rcases eq_or_eq_of_card_three_mul (le_inf inf_le_left ((B0_le_A h).trans (A_le_cenS h)))
+  rcases eq_or_eq_of_card_three (le_inf inf_le_left ((FF79Sec34Pre.B0A h).trans (A_le_cenS h)))
     inf_le_left (card_B h) with e | e
   · exact e
   · exfalso
@@ -92,8 +84,8 @@ theorem mem_B0_of_cen (h : FF79Sec34Pre b J B A P D) {x : G} (hxA : x ∈ CenS A
         rw [Set.mem_singleton_iff] at hy; subst hy; exact hxb
     · exact Subgroup.mem_centralizer_iff.mpr fun y hy => by
         rw [Set.mem_singleton_iff] at hy; subst hy
-        exact (Subgroup.mem_centralizer_iff.mp hxA c (B0_le_A h hc)).symm
-  have hxN : x ∈ Nor B := L41.mem_nor_of_forall fun y hy => by
+        exact (Subgroup.mem_centralizer_iff.mp hxA c (FF79Sec34Pre.B0A h hc)).symm
+  have hxN : x ∈ Nor B := StandardType.GGFF.mem_nor_of_conj_mem fun y hy => by
     have := Subgroup.mem_centralizer_iff.mp (hBx hy) x rfl
     rw [this]; group; exact hy
   have hxB := mem_of_sylowOf_of_mem_nor h.sylB hxC hxN hx3
@@ -103,7 +95,7 @@ theorem mem_B0_of_cen (h : FF79Sec34Pre b J B A P D) {x : G} (hxA : x ∈ CenS A
 theorem B_decomp (h : FF79Sec34Pre b J B A P D) {y : G} (hy : y ∈ B) :
     ∃ k : ℤ, ∃ c ∈ B ⊓ J, y = b ^ k * c := by
   have hle : B ⊓ J ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := fun c hc =>
-    L41.mem_nor_of_forall fun x hx => by
+    StandardType.GGFF.mem_nor_of_conj_mem fun x hx => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       have hcb : Commute c b := comm_B h hc.1 (b_mem_B h)
       rw [(hcb.zpow_right k).eq]; group; exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) k
@@ -135,7 +127,7 @@ theorem z_sq (h : FF79Sec34Pre b J B A P D) (hodd : Odd (Nat.card (CenS A)))
     have e3 : w * a * w⁻¹ = a := by
       calc w * a * w⁻¹ = (z : G) * ((z : G) * a * (z : G)⁻¹) * (z : G)⁻¹ := by rw [hw]; group
         _ = a := by rw [e1, e2]
-    exact comm_of_conj e3
+    exact mul_comm_of_conj_eq e3
   have h8 : (z : G) ^ 8 = 1 := by
     have := pow_card_eq_one' (G := D) (x := z)
     rw [h.D8.1] at this
@@ -158,8 +150,8 @@ theorem mem_zpowers_of_Y (h : FF79Sec34Pre b J B A P D) (hz : z ∈ Subgroup.cen
     y ∈ Subgroup.zpowers b := by
   have hyC : y ∈ Cen b := Subgroup.mem_centralizer_iff.mpr fun x hx => by
     rw [Set.mem_singleton_iff] at hx; subst hx; exact hyb.symm
-  have hyB0 : y ∈ Nor (B ⊓ J) := L41.mem_nor_of_forall fun c hc => by
-    have hcA := B0_le_A h hc
+  have hyB0 : y ∈ Nor (B ⊓ J) := StandardType.GGFF.mem_nor_of_conj_mem fun c hc => by
+    have hcA := FF79Sec34Pre.B0A h hc
     have h1 : y * c * y⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hyN c).mp hcA
     have hcb : c * b = b * c := comm_B h hc.1 (b_mem_B h)
     have h2 : y * c * y⁻¹ * b = b * (y * c * y⁻¹) := by
@@ -171,7 +163,7 @@ theorem mem_zpowers_of_Y (h : FF79Sec34Pre b J B A P D) (hz : z ∈ Subgroup.cen
         _ = y * (b * c) * y⁻¹ := by rw [← hcb]; group
         _ = b * (y * c * y⁻¹) := by rw [← mul_assoc, hyb]; group
     exact mem_B0_of_cen h (A_le_cenS h h1) h2 (zpowers_isPGroup_of_mem (isPGroup_A h) h1)
-  have hyZ : y ∈ Nor (Subgroup.zpowers b) := L41.mem_nor_of_forall fun x hx => by
+  have hyZ : y ∈ Nor (Subgroup.zpowers b) := StandardType.GGFF.mem_nor_of_conj_mem fun x hx => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [((Commute.zpow_right hyb k).eq)]; group
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) k
@@ -180,7 +172,7 @@ theorem mem_zpowers_of_Y (h : FF79Sec34Pre b J B A P D) (hz : z ∈ Subgroup.cen
   obtain ⟨k, c, hc, rfl⟩ := B_decomp h hyB
   have hzb : Commute (z : G) b := z_comm_b h
   have e1 : (z : G) * (b ^ k * c) * (z : G)⁻¹ = b ^ k * c⁻¹ := by
-    have e2 := z_inv_A h hz hz1 (B0_le_A h hc)
+    have e2 := z_inv_A h hz hz1 (FF79Sec34Pre.B0A h hc)
     calc (z : G) * (b ^ k * c) * (z : G)⁻¹ = ((z : G) * b ^ k) * c * (z : G)⁻¹ := by group
       _ = b ^ k * ((z : G) * c * (z : G)⁻¹) := by rw [(hzb.zpow_right k).eq]; group
       _ = b ^ k * c⁻¹ := by rw [e2]
@@ -188,7 +180,7 @@ theorem mem_zpowers_of_Y (h : FF79Sec34Pre b J B A P D) (hz : z ∈ Subgroup.cen
     rw [← hyz]; group
   rw [e3] at e1
   have hcc : c = c⁻¹ := mul_left_cancel e1
-  have hc3 := pow3_A h (B0_le_A h hc)
+  have hc3 := pow3_A h (FF79Sec34Pre.B0A h hc)
   have hc1 : c = 1 := by
     have : c ^ 2 = 1 := by
       calc c ^ 2 = c * c := sq c
@@ -207,7 +199,7 @@ theorem card_le_three_of_Y (h : FF79Sec34Pre b J B A P D) (hz : z ∈ Subgroup.c
       rw [Set.mem_singleton_iff] at hy; subst hy; exact (z_comm_b h)⟩
   have hb3 : IsPGroup 3 (Subgroup.zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ord_b h, pow_one])
-  obtain ⟨R, hR, hbR⟩ := exists_sylowOf_three_ge hbY hb3
+  obtain ⟨R, hR, hbR⟩ := H4.exists_sylowOf_three_ge hbY hb3
   have hRb : R ≤ Subgroup.zpowers b := by
     refine le_zpowers_of_cen (ord_b h) hR.2.1 (hbR (Subgroup.mem_zpowers b)) fun t ht htb => ?_
     have htY := hR.1 ht
@@ -240,7 +232,7 @@ theorem exists_mul_of_nor (h : FF79Sec34Pre b J B A P D) (hodd : Odd (Nat.card (
     have e3 : (w * zz) * a * (w * zz)⁻¹ = a := by
       calc (w * zz) * a * (w * zz)⁻¹ = w * (zz * a * zz⁻¹) * w⁻¹ := by group
         _ = a := by rw [e1, e2]
-    exact comm_of_conj e3
+    exact mul_comm_of_conj_eq e3
   have ho : Odd (orderOf (w * zz)) :=
     Odd.of_dvd_nat hodd (Subgroup.orderOf_dvd_natCard _ huC)
   obtain ⟨k, hk⟩ := exists_conj_eq_of_odd hw2 hz2 ho
@@ -253,7 +245,7 @@ theorem exists_mul_of_nor (h : FF79Sec34Pre b J B A P D) (hodd : Odd (Nat.card (
     have : h0 * n * zz * (h0 * n)⁻¹ = zz := by
       calc h0 * n * zz * (h0 * n)⁻¹ = h0 * (n * zz * n⁻¹) * h0⁻¹ := by group
         _ = zz := by rw [← hw]; exact hk
-    exact comm_of_conj this
+    exact mul_comm_of_conj_eq this
 
 end Z
 

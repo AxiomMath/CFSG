@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch6S5Parab
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.Quasithin.H13
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem comm_mul_right_ch616 {x y y' : G} (h : y * ⁅x, y'⁆ = ⁅x, y'⁆ * y) :
-    ⁅x, y * y'⁆ = ⁅x, y⁆ * ⁅x, y'⁆ := by
-  simp only [commutatorElement_def] at h ⊢
-  calc x * (y * y') * x⁻¹ * (y * y')⁻¹ = x * y * x⁻¹ * y⁻¹ * (y * (x * y' * x⁻¹ * y'⁻¹)) * y⁻¹ := by
-        group
-    _ = x * y * x⁻¹ * y⁻¹ * ((x * y' * x⁻¹ * y'⁻¹) * y) * y⁻¹ := by rw [h]
-    _ = _ := by group
 
 theorem eq_or_eq_of_card_four_ch616 {Q : Type*} [Group Q] [Finite Q] (hQ : Nat.card Q = 4)
     (hQ2 : ∀ q : Q, q * q = 1) {a b : Q} (ha : a ≠ 1) (hb : b ≠ 1) (hab : a ≠ b) (q : Q) :
@@ -60,8 +53,8 @@ theorem comm_comm_mul_ch616 (hZZU : Z ≤ ZU) (hZUU : ZU ≤ U)
     hZUc _ (hZZU (hcomm x hx y' hy')) y hy
   have e : ⁅w, t * t'⁆ = ⁅w, t⁆ * (⁅t, ⁅w, t'⁆⁆ * ⁅w, t'⁆) := by
     simp only [commutatorElement_def]; group
-  rw [e, comm_mul_right_ch616 (hcz _ hN _ (U.mul_mem hcU hN')),
-    comm_mul_right_ch616 (hcz _ hcU _ hN')]
+  rw [e, tim77_commutator_mul_right (hcz _ hN _ (U.mul_mem hcU hN')),
+    tim77_commutator_mul_right (hcz _ hcU _ hN')]
   have h1 : ⁅x, ⁅t, ⁅w, t'⁆⁆⁆ = 1 := by
     rw [commutatorElement_def, hZUc _ (hZZU hcZ) x hx, mul_inv_cancel_right, mul_inv_cancel]
   rw [h1, one_mul]
@@ -74,7 +67,7 @@ theorem comm_comm_symm_ch616 (hZZU : Z ≤ ZU) (hZUc : ∀ z ∈ ZU, ∀ x ∈ U
   have hinv2 : ∀ c ∈ Z, c⁻¹ = c := fun c hc => inv_eq_of_mul_eq_one_right (hZ2 c hc)
   have hcinv : ∀ a ∈ U, ∀ b ∈ U, ⁅a, b⁻¹⁆ = ⁅a, b⁆ := by
     intro a ha b hb
-    have := comm_mul_right_ch616 (x := a) (y := b) (y' := b⁻¹)
+    have := tim77_commutator_mul_right (a := a) (b := b) (c := b⁻¹)
       (hcen _ (hcomm a ha _ (U.inv_mem hb)) b hb)
     rw [mul_inv_cancel, commutatorElement_one_right] at this
     rw [eq_inv_of_mul_eq_one_right this.symm, hinv2 _ (hcomm a ha b hb)]
@@ -93,8 +86,8 @@ theorem comm_comm_symm_ch616 (hZZU : Z ≤ ZU) (hZUc : ∀ z ∈ ZU, ∀ x ∈ U
     rw [e, hwZ _ (hcomm _ ha' b hb), mul_inv_cancel_right, hwi]
   have e1 : ⁅w, y⁆ = w * y * w⁻¹ * y⁻¹ := commutatorElement_def w y
   have e2 : ⁅w, x⁆ = w * x * w⁻¹ * x⁻¹ := commutatorElement_def w x
-  rw [e1, e2, comm_mul_right_ch616 (hcen _ (hcomm x hx _ (U.inv_mem hy)) _ (hwU y hy)),
-    comm_mul_right_ch616 (hcen _ (hcomm y hy _ (U.inv_mem hx)) _ (hwU x hx)),
+  rw [e1, e2, tim77_commutator_mul_right (hcen _ (hcomm x hx _ (U.inv_mem hy)) _ (hwU y hy)),
+    tim77_commutator_mul_right (hcen _ (hcomm y hy _ (U.inv_mem hx)) _ (hwU x hx)),
     hcinv x hx y hy, hcinv y hy x hx, hconj x hx y hy, hswap _ (hwU x hx) y hy, hswap x hx y hy]
 
 theorem mul_inv_mem_of_a2_ch616 (hZ2 : Nat.card Z = 2) (hZZU : Z ≤ ZU) (hZUU : ZU ≤ U)
@@ -211,12 +204,12 @@ theorem mul_inv_mem_of_a2_ch616 (hZ2 : Nat.card Z = 2) (hZZU : Z ≤ ZU) (hZUU :
   have hNt' := hN' t ht
   refine hcen _ (U.mul_mem hNt' (U.inv_mem hNt)) fun y hy => ?_
   have hinv : ⁅y, ⁅v, t⁆⁻¹⁆ = ⁅y, ⁅v, t⁆⁆⁻¹ := by
-    have := comm_mul_right_ch616 (x := y) (y := ⁅v, t⁆) (y' := ⁅v, t⁆⁻¹)
+    have := tim77_commutator_mul_right (a := y) (b := ⁅v, t⁆) (c := ⁅v, t⁆⁻¹)
       (hZUc _ (hZZU (hcomm y hy _ (U.inv_mem hNt))) _ hNt)
     rw [mul_inv_cancel, commutatorElement_one_right] at this
     exact eq_inv_of_mul_eq_one_right this.symm
   have hc : ⁅y, ⁅v', t⁆ * ⁅v, t⁆⁻¹⁆ = 1 := by
-    rw [comm_mul_right_ch616 (hZUc _ (hZZU (hcomm y hy _ (U.inv_mem hNt))) _ hNt'), hinv,
+    rw [tim77_commutator_mul_right (hZUc _ (hZZU (hcomm y hy _ (U.inv_mem hNt))) _ hNt'), hinv,
       hE3 y hy t ht, mul_inv_cancel]
   rw [commutatorElement_def] at hc
   calc y * (⁅v', t⁆ * ⁅v, t⁆⁻¹) = (y * (⁅v', t⁆ * ⁅v, t⁆⁻¹) * y⁻¹ * (⁅v', t⁆ * ⁅v, t⁆⁻¹)⁻¹) *

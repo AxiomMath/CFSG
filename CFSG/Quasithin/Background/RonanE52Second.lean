@@ -29,7 +29,7 @@ theorem exists_cjSub_le_centralizer {P Q' A : Subgroup G} {i j : ℕ}
   have hAJ : A ≤ J := RonanE51.le_thompsonJk_of_corank (Nat.le_add_right i j) hA
   have hDA : ∀ d ∈ D, ∀ a ∈ A, d * a = a * d := fun d hd a ha =>
     (mem_centralizer_of_mem_omegaOneCenterOf hd (hAJ ha)).symm
-  have hDel : IsElemAbelian 2 D := B2F.isElemAbelian_omegaOneCenterOf _
+  have hDel : IsElemAbelian 2 D := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _
   have hWJ : W ≤ J := E5.wGen_le_thompsonJk hQ'P
   have hWQ' : W ≤ Q' := E5.wGen_le n P Q'
   have hA₁W : A₁ ≤ W := E5.le_wGen hA₁
@@ -42,12 +42,12 @@ theorem exists_cjSub_le_centralizer {P Q' A : Subgroup G} {i j : ℕ}
     E5.le_normalizer_wGen n (K := Subgroup.zpowers k) (Subgroup.zpowers_le.2 hk)
       (Subgroup.mem_zpowers k)
   have hkE : k ∈ Subgroup.normalizer (E : Set G) := normalizer_le_normalizer_omegaOneCenterOf W hkW
-  have hEel : IsElemAbelian 2 E := B2F.isElemAbelian_omegaOneCenterOf W
+  have hEel : IsElemAbelian 2 E := RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian W
   have hEA₁ : IsElemAbelian 2 (E ⊔ A₁) :=
     B2F.isElemAbelian_sup_of_commute hEel hA₁.2.1 fun e he a ha =>
       (mem_centralizer_of_mem_omegaOneCenterOf he (hA₁W ha)).symm
   have hEA₁P : E ⊔ A₁ ≤ P :=
-    sup_le (((omegaOneCenterOf_le W).trans hWQ').trans hQ'P) (inf_le_left.trans hA.1)
+    sup_le (((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le W).trans hWQ').trans hQ'P) (inf_le_left.trans hA.1)
   have hrelE : A₁.relIndex E ≤ 2 ^ n := by
     have h3 := Subgroup.relIndex_mul_card A₁ (E ⊔ A₁)
     have e : A₁ ⊓ (E ⊔ A₁) = A₁ := inf_eq_left.2 le_sup_right
@@ -78,6 +78,6 @@ theorem exists_cjSub_le_centralizer {P Q' A : Subgroup G} {i j : ℕ}
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hyA : y ∈ cjSub k A := (cjSub_mono inf_le_left) (Subgroup.mem_inf.1 hy).2
-    exact (B2F.isElemAbelian_comm (isElemAbelian_cjSub hA.2.1) hyA hx)
+    exact (LocalAnalysis.RankThreeTheoremC.parity_comm (isElemAbelian_cjSub hA.2.1) hyA hx)
 
 end CFSG.Quasithin.RonanE52

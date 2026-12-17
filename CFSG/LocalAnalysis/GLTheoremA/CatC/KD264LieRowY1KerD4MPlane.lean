@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MDecomp
 public import CFSG.RankThree.PartOne.K159.RowFourType
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -94,29 +95,6 @@ end Idem
 section Types
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem polar_comp_subtype' (S : Submodule K V) (a b : S) :
-    polar (Q.comp S.subtype) a b = polar Q (a : V) (b : V) := by
-  simp [polar, QuadraticMap.comp_apply]
-
-theorem nondeg_comp_subtype' {S : Submodule K V}
-    (h : ∀ x ∈ S, (∀ y ∈ S, polar Q x y = 0) → x = 0) :
-    (polarBilin (Q.comp S.subtype)).Nondegenerate := by
-  have key : ∀ a b : S, polarBilin (Q.comp S.subtype) a b = polar Q (a : V) (b : V) := by
-    intro a b
-    rw [QuadraticMap.polarBilin_apply_apply]
-    exact polar_comp_subtype' S a b
-  constructor
-  · intro x hx
-    refine Subtype.ext (h x x.2 (fun y hy => ?_))
-    have := hx ⟨y, hy⟩
-    rwa [key] at this
-  · intro y hy
-    refine Subtype.ext (h y y.2 (fun x hx => ?_))
-    have := hy ⟨x, hx⟩
-    rw [key] at this
-    rw [polar_comm]
-    exact this
 
 @[expose] def isometryOfEq {A B : Submodule K V} (h : A = B) :
     (Q.comp A.subtype).IsometryEquiv (Q.comp B.subtype) where

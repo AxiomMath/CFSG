@@ -73,7 +73,7 @@ private theorem mem_supportedBlock_of_weightOne_aux (hQ : (QuadraticMap.polarBil
     rw [← CFSG.RankThree.PartOne.KCOrthogonalD4.orthPerp_fixedSpace hx, hfs] at hv
     change v ∈ LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q)
       (LinearMap.BilinForm.orthogonal (QuadraticMap.polarBilin Q) (U j)) at hv
-    rw [LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q)] at hv
+    rw [LinearMap.BilinForm.orthogonal_orthogonal hQ (QuadraticMap.isRefl_polarBilin Q)] at hv
     exact hF.apply_of_perp i v (mem_polarPerp_iff.2 fun y hy => hF.perp i j hij y hy v hv)
   refine mem_supportedBlock.mpr ⟨?_, hfix⟩
   refine mem_isometryCentralizer.mpr ⟨fun v => ?_, fun v => ?_⟩

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.GroupTheory.LocalCores.Layer.CentralExtension
 
 public section
 
@@ -15,56 +17,10 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
   CFSG.EvenSporadicStandard.HSStd
 open scoped commutatorElement
 
-theorem card_alt8_kga8t : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
-theorem exists_noncomm_alt8_kga8t :
-    ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, ?_⟩, ⟨Equiv.swap 0 1 * Equiv.swap 1 3, ?_⟩, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup]
-    simp [Equiv.Perm.sign_mul]
-  · rw [Equiv.Perm.mem_alternatingGroup]
-    simp [Equiv.Perm.sign_mul]
-  · intro h
-    have := congrArg Subtype.val h
-    revert this
-    decide
-
-theorem quasisimple_of_alt8_kga8t {N : Type*} [Group N] (e : N ≃* alternatingGroup (Fin 8)) :
-    CFSG.IsQuasisimple N ∧ center N = ⊥ := by
-  have hsimple : IsSimpleGroup N :=
-    have : IsSimpleGroup (alternatingGroup (Fin 8)) :=
-      alternatingGroup.isSimpleGroup (by simp)
-    e.isSimpleGroup
-  have hnab : ∃ a b : N, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_alt8_kga8t
-    exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  have hZ : center N = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center N) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  have hperf : Group.IsPerfect N := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator N) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact ⟨h⟩
-  let q : N ⧸ center N ≃* N :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨hperf, q.isSimpleGroup, ?_⟩, hZ⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  exact ⟨q.symm a, q.symm b, fun h => hab (by simpa using congrArg q h)⟩
-
 theorem dvd_card_of_alt8_kga8t {G : Type*} [Group G] [Finite G] (D : Subgroup G)
     (e : ↥D ≃* alternatingGroup (Fin 8)) : 20160 ∣ Nat.card G := by
   have h := Subgroup.card_subgroup_dvd_card D
-  rwa [Nat.card_congr e.toEquiv, card_alt8_kga8t] at h
+  rwa [Nat.card_congr e.toEquiv, card_alt8] at h
 
 theorem clause_one_of_T (hT : KGPumpTableT) (K : Type) [Group K] [Finite K] (hcat : Catalog K)
     (hs : IsSimpleGroup K) (τ : MulAut K) (h2 : τ * τ = 1) (h1 : τ ≠ 1)
@@ -77,7 +33,7 @@ theorem clause_one_of_T (hT : KGPumpTableT) (K : Type) [Group K] [Finite K] (hca
     exact x.2
   let eN : ↥N ≃* ↥D :=
     (D.equivMapOfInjective _ (autCentralizer τ).subtype_injective).symm
-  obtain ⟨hq, hZ⟩ := quasisimple_of_alt8_kga8t (eN.trans e)
+  obtain ⟨hq, hZ⟩ := OddStandard.AltStdSec.SwapPartner.isQuasisimple_center_eq_bot_of_alt8 (eN.trans e)
   have hsub : (N.subgroupOf (autCentralizer τ)).IsSubnormal := by
     have : N.subgroupOf (autCentralizer τ) = D :=
       Subgroup.comap_map_eq_self_of_injective (autCentralizer τ).subtype_injective D
@@ -93,10 +49,6 @@ theorem clause_one_of_T (hT : KGPumpTableT) (K : Type) [Group K] [Finite K] (hca
   · exact Or.inr (Or.inr h)
   · simp [hZ] at h
 
-theorem card_eq_of_lieModel_l44 {K : Type} [Group K] (h : LieModel K .PSL 4 2 2) :
-    Nat.card K = 987033600 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_four (h.statedClassicalModel (by decide))
-
 section HS
 
 theorem not_inner_of_hs_kga8t {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K)
@@ -104,7 +56,7 @@ theorem not_inner_of_hs_kga8t {K : Type} [Group K] [Finite K] (hs : IsSimpleGrou
     (hdvd : 20160 ∣ Nat.card (autCentralizer τ)) :
     τ ∉ (MulAut.conj : K →* MulAut K).range := by
   rintro ⟨g, rfl⟩
-  have hcard := CFSG.EvenSporadicStandard.HSStd.Zassenhaus.card_eq_of_isSporadic_hs hHS
+  have hcard := card_of_hs hHS
   have hZ : center K = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h | h
     · exact h
@@ -157,6 +109,6 @@ theorem kgA8Q8_of_T
     · exact ⟨Or.inl ⟨6, by norm_num, ⟨eK⟩⟩, Or.inr (Or.inl ⟨eK⟩), hinner⟩
   · exact ⟨Or.inr (Or.inl h), Or.inr (Or.inr (Or.inl h)), hinner⟩
   · exact ⟨Or.inr (Or.inr (Or.inr (Or.inr ⟨1, le_rfl, by simpa using h⟩))),
-      Or.inr (Or.inr (Or.inr (card_eq_of_lieModel_l44 h))), hinner⟩
+      Or.inr (Or.inr (Or.inr (card_psl_four_two h))), hinner⟩
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer

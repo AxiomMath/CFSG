@@ -92,7 +92,7 @@ theorem isNormal_of_forall_le_conjugate (I : HopfIdeal K H)
     rw [hid] at hpc
     rw [← hpc]
     simpa using hnx
-  simp only [map_zero]
+  simp only [map_zero, RingHom.coe_coe]
   rw [← AlgHom.comp_apply, hf]
   simpa using hprod.trans key
 

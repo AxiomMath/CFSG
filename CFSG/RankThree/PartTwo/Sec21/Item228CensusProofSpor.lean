@@ -7,6 +7,9 @@ public import CFSG.Sporadic.ON
 public import CFSG.Sporadic.McL.Simple
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofA9
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofNarrow
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -25,7 +28,7 @@ namespace Item228CensusProof
 theorem census228Fact_of_simple {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hnp : ¬ (Nat.card S).Prime) (hL : L2Order228 S) (h : ThreeFiveData228 S) :
     Census228Fact S := by
-  have hZ := Item223CensusProof.center_eq_bot_of_isSimpleGroup hnp
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   refine Or.inr (noL2Normal228_of_threeFive (MonoidHom.id S) Function.surjective_id ?_ ?_ hL h)
   · rw [MonoidHom.ker_id, hZ]
   · rw [hZ, Subgroup.card_bot]
@@ -64,9 +67,9 @@ theorem exists_surjective_hom_of_isExtOf {Y T : Type} [Group Y] [Group T] [Group
 theorem census228Fact_of_cover {Y S : Type} [Group Y] [Finite Y] [Group S] [Finite S]
     [IsSimpleGroup S] (hnp : ¬ (Nat.card S).Prime) (hL : L2Order228 S) (h : ThreeFiveData228 S)
     (hY : Sec4.IsExtOf Y S (Multiplicative (ZMod 3))) : Census228Fact Y := by
-  have hZ := Item223CensusProof.center_eq_bot_of_isSimpleGroup hnp
+  have hZ := EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card hnp
   have : Nontrivial S := IsSimpleGroup.toNontrivial
-  obtain ⟨a, b, hab⟩ := Item22Res4Proof.exists_ne_comm_of_center_eq_bot hZ
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_center_eq_bot hZ
   have : Group.IsPerfect S := Item22Res4Proof.isPerfect_of_simple hab
   obtain ⟨f, hfs, hker, h3⟩ := exists_surjective_hom_of_isExtOf hZ hY
   exact Or.inr (noL2Normal228_of_threeFive f hfs hker (by rw [h3]) hL h)
@@ -96,7 +99,7 @@ noncomputable def j3CarrierEquiv :
 theorem j3ThreeCentralizerCard (x : NativeSporadic.Carrier .J3) (hx : orderOf x = 3) :
     Nat.card (Subgroup.centralizer ({x} : Set (NativeSporadic.Carrier .J3))) = 1080 ∨
       Nat.card (Subgroup.centralizer ({x} : Set (NativeSporadic.Carrier .J3))) = 243 := by
-  have h := KFacts.K426Rest.card_centralizer_of_mulEquiv j3CarrierEquiv x
+  have h := card_centralizer_of_mulEquiv j3CarrierEquiv x
   have hXo : orderOf ((j3CarrierEquiv x : CFSG.Sporadic.Schreier.j3P) :
       Equiv.Perm (Fin 6156)) = 3 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
@@ -144,7 +147,7 @@ theorem census228SporRest_of
   have cJ2 : Nat.card (NativeSporadic.Carrier .J2) = 604800 := CFSG.Sporadic.J2.card_J2
   have cJ3 : Nat.card (NativeSporadic.Carrier .J3) = 50232960 := CFSG.Sporadic.J3.card_J3
   have cMcL : Nat.card (NativeSporadic.Carrier .McL) = 898128000 := CFSG.Sporadic.McL.card_McL
-  have cON : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have cON : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   have lM11 : L2Order228 (NativeSporadic.Carrier .M11) :=
     l2Order228_of_card (by rw [cM11]; norm_num) (by rw [cM11]; norm_num) (by rw [cM11]; norm_num)
   have lM12 : L2Order228 (NativeSporadic.Carrier .M12) :=

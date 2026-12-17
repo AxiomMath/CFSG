@@ -121,7 +121,7 @@ theorem normal_two_eq_bot {G : Type*} [Group G] [Finite G]
     htwo htwoLe htwoNe hB hbadIntersection
   have hbadCentralizer := BadSolvableQuotients.bad_sup_normal_two centralizer twoSubgroup htwo
   have hcentralizerSubnormal : IsSubnormal centralizer ⊤ :=
-    Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (Subgroup.IsSubnormal.step centralizer ⊤ le_top Subgroup.IsSubnormal.top inferInstance)
   exact hbad (hbadOvergroup.trans (hbadCentralizer.trans
     (BadComponentDetection.subnormal_monotone centralizer hcentralizerSubnormal)))

@@ -21,8 +21,6 @@ open scoped commutatorElement
 set_option linter.unusedSectionVars false
 
 
-theorem isRoot_theta_E8 : IsRoot Tag.E8 theta := mem_rootFinset.1 theta_mem
-
 theorem commutator_E8 {α β : Fin Tag.E8.rank → ℤ} (hα : IsRoot Tag.E8 α) (hβ : IsRoot Tag.E8 β)
     (hne : α ≠ β) (hne' : α ≠ -β) (hr : IsRoot Tag.E8 (α + β)) :
     (commConst Tag.E8 α β (1, 1) = 1 ∨ commConst Tag.E8 α β (1, 1) = -1) ∧
@@ -96,11 +94,11 @@ theorem class_two_conjSub {l : ModGL Tag.E8 K} (hl : l ∈ Pθ Tag.E8 K)
     simpa using this
   obtain ⟨s, hs⟩ := mem_rootSubgroup.1 hu'
   obtain ⟨t, ht⟩ := mem_rootSubgroup.1 (mem_conjSub_iff.1 hd)
-  obtain ⟨-, hF⟩ := commutator_E8 isRoot_theta_E8 hβ hne1 hne2 hθβroot
+  obtain ⟨-, hF⟩ := commutator_E8 isRoot_theta hβ hne1 hne2 hθβroot
   have h1 := hF K s t
   have hy : Commute (pinnedX Tag.E8 K (theta + β) (((commConst Tag.E8 theta β (1, 1) : ℤ) : K) * s * t))
       (pinnedX Tag.E8 K theta s) :=
-    commute_E8 hθβroot isRoot_theta_E8 hne3 hne4 (fun h => hnr (mem_rootFinset.2 h)) _ _
+    commute_E8 hθβroot isRoot_theta hne3 hne4 (fun h => hnr (mem_rootFinset.2 h)) _ _
   have hs' : pinnedX Tag.E8 K theta s = l⁻¹ * u * l := hs
   have ht' : pinnedX Tag.E8 K β t = l⁻¹ * d * l := ht
   rw [commutatorElement_def] at h1
@@ -128,21 +126,21 @@ theorem case_three_tail {H : Subgroup (ModGL Tag.E8 K)} (hX : XS K ≤ H) {g q :
     (hnot : ¬ conjSub g (Uθ Tag.E8 K) ≤ XS K) : MPart K H := by
   classical
   have hUH : Uθ Tag.E8 K ≤ H := (Uθ_le_X1 K).trans ((X1_le_XS K).trans hX)
-  have hBH : conjSub g (Uθ Tag.E8 K) ≤ H := conjSub_le_of_mem_of_le hg hUH
+  have hBH : conjSub g (Uθ Tag.E8 K) ≤ H := TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hg hUH
   obtain ⟨s, hsX1, w, hwQ, rfl, hwM⟩ := exists_split_Q K hq
   have hsH : s ∈ H := hX (X1_le_XS K hsX1)
   have hB'eq : conjSub w (rootSubgroup Tag.E8 K ν) = conjSub s⁻¹ (conjSub g (Uθ Tag.E8 K)) := by
     rw [hB, ← conjSub_mul, inv_mul_cancel_left]
   have hB'H : conjSub w (rootSubgroup Tag.E8 K ν) ≤ H := by
     rw [hB'eq]
-    exact conjSub_le_of_mem_of_le (inv_mem hsH) hBH
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hsH) hBH
   have hB'not : ¬ conjSub w (rootSubgroup Tag.E8 K ν) ≤ XS K := by
     intro hle
     apply hnot
     have e : conjSub g (Uθ Tag.E8 K) = conjSub s (conjSub w (rootSubgroup Tag.E8 K ν)) := by
       rw [hB, conjSub_mul]
     rw [e]
-    exact conjSub_le_of_mem_of_le (X1_le_XS K hsX1) hle
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (X1_le_XS K hsX1) hle
   obtain ⟨hnS1, hnS⟩ := pureNeg_data ν hν
   have hνD : -ν ∈ Deg1 Tag.E8 := mem_Deg1_E8.2 ⟨mem_rootFinset.1 (Finset.mem_filter.1 hnS).1,
     (Finset.mem_filter.1 hnS).2.1⟩
@@ -174,7 +172,7 @@ theorem case_three_tail {H : Subgroup (ModGL Tag.E8 K)} (hX : XS K ≤ H) {g q :
     rw [conjSub_mul, conjSub_mul, hn'neg, neg_neg]
   refine case_two K hX hw'P ?_ ?_
   · rw [hconj]
-    exact conjSub_le_of_mem_of_le (inv_mem hn'H) hB'H
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hn'H) hB'H
   · intro hle
     apply hB'not
     rw [hconj] at hle
@@ -182,7 +180,7 @@ theorem case_three_tail {H : Subgroup (ModGL Tag.E8 K)} (hX : XS K ≤ H) {g q :
         conjSub n' (conjSub n'⁻¹ (conjSub w (rootSubgroup Tag.E8 K ν))) :=
       (conjSub_conjSub_inv n' _).symm
     rw [e]
-    exact conjSub_le_of_mem_of_le hn'XS hle
+    exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hn'XS hle
 
 theorem case_three [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjointGroup Tag.E8 K)
     (hX : XS K ≤ H) {g p : ModGL Tag.E8 K} (hg : g ∈ H) (hp : p ∈ Pθ Tag.E8 K)
@@ -191,7 +189,7 @@ theorem case_three [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjoin
     (hnot : ¬ conjSub g (Uθ Tag.E8 K) ≤ XS K) : MPart K H := by
   classical
   have hUH : Uθ Tag.E8 K ≤ H := (Uθ_le_X1 K).trans ((X1_le_XS K).trans hX)
-  have hBH : conjSub g (Uθ Tag.E8 K) ≤ H := conjSub_le_of_mem_of_le hg hUH
+  have hBH : conjSub g (Uθ Tag.E8 K) ≤ H := TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' hg hUH
   obtain ⟨⟨hθβ, hθβ0⟩, hne1, hne2, hne3, hne4, hnr⟩ := case3_data β (mem_rootFinset.2 hβ) hdeg
   have hθβroot : IsRoot Tag.E8 (theta + β) := mem_rootFinset.1 hθβ
   have hθβdeg1 : theta + β ∈ Deg1 Tag.E8 := ⟨hθβroot, hθβ0⟩
@@ -202,7 +200,7 @@ theorem case_three [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjoin
   rcases case3_dichotomy K hl hβ hdeg with ⟨c, hc, hcM⟩ | hD
   ·
     have hcond : conjSub (q * l) (rootSubgroup Tag.E8 K (theta + β)) ≤ H := by
-      refine conjSub_add_le K isRoot_theta_E8 hβ hne1 hne2 hθβroot ?_ ?_
+      refine conjSub_add_le K isRoot_theta hβ hne1 hne2 hθβroot ?_ ?_
       · have e : conjSub (q * l) (rootSubgroup Tag.E8 K theta) = Uθ Tag.E8 K :=
           conjSub_eq_of_mem_normalizer (Pθ_le_normalizer_Uθ Tag.E8 K hp)
         rw [e]
@@ -276,6 +274,6 @@ theorem case_three [Finite K] {H : Subgroup (ModGL Tag.E8 K)} (hH : H ≤ adjoin
       have e : conjSub g (Uθ Tag.E8 K) = conjSub y⁻¹ (conjSub (y * g) (Uθ Tag.E8 K)) := by
         rw [← conjSub_mul, inv_mul_cancel_left]
       rw [e]
-      exact conjSub_le_of_mem_of_le (inv_mem hyXS) hle'
+      exact TwistedFrame.EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hyXS) hle'
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.DetectE8

@@ -14,20 +14,6 @@ namespace CFSG.RankThree.PartOne.S13K
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThree.PartOne
 
-theorem IsKt.le_kZero {G : Type} [Group G] {p : ℕ} {E : Subgroup G} {t : MulAut E}
-    {K : Subgroup G} (h : IsKt p E t K) : K ≤ kZero p E t := by
-  by_cases hex : ∃ f, kExceptional p (kZero p E t) f
-  · obtain ⟨f, hf⟩ := hex
-    exact (h.1 f hf).1
-  · exact (h.2 hex).le
-
-theorem kZero_le_centralizer_fixed {G : Type} [Group G] (p : ℕ) (E : Subgroup G) (t : MulAut E) :
-    kZero p E t ≤ Subgroup.centralizer (autFixedInG E t : Set G) := by
-  unfold kZero pElementSubgroup
-  rw [Subgroup.closure_le]
-  intro x hx
-  exact Subgroup.map_subtype_le _ hx.1
-
 theorem isPGroup_of_le_elementaryAbelian {G : Type} [Group G] {p : ℕ} {E P : Subgroup G}
     (hE : IsElementaryAbelian p ↥E) (hPE : P ≤ E) : IsPGroup p ↥P := by
   intro x

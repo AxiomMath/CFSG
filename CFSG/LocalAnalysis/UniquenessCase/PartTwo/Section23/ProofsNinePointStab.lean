@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22finA
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftSL2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -27,14 +28,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 variable {D : Data G} {Ch : Choice2011 G}
-
-omit [Finite G] in
-theorem Hinf_eq_bot_of_isSolvable {H : Subgroup G} (h : Group.IsSolvable ↥H) :
-    Hinf H = ⊥ := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥H)
-  unfold Hinf CFSG.inSubgroup
-  rw [Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => Subgroup.derivedSeries ↥H k) n).trans hn.le
 
 private noncomputable def barMap (c : Ctx23L D Ch) : ↥c.L →* Bar2 c.L :=
   QuotientGroup.mk' (CFSG.pCore 2 ↥c.L)
@@ -202,6 +195,6 @@ theorem s23_9_PointStab_of (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
         omega
       · exact h
     exact Hinf_eq_bot_of_isSolvable
-      (isSolvable_inf_of_isL2 c hO2 h1930 (isL2_two_mul_of_isOmegaMinus_four ha hO))
+      (isSolvable_inf_of_isL2 c hO2 h1930 (KOB.isL2_of_isOmegaMinus_four ha hO))
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

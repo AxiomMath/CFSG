@@ -10,7 +10,6 @@ import CFSG.ClassicalInvolution.SubnormalClosure
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition84Sylow
 import CFSG.GroupTheory.PRankQuotientLift
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -31,13 +30,14 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5Basic
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.B6Sections
 import CFSG.Quasithin.Background.C2Basic
 import CFSG.Quasithin.Background.InternalSecAutOn
 import CFSG.Quasithin.Background.InternalSecB4
 import CFSG.Quasithin.Background.SmithC27Star
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,7 +64,7 @@ theorem center_eq_bot_of_lieModel_psl2 {A : Type} [Group A] [Finite A] {l f : �
   rcases h with ⟨-, hscm⟩ | ⟨h0, -, -⟩ | ⟨h0, -, -⟩ | ⟨h0, h0', -⟩
   · rw [CFSG.Open.StatedClassicalModel] at hscm
     obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := hscm
-    refine CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv
+    refine GorensteinWalter.center_eq_bot_of_mulEquiv
       (e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm) ?_
     exact CFSG.GorensteinWalter.psl2_center_eq_bot K
   · simp at h0
@@ -109,7 +109,7 @@ theorem e9O2Normal_of_mulEquiv {M : Subgroup G} {A : Type} [Group A] {l f : ℕ}
     exact Finite.of_injective (fun a : A => (a, (1 : E9))) (fun a b h => by simpa using h)
   have := hfinA
   set F : Subgroup (Bar2 M) := CFSG.Open.genFittingFStar (Bar2 M) with hFdef
-  have hFnormal : F.Normal := CFSG.ClassicalInvolution.genFittingFStar_normal (Bar2 M)
+  have hFnormal : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal (Bar2 M)
   have hcentA : Subgroup.center A = ⊥ := center_eq_bot_of_lieModel_psl2 hLieA
   have hZF := center_prod_e9 eF hcentA
   set K : Subgroup (Bar2 M) := (Subgroup.center ↥F).map F.subtype with hKdef

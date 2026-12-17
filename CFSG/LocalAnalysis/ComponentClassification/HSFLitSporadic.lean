@@ -10,6 +10,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M22
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M23
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.McL
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
 
 public section
 
@@ -62,7 +63,7 @@ theorem excluded_M22 : ∀ y : NativeSporadic.M22, orderOf y = 2 → Excluded y 
 
 theorem excluded_M23 : ∀ y : NativeSporadic.M23, orderOf y = 2 → Excluded y := by
   obtain ⟨hcov, hcent⟩ := m23_cover_and_centralizers
-  have hQ1 : ValidSchreier m23CentQ1 := m23_oddcore_cent1.1
+  have hQ1 : ValidSchreier m23CentQ1 := CertificateChecks.KernelSporSch.M23OC.cent1.1
   have h1 : centralizerIn m23Certificate.originalSubgroup m23Rep1 =
       m23CentQ1.originalSubgroup := hcent (m23Rep1, m23CentQ1.originalSubgroup) (by simp)
   rw [← m23Certificate_originalSubgroup]
@@ -77,7 +78,7 @@ theorem excluded_M23 : ∀ y : NativeSporadic.M23, orderOf y = 2 → Excluded y 
     subst hr
     exact excluded_of_ambient_normal_pGroup _ hrH h1
       (exists_normal_pGroup_of_check _ (enumerationTab m23CentQ1) _
-        (mem_enumerationTab_iff m23CentQ1 hQ1) 4 m23_U1_check)
+        (mem_enumerationTab_iff m23CentQ1 hQ1) 4 Certificates.certificate9313)
 
 theorem excluded_J1 : ∀ y : NativeSporadic.J1, orderOf y = 2 → Excluded y := by
   refine excluded_of_mulEquiv_all (Y := ↥Open.walterJ1) ?e ?_

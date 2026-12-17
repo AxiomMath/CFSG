@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB57A
 public import CFSG.Quasithin.Background.FFC6L
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -46,7 +47,7 @@ theorem cs_inf_fix (hV : ∀ v : V, v ^ 2 = 1) {s : MulAut V} {r : ℕ} (hs : s 
   rw [eq_bot_iff]
   rintro w ⟨⟨v, rfl⟩, hw⟩
   rw [commMap_apply] at hw ⊢
-  have hfix : s (s v * v⁻¹) = s v * v⁻¹ := mem_fixV_zpowers.mp hw
+  have hfix : s (s v * v⁻¹) = s v * v⁻¹ := mem_fixV_zpowers_iff_apply.mp hw
   have h1 := pow_apply_of_fix s v hfix r
   rw [hs, MulAut.one_apply, left_eq_mul] at h1
   obtain ⟨k, hk⟩ := hr
@@ -149,7 +150,7 @@ theorem three_mul_dvd_rk (hV : ∀ v : V, v ^ 2 = 1) {m r : ℕ} (hm : 0 < m)
     refine ⟨⟨1, Subtype.ext (by simp [f])⟩, ?_⟩
     rintro ⟨v, hv⟩
     have h1 : s (v : V) = v := congrArg Subtype.val hv
-    have h2 : (v : V) ∈ N ⊓ fixV (Subgroup.zpowers s) := ⟨v.2, mem_fixV_zpowers.mpr h1⟩
+    have h2 : (v : V) ∈ N ⊓ fixV (Subgroup.zpowers s) := ⟨v.2, mem_fixV_zpowers_iff_apply.mpr h1⟩
     rw [hNf, Subgroup.mem_bot] at h2
     apply Subtype.ext
     exact Subtype.ext h2
@@ -176,7 +177,7 @@ theorem map_le_fix_of_sq (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut V} (hx : x * x 
     {N : Subgroup V} (hN : ∀ v ∈ N, x v ∈ N) :
     N.map (commMap x) ≤ N ⊓ fixV (Subgroup.zpowers x) := by
   rintro _ ⟨v, hv, rfl⟩
-  refine ⟨N.mul_mem (hN v hv) (N.inv_mem hv), mem_fixV_zpowers.mpr ?_⟩
+  refine ⟨N.mul_mem (hN v hv) (N.inv_mem hv), mem_fixV_zpowers_iff_apply.mpr ?_⟩
   have hxx : x (x v) = v := by rw [← MulAut.mul_apply, hx, MulAut.one_apply]
   rw [commMap_apply, map_mul, map_inv, hxx]
   have h1 : (x v)⁻¹ = x v := by
@@ -189,8 +190,8 @@ theorem fix_inv_of_comm {s x : MulAut V} (hsx : x * s = s * x) {N : Subgroup V}
     (hN : ∀ v ∈ N, s v ∈ N) : ∀ v ∈ N ⊓ fixV (Subgroup.zpowers x),
       s v ∈ N ⊓ fixV (Subgroup.zpowers x) := by
   rintro v ⟨hvN, hvx⟩
-  refine ⟨hN v hvN, mem_fixV_zpowers.mpr ?_⟩
-  have h := mem_fixV_zpowers.mp hvx
+  refine ⟨hN v hvN, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+  have h := mem_fixV_zpowers_iff_apply.mp hvx
   rw [← MulAut.mul_apply, hsx, MulAut.mul_apply, h]
 
 theorem fix_ne_bot (hV : ∀ v : V, v ^ 2 = 1) {x : MulAut V} (hx : x * x = 1) {N : Subgroup V}
@@ -247,7 +248,7 @@ theorem fix_of_comm_square (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
         _ ≤ 3 * m * j := Nat.le_mul_of_pos_right _ this
         _ = _ := hj.symm
     have : v ∈ N ⊓ fixV (Subgroup.zpowers x) := by rw [hFN]; exact hv
-    exact mem_fixV_zpowers.mp this.2
+    exact mem_fixV_zpowers_iff_apply.mp this.2
   by_cases hMb : M = ⊥
   · intro v hv
     rw [hMb, Subgroup.mem_bot] at hv
@@ -299,7 +300,7 @@ theorem fix_of_comm_square (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
         apply hnt
         intro v hv
         have : v ∈ M ⊓ fixV (Subgroup.zpowers x) := by rw [h]; exact hv
-        exact mem_fixV_zpowers.mp this.2
+        exact mem_fixV_zpowers_iff_apply.mp this.2
       have hlt : rk ↥(M ⊓ fixV (Subgroup.zpowers x)) < rk M := by
         by_contra hge
         push Not at hge
@@ -345,8 +346,8 @@ theorem fix_of_comm_square (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
         obtain ⟨hrx, -⟩ := hH hx hxx hnt
         refine hfixrk hc₃ h₃ _ (fix_inv_of_comm hx hMs) ?_ inf_le_left ?_ hrx.le
         · rintro v ⟨hvM, hvx⟩
-          refine ⟨hx₃M v hvM, mem_fixV_zpowers.mpr ?_⟩
-          have := mem_fixV_zpowers.mp hvx
+          refine ⟨hx₃M v hvM, mem_fixV_zpowers_iff_apply.mpr ?_⟩
+          have := mem_fixV_zpowers_iff_apply.mp hvx
           rw [← MulAut.mul_apply, ← h3x, MulAut.mul_apply, this]
         · intro h
           have := rk_bot (G := V)
@@ -379,8 +380,8 @@ theorem fix_of_comm_square (hV : ∀ v : V, v ^ 2 = 1) (hm : 0 < m)
       have hf₁ : ∀ h ∈ H₂, x₁ h = h := by
         intro h hh
         rw [← heq] at hh
-        exact mem_fixV_zpowers.mp hh.2
-      have hf₂ : ∀ h ∈ H₂, x₂ h = h := fun h hh => mem_fixV_zpowers.mp hh.2
+        exact mem_fixV_zpowers_iff_apply.mp hh.2
+      have hf₂ : ∀ h ∈ H₂, x₂ h = h := fun h hh => mem_fixV_zpowers_iff_apply.mp hh.2
       intro v hv
       rw [← h123]
       simp only [MulAut.mul_apply]
@@ -423,7 +424,7 @@ theorem commV_le_of_cs_le {L : Subgroup (MulAut V)} (hLq : CFSG.Open.IsQuasisimp
     rw [hL', Subgroup.mem_subgroupOf]
     intro v
     exact hsY ⟨v, rfl⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hLq L' with h | h
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq L' with h | h
   · exfalso
     obtain ⟨l, hl, hls⟩ := hsz
     have hc := Subgroup.mem_center_iff.mp (h hsL') ⟨l, hl⟩

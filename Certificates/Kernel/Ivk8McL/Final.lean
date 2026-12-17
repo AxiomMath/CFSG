@@ -11,8 +11,6 @@ namespace CertificateChecks.KernelIvk8McL
 open CFSG.KC.Enum CFSG.KC.YoshQ CFSG.KC.Ivk8N Certificates.Ivk8Two.McL CertificateChecks.KernelCensus
   CFSG.ComponentClassification.J2Cover CFSG.Sporadic.Schreier
 
-theorem dims : Dims 275 9 := ⟨by decide, by decide, by decide, by decide⟩
-
 theorem arrTable_unpack {n w : Nat} (_hw : w ≤ 32) (X : Nat) :
     arrTable n (CFSG.KS.Raw.unpack n w X) = tabN n w X := by
   apply Array.ext (by simp [arrTable, tabN])
@@ -25,7 +23,7 @@ theorem arrTable_unpack {n w : Nat} (_hw : w ≤ 32) (X : Nat) :
 
 theorem gensT_eq : gensT = [McLS.F 0, McLS.F 1].map (tabN 275 9) := by
   unfold gensT
-  rw [McLK.mclStrongArrs_get 0 (by norm_num), McLK.mclStrongArrs_get 1 (by norm_num),
+  rw [KernelThFamC.K19766.strong_eq 0 (by norm_num), KernelThFamC.K19766.strong_eq 1 (by norm_num),
     arrTable_unpack (by norm_num), arrTable_unpack (by norm_num)]
   rfl
 

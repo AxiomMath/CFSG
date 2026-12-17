@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedInputs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -90,18 +91,6 @@ section Cases
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem center_eq_bot_of_isSimpleGroup {K : Type*} [Group K] [Group.IsPerfect K]
-    (hs : IsSimpleGroup K) : Subgroup.center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have := hs.toNontrivial
-    have hc : IsMulCommutative K := by
-      refine ⟨⟨fun a b => ?_⟩⟩
-      have ha : a ∈ Subgroup.center K := by rw [h]; trivial
-      exact (Subgroup.mem_center_iff.1 ha b).symm
-    exact Group.IsPerfect.not_isMulCommutative (G := K) hc
-
 theorem inf_eq_centralizer_of_l33 (hl33 : L239L33Overgroups) {L M : Subgroup G} {z zL : G}
     (hq : CFSG.IsQuasisimple ↥L) (hmodel : StatedClassicalModel ↥L .PSL 3 3 1)
     (hproj : IsProjectionOn z zL L) (hz2 : z ^ 2 = 1) (hcomm : ⁅L, Subgroup.zpowers z⁆ = L)
@@ -111,7 +100,7 @@ theorem inf_eq_centralizer_of_l33 (hl33 : L239L33Overgroups) {L M : Subgroup G} 
   have : Group.IsPerfect ↥L := hq.1
   have hsimple : IsSimpleGroup ↥L :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity ↥L 3 3 1 hmodel).2
-  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_isSimpleGroup hsimple
+  have hZ : Subgroup.center ↥L = ⊥ := center_eq_bot_of_perfect_simple hsimple
   have hC : L ⊓ Subgroup.centralizer ({zL} : Set G) ≤ L ⊓ M := by
     rw [proj_inf_centralizer_eq hproj]
     exact inf_le_inf_left L hCz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatStatement
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatCovers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,13 +13,12 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
 open CFSG.SeitzReduction.F4Pilot (centerQuotientAut centerQuotientAut_mk FixedCentralizerTwoFree
   centerFixedProjection coe_centerFixedProjection map_center_mulAut orderOf_centerQuotientAut
-  centerQuotientAut_mem_range odd_card_center_of_twoFree twoFree_centerQuotientAut
-  isPGroup_zpowers_of_pow_eq_one)
+  centerQuotientAut_mem_range odd_card_center_of_twoFree twoFree_centerQuotientAut)
 
 theorem lieModel_quotient_center_of_center_eq_bot {D : Type} [Group D] (hZ : center D = ⊥)
     {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (h : LieModel D t n p f) :
     LieModel (D ⧸ center D) t n p f :=
-  LieType.CurtisTits.lieModel_of_mulEquiv
+  LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm h
 
 section Image
@@ -45,7 +45,7 @@ theorem isComponent_map_centerFixedProjection {D : Subgroup (fixedSubgroup τ)}
     IsComponent (D.map (centerFixedProjection τ)) ∧
       Nonempty (D ⧸ center D ≃*
         (D.map (centerFixedProjection τ)) ⧸ center (D.map (centerFixedProjection τ))) := by
-  have hinv := map_center_mulAut τ
+  have hinv := CFSG.SeitzReduction.F4Pilot.map_center_mulAut τ
   have hker := ker_subgroupMap_centerFixedProjection_le_center D
   have hsurj := (centerFixedProjection τ).subgroupMap_surjective D
   refine ⟨⟨CFSG.LocalCores.isQuasisimple_of_surjective hD.1 _ hsurj hker, ?_⟩,
@@ -92,7 +92,7 @@ theorem odd_card_center_of_twoSmall_inner {D : Subgroup (fixedSubgroup τ)} (hτ
   have hzN : (zpowers z).Normal := ⟨fun n hn x => by
     rw [mem_center_iff.mp (hzle hn) x, mul_inv_cancel_right]
     exact hn⟩
-  have hp1 : IsPGroup 2 (zpowers k') := isPGroup_zpowers_of_pow_eq_one hka
+  have hp1 : IsPGroup 2 (zpowers k') := ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hka
   have hp2 : IsPGroup 2 (zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
   have hp := hp1.to_sup_of_normal_right hp2
@@ -120,7 +120,7 @@ theorem odd_card_center_of_twoSmall_inner {D : Subgroup (fixedSubgroup τ)} (hτ
   have hcard := hsmall _ hp hUc hUf
   have heq : zpowers z = zpowers k' ⊔ zpowers z :=
     eq_of_le_of_card_ge le_sup_right (by rw [Nat.card_zpowers, hz]; exact hcard)
-  have hk'Z : k' ∈ center K := hzle (heq ▸ mem_sup_left (mem_zpowers k'))
+  have hk'Z : k' ∈ center K := hzle (heq ▸ Subgroup.mem_sup_left (mem_zpowers k'))
   have hc1 : MulAut.conj k' = 1 := by
     ext x
     rw [MulAut.conj_apply, MulAut.one_apply, ← mem_center_iff.mp hk'Z x, mul_inv_cancel_right]
@@ -246,7 +246,7 @@ theorem twoSmall_centerQuotientAut {D : Subgroup (fixedSubgroup τ)} (hD : IsCom
       exact hZ
     rw [hU, card_map_of_injective P.subtype_injective, Sylow.card_eq_multiplicity,
       card_comap_mk_center, ha, Nat.factorization_mul (by positivity) hZ0,
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hZ2, add_zero]
   omega
 
@@ -257,7 +257,7 @@ theorem catSLmCovers : CatSLmCovers := by
   have : Group.IsPerfect K := hK.1
   obtain ⟨hD', ⟨e⟩⟩ := isComponent_map_centerFixedProjection hD
   refine ⟨orderOf_centerQuotientAut hτ, centerQuotientAut_mem_range,
-    D.map (centerFixedProjection τ), hD', LieType.CurtisTits.lieModel_of_mulEquiv e hDm,
+    D.map (centerFixedProjection τ), hD', LieModel.of_mulEquiv e hDm,
     fun hodd => ⟨odd_card_center_of_twoFree hτ hodd, twoFree_centerQuotientAut hD hτ hodd⟩,
     fun hin hsmall => ?_⟩
   have hZ := odd_card_center_of_twoSmall_inner hτ hin hsmall

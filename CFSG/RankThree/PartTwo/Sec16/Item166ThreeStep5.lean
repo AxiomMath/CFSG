@@ -38,7 +38,7 @@ theorem sSup_thetaComponentsIn_le (Z : Subgroup G) :
 omit [Finite G] in
 theorem isPerfect_sSup_thetaComponentsIn (Z : Subgroup G) :
     Group.IsPerfect ↥((sSup (thetaComponentsIn Z) : Subgroup G)) :=
-  Proof171Steps.isPerfect_sSup fun _ hK => isPerfect_of_mem_thetaComponentsIn hK
+  Proof171Steps.isPerfect_sSup fun _ hK => Sec18.isPerfect_of_mem_thetaComponentsIn189 hK
 
 theorem normalizer_le_normalizer_sSup_thetaComponentsIn (Z : Subgroup G) :
     Subgroup.normalizer (Z : Set G) ≤
@@ -174,7 +174,7 @@ theorem le_M_of_delta_normalizer_le (h : Sec17Std G A c L Y₀) (h146 : Item146 
       (fun h3 => hZ3 (h3.trans (Subgroup.card_dvd_of_le (perpOf_le Z E))))
       hSle hS2 hSyl (pPrimeCoreOf_perpOf_le_M h h146 h149 hZ hZ3) hJ hΩ
   have hfr : Z ≤ perpOf Z E ⊔ (Z ⊓ Subgroup.normalizer (S : Set G)) :=
-    Proof17Res12.le_sup_inf_normalizer (perpOf_le Z E) (le_normalizer_perpOf hZE)
+    LocalAnalysis.RankThreeUC.AGL81C.frattini_le_sup_normalizer (perpOf_le Z E) (le_normalizer_perpOf hZE)
       (CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hSle, hS2, hSyl⟩)
   exact hfr.trans (sup_le hPerp hM0)
 

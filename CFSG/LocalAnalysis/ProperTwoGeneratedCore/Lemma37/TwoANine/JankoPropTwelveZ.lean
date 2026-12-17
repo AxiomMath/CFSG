@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveB
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,16 +18,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTwelve
 open Subgroup CFSG.Semidihedral.Principal.PrimewiseScalar
 
 variable {G : Type} [Group G] [Finite G] {z : G}
-
-omit [Finite G] in
-theorem eq_one_of_sq_of_cube {x : G} (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h2, h3, inv_one, mul_one]
-
-theorem mem_normalizer_inf_centralizer {N : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (N : Set G)) :
-    g ∈ normalizer ((N ⊓ centralizer (N : Set G) : Subgroup G) : Set G) :=
-  inf_mem_normalizer hg (mem_normalizer_centralizer hg)
 
 namespace Hyp
 
@@ -66,15 +64,15 @@ theorem mem_normalizer_ZN {g : G} (_h : Hyp fr) (hg : g ∈ normalizer (fr.N : S
   mem_normalizer_inf_centralizer hg
 
 theorem z_mem_normalizer_At (h : Hyp fr) : z ∈ normalizer (fr.At : Set G) :=
-  inf_mem_normalizer h.z_mem_normalizer_M
+  mem_normalizer_inf_of_mem h.z_mem_normalizer_M
     (mem_normalizer_centralizer_singleton h.t_comm_z.symm)
 
 theorem z_mem_normalizer_Atz (h : Hyp fr) : z ∈ normalizer (fr.Atz : Set G) := by
-  refine inf_mem_normalizer h.z_mem_normalizer_M (mem_normalizer_centralizer_singleton ?_)
+  refine mem_normalizer_inf_of_mem h.z_mem_normalizer_M (mem_normalizer_centralizer_singleton ?_)
   rw [← mul_assoc, ← h.t_comm_z, mul_assoc]
 
 theorem z_mem_normalizer_P3bar (h : Hyp fr) : z ∈ normalizer (fr.P3bar : Set G) :=
-  inf_mem_normalizer (h.mem_normalizer_ZN h.z_mem_normalizer_N)
+  mem_normalizer_inf_of_mem (h.mem_normalizer_ZN h.z_mem_normalizer_N)
     (mem_normalizer_centralizer_singleton h.t_comm_z.symm)
 
 theorem t_mem_centralizer_P3bar (_h : Hyp fr) : fr.t ∈ centralizer (fr.P3bar : Set G) := by
@@ -109,10 +107,10 @@ theorem z_inv_of_mem_Atz (h : Hyp fr) {x : G} (hx : x ∈ fr.Atz) : z * x * z⁻
     h.z_mul_z h.z_mem_normalizer_Atz h.Atz_inf_z hx
 
 theorem At_le_normalizer_Atz (h : Hyp fr) : fr.At ≤ normalizer (fr.Atz : Set G) :=
-  le_normalizer_of_commute fun _ ha _ hb => h.M_comm (h.At_le_M ha) (h.Atz_le_M hb)
+  q_normalizes_of_comm fun _ ha _ hb => h.M_comm (h.At_le_M ha) (h.Atz_le_M hb)
 
 theorem z_inv_of_mem_Mbar (h : Hyp fr) {x : G} (hx : x ∈ fr.Mbar) : z * x * z⁻¹ = x⁻¹ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup h.At_le_normalizer_Atz hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_prod h.At_le_normalizer_Atz hx
   rw [show z * (a * b) * z⁻¹ = (z * a * z⁻¹) * (z * b * z⁻¹) by group, h.z_inv_of_mem_At ha,
     h.z_inv_of_mem_Atz hb, mul_inv_rev, h.M_comm (inv_mem (h.Atz_le_M hb))
       (inv_mem (h.At_le_M ha))]
@@ -127,7 +125,7 @@ theorem eq_one_of_mem_Mbar_of_comm_z (h : Hyp fr) {x : G} (hx : x ∈ fr.Mbar)
     (hxz : x * z = z * x) : x = 1 := by
   have h1 := h.z_inv_of_mem_Mbar hx
   rw [← hxz, mul_inv_cancel_right] at h1
-  refine eq_one_of_sq_of_cube ?_ (h.pow_three_of_mem_M (h.Mbar_le_M hx))
+  refine stepA_eq_one_of_sq_cube ?_ (h.pow_three_of_mem_M (h.Mbar_le_M hx))
   rw [sq]
   nth_rewrite 2 [h1]
   exact mul_inv_cancel x
@@ -163,11 +161,11 @@ theorem P3bar_inf_P3bbar (h : Hyp fr) : fr.P3bar ⊓ fr.P3bbar = ⊥ := by
   exact ⟨h.P3bar_le_At hx1, Subgroup.mem_centralizer_singleton_iff.mpr hxz⟩
 
 theorem P3bar_le_normalizer_P3bbar (h : Hyp fr) : fr.P3bar ≤ normalizer (fr.P3bbar : Set G) :=
-  le_normalizer_of_commute fun _ ha _ hb =>
+  q_normalizes_of_comm fun _ ha _ hb =>
     h.M_comm (h.p11.ZN_le_M (h.P3bar_le_ZN ha)) (h.p11.ZN_le_M (h.P3bbar_le_ZN hb))
 
 theorem card_S (h : Hyp fr) : Nat.card fr.S = 9 := by
-  rw [JankoFrame.S, card_sup_of_inf_eq_bot h.P3bar_le_normalizer_P3bbar h.P3bar_inf_P3bbar,
+  rw [JankoFrame.S, card_sup_mul h.P3bar_le_normalizer_P3bbar h.P3bar_inf_P3bbar,
     h.p11.card_P3bar, h.p11.card_P3bbar]
 
 theorem At_inf_Atz (h : Hyp fr) : fr.At ⊓ fr.Atz = ⊥ := by
@@ -186,7 +184,7 @@ theorem At_inf_Atz (h : Hyp fr) : fr.At ⊓ fr.Atz = ⊥ := by
   exact ⟨hx1, Subgroup.mem_centralizer_singleton_iff.mpr hxz⟩
 
 theorem card_Mbar (h : Hyp fr) : Nat.card fr.Mbar = 81 := by
-  rw [JankoFrame.Mbar, card_sup_of_inf_eq_bot h.At_le_normalizer_Atz h.At_inf_Atz,
+  rw [JankoFrame.Mbar, card_sup_mul h.At_le_normalizer_Atz h.At_inf_Atz,
     h.p10.card_At, h.p10.card_Atz]
 
 theorem P₁_le_centralizer_z (h : Hyp fr) : fr.P₁ ≤ centralizer ({z} : Set G) := by

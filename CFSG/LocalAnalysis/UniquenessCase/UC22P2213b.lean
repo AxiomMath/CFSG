@@ -10,6 +10,7 @@ import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.PCore.Transport
 import CFSG.LocalAnalysis.UniquenessCase.UC22DataExt
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22u
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem uc22p2213b_hyp2120_134 (D : Data G) (Ch : Choice2011 G) (h12 : S22_12 D 
     (∀ p ∈ D.sig, 1 < CFSG.Open.pRank p (barPreimage D.M (centE D.M)) →
       ¬ InvertedIn D.M c.B) := by
   have : (CFSG.layer (Bar2 D.M)).Characteristic := CFSG.LocalCores.layer_characteristic
-  have hEn : (centE D.M).Normal := uc22p21c_normal_centralizer (CFSG.layer (Bar2 D.M))
+  have hEn : (centE D.M).Normal := normal_centralizer_of_normal (CFSG.layer (Bar2 D.M))
   refine ⟨?_, fun p hp => ?_, fun p hp hrk => ?_⟩
   ·
     obtain ⟨p, hp⟩ := hsig

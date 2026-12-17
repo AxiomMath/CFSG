@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S45QLin
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,41 +20,6 @@ section Centralizer
 
 variable {L L' : Type} [Group L] [Group L']
 
-theorem centralizer_map_singleton (φ : L ≃* L') (y : L) :
-    (Subgroup.centralizer ({y} : Set L)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ y} : Set L') := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w ∈ Subgroup.centralizer ({y} : Set L) := hw
-    rw [Subgroup.mem_centralizer_iff] at hw' ⊢
-    intro u hu
-    rw [Set.mem_singleton_iff] at hu
-    subst hu
-    have h1 := hw' y rfl
-    show φ y * φ w = φ w * φ y
-    rw [← map_mul, ← map_mul, h1]
-  · intro hz
-    rw [Subgroup.mem_centralizer_iff] at hz
-    refine ⟨φ.symm z, ?_, φ.apply_symm_apply z⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro u hu
-    rw [Set.mem_singleton_iff] at hu
-    subst hu
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact hz (φ u) rfl
-
-theorem card_centralizer_map (φ : L ≃* L') (y : L) :
-    Nat.card (Subgroup.centralizer ({φ y} : Set L')) =
-      Nat.card (Subgroup.centralizer ({y} : Set L)) := by
-  rw [← centralizer_map_singleton φ y, Subgroup.card_map_of_injective φ.injective]
-
-theorem card_centralizer_conj (n x : L) :
-    Nat.card (Subgroup.centralizer ({n * x * n⁻¹} : Set L)) =
-      Nat.card (Subgroup.centralizer ({x} : Set L)) :=
-  card_centralizer_map (MulAut.conj n) x
-
 theorem emb_conj {S : Type} [Group S] (φ : S →* L) (hφ : Function.Injective φ) {n x y : L}
     (hy : n * x * n⁻¹ = y) (hle : φ.range ≤ Subgroup.centralizer ({y} : Set L)) :
     ∃ ψ : S →* L, Function.Injective ψ ∧ ψ.range ≤ Subgroup.centralizer ({x} : Set L) := by
@@ -62,7 +28,7 @@ theorem emb_conj {S : Type} [Group S] (φ : S →* L) (hφ : Function.Injective 
   have h1 : (MulAut.conj n⁻¹) y = x := by
     rw [← hy]
     simp [mul_assoc]
-  have h2 := centralizer_map_singleton (MulAut.conj n⁻¹) y
+  have h2 := lmap_centralizer (MulAut.conj n⁻¹) y
   rw [h1] at h2
   rw [← h2]
   exact ⟨φ s, hle ⟨s, rfl⟩, rfl⟩

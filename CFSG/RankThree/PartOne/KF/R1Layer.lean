@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF.R1Levi
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.FratRows
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -108,11 +109,11 @@ theorem kf1212LayerRow1 : KF1212LayerRow 1 := by
     have := congrArg Prod.snd h2
     simp only at this
     omega
-  · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKM)
+  · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKM)
     let eJ : SpecialLinearGroup (Fin 2) K ≃* ↥(coordBlockSL K jTwo) :=
       (MonoidHom.ofInjective (blockSLOn_injective (k := K) jTwo)).trans
         (MulEquiv.subgroupCongr (range_blockSLOn jTwo))
-    obtain ⟨e₄⟩ := exists_centerQuotient_mulEquiv eJ.symm
+    obtain ⟨e₄⟩ := nonempty_center_quot_mulEquiv eJ.symm
     exact ⟨eqv.trans (e₃.trans (e₄.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K)))⟩
 
 end CFSG.RankThree.PartOne

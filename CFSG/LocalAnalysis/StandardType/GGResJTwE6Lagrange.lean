@@ -15,6 +15,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF0
 import CFSG.ClassicalInvolution.RouteD.TWRExoticArith
 import CFSG.HardMathSupport.Lang.E27.TwistedE6Field
 import CFSG.LocalAnalysis.StandardType.GGResJOneReflCell
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -287,7 +289,7 @@ theorem ggTwE6ThreeFreeLabel_of_two_adic {lab₀ : LargeEvenLabel}
   rw [labOrd_eq_ordTwistedE6 ht] at hdiv
   have h36 : 2 ^ (μ.n * 36) ∣ SporadicShape.labOrd lab₀ := by
     rw [pow_mul]
-    exact (EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 _).trans hdiv
+    exact (ggoPowDvdOrdTwistedE6 _).trans hdiv
   have hv : μ.n * 36 ≤ multiplicity 2 (SporadicShape.labOrd lab₀) :=
     (multiplicity_dvd_iff_le hne).mp h36
   rw [Nat.padicValNat_def] at hb'

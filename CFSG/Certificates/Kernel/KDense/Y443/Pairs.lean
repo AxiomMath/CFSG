@@ -58,3 +58,25 @@ open CFSG.Monster.AxisCount CFSG.YGroups.Y443
 end CFSG.KC.KDense.Y443
 
 end
+
+namespace CertificateChecks.KernelKDense
+open CFSG.KC
+open CFSG.KC.KDense
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+set_option maxRecDepth 100000
+
+public theorem words_eq (l : List (List Native.Gen × List Native.Gen)) (s : ℕ) :
+    CFSG.KC.KDense.Y443.words l s = Bool.rec (motive := fun _ => List Native.Gen)
+      (l.getD (Nat.shiftRight s 1) ([], [])).1 (l.getD (Nat.shiftRight s 1) ([], [])).2
+      (Nat.beq (Nat.land s 1) 1) := by
+  unfold CFSG.KC.KDense.Y443.words
+  generalize Nat.shiftRight s 1 = k
+  induction l generalizing k with
+  | nil => cases Nat.beq (Nat.land s 1) 1 <;> rfl
+  | cons p l ih =>
+    cases k with
+    | zero => rfl
+    | succ k => exact ih k
+
+end CertificateChecks.KernelKDense

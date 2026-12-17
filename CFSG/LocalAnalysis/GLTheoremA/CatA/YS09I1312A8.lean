@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

@@ -51,7 +51,7 @@ theorem exists_elementaryAbelian_of_nontrivial_kernel_SL2 {p e : ℕ} [Fact p.Pr
       _ ≤ 3 ^ e := Nat.pow_le_pow_right (by norm_num) he
       _ ≤ p ^ e := Nat.pow_le_pow_left hp3 e
   have hQ : CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) F) :=
-    specialLinear_quasisimple_of_card (by omega)
+    ComponentClassification.TBLit.isQuasisimple_sl_two (by omega)
   by_contra hno
   push Not at hno
   have hrank : ∀ E : Subgroup A, IsElementaryAbelian p E → Nat.card E ≤ p ^ 3 := by

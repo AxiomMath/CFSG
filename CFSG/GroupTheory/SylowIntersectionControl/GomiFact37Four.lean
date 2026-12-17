@@ -20,23 +20,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsAlt)
 open CFSG.CGT.PushingUpLit.BHS
 open scoped commutatorElement
 
-private theorem gomiFour_index_fixV_swap_le_two {n : ℕ} {t : Equiv.Perm (Fin n)} (ht : t.IsSwap) :
-    (fixV ((Subgroup.zpowers t).map (coreAct n))).index ≤ 2 := by
-  rw [Subgroup.zpowers_eq_closure]
-  set C := fixV ((Subgroup.closure ({t} : Set (Equiv.Perm (Fin n)))).map (coreAct n)) with hC
-  have hcard := card_le_two_pow_mul_card_fixV ({t} : Set (Equiv.Perm (Fin n)))
-    (by simpa using ht)
-  have htc : Nat.card ({t} : Set (Equiv.Perm (Fin n))) = 1 := by
-    rw [Nat.card_eq_fintype_card]
-    simp
-  rw [htc, pow_one, ← hC] at hcard
-  have hmul := Subgroup.card_mul_index C
-  have hle : Nat.card C * C.index ≤ Nat.card C * 2 := by
-    calc Nat.card C * C.index = Nat.card ↥(coreMod n) := hmul
-      _ ≤ 2 * Nat.card C := hcard
-      _ = Nat.card C * 2 := by rw [mul_comm]
-  exact Nat.le_of_mul_le_mul_left hle Nat.card_pos
-
 variable {W : Type} [CommGroup W] [Finite W]
 
 private theorem gomiFour_normal_of_isAlt {Y L : Subgroup (MulAut W)}
@@ -85,53 +68,11 @@ private theorem gomiFourSecEquiv_act (n : ℕ) (σ : (FFModel.altDn n).Gam)
         (gomiFourSecEquiv n x) := rfl
 
 omit [Finite W] in
-private theorem gomiFour_coreData {H : Subgroup (MulAut W)} {U Z : Subgroup W} {n : ℕ}
-    (hn : Odd n) (h5 : 5 ≤ n) (hH : H ≠ ⊥)
-    (h : (FFModel.altDn n).Realizes H U Z) :
-    ∃ (θ : ↥H ≃* alternatingGroup (Fin n)) (β : ↥U →* coreMod n),
-      Function.Surjective β ∧ β.ker = Z.subgroupOf U ∧
-        ∀ (x : ↥H) (u : ↥U) (hu : (x : MulAut W) (u : W) ∈ U),
-          β ⟨(x : MulAut W) (u : W), hu⟩ = coreAct n (θ x) (β u) := by
-  obtain ⟨θD, βD, hβs, hβk, hβe⟩ := altDn_realizes_data hn h5 hH h
-  let θ : ↥H ≃* alternatingGroup (Fin n) := θD.trans (gomiFourGamEquiv n)
-  let β : ↥U →* coreMod n := (gomiFourSecEquiv n).toMonoidHom.comp βD
-  have hβs' : Function.Surjective β := by
-    intro y
-    obtain ⟨u, hu⟩ := hβs ((gomiFourSecEquiv n).symm y)
-    refine ⟨u, ?_⟩
-    show gomiFourSecEquiv n (βD u) = y
-    rw [hu]
-    exact (gomiFourSecEquiv n).apply_symm_apply y
-  have hβk' : β.ker = Z.subgroupOf U := by
-    ext u
-    change gomiFourSecEquiv n (βD u) = 1 ↔ u ∈ Z.subgroupOf U
-    constructor
-    · intro h
-      have h1 : βD u = 1 := (gomiFourSecEquiv n).injective (by rw [h, map_one])
-      have h2 : u ∈ βD.ker := MonoidHom.mem_ker.mpr h1
-      rwa [hβk] at h2
-    · intro h
-      have h1 : u ∈ βD.ker := by rwa [hβk]
-      have h2 : βD u = 1 := MonoidHom.mem_ker.mp h1
-      exact (gomiFourSecEquiv n).injective (by rw [h2, map_one])
-  refine ⟨θ, β, hβs', hβk', ?_⟩
-  intro x u hu
-  have h' := hβe x u hu
-  have hx : (FFModel.altDn n).act (θD x) (βD u) ∈ (FFModel.altDn n).sec :=
-    h' ▸ (βD ⟨(x : MulAut W) (u : W), hu⟩).2
-  show gomiFourSecEquiv n (βD ⟨(x : MulAut W) (u : W), hu⟩) =
-    coreAct n (θ x) (gomiFourSecEquiv n (βD u))
-  have hsub : βD ⟨(x : MulAut W) (u : W), hu⟩ =
-      ⟨(FFModel.altDn n).act (θD x) (βD u), hx⟩ := Subtype.ext h'
-  rw [hsub]
-  simpa [θ, MulEquiv.trans_apply] using gomiFourSecEquiv_act n (θD x) (βD u) hx
-
-omit [Finite W] in
 private theorem gomiFour_eq_one_of_fix_commV {L : Subgroup (MulAut W)} {n : ℕ} (hn : Odd n)
     (h5 : 5 ≤ n) (hH : L ≠ ⊥)
     (hnat : (FFModel.altDn n).Realizes L (commV L) (gomiWXKer L))
     {l : MulAut W} (hl : l ∈ L) (hfix : ∀ u ∈ commV L, l u = u) : l = 1 := by
-  obtain ⟨θ, β, hβs, -, hβe⟩ := gomiFour_coreData hn h5 hH hnat
+  obtain ⟨θ, β, hβs, -, hβe⟩ := altDn_realizes_coreData hn h5 hH hnat
   have h3 : 3 ≤ n := by omega
   have hcore : coreAct n ((θ ⟨l, hl⟩ : alternatingGroup (Fin n)) : Equiv.Perm (Fin n)) = 1 := by
     refine MulEquiv.ext fun d => ?_
@@ -152,8 +93,8 @@ private theorem gomiFour_eq_one_of_fix_commV {L : Subgroup (MulAut W)} {n : ℕ}
 omit [Finite W] in
 private theorem gomiFour_commSub_commV {L : Subgroup (MulAut W)} {n : ℕ} (h5 : 5 ≤ n)
     (θ : ↥L ≃* alternatingGroup (Fin n)) : commSub (commV L) L = commV L := by
-  have hEq : CFSG.Open.IsQuasisimple ↥L := isQuasisimple_of_mulEquiv' θ.symm
-    (isQuasisimple_alternatingGroup h5)
+  have hEq : CFSG.Open.IsQuasisimple ↥L := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv θ.symm
+    (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
   have hperf : ⁅L, L⁆ = L := by
     have htop : (⊤ : Subgroup ↥L).map L.subtype = L := by
       rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
@@ -172,7 +113,7 @@ private theorem gomiFour_exists_restriction {L : Subgroup (MulAut W)} {n : ℕ} 
           (x : MulAut W) (u : W)) ∧
       L ⊓ centSub (commV L) = ⊥ := by
   have hEst : L ≤ stabSub (commV L) :=
-    Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub L)
+    Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV L)
   have hEcen : L ⊓ centSub (commV L) = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun l hl => ?_
     exact gomiFour_eq_one_of_fix_commV hn h5 hH hnat
@@ -200,7 +141,7 @@ private noncomputable def gomiFourAltNatData {L : Subgroup (MulAut W)} {n : ℕ}
   have htopW : (⊤ : Subgroup ↥(commV L)).map (commV L).subtype = commV L := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hEst : L ≤ stabSub (commV L) :=
-    Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub L)
+    Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV L)
   exact { θ := φE.symm.trans θ
           β := β
           surj := hβs
@@ -288,17 +229,6 @@ private theorem gomiFour_inf_centSub_eq_bot {Y L : Subgroup (MulAut W)} {n : ℕ
     exact h3.symm
   rw [hC, Subgroup.mem_bot] at hyC
   exact hyC
-
-omit [Finite W] in
-private theorem gomiFour_ne_bot_of_isAlt {L : Subgroup (MulAut W)} {n : ℕ} (h3 : 3 ≤ n)
-    (hL : IsAlt ↥L n) : L ≠ ⊥ := by
-  obtain ⟨e⟩ := hL
-  have hnt : Nontrivial (alternatingGroup (Fin n)) :=
-    alternatingGroup.nontrivial_of_three_le_card (by simpa using h3)
-  obtain ⟨a, b, hab⟩ := @exists_pair_ne (alternatingGroup (Fin n)) hnt
-  intro hbot
-  have hsub : Subsingleton ↥L := by rw [hbot]; infer_instance
-  exact hab (e.symm.injective (hsub.elim (e.symm a) (e.symm b)))
 
 omit [Finite W] in
 private theorem gomiFour_subgroupOf_iSup {ι : Type*} {f : ι → Subgroup (MulAut W)}
@@ -395,7 +325,7 @@ private theorem gomiFour_family_mem {Y S L : Subgroup (MulAut W)}
     have haY : a ∈ Y := hSY (hA.1 ha)
     have hYN : Y ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp hLn
-    have haz : a ∈ stabSub (commV L) := normalizer_commV_le_stabSub L (hYN haY)
+    have haz : a ∈ stabSub (commV L) := Quasithin.d321p_normalizer_le_stabSub_commV L (hYN haY)
     have h1 : resHom (commV L) ⟨a, haz⟩ ∈ autSub A (commV L) :=
       mem_autSub.mpr ⟨⟨a, haz⟩, ha, rfl⟩
     rw [hbot] at h1
@@ -426,13 +356,13 @@ private theorem gomiFour_family_setup {Y S L : Subgroup (MulAut W)} {n : ℕ}
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp hLn
   have hSN : S ≤ Subgroup.normalizer (L : Set (MulAut W)) := hSY.trans hYN
   have hSst : ∀ A : Pset S, (A : Subgroup (MulAut W)) ≤ stabSub (commV L) := fun A =>
-    A.2.1.trans (hSN.trans (normalizer_commV_le_stabSub L))
+    A.2.1.trans (hSN.trans (Quasithin.d321p_normalizer_le_stabSub_commV L))
   have hnt : ∀ A ∈ Pset S, ¬ A ≤ centSub (commV L) := fun A hA =>
     gomiFour_not_le_centSub_commV hn h5 hH hnat hLn hLY hSY hC hA
   have hQ : IsPGroup 2 (autSub S (commV L)) := isPGroup_autSub hS2
   have hQN : autSub S (commV L) ≤
       Subgroup.normalizer (autSub L (commV L) : Set (MulAut ↥(commV L))) :=
-    autSub_le_normalizer hSN
+    LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hSN
   have hne : 𝒜.Nonempty := by
     obtain ⟨A₀, hA₀⟩ := hPS
     rw [h𝒜]
@@ -480,7 +410,7 @@ private theorem gomiFour_altFamily {Y S L : Subgroup (MulAut W)} {n : ℕ}
       Subgroup.normalizer (autSub L (commV L) : Set (MulAut ↥(commV L))) :=
     hsup _ hA₀𝒜
   have hNle : autSub Y (commV L) ≤ Subgroup.normalizer
-      (autSub L (commV L) : Set (MulAut ↥(commV L))) := autSub_le_normalizer hYN
+      (autSub L (commV L) : Set (MulAut ↥(commV L))) := LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hYN
   have hNge : Subgroup.normalizer (autSub L (commV L) : Set (MulAut ↥(commV L))) ≤
       autSub Y (commV L) := by
     rw [← hsupA]
@@ -605,7 +535,7 @@ private theorem gomiFour_relIndex_fixV_zpowers_le {Y L : Subgroup (MulAut W)} {n
       fixV ((Subgroup.zpowers (φ ⟨t, htY⟩)).map (coreAct n)) :=
     gomiFour_fixV_map_eq hLn hLY D φ hφ hβbij htY
   have h3 : (fixV ((Subgroup.zpowers (φ ⟨t, htY⟩)).map (coreAct n))).index ≤ 2 :=
-    gomiFour_index_fixV_swap_le_two hswap
+    CGT.PushingUpLit.BHS.index_fixV_swap_le_two hswap
   have hHcard : Nat.card H =
       Nat.card (fixV ((Subgroup.zpowers (φ ⟨t, htY⟩)).map (coreAct n))) := by
     rw [← hH]
@@ -866,14 +796,14 @@ private theorem gomiFour_setup {Y S L : Subgroup (MulAut W)} {n : ℕ}
     (hSY : S ≤ Y) (hS2 : IsPGroup 2 S) (hPS : (Pset S).Nonempty) :
     Nonempty (GomiFourSetup Y S L n) := by
   have h3 : 3 ≤ n := by omega
-  have hH : L ≠ ⊥ := gomiFour_ne_bot_of_isAlt h3 hL
+  have hH : L ≠ ⊥ := ne_bot_of_isAlt h3 hL
   have hNormal : (L.subgroupOf Y).Normal := gomiFour_normal_of_isAlt hLY hLn h5 hL hC
   have hYN : Y ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).mp hNormal
-  have hYst : Y ≤ stabSub (commV L) := hYN.trans (normalizer_commV_le_stabSub L)
+  have hYst : Y ≤ stabSub (commV L) := hYN.trans (Quasithin.d321p_normalizer_le_stabSub_commV L)
   have hYcen : Y ⊓ centSub (commV L) = ⊥ :=
     gomiFour_inf_centSub_eq_bot hn h5 hH hnat hNormal hLY hC
-  obtain ⟨θ, β, hβs, hβk, hβe⟩ := gomiFour_coreData hn h5 hH hnat
+  obtain ⟨θ, β, hβs, hβk, hβe⟩ := altDn_realizes_coreData hn h5 hH hnat
   let D : AltNatData (autSub L (commV L)) n := gomiFourAltNatData hn h5 hH hnat θ β hβs hβk hβe
   obtain ⟨T, -, -, -, -, hψbij, hβbij, hYeqN, hQmax⟩ :=
     gomiFour_altFamily hW hn h5 hH hnat hNormal hLY hSY hS2 hC hPS D
@@ -884,7 +814,7 @@ private theorem gomiFour_setup {Y S L : Subgroup (MulAut W)} {n : ℕ}
 private theorem gomiFour_cycleType_of_isSwap {σ : Equiv.Perm (Fin n)} (hσ : σ.IsSwap) :
     σ.cycleType = {2} := by
   obtain ⟨a, b, hab, rfl⟩ := hσ
-  rw [(Equiv.Perm.isCycle_swap hab).cycleType, Equiv.Perm.card_support_swap hab]
+  rw [(Equiv.Perm.isCycle_swap hab).cycleType, Equiv.Perm.card_supportFinset_swap hab]
 
 private theorem gomiFour_exists_transvection (h : GomiFourSetup Y S L n)
     (hPS : (Pset S).Nonempty) :
@@ -1021,7 +951,7 @@ private theorem gomiFour_offender_ineq_zpowers (h : GomiFourSetup Y S L n)
   rcases Subgroup.eq_bot_or_eq_top_of_prime_card
     (B.subgroupOf (Subgroup.zpowers s)) with hbot | htop
   · have hBbot : B = ⊥ := by rw [hBmap, hbot, Subgroup.map_bot]
-    rw [hBbot, Subgroup.card_bot, one_mul, hcardz, CFSG.Quasithin.B1.fixV_bot, Subgroup.card_top]
+    rw [hBbot, Subgroup.card_bot, one_mul, hcardz, Quasithin.S146zU.UF0.fixV_bot, Subgroup.card_top]
     exact hW
   · have hBtop : B = Subgroup.zpowers s := by
       have h1 : (B.subgroupOf (Subgroup.zpowers s)) =
@@ -1136,7 +1066,7 @@ private theorem gomiFour_gomiCSP_le_ffJ (h : GomiFourSetup Y S L n) :
     isPGroup_autSub (h.hS2.to_le inf_le_left)
   have hTN : autSub (gomiCSP S L) (commV L) ≤
       Subgroup.normalizer (autSub L (commV L) : Set (MulAut ↥(commV L))) :=
-    autSub_le_normalizer ((le_trans inf_le_left h.hSY).trans hYN)
+    LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer ((le_trans inf_le_left h.hSY).trans hYN)
   have hle := h.hQmax (autSub (gomiCSP S L) (commV L)) hT2 hTN
     (gomiFour_fixV_autSub_ffJ_le h)
   intro x hx

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLGraphB
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLSmallGraph3Basic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveClTwoPart
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaSmallCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -104,7 +106,7 @@ theorem u42_pg_index_dvd (R : GL (Fin n) K) :
       rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf,
         CatalogueBGeneralLinear.specialLinearRange_eq_detKernel, MonoidHom.mem_ker]
       rfl
-    rw [h1, CatFC.OmegaSmall.card_subgroupOf_eq_card_inf, inf_comm]
+    rw [h1, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_comm]
   have hrange : d.range ≤ rootsOfUnity 2 K := by
     rintro _ ⟨x, rfl⟩
     rw [mem_rootsOfUnity]

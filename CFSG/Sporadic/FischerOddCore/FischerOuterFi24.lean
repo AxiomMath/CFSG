@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.FischerOddCore.FischerOuterFi24Check
 public import CFSG.Sporadic.FischerOddCore.Fi23LocalComp
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporInputs
 public import CFSG.Sporadic.Fi22.InvCent
@@ -12,6 +11,10 @@ public import CFSG.Sporadic.Fi24.EdgeSwapCert
 public import CFSG.Sporadic.Fi24.Out
 public import CFSG.Sporadic.FischerOddCore.Fi24Cent
 public import CFSG.Sporadic.FischerOddCore.NoCompLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import Certificates.Certificate2333
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
 
 public noncomputable section
 
@@ -35,7 +38,7 @@ theorem component_transport {X Y : Type*} [Group X] [Group Y] (K : Subgroup X) (
     (e : K ≃* L) {B : Subgroup K} (hB : IsComponent B) :
     ∃ B' : Subgroup L, IsComponent B' ∧
       Nat.card (B ⧸ Subgroup.center B) = Nat.card (B' ⧸ Subgroup.center B') :=
-  ⟨_, (component_quotient_mulEquiv e hB).1, (component_quotient_mulEquiv e hB).2⟩
+  ⟨_, (ONOddCore.component_card_of_mulEquiv e hB).1, (ONOddCore.component_card_of_mulEquiv e hB).2⟩
 
 theorem component_restrict {X : Type*} [Group X] (K L : Subgroup X) (hLK : L ≤ K)
     {B : Subgroup K} (hB : IsComponent B) (hBL : ∀ b ∈ B, (b : X) ∈ L) :
@@ -44,13 +47,7 @@ theorem component_restrict {X : Type*} [Group X] (K L : Subgroup X) (hLK : L ≤
   have hBL' : B ≤ L.subgroupOf K := fun b hb => Subgroup.mem_subgroupOf.2 (hBL b hb)
   obtain ⟨B', hB', hc⟩ := component_transport (L.subgroupOf K) L
     (Subgroup.subgroupOfEquivOfLe hLK) (component_overgroup hB hBL')
-  exact ⟨B', hB', (card_quotient_center_mulEquiv (Subgroup.subgroupOfEquivOfLe hBL').symm).trans hc⟩
-
-theorem conj_commute_conj {G : Type*} [Group G] (g x y : G) (h : x * y = y * x) :
-    g * x * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * x * g⁻¹) := by
-  calc g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    _ = g * (y * x) * g⁻¹ := by rw [h]
-    _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
+  exact ⟨B', hB', (card_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hBL').symm).trans hc⟩
 
 end Transport
 
@@ -270,14 +267,14 @@ theorem mem_triCent {a b c : R} {g : J} :
   toFun g := ⟨h * g * h⁻¹, by
     obtain ⟨h1, h2, h3⟩ := mem_triCent.1 g.2
     rw [mem_triCent, map_mul, map_mul, map_inv]
-    exact ⟨conj_commute_conj (jR h) (jR (g : J)) a h1, conj_commute_conj (jR h) (jR (g : J)) b h2,
-      conj_commute_conj (jR h) (jR (g : J)) c h3⟩⟩
+    exact ⟨conj_comm_of (jR h) (jR (g : J)) a h1, conj_comm_of (jR h) (jR (g : J)) b h2,
+      conj_comm_of (jR h) (jR (g : J)) c h3⟩⟩
   invFun g := ⟨h⁻¹ * g * h, by
     obtain ⟨h1, h2, h3⟩ := mem_triCent.1 g.2
     have key : ∀ {x : R}, jR (g : J) * (jR h * x * (jR h)⁻¹) =
         jR h * x * (jR h)⁻¹ * jR (g : J) → jR (h⁻¹ * g * h) * x = x * jR (h⁻¹ * g * h) := by
       intro x hx
-      have := conj_commute_conj (jR h)⁻¹ (jR (g : J)) (jR h * x * (jR h)⁻¹) hx
+      have := conj_comm_of (jR h)⁻¹ (jR (g : J)) (jR h * x * (jR h)⁻¹) hx
       rw [map_mul, map_mul, map_inv]
       calc (jR h)⁻¹ * jR (g : J) * jR h * x =
           (jR h)⁻¹ * jR (g : J) * (jR h)⁻¹⁻¹ * ((jR h)⁻¹ * (jR h * x * (jR h)⁻¹) * (jR h)⁻¹⁻¹) := by
@@ -303,7 +300,7 @@ theorem fo24Triple_facts {Rt : Table} {r : R} (hR : Rep 306936 Rt r) {u : Array 
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨-, -⟩, hu3⟩, hcomm⟩, hprod⟩ := h
   have hu' : ∀ i < 3, u[i]! < 306936 ∧ ap Rt u[i]! = u[i]! := fun i hi => by
-    have := allIn_eq_true.1 hu3 i (Nat.zero_le _) hi
+    have := KS.PK.mth_allIn_iff.1 hu3 i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     exact this
   set F := (Array.range nPts).filter fun i => ap Rt i == i with hFdef
@@ -363,7 +360,7 @@ theorem fo24Triple_facts {Rt : Table} {r : R} (hR : Rep 306936 Rt r) {u : Array 
     intro k hk
     obtain ⟨j, hj, hjk⟩ := hFfull k hk
     have h1 : (fo24Cls k F == F) = (k.val == u[0]! || k.val == u[1]! || k.val == u[2]!) := by
-      have := allIn_eq_true.1 hcomm j (Nat.zero_le _) hj
+      have := KS.PK.mth_allIn_iff.1 hcomm j (Nat.zero_le _) hj
       rw [beq_iff_eq, hjk] at this
       exact this
     rw [hmemK]
@@ -375,7 +372,7 @@ theorem fo24Triple_facts {Rt : Table} {r : R} (hR : Rep 306936 Rt r) {u : Array 
     ?_, hfixk, fun k hk l hl => (hrow k).1 ((htest k (hfixk k hk)).2 hk) l hl,
     fun k hk hc => (htest k hk).1 ((hrow k).2 hc)⟩
   refine fi24_rep_unique hR fun x hx => ?_
-  have := allIn_eq_true.1 hprod x (Nat.zero_le _) hx
+  have := KS.PK.mth_allIn_iff.1 hprod x (Nat.zero_le _) hx
   simp only [beq_iff_eq] at this
   rw [← hk₁, ← hk₂, ← hk₃] at this
   rw [rep_fo24Cls k₃ x hx, rep_fo24Cls k₂ _ (idx_lt (cls k₃) hx),
@@ -401,7 +398,7 @@ theorem fo24_triple_perm {r : R} {K : Set (Fin 306936)}
     have e2 := CFSG.Sporadic.Fi24.cls_smul_R c (c⁻¹ • l)
     rw [smul_inv_smul] at e2
     rw [CFSG.Sporadic.Fi24.cls_smul_R, e2]
-    exact conj_commute_conj c (cls k) (cls (c⁻¹ • l)) h1
+    exact conj_comm_of c (cls k) (cls (c⁻¹ • l)) h1
 
 end Triple
 
@@ -494,16 +491,16 @@ theorem triCent_component {k₁ k₂ k₃ : Fin 306936} (hne : k₁ ≠ k₂ ∧
     fun hab e => hab (CFSG.Sporadic.Fi24.cls_injective (mul_left_cancel (mul_right_cancel e)))
   have hx : jR h * cls k₂ * (jR h)⁻¹ ∈ LocalClass D24 tR :=
     ⟨hmemD k₂, by rw [← hh]; exact hne' hne.1.symm,
-      by rw [← hh]; exact conj_commute_conj (jR h) (cls k₂) (cls k₁) h21⟩
+      by rw [← hh]; exact conj_comm_of (jR h) (cls k₂) (cls k₁) h21⟩
   have hy : jR h * cls k₃ * (jR h)⁻¹ ∈ LocalClass D24 tR :=
     ⟨hmemD k₃, by rw [← hh]; exact hne' hne.2.1.symm,
-      by rw [← hh]; exact conj_commute_conj (jR h) (cls k₃) (cls k₁) h31⟩
+      by rw [← hh]; exact conj_comm_of (jR h) (cls k₃) (cls k₁) h31⟩
   have e : ↥(triCent (cls k₁) (cls k₂) (cls k₃)) ≃*
       ↥(triCent tR (jR h * cls k₂ * (jR h)⁻¹) (jR h * cls k₃ * (jR h)⁻¹)) :=
     (triCentConj h (cls k₁) (cls k₂) (cls k₃)).trans (MulEquiv.subgroupCongr (by rw [hh]))
   obtain ⟨B', hB', hc⟩ := component_transport _ _ e hB
   rw [hc]
-  exact triCent_tR_component hx hy (conj_commute_conj (jR h) (cls k₂) (cls k₃) h23)
+  exact triCent_tR_component hx hy (conj_comm_of (jR h) (cls k₂) (cls k₃) h23)
     (hne' hne.2.2) hB'
 
 end Star
@@ -541,10 +538,10 @@ theorem conjJ_surjective : Function.Surjective CFSG.Sporadic.Fi24.conjJ :=
 @[expose] def fi24CJConj (c r : R) : fi24CJ r ≃* fi24CJ (c * r * c⁻¹) where
   toFun g := ⟨CFSG.Sporadic.Fi24.conjJ c g, by
     rw [mem_fi24CJ, CFSG.Sporadic.Fi24.jR_conjJ]
-    exact conj_commute_conj c (jR (g : J)) r (mem_fi24CJ.1 g.2)⟩
+    exact conj_comm_of c (jR (g : J)) r (mem_fi24CJ.1 g.2)⟩
   invFun g := ⟨CFSG.Sporadic.Fi24.conjJ c⁻¹ g, by
     rw [mem_fi24CJ, CFSG.Sporadic.Fi24.jR_conjJ]
-    have h := conj_commute_conj c⁻¹ (jR (g : J)) (c * r * c⁻¹) (mem_fi24CJ.1 g.2)
+    have h := conj_comm_of c⁻¹ (jR (g : J)) (c * r * c⁻¹) (mem_fi24CJ.1 g.2)
     rwa [show c⁻¹ * (c * r * c⁻¹) * c⁻¹⁻¹ = r by group] at h⟩
   left_inv g := Subtype.ext (CFSG.Sporadic.Fi24.jR_injective (by
     show jR (CFSG.Sporadic.Fi24.conjJ c⁻¹ (CFSG.Sporadic.Fi24.conjJ c g)) = jR g
@@ -578,15 +575,15 @@ theorem fi24CJ_tR_component {B : Subgroup (fi24CJ tR)} (hB : IsComponent B) :
 
 theorem fi24D_mul_tR_mem :
     fi24D * tR ∈ D24 :=
-  fo24_facts.1
+  Certificates.certificate2333.1
 
 theorem fi24U2T_triple :
     TripleFacts (fi24U2 * tR) :=
-  fo24_facts.2.1
+  Certificates.certificate2333.2.1
 
 theorem fi24U3T_triple :
     TripleFacts (fi24U3 * tR) :=
-  fo24_facts.2.2
+  Certificates.certificate2333.2.2
 
 theorem fi24CJ_DT_component {B : Subgroup (fi24CJ (fi24D * tR))} (hB : IsComponent B) :
     Nat.card (B ⧸ Subgroup.center B) = 4089470473293004800 := by

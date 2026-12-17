@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S4TwoInput
 public import CFSG.CGT.Timmesfeld75.Main
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 

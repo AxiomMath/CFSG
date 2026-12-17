@@ -22,6 +22,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
 import CFSG.GroupTheory.ThompsonIndexTwo
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEnd43H
 import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -94,7 +97,7 @@ theorem false_of_kSylow
       exact fun s hs => mem_centralizer_singleton_iff.mpr (hcent s hs)⟩
   rcases hHS G hnab M hMtop a ha2 hTa hfix with ⟨M', hM'⟩ | ⟨n, -, ⟨e⟩⟩
   · obtain ⟨-, ⟨hAe, hA8⟩, -⟩ := hrun
-    obtain ⟨V, hVA, hV4⟩ := exists_le_card_four hAe.isPGroup (by omega)
+    obtain ⟨V, hVA, hV4⟩ := LocalAnalysis.WeakClosure81.exists_subgroup_card_four hAe.isPGroup (by omega)
     have hJ1 : J ≠ ⊥ := by
       intro hJb
       have hd : Nat.card (↥J ⧸ Open.fusionZStar ↥J) ∣ Nat.card ↥J :=
@@ -125,7 +128,7 @@ theorem false_of_zOne_normal
   have ha2 : orderOf a = 2 := hU3.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set M : Subgroup G := normalizer (W : Set G) with hM
   have hgs : GSMaximalSetting G a J := ⟨hsimple, hnab, hK, hUo, ha2, hJa, hJc, hmax,
     GrS5.three_le_pRank_of_l34 hL34, Sol78.not_psp4_of_l34 hL34, Or.inl ⟨hL34, hset.1⟩⟩
@@ -143,7 +146,7 @@ theorem false_of_zOne_normal
   have haK : a ∈ coreActionKernel K := GrS4.mem_coreActionKernel_of_singleComponentSetting hMax hs
   have hCn : T ≤ normalizer ((T ⊓ coreActionKernel K : Subgroup G) : Set G) := by
     intro t ht
-    refine GrS4.mem_normalizer_of_map_le_self ?_
+    refine mem_normalizer_of_map_le ?_
     rintro _ ⟨y, hy, rfl⟩
     exact mem_inf.mpr ⟨mul_mem (mul_mem ht (mem_inf.mp hy).1) (inv_mem ht),
       UnbalancedLayer.conj_mem_coreActionKernel (hKN (hTsyl.1 ht)) (mem_inf.mp hy).2⟩
@@ -153,7 +156,7 @@ theorem false_of_zOne_normal
     rw [h, mem_bot] at haC
     rw [haC, orderOf_one] at ha2
     exact absurd ha2 (by norm_num)
-  obtain ⟨z, hzC, hz2, hzc⟩ := GrS4.exists_center_involution_of_normal hT2 inf_le_left hCn hCne
+  obtain ⟨z, hzC, hz2, hzc⟩ := exists_involution_center hT2 inf_le_left hCn hCne
   obtain ⟨hzT, hzK⟩ := mem_inf.mp hzC
   have haz : a * z = z * a := hzc a haT
   have hzx : z * x = x * z := (hzc x hxT).symm
@@ -167,7 +170,7 @@ theorem false_of_zOne_normal
   have hTC : T ≤ centralizer ({z} : Set G) := fun t ht =>
     mem_centralizer_singleton_iff.mpr (hzc t ht)
   have hTNL : T ≤ normalizer (L : Set G) := hTC.trans hCzN
-  have hLper : ⁅L, L⁆ = L := commutator_eq_of_isPComponent hLz hLc
+  have hLper : ⁅L, L⁆ = L := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLz hLc
   have hU3' : GSUnbalancingTriple z x L :=
     unbalancing_orbit_containment_transfer hU3 hz2 haz hzx hzN (mem_coreActionKernel.mp hzJ).2
       hLz hLc (hTL.trans le_sup_left)

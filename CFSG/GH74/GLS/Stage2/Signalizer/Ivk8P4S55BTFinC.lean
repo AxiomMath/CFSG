@@ -8,6 +8,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTO2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinDefs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrImg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,11 +19,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Bg
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ABGLocalTools
-
-theorem commutator_subgroupOf_eq {A : Type*} [Group A] {C B : Subgroup A} (hCB : C ≤ B)
-    (hC : ⁅C, C⁆ = C) : ⁅C.subgroupOf B, C.subgroupOf B⁆ = C.subgroupOf B := by
-  apply Subgroup.map_injective B.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hCB, hC]
 
 theorem cellV_of_finCellA (hL31 : Lemma31Narrow) (hRes : ResB)
     {F : (Y : Type) → [Group Y] → Prop}
@@ -50,7 +48,7 @@ theorem cellV_of_finCellA (hL31 : Lemma31Narrow) (hRes : ResB)
   set ψ : ↥N →* MulAut (↥J ⧸ center ↥J) := actJ J with hψ
   have hIperf : ⁅((barIn H I).subgroupOf N).map ψ, ((barIn H I).subgroupOf N).map ψ⁆ =
       ((barIn H I).subgroupOf N).map ψ := by
-    rw [← Subgroup.map_commutator, commutator_subgroupOf_eq hIN hIp]
+    rw [← Subgroup.map_commutator, perfect_subgroupOf hIN hIp]
   have hIne : ((barIn H I).subgroupOf N).map ψ ≠ ⊥ := by
     intro hbot
     apply hnc
@@ -82,11 +80,11 @@ theorem cellV_of_finCellA (hL31 : Lemma31Narrow) (hRes : ResB)
   have hIX : ((barIn H I).subgroupOf N).map ψ ≤
       normalizer ((((barIn H P).subgroupOf N).map ψ : Subgroup _) : Set (MulAut _)) := by
     rintro _ ⟨⟨x, hxN⟩, hx, rfl⟩
-    apply mem_normalizer_map_br ψ
-    apply mem_normalizer_subgroupOf
+    apply map_mem_normalizer ψ
+    apply ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem
     have hx' : x ∈ barIn H I := hx
     obtain ⟨i, hi, rfl⟩ := hx'
-    exact mem_normalizer_map_br ν (mem_normalizer_subgroupOf (hd.i.norm_P hi))
+    exact map_mem_normalizer ν (ComponentClassification.UnbalancedLayer.mem_normalizer_subgroupOf_of_mem (hd.i.norm_P hi))
   exact hfin p hp hp2 _ _ hXp hXne hIne hIperf hIX
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT

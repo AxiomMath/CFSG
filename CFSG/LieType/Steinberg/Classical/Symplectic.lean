@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.Classical.Symplectic.Unipotent
 public import CFSG.LieType.Steinberg.PartBAssembly
 public import CFSG.LieType.Steinberg.Presentation
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public noncomputable section
 
@@ -46,11 +47,6 @@ theorem natAbs_commC_one_two {α β : Fin n → ℤ} (hα : α ∈ roots (isFini
     (ht.trans (by rw [toStd_add', toStd_nsmul', hr', hs, add_comm])) ?_
   rw [hs, hr', add_comm]
   exact toStd_add_ne_zero hαβ
-
-private theorem isUnit_of_natAbs_eq_one {z : ℤ} (h : z.natAbs = 1) : IsUnit (z : F) := by
-  rcases Int.natAbs_eq_iff.1 h with rfl | rfl
-  · simp
-  · simp
 
 theorem rankTwo (hn : 2 ≤ n) {O : CommOrder (Φ n F)}
     {C : (Fin n → ℤ) → (Fin n → ℤ) → ℕ × ℕ → ℤ} (hC : CommutatorFormula (x n F) O C)

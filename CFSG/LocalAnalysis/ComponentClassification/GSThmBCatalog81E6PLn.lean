@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4StabOrd
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem card_dvd_of_nonsquare [Finite F] (A : GL (Fin 4) F) (ν : Fˣ)
     rw [MonoidHom.mem_ker]
     exact h1
   have hSL : Nat.card (SpecialLinearGroup (Fin 2) E) = Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) := by
-    rw [card_SL_two, hE, ← pow_mul]
+    rw [card_specialLinearGroup_two, hE, ← pow_mul]
   have hcard : Nat.card (commutator C) ∣ Nat.card F ^ 2 * (Nat.card F ^ 4 - 1) := by
     rw [← Subgroup.card_map_of_injective hφinj, ← hSL,
       Nat.card_congr (SpecialLinearGroup.toGLKerEquiv).toEquiv]

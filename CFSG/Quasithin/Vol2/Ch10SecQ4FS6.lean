@@ -50,7 +50,7 @@ theorem relIndex_centralizer_le_sixteen {K : Subgroup G} (hKs : IsShort2 K)
   have h4 : (Subgroup.centralizer ({q} : Set G)).relIndex Q =
       (Subgroup.centralizer ({q} : Set G)).relIndex (blockU K) := by
     refine relIndex_centralizer_eq_of_commutator hq3' hQ2 hUQ
-      (hQK.trans (le_normalizer_blockU K)) (le_normalizer_blockU K hqK) fun y hy => ?_
+      (hQK.trans (C1GN.le_normalizer_blockU' K)) (C1GN.le_normalizer_blockU' K hqK) fun y hy => ?_
     rw [blockU, Subgroup.commutator_comm]
     have := Subgroup.commutator_mem_commutator hqK hy
     rwa [commutatorElement_def] at this

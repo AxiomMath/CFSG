@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.A38c5Ker
 public import CFSG.Quasithin.EmptyFaithful.A38c5Aut
 public import CFSG.Quasithin.EmptyFaithful.SBc5OrthDefs
 public import CFSG.Quasithin.EmptyFaithful.SBc5Common
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -85,7 +86,7 @@ theorem input32Four_of_residue (h113 : StageLemma14113) (hPre : Input32Preamble)
   have ha₂ZS : a₂ ∈ ZS153 T M V₁ := (hZS a₂).2 (Or.inr (Or.inr (Or.inl rfl)))
   have ha₂S : a₂ ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) := ha₂ZS.2
   have hLC : L ≤ Subgroup.centralizer ((ZS153 T M V₁ ⊓ V₁ : Subgroup G) : Set G) :=
-    h3.le.trans (oPrimeResidualOf_le 3 _)
+    h3.le.trans (oPrimeResidualOf_le1516 3 _)
   have hLa₁ : ∀ l ∈ L, a₁ * l = l * a₁ := fun l hl =>
     Subgroup.mem_centralizer_iff.mp (hLC hl) a₁ ⟨ha₁ZS, ha₁V⟩
   set K : Subgroup G := L ⊓ Subgroup.centralizer (ZS153 T M V₁ : Set G) with hKdef
@@ -99,8 +100,8 @@ theorem input32Four_of_residue (h113 : StageLemma14113) (hPre : Input32Preamble)
         (Subgroup.mem_centralizer_iff.mp hz.2 s hs).symm
     have hsN : s ∈ Subgroup.normalizer
         (Subgroup.centralizer (ZS153 T M V₁ : Set G) : Set G) :=
-      B2F.le_normalizer_centralizer (S := Subgroup.centralizer (ZS153 T M V₁ : Set G))
-        (V := ZS153 T M V₁) (Subgroup.centralizer_le_normalizer _) hsC
+      B6.le_normalizer_centralizer (H := Subgroup.centralizer (ZS153 T M V₁ : Set G))
+        (E := ZS153 T M V₁) (Subgroup.centralizer_le_normalizer _) hsC
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hIL (hSI hs), hsN⟩
   let f₁ := convHom (V := UI153 T I) hel I hIU
   let f₂ := convHom (V := UL153 T I L) hUe I hIN

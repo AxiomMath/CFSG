@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,11 +16,6 @@ open CFSG.LieType.BorelTits
 theorem perm3_conj_gens : ∀ a b : Equiv.Perm (Fin 3),
     (a ≠ 1 ∧ a ^ 2 = 1 ∧ b ≠ 1 ∧ b ^ 2 = 1 ∧ a ≠ b) → ∃ y : Equiv.Perm (Fin 3),
       y * Equiv.swap 0 1 * y⁻¹ = a ∧ y * Equiv.swap 1 2 * y⁻¹ = b := by
-  decide +kernel
-
-theorem perm3_words_swap : ∀ x : Equiv.Perm (Fin 3), x = 1 ∨ x = Equiv.swap 0 1 ∨
-    x = Equiv.swap 1 2 ∨ x = Equiv.swap 0 1 * Equiv.swap 1 2 ∨
-    x = Equiv.swap 1 2 * Equiv.swap 0 1 ∨ x = Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 0 1 := by
   decide +kernel
 
 theorem perm3_center : ∀ x : Equiv.Perm (Fin 3), x * Equiv.swap 0 1 = Equiv.swap 0 1 * x →
@@ -37,7 +34,7 @@ theorem perm3_aut_inner (σ : Equiv.Perm (Fin 3) ≃* Equiv.Perm (Fin 3)) :
       fun h => h12 (σ.injective (h.trans (map_one σ).symm)), hsq _ (by decide),
       fun h => hne (σ.injective h)⟩
   refine ⟨y, fun x => ?_⟩
-  rcases perm3_words_swap x with rfl | rfl | rfl | rfl | rfl | rfl
+  rcases perm_words x with rfl | rfl | rfl | rfl | rfl | rfl
   · simp
   · exact hy1.symm
   · exact hy2.symm
@@ -115,7 +112,7 @@ theorem nonempty_autI_equiv_perm3 {G : Type} [Group G] [Finite G] {H T V : Subgr
       have hτN : τ ∈ Subgroup.normalizer (L₀ : Set (MulAut (IntMod V hV))) := by
         refine A4.mem_normalizer_of_conj_mem fun ψ' hψ' => ?_
         exact hnorm τ ((autI_mono hV hT.1) hτ) ψ' hψ'
-      obtain ⟨ψ'', hψ'', he⟩ := pow_mem_mul_of_normalizes hψ hτN (2 ^ b)
+      obtain ⟨ψ'', hψ'', he⟩ := exists_pow_eq_mul hψ hτN (2 ^ b)
       rw [hτb, mul_one, ← hc] at he
       refine ⟨b, Subtype.ext ?_⟩
       show (c : MulAut (IntMod V hV)) ^ 2 ^ b = 1

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Uniq.Graph
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -90,12 +91,6 @@ omit hcd in
 theorem Pair.nu_eq_conj (f : X) : d * c * f * c * d = d * c * f * (d * c)⁻¹ := by
   rw [mul_inv_rev, Pair.inv_eq hP hd, Pair.inv_eq hP hc]
   group
-
-theorem Pair.conj_mul_left : d * c * d * (d * c)⁻¹ = c := by
-  rw [← Pair.nu_eq_conj hP hd hc]
-  calc d * c * d * c * d = d * (c * d * c) * d := by group
-    _ = d * (d * c * d) * d := by rw [Pair.mul_mul_eq hP hc hd hcd]
-    _ = c := Pair.mul_mul_mul_mul hP hd c
 
 theorem Pair.conj_mul_mul : d * c * (d * c * d) * (d * c)⁻¹ = d := by
   rw [← Pair.nu_eq_conj hP hd hc]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FW
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5Even7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -136,7 +137,7 @@ theorem fix_or_fix_of_alt7_four_ch615 {V : Type} [CommGroup V] [Finite V]
   have h5 := Even7.eq_five_of_gen_ch615 (hDimg R₁ h1S) (himgA R₁) (hne R₁ h1S h1F h1ne)
     (hsolv R₁ h1F h1s) (hDimg R₂ h2S) (himgA R₂) (hne R₂ h2S h2F h2ne) (hsolv R₂ h2F h2s) hgen'
   set ψ : ↥F →* MulAut ↥W := resAct_ch615 F W hW with hψ
-  have hcardF : Nat.card ↥F = 2520 := by rw [Nat.card_congr e.toEquiv, Even7.card_alt]
+  have hcardF : Nat.card ↥F = 2520 := by rw [Nat.card_congr e.toEquiv, card_alt7]
   have hfixR : ∀ R : Subgroup (MulAut V), R ≤ F → img R = Even7.Lm 5 →
       ∀ w, (∀ s ∈ S, s w = w) → ∀ x ∈ R, x w = w := by
     intro R hRF hR w hw x hx
@@ -215,7 +216,7 @@ theorem false_of_case1_alt_seven_four_ch615 (c : Cx615C G T M L V H n)
     have : IsSimpleGroup ↥(alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   have hdl := dLemmaFacts_of_smallAlt_ch615 hs
-    (CFSG.Quasithin.InternalSec.exists_noncomm_of_isQuasisimple hq) (Or.inl ⟨7, by norm_num, ⟨e⟩⟩)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq) (Or.inl ⟨7, by norm_num, ⟨e⟩⟩)
   have hS := c.isSylowTwoOf_genFitting_ch615 hU
   obtain ⟨α, π, hπ⟩ := h4
   have h16 : Nat.card ↥(commV (quasithinGenFitting (ffJ (autI hU (borelL T L ⊔ H))))) = 16 := by

@@ -3,17 +3,11 @@ module
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 @[expose] public section
 
 namespace CFSG.LayerAbelianSylow
-
-private theorem perfect_hom_to_commutative_eq_one {Q : Type*} [Group Q] [Group.IsPerfect Q]
-    {A : Type*} [CommGroup A] (f : Q →* A) : f = 1 := by
-  rw [← MonoidHom.ker_eq_top_iff]
-  refine eq_top_iff.mpr ?_
-  rw [← (inferInstance : Group.IsPerfect Q).commutator_eq_top]
-  exact Group.Abelianization.commutator_le_ker f
 
 theorem center_eq_bot_and_three_dvd {X : Type} [Group X] [Finite X] (hO : pPrimeCore 3 X = ⊥)
     (hab : ∀ P : Sylow 3 X, ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) {K : Subgroup X}

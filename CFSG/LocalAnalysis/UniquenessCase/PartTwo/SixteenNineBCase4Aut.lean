@@ -15,37 +15,11 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private lemma s16n9b_case4_aut_stab_of_map_eq {W : Subgroup T} {φ : MulAut T}
-    (h : W.map φ.toMonoidHom = W) : φ ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := φ.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : φ u ∈ W.map φ.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rw [h] at hu'
-    exact hu'
-
-private lemma s16n9b_case4_aut_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-private lemma s16n9b_case4_aut_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 private lemma s16n9b_case4_aut_two_pow_dParam {p : ℕ} (hp : p = 3 ∨ p = 7) :
     2 ^ dParam p = p + 1 := by
   rcases hp with rfl | rfl
-  · rw [s16n9b_case4_aut_dParam_three]; norm_num
-  · rw [s16n9b_case4_aut_dParam_seven]; norm_num
+  · rw [s16n9b_dParam_three]; norm_num
+  · rw [s16n9b_dParam_seven]; norm_num
 
 theorem s16n9b_case4_aut_index_le {p : ℕ} (hp : p = 3 ∨ p = 7) (hT : ∀ t : T, t ^ 2 = 1)
     {Y : Subgroup T} (hY : rk ↥Y = dParam p) {F : Subgroup (MulAut T)} (hF : IsElemAbelian p F)
@@ -56,7 +30,7 @@ theorem s16n9b_case4_aut_index_le {p : ℕ} (hp : p = 3 ∨ p = 7) (hT : ∀ t :
   have hprime : p.Prime := by rcases hp with rfl | rfl <;> norm_num
   have hcardY : Nat.card ↥Y = p + 1 := by
     rw [card_eq_two_pow hT Y, hY, s16n9b_case4_aut_two_pow_dParam hp]
-  have hFY' : F ≤ stabSub Y := fun f hf => s16n9b_case4_aut_stab_of_map_eq (hFY f hf)
+  have hFY' : F ≤ stabSub Y := fun f hf => s16e_twoO_mem_stabSub (hFY f hf)
   have hle : Nat.card (autSub F Y) ≤ p := by
     let S : Set ↥Y := {y | y ≠ 1}
     have hcardS : Fintype.card S = p - 1 + 1 := by
@@ -165,8 +139,8 @@ theorem s16n9b_case4_aut_norm7 (hT : ∀ t : T, t ^ 2 = 1) {Y : Subgroup T} (hY 
   by_contra hcon
   push Not at hcon
   obtain ⟨q, hqQ, y, hyY, hqy⟩ := hcon
-  have hQY' : Q ≤ stabSub Y := fun q hq => s16n9b_case4_aut_stab_of_map_eq (hQY q hq)
-  have hφY' : φ ∈ stabSub Y := s16n9b_case4_aut_stab_of_map_eq hφY
+  have hQY' : Q ≤ stabSub Y := fun q hq => s16e_twoO_mem_stabSub (hQY q hq)
+  have hφY' : φ ∈ stabSub Y := s16e_twoO_mem_stabSub hφY
   have hcardY : Nat.card ↥Y = 8 := by
     rw [card_eq_two_pow hT Y, hY]; norm_num
   have h2Y : ∀ v : ↥Y, v * v = 1 := by

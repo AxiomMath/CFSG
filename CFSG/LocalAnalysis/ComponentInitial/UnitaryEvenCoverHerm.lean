@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryEvenCoverModel
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem herm_decomp' {B : Matrix (Fin r) (Fin r) K} (hB : IsHerm h B) :
     B = ∑ k, single k k (B k k) + ∑ p ∈ binaryUpperPairs r, offH h p.1 p.2 (B p.1 p.2) := by
   have hB' := isHerm_iff'.mp hB
   ext x y
-  rw [Matrix.add_apply, MatrixExtension.sum_single_diag_apply, upperSum_offH_apply]
+  rw [Matrix.add_apply, sum_single_diag_apply, upperSum_offH_apply]
   rcases lt_trichotomy x y with hxy | rfl | hxy
   · rw [ite_eq_right hxy.ne, ite_eq_left hxy, zero_add]
   · rw [ite_eq_left rfl, ite_eq_right (lt_irrefl x), ite_eq_right (lt_irrefl x), add_zero]
@@ -95,9 +96,9 @@ theorem torusF_congr_offH (d : Fin r → Kˣ) (hd : ∀ k, h.bar (d k : K) = d k
     congr 1
     funext k
     exact hd k
-  rw [hdiag, offH, Matrix.mul_add, Matrix.add_mul, MatrixExtension.diagonal_mul_single',
-    MatrixExtension.diagonal_mul_single', MatrixExtension.single_mul_diagonal',
-    MatrixExtension.single_mul_diagonal', offH, map_mul, map_mul, hd i, hd j]
+  rw [hdiag, offH, Matrix.mul_add, Matrix.add_mul, diagonal_mul_single',
+    diagonal_mul_single', single_mul_diagonal',
+    single_mul_diagonal', offH, map_mul, map_mul, hd i, hd j]
   congr 1 <;> congr 1 <;> ring
 
 omit [CharP K 2] in
@@ -110,7 +111,7 @@ theorem torusF_congr_single (d : Fin r → Kˣ) (hd : ∀ k, h.bar (d k : K) = d
     congr 1
     funext l
     exact hd l
-  rw [hdiag, MatrixExtension.diagonal_mul_single', MatrixExtension.single_mul_diagonal']
+  rw [hdiag, diagonal_mul_single', single_mul_diagonal']
   congr 1
   ring
 

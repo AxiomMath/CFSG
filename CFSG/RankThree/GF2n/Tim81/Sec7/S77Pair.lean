@@ -218,7 +218,7 @@ private theorem exists_conj_eq_sylowRoots (hS : Sec7Hyp M V n f) (h74 : Sec7.Stm
       Nat.card (conjSubgroup g (sylowRoots (gammaL V) (gammaAt V) S₁)) := by
     rw [hSR G (gammaL V) (gammaAt V) f (n + 2) hS.one_le
         (by have := hS.four_le; omega) hS.two_le (hS.isSUImage_gammaL h76U) S₀ |>.2.2.1,
-      card_conjSubgroup,
+      Stroth80.natCard_conjSubgroup,
       hSR G (gammaL V) (gammaAt V) f (n + 2) hS.one_le
         (by have := hS.four_le; omega) hS.two_le (hS.isSUImage_gammaL h76U) S₁ |>.2.2.1]
   have hE₁eq : conjSubgroup g (sylowRoots (gammaL V) (gammaAt V) S₁) =
@@ -253,7 +253,7 @@ private theorem normalizes_sylowRoots (hS : Sec7Hyp M V n f) (h74 : Sec7.Stmt74 
     rw [show Subgroup.normalizer (sylowRoots (gammaL V) (gammaAt V) S₀ : Set G) =
         conjSubgroup g (Subgroup.normalizer
           (sylowRoots (gammaL V) (gammaAt V) S₁ : Set G)) by
-      rw [← hE₁eq, normalizer_conjSubgroup]]
+      rw [← hE₁eq, Stroth80.normalizer_conj_aux]]
     exact h
   have hHnorm : hOf M V g ≤
       Subgroup.normalizer (sylowRoots (gammaL V) (gammaAt V) S₀ : Set G) :=
@@ -300,7 +300,7 @@ theorem Sec7Hyp.stmt77b (hS : Sec7Hyp M V n f) (h74 : Sec7.Stmt74 M V)
         exact hPgM
       have h2 := conjSubgroup_mono (g := g⁻¹) h1
       rw [conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one,
-        ← normalizer_conjSubgroup] at h2
+        ← Stroth80.normalizer_conj_aux] at h2
       exact h2
     have hEeq : conjSubgroup g⁻¹ V = V :=
       hS.sec5.eq_of_Pc_le_normalizer ⟨g⁻¹, Subgroup.mem_top g⁻¹, rfl⟩ hPN

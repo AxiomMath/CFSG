@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.DceSPCover
 public import CFSG.Certificates.Kernel.DceSPWalk
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

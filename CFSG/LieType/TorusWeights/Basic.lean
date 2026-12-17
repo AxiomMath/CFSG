@@ -4,6 +4,8 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -55,19 +57,6 @@ theorem wtChar_sub (a b : Fin n → ZMod (Nat.card Kˣ)) (t : Fin n → Kˣ) :
   rw [sub_eq_add_neg, wtChar_add, wtChar_neg, div_eq_mul_inv]
 
 omit [CharP K 2] in
-private theorem units_pow_val_intCast (x : Kˣ) (m : ℤ) :
-    x ^ ((m : ZMod (Nat.card Kˣ)).val) = x ^ m := by
-  have hdec : ((m : ZMod (Nat.card Kˣ)).val : ℤ) + (Nat.card Kˣ : ℤ) *
-      (m / (Nat.card Kˣ : ℤ)) = m := by
-    rw [show ((m : ZMod (Nat.card Kˣ)).val : ℤ) = m % (Nat.card Kˣ : ℤ) from
-      ZMod.val_intCast m]
-    exact Int.emod_add_mul_ediv m (Nat.card Kˣ)
-  rw [← zpow_natCast]
-  conv_rhs => rw [← hdec]
-  rw [zpow_add, zpow_mul, show x ^ (Nat.card Kˣ : ℤ) = 1 from by
-    rw [zpow_natCast, pow_card_eq_one'], one_zpow, mul_one]
-
-omit [CharP K 2] in
 private theorem units_pow_val_natCast (x : Kˣ) (m : ℕ) :
     x ^ ((m : ZMod (Nat.card Kˣ)).val) = x ^ m := by
   simp
@@ -115,14 +104,6 @@ theorem wtProj_apply (a : Fin n → ZMod (Nat.card Kˣ)) (x : X) :
     wtProj h ρ a x = ∑ t : Fin n → Kˣ, ((wtChar a t)⁻¹ : K) • ρ (h t) x := by
   rw [wtProj]
   exact LinearMap.sum_apply _ _ x
-
-theorem natCard_units_cast_eq_one : ((Nat.card Kˣ : ℕ) : K) = 1 := by
-  classical
-  have hq : ((Nat.card K : ℕ) : K) = 0 := by
-    rw [Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero K
-  have h1 : 1 ≤ Nat.card K := Nat.one_le_iff_ne_zero.mpr Nat.card_pos.ne'
-  rw [Nat.card_units, Nat.cast_sub h1, hq, zero_sub, CharTwo.neg_eq, Nat.cast_one]
 
 omit [Finite K] [CharP K 2] in
 private theorem prod_ite_eq_one {α : Type*} [DecidableEq α] (f : Fin n → α) (z : α) :
@@ -331,15 +312,6 @@ theorem finrank_eq_sum_finrank_wtSpace [FiniteDimensional K X] :
   rw [← (LinearEquiv.ofBijective (DirectSum.coeLinearMap _) h).finrank_eq,
     Module.finrank_directSum]
 
-theorem odd_natCard_units : Odd (Nat.card Kˣ) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hq⟩ := FiniteField.card K 2
-  rw [Nat.card_units, Nat.card_eq_fintype_card, hq]
-  obtain ⟨j, hj⟩ : ∃ j : ℕ, (f : ℕ) = j + 1 := ⟨(f : ℕ) - 1, by have := f.pos; omega⟩
-  rw [hj, pow_succ]
-  have hp : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  exact ⟨2 ^ j - 1, by omega⟩
-
 omit [CharP K 2] in
 theorem wtChar_eq_one_iff {a : Fin n → ZMod (Nat.card Kˣ)} :
     (∀ t, wtChar a t = 1) ↔ a = 0 := by
@@ -474,7 +446,7 @@ theorem quad_eq_zero_of_mem_wtSpace {Q : QuadraticForm K X}
     have hi : a i + a i = 0 := by
       simpa using congrFun h i
     exact (ZMod.add_self_eq_zero_iff_eq_zero (n := Nat.card Kˣ)
-      (odd_natCard_units (K := K))).mp hi
+      (CGT.PushingUpLit.A78Sp4.odd_card_units (K := K))).mp hi
   have hne : ∃ t : Fin n → Kˣ, wtChar (a + a) t ≠ 1 := by
     by_contra h
     push Not at h

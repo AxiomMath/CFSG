@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcF4Classes
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -15,23 +17,11 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem eq_zero_or_eq_one_of_card_two (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  classical
-  by_contra h
-  rw [not_or] at h
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have := Fintype.ofFinite K
-  have h3 : ({0, 1, c} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [Ne.symm h.1]), Finset.card_pair (Ne.symm h.2)]
-  have hle := Finset.card_le_univ ({0, 1, c} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at hle
-  omega
-
 theorem torusGroup_eq_bot_of_card_two
     (hK : Nat.card K = 2) (τ : Tag) : torusGroup τ K = ⊥ := by
   rw [torusGroup, Subgroup.closure_eq_bot_iff]
   rintro _ ⟨⟨i, t⟩, rfl⟩
-  have ht : t = 1 := Units.ext ((eq_zero_or_eq_one_of_card_two hK (t : K)).resolve_left t.ne_zero)
+  have ht : t = 1 := Units.ext ((eq_zero_or_eq_one_of_card hK (t : K)).resolve_left t.ne_zero)
   subst ht
   show torusElt τ K i 1 ∈ ({1} : Set (ModGL τ K))
   rw [torusElt_one]
@@ -124,7 +114,7 @@ theorem zx_t_subset
     (by norm_num) (by decide +kernel) (mul_right_cancel hconj)
   subst hc
   rw [f4x_zero, one_mul] at hcd
-  rcases eq_zero_or_eq_one_of_card_two hK d with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
   · exact Or.inl (Subtype.ext (by rw [← hcd, f4x_zero]; rfl))
   · exact Or.inr (Subtype.ext (by rw [← hcd, coe_f4Rep_singleton]))
 
@@ -158,7 +148,7 @@ theorem zx_u_subset
     (by norm_num) (by decide +kernel) (mul_left_cancel hconj)
   subst hd
   rw [f4x_zero, mul_one] at hcd
-  rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
   · exact Or.inl (Subtype.ext (by rw [← hcd, f4x_zero]; rfl))
   · exact Or.inr (Subtype.ext (by rw [← hcd, coe_f4Rep_singleton]))
 
@@ -176,8 +166,8 @@ theorem zx_tu_subset
   have hcomm : f4x K 44 1 * f4x K 47 1 = f4x K 47 1 * f4x K 44 1 :=
     (commute_f4x_of_f4CollComm_eq_nil (K := K) (p := 44) (q := 47)
       ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (fun _ => by decide) 1 1).eq
-  rcases eq_zero_or_eq_one_of_card_two hK c with rfl | rfl <;>
-    rcases eq_zero_or_eq_one_of_card_two hK d with rfl | rfl
+  rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl <;>
+    rcases eq_zero_or_eq_one_of_card hK d with rfl | rfl
   · exact Or.inl (Subtype.ext (by rw [← hcd, f4x_zero, f4x_zero, one_mul]; rfl))
   · exact Or.inr (Or.inl (Subtype.ext (by rw [← hcd, f4x_zero, one_mul, coe_f4Rep_singleton])))
   · exact Or.inr (Or.inr (Or.inl (Subtype.ext (by
@@ -265,7 +255,7 @@ theorem zx_v_subset
     decide
   have hg4 : (g : ModGL .F4 K) =
       f4x K 41 (c 41) * f4x K 44 (c 44) * f4x K 45 (c 45) * f4x K 47 (c 47) := by
-    rw [hc, ← list_prod_map_filter_of_eq_one f4PosList
+    rw [hc, ← classDescent_prod_map_filter f4PosList
       (fun i => decide (i ∈ ([41, 44, 45, 47] : List ℕ))) _ (fun i hi hne => by
         rcases hcover i hi hne with h | rfl | rfl
         · rw [h0 i h, f4x_zero]
@@ -308,8 +298,8 @@ theorem zx_v_subset
     Subtype.ext (coe_f4Rep_singleton 41)
   have h45 : f4Rep K [45] = ⟨f4x K 45 1, pinnedX_mem_adjointGroup _ _⟩ :=
     Subtype.ext (coe_f4Rep_singleton 45)
-  rcases eq_zero_or_eq_one_of_card_two hK (c 41) with h1 | h1 <;>
-    rcases eq_zero_or_eq_one_of_card_two hK (c 45) with h2 | h2 <;> rw [h1, h2] at hg4
+  rcases eq_zero_or_eq_one_of_card hK (c 41) with h1 | h1 <;>
+    rcases eq_zero_or_eq_one_of_card hK (c 45) with h2 | h2 <;> rw [h1, h2] at hg4
   · exact Or.inl (Subtype.ext (by rw [hg4, f4x_zero, f4x_zero, one_mul]; rfl))
   · exact Or.inr (Or.inr (Or.inl (Subtype.ext (by rw [hg4, f4x_zero, one_mul, h45]))))
   · exact Or.inr (Or.inl (Subtype.ext (by rw [hg4, f4x_zero, mul_one, h41])))

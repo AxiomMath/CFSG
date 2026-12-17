@@ -26,7 +26,7 @@ theorem triple_odd_core_eq_pair_intersection [Finite G]
     (CFSG.oddCore (triplePointStabilizer H z beta)).map
         (triplePointStabilizer H z beta).subtype =
       pairOddCore H beta ⊓ triplePointStabilizer H z beta := by
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   exact generatedPairGrowth_triple_odd_core_eq_intersection h S hzS hzcenter hbeta ht
 
 theorem triple_odd_core_eq_opposite_pair_intersection [Finite G]

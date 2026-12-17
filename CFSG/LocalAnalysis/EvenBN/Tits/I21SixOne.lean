@@ -6,6 +6,7 @@ import CFSG.Holt.TwoGroups
 import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28F
 import CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution
 import CFSG.Holt.Fixed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,8 +15,7 @@ namespace CFSG.LocalAnalysis.EvenBN.Tits.I21.SixOne
 open Subgroup CFSG.Open CFSG.LocalAnalysis.EvenBN.Tits
 open CFSG.Holt (cyclic_or_dihedral_or_semidihedral_or_quaternion_of_no_normal_four)
 open CFSG.GH74.GLS.Th2.R714Dsd (card_centralizer_le_four_of_model)
-open CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution
-  (eq_of_orderOf_eq_two_of_isCyclic eq_of_orderOf_eq_two_of_quaternion)
+open CFSG.GF2Type.Aschbacher1976Full.LeafUniqueInvolution (eq_of_orderOf_eq_two_of_quaternion)
 
 variable {G : Type} [Group G] {t u : G}
 
@@ -164,7 +164,7 @@ theorem exists_normal_four (h : SecTwoHyp G t u) {P : Subgroup G} (hP : IsPGroup
   have ht1 : tP ≠ 1 := fun h1 => h.t_ne_one (by rw [← htP, h1]; rfl)
   rcases hG with hcyc | ⟨m, hm, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩ | ⟨n, -, ⟨e⟩⟩
   · have := hcyc
-    exact htz (eq_of_orderOf_eq_two_of_isCyclic htP2 hzP2)
+    exact htz (eq_of_orderOf_eq_two_of_cyclic htP2 hzP2)
   · exact hcent (card_centralizer_le_four_of_model zP tP hzc hz2 hz1 ht2 ht1 htz h8
       (Or.inl ⟨m, hm, ⟨e⟩⟩))
   · exact hcent (card_centralizer_le_four_of_model zP tP hzc hz2 hz1 ht2 ht1 htz h8

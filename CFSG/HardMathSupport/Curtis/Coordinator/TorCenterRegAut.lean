@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterAut
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Regular
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitCycle
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

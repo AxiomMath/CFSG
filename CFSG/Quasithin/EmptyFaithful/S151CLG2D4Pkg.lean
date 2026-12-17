@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151CLG2Map
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieD4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsG24Good
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.QuasithinUnique.Vol2Native.A312L
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 set_option linter.unusedSectionVars false
-
-theorem two_le_of_four_le_pow_two {m : ℕ} (h : 4 ≤ 2 ^ m) : 2 ≤ m := by
-  by_contra hm
-  have : m ≤ 1 := by omega
-  have : 2 ^ m ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) this
-  omega
 
 section D4
 
@@ -37,7 +32,7 @@ theorem rank2Levi_fixed {t : TwistTag} {K : Type} [Field K] [Finite K] [CharP K 
     have : Fintype ↥(orbitField t K σ.toRingHom a) := Fintype.ofFinite _
     obtain ⟨n, -, hn⟩ := FiniteField.card ↥(orbitField t K σ.toRingHom a) 2
     exact ⟨n, by rw [Nat.card_eq_fintype_card]; exact hn⟩
-  have hm2 : 2 ≤ m := two_le_of_four_le_pow_two (hm ▸ h4)
+  have hm2 : 2 ≤ m := two_le_of_four_le_pow (hm ▸ h4)
   obtain ⟨g, hg, hker⟩ := exists_levi_hom_fixed σ a hU (exists_finset_card_four h4)
   exact ⟨↥(orbitField t K σ.toRingHom a), inferInstance, inferInstance, inferInstance, m, hm, hm2,
     g, hg, hker⟩

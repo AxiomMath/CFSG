@@ -11,10 +11,6 @@ namespace A5
 private instance instDecEqPermFin5' : DecidableEq (Equiv.Perm (Fin 5)) := fun a b =>
   decidable_of_iff (∀ i : Fin 5, a i = b i) ⟨Equiv.ext, fun h i => congrArg (fun e => e i) h⟩
 
-private instance instDecMemA5' :
-    DecidablePred (fun σ : Equiv.Perm (Fin 5) => σ ∈ alternatingGroup (Fin 5)) :=
-  Equiv.Perm.sign.decidableMemKer
-
 set_option maxHeartbeats 0 in
 theorem card_inv_three : ∀ x : A, (x ^ 3 = 1 ∧ x ≠ 1) →
     (Finset.univ.filter (fun f : A => f ^ 2 = 1 ∧ f ≠ 1 ∧ f * x * f⁻¹ = x⁻¹)).card = 3 := by

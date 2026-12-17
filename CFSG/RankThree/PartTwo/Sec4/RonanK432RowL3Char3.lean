@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3Char3List
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3Char3Outer
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.Item49Small
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,15 +17,12 @@ theorem outerRow_projSL_three_gf_nine : OuterRow (projSL 3 (GaloisField 3 2)) :=
     (CFSG.RankThree.PartTwo.Sec4.Item49Small.not_three_dvd_card_outer_projSL (n := 3) (e := 2)
       (by norm_num) (by norm_num) (by norm_num))
 
-theorem nat_card_galoisField_three_two : Nat.card (GaloisField 3 2) = 9 :=
-  (GaloisField.card 3 2 (by norm_num)).trans (by norm_num)
-
 theorem goodRow_projSL_three_gf_nine : GoodRow (projSL 3 (GaloisField 3 2)) :=
-  ⟨listRow_projSL_three_char_three (le_of_eq nat_card_galoisField_three_two.symm),
+  ⟨listRow_projSL_three_char_three (le_of_eq card_galoisField_three_two.symm),
     outerRow_projSL_three_gf_nine⟩
 
 theorem goodRow_projSL_three_gf_twentyseven : GoodRow (projSL 3 (GaloisField 3 3)) :=
-  ⟨listRow_projSL_three_char_three (by rw [nat_card_galoisField_three_three]; norm_num),
+  ⟨listRow_projSL_three_char_three (by rw [card_galoisField_three_three]; norm_num),
     outerRow_projSL_three_gf_twentyseven⟩
 
 theorem rowOf_projSL_three_gf_nine : RowOf (projSL 3 (GaloisField 3 2)) := by

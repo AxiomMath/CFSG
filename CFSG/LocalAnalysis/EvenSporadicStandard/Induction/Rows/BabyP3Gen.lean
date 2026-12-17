@@ -1,21 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CentralLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Induction
 
 open Subgroup CFSG.EvenSporadicStandard.Induction.Hyp
-
-theorem eq_one_or_eq_of_mem_zpowers_mul_self {Y : Type*} [Group Y] {c x : Y} (hc : c * c = 1)
-    (hx : x ∈ zpowers c) : x = 1 ∨ x = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hc, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hc, one_zpow, one_mul]
 
 section Gen
 
@@ -208,7 +201,7 @@ theorem fixes_of_aut_conj (M : Subgroup Y) {c : Y} (hc2 : c * c = 1)
       calc y * (g * g) = (g * (g * y * g⁻¹) * g⁻¹) * (g * g) := by rw [h2]
         _ = (g * g) * y := by group
     rw [hcent] at hcen
-    rcases eq_one_or_eq_of_mem_zpowers_mul_self hc2 hcen with h | h
+    rcases mem_zpowers_involution hc2 hcen with h | h
     · exact h
     · exact absurd h (hsq g)
   obtain ⟨A, hAM, hAg, hAsq, hAcomm, hA8⟩ : ∃ A : Subgroup Y, A ≤ M ∧

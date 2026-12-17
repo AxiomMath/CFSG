@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverLevi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -47,11 +48,6 @@ theorem commutatorElement_swapAll_torusElt (d : Fin r → Kˣ) :
 theorem torusElt_mem_orthogonalGroup (d : Fin r → Kˣ) :
     torusElt r K d ∈ TauCeti.QuadraticMap.orthogonalGroup (quadPlus r K) :=
   posBorel_le_orthogonalGroup (torusElt_mem_posBorel d)
-
-theorem eq_of_mul_self_eq_mul_self [CharP K 2] {a b : K} (h : a * a = b * b) : a = b := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h' : (a - b) ^ 2 = 0 := by linear_combination h + b * (b - a) * h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h')
 
 theorem torusElt_mem_orthElementaryGroup [CharP K 2] [Finite K] (hr : 3 ≤ r) (d : Fin r → Kˣ) :
     torusElt r K d ∈ orthElementaryGroup (quadPlus r K) := by

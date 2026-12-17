@@ -33,7 +33,7 @@ theorem exists_second_point_aux {A : Type*} [Group A] [Finite A] (hA27 : Nat.car
       have h4 : s c = σ₁⁻¹ (σ₂ c) := by rw [hs]; rfl
       rw [h4, ← hk, map_zpow]
       simp
-    exact fix_of_mem_zpowers s (hH3 s hsH) hc3 h3
+    exact Ronan138S.apply_eq_of_mem_zpowers_of_pow_three s (hH3 s hsH) hc3 h3
   have hσc : s (σ c) = σ c := by
     have := congrArg (fun τ : MulAut A => τ c) (hHc s hsH σ hσH)
     simpa [hsc] using this
@@ -132,7 +132,7 @@ theorem second_point {A : Subgroup G} {c : G} {L : Subgroup G} {d : G} {K : Subg
       change ((σ dA : A) : G) ∈ Subgroup.zpowers ((dA : A) : G)
       rw [hwσ σ hσ dA, hdA]
       exact (Subgroup.mem_normalizer_iff.mp (h.NA (hwN σ hσ)) d).mp (Subgroup.mem_zpowers d)
-    exact fix_of_mem_zpowers σ (hH3 σ hσ) hdA3 hmem
+    exact Ronan138S.apply_eq_of_mem_zpowers_of_pow_three σ (hH3 σ hσ) hdA3 hmem
   have hfin : (omegaA A).Finite := Set.finite_of_ncard_ne_zero (by rw [h.ncard]; norm_num)
   have hlt : (omegaA A).ncard <
       ((oThreeWStar A : Subgroup (MulAut A)) : Set (MulAut A)).ncard := by

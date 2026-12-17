@@ -32,11 +32,6 @@ theorem ρ_inclusion_mem_img (hJX : J₂ ≤ X) (j : ↥J₂) :
     lin.ρ (Subgroup.inclusion hJX j) ∈ lin.img J₂ :=
   Subgroup.mem_map.mpr ⟨Subgroup.inclusion hJX j, Subgroup.mem_subgroupOf.mpr j.2, rfl⟩
 
-omit [Finite G] in
-theorem mem_blockQ_of_mem_pCore {J : Subgroup G} {j : ↥J} (hj : j ∈ CFSG.pCore 2 ↥J) :
-    (j : G) ∈ blockQ J :=
-  Subgroup.mem_map.mpr ⟨j, hj, rfl⟩
-
 end TheoremG
 
 namespace TildeULin

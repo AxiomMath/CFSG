@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAVi2
 public import CFSG.Quasithin.Vol2.Ch11SecB21J
 public import CFSG.Quasithin.Vol2.Ch11SecBBasic
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts24
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem VM_le_T (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) : VM T L I ≤ T :=
   have hTS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hyp.normal
   exact (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hR.1 hR.2.1
-    (B2F.isPGroup_of_isElemAbelian hR.2.2.1)).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hTS)
+    (G92.isPGroup_two_of_elem hR.2.2.1)).trans (pCoreOf_le_of_isSylowTwoOf hTS)
 
 theorem VM_ne_bot (hyp : Hyp11 G T L I n) : VM T L I ≠ ⊥ := fun h =>
   fsuV_ne_bot hyp (le_bot_iff.mp (h ▸ le_conjClosure _ _))
@@ -58,7 +59,7 @@ theorem sup_le_normalizer_VM (hyp : Hyp11 G T L I n) :
 theorem normalizer_VM_le (h331 : Stmt3_3_1) (h1103 : Stmt11_0_3) (hyp : Hyp11 G T L I n) :
     Subgroup.normalizer (VM T L I : Set G) ≤ Subgroup.normalizer (L : Set G) :=
   normalizer_le_of_isPGroup h331 hyp
-    (B2F.isPGroup_of_isElemAbelian (isTwoReducedIn_VM h1103 hyp).2.2.1) (VM_ne_bot hyp)
+    (G92.isPGroup_two_of_elem (isTwoReducedIn_VM h1103 hyp).2.2.1) (VM_ne_bot hyp)
     (sup_le_normalizer_VM hyp)
 
 theorem hypE61_VM (h331 : Stmt3_3_1) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)

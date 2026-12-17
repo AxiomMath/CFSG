@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9H51
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H56
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H57
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H59
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -162,7 +164,7 @@ theorem b0KNonquasi_of
       rw [hφ, toModO2_coe, toModO2_coe, ← map_inv, ← map_mul, ← map_mul]
       rfl
     have hφw : φ w = w :=
-      SL2Inv.fix_of_inf_eq_bot hp2 e (SL2Inv.inf_oddCore_eq_bot hRp) φ hφR hwR hw2 hw1
+      SL2Inv.fix_of_inf_eq_bot hp2 e (OddTranspositions.PartThree.Nine.inf_oddCore_eq_bot_of_isPGroup hRp) φ hφR hwR hw2 hw1
     have hmap := SL2Inv.map_le_of_fix hsup' hK'p hwc hC φ hφw
     have hle : K.map (MulAut.conj b).toMonoidHom ≤ K ⊔ pCoreOf 2 M₁ := by
       rintro _ ⟨k, hk, rfl⟩
@@ -178,9 +180,9 @@ theorem b0KNonquasi_of
       simp only [MulEquiv.coe_toMonoidHom]
       rw [hφ, toModO2_coe, ← map_inv, ← map_mul, ← map_mul]
       rfl
-    exact SL2Inv.le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
+    exact le_of_le_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M₁)
       (pCoreOf_le_normalizer_K cfg) hle (by rw [← Subgroup.map_commutator, hKp])
   intro b hb
-  exact mem_normalizer_of_map_le (hconj b hb) (hconj b⁻¹ (Subgroup.inv_mem _ hb))
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (hconj b hb) (hconj b⁻¹ (Subgroup.inv_mem _ hb))
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

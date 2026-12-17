@@ -34,13 +34,6 @@ theorem exists_conj_mem_of_two_element {K S₀ : Subgroup X} [K.Normal] (hK : Od
   rw [h2]
   exact S₀.mul_mem (S₀.mul_mem hs h1) (S₀.inv_mem hs)
 
-omit [Finite X] in
-theorem isPGroup_zpowers_of_pow {y : X} {n : ℕ} (hy : y ^ (2 ^ n) = 1) :
-    IsPGroup 2 (zpowers y) := by
-  have : orderOf y ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hy
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 this
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers]; exact hk)
-
 end LiftThroughOdd
 
 theorem ncard_image_of_fibers_two {α β : Type*} (f : α → β) {A : Set α} (hA : A.Finite)

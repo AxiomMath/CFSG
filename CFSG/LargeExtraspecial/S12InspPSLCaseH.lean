@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S12Elim
 public import CFSG.LargeExtraspecial.S12InspPSLLbar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -199,7 +203,7 @@ theorem eq_one_or_eq_of_fix_H (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z *
         have : h₀ = P.c + P.c := by
           calc h₀ = (h₀ - P.c) + P.c := (sub_add_cancel h₀ P.c).symm
             _ = P.c + P.c := by rw [← h]
-        rw [this, self_add_self]
+        rw [this, f2_add_self]
         exact zero_mem _
     obtain ⟨ψ, hψ, hψ1⟩ := exists_functional hnot
     obtain ⟨x, hx, hxw⟩ := P.lift ψ (h₀ - P.c) (P.W.sub_mem hh₀H.1 P.hc)
@@ -245,7 +249,7 @@ theorem eq_one_or_eq_of_comm_le (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z
     rcases h with h | h
     · rw [← sub_eq_zero.mp h]
     · rw [show ((ℓ⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w + P.c by
-        rw [← h, sub_eq_add', ← add_assoc, self_add_self, zero_add],
+        rw [← h, e_sub, ← add_assoc, f2_add_self, zero_add],
         polar_add_left, hw'c, add_zero]
   have h0 : (ℓ : S.Qt ≃ₗ[ZMod 2] S.Qt) w' - w' ∈ P.W ⊓ P.W' :=
     ⟨hmem, P.W'.sub_mem (P.apply_mem' hℓX hw') hw'⟩

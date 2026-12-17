@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A706f
 public import CFSG.Quasithin.EmptyFaithful.S145Facts
 public import CFSG.Quasithin.H13.L32A706d
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -50,7 +51,7 @@ theorem false_of_caseI (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : 
   have hL1H := Setting147.l1H' S
   have hRT : R ≤ T := Setting147.R1_le_T S
   have hRH : R ≤ H := hRT.trans hTH
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_le151 S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have h2 := (relIndex_l1_T S h1222 h1332 h1334).2
   have hOR : pCoreOf 2 (l1 T L V) ≤ R := pCoreOf_l1_le_R1 S h1332
   have hρX : ∀ x : ↥H, ρ x ∈ X := fun x =>
@@ -263,10 +264,10 @@ theorem false_of_caseI (S : Setting147 G T L V H) (h1222 : Stmt12_2_2) (h1332 : 
     exact eq_inv_of_mul_eq_one_left h1
   have hlfix : fixV (Subgroup.zpowers (ρ ⟨l₀, hl₀H⟩)) = ⊥ := by
     refine eq_bot_iff.mpr fun w hw => ?_
-    rw [mem_fixV_zpowers_iff] at hw
+    rw [mem_fixV_zpowers_iff_apply] at hw
     exact rho_fix_eq_one S h1222 h1332 h1334 h91 hHL hl₀ hl₀O w hw
   have hYQ : pCoreOf 2 Y = Y ⊓ pCoreOf 2 H := S152Y.pCoreOf_eq_inf_of_normalizer hYH hHY
-  obtain ⟨y₀, hy₀Y, hy₀O⟩ := IsConcreteLE.exists_of_lt hYlt
+  obtain ⟨y₀, hy₀Y, hy₀O⟩ := exists_mem_notMem_of_lt hYlt
   have hyp : ρ ⟨y₀, hYH hy₀Y⟩ ^ p = 1 := by
     rw [← map_pow]
     refine (FixR.rho_eq_one_iff h91 _).mpr ?_

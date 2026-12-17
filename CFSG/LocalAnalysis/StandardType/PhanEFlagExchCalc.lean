@@ -48,7 +48,7 @@ private theorem q2cFX_jShift_smul (c : K) (v : Fin 4 → K) :
     jShift K f (c • v) = sg K f c • jShift K f v := by
   funext i; fin_cases i <;> simp [jShift, map_mul]
 
-private theorem q2cFX_jShiftInv_smul (c : K) (v : Fin 4 → K) :
+public theorem q2cFX_jShiftInv_smul (c : K) (v : Fin 4 → K) :
     jShiftInv K f (c • v) = sg K f c • jShiftInv K f v := by
   funext i; fin_cases i <;> simp [jShiftInv, map_mul]
 

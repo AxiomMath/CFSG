@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAux
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMModAug
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -95,7 +97,7 @@ theorem qTwoLMH_faithful {m : ℕ} (h3 : 3 ∣ m) {V : Type} [Group V]
     by_contra hcon
     push Not at hcon
     exact hne (Equiv.ext hcon)
-  obtain ⟨c, hca, hcσa, hcσia⟩ := qTwoLMH_exists_ne_three (by omega : 4 ≤ m) a (σ a) (σ⁻¹ a)
+  obtain ⟨c, hca, hcσa, hcσia⟩ := CFSG.exists_ne_three (by omega : 4 ≤ m) a (σ a) (σ⁻¹ a)
   have hσia : σ⁻¹ a ≠ a := by
     intro hcon
     exact ha (by
@@ -182,7 +184,7 @@ theorem qTwoLMH_fix_swap_card {m : ℕ} (h3 : 3 ∣ m) {V : Type} [Group V]
       intro y
       obtain ⟨c, rfl⟩ : ∃ c, ofAdd c = y := ⟨toAdd y, rfl⟩
       rw [Subgroup.mem_zpowers_iff]
-      exact ⟨(c.val : ℤ), by rw [zpow_natCast, qTwoLMH_ofAdd_one_pow, ZMod.natCast_zmod_val]⟩
+      exact ⟨(c.val : ℤ), by rw [zpow_natCast, ofAdd_one_pow_nat, ZMod.natCast_zmod_val]⟩
     have hmem : ofAdd (1 : ZMod 3) ∈ ψ.range := by
       refine ⟨rootV (p := 3) b a, ?_⟩
       show ofAdd (crd (rootV (p := 3) b a) a - crd (rootV (p := 3) b a) b) = ofAdd 1

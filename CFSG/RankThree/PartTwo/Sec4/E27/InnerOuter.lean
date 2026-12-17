@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.E27.Core
 public import CFSG.RankThree.PartTwo.Sec4.E27.HyperOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -9,31 +11,12 @@ open CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.CTP 
 
 namespace CFSG.RankThree.PartTwo.Sec4.E27
 
-theorem centralizer_range_conj_eq_bot {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Subgroup.centralizer (((MulAut.conj : X →* MulAut X).range : Subgroup (MulAut X)) :
-      Set (MulAut X)) = ⊥ := by
-  have hinj := conj_injective_of_center_bot hZ
-  rw [eq_bot_iff]
-  intro φ hφ
-  rw [Subgroup.mem_centralizer_iff] at hφ
-  rw [Subgroup.mem_bot]
-  ext x
-  have h := hφ (MulAut.conj x) ⟨x, rfl⟩
-  have h3 : (MulAut.conj x * φ) = MulAut.conj x * φ := rfl
-  have h4 : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-    ext y
-    simp [MulAut.mul_apply, MulAut.conj_apply]
-  have h5 : MulAut.conj (φ x) = MulAut.conj x := by
-    rw [← h4, ← h]
-    group
-  simpa using hinj h5
-
 theorem seitz27_of_inner_outer {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     (hinner : ∀ E : Subgroup X, IsElemAbelian 3 E → Nat.card E = 27 →
       HyperGen 3 (⊤ : Subgroup X) E)
     (hF : FieldAutData X 3) (hP : FixPlaneGen X 3) : Seitz27 X := by
   intro E hE hEc
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set K : Subgroup (MulAut X) := (MulAut.conj : X →* MulAut X).range with hK
   by_cases hin : E ≤ K
   ·
@@ -85,7 +68,7 @@ theorem seitz27_of_inner_outer {X : Type} [Group X] [Finite X] (hZ : Subgroup.ce
     have hF' : FieldAutData K 3 := hF.of_mulEquiv e.symm Nat.prime_three
     have hP' : FixPlaneGen K 3 := hP.of_mulEquiv e.symm Nat.prime_three
     have : Finite (MulAut X) := inferInstance
-    have h := hyperGen_of_fieldAutData_outer (centralizer_range_conj_eq_bot hZ) hF' hP' hE hEc hin
+    have h := hyperGen_of_fieldAutData_outer (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hZ) hF' hP' hE hEc hin
     exact seitzHyperGamma_eq_top_of_hyperGen hZ E h
 
 end CFSG.RankThree.PartTwo.Sec4.E27

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.ASG2Natural
 public import CFSG.Quasithin.EmptyFaithful.LRed6Hat
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2
 public import CFSG.Quasithin.Background.SmithC27RTypeU33
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,7 +44,7 @@ theorem isHatA6Block_of_case6 {M T L : Subgroup G} (h : PUHyp M T L) (h6 : MS93C
   have hHhat : IsHat ↥(autI hV L) ↥(alternatingGroup (Fin 6)) := by
     obtain ⟨K, hK, hKf, Γ₀, -, -, hhat, -, π, hπ⟩ := h6
     have hinj : Function.Injective π :=
-      FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     exact IsHat.of_mulEquiv (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩) hhat
   obtain ⟨hfix, hirr⟩ := H13.hatA6SixIrreducible (IntMod (Vq M L) hV) IntMod.sq_eq_one hcard
     (autI hV L) (isPerfect_autI h hV) hHhat.2.1 hHhat.2.2
@@ -67,9 +68,9 @@ theorem isG2Block_of_case10_partial
   have hPSU : IsPSU 3 3 1 ↥(autI hV L) := by
     obtain ⟨K, _, _, hK, π, hπ⟩ := id h10
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-    have : CharP K 2 := H13.charP_two_of_natCard_two hK2
+    have : CharP K 2 := charP_two_of_card_two hK2
     have hinj : Function.Injective π :=
-      FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
+      FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ (Subgroup.commutator_le_self _)) hπ
     exact SmithC27.isPSU_of_equiv_g2Derived hK2 (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm
   have hcard : Nat.card (IntMod (Vq M L) hV) = 64 := by
     obtain ⟨e, -⟩ := B42U33.exists_equiv_of_g2NaturalDerived h10

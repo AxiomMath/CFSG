@@ -72,7 +72,7 @@ public theorem commutator_le_piCoreOf_compl_of_centralizes_fitting_of_twoCore_bo
   let B0 : Subgroup (↥F) := piCore πᶜ (↥F)
   have hFnil : Group.IsNilpotent (↥F) := by
     dsimp [F]
-    exact fittingSubgroupOf_isNilpotent M
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent M
   have : Group.IsNilpotent (↥F) := hFnil
   have : A0.Normal := by dsimp [A0]; exact piCore_normal_local π
   have : B0.Normal := by dsimp [B0]; exact piCore_normal_local πᶜ

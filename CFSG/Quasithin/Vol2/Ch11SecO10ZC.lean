@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO10X
 public import CFSG.Quasithin.Vol2.Ch11SecO10Y
 public import CFSG.Quasithin.Vol2.Ch11SecO10G
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -100,11 +101,11 @@ theorem map_lOf_eq_fix2 (hNV : N ≤ normalizer (V : Set G)) (hN : ∀ n ∈ N, 
   set φ : ↥L₁ →* Perm (Fin 7) := ρ.comp (Subgroup.inclusion hLN) with hφ
   have hle : CFSG.pCore 2 ↥L₁ ≤ φ.ker := by
     intro o ho
-    rw [← SecD.pCoreOf_subgroupOf, mem_subgroupOf] at ho
+    rw [← subgroupOf_pCoreOf_eq, mem_subgroupOf] at ho
     exact (coordRep_eq_one_iff ψ hNV hN _).2 (hC1 ho)
   set φ' := QuotientGroup.lift (CFSG.pCore 2 ↥L₁) φ hle with hφ'
   have : CharP K₀ 2 := KGNat.charP_two_of_card (by norm_num) hK₀
-  have := isSimpleGroup_sl2_two (F := K₀) (by rw [hK₀]; norm_num)
+  have := isSimpleGroup_SL_two_of_charTwo (K := K₀) (by rw [hK₀]; norm_num)
   have : IsSimpleGroup (↥L₁ ⧸ CFSG.pCore 2 ↥L₁) := e₁.isSimpleGroup
   have hinj : Function.Injective φ' := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ'.ker with h | h

@@ -4,6 +4,12 @@ public import CFSG.Certificates.Kernel.Orders.Cert
 public import Certificates.Data.Kernel.Spor.Bytes
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Char
+import CFSG.Shared.Blueprint.NativeSporadic
 
 public section
 
@@ -17,57 +23,11 @@ open CFSG.KC.Ord
 private theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
 
-private theorem rawAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
-private theorem strictN_eqO (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem char_beqO (c d : Char) : (c == d) = (c.toNat == d.toNat) := by
-  apply Bool.eq_iff_iff.mpr
-  rw [beq_iff_eq, beq_iff_eq]
-  constructor
-  · intro h
-    rw [h]
-  · intro h
-    exact Char.ext (UInt32.toNat_inj.mp h)
-
-private theorem char_leO (c d : Char) : (c ≤ d) ↔ c.toNat ≤ d.toNat := UInt32.le_iff_toNat_le
-
 private noncomputable def dgv (c : Char) : Nat :=
   if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat else 0
 
 private noncomputable def entsL (B : List Char) : List Nat :=
   (B.filter fun c => !CFSG.Blueprint.NativeSporadic.asciiWhitespace c).map dgv
-
-private theorem ws_eq (c : Char) :
-    ws c.toNat = CFSG.Blueprint.NativeSporadic.asciiWhitespace c := by
-  unfold ws CFSG.Blueprint.NativeSporadic.asciiWhitespace
-  rw [char_beqO, char_beqO, char_beqO, char_beqO]
-  have e1 : (' ' : Char).toNat = 32 := rfl
-  have e2 : ('\t' : Char).toNat = 9 := rfl
-  have e3 : ('\n' : Char).toNat = 10 := rfl
-  have e4 : ('\r' : Char).toNat = 13 := rfl
-  rw [e1, e2, e3, e4]
-  generalize c.toNat = x
-  unfold andB
-  apply Bool.eq_iff_iff.mpr
-  by_cases h9 : 9 ≤ x ∧ x ≤ 13
-  · have h2 : Nat.ble 9 x = true := Nat.ble_eq.mpr h9.1
-    have h3 : Nat.ble x 13 = true := Nat.ble_eq.mpr h9.2
-    rw [h2, h3]
-    simp only [true_iff, Bool.or_eq_true, beq_iff_eq]
-    omega
-  · have hb : Bool.rec (motive := fun _ => Bool) false (Nat.ble x 13) (Nat.ble 9 x) = false := by
-      cases h2 : Nat.ble 9 x
-      · rfl
-      · cases h3 : Nat.ble x 13
-        · rfl
-        · exact absurd ⟨Nat.le_of_ble_eq_true h2, Nat.le_of_ble_eq_true h3⟩ h9
-    rw [hb]
-    change Nat.beq x 32 = true ↔ _
-    simp only [Nat.beq_eq, Bool.or_eq_true, beq_iff_eq]
-    omega
 
 private theorem ent_eq (p : Nat) (c : Char) : ent p c.toNat = dgv c % p := by
   unfold ent dgv
@@ -77,7 +37,7 @@ private theorem ent_eq (p : Nat) (c : Char) : ent p c.toNat = dgv c % p := by
   unfold andB
   have hd : ('0' ≤ c && c ≤ '9') = (Nat.ble 48 c.toNat && Nat.ble c.toNat 57) := by
     apply Bool.eq_iff_iff.mpr
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_leO, e0, e9]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.ble_eq, char_le_iff, e0, e9]
   rw [hd]
   cases Nat.ble 48 c.toNat <;> cases Nat.ble c.toNat 57 <;> simp
   rfl
@@ -93,9 +53,9 @@ private theorem bytes_run {F : Nat → Nat} {lb len : Nat} : ∀ (cs : List Char
     change bAnd(Nat.blt (Char.toNat ch) (nat_lit 128), bAnd(Nat.blt i len,
       bAnd(Nat.beq (Char.toNat ch) (byt F lb i),
         CFSG.KS.Bytes.run F lb len cs (Nat.succ i)))) = true at h
-    obtain ⟨h1, h⟩ := rawAnd_true h
-    obtain ⟨_, h⟩ := rawAnd_true h
-    obtain ⟨h3, h4⟩ := rawAnd_true h
+    obtain ⟨h1, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨_, h⟩ := SporSch.Pf.band_t h
+    obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h
     obtain ⟨a, b⟩ := bytes_run cs (i + 1) h4
     refine ⟨by simp; omega, fun k hk => ?_⟩
     cases k with
@@ -351,15 +311,6 @@ private theorem row_of_fld {w S d M q RM R : Nat} {g : Nat → Nat} (hS : S = d 
       (Nat.lt_of_lt_of_le (hg j) (Nat.pow_le_pow_right (by omega) (by omega)))]
     simp [ht]
 
-private theorem getD_append_left' {pre X : List Nat} {n : Nat} (h : n < pre.length) :
-    (pre ++ X)[n]?.getD 0 = pre[n]?.getD 0 := by
-  rw [List.getElem?_append_left h]
-
-private theorem divmod' {k d q m : Nat} (hk : k = q * d + m) (hm : m < d) :
-    k / d = q ∧ k % d = m := by
-  have hd : 0 < d := by omega
-  exact (Nat.div_mod_unique hd).2 ⟨by rw [hk, Nat.mul_comm]; omega, hm⟩
-
 open CFSG.KS.PackFld in
 private theorem body {p d w S RM M : Nat} (hS : S = d * w) (hRM : RM = 2 ^ S - 1) (hp : 0 < p)
     (hpw : p ≤ 2 ^ w) (hdd : d * d < 16777216) : ∀ (B : List Char) (k R : Nat) (pre : List Nat),
@@ -407,7 +358,7 @@ private theorem body {p d w S RM M : Nat} (hS : S = d * w) (hRM : RM = 2 ^ S - 1
           · have h2 : ¬ k % d ≤ t := by omega
             have h3' : t < k % d + 1 := by omega
             simp only [h1, h2, h3', ↓reduceIte, Nat.or_zero]
-            rw [getD_append_left' (by rw [hl]; omega)]
+            rw [getD_append_left3 (by rw [hl]; omega)]
           · by_cases h2 : t = k % d
             · subst h2
               have e1 : k / d * d + k % d = pre.length := by rw [hl]; omega
@@ -431,7 +382,7 @@ private theorem body {p d w S RM M : Nat} (hS : S = d * w) (hRM : RM = 2 ^ S - 1
               Nat.land (Nat.shiftRight M (Nat.mul S (Nat.div k d))) RM
           · simp only [hrow, ↓reduceIte] at e'
             rw [e'] at h3 hb
-            obtain ⟨q1, m1⟩ := divmod' (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
+            obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d + 1) (m := 0)
               (by rw [Nat.succ_mul]; omega) hd
             by_cases hiq : i = k / d
             · subst hiq
@@ -440,7 +391,7 @@ private theorem body {p d w S RM M : Nat} (hS : S = d * w) (hRM : RM = 2 ^ S - 1
               rw [row_of_fld hS hRM hF hg hrow hj]
               have hj' : j < k % d + 1 := by omega
               simp only [hj', ↓reduceIte]
-              rw [getD_append_left' (pre := pre ++ [dgv c]) (X := entsL B) (by rw [hl']; omega)]
+              rw [getD_append_left3 (pre := pre ++ [dgv c]) (X := entsL B) (by rw [hl']; omega)]
             · refine body hS hRM hp hpw hdd B (k + 1) 0 (pre ++ [dgv c]) ha' hl' (by omega)
                 (fun _ => ?_) h3 hb i hi (by omega) j hj
               rw [m1]
@@ -450,7 +401,7 @@ private theorem body {p d w S RM M : Nat} (hS : S = d * w) (hRM : RM = 2 ^ S - 1
             exact absurd h3 (by decide)
         · simp only [hlast, ↓reduceIte] at e'
           rw [e'] at h3 hb
-          obtain ⟨q1, m1⟩ := divmod' (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
+          obtain ⟨q1, m1⟩ := fp3DM (k := k + 1) (d := d) (q := k / d) (m := k % d + 1)
             (by omega) (by omega)
           refine body hS hRM hp hpw hdd B (k + 1) _ (pre ++ [dgv c]) ha' hl' (by omega)
             (fun _ => ?_) h3 hb i hi (by omega) j hj
@@ -492,7 +443,7 @@ theorem seed_sound {p d w S T L H CM RM ONE LV HV nb lb len M St : Nat} {F : Nat
     have h2 : 2 ^ (w - 1) ≤ 2 ^ w := Nat.pow_le_pow_right (by omega) (by omega)
     omega
   unfold CFSG.KS.Bytes.bytesEqK at hb
-  obtain ⟨hlb, hrun⟩ := rawAnd_true hb
+  obtain ⟨hlb, hrun⟩ := SporSch.Pf.band_t hb
   have hlb' : 0 < lb := Nat.blt_eq.mp hlb
   obtain ⟨hlen, hbytes⟩ := bytes_run cs 0 hrun
   rw [Nat.zero_add] at hlen
@@ -567,17 +518,6 @@ theorem seed_sound {p d w S T L H CM RM ONE LV HV nb lb len M St : Nat} {F : Nat
 section MulR
 
 open CFSG.KS.PackFld
-
-private theorem dm_eq {d i j : Nat} (hj : j < d) : (d * i + j) / d = i ∧ (d * i + j) % d = j := by
-  have hd : 0 < d := by omega
-  constructor
-  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hj, Nat.zero_add]
-  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj]
-
-private theorem idx_lt {d i j : Nat} (hi : i < d) (hj : j < d) : d * i + j < d * d := by
-  have := Nat.mul_le_mul_left d (Nat.succ_le_of_lt hi)
-  rw [Nat.mul_succ] at this
-  omega
 
 private noncomputable def pk (w n : Nat) (g : Nat → Nat) : Nat :=
   ∑ t ∈ Finset.range n, g t * 2 ^ (w * t)
@@ -659,17 +599,10 @@ private theorem fld_pk {w n : Nat} {g : Nat → Nat} (hg : ∀ t < n, g t < 2 ^ 
       have h4 : ¬ t < n + 1 := by omega
       simp [h1, h2, h3, h4]
 
-private theorem fld_unique {w X Y : Nat} {g : Nat → Nat} (hw : 0 < w) (hX : Fld w X g)
-    (hY : Fld w Y g) : X = Y := by
-  apply Nat.eq_of_testBit_eq
-  intro b
-  have hb : b = w * (b / w) + b % w := (Nat.div_add_mod b w).symm
-  rw [hb, hX _ _ (Nat.mod_lt _ hw), hY _ _ (Nat.mod_lt _ hw)]
-
 private theorem pk_of_fld {w n X : Nat} {g : Nat → Nat} (hw : 0 < w)
     (hX : Fld w X (fun t => if t < n then g t else 0)) (hg : ∀ t < n, g t < 2 ^ w) :
     X = pk w n g :=
-  fld_unique hw hX (fld_pk hg)
+  CertificateChecks.KernelJ4NP7850.fld_eq7850 hw hX (fld_pk hg)
 
 private theorem fld_and {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
     Fld w (A &&& B) (fun i => g i &&& h i) := by
@@ -726,7 +659,7 @@ private theorem canon_pk {p d w : Nat} {g : Nat → Nat} (hg : ∀ t < d * d, g 
   rw [lane_pk hg' ht]
   exact hg t ht
 
-private theorem testBit_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
+public theorem testBit_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
     y.testBit k = decide (2 ^ k ≤ y) := by
   by_cases h : 2 ^ k ≤ y
   · obtain ⟨r, rfl⟩ : ∃ r, y = 2 ^ k + r := ⟨y - 2 ^ k, by omega⟩
@@ -735,12 +668,7 @@ private theorem testBit_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
   · rw [Nat.testBit_lt_two_pow (by omega)]
     simp [h]
 
-private theorem or_top {a k : Nat} (ha : a < 2 ^ k) : a ||| 2 ^ k = a + 2 ^ k := by
-  have h := Nat.shiftLeft_add_eq_or_of_lt ha 1
-  rw [Nat.shiftLeft_eq, Nat.one_mul] at h
-  rw [Nat.lor_comm, ← h, Nat.add_comm]
-
-private theorem and_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
+public theorem and_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
     y &&& 2 ^ k = if 2 ^ k ≤ y then 2 ^ k else 0 := by
   apply Nat.eq_of_testBit_eq
   intro j
@@ -754,10 +682,6 @@ private theorem and_top {y k : Nat} (hy : y < 2 * 2 ^ k) :
 section Lanes
 
 variable {w n : Nat}
-
-private theorem two_pow_pred (hw : 0 < w) : 2 ^ w = 2 * 2 ^ (w - 1) := by
-  obtain ⟨v, rfl⟩ : ∃ v, w = v + 1 := ⟨w - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm]
 
 private theorem or_H (hw : 0 < w) {f : Nat → Nat} (hf : ∀ t < n, f t < 2 ^ (w - 1)) :
     pk w n f ||| pk w n (fun _ => 2 ^ (w - 1)) = pk w n (fun t => f t + 2 ^ (w - 1)) := by
@@ -809,10 +733,6 @@ private theorem csub_pk (hw : 0 < w) {f : Nat → Nat} {c : Nat}
     pk_sub (fun t _ => by split <;> simp_all)]
   exact pk_congr fun t _ => by split <;> simp
 
-private theorem rec_succN (x : Nat) (s : Nat → Nat → Nat) (m : Nat) :
-    Nat.rec (motive := fun _ => Nat) x s (m + 1) = s m (Nat.rec (motive := fun _ => Nat) x s m) :=
-  rfl
-
 private theorem redP_pk (hw : 0 < w) {p T : Nat} {f : Nat → Nat} (hT : p * 2 ^ T ≤ 2 ^ (w - 1))
     (hf : ∀ t < n, f t < 2 ^ (w - 1)) (hf2 : ∀ t < n, f t < p * 2 ^ (T + 1)) :
     redP w (pk w n (fun _ => 1)) (pk w n (fun _ => 2 ^ (w - 1))) p T (pk w n f) =
@@ -828,12 +748,12 @@ private theorem redP_pk (hw : 0 < w) {p T : Nat} {f : Nat → Nat} (hT : p * 2 ^
     | succ m ih =>
       intro hm
       obtain ⟨g, hg, hb⟩ := ih (by omega)
-      have hc : Nat.shiftLeft p (Nat.sub T m) = p * 2 ^ (T - m) := shl_eq p (T - m)
+      have hc : Nat.shiftLeft p (Nat.sub T m) = p * 2 ^ (T - m) := PF.shl_eq p (T - m)
       have hcle : p * 2 ^ (T - m) ≤ 2 ^ (w - 1) :=
         Nat.le_trans (Nat.mul_le_mul_left p (Nat.pow_le_pow_right (by omega) (by omega))) hT
       refine ⟨fun t => if p * 2 ^ (T - m) ≤ g t then g t - p * 2 ^ (T - m) else g t, ?_,
         fun t ht => ?_⟩
-      · rw [rec_succN, hg, hc]
+      · rw [lkg_rec, hg, hc]
         exact csub_pk hw (fun t ht => (hb t ht).2.2) hcle
       · obtain ⟨h1, h2, h3⟩ := hb t ht
         have e : p * 2 ^ (T + 1 - m) = 2 * (p * 2 ^ (T - m)) := by
@@ -986,7 +906,7 @@ private theorem col_eq {w d k : Nat} {a : Nat → Nat} (hw : 0 < w) (ha : ∀ t 
     have hd : 0 < d := by omega
     have h1 := Nat.div_add_mod t d
     have h2 : t / d < d := (Nat.div_lt_iff_lt_mul hd).2 ht
-    have := idx_lt h2 hk
+    have := lt_mul_of_lt h2 hk
     rw [h0] at h1
     omega
   have hF : Fld w ((pk w (d * d) a >>> (w * k)) &&&
@@ -1039,9 +959,9 @@ private theorem row_eq {w d k : Nat} {b : Nat → Nat} (hw : 0 < w) (hb : ∀ t 
   have e : d * w * k = w * (d * k) := by ring
   rw [e]
   refine pk_of_fld hw (fld_congr (fld_and (fld_shr (d * k) (fld_pk hb)) (fld_RM w d)) fun t => ?_)
-    fun t ht => hb _ (by have := idx_lt hk ht; omega)
+    fun t ht => hb _ (by have := lt_mul_of_lt hk ht; omega)
   by_cases ht : t < d
-  · have h3 : t + d * k < d * d := by have := idx_lt hk ht; omega
+  · have h3 : t + d * k < d * d := by have := lt_mul_of_lt hk ht; omega
     simp only [ht, h3, ↓reduceIte]
     rw [Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt (hb _ h3), Nat.add_comm]
   · simp [ht]
@@ -1082,7 +1002,7 @@ private theorem ordMat_pk {p d w : Nat} {g : Nat → Nat} (hg : ∀ t < d * d, g
   unfold ordMat
   have e : d * w * i.val + w * j.val = w * (d * i.val + j.val) := by ring
   rw [e]
-  have h := lane_pk (w := w) hg (idx_lt i.isLt j.isLt)
+  have h := lane_pk (w := w) hg (lt_mul_of_lt i.isLt j.isLt)
   unfold lane at h
   rw [h]
 
@@ -1116,8 +1036,8 @@ theorem mulR_sound {p w S d T L H CM RM ONE LV HV A B : Nat}
     calc _ ≤ ∑ _k ∈ Finset.range d, (p - 1) * (p - 1) :=
           Finset.sum_le_sum fun k hk => by
             have hk' := Finset.mem_range.1 hk
-            have x1 := ha _ (idx_lt h1 hk')
-            have x2 := hb _ (idx_lt hk' h2)
+            have x1 := ha _ (lt_mul_of_lt h1 hk')
+            have x2 := hb _ (lt_mul_of_lt hk' h2)
             exact Nat.mul_le_mul (by omega) (by omega)
       _ = d * ((p - 1) * (p - 1)) := by simp
   have e : mulR p w (d * w) d T (pk w (d * d) fun _ => 1) (pk w (d * d) fun _ => 2 ^ (w - 1))
@@ -1210,12 +1130,7 @@ theorem validM_canon {p w S d T L H CM RM ONE LV HV X : Nat}
 
 end MulR
 
-private theorem orB_true {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a
-  · exact Or.inr h
-  · exact Or.inl rfl
-
-private theorem rec_and {f : Nat → Bool} : ∀ m,
+public theorem rec_and {f : Nat → Bool} : ∀ m,
     Nat.rec (motive := fun _ => Bool) true (fun g ih => andB ih (f g)) m = true →
       ∀ g < m, f g = true
   | 0, _, g, hg => absurd hg (Nat.not_lt_zero g)
@@ -1234,7 +1149,7 @@ private theorem lenL_eq {α : Type} : ∀ l : List α, lenL l = l.length
     rw [lenL_eq l]
     rfl
 
-private theorem nthRel_eq : ∀ (l : List (List (Nat × Bool))) (k : Nat) (hk : k < l.length),
+public theorem nthRel_eq : ∀ (l : List (List (Nat × Bool))) (k : Nat) (hk : k < l.length),
     nthRel l k = l[k]
   | [], k, hk => absurd hk (by simp)
   | _ :: _, 0, _ => rfl
@@ -1269,7 +1184,7 @@ private theorem relsBounded_spec {L : Nat} : ∀ rels : List (List (Nat × Bool)
     · exact bndL_spec v h1
     · exact relsBounded_spec rs h2 v hv
 
-private theorem letEq_spec : ∀ x y : Nat × Bool, letEq x y = true → x = y
+public theorem letEq_spec : ∀ x y : Nat × Bool, letEq x y = true → x = y
   | (g, s), (h, t), hxy => by
     have h' : andB (Nat.beq g h) (Bool.rec (motive := fun _ => Bool) (notB t) t s) = true := hxy
     obtain ⟨e1, e2⟩ := andB_true h'
@@ -1277,7 +1192,7 @@ private theorem letEq_spec : ∀ x y : Nat × Bool, letEq x y = true → x = y
     subst e
     cases s <;> cases t <;> first | rfl | exact absurd e2 (by decide)
 
-private theorem wordEq_spec : ∀ u v : List (Nat × Bool), wordEq u v = true → u = v
+public theorem wordEq_spec : ∀ u v : List (Nat × Bool), wordEq u v = true → u = v
   | [], [], _ => rfl
   | [], _ :: _, h => absurd (h : false = true) Bool.false_ne_true
   | _ :: _, [], h => absurd (h : false = true) Bool.false_ne_true
@@ -1428,7 +1343,7 @@ theorem rels_sound {p d w S T L H CM RM ONE LV HV nb Lg : Nat} {RB : Nat → Nat
         have hsmem : nthRel rels s ∈ rels := by
           rw [nthRel_eq rels s hsl]
           exact List.getElem_mem hsl
-        rcases orB_true h' with h'' | h''
+        rcases KC.Hall82K.orB_eq_true82 h' with h'' | h''
         · rw [wordEq_spec _ _ h'']
           exact ih s hs hsl
         · rw [wordEq_spec _ _ h'', invWord_eq, List.append_nil]
@@ -1444,3 +1359,54 @@ theorem rels_sound {p d w S T L H CM RM ONE LV HV nb Lg : Nat} {RB : Nat → Nat
 end CFSG.KS.Ord
 
 end
+
+namespace CFSG.KC.LQT.SecS
+open CFSG.KS.Ord
+open scoped Matrix
+
+public theorem bitsN_lane (v w k : Nat) : CFSG.KC.Ord.bitsN v (w * k) w = lane w v k := by
+  unfold CFSG.KC.Ord.bitsN lane
+  change (v >>> (w * k)) &&& ((1 <<< w) - 1) = _
+  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+
+end CFSG.KC.LQT.SecS
+
+namespace CFSG.KC.LQT.SecS
+
+public theorem vecU_eq (w S d RM v M : Nat) : CFSG.KC.Ord.vecU w S d RM v M =
+    ∑ k ∈ Finset.range d, CFSG.KC.Ord.bitsN v (w * k) w * ((M >>> (S * k)) &&& RM) := by
+  unfold CFSG.KC.Ord.vecU
+  induction d with
+  | zero => rfl
+  | succ d ih =>
+    rw [Finset.sum_range_succ, ← ih]
+    rfl
+
+end CFSG.KC.LQT.SecS
+
+namespace CFSG.KC.GMSW
+open CFSG.KC.Ord
+
+public theorem bitsN_eq (x o m : Nat) : bitsN x o m = x / 2 ^ o % 2 ^ m := by
+  unfold bitsN
+  change (x >>> o) &&& ((1 <<< m) - 1) = _
+  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+
+end CFSG.KC.GMSW
+
+namespace CertificateChecks.KernelVec
+open CFSG.KC.Ord
+open CFSG.KS.Ord
+
+public theorem powR_pres {Q : Nat → Prop} {mul : Nat → Nat → Nat} {ONE M : Nat} (e : Nat)
+    (hmul : ∀ A B, Q A → Q B → Q (mul A B)) (hone : Q ONE) (hM : Q M) :
+    Q (powR mul ONE M e) := by
+  unfold powR
+  generalize (nat_lit 16) = m
+  apply CFSG.nrec_presG hone
+  intro i a ha
+  rw [CFSG.KS.Ord.strictN_eqO]
+  have hsq := CFSG.brec_presG (Q := Q) (Nat.beq a ONE) (hmul a a ha ha) ha
+  exact CFSG.brec_presG _ hsq (CFSG.brec_presG _ (hmul _ _ hsq hM) hM)
+
+end CertificateChecks.KernelVec

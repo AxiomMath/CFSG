@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888B3a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888GT1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,30 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {z : G} {K : Fin 4 → Subgroup G}
 
-private lemma s888b3g_mem_conjugate_iff {X : Type*} [Group X] {H : Subgroup X} {g x : X} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private lemma s888b3g_conjugate_subgroupOf {X : Type*} [Group X] (Hc : Subgroup X) (x : Hc)
-    (A : Subgroup X) :
-    CFSG.conjugate (A.subgroupOf Hc) x = (CFSG.conjugate A (x : X)).subgroupOf Hc := by
-  ext u
-  rw [Subgroup.mem_subgroupOf, s888b3g_mem_conjugate_iff, s888b3g_mem_conjugate_iff,
-    Subgroup.mem_subgroupOf]
-  simp
-
-private lemma s888b3g_coe_mem_zpowers {X : Type*} [Group X] (H : Subgroup X) {h c : H}
-    (hc : c ∈ Subgroup.zpowers h) : (c : X) ∈ Subgroup.zpowers (h : X) := by
-  have hm : (Subgroup.zpowers h).map H.subtype = Subgroup.zpowers (h : X) :=
-    MonoidHom.map_zpowers H.subtype h
-  rw [← hm, Subgroup.mem_map]
-  exact ⟨c, hc, rfl⟩
-
 private lemma s888b3g_all_le {Hc : Subgroup G} (hK : ∀ i, K i ≤ Hc) :
     Sec5B517All K ≤ Hc :=
   sup_le (sup_le (sup_le (hK 0) (hK 1)) (hK 2)) (hK 3)
@@ -42,7 +19,7 @@ private lemma s888b3g_all_le {Hc : Subgroup G} (hK : ∀ i, K i ≤ Hc) :
 private lemma s888b3g_conjugate_le {Hc : Subgroup G} {w : Hc} {A : Subgroup G}
     (hA : A ≤ Hc) : CFSG.conjugate A (w : G) ≤ Hc := by
   intro x hx
-  rw [s888b3g_mem_conjugate_iff] at hx
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
   have hxH : (w : G) * x * (w : G)⁻¹ ∈ Hc := hA hx
   have hx' : x = (w : G)⁻¹ * ((w : G) * x * (w : G)⁻¹) * (w : G) := by group
   rw [hx']
@@ -70,7 +47,7 @@ theorem parity_subgroupOf [Finite G] (hq : Sec5B517Quad K z) {Hc : Subgroup G}
     exact Subgroup.mem_subgroupOf.1 hwN
   have hwconj' : ∀ i, CFSG.conjugate (K i) (w : G) = K i := by
     intro i
-    have h := s888b3g_conjugate_subgroupOf Hc w (K i)
+    have h := s888_conjugate_subgroupOf Hc w (K i)
     have hconj := hwconj i
     rw [h] at hconj
     have hinf := Subgroup.subgroupOf_inj.mp hconj
@@ -84,7 +61,7 @@ theorem parity_subgroupOf [Finite G] (hq : Sec5B517Quad K z) {Hc : Subgroup G}
       rw [hQ8]
       exact Subgroup.mem_subgroupOf.2 hqQ
     have h := hwcomm (⟨q, hqH⟩ : Hc) hmem
-    have h' := s888b3g_coe_mem_zpowers Hc h
+    have h' := b6_coe_mem_zpowers Hc h
     simpa using h'
   have hpar := hparG (w : G) hwN' hwconj' hwcomm'
   have hiff : ∀ i : Fin 4,

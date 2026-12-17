@@ -16,11 +16,6 @@ namespace GoldAmL
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
 
-omit [Finite D] in
-theorem pCoreOf_top_eq (p : ℕ) : pCoreOf p (⊤ : Subgroup D) = CFSG.Open.pCore p D := by
-  unfold pCoreOf
-  exact map_pCore_mulEquiv p (Subgroup.topEquiv : (⊤ : Subgroup D) ≃* D)
-
 structure GoldHyp (G₁ G₂ : Subgroup D) : Prop where
   amalgam : IsGoldschmidtVAmalgam G₁ G₂
   charTwo₁ : CharTwo G₁
@@ -36,28 +31,6 @@ omit [Finite D] in
 theorem mem_omega {T : Subgroup D} {z : D} (hz : z ∈ centerOf T) (hz2 : z ^ 2 = 1) :
     z ∈ quasithinOmegaOneCenter T :=
   Subgroup.subset_closure ⟨hz, hz2⟩
-
-theorem omega_ne_bot {Q : Subgroup D} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) :
-    quasithinOmegaOneCenter Q ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).2 hQ1
-  have hnt := hQ.center_nontrivial
-  obtain ⟨n, hn0, hn⟩ := ((hQ.to_subgroup (Subgroup.center Q)).nontrivial_iff_card).1 hnt
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center Q) 2
-    (hn ▸ dvd_pow_self 2 hn0.ne')
-  intro hbot
-  have hc2 : c ^ 2 = 1 := by
-    rw [← hc]
-    exact pow_orderOf_eq_one c
-  have hcZ : ((c : Q) : D) ∈ centerOf Q := by
-    refine ⟨(c : Q).2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-    exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp c.2) ⟨g, hg⟩)
-  have hcE : ((c : Q) : D) ∈ quasithinOmegaOneCenter Q :=
-    mem_omega hcZ (congrArg (fun w : Subgroup.center Q => ((w : Q) : D)) hc2)
-  rw [hbot, Subgroup.mem_bot] at hcE
-  have hc1 : c = 1 := Subtype.ext (Subtype.ext hcE)
-  rw [hc1, orderOf_one] at hc
-  exact absurd hc (by norm_num)
 
 namespace GoldHyp
 
@@ -170,7 +143,7 @@ theorem relIndex_inf_pCoreOf (h : GoldHyp G₁ G₂) (hne : pCoreOf 2 G₁ ≠ p
     (pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂).relIndex (G₁ ⊓ G₂) = 4 := by
   have hN : pCoreOf 2 G₁ ≤ Subgroup.normalizer (pCoreOf 2 G₂ : Set D) :=
     h.pCoreOf_left_le.trans h.T_le_normalizer_right
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer hN
+  have h1 := Lin2.relIndex_sup_of_le_normalizer hN
   rw [h.pCoreOf_sup_eq hne, h.relIndex_pCoreOf_T_right] at h1
   have h2 : (pCoreOf 2 G₁ ⊓ pCoreOf 2 G₂).relIndex (pCoreOf 2 G₁) = 2 := by
     rw [inf_comm, Subgroup.inf_relIndex_right]
@@ -191,7 +164,7 @@ theorem centerOf_le_pCoreOf_right (h : GoldHyp G₁ G₂) : centerOf (G₁ ⊓ G
 
 theorem omega_ne_bot_T (h : GoldHyp G₁ G₂) (hT : G₁ ⊓ G₂ ≠ ⊥) :
     quasithinOmegaOneCenter (G₁ ⊓ G₂) ≠ ⊥ :=
-  omega_ne_bot h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf hT
+  quasithinOmegaOneCenter_ne_bot h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf hT
 
 theorem not_normalizes_both (h : GoldHyp G₁ G₂) (hT : G₁ ⊓ G₂ ≠ ⊥) :
     ¬ (G₁ ≤ Subgroup.normalizer (quasithinOmegaOneCenter (G₁ ⊓ G₂) : Set D) ∧
@@ -215,3 +188,39 @@ end GoldAmL
 end F6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.F6.GoldAmLab6
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin.CosetGeom
+open CFSG.Quasithin.F6.GoldAmL
+variable {D : Type*} [Group D] [Finite D] {A : Subgroup D} {B : Subgroup D}
+
+public theorem _root_.CFSG.Quasithin.F6.GoldAmL3.ballStab_one_γ₀_eq_pCoreOf (h : GoldHyp A B) :
+    ballStab 1 (γ₀ (A ⊔ B) A B) = pCoreOf 2 A := by
+  rw [(ballStab_one_γ₀ (G₁ := A) (G₂ := B) rfl).1]
+  apply le_antisymm
+  · exact le_pCoreOf_of_le_normalizer 2 (coreIn_le_left _ _) (le_normalizer_coreIn _ _)
+      (h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf.to_le (coreIn_le_right _ _))
+  · exact le_coreIn (pCoreOf_le 2 A) (le_normalizer_pCoreOf 2 A) h.pCoreOf_left_le
+
+end CFSG.Quasithin.F6.GoldAmLab6
+
+namespace CFSG.Quasithin.F6.GoldAmLab6
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin.CosetGeom
+open CFSG.Quasithin.F6.GoldAmL
+variable {D : Type*} [Group D] [Finite D] {A : Subgroup D} {B : Subgroup D}
+
+public theorem _root_.CFSG.Quasithin.F6.GoldAmL3.ballStab_one_γ₁_eq_pCoreOf (h : GoldHyp A B) :
+    ballStab 1 (γ₁ (A ⊔ B) A B) = pCoreOf 2 B := by
+  rw [(ballStab_one_γ₁ (G₁ := A) (G₂ := B) rfl).1]
+  apply le_antisymm
+  · exact le_pCoreOf_of_le_normalizer 2 (coreIn_le_left _ _) (le_normalizer_coreIn _ _)
+      (h.amalgam.toIsGoldschmidtVTriple.isPGroup_inf.to_le (coreIn_le_right _ _))
+  · exact le_coreIn (pCoreOf_le 2 B) (le_normalizer_pCoreOf 2 B) h.pCoreOf_right_le
+
+end CFSG.Quasithin.F6.GoldAmLab6

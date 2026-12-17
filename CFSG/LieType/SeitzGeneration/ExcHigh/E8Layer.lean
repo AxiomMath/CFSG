@@ -260,10 +260,6 @@ theorem map_conj_pairG (K : Type) [Field K] (L : List (Fin 8)) {v : Fin (Tag.ran
   rw [Subgroup.map_sup, map_conj_wElt K L hv,
     map_conj_wElt K L (CFSG.LieType.Chevalley.IsRoot.neg hv), wRefl_neg]
 
-theorem noG2_E8 : NoG2 .E8 := by
-  unfold NoG2
-  decide +kernel
-
 theorem not_isRoot_of_iform_ne_two {v : Fin (Tag.rank .E8) → ℤ}
     (h : iform (τ := .E8) v v ≠ 2) : ¬ IsRoot .E8 v := by
   intro hv
@@ -285,7 +281,7 @@ theorem allOrth : ∀ i : Fin 2, ∀ k : Fin 6,
 theorem comm_pair (K : Type) [Field K] (i : Fin 2) (k : Fin 6) :
     Commutes (pairG K (wRefl wordL (unitVec (e8Sup i)))) (pairG K (unitVec (e8E6Node k))) := by
   obtain ⟨h0, hne, hne', hpp, hpm⟩ := allOrth i k
-  exact commutes_rootPair_of_noG2 noG2_E8 (isRoot_wRefl _ (isRoot_single _ _))
+  exact commutes_rootPair_of_noG2 CFSG.LieType.Steinberg.Adjoint.noG2_E8 (isRoot_wRefl _ (isRoot_single _ _))
     (isRoot_single _ _) hne hne' h0 (not_isRoot_of_iform_ne_two hpp)
     (not_isRoot_of_iform_ne_two hpm)
 
@@ -357,10 +353,6 @@ theorem e8E6_frame (p f : ℕ) [Fact p.Prime] (hadm : StatedLieAdmissible .E6 0 
   obtain ⟨O, C, hE⟩ := exists_e8_chevalleyExtras K
   obtain ⟨ρ, hρ, hcomm, hψ⟩ := exists_levi_frame hE rfl e8E6Node e8E6_adj e8E6_nadj
   exact e6_frame_subgroup hadm hK hcomm hρ hψ
-
-theorem openQuasi_of_cfs {G : Type} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.Open.IsQuasisimple G :=
-  ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
 
 theorem e8sup_range : Set.range e8Sup = e8support13 := by
   ext i
@@ -552,7 +544,7 @@ theorem e8E6LayerInput_proved : CFSG.LieType.SeitzGeneration.ExcHigh.E8E6LayerIn
     exact hπdvd
   · intro z hz
     exact mem_center_of_equiv_symm' e (hπcen (e.symm z) hz)
-  · exact CFSG.Goldschmidt.Sec82.isQuasisimple_of_mulEquiv e hqs
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hqs
   · rw [Nat.card_zpowers, hx']
   · intro l hl a ha
     exact commute_zpowers_of hc' a ha l hl

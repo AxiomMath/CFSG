@@ -370,23 +370,6 @@ public theorem hkt_burnside_iv51_witness_of_fields
     hEsub_eq_firstNormalizer hEstarSub_eq_secondNormalizer
     hDsub_card_lt_EstarSub hEsub_p hintermediate_normalizes_M
 
-public theorem sylow_le_normalizer_centerIn
-    {Q : Type u} [Group Q] {q : ℕ} (S : Sylow q Q) :
-    (S : Subgroup Q) ≤
-      Subgroup.normalizer ((centerIn (G := Q) (S : Subgroup Q) : Subgroup Q) : Set Q) := by
-  classical
-  have hS_norm :
-      (S : Subgroup Q) ≤ Subgroup.normalizer ((S : Subgroup Q) : Set Q) :=
-    Subgroup.le_normalizer
-  have hcenter_norm :
-      Subgroup.normalizer ((S : Subgroup Q) : Set Q) ≤
-        Subgroup.normalizer
-          ((((Subgroup.center (S : Subgroup Q) : Subgroup (S : Subgroup Q)).map
-            (S : Subgroup Q).subtype : Subgroup Q) : Set Q)) :=
-    hkt_normalizer_le_normalizer_map_subtype_of_characteristic
-      (Q := Q) (S : Subgroup Q) (Subgroup.center (S : Subgroup Q))
-  simpa [centerIn_eq_map_center_local] using hS_norm.trans hcenter_norm
-
 public theorem hkt_huppert_iv53_witness_of_not_pNormal
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q) (hnot_pnormal : ¬ ∀ T : Sylow q Q, centerIn (G := Q) (S : Subgroup Q) ≤ (T : Subgroup Q) → centerIn (G := Q) (S : Subgroup Q) = centerIn (G := Q) (T : Subgroup Q)) :

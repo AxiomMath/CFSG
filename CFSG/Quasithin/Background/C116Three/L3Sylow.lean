@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C116Three.L3Transfer
 public import CFSG.Quasithin.Background.B4L3Syl
 public import CFSG.Quasithin.Background.C116Three.L3LocalB
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -16,9 +17,6 @@ theorem Ustd_iff {γ : L3.Γ} : L3F.Ustd γ ↔ L3F.Ppt γ ∧ L3F.Pline γ := I
 
 theorem Ppt_one' : L3F.Ppt (1 : L3.Γ) := by
   unfold L3F.Ppt; exact L3.act_one _
-
-theorem Ppt_mul' {a b : L3.Γ} (ha : L3F.Ppt a) (hb : L3F.Ppt b) : L3F.Ppt (a * b) := by
-  unfold L3F.Ppt at *; rw [L3.act_mul, hb, ha]
 
 theorem Ppt_inv' {a : L3.Γ} (ha : L3F.Ppt a) : L3F.Ppt a⁻¹ := by
   unfold L3F.Ppt at *
@@ -45,7 +43,7 @@ theorem Pline_inv' {a : L3.Γ} (ha : L3F.Pline a) : L3F.Pline a⁻¹ := by
 
 @[expose] def USub : Subgroup L3.Γ where
   carrier := {γ | L3F.Ustd γ}
-  mul_mem' := fun {_a _b} ha hb => Ustd_iff.2 ⟨Ppt_mul' (Ustd_iff.1 ha).1 (Ustd_iff.1 hb).1,
+  mul_mem' := fun {_a _b} ha hb => Ustd_iff.2 ⟨ppt_mul (Ustd_iff.1 ha).1 (Ustd_iff.1 hb).1,
     Pline_mul' (Ustd_iff.1 ha).2 (Ustd_iff.1 hb).2⟩
   one_mem' := Ustd_iff.2 ⟨Ppt_one', Pline_one'⟩
   inv_mem' := fun {_a} ha => Ustd_iff.2 ⟨Ppt_inv' (Ustd_iff.1 ha).1, Pline_inv' (Ustd_iff.1 ha).2⟩
@@ -64,19 +62,13 @@ section Syl
 
 variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {M C : Subgroup V}
 
-theorem jw_factorization_168 : (168 : ℕ).factorization 2 = 3 := by
-  have h : (168 : ℕ) = 2 ^ 3 * 21 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_two, h,
-    Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (by norm_num), Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem exists_conj_std (D : L3Data G M C) {P : Subgroup (MulAut V)} (hP : P ≤ G)
     (hP2 : IsPGroup 2 P) :
     ∃ g ∈ G, ∀ x ∈ P, ∃ γ : L3.Γ, L3F.Ustd γ ∧ D.rho γ = g⁻¹ * x * g := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ↥G := Finite.of_surjective D.π D.π_surj
   have hcard : Nat.card (sylowQ D) = 2 ^ (Nat.card ↥G).factorization 2 := by
-    rw [card_sylowQ, D.card_G, jw_factorization_168]
+    rw [card_sylowQ, D.card_G, fac_168]
     norm_num
   let S : Sylow 2 ↥G := Sylow.ofCard (sylowQ D) hcard
   have hS : (S : Subgroup ↥G) = sylowQ D := Sylow.coe_ofCard _ _

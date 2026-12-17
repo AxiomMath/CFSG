@@ -6,6 +6,10 @@ public import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -21,31 +25,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def HyperplaneRigid (A : Subgroup G) : Prop :=
   ∀ x : G, (∃ k : ℕ, orderOf x = 2 ^ k) → ∀ D : Subgroup G, D ≤ A → D.relIndex A = 2 →
     (∀ d ∈ D, d * x = x * d) → ∀ a ∈ A, a * x = x * a
-
-theorem exists_relIndex_two_of_lt {N A : Subgroup G} (hA : IsPGroup 2 ↥A) (hNA : N ≤ A)
-    (hne : N ≠ A) : ∃ D : Subgroup G, N ≤ D ∧ D ≤ A ∧ D.relIndex A = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := (hA.to_le hNA).exists_card_eq
-  obtain ⟨b, hb⟩ := hA.exists_card_eq
-  have hab : a < b := by
-    have hle : a ≤ b := by
-      have := Subgroup.card_le_of_le hNA
-      rw [ha, hb] at this
-      exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
-    refine lt_of_le_of_ne hle fun h => hne ?_
-    refine Subgroup.eq_of_le_of_card_ge hNA ?_
-    rw [ha, hb, h]
-  obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
-  obtain ⟨K, hK, hNK, hKA⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_two
-    (n := c) (H := N) (L := A) (by rw [ha]; exact pow_dvd_pow 2 (by omega))
-    (by rw [hb]; exact pow_dvd_pow 2 (Nat.le_succ c)) hNA
-  refine ⟨K, hNK, hKA, ?_⟩
-  have h : K.relIndex A * Nat.card ↥K = Nat.card ↥A := by
-    have := Subgroup.relIndex_mul_card (H := K) (K := A)
-    rwa [inf_eq_left.2 hKA] at this
-  rw [hK, hb] at h
-  have h' : K.relIndex A * 2 ^ c = 2 * 2 ^ c := by rw [h]; ring
-  exact Nat.eq_of_mul_eq_mul_right (by positivity) h'
 
 omit [Finite G] in
 private theorem modData_W_eq_blockU {X : Subgroup G} {n : ℕ} (D : ModData G X n) :
@@ -252,7 +231,7 @@ theorem natAlt_block_facts {X : Subgroup G} {n : ℕ} (hX : IsShortGroup ↥X) (
         exact heq.symm
       have hconst : ∀ i j, vcoord (D.β ⟨z, hzW⟩) i = vcoord (D.β ⟨z, hzW⟩) j := by
         intro i j
-        obtain ⟨σ, hσ, hσj⟩ := exists_alt_apply_eq h6 j i
+        obtain ⟨σ, hσ, hσj⟩ := exists_alt_map h6 j i
         have h2 := congrArg (fun w => vcoord w i) (hfixv σ hσ)
         rw [vcoord_coreAct] at h2
         have hσi : σ⁻¹ i = j := by rw [← hσj]; simp

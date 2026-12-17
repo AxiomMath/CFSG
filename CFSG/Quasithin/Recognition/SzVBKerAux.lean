@@ -166,9 +166,4 @@ theorem mem_of_sq_eq_one {G : Type*} [Group G] {K S O Y : Subgroup G}
   have hkT : k ∈ S ⊓ K := mem_of_mul_self_mem inf_le_right hodd hk hkN hk2
   exact S.mul_mem hkT.1 hs
 
-theorem conj_mem_map_subtype {G : Type*} [Group G] {P : Subgroup G} (Y : Subgroup ↥P) [Y.Normal]
-    {p y : G} (hp : p ∈ P) (hy : y ∈ Y.map P.subtype) : p * y * p⁻¹ ∈ Y.map P.subtype := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  exact ⟨⟨p, hp⟩ * y' * ⟨p, hp⟩⁻¹, (inferInstance : Y.Normal).conj_mem y' hy' ⟨p, hp⟩, rfl⟩
-
 end CFSG.Quasithin.SzVB.KerAux

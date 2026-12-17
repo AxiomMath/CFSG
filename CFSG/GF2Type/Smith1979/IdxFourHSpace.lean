@@ -28,14 +28,6 @@ theorem mem_commO {t : S.O} {w : S.Qt} :
     w ∈ commO S t ↔ ∃ v, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v = w :=
   mem_commSpace
 
-theorem coe_mul_apply_O (x y : S.O) (v : S.Qt) :
-    ((x * y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v =
-      (x : S.Qt ≃ₗ[ZMod 2] S.Qt) ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) v) := rfl
-
-theorem coe_mul_self_O {t : S.O} (htt : t * t = 1) :
-    (t : S.Qt ≃ₗ[ZMod 2] S.Qt) * (t : S.Qt ≃ₗ[ZMod 2] S.Qt) = 1 :=
-  congrArg Subtype.val htt
-
 theorem commO_le_fixO {t : S.O} (htt : t * t = 1) : commO S t ≤ fixO S t :=
   commSpace_le_fixSpace (coe_mul_self_O htt)
 
@@ -52,7 +44,7 @@ theorem apply_mem_commO {t θ : S.O} (h : θ * t = t * θ) {w : S.Qt} (hw : w �
   obtain ⟨v, rfl⟩ := mem_commO.mp hw
   refine mem_commO.mpr ⟨(θ : S.Qt ≃ₗ[ZMod 2] S.Qt) v, ?_⟩
   have := congrArg (fun x : S.O => (x : S.Qt ≃ₗ[ZMod 2] S.Qt) v) h
-  simp only [coe_mul_apply_O] at this
+  simp only [CFSG.GF2Type.Smith1979.W4C2.Dual.apply_mul] at this
   rw [map_sub, ← this]
 
 theorem finrank_fixO_conj (m t : S.O) :
@@ -65,7 +57,7 @@ theorem finrank_fixO_conj (m t : S.O) :
       refine ⟨((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v, ?_, ?_⟩
       · rw [mem_fixO]
         have := congrArg (((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) hv
-        simp only [coe_mul_apply_O] at this
+        simp only [CFSG.GF2Type.Smith1979.W4C2.Dual.apply_mul] at this
         have h1 : ((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
             ((m : S.Qt ≃ₗ[ZMod 2] S.Qt) ((t : S.Qt ≃ₗ[ZMod 2] S.Qt)
               (((m⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v))) =
@@ -78,7 +70,7 @@ theorem finrank_fixO_conj (m t : S.O) :
       · exact CFSG.LargeExtraspecial.S4.apply_inv_apply_O m v
     · rintro ⟨u, hu, rfl⟩
       rw [mem_fixO] at hu
-      simp only [coe_mul_apply_O, LinearEquiv.coe_coe]
+      simp only [CFSG.GF2Type.Smith1979.W4C2.Dual.apply_mul, LinearEquiv.coe_toLinearMap]
       rw [CFSG.LargeExtraspecial.S4.inv_apply_apply_O, hu]
   rw [h]
   exact LinearEquiv.finrank_map_eq (m : S.Qt ≃ₗ[ZMod 2] S.Qt) _

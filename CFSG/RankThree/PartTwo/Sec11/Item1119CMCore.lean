@@ -91,7 +91,7 @@ theorem sym1119YAlphaComm_of (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item1
       Subgroup.mem_centralizer_singleton_iff.mpr hxa3⟩
   have hgQ : g ∈ sym1119Q R g a :=
     ⟨Item1119Proof.g_mem_P R g,
-      Subgroup.mem_centralizer_singleton_iff.mpr (sym1119_g_comm_a h)⟩
+      Subgroup.mem_centralizer_singleton_iff.mpr (Item1117Proof.commute_g_a h)⟩
   have hcQ : c ∈ sym1119Q R g a :=
     ⟨sym1119_A_le_P h h.mem_A,
       Subgroup.mem_centralizer_singleton_iff.mpr

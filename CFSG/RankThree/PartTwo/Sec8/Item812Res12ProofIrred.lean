@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofFrame
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -236,14 +237,14 @@ theorem kF812E27NormIrred_holds :
     fun e => e.injective
   rcases hM with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · rcases irred_of_model Item812Res5.wreathFacts_A9 Item812Res5.card_wreathW_A9_eq_pow
-        Item812Res5.card_wreathW_A9 sA9_conj (Item812Res5.isElemAbelian_map_hom e.toMonoidHom hE)
+        Item812Res5.card_wreathW_A9 sA9_conj (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map e.toMonoidHom hE)
         (by rw [card_map_of_injective (hfi e), hE27]) (map_mono hUE) (normalizer_map_le e hN)
       with h | h
     · exact Or.inl ((Subgroup.map_eq_bot_iff_of_injective _ (hfi e)).mp h)
     · exact Or.inr (Subgroup.map_injective (hfi e) h)
   · set e' : M ≃* H6 := e.trans sp62Equiv with he'
     rcases irred_of_model wreathFacts_zH Item812Res5.card_wreathW_zH_eq_pow card_wreathW_zH
-        sH6_conj (Item812Res5.isElemAbelian_map_hom e'.toMonoidHom hE)
+        sH6_conj (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map e'.toMonoidHom hE)
         (by rw [card_map_of_injective (hfi e'), hE27]) (map_mono hUE) (normalizer_map_le e' hN)
       with h | h
     · exact Or.inl ((Subgroup.map_eq_bot_iff_of_injective _ (hfi e')).mp h)
@@ -252,33 +253,6 @@ theorem kF812E27NormIrred_holds :
 namespace Item812Res12
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_subgroupOf {Y E : Subgroup G} (hEY : E ≤ Y) {g : Y}
-    (hg : g ∈ Subgroup.normalizer ((E.subgroupOf Y : Subgroup Y) : Set Y)) :
-    (g : G) ∈ Subgroup.normalizer (E : Set G) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    have h1 := (hg ⟨x, hEY hx⟩).mp (mem_subgroupOf.mpr hx)
-    simpa using mem_subgroupOf.mp h1
-  · intro hx
-    have hxY : x ∈ Y := by
-      have e1 : x = (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * g := by group
-      rw [e1]
-      exact Y.mul_mem (Y.mul_mem (Y.inv_mem g.2) (hEY hx)) g.2
-    have h1 := (hg ⟨x, hxY⟩).mpr (mem_subgroupOf.mpr (by simpa using hx))
-    exact mem_subgroupOf.mp h1
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {Y U : Subgroup G} {g : Y}
-    (hg : (g : G) ∈ Subgroup.normalizer (U : Set G)) :
-    g ∈ Subgroup.normalizer ((U.subgroupOf Y : Subgroup Y) : Set Y) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro x
-  rw [mem_subgroupOf, mem_subgroupOf]
-  simpa using hg x
 
 end Item812Res12
 

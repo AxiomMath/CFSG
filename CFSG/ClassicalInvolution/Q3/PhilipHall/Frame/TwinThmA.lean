@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3DichThmA
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.Q8Twin
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -23,12 +25,6 @@ omit [Finite Y] in
 theorem Q8Datum.t_inv (hd : Q8TwinDatum R S t) : t⁻¹ = t :=
   inv_eq_of_mul_eq_one_right (Q8Datum.t_mul_t hd)
 
-theorem Q8Datum.eq_of_orderOf_eq_two (hd : Q8TwinDatum R S t) {u : Y} (hu : u ∈ R)
-    (hu2 : orderOf u = 2) : u = t := by
-  obtain ⟨r, hr, ⟨e⟩⟩ := hd.quat
-  have : NeZero (2 ^ (r - 2)) := ⟨pow_ne_zero _ (by norm_num)⟩
-  exact Nobq.eq_of_orderOf_eq_two_of_datum S e hd.mem hd.order hd.cent hu hu2
-
 theorem Q8Datum.isUniqueInvolution_core (hd : Q8TwinDatum R S t) :
     IsUniqueInvolution (tightCore R) t := by
   have ht2 : IsPGroup 2 (Subgroup.zpowers t) :=
@@ -45,7 +41,7 @@ theorem Q8Datum.isUniqueInvolution_core (hd : Q8TwinDatum R S t) :
     · exact Or.inl hy1
     · right
       have hord : orderOf y = 2 := orderOf_eq_prime (by rw [pow_two]; exact hyy) hy1
-      exact Q8Datum.eq_of_orderOf_eq_two hd (tightCore_le R hy) hord
+      exact Inner.eq_of_orderOf_eq_two hd (tightCore_le R hy) hord
 
 theorem Q8Datum.isSolvable (hd : Q8TwinDatum R S t) : Group.IsSolvable R := by
   have hO : Group.IsSolvable (classicalInvolutionOddCore R) :=
@@ -54,24 +50,6 @@ theorem Q8Datum.isSolvable (hd : Q8TwinDatum R S t) : Group.IsSolvable R := by
     have := hd.twoGroup.isNilpotent
     inferInstance
   exact Group.isSolvable_of_subgroup_quotient (classicalInvolutionOddCore R)
-
-theorem Q8Datum.mem_of_ne_bot (hd : Q8TwinDatum R S t) {P : Subgroup Y} (hPR : P ≤ R)
-    (hP2 : IsPGroup 2 ↥P) (hP : P ≠ ⊥) : t ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial ↥P := (Subgroup.nontrivial_iff_ne_bot P).mpr hP
-  obtain ⟨k, hk⟩ := hP2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne' hk
-  have h2 : 2 ∣ Nat.card ↥P := by
-    rw [hk]
-    exact dvd_pow_self 2 hk0
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := ↥P) 2 h2
-  have hu' : orderOf (u : Y) = 2 := by rwa [Subgroup.orderOf_coe]
-  have := Q8Datum.eq_of_orderOf_eq_two hd (hPR u.2) hu'
-  rw [← this]
-  exact u.2
 
 omit [Finite Y] in
 theorem Q8Datum.S₀_le (_hd : Q8TwinDatum R S t) : (S : Subgroup R).map R.subtype ≤ R :=
@@ -82,11 +60,11 @@ theorem Q8Datum.q8_center (hd : Q8TwinDatum R S t)
     (((e.symm (QuaternionGroup.a 2) : ↥(S : Subgroup R)) : ↥R) : Y) = t := by
   set u : ↥(S : Subgroup R) := e.symm (QuaternionGroup.a 2) with hu
   have hu2 : u * u = 1 := by
-    rw [hu, ← map_mul, q8_central_sq, map_one]
+    rw [hu, ← map_mul, q8_a2_sq, map_one]
   have hu1 : u ≠ 1 := by
     rw [hu]
     intro h
-    exact q8_a2_ne (by simpa using congrArg e h)
+    exact q8_ne (by simpa using congrArg e h)
   have hord : orderOf (((u : ↥R) : Y)) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [pow_two]
@@ -95,7 +73,7 @@ theorem Q8Datum.q8_center (hd : Q8TwinDatum R S t)
     · intro h
       apply hu1
       exact Subtype.ext (Subtype.ext h)
-  exact Q8Datum.eq_of_orderOf_eq_two hd (u : ↥R).2 hord
+  exact Inner.eq_of_orderOf_eq_two hd (u : ↥R).2 hord
 
 theorem Q8Datum.S₀_cases (hd : Q8TwinDatum R S t)
     (hq8 : Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2)) {s : Y}
@@ -188,38 +166,6 @@ theorem isSolvable_conjSub_of {K : Subgroup Y} (hK : Group.IsSolvable ↥K) (g :
     Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
   exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
 
-theorem isSolvable_sup_of_le_normalizer_twin {G : Type*} [Group G] {N T : Subgroup G}
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable N)
-    (hT : Group.IsSolvable T) : Group.IsSolvable (N ⊔ T : Subgroup G) := by
-  set V := N ⊔ T
-  have hNV : N ≤ V := le_sup_left
-  have hTV : T ≤ V := le_sup_right
-  have hVN : V ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hTN
-  have : (N.subgroupOf V).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V)
-  set f : T →* V ⧸ N.subgroupOf V := π.comp (Subgroup.inclusion hTV)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right T N hTN] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (Subgroup.inclusion hTV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h : ((Subgroup.inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hNV).injective
-  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
-  rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-
 theorem isSolvable_finset_sup_twin {T : Set (Subgroup Y)} (hT : ∀ J ∈ T, Group.IsSolvable ↥J)
     (hN : ∀ K ∈ T, ∀ J ∈ T, K ≠ J → K ≤ Subgroup.normalizer (J : Set Y))
     (F : Finset (Subgroup Y)) : (∀ J ∈ F, J ∈ T) → Group.IsSolvable ↥(F.sup id) := by
@@ -236,7 +182,7 @@ theorem isSolvable_finset_sup_twin {T : Set (Subgroup Y)} (hT : ∀ J ∈ T, Gro
       refine Finset.sup_le fun K hK => ?_
       have hKJ : K ≠ J := fun h => hJF (h ▸ hK)
       exact hN K (hF K (Finset.mem_insert_of_mem hK)) J (hF J (Finset.mem_insert_self _ _)) hKJ
-    exact isSolvable_sup_of_le_normalizer_twin hFJ (hT J (hF J (Finset.mem_insert_self _ _)))
+    exact RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer hFJ (hT J (hF J (Finset.mem_insert_self _ _)))
       (ih fun K hK => hF K (Finset.mem_insert_of_mem hK))
 
 theorem twinGroup_isSolvable (hd : Q8TwinDatum R S t)
@@ -324,7 +270,7 @@ theorem Q8Datum.conjSub_t_eq (hd : Q8TwinDatum R S t)
   set d : Y := x * (t * x * t⁻¹) with hd_def
   have hxt : t * x * t⁻¹ ∈ conjSub t A := conj_mem_conjSub hx
   have hdt : d * t = t * d := by
-    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (comm_of_ne hAt hA htA hxt hx)
+    have hc : (t * x * t⁻¹) * x = x * (t * x * t⁻¹) := (LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt hx)
     rw [hd_def]
     calc x * (t * x * t⁻¹) * t = (t * x * t⁻¹) * x * t := by rw [hc]
       _ = t * (x * (t * x * t⁻¹)) := by rw [htinv]; group
@@ -334,9 +280,9 @@ theorem Q8Datum.conjSub_t_eq (hd : Q8TwinDatum R S t)
     have := conj_mem_conjSub (n := r * t) (A.inv_mem hx)
     simpa [mul_assoc] using this
   have hu2 : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-  have hc1 := comm_of_ne hArt hA hrtne hu1 ha
-  have hc2 := comm_of_ne hAr hA hrA hu2 ha
-  have hc3 := comm_of_ne hAt hA htA hxt ha
+  have hc1 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hArt hA hrtne hu1 ha
+  have hc2 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu2 ha
+  have hc3 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAt hA htA hxt ha
   have e : d * r * d⁻¹ * r⁻¹ =
       x * (t * x * t⁻¹) * (r * (t * x⁻¹ * t⁻¹) * r⁻¹) * (r * x⁻¹ * r⁻¹) := by
     rw [hd_def]; group
@@ -364,7 +310,7 @@ theorem Q8Datum.not_centralizes (hd : Q8TwinDatum R S t)
   refine ⟨x * r * x⁻¹ * r⁻¹, comm_mem_twinGroup hd hΩ (htA x hx) (hd.sylow_core.1 hrS),
     fun a ha => ?_⟩
   have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-  have hc := comm_of_ne hAr hA hrA hu ha
+  have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu ha
   calc x * r * x⁻¹ * r⁻¹ * a * (x * r * x⁻¹ * r⁻¹)⁻¹
       = x * ((r * x⁻¹ * r⁻¹) * a) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
     _ = x * a * x⁻¹ := by rw [hc]; group

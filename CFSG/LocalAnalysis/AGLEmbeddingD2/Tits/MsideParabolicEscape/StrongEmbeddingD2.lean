@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.StrongCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -168,29 +172,6 @@ theorem conj_mem_centralizer_of_mem_normalizer_zpowers {x n c : G}
     _ = n * (c * (n⁻¹ * z * n)) * n⁻¹ := by rw [hcy]
     _ = n * c * n⁻¹ * z := by group
 
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {N : Subgroup G} {F : Subgroup N} {a : N}
-    (ha : a ∈ Subgroup.normalizer (F : Set N)) :
-    (a : G) ∈ Subgroup.normalizer ((F.map N.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at ha ⊢
-  intro g
-  constructor
-  · rintro ⟨f, hf, rfl⟩
-    exact ⟨a * f * a⁻¹, (ha f).mp hf, by simp⟩
-  · rintro ⟨f, hf, hfg⟩
-    have hgN : g ∈ N := by
-      have : g = (a : G)⁻¹ * (f : G) * a := by
-        have h1 : (f : G) = (a : G) * g * (a : G)⁻¹ := hfg
-        rw [h1]; group
-      rw [this]
-      exact N.mul_mem (N.mul_mem (N.inv_mem a.2) f.2) a.2
-    have hg' : a * (⟨g, hgN⟩ : N) * a⁻¹ ∈ F := by
-      have : a * (⟨g, hgN⟩ : N) * a⁻¹ = f := by
-        apply Subtype.ext
-        simpa using hfg.symm
-      rw [this]; exact hf
-    exact ⟨⟨g, hgN⟩, (ha _).mpr hg', rfl⟩
-
 theorem D2Escape.normalizer_zpowers_le_of_centralizer_le {p : ℕ} {P : Sylow p G}
     {M A H R : Subgroup G} (h : D2Escape p P M A H R) {x : G}
     (hC : Subgroup.centralizer ({x} : Set G) ≤ M)
@@ -200,7 +181,7 @@ theorem D2Escape.normalizer_zpowers_le_of_centralizer_le {p : ℕ} {P : Sylow p 
   have : Fact p.Prime := ⟨hp⟩
   set C := Subgroup.centralizer ({x} : Set G) with hCdef
   set N := Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) with hNdef
-  have hCN : C ≤ N := centralizer_singleton_le_normalizer_zpowers x
+  have hCN : C ≤ N := ggSix_centralizer_le_normalizer_zpowers x
   have hnormal : (C.subgroupOf N).Normal :=
     ⟨fun c hc n => by
       rw [Subgroup.mem_subgroupOf] at hc ⊢
@@ -232,7 +213,7 @@ theorem D2Escape.normalizer_zpowers_le_of_centralizer_le {p : ℕ} {P : Sylow p 
   have hrank'' : 2 ≤ pRank p F'' := hE2.trans (pRank_mono p hp hEF'')
   have hnorm : Subgroup.normalizer (F'' : Set G) ≤ M :=
     h.normalizer_le_of_le_M (hF''C.trans hC) hF''p hrank''
-  have haM : (a : G) ∈ M := hnorm (mem_normalizer_map_subtype ha)
+  have haM : (a : G) ∈ M := hnorm (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map ha)
   have : n = (a : G) * (c : G) := by
     have := congrArg (fun w : N => (w : G)) hac
     simpa using this.symm

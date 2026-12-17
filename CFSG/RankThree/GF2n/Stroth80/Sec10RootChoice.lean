@@ -79,7 +79,7 @@ private theorem Good101.exists_comm_not_mem (h34 : Stroth34Statement)
       (congrArg Subtype.val (MonoidHom.mem_ker.mp hx)))
   have hcardk : Nat.card f.ker ≤ Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [← card_conjSubgroup g Z, ← hg]
+    rw [← natCard_conjSubgroup g Z, ← hg]
     refine Nat.card_le_card_of_injective (fun x : ↥f.ker =>
       (⟨((x : ↥(Q ⊓ QB Y ⊓ Vt M (LB M Q B) B Z t)) : G), hkB x x.2⟩ : ↥B)) ?_
     intro a b h

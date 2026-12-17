@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.ChevTwo.OppositeFixedExcTwisted
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeRoots
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -176,14 +177,6 @@ theorem phi_nE (h2 : (2 : K) = 0) (i : Fin Tag.F4.rank) :
     CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
   simp
 
-theorem mem_map_conj_iff {G : Type*} [Group G] (H : Subgroup G) (n x : G) :
-    x ∈ H.map (MulAut.conj n).toMonoidHom ↔ n⁻¹ * x * n ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨n⁻¹ * x * n, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 theorem phi_mem_rootSubgroup_iff (h2 : (2 : K) = 0) {r : Fin Tag.F4.rank → ℤ}
     (hr : IsRoot Tag.F4 r) (g : ↥(twistedFixedGroup TwistTag.E6 K (RingHom.id K))) :
     e6FixedToF4 K g ∈ rootSubgroup Tag.F4 K r ↔
@@ -222,7 +215,7 @@ theorem phi_mem_rootSubgroup_iff (h2 : (2 : K) = 0) {r : Fin Tag.F4.rank → ℤ
       rw [hfib]
       exact (canonical_weyl_root_transport TwistTag.E6.tag K).1 (nativeReflT i) _
         (relFibre_subset_isRoot r)
-    rw [hF, ← hE, mem_map_conj_iff, mem_map_conj_iff]
+    rw [hF, ← hE, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have hφ : (weylElt Tag.F4 K i 1)⁻¹ * e6FixedToF4 K g * weylElt Tag.F4 K i 1 =
         e6FixedToF4 K
           ((⟨canonicalRep (coxeterSystem TwistTag.E6.tag) K (nativeReflT i), nE_mem i⟩ :
@@ -441,7 +434,7 @@ theorem conj_phi_rootSubgroup_neg (h2 : (2 : K) = 0) {w₀ : WeylGroup Tag.F4}
         rootSpan TwistTag.E6.tag K (relFibre r) := by
     rw [hfib]
     exact (canonical_weyl_root_transport TwistTag.E6.tag K).1 w' _ (relFibre_subset_isRoot (-r))
-  rw [← hE, mem_map_conj_iff, ← hν] at hy
+  rw [← hE, ffTorus_mem_map_conj_iff, ← hν] at hy
   exact hy
 
 theorem phi_mem_oppRadical (h2 : (2 : K) = 0) (A : Set (Fin Tag.F4.rank))

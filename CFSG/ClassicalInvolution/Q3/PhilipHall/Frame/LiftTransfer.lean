@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6LinMember
 public import CFSG.ClassicalInvolution.Q3.TL3C6
 public import CFSG.ClassicalInvolution.SolvableCase.Tight
 public import CFSG.ClassicalInvolution.Q3.TL4SepDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -104,9 +105,6 @@ theorem hypOmegaModU_of_mem3Family {Λ : Set (Subgroup X)} (hc : ConjInvariant �
     exact omega5_of_mem3 h₁ h₂ hvJ hvnc hv2 hvz
 
 end OmegaFam
-
-theorem natCard_quaternionGroup_two : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
 
 theorem eight_dvd_natCard_of_not_isMulCommutative {P : Type*} [Group P] [Finite P]
     (hP : IsPGroup 2 P) (h : ¬ IsMulCommutative P) : 8 ∣ Nat.card P := by
@@ -213,7 +211,7 @@ theorem natCard_of_isSylow2In_classicalMember3 {z : X} (h : IsClassicalMember3 M
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥M) := inferInstance
   obtain ⟨e⟩ := Q3T6.quaternion_sylow_of_isClassicalMember3 h P
   rw [hQ.natCard_eq (isSylow2In_map_subtype M P), Subgroup.card_map_of_injective M.subtype_injective,
-    Nat.card_congr e.toEquiv, natCard_quaternionGroup_two]
+    Nat.card_congr e.toEquiv, card_quaternion_two]
 
 theorem isSylow2In_of_le_liftFam (hΩ : HypOmegaGen Δ) (hJ : J ∈ Δ) (hJ2 : IsPGroup 2 J)
     (hM : M ∈ liftFam Δ) (h : J ≤ M) : IsSylow2In J M := by
@@ -419,7 +417,7 @@ theorem exists_conj_of_conj_liftFam (hΩ : HypOmegaGen Δ) (h2 : ∀ J ∈ Δ, I
   have h1 : IsSylow2In (conjSub g J) M' := by
     have := (isSylow2In_of_le_liftFam hΩ hJ (h2 J hJ) hM hJM).conj g
     rwa [hg] at this
-  obtain ⟨x, -, hx⟩ := Disconnected.AschTight.Sec6Gen.exists_conjSub_eq_of_isSylow2In h1
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In h1
     (isSylow2In_of_le_liftFam hΩ hJ' (h2 J' hJ') hM' hJM')
   exact ⟨x * g, by rw [conjSub_mul]; exact hx⟩
 
@@ -585,3 +583,60 @@ end OnX
 end CertTransfer
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf6
+open CFSG
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame
+open scoped commutatorElement MatrixGroups
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X] [Finite X]
+
+public theorem oddCore_lift_eq_bot {J L : Subgroup X} {u : X} (h : IsLiftOf J L u)
+    (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥) :
+    classicalInvolutionOddCore ↥L = ⊥ :=
+  h.member.oddCore_eq_bot_of_centralizer (by rw [Balance.involutionOddCore_eq_oddCoreIn]; exact hO)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf6
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Uniform
+set_option linter.unusedSectionVars false
+variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
+
+public theorem dstarConnected_of_liftFam (hΩ : HypOmegaGen Φ) (h2 : ∀ J ∈ Φ, IsPGroup 2 J)
+    (hl : HasLifts Φ) (hex : ExactSylow Φ) (hc : T3.DStarConnected (liftFam Φ)) :
+    T3.DStarConnected Φ := by
+  intro K₁ hK₁ K₂ hK₂
+  obtain ⟨L₁, u₁, hL₁⟩ := hl K₁ hK₁
+  obtain ⟨L₂, u₂, hL₂⟩ := hl K₂ hK₂
+  have hM₁ := satU_mem_liftFam hK₁ hL₁
+  have hM₂ := satU_mem_liftFam hK₂ hL₂
+  have key : ∀ M ∈ dstarComp (liftFam Φ) (satU (.sl2 3 1) L₁ u₁),
+      M ∈ liftFam Φ ∧ ∃ J ∈ Φ, J ≤ M ∧ J ∈ dstarComp Φ K₁ := by
+    intro M hM
+    induction hM with
+    | refl => exact ⟨hM₁, K₁, hK₁, hL₁.le_sat, Relation.ReflTransGen.refl⟩
+    | tail _ hbc ih =>
+      rename_i b c
+      obtain ⟨hb, J, hJ, hJb, hJc⟩ := ih
+      obtain ⟨J', hJ', hJ'c⟩ := exists_core_of_mem_liftFam hbc.1
+      refine ⟨hbc.1, J', hJ', hJ'c, hJc.tail ⟨hJ', ?_⟩⟩
+      rcases hbc.2 with h | h
+      · exact Or.inl ((hex.mem_omegaStarNbr_liftFam_iff hΩ h2 hl hb hJ hJb hbc.1 hJ' hJ'c).mp h)
+      · exact Or.inr ((hex.mem_omegaStarNbr_liftFam_iff hΩ h2 hl hbc.1 hJ' hJ'c hb hJ hJb).mp h)
+  obtain ⟨-, J, hJ, hJM, hJd⟩ := key _ (hc _ hM₁ _ hM₂)
+  have : J = K₂ := hex.core_unique hΩ h2 hM₂ hJ hK₂ hJM hL₂.le_sat
+  rwa [this] at hJd
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc

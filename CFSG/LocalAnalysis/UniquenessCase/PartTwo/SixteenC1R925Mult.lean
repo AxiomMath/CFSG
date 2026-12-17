@@ -14,22 +14,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem r925_card_generic_exceptional (t : CFSG.Assembly.LowTwoRank.StatedLieTag)
-    (n p f : ℕ) :
-    Nat.card (CFSG.Blueprint.Multiplier.generic t n p f ×
-        CFSG.Blueprint.Multiplier.exceptional t n p f) =
-      ((CFSG.Blueprint.Multiplier.genericOrders t n p f).1 *
-        (CFSG.Blueprint.Multiplier.genericOrders t n p f).2) *
-      ((CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).1 *
-        (CFSG.Blueprint.Multiplier.exceptionalOrders t n p f).2) := by
-  simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    Nat.card_prod,
-    Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod _) ≃ _), Nat.card_zmod]
-
 private theorem r925_card_psl_three_five :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSL 3 5 1 ×
         CFSG.Blueprint.Multiplier.exceptional .PSL 3 5 1) = 1 := by
-  rw [r925_card_generic_exceptional .PSL 3 5 1]
+  rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional' .PSL 3 5 1]
   decide
 
 theorem l35_central_trivial (hGA : CFSG.Open.GriessAllModelsStatement) {E : Type} [Group E]

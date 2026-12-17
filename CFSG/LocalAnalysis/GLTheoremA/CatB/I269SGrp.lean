@@ -2,41 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I269Red
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.End.PermSixNoOrderFifteen
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
-
-private theorem i269s_perm6 : ∀ σ : Equiv.Perm (Fin 6), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
-  decide +kernel
-
-theorem i269s_alt6_no15 (x : alternatingGroup (Fin 6)) : orderOf x ≠ 15 := by
-  intro h15
-  have h1 : x ^ 15 = 1 := by
-    rw [← h15]
-    exact pow_orderOf_eq_one x
-  have h2 : (x : Equiv.Perm (Fin 6)) ^ 15 = 1 := by
-    rw [← Subgroup.coe_pow, h1, Subgroup.coe_one]
-  rcases i269s_perm6 _ h2 with h3 | h5
-  · have h3' : x ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, h3, Subgroup.coe_one])
-    have hd := orderOf_dvd_of_pow_eq_one h3'
-    rw [h15] at hd
-    norm_num at hd
-  · have h5' : x ^ 5 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, h5, Subgroup.coe_one])
-    have hd := orderOf_dvd_of_pow_eq_one h5'
-    rw [h15] at hd
-    norm_num at hd
-
-theorem i269s_prime_dvd_720 {r : ℕ} (hr : r.Prime) (h : r ∣ 720) : r = 2 ∨ r = 3 ∨ r = 5 := by
-  have h' : r ∣ 2 ^ 4 * 3 ^ 2 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-        (hr.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1))
 
 theorem i269s_fixed_sp4_solvable {G : Type} [Group G] [Finite G] (F D : Subgroup G)
     (hF : Nat.card F = 720) (_hDF : D ≤ F) (eD : ↥D ≃* alternatingGroup (Fin 6))
@@ -73,13 +48,13 @@ theorem i269s_fixed_sp4_solvable {G : Type} [Group G] [Finite G] (F D : Subgroup
     have himg : orderOf (eD (a * b)) = 15 := by
       rw [← hprod]
       exact orderOf_injective eD.toMonoidHom eD.injective (a * b)
-    exact i269s_alt6_no15 _ himg
+    exact EvenSporadicStandard.HSStd.InvCent.no_order_fifteen_alternatingGroup_six _ himg
   have hpf : (Nat.card ↥C).primeFactors.card ≤ 2 := by
     have hsub : (Nat.card ↥C).primeFactors ⊆ ({2, 3} : Finset ℕ) := by
       intro r hr
       have hrp : r.Prime := Nat.prime_of_mem_primeFactors hr
       have hrm : r ∣ Nat.card ↥C := Nat.dvd_of_mem_primeFactors hr
-      rcases i269s_prime_dvd_720 hrp (hrm.trans hdvd720) with h | h | h
+      rcases prime_eq_two_three_or_five hrp (hrm.trans hdvd720) with h | h | h
       · simp [h]
       · simp [h]
       · exact absurd (h ▸ hrm) h5
@@ -106,7 +81,7 @@ theorem i269s_solvable_of_prod {G : Type} [Group G] (P Q R : Subgroup G) [Group.
     exact ⟨(⟨p, hp⟩, ⟨q, hq⟩), rfl⟩
   have hsolv : Group.IsSolvable ↥M.range :=
     Group.isSolvable_of_surjective (MonoidHom.rangeRestrict_surjective M)
-  exact CFSG.LocalAnalysis.GLTheoremA.isSolvable_of_le_isSolvable hle
+  exact uni_isSolvable_of_le hle
 
 end CFSG.LocalAnalysis.GLTheoremA
 

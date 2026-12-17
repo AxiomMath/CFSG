@@ -12,17 +12,17 @@ section perm
 
 variable {n : ℕ}
 
-theorem apply_eq_of_commute_fixAlt {τ y : Perm (Fin n)} (h4 : 4 ≤ n - τ.support.card)
+theorem apply_eq_of_commute_fixAlt {τ y : Perm (Fin n)} (h4 : 4 ≤ n - τ.supportFinset.card)
     (hc : ∀ b ∈ fixAlt τ, y * (b : Perm (Fin n)) = (b : Perm (Fin n)) * y) {x : Fin n}
-    (hx : x ∉ τ.support) : y x = x := by
+    (hx : x ∉ τ.supportFinset) : y x = x := by
   classical
-  · have hcard : 2 < ((τ.supportᶜ).erase x).card := by
+  · have hcard : 2 < ((τ.supportFinsetᶜ).erase x).card := by
       rw [Finset.card_erase_of_mem (Finset.mem_compl.mpr hx), Finset.card_compl,
         Fintype.card_fin]
       omega
     obtain ⟨a, b, d, ha, hb, hd, hab, had, hbd⟩ := Finset.two_lt_card_iff.mp hcard
     rw [Finset.mem_erase, Finset.mem_compl] at ha hb hd
-    have hcyc : ∀ u v : Fin n, u ≠ x → v ≠ x → u ≠ v → u ∉ τ.support → v ∉ τ.support →
+    have hcyc : ∀ u v : Fin n, u ≠ x → v ≠ x → u ≠ v → u ∉ τ.supportFinset → v ∉ τ.supportFinset →
         y x = x ∨ y x = u ∨ y x = v := by
       intro u v hux hvx huv hu hv
       have hnd : [x, u, v].Nodup := by
@@ -30,14 +30,14 @@ theorem apply_eq_of_commute_fixAlt {τ y : Perm (Fin n)} (h4 : 4 ≤ n - τ.supp
           not_or, List.nodup_nil, and_true, not_false_eq_true]
         exact ⟨⟨hux.symm, hvx.symm⟩, huv⟩
       set c : Perm (Fin n) := swap x u * swap u v with hcdef
-      have hcs : c.support = {x, u, v} := Perm.support_swap_mul_swap hnd
+      have hcs : c.supportFinset = {x, u, v} := Perm.supportFinset_swap_mul_swap hnd
       have hcA : c ∈ alternatingGroup (Fin n) := by
         rw [Perm.mem_alternatingGroup, hcdef, Perm.sign_mul, Perm.sign_swap hux.symm,
           Perm.sign_swap huv]
         rfl
       have hcF : (⟨c, hcA⟩ : alternatingGroup (Fin n)) ∈ fixAlt τ := by
         rw [mem_fixAlt]
-        change c.support ⊆ τ.supportᶜ
+        change c.supportFinset ⊆ τ.supportFinsetᶜ
         rw [hcs]
         intro z hz
         simp only [Finset.mem_insert, Finset.mem_singleton] at hz
@@ -48,9 +48,9 @@ theorem apply_eq_of_commute_fixAlt {τ y : Perm (Fin n)} (h4 : 4 ≤ n - τ.supp
         · exact hv
       have hyc := hc _ hcF
       change y * c = c * y at hyc
-      have hxc : x ∈ c.support := by rw [hcs]; simp
-      have hyxc : y x ∈ c.support := by
-        rw [Perm.mem_support] at hxc ⊢
+      have hxc : x ∈ c.supportFinset := by rw [hcs]; simp
+      have hyxc : y x ∈ c.supportFinset := by
+        rw [Perm.mem_supportFinset_iff] at hxc ⊢
         intro h
         apply hxc
         apply y.injective
@@ -83,7 +83,7 @@ theorem exists_image_equiv [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 7 �
     (hcase : r = k ∨ ∃ t : X, t ∈ normalizer (M : Set X) ∧ t * t = 1 ∧ Je ≤ M ∧
       Je ≤ centralizer ({t} : Set X) ∧
       IsPComponent 2 (Je.subgroupOf (M ⊓ centralizer ({t} : Set X)))) :
-    ∃ τ : Perm (Fin r), r - τ.support.card = k ∧
+    ∃ τ : Perm (Fin r), r - τ.supportFinset.card = k ∧
       ∃ ψ : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* fixAlt τ, ∀ x : ↥Je,
         (((ψ (x : ↥Je ⧸ pPrimeCore 2 ↥Je) : fixAlt τ) : alternatingGroup (Fin r)) :
           Perm (Fin r)) = ρ ⟨x, hJeN x.2⟩ := by
@@ -139,15 +139,15 @@ theorem card_support_le_of_cak [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)}
     (hJeN : Je ≤ normalizer (M : Set X)) {β : Type*} [Fintype β] [DecidableEq β]
     (hβ : Fintype.card β = k) (χ : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* alternatingGroup β)
-    {τ : Perm (Fin r)} (hτk : r - τ.support.card = k)
+    {τ : Perm (Fin r)} (hτk : r - τ.supportFinset.card = k)
     (ψ : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* fixAlt τ)
     (hψ : ∀ x : ↥Je, (((ψ (x : ↥Je ⧸ pPrimeCore 2 ↥Je) : fixAlt τ) :
       alternatingGroup (Fin r)) : Perm (Fin r)) = ρ ⟨x, hJeN x.2⟩)
     {a : X} (ha : a ∈ normalizer (M : Set X)) {j : X} (hj : j ∈ Je)
     (haj : a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel Je) :
-    (ρ ⟨a, ha⟩).support.card ≤ (r - k) +
+    (ρ ⟨a, ha⟩).supportFinset.card ≤ (r - k) +
       ((χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je) : alternatingGroup β) :
-        Perm β).support.card := by
+        Perm β).supportFinset.card := by
   classical
   set c := a * j⁻¹ with hcdef
   have hcN : c ∈ normalizer (M : Set X) := mul_mem ha (inv_mem (hJeN hj))
@@ -180,10 +180,10 @@ theorem card_support_le_of_cak [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 
       rw [← hψ x, hq]
     rw [h1]
     exact hgx x
-  have hτc : τ.support.card ≤ r := by
-    have := Finset.card_le_univ τ.support
+  have hτc : τ.supportFinset.card ≤ r := by
+    have := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at this
-  have hgfix : ∀ v ∉ τ.support, g v = v := fun v hv =>
+  have hgfix : ∀ v ∉ τ.supportFinset, g v = v := fun v hv =>
     apply_eq_of_commute_fixAlt (by omega) hgF hv
   have hsplit : ρ ⟨a, ha⟩ = g * ρ ⟨j, hJeN hj⟩ := by
     rw [hgdef, ← map_mul]
@@ -195,16 +195,16 @@ theorem card_support_le_of_cak [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 
   have hjF : ((ψ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je) : fixAlt τ) :
       alternatingGroup (Fin r)) ∈ fixAlt τ := (ψ _).2
   rw [mem_fixAlt, hρj] at hjF
-  have hsub : (ρ ⟨a, ha⟩).support ⊆ τ.support ∪ (ρ ⟨j, hJeN hj⟩).support := by
+  have hsub : (ρ ⟨a, ha⟩).supportFinset ⊆ τ.supportFinset ∪ (ρ ⟨j, hJeN hj⟩).supportFinset := by
     intro v hv
     by_contra hvn
     rw [Finset.mem_union, not_or] at hvn
-    apply Perm.mem_support.mp hv
-    rw [hsplit, Perm.mul_apply, Perm.notMem_support.mp hvn.2, hgfix v hvn.1]
+    apply Perm.mem_supportFinset_iff.mp hv
+    rw [hsplit, Perm.mul_apply, Perm.notMem_supportFinset_iff.mp hvn.2, hgfix v hvn.1]
   have hcard := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
-  have hsupj : (ρ ⟨j, hJeN hj⟩).support.card =
+  have hsupj : (ρ ⟨j, hJeN hj⟩).supportFinset.card =
       ((χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je) : alternatingGroup β) :
-        Perm β).support.card := by
+        Perm β).supportFinset.card := by
     have h1 := card_support_of_le_fixAlt hk hτk le_rfl hβ (χ.symm.trans ψ)
       (χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je))
     have h2 : (χ.symm.trans ψ) (χ ((⟨j, hj⟩ : ↥Je) : ↥Je ⧸ pPrimeCore 2 ↥Je)) =

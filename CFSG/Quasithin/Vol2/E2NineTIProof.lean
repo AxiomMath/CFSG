@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E2NParamStar
 public import CFSG.Quasithin.Vol2.E2NineTI
 public import CFSG.Quasithin.Vol2.E2SevenKG1Sz
 public import CFSG.Quasithin.Vol2.E2SevenKG1U3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -48,7 +49,7 @@ theorem Hyp28.one_le_nParam (h : Hyp28 H T M V) : (1 : ℕ∞) ≤ E1.nParam H :
   by_contra hlt
   have h0 : E1.nParam H = 0 := Order.lt_one_iff.mp (not_le.mp hlt)
   have hodd := E1.odd_of_nParam_le_zero (H := H) h0.le
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian h.elem)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem h.elem)
   have hk0 : k ≠ 0 := by
     rintro rfl
     exact h.ne_bot (Subgroup.eq_bot_of_card_eq V (by simpa using hk))

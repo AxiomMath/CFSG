@@ -21,8 +21,6 @@ instance (y : P6) : Decidable (CommWit y) := by unfold CommWit; infer_instance
 theorem W3_comm : ∀ y : P6, InW4 y → InW3 y → CommWit y := by
   decide +kernel
 
-theorem sq_W4 : ∀ x : P6, x * x = 1 := by decide
-
 namespace Setting4
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting4 G T L V)

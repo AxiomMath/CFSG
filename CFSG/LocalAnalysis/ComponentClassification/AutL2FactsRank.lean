@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsGal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -11,17 +13,6 @@ namespace CFSG.ComponentClassification.AutL2Facts
 open CFSG GorensteinWalter Subgroup
 
 universe u
-
-theorem commute_of_forall_sq {G : Type*} [Group G] (H : Subgroup G) (hH : ∀ h ∈ H, h * h = 1)
-    {a b : G} (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  have hinv : ∀ h ∈ H, h⁻¹ = h := fun h hh => inv_eq_of_mul_eq_one_right (hH h hh)
-  calc a * b = (a * b)⁻¹ := (hinv _ (H.mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv b hb, hinv a ha]
-
-theorem isPGroup_two_of_forall_sq {G : Type*} [Group G] (H : Subgroup G)
-    (hH : ∀ h ∈ H, h * h = 1) : IsPGroup 2 H := fun x =>
-  ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (hH x x.2)⟩
 
 theorem pgl2_card_le_four_of_sq {K : Type u} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (E : Subgroup (PGL2 K)) (hE : ∀ e ∈ E, e * e = 1) :

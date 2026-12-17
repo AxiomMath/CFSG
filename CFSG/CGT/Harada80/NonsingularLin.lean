@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.Harada80.Singular
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -166,10 +168,10 @@ theorem card_perp_mul_two {b : ↥(blockU J)} (hb : S.vec b ≠ 0) :
   obtain ⟨v, hv⟩ := exists_polar_ne_zero (nondegenerate_quadQ m) hb
   have hv1 : polar (quadQ m) v (S.vec b) = 1 := by
     rw [polar_comm]
-    exact CFSG.RankThree.Literature.FSmith.zmod2_eq_one_of_ne_zero hv
+    exact zmod_two_eq_one hv
   have hφ : Function.Surjective φ := by
     intro c
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c.toAdd with h | h
+    rcases zmod2_cases c.toAdd with h | h
     · refine ⟨1, ?_⟩
       apply Multiplicative.toAdd.injective
       show polar (quadQ m) (S.vec 1) (S.vec b) = c.toAdd

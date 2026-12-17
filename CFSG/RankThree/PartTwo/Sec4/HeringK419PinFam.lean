@@ -78,30 +78,6 @@ theorem cube_lt_of_lt_pow {M d Q D N : ℕ} (hd : 1 ≤ d) (h : M * d < Q ^ D) (
     _ = Q ^ (3 * D) := by rw [← pow_mul, mul_comm]
     _ ≤ Q ^ (8 * N) := Nat.pow_le_pow_right (by omega) hDN
 
-theorem sl3a_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) < Q ^ 8 := by
-  have h2 : Q ^ 2 - 1 < Q ^ 2 := Nat.sub_lt (by positivity) one_pos
-  have h3 : Q ^ 3 - 1 < Q ^ 3 := Nat.sub_lt (by positivity) one_pos
-  calc Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 - 1)) < Q ^ 3 * (Q ^ 2 * Q ^ 3) :=
-        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul'' h2 h3) (by positivity)
-    _ = Q ^ 8 := by ring
-
-theorem sl3b_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) < Q ^ 8 := by
-  have h1 : 1 ≤ Q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : Q ^ 2 ≤ Q ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have e : (Q ^ 2 - 1) * (Q ^ 3 + 1) < Q ^ 5 := by
-    zify [h1]
-    have h5 : (Q : ℤ) ^ 5 = (Q : ℤ) ^ 2 * (Q : ℤ) ^ 3 := by ring
-    have : ((Q : ℤ) ^ 2 - 1) * ((Q : ℤ) ^ 3 + 1) =
-        (Q : ℤ) ^ 5 - ((Q : ℤ) ^ 3 - (Q : ℤ) ^ 2) - 1 := by
-      ring
-    have h3 : (0 : ℤ) ≤ (Q : ℤ) ^ 3 - (Q : ℤ) ^ 2 := by
-      have : (Q : ℤ) ^ 2 ≤ (Q : ℤ) ^ 3 := by exact_mod_cast h2
-      linarith
-    linarith
-  calc Q ^ 3 * ((Q ^ 2 - 1) * (Q ^ 3 + 1)) < Q ^ 3 * Q ^ 5 :=
-        Nat.mul_lt_mul_of_pos_left e (by positivity)
-    _ = Q ^ 8 := by ring
-
 theorem sp4_lt {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 4 * ((Q ^ 2 - 1) * (Q ^ 4 - 1)) < Q ^ 10 := by
   have h2 : Q ^ 2 - 1 < Q ^ 2 := Nat.sub_lt (by positivity) one_pos
   have h4 : Q ^ 4 - 1 < Q ^ 4 := Nat.sub_lt (by positivity) one_pos

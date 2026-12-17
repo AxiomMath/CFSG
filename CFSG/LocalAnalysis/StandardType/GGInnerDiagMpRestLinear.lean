@@ -9,7 +9,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -49,7 +48,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjugation
@@ -57,7 +55,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -65,7 +62,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -83,7 +79,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -98,7 +93,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -111,6 +105,11 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -122,17 +121,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 namespace MpLinear
 
 variable {m : ℕ} {F : Type} [Field F]
-
-theorem apply_mem_center_iff {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {x : X} :
-    e x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    apply e.injective
-    rw [map_mul, map_mul, h (e y)]
-  · intro h y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h z]
 
 @[expose] noncomputable def slMapEquiv {K : Type} [Field K] (σ : F ≃+* K) (d : ℕ) :
     Matrix.SpecialLinearGroup (Fin d) F ≃* Matrix.SpecialLinearGroup (Fin d) K where
@@ -179,12 +167,6 @@ theorem ker_projMk_slEquiv (K : Type) [Field K] :
       rw [Matrix.GeneralLinearGroup.coe_scalar, coe_slEquiv]
       exact hru)⟩
 
-theorem conjSL_mul (A B : GL (Fin (m + 1)) F) (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-    conjSL (A * B) u = conjSL A (conjSL B u) := by
-  apply Subtype.ext
-  rw [coe_conjSL, coe_conjSL, coe_conjSL, mul_inv_rev, Units.val_mul, Units.val_mul]
-  simp only [Matrix.mul_assoc]
-
 theorem conjSL_of_mem {S : GL (Fin (m + 1)) F} (hS : S ∈ LargeEvenSLGroup (Fin (m + 1)) F)
     (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
     conjSL S u = (slEquiv m F).symm ⟨S, hS⟩ * u * ((slEquiv m F).symm ⟨S, hS⟩)⁻¹ := by
@@ -193,14 +175,9 @@ theorem conjSL_of_mem {S : GL (Fin (m + 1)) F} (hS : S ∈ LargeEvenSLGroup (Fin
   apply Subtype.ext
   simp [MulAut.conjNormal_apply]
 
-theorem det_diagGL (d : Fin (m + 1) → Fˣ) :
-    Matrix.GeneralLinearGroup.det (diagGL d) = ∏ k, d k := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, coe_diagGL, Matrix.det_diagonal, Units.coe_prod]
-
 theorem diagGL_mem {d : Fin (m + 1) → Fˣ} (hd : ∏ k, d k = 1) :
     diagGL d ∈ LargeEvenSLGroup (Fin (m + 1)) F := by
-  rw [LargeEvenSLGroup, MonoidHom.mem_ker, det_diagGL, hd]
+  rw [LargeEvenSLGroup, MonoidHom.mem_ker, LinModel.det_diagGL, hd]
 
 theorem diagGL_inv (d : Fin (m + 1) → Fˣ) : (diagGL d)⁻¹ = diagGL d⁻¹ := by
   apply Units.ext
@@ -246,7 +223,7 @@ theorem ker_stdProj :
     (stdProj (m := m) σ).ker = Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) F) := by
   ext u
   rw [stdProj, ← MonoidHom.comap_ker, ker_projMk_slEquiv, Subgroup.mem_comap]
-  exact apply_mem_center_iff (slMapEquiv σ (m + 1))
+  exact GH74.GLS.LU.Local.mem_center_equiv_iff (slMapEquiv σ (m + 1))
 
 @[expose] noncomputable def rangeProj :
     Matrix.SpecialLinearGroup (Fin (m + 1)) F →* ↥ψ.range ⧸ Subgroup.center ↥ψ.range :=
@@ -336,15 +313,6 @@ theorem ggInndiag_subset_range :
       exact ⟨A, rfl⟩
   exact fun φ hφ => h hφ
 
-theorem exists_ne_ne (hm : 2 ≤ m) (i j : Fin (m + 1)) : ∃ k : Fin (m + 1), k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have h0 := h ⟨0, by omega⟩
-  have h1 := h ⟨1, by omega⟩
-  have h2 := h ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
-
 theorem diagSL_mem_normalizer {d : Fin (m + 1) → Fˣ} (hd : ∏ k, d k = 1) {γ : Fin m → ℤ}
     (hγ : γ ∈ (SpecialLinear.rootDatum m F).roots) :
     diagSL hd ∈ Subgroup.normalizer ((SpecialLinear.rootDatum m F).rootGroup γ :
@@ -413,18 +381,18 @@ theorem ggRevProp_stdEquiv (hm : 2 ≤ m) (hker : ψ.ker ≤ Subgroup.center _) 
     rw [Finset.prod_eq_single 0 (fun b _ hb => ite_eq_right hb) (by simp)]
     exact ite_eq_left rfl
   have hs : A' * (diagGL d)⁻¹ ∈ LargeEvenSLGroup (Fin (m + 1)) F := by
-    rw [LargeEvenSLGroup, MonoidHom.mem_ker, map_mul, map_inv, det_diagGL, hdprod,
+    rw [LargeEvenSLGroup, MonoidHom.mem_ker, map_mul, map_inv, LinModel.det_diagGL, hdprod,
       mul_inv_cancel]
   have hsD : ∀ u, conjSL A' u = (slEquiv m F).symm ⟨_, hs⟩ * conjSL (diagGL d) u *
       ((slEquiv m F).symm ⟨_, hs⟩)⁻¹ := fun u => by
     calc conjSL A' u = conjSL ((A' * (diagGL d)⁻¹) * diagGL d) u := by
           rw [inv_mul_cancel_right]
-      _ = _ := by rw [conjSL_mul, conjSL_of_mem hs]
+      _ = _ := by rw [LinFusion.conjSL_mul, conjSL_of_mem hs]
   refine ⟨ψ ((slEquiv m F).symm ⟨_, hs⟩), ⟨_, rfl⟩, fun γ hγ => ?_⟩
   have hγ' : γ ∈ roots (SpecialLinear.isFiniteType_A m) ∅ := hγ
   rw [SpecialLinear.roots_eq] at hγ'
   obtain ⟨i, j, hij, hstd⟩ := hγ'
-  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_two hm i j
   let d' : Fin (m + 1) → Fˣ := fun a => d a * (if a = k then (∏ b, d b)⁻¹ else 1)
   have hd' : ∏ a, d' a = 1 := by
     rw [Finset.prod_mul_distrib, Finset.prod_eq_single k (fun b _ hb => ite_eq_right hb) (by simp),

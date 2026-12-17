@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822KzCount
 public import CFSG.Quasithin.Vol2.Ch3Sec1L319S3Wr
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,26 +15,6 @@ open CFSG.QuasithinUnique (IsSylowTwoOf)
 open CFSG.Quasithin.H13.L319 (S3Wr S3Wr_card)
 
 variable {G : Type} [Group G]
-
-theorem eq_of_sylow_le_kz2 [Finite G] {Gz T R : Subgroup G} (hT : IsSylowTwoOf T Gz)
-    (hR : IsPGroup 2 R) (hTR : T ≤ R) (hRG : R ≤ Gz) : R = T := by
-  have hdvd : T.relIndex R ∣ T.relIndex Gz := by
-    rw [← Subgroup.relIndex_mul_relIndex T R Gz hTR hRG]
-    exact dvd_mul_right _ _
-  have hodd : ¬ 2 ∣ T.relIndex Gz := hT.2.2
-  obtain ⟨n, hn⟩ := hR.exists_card_eq
-  have hidx : (T.subgroupOf R).index ∣ Nat.card R := Subgroup.index_dvd_card _
-  rw [hn] at hidx
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hidx
-  have hrel : T.relIndex R = 2 ^ j := hj
-  have hj0 : j = 0 := by
-    by_contra hj0
-    apply hodd
-    refine dvd_trans ?_ hdvd
-    rw [hrel]
-    exact dvd_pow_self 2 hj0
-  have h1 : T.relIndex R = 1 := by rw [hrel, hj0, pow_zero]
-  exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hTR
 
 theorem pCoreOf_le_of_sylow_kz2 [Finite G] {Gz T K : Subgroup G} (hT : IsSylowTwoOf T Gz)
     (hKG : K ≤ Gz) (hTK : T ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ T := by
@@ -104,37 +85,6 @@ theorem sixteen_dvd_kz2 (c r a b : ℕ) (hc : ¬ 2 ∣ c) (h1 : c * 2 ^ a = 7920
   have : r = 16 * 2 ^ k := Nat.eq_of_mul_eq_mul_left hpos (by rw [mul_comm]; exact hr)
   exact ⟨2 ^ k, this⟩
 
-theorem eq_one_of_two_three_kz2 {Q : Type} [Group Q] {A B : Subgroup Q} (hA : IsPGroup 2 A)
-    (hB : IsPGroup 3 B) {x : Q} (hxA : x ∈ A) (hxB : x ∈ B) : x = 1 := by
-  obtain ⟨n, hn⟩ := hA ⟨x, hxA⟩
-  obtain ⟨m, hm⟩ := hB ⟨x, hxB⟩
-  have h2 : orderOf x ∣ 2 ^ n := by
-    have hn' : x ^ 2 ^ n = 1 := by
-      have := congrArg Subtype.val hn
-      simpa using this
-    exact orderOf_dvd_of_pow_eq_one hn'
-  have h3 : orderOf x ∣ 3 ^ m := by
-    have hm' : x ^ 3 ^ m = 1 := by
-      have := congrArg Subtype.val hm
-      simpa using this
-    exact orderOf_dvd_of_pow_eq_one hm'
-  have hcop : Nat.Coprime (2 ^ n) (3 ^ m) := Nat.Coprime.pow n m (by norm_num)
-  have h1 : orderOf x ∣ 1 := by
-    have := Nat.dvd_gcd h2 h3
-    rwa [Nat.Coprime.gcd_eq_one hcop] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h1)
-
-
-theorem mem_pCore_iff_kz2 {K : Subgroup G} (x : ↥K) :
-    x ∈ CFSG.pCore 2 ↥K ↔ (x : G) ∈ pCoreOf 2 K := by
-  unfold pCoreOf
-  constructor
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hxy : y = x := Subtype.ext hyx
-    rw [← hxy]
-    exact hy
 
 theorem false_of_m11_K_kz2 [Finite G] (hM : M11Sub144O2_kz)
     {Gz T H K X P : Subgroup G} (φ : ↥H →* S3Wr) (hφs : Function.Surjective φ)
@@ -156,7 +106,7 @@ theorem false_of_m11_K_kz2 [Finite G] (hM : M11Sub144O2_kz)
   set N : Subgroup ↥K := CFSG.pCore 2 ↥K with hNdef
   set S : Subgroup ↥K := (T ⊓ K).subgroupOf K with hSdef
   have hN_T : ∀ x ∈ N, (x : G) ∈ T := fun x hx =>
-    pCoreOf_le_of_sylow_kz2 hT hKG hTK ((mem_pCore_iff_kz2 x).mp hx)
+    pCoreOf_le_of_sylow_kz2 hT hKG hTK ((szN4_mem_pCore_iff x).mp hx)
   have hNS : N ≤ S := by
     intro x hx
     rw [hSdef, Subgroup.mem_subgroupOf]
@@ -206,7 +156,7 @@ theorem false_of_m11_K_kz2 [Finite G] (hM : M11Sub144O2_kz)
     have hxS : (SP.subtype x : ↥K) ∈ SP := x.2
     have hNP : IsPGroup 2 N := CFSG.pCore_isPGroup
     have hSP : IsPGroup 3 SP := hP3.of_equiv (Subgroup.subgroupOfEquivOfLe hPK).symm
-    have h1 := eq_one_of_two_three_kz2 hNP hSP hxN hxS
+    have h1 := eq_one_of_isPGroup_two_three hNP hSP hxN hxS
     rw [Subgroup.mem_bot]
     exact Subtype.ext h1
   have hcardP : Nat.card gP.range = 9 := by

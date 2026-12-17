@@ -56,7 +56,7 @@ theorem commutator_omega1_ne_bot {X Z D : Subgroup G} (hZ2 : IsPGroup 2 Z)
   have hcomm := CFSG.RankThree.PartTwo.Sec4.Census.commute_of_odd_of_centralizes_involutions hZ2
     ⟨⟨fun a c => Subtype.ext (hZc _ a.2 _ c.2)⟩⟩ (Odd.of_dvd_nat (by decide) hb3)
     (fun a ha => (hXZ (hDx hb) a).1 ha) fun a ha ha2 => mem_centralizer_iff.1
-      (h (CFSG.Goldschmidt.GoldType.mem_omega1 ha (by rw [pow_two]; exact ha2))) b (hDx hb)
+      (h (Goldschmidt.G310.mem_omega1 ha (by rw [pow_two]; exact ha2))) b (hDx hb)
   exact mem_centralizer_iff.2 fun a ha => (hcomm a ha).symm
 
 omit [Finite G] in

@@ -95,7 +95,7 @@ theorem exists_data_of_marking {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => (lab.tag = .B ∨ lab.tag = .C) ∧ 3 ≤ lab.rank ∧ p ∣ 2 ^ lab.n + 1 ∧
       2 ≤ lab.n)
-    (fun lab _ hs => nbrC_labelAll_guard (labelAll_ge_two hs)) (fun _ _ _ _ _ _ hP => hP.1) hmark
+    (fun lab _ hs => tm_labelAll_guard (labelAll_ge_two hs)) (fun _ _ _ _ _ _ hP => hP.1) hmark
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, m, Kf, _, _, _, e, hm3, hK4, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw
   have hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut X θ ⟨b, hBsN hb⟩ ∈ I :=
@@ -107,22 +107,6 @@ theorem exists_data_of_marking {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G
   rw [ggLAut_congr X θ (θ.trans e) ⟨b, hBsN hb⟩, ← hg]
   ext z
   simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem sympMinus_J_ne_K {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G}
-    {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : J ≠ K := by
-  have hp : p.Prime := Fact.out
-  have hBs : IsElemAbelian p Bs := hH.1.2.1.2.1
-  have hnb : GGNbr p B x D J y K := hH.2.2.2.2.1
-  have hyBs : y ∈ Bs := hH.1.2.1.1 hnb.1.2.1
-  have hy1 : y ≠ 1 := hnb.1.2.2.1
-  intro hJK
-  have hD : D = B ⊓ Subgroup.centralizer (J : Set G) := hH.1.2.2.1.2.2.2.2.2.2
-  have hDcard : Nat.card D = p ^ 2 := hH.1.2.2.1.2.2.1
-  rw [hJK, inf_centralizer_eq_zpowers_of_sHat hnb.1] at hD
-  rw [hD, Nat.card_zpowers, orderOf_eq_prime (hBs.2 y hyBs) hy1] at hDcard
-  have : 1 < p := hp.one_lt
-  nlinarith
 
 theorem left_false_of_ge_two (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G]
     {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {y : G}

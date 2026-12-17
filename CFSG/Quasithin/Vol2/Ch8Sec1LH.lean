@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HMathieuO2Data
 public import CFSG.Quasithin.H13.StatementsL6
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -89,7 +90,7 @@ theorem autI_inf_centralizer (L : Subgroup G) (x : IntMod V hV) :
 
 theorem autI_perfectCore {K : Subgroup G} (hK : K ≤ Subgroup.normalizer (V : Set G)) :
     autI hV (perfectCore K) = perfectCore (autI hV K) := by
-  have := finite_mulAut (IntMod V hV)
+  have := finite_mulAut_of_finite (IntMod V hV)
   rw [autI, autI, perfectCore_map_subgroupOf hK]
 
 end Image
@@ -133,10 +134,6 @@ theorem LH_le_MH (x : IntMod V S.elem) : S.cLH x ≤ S.cH x ⊓ M :=
 
 end Setting811
 
-omit [Finite G] in
-theorem mem_pCoreOf_iff' {X : Subgroup G} (y : ↥X) :
-    (y : G) ∈ pCoreOf 2 X ↔ y ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff y
-
 theorem eq_one_of_isPGroup_of_perfect {X : Type*} [Group X] [Finite X]
     (hp : IsPGroup 2 X) (hc : commutator X = ⊤) (g : X) : g = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -151,21 +148,6 @@ theorem eq_one_of_isPGroup_of_perfect {X : Type*} [Group X] [Finite X]
   have := Subgroup.mem_top g
   rw [hn, Subgroup.mem_bot] at this
   exact this
-
-omit [Finite G] in
-theorem commutator_coe_eq_top_of_perfect {H : Subgroup G} (hH : ⁅H, H⁆ = H) :
-    commutator ↥H = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    hH]
-
-theorem commutator_quotient_eq_top {X : Type*} [Group X] (hX : commutator X = ⊤)
-    (N : Subgroup X) [N.Normal] : commutator (X ⧸ N) = ⊤ := by
-  have h := congrArg (Subgroup.map (QuotientGroup.mk' N)) hX
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    MonoidHom.range_eq_top.2 (QuotientGroup.mk'_surjective N)] at h
-  rw [commutator_def]
-  exact h
 
 theorem center_eq_bot_of_card {X : Type*} [Group X] [Finite X] [IsSimpleGroup X] {N : ℕ}
     (hN : N = 20160 ∨ N = 443520) (hX : Nat.card X = N) : Subgroup.center X = ⊥ := by
@@ -341,7 +323,7 @@ theorem commutator_mem_pCoreOf (hN : N = 20160 ∨ N = 443520) (hx : O2Data (aut
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.1 hc _).symm
     have h2 : ⁅(⟨k, hk.1⟩ : ↥L), ⟨l, hl⟩⁆ ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).1 h1
-    have := (mem_pCoreOf_iff' _).2 h2
+    have := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h2
     simpa [commutatorElement_def] using this
 
 end Setting811

@@ -13,6 +13,7 @@ public import CFSG.RankThree.CentralCover.SteinbergBNLinearSplitPrime
 public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 public import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -40,23 +41,12 @@ theorem ker_le_center_of_mulEquiv {A B T : Type*} [Group A] [Group B] [Group T] 
   rw [map_mul, map_mul]
   exact Subgroup.mem_center_iff.mp hx (e y)
 
-omit [Finite Y] in
-theorem isElementaryAbelian_of_isElemAbelian' {p : ℕ} {V : Subgroup Y}
-    (h : CFSG.Assembly.IsElemAbelian p V) : CFSG.IsElementaryAbelian p V :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
-theorem five_le_of_prime_gt_three {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have : p = 4 := by omega
-  subst this
-  norm_num at hp
-
 theorem rank_of_psl_diag {p n m : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hmod : StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSL n 2 m) (hpn : p ∣ n)
     (hpq : p ∣ 2 ^ m - 1) : n - 3 ≤ CFSG.pRank p Y ∧ n - 3 ≤ localRank p Y := by
   classical
   obtain ⟨⟨hℓ, hm, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime_gt_three hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have hchar : CharP k 2 := charP_of_card_eq_prime_pow (f := m) (by
@@ -77,15 +67,15 @@ theorem rank_of_psl_diag {p n m : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     simp only [hpn, ↓reduceIte]
     omega
   rw [hr] at hVcard hle
-  exact ⟨CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian hp.one_lt
-    (isElementaryAbelian_of_isElemAbelian' hVab) hVcard, hle⟩
+  exact ⟨GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt
+    (StandardType.ggIsElementaryAbelian hVab) hVcard, hle⟩
 
 theorem rank_of_psu_diag {p n m : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hmod : StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSU n 2 m) (hpn : p ∣ n)
     (hpq : p ∣ 2 ^ m + 1) : n - 3 ≤ CFSG.pRank p Y ∧ n - 3 ≤ localRank p Y := by
   classical
   obtain ⟨⟨hℓ, hm, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime_gt_three hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have hU : UnitaryFieldData 2 m k := ⟨hℓ, hm, by rw [hk, ← pow_mul, mul_comm]⟩
   let ψ : Y ⧸ Subgroup.center Y ≃* unitaryPSU hU n :=
@@ -103,8 +93,8 @@ theorem rank_of_psu_diag {p n m : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     simp only [hpn, ↓reduceIte]
     omega
   have hVcard' : Nat.card V = p ^ (n - 3) := by rw [← hr]; exact hVcard
-  exact ⟨CFSG.RankThree.Coprime.le_pRank_of_isElementaryAbelian hp.one_lt
-    (isElementaryAbelian_of_isElemAbelian' hVab) hVcard',
+  exact ⟨GroupTheory.SteinbergBY.le_pRank_of_elementaryAbelian_card hp.one_lt
+    (StandardType.ggIsElementaryAbelian hVab) hVcard',
     CFSG.RankThree.Classical2.le_localRank_of_involution_elemAbelian hp hu
       (le_inf_iff.mp hV).2 hVab hVcard'⟩
 

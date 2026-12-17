@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightD
 import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofNineSylow
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -218,7 +219,7 @@ theorem s38d_TOmega [Finite F] {O K : Subgroup F} [O.Normal] (hO : Odd (Nat.card
       refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem g.2 (Subgroup.mem_inf.1 hn).1) (inv_mem g.2), ?_⟩
       have := (inferInstance : O.Normal).conj_mem _ (Subgroup.mem_inf.1 hn).2 (g : F)
       simpa using this⟩
-    rcases s38d_quasisimple_normal hKq (inferInstance : ((K ⊓ O).subgroupOf K).Normal) with h | h
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hKq (inferInstance : ((K ⊓ O).subgroupOf K).Normal) with h | h
     · exfalso
       have : (⟨b, hbK⟩ : K) ∈ (K ⊓ O).subgroupOf K := by rw [h]; exact Subgroup.mem_top _
       exact hbO (Subgroup.mem_inf.1 (mem_subgroupOf.1 this)).2
@@ -297,7 +298,7 @@ theorem s38d_TOmega [Finite F] {O K : Subgroup F} [O.Normal] (hO : Odd (Nat.card
     calc o * ((g : F) * n * (g : F)⁻¹) = (g : F) * ((g : F)⁻¹ * o * g * n) * (g : F)⁻¹ := by group
       _ = (g : F) * (n * ((g : F)⁻¹ * o * g)) * (g : F)⁻¹ := by rw [h6]
       _ = (g : F) * n * (g : F)⁻¹ * o := by group⟩
-  rcases s38d_quasisimple_normal hKq hT with htop | hcen
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hKq hT with htop | hcen
   · intro o ho k hk
     have : (⟨k, hk⟩ : K) ∈ (centralizer (O : Set F)).subgroupOf K := by rw [htop]; exact Subgroup.mem_top _
     exact mem_centralizer_iff.1 (mem_subgroupOf.1 this) o ho
@@ -559,7 +560,7 @@ theorem s38o_quot_equiv_image {F F' : Type*} [Group F] [Group F'] [Finite F] (θ
     exact ⟨⟨k, hk⟩, Subtype.ext rfl⟩
   have hker : φ.ker = center K := by
     apply le_antisymm
-    · rcases s38d_quasisimple_normal hK (MonoidHom.normal_ker φ) with h | h
+    · rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hK (MonoidHom.normal_ker φ) with h | h
       · exfalso
         have hKle : K ≤ θ.ker := fun k hk => by
           have : φ ⟨k, hk⟩ = 1 := by

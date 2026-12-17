@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.ASBlocks
 public import CFSG.Quasithin.Background.SmithB42U33
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,7 +54,7 @@ theorem isG2BlockNatural_of_case10 {M T L : Subgroup G}
     (MonoidHom.ofInjective hinj).symm.surjective.comp (eA.surjective.comp hc)
   have hαker : α.ker = CFSG.pCore 2 ↥L := by
     have hker : (convHom hV L hLN).ker = CFSG.pCore 2 ↥L := by
-      rw [ker_convHom, inf_centralizer_eq_pCoreOf h hVX, pCoreOf_subgroupOf]
+      rw [ker_convHom, inf_centralizer_eq_pCoreOf h hVX, subgroupOf_pCoreOf_eq]
     ext ℓ
     change (MonoidHom.ofInjective hinj).symm (eA (c ℓ)) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff, MulEquiv.map_eq_one_iff, Subtype.ext_iff]
@@ -78,7 +79,7 @@ theorem isG2BlockNatural_of_case10 {M T L : Subgroup G}
       calc
         g2QAct (ZMod 2) δ (E vI) = MulAut.congr E φ (E vI) :=
           congrArg (fun f : MulAut ModQ => f (E vI)) hφeq.symm
-        _ = E (φ vI) := congr_apply_eq E φ vI
+        _ = E (φ vI) := spinAt_congr_apply E φ vI
         _ = E vI := congrArg E (hvfix φ hφ)
     have hv1 : vI = 1 := E.injective (hq.trans E.map_one.symm)
     exact congrArg IntMod.val hv1
@@ -100,7 +101,7 @@ theorem isG2BlockNatural_of_case10 {M T L : Subgroup G}
     have hequiv : β v = hD.modAct (α ℓ) (β u) := by
       change E (b v) = hD.modAct (α ℓ) (E (b u))
       exact (congrArg E hconv).symm.trans
-        ((congr_apply_eq E (convHom hV L hLN ℓ) (b u)).symm.trans
+        ((spinAt_congr_apply E (convHom hV L hLN ℓ) (b u)).symm.trans
           (congrArg (fun f : MulAut ModQ => f (E (b u))) (hact ℓ).symm))
     refine ⟨hD.actSec (α ℓ) representative, rfl, ?_⟩
     exact hequiv.trans ((congrArg (hD.modAct (α ℓ)) hu).trans

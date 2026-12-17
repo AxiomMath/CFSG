@@ -2,6 +2,11 @@ module
 
 public import CFSG.LargeExtraspecial.S4SpFour
 public import CFSG.LargeExtraspecial.OrthoF2Radical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -50,13 +55,13 @@ include C
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_spRho_apply_eq {x : V} (hx : β x a = 1) {w : V} (hw : β a w = 0) :
     spRho C.alt hw (β x w) x = x + w := by
-  rw [spRho_apply, hx, one_smul, mul_one, zmod2_add_self, zero_smul, add_zero]
+  rw [spRho_apply, hx, one_smul, mul_one, Quasithin.G11.g12_add_self, zero_smul, add_zero]
 
 theorem mem_or_mul_mem {u : V ≃ₗ[ZMod 2] V} (hu : u ∈ spPointRadical β a) :
     u ∈ E ∨ u * spTransvection β C.alt a ∈ E := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
-  exact mem_or_mul_mem_of_card C.le_U C.card_le (spTransvection_mem_U C.alt a) C.tau_not_mem hu
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
+  exact mem_or_mul_mem_of_card C.le_U C.card_le (spTransvection_mem_spPointRadical C.alt a) C.tau_not_mem hu
 
 theorem exists_mem_E_apply_eq {x : V} (hx : β x a = 1) {w : V} (hw : β a w = 0) :
     ∃ e ∈ E, e x = x + w ∨ e (x + a) = x + w := by
@@ -67,7 +72,7 @@ theorem exists_mem_E_apply_eq {x : V} (hx : β x a = 1) {w : V} (hw : β a w = 0
   · refine ⟨_, h, Or.inr ?_⟩
     have h1 : spTransvection β C.alt a (x + a) = x := by
       rw [spTransvection_apply, map_add, LinearMap.add_apply, hx, C.alt.self_eq_zero, add_zero,
-        one_smul, add_assoc, vec_add_self, add_zero]
+        one_smul, add_assoc, f2_add_self, add_zero]
     rw [mul_apply_eq_comp, h1]
     exact C.exists_spRho_apply_eq hx hw
 
@@ -80,7 +85,7 @@ omit [FiniteDimensional (ZMod 2) V] C in
 theorem mem_orbitOf_self : a ∈ orbitOf X a := ⟨1, one_mem _, rfl⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem symm (x y : V) : β x y = β y x := isAlt_symm C.alt x y
+theorem symm (x y : V) : β x y = β y x := alt_comm C.alt x y
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem eq_zero_of_forall_orbit {v : V} (h : ∀ y ∈ orbitOf X a, β y v = 0) : v = 0 := by
@@ -96,7 +101,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_orbit_pair_eq_one {v : V} (hv : v ≠ 0) : ∃ y ∈ orbitOf X a, β y v = 1 := by
   by_contra h
   push Not at h
-  exact hv (C.eq_zero_of_forall_orbit fun y hy => (zmod2_eq_zero_or_eq_one _).resolve_right
+  exact hv (C.eq_zero_of_forall_orbit fun y hy => (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right
     (h y hy))
 
 theorem mem_iff_add_not_mem_self (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {x : V}
@@ -120,7 +125,7 @@ theorem mem_iff_add_not_mem_self (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X 
     obtain ⟨g, hgX, rfl⟩ := hbT
     have hgI := C.le_sp hgX
     have h1 : β (g⁻¹ v) a = 1 := by
-      rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
+      rw [← LinearMap.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
         g.apply_symm_apply v, C.symm, hbv]
     have := apply_mem_orbitOf hgX (hall _ h1)
     rwa [show g (g⁻¹ v) = v from g.apply_symm_apply v] at this
@@ -145,7 +150,7 @@ theorem mem_iff_add_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {b
   obtain ⟨g, hgX, rfl⟩ := hb
   have hgI := C.le_sp hgX
   have h1 : β (g⁻¹ x) a = 1 := by
-    rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ x) = x from
+    rw [← LinearMap.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ x) = x from
       g.apply_symm_apply x, hx]
   have key := C.mem_iff_add_not_mem_self hntr h1
   rw [← apply_mem_orbitOf_iff (inv_mem hgX), ← apply_mem_orbitOf_iff (inv_mem hgX) (v := x + g a),
@@ -163,7 +168,7 @@ theorem mem_iff_add_mem_self {v : V} (hva : β v a = 0)
     refine ⟨w, ?_, ?_⟩
     · exact (LinearMap.BilinForm.mem_orthogonal_iff.mp hw) a (Submodule.mem_span_singleton_self a)
     · rw [C.symm]
-      exact zmod2_eq_one_of_ne_zero hwv
+      exact zmod_two_eq_one hwv
   obtain ⟨l, hlE⟩ : ∃ l, spRho C.alt haw l ∈ E := by
     rcases C.mem_or_mul_mem (spRho_mem_spPointRadical C.alt haw 0) with h | h
     · exact ⟨0, h⟩
@@ -178,14 +183,14 @@ theorem mem_iff_add_mem_self {v : V} (hva : β v a = 0)
     exact apply_mem_orbitOf hX h
   · intro h
     have := apply_mem_orbitOf hX h
-    rwa [map_add, hev, hea, add_assoc, vec_add_self, add_zero] at this
+    rwa [map_add, hev, hea, add_assoc, f2_add_self, add_zero] at this
 
 theorem mem_iff_add_mem {b : V} (hb : b ∈ orbitOf X a) {v : V} (hvb : β v b = 0)
     (hv : v ∉ Submodule.span (ZMod 2) {b}) : v ∈ orbitOf X a ↔ v + b ∈ orbitOf X a := by
   obtain ⟨g, hgX, rfl⟩ := hb
   have hgI := C.le_sp hgX
   have h1 : β (g⁻¹ v) a = 0 := by
-    rw [← LinearMap.BilinForm.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
+    rw [← LinearMap.mem_isometryGroup_iff.mp hgI, show g (g⁻¹ v) = v from
       g.apply_symm_apply v, hvb]
   have h2 : g⁻¹ v ∉ Submodule.span (ZMod 2) {a} := by
     intro hmem
@@ -203,7 +208,7 @@ theorem mem_iff_add_mem {b : V} (hb : b ∈ orbitOf X a) {v : V} (hvb : β v b =
 theorem add_mem_iff_of_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {x y : V}
     (hx : x ∈ orbitOf X a) (hy : y ∈ orbitOf X a) (hxy : x ≠ y) :
     x + y ∈ orbitOf X a ↔ β x y = 0 := by
-  rcases zmod2_eq_zero_or_eq_one (β x y) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h | h
   · simp only [h, iff_true]
     have hyx : β y x = 0 := by rw [C.symm, h]
     have hyP : y ∉ Submodule.span (ZMod 2) {x} := by
@@ -222,16 +227,16 @@ theorem add_mem_iff_of_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {x 
 theorem add_mem_iff_of_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) {x y : V}
     (hx : x ∈ orbitOf X a) (hy : y ∉ orbitOf X a) (hy0 : y ≠ 0) :
     x + y ∈ orbitOf X a ↔ β x y = 1 := by
-  rcases zmod2_eq_zero_or_eq_one (β x y) with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h | h
   · rw [h]
     simp only [zero_ne_one, iff_false]
     intro hxyT
     have hne : x ≠ x + y := fun h' => hy0 (by
       have := congrArg (· + x) h'
-      simpa [add_comm x y, add_assoc, vec_add_self] using this.symm)
+      simpa [add_comm x y, add_assoc, f2_add_self] using this.symm)
     have h2 := (C.add_mem_iff_of_mem hntr hx hxyT hne).mpr (by
       rw [map_add, C.alt.self_eq_zero, zero_add, h])
-    rw [← add_assoc, vec_add_self, zero_add] at h2
+    rw [← add_assoc, f2_add_self, zero_add] at h2
     exact hy h2
   · simp only [h, iff_true]
     have hyx : β y x = 1 := by rw [C.symm, h]
@@ -247,9 +252,9 @@ theorem add_mem_iff_of_not_mem_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbi
     by_contra h
     have h1 : β x (x + y) = 1 := by
       rw [map_add, C.alt.self_eq_zero, zero_add]
-      exact zmod2_eq_one_of_ne_zero h
+      exact zmod_two_eq_one h
     have := (C.mem_iff_add_not_mem hntr hT h1).mpr (by
-      rw [← add_assoc, vec_add_self, zero_add]; exact hy)
+      rw [← add_assoc, f2_add_self, zero_add]; exact hy)
     exact hx this
   · intro h
     by_contra hT
@@ -259,8 +264,8 @@ theorem add_mem_iff_of_not_mem_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbi
       exact (C.add_mem_iff_of_not_mem hntr hbT hy hy0).mpr hby
     have hxy0 : x + y ≠ 0 := fun h' => hxy (by
       have := congrArg (· + y) h'
-      simpa [add_assoc, vec_add_self] using this)
-    rcases zmod2_eq_zero_or_eq_one (β b x) with hbx | hbx
+      simpa [add_assoc, f2_add_self] using this)
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β b x) with hbx | hbx
     ·
       have hxyb : x + y + b ∈ orbitOf X a := by
         rw [add_comm]
@@ -268,17 +273,17 @@ theorem add_mem_iff_of_not_mem_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbi
         rw [map_add, hbx, hby, zero_add]
       have hne : x + y + b ≠ y + b := fun h' => hx0 (by
         have := congrArg (· + (y + b)) h'
-        simpa [add_assoc, vec_add_self, add_comm, add_left_comm] using this)
+        simpa [add_assoc, f2_add_self, add_comm, add_left_comm] using this)
       have key := C.add_mem_iff_of_mem hntr hxyb hyb hne
       have hsum : x + y + b + (y + b) = x := by
         calc x + y + b + (y + b) = x + (y + y) + (b + b) := by abel
-          _ = x := by rw [vec_add_self, vec_add_self, add_zero, add_zero]
+          _ = x := by rw [f2_add_self, f2_add_self, add_zero, add_zero]
       rw [hsum] at key
       have hval : β (x + y + b) (y + b) = 0 := by
         have e1 : β x b = 0 := by rw [C.symm]; exact hbx
         have e2 : β b y = β y b := C.symm b y
         simp only [map_add, LinearMap.add_apply, h, e1, e2, C.alt.self_eq_zero, add_zero,
-          zero_add, zmod2_add_self]
+          zero_add, Quasithin.G11.g12_add_self]
       exact absurd (key.mpr hval) hx
     ·
       have hxb : x + b ∈ orbitOf X a := by
@@ -288,10 +293,10 @@ theorem add_mem_iff_of_not_mem_not_mem (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbi
       have key := (C.add_mem_iff_of_mem hntr hxb hyb hne).mpr (by
         have e1 : β x b = 1 := by rw [C.symm]; exact hbx
         simp only [map_add, LinearMap.add_apply, h, e1, hby, C.alt.self_eq_zero, add_zero,
-          zero_add, zmod2_add_self])
+          zero_add, Quasithin.G11.g12_add_self])
       have hsum : x + b + (y + b) = x + y := by
         calc x + b + (y + b) = x + y + (b + b) := by abel
-          _ = x + y := by rw [vec_add_self, add_zero]
+          _ = x + y := by rw [f2_add_self, add_zero]
       rw [hsum] at key
       exact hT key
 
@@ -309,7 +314,7 @@ theorem qOrbit_eq_zero_iff {v : V} : qOrbit X a v = 0 ↔ v = 0 ∨ v ∈ orbitO
 omit [FiniteDimensional (ZMod 2) V] C in
 theorem qOrbit_eq_one_iff {v : V} : qOrbit X a v = 1 ↔ ¬ (v = 0 ∨ v ∈ orbitOf X a) := by
   rw [← qOrbit_eq_zero_iff]
-  rcases zmod2_eq_zero_or_eq_one (qOrbit X a v) with h | h <;> rw [h] <;> decide
+  rcases A2Mod.zmodTwo_eq_zero_or_one (qOrbit X a v) with h | h <;> rw [h] <;> decide
 
 theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
     qOrbit X a (x + y) = qOrbit X a x + qOrbit X a y + β x y := by
@@ -324,11 +329,11 @@ theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
       add_zero]
   by_cases hxy : x = y
   · subst hxy
-    rw [vec_add_self, C.alt.self_eq_zero, add_zero, zmod2_add_self,
+    rw [f2_add_self, C.alt.self_eq_zero, add_zero, Quasithin.G11.g12_add_self,
       (qOrbit_eq_zero_iff (X := X) (a := a)).mpr (Or.inl rfl)]
   have hxy0 : x + y ≠ 0 := fun h' => hxy (by
     have := congrArg (· + y) h'
-    simpa [add_assoc, vec_add_self] using this)
+    simpa [add_assoc, f2_add_self] using this)
   have hq0 : ∀ v : V, v ∈ orbitOf X a → qOrbit X a v = 0 := fun v hv =>
     (qOrbit_eq_zero_iff (X := X) (a := a)).mpr (Or.inr hv)
   have hq1 : ∀ v : V, v ≠ 0 → v ∉ orbitOf X a → qOrbit X a v = 1 := fun v hv h =>
@@ -336,19 +341,19 @@ theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
   by_cases hxT : x ∈ orbitOf X a <;> by_cases hyT : y ∈ orbitOf X a
   · have key := C.add_mem_iff_of_mem hntr hxT hyT hxy
     rw [hq0 x hxT, hq0 y hyT, zero_add, zero_add]
-    rcases zmod2_eq_zero_or_eq_one (β x y) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h | h
     · rw [h, hq0 _ (key.mpr h)]
     · rw [h, hq1 _ hxy0 (fun h' => by rw [key.mp h'] at h; exact absurd h (by decide))]
   · have key := C.add_mem_iff_of_not_mem hntr hxT hyT hy0
     rw [hq0 x hxT, hq1 y hy0 hyT, zero_add]
-    rcases zmod2_eq_zero_or_eq_one (β x y) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h | h
     · rw [h, hq1 _ hxy0 (fun h' => by rw [key.mp h'] at h; exact absurd h (by decide))]
       rfl
     · rw [h, hq0 _ (key.mpr h)]
       rfl
   · have key := C.add_mem_iff_of_not_mem hntr hyT hxT hx0
     rw [hq1 x hx0 hxT, hq0 y hyT, add_zero, add_comm x y, C.symm x y]
-    rcases zmod2_eq_zero_or_eq_one (β y x) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β y x) with h | h
     · rw [h, hq1 _ (by rwa [add_comm])
         (fun h' => by rw [key.mp h'] at h; exact absurd h (by decide))]
       rfl
@@ -356,7 +361,7 @@ theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
       rfl
   · have key := C.add_mem_iff_of_not_mem_not_mem hntr hxT hx0 hyT hy0 hxy
     rw [hq1 x hx0 hxT, hq1 y hy0 hyT]
-    rcases zmod2_eq_zero_or_eq_one (β x y) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (β x y) with h | h
     · rw [h, hq0 _ (key.mpr h)]
       rfl
     · rw [h, hq1 _ hxy0 (fun h' => by rw [key.mp h'] at h; exact absurd h (by decide))]
@@ -366,7 +371,7 @@ theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
     QuadraticForm (ZMod 2) V :=
   QuadraticMap.ofPolar (qOrbit X a)
     (fun c x => by
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, mul_zero, zero_smul, (qOrbit_eq_zero_iff (X := X) (a := a)).mpr
           (Or.inl rfl)]
       · rw [one_smul, mul_one, one_smul])
@@ -376,7 +381,7 @@ theorem qOrbit_add (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) (x y : V) :
     (fun c x y => by
       simp only [QuadraticMap.polar, C.qOrbit_add hntr, map_smul, LinearMap.smul_apply,
         smul_eq_mul]
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul, (qOrbit_eq_zero_iff (X := X) (a := a)).mpr (Or.inl rfl)]
         ring
       · rw [one_smul]
@@ -424,7 +429,7 @@ theorem le_pointRadical_of_polar {Q : QuadraticForm (ZMod 2) V}
 theorem E_eq_pointRadical (hntr : ∃ v : V, v ≠ 0 ∧ v ∉ orbitOf X a) :
     E = pointRadical (C.qOrbitForm hntr) a := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   have hle : E ≤ pointRadical (C.qOrbitForm hntr) a := fun u hu =>
     le_pointRadical_of_polar (C.polar_qOrbitForm hntr) (C.le_U hu)
       (C.mem_orthogonalGroup_of_mem hntr (C.le_X hu))
@@ -468,7 +473,7 @@ theorem card_spPointRadical_inf_le_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
     Nat.card (spPointRadical β c ⊓ TauCeti.QuadraticMap.orthogonalGroup Q :
       Subgroup (V ≃ₗ[ZMod 2] V)) ≤ 2 := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
-  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linearEquiv_of_finite
+  have : Finite (V ≃ₗ[ZMod 2] V) := finite_linEquiv
   have hc0 : c ≠ 0 := fun h => by rw [h, map_zero] at hc; exact zero_ne_one hc
   have key : ∀ u ∈ (spPointRadical β c ⊓ TauCeti.QuadraticMap.orthogonalGroup Q :
       Subgroup (V ≃ₗ[ZMod 2] V)), u = 1 ∨ u = spTransvection β hβ c := by
@@ -481,7 +486,7 @@ theorem card_spPointRadical_inf_le_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
       intro x hx
       have hxc : β c x = 0 := (LinearMap.BilinForm.mem_orthogonal_iff.mp hx) c
         (Submodule.mem_span_singleton_self c)
-      have hxc' : β x c = 0 := by rw [isAlt_symm hβ, hxc]
+      have hxc' : β x c = 0 := by rw [alt_comm hβ, hxc]
       have h1 := (TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp huQ) x
       rw [spRho_apply, hxc', zero_smul, add_zero, mul_zero, add_zero,
         CFSG.RankThree.OrthogonalInvolutions.map_add_eq, QuadraticMap.map_smul, hc, hQ,
@@ -497,7 +502,7 @@ theorem card_spPointRadical_inf_le_two (hβ : β.IsAlt) (hnd : β.Nondegenerate)
         rw [← spRho_add_self hβ h0 l h']
         exact spRho_congr hβ hcd h' rfl (by rw [hdc, zero_add]) rfl
     rw [hρ]
-    rcases zmod2_eq_zero_or_eq_one l with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one l with rfl | rfl
     · exact Or.inl (spRho_zero_zero hβ c h0)
     · exact Or.inr (spRho_zero_one hβ c h0)
   have hsub : ((spPointRadical β c ⊓ TauCeti.QuadraticMap.orthogonalGroup Q :

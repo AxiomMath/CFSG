@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -27,31 +28,6 @@ theorem not_isCyclic_of_mem [Finite G] {R : Subgroup G} {a b : G} (haR : a ∈ R
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hb'a
   exact mem_zpowers_iff.mpr ⟨k, by simpa [a', b'] using congrArg Subtype.val hk⟩
 
-theorem mem_normalizer_closure_pair [Finite G] {a b n : G}
-    (ha : n * a * n⁻¹ ∈ closure ({a, b} : Set G))
-    (hb : n * b * n⁻¹ ∈ closure ({a, b} : Set G)) :
-    n ∈ normalizer ((closure ({a, b} : Set G) : Subgroup G) : Set G) := by
-  set R := closure ({a, b} : Set G)
-  have hle : R.map (MulAut.conj n).toMonoidHom ≤ R := by
-    rw [Subgroup.map_le_iff_le_comap, closure_le]
-    rintro x (rfl | rfl)
-    · simpa using ha
-    · simpa using hb
-  have heq : R.map (MulAut.conj n).toMonoidHom = R :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact hle ⟨h, hh, by simp⟩
-  · intro hh
-    rw [← heq] at hh
-    obtain ⟨h', hh', he⟩ := hh
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-    have : h' = h := by simpa using he
-    exact this ▸ hh'
-
 theorem conj_mem_normalizer_map {R : Subgroup G} {n : G} (hn : n ∈ normalizer (R : Set G))
     (k : G) :
     k * n * k⁻¹ ∈ normalizer ((R.map (MulAut.conj k).toMonoidHom : Subgroup G) : Set G) := by
@@ -67,15 +43,6 @@ theorem conj_mem_normalizer_map {R : Subgroup G} {n : G} (hn : n ∈ normalizer 
   rw [key, key]
   have : k⁻¹ * (k * n * k⁻¹ * h * (k * n * k⁻¹)⁻¹) * k = n * (k⁻¹ * h * k) * n⁻¹ := by group
   rw [this]
-  exact Subgroup.mem_normalizer_iff.mp hn _
-
-theorem mem_normalizer_comap {H : Type*} [Group H] (ι : G →* H) {R : Subgroup H} {n : G}
-    (hn : ι n ∈ normalizer (R : Set H)) :
-    n ∈ normalizer ((R.comap ι : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  show ι h ∈ R ↔ ι (n * h * n⁻¹) ∈ R
-  rw [map_mul, map_mul, map_inv]
   exact Subgroup.mem_normalizer_iff.mp hn _
 
 theorem fuse_gamma_of_conj_mem [Finite G] {T : Subgroup G} {a n : G} (haT : a ∈ T)
@@ -121,23 +88,6 @@ theorem gamma_of_fuse_sq_conj [Finite G] {T : Subgroup G} {a : G} (haT : a ∈ T
   obtain ⟨R, hRT, hRc, hnR⟩ := fuse_gamma_of_conj_mem haT hoa hin hout
     (by rw [show n * (n * a * n⁻¹) * n⁻¹ = (n * n) * a * (n * n)⁻¹ by group]; exact hle hn2)
   exact ⟨R, n, hRT, hRc, hnR, hin, hout⟩
-
-theorem mem_normalizer_of_conj_mem [Finite G] {R : Subgroup G} {n : G}
-    (h : ∀ r ∈ R, n * r * n⁻¹ ∈ R) : n ∈ normalizer (R : Set G) := by
-  have hle : R.map (MulAut.conj n).toMonoidHom ≤ R := by
-    rintro _ ⟨r, hr, rfl⟩
-    exact h r hr
-  have heq : R.map (MulAut.conj n).toMonoidHom = R :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj n).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨x', hx', he⟩ := hx
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at he
-  have : x' = x := by simpa using he
-  exact this ▸ hx'
 
 end TenNineOneThree
 

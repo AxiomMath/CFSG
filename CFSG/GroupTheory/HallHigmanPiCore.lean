@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,26 +54,6 @@ private theorem isNum_index_inf {M : Type*} [Group M] {ρ : Set Nat.Primes} {K L
   rw [inf_top_eq, Subgroup.relIndex_top_right, Subgroup.relIndex_top_right, inf_comm] at h
   rw [← h]
   exact (hL.dvd (Subgroup.relIndex_dvd_index_of_normal L K)).mul hK
-
-private theorem isSimpleGroup_quotient_of_maximal {M : Type*} [Group M] {S : Subgroup M}
-    [S.Normal] (hS : S ≠ ⊤) (hmax : ∀ T : Subgroup M, T.Normal → S ≤ T → T = S ∨ T = ⊤) :
-    IsSimpleGroup (M ⧸ S) := by
-  have : Nontrivial (M ⧸ S) := by
-    obtain ⟨g, -, hg⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hS)
-    exact ⟨⟨QuotientGroup.mk g, 1, fun h => hg ((QuotientGroup.eq_one_iff g).1 h)⟩⟩
-  refine { eq_bot_or_eq_top_of_normal := fun T hT => ?_ }
-  have hle : S ≤ T.comap (QuotientGroup.mk' S) := fun x hx => by
-    simp [(QuotientGroup.eq_one_iff x).2 hx]
-  rcases hmax _ (hT.comap _) hle with h | h
-  · refine Or.inl (eq_bot_iff.2 fun t ht => ?_)
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
-    have : g ∈ T.comap (QuotientGroup.mk' S) := ht
-    rw [h] at this
-    exact (Subgroup.mem_bot).2 ((QuotientGroup.eq_one_iff g).2 this)
-  · refine Or.inr (eq_top_iff.2 fun t _ => ?_)
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective t
-    have : g ∈ T.comap (QuotientGroup.mk' S) := by rw [h]; exact mem_top g
-    exact this
 
 private theorem finite_subgroup (M : Type*) [Group M] [Finite M] : Finite (Subgroup M) :=
   Finite.of_injective (fun H : Subgroup M => (H : Set M)) SetLike.coe_injective
@@ -399,3 +380,54 @@ theorem hall_higman_pi_core_self_centralizing :
     fun _ _ _ _ _ hX hcore => isCharacteristicP_of_isPSolvable hX hcore⟩
 
 end CFSG.HallHigman
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+public theorem isPSolvable_of_solvable {X : Type*} [Group X] {p : ℕ} (hp : p.Prime)
+    (hX : Group.IsSolvable X) : CFSG.HallHigman.IsPSolvable p X := by
+  intro H _ T _ hs
+  have := hX
+  have := hs
+  have hcomm : ∀ a b : ↥H ⧸ T, a * b = b * a :=
+    (IsSimpleGroup.comm_iff_isSolvable).mpr inferInstance
+  have : IsMulCommutative (↥H ⧸ T) := ⟨⟨hcomm⟩⟩
+  have hq : (Nat.card (↥H ⧸ T)).Prime := Group.is_simple_iff_prime_card.mp hs
+  change Nat.card (↥H ⧸ T) = p ∨ Nat.Coprime p (Nat.card (↥H ⧸ T))
+  by_cases h : Nat.card (↥H ⧸ T) = p
+  · exact Or.inl h
+  · exact Or.inr ((Nat.coprime_primes hp hq).mpr (Ne.symm h))
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer
+
+public theorem isPSolvable_of_coprime_three {X : Type} [Group X] [Finite X]
+    (h : Nat.Coprime 3 (Nat.card X)) : CFSG.HallHigman.IsPSolvable 3 X := by
+  intro H _ T _ _
+  right
+  refine Nat.Coprime.coprime_dvd_right ?_ h
+  exact (T.index_dvd_card).trans (Subgroup.card_subgroup_dvd_card H)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer
+
+public theorem _root_.CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
+    (hnc : ¬ IsMulCommutative S) (h3 : 3 ∣ Nat.card S) : ¬ CFSG.HallHigman.IsPSolvable 3 S := by
+  intro hsolv
+  have := hS
+  have hsimple : IsSimpleGroup (↥(⊤ : Subgroup S) ⧸ (⊥ : Subgroup ↥(⊤ : Subgroup S))) :=
+    MulEquiv.isSimpleGroup ((QuotientGroup.quotientBot).trans Subgroup.topEquiv)
+  have hidx : (⊥ : Subgroup ↥(⊤ : Subgroup S)).index = Nat.card S := by
+    rw [Subgroup.index_bot, Nat.card_congr Subgroup.topEquiv.toEquiv]
+  rcases hsolv ⊤ (Subgroup.Normal.isSubnormal inferInstance) ⊥ hsimple with h | h
+  · rw [hidx] at h
+    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    have : IsCyclic S := isCyclic_of_prime_card (p := 3) h
+    exact hnc ⟨⟨fun a b => mul_comm a b⟩⟩
+  · rw [hidx] at h
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp h h3
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer

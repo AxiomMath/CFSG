@@ -27,7 +27,7 @@ theorem sec10L106_no_sq_t [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
       _ = z := by group
   have hzL : z ∈ L := (hctx.pocket1.2.1 hctx.pocket1.1).1
   have hzL' : z ∈ CFSG.conjugate L g := by
-    rw [mem_conjugate_iff', hzconj]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hzconj]
     exact hzL
   have hL' : IsPSp43 (CFSG.conjugate L g) := isPSp43_conjugate hpsp g
   have hK1' : Sl23PocketIn (CFSG.conjugate L g) z (CFSG.conjugate K1 g) := by
@@ -68,7 +68,7 @@ theorem sec10L106_no_sq_t [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
   have hxN' : x ∈ normalizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
     rw [Subgroup.mem_normalizer_iff] at hgxN ⊢
     intro y
-    rw [mem_conjugate_iff', mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hxy : g * (x * y * x⁻¹) * g⁻¹
         = (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
     rw [hxy]
@@ -86,7 +86,7 @@ theorem sec10L106_no_sq_t [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     rw [← hi]
     exact (hzh.zpow_left i).symm
   obtain ⟨c, hc_mem, z', hz'_mem, hxz'⟩ :=
-    exists_mul_of_mem_sup_of_commute hcommLK hxsup
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommLK hxsup
   have hz'2 : z' * z' = 1 := by
     have hdvd : orderOf z' ∣ 2 := by
       simpa [hz2] using orderOf_dvd_of_mem_zpowers hz'_mem
@@ -107,7 +107,7 @@ theorem sec10L106_no_sq_t [Finite G] (h36 : Asc82Lemma36) (h37 : Asc82Lemma37)
     rw [← hgt]
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    have ha' : g * a * g⁻¹ ∈ L := (mem_conjugate_iff' (H := L) (g := g) (x := a)).1 ha
+    have ha' : g * a * g⁻¹ ∈ L := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := L) (g := g) (x := a)).1 ha
     have hlt : (g * a * g⁻¹) * t = t * (g * a * g⁻¹) :=
       Subgroup.mem_centralizer_iff.1 htC (g * a * g⁻¹) ha'
     calc a * (g⁻¹ * t * g) = g⁻¹ * ((g * a * g⁻¹) * t) * g := by group

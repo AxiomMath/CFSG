@@ -484,3 +484,65 @@ theorem torusWeyl_le : torusWeyl r K ≤ orthElementaryGroup (quadPlus r K) := b
 end TorusWeyl
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open scoped commutatorElement
+
+public theorem add_eps_mem_roots {i j : Fin 4} (h : i < j) :
+    OrthogonalSplit.eps 4 i + OrthogonalSplit.eps 4 j ∈ roots 4 :=
+  ⟨i, j, h, Or.inr (Or.inr (Or.inl rfl))⟩
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open scoped commutatorElement
+
+public theorem sub_eps_mem_roots {i j : Fin 4} (h : i < j) :
+    OrthogonalSplit.eps 4 i - OrthogonalSplit.eps 4 j ∈ roots 4 :=
+  ⟨i, j, h, Or.inl rfl⟩
+
+end CFSG.LieType.Chevalley.C2E6Std
+
+namespace CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+open Module
+open Submodule
+variable {r : ℕ} {K : Type*} [Field K]
+
+public theorem mem_flag {i : ℕ} {v : Fin r ⊕ Fin r → K} :
+    v ∈ flag r K i ↔ (∀ j, v (Sum.inr j) = 0) ∧ ∀ j : Fin r, i ≤ (j : ℕ) → v (Sum.inl j) = 0 := by
+  constructor
+  · intro hv
+    induction hv using Submodule.span_induction with
+    | mem x hx =>
+      obtain ⟨l, hl, rfl⟩ := hx
+      refine ⟨fun j => by simp, fun j hj => ?_⟩
+      have hlj : l ≠ j := fun h => by
+        subst h
+        exact absurd hl (not_lt.mpr hj)
+      simp [hlj.symm]
+    | zero => exact ⟨fun _ => rfl, fun _ _ => rfl⟩
+    | add x y _ _ hx hy =>
+      exact ⟨fun j => by simp [hx.1 j, hy.1 j], fun j hj => by simp [hx.2 j hj, hy.2 j hj]⟩
+    | smul c x _ hx => exact ⟨fun j => by simp [hx.1 j], fun j hj => by simp [hx.2 j hj]⟩
+  · rintro ⟨h1, h2⟩
+    rw [← Finset.univ_sum_single v]
+    refine Submodule.sum_mem _ fun x _ => ?_
+    rcases x with j | j
+    · by_cases hj : (j : ℕ) < i
+      · have : (Pi.single (Sum.inl j) (v (Sum.inl j)) : Fin r ⊕ Fin r → K) =
+            v (Sum.inl j) • Pi.single (Sum.inl j) 1 := by
+          rw [← Pi.single_smul, smul_eq_mul, mul_one]
+        rw [this]
+        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, hj, rfl⟩)
+      · rw [h2 j (not_lt.mp hj), Pi.single_zero]
+        exact Submodule.zero_mem _
+    · rw [h1 j, Pi.single_zero]
+      exact Submodule.zero_mem _
+
+end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit

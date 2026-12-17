@@ -263,15 +263,10 @@ private theorem o8mTwo_ne :
       o8mWt, toStdB_ofStdB] at h
      exact absurd h (by decide))
 
-private theorem o8mTwoOrbit :
+public theorem o8mTwoOrbit :
     ∃ u : Fin 2 → (Fin 3 → ℤ), (∀ i, ∃ w : o8mW, u i = o8mAct w (o8mWt 2)) ∧
       Function.Injective u ∧ ∀ i j, u i ≠ o8mAct (o8mSimple 0) (u j) :=
   ⟨_, fun i => ⟨o8mTwoWord i, rfl⟩, o8mTwo_inj, o8mTwo_ne⟩
-
-theorem exists_two_orbit_o8mWt_two :
-    ∃ u : Fin 2 → (Fin 3 → ℤ), (∀ i, ∃ w : o8mW, u i = o8mAct w (o8mWt 2)) ∧
-      Function.Injective u ∧ ∀ i j, u i ≠ o8mAct (o8mSimple 0) (u j) :=
-  o8mTwoOrbit
 
 private def o8mPairListZero : Fin 17 → List (Fin 3) :=
   ![[], [1], [2], [0, 1], [1, 2], [2, 1], [0, 1, 2], [1, 2, 1], [2, 0, 1], [2, 1, 2],

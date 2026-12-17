@@ -7,7 +7,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 import CFSG.Walter.Bender1970.S2.Subnormal
 import CFSG.Walter.Bender1970.S2.TwoSubgroup
-import CFSG.Walter.PSL2Facts
 
 public section
 

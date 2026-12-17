@@ -32,7 +32,7 @@ theorem stmt311_one {p : ℕ} (hp : p < 3795) {Dl : List ℕ}
     (hDl : Dl ∈ Native.discsOvals (Native.trioSexts ()) 0) :
     ∃ d ∈ Dl, Native.coplanar (Native.trioSexts ()) p d = true ∨
       Native.zc (Native.trioList ())[p]! (Native.trioList ())[d]! = 1 := by
-  have h : Native.stmt311Check () = true := Certificates.certificate89015
+  have h : Native.stmt311Check () = true := CertificateChecks.Batch89015.check_holds
   simp only [Native.stmt311Check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.any_eq_true, List.mem_range, Bool.or_eq_true, and_assoc] at h
   obtain ⟨-, h2, -⟩ := h
@@ -43,7 +43,7 @@ theorem stmt311_two {q : ℕ} (hq : q < 1771) {Dl : List ℕ}
     (hDl : Dl ∈ Native.discsOvals (Native.trioSexts ()) 0) :
     ∃ d ∈ Dl, ∃ k ∈ Native.sextTrios (Native.trioSexts ()) q,
       k = d ∨ Native.coplanar (Native.trioSexts ()) d k = true := by
-  have h : Native.stmt311Check () = true := Certificates.certificate89015
+  have h : Native.stmt311Check () = true := CertificateChecks.Batch89015.check_holds
   simp only [Native.stmt311Check, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.any_eq_true, List.mem_range, Bool.or_eq_true, and_assoc] at h
   obtain ⟨-, -, h3⟩ := h

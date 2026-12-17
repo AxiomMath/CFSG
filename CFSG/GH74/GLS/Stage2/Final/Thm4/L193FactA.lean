@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.L193Basic
 public import CFSG.GH74.Uniqueness.SU.SU1BgNormalEp2
 public import CFSG.GH74.Uniqueness.SU.SU1Graph
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,20 +16,6 @@ open scoped commutatorElement
 section FactA
 
 variable {G : Type} [Group G] [Finite G] {z t g : G} {p : ℕ}
-
-omit [Finite G] in
-theorem isPGroup_zpowers {p : ℕ} {x : G} (hx : x ^ p = 1) : IsPGroup p ↥(zpowers x) := by
-  intro a
-  refine ⟨1, ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-  apply Subtype.ext
-  rw [pow_one, Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-  rfl
-
-omit [Finite G] in
-theorem pow_eq_one_of_elem {p : ℕ} {U : Subgroup G} (hU : IsElementaryAbelian p ↥U) {u : G} (hu : u ∈ U) : u ^ p = 1 := by
-  have h := Monoid.exponent_dvd_iff_forall_pow_eq_one.mp hU.exponent_dvd_p ⟨u, hu⟩
-  exact congrArg Subtype.val h
 
 @[expose] def IsU (z : G) (p : ℕ) (U : Subgroup G) : Prop :=
   U ≤ Op p (Cen z) ∧ (U.subgroupOf (Op p (Cen z))).Normal ∧ IsElementaryAbelian p ↥U ∧ Nat.card ↥U = p ^ 2
@@ -46,7 +33,7 @@ theorem factA (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U)
   have hxM : x ∈ Cen z := Subgroup.map_subtype_le _ hxP
   have hxz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxM
   have hXel : IsElementaryAbelian p ↥(zpowers x) := isElementaryAbelian_zpowers hxp
-  have hXp : IsPGroup p ↥(zpowers x) := isPGroup_zpowers hxp
+  have hXp : IsPGroup p ↥(zpowers x) := ggIsPGroup_zpowers hxp
   have hXQ : zpowers x ≤ Qof p (Cen z) U := by
     rw [Subgroup.zpowers_le]
     exact mem_Qof.mpr ⟨hxP, hxU⟩
@@ -63,7 +50,7 @@ theorem factA (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U)
   have hDM : Op p (conjugate (Cen z) g) ≤ Cen z := by
     intro d hd
     have hzd := axb_helper (p := p) h.odd h.z2 h.z_ne_one hDp hXp
-      (fun d hd => Op_norm p _ h.z_mem_N hd) (fun x' hx' d hd => Op_norm p _ (hXN hx') hd)
+      (fun d hd => Op_normalized p _ h.z_mem_N hd) (fun x' hx' d hd => Op_normalized p _ (hXN hx') hd)
       (fun x' hx' => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx'
         exact ((Commute.zpow_left (show Commute x z from hxz) k).eq).symm)
@@ -76,7 +63,7 @@ theorem factA (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U)
   obtain ⟨T, hTM, hTp, hDT, hPT⟩ := exists_pgroup_ge (p := p) hDM hDp
   have hPnT : ((Op p (Cen z)).subgroupOf T).Normal := ⟨fun n hn g' => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact Op_norm p _ (hTM g'.2) hn⟩
+    exact Op_normalized p _ (hTM g'.2) hn⟩
   have hrank : 2 ≤ pRank p ↥((Op p (Cen z)).subgroupOf T) := by
     have h3 : 3 ≤ Open.pRank p (Op p (Cen z)) := by
       have := h.rank
@@ -105,16 +92,16 @@ theorem factA (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U)
     rw [hU₁, Subgroup.card_map_of_injective T.subtype_injective, hEc]
   have hU₁comm : ∀ a ∈ U₁, ∀ b ∈ U₁, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hU₁el.toIsMulCommutative.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hVD : conjugate U₁ g ≤ Op p (conjugate (Cen z) g) := (conjugate_mono hU₁P g).trans (op_conjugate_le p (Cen z) g)
-  have hVc : Nat.card ↥(conjugate U₁ g) = p ^ 2 := by rw [card_conjugate, hU₁c]
+  have hVD : conjugate U₁ g ≤ Op p (conjugate (Cen z) g) := (C3.Layer1.Back.conjugate_le_conjugate' hU₁P g).trans (op_conjugate_le p (Cen z) g)
+  have hVc : Nat.card ↥(conjugate U₁ g) = p ^ 2 := by rw [Stage1.Thm3.Sec8.conjugate_card, hU₁c]
   have hVT : conjugate U₁ g ≤ T := hVD.trans hDT
   have hCv : ∀ v ∈ conjugate U₁ g, v ≠ 1 → ∀ c : G, c * v = v * c → c ∈ conjugate (Cen z) g := by
     intro v hv hv1 c hc
-    rw [mem_conjugate_iff'] at hv
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv
     have hu1 : g * v * g⁻¹ ≠ 1 := fun hu1 => hv1 (by
       have : v = g⁻¹ * (g * v * g⁻¹) * g := by group
       rw [this, hu1]; group)
-    have hup : (g * v * g⁻¹) ^ p = 1 := pow_eq_one_of_elem hU₁el hv
+    have hup : (g * v * g⁻¹) ^ p = 1 := RankThree.PartOne.K159R5.ea_pow_eq_one hU₁el hv
     have hXQ' : zpowers (g * v * g⁻¹) ≤ Qof p (Cen z) U₁ := by
       rw [Subgroup.zpowers_le]
       exact mem_Qof.mpr ⟨hU₁P hv, fun w hw => hU₁comm _ hv w hw⟩
@@ -123,7 +110,7 @@ theorem factA (h : Ab G z t g p) {U : Subgroup G} (hU : IsU z p U)
         have : g * v * g⁻¹ ∈ zpowers (g * v * g⁻¹) := Subgroup.mem_zpowers _
         rw [hb] at this
         exact Subgroup.mem_bot.mp this)) ⟨p, h.prime, isElementaryAbelian_zpowers hup⟩
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     apply hNX'
     apply Subgroup.centralizer_le_normalizer
     rw [Subgroup.mem_centralizer_iff]

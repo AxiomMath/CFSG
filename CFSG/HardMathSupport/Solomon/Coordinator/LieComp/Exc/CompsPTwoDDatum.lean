@@ -84,15 +84,6 @@ theorem map_iterateFrobenius_zero (X : SL2 k) :
     ext i j
     simp)
 
-theorem orbitMap_single {O : Set (Fin τ.rank → ℤ)} (hO : GenFixedRootDatum.orbitCard O = 1)
-    (A : SL2 (D.orbitField O)) :
-    D.orbitMap O A = rootSL2 τ k (GenFixedRootDatum.orbitRoot O)
-      (Matrix.SpecialLinearGroup.map (D.orbitField O).subtype A) := by
-  simp only [GenFixedRootDatum.orbitMap, hO, List.range_one, List.map_cons, List.map_nil,
-    List.prod_cons, List.prod_nil, mul_one]
-  have h0 : thetaPowVec D.θ 0 (GenFixedRootDatum.orbitRoot O) = GenFixedRootDatum.orbitRoot O := thetaPowVec_eq (by simp)
-  rw [h0, mul_zero, map_iterateFrobenius_zero]
-
 theorem orbitMap_pair {O : Set (Fin τ.rank → ℤ)} (hO : GenFixedRootDatum.orbitCard O = 2)
     {β β' : Fin τ.rank → ℤ} (hβ : GenFixedRootDatum.orbitRoot O = β) (hβ' : D.θ (toReal β) = toReal β')
     (A : SL2 (D.orbitField O)) :
@@ -115,18 +106,6 @@ end OrbitMap
 section Gens
 
 variable {K : Type*} [Field K] {G : Type*} [Group G]
-
-theorem map_uSL' {K' : Type*} [Field K'] (f : K →+* K') (c : K) :
-    Matrix.SpecialLinearGroup.map f (uSL c) = uSL (f c) := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_uSL]
-
-theorem map_vSL' {K' : Type*} [Field K'] (f : K →+* K') (c : K) :
-    Matrix.SpecialLinearGroup.map f (vSL c) = vSL (f c) := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_vSL]
 
 theorem sl2_hom_mem_of_gens (φ : SL(2, K) →* G) (H : Subgroup G)
     (hu : ∀ t, φ (uSL t) ∈ H) (hv : ∀ t, φ (vSL t) ∈ H) (A : SL(2, K)) : φ A ∈ H := by

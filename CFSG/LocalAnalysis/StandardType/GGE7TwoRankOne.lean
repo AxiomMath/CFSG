@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOTwoPrimeOddProduct
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP13E7
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP13E7Cent
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public noncomputable section
 

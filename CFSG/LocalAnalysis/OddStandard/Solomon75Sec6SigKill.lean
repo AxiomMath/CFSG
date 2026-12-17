@@ -10,6 +10,9 @@ import CFSG.GH74.GLS.SP.Local.SPLCoprime
 import CFSG.GH74.GLS.AssemblyComponents
 import CFSG.LocalAnalysis.OddStandard.Solomon75T11bLy
 import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.OddStandard.Solomon75Sec6Equiv
 
 public section
 
@@ -19,36 +22,15 @@ open Subgroup CFSG CFSG.GH74.GLS
 
 open scoped commutatorElement
 
-private theorem sk_isPGroup_zpowers {G : Type} [Group G] {a : G} {k : ℕ}
-    (ha : a ^ (2 ^ k) = 1) : IsPGroup 2 (zpowers a) := fun g => by
-  obtain ⟨j, hj⟩ := mem_zpowers_iff.mp g.2
-  refine ⟨k, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, ← hj, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
-    ha, one_zpow, OneMemClass.coe_one]
-
-private theorem sk_centralizer_zpowers {G : Type} [Group G] (a : G) :
-    centralizer (zpowers a : Set G) = centralizer ({a} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
 private structure SkRigid (Q : Type) [Group Q] : Prop where
   center_eq_bot : center Q = ⊥
   card_outer_le : Nat.card (ComponentClassification.OuterAutomorphisms.Outer Q) ≤ 2
   core_eq_bot : ∀ s : Q, orderOf s = 2 → pPrimeCore 2 ↥(centralizer ({s} : Set Q)) = ⊥
 
-private theorem sk_center_eq_bot_of_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : center Q = ⊥ := by
-  rcases (inferInstance : (center Q).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact hp IsSimpleGroup.prime_card
-
 private theorem sk_rigid_of_mcl
     {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Blueprint.NativeSporadic.McL) : SkRigid Q := by
   have : IsSimpleGroup Q := @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.McL.isSimpleGroup_McL e
-  have hZ : center Q = ⊥ := sk_center_eq_bot_of_simple (by
+  have hZ : center Q = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
     rw [Nat.card_congr e.toEquiv, Sporadic.McL.card_McL]
     norm_num)
   refine ⟨hZ, ?_, fun s hs => ?_⟩
@@ -59,12 +41,12 @@ private theorem sk_rigid_of_mcl
       rw [coe_top, centralizer_univ, hZ]
     have h := Sporadic.SmallOddCore.mcl_almost_simple_odd_core (⊤ : Subgroup Q)
       ⟨topEquiv.trans e⟩ hC s hs
-    rwa [ComponentClassification.SymmetricLocal.oddCore_eq_pPrimeCore_two] at h
+    rwa [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
 
 private theorem sk_rigid_of_ly
     {Q : Type} [Group Q] [Finite Q] (e : Q ≃* Blueprint.NativeSporadic.Ly) : SkRigid Q := by
   have : IsSimpleGroup Q := @MulEquiv.isSimpleGroup _ _ _ _ Sporadic.Ly.isSimpleGroup_Ly e
-  have hZ : center Q = ⊥ := sk_center_eq_bot_of_simple (by
+  have hZ : center Q = ⊥ := center_eq_bot_of_isSimpleGroup_of_not_prime (by
     rw [Nat.card_congr e.toEquiv, Sporadic.Ly.card_Ly']
     norm_num)
   refine ⟨hZ, ?_, fun s hs => ?_⟩
@@ -202,9 +184,9 @@ private theorem sk_le_centralizer_of_tstep {G : Type} [Group G] [Finite G] {P F 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP2 : ¬ 2 ∣ Nat.card P := fun h => (Nat.not_even_iff_odd.mpr hPodd) (even_iff_two_dvd.mpr h)
   have hcop := CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.le_commutator_sup_inf_centralizer
-    Nat.prime_two (P := zpowers t) (R := P) (sk_isPGroup_zpowers (k := 1) (by rwa [pow_one]))
+    Nat.prime_two (P := zpowers t) (R := P) (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rwa [pow_one]))
     (zpowers_le.mpr htP) hP2
-  rw [sk_centralizer_zpowers] at hcop
+  rw [centralizer_zpowers'] at hcop
   refine hcop.trans (sup_le ?_ ?_)
   ·
     rw [commutator_le]
@@ -297,29 +279,6 @@ private theorem sk_le_centralizer_of_tstep {G : Type} [Group G] [Finite G] {P F 
     have hf' : f ∈ ⁅F, F⁆ := by rw [hperf]; exact hf
     exact mem_centralizer_singleton_iff.mp (hfix hf')
 
-private theorem sk_dec {G : Type} [Group G] [Finite G] {𝓕 : Set (Subgroup G)}
-    (h𝓕 : ∀ F ∈ 𝓕, IsComponent F) {β : G} (hβ : β ∈ sSup 𝓕) {F : Subgroup G}
-    (hF : IsComponent F) :
-    β ∈ centralizer (F : Set G) ∨ (F ∈ 𝓕 ∧ ∃ c ∈ F, ∃ w ∈ centralizer (F : Set G), β = c * w) := by
-  have hother : ∀ K ∈ 𝓕, K ≠ F → K ≤ centralizer (F : Set G) := fun K hK hKF =>
-    commutator_eq_bot_iff_le_centralizer.mp
-      ((LocalCores.distinct_components_commute (h𝓕 K hK) hF).resolve_left hKF)
-  by_cases hF𝓕 : F ∈ 𝓕
-  · right
-    have hEF : sSup {K | K ∈ 𝓕 ∧ K ≠ F} ≤ centralizer (F : Set G) :=
-      sSup_le fun K hK => hother K hK.1 hK.2
-    have hle : sSup 𝓕 ≤ F ⊔ sSup {K | K ∈ 𝓕 ∧ K ≠ F} := sSup_le fun K hK => by
-      by_cases h : K = F
-      · exact h ▸ le_sup_left
-      · exact le_sup_of_le_right (le_sSup ⟨hK, h⟩)
-    have hβFE : β ∈ ((F ⊔ sSup {K | K ∈ 𝓕 ∧ K ≠ F} : Subgroup G) : Set G) := hle hβ
-    rw [coe_mul_of_left_le_normalizer_right _ _
-      ((le_centralizer_iff.mp hEF).trans (centralizer_le_normalizer _))] at hβFE
-    obtain ⟨c, hc, w, hw, rfl⟩ := hβFE
-    exact ⟨hF𝓕, c, hc, w, hEF hw, rfl⟩
-  · left
-    exact (sSup_le fun K hK => hother K hK fun h => hF𝓕 (h ▸ hK)) hβ
-
 private theorem sk_le_centralizer_component {G : Type} [Group G] [Finite G]
     (hO : pPrimeCore 2 G = ⊥) {β : G} (hβ2 : β ^ 2 = 1) {P : Subgroup G}
     (hPodd : Odd (Nat.card P)) (hPβ : P ≤ centralizer ({β} : Set G))
@@ -407,21 +366,6 @@ private theorem sk_eq_bot {G : Type} [Group G] [Finite G] (hO : pPrimeCore 2 G =
   · obtain ⟨c, hcF, w, hw, hβcw, hbr⟩ := hloc F hF hβF
     exact sk_le_centralizer_component hO hβ2 hPodd hPβ hPn hF hβF hcF hw hβcw hbr
 
-private theorem sk_sec6Base_le {X : Type} [Group X] {n : ℕ} {t : X} :
-    Sec6Base X n t ≤ cen t :=
-  sup_le (sSup_le fun _ hM => hM.1.1.1) (inf_le_left.trans (sSup_le fun _ hA => by
-    obtain ⟨⟨u, hu⟩, -⟩ := hA
-    exact hu.2.2.1.1))
-
-private theorem sk_core_K0_le {X : Type} [Group X] [Finite X] {n : ℕ} {t : X} :
-    pPrimeCoreOf 2 (K0 X n (cen t)) ≤ oddCoreOf (cen t) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : K0 X n (cen t) ≤ cen t := sSup_le fun _ hA => by
-    obtain ⟨⟨u, hu⟩, -⟩ := hA
-    exact hu.2.2.1.1
-  exact CFSG.GH74.GLS.pPrimeCoreOf_le_of_normal 2 hle
-    ((normal_subgroupOf_iff_le_normalizer hle).mpr (K0_cen_normal n t))
-
 private theorem sk_lemmaT
     {X : Type} [Group X] [Finite X] {n : ℕ} {t x : X}
     (hx : x ∈ Sec6Base X n t) (hx2 : x ^ 2 = 1) :
@@ -462,8 +406,8 @@ private theorem sk_lemmaT
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
     have hx'2 : x' ^ (2 ^ 1) = 1 := Subtype.ext (by simpa using hx2)
     have hcent := Semidihedral.Local.map_centralizer_eq_of_coprime 2 (pPrimeCore 2 ↥C) hN2
-      (zpowers x') (sk_isPGroup_zpowers hx'2)
-    rw [← hπ, MonoidHom.map_zpowers, sk_centralizer_zpowers, sk_centralizer_zpowers] at hcent
+      (zpowers x') (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hx'2)
+    rw [← hπ, MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hcent
     rw [← hcent]
     refine (map_mono ?_).trans (le_normalizer_map π)
     intro y hy
@@ -540,7 +484,7 @@ private theorem sk_lemmaT
   have hP1 : P = ⊥ := by
     refine sk_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2) hβ2 hPodd hPβ hPn ?_
     intro F hF hβF
-    rcases sk_dec (fun K hK => (h𝓜 K hK).1) hπm hF with hmF | ⟨hF𝓜, c, hcF, w, hw, hmcw⟩
+    rcases ec_dec (fun K hK => (h𝓜 K hK).1) hπm hF with hmF | ⟨hF𝓜, c, hcF, w, hw, hmcw⟩
     · exact absurd (hπx ▸ mul_mem (hπz F hF) hmF) hβF
     · refine ⟨c, hcF, π ⟨z, hzC⟩ * w, mul_mem (hπz F hF) hw, ?_, Or.inl (h𝓜 F hF𝓜).2⟩
       have hzc : π ⟨z, hzC⟩ * c = c * π ⟨z, hzC⟩ :=
@@ -551,72 +495,6 @@ private theorem sk_lemmaT
   have hyP : π ⟨y, hyC⟩ ∈ P := mem_map_of_mem π (show (⟨y, hyC⟩ : ↥C) ∈ _ from hy)
   rw [hP1, mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hyP
   exact ⟨⟨y, hyC⟩, hyP, rfl⟩
-
-private theorem sk_kcomp_pc {X : Type} [Group X] {n : ℕ} {H L : Subgroup X}
-    (h : Sec6KComp X n H L) : IsPCompIn 2 H L := by
-  rcases h with ⟨⟨u, hu⟩, -⟩ | hM
-  · exact hu.2.2.1
-  · exact hM.1.1
-
-private theorem sk_core_le_of_pc {X : Type} [Group X] [Finite X] {H J : Subgroup X}
-    (hJ : IsPCompIn 2 H J) : pPrimeCoreOf 2 J ≤ oddCoreOf H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hsub, -⟩ := hJ.2
-  have h1 := CFSG.GH74.GLS.pPrimeCoreOf_le_of_subnormal 2 hsub
-  have hid : pPrimeCoreOf 2 J = (pPrimeCoreOf 2 (J.subgroupOf H)).map H.subtype := by
-    let e : ↥(J.subgroupOf H) ≃* ↥J := Subgroup.subgroupOfEquivOfLe hJ.1
-    unfold pPrimeCoreOf
-    rw [Subgroup.map_map, ← pPrimeCore_map_iso 2 e, Subgroup.map_map]
-    rfl
-  rw [hid]
-  exact Subgroup.map_mono h1
-
-private theorem sk_distinct {X : Type} [Group X] [Finite X] {H L L' : Subgroup X}
-    (hL : IsPCompIn 2 H L) (hL' : IsPCompIn 2 H L') (hne : L ≠ L') :
-    L' ≤ centralizerSection L (pPrimeCoreOf 2 L) := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hne' : L.subgroupOf H ≠ L'.subgroupOf H := by
-    intro h
-    apply hne
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hL.1, inf_of_le_left hL'.1] at h
-    exact h
-  obtain ⟨hn1, -, hcore, -⟩ :=
-    (ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation 2
-      Nat.prime_two _ _ hL.2 hL'.2).2 hne'
-  intro y hy
-  have hyH : y ∈ H := hL'.1 hy
-  have hyN : y ∈ normalizer (L : Set X) :=
-    Sec6L51B.mem_normalizer_of_mem_normalizer_subgroupOf hL.1 (c := ⟨y, hyH⟩)
-      (hn1 (show (⟨y, hyH⟩ : ↥H) ∈ L'.subgroupOf H from hy))
-  refine ⟨hyN, mem_normalizer_oddCoreOf_of_mem_normalizer hyN, fun k hk => ?_⟩
-  have hc : ⁅(⟨k, hL.1 hk⟩ : ↥H), (⟨y, hyH⟩ : ↥H)⁆ ∈
-      (pPrimeCore 2 ↥(L.subgroupOf H)).map (L.subgroupOf H).subtype :=
-    (hcore.trans inf_le_left) (Subgroup.commutator_mem_commutator
-      (show (⟨k, hL.1 hk⟩ : ↥H) ∈ L.subgroupOf H from hk)
-      (show (⟨y, hyH⟩ : ↥H) ∈ L'.subgroupOf H from hy))
-  obtain ⟨w, hw, hweq⟩ := hc
-  let e : ↥(L.subgroupOf H) ≃* ↥L := Subgroup.subgroupOfEquivOfLe hL.1
-  have hew : e w ∈ pPrimeCore 2 ↥L := by
-    rw [← pPrimeCore_map_iso 2 e]
-    exact ⟨w, hw, rfl⟩
-  refine ⟨e w, hew, ?_⟩
-  change ((w : ↥H) : X) = ⁅k, y⁆
-  exact congrArg Subtype.val hweq
-
-private theorem sk_mem_normalizer_sSup {X : Type} [Group X] {S : Set (Subgroup X)} {c : X}
-    (h : ∀ L ∈ S, c ∈ normalizer (L : Set X)) : c ∈ normalizer ((sSup S : Subgroup X) : Set X) := by
-  have key : ∀ d : X, (∀ L ∈ S, d ∈ normalizer (L : Set X)) → ∀ g ∈ sSup S,
-      d * g * d⁻¹ ∈ sSup S := by
-    intro d hd g hg
-    have hle : sSup S ≤ (sSup S).comap (MulAut.conj d).toMonoidHom := sSup_le fun L hL l hl => by
-      rw [mem_comap]
-      exact le_sSup hL ((mem_normalizer_iff.mp (hd L hL) l).mp hl)
-    exact hle hg
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨key c h g, fun hg => ?_⟩
-  have := key c⁻¹ (fun L hL => inv_mem (h L hL)) _ hg
-  rwa [show c⁻¹ * (c * g * c⁻¹) * c⁻¹⁻¹ = g by group] at this
 
 private theorem sk_mem_core_of_central
     {X : Type} [Group X] [Finite X] {L : Subgroup X}
@@ -648,8 +526,8 @@ private theorem sk_lift {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Norm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN2 : ¬ 2 ∣ Nat.card N := fun h => (Nat.not_even_iff_odd.mpr hN) (even_iff_two_dvd.mpr h)
   have hcent := Semidihedral.Local.map_centralizer_eq_of_coprime 2 N hN2 (zpowers a)
-    (sk_isPGroup_zpowers ha)
-  rw [MonoidHom.map_zpowers, sk_centralizer_zpowers, sk_centralizer_zpowers] at hcent
+    (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow ha)
+  rw [MonoidHom.map_zpowers, centralizer_zpowers', centralizer_zpowers'] at hcent
   have hgc : QuotientGroup.mk' N g ∈ centralizer ({QuotientGroup.mk' N a} : Set (G ⧸ N)) := by
     have h1 : QuotientGroup.mk' N ⁅g, a⁆ = 1 := by
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -690,10 +568,10 @@ private theorem sk_split
   have hL0pc : IsPCompIn 2 (cen t) L0 := hL0.1.1
   have hK'CS : sSup {L | Sec6KComp X n (cen t) L ∧ L ≠ L0} ≤
       centralizerSection L0 (pPrimeCoreOf 2 L0) :=
-    sSup_le fun L hL => sk_distinct hL0pc (sk_kcomp_pc hL.1) (Ne.symm hL.2)
+    sSup_le fun L hL => ec_distinct hL0pc (ctl_isPCompIn hL.1) (Ne.symm hL.2)
   have hL0N : ∀ c ∈ L0, c ∈ normalizer ((sSup {L | Sec6KComp X n (cen t) L ∧ L ≠ L0} :
       Subgroup X) : Set X) := fun c hc =>
-    sk_mem_normalizer_sSup fun L hL => (sk_distinct (sk_kcomp_pc hL.1) hL0pc hL.2 hc).1
+    sk_mem_normalizer_sSup fun L hL => (ec_distinct (ctl_isPCompIn hL.1) hL0pc hL.2 hc).1
   have hxK : x ∈ Sec6K X n (cen t) := by
     rw [sec6K_eq]
     have hle : Sec6Base X n t ≤ K0 X n (cen t) ⊔ Sec6M X n (cen t) :=
@@ -732,18 +610,18 @@ private theorem sk_loc
       sec6Piece L e ≤ ⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e :=
     fun L hL => le_iSup₂_of_le L hL le_rfl
   have hYC : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤ cen t :=
-    iSup₂_le fun L hL => (oTwoPrimeOf_le _).trans (inf_le_left.trans (sk_kcomp_pc hL).1)
+    iSup₂_le fun L hL => (oTwoPrimeOf_le _).trans (inf_le_left.trans (ctl_isPCompIn hL).1)
   have hYe : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤ cen e :=
     iSup₂_le fun L _ => (oTwoPrimeOf_le _).trans inf_le_right
   have hK'W : sSup {L | Sec6KComp X n (cen t) L ∧ L ≠ L0} ≤
       (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ⊔ oddCoreOf (cen t) :=
     sSup_le fun L hL => by
-      have hLpc := sk_kcomp_pc hL.1
-      have heL : e ∈ centralizerSection L (pPrimeCoreOf 2 L) := sk_distinct hLpc hL0pc hL.2 he
+      have hLpc := ctl_isPCompIn hL.1
+      have heL : e ∈ centralizerSection L (pPrimeCoreOf 2 L) := ec_distinct hLpc hL0pc hL.2 he
       obtain ⟨-, hcov⟩ := isPCompIn_restrict hLpc he2 heL
       have hcov' := (covers_subgroupOf_iff ((oTwoPrimeOf_le _).trans inf_le_left)).mp hcov
       rw [← hcov']
-      exact sup_le_sup (hpiece_le L hL.1) (sk_core_le_of_pc hLpc)
+      exact sup_le_sup (hpiece_le L hL.1) (ec_core_le_of_pc hLpc)
   have hℓW : ℓ ∈ (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ⊔
       oddCoreOf (cen t) := by
     have hcomm : ⁅ℓ, e⁆ ∈ pPrimeCoreOf 2 L0 := by
@@ -780,10 +658,10 @@ private theorem sk_loc
       have h1 : ((⟨ℓ, hℓ⟩ : ↥L0)⁻¹ * d)⁻¹ ∈ pPrimeCore 2 ↥L0 := inv_mem hdℓ
       have h2 : (d : X)⁻¹ * ℓ ∈ pPrimeCoreOf 2 L0 :=
         ⟨_, h1, by simp⟩
-      exact sk_core_le_of_pc hL0pc h2
+      exact ec_core_le_of_pc hL0pc h2
     have : ℓ = (d : X) * ((d : X)⁻¹ * ℓ) := by group
     rw [this]
-    exact mul_mem (mem_sup_left (hpiece_le L0 (Or.inr hL0) hdP)) (mem_sup_right hdO)
+    exact mul_mem (Subgroup.mem_sup_left (hpiece_le L0 (Or.inr hL0) hdP)) (Subgroup.mem_sup_right hdO)
   have hxW : x ∈ (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ⊔
       oddCoreOf (cen t) := hxkl ▸ mul_mem (hK'W hk) hℓW
   have hYN : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤
@@ -798,20 +676,7 @@ private theorem sk_loc
     rw [h1]
     exact mul_mem (inv_mem (hYe hy)) (mem_centralizer_singleton_iff.mpr hxe)
   rw [hyo']
-  exact mul_mem (mem_sup_left hy) (mem_sup_right ⟨ho, hoe⟩)
-
-private theorem sk_isComponent_of_pc {G : Type} [Group G] [Finite G] (hO : pPrimeCore 2 G = ⊥)
-    {L : Subgroup G} (hL : IsPComponent 2 L) : IsComponent L := by
-  obtain ⟨K, hK, -, hmap, -⟩ := hL
-  let e : G ⧸ pPrimeCore 2 G ≃* G :=
-    (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-  have hcomp : e.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 G)) = MonoidHom.id G := by
-    ext g
-    rfl
-  have he : K.map e.toMonoidHom = L := by
-    rw [← hmap, Subgroup.map_map, hcomp, Subgroup.map_id]
-  rw [← he]
-  exact LocalCores.isComponent_map_mulEquiv e hK
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ⟨ho, hoe⟩)
 
 private theorem sk_core
     {X : Type} [Group X] [Finite X] {n : ℕ} {t e a : X} (ht2 : t ^ 2 = 1)
@@ -825,7 +690,7 @@ private theorem sk_core
   have hYe : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤ cen e :=
     iSup₂_le fun L _ => (oTwoPrimeOf_le _).trans inf_le_right
   have haC : a ∈ cen e := hYe haY
-  have heM : e ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := mem_sup_left he
+  have heM : e ∈ Sec6M X n (cen t) ⊔ Sec6Q X n (cen t) := Subgroup.mem_sup_left he
   have heC : e ∈ cen t := (sSup_le fun _ hM => hM.1.1.1 : Sec6M X n (cen t) ≤ cen t) he
   have htC : t ∈ cen e :=
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp heC).symm
@@ -854,12 +719,12 @@ private theorem sk_core
     apply hconj
     have hga : (g : X) ∈ cen a :=
       mem_centralizer_singleton_iff.mpr (congrArg Subtype.val (mem_centralizer_singleton_iff.mp hg))
-    exact mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hga) (le_normalizer g.2)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hga) (le_normalizer g.2)
   set 𝓕 : Set (Subgroup ↥(cen e)) := {F' | ∃ F, Sec6KComp X n (cen e) F ∧
     (∃ L, Sec6KComp X n (cen t) L ∧ sec6Piece L e ≤ F) ∧ F.subgroupOf (cen e) = F'}
   have h𝓕 : ∀ F' ∈ 𝓕, IsComponent F' := by
     rintro _ ⟨F, hF, -, rfl⟩
-    exact sk_isComponent_of_pc hO (sk_kcomp_pc hF).2
+    exact sk_isComponent_of_pc hO (ctl_isPCompIn hF).2
   have hβ𝓕 : β ∈ sSup 𝓕 := by
     have hle : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤
         (sSup 𝓕).map (cen e).subtype := iSup₂_le fun L hL y hy => by
@@ -876,11 +741,11 @@ private theorem sk_core
   have hP1 : P = ⊥ := by
     refine sk_eq_bot hO hβ2 hPodd hPβ hPn ?_
     intro F hF hβF
-    rcases sk_dec h𝓕 hβ𝓕 hF with h | ⟨hF𝓕, c, hcF, w, hw, hβcw⟩
+    rcases ec_dec h𝓕 hβ𝓕 hF with h | ⟨hF𝓕, c, hcF, w, hw, hβcw⟩
     · exact absurd h hβF
     refine ⟨c, hcF, w, hw, hβcw, ?_⟩
     obtain ⟨F₀, hF₀, ⟨L, hL, hLF⟩, rfl⟩ := hF𝓕
-    have hO₀ : pPrimeCoreOf 2 F₀ = ⊥ := le_bot_iff.mp (h0e ▸ sk_core_le_of_pc (sk_kcomp_pc hF₀))
+    have hO₀ : pPrimeCoreOf 2 F₀ = ⊥ := le_bot_iff.mp (h0e ▸ ec_core_le_of_pc (ctl_isPCompIn hF₀))
     obtain ⟨-, hdich⟩ := hC.dich e heM he2 L F₀ hL hF₀ hLF
     rcases hdich with hF₀eq | ⟨hM, -, -⟩
     ·
@@ -890,10 +755,10 @@ private theorem sk_core
           rw [hF₀eq]
           exact (show oddCoreOf F₀ = ⊥ from hO₀) ▸ bot_sup_eq _
         rw [h1]
-        exact (oTwoPrimeOf_le _).trans (inf_le_left.trans (sk_kcomp_pc hL).1)
+        exact (oTwoPrimeOf_le _).trans (inf_le_left.trans (ctl_isPCompIn hL).1)
       refine ⟨⟨t, htC⟩, (oddCoreOf (cen t) ⊓ cen e).subgroupOf (cen e),
         Subtype.ext (by simpa using ht2), ?_, ?_, ?_, ?_, ?_⟩
-      · exact hconj _ (mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hta)
+      · exact hconj _ (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hta)
           (le_normalizer htC))
       · rintro p ⟨hp, hpt⟩
         have hpt' : (p : X) ∈ cen t :=
@@ -904,7 +769,7 @@ private theorem sk_core
           refine le_oddCoreOf_of_normalized (H := cen t ⊓ cen a) (N := oddCoreOf (cen a) ⊓ cen t)
             (fun y hy => mem_inf.mpr ⟨hy.2, oddCoreOf_le _ hy.1⟩) ?_ ?_ ⟨hp'.1, hpt'⟩
           · intro y hy
-            exact mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hy.2) (le_normalizer hy.1)
+            exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen a) hy.2) (le_normalizer hy.1)
           · exact (odd_card_oddCoreOf _).of_dvd_nat (card_dvd_of_le inf_le_left)
         exact mem_subgroupOf.mpr ⟨sk_lemmaT haB ha2 h1, p.2⟩
       · rw [Nat.card_congr (subgroupOfEquivOfLe (inf_le_right : oddCoreOf (cen t) ⊓ cen e ≤
@@ -918,14 +783,14 @@ private theorem sk_core
         rw [mem_normalizer_iff]
         intro p
         rw [mem_subgroupOf, mem_subgroupOf, coe_mul, coe_mul, coe_inv]
-        exact mem_normalizer_iff.mp (mem_normalizer_inf (le_normalizer_oddCoreOf (cen t)
+        exact mem_normalizer_iff.mp (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen t)
           (hF₀t hf')) (le_normalizer f.2)) p
     ·
       left
       have hO₀' : pPrimeCore 2 ↥F₀ = ⊥ :=
         (Subgroup.map_eq_bot_iff_of_injective _ F₀.subtype_injective).mp hO₀
       let e₁ : ↥(F₀.subgroupOf (cen e)) ≃* ↥F₀ ⧸ pPrimeCore 2 ↥F₀ :=
-        (Subgroup.subgroupOfEquivOfLe (sk_kcomp_pc hF₀).1).trans
+        (Subgroup.subgroupOfEquivOfLe (ctl_isPCompIn hF₀).1).trans
           (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hO₀'.symm))
       rcases hM.1.2.1 with ⟨⟨eM⟩⟩ | ⟨⟨eL⟩⟩
       · exact sk_rigid_of_mcl (e₁.trans eM)
@@ -1073,7 +938,7 @@ private theorem sk_four
   have hNH : pPrimeCoreOf 2 L0 ⊓ cen x ≤ normalizer (L0 : Set X) ⊓ cen x :=
     inf_le_inf ((oddCoreOf_le L0).trans hL0N) le_rfl
   have hHN : normalizer (L0 : Set X) ⊓ cen x ≤ normalizer ((pPrimeCoreOf 2 L0 ⊓ cen x :
-      Subgroup X) : Set X) := fun c hc => mem_normalizer_inf (hON hc.1) (le_normalizer hc.2)
+      Subgroup X) : Set X) := fun c hc => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hON hc.1) (le_normalizer hc.2)
   have hNodd : Odd (Nat.card ↥(pPrimeCoreOf 2 L0 ⊓ cen x)) :=
     hOodd.of_dvd_nat (card_dvd_of_le inf_le_left)
   have he₁xC : e₁ ∈ cen x := mem_centralizer_singleton_iff.mpr he₁x
@@ -1151,7 +1016,7 @@ theorem sec6L65_of_ctrl
     rw [sq]
     exact GH74.GLS.SP.Local.kleinFourSubgroup_mul_self hg
   have hEab : Open.IsElemAbelian 2 E :=
-    ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb => comm_of_sq_eq_one hE2 ha hb, hE2⟩
+    ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hE2 ha hb, hE2⟩
   have he₁1 : e₁ ≠ 1 := fun h => by rw [h, orderOf_one] at ho₁; exact absurd ho₁ (by norm_num)
   have he₂1 : e₂ ≠ 1 := fun h => by rw [h, orderOf_one] at ho₂; exact absurd ho₂ (by norm_num)
   have hEcard : Nat.card E = 4 := GH74.GLS.SP.Local.card_kleinFourSubgroup he₁1 he₂1 hne
@@ -1180,9 +1045,9 @@ theorem sec6L65_of_ctrl
   have hYN : (⨆ (L : Subgroup X) (_ : Sec6KComp X n (cen t) L), sec6Piece L e) ≤
       normalizer ((oddCoreOf (cen t) ⊓ cen e : Subgroup X) : Set X) := by
     refine iSup₂_le fun L hL y hy => ?_
-    have hyt : y ∈ cen t := ((oTwoPrimeOf_le _).trans (inf_le_left.trans (sk_kcomp_pc hL).1)) hy
+    have hyt : y ∈ cen t := ((oTwoPrimeOf_le _).trans (inf_le_left.trans (ctl_isPCompIn hL).1)) hy
     have hye : y ∈ cen e := ((oTwoPrimeOf_le _).trans inf_le_right) hy
-    exact mem_normalizer_inf (le_normalizer_oddCoreOf (cen t) hyt) (le_normalizer hye)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_oddCoreOf (cen t) hyt) (le_normalizer hye)
   have hRodd : Odd (Nat.card ↥(oddCoreOf (cen t) ⊓ cen e)) :=
     (odd_card_oddCoreOf _).of_dvd_nat (card_dvd_of_le inf_le_left)
   obtain ⟨o, ho, a, haY, ha2, hxoa⟩ :=

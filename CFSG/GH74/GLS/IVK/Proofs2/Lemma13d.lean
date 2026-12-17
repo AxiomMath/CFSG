@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13dNC
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13dDih
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13dZig
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13dFY
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -96,7 +98,7 @@ theorem xuInn_eq_of_odd (hF : L2Field F) (e : K ≃* L2 F) {u : MulAut K}
   have hconj_cent : ∀ k : K, MulAut.conj k ∈ centralizer ({u} : Set (MulAut K)) ↔ u k = k := by
     intro k
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h := mul_conj_mul_inv_eq_conj_apply u k
+    have h := mul_conj_mul_inv u k
     constructor
     · intro hc
       apply hinj
@@ -239,7 +241,7 @@ theorem exists_noncommuting_prime (hF : L2Field F) (e : K ≃* L2 F) {u : MulAut
   obtain ⟨k₁, hk₁, rfl⟩ := hx
   have hfix : fieldAutHom e τ k₁ = k₁ := by
     apply conj_injective_of_L2 e
-    rw [← mul_conj_mul_inv_eq_conj_apply, hcomm]
+    rw [← mul_conj_mul_inv, hcomm]
     group
   have hmem : k₁ ∈ fixedSubgroup K (fieldAutHom e τ) := hfix
   have hok : orderOf k₁ = s := by rw [← orderOf_conj_eq e k₁]; exact hxs
@@ -276,7 +278,7 @@ theorem ivk_1_3d_aux (hF : L2Field F) (e : K ≃* L2 F) (N : L2Notation e) {u : 
   have hCX : ∀ c ∈ C, ∀ x ∈ xuInn u, c * x * c⁻¹ ∈ xuInn u := by
     intro c hc x hx
     obtain ⟨k₁, hk₁, rfl⟩ := hx
-    rw [mul_conj_mul_inv_eq_conj_apply]
+    rw [mul_conj_mul_inv]
     exact ⟨c k₁, apply_mem_xu (Subgroup.mem_centralizer_singleton_iff.mp hc) hk₁, rfl⟩
   have hcyc := exists_generator_centralizer hF e u
   have hCD : ∀ c ∈ C, ∀ d ∈ D, c * d * c⁻¹ ∈ D := by

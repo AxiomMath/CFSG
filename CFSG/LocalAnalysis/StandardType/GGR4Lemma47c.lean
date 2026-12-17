@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,20 +11,11 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem r4l_inv_mul_mem_centralizer {G : Type} [Group G] {X : Subgroup G} {b k : G}
-    (h : ∀ l ∈ X, b * l * b⁻¹ = k * l * k⁻¹) :
-    k⁻¹ * b ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  calc l * (k⁻¹ * b) = k⁻¹ * (k * l * k⁻¹ * b) := by group
-    _ = k⁻¹ * (b * l) := by rw [← h l hl]; group
-    _ = k⁻¹ * b * l := by group
-
 private theorem r4l_pow_mem_centralizer {G : Type} [Group G] {p : ℕ} {X : Subgroup G}
     {b k : G} (hk : k ∈ X) (h : ∀ l ∈ X, b * l * b⁻¹ = k * l * k⁻¹)
     (hb : b ^ p = 1) : k ^ p ∈ Subgroup.centralizer (X : Set G) := by
   have hc : k⁻¹ * b ∈ Subgroup.centralizer (X : Set G) :=
-    r4l_inv_mul_mem_centralizer h
+    mem_centralizer_inv_mul_of_conj_eq h
   have hkc : Commute k (k⁻¹ * b) := Subgroup.mem_centralizer_iff.mp hc k hk
   have hb_eq : b = k * (k⁻¹ * b) := by group
   have hbp : b ^ p = k ^ p * (k⁻¹ * b) ^ p := by
@@ -141,7 +133,7 @@ private theorem r4l_k0_mem_centralizer {G : Type} [Group G] {p : ℕ} [Fact p.Pr
   intro b' hb'
   obtain ⟨k1, hk1X, _, hk1ind⟩ := r4l_exists_k0 hBs hZ hInn hb'
   have hc'C : k1⁻¹ * b' ∈ Subgroup.centralizer (X : Set G) :=
-    r4l_inv_mul_mem_centralizer hk1ind
+    mem_centralizer_inv_mul_of_conj_eq hk1ind
   have hbb' : b * b' = b' * b := by
     have h := hBs.1.is_comm.comm ⟨b, hb⟩ ⟨b', hb'⟩
     exact congrArg Subtype.val h
@@ -285,7 +277,7 @@ theorem ggLemma47c {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs 
       have hc : k0⁻¹ * b ∈ Bs ⊓ Subgroup.centralizer (X : Set G) := by
         refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
         · exact Bs.mul_mem (Bs.inv_mem hk0Bs) hb
-        · exact r4l_inv_mul_mem_centralizer hk0ind
+        · exact mem_centralizer_inv_mul_of_conj_eq hk0ind
       have hb_eq : b = k0 * (k0⁻¹ * b) := by group
       rw [hb_eq]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk0BX) (Subgroup.mem_sup_right hc)
@@ -375,10 +367,10 @@ theorem ggLemma47c {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs 
       have hnN : n ∈ Subgroup.normalizer ((Bs ⊓ X : Subgroup G) : Set G) :=
         (Subgroup.mem_inf.mp hn).1
       refine Subgroup.mem_inf.mpr ⟨?_, hnX⟩
-      apply mem_normalizer_iff_map_conj.mpr
+      apply sz32b_mem_normalizer_iff_map.mpr
       rw [hsup, Subgroup.map_sup]
       congr 1
-      · exact mem_normalizer_iff_map_conj.mp hnN
+      · exact sz32b_mem_normalizer_iff_map.mp hnN
       · apply le_antisymm
         · intro y hy
           rw [Subgroup.mem_map] at hy

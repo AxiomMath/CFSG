@@ -261,23 +261,6 @@ theorem exists_normal_isPGroup_of_isSolvable {H : Type*} [Group H] [Finite H] [N
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_conjugate (H : Subgroup G) (a b : G) :
-    conjugate (conjugate H a) b = conjugate H (a * b) := by
-  ext x
-  simp only [conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨y, hy, by group⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨a⁻¹ * y * a⁻¹⁻¹, ⟨y, hy, rfl⟩, by group⟩
-
-theorem conjugate_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjugate H g = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (inv_mem hg)
-
-theorem card_conjugate (H : Subgroup G) (g : G) : Nat.card (conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem conjugate_le_of_le_map {H K : Subgroup G} {g : G}
     (h : H ≤ K.map (MulAut.conj g).toMonoidHom) : conjugate H g ≤ K := by
   rintro _ ⟨x, hx, rfl⟩
@@ -285,21 +268,6 @@ theorem conjugate_le_of_le_map {H K : Subgroup G} {g : G}
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hkx ⊢
   rw [← hkx]
   simpa [mul_assoc] using hk
-
-theorem conjugate_eq_iff_mem_normalizer {H : Subgroup G} {g : G} :
-    conjugate H g = H ↔ g ∈ Subgroup.normalizer (H : Set G) := by
-  refine ⟨fun h => ?_, conjugate_eq_of_mem_normalizer⟩
-  have h1 : g⁻¹ ∈ Subgroup.normalizer (H : Set G) := Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-  simpa using inv_mem h1
-
-theorem conjugate_injective {H K : Subgroup G} {g : G} (h : conjugate H g = conjugate K g) :
-    H = K := by
-  have h1 := congrArg (fun L => conjugate L g⁻¹) h
-  simp only [conjugate_conjugate, mul_inv_cancel] at h1
-  have e : ∀ L : Subgroup G, conjugate L 1 = L := fun L => by
-    ext x
-    simp [conjugate]
-  rwa [e, e] at h1
 
 end Res6Order
 

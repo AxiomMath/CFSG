@@ -59,10 +59,10 @@ theorem rationalComponent_ne_of_not_orbit
   intro heq
   have hle : rationalComponent S.ρ S.Γ (rootCharHom a) i ≤
       rootSpan Tag.E6 L (rationalRoots S.ρ (rootCharHom a) i) :=
-    (commutator_le_self_of_subgroup _).trans inf_le_left
+    (Subgroup.commutator_le_self _).trans inf_le_left
   have hle' : rationalComponent S.ρ S.Γ (rootCharHom a) i' ≤
       rootSpan Tag.E6 L (rationalRoots S.ρ (rootCharHom a) i') :=
-    (commutator_le_self_of_subgroup _).trans inf_le_left
+    (Subgroup.commutator_le_self _).trans inf_le_left
   have habel : ∀ x y : ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i),
       x * y = y * x := by
     intro x y

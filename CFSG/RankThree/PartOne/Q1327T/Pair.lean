@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.Q1327.Irr
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -141,17 +142,6 @@ theorem fixed_inf_lines (hp : p.Prime) (hp5 : 5 ≤ p) (hpow : ∀ a : E, a ^ p 
   rwa [hcop, pow_one] at this
 
 end Norm
-
-theorem inf_eq_bot_of_card_prime {X : Type*} [Group X] [Finite X] {A B : Subgroup X} {q : ℕ}
-    (hq : q.Prime) (hA : Nat.card A = q) (hB : Nat.card B = q) (hne : A ≠ B) : A ⊓ B = ⊥ := by
-  have hd : Nat.card ↥(A ⊓ B) ∣ q := hA ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hq).1 hd with h1 | h1
-  · exact Subgroup.card_eq_one.1 h1
-  · exfalso
-    apply hne
-    have e1 : A ⊓ B = A := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, hA])
-    have e2 : A ⊓ B = B := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hB])
-    exact e1.symm.trans e2
 
 set_option synthInstance.maxSize 4096 in
 set_option synthInstance.maxHeartbeats 400000 in
@@ -316,8 +306,8 @@ theorem exists_pair (hGA : CFSG.Open.GriessAllModelsStatement)
     exact mul_left_cancel (mul_right_cancel h1)
   have hpow3' : (s * u') ^ 3 = 1 := by
     rw [hss', conj_pow, hpow3, mul_one, mul_inv_cancel]
-  have h11 : s * s = 1 := RefFacts.mul_self_eq_one hsr
-  have h22 : u' * u' = 1 := RefFacts.mul_self_eq_one hu'r
+  have h11 : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hsr
+  have h22 : u' * u' = 1 := S15K.ReflCtx.mul_self_eq_one_of hu'r
   obtain ⟨v, hv1, hv₁, hv₂⟩ := exists_fixed_pair hd hcard hsr hu'r
   have hpm : ∀ x : E, x ^ p = 1 := hd.pow
   have hl : autMoved E s ≠ autMoved E u' := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S6Mod
 public import CFSG.LargeExtraspecial.S2Three
 public import CFSG.LargeExtraspecial.S6Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization_3
 
 public section
 
@@ -205,7 +206,7 @@ theorem finrank_commSpace_secHomK_add_le (x : K) :
     refine ⟨((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w, sub_mem_commSpace _ w, ?_⟩
     rw [map_sub, Submodule.coe_subtype, Submodule.coe_sub, coe_secHomK_secMk, coe_secMk]
   have e1 := Submodule.finrank_mono hle
-  have e2 := S2.finrank_map_add_finrank_inf_ker X.mkQ
+  have e2 := finrank_map_add_finrank_inf_ker_of X.mkQ
     (commSpace ((x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt))
   rw [Submodule.ker_mkQ] at e2
   have e3 : finrank (ZMod 2) ↥((commSpace (secHomK X W K hX hW x)).map (W.map X.mkQ).subtype) =

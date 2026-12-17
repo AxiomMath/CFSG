@@ -33,36 +33,6 @@ universe u
     ∃ a : ℤ, ∃ r : Section1.ClassFunction G,
       theorem_7_8_decompositionData L H S τ ν ζ (H.relIndex L) a r
 
-/-- Peterfalvi `(7.8)(b)`. -/
-
-
-private theorem scalarProduct_add_right_pf78
-    {G : Type*} [Finite G]
-    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ₁ + ψ₂) =
-      Section1.scalarProduct G φ ψ₁ + Section1.scalarProduct G φ ψ₂ := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_left_pf78
-    {G : Type*} [Finite G]
-    (φ₁ φ₂ ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (φ₁ - φ₂) ψ =
-      Section1.scalarProduct G φ₁ ψ - Section1.scalarProduct G φ₂ ψ := by
-  rw [sub_eq_add_neg, Section1.scalarProduct_add_left]
-  rw [show -φ₂ = (-1 : ℂ) • φ₂ by ext g; simp]
-  rw [Section1.scalarProduct_smul_left]
-  ring
-
-private theorem scalarProduct_sub_right_pf78
-    {G : Type*} [Finite G]
-    (φ ψ₁ ψ₂ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ₁ - ψ₂) =
-      Section1.scalarProduct G φ ψ₁ - Section1.scalarProduct G φ ψ₂ := by
-  rw [sub_eq_add_neg, scalarProduct_add_right_pf78]
-  rw [show -ψ₂ = (-1 : ℂ) • ψ₂ by ext g; simp]
-  rw [Section1.scalarProduct_smul_right]
-  simp [sub_eq_add_neg]
-
 private noncomputable def uliftRepresentation_pf78
     {G : Type u} [Group G] {V : Type}
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -87,18 +57,6 @@ private theorem uliftRepresentation_pf78_character
   dsimp [uliftRepresentation_pf78, Representation.character]
   exact LinearMap.trace_conj' (R := ℂ) (M := V)
     (N := ULift.{u} V) (ρ g) (ULift.moduleEquiv.symm)
-
-private theorem isCharacter_of_isIrreducibleCharacterOnGroup_pf78
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsCharacter χ := by
-  rcases hχ with ⟨n, ρ, _hirr, hchar⟩
-  refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-    uliftRepresentation_pf78 (G := G) (V := Fin n → ℂ) ρ, ?_⟩
-  ext g
-  simpa [hchar] using
-    (uliftRepresentation_pf78_character (G := G) (V := Fin n → ℂ) (ρ := ρ) g).symm
 
 public theorem theorem_7_8_nu_scalarProduct_of_mem
     {G : Type u} [Group G] [Finite G]
@@ -247,7 +205,7 @@ private theorem theorem_7_8_member_isCharacter
   rcases h78 with ⟨_hHL, _hST, hpunctured, _hcoherent, _hν, _hζS, _hζ, _hdeg⟩
   rcases (hpunctured φ).mp hφ with ⟨θ, hθ, _hθne, hφeq⟩
   have hθchar : Section1.IsCharacter θ :=
-    isCharacter_of_isIrreducibleCharacterOnGroup_pf78 hθ
+    Section1.isCharacter_of_isIrreducibleCharacterOnGroup hθ
   rw [hφeq]
   exact Section1.isCharacter_inducedCF_of_isCharacter (H.subgroupOf L) θ hθchar
 
@@ -378,11 +336,11 @@ public theorem theorem_7_8_combo_CFOn
         exact hlnotH hlHsub
       have hφ_zero : φ l = 0 := by
         rw [hφeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θφ hlnotHsub
       have hζ_zero : ζ l = 0 := by
         rw [hζeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θζ hlnotHsub
       simp [Pi.sub_apply, hφ_zero, hζ_zero]
 
@@ -576,7 +534,7 @@ private theorem theorem_7_8_nu_zeta_signed
   rcases h78 with ⟨_hHL, _hST, _hpunctured, _hcoherent, hν, hζS, _hζ, _hdeg⟩
   have hvirt : Theory.Character.IsVirtualCharacter (ν ζ) :=
     hν.2.1 ζ (Section5.integerSpan_of_mem S hζS)
-  exact Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt
+  exact Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt
     (theorem_7_8_nu_zeta_norm h78orig)
 
 private theorem signed_scalarProduct_principal_eq_zero_or_eq_or_neg
@@ -881,11 +839,11 @@ private theorem theorem_7_8_betaInput_CFOn
         exact hlnotH hlHsub
       have hprincipal_zero : principalInducedCharacter L H l = 0 := by
         unfold principalInducedCharacter
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) (Section1.principalCharacter (H.subgroupOf L)) hlnotHsub
       have hζ_zero : ζ l = 0 := by
         rw [hζeq]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θζ hlnotHsub
       simp [theorem_7_8_betaInput, Pi.sub_apply, hprincipal_zero, hζ_zero]
 
@@ -959,8 +917,8 @@ private theorem theorem_7_8_beta_combo_scalarProduct_of_ne
       Section1.scalarProduct L βL α = (m : ℂ) := by
     change Section1.scalarProduct L
       (principalInducedCharacter L H - ζ) (φ - (m : ℂ) • ζ) = (m : ℂ)
-    rw [scalarProduct_sub_left_pf78, scalarProduct_sub_right_pf78,
-      scalarProduct_sub_right_pf78]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [Section1.scalarProduct_smul_right, Section1.scalarProduct_smul_right]
     simp [hprincipalφ, hprincipalζ, hζφ, hζζ]
   calc
@@ -1122,8 +1080,8 @@ public theorem theorem_7_8_beta_norm
       Section1.scalarProduct L βL βL = (H.relIndex L : ℂ) + 1 := by
     change Section1.scalarProduct L (principalInducedCharacter L H - ζ)
       (principalInducedCharacter L H - ζ) = (H.relIndex L : ℂ) + 1
-    rw [scalarProduct_sub_left_pf78, scalarProduct_sub_right_pf78,
-      scalarProduct_sub_right_pf78]
+    rw [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53]
     rw [hprincipalprincipal, hprincipalζ, hζprincipal, hζζ]
     ring
   have hβscalar :
@@ -1159,7 +1117,7 @@ public theorem theorem_7_8_beta_zeta_coeff_int
   rcases h78 with ⟨_hHL, _hST, _hpunctured, _hcoherent, hν, hζS, _hζ, _hdegζ⟩
   have hνζvirt : Theory.Character.IsVirtualCharacter (ν ζ) :=
     hν.2.1 ζ (Section5.integerSpan_of_mem S hζS)
-  rcases Section3.scalarProduct_isVirtualCharacter_eq_int hβvirt hνζvirt with
+  rcases Section2.scalarProduct_isVirtualCharacter_eq_int hβvirt hνζvirt with
     ⟨z, hz⟩
   refine ⟨z + 1, ?_⟩
   rw [hz]
@@ -1204,7 +1162,7 @@ public theorem theorem_7_8_beta_scalarProduct_of_mem
             Section1.scalarProduct G (theorem_7_8_beta L H τ ζ)
               (ν χ - (m : ℂ) • ν ζ) := by
                 dsimp [b]
-                rw [scalarProduct_sub_right_pf78, Section1.scalarProduct_smul_right, hβζ]
+                rw [Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right, hβζ]
                 simp
         _ = (m : ℂ) := hcombo'
     have hb : b = (a : ℂ) * (m : ℂ) := by
@@ -1333,8 +1291,8 @@ public theorem theorem_7_8_a
           χ 1 / (H.relIndex L : ℂ) := by
       simpa [W] using theorem_7_8_weightedSum_scalarProduct_of_mem h76 h78orig hχS
     dsimp [r, β, W, p]
-    rw [scalarProduct_sub_left_pf78, Section1.scalarProduct_add_left,
-      scalarProduct_sub_left_pf78, Section1.scalarProduct_smul_left]
+    rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_add_left,
+      Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
     by_cases hχζ : χ = ζ
     · have hνζχ : Section1.scalarProduct G (ν ζ) (ν χ) = 1 := by
         rw [hχζ]
@@ -1375,8 +1333,8 @@ public theorem theorem_7_8_a
     have hWp : Section1.scalarProduct G W p = 0 := by
       simpa [W, p] using theorem_7_8_weightedSum_principal_scalar h76 hτ h78orig
     dsimp [r]
-    rw [scalarProduct_sub_left_pf78, Section1.scalarProduct_add_left,
-      scalarProduct_sub_left_pf78, Section1.scalarProduct_smul_left]
+    rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_add_left,
+      Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
     rw [hβp, hpp, hζp, hWp]
     ring
   · ext g

@@ -15,7 +15,7 @@ open Certificates.Kernel.C899051
 
 namespace Certificates
 
-private theorem vecCount (m : Fin 7 → Bool) (hm : m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) :
+public theorem vecCount (m : Fin 7 → Bool) (hm : m = mA ∨ m = mB ∨ m = mC ∨ m = mD ∨ m = mE) :
     ((nonzeroL.filter fun v => m (tab v).1).toFinset).card = 2 * lineCount m := by
   rcases hm with rfl | rfl | rfl | rfl | rfl
   · exact vecCount_mA

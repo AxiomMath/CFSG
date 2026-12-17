@@ -78,14 +78,10 @@ theorem sb_le_stab : SB ≤ stabW := by
   · exact mem_stabW_of_enc e (Nat.eq_of_beq_eq_true fix0)
   · exact mem_stabW_of_enc e (Nat.eq_of_beq_eq_true fix1)
 
-theorem card_GL4 : Nat.card GL4 = 20160 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem formAt_parts {k : ℕ} (hk : k < 28) : invW (f16 (FG k) 0) (f16 (FG k) 1) = true ∧
     formF W0 (f16 (FG k) 0) = FM k ∧ ∀ j < 28, FM j = FM k → j = k := by
   have h := (CFSG.KC.LQT.P.allN_iff _ _).1 (andB_iff.1 sp4_form_ok).2 k hk
-  rw [formAt, CFSG.KC.LQT.P.letB_eq, andB_iff, andB_iff, andB_iff] at h
+  rw [formAt, CFSG.KC.Misc.E6Std.letB_eq', andB_iff, andB_iff, andB_iff] at h
   refine ⟨h.1.1, Nat.eq_of_beq_eq_true h.1.2, fun j hj e => ?_⟩
   have hd := (CFSG.KC.LQT.P.allN_iff _ _).1 h.2.1 j hj
   exact Nat.eq_of_beq_eq_true (impB_iff.1 hd (by rw [e]; exact Nat.beq_refl _))
@@ -126,7 +122,7 @@ theorem sb_eq_stab : SB = stabW := by
       Fin.ext (hinj a a.2 b b.2 e)
     simpa using Nat.card_le_card_of_injective _ this
   have hcard : Nat.card stabW * stabW.index = 20160 := by
-    rw [Subgroup.card_mul_index, card_GL4]
+    rw [Subgroup.card_mul_index, CFSG.KC.Misc.GL4.card_gl4]
   have hle : Nat.card stabW ≤ 720 := by
     by_contra hc
     have : 721 * 28 ≤ Nat.card stabW * stabW.index := Nat.mul_le_mul (Nat.lt_of_not_le hc) h28

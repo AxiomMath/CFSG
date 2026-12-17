@@ -2,7 +2,6 @@ module
 
 public import CFSG.YGroups.Y443.EdgeIntersection
 public import CFSG.YGroups.Y443.Tri.Parabolic2
-public import CFSG.YGroups.DCE.B433Y333Check
 public import Certificates.Certificate10093
 public import Certificates.Certificate10095
 public import Certificates.Certificate10098
@@ -10,8 +9,9 @@ public import Certificates.Certificate10100
 public import Certificates.Certificate10101
 public import Certificates.Certificate10102
 public import Certificates.Certificate10103
-public import Certificates.Certificate10104
 public import Certificates.Certificate9355
+import Certificates.Kernel.B433Alt.Bound
+import Certificates.Kernel.B433Alt.Y333B
 
 public section
 
@@ -45,7 +45,7 @@ theorem map_RQ_eq :
   constructor
   · rintro ⟨_, ⟨c, ⟨hc, hc7⟩, rfl⟩, rfl⟩
     have hl : shiftAt 3 c < 12 := by unfold shiftAt; split_ifs <;> omega
-    refine ⟨y443GenOfLetter (shiftAt 3 c), ⟨?_, ?_⟩, (y443Q343Hom_gen hc).symm⟩
+    refine ⟨y443GenOfLetter (shiftAt 3 c), ⟨?_, ?_⟩, (CFSG.YGroups.y443Q343Hom_π hc).symm⟩
     · intro h
       have h4 := y443LetterOfGen_eq_four_iff.2 h
       rw [y443LetterOfGen_genOfLetter _ hl] at h4
@@ -67,7 +67,7 @@ theorem map_RQ_eq :
       unfold shiftAt
       split_ifs <;> omega
     refine ⟨Q343.π (yGen 3 4 3 c), ⟨c, ⟨hc, hc7⟩, rfl⟩, ?_⟩
-    rw [y443Q343Hom_gen hc, y443Tl, hsh, y443GenOfLetter_letterOfGen]
+    rw [CFSG.YGroups.y443Q343Hom_π hc, y443Tl, hsh, y443GenOfLetter_letterOfGen]
 
 theorem map_beta_RQ :
     RQ.map beta = P333 := by
@@ -106,13 +106,13 @@ theorem card_RQ
     have hinj : Function.Injective beta := by
       rw [← MonoidHom.ker_eq_bot_iff, ker_beta, h1, Subgroup.zpowers_one_eq_bot]
     have h2 : Nat.card Q343 ≤ Nat.card B433 := by
-      have := YGroups.B433_finite_card_le.1
+      have := CertificateChecks.KernelB433.B433_finite_card_le.1
       exact Nat.card_le_card_of_injective _ hinj
     have h3 : Q343N ≤ Nat.card Q343 := by
       have := Nat.card_le_card_of_surjective _ (rho f).rangeRestrict_surjective
       rw [range_rho] at this
       exact hN.trans this
-    have h4 := YGroups.B433_finite_card_le.2
+    have h4 := CertificateChecks.KernelB433.B433_finite_card_le.2
     have hQ : Q343N = 2 * 4154781481226426191177580544000000 := by unfold Q343N; norm_num
     omega
   have h2 : Nat.card (Subgroup.zpowers qc) = 2 := by
@@ -137,7 +137,7 @@ theorem card_map_y443R_ge
     rw [← map_RQ_eq, Subgroup.map_map]
     rfl
   rw [hR, Subgroup.card_map_of_injective (rho_injective f hN), card_RQ f hN]
-  have := DCE.B433.card_P333_ge (card_B433_ge f hN)
+  have := CertificateChecks.KernelB433.card_P333_ge (card_B433_ge f hN)
   omega
 
 end CFSG.YGroups.Y443Edge

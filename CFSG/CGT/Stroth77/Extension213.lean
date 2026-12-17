@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension212Profile
 public import CFSG.CGT.Stroth77.Extension212Group
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3Setup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Adapters.LieModelOrders
 
 public section
 
@@ -16,11 +18,11 @@ theorem not_evenStandardException_of_card_eq_ordE6_two {Q : Type} [Group Q]
   classical
   have hQ' : Nat.card Q = 214841575522005575270400 := by rw [hQ]; decide
   rintro (h1 | h1 | h1 | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ | h1 | h1 | h1)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ'
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ'
     exact absurd hQ' (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ'
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ'
     exact absurd hQ' (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ'
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ'
     exact absurd hQ' (by decide)
   · have hle : Nat.card Q ≤ Fintype.card K ^ 16 := by
       rw [Nat.card_congr e.toEquiv]
@@ -46,9 +48,9 @@ theorem not_evenStandardException_of_card_eq_ordE6_two {Q : Type} [Group Q]
       exact mul_mem (mul_mem (mul_mem ha hc) (inv_mem ha)) (inv_mem hc)
     rw [hQ'] at hle
     exact absurd hle (by norm_num)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ'
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ'
     exact absurd hQ' (by decide)
-  · rw [EvenSmallLie.Child3.card_of_lieModel_classical (by norm_num) h1] at hQ'
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ'
     exact absurd hQ' (by decide)
   · obtain ⟨e⟩ := h1
     rw [Nat.card_congr e.toEquiv] at hQ'
@@ -60,11 +62,11 @@ theorem seitzSetting_of_f4Work_E6_two {G : Type} [Group G] [Finite G] {L : Subgr
     {K : Type} [Field K] {t : G} (hw : F4Work L K t 1) (e : L ≃* adjointGroup .E6 K) :
     SeitzSetting G L := by
   have hZ := hw.center_eq_bot
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
   have : IsSimpleGroup G := hw.standard.simple
   have hLM : LieModel L .E6 0 2 1 := lieModel_of_mulEquiv_E6 le_rfl hw.card_eq e
   have hLMq : LieModel (L ⧸ center L) .E6 0 2 1 :=
-    lieModel_of_mulEquiv (quotientCenterMulEquiv hZ).symm hLM
+    LieModel.of_mulEquiv (quotientCenterMulEquiv hZ).symm hLM
   have hcard : Nat.card (L ⧸ center L) = ordE6 2 := by
     rw [Nat.card_congr (quotientCenterMulEquiv hZ).toEquiv, Nat.card_congr e.toEquiv,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6, hw.card_eq, pow_one]

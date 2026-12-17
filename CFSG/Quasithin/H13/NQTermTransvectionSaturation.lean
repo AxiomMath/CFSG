@@ -4,6 +4,8 @@ public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.RepresentationTheory.Coinvariants
 public import Mathlib.LinearAlgebra.Transvection.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -15,17 +17,9 @@ section Transvections
 
 variable {I : Type*} [AddCommGroup I] [Module (ZMod 2) I]
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact .inl rfl
-  · exact .inr rfl
-
-theorem add_self_eq_zero_of_zmod_two (x : I) : x + x = 0 := by
-  rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem transvection_comp_self {u : I} {g : Module.Dual (ZMod 2) I} (hgu : g u = 0) :
     LinearMap.transvection g u ∘ₗ LinearMap.transvection g u = LinearMap.id := by
-  rw [LinearMap.transvection.comp_of_left_eq hgu, add_self_eq_zero_of_zmod_two,
+  rw [LinearMap.transvection.comp_of_left_eq hgu, f2_add_self,
     LinearMap.transvection.of_right_eq_zero]
 
 @[expose] def tvGL (u : I) (g : Module.Dual (ZMod 2) I) (hgu : g u = 0) :
@@ -59,12 +53,6 @@ theorem tvGL_zero_left (u : I) : tvGL u 0 (LinearMap.zero_apply u) = 1 :=
 theorem tvGL_zero_right (g : Module.Dual (ZMod 2) I) : tvGL 0 g (map_zero g) = 1 :=
   Units.ext (LinearMap.transvection.of_right_eq_zero g)
 
-theorem apply_inv_apply (y : LinearMap.GeneralLinearGroup (ZMod 2) I) (x : I) :
-    (y : I →ₗ[ZMod 2] I) (((y⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) I) :
-      I →ₗ[ZMod 2] I) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    one_apply_eq_self]
-
 theorem conj_tvGL (y : LinearMap.GeneralLinearGroup (ZMod 2) I) {u : I}
     {g g' : Module.Dual (ZMod 2) I} (hgu : g u = 0)
     (hg' : ∀ x, g' ((y : I →ₗ[ZMod 2] I) x) = g x) :
@@ -75,7 +63,7 @@ theorem conj_tvGL (y : LinearMap.GeneralLinearGroup (ZMod 2) I) {u : I}
   change (y : I →ₗ[ZMod 2] I) ((tvGL u g hgu : I →ₗ[ZMod 2] I)
     (((y⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) I) : I →ₗ[ZMod 2] I) x)) =
       x + g' x • (y : I →ₗ[ZMod 2] I) u
-  rw [tvGL_apply, map_add, map_smul, apply_inv_apply, ← hg', apply_inv_apply]
+  rw [tvGL_apply, map_add, map_smul, gl_apply_inv_apply, ← hg', gl_apply_inv_apply]
 
 @[expose] def axisGroup (f : Module.Dual (ZMod 2) I) :
     Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) I) where
@@ -97,7 +85,7 @@ theorem exists_eq_one_of_ne_zero {g : Module.Dual (ZMod 2) I} (hg : g ≠ 0) : �
     by_contra h
     push Not at h
     exact hg (LinearMap.ext h)
-  exact ⟨x, (zmod_two_cases (g x)).resolve_left hx⟩
+  exact ⟨x, (zmod2_cases (g x)).resolve_left hx⟩
 
 theorem finrank_ker_add_one [FiniteDimensional (ZMod 2) I] {g : Module.Dual (ZMod 2) I}
     (hg : g ≠ 0) : finrank (ZMod 2) (LinearMap.ker g) + 1 = finrank (ZMod 2) I := by
@@ -114,10 +102,10 @@ theorem exists_eq_one_eq_zero {g h : Module.Dual (ZMod 2) I} (hg : g ≠ 0) (hgh
     by_contra hc
     push Not at hc
     exact hgh (LinearMap.ext hc)
-  rcases zmod_two_cases (g x) with h1 | h1 <;> rcases zmod_two_cases (h x) with h2 | h2
+  rcases zmod2_cases (g x) with h1 | h1 <;> rcases zmod2_cases (h x) with h2 | h2
   · exact absurd (h1.trans h2.symm) hx
   · obtain ⟨z, hz⟩ := exists_eq_one_of_ne_zero hg
-    rcases zmod_two_cases (h z) with h3 | h3
+    rcases zmod2_cases (h z) with h3 | h3
     · exact ⟨z, hz, h3⟩
     · refine ⟨z + x, by rw [map_add, hz, h1, add_zero], ?_⟩
       rw [map_add, h3, h2]
@@ -210,7 +198,7 @@ theorem mem_closure_transvections [FiniteDimensional (ZMod 2) I]
   · intro D hD z hz
     have hD1 : ∀ i, D i = 1 := by
       intro i
-      refine (zmod_two_cases (D i)).resolve_left fun h0 => hD ?_
+      refine (zmod2_cases (D i)).resolve_left fun h0 => hD ?_
       rw [Matrix.det_diagonal]
       exact Finset.prod_eq_zero (Finset.mem_univ i) h0
     have hD1' : Matrix.diagonal D = 1 := by
@@ -235,8 +223,8 @@ theorem mem_closure_transvections [FiniteDimensional (ZMod 2) I]
       ext k l
       have hij := t.hij
       rw [LinearMap.toMatrixAlgEquiv_apply, tvGL_apply, map_add, map_smul, LinearMap.smul_apply,
-        Basis.coord_apply, Basis.repr_self, Basis.repr_self, Finsupp.add_apply,
-        Finsupp.smul_apply, Matrix.TransvectionStruct.toMatrix, Matrix.transvection,
+        Basis.coord_apply, Basis.repr_self, Basis.repr_self, add_apply,
+        _root_.smul_apply, Matrix.TransvectionStruct.toMatrix, Matrix.transvection,
         Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
       simp only [Finsupp.single_apply, smul_eq_mul]
       revert hij
@@ -297,7 +285,7 @@ theorem finrank_invariants_le {f g : Module.Dual (ZMod 2) I}
     finrank (ZMod 2) (Representation.invariants (S.ρ.comp (axisGroup f).subtype)) ≤
       finrank (ZMod 2) (Representation.invariants (S.ρ.comp (axisGroup g).subtype)) := by
   have hy' : ∀ x, f (((y⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) I) : I →ₗ[ZMod 2] I) x) =
-      g x := fun x => by rw [← hy, apply_inv_apply]
+      g x := fun x => by rw [← hy, gl_apply_inv_apply]
   have hmap : (Representation.invariants (S.ρ.comp (axisGroup f).subtype)).map (S.ρ y) ≤
       (Representation.invariants (S.ρ.comp (axisGroup g).subtype)) := by
     rintro _ ⟨d, hd0, rfl⟩
@@ -548,7 +536,7 @@ theorem U_eq_of_center (hI : finrank (ZMod 2) I = 3)
   · have hgh' : g + h ≠ 0 := by
       intro h0
       apply hgh
-      calc g = g + (h + h) := by rw [add_self_eq_zero_of_zmod_two, add_zero]
+      calc g = g + (h + h) := by rw [f2_add_self, add_zero]
         _ = (g + h) + h := by abel
         _ = h := by rw [h0, zero_add]
     have hghu : (g + h) u = 0 := by rw [LinearMap.add_apply, hgu, hhu, add_zero]
@@ -647,7 +635,7 @@ theorem U_le_W (hI : finrank (ZMod 2) I = 3)
     have hv : v₁ + v₂ ≠ 0 := by
       intro h0
       apply hv₁₂
-      calc v₁ = v₁ + (v₂ + v₂) := by rw [add_self_eq_zero_of_zmod_two, add_zero]
+      calc v₁ = v₁ + (v₂ + v₂) := by rw [f2_add_self, add_zero]
         _ = (v₁ + v₂) + v₂ := by abel
         _ = v₂ := by rw [h0, zero_add]
     apply hP _ hv
@@ -667,9 +655,9 @@ theorem U_le_W (hI : finrank (ZMod 2) I = 3)
     simp at h1
   have hsum := b.sum_repr u
   rw [Fin.sum_univ_three] at hsum
-  rcases zmod_two_cases (b.repr u 0) with c0 | c0 <;>
-    rcases zmod_two_cases (b.repr u 1) with c1 | c1 <;>
-    rcases zmod_two_cases (b.repr u 2) with c2 | c2 <;>
+  rcases zmod2_cases (b.repr u 0) with c0 | c0 <;>
+    rcases zmod2_cases (b.repr u 1) with c1 | c1 <;>
+    rcases zmod2_cases (b.repr u 2) with c2 | c2 <;>
     rw [c0, c1, c2] at hsum <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hsum <;>
     subst hsum
   · exact absurd rfl hu0

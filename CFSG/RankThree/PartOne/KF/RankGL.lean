@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.RankThree.PartOne.LIT.RankAbstract
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,18 +22,6 @@ theorem card_linearEquiv_eq (n : ℕ) (hn : finrank K V = n) :
       (LinearMap.GeneralLinearGroup.generalLinearEquiv K V)
   rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field n, Nat.card_eq_fintype_card]
 
-theorem not_dvd_natCard_of_natCast_ne_zero {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0) :
-    ¬ p ∣ Nat.card K := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨c, hc, m, hcp, hcard⟩ := FiniteField.card' K
-  have := hc
-  rw [Nat.card_eq_fintype_card, hcard] at h
-  have hpc : p = c := (Nat.prime_dvd_prime_iff_eq hp hcp).mp (hp.dvd_of_dvd_pow h)
-  apply hpK
-  rw [hpc]
-  exact CharP.cast_eq_zero K c
-
 theorem exists_dvd_pow_sub_one_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0)
     {g : V ≃ₗ[K] V} (hg1 : g ≠ 1) (hgp : g ^ p = 1) :
     ∃ i : ℕ, 1 ≤ i ∧ i ≤ finrank K V ∧ p ∣ Nat.card K ^ i - 1 := by
@@ -47,7 +36,7 @@ theorem exists_dvd_pow_sub_one_of_pow_eq_one {p : ℕ} (hp : p.Prime) (hpK : (p 
     rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' hin.le]
   rw [hsplit] at hi
   rcases hp.dvd_mul.mp hi with h | h
-  · exact absurd (hp.dvd_of_dvd_pow h) (not_dvd_natCard_of_natCast_ne_zero hp hpK)
+  · exact absurd (hp.dvd_of_dvd_pow h) (not_dvd_card_of_ne_zero hp hpK)
   · exact ⟨finrank K V - i, by omega, by omega, h⟩
 
 omit [Finite K] in

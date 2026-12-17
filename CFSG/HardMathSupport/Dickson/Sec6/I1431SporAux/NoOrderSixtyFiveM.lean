@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Co1
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.BMNo65
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.CentralizerCFive
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -62,7 +64,7 @@ theorem ncard_invComm_xE_le (φ : Gmat ≃* MGriess) : (invComm (gw thirteenX)).
       obtain ⟨-, -, -, -, -, h17⟩ := hBz _ h
       apply h17
       show 17 ∣ Nat.card (Subgroup.centralizer ({φ tGmat} : Set MGriess))
-      rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply φ tGmat,
+      rw [card_centralizer_equiv φ tGmat,
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat.natCard_centralizer_tGmat]
       norm_num [monsterBabyOrder]
   have hx : orderOf (φ (gw thirteenX)) = 13 := by
@@ -98,8 +100,8 @@ theorem cases_of_orderOf_thirteen (φ : Gmat ≃* MGriess)
       have := orderOf_dvd_of_pow_eq_one h1
       rw [orderOf_c13] at this
       exact hk (Nat.mod_eq_zero_of_dvd this)
-    rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply φ.symm x,
-      ← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq m, h,
+    rw [← card_centralizer_equiv φ.symm x,
+      ← natCard_centralizer_conj m, h,
       CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq_of_prime orderOf_c13 hk1]
     exact not_five_dvd_card_centralizer_c
   · right

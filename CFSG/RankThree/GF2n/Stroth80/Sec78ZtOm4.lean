@@ -42,8 +42,8 @@ theorem sec7ctr_Rt_le_om4 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
   have hq2 : 2 ≤ Nat.card Z := by omega
   have hnotQB := stroth310NotQB_of_34 h34 G M Q Z B hc n t hs5 (Or.inr hs.omegaNat)
   have hRM : Rt M (LB M Q B) s ≤ M := hc.Rt_le_M s
-  have hZVs : Z ≤ Vt M (LB M Q B) B Z s := sec39_Z_le_Vt
-  have hZVt : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZVs : Z ≤ Vt M (LB M Q B) B Z s := aux_Z_le_Vt
+  have hZVt : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hCNs : ∀ x, x ∈ hc.CN s ↔
       x ∈ Rt M (LB M Q B) s ∧ ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅x, v⁆ ∈ Z := by
     intro x
@@ -211,9 +211,9 @@ theorem sec7ctr_Rt_le_om4 (h34 : Stroth34Statement) (h310 : Stroth310Statement)
         calc conjSubgroup r' B ⊔ Z = conjSubgroup ρ (conjSubgroup (ρ⁻¹ * r') B) ⊔ Z := by
               rw [← conjSubgroup_mul, ← hr'eq]
           _ = conjSubgroup ρ (conjSubgroup (ρ⁻¹ * r') B ⊔ Z) := by
-              rw [conjSubgroup_sup', hc.conj_Z_eq hρM]
+              rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hρM]
           _ = conjSubgroup ρ (B ⊔ Z) := by rw [h2]
-          _ = conjSubgroup ρ B ⊔ Z := by rw [conjSubgroup_sup', hc.conj_Z_eq hρM]
+          _ = conjSubgroup ρ B ⊔ Z := by rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hρM]
       have hLeq := hc.conj_LB_eq_of_conj_BZ hr'M hρM hBZ
       rw [hr'.gen, hc.LB_conj hr'M, hLeq]
       exact sup_le (le_Rt (M := M) (LB M Q B) ht) (hc.conj_LB_le_Rt ht hρ)

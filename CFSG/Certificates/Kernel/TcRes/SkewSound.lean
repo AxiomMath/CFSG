@@ -11,15 +11,9 @@ open CFSG.TcRes.TK
 
 variable {τ : Tag}
 
-theorem iform_neg_left (x y : Fin τ.rank → ℤ) : iform (-x) y = - iform x y := by
-  simp only [iform, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
-
-theorem iform_neg_right (x y : Fin τ.rank → ℤ) : iform x (-y) = - iform x y := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
 theorem iform_skew {ψ : AddMonoid.End (Fin τ.rank → ℤ)} (hiso : ∀ x y, iform (ψ x) (ψ y) = iform x y)
     (hsq : ∀ x, ψ (ψ x) = -x) (x y : Fin τ.rank → ℤ) : iform (ψ x) y = - iform x (ψ y) := by
-  rw [← hiso (ψ x) y, hsq, iform_neg_left]
+  rw [← hiso (ψ x) y, hsq, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst]
 
 theorem iform_skew_self
     {ψ : AddMonoid.End (Fin τ.rank → ℤ)}

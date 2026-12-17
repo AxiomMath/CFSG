@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Copies
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.ClassSep
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -19,12 +21,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
-
-theorem liSub {ι : Type*} [Subsingleton ι] {V : Type} {k : Type} [Field k] [AddCommGroup V]
-    [Module k V] (v : ι → V) (h : ∀ i, v i ≠ 0) : LinearIndependent k v := by
-  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i⟩⟩
-  · exact linearIndependent_empty_type
-  · exact LinearIndependent.of_subsingleton i (h i)
 
 @[expose] def famB (s : N6) {A : ℕ} (wW : Fin A → List N6) (i : Fin A) : N6 → ℤ :=
   (wW i).foldr refE (alphaF s)
@@ -105,7 +101,7 @@ theorem wt_canonMin (ρ : Representation k ↥(e6Data_valid.minGroup K) V) (w : 
     ρ (canonMin K w) v ∈ wt ρ (mE (w • ν)) := by
   obtain ⟨ω, hω, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
   have hcm : canonMin K ((coxeterSystem Tag.E6).wordProd ω) = nProd K ω := canonMin_wordProd hω
-  rw [hcm, wordProd_smul_foldr, mE_foldr]
+  rw [hcm, CurtisExc.wordProd_smul', mE_foldr]
   exact wt_nProd ρ ω hv
 
 theorem node_dim_R2 [Module.Finite k V] {ρ : Representation k ↥(e6Data_valid.minGroup K) V}
@@ -129,13 +125,13 @@ theorem node_dim_R2 [Module.Finite k V] {ρ : Representation k ↥(e6Data_valid.
     fun g' => (repEquiv ρ g').injective
   let u' : Fin B → WeylGroup Tag.E6 := fun j => (coxeterSystem Tag.E6).wordProd (uW j)
   have hu : ∀ j, u' j • (Pi.single s 1 : N6 → ℤ) = Pi.single s 1 := by
-    intro j; rw [wordProd_smul_foldr, hU2 j]
+    intro j; rw [CurtisExc.wordProd_smul', hU2 j]
   have hli : LinearIndependent k (fun j => ρ (canonMin K (u' j)) y) := by
     refine linearIndependent_translates_support hρ ht hv₀ u' ?_
     intro j j' hjj h
     apply hdist j j' hjj
     have := h
-    simp only [u', wordProd_smul_foldr] at this
+    simp only [u', CurtisExc.wordProd_smul'] at this
     exact this
   have hcop := copies_linearIndependent hρ ht (s := s) u' hu hli he he0
   set ν0 : N6 → ℤ := -((2 : ℤ) ^ b • (Pi.single s 1 : N6 → ℤ)) with hν0
@@ -174,7 +170,7 @@ theorem node_dim_R2 [Module.Finite k V] {ρ : Representation k ↥(e6Data_valid.
   have hM2 : ¬ (((2 ^ n - 1 : ℕ) : ℤ) ∣ (2 : ℤ) ^ b) := by
     intro h
     have h1 : (((2 ^ n - 1 : ℕ) : ℤ) ∣ 1) := by
-      have := (odd_isCoprime_two_pow hodd b).dvd_of_dvd_mul_left
+      have := (odd_coprime_two_pow hodd b).dvd_of_dvd_mul_left
         (by simpa using h : (((2 ^ n - 1 : ℕ) : ℤ) ∣ (2 : ℤ) ^ b * 1))
       exact this
     have h2 : 2 ^ n - 1 = 1 := by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1

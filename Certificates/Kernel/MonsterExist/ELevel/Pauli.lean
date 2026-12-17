@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.MonsterExist.ELevel.Defs
 public import Certificates.Kernel.MonsterExist.ShortKey.Lanes
 public import Certificates.Kernel.MonsterExist.ShortKey.Short
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Prelude
 
 public section
 
@@ -190,7 +192,7 @@ theorem pfoldN_succ (B x lo n : ℕ) : pfoldN B x lo (n + 1) =
     if (x >>> lo).testBit n then pmul (pfoldN B x lo n) (laneW 25 B n) else pfoldN B x lo n := by
   change nIf(Nat.beq (bitN x (Nat.add lo n)) (nat_lit 1), pmul (pfoldN B x lo n) (laneW (nat_lit 25) B n),
     pfoldN B x lo n) = _
-  rw [bitN_add, nIf_eq]
+  rw [bitN_add, CFSG.nIf_eq]
   cases (x >>> lo).testBit n <;> rfl
 
 theorem xorFoldN_succ (B x lo n : ℕ) : xorFoldN B x lo (n + 1) =
@@ -221,26 +223,6 @@ theorem pfoldN_low (B x lo : ℕ) : ∀ n, pfoldN B x lo n % 2 ^ 24 = xorFoldN B
     · rw [pmul_low, Nat.xor_mod_two_pow, pfoldN_low B x lo n, ← Nat.xor_mod_two_pow]
     · exact pfoldN_low B x lo n
 
-theorem mod_succ_xor (y n : ℕ) :
-    y % 2 ^ (n + 1) = if y.testBit n then y % 2 ^ n ^^^ 2 ^ n else y % 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  split_ifs with h
-  · rw [Nat.testBit_xor, Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, Nat.testBit_two_pow]
-    by_cases hi : i < n
-    · simp [hi, show i < n + 1 by omega, show n ≠ i by omega]
-    · by_cases hi2 : i = n
-      · subst hi2
-        simp [h]
-      · simp [hi, show ¬ i < n + 1 by omega, show n ≠ i by omega]
-  · rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
-    by_cases hi : i < n
-    · simp [hi, show i < n + 1 by omega]
-    · by_cases hi2 : i = n
-      · subst hi2
-        simp [h]
-      · simp [hi, show ¬ i < n + 1 by omega]
-
 theorem unpackY_zero : unpackY 0 = (false, 0, 0) := by
   simp only [unpackY, Nat.zero_testBit, Nat.zero_mod, Nat.zero_div]
 
@@ -256,7 +238,7 @@ theorem pfoldN_pauliQ (i : ℕ) (h1 : PermArr (cosetArr i) = true) (h2 : AutArr 
       pauliQ_false_zero, map_one]
   | n + 1, hn => by
     have ih := pfoldN_pauliQ i h1 h2 B lo emb hemb hemb0 hB x n (by omega)
-    have hm := mod_succ_xor (x >>> lo) n
+    have hm := CFSG.mod_succ_xor (x >>> lo) n
     rw [pfoldN_succ, hm]
     by_cases hbit : (x >>> lo).testBit n = true
     · rw [ite_eq_left_of_eq_true _ _ (eq_true hbit), ite_eq_left_of_eq_true _ _ (eq_true hbit)]
@@ -286,23 +268,13 @@ theorem pfoldN_pauliQ (i : ℕ) (h1 : PermArr (cosetArr i) = true) (h2 : AutArr 
 
 @[expose] def embD (m : ℕ) : Model.Pauli := (false, 0, m)
 
-theorem pairN_zero_right (a : ℕ) : Model.pairN a 0 = false := by
-  unfold Model.pairN
-  rw [Nat.and_zero]
-  rfl
-
-theorem pairN_zero_left (d : ℕ) : Model.pairN 0 d = false := by
-  unfold Model.pairN
-  rw [Nat.zero_and]
-  rfl
-
 theorem embT_mul (m m' : ℕ) : (embT m).mul (embT m') = embT (m ^^^ m') := by
   unfold embT Model.Pauli.mul
-  simp [pairN_zero_right]
+  simp [Rep4371X.pairN_zero]
 
 theorem embD_mul (m m' : ℕ) : (embD m).mul (embD m') = embD (m ^^^ m') := by
   unfold embD Model.Pauli.mul
-  simp [pairN_zero_left]
+  simp [WordRelK.pairN_zero_left]
 
 @[expose] def BasisOK (i TB DB : ℕ) : Prop :=
   ∀ k < 12, laneW 25 TB k = packY (alphaN i (false, 2 ^ k, 0)) ∧

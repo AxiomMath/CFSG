@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.F134RuMatCode
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -198,10 +201,6 @@ theorem glCode26_pow (u : GL (Fin 26) (ZMod 2)) (n : ℕ) :
 theorem matCode26_lt (M : Matrix (Fin 26) (Fin 26) (ZMod 2)) : matCode26 M < 2 ^ (26 * 26) :=
   blockSum_lt _ (rowBits26_lt M)
 
-theorem testBit_eq_false_of_lt_pow_le {x m p : ℕ} (hx : x < 2 ^ m) (hp : m ≤ p) :
-    x.testBit p = false :=
-  Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right two_pos hp))
-
 theorem matCode26_toM26 {x : ℕ} (hx : x < 2 ^ (26 * 26)) : matCode26 (toM26 x) = x := by
   apply Nat.eq_of_testBit_eq
   intro p
@@ -214,6 +213,6 @@ theorem matCode26_toM26 {x : ℕ} (hx : x < 2 ^ (26 * 26)) : matCode26 (toM26 x)
     · simp only [h, ite_true]
       rfl
     · simp [h]
-  · rw [testBit_eq_false_of_lt_pow_le (matCode26_lt _) hp, testBit_eq_false_of_lt_pow_le hx hp]
+  · rw [bit_hi (matCode26_lt _) hp, bit_hi hx hp]
 
 end CFSG.Quasithin.F134

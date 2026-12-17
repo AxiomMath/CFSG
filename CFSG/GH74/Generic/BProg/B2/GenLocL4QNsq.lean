@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QSplit
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Filter.AtTopBot.Field
 
 public section
 
@@ -11,9 +13,6 @@ open Matrix Polynomial Matrix.SpecialLinearGroup CFSG
 namespace GenLocL4Q
 
 variable {F : Type} [Field F]
-
-theorem ne_zero_of_not_isSquare {a : F} (ha : ¬ IsSquare a) : a ≠ 0 := by
-  rintro rfl; exact ha ⟨0, by simp⟩
 
 theorem isSquare_mul_of_not [Fintype F] {a b : F} (ha : ¬ IsSquare a)
     (hb : ¬ IsSquare b) : IsSquare (a * b) := by
@@ -31,22 +30,6 @@ theorem isSquare_or_neg [Fintype F] (hF4 : Fintype.card F % 4 = 3) {a : F} : IsS
   have := isSquare_mul_of_not hneg hcon.1
   apply hcon.2
   simpa using this
-
-theorem exists_norm_eq [Finite F] (hF : ringChar F ≠ 2) {c : F} (hc : c ≠ 0) (e : F) :
-    ∃ q0 q1 : F, q0 ^ 2 - c * q1 ^ 2 = e := by
-  classical
-  have := Fintype.ofFinite F
-  have hodd : Fintype.card F % 2 = 1 := FiniteField.odd_card_of_char_ne_two hF
-  have hf : (X ^ 2 : F[X]).degree = 2 := degree_X_pow 2
-  have hg : (-(C c) * X ^ 2 - C e : F[X]).degree = 2 := by
-    have h1 : (-(C c) * X ^ 2 : F[X]).degree = 2 := by
-      rw [← C_neg, degree_C_mul (neg_ne_zero.2 hc)]; exact degree_X_pow 2
-    rw [degree_sub_eq_left_of_degree_lt (by rw [h1]; exact lt_of_le_of_lt degree_C_le (by norm_num))]
-    exact h1
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic hf hg hodd
-  refine ⟨a, b, ?_⟩
-  simp at hab
-  linear_combination hab
 
 theorem exists_good_p [Finite F] (h2 : (2 : F) ≠ 0) (h7 : 7 ≤ Nat.card F) :
     ∃ p : F, p ≠ 0 ∧ p ^ 2 ≠ 1 ∧ 2 * p ^ 2 ≠ 1 := by
@@ -423,7 +406,7 @@ theorem exists_chain_data [Finite F] (hF : ringChar F ≠ 2) (hF4 : Nat.card F %
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
   obtain ⟨p, hp0, hp1, hp2⟩ := exists_good_p h2 h7
   have h2p : 2 * p ^ 2 - 1 ≠ 0 := fun h => hp2 (by linear_combination h)
-  obtain ⟨q0, q1, hQ⟩ := exists_norm_eq hF hc0 (m * (p ^ 2 - 1))
+  obtain ⟨q0, q1, hQ⟩ := exists_sq_sub_mul_sq hF hc0 (m * (p ^ 2 - 1))
   have hε : (2 * p ^ 2 - 1)⁻¹ ≠ 0 := inv_ne_zero h2p
   rcases isSquare_or_neg (Nat.card_eq_fintype_card (α := F) ▸ hF4) (a := (2 * p ^ 2 - 1)⁻¹) with
     ⟨r, hr⟩ | ⟨r, hr⟩

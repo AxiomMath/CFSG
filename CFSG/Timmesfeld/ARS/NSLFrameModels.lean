@@ -69,7 +69,6 @@ public import Certificates.Certificate123
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate19953
-public import CFSG.LieType.Universal.Spin.Roots
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
@@ -77,7 +76,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.ARS.Sec5Maximal
 public import CFSG.Timmesfeld.ARS.Sec5Ten
-public import CFSG.Timmesfeld.RankOne
 public import Certificates.Certificate43
 import CFSG.Timmesfeld.Special.TwoCore
 

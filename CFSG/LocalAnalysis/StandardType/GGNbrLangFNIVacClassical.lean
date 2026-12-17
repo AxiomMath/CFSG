@@ -13,6 +13,7 @@ import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 import CFSG.ClassicalGroups.Orthogonal.Simple
 import CFSG.LieType.Universal.SpinOmega.Center
 import CFSG.Adapters.StatedSLPerfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,12 +21,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-
-private theorem l02qf1_noncomm_of_perfect {R : Type} [Group R] [Nontrivial R]
-    [Group.IsPerfect R] : ∃ a b : R, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isMulCommutative R (IsMulCommutative.of_comm hcon)
 
 private theorem l02qf1_recipeLinear_field_pow {d N e : ℕ} (he : 1 ≤ e) (hN : N = 2 ^ e)
     {Q : LargeEvenRawCont} (h : LargeEvenRecipeLinear d N Q) :
@@ -55,21 +50,6 @@ private theorem l02qf1_recipeOmegaPlus_field_pow {m N e : ℕ} (hm : 1 ≤ m) (h
   exact ⟨K, inferInstance, inferInstance, hK, hQ, fun f hf =>
     NbrLangRest.pow_eq_one_of_mem_field_omegaPlus hm he (hK.trans hN) hf⟩
 
-private theorem l02qf1_pow_unitary {K : Type} [Field K] [Finite K] {d n : ℕ}
-    (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K) (hd : 1 ≤ d) (hn : 1 ≤ n)
-    (hK : Nat.card K = (2 ^ n) ^ 2)
-    {f : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))}
-    (hf : f ∈ LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :
-    f ^ (2 * n) = 1 := by
-  obtain ⟨σ, hσ⟩ := RecipeFieldSU.congr_field_eq h hd hf
-  have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two (by omega) hK'
-  have hσm : σ ^ (2 * n) = 1 := hcard ▸ pow_card_eq_one'
-  apply (MulAut.congr (InndiagSU.projEquiv h hd)).injective
-  rw [map_pow, hσ, ← map_pow, hσm, map_one, map_one]
-
 private theorem l02qf1_recipeUnitary_field_pow {d n : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
     {Q : LargeEvenRawCont} (h : LargeEvenRecipeUnitary d (2 ^ n) Q) :
     LargeEvenRecipeUnitary d (2 ^ n) fun R _ I F => Q R I F ∧ ∀ f ∈ F, f ^ (2 * n) = 1 := by
@@ -77,9 +57,9 @@ private theorem l02qf1_recipeUnitary_field_pow {d n : ℕ} (hn : 1 ≤ n) (hd : 
   let := hF
   have := hfin
   have hUFD : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
-    unitaryFieldData_of_card hn hK
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   exact ⟨K, inferInstance, inferInstance, hK, hQ, fun f hf =>
-    l02qf1_pow_unitary (K := K) hUFD hd hn hK hf⟩
+    LocalAnalysis.GLTheoremA.fieldOrder_unitary (K := K) hUFD hd hn hK hf⟩
 
 private theorem l02qf1_pow_phiQ {m n : ℕ} {K : Type} [Field K] [Finite K]
     (hm : 3 ≤ m) (_hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {b c : K}
@@ -112,7 +92,7 @@ private theorem l02qf1_raw_linear {d : ℕ} (K : Type) [Field K] [Finite K] {p f
     IsSimpleGroup (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) ∧
       ∃ a b : LargeEvenProj (LargeEvenSLGroup (Fin d) K), a * b ≠ b * a := by
   have hs : IsSimpleGroup (CFSG.Open.StatedProj (CFSG.Open.StatedSL d K)) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple
       (t := .PSL) (n := d) (p := p) (f := f)
       ⟨⟨hp, hf, hd, h22, h23⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   have hperfSL : Group.IsPerfect (CFSG.Open.StatedSL d K) := by

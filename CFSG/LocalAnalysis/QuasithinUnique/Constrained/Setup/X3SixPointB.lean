@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -17,7 +19,7 @@ theorem injective_and_range_alt (e : Γ ≃* alternatingGroup (Fin 6)) (ψ : Γ 
     (hO : Fintype.card O = 6) (hψ : ψ ≠ 1) :
     Function.Injective ψ ∧ ψ.range = alternatingGroup O := by
   have hfin : Finite Γ := finite_of_equiv_alt6 e
-  have hsimple : IsSimpleGroup Γ := isSimpleGroup_of_equiv_alt6 e
+  have hsimple : IsSimpleGroup Γ := isSimpleGroup_of_alt6 e
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
@@ -34,7 +36,7 @@ theorem injective_and_range_alt (e : Γ ≃* alternatingGroup (Fin 6)) (ψ : Γ 
     · exfalso
       have hsginj : Function.Injective sg := (MonoidHom.ker_eq_bot_iff sg).mp h
       have hle := Nat.card_le_card_of_injective sg hsginj
-      rw [card_of_equiv_alt6 e, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
+      rw [card_six e, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
       omega
     · exact h
   have hle : ψ.range ≤ alternatingGroup O := by
@@ -50,7 +52,7 @@ theorem injective_and_range_alt (e : Γ ≃* alternatingGroup (Fin 6)) (ψ : Γ 
   have h720 : (6 : ℕ).factorial = 720 := by decide
   rw [h720] at h1
   have h2 : Nat.card ψ.range = 360 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_of_equiv_alt6 e]
+    rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, card_six e]
   omega
 
 end LemmaK

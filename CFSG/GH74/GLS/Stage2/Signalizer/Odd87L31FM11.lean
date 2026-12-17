@@ -76,28 +76,6 @@ private theorem l31f_exists_pow_of_commute {α : Type} {σ τ : Equiv.Perm α} {
     _ = (σ ^ k) ((σ ^ i) a) := by
       rw [← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply, ← pow_add, ← pow_add, add_comm]
 
-theorem l31f_center_m11_eq_bot : center ↥NativeSporadic.M11 = ⊥ := by
-  rw [eq_bot_iff]
-  intro c hc
-  rw [Subgroup.mem_bot]
-  have hx : (c : Equiv.Perm (Fin 11)) * (l31fA * l31fB) = (l31fA * l31fB) * c := by
-    have := Subgroup.mem_center_iff.mp hc ⟨l31fA * l31fB, mul_mem l31fA_mem l31fB_mem⟩
-    exact (congrArg Subtype.val this).symm
-  have hb : (c : Equiv.Perm (Fin 11)) * l31fB = l31fB * c := by
-    have := Subgroup.mem_center_iff.mp hc ⟨l31fB, l31fB_mem⟩
-    exact (congrArg Subtype.val this).symm
-  obtain ⟨k, hk⟩ := l31f_exists_pow_of_commute l31fAB_transitive hx
-  have hk' : (c : Equiv.Perm (Fin 11)) = (l31fA * l31fB) ^ (k % 11) := by
-    rw [hk, ← pow_mod_orderOf, orderOf_l31fAB]
-  have hcomm : (l31fA * l31fB) ^ (k % 11) * l31fB = l31fB * (l31fA * l31fB) ^ (k % 11) := by
-    rw [← hk']
-    exact hb
-  have h0 := l31fAB_pow_comm_B ⟨k % 11, Nat.mod_lt _ (by norm_num)⟩ hcomm
-  have hk0 : k % 11 = 0 := congrArg Fin.val h0
-  apply Subtype.ext
-  rw [hk', hk0]
-  rfl
-
 theorem l31f_eleven_dvd_card_m11 : 11 ∣ Nat.card ↥NativeSporadic.M11 := by
   have h := orderOf_dvd_natCard
     (⟨l31fA * l31fB, mul_mem l31fA_mem l31fB_mem⟩ : ↥NativeSporadic.M11)

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.QuasithinUnique.C5
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem relIndex_sup_eq_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-
-theorem card_eq_card_mul_relIndex [Finite G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card K = Nat.card H * H.relIndex K := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-  exact (Subgroup.card_mul_index _).symm
 
 theorem card_sup_mul_card_inf_of_le_normalizer [Finite G] {A B : Subgroup G}
     (h : A ≤ normalizer (B : Set G)) :
@@ -31,11 +22,6 @@ theorem card_sup_mul_card_inf_of_le_normalizer [Finite G] {A B : Subgroup G}
     rw [inf_comm]; exact Subgroup.inf_relIndex_right B A
   rw [h1, h2, relIndex_sup_eq_of_le_normalizer h, h3]
   ring
-
-theorem relIndex_inf_eq_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ normalizer (B : Set G)) : (A ⊓ B).relIndex A = B.relIndex (A ⊔ B) := by
-  rw [relIndex_sup_eq_of_le_normalizer h, inf_comm]
-  exact Subgroup.inf_relIndex_right B A
 
 theorem eq_of_relIndex_eq {H X K : Subgroup G} (hHX : H ≤ X) (hXK : X ≤ K)
     (h : H.relIndex X = H.relIndex K) (hfin : H.relIndex K ≠ 0) : X = K := by
@@ -60,37 +46,47 @@ theorem relIndex_le_of_le_left [Finite G] {H C : Subgroup G} (h : H ≤ C) (Q : 
   Nat.le_of_dvd (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := H.subgroupOf Q)))
     (Subgroup.relIndex_dvd_of_le_left Q h)
 
-theorem le_normalizer_centralizer_self (K : Subgroup G) :
-    K ≤ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have h1 : g * y = y * g := Subgroup.mem_centralizer_iff.mp hy g hg
-    have h2 : g * y * g⁻¹ = y := by rw [h1]; group
-    rw [h2]; exact hy
-  · intro hy
-    have h1 := Subgroup.mem_centralizer_iff.mp hy g hg
-    have e : g * (g * y * g⁻¹) = g * y := by rw [h1]; group
-    have h2 : g * y * g⁻¹ = y := mul_left_cancel e
-    rw [h2] at hy; exact hy
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [Subgroup.mem_inf]
-  rw [hA y, hB y]
-
-theorem exists_max_card [Finite G] (P : Subgroup G → Prop) (hP : P ⊥) :
-    ∃ A : Subgroup G, P A ∧ ∀ B : Subgroup G, P B → Nat.card B ≤ Nat.card A := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (SetLike.coe : Subgroup G → Set G) SetLike.coe_injective
-  have : Fintype (Subgroup G) := Fintype.ofFinite _
-  obtain ⟨A, hA, hmax⟩ := Finset.exists_max_image (Finset.univ.filter P)
-    (fun A : Subgroup G => Nat.card A) ⟨⊥, by simp [hP]⟩
-  exact ⟨A, (Finset.mem_filter.mp hA).2, fun B hB => hmax B (by simp [hB])⟩
-
 end CFSG.QuasithinUnique.C5
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A.N441
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Quasithin.MS93
+open scoped commutatorElement
+
+public theorem commutator_sup_right_le {Γ : Type*} [Group Γ] {H₁ H₂ A N : Subgroup Γ}
+    (hN₁ : H₁ ≤ Subgroup.normalizer (N : Set Γ)) (hN₂ : H₂ ≤ Subgroup.normalizer (N : Set Γ))
+    (h₁ : ⁅A, H₁⁆ ≤ N) (h₂ : ⁅A, H₂⁆ ≤ N) : ⁅A, H₁ ⊔ H₂⁆ ≤ N := by
+  let S : Subgroup Γ :=
+    { carrier := {y | y ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ x ∈ A, ⁅y, x⁆ ∈ N}
+      one_mem' := ⟨one_mem _, fun x _ => by simp⟩
+      mul_mem' := by
+        rintro y₁ y₂ ⟨hy₁, k₁⟩ ⟨hy₂, k₂⟩
+        refine ⟨mul_mem hy₁ hy₂, fun x hx => ?_⟩
+        have e : ⁅y₁ * y₂, x⁆ = y₁ * ⁅y₂, x⁆ * y₁⁻¹ * ⁅y₁, x⁆ := by
+          simp only [commutatorElement_def]; group
+        rw [e]
+        exact mul_mem ((Subgroup.mem_normalizer_iff.mp hy₁ _).mp (k₂ x hx)) (k₁ x hx)
+      inv_mem' := by
+        rintro y ⟨hy, k⟩
+        refine ⟨inv_mem hy, fun x hx => ?_⟩
+        have e : ⁅y⁻¹, x⁆ = y⁻¹ * ⁅y, x⁆⁻¹ * y := by
+          simp only [commutatorElement_def]; group
+        rw [e]
+        have hy' : y⁻¹ ∈ Subgroup.normalizer (N : Set Γ) := inv_mem hy
+        have := (Subgroup.mem_normalizer_iff.mp hy' _).mp (inv_mem (k x hx))
+        simpa [mul_assoc] using this }
+  have hS : H₁ ⊔ H₂ ≤ S := by
+    refine sup_le (fun y hy => ⟨hN₁ hy, fun x hx => ?_⟩) (fun y hy => ⟨hN₂ hy, fun x hx => ?_⟩)
+    · rw [← commutatorElement_inv]
+      exact inv_mem (h₁ (Subgroup.commutator_mem_commutator hx hy))
+    · rw [← commutatorElement_inv]
+      exact inv_mem (h₂ (Subgroup.commutator_mem_commutator hx hy))
+  rw [Subgroup.commutator_le]
+  intro x hx y hy
+  rw [← commutatorElement_inv]
+  exact inv_mem ((hS hy).2 x hx)
+
+end CFSG.Quasithin.MS93.S4A.N441

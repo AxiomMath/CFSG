@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotCatEvenClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenTriality
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcE6
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -31,11 +32,11 @@ theorem no_e7_component_of_tagInput {τ : StatedLieTag} {T : Finset StatedLieTag
     {σ : MulAut S} (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range)
     {f : ℕ} {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hD7 : LieModel D .E7 0 2 f) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have : IsSimpleGroup D := isSimpleGroup_of_lieModel_E7 hD7
   obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP (MulEquiv.refl D)
   have hD7' : LieModel (D ⧸ Open.fusionZStar D) .E7 0 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv E.symm hD7
+    LieModel.of_mulEquiv E.symm hD7
   rcases h S n e hadm hm σ hσ hout D hP with ⟨τ', e', hτ', -, hm'⟩ | hU
   · obtain ⟨rfl, -, -⟩ := lieModel_E7_two_unique hD7' hm'
     exact hT hτ'
@@ -52,7 +53,7 @@ theorem evenOuterFamilyTagInput_G2 : EvenOuterFamilyTagInput .G2 {.G2} := by
     by_contra h
     interval_cases f <;> norm_num at hq
   have hu : UntwistedChevalleyModel K .G2 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -60,7 +61,7 @@ theorem evenOuterFamilyTagInput_G2 : EvenOuterFamilyTagInput .G2 {.G2} := by
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, ⟨Φ⟩⟩ := even_G2_outer_fixed hf2 hF β hβ2 hβo
   have : Finite (ModGL .G2 k) := finite_modGL
@@ -80,7 +81,7 @@ theorem evenOuterFamilyTagInput_G2 : EvenOuterFamilyTagInput .G2 {.G2} := by
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP
       (((P.equivMapOfInjective Ψ.toMonoidHom Ψ.injective).trans
         (MulEquiv.subgroupCongr hPeq)).trans (commutatorSubtypeEquiv (adjointGroup .G2 k)))
-    exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv E.symm hL)
+    exact Or.inr (LieModel.of_mulEquiv E.symm hL)
   · have := (ExcSelector.adjointGroup_G2_even he' hk he2).1
     obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple_equiv Ψ hP
     exact Or.inl ⟨.G2, e', by decide, lieModel_G2_of_mulEquiv he2 hk E⟩
@@ -89,7 +90,7 @@ theorem evenOuterFamilyTagInput_F4 : EvenOuterFamilyTagInput .F4 {.F4, .twistedF
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .F4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -99,7 +100,7 @@ theorem evenOuterFamilyTagInput_F4 : EvenOuterFamilyTagInput .F4 {.F4, .twistedF
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF
@@ -124,7 +125,7 @@ theorem evenOuterFamilyTagInput_E6 : EvenOuterFamilyTagInput .E6 {.F4, .E6, .twi
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hu
   have : Finite (ModGL .E6 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -132,7 +133,7 @@ theorem evenOuterFamilyTagInput_E6 : EvenOuterFamilyTagInput .E6 {.F4, .E6, .twi
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E6 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   rcases F4Pilot.EvenExc.even_E6_outer_lieModel_exact hf hF β hβ2 hβo
       (fixedSubgroupCongrEquiv e α) hP with h | ⟨e', -, he', h | h⟩
@@ -144,7 +145,7 @@ theorem evenOuterFamilyTagInput_twistedE6 : EvenOuterFamilyTagInput .twistedE6 {
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -153,7 +154,7 @@ theorem evenOuterFamilyTagInput_twistedE6 : EvenOuterFamilyTagInput .twistedE6 {
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact Or.inl ⟨.F4, f, by decide,
     even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP⟩
@@ -163,7 +164,7 @@ theorem evenOuterFamilyTagInput_trialityD4 :
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.D4.tag M) := finite_modGL
@@ -172,7 +173,7 @@ theorem evenOuterFamilyTagInput_trialityD4 :
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', hadm', hL⟩ :=
     even_triality_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -225,7 +226,7 @@ theorem evenOuterFamilyTagInput_E8 : EvenOuterFamilyTagInput .E8 {.E8} := by
   intro K _ n f hadm hm α hα2 hαo P hP
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E8 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E8 hu
   have : Finite (ModGL .E8 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -233,7 +234,7 @@ theorem evenOuterFamilyTagInput_E8 : EvenOuterFamilyTagInput .E8 {.E8} := by
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E8 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, hs, ⟨Φ⟩⟩ := even_E7_E8_outer_fixed (Or.inr rfl) hf hF β hβ2 hβo
   have : Finite (ModGL .E8 k) := finite_modGL
@@ -269,14 +270,14 @@ theorem catE7EvenOuterFamily_E7 : CatE7EvenOuterFamily .E7 := by
   intro S _ _ _ _ n e hadm hm σ hσ hout f D hD hD7
   obtain ⟨-, he, rfl⟩ := hadm
   have hu : UntwistedChevalleyModel S .E7 (2 ^ e) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨eS⟩⟩ := nonempty_mulEquiv_adjointGroup .E7 hu
   have : Finite (ModGL .E7 F) := finite_modGL
   have hα : σ ^ 2 = 1 := hσ ▸ pow_orderOf_eq_one σ
   set β := MulAut.congr eS σ with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E7 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   obtain ⟨e', he', hee', k, _, _, hk, hs, ⟨Φ⟩⟩ :=
     even_E7_E8_outer_fixed_exact (Or.inl rfl) he hF β hβ2 hβo
@@ -287,7 +288,7 @@ theorem catE7EvenOuterFamily_E7 : CatE7EvenOuterFamily .E7 := by
     (lieModel_of_mulEquiv_adjointGroup_E7_E8 (Or.inl ⟨rfl, rfl⟩) he' hk Ψ).2
   have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
   let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
-  obtain ⟨-, -, rfl⟩ := lieModel_E7_two_unique (LieType.CurtisTits.lieModel_of_mulEquiv eD hD7)
+  obtain ⟨-, -, rfl⟩ := lieModel_E7_two_unique (LieModel.of_mulEquiv eD hD7)
     hfix7
   exact ⟨hee' ▸ hm, hfix7⟩
 

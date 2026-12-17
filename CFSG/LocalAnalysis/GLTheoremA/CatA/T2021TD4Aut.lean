@@ -11,6 +11,10 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,19 +38,6 @@ theorem t2021TD4_autFix_conj_eq {X : Type} [Group X] (c : X) :
   · intro h
     rw [← h]
     group
-
-private theorem t2021TD4_isElemAbelian_map {X Y : Type*} [Group X] [Group Y] {p : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelian p E) (φ : X →* Y) : IsElemAbelian p (E.map φ) := by
-  obtain ⟨⟨⟨hc⟩⟩, hexp⟩ := hE
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hax, ← hby, ← map_mul, ← map_mul]
-    exact congrArg φ (congrArg Subtype.val (hc ⟨a, ha⟩ ⟨b, hb⟩))
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hexp a ha, map_one]
 
 
 theorem t2021TD4_catalog_facts {S : Type} [Group S] {q : TauCeti.PrimePower} (hq2 : q.p = 2)
@@ -76,7 +67,7 @@ theorem t2021TD4_catalog_facts {S : Type} [Group S] {q : TauCeti.PrimePower} (hq
         CFSG.LieType.SeitzGeneration.finite_isSimpleGroup_cat_trialityD4 hv
       have : Finite S := Finite.of_equiv _ e.symm.toEquiv
       have : IsSimpleGroup S := MulEquiv.isSimpleGroup e
-      obtain ⟨-, hfac⟩ := CFSG.LocalAnalysis.GLTheoremA.td4g2_order hv e
+      obtain ⟨-, hfac⟩ := td4_order hv e
       rw [hp'.1, hp'.2] at hfac
       have h2 : twoPart (Nat.card S) = (2 ^ q.exponent) ^ 12 := by
         unfold twoPart
@@ -91,7 +82,7 @@ theorem t2021TD4_catalog_facts {S : Type} [Group S] {q : TauCeti.PrimePower} (hq
         omega
       rintro ⟨hc⟩
       obtain ⟨a, b, hab⟩ :=
-        CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_two h4
+        nonabelian_of_simple_of_sq_dvd Nat.prime_two h4
       exact hab (hc.comm a b)
     | _ => exact hi.elim
   · exact hi.elim
@@ -160,10 +151,10 @@ theorem t2021TD4_aut {q : TauCeti.PrimePower} (hq2 : q.p = 2) {K : Type} [Field 
     · obtain ⟨g, hg⟩ := hstd
       rcases hg with h | h
       · rw [h]
-        exact td4g2_autFix_conj g _
-      · obtain ⟨e⟩ := td4g2_autFix_conj g (fieldActor (t := TwistTag.D4) σ σ)⁻¹
+        exact K148FTwoH.k2h_autFix_conj g _
+      · obtain ⟨e⟩ := K148FTwoH.k2h_autFix_conj g (fieldActor (t := TwistTag.D4) σ σ)⁻¹
         rw [h]
-        exact ⟨e.trans (MulEquiv.subgroupCongr (td4g2_autFix_inv _))⟩
+        exact ⟨e.trans (MulEquiv.subgroupCongr (autFix_inv' _))⟩
     · exfalso
       obtain ⟨e2'⟩ := e2
       have h6 := td4g2_pgl_case_twoPart hf hK hσ e2'
@@ -179,7 +170,7 @@ theorem t2021TD4_aut {q : TauCeti.PrimePower} (hq2 : q.p = 2) {K : Type} [Field 
     (eF.subgroupMap (commutator ↥(autFix (Ψ b)))).trans (MulEquiv.subgroupCongr hcm)
   let eD : ↥(commutator ↥(autFix (Ψ b))) ≃* ↥⁅autFix (Ψ b), autFix (Ψ b)⁆ :=
     ((commutator ↥(autFix (Ψ b))).equivMapOfInjective _ (autFix (Ψ b)).subtype_injective).trans
-      (MulEquiv.subgroupCongr (t2021TD4_map_commutator_subtype (autFix (Ψ b))))
+      (MulEquiv.subgroupCongr (map_commutator_subtype (autFix (Ψ b))))
   let eK : ↥⁅autFix (Ψ b), autFix (Ψ b)⁆ ≃*
       ↥(commutator ↥(autFix (fieldActor (t := TwistTag.D4) σ σ))) := eD.symm.trans eC1
   have := hDs
@@ -248,11 +239,11 @@ theorem t2021TD4_aut {q : TauCeti.PrimePower} (hq2 : q.p = 2) {K : Type} [Field 
       constructor
       · rintro ⟨t, ht, rfl⟩
         exact ⟨Ψ g t, hTinv g t ht,
-          (CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv (Ψ g) t).symm⟩
+          (Fischer.mul_conj_mul_inv (Ψ g) t).symm⟩
       · rintro ⟨t, ht, hth⟩
         refine ⟨Ψ g⁻¹ t, hTinv g⁻¹ t ht, ?_⟩
         change MulAut.conj (Ψ g⁻¹ t) = h
-        rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, map_inv]
+        rw [← Fischer.mul_conj_mul_inv, map_inv]
         change MulAut.conj t = Ψ g * h * (Ψ g)⁻¹ at hth
         rw [hth]
         group
@@ -312,7 +303,7 @@ theorem t2021TD4_aut {q : TauCeti.PrimePower} (hq2 : q.p = 2) {K : Type} [Field 
     · have := congrArg Subtype.val (hE₁ab.1.1.1 ⟨(x : td4g2C K σ), x.2⟩ ⟨(y : td4g2C K σ), y.2⟩)
       simpa using this
     · exact Subtype.ext (by simpa using hE₁ab.2 _ hx)
-  have hE₀ab : IsElemAbelian 3 E₀ := t2021TD4_isElemAbelian_map hE₁' _
+  have hE₀ab : IsElemAbelian 3 E₀ := CGT.Timmesfeld75.isElemAbelian_map_of_hom hE₁' _
   have hE₀card : Nat.card E₀ = Nat.card E₁ := by
     rw [hE₀, Subgroup.card_map_of_injective eF.injective]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₁F).toEquiv
@@ -325,7 +316,7 @@ theorem t2021TD4_aut {q : TauCeti.PrimePower} (hq2 : q.p = 2) {K : Type} [Field 
     rw [← hcm] at hw'
     obtain ⟨w', hw'c, hw'w⟩ := hw'
     have hww : w' = w := eF.injective hw'w
-    rw [← t2021TD4_map_commutator_subtype]
+    rw [← map_commutator_subtype]
     exact ⟨w, hww ▸ hw'c, rfl⟩
   have hU2 : IsPGroup 2 U :=
     (hU'2.comap_of_injective eF.toMonoidHom eF.injective).map _

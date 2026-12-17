@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs2
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -54,7 +56,7 @@ theorem s208k_card_of_isSz (h : IsSz Y n) :
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 h
   refine ⟨a, ha, rfl, ?_⟩
   rw [Nat.card_congr (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-    CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+    BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
 
 theorem s208k_one_lt_card_of_isSz (h : IsSz Y n) : 1 < Nat.card Y := by
   obtain ⟨a, -, rfl, hc⟩ := s208k_card_of_isSz h
@@ -130,15 +132,8 @@ variable {X : Type} [Group X]
 
 theorem s208k_le_hinf_of_perfect {P V : Subgroup X} (hVP : V ≤ P) (hV : ⁅V, V⁆ = V) :
     V ≤ Hinf P :=
-  CFSG.SignalizerFunctorTheorem.Nonsolvable.le_perfectResidual_map_of_isPerfect
+  RankThree.Classical2.le_map_perfectResidual
     (isPerfect_iff.mpr hV) hVP
-
-theorem s208k_hinf_eq_bot_of_isSolvable {P : Subgroup X} (h : Group.IsSolvable ↥P) :
-    Hinf P = ⊥ := by
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥P)
-  unfold Hinf CFSG.inSubgroup
-  rw [map_eq_bot_iff_of_injective _ P.subtype_injective, ← le_bot_iff]
-  exact (iInf_le (fun k => Subgroup.derivedSeries ↥P k) n).trans hn.le
 
 theorem s208k_one_lt_card {P : Subgroup X} {n : ℕ} (hQ : S208kQ P n) :
     1 < Nat.card (Bar2 (Hinf P)) := by
@@ -162,7 +157,7 @@ theorem s208k_hinf_ne_bot {P : Subgroup X} {n : ℕ} (hQ : S208kQ P n) : Hinf P 
 
 theorem s208k_not_isSolvable {P : Subgroup X} {n : ℕ} (hQ : S208kQ P n) :
     ¬ Group.IsSolvable ↥P :=
-  fun h => s208k_hinf_ne_bot hQ (s208k_hinf_eq_bot_of_isSolvable h)
+  fun h => s208k_hinf_ne_bot hQ (Hinf_eq_bot_of_isSolvable h)
 
 end Residual
 
@@ -195,7 +190,7 @@ theorem s208k_ne_normalizer {P : Subgroup X} {n : ℕ} (hQ : S208kQ P n) (S : Sy
     P ≠ normalizer (S : Set X) := by
   rintro rfl
   exact s208k_not_isSolvable hQ
-    (CFSG.ComponentClassification.AS76b.isSolvable_normalizer_sylow_two S)
+    (ProperTwoGeneratedCore.Lemma37.isSolvable_normalizer_sylow S)
 
 end ResidualFinite
 
@@ -225,7 +220,7 @@ theorem s208k_not_isQuasisimple_of_isSzL2Product {n : ℕ} (h : IsSzL2Product Y 
   have hcen : ∀ {Z : Type} [Group Z] [Nontrivial Z] (f : Y →* Z), Function.Surjective f →
       f.ker ≤ center Y := by
     intro Z _ _ f hf
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq f.ker with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq f.ker with
       h | h
     · exact h
     · obtain ⟨z, hz⟩ := exists_ne (1 : Z)
@@ -261,7 +256,7 @@ theorem s208k_not_isQuasisimple_of_isSU3CentralSquare (h : IsSU3CentralSquare Y)
   have : K₁.Normal := by
     rw [← normalizer_eq_top_iff, eq_top_iff, ← hsup]
     exact sup_le le_normalizer (hK₂c.trans (centralizer_le_normalizer _))
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq K₁ with h1 | h1
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq K₁ with h1 | h1
   · exact s208k_not_le_center hK₁.1 h1
   · refine s208k_not_le_center hK₂.1 fun y hy => mem_center_iff.mpr fun z => ?_
     exact hcomm z (h1 ▸ mem_top z) y hy

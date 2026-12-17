@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTorus
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,68 +14,7 @@ open Matrix CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2Abel
 open CFSG.Wreathed.OriginalAllPrime.ModelSignalizers CFSG.Wreathed.CentralSL2
 open CFSG.Semidihedral.ProjectiveSL2Cover CFSG.GorensteinWalter
 
-theorem alternatingGroup_four_cases :
-    ∀ g : alternatingGroup (Fin 4), g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
-
-theorem perm_four_cases : ∀ g : Equiv.Perm (Fin 4), g ^ 3 = 1 ∨ g ^ 4 = 1 := by
-  decide +kernel
-
-theorem alternatingGroup_five_cases :
-    ∀ g : alternatingGroup (Fin 5), g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
-
 variable {F : Type} [Field F]
-
-theorem mem_center_of_sq_eq_one (h2 : (2 : F) ≠ 0) {Z : SpecialLinearGroup (Fin 2) F}
-    (hZ : Z ^ 2 = 1) : Z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
-  have hinv : Z⁻¹ = Z := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_two, hZ]
-  have hm := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F)) hinv
-  simp only [SL_inv_coe, adjugate_fin_two] at hm
-  have e00 := congrFun (congrFun hm 0) 0
-  have e01 := congrFun (congrFun hm 0) 1
-  have e10 := congrFun (congrFun hm 1) 0
-  simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one,
-    Fin.isValue] at e00 e01 e10
-  have hb : Z 0 1 = 0 := by
-    have : (2 : F) * Z 0 1 = 0 := by linear_combination -e01
-    exact (mul_eq_zero.mp this).resolve_left h2
-  have hc : Z 1 0 = 0 := by
-    have : (2 : F) * Z 1 0 = 0 := by linear_combination -e10
-    exact (mul_eq_zero.mp this).resolve_left h2
-  have hdet : Z 0 0 * Z 1 1 - Z 0 1 * Z 1 0 = 1 := by
-    have h := Z.2
-    rw [det_fin_two] at h
-    exact h
-  rw [hb, hc] at hdet
-  have hd : Z 1 1 = Z 0 0 := e00
-  rw [hd] at hdet
-  have hsq : (Z 0 0 - 1) * (Z 0 0 + 1) = 0 := by linear_combination hdet
-  rw [mem_center_iff_eq_one_or_minusIdentity]
-  rcases mul_eq_zero.mp hsq with h | h
-  · left
-    apply SL_ext_entries
-    · change Z 0 0 = 1; linear_combination h
-    · change Z 0 1 = 0; exact hb
-    · change Z 1 0 = 0; exact hc
-    · change Z 1 1 = 1; linear_combination hd + h
-  · right
-    apply SL_ext_entries
-    · change Z 0 0 = -1; linear_combination h
-    · change Z 0 1 = 0; exact hb
-    · change Z 1 0 = 0; exact hc
-    · change Z 1 1 = -1; linear_combination hd + h
-
-theorem sq_eq_one_of_mem_center {Z : SpecialLinearGroup (Fin 2) F}
-    (hZ : Z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) : Z ^ 2 = 1 := by
-  rcases (mem_center_iff_eq_one_or_minusIdentity F Z).mp hZ with rfl | rfl
-  · rw [one_pow]
-  · exact minusIdentity_square F
-
-theorem nativeQuotient_eq_one_iff (Z : SpecialLinearGroup (Fin 2) F) :
-    nativeQuotient F Z = 1 ↔ Z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
-  rw [← MonoidHom.mem_ker, nativeQuotient_ker, center_eq_zpowers_minusIdentity]
 
 theorem upperSL_one_pow (n : ℕ) : upperSL F 1 ^ n = upperSL F n := by
   induction n with
@@ -226,19 +168,19 @@ theorem eq_top_of_torus_le_of_upperSL_mem
   ·
     exfalso
     have hx := hHord e
-    rcases alternatingGroup_four_cases (e ⟨κ g', hgH⟩) with h | h <;>
+    rcases alt4_pow (e ⟨κ g', hgH⟩) with h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·
     exfalso
     have hx := hHord e
-    rcases perm_four_cases (e ⟨κ g', hgH⟩) with h | h <;>
+    rcases perm_four_pow (e ⟨κ g', hgH⟩) with h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·
     exfalso
     have hx := hHord e
-    rcases alternatingGroup_five_cases (e ⟨κ g', hgH⟩) with h | h | h <;>
+    rcases alt_five_orders (e ⟨κ g', hgH⟩) with h | h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·

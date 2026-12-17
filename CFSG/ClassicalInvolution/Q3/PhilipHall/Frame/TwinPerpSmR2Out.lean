@@ -6,6 +6,11 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L3Aut
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.GH74.Generic.S3.Lem36
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -22,13 +27,10 @@ theorem rankLeTwo_outer_of_mulEquiv {F F' : Type*} [Group F] [Group F'] (e : F �
     (h : RankLeTwo (Outer F')) : RankLeTwo (Outer F) :=
   RankLeTwo.of_injective (equivalence e).toMonoidHom (equivalence e).injective h
 
-theorem finite_ringEquiv_self' (K : Type*) [Field K] [Finite K] : Finite (K ≃+* K) :=
-  Finite.of_injective (fun σ : K ≃+* K => (σ : K → K)) fun _ _ h => RingEquiv.ext (congrFun h)
-
 theorem rankLeTwo_outer_psl2 (K : Type) [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card K))
     (h3 : 3 < Nat.card K) : RankLeTwo (Outer (PSL2 K)) := by
   have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
-  have := finite_ringEquiv_self' K
+  have := instFiniteRingEquiv K
   set ε := (odd_outerEquivSemilinearQuotient K hK h3).symm with hε
   set f : Outer (PSL2 K) →* (K ≃+* K) := (quotientFieldProjection K).comp ε.toMonoidHom with hf
   refine rankLeTwo_of_pred (fun u => f u = 1) ?_ ?_
@@ -116,7 +118,7 @@ theorem rankLeTwo_outer_psl3 (K : Type) [Field K] [Finite K] :
         exact hu
       have hsq : mk ((α⁻¹ * β) ^ 2) = 1 := by
         rw [map_pow, map_mul, map_inv, hu']
-        exact sq_mul_eq_one hu hv huv
+        exact mul_sq_eq_one hu hv huv
       have h3 : α⁻¹ * β ∈ I := hD2 _ hδ ((hmk1 _).mp hsq)
       refine Or.inr (Or.inr ?_)
       have h4 : mk (α⁻¹ * β) = 1 := (hmk1 _).mpr h3
@@ -178,7 +180,7 @@ theorem rankLeTwo_cent_l3 {Y : Type} [Group Y] {T : Subgroup Y} (hF : SmallL3Ne3
   obtain ⟨hodd, -⟩ := Q5L5U5.five_le hp hp2 hf h3
   have hK' : Odd (Nat.card K) := by rw [hK]; exact hodd
   have h2 : (2 : K) ≠ 0 :=
-    Ring.two_ne_zero (CFSG.GH74.Generic.S3.ringChar_ne_two_of_card_pow hp hp2 hK)
+    Ring.two_ne_zero (ringChar_ne_two_of_card hp hp2 hK)
   let e0 : ↥T ≃* projectiveSL 3 K :=
     e.trans ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL

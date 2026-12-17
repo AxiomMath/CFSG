@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviBlocks
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOUCore
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,33 +15,11 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
 open Subgroup CFSG.Open CFSG.AGLEmbedding CFSG.AGLEmbedding.LeviBlock
 open CFSG.LocalAnalysis.ComponentInitial
 
-theorem fong_eq_two_of_prime_dvd_card {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ}
-    (hp : p.Prime) (hpF : p ∣ Nat.card F) : p = 2 := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [← Nat.card_eq_fintype_card] at hn
-  rw [hn] at hpF
-  exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hpF)
-
-theorem fong_sq_sub_one_eq (q : ℕ) (hq : 1 ≤ q) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  have h : (r + 1) ^ 2 = r * (r + 1 + 1) + 1 := by ring
-  rw [h, Nat.add_sub_cancel, Nat.add_sub_cancel]
-
-theorem fong_not_dvd_card_sub_one {F : Type} [Field F] [Finite F] {p : ℕ}
-    (hpq : ¬ p ∣ Nat.card F ^ 2 - 1) : ¬ p ∣ Nat.card F - 1 := by
-  intro h
-  apply hpq
-  have hq : 1 ≤ Nat.card F := (Finite.one_lt_card (α := F)).le
-  rw [fong_sq_sub_one_eq _ hq]
-  exact Dvd.dvd.mul_right h _
-
 theorem fong_not_dvd_card_specialLinear_of_le_two {F : Type} [Field F] [Finite F] [CharP F 2]
     {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : ¬ p ∣ Nat.card F ^ 2 - 1) (m : ℕ) (hm : m ≤ 2) :
     ¬ p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin m) F) := by
   rcases Nat.lt_or_ge m 2 with h | h
-  · have := CFSG.AGLEmbedding.LeviBlock.subsingleton_specialLinear_of_lt_two (K := F) h
+  · have := subsingleton_specialLinear_of_lt_two (K := F) h
     rw [Nat.card_of_subsingleton (1 : Matrix.SpecialLinearGroup (Fin m) F)]
     exact hp.not_dvd_one
   · obtain rfl : m = 2 := by omega
@@ -47,14 +29,6 @@ theorem fong_not_dvd_card_specialLinear_of_le_two {F : Type} [Field F] [Finite F
     · have := fong_eq_two_of_prime_dvd_card hp h1
       omega
     · exact hpq h1
-
-theorem fong_exists_finset_card_four {F : Type} [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ s : Finset F, s.card = 4 := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-  exact ⟨s, hs⟩
 
 theorem fong_three_le_and_ne_four {F : Type} [Field F] [Finite F] [CharP F 2] {p : ℕ}
     (_h4 : 4 ≤ Nat.card F) (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : ¬ p ∣ Nat.card F ^ 2 - 1)
@@ -89,7 +63,7 @@ theorem fong_isQuasisimple_linBlockSL {F : Type} [Field F] {n : ℕ} (I : Set �
   have h : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin (linBlockLen n I a)) F) :=
     ⟨(CFSG.LinearGroups.special_linear_isPerfect (by omega) (Or.inl hm)).commutator_eq_top,
       (CFSG.LinearGroups.linear_projective_simple (by omega) (Or.inl hm)).2.1⟩
-  exact CFSG.AGLEmbedding.LeviBlock.isQuasisimple_of_mulEquiv
+  exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
     (CFSG.AGLEmbedding.LeviBlock.slEquivToGLRange (K := F) (linBlockLen n I a)) h
 
 theorem fong_commutator_specialLinear {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F)
@@ -99,25 +73,12 @@ theorem fong_commutator_specialLinear {F : Type} [Field F] [Finite F] (h4 : 4 �
   show commutator (Matrix.SpecialLinearGroup (Fin m) F) = ⊤
   by_cases hm : 2 ≤ m
   · exact (CFSG.LinearGroups.special_linear_isPerfect hm
-      (Or.inr (fong_exists_finset_card_four h4))).commutator_eq_top
-  · have := CFSG.AGLEmbedding.LeviBlock.subsingleton_specialLinear_of_lt_two (K := F)
+      (Or.inr (exists_finset_four h4))).commutator_eq_top
+  · have := subsingleton_specialLinear_of_lt_two (K := F)
       (by omega : m < 2)
     exact eq_top_iff.2 fun x _ => by
       rw [Subsingleton.elim x 1]
       exact Subgroup.one_mem _
-
-theorem fong_commutator_self_eq_of_top {G : Type*} [Group G] (H : Subgroup G)
-    (h : ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ = (⊤ : Subgroup H)) : ⁅H, H⁆ = H := by
-  have h1 := congrArg (Subgroup.map H.subtype) h
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1
-
-theorem fong_commutator_top_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = (⊤ : Subgroup A)) :
-      ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆ = (⊤ : Subgroup B) := by
-  have h1 := congrArg (Subgroup.map e.toMonoidHom) h
-  rw [Subgroup.map_commutator, map_top_of_surjective e.toMonoidHom e.surjective] at h1
-  exact h1
 
 theorem fong_nonempty_quotient_iso_three {F : Type} [Field F] [Finite F] (m : ℕ) (hm : m = 3)
     (H : Subgroup (Matrix.GeneralLinearGroup (Fin m) F))
@@ -128,7 +89,7 @@ theorem fong_nonempty_quotient_iso_three {F : Type} [Field F] [Finite F] (m : �
   subst hm
   subst hH
   exact ⟨(QuotientGroup.congr _ _ (CFSG.AGLEmbedding.LeviBlock.slEquivToGLRange (K := F) 3)
-    (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv
+    (center_map_mulEquiv
       (CFSG.AGLEmbedding.LeviBlock.slEquivToGLRange (K := F) 3))).symm⟩
 
 theorem sl4_leviSurj {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) {p : ℕ}

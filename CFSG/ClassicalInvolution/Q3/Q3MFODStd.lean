@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3MFODBlock
 public import CFSG.ClassicalInvolution.Q3.Q3NMDiag
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -87,6 +88,7 @@ theorem exists_hypFam_eigen (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nondegener
         exact hw' i
     have hPw : ∀ u ∈ P, polar Q u (w : V) = 0 := fun u hu => by
       have := LinearMap.congr_fun hfun ⟨u, hu⟩
+      rw [polar_comm]
       simpa [polarBilin_apply_apply] using this
     have hall : ∀ x : V, polar Q (w : V) x = 0 := by
       intro x

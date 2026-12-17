@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Basic
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeDefs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -61,7 +63,7 @@ theorem faithful_of_forall_normalizer {K : Type*} [Group K] {p : ℕ} (hp : p.Pr
       exact (Nat.Prime.coprime_iff_not_dvd hp).1 hg
     · rintro _ ⟨x, hx, rfl⟩
       have hcomm : g * MulAut.conj x = MulAut.conj x * g := by
-        have := mul_conj_mul_inv g x
+        have := Fischer.mul_conj_mul_inv g x
         rw [hfix x hx, mul_inv_eq_iff_eq_mul] at this
         exact this
       refine Subgroup.centralizer_le_normalizer _ ?_

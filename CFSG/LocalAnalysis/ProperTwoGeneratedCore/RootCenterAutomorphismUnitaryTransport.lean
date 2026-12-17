@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -11,23 +12,13 @@ open RootCenterAutomorphisms
 
 variable {P F : Type*} [Group P] [Group F]
 
-theorem map_conj_map (ε : P ≃* F) (H : Subgroup P) :
-    (H.map ε.toMonoidHom).map MulAut.conj =
-      (H.map MulAut.conj).map (MulAut.congr ε).toMonoidHom := by
-  ext γ
-  constructor
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨MulAut.conj r, ⟨r, hr, rfl⟩, congr_conj ε r⟩
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨ε r, Subgroup.mem_map_of_mem _ hr, (congr_conj ε r).symm⟩
-
 theorem rootCenterAut_map (ε : P ≃* F) (R U : Subgroup P) :
     rootCenterAut (R.map ε.toMonoidHom) (U.map ε.toMonoidHom) =
       (rootCenterAut R U).map (MulAut.congr ε).toMonoidHom := by
   ext γ'
   obtain ⟨γ, rfl⟩ := (MulAut.congr ε).surjective γ'
   rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, mem_rootCenterAut, mem_rootCenterAut,
-    RootCenterAutomorphisms.map_congr, RootCenterAutomorphisms.forall_congr_apply]
+    burnsideF411a_map_map_congr, RootCenterAutomorphisms.forall_congr_apply]
   exact and_congr_left' ⟨fun h' => Subgroup.map_injective ε.injective h', fun h' => by rw [h']⟩
 
 variable {K : Type} [Field K] {J : HermitianForm 3 K} {hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0]}
@@ -53,9 +44,9 @@ theorem UnitaryRootCenterAutomorphisms.map (h : UnitaryRootCenterAutomorphisms J
   have hA : A = (rootCenterAut (unitaryCoverRoot J hJ) (unitaryRootCenter J hJ)).map
       Φ.toMonoidHom := rootCenterAut_map ε _ _
   have hcR : R.map MulAut.conj = ((unitaryCoverRoot J hJ).map MulAut.conj).map Φ.toMonoidHom :=
-    map_conj_map ε _
+    RankThree.PartTwo.Sec4.Sporadic.map_map_conj ε _
   have hcU : U.map MulAut.conj = ((unitaryRootCenter J hJ).map MulAut.conj).map Φ.toMonoidHom :=
-    map_conj_map ε _
+    RankThree.PartTwo.Sec4.Sporadic.map_map_conj ε _
   have hΦ : ∀ γ H, Φ γ ∈ (H : Subgroup (MulAut _)).map Φ.toMonoidHom ↔ γ ∈ H := fun γ H =>
     Subgroup.mem_map_iff_mem Φ.injective
   refine ⟨fun x => ?_, ?_, ⟨(diagBar J hJ).map Φ.toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩

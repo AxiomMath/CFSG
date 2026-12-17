@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFAutStrongF
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFAutStrongSup
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFAutTransport
 import CFSG.GroupTheory.ConjKerCenter
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -28,7 +29,7 @@ private theorem exists_pElement_lift_center {F : Type*} [Group F] [Finite F]
     MulAut.conj.comp (QuotientGroup.mk' (Subgroup.center F))
   have hker : π.ker = Subgroup.center F := by
     change (MulAut.conj.comp (QuotientGroup.mk' (Subgroup.center F))).ker = _
-    rw [← MonoidHom.comap_ker, CFSG.GroupTheory.ker_conj_eq_center, hcenter,
+    rw [← MonoidHom.comap_ker, UniquenessCase.PartOne.Section8.ker_conj, hcenter,
       MonoidHom.comap_bot, QuotientGroup.ker_mk']
   have hC : ¬ p ∣ Nat.card π.ker := by
     rw [hker]
@@ -244,7 +245,7 @@ private theorem exists_centralizing_pElement_of_fitting
       r * (x : X) = (x : X) * r ∧ (x : X) ∉ Y := by
   classical
   have hcenterS : Subgroup.center (↥F ⧸ Subgroup.center ↥F) = ⊥ :=
-    CFSG.QuasithinUnique.Ch1.center_quotient_eq_bot hF
+    EvenSporadicStandard.Induction.fi24out_center_bot hF
   let f := autMap F R hRF
   have : IsSimpleGroup (↥F ⧸ Subgroup.center ↥F) := hF.2.1
   have hcInn : c ∈ (MulAut.conj :

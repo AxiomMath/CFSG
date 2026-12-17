@@ -48,24 +48,6 @@ local notation "StSp" => Assembly.LowTwoRank.StatedSp
         g ∈ Subgroup.normalizer (S : Set (MulAut V)) →
         M.map (MulAut.conj g).toMonoidHom = M
 
-theorem statedScalars_subgroupOf_statedSp_eq_bot {F : Type} [Field F] [CharP F 2] :
-    (Assembly.LowTwoRank.StatedScalars (Fin 2 ⊕ Fin 2) F).subgroupOf (StSp 2 F) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro ⟨g, hg⟩ hgs
-  rw [Subgroup.mem_subgroupOf] at hgs
-  obtain ⟨c, rfl⟩ := hgs
-  have h := (CFSG.LieType.SteinbergBR.EvenSp.mem_statedSp_iff' (K := F)).mp hg
-  have h1 := congrFun (congrFun h (Sum.inl 0)) (Sum.inr 0)
-  simp [Matrix.mul_apply, Matrix.fromBlocks, Fin.sum_univ_two] at h1
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hc : (c : F) = 1 := by
-    have h3 : ((c : F) - 1) * ((c : F) - 1) = 0 := by linear_combination h1 + (1 - (c : F)) * h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
-  have hcu : c = 1 := Units.ext hc
-  subst hcu
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext (map_one _)
-
 
 theorem exists_rank2Pkg
     {Y : Type} [Group Y] [Finite Y] {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 2 ≤ n)
@@ -73,7 +55,7 @@ theorem exists_rank2Pkg
     (hY : Nonempty (Y ≃* ↥(StSL 3 F)) ∨ Nonempty (Y ≃* ↥(StSp 2 F)) ∨
       Nonempty (Y ≃* ↥(CFSG.Open.quasithinG2 F))) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) :
     ∃ P : Fin 2 → Subgroup Y, Rk2.Rank2Pkg Y U P := by
-  have hcharF : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hcharF : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -82,7 +64,7 @@ theorem exists_rank2Pkg
     exact Rk2.rank2Pkg_exists_sl3 hn ⟨F, inferInstance, inferInstance, hF, ⟨e⟩⟩ hU
   · obtain ⟨e⟩ := h
     let eP : ↥(StSp 2 F) ≃* Assembly.LowTwoRank.StatedProj (StSp 2 F) :=
-      ((QuotientGroup.quotientMulEquivOfEq statedScalars_subgroupOf_statedSp_eq_bot).trans
+      ((QuotientGroup.quotientMulEquivOfEq Sp4E.statedScalars_subgroupOf_statedSp_eq_bot).trans
         QuotientGroup.quotientBot).symm
     refine Rk2.rank2Pkg_exists_sp4 hn ⟨⟨Nat.prime_two, by omega, le_rfl, ?_⟩, F, inferInstance,
       inferInstance, hF, ⟨e.trans eP⟩⟩ hU
@@ -136,7 +118,7 @@ theorem rankOneAt_of_levi {L T : Subgroup Γ}
     (hT : IsSylowTwoOf (T ⊓ L) L) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) {g : ↥L →* Matrix.SpecialLinearGroup (Fin 2) K}
     (hg : Function.Surjective g) (hker : IsPGroup 2 g.ker) : RankOneAt L (T ⊓ L) := by
-  have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn

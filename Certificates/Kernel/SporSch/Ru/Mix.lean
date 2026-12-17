@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.RuMixInputs
 public import Certificates.Kernel.SporSch.Ru.MixK
 public import Certificates.Kernel.SporSch.Ru.LWit
+import Certificates.Kernel.SporSch.Ru.PresBound
 
 public section
 
@@ -29,9 +30,9 @@ theorem mix_eq {i : Nat} (hi : i < 3) (h : prodK i = true) :
 theorem pow_id {i e : Nat} (h : powEqRK 4060 12 (mask 12) (4060 * 12) (pidn 4060 12) (MK i) e
     (pidn 4060 12) = true) :
     eqA 4060 (powA 4060 (unpack 4060 12 (MK i)) e) (idA 4060) = true := by
-  have hp := powAppRK_sound (k := 0) (P := pidn 4060 12) (p := MK i) idA_eq h
+  have hp := powAppRK_sound (k := 0) (P := pidn 4060 12) (p := MK i) RuPres.hidA h
   rw [Nat.add_zero] at hp
-  rw [hp, idA_eq]
+  rw [hp, RuPres.hidA]
   exact RuLW.eqA_self _
 
 open Certificates in
@@ -45,11 +46,11 @@ theorem c15501 : eqA 4060 (powA 4060 (ruMixA 13) 7) (idA 4060) = true ∧
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [e13]
     exact pow_id p13
-  · rw [e13, idA_eq]
+  · rw [e13, RuPres.hidA]
     exact neK_sound n13
   · rw [e5]
     exact pow_id p5
-  · rw [e5, idA_eq]
+  · rw [e5, RuPres.hidA]
     exact neK_sound n5
 
 end CertificateChecks.KernelSporSch.RuMix

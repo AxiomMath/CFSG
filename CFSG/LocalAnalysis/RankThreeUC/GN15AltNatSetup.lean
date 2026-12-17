@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.BridgeAbstract
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,7 +58,7 @@ theorem altNatSetup {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 =
       _ = q * x := by rw [h3]; group
   have hAn : ∀ a ∈ A, ∀ l ∈ L, a * l * a⁻¹ ∈ L := fun a ha l hl => hLn a (hAH ha) l hl
   have hAn' : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+    EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
   have hdec : ∀ x ∈ H, ∃ l ∈ L, ∃ a ∈ A, x = l * a := fun x hx =>
     exists_mul_of_sup hAn' (hHA hx)
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := by

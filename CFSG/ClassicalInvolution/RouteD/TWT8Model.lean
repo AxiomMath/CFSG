@@ -93,19 +93,19 @@ theorem exists_layer_leaf5 (c : TCtx p f .POmegaMinus 5 Ω K z) {M : Subgroup G}
   have hKJ : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by td5_idx)) (by td5_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by td5_idx)) (by td5_idx)
   have hJz : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hJK : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ≠ K := fun a h ha => by
     rw [← h0]
-    exact (nd.ne_J hΩ (fin_ne_of_val_ne (by td5_idx))).symm
+    exact (nd.ne_J hΩ (Fin.ne_of_val_ne (by td5_idx))).symm
   by_cases hQ2 : locImg Ω z (nd.J ⟨2, by omega⟩) ≤ c.d.Q₁
   · refine ⟨⟨3, by omega⟩, by norm_num, hJz 3 (by omega) (by omega), hJK 3 (by omega) (by omega),
       fun hQ3 => ?_⟩
     have := c.eq_of_locImg_le_Q₁ (hJz 2 (by omega) (by omega)) (hJz 3 (by omega) (by omega))
       hQ2 hQ3
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by td5_idx)) this
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by td5_idx)) this
   · exact ⟨⟨2, by omega⟩, by norm_num, hJz 2 (by omega) (by omega), hJK 2 (by omega) (by omega),
       hQ2⟩
 

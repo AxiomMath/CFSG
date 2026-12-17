@@ -1,15 +1,14 @@
 module
 
 public import CFSG.Sporadic.HNSchreier.ThreeCent
-public import CFSG.Sporadic.HNSchreier.SylowCheck
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Data.Array
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
 
 public noncomputable section
 
@@ -114,7 +113,7 @@ theorem sylow_parts :
       pisInv 12 (natArr SylowData.rho[c]!) (pinvCand 12 (natArr SylowData.rho[c]!)) = true ∧
       peq 12 (pcomp 12 (pcomp 12 (natArr SylowData.rho[c]!) (tripleArr FAData.wCycles[c]!))
         (pinvCand 12 (natArr SylowData.rho[c]!))) (natArr FAData.wNat[c]!) = true) := by
-  have h := sylow_cert
+  have h := CertificateChecks.KernelSporSch.HNPt2108.sylow_ok
   unfold sylowChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   rw [← hRegs_eq, ← hStrongArr_eq, ← g3Arr_eq, ← c3Arrs_eq, ← pGArrs_eq, ← bimgArr_eq,
@@ -202,14 +201,14 @@ theorem pGArr_rep
       (pid hnsData.n)).size = 5 := by simp [hsz]
   rcases Nat.lt_or_ge j 5 with h5 | h5
   · rw [pGArrs_eq, getElem!_pos _ j (by simp [hsz]; omega), Array.getElem_push_lt (by omega),
-      ← getElem!_pos _ j (by omega), getElem!_map_lt _ _ (by rw [hsz]; exact h5), pGenJ,
+      ← getElem!_pos _ j (by omega), getElem!_map_arr _ _ (by rw [hsz]; exact h5), pGenJ,
       ite_eq_left h5, map_list_prod, List.map_map]
     have := prep_lift_foldl _ (pLift_letters h5) (prep_pid (n := hnsData.n))
     rw [one_mul] at this
     exact this
   · have hj5 : j = 5 := by omega
     subst hj5
-    have e := getElem!_push_size (FAData.pLift.map fun lw =>
+    have e := KS.PK.push_getElem!_eq (FAData.pLift.map fun lw =>
       lw.foldl (fun acc l => pcomp hnsData.n acc c3Arrs[l - 1]!) (pid hnsData.n))
       (pword hnsData.n hStrongArr (pinvs hnsData.n hStrongArr) FAData.pKernel)
     rw [hmsz] at e
@@ -652,12 +651,6 @@ theorem rep_conj
   rw [mul_smul, mul_smul]
   exact this
 
-theorem prep_of_peq_left {n : ℕ} {t u : Array ℕ} {g : Perm (Fin n)} (h : peq n t u = true)
-    (ht : PRep n t g) : PRep n u g := fun x => by
-  have := allBelowN_spec h x.2
-  rw [beq_iff_eq] at this
-  rw [← this, ht x]
-
 theorem natWord_witness
     {hw : List ℤ} {k : ℕ} {ρa νa : List ℕ} (hk1 : 1 ≤ k) (hk4 : k ≤ 4)
     (hlet : plettersOK 17 hw = true)
@@ -668,8 +661,8 @@ theorem natWord_witness
     natWord hw = permOfArr 12 (natArr ρa) * tripleNat k * (permOfArr 12 (natArr ρa))⁻¹ := by
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hρ := prep_permOfArr h2
-  have hA := prep_of_peq_left h1 (prep_natWord hlet)
-  have hB := prep_of_peq_left h3
+  have hA := HNOddCore.prep_of_peq_left h1 (prep_natWord hlet)
+  have hB := HNOddCore.prep_of_peq_left h3
     (prep_pcomp (prep_pcomp hρ.1 (prep_tripleArr ⟨m, by omega⟩)) hρ.2)
   exact PRep.unique hA hB
 

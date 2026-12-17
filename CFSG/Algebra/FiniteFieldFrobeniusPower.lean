@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ChevAutTorusNum
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_pow_apply_eq_of_orderOf_eq_prime {F : Type} [Field F] [Finite F] 
       hq hf hK σ
   have hστ : σ = τ ^ e := by
     ext x
-    rw [CFSG.LieType.Chevalley.ringAut_pow_apply_of_frobenius hτ e x]
+    rw [pow_apply_eq_pow_of_frobenius hτ e x]
     exact hσe x
   have hord : f / Nat.gcd f e = p := by
     rw [← hσord, hστ, orderOf_pow, hτord]

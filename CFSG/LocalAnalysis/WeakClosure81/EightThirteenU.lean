@@ -10,17 +10,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mem_normalizer_conjClosure_of_mem_normalizer {V K : Subgroup G} {t : G}
-    (htV : t ∈ Subgroup.normalizer (V : Set G))
-    (htK : t ∈ Subgroup.normalizer (K : Set G)) :
-    t ∈ Subgroup.normalizer (conjClosure V K : Set G) := by
-  have hS : t ∈ Subgroup.normalizer {x : G | ∃ h ∈ K, ∃ z ∈ V, h * z * h⁻¹ = x} := by
-    refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-    obtain ⟨h, hh, z, hz, rfl⟩ := hn
-    exact ⟨t * h * t⁻¹, (Subgroup.mem_normalizer_iff.mp htK h).1 hh,
-      t * z * t⁻¹, (Subgroup.mem_normalizer_iff.mp htV z).1 hz, by group⟩
-  exact Subgroup.normalizer_le_normalizer_closure _ hS
-
 theorem Sit813.faithful {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H T i A L K) :
     A ⊓ centralizer (uGrp V K : Set G) = ⊥ ∧
       ∀ a ∈ A, a ≠ 1 →
@@ -84,7 +73,7 @@ theorem Sit813.faithful {V H T A L K : Subgroup G} {i : ℕ} (h : Sit813 V H T i
         rw [h3]
         exact h2
       have htU : t ∈ normalizer (uGrp V K : Set G) :=
-        mem_normalizer_conjClosure_of_mem_normalizer htV htK
+        mem_normalizer_conjClosure_of_mem_normalizer_A htV htK
       have hkU : k ∈ normalizer (uGrp V K : Set G) :=
         le_normalizer_conjClosure V K hk
       have hktU : k * t ∈ normalizer (uGrp V K : Set G) :=

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSec59
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bSection
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitHS7KProper
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -27,15 +28,6 @@ theorem isPComponent_subgroupOf_top_iff {K : Subgroup G} :
     exact hz
   · intro hx
     exact ⟨⟨x, mem_top x⟩, hx, rfl⟩
-
-omit [Finite G] in
-theorem centralizer_bot : centralizer ((⊥ : Subgroup G) : Set G) = ⊤ := by
-  rw [eq_top_iff]
-  intro g _
-  rw [mem_centralizer_iff]
-  intro x hx
-  rw [SetLike.mem_coe, mem_bot] at hx
-  rw [hx, one_mul, mul_one]
 
 omit [Finite G] in
 theorem exists_isPComponent_of_le_pLayer {L : Subgroup G} (hL : L ≤ pLayer G 2) (hne : L ≠ ⊥) :
@@ -71,7 +63,7 @@ theorem nonempty_fusionZStar_equiv_of_isPComponent (h : Hyp59 H) {G' : Type*} [G
     rw [h.oddCore_eq_bot, inf_bot_eq] at h1
     exact (map_eq_bot_iff_of_injective _ M.subtype_injective).mp h1
   have : IsSimpleGroup ↥M := hMF ▸ hsimple
-  have hZ : center ↥M = ⊥ := B5a.center_eq_bot_of_isSimpleGroup' hMc.1
+  have hZ : center ↥M = ⊥ := Quasithin.SmithD37.center_eq_bot_b hMc.1
   have hZs : Open.fusionZStar ↥M = ⊥ := by
     rw [eq_bot_iff]
     intro l hl
@@ -107,7 +99,7 @@ theorem exists_isPComponent_centralizer_secB0 :
   have hA : IsPGroup 2 ((zpowers h.a).subgroupOf Y) := hza.comap_subtype
   have hcA : centralizer (((zpowers h.a).subgroupOf Y : Subgroup ↥Y) : Set ↥Y) =
       (centralizer ({h.a} : Set X) ⊓ Y).subgroupOf Y := by
-    rw [B5a.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
+    rw [StandardSubgroupAPI.centralizer_subgroupOf (zpowers_le.mpr haY), centralizer_zpowers_eq,
       inf_subgroupOf_right]
   have hJ0Y : h.secJ0 y ≤ Y := (h.secJ0_le y).trans inf_le_right
   have hJA : (h.secJ0 y).subgroupOf Y ≤
@@ -202,8 +194,8 @@ theorem sectionData_of_secCond (hc : h.SecCond y) (hSyl : h.SecSylow y) : h.Sect
   obtain ⟨h', -, -, -, -, -, -, eK, eJ, hOJ, hOK, hconj, hinner, -, eT, -⟩ :=
     exists_hyp59_section hc.mem_P hc.not_mem_T hc.sq_mem_T hc.Q_le hc.mem_normalizer_Q hSyl
   refine ⟨h.secQuot y, inferInstance, inferInstance, h', eT, eK, eJ, hOK, hOJ, hconj, hinner,
-    fun ⟨e⟩ => ?_, fun hKP => HSFLit.HS7.kProper_quotient_catalog
-      (HSFLit.HS7.kProper_quotient_catalog (HSFLit.HS7.kProper_subgroup_catalog hKP _) _) _⟩
+    fun ⟨e⟩ => ?_, fun hKP => OddQuot.kProper_quotient
+      (OddQuot.kProper_quotient (HSFLit.HS7.kProper_subgroup_catalog hKP _) _) _⟩
   obtain ⟨M, hMC, hM, eM⟩ := exists_isPComponent_centralizer_of_hyp59 h' e
   exact ⟨h.secB0 y, M, h.isPGroup_secB0 y, hMC, hM, eM⟩
 
@@ -214,15 +206,15 @@ theorem sectionData_of_normal (hBP : h.P ≤ normalizer (h.B : Set X)) (hx2 : h.
     h.exists_hyp59_of_normal hBP hx2
   refine ⟨X ⧸ pPrimeCore 2 X, inferInstance, inferInstance, h', eT, eK, eJ, fun _ => eK',
     fun _ => eJ', hconj, hinner, fun ⟨e⟩ => ?_,
-    fun hKP => HSFLit.HS7.kProper_quotient_catalog hKP _⟩
+    fun hKP => OddQuot.kProper_quotient hKP _⟩
   have hJne : h.J ≠ ⊥ := by
     intro hbot
     have hnt := B5a.nontrivial_of_isPComponent_subgroupOf h.J_le h.isPComponent_J
     rw [hbot] at hnt
     exact not_nontrivial (⊥ : Subgroup X) hnt
   obtain ⟨M, hM⟩ := B5a.exists_isPComponent_of_le_pLayer (B5a.J_le_pLayer h) hJne
-  refine ⟨⊥, M, IsPGroup.of_bot, by rw [B5a.centralizer_bot]; exact le_top, ?_, ?_⟩
-  · rw [B5a.centralizer_bot]
+  refine ⟨⊥, M, IsPGroup.of_bot, by rw [centralizer_bot]; exact le_top, ?_, ?_⟩
+  · rw [centralizer_bot]
     exact B5a.isPComponent_subgroupOf_top_iff.mpr hM
   · have hO := OddQuot.not_two_dvd_card_ker (H := X)
     have h3 := OddQuot.isPComponent_map (QuotientGroup.mk' (pPrimeCore 2 X)) hO le_top

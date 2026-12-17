@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8TwoBasic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_posUnipotent_of_mem_borelGroup_card_two
     rw [torusGroup, Subgroup.closure_eq_bot_iff]
     rintro _ ⟨⟨i, t⟩, rfl⟩
     have ht : t = 1 :=
-      Units.ext ((E8.eq_zero_or_eq_one_of_card_two_e8 hK (t : K)).resolve_left t.ne_zero)
+      Units.ext ((eq_zero_or_eq_one_of_card hK (t : K)).resolve_left t.ne_zero)
     subst ht
     show torusElt τ K i 1 ∈ ({1} : Set (ModGL τ K))
     rw [torusElt_one]
@@ -182,13 +183,6 @@ theorem coeff_eq_zero_of_commute_neg_mem
   · rw [← e]
     exact hcomm
 
-theorem wordProd_smul_eq_foldr
-    (ω : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (coxeterSystem τ).wordProd ω • v = ω.foldr (reflect τ) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 @[expose] noncomputable def e7WordElt
     (ω : List (Fin Tag.E7.rank)) : adjointGroup .E7 K :=
   ⟨(ω.map fun i => weylElt .E7 K i 1).prod, list_prod_mem fun _ hx => by
@@ -215,7 +209,7 @@ theorem coeff_smul_eq_of_commute_word
     refine congrArg List.prod (List.map_congr_left fun σ hσ => ?_)
     simp only [Function.comp_apply]
     rw [hn, CFSG.RankThree.Chevalley.list_prod_weylElt_conj_pinnedX_of_charTwo ω (hF σ hσ).1 (c σ),
-      wordProd_smul_eq_foldr]
+      HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     show pinnedX τ K (act σ) (c σ) = pinnedX τ K (act σ) (c (act (act σ)))
     rw [show act (act σ) = σ from hinv σ hσ]
   have hw : (F.map fun σ => pinnedX τ K σ (c σ)).prod =
@@ -249,7 +243,7 @@ theorem wordProd_comm_framePt
       refine List.map_congr_left fun σ hσ => ?_
       simp only [Function.comp_apply]
       rw [hn, CFSG.RankThree.Chevalley.list_prod_weylElt_conj_pinnedX_of_charTwo ω (hF σ hσ) 1,
-        wordProd_smul_eq_foldr]
+        HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     rw [e]
     exact (classD4_frame_prod_perm hτ hF horth hperm.symm fun _ => (1 : K)).symm
   calc n * P = n * P * n⁻¹ * n := by group
@@ -373,7 +367,7 @@ theorem eq_one_or_eq_of_coeffs
   rcases F.eq_nil_or_concat with rfl | ⟨L, σ₀, rfl⟩
   · exact Or.inl (by simp)
   have hσ₀ : σ₀ ∈ L.concat σ₀ := by simp
-  rcases E8.eq_zero_or_eq_one_of_card_two_e8 hK (c σ₀) with h0 | h1
+  rcases eq_zero_or_eq_one_of_card hK (c σ₀) with h0 | h1
   · refine Or.inl (List.prod_eq_one fun x hx => ?_)
     obtain ⟨σ, hσ, rfl⟩ := List.mem_map.1 hx
     rw [hc σ hσ σ₀ hσ₀, h0, pinnedX_zero]

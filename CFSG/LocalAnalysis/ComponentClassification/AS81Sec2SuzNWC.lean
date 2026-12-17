@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2P
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQO
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Cz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -44,12 +47,12 @@ variable {G : Type} [Group G] [Finite G] {A R : Subgroup G} {g : G} {E F T₀ Q 
   orderOf_z := hQ.order
   Q := Q.subgroupOf (centralizer ({z} : Set G))
   normal := (normal_subgroupOf_iff_le_normalizer hQ.Q_le_centralizer).mpr hCN
-  extraspecial := CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     (subgroupOfEquivOfLe hQ.Q_le_centralizer).symm hQ.q8.1
   centralizer_le := hQ.centralizer_subgroupOf_le h24 h26 h212 h216 hO hCN
   le_of_normal := fun P hPn hP2 x hx =>
     hQ.le_Q_of_isPGroup h24 h26 h212 h216 hO hCN (hP2.map _) (map_subtype_le P)
-      (Sec2.le_normalizer_map_subtype hPn) ⟨x, hx, rfl⟩
+      (le_normalizer_map_subtype_of_normal hPn) ⟨x, hx, rfl⟩
 
 theorem exists_conj_mem_Q_ne (h212 : Step212) (hQ : Sec2Q G A R g E F T₀ Q u y z) :
     ∃ n : G, n * z * n⁻¹ ∈ Q ∧ n * z * n⁻¹ ≠ z := by
@@ -81,7 +84,7 @@ theorem exists_conj_mem_Q_ne (h212 : Step212) (hQ : Sec2Q G A R g E F T₀ Q u y
   have hw1 : w ≠ 1 := fun h => hwz (h ▸ one_mem _)
   have hwne : w ≠ z := fun h => hwz (h ▸ mem_zpowers z)
   obtain ⟨n, -, hn⟩ := exists_conj_eq_of_card_sixteen hF.base.hyp.standard.1 hS.type hS.odd
-    inf_le_right (AS76b.IsElemAbelian.mono hF.elemE inf_le_left) hEA16 hzEA
+    inf_le_right (IsElemAbelian.mono hF.elemE inf_le_left) hEA16 hzEA
     (mem_inf.mp hw).1 hz1 hw1
   exact ⟨n, hn ▸ (mem_inf.mp hw).2, hn ▸ hwne⟩
 
@@ -95,7 +98,7 @@ theorem suzL34Data (h212 : Step212) (hQ : Sec2Q G A R g E F T₀ Q u y z) : SuzL
     fun r hr hr1 c hc => ?_⟩
   rw [← AS76b.normalizer_centralizer_eq hstd]
   exact RankTwoSporadic.mem_normalizer_of_commute_of_tightlyEmbedded
-    (AS76b.tightlyEmbedded_centralizer hstd) (hF.sylowR.le hr) hr1 (hF.elemR.2 r hr)
+    (standardComponentIsStandard.tightlyEmbedded_centralizer hstd) (hF.sylowR.le hr) hr1 (hF.elemR.2 r hr)
     (mem_centralizer_singleton_iff.mp hc)
 
 theorem isSporadic_suz' [IsSimpleGroup G] (h24 : Step24) (h26 : Step26) (h212 : Step212)
@@ -120,13 +123,13 @@ theorem isSporadic_suz' [IsSimpleGroup G] (h24 : Step24) (h26 : Step26) (h212 : 
     hQ.M_le_normalizer.trans hQ.normalizer_le_centralizer
   have h1 : Nat.card (sec2M Q (sec2T E T₀)) =
       Nat.card Q * Nat.card (timmesfeldOmega qMinus) := by
-    have h := Sec2.card_eq_card_inf_ker_mul_card_map' ρ ⊤
+    have h := card_eq_mul_card_map ρ ⊤
     rw [top_inf_eq, ← MonoidHom.range_eq_map, hrange, hρker, Subgroup.card_top,
       Nat.card_congr (subgroupOfEquivOfLe hQM).toEquiv] at h
     exact h
   have h2 : Nat.card (sec2M Q (sec2T E T₀)) =
       Nat.card Q * Nat.card (((sec2M Q (sec2T E T₀)).subgroupOf S.M).map S.ρ) := by
-    have h := Sec2.card_eq_card_inf_ker_mul_card_map' S.ρ
+    have h := card_eq_mul_card_map S.ρ
       ((sec2M Q (sec2T E T₀)).subgroupOf S.M)
     have e : (sec2M Q (sec2T E T₀)).subgroupOf S.M ⊓ S.ρ.ker = S.Q := by
       rw [S.ker_ρ]

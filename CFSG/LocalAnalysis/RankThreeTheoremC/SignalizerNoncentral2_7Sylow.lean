@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerNoncentral2_7Rank
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
 public import CFSG.Open.GLBDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,7 +50,7 @@ theorem sylow_or_fused : IsSylowOf p (R P U) (centralizer ({u} : Set G)) ∨
   have hne : R P U ≠ R' := fun h => hsyl (h ▸ hR'syl)
   have hlt : R P U < R' := lt_of_le_of_ne hRR' hne
   have hgrow : R P U < R' ⊓ normalizer ((R P U : Subgroup G) : Set G) :=
-    pGroup_proper_subgroup_lt_internal_normalizer p hprime R' (R P U) hR'syl.isPGroup hlt
+    pgroup_normalizer_strict_growth p hprime R' (R P U) hR'syl.isPGroup hlt
   set N : Subgroup G := normalizer ((R P U : Subgroup G) : Set G) with hNdef
   set S₁ : Subgroup G := R' ⊓ N with hS₁def
   have hS₁p : IsPGroup p S₁ := hR'syl.isPGroup.to_inf_left

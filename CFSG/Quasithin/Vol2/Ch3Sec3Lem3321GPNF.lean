@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321GP
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -130,7 +133,7 @@ theorem exists_inner_of_DH (h : Hyp331 G T M L D)
     apply hout
     intro t ht
     obtain ⟨u, hu, k, hk, -⟩ := hψT t ht
-    rcases mult_z2_cases k with rfl | rfl
+    rcases zmodTwo_cases k with rfl | rfl
     · rw [xiHom_mk, map_one, mul_one] at hk
       obtain ⟨y, hy⟩ := hα u
       refine ⟨y, y.2, fun x hx => ?_⟩
@@ -155,7 +158,7 @@ theorem exists_inner_of_DH (h : Hyp331 G T M L D)
     exact h2.symm
   have hdich : ∀ x ∈ T, x ∈ S ∨ x * t₀⁻¹ ∈ S := by
     intro x hx
-    rcases mult_z2_cases (ψ ⟨x, hTH hx⟩).right with h1 | h1
+    rcases zmodTwo_cases (ψ ⟨x, hTH hx⟩).right with h1 | h1
     · exact Or.inl ((hmemS x hx).2 h1)
     · right
       have hy := T.mul_mem hx (T.inv_mem ht₀)
@@ -218,7 +221,7 @@ theorem exists_inner_of_DH (h : Hyp331 G T M L D)
     · intro hx
       have h1 := key d⁻¹ (D.inv_mem hd) _ hx
       simpa [mul_assoc] using h1
-  have ht₀S : t₀ ∉ S := fun h1 => W3D.ofAdd_one_ne (hψt₀.symm.trans ((hmemS t₀ ht₀).1 h1))
+  have ht₀S : t₀ ∉ S := fun h1 => ofAdd_one_ne_one (hψt₀.symm.trans ((hmemS t₀ ht₀).1 h1))
   exact ⟨S, hST, hTS, hTLS, hQS, hconj, ⟨t₀, ht₀, ht₀S, u₀, hu₀, hact, hdich⟩, hDS⟩
 
 end Inner

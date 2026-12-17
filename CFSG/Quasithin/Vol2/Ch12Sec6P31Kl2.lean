@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -141,13 +142,6 @@ private theorem kl2_statedSLquot_surjective (K : Type) [Field K] :
     Function.Surjective (kl2_statedSLquot K) :=
   QuotientGroup.mk'_surjective _
 
-private theorem kl2_isPerfect_statedSL_three (K : Type) [Field K] :
-    Group.IsPerfect ↥(StatedSL 3 K) := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3) le_rfl
-  exact Group.IsPerfect.ofSurjective (f := (specialLinearGroupEquivStatedSL 3 K).toMonoidHom)
-    (specialLinearGroupEquivStatedSL 3 K).surjective
-
 private theorem kl2_ker_statedSLquot_le_center (K : Type) [Field K] :
     (kl2_statedSLquot K).ker ≤ Subgroup.center ↥(StatedSL 3 K) := by
   intro x hx
@@ -179,7 +173,7 @@ private theorem kl2_nonempty_mulEquiv_statedSL_three {X : Type} [Group X] {K : T
     (hker : q.ker = Subgroup.center X) (h3 : Nat.card (Subgroup.center X) = 3) :
     Nonempty (X ≃* ↥(StatedSL 3 K)) := by
   have := hX
-  have := kl2_isPerfect_statedSL_three K
+  have := B513N.perfect_statedSL3 K
   have hq3 : Nat.card q.ker = 3 := by rw [hker, h3]
   have hkey := kl2_ker_hopfLift_eq q hq hker.le (kl2_statedSLquot K)
     (kl2_statedSLquot_surjective K) (kl2_ker_statedSLquot_le_center K) e hq3

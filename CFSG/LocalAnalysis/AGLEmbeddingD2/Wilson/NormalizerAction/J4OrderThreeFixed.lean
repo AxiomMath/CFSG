@@ -1,7 +1,11 @@
 module
 
 public import CFSG.Sporadic.Schreier.J4SRank
-public import Certificates.Certificate12601
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.J4Count.KFacts
+import Certificates.Kernel.SporSch.J4S.Fix3
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4FixedData
 
 public noncomputable section
 
@@ -30,7 +34,7 @@ theorem vecMul_rowsMatrix (X : Array ℕ) (v : ℕ) :
   rw [toVecD_vecMulRows, ← Fin.sum_univ_eq_sum_range
     (fun i => if v.testBit i then toVecD 112 X[i]! j else 0) 112, Matrix.vecMul, dotProduct]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [toVecD_apply, SmallF2.rowsMatrix, Matrix.of_apply, ← getElem!_eq_getD']
+  rw [toVecD_apply, SmallF2.rowsMatrix, Matrix.of_apply, ← KS.SporSch.J4B.get!_eq]
   split_ifs <;> simp
 
 theorem three_le_finrank_ker {M : Matrix (Fin 112) (Fin 112) (ZMod 2)}
@@ -92,7 +96,7 @@ theorem finrank_ker_transpose_add_rank (M : Matrix (Fin 112) (Fin 112) (ZMod 2))
   have h := LinearMap.finrank_range_add_finrank_ker (Matrix.mulVecLin Mᵀ)
   rw [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at h
   have e : (Mᵀ).rank = M.rank := Matrix.rank_transpose M
-  rw [Matrix.rank] at e
+  rw [← Matrix.finrank_range_mulVecLin] at e
   omega
 
 theorem rank_le_of_fix3OK {X vs : Array ℕ} (h : fix3OK X vs = true) :
@@ -106,9 +110,6 @@ theorem rank_le_of_rep {g : J} {P : Pair} {vs : Array ℕ} (hg : Rep Sp φ g P)
   rw [← hg.2.2.1]
   exact rank_le_of_fix3OK h
 
-theorem q3Fix_eq : q3FixOK Q3GenPairs = true :=
-  Certificates.certificate12601
-
 theorem R3E_J4_elements_of_order_three_have_rank_at_most_109 :
     ∀ g : J, orderOf g = 3 →
       (((g : GL (Fin 112) (ZMod 2)) : Matrix (Fin 112) (Fin 112) (ZMod 2)) - 1).rank ≤ 109 := by
@@ -117,12 +118,12 @@ theorem R3E_J4_elements_of_order_three_have_rank_at_most_109 :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hP : IsPGroup 3 (Subgroup.zpowers g) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h3, pow_one])
-  obtain ⟨c, hc⟩ := exists_conj_mem_sylow (Sylow.ofCard Q3 card_Q3_sylow_J) hP
+  obtain ⟨c, hc⟩ := Schreier.Tits.exists_conj_mem_sylow (Sylow.ofCard Q3 card_Q3_sylow_J) hP
   rw [Sylow.coe_ofCard] at hc
-  obtain ⟨k, hk, hke⟩ := mem_Q3_iff.1 hc
+  obtain ⟨k, hk, hke⟩ := CertificateChecks.KernelJ4Count.mem_Q3_iff'.1 hc
   have hk0 : k ≠ 0 := by
     rintro rfl
-    rw [q3Elt_zero] at hke
+    rw [CertificateChecks.KernelJ4Count.q3Elt_zero'] at hke
     have : g = 1 := by
       have e : g = c⁻¹ * (c * g * c⁻¹) * c := by group
       rw [e, ← hke]; group
@@ -130,7 +131,7 @@ theorem R3E_J4_elements_of_order_three_have_rank_at_most_109 :
     omega
   rw [← rank_conj c g, ← hke]
   refine rank_le_of_rep (vs := q3FixVecs[k - 1]!) (rep_q3PairK k hk) ?_
-  have h := q3Fix_eq
+  have h := CertificateChecks.KernelSporSch.J4Fix3.q3FixOK_true
   unfold q3FixOK at h
   have := List.all_eq_true.1 h (k - 1) (List.mem_range.2 (by omega))
   rwa [Nat.sub_add_cancel (Nat.pos_of_ne_zero hk0)] at this

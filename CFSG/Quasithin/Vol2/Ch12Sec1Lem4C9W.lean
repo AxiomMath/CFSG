@@ -43,7 +43,7 @@ theorem exists_component_cW (hFF : LemH9FF4) (hA21 : AsA21SQTKSection) (h51 : As
         Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ≃* CFSG.Blueprint.NativeSporadic.Carrier .He)) := by
   set H := T₀ ⊔ X ⊔ T with hH
   have hTH : T ≤ H := le_sup_right
-  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo c.S.ctx.hyp.sylow hTH
+  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo c.S.ctx.hyp.sylow hTH
   have hO2 := c.pCoreOf_ne_bot_H hFF hX
   have hXH : X ≤ H := le_sup_right.trans (le_sup_left : T₀ ⊔ X ≤ H)
   obtain ⟨P, hPX, hP3, hP9⟩ := hX.sylow

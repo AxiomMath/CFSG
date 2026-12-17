@@ -3,7 +3,6 @@ module
 
 public import Certificates.Kernel.KDenseP.TwoPoint.Base
 public import Certificates.Kernel.KDenseP.ReplayN
-public import CFSG.Certificates.Kernel.KDenseP.TwoPoint.MonoAll
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
 import Certificates.Kernel.KDenseP.MonoTabL
 public import CFSG.Certificates.Kernel.KDenseP.TwoPoint.MonoEChk0

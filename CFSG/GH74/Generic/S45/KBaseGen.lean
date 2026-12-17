@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Generic.S45.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -13,35 +17,10 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-theorem map_centralizer_equiv (e : G ≃* H) (R : Subgroup G) :
-    (centralizer (R : Set G)).map e.toMonoidHom =
-      centralizer ((R.map e.toMonoidHom : Subgroup H) : Set H) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨r, hr, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hy r hr
-    show e r * e y = e y * e r
-    rw [← map_mul, ← map_mul, h]
-  · intro hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    show e.symm x ∈ centralizer (R : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hr
-    have h := Subgroup.mem_centralizer_iff.1 hx (e r) ⟨r, hr, rfl⟩
-    apply e.injective
-    simpa using h
-
 theorem card_centralizer_equiv (e : G ≃* H) (R : Subgroup G) :
     Nat.card ↥(centralizer ((R.map e.toMonoidHom : Subgroup H) : Set H)) =
       Nat.card ↥(centralizer (R : Set G)) := by
-  rw [← map_centralizer_equiv e R, Subgroup.card_map_of_injective e.injective]
-
-theorem card_normalizer_equiv (e : G ≃* H) (R : Subgroup G) :
-    Nat.card ↥(normalizer ((R.map e.toMonoidHom : Subgroup H) : Set H)) =
-      Nat.card ↥(normalizer (R : Set G)) := by
-  rw [← Subgroup.map_equiv_normalizer_eq R e, Subgroup.card_map_of_injective e.injective]
+  rw [← map_centralizer_subgroup e R, Subgroup.card_map_of_injective e.injective]
 
 end Transport
 
@@ -93,16 +72,8 @@ theorem KBase.of_mulEquiv {G H : Type} [Group G] [Group H] [Finite G] [Finite H]
       simpa using h2
     · rw [← hRR', Subgroup.card_map_of_injective e.injective]
       exact hcard
-    · rw [← hRR', card_normalizer_equiv e (R' : Subgroup G), card_centralizer_equiv e (R' : Subgroup G)]
+    · rw [← hRR', card_normalizer_map e (R' : Subgroup G), card_centralizer_equiv e (R' : Subgroup G)]
       exact hNC
-
-theorem comm_of_sq_eq_one {K : Type*} [Group K] {x y : K} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y * (x * y) = 1) : x * y = y * x := by
-  have h1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right hxy).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [h1, h2]
 
 theorem kBase_of_data {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K) (hAut : AutTwoInner K)
     (t : K) (ht : orderOf t = 2) (hconj : ∀ x : K, orderOf x = 2 → ∃ g : K, g * x * g⁻¹ = t)
@@ -176,7 +147,7 @@ theorem kBase_of_data {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K) (hA
     rw [h3, h1]
     group
   · exact hR8
-  · have h1 := card_normalizer_equiv (MulAut.conj g) (R : Subgroup K)
+  · have h1 := card_normalizer_map (MulAut.conj g) (R : Subgroup K)
     rw [hRS] at h1
     have h2 := card_centralizer_equiv (MulAut.conj g) (R : Subgroup K)
     rw [hRS, hSC] at h2

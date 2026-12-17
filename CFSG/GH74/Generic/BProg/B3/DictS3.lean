@@ -5,6 +5,7 @@ public import CFSG.GH74.Generic.BProg.B3.DictCommon
 public import CFSG.GH74.Generic.BProg.B3.DictS3Adm
 public import CFSG.GH74.Generic.BProg.B3.DictS3Nbr
 public import CFSG.GH74.Generic.BProg.B1.PilotS3
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem dictS3J_proved : DictS3J := by
   have hIwq : IsQuasisimple ↥Iw := hnd.comp_w.1.isQuasisimple
   have hyIw : y ∈ Iw := hnd.Iv_le hnd.y_Iv
   have hIwP : IsPCompIn 2 (centralizer ({x} : Set G)) Iw :=
-    S3.isPCompIn_of_subnormal_block hIwC hnd.comp_w.1.2.2 hIwq
+    S45.diag_isPCompIn hIwC hnd.comp_w.1.2.2 hIwq
   have hmin : ∀ (z : G) (L : Subgroup (CentralizerBar z)), G2Pair z L → d2 ↥K ≤ d2 ↥L :=
     fun z L hp => (hmax.2 z L hp).1
   have hd7 : d2 ↥K = 7 := d2_eq_seven_of_shapeS3 hset.comp hset.g2 hset.shape
@@ -37,8 +38,8 @@ theorem dictS3J_proved : DictS3J := by
     obtain ⟨⟨p', f', hp', hp2', hq5', hmodel'⟩, -⟩ := hset.shape
     refine ⟨p', f', hp', hp2', by omega, ?_⟩
     rcases hmodel' with hm | hm
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK'.symm hm)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eK'.symm hm)
+    · exact Or.inl (LieModel.of_mulEquiv eK'.symm hm)
+    · exact Or.inr (LieModel.of_mulEquiv eK'.symm hm)
   have hxIw : x ∉ Iw := by
     intro hxI
     have h1 : xbar x ∈ S3.imgBar x Iw := S3.mem_imgBar.2 ⟨⟨x, hxC⟩, hxI, rfl⟩

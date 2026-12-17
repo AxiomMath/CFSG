@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23HePsi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -9,26 +10,6 @@ namespace CFSG.ComponentClassification.GSThmB.CF23L34
 open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier
 open CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.CatFactsL4U4
 open CFSG.ComponentClassification.CatFactsL4U4.OutInv CFSG.ComponentClassification.GrSLit.L34Facts
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] [Finite G] {X : Subgroup G} {k : G}
-    (hk : ∀ y ∈ X, k * y * k⁻¹ ∈ X) : k ∈ normalizer (X : Set G) := by
-  have hpow : ∀ n : ℕ, ∀ y ∈ X, k ^ n * y * (k ^ n)⁻¹ ∈ X := by
-    intro n
-    induction n with
-    | zero => intro y hy; simpa using hy
-    | succ n ih =>
-      intro y hy
-      have := ih _ (hk y hy)
-      rw [pow_succ]
-      simpa [mul_assoc] using this
-  rw [mem_normalizer_iff]
-  intro y
-  refine ⟨hk y, fun hy => ?_⟩
-  have h1 := hpow (orderOf k - 1) _ hy
-  have h2 : k ^ (orderOf k - 1) * k = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos k), pow_orderOf_eq_one]
-  rw [eq_inv_of_mul_eq_one_left h2, inv_inv] at h1
-  simpa [mul_assoc] using h1
 
 variable {H : Type} [Group H] [Finite H] {h : Hyp52 H} (hKa : conjugate h.K h.a = h.K)
 
@@ -70,7 +51,7 @@ theorem mem_normalizer_of_comm {k : ↥h.K}
     mem_centralizerIn.2 ⟨hιP _, (comm_iff_of_ident hKa hιinj hαN hια _).1 hk⟩
   have hnorm := Subgroup.normal_of_index_eq_two index_hjJ
   have hkW : (k : H) ∈ h.W := K_le_W h k.2
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hsup : (GSLit.fixedLayer h.J h.B ⊔ oddCoreIn h.W).map (MulAut.conj (k : H)).toMonoidHom ≤
       GSLit.fixedLayer h.J h.B ⊔ oddCoreIn h.W := by
@@ -99,11 +80,11 @@ theorem mem_normalizer_of_comm {k : ↥h.K}
         simp [hj']
       show (MulAut.conj (k : H)) j ∈ _
       rw [MulAut.conj_apply, hsplit]
-      exact mul_mem (mem_sup_left hj₀B) (mem_sup_right ⟨_, hoW, rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_left hj₀B) (Subgroup.mem_sup_right ⟨_, hoW, rfl⟩)
     · rintro _ ⟨o, ⟨o', ho', rfl⟩, rfl⟩
       have hc : (⟨(k : H), hkW⟩ : ↥h.W) * o' * (⟨(k : H), hkW⟩ : ↥h.W)⁻¹ ∈ pPrimeCore 2 ↥h.W :=
         (pPrimeCore_normal (p := 2) (G := ↥h.W)).conj_mem o' ho' _
-      refine mem_sup_right ⟨_, hc, ?_⟩
+      refine Subgroup.mem_sup_right ⟨_, hc, ?_⟩
       rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       simp
   have := hsup ⟨y, hy, rfl⟩

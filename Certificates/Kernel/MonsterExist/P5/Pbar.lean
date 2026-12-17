@@ -16,8 +16,6 @@ theorem pmat_zero : pmat 0 = 1 := by decide +kernel
 
 theorem walk_pw : ∀ j : Fin 81, walk (pw j) 0 = j := by decide +kernel
 
-theorem tb_eq : ∀ i j : Fin 81, tb i j = walk (pw j) i := tb_walk
-
 theorem tb_inv : ∀ i : Fin 81, ∃ j : Fin 81, tb i j = 0 := by
   rw [tb_eq_tbF]
   decide +kernel

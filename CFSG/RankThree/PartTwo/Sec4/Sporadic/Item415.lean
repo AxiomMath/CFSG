@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2UT
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,31 +17,6 @@ open scoped commutatorElement Pointwise
 section Transport
 
 variable {G G' : Type} [Group G] [Group G']
-
-theorem inSubgroup_pCore_map (φ : G ≃* G') (H : Subgroup G) :
-    (inSubgroup (CFSG.pCore 2) H).map φ.toMonoidHom =
-      inSubgroup (CFSG.pCore 2) (H.map φ.toMonoidHom) := by
-  rw [inSubgroup, inSubgroup,
-    ← CFSG.pCore_map_iso 2 (H.equivMapOfInjective φ.toMonoidHom φ.injective), Subgroup.map_map,
-    Subgroup.map_map]
-  rfl
-
-theorem map_centralizer_singleton (φ : G ≃* G') (a : G) :
-    (centralizer ({a} : Set G)).map φ.toMonoidHom = centralizer ({φ a} : Set G') := by
-  ext y
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [commute_iff_eq] at hx ⊢
-    rw [← map_mul, ← map_mul, hx]
-  · intro hy
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply, hy]
-
-theorem zpowers_map (φ : G ≃* G') (a : G) :
-    zpowers (φ a) = (zpowers a).map φ.toMonoidHom :=
-  (MonoidHom.map_zpowers φ.toMonoidHom a).symm
 
 theorem normalizer_zpowers_map (φ : G ≃* G') (a : G) :
     normalizer ((zpowers (φ a) : Subgroup G') : Set G') =
@@ -81,14 +59,14 @@ theorem PtA.map (φ : G ≃* G') {a : G} (h : PtA a) : PtA (φ a) := by
   have hN := normalizer_zpowers_map φ a
   refine ⟨⟨(MulEquiv.subgroupCongr hN).trans
     ((N.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e)⟩, ?_, ?_⟩
-  · rw [hN, ← inSubgroup_pCore_map, ← map_equiv_normalizer_eq, ← inSubgroup_pCore_map, h2]
+  · rw [hN, ← Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, ← map_equiv_normalizer_eq, ← Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, h2]
   · set ψ := MulAut.congr φ
     have hmem := Set.mem_image_of_mem (fun X : Subgroup (MulAut G) => X.map ψ.toMonoidHom) h3
     rw [image_maxInvariantPiSubgroups] at hmem
     have eX : ((inSubgroup (CFSG.pCore 2) N).map (MulAut.conj : G →* MulAut G)).map
         ψ.toMonoidHom = (inSubgroup (CFSG.pCore 2) (normalizer
           ((zpowers (φ a) : Subgroup G') : Set G'))).map (MulAut.conj : G' →* MulAut G') := by
-      rw [← map_map_conj, inSubgroup_pCore_map, ← hN]
+      rw [← map_map_conj, Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, ← hN]
     have eA : (N.map (MulAut.conj : G →* MulAut G)).map ψ.toMonoidHom =
         (normalizer ((zpowers (φ a) : Subgroup G') : Set G')).map
           (MulAut.conj : G' →* MulAut G') := by
@@ -151,10 +129,10 @@ theorem Pt5.map (φ : G ≃* G') {P A : Subgroup G} (h : Pt5 P A) :
           φ.toMonoidHom = S.map φ.toMonoidHom ⊓ centralizer
             ((P.map φ.toMonoidHom ⊓ centralizer (P.map φ.toMonoidHom : Set G') :
               Subgroup G') : Set G') := by
-      rw [Subgroup.map_inf _ _ _ φ.injective, map_equiv_centralizer_eq, map_inf_centralizer]
+      rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_tri, map_inf_centralizer]
     have h2 : ∀ c : G, (inSubgroup (CFSG.pCore 2) (centralizer ({c} : Set G))).map
         φ.toMonoidHom = inSubgroup (CFSG.pCore 2) (centralizer ({φ c} : Set G')) := fun c => by
-      rw [inSubgroup_pCore_map, map_centralizer_singleton]
+      rw [Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, lmap_centralizer]
     have := congrArg (fun s : Set G => (φ.toMonoidHom : G → G') '' s) hprod
     simp only [Set.image_mul, ← Subgroup.coe_map, h1, h2] at this
     exact this
@@ -178,14 +156,14 @@ theorem mem_nine_map (φ : G ≃* G') {P : Subgroup G} {C : Subgroup G'}
   obtain ⟨hCP, h9⟩ := hC
   refine ⟨?_, by rw [Subgroup.card_map_of_injective φ.symm.injective, h9]⟩
   have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hCP
-  rwa [map_symm_map] at this
+  rwa [map_symm_map_mulEquiv] at this
 
 theorem Pt123.map (φ : G ≃* G') {P : Subgroup G} (h : Pt123 P) :
     Pt123 (P.map φ.toMonoidHom) := by
   obtain ⟨⟨hH, ⟨eQ⟩⟩, h2, h3⟩ := h
   obtain ⟨hw, hext, ⟨eZ⟩⟩ := h3 _ rfl
   set e := P.equivMapOfInjective φ.toMonoidHom φ.injective
-  refine ⟨⟨⟨CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv e hH.1,
+  refine ⟨⟨⟨PartOne.FixedRank36.isExtraspecialPGroup_of_equiv e hH.1,
     by rw [← Nat.card_congr e.toEquiv]; exact hH.2.1,
     by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact hH.2.2⟩,
     ⟨(quotNormalizerCongr φ P).symm.trans eQ⟩⟩, ?_, ?_⟩
@@ -195,7 +173,7 @@ theorem Pt123.map (φ : G ≃* G') {P : Subgroup G} (h : Pt123 P) :
     · rw [← map_equiv_normalizer_eq]
       exact mem_map_of_mem _ hx
     · have := congrArg (fun C : Subgroup G => C.map φ.toMonoidHom) hxB
-      simp only [map_map_symm, conjugate_map] at this
+      simp only [StandardType.GGRootNorm.map_map_symm, conjugate_map] at this
       exact this
   · intro Z' hZ'
     rw [← map_inf_centralizer] at hZ'
@@ -209,8 +187,8 @@ theorem Pt123.map (φ : G ≃* G') {P : Subgroup G} (h : Pt123 P) :
       have := congrArg (fun C : Subgroup G => C.map φ.toMonoidHom) (hw _ hg')
       simp only [conjugate_map, φ.apply_symm_apply] at this
       exact this
-    · rw [← map_equiv_centralizer_eq]
-      exact isExtOf_of_mulEquiv ((centralizer ((P ⊓ centralizer (P : Set G) : Subgroup G) :
+    · rw [← map_centralizer_tri]
+      exact Sec19.Step1914MoreProof.isExtOf_of_mulEquiv' ((centralizer ((P ⊓ centralizer (P : Set G) : Subgroup G) :
         Set G)).equivMapOfInjective φ.toMonoidHom φ.injective).symm hext
 
 end Transport
@@ -316,7 +294,7 @@ theorem pt45_map {G G' : Type} [Group G] [Group G'] (φ : G ≃* G') {P : Subgro
       Pt4 (P.map φ.toMonoidHom) A ∧ Pt5 (P.map φ.toMonoidHom) A := by
   intro A hA
   obtain ⟨h4, h5⟩ := h _ (mem_nine_map φ hA)
-  have e : (A.map φ.symm.toMonoidHom).map φ.toMonoidHom = A := map_map_symm φ A
+  have e : (A.map φ.symm.toMonoidHom).map φ.toMonoidHom = A := StandardType.GGRootNorm.map_map_symm φ A
   exact ⟨e ▸ h4.map φ, e ▸ h5.map φ⟩
 
 end CFSG.RankThree.PartTwo.Sec4.Sporadic.J2

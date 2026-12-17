@@ -10,13 +10,13 @@ open Equiv Equiv.Perm Subgroup CFSG.ABGLocalTools
 
 theorem eq_zpow_of_commute_p456_p123 {σ : Perm (Fin 7)} (h1 : Commute σ p456)
     (h2 : Commute σ p123) : ∃ a b : ℤ, σ = p456 ^ a * p123 ^ b := by
-  have hrest : ∀ x, x ∉ p456.support → x ∉ p123.support → σ x = x := by
+  have hrest : ∀ x, x ∉ p456.supportFinset → x ∉ p123.supportFinset → σ x = x := by
     intro x hx1 hx2
-    have h0 : ∀ y : Fin 7, y ∉ p456.support → y ∉ p123.support → y = 0 := by decide
+    have h0 : ∀ y : Fin 7, y ∉ p456.supportFinset → y ∉ p123.supportFinset → y = 0 := by decide
     obtain ⟨hs1, -⟩ := (p456_isThreeCycle.isCycle.commute_iff).mp h1
     obtain ⟨hs2, -⟩ := (p123_isThreeCycle.isCycle.commute_iff).mp h2
-    have a1 : σ x ∉ p456.support := fun h => hx1 ((hs1 x).mp h)
-    have a2 : σ x ∉ p123.support := fun h => hx2 ((hs2 x).mp h)
+    have a1 : σ x ∉ p456.supportFinset := fun h => hx1 ((hs1 x).mp h)
+    have a2 : σ x ∉ p123.supportFinset := fun h => hx2 ((hs2 x).mp h)
     exact (h0 _ a1 a2).trans (h0 x hx1 hx2).symm
   exact eq_zpow_mul_zpow_of_commute p456_isThreeCycle p123_isThreeCycle disjoint_p456_p123 hrest
     h1 h2
@@ -57,8 +57,8 @@ theorem inOmega_mul (hco : AltCoords 7 A B ψA ψB)
     {g g' : G} (hg : InOmega ψA ψB g) (hg' : InOmega ψA ψB g') : InOmega ψA ψB (g * g') := by
   obtain ⟨k₁, hk₁, i, j, rfl⟩ := hg
   obtain ⟨k₂, hk₂, a, b, rfl⟩ := hg'
-  have hwN := hN (mem_sup_left (le_normalizer (w_mem ψA)))
-  have hvN := hN (mem_sup_right (le_normalizer (v_mem ψB)))
+  have hwN := hN (Subgroup.mem_sup_left (le_normalizer (w_mem ψA)))
+  have hvN := hN (Subgroup.mem_sup_right (le_normalizer (v_mem ψB)))
   set c := w ψA ^ i * v ψB ^ j with hc
   have hcN : c ∈ normalizer ((centralizer (A : Set G) ⊓ centralizer (B : Set G) :
       Subgroup G) : Set G) := mul_mem (zpow_mem hwN i) (zpow_mem hvN j)
@@ -219,7 +219,7 @@ theorem inOmega_of_mem [Finite G] (hco : AltCoords 7 A B ψA ψB)
     apply (actPerm_eq_one_iff ψA (Or.inr le_rfl) ⟨c, hcNA⟩).mp
     rw [hactc, hπ'1, map_one]
   have hxN : xx ∈ normalizer ((centralizer (A : Set G) ⊓ centralizer (B : Set G) :
-      Subgroup G) : Set G) := hN (mem_sup_left (le_normalizer (x_mem ψA)))
+      Subgroup G) : Set G) := hN (Subgroup.mem_sup_left (le_normalizer (x_mem ψA)))
   have hu' : (MulAut.conj xx⁻¹) (u ψA) = w ψA := by
     rw [MulAut.conj_apply, ← x_mul_w, ← hxx]
     group

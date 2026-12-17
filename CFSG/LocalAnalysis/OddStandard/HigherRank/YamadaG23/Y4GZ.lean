@@ -96,21 +96,6 @@ theorem y4_conj_omega1 {U : Subgroup G} {y x : G} (hy : ∀ u ∈ U, y * u * y�
     rw [show y * a⁻¹ * y⁻¹ = (y * a * y⁻¹)⁻¹ by group]
     exact Subgroup.inv_mem _ ha
 
-theorem y4_conj_cen {U : Subgroup G} {y x : G} (hy : y ∈ normalizer (U : Set G))
-    (hx : x ∈ cen U) : y * x * y⁻¹ ∈ cen U := by
-  rw [cen, Subgroup.mem_inf] at hx ⊢
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hy x).mp hx.1, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro u hu
-  have hyinv : y⁻¹ ∈ normalizer (U : Set G) := (normalizer (U : Set G)).inv_mem hy
-  have hu' : y⁻¹ * u * y ∈ U := by
-    simpa using (Subgroup.mem_normalizer_iff.mp hyinv u).mp hu
-  have hcomm := hx.2 (y⁻¹ * u * y) hu'
-  have h := congrArg (fun z => y * z * y⁻¹) hcomm
-  rw [show y * ((y⁻¹ * u * y) * x) * y⁻¹ = u * (y * x * y⁻¹) by group,
-    show y * (x * (y⁻¹ * u * y)) * y⁻¹ = (y * x * y⁻¹) * u by group] at h
-  exact h
-
 @[expose] def y4Zmod (Q N : Subgroup G) (hN : Q ≤ normalizer (N : Set G)) : Subgroup G where
   carrier := {x | x ∈ Q ∧ ∀ y ∈ Q, ⁅x, y⁆ ∈ N}
   mul_mem' := by

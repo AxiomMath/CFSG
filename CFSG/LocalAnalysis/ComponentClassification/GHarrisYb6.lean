@@ -1,7 +1,7 @@
 module
 
-public import Certificates.Certificate22606
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisYb1
+import Certificates.Kernel.Census.Small.C22606
 
 public noncomputable section
 
@@ -12,26 +12,6 @@ open CFSG Subgroup SCert CFSG.ABGLocalTools
 theorem SCert.SE.pow_eight : ∀ s : SE, s ^ 8 = 1 := by decide +kernel
 
 theorem SCert.SE.t_predE_predF : predE (invRep 1) ∧ predF (invRep 1) := by decide
-
-theorem SCert.SE.I1E : ∀ e₁ e₂ : SE, predE e₁ → predE e₂ →
-    e₁ * invRep 1 = invRep 1 * e₁ → e₂ * invRep 1 = invRep 1 * e₂ → ¬ predF e₁ → ¬ predF e₂ →
-      predF (e₁⁻¹ * e₂) :=
-  Certificates.certificate22606.1
-
-theorem SCert.SE.I2E : ∀ e₁ e₂ : SE, predE e₁ → predE e₂ →
-    e₁ * invRep 1 ≠ invRep 1 * e₁ → e₂ * invRep 1 ≠ invRep 1 * e₂ →
-      e₁⁻¹ * e₂ * invRep 1 = invRep 1 * (e₁⁻¹ * e₂) :=
-  Certificates.certificate22606.2.1
-
-theorem SCert.SE.I1F : ∀ e₁ e₂ : SE, predF e₁ → predF e₂ →
-    e₁ * invRep 1 = invRep 1 * e₁ → e₂ * invRep 1 = invRep 1 * e₂ → ¬ predE e₁ → ¬ predE e₂ →
-      predE (e₁⁻¹ * e₂) :=
-  Certificates.certificate22606.2.2.1
-
-theorem SCert.SE.I2F : ∀ e₁ e₂ : SE, predF e₁ → predF e₂ →
-    e₁ * invRep 1 ≠ invRep 1 * e₁ → e₂ * invRep 1 ≠ invRep 1 * e₂ →
-      e₁⁻¹ * e₂ * invRep 1 = invRep 1 * (e₁⁻¹ * e₂) :=
-  Certificates.certificate22606.2.2.2
 
 variable {Y : Type} [Group Y] [Finite Y]
 
@@ -149,7 +129,7 @@ theorem centralizes_E_of_odd {p : Y} (hp : p ∈ D.Y1)
       have := hV1' _ (hE _ he) hmem
       rw [show D.toG e₀ = p⁻¹ * (p * D.toG e₀ * p⁻¹) * p by group, this]
       exact hmem
-    have hu := SE.I1E e₀ e₁ he₀ he₁ ((hct e₀).mp het) ((hct e₁).mp (by
+    have hu := CertificateChecks.KernelCensus.C22606.part1 e₀ e₁ he₀ he₁ ((hct e₀).mp het) ((hct e₁).mp (by
       rw [he₁e]; exact (hconj_t _).mpr het)) (fun h => heF ((D.toG_mem_F_iff).mpr h)) he₁F
     have huE : SE.predE (e₀⁻¹ * e₁) := SE.Esub.mul_mem (SE.Esub.inv_mem he₀) he₁
     refine eq_of_conj_mul_fixed (u := D.toG (e₀⁻¹ * e₁)) ?_ ?_ hodd
@@ -161,7 +141,7 @@ theorem centralizes_E_of_odd {p : Y} (hp : p ∈ D.Y1)
   · exact hCE e he het
   obtain ⟨e₀, rfl, he₀⟩ := hEmem e he
   obtain ⟨e₁, he₁e, he₁⟩ := hEmem _ (hE _ he)
-  have hu := SE.I2E e₀ e₁ he₀ he₁ (fun h => het ((hct e₀).mpr h)) (fun h => het (by
+  have hu := CertificateChecks.KernelCensus.C22606.part2 e₀ e₁ he₀ he₁ (fun h => het ((hct e₀).mpr h)) (fun h => het (by
     have h' := (hct e₁).mpr h
     rw [he₁e] at h'
     exact (hconj_t _).mp h'))
@@ -240,7 +220,7 @@ theorem centralizes_F_of_odd {p : Y} (hp : p ∈ D.Y1)
       have := hV1' _ hmem (hE _ he)
       rw [show D.toG e₀ = p⁻¹ * (p * D.toG e₀ * p⁻¹) * p by group, this]
       exact hmem
-    have hu := SE.I1F e₀ e₁ he₀ he₁ ((hct e₀).mp het) ((hct e₁).mp (by
+    have hu := CertificateChecks.KernelCensus.C22606.part3 e₀ e₁ he₀ he₁ ((hct e₀).mp het) ((hct e₁).mp (by
       rw [he₁e]; exact (hconj_t _).mpr het)) (fun h => heF ((D.toG_mem_E_iff).mpr h)) he₁F
     have huE : SE.predF (e₀⁻¹ * e₁) := SE.Fsub.mul_mem (SE.Fsub.inv_mem he₀) he₁
     refine eq_of_conj_mul_fixed (u := D.toG (e₀⁻¹ * e₁)) ?_ ?_ hodd
@@ -252,7 +232,7 @@ theorem centralizes_F_of_odd {p : Y} (hp : p ∈ D.Y1)
   · exact hCE e he het
   obtain ⟨e₀, rfl, he₀⟩ := hEmem e he
   obtain ⟨e₁, he₁e, he₁⟩ := hEmem _ (hE _ he)
-  have hu := SE.I2F e₀ e₁ he₀ he₁ (fun h => het ((hct e₀).mpr h)) (fun h => het (by
+  have hu := CertificateChecks.KernelCensus.C22606.part4 e₀ e₁ he₀ he₁ (fun h => het ((hct e₀).mpr h)) (fun h => het (by
     have h' := (hct e₁).mpr h
     rw [he₁e] at h'
     exact (hconj_t _).mp h'))

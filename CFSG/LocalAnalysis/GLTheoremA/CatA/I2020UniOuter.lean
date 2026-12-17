@@ -12,6 +12,8 @@ public import CFSG.NumberTheory.OddPowAddSubOne
 public import CFSG.Algebra.FiniteFieldFrobeniusPower
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormDeterminant
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma52
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -51,7 +53,7 @@ private theorem ordProj_lieOrderNumerator_PSU_pow {Q p n : ℕ} (hQ : 3 ≤ Q) (
       (b := ∏ i ∈ Finset.Icc 2 n,
         (if Even i then (Q ^ p) ^ i - 1 else (Q ^ p) ^ i + 1)) 2
       (pow_ne_zero _ (by positivity)) (prod_PSU_ne_zero (Nat.one_lt_pow hp1 hQ1)),
-      ordProj_two_eq_one_of_odd ((hQodd.pow).pow), one_mul, ordProj_two_prod]
+      ordProj_two_of_odd ((hQodd.pow).pow), one_mul, ordProj_two_prod]
     exact fun i hi => by
       split_ifs with he
       · exact Nat.sub_ne_zero_of_lt
@@ -66,7 +68,7 @@ private theorem ordProj_lieOrderNumerator_PSU_pow {Q p n : ℕ} (hQ : 3 ≤ Q) (
     rw [Nat.ordProj_mul (a := Q ^ (n * (n - 1) / 2))
       (b := ∏ i ∈ Finset.Icc 2 n, (if Even i then Q ^ i - 1 else Q ^ i + 1)) 2
       (pow_ne_zero _ (by positivity)) (prod_PSU_ne_zero hQ1),
-      ordProj_two_eq_one_of_odd (hQodd.pow), one_mul, ordProj_two_prod]
+      ordProj_two_of_odd (hQodd.pow), one_mul, ordProj_two_prod]
     exact fun i hi => by
       split_ifs with he
       · exact Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (by simp at hi; omega) hQ1)
@@ -324,7 +326,7 @@ theorem i2020UniOuter : I2020UniOuter := by
       rw [hQeq]
       refine hdvdR.trans ?_
       have hr1 : 1 ≤ q ^ (f / p) := Nat.one_le_pow _ _ hq.pos
-      rw [CFSG.RankThree.PartOne.SEITZ3.sq_sub_one_eq_mul hr1]
+      rw [sq_sub_one_eq_3a hr1]
       exact dvd_mul_right _ _
     exact hdvdQ.trans (Nat.sub_one_dvd_pow_sub_one _ _)
   have hD : ∀ α : MulAut (primeFormP h (idGram K n)),
@@ -346,7 +348,7 @@ theorem i2020UniOuter : I2020UniOuter := by
   have hsn : IsSubnormal J J₁ := by
     have h1 := hJ.2.1.inf_of_le hJ₁C
     rwa [inf_eq_left.2 hJle] at h1
-  have hJne : J ≠ ⊥ := CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ
+  have hJne : J ≠ ⊥ := GLTheoremB.MovingAround.glaPComponent_ne_bot' hJ
   have hJeq : J = J₁ := (hsn.eq_bot_or_eq_of_isSimpleGroup hJ₁s).resolve_left hJne
   rw [hJeq]
   have hJ₁card : Nat.card J₁ = Nat.card J₀ := Subgroup.card_map_of_injective γ.injective

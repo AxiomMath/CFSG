@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate450230
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Elements
+import Certificates.Kernel.RouteP.Geom.Dist
+public import Certificates.Data.RouteP.Geom
 
 public section
 
@@ -29,9 +30,6 @@ theorem GeomFacts.of_geomOKAt {gs objs ms : Array Table} {trees : Array CFSG.Per
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
 
-theorem geomOK_eq_true : geomOK () = true :=
-  Certificates.certificate450230
-
 @[irreducible] def gTrees : Array CFSG.Perm.Native.Tree := geomTrees (genTabs ())
 
 @[irreducible] def gLab : Table := geomLab gTrees
@@ -44,6 +42,6 @@ theorem geomOK_eq_true : geomOK () = true :=
 theorem geomFacts :
     GeomFacts (genTabs ()) objTabs (mTabs ()) gTrees gLab gWords gA1Tree := by
   unfold gA1Tree gWords gLab gTrees
-  exact GeomFacts.of_geomOKAt geomOK_eq_true
+  exact GeomFacts.of_geomOKAt CertificateChecks.KernelRouteP.geomOK_true
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Geom

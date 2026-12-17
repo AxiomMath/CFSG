@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7M00
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Sect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 theorem rLayer_le_exactLayer (hΩ : Q3T7M.HM Ω) {c : G} (hc2 : c * c = 1) :
     rLayer Ω c ≤ ExactLayer.exactLayer Ω c := by
-  have hc2' : IsPGroup 2 (Subgroup.zpowers c) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hc2
+  have hc2' : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_two_zpowers_of_sq hc2
   unfold rLayer
   refine iSup₂_le fun R hR => iSup_le fun hRc => ?_
   obtain ⟨J, hJΩ, hRJ⟩ := exists_isSylow2In_of_mem_RSet hR

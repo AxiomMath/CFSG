@@ -37,7 +37,7 @@ theorem exists_mul_self_eq_b : ∃ y ∈ D.B₀ ⊔ D.B₁, y * y = D.b := by
   obtain ⟨y₀, hy₀, hy₀2⟩ := D.exists_mul_self_eq_b₀
   have hy₁ : D.s * y₀ * D.s⁻¹ ∈ D.B₁ := D.conj_s_mem_B₁ hy₀
   have hc : y₀ * (D.s * y₀ * D.s⁻¹) = (D.s * y₀ * D.s⁻¹) * y₀ := D.B₀_comm_B₁ y₀ hy₀ _ hy₁
-  refine ⟨y₀ * (D.s * y₀ * D.s⁻¹), mul_mem (mem_sup_left hy₀) (mem_sup_right hy₁), ?_⟩
+  refine ⟨y₀ * (D.s * y₀ * D.s⁻¹), mul_mem (Subgroup.mem_sup_left hy₀) (Subgroup.mem_sup_right hy₁), ?_⟩
   calc y₀ * (D.s * y₀ * D.s⁻¹) * (y₀ * (D.s * y₀ * D.s⁻¹))
       = y₀ * ((D.s * y₀ * D.s⁻¹) * y₀) * (D.s * y₀ * D.s⁻¹) := by group
     _ = y₀ * (y₀ * (D.s * y₀ * D.s⁻¹)) * (D.s * y₀ * D.s⁻¹) := by rw [hc]

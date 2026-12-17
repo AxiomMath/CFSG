@@ -23,7 +23,7 @@ theorem ggQ2_prop898_m_ge_five {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
   have hcard_le : Nat.card Bs ≤ 3 * Nat.card B := hS.1.1.2.1.2.2.1
   have hBpow := hS.1.1.1.2.2.2.2.2.2.1.1.2.1
   have h4 := hS.1.1.1.2.2.2.2.2.1.2.2.2
-  obtain ⟨m, hm⟩ := IsPGroup.exists_card_eq (isPGroup_of_isElemAbelian hBs)
+  obtain ⟨m, hm⟩ := IsPGroup.exists_card_eq (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs)
   have hstrict : B < Bs := by
     rcases lt_or_eq_of_le hBle with h | h
     · exact h
@@ -57,17 +57,6 @@ theorem ggQ2_prop898_m_ge_five {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs :
       ∀ m : ℕ, Nat.card Bs = p ^ m → Even m →
         ∀ (V : Type) [AddCommGroup V] [Module (ZMod p) V] (ι : Additive ↥Bs ≃+ V),
           ¬ GGOrthType ((ggReflGp p Bs).map (ggLin (p := p) ι))
-
-private theorem ggWAutP_transvectionFree {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) (hNT : GGNoTransvection p Bs) :
-    TransvectionFree ((ggAutomizer ⊤ Bs).map (ggLin (p := p) ι)) := by
-  rintro g hg ⟨u, ψ, hu, hψ, hψu, hgv⟩
-  rw [Subgroup.mem_map] at hg
-  obtain ⟨φ, hφ, rfl⟩ := hg
-  obtain ⟨k, -, hkN, hkφ⟩ := mem_ggAutomizer_iff.mp hφ
-  exact hNT φ ⟨k, Subgroup.mem_top k, hkN, hkφ⟩
-    (ggIsTransvection_of_apply ι hu hψ hψu hgv)
 
 private theorem ggWAutP_reflGp_map {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]

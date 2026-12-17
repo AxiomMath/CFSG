@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81I.Section9.LowDimSection.Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open Matrix MatrixGroups Subgroup
 
 variable {P : (S : Type) → [Group S] → Prop}
-
-private theorem bijective_of_isSimpleGroup {A S : Type*} [Group A] [Group S] [IsSimpleGroup A]
-    [Nontrivial S] (ψ : A →* S) (hψ : Function.Surjective ψ) : Function.Bijective ψ := by
-  refine ⟨?_, hψ⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
-  · exact (MonoidHom.ker_eq_bot_iff ψ).1 h
-  · exfalso
-    obtain ⟨s, hs⟩ := exists_ne (1 : S)
-    obtain ⟨a, rfl⟩ := hψ s
-    exact hs (MonoidHom.mem_ker.1 (h ▸ mem_top a))
 
 theorem SimpleSectionsIn.specialLinearGroup_of_projective {n F : Type*} [Fintype n]
     [DecidableEq n] [Field F]
@@ -96,7 +87,7 @@ private theorem isLowDimSimpleSection_of_top (q : ℕ) [Fact q.Prime] (hq : q �
       ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; omega)
     let ψ' : PSL(2, ZMod q) →* S := ψ.comp (topEquiv).symm.toMonoidHom
     have hψ' : Function.Surjective ψ' := hψ.comp (topEquiv).symm.surjective
-    exact Or.inl ⟨(MulEquiv.ofBijective ψ' (bijective_of_isSimpleGroup ψ' hψ')).symm⟩
+    exact Or.inl ⟨(MulEquiv.ofBijective ψ' (bijective_of_surjective_hom_of_simple ψ' hψ')).symm⟩
 
 theorem pslTwoLowDimSections_of (hD : DicksonPSLTwo) (q : ℕ) [Fact q.Prime] (hq : q ≠ 2) :
     SimpleSectionsIn (IsLowDimSimpleSection q) PSL(2, ZMod q) := by
@@ -111,7 +102,7 @@ theorem pslTwoLowDimSections_of (hD : DicksonPSLTwo) (q : ℕ) [Fact q.Prime] (h
     let ψ' : alternatingGroup (Fin 5) →* S := ψ.comp e.symm.toMonoidHom
     have hψ' : Function.Surjective ψ' := hψ.comp e.symm.surjective
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨(MulEquiv.ofBijective ψ' (bijective_of_isSimpleGroup ψ' hψ')).symm⟩))))
+      ⟨(MulEquiv.ofBijective ψ' (bijective_of_surjective_hom_of_simple ψ' hψ')).symm⟩))))
 
 theorem gLTwoLowDimSections_of (hD : DicksonPSLTwo) : GLTwoLowDimSections := fun q _ hq =>
   ((pslTwoLowDimSections_of hD q hq).specialLinearGroup_of_projective).generalLinearGroup_of_special

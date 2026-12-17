@@ -3,7 +3,9 @@ module
 public import Certificates.Kernel.MonsterExist.ShortKey.Defs
 public import Aesop.BuiltinRules
 public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.Defs.PartialOrder
 public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Basic
@@ -14,6 +16,8 @@ public import Std.Tactic.BVDecide.Normalize.BitVec
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -260,14 +264,6 @@ theorem and_top {c : ℕ} : c &&& 2 ^ (W - 1) = 2 ^ (W - 1) ↔ c.testBit (W - 1
       simp [h]
     · simp [hi]
 
-theorem xor_eq_zero_iff' {a b : ℕ} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg (· ^^^ b) h
-    simpa [Nat.xor_assoc] using this
-  · rintro rfl
-    exact Nat.xor_self a
-
 theorem absentL_iff {n v d : ℕ} (hW : 0 < W) (hv : v < 2 ^ (W * n))
     (hl : ∀ k < n, laneW W v k < 2 ^ (W - 1)) (hd : d < 2 ^ (W - 1)) :
     absentL W n v d = true ↔ ∀ k < n, laneW W v k ≠ d := by
@@ -315,7 +311,7 @@ theorem absentL_iff {n v d : ℕ} (hW : 0 < W) (hv : v < 2 ^ (W * n))
   rw [and_top, testBit_top hW (hc k hk)]
   have h1 : 2 ^ (W - 1) ≤ y k + 2 ^ (W - 1) - 1 ↔ y k ≠ 0 := by omega
   rw [h1, hy]
-  exact not_congr xor_eq_zero_iff'
+  exact not_congr Nat.xor_eq_zero_iff
 
 end CertificateChecks.MonsterExist.ShortKey
 

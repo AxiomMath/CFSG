@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.LocalQTCovEqns
 import CFSG.Certificates.Kernel.MonsterB.Co2MatSound
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
 import CFSG.Certificates.Kernel.LocalQTBaseWProved
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -54,7 +55,7 @@ omit hpA hpB in
 private theorem eltsH_fwd_pg (l : Nat) (p : Fin 3850) :
     pg 12 (mask 12) (Bool.rec (motive := fun _ => Nat) B A (Nat.beq l 0)) ((gen l)⁻¹ p) = p := by
   have h := rep_genArr l ((gen l)⁻¹ p)
-  rw [← eltsH_gen_unpack hA hB l, CFSG.KS.Raw.Orb.unpack_get ((gen l)⁻¹ p).2] at h
+  rw [← eltsH_gen_unpack hA hB l, SporSch.unpack_getT ((gen l)⁻¹ p).2] at h
   rw [h, Equiv.Perm.coe_inv, Equiv.apply_symm_apply]
 
 private theorem eltsH_inv_pg (l : Nat) (p : Fin 3850) :
@@ -66,13 +67,13 @@ private theorem eltsH_ptI :
     ∀ (wd : List Nat) (p : Fin 3850), covPtI 12 (mask 12) Ai Bi wd p = ((wordP wd)⁻¹ p : ℕ) := by
   intro wd
   induction wd with
-  | nil => intro p; simp [wordP, covPtI]
+  | nil => intro p; simp -implicitDefEqProofs [wordP, covPtI]
   | cons l wd ih =>
     intro p
     change strictN (pg 12 (mask 12) (Bool.rec (motive := fun _ => Nat) Bi Ai (Nat.beq l 0)) p)
       (covPtI 12 (mask 12) Ai Bi wd) = _
     rw [CFSG.KS.PF.strictN_eqP, eltsH_inv_pg hA hB hpA hpB l p, ih]
-    simp [wordP, mul_inv_rev, Equiv.Perm.mul_apply]
+    simp -implicitDefEqProofs [wordP, mul_inv_rev, Equiv.Perm.mul_apply]
 
 private theorem eltsH_ptX (D : CH) :
     ∀ (u : List Nat), (∀ l ∈ u, l < 3) → ∀ p : Fin 3850,
@@ -148,7 +149,7 @@ private theorem eltsH_map_base {f g : Nat → Nat}
 
 private theorem eltsH_isInv {t : Array Nat} {g : Equiv.Perm (Fin 3850)}
     (ht : CFSG.Monster.B.Co2.Rep 3850 t g) : isInvA 3850 t (invCand 3850 t) = true :=
-  CFSG.KC.LQT.Cov.Perm.isInvA_of_rep ht (CFSG.KC.LQT.Cov.Perm.rep_invCand ht)
+  Raw.isInvA_of_rep ht (CFSG.KC.LQT.Cov.Perm.rep_invCand ht)
 
 private theorem eltsH_good_base {D : CH} {TG TB : List (List Nat)} {w m Ai Bi : Nat}
     {FR : List (List (List Nat))} (h : goodH D TG TB w m Ai Bi FR = true) :
@@ -256,11 +257,11 @@ theorem covHA_sound {cs : List Char} {D : CH} (hp : parseH cs = some D)
       obtain ⟨-, htd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt htlt
       obtain ⟨-, hbd⟩ := CFSG.KC.LQT.Cov.Perm.getD_dflt hblt
       have htA : (ofCH D).tgtA[3 * v + i]! = D.tgt.getD (3 * v + i) D.nV := by
-        rw [show (ofCH D).tgtA = D.tgt.toArray from rfl, CFSG.KC.LQT.Cov.Perm.arr_get, ← htd]
+        rw [show (ofCH D).tgtA = D.tgt.toArray from rfl, arr_get, ← htd]
       have hbA : (ofCH D).backA[3 * v + i]! = D.back.getD (3 * v + i) D.nV := by
-        rw [show (ofCH D).backA = D.back.toArray from rfl, CFSG.KC.LQT.Cov.Perm.arr_get, ← hbd]
+        rw [show (ofCH D).backA = D.back.toArray from rfl, arr_get, ← hbd]
       have hfo : fo i = (⟨i, hi⟩ : Fin 3) := by
-        simpa using (fo_val (⟨i, hi⟩ : Fin 3))
+        simpa using (QuasithinUnique.Ch1.M22Cover.fo_val (⟨i, hi⟩ : Fin 3))
       have hxi : (ofCH D).x ⟨i, hi⟩ = wordP (getK D.xw i []) := by
         rw [CFSG.KC.LQT.Cov.Parse.getK_getD]
         change wordP ((ofCH D).xwOf ⟨i, hi⟩) = _
@@ -283,7 +284,7 @@ theorem covHA_sound {cs : List Char} {D : CH} (hp : parseH cs = some D)
         exact (CFSG.Monster.B.Co2.eqA_iff (hrep htlt) (CFSG.Monster.B.Co2.rep_compA (hrep hv)
           (hx _))).2 hel
       · rw [hbA, ← hbd, show (ofCH D).tgtA = D.tgt.toArray from rfl,
-          CFSG.KC.LQT.Cov.Perm.arr_get, beq_iff_eq]
+          arr_get, beq_iff_eq]
         exact Nat.eq_of_beq_eq_true hback
     · intro u hu v hv
       by_cases huv : u < v

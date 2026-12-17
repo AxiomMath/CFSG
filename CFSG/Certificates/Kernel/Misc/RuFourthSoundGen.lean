@@ -20,6 +20,11 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
 public import CFSG.Sporadic.Presentation.Common
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -51,64 +56,10 @@ open CFSG.Monster.B.Co2 (toLetters)
 
 private theorem gc_eq : gc = 3 := rfl
 
-private theorem and_true_of {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
 private theorem not_true_of {b : Bool} (h : b = true → False) : (!b) = true := by
   cases b
   · rfl
   · exact absurd rfl h
-
-private theorem eq_false_of_bIf {c : Bool}
-    (h : Bool.rec (motive := fun _ => Bool) true false c = true) : c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
-
-private theorem beq_eq_nat (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
-private theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-private theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (ht : CFSG.Monster.B.Co2.Rep n t g) : CFSG.Monster.B.Co2.Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
 
 private theorem lettersOK_zword {m : ℕ} (w : List (Fin m × Bool)) :
     CFSG.Monster.B.Co2.Native.lettersOK m (zword w) = true := by
@@ -186,12 +137,12 @@ private theorem ptWord_eq (R RI : ℕ → ℕ) : ∀ (wd : List ℤ) (x : ℕ), 
         pg 14 (mask 14) (letterP R RI (Mathieu.icode z)) (ptWord R RI wd x) := by
       change strictN (ptWord R RI wd x) (fun y => strictN (Mathieu.icode z) (fun c =>
         pg 14 (mask 14) (letterP R RI c) y)) = _
-      rw [Orb.strictN_eq, Orb.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
     have e2 : wordFrom R RI (z :: wd) idP =
         pcomp 16240 14 (mask 14) (letterP R RI (Mathieu.icode z)) (wordFrom R RI wd idP) := by
       change strictN (wordFrom R RI wd idP) (fun T => strictN (Mathieu.icode z) (fun c =>
         pcomp 16240 14 (mask 14) (letterP R RI c) T)) = _
-      rw [Orb.strictN_eq, Orb.strictN_eq]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
     rw [e1, e2, PF.pg_pcomp (by norm_num) hx, ptWord_eq R RI wd x hx]
 
 private theorem ptWord2 {R RI : ℕ → ℕ} {P0 : List ℤ} {τ : Equiv.Perm (Fin 16240)}
@@ -236,7 +187,7 @@ private theorem fix_count {t : Array ℕ} {P : ℕ} {g : Equiv.Perm (Fin 16240)}
   have e : t[i]! = pg 14 (mask 14) P i := by
     rw [ht.apply hi']
     exact (hP ⟨i, hi'⟩).symm
-  rw [e, beq_eq_nat]
+  rw [e, NatBuckets.beqN]
 
 private theorem oneP_facts {R RI : ℕ → ℕ} {P0 : List ℤ} {X k x : ℕ}
     (h : oneP R RI P0 X k x = true) :
@@ -247,16 +198,16 @@ private theorem oneP_facts {R RI : ℕ → ℕ} {P0 : List ℤ} {X k x : ℕ}
   unfold oneP at h
   simp only [Orb.strictB_eq, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  exact ⟨Nat.eq_of_beq_eq_true h1, PF.false_of_beq (eq_false_of_bIf h2), Nat.blt_eq.mp h3,
-    PF.false_of_beq (eq_false_of_bIf h4), Nat.eq_of_beq_eq_true h5⟩
+  exact ⟨Nat.eq_of_beq_eq_true h1, nbeq_ne (MaxD2.bnot_e h2), Nat.blt_eq.mp h3,
+    nbeq_ne (MaxD2.bnot_e h4), Nat.eq_of_beq_eq_true h5⟩
 
 private theorem rep_arr {A : Array (Array ℕ)} {gs : ℕ → Equiv.Perm (Fin 16240)}
     (hAs : gc ≤ A.size) (hA : ∀ i < gc, CFSG.Monster.B.Co2.Rep 16240 A[i]! (gs i))
     (w : List (Fin gc × Bool)) :
     CFSG.Monster.B.Co2.Rep 16240 (wordArr 16240 A (zword w)) (wordIn gc gs (zword w)) :=
   CFSG.Monster.B.Co2.rep_wordA (S := A) (Sinv := A.map (invCand 16240)) hA (fun i hi => by
-    rw [CFSG.Sporadic.Schreier.Tits.getElem!_map_of_lt (by omega)]
-    exact rep_invCand (hA i hi)) _ (lettersOK_zword w)
+    rw [CertificateChecks.KernelOm2.get_map (by omega)]
+    exact Raw.rep_invCand (hA i hi)) _ (lettersOK_zword w)
 
 private noncomputable def oneA (A : Array (Array ℕ)) (Z w : List (Fin gc × Bool)) (n : ℕ) :
     Bool :=
@@ -310,7 +261,7 @@ private theorem one_ok {R RI : ℕ → ℕ} {P0 : List ℤ} {A : Array (Array �
   rw [p4] at r4
   rw [hZ] at rZ
   unfold oneA
-  refine and_true_of (and_true_of (and_true_of (and_true_of (and_true_of (lettersOK_zword _)
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (lettersOK_zword _)
     (lettersOK_zword _)) ?_) ?_) ?_) ?_
   · exact (CFSG.Monster.B.Co2.eqA_iff r8 CFSG.Monster.B.Co2.rep_idA).2 h8
   · exact not_true_of fun e => h4 ((CFSG.Monster.B.Co2.eqA_iff r4 CFSG.Monster.B.Co2.rep_idA).1 e)
@@ -355,7 +306,7 @@ private theorem fourth_core {R RI : ℕ → ℕ} {P0 S0 : List ℤ} {y x₁ x₂
   have hz' : y < 16240 ∧ ptWord R RI P0 (ptWord R RI P0 y) ≠ y := by
     unfold zOK at hz
     simp only [Orb.bAnd_eq, Bool.and_eq_true] at hz
-    exact ⟨Nat.blt_eq.mp hz.1, PF.false_of_beq (eq_false_of_bIf hz.2)⟩
+    exact ⟨Nat.blt_eq.mp hz.1, nbeq_ne (MaxD2.bnot_e hz.2)⟩
   have hτ2 : wordIn gc gs P0 * wordIn gc gs P0 ≠ 1 := by
     intro e
     apply hz'.2
@@ -370,7 +321,7 @@ private theorem fourth_core {R RI : ℕ → ℕ} {P0 S0 : List ℤ} {y x₁ x₂
   have hX2 := prep_word hS hSI (wd := [-2, -1, -3, -1, -3, -1, 3, -2, -1, -3, -1, -3, -1, 3])
     (lettersK_of_letters3 gc_eq.ge _ rfl)
   unfold checkA
-  refine and_true_of (and_true_of (and_true_of (lettersOK_zword _) ?_)
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (lettersOK_zword _) ?_)
     (one_ok hAs' hA' hτ hZ hX1 (congrArg (wordIn gc gs) hW1) h1))
     (one_ok hAs' hA' hτ hZ hX2 (congrArg (wordIn gc gs) hW2) h2)
   exact not_true_of fun e => hτ2 ((CFSG.Monster.B.Co2.eqA_iff rZ CFSG.Monster.B.Co2.rep_idA).1 e)

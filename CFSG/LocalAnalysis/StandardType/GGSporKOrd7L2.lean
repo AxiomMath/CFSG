@@ -203,12 +203,12 @@ private theorem lr2osm_pslTwoArith (q f : ℕ) (hf : f ≠ 0) (h7 : ¬ 7 ∣ f) 
     calc
       (q * (q ^ 2 - 1) * f).factorization 7
           = (q * (q ^ 2 - 1)).factorization 7 + f.factorization 7 := by
-              rw [Nat.factorization_mul hn0 hf, Finsupp.add_apply]
+              rw [Nat.factorization_mul hn0 hf, add_apply]
       _ = (q * (q ^ 2 - 1)).factorization 7 := by rw [h7f, add_zero]
       _ = ((q * (q ^ 2 - 1) / g) * g).factorization 7 := by
               conv_lhs => rw [← Nat.div_mul_cancel hg_dvd]
       _ = (q * (q ^ 2 - 1) / g).factorization 7 + g.factorization 7 := by
-              rw [Nat.factorization_mul hng0 hg0, Finsupp.add_apply]
+              rw [Nat.factorization_mul hng0 hg0, add_apply]
       _ = (q * (q ^ 2 - 1) / g).factorization 7 := by
               rw [Nat.factorization_eq_zero_of_not_dvd h7g, add_zero]
   exact le_of_eq hfac
@@ -225,7 +225,7 @@ theorem ord7Param_PSL_two {p f : ℕ} (hp : p.Prime) (h7 : ¬ 7 ∣ f) : Ord7Par
   have hR : Nat.card R = p ^ f * ((p ^ f) ^ 2 - 1) / Nat.gcd 2 (p ^ f - 1) := by
     have hLie : Nat.card R = CFSG.Open.ordA 1 (p ^ f) :=
       (hmodel.card_eq_lieOrd (by norm_num)).trans rfl
-    rw [hLie, CFSG.GH74.Generic.S3.L3Ord.ordA_one]
+    rw [hLie, ComponentClassification.GSThmB.Cov.ordA_one_formula]
   have hq2 : 2 ≤ p ^ f := by
     have hp2 : 2 ≤ p := hp.two_le
     have hle : p ≤ p ^ f := le_self_pow hp.one_lt.le (by omega)

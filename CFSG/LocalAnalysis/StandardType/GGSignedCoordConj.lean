@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -198,7 +199,7 @@ private theorem conj_mul_map (S : Subgroup (MulAut (Fin n → Multiplicative (ZM
   rw [Subgroup.map_map]
   congr 1
 
-private theorem prod_toAdd_sgnAut (i : Fin n) (f : Fin n → Multiplicative (ZMod p)) :
+public theorem prod_toAdd_sgnAut (i : Fin n) (f : Fin n → Multiplicative (ZMod p)) :
     ∏ j, toAdd (sgnAut i f j) = -∏ j, toAdd (f j) := by
   rw [← Finset.mul_prod_erase Finset.univ (fun j => toAdd (sgnAut i f j))
       (Finset.mem_univ i),
@@ -210,7 +211,7 @@ private theorem prod_toAdd_sgnAut (i : Fin n) (f : Fin n → Multiplicative (ZMo
   rw [h, sgnAut_apply, Function.update_self, toAdd_inv]
   ring
 
-private theorem prod_toAdd_permAut (σ : Equiv.Perm (Fin n))
+public theorem prod_toAdd_permAut (σ : Equiv.Perm (Fin n))
     (f : Fin n → Multiplicative (ZMod p)) :
     ∏ i, toAdd (permAut σ f i) = ∏ i, toAdd (f i) := by
   have h : (fun i => toAdd (permAut σ f i)) = fun i => toAdd (f (σ⁻¹ i)) := by
@@ -219,7 +220,7 @@ private theorem prod_toAdd_permAut (σ : Equiv.Perm (Fin n))
   rw [h]
   exact Equiv.prod_comp σ⁻¹ (fun i => toAdd (f i))
 
-private theorem prod_toAdd_of_isSignedPerm {u : MulAut (Fin n → Multiplicative (ZMod p))}
+public theorem prod_toAdd_of_isSignedPerm {u : MulAut (Fin n → Multiplicative (ZMod p))}
     {π : Equiv.Perm (Fin n)} {ε : Fin n → ZMod p}
     (hu : ∀ f i, toAdd (u f (π i)) = ε i * toAdd (f i))
     (f : Fin n → Multiplicative (ZMod p)) :
@@ -247,7 +248,7 @@ private theorem permAut_swap_mem_coordProdStab (a b : Fin n) :
   intro f
   exact prod_toAdd_permAut (Equiv.swap a b) f
 
-private theorem negTrans_mem_coordProdStab (a b : Fin n) :
+public theorem negTrans_mem_coordProdStab (a b : Fin n) :
     sgnAut a * permAut (Equiv.swap a b) * (sgnAut a)⁻¹ ∈ coordProdStab n p := by
   have h2 : (sgnAut a : MulAut (Fin n → Multiplicative (ZMod p))) * sgnAut a = 1 := by
     simpa [sq] using sgnAut_sq a
@@ -599,7 +600,7 @@ theorem sgnAut_not_mem_coordProdStab (hp : p.Prime) (hp2 : p ≠ 2) (i : Fin n) 
   have h2 : (2 : ZMod p) = 0 := by
     have h1' : (1 : ZMod p) = -1 := h1.symm
     linear_combination h1'
-  exact coord_two_ne_zero hp hp2 h2
+  exact two_ne_zero_zmod hp hp2 h2
 
 end CFSG.StandardType
 

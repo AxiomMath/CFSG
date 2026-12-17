@@ -12,55 +12,6 @@ open CFSG.Quasithin CFSG.Open
 open CFSG.QuasithinUnique
 open scoped commutatorElement
 
-theorem isElemAbelian2_of_fixed_and_quotient {W : Type} [CommGroup W]
-    (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup W} {L : Subgroup (MulAut W)}
-    (hLY : ∀ l ∈ L, ∀ y ∈ Y, l y = y)
-    (hLQ : ∀ l ∈ L, ∀ w : W, l w * w⁻¹ ∈ Y) :
-    CFSG.Quasithin.IsElemAbelian2 L := by
-  have hinv : ∀ w : W, w⁻¹ = w := fun w =>
-    inv_eq_of_mul_eq_one_right (by simpa [pow_two] using hw2 w)
-  have hdisp : ∀ (l : MulAut W) (w : W), l w = (l w * w⁻¹) * w := by
-    intro l w
-    rw [mul_assoc, inv_mul_cancel, mul_one]
-  refine ⟨?_, ?_⟩
-  · intro l hl m hm
-    ext w
-    have hyl : l w * w⁻¹ ∈ Y := hLQ l hl w
-    have hym : m w * w⁻¹ ∈ Y := hLQ m hm w
-    have hly : l (m w * w⁻¹) = m w * w⁻¹ := hLY l hl _ hym
-    have hmy : m (l w * w⁻¹) = l w * w⁻¹ := hLY m hm _ hyl
-    calc
-      (l * m) w = l (m w) := rfl
-      _ = l ((m w * w⁻¹) * w) := by conv_lhs => rw [hdisp m w]
-      _ = l (m w * w⁻¹) * l w := by rw [map_mul]
-      _ = (m w * w⁻¹) * ((l w * w⁻¹) * w) := by
-            conv_lhs => rw [hly, hdisp l w]
-      _ = (m w * w⁻¹) * (l w * w⁻¹) * w := by rw [← mul_assoc]
-      _ = (l w * w⁻¹) * (m w * w⁻¹) * w := by
-            conv_lhs => rw [mul_comm (m w * w⁻¹) (l w * w⁻¹)]
-      _ = (l w * w⁻¹) * ((m w * w⁻¹) * w) := by
-            conv_lhs => rw [mul_assoc]
-      _ = (l w * w⁻¹) * m w := by conv_lhs => rw [← hdisp m w]
-      _ = m (l w * w⁻¹) * m w := by conv_lhs => rw [← hmy]
-      _ = m ((l w * w⁻¹) * w) := by conv_lhs => rw [← map_mul]
-      _ = m (l w) := by conv_lhs => rw [← hdisp l w]
-      _ = (m * l) w := rfl
-  · intro l hl
-    ext w
-    rw [pow_two]
-    have hy : l w * w⁻¹ ∈ Y := hLQ l hl w
-    have hly : l (l w * w⁻¹) = l w * w⁻¹ := hLY l hl _ hy
-    calc
-      (l * l) w = l (l w) := rfl
-      _ = l ((l w * w⁻¹) * w) := by conv_lhs => rw [hdisp l w]
-      _ = l (l w * w⁻¹) * l w := by rw [map_mul]
-      _ = (l w * w⁻¹) * l w := by conv_lhs => rw [hly]
-      _ = w := by
-        rw [mul_assoc, mul_comm (w⁻¹) (l w), ← mul_assoc]
-        rw [show l w * l w = 1 by simpa [pow_two] using hw2 (l w)]
-        rw [one_mul, hinv]
-      _ = (1 : MulAut W) w := rfl
-
 theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
     (hw2 : ∀ w : W, w ^ 2 = 1)
     {G X D : Subgroup (MulAut W)} {s : MulAut W} {Y : Subgroup W} {n : ℕ}
@@ -193,14 +144,14 @@ theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
           left_inv := fun z => by ext; simp
           right_inv := fun v => by ext; simp }
       · rw [mem_fixedSubmodule]
-        have hz : e z.1 = z.1 := mem_fixV_zpowers_iff.mp z.2
+        have hz : e z.1 = z.1 := Quasithin.mem_fixV_zpowers_iff_apply.mp z.2
         have hconv : (hGaloisLinearEquiv hw2 x hx3 hfix e hcomm) (Additive.ofMul z.1) =
             Additive.ofMul (e (Additive.toMul (Additive.ofMul z.1))) := hgapp _
         change (hGaloisLinearEquiv hw2 x hx3 hfix e hcomm) (Additive.ofMul z.1) =
           Additive.ofMul z.1
         rw [hconv]
         simp [hz]
-      · rw [mem_fixV_zpowers_iff]
+      · rw [Quasithin.mem_fixV_zpowers_iff_apply]
         have h := mem_fixedSubmodule.mp v.2
         have hconv : (hGaloisLinearEquiv hw2 x hx3 hfix e hcomm) v.1 =
             Additive.ofMul (e (Additive.toMul v.1)) := hgapp v.1
@@ -231,7 +182,7 @@ theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
         have h := hElem.2 e he
         rwa [pow_two] at h
       have hmem : e w * w⁻¹ ∈ fixV (Subgroup.zpowers e) := by
-        rw [mem_fixV_zpowers_iff]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply]
         calc
           e (e w * w⁻¹) = e (e w) * (e w)⁻¹ := by rw [map_mul, map_inv]
           _ = w * (e w)⁻¹ := by
@@ -250,7 +201,7 @@ theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
         _ = l (d y) := rfl
         _ = l y := by rw [hdy]
     rw [← hfix_d]
-    exact mem_fixV_zpowers_iff.mpr hfix
+    exact Quasithin.mem_fixV_zpowers_iff_apply.mpr hfix
   let KY : Subgroup (MulAut W) :=
     { carrier := {l | ∀ y ∈ Y, l y = y}
       one_mem' := fun y _ => rfl
@@ -305,7 +256,7 @@ theorem sixfourteen_n3_D_faithful_on_L_rel {W : Type} [CommGroup W] [Finite W]
     exact h w
   have hElemL : CFSG.Quasithin.IsElemAbelian2 L :=
     isElemAbelian2_of_fixed_and_quotient hw2 hLY (fun l hl => hLKQ hl)
-  have hLpg : IsPGroup 2 ↥L := E3.isPGroup_of_isElemAbelian2 hElemL
+  have hLpg : IsPGroup 2 ↥L := IsElemAbelian2.isPGroup hElemL
   have hpCoreL : pCoreOf 2 L = L := by
     refine le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le 2 L) ?_
     exact CFSG.LieType.BorelTits.le_pCoreOf 2 le_rfl

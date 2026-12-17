@@ -22,7 +22,7 @@ theorem mem_centerIn_J_iff (h : Tim79a.ParrottHyp z) {z₁ : G} (hz₁ : z₁ �
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hord hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hord hx.2 with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.1) hz₁z
   have hB : Subgroup.zpowers z ⊔ Subgroup.zpowers z₁ = centerIn (J z) := by
@@ -43,8 +43,8 @@ theorem mem_centerIn_J_iff (h : Tim79a.ParrottHyp z) {z₁ : G} (hz₁ : z₁ �
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (hcomm.zpow_left i).zpow_right k
     obtain ⟨a, ha, b, hb, rfl⟩ := (CFSG.mem_sup_of_commute hcm).mp he
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 ha with rfl | rfl <;>
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hord hb with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 ha with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_two hord hb with rfl | rfl <;>
       simp
   · rintro (rfl | rfl | rfl | rfl)
     · exact Subgroup.one_mem _
@@ -74,7 +74,7 @@ theorem lemma42_of_noFusion (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = cen
     by_contra hne'
     apply hcon
     refine ⟨g, hg, hgH, fun hmem => ?_⟩
-    rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hmem with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hmem with h1 | h1
     · have := hconjord g
       rw [h1, orderOf_one] at this
       exact absurd this (by norm_num)
@@ -95,7 +95,7 @@ theorem lemma42_of_noFusion (h : Tim79a.ParrottHyp z) (hZ : centerIn (J z) = cen
   have hconj : IsConj z (g * z * g⁻¹) := isConj_iff.mpr ⟨g, rfl⟩
   by_cases hyJ : g * z * g⁻¹ ∈ J z
   · have hyz : g * z * g⁻¹ ∉ Subgroup.zpowers z := fun hm => by
-      rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hz2 hm with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hz2 hm with h1 | h1
       · have := hconjord g
         rw [h1, orderOf_one] at this
         exact absurd this (by norm_num)

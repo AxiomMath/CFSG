@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.Aut
 public import Certificates.Certificate38606
+import Certificates.Kernel.SmithL6K.GlueT
 
 public section
 
@@ -14,17 +15,10 @@ open CFSG.SmithL6
 
 attribute [local irreducible] tvIdxTab tvTab tvImg tvList elemGens
 
-theorem ptTrans_reach :
-    CFSG.SmithL6.K.Reach 1953 1953 (· == 0) (fun g u v => tvImg g u == v) :=
-  Certificates.certificate38606.1
-
-theorem ptFixCheck_holds : chkPtFix = true :=
-  Certificates.certificate38606.2
-
 section Norm
 
 theorem exists_mem_T6_apply_zero {v : Fin 1953} : ∃ g ∈ T6, g 0 = v := by
-  have key := ptTrans_reach (fun j => ∃ hj : j < 1953, ∃ g ∈ T6, g 0 = ⟨j, hj⟩) ?_ ?_
+  have key := CertificateChecks.KernelSmithL6K.reach_conv (fun j => ∃ hj : j < 1953, ∃ g ∈ T6, g 0 = ⟨j, hj⟩) ?_ ?_
     v.val v.2
   · obtain ⟨hj, g, hg, e⟩ := key
     exact ⟨g, hg, by rw [e]⟩
@@ -48,15 +42,15 @@ theorem exists_mem_T6_apply_eq (a b : Fin 1953) : ∃ g ∈ T6, g a = b := by
 
 theorem exists_tvP_move {b : Fin 1953} (hb : b ≠ 0) :
     ∃ q : Fin 1953, tvP q 0 = 0 ∧ tvP q b ≠ b := by
-  have h := ptFixCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.ptFix_holds
   simp only [chkPtFix, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     List.any_eq_true, Bool.and_eq_true, bne_iff_ne, ne_eq] at h
   rcases h b.val b.2 with h0 | ⟨q, hq, h1, h2⟩
   · exact absurd (Fin.ext h0) hb
   · refine ⟨⟨q, hq⟩, Fin.ext ?_, fun hh => h2 ?_⟩
-    · rw [tvP_apply, ← tvTab_get hq (by norm_num)]
+    · rw [tvP_apply, ← K.tvTab_get hq (by norm_num)]
       exact h1
-    · rw [tvTab_get hq b.2, ← tvP_apply ⟨q, hq⟩ b]
+    · rw [K.tvTab_get hq b.2, ← tvP_apply ⟨q, hq⟩ b]
       exact congrArg Fin.val hh
 
 theorem eq_one_of_commute_T6 {z : Equiv.Perm (Fin 1953)} (hz : ∀ h ∈ T6, z * h = h * z) :

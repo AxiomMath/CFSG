@@ -73,10 +73,4 @@ theorem largeEvenMarking_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X �
     (QuotientGroup.congr (Subgroup.center X) (Subgroup.center Y) e (Subgroup.map_center_eq e)).trans
       θ, hθ⟩
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  have h1 := Subgroup.map_center_eq e
-  rw [h] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ (f := (e : X →* Y)) e.injective).mp h1
-
 end CFSG.StandardType

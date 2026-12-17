@@ -254,7 +254,7 @@ theorem f112ll_localL2_baseA {L1 L2 S : Subgroup H} {m : ℕ}
   · rw [hstab]
     intro y hy
     rw [Subgroup.mem_subgroupOf]
-    have hpc := pCoreOf_subgroupOf_map
+    have hpc := StandardType.SporadicShape.l937z_suu_map_pCoreOf_subgroupOf
       (K := f112EOdd L1 L2 S ⊓ (f112Gold L1 L2 S).ofA.range) (E := E) inf_le_left
     have hmem : (y : X.Universal) ∈
         (pCoreOf 2 ((f112EOdd L1 L2 S ⊓

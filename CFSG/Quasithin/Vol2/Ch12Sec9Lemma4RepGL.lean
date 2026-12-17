@@ -1,4 +1,5 @@
 module
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -223,19 +224,14 @@ theorem tau2_comp_tau12 : tau2.comp tau12 = tau1 := by decide
 
 theorem gl42Check_eq_true : gl42Check = true := by decide +kernel
 
-theorem exists_getD_eq {α : Type} {l : List α} {x : α} (d : α) (hx : x ∈ l) :
-    ∃ i < l.length, l.getD i d = x := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-  exact ⟨i, hi, by simp [List.getD_eq_getElem?_getD, hi]⟩
-
 theorem exists_good {c₁ : Fin 16} (h₁ : c₁ ∈ c1s) {q : Fin 16 × Fin 16} (h₂ : q ∈ omegas)
     {d₂ : Fin 16} (h₃ : d₂ ∈ d2s) {d₃ : Fin 16} (h₄ : d₃ ∈ d3s) {S : Bool × Bool × Bool}
     (h₅ : S ∈ fiveS) : ∃ w, good S (y1Code c₁ q.1 q.2) (y2Code d₂ d₃) w = true := by
-  obtain ⟨i₁, hi₁, e₁⟩ := exists_getD_eq 0 h₁
-  obtain ⟨i₂, hi₂, e₂⟩ := exists_getD_eq (0, 0) h₂
-  obtain ⟨i₃, hi₃, e₃⟩ := exists_getD_eq 0 h₃
-  obtain ⟨i₄, hi₄, e₄⟩ := exists_getD_eq 0 h₄
-  obtain ⟨i₅, hi₅, e₅⟩ := exists_getD_eq (false, false, false) h₅
+  obtain ⟨i₁, hi₁, e₁⟩ := mem_getD 0 h₁
+  obtain ⟨i₂, hi₂, e₂⟩ := mem_getD (0, 0) h₂
+  obtain ⟨i₃, hi₃, e₃⟩ := mem_getD 0 h₃
+  obtain ⟨i₄, hi₄, e₄⟩ := mem_getD 0 h₄
+  obtain ⟨i₅, hi₅, e₅⟩ := mem_getD (false, false, false) h₅
   have h := gl42Check_eq_true
   simp only [gl42Check, List.all_eq_true, List.mem_range] at h
   refine ⟨wordAt i₁ i₂ i₃ i₄ i₅, ?_⟩

@@ -15,7 +15,7 @@ open Subgroup CFSG.Monster.GMS
 variable {G G' : Type*} [Group G] [Group G']
 
 theorem map_M (S : Setting G) (e : G ≃* G') : (S.map e).M = S.M.map e.toMonoidHom :=
-  (map_centralizer_singleton e S.z).symm
+  (Walter.map_centralizer_singleton_mulEquiv e S.z).symm
 
 theorem mem_map_M_iff (S : Setting G) (e : G ≃* G') {y : G'} :
     y ∈ (S.map e).M ↔ e.symm y ∈ S.M := by

@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUniqueCheck
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
+import Certificates.Kernel.Misc.Coset.C3008
+public import Certificates.Certificate3008
 
 public section
 
@@ -13,7 +14,7 @@ open Subgroup CFSG.CosetTable CFSG.LieType.Multipliers CFSG.RankThree.PerfectCov
 
 theorem model_facts : (∀ r ∈ rels, wordPerm r = 1) ∧
     (∀ i, wordPerm (commWords (coverPairs i)) = sympGen i) ∧ wordPerm wordSB = sp6B := by
-  have h := model_check
+  have h := CertificateChecks.KernelMiscCoset.C3008.model
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, fun i => h.1.2 i (List.mem_finRange i), h.2⟩
 
@@ -68,9 +69,9 @@ theorem closure_sympGenX :
 theorem card_PG_rels
     : Finite (PG 3 rels) ∧ Nat.card (PG 3 rels) ≤ 1451520 := by
   obtain ⟨fY, cY⟩ := CFSG.KC.MiscCoset.card_le_of_zpowers_index relsY [(1, true)] (k := 5)
-    (by norm_num) (by decide) presY_check
+    (by norm_num) (by decide) CertificateChecks.KernelMiscCoset.C3008.presY
   have : Finite (PG (subsetOf 3 [0, 1]).length (restrictWords (subsetOf 3 [0, 1]) rels)) := fY
-  obtain ⟨f, c⟩ := card_le_of_genSub_index rels _ pres_check.1 pres_check.2
+  obtain ⟨f, c⟩ := card_le_of_genSub_index rels _ CertificateChecks.KernelMiscCoset.C3008.pres.1 CertificateChecks.KernelMiscCoset.C3008.pres.2
   exact ⟨f, c.trans ((Nat.mul_le_mul_left 56 cY).trans (by norm_num))⟩
 
 theorem isPresentation_co3X36 :
@@ -83,15 +84,11 @@ theorem isPresentation_co3X36 :
   · rw [card_co3X36]
     exact hcard
 
-theorem card_cover₁
-    : Finite (PG 2 cover₁) ∧ Nat.card (PG 2 cover₁) ≤ 51840 :=
-  cover₁_check
-
 theorem card_cover_le
     : Finite (PG 3 coverWs) ∧ Nat.card (PG 3 coverWs) ≤ 2 * 1451520 := by
-  obtain ⟨f₁, c₁⟩ := card_cover₁
+  obtain ⟨f₁, c₁⟩ := CertificateChecks.KernelMiscCoset.C3008.cover₁_card
   have : Finite (PG (subsetOf 3 [0, 1]).length (restrictWords (subsetOf 3 [0, 1]) coverWs)) := f₁
-  obtain ⟨f, c⟩ := card_le_of_genSub_index coverWs _ cover_check.1 cover_check.2
+  obtain ⟨f, c⟩ := card_le_of_genSub_index coverWs _ CertificateChecks.KernelMiscCoset.C3008.cover.1 CertificateChecks.KernelMiscCoset.C3008.cover.2
   exact ⟨f, c.trans ((Nat.mul_le_mul_left 56 c₁).trans (by norm_num))⟩
 
 theorem card_of_lieModel

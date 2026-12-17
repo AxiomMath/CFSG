@@ -5,6 +5,8 @@ public import CFSG.CharacterTheory.Semidihedral.CoreResidual
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 public import CFSG.CharacterTheory.Wreathed.BaseFourCentralizerStructure
 public import CFSG.CharacterTheory.Wreathed.CentralTwoPowerFieldLift
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,8 +43,8 @@ theorem original_sylow_centralizer_sees_entire_odd_field_factor {N : Type v} [Gr
       (S : Subgroup N) S.isPGroup
   have hEmap : E.map π = (CFSG.oddCore CH).map CH.subtype := by
     change ((CFSG.oddCore C).map C.subtype).map π = (CFSG.oddCore CH).map CH.subtype
-    rw [CFSG.Semidihedral.CoreResidual.oddCore_eq_twoPrimeCore,
-      CFSG.Semidihedral.CoreResidual.oddCore_eq_twoPrimeCore]
+    rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore,
+      ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
     exact hcore
   obtain ⟨-, -, -, -, -, ⟨eE, heE⟩, -, -, -, -, -, -, -, -, -, -, -, ⟨P, -, hPC⟩⟩ :=
     CentralTwoPowerFieldLift.central_two_kernel_odd_field_complement_and_fixed_centralizer
@@ -54,7 +56,7 @@ theorem original_sylow_centralizer_sees_entire_odd_field_factor {N : Type v} [Gr
     rw [← hh, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
     rfl
   have hcyc : IsCyclic (F ≃+* F) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   have hSigcomm : ∀ a b : Sigma, a * b = b * a := fun a b =>
     Subtype.ext (IsCyclic.commGroup.mul_comm (a : F ≃+* F) b)
   have hsurjC : ∀ σ : Sigma, ∃ c ∈ C, ω c = σ := by

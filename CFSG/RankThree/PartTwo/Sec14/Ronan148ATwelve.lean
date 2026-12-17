@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148AConjComp
 import CFSG.RankThree.PartTwo.Sec14.Ronan148HInc
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,35 +21,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Frame
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem isElemAbelian_zpowers_of_pow_three {u : Q} (hu3 : u ^ 3 = 1) :
-    CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers u) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    change (a : Q) * b = b * a
-    rw [← hk, ← hl, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hu3, one_zpow]
-
-omit [Finite Q] in
-theorem inf_centralizer_eq_map_center (K : Subgroup Q) :
-    K ⊓ Subgroup.centralizer (K : Set Q) = (Subgroup.center ↥K).map K.subtype := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨hxK, hxC⟩ := Subgroup.mem_inf.mp hx
-    refine Subgroup.mem_map.mpr ⟨⟨x, hxK⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hxC g g.2)
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro g hg
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨g, hg⟩)
 
 
 theorem mem_of_pow_three_of_mem_centralizer_ON (hQ : NoE81TwoLocal Q) {K : Subgroup Q}
@@ -78,7 +50,7 @@ theorem mem_of_pow_three_of_mem_centralizer_ON (hQ : NoE81TwoLocal Q) {K : Subgr
     ((Subgroup.map_eq_bot_iff_of_injective T hinj).not.mpr hT) (hT2.map _)
     (Subgroup.map_subtype_le T) hEK ((Subgroup.map_mono hET).trans (Subgroup.le_normalizer_map _))
     (CFSG.SectionRank.isElemAbelian_map hE _) (Subgroup.zpowers_le.mpr huC)
-    (isElemAbelian_zpowers_of_pow_three hu3) hint
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hu3) hint
     (by rw [Subgroup.card_map_of_injective hinj, hEc, hUc])
 
 theorem pow_not_mem_center_of_coprime {F : Type*} [Group F] {f : F} (hf3 : f ^ 3 = 1)
@@ -137,7 +109,7 @@ theorem map_mem_center_of_mem_centralizer_ON (hQ : NoE81TwoLocal Q) {K : Subgrou
     exact hι3 (hord ▸ orderOf_dvd_natCard _)
   set Z := K ⊓ Subgroup.centralizer (K : Set Q) with hZ
   have hZc : Nat.card Z = 3 := by
-    rw [hZ, inf_centralizer_eq_map_center, Subgroup.card_map_of_injective K.subtype_injective]
+    rw [hZ, r871shp_inf_centralizer_eq_center_map, Subgroup.card_map_of_injective K.subtype_injective]
     exact hKON.1
   have hZu : Z = Subgroup.zpowers (ι x) := by
     refine (Subgroup.eq_of_le_of_card_ge

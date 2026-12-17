@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FittingEqSelfOfCardTh
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinConjugateVUIndex
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourCentralizerTransport
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -110,7 +111,7 @@ public theorem firstCase_klein_restrictionSeven_card_three
           (Subgroup.equivMapOfInjective V (MulAut.conj g⁻¹).toMonoidHom
             (MulAut.conj g⁻¹).injective).toEquiv.symm
       rw [hmapcard]
-      simpa [V] using (firstCase_klein_V_klein c hklein).card_four
+      simpa [V] using (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     have hVgne : Vg ≠ ⊥ := by
       intro hbot
       rw [hbot] at hVgcard
@@ -126,7 +127,7 @@ public theorem firstCase_klein_restrictionSeven_card_three
     have hVK : IsKleinFour Vg := by
       change IsKleinFour (V.map (MulAut.conj g⁻¹).toMonoidHom)
       exact isKleinFour_map_mulEquiv V
-        (firstCase_klein_V_klein c hklein) (MulAut.conj g⁻¹)
+        (twoCoreOf_isKleinFour_of_centralizerStructure c hklein) (MulAut.conj g⁻¹)
     have hsI : IsInvolution sG := by
       refine ⟨hsneG, ?_⟩
       simpa [pow_two] using congrArg Subtype.val
@@ -249,7 +250,7 @@ public theorem firstCase_klein_restrictionSeven_card_three
   have hVKg : IsKleinFour Vg := by
     change IsKleinFour (V.map (MulAut.conj g⁻¹).toMonoidHom)
     exact isKleinFour_map_mulEquiv V
-      (firstCase_klein_V_klein c hklein) (MulAut.conj g⁻¹)
+      (twoCoreOf_isKleinFour_of_centralizerStructure c hklein) (MulAut.conj g⁻¹)
   have hUoddg : Odd (Nat.card (conjugateSubgroup c.U g⁻¹)) := by
     have hcard : Nat.card (conjugateSubgroup c.U g⁻¹) = Nat.card c.U := by
       exact Nat.card_congr

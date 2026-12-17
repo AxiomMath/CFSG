@@ -12,54 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 open CFSG.Open CFSG.Assembly
 open scoped MatrixGroups
 
-private theorem map_centralizer_singleton_mulEquiv {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') (y : G) :
-    (Subgroup.centralizer ({y} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e y} : Set G') := by
-  ext x
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have hz' : Commute z y := by
-      simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hz
-    have hgoal : Commute (e.toMonoidHom z) (e y) := by
-      change e z * e y = e y * e z
-      rw [← map_mul, ← map_mul, hz'.eq]
-    simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hgoal
-  · intro hx
-    have hx' : Commute x (e y) := by
-      simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    have hgoal : Commute (e.symm x) y := by
-      change e.symm x * y = y * e.symm x
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply, hx'.eq]
-    simpa only [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] using hgoal
-
-private theorem isComponentOf_map_mulEquiv' {G G' : Type*} [Group G] [Group G']
-    (e : G ≃* G') {L K : Subgroup G} (hL : CFSG.Open.IsComponentOf L K) :
-    CFSG.Open.IsComponentOf (L.map e.toMonoidHom) (K.map e.toMonoidHom) := by
-  refine ⟨Subgroup.map_mono hL.1, CFSG.Open.IsSubnormal.map e.toMonoidHom hL.2.1, ?_⟩
-  exact CFSG.Open.IsQuasisimple.of_mulEquiv
-    (Subgroup.equivMapOfInjective L e.toMonoidHom e.injective).symm hL.2.2
-
-private theorem not_solvable_of_open_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hsol
-  obtain ⟨hperf, hsimple⟩ := hQ
-  obtain ⟨n, hn⟩ := hsol.solvable
-  have htop : ∀ m, Subgroup.derivedSeries Q m = ⊤ := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact hperf
-  rw [htop] at hn
-  have hall : ∀ x : Q, x = 1 := fun x => Subgroup.mem_bot.1 (hn ▸ Subgroup.mem_top x)
-  have : Subsingleton Q := ⟨fun a b => by rw [hall a, hall b]⟩
-  have : Subsingleton (Q ⧸ Subgroup.center Q) := Quotient.instSubsingletonQuotient _
-  exact not_subsingleton (Q ⧸ Subgroup.center Q) inferInstance
-
 theorem uni_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
     (h : UniArith p n d F) {Q : Type} [Group Q] {ψ : Q ≃* UniPSU n d F} {Bbar : Subgroup Q}
     {A : Subgroup (GL (Fin d) F)} (hfr : UniDiagFrame p n d F ψ Bbar A) {y : Q} (hy : y ∈ Bbar)
@@ -101,10 +53,10 @@ theorem uni_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
   let J : Subgroup (UniPSU n (m + 1) F) := Kbar.map ψ.toMonoidHom
   have hJmap : CFSG.Open.IsComponentOf J
       ((Subgroup.centralizer ({y} : Set Q)).map ψ.toMonoidHom) :=
-    isComponentOf_map_mulEquiv' ψ hK
+    S2MathAs3_1619Final.ltrspb3b_isComponentOf_map ψ hK
   have hJ : CFSG.Open.IsComponentOf J
       (Subgroup.centralizer ({ψ y} : Set (UniPSU n (m + 1) F))) := by
-    rw [← map_centralizer_singleton_mulEquiv ψ y]
+    rw [← map_centralizer_singleton_eq ψ y]
     exact hJmap
   obtain ⟨σ, hσ⟩ := CFSG.StandardType.TableBUE.exists_diagHom_of_isDiag
     (d := m + 1) (g := (a : GL (Fin (m + 1)) F)) hdiag
@@ -206,7 +158,7 @@ theorem uni_component_support {p n d : ℕ} {F : Type} [Field F] [Finite F]
               (fun x y h => Subtype.ext h)
           exact Group.isSolvable_of_surjective (f := eJ.toMonoidHom)
             (fun z => ⟨eJ.symm z, by simp⟩)
-        exact not_solvable_of_open_isQuasisimple hJ.2.2 hsolvJ
+        exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hJ.2.2 hsolvJ
       have hblockq : CFSG.IsQuasisimple
           ↥(CFSG.StandardType.TableBUE.blockSU (K := F) (n := 1) I) :=
         CFSG.StandardType.TableBUE.isQuasisimple_blockSU I hUF hUF.card_eq_sq

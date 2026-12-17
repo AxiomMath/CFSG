@@ -44,7 +44,7 @@ theorem w172_mem_M_of_relIndex_le_two (D : Data G) {g : G}
     have h3 := D.M.mul_mem (D.M.mul_mem (D.M.inv_mem hkM) h2) hkM
     simpa [mul_assoc] using h3
   have hSp : IsPGroup 2 S := E3.isPGroup_conjSubgroup hS.isPGroup (k * g)
-  have hcardS : Nat.card S = Nat.card D.T := E3.card_conjSubgroup D.T (k * g)
+  have hcardS : Nat.card S = Nat.card D.T := S153E.card_conjSubgroup153 D.T (k * g)
   have hcT : T₁.relIndex D.T * Nat.card T₁ = Nat.card D.T := by
     have := Subgroup.relIndex_mul_card (H := T₁) (K := D.T)
     rwa [inf_eq_left.mpr hT₁T] at this
@@ -75,7 +75,7 @@ theorem w172_mem_M_of_relIndex_le_two (D : Data G) {g : G}
   have hSMM : S ≤ D.M := fun x hx => hN (hSnorm hx)
   obtain ⟨m, hmM, hSm⟩ := E3.exists_le_conj_of_isSylowIn hS hSMM hSp
   have heq : S = conjSubgroup D.T m := by
-    exact Subgroup.eq_of_le_of_card_ge hSm ((E3.card_conjSubgroup D.T m).le.trans hcardS.symm.le)
+    exact Subgroup.eq_of_le_of_card_ge hSm ((S153E.card_conjSubgroup153 D.T m).le.trans hcardS.symm.le)
   have h2 : conjSubgroup D.T (k * g * m⁻¹) = D.T := by
     rw [← conjSubgroup_conjSubgroup, ← hSdef, heq, conjSubgroup_conjSubgroup, mul_inv_cancel,
       conjSubgroup_one]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,21 +14,6 @@ open scoped MatrixGroups commutatorElement
 section EightGroup
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_closure_involutions {S : Set G} (hS2 : ∀ s ∈ S, s * s = 1)
-    (hSc : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) : IsElemAbelian 2 (Subgroup.closure S) := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure (fun x hx y hy _ => hSc x hx y hy)
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => rw [sq]; exact hS2 y hy
-  | one => simp
-  | mul y z hy' hz' hy hz =>
-    have hc : y * z = z * y := by
-      have h := hcomm.is_comm.comm (⟨y, hy'⟩ : Subgroup.closure S) ⟨z, hz'⟩
-      exact congrArg Subtype.val h
-    rw [(Commute.mul_pow (show Commute y z from hc)), hy, hz, one_mul]
-  | inv y _ hy => rw [inv_pow, hy, inv_one]
 
 variable [Finite G]
 
@@ -58,19 +45,19 @@ theorem exists_isElemAbelian_card_eight {x y w : G} (hx : x * x = 1) (hy : y * y
     (Subgroup.zpowers_le.mpr hwC).trans (Subgroup.centralizer_le_normalizer _)
   have hwV : w ∉ V := by
     intro h
-    rcases CFSG.ClassicalInvolution.Asc77.ChainFrame.mem_closure_four hx hy hxy h with
+    rcases mem_closure_pair_of_comm hx hy hxy h with
       h | h | h | h
     exacts [hw1 h, hwx h, hwy h, hwxy h]
   have hVW : Nat.card ↥(V ⊓ W) = 1 := by
     have : V ⊓ W = ⊥ := by
       refine (Subgroup.eq_bot_iff_forall _).2 fun g hg => ?_
-      rcases CFSG.ClassicalInvolution.Asc77.ChainFrame.eq_one_or_eq_of_mem_zpowers hw2 hg.2 with
+      rcases eq_one_or_eq_of_mem_zpowers_two hw2 hg.2 with
         h | h
       · exact h
       · exact absurd (h ▸ hg.1) hwV
     rw [this]
     exact Subgroup.card_bot
-  have hprod := CFSG.ClassicalInvolution.Asc77.ChainFrame.card_sup_mul_card_inf' hWN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hWN
   rw [hVW, hV4, hW2] at hprod
   refine ⟨W ⊔ V, ?_, by omega⟩
   have hset : W ⊔ V = Subgroup.closure ({x, y, w} : Set G) := by
@@ -80,7 +67,7 @@ theorem exists_isElemAbelian_card_eight {x y w : G} (hx : x * x = 1) (hy : y * y
     simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]
     tauto
   rw [hset]
-  refine isElemAbelian_closure_involutions ?_ ?_
+  refine Balance.Theorem5.isElemAbelian_closure_of_commuting_involutions ?_ ?_
   · intro s hs
     rcases hs with rfl | rfl | hs
     · exact hx

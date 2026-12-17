@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Form
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Sing
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Sym
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -110,7 +111,7 @@ theorem s16c1G_toAdd_ne_zero {W : Type} [CommGroup W] (β : W ≃* Multiplicativ
   simpa using congrArg Multiplicative.ofAdd h
 
 theorem s16c1G_qModel_cases (z : V₀) : qModel true z = 0 ∨ qModel true z = 1 :=
-  zmod2_eq_zero_or_eq_one _
+  zmod2_cases _
 
 theorem s16c1G_omegaFormExists_of_model {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {β : W ≃* Multiplicative V₀} (hβ : IsOmegaModel H β) : OmegaFormExists H := by

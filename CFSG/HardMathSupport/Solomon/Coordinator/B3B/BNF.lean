@@ -2,7 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.BNFCheck
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3B.BNFProd
-public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.BHeis
 public import Certificates.Certificate36920
 public import CFSG.Monster.B.Pinned.GeneratorDeterminants
 public import CFSG.Monster.B.Dyadic.BinElim
@@ -17,6 +16,7 @@ public import Mathlib.RingTheory.AlgebraTower
 public import Mathlib.LinearAlgebra.Projection
 public import Certificates.Certificate3109
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocalCore
+public import Certificates.Certificate129021
 
 public section
 

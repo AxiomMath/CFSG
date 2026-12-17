@@ -6,8 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeKit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import Certificates.Data.CFSGNative.Timmesfeld.Co1Seven
-public import Certificates.Certificate2043
-public import Certificates.Certificate3024
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +21,7 @@ open Timmesfeld.Co1Five (Plan planOK planOKv tupImgs candList stages stagesAux s
   colsToRows slotCols phiRows orbImg xsOf slotVal)
 
 open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1F (μG μG_apply μG_injective rows_eq_of_mrep
-  validRows_pow validRows_one validRows_mul' orderOf_conj_eq)
+  validRows_pow validRows_one)
 
 local notation "Rows" => CFSG.Sporadic.Co1Schreier.Native.Rows
 
@@ -201,7 +202,7 @@ theorem hgg2 (hS : sylowOK Native.aR Native.bR = true) :
   · rw [μG_apply]; exact (rep_tE hS).symm
 
 theorem card_P0 (hS : sylowOK Native.aR Native.bR = true) : Nat.card P0 = 49 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have h := CFSG.Sporadic.Co1Block.prodTree_card μG μG_injective
     (sylowOK_parts hS).2.2.2.2.2.2.2.2.1 gg2 (hgg2 hS)
   rw [gg2_image] at h
@@ -210,7 +211,7 @@ theorem card_P0 (hS : sylowOK Native.aR Native.bR = true) : Nat.card P0 = 49 := 
 
 theorem mem_P0 (hS : sylowOK Native.aR Native.bR = true) {y : ↥GA} (hy : y ∈ P0) :
     y = 1 ∨ ∃ k < 8, ∃ b < 6, y = xE k ^ (b + 1) := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨f, hf, -, heq⟩ := CFSG.Sporadic.Co1Block.prodTree_closure_eq μG μG_injective
     (sylowOK_parts hS).2.2.2.2.2.2.2.2.1 gg2 (hgg2 hS)
   rw [gg2_image] at heq
@@ -240,12 +241,6 @@ theorem mem_P0 (hS : sylowOK Native.aR Native.bR = true) {y : ↥GA} (hy : y ∈
 end Sylow
 
 section Final
-
-theorem factorization_card_GA_seven : (Nat.card ↥GA).factorization 7 = 2 := by
-  rw [card_GA_eq, show (4157776806543360000 : ℕ) = 7 ^ 2 * 84852587888640000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem qs_A (q : ℕ) (hq : q.Prime) (hd : q ∣ 17640) (h7 : q ≠ 7) : q ∈ qsList := by
   have h : q ∈ Nat.primeFactors 17640 := Nat.mem_primeFactors.2 ⟨hq, hd, by norm_num⟩
@@ -316,15 +311,15 @@ theorem oPrimeCoreTrivialAt_GA (hS : sylowOK Native.aR Native.bR = true)
     (hA : GLAPPrimeCoreOf 7 (Subgroup.centralizer ({sE} : Set ↥GA)) = ⊥)
     (hB : GLAPPrimeCoreOf 7 (Subgroup.centralizer ({tE} : Set ↥GA)) = ⊥) :
     OPrimeCoreTrivialAt 7 ↥GA := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   intro s hs
   have hQ : Nat.card P0 = 7 ^ (Nat.card (⊤ : Subgroup ↥GA)).factorization 7 := by
-    rw [card_P0 hS, Subgroup.card_top, factorization_card_GA_seven]
+    rw [card_P0 hS, Subgroup.card_top, CertificateChecks.KernelCo1Seven.val_seven]
     norm_num
-  obtain ⟨g, -, hg⟩ := Co3T.exists_conj_mem_of_full (le_top : P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hg⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card (le_top : P0 ≤ ⊤) hQ (Subgroup.mem_top s) hs
   have hy : orderOf (g⁻¹ * s * g) = 7 := by
-    have := orderOf_conj_eq g⁻¹ s
+    have := Monster.GMS.orderOf_conj_aux g⁻¹ s
     rw [inv_inv] at this
     rw [this, hs]
   have h := bot_of_mem_P0 hS hA hB hg hy
@@ -336,12 +331,12 @@ theorem isPGroup_centralizer_GA (hS : sylowOK Native.aR Native.bR = true)
     (hA : ∀ c ∈ Subgroup.centralizer ({sE} : Set ↥GA), c * tE = tE * c → c ^ 7 = 1)
     (P : Subgroup ↥GA) (hP : Nat.card P = 49) :
     IsPGroup 7 ↥(Subgroup.centralizer (P : Set ↥GA)) := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have h0 : Nat.card P0 = 7 ^ (Nat.card ↥GA).factorization 7 := by
-    rw [card_P0 hS, factorization_card_GA_seven]; norm_num
+    rw [card_P0 hS, CertificateChecks.KernelCo1Seven.val_seven]; norm_num
   have h1 : Nat.card P = 7 ^ (Nat.card ↥GA).factorization 7 := by
-    rw [hP, factorization_card_GA_seven]; norm_num
+    rw [hP, CertificateChecks.KernelCo1Seven.val_seven]; norm_num
   obtain ⟨g, hg⟩ := @exists_conj_sylow 7 ↥GA (Subgroup.toGroup GA) _ _ P0 P h0 h1
   intro c
   refine ⟨1, ?_⟩

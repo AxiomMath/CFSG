@@ -28,7 +28,7 @@ theorem hyp53_of_lattice {N : Type} [Group N] [Finite N] (L : TwoLocalLattice N)
       2 * Nat.card (pCoreOf 2 L.P₂) = 2 ^ a := by
   have hq₁ : Nat.card (oTwoQuot ↥L.P₁) = 20 := by
     have hmul := card_oTwoQuot_mul ↥L.P₁
-    rw [← card_pCoreOf, h₁] at hmul
+    rw [← card_pCoreOf_eq_card_pCore, h₁] at hmul
     have hpos : 0 < Nat.card (pCoreOf 2 L.P₁) := Nat.card_pos
     refine Nat.eq_of_mul_eq_mul_right hpos ?_
     rw [hmul, ← hO₁]
@@ -46,8 +46,8 @@ theorem hyp53_of_lattice {N : Type} [Group N] [Finite N] (L : TwoLocalLattice N)
   refine ⟨⟨inferInstance, inferInstance, faithful L, isPGroup_inf L, index_left L hS h₁,
     index_right L hS h₂, charTwo_top_of_charTwo _ hc₁, charTwo_top_of_charTwo _ hc₂,
     Or.inr (nonempty_oTwoQuot_sz_zero hq₁), isL2Quot_one_iff_perm3.2 ⟨e₂⟩⟩, ?_, ?_⟩
-  · rw [inf_eq L, hS]
-  · rw [card_pCoreOf, hcore₂, hcardS₂]
+  · rw [F6.lattice_inf_eq L, hS]
+  · rw [card_pCoreOf_eq_card_pCore, hcore₂, hcardS₂]
 
 theorem inf_centralizer_subgroupOf_le {G : Type*} [Group G] {M X J : Subgroup G} (hJM : J ≤ M)
     (h : X ⊓ Subgroup.centralizer (J : Set G) ≤ J) :

@@ -32,3 +32,13 @@ open Subgroup CFSG.Blueprint
           ∃ v, IsSecondBlockVec v ∧ φ v = x)
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public lemma s888ZVec_even : IsEvenVec heartZVec := by
+  unfold IsEvenVec heartZVec
+  decide +kernel
+
+end CFSG.OddStandard.SmallF3.Omega

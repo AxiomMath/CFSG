@@ -17,6 +17,9 @@ import CFSG.Quasithin.Background.GoldschmidtShultLink
 public import CFSG.GH74.GLS.IVK.Defs2
 public import CFSG.GH74.KGroups.L3EpsUniSyl
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityCoreQuaternion
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A3Structure38Facts
 
 public section
 
@@ -106,7 +109,7 @@ theorem asch54Case_l3EpsWr (hS : CFSG.AGLEmbedding.KFactCatalogSchreier) :
         ((Subgroup.equivMapOfInjective ((S : Subgroup Q).subgroupOf L) L.subtype
           L.subtype_injective).symm.trans ((MulEquiv.subgroupCongr hP.symm).trans eP)))
   obtain ⟨t, htZ, ht⟩ :=
-    CFSG.ABGLocalTools.exists_mem_orderOf_eq_two (hT₀2.to_le inf_le_left) hZ1
+    ABGTheoremB.exists_orderOf_eq_two (hT₀2.to_le inf_le_left) hZ1
   have ht2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have ht1 : t ≠ 1 := by
     rintro rfl

@@ -9,6 +9,12 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwUnitary
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTorusDet
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangThreeProved
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -169,7 +175,7 @@ theorem twFrame_le_hyperClosure (hM : F4TwLayerModel) {K : Type} [Field K] [Fini
   have hle₁ : TwClass.f4Six.X₁ D ≤ adjointGroup TwClass.f4Six.tag K := inf_le_left
   have hle₂ : TwClass.f4Six.X₂ D ≤ adjointGroup TwClass.f4Six.tag K := inf_le_left
   have hZ : Subgroup.center (adjointGroup TwClass.f4Six.tag K) = ⊥ := center_adjointGroup_eq_bot
-  have hinjc := conj_injective_of_center hZ
+  have hinjc := conj_injective_of_center_bot hZ
   set E : Subgroup (MulAut (adjointGroup TwClass.f4Six.tag K)) := E₀.map MulAut.conj with hEdef
   have hEa : IsElemAbelian 3 E :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map 3 hE₀ _
@@ -198,7 +204,7 @@ theorem twFrame_le_hyperClosure (hM : F4TwLayerModel) {K : Type} [Field K] [Fini
         (Pi.mulSingle (⟨1, by decide⟩ : Fin TwClass.f4Six.tag.rank) ω) = 1 := by
       have := congrArg (fun x => D.g⁻¹ * x * D.g) h2
       simpa [mul_assoc] using this
-    have h4 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    have h4 := C14W1.rootDiagUnit_injective'
       (h3'.trans (rootDiagUnit_one (τ := TwClass.f4Six.tag) (K := D.L)).symm)
     have h5 := congrFun h4 ⟨1, by decide⟩
     simp only [Pi.mulSingle_eq_same, Pi.one_apply] at h5
@@ -273,7 +279,7 @@ theorem twFrame_conj_le_hyperClosure (hM : F4TwLayerModel) {K : Type} [Field K] 
   refine h1.trans ?_
   have h2 := map_hyperClosure_le (p := 3) (⊤ : Subgroup (adjointGroup TwClass.f4Six.tag K))
     (E₀.map (MulAut.conj g).toMonoidHom) g⁻¹
-  rwa [map_conj_map_conj_inv'] at h2
+  rwa [conj_conj_inv] at h2
 
 end Twisted
 
@@ -609,7 +615,7 @@ theorem hyperGen_F4_two_of_regularPlane {K : Type} [Field K] [Finite K]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hnd : ¬ 3 ∣ Nat.card K := by omega
   obtain ⟨D₁⟩ := exists_langLevi TwClass.f4Six.tag K TwClass.f4Six.w
-    (TwClass.w_theta TwClass.f4Six)
+    (CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.CoordsAux.w_smul_highRoot TwClass.f4Six)
   obtain ⟨ω, hω⟩ := exists_cube_root_langLevi K hnd D₁
   obtain ⟨z, hzbc, -, -, -⟩ := f4TwistedFrame_of K hK h3 D₁ ω hω
   have hPexp : ∀ x ∈ P, x ^ 3 = 1 := fun x hx => hE₀.2 x (hPE hx)
@@ -713,7 +719,7 @@ theorem langPlaneData_of_toral {τ : Tag} {p : ℕ} (hp : p.Prime) {K : Type} [F
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hFix' : ∀ x : A, entrywiseFrobGL τ L ℓ (f : ℕ) (φ x) = φ x := fun x => hFix (x : ModGL τ K)
   have hn : ∀ x : A, (g⁻¹ * entrywiseFrobGL τ L ℓ (f : ℕ) g) *
@@ -784,7 +790,7 @@ theorem nonempty_langPlaneData_of_kills (hW : F4ThreeKilledPlaneWeyl) {K : Type}
     rw [Nat.card_eq_fintype_card, hn]
     exact dvd_pow_self 3 n.ne_zero
   have hLp : ringChar L ≠ 3 := by rw [ringChar.eq L ℓ]; exact hℓ
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K ℓ
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ
   have hmon : MonomialToralAt Tag.F4 3 := monomialToralAt_three_of_block a2BlockToral_F4
   have hexpE : ∀ x ∈ E₀, x ^ 3 = 1 := hE₀.2
   have hcommE : ∀ x ∈ E₀, ∀ y ∈ E₀, x * y = y * x := fun x hx y hy =>
@@ -806,7 +812,7 @@ theorem nonempty_langPlaneData_of_kills (hW : F4ThreeKilledPlaneWeyl) {K : Type}
       rfl
     rw [e, hC₀]
     group
-  obtain ⟨x₀, hx₀P, y₀, hy₀P, hP⟩ := SeitzExcOpenRest3.exists_two_gen_of_card_sq' hp3 P hPc
+  obtain ⟨x₀, hx₀P, y₀, hy₀P, hP⟩ := exists_two_gen_of_card_sq hp3 P hPc
     (fun x hx => hexpE x (hPE hx))
   have : Finite E₀ := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have : Finite P := Nat.finite_of_card_ne_zero (by rw [hPc]; norm_num)
@@ -849,7 +855,7 @@ theorem nonempty_langPlaneData_of_kills (hW : F4ThreeKilledPlaneWeyl) {K : Type}
       rootDiagUnit Tag.F4 a' = C₀ * φ x * C₀⁻¹ → ∀ i, a' i ^ 3 = 1 := by
     intro x hx a' ha'
     have h : rootDiagUnit Tag.F4 (a' ^ 3) = rootDiagUnit Tag.F4 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ha']
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ha']
       exact conj_pow_eq_one' C₀ (by rw [← map_pow, hexpE x hx, map_one])
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i

@@ -4,6 +4,7 @@ public import CFSG.LieType.AlgebraicGroups.FrobeniusDiagramRealized
 public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
 public import CFSG.LieType.Chevalley.SL2OppositeRootScalar
 public import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public noncomputable section
 
@@ -193,17 +194,13 @@ theorem map_frobTwistGL_torusGroup
     [IsAlgClosed k] (e : ℕ) {Q : ModGL τ k}
     (hQ : Q ∈ Subgroup.normalizer (torusGroup τ k : Set (ModGL τ k))) :
     (torusGroup τ k).map (frobTwistGL τ k p e Q) = torusGroup τ k := by
-  rw [← Subgroup.map_map, map_entrywiseFrobGL_torusGroup p e, map_conj_eq_of_mem_normalizer hQ]
+  rw [← Subgroup.map_map, map_entrywiseFrobGL_torusGroup p e, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hQ]
 
 end Frobenius
 
 section Signs
 
 variable (p : ℕ) [Fact p.Prime] {τ : Tag} {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
-
-omit [IsAlgClosed k] in
-theorem intCast_ne_zero_of_sign {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : (ε : k) ≠ 0 := by
-  rcases hε with rfl | rfl <;> simp
 
 omit [IsAlgClosed k] in
 theorem intCast_mul_self_of_sign {ε : ℤ} (hε : ε = 1 ∨ ε = -1) : (ε : k) * ε = 1 := by
@@ -229,7 +226,7 @@ theorem exists_frobTwistGL_rootSL2
   set ε := (pinnedData τ β).2.2
   set ε' := (pinnedData τ (weylQuotientHom τ k ⟨Q, hQ⟩ • β)).2.2
   set a : kˣ := Units.mk0 ((ε' : k) * ε * μ)
-    (mul_ne_zero (mul_ne_zero (intCast_ne_zero_of_sign hε') (intCast_ne_zero_of_sign hε))
+    (mul_ne_zero (mul_ne_zero (int_unit_ne_zero hε') (int_unit_ne_zero hε))
       μ.ne_zero) with ha
   have hu : ∀ c, frobTwistGL τ k p e Q (rootSL2 τ k β (uSL c)) =
       rootSL2 τ k (weylQuotientHom τ k ⟨Q, hQ⟩ • β) (uSL ((a : k) * iterateFrobenius k p e c)) := by

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -65,26 +67,6 @@ theorem inner_sup {E Y₁ Y₂ : Subgroup G} (hcomm : ∀ a ∈ Y₁, ∀ b ∈ 
   · calc x = y₁ * c₁ := hx₁
       _ = (y₁ * y₂) * (y₂⁻¹ * c₁) := by group
 
-theorem le_normalizer_of_commute {Y₁ Y₂ : Subgroup G} (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a) :
-    Y₂ ≤ Subgroup.normalizer (Y₁ : Set G) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    have h := hcomm g hg b hb
-    have : b * g * b⁻¹ = g := by rw [← h]; group
-    rw [this]
-    exact hg
-  · intro hg
-    have h := hcomm (b * g * b⁻¹) hg b hb
-    have : g = b * g * b⁻¹ := by
-      calc g = b⁻¹ * (b * g * b⁻¹ * b) := by group
-        _ = b⁻¹ * (b * (b * g * b⁻¹)) := by rw [h]
-        _ = b * g * b⁻¹ := by group
-    rw [this]
-    exact hg
-
 theorem noP_sup {p : ℕ} (hp : p.Prime) {Y₁ Y₂ : Subgroup G}
     (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a)
     (h₁ : ∀ z ∈ Y₁ ⊓ Subgroup.centralizer (Y₁ : Set G), ¬ p ∣ orderOf z)
@@ -92,7 +74,7 @@ theorem noP_sup {p : ℕ} (hp : p.Prime) {Y₁ Y₂ : Subgroup G}
     ∀ z ∈ (Y₁ ⊔ Y₂) ⊓ Subgroup.centralizer ((Y₁ ⊔ Y₂ : Subgroup G) : Set G),
       ¬ p ∣ orderOf z := by
   rintro z ⟨hzY, hzC⟩
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left Y₁ Y₂ (le_normalizer_of_commute hcomm)
+  have hset := Subgroup.coe_mul_of_right_le_normalizer_left Y₁ Y₂ (le_normalizer_of_elementwise_commute hcomm)
   have hz' : z ∈ ((Y₁ : Set G) * (Y₂ : Set G)) := by
     rw [← hset]
     exact hzY

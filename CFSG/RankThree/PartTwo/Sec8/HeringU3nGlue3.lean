@@ -1,13 +1,17 @@
 module
 
 import CFSG.RankThree.PartTwo.Sec5.Tools
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import CFSG.RankThree.PartTwo.Sec4.StepsBender
 public import CFSG.RankThree.PartTwo.Sec8.HeringU3nGlue1
 public import CFSG.RankThree.PartTwo.Sec8.HeringU3nFinal
 public import CFSG.RankThree.PartTwo.Sec8.HeringU3nGlue2
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofRee
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -59,7 +63,7 @@ theorem rOf_le_centralizer {G : Type} [Group G] (e s : G) :
 theorem centralizer_le_normalizer_rOf {G : Type} [Group G] [Finite G] (e s : G) :
     Subgroup.centralizer ({e, s} : Set G) ≤ Subgroup.normalizer (rOf e s : Set G) :=
   Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 (Subgroup.centralizer ({e, s} : Set G))))
 
 theorem local_of_pure (hPure : U3nPure) (h45 : Sec4.Item4_5) (hPU : Pair84PartnerU)
@@ -80,9 +84,9 @@ theorem local_of_pure (hPure : U3nPure) (h45 : Sec4.Item4_5) (hPU : Pair84Partne
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKd : K ≤ Subgroup.centralizer ({d} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hcL : L ≤ Subgroup.centralizer ({c} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hcK : ∀ k ∈ K, c * k = k * c := fun k hk =>
@@ -146,7 +150,7 @@ theorem local_of_pure (hPure : U3nPure) (h45 : Sec4.Item4_5) (hPU : Pair84Partne
       rwa [this] at hy
   have hScomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hSe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  have hS2g : IsPGroup 2 S := Sec5.isPGroup_of_isElemAbelian hSe
+  have hS2g : IsPGroup 2 S := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hSe
   have hSθ : S ⊓ θG = ⊥ := by
     have hθG2 : ¬ 2 ∣ Nat.card θG := by
       have := Nat.odd_iff.mp hθGodd
@@ -354,7 +358,7 @@ theorem local_of_pure (hPure : U3nPure) (h45 : Sec4.Item4_5) (hPU : Pair84Partne
         centralizer_le_normalizer_rOf e s
           (hCR g (hA (hEA hg)) (Subgroup.mem_centralizer_singleton_iff.mp (hEs hg)))
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨mem_normalizer_sup hgR (hES hg),
+        ⟨mem_normalizer_sup_of_mem hgR (hES hg),
           Sec6.normalizer_le_normalizer_thetaQuotCentralizer Y (hAY (hEA hg))⟩
     have hCbot := hR2 ((R ⊔ S) ⊓ thetaQuotCentralizer Y) (hRS2.to_le inf_le_left) inf_le_right hEC
     have hx'C : x * (z : G)⁻¹ ∈ (R ⊔ S) ⊓ thetaQuotCentralizer Y :=

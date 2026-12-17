@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ theorem gmf_mem_sup_zpowers {G : Type} [Group G] [Finite G] {F : Subgroup G} {v 
           _ = e := by group]
       exact he
   rw [sup_comm] at hb
-  exact ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hvN) hb
+  exact gmh_exists_mul_of_mem_sup (zpowers_le.mpr hvN) hb
 
 namespace U3C1OuterSwapHigh
 
@@ -33,10 +35,10 @@ include hW
 
 theorem gmf_F_le_S₀ : U₁ ⊓ centralizer ({t * w} : Set G) ≤
     swapS₂ P U T ⊓ centralizer ({t * w} : Set G) := fun _ hx =>
-  mem_inf.mpr ⟨hW.le_S₂ (mem_sup_left (hW.level.U₁_le (mem_inf.mp hx).1)), (mem_inf.mp hx).2⟩
+  mem_inf.mpr ⟨hW.le_S₂ (Subgroup.mem_sup_left (hW.level.U₁_le (mem_inf.mp hx).1)), (mem_inf.mp hx).2⟩
 
 theorem gmf_tw_mem_S₀ : t * w ∈ swapS₂ P U T ⊓ centralizer ({t * w} : Set G) :=
-  mem_inf.mpr ⟨hW.le_S₂ (mem_sup_right hW.tw_mem), mem_centralizer_singleton_iff.mpr rfl⟩
+  mem_inf.mpr ⟨hW.le_S₂ (Subgroup.mem_sup_right hW.tw_mem), mem_centralizer_singleton_iff.mpr rfl⟩
 
 theorem gmf_A_le_S₀ : (U₁ ⊓ centralizer ({t * w} : Set G)) ⊔ zpowers (t * w) ≤
     swapS₂ P U T ⊓ centralizer ({t * w} : Set G) :=
@@ -69,7 +71,7 @@ theorem gmf_A_sq {b : G} (hb : b ∈ (U₁ ⊓ centralizer ({t * w} : Set G)) �
   have hec : Commute e c :=
     (commute_of_mem_zpowers he (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).2)).symm
   rw [hec.mul_pow, hW.F_sq hc, mul_one]
-  rcases mem_zpowers_involution_eq_one_or_eq hW.tw_sq he with h1 | h1
+  rcases mem_zpowers_of_sq hW.tw_sq he with h1 | h1
   · rw [h1, one_pow]
   · rw [h1, hW.tw_sq]
 
@@ -108,7 +110,7 @@ theorem gmf_inv_cases {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t * w)
   have htv : t * (t * w) = (t * w) * t := by rw [mul_assoc t w t, hwt]
   have hwv : w * (t * w) = (t * w) * w := by rw [← mul_assoc, hwt]
   rcases hW.mem_cases hxS with h1 | h1 | h1 | ⟨n, h1⟩
-  · exact Or.inl (mem_sup_left (hcF x h1 hxv))
+  · exact Or.inl (Subgroup.mem_sup_left (hcF x h1 hxv))
   · right; left
     have hu2 : (x * t⁻¹ * t) ^ 2 = 1 := by rw [inv_mul_cancel_right]; exact hx2
     have huV : x * t⁻¹ ∈ V := hL.muOne_mem_V_of_sq_eq_one hS hc hW.mu hK hμ h1 hu2
@@ -169,7 +171,7 @@ theorem gmf_inv_cases {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t * w)
       · exfalso
         rw [← two_mul, pow_mul, hx2, one_pow, one_mul] at h1
         have h1' : t * w ∈ U₁ := by simpa using inv_mem h1
-        exact hW.tw_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
+        exact hW.tw_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h1' hW.tw_mem))
       · rwa [pow_succ, pow_mul, hx2, one_pow, one_mul] at h1
     have hucomm : x * (t * w)⁻¹ * (t * w) = (t * w) * (x * (t * w)⁻¹) := by
       calc x * (t * w)⁻¹ * (t * w) = x := by group
@@ -177,7 +179,7 @@ theorem gmf_inv_cases {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t * w)
         _ = (t * w) * (x * (t * w)⁻¹) := by group
     have huF := hcF _ hxv' hucomm
     rw [show x = x * (t * w)⁻¹ * (t * w) by group]
-    exact mul_mem (mem_sup_left huF) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left huF) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem gmf_exists_conj_of_mem_szA₁_mul_w {x : G} (hx : x * w⁻¹ ∈ szA₁ (szT₁ L T)) :
     ∃ g : G, g * t * g⁻¹ = x := by
@@ -272,7 +274,7 @@ theorem gmf_mem_A_of_comm {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t 
       _ = u'⁻¹ * (u' * e) * z := by rw [h2]
       _ = e * z := by group
   rw [hL.muOne_sup_eq hS] at hxS
-  obtain ⟨τ, hτ, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hxS
+  obtain ⟨τ, hτ, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hxS
   have hτA : ∀ a ∈ szA₁ (szT₁ L T), τ * a = a * τ := by
     intro a ha
     have h1 := hxF a (hW.gmf_szA₁_le_F ha)
@@ -290,10 +292,10 @@ theorem gmf_mem_A_of_comm {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t 
     exact hne (hτA a ha)
   by_cases hτH : τ ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hτH
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
     · rw [he1, mul_one] at hye
       subst hye
-      exact mem_sup_left (hcF _ (mul_mem (hT₁U₁ hy) hu) hxv)
+      exact Subgroup.mem_sup_left (hcF _ (mul_mem (hT₁U₁ hy) hu) hxv)
     · exfalso
       rw [he1] at hye
       have hu'U : τ * u * t⁻¹ ∈ U₁ := by
@@ -310,7 +312,7 @@ theorem gmf_mem_A_of_comm {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t 
   · have hM := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hτ hW.tw_mem hτ2
       (by rw [hW.tw_sq]; exact one_mem _) hτH hW.tw_not_mem
     obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
     · rw [he1, mul_one] at hye
       have hu'U : τ * u * (t * w)⁻¹ ∈ U₁ := by
         rw [show τ * u * (t * w)⁻¹ = (τ * (t * w)⁻¹) * ((t * w) * u * (t * w)⁻¹) by group,
@@ -321,7 +323,7 @@ theorem gmf_mem_A_of_comm {x : G} (hxS : x ∈ U ⊔ T) (hxv : x * (t * w) = (t 
           _ = (t * w) * (τ * u) * (t * w)⁻¹ := by rw [← hxv]; group
           _ = (t * w) * (τ * u * (t * w)⁻¹) := by group
       rw [show τ * u = τ * u * (t * w)⁻¹ * (t * w) by group]
-      exact mul_mem (mem_sup_left (hcF _ hu'U hu'c)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (hcF _ hu'U hu'c)) (Subgroup.mem_sup_right (mem_zpowers _))
     · exfalso
       rw [he1] at hye
       have htt : t * t = 1 := by rw [← sq, h.sq_eq_one]

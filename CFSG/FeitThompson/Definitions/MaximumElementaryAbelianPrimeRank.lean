@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -112,7 +113,7 @@ theorem maxElementaryAbelianPRank_pi (hp : p.Prime) (d : ℕ) :
     · exact Nat.zero_le _
     obtain ⟨H, hH⟩ := exists_subgroup_card_eq_of_mem_elementaryAbelianRanks he
     have hdvd : q ^ e ∣ p ^ d := by
-      rw [← card_pi_multiplicative_zmod p d, ← hH]; exact H.card_subgroup_dvd_card
+      rw [← StandardType.FrameBs.card_zmodFrame p d, ← hH]; exact H.card_subgroup_dvd_card
     have hqp : q = p := by
       have h1 : q ∣ p ^ d := (dvd_pow_self q (by omega)).trans hdvd
       exact (Nat.prime_dvd_prime_iff_eq hq hp).1 (hq.dvd_of_dvd_pow h1)

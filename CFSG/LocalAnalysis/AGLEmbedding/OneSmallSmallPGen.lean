@@ -63,7 +63,7 @@ theorem ReducedNongeneration.false_of_outer_three (hGen : KFactL34OuterGen)
   obtain ⟨hNU, hKX₀⟩ := h.rankOne_principle hK hnc hzR hzK hzp hzc
   apply hKX₀
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hRKne : (R : Subgroup X) ⊓ K ≠ ⊥ := fun h0 => hnc (h0 ▸ inferInstance)
   have hRRK : (R : Subgroup X) ≤ Subgroup.normalizer (((R : Subgroup X) ⊓ K : Subgroup X) :

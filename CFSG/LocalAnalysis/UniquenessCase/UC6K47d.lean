@@ -42,21 +42,6 @@ section Fix
 
 variable {G : Type} [Group G] {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
-theorem mem_fixSub_zpowers_uc6 (ρ : Representation (ZMod 2) G V) (x : G) (v : V) :
-    v ∈ fixSub ρ (Subgroup.zpowers x) ↔ ρ x v = v := by
-  refine ⟨fun h => h x (Subgroup.mem_zpowers x), fun hx a ha => ?_⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  clear ha
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ i ih => rw [zpow_add_one, map_mul, mul_apply_eq_comp, hx, ih]
-  | pred i ih =>
-    have hinv : ρ x⁻¹ v = v := by
-      have := congrArg (ρ x⁻¹) hx
-      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one] at this
-      simpa using this.symm
-    rw [zpow_sub_one, map_mul, mul_apply_eq_comp, hinv, ih]
-
 theorem eq_of_fixed_uc6 [Finite V] (ρ : Representation (ZMod 2) G V) (D : Subgroup G)
     (hD : Module.finrank (ZMod 2) (fixSub ρ D) ≤ 1) (a b : V) (ha : a ≠ 0) (hb : b ≠ 0)
     (haD : a ∈ fixSub ρ D) (hbD : b ∈ fixSub ρ D) : a = b := by

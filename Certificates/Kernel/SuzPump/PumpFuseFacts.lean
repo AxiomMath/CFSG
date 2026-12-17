@@ -81,7 +81,7 @@ theorem ext_get {R s l : Nat} (hl : l < 6) (hs : s + 6 ≤ 14) :
     ((unpack 14 11 R).extract s (s + 6))[l]! = pg 11 (mask 11) R (s + l) := by
   rw [getElem!_pos _ l (by simp [unpack]; omega), Array.getElem_extract,
     ← getElem!_pos (unpack 14 11 R) (s + l) (by simp [unpack]; omega),
-    CFSG.KC.Child3.unpack_get' (by omega)]
+    SporSch.unpack_getT (by omega)]
 
 theorem row_ok {j : Nat} (hj : j < 300) : rowK j = true := by
   have hb : j / 10 < 30 := by omega
@@ -124,9 +124,6 @@ theorem row_facts {j : Nat} (hj : j < 300) :
   · rw [rebuild_eq (by rw [rt]; exact ht), rt, Nat.eq_of_beq_eq_true et]
   · rw [rebuild_eq (by rw [rn]; exact hn), rn, Nat.eq_of_beq_eq_true en]
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b :=
-  Bool.eq_iff_iff.2 (by rw [beq_iff_eq, Nat.beq_eq])
-
 theorem ts_get {j : Nat} (hj : j < 300) :
     ((fuseTab ()).map fun r => rebuild (levels ()) (r.extract 1 7))[j]! = unpack 1782 11 (FTS j) := by
   rw [getElem!_pos _ j (by simp [tab_size]; omega), Array.getElem_map,
@@ -141,7 +138,7 @@ theorem ns_get {j : Nat} (hj : j < 300) :
 
 theorem tab_entry {j e : Nat} (hj : j < 300) (he : e < 14) :
     ((fuseTab ())[j]!)[e]! = pg 11 (mask 11) (FR j) e := by
-  rw [tab_get hj, CFSG.KC.Child3.unpack_get' he]
+  rw [tab_get hj, SporSch.unpack_getT he]
 
 theorem pX1 : permB 1782 11 (SFvT.F 1) = true := permB_of_pp (S8147.fv_PP (by norm_num))
 
@@ -213,14 +210,14 @@ theorem el_ok {i : Nat} {c : ArrCert} {N : Nat} {T : Nat → Nat} (hs : c.pts.si
     · rintro ⟨j, hj, e⟩
       refine ⟨j, List.mem_range.2 hj, ?_⟩
       have hf := (okP_of_sift (row_facts hj).2.2.1).2
-      rwa [tab_entry hj (by norm_num), ts_get hj, eqA_unpack' hw hp hf, beq_nat] at e
+      rwa [tab_entry hj (by norm_num), ts_get hj, eqA_unpack' hw hp hf, CFSG.KC.HexaK.beq_nat] at e
     · rintro ⟨j, hj, e⟩
       rw [List.mem_range] at hj
       refine ⟨j, hj, ?_⟩
       have hf := (okP_of_sift (row_facts hj).2.2.1).2
-      rwa [tab_entry hj (by norm_num), ts_get hj, eqA_unpack' hw hp hf, beq_nat]
+      rwa [tab_entry hj (by norm_num), ts_get hj, eqA_unpack' hw hp hf, CFSG.KC.HexaK.beq_nat]
   rw [hany]
-  have hi : (i != 0) = !Nat.beq i 0 := by rw [bne, beq_nat]
+  have hi : (i != 0) = !Nat.beq i 0 := by rw [bne, CFSG.KC.HexaK.beq_nat]
   rw [hi]
   exact h
 
@@ -249,9 +246,9 @@ theorem fuse_ok : fuseCheck () = true := by
     obtain ⟨on, pnn⟩ := okP_of_sift sn
     rw [ts_get hj, ns_get hj, ot, on, conjA_unp pnn pt pn, tab_entry hj (by norm_num)]
     have pc : permB 1782 11 (cm 1782 11 (FNS j) (cm 1782 11 (FTS j) (pinvS 1782 11 (mask 11) (FNS j))))
-        = true := permB_pcomp hw pnn (permB_pcomp hw pt (permB_pinvS hw pnn))
+        = true := CFSG.KC.Wit3.permB_mul hw pnn (CFSG.KC.Wit3.permB_mul hw pt (CFSG.KC.Wit3.permB_inv hw pnn))
     unfold yArr repOf
-    rw [rY, hX, beq_nat]
+    rw [rY, hX, CFSG.KC.HexaK.beq_nat]
     by_cases h0 : Nat.beq (pg 11 (mask 11) (FR j) 13) 0 = true
     · rw [h0] at hc ⊢
       rw [ite_eq_left rfl, eqA_unpack' hw pc pX]

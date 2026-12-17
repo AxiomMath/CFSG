@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvDefs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltGen
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,10 +39,6 @@ theorem top_le_iSup_conj_of_words {m k r : ℕ} (H : Subgroup ↥(alternatingGro
         (y (ι j) : Perm (Fin (m + 2)))⁻¹).prod) :
     ⊤ ≤ ⨆ i, H.map (MulAut.conj (y i)).toMonoidHom :=
   top_le_iSup_conj H y ι η hη (alternatingGroup_le_closure _ w hw)
-
-theorem klein_ab_sq {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : b * a = a * b) : a * b * (a * b) = 1 := by
-  rw [mul_assoc, ← mul_assoc b a b, hab, mul_assoc a b b, hb, mul_one, ha]
 
 @[expose] def kleinOf {G : Type*} [Group G] (a b : G) (ha : a * a = 1) (hb : b * b = 1)
     (hab : b * a = a * b) : Subgroup G where

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13833e
 public import CFSG.Quasithin.H13.A6S13721a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -95,7 +97,7 @@ include hβe in
 theorem G1_le_normalizer_U1c (hβk : ∀ u, β u = 1 ↔ (u : G) ∈ fsuV1 T V) :
     S.G1 ≤ Subgroup.normalizer (S.U1c β : Set G) := by
   intro h hh
-  refine mem_normalizer_of_conj_mem_fin fun u hu => ?_
+  refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
   have hc := S.comm_mem_V1_of_U1c hβe hβk hh hu
   have e : h * u * h⁻¹ = (h * u * h⁻¹ * u⁻¹) * u := by group
   rw [e]
@@ -186,8 +188,8 @@ theorem LT_le_normalizer_U0c (hβk : ∀ u, β u = 1 ↔ (u : G) ∈ fsuV1 T V) 
     rwa [S.normalizer_V1] at this
   refine sup_le (le_normalizer_conjClosure _ L) fun t ht => ?_
   have hU : conjSub t (S.U1c β) = S.U1c β :=
-    F7.conjSub_eq_of_mem_normalizer (S.G1_le_normalizer_U1c hβe hβk (hTH ht))
-  have hL : conjSub t L = L := F7.conjSub_eq_of_mem_normalizer (S.T_le_NL ht)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.G1_le_normalizer_U1c hβe hβk (hTH ht))
+  have hL : conjSub t L = L := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (S.T_le_NL ht)
   have e : conjSub t (S.U0c β) = S.U0c β := by
     rw [U0c, conjSub_conjClosure_eq, hU, hL]
   refine F7.mem_normalizer_of_conj_le e.le ?_
@@ -227,7 +229,7 @@ theorem cfix_UH_eq_U1c {c : G} (hcH : c ∈ S.G1) (hc3 : c ^ 3 = 1)
     have hfix : vp (ρ ⟨c, hcH⟩) (x : Fin 6 → ZMod 2) = (x : Fin 6 → ZMod 2) := by
       have := congrArg Subtype.val he
       exact this.symm
-    rcases fpf3_fix _ hρ3 hfp (x : Fin 6 → ZMod 2) (sum_eq_zero x) (Or.inl hfix) with h | h
+    rcases fpf3_fix _ hρ3 hfp (x : Fin 6 → ZMod 2) (A6Coc.sum_eq_zero_of_mem x) (Or.inl hfix) with h | h
     · exact (mem_constWeight_iff x).2 (Or.inl (Subtype.ext h))
     · exact (mem_constWeight_iff x).2 (Or.inr (Subtype.ext h))
   · intro hu

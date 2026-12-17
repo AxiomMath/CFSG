@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage4.T2NumGtDefs
 public import CFSG.GH74.GLS.Stage4.T2NumGtSecSurj
 public import CFSG.GH74.GLS.IVK.Proofs2.NatModFinal
 public import CFSG.GH74.GLS.Stage4.T6W.T6Sec
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem ch6Gt_dim (h11c : IVK_11_1c_dim) : Ch6GtD := by
     intro hd
     have h1 : p ∣ N.q₁ - 1 := hd.trans hTS.y_dvd
     rw [hm] at h1
-    exact ng_not_dvd_pow_sub_one hp hm1 h1
+    exact burnsideA315y_not_dvd_pow_sub_one hp hm1 h1
   have hRR : R ≤ R₂ N p := R_le_R₂ hctx hTS.R_p hTS.R_cent hTS.R_inv
   have hX₂R := X₂_le_R₂ hctx
   have hq₂lt : N.q₂ < N.q₂ ^ 3 := by
@@ -60,7 +61,7 @@ theorem ch6Gt_dim (h11c : IVK_11_1c_dim) : Ch6GtD := by
     rw [← heq, hloc.card_X₂, hTS.R_card] at h1
     omega
   obtain ⟨F, iF, fF, φ, hcardF, hinj, hrange, hzφ, -, -, -, -⟩ := hctx.coord.coord₁
-  obtain ⟨e, he⟩ := t6_coord_equiv hinj hrange hzφ hloc.z_mem_K₁
+  obtain ⟨e, he⟩ := T6.t6_coord_equiv hinj hrange hzφ hloc.z_mem_K₁
   have hF : Nat.card F = p ^ m := hcardF.trans hm
   have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
   obtain ⟨hKR, hKX⟩ := K₁_sec_X₂R₂ hctx

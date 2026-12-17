@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153H34
 public import CFSG.Quasithin.EmptyFaithful.SBc2Borel
 public import CFSG.Quasithin.EmptyFaithful.S153D26
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -16,12 +17,6 @@ namespace SBc2
 section Abstract
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem le_normalizer_borel {A X P : Subgroup G} (hAX : A ≤ Subgroup.normalizer (X : Set G))
-    (hAP : A ≤ Subgroup.normalizer (P : Set G)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Subgroup.normalizer (P : Set G) : Subgroup G) : Set G) :=
-  fun _ ha => Subgroup.inf_normalizer_le_normalizer_inf ⟨hAX ha, Subgroup.le_normalizer (hAP ha)⟩
 
 theorem pCoreOf_borel {X P : Subgroup G} (hP : IsSylowTwoOf P X) :
     pCoreOf 2 (X ⊓ Subgroup.normalizer (P : Set G)) = P := by
@@ -37,51 +32,6 @@ theorem le_normalizer_sylow_of_borel {A X P : Subgroup G} (hP : IsSylowTwoOf P X
   have h := normalizer_le_normalizer_pCoreOf 2 _ (hA ha)
   rwa [pCoreOf_borel hP] at h
 
-theorem mem_normalizer_sup {y : G} {L L' : Subgroup G} (h1 : y ∈ Subgroup.normalizer (L : Set G))
-    (h2 : y ∈ Subgroup.normalizer (L' : Set G)) :
-    y ∈ Subgroup.normalizer ((L ⊔ L' : Subgroup G) : Set G) := by
-  refine A4.mem_normalizer_of_conj_mem fun x hx => ?_
-  have hle : L ⊔ L' ≤ (L ⊔ L').comap (MulAut.conj y).toMonoidHom := by
-    refine sup_le (fun l hl => ?_) (fun l hl => ?_)
-    · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp h1 l).mp hl)
-    · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp h2 l).mp hl)
-  exact hle hx
-
-omit [Finite G] in
-theorem mem_centralizer_sup {y : G} {L L' : Subgroup G}
-    (h1 : y ∈ Subgroup.centralizer (L : Set G)) (h2 : y ∈ Subgroup.centralizer (L' : Set G)) :
-    y ∈ Subgroup.centralizer ((L ⊔ L' : Subgroup G) : Set G) := by
-  have hle : L ⊔ L' ≤ Subgroup.centralizer ({y} : Set G) := by
-    refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-    · refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-      rw [Set.mem_singleton_iff] at hz
-      subst hz
-      exact (Subgroup.mem_centralizer_iff.mp h1 x hx).symm
-    · refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
-      rw [Set.mem_singleton_iff] at hz
-      subst hz
-      exact (Subgroup.mem_centralizer_iff.mp h2 x hx).symm
-  refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-  exact (Subgroup.mem_centralizer_iff.mp (hle hx) y (Set.mem_singleton y)).symm
-
-omit [Finite G] in
-theorem centerOf_map_conj (s : G) (L : Subgroup G) :
-    centerOf (L.map (MulAut.conj s).toMonoidHom) =
-      (centerOf L).map (MulAut.conj s).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map]
-  unfold centerOf
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨⟨y, hy, rfl⟩, hc⟩
-    refine ⟨y, ⟨hy, fun g hg => ?_⟩, rfl⟩
-    have := hc _ (Subgroup.mem_map_of_mem _ hg)
-    exact (MulAut.conj s).injective (by simpa using this)
-  · rintro ⟨y, ⟨hy, hc⟩, rfl⟩
-    refine ⟨Subgroup.mem_map_of_mem _ hy, ?_⟩
-    rintro _ ⟨g, hg, rfl⟩
-    simpa using congrArg (MulAut.conj s) (hc g hg)
-
 omit [Finite G] in
 theorem conj_props (s : G) {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L) (hZ : centerOf L = pCoreOf 2 L)
     (hsz : ∃ e : ℕ, IsSz e (↥L ⧸ Subgroup.center ↥L)) :
@@ -91,7 +41,7 @@ theorem conj_props (s : G) {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L) (hZ :
         Subgroup.center ↥(L.map (MulAut.conj s).toMonoidHom)) := by
   let e : ↥L ≃* ↥(L.map (MulAut.conj s).toMonoidHom) := MulEquiv.subgroupMap (MulAut.conj s) L
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
-  · rw [centerOf_map_conj, pCoreOf_map_mulEquiv, hZ]
+  · rw [HardMathSupport.Malle.LocalAction.centerOf_map_conj, pCoreOf_map_mulEquiv, hZ]
   · obtain ⟨f, hf⟩ := hsz
     have hcen : (Subgroup.center ↥L).map (e : ↥L →* ↥(L.map (MulAut.conj s).toMonoidHom)) =
         Subgroup.center ↥(L.map (MulAut.conj s).toMonoidHom) := Subgroup.map_center_eq e
@@ -157,21 +107,6 @@ theorem borel_prod_case {S I L L' Y : Subgroup G} {s : G}
   intro X hX hSX hBX hne
   exact prod_maximal hc hP hSz hSz' hLL' hX (hSX hs) hBX hne
 
-theorem pow_three_eq_one_of_odd {T Mc M : Subgroup G} (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
-    {y : G} (hy : y ∈ Y153 Mc M) (hodd : Odd (orderOf y)) : y ^ 3 = 1 := by
-  have h1 := h.pow_three_mem_pCoreOf_Y153 h113 hy
-  obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 (Y153 Mc M) : IsPGroup 2 ↥(pCoreOf 2 (Y153 Mc M))) ⟨y ^ 3, h1⟩
-  have hk' : (y ^ 3) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hord : orderOf (y ^ 3) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hdvd : orderOf (y ^ 3) ∣ orderOf y := orderOf_pow_dvd 3
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hord
-  have hi0 : i = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ orderOf (y ^ 3) := by rw [hi]; exact dvd_pow_self 2 hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (h2.trans hdvd))
-  rw [hi0, pow_zero, orderOf_eq_one_iff] at hi
-  exact hi
-
 theorem isPGroup_two_of_le_Y153 {T Mc M : Subgroup G} (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     {K : Subgroup G} (hK : K ≤ Y153 Mc M) (h3 : ¬ 3 ∣ Nat.card ↥K) : IsPGroup 2 ↥K := by
   have hpr : ∀ p : ℕ, p.Prime → p ∣ Nat.card ↥K → p = 2 := by
@@ -181,7 +116,7 @@ theorem isPGroup_two_of_le_Y153 {T Mc M : Subgroup G} (h113 : StageLemma14113) (
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) p hpd
     have hzG : orderOf (z : G) = p := by rw [Subgroup.orderOf_coe, hz]
     have hodd : Odd (orderOf (z : G)) := by rw [hzG]; exact hp.odd_of_ne_two hp2
-    have hz3 := pow_three_eq_one_of_odd h113 h (hK z.2) hodd
+    have hz3 := S153D.Y153_pow_three_of_odd h113 h (hK z.2) hodd
     have h3dvd : p ∣ 3 := hzG ▸ orderOf_dvd_of_pow_eq_one hz3
     have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h3dvd
     exact h3 (hp3 ▸ hpd)
@@ -248,7 +183,7 @@ theorem centralizer_prod {Y L L' B P : Subgroup G} {s : G}
     centralizes_of_borel hP₂ (szLift_of_isSz hq' hZ' hsz' hP₂) hY2
       ((inf_normalizer_le_borel' hc hP).trans hBY) hYL'
       (fun x hx => Subgroup.inf_normalizer_le_normalizer_inf ⟨hYP hx, hYL' hx⟩) hy hy3
-  exact mem_centralizer_sup h1 h2
+  exact ABGTheoremB.TotallyInverted.Sec11.mem_centralizer_sup h1 h2
 
 end Abstract
 
@@ -264,12 +199,6 @@ theorem Yp_le_of_odd (hh : Hyp15310 G T Mc M V₁ V₂ Yp t) {C : Subgroup G}
       rintro x ⟨hx, hodd⟩
       exact hC x hx hodd
 
-omit [Finite G] in
-theorem conjClosure_eq_of_normalizes {S L : Subgroup G} (hS : S ≤ Subgroup.normalizer (L : Set G)) :
-    conjClosure L S = L :=
-  le_antisymm (conjClosure_le fun _ hg _ hl => (Subgroup.mem_normalizer_iff.mp (hS hg) _).mp hl)
-    (le_conjClosure _ _)
-
 theorem exists_pair (h37 : A37ForSQTK) (h38 : A38ForSQTK) (c : CtxComp T Mc M V₁ V₂ Yp I t)
     (hL : L ∈ cComp I) (hS : ¬ Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G)) :
     ∃ s ∈ Sgp153 T V₁, L ≠ L.map (MulAut.conj s).toMonoidHom ∧
@@ -281,7 +210,7 @@ theorem exists_pair (h37 : A37ForSQTK) (h38 : A38ForSQTK) (c : CtxComp T Mc M V�
   have hSI : Sgp153 T V₁ ≤ I := le_sup_right.trans c.inH.1.1
   obtain ⟨s, hs, hsn⟩ := Set.not_subset.mp hS
   have hL''mem : L.map (MulAut.conj s).toMonoidHom ∈ cComp I := map_conj_mem_cComp hL (hSI hs)
-  have hLne : L ≠ L.map (MulAut.conj s).toMonoidHom := fun h => hsn (A38.map_conj_eq_iff.mp h.symm)
+  have hLne : L ≠ L.map (MulAut.conj s).toMonoidHom := fun h => hsn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hL''mem' : L.map (MulAut.conj s).toMonoidHom ∈ conjSubgroupsBy I L := ⟨s, hSI hs, rfl⟩
   have hLmem' : L ∈ conjSubgroupsBy I L := ⟨1, I.one_mem, by ext x; simp⟩
   rcases lemma_1_2_1_three hq.qtke hq.simple hq.nonabelian h37 h38 c.inH.1.2 hL with hn | ⟨hcard, -⟩
@@ -350,7 +279,7 @@ theorem input34Centralizer_holds
     exact hbMI.2
   have hYB : Yp ≤ Subgroup.normalizer (B : Set G) := le_sup_left.trans hBn
   refine Yp_le_of_odd c.hyp fun y hy hodd => ?_
-  have hy3 : y ^ 3 = 1 := pow_three_eq_one_of_odd h113 c.hyp.hyp (c.hyp.Yp_le_Y153 hy) hodd
+  have hy3 : y ^ 3 = 1 := S153D.Y153_pow_three_of_odd h113 c.hyp.hyp (c.hyp.Yp_le_Y153 hy) hodd
   by_cases hS : Sgp153 T V₁ ≤ Subgroup.normalizer (L : Set G)
   · rw [conjClosure_eq_of_normalizes hS] at hB ⊢
     exact centralizer_single hB hYB hBY hYL hY2 hL.quasisimple hL.center_eq hsz hy hy3

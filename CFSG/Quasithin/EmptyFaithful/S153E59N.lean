@@ -17,10 +17,6 @@ section Rank
 
 variable {W : Type*} [Group W]
 
-theorem rk_eq_three_of_card {B : Subgroup W} (h : Nat.card ↥B = 8) : rk ↥B = 3 := by
-  unfold rk
-  rw [h, show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem rk_le_one_of_card_le {B : Subgroup W} [Finite ↥B] (h : Nat.card ↥B ≤ 2) : rk ↥B ≤ 1 := by
   have h0 : 0 < Nat.card ↥B := Nat.card_pos
   unfold rk

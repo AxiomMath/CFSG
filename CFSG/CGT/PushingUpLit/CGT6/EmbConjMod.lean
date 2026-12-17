@@ -33,7 +33,7 @@ theorem USelf_of_perfect (hK : ⁅K, K⁆ = K) : USelf K := by
 theorem USelf_of_odd [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (hodd : Odd (Nat.card ↥K)) :
     USelf K := by
   classical
-  have hbot : commV K ⊓ fixV K = ⊥ := commV_inf_fixV_eq_bot_of_odd hV K hodd
+  have hbot : commV K ⊓ fixV K = ⊥ := Diag.Bound.commV_inf_fixV_eq_bot_of_odd hV K hodd
   intro N hN u hu
   have : Fintype ↥K := Fintype.ofFinite _
   set n : V := ∏ σ : ↥K, (σ : MulAut V) u with hn
@@ -120,7 +120,7 @@ theorem USelf_conjClosure {Y : Subgroup (MulAut V)} (Xt : Subgroup (MulAut V)) (
       simp [MulAut.mul_apply, MulAut.inv_apply]
     rw [h2]
     exact mem_commVW (mem_conjClosure_of_mem hg hk)
-      (commV_mono (map_conj_le_conjClosure hg) (apply_mem_commV_conj g hw))
+      (GroupTheory.commV_mono_g7m (map_conj_le_conjClosure hg) (apply_mem_commV_conj g hw))
   exact hmap h1
 
 end Conj

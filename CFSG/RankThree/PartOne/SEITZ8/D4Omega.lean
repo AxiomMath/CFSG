@@ -60,9 +60,9 @@ theorem posRoot_fix_d4 {γ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (hpos : 0
     rw [e, coordAt_eq h23, coordAt_eq h23]
     induction x using Finsupp.induction_linear with
     | zero => simp
-    | add x y hx hy => rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply]
+    | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply]
     | single b r =>
-      rw [← Finsupp.smul_single_one b r, map_smul, Finsupp.smul_apply, Finsupp.smul_apply]
+      rw [← Finsupp.smul_single_one b r, map_smul, smul_apply, smul_apply]
       congr 1
       by_contra hne
       obtain ⟨k, hk, hwt⟩ := F.elt_weight_shift ⟨γ, hγ⟩ c _ b (sub_ne_zero.2 hne)

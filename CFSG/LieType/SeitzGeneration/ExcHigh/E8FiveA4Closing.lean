@@ -45,7 +45,7 @@ theorem e8FiveTwoClosing_holds : E8FiveTwoClosing := by
     apply hu
     rw [eq_inv_of_mul_eq_one_right h1, inv_smul_eq_iff, hw₀, neg_neg]
   · intro x hx a ha v
-    rw [mul_smul, hw₀, ← neg_one_zsmul, CFSG.LieType.Chevalley.rootChar_zsmul, zpow_neg_one,
+    rw [mul_smul, hw₀, ← neg_one_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one,
       E8FiveSq.rootChar_smul_eq_pow_of_mem D hx ha v]
     obtain ⟨m, hm⟩ := hK
     have h5 := E8FiveSq.rootChar_pow_five_of_mem hE₀p D hx ha v

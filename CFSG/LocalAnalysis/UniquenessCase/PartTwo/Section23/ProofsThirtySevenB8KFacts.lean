@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.St84.L2Group
 public import CFSG.Walter.PSL2Facts.TwoGroupBorel
 public import CFSG.GroupTheory.MulAutCongr
 public import CFSG.Mathlib.FieldTheory.Finite.FixedUnits
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,19 +16,9 @@ open CFSG.Open CFSG.Blueprint CFSG.GorensteinWalter CFSG.Walter CFSG.Quasithin.S
 open CFSG.ASVolI CFSG.SeitzReduction.LinearPilot
 open scoped MatrixGroups
 
-private theorem one_le_of_isL2 {X : Type} [Group X] {k : ℕ} (h : IsL2 X k) : 1 ≤ k :=
-  h.admissible.2.1
-
-private theorem two_le_of_isL2 {X : Type} [Group X] {k : ℕ} (h : IsL2 X k) : 2 ≤ k := by
-  have h1 : 1 ≤ k := one_le_of_isL2 h
-  have hne : k ≠ 1 := by
-    rintro rfl
-    exact h.admissible.2.2.2.1 (by norm_num)
-  omega
-
 theorem kL2BorelCard_holds : KL2BorelCard := by
   intro X _ _ k hX S
-  have hk1 : 1 ≤ k := one_le_of_isL2 hX
+  have hk1 : 1 ≤ k := WeakClosure81.one_le_of_isL2 hX
   have hk2 : 2 ≤ k := two_le_of_isL2 hX
   obtain ⟨e⟩ := CFSG.Quasithin.H13.nonempty_equiv_psl_of_lieModel hk1 hX
   let U : Sylow 2 (PSL2 (GaloisField 2 k)) :=
@@ -64,7 +55,7 @@ theorem kL2BorelCard_holds : KL2BorelCard := by
 
 theorem kL2BorelComm_holds : KL2BorelComm := by
   intro X _ _ k hX S x hx y hy
-  have hk1 : 1 ≤ k := one_le_of_isL2 hX
+  have hk1 : 1 ≤ k := WeakClosure81.one_le_of_isL2 hX
   have hk2 : 2 ≤ k := two_le_of_isL2 hX
   obtain ⟨e⟩ := CFSG.Quasithin.H13.nonempty_equiv_psl_of_lieModel hk1 hX
   let U : Sylow 2 (PSL2 (GaloisField 2 k)) :=
@@ -120,7 +111,7 @@ theorem kL2TorusSelfCent_holds :
       (H : Subgroup X), H ≤ Subgroup.normalizer ((S : Subgroup X) : Set X) →
         Nat.card H = 2 ^ k - 1 → IsCyclic H ∧ Subgroup.centralizer (H : Set X) ≤ H := by
   intro X _ _ k hX S H hH hHcard
-  have hk1 : 1 ≤ k := one_le_of_isL2 hX
+  have hk1 : 1 ≤ k := WeakClosure81.one_le_of_isL2 hX
   have hk2 : 2 ≤ k := two_le_of_isL2 hX
   obtain ⟨e⟩ := CFSG.Quasithin.H13.nonempty_equiv_psl_of_lieModel hk1 hX
   let U : Sylow 2 (PSL2 (GaloisField 2 k)) :=
@@ -218,7 +209,7 @@ private theorem psl2_fieldAut_diag_eq_of_mem_borel_mod_upper
     exact burnsideAut_card_psl2Diag_odd hk1 hK
   have hUD : U ⊓ D = ⊥ := by
     change psl2UpperUnipotentSubgroup K ⊓ burnsideAut_psl2Diag K = ⊥
-    exact CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hU2 hDodd
+    exact RankThree.OddKernel.inf_eq_bot_of_odd hU2 hDodd
   have hdN : d ∈ Subgroup.normalizer (U : Set (PSL2 K)) := by
     change d ∈ Subgroup.normalizer ((psl2UpperUnipotentSubgroup K) : Set (PSL2 K))
     rw [psl2UpperUnipotent_normalizer_eq_borel]
@@ -328,7 +319,7 @@ private theorem psl2_odd_aut_inner_of_fixed_torus
     exact burnsideAut_card_psl2Diag_odd hk1 hK
   have hUD : U ⊓ D = ⊥ := by
     change psl2UpperUnipotentSubgroup K ⊓ burnsideAut_psl2Diag K = ⊥
-    exact CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hU2 hDodd
+    exact RankThree.OddKernel.inf_eq_bot_of_odd hU2 hDodd
   obtain ⟨h₀, hhU⟩ := exists_conj_upper_of_sylow hK S
   let θ₁ : MulAut (PSL2 K) := (MulAut.conj h₀)⁻¹ * θ * MulAut.conj h₀
   have hθ₁eq : θ₁ = MulAut.conj (MulAut.conj h₀)⁻¹ θ := by
@@ -546,7 +537,7 @@ theorem kL2OddAutInner_holds :
           Nat.card H = 2 ^ m - 1 → (∀ h ∈ H, θ h * h⁻¹ ∈ (S : Subgroup X)) →
           θ ∈ (MulAut.conj : X →* MulAut X).range := by
   intro X _ _ e m hX S θ hodd hθS H hH hHcard hfix
-  have hk1 : 1 ≤ 2 ^ e * m := one_le_of_isL2 hX
+  have hk1 : 1 ≤ 2 ^ e * m := WeakClosure81.one_le_of_isL2 hX
   have hk2 : 2 ≤ 2 ^ e * m := two_le_of_isL2 hX
   obtain ⟨eX⟩ := CFSG.Quasithin.H13.nonempty_equiv_psl_of_lieModel hk1 hX
   let S' : Sylow 2 (PSL2 (GaloisField 2 (2 ^ e * m))) :=
@@ -602,6 +593,6 @@ theorem kL2OddAutInner_holds :
   have hθ : θ = MulAut.congr eX.symm θ' := by
     ext x
     simp [θ', MulAut.congr_apply]
-  rw [hθ, ← hz, CFSG.mulAut_congr_conj]
+  rw [hθ, ← hz, congr_conj_eq]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

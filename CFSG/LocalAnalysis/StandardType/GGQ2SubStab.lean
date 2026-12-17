@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2HypLin
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG CFSG.Assembly Module QTwoLin
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {V ι : Type} [AddCommGroup V] [Module (ZMod 3) V]
-
-private theorem ggQ2Sub_two_smul (w : V) : (2 : ZMod 3) • w = -w := by
-  rw [show (2 : ZMod 3) = -1 by decide, neg_one_smul]
 
 private theorem ggQ2Sub_s_apply_apply (c : ι → V) (α : ι → Module.Dual (ZMod 3) V)
     (hαc : ∀ i, α i (c i) = 2) (s : ι → (V ≃ₗ[ZMod 3] V))
@@ -470,7 +468,7 @@ theorem ggQ2Sub_not_neg (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionF
         rw [hbot]
         simp
       omega
-    obtain ⟨v, -, hvU⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hUtop)
+    obtain ⟨v, -, hvU⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hUtop)
     let w : V := r₀ v - v
     have hwU : w ∈ U :=
       ggQ2Sub_R_move A hTF c α hαc s hs hsR x hfix U hHU hRU hRx r₀ hr₀ v
@@ -488,7 +486,7 @@ theorem ggQ2Sub_not_neg (A : Subgroup (V ≃ₗ[ZMod 3] V)) (hTF : TransvectionF
         abel
       rw [map_sub, hrv, hneg w hwU]
       have hww : w + w = -w := by
-        rw [← two_smul (ZMod 3) w, ggQ2Sub_two_smul]
+        rw [← two_smul (ZMod 3) w, two_smul_eq_neg]
       rw [sub_neg_eq_add, add_assoc, hww]
       abel
     have hxspanU : Submodule.span (ZMod 3) {x} ≤ U := by

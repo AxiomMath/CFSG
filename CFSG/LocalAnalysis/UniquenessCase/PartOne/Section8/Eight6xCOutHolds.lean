@@ -88,7 +88,7 @@ theorem outTrialityInput_holds :
     · obtain ⟨-, -, ⟨Θ, h1, -, h3, -⟩, h4, -⟩ :=
         odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
       exact ⟨Θ, h1, h3, h4⟩
-  have := GL83.I713.isCyclic_outer_of_ker_eq_inner Θ hker
+  have := Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
   have hσ3 : orderOf σ = 3 :=
     k1513a_orderOf_frobenius_pow hp hf (by rw [hK, ← pow_mul, mul_comm]) hσ
   have hΘσ : Θ (fieldActor σ σ) = σ := hΘ _ 1 σ (by rw [map_one, one_mul])

@@ -27,7 +27,7 @@ section Defs
     Subgroup (ModGL (langTag t) GGL) :=
   adjointGroup (langTag t) GGL ⊓ (ggPhi t f).eqLocus (MonoidHom.id _)
 
-private theorem ggRatEmb_pow_f_aux {f : ℕ} (hf : 1 ≤ f) (c : GaloisField 2 f) :
+public theorem ggRatEmb_pow_f_aux {f : ℕ} (hf : 1 ≤ f) (c : GaloisField 2 f) :
     c ^ 2 ^ f = c := by
   let : Fintype (GaloisField 2 f) := Fintype.ofFinite (GaloisField 2 f)
   have hcard : Nat.card (GaloisField 2 f) = 2 ^ f :=

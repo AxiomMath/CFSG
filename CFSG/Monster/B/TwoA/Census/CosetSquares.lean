@@ -14,7 +14,6 @@ public import Certificates.Certificate3020
 public import Certificates.Certificate3021
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Data.Kernel.KDense.LetterOK
@@ -63,15 +62,10 @@ theorem genCheck_native :
     genCheck Native.conjYN Native.conjPermN = true :=
   Certificates.certificate3022.1
 
-theorem genCheck_eq_true : genCheck Model.conjYN Model.conjPermN =
-    true := by
-  rw [← native_conjYN, ← native_conjPermN]
-  exact genCheck_native
-
 theorem alphaN_gen {c : CosetRecord} (hc : c ∈ cosetData) {k : ℕ}
     (hk : k < 24) :
     alphaN c.index (genPauli k) = ofTriple (c.genImages.getD k (0, 0, 0)) := by
-  have h := genCheck_eq_true
+  have h := CertificateChecks.Batch3022.genCheck_model
   simp only [genCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   exact h c hc k hk
 
@@ -158,14 +152,6 @@ theorem monoAO_sq_eq_one
   rcases hi with rfl | rfl
   · exact h1
   · exact h2
-
-theorem monoAO_six_sq :
-    monoAO 6 *
-    monoAO 6 = negOneO := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h6⟩ := lattice_quotient_three_involution_classes
-  apply mat_injective
-  rw [mat_mul, mat_monoAO, mat_negOneO]
-  exact h6
 
 theorem cosetPair_sq_of_ne_six
     {i : ℕ} (hi : i = 1 ∨ i = 2) :

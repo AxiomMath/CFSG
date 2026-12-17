@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppDD8
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCS4
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -11,31 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Delta
 open CFSG.QuasithinUnique.AppC
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem {T M₀ : Subgroup G} (hT : IsPGroup 2 T) (hMT : M₀ ≤ T)
-    (hne : M₀ ≠ T) : ∃ y ∈ T, y ∈ Subgroup.normalizer (M₀ : Set G) ∧ y ∉ M₀ := by
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnc : NormalizerCondition ↥T := Group.normalizerCondition_of_isNilpotent
-  have hIne : M₀.subgroupOf T ≠ ⊤ := by
-    intro htop
-    apply hne
-    refine le_antisymm hMT fun t ht => ?_
-    have : (⟨t, ht⟩ : ↥T) ∈ M₀.subgroupOf T := by rw [htop]; trivial
-    exact Subgroup.mem_subgroupOf.1 this
-  have hlt := hnc _ (lt_top_iff_ne_top.2 hIne)
-  obtain ⟨y, hyN, hyI⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨y, y.2, ?_, fun h => hyI (Subgroup.mem_subgroupOf.2 h)⟩
-  have : y ∈ (Subgroup.normalizer (M₀ : Set G)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hMT]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.1 this
-
-omit [Finite G] in
-theorem mem_normalizer_sup_of {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← conjSubgroup_eq_iff_mem_normalizer, C5.conjSubgroup_sup, C5.conjSubgroup_eq_self hA,
-    C5.conjSubgroup_eq_self hB]
 
 namespace GMate
 
@@ -63,7 +41,7 @@ theorem baum_le_Γ : baum S ≤ T ⊓ Subgroup.normalizer (M₀ : Set G) :=
 
 theorem card_Γ_ge (hT : IsPGroup 2 T) (hne : M₀ ≠ T) :
     8 * Nat.card (baum S) ≤ Nat.card ↥(T ⊓ Subgroup.normalizer (M₀ : Set G)) := by
-  obtain ⟨y, hyT, hyN, hyM⟩ := exists_mem_normalizer_not_mem hT m.hMT hne
+  obtain ⟨y, hyT, hyN, hyM⟩ := exists_normalizer_gt hT m.hMT hne
   have hle : M₀ ≤ T ⊓ Subgroup.normalizer (M₀ : Set G) := le_inf m.hMT Subgroup.le_normalizer
   have hlt : Nat.card M₀ < Nat.card ↥(T ⊓ Subgroup.normalizer (M₀ : Set G)) := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hle) fun h => ?_
@@ -151,7 +129,7 @@ theorem card_normalizer_pair
   set N := T ⊓ Subgroup.normalizer ((F.A4 i ⊔ pCoreOf 2 H : Subgroup G) : Set G) with hN
   have hBN : baum S ≤ N := by
     refine le_inf ((inf_le_left : baum S ≤ S).trans (m.hSM.trans m.hMT)) fun b hb => ?_
-    exact mem_normalizer_sup_of (m.B_le_normalizer_A4 C F i hb) (m.B_le_normalizer_A4 C F 0 hb)
+    exact mem_normalizer_sup_of_mem (m.B_le_normalizer_A4 C F i hb) (m.B_le_normalizer_A4 C F 0 hb)
   have hγN' : (γ : G) ∈ N := ⟨γ.2.1, hγN⟩
   have hlt : Nat.card (baum S) < Nat.card N := by
     refine lt_of_le_of_ne (Subgroup.card_le_of_le hBN) fun h => ?_

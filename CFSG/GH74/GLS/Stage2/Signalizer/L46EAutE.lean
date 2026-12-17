@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.Adapters.RankTwoModelTransports
 import CFSG.Dihedral.Glauberman.DicksonMaxCases
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,25 +34,6 @@ theorem l46e_orderOf_dvd_six {c π : Perm (Fin 5)} (hc : orderOf c = 3) (hπ : �
     decide
   have := orderOf_dvd_natCard (⟨π, hmem⟩ : Subgroup.centralizer {c})
   rwa [h6, Subgroup.orderOf_mk] at this
-
-theorem l46e_eq_of_div_mem_center {K : Type*} [Group K] (hK : Group.IsPerfect K) (Θ : K →* K)
-    (h : ∀ k, Θ k * k⁻¹ ∈ Subgroup.center K) (k : K) : Θ k = k := by
-  let lam : K →* K := MonoidHom.mk' (fun k => Θ k * k⁻¹) (by
-    intro a b
-    have hc : Commute a⁻¹ (Θ b * b⁻¹) :=
-      Commute.inv_left (Subgroup.mem_center_iff.mp (h b) a : Commute a (Θ b * b⁻¹))
-    calc Θ (a * b) * (a * b)⁻¹ = Θ a * ((Θ b * b⁻¹) * a⁻¹) := by
-          simp only [map_mul, mul_inv_rev, mul_assoc]
-      _ = Θ a * (a⁻¹ * (Θ b * b⁻¹)) := by rw [hc.eq.symm]
-      _ = (Θ a * a⁻¹) * (Θ b * b⁻¹) := by rw [mul_assoc])
-  have hker : commutator K ≤ lam.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_commute]
-    exact (Subgroup.mem_center_iff.mp (h a) (lam b) : _).symm
-  have hk := hker (by rw [Group.isPerfect_def.mp hK]; trivial : k ∈ commutator K)
-  rw [MonoidHom.mem_ker] at hk
-  exact mul_inv_eq_one.mp hk
 
 theorem l46e_sl2five_psi {K : Type} [Group K] (h : CFSG.GH74.GLS.HasSL2Model K (fun q => q = 5)) :
     Nonempty (K ⧸ Subgroup.center K ≃* alternatingGroup (Fin 5)) := by
@@ -190,7 +172,7 @@ theorem l46e_aut_eq_one {K : Type} [Group K] (q : K →* alternatingGroup (Fin 5
     rw [← hqk, map_mul, map_inv]
     have : q (Θ k) = q k := Subtype.ext (by simpa using hπ k)
     rw [this, mul_inv_cancel]
-  exact l46e_eq_of_div_mem_center hperf Θ.toMonoidHom key k
+  exact eq_of_perfect hperf Θ.toMonoidHom key k
 
 theorem autFactE : AutFactE := by
   intro Y _ _ X hX y hyX hodd hcop

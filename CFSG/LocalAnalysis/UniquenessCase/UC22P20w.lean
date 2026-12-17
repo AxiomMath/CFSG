@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20v
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 
 public section
 
@@ -27,7 +28,7 @@ private theorem uc22p20w_equiv_of_fixedField_model {ι : Type} [Fintype ι] [Dec
     (d : ValidLieTypeIndex) (eT : d.Group ≃* StatedProj (H ↥d.fixedField))
     {G : Type} [Group G] {K : Type} [Field K] [Finite K] (hK : Nat.card K = d.fieldOrder)
     (θ : G ≃* StatedProj (H K)) : Nonempty (G ≃* d.Group) := by
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let φ : K ≃+* ↥d.fixedField :=
     fieldIsoOfCard (hK.trans (ValidLieTypeIndex.card_fixedField d).symm)
   exact ⟨(θ.trans (statedProjCongr (glCongr φ) (hH φ) (glCongr_statedScalars φ))).trans eT.symm⟩
@@ -172,14 +173,14 @@ theorem uc22p20w_index_pomegaMinus {P : Type} [Group P] {m p f : ℕ}
       m q hv
   obtain ⟨φ⟩ : Nonempty (K ≃+* ↥(ValidLieTypeIndex.fixedField ⟨.twistedD m q, hv⟩)) := by
     have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD m q, hv⟩) :=
-      CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+      ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
     exact ⟨fieldIsoOfCard (by
       rw [ValidLieTypeIndex.card_fixedField]
       simp [ValidLieTypeIndex.fieldOrder, q, hK])⟩
   have _ : Finite ↥(ValidLieTypeIndex.fixedField ⟨.twistedD m q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := m) (by omega)
-    (irreducible_map φ hirr) hirr₀
+    (ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 := statedProjCongr (glCongr φ)
     (map_statedOmega φ (statedQuadMinus_comp (n := m) (b := b) (c := c) φ rfl rfl))
     (glCongr_statedScalars φ)
@@ -277,15 +278,15 @@ theorem uc22p20w_four_le_pRank_three_exc {K : Type} [Group K] [Finite K] (hZ : c
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
   rcases ht with rfl | rfl | rfl | rfl | rfl
   · exact CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (Or.inl rfl)
-      (uc22p20v_exc_model hM (by decide)).2.2
+      (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2.2
   · exact CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (Or.inr (Or.inl rfl))
-      (uc22p20v_exc_model hM (by decide)).2.2
+      (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2.2
   · exact CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (Or.inr (Or.inr (Or.inl rfl)))
-      (uc22p20v_exc_model hM (by decide)).2.2
+      (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2.2
   · exact CFSG.SectionRank.four_le_pRank_three_of_untwistedModel_two (Or.inr (Or.inr (Or.inr rfl)))
-      (uc22p20v_exc_model hM (by decide)).2.2
+      (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2.2
   · exact CFSG.SectionRank.four_le_pRank_three_of_twistedE6Model_two hn
-      (uc22p20v_exc_model hM (by decide)).2.2
+      (LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hM (by decide)).2.2
 
 end Exceptional
 

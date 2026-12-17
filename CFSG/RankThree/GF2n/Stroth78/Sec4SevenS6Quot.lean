@@ -79,15 +79,6 @@ theorem nonempty_mulEquiv_alternating {Y : Type} [Group Y] {W N : Subgroup Y} {k
     (Subgroup.equivMapOfInjective (commutator ↥W) W.subtype W.subtype_injective).symm).trans
     ((MulEquiv.commutatorCongr φ).trans (MulEquiv.subgroupCongr h3))⟩
 
-theorem center_eq_bot_of_simple {N : Type} [Group N] (hs : IsSimpleGroup N)
-    (hns : ¬ Group.IsSolvable N) : Subgroup.center N = ⊥ := by
-  rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center N) with h | h
-  · exact h
-  · exfalso
-    apply hns
-    refine Group.isSolvable_of_comm fun x y => ?_
-    exact Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x
-
 private theorem exists_card_dvd_of_perm {k : ℕ} (hk : 5 ≤ k) (hP : Pair X E)
     (h2 : ∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N = ⊥)
     (h3 : ∀ N : Subgroup X, N.Normal → IsPGroup 3 N → N ≤ Subgroup.center X) {d : X}
@@ -99,7 +90,7 @@ private theorem exists_card_dvd_of_perm {k : ℕ} (hk : 5 ≤ k) (hP : Pair X E)
   obtain ⟨e⟩ := nonempty_mulEquiv_alternating hk φ hcomm
   have := hNn
   exact ⟨N, e, CFSG.LargeExtraspecial.card_dvd_card_mul_card_outer_of_normal hcent
-    (center_eq_bot_of_simple hNs hNsol)⟩
+    (GH74.GLS.Stage2.Signalizer.Ivk8.center_eq_bot_of_simple hNs hNsol)⟩
 
 theorem threeResidualQuot_eq_top_of_perm_six (hP : Pair X E)
     (h2 : ∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N = ⊥)
@@ -196,9 +187,9 @@ theorem exists_mulEquiv_Xsub_perm_six (S : Setting z E F) {a : G} {w : ℕ} (h :
     obtain ⟨g, rfl⟩ := hdD x hx
     have h1 : Ψ₀ (g * d * g⁻¹) = Ψ₀ g * Ψ₀ d * (Ψ₀ g)⁻¹ := by simp [map_mul, map_inv]
     rw [h1]
-    refine Equiv.Perm.card_support_eq_two.mp ?_
-    rw [Equiv.Perm.card_support_conj]
-    exact Equiv.Perm.card_support_eq_two.mpr hΨd
+    refine Equiv.Perm.card_supportFinset_eq_two.mp ?_
+    rw [Equiv.Perm.card_supportFinset_conj]
+    exact Equiv.Perm.card_supportFinset_eq_two.mpr hΨd
   have hlift : ∀ p : Perm (Fin 6), p.IsSwap →
       ∃ x ∈ (Subtype.val ⁻¹' Eset S a : Set ↥(Xsub S a)), Ψ₀ x = p := by
     intro p hp

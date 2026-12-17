@@ -27,12 +27,12 @@ theorem hyp51_of_seven {t u v : G} (ht : t * t = 1) (hu : u * u = 1) (hv : v * v
     Hyp51 (Subgroup.closure ({t, u, v} : Set G)) := by
   refine ⟨hE, h8, fun c hc hc1 => ?_⟩
   rcases mem_closure_three_cases hv htv huv hc with h | ⟨e, he, rfl⟩
-  · rcases T3CII.closure_pair_cases ht hu htu h with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu h with rfl | rfl | rfl | rfl
     · exact absurd rfl hc1
     · exact vt
     · exact vu
     · exact vtu
-  · rcases T3CII.closure_pair_cases ht hu htu he with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu he with rfl | rfl | rfl | rfl
     · rwa [one_mul]
     · exact vtv
     · exact vuv
@@ -156,7 +156,7 @@ theorem not_mem_closure (hL : TightLargeHypR r n Y R S t) (hF : Z2FrameAt R t J 
     v ∉ Subgroup.closure ({t, u} : Set Y) := by
   have ht := hL.datum.isUniqueInvolution_core
   intro hmem
-  rcases T3CII.closure_pair_cases ht.sq hF.invJ.sq (hF.comm_tu hL) hmem with h | h | h | h
+  rcases TypeCSetup.mem_closure_pair ht.sq hF.invJ.sq (hF.comm_tu hL) hmem with h | h | h | h
   · exact hF.invJ₂.ne_one h
   · exact hF.ne_tv hL h.symm
   · exact hF.ne h
@@ -164,7 +164,7 @@ theorem not_mem_closure (hL : TightLargeHypR r n Y R S t) (hF : Z2FrameAt R t J 
 
 theorem isElemAbelian (hL : TightLargeHypR r n Y R S t) (hF : Z2FrameAt R t J J₂ J₃ u v) :
     IsElemAbelian 2 (Subgroup.closure ({t, u, v} : Set Y)) :=
-  T8T.isElemAbelian_closure_three hL.datum.isUniqueInvolution_core.sq hF.invJ.sq hF.invJ₂.sq
+  ConnectedA2.isElemAbelian_closure_triple hL.datum.isUniqueInvolution_core.sq hF.invJ.sq hF.invJ₂.sq
     (hF.comm_tu hL) (hF.comm_tv hL) hF.comm
 
 theorem natCard (hL : TightLargeHypR r n Y R S t) (hF : Z2FrameAt R t J J₂ J₃ u v) :

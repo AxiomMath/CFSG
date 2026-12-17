@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.CentralizingSingletonFixed
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Actions
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Cop
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Frame
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightD5Lines
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Background.A1bPGroups_2
 
 public section
 
@@ -18,26 +20,11 @@ private theorem s16e_d5_rk_sup_of_disjoint {U V : Subgroup W} (h : Disjoint U V)
   rw [disjoint_iff.mp h, rk_bot, add_zero] at h1
   exact h1
 
-private lemma s16e_d5_card_pi_zmod (p n : ℕ) [NeZero p] :
-    Nat.card (Multiplicative (Fin n → ZMod p)) = p ^ n := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_pi_const]
-  simp
-
 private lemma s16e_d5_card_elemAbelian (p n : ℕ) [NeZero p] {X : Type*} [Group X]
     (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
   obtain ⟨e⟩ := h
   rw [Nat.card_congr e.toEquiv]
-  exact s16e_d5_card_pi_zmod p n
-
-private lemma s16e_d5_comm_pow {p n : ℕ} {X : Type*} [Group X]
-    (h : IsElemAbelianOfRank p n X) :
-    (∀ a b : X, a * b = b * a) ∧ ∀ a : X, a ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  refine ⟨fun a b => e.injective ?_, fun a => e.injective ?_⟩
-  · rw [map_mul, map_mul, mul_comm]
-  · rw [map_pow, map_one]
-    ext i
-    simp
+  exact Monster.B.Pinned.CommData.card_mult p n
 
 theorem s16e_d5_Z_top (hW : ∀ w : W, w ^ 2 = 1) {K : Fin 4 → Subgroup (MulAut W)}
     (hrk8 : rk ↥(⊤ : Subgroup W) = 8) (hrk2 : ∀ i, rk ↥(fixV (K i)) = 2)
@@ -88,9 +75,9 @@ theorem s16e_d5_blocks (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
   have hcard : Nat.card ↥L = 9 := by
     rw [s16e_d5_card_elemAbelian 3 2 hL]
     norm_num
-  have hcp := s16e_d5_comm_pow hL
+  have hcp := A36B.IsElemAbelianOfRank.comm_pow hL
   obtain ⟨K, hKle, hKcard, hKinj, hKall⟩ := s16e_d5_four_lines hL
-  have hfixL : fixV L = ⊥ := s16e_d5_fixV_L_eq_bot hW hL hWL
+  have hfixL : fixV L = ⊥ := s16e_e9_fixV_eq_bot hW hL hWL
   have hZindep : iSupIndep (fun i => fixV (K i)) :=
     s16e_d5_Z_indep hW hL hfixL hKle hKcard hKinj
   have hZrk : ∀ i, rk ↥(fixV (K i)) = 2 := by

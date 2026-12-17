@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -12,59 +14,10 @@ section Quat
 
 variable {m : ℕ} [NeZero m]
 
-theorem ii4_zmod_add_self_eq_zero (i : ZMod (2 * m)) (h : i + i = 0) : i = 0 ∨ i = (m : ZMod (2 * m)) := by
-  have h1 : (2 : ZMod (2 * m)) * i = 0 := (two_mul i).trans h
-  have hv : i = ((i.val : ℕ) : ZMod (2 * m)) := (ZMod.natCast_zmod_val i).symm
-  rw [hv] at h1 ⊢
-  have h2 : ((2 * i.val : ℕ) : ZMod (2 * m)) = 0 := by push_cast; exact h1
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  have hlt : i.val < 2 * m := ZMod.val_lt i
-  obtain ⟨k, hk⟩ := h2
-  have hmd : m ∣ i.val := ⟨k, Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (by rw [hk]; ring)⟩
-  rcases hmd with ⟨c, hc⟩
-  have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-  have hc2 : c < 2 := by
-    have : m * c < 2 * m := by rw [← hc]; exact hlt
-    nlinarith
-  interval_cases c
-  · left
-    rw [hc]
-    simp
-  · right
-    rw [hc]
-    simp
-
-theorem ii4_quat_sq_eq_one (x : QuaternionGroup m) (hx : x * x = 1) :
-    x = 1 ∨ x = a (m : ZMod (2 * m)) := by
-  cases x with
-  | a i =>
-    rw [a_mul_a, one_def] at hx
-    rcases ii4_zmod_add_self_eq_zero i (QuaternionGroup.a.inj hx) with h | h
-    · left
-      rw [h]
-      exact a_zero
-    · right
-      rw [h]
-  | xa i =>
-    exfalso
-    rw [xa_mul_xa, one_def] at hx
-    have h := QuaternionGroup.a.inj hx
-    have h0 : (m : ZMod (2 * m)) = 0 := by simpa using h
-    rw [ZMod.natCast_eq_zero_iff] at h0
-    have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-    have := Nat.le_of_dvd hm h0
-    omega
-
-omit [NeZero m] in
-theorem ii4_zmod_n_add_n : (m : ZMod (2 * m)) + m = 0 := by
-  have : ((2 * m : ℕ) : ZMod (2 * m)) = 0 := ZMod.natCast_self _
-  push_cast at this
-  linear_combination this
-
 omit [NeZero m] in
 theorem ii4_quat_a_n_central (x : QuaternionGroup m) :
     x * a (m : ZMod (2 * m)) = a (m : ZMod (2 * m)) * x := by
-  have hm2 : (m : ZMod (2 * m)) + m = 0 := ii4_zmod_n_add_n
+  have hm2 : (m : ZMod (2 * m)) + m = 0 := n_add_n
   cases x with
   | a i =>
     rw [a_mul_a, a_mul_a, add_comm]
@@ -106,13 +59,13 @@ theorem exists_order_four_inverted {P : Type} [Group P] {n : ℕ} (hP : IVK.IsQu
     exact ii4_quat_a_n_central (e g))
   have hinv : ∀ x : P, x * x = 1 → x = 1 ∨ x = u := by
     intro x hx
-    rcases ii4_quat_sq_eq_one (e x) (by rw [← map_mul, hx, map_one]) with h | h
+    rcases CFSG.quat_invol (e x) (by rw [← map_mul, hx, map_one]) with h | h
     · left
       exact e.injective (by rw [h, map_one])
     · right
       exact e.injective (by rw [h, hu, MulEquiv.apply_symm_apply])
   have hu2 : u * u = 1 := e.injective (by
-    rw [map_mul, hu, MulEquiv.apply_symm_apply, a_mul_a, ii4_zmod_n_add_n, map_one]
+    rw [map_mul, hu, MulEquiv.apply_symm_apply, a_mul_a, n_add_n, map_one]
     exact a_zero)
   have key : ∀ g : P, φ g = g ∨ φ g = u * g := by
     intro g

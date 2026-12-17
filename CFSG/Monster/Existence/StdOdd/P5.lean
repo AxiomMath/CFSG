@@ -14,6 +14,16 @@ public meta import Std.Data.HashMap
 public import CFSG.Monster.Existence.StdOdd.P5Inputs
 public import Certificates.Certificate6040
 public import CFSG.Certificates.Kernel.WeylE6Sound
+import Certificates.Kernel.MonsterExist.P5.Indep
+public import Certificates.Kernel.MonsterExist.P5.OrbitCore
+import Certificates.Kernel.MonsterExist.P5.OrbitNorm
+import Certificates.Kernel.MonsterExist.P5.OrbitRoot
+import Certificates.Kernel.MonsterExist.P5.OrbitSing
+import Certificates.Kernel.MonsterExist.P5.Pbar
+import Certificates.Kernel.MonsterExist.P5.Pmat
+import Certificates.Kernel.MonsterExist.P5.Roots
+import Certificates.Kernel.MonsterExist.P5.Subgroups
+import Certificates.Kernel.MonsterExist.P5.Table
 
 public section
 
@@ -23,10 +33,7 @@ namespace P5
 
 abbrev GL5 : Type := Matrix.GeneralLinearGroup (Fin 5) (ZMod 3)
 
-theorem refl_mul_self (i : Fin 6) : refl i * refl i = 1 := by
-  fin_cases i <;> decide +kernel
-
-@[expose] def reflGL (i : Fin 6) : GL5 := ⟨refl i, refl i, refl_mul_self i, refl_mul_self i⟩
+@[expose] def reflGL (i : Fin 6) : GL5 := ⟨refl i, refl i, CertificateChecks.MonsterExist.P5.refl_invol i, CertificateChecks.MonsterExist.P5.refl_invol i⟩
 
 @[expose] def Wgrp : Subgroup GL5 := Subgroup.closure (Set.range reflGL)
 
@@ -56,21 +63,6 @@ theorem genB_val : (genB : M5) = bMat := by decide +kernel
 
 @[expose] def wordProd (w : List (Fin 2)) : GL5 := (w.map letter).prod
 
-theorem pmat_ra : ∀ i : Fin 81, pmat (ra i) = pmat i * aMat :=
-  Certificates.certificate6040.1
-theorem pmat_rb : ∀ i : Fin 81, pmat (rb i) = pmat i * bMat :=
-  Certificates.certificate6040.2.1
-theorem pmat_inj : ∀ i j : Fin 81, pmat i = pmat j → i = j :=
-  Certificates.certificate6040.2.2.1
-theorem pmat_zero : pmat 0 = 1 :=
-  Certificates.certificate6040.2.2.2.1
-theorem walk_pw : ∀ j : Fin 81, walk (pw j) 0 = j :=
-  Certificates.certificate6040.2.2.2.2.1
-theorem tb_eq : ∀ i j : Fin 81, tb i j = walk (pw j) i :=
-  Certificates.certificate6040.2.2.2.2.2.1
-theorem tb_inv : ∀ i : Fin 81, ∃ j : Fin 81, tb i j = 0 :=
-  Certificates.certificate6040.2.2.2.2.2.2.1
-
 theorem pmat_walk (w : List (Fin 2)) (i : Fin 81) :
     pmat (walk w i) = pmat i * (w.map letterM).prod := by
   induction w generalizing i with
@@ -79,13 +71,13 @@ theorem pmat_walk (w : List (Fin 2)) (i : Fin 81) :
     rw [walk, ih, List.map_cons, List.prod_cons, ← mul_assoc]
     congr 1
     fin_cases c
-    · simp [step, pmat_ra, letterM]
-    · simp [step, pmat_rb, letterM]
+    · simp [step, CertificateChecks.MonsterExist.P5.pmat_ra, letterM]
+    · simp [step, CertificateChecks.MonsterExist.P5.pmat_rb, letterM]
 
 theorem pmat_eq_word
     (j : Fin 81) : pmat j = ((pw j).map letterM).prod := by
   have := pmat_walk (pw j) 0
-  rwa [walk_pw, pmat_zero, one_mul] at this
+  rwa [CertificateChecks.MonsterExist.P5.walk_pw, CertificateChecks.MonsterExist.P5.pmat_zero, one_mul] at this
 
 theorem wordProd_val (w : List (Fin 2)) : ((wordProd w : GL5) : M5) = (w.map letterM).prod := by
   induction w with
@@ -103,12 +95,12 @@ theorem pm_val (j : Fin 81) : ((pm j : GL5) : M5) = pmat j := by
   rw [pm, wordProd_val, ← pmat_eq_word]
 
 theorem pm_ra (i : Fin 81) : pm (ra i) = pm i * genA :=
-  Units.ext (by simp [pm_val, pmat_ra, genA_val])
+  Units.ext (by simp [pm_val, CertificateChecks.MonsterExist.P5.pmat_ra, genA_val])
 
 theorem pm_rb (i : Fin 81) : pm (rb i) = pm i * genB :=
-  Units.ext (by simp [pm_val, pmat_rb, genB_val])
+  Units.ext (by simp [pm_val, CertificateChecks.MonsterExist.P5.pmat_rb, genB_val])
 
-theorem pm_zero : pm 0 = 1 := Units.ext (by simp [pm_val, pmat_zero])
+theorem pm_zero : pm 0 = 1 := Units.ext (by simp [pm_val, CertificateChecks.MonsterExist.P5.pmat_zero])
 
 theorem pm_step
     (c : Fin 2) (i : Fin 81) : pm (step c i) = pm i * letter c := by
@@ -125,10 +117,10 @@ theorem pm_walk
     simp [wordProd]
 
 theorem pm_tb (i j : Fin 81) : pm (tb i j) = pm i * pm j := by
-  rw [tb_eq, pm_walk]; rfl
+  rw [CertificateChecks.MonsterExist.P5.tb_walk, pm_walk]; rfl
 
 theorem pm_injective : Function.Injective pm :=
-  fun i j h => pmat_inj i j (by rw [← pm_val, ← pm_val, h])
+  fun i j h => CertificateChecks.MonsterExist.P5.pmat_inj i j (by rw [← pm_val, ← pm_val, h])
 
 theorem letter_mem (c : Fin 2) : letter c ∈ Pbar := by
   fin_cases c
@@ -149,7 +141,7 @@ theorem pm_mem_Pbar (j : Fin 81) : pm j ∈ Pbar := by
   one_mem' := ⟨0, pm_zero⟩
   inv_mem' := by
     rintro _ ⟨i, rfl⟩
-    obtain ⟨j, hj⟩ := tb_inv i
+    obtain ⟨j, hj⟩ := CertificateChecks.MonsterExist.P5.tb_inv i
     refine ⟨j, ?_⟩
     have : pm i * pm j = 1 := by rw [← pm_tb, hj, pm_zero]
     exact (eq_inv_of_mul_eq_one_right this)
@@ -176,19 +168,10 @@ def IsClosedSet (T : Finset (Fin 81)) : Prop :=
 theorem closedL_iff (T : Finset (Fin 81)) : closedL (sortFin T) = true ↔ IsClosedSet T := by
   simp [closedL, IsClosedSet, sortFin, List.all_eq_true]
 
-theorem latticeClosedB_true : latticeClosedB = true :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.1
-
-theorem lattice_zero : [0] ∈ lattice :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.1
-
-theorem lattice_length : lattice.length = 50 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.1
-
 theorem lattice_closed
     (l : List (Fin 81)) (hl : l ∈ lattice) (x : Fin 81) (hx : x ∉ l.toFinset)
     (hc : IsClosedSet (extSet l.toFinset x)) : sortFin (extSet l.toFinset x) ∈ lattice := by
-  have h := latticeClosedB_true
+  have h := CertificateChecks.MonsterExist.P5.latticeClosedB_true
   simp only [latticeClosedB, List.all_eq_true] at h
   have h2 := h l hl x (List.mem_finRange x)
   have hx' : x ∉ l := by simpa using hx
@@ -282,7 +265,7 @@ theorem idx_mem_lattice_aux :
       ext i
       rw [mem_idx, hbot, Finset.mem_singleton, Subgroup.mem_bot, ← pm_zero]
       exact ⟨fun h => pm_injective h, fun h => by rw [h]⟩
-    exact ⟨[0], lattice_zero, by rw [this]; rfl⟩
+    exact ⟨[0], CertificateChecks.MonsterExist.P5.lattice_zero, by rw [this]; rfl⟩
   | succ m ih =>
     intro H hH hcard
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -319,12 +302,6 @@ theorem idx_mem_lattice (H : Subgroup GL5) (hH : H ≤ Pbar) :
   exact idx_mem_lattice_aux m H hH hm
 
 @[expose] def fixedVecs (A : Set GL5) : Set E5 := {v | ∀ g ∈ A, (g : M5).mulVec v = v}
-
-theorem elemCheckB_true : elemCheckB = true :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.1
-
-theorem latticeNodup : ∀ l ∈ lattice, l.Nodup :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem card_eq_idx_card
     (H : Subgroup GL5) (hH : H ≤ Pbar) : Nat.card H = (idx H).card := by
@@ -365,9 +342,9 @@ theorem elemAbelian_bound
   obtain ⟨l, hl, hlA⟩ := idx_mem_lattice A hA
   have hmem : ∀ i, i ∈ l ↔ pm i ∈ A := fun i => by rw [← mem_idx, ← hlA]; simp
   have hcard : Nat.card A = l.length := by
-    rw [card_eq_idx_card A hA, ← hlA, List.toFinset_card_of_nodup (latticeNodup l hl)]
+    rw [card_eq_idx_card A hA, ← hlA, List.toFinset_card_of_nodup (CertificateChecks.MonsterExist.P5.latticeNodup l hl)]
   rw [hcard, fixedVecs_card A hA l hlA]
-  have h := elemCheckB_true
+  have h := CertificateChecks.MonsterExist.P5.elemCheckB_true
   simp only [elemCheckB, List.all_eq_true] at h
   have h1 := h l hl
   have hel : elemAbL l = true := by
@@ -779,10 +756,6 @@ theorem closure_range_eq_top {ws : Fin 5 → E5}
   rw [card_E5]
   exact closure_range_card_ge ws h
 
-theorem wsT_indep :
-    ∀ c : Fin 5 → ZMod 3, ∑ i, c i • wsT i = 0 → c = 0 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem genA_mem : genA ∈ Pbar := Subgroup.subset_closure (by simp)
 theorem genB_mem : genB ∈ Pbar := Subgroup.subset_closure (by simp)
 
@@ -800,17 +773,13 @@ theorem genData_top : GenData Pbar Set.univ 3 := by
   · simp [Pbar]
   · exact Set.subset_univ _
   · intro v _
-    have h1 : AddSubgroup.closure (Set.range wsT) = ⊤ := closure_range_eq_top wsT_indep
+    have h1 : AddSubgroup.closure (Set.range wsT) = ⊤ := closure_range_eq_top CertificateChecks.MonsterExist.P5.wsT_indep
     have h2 : v ∈ AddSubgroup.closure (Set.range wsT) := by rw [h1]; trivial
     refine AddSubgroup.closure_mono ?_ h2
     rintro _ ⟨k, rfl⟩
     exact ⟨pm (selT k), pm_mem_Pbar _, eA5, by simp, by simp [wsT, pm_val]⟩
 
 theorem e1_eq : aMat.mulVec eA5 - eA5 = e1 := by decide
-
-theorem ws1_indep :
-    ∀ c : Fin 4 → ZMod 3, ∑ i, c i • ws1 i = 0 → c = 0 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem genData_hyp (V : AddSubgroup E5) (hV : Nat.card V = 3 ^ 4)
     (hinv : ∀ p ∈ Pbar, ∀ v ∈ V, (p : M5).mulVec v ∈ V)
@@ -828,7 +797,7 @@ theorem genData_hyp (V : AddSubgroup E5) (hV : Nat.card V = 3 ^ 4)
     rintro _ ⟨k, rfl⟩
     exact hws k
   have hge : Nat.card V ≤ Nat.card (AddSubgroup.closure (Set.range ws1)) := by
-    rw [hV]; exact closure_range_card_ge ws1 ws1_indep
+    rw [hV]; exact closure_range_card_ge ws1 CertificateChecks.MonsterExist.P5.ws1_indep
   have heq : AddSubgroup.closure (Set.range ws1) = V := AddSubgroup.eq_of_le_of_card_ge hle hge
   refine ⟨{genA, genB}, {e1}, ?_, ?_, ?_, ?_, ?_⟩
   · calc ({genA, genB} : Finset GL5).card + ({e1} : Finset E5).card
@@ -870,12 +839,9 @@ theorem closureFin_sound
         exact Subgroup.mul_mem _ (ih s hs) (Subgroup.subset_closure ⟨g, hg, rfl⟩)
   exact key 8 i hi
 
-theorem cert27CheckB_true : cert27CheckB = true :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem cert27_all (l : List (Fin 81)) (hl : l ∈ lattice) :
     l.length ≠ 27 ∨ ∃ c ∈ cert27, Cert27Ok l c := by
-  have h := cert27CheckB_true
+  have h := CertificateChecks.MonsterExist.P5.cert27CheckB_true
   simp only [cert27CheckB, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     List.any_eq_true] at h
   exact h l hl
@@ -887,7 +853,7 @@ theorem genData_max
   obtain ⟨l, hl, hlQ⟩ := idx_mem_lattice Q hQ
   have hmem : ∀ i, i ∈ l ↔ pm i ∈ Q := fun i => by rw [← mem_idx, ← hlQ]; simp
   have hlen : l.length = 27 := by
-    rw [← List.toFinset_card_of_nodup (latticeNodup l hl), hlQ, ← card_eq_idx_card Q hQ, hc]
+    rw [← List.toFinset_card_of_nodup (CertificateChecks.MonsterExist.P5.latticeNodup l hl), hlQ, ← card_eq_idx_card Q hQ, hc]
   obtain ⟨c, hcm, hok⟩ : ∃ c ∈ cert27, Cert27Ok l c := by
     rcases cert27_all l hl with h | h
     · exact absurd hlen h
@@ -950,35 +916,6 @@ theorem not_isCyclic_Pbar : ¬ IsCyclic Pbar := by
 
 theorem bil_alpha : ∀ i : Fin 6, bil (alpha i) (alpha i) = 2 := by decide +kernel
 
-theorem refl_apply : ∀ (i : Fin 6) (v : E5),
-    (refl i).mulVec v = v - bil v (alpha i) • alpha i :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem mem_rootVecs {α : E5} : α ∈ rootVecs ↔ bil α α = 2 := by simp [rootVecs]
-
-theorem card_rootVecs : rootVecs.card = 72 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem rk_cases :
-    ∀ x : E5, x ≠ 0 → rk x = 30 ∨ rk x = 18 ∨ rk x = 24 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem card_rkFibre_30 : (rkFibre 30).card = 72 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-theorem card_rkFibre_18 : (rkFibre 18).card = 80 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-theorem card_rkFibre_24 : (rkFibre 24).card = 90 :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
-theorem refl_isom (i : Fin 6) : (refl i).transpose * gram * refl i = gram := by
-  fin_cases i <;> decide +kernel
-
-theorem bil_refl (i : Fin 6) (u v : E5) :
-    bil ((refl i).mulVec u) ((refl i).mulVec v) = bil u v := by
-  unfold bil
-  rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose,
-    Matrix.vecMul_vecMul, ← mul_assoc, refl_isom i, ← Matrix.dotProduct_mulVec]
-
 def Isom : Subgroup GL5 where
   carrier := {g | ∀ u v, bil ((g : M5).mulVec u) ((g : M5).mulVec v) = bil u v}
   mul_mem' := by
@@ -996,7 +933,7 @@ def Isom : Subgroup GL5 where
 theorem Wgrp_le_Isom : Wgrp ≤ Isom := by
   rw [Wgrp, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩ u v
-  exact bil_refl i u v
+  exact CertificateChecks.MonsterExist.P5.bil_refl i u v
 
 theorem rk_isom {g : GL5} (hg : g ∈ Isom) (x : E5) : rk ((g : M5).mulVec x) = rk x := by
   have hg' : g⁻¹ ∈ Isom := Isom.inv_mem hg
@@ -1008,11 +945,11 @@ theorem rk_isom {g : GL5} (hg : g ∈ Isom) (x : E5) : rk ((g : M5).mulVec x) = 
   symm
   apply Finset.card_nbij' (fun α => (g : M5).mulVec α) (fun β => ((g⁻¹ : GL5) : M5).mulVec β)
   · intro α hα
-    simp only [Finset.mem_coe, Finset.mem_filter, mem_rootVecs] at hα ⊢
+    simp only [Finset.mem_coe, Finset.mem_filter, CertificateChecks.MonsterExist.P5.mem_rootVecs] at hα ⊢
     rw [hg α α, hg α x]
     exact hα
   · intro β hβ
-    simp only [Finset.mem_coe, Finset.mem_filter, mem_rootVecs] at hβ ⊢
+    simp only [Finset.mem_coe, Finset.mem_filter, CertificateChecks.MonsterExist.P5.mem_rootVecs] at hβ ⊢
     have h1 := hg' β β
     have h2 := hg' β ((g : M5).mulVec x)
     rw [hinv x] at h2
@@ -1026,9 +963,6 @@ theorem rk_weyl {g : GL5} (hg : g ∈ Wgrp) (x : E5) : rk ((g : M5).mulVec x) = 
 
 @[expose] def weylOrbit (v : E5) : Set E5 := {w | ∃ g ∈ Wgrp, (g : M5).mulVec v = w}
 
-theorem decV_encV : ∀ x : E5, decV (encV x) = x :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-
 theorem orbitFin_sound
     (n : ℕ) (v : E5) (m : ℕ) (hm : m ∈ orbitFin n v) :
     decV m ∈ weylOrbit v := by
@@ -1038,7 +972,7 @@ theorem orbitFin_sound
     | zero =>
       intro m hm
       rw [Function.iterate_zero_apply, Finset.mem_singleton] at hm
-      exact ⟨1, Subgroup.one_mem _, by simp [hm, decV_encV]⟩
+      exact ⟨1, Subgroup.one_mem _, by simp [hm, CFSG.KC.WeylE6.decV_encV]⟩
     | succ n ih =>
       intro m hm
       rw [Function.iterate_succ_apply'] at hm
@@ -1048,19 +982,9 @@ theorem orbitFin_sound
       · exact ih m hm
       · obtain ⟨g, hg, hgv⟩ := ih u hu
         refine ⟨reflGL i * g, Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i, rfl⟩) hg, ?_⟩
-        rw [decV_encV, Units.val_mul, ← Matrix.mulVec_mulVec, hgv]
+        rw [CFSG.KC.WeylE6.decV_encV, Units.val_mul, ← Matrix.mulVec_mulVec, hgv]
         rfl
   exact key n m hm
-
-theorem orbitFin_root :
-    orbitFin 12 vRoot = (rkFibre 30).image encV :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-theorem orbitFin_sing :
-    orbitFin 12 vSing = (rkFibre 18).image encV :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-theorem orbitFin_norm :
-    orbitFin 12 vNorm = (rkFibre 24).image encV :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem mulVec_ne_zero {g : GL5} {v : E5} (hv : v ≠ 0) : (g : M5).mulVec v ≠ 0 := by
   intro h
@@ -1079,23 +1003,20 @@ theorem weylOrbit_eq (v : E5) (hv : v ≠ 0) (c : ℕ) (hrk : rk v = c)
   · intro hw
     have hw1 : w ∈ rkFibre c := Finset.mem_coe.mp hw
     have h := orbitFin_sound 12 v (encV w) (by rw [horb]; exact Finset.mem_image_of_mem _ hw1)
-    rwa [decV_encV] at h
+    rwa [CFSG.KC.WeylE6.decV_encV] at h
 
 theorem weylOrbit_root : weylOrbit vRoot = ↑(rkFibre 30) :=
   weylOrbit_eq vRoot (by decide) 30
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    orbitFin_root
+    CertificateChecks.MonsterExist.P5.orbitFin_root
 theorem weylOrbit_sing : weylOrbit vSing = ↑(rkFibre 18) :=
   weylOrbit_eq vSing (by decide) 18
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    orbitFin_sing
+    CertificateChecks.MonsterExist.P5.orbitFin_sing
 theorem weylOrbit_norm : weylOrbit vNorm = ↑(rkFibre 24) :=
   weylOrbit_eq vNorm (by decide) 24
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    orbitFin_norm
-
-theorem rkFibre_30_eq : rkFibre 30 = rootVecs :=
-  Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.MonsterExist.P5.orbitFin_norm
 
 theorem weyl_orbits_on_Esharp :
     (weylOrbit vRoot).ncard = 72 ∧ rk vRoot = 30 ∧ (weylOrbit vSing).ncard = 80 ∧ rk vSing = 18 ∧
@@ -1105,13 +1026,13 @@ theorem weyl_orbits_on_Esharp :
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ?_,
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ?_,
     Certificates.certificate6040.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ?_⟩
-  · rw [weylOrbit_root, Set.ncard_coe_finset, card_rkFibre_30]
-  · rw [weylOrbit_sing, Set.ncard_coe_finset, card_rkFibre_18]
-  · rw [weylOrbit_norm, Set.ncard_coe_finset, card_rkFibre_24]
+  · rw [weylOrbit_root, Set.ncard_coe_finset, CertificateChecks.MonsterExist.P5.card_rkFibre_30]
+  · rw [weylOrbit_sing, Set.ncard_coe_finset, CertificateChecks.MonsterExist.P5.card_rkFibre_18]
+  · rw [weylOrbit_norm, Set.ncard_coe_finset, CertificateChecks.MonsterExist.P5.card_rkFibre_24]
   · intro x hx
     rw [weylOrbit_root, weylOrbit_sing, weylOrbit_norm]
     simp only [Finset.mem_coe, rkFibre, Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases rk_cases x hx with h | h | h <;> simp [h, hx]
+    rcases CertificateChecks.MonsterExist.P5.rk_cases x hx with h | h | h <;> simp [h, hx]
 
 theorem fixed_card_modEq_of_stable (σ : Equiv.Perm E5) (h11 : σ ^ 11 = 1) (B : Finset E5)
     (hB : ∀ x, σ x ∈ B ↔ x ∈ B) : B.card ≡ (B.filter fun x => σ x = x).card [MOD 11] := by
@@ -1169,9 +1090,9 @@ theorem fixed_card_ge_of_pow_eleven
   have h30 := fixed_card_modEq σ h0 h11 hrk 30
   have h18 := fixed_card_modEq σ h0 h11 hrk 18
   have h24 := fixed_card_modEq σ h0 h11 hrk 24
-  rw [card_rkFibre_30] at h30
-  rw [card_rkFibre_18] at h18
-  rw [card_rkFibre_24] at h24
+  rw [CertificateChecks.MonsterExist.P5.card_rkFibre_30] at h30
+  rw [CertificateChecks.MonsterExist.P5.card_rkFibre_18] at h18
+  rw [CertificateChecks.MonsterExist.P5.card_rkFibre_24] at h24
   unfold Nat.ModEq at h30 h18 h24
   omega
 
@@ -1342,7 +1263,7 @@ theorem IsExt.mapConj (h : IsExt P E ι ρ) (g : GL5) :
   range := by
     rw [← h.range]
     ext x
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
 
 theorem IsExt.exists_pbar {Q : Subgroup GL5} (h : IsExt Q E ι ρ) (g : GL5)
     (hQ : Q = Pbar.map (MulAut.conj g).toMonoidHom) :

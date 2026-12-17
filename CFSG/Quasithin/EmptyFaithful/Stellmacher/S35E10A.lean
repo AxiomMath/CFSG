@@ -17,27 +17,6 @@ namespace S35.E10
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem Wl_smul (g : ↥(H ⊔ M)) (l : Geo H M) : Wl (g • l) = conjSub (g : G) (Wl l) := by
-  unfold Wl
-  apply le_antisymm
-  · refine iSup₂_le fun δ hδ => ?_
-    obtain ⟨δ', rfl⟩ : ∃ δ', δ = g • δ' := ⟨g⁻¹ • δ, by simp⟩
-    have hδ' : δ' ∈ nbrs l := (Std.smul_mem_nbrs_iff' g).mp hδ
-    rw [Vn_smul]
-    exact conjSub_mono _ (le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs l) => Vn δ)
-      δ' hδ' le_rfl)
-  · rw [conjSub_le_iff]
-    refine iSup₂_le fun δ hδ => ?_
-    rw [← conjSub_le_iff, ← Vn_smul]
-    exact le_iSup₂_of_le (f := fun (δ : Geo H M) (_ : δ ∈ nbrs (g • l)) => Vn δ)
-      (g • δ) ((Std.smul_mem_nbrs_iff' g).mpr hδ) le_rfl
-
-theorem Wl_le_Wb (hS : Sit H M S) {β l : Geo H M} (hβ : vtype β = false) (hl : l ∈ nbrs β) :
-    Wl l ≤ Wb β := by
-  rw [Std.Wb_eq_iSup_Wl hS hβ]
-  exact le_iSup₂_of_le (f := fun (l : Geo H M) (_ : l ∈ nbrs β) => Wl l) l hl le_rfl
-
 @[expose] def Cen (β : Geo H M) : Subgroup G where
   carrier := {g | g ∈ stab β ∧ ∀ w ∈ Wb β, g * w * g⁻¹ * w⁻¹ ∈ Vn β}
   one_mem' := ⟨one_mem _, fun w _ => by simp⟩
@@ -118,7 +97,7 @@ theorem not_centralizes_Wb (hS : Sit H M S) {β : Geo H M} (hβ : vtype β = fal
     have hmem := stab_le β hg
     have hn : (⟨g, hmem⟩ : ↥(H ⊔ M)) • l₀ ∈ nbrs β :=
       Std.smul_mem_nbrs_of_stab (g := ⟨g, hmem⟩) hg hl₀
-    refine mem_normalizer_of_conjSub_eq ?_
+    refine SBc13.mem_normalizer_of_conjSub_eq_self ?_
     rw [← Wl_smul (⟨g, hmem⟩ : ↥(H ⊔ M)) l₀]
     exact hY hn
   have hbot : Wl l₀ = ⊥ :=

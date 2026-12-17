@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Co1.Module.TwoBCert
 public import CFSG.Monster.B.TwoA.Census.LatticeInv
 public import CFSG.Sporadic.Co1.Module.InvAssemble
 public import CFSG.Sporadic.Co1.Module.InvClass
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1M.R10070
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -13,17 +16,9 @@ namespace CFSG.Monster.GMS
 open CFSG.Monster.B.TwoA.Census CFSG.Sporadic.Co1.Module CFSG.Sporadic.Co1.Module.TwoB
   CFSG.Blueprint.NativeSporadic
 
-theorem co1_involution_classes :
-    ∃ sA sB sC : Co1, RepFacts sA sB sC ∧
-    ∀ s : Co1, orderOf s = 2 → IsConj s sA ∨ IsConj s sB ∨ IsConj s sC := by
-  obtain ⟨sA, sB, sC, hrep⟩ := rep_facts
-  obtain ⟨-, -, hmem, hcls, -⟩ := lattice_quotient_three_involution_classes
-  obtain ⟨c, hc⟩ := exists_conj_three_of_chevalley monoN hmem hcls
-  exact ⟨sA, sB, sC, hrep, co1Inv_classes hrep c hc⟩
-
 theorem isCo1TwoB_isConj
     {s t : Co1} (hs : IsCo1TwoB s) (ht : IsCo1TwoB t) : IsConj s t := by
-  obtain ⟨sA, sB, sC, hrep, hcls⟩ := co1_involution_classes
+  obtain ⟨sA, sB, sC, hrep, hcls⟩ := S365.co1_classes
   obtain ⟨-, -, -, hfA, hfB, hfC, hqA, hqB, hqC, -⟩ := hrep
   have key : ∀ u : Co1, IsCo1TwoB u → IsConj u sB := by
     intro u hu
@@ -52,7 +47,7 @@ theorem isCo1TwoB_isConj
 theorem isCo1TwoB_sBc :
     IsCo1TwoB sBc := by
   refine ⟨?_, ncard_fix_sBc, fun v hv => ?_⟩
-  · obtain ⟨-, -, ho, -⟩ := repOK_facts repOK_B
+  · obtain ⟨-, -, ho, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_B70
     exact orderOf_eq_of_orderIs matHom_sBc (by norm_num) ho
   · by_contra h
     have h1 : CFSG.Sporadic.Co1.Module.q₀ v = 1 := by

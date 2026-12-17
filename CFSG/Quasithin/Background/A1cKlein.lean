@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -112,7 +113,7 @@ theorem exists_inverting_element {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {W : T
   have hd2 : d ≤ 2 := by
     rw [hd] at hcard
     exact (Nat.pow_le_pow_iff_right hp1).1 hcard
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hd
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hd
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h

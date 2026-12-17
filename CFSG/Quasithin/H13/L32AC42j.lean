@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32AC42i
 public import CFSG.Quasithin.H13.L32AC44g
 public import CFSG.Timmesfeld.ARS.NaturalModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -21,7 +24,7 @@ theorem exists_fpf_normalizer {N : Type} [CommGroup N] [Finite N] {X : Subgroup 
     ∃ ν ∈ X, ν ∈ Subgroup.normalizer (S : Set (MulAut N)) ∧ ∀ y : N, ν y = y → y = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (MulAut N) := B42R.finite_mulAut
+  have : Finite (MulAut N) := instFiniteMulAut_cFSG
   obtain ⟨F, _, _, hF, π, hπ⟩ := hX
   obtain ⟨U, D, hU2, hUi, hDN, hDfix⟩ := hmod F hF
   obtain ⟨f, -, hfk, hfe⟩ := G64.RealizesVia.exists_secMap rfl hπ
@@ -42,7 +45,7 @@ theorem exists_fpf_normalizer {N : Type} [CommGroup N] [Finite N] {X : Subgroup 
     have h3 := (hfk _).mp h2
     rw [Subgroup.mem_bot] at h3
     exact mul_inv_eq_one.mp h3
-  have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let Φ : SL(d, F) ≃* ↥X :=
     (specialLinearGroupEquivStatedSL d F).trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩)
   have hθΦ : ∀ (g : SL(d, F)) (x : N),
@@ -106,13 +109,6 @@ theorem not_two_dvd_index_of_card {Γ : Type*} [Group Γ] [Finite Γ] {U : Subgr
   rw [Nat.eq_of_mul_eq_mul_left hq h1]
   have := Nat.odd_iff.mp hr
   omega
-
-theorem odd_pow_pow_sub_one {a : ℕ} (ha : 1 ≤ a) {j : ℕ} (hj : 1 ≤ j) : Odd ((2 ^ a) ^ j - 1) := by
-  have h : Even ((2 ^ a) ^ j) := (Nat.even_pow' (by omega)).mpr ((Nat.even_pow' (by omega)).mpr
-    even_two)
-  have h1 : 1 ≤ (2 ^ a) ^ j := Nat.one_le_pow _ _ (by positivity)
-  obtain ⟨m, hm⟩ := h
-  exact ⟨m - 1, by omega⟩
 
 theorem exists_fpf_normalizer_two {N : Type} [CommGroup N] [Finite N] {X : Subgroup (MulAut N)}
     {a : ℕ} (ha : 2 ≤ a) (hX : BinaryNaturalSL X ⊤ ⊥ 2 a) {S : Subgroup (MulAut N)}

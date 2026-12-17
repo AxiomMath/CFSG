@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarComm
 public import CFSG.Sporadic.SmallOddCore.HS
 public import Certificates.Certificate26132
-public import Certificates.Certificate26133
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarEval
 
 public section
@@ -23,14 +22,9 @@ theorem harSPairs_letters : ∀ p ∈ harSPairs, (∀ l ∈ p.1, 1 ≤ l ∧ l �
   rw [hsSylowGenTbls_length]
   decide
 
-theorem harFourOK_true : harFourOK 0 = true ∧ harFourOK 1 = true :=
-  Certificates.certificate26133
-
 @[expose] noncomputable def harD : Subgroup (Equiv.Perm (Fin 3850)) := genOf 3850 harSCgens
 
 section SOK
-
-theorem harSOK_true : harSOK = true := Certificates.certificate26132
 
 private theorem harSOK_parts :
     (hsSylowGenTbls.all fun g => permOK 3850 g && invOK 3850 g (invT 3850 g)) = true ∧
@@ -40,7 +34,7 @@ private theorem harSOK_parts :
     normOK 3850 200 harSCgens hsSylowGenTbls = true ∧
     (hsSylowGenTbls.all fun g => hsSylowGenTbls.all fun h =>
       memT 3850 (mulClosureH 3850 harSCgens.toArray 200).1 (tComm 3850 g h)) = true := by
-  have h := harSOK_true
+  have h := Certificates.certificate26132
   simp only [harSOK, Bool.and_eq_true, and_assoc] at h
   exact h
 
@@ -92,7 +86,7 @@ theorem harD_le_commutator : harD ≤ ⁅hsS ⊓ hsP, hsS ⊓ hsP⁆ := by
   have hs := Bool.and_eq_true_iff.1 (List.all_eq_true.1 h2 p hp)
   have hxP : x ∈ hsP := (hs_groupData.sift _ x hxrep).1 hs.1
   have hyP : y ∈ hsP := (hs_groupData.sift _ y hyrep).1 hs.2
-  rw [rep_unique (rep_tp hgp) (rep_tComm hn3850 hxrep hyrep)]
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hgp) (rep_tComm hn3850 hxrep hyrep)]
   exact Subgroup.commutator_mem_commutator (Subgroup.mem_inf.2 ⟨hxS, hxP⟩)
     (Subgroup.mem_inf.2 ⟨hyS, hyP⟩)
 
@@ -138,7 +132,7 @@ theorem harFour_spec {c : ℕ} (h : harFourOK c = true) {ρ t₁ t₂ : Equiv.Pe
   obtain ⟨c₂, hc₂, hx⟩ := conjOK_spec hsift ht₂ h3
   obtain ⟨c₃, hc₃, hx₃⟩ := conjOK_spec hsift hρ h5
   refine ⟨⟨c₂ * t₂ * c₂⁻¹, c₂, c₃, hc₂, hc₃, rfl, (commTT_iff hx hρ).1 h4,
-    rep_unique hx₃ (Rep.compT hx hρ)⟩, ?_⟩
+    TwoFi22.DS81.RouteP.Model.rep_unique hx₃ (Rep.compT hx hρ)⟩, ?_⟩
   have hBparts : ∀ g ∈ ([harRT c 3, harRT c 4] : List Table),
       permOK 3850 g = true ∧ hsSift g = true ∧ commTT 3850 g (harRho c) = true := by
     intro g hg
@@ -168,11 +162,11 @@ theorem harFour_spec {c : ℕ} (h : harFourOK c = true) {ρ t₁ t₂ : Equiv.Pe
     (by rw [hlen]; exact (hl 1 (by norm_num)).2)
   have hzC : tp 3850 (harRT c 3) ∈ ⁅genOf 3850 [harRT c 3, harRT c 4],
       genOf 3850 [harRT c 3, harRT c 4]⁆ := by
-    rw [← (tblEq_iff_eq (rep_tComm hn3850 hu₀rep hv₀rep) hzrep).1 h8]
+    rw [← (KS.Tbl.tblEq_iff_eq (rep_tComm hn3850 hu₀rep hv₀rep) hzrep).1 h8]
     exact Subgroup.commutator_mem_commutator hu₀ hv₀
   have hyC : tp 3850 (harRT c 4) ∈ ⁅genOf 3850 [harRT c 3, harRT c 4],
       genOf 3850 [harRT c 3, harRT c 4]⁆ := by
-    rw [← (tblEq_iff_eq (rep_tComm hn3850 hu₁rep hv₁rep) hyrep).1 h9]
+    rw [← (KS.Tbl.tblEq_iff_eq (rep_tComm hn3850 hu₁rep hv₁rep) hyrep).1 h9]
     exact Subgroup.commutator_mem_commutator hu₁ hv₁
   have hgens : ∀ g ∈ tp 3850 '' {x | x ∈ ([harRT c 3, harRT c 4] : List Table).toArray},
       g = tp 3850 (harRT c 3) ∨ g = tp 3850 (harRT c 4) := by
@@ -185,8 +179,8 @@ theorem harFour_spec {c : ℕ} (h : harFourOK c = true) {ρ t₁ t₂ : Equiv.Pe
   obtain ⟨c₁, hc₁, hz₁⟩ := conjOK_spec hsift ht₁ h10
   obtain ⟨c₄, hc₄, hz₄⟩ := conjOK_spec hsift hρ h11
   refine ⟨genOf 3850 [harRT c 3, harRT c 4], tp 3850 (harRT c 3), c₁, c₄, ?_, ?_, ?_,
-    tp_mem_genOf (by simp), hc₁, hc₄, (rep_unique hzrep hz₁).symm,
-    rep_unique hz₄ (Rep.compT hρ hzrep)⟩
+    tp_mem_genOf (by simp), hc₁, hc₄, (TwoFi22.DS81.RouteP.Model.rep_unique hzrep hz₁).symm,
+    TwoFi22.DS81.RouteP.Model.rep_unique hz₄ (Rep.compT hρ hzrep)⟩
   · show Subgroup.closure _ ≤ _
     rw [Subgroup.closure_le]
     intro g hg

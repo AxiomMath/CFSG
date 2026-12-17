@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLinearModelRank
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -39,12 +40,6 @@ theorem autOf_apply_proj {g : G} (hg : g ∈ Subgroup.normalizer (ψ.range : Set
   apply Subtype.ext
   change g * ψ u * g⁻¹ = ψ u'
   exact h
-
-theorem slConjugation_eq_conjSL (A : GL (Fin (m + 1)) F)
-    (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F) :
-    CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation (m + 1) F A u =
-      InnerDiagA.conjSL A u :=
-  Subtype.ext (by rw [coe_slConjugation, InnerDiagA.coe_conjSL])
 
 include hker hC in
 theorem autOf_eq_conjAut_iff {g : G} (hg : g ∈ Subgroup.normalizer (ψ.range : Set G))

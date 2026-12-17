@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec5EConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -38,7 +42,7 @@ theorem w₂_mem_N : C.D.w₂ ∈ normalizer (C.D.T₂ : Set X) := by
 theorem R_le_N : C.D.R ≤ normalizer (C.D.T₂ : Set X) := by
   rw [C.D.R_eq]; exact sup_le C.T₂_le_N (zpowers_le.mpr C.w₂_mem_N)
 
-theorem w₂_mem_R : C.D.w₂ ∈ C.D.R := by rw [C.D.R_eq]; exact mem_sup_right (mem_zpowers _)
+theorem w₂_mem_R : C.D.w₂ ∈ C.D.R := by rw [C.D.R_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem T₂_le_R : C.D.T₂ ≤ C.D.R := C.D.T₂_le
 
@@ -64,7 +68,7 @@ instance CN_normal : C.CN.Normal := by
   intro a ha
   have hn := n.2
   have ha' : (n : X)⁻¹ * a * n ∈ C.D.T₂ := by
-    have := conj_mem_of_mem_normalizer (inv_mem hn) ha
+    have := conj_mem_of_normalizer (inv_mem hn) ha
     rwa [inv_inv] at this
   have h := hc _ ha'
   have key : a * ((n : X) * c * (n : X)⁻¹) = ((n : X) * c * (n : X)⁻¹) * a := by
@@ -214,13 +218,6 @@ instance (p : SigD) : Decidable (SfE p) := by unfold SfE; infer_instance
 
 theorem sfE : ∀ p ∈ repList, SfE p := by decide +kernel
 
-omit [Finite X] in
-theorem mem_normalizer_of_conj_le' {H : Subgroup X} [Finite H] {n : X}
-    (h : ∀ a ∈ H, n * a * n⁻¹ ∈ H) : n ∈ normalizer (H : Set X) := by
-  refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge ?_ ?_)
-  · rintro _ ⟨a, ha, rfl⟩; exact h a ha
-  · rw [card_map_of_injective (MulAut.conj n).injective]
-
 namespace Ctx
 
 variable (C : Ctx S F T₁)
@@ -243,7 +240,7 @@ theorem ι_mem_E₅_iff (a : T2M) : C.ι a ∈ C.E₅ ↔ a ∈ E5l := by
 
 theorem E₅_le_T₂ : C.E₅ ≤ C.D.T₂ := by
   rintro _ ⟨b, hb, rfl⟩
-  exact conj_mem_of_mem_normalizer C.w₂_mem_N (E₂_le_T.trans C.T_le_T₂ hb)
+  exact conj_mem_of_normalizer C.w₂_mem_N (E₂_le_T.trans C.T_le_T₂ hb)
 
 theorem card_E₅ : Nat.card C.E₅ = 16 := by
   rw [E₅, card_map_of_injective (MulAut.conj _).injective, card_E₂]
@@ -391,25 +388,13 @@ theorem conj_gw₂g_E₁ : F.E₁.map (MulAut.conj (B.g * C.D.w₂ * B.g)).toMon
     simp only [SigD.E6l, List.mem_map]
     exact ⟨_, sw2_E2 _ ((SigD.eAct B.G.p B.G.hp).1 a ha), rfl⟩)
 
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup X} {r s : X}
-    (h : H.map (MulAut.conj r).toMonoidHom = H.map (MulAut.conj s).toMonoidHom) :
-    s⁻¹ * r ∈ normalizer (H : Set X) := by
-  apply mem_normalizer_of_map_eq
-  have h1 : (MulAut.conj (s⁻¹ * r)).toMonoidHom =
-      (MulAut.conj s⁻¹).toMonoidHom.comp (MulAut.conj r).toMonoidHom := by
-    ext a; simp [MulAut.conj_apply, mul_assoc]
-  have h2 : (MulAut.conj s⁻¹).toMonoidHom.comp (MulAut.conj s).toMonoidHom = MonoidHom.id X := by
-    ext a; simp [MulAut.conj_apply, mul_assoc]
-  rw [h1, ← Subgroup.map_map, h, Subgroup.map_map, h2, Subgroup.map_id]
-
 theorem mem_cases {r : X} (hr : r ∈ B.R₂) : r ∈ C.D.R ∨ B.g⁻¹ * r ∈ C.D.R ∨
     (C.D.w₂ * B.g)⁻¹ * r ∈ C.D.R ∨ (B.g * C.D.w₂ * B.g)⁻¹ * r ∈ C.D.R := by
   have hw₂g : C.D.w₂ * B.g ∈ B.R₂ := mul_mem B.w₂_mem_R₂ B.g_mem
   have hgw₂g : B.g * C.D.w₂ * B.g ∈ B.R₂ := mul_mem (mul_mem B.g_mem B.w₂_mem_R₂) B.g_mem
   have hmem : ∀ s ∈ B.R₂, F.E₁.map (MulAut.conj r).toMonoidHom =
       F.E₁.map (MulAut.conj s).toMonoidHom → s⁻¹ * r ∈ C.D.R := fun s hs h =>
-    B.mem_R_of (mul_mem (inv_mem hs) hr) (mem_normalizer_of_map_conj_eq h)
+    B.mem_R_of (mul_mem (inv_mem hs) hr) (Quasithin.H13.L1233.mem_normalizer_inv_mul_of_map_eq h)
   rcases B.conj_E₁_cases hr with h | h | h | h
   · left
     have h1 : F.E₁.map (MulAut.conj (1 : X)).toMonoidHom = F.E₁ := by
@@ -447,7 +432,7 @@ theorem q_mem : B.q ∈ B.R₂ := mul_mem B.w₂₂_mem B.w₂_mem_R₂
 theorem f_mem_T₂ : B.q * B.q ∈ C.D.T₂ := by
   have hE := sfE B.G.p B.G.hp
   have hN1 : B.q * B.q ∈ normalizer (F.E₁ : Set X) := by
-    refine mem_normalizer_of_conj_le' fun a ha => ?_
+    refine mem_normalizer_of_conj_le_finite fun a ha => ?_
     obtain ⟨a', rfl⟩ := C.exists_ι (Ctx.E₁_le_T.trans C.T_le_T₂ ha)
     rw [B.f_conj, C.ι_mem_E₁_iff]
     exact hE.1 a' ((C.ι_mem_E₁_iff a').mp ha)

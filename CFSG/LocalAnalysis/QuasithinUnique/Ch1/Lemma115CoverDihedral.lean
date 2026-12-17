@@ -5,6 +5,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,23 +15,12 @@ section Dihedral
 
 variable {G : Type*} [Group G]
 
-theorem involution_conj_zpow {a b : G} (ha : a * a = 1) (hb : b * b = 1) (i : ℤ) :
-    a * (a * b) ^ i * a = (a * b) ^ (-i) := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h2 : a * (a * b) * a = (a * b)⁻¹ := by
-    rw [mul_inv_rev, ha', hb', ← mul_assoc, ha, one_mul]
-  have h3 := map_zpow (MulAut.conj a) (a * b) i
-  simp only [MulAut.conj_apply, ha'] at h3
-  rw [h2, inv_zpow'] at h3
-  exact h3
-
 theorem mem_closure_involutions_cases {a b : G} (ha : a * a = 1) (hb : b * b = 1) {g : G}
     (hg : g ∈ Subgroup.closure ({a, b} : Set G)) :
     (∃ i : ℤ, g = (a * b) ^ i) ∨ ∃ i : ℤ, g = (a * b) ^ i * a := by
   have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
   have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have hc := involution_conj_zpow ha hb
+  have hc := conj_zpow_invol ha hb
   have hca : ∀ i : ℤ, a * (a * b) ^ i = (a * b) ^ (-i) * a := fun i => by
     calc a * (a * b) ^ i = (a * (a * b) ^ i * a) * a := by
           rw [mul_assoc (a * (a * b) ^ i), ha, mul_one]

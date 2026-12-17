@@ -22,7 +22,7 @@ private theorem s16h_e3_isSLn_three_of_isL3 {X : Type} [Group X] (h : IsL3 X 1) 
   have hc : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL 3 2 1 :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   obtain ⟨-, K, hF, hfin, hK, ⟨e⟩⟩ := hc
-  obtain ⟨f⟩ := s15k_jp_projEquiv hK (StatedSL 3 K)
+  obtain ⟨f⟩ := GLTheoremB.MovingAround.Claims1110m.nonempty_statedProj_equiv_of_card_two_d4cls hK (StatedSL 3 K)
   exact ⟨K, hF, hfin, by simpa using hK, ⟨e.trans f⟩⟩
 
 theorem s16h_e3_l3_seven_K {W : Type} [CommGroup W] [Finite W]
@@ -129,17 +129,5 @@ theorem s16h_e3_l3_seven_K {W : Type} [CommGroup W] [Finite W]
     intro n hn
     have hle := hnil (N.subgroupOf K) hNn hNnilK
     exact ⟨⟨n, hNK hn⟩, hle (Subgroup.mem_subgroupOf.mpr hn), rfl⟩
-
-theorem s16h_e3_l3_three_false {W : Type} [CommGroup W] [Finite W]
-    {X L L' T : Subgroup (MulAut W)} {U U' : Subgroup W} (F : s16h_E3Frame X L L' T U U')
-    (hL : IsL3 ↥L 1)
-    (hsum : SumOfNat (fun H V Z => BinaryNaturalSL H V Z 3 1) L U ⊥ 3)
-    (htrans : ∀ I₁ ∈ irrSet L, ∀ I₂ ∈ irrSet L,
-      ∃ g ∈ X ⊓ normalizer (L : Set (MulAut W)), I₂ = I₁.map g.toMonoidHom)
-    (hrank : ∀ E : Subgroup (MulAut W), E ≤ X → IsElemAbelian 3 E → Nat.card ↥E ≤ 27)
-    (hrk3 : ∃ E : Subgroup (MulAut W), E ≤ X ∧ IsElemAbelian 3 E ∧ Nat.card ↥E = 27) :
-    ∀ w ∈ U, w ≠ 1 → ∃ E : Subgroup (MulAut W), E ≤ X ∧ IsElemAbelian 3 E ∧ 9 ≤ Nat.card ↥E ∧
-      ∀ e ∈ E, e w = w :=
-  s16h_e3_l3_three_asm F hL hsum htrans hrank hrk3
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

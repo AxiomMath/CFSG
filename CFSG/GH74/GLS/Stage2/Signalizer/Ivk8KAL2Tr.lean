@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.FixedPGL
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -101,10 +102,6 @@ theorem kaL2_trace_fixed {F : Type} [Field F] (hchar : (2 : F) ≠ 0) (σ : F �
       · exact h
     rw [h3, map_zero]
 
-theorem kaL2_det_ne_zero {F : Type} [Field F] (G : GL (Fin 2) F) : G.val.det ≠ 0 := by
-  have := (Matrix.GeneralLinearGroup.det G).ne_zero
-  rwa [Matrix.GeneralLinearGroup.val_det_apply] at this
-
 theorem kaL2_matrix_rel {F : Type} [Field F] (σ : F ≃+* F) (G : GL (Fin 2) F)
     (M : Matrix.SpecialLinearGroup (Fin 2) F)
     (h : Matrix.ProjGenLinGroup.mk G * pgl2FieldAut F σ (Matrix.ProjectiveSpecialLinearGroup.toPGL
@@ -165,7 +162,7 @@ theorem kaL2_order_dvd {F : Type} [Field F] [Finite F] (hchar : (2 : F) ≠ 0) (
   obtain ⟨M, rfl⟩ := QuotientGroup.mk_surjective y
   obtain ⟨G, rfl⟩ := QuotientGroup.mk_surjective g
   obtain ⟨c, hrel⟩ := kaL2_matrix_rel σ G M h
-  have hG := kaL2_det_ne_zero G
+  have hG := det_ne_zero_gl G
   have hM : (M : Matrix (Fin 2) (Fin 2) F).det = 1 := M.2
   have hτ := kaL2_trace_fixed hchar σ hodd _ _ hM hG c hrel
   have hns : ∀ s : F, (M : Matrix (Fin 2) (Fin 2) F) ≠ s • (1 : Matrix (Fin 2) (Fin 2) F) := by

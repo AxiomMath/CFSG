@@ -164,7 +164,7 @@ public theorem lemma24_glauberman_conjugator_of_not_involved
     rw [hPG]
     rcases Subgroup.mem_map.mp hw with ⟨wA, hwW, rfl⟩
     refine Subgroup.mem_map.mpr ⟨wA, ?_, rfl⟩
-    exact (pCore_le_sylow (G := ↥A) P) hwW.1
+    exact (section9_pCore_le_sylow (G := ↥A) P) hwW.1
   have hWgLePG : conjSubset g (W : Set G) ⊆ (PG : Subgroup G) := by
     rw [conjSubset_eq_conjSubgroup]
     intro w hw

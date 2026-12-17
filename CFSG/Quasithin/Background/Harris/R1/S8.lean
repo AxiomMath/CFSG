@@ -22,14 +22,14 @@ theorem mem_pCoreOf_of_center_bot {K1 H : Subgroup G} (hN : H ≤ Subgroup.norma
     intro y
     exact mk_central hN hxH hφ hxK y
   rw [hc, Subgroup.mem_bot] at hcen
-  exact (mem_pCoreOf_iff_mem_pCore (⟨x, hxK⟩ : ↥K1)).mpr ((QuotientGroup.eq_one_iff _).mp hcen)
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨x, hxK⟩ : ↥K1)).mpr ((QuotientGroup.eq_one_iff _).mp hcen)
 
 theorem ker_two_power {K1 S : Subgroup G} (hc : Subgroup.center (OTwoQuot K1) = ⊥)
     (hS2 : IsPGroup 2 ↥S) (hN : K1 ⊔ S ≤ Subgroup.normalizer (K1 : Set G)) {x : G}
     (hx : x ∈ K1 ⊔ S) (hφ : conjOTwoQuot K1 (K1 ⊔ S) hN ⟨x, hx⟩ = 1) :
     ∃ n : ℕ, x ^ 2 ^ n = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨a, ha⟩ := exists_pow_two_mem hS2 hN hx
+  obtain ⟨a, ha⟩ := CFSG.Quasithin.Background.Harris.R1.SplitAux.exists_pow_two_mem hS2 hN hx
   have hmem : x ^ 2 ^ a ∈ K1 ⊔ S := (K1 ⊔ S).pow_mem hx _
   have hφ' : conjOTwoQuot K1 (K1 ⊔ S) hN ⟨x ^ 2 ^ a, hmem⟩ = 1 := by
     have : (⟨x ^ 2 ^ a, hmem⟩ : ↥(K1 ⊔ S)) = (⟨x, hx⟩ : ↥(K1 ⊔ S)) ^ 2 ^ a := rfl
@@ -67,15 +67,6 @@ theorem ker_eq_subgroupOf {K1 S : Subgroup G} (hc : Subgroup.center (OTwoQuot K1
   ext g
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   exact ker_iff_P hc hS2 hN hO g
-
-omit [Finite G] in
-theorem relIndex_pCoreOf_K1 (K1 : Subgroup G) :
-    (pCoreOf 2 K1).relIndex K1 = Nat.card (OTwoQuot K1) := by
-  have hP : (pCoreOf 2 K1).subgroupOf K1 = CFSG.Open.pCore 2 ↥K1 := by
-    ext z
-    rw [Subgroup.mem_subgroupOf]
-    exact mem_pCoreOf_iff_mem_pCore z
-  rw [Subgroup.relIndex, hP, Subgroup.index_eq_card]
 
 theorem relIndex_isPow_two {K1 S : Subgroup G} (hS2 : IsPGroup 2 ↥S)
     (hN : K1 ⊔ S ≤ Subgroup.normalizer (K1 : Set G)) :
@@ -133,7 +124,7 @@ theorem s8_of_N2 {G : Type} [Group G] [Finite G]
     rw [← Subgroup.index_ker, ker_eq_subgroupOf hc hS2 hN hO]
     have hrel := Subgroup.relIndex_mul_relIndex (hHK := pCoreOf_le 2 K1)
       (hKL := (le_sup_left : K1 ≤ K1 ⊔ S))
-    rw [relIndex_pCoreOf_K1 K1, hY] at hrel
+    rw [C1Pack153.relIndex_pCoreOf_eq_card_quot K1, hY] at hrel
     exact hrel.symm
   have hdvd : 504 * K1.relIndex (K1 ⊔ S) ∣ 1512 := by
     rw [← hidx, ← hA]

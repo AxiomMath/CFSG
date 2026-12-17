@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -111,12 +113,6 @@ end A5
 
 section Sylow
 
-theorem card_map_mul_card_inf_ker {X Y : Type*} [Group X] [Group Y] (f : X →* Y)
-    (H : Subgroup X) : Nat.card H = Nat.card (H.map f) * Nat.card (H ⊓ f.ker : Subgroup X) := by
-  have h := Subgroup.relIndex_mul_card f.ker H
-  rw [Subgroup.relIndex_ker, inf_comm] at h
-  exact h.symm
-
 variable {H : Type} [Group H] [Finite H]
 
 theorem card_eq_sixty_mul_pCore (φ : H ⧸ CFSG.pCore 2 H ≃* alternatingGroup (Fin 5)) :
@@ -125,7 +121,7 @@ theorem card_eq_sixty_mul_pCore (φ : H ⧸ CFSG.pCore 2 H ≃* alternatingGroup
   obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup : IsPGroup 2 (CFSG.pCore 2 H)).exists_card_eq
   refine ⟨a, ha, ?_⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 H), ha,
-    Nat.card_congr φ.toEquiv, Ronan148R.card_alternatingGroup_five]
+    Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
 
 theorem exists_sylow_two_three_dvd (φ : H ⧸ CFSG.pCore 2 H ≃* alternatingGroup (Fin 5)) :
     ∃ S : Sylow 2 H, 3 ∣ Nat.card (Subgroup.normalizer ((S : Subgroup H) : Set H)) := by
@@ -153,14 +149,14 @@ theorem exists_sylow_two_three_dvd (φ : H ⧸ CFSG.pCore 2 H ≃* alternatingGr
     rw [hπ, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr hx]
     exact V.one_mem
   have hS₀c : Nat.card S₀ = 2 ^ (a + 2) := by
-    have h := card_map_mul_card_inf_ker π S₀
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π S₀
     rw [hS₀, Subgroup.map_comap_eq_self_of_surjective hπs, hker, ← hS₀,
       inf_eq_right.mpr hkS, hVc, hO] at h
     rw [h, pow_add]
     ring
   have hfac : (Nat.card H).factorization 2 = a + 2 := by
     rw [hH, show 60 * 2 ^ a = 2 ^ (a + 2) * 15 by ring,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let S : Sylow 2 H := Sylow.ofCard S₀ (by rw [hS₀c, hfac])
@@ -233,7 +229,7 @@ theorem exists_sylow_two_normalized {K A : Subgroup G}
     have hc : Nat.card ((S : Subgroup K).map K.subtype) = 1 := by rw [h0, Subgroup.card_bot]
     rw [Subgroup.card_map_of_injective K.subtype_injective, Sylow.card_eq_multiplicity, hb,
       show 60 * 2 ^ b = 2 ^ (b + 2) * 15 by ring,
-      Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero] at hc
     have : 2 ^ 2 ≤ 2 ^ (b + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)

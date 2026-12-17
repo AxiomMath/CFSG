@@ -29,7 +29,7 @@ theorem mem_range_inner_lift_of_pow_eq_one_of_commute {G R : Type} [Group G] [Gr
   have hψB : ψ z ∈ Bs := hSC (ψ z) hψC (by rw [← map_pow, hzp, map_one])
   let b : ↥Bs := ⟨ψ z, hψB⟩
   have heq : ℓ b = z⁻¹ := by
-    apply CFSG.mulAut_conj_injective hZR
+    apply conj_injective_of_center_bot hZR
     apply MulEquiv.ext
     intro u
     apply hψinj
@@ -71,7 +71,7 @@ theorem exists_coxeterB_three_automizer_of_inner_lift
   let π : ↥L →* R := α.symm.toMonoidHom
   let Λ : R →* MulAut ↥L := (MulAut.conj : ↥L →* MulAut ↥L).comp α.toMonoidHom
   have hΛinj : Function.Injective Λ :=
-    (CFSG.mulAut_conj_injective hZL).comp α.injective
+    (conj_injective_of_center_bot hZL).comp α.injective
   have hΛc : ∀ l, Λ (π l) = MulAut.conj l := by
     intro l
     simp only [Λ, π, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, α.apply_symm_apply]

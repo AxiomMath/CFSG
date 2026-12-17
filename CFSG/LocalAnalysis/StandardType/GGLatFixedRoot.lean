@@ -324,21 +324,9 @@ theorem root_sign {a : Fin Tag.E6.rank → ℤ} (ha : a ∈ rootFinset Tag.E6) :
   have h1 : rootsE6.all (fun a => decide ((∀ i, 0 ≤ a i) ∨ ∀ i, a i ≤ 0)) = true := chkA7_eq
   exact of_decide_eq_true (List.all_eq_true.mp h1 a (rootsE6_mem.mpr ha))
 
-private lemma latGram_add_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
-    latGram S (α + β) γ = latGram S α γ + latGram S β γ := by
-  simp only [latGram, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_assoc]
-
 private lemma latGram_add_right {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
     latGram S α (β + γ) = latGram S α β + latGram S α γ := by
   simp only [latGram, Pi.add_apply, mul_add, Finset.sum_add_distrib, mul_assoc]
-
-private lemma latGram_neg_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram S (-α) β = -latGram S α β := by
-  simp only [latGram, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
-
-private lemma latGram_neg_right {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
-    latGram S α (-β) = -latGram S α β := by
-  simp only [latGram, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
 
 private lemma latGram_sub_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
     latGram S (α - β) γ = latGram S α γ - latGram S β γ := by
@@ -348,12 +336,6 @@ private lemma latGram_sub_right {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α �
     latGram S α (β - γ) = latGram S α β - latGram S α γ := by
   rw [sub_eq_add_neg, latGram_add_right, latGram_neg_right, sub_eq_add_neg]
 
-private lemma latGram_smul_matrix {N : ℕ} (k : ℤ) (C : Matrix (Fin N) (Fin N) ℤ)
-    (a b : Fin N → ℤ) : latGram (k • C) a b = k * latGram C a b := by
-  simp only [latGram, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 private lemma latGram_symm {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ}
     (hsym : ∀ i j, S i j = S j i) (a b : Fin N → ℤ) : latGram S a b = latGram S b a := by
   simp only [latGram]
@@ -361,11 +343,6 @@ private lemma latGram_symm {N : ℕ} {S : Matrix (Fin N) (Fin N) ℤ}
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
   rw [hsym i j]
   ring
-
-private lemma cartanE6_symm :
-    ∀ i j : Fin Tag.E6.rank, Tag.cartan .E6 i j = Tag.cartan .E6 j i := by
-  intro i j
-  fin_cases i <;> fin_cases j <;> decide +kernel
 
 private lemma nip_add_left (a b c : Fin Tag.E6.rank → ℤ) :
     nip (a + b) c = nip a c + nip b c := latGram_add_left _ _ _ _
@@ -386,7 +363,7 @@ private lemma nip_sub_right (a b c : Fin Tag.E6.rank → ℤ) :
     nip a (b - c) = nip a b - nip a c := latGram_sub_right _ _ _ _
 
 private lemma nip_symm (a b : Fin Tag.E6.rank → ℤ) : nip a b = nip b a :=
-  latGram_symm cartanE6_symm a b
+  latGram_symm LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm a b
 
 private lemma nip_zero : nip (0 : Fin Tag.E6.rank → ℤ) 0 = 0 := by
   simp [nip, latGram]
@@ -409,7 +386,7 @@ theorem fixed_core {k : ℕ} (hk : 0 < k)
   have hkne : (k : ℤ) ≠ 0 := by omega
   have hgram : ∀ a b, latGram S a b = (k : ℤ) * nip a b := by
     intro a b
-    rw [hS, latGram_smul_matrix]
+    rw [hS, StepTwoToralSmall.latGram_smul]
     rfl
   have hne_iff : ∀ a b, latGram S a b ≠ 0 ↔ nip a b ≠ 0 := by
     intro a b
@@ -420,7 +397,7 @@ theorem fixed_core {k : ℕ} (hk : 0 < k)
     intro i j
     rw [hS]
     simp only [Matrix.smul_apply, smul_eq_mul]
-    rw [cartanE6_symm i j]
+    rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i j]
   obtain ⟨α₀, hα₀Φ, hOeq⟩ := hO
   have hα₀O : α₀ ∈ O := by
     rw [hOeq]
@@ -524,7 +501,7 @@ theorem fixed_core {k : ℕ} (hk : 0 < k)
           exact hab
         have haO : a ∈ O := hC1 b hbX'.1 a haΦ hba
         exact ⟨haO, hstep b hbX'.1 hbX'.2 a haO hba⟩
-    have hle : latLinked S Φ ≤ Eqv := Relation.EqvGen.eqvGen_le hrle
+    have hle : latLinked S Φ ≤ Eqv := Relation.eqvGen_le hrle
     intro x hx
     have hxlink : latLinked S Φ α₀ x := by
       have := hx

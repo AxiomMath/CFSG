@@ -6,6 +6,7 @@ import CFSG.FeitThompson.Representations.FreeCentralSectionInducedLayerIrreducib
 import CFSG.FeitThompson.Representations.RegularCharacterDegreeSquareSum
 import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -278,7 +279,7 @@ theorem centralLayerWeightedChar_apply_one_sub [P.Normal] [Z.Normal] (hZP : Z �
         - centralLayerWeightedChar P (Z.subgroupOf P) (P.index : ℂ) z = (Nat.card P : ℂ) := by
   rw [centralLayerWeightedChar_apply_one (E := E) hZP hZc hPE hfree,
     centralLayerWeightedChar_apply_of_mem_of_ne_one (E := E) hZP hZc hPE hfree hz hz1]
-  have hPcard : Z.relIndex P * Nat.card Z = Nat.card P := relIndex_mul_card_of_le hZP
+  have hPcard : Z.relIndex P * Nat.card Z = Nat.card P := relIndex_mul_natCard hZP
   rw [← hPcard]
   push_cast
   ring

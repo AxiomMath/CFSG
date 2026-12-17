@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLinear
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphParamExists
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem sp2mKindType_nsGlobal_of_linear (hset : SeitzSetting G L) {n : ℕ} (hK 
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) {κ : Sp2mKind}
     (hκ : κ = .linearEven ∨ κ = .linearOdd) (hroot : ∀ k : Fin (n + 1), NsKindSp e t k κ) :
     Sp2mKindType (nsGlobal e) (n + 1) 1 κ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   rcases hκ with rfl | rfl
   · have P : ∀ k : Fin (n + 1), NsLinParam hK 0 e k := fun k =>
       (nonempty_nsLinParam hset hK (by omega) (by omega) e htC ht k (Or.inl ⟨rfl, rfl⟩)

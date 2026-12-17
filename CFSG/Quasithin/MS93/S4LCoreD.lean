@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S4LCoreC
 public import CFSG.Quasithin.MS93.S34FFlat
 public import CFSG.Quasithin.MS93.S33SL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,26 +17,6 @@ open CFSG.Quasithin.MS93.S4A
 open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-theorem inf_centralizer_ne_bot_of_le {P W : Subgroup G} (hP : IsPGroup 2 P) (hWP : W ≤ P)
-    (hnorm : P ≤ Subgroup.normalizer (W : Set G)) (hW : W ≠ ⊥) :
-    W ⊓ Subgroup.centralizer (P : Set G) ≠ ⊥ := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnormal : (W.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : W.subgroupOf P ≠ ⊥ := by
-    intro h0
-    apply hW
-    rw [← Subgroup.map_subgroupOf_eq_of_le hWP, h0, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (P : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h0
-  have hmem : (y : G) ∈ W ⊓ Subgroup.centralizer (P : Set G) := ⟨hy.1, hyC⟩
-  rw [h0, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 section Linear
 
@@ -54,7 +36,7 @@ theorem le_sup_of_le_centralizer_fix {E₀ : Subgroup G} (hE₀T : E₀ ≤ T)
     · refine ⟨h.L_le hl, ⟨(a ⟨l, hl⟩ : GL (Fin 3) F), Subgroup.mem_top _⟩, ?_⟩
       intro u v huv
       simpa [moduleAct] using hβα ⟨l, hl⟩ u v huv 0
-    · exact ⟨pCoreOf_le' M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
+    · exact ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
   have hUT : Uq M T L ≤ T := (h.Uq_le_Xq.trans (Xq_le_pCoreOf M)).trans h.pCore_le
   have hne := inf_centralizer_ne_bot_of_le h.isPGroup hUT hTV h.Uq_ne_bot
   obtain ⟨⟨s₀, hs₀U, hs₀C⟩, hs₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
@@ -85,7 +67,7 @@ theorem le_sup_of_le_centralizer_fix {E₀ : Subgroup G} (hE₀T : E₀ ≤ T)
     have hfix : ((γ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x₀ = x₀ := by
       have := hγ ⟨s₀, hs₀U⟩ ⟨s₀, hs₀U⟩ hes.symm
       exact this.symm
-    set v : ↥(Uq M T L) := ⟨e * u * e⁻¹, conj_mem_of_mem_normalizer (hMV (h.le (hE₀T he))) u⟩
+    set v : ↥(Uq M T L) := ⟨e * u * e⁻¹, mem_normalizer_conj (hMV (h.le (hE₀T he))) u⟩
       with hvdef
     have hv := hγ u v rfl
     rw [hu, Matrix.mulVec_smul, hfix, ← hu] at hv
@@ -133,13 +115,13 @@ theorem sl3Full_of_qv_le_centralizer {E : Subgroup (puAmalgam h.le).Universal}
     obtain ⟨m, hmE, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
     have hm := hEf hmE
     rw [S34F.flat, puTrans_baseA h.le (S34F.flat_subgroupOf_normal h)] at hm
-    exact (S33.ofA_mem_imM_iff h.le m).mp hm
+    exact (S512N.ofA_mem_imM_iff h.le m).mp hm
   set S₀ := Uq M T L ⊓ Subgroup.centralizer (S33.pre h.le E : Set G) with hS₀
   have hS₀M : S₀ ≤ M := inf_le_left.trans (Uq_le h.L_le)
   have himS : imM h.le S₀ ≤
       Uloc h.le L (baseA _) ⊓ Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) := by
     refine le_inf ?_ ?_
-    · rw [Uloc, puTrans_baseA h.le (S4A.Uq_normal h)]
+    · rw [Uloc, puTrans_baseA h.le (S36.Uq_normal h)]
       exact imM_mono h.le inf_le_left
     · rw [← himE]
       exact S34E.imM_le_centralizer h inf_le_right

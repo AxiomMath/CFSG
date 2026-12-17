@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem L630Setting3.failure (hL : L630Setting3 G P M x z T f) : Prop627Failure 
 theorem L630Setting3.centralizer_z_le (hL : L630Setting3 G P M x z T f) :
     centralizer ({z} : Set G) ≤ M := fun _g hg =>
   (hL.failure.normalizer_zpowers_le hL.setting)
-    (centralizer_singleton_le_normalizer_zpowers z hg)
+    (ggCentralizer_le_normalizer_zpowers z hg)
 
 @[expose] def L613f3E3 : Prop :=
   ∀ (G : Type) [Group G] [Finite G], Setting G → TheoremD1 G →

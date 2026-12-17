@@ -10,6 +10,7 @@ import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Blueprint.Catalog
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,9 +20,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Open (ordTrialityD4 ordG2)
 open CFSG.Assembly.LowTwoRank
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
-
-theorem three_le_pow {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) : 3 ≤ r ^ f :=
-  le_trans (by have := hr.two_le; omega) (Nat.le_self_pow (by omega) r)
 
 theorem not_dvd_sl3_part {p x : ℕ} (hp : p.Prime) (hx : p ∣ x) (hx1 : 1 ≤ x) :
     ¬ p ∣ (x ^ 2 - 1) * (x ^ 3 - 1) ∧ ¬ p ∣ (x ^ 2 - 1) * (x ^ 3 + 1) := by
@@ -38,8 +36,8 @@ theorem pow_twelve_le_of_dvd {r f N B : ℕ} (H : ∀ k, r ^ k ∣ N → r ^ k �
 
 theorem false_card_psl2 {r f x : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) (hx : Odd x)
     (hx3 : 3 ≤ x) (h : ordTrialityD4 (r ^ f) * 2 = x * (x ^ 2 - 1)) : False := by
-  have hle := pow_le_of_dvd_psl2 hr hx3 (Or.inl ⟨hx, rfl⟩) (pow_twelve_dvd_ordTrialityD4 _) h
-  have := lt_psl2 (le_trans (by norm_num) (three_le_pow hr hr2 hf)) hle
+  have hle := pow_le_of_dvd_psl2 hr hx3 (Or.inl ⟨hx, rfl⟩) (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) h
+  have := lt_psl2 (le_trans (by norm_num) (three_le_prime_pow hr hr2 hf)) hle
   omega
 
 theorem false_card_sl3 {r f p e g : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) (hp : p.Prime)
@@ -52,8 +50,8 @@ theorem false_card_sl3 {r f p e g : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 
   have hpx : p ∣ p ^ e := dvd_pow_self p (by omega)
   obtain ⟨hN1, hN2⟩ := not_dvd_sl3_part hp hpx hx1
   have hdvd : (r ^ f) ^ 12 ∣ ordTrialityD4 (r ^ f) * g :=
-    Dvd.dvd.mul_right (pow_twelve_dvd_ordTrialityD4 _) g
-  have hQ3 := three_le_pow hr hr2 hf
+    Dvd.dvd.mul_right (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) g
+  have hQ3 := three_le_prime_pow hr hr2 hf
   have hle3 : ordTrialityD4 (r ^ f) * g ≤ 3 * ordTrialityD4 (r ^ f) := by
     rw [mul_comm]
     exact Nat.mul_le_mul_right _ hg
@@ -82,7 +80,7 @@ theorem false_card_g2 {r f p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f
   have hdvd : (r ^ f) ^ 12 ∣ p ^ 6 * ((p ^ 6 - 1) * (p ^ 2 - 1)) := by
     have e : ordG2 p = p ^ 6 * ((p ^ 6 - 1) * (p ^ 2 - 1)) := by unfold ordG2; ring
     rw [← e, h]
-    exact pow_twelve_dvd_ordTrialityD4 _
+    exact GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _
   have hpp : p ∣ p := dvd_rfl
   have hN : ¬ p ∣ (p ^ 6 - 1) * (p ^ 2 - 1) := fun h' =>
     ((Nat.Prime.dvd_mul hp).mp h').elim
@@ -90,13 +88,13 @@ theorem false_card_g2 {r f p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f
       (not_dvd_pow_sub_one hp hpp hp.one_lt.le (by norm_num))
   have hle := pow_twelve_le_of_dvd (fun k hk => pow_le_of_dvd_g2 hr hr2 hp.two_le hk)
     (dvd_of_pow_twelve_dvd hr hp hf (by norm_num) hN hdvd)
-  have := lt_g2 (three_le_pow hr hr2 hf) hle
+  have := lt_g2 (three_le_prime_pow hr hr2 hf) hle
   omega
 
 theorem false_card_sp4 {r f p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) (hp : p.Prime)
     (h : ordTrialityD4 (r ^ f) * 2 = p ^ 4 * ((p ^ 2 - 1) * (p ^ 4 - 1))) : False := by
   have hdvd : (r ^ f) ^ 12 ∣ p ^ 4 * ((p ^ 2 - 1) * (p ^ 4 - 1)) :=
-    h ▸ Dvd.dvd.mul_right (pow_twelve_dvd_ordTrialityD4 _) 2
+    h ▸ Dvd.dvd.mul_right (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) 2
   have hpp : p ∣ p := dvd_rfl
   have hN : ¬ p ∣ (p ^ 2 - 1) * (p ^ 4 - 1) := fun h' =>
     ((Nat.Prime.dvd_mul hp).mp h').elim
@@ -104,7 +102,7 @@ theorem false_card_sp4 {r f p : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ 
       (not_dvd_pow_sub_one hp hpp hp.one_lt.le (by norm_num))
   have hle := pow_twelve_le_of_dvd (fun k hk => pow_le_of_dvd_sp4 hr hr2 hp.two_le hk)
     (dvd_of_pow_twelve_dvd hr hp hf (by norm_num) hN hdvd)
-  have := lt_sp4 (three_le_pow hr hr2 hf) hle
+  have := lt_sp4 (three_le_prime_pow hr hr2 hf) hle
   omega
 
 theorem false_card_l4 {r f p g : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f) (hp : p.Prime)
@@ -118,8 +116,8 @@ theorem false_card_l4 {r f p g : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤
   have h3' := not_dvd_pow_add_one (k := 3) hp hpp (by norm_num)
   have h4 := not_dvd_pow_sub_one (k := 4) hp hpp hp.one_lt.le (by norm_num)
   have hdvd : (r ^ f) ^ 12 ∣ ordTrialityD4 (r ^ f) * g :=
-    Dvd.dvd.mul_right (pow_twelve_dvd_ordTrialityD4 _) g
-  have hQ3 := three_le_pow hr hr2 hf
+    Dvd.dvd.mul_right (GH74.Generic.S3.L3Ord.pow_dvd_ordTrialityD4 _) g
+  have hQ3 := three_le_prime_pow hr hr2 hf
   have hle4 : ordTrialityD4 (r ^ f) * g ≤ 4 * ordTrialityD4 (r ^ f) := by
     rw [mul_comm]
     exact Nat.mul_le_mul_right _ hg
@@ -199,7 +197,7 @@ theorem false_three_of_list {r f p : ℕ} [Fact p.Prime] (hr : r.Prime) (hr2 : r
     rw [pow_one, hcard] at h
     exact false_card_g2 hr hr2 hf hp h.symm
   · have h2 : (2 : GaloisField p 1) ≠ 0 :=
-      CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hp (by omega)
+      two_ne_zero_of_card_eq hp (by omega)
         (by rw [hK, pow_one])
     have h := card_projSp_two_mul (GaloisField p 1) h2
     rw [hK, ← Nat.card_congr φ.toEquiv, hcard] at h

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ABGTheoremB.CoverEmbedding
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3F4Facts4A
 public import CFSG.LinearAlgebra.CyclicIrreducibleNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,7 +125,7 @@ theorem s16h_e3_z3_normalizer_seven {H : Subgroup (Matrix.GeneralLinearGroup (Fi
         Subgroup.centralizer (Psub.map H.subtype :
           Set (Matrix.GeneralLinearGroup (Fin 3) OmegaField)) ⊓
           (Subgroup.normalizer (Psub : Set ↥H)).map H.subtype
-      rw [CFSG.ABGTheoremB.Setting.map_centralizer_eq_range_inf H.subtype_injective Psub,
+      rw [map_centralizer_eq_range_inf H.subtype_injective Psub,
         Subgroup.range_subtype, s16h_e3_z3_map_normalizer_subtype Psub]
       ext x
       simp only [Subgroup.mem_inf]

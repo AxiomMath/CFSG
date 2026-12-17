@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 import CFSG.Timmesfeld.Bridge.SchurNarrowCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -131,14 +132,14 @@ theorem exists_characteristic_odd_complement_of_standard_row
     exact (Commute.zpow_right (show Commute a t from ht_comm_E a ha) m).eq
   have hJea : CFSG.Open.IsElemAbelian 2 J := by
     rw [hJ]
-    exact hEea.sup_of_commute (CFSG.Open.isElemAbelian_zpowers (p := 2) htsq) hEJ_comm
+    exact hEea.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) htsq) hEJ_comm
   have hEt_inf : E ⊓ Subgroup.zpowers t = ⊥ := by
     refine le_antisymm ?_ bot_le
     intro x hx
     rw [Subgroup.mem_bot]
     have hxE : x ∈ E := hx.1
     have hxt : x ∈ Subgroup.zpowers t := hx.2
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two ht).mp hxt with h1 | h1
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two ht).mp hxt with h1 | h1
     · exact h1
     · rw [h1] at hxE
       exact absurd hxE ht_notE
@@ -272,10 +273,10 @@ theorem exists_characteristic_odd_complement_of_standard_row
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hmem)
   have hNleNC : N ≤ Subgroup.normalizer (C : Set G) := by
     rw [hN, hC]
-    exact CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup J
+    exact normalizer_le_centralizer_normalizer J
   have hNleO : N ≤ Subgroup.normalizer (O : Set G) :=
     hNleNC.trans
-      (CFSG.QuasithinUnique.normalizer_le_normalizer_of_characteristic hOC hOchar)
+      (normalizer_le_normalizer_of_characteristic_subgroupOf hOC hOchar)
   have hO_le_CA : O ≤ Subgroup.centralizer (A : Set G) := by
     intro o ho
     obtain ⟨a, ha, d, hdC, hode⟩ := hfactor o (hOC ho)

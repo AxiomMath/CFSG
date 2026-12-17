@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutNormalizer
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -57,7 +59,7 @@ theorem miyamotoN2_le_gramSU_of_det : miyamotoN2 h ≤ gramSU h (miyamotoJ4 K) :
           ((m : Matrix (Fin 2) (Fin 2) h.fixedField) 1 0 : K)) * h2
       | (ring_nf; simp [h2])
   · change (miyamotoN2Mat K _).det = 1
-    rw [det_fin_four_expand]
+    rw [det_fin_four]
     simp [miyamotoN2Mat]
     linear_combination hdet
 
@@ -66,9 +68,9 @@ theorem mem_A2_of_block {g : GL (Fin 4) K} (hg : g ∈ gramSU h (miyamotoJ4 K)) 
     g ∈ miyamotoA2 h := by
   have : CharP K 2 := h.charP
   obtain ⟨hU, -⟩ := mem_gramSU.mp hg
-  have E00 := miyamotoJ4_unitary_entry h hU 0 0
-  have E01 := miyamotoJ4_unitary_entry h hU 0 1
-  have E02 := miyamotoJ4_unitary_entry h hU 0 2
+  have E00 := unitary_entry h hU 0 0
+  have E01 := unitary_entry h hU 0 1
+  have E02 := unitary_entry h hU 0 2
   simp [hM, miyamotoJ4] at E00 E01 E02
   have he : e = h.bar c := by linear_combination E01 - h.bar c * CharTwo.two_eq_zero (R := K)
   have he' : e' = h.bar a := by linear_combination E02 - h.bar a * CharTwo.two_eq_zero (R := K)
@@ -112,16 +114,16 @@ theorem exists_A2_I2_N2_of_block {s : GL (Fin 4) K} (hs : s ∈ gramSU h (miyamo
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have hbb := h.bar_bar
   obtain ⟨hU, hdet⟩ := mem_gramSU.mp hs
-  have E03 := miyamotoJ4_unitary_entry h hU 0 3
-  have E11 := miyamotoJ4_unitary_entry h hU 1 1
-  have E12 := miyamotoJ4_unitary_entry h hU 1 2
-  have E21 := miyamotoJ4_unitary_entry h hU 2 1
-  have E22 := miyamotoJ4_unitary_entry h hU 2 2
+  have E03 := unitary_entry h hU 0 3
+  have E11 := unitary_entry h hU 1 1
+  have E12 := unitary_entry h hU 1 2
+  have E21 := unitary_entry h hU 2 1
+  have E22 := unitary_entry h hU 2 2
   simp only [h01, h02, h03, h13, h23, h33, map_zero, mul_zero, zero_mul, add_zero, zero_add,
     miyamotoJ4, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
     Matrix.empty_val', Matrix.cons_val_fin_one] at E03 E11 E12 E21 E22
-  rw [det_fin_four_expand, h01, h02, h03, h13, h23, h33] at hdet
+  rw [det_fin_four, h01, h02, h03, h13, h23, h33] at hdet
   set l := (s : Matrix (Fin 4) (Fin 4) K) 0 0 with hl
   set α := (s : Matrix (Fin 4) (Fin 4) K) 1 1 with hα
   set β := (s : Matrix (Fin 4) (Fin 4) K) 1 2 with hβ
@@ -222,17 +224,6 @@ theorem miyamotoI2Norm1_commute_Z {i z : GL (Fin 4) K} (hi : i ∈ miyamotoI2Nor
   ext k l
   fin_cases k <;> fin_cases l <;> simp [Matrix.mul_apply, Fin.sum_univ_four, miyamotoX]
   ring
-
-theorem miyamotoN2_mul_comm_Z {n z : GL (Fin 4) K} (hn : n ∈ miyamotoN2 h)
-    (hz : z ∈ miyamotoZ h) : n * z = z * n := by
-  obtain ⟨m, rfl⟩ := hn
-  obtain ⟨e, -, rfl⟩ := (mem_Z h).mp hz
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_miyamotoXGL]
-  change miyamotoN2Mat K _ * _ = _ * miyamotoN2Mat K _
-  ext k l
-  fin_cases k <;> fin_cases l <;> simp [Matrix.mul_apply, Fin.sum_univ_four, miyamotoX,
-    miyamotoN2Mat]
 
 theorem fixes_miyamotoZ_iff (α : MulAut (gramSU h (miyamotoJ4 K))) :
     (∀ g : gramSU h (miyamotoJ4 K), (g : GL (Fin 4) K) ∈ miyamotoZ h → α g = g) ↔

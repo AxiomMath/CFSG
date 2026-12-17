@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceIrreducibleModulesFlag
 public import CFSG.LinearAlgebra.LinearGroups.Elementary
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem exists_basis_toGL_eq_t01 (hV : finrank (ZMod 2) V = 3) {a : V ≃ₗ[ZMo
     · have := finrank_span_singleton (K := ZMod 2) hu0
       rw [h, hker2] at this
       omega
-  obtain ⟨w, hwker, hwspan⟩ := IsConcreteLE.exists_of_lt hspan
+  obtain ⟨w, hwker, hwspan⟩ := exists_mem_notMem_of_lt hspan
   have hNw : N w = 0 := hwker
   have hau : a u = u := sub_eq_zero.1 hNu
   have hav : a v = u + v := by rw [hu, hNx, sub_add_cancel]
@@ -214,7 +215,7 @@ theorem exists_closure_conj_eq_top (hV : finrank (ZMod 2) V = 3) {a : V ≃ₗ[Z
         Set (V ≃ₗ[ZMod 2] V)) = ⊤ := by
   obtain ⟨β, hβ⟩ := exists_basis_toGL_eq_t01 hV ha ha1
   have hbij : Function.Bijective (toGL β) := (toGL_injective β).bijective_of_nat_card_le
-    (by rw [card_GL3, natCard_linearEquiv hV])
+    (by rw [card_GL_three_two, natCard_linearEquiv hV])
   obtain ⟨p, hp⟩ := hbij.2 pGL
   refine ⟨p, eq_top_iff.2 fun x _ => ?_⟩
   have h2 : toGL β (p * a * p⁻¹) = T12 := by rw [map_mul, map_mul, map_inv, hp, hβ, pGL_conj_T01]

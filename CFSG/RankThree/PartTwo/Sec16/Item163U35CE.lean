@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec16.Item163U35Conf
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +27,7 @@ theorem CE684.symm {A L K₁ K₂ T₁ T₂ : Subgroup G} (h : CE684 A L K₁ K�
   refine ⟨h.zeta₂, h.zeta₁, by rw [inf_comm]; exact h.ne_bot, ?_⟩
   rintro ⟨x, hx, hxK⟩
   refine h.not_conj ⟨x⁻¹, inv_mem hx, ?_⟩
-  rw [hxK, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+  rw [hxK, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
 
 theorem MaxCE684.symm {A L K₁ K₂ T₁ T₂ : Subgroup G} (h : MaxCE684 A L K₁ K₂ T₁ T₂) :
     MaxCE684 A L K₂ K₁ T₂ T₁ := by

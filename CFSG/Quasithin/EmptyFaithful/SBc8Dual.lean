@@ -2,20 +2,14 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.DotProduct
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
 namespace CFSG.Quasithin
 
 namespace SBc8
-
-private theorem eq_zero_or_eq_one_of_card_eq_two {F : Type} [Field F] [Fintype F]
-    (hF : Fintype.card F = 2) (c : F) : c = 0 ∨ c = 1 := by
-  have h2 : Nat.card F = 2 := by rw [Nat.card_eq_fintype_card, hF]
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : F)).1 h2
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr ((hy c hc).trans (hy 1 one_ne_zero).symm)
 
 private theorem exists_ne_zero_dotProduct_eq_zero_of_ne_top {F : Type} [Field F] [Fintype F]
     (hF : Fintype.card F = 2) (N : AddSubgroup (Fin 3 → F)) (hN : N ≠ ⊤) :
@@ -25,7 +19,7 @@ private theorem exists_ne_zero_dotProduct_eq_zero_of_ne_top {F : Type} [Field F]
       add_mem' := fun ha hb => N.add_mem ha hb
       zero_mem' := N.zero_mem
       smul_mem' := fun c x hx => by
-        rcases eq_zero_or_eq_one_of_card_eq_two hF c with rfl | rfl
+        rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF c with rfl | rfl
         · simp
         · simpa using hx }
   have hS : S < ⊤ := by

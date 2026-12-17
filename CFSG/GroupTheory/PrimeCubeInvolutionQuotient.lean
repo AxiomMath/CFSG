@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.NonabelianCube
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_surjective_invariant_hom_of_nonabelian_card_pow_three
   obtain ⟨-, hcardZ, hQcomm, hQpow, hQcard, -, -⟩ :=
     CFSG.SectionRank.Ccomm.nonabelian_prime_cube_central_structure
       (p := p) (S := P) hPcard hPnc
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := p) (W := P ⧸ Subgroup.center P) hQcomm hQpow (n := 2) hQcard
   have hfix : ∃ x : P, x ≠ 1 ∧ α x = x := by
     by_contra h

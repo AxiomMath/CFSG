@@ -15,16 +15,6 @@ section Aut
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
-theorem odd_card_fieldAutSub_of_fm9 (hF : L2Field F) (hfm : IsFM9 (Nat.card F))
-    (h9 : Nat.card F ≠ 9) (e : K ≃* L2 F) : Odd (Nat.card ↥(fieldAutSub e)) := by
-  obtain ⟨p, n, hp, -, -, hq⟩ := isOddPrimePower_of_L2Field hF
-  rw [(ivk_1_2e F hF K e).2.2 p n hp hq]
-  rcases hfm with h | ⟨hprime, -⟩
-  · exact absurd h h9
-  · rw [hq] at hprime
-    rw [((Nat.Prime.pow_eq_iff hprime).1 rfl).2]
-    exact odd_one
-
 end Aut
 
 section Rank
@@ -61,7 +51,7 @@ theorem exists_big_image {x : G} {K : Subgroup G}
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext (Subtype.ext (hEcomm _ (hEmem k) _ (hEmem l)))
-  have hRel : IsElementaryAbelian 2 ↥ψE.range := Back.isElementaryAbelian_of_forall hRcomm hRsq
+  have hRel : IsElementaryAbelian 2 ↥ψE.range := Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall hRcomm hRsq
   have hprod := Subgroup.card_ker_mul_card_range ψE
   let ι : ↥E' →* G := C.subtype.comp E'.subtype
   have hι : Function.Injective ι := fun a b h => Subtype.ext (Subtype.ext h)
@@ -72,7 +62,7 @@ theorem exists_big_image {x : G} {K : Subgroup G}
     rw [hker] at h2
     exact (Subgroup.mem_subgroupOf).mp h2
   have hel : IsElementaryAbelian 2 ↥(ψE.ker.map ι) := by
-    refine Back.isElementaryAbelian_of_forall ?_ ?_
+    refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall ?_ ?_
     · rintro _ ⟨a, -, rfl⟩ _ ⟨b, -, rfl⟩
       exact hEcomm _ (hEmem a) _ (hEmem b)
     · rintro _ ⟨a, -, rfl⟩

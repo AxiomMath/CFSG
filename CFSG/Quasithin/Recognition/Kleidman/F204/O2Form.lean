@@ -6,6 +6,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -31,22 +32,6 @@ theorem comm_mem_ker (ψ : T →* Multiplicative V) (τ τ' : T) : ψ ⁅τ, τ'
   calc ψ τ * ψ τ' * (ψ τ)⁻¹ * (ψ τ')⁻¹ = (ψ τ * ψ τ') * ((ψ τ)⁻¹ * (ψ τ')⁻¹) := by group
     _ = (ψ τ' * ψ τ) * ((ψ τ)⁻¹ * (ψ τ')⁻¹) := by rw [h]
     _ = 1 := by group
-
-theorem comm_mul_left {k a c : T} (hk : ∀ τ : T, k * τ = τ * k) : ⁅k * a, c⁆ = ⁅a, c⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : k * a * c * (k * a)⁻¹ * c⁻¹ = k * (a * c * a⁻¹) * k⁻¹ * c⁻¹ := by group
-  have h2 : k * (a * c * a⁻¹) * k⁻¹ = a * c * a⁻¹ := by
-    rw [hk (a * c * a⁻¹)]; group
-  rw [h1, h2]
-
-theorem comm_mul_right {k a c : T} (hk : ∀ τ : T, k * τ = τ * k) : ⁅a, k * c⁆ = ⁅a, c⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : a * (k * c) * a⁻¹ * (k * c)⁻¹ = (a * k * a⁻¹) * (a * c * a⁻¹ * c⁻¹) * k⁻¹ := by group
-  have h2 : a * k * a⁻¹ = k := by rw [← hk a]; group
-  rw [h1, h2]
-  have h3 : k * (a * c * a⁻¹ * c⁻¹) * k⁻¹ = a * c * a⁻¹ * c⁻¹ := by
-    rw [hk (a * c * a⁻¹ * c⁻¹)]; group
-  rw [h3]
 
 theorem comm_mul_mul_left {a b c : T} (hz : ∀ σ : T, ⁅b, c⁆ * σ = σ * ⁅b, c⁆) :
     ⁅a * b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆ := by
@@ -83,7 +68,7 @@ theorem exists_bilin (ψ : T →* Multiplicative V) (hψ : Function.Surjective �
     have hk2 : ψ (σ₁ * σ₂⁻¹) = 1 := by rw [map_mul, map_inv, h2, mul_inv_cancel]
     have e1 : τ₁ = (τ₁ * τ₂⁻¹) * τ₂ := by group
     have e2 : σ₁ = (σ₁ * σ₂⁻¹) * σ₂ := by group
-    rw [e1, comm_mul_left (hcent _ hk1), e2, comm_mul_right (hcent _ hk2)]
+    rw [e1, commutatorElement_central_mul_left_ch615 (hcent _ hk1), e2, commutator_central_mul_right' (hcent _ hk2)]
   set B0 : V → V → ZMod 2 := fun v w =>
     Multiplicative.toAdd (π (cmT (s v) (s w))) with hB0
   have hB0ψ : ∀ τ τ' : T, B0 (Multiplicative.toAdd (ψ τ)) (Multiplicative.toAdd (ψ τ')) =

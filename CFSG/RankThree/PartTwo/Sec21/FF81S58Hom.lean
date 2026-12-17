@@ -4,6 +4,7 @@ import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -57,16 +58,11 @@ theorem card_le_card_cen_mul_card_center {G : Type} [Group G] [Finite G] {T : Su
         Nat.mul_le_mul (Subgroup.card_le_of_le hrange) (le_refl _)
     _ = Nat.card ↥(T ⊓ Cen l) * Nat.card ↥(T ⊓ CenS T) := Nat.mul_comm _ _
 
-theorem card_of_model {H : Type} [Group H] (hH : StatedClassicalModel H .PSp 3 2 1) :
-    Nat.card H = 1451520 := by
-  rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hH).2.2.1 rfl]
-  norm_num [CFSG.Open.ordBC, Finset.prod_Icc_succ_top]
-
 theorem inf_cenS_self_of_model {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hK : StatedClassicalModel K .PSp 3 2 1) : K ⊓ CenS K = ⊥ := by
   have hsimple : IsSimpleGroup K :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp K 3 2 1 hK
-  have hcard : Nat.card K = 1451520 := card_of_model hK
+  have hcard : Nat.card K = 1451520 := card_of_model_sp6 hK
   have hZ : Subgroup.center K = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h0 | h0
     · exact h0

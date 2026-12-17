@@ -29,7 +29,7 @@ theorem isF4_quot_of_isF4 {Y : Type} [Group Y] [Finite Y] {n : ℕ} (hY : Is2F4 
   have h1 : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
   have hs : IsSimpleGroup Y :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-  have h0 : CFSG.pCore 2 Y = ⊥ := GoldMLA.pCore_two_eq_bot_of_simple hq.1 hs
+  have h0 : CFSG.pCore 2 Y = ⊥ := lred_pCore_two_eq_bot hq.1 hs
   exact Is2F4.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq h0).trans QuotientGroup.quotientBot).symm hY
 

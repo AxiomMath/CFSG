@@ -112,7 +112,7 @@ theorem br4_false_one_comp (h : Asch5_14_13Prime) {Y L A : Subgroup (LGL 2 V)} (
   have hcardA : Nat.card ↥(A.subgroupOf Y) = Nat.card ↥A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv
   obtain ⟨B, hBA, hB4⟩ :=
-    exists_subgroup_card_four (X := ↥Y) hAe'.isPGroup (hcardA.symm ▸ hA4)
+    exists_subgroup_card_four (G := ↥Y) hAe'.isPGroup (hcardA.symm ▸ hA4)
   have hBe : IsElemAbelian 2 B := hAe'.mono hBA
   have hBq : IsQuadraticOn (repOf Y) B := (isQuadraticOn_lglRep (Y := Y) hq).mono hBA
   have hShapeS : Shape1413Prime ↥S := by

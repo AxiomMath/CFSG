@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.A6Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.CentralGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarKGroup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.M22Setup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

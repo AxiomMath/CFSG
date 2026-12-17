@@ -244,7 +244,7 @@ private theorem imgK_conj_inv_mul_ne_of_sl2
     exact heq
   have hnorm_inv : piK V H ⟨x⁻¹, H.inv_mem hxH⟩ ∈
       Subgroup.normalizer (imgK V H (conjSubgroup y (Pc M V)) : Set (HBar V H)) :=
-    conjSubgroup_eq_self_iff.mp hfix
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hfix
   have hxinv : piK V H ⟨x, hxH⟩ = (piK V H ⟨x⁻¹, H.inv_mem hxH⟩)⁻¹ := by
     rw [← map_inv]
     congr 1
@@ -287,7 +287,7 @@ private theorem imgK_conj_inv_ne_of_sl2
     exact heq
   have hnorm_inv : piK V H ⟨y'⁻¹, H.inv_mem hy'H⟩ ∈
       Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) :=
-    conjSubgroup_eq_self_iff.mp hfix
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hfix
   have hy'inv : piK V H ⟨y', hy'H⟩ = (piK V H ⟨y'⁻¹, H.inv_mem hy'H⟩)⁻¹ := by
     rw [← map_inv]
     congr 1
@@ -329,8 +329,8 @@ private theorem mem_xOf_of_mem_conj_inf_kOf_of_commutator_mem
     exact Subgroup.mul_mem_sup ((Tim79a.xOf V H).inv_mem hbx) hbPy
   have hbconj : b ∈ conjSubgroup x⁻¹ (Tim79a.xOf V H ⊔ conjSubgroup y (Pc M V)) :=
     mem_conjSubgroup.mpr (by simpa using hxb)
-  rw [conjSubgroup_sup,
-    conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H (H.inv_mem hxH)),
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H (H.inv_mem hxH)),
     CFSG.CGT.Timmesfeld75.conjSubgroup_conjSubgroup] at hbconj
   have hne := imgK_conj_inv_mul_ne_of_sl2 (h := h) (hPH := hPH) (hH := hH)
     (hnM := hnM) (ψ := ψ) hxP hxK hPy
@@ -361,8 +361,8 @@ private theorem mem_xOf_of_mem_inf_kOf_of_commutator_mem
     exact Subgroup.mul_mem_sup ((Tim79a.xOf V H).inv_mem hay) ha.1
   have ha' : a ∈ conjSubgroup y'⁻¹ (Tim79a.xOf V H ⊔ Pc M V) :=
     mem_conjSubgroup.mpr (by simpa using hya)
-  rw [conjSubgroup_sup,
-    conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H (H.inv_mem hy'H))] at ha'
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup,
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Tim79a.H_le_normalizer_xOf V H (H.inv_mem hy'H))] at ha'
   have hne := imgK_conj_inv_ne_of_sl2 (h := h) (hPH := hPH) (hH := hH)
     (hnM := hnM) (ψ := ψ) hy' hy'K
   have hmain := inf_Pc_sup_conjSubgroup_le_xOf_of_ne h hPH hVH hH hnM hK ψ hl
@@ -689,7 +689,7 @@ private theorem subSec_centralizer_invariant
       simpa [show (g : G)⁻¹ * ((g : G) * (w : G) * (g : G)⁻¹) * (g : G) = (w : G)
         by group] using hwC
     have hcent := centralizer_conjSubgroup_eq (g : G) (kOf V H)
-    rw [conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H g.2)] at hcent
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (le_normalizer_kOf V H g.2)] at hcent
     rwa [← hcent] at hxconj
   refine (mem_subSec_iff hs).2 ⟨⟨g * (w : G) * g⁻¹, ?_⟩, ?_⟩
   · exact Subgroup.mem_inf.mpr ⟨hgZ, hgK⟩

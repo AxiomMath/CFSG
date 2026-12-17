@@ -11,15 +11,6 @@ namespace CFSG.ComponentClassification.OddClassSelector
 open Subgroup Module CFSG.ComponentClassification.RestrictedStd
 open LinearMap (BilinForm)
 
-theorem eq_top_of_isComponent_of_quasisimple {G : Type*} [Group G] (hG : CFSG.IsQuasisimple G)
-    {Y : Subgroup G} (hY : CFSG.IsComponent Y) : Y = ⊤ := by
-  have : Group.IsPerfect Y := hY.1.1
-  have : Nontrivial Y := CFSG.LocalCores.isQuasisimple_nontrivial hY.1
-  exact (Quasisimple.perfect_subnormal_eq_bot_or_eq_top
-    (CatalogueBAlternating.quasisimple_iff_native.mp hG) Y
-    (Components.chain_of_mathlib_subnormal hY.2)).resolve_left
-      (Y.nontrivial_iff_ne_bot.mp inferInstance)
-
 variable {k : Type} [Field k] [Finite k]
 
 theorem sp_component_false {W : Type} [AddCommGroup W] [Module k W] [FiniteDimensional k W]
@@ -32,8 +23,8 @@ theorem sp_component_false {W : Type} [AddCommGroup W] [Module k W] [FiniteDimen
   classical
   have hodd : Odd (Nat.card k) := by rw [hk]; exact (hℓ.odd_of_ne_two hℓ2).pow
   have hq := CatalogueBAlternatingIsometry.isometry_quasisimple_of_four_le B hB hnd hdim hodd
-  have hYtop := eq_top_of_isComponent_of_quasisimple hq
-    (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent F hY)
+  have hYtop := OddSelector.eq_top_of_isComponent_quasisimple hq
+    (LocalCores.isComponent_map_mulEquiv F hY)
   obtain ⟨m, hd, ⟨eSp⟩⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic B hB hnd
   have heq := CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := m) (K := k)
   let τ : CFSG.Assembly.LowTwoRank.StatedSp m k ≃* Y :=
@@ -49,7 +40,7 @@ theorem gl_component_false {m ℓ j : ℕ} (hm : 3 ≤ m) (hℓ : ℓ.Prime) (h�
     {X' : Type} [Group X'] {X : Subgroup X'} (σ : Y →* X) (hσk : σ.ker ≤ center Y)
     (hs : SmallSource X) : False := by
   classical
-  have hL' := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent F hY
+  have hL' := LocalCores.isComponent_map_mulEquiv F hY
   have : Group.IsPerfect (Y.map F.toMonoidHom) := hL'.1.1
   have : Nontrivial (Y.map F.toMonoidHom) := CFSG.LocalCores.isQuasisimple_nontrivial hL'.1
   have hSL : Y.map F.toMonoidHom = CatalogueBGeneralLinear.specialLinearRange m k := by

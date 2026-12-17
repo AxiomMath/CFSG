@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,18 +12,6 @@ open CFSG.Open
 section Scalars
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-theorem subsingleton_units_of_card_two [Finite K] (hK : Nat.card K = 2) : Subsingleton Kˣ := by
-  have h : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.1 h).1
-
-theorem statedScalars_eq_bot_of_card_two [Finite K] (hK : Nat.card K = 2) :
-    StatedScalars ι K = ⊥ := by
-  have := subsingleton_units_of_card_two hK
-  refine eq_bot_iff.2 ?_
-  rintro _ ⟨c, rfl⟩
-  rw [Subsingleton.elim c 1, map_one]
-  exact Subgroup.one_mem _
 
 theorem orderOf_mk_statedProj [Finite K] (hK : Nat.card K = 2) {H : Subgroup (GL ι K)} (g : H) :
     orderOf (QuotientGroup.mk g : StatedProj H) = orderOf g := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,12 +69,12 @@ theorem Frame.of_congr {Y : Type*} [Group Y] [Finite X] [Finite Y] (e : X ≃* Y
   have hF := fixedFitting_congr e f
   have hM := fixedNormalizer_congr e f
   have h1 := fixedCore1_congr e f
-  have hZ := centralizer_map_equiv e (fixedFitting f)
+  have hZ := centralizer_map_mulEquiv_toMonoidHom e (fixedFitting f)
   have hinj : Function.Injective (Subgroup.map e.toMonoidHom) := Subgroup.map_injective e.injective
   exact
     { prime := h.prime
       prime_ℓ := h.prime_ℓ
-      ord := by rw [← orderOf_congr e f]; exact h.ord
+      ord := by rw [← gdf_orderOf_congr e f]; exact h.ord
       coprime := by rw [Nat.card_congr e.toEquiv]; exact h.coprime
       simple := by have := h.simple; exact e.isSimpleGroup
       nonabelian := by
@@ -113,7 +116,7 @@ theorem Frame.of_congr {Y : Type*} [Group Y] [Finite X] [Finite Y] (e : X ≃* Y
         have hN' : N.map e.toMonoidHom ≤ signalizerFixedSubgroup (MulAut.congr e f) := by
           rw [hC]; exact Subgroup.map_mono hNC
         have h2 := h.minimal (N.map e.toMonoidHom) hN'
-          (by rw [hC]; exact normal_subgroupOf_map_equiv e hNC hNn)
+          (by rw [hC]; exact normal_subgroupOf_map e hNC hNn)
           (fun hb => hN0 ((Subgroup.map_eq_bot_iff_of_injective N e.injective).mp hb))
         rw [hF] at h2
         exact (Subgroup.map_le_map_iff_of_injective e.injective).mp h2

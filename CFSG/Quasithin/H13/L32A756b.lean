@@ -20,10 +20,6 @@ theorem g2Facts :
   rw [B45U33.index_g2Derived, card_g2Two] at h1
   omega
 
-theorem mul_self_Q (q : ModQ) : q * q = 1 := by
-  obtain ⟨a, rfl⟩ := codeQ_surjective q
-  rw [← codeQ_xor, o0Xor_self, codeQ_zero]
-
 @[expose] noncomputable def commHom (g : ↥(quasithinG2 (ZMod 2))) : ModQ →* ModQ where
   toFun q := g2QAct (ZMod 2) g q * q⁻¹
   map_one' := by simp
@@ -40,14 +36,14 @@ theorem eq_one_of_transv {g : ↥(quasithinG2 (ZMod 2))} {c : ModQ}
   have : Finite ModQ := Nat.finite_of_card_ne_zero (by rw [card_ModQ]; norm_num)
   by_contra hg1
   have hφ1 : φ ≠ 1 := fun h' => hg1 (g2QAct_injective (h'.trans (map_one _).symm))
-  have hinv : ∀ q : ModQ, q⁻¹ = q := fun q => inv_eq_of_mul_eq_one_right (mul_self_Q q)
+  have hinv : ∀ q : ModQ, q⁻¹ = q := fun q => inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self q)
   have hc : φ c = c := by
     rcases h c with h1 | h1
     · exact mul_inv_eq_one.1 h1
     · have e : φ c = c * c := by
         calc φ c = (φ c * c⁻¹) * c := by group
           _ = c * c := by rw [h1]
-      rw [mul_self_Q] at e
+      rw [CFSG.Quasithin.B42U33.modQ_mul_self] at e
       have : c = 1 := φ.injective (e.trans (map_one φ).symm)
       rw [this, map_one]
   have hφ2 : φ ^ 2 = 1 := by
@@ -58,7 +54,7 @@ theorem eq_one_of_transv {g : ↥(quasithinG2 (ZMod 2))} {c : ModQ}
     · have e : φ q = c * q := by
         calc φ q = (φ q * q⁻¹) * q := by group
           _ = c * q := by rw [h1]
-      rw [e, map_mul, hc, e, ← mul_assoc, mul_self_Q, one_mul]
+      rw [e, map_mul, hc, e, ← mul_assoc, CFSG.Quasithin.B42U33.modQ_mul_self, one_mul]
   set B : Subgroup (MulAut ModQ) := Subgroup.zpowers φ with hB
   have hcardB : Nat.card B = 2 := by
     rw [hB, Nat.card_zpowers]
@@ -79,7 +75,7 @@ theorem eq_one_of_transv {g : ↥(quasithinG2 (ZMod 2))} {c : ModQ}
   have hker : ∀ q, q ∈ (commHom g).ker → q ∈ fixV B := by
     intro q hq
     have h1 : φ q = q := mul_inv_eq_one.1 hq
-    exact M753.mem_fixV_zpowers_of h1
+    exact LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of h1
   have hrange : Nat.card (commHom g).range ≤ 2 := by
     have hle : (commHom g).range ≤ Subgroup.zpowers c := by
       rintro _ ⟨q, rfl⟩
@@ -92,7 +88,7 @@ theorem eq_one_of_transv {g : ↥(quasithinG2 (ZMod 2))} {c : ModQ}
         exact Subgroup.mem_zpowers c
     refine (Subgroup.card_le_of_le hle).trans ?_
     rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [pow_two, mul_self_Q])
+    exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [pow_two, CFSG.Quasithin.B42U33.modQ_mul_self])
   have hfix : 32 ≤ Nat.card (fixV B) := by
     have h1 := (commHom g).ker.card_mul_index
     rw [Subgroup.index_ker, card_ModQ] at h1
@@ -145,9 +141,6 @@ theorem exists_g2Derived_of_ne {p : ModQ} (hp : p ≠ 1) :
   obtain ⟨c, hc, rfl⟩ := exists_ptQ hp
   exact exists_g2Derived_pt hc
 
-theorem isPGroup_sSubG : IsPGroup 2 ↥sSubG :=
-  IsPGroup.of_card (n := 6) (by rw [card_sSubG]; norm_num)
-
 theorem card_S0 (hG : G2Facts) : Nat.card ↥(sSubG ⊓ g2Derived (ZMod 2)) = 32 := by
   classical
   rw [card_eq_idx inf_le_left]
@@ -182,7 +175,7 @@ theorem le_sSubG_of_norm (hG : G2Facts) {X : Subgroup ↥(quasithinG2 (ZMod 2))}
       sSubG ≤ Subgroup.normalizer (X : Set ↥(quasithinG2 (ZMod 2)))) : X ≤ sSubG := by
   by_cases hXD : X ≤ g2Derived (ZMod 2)
   · set S₀ := sSubG ⊓ g2Derived (ZMod 2) with hS₀
-    have hY := hX2.to_sup_of_normal_left' (isPGroup_sSubG.to_le inf_le_left) hN0
+    have hY := hX2.to_sup_of_normal_left' (U3.GC137.S2.isPGroup_S.to_le inf_le_left) hN0
     have hYD : X ⊔ S₀ ≤ g2Derived (ZMod 2) := sup_le hXD inf_le_right
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hY
     have hdvd : Nat.card ↥(X ⊔ S₀) ∣ Nat.card ↥(g2Derived (ZMod 2)) :=
@@ -192,7 +185,7 @@ theorem le_sSubG_of_norm (hG : G2Facts) {X : Subgroup ↥(quasithinG2 (ZMod 2))}
     have heq : X ⊔ S₀ = S₀ := (Subgroup.eq_of_le_of_card_ge le_sup_right
       (by rw [hn, card_S0 hG]; exact hle)).symm
     exact le_sup_left.trans (heq.le.trans inf_le_left)
-  · have hY := hX2.to_sup_of_normal_left' isPGroup_sSubG (hN hXD)
+  · have hY := hX2.to_sup_of_normal_left' U3.GC137.S2.isPGroup_S (hN hXD)
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hY
     have hdvd : Nat.card ↥(X ⊔ sSubG) ∣ Nat.card ↥(quasithinG2 (ZMod 2)) :=
       Subgroup.card_subgroup_dvd_card _

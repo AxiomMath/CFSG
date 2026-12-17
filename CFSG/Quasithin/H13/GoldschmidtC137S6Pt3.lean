@@ -31,7 +31,7 @@ theorem charNormal_of_baum_eq_gc [Finite G] {X R Q : Subgroup G}
     intro hb
     apply hA0
     rw [h] at hb
-    exact le_bot_iff.1 (hb ▸ (le_iSup₂_of_le A hA le_rfl).trans (B2F.thompsonJ_le_baum Q))
+    exact le_bot_iff.1 (hb ▸ (le_iSup₂_of_le A hA le_rfl).trans (C5.thompsonJ_le_baum' Q))
   · rw [Subgroup.subgroupOf_self]
     infer_instance
   · rw [h]
@@ -91,7 +91,7 @@ theorem point_a_concl (hC124 : C124StatementSQTK (G := G))
   have hR₀R : baum R ⊔ pCoreOf 2 X ≤ R := sup_le hbR h.hQR
   have hcard : Nat.card ↥(autOn (baum R ⊔ pCoreOf 2 X) V) = 2 := by
     have h1 := autI_sup h.hVe (hbR.trans h.R_le_N) hQN
-    rw [autI_eq_bot_of_le_centralizer h.hVe (C124.pCoreOf_le_centralizer h.hred), sup_bot_eq,
+    rw [autI_eq_bot_of_le_centralizer h.hVe (pCoreOf_le_centralizer_of_reduced h.hred), sup_bot_eq,
       hSstar] at h1
     show Nat.card ↥(autI h.hVe (baum R ⊔ pCoreOf 2 X)) = 2
     rw [h1, F.card_ρ, card_Z1]
@@ -108,7 +108,7 @@ theorem point_b_concl (hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32)
   have hJR : autI h.hVe (thompsonJ (pCoreOf 2 P)) = autI h.hVe (pCoreOf 2 P) := hJ1.trans hR.symm
   have hRS : autI h.hVe (pCoreOf 2 P) ≤ autI h.hVe (baum (pCoreOf 2 P)) := by
     rw [← hJR]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
   have hn1 : ∀ C : Subgroup G, C ≤ baum (pCoreOf 2 P) → C ≠ ⊥ →
       (C.subgroupOf (baum (pCoreOf 2 P))).Characteristic → ¬ X ≤ normalizer (C : Set G) :=
     fun C h1 h2 h3 h4 => hCN ⟨C, h1, h2, h3, h4⟩

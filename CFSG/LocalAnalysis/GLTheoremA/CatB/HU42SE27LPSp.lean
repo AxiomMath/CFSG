@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.HU42SE27LDefs
 import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09U42T2
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.PSp43.AutPerm
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -78,7 +79,7 @@ private lemma exists_conj_mem_S0 {x : Equiv.Perm (Fin 45)} (hxP : x ∈ P) (hx2 
   have hScard : Nat.card S = 2 ^ (Nat.card P).factorization 2 := by
     rw [show S = S'.toSubgroup.map P.subtype from rfl,
       Subgroup.card_map_of_injective P.subtype_injective, Sylow.card_eq_multiplicity,
-      card_P, factorization_two_25920]
+      card_P, factorization_25920]
   obtain ⟨g, hgP, hSg⟩ := exists_conj_eq_of_card S0_le_P hSP card_S0_eq_P hScard
   refine ⟨g, hgP, ?_⟩
   have hxS : x ∈ S := ⟨xP, hS' (Subgroup.mem_zpowers xP), rfl⟩
@@ -109,7 +110,7 @@ theorem u42InvFact_holds : U42InvFact := by
   intro Y _instY hcat F z hFcard hz2 hz1 hzc
   obtain ⟨e⟩ := bridge_u4two hcat
   let φ : Y →* Equiv.Perm (Fin 45) := psi.comp e.toMonoidHom
-  have hφinj : Function.Injective φ := psi_injective'.comp e.injective
+  have hφinj : Function.Injective φ := ComponentClassification.CatFactsSmall.PSp43.psi_injective.comp e.injective
   have hφrange : φ.range = P := by
     rw [← MonoidHom.map_range psi e.toMonoidHom,
       MonoidHom.range_eq_top_of_surjective e.toMonoidHom e.surjective, Subgroup.map_top]

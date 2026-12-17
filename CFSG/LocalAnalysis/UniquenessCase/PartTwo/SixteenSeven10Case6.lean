@@ -17,13 +17,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
   CFSG.LocalAnalysis.WeakClosure81
 open scoped commutatorElement
 
-private theorem s16c1610_commutator_prod_six {A B : Type} [Group A] [Group B]
-    (hA : _root_.commutator A = ⊤) (hB : _root_.commutator B = ⊤) :
-    _root_.commutator (A × B) = ⊤ := by
-  rw [_root_.commutator, ← Subgroup.top_prod_top, Subgroup.commutator_prod_prod,
-    show ⁅(⊤ : Subgroup A), (⊤ : Subgroup A)⁆ = ⊤ from hA,
-    show ⁅(⊤ : Subgroup B), (⊤ : Subgroup B)⁆ = ⊤ from hB]
-
 variable {G : Type} [Group G] [Finite G]
 
 section Certified
@@ -40,9 +33,9 @@ theorem s16c1610_out10_of_case6 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
     · rw [Subgroup.center_prod, center_eq_bot_of_isL3 hL, Subgroup.bot_prod_bot]
   have hP : _root_.commutator (↥(lBar V₀ V hV L) × ↥(lBar V₀ V hV L)) = ⊤ := by
     rcases hshape with ⟨hA, -⟩ | ⟨hL, -⟩
-    · exact s16c1610_commutator_prod_six (s16c1610_commutator_of_isAlt (by norm_num) hA)
+    · exact commutator_prod_eq_top (s16c1610_commutator_of_isAlt (by norm_num) hA)
         (s16c1610_commutator_of_isAlt (by norm_num) hA)
-    · exact s16c1610_commutator_prod_six (s16c1610_commutator_of_isL3 hL)
+    · exact commutator_prod_eq_top (s16c1610_commutator_of_isL3 hL)
         (s16c1610_commutator_of_isL3 hL)
   obtain ⟨X, -, hXM, hXcard, hXnorm, hXc⟩ :=
     s16c1610_center_fstar (Mb := Mbar D.M V₀ V hV) (p := 3) hQ e
@@ -86,7 +79,7 @@ theorem s16c1610_out10_of_case6 (D : Data G) (hin : In10 D) {V₀ V L : Subgroup
   exact s16c1610_out10_of_normal_prime D hin.hx hin.h61 hin.h127 hin.h1114 hin.h1214 hin.h162
     hin.h139 h125 (Or.inl rfl)
     (s16c1610_k_lt_dParam_three D hin.hSg hin.h1219 (by rw [hσ]; simp)) hXM hXcard hXnorm
-    (by rw [s16c1610_dParam_three]; omega) hnot
+    (by rw [s16n9b_dParam_three]; omega) hnot
 
 end Certified
 

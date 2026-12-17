@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec8LeviAction
 public import CFSG.Timmesfeld.ARS.CaseD4Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -101,7 +102,7 @@ theorem commuting_of_mem_deltaSet {B E F : Subgroup G} (hB : B ∈ lambdaStar R 
     (hE : E ∈ deltaSet R A A₀ B) (hF : F ∈ deltaSet R A A₀ B) : Commuting E F := by
   have hBR : B ∈ R := hB.1.1.1
   rw [commuting_iff_commutator_eq_bot, eq_bot_iff, ← M_inf_levi_eq_bot h hA hA₀]
-  refine le_inf ?_ (QD.commutator_le_of_le (le_gen hE.1) (le_gen hF.1))
+  refine le_inf ?_ (commutator_le_of_le1424 (le_gen hE.1) (le_gen hF.1))
   calc ⁅E, F⁆ ≤ ⁅M R B, M R B⁆ := Subgroup.commutator_mono (QD.le_M hE.2) (QD.le_M hF.2)
     _ = B := (Q_eq_M h hBR).2.2.1
     _ ≤ M R A := QD.le_M hB.1

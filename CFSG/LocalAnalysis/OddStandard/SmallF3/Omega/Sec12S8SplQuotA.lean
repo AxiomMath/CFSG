@@ -11,13 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem oddCoreIn_le_X (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
-
-private theorem odd_card_oddCoreIn_X [Finite G] (X : Subgroup G) :
-    Odd (Nat.card (oddCoreIn X)) :=
-  CFSG.ClassicalInvolution.Balance.odd_card_oddCoreIn X
-
 theorem s8q_normal (N : Subgroup G) : ((oddCoreIn N).subgroupOf N).Normal := by
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreIn_le_X N)]
   exact CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn N
@@ -33,7 +26,7 @@ abbrev S8Quot (N : Subgroup G) : Type := ↥N ⧸ (oddCoreIn N).subgroupOf N
 theorem s8q_inf_bot [Finite G] {V : Subgroup G} (hV : IsElemAb2 V 8) :
     oddCoreIn (normalizer (V : Set G)) ⊓ V = ⊥ := by
   have hoddO : Odd (Nat.card (oddCoreIn (normalizer (V : Set G)))) :=
-    odd_card_oddCoreIn_X _
+    s888GT3_odd_card_oddCoreIn _
   have hdvdO : Nat.card ↥(oddCoreIn (normalizer (V : Set G)) ⊓ V) ∣
       Nat.card (oddCoreIn (normalizer (V : Set G))) :=
     Subgroup.card_dvd_of_le inf_le_left

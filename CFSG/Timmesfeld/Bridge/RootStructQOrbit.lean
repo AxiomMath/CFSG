@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,29 +13,12 @@ variable {G : Type*} [Group G] {D : Set G}
 
 namespace RootStructQ
 
-theorem conj_mul_mul (g h x : G) : g * h * x * (g * h)⁻¹ = g * (h * x * h⁻¹) * g⁻¹ := by group
-
-theorem commute_of_conj_eq {g x : G} (h : g * x * g⁻¹ = x) : Commute g x := by
-  show g * x = x * g
-  calc g * x = g * x * g⁻¹ * g := by group
-    _ = x * g := by rw [h]
-
 theorem commute_pow_three_of_cycle {t x₀ x₁ x₂ : G} (h0 : t * x₀ * t⁻¹ = x₁)
     (h1 : t * x₁ * t⁻¹ = x₂) (h2 : t * x₂ * t⁻¹ = x₀) : Commute (t ^ 3) x₀ := by
-  apply commute_of_conj_eq
+  apply Monster.B.CTIB.commute_of_conj_eq
   rw [pow_three]
   calc t * (t * t) * x₀ * (t * (t * t))⁻¹ = t * (t * (t * x₀ * t⁻¹) * t⁻¹) * t⁻¹ := by group
     _ = x₀ := by rw [h0, h1, h2]
-
-theorem conj_conj_of_sq {z x : G} (hz : z * z = 1) : z * (z * x * z⁻¹) * z⁻¹ = x := by
-  rw [show z * (z * x * z⁻¹) * z⁻¹ = (z * z) * x * (z * z)⁻¹ by group, hz, one_mul, inv_one,
-    mul_one]
-
-theorem conj_pow_mul_left_eq_inv {x y : G} (hx : x * x = 1) (hy : y * y = 1) (n : ℕ) :
-    x * (x * y) ^ n * x⁻¹ = ((x * y) ^ n)⁻¹ := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  rw [← conj_pow, ← inv_pow, mul_inv_rev, hx', hy', ← mul_assoc x x y, hx, one_mul]
 
 theorem conj_pow_mul_right_eq_inv {x y : G} (hx : x * x = 1) (hy : y * y = 1) (n : ℕ) :
     x * (y * x) ^ n * x⁻¹ = ((y * x) ^ n)⁻¹ := by
@@ -55,13 +39,13 @@ theorem commute_pow_three_of_four_group {w z u v : G} (hw : w * w = 1) (hz : z *
   have cwu : w * u * w⁻¹ = u := by rw [hwu.eq, mul_inv_cancel_right]
   have cwv : w * v * w⁻¹ = u * v := by rw [hw', hwv]
   have czu : z * u * z⁻¹ = v := by rw [hz', hzu]
-  have czv : z * v * z⁻¹ = u := by rw [← czu, conj_conj_of_sq hz]
+  have czv : z * v * z⁻¹ = u := by rw [← czu, gconj_cancel hz]
   refine commute_pow_three_of_cycle (x₁ := u * v) (x₂ := v) ?_ ?_ ?_
-  · rw [conj_mul_mul, czu, cwv]
-  · rw [conj_mul_mul, show z * (u * v) * z⁻¹ = (z * u * z⁻¹) * (z * v * z⁻¹) by group, czu,
+  · rw [conj_frob_eq, czu, cwv]
+  · rw [conj_frob_eq, show z * (u * v) * z⁻¹ = (z * u * z⁻¹) * (z * v * z⁻¹) by group, czu,
       czv, show w * (v * u) * w⁻¹ = (w * v * w⁻¹) * (w * u * w⁻¹) by group, cwv, cwu, mul_assoc,
       ← huv.eq, ← mul_assoc, hu, one_mul]
-  · rw [conj_mul_mul, czv, cwu]
+  · rw [conj_frob_eq, czv, cwu]
 
 theorem commute_pow_three_of_orbit {a z p : G} (ha : a * a = 1) (hz : z * z = 1)
     (haz : (a * z) ^ 3 = 1) (hap : Commute a p) (hpq : Commute p (z * p * z)) :
@@ -94,11 +78,11 @@ theorem commute_pow_three_of_orbit {a z p : G} (ha : a * a = 1) (hz : z * z = 1)
   have car : a * r * a⁻¹ = q := by
     rw [hr, show a * (a * q * a) * a⁻¹ = (a * a) * q * (a * a⁻¹) by group, ha, mul_inv_cancel,
       one_mul, mul_one]
-  have czq : z * q * z⁻¹ = p := by rw [← czp, conj_conj_of_sq hz]
+  have czq : z * q * z⁻¹ = p := by rw [← czp, gconj_cancel hz]
   refine commute_pow_three_of_cycle (x₁ := q) (x₂ := r) ?_ ?_ ?_
-  · rw [conj_mul_mul z (a * p), conj_mul_mul a p, cpp, cap, czp]
-  · rw [conj_mul_mul z (a * p), conj_mul_mul a p, cpq, caq, czr]
-  · rw [conj_mul_mul z (a * p), conj_mul_mul a p, cpr, car, czq]
+  · rw [conj_frob_eq z (a * p), conj_frob_eq a p, cpp, cap, czp]
+  · rw [conj_frob_eq z (a * p), conj_frob_eq a p, cpq, caq, czr]
+  · rw [conj_frob_eq z (a * p), conj_frob_eq a p, cpr, car, czq]
 
 theorem odd_orderOf_mul_of_four_group (hD : IsRootInvolutionSet D) {w z u v : G} (hwD : w ∈ D)
     (hzD : z ∈ D) (hu : u * u = 1) (huv : Commute u v) (hwu : Commute w u)
@@ -135,7 +119,7 @@ theorem pow_three_eq_one_of_four_group {w z u v : G} (hw : w * w = 1) (hz : z * 
     (hzu : z * u * z = v) (hwQ : w ∈ Moufang.twoCore u) (hodd : Odd (orderOf (w * z))) :
     (w * z) ^ 3 = 1 := by
   exact eq_one_of_mem_twoCore_of_inv hwQ (commute_pow_three_of_four_group hw hz hu huv hwu hwv hzu)
-    (conj_pow_mul_left_eq_inv hw hz 3) (Odd.of_dvd_nat hodd (orderOf_pow_dvd 3))
+    (conj_pow_mul_left hw hz 3) (Odd.of_dvd_nat hodd (orderOf_pow_dvd 3))
 
 theorem pow_three_eq_one_of_orbit (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) {a z p : G} (ha : a ∈ D) (hz : z ∈ D) (hp : p ∈ D)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146Stmts
 public import CFSG.Quasithin.EmptyFaithful.S146Inputs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,47 +11,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_isSylowTwoOf_ge' {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowTwoOf S H ∧ P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPH' : IsPGroup 2 (P.subgroupOf H) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hPH'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥H).map H.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩, ?_⟩
-  · have : ((Q : Subgroup ↥H).map H.subtype).subgroupOf H = (Q : Subgroup ↥H) :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-    rw [this]
-    exact Q.not_dvd_index
-  · intro x hx
-    have := hQ (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hPH hx⟩ : ↥H) ∈ P.subgroupOf H)
-    exact ⟨_, this, rfl⟩
-
-theorem exists_mem_normalizer_of_lt_isPGroup {A S₀ : Subgroup G} (hS : IsPGroup 2 S₀)
-    (hA : A < S₀) : ∃ x ∈ S₀, x ∉ A ∧ x ∈ Subgroup.normalizer (A : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥S₀ := hS.isNilpotent
-  have hnc : NormalizerCondition ↥S₀ := Group.normalizerCondition_of_isNilpotent
-  have hlt : A.subgroupOf S₀ < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    rw [Subgroup.subgroupOf_eq_top] at h
-    exact absurd hA (not_lt_of_ge h)
-  obtain ⟨x, hxN, hxA⟩ := IsConcreteLE.exists_of_lt (hnc (A.subgroupOf S₀) hlt)
-  refine ⟨x, x.2, fun h => hxA (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  rw [Subgroup.mem_normalizer_iff] at hxN ⊢
-  intro a
-  constructor
-  · intro ha
-    have h2 := (hxN ⟨a, hA.le ha⟩).mp (Subgroup.mem_subgroupOf.mpr ha)
-    simpa using Subgroup.mem_subgroupOf.mp h2
-  · intro ha
-    have haS : a ∈ S₀ := by
-      have h1 : (x : G)⁻¹ * ((x : G) * a * (x : G)⁻¹) * (x : G) ∈ S₀ :=
-        S₀.mul_mem (S₀.mul_mem (S₀.inv_mem x.2) (hA.le ha)) x.2
-      simpa [mul_assoc] using h1
-    have h2 : x * ⟨a, haS⟩ * x⁻¹ ∈ A.subgroupOf S₀ :=
-      Subgroup.mem_subgroupOf.mpr (by simpa using ha)
-    exact Subgroup.mem_subgroupOf.mp ((hxN ⟨a, haS⟩).mpr h2)
 
 omit [Finite G] in
 theorem eq_or_eq_of_relIndex_eq_two {A B C : Subgroup G} (hAB : A ≤ B) (hBC : B ≤ C)
@@ -76,13 +36,13 @@ theorem isIStar_sylow_cases (S : Setting146 G T M) {H : Subgroup G} {u : G}
   have hTu_I : tU T u ≤ I := hI.1.1.1
   have hTu_le : tU T u ≤ T ⊓ I := le_inf inf_le_left hTu_I
   have hT0_T : tZero T u ≤ T := centralizerMod_le_left _ _ _
-  obtain ⟨S₀, hS₀, hle⟩ := exists_isSylowTwoOf_ge' (inf_le_right : T ⊓ I ≤ I)
+  obtain ⟨S₀, hS₀, hle⟩ := C2Push.exists_isSylowTwoOf_ge_of_isPGroup (inf_le_right : T ⊓ I ≤ I)
     (hT2.to_le inf_le_left)
   by_cases hc : S₀ = tU T u
   · have h1 : T ⊓ I = tU T u := le_antisymm (hle.trans hc.le) hTu_le
     exact ⟨by rw [h1, ← hc]; exact hS₀, Or.inl h1⟩
   · have hlt : tU T u < S₀ := lt_of_le_of_ne (hTu_le.trans hle) (Ne.symm hc)
-    obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hS₀.2.1 hlt
+    obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt hS₀.2.1 hlt
     have hx0 : x ∈ tZero T u := hNu ▸ hxN
     have hA₀ : tU T u ≤ tU T u ⊔ Subgroup.zpowers x := le_sup_left
     have hA₁ : tU T u ⊔ Subgroup.zpowers x ≤ tZero T u :=
@@ -107,7 +67,7 @@ theorem isIStar_sylow_cases (S : Setting146 G T M) {H : Subgroup G} {u : G}
     · rw [← hS]; exact hS₀
     · exfalso
       have hlt2 : T ⊓ I < S₀ := lt_of_le_of_ne hle (Ne.symm hS)
-      obtain ⟨y, hyS, hyA, hyN⟩ := exists_mem_normalizer_of_lt_isPGroup hS₀.2.1 hlt2
+      obtain ⟨y, hyS, hyA, hyN⟩ := exists_mem_normalizer_of_lt hS₀.2.1 hlt2
       rw [hTI, hN0] at hyN
       exact hyA ⟨hyN, hS₀.1 hyS⟩
 

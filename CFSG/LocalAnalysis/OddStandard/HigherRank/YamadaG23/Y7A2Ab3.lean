@@ -11,11 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma mem_conjSub {Y : Subgroup G} {c x : G} :
-    x ∈ conjSub c Y ↔ ∃ y ∈ Y, c * y * c⁻¹ = x := by
-  simp only [conjSub, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-
 theorem y7a_central_of_k {M I B V E F W : Subgroup G} {k : G}
     (hMIB : M ≤ I ⊔ B) (hIM : I ≤ M) (_hBM : B ≤ M) (hVI : V ≤ I)
     (hI : ∀ x ∈ I, ∀ y ∈ I, x * y = y * x) (hFI : F ≤ I) (hWF : W ≤ F) (_hWV : W ≤ V)

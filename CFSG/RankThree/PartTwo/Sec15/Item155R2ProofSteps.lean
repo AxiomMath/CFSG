@@ -42,12 +42,6 @@ theorem commutator_sup_le_of {R O K : Subgroup G} (hRO : R ≤ Subgroup.normaliz
     simpa [mul_assoc] using h2
   exact (Subgroup.mem_normalizer_iff.mp (hRO hr) _).mp hok
 
-omit [Finite G] in
-theorem commutator_pCoreOf_le (K : Subgroup G) :
-    ⁅CFSG.Open.pCoreOf 2 K, K⁆ ≤ CFSG.Open.pCoreOf 2 K :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K)
-
 theorem le_normalizer_of_commutator_le {R K : Subgroup G} (hR2 : IsPGroup 2 R)
     (hRK0 : R ≤ Subgroup.normalizer (K : Set G)) (hK : K = oPrimeResidualOf 3 K)
     (hRK : ⁅R, K⁆ ≤ CFSG.Open.pCoreOf 2 K) (hZ : ⁅CFSG.Open.pCoreOf 2 K, K⁆ ≤ R) :
@@ -69,7 +63,7 @@ theorem le_normalizer_of_commutator_le {R K : Subgroup G} (hR2 : IsPGroup 2 R)
     have heq : W = (R ⊔ ⁅R, K⁆) ⊔ O := by
       rw [hW, sup_assoc, sup_eq_right.mpr hRK]
     rw [heq]
-    exact le_normalizer_sup (le_normalizer_sup_commutator R K) hKO
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_sup_commutator R K) hKO
   calc K = oPrimeResidualOf 3 K := hK
     _ ≤ Subgroup.normalizer (R : Set G) := by
       rw [oPrimeResidualOf_eq_closure, Subgroup.closure_le]

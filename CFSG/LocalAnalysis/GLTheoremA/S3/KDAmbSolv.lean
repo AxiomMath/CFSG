@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldFixed
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.End.PermSixNoOrderFifteen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -46,16 +48,6 @@ private theorem kdamb_solvable_transport {S S' : Type} [Group S] [Group S'] (e :
   exact kdamb_isSolvable_of_mulEquiv
     (Subgroup.equivMapOfInjective _ e.symm.toMonoidHom e.symm.injective) hsolv
 
-private theorem kdamb_prime_dvd_360 {r : ℕ} (hr : r.Prime) (h : r ∣ 360) :
-    r = 2 ∨ r = 3 ∨ r = 5 := by
-  have h' : r ∣ 2 ^ 3 * 3 ^ 2 * 5 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hr).1 h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).1 h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).1
-        (hr.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr (by norm_num)).1 h1))
-
 private theorem kdamb_primeFactors_le_two {m q : ℕ} (hm : m ∣ 360) (hq35 : q = 3 ∨ q = 5)
     (hnd : ¬ q ∣ m) : m.primeFactors.card ≤ 2 := by
   have hsub : m.primeFactors ⊆ ({2, 3, 5} : Finset ℕ).erase q := by
@@ -64,7 +56,7 @@ private theorem kdamb_primeFactors_le_two {m q : ℕ} (hm : m ∣ 360) (hq35 : q
     have hrm : r ∣ m := Nat.dvd_of_mem_primeFactors hr
     rw [Finset.mem_erase]
     refine ⟨fun hrq => hnd (hrq ▸ hrm), ?_⟩
-    rcases kdamb_prime_dvd_360 hrp (hrm.trans hm) with h | h | h <;> simp [h]
+    rcases prime_dvd_threesixty hrp (hrm.trans hm) with h | h | h <;> simp [h]
   refine (Finset.card_le_card hsub).trans ?_
   rcases hq35 with rfl | rfl <;> decide
 
@@ -138,12 +130,6 @@ private theorem kdamb_gen {G : Type} [Group G] [Finite G] {p q : ℕ}
   rw [hfix]
   exact kdamb_centralizer_solvable hp hq hpq hq35 hcard hno g hgp hg1
 
-private theorem kdamb_perm5 : ∀ σ : Equiv.Perm (Fin 5), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
-  decide +kernel
-
-private theorem kdamb_perm6 : ∀ σ : Equiv.Perm (Fin 6), σ ^ 15 = 1 → σ ^ 3 = 1 ∨ σ ^ 5 = 1 := by
-  decide +kernel
-
 private theorem kdamb_alt_no15 {n : ℕ} (hn : n = 5 ∨ n = 6) (x : alternatingGroup (Fin n)) :
     orderOf x ≠ 15 := by
   intro h15
@@ -155,7 +141,7 @@ private theorem kdamb_alt_no15 {n : ℕ} (hn : n = 5 ∨ n = 6) (x : alternating
   have key : (x : Equiv.Perm (Fin n)) ^ 3 = 1 ∨ (x : Equiv.Perm (Fin n)) ^ 5 = 1 := by
     rcases hn with rfl | rfl
     · exact kdamb_perm5 _ h2
-    · exact kdamb_perm6 _ h2
+    · exact perm_six_no_order_fifteen _ h2
   rcases key with h3 | h5
   · have h3' : x ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow, h3, Subgroup.coe_one])
     have hd := orderOf_dvd_of_pow_eq_one h3'
@@ -182,19 +168,6 @@ private theorem kdamb_outer_alt {n p : ℕ} (hn : 5 ≤ n) (hp : p.Prime) (hp2 :
     ¬ p ∣ Nat.card (Outer (alternatingGroup (Fin n))) :=
   CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn p hp hp2
 
-private theorem kdamb_card_L2_two {F₀ : Type} [Field F₀] [Finite F₀] (h2 : Nat.card F₀ = 2) :
-    Nat.card (StatedProj (StatedSL 2 F₀)) = 6 := by
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := F₀) (n := 2)
-    (by norm_num), h2]
-  norm_num
-
-private theorem kdamb_isSolvable_of_card_six {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G = 6) : Group.IsSolvable G := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  rw [h, show (6 : ℕ) = 2 * 3 from rfl, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.Prime.primeFactors Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
-  decide
-
 private theorem kdamb_l2_solvable (F : Type) [Field F] [Finite F] (hF8 : Nat.card F = 8)
     (α : MulAut (StatedProj (StatedSL 2 F))) (hα : α ^ 3 = 1) (hα1 : α ≠ 1) :
     Group.IsSolvable ↥(fixSubgroup α) := by
@@ -209,7 +182,7 @@ private theorem kdamb_l2_solvable (F : Type) [Field F] [Finite F] (hF8 : Nat.car
       norm_num
     have h2 : Nat.card F₀ = 2 := Nat.pow_left_injective (n := 3) (by norm_num) h8
     have ψ' : ↥(fixSubgroup α) ≃* StatedProj (StatedSL 2 F₀) := ψ
-    exact kdamb_isSolvable_of_card_six ((Nat.card_congr ψ'.toEquiv).trans (kdamb_card_L2_two h2))
+    exact amb_isSolvable_of_card_six ((Nat.card_congr ψ'.toEquiv).trans (Y10GInnLin.card_statedProj_statedSL_two_of_card_eq_two h2))
 
 private theorem kdamb_lie_l2 (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) (hq8 : q.card = 8) :

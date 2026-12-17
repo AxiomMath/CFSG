@@ -89,7 +89,7 @@ theorem coe_qTwoStdTheta_of_lt (m : ℕ) (hm : 3 ≤ m) {i j : Fin (m + 1)} (h :
   rw [qTwoStdTheta, ite_eq_left h]
   rfl
 
-private theorem qts_label_three_symm {m : ℕ} {i j : Fin (m + 1)}
+public theorem qts_label_three_symm {m : ℕ} {i j : Fin (m + 1)}
     (h : CFSG.StandardType.ggCoxeterMatrixD (m + 1) i j = 3) :
     CFSG.StandardType.ggCoxeterMatrixD (m + 1) j i = 3 :=
   ((CFSG.StandardType.ggCoxeterMatrixD (m + 1)).isSymm.apply i j).trans h

@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.U3S13473A
 public import CFSG.Quasithin.H13.NQS13410H
 public import CFSG.Quasithin.H13.U3S132210B
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -43,7 +48,7 @@ theorem s134_L1T_a6 (S : A6.Setting134 G T L V)
     have hxN : x ∈ normalizer (V : Set G) := S.frame.L_le (hL1L hx.1)
     exact P.mem_pCoreOf_of_K4 (x := ⟨x, hxN⟩) hx.1 (inA4_inD6_mem_K4 _ (P.rho hx.1)
       (S.frame.T_D ⟨x, hxN⟩ hx.2))
-  refine ⟨h3, hO, quot_S3_of_index_three hTsyl (by rw [relIndex_sup_eq hTK, h3]) fun hN => ?_⟩
+  refine ⟨h3, hO, quot_S3_of_index_three hTsyl (by rw [burnsideF429_relIndex_sup hTK, h3]) fun hN => ?_⟩
   have hyT := hN (le_sup_left (b := T) hyL1)
   obtain ⟨hD, hA, hnot⟩ := c012_conj_not_mem
   obtain ⟨t, htT, htσ⟩ := S.frame.DA_T _ hD hA
@@ -66,12 +71,12 @@ theorem s134_L_le_sup (S : A6.Setting134 G T L V)
     have hgN2 : (g : G) ∈ normalizer (v2Of S : Set G) :=
       (s134_mem_NV2_iff S g).2 (by rw [hg]; exact (mem_inf.1 hσ).1)
     have hgX : (g : G) ∈ X :=
-      mem_sup_right (s134_NLV2_le_L2T S ⟨hgL, hgN2⟩)
+      Subgroup.mem_sup_right (s134_NLV2_le_L2T S ⟨hgL, hgN2⟩)
     exact ⟨g, mem_subgroupOf.2 ⟨hgX, hgL⟩, hg⟩
   obtain ⟨y, hyL1, hyN, hyρ⟩ := s134_exists_mem_L1 S c012_props.1 c012_props.2.1
     c012_props.2.2
   have hyL : y ∈ L := ((oTwoRes_le _).trans inf_le_left) hyL1
-  have hsY : c012 ∈ Y := ⟨⟨y, hyN⟩, mem_subgroupOf.2 ⟨mem_sup_left (mem_sup_left hyL1), hyL⟩,
+  have hsY : c012 ∈ Y := ⟨⟨y, hyN⟩, mem_subgroupOf.2 ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left hyL1), hyL⟩,
     hyρ⟩
   have hs1 : Perm.sign c012 = 1 := Perm.mem_alternatingGroup.1 c012_props.1
   have hsC : c012 ∉ A6.P2sub ⊓ alternatingGroup (Fin 6) := fun h =>
@@ -86,7 +91,7 @@ theorem s134_L_le_sup (S : A6.Setting134 G T L V)
     ⟨L.mul_mem (L.inv_mem hgXL.2) hl, (s134_rho_eq_one_iff S (g⁻¹ * lN)).1 hk⟩
   have hkT : (g : G)⁻¹ * l ∈ T :=
     s134_pCoreOf_L_le_T S (((s134_centralizer_le_o2Z S).trans (o2Z_le_pCoreOf_of_a6 he)) hkC)
-  have := X.mul_mem hgXL.1 (mem_sup_left (mem_sup_right hkT))
+  have := X.mul_mem hgXL.1 (Subgroup.mem_sup_left (Subgroup.mem_sup_right hkT))
   rwa [mul_inv_cancel_left] at this
 
 theorem inH_of_triple (hedge : GoldschmidtEdgeBoundS3) (S : A6.Setting134 G T L V)
@@ -99,7 +104,7 @@ theorem inH_of_triple (hedge : GoldschmidtEdgeBoundS3) (S : A6.Setting134 G T L 
   have hpc : CFSG.pCore 2 ↥(P₁ ⊔ P₂) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    have hxO : (x : G) ∈ pCoreOf 2 (P₁ ⊔ P₂) := (AppC.mem_pCore_iff_mem_blockQ x).1 hx
+    have hxO : (x : G) ∈ pCoreOf 2 (P₁ ⊔ P₂) := (ModA5.mem_pCore_iff_mem_blockQ' x).1 hx
     rw [hO, mem_bot] at hxO
     exact Subtype.ext hxO
   have hpc' : Open.pCore 2 ↥(P₁ ⊔ P₂) = ⊥ := by
@@ -129,7 +134,7 @@ theorem le_centralizer_of_perfect {L Y : Subgroup G} (hperf : ⁅L, L⁆ = L) (h
     have e : (⟨⁅a, b⁆, hperf ▸ commutator_mem_commutator ha hb⟩ : ↥L) =
         ⁅(⟨a, ha⟩ : ↥L), (⟨b, hb⟩ : ↥L)⁆ := Subtype.ext rfl
     rw [e, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact F6.mulAut_comm_of_isCyclic _ _
+    exact mulAut_comm_of_isCyclic _ _
   rw [hperf] at hker
   intro l hl
   obtain ⟨l', hl', hll'⟩ := hker hl
@@ -158,11 +163,6 @@ theorem s134_false_of_normalizer (S : A6.Setting134 G T L V) {Y₂ : Subgroup G}
     have hM := s134_normalizer_le_M S hO (pCoreOf_isPGroup 2 Y₂) hLT
     exact hY₂M ((le_normalizer_pCoreOf 2 Y₂).trans hM)
 
-theorem two_pow_odd_mod_three {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨r, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem comm_mem_of_odd {L₁ : Subgroup G} (h3 : (pCoreOf 2 L₁).relIndex L₁ = 3) {y : G}
     (hyN : y ∈ normalizer (L₁ : Set G)) {m : ℕ} (hm : Odd m) (hym : y ^ m = 1) :
     ∀ l ∈ L₁, y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 L₁ := by
@@ -187,7 +187,7 @@ theorem comm_mem_of_odd {L₁ : Subgroup G} (h3 : (pCoreOf 2 L₁).relIndex L₁
   have hcyc : IsCyclic (↥L₁ ⧸ N) := isCyclic_of_prime_card hQ
   obtain ⟨k, hk⟩ := ψ.map_cyclic
   have hq3 : ∀ q : ↥L₁ ⧸ N, q ^ 3 = 1 := fun q => by rw [← hQ]; exact pow_card_eq_one'
-  have hk' : ∀ q, ψ q = q ^ (k % 3) := fun q => by rw [hk, zpow_eq_zpow_emod_three (hq3 q)]
+  have hk' : ∀ q, ψ q = q ^ (k % 3) := fun q => by rw [hk, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three (hq3 q)]
   have hkr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
   obtain ⟨q₀, hq₀⟩ : ∃ q₀ : ↥L₁ ⧸ N, q₀ ≠ 1 := by
     have : Nontrivial (↥L₁ ⧸ N) := Finite.one_lt_card_iff_nontrivial.mp (by rw [hQ]; norm_num)
@@ -230,7 +230,7 @@ theorem comm_mem_of_odd {L₁ : Subgroup G} (h3 : (pCoreOf 2 L₁).relIndex L₁
           a := Subtype.ext (by simp [hym])
       rw [e] at h1
       have h2 : ((a : ↥L₁ ⧸ N)) ^ (2 ^ m) = (a : ↥L₁ ⧸ N) ^ 2 := by
-        rw [← Nat.mod_add_div (2 ^ m) 3, two_pow_odd_mod_three hm, pow_add, pow_mul,
+        rw [← Nat.mod_add_div (2 ^ m) 3, two_pow_mod_three_odd hm, pow_add, pow_mul,
           hq3, one_pow, mul_one]
       rw [h2, sq] at h1
       apply hq₀

@@ -40,23 +40,11 @@ theorem exists_sylow_of_isSylowIn [Finite G] {ell : ℕ} {H : Subgroup G} {M : S
   · calc Q = (Q.comap φ).map φ := (Subgroup.map_comap_eq_self (hQle.trans hrange.ge)).symm
       _ ≤ (Q₁ : Subgroup M).map φ := Subgroup.map_mono hQ₁
 
-theorem map_subtype_centralizer (H : Subgroup G) (A : Subgroup H) :
-    (Subgroup.centralizer (A : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer ((A.map H.subtype : Subgroup G) : Set G) := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    refine ⟨x.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hx a ha)
-  · rintro x ⟨hxH, hx⟩
-    refine ⟨⟨x, hxH⟩, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx a ⟨a, ha, rfl⟩)
-
 theorem map_centralizer_eq_inf {C : Subgroup G} (PC : Subgroup C) :
     (Subgroup.centralizer (PC : Set C)).map C.subtype =
       Subgroup.normalizer ((PC.map C.subtype : Subgroup G) : Set G) ⊓
         Subgroup.centralizer ((PC.map C.subtype : Subgroup G) : Set G) ⊓ C := by
-  have h := map_subtype_centralizer C PC
+  have h := LocalAnalysis.RankThreeUC.S15.transfer_centralizer_aux1 C PC
   apply le_antisymm
   · rw [h]
     rintro x ⟨hxC, hx⟩
@@ -219,7 +207,7 @@ theorem factorization_two_eq_of_odd_factor [Finite G] {K M D : Subgroup G} (hMK 
     rw [h0, zero_mul] at h1
     exact Nat.card_pos.ne' h1.symm
   apply le_antisymm
-  · rw [← h1, Nat.factorization_mul hr Nat.card_pos.ne', Finsupp.add_apply,
+  · rw [← h1, Nat.factorization_mul hr Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
     exact (Nat.factorization_le_iff_dvd hr Nat.card_pos.ne').mpr h2 2
   · exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' Nat.card_pos.ne').mpr
@@ -249,7 +237,7 @@ theorem factorization_two_pPrimeCore_sup_zpowers_le [Finite G] {H : Subgroup G} 
   have hr : O.relIndex T ≠ 0 := fun h0 => by
     rw [h0] at h2
     exact absurd (Nat.eq_zero_of_zero_dvd h2) two_ne_zero
-  rw [← hmap, hcard, ← h1, Nat.factorization_mul hr Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← hmap, hcard, ← h1, Nat.factorization_mul hr Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hOodd.not_two_dvd_nat, add_zero]
   calc (O.relIndex T).factorization 2 ≤ (2 : ℕ).factorization 2 :=
         (Nat.factorization_le_iff_dvd hr two_ne_zero).mpr h2 2

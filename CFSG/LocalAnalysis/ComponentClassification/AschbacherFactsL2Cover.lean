@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Maximal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -18,54 +21,6 @@ open CFSG.Open
       (∀ γ ∈ ({α, β, α * β} : Set (MulAut Q)), ∀ t : Q, t ^ 2 = 1 → t ≠ 1 →
         γ = MulAut.conj t → ∀ y : Q, t ∈ Subgroup.zpowers y → y ∈ H) →
       H = ⊤ ∨ (IsSmallDihedralSimple Q ∧ ∃ a b : Q, α = MulAut.conj a ∧ β = MulAut.conj b)
-
-theorem mulAut_eq_one_of_mod_center {L : Type*} [Group L] (hp : commutator L = ⊤)
-    (φ : MulAut L) (hφ : ∀ x, x⁻¹ * φ x ∈ Subgroup.center L) : φ = 1 := by
-  let c : L →* Subgroup.center L :=
-    { toFun := fun x => ⟨x⁻¹ * φ x, hφ x⟩
-      map_one' := by ext; simp
-      map_mul' := by
-        intro x y
-        ext
-        have hc : ∀ z : L, x⁻¹ * φ x * z = z * (x⁻¹ * φ x) := fun z =>
-          (Subgroup.mem_center_iff.mp (hφ x) z).symm
-        simp only [Subgroup.coe_mul, map_mul, mul_inv_rev]
-        calc y⁻¹ * x⁻¹ * (φ x * φ y) = y⁻¹ * (x⁻¹ * φ x) * φ y := by group
-          _ = x⁻¹ * φ x * y⁻¹ * φ y := by rw [← hc y⁻¹]
-          _ = x⁻¹ * φ x * (y⁻¹ * φ y) := by group }
-  have hker : commutator L ≤ c.ker := Group.Abelianization.commutator_le_ker c
-  rw [hp] at hker
-  ext x
-  have hx : c x = 1 := hker (Subgroup.mem_top x)
-  have h1 : x⁻¹ * φ x = 1 := congrArg Subtype.val hx
-  rw [MulAut.one_apply]
-  calc φ x = x * (x⁻¹ * φ x) := by group
-    _ = x := by rw [h1, mul_one]
-
-theorem exists_odd_lift {L : Type*} [Group L] [Finite L] (N : Subgroup L) [N.Normal]
-    (xb : L ⧸ N) (hxb : Odd (orderOf xb)) :
-    ∃ x : L, (x : L ⧸ N) = xb ∧ Odd (orderOf x) := by
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective xb
-  set k := orderOf (y : L ⧸ N) with hk
-  set a := (orderOf y).factorization 2 with ha
-  have hcop : Nat.Coprime (2 ^ a) k := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hxb)
-  have hk1 : 1 ≤ k := (orderOf_pos _)
-  rcases Nat.lt_or_ge 1 k with hk2 | hk2
-  · obtain ⟨e, -, he⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop hk2
-    refine ⟨y ^ (2 ^ a * e), ?_, ?_⟩
-    · rw [QuotientGroup.mk_pow, ← pow_mod_orderOf, ← hk, he, pow_one]
-    · obtain ⟨b, hb, hbodd⟩ : ∃ b, orderOf y = 2 ^ a * b ∧ Odd b := by
-        refine ⟨orderOf y / 2 ^ a, (Nat.mul_div_cancel' (Nat.ordProj_dvd _ _)).symm, ?_⟩
-        rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
-        exact Nat.not_dvd_ordCompl Nat.prime_two (orderOf_pos y).ne'
-      apply Odd.of_dvd_nat hbodd
-      apply orderOf_dvd_of_pow_eq_one
-      rw [← pow_mul, mul_comm (2 ^ a * e), ← mul_assoc, mul_comm b, ← hb, pow_mul,
-        pow_orderOf_eq_one, one_pow]
-  · have hk1' : k = 1 := by omega
-    refine ⟨1, ?_, by simp⟩
-    rw [QuotientGroup.mk_one]
-    exact (orderOf_eq_one_iff.mp hk1').symm
 
 theorem exists_fixed_of_odd_mod_center {L : Type*} [Group L] (β : MulAut L)
     (hβ : ∀ x, β (β x) = x) (x : L) (hx : x⁻¹ * β x ∈ Subgroup.center L)
@@ -93,30 +48,6 @@ theorem exists_fixed_of_odd_mod_center {L : Type*} [Group L] (β : MulAut L)
       rw [hc] at h1
       have h2 : (c ^ (m + 1))⁻¹ = c ^ m := (eq_inv_of_mul_eq_one_right h1.symm).symm
       rw [h2, ← pow_succ']
-
-theorem eq_top_of_sup_center_eq_top {L : Type*} [Group L] (hp : commutator L = ⊤)
-    {C : Subgroup L} (h : C ⊔ Subgroup.center L = ⊤) : C = ⊤ := by
-  rw [eq_top_iff, ← hp, _root_.commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  have hx : x ∈ C ⊔ Subgroup.center L := h ▸ Subgroup.mem_top x
-  have hy : y ∈ C ⊔ Subgroup.center L := h ▸ Subgroup.mem_top y
-  obtain ⟨c₁, hc₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have h1 : ∀ g : L, z₁ * g = g * z₁ := fun g => (Subgroup.mem_center_iff.mp hz₁ g).symm
-  have h2 : ∀ g : L, z₂ * g = g * z₂ := fun g => (Subgroup.mem_center_iff.mp hz₂ g).symm
-  rw [commutatorElement_def]
-  have hA : c₁ * z₁ * (c₂ * z₂) = c₁ * c₂ * (z₁ * z₂) :=
-    Commute.mul_mul_mul_comm (h1 c₂) c₁ z₂
-  have hB : c₂ * z₂ * (c₁ * z₁) = c₂ * c₁ * (z₂ * z₁) :=
-    Commute.mul_mul_mul_comm (h2 c₁) c₂ z₁
-  have hz : z₁ * z₂ = z₂ * z₁ := h1 z₂
-  have : c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by
-    calc c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ =
-        (c₁ * z₁ * (c₂ * z₂)) * (c₂ * z₂ * (c₁ * z₁))⁻¹ := by group
-      _ = (c₁ * c₂ * (z₁ * z₂)) * (c₂ * c₁ * (z₂ * z₁))⁻¹ := by rw [hA, hB]
-      _ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by rw [hz]; group
-  rw [this]
-  exact C.mul_mem (C.mul_mem (C.mul_mem hc₁ hc₂) (C.inv_mem hc₁)) (C.inv_mem hc₂)
 
 theorem exists_fourGroup_generators {G : Type*} [Group G] {U : Subgroup G} (hU : IsFourGroup U) :
     ∃ u₁ u₂ : G, u₁ ∈ U ∧ u₂ ∈ U ∧ u₁ ≠ 1 ∧ u₂ ≠ 1 ∧ u₁ ≠ u₂ ∧
@@ -223,7 +154,7 @@ theorem conjAutOf_eq_of_quotAutOf (hp : commutator L = ⊤) {u : G}
     (hu : u ∈ Subgroup.normalizer (L : Set G)) (a : L)
     (h : quotAutOf L hu = MulAut.conj (a : L ⧸ Subgroup.center L)) :
     conjAutOf L hu = MulAut.conj a := by
-  have h1 := mulAut_eq_one_of_mod_center hp ((MulAut.conj a)⁻¹ * conjAutOf L hu) (by
+  have h1 := AGLEmbedding.KFactProofs.CoverThree.SL3FourGen.eq_one_of_central_deviation hp ((MulAut.conj a)⁻¹ * conjAutOf L hu) (by
     intro x
     rw [← QuotientGroup.eq]
     have h2 := DFunLike.congr_fun h (x : L ⧸ Subgroup.center L)
@@ -343,7 +274,7 @@ theorem dihedral_cover_generation_of_core (hcore : FourGroupGenerationCore) :
       have := Subgroup.comap_map_eq (QuotientGroup.mk' Z) C'
       rw [← hHdef, hH, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
       exact this.symm
-    have h2 := eq_top_of_sup_center_eq_top hq.1 h1
+    have h2 := eq_top_of_sup_center hq.1 h1
     apply hgen
     intro x hx
     have : (⟨x, hx⟩ : L) ∈ C' := h2 ▸ Subgroup.mem_top _
@@ -363,7 +294,7 @@ theorem dihedral_cover_generation_of_core (hcore : FourGroupGenerationCore) :
       Odd (orderOf x) → x ∈ H := by
     intro γ hγ' xb hfix hodd
     obtain ⟨w, hw, hw1, rfl⟩ := hγ γ hγ'
-    obtain ⟨x, rfl, hxodd⟩ := exists_odd_lift Z xb hodd
+    obtain ⟨x, rfl, hxodd⟩ := RankThree.PartTwo.Sec21.Item224Res5Proof.exists_odd_lift Z xb hodd
     rw [quotAutOf_mk] at hfix
     have hmem : x⁻¹ * conjAutOf L (hUN hw) x ∈ Z := by
       rw [← QuotientGroup.eq]

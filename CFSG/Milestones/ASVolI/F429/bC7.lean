@@ -2,6 +2,10 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.bC3
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -27,15 +31,6 @@ theorem burnsideF429b_ctr_map {C : Type} [Group C] (φ : C →* G) (hφ : Functi
     refine ⟨⟨y, hy, rfl⟩, ?_⟩
     rintro _ ⟨w, hw, rfl⟩
     rw [← map_mul, ← map_mul, hc w hw]
-
-theorem burnsideF429b_eq_zero_or_one {L : Type} [Field L] [Finite L] (hL : Nat.card L = 2)
-    (v : L) : v = 0 ∨ v = 1 := by
-  by_cases hv : v = 0
-  · exact Or.inl hv
-  · right
-    have h2 : Nat.card Lˣ = 1 := by rw [Nat.card_units, hL]
-    have : Subsingleton Lˣ := (Nat.card_eq_one_iff_unique.1 h2).1
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 v hv) 1)
 
 theorem burnsideF429b_mem_of_commute_sylow [Finite G] {S : Subgroup G}
     (hS : ChF.IsSylowOf 2 S ⊤) {x : G} (hx : x * x = 1) (hc : ∀ s ∈ S, s * x = x * s) :
@@ -123,9 +118,9 @@ theorem burnsideF429b_c7_of_model {E : Type} [Group E] {Gp M₁ M₂ : Subgroup 
     ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) = ctr (oPPrime 2 (Gp ⊓ M₁)) := by
   have hφ : Function.Injective (Gp.subtype.comp Ψ.toMonoidHom) :=
     Gp.subtype_injective.comp Ψ.injective
-  rw [burnsideF429_inf_eq_map Ψ hB, burnsideF429_inf_eq_map Ψ h1,
-    CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ hφ,
-    burnsideF4gF4Inv_oPPrime_map_inj _ hφ, burnsideF429b_ctr_map _ hφ,
+  rw [burnsideF4m_inf_eq_map Ψ hB, burnsideF4m_inf_eq_map Ψ h1,
+    burnsideB46_pCoreOf_map _ hφ,
+    burnsideF4d_oPPrime_map _ hφ, burnsideF429b_ctr_map _ hφ,
     burnsideF429b_ctr_map _ hφ, h]
 
 theorem burnsideF429b_inf_subgroupOf {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E} {C : Type}
@@ -164,7 +159,7 @@ theorem burnsideF429b_G2_chartB {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
   · exact absurd hk (by cases c' <;> decide)
   · let := fK
     have := finK
-    have : CharP K 2 := burnsideF4f_charP_of_card hd card
+    have : CharP K 2 := burnsideB49_charP_two hd card
     let Ψ : H13.F431.G2.C K ≃* ↥Gp := (H13.F431.G2.mk K).trans marking
     have hΨ : ∀ L : Subgroup (G2Native.Parent K),
         G2Native.fullImage K marking L = L.map Ψ.toMonoidHom := by
@@ -179,7 +174,7 @@ theorem burnsideF429b_G2_chartB {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : S
       rw [← Subgroup.inf_subgroupOf_left X Gp, hX, ← hΨ]
       exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
     refine ⟨K, fK, finK, inferInstance, card, Ψ, ?_, ?_⟩
-    · rw [hsub _ _ (hpts.trans h2), burnsideF429b_G2_point_eq]
+    · rw [hsub _ _ (hpts.trans h2), burnsideF4gG2Inv_point_eq]
     · rw [hsub _ _ (hb.trans h1), burnsideF429b_G2_positiveBorel_eq]
   all_goals exact absurd hk (by decide)
 
@@ -190,27 +185,10 @@ theorem burnsideF429b_G2_pCoreOf_borel {K : Type} [Field K] [Finite K] [CharP K 
     ((Subgroup.normal_subgroupOf_iff_le_normalizer posUnipotentSub_le_borelSub).1
       normal_posUnipotentSub)
 
-theorem burnsideF429b_G2_ctr_U {K : Type} [Field K] [CharP K 2] :
-    ctr (H13.F431.G2.U K) = H13.F431.G2.Xc K := by
-  ext g
-  simp only [ChF.ctr, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨hg, hc⟩
-    exact (H13.F431.G2.center_U_iff hg).2 hc
-  · intro hg
-    have hgU : g ∈ H13.F431.G2.U K := H13.F431.G2.Xc_le_U hg
-    exact ⟨hgU, (H13.F431.G2.center_U_iff hgU).1 hg⟩
-
-theorem burnsideF429b_G2_U_le_Pr {K : Type} [Field K] :
-    H13.F431.G2.U K ≤ H13.F431.G2.Cent.Pr K := fun g hg => by
-  rw [H13.F431.G2.Cent.mem_Pr_iff]
-  have hle : posUnipotent Tag.G2 K ≤ borelGroup Tag.G2 K := le_sup_right
-  exact borelGroup_le_parabolicSubgroup _ (hle hg)
-
 theorem burnsideF429b_G2_ctr_oPPrime_two {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) : ctr (oPPrime 2 (H13.F431.G2.Cent.Pr K)) = H13.F431.G2.Xc K := by
   have hUL : H13.F431.G2.U K ≤ oPPrime 2 (H13.F431.G2.Cent.Pr K) :=
-    burnsideF4gD4Inv_le_oPPrime burnsideF429b_G2_U_le_Pr H13.F431.G2.Cent.isSylowTwoOf_U_top.2.1
+    burnsideF4gF4Inv_mem_oPPrime_of_isPGroup burnsideF4gG2Inv_U_le_Pr H13.F431.G2.Cent.isSylowTwoOf_U_top.2.1
   have hN : Subgroup.normalizer ((H13.F431.G2.U K : Subgroup (H13.F431.G2.C K)) :
       Set (H13.F431.G2.C K)) ≤ H13.F431.G2.U K := by
     intro g hg
@@ -228,13 +206,13 @@ theorem burnsideF429b_G2_ctr_oPPrime_two {K : Type} [Field K] [Finite K] [CharP 
     exact H13.F431.G2.center_U hgU hc
   · obtain ⟨s, rfl⟩ := H13.F431.G2.mem_Xc_iff.1 hx
     refine ⟨hUL (H13.F431.G2.xc_mem_U s), Subgroup.mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hyP : y ∈ H13.F431.G2.Cent.Pr K := burnsideF4gG2Inv_oPPrime_le _ hy
+    have hyP : y ∈ H13.F431.G2.Cent.Pr K := burnsideF4d_oPPrime_le _ hy
     have hN' := (Subgroup.mem_normalizer_iff.1 (H13.F431.G2.Cent.Pr_le_normalizer_Xc hyP)
       (H13.F431.G2.xc s)).1 (H13.F431.G2.xc_mem_Xc s)
     obtain ⟨s', hs'⟩ := H13.F431.G2.mem_Xc_iff.1 hN'
-    rcases burnsideF429b_eq_zero_or_one hK s with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK s with rfl | rfl
     · rw [H13.F431.G2.xc_zero, mul_one, one_mul]
-    · rcases burnsideF429b_eq_zero_or_one hK s' with rfl | rfl
+    · rcases eq_zero_or_one_of_card_two hK s' with rfl | rfl
       · exfalso
         rw [H13.F431.G2.xc_zero] at hs'
         have h1 : H13.F431.G2.xc (1 : K) = 1 := by
@@ -266,7 +244,7 @@ theorem burnsideF429b_c7_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgr
     ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) = ctr (oPPrime 2 (Gp ⊓ M₁)) := by
   obtain ⟨K, fK, finK, cK, hcard, Ψ, h1, hB⟩ := burnsideF429b_G2_chartB hyp.toHypF_4_4g
   refine burnsideF429b_c7_of_model Ψ h1 hB ?_
-  rw [burnsideF429b_G2_pCoreOf_borel, burnsideF429b_G2_ctr_U,
+  rw [burnsideF429b_G2_pCoreOf_borel, burnsideF4gG2Inv_ctr_U,
     burnsideF429b_G2_ctr_oPPrime hcard hyp.model.2.1]
 
 end G2

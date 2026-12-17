@@ -110,7 +110,7 @@ theorem eSide [IsSimpleGroup G] (hs : Hyp23Setting p f Ω K K' z)
   refine ⟨hpJ, hpJ', ?_⟩
   obtain ⟨W₁, hW₁⟩ := hmJ'
   have hgen := PSLLayer.sup_eq_omegaGen hp2 hq P hRJ' hKR hJR hJ'R
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩ hmJ (hcomm.conjSub g)
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩ hmJ (hcomm.conjSub g)
   exact (exactLayer_eq_omegaGen Ω e).le.trans hgen.ge
 
 end T7Z

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,9 +37,6 @@ theorem exists_induced (π : K →* G) (hπ : Function.Surjective π) (hker : π
     rfl
   rw [h1]
   rfl
-
-theorem isMulCommutative_of_le_center {N : Subgroup K} (hN : N ≤ center K) :
-    IsMulCommutative ↥N := ⟨⟨fun a b => Subtype.ext (mem_center_iff.1 (hN b.2) a)⟩⟩
 
 @[expose] def discrHom (π : K →* G) (hZ : π.ker ≤ center K) (α : MulAut K) (C : Subgroup K)
     (h : ∀ x ∈ C, π (α x) = π x) : ↥C →* ↥π.ker where

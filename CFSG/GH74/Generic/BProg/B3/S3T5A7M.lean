@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B3.S3T5A7
 public import CFSG.GH74.Generic.BProg.B3.S3T5Q8
 public import CFSG.GH74.Generic.BProg.B2.PumpupTwoA7GH
 public import CFSG.GH74.KGroups.TwoA7Cover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,20 +15,6 @@ namespace S3T5
 namespace W
 
 open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg Subgroup
-
-theorem exists_two_ne_one_of_two_lt {X : Type*} [Group X] {U : Subgroup X} [Finite U]
-    (hU : 2 < Nat.card U) : ∃ a ∈ U, ∃ c ∈ U, a ≠ 1 ∧ c ≠ 1 ∧ a ≠ c := by
-  classical
-  have : Fintype U := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card] at hU
-  obtain ⟨x, y, w, hxy, hxw, hyw⟩ := Fintype.two_lt_card_iff.1 hU
-  by_cases hx : (x : X) = 1
-  · exact ⟨y, y.2, w, w.2, fun h => hxy (Subtype.ext (hx.trans h.symm)),
-      fun h => hxw (Subtype.ext (hx.trans h.symm)), fun h => hyw (Subtype.ext h)⟩
-  · by_cases hy : (y : X) = 1
-    · exact ⟨x, x.2, w, w.2, hx, fun h => hyw (Subtype.ext (hy.trans h.symm)),
-        fun h => hxw (Subtype.ext h)⟩
-    · exact ⟨x, x.2, y, y.2, hx, hy, fun h => hxy (Subtype.ext h)⟩
 
 variable {G : Type} [Group G] [Finite G] {B : Subgroup G} {b : G} {D J : Subgroup G}
 

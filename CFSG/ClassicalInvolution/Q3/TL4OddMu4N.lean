@@ -164,7 +164,7 @@ theorem exists_psp9Layer_of_action {Y : Subgroup G} {a s w : G} (ha2 : a * a = 1
         · rw [e]
           exact h3
     have hPsub : IsSubnormal P Lw := by
-      refine isSubnormal_of_normal_subgroupOf hPLw ?_
+      refine Quasithin.A3.subnormal_of_normal hPLw ?_
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hPLw]
       intro y hy
       exact perfectResidualOf_normalizer_contains Lw (Subgroup.le_normalizer hy)

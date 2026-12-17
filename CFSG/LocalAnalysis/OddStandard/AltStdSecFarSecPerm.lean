@@ -137,9 +137,9 @@ theorem eq_one_of_fixes_of_transitive {F : Finset α} {R : Subgroup (Perm α)}
 theorem support_eq_of_transitive {F : Finset α} {R : Subgroup (Perm α)}
     (hRF : R ≤ fixSub Fᶜ) (hRab : ∀ r ∈ R, ∀ s ∈ R, r * s = s * r)
     (htr : ∀ i ∈ F, ∀ j ∈ F, ∃ r ∈ R, r i = j) {r : Perm α} (hr : r ∈ R) (h1 : r ≠ 1) :
-    r.support = F := by
+    r.supportFinset = F := by
   ext i
-  rw [mem_support]
+  rw [mem_supportFinset_iff]
   constructor
   · intro hi
     by_contra hiF

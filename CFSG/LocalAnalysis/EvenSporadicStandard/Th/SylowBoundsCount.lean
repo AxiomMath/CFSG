@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.W5AaFacts
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,14 +39,6 @@ theorem ThLocalIn2.inv_of_mem_B (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A A
     _ = x⁻¹ := by rw [W2.Aa_comm a haAa x⁻¹ (Aa.inv_mem hx)]; group
 
 namespace SylowBounds
-
-omit [Finite G] in
-theorem sq_eq_one_of_inv_comm {y x : G} (hinv : y * x * y⁻¹ = x⁻¹) (hc : x * y = y * x) :
-    x ^ 2 = 1 := by
-  have h : y * x * y⁻¹ = x := by rw [← hc]; group
-  rw [h] at hinv
-  rw [pow_two]
-  exact mul_eq_one_iff_eq_inv.2 hinv
 
 theorem card_le_sq {K C : Subgroup G} (hK : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x)
     (hsq : ∀ x ∈ K, x ^ 2 ∈ C) (hker : ∀ x ∈ K, x ^ 2 = 1 → x ∈ C) :
@@ -138,7 +131,7 @@ theorem ThLocalIn2.inf_Aa_le_A (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa
   intro x hx
   have hinv := W2.inv_of_mem_B W hyB hyAa hx.2
   exact W2.mem_A_of_sq_eq_one W hx.2
-    (SylowBounds.sq_eq_one_of_inv_comm hinv (hcomm x hx.1 y hyY))
+    (sq_eq_one_of_inv_comm hinv (hcomm x hx.1 y hyY))
 
 omit [Finite G] in
 theorem ThLocalIn2.inf_Aa_le_A_of_sq (W : ThLocalIn L S A B z) (W2 : ThLocalIn2 B A Aa b)

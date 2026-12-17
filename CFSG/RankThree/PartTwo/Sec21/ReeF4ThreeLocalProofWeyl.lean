@@ -146,7 +146,7 @@ theorem not_three_dvd_of_isRoot {s : ℤ} (hs : s = 1 ∨ s = 2) {α : Fin ReeTa
     rcases hs with rfl | rfl
     · exact rootCheck_one
     · exact rootCheck_two
-  have hlen : Tag.F4.rootCertificate.roots.length = 48 := f4_roots_length
+  have hlen : Tag.F4.rootCertificate.roots.length = 48 := AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length
   simp only [rootCheck, List.all_eq_true, List.mem_range] at hcheck
   have h1 := hcheck k (hlen ▸ hk)
   rintro ⟨h2, h3⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ZJCore
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,15 +14,6 @@ open scoped commutatorElement
 section Quasisimple
 
 variable {K H₁ H₂ : Type*} [Group K] [Group H₁] [Group H₂]
-
-theorem zj_mem_center_of_commutator_mem_center [Group.IsPerfect K] {g : K}
-    (h : ∀ y, ⁅g, y⁆ ∈ Subgroup.center K) : g ∈ Subgroup.center K := by
-  have h2 : g ∈ Subgroup.upperCentralSeries K 2 := by
-    rw [Subgroup.mem_upperCentralSeries_succ_iff]
-    intro y
-    rw [Subgroup.upperCentralSeries_one]
-    exact h y
-  rwa [Group.IsPerfect.upperCentralSeries_eq_center K (by norm_num)] at h2
 
 theorem zj_quasisimple_of_central_kernel (hK : Group.IsPerfect K) {f₁ : K →* H₁} {f₂ : K →* H₂}
     (hf₁ : Function.Surjective f₁) (hf₂ : Function.Surjective f₂) (hq : CFSG.IsQuasisimple H₁)
@@ -63,7 +55,7 @@ theorem zj_quasisimple_of_central_kernel (hK : Group.IsPerfect K) {f₁ : K →*
     rw [MonoidHom.mem_ker]
     show QuotientGroup.mk (f₂ k) = 1
     rw [QuotientGroup.eq_one_iff]
-    refine zj_mem_center_of_commutator_mem_center fun y' => ?_
+    refine mem_center_of_forall_commutator_mem_center fun y' => ?_
     obtain ⟨y, rfl⟩ := hf₂ y'
     have hky : ⁅k, y⁆ ∈ f₁.ker := by
       rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
@@ -137,7 +129,7 @@ theorem zj_component_image {p : ℕ} [Fact p.Prime] {K C : Subgroup X} [K.Normal
   have hf₁s : Function.Surjective f₁ := MonoidHom.subgroupMap_surjective _ _
   have hf₁nt : f₁.ker ≠ ⊤ := by
     intro htop
-    have := zj_quasisimple_nontrivial hK₀.1
+    have := LocalCores.isQuasisimple_nontrivial hK₀.1
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥(K.map (QuotientGroup.mk' (CFSG.pPrimeCore p X))))
     obtain ⟨k, rfl⟩ := hf₁s x
     apply hx

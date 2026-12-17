@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXLieL2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Kl
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WInp2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -38,12 +41,6 @@ theorem l2Multiplier_holds :
 section Y
 
 variable {Y : Type} [Group Y]
-
-theorem zpowers_le_centralizer {x y : Y} (h : Commute x y) :
-    Subgroup.zpowers x ≤ Subgroup.centralizer (Subgroup.zpowers y : Set Y) := by
-  rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
-  rintro b ⟨l, rfl⟩
-  exact ((h.zpow_right l).eq).symm
 
 theorem threeRankLE2_of_noThree
     (h : ∀ {A B C : Subgroup Y}, Nat.card A = 3 → Nat.card B = 3 → Nat.card C = 3 →
@@ -81,8 +78,8 @@ theorem threeRankLE2_of_noThree
     rw [this, pow_mul, hw, one_pow]
   refine h (A := Subgroup.zpowers x) (B := Subgroup.zpowers y) (C := Subgroup.zpowers z)
     (by rw [Nat.card_zpowers, hxo]) (by rw [Nat.card_zpowers, hyo])
-    (by rw [Nat.card_zpowers, hzo]) (zpowers_le_centralizer hxy) (zpowers_le_centralizer hxz)
-    (zpowers_le_centralizer hyz) ?_ ?_
+    (by rw [Nat.card_zpowers, hzo]) (ProperTwoGeneratedCore.Assembly.zpowers_le_centralizer_zpowers hxy) (ProperTwoGeneratedCore.Assembly.zpowers_le_centralizer_zpowers hxz)
+    (ProperTwoGeneratedCore.Assembly.zpowers_le_centralizer_zpowers hyz) ?_ ?_
   ·
     rw [eq_bot_iff]
     intro w hw
@@ -105,7 +102,7 @@ theorem threeRankLE2_of_noThree
     intro w hw
     obtain ⟨hw1, ⟨k, hk⟩⟩ := hw
     have hk : z ^ k = w := hk
-    obtain ⟨a, ⟨i, ha⟩, b, ⟨j, hb⟩, hab⟩ := exists_decomp (zpowers_le_centralizer hxy |> fun hc a ha b hb =>
+    obtain ⟨a, ⟨i, ha⟩, b, ⟨j, hb⟩, hab⟩ := exists_decomp (ProperTwoGeneratedCore.Assembly.zpowers_le_centralizer_zpowers hxy |> fun hc a ha b hb =>
       Subgroup.mem_centralizer_iff.1 (hc ha) b hb |>.symm) hw1
     have ha : x ^ i = a := ha
     have hb : y ^ j = b := hb
@@ -161,7 +158,7 @@ theorem noL2PairF_w31_of (hL : L2BorelFacts) (hM : L2Multiplier) (h1222 : Stmt12
     exact hK (le_antisymm (conjClosure_le fun t ht k hk =>
       (Subgroup.mem_normalizer_iff.1 (hall t ht) k).1 hk) (le_conjClosure K T))
   have hperf : Group.IsPerfect ↥(star H K) :=
-    Group.isPerfect_def.mpr (S126P31.commutator_eq_top_of_perfect
+    Group.isPerfect_def.mpr (Ch4.E443.F4411.commutator_eq_top_of_perfect
       (perfect_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp)))
   have hq : CFSG.IsQuasisimple ↥(star H K) := isQuasisimple_of_quot_isPSL hL hperf (by omega) hX
   have hZ1 : Subgroup.center ↥(star H K) = ⊥ := hM hq m hm3 hX
@@ -187,10 +184,10 @@ theorem noL2PairF_w31_of (hL : L2BorelFacts) (hM : L2Multiplier) (h1222 : Stmt12
   have hD : PermData (star H T) (star H (Subgroup.normalizer (L : Set G) ⊓ H)) (star H (T ⊓ L)) := by
     refine permData_of_pair (X₁ := star H K) (X₂ := star H (conjSub t₀ K)) hL hm3 ⟨?_, hsylTs, hX₁,
       hX₂, hcomm, hinf, hK0n', ⟨QuotientGroup.mk ⟨t₀, hTH ht₀⟩, mk_mem_star ht₀,
-        (L1233.star_conjSub (hTH ht₀)).symm⟩, star_mono (le_inf hH.hyp.normalizes hTH),
+        (L1233.star_conjSub (hTH ht₀)).symm⟩, L1233.star_mono (le_inf hH.hyp.normalizes hTH),
       by rw [← hsup]; exact hBM,
-      not_le_star_M hKH hQM hIs.2.1, ?_, star_mono (le_inf
-        (F126.L1_le_L.trans Subgroup.le_normalizer) hL1H), hLgen, star_mono inf_le_left,
+      not_le_star_M hKH hQM hIs.2.1, ?_, L1233.star_mono (le_inf
+        (F126.L1_le_L.trans Subgroup.le_normalizer) hL1H), hLgen, L1233.star_mono inf_le_left,
       ⟨r, hr, S, hSL, hSe, hS9, hSinv⟩⟩
     · exact threeRankLE2_of_noThree fun hA hB hC hAB hAC hBC hi hi' =>
         S126P31.false_of_three hH (pCoreOf_ne_bot h) hA hB hC hAB hAC hBC hi hi'

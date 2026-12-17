@@ -37,14 +37,14 @@ theorem exists_invStd_four {G : Type*} [Group G] [Finite G] {X : Subgroup G}
     ∃ m', 1 ≤ m' ∧ m' < 4 ∧ InvStd φ.range m' := by
   have hU1 : uniSL 4 ≤ Subgroup.normalizer
       (φ.range : Set (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) := by
-    refine le_normalizer_of_conj ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro u hu _ ⟨x, rfl⟩
     obtain ⟨x', hx', -⟩ := hconj u hu x
     exact ⟨x', hx'⟩
   have hU2 : uniSL 4 ≤ Subgroup.normalizer (((CFSG.pCore 2 ↥X).map φ :
       Subgroup (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) :
         Set (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2))) := by
-    refine le_normalizer_of_conj ?_
+    refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
     rintro u hu _ ⟨x, hxP, rfl⟩
     obtain ⟨x', hx', hP⟩ := hconj u hu x
     exact ⟨x', hP hxP, hx'⟩

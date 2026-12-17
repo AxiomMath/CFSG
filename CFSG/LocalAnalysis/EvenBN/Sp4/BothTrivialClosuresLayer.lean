@@ -11,6 +11,13 @@ import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.LocalAnalysis.SteinbergBKOddNormalQuotientStandard
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -39,7 +46,7 @@ theorem false_of_lieModel_PSL3 {H : Type} [Group H] [Finite H] {D : Subgroup H} 
     (hE : ∀ x ∈ E, x * x = 1) (hcard : Nat.card E = 2 ^ (2 * n))
     (haE : a ∈ normalizer (E : Set H)) : False := by
   obtain ⟨K, hF, hfin, hK, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hn
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hn
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hn1 hK
   have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
   set α : MulAut D := MulAut.conjNormal a with hα
@@ -272,16 +279,6 @@ theorem alternative_two_of_lieModel {H : Type} [Group H] {A N : Subgroup H} [N.N
       ext i j
       exact hg i j
 
-theorem card_map_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) {V : Subgroup G}
-    (h : Set.InjOn f (V : Set G)) : Nat.card (V.map f) = Nat.card V := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn h]
-  rfl
-
-theorem isPGroup_of_mul_self {G : Type*} [Group G] {V : Subgroup G} (hV : ∀ v ∈ V, v * v = 1) :
-    IsPGroup 2 V := fun v => ⟨1, by
-  rw [pow_one, sq]
-  exact Subtype.ext (hV _ v.2)⟩
-
 theorem not_two_dvd_relIndex_of_sylow {G : Type*} [Group G] [Finite G] {C : Subgroup G}
     (hC : ∀ S : Sylow 2 C, Nat.card S = 2) {t : G} (htC : t ∈ C) (ht : orderOf t = 2) :
     ¬ 2 ∣ (zpowers t).relIndex C := by
@@ -345,7 +342,7 @@ theorem closure_layer_selection (hsel : GMSK.FixedRootSelector fun D _ => Catalo
   have : IsSimpleGroup SL(2, k) := GMSK.sl2_isSimpleGroup h2 hk4
   have : IsSimpleGroup A := α.isSimpleGroup
   have hnab : ∃ x y : A, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := GMSK.sl2_exists_mul_ne (K := k)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := k)
     exact ⟨α.symm x, α.symm y, fun e => hxy (by simpa using congrArg α e)⟩
   have hE : ∃ E : Subgroup M, E ≤ A ∧ CFSG.Assembly.IsElemAbelian 2 E ∧ Nat.card E = 4 := by
     obtain ⟨E, hE, hE4⟩ := GMSK.exists_elementaryAbelian_four h2
@@ -362,7 +359,7 @@ theorem closure_layer_selection (hsel : GMSK.FixedRootSelector fun D _ => Catalo
     CFSG.LocalAnalysis.SteinbergBK.simple_involution_centralizer_odd_normal_quotient_standardness
       hnab hE hτ hAτ hAn hsyl R hR
   have hVinj := hinj2 V (isPGroup_of_mul_self hV2)
-  have hVcard' : Nat.card (V.map π) = (2 ^ n) ^ 2 := by rw [card_map_of_injOn π hVinj, hVcard]
+  have hVcard' : Nat.card (V.map π) = (2 ^ n) ^ 2 := by rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hVinj, hVcard]
   let ιA : A ≃* A.map π := MulEquiv.ofBijective (π.subgroupMap A)
     ⟨fun x y hxy => Subtype.ext (hinjA x.2 y.2 (congrArg Subtype.val hxy)),
       π.subgroupMap_surjective A⟩
@@ -378,7 +375,7 @@ theorem closure_layer_selection (hsel : GMSK.FixedRootSelector fun D _ => Catalo
     intro hN
     have hle : V.map π ≤ A.map π := hVN.trans (normalClosure_le_normal le_rfl)
     have hd := card_dvd_of_le hle
-    rw [hVcard', card_map_of_injOn π hinjA, Nat.card_congr α.toEquiv,
+    rw [hVcard', RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinjA, Nat.card_congr α.toEquiv,
       CFSG.CGT.Timmesfeld75.card_sl2, Nat.card_eq_fintype_card, hk] at hd
     have hq0 : 0 < 2 ^ n := by positivity
     have h1 : 2 ^ n ∣ (2 ^ n) ^ 2 - 1 :=
@@ -411,7 +408,7 @@ theorem closure_layer_selection (hsel : GMSK.FixedRootSelector fun D _ => Catalo
     have hCt := (CFSG.LocalAnalysis.ComponentInitial.standard_involution_centralizer_normality
       hstd.isStandard hπτ hθτ).1
     have d := GMSK.fixedRootDatum_of_normal (D := N) hAD.le hθτ hπτ hCt hnt
-      (fun P hPC hP => GMSK.card_le_two_of_sylow hsylq hPC hP) hn hk αA
+      (fun P hPC hP => card_le_two_of_sylow hsylq hPC hP) hn hk αA
     have hcat : Catalog N :=
       CFSG.SectionRank.catalog_of_isKGroupCat_of_surjective (hM.quotient R) N (MonoidHom.id N)
         Function.surjective_id

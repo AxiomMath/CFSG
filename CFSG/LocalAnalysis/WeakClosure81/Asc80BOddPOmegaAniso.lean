@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaLin
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaMix
 import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
 import CFSG.Timmesfeld.Transvection.QuadFormBasic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -67,7 +68,7 @@ private lemma Q_map_of_selfAdjoint_sq {T : (Fin d → K) →ₗ[K] (Fin d → K)
     (hT2 : ∀ v, T (T v) = β • v) (v : Fin d → K) :
     Q (T v) = β * Q v := by
   have h1 : polar Q (T v) (T v) = polar Q v (T (T v)) := hsa v (T v)
-  rw [hT2 v, polar_smul_right_eq, polar_self_eq_two_mul, polar_self_eq_two_mul] at h1
+  rw [hT2 v, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h1
   have hc : (2 : K) * Q (T v) = (2 : K) * (β * Q v) := by
     rw [h1]; ring
   exact mul_left_cancel₀ h2 hc

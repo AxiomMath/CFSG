@@ -9,13 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3.Thm90
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank
 
-theorem isQuasisimple_thetaQuot_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A]
-    (e : A ≃* B) (hA : CFSG.IsQuasisimple (A ⧸ aschbacherSolvableCore 3 A)) :
-    CFSG.IsQuasisimple (B ⧸ aschbacherSolvableCore 3 B) :=
-  LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.congr _ _ e
-      (CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e)) hA
-
 namespace J2Facts
 
 variable {J : Type} [Group J]

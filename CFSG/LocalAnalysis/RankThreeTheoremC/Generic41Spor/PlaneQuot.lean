@@ -4,14 +4,16 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Fusion
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TitsStruct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools
-open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC TypeSE Lemma33Data U3Lemma33
-  lemma33_gen fus_exists_mul_of_sup_eq fus_mem_zpowers_of_isCyclic_of_pow_prime)
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T u3ZT u3U0 U3LineWC TypeSE Lemma33Data
+  U3Lemma33 lemma33_gen fus_mem_zpowers_of_isCyclic_of_pow_prime)
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G} {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop}
@@ -128,7 +130,7 @@ theorem plane_quotient_data (hc : PointConfig Typ G p P M x J) {Q : Type} [Group
     rw [hTsyl'] at hn
     obtain ⟨n₁, hn₁, hψn₁⟩ := typeII_frattini_ker ψ hcop Tsyl.isPGroup hn
     refine ⟨(n₁ : G), n₁.2, ?_, hψn₁⟩
-    have := CFSG.LocalAnalysis.RankThreeTheoremC.u3main_mem_normalizer_map hn₁
+    have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn₁
     rwa [hTsyl, Subgroup.map_subgroupOf_eq_of_le hTJ] at this
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor

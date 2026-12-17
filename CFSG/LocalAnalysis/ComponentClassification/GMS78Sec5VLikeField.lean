@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Lemmas
 
 public section
 
@@ -87,19 +88,6 @@ end Vanish
 section Powers
 
 variable [CharP K 2]
-
-omit [Fintype K] in
-theorem add_pow_two_pow (x y : K) (m : ℕ) : (x + y) ^ 2 ^ m = x ^ 2 ^ m + y ^ 2 ^ m := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact add_pow_char_pow x y 2 m
-
-omit [Fintype K] in
-theorem pow_two_pow_injective (m : ℕ) : Function.Injective fun x : K => x ^ 2 ^ m := by
-  intro x y hxy
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hxy' : x ^ 2 ^ m = y ^ 2 ^ m := hxy
-  have h : (x - y) ^ 2 ^ m = 0 := by rw [sub_pow_char_pow, hxy', sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_pos (by norm_num) m).ne' |>.mp h)
 
 theorem pow_two_pow_surjective (m : ℕ) : Function.Surjective fun x : K => x ^ 2 ^ m :=
   Finite.injective_iff_surjective.mp (pow_two_pow_injective m)

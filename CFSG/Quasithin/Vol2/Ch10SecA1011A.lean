@@ -14,25 +14,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-theorem commutator_conjugate_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
-    (h38 : Vol2Native.A38ForSQTKCat) (hyp : Ch10.Hyp10 G T L I) {t : G} (ht : t ∈ T)
-    (htn : t ∉ Subgroup.normalizer (L : Set G)) :
-    ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ Subgroup.centralizer (L : Set G) := by
-  obtain ⟨_, -, -, ha, -⟩ := hyp.three
-  have hU := (ha t ht htn).2.2
-  intro x hx
-  rw [← conjugate_commutator_fsuVM (le_fsuM T L ht), mem_conjugate_iff] at hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have htn' : t⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun h =>
-    htn (by simpa using (Subgroup.normalizer _).inv_mem h)
-  have hl' : t * l * t⁻¹ ∈ CFSG.conjugate L t := by
-    rw [← conjugate_eq_of_not_mem h37 h38 hyp ht htn (T.inv_mem ht) htn', mem_conjugate_iff]
-    simpa [mul_assoc] using hl
-  have hc := Subgroup.mem_centralizer_iff.mp (hU hx) _ hl'
-  have := congrArg (fun y => t⁻¹ * y * t) hc
-  simpa [mul_assoc] using this
-
 theorem stmt10_1_1_structure (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h322 : TmpL6_3_2_2_two) (hyp : Ch10.Hyp10 G T L I) :
     fsuVM T L I ≤ fsuM T L ∧ IsPrimeReduced 2 ((fsuVM T L I).subgroupOf (fsuM T L)) ∧
@@ -71,7 +52,7 @@ theorem nonempty_quot_equiv_of_autOn (h37 : Vol2Native.A37ForSQTKCat)
     intro l hl
     have hC : (l : G) ∈ Subgroup.centralizer (fsuVM T L I : Set G) :=
       A4.conjAct_eq_one_iff.mp (congrArg Subtype.val (MonoidHom.mem_ker.mp hl))
-    rw [← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf, ← inf_pCoreOf_fsuL0 hyp.fsu.maximal.1]
+    rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf, ← inf_pCoreOf_fsuL0 hyp.fsu.maximal.1]
     exact ⟨l.2, fsuL0_inf_centralizer_le h37 h38 hyp ⟨le_fsuL0 T L l.2, hC⟩⟩
   have hle_ker : CFSG.pCore 2 ↥L ≤ ψ.ker := by
     have hn : ((CFSG.pCore 2 ↥L).map ψ).Normal :=

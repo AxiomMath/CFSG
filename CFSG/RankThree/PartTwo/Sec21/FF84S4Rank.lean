@@ -219,11 +219,11 @@ theorem bound_of_conj (x g : P8) (hg : g ∈ A8s) (hgx : g * rep4 * g⁻¹ = x) 
     rw [Subgroup.card_map_of_injective hφinj, P2_card]
   have S1 : Op 2 (Subgroup.centralizer ({g * rep4 * g⁻¹} : Set P8) ⊓ A8s) ≤ SylP1.map (MulAut.conj g).toMonoidHom :=
     sylow_contains (H := Subgroup.centralizer ({g * rep4 * g⁻¹} : Set P8) ⊓ A8s) inf_le_right
-      (FF79.L41.Op_le _) (fun h hh r hr => FF79.L41.Op_conj_mem hh hr)
+      (FF79.L41.Op_le _) (fun h hh r hr => FF79.Op_conj_mem hh hr)
       (FF79.L41.Op_isPGroup _) hP1' hc1
   have S2 : Op 2 (Subgroup.centralizer ({g * rep4 * g⁻¹} : Set P8) ⊓ A8s) ≤ SylP2.map (MulAut.conj g).toMonoidHom :=
     sylow_contains (H := Subgroup.centralizer ({g * rep4 * g⁻¹} : Set P8) ⊓ A8s) inf_le_right
-      (FF79.L41.Op_le _) (fun h hh r hr => FF79.L41.Op_conj_mem hh hr)
+      (FF79.L41.Op_le _) (fun h hh r hr => FF79.Op_conj_mem hh hr)
       (FF79.L41.Op_isPGroup _) hP2' hc2
   have hBQ : A.map (MulAut.conj g⁻¹).toMonoidHom ≤ Qsub := by
     rintro b hb

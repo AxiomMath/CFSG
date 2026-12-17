@@ -8,6 +8,7 @@ public import CFSG.GroupTheory.OffenderCount
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyResidual
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Abs3
 public import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -305,7 +306,7 @@ private theorem pRank_map_subtype_eq_of_family_zero {A : Subgroup ↥D.T}
   have hcardA : Nat.card A = 2 ^ CFSG.Open.pRank 2 A :=
     CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two hAelT
   have hfamcard : Nat.card A = 2 ^ CFSG.Open.pRank 2 D.T := by
-    rw [hAfam'.2, Nat.sub_zero, CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [hAfam'.2, Nat.sub_zero, SectionRank.pRank_coe_eq_openPRank]
   have hrankA : CFSG.Open.pRank 2 A = CFSG.Open.pRank 2 D.T := by
     have h : (2 : ℕ) ^ CFSG.Open.pRank 2 A = 2 ^ CFSG.Open.pRank 2 D.T := by
       rw [← hcardA, hfamcard]
@@ -473,14 +474,14 @@ theorem V_le_jOne (c : Ctx23L D Ch)
     (hCLV : c.L ⊓ Subgroup.centralizer (c.V : Set G) ≤ CFSG.Open.pCoreOf 2 c.L) :
     c.V ≤ jOneOf D.T := by
   have hVJ := (c.jZero_facts hV hA h4 h1930 hn2 hNat hKA hCLV).1
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have h1 : CFSG.Open.pRank 2 D.Z ≤ CFSG.Open.pRank 2 c.V :=
     CFSG.SectionRank.pRank_mono (by norm_num) hZV
   have h2 : CFSG.Open.pRank 2 c.V ≤ CFSG.Open.pRank 2 D.T :=
     CFSG.SectionRank.pRank_mono (by norm_num) (c.V_le_T h4 h1930)
   have hm : 1 < CFSG.Open.pRank 2 D.T := by omega
   have hm' : 1 < CFSG.pRank 2 ↥D.T := by
-    rwa [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rwa [SectionRank.pRank_coe_eq_openPRank]
   have hchain : F12.jOf D.T ≤ jOneOf D.T := by
     have hJeq : F12.jOf D.T = (CFSG.higherElemThompson ↥D.T 0).map D.T.subtype := by
       rw [F12.jOf, CFSG.inSubgroup, ← CFSG.higherElemThompson_zero]
@@ -505,7 +506,7 @@ theorem Z_le_zOne (c : Ctx23L D Ch)
   have hVJ1 : c.V ≤ jOneOf D.T :=
     c.V_le_jOne hV hA h4 h1930 hn2 hNat hKA hCLV
   intro z hz
-  have hzV : z ∈ c.V := uc22p22v_le_conjClosure c.N D.Z hz
+  have hzV : z ∈ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z hz
   have hzT : z ∈ D.T := c.V_le_T h4 h1930 hzV
   have hzJ1 : (⟨z, hzT⟩ : ↥D.T) ∈ CFSG.higherElemThompson ↥D.T 1 := by
     have hmem : z ∈ jOneOf D.T := hVJ1 hzV
@@ -539,7 +540,7 @@ theorem pRank_map_subtype_eq_of_family_one {A : Subgroup ↥D.T}
   have hAelT : IsElemAbelian 2 A :=
     (CFSG.Quasithin.BlueprintB2.isElemAbelian_iff_isElementaryAbelian 2).mpr hAfam'.1
   have hfamcard : Nat.card A = 2 ^ (CFSG.Open.pRank 2 D.T - 1) := by
-    rw [hAfam'.2, CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [hAfam'.2, SectionRank.pRank_coe_eq_openPRank]
   have hcardA : Nat.card A = 2 ^ CFSG.Open.pRank 2 A :=
     CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two hAelT
   have hrankA : CFSG.Open.pRank 2 A = CFSG.Open.pRank 2 D.T - 1 := by

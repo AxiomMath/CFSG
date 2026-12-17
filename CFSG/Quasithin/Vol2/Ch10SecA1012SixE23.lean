@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012SixMin
 public import CFSG.Quasithin.Background.E2Three
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -30,10 +34,10 @@ theorem fsuV_eq_of_cases12
   · exact h
   · exact h
   · exfalso
-    have := Vol2Native.A312L.Seven.slThree_isSimple
+    have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
     obtain ⟨e'⟩ := nonempty_quot_equiv_of_autOn h37 h38 hyp e
     obtain ⟨n, hn, hcard⟩ := card_quot_of_cases12 h12
-    rw [Nat.card_congr e'.toEquiv, card_SL_three_zmod_two] at hcard
+    rw [Nat.card_congr e'.toEquiv, E9P2.FinL3.card_sl3] at hcard
     have hodd : Odd (4 ^ n - 1) := odd_four_pow_sub_one (by omega)
     obtain ⟨rfl, h⟩ := two_pow_mul_odd_inj hodd (by decide : Odd 21)
       (hcard.symm.trans (by norm_num : (168 : ℕ) = 2 ^ 3 * 21))

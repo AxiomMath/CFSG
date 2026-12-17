@@ -10,7 +10,6 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen4
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Closed
@@ -50,6 +49,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -184,9 +186,9 @@ theorem isFour_zpowers_sup {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a 
   have hinf : zpowers a ⊓ zpowers b = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxb⟩
-    rcases eq_one_or_eq_of_mem_zpowers ha hxa with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha hxa with h | h
     · rw [h]; exact one_mem _
-    · rcases eq_one_or_eq_of_mem_zpowers hb hxb with h' | h'
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hb hxb with h' | h'
       · rw [h']; exact one_mem _
       · exact absurd (h.symm.trans h') hab
   have hcard : Nat.card ↥(zpowers a ⊔ zpowers b) = 4 := by
@@ -196,8 +198,8 @@ theorem isFour_zpowers_sup {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a 
   refine ⟨?_, hcard⟩
   have hel : ∀ x ∈ zpowers a ⊔ zpowers b, ∀ y ∈ zpowers a ⊔ zpowers b, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
+    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
+    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hy
     have hha : h₁ * h₂ = h₂ * h₁ := by
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh₁
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh₂
@@ -216,7 +218,7 @@ theorem isFour_zpowers_sup {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a 
       _ = h₂ * k₂ * (h₁ * k₁) := by group
   have hel2 : ∀ x ∈ zpowers a ⊔ zpowers b, x * x = 1 := by
     intro x hx
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
     calc h₁ * k₁ * (h₁ * k₁) = (h₁ * h₁) * (k₁ * k₁) := by
           rw [mul_assoc, ← mul_assoc k₁, ← hcomm h₁ hh₁ k₁ hk₁]; group
       _ = 1 := by rw [hsq h₁ hh₁, hsq' k₁ hk₁, one_mul]
@@ -226,48 +228,9 @@ theorem isFour_zpowers_sup {a b : G} (ha : a * a = 1) (hb : b * b = 1) (ha1 : a 
   apply Subtype.ext
   simpa [pow_two] using hel2 x x.2
 
-theorem isFour_map_of_inj {X Y : Type} [Group X] [Group Y] (f : X →* Y) (hf : Function.Injective f)
-    {E : Subgroup X} (hE : IsElementaryAbelian 2 ↥E) (hc : Nat.card ↥E = 2 ^ 2) :
-    IVK.IsFourSubgroup (E.map f) := by
-  refine ⟨?_, ?_⟩
-  · have hcomm : ∀ a b : ↥E, a * b = b * a := fun a b =>
-      hE.toIsMulCommutative.is_comm.comm a b
-    have hexp : ∀ a : ↥E, a ^ 2 = 1 :=
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.1 (IsElementaryAbelian.exponent_dvd_p 2 ↥E)
-    refine
-      { toIsMulCommutative := ⟨⟨fun a b => ?_⟩⟩
-        exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 (fun a => ?_) }
-    · obtain ⟨a', ha', ha''⟩ := Subgroup.mem_map.1 a.2
-      obtain ⟨b', hb', hb''⟩ := Subgroup.mem_map.1 b.2
-      apply Subtype.ext
-      show (a : Y) * b = b * a
-      rw [← ha'', ← hb'', ← map_mul, ← map_mul]
-      exact congrArg f (congrArg Subtype.val (hcomm ⟨a', ha'⟩ ⟨b', hb'⟩))
-    · obtain ⟨a', ha', ha''⟩ := Subgroup.mem_map.1 a.2
-      apply Subtype.ext
-      show (a : Y) ^ 2 = 1
-      rw [← ha'', ← map_pow]
-      have h2 : a' ^ 2 = 1 := by simpa using congrArg Subtype.val (hexp ⟨a', ha'⟩)
-      rw [h2, map_one]
-  · rw [Nat.card_congr (E.equivMapOfInjective f hf).toEquiv.symm, hc]
-    norm_num
-
-omit [Finite G] in
-theorem sq_eq_one_of_isFour {U : Subgroup G} (hU : IVK.IsFourSubgroup U) {a : G} (ha : a ∈ U) : a * a = 1 := by
-  have := hU.1
-  have h := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := U) a ha
-  simpa [pow_two] using h
-
-omit [Finite G] in
-theorem mul_comm_of_isFour {U : Subgroup G} (hU : IVK.IsFourSubgroup U) {a b : G} (ha : a ∈ U) (hb : b ∈ U) :
-    a * b = b * a := by
-  have := hU.1
-  have h := IsMulCommutative.is_comm.comm (⟨a, ha⟩ : ↥U) ⟨b, hb⟩
-  exact congrArg Subtype.val h
-
 theorem eq_zpowers_sup_of_isFour {U : Subgroup G} (hU : IVK.IsFourSubgroup U) {a b : G} (ha : a ∈ U)
     (hb : b ∈ U) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : U = zpowers a ⊔ zpowers b := by
-  have h4 := isFour_zpowers_sup (sq_eq_one_of_isFour hU ha) (sq_eq_one_of_isFour hU hb) ha1 hb1 hab (mul_comm_of_isFour hU ha hb)
+  have h4 := isFour_zpowers_sup (Stage1.Thm3.Sec6.P49T.sq_of_four hU ha) (Stage1.Thm3.Sec6.P49T.sq_of_four hU hb) ha1 hb1 hab (Odd87.comm_of_mem_four hU ha hb)
   have hle : zpowers a ⊔ zpowers b ≤ U := sup_le (Subgroup.zpowers_le.mpr ha) (Subgroup.zpowers_le.mpr hb)
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hU.2, h4.2])).symm
 
@@ -279,7 +242,7 @@ theorem comm_of_mem_zpowers_sup {x z t u : G} (hxz : x * z = z * x) (hxt : x * t
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_zpow (show Commute z t from hzt) m n).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hu
   have h1 : a * x = x * a := by
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact (Commute.zpow_left (show Commute z x from hxz.symm) m).eq
@@ -336,7 +299,7 @@ theorem le_O2Of_of_sylow_le {M X S₀ : Subgroup G} (hXM : X ≤ M)
     show QuotientGroup.mk' (oResidual 2 ↥M) ⟨(x : G), hXM x.2⟩ = 1
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← hmx']
     exact hm
-  have htop := CFSG.RankThree.Transfer.map_mk_eq_top_of_isPGroup P f.ker hQX
+  have htop := map_mk_eq_top_of_isPGroup P f.ker hQX
   have hbot : (P : Subgroup ↥X).map (QuotientGroup.mk' f.ker) = ⊥ :=
     (Subgroup.map_eq_bot_iff _).mpr (by rwa [QuotientGroup.ker_mk'])
   have hker : f.ker = ⊤ := by
@@ -390,7 +353,7 @@ theorem layer_ne_bot_of_normal_sub {W Y : Subgroup A} (hWY : W ≤ Y) (hn : (W.s
   refine layer_ne_bot_of_normal hn ?_
   intro hbot
   apply hne
-  have h := layer_map_mulEquiv (Subgroup.subgroupOfEquivOfLe hWY)
+  have h := OddStandard.SmallF3.Omega.ff_layer_map (Subgroup.subgroupOfEquivOfLe hWY)
   rw [hbot, Subgroup.map_bot] at h
   exact h.symm
 

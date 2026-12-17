@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1Transport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremA.KD264Lie
       ∃ F ≤ A, IsElemAbelian 3 F ∧ min 2 (CFSG.Open.pRank 3 A - 1) ≤ CFSG.Open.pRank 3 F ∧
         IsGood 3 F
 
-theorem natCard_quotCenter_eq {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-    (Subgroup.map_center_eq e)).toEquiv
-
 @[expose] noncomputable def jgEquiv {A B : Type*} [Group A] [Group B] (J : Subgroup B)
     (φ : A →* B) (hφ : Function.Injective φ) (hJ : J ≤ φ.range) : ↥(J.comap φ) ≃* ↥J :=
   (Subgroup.equivMapOfInjective (J.comap φ) φ hφ).trans
@@ -29,47 +26,10 @@ section Elem
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem isElemAbelian_map' {p : ℕ} (f : G →* H) {K : Subgroup G} (hK : IsElemAbelian p K) :
-    IsElemAbelian p (K.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hK.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩))
-  · rintro a ha
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ha
-    rw [← map_pow, hK.2 x hx, map_one]
-
-theorem isElemAbelian_comap' {p : ℕ} {f : G →* H} (hf : Function.Injective f) {E : Subgroup H}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have h := congrArg Subtype.val (hE.1.is_comm.comm ⟨f a, a.2⟩ ⟨f b, b.2⟩)
-    simpa using h
-  · intro x hx
-    apply hf
-    rw [map_pow, map_one]
-    exact hE.2 _ hx
-
-theorem isElemAbelian_of_le' {p : ℕ} {K E : Subgroup G} (hKE : K ≤ E) (hE : IsElemAbelian p E) :
-    IsElemAbelian p K := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hE.2 x (hKE hx)⟩
-  apply Subtype.ext
-  have h := congrArg Subtype.val (hE.1.is_comm.comm ⟨a, hKE a.2⟩ ⟨b, hKE b.2⟩)
-  simpa using h
-
-theorem isPGroup_of_isElemAbelian' {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) :
-    IsPGroup p E := fun g => ⟨1, by
-  apply Subtype.ext
-  rw [pow_one]
-  exact h.2 _ g.2⟩
-
 theorem card_eq_pow_of_isElemAbelian {p : ℕ} (hp : p.Prime) {E : Subgroup G} [Finite E]
     (h : IsElemAbelian p E) : ∃ k, Nat.card E = p ^ k := by
   have := Fact.mk hp
-  exact (isPGroup_of_isElemAbelian' h).exists_card_eq
+  exact (IsElemAbelian.isPGroup h).exists_card_eq
 
 theorem le_pRank_of_card' [Finite G] {p k : ℕ} (hp : p.Prime) {E H : Subgroup G}
     (hE : IsElemAbelian p E) (hle : E ≤ H) (hcard : Nat.card E = p ^ k) :
@@ -81,27 +41,6 @@ theorem le_pRank_of_card' [Finite G] {p k : ℕ} (hp : p.Prime) {E H : Subgroup 
   rw [hc'] at h1
   have h2 : k' < p ^ k' := Nat.lt_pow_self hp.one_lt
   omega
-
-theorem map_centralizer_conj (g : G) (U : Subgroup G) :
-    (Subgroup.centralizer (U : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((U.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hx ⊢
-    rintro _ ⟨u, hu, rfl⟩
-    have h := hx u hu
-    show (MulAut.conj g) u * (MulAut.conj g) x = (MulAut.conj g) x * (MulAut.conj g) u
-    rw [← map_mul, ← map_mul, h]
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by show g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-    simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hy ⊢
-    intro u hu
-    have h := hy ((MulAut.conj g) u) ⟨u, hu, rfl⟩
-    have h' : g * u * g⁻¹ * y = y * (g * u * g⁻¹) := h
-    calc u * (g⁻¹ * y * g) = g⁻¹ * (g * u * g⁻¹ * y) * g := by group
-      _ = g⁻¹ * (y * (g * u * g⁻¹)) * g := by rw [h']
-      _ = g⁻¹ * y * g * u := by group
 
 end Elem
 
@@ -136,7 +75,7 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
       exact ⟨c, by simp [hf, hc]⟩
   set E : Subgroup C₀ := A.comap cj with hE
   have hEA : E.map cj = A := Subgroup.map_comap_eq_self (hinn A hA)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_comap' hinj hA
+  have hEel : IsElemAbelian 3 E := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hinj hA
   have hEcard : Nat.card A = Nat.card E := by
     have := Subgroup.card_map_of_injective (f := cj) hinj (K := E)
     rwa [hEA] at this
@@ -148,7 +87,7 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
     have := Subgroup.card_map_of_injective (f := f) hfinj (K := V₀)
     rw [hV₀map, hVcard] at this
     exact this.symm
-  have hV₀el : IsElemAbelian 3 V₀ := isElemAbelian_comap' hfinj hVel
+  have hV₀el : IsElemAbelian 3 V₀ := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hfinj hVel
   have hr : r ≤ CFSG.Open.pRank 3 (⊤ : Subgroup C₀) :=
     le_pRank_of_card' Nat.prime_three hV₀el le_top hV₀card
   obtain ⟨kA, hkA⟩ := card_eq_pow_of_isElemAbelian Nat.prime_three hA
@@ -162,7 +101,7 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
   have hEΓΓ : EΓ ≤ Γ := by
     rintro _ ⟨c, -, rfl⟩
     exact hfmem c
-  have hEΓel : IsElemAbelian 3 EΓ := isElemAbelian_map' f hEel
+  have hEΓel : IsElemAbelian 3 EΓ := StandardType.ExcFrames.isElemAbelian_map_frame f hEel
   have hEΓcard : Nat.card EΓ = Nat.card E := Subgroup.card_map_of_injective hfinj
   obtain ⟨m, hmM, hmV⟩ := hconj EΓ hEΓΓ hEΓel (by rw [hEΓcard]; exact h3r)
   set U' : Subgroup G := U.map (MulAut.conj m⁻¹).toMonoidHom with hU'
@@ -194,10 +133,10 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
     have : e = x := hfinj hex
     rw [← this]
     exact he
-  have hF₀el : IsElemAbelian 3 F₀ := isElemAbelian_of_le' hF₀E hEel
+  have hF₀el : IsElemAbelian 3 F₀ := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono hF₀E hEel
   set F : Subgroup (MulAut C₀) := F₀.map cj with hF
   have hFA : F ≤ A := hEA ▸ Subgroup.map_mono hF₀E
-  have hFel : IsElemAbelian 3 F := isElemAbelian_map' cj hF₀el
+  have hFel : IsElemAbelian 3 F := StandardType.ExcFrames.isElemAbelian_map_frame cj hF₀el
   have hFcard : Nat.card F = 3 ^ 2 := by
     rw [hF, Subgroup.card_map_of_injective hinj, hF₀card]
     norm_num
@@ -222,10 +161,10 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
       constructor
       · rintro ⟨x, ⟨hxΓ, hxC⟩, rfl⟩
         refine ⟨hnorm m⁻¹ (inv_mem hmM) x hxΓ, ?_⟩
-        rw [← map_centralizer_conj]
+        rw [← map_conj_centralizer_sub]
         exact ⟨x, hxC, rfl⟩
       · rintro ⟨hyΓ, hyC⟩
-        rw [← map_centralizer_conj] at hyC
+        rw [← map_conj_centralizer_sub] at hyC
         obtain ⟨x, hxC, rfl⟩ := hyC
         refine ⟨x, ⟨?_, hxC⟩, rfl⟩
         have h3 := hnorm m hmM _ hyΓ
@@ -270,7 +209,7 @@ theorem exc_final {C₀ : Type} [Group C₀] [Finite C₀] {G : Type} [Group G]
         (MulAut.conj m⁻¹).injective).symm
   have hLq : CFSG.Open.IsQuasisimple ↥L := (CFSG.Open.IsQuasisimple.congr hLiso).2 hJq
   have hLd : 3 ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := by
-    rw [natCard_quotCenter_eq hLiso]
+    rw [card_quotient_center_congr hLiso]
     exact hJ3
   exact isGood_of_subnormal_quasisimple Nat.prime_three hLsub hLq hLd
 

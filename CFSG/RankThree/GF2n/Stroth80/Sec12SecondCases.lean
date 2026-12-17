@@ -30,16 +30,6 @@ theorem ConfigSatz.exists_ctx {N : Subgroup X} (hS : ConfigSatz N) :
   ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (hc : Ctx M Q Z B) (n : ℕ) (t : G),
     Sec5Hyp hc n t → StrothCi M Q Z B t → StrothCii M Q Z B t
 
-private theorem card_UT3_eq (R : Type*) [CommRing R] :
-    Nat.card (CFSG.GH74.GLS.Bg.TwoGroups.UT3 R) = Nat.card R ^ 3 := by
-  have e : CFSG.GH74.GLS.Bg.TwoGroups.UT3 R ≃ R × R × R :=
-    { toFun := fun u => (u.a, u.b, u.c)
-      invFun := fun p => ⟨p.1, p.2.1, p.2.2⟩
-      left_inv := fun u => rfl
-      right_inv := fun p => rfl }
-  rw [Nat.card_congr e, Nat.card_prod, Nat.card_prod]
-  ring
-
 theorem secondCfg_cases {N : Subgroup X} {k : ℕ} (hk : k = 4 ∨ k = 8) (hS : ConfigSatz N)
     (hW : Width N (cen N) k) (hgen : k = 4 → StrothGenByBStatement)
     (hCi : k = 4 → Stroth4iStatement) :
@@ -101,7 +91,7 @@ theorem secondCfg_cases {N : Subgroup X} {k : ℕ} (hk : k = 4 ∨ k = 8) (hS : 
       rw [hk0] at this
       simp at this
     have hcard : Nat.card N = Nat.card (cen N) ^ 3 := by
-      rw [Nat.card_congr e.toEquiv, card_UT3_eq, GaloisField.card 2 k0 hk00, hk0]
+      rw [Nat.card_congr e.toEquiv, Tim79.card_ut3, GaloisField.card 2 k0 hk00, hk0]
     have := hinj _ _ (hN.symm.trans hcard)
     omega
   · exfalso
@@ -211,7 +201,7 @@ theorem le_of_subgroupOf_bar_le (hQS : Q ≤ S) (_hSM : S ≤ M) (hRM : R ≤ M)
     ⟨⟨x, hxM⟩, Subgroup.mem_subgroupOf.mpr (hRH hx), rfl⟩
   have h1 := h (show (⟨QuotientGroup.mk' (Q.subgroupOf M) ⟨x, hxM⟩, hmemH⟩ :
     ↥(bar M Q (H0 M Z))) ∈ (bar M Q R).subgroupOf (bar M Q (H0 M Z)) from hmemR)
-  exact (mk_mem_bar_iff_sec4 hQS ⟨x, hxM⟩).mp (Subgroup.mem_subgroupOf.mp h1)
+  exact (mk_mem_bar_iff hQS ⟨x, hxM⟩).mp (Subgroup.mem_subgroupOf.mp h1)
 
 @[expose] def IsSimpleProd2 (X : Type) [Group X] : Prop :=
   ∃ (A B : Type) (_ : Group A) (_ : Group B), IsSimpleGroup A ∧ IsSimpleGroup B ∧
@@ -443,10 +433,10 @@ theorem false_of_caseVI (hQS : Q ≤ S) (hSM : S ≤ M) (hSH : S ≤ H0 M Z)
     exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)) hCD
   have hRS : R ≤ S := le_of_perfect_outer hQS hSM hSH hSn hC hQR hRM hRH hperf hSout
   have hinv : ∀ r ∈ R, conjSubgroup r V₁ = V₁ := fun r hr =>
-    conjSubgroup_eq_self_iff.mpr (hact1.1 (hRS hr))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hact1.1 (hRS hr))
   have hcard : Nat.card V₂ = Nat.card V₁ := by
     rw [← hx]
-    exact card_conjSubgroup x V₁
+    exact natCard_conjSubgroup x V₁
   rcases hirr V₁ hZV₁ hV₁Q hinv with h | h
   ·
     have hV₂ : V₂ = Q := by

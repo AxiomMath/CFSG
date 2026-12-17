@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3HLOTr
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -27,7 +29,7 @@ theorem false_of_bigAlt' {Y : Type} [Group Y] [Finite Y] (hY : Gen4 Y)
   have hperf : ⁅Lb, Lb⁆ = Lb := GLS.C3.Layer1.Bk.perfect_of_isPCompIn hLb
   have hncLb : ∃ a ∈ Lb, ∃ b ∈ Lb, a * b ≠ b * a :=
     S3SL2Basic.exists_noncomm_of_perfect hperf
-      (by have := S3SL2Basic.sl2_card_ge hq5; have := S3HLOCard.le_card_of_dvd hLqdvd; omega)
+      (by have := sl2_card_ge hq5; have := S3HLOCard.le_card_of_dvd hLqdvd; omega)
   have hns : ∃ h ∈ H, s * h ≠ h * s := by
     by_contra hcon
     push Not at hcon
@@ -60,9 +62,9 @@ theorem false_of_bigAlt' {Y : Type} [Group Y] [Finite Y] (hY : Gen4 Y)
       simpa [hσ₁def, map_mul] using this
     have hcon := S3HLOCard.constraint_of_commuting' S hLbH hZ hqodd hq5 hLqdvd hσ₁ hσ₁1 hc
     set k := σ₁.cycleType.card with hk
-    have hsupp : σ₁.support.card = 2 * k := S3SL2Perm.card_support_involution hσ₁
-    have hle : σ₁.support.card ≤ n := by
-      have := Finset.card_le_univ σ₁.support
+    have hsupp : σ₁.supportFinset.card = 2 * k := S3SL2Perm.card_support_involution hσ₁
+    have hle : σ₁.supportFinset.card ≤ n := by
+      have := Finset.card_le_univ σ₁.supportFinset
       simpa using this
     have hk1 : 1 ≤ k := by
       rw [hk, Nat.one_le_iff_ne_zero]
@@ -78,7 +80,7 @@ theorem false_of_bigAlt' {Y : Type} [Group Y] [Finite Y] (hY : Gen4 Y)
     have hk2 : k = 2 := by
       obtain ⟨m, hm⟩ := hk_even
       omega
-    have h4 : σ₁.support.card = 4 := by omega
+    have h4 : σ₁.supportFinset.card = 4 := by omega
     obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, hσ₁abcd⟩ :=
       S3SL2Perm.exists_swap_mul_swap hσ₁ h4
     have : Group.IsPerfect ↥H := hH.1.1
@@ -103,9 +105,9 @@ theorem false_of_bigAlt' {Y : Type} [Group Y] [Finite Y] (hY : Gen4 Y)
           S.commute_of_centralizes (hlc l hl)
         have hcon := S3HLOCard.constraint_of_commuting' S hLbH hZ hqodd hq5 hLqdvd S.σ_sq S.σ_ne hc
         set k := S.σ.cycleType.card with hk
-        have hsupp : S.σ.support.card = 2 * k := S3SL2Perm.card_support_involution S.σ_sq
-        have hle : S.σ.support.card ≤ 9 := by
-          have := Finset.card_le_univ S.σ.support
+        have hsupp : S.σ.supportFinset.card = 2 * k := S3SL2Perm.card_support_involution S.σ_sq
+        have hle : S.σ.supportFinset.card ≤ 9 := by
+          have := Finset.card_le_univ S.σ.supportFinset
           simpa using this
         have hk1 : 1 ≤ k := by
           rw [hk, Nat.one_le_iff_ne_zero]
@@ -119,8 +121,8 @@ theorem false_of_bigAlt' {Y : Type} [Group Y] [Finite Y] (hY : Gen4 Y)
         have hk1' : k = 1 := by
           obtain ⟨m, hm⟩ := hk_odd
           omega
-        have h2 : S.σ.support.card = 2 := by omega
-        obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_support_eq_two.1 h2
+        have h2 : S.σ.supportFinset.card = 2 := by omega
+        obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_supportFinset_eq_two.1 h2
         exact hTr S hH.1 hZ hss hsH ⟨a, b, hab, hσab⟩ hLb hLlay hLsl2
 
 end CFSG.GH74.Generic.BProg.B3

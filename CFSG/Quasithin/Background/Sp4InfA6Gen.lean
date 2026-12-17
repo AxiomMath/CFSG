@@ -8,6 +8,7 @@ public meta import CFSG.Quasithin.Background.Sp4InfA6BasicBase
 public import CFSG.Quasithin.Background.Sp4InfA6BasicBase
 public meta import Mathlib
 public import Mathlib
+import Certificates.Kernel.Misc.Perm.Sp4Reach
 
 public section
 
@@ -35,23 +36,13 @@ theorem reach_subset {u v : Perm (Fin 6)} {H : Subgroup (Perm (Fin 6))} (hu : u 
     · exact H.mul_mem (ih y hy) hu
     · exact H.mul_mem (ih y hy) hv
 
-theorem gu_mem : gu ∈ q1 :=
-  Certificates.certificate8067.1
-
-theorem gv_mem : gv ∈ q2 :=
-  Certificates.certificate8067.2.1
-
-theorem alt_subset_reach :
-    (Finset.univ.filter (fun x : Perm (Fin 6) => Perm.sign x = 1)) ⊆ reach gu gv 14 :=
-  Certificates.certificate8067.2.2
-
 theorem alt_le_reach
     (x : Perm (Fin 6)) (hx : Perm.sign x = 1) : x ∈ reach gu gv 14 :=
-  alt_subset_reach (Finset.mem_filter.2 ⟨Finset.mem_univ x, hx⟩)
+  CertificateChecks.KernelMisc.Sp4Reach.alt_subset_reach (Finset.mem_filter.2 ⟨Finset.mem_univ x, hx⟩)
 
 theorem alt_le_sup : alternatingGroup (Fin 6) ≤ q1 ⊔ q2 := by
   intro x hx
-  exact reach_subset (H := q1 ⊔ q2) (Subgroup.mem_sup_left gu_mem) (Subgroup.mem_sup_right gv_mem) 14 x
+  exact reach_subset (H := q1 ⊔ q2) (Subgroup.mem_sup_left CertificateChecks.KernelMisc.Sp4Reach.gu_mem) (Subgroup.mem_sup_right CertificateChecks.KernelMisc.Sp4Reach.gv_mem) 14 x
     (alt_le_reach x (Perm.mem_alternatingGroup.mp hx))
 
 theorem sup_eq_alt : q1 ⊔ q2 = alternatingGroup (Fin 6) :=

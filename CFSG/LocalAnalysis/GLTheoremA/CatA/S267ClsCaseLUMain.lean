@@ -358,7 +358,7 @@ theorem concl_lu [Nonempty ι] [Finite K] (hp : p.Prime) [hSn : S.Normal]
       have hmem : Dat.θ x ∈ Dat.θ.range ⊓ Dat.φ.ker := ⟨⟨x, rfl⟩, hk⟩
       rw [Dat.range_inf_ker, Subgroup.mem_bot] at hmem
       exact hmem
-    apply scalarGL_injective (ι := ι)
+    apply ClassicalInvolution.ModelFacts.OrthAut.scalar_injective_of_nonempty (ι := ι)
     rw [← hy, map_one]
     show ((Dat.θ x : ↥H) : GL ι K) = 1
     rw [hθ1]

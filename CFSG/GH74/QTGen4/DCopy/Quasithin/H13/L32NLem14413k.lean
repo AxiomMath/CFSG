@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14410b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14411f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLemE8b
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -23,7 +24,7 @@ theorem y1444Claim_of_inputs_F4 (h1442 : Lemma1442Big_F4) (h1449 : Lemma1449Big_
       ∀ (V₂ : Subgroup G) (g : G), IsL32NPlane T V V₂ → g ∈ p128 T L V → g ∉ l32nH T V →
         Y1444Claim T L V V₂ g := by
   intro G _ _ T L V h hext hU V₂ g hV₂ hgP hgH
-  have hs := h.setting1282One_F4 (stmt13_3_2_two_of_stmt13_3_2_F4 h1332)
+  have hs := h.setting1282One_F4 (stmt13_3_2_two_of_F4 h1332)
     (stmtL32NModule_of_inputs_F4 h1332 h1334) hV₂
   obtain ⟨D⟩ := hs.exists_hatModelU_F4 h1222 h12213
   rcases h1442 G T L V h hext hU V₂ g hV₂ hgP hgH D with h3 | h4 | h8 | h5 | h6

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.AS16.E2.OuterLift
 public import CFSG.GH74.AS16.E2.Outer3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,30 +12,13 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
   CFSG.ComponentClassification.LiteratureLocal.TightCommuting CFSG.ABGLocalTools
 open CFSG.GH74.E2 hiding Hyp
-open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four
-  lemma1652_one lemma1644_one delta_nonempty inDelta_rightConjugate conjugate_centralizer
-  conjugate_centralizer_singleton isCompIn_conj conjugate_eq_self_iff zpow_eq_one_or_self)
+open CFSG.GH74.AS16 (Pair LNormal InDelta lemma1642_one lemma1642_three lemma1642_four lemma1652_one
+  lemma1644_one delta_nonempty inDelta_rightConjugate conjugate_centralizer_singleton isCompIn_conj)
 open CFSG.GH74.Uniqueness (S_CorZD)
 
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_centralizer' {L : Subgroup G} {x d : G} (hx : x ∈ normalizer (L : Set G))
-    (hd : d ∈ centralizer (L : Set G)) : x * d * x⁻¹ ∈ centralizer (L : Set G) := by
-  refine mem_centralizer_iff.2 fun l hl => ?_
-  have hl' : x⁻¹ * l * x ∈ L := by
-    have := (mem_normalizer_iff.1 ((normalizer (L : Set G)).inv_mem hx) l).1 hl
-    simpa using this
-  have h1 := mem_centralizer_iff.1 hd _ hl'
-  calc l * (x * d * x⁻¹) = x * ((x⁻¹ * l * x) * d) * x⁻¹ := by group
-    _ = x * (d * (x⁻¹ * l * x)) * x⁻¹ := by rw [h1]
-    _ = (x * d * x⁻¹) * l := by group
-
-theorem isCyclic_of_le_of_isCyclic {A B : Subgroup G} (hAB : A ≤ B) (hB : IsCyclic ↥B) :
-    IsCyclic ↥A := by
-  have := hB
-  exact isCyclic_of_injective (Subgroup.inclusion hAB) (Subgroup.inclusion_injective hAB)
 
 theorem eq_of_mul_eq_of_trivial {L : Subgroup G}
     (hZ : ∀ x ∈ L, x ∈ centralizer (L : Set G) → x = 1) {a v b j : G} (ha : a ∈ L) (hv : v ∈ L)
@@ -74,7 +59,7 @@ theorem Cfg.tC_cyclic_of_R (h : Cfg G T z L) (hterm : GLS.IsTerminalPair 2 z L)
   have hKT : K' ⊓ (T : Subgroup G) = R := lemma1642_three h.pair hN hstd hR hRT
   have hTg : rightConjugate (T : Subgroup G) g = T := (rightConjugate_eq_self_iff _ g).2 hgT
   have hRc : R = rightConjugate ((T : Subgroup G) ⊓ centralizer (L : Set G)) g := by
-    rw [← hKT, hgK, rightConjugate_inf, hTg]
+    rw [← hKT, hgK, ComponentClassification.GoldschmidtFour.rightConjugate_inf, hTg]
     exact inf_comm _ _
   have hcard : Nat.card ↥R = Nat.card ↥((T : Subgroup G) ⊓ centralizer (L : Set G)) := by
     rw [hRc, rightConjugate_card]
@@ -103,7 +88,7 @@ theorem Cfg.false_of_outer (hZD : S_CorZD) (h : Cfg G T z L) (hterm : GLS.IsTerm
   classical
   have hstd := h.isStandard' hterm hZ hR3
   have hN := h.lNormal
-  have hZ' := center_trivial hZ
+  have hZ' := eq_one_of_mem_centralizer_of_center_eq_bot hZ
   obtain ⟨K', R, hK', hR, hRT, hinn⟩ := h.exists_inner_delta hZD hterm hZ hR3 hO
   have h1 := lemma1642_one h.pair hN hstd hK' hR hRT
   have hRD : R ⊓ centralizer (L : Set G) = ⊥ := h1.inf_eq_bot
@@ -248,7 +233,7 @@ theorem Cfg.false_of_outer (hZD : S_CorZD) (h : Cfg G T z L) (hterm : GLS.IsTerm
       refine (Subgroup.eq_of_le_of_card_ge ((zpowers_le).2 hρR) ?_).symm
       rw [Nat.card_zpowers, hρo, hcard]
     have hjρ : ρ * j = j * ρ := by
-      have hρjD : ρ * j * ρ⁻¹ ∈ centralizer (L : Set G) := conj_mem_centralizer' hρN hjD
+      have hρjD : ρ * j * ρ⁻¹ ∈ centralizer (L : Set G) := conj_mem_centralizer_of_mem_normalizer hρN hjD
       have hρvL : ρ * v * ρ⁻¹ ∈ L := (mem_normalizer_iff.1 hρN v).1 hvL
       have h1' : (ρ * v * ρ⁻¹) * (ρ * j * ρ⁻¹) = v * j := by
         calc (ρ * v * ρ⁻¹) * (ρ * j * ρ⁻¹) = ρ * (v * j) * ρ⁻¹ := by group
@@ -468,7 +453,7 @@ theorem Cfg.false_of_outer (hZD : S_CorZD) (h : Cfg G T z L) (hterm : GLS.IsTerm
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hTCcyc : IsCyclic ↥((T : Subgroup G) ⊓ centralizer (L : Set G)) :=
       isCyclic_of_prime_card hTCcard
-    have hjz : j = 1 ∨ j = z := eq_one_or_of_card_two hTCcard hzTC hz1 j hjTC
+    have hjz : j = 1 ∨ j = z := card_two_subgroup hTCcard hzTC hz1 j hjTC
     have hjt : ∀ t ∈ (T : Subgroup G), t * j = j * t := by
       intro t ht
       rcases hjz with h' | h'

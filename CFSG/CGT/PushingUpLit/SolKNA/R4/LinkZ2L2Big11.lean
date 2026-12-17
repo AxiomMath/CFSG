@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big5
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big6
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -24,7 +27,7 @@ theorem exists_inner_of_psl (E : PGamEmb X F) {g : PGammaL2 F} (h1 : g.right = 1
   obtain ⟨n, hn, hnρ⟩ := E.onto s
   refine ⟨n, hn, ?_⟩
   rw [hnρ, hs]
-  exact (TL4.MF163.eq_inl_of_right_eq_one h1).symm
+  exact (ComponentClassification.HSDihedral.Model.eq_inl_of_right h1).symm
 
 omit [Finite X] [Finite F] in
 theorem exists_inner_of_quot (E : PGamEmb X F) {b : X} {g : PGammaL2 F}
@@ -101,7 +104,7 @@ theorem pow_half_eq_neg_one_of_not_isSquare (h2 : (2 : F) ≠ 0) {u : Fˣ}
   have hN : u ^ (Nat.card Fˣ / 2) ≠ 1 := fun h => hu ((isSquare_iff_pow_eq_one h2 u).mpr h)
   have h2N : 2 * (Nat.card Fˣ / 2) = Nat.card Fˣ := by
     have hdvd : 2 ∣ Nat.card Fˣ := by
-      rw [← orderOf_units_neg_one h2]
+      rw [← orderOf_neg_one_units h2]
       exact orderOf_dvd_natCard (-1 : Fˣ)
     exact Nat.mul_div_cancel' hdvd
   have hsq : (u ^ (Nat.card Fˣ / 2)) ^ 2 = 1 := by
@@ -115,7 +118,7 @@ theorem isSquare_iff_even_of_pow_eq_neg_one (h2 : (2 : F) ≠ 0) {u : Fˣ} {c d 
   rw [isSquare_iff_pow_eq_one h2 u]
   have hpow : u ^ (Nat.card Fˣ / 2) = (-1 : Fˣ) ^ d := by
     rw [← hcd, pow_mul, hu]
-  rw [hpow, ← zpow_natCast, ← orderOf_dvd_iff_zpow_eq_one, orderOf_units_neg_one h2,
+  rw [hpow, ← zpow_natCast, ← orderOf_dvd_iff_zpow_eq_one, orderOf_neg_one_units h2,
     Int.natCast_dvd_natCast]
   exact even_iff_two_dvd.symm
 
@@ -131,7 +134,7 @@ theorem not_isSquare_mul_of_isSquare (h2 : (2 : F) ≠ 0) {a b : Fˣ} (ha : IsSq
   rw [isSquare_iff_pow_eq_one h2] at hab
   rw [isSquare_iff_pow_eq_one h2] at ha
   rw [mul_pow, ha, one_mul, pow_half_eq_neg_one_of_not_isSquare h2 hb] at hab
-  exact units_neg_one_ne_one h2 hab
+  exact neg_one_ne_one_units h2 hab
 
 omit [Finite F] in
 theorem card_units_eq_sq_sub_one {p f : ℕ} (hF : Nat.card F = p ^ f) (hf : Even f) :

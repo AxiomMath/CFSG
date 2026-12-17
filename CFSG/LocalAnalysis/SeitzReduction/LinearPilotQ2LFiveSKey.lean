@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSAbs
 import CFSG.LocalAnalysis.SeitzReduction.Endgame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,29 +20,6 @@ variable {G : Type*} [Group G]
 section Glue
 
 variable {W : Subgroup G} {t : G}
-
-theorem mem_normalizer_inf_centralizer_of_commute {g : G} (hgW : g ∈ normalizer (W : Set G))
-    (hgt : g * t = t * g) :
-    g ∈ normalizer ((W ⊓ centralizer ({t} : Set G) : Subgroup G) : Set G) := by
-  have h1 : g⁻¹ * t * g = t := by
-    calc g⁻¹ * t * g = g⁻¹ * (t * g) := by group
-      _ = g⁻¹ * (g * t) := by rw [hgt]
-      _ = t := by group
-  rw [mem_normalizer_iff]
-  intro z
-  simp only [Subgroup.mem_inf, mem_centralizer_singleton_iff]
-  rw [← mem_normalizer_iff.1 hgW z]
-  refine and_congr_right fun _ => ⟨fun hz => ?_, fun hz => ?_⟩
-  · calc g * z * g⁻¹ * t = g * (z * (g⁻¹ * t * g)) * g⁻¹ := by group
-      _ = g * (z * t) * g⁻¹ := by rw [h1]
-      _ = g * (t * z) * g⁻¹ := by rw [hz]
-      _ = g * ((g⁻¹ * t * g) * z) * g⁻¹ := by rw [h1]
-      _ = t * (g * z * g⁻¹) := by group
-  · calc z * t = z * (g⁻¹ * t * g) := by rw [h1]
-      _ = g⁻¹ * ((g * z * g⁻¹) * t) * g := by group
-      _ = g⁻¹ * (t * (g * z * g⁻¹)) * g := by rw [hz]
-      _ = (g⁻¹ * t * g) * z := by group
-      _ = t * z := by rw [h1]
 
 theorem tcomm_mem_of_mem_sup (hW : ∀ w ∈ W, w * w = 1) (ht : t * t = 1)
     (htW : t ∈ normalizer (W : Set G)) {C : Subgroup G} (hCW : C ≤ normalizer (W : Set G))
@@ -60,7 +43,7 @@ theorem tcomm_mem_of_mem_sup (hW : ∀ w ∈ W, w * w = 1) (ht : t * t = 1)
           (mem_normalizer_iff.1 (inv_mem haN) _).1 (inv_mem ha)
         rwa [show a⁻¹ * (t * a * t⁻¹ * a⁻¹)⁻¹ * a⁻¹⁻¹ = t * a⁻¹ * t⁻¹ * a⁻¹⁻¹ by group] at h1 }
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hWK : W ≤ K := by
     intro w hw
     refine ⟨?_, Subgroup.mem_inf.2 ⟨tcomm_mem htW hw, tcomm_mem_centralizer hW ht htW hw⟩⟩
@@ -81,11 +64,11 @@ theorem tcomm_mem_of_mem_sup (hW : ∀ w ∈ W, w * w = 1) (ht : t * t = 1)
   have hCK : C ≤ K := by
     intro c hc
     have hct : c * t = t * c := mem_centralizer_singleton_iff.1 (hCt hc)
-    refine ⟨mem_normalizer_inf_centralizer_of_commute (hCW hc) hct, ?_⟩
+    refine ⟨Extraspecial.mem_normalizer_inf_centralizer (hCW hc) hct, ?_⟩
     rw [show t * c * t⁻¹ * c⁻¹ = 1 by rw [← hct]; group]
     exact one_mem _
   have htK : t ∈ K := by
-    refine ⟨mem_normalizer_inf_centralizer_of_commute htW rfl, ?_⟩
+    refine ⟨Extraspecial.mem_normalizer_inf_centralizer htW rfl, ?_⟩
     rw [show t * t * t⁻¹ * t⁻¹ = 1 by group]
     exact one_mem _
   intro s hs
@@ -97,7 +80,7 @@ theorem eq_of_le_sup_zpowers_of_mul_self [Finite G] (hW : ∀ w ∈ W, w * w = 1
     {B : Subgroup G} (hBW : B ≤ W ⊔ zpowers t) (hB2 : ∀ b ∈ B, b * b = 1)
     (hBc : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hBcard : Nat.card B = Nat.card W) : B = W := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   by_cases hle : B ≤ W
   · exact Subgroup.eq_of_le_of_card_ge hle hBcard.ge
@@ -105,14 +88,14 @@ theorem eq_of_le_sup_zpowers_of_mul_self [Finite G] (hW : ∀ w ∈ W, w * w = 1
   obtain ⟨b₀, hb₀B, hb₀W⟩ := Set.not_subset.1 hle
   set V : Subgroup G := W ⊓ centralizer ({t} : Set G) with hV
   have hb₀t : b₀ * t ∈ W := by
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht htW (hBW hb₀B) with h | h
+    rcases diag_mem_sup_zpowers ht htW (hBW hb₀B) with h | h
     · exact absurd h hb₀W
     · exact h
   have hsub : B ≤ V ⊔ zpowers t := by
     intro b hb
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht htW (hBW hb) with h | h
+    rcases diag_mem_sup_zpowers ht htW (hBW hb) with h | h
     ·
-      refine mem_sup_left (Subgroup.mem_inf.2 ⟨h, ?_⟩)
+      refine Subgroup.mem_sup_left (Subgroup.mem_inf.2 ⟨h, ?_⟩)
       rw [mem_centralizer_singleton_iff]
       have h1 : b * b₀ = b₀ * b := hBc b hb b₀ hb₀B
       have h2 : b * (b₀ * t) = (b₀ * t) * b := hWc b h _ hb₀t
@@ -136,11 +119,11 @@ theorem eq_of_le_sup_zpowers_of_mul_self [Finite G] (hW : ∀ w ∈ W, w * w = 1
           _ = t * (b * t) := by rw [h1, one_mul]; group
       have h3 : b = (b * t) * t := by rw [mul_assoc, ht, mul_one]
       rw [h3]
-      exact mul_mem (mem_sup_left hbt) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left hbt) (Subgroup.mem_sup_right (mem_zpowers t))
   have hcardVt : Nat.card (V ⊔ zpowers t : Subgroup G) ≤ 2 * Nat.card V := by
     have hN : zpowers t ≤ normalizer (V : Set G) :=
-      (zpowers_le).2 (mem_normalizer_inf_centralizer_of_commute htW rfl)
-    have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne hN
+      (zpowers_le).2 (Extraspecial.mem_normalizer_inf_centralizer htW rfl)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     have h2 : Nat.card (zpowers t) ≤ 2 := by
       rw [Nat.card_zpowers]
       exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [sq, ht])
@@ -174,7 +157,7 @@ theorem exists_commutator_subgroup_of_root (hW : ∀ w ∈ W, w * w = 1) (ht : t
     ∃ M : Subgroup G, (∀ w ∈ W, x * w * x⁻¹ * w⁻¹ ∈ M) ∧ M ≤ W ∧
       Nat.card (M ⊓ (W ⊓ centralizer ({t} : Set G)) : Subgroup G) ≤ 2 := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   set V : Subgroup G := W ⊓ centralizer ({t} : Set G) with hV
   have hAB : ∀ a ∈ W, x * a * x⁻¹ * a⁻¹ ∈ W := fun a ha => tcomm_mem hxW ha
   set φ := tcommHom (t := x) hWc hxW le_rfl hAB with hφ
@@ -279,10 +262,10 @@ theorem mem_normalizer_of_root [Finite G] (hW : ∀ w ∈ W, w * w = 1) (ht : t 
     (hVx : ∀ v ∈ W ⊓ centralizer ({t} : Set G), x * v * x⁻¹ * v⁻¹ ∈ V₀) :
     x ∈ normalizer (W₀ : Set G) := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   set V : Subgroup G := W ⊓ centralizer ({t} : Set G) with hV
   obtain ⟨M, hMmem, hMW, hM2⟩ := exists_commutator_subgroup_of_root hW ht htW hWV hxW hxt hroot hxV
-  have hxNV : x ∈ normalizer (V : Set G) := mem_normalizer_inf_centralizer_of_commute hxW hxt
+  have hxNV : x ∈ normalizer (V : Set G) := Extraspecial.mem_normalizer_inf_centralizer hxW hxt
   obtain ⟨v₀, hv₀V, hv₀x⟩ : ∃ v ∈ V, ¬ (v * x = x * v) := by
     by_contra hcon
     exact hxV (mem_centralizer_iff.2 fun v hv => by_contra fun hne => hcon ⟨v, hv, hne⟩)
@@ -301,7 +284,7 @@ theorem mem_normalizer_of_root [Finite G] (hW : ∀ w ∈ W, w * w = 1) (ht : t 
       Subgroup.eq_of_le_of_card_ge hz (by rw [Nat.card_zpowers, hoz]; exact hM2)
     rw [← heq, zpowers_le]
     exact hVx v₀ hv₀V
-  refine mem_normalizer_of_mul_self_of_conj_mem hx2 fun w hw => ?_
+  refine mem_normalizer_of_involution hx2 fun w hw => ?_
   have hwW : w ∈ W := hW₀W hw
   have hm : x * w * x⁻¹ * w⁻¹ ∈ M ⊓ V := by
     refine Subgroup.mem_inf.2 ⟨hMmem w hwW, Subgroup.mem_inf.2 ⟨tcomm_mem hxW hwW, ?_⟩⟩
@@ -312,25 +295,6 @@ theorem mem_normalizer_of_root [Finite G] (hW : ∀ w ∈ W, w * w = 1) (ht : t 
   have h1 : x * w * x⁻¹ = (x * w * x⁻¹ * w⁻¹) * w := by group
   rw [h1]
   exact mul_mem (hV₀W₀ (hMV hm)) hw
-
-theorem commutator_mem_centralizer {W₀ : Subgroup G} {a b : G}
-    (ha : a ∈ centralizer (W₀ : Set G)) (hb : b ∈ normalizer (W₀ : Set G)) :
-    a * b * a⁻¹ * b⁻¹ ∈ centralizer (W₀ : Set G) := by
-  rw [mem_centralizer_iff]
-  intro w hw
-  have hw' : b⁻¹ * w * b ∈ W₀ := by
-    have h1 := (mem_normalizer_iff.1 hb (b⁻¹ * w * b)).2
-    apply h1
-    rwa [show b * (b⁻¹ * w * b) * b⁻¹ = w by group]
-  have h2 : (b⁻¹ * w * b) * a = a * (b⁻¹ * w * b) := (mem_centralizer_iff.1 ha) _ hw'
-  have h3 : w * a = a * w := (mem_centralizer_iff.1 ha) w hw
-  calc w * (a * b * a⁻¹ * b⁻¹) = (w * a) * b * a⁻¹ * b⁻¹ := by group
-    _ = a * w * b * a⁻¹ * b⁻¹ := by rw [h3]
-    _ = a * b * ((b⁻¹ * w * b) * a⁻¹) * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * (b⁻¹ * w * b)) * b⁻¹ := by
-        rw [show (b⁻¹ * w * b) * a⁻¹ = a⁻¹ * (b⁻¹ * w * b) by
-          rw [eq_inv_mul_iff_mul_eq, ← mul_assoc, ← h2, mul_assoc, mul_inv_cancel, mul_one]]
-    _ = a * b * a⁻¹ * b⁻¹ * w := by group
 
 end Root
 

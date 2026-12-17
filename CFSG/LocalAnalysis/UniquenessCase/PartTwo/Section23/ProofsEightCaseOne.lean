@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.StatementsElev
 public import CFSG.LocalAnalysis.UniquenessCase.UCKU3
 public import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.Y2ConjugationInvariance.Y2ConjugationInvariance
 public import CFSG.RankThree.PartTwo.Sec19.Census194.Arith
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -59,7 +60,7 @@ private theorem exists_sylow_caseI {D : Data G} {Ch : Choice2011 G}
   classical
   have hq : CFSG.Open.IsQuasisimple (Bar2 K) := hK.2.2
   have hZ : Subgroup.center (barInfCenterQuot K) = ⊥ := by
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
     rw [eq_bot_iff]
     intro z hz
     rw [Subgroup.mem_bot]
@@ -224,7 +225,7 @@ private theorem su3_setup {D : Data G} {Ch : Choice2011 G}
   have ha2or4 : a = 2 ∨ 4 ≤ a := by omega
   have hU3x : IsU3 (barInfCenterQuot K) a := isU3_xbar_of_isSU3_bar2 hq hSU
   have hU3barInf : IsU3 (BarInf K) a := by
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
     exact CFSG.Blueprint.LieModel.of_mulEquiv e hU3x
   have hnotL2Sz : ¬ ∃ n : ℕ, IsL2 (BarInf K) n ∨ IsSz (BarInf K) n := by
     rintro ⟨n, h | h⟩

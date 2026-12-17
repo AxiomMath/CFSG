@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieRes
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieSpCent
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOvergroupSp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
+import CFSG.Shared.LieType.BorelTits.Symplectic
 
 public section
 
@@ -13,11 +15,6 @@ namespace CFSG.Quasithin.LieOver
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 open CFSG.QuasithinUnique.B113Lie CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.BorelTits
-
-theorem ld_single_ne_zero {r : ℕ} {K : Type} [Field K] (j : Fin r) :
-    (Pi.single (Sum.inl j) 1 : Fin r ⊕ Fin r → K) ≠ 0 := fun h => by
-  have := congrFun h (Sum.inl j)
-  simp at this
 
 theorem ld_flag_eq {r : ℕ} {K : Type} [Field K] {d : ℕ} (hdr : d ≤ r) :
     SymplecticFlag.flag r K d = SymplecticFlag.isoFlag r K d := by
@@ -34,10 +31,6 @@ theorem ld_flag_ne_bot {r : ℕ} {K : Type} [Field K] (hr : 1 ≤ r) {d : ℕ} (
   have hmem := ld_single_mem (K := K) hr hd hdr
   rw [h, Submodule.mem_bot] at hmem
   exact ld_single_ne_zero (K := K) ⟨0, hr⟩ hmem
-
-theorem ld_spForm_β {r : ℕ} {K : Type} [Field K] (u v : Fin r ⊕ Fin r → K) :
-    (spForm r K).β u v = pairedSympForm K r u v :=
-  (Matrix.toBilin'_apply' _ u v).symm
 
 theorem ld_isTI {r : ℕ} {K : Type} [Field K] {d : ℕ} (hdr : d ≤ r) :
     SymplecticFlag.IsTotallyIsotropic (pairedSympForm K r) (SymplecticFlag.flag r K d) := by
@@ -110,7 +103,7 @@ theorem ld_sylowFacts_sp {K : Type} [Field K] [Finite K] [CharP K 2] {r : ℕ} (
   have hr1 : 1 ≤ r := by omega
   obtain ⟨P0, hP0⟩ := SymplecticFlag.exists_sylow_projUnipotent (K := K) 2 hr1
   have hU0 : IsSylowTwoOf (SymplecticFlag.projUnipotent r K) ⊤ :=
-    hP0 ▸ CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P0
+    hP0 ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hUP : ∀ d : ℕ, 1 ≤ d → d ≤ r →
       SymplecticFlag.projUnipotent r K ≤
         SymplecticHigher.projStabilizer r K (SymplecticFlag.flag r K d) := fun d _ hdr =>

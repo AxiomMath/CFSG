@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinGL
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.LinUnit.LUDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -42,15 +43,15 @@ theorem unitaryFactor_component_model {p f : ℕ} {E : Type} [Field E] (h : Unit
     · exfalso
       have := CatalogueBUnitaryIsometry.isometry_one_solvable
         (sigma := CatalogueBUnitaryTwo.unitaryFieldConjugation p f h.card_eq_sq) C (by omega)
-      exact OddInner.not_isComponent_of_isSolvable _ hN
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hN
     have hd : finrank E W = 2 := by omega
     refine ⟨hd, ?_⟩
-    have hq3 := OddInner.three_le_pow h.prime hp h.one_le
+    have hq3 := three_le_prime_pow h.prime hp h.one_le
     by_cases hq : p ^ f = 3
     · exfalso
       have := CatalogueBUnitaryIsometry.isometry_two_three_solvable C hC hnd hsig2 hsig1 hd
         (hfix.trans hq)
-      exact OddInner.not_isComponent_of_isSolvable _ hN
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hN
     have hS := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple C hC hnd hsig2 hsig1 hd
       (by rw [hfix]; omega) (by rw [hfix]; exact hq)
     have hNS := LocalAnalysis.ComponentInitial.CentralQuotientLift.eq_of_isComponent_of_quasisimple
@@ -110,10 +111,10 @@ theorem sesqCentralizer_modelIn {p f : ℕ} {E : Type} [Field E]
     · exfalso
       have := CatalogueBGeneralLinear.generalLinear_small_solvable
         (finrank E (eigenPlus l (unitaryOp A))) E (Or.inl (by omega))
-      exact OddInner.not_isComponent_of_isSolvable N hN'
+      exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable N hN'
     · have h9 : 9 ≤ p ^ (2 * f) := by
         rw [pow_mul']
-        exact Nat.pow_le_pow_left (OddInner.three_le_pow h.prime hp h.one_le) 2
+        exact Nat.pow_le_pow_left (three_le_prime_pow h.prime hp h.one_le) 2
       exact ⟨.PSL, _, 2 * f, Or.inr (Or.inr ⟨⟨finrank E (eigenPlus l (unitaryOp A)), by omega⟩, by
         rw [show finrank E V / 2 = finrank E (eigenPlus l (unitaryOp A)) by omega]⟩),
         centralModel_GL_component_two_le h.prime hp (by have := h.one_le; omega) h.card h2'

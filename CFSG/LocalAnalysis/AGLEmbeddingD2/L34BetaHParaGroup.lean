@@ -4,6 +4,8 @@ public import CFSG.LieType.BorelTits.Basic
 import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphismsSupport
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Reduced
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -185,7 +187,7 @@ theorem exists_card_three_of_normalizing_quotient (S : Subgroup Γ) [S.Normal] (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set f := QuotientGroup.mk' S with hf
   have hY3 : IsPGroup 3 Y := IsPGroup.of_card (n := 1) (by rw [hY, pow_one])
-  obtain ⟨W, hW3, hWY⟩ := exists_isPGroup_map_mk_eq_of_isPGroup (p := 3) S hY3
+  obtain ⟨W, hW3, hWY⟩ := exists_isPGroup_map_mk_eq (p := 3) S hY3
   obtain ⟨k, hk⟩ := hS.exists_card_eq
   have hScop : Nat.Coprime 3 (Nat.card S) := by
     rw [hk]
@@ -229,7 +231,7 @@ theorem exists_card_three_of_normalizing_quotient (S : Subgroup Γ) [S.Normal] (
     rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left n (by norm_num))] at hord
     exact (QuotientGroup.eq_one_iff u).mp (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord))
   have hcardP : Nat.card (N ⊔ U : Subgroup Γ) = 3 * Nat.card U := by
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hUN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hUN
     rw [inf_comm, hUNS, hNcard] at h
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := S))
     rw [h]

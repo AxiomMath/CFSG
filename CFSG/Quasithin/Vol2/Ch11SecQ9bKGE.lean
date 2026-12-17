@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGD
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGA
 public import CFSG.Quasithin.Vol2.KGNatSemi
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

@@ -44,7 +44,7 @@ theorem concl_of_twist (hI : CF23InnerFusion) (hZJ : center (OddBar h.J) = ⊥)
     rcases hJ with hA | ⟨p, f, hp, hp2, hf, hq, hm⟩
     · obtain ⟨e7⟩ := hA
       exact Or.inr ⟨eJ.trans e7⟩
-    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, OddQuot.lieModel_of_equiv eJ.symm hm⟩
+    · exact Or.inl ⟨p, f, hp, hp2, hf, hq, Blueprint.LieModel.of_mulEquiv eJ.symm hm⟩
   obtain ⟨z, hzD, hzS, hz2, hzP⟩ := exists_z h hZJ
   refine ⟨z, hzD, hzS, hz2, hzP, ?_⟩
   have hzJB := mem_fixedLayer_of_mem_D h hzD hzS hz2
@@ -111,7 +111,7 @@ theorem concl_of_twist (hI : CF23InnerFusion) (hZJ : center (OddBar h.J) = ⊥)
   have ho : o ∈ pPrimeCore 2 h.K := by
     rw [← QuotientGroup.eq_one_iff, hodef, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hc,
       inv_mul_cancel]
-  have hoodd : Odd (orderOf (o : H)) := odd_orderOf_of_mem_oddCoreIn ⟨o, ho, rfl⟩
+  have hoodd : Odd (orderOf (o : H)) := SolMax.odd_orderOf_of_mem_oddCoreIn ⟨o, ho, rfl⟩
   have hxa : (x : H)⁻¹ * h.a * x = h.a * z * o := by
     have hco : (c : H) = z * o := by
       simp only [hodef, Subgroup.coe_mul, Subgroup.coe_inv, hzKdef]

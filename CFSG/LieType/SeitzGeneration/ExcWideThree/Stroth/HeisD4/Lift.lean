@@ -30,7 +30,7 @@ theorem units_map_d4TrialityRep (σ : L →+* L) :
   unfold d4TrialityRep wordRep
   rw [map_list_prod, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun i _ =>
-    E8Lift.units_map_entrywiseHom_weylElt_one σ i)
+    StandardType.PhiTwoRootGen.ggPhiTwoConj_entrywise_weylElt_one σ i)
 
 
 theorem d4Res_ker_pow {κ : subsystemGroup Tag.E6 L d4Support} (hκ : d4Res L κ = 1) {n : ℕ}

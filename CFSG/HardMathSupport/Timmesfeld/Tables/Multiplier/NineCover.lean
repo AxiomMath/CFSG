@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.LieType.Multipliers.U43Action
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -120,11 +121,6 @@ theorem nmat_mul_rmat : ∀ a b : ZMod 3,
   ⟨GeneralLinearGroup.mk'' A (by rw [hdet]; exact isUnit_one),
     Subgroup.subset_closure ⟨hdet, hu⟩⟩
 
-theorem ext_matrix {x y : StatedSU 4 3 F9}
-    (h : ((x : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) =
-      ((y : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)) : x = y :=
-  Subtype.ext (Units.ext h)
-
 @[expose] noncomputable def theta4 :
     Multiplicative (ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3) →* StatedSU 4 3 F9 where
   toFun x := toSU (rmat x.toAdd.1 x.toAdd.2.1 x.toAdd.2.2.1 x.toAdd.2.2.2) (det_rmat _ _ _ _)
@@ -205,12 +201,9 @@ theorem nBar_conj (a b : ZMod 3) :
 theorem thetaBar_inv (x : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3)) :
     (thetaBar x)⁻¹ = thetaBar x⁻¹ := (map_inv thetaBar x).symm
 
-theorem pow_three_eq_one_gen : ∀ x : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3),
-    x ^ 3 = 1 := by decide
-
 theorem thetaBar_pow_three (x : Multiplicative (ZMod 3 × ZMod 3 × ZMod 3 × ZMod 3)) :
     thetaBar x ^ 3 = 1 := by
-  rw [← map_pow, pow_three_eq_one_gen, map_one]
+  rw [← map_pow, zmod3_four_pow_three_eq_one, map_one]
 
 theorem w1_pow_three : w1 ^ 3 = 1 := thetaBar_pow_three _
 theorem w2_pow_three : w2 ^ 3 = 1 := thetaBar_pow_three _

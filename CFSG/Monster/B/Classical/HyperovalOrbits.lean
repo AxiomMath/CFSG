@@ -162,8 +162,6 @@ theorem orbCert'_valid : ∀ k : Fin 3, ∀ t < 55,
         ((orbMasks k).getD ((orbCert' k).getD t (0, 0)).1 0) = (orbMasks k).getD (t + 1) 0 := by
   decide +kernel
 
-theorem length_orbMasks : ∀ k : Fin 3, (orbMasks k).length = 56 := by decide +kernel
-
 theorem reach (k : Fin 3) : ∀ t < 56, ∃ g : PSL(3, F4),
     (ofMask ((orbMasks k).getD 0 0) : Finset (Fin 21)).map (pslPerm g).toEmbedding =
       ofMask ((orbMasks k).getD t 0) := by
@@ -187,7 +185,7 @@ theorem exists_eq_ofMask_of_mem_O {k : Fin 3} {A : Finset (Fin 21)} (hA : A ∈ 
   simp only [O, List.mem_toFinset, List.mem_map] at hA
   obtain ⟨m, hm, rfl⟩ := hA
   obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem hm
-  exact ⟨t, by rw [← length_orbMasks k]; exact ht, by rw [List.getD_eq_getElem]⟩
+  exact ⟨t, by rw [← CertificateChecks.Batch16042.card_O_2 k]; exact ht, by rw [List.getD_eq_getElem]⟩
 
 theorem orbit_O {k : Fin 3} {A : Finset (Fin 21)} (hA : A ∈ O k) :
     {B | ∃ g : PSL(3, F4), A.map (pslPerm g).toEmbedding = B} = (O k : Set (Finset (Fin 21))) := by
@@ -212,10 +210,10 @@ theorem orbMasks_head : ∀ k : Fin 3, (orbMasks k).getD 0 0 = leastMask k := by
 theorem leastMask_spec (k : Fin 3) :
     (∀ A ∈ O k, leastMask k ≤ mask A) ∧ ∃ A ∈ O k, mask A = leastMask k := by
   refine ⟨fun A hA => leastMask_le k _ (mem_O.1 hA), ofMask (leastMask k), ?_, ?_⟩
-  · rw [mem_O, ← orbMasks_head k, mask_ofMask_orbMasks k _ (by
+  · rw [mem_O, ← orbMasks_head k, CertificateChecks.Batch16042.mask_ofMask_orbMasks_0 k _ (by
       rw [orbMasks_head]; revert k; decide +kernel)]
     rw [orbMasks_head]; revert k; decide +kernel
-  · rw [← orbMasks_head k, mask_ofMask_orbMasks k _ (by
+  · rw [← orbMasks_head k, CertificateChecks.Batch16042.mask_ofMask_orbMasks_0 k _ (by
       rw [orbMasks_head]; revert k; decide +kernel)]
 
 @[expose] def dMat : Matrix (Fin 3) (Fin 3) F4 := Matrix.diagonal ![F4.ω, 1, 1]

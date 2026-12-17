@@ -125,7 +125,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
     have hcardP : Nat.card ↥P = 8 := by
       rw [hP.card_eq, hcardA7]
       rw [show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 315)]
       norm_num
@@ -144,7 +144,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
         (s16t3_partStab ⊓ alternatingGroup (Fin 7)).subtype_injective]
       rw [Q.card_eq_multiplicity, hcardKN, hcardP,
         show (9 * 8 : ℕ) = 2 ^ 3 * 9 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 9)]
       norm_num
@@ -152,7 +152,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
       apply CFSG.ABGLocalTools.isSylowOf_of_card hSleN
       rw [hScard, hcardA7]
       rw [show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 315)]
       norm_num
@@ -175,7 +175,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
     have hcardP : Nat.card ↥P = 16 := by
       rw [hP.card_eq, hcardTop]
       rw [show (5040 : ℕ) = 2 ^ 4 * 315 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 315)]
       norm_num
@@ -197,7 +197,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
         (s16t3_partStab ⊓ (⊤ : Subgroup (Equiv.Perm (Fin 7)))).subtype_injective]
       rw [Q.card_eq_multiplicity, hcardKN, hcardP,
         show (9 * 16 : ℕ) = 2 ^ 4 * 9 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 9)]
       norm_num
@@ -205,7 +205,7 @@ theorem s16t3_exists_sylow_le_perm_seven (N' : Subgroup (Equiv.Perm (Fin 7)))
       apply CFSG.ABGLocalTools.isSylowOf_of_card hSleN
       rw [hScard, hcardTop]
       rw [show (5040 : ℕ) = 2 ^ 4 * 315 by norm_num,
-        Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+        Nat.factorization_mul (by positivity) (by positivity), add_apply,
         Nat.factorization_pow_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ (2 : ℕ) ∣ 315)]
       norm_num

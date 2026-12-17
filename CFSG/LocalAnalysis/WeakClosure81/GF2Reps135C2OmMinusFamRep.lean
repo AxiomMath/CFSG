@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusNFMain
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusNodes
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQTrivType
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQScaffold
+import CFSG.Mathlib.RepresentationTheory.Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -16,34 +18,6 @@ open CFSG.Quasithin.SmithCurtis CFSG.LieType.Universal.Spin CFSG.LieType.Univers
 open scoped Matrix
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-
-private theorem w135c2_omfMRep_finrank_range_conj {G k V : Type*} [Group G] [Field k]
-    [AddCommGroup V] [Module k V] (ρ : Representation k G V) {z : G} (g y : G)
-    (hz : z = g * y * g⁻¹) :
-    Module.finrank k (LinearMap.range (ρ z - 1)) =
-      Module.finrank k (LinearMap.range (ρ y - 1)) := by
-  subst hz
-  have hconj : ρ (g * y * g⁻¹) - 1 = ρ g * (ρ y - 1) * ρ (g⁻¹) := by
-    rw [map_mul, map_mul]
-    have h2 : ρ g * ρ (g⁻¹) = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-    calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
-      _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
-  have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
-      one_apply_eq_self]⟩
-  have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
-      (LinearMap.range (ρ y - 1)).map (ρ g) := by
-    rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
-      (ρ g).comp ((ρ y - 1).comp (ρ (g⁻¹))) from rfl]
-    rw [LinearMap.range_comp, LinearMap.range_comp,
-      LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
-  have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-  have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-  let e : V ≃ₗ[k] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
-  rw [hconj, hrange]
-  exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
 
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5 in
 private theorem w135c2_omfMRep_four_le_of_separating {n : ℕ} (hn5 : 5 ≤ n)
@@ -64,7 +38,7 @@ private theorem w135c2_omfMRep_four_le_of_separating {n : ℕ} (hn5 : 5 ≤ n)
   obtain ⟨g, x, π, e, he, hxr, hnW, hshape⟩ := omqnf_exists_conj_nW hn4 hirrQ hy hy1
   have hsh : OmqMinusShape (by omega : 2 ≤ n - 1) π e := hshape
   have h4y : 4 ≤ Module.finrank k (LinearMap.range (σ y - 1)) := by
-    rw [← w135c2_omfMRep_finrank_range_conj σ g y hnW]
+    rw [← c2slomqma9_finrank_range_conj σ g y hnW]
     by_cases hj2 : j.val + 2 ≤ n - 1
     · exact omq_omMinus_four_le_rank_of_long_node hn4 hirrQ hσ ht hxr he hsh
         (by omega : 1 ≤ j.val) hj2 hsep

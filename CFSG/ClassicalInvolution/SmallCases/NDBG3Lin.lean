@@ -23,7 +23,7 @@ theorem coeff_eq (T Tinv : Module.End K (ι →₀ K)) (P Q : ℕ → Module.End
   have e := congrArg (fun M : Module.End K (ι →₀ K) => (M w) l) (h c)
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, mul_add, add_mul,
     mul_smul_comm, smul_mul_assoc, LinearMap.add_apply, LinearMap.smul_apply,
-    Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, pow_zero, pow_one, one_smul] at e
+    add_apply, smul_apply, smul_eq_mul, pow_zero, pow_one, one_smul] at e
   linear_combination e
 
 variable [CharP K 3]
@@ -170,7 +170,7 @@ theorem xCoeff_short_three_ne [Nontrivial R] : xCoeff .G2 R shortIdx 3 ≠ 0 := 
     stringDown_eq_zero hα h₁ h₂ not_isRoot_long_sub_short
   have e := congrArg (fun M : Module.End R (RootModule .G2 R) =>
     (M (rootVec .G2 R (Pi.single longIdx 1))) (Sum.inr ⟨_, isRoot_long_add_three_short⟩)) h
-  simp only [LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply] at e
+  simp only [LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply] at e
   rw [xCoeff_rootVec_of_ne shortIdx 3 hα h₁ h₂, hq, rootVec_eq_single isRoot_long_add_three_short]
     at e
   simp at e

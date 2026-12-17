@@ -33,7 +33,7 @@ theorem ctx_Lbar (H : Hyp4 S g) (C : Cons311 S g) (hw : S.width = 6) :
     PhaseB.Ctx S.q (S.cl (g * S.z * g⁻¹)) (S.clSub (S.QG ⊓ S.Qa g)) (LbarL S g) where
   nondeg := S.q_nondegenerate
   finrank_V := by rw [S.finrank_Qt_eq_two_mul_width, hw]
-  a_ne := cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  a_ne := Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
   a_mem := cl_mem_clSub_self H.conj_mem
   finrank_E := by
     have h := S.finrank_clSub_QG_inf_Qa H.conj_mem H.conj_ne C.card_QG_inf_Qa
@@ -64,7 +64,7 @@ theorem ctx_Lbar (H : Hyp4 S g) (C : Cons311 S g) (hw : S.width = 6) :
     exact (mem_fixSub S).mp h s' hs'
   comm := by
     rintro s ⟨s', hs', rfl⟩ t ⟨t', ht', rfl⟩
-    exact congrArg Subtype.val (Lbar_comm S H.conj_mem hs' ht')
+    exact congrArg Subtype.val (Setting.Lbar_comm S H.conj_mem hs' ht')
   sub_E := by
     rintro s ⟨s', hs', rfl⟩ e he
     exact Lbar_apply_sub_mem_span' H.conj_mem he hs'

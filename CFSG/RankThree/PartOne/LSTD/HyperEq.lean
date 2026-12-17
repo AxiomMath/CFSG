@@ -15,9 +15,6 @@ open Matrix CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.Assembly
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem mul_mul_inv_cancel_left' {G : Type*} [CommGroup G] (a b : G) : a * (b * a⁻¹) = b := by
-  rw [mul_left_comm, mul_inv_cancel, mul_one]
-
 theorem decomp_torus (v : Fin 5 → Kˣ) (hv : v ∈ torusVec 5 5 K) :
     ∃ (z : Kˣ) (d : Fin 3 → Kˣ) (w : Kˣ), z ^ 5 = 1 ∧ d ∈ torusVec 5 3 K ∧ w ^ 5 = 1 ∧
       (∀ a : Fin 3, d a = v (e3 a) * z⁻¹) ∧
@@ -53,24 +50,20 @@ theorem decomp_torus (v : Fin 5 → Kˣ) (hv : v ∈ torusVec 5 5 K) :
     fin_cases i
     · have h1 : extU (fun a => v (e3 a) * z⁻¹) 0 = v 0 * z⁻¹ := by simp [extU, e3, Fin.castLE]
       show v 0 = z * extU (fun a => v (e3 a) * z⁻¹) 0 * torusElt 3 4 (v 3 * z⁻¹) 0
-      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel_left']
+      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel'_right]
     · have h1 : extU (fun a => v (e3 a) * z⁻¹) 1 = v 1 * z⁻¹ := by simp [extU, e3, Fin.castLE]
       show v 1 = z * extU (fun a => v (e3 a) * z⁻¹) 1 * torusElt 3 4 (v 3 * z⁻¹) 1
-      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel_left']
+      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel'_right]
     · have h1 : extU (fun a => v (e3 a) * z⁻¹) 2 = v 2 * z⁻¹ := by simp [extU, e3, Fin.castLE]
       show v 2 = z * extU (fun a => v (e3 a) * z⁻¹) 2 * torusElt 3 4 (v 3 * z⁻¹) 2
-      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel_left']
+      rw [h1, torusElt_apply_other (by decide) (by decide), mul_one, mul_mul_inv_cancel'_right]
     · show v 3 = z * extU (fun a => v (e3 a) * z⁻¹) 3 * torusElt 3 4 (v 3 * z⁻¹) 3
-      rw [extU_three, torusElt_apply_left (by decide), mul_one, mul_mul_inv_cancel_left']
+      rw [extU_three, torusElt_apply_left (by decide), mul_one, mul_mul_inv_cancel'_right]
     · show v 4 = z * extU (fun a => v (e3 a) * z⁻¹) 4 * torusElt 3 4 (v 3 * z⁻¹) 4
       rw [extU_four, torusElt_apply_right (by decide), mul_one]
       have h2 : z * (v 3 * z⁻¹)⁻¹ = z ^ 2 * (v 3)⁻¹ := by
         rw [_root_.mul_inv_rev, inv_inv, ← mul_assoc, ← pow_two]
       rw [h2, hz2, hs, mul_inv_cancel_comm]
-
-theorem three_ne_e3 : ∀ x : Fin 3, (3 : Fin 5) ≠ e3 x := by decide
-
-theorem four_ne_e3 : ∀ x : Fin 3, (4 : Fin 5) ≠ e3 x := by decide
 
 section Hyper
 
@@ -107,7 +100,7 @@ theorem hyper_eq_model [Finite K] (hf2 : 2 ≤ f) (hζ : ∃ ζ : Kˣ, IsPrimiti
   · intro t ht
     obtain ⟨hT, hC⟩ := ht
     obtain ⟨v, hv, rfl⟩ := (mem_torusBar_iff hU h5).mp hT
-    have hvxy : v (e3 x) = v (e3 y) := (mem_centralizer_Jfun_iff hU h5 (e3_ne hxy) hv).mp hC
+    have hvxy : v (e3 x) = v (e3 y) := (mem_centralizer_Jfun_iff hU h5 (CTP.e3_ne hxy) hv).mp hC
     obtain ⟨z, d, w, hz5, hd, hw5, hdv, hveq⟩ := decomp_torus v hv
     have hdm : extU d ∈ torusVec 5 5 K := extU_mem hd
     have hwm : torusElt 3 4 w ∈ torusVec 5 5 K := torusElt_mem (by decide) hw5
@@ -136,7 +129,7 @@ theorem hyper_eq_model [Finite K] (hf2 : 2 ≤ f) (hζ : ∃ ζ : Kˣ, IsPrimiti
         apply Subtype.ext
         rw [coe_emb3, coe_tSU]
         exact blockGL_diagU d
-      · exact (mem_centralizer_Jfun_iff hU h5 (e3_ne hxy) hdm).mpr
+      · exact (mem_centralizer_Jfun_iff hU h5 (CTP.e3_ne hxy) hdm).mpr
           (by rw [extU_e3, extU_e3, hdv x, hdv y, hvxy])
     have hsecond : projU K f (tSU hU h5 (torusElt 3 4 w) hwm) ∈ Subgroup.zpowers b := by
       rw [hzp]
@@ -146,7 +139,7 @@ theorem hyper_eq_model [Finite K] (hf2 : 2 ≤ f) (hζ : ∃ ζ : Kˣ, IsPrimiti
     rw [hsplit]
     exact Subgroup.mul_mem_sup hfirst hsecond
   · refine sup_le (inf_le_inf_right _ inf_le_left) (Subgroup.zpowers_le.mpr ⟨hb.1, ?_⟩)
-    exact Jfun_le_centralizer_of_disjoint hU (by decide : (3 : Fin 5) ≠ 4) (e3_ne hxy)
+    exact Jfun_le_centralizer_of_disjoint hU (by decide : (3 : Fin 5) ≠ 4) (CTP.e3_ne hxy)
       (three_ne_e3 x) (three_ne_e3 y) (four_ne_e3 x) (four_ne_e3 y) hb.2
 
 end Hyper

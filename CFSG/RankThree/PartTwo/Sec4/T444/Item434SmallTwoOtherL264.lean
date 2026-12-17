@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearCover
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
 
 public section
 
@@ -47,7 +49,7 @@ theorem card_eq_nine_and_closure_fixed_eq_top
   obtain ⟨t, rfl⟩ : c ∈ (MulAut.conj : PSL2 (GaloisField 2 6) →* _).range :=
     CFSG.RankThree.PartTwo.KFacts.isInnerAut_of_mem_inndiag_of_pow_three
       (CFSG.RankThree.PartTwo.KFacts.mem_range_pglAction_of_rightHom_eq_one hcE.2) (hE _ hcE.1)
-  have ht3 : t ^ 3 = 1 := conj_injective_psl2 _ (by rw [map_pow, map_one]; exact hE _ hcE.1)
+  have ht3 : t ^ 3 = 1 := Sec8.Hering611.conj_injective_psl2 _ (by rw [map_pow, map_one]; exact hE _ hcE.1)
   obtain ⟨φ, hφE, hφ⟩ : ∃ φ ∈ E, φ ∉ (pglAction (GaloisField 2 6)).range := by
     by_contra hcon
     push Not at hcon
@@ -79,7 +81,7 @@ theorem statedScalars_subgroupOf_eq_bot :
   obtain ⟨c, hc⟩ := hx
   have hdet : Matrix.GeneralLinearGroup.det (x : GL (Fin 2) (GaloisField 2 6)) = 1 :=
     MonoidHom.mem_ker.mp
-      ((CFSG.RankThree.PartTwo.Census.statedSL_eq_ker_det 2 (GaloisField 2 6)).le x.2)
+      ((Open.StatedAPI.statedSL_eq_ker_det 2 (GaloisField 2 6)).le x.2)
   rw [← hc, Matrix.GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
   have hc2 : ((c : GaloisField 2 6)) ^ 2 = 1 := by
     rw [← Units.val_pow_eq_pow_val, hdet, Units.val_one]
@@ -103,7 +105,7 @@ theorem center_layer_eq_bot
   obtain ⟨φ, -, -, hD⟩ := CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map
     (K := GaloisField 2 6) (n := 2) le_rfl hodd
     (e.trans ((MulEquiv.subgroupCongr
-      (CFSG.RankThree.PartTwo.Census.projImage_statedSL 2 (GaloisField 2 6))).symm.trans
+      (PGLModel.projImage_statedSL 2 (GaloisField 2 6))).symm.trans
       (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage
         (StatedSL 2 (GaloisField 2 6))).symm))
   rw [← hD, statedScalars_subgroupOf_eq_bot, Subgroup.map_bot]
@@ -114,7 +116,7 @@ theorem false_of_ctx
   have hZ := center_layer_eq_bot h e
   set e₀ := e.trans (Sec4.projSLEquivPSL (GaloisField 2 6))
   have hEcard : Nat.card (A.map (quotConj e₀)) = Nat.card h.layerStar :=
-    Item434Spor.card_map_quotConj h e₀
+    Item434Cover.card_map_quotConj_eq h e₀
   have h9le : 9 ≤ Nat.card (A.map (quotConj e₀)) := by
     rw [hEcard]
     rcases h.card_layerStar with h9 | ⟨h27, -⟩ <;> omega

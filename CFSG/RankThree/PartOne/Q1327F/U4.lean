@@ -31,6 +31,7 @@ public import CFSG.RankThree.PartOne.S15K.PSylowOrth
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -233,14 +234,6 @@ end Hermitian
 section Unitary
 
 variable {K : Type} [Field K] [Finite K] {p f n : ℕ}
-
-theorem not_dvd_add_one_of_dvd_sub_one' {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
-    (h : p ∣ q - 1) : ¬ p ∣ q + 1 := by
-  intro h'
-  have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub h' h
-  have h3 : (q + 1) - (q - 1) = 2 := by omega
-  rw [h3] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
 
 theorem card_dvd_eight_of_unitary' {ℓ : ℕ} (hℓ : ℓ.Prime) {Y : Type} [Group Y] (hp : p.Prime)
     (hp2 : p ≠ 2) (hpℓ : p ≠ ℓ) (hn1 : 1 ≤ n) (hn : n ≤ 5) (hf : 1 ≤ f)

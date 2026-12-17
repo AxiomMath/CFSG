@@ -16,6 +16,9 @@ public import CFSG.LocalAnalysis.GH72.Sec5Eighteen
 public import CFSG.LocalAnalysis.GH72.Sec5NineteenTools
 public import CFSG.LocalAnalysis.GH72.Sec5Tools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -79,23 +82,23 @@ theorem inf_O_le_of_isSimpleGroup {K K₁ W V : Subgroup G} (hK₁K : K₁ ≤ K
   have hDW : D ≤ W := inf_le_right
   have hDK : D ≤ K := hDW.trans hWK
   have hWD : W ≤ normalizer (D : Set G) := fun w hw =>
-    inf_normalizer_le_normalizer_inf ⟨le_normalizer_O K₁ (hWK₁ hw), le_normalizer hw⟩
+    inf_normalizer_le_normalizer_inf ⟨G4c.le_normalizer_O K₁ (hWK₁ hw), le_normalizer hw⟩
   have hDodd : Odd (Nat.card (bar K D)) :=
-    G4c.odd_card_bar ((card_O_odd K₁).of_dvd_nat (card_dvd_of_le inf_le_left))
+    G4b.odd_card_bar ((card_O_odd K₁).of_dvd_nat (card_dvd_of_le inf_le_left))
   have hDn : ((bar K D).subgroupOf (bar K W)).Normal :=
-    (normal_subgroupOf_iff_le_normalizer (G4c.bar_mono hDW)).mpr (G4c.bar_le_normalizer hWD)
+    (normal_subgroupOf_iff_le_normalizer (G4b.bar_mono hDW)).mpr (G4c.bar_le_normalizer hWD)
   have := hs
   have := hDn
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((bar K D).subgroupOf (bar K W)) with h | h
   · have hbot : bar K D = ⊥ := by
-      rw [← map_subgroupOf_eq_of_le (G4c.bar_mono hDW), h, Subgroup.map_bot]
+      rw [← map_subgroupOf_eq_of_le (G4b.bar_mono hDW), h, Subgroup.map_bot]
     exact (G4c.bar_eq_bot_iff hDK).mp hbot
   ·
     exfalso
     have hWD' : bar K W ≤ bar K D := (subgroupOf_eq_top.mp h)
     have hVb : IsKleinFour (bar K V) := G4c.isKleinFour_bar (hVW.trans hWK) hV
     have h4 : Nat.card (bar K V) ∣ Nat.card (bar K D) :=
-      card_dvd_of_le ((G4c.bar_mono hVW).trans hWD')
+      card_dvd_of_le ((G4b.bar_mono hVW).trans hWD')
     rw [IsKleinFour.card_four] at h4
     exact (Nat.not_even_iff_odd.mpr hDodd) (even_iff_two_dvd.mpr ((by norm_num : 2 ∣ 4).trans h4))
 
@@ -130,7 +133,7 @@ theorem not_le_centralizer_of_isSylowOf {p : ℕ} (hp : p.Prime) {A H Z P₁ : S
     (hP₁ : IsSylowOf p P₁ (O H)) (hAP₁ : A ≤ normalizer (P₁ : Set G)) :
     ¬ Z ≤ centralizer (P₁ : Set G) := by
   obtain ⟨P₀, hP₀, hAP₀, hZP₀⟩ := hc
-  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (le_normalizer_O H)
+  have hAO : A ≤ normalizer (O H : Set G) := hAH.trans (G4c.le_normalizer_O H)
   have hO2 : ¬ 2 ∣ Nat.card (O H) := fun h =>
     Nat.not_even_iff_odd.mpr (card_O_odd H) (even_iff_two_dvd.mpr h)
   obtain ⟨c, ⟨-, hcA⟩, hcP⟩ := CFSG.ABGTheoremB.exists_conj_eq_of_isSylowOf_normalized_of_coprime
@@ -176,7 +179,7 @@ theorem covers_inf_normalizer_of_isSylowOf_O {p : ℕ} (hp : p.Prime) {A Z M M�
       (le_inf inf_le_left (inf_le_right.trans hMz)).trans (h413 H hH hcov z hzZ hz1 (hZH hzZ))
     exact (le_inf h1 inf_le_right).trans (O_inf_le_O_of_le hMz)
   exact covers_of_eq_O_sup (hA2.to_le hZA) hZH hZN inf_le_left
-    (eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (le_normalizer_O _) hQ) hM hM₀M hOM₀
+    (eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (G4c.le_normalizer_O _) hQ) hM hM₀M hOM₀
     hOHM hcov
 
 theorem exists_pLocal_covers_of_le_O {q : ℕ} (hq : q.Prime)
@@ -187,13 +190,13 @@ theorem exists_pLocal_covers_of_le_O {q : ℕ} (hq : q.Prime)
     ∃ H : Subgroup G, CFSG.IsPLocal q H ∧ A ≤ H ∧ Covers H M₀ (O (centralizer (Z : Set G))) := by
   have : Fact q.Prime := ⟨hq⟩
   have hAC : A ≤ C x := fun a ha => mem_centralizer_singleton_iff.mpr (hAc a ha x (hZA hxZ))
-  obtain ⟨P', hP', -⟩ := exists_isMaxInvIn_ge (p := q) (A := A) (H := C x) bot_le IsPGroup.of_bot
+  obtain ⟨P', hP', -⟩ := exists_isMaxInvIn_le (p := q) (A := A) (H := C x) bot_le IsPGroup.of_bot
     (fun a _ => by
       rw [normalizer_eq_top_iff.mpr inferInstance]
       exact mem_top a)
   have hT := isSylowOf_inf_O_of_isMaxInvIn hq hA2 (hAC.trans le_normalizer) hP'
   have hAT : A ≤ normalizer ((P' ⊓ O (C x) : Subgroup G) : Set G) := fun a ha =>
-    inf_normalizer_le_normalizer_inf ⟨hP'.2.2.1 ha, le_normalizer_O _ (hAC ha)⟩
+    inf_normalizer_le_normalizer_inf ⟨hP'.2.2.1 ha, G4c.le_normalizer_O _ (hAC ha)⟩
   have hT1 : P' ⊓ O (C x) ≠ ⊥ := by
     intro hbot
     obtain ⟨c, -, hc⟩ := exists_mem_map_conj_le_of_isSylowOf hT hDO hD
@@ -208,10 +211,10 @@ theorem exists_pLocal_covers_of_le_O {q : ℕ} (hq : q.Prime)
       Subgroup G) : Set G) :=
     fun z hz => inf_normalizer_le_normalizer_inf
       ⟨le_normalizer (hZK hz), le_normalizer (hAT (hZA hz))⟩
-  have hFr := eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (le_normalizer_O (C x)) hT
+  have hFr := eq_sup_inf_normalizer_of_isSylowOf (map_subtype_le _) (G4c.le_normalizer_O (C x)) hT
   have hMK : centralizer (Z : Set G) ≤ C x := centralizer_le (Set.singleton_subset_iff.mpr hxZ)
   have hcov : Covers (C x) M₀ (O (centralizer (Z : Set G))) :=
-    fun m hm => mem_sup_left ⟨hMK (hM₀ hm), hm⟩
+    fun m hm => Subgroup.mem_sup_left ⟨hMK (hM₀ hm), hm⟩
   have h := covers_of_eq_O_sup hZ2 hZK hZN inf_le_left hFr rfl hM₀ hOM₀ (O_inf_le_O_of_le hMK)
     hcov
   unfold Covers at h ⊢
@@ -241,8 +244,8 @@ theorem isCyclic_bar_of_le_centralizer
     rw [hn]
     exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   refine isCyclic_of_odd_of_le_centralizer_kleinFour hWs (G4c.isKleinFour_bar (hVW.trans hWK₁) hV)
-    (G4c.bar_mono hVW) (by rw [normalizer_eq_top_iff.mpr hJn]; exact le_top) hUodd
-    (bar_le_centralizer hUV) ?_
+    (G4b.bar_mono hVW) (by rw [normalizer_eq_top_iff.mpr hJn]; exact le_top) hUodd
+    (G4b.bar_le_centralizer_bar hUV) ?_
   rw [eq_bot_iff]
   rintro _ ⟨hg, hgc⟩
   rw [← G4c.bar_sup hWK₁ hUK₁] at hg
@@ -259,16 +262,16 @@ theorem isCyclic_bar_of_le_centralizer
     simpa using h1
   have hgc' : ∀ n ∈ W ⊔ O K₁, (g : G) * n * (g : G)⁻¹ * n⁻¹ ∈ O K₁ := by
     intro n hn
-    obtain ⟨w, hw, o, ho, rfl⟩ := mem_sup_of_le_normalizer' (hWK₁.trans (le_normalizer_O K₁)) hn
+    obtain ⟨w, hw, o, ho, rfl⟩ := exists_mul_mem_sup (hWK₁.trans (G4c.le_normalizer_O K₁)) hn
     have hgo : (g : G) * o * (g : G)⁻¹ * o⁻¹ ∈ O K₁ :=
-      (O K₁).mul_mem ((mem_normalizer_iff.mp (le_normalizer_O K₁ g.2) o).mp ho)
+      (O K₁).mul_mem ((mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ g.2) o).mp ho)
         ((O K₁).inv_mem ho)
     have h1 : (g : G) * (w * o) * (g : G)⁻¹ * (w * o)⁻¹ =
         ((g : G) * w * (g : G)⁻¹ * w⁻¹) * (w * ((g : G) * o * (g : G)⁻¹ * o⁻¹) * w⁻¹) := by group
     rw [h1]
     exact (O K₁).mul_mem (hW₁ w hw)
-      ((mem_normalizer_iff.mp (le_normalizer_O K₁ (hWK₁ hw)) _).mp hgo)
-  exact mem_O_of_centralizes_mod hp2 hOK₁ (le_normalizer_O K₁) (card_O_odd K₁) hWK₁ hPK₁ hK₁N
+      ((mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ (hWK₁ hw)) _).mp hgo)
+  exact mem_O_of_centralizes_mod hp2 hOK₁ (G4c.le_normalizer_O K₁) (card_O_odd K₁) hWK₁ hPK₁ hK₁N
     (fun w hw h => mem_O_of_commutator_mem_of_isL2OrA7 hWK₁ hWs hw h) hP hK₁P
     (sup_le (le_sup_left.trans le_sup_right) (hUP.trans le_sup_left) hgWU') hgc'
 
@@ -315,16 +318,16 @@ theorem mem_O_of_centralizes_mod_of_eq_sup {p : ℕ} [Fact p.Prime] (hp2 : p ≠
   have hEK₁ : P ⊔ O K₁ ≤ K₁ := sup_le hPK₁ hOK₁
   have hK₁E : K₁ ≤ normalizer ((P ⊔ O K₁ : Subgroup G) : Set G) :=
     hK₁.le.trans (sup_le (sup_le (le_sup_left.trans le_normalizer)
-      (fun a ha => mem_normalizer_sup (hAP ha) (le_normalizer_O K₁ (hAK₁ ha))))
+      (fun a ha => mem_normalizer_sup' (hAP ha) (G4c.le_normalizer_O K₁ (hAK₁ ha))))
       (le_sup_right.trans le_normalizer))
-  obtain ⟨C, hC, hK₁C⟩ := exists_subgroup_centralizes_mod hK₁N (le_normalizer_O K₁)
+  obtain ⟨C, hC, hK₁C⟩ := exists_subgroup_centralizes_mod hK₁N (G4c.le_normalizer_O K₁)
   have hPodd : Odd (Nat.card P) := by
     obtain ⟨n, hn⟩ := hP.exists_card_eq
     rw [hn]
     exact ((Fact.out : p.Prime).odd_of_ne_two hp2).pow
   have hEodd : Odd (Nat.card (P ⊔ O K₁ : Subgroup G)) := by
     rw [sup_comm]
-    exact odd_card_sup_of_le_normalizer (hPK₁.trans (le_normalizer_O K₁)) (card_O_odd K₁) hPodd
+    exact odd_card_sup_of_odd (hPK₁.trans (G4c.le_normalizer_O K₁)) (card_O_odd K₁) hPodd
   have hR : C ⊓ (P ⊔ O K₁) ≤ O K₁ := le_O_of_le_normalizer (inf_le_right.trans hEK₁)
     (fun k hk => inf_normalizer_le_normalizer_inf ⟨hK₁C hk, hK₁E hk⟩)
     (hEodd.of_dvd_nat (card_dvd_of_le inf_le_right))
@@ -340,9 +343,9 @@ theorem commutator_le_O_of_eq_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] (hp2
   have hEK₁ : E ≤ K₁ := sup_le hPK₁ hOK₁
   have hK₁E : K₁ ≤ normalizer (E : Set G) :=
     hK₁.le.trans (sup_le (sup_le (le_sup_left.trans le_normalizer)
-      (fun a ha => mem_normalizer_sup (hAP ha) (le_normalizer_O K₁ (hAK₁ ha))))
+      (fun a ha => mem_normalizer_sup' (hAP ha) (G4c.le_normalizer_O K₁ (hAK₁ ha))))
       (le_sup_right.trans le_normalizer))
-  obtain ⟨C, hC, hK₁C⟩ := exists_subgroup_centralizes_mod hK₁N (le_normalizer_O K₁)
+  obtain ⟨C, hC, hK₁C⟩ := exists_subgroup_centralizes_mod hK₁N (G4c.le_normalizer_O K₁)
   have hEZ : ∀ g ∈ E, ∀ z ∈ Z, g * z * g⁻¹ * z⁻¹ ∈ E := fun g hg z hz => by
     have h1 : g * z * g⁻¹ * z⁻¹ = g * (z * g⁻¹ * z⁻¹) := by group
     rw [h1]
@@ -371,8 +374,8 @@ theorem inf_O_le_of_isPGroup_two {K K₁ W : Subgroup G} (hK₁K : K₁ ≤ K) (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hDK : O K₁ ⊓ W ≤ K := inf_le_right.trans (hWK₁.trans hK₁K)
   have hDodd : Odd (Nat.card (bar K (O K₁ ⊓ W))) :=
-    G4c.odd_card_bar ((card_O_odd K₁).of_dvd_nat (card_dvd_of_le inf_le_left))
-  obtain ⟨n, hn⟩ := (h2.to_le (G4c.bar_mono inf_le_right)).exists_card_eq
+    G4b.odd_card_bar ((card_O_odd K₁).of_dvd_nat (card_dvd_of_le inf_le_left))
+  obtain ⟨n, hn⟩ := (h2.to_le (G4b.bar_mono inf_le_right)).exists_card_eq
   rw [hn] at hDodd
   have hn0 : n = 0 := by
     by_contra hne
@@ -386,9 +389,9 @@ theorem bar_eq_of_bar_eq {K K₁ W X : Subgroup G} (hK₁K : K₁ ≤ K) (hWK₁
   have hWK : W ≤ K := hWK₁.trans hK₁K
   have hle : W ≤ X ⊔ O K := by
     rw [le_iff_bar_le_bar hWK le_sup_right, G4c.bar_sup_O (hXW.trans hWK), h]
-  refine le_antisymm ?_ (G4c.bar_mono hXW)
+  refine le_antisymm ?_ (G4b.bar_mono hXW)
   rw [← G4c.bar_sup_O (hXW.trans hWK₁)]
-  exact G4c.bar_mono (hle.trans (sup_le_sup_left hOK _))
+  exact G4b.bar_mono (hle.trans (sup_le_sup_left hOK _))
 
 end Centralizes
 
@@ -457,7 +460,7 @@ theorem exists_sec5KConfig_of
     unfold Covers at hcovWK ⊢
     exact hcovWK.trans (sup_le_sup_right (inf_le_inf_right _ hWKK₁) _)
   have hOKOK₁ : O K ≤ O K₁ :=
-    le_O_of_le_normalizer hOKK₁ (hK₁K.trans (le_normalizer_O K)) (card_O_odd K)
+    le_O_of_le_normalizer hOKK₁ (hK₁K.trans (G4c.le_normalizer_O K)) (card_O_odd K)
   have hVK₁ : P ⊓ K ⊓ O K₁ = P ⊓ K ⊓ O K :=
     E4b.inf_O_eq_of_le hp hp2 hA2 hYA rfl ρ.N₀_le ρ.O_N_le_N₀ h413 ρ.z₂_mem_Y ρ.z₂_ne_one hKtop
       hPK hKV hmax₂ hPAK₁ hK₁K hcovK₁
@@ -471,21 +474,21 @@ theorem exists_sec5KConfig_of
     have h2 : WK ⊔ O K₁ = (WK ⊔ O K) ⊔ O K₁ := by
       rw [sup_assoc, sup_eq_right.mpr hOKOK₁]
     rw [h2]
-    exact mem_normalizer_sup h1 (le_normalizer_O K₁ hk)
+    exact mem_normalizer_sup' h1 (G4c.le_normalizer_O K₁ hk)
   have hWKOK₁ : ((WK ⊔ O K₁).subgroupOf K₁).Normal :=
     (normal_subgroupOf_iff_le_normalizer (sup_le hWKK₁ (map_subtype_le _))).mpr hK₁N
   have hYc : ∀ y ∈ ρ.Y, ∀ n ∈ WK ⊔ O K₁, y * n * y⁻¹ * n⁻¹ ∈ O K₁ := by
     intro y hy n hn
     obtain ⟨w, hw, o, ho, rfl⟩ :=
-      mem_sup_of_le_normalizer' (hWKK₁.trans (le_normalizer_O K₁)) hn
+      exists_mul_mem_sup (hWKK₁.trans (G4c.le_normalizer_O K₁)) hn
     have hyw : y * w = w * y := (mem_centralizer_iff.mp (hYWK hy) w hw).symm
     have h1 : y * (w * o) * y⁻¹ * (w * o)⁻¹ = w * (y * o * y⁻¹ * o⁻¹) * w⁻¹ := by
       calc y * (w * o) * y⁻¹ * (w * o)⁻¹ = (y * w) * o * y⁻¹ * o⁻¹ * w⁻¹ := by group
         _ = (w * y) * o * y⁻¹ * o⁻¹ * w⁻¹ := by rw [hyw]
         _ = w * (y * o * y⁻¹ * o⁻¹) * w⁻¹ := by group
     rw [h1]
-    refine (mem_normalizer_iff.mp (le_normalizer_O K₁ (hWKK₁ hw)) _).mp ?_
-    exact (O K₁).mul_mem ((mem_normalizer_iff.mp (le_normalizer_O K₁ (hAK₁ (hYA hy))) o).mp ho)
+    refine (mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ (hWKK₁ hw)) _).mp ?_
+    exact (O K₁).mul_mem ((mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ (hAK₁ (hYA hy))) o).mp ho)
       ((O K₁).inv_mem ho)
   have key : ⁅K₁, ρ.Y⁆ ≤ O K₁ ∧ O K₁ ⊓ WK = O K ⊓ WK ∧
       (IsL2OrA7 (bar K₁ WK) 5 ∨ (bar K₁ WK = bar K₁ ρ.X ∧ IsKleinFour (bar K₁ WK))) ∧
@@ -507,7 +510,7 @@ theorem exists_sec5KConfig_of
         refine hK₁def.le.trans (sup_le (sup_le (sup_le ?_ ?_) ?_) ?_)
         · exact (le_sup_left.trans le_sup_right).trans le_normalizer
         · exact le_sup_left.trans le_normalizer
-        · exact fun a ha => mem_normalizer_sup (hAPs ha) (hK₁N (hAK₁ ha))
+        · exact fun a ha => mem_normalizer_sup' (hAPs ha) (hK₁N (hAK₁ ha))
         · exact (hOKOK₁.trans (le_sup_right.trans le_sup_right)).trans le_normalizer
       have hUc : IsCyclic (bar K₁ (P ⊓ centralizer (ρ.X : Set G) ⊓ K)) :=
         isCyclic_bar_of_le_centralizer hp2 hWKK₁ hPsK₁ hWKOK₁ hWKs₁ hX4 hXWK hPsp hK₁P
@@ -551,19 +554,19 @@ theorem exists_sec5KConfig_of
         intro g hg
         have hgK₁ : g ∈ K₁ := hPsK₁ ⟨hg.1.1, hg.2⟩
         refine mem_O_of_centralizes_mod_of_eq_sup hp2 hPsK₁ hAK₁ hPsp hAPs hK₁' hK₁N
-          (mem_sup_left ⟨hg.1.1, hg.2⟩) fun n hn => ?_
-        obtain ⟨x, hx, o, ho, rfl⟩ := mem_sup_of_le_normalizer'
-          ((hXA.trans hAK₁).trans (le_normalizer_O K₁)) ((sup_le hWKX le_sup_right) hn)
+          (Subgroup.mem_sup_left ⟨hg.1.1, hg.2⟩) fun n hn => ?_
+        obtain ⟨x, hx, o, ho, rfl⟩ := exists_mul_mem_sup
+          ((hXA.trans hAK₁).trans (G4c.le_normalizer_O K₁)) ((sup_le hWKX le_sup_right) hn)
         have hxg : x * g = g * x := mem_centralizer_iff.mp hg.1.2 x hx
         have hgo : g * o * g⁻¹ * o⁻¹ ∈ O K₁ :=
-          (O K₁).mul_mem ((mem_normalizer_iff.mp (le_normalizer_O K₁ hgK₁) o).mp ho)
+          (O K₁).mul_mem ((mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ hgK₁) o).mp ho)
             ((O K₁).inv_mem ho)
         have h1 : g * (x * o) * g⁻¹ * (x * o)⁻¹ = x * (g * o * g⁻¹ * o⁻¹) * x⁻¹ := by
           calc g * (x * o) * g⁻¹ * (x * o)⁻¹ = (g * x) * o * g⁻¹ * o⁻¹ * x⁻¹ := by group
             _ = (x * g) * o * g⁻¹ * o⁻¹ * x⁻¹ := by rw [hxg]
             _ = x * (g * o * g⁻¹ * o⁻¹) * x⁻¹ := by group
         rw [h1]
-        exact (mem_normalizer_iff.mp (le_normalizer_O K₁ (hAK₁ (hXA hx))) _).mp hgo
+        exact (mem_normalizer_iff.mp (G4c.le_normalizer_O K₁ (hAK₁ (hXA hx))) _).mp hgo
       refine ⟨hK₁Y, hOK₁W, Or.inr ⟨hbar₁, hX4₁⟩, 1, ?_⟩
       rw [zpowers_one_eq_bot, sup_bot_eq]
       refine le_antisymm ?_ (le_inf (le_inf (inf_le_left.trans inf_le_left)
@@ -650,9 +653,9 @@ theorem exists_H₀_of {q : ℕ}
     isSylowOf_inf_O_of_isMaxInvIn hp hA2 (hAH₀.trans le_normalizer)
       (IsMaxInvIn.of_le hP hPH₀ le_top)
   have hAQ : A ≤ normalizer ((P ⊓ O H₀ : Subgroup G) : Set G) := fun a ha =>
-    inf_normalizer_le_normalizer_inf ⟨hP.2.2.1 ha, le_normalizer_O H₀ (hAH₀ ha)⟩
+    inf_normalizer_le_normalizer_inf ⟨hP.2.2.1 ha, G4c.le_normalizer_O H₀ (hAH₀ ha)⟩
   have hOHH₀ : O (normalizer (CFSG.ambientMaxCardZJ P : Set G)) ≤ O H₀ := by
-    refine le_O_of_le_normalizer ?_ (hH₀H.trans (le_normalizer_O _)) (card_O_odd _)
+    refine le_O_of_le_normalizer ?_ (hH₀H.trans (G4c.le_normalizer_O _)) (card_O_odd _)
     rw [hH₀def]
     exact le_sup_right
   have hYQ : ¬ ρ.Y ≤ centralizer ((P ⊓ O H₀ : Subgroup G) : Set G) := by
@@ -660,7 +663,7 @@ theorem exists_H₀_of {q : ℕ}
     have hPOH := isSylowOf_inf_O_of_isMaxInvIn hp hA2 (hAH.trans le_normalizer)
       (IsMaxInvIn.of_le hP hPH le_top)
     refine not_le_centralizer_of_isSylowOf hp hA2 hAH hYA hpcH hPOH (fun a ha =>
-      inf_normalizer_le_normalizer_inf ⟨hP.2.2.1 ha, le_normalizer_O _ (hAH ha)⟩) ?_
+      inf_normalizer_le_normalizer_inf ⟨hP.2.2.1 ha, G4c.le_normalizer_O _ (hAH ha)⟩) ?_
     exact hY.trans (centralizer_le (inf_le_inf_left P hOHH₀))
   have hcovH₁ : Covers (H₀ ⊓ normalizer ((P ⊓ O H₀ : Subgroup G) : Set G)) ρ.M₀ (O ρ.M) :=
     covers_inf_normalizer_of_isSylowOf_O hp hA2 hXA rfl ρ.M₀_le ρ.O_M_le_M₀ h413 ρ.z₁_mem_X
@@ -674,7 +677,7 @@ theorem exists_H₀_of {q : ℕ}
   have hH₁X : ⁅H₀ ⊓ normalizer ((P ⊓ O H₀ : Subgroup G) : Set G), ρ.X⁆ ≤
       O (H₀ ⊓ normalizer ((P ⊓ O H₀ : Subgroup G) : Set G)) := by
     refine (le_inf ((commutator_mono inf_le_left le_rfl).trans hH₀X)
-      (G4c.commutator_le_of_le le_rfl (hXA.trans hAH₁))).trans ?_
+      (Subgroup.commutator_le_of_le le_rfl (hXA.trans hAH₁))).trans ?_
     exact O_inf_le_O_of_le inf_le_left
   have hH₁top : H₀ ⊓ normalizer ((P ⊓ O H₀ : Subgroup G) : Set G) ≠ ⊤ := fun h =>
     hH₀top (eq_top_iff.mpr (h ▸ inf_le_left))
@@ -715,7 +718,7 @@ theorem exists_sec5ConfigR_of
     (hKex : ∃ K, CFSG.IsPLocal p K ∧ A ≤ K ∧ Covers K ρ.N₀ (O ρ.N))
     (hno : ¬ ∃ H, ρ.IsCovering p H) :
     Nonempty (Sec5ConfigR ρ p) := by
-  obtain ⟨P, hP, -⟩ := exists_isMaxInvIn_ge (p := p) (A := A) (H := ⊤) le_top IsPGroup.of_bot
+  obtain ⟨P, hP, -⟩ := exists_isMaxInvIn_le (p := p) (A := A) (H := ⊤) le_top IsPGroup.of_bot
     (fun a _ => by
       rw [normalizer_eq_top_iff.mpr inferInstance]
       exact mem_top a)

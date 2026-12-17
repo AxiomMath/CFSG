@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS7.OffenderTrick
 public import CFSG.CGT.PushingUpLit.BHS7.OmegaProdNA
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -62,7 +63,7 @@ theorem cStarIn_inf_eq_of_three (h : MinCex G T) (hE : E ∈ omegaSet G T)
     (hA : IsNaturalAltModule ↥E 1) : cStarIn G T ⊓ E = pCoreOf 2 E := by
   have hEb := omega_isBTBlock h hE
   have hS : IsSylowTwoOf (T ⊓ E) E :=
-    isSylowTwoOf_inf_of_isSubnormal hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' hE.2 (isSylowTwoOf_of_isSylowOf h.sylow)
   obtain ⟨A, hk⟩ := exists_altAct_three h hE hA
   obtain ⟨p₀, hp₀⟩ := A.exists_cStarIn_iff le_rfl hk h hEb hS (omega_not_le_cStarIn h hE)
   have hchar := charTwo_of_isBTBlock h.charTwo h.sylow hEb
@@ -91,7 +92,7 @@ theorem a3_commutator_iff (h : MinCex G T) (hE : E ∈ omegaSet G T)
   have hEb := omega_isBTBlock h hE
   obtain ⟨A, hk⟩ := exists_altAct_three h hE hA
   obtain ⟨x, x', hxx', hY⟩ := A.exists_swap_of_k_one hk
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hEb
   have hBW : baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
@@ -203,8 +204,8 @@ theorem a3_distinct (h : MinCex G T) {E E' : Subgroup Γ} (hE : E ∈ omegaSet G
   obtain ⟨x', y', hxy', hY'⟩ := A'.exists_swap_of_k_one hk'
   have hWab := hEb.elemAbelian.1
   have hWab' := hEb'.elemAbelian.1
-  have hW₁ : IsElemAbelian 2 (pCoreOf 2 E) := isElemAbelian_of_forall' hWab hEb.elemAbelian.2
-  have hW₂ : IsElemAbelian 2 (pCoreOf 2 E') := isElemAbelian_of_forall' hWab' hEb'.elemAbelian.2
+  have hW₁ : IsElemAbelian 2 (pCoreOf 2 E) := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hWab hEb.elemAbelian.2
+  have hW₂ : IsElemAbelian 2 (pCoreOf 2 E') := LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall hWab' hEb'.elemAbelian.2
   have hWT : pCoreOf 2 E ≤ T := pCoreOf_le_sylow h.charTwo h.sylow hEb h.sylow
   have hWT' : pCoreOf 2 E' ≤ T := pCoreOf_le_sylow h.charTwo h.sylow hEb' h.sylow
   have hWE : pCoreOf 2 E ≤ E := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 E
@@ -235,8 +236,8 @@ theorem a3_distinct (h : MinCex G T) {E E' : Subgroup Γ} (hE : E ∈ omegaSet G
     push Not at hnone
     exact hJ (iSup₂_le fun Am hAm => hnone Am hAm)
   obtain ⟨Am, hAm, hAmc⟩ := hex
-  obtain ⟨a, haA, haW⟩ := IsConcreteLE.not_le_iff_exists.mp hAmc
-  have haB : a ∈ baum T := B6.thompsonJ_le_baum T (B6.le_thompsonJ hAm haA)
+  obtain ⟨a, haA, haW⟩ := not_le_iff_exists_mem_notMem.mp hAmc
+  have haB : a ∈ baum T := C5.thompsonJ_le_baum' T (B6.le_thompsonJ hAm haA)
   have haW' : a ∉ Subgroup.centralizer (pCoreOf 2 E' : Set Γ) := fun hh =>
     haW ((hcon a haB).mpr hh)
   have hmove : ∀ {W : Subgroup Γ}, a ∉ Subgroup.centralizer (W : Set Γ) →
@@ -250,7 +251,7 @@ theorem a3_distinct (h : MinCex G T) {E E' : Subgroup Γ} (hE : E ∈ omegaSet G
     exact hh.symm
   obtain ⟨u₁, hu₁, hu₁a⟩ := hmove haW
   obtain ⟨u₂, hu₂, hu₂a⟩ := hmove haW'
-  have hAmB : ∀ b ∈ Am, b ∈ baum T := fun b hb => B6.thompsonJ_le_baum T (B6.le_thompsonJ hAm hb)
+  have hAmB : ∀ b ∈ Am, b ∈ baum T := fun b hb => C5.thompsonJ_le_baum' T (B6.le_thompsonJ hAm hb)
   have hker : ∀ {E₀ : Subgroup Γ} (A₀ : AltAct G T E₀ 1) (x₀ y₀ : Fin (2 * 1 + 1)),
       (∀ b : ↥(E₀ ⊔ baum T), (b : Γ) ∈ baum T → A₀.Φ b = 1 ∨ A₀.Φ b = swap x₀ y₀) →
       ∀ b₁ ∈ baum T, ∀ b₂ ∈ baum T, b₁ ∉ Subgroup.centralizer (pCoreOf 2 E₀ : Set Γ) →

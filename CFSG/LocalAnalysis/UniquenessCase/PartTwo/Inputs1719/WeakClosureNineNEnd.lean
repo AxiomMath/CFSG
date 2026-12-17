@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCore
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNIrred
 public import CFSG.LocalAnalysis.WeakClosure81.NineOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -48,7 +52,7 @@ theorem conj_le_Q_eq {U : Subgroup G} {u : G} (w : Witness V T U u)
   have hAN : A ≤ N := hAT.trans c.TN
   have hAbT : barSub π A ≤ Tb := barSub_mono hAT
   have hAbel : IsElemAbelian 2 (barSub π A) :=
-    ((isElemAbelian_conjSubgroup' c.elem g).subgroupOf N).map π
+    ((Quasithin.conjSubgroup_isElemAbelian c.elem g).subgroupOf N).map π
   have hAb4 := c.four_le_card_barSub w hAT hAQ
   obtain ⟨Kb, Yb, p, hAK, hirr, hcore, hnorm, hp3⟩ := c.facts.table _ hAbT hAbel hAb4
   set K := liftSub π Kb with hK
@@ -106,8 +110,8 @@ theorem conj_le_Q_eq {U : Subgroup G} {u : G} (w : Witness V T U u)
         exact mem_normalizer_barSub (E3.normalizer_le_normalizer_wClos _ htS)
   ·
     have hD : T ≤ normalizer ((N ⊓ centralizer (C1T : Set G) : Subgroup G) : Set G) :=
-      fun t ht => mem_normalizer_inf (Subgroup.le_normalizer (c.TN ht))
-        (mem_normalizer_centralizer (hTC1T ht))
+      fun t ht => seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (c.TN ht))
+        (CFSG.mem_normalizer_centralizer_of_mem (hTC1T ht))
     have hKD : twoResidual K ≤ N ⊓ centralizer (C1T : Set G) := by
       refine le_inf ((CFSG.Quasithin.twoResidual_le K).trans hKN) ?_
       exact (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h2').trans
@@ -129,7 +133,7 @@ theorem conj_le_Q_eq {U : Subgroup G} {u : G} (w : Witness V T U u)
       rw [hD, Subgroup.mem_inf, Subgroup.mem_iInf]
       simp only [Subgroup.mem_iInf, and_imp]
     have hTD : T ≤ normalizer (D : Set G) := by
-      apply le_normalizer_of_conj_mem
+      apply le_normalizer_of_forall_conj
       intro t ht x hx
       have htN : t ∈ N := c.TN ht
       rw [hmemD] at hx ⊢
@@ -169,7 +173,7 @@ theorem conj_le_Q_eq {U : Subgroup G} {u : G} (w : Witness V T U u)
     have hBne : conjSubgroup V g₀ ≠ ⊥ := by
       intro hb
       have h1 := c.card_V
-      rw [← E3.card_conjSubgroup V g₀, hb, Subgroup.card_bot] at h1
+      rw [← S153E.card_conjSubgroup153 V g₀, hb, Subgroup.card_bot] at h1
       omega
     obtain ⟨⟨b, hb⟩, hb1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hBne
     have hb1' : b ≠ 1 := fun h0 => hb1 (Subtype.ext h0)
@@ -188,13 +192,13 @@ theorem false_of_witness {U : Subgroup G} {u : G} (w : Witness V T U u)
   have hU4 : 4 ≤ Nat.card (barSub π (conjSubgroup V h)) := c.four_le_card_barSub w w.le_T hUQ
   have hUΩ : conjSubgroup V h ≤ zOmega W0 := fun x hx =>
     ⟨conjSubgroup_le_wClos_zero w.le_T hx, w.cent_W0 hx,
-      (isElemAbelian_conjSubgroup' c.elem h).2 x hx⟩
+      (Quasithin.conjSubgroup_isElemAbelian c.elem h).2 x hx⟩
   have hΩT : zOmega W0 ≤ T := fun x hx => E3.wClos_le 0 T hx.1
   have hTW0 : T ≤ normalizer (W0 : Set G) :=
     Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos T)
-  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := le_normalizer_of_conj_mem fun t ht x hx =>
+  have hTΩ : T ≤ normalizer (zOmega W0 : Set G) := le_normalizer_of_forall_conj fun t ht x hx =>
     ⟨(Subgroup.mem_normalizer_iff.1 (hTW0 ht) x).1 hx.1,
-      (Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer (hTW0 ht)) x).1 hx.2.1,
+      (Subgroup.mem_normalizer_iff.1 (CFSG.mem_normalizer_centralizer_of_mem (hTW0 ht)) x).1 hx.2.1,
       by rw [conj_pow, hx.2.2, mul_one, mul_inv_cancel]⟩
   have hΩW : zOmega W0 ≤ centralizer (W0 : Set G) := fun x hx => hx.2.1
   have hE4 : 4 ≤ Nat.card (barSub π (zOmega W0)) :=

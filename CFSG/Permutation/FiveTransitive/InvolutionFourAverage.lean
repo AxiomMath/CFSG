@@ -15,11 +15,11 @@ theorem exists_conjugate_four_dvd_overlap
     {X : Type*} [Fintype X] [DecidableEq X]
     (P : Subgroup (Perm X)) (h5 : IsMultiplyPretransitive P X 5)
     (s : Perm X) (hsP : s ∈ P) (hs : orderOf s = 2)
-    (hm : 5 ≤ s.support.card) (hfixed : 2 ≤ (fixedBy X s).ncard) :
-    ∃ t : Perm X, t ∈ P ∧ IsConj s t ∧ orderOf t = 2 ∧ t.support.card = s.support.card ∧
-      4 ∣ orderOf (s * t) ∧ 2 ≤ (s.support ∩ t.support).card ∧
-      (Fintype.card X - 4) * ((s.support ∩ t.support).card - 2) ≤
-        (s.support.card - 4) * (s.support.card - 2) := by
+    (hm : 5 ≤ s.supportFinset.card) (hfixed : 2 ≤ (fixedBy X s).ncard) :
+    ∃ t : Perm X, t ∈ P ∧ IsConj s t ∧ orderOf t = 2 ∧ t.supportFinset.card = s.supportFinset.card ∧
+      4 ∣ orderOf (s * t) ∧ 2 ≤ (s.supportFinset ∩ t.supportFinset).card ∧
+      (Fintype.card X - 4) * ((s.supportFinset ∩ t.supportFinset).card - 2) ≤
+        (s.supportFinset.card - 4) * (s.supportFinset.card - 2) := by
   classical
   have hn : 5 ≤ Fintype.card X := hm.trans (Finset.card_le_univ _)
   let _ : IsMultiplyPretransitive P X 5 := h5
@@ -35,12 +35,12 @@ theorem exists_conjugate_four_dvd_overlap
   change v (e 1) = e 2 at hv1
   change v (e 2) = e 1 at hv2
   have hvP : v ∈ P := P.mul_mem (P.mul_mem k.property hsP) (P.inv_mem k.property)
-  have hvm : v.support.card = s.support.card := by
-    simp only [v, Perm.support_conj, Finset.card_map]
+  have hvm : v.supportFinset.card = s.supportFinset.card := by
+    simp only [v, Perm.supportFinset_conj, Finset.card_map]
   let D : Set X := Set.range e
   have hD : D.ncard = 4 := by simp [D, Set.ncard_range_of_injective e.injective]
-  have hsupp (i : Fin 4) : e i ∈ s.support := by
-    rw [Perm.mem_support]
+  have hsupp (i : Fin 4) : e i ∈ s.supportFinset := by
+    rw [Perm.mem_supportFinset_iff]
     fin_cases i
     · change s (e 0) ≠ e 0
       rw [hs01]; exact e.injective.ne (by decide)
@@ -50,44 +50,44 @@ theorem exists_conjugate_four_dvd_overlap
       rw [hs23]; exact e.injective.ne (by decide)
     · change s (e 3) ≠ e 3
       rw [hs32]; exact e.injective.ne (by decide)
-  have hDA : ∀ x ∈ D, x ∈ s.support := by rintro x ⟨i,rfl⟩; exact hsupp i
-  have hAinside : (s.support.filter (fun x => x ∈ D)).card = 4 := by
-    have heq : s.support.filter (fun x => x ∈ D) = Finset.univ.image e := by
+  have hDA : ∀ x ∈ D, x ∈ s.supportFinset := by rintro x ⟨i,rfl⟩; exact hsupp i
+  have hAinside : (s.supportFinset.filter (fun x => x ∈ D)).card = 4 := by
+    have heq : s.supportFinset.filter (fun x => x ∈ D) = Finset.univ.image e := by
       ext x
       simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and]
       exact ⟨fun hx => hx.2, fun hx => ⟨hDA x hx, hx⟩⟩
     rw [heq, Finset.card_image_of_injective _ e.injective]
     exact Fintype.card_fin 4
-  have hBinside : (v.support.filter (fun x => x ∈ D)).card = 2 := by
-    have heq : v.support.filter (fun x => x ∈ D) = {e 1,e 2} := by
+  have hBinside : (v.supportFinset.filter (fun x => x ∈ D)).card = 2 := by
+    have heq : v.supportFinset.filter (fun x => x ∈ D) = {e 1,e 2} := by
       ext x
       simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
       constructor
       · rintro ⟨hx,⟨i,rfl⟩⟩
         fin_cases i
-        · exact ((Perm.mem_support.mp hx) hv0).elim
+        · exact ((Perm.mem_supportFinset_iff.mp hx) hv0).elim
         · exact Or.inl rfl
         · exact Or.inr rfl
-        · exact ((Perm.mem_support.mp hx) hv3).elim
+        · exact ((Perm.mem_supportFinset_iff.mp hx) hv3).elim
       · rintro (rfl | rfl)
         · refine ⟨?_, ⟨1,rfl⟩⟩
-          rw [Perm.mem_support, hv1]
+          rw [Perm.mem_supportFinset_iff, hv1]
           exact e.injective.ne (by decide)
         · refine ⟨?_, ⟨2,rfl⟩⟩
-          rw [Perm.mem_support, hv2]
+          rw [Perm.mem_supportFinset_iff, hv2]
           exact e.injective.ne (by decide)
     rw [heq]
     simp [e.injective.ne (by decide : (1 : Fin 4) ≠ 2)]
-  have hAout : (s.support.filter (fun x => x ∉ D)).card = s.support.card - 4 := by
-    have heq := Finset.card_filter_add_card_filter_not (s := s.support) (fun x => x ∈ D)
+  have hAout : (s.supportFinset.filter (fun x => x ∉ D)).card = s.supportFinset.card - 4 := by
+    have heq := Finset.card_filter_add_card_filter_not (s := s.supportFinset) (fun x => x ∈ D)
     rw [hAinside] at heq
     omega
-  have hBout : (v.support.filter (fun x => x ∉ D)).card = s.support.card - 2 := by
-    have heq := Finset.card_filter_add_card_filter_not (s := v.support) (fun x => x ∈ D)
+  have hBout : (v.supportFinset.filter (fun x => x ∉ D)).card = s.supportFinset.card - 2 := by
+    have heq := Finset.card_filter_add_card_filter_not (s := v.supportFinset) (fun x => x ∈ D)
     rw [hBinside, hvm] at heq
     omega
   obtain ⟨q, hlo, havg⟩ := FourFixerIntersectionAverage.exists_fixing_intersection_le
-    P h5 hn D hD s.support v.support hDA
+    P h5 hn D hD s.supportFinset v.supportFinset hDA
   rw [hBinside, hAout, hBout] at havg
   rw [hBinside] at hlo
   let u : Perm X := q.val
@@ -107,8 +107,8 @@ theorem exists_conjugate_four_dvd_overlap
   have hvo : orderOf v = orderOf s := (MulAut.conj (k : Perm X)).orderOf_eq s
   have hto : orderOf t = orderOf v := (MulAut.conj u).orderOf_eq v
   have htorder : orderOf t = 2 := hto.trans (hvo.trans hs)
-  have htsupport : t.support = v.support.image u := by
-    simp only [t,Perm.support_conj,Finset.map_eq_image,Equiv.coe_toEmbedding]
+  have htsupport : t.supportFinset = v.supportFinset.image u := by
+    simp only [t,Perm.supportFinset_conj,Finset.map_eq_image,Equiv.coe_toEmbedding]
   refine ⟨t, htP, hconj, htorder, ?_, ?_, ?_, ?_⟩
   · rw [htsupport,Finset.card_image_of_injective _ u.injective,hvm]
   · apply InvolutionFourPattern.four_dvd_orderOf (s * t)

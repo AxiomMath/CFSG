@@ -86,6 +86,7 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.RankThree.ThinCatalog.EvenLinearTwoLocal
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -319,19 +320,13 @@ section Four
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
 
-theorem eq_one_of_pow_four_eq_one [CharP K 2] {z : K} (hz : z ^ 4 = 1) : z = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have : (z - 1) ^ 4 = 0 := by
-    linear_combination hz + (-2 * z ^ 3 + 3 * z ^ 2 - 2 * z + 1) * h2
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 this)
-
 theorem normOneScalars_four_eq_bot (h : UnitaryFieldData ℓ f K) [CharP K 2] :
     normOneScalars h (gramSU h (idGram K 4)) 4 = ⊥ := by
   rw [eq_bot_iff]
   intro g hg
   obtain ⟨c, -, hc4, hgc⟩ := mem_normOneScalars.1 hg
   rw [Subgroup.mem_bot]
-  have hc : c = 1 := Units.ext (eq_one_of_pow_four_eq_one (by
+  have hc : c = 1 := Units.ext (CFSG.eq_one_of_pow_four_eq_one (by
     rw [← Units.val_pow_eq_pow_val, hc4, Units.val_one]))
   apply Subtype.ext
   rw [hgc, hc, map_one]
@@ -439,7 +434,7 @@ theorem mul_comm_of_primeFormConjHom_comm_four (h : UnitaryFieldData ℓ f K) [C
           (((B : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det *
             (((B : GL (Fin 4) K)⁻¹ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det) := by ring
       _ = 1 := by rw [hinv, hinv, one_mul]
-  have hz' : z = 1 := Units.ext (eq_one_of_pow_four_eq_one hz4)
+  have hz' : z = 1 := Units.ext (CFSG.eq_one_of_pow_four_eq_one hz4)
   have hc : A * B * A⁻¹ * B⁻¹ = 1 := Subtype.ext (by rw [hz, hz', map_one]; rfl)
   calc A * B = (A * B * A⁻¹ * B⁻¹) * (B * A) := by group
     _ = B * A := by rw [hc, one_mul]
@@ -570,14 +565,6 @@ open CFSG.ComponentClassification.CatFactsL4U4.HBlocks (IsBD ul lr)
 section FourBlock
 
 variable {k : Type} [Field k]
-
-theorem apply_eq_zero_of_diagonal_comm {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → k}
-    {M : Matrix ι ι k} (h : diagonal d * M = M * diagonal d) {i j : ι} (hij : d i ≠ d j) :
-    M i j = 0 := by
-  have e := congrFun (congrFun h i) j
-  rw [Matrix.diagonal_mul, Matrix.mul_diagonal] at e
-  have : (d i - d j) * M i j = 0 := by linear_combination e
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hij)
 
 theorem diagonal_mul_bd_one {d : Fin 4 → k} (hd : d 0 = d 1) (B : Matrix (Fin 2) (Fin 2) k) :
     diagonal d * bd B 1 = bd B 1 * diagonal d := by

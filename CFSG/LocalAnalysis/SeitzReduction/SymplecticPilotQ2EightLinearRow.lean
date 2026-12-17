@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLinearCT
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLinearRow
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowOmegaUnitaryRows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightLinearAlign
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,8 +32,8 @@ theorem blockSpecialLinear_pair_le_sup_of_ne {a b c : Fin n} (hab : a ≠ b) (ha
   simp only [Finset.mem_insert, Finset.mem_singleton] at hi hi'
   have hcomm : ∀ {H₁ H₂ : Subgroup (SpecialLinearGroup (Fin n) K)}
       {x y : SpecialLinearGroup (Fin n) K}, x ∈ H₁ → y ∈ H₂ → x * y * x⁻¹ * y⁻¹ ∈ H₁ ⊔ H₂ :=
-    fun {H₁ H₂ x y} hx hy => mul_mem (mul_mem (mul_mem (mem_sup_left hx) (mem_sup_right hy))
-      (inv_mem (mem_sup_left hx))) (inv_mem (mem_sup_right hy))
+    fun {H₁ H₂ x y} hx hy => mul_mem (mul_mem (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hy))
+      (inv_mem (Subgroup.mem_sup_left hx))) (inv_mem (Subgroup.mem_sup_right hy))
   have hmem1 : ∀ {u v : Fin n}, u ∈ ({u, v} : Finset (Fin n)) := fun {u v} =>
     Finset.mem_insert_self u {v}
   have hmem2 : ∀ {u v : Fin n}, v ∈ ({u, v} : Finset (Fin n)) := fun {u v} =>
@@ -156,7 +157,7 @@ theorem sp2mKindType_nsGlobal_linearOdd_four (hset : SeitzSetting G L) (hK : Nat
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hroot : ∀ k : Fin 4, NsKindSp e t k .linearOdd) :
     Sp2mKindType (nsGlobal e) 4 1 .linearOdd := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have P : ∀ k : Fin 4, NsLinParam hK 1 e k := fun k =>
     (nonempty_nsLinParam (m := 3) hset hK le_rfl le_rfl e htC ht k (Or.inr ⟨rfl, rfl⟩)
       (hroot k)).some

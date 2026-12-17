@@ -73,3 +73,21 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M
 end CFSG.KC.O8
 
 end
+
+namespace CFSG.KC.O8.OrthPf
+
+public theorem _root_.CFSG.KC.AS81.bitN_toNat (x i : Nat) : bitN x i = (x.testBit i).toNat := by
+  change (x >>> i) &&& 1 = _
+  have e : x.testBit i = (x >>> i).testBit 0 := by rw [Nat.testBit_shiftRight, Nat.add_zero]
+  rw [Nat.and_one_is_mod, e, Nat.testBit_zero]
+  rcases Nat.mod_two_eq_zero_or_one (x >>> i) with h | h <;> rw [h] <;> rfl
+
+end CFSG.KC.O8.OrthPf
+
+namespace CFSG.KC.O8.OrthPf
+
+public theorem beq_bitN (x i : Nat) : Nat.beq (bitN x i) 1 = x.testBit i := by
+  rw [AS81.bitN_toNat]
+  cases x.testBit i <;> rfl
+
+end CFSG.KC.O8.OrthPf

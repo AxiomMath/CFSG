@@ -33,7 +33,7 @@ theorem oddCore_eq_bot_of_quot_SL2 (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
   have hs : IsSimpleGroup (X ⧸ CFSG.pCore 2 X) := e.isSimpleGroup
   have hNn : ((CFSG.oddCore X).map (QuotientGroup.mk' (CFSG.pCore 2 X))).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective _)
-  have hodd : Odd (Nat.card (CFSG.oddCore X)) := A37.odd_card_oddCore X
+  have hodd : Odd (Nat.card (CFSG.oddCore X)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
     ((CFSG.oddCore X).map (QuotientGroup.mk' (CFSG.pCore 2 X))) with hbot | htop
   · have hle : CFSG.oddCore X ≤ CFSG.pCore 2 X := by

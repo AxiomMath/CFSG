@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Out
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Core
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,28 +17,7 @@ open scoped commutatorElement
 
 section PGLQuot
 
-theorem mem_center_of_conj_eq_one {Q : Type} [Group Q] {c : Q} (h : MulAut.conj c = 1) :
-    c ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have := congrArg (fun ρ : MulAut Q => ρ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc g * c = (c * g * c⁻¹) * c := by rw [this]
-    _ = c * g := by group
-
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Finite F]
-
-theorem eq_one_or_of_mem_zpowers_two {Q : Type} [Group Q] {c y : Q} (h2 : orderOf c = 2)
-    (hy : y ∈ Subgroup.zpowers c) : y = 1 ∨ y = c := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h3 : c ^ (k % (orderOf c : ℤ)) = c ^ k := zpow_mod_orderOf c k
-  rw [h2] at h3
-  have hk2 : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hk2 with h4 | h4
-  · left
-    rw [← hk, ← h3, h4, zpow_zero]
-  · right
-    rw [← hk, ← h3, h4, zpow_one]
 
 theorem mem_pPrimeCoreOf_iff_hatMk {G : Type} [Group G] [Finite G] (K : Subgroup G) (o : G) :
     o ∈ pPrimeCoreOf 2 K ↔ ∃ ho : o ∈ K, hatMk K ⟨o, ho⟩ = 1 := by
@@ -71,7 +52,7 @@ theorem hatMk_of_mem_sup_zpowers {G : Type} [Group G] [Finite G] {K : Subgroup G
     exact Subgroup.mem_map.2 ⟨⟨z, hzK⟩, mem_zpowers _, rfl⟩
   obtain ⟨x', hx', hx'x⟩ := Subgroup.mem_map.1 (sup_le hOU hzU hx)
   subst hx'x
-  exact ⟨x'.2, eq_one_or_of_mem_zpowers_two hc₀2 hx'⟩
+  exact ⟨x'.2, eq_one_or_eq_of_mem_zpowers_two hc₀2 hx'⟩
 
 theorem eq_one_or_of_center_card_two {Q : Type} [Group Q] [Finite Q] {c₀ : Q}
     (hc₀ : c₀ ∈ Subgroup.center Q) (h2 : orderOf c₀ = 2) (hcard : Nat.card (Subgroup.center Q) = 2)
@@ -110,14 +91,14 @@ theorem exists_pgl_hom {z w : G} {K : Subgroup G} (hodd : Odd (Nat.card F)) (h3 
   let ρ : ↥X →* (F ≃+* F) := SemidirectProduct.rightHom.comp Γ
   have hKρ : ∀ k : ↥K, ∃ hk : (k : G) ∈ X, ρ ⟨k, hk⟩ = 1 := by
     intro k
-    have hkX : (k : G) ∈ X := mem_sup_left k.2
+    have hkX : (k : G) ∈ X := Subgroup.mem_sup_left k.2
     refine ⟨hkX, ?_⟩
     show (Γ ⟨k, hkX⟩).right = 1
     rw [hΓ]
     have h1 : phi K (k : G) (hXN hkX) = MulAut.conj (hatMk K ⟨(k : G), k.2⟩) := phi_of_mem K k.2
     show (gammaOf hodd h3 (MulAut.congr e (phi K (k : G) (hXN hkX)))).right = 1
     rw [h1, congr_conj, gammaOf_conj_right]
-  have hwρ : ∃ hw : w ∈ X, ρ ⟨w, hw⟩ = 1 := ⟨mem_sup_right (mem_zpowers w), hσ⟩
+  have hwρ : ∃ hw : w ∈ X, ρ ⟨w, hw⟩ = 1 := ⟨Subgroup.mem_sup_right (mem_zpowers w), hσ⟩
   have hρ : ∀ x : ↥X, ρ x = 1 := by
     let U : Subgroup G := ρ.ker.map X.subtype
     have hKU : K ≤ U := fun k hk => by
@@ -195,9 +176,9 @@ theorem exists_pgl_hom {z w : G} {K : Subgroup G} (hodd : Odd (Nat.card F)) (h3 
         mem_or_mul_inv_mem hwN (by rw [hw2]; exact one_mem K) x.2
       rcases hx2 with hxK | hxw
       · rw [phi_congr K rfl (hXN x.2) (le_normalizer hxK), phi_of_mem K hxK] at h1
-        have hcn := mem_center_of_conj_eq_one h1
+        have hcn := ii4_mem_center_of_conj_eq_one h1
         rcases eq_one_or_of_center_card_two hc₀c hc₀2 hcen hcn with h0 | h0
-        · exact mem_sup_left ((hO _).2 ⟨hxK, h0⟩)
+        · exact Subgroup.mem_sup_left ((hO _).2 ⟨hxK, h0⟩)
         · have h5 : hatMk K ⟨(x : G) * z⁻¹, mul_mem hxK (inv_mem hzK)⟩ = 1 := by
             have : hatMk K ⟨(x : G) * z⁻¹, mul_mem hxK (inv_mem hzK)⟩ =
                 hatMk K ⟨(x : G), hxK⟩ * (hatMk K ⟨z, hzK⟩)⁻¹ := by
@@ -205,8 +186,8 @@ theorem exists_pgl_hom {z w : G} {K : Subgroup G} (hodd : Odd (Nat.card F)) (h3 
               rfl
             rw [this, h0, hc₀, mul_inv_cancel]
           have h6 : (x : G) * z⁻¹ ∈ pPrimeCoreOf 2 K ⊔ zpowers z :=
-            mem_sup_left ((hO _).2 ⟨mul_mem hxK (inv_mem hzK), h5⟩)
-          have h7 := mul_mem h6 (mem_sup_right (mem_zpowers z) : z ∈ pPrimeCoreOf 2 K ⊔ zpowers z)
+            Subgroup.mem_sup_left ((hO _).2 ⟨mul_mem hxK (inv_mem hzK), h5⟩)
+          have h7 := mul_mem h6 (Subgroup.mem_sup_right (mem_zpowers z) : z ∈ pPrimeCoreOf 2 K ⊔ zpowers z)
           simpa using h7
       · exfalso
         apply hwin
@@ -239,7 +220,7 @@ theorem exists_pgl_hom {z w : G} {K : Subgroup G} (hodd : Odd (Nat.card F)) (h3 
     rintro r ⟨s', rfl⟩
     obtain ⟨s, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (SpecialLinearGroup (Fin 2) F)) s'
     obtain ⟨k, hk⟩ := hatMk_surjective K (e.symm s)
-    have hkX : (k : G) ∈ X := mem_sup_left k.2
+    have hkX : (k : G) ∈ X := Subgroup.mem_sup_left k.2
     refine ⟨⟨k, hkX⟩, ?_⟩
     show (Γ ⟨k, hkX⟩).left = _
     rw [hΓ]
@@ -247,7 +228,7 @@ theorem exists_pgl_hom {z w : G} {K : Subgroup G} (hodd : Odd (Nat.card F)) (h3 
     show (gammaOf hodd h3 (MulAut.congr e (phi K (k : G) (hXN hkX)))).left = _
     rw [h1, congr_conj, hk, MulEquiv.apply_symm_apply, gammaOf_conj]
     rfl
-  have hwX : w ∈ X := mem_sup_right (mem_zpowers w)
+  have hwX : w ∈ X := Subgroup.mem_sup_right (mem_zpowers w)
   have hwθ : θ ⟨w, hwX⟩ ∉ R₀ := by
     intro hmem
     apply hwin

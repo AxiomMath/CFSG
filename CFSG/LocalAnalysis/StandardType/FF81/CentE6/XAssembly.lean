@@ -11,11 +11,6 @@ namespace CFSG.StandardType.FF81.CentE6
 
 open scoped MatrixGroups
 
-private theorem img_hom_injective {X : Type} [Group X] (S : CubeSetting X) :
-    Function.Injective (S.L.subtype.comp S.eL.symm.toMonoidHom) := by
-  intro a b hab
-  exact S.eL.symm.injective (Subtype.ext hab)
-
 theorem conj_b_mem_img_of_cubeSetting {X : Type} [Group X] [Finite X] (S : CubeSetting X)
     (hB : ∀ c : X, c * S.z = S.z * c → c * S.b = S.b * c → c ∈ S.img (Sgrp ⊔ Jgrp))
     {c : X} (hc : c * S.z = S.z * c) : c * S.b * c⁻¹ ∈ S.img (Sgrp ⊔ Jgrp) := by

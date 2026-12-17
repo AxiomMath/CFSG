@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Background.F420L2
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -15,56 +21,6 @@ variable {K : Type} [Field K]
 section Three
 
 variable [Finite K]
-
-theorem charP_three_of_card_three (hK : Nat.card K = 3) : CharP K 3 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem two_ne_zero_of_card_three (hK : Nat.card K = 3) : (2 : K) ≠ 0 := by
-  have := charP_three_of_card_three hK
-  intro h
-  have h2 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K 3] at h2
-  omega
-
-theorem eq_zero_or_one_or_neg_one_of_card_three (hK : Nat.card K = 3) (c : K) :
-    c = 0 ∨ c = 1 ∨ c = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h2 := two_ne_zero_of_card_three hK
-  have h1 : (1 : K) ≠ -1 := by
-    intro h
-    apply h2
-    linear_combination h
-  have h0 : (0 : K) ≠ -1 := by
-    intro h
-    exact one_ne_zero (by linear_combination h)
-  have hc : ({0, 1, -1} : Finset K).card = Fintype.card K := by
-    rw [Finset.card_insert_of_notMem (by simp [h0]), Finset.card_pair h1, ←
-      Nat.card_eq_fintype_card, hK]
-  have h := Finset.eq_univ_of_card _ hc
-  have hc' : c ∈ ({0, 1, -1} : Finset K) := h ▸ Finset.mem_univ c
-  simpa using hc'
-
-theorem scalars_three_eq_bot (hK : Nat.card K = 3) : scalars 3 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  have h2 := two_ne_zero_of_card_three hK
-  have hc1 : (c : K) = 1 := by
-    have hc3 : (c : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-    rcases eq_zero_or_one_or_neg_one_of_card_three hK (c : K) with h | h | h
-    · rw [h] at hc3
-      norm_num at hc3
-    · exact h
-    · exfalso
-      rw [h] at hc3
-      apply h2
-      linear_combination -hc3
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [hA, hc1, map_one]
-  rfl
 
 theorem proj_injective_three (hK : Nat.card K = 3) : Function.Injective (proj 3 K) := by
   intro a b h
@@ -101,16 +57,14 @@ theorem l33zM_mul_zM : l33zM K * l33zM K = 1 := by
 
 variable [CharP K 3]
 
-theorem three_eq_zero_of_charP : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-
 theorem l33rM_pow_four : l33rM K * l33rM K * (l33rM K * l33rM K) = l33zM K := by
-  have h3 : (3 : K) = 0 := three_eq_zero_of_charP
+  have h3 : (3 : K) = 0 := Walter.Ree.Hopkins.three_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;> simp [l33rM, l33zM, Matrix.mul_apply, Fin.sum_univ_three] <;>
     first | linear_combination h3 | linear_combination 2 * h3
 
 theorem l33sM_conj : l33sM K * l33rM K * l33sM K = l33rM K * l33rM K * l33rM K := by
-  have h3 : (3 : K) = 0 := three_eq_zero_of_charP
+  have h3 : (3 : K) = 0 := Walter.Ree.Hopkins.three_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;> simp [l33rM, l33sM, Matrix.mul_apply, Fin.sum_univ_three] <;>
     linear_combination -h3
@@ -235,7 +189,7 @@ theorem centralizer_T_l33 (hK : Nat.card K = 3) (x : projectiveSL 3 K)
   have hdet := g.2
   rw [Matrix.det_fin_three, h01, h02, h10, h12, h20, h21, h11] at hdet
   have ha : (g : Matrix (Fin 3) (Fin 3) K) 0 0 ^ 2 = 1 := by
-    rcases eq_zero_or_one_or_neg_one_of_card_three hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with
+    rcases eq_zero_or_one_or_neg_one hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with
       h | h | h
     · rw [h] at hdet
       simp at hdet
@@ -246,7 +200,7 @@ theorem centralizer_T_l33 (hK : Nat.card K = 3) (x : projectiveSL 3 K)
       linear_combination hdet
     rw [ha, one_mul] at this
     exact this
-  rcases eq_zero_or_one_or_neg_one_of_card_three hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with
+  rcases eq_zero_or_one_or_neg_one hK ((g : Matrix (Fin 3) (Fin 3) K) 0 0) with
     h | h | h
   · rw [h] at ha
     norm_num at ha
@@ -344,7 +298,7 @@ theorem inner_of_fix_T_l33 (hK : Nat.card K = 3) (β : MulAut (projectiveSL 3 K)
       rw [hdet] at hu
       exact not_isUnit_zero hu
     have hc : w * a⁻¹ = 1 ∨ w * a⁻¹ = -1 := by
-      rcases eq_zero_or_one_or_neg_one_of_card_three hK (w * a⁻¹) with h | h | h
+      rcases eq_zero_or_one_or_neg_one hK (w * a⁻¹) with h | h | h
       · exact absurd h (mul_ne_zero hw0 (inv_ne_zero ha0))
       · exact Or.inl h
       · exact Or.inr h
@@ -394,7 +348,7 @@ theorem inner_of_fix_T_l33 (hK : Nat.card K = 3) (β : MulAut (projectiveSL 3 K)
     change Matrix.trace (l33rInvM K)ᵀ = Matrix.trace (l33rM K) at htr
     rw [Matrix.trace_transpose] at htr
     simp [l33rInvM, l33rM, Matrix.trace, Fin.sum_univ_three] at htr
-    have h3 : (3 : K) = 0 := three_eq_zero_of_charP
+    have h3 : (3 : K) = 0 := Walter.Ree.Hopkins.three_eq_zero
     exact one_ne_zero (by linear_combination htr + h3)
 
 theorem noFourCentralizing_projectiveSL_three (hK : Nat.card K = 3) :

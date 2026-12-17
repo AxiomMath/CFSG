@@ -12,14 +12,6 @@ open Subgroup Matrix Stage1 CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 variable {G : Type*} [Group G]
 
-theorem lift4_one : lift4 (1 : Mat6) = 1 := by
-  ext i j
-  by_cases h : i = j
-  · subst h
-    simp only [lift4, map_apply, one_apply_eq]
-    rfl
-  · simp [lift4, h]
-
 theorem lift4_zero : lift4 (0 : Mat6) = 0 := by
   ext i j
   simp [lift4]
@@ -33,7 +25,7 @@ theorem lin_wordElt_eq {ε : Eps} {L U Q P : Subgroup G} {a : G} {ψ : V6 → G}
     (hR : RadicalData ε L U Q P a ψ p) (w : List ℕ) (v : V6) :
     lin ψ (wordElt p w) v = toMat 6 6 (wordRows ε w) *ᵥ v := by
   induction w generalizing v with
-  | nil => rw [show wordElt p [] = 1 from rfl, hR.lin_one, wordRows, toMat_id6', one_mulVec]
+  | nil => rw [show wordElt p [] = 1 from rfl, hR.lin_one, wordRows, Stage1.toMat_id6, one_mulVec]
   | cons i w ih =>
     have h : wordElt p (i :: w) = pAt p i * wordElt p w := by
       rw [wordElt, List.map_cons, List.prod_cons]; rfl

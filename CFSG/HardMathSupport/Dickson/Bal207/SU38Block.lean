@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.FCBlock
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38Reduction
 import CFSG.HardMathSupport.Dickson.Bal207.UniFrame
 import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -26,7 +27,7 @@ theorem su38Toral_of_hom {J B : Subgroup X} (hJ : CFSG.Open.IsQuasisimple ↥J)
   have hZ : Subgroup.center (primeFormP h (oneGram E 3)) = ⊥ :=
     CFSG.RankThree.PartOne.KCUnitaryRegular.center_primeFormP_eq_bot h (C := 1)
       CFSG.HardMathSupport.Timmesfeld.LinearRank.isPrimeFormGram_one le_rfl (fun hh => hne hh.2)
-  have hkerZ := ker_eq_center_of_surjective φ hφ hker hZ
+  have hkerZ := exc3_ker_eq_center φ hφ hker hZ
   refine ⟨hJ, ℓ, f, E, inferInstance, h, hℓ, hf, hne, centerQuotientEquivOfHom φ hφ hkerZ, D, hD,
     fun A hA => ?_⟩
   obtain ⟨b, hb, hbB, hc⟩ := hBD A hA

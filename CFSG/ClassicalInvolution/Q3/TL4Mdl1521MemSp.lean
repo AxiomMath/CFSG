@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521Sp
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSp
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSp4SL4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,11 +23,8 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem det_mat_sp (g : StatedSp 2 F) : (mat 2 F g).det = 1 :=
-  CFSG.ComponentClassification.CatLeafProof.det_mat_statedSp_two g
-
 @[expose] noncomputable def spToSL (F : Type) [Field F] : StatedSp 2 F →* SL(4, F) where
-  toFun g := ⟨spMat (mat 2 F g), by rw [Matrix.det_reindex_self]; exact det_mat_sp g⟩
+  toFun g := ⟨spMat (mat 2 F g), by rw [Matrix.det_reindex_self]; exact ComponentClassification.CatLeafProof.det_mat_statedSp_two g⟩
   map_one' := Subtype.ext (by
     show spMat (mat 2 F 1) = 1
     rw [map_one, spMat_one])
@@ -90,7 +90,7 @@ theorem spMat_longBlock_one (X : SL(2, F)) :
 theorem spToSL_longBlock_zero (X : SL(2, F)) :
     spToSL F (longBlock F 2 0 X) = blockSL F 4 2 0 (by norm_num) X := by
   apply Subtype.ext
-  rw [coe_spToSL, spMat_longBlock, WeakCT.coe_blockSL, blockMat_four_zero]
+  rw [coe_spToSL, spMat_longBlock, WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero]
 
 theorem spToSL_longBlock_one (X : SL(2, F)) :
     spToSL F (longBlock F 2 1 X) = blockSL F 4 2 2 (by norm_num) X := by
@@ -144,14 +144,11 @@ theorem spScalars_mul_self [Finite F] (hF : Nat.card F = 3) {z : StatedSp 2 F}
   rw [map_mul, map_one, spMat_mul, spMat_one, ← coe_spToSL, ← Matrix.SpecialLinearGroup.coe_mul,
     h1, Matrix.SpecialLinearGroup.coe_one]
 
-theorem spScalars_le_center : SymplecticHigher.spScalars 2 F ≤ Subgroup.center (StatedSp 2 F) := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq]
-
 theorem spProjToPSL_stdInv [Finite F] (hF : Nat.card F = 3) (S : Finset (Fin 2))
     (hne : SymplecticFlag.proj 2 F (ModelFacts.stdInv F S) ≠ 1) :
     spProjToPSL hF (SymplecticFlag.proj 2 F (ModelFacts.stdInv F S)) =
       LinearFlag.proj 4 F (tSL F) := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   set σ₀ : F := if (0 : Fin 2) ∈ S then -1 else 1 with hσ₀
   set σ₁ : F := if (1 : Fin 2) ∈ S then -1 else 1 with hσ₁
   have hσ0 : σ₀ = 1 ∨ σ₀ = -1 := by rw [hσ₀]; split_ifs <;> simp
@@ -236,7 +233,7 @@ theorem map_blockQ2Sp_swap [Finite F] (hF : Nat.card F = 3) :
 theorem exists_aut_blockQ0Sp [Finite F] (hF : Nat.card F = 3)
     {A : Subgroup (StatedProj (StatedSp 2 F))} (hA : Nonempty (↥A ≃* QuaternionGroup 2)) :
     ∃ φ : MulAut (StatedProj (StatedSp 2 F)), A.map φ.toMonoidHom = blockQ0Sp F := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   obtain ⟨z, a, b, ha, hb, hz1, -, haz, hbz, hab, hall⟩ := quat_rel hA
   obtain ⟨g, rfl⟩ := SymplecticHigher.proj_surjective (r := 2) (K := F) a
   obtain ⟨g', rfl⟩ := SymplecticHigher.proj_surjective (r := 2) (K := F) b
@@ -281,7 +278,7 @@ theorem exists_aut_blockQ0Sp [Finite F] (hF : Nat.card F = 3)
     · exact hsq _ (by rw [← map_mul, hy2])
   have hcard : Nat.card (A.map c.toMonoidHom) = 8 := by
     rw [Subgroup.card_map_of_injective (f := c.toMonoidHom) c.injective, card_of_quat hA]
-  rcases le_or_le_of_forall_mem hall₂ with hle | hle
+  rcases le_or_le_of_forall_mem_or hall₂ with hle | hle
   · exact ⟨c, Subgroup.eq_of_le_of_card_ge hle (by rw [card_blockQ0Sp hF, hcard])⟩
   · have hA2 := Subgroup.eq_of_le_of_card_ge hle (by rw [card_blockQ2Sp hF, hcard])
     refine ⟨MulAut.conj (SymplecticFlag.proj 2 F (SymplecticCoverFour.weylD F)) * c, ?_⟩
@@ -323,8 +320,8 @@ theorem eq_blockQ2Sp_of_comm [Finite F] (hF : Nat.card F = 3)
 theorem mul_self_eq_one_of_comm_blockQ2 [Finite F] (hF : Nat.card F = 3)
     {w : LinearFlag.projectiveSL 4 F} (hw : w ∈ blockQ2 F)
     (hc : ∀ x ∈ blockQ2 F, w * x = x * w) : w * w = 1 := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨W, -, rfl⟩ := hw
   set Wb : SL(4, F) := blockSL F 4 2 2 (by norm_num) W with hWb
   have hc' : ∀ x ∈ blockQ2 F, LinearFlag.proj 4 F Wb * x = x * LinearFlag.proj 4 F Wb := hc

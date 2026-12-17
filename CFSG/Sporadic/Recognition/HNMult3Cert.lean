@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.HNMult3
 public import Certificates.Certificate26963
 public import CFSG.Sporadic.HN
+import Certificates.Kernel.CosetCC.C26963Glue
 
 public section
 
@@ -20,13 +21,9 @@ theorem hn3_card_ge_of_certificate :
     58320 ≤ Nat.card Nsub :=
   (Certificates.certificate26963.1 : _ ∧ _).2
 
-theorem hn3_cover_of_certificate :
-    Finite (PG 3 hn3Cover) ∧ Nat.card (PG 3 hn3Cover) ≤ 58320 :=
-  Certificates.certificate26963.2
-
 theorem factorization_card_HN_three : (Nat.factorization 273030912000000) 3 = 6 := by
   rw [show 273030912000000 = 3 ^ 6 * (2 ^ 14 * 5 ^ 6 * 7 * 11 * 19) by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -58,7 +55,7 @@ theorem ker_eq_bot_of_certificate
     rw [hJcard, factorization_card_HN_three] at h1
     exact h1
   have := ker_eq_bot_of_hn3 hn3_rels_of_certificate hn3_card_ge_of_certificate
-    hn3_cover_of_certificate ι hNle hsyl (hker ▸ hC) (hker ▸ hp)
+    CertificateChecks.KernelC26963.card_hn3Cover_le ι hNle hsyl (hker ▸ hC) (hker ▸ hp)
   rwa [hker] at this
 
 end CFSG.Sporadic.Recognition.HNMult3

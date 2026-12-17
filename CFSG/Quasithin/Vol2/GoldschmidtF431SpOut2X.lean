@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Frob
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -51,7 +52,7 @@ theorem card_abelian_le_of_noninvolution {A : Subgroup (antiSp F)} (hAU : A ≤ 
   have had : a * d ≠ 0 := by
     intro h
     apply hx2
-    rw [h, show a ^ 2 * d = a * (a * d) by ring, h, mul_zero, uElt_zero_eq_one]
+    rw [h, show a ^ 2 * d = a * (a * d) by ring, h, mul_zero, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
   have ha : a ≠ 0 := left_ne_zero_of_mul had
   have hd : d ≠ 0 := right_ne_zero_of_mul had
   let f : A → Bool × F × F := fun y =>
@@ -310,12 +311,6 @@ theorem frobAut_pow_rootCoord (i : Axis) (s : ℕ) (x : F) :
   | succ s ih =>
     rw [pow_succ', MulAut.mul_apply, ih, frobAut_rootCoord, ← pow_mul, ← pow_succ]
 
-omit [Finite F] in
-theorem eq_of_sq_eq_one {x : F} (hx : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have : (x - 1) ^ 2 = 0 := by linear_combination hx - (x - 1) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp this)
-
 theorem frobAut_pow_eq_one_of_fix {s : ℕ} (h : ∀ x : F, x ^ 2 ^ s = x) : frobAut F ^ s = 1 := by
   refine MulEquiv.ext fun g => ?_
   apply mat_ext
@@ -339,7 +334,7 @@ theorem frobAut_pow_eq_one_of_torus {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 
     intro x
     have hz : rootCoord F (axisOf j) x ∈ centerOf (antiUnipotent F) :=
       rootU_le_center j (hS.coord_mem x)
-    exact (mem_centerOf_iff.mp hz).2 u hu
+    exact (A1c.mem_centerOf_iff.mp hz).2 u hu
   have key : ∀ μ : Fˣ, μ ^ 2 ^ s = μ := by
     intro μ
     set ν : Fˣ := μ ^ 2 ^ s with hν
@@ -373,11 +368,11 @@ theorem frobAut_pow_eq_one_of_torus {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 
     have h6 : w * rootCoord F (axisOf j) 1 * w⁻¹ = rootCoord F (axisOf j) 1 := by
       rw [← hz1, mul_inv_cancel_right]
     have h7 : (μ : F) ^ 2 * e = 1 :=
-      rootCoord_injective' (axisOf j) (h5.symm.trans h6)
+      RonanE611.Sp4X.rootCoord_injective (axisOf j) (h5.symm.trans h6)
     have h8 : ((μ : F) * ((ν⁻¹ : Fˣ) : F)) ^ 2 = 1 := by
       rw [mul_pow]
       simpa [he] using h7
-    have h9 := eq_of_sq_eq_one h8
+    have h9 := eq_one_of_sq_eq_one h8
     have h10 : (μ : F) = (ν : F) := by
       rw [Units.val_inv_eq_inv_val] at h9
       exact (mul_inv_eq_one₀ ν.ne_zero).mp h9

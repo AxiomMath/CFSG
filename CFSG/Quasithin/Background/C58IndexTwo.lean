@@ -10,13 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem le_of_isPGroup_of_normal [Finite G] {S N P : Subgroup G} (hS : IsSylowTwoOf S N)
-    (hSn : N ≤ normalizer (S : Set G)) (hPN : P ≤ N) (hP : IsPGroup 2 P) : P ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPS : IsPGroup 2 ↥(P ⊔ S) := hP.to_sup_of_normal_right' hS.2.1 (hPN.trans hSn)
-  have hmax := (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 (P ⊔ S) (sup_le hPN hS.1) hPS le_sup_right
-  exact le_sup_left.trans hmax
-
 theorem exists_index_two [Finite G] {Y T T₁ : Subgroup G} (hTY : IsSylowTwoOf T Y)
     (hT₁T : T₁ ≤ T) (hidx : T₁.relIndex T = 2) (hYN : Y ≤ normalizer (T₁ : Set G)) :
     ∃ N₁ : Subgroup G, N₁ ≤ Y ∧ Y ≤ normalizer (N₁ : Set G) ∧ T₁ ≤ N₁ ∧

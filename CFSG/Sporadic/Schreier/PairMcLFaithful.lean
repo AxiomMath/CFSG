@@ -12,10 +12,9 @@ public meta import Certificates.Data.CFSGNative.F3.Sep
 public meta import Certificates.Data.CFSGNative.McL.Certificate
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 import CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate2240
 public import CFSG.Sporadic.Schreier.PairMcLFaithfulInputs
 public import Certificates.Certificate2244
-public import Certificates.Certificate3170
+import Certificates.Kernel.SporSch.Pair.McLFaith
 
 public noncomputable section
 
@@ -24,11 +23,6 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairNative CFSG.Sporadic.J1 CFSG.Sporadic.J1.Native Matrix
   CFSG.F3.Native
-
-theorem mcl_faithful_check :
-    mclFaithfulWith mclVectors mclStrongArrs CFSG.Sporadic.McL.Native.matA
-      CFSG.Sporadic.McL.Native.matB = true :=
-  Certificates.certificate2244
 
 @[expose] def mclBasisMat : List (List ℕ) := mclBasisMatWith mclVectors
 
@@ -43,7 +37,7 @@ theorem mcl_faithful_parts :
       (vOfList 21 mclVectors[(mclStrongArrs[1]!)[i]!]!) = true) ∧
     CFSG.Sporadic.J1.Native.wfM 21 mclBasisInv = true ∧
     mulL 3 21 mclBasisInv mclBasisMat = idL 21 := by
-  have h := mcl_faithful_check
+  have h := CertificateChecks.KernelSporSch.PMcLFaith.facts
   unfold mclFaithfulWith at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -154,8 +148,8 @@ theorem mclC_mul_inv : mclC * toM 3 21 mclBasisInv = 1 :=
 
 @[expose] def mclCEquiv : (Fin 21 → ZMod 3) ≃ₗ[ZMod 3] (Fin 21 → ZMod 3) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' mclC) (Matrix.toLin' (toM 3 21 mclBasisInv))
-    (by rw [← Matrix.toLin'_mul, mclC_mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, mclC_left_inv, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, mclC_mul_inv, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, mclC_left_inv, Matrix.mulVecLin_one])
 
 @[expose] def mclBasis : Module.Basis (Fin 21) (ZMod 3) (Fin 21 → ZMod 3) :=
   (Pi.basisFun (ZMod 3) (Fin 21)).map mclCEquiv
@@ -163,7 +157,7 @@ theorem mclC_mul_inv : mclC * toM 3 21 mclBasisInv = 1 :=
 theorem mclBasis_apply (k : Fin 21) : mclBasis k = mclVec (mclBasisIdx.getD k 0) := by
   rw [mclBasis, Module.Basis.map_apply, Pi.basisFun_apply, ← mclC_col]
   show Matrix.toLin' mclC (Pi.single k 1) = _
-  rw [Matrix.toLin'_apply, mulVec_single_one]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_single_one]
   rfl
 
 @[expose] def mclFam (i : Fin 275) : Fin 21 → ZMod 3 := mclVec i
@@ -192,9 +186,6 @@ theorem closure_mclSeedsJ : Subgroup.closure (Set.range mclSeedsJ) = ⊤ := by
   rw [range_mclSeedsJ]
   exact CFSG.Sporadic.McL.closure_ab
 
-theorem mcl_smul_def (g : CFSG.Sporadic.McL.J) (v : Fin 21 → ZMod 3) :
-    g • v = CFSG.Sporadic.McL.mat g *ᵥ v := rfl
-
 theorem mclMat_a : CFSG.Sporadic.McL.mat CFSG.Sporadic.McL.a = CFSG.Sporadic.McL.mA := rfl
 
 theorem mclMat_b : CFSG.Sporadic.McL.mat CFSG.Sporadic.McL.b = CFSG.Sporadic.McL.mB := rfl
@@ -208,7 +199,7 @@ theorem mclGenPerms_mk (k : ℕ) (h : k < 2) : mclGenPerms ⟨k, h⟩ = mclGen k
 theorem mclSeedsJ_smul (k : Fin 2) (i : Fin 275) :
     mclSeedsJ k • mclFam i = mclFam (mclGenPerms k i) := by
   obtain ⟨k, hk⟩ := k
-  rw [mclGenPerms_mk, mcl_smul_def]
+  rw [mclGenPerms_mk, McL.smul_vec]
   rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl
   · rw [mclSeedsJ_mk0, mclMat_a]
     exact (mcl_seed_mulVec i).1
@@ -221,7 +212,7 @@ theorem mcl_fix (g : CFSG.Sporadic.McL.J) (hg : ∀ i, g • mclFam i = mclFam i
   refine eq_one_of_fix_cols (CFSG.Sporadic.McL.mat g) mclC _ mclC_left_inv fun k => ?_
   rw [mclC_col]
   have := hg ⟨_, mclBasisIdx_lt k⟩
-  rw [mcl_smul_def] at this
+  rw [McL.smul_vec] at this
   exact this
 
 theorem mcl_smul_mem : ∀ g : CFSG.Sporadic.McL.J, ∀ i, g • mclFam i ∈ Set.range mclFam :=
@@ -262,7 +253,7 @@ theorem mclVec_permEquiv (u : Blueprint.NativeSporadic.McL) (i : Fin 275) :
     mclVec ((mclPermEquiv u : Equiv.Perm (Fin 275)) i) = u.val.val *ᵥ mclVec i := by
   rw [mclPermEquiv_apply]
   have := familyPerm_apply mclFam_injective mcl_smul_mem (mclMatEquiv u) i
-  rw [mcl_smul_def, mclMatEquiv_val] at this
+  rw [McL.smul_vec, mclMatEquiv_val] at this
   exact this
 
 @[expose] def mclSeedA : Blueprint.NativeSporadic.McL := mclMatEquiv.symm CFSG.Sporadic.McL.a

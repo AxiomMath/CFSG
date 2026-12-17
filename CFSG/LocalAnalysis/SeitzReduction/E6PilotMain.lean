@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainSetup
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -103,7 +104,7 @@ theorem false_of_e6Work_of_inputs (hGLS : GLS3OddLieAutComponentsInput)
     [Field K₂] [Finite K₂] [CharP K₂ 2] {σ : K₂ ≃+* K₂} {f : ℕ} (hq : QuadraticFrobenius K₂ σ f)
     (e : L ≃* adjointGroup .E6 (fixSubfield σ)) {t : G} (hw : F4Work L (fixSubfield σ) t f) :
     False := by
-  have : CharP (fixSubfield σ) 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP (fixSubfield σ) 2 := charTwo_of_natCard_eq_two_pow hw.card_eq
   rcases Nat.lt_or_ge f 2 with hf1 | hf2
   · obtain rfl : f = 1 := by have := hw.one_le; omega
     exact false_of_two hGLS hXodd hSpor h2p h2r hw e

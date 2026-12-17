@@ -61,29 +61,29 @@ theorem coe_inv_wEl :
     (((wEl hF)⁻¹ : StatedSU 3 3 F) : GL (Fin 3) F).val = ((wM F).map (· ^ 3))ᵀ := rfl
 
 theorem wEl_mul_self : wEl hF * wEl hF = 1 := by
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_wEl, Subgroup.coe_one, Units.val_one]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_wEl, Subgroup.coe_one, Units.val_one]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem wEl_inv : (wEl hF)⁻¹ = wEl hF := inv_eq_of_mul_eq_one_right wEl_mul_self
 
 theorem sEl_mul_tEl_comm : sEl hF d * tEl hF d = tEl hF d * sEl hF d := by
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_sEl, coe_tEl]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_sEl, coe_tEl]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [sM, tM, Matrix.mul_apply, Fin.sum_univ_three]
 
 theorem wEl_conj_sEl : (wEl hF)⁻¹ * sEl hF d * wEl hF = tEl hF d := by
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_inv_wEl, coe_sEl, coe_wEl, coe_tEl]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_inv_wEl, coe_sEl, coe_wEl, coe_tEl]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, sM, tM, Matrix.mul_apply, Fin.sum_univ_three]
   norm_num
 
 theorem wEl_conj_tEl : (wEl hF)⁻¹ * tEl hF d * wEl hF = sEl hF d := by
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, coe_inv_wEl, coe_tEl, coe_wEl, coe_sEl]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_inv_wEl, coe_tEl, coe_wEl, coe_sEl]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [wM, sM, tM, Matrix.mul_apply, Fin.sum_univ_three]
   norm_num
@@ -164,8 +164,8 @@ theorem tau0_matrix : ((tau0 hF : StatedSU 3 3 F) : GL (Fin 3) F).val = diagonal
 theorem sq_sEl_tEl : (sEl hF d * tEl hF d) ^ 2 = tau0 hF := by
   have hi := d.sq
   have h3 := d.three
-  apply eq_of_matrix
-  rw [pow_two, coe_mul_matrix, coe_mul_matrix, coe_sEl, coe_tEl, tau0_matrix]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [pow_two, AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_sEl, coe_tEl, tau0_matrix]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [sM, tM, Matrix.mul_apply, Fin.sum_univ_three] <;> grind
@@ -179,8 +179,8 @@ theorem S0_le_centralizer_tau0 : S0 hF d ≤ Subgroup.centralizer {tau0 hF} := b
   intro g hg
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, tau0_matrix]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, tau0_matrix]
   rcases hg with rfl | rfl | rfl
   · rw [coe_sEl]
     ext a b
@@ -213,7 +213,7 @@ theorem K1_le_canK1 : K1 hF ≤ canK1 (S0 hF d) := by
   have hs : ((z : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) * diagonal ![-d.i, d.i, 1] =
       diagonal ![-d.i, d.i, 1] * ((z : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) := by
     have := congrArg (fun g : StatedSU 3 3 F => ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) hzs
-    simp only [coe_mul_matrix, coe_sEl, sM_eq_diagonal] at this
+    simp only [AGLEmbedding.BlockCyc.coe_statedSU_mul, coe_sEl, sM_eq_diagonal] at this
     exact this.symm
   obtain ⟨h01, h02, h10, h12, h20, h21⟩ :=
     offdiag_zero_of_commute_diagonal (neg_i_ne_i d) (neg_i_ne_one d) (i_ne_one d) hs
@@ -223,8 +223,8 @@ theorem K1_le_canK1 : K1 hF ≤ canK1 (S0 hF d) := by
       ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) 1 2) hzw
     simp [coe_wEl, wM, Matrix.mul_apply, Fin.sum_univ_three, h10, h12] at this
     exact this.symm
-  apply eq_of_matrix
-  rw [coe_mul_matrix, coe_mul_matrix, hgA]
+  apply AGLEmbedding.BlockCyc.ext_statedSU
+  rw [AGLEmbedding.BlockCyc.coe_statedSU_mul, AGLEmbedding.BlockCyc.coe_statedSU_mul, hgA]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [blk, Matrix.mul_apply, Fin.sum_univ_three, h01, h02, h10, h12, h20, h21, hw, mul_comm]

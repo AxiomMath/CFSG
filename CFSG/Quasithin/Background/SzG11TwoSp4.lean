@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SzG11TwoSp4Abs
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

@@ -28,11 +28,6 @@ theorem Ez_le_of_card {K : Type} [Group K] [Finite K] (a : K) {M : Subgroup K}
     _ ≤ ⁅D, D⁆ := Subgroup.commutator_mono hPD hPD
     _ = M := hMeq.symm
 
-theorem commutator_subgroupOf_self {G : Type} [Group G] {L' M : Subgroup G} (hM : M ≤ L')
-    (hMp : ⁅M, M⁆ = M) : ⁅M.subgroupOf L', M.subgroupOf L'⁆ = M.subgroupOf L' := by
-  apply Subgroup.map_injective L'.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hM, hMp]
-
 theorem sl3_gen {G : Type} [Group G] [Finite G] {L' M₁ M₂ : Subgroup G} {a b : G}
     (hL : Nonempty (SL(3, ZMod 5) ≃* ↥L')) (ha : a ∈ L') (hb : b ∈ L')
     (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) (hab : a ≠ b) (hc : a * b = b * a)
@@ -56,7 +51,7 @@ theorem sl3_gen {G : Type} [Group G] [Finite G] {L' M₁ M₂ : Subgroup G} {a b
       (hMc : ∀ m ∈ M, m * (c : G) = (c : G) * m) (F : Type) [Field F] [Finite F] (hF : Nat.card F = 5)
       (e : SL(2, F) ≃* ↥M), Ez c ≤ M.subgroupOf L' := by
     intro c hc2 M hM hMp hMc F _ _ hF e
-    refine Ez_le_of_card c ?_ (commutator_subgroupOf_self hM hMp) ?_
+    refine Ez_le_of_card c ?_ (commutator_subgroupOf_eq_of_commutator_eq hM hMp) ?_
     · intro x hx
       rw [Subgroup.mem_centralizer_singleton_iff]
       have := hMc (x : G) hx

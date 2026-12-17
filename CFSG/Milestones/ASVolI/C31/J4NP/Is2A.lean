@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C31.J4NP.Is2AFix
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Sporadic.J4.QT2LocCntMainBase
+import CFSG.Sporadic.J4.QTOutChar
 
 public section
 
@@ -13,8 +15,6 @@ open CFSG.Quasithin.J4Loc (z0)
 
 theorem burnsideJ4NP_orbits_eq : orbits = [orbits.getD 0 (1, [], []), orbits.getD 1 (3, [], [])] :=
   rfl
-
-theorem burnsideJ4NP_orbit_root_zero : (orbits.getD 0 (1, [], [])).1 = 1 := rfl
 
 theorem burnsideJ4NP_orbit_root_one : (orbits.getD 1 (3, [], [])).1 = 3 := rfl
 
@@ -39,13 +39,6 @@ theorem burnsideJ4NP_isConj_eta_three (hF : J4Facts) {n : ℕ}
   have h := eta_conj_orbit hF ho hp
   rwa [burnsideJ4NP_orbit_root_one] at h
 
-theorem burnsideJ4NP_mem_zMasks_1131 :
-    (1131 : ℕ) ∈ zMasks := by
-  rcases burnsideJ4NP_mem_zMasks_or_isConj j4Facts (n := 1131) (by norm_num) (by norm_num) with
-    h | h
-  · exact h
-  · exact absurd h burnsideJ4NP_not_isConj_eta_one_z0
-
 theorem burnsideJ4NP_isConj_z0_iff
     {n : ℕ} (hn : n < 2048) (hn0 : n ≠ 0) :
     IsConj (eta uJ 11 n) z0 ↔ n ∈ zMasks := by
@@ -57,12 +50,7 @@ theorem burnsideJ4NP_isConj_z0_iff
     · exact absurd (h1.trans h) burnsideJ4NP_not_isConj_eta_one_z0
   · intro h
     exact (burnsideJ4NP_isConj_eta_three hF h).symm.trans
-      (burnsideJ4NP_isConj_eta_three hF burnsideJ4NP_mem_zMasks_1131)
-
-theorem burnsideJ4NP_Kel_zero : Kel 0 = 1 := by
-  unfold Kel
-  rw [show pcSeq 0 = [] by decide]
-  rfl
+      (burnsideJ4NP_isConj_eta_three hF QT2.mem_zMasks_1131)
 
 theorem burnsideJ4NP_tabE_zero : tabE 0 = idT := by
   unfold tabE
@@ -247,7 +235,7 @@ theorem burnsideJ4NP_is2A_iff_coord
   have hF := j4Facts
   by_cases he0 : e = 0
   · subst he0
-    rw [burnsideJ4NP_Kel_zero, mul_one] at hne ⊢
+    rw [QT.Kel_zero, mul_one] at hne ⊢
     have hc0 : c ≠ 0 := fun h => hne (by rw [h, eta_zero])
     rw [burnsideJ4NP_isConj_z0_iff hc hc0, burnsideJ4NP_is2APc, ite_eq_left rfl,
       List.contains_iff_mem]

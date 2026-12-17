@@ -8,6 +8,10 @@ import CFSG.GroupTheory.SuzukiTwoGroups
 import CFSG.CharacterTheory.Semidihedral.CharacteristicSL2LayerSylow
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -68,14 +72,14 @@ theorem higman_data (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
         Nat.card (⁅(S : Subgroup G), (S : Subgroup G)⁆ : Subgroup G) = 64) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hD
-  have hDS : D ≤ S := commutator_self_le _
+  have hDS : D ≤ S := sd_commutator_self_le _
   have hDp : IsPGroup 2 D := S.isPGroup.to_le hDS
   have hSA := le_centralizer hset h4
   obtain ⟨a, ha, ha1⟩ := exists_mem_ne_one hset
   obtain ⟨x, hxS, hxaA, hxa⟩ := exists_mem_normalizer_sylow hset h4 ha ha1
   have hxA : x ∈ Subgroup.normalizer (A : Set G) := normalizer_le_normalizer hset hxS
   have hxC : x ∉ Subgroup.centralizer (A : Set G) := fun h => hxa (by
-    have := conj_eq_of_mem_centralizer (Subgroup.inv_mem _ h) ha
+    have := pg1_cen_le (Subgroup.inv_mem _ h) ha
     simpa using this)
   have hxD : x ∈ Subgroup.normalizer (D : Set G) := mem_normalizer_commutator hxS
   set φ : MulAut D := D.normalizerMonoidHom ⟨x, hxD⟩ with hφ
@@ -95,7 +99,7 @@ theorem higman_data (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     obtain ⟨hyA, hy1⟩ := hinv y hy
     obtain ⟨hy'A, hy'1⟩ := hinv y' hy'
     obtain ⟨hne, hsq⟩ := conj_conj_eq_mul hset h4 hxA hxC hyA hy1
-    rcases mem_four hset.elem h4 hyA (conj_mem hxA hyA) hy'A hy1 (conj_ne_one hy1)
+    rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 hyA (conj_mem_of_norm hxA hyA) hy'A hy1 (LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hy1)
       (Ne.symm hne) with h | h | h | h
     · exact absurd h hy'1
     · exact ⟨1, Subgroup.one_mem _, Subtype.ext (by rw [h]; rfl)⟩
@@ -110,7 +114,7 @@ theorem higman_data (hset : GoldSetting G S A) (h4 : Nat.card A = 4)
     exact orderOf_eq_prime (hset.elem.2 c hc) hc1
   have hsuz : CFSG.GroupTheory.IsSuzukiTwoGroup D :=
     ⟨inferInstance, hDp, hnab, ⟨⟨a, hAD ha⟩, ⟨x⁻¹ * a * x, hAD hxaA⟩, hord a ha ha1 _,
-      hord _ hxaA (by simpa using conj_ne_one (n := x⁻¹) ha1) _, hab⟩,
+      hord _ hxaA (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1) _, hab⟩,
       Subgroup.zpowers φ, inferInstance, htrans⟩
   obtain ⟨hΩZ, -, -, -, n, -, hcardZ, hexpD, -, hcardD⟩ := hsuz.higman
   have hall : ∀ y : D, y ^ 2 = 1 → y ∈ Subgroup.center D := fun y hy => by

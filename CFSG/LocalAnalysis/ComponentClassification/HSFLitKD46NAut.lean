@@ -97,10 +97,6 @@ theorem exists_setup (H : Hyp S R) : ∃ ε : Fin 2, (ε = 0 ↔ I.CaseI) ∧
       funext hn), ((ind_cls ε a b c σ₁ h₁ σ₂ h₂).resolve_left h12) p q s', hn 2, ← ofAdd_add,
       add_comm]
 
-theorem lin_bas_self (p : V4) : lin bas p = p := by
-  obtain ⟨a, b, c, d⟩ := p
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> rfl
-
 theorem ker_prod (H : Hyp S R) (ε : Fin 2)
     (hcl : ∀ n : normalizer (I.E : Set X), ∃ a b c : Fin 2, ∃ σ₁ ∈ three, ∃ σ₂ ∈ three,
       σ₁ ≠ σ₂ ∧ ∀ i, I.μ n (bas i) = HSFLit.cls ε a b c σ₁ σ₂ i) :
@@ -128,7 +124,7 @@ theorem ker_prod (H : Hyp S R) (ε : Fin 2)
     have hμ : ∀ i, I.μ n (bas i) = bas i := (I.μ_eq_id_iff n).mpr hn
     have hcols : (fun i => I.μ n (bas i)) = bas := funext hμ
     refine ⟨Equiv.ext fun j => ?_, ?_⟩
-    · rw [I.blockHom_apply, I.μ_eq_lin, hcols, lin_bas_self]
+    · rw [I.blockHom_apply, I.μ_eq_lin, hcols, CFSG.ComponentClassification.HSFLit.A7Base.Inst.lin_bas_self]
       rfl
     · show Multiplicative.ofAdd (ind ε (I.μ n (bas 2))) = 1
       rw [hμ 2]

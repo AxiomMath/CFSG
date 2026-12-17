@@ -24,3 +24,17 @@ instance fact_prime_eleven : Fact (Nat.Prime 11) := ⟨by norm_num⟩
 instance fact_prime_seventeen : Fact (Nat.Prime 17) := ⟨by norm_num⟩
 
 end CFSG.Foundations
+
+end
+
+namespace CFSG.StandardType
+
+public theorem l04fHL5_not_both {n : ℕ} (h1 : 3 ∣ 2 ^ n - 1) (h2 : 3 ∣ 2 ^ n + 1) : False := by
+  have h2' : 3 ∣ 2 := by
+    have hsub : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h2 h1
+    have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
+      have := Nat.one_le_two_pow (n := n); omega
+    rwa [heq] at hsub
+  norm_num at h2'
+
+end CFSG.StandardType

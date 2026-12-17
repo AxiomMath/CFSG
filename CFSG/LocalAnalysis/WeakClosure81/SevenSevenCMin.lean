@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCFixB
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -37,24 +38,6 @@ private def seven_seven_c_min_chain (S X : Subgroup G) : ℕ → Subgroup G
   | 0 => S
   | n + 1 => ⁅seven_seven_c_min_chain S X n, X⁆
 
-private theorem seven_seven_c_min_normalizer_commutator {S X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (S : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅S, X⁆ : Subgroup G) : Set G) := by
-  have hXX : X ≤ Subgroup.normalizer (X : Set G) :=
-    Subgroup.le_normalizer_iff.mpr fun y hy z hz => X.mul_mem (X.mul_mem hy hz) (X.inv_mem hy)
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq,
-    Subgroup.map_commutator (H₁ := S) (H₂ := X) (f := (MulAut.conj x : G →* G)),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hX hx),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hXX hx)]
-
-private theorem seven_seven_c_min_commutator_le {S X : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (S : Set G)) : ⁅S, X⁆ ≤ S :=
-  Subgroup.commutator_le.mpr fun s hs x hx => by
-    rw [commutatorElement_def]
-    rw [show s * x * s⁻¹ * x⁻¹ = s * (x * s⁻¹ * x⁻¹) by group]
-    exact S.mul_mem hs ((Subgroup.mem_normalizer_iff.mp (hX hx) s⁻¹).mp (S.inv_mem hs))
-
 private theorem seven_seven_c_min_chain_shrink [Finite G] (S X : Subgroup G)
     (hX : X ≤ Subgroup.normalizer (S : Set G)) :
     (∀ n, X ≤ Subgroup.normalizer (seven_seven_c_min_chain S X n : Set G)) ∧
@@ -63,8 +46,8 @@ private theorem seven_seven_c_min_chain_shrink [Finite G] (S X : Subgroup G)
     intro n
     induction n with
     | zero => exact hX
-    | succ n ih => exact seven_seven_c_min_normalizer_commutator ih
-  exact ⟨hnorm, fun n => seven_seven_c_min_commutator_le (hnorm n)⟩
+    | succ n ih => exact normalizer_commutator_of_normalizes ih
+  exact ⟨hnorm, fun n => commutator_le_left_of_le_normalizer (hnorm n)⟩
 
 private theorem seven_seven_c_min_chain_stabilizes [Finite G] (S X : Subgroup G)
     (hX : X ≤ Subgroup.normalizer (S : Set G)) :
@@ -109,11 +92,6 @@ private theorem seven_seven_c_min_commutator_mem_normalizer {I : Subgroup G} {a 
   rw [show a * x * a⁻¹ * x⁻¹ = a * (x * a⁻¹ * x⁻¹) by group]
   exact I.mul_mem ha ((Subgroup.mem_normalizer_iff.mp hx a⁻¹).mp (I.inv_mem ha))
 
-private theorem seven_seven_c_min_inv_eq_self {I : Subgroup G} (hI : IsElemAbelian 2 I)
-    {a : G} (ha : a ∈ I) : a⁻¹ = a := by
-  apply inv_eq_of_mul_eq_one_right
-  simpa [pow_two] using hI.2 a ha
-
 private def seven_seven_c_min_T {I : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (I : Set G)) : ↥I → ↥I :=
   fun a => ⟨⁅(a : G), x⁆, seven_seven_c_min_commutator_mem_normalizer hx a.2⟩
@@ -127,18 +105,12 @@ private def seven_seven_c_min_conjHom {I : Subgroup G} {x : G}
     simp only [Subgroup.coe_mul]
     group
 
-private theorem seven_seven_c_min_sq_eq_one {I : Subgroup G} (hI : IsElemAbelian 2 I)
-    (u : ↥I) : u * u = 1 := by
-  ext
-  rw [Subgroup.coe_mul, Subgroup.coe_one]
-  simpa [pow_two] using hI.2 (u : G) u.2
-
 private theorem seven_seven_c_min_T_eq_mul {I : Subgroup G} (hI : IsElemAbelian 2 I)
     {x : G} (hx : x ∈ Subgroup.normalizer (I : Set G)) (a : ↥I) :
     seven_seven_c_min_T hx a = a * seven_seven_c_min_conjHom hx a := by
   ext
   show ⁅(a : G), x⁆ = (a : G) * (x * (a : G) * x⁻¹)
-  rw [commutatorElement_def, seven_seven_c_min_inv_eq_self hI a.2]
+  rw [commutatorElement_def, OddStandard.SmallF3.Omega.local_u_inv hI a.2]
   group
 
 private theorem seven_seven_c_min_conjHom_iter {I : Subgroup G} {x : G}
@@ -195,7 +167,7 @@ private theorem seven_seven_c_min_T_iter {I : Subgroup G} (hI : IsElemAbelian 2 
       rw [hL, hR, hstep]
       have hu : ((seven_seven_c_min_conjHom hx)^[2 ^ s]) a *
           ((seven_seven_c_min_conjHom hx)^[2 ^ s]) a = 1 :=
-        seven_seven_c_min_sq_eq_one hI _
+        UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one hI _
       calc (a * ((seven_seven_c_min_conjHom hx)^[2 ^ s]) a) *
             (((seven_seven_c_min_conjHom hx)^[2 ^ s]) a *
               ((seven_seven_c_min_conjHom hx)^[2 ^ s])
@@ -218,7 +190,7 @@ theorem exists_commutator_eq_of_not_isPGroup [Finite G] {I X : Subgroup G}
     intro n
     induction n with
     | zero => exact le_rfl
-    | succ n ih => exact (seven_seven_c_min_commutator_le (hnorm n)).trans ih
+    | succ n ih => exact (commutator_le_left_of_le_normalizer (hnorm n)).trans ih
   refine ⟨seven_seven_c_min_chain I X m, hleI m, hnorm m, ?_, ?_⟩
   · rw [← show seven_seven_c_min_chain I X (m + 1) =
         ⁅seven_seven_c_min_chain I X m, X⁆ from rfl]
@@ -257,7 +229,7 @@ theorem exists_commutator_eq_of_not_isPGroup [Finite G] {I X : Subgroup G}
           rw [h3] at hconj
           rw [← hconj]
           simp only [Subgroup.coe_inv]
-          exact seven_seven_c_min_inv_eq_self hI ha
+          exact OddStandard.SmallF3.Omega.local_u_inv hI ha
         exact (mul_inv_eq_iff_eq_mul.mp h4).symm
       have hmemC : (y : G) ^ (2 ^ m) ∈
           (X ⊓ Subgroup.centralizer (I : Set G) : Subgroup G) :=
@@ -386,13 +358,6 @@ variable {G : Type} [Group G] [Finite G]
 
 variable {V H E J V₁ V₂ V₃ A B : Subgroup G}
 
-omit [Finite G] in
-theorem centralizer_iSub_le_pCoreOf [Finite G] {V H E : Subgroup G} (h : Hyp711 V H E) :
-    kSub V H E ⊓ Subgroup.centralizer (iSub V H E : Set G) ≤ pCoreOf 2 (kSub V H E) := by
-  have h4 := seven_four h.elemAbelian h.ti h.abelian h.le h.normal h.omega_le
-  have hodd : CFSG.QuasithinUnique.oddCoreIn (kSub V H E) = ⊥ := h.oddCore
-  rwa [hodd, sup_bot_eq] at h4
-
 theorem eq_or_eq_of_sevenSevenMinimal (h : Hyp73 V H E J) (hc : SevenSevenCfg V H E V₁ V₂ V₃)
     (hA : SevenSevenMinimal V H E V₁ V₂ V₃ A)
     (hB : B = A ⊓ Subgroup.centralizer ((V₁ ⊔ V₂ ⊔ V₃ : Subgroup G) : Set G)) :
@@ -424,7 +389,7 @@ theorem eq_or_eq_of_sevenSevenMinimal (h : Hyp73 V H E J) (hc : SevenSevenCfg V 
       induction n with
       | zero => exact le_rfl
       | succ n ih =>
-          exact (seven_seven_c_min_commutator_le (hnorm n)).trans ih
+          exact (commutator_le_left_of_le_normalizer (hnorm n)).trans ih
     by_cases hTbot : seven_seven_c_min_chain S (V₁ ⊔ V₂ ⊔ V₃) m = ⊥
     ·
       have hex : ∃ j, seven_seven_c_min_chain S (V₁ ⊔ V₂ ⊔ V₃) j ≤ B :=
@@ -506,7 +471,7 @@ theorem commutator_le_inf_centralizer_of_sevenSevenMinimal (h : Hyp73 V H E J)
   have hIea : IsElemAbelian 2 (iSub V H E) :=
     seven_two_iSub_isElemAbelian_uncond h.elemAbelian h.ti h.abelian h.omega_le
   have hAea : IsElemAbelian 2 A := hIea.mono hA.le_iSub
-  have hA2 : IsPGroup 2 ↥A := CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hAea
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem hAea
   have hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a :=
     seven_seven_c_fix_b_mul_comm_of_le_iSub h hA.le_iSub
   have hXA : X ≤ Subgroup.normalizer (A : Set G) := by

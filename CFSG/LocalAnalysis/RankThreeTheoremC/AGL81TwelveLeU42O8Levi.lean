@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthMinusCover
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommOrthMinusHat
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubOMBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusBlocks
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,18 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TwelveLe.U42O8.OmegaMinusEight
 open CFSG.Open CFSG.AGLEmbedding Subgroup CFSG.AGLEmbedding.LeviBlock
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
 open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.OrthMinus
-
-theorem exists_perfect_map_eq {H G : Type*} [Group H] [Finite H] [Group G] (β : H →* G)
-    {S : Subgroup G} (hS : S ≤ β.range) (hperf : ⁅S, S⁆ = S) :
-    ∃ W : Subgroup H, ⁅W, W⁆ = W ∧ W.map β = S := by
-  have hne : ∃ W : Subgroup H, W.map β = S :=
-    ⟨S.comap β, by rw [Subgroup.map_comap_eq, inf_eq_right.2 hS]⟩
-  obtain ⟨W, hW, hmin⟩ := (wellFounded_lt (α := Subgroup H)).has_min {W | W.map β = S} hne
-  refine ⟨W, ?_, hW⟩
-  by_contra hne'
-  have h1 : (⁅W, W⁆).map β = S := by
-    rw [Subgroup.map_commutator, hW, hperf]
-  exact hmin ⁅W, W⁆ h1 (lt_of_le_of_ne (Subgroup.commutator_le_self W) hne')
 
 theorem card_dvd_prod_of_levi {Q : Type*} [Group Q] {ι : Type} [Fintype ι] {G : ι → Type}
     [∀ j, Group (G j)] (β : Q →* ∀ j, G j) (hker : IsPGroup 2 β.ker)
@@ -91,7 +81,7 @@ theorem exists_perfect_of_residual {A : Type} [Group A] [Finite A] {Y P : Subgro
     · obtain rfl : u = () := rfl
       rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_same]
       exact hx
-  obtain ⟨W, hWperf, hWmap⟩ := exists_perfect_map_eq β hS'le hS'perf
+  obtain ⟨W, hWperf, hWmap⟩ := exists_perfect_map_eq' β hS'le hS'perf
   refine ⟨(W.map C.toP).map P.subtype, Subgroup.map_subtype_le _, ?_, ?_⟩
   · rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, hWperf]
   · rw [Subgroup.card_map_of_injective P.subtype_injective,
@@ -100,14 +90,6 @@ theorem exists_perfect_of_residual {A : Type} [Group A] [Finite A] {Y P : Subgro
     rw [hWmap, hS', Subgroup.card_map_of_injective
       (Pi.mulSingle_injective (M := orthLeviGroup K 3 d) (Sum.inr () : Fin s ⊕ Unit)), hcard] at h1
     exact (three_dvd_ordTwistedD_two hm1 (by omega)).trans h1
-
-theorem card_GL_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (GL (Fin 3) K) = 168 := by
-  have := Fintype.ofFinite K
-  have h := Matrix.card_GL_field (n := 3) (𝔽 := K)
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  rw [h]
-  decide
 
 theorem card_orthogonalGroup_zero {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ t : K, t ^ 2 + b * t + c ≠ 0) (hK : Nat.card K = 2) {m : ℕ} (hm : m = 0) :

@@ -93,11 +93,11 @@ theorem exists_inner_of_algEquiv (φ : Matrix (Fin 2) (Fin 2) F ≃ₐ[F] Matrix
       simp [f]
     rw [hT, LinearEquiv.conjAlgEquiv_apply] at h1
     have h2 := congrArg LinearMap.toMatrix' h1
-    rw [show (Matrix.toLinAlgEquiv' (φ X) : (Fin 2 → F) →ₗ[F] Fin 2 → F) = Matrix.toLin' (φ X)
-      from rfl, LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_comp,
+    rw [show (Matrix.toLinAlgEquiv' (φ X) : (Fin 2 → F) →ₗ[F] Fin 2 → F) = (φ X).mulVecLin
+      from rfl, Matrix.toMatrix'_mulVecLin, LinearMap.toMatrix'_comp,
       LinearMap.toMatrix'_comp] at h2
     rw [h2, show LinearMap.toMatrix' (Matrix.toLinAlgEquiv' X) = X from
-      LinearMap.toMatrix'_toLin' X, Matrix.mul_assoc]
+      Matrix.toMatrix'_mulVecLin X, Matrix.mul_assoc]
 
 theorem exists_eq_mul_mul (y : Matrix (Fin 2) (Fin 2) F ≃ₗ[F] Matrix (Fin 2) (Fin 2) F)
     (hy : ∀ g : SL(2, F), ∃ g' : SL(2, F), ∀ X,
@@ -141,8 +141,7 @@ theorem exists_eq_mul_mul (y : Matrix (Fin 2) (Fin 2) F ≃ₗ[F] Matrix (Fin 2)
     obtain ⟨hs, rfl⟩ := exists_sl_sum X
     rw [Finset.sum_mul, map_sum, map_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun i _ => hφg (hs i) Z
-  have hone : φl 1 = 1 := by rw [hφl, ← hY₀, hYY]
-  obtain ⟨P, Pinv, hPP, hPP', hP⟩ := exists_inner_of_algEquiv (AlgEquiv.ofLinearEquiv φl hone hmul)
+  obtain ⟨P, Pinv, hPP, hPP', hP⟩ := exists_inner_of_algEquiv (AlgEquiv.ofLinearEquiv φl hmul)
   refine ⟨P, Pinv * Y₀, ?_, ?_, fun X => ?_⟩
   · have := congrArg Matrix.det hPP
     rw [Matrix.det_mul, Matrix.det_one] at this

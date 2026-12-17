@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalVPrelim
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.TrialityD4
 
 open Subgroup
-
-theorem card_le_of_forall_pow_eq_one_D4 {K : Type*} [Group K] [Finite K] [IsCyclic K] {n : ℕ}
-    (hn : 0 < n) (h : ∀ x : K, x ^ n = 1) : Nat.card K ≤ n := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := K)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact Nat.le_of_dvd hn (orderOf_dvd_of_pow_eq_one (h g))
 
 namespace TrialityD4Data
 
@@ -68,7 +63,7 @@ theorem sq_add_le_two_pow_of_forall {s : ℕ} (hs : 1 ≤ s) {ε : ℤ} (hε : �
       apply Subtype.ext
       rw [SubmonoidClass.coe_pow, OneMemClass.coe_one]
       exact mul_eq_right.1 e2
-    have h2 := card_le_of_forall_pow_eq_one_D4 (by omega) h1
+    have h2 := card_le_of_isCyclic (by omega) h1
     omega
   · have h1 : ∀ m : d.nmUnits.ker, m ^ (2 ^ s + 1) = 1 := by
       intro m
@@ -78,7 +73,7 @@ theorem sq_add_le_two_pow_of_forall {s : ℕ} (hs : 1 ≤ s) {ε : ℤ} (hε : �
       rw [SubmonoidClass.coe_pow, OneMemClass.coe_one, pow_succ]
       calc (m : d.Γˣ) ^ 2 ^ s * m = (m : d.Γˣ) ^ 2 ^ s * ((m : d.Γˣ) ^ 2 ^ s)⁻¹ := by rw [e]
         _ = 1 := mul_inv_cancel _
-    have h2 := card_le_of_forall_pow_eq_one_D4 (by omega) h1
+    have h2 := card_le_of_isCyclic (by omega) h1
     omega
 
 theorem not_forall_pow_two_pow_zpow_eq {f : ℕ} (hq : q = 2 ^ f) {r : ℕ} (hr1 : 1 ≤ r)

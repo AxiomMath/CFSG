@@ -57,7 +57,7 @@ theorem plusProjectiveSubspaceAction (hn : 3 ≤ n)
 theorem toMatrix_toLinEquiv (g : GL (Fin n ⊕ Fin n) K) :
     LinearMap.toMatrix' (toLinEquiv (Fin n ⊕ Fin n) K g).toLinearMap = g.val := by
   change LinearMap.toMatrix' (Matrix.toLin' g.val) = g.val
-  exact LinearMap.toMatrix'_toLin' g.val
+  exact Matrix.toMatrix'_mulVecLin g.val
 
 theorem mem_plusMatrixUnipotent (g : GL (Fin n ⊕ Fin n) K) :
     g ∈ plusMatrixUnipotent n K ↔

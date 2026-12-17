@@ -61,7 +61,7 @@ theorem plane_of_torus_pair [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (σ 
     apply hne hJ
     rw [eq_bot_iff]
     intro y hy
-    have hyC : y ∈ adjointGroup τ K := parabolicRadical_le_adjointGroup J hy
+    have hyC : y ∈ adjointGroup τ K := HardMathSupport.Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' J hy
     have : (⟨y, hyC⟩ : adjointGroup τ K) ∈ parabolicRadicalIn τ K J :=
       (mem_parabolicRadicalIn).2 hy
     rw [hU, Subgroup.mem_bot] at this

@@ -44,7 +44,7 @@ theorem two_mul_card_of_isL2Odd {X : Type} [Group X] {q : ℕ} (hq : q.Prime) (h
     (h : IsL2Odd X q) : 2 * Nat.card X = q * (q ^ 2 - 1) := by
   rw [show Nat.card X = ordA 1 q from by
     simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)]
-  exact UC6.N588.two_mul_ordA_one (hq.odd_of_ne_two hq2)
+  exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one (hq.odd_of_ne_two hq2)
 
 theorem Shape919.of_isL2Odd {X : Type} [Group X] [Finite X] {q : ℕ} (hq : q.Prime) (hq5 : 5 < q)
     (h : IsL2Odd X q) : Shape919 X where
@@ -125,7 +125,7 @@ theorem dvd_card_bar2_of_mem_sig (hSg : UC6S846.SigmaStd D) (h614 : UC6.R6_14 D)
     uc22p2214_mem_normalizer_of_odd hcK (hA₀M ha) (hodd a ha)
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
     haveI := S.facts_L.simple
-    uc22p21k_center_eq_bot hL.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hN : ∀ x : ↥D.M, Odd (orderOf x) → uc22p21cPi D.M x ∈
       normalizer (barImage D.M L : Set (Bar2 D.M)) ⊓
         normalizer (barImage D.M K : Set (Bar2 D.M)) := by
@@ -140,14 +140,14 @@ theorem dvd_card_bar2_of_mem_sig (hSg : UC6S846.SigmaStd D) (h614 : UC6.R6_14 D)
     hN hA₀M hA₀p fun a ha => ⟨uc22s217v_mem_centralizer_barImage hL _ (hA₀L a ha),
       uc22s217v_mem_centralizer_barImage hKC _ (hA₀K a ha)⟩
   have h2p : 3 ≤ CFSG.Open.pRank p (D.M ⊓ centralizer (E : Set G)) :=
-    UC6S846.le_pRank' hpp (le_inf hA₀M hA₀E) hA₀el hA₀c
+    GLTheoremA.S11.y10xE_le_pRank hpp (le_inf hA₀M hA₀E) hA₀el hA₀c
   have hΓ := h76 p hp hp2 (S.isStronglyPEmbedded_of_mem_sig hSg hp) 3 Nat.prime_three E hEM hEel
     hEcard (by omega) fun X hXE _ => by
       have := h2p.trans (CFSG.SectionRank.pRank_mono hpp.one_lt (inf_le_inf_left _
         ((Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hXE)).trans
           (Subgroup.centralizer_le_normalizer _))))
       omega
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   exact hnsp (h614 (UC6S846.sig_subset_sig1 hSg hns) 3 Nat.prime_three (by norm_num) h3σ R hR E
     (le_inf hER (hEZ R hR.le hR.isPGroup hER)) hEel hEcard hΓ)
 

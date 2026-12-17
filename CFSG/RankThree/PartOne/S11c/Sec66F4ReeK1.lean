@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Degen
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.LargeReeFixed
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,25 +72,6 @@ theorem reeF4_fixed_data
         Nonempty (↥(fixSub (F4.reeGammaFieldAut K a β)) ≃* F4.reeGamma (fixSubfield β) b) :=
   reeF4_fixed_data_odd hK hp (by omega) hβ
 
-open CFSG.LieType.Simplicity (isSimpleGroup_quotient_center_reeFixed_F4) in
-theorem isSimpleGroup_reeGamma_F4'
-    {b : ℕ} (hb : 1 ≤ b) {k : Type}
-    [Field k] [Finite k] [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2 ^ (2 * b + 1)) :
-    IsSimpleGroup (ReeTag.F4.reeGamma k b) := by
-  set e := ReeTag.reeFixedEquivReeGamma k b
-  have hZ : Subgroup.center (reeFixed ReeTag.F4 k b) = ⊥ := by
-    rw [eq_bot_iff]
-    intro z hz
-    have hz' : e z ∈ Subgroup.center (ReeTag.F4.reeGamma k b) :=
-      (MulEquivClass.apply_mem_center_iff e).2 hz
-    rw [ReeTag.large_Ree_fixed_group_center_trivial b k hk, Subgroup.mem_bot] at hz'
-    exact Subgroup.mem_bot.2 (e.injective (hz'.trans (map_one e).symm))
-  have : IsSimpleGroup (reeFixed ReeTag.F4 k b ⧸ Subgroup.center (reeFixed ReeTag.F4 k b)) :=
-    isSimpleGroup_quotient_center_reeFixed_F4 b hb hk
-  have hs : IsSimpleGroup (reeFixed ReeTag.F4 k b) :=
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-  exact e.symm.isSimpleGroup
-
 theorem reeF4_fixRes_model_pos
     {C : Type} [Group C] [Finite C]
     {α : MulAut C} {b : ℕ} (hb : 1 ≤ b) {k : Type} [Field k] [Finite k]
@@ -96,8 +79,8 @@ theorem reeF4_fixRes_model_pos
     (e : ↥(fixSub α) ≃* ReeTag.F4.reeGamma k b) :
     LieModel (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) .twistedF4 0 2 (2 * b + 1) := by
   obtain ⟨-, hcomm, -, -⟩ := ReeTag.ree_generic_fixed_group_perfect ReeTag.F4 b hb k hk
-  have hsimple := isSimpleGroup_reeGamma_F4' hb hk
-  have hnab : ∃ x y : ReeTag.F4.reeGamma k b, x * y ≠ y * x := exists_noncomm_of_perfect hcomm
+  have hsimple := StandardType.gff_isSimpleGroup_reeGamma hb hk
+  have hnab : ∃ x y : ReeTag.F4.reeGamma k b, x * y ≠ y * x := exists_mul_ne_of_perfect hcomm
   obtain ⟨iso⟩ := ReeTag.nonempty_derivedCentralQuotient_mulEquiv_reeGamma (K := k) (a := b) hb hk
   have hfx : reeFixedGroup .F4 k reeF4Perm
       (fun i => if i ∈ reeF4Long then 2 ^ b else 2 ^ (b + 1)) = ReeTag.F4.reeGamma k b :=
@@ -113,7 +96,6 @@ theorem reeF4_fixRes_model_pos
   exact lieModel_fixRes_of_simple hnab e (lieModel_twistedF4_iff.mpr ⟨rfl, hR⟩)
 
 open CFSG.LieType.Simplicity (titsData) in
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv) in
 theorem reeF4_fixRes_model_zero
     {C : Type} [Group C] [Finite C]
     {α : MulAut C} {k : Type} [Field k] [Finite k] [CharP k ReeTag.F4.prime]
@@ -182,7 +164,7 @@ theorem reeF4_fixRes_model_zero
       DerivedCentralQuotient (reeFixedGroup .F4 k reeF4Perm
         (fun i => if i ∈ reeF4Long then 2 ^ 0 else 2 ^ (0 + 1))) :=
     centerQuotientCongr ((MulEquiv.subgroupCongr hres).trans eN)
-  exact lieModel_of_mulEquiv (e1.trans e2).symm (lieModel_Tits_iff.mpr ⟨rfl, hTits⟩)
+  exact LieModel.of_mulEquiv (e1.trans e2).symm (lieModel_Tits_iff.mpr ⟨rfl, hTits⟩)
 
 theorem fieldAutT_of_conj_fix_tits {T C : Type} [Group T] [Group C] [Finite T] [Finite C]
     {p f : ℕ} (e : T ≃* C) (hM : LieModel T .twistedF4 0 2 f) (hff' : f = p * 1)

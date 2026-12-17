@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLG2N
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLChev
 import CFSG.SignalizerFunctorTheorem.NonLocalExc.Chevalley
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -30,7 +32,7 @@ theorem nlWitness_of_no_normalized_two {R P : Type} [Group R] [Group P] (e : R �
     have hU' : U.map e.toMonoidHom ≠ ⊥ := fun hbot =>
       hU ((Subgroup.map_eq_bot_iff_of_injective U e.injective).1 hbot)
     refine hN _ hU' (hU2.map e.toMonoidHom) ?_
-    have h1 := map_le_normalizer_map e hN'
+    have h1 := map_le_normalizer_map_of_le e hN'
     have h2 : (D.map e.symm.toMonoidHom).map e.toMonoidHom = D := by
       ext x
       simp only [Subgroup.mem_map]
@@ -142,10 +144,10 @@ theorem g2N_witness_of_fixed {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.P
   obtain ⟨D, hsD, hcard, hfix⟩ := g2N_derived_subfield σ hk
   have : Finite (ModGL Tag.G2 K) := finite_modGL
   have hna : ∃ x y : ↥D, x * y ≠ y * x := by
-    refine FR.Res.nonab_of_simple hsD ?_
+    refine nonab_of_simple hsD ?_
     rw [hcard]
     norm_num
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨-, h1, h2⟩ := g2N_two_pow_arith hp hp2
   rw [← hK] at h1 h2
   refine chevWitness_of_fixed_of_subgroup σ D hsD hna (fun U hU hU2 hle => ?_) hfix hf

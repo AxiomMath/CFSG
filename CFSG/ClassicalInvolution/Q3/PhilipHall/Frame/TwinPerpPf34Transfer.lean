@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Transfer.FixedPoints
 import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -331,20 +334,5 @@ theorem four_dvd_card_zEps (S : Subgroup G) (hS : IsPGroup 2 S) (ϕ : S →* A) 
     rw [cv_coe ϕ hzg] at hX'
     exact hw g hwg hzg hX'
 
-
-theorem commutator_mem_of_index_le_two {S : Type*} [Group S] [Finite S] (B : Subgroup S)
-    (hB : B.index ≤ 2) (a b : S) : a * b * a⁻¹ * b⁻¹ ∈ B := by
-  have h0 : B.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h12 : B.index = 1 ∨ B.index = 2 := by omega
-  rcases h12 with h | h
-  · rw [Subgroup.index_eq_one.mp h]; exact Subgroup.mem_top _
-  · have : B.Normal := Subgroup.normal_of_index_eq_two h
-    have : Fact (Nat.Prime (Nat.card (S ⧸ B))) := ⟨by rw [← Subgroup.index, h]; exact Nat.prime_two⟩
-    have : IsCyclic (S ⧸ B) := isCyclic_of_prime_card (p := Nat.card (S ⧸ B)) rfl
-    let := IsCyclic.commGroup (α := S ⧸ B)
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [mul_comm (a : S ⧸ B) b]
-    group
 
 end CFSG.ClassicalInvolution.Q8P.Asc77.Tr34

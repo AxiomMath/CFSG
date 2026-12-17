@@ -12,27 +12,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] (D : RootData G)
 
-private theorem centralizer_map_mulEquiv (φ : G ≃* G) (H : Subgroup G) :
-    centralizer ((H.map φ.toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map φ.toMonoidHom := by
-  apply le_antisymm
-  · intro x hx
-    refine ⟨φ.symm x, ?_, by simp⟩
-    rw [mem_centralizer_iff] at hx
-    change φ.symm x ∈ centralizer (H : Set G)
-    rw [mem_centralizer_iff]
-    intro h hh
-    have h' := hx (φ h) (Subgroup.mem_map_of_mem φ.toMonoidHom hh)
-    have h'' := congrArg φ.symm h'
-    simpa using h''
-  · rintro x ⟨y, hy, rfl⟩
-    change y ∈ centralizer (H : Set G) at hy
-    rw [mem_centralizer_iff] at hy
-    rw [mem_centralizer_iff]
-    intro z hz
-    obtain ⟨h, hh, rfl⟩ := hz
-    simpa only [map_mul] using congrArg φ.toMonoidHom (hy h hh)
-
 private theorem le_oddCore_of_odd_of_relIndex_four [Finite G]
     {Q H K : Subgroup G} (hHK : H ≤ K) (hidx : Q.relIndex K = 4)
     [(Q.subgroupOf K).Normal] (hodd : Odd (Nat.card H)) : H ≤ Q := by
@@ -76,13 +55,6 @@ private theorem le_oddCore_of_odd_of_relIndex_four [Finite G]
   rw [hmapbot, mem_bot] at hfx
   have hkerx : (⟨x, hxK⟩ : K) ∈ f.ker := MonoidHom.mem_ker.mpr hfx
   rwa [hker] at hkerx
-
-private theorem oddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
 
 private theorem isPGroup_of_coprime_order_eq_one [Finite G] {p : ℕ} (hp : p.Prime)
     (h : ∀ x : G, Nat.Coprime p (orderOf x) → x = 1) : IsPGroup p G := by
@@ -137,7 +109,7 @@ private theorem centralizer_third_root_eq :
     centralizer (D.P3 : Set G) =
       (centralizer (D.D1 : Set G)).map (MulAut.conj (D.h2 * D.y)⁻¹).toMonoidHom := by
   rw [root_three_eq D]
-  exact centralizer_map_mulEquiv _ _
+  exact CGT.PushingUpLit.Nine.centralizer_map_equiv _ _
 
 private theorem root_three_odd_core [Finite G] :
     (CFSG.oddCore (centralizer (D.P3 : Set G))).map
@@ -156,30 +128,10 @@ private theorem root_three_odd_core [Finite G] :
     ext c
     rfl
   change (CFSG.oddCore C3).map C3.subtype = D.Q
-  rw [oddCore_eq_pPrimeCore, hpC, Subgroup.map_map, hcomp, ← Subgroup.map_map,
-    ← oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, hpC, Subgroup.map_map, hcomp, ← Subgroup.map_map,
+    ← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   change D.Q.map φ.toMonoidHom = D.Q
   exact map_Q_conj_h2y D
-
-private theorem root_three_P3_le_V [Finite G] : D.P3 ≤ D.V := by
-  obtain ⟨-, -, hQset, -, -, -, -⟩ := odd_complement_of_diagonal_centralizer D
-  obtain ⟨-, -, -, -, -, -, hQV⟩ := first_root_centralizer_odd_core D
-  have hD2R : D.D2 ≤ D.R := by
-    intro x hx
-    obtain ⟨a, rfl⟩ := MonoidHom.mem_range.mp hx
-    change D.q1 a * D.q2 a⁻¹ ∈ D.P1 ⊔ D.P2
-    exact Subgroup.mul_mem_sup (MonoidHom.mem_range.mpr ⟨a, rfl⟩)
-      (MonoidHom.mem_range.mpr ⟨a⁻¹, rfl⟩)
-  have hP3R : D.P3 ≤ D.R.map (MulAut.conj D.y⁻¹).toMonoidHom := by
-    rw [P3_eq_map_D2 D]
-    exact Subgroup.map_mono hD2R
-  have hP3Q : D.P3 ≤ D.Q := by
-    intro x hx
-    have hx' : x ∈ (D.Q : Set G) := by
-      rw [hQset]
-      simpa using Set.mul_mem_mul (hP3R hx) D.R.one_mem
-    simpa using hx'
-  exact (hQV ▸ le_sup_right : D.P3 ≤ D.Q ⊓ D.V).trans inf_le_right
 
 private theorem root_three_P3_le_centralizer :
     D.P3 ≤ centralizer (D.P3 : Set G) := by
@@ -191,7 +143,7 @@ private theorem root_three_P3_le_centralizer :
 private theorem root_three_P1_le_centralizer [Finite G] :
     D.P1 ≤ centralizer (D.P3 : Set G) := by
   obtain ⟨-, -, -, -, hP1comm, -, -⟩ := first_root_centralizer_odd_core D
-  have hP3V : D.P3 ≤ D.V := root_three_P3_le_V D
+  have hP3V : D.P3 ≤ D.V := P3_le_V D
   intro x hx
   rw [mem_centralizer_iff]
   intro y hy
@@ -269,12 +221,12 @@ private theorem root_three_intersection [Finite G] :
     rwa [hQV] at h
   exact le_antisymm hVC
     (sup_le (le_inf hP1V (root_three_P1_le_centralizer D))
-      (le_inf (root_three_P3_le_V D) (root_three_P3_le_centralizer D)))
+      (le_inf (P3_le_V D) (root_three_P3_le_centralizer D)))
 
 private theorem root_three_five_prime_element_centralizes_P3 [Finite G] (x : ↥D.V)
     (hcop : Nat.Coprime 5 (orderOf x)) :
     (x : G) ∈ centralizer (D.P3 : Set G) := by
-  have hP3V : D.P3 ≤ D.V := root_three_P3_le_V D
+  have hP3V : D.P3 ≤ D.V := P3_le_V D
   have hVnil : Group.IsNilpotent D.V := root_three_V_nilpotent D
   rw [mem_centralizer_iff]
   intro y hy

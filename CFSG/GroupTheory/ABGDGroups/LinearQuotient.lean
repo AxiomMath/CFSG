@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalOddPSubgroupPSL2
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -94,7 +95,7 @@ variable {H : Type} [Group H] [Finite H]
 theorem odd_card_ker_mk'_oddCore :
     Odd (Nat.card (QuotientGroup.mk' (CFSG.oddCore H)).ker) := by
   rw [QuotientGroup.ker_mk']
-  exact odd_card_oddCore H
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
 
 theorem hasWreathedSylow_quotient_oddCore_iff (n : ℕ) :
     HasWreathedSylow (H ⧸ CFSG.oddCore H) n ↔ HasWreathedSylow H n :=
@@ -127,7 +128,7 @@ theorem isDGroup_quotient_oddCore (hH : IsDGroup H) :
         have hdvd := Subgroup.relIndex_dvd_index_of_normal K (CFSG.oddCore H)
         rw [hK.index_eq_two] at hdvd
         have hodd : Odd (K.relIndex (CFSG.oddCore H)) :=
-          (odd_card_oddCore H).of_dvd_nat (Subgroup.relIndex_dvd_card _ _)
+          (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.relIndex_dvd_card _ _)
         rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
         · exact Subgroup.relIndex_eq_one.mp h
         · rw [h] at hodd
@@ -138,7 +139,7 @@ theorem isDGroup_quotient_oddCore (hH : IsDGroup H) :
           have h1 : π x = 1 := congrArg Subtype.val hx
           rwa [← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at h1
         rw [← Subgroup.card_map_of_injective K.subtype_injective]
-        exact (odd_card_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le hle)
+        exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le hle)
       refine ⟨hK.normal.map π hπ, ?_, ?_, Or.inl ⟨n,
         (hasSemidihedralSylow_iff_of_surjective hπ hker n).mpr hSD, ?_⟩⟩
       · rw [Subgroup.index_map_eq K hπ (by rwa [QuotientGroup.ker_mk']), hK.index_eq_two]
@@ -206,7 +207,7 @@ theorem oddCore_eq_bot (hd : IsLinearDecomposition ι L E S) : CFSG.oddCore H = 
   have hOL : O ⊓ L₀ = ⊥ := by
     have hXodd : Odd (Nat.card (O.subgroupOf L₀)) := by
       rw [← Subgroup.card_map_of_injective L₀.subtype_injective, Subgroup.subgroupOf_map_subtype]
-      exact (odd_card_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
+      exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
     have : ((O.subgroupOf L₀).map eL₀.toMonoidHom).Normal :=
       (Subgroup.Normal.subgroupOf inferInstance L₀).map _ eL₀.surjective
     have hbot := eq_bot_of_normal_of_odd_card_psl2 hF ((O.subgroupOf L₀).map eL₀.toMonoidHom)
@@ -267,7 +268,7 @@ theorem oddCore_eq_bot (hd : IsLinearDecomposition ι L E S) : CFSG.oddCore H = 
       rw [← Subgroup.index_eq_card] at h
       omega
     have hO1 : Nat.card O = 1 := by
-      obtain ⟨k, hk⟩ := odd_card_oddCore H
+      obtain ⟨k, hk⟩ := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
       have hk' : Nat.card O = 2 * k + 1 := hk
       omega
     exact Subgroup.card_eq_one.mp hO1

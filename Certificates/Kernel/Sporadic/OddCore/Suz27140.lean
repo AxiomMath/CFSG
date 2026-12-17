@@ -42,12 +42,10 @@ theorem k27140 : (canonK 42 6 (mask 6) (42 * 6) AI && Nat.beq (pc A AI) (pidn 42
 
 theorem hsz : szOK 42 6 = true := by decide
 
-theorem hid : idTab 42 = unpack 42 6 (pidn 42 6) := idTab_unpack' hsz
-
 theorem dWord {wd : List Nat} (h : ∀ j ∈ wd, j < 5) :
     wordTab 42 dGens wd = unpack 42 6 (wordTabK 42 6 (mask 6) (pidn 42 6) D wd) ∧
       canonK 42 6 (mask 6) (42 * 6) (wordTabK 42 6 (mask 6) (pidn 42 6) D wd) = true :=
-  wordTabK_eq hid (canon_pidn hsz) wd fun j hj => ⟨dGens_get (h j hj), D_canon (h j hj)⟩
+  wordTabK_eq CFSG.KC.L34W.idTab42 (canon_pidn hsz) wd fun j hj => ⟨dGens_get (h j hj), D_canon (h j hj)⟩
 
 theorem parts : canonK 42 6 (mask 6) (42 * 6) A = true ∧ canonK 42 6 (mask 6) (42 * 6) B = true ∧
     canonK 42 6 (mask 6) (42 * 6) AI = true ∧ pc A AI = pidn 42 6 ∧
@@ -72,17 +70,17 @@ theorem letter_eq (l : Fin 2 × Bool) :
 theorem dWordTab_eq : ∀ w : List (Fin 2 × Bool),
     suzDWordTab (unpack 42 6 A) (unpack 42 6 AI) (unpack 42 6 B) (unpack 42 6 BI) w =
       unpack 42 6 (wfK w) ∧ canonK 42 6 (mask 6) (42 * 6) (wfK w) = true
-  | [] => ⟨hid, canon_pidn hsz⟩
+  | [] => ⟨CFSG.KC.L34W.idTab42, canon_pidn hsz⟩
   | l :: w => by
     obtain ⟨ih1, ih2⟩ := dWordTab_eq w
     have e : wfK (l :: w) = pc (letK l) (wfK w) := by
       change strictN (wfK w) (fun acc => pc (letK l) acc) = _
-      rw [strictN_app']
+      rw [QMdlK.strictN_q]
     have e2 : suzDWordTab (unpack 42 6 A) (unpack 42 6 AI) (unpack 42 6 B) (unpack 42 6 BI)
         (l :: w) = comp 42 (suzDLetterTab (unpack 42 6 A) (unpack 42 6 AI) (unpack 42 6 B)
           (unpack 42 6 BI) l) (suzDWordTab (unpack 42 6 A) (unpack 42 6 AI) (unpack 42 6 B)
           (unpack 42 6 BI) w) := rfl
-    rw [e2, ih1, letter_eq, e, comp_unpack' (letK_canon l) ih2]
+    rw [e2, ih1, letter_eq, e, CFSG.KD.LQT.HO.comp_unp (letK_canon l) ih2]
     exact ⟨rfl, canonK_pcomp (letK_canon l) ih2⟩
 
 theorem check27140 : suzDBridgeCheck = true := by
@@ -96,7 +94,7 @@ theorem check27140 : suzDBridgeCheck = true := by
   have hBI : invTab 42 (unpack 42 6 B) = unpack 42 6 BI := invTab_eq_of_pcomp cB cBI eB
   have hw : ∀ r, (suzDWordTab (unpack 42 6 A) (unpack 42 6 AI) (unpack 42 6 B) (unpack 42 6 BI) r
       == idTab 42) = Nat.beq (wfK r) (pidn 42 6) := fun r => by
-    rw [(dWordTab_eq r).1, hid, beq_unpack (dWordTab_eq r).2 (canon_pidn hsz)]
+    rw [(dWordTab_eq r).1, CFSG.KC.L34W.idTab42, beq_unpack (dWordTab_eq r).2 (canon_pidn hsz)]
   unfold suzDBridgeCheck
   simp only [hA, hB, hAI, hBI, hw, size_unpack, comp_inv_of_pcomp cA cAI eA,
     comp_inv_of_pcomp cB cBI eB, beq_self_eq_true, Bool.true_and, hrel]

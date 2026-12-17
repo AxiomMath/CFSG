@@ -260,36 +260,6 @@ theorem mem_normalizer_zpowers_of_comm {v g : R} (h : g * v * g⁻¹ = v) :
     rw [hy']
     exact Subgroup.zpow_mem_zpowers v k
 
-theorem mem_normalizer_zpowers_of_inv {v g : R} (h : g * v * g⁻¹ = v⁻¹) :
-    g ∈ normalizer ((zpowers v : Subgroup R) : Set R) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hc : ∀ k : ℤ, g * v ^ k * g⁻¹ = (v ^ k)⁻¹ := fun k => by
-    rw [← conj_zpow, h, inv_zpow]
-  have hinv1 : g⁻¹ * v * g = v⁻¹ := by
-    have h3 : (g⁻¹ * v * g)⁻¹ = v := by
-      calc (g⁻¹ * v * g)⁻¹ = g⁻¹ * v⁻¹ * g := by group
-        _ = g⁻¹ * (g * v * g⁻¹) * g := by rw [h]
-        _ = v := by group
-    exact inv_eq_iff_eq_inv.1 h3
-  have hc' : ∀ k : ℤ, g⁻¹ * v ^ k * g = (v ^ k)⁻¹ := fun k => by
-    have := conj_zpow (a := g⁻¹) (b := v) (i := k)
-    rw [inv_inv, hinv1, inv_zpow] at this
-    exact this.symm
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rw [hc k]
-    exact inv_mem (Subgroup.zpow_mem_zpowers v k)
-  · intro hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hy' : y = (v ^ k)⁻¹ := by
-      calc y = g⁻¹ * (g * y * g⁻¹) * g := by group
-        _ = g⁻¹ * v ^ k * g := by rw [← hk]
-        _ = (v ^ k)⁻¹ := hc' k
-    rw [hy']
-    exact inv_mem (Subgroup.zpow_mem_zpowers v k)
-
 end Closure
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TwelveNotLe.Sym

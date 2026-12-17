@@ -40,7 +40,7 @@ theorem sec7ctr_U4 (h34 : Stroth34Statement) (hA7 : Sec7AExistsStatement)
   obtain ⟨d'', hd4'', hVcard'', hLcard''⟩ := sec7ctr_card_LB hPtsΩ hc'' hs'' hr''
   rw [hV''] at hVcard''
   rw [hCN''] at hLcard''
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   obtain ⟨K, fK, finK, hK, b, c, hirr, hrep⟩ := hom
   have : CharP K 2 := sec7ctr_charP hc hK
   have hrep' := hrep
@@ -150,10 +150,10 @@ theorem sec7ctr_U4 (h34 : Stroth34Statement) (hA7 : Sec7AExistsStatement)
     exact hxC
   have hcardeq : Nat.card ↥(conjSubgroup h B ⊔ Z) ≤ Nat.card ↥(conjSubgroup (ρ' : G) B ⊔ Z) := by
     have e1 : conjSubgroup h B ⊔ Z = conjSubgroup h (B ⊔ Z) := by
-      rw [conjSubgroup_sup', hc.conj_Z_eq hh]
+      rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hh]
     have e2 : conjSubgroup (ρ' : G) B ⊔ Z = conjSubgroup (ρ' : G) (B ⊔ Z) := by
-      rw [conjSubgroup_sup', hc.conj_Z_eq hρM]
-    rw [e1, e2, card_conjSubgroup, card_conjSubgroup]
+      rw [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hρM]
+    rw [e1, e2, natCard_conjSubgroup, natCard_conjSubgroup]
   exact ⟨(ρ' : G), hρ, (Subgroup.eq_of_le_of_card_ge hle hcardeq).symm⟩
 
 end CFSG.RankThree.GF2n.Stroth80

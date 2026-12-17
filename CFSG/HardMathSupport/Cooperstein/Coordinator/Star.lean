@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.StarAux
 public import CFSG.HardMathSupport.Cooperstein.Proving.TwoPrimeSup
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -17,44 +19,14 @@ open CFSG.HardMathSupport.Cooperstein.Proving
 variable {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
 
 @[expose, instance_reducible] def blockVCommGroup (S L : Subgroup G) : CommGroup ↥(blockV S L) :=
-  commGroupOfElemAbelian (CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf _)
+  commGroupOfElemAbelian (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _)
 
 section Aux
-
-theorem isQuasisimple_of_open' {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hp : Group.IsPerfect Q := ⟨h.1⟩
-  have hs : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.2
-  refine ⟨hp, hs, ?_⟩
-  have := Group.IsPerfect.not_isMulCommutative (Q ⧸ Subgroup.center Q)
-  simpa only [isMulCommutative_iff, not_forall] using this
-
-theorem isQuasisimple_to_open' {Q : Type*} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
 
 omit [Finite G] in
 theorem sup_le_normalizer_blockV (S L : Subgroup G) :
     L ⊔ S ≤ Subgroup.normalizer (blockV S L : Set G) :=
   AscTenThree.le_normalizer_omegaOneCenterOf_twoCore (L ⊔ S)
-
-theorem catalogSimpleSections_of_isKGroup {X : Type*} [Group X] (hX : CFSG.Open.IsKGroup X) :
-    CatalogSimpleSections X := by
-  intro K L hL hsimple hnonab
-  let : L.Normal := hL
-  let L' : Subgroup X := L.map K.subtype
-  have hL'le : L' ≤ K := Subgroup.map_subtype_le _
-  have hsub : L'.subgroupOf K = L :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective L
-  have hnormal : (L'.subgroupOf K).Normal := by rw [hsub]; exact hL
-  let e : K ⧸ L ≃* K ⧸ L'.subgroupOf K := QuotientGroup.quotientMulEquivOfEq hsub.symm
-  let : IsSimpleGroup (K ⧸ L) := hsimple
-  have hsimple' : IsSimpleGroup (K ⧸ L'.subgroupOf K) := e.symm.isSimpleGroup
-  have hnonab' : ∃ a b : K ⧸ L'.subgroupOf K, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hnonab
-    refine ⟨e a, e b, fun h => hab ?_⟩
-    simpa only [map_mul, MulEquiv.symm_apply_apply] using congrArg e.symm h
-  exact IsCatalogGroup.of_mulEquiv e (hX K L' hL'le hsimple' hnonab')
 
 omit [Finite G] in
 theorem exists_pow_mem_sup_subgroupOf {S L : Subgroup G} (hS : IsPGroup 2 S)
@@ -130,7 +102,7 @@ theorem barM_inf_le_center_of_core_le {M C : Subgroup G} (hL : IsTwoPrimeCompone
 omit [Finite G] in
 theorem le_normalizer_centralizer_blockV (S L : Subgroup G) :
     L ⊔ S ≤ Subgroup.normalizer (Subgroup.centralizer (blockV S L : Set G) : Set G) :=
-  InternalSec.le_normalizer_centralizer (sup_le_normalizer_blockV S L)
+  le_normalizer_centralizer_of_le (sup_le_normalizer_blockV S L)
 
 omit [Finite G] in
 noncomputable def autOnHom (S L : Subgroup G) : ↥L →* ↥(autOn L (blockV S L)) :=
@@ -212,7 +184,7 @@ theorem isQuasisimple_autOn : CFSG.IsQuasisimple ↥(autOn L (blockV S L)) := by
     rw [← commutator_def]; exact hq.1
   obtain ⟨e⟩ := StarAux.nonempty_quotientCenterEquiv_of_central_ker h hs hk hperf
   have := hq.2
-  exact isQuasisimple_of_open' ⟨StarAux.commutator_eq_top_of_surjective h hs hq.1,
+  exact B1Red.isQuasisimple_of_open ⟨StarAux.commutator_eq_top_of_surjective h hs hq.1,
     e.symm.isSimpleGroup⟩
 
 theorem nonempty_autOnCenterQuotientEquiv :
@@ -268,7 +240,7 @@ theorem pCoreOf_autOn_sup_eq_bot : pCoreOf 2 (autOn (L ⊔ S) (blockV S L)) = �
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
       obtain ⟨e, he⟩ := exists_pow_mem_sup_subgroupOf hS2 hSL y
       exact ⟨e, ⟨y ^ 2 ^ e, he, by simp⟩⟩)
-    StarAux.pCore_quotient_pCore_eq_bot
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
     (by
       intro d hd hψd
       obtain ⟨y, hy, rfl⟩ := hd
@@ -293,7 +265,7 @@ theorem quasithinGenFitting_autOn_sup :
   refine InternalSec.quasithinGenFitting_eq_of_two_pow
     (InternalSec.autOn_le_autOn_of_le le_sup_left)
     (InternalSec.autOn_normal_of (sup_le Subgroup.le_normalizer hSL))
-    (isQuasisimple_to_open' (isQuasisimple_autOn hA hL hSL))
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_autOn hA hL hSL))
     (InternalSec.autOn_two_of hLV fun y hy => ?_)
     (pCoreOf_autOn_sup_eq_bot hA hL hSL)
   obtain ⟨e, he⟩ := exists_pow_mem_sup hA.twoRadical.isPGroup hSL hy
@@ -304,9 +276,9 @@ theorem ffHyp_autOn (hX : CFSG.Open.IsKGroup ↥X) :
       (autOn L (blockV S L)) := by
   have hq := hL.component.2.2
   have hnonab : ∃ a b : ↥(barM X L) ⧸ Subgroup.center ↥(barM X L), a * b ≠ b * a :=
-    (isQuasisimple_of_open' hq).2.2
+    (B1Red.isQuasisimple_of_open hq).2.2
   have hcat : IsCatalogGroup (↥(barM X L) ⧸ Subgroup.center ↥(barM X L)) :=
-    ((catalogSimpleSections_of_isKGroup hX).quotient (CFSG.pCore 2 ↥X))
+    ((AGLEmbedding.catalogSimpleSections_of_isKGroup hX).quotient (CFSG.pCore 2 ↥X))
       (barM X L) (Subgroup.center ↥(barM X L)) inferInstance hq.2 hnonab
   obtain ⟨e⟩ := nonempty_autOnCenterQuotientEquiv hA hL hSL
   refine ⟨(quasithinGenFitting_autOn_sup hA hL hSL).symm, isQuasisimple_autOn hA hL hSL, ?_,
@@ -316,5 +288,21 @@ theorem ffHyp_autOn (hX : CFSG.Open.IsKGroup ↥X) :
   exact (Subgroup.map_eq_bot_iff_of_injective _ (autOn (L ⊔ S) (blockV S L)).subtype_injective).mp h5
 
 end Star
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator
+open CFSG.AGLEmbedding (blockV)
+variable {G : Type} [Group G] {S : Subgroup G} {L : Subgroup G}
+
+public theorem commutator_blockV_le (S L : Subgroup G) : ⁅blockV S L, L⁆ ≤ blockV S L := by
+  rw [Subgroup.commutator_le]
+  intro v hv l hl
+  have hlV := (le_sup_left.trans (sup_le_normalizer_blockV S L)) hl
+  have h1 : l * v⁻¹ * l⁻¹ ∈ blockV S L := (Subgroup.mem_normalizer_iff.1 hlV _).1 (inv_mem hv)
+  have h2 := mul_mem hv h1
+  rwa [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc l]
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator

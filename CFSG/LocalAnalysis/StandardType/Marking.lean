@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.MarkingClassical
 public import CFSG.LocalAnalysis.StandardType.MarkingSmall
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -94,21 +95,6 @@ theorem recipeTwF4_imp {a : ℕ}
 end Recipes
 
 section Arith
-
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-theorem two_pow_ne_three (n : ℕ) : 2 ^ n ≠ 3 := by
-  rcases n with _ | _ | n
-  · decide
-  · decide
-  · have := four_le_two_pow (n := n + 2) (by omega)
-    omega
-
-theorem two_le_two_pow {n : ℕ} (hn : 1 ≤ n) : 2 ≤ 2 ^ n :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem charP_two_of_card {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
     CharP K 2 := by
@@ -582,3 +568,30 @@ end Main
 end Canonical
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.TableCRes
+
+public theorem tcDict_card_G2der {R : Type} [Group R]
+    (hM : MarkedModel ⟨.G2der, 0, 1⟩ R) : Nat.card R = 6048 := by
+  have hm' : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
+  rw [Nat.card_congr e.toEquiv,
+    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU (n := 3) Nat.prime_three le_rfl hK
+      (by norm_num)]
+  decide
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+
+public theorem tcDict_card_B2der {R : Type} [Group R]
+    (hM : MarkedModel ⟨.B2der, 0, 1⟩ R) : Nat.card R = 360 := by
+  have hm' : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm'.statedClassicalModel (by decide)
+  rw [Nat.card_congr e.toEquiv,
+    CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (n := 2) (by norm_num), hK]
+  decide
+
+end CFSG.StandardType.TableCRes

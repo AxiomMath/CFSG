@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusThree
 public import CFSG.RankThree.PartOne.KE.CTTwisted
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -127,7 +128,7 @@ theorem exists_elemAbelian_ge_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1
   have hcomm : IsMulCommutative (twistedTorusOf (canonicalRep (coxeterSystem TwistTag.E6.tag) L v)
       (twistHom TwistTag.E6 L Fr)) := by
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin TwistTag.E6.tag.rank) (Fin TwistTag.E6.tag.rank) ℤ :=
     M - ((ℓ ^ f : ℕ) : ℤ) • (1 : Matrix _ _ ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval ((ℓ ^ f : ℕ) : ℤ)).natAbs :=

@@ -77,3 +77,11 @@ open CFSG.CosetTable
   (czP12Codes ++ czEps3Codes).map (wordOfCodes 10)
 
 end CFSG.ComponentClassification.GMS78.RuCz
+
+end
+
+namespace CFSG.ComponentClassification.GMS78.RuCz
+
+public theorem czHCodes_lt : ∀ r ∈ czHCodes, ∀ c ∈ r, c < 20 := by decide
+
+end CFSG.ComponentClassification.GMS78.RuCz

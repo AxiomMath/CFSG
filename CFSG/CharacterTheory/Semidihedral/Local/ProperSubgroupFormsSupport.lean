@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.FourSubgroupCentralizers
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,16 +18,12 @@ variable {H : Type*} [Group H] {h : ℕ} [NeZero h] {u x : H}
   | DihedralGroup.r i => u ^ i.val
   | DihedralGroup.sr i => x * u ^ i.val
 
-theorem pow_val_add_of_pow_eq_one' (hu : u ^ h = 1) (i j : ZMod h) :
-    u ^ (i + j).val = u ^ i.val * u ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hu, pow_add]
-
 theorem pow_val_sub_of_pow_eq_one' (hu : u ^ h = 1) (i j : ZMod h) :
     u ^ (j - i).val = u ^ j.val * (u ^ i.val)⁻¹ := by
   have hneg : u ^ (-i).val = (u ^ i.val)⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_val_add_of_pow_eq_one' hu, neg_add_cancel, ZMod.val_zero,
+    rw [eq_inv_iff_mul_eq_one, ← RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hu, neg_add_cancel, ZMod.val_zero,
       pow_zero]
-  rw [sub_eq_add_neg, pow_val_add_of_pow_eq_one' hu, hneg]
+  rw [sub_eq_add_neg, RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hu, hneg]
 
 theorem dihedralFormFun_mul (hu : u ^ h = 1) (hx2 : x ^ 2 = 1) (hxu : x * u * x⁻¹ = u⁻¹)
     (g g' : DihedralGroup h) :
@@ -44,11 +42,11 @@ theorem dihedralFormFun_mul (hu : u ^ h = 1) (hx2 : x ^ 2 = 1) (hxu : x * u * x�
     ((Commute.pow_pow_self u p q).inv_left).eq
   rcases g with i | i <;> rcases g' with j | j
   · show u ^ (i + j).val = u ^ i.val * u ^ j.val
-    exact pow_val_add_of_pow_eq_one' hu i j
+    exact RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hu i j
   · show x * u ^ (j - i).val = u ^ i.val * (x * u ^ j.val)
     rw [pow_val_sub_of_pow_eq_one' hu, ← mul_assoc (u ^ i.val), hux, mul_assoc, hcomm]
   · show x * u ^ (i + j).val = x * u ^ i.val * u ^ j.val
-    rw [pow_val_add_of_pow_eq_one' hu, mul_assoc]
+    rw [RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hu, mul_assoc]
   · show u ^ (j - i).val = x * u ^ i.val * (x * u ^ j.val)
     rw [pow_val_sub_of_pow_eq_one' hu]
     calc u ^ j.val * (u ^ i.val)⁻¹ = x ^ 2 * ((u ^ i.val)⁻¹ * u ^ j.val) := by

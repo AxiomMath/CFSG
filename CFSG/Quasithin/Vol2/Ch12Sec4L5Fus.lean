@@ -26,8 +26,8 @@ theorem exists_conj_eq_of_mem
   have hyp := hcx.hyp
   have hW2 : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   have hNV : autOn (Subgroup.normalizer (V : Set G)) V = autOn L V :=
-    le_antisymm ((autOn_mono (hf.normalizer_le h1222 h323 hcx)).trans
-      (hf.mbarV_eq h1222 h3228 h12210 h1229 hpre h42 hcx h5).le) (autOn_mono hf.normalizes)
+    le_antisymm ((SBc17.autOn_mono_left (hf.normalizer_le h1222 h323 hcx)).trans
+      (hf.mbarV_eq h1222 h3228 h12210 h1229 hpre h42 hcx h5).le) (SBc17.autOn_mono_left hf.normalizes)
   obtain ⟨hlen, hsep⟩ := Orbit.orbitL52Ten ↥V hW2 hf.card (autOn L V) (hf.lbar_equiv h5)
     hf.irr_lbar
   have hcard : ∀ (w : G) (hw : w ∈ V), Nat.card (Orbit.orbitIn (autOn L V) ⟨w, hw⟩) *
@@ -73,7 +73,7 @@ theorem exists_conj_eq_of_mem
   have hCy : Nat.card ↥(Subgroup.centralizer ({g * z * g⁻¹} : Set G)) =
       Nat.card ↥(Subgroup.centralizer ({z} : Set G)) := by
     rw [centralizer_singleton_eq_conjugate (show g⁻¹⁻¹ * z * g⁻¹ = g * z * g⁻¹ by rw [inv_inv]),
-      card_conjugate_eq]
+      GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
   have h155y : Nat.card (Orbit.orbitIn (autOn L V) ⟨g * z * g⁻¹, hg⟩) = 155 := by
     rcases hlen' _ hg hy1 with h | h
     · exact h
@@ -108,7 +108,7 @@ theorem commutator_eq_bot_of_mem
     (hf : Cx5Facts G T L V z)
     (h5 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)))
     {g : G} (hz : z ∈ CFSG.conjugate V g) : ⁅V, CFSG.conjugate V g⁆ = ⊥ := by
-  have hy : g * z * g⁻¹ ∈ V := mem_conjugate_iff_mul_mem.1 hz
+  have hy : g * z * g⁻¹ ∈ V := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hz
   obtain ⟨l, hl, hlz⟩ :=
     hf.exists_conj_eq_of_mem h1222 h323 h3228 h12210 h1229 hpre h42 hcx h5 hy
   have hc : l⁻¹ * g ∈ Subgroup.centralizer ({z} : Set G) := by
@@ -120,7 +120,7 @@ theorem commutator_eq_bot_of_mem
     have h1 := (Subgroup.normalizer (V : Set G)).mul_mem (hf.normalizes hl)
       (hf.centralizer_le h1222 h323 hcx hc)
     rwa [mul_inv_cancel_left] at h1
-  rw [conjugate_eq_of_mem_normalizer' hgN]
+  rw [CFSG.Quasithin.SteinbergBS.conjugate_of_mem_normalizer hgN]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 hf.le_centralizer
 
 end Cx5Facts

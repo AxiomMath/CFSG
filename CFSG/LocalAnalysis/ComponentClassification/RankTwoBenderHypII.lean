@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Linea
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.BenderDoubleCover
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvolutionInner
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,28 +24,15 @@ theorem e4Inner_of_bender {X : Type} [Group X] [Finite X] (hX : fusionIsBenderGr
     exact Or.inl (CFSG.LocalAnalysis.ComponentInitial.BenderDoubleCover.exists_eq_conj_of_suzuki
       ha e α hα)
 
-theorem fusionIsBenderGroup_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : fusionIsBenderGroup Y) : fusionIsBenderGroup X := by
-  rcases hY with ⟨f, hf, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ | ⟨a, ha, ⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr ⟨a, ha, ⟨e.trans e'⟩⟩)
-
 section Elements
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_zpowers_of_mul_self' {g : G} (hg : g * g = 1) : IsPGroup 2 (zpowers g) := by
-  have h2 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hg])
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem mem_of_mem_normalizer_of_mul_self [Finite G] (U : Sylow 2 G) {g : G}
     (hgN : g ∈ normalizer ((U : Subgroup G) : Set G)) (hg : g * g = 1) : g ∈ (U : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 (zpowers g ⊔ (U : Subgroup G) : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_mul_self' hg) U.isPGroup
+    IsPGroup.to_sup_of_normal_right' (isPGroup_two_zpowers_of_mul_self hg) U.isPGroup
       (zpowers_le.mpr hgN)
   have heq := U.maximal_isPGroup.eq_of_ge hp le_sup_right
   exact heq ▸ (le_sup_left : zpowers g ≤ _) (mem_zpowers g)
@@ -74,7 +62,7 @@ theorem hypII_of_bender {A : Type} [Group A] [Finite A] (hA : fusionIsBenderGrou
   obtain ⟨hTe, hT4, hTN, hTC⟩ := hTF
   obtain ⟨X, hXP, hTsyl, hX2, htight⟩ := hTX
   have : Finite B := Finite.of_equiv A eB.symm.toEquiv
-  have hBb : fusionIsBenderGroup B := fusionIsBenderGroup_of_mulEquiv' eB hA
+  have hBb : fusionIsBenderGroup B := ShultStronglyClosedTI.central_lift_model_transport eB hA
   have : IsSimpleGroup B := isSimpleGroup_of_bender hBb
   have hZ : center B = ⊥ := center_eq_bot_of_bender hBb
   have hPN : T ⊔ B ≤ normalizer (B : Set H) := sup_le hTN le_normalizer
@@ -161,7 +149,7 @@ theorem hypII_of_bender {A : Type} [Group A] [Finite A] (hA : fusionIsBenderGrou
   have hsH2 : (s : H) * s = 1 := by
     have := hTe.2 s s.2
     rwa [sq] at this
-  obtain ⟨U, hbU⟩ := (isPGroup_zpowers_of_mul_self' hb2).exists_le_sylow
+  obtain ⟨U, hbU⟩ := (isPGroup_two_zpowers_of_mul_self hb2).exists_le_sylow
   have hbU' : b ∈ (U : Subgroup B) := hbU (mem_zpowers b)
   let F : Subgroup B :=
     { carrier := {x | ∃ c' : H, c' ∈ centralizer (B : Set H) ∧ (x : H) * c' ∈ X}
@@ -245,7 +233,7 @@ theorem hypII_of_bender {A : Type} [Group A] [Finite A] (hA : fusionIsBenderGrou
         (by rw [show x * b * x⁻¹ * (x * b * x⁻¹) = x * (b * b) * x⁻¹ by group, hb2, mul_one,
           mul_inv_cancel])
     have hbx : b ∈ ((x⁻¹ • U : Sylow 2 B) : Subgroup B) := by
-      rw [Omega.mem_conj_smul_iff, inv_inv]
+      rw [CGT.T75B.mem_smul_sylow, inv_inv]
       exact hxbU
     have := eq_of_mem_of_mem hBb hb1 hbx hbU'
     have hxinv : x⁻¹ ∈ normalizer ((U : Subgroup B) : Set B) :=

@@ -82,7 +82,7 @@ theorem u3Syl_of_griess (hgr : CFSG.Open.GriessAllModelsStatement) : U3Syl := by
   let φ : X ⧸ center X ≃* primeFormP hU (1 : Matrix (Fin 3) (Fin 3) (GaloisField 2 (2 * n))) :=
     φ₀
   obtain ⟨-, K, _, _, hK, ⟨ψ⟩⟩ :=
-    CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hX.2
+    EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX.2
   have hKU : UnitaryFieldData 2 n K := ⟨Nat.prime_two, by omega, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨k', hk'⟩ : ∃ k', 2 ^ n = k' + 1 :=
     ⟨2 ^ n - 1, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩

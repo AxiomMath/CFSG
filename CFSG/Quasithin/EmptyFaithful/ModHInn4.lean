@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.ModHInn3
 public import CFSG.Quasithin.EmptyFaithful.ModHCfg2
 public import CFSG.Quasithin.EmptyFaithful.ModHNS
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -65,7 +67,7 @@ theorem ker_rho0_le_kerPhi (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     · exact (Yp ⊔ Sgp153 T V₁).mul_mem ((Yp ⊔ Sgp153 T V₁).mul_mem h.2 x.2)
         ((Yp ⊔ Sgp153 T V₁).inv_mem h.2)
   have hKhp : IsPGroup 2 ↥((Kg ⊓ (Yp ⊔ Sgp153 T V₁)).subgroupOf (Yp ⊔ Sgp153 T V₁)) :=
-    isPGroup_subgroupOf (hKgp.to_inf_left)
+    sec31_isPGroup_subgroupOf (hKgp.to_inf_left)
   have hcore := CFSG.LieType.BorelTits.le_pCore 2 hnorm hKhp
   have hkK : (⟨k, hkH⟩ : ↥(Yp ⊔ Sgp153 T V₁)) ∈
       (Kg ⊓ (Yp ⊔ Sgp153 T V₁)).subgroupOf (Yp ⊔ Sgp153 T V₁) := by
@@ -106,7 +108,7 @@ theorem exists_third (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (hN : I ≤ Subgro
   set SH : Subgroup ↥(Yp ⊔ Sgp153 T V₁) := (Sgp153 T V₁).subgroupOf (Yp ⊔ Sgp153 T V₁) with hSH
   set Tp : Subgroup (Equiv.Perm (Fin 3)) := SH.map φ₂ with hTp
   have hTp2 : IsPGroup 2 ↥Tp := by
-    have h1 : IsPGroup 2 ↥SH := isPGroup_subgroupOf hS2
+    have h1 : IsPGroup 2 ↥SH := sec31_isPGroup_subgroupOf hS2
     exact h1.of_surjective (φ₂.subgroupMap SH) (φ₂.subgroupMap_surjective SH)
   have hcardP : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm]
@@ -166,7 +168,7 @@ theorem exists_third (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (hN : I ≤ Subgro
   · intro q hq
     obtain ⟨m, hmI0, hmM, rfl⟩ := mem_img.1 hq
     have hmH := hMH hmM
-    obtain ⟨p, hp, s, hs, hms⟩ := ModG.Red.exists_mul_of_mem_sup' hSN hmH
+    obtain ⟨p, hp, s, hs, hms⟩ := SBd8.mem_sup_of_le_normalizer hSN hmH
     have hpI0 : p ∈ innerPart hN := hYI0 hp
     have hsI0 : s ∈ innerPart hN := by
       have : s = p⁻¹ * m := by rw [hms]; group

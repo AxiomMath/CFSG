@@ -81,7 +81,7 @@ theorem exists_stab {v : V4} (hv : inSing v) :
     have : ({v | inSing v} : Set V4) = ↑(Finset.univ.filter fun v : V4 => inSing v) := by
       ext v
       simp
-    rw [this, Set.ncard_coe_finset, nine_sing]
+    rw [this, Set.ncard_coe_finset, CertificateChecks.Batch17027.nine_sing_21]
   rw [MulAction.index_stabilizer, hncard]
 
 theorem Tu_eq

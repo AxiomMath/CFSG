@@ -3,30 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2.Pump
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.HypA2
 
 open Subgroup CFSG.Blueprint
-
-private theorem centralizer_mk_eq_inf {G : Type} [Group G] {H : Subgroup G} {x : G} (hx : x ∈ H) :
-    Subgroup.centralizer ({(⟨x, hx⟩ : H)} : Set H) =
-      (H ⊓ Subgroup.centralizer ({x} : Set G)).subgroupOf H := by
-  ext y
-  constructor
-  · intro hy
-    refine Subgroup.mem_subgroupOf.mpr ⟨y.2, ?_⟩
-    exact Subgroup.mem_centralizer_iff.mpr fun z hz => by
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy ⟨x, hx⟩ rfl)
-  · intro hy
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hy
-    exact Subgroup.mem_centralizer_iff.mpr fun z hz => by
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hy.2 x rfl)
 
 theorem exists_component_pump_in {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hH : oddCore ↥H = ⊥) {s : G} (hsH : s ∈ H) (hs : orderOf s = 2) {T : Subgroup G}

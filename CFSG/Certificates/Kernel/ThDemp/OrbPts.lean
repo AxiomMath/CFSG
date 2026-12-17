@@ -47,7 +47,7 @@ theorem lil_pt (hU : LIL (rowsOf (2 ^ 248 - 1) (U0 D))) (i : ℕ) :
   obtain ⟨w, hw', hrw⟩ := mem_lgetL _ _ _ hr
   obtain ⟨h1, h2⟩ := wordsChk_sound hw w hw' r hrw
   obtain ⟨x, hx⟩ := hJ r h1 h2
-  exact ⟨𝕄 x⁻¹, by rw [← hx]; exact mat_mul_inv x⟩
+  exact ⟨𝕄 x⁻¹, by rw [← hx]; exact CFSG.KC.Th.Spec.FwdRel.mat_mul_inv x⟩
 
 end
 

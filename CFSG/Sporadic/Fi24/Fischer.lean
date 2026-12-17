@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Fi24.Out
 public import CFSG.Sporadic.Fi24.Complete
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem ExistenceF24.congr {G H : Type} [Group G] [Group H] {D : Set G} (h : Exi
     simpa using congrArg φ h
   · let e : commutator G ≃* commutator H :=
       ((commutator G).equivMapOfInjective (φ : G →* H) φ.injective).trans
-        (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
+        (MulEquiv.subgroupCongr (map_commutator_equiv φ))
     exact e.symm.isSimpleGroup
   · have h1 := hU _ (pair_map hE φ.symm)
     rw [← h1, ← Set.image_comp]

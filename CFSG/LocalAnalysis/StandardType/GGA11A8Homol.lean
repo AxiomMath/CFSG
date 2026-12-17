@@ -125,7 +125,7 @@ theorem a11A8HomolInput_holds
   have hinn : GGInnerDiagOn Bs K' := hinnAll.2 y' K' hnb
   have hJK : J ≤ K' := le_of_ggNbr hLB hI hDJ h7J hnb
   have hCJ : Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D :=
-    ggA8Nbr_bstar_inf_centralizer_J_le hMp hcfg hinnAll.1 hmodL hnb
+    a11_bstar_inf_centralizer_J_le hMp hcfg hinnAll.1 hmodL hnb
   have hy' : y' ∈ Bs := hBle hnb.1.2.1
   obtain ⟨ρ', ι, hF⟩ := ggA8Nbr_kFrame hMp hcfg hnb hinn hKm hJK hCJ hy'
   have hKc := isComponentOf_of_isNeighborOf hI.2.2.2.2.2.2.2 (isNeighborOf_of_ggNbr hDJ hnb)

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OQ8
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OFix
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OSteps
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -120,7 +121,7 @@ theorem exists_conj_sylow {s : Y} (hs : IsUniqueInvolution L s) :
   · apply e2.symm.injective
     rw [map_mul, map_one]
     exact Subtype.ext h1
-  · have h3 := congrArg (fun q => ((e2.symm q : ↥Q₀) : Y)) (q8_pow_four g)
+  · have h3 := congrArg (fun q => ((e2.symm q : ↥Q₀) : Y)) (quaternion_pow_four g)
     simpa only [map_pow, map_one, Subgroup.coe_pow, OneMemClass.coe_one] using h3
   · have h1 := hgx (e2 ⟨x, hx⟩)
     rw [hγ, MulEquiv.symm_apply_apply] at h1

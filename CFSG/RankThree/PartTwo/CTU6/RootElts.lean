@@ -18,10 +18,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem coe_tv {n : ℕ} {i j : Fin n} (h : i ≠ j) (c : F) :
-    ((tv i j c : SL(n, F)) : Matrix (Fin n) (Fin n) F) = 1 + single i j c := by
-  rw [tv_of_ne h, Matrix.SpecialLinearGroup.transvection_coe]
-
 variable (σ : F ≃+* F)
 
 theorem lowBlk_tv {i j : Fin 3} (h : i ≠ j) (c : F) :
@@ -30,7 +26,7 @@ theorem lowBlk_tv {i j : Fin 3} (h : i ≠ j) (c : F) :
     refine coe_inv_eq_of_mul_eq_one ?_
     have h0 : single i j (-c) * single i j c = (0 : Matrix (Fin 3) (Fin 3) F) := by
       simp [Ne.symm h]
-    rw [coe_tv h, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, h0, add_zero,
+    rw [ComponentClassification.CatLeafProof.tv_val h, Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, h0, add_zero,
       add_assoc, ← single_add, add_neg_cancel, single_zero, add_zero]
   rw [lowBlk, hinv, conjTr_add, conjTr_one, conjTr_single, Matrix.mul_add, Matrix.add_mul,
     Matrix.mul_one, antidiag_mul_self, antidiag_mul_single, single_mul_antidiag, map_neg,
@@ -43,7 +39,7 @@ theorem embSL3_tv01 (c : F) :
       rootHom σ hσ (i := (0 : Fin 6)) (j := 1) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd c) := by
   refine Subtype.ext (Units.ext ?_)
-  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
+  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
@@ -52,7 +48,7 @@ theorem embSL3_tv10 (c : F) :
       rootHom σ hσ (i := (1 : Fin 6)) (j := 0) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd c) := by
   refine Subtype.ext (Units.ext ?_)
-  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
+  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
@@ -61,7 +57,7 @@ theorem embSL3_tv12 (c : F) :
       rootHom σ hσ (i := (1 : Fin 6)) (j := 2) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd c) := by
   refine Subtype.ext (Units.ext ?_)
-  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
+  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
@@ -70,7 +66,7 @@ theorem embSL3_tv21 (c : F) :
       rootHom σ hσ (i := (2 : Fin 6)) (j := 1) (by decide) (by decide) (by decide)
         (Multiplicative.ofAdd c) := by
   refine Subtype.ext (Units.ext ?_)
-  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), coe_tv (by decide)]
+  rw [coe_embSL3, coe_rootHom, toAdd_ofAdd, embSL3Mat, lowBlk_tv σ (by decide), ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;> simp [pairMat_apply, rootMatrix, Fin.rev]
 
@@ -81,7 +77,7 @@ theorem embSU4_sbEmb_tv01 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSU4, coe_rootHom, toAdd_ofAdd]
   change blockMat 6 1 (sbMat σ ((tv 0 1 c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) = _
-  rw [coe_tv (by decide)]
+  rw [ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [blockMat_apply, sbMat, rootMatrix, Fin.rev]
@@ -93,7 +89,7 @@ theorem embSU4_sbEmb_tv10 (c : F) :
   refine Subtype.ext (Units.ext ?_)
   rw [coe_embSU4, coe_rootHom, toAdd_ofAdd]
   change blockMat 6 1 (sbMat σ ((tv 1 0 c : SL(2, F)) : Matrix (Fin 2) (Fin 2) F)) = _
-  rw [coe_tv (by decide)]
+  rw [ComponentClassification.CatLeafProof.tv_val (by decide)]
   ext a b
   fin_cases a <;> fin_cases b <;>
     simp [blockMat_apply, sbMat, rootMatrix, Fin.rev]

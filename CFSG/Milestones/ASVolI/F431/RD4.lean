@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D3NF
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F431.A42D4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -56,21 +57,6 @@ theorem burnsideF4r_map_equiv_eq {A B : Type} [Group A] [Group B] (ψ : A ≃* B
   ext y
   rw [Subgroup.mem_map_equiv, h, MulEquiv.apply_symm_apply]
 
-theorem burnsideF4r_cent_conj_le {M : Type} [Group M] {R : Subgroup M} {a T : M} (ha : a ∈ R)
-    (h : Subgroup.centralizer ({T} : Set M) ≤ R) :
-    Subgroup.centralizer ({a * T * a⁻¹} : Set M) ≤ R := by
-  intro y hy
-  rw [Subgroup.mem_centralizer_singleton_iff] at hy
-  have h1 : a⁻¹ * y * a ∈ Subgroup.centralizer ({T} : Set M) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc a⁻¹ * y * a * T = a⁻¹ * (y * (a * T * a⁻¹)) * a := by group
-      _ = a⁻¹ * ((a * T * a⁻¹) * y) * a := by rw [hy]
-      _ = T * (a⁻¹ * y * a) := by group
-  have h2 := h h1
-  have e : y = a * (a⁻¹ * y * a) * a⁻¹ := by group
-  rw [e]
-  exact R.mul_mem (R.mul_mem ha h2) (R.inv_mem ha)
-
 section Ident
 
 set_option linter.unusedSectionVars false
@@ -92,7 +78,7 @@ theorem burnsideF4r_d4_ident (hyp : HypF_4_4 .D4tw 2 1 Gp M₁ M₂) (hs : IsSim
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hD' : IsLieOverTwo .trialityD4 0 1 ↥Gp := burnsideF48_lieModel_D4 hyp.model
   obtain ⟨ε₀⟩ := nonempty_equiv_trialityGroup8 ↥Gp hD'
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨χ, -, hε⟩ := burnsideF48_identify ε₀.symm (burnsideF48s_d42_isLieParabolics hs) hP
   have hφ1 : ∀ c, ((φ c : ↥Gp) : E) ∈ M₁ ↔ c ∈ D4q.Struct.Pst0 σ := by
     intro c
@@ -121,10 +107,10 @@ theorem burnsideF4r_d4_ident (hyp : HypF_4_4 .D4tw 2 1 Gp M₁ M₂) (hs : IsSim
     · rw [hχ h1, hχ h2]
     · rw [hχ h1, hχ h2, and_comm]
   have hU : (D4q.Struct.Ust σ).map ψ.toMonoidHom = d4U := by
-    have h1 := CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective ψ.toMonoidHom ψ.injective
+    have h1 := burnsideB46_pCoreOf_map ψ.toMonoidHom ψ.injective
       (D4q.Struct.Pst0 σ ⊓ D4q.Struct.Pst1 σ)
     rw [hBor, burnsideF4gD4Inv_pCore_B σ (le_refl 1) hK hσq, ← normalizer_d4U_eq_d4B hs,
-      burnsideF4gD4Inv_pCoreOf_normalizer d4_sylow] at h1
+      Borel252.pCoreOf_normalizer_sylow d4_sylow] at h1
     exact h1.symm
   have hzψ : ψ (D4q.Loc.zC σ) = d4z := by
     have hz := burnsideF4gD4Inv_z_ctr σ hσ3 (le_refl 1) hK hσq
@@ -237,9 +223,9 @@ theorem burnsideF4r_d4_zbar (hyp : HypF_4_31 .D4tw f Gp M₁ M₂ β ε z) (hs :
         exact hy2
   have hSU : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = burnsideF48_img χ d4U := by
     rw [← hχB, burnsideF48_img, burnsideF48_img,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ χ.injective,
-      ← normalizer_d4U_eq_d4B hs, burnsideF4gD4Inv_pCoreOf_normalizer d4_sylow]
+      burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ χ.injective,
+      ← normalizer_d4U_eq_d4B hs, Borel252.pCoreOf_normalizer_sylow d4_sylow]
   have hxG : (xb : E) ∈ Gp := (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hxS.1).1
   have hxχ : ((χ d4z : ↥Gp) : E) = (xb : E) := by
     set w : D := χ.symm ⟨xb, hxG⟩ with hwdef
@@ -476,8 +462,8 @@ theorem burnsideF4r_A42_D4 (hyp : HypF_4_31 .D4tw f Gp M₁ M₂ β ε z) (hf : 
     have hGM : Gp ⊓ M₂ = ((D4q.Struct.Pst1 σ).map φ.toMonoidHom).map Gp.subtype := by
       rw [← hP2, Subgroup.subgroupOf_map_subtype, inf_comm]
     show ((φ (D4q.Loc.tC σ hσ3) : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-    rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ φ.injective]
+    rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ φ.injective]
     exact ⟨φ (D4q.Loc.tC σ hσ3), ⟨D4q.Loc.tC σ hσ3, burnsideF4gD4Inv_t_core σ hσ3, rfl⟩, rfl⟩
   ·
     obtain ⟨b, hbS, hb1⟩ := burnsideF4gD4Inv_S_ne σ hσ3

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM24
-public import Certificates.Certificate148003
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeKFact
+import Certificates.Kernel.Ronan148.He148003Facts
+public import CFSG.RankThree.PartTwo.Sec4.Ronan148RHeInputs
 
 public section
 
@@ -29,7 +30,7 @@ theorem heN0_facts :
       heN0 * bOf heThreeWordsA * heN0⁻¹ ≠ bOf heThreeWordsA * bOf heThreeWordsA ∧
       heN0 * (heN0 * bOf heThreeWordsA * heN0⁻¹) * heN0⁻¹ =
         bOf heThreeWordsA * (heN0 * bOf heThreeWordsA * heN0⁻¹) := by
-  have h := Certificates.certificate148003
+  have h := CertificateChecks.KernelRonan148.He148003.heN0Check_true
   simp only [heN0Check, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hw, hwx⟩, hinv⟩, hcomm⟩, hne1⟩, hnex⟩, hnex2⟩, hmove⟩ := h
   have rN : Rep 8330 (heThreeArr heN0W) heN0 := rep_heThreeP hw
@@ -64,7 +65,7 @@ theorem survEAt_heY : SurvEAt heY (alternatingGroup (Fin 7)) := by
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e''.symm heTc_spec.2.1
   have hnt : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK.isQuasisimple
   have hKeq : K = Subgroup.centralizer ({heY} : Set heP) :=
-    Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hK.le_centralizer hCq hK.isQuasisimple.1 hnt
+    Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hK.le_centralizer hCq hK.isQuasisimple.1 hnt
       hK.isSubnormal
   refine ⟨isExtOf_congr ((MulEquiv.subgroupCongr hKeq).trans e'').symm hQ.isExtOf, ?_⟩
   obtain ⟨hc, hf1, hf2, hf3, hnf⟩ := heN0_facts
@@ -99,7 +100,7 @@ theorem survEAt_heY : SurvEAt heY (alternatingGroup (Fin 7)) := by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mul, hfv, hyv, hnv]
     exact hnf
   have hfy3 : f ^ 3 = 1 := by rw [hf, conj_pow, hy3]; group
-  have hfs := not_mem_zpowers_of_ne hy3 hf1' hf2' hf3'
+  have hfs := Sporadic.Recognition.LyonsSims.notMem_zpowers hy3 hf1' hf2' hf3'
   obtain ⟨hE, hE9⟩ := e9_of_commute hy3 hy1 hfy3 hc' hfs
   obtain ⟨hn, hns⟩ := move_of_conj hfs hf.symm hnf'
   refine ⟨Subgroup.zpowers heY ⊔ Subgroup.zpowers f, ?_, hE, hE9, nP, hn, hns⟩

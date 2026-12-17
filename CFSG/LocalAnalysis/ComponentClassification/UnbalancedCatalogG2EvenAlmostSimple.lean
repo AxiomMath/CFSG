@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenAllInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLGraphCoset
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -45,7 +47,7 @@ theorem even_G2_almost_simple_odd_core_vanishing {X : Type} [Group X] [Finite X]
       rw [mem_center_iff]
       intro y
       exact Subtype.ext (mem_centralizer_iff.mp hxC y y.2)
-    rw [center_eq_bot_of_simple hnonab, mem_bot] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, mem_bot] at hcen
     exact congrArg Subtype.val hcen
   have hinner : inner (adjointGroup .G2 K) ≤ ρ.range := by
     rintro _ ⟨p, rfl⟩

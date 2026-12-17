@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylD
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -11,9 +12,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Thin
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem dewF_lab2_add_self (a : Lab2) : a + a = 0 := by
-  ext <;> simp [CharTwo.add_self_eq_zero]
 
 namespace DE4Hyp
 
@@ -84,7 +82,7 @@ theorem dewStar_shift (S : TwinShift Ω) {K L : Subgroup G} {u v : G} (sp : DewP
         rw [hlr, hadd, hlu]
         calc S.lam q v + m' + (m + S.lam q v)
             = (S.lam q v + S.lam q v) + (m + m') := by abel
-          _ = m + m' := by rw [dewF_lab2_add_self, zero_add]
+          _ = m + m' := by rw [dd_lab2_add_self, zero_add]
 
 private theorem dewF_conj_defect (S : TwinShift Ω) {K₀ L₀ : Subgroup G} {u₀ v₀ : G}
     (sp₀ : DewPair Ω K₀ L₀ u₀ v₀) (g : G) {d : Lab2}

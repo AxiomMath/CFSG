@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -38,60 +39,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem normalizerContainsCPrime_iff_exists_local
-    {G : Type u} [Group G] (Z : Subgroup G) :
-    NormalizerContainsCPrime Z ↔
-      ∃ n : G, n ∈ Subgroup.normalizer (Z : Set G) ∧
-        n ^ 2 ∉ Subgroup.centralizer (Z : Set G) := by
-  constructor
-  · intro h
-    rcases h with ⟨hsub, hnotsub⟩
-    by_contra hnone
-    apply hnotsub
-    intro n hn
-    have hc : n ^ 2 ∈ Subgroup.centralizer (Z : Set G) := by
-      by_contra hsq
-      exact hnone ⟨n, hn, hsq⟩
-    exact ⟨hn, hc⟩
-  · rintro ⟨n, hn, hsq⟩
-    have hsub : cPrime Z ⊆ (Subgroup.normalizer (Z : Set G) : Set G) := by
-      intro x hx
-      exact hx.1
-    have hnotsub : ¬ (Subgroup.normalizer (Z : Set G) : Set G) ⊆ cPrime Z := by
-      intro hsub'
-      exact hsq (hsub' hn).2
-    exact ⟨hsub, hnotsub⟩
-
-private theorem normal_index_two_of_normal_index_four
-    {G : Type u} [Group G] [Finite G]
-    (hN4 : ∃ N : Subgroup G, N.Normal ∧ N.index = 4) :
-    ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by
-  classical
-  rcases hN4 with ⟨N4, hN4, hindex4⟩
-  let : N4.Normal := hN4
-  let : Fintype (G ⧸ N4) := N4.fintypeQuotientOfFiniteIndex
-  have hcardQ : Nat.card (G ⧸ N4) = 4 := by
-    rw [← N4.index_eq_card, hindex4]
-  have h2dvd : 2 ∣ Fintype.card (G ⧸ N4) := by
-    rw [← Nat.card_eq_fintype_card, hcardQ]
-    norm_num
-  obtain ⟨x, hx2⟩ := exists_prime_orderOf_dvd_card (G := G ⧸ N4) 2 h2dvd
-  let H : Subgroup (G ⧸ N4) := Subgroup.zpowers x
-  have hHcard : Nat.card H = 2 := by
-    rw [Nat.card_zpowers, hx2]
-  have hHindex : H.index = 2 := by
-    have hprod := H.index_mul_card
-    rw [hHcard, hcardQ] at hprod
-    exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2)
-      (by simpa [mul_comm] using hprod)
-  have hHnormal : H.Normal := Subgroup.normal_of_index_eq_two hHindex
-  let N : Subgroup G := H.comap (QuotientGroup.mk' N4)
-  have hNnormal : N.Normal := hHnormal.comap (QuotientGroup.mk' N4)
-  have hNindex : N.index = 2 := by
-    rw [Subgroup.index_comap_of_surjective H (QuotientGroup.mk'_surjective N4)]
-    exact hHindex
-  exact ⟨N, hNnormal, hNindex⟩
 
 private theorem twoGroup_le_normal_of_odd_index
     {G : Type u} [Group G] [Finite G]
@@ -162,17 +109,6 @@ private theorem linearKernel_image_eq_psl_or_pgl
     apply le_antisymm
     · exact hMP
     · exact Subgroup.relIndex_eq_one.mp hright
-
-private theorem normalizer_mem_of_normalizer_subgroupOf
-    {G : Type u} [Group G] {M V : Subgroup G}
-    (hVM : V ≤ M)
-    {n : M} (hn : n ∈ Subgroup.normalizer
-      ((V.subgroupOf M : Subgroup M) : Set M)) :
-    (n : G) ∈ Subgroup.normalizer (V : Set G) := by
-  have hn' : n ∈ (Subgroup.normalizer (V : Set G)).subgroupOf M := by
-    rw [Subgroup.subgroupOf_normalizer_eq hVM]
-    exact hn
-  exact (Subgroup.mem_subgroupOf.mp hn')
 
 private theorem normalizer_mem_of_map
     {G : Type u} [Group G] {A : Subgroup G} (Z : Subgroup A)
@@ -280,7 +216,7 @@ private theorem pslLayer_kleinFour_normalizer_not_cPrime
       rw [hZP.card_four]
       norm_num
     obtain ⟨S, hZPleS⟩ := IsPGroup.exists_le_sylow hZp
-    rcases (normalizerContainsCPrime_iff_exists_local ZP).mp
+    rcases (normalizerContainsCPrime_iff_exists ZP).mp
       (hfirst.2.2 S ZP hZPleS hZP) with ⟨n, hn, hsq⟩
     exact ⟨n, hn, hsq⟩
   · exact False.elim (hno2 hsecond.1)

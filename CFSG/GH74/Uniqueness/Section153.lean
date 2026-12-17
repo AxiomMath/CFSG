@@ -4,6 +4,16 @@ public import CFSG.GH74.Uniqueness.Section15Derived
 public import CFSG.GH74.Uniqueness.Section17Final
 public import CFSG.GH74.Uniqueness.Section15Aux
 public import CFSG.GH74.Uniqueness.Section15Aux2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -14,63 +24,10 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem conj_mem_sup {A B : Subgroup X} {d : X} (hA : ∀ x ∈ A, d * x * d⁻¹ ∈ A)
-    (hB : ∀ x ∈ B, d * x * d⁻¹ ∈ B) {x : X} (hx : x ∈ A ⊔ B) : d * x * d⁻¹ ∈ A ⊔ B := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj d).toMonoidHom := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_left (hA a ha)
-    · rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_right (hB b hb)
-  have := hle hx
-  rwa [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-omit [Finite X] in
 theorem isPGroup_two_of_card_dvd {H : Subgroup X} {k : ℕ} (h : Nat.card H ∣ 2 ^ k) :
     IsPGroup 2 H := by
   obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h
   exact IsPGroup.of_card hi
-
-theorem exists_pow_orderOf_prime {a : X} (ha : a ≠ 1) :
-    ∃ e : ℕ, (orderOf (a ^ e)).Prime ∧ orderOf (a ^ e) ∣ orderOf a ∧ a ^ e ≠ 1 := by
-  have h1 : orderOf a ≠ 1 := by rwa [Ne, orderOf_eq_one_iff]
-  obtain ⟨r, hr, hra⟩ := Nat.exists_prime_and_dvd h1
-  have hord := orderOf_pow_orderOf_div (orderOf_pos a).ne' hra
-  refine ⟨orderOf a / r, ?_, ?_, ?_⟩
-  · rw [hord]
-    exact hr
-  · rw [hord]
-    exact hra
-  · intro h
-    rw [h, orderOf_one] at hord
-    exact hr.one_lt.ne hord
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_orderOf {p : ℕ} {x : X} (hx : orderOf x = p) :
-    IsPGroup p (zpowers x) := by
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hx, pow_one]
-
-omit [Finite X] in
-theorem mem_normalizer_zpowers_of_commute {v z : X} (h : v * z = z * v) :
-    v ∈ normalizer (zpowers z : Set X) := by
-  have hc : ∀ w ∈ zpowers z, v * w * v⁻¹ = w := by
-    intro w hw
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hw
-    rw [(Commute.zpow_right (h : Commute v z) i).eq, mul_inv_cancel_right]
-  rw [mem_normalizer_iff]
-  intro w
-  constructor
-  · intro hw
-    rw [hc w hw]
-    exact hw
-  · intro hw
-    have h1 := hc _ hw
-    have h2 : w = v * w * v⁻¹ := by
-      calc w = v⁻¹ * (v * (v * w * v⁻¹) * v⁻¹) * v := by rw [h1]; group
-        _ = v * w * v⁻¹ := by group
-    rw [h2]
-    exact hw
 
 namespace Facts15
 
@@ -79,7 +36,7 @@ variable {M : Subgroup X} {n : ℕ} {L D K J Mo V : Subgroup X}
 omit [Finite X] in
 theorem mem_K_sup_zpowers (F : Facts15 M n L D K J Mo V) {y : X} (hyJ : y ∈ J) {w : X}
     (hw : w ∈ K ⊔ zpowers y) : ∃ k ∈ K, ∃ z ∈ zpowers y, w = k * z := by
-  refine Bender.exists_mul_of_mem_sup_of_commute (fun k hk z hz => ?_) hw
+  refine HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k hk z hz => ?_) hw
   have hzJ : z ∈ J := (zpowers_le.mpr hyJ) hz
   exact (F.J_comm hzJ (F.K_le_L hk)).symm
 
@@ -97,7 +54,7 @@ theorem cent_le_Mo (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 �
       have : z ∈ zpowers z := mem_zpowers z
       rw [hb] at this
       exact mem_bot.mp this
-    have hvN : v ∈ normalizer (zpowers z : Set X) := mem_normalizer_zpowers_of_commute hvw
+    have hvN : v ∈ normalizer (zpowers z : Set X) := CGT.Hall82.Setting.normalizer_zpowers_of_commute hvw
     obtain ⟨m, hm, d, hd, rfl⟩ := F.NM_eq v (F.V_le hv) (F.NY_le _ hYJ hYne hvN)
     have hdV : d ∈ V := by
       have e : d = m⁻¹ * (m * d) := by group
@@ -202,16 +159,6 @@ theorem card_K_sup (F : Facts15 M n L D K J Mo V) {W : Subgroup X} (hWJ : W ≤ 
     intro x hx
     exact mem_bot.mpr (F.eq_one_of_mem_K_J (mem_inf.mp hx).1 (hWJ (mem_inf.mp hx).2))
 
-theorem odd_card_of_forall_odd {H : Subgroup X} (h : ∀ x ∈ H, Odd (orderOf x)) :
-    Odd (Nat.card H) := by
-  by_contra hne
-  rw [Nat.not_odd_iff_even] at hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 (even_iff_two_dvd.mp hne)
-  have h1 := h x x.2
-  rw [Subgroup.orderOf_coe, hx] at h1
-  exact (Nat.not_odd_iff_even.mpr even_two) h1
-
 theorem lemma153 (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 → s ∈ Mo) : V = Mo := by
   by_contra hne
   have hMoV := F.Mo_le_V
@@ -261,7 +208,7 @@ theorem lemma153 (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 → 
       (F.J_comm (hyJ' hb) (F.K_le_L (hxK ha))).symm
     have hEpow : ∀ e : E, e ^ p = 1 := by
       intro e
-      obtain ⟨a, ha, b, hb, hab⟩ := Bender.exists_mul_of_mem_sup_of_commute hcommE e.2
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommE e.2
       apply Subtype.ext
       rw [SubgroupClass.coe_pow, hab, (Commute.mul_pow (hcommE a ha b hb)), OneMemClass.coe_one]
       have h1 : a ^ p = 1 := by
@@ -293,7 +240,7 @@ theorem lemma153 (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 → 
     refine iSup₂_le fun e he => ?_
     intro v hv
     obtain ⟨hvV, hvC⟩ := mem_inf.mp hv
-    obtain ⟨a, ha, b, hb, hab⟩ := Bender.exists_mul_of_mem_sup_of_commute hcommE e.2
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommE e.2
     have he1 : a * b ≠ 1 := by
       rw [← hab]
       exact fun h1 => he (Subtype.ext h1)
@@ -396,7 +343,7 @@ theorem lemma153 (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 → 
     have hsup : ∀ g ∈ M, ∃ x ∈ V, ∃ d ∈ D, g = x * d := by
       intro g hg
       rw [← hsupM] at hg
-      exact exists_mul_of_sup_eq (fun d hd x hx => F.V_normal d (F.D_le hd) x hx) hg
+      exact mem_sup_of_normalizes (fun d hd x hx => F.V_normal d (F.D_le hd) x hx) hg
     have hJ'D : ∀ d ∈ D, ∀ x ∈ J', d * x * d⁻¹ ∈ J' := by
       intro d hd x hx
       have hxJ := hJ'J hx
@@ -406,13 +353,13 @@ theorem lemma153 (F : Facts15 M n L D K J Mo V) (h : ∀ s ∈ V, s * s = 1 → 
     have hAD : K ⊔ J ≤ D := sup_le F.K_le_D F.J_le_D
     have hNA : K ⊔ J' ≤ K ⊔ J := sup_le le_sup_left (hJ'J.trans le_sup_right)
     have hcomm := comm_mem_of_cyclic_quotient hAD hNA
-      (fun d hd x hx => conj_mem_sup (fun k hk => F.D_conj_K hd hk) (fun j hj => F.D_conj_J hd hj) hx)
-      (fun d hd x hx => conj_mem_sup (fun k hk => F.D_conj_K hd hk) (fun j hj => hJ'D d hd j hj) hx)
+      (fun d hd x hx => Quasithin.U31521.conj_mem_sup_aux (fun k hk => F.D_conj_K hd hk) (fun j hj => F.D_conj_J hd hj) hx)
+      (fun d hd x hx => Quasithin.U31521.conj_mem_sup_aux (fun k hk => F.D_conj_K hd hk) (fun j hj => hJ'D d hd j hj) hx)
       (by rw [F.card_K_sup le_rfl, F.card_K_sup hJ'J, hJcard]; ring) F.out_cyclic
     have hNodd : Odd (Nat.card ↥(K ⊔ J')) := by
       rw [F.card_K_sup hJ'J]
-      exact F.odd_card_K.mul (odd_card_of_forall_odd fun x hx => (hJ'odd x (hJ'J hx)).mp hx)
-    have huN : u ∉ K ⊔ J' := fun hu => hu1 (eq_one_of_mem_odd hNodd hu huu)
+      exact F.odd_card_K.mul (Generic.S45.odd_card_of_forall_odd_orderOf fun x hx => (hJ'odd x (hJ'J hx)).mp hx)
+    have huN : u ∉ K ⊔ J' := fun hu => hu1 (eq_one_of_mul_self_of_odd hNodd hu huu)
     have hu' := not_mem_closure_odd_of_comm (hNA.trans hAD) hcomm (F.J_le_D huJ) huu huN
     have hu'' := not_mem_closure_odd_of_complement F.D_le F.V_le F.V_normal hsup hVD
       (F.J_le_D huJ) hu'

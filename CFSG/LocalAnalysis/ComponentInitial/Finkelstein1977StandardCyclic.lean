@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Configuration
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Local
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicSylowComplement
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -164,7 +167,7 @@ theorem not_hypothesisOne_of_full_conj {G : Type*} [Group G] [Finite G] {L : Sub
       refine ⟨z, hzR, by rw [← sq, ← hz, pow_orderOf_eq_one], fun w hw hww => ?_⟩
       by_cases hw1 : w = 1
       · exact Or.inl hw1
-      · exact Or.inr (eq_of_orderOf_eq_two_of_isCyclic hRcyc hw hzR
+      · exact Or.inr (UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hRcyc hw hzR
           (orderOf_eq_prime (by rw [sq, hww]) hw1) hz)
     · refine ⟨1, Subgroup.one_mem _, mul_one 1, fun w hw hww => Or.inl ?_⟩
       by_contra hw1

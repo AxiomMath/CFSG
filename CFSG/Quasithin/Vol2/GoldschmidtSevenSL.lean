@@ -83,7 +83,7 @@ theorem eq_bot_of_normal_isPGroup_two {m : ℕ} (hm : m = 3 ∨ m = 4)
     apply Subtype.ext
     rw [← hsc, hr1]
     simp
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq H with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq H with hc | htop
   · rw [hcenter] at hc
     exact le_bot_iff.1 hc
   · exfalso

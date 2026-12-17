@@ -20,18 +20,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem perfectCore_eq_of_commutator_le {H M : Subgroup G} (hHM : H ≤ M) (hMH : ⁅M, M⁆ ≤ H) :
-    perfectCore M = perfectCore H := by
-  refine le_antisymm ?_ (perfectCore_mono hHM)
-  have key : ∀ n, derivedSeriesOf M (n + 1) ≤ derivedSeriesOf H n := by
-    intro n
-    induction n with
-    | zero => exact hMH
-    | succ n ih =>
-      rw [derivedSeriesOf_succ M (n + 1), derivedSeriesOf_succ H n]
-      exact Subgroup.commutator_mono ih ih
-  exact le_iInf fun n => (perfectCore_le_derivedSeriesOf M (n + 1)).trans (key n)
-
 end Generic
 
 section Transport
@@ -69,7 +57,7 @@ theorem perfectCore_MbSt {P : Subgroup (Cm σ)}
     perfectCore (MbSt σ Kb P) = (perfectCore P).map (conjK σ Kb hinn) := by
   have hle : P.map (conjK σ Kb hinn) ≤ MbSt σ Kb P := by
     rintro _ ⟨g, hg, rfl⟩
-    exact (mem_MbSt σ).2 (conj_mem_autStab_of_mem hg)
+    exact (mem_MbSt σ).2 (D4Hex.conj_mem_autStab hg)
   rw [perfectCore_eq_of_commutator_le hle (commutator_MbSt_le σ hf hK hσq Kb hinn hP)]
   exact F431.perfectCore_map_of_injective (conjK σ Kb hinn) (conjK_injective σ Kb hinn) P
 
@@ -78,7 +66,7 @@ theorem centerOf_perfectCore_MbSt {P : Subgroup (Cm σ)}
     (hP : ∀ g : Cm σ, MulAut.conj g ∈ autStab P → g ∈ P) :
     centerOf (perfectCore (MbSt σ Kb P)) = (centerOf (perfectCore P)).map (conjK σ Kb hinn) := by
   rw [perfectCore_MbSt σ hf hK hσq Kb hinn hP]
-  exact F431.centerOf_map_of_injective (conjK σ Kb hinn) (conjK_injective σ Kb hinn) _
+  exact ASVolI.burnsideB46_centerOf_map (conjK σ Kb hinn) (conjK_injective σ Kb hinn) _
 
 end Transport
 

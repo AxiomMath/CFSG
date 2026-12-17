@@ -228,7 +228,7 @@ theorem commute_X_of_trivial_commV {g : MulAut V} (hg : g ∈ G)
   have hY : ∀ y ∈ commV (pCoreOf 3 G), (g * x * g⁻¹ * x⁻¹) y = y := by
     intro y hy
     have hxy : x⁻¹ y ∈ commV (pCoreOf 3 G) :=
-      FFC.commV_invariant (fun z hz => by
+      CGT.PushingUpLit.CGT6.commV_invariant_norm (fun z hz => by
         have : x⁻¹ * z * x⁻¹⁻¹ ∈ pCoreOf 3 G :=
           (pCoreOf 3 G).mul_mem ((pCoreOf 3 G).mul_mem ((pCoreOf 3 G).inv_mem hx) hz)
             ((pCoreOf 3 G).inv_mem ((pCoreOf 3 G).inv_mem hx))

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIPComp
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem inner_innDiag_any {X L : Subgroup G} {g : G} (hL : GLAPComponent p X L)
     exact Subgroup.zpow_mem _ ((indAut_mem_inner_iff_any hq hg).2 hin) k
   obtain ⟨s, hs⟩ := hmem
   refine ⟨MulAut.congr θ (indAut p L (g ^ k) hak), ?_, (induces_indRel_iff hak θ).2 rfl⟩
-  rw [← hs, congr_conj]
+  rw [← hs, congr_conj']
   exact hinn _
 
 theorem field_nonInnDiag_any {X L : Subgroup G} {g : G} (hL : GLAPComponent p X L)
@@ -84,7 +86,7 @@ theorem td4_nonInnDiag_any {X L : Subgroup G} {g : G}
     exact ⟨r, hr⟩
   rw [← indAut_mem_inner_iff_any (isQuasisimple_pQuot_any hL) hNI.1]
   rw [e] at hmem
-  exact (ggCongr_mem_range_conj_iff θ _).1 hmem
+  exact (congr_mem_range_iff θ _).1 hmem
 
 theorem autCalcAt_all (G : Type) [Group G] [Finite G] (p : ℕ) : AutCalcAt G p where
   field_nonInnDiag := fun _X _L _g hL _ hF => field_nonInnDiag_any hL hF

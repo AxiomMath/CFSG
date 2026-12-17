@@ -194,8 +194,6 @@ theorem burnsideF48d_rep_X_iff {T : Table} {z : ↥burnsideF48d_X} :
 
 abbrev burnsideF48d_F : Type := GaloisField 3 3
 
-instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 theorem burnsideF48d_card_F : Nat.card burnsideF48d_F = 27 := by
   rw [GaloisField.card 3 3 (by norm_num)]
   norm_num
@@ -321,10 +319,6 @@ end Reps
 
 section ChainX
 
-theorem burnsideF48d_chain_cert :
-    burnsideF48d_ChainBound burnsideF48d_chainXL ∧ burnsideF48d_ChainBound burnsideF48d_chainBL :=
-  Certificates.certificate7802
-
 theorem burnsideF48d_nestedX : burnsideF48d_ChainNested burnsideF48d_chainXL := by
   unfold burnsideF48d_ChainNested
   decide +kernel
@@ -339,12 +333,12 @@ theorem burnsideF48d_tightX :
     ∀ i (hi : i < burnsideF48d_chainXL.length), burnsideF48d_lvH burnsideF48d_chainXL (i + 1) =
       burnsideF48d_lvH burnsideF48d_chainXL i ⊓
         MulAction.stabilizer ↥burnsideF48d_X burnsideF48d_chainXL[i].1 :=
-  burnsideF48d_lvH_tight burnsideF48d_chain_cert.1 burnsideF48d_nestedX
+  burnsideF48d_lvH_tight Certificates.certificate7802.1 burnsideF48d_nestedX
     (burnsideF48d_card_X_le'.trans (by decide +kernel))
 
 theorem burnsideF48d_card_X : Nat.card ↥burnsideF48d_X = 20560831566912 := by
   refine le_antisymm burnsideF48d_card_X_le' ?_
-  have h := burnsideF48d_lvH_prod_le burnsideF48d_chain_cert.1 burnsideF48d_nestedX 0
+  have h := burnsideF48d_lvH_prod_le Certificates.certificate7802.1 burnsideF48d_nestedX 0
     (Nat.zero_le _)
   have e : ∏ l ∈ Finset.Ico 0 burnsideF48d_chainXL.length,
       (burnsideF48d_chainXL.getD l burnsideF48d_lv0).2.2 = 20560831566912 := by
@@ -440,7 +434,7 @@ theorem burnsideF48d_closure_L : Subgroup.closure (Set.range burnsideF48d_L) = �
 
 theorem burnsideF48d_trans (p : Fin 26572) :
     ∃ z : ↥burnsideF48d_X, (z : Equiv.Perm (Fin 26572)) 0 = p := by
-  have h := (burnsideF48d_chain_cert.1 0 (by decide)).2
+  have h := (Certificates.certificate7802.1 0 (by decide)).2
   have huniv : MulAction.orbit ↥(Subgroup.closure (burnsideF48d_L '' ↑burnsideF48d_chainXL[0].2.1))
       burnsideF48d_chainXL[0].1 = Set.univ := by
     apply Set.eq_of_subset_of_ncard_le (Set.subset_univ _)

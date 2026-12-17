@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.Std
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.ArfNondeg
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -285,10 +287,6 @@ end Perp
 
 section ZModTwo
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
-
-theorem zero_or_one_zmod : ∀ a : ZMod 2, a = 0 ∨ a = 1 := zmod_two_cases
-
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 
 theorem cs_of_isPlusSpace {Q : QuadraticForm (ZMod 2) V} {m : ℕ} (h : IsPlusSpace Q m) :
@@ -374,7 +372,7 @@ theorem exists_equiv_prod_of_aniso {K V : Type*} [Field K] [AddCommGroup V] [Mod
 theorem isMinusSpace_one_of_aniso {Q : QuadraticForm (ZMod 2) V}
     (hdim : Module.finrank (ZMod 2) V = 2) (hQ : ∀ x : V, x ≠ 0 → Q x ≠ 0) :
     IsMinusSpace Q 1 := by
-  obtain ⟨φ, hφ⟩ := exists_equiv_prod_of_aniso zmod_two_cases Q hdim hQ
+  obtain ⟨φ, hφ⟩ := exists_equiv_prod_of_aniso zmod2_cases Q hdim hQ
   refine ⟨φ.trans (eMinusBase (ZMod 2)).symm, fun v => ?_⟩
   rw [quadMinus_one_eMinusBase]
   simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
@@ -394,7 +392,7 @@ theorem false_of_finrank_one {K V : Type*} [Field K] [AddCommGroup V] [Module K 
   apply hx
   refine eq_zero_of_polar_eq_zero hQ fun y => ?_
   obtain ⟨c, rfl⟩ := hall y
-  rw [polar_smul_right_eq, polar_self_eq_two_mul]
+  rw [polar_smul_right_eq, Solomon.Coordinator.LBID4.polar_self_eq]
   have : (2 : K) = 0 := by rw [← h2]; norm_num
   rw [this, zero_mul, mul_zero]
 
@@ -429,7 +427,7 @@ theorem exists_isStdSpace [FiniteDimensional (ZMod 2) V] (Q : QuadraticForm (ZMo
         exact h x hx hx0
       interval_cases n
       · exact ⟨true, 0, isPlusSpace_zero_of_finrank_eq_zero hn, by simp⟩
-      · exact (false_of_finrank_one zero_or_one_zmod Q hQ hn).elim
+      · exact (false_of_finrank_one zmod2_cases Q hQ hn).elim
       · exact ⟨false, 1, isMinusSpace_one_of_aniso hn fun x hx => h x hx, fun _ => le_rfl⟩
 
 theorem cs_sign_inj {ε ε' : Bool} {m m' : ℕ}

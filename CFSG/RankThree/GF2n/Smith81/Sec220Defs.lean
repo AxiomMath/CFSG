@@ -75,7 +75,7 @@ theorem conj_EBlock_le_of_mem_N1 {v g : G} (hg : g ∈ N1 Z v) :
 
 theorem N1_le_normalizer_EBlock {v : G} : N1 Z v ≤ Subgroup.normalizer (EBlock Z v : Set G) := by
   intro g hg
-  refine conjSubgroup_eq_self_iff.mp (le_antisymm (conj_EBlock_le_of_mem_N1 hg) fun x hx => ?_)
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (le_antisymm (conj_EBlock_le_of_mem_N1 hg) fun x hx => ?_)
   rw [mem_conjSubgroup]
   have h1 := conj_EBlock_le_of_mem_N1 (inv_mem hg)
   have : g⁻¹ * x * g ∈ conjSubgroup g⁻¹ (EBlock Z v) := by

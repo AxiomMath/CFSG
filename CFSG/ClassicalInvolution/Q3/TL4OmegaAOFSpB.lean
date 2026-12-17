@@ -44,11 +44,6 @@ theorem phiLin_injective {β : LinearMap.BilinForm K W} (hskew : ∀ u v, β u v
   · simpa using h2.symm
   · simpa using h1.symm
 
-theorem det_mul_std (X : Matrix (Fin 2) (Fin 2) K) (x y : Fin 2 → K) :
-    (X *ᵥ x) 0 * (X *ᵥ y) 1 - (X *ᵥ x) 1 * (X *ᵥ y) 0 = X.det * (x 0 * y 1 - x 1 * y 0) := by
-  simp only [mulVec, dotProduct, Fin.sum_univ_two, det_fin_two]
-  ring
-
 end Plane
 
 section SpMat

@@ -21,7 +21,7 @@ variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 theorem stab_le_normalizer_nclStab {A B : Type} {C : Type} [Group A] [Group C] [Group B]
     (X : GoldAmalgam A C B) (δ : Vtx X) (K : Subgroup X.Universal) :
     stab X δ ≤ Subgroup.normalizer (S5.nclStab X δ K : Set X.Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [S5.nclStab, Subgroup.map_iSup]
   refine iSup_le fun y => ?_
   rw [Subgroup.map_map]

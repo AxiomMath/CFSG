@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,7 +32,7 @@ theorem card_centerQuotient_of_splitFour (hodd : Odd (Nat.card K)) (hK3 : Nat.ca
     obtain ⟨k, hk⟩ := hodd
     omega
   have hK2 : ringChar K ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBOddQuadratic.char_ne_two_of_odd_card hodd
+    char_ne_two_of_odd_card hodd
   obtain ⟨ψ, e, hψ, he, hsup, hqL, hqR, hnL, hnR, hcomm, hperf, hsq⟩ :=
     orthogonal_split_four_derived hK2' hK3 R hR h4 hS
   obtain ⟨eL⟩ := CFSG.ComponentClassification.Burgoyne.C.nonempty_equiv_determinantLeftFactor
@@ -72,9 +74,9 @@ theorem card_centerQuotient_of_splitFour (hodd : Odd (Nat.card K)) (hK3 : Nat.ca
     intro i
     fin_cases i
     · exact ⟨hLfC, IsSubnormal.step hLfC hnL (IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hqL⟩
+        GLTheoremA.T263.DX.open_of_native hqL⟩
     · exact ⟨hRfC, IsSubnormal.step hRfC hnR (IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hqR⟩
+        GLTheoremA.T263.DX.open_of_native hqR⟩
   have hperf' : ∀ P : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup R),
       P ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R) → commutator ↥P = ⊤ →
       P ≤ ⨆ i, ![Lf, Rf] i := by
@@ -84,7 +86,7 @@ theorem card_centerQuotient_of_splitFour (hodd : Odd (Nat.card K)) (hK3 : Nat.ca
     · exact le_iSup (fun i => ![Lf, Rf] i) 1
   have hMc : IsComponentOf M' (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R)) :=
     ⟨hM'le, IsSubnormal.step hM'le hM'n (IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hM'q⟩
+      GLTheoremA.T263.DX.open_of_native hM'q⟩
   obtain ⟨i, hi⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors _ hF hperf' hMc
   have hcardM : Nat.card (↥M ⧸ Subgroup.center ↥M) =
@@ -153,7 +155,7 @@ theorem card_centerQuotient_of_nonsplitFour (hodd : Odd (Nat.card K))
       Nat.card K ^ 2 * ((Nat.card K ^ 2) ^ 2 - 1) := by
     have hc := CFSG.ComponentClassification.GSThmB.X10Orth.card_specialImage
       (δ := (δ : K)) h2
-    rw [CFSG.ComponentClassification.GSThmB.X10Orth.card_extension (δ := (δ : K))] at hc
+    rw [CatFactsL4U4.OIO.card_extension (c₀ := (δ : K))] at hc
     rw [hcomm, Subgroup.card_map_of_injective (K := specialImage (δ : K) h2)
       (f := e.symm.toMonoidHom) e.symm.injective]
     exact hc

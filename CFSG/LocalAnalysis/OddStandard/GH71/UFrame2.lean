@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.GH71.UFrame
 public import CFSG.LocalAnalysis.OddStandard.GH71.Covers
 public import CFSG.LocalAnalysis.OddStandard.GH71.Unbalanced3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +30,7 @@ theorem sylow_T₂ (h : Ctx71 G z S U u) :
   have hQM : Q ≤ Cen z := hQ.trans (hCU ▸ inf_le_left)
   have hQu : Q ≤ centralizer ({u} : Set G) := hQ.trans (hCU ▸ inf_le_right)
   obtain ⟨k, hk⟩ := hQ2.exists_card_eq
-  have hgt : 2 ^ 7 < Nat.card Q := h.card_T₂ ▸ card_lt_of_lt' hlt
+  have hgt : 2 ^ 7 < Nat.card Q := h.card_T₂ ▸ r889_card_lt_of_lt hlt
   have hcardQ : 2 ^ 8 ≤ Nat.card Q := by
     rw [hk] at hgt ⊢
     exact Nat.pow_le_pow_right (by norm_num) (by
@@ -65,11 +68,11 @@ theorem exists_conj_u (h : Ctx71 G z S U u) :
   have htr := transOn_of_three_dvd h.U_four (by rw [h.aut6]; exact ⟨2, rfl⟩)
   obtain ⟨n₀, hn₀, hn₀z⟩ := htr z h.z_mem h.z_ne_one u h.u_mem h.u_ne_one
   have hCN : centralizer (U : Set G) ≤ normalizer (U : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem (fun y hy => by
+    mem_normalizer_of_forall_conj_mem (fun y hy => by
       have e : x * y * x⁻¹ = y := by rw [(mem_centralizer_iff.mp hx y hy).symm]; group
       rw [e]; exact hy)
   have hNC : normalizer (U : Set G) ≤ normalizer (centralizer (U : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer U
+    normalizer_le_normalizer_CE U
   have hcov := covers_frattini' Nat.prime_two hCN hNC h.sylow_T₂
   obtain ⟨a, ha, c, hc, rfl⟩ :=
     (covers_iff (fun y hy => hNC hy.2)).mp hcov n₀ hn₀

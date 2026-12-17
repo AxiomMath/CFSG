@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Rep4371.Partners
 public import CFSG.Monster.B.Rep4371.KeyAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -185,7 +186,7 @@ theorem tensorLin_E (c' : ℚ) (hu : uQ (shortCls Short.isShortCoord_rStar) = c'
     (η : ZMod 2) (c : C₀) :
     tensorLin (uQ (shortCls Short.isShortCoord_rStar)) (E η c) = c' • rawSpin η c := by
   show inW (tensor (E η c) (uQ _)) = _
-  rw [hu, tensor_smul_right, inW_smul]
+  rw [hu, tensor_smul_right, Griess.inW_smul']
   rfl
 
 theorem Rraw_mem_Tplus {k : ℕ} (h1 : 2323 ≤ k) : Rraw k ∈ Tplus Short.isShortCoord_rStar := by

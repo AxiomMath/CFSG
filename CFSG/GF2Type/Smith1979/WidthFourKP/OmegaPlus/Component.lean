@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.W4AsOmega
 public import CFSG.GF2Type.Smith1979.W4AsSel
 public import CFSG.GF2Type.Smith1979.W4FiveOne
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -21,13 +23,13 @@ theorem isComponentOf_layer (hq : CFSG.Open.IsQuasisimple (timmesfeldLayer S.Mba
     CFSG.Open.IsComponentOf ((timmesfeldLayer S.Mbar).map S.Mbar.subtype) S.Mbar := by
   have : (timmesfeldLayer S.Mbar).Normal := CFSG.ComponentClassification.Layer.normal S.Mbar
   exact isComponentOf_map_subtype ⟨le_top,
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top inferInstance, hq⟩
+    Quasithin.A3.subnormal_of_normal le_top inferInstance, hq⟩
 
 theorem Mbar_le_normalizer_layer (S : Setting G) :
     S.Mbar ≤
       normalizer (((timmesfeldLayer S.Mbar).map S.Mbar.subtype : Subgroup S.O) : Set S.O) := by
   intro m hm
-  refine S4.mem_normalizer_of_conj_le fun p hp => ?_
+  refine mem_normalizer_of_forall fun p hp => ?_
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hp
   exact ⟨⟨m, hm⟩ * y * ⟨m, hm⟩⁻¹,
     (CFSG.ComponentClassification.Layer.normal S.Mbar).conj_mem y hy ⟨m, hm⟩, rfl⟩
@@ -96,7 +98,7 @@ theorem card_RmodN_eq_sixty (H : Hyp4 S g) (C : Cons311 S g) {t : S.O} (ht : t �
     (h4 : finrank (ZMod 2) (Vt S g t) = 4) (hns : ¬ Group.IsSolvable (RmodN S g t)) :
     Nat.card (RmodN S g t) = 60 := by
   obtain ⟨Q, hQ, -, hR, -, -⟩ := hΩ.exists_form
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have : Nontrivial (Vt S g t) := Module.nontrivial_of_finrank_pos (R := ZMod 2) (by omega)
   have hidx := Subgroup.relIndex_mul_card (omegaGroup Q hQ)
     (TauCeti.QuadraticMap.orthogonalGroup Q)
@@ -134,7 +136,7 @@ theorem layer_data (A : CompAt S g) (hCE : CentralExtInput.{0}) (hIrr : S5.Irr S
       4 ≤ Nat.card (S.Lbar g ⊓ A.X : Subgroup S.O) ∧
       ∀ s ∈ S.Lbar g, s ∈ A.X ∨ s * A.t ∈ A.X := by
   have Q := S45Q.hyp45Q H C
-  have : Finite (Vt S g A.t ≃ₗ[ZMod 2] Vt S g A.t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g A.t ≃ₗ[ZMod 2] Vt S g A.t) := finite_linEquiv
   obtain ⟨hVQ, hΩ, h4⟩ := exists_omega A hIrr hw H hNo C
   obtain ⟨hKR, hLmod⟩ := imgR_eq_RmodN A hIrr hw H hNo C hVQ
   have hns : ¬ Group.IsSolvable (RmodN S g A.t) := fun hsol =>
@@ -164,7 +166,7 @@ theorem layer_data (A : CompAt S g) (hCE : CentralExtInput.{0}) (hIrr : S5.Irr S
       rw [← resV_eq_one_iff H.conj_mem, map_mul, map_inv, hye, inv_mul_cancel]
     rw [W4As.Nbar_eq_zpowers_omega4 hCE hw H hNo C A.mem_Lbar A.ne_one hVQ hΩ h4] at hN
     have htt : A.t * A.t = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem A.mem_Lbar
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hN with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hN with h1 | h1
     · left
       have h2 : (y : S.O) = s := inv_mul_eq_one.mp h1
       exact h2 ▸ hyX

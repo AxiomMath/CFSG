@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP7Tra
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8R2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,7 +29,7 @@ theorem toG2_mem (p : ↥P2h) : c.iso.toG2 p ∈ M₂ := (c.iso.phi2 p).2
 theorem conj_z_of_nfix13 (h : F55Ctx c R) {p : ↥P1h} (hp2 : p * p = 1)
     (hn : nfix ((p : Ah) : P45) = 13) : IsConj (c.iso.toG1 p) z := by
   have hs2 : c.iso.toG1 p * c.iso.toG1 p = 1 := by rw [← map_mul, hp2, map_one]
-  have hpg := isPGroup_zpowers_of_sq hs2
+  have hpg := isPGroup_two_zpowers_of_mul_self hs2
   obtain ⟨x, hxM, hxle⟩ := F7.isSylowTwoOf_exists_conj_le (isSylowTwoOf_T₀_M₁ c h.hT₀G)
     (Subgroup.zpowers_le.2 (toG1_mem c p)) hpg
   have hT : x⁻¹ * c.iso.toG1 p * x ∈ c.iso.imgG That :=
@@ -72,7 +73,7 @@ theorem conj_z_of_nfix13 (h : F55Ctx c R) {p : ↥P1h} (hp2 : p * p = 1)
 theorem conj_F_of_nfix5 (h : F55Ctx c R) {p : ↥P2h} (hp2 : p * p = 1)
     (hn : nfix ((p : Ah) : P45) = 5) : IsConj (c.iso.toG2 p) (c.iso.toG fhB) := by
   have hs2 : c.iso.toG2 p * c.iso.toG2 p = 1 := by rw [← map_mul, hp2, map_one]
-  have hpg := isPGroup_zpowers_of_sq hs2
+  have hpg := isPGroup_two_zpowers_of_mul_self hs2
   have hT₂ : IsSylowTwoOf (c.iso.imgG That) M₂ :=
     B6.isSylowTwoOf_mono h.hT₀G ((c.iso.imgG_le That).trans inf_le_right) le_top
   obtain ⟨x, hxM, hxle⟩ := F7.isSylowTwoOf_exists_conj_le hT₂

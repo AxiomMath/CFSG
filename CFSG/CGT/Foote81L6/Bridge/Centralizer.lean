@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote81L6.Bridge.CoreB
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -61,7 +62,7 @@ theorem mul_conj_tT_mem {u : TM n} (hu : u ∈ B₀T hn) :
       zpowers (hCT hn) ⊔ zpowers (tCT n) := by
     intro k
     rw [← conj_pow, tT_conj_ρ₀T hn, ← (commute_ρ₀T_ρ₁T (n := n)).mul_pow, ρ₀T_mul_ρ₁T_eq hn]
-    exact mem_sup_left (pow_mem (inv_mem (mul_mem (mem_zpowers _) (mem_zpowers _))) _)
+    exact Subgroup.mem_sup_left (pow_mem (inv_mem (mul_mem (mem_zpowers _) (mem_zpowers _))) _)
   obtain ⟨i, rfl | rfl⟩ := (mem_dihedralLift_range_iff _ _ _ _ _ _).1 hu
   · exact hρ i.val
   · have h : κ₀T n * ρ₀T n ^ i.val * (tT n * (κ₀T n * ρ₀T n ^ i.val) * (tT n)⁻¹) =
@@ -75,7 +76,7 @@ theorem mul_conj_tT_mem {u : TM n} (hu : u ∈ B₀T hn) :
           κ₀T n * (ρ₀T n ^ i.val * κ₁T n) * ρ₁T n ^ i.val := by group
         _ = κ₀T n * κ₁T n * (ρ₀T n ^ i.val * ρ₁T n ^ i.val) := by rw [hc]; group
     rw [h]
-    exact mul_mem (mem_sup_right (mem_zpowers _)) (hρ i.val)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (hρ i.val)
 
 theorem mem_of_comm_tT {u v : TM n} (hu : u ∈ B₀T hn) (hv : v ∈ B₁T hn)
     (hc : u * v * tT n = tT n * (u * v)) : u * v ∈ zpowers (hCT hn) ⊔ zpowers (tCT n) := by
@@ -133,7 +134,7 @@ theorem centralizer_eq :
           _ = tT n * (u * v * sT n) * (hCT hn)⁻¹ := by rw [hxt']
           _ = tT n * (u' * v') := by rw [h5]; group
       rw [hx']
-      exact mul_mem (mem_of_comm_tT hn hu'm hv'm hc') (mem_sup_left (mem_zpowers _))
+      exact mul_mem (mem_of_comm_tT hn hu'm hv'm hc') (Subgroup.mem_sup_left (mem_zpowers _))
   · refine sup_le (zpowers_le.2 ⟨hCT_mem_BT hn, ?_⟩) (zpowers_le.2 ⟨tCT_mem_BT hn, ?_⟩)
     · exact mem_centralizer_singleton_iff.2 (commute_tT_hCT hn).eq.symm
     · exact mem_centralizer_singleton_iff.2 (commute_tT_tCT hn).eq.symm

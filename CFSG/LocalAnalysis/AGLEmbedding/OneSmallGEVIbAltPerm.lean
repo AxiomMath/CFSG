@@ -86,14 +86,14 @@ theorem card_alt_prod_lt {p k : ℕ} (hp : p = 5 ∨ p = 7) (hk : 2 * p ≤ k) :
     Nat.card (alternatingGroup (Fin p) × alternatingGroup (Fin p)) <
       Nat.card (alternatingGroup (Fin k)) := by
   rw [Nat.card_prod]
-  have hpk := two_mul_card_alternatingGroup_fin (n := k) (by omega)
+  have hpk := card_alt_two_mul_factorial (m := k) (by omega)
   have hf := Nat.factorial_le hk
   rcases hp with rfl | rfl
-  · have h5 := two_mul_card_alternatingGroup_fin (n := 5) (by norm_num)
+  · have h5 := card_alt_two_mul_factorial (m := 5) (by norm_num)
     have : Nat.factorial 5 = 120 := rfl
     have : Nat.factorial (2 * 5) = 3628800 := rfl
     nlinarith
-  · have h7 := two_mul_card_alternatingGroup_fin (n := 7) (by norm_num)
+  · have h7 := card_alt_two_mul_factorial (m := 7) (by norm_num)
     have : Nat.factorial 7 = 5040 := rfl
     have : Nat.factorial (2 * 7) = 87178291200 := by decide
     nlinarith
@@ -109,7 +109,7 @@ theorem sq_dvd_card_alt {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 2 * p �
     exact mul_dvd_mul (dvd_mul_left p 2) (Nat.dvd_factorial hpos (by omega))
   have h2 := h1.trans (Nat.factorial_dvd_factorial hk)
   have := hp.two_le
-  rw [← two_mul_card_alternatingGroup_fin (by omega : 2 ≤ k)] at h2
+  rw [← card_alt_two_mul_factorial (by omega : 2 ≤ k)] at h2
   exact Nat.Coprime.dvd_of_dvd_mul_left
     (((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_left 2) h2
 

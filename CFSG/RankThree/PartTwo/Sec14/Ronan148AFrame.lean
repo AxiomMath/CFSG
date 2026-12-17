@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148MInd
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -59,10 +60,6 @@ private theorem alpha148_congr_eq {a b : G} (ha : a ∈ A) (hb : b ∈ A) (h : a
     alpha148 A Y a ha = alpha148 A Y b hb := by
   subst h
   rfl
-
-omit [Finite G] in
-private theorem alpha148_one_eq : alpha148 A Y 1 A.one_mem = 1 :=
-  (alpha148_eq_mk' A.one_mem).trans (mk'_ker148_eq_one_iff.mpr (Subgroup.one_mem _))
 
 omit [Finite G] in
 private theorem mem_of_mk_eq_mk {a j : G} (haM : a ∈ Y ⊔ A) (hjM : j ∈ Y ⊔ A) (hjY : j ∈ Y)
@@ -175,7 +172,7 @@ theorem yBOne_of_le {A Y Y' B : Subgroup G} {LB : Subgroup G → Subgroup G} (hY
     sSup_le fun _ hQ => hQ.2
   have hD2 : deltaZero A LB (Y' ⊓ Subgroup.centralizer (B : Set G)) ≤
       pPrimeCoreOf 3 (Y ⊓ Subgroup.centralizer (B : Set G)) :=
-    (deltaZero_mono148 hYC).trans h
+    (deltaZero_mono hYC).trans h
   have hN : deltaZero A LB (Y' ⊓ Subgroup.centralizer (B : Set G)) ≤
       pPrimeCoreOf 3 (Y ⊓ Subgroup.centralizer (B : Set G)) ⊓
         (Y' ⊓ Subgroup.centralizer (B : Set G)) :=

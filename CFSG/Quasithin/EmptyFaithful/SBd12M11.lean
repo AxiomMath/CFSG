@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd12Lift
 public import CFSG.Quasithin.EmptyFaithful.SBd11Ctx
 public import CFSG.Quasithin.Background.F420M11
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem pCore_le_center_of_center_eq {L : Subgroup G} (h : centerOf L = pCoreOf 
   intro x hx
   have hx' : (x : G) ∈ pCoreOf 2 L := ⟨x, hx, rfl⟩
   rw [← h] at hx'
-  exact mem_centerOf_iff_center.1 hx'
+  exact C35Pf.mem_centerOf_iff.1 hx'
 
 theorem false_of_m11 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     (hYL : Yp ≤ L)
@@ -88,7 +89,7 @@ theorem false_of_m11 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
         _ ∣ Nat.card ψ.ker * (8 * Nat.card P) := Nat.mul_dvd_mul_left _ h72
         _ = 8 * Nat.card ψ.ker * Nat.card P := by ring
     obtain ⟨R, hR0, hRn, hRp⟩ := exists_normal_three_of_normalizing P h9 hK2
-      (le_normalizer_of_commute (fun a ha x _ => hKc a ha x)) hcard'
+      (le_normalizer_of_forall_comm (fun a ha x _ => hKc a ha x)) hcard'
     exact false_of_pCoreOf_three_ne_bot c hYL (pCoreOf_three_ne_bot_of_normal R hR0 hRn hRp)
   · have hr : Nat.card ψ.range = 144 := by
       have hmem : Nat.card ψ.range ∈ Nat.divisors 144 := Nat.mem_divisors.2 ⟨hr144, by norm_num⟩
@@ -192,12 +193,12 @@ theorem false_of_m11 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
         obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.1 hx
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         exact (Commute.zpow_left (show Commute zb (ψ p) from (hzc p).symm) n).eq
-      exact le_normalizer_of_commute hcomm (Subgroup.mem_zpowers zb)
+      exact le_normalizer_of_forall_comm hcomm (Subgroup.mem_zpowers zb)
     set A : Subgroup ↥Yp := Subgroup.zpowers z ⊔ ψ.ker with hA
     have hAQ : A ≤ Q := sup_le (Subgroup.zpowers_le.2 hzQ) hKQ
     have hA2 : IsPGroup 2 A := hQ2.to_le hAQ
     have hAN : A ≤ Subgroup.normalizer ((P : Subgroup ↥Yp) : Set ↥Yp) :=
-      sup_le (Subgroup.zpowers_le.2 hzN) (le_normalizer_of_commute (fun a ha x _ => hKc a ha x))
+      sup_le (Subgroup.zpowers_le.2 hzN) (le_normalizer_of_forall_comm (fun a ha x _ => hKc a ha x))
     have hKA : ψ.ker ≤ A := le_sup_right
     have hzA : z ∈ A := Subgroup.mem_sup_left (Subgroup.mem_zpowers z)
     have hzK : z ∉ ψ.ker := by

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3D
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3F
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1C2
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl264OB
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,7 +26,7 @@ theorem false_of_sfHyp_induced {K V S : Type} [Field K] [Finite K] [AddCommGroup
     False := by
   obtain ⟨F, hAF, -⟩ := exists_frame_of_quatTwinDatum hK hQ hn θ hθ hker h.quat
   subst hAF
-  have h2 := two_ne_zero' hK
+  have h2 := CFSG.two_ne_zero_of_card_three hK
   have hneg1 := neg_one_mem_commutator (K := K) hK
   have hFg := commute_La_of_fix hK hQ (by omega) hker hx h.fixA
   obtain ⟨q, hq, rfl⟩ := h.twin

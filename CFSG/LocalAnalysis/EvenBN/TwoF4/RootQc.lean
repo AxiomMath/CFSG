@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootQb
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAj
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -33,7 +36,7 @@ theorem exists_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Nat.car
     exact sup_le_sup_right hB.le _
   obtain ⟨Q, hVTQ, hQ2, hQmap⟩ := exists_lift_of_odd O hB.isPGroup_sup hV hVTle
   set WX : Subgroup X := Q ⊓ Wb.comap π with hWXdef
-  have haQ : a ∈ Q := hVTQ (mem_sup_right (mem_zpowers _))
+  have haQ : a ∈ Q := hVTQ (Subgroup.mem_sup_right (mem_zpowers _))
   have hVQ : V ≤ Q := le_sup_left.trans hVTQ
   have hWXQ : WX ≤ Q := inf_le_left
   have hWXmap : WX.map π = Wb := by
@@ -42,7 +45,7 @@ theorem exists_benderSylow_of_odd (O : Subgroup X) [O.Normal] (hO : Odd (Nat.car
     · intro w hw
       have hw' : w ∈ Q.map π := by
         rw [hQmap]
-        exact mem_sup_left hw
+        exact Subgroup.mem_sup_left hw
       obtain ⟨q, hq, rfl⟩ := hw'
       exact ⟨q, mem_inf.2 ⟨hq, hw⟩, rfl⟩
   set ψ : Q →* X ⧸ O := π.comp Q.subtype with hψdef
@@ -83,7 +86,7 @@ theorem NA_ne_top : d.NA ≠ ⊤ := by
 
 theorem isKGroupCat_Xb (hK : CFSG.Assembly.KProper CFSG.Blueprint.Catalog G) :
     CFSG.SectionRank.IsKGroupCat d.Xb :=
-  (CFSG.QuasithinUnique.isKGroupCat_of_kProper hK d.NA_ne_top).quotient d.AN
+  (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK d.NA_ne_top).quotient d.AN
 
 theorem card_le_card_bar_mul {S : Subgroup G} (hSN : S ≤ d.NA) :
     Nat.card S ≤ Nat.card (d.bar S) * Nat.card d.A := by
@@ -223,7 +226,7 @@ theorem not_normal_N1b : ¬ ((d.bar (h.N .i1)).map (QuotientGroup.mk' d.Ob)).Nor
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxA, hxC⟩ := mem_inf.1 hx
-    exact (eq_one_of_forall_commute_of_isSimpleGroup hAs hAne hxA fun y hy =>
+    exact (eq_one_of_mem_center hAs hAne hxA fun y hy =>
       (mem_centralizer_iff.1 hxC y hy).symm) ▸ one_mem _
   obtain ⟨S, hSN, hS2', hAS, hcardS⟩ := d.exists_le_normalizer_A
   have hSb2 : IsPGroup 2 (d.bar S) := (hS2'.comap_subtype (K := d.NA)).map _
@@ -239,7 +242,7 @@ theorem not_normal_N1b : ¬ ((d.bar (h.N .i1)).map (QuotientGroup.mk' d.Ob)).Nor
     obtain ⟨l, hl, hlc⟩ := exists_inv_mul_mem_centralizer_of_odd_outer hOut hsN hk'
     have e : s = l * (l⁻¹ * s) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hlc)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hlc)
   have hfA : (Nat.card Ab).factorization 2 = 2 * (2 * h.a + 1) := by
     have := d.isSylowOf_V1bb.card_eq
     rw [d.card_V1bb] at this
@@ -256,7 +259,7 @@ theorem not_normal_N1b : ¬ ((d.bar (h.N .i1)).map (QuotientGroup.mk' d.Ob)).Nor
   obtain ⟨SM, hSM⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (Ab ⊔ CA)
   have hcardSM : Nat.card SM = 2 ^ (2 * (2 * h.a + 1) + 1) := by
     rw [hSM.card_eq, hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, hfA, hfC]
+      add_apply, hfA, hfC]
   have hle : Nat.card Sb ≤ Nat.card SM := card_le_of_isSylowOf hSM hSbAC (hSb2.map π)
   have h1 : Nat.card d.Ystar ≤ Nat.card (d.bar S) :=
     Nat.le_of_mul_le_mul_right (hcardS.trans (d.card_le_card_bar_mul hSN)) Nat.card_pos

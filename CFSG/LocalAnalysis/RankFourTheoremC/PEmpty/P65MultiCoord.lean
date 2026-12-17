@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62Coord
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Extremal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -10,8 +12,7 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65M
 open CFSG CFSG.LocalCores CFSG.Open Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
 open scoped commutatorElement
-open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62 (mem_normalizer_of_conj_mem
-  mem_normalizer_sup' π_conj_fix π_commutator_fix)
+open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62 (π_conj_fix π_commutator_fix)
 
 variable {Y : Type} [Group Y] [Finite Y]
 
@@ -102,7 +103,7 @@ theorem zcoord_mem_normalizer
   have hzc_x : ∀ C₁, x * zc C₁ * x⁻¹ = zc (cjComp x C₁) := by
     intro C₁
     have h := π_conj (hZ := hZ) x C₁ hzL
-    rw [K62.π_congr (hZ := hZ) (cjComp x C₁) hxzx (conj_mem_layer x hzL) hzL] at h
+    rw [Lemma213.π_congr (hZ := hZ) (cjComp x C₁) hxzx (conj_mem_layer x hzL) hzL] at h
     simp only [hzc]
     exact h.symm
   have hx_EC : ∀ C₁, ∀ e ∈ EC C₁, x * e * x⁻¹ ∈ EC (cjComp x C₁) := by
@@ -155,13 +156,13 @@ theorem zcoord_mem_normalizer
     rw [hm, Nat.pow_add, pow_mul, hn C, one_pow]
   have hEs_T : T ≤ normalizer (Es : Set Y) := by
     intro t ht
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer t hel, fun C => ?_⟩
     rw [π_conj_fix C (hfix t ht C) hel]
     exact (mem_normalizer_iff.mp (hEC_normT C ht) _).mp (hEe C)
   have hEs_z : z ∈ normalizer (Es : Set Y) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer z hel, fun C => ?_⟩
     have h1 : π hZ C (z * e * z⁻¹) (conj_mem_layer z hel) =
@@ -170,7 +171,7 @@ theorem zcoord_mem_normalizer
     rw [h1, ← hzc C]
     exact (mem_normalizer_iff.mp (hzc_norm C) _).mp (hEe C)
   have hEs_x : x ∈ normalizer (Es : Set Y) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_)
+    refine mem_normalizer_of_forall_conj_mem (fun e he => ?_)
     obtain ⟨hel, hEe⟩ := (hEs e).mp he
     refine (hEs _).mpr ⟨conj_mem_layer x hel, fun C => ?_⟩
     have hC1 : cjComp x (cjComp x⁻¹ C) = C := by
@@ -181,8 +182,8 @@ theorem zcoord_mem_normalizer
     have := hx_EC (cjComp x⁻¹ C) _ (hEe (cjComp x⁻¹ C))
     rwa [hC1] at this
   have hQf : IsPGroup f (Es ⊔ T : Subgroup Y) := hEs_f.to_sup_of_normal_left' hTf hEs_T
-  have hxQ := mem_normalizer_sup' hEs_x hxT
-  have hzQ := mem_normalizer_sup' hEs_z hzT
+  have hxQ := mem_normalizer_sup_of hEs_x hxT
+  have hzQ := mem_normalizer_sup_of hEs_z hzT
   have hBQ : zpowers x ⊔ zpowers z ≤ normalizer ((Es ⊔ T : Subgroup Y) : Set Y) :=
     sup_le (zpowers_le.mpr hxQ) (zpowers_le.mpr hzQ)
   have hQT : Es ⊔ T = T := hmax _ ⟨le_top, hQf, hBQ⟩ le_sup_right

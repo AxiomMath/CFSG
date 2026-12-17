@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Short.ParityCentralizer
 public import CFSG.Monster.B.Cbar.GenData
 public import CFSG.Monster.Visible.Irreducible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -24,13 +25,6 @@ theorem mem_piImage {K' : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} {x : OLq} :
     x ∈ piImage K' ↔ ∃ f : Gvis, (f : SpaceB ≃ₗ[ℚ] SpaceB) ∈ K' ∧ piVis f = MulOpposite.op x := by
   rw [piImage, Subgroup.mem_unop, Subgroup.mem_map]
   simp only [Subgroup.mem_subgroupOf]
-
-theorem mem_Gvis_of_mem_Gmat_of_comm {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gmat)
-    (h : g * xmat = xmat * g) : g ∈ Gvis := by
-  have h1 : g ∈ Gmat ⊓ Subgroup.centralizer {xmat} :=
-    ⟨hg, Subgroup.mem_centralizer_singleton_iff.2 h⟩
-  rw [Gmat_inf_centralizer_xmat] at h1
-  exact h1
 
 theorem Kstab_le_piImage
     {K' : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hC : Cgen ≤ K') :
@@ -58,7 +52,7 @@ theorem piVis_not_mem_Kstab {g : SpaceB ≃ₗ[ℚ] SpaceB} (hg : g ∈ Gvis)
     rw [← toAdd_phi_mk, phi_conjQ, toAdd_phi_mk, phi0_coordOf_rStar]
     exact hk
   have h3 : thetaEquiv p * tStar * (thetaEquiv p)⁻¹ = rhoEquiv (conjQ p rStar) :=
-    Short.thetaEquiv_conj_rhoEquiv p rStar
+    Visible.thetaEquiv_conj_rhoEquiv p rStar
   rcases eq_or_eq_zQ_mul_of_coordOf_eq (phi0_injective h1) with h2 | h2
   · exact hg1 (h3.trans (congrArg rhoEquiv h2))
   · refine hg2 (h3.trans ((congrArg rhoEquiv h2).trans ?_))
@@ -92,7 +86,7 @@ theorem piImage_eq_top
         rw [coordOf_mul, map_add]⟩
     smul_mem' := by
       intro c w hw
-      rcases Visible.zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul]
         exact h0
       · rw [one_smul]
@@ -116,7 +110,7 @@ theorem rhoSub_invariant {K' : Subgroup (SpaceB ≃ₗ[ℚ] SpaceB)} (hX : piIma
   obtain ⟨q, hq, rfl⟩ := hw
   obtain ⟨p', hp'K, hp'⟩ := exists_mem_of_piImage_eq_top hX p
   refine ⟨conjQ p' q, ?_, ?_⟩
-  · rw [← Short.thetaEquiv_conj_rhoEquiv]
+  · rw [← Visible.thetaEquiv_conj_rhoEquiv]
     exact K'.mul_mem (K'.mul_mem hp'K hq) (K'.inv_mem hp'K)
   · calc phi0 (coordOf (conjQ p' q))
         = Multiplicative.toAdd (phi (QuotientGroup.mk (conjQ p' q))) := (toAdd_phi_mk _).symm

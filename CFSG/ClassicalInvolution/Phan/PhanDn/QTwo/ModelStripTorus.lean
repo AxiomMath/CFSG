@@ -2,9 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.ModelParabTorus
 public import CFSG.ClassicalInvolution.Phan.PhanDn.StdFamilyGood
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.Phan.PhanDn.ChamberMoves
 public import CFSG.LocalAnalysis.StandardType.PhanEBridgeGeom
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 
 public section
 

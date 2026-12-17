@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.PureUnitaryGeneration
 public import CFSG.ClassicalInvolution.Phan.PhanDn.D4Glue
 public import CFSG.ClassicalGroups.UnitaryFlag.StatedBridge
 public import TauCeti.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

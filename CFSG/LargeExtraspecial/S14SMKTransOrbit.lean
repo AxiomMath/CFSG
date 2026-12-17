@@ -3,6 +3,9 @@ module
 public import CFSG.LargeExtraspecial.S14SMKTransCand
 public import Certificates.Certificate21275
 public import Certificates.Certificate21276
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +20,7 @@ open Subgroup Module QuadraticMap CFSG.Open CFSG.Fischer CFSG.SmithE
 
 theorem invPairOK_spec {t r : Array ℕ} (h : invPairOK t r = true) {x : ℕ} (hx : x < 693) :
     t[x]! < 693 ∧ r[x]! < 693 ∧ r[t[x]!]! = x ∧ t[r[x]!]! = x := by
-  have := (allIn_eq_true.1 h) x (Nat.zero_le _) hx
+  have := (KS.PK.mth_allIn_iff.1 h) x (Nat.zero_le _) hx
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
   exact ⟨this.1.1.1, this.1.1.2, this.1.2, this.2⟩
 
@@ -81,7 +84,7 @@ theorem conj_tvP_of_normOK {t : Array ℕ} {s : Equiv.Perm (Fin 693)} (hc : IsTa
     (h : normOK tvTabs t = true) (p : Fin 693) : s * tvP p * s⁻¹ = tvP (s p) := by
   rw [mul_inv_eq_iff_eq_mul]
   ext x
-  have h1 := (allIn_eq_true.1 ((allIn_eq_true.1 h) p.val (Nat.zero_le _) p.2)) x.val
+  have h1 := (KS.PK.mth_allIn_iff.1 ((KS.PK.mth_allIn_iff.1 h) p.val (Nat.zero_le _) p.2)) x.val
     (Nat.zero_le _) x.2
   rw [beq_iff_eq, ap_tvTabs, hc, hc, hc, ap_tvTabs] at h1
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
@@ -103,8 +106,8 @@ theorem orbitFacts :
   rw [← collI_eq] at h1 h2 h4
   refine ⟨h1, h2, fun j hj => ?_, h4⟩
   obtain ⟨ha, hb, hc⟩ := h3 j hj
-  refine ⟨allIn_eq_true.2 fun x _ hx => ?_,
-    allIn_eq_true.2 fun p _ hp => allIn_eq_true.2 fun x _ hx => ?_, hc⟩
+  refine ⟨KS.PK.mth_allIn_iff.2 fun x _ hx => ?_,
+    KS.PK.mth_allIn_iff.2 fun p _ hp => KS.PK.mth_allIn_iff.2 fun x _ hx => ?_, hc⟩
   · obtain ⟨e1, e2, e3, e4⟩ := ha x hx
     simp only [e1, e2, e3, e4, decide_true, beq_self_eq_true, Bool.and_self]
   · rw [hb p hp x hx, beq_self_eq_true]
@@ -146,11 +149,6 @@ theorem stabElt_inv {g : ℕ} (hg : g < stabWords.size) :
     rw [tvPn, dite_eq_left (stabWords_lt hg).2, tvP_mul_self]
   rw [stabElt, mul_inv_rev, inv_eq_of_mul_eq_one_right h1, inv_eq_of_mul_eq_one_right h2]
 
-theorem map_get! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α) {g : ℕ}
-    (hg : g < a.size) : (a.map f)[g]! = f a[g]! := by
-  rw [getElem!_pos (a.map f) g (by rw [Array.size_map]; exact hg), Array.getElem_map,
-    getElem!_pos a g hg]
-
 theorem stabAp_rev {g : ℕ} (hg : g < stabWords.size) (x : Fin 693) :
     stabAp tvTabs (stabWords[g]!.2, stabWords[g]!.1) x.val =
       ((stabElt g)⁻¹ x).val := by
@@ -183,11 +181,11 @@ theorem orbit_reduce : ∀ v < 675, ∀ σ : Equiv.Perm (Fin 693), IsPolarAut σ
     rw [one_mul, inv_one, mul_one, hσ, ← hrv]
   · intro g hg u hu v _ he hQ σ hσ hσW hσv
     replace hg : g < stabWords.size := hg
-    rw [beq_iff_eq, map_get! _ _ hg, map_get! _ _ hg] at he
+    rw [beq_iff_eq, arr_map_get! _ _ hg, arr_map_get! _ _ hg] at he
     have hsW := stabElt_image hg
     have hsW' := image_wPlane_inv hsW
     have hG : sArr 0 (stabElt g) = stabSig tvTabs uaPts[0]! stabWords[g]! := by
-      rw [sArr_stabElt hg, map_get! _ _ hg]
+      rw [sArr_stabElt hg, arr_map_get! _ _ hg]
     rw [← hG, ← sArr_stabElt_inv hg] at he
     have hHG : ∀ x < 21, (sArr 0 (stabElt g)⁻¹)[(sArr 0 (stabElt g))[x]!]! = x := by
       intro x hx
@@ -201,7 +199,7 @@ theorem orbit_reduce : ∀ v < 675, ∀ σ : Equiv.Perm (Fin 693), IsPolarAut σ
       rw [Equiv.Perm.coe_mul, Set.image_comp, hsW, hσW]
     have hσ₁ : sArr 0 ((stabElt g)⁻¹ * σ * stabElt g) = collI[u]! := by
       rw [mul_assoc, sArr_mul (by norm_num) _ hσsW, sArr_mul (by norm_num) _ hsW, hσv, ← he]
-      refine array_ext_getElem! (collComp_size _ _) hIs fun k hk => ?_
+      refine arr_ext (collComp_size _ _) hIs fun k hk => ?_
       rw [collComp_get hk, collComp_get hk, collComp_get (hGlt k hk), hHG k hk,
         collComp_get hk, hHG _ (hIlt k hk)]
     have hσ₁P : IsPolarAut ((stabElt g)⁻¹ * σ * stabElt g) :=

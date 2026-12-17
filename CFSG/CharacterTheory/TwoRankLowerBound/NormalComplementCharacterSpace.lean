@@ -20,7 +20,7 @@ theorem normalSubgroupAverage_character_convolution {group : Type*}
     ((↑(cardUnit⁻¹) : ℂ) *
       (∑ element : subgroup, MonoidAlgebra.single element.val 1 : MonoidAlgebra ℂ group).coeff member) *
         function (element * member) = _
-  simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+  simp only [MonoidAlgebra.coeff_sum, sum_apply]
   simp_rw [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   have hterm : ∀ member : subgroup,
@@ -32,7 +32,7 @@ theorem normalSubgroupAverage_character_convolution {group : Type*}
     rw [Finset.sum_eq_single member.val]
     · simp only [ite_true, mul_one, hfixed]
     · intro argument _ hne
-      simp only [ite_eq_right (Ne.symm hne), mul_zero, zero_mul]
+      simp only [ite_eq_right hne, mul_zero, zero_mul]
     · simp
   simp_rw [hterm]
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,

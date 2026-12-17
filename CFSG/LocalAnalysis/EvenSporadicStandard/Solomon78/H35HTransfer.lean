@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,22 +64,6 @@ private theorem exists_normal_odd_complement {D : Type*} [Group D] [Finite D] {u
     · refine Or.inr ?_
       rw [mul_mem_iff_of_index_two hidx]
       exact ⟨fun h => absurd h hd, fun h => absurd h huker⟩
-
-private theorem isMulCommutative_of_card_le_four {A : Type*} [Group A] [Finite A]
-    (h : Nat.card A ≤ 4) : IsMulCommutative A := by
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  obtain h1 | h2 | h3 | h4 : Nat.card A = 1 ∨ Nat.card A = 2 ∨ Nat.card A = 3 ∨ Nat.card A = 4 :=
-    by omega
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 h1).1
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card h2
-    infer_instance
-  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have := isCyclic_of_prime_card h3
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [h4]; norm_num)
 
 theorem not_mem_commutator_of_transfer {G : Type} [Group G] [Finite G] {u : G}
     (hu : orderOf u = 2) {M : Subgroup G} (hMH : M ≤ centralizer ({u} : Set G))
@@ -216,7 +201,7 @@ theorem not_mem_commutator_of_transfer {G : Type} [Group G] [Finite G] {u : G}
   have hcard : Nat.card (↥H ⧸ Q.subgroupOf H) ≤ 4 := by
     rw [← Subgroup.index_eq_card]
     exact hQH2
-  have hcomm := isMulCommutative_of_card_le_four hcard
+  have hcomm := commutative_of_card_le_four hcard
   have hcommle : ⁅H, H⁆ ≤ Q := by
     refine Subgroup.commutator_le.2 fun x hx y hy => ?_
     let X : ↥H := ⟨x, hx⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Native.ONSevenCentralizers
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicKernel
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.ONSeven.C8135
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -17,15 +20,15 @@ open scoped commutatorElement
 @[expose] def onSevenH : Pv := ⟨evalS (onSevenCentWords[0]!)[2]!, evalS_mem _⟩
 
 theorem prep_onSevenA : PRep N onSevenQArrs[0]! (onSevenA : Equiv.Perm (Fin N)) := by
-  rw [onSevenQArrs, getElem!_map_onSeven _ _ (by decide)]
+  rw [onSevenQArrs, getElem!_map_of_lt _ _ (by decide)]
   exact prep_onSevenArr (onSeven_letters.1 0 (by decide))
 
 theorem prep_onSevenB : PRep N onSevenQArrs[1]! (onSevenB : Equiv.Perm (Fin N)) := by
-  rw [onSevenQArrs, getElem!_map_onSeven _ _ (by decide)]
+  rw [onSevenQArrs, getElem!_map_of_lt _ _ (by decide)]
   exact prep_onSevenArr (onSeven_letters.1 1 (by decide))
 
 theorem prep_onSevenH : PRep N onSevenHArr (onSevenH : Equiv.Perm (Fin N)) := by
-  rw [onSevenHArr, onSevenCArrs, getElem!_map_onSeven _ _ (by decide)]
+  rw [onSevenHArr, onSevenCArrs, getElem!_map_of_lt _ _ (by decide)]
   exact prep_onSevenArr (onSeven_letters.2.2.1 0 (by norm_num) 2 (by decide))
 
 structure ONSevenKernelFacts : Prop where
@@ -46,7 +49,7 @@ structure ONSevenKernelFacts : Prop where
   hz : peq nPts (onSevenConj onSevenHArr onSevenZArr) (onSevenPow onSevenZArr 1) = true
 
 theorem onSeven_kernel_facts : ONSevenKernelFacts := by
-  have h := onSeven_kernel_check
+  have h := CertificateChecks.KernelSpor.ONS.kernel_check
   simp only [onSevenKernelCheck, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Definitions.RawNormalPrimeSetCore
 import Mathlib.Data.SetLike.Fintype
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,15 +15,6 @@ namespace CFSG.FeitThompson
 open Pointwise
 
 variable {X : Type*} [Group X] {π : Set ℕ}
-
-theorem natCard_sup_dvd (M N : Subgroup X) [M.Normal] :
-    Nat.card (M ⊔ N : Subgroup X) ∣ Nat.card M * Nat.card N := by
-  have h : Nat.card ((M ⊔ N : Subgroup X) : Set X) * Nat.card (M ⊓ N : Subgroup X)
-      = Nat.card M * Nat.card N := by
-    rw [Subgroup.normal_mul]
-    exact natCard_mul_mul_natCard_inf M N
-  rw [SetLike.coe_sort_coe] at h
-  exact ⟨_, h.symm⟩
 
 theorem IsPiSubgroup.map_equiv {N : Subgroup X} (hN : IsPiSubgroup π N) (ϕ : X ≃* X) :
     IsPiSubgroup π (N.map ϕ.toMonoidHom) := by

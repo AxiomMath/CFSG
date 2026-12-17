@@ -45,13 +45,6 @@ namespace FinFour
 
 variable {G : Type} [Group G]
 
-theorem isSolvable_of_card_dvd {H : Type*} [Group H] [Finite H] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card H ∣ p ^ a * q ^ b) : Group.IsSolvable H := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, hk⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow hp).1 hk₁
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow hq).1 hk₂
-  exact isSolvable_of_card_eq_pow_mul_pow hp hq hpq hk.symm
-
 theorem mul_mem_of_not_mem {P R : Subgroup G} {c : G} (hR : ∀ x ∈ R, x ∈ P ∨ x * c ∈ P)
     (hc : c * c = 1) (hcP : ∀ x ∈ P, c * x * c⁻¹ ∈ P) {x y : G} (hx : x ∈ R) (hy : y ∈ R)
     (hxP : x ∉ P) (hyP : y ∉ P) : x * y ∈ P := by
@@ -117,7 +110,7 @@ theorem isSolvable_of_reps {P R : Subgroup G} (reps : List G) {p q a b : ℕ} (h
   have hw'ne : w' ≠ r := fun h => hwt (by
     calc w = g * w' * g⁻¹ := by rw [hw']; group
       _ = g * r * g⁻¹ := by rw [h])
-  have hsol := isSolvable_of_card_dvd hp hq hpq
+  have hsol := LocalAnalysis.GLTheoremA.I142M.Ambig.isSolvable_of_card_dvd_pow_mul_pow hp hq hpq
     (hcnt r hr w' ⟨hw'P, mem_centralizer_singleton_iff.mpr hw'r⟩ hw'w' hw'1 hw'ne)
   set T := (P ⊓ centralizer ({r} : Set G)) ⊓ centralizer ({w'} : Set G)
   let f : ↥(P ⊓ centralizer ({g * r * g⁻¹} : Set G) ⊓ centralizer ({w} : Set G)) →* ↥T :=

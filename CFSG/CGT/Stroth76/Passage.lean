@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Stroth76.PassageGroup
 public import CFSG.CGT.Stroth76.NoInvFrame
 public import CFSG.CGT.Stroth76.Lemma1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

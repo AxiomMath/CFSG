@@ -54,14 +54,14 @@ theorem allK_iff {α : Type} (L : List α) (f : α → Bool) : allK L f = true �
   | nil => simp [allK]
   | cons a L ih =>
     change bAnd(f a, allK L f) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [C690.gcBA, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f i = true := by
   induction n with
   | zero => simp [allN]
   | succ n ih =>
     change bAnd(f n, allN n f) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih]
+    rw [C690.gcBA, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
@@ -72,12 +72,12 @@ theorem allN_iff (n : Nat) (f : Nat → Bool) : allN n f = true ↔ ∀ i < n, f
 theorem invPairK_spec {d E : Nat} {I X Xi : V} (h : invPairK d E I X Xi = true) :
     Canon d X ∧ Canon d Xi ∧ mulL d E X Xi = I ∧ mulL d E Xi X = I := by
   unfold invPairK at h
-  simp only [bAnd_eq, Bool.and_eq_true, eqL_iff] at h
+  simp only [C690.gcBA, Bool.and_eq_true, eqL_iff] at h
   exact ⟨canonL_spec h.1, canonL_spec h.2.1, h.2.2.1, h.2.2.2⟩
 
 theorem neOneK_spec {d : Nat} {I Z : V} (h : neOneK d I Z = true) : Canon d Z ∧ Z ≠ I := by
   unfold neOneK at h
-  rw [bAnd_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
+  rw [C690.gcBA, Bool.and_eq_true, Bool.not_eq_true'] at h
   exact ⟨canonL_spec h.1, fun e => by rw [← eqL_iff] at e; rw [e] at h; exact Bool.noConfusion h.2⟩
 
 theorem matCheckK_spec {m d E : Nat} {I : V} {X Xi : Nat → V} {n : Nat}
@@ -89,7 +89,7 @@ theorem matCheckK_spec {m d E : Nat} {I : V} {X Xi : Nat → V} {n : Nat}
     (Canon d (evalKn d E I X Xi dd) ∧ evalKn d E I X Xi dd ≠ I) ∧
     (Canon d (evalKn d E I X Xi c) ∧ evalKn d E I X Xi c ≠ I) := by
   unfold matCheckK at h
-  simp only [bAnd_eq, Bool.and_eq_true, allN_iff, allK_iff, eqL_iff] at h
+  simp only [C690.gcBA, Bool.and_eq_true, allN_iff, allK_iff, eqL_iff] at h
   exact ⟨fun i hi => invPairK_spec (h.1 i hi), h.2.1, h.2.2.1, neOneK_spec h.2.2.2.1,
     neOneK_spec h.2.2.2.2⟩
 

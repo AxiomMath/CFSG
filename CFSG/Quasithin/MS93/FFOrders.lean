@@ -9,6 +9,9 @@ import all CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Quasithin.H13.ExcludedOrders
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Timmesfeld.Orders.Exceptional
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -90,7 +93,7 @@ theorem not_excludedOrder_ordA_two {n : ℕ} (hn : 1 ≤ n) : ¬ ExcludedOrder (
   rintro (⟨e, he, h⟩ | ⟨k, hk, h⟩ | h | ⟨e, he, h⟩ | ⟨e, he, h⟩)
   · exact ordA_two_ne_ordTrialityD4 hn he h
   · exact ordA_two_ne_ordTwistedF4 hn (by omega) h
-  · exact ne_of_two_part (two_part_ordA_two hn) ⟨8775, by decide, ordTits_eq⟩ (by omega) h
+  · exact ne_of_two_part (H13.L1295B.two_part_ordA_two hn) ⟨8775, by decide, ordTits_eq⟩ (by omega) h
   · exact ordA_ne_ordTwistedA (by norm_num) hn (by norm_num) he h
   · exact ordA_ne_ordTwistedA (by norm_num) hn (by norm_num) he h
 
@@ -106,7 +109,7 @@ theorem not_excludedOrder_ordG2 {n : ℕ} (hn : 2 ≤ n) : ¬ ExcludedOrder (ord
   rintro (⟨e, he, h⟩ | ⟨k, hk, h⟩ | h | ⟨e, he, h⟩ | ⟨e, he, h⟩)
   · exact ordG2_ne_ordTrialityD4 (by omega) he h
   · exact Vol2.Ch11.SecB.ordTwistedF4_ne_ordG2 ⟨k, rfl⟩ (by omega) h.symm
-  · exact ne_of_two_part (two_part_ordG2 (by omega)) ⟨8775, by decide, ordTits_eq⟩ (by omega) h
+  · exact ne_of_two_part (H13.L1295B.two_part_ordG2 (by omega)) ⟨8775, by decide, ordTits_eq⟩ (by omega) h
   · exact ordG2_ne_ordTwistedA hn (by norm_num) he h
   · exact ordG2_ne_ordTwistedA hn (by norm_num) he h
 
@@ -142,7 +145,7 @@ theorem card_cases_of_isRankTwoLie2Derived (h : IsRankTwoLie2Derived Y) :
     exact h22 (by rw [show e = 1 by omega]; rfl)
   · obtain ⟨φ⟩ := hA
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ?_))))
-    rw [Nat.card_congr φ.toEquiv, H13.card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Nat.card_congr φ.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨e, ?_, card_chevalleyExceptionalModel_two he⟩)))))
@@ -151,7 +154,7 @@ theorem card_cases_of_isRankTwoLie2Derived (h : IsRankTwoLie2Derived Y) :
     rw [show e = 1 by omega] at h3
     norm_num at h3
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (H13.card_of_statedClassicalModel_psu_three_three he)))))))
+      (StatedAPI.card_of_statedClassicalModel_psu_three_three he)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
       ⟨e, he.1.2.1, card_chevalleyExceptionalModel_two he⟩)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
@@ -217,12 +220,12 @@ theorem card_ne_2520 (h : IsRankTwoLie2Derived Y) : Nat.card Y ≠ 2520 := by
     · rw [show e = 1 by omega] at h1
       revert h1
       decide
-    · exact ne_of_two_part hm (two_part_ordA_two he) (by omega) h1
+    · exact ne_of_two_part hm (H13.L1295B.two_part_ordA_two he) (by omega) h1
   · exact ne_of_two_part hm (two_part_ordTwistedA_three he) (by omega) h1
   · exact ne_of_two_part hm (two_part_ordTwistedA_four he) (by omega) h1
-  · exact ne_of_two_part hm (two_part_ordBC_two (by omega)) (by omega) h1
+  · exact ne_of_two_part hm (GroupTheory.two_part_ordBC_two (by omega)) (by omega) h1
   · norm_num at h1
-  · exact ne_of_two_part hm (two_part_ordG2 (by omega)) (by omega) h1
+  · exact ne_of_two_part hm (H13.L1295B.two_part_ordG2 (by omega)) (by omega) h1
   · norm_num at h1
   · exact ne_of_two_part hm (two_part_ordTrialityD4 he) (by omega) h1
   · exact ne_of_two_part hm (two_part_ordTwistedF4 (by omega)) (by omega) h1
@@ -234,16 +237,16 @@ theorem card_ne_9999360 (h : IsRankTwoLie2Derived Y) : Nat.card Y ≠ 9999360 :=
   intro hc
   rcases card_cases_of_isRankTwoLie2Derived h with ⟨e, he, -, h1⟩ | ⟨e, he, h1⟩ | ⟨e, he, h1⟩ |
     ⟨e, he, h1⟩ | h1 | ⟨e, he, h1⟩ | h1 | ⟨e, he, h1⟩ | ⟨k, hk, h1⟩ | h1 <;> rw [hc] at h1
-  · exact ne_of_two_part hm (two_part_ordA_two he) (by omega) h1
+  · exact ne_of_two_part hm (H13.L1295B.two_part_ordA_two he) (by omega) h1
   · exact ne_of_two_part hm (two_part_ordTwistedA_three he) (by omega) h1
   · rcases Nat.lt_or_ge e 2 with h2 | h2
     · rw [show e = 1 by omega] at h1
       revert h1
       decide
     · exact ne_of_two_part hm (two_part_ordTwistedA_four he) (by omega) h1
-  · exact ne_of_two_part hm (two_part_ordBC_two (by omega)) (by omega) h1
+  · exact ne_of_two_part hm (GroupTheory.two_part_ordBC_two (by omega)) (by omega) h1
   · norm_num at h1
-  · exact ne_of_two_part hm (two_part_ordG2 (by omega)) (by omega) h1
+  · exact ne_of_two_part hm (H13.L1295B.two_part_ordG2 (by omega)) (by omega) h1
   · norm_num at h1
   · exact ne_of_two_part hm (two_part_ordTrialityD4 he) (by omega) h1
   · exact ne_of_two_part hm (two_part_ordTwistedF4 (by omega)) (by omega) h1
@@ -257,15 +260,15 @@ theorem isPSL_three_two_two_of_card (h : IsRankTwoLie2Derived Y) (hc : Nat.card 
     ⟨e, he, h1⟩ | h1 | ⟨e, he, h1⟩ | h1 | ⟨e, he, h1⟩ | ⟨k, hk, h1⟩ | h1 <;> rw [hc] at h1
   · by_cases he2 : e = 2
     · exact he2 ▸ hP
-    · exact (ne_of_two_part hm (two_part_ordA_two he) (by omega) h1).elim
+    · exact (ne_of_two_part hm (H13.L1295B.two_part_ordA_two he) (by omega) h1).elim
   · rcases Nat.lt_or_ge e 2 with h2 | h2
     · rw [show e = 1 by omega] at h1
       exact absurd h1 (by decide)
     · exact (ne_of_two_part hm (two_part_ordTwistedA_three he) (by omega) h1).elim
   · exact (ne_of_two_part hm (two_part_ordTwistedA_four he) (by omega) h1).elim
-  · exact (ne_of_two_part hm (two_part_ordBC_two (by omega)) (by omega) h1).elim
+  · exact (ne_of_two_part hm (GroupTheory.two_part_ordBC_two (by omega)) (by omega) h1).elim
   · norm_num at h1
-  · exact (ne_of_two_part hm (two_part_ordG2 (by omega)) (by omega) h1).elim
+  · exact (ne_of_two_part hm (H13.L1295B.two_part_ordG2 (by omega)) (by omega) h1).elim
   · norm_num at h1
   · exact (ne_of_two_part hm (two_part_ordTrialityD4 he) (by omega) h1).elim
   · exact (ne_of_two_part hm (two_part_ordTwistedF4 (by omega)) (by omega) h1).elim

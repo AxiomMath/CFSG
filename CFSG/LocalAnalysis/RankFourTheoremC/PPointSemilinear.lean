@@ -2,23 +2,11 @@ module
 
 public import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Algebra.Algebra.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC
-
-theorem charP_three_of_card_eq_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 3 ^ n) : CharP F 3 := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp, m, hpp, hm⟩ := FiniteField.card' F
-  rw [Nat.card_eq_fintype_card] at hF
-  have hdvd : p ∣ 3 ^ n := by
-    rw [← hF, hm]
-    exact dvd_pow_self p m.ne_zero
-  have hp3 : p = 3 :=
-    (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_three).mp (hpp.dvd_of_dvd_pow hdvd)
-  subst hp3
-  exact hp
 
 theorem exists_ringEquiv_of_normalizes {F : Type} [Field F] [Finite F] [CharP F 3]
     (ψ : F ≃+ F) (hnorm : ∀ a : Fˣ, ∃ b : Fˣ, ∀ t, ψ ((a : F) ^ 2 * t) = (b : F) ^ 2 * ψ t) :
@@ -79,9 +67,9 @@ theorem ringEquiv_eq_of_involutive_of_charP {F : Type} [Field F] [Finite F] (p :
     DFunLike.congr_fun (RingHom.ext_zmod ((ρ : F →+* F).comp (algebraMap (ZMod p) F))
       (algebraMap (ZMod p) F)) x
   obtain ⟨σ', hσ'⟩ : ∃ σ' : F ≃ₐ[ZMod p] F, ∀ x, σ' x = σ x :=
-    ⟨AlgEquiv.ofRingEquiv (key σ), fun _ => rfl⟩
+    ⟨AlgEquiv.ofCommutes _ (key σ), fun _ => rfl⟩
   obtain ⟨τ', hτ'⟩ : ∃ τ' : F ≃ₐ[ZMod p] F, ∀ x, τ' x = τ x :=
-    ⟨AlgEquiv.ofRingEquiv (key τ), fun _ => rfl⟩
+    ⟨AlgEquiv.ofCommutes _ (key τ), fun _ => rfl⟩
   have : Finite (F ≃ₐ[ZMod p] F) :=
     Finite.of_injective (fun f : F ≃ₐ[ZMod p] F => (f : F → F)) DFunLike.coe_injective
   have := Fintype.ofFinite (F ≃ₐ[ZMod p] F)
@@ -191,7 +179,7 @@ theorem exists_fixed_not_mem_line {F : Type} [Field F] [Finite F] {n : ℕ}
     (hnorm : ∀ ψ ∈ Ψ, ∀ a : Fˣ, ∃ b : Fˣ, ∀ t, ψ ((a : F) ^ 2 * t) = (b : F) ^ 2 * ψ t)
     {v : F} (hv : v ≠ 0) (hfix : ∀ ψ ∈ Ψ, ψ v = v) :
     ∃ w : F, (∀ ψ ∈ Ψ, ψ w = w) ∧ w ≠ 0 ∧ w ≠ v ∧ w ≠ -v := by
-  have := charP_three_of_card_eq_pow hF
+  have := charP_three_of_card hF
   have hex : ∀ ψ : Ψ, ∃ σ : F ≃+* F, ∀ s t, (ψ : F ≃+ F) (s * t) = σ s * (ψ : F ≃+ F) t :=
     fun ψ => exists_ringEquiv_of_normalizes (ψ : F ≃+ F) (hnorm ψ ψ.2)
   choose σ hσ using hex

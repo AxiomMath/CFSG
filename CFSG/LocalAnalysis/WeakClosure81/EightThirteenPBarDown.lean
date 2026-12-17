@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
 public import CFSG.LocalAnalysis.WeakClosure81.EightEightDefs
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -15,19 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 section BarDown
 
 variable {H C : Subgroup G} {Q : Type} [Group Q] {φ : ↥H →* Q}
-
-omit [Finite G] in
-private theorem wc813pbd_barSub_mono {A B : Subgroup G} (hAB : A ≤ B) :
-    barSub H φ A ≤ barSub H φ B := by
-  change (A.subgroupOf H).map φ ≤ (B.subgroupOf H).map φ
-  exact Subgroup.map_mono (Subgroup.subgroupOf_mono H hAB)
-
-omit [Finite G] in
-private theorem wc813pbd_barPre_mono {A B : Subgroup Q} (hAB : A ≤ B) :
-    barPre H φ A ≤ barPre H φ B := by
-  intro g hg
-  obtain ⟨hgH, hgA⟩ := mem_barPre.mp hg
-  exact mem_barPre.mpr ⟨hgH, hAB hgA⟩
 
 omit [Finite G] in
 private theorem wc813pbd_mem_barSub_iff (hφ : IsBarMap H C φ) {L N : Subgroup G}
@@ -64,26 +52,6 @@ private theorem wc813pbd_relIndex_barSub (hφ : IsBarMap H C φ) {A B : Subgroup
     exact sup_eq_left.mpr (Subgroup.subgroupOf_mono H (hCA.trans hAB))
   change ((A.subgroupOf H).map φ).relIndex ((B.subgroupOf H).map φ) = A.relIndex B
   rw [Subgroup.relIndex_map_map, hsupA, hsupB, Subgroup.relIndex_subgroupOf hBH]
-
-omit [Finite G] in
-theorem barPre_barSub (hφ : IsBarMap H C φ) {X : Subgroup G} (hCX : C ≤ X) (hXH : X ≤ H) :
-    barPre H φ (barSub H φ X) = X := by
-  ext g
-  rw [mem_barPre]
-  constructor
-  · rintro ⟨hg, hx⟩
-    obtain ⟨y, hyX, hyφ⟩ := mem_barSub.mp hx
-    have hker : ((⟨g, hg⟩ : ↥H) * y⁻¹) ∈ φ.ker := by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hyφ]
-      group
-    have hC : g * (y : G)⁻¹ ∈ C := by
-      have h' := (hφ.ker_iff ((⟨g, hg⟩ : ↥H) * y⁻¹)).mp hker
-      simpa using h'
-    have hg' : g = (g * (y : G)⁻¹) * (y : G) := by group
-    rw [hg']
-    exact X.mul_mem (hCX hC) hyX
-  · intro hgX
-    exact ⟨hXH hgX, mem_barSub.mpr ⟨⟨g, hXH hgX⟩, hgX, rfl⟩⟩
 
 omit [Finite G] in
 theorem hasQuotShape_barSub (hφ : IsBarMap H C φ) {L N : Subgroup G} (hCN : C ≤ N)
@@ -167,11 +135,11 @@ theorem isMaxParabolicMod_barSub (hφ : IsBarMap H C φ) {N L P : Subgroup G} (h
     refine lt_of_le_of_ne hle ?_
     intro heq
     exact hPLt.ne (by
-      rw [← barPre_barSub hφ hCP hPH, ← barPre_barSub hφ hCL hLH, heq])
+      rw [← wc813pbar_barPre_barSub hφ hCP hPH, ← wc813pbar_barPre_barSub hφ hCL hLH, heq])
   · intro Y hPY hYL
     have hP_le : P ≤ barPre H φ Y := by
       have h' := wc813pbd_barPre_mono (φ := φ) hPY.le
-      rw [barPre_barSub hφ hCP hPH] at h'
+      rw [wc813pbar_barPre_barSub hφ hCP hPH] at h'
       exact h'
     have hlt : P < barPre H φ Y := by
       refine lt_of_le_of_ne hP_le ?_
@@ -182,7 +150,7 @@ theorem isMaxParabolicMod_barSub (hφ : IsBarMap H C φ) {N L P : Subgroup G} (h
         exact h')
     have hYleL : barPre H φ Y ≤ L := by
       have h' := wc813pbd_barPre_mono (φ := φ) hYL
-      rw [barPre_barSub hφ hCL hLH] at h'
+      rw [wc813pbar_barPre_barSub hφ hCL hLH] at h'
       exact h'
     have hEq : barPre H φ Y = L := hmax (barPre H φ Y) hlt hYleL
     rw [← barSub_barPre hφ Y, hEq]
@@ -205,7 +173,7 @@ theorem isMaxParabolicMod_barSub (hφ : IsBarMap H C φ) {N L P : Subgroup G} (h
           (A := barPre H φ (Subgroup.normalizer ((barSub H φ S : Subgroup Q) : Set Q)))
           (barPre_le H φ (Subgroup.normalizer ((barSub H φ S : Subgroup Q) : Set Q)))
           (le_of_eq (barSub_barPre hφ (Subgroup.normalizer ((barSub H φ S : Subgroup Q) : Set Q))))
-        rw [barPre_barSub hφ hCS hSH] at h
+        rw [wc813pbar_barPre_barSub hφ hCS hSH] at h
         exact h
       have hl_norm : (l : G) ∈ Subgroup.normalizer (S : Set G) :=
         hnorm (mem_barPre.mpr ⟨l.2, hyN⟩)
@@ -262,7 +230,7 @@ theorem actsOnDynkinMod_barSub (hφ : IsBarMap H C φ) {N L : Subgroup G} {t : G
         have hphi : (φ ⟨t, htH⟩)⁻¹ * φ l = φ (⟨t, htH⟩⁻¹ * l) := by
           rw [map_mul, map_inv]
         have harg : ((⟨t, htH⟩⁻¹ * l : ↥H) : G) = t⁻¹ * (l : G) := rfl
-        rw [hphi, ← barSub_conjSubgroup (φ := φ) P (⟨t, htH⟩⁻¹ * l), harg]
+        rw [hphi, ← DichCfg.w16q_barSub_conjSubgroup (φ := φ) P (⟨t, htH⟩⁻¹ * l), harg]
       rw [← hstep]
       exact heq
     have hCX : C ≤ conjSubgroup P (t⁻¹ * (l : G)) := hCconj _ hgt
@@ -276,9 +244,9 @@ theorem actsOnDynkinMod_barSub (hφ : IsBarMap H C φ) {N L : Subgroup G} {t : G
     have hfinal : conjSubgroup P (t⁻¹ * (l : G)) = P := by
       calc conjSubgroup P (t⁻¹ * (l : G))
           = barPre H φ (barSub H φ (conjSubgroup P (t⁻¹ * (l : G)))) :=
-            (barPre_barSub hφ hCX hXH).symm
+            (wc813pbar_barPre_barSub hφ hCX hXH).symm
         _ = barPre H φ (barSub H φ P) := by rw [heq']
-        _ = P := barPre_barSub hφ hCP hPH
+        _ = P := wc813pbar_barPre_barSub hφ hCP hPH
     exact hconj (l : G) hlL hfinal
 
 end BarDown

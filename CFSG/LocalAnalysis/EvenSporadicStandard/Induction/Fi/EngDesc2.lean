@@ -12,6 +12,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Mult
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Glob
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Chain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobSetting
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -22,30 +25,6 @@ open Subgroup Relation CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStandard.S
 
 variable {H : Type} [Group H] [Finite H] {N : Subgroup H} {IsK : GroupClass}
   {S Up Lo : List TauCeti.SporadicName} {R : GroupClass}
-
-theorem cqCard_le_card (X : Subgroup H) : cqCard X ≤ Nat.card H := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥X)
-  have h2 : 0 < Nat.card (center ↥X) := Nat.card_pos
-  have h3 := Subgroup.card_le_card_group X
-  unfold cqCard
-  nlinarith
-
-theorem chain_down {m : ℕ} (Φ : ℕ → Prop) (htop : Φ m)
-    (hstep : ∀ i, 1 ≤ i → i ≤ m → Φ i → Φ (i - 1)) : ∀ i, i ≤ m → Φ i := by
-  have key : ∀ j, j ≤ m → Φ (m - j) := by
-    intro j
-    induction j with
-    | zero => exact fun _ => htop
-    | succ j ihj =>
-      intro hj
-      have := hstep (m - j) (by omega) (by omega) (ihj (by omega))
-      have h : m - (j + 1) = m - j - 1 := by omega
-      rw [h]
-      exact this
-  intro i hi
-  have := key (m - i) (by omega)
-  have h : m - (m - i) = i := by omega
-  rwa [h] at this
 
 theorem typeL_of_lt (junction : JunctionStmtAt H)
     (ih : BelowSec (Sol78PredS (S ++ Up ++ Lo)) H) (hUp : UpCtx S Up H)

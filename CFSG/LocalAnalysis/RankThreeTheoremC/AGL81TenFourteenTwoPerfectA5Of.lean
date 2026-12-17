@@ -70,7 +70,7 @@ theorem perfectA5_of_d1KBar_ne_bot
   have hIle : I ≤ N ⊓ M := hI.le
   have hIN : I ≤ N := hIle.trans inf_le_left
   have hIc : commutator I = ⊤ :=
-    ((CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq I).mpr
+    ((isPerfect_iff_commutator_eq I).mpr
       hI.perfect).commutator_eq_top
   set ψ := CFSG.HardMathSupport.Cooperstein.Proving.barMHomSub hIle with hψ
   have hψs : Function.Surjective ψ :=

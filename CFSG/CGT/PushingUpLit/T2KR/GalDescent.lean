@@ -93,12 +93,6 @@ theorem card_fixed_twisted [Finite F] (σ : F ≃+* F) (hσ : σ ≠ 1) (hσσ :
 
 end Descent
 
-theorem eq_one_of_pow_two_pow_eq_one {F : Type} [Field F] [CharP F 2] {d : F} {k : ℕ}
-    (h : d ^ 2 ^ k = 1) : d = 1 := by
-  have h1 : (d - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by positivity) |>.mp h1)
-
 section Involutions
 
 instance finite_ringEquiv (n : ℕ) : Finite (GaloisField 2 n ≃+* GaloisField 2 n) :=
@@ -108,7 +102,7 @@ instance finite_ringEquiv (n : ℕ) : Finite (GaloisField 2 n ≃+* GaloisField 
 
 @[expose] noncomputable def toGal (n : ℕ) (τ : GaloisField 2 n ≃+* GaloisField 2 n) :
     Gal(GaloisField 2 n/ZMod 2) :=
-  AlgEquiv.ofRingEquiv (R := ZMod 2) (f := τ) (fun x => by
+  AlgEquiv.ofCommutes (R := ZMod 2) τ (fun x => by
     have := RingHom.ext_zmod ((τ : GaloisField 2 n →+* GaloisField 2 n).comp
       (algebraMap (ZMod 2) (GaloisField 2 n))) (algebraMap (ZMod 2) (GaloisField 2 n))
     exact congrArg (fun f => f x) this)

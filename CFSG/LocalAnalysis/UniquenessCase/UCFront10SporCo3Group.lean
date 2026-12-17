@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -32,29 +33,11 @@ theorem card_dvd_pred_mul_card_inf_centralizer [Finite G] {L H : Subgroup G}
   rw [← card_ker_mul_card_range φ, hcard, mul_comm (Nat.card L - 1)]
   exact Nat.mul_dvd_mul_left _ hrange
 
-theorem exists_normal_comm_ne_bot [Finite G] [Nontrivial G] (hs : Group.IsSolvable G) :
-    ∃ V : Subgroup G, V.Normal ∧ V ≠ ⊥ ∧ ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := by
-  classical
-  have hex : ∃ n, Subgroup.derivedSeries G n = ⊥ := hs.solvable
-  have h0 : Subgroup.derivedSeries G (Nat.find hex) = ⊥ := Nat.find_spec hex
-  have hn0 : Nat.find hex ≠ 0 := by
-    intro h
-    rw [h, Subgroup.derivedSeries_zero] at h0
-    exact top_ne_bot h0
-  obtain ⟨m, hm⟩ : ∃ m, Nat.find hex = m + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hD : Subgroup.derivedSeries G m ≠ ⊥ := Nat.find_min hex (by omega)
-  have hDcomm : ⁅Subgroup.derivedSeries G m, Subgroup.derivedSeries G m⁆ = ⊥ := by
-    rw [← Subgroup.derivedSeries_succ, ← hm]
-    exact h0
-  refine ⟨Subgroup.derivedSeries G m, Subgroup.derivedSeries_normal G m, hD, fun x hx y hy => ?_⟩
-  have := Subgroup.commutator_mem_commutator hx hy
-  rwa [hDcomm, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-
 theorem exists_normal_comm_exponent_prime [Finite G] [Nontrivial G] (hs : Group.IsSolvable G) :
     ∃ p : ℕ, p.Prime ∧ ∃ A : Subgroup G, A.Normal ∧ A ≠ ⊥ ∧ (∀ x ∈ A, x ^ p = 1) ∧
       ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := by
   classical
-  obtain ⟨V, hVn, hV1, hcomm⟩ := exists_normal_comm_ne_bot hs
+  obtain ⟨V, hVn, hV1, hcomm⟩ := exists_abelian_normal hs
   have hVcard : Nat.card V ≠ 1 := by rwa [Ne, Subgroup.card_eq_one]
   have hp : (Nat.card V).minFac.Prime := Nat.minFac_prime hVcard
   have : Fact (Nat.card V).minFac.Prime := ⟨hp⟩
@@ -99,7 +82,7 @@ theorem card_dvd_pred_of_normalCore_eq_bot [Finite G] (hs : Group.IsSolvable G) 
     by_contra hG
     rw [not_nontrivial_iff_subsingleton] at hG
     exact hHtop (Subsingleton.elim _ _)
-  obtain ⟨V, hVn, hV1, hcomm⟩ := exists_normal_comm_ne_bot hs
+  obtain ⟨V, hVn, hV1, hcomm⟩ := exists_abelian_normal hs
   have hVH : ¬ V ≤ H := fun h => hV1 (le_bot_iff.1 (hcore ▸ normal_le_normalCore.2 h))
   have hsup : V ⊔ H = ⊤ := by
     have h1 := relIndex_mul_index (le_sup_right : H ≤ V ⊔ H)

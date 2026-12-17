@@ -3,28 +3,13 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4
 
 open CFSG
-
-theorem three_mul_le_three_pow (a : ℕ) : 3 * a ≤ 3 ^ a := by
-  induction a with
-  | zero => simp
-  | succ a ih =>
-    rcases Nat.eq_zero_or_pos a with rfl | ha
-    · norm_num
-    · have h1 : 1 ≤ 3 ^ a := Nat.one_le_pow _ _ (by norm_num)
-      calc 3 * (a + 1) = 3 * a + 3 := by ring
-        _ ≤ 3 ^ a + 3 := by omega
-        _ ≤ 3 ^ a + 2 * 3 ^ a := by
-            have : 3 ≤ 3 ^ a := by
-              calc 3 = 3 ^ 1 := by norm_num
-                _ ≤ 3 ^ a := Nat.pow_le_pow_right (by norm_num) ha
-            omega
-        _ = 3 ^ (a + 1) := by ring
 
 section Perm
 

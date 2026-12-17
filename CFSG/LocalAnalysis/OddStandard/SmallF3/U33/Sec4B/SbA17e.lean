@@ -21,16 +21,11 @@ private theorem fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseG
   · exact pow_mem (mul_mem (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))) 2
 
-private theorem lam_sq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam * lam = 1 := by
-  have h := pow_orderOf_eq_one lam
-  rw [hc.wreath.ord_lam] at h
-  simpa [pow_two] using h
-
 theorem l17_g_facts (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     (t * lam) * (t * lam) = 1 ∧ t * lam ∈ ctxK t tau x₁ x₂ rho ∧
       (t * lam) * x₁ ^ 2 * (t * lam)⁻¹ = x₁ ^ 2 * (x₁ * x₂) ^ 2 ∧
       (t * lam) * (x₁ * x₂) ^ 2 * (t * lam)⁻¹ = (x₁ * x₂) ^ 2 := by
-  have ht2 : t * t = 1 := S4A.t_mul_self hc.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc.hyp
   have hl2 : lam * lam = 1 := lam_sq hc
   have hlt : lam * t = t * lam := (l17_lam_comm hc).1
   refine ⟨?_, ?_, ?_, ?_⟩

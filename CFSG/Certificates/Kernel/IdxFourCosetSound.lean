@@ -3,6 +3,8 @@ module
 
 public import Certificates.Data.Kernel.IdxFourCosetK
 public import CFSG.Certificates.Kernel.IdxFourChainCard
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -46,12 +48,12 @@ theorem path0 : ∀ (as : List Nat) (s : Nat), pathOK (O.drop s) as = true →
       rw [List.drop_eq_getElem_cons hO] at h
       change (Nat.blt a O[s] && pathOK (O.drop (s + 1)) as) = true at h
       rw [Bool.and_eq_true, Nat.blt_eq] at h
-      obtain ⟨U, hU, hUP⟩ := hC.exists_tr hsk a (by rw [getD_of_lt _ hO]; exact h.1)
+      obtain ⟨U, hU, hUP⟩ := hC.exists_tr hsk a (by rw [Mtx.getD_of_lt _ hO]; exact h.1)
       obtain ⟨P, hP, hPP⟩ := path0 as (s + 1) h.2
       refine ⟨U * P, Subgroup.mul_mem _ hU hP, ?_⟩
       rw [List.drop_eq_getElem_cons hT]
       change IsP _ (mulP (look T[s] a) (pathP (T.drop (s + 1)) as))
-      rw [← getD_of_lt 0 hT]
+      rw [← Mtx.getD_of_lt 0 hT]
       exact hUP.mul hPP
     · rw [List.drop_eq_nil_of_le (by rw [hC.lenO]; omega)] at h
       exact absurd (h : false = true) Bool.false_ne_true

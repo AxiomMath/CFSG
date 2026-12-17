@@ -4,6 +4,7 @@ public import Certificates.Kernel.Sporadic.McLC.Bool
 public import Certificates.Kernel.Sporadic.McLC.SylK
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Init.Core
 
 public section
 
@@ -45,11 +46,11 @@ theorem wordTbl_size (gs : List Table) (w : List Nat) : (wordTbl 275 gs w).size 
 
 theorem tabT_size (p : Nat) : (tabT (unpack 275 9 p)).size = 275 := by
   unfold tabT
-  rw [Array.size_map, CFSG.KS.PEnum.unpack_size]
+  rw [Array.size_map, RuOrbKS.unpack_sizeR]
 
 theorem ap_unpack {p : Nat} (hp : cKS p = true) {x : Nat} (hx : x < 275) :
     ap (tabT (unpack 275 9 p)) x = pk p x := by
-  rw [ap_tabT _ (unpack_lt hp), CFSG.KS.Raw.Orb.unpack_get hx]
+  rw [ap_tabT _ (unpack_lt hp), SporSch.unpack_getT hx]
   rfl
 
 theorem ap_compT' {P Q : Table} {i : Nat} (hi : i < 275) :
@@ -67,7 +68,7 @@ theorem invoOK_eq (P : Table) :
   apply Bool.eq_iff_iff.2
   rw [CFSG.Sporadic.Schreier.tblEq_iff]
   unfold CFSG.Sporadic.Th.Native.invoOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   constructor
   · intro h i hi
     rw [ap_compT' hi, ap_idT' hi]
@@ -211,9 +212,9 @@ theorem cover_ok : McLProof.sylowCoverOK = true := by
   rw [involOK_unpack (s_canon i hi')]
   have h := allN_spec sylCov_ok i (by rw [← sylBase.2.2.2.2.1]; exact hi')
   unfold covS at h
-  rw [bIf_iff] at h
+  rw [CFSG.bIf_iff] at h
   rcases h with ⟨h1, h2⟩ | ⟨h1, -⟩
-  · rw [bIf_iff] at h2
+  · rw [CFSG.bIf_iff] at h2
     rcases h2 with ⟨h3, -⟩ | ⟨h3, h4⟩
     · rw [h1, h3]
       rfl

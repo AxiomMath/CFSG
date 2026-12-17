@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.SkHyp
 public import CFSG.Quasithin.MS93.ASGroup
 public import CFSG.Quasithin.MS93.ASSimple
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Coset.Defs
 
 public section
 
@@ -43,7 +45,7 @@ theorem puHyp_of_msPair_of_simple (hS : RankTwoLieSimple) {G₀ R L : Subgroup G
     rw [hLeq]
     exact le_normalizer_oddGen G₀
   exact
-    { le := le_of_coe_eq_mul_right hG
+    { le := le_of_prod hG
       isPGroup := h2.1
       ne_bot := hne
       noChar := hP

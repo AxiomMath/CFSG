@@ -6,7 +6,11 @@ public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinAlg
-public import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -25,10 +29,6 @@ open CFSG.ONSchreier.Native
     .ord4 (listUp (fun t => WN (P j + 2 + t)) (WN (P j + 1))) (WN (P j + 2 + WN (P j + 1)))
   else if WN (P j) = 2 then .faith (WN (P j + 1)) (WN (P j + 2))
   else .noInv (WN (P j + 1))
-
-private theorem bAnd_t4 (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-private theorem strictN_t4 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 private theorem forIn_iter_t4 {β : Type} (g : ℕ → β → Id (ForInStep β))
     (hg : ∀ x s, g x s = pure (ForInStep.yield (g 0 s).value)) :
@@ -75,13 +75,6 @@ private theorem pos_bounds_t4 {P : ℕ → ℕ} {N K : ℕ} (hPK : P K = N)
   have := hle (K - (j + 1)) (j + 1) (by omega)
   rwa [Nat.add_sub_cancel' hj, hPK] at this
 
-private theorem arr_size_t4 (WN : ℕ → ℕ) (N : ℕ) : ((List.range N).map WN).toArray.size = N := by
-  simp
-
-private theorem arr_get_t4 {WN : ℕ → ℕ} {N i : ℕ} (hi : i < N) :
-    ((List.range N).map WN).toArray[i]! = WN i := by
-  simp [hi]
-
 private theorem arr_extract_t4 {WN : ℕ → ℕ} {N a l : ℕ} (h : a + l ≤ N) :
     (((List.range N).map WN).toArray.extract a (a + l)).toList = (List.range' a l).map WN := by
   apply List.ext_getElem
@@ -89,13 +82,6 @@ private theorem arr_extract_t4 {WN : ℕ → ℕ} {N a l : ℕ} (h : a + l ≤ N
     omega
   · intro i h1 h2
     simp [List.getElem_range']
-
-private theorem listUp_from_t4 (F : ℕ → ℕ) : ∀ (k j : ℕ),
-    Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => List.nil)
-      (fun _ ih j => List.cons (F j) (ih (Nat.succ j))) k j = (List.range' j k).map F
-  | 0, _ => rfl
-  | k + 1, j => by
-    rw [List.range'_succ, List.map_cons, ← listUp_from_t4 F k (j + 1)]
 
 private theorem listUp_shift_t4 (WN : ℕ → ℕ) (s L : ℕ) :
     listUp (fun t => WN (s + t)) L = (List.range' s L).map WN := by
@@ -117,13 +103,13 @@ private theorem wordAt_t4 (WN : ℕ → ℕ) (s L : ℕ) :
 private theorem poolPos_spec {WN P : ℕ → ℕ} {N K : ℕ} (h : poolPosK WN P N K = true) :
     P 0 = 0 ∧ P K = N ∧ ∀ j < K, P (j + 1) = P j + 2 + WN (P j) + WN (P j + 1 + WN (P j)) := by
   unfold poolPosK at h
-  rw [bAnd_t4, Bool.and_eq_true, bAnd_t4, Bool.and_eq_true, CFSG.KC.BfsPin.allN_eq',
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.bAnd_eq, Bool.and_eq_true, CFSG.KC.BfsPin.allN_eq',
     List.all_eq_true] at h
   obtain ⟨h0, hK, hs⟩ := h
   refine ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true hK, fun j hj => ?_⟩
   have e : poolLen WN (P j) = 2 + WN (P j) + WN (P j + 1 + WN (P j)) := by
     unfold poolLen
-    rw [strictN_t4]
+    rw [PF.strictN_eqP]
     rfl
   have := Nat.eq_of_beq_eq_true (hs j (List.mem_range.2 hj))
   change P (j + 1) = P j + poolLen WN (P j) at this
@@ -133,7 +119,7 @@ private theorem poolPos_spec {WN P : ℕ → ℕ} {N K : ℕ} (h : poolPosK WN P
 private theorem t4Pos_spec {WN P : ℕ → ℕ} {N K : ℕ} (h : t4PosK WN P N K = true) :
     P 0 = 0 ∧ P K = N ∧ ∀ j < K, P (j + 1) = P j + t4Len WN (P j) := by
   unfold t4PosK at h
-  rw [bAnd_t4, Bool.and_eq_true, bAnd_t4, Bool.and_eq_true, CFSG.KC.BfsPin.allN_eq',
+  rw [Orb.bAnd_eq, Bool.and_eq_true, Orb.bAnd_eq, Bool.and_eq_true, CFSG.KC.BfsPin.allN_eq',
     List.all_eq_true] at h
   obtain ⟨h0, hK, hs⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h0, Nat.eq_of_beq_eq_true hK,
@@ -143,10 +129,8 @@ private theorem t4Len_t4 (WN : ℕ → ℕ) (s : ℕ) :
     t4Len WN s = if WN s = 0 then 1 else if WN s = 1 then 3 + WN (s + 1)
       else if WN s = 2 then 3 else 2 := by
   unfold t4Len
-  rw [strictN_t4]
+  rw [PF.strictN_eqP]
   rcases WN s with _ | _ | _ | c <;> rfl
-
-private theorem beq_true_t4 {a b : ℕ} (h : a = b) : (a == b) = true := by simp [h]
 
 private theorem beq_false_t4 {a b : ℕ} (h : ¬ a = b) : ¬ ((a == b) = true) := by simp [h]
 
@@ -170,8 +154,8 @@ theorem decodePoolT4_sound {s : String} {WN P : Nat → Nat} {N K : Nat}
     have hj2 := hPN j hj
     dsimp only
     rw [ite_eq_left (show P j < (List.map WN (List.range N)).toArray.size by
-        rw [arr_size_t4]; exact hPj),
-      arr_get_t4 hPj, arr_get_t4 (show P j + 1 + WN (P j) < N by omega),
+        rw [rangeArr_size]; exact hPj),
+      rangeArr_get hPj, rangeArr_get (show P j + 1 + WN (P j) < N by omega),
       arr_extract_t4 (show P j + 1 + WN (P j) ≤ N by omega),
       arr_extract_t4 (show P j + 2 + WN (P j) + WN (P j + 1 + WN (P j)) ≤ N by omega)]
     show ((Array.ofFn fun i : Fin j => poolRec WN P i.val).push _, _) = _
@@ -179,9 +163,9 @@ theorem decodePoolT4_sound {s : String} {WN P : Nat → Nat} {N K : Nat}
     simp only [Fin.val_castSucc, poolRec, wordAt_t4]
   · dsimp only
     rw [ite_eq_right (show ¬ P K < (List.map WN (List.range N)).toArray.size by
-      rw [arr_size_t4, hPK]; exact Nat.lt_irrefl N)]
+      rw [rangeArr_size, hPK]; exact Nat.lt_irrefl N)]
     rfl
-  · rw [arr_size_t4]
+  · rw [rangeArr_size]
     exact hKN
   · intro x s
     split_ifs <;> rfl
@@ -210,10 +194,10 @@ theorem decodeT4_sound {s : String} {WN P : Nat → Nat} {N K : Nat}
     rw [t4Len_t4] at hj1
     dsimp only
     rw [ite_eq_left (show P j < (List.map WN (List.range N)).toArray.size by
-        rw [arr_size_t4]; exact hPj),
-      arr_get_t4 hPj]
+        rw [rangeArr_size]; exact hPj),
+      rangeArr_get hPj]
     by_cases c0 : WN (P j) = 0
-    · rw [ite_eq_left (beq_true_t4 c0)]
+    · rw [ite_eq_left (beq_true_nat c0)]
       rw [ite_eq_left c0] at hj1
       show ((Array.ofFn fun i : Fin j => t4Wit WN P i.val).push _, _) = _
       rw [Array.ofFn_succ, hj1]
@@ -221,50 +205,44 @@ theorem decodeT4_sound {s : String} {WN P : Nat → Nat} {N K : Nat}
     rw [ite_eq_right (beq_false_t4 c0)]
     rw [ite_eq_right c0] at hj1
     by_cases c1 : WN (P j) = 1
-    · rw [ite_eq_left (beq_true_t4 c1)]
+    · rw [ite_eq_left (beq_true_nat c1)]
       rw [ite_eq_left c1] at hj1
-      rw [arr_get_t4 (show P j + 1 < N by omega),
+      rw [rangeArr_get (show P j + 1 < N by omega),
         arr_extract_t4 (show P j + 2 + WN (P j + 1) ≤ N by omega),
-        arr_get_t4 (show P j + 2 + WN (P j + 1) < N by omega)]
+        rangeArr_get (show P j + 2 + WN (P j + 1) < N by omega)]
       show ((Array.ofFn fun i : Fin j => t4Wit WN P i.val).push _, _) = _
       rw [Array.ofFn_succ, show P (j + 1) = P j + 3 + WN (P j + 1) by omega]
       simp only [Fin.val_castSucc, t4Wit, ite_eq_right c0, ite_eq_left c1, listUp_shift_t4]
     rw [ite_eq_right (beq_false_t4 c1)]
     rw [ite_eq_right c1] at hj1
     by_cases c2 : WN (P j) = 2
-    · rw [ite_eq_left (beq_true_t4 c2)]
+    · rw [ite_eq_left (beq_true_nat c2)]
       rw [ite_eq_left c2] at hj1
-      rw [arr_get_t4 (show P j + 1 < N by omega), arr_get_t4 (show P j + 2 < N by omega)]
+      rw [rangeArr_get (show P j + 1 < N by omega), rangeArr_get (show P j + 2 < N by omega)]
       show ((Array.ofFn fun i : Fin j => t4Wit WN P i.val).push _, _) = _
       rw [Array.ofFn_succ, hj1]
       simp only [Fin.val_castSucc, t4Wit, ite_eq_right c0, ite_eq_right c1, ite_eq_left c2]
     rw [ite_eq_right (beq_false_t4 c2)]
     rw [ite_eq_right c2] at hj1
-    rw [arr_get_t4 (show P j + 1 < N by omega)]
+    rw [rangeArr_get (show P j + 1 < N by omega)]
     show ((Array.ofFn fun i : Fin j => t4Wit WN P i.val).push _, _) = _
     rw [Array.ofFn_succ, hj1]
     simp only [Fin.val_castSucc, t4Wit, ite_eq_right c0, ite_eq_right c1, ite_eq_right c2]
   · dsimp only
     rw [ite_eq_right (show ¬ P K < (List.map WN (List.range N)).toArray.size by
-      rw [arr_size_t4, hPK]; exact Nat.lt_irrefl N)]
+      rw [rangeArr_size, hPK]; exact Nat.lt_irrefl N)]
     rfl
-  · rw [arr_size_t4]
+  · rw [rangeArr_size]
     exact hKN
   · intro x s
     split_ifs <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bIf_eq' (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
-
-theorem bAnd_eq' (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
 
 theorem allL_iff' : ∀ (L : List Nat) (f : Nat → Bool), allL L f = true ↔ ∀ x ∈ L, f x = true
   | [], _ => by simp [allL]
   | x :: L, f => by
     have ih := allL_iff' L f
     change bAnd(f x, allL L f) = true ↔ _
-    rw [bAnd_eq', Bool.and_eq_true, ih]
+    rw [Orb.bAnd_eq, Bool.and_eq_true, ih]
     simp
 
 theorem t4WK_spec {ps : List Nat} {WN P T CP CQ : Nat → Nat} {I nc k : Nat}
@@ -279,7 +257,7 @@ theorem t4WK_spec {ps : List Nat} {WN P T CP CQ : Nat → Nat} {I nc k : Nat}
         (zP (T k) (CP (WN (P k + 1))) (CQ (WN (P k + 1)))) = I) ∨
     (WN (P k) = 3 ∧ WN (P k + 1) < 1140000) := by
   unfold t4WK at h
-  simp only [strictB_eq', bIf_eq', Nat.add_eq, Nat.succ_eq_add_one] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bIf_eq, Nat.add_eq, Nat.succ_eq_add_one] at h
   rcases hc : WN (P k) with _ | _ | _ | _ | c <;> simp only [hc] at h
   · refine Or.inl ⟨rfl, ?_⟩
     by_cases k0 : k = 0
@@ -338,11 +316,9 @@ theorem zT4_unpack {e a b : Nat} (he : Cn e) (ha : Cn a) (hb : Cn b) :
   unfold zT4 zP
   rw [pcomp_unpack he ha, pcomp_unpack he hb, pcomp_unpack (cn_pcomp he ha) (cn_pcomp he hb)]
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem prodL_cons (I a : Nat) (l : List Nat) :
     prodL I (a :: l) = pcomp 800 10 (mask 10) a (prodL I l) :=
-  strictN_eq' _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem prodP_nil : prodP 800 [] = pid 800 := List.foldr_nil
 
@@ -375,7 +351,7 @@ theorem prodP_unpack : ∀ l : List Nat, (∀ a ∈ l, Cn a) →
 
 theorem ppow_succ (I p k : Nat) :
     ppow 800 10 (mask 10) I p (k + 1) = pcomp 800 10 (mask 10) p (ppow 800 10 (mask 10) I p k) :=
-  strictN_eq' _ _
+  CFSG.KS.PF.strictN_eqP _ _
 
 theorem powP_unpack {p : Nat} (hp : Cn p) : ∀ m : Nat,
     powP 800 (unpack 800 10 p) m = unpack 800 10 (ppow 800 10 (mask 10) (pidn 800 10) p m) ∧
@@ -392,7 +368,7 @@ theorem powP_unpack {p : Nat} (hp : Cn p) : ∀ m : Nat,
 theorem ord4P_unpack {y : Nat} (hy : Cn y)
     (h : ord4K 800 10 (pidn 800 10) y = true) : ord4P 800 (unpack 800 10 y) = true := by
   unfold ord4K at h
-  rw [strictB_eq', bAnd_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq] at h
   have h2 := cn_pcomp hy hy
   unfold ord4P
   rw [pcomp_unpack hy hy, pid_unpack, peq_unpack h2 cn_id, pcomp_unpack h2 h2,

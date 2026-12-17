@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.FinalAssembly
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.InputsFourFusion
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.NoDataBridge
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusWQ
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,17 +34,17 @@ private theorem nStructure_of_zero (Δ : Data σ r)
   have hgC : conjSub g σ.C = σ.C := conjSub_a_pow_C Δ _
   have hgN : conjSub g⁻¹ (σ.Ns i) = σ.N := by
     rw [hgdef, ← conjSub_a_pow_N Δ i, conjSub_inv_conjSub]
-  have hZ'N : conjSub g⁻¹ Z ≤ σ.N := hgN ▸ conjSub_mono hZN
-  have hZ'odd : Odd (Nat.card (conjSub g⁻¹ Z)) := by rw [card_conjSub]; exact hZ
+  have hZ'N : conjSub g⁻¹ Z ≤ σ.N := hgN ▸ Conjugacy.conjSub_mono hZN
+  have hZ'odd : Odd (Nat.card (conjSub g⁻¹ Z)) := by rw [Conjugacy.card_conjSub]; exact hZ
   have hCZ' : σ.C ≤ Subgroup.normalizer ((conjSub g⁻¹ Z : Subgroup G) : Set G) :=
     le_normalizer_conjSub hCZ (σ.M.inv_mem hgM)
   obtain ⟨P, hCP, hZP, Y, hY, hPY⟩ := h0 _ hZ'N hZ'odd hCZ'
   have hconj : ∀ {X : Fin 3 → Subgroup G}, (∀ j, conjSub Δ.a (X j) = X (j + 1)) →
       conjSub g (X 0) = X i := fun hX => conjSub_a_pow_zero Δ hX i
   have hR : ∀ j, conjSub Δ.a (R Δ j) = R Δ (j + 1) := fun j => by
-    rw [R, R, conjSub_sup, (Δ.Q_conj j).1, Δ.P_conj j]
+    rw [R, R, Conjugacy.conjSub_sup, (Δ.Q_conj j).1, Δ.P_conj j]
   have hRs : ∀ j, conjSub Δ.a (Rs Δ j) = Rs Δ (j + 1) := fun j => by
-    rw [Rs, Rs, conjSub_sup, (Δ.Q_conj j).2, Δ.P_conj j]
+    rw [Rs, Rs, Conjugacy.conjSub_sup, (Δ.Q_conj j).2, Δ.P_conj j]
   refine ⟨conjSub g P, le_normalizer_conjSub hCP hgM, fun z hz => ?_, conjSub g Y, ?_,
     fun x hx hxr => ?_⟩
   · have hz' : g⁻¹ * z * g ∈ ((conjSub g⁻¹ Z : Subgroup G) : Set G) := by
@@ -84,7 +86,7 @@ private theorem nStructure_zero_of_inf_eq_bot (hσ : σ.IsValid) (hT : σ.TIFact
   have hXN : X ≤ σ.N := hXJ.trans (hJ.le.trans hσ.L₀_le_N)
   have hCON : σ.C ≤ Subgroup.normalizer (σ.ON : Set G) := σ.C_le_N.trans σ.N_le_normalizer_ON
   have hCP : σ.C ≤ Subgroup.normalizer ((X ⊔ σ.ON : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_sup (hCX hc) (hCON hc)
+    fun c hc => b5_mem_normalizer_sup (hCX hc) (hCON hc)
   have key : ∀ g ∈ X ⊔ σ.ON, ∀ k : ℕ, g ^ r ^ k = 1 →
       ∃ x ∈ X, ∃ o ∈ σ.Ps r 0, x ^ r ^ k = 1 ∧ x * o = g := by
     intro g hg k hk
@@ -180,10 +182,10 @@ theorem qConjugacy_of_nStructure (hσ : σ.IsValid) (hII : σ.ChapterIIFacts)
   refine conjugate_of_conjSub hm (conjugate_of_le_sup_inf_N hσ hII hQC Δ hN ?_
     (IsQGroup.of_mulEquiv (conjSubEquiv m H) hHQ) ?_)
   · rw [← conjSub_C hm]
-    exact conjSub_mono hCH
-  · calc conjSub m H ≤ conjSub m (oddCoreIn H ⊔ H ⊓ σ.Ns i) := conjSub_mono hdec
+    exact Conjugacy.conjSub_mono hCH
+  · calc conjSub m H ≤ conjSub m (oddCoreIn H ⊔ H ⊓ σ.Ns i) := Conjugacy.conjSub_mono hdec
       _ = oddCoreIn (conjSub m H) ⊔ conjSub m H ⊓ σ.N := by
-        rw [conjSub_sup, conjSub_inf, hmN, oddCoreIn_conjSub]
+        rw [Conjugacy.conjSub_sup, Conjugacy.conjSub_inf, hmN, oddCoreIn_conjSub]
 
 end OmnibusQD
 

@@ -19,17 +19,6 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p k : ℕ} {U : Fin k → Submodule F V}
   {e : Fin k → ↥(orthDerived Q)} {E : Subgroup ↥(orthDerived Q)} {u : Fin k → V} {c t : F}
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem restrictEquiv_pow_coe {W : Submodule F V} {g : V ≃ₗ[F] V}
-    (h1 : ∀ w ∈ W, g w ∈ W) (h2 : ∀ w ∈ W, g.symm w ∈ W) (n : ℕ) (w : W) :
-    ((CFSG.RankThree.PartOne.KCOrthogonal.restrictEquiv W g h1 h2 ^ n) w : V) = (g ^ n) (w : V) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ', mul_apply_eq_comp,
-        CFSG.RankThree.PartOne.KCOrthogonal.coe_restrictEquiv, ih, pow_succ',
-        mul_apply_eq_comp]
-
 omit [Finite F] [CharP F 2] in
 theorem preserves_plane_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E u c t)
     {g : ↥(orthDerived Q)} (hc : ∀ x ∈ E, g * x = x * g) (a : Fin k) :
@@ -157,7 +146,7 @@ theorem commute_planeRot_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p U e E 
     exact (planeAlg_commute_planeEnd hF a (normOneVal (F := F) (t := t) z)).eq.symm
   have hcns : ∀ x : F, ((planeEquiv hF a : ↥(U a) ≃ₗ[F] ↥(U a)) : Module.End F ↥(U a)) ≠
       x • 1 :=
-    RelDPlane.not_scalar (Q := Q.comp (U a).subtype) (hF.finrank_eq a) (hF.nondeg a)
+    not_scalar_plane (Q := Q.comp (U a).subtype) (hF.finrank_eq a) (hF.nondeg a)
       (planeEquiv hF a) (planeEquiv_mem_orthogonalGroup hF a)
       (planeEquiv_eq_self_imp_eq_zero hF a)
   have hcommU : G * planeLinEquiv hF a z = planeLinEquiv hF a z * G :=
@@ -252,7 +241,7 @@ private theorem exists_normOne_of_commute (hF : OmNsRootGen.IsCoherentFrame Q p 
     restrictEquiv_mem_centralizer hF hc a (hgU := hgU) (hgU' := hgU')
   have hcns : ∀ x : F, ((planeEquiv hF a : ↥(U a) ≃ₗ[F] ↥(U a)) : Module.End F ↥(U a)) ≠
       x • 1 :=
-    RelDPlane.not_scalar (Q := Q.comp (U a).subtype) (hF.finrank_eq a) (hF.nondeg a)
+    not_scalar_plane (Q := Q.comp (U a).subtype) (hF.finrank_eq a) (hF.nondeg a)
       (planeEquiv hF a) (planeEquiv_mem_orthogonalGroup hF a)
       (planeEquiv_eq_self_imp_eq_zero hF a)
   have hGend : (G : Module.End F ↥(U a)) * planeEnd hF a =

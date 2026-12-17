@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Eq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,22 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-private lemma mem_zpowers_eq_one_or {z e : G} (hz : z * z = 1) (he : e ∈ zpowers z) :
-    e = 1 ∨ e = z := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp he
-  rw [← hk]
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-  · left; rw [hk0]; exact zpow_zero z
-  · right; rw [hk1]; exact zpow_one z
-
-private lemma sq_eq_one_of_mem_zpowers {z e : G} (hz : z * z = 1) (he : e ∈ zpowers z) :
-    e * e = 1 := by
-  rcases mem_zpowers_eq_one_or hz he with h | h
-  · rw [h, one_mul]
-  · rw [h]; exact hz
 
 private lemma sec11_comm_z_of_conj_mem {z ρ : G} {Q : Subgroup G} (hQ : Sec11Q8 G z Q)
     (_hρQ : ∀ q ∈ Q, ρ * q * ρ⁻¹ ∈ Q) (hρiQ : ∀ q ∈ Q, ρ⁻¹ * q * ρ ∈ Q)
@@ -41,7 +26,7 @@ private lemma sec11_comm_z_of_conj_mem {z ρ : G} {Q : Subgroup G} (hQ : Sec11Q8
   have hwmem : ρ * z * ρ⁻¹ ∈ zpowers z := hQ.center _ hρzQ hwcomm
   have hwne : ρ * z * ρ⁻¹ ≠ 1 := fun h => hQ.z_ne (conj_eq_one_iff.mp h)
   have hwz : ρ * z * ρ⁻¹ = z := by
-    rcases mem_zpowers_eq_one_or hQ.z_sq hwmem with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hQ.z_sq hwmem with h | h
     · exact absurd h hwne
     · exact h
   have hcongr := congrArg (fun t => t * ρ) hwz
@@ -91,7 +76,7 @@ theorem sec11_out_abs [Finite G] {z x : G} {Q K N : Subgroup G} (hQ : Sec11Q8 G 
   have hzK : ∀ k ∈ K, k * z = z * k := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mp (hKcent hk)
   have hρ1X : x * ρ * x⁻¹ ∈ K ⊔ N :=
-    (Subgroup.mem_normalizer_iff.mp hxX ρ).mp (mem_sup_left hρK)
+    (Subgroup.mem_normalizer_iff.mp hxX ρ).mp (Subgroup.mem_sup_left hρK)
   have hρ2K : k0 * ρ * k0⁻¹ ∈ K := mul_mem (mul_mem (hQK hk0Q) hρK) (inv_mem (hQK hk0Q))
   have hC1 := sec11_conj_agree_on_Q hQK hKQ hk0Q hk0 hρK
   have hcq : ∀ q ∈ Q,
@@ -106,7 +91,7 @@ theorem sec11_out_abs [Finite G] {z x : G} {Q K N : Subgroup G} (hQ : Sec11Q8 G 
           rw [hC1 q hq]
       _ = q := by group
   have hcX : (k0 * ρ * k0⁻¹)⁻¹ * (x * ρ * x⁻¹) ∈ K ⊔ N :=
-    mul_mem (inv_mem (mem_sup_left hρ2K)) hρ1X
+    mul_mem (inv_mem (Subgroup.mem_sup_left hρ2K)) hρ1X
   have hcX' : (k0 * ρ * k0⁻¹)⁻¹ * (x * ρ * x⁻¹) ∈ (K : Set G) * (N : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right K N hKN]
     exact hcX
@@ -132,7 +117,7 @@ theorem sec11_out_abs [Finite G] {z x : G} {Q K N : Subgroup G} (hQ : Sec11Q8 G 
     have hpow : (k0 * ρ * k0⁻¹) * (k0 * ρ * k0⁻¹) * (k0 * ρ * k0⁻¹) = k0 * (ρ * ρ * ρ) * k0⁻¹ := by
       group
     rw [hpow, hρ3]; group
-  have hk2 : k * k = 1 := sq_eq_one_of_mem_zpowers hQ.z_sq hkz
+  have hk2 : k * k = 1 := mul_self_of_mem_zpowers hQ.z_sq hkz
   have hkρ2 : k * (k0 * ρ * k0⁻¹) = (k0 * ρ * k0⁻¹) * k := by
     have hle : zpowers z ≤ centralizer ({(k0 * ρ * k0⁻¹)} : Set G) :=
       Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr (hzK _ hρ2K).symm)
@@ -166,7 +151,7 @@ theorem sec11_out_abs [Finite G] {z x : G} {Q K N : Subgroup G} (hQ : Sec11Q8 G 
     have heq : (k0 * ρ * k0⁻¹) * ((k0 * ρ * k0⁻¹)⁻¹ * (x * ρ * x⁻¹)) * (k0 * ρ * k0⁻¹)⁻¹
         = (x * ρ * x⁻¹) * (k0 * ρ * k0⁻¹)⁻¹ := by group
     rwa [heq] at hconj
-  refine ⟨k0, mem_sup_left (hQK hk0Q), ?_⟩
+  refine ⟨k0, Subgroup.mem_sup_left (hQK hk0Q), ?_⟩
   intro y hy
   have hgen : ∀ s ∈ ((Q : Set G) ∪ {ρ} ∪ (N : Set G)),
       x * s * x⁻¹ * (k0 * s * k0⁻¹)⁻¹ ∈ N := by

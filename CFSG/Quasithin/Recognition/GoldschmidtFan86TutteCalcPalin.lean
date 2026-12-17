@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcNF
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcWord
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem inv_nfw (r l : H) (e : ℤ) (M : List ℤ) :
 
 theorem nfw_append_zero (r l : H) (e : ℤ) (K : List ℤ) : nfw r l e (K ++ [0]) = nfw r l e K := by
   rw [nfw_append]
-  simp [nfw, tx_zero]
+  simp [nfw, Xvii.tx_zero]
 
 theorem nfw_shift_eq (e : ℤ) (he : e = 1 ∨ e = -1) (j : ℤ) {K K' : List ℤ} (hK : Even K.length)
     (hK' : Even K'.length) (heq : nfw r l e K = nfw r l e K') :
@@ -38,9 +39,6 @@ theorem nfw_shift_eq (e : ℤ) (he : e = 1 ∨ e = -1) (j : ℤ) {K K' : List �
   · rw [← nfw_shift_l r l j K hK, ← nfw_shift_l r l j K' hK', heq]
   · rw [← nfw_shift_r r l j K hK, ← nfw_shift_r r l j K' hK', heq]
 
-theorem xi_inv_conj (hξ : ξ * ξ = 1) (g : H) : ξ * g⁻¹ * ξ = (ξ * g * ξ)⁻¹ := by
-  simpa using xi_zpow_conj hξ g (-1)
-
 theorem sq_eq_nfw_reverse (h : IsTutteSys s r l ξ Hs) (h7 : ξ * r * ξ = r⁻¹ ∧ ξ * l * ξ = l⁻¹)
     (i : ℕ) (e : ℤ) (he : e = 1 ∨ e = -1) {L : List ℤ} (hL : Even L.length)
     (heq : nfw r l e L = tx r l i ^ 2) :
@@ -48,8 +46,8 @@ theorem sq_eq_nfw_reverse (h : IsTutteSys s r l ξ Hs) (h7 : ξ * r * ξ = r⁻�
   obtain ⟨K₀, hK₀len, hK₀, hK₀'⟩ : ∃ K₀ : List ℤ, Even K₀.length ∧ nfw r l e K₀ = tx r l i ^ 2 ∧
       nfw r l e (K₀.map (· + (-(i : ℤ)))) = (tx r l (-(i : ℤ)))⁻¹ * (tx r l (-(i : ℤ)))⁻¹ := by
     rcases he with rfl | rfl
-    · exact ⟨[i, 0, i, 0], ⟨2, rfl⟩, by simp [nfw, tx_zero, pow_two], by simp [nfw, tx_zero]⟩
-    · exact ⟨[0, i, 0, i], ⟨2, rfl⟩, by simp [nfw, tx_zero, pow_two], by simp [nfw, tx_zero]⟩
+    · exact ⟨[i, 0, i, 0], ⟨2, rfl⟩, by simp [nfw, Xvii.tx_zero, pow_two], by simp [nfw, Xvii.tx_zero]⟩
+    · exact ⟨[0, i, 0, i], ⟨2, rfl⟩, by simp [nfw, Xvii.tx_zero, pow_two], by simp [nfw, Xvii.tx_zero]⟩
   have h3 := nfw_shift_eq e he (-(i : ℤ)) hK₀len hL (hK₀.trans heq.symm)
   rw [hK₀'] at h3
   have h4 := congrArg (fun g => ξ * g * ξ) h3

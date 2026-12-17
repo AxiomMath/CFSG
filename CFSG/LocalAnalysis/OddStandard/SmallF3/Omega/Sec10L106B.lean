@@ -10,10 +10,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private lemma oTwoRes_le (X : Subgroup G) : oTwoRes X ≤ X := by
-  unfold oTwoRes
-  exact (Subgroup.closure_le X).2 (fun x hx => hx.1)
-
 private lemma conj_good {t z h y : G} (hz2 : z * z = 1) (hh : h⁻¹ * t * h = t * z)
     (hhz : h⁻¹ * z * h = z) (hyt : y * t = t * y) (hyz : y * z = z * y) :
     (h * y * h⁻¹) * t = t * (h * y * h⁻¹) ∧
@@ -116,7 +112,7 @@ theorem sec10K0_conj_oddCore [Finite G] (hK0 : Asc82Lemma10K0) (hP5 : Asc82FactP
   have hK0leCt : K0 ≤ centralizer ({t} : Set G) := by
     change secK0 t z ≤ centralizer ({t} : Set G)
     unfold secK0
-    exact le_trans (oTwoRes_le _) inf_le_left
+    exact le_trans (PspFrame.oTwoRes_le _) inf_le_left
   have hnormO : K0 ≤ Subgroup.normalizer (O : Set G) :=
     le_trans hK0leCt
       (CFSG.ClassicalInvolution.Balance.normalizer_oddCoreIn (centralizer ({t} : Set G)))

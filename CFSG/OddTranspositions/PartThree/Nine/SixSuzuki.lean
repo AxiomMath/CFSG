@@ -25,10 +25,6 @@ section Coords
 
 variable {R : Type*} [Group R] {c : GF8 × GF8 ≃ R}
 
-private theorem gf8_add_self (a : GF8) : a + a = 0 := by
-  revert a
-  decide
-
 private theorem gf8_eq_zero_of_pow_five {a : GF8} (h : a ^ 5 = 0) : a = 0 := by
   revert h
   revert a
@@ -40,10 +36,6 @@ private theorem gf8_eq_zero_of_forall {a : GF8} (h : ∀ a' : GF8, a * a' ^ 4 = 
   revert a
   decide
 
-private theorem gf8_exists_pow_five (b : GF8) : ∃ a : GF8, a ^ 5 = b := by
-  revert b
-  decide
-
 private theorem coords_zero_zero
     (hc : ∀ a b a' b' : GF8, c (a, b) * c (a', b') = c (a + a', b + b' + a * a' ^ 4)) :
     c (0, 0) = 1 := by
@@ -52,7 +44,7 @@ private theorem coords_zero_zero
 private theorem coords_mul_self
     (hc : ∀ a b a' b' : GF8, c (a, b) * c (a', b') = c (a + a', b + b' + a * a' ^ 4))
     (a b : GF8) : c (a, b) * c (a, b) = c (0, a ^ 5) := by
-  rw [hc, gf8_add_self, gf8_add_self, zero_add]
+  rw [hc, KC.G28.gf8_add_self, KC.G28.gf8_add_self, zero_add]
   congr 2
   ring
 
@@ -214,7 +206,7 @@ theorem pow_fortyTwo_mem_centralizer_of_sz (h3 : Conclusion9_3 D hC)
       refine Subgroup.subset_closure ⟨(c (0, b)).2, ?_⟩
       have h2 : ((c (0, b) : (TG ⊓ L : Subgroup G)) : G) * (c (0, b) : G) = 1 := by
         have h := congrArg Subtype.val (coords_zero_mul hc b b)
-        rw [gf8_add_self, coords_zero_zero hc] at h
+        rw [KC.G28.gf8_add_self, coords_zero_zero hc] at h
         exact h
       have h1 : ((c (0, b) : (TG ⊓ L : Subgroup G)) : G) ≠ 1 := by
         intro h
@@ -287,7 +279,7 @@ theorem pow_fortyTwo_mem_centralizer_of_sz (h3 : Conclusion9_3 D hC)
     exact hcU _
   have hUsq : ∀ v ∈ U, ∃ t ∈ TG, v = t * t := by
     intro v hv
-    obtain ⟨a, ha⟩ := gf8_exists_pow_five (q v)
+    obtain ⟨a, ha⟩ := Wales.gf8_exists_pow_five (q v)
     refine ⟨(c (a, 0) : G), (c (a, 0)).2.1, ?_⟩
     rw [hUc v hv]
     have h := congrArg Subtype.val (coords_mul_self hc a 0)

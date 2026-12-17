@@ -67,15 +67,6 @@ theorem torusDelta_pow_three : torusDelta ^ 3 = 1 := by
   · exact h3
   · linear_combination (F4.ω * F4.ω * F4.ω + 1) * h3
 
-theorem exists_mulEquiv_of_range_eq {X Y P : Type*} [Group X] [Group Y] [Group P] {f : X →* P}
-    {g : Y →* P} (hf : Function.Injective f) (hg : Function.Injective g)
-    (h : f.range = g.range) : ∃ φ : X ≃* Y, ∀ x, g (φ x) = f x := by
-  refine ⟨(MonoidHom.ofInjective hf).trans ((MulEquiv.subgroupCongr h).trans
-    (MonoidHom.ofInjective hg).symm), fun x => ?_⟩
-  simp only [MulEquiv.trans_apply]
-  rw [MonoidHom.apply_ofInjective_symm]
-  simp [MonoidHom.ofInjective_apply]
-
 theorem eq_one_of_two_power_of_odd {A : Type*} [Group A] {y v k : A} (hy : y = v * k)
     (hv : ∃ n, orderOf v = 2 ^ n) (hy2 : ∃ m, orderOf y = 2 ^ m) (hk : Commute v k)
     (hodd : Odd (orderOf k)) : k = 1 := by
@@ -148,7 +139,7 @@ theorem exists_chart_of_hom {q : A →* LinearFlag.projectiveSL 3 F4} (hq : Func
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hV₀map]
     simp only [ρ, MonoidHom.range_comp, Subgroup.range_subtype]
     rfl
-  obtain ⟨φ₀, hφ₀⟩ := exists_mulEquiv_of_range_eq hinj₀ hρinj hrange
+  obtain ⟨φ₀, hφ₀⟩ := ClassicalInvolution.Phan.exists_mulEquiv_comp_eq hinj₀ hρinj hrange
   let ι₀ : ↥(unipAll F4) →* A := (V₀ : Subgroup A).subtype.comp φ₀.symm.toMonoidHom
   have hι₀inj : Function.Injective ι₀ :=
     (V₀ : Subgroup A).subtype_injective.comp φ₀.symm.injective
@@ -389,19 +380,6 @@ open CFSG.Open
 
 variable {X A : Type*} [Group X] [Group A]
 
-theorem isElemAbelian_of_forall {E : Subgroup A} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (h2 : ∀ x ∈ E, x ^ 2 = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun x y => Subtype.ext (hc x x.2 y y.2)⟩⟩, h2⟩
-
-theorem comm_of_isElemAbelian {E : Subgroup A} (hE : IsElemAbelian 2 E) {x y : A} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
-theorem isElemAbelian_map (ι : X →* A) {U : Subgroup X} (hU : IsElemAbelian 2 U) :
-    IsElemAbelian 2 (U.map ι) := CFSG.Open.IsElemAbelian.map hU _
-
-theorem isElemAbelian_comap {ι : X →* A} (hι : Function.Injective ι) {E : Subgroup A}
-    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.comap ι) := CFSG.Open.IsElemAbelian.comap hE hι
-
 theorem normal_map_subgroupOf {ι : X →* A} {V : Subgroup A} (hr : ι.range = V) (U : Subgroup X)
     [U.Normal] : ((U.map ι).subgroupOf V).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -469,7 +447,7 @@ theorem radicals_of_chart {A : Type*} [Group A] [Finite A] {ι : ↥(unipAll F4)
     rw [← Subgroup.map_inf _ _ ι hι, U1_inf_U2]
     exact map_center_eq_inf_centralizer hι hr
   have hU1ab : CFSG.Open.IsElemAbelian 2 U1 := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · intro x hx y hy
       obtain ⟨a, b, c, rfl⟩ := exists_ofCoords x
       obtain ⟨a', b', c', rfl⟩ := exists_ofCoords y
@@ -485,7 +463,7 @@ theorem radicals_of_chart {A : Type*} [Group A] [Finite A] {ι : ↥(unipAll F4)
       refine ⟨h2 a, by simp, ?_⟩
       rw [mul_zero, add_zero, h2 c]
   have hU2ab : CFSG.Open.IsElemAbelian 2 U2 := by
-    refine isElemAbelian_of_forall ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · intro x hx y hy
       obtain ⟨a, b, c, rfl⟩ := exists_ofCoords x
       obtain ⟨a', b', c', rfl⟩ := exists_ofCoords y
@@ -515,8 +493,8 @@ theorem radicals_of_chart {A : Type*} [Group A] [Finite A] {ι : ↥(unipAll F4)
   have hc1 : Nat.card (U1.map ι) = 16 := by rw [Subgroup.card_map_of_injective hι, card_U1]
   have hc2 : Nat.card (U2.map ι) = 16 := by rw [Subgroup.card_map_of_injective hι, card_U2]
   refine ⟨(Subgroup.map_le_range ι U1).trans hr.le, (Subgroup.map_le_range ι U2).trans hr.le,
-    normal_map_subgroupOf hr U1, normal_map_subgroupOf hr U2, isElemAbelian_map ι hU1ab,
-    isElemAbelian_map ι hU2ab, hc1, hc2, hinfc, ?_, ?_, hE, ?_, ?_⟩
+    normal_map_subgroupOf hr U1, normal_map_subgroupOf hr U2, KC.FixBoundK.isElemAbelian_map ι hU1ab,
+    KC.FixBoundK.isElemAbelian_map ι hU2ab, hc1, hc2, hinfc, ?_, ?_, hE, ?_, ?_⟩
   · rw [← Subgroup.map_sup, U1_sup_U2, ← MonoidHom.range_eq_map, hr]
   · rw [← hinfc, ← Subgroup.map_inf _ _ ι hι, Subgroup.card_map_of_injective hι, card_U1_inf_U2]
   · intro E hEV hEab hE16
@@ -525,7 +503,7 @@ theorem radicals_of_chart {A : Type*} [Group A] [Finite A] {ι : ↥(unipAll F4)
     · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [hc2, hE16]))
   · intro x hx hx2
     have hEab : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers x) := by
-      refine isElemAbelian_of_forall ?_ ?_
+      refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
       · rintro _ ⟨m, rfl⟩ _ ⟨n, rfl⟩
         exact (Commute.zpow_zpow_self x m n).eq
       · rintro _ ⟨m, rfl⟩

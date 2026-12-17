@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section5Basic
 public import CFSG.GH74.Uniqueness.Section7Cor713Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +94,7 @@ theorem ncard_involutions_eq (ψ : G →* K) (hψ : Function.Surjective ψ) {N :
           _ = (y * y) * (o * o) := by group
       rw [h3, hsq y hy2, one_mul] at h2
       exact h2
-    exact inv_mul_eq_one.mp (eq_one_of_mem_of_sq_eq_one hNodd ho hoo)
+    exact inv_mul_eq_one.mp (eq_one_of_mul_self_of_odd hNodd ho hoo)
   rw [← himage, hinj.ncard_image]
 
 end Count
@@ -182,9 +184,9 @@ theorem ZDSetup.cor713_twoTransitive_alphaOrbit (S : ZDSetup X Z M) {F : Subgrou
     exact h₂ (S.prodDisc.conjugate_eq_of_mul_inv_mem (Subgroup.mem_comap.mp h))
   obtain ⟨l, hl₁, hl₂⟩ := Cor713.exists_twoTransitive_of_surjective ψ hψ hY' h2 hn₁ hn₂
   refine ⟨l, l.2, ?_, ?_⟩
-  · rw [conjugate_conjugate]
+  · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact S.prodDisc.conjugate_eq_of_mul_inv_mem (Subgroup.mem_comap.mp hl₁)
-  · rw [conjugate_conjugate]
+  · rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact S.prodDisc.conjugate_eq_of_mul_inv_mem (Subgroup.mem_comap.mp hl₂)
 
 theorem ZDSetup.cor713_eq_mul_of_twoTransitive (S : ZDSetup X Z M) {F : Subgroup X}
@@ -196,23 +198,23 @@ theorem ZDSetup.cor713_eq_mul_of_twoTransitive (S : ZDSetup X Z M) {F : Subgroup
   apply Set.Subset.antisymm
   · intro x hxF
     have hx'F : x⁻¹ ∈ F := F.inv_mem hxF
-    have hMmem : M ∈ alphaOrbit M F := ⟨1, F.one_mem, conjugate_one M⟩
+    have hMmem : M ∈ alphaOrbit M F := ⟨1, F.one_mem, ComponentClassification.LiteratureLocal.conjugate_one' M⟩
     obtain ⟨f, hf, rfl⟩ := hβ
     have hβΩ : conjugate M f ∈ omega M := ⟨f, rfl⟩
     have h1 : conjugate M x⁻¹ ∈ alphaOrbit M F := ⟨x⁻¹, hx'F, rfl⟩
     have h2 : conjugate (conjugate M f) x⁻¹ ∈ alphaOrbit M F :=
-      ⟨f * x⁻¹, F.mul_mem hf hx'F, (conjugate_conjugate M f x⁻¹).symm⟩
+      ⟨f * x⁻¹, F.mul_mem hf hx'F, (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M f x⁻¹).symm⟩
     have hne1 : conjugate M x⁻¹ ≠ conjugate (conjugate M f) x⁻¹ := fun h =>
-      hβM (conjugate_injective x⁻¹ h).symm
+      hβM (OddStandard.SmallF3.Omega.s888_conjugate_injective x⁻¹ h).symm
     obtain ⟨g, hg, hg1, hg2⟩ := h2t _ h1 _ h2 hne1 M hMmem (conjugate M f) ⟨f, hf, rfl⟩ hβM.symm
     have hhM : x⁻¹ * g ∈ M := by
-      have := conjugate_eq_iff_mem_normalizer.mp (by
-        rw [conjugate_conjugate] at hg1
+      have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (by
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hg1
         exact hg1)
       rwa [S.prodDisc.normalizer_eq_self] at this
     have hhβ : x⁻¹ * g ∈ conjugate M f := by
-      have := conjugate_eq_iff_mem_normalizer.mp (by
-        rw [conjugate_conjugate] at hg2
+      have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (by
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hg2
         exact hg2)
       rwa [S.prodDisc.normalizer_eq_of_mem_omega hβΩ] at this
     have hgF : g ∈ F := Cor713.zHull_le F hg

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcUNum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -406,7 +407,7 @@ theorem crossExcU_abelian_hypSU (h : UnitaryFieldData ℓ f K) {p : ℕ} (hp : p
       (fun j => by rw [crossExcU_card_pow_iff_of_even h ⟨d, hd⟩ j, he2])
       (by rw [hd, h1] at hne; exact hne) (hcomap.map _)
   have hN : IsMulCommutative (P'.comap (leviSUHom (r := r) (ε := ε) h)) :=
-    crossExcCl_isMulCommutative_of_map_injective _ (Subgroup.subtype_injective _) hGL
+    isMulCommutative_of_map _ (Subgroup.subtype_injective _) hGL
   rw [← Subgroup.map_comap_eq_self hP'le]
   infer_instance
 
@@ -498,7 +499,7 @@ theorem unitaryAbelianAt_of_even (h : UnitaryFieldData ℓ f K) {p : ℕ} (hp : 
       isMulCommutative_of_isPGroup_GL_matrix (hp.odd_of_ne_two (by omega)) hpK (e := d)
         (by omega) (fun j => by rw [crossExcU_card_pow_iff_of_even h ⟨d, hd⟩ j, he2])
         (by rw [Nat.zero_div]; exact hp.pos) (hP.map _)
-    exact crossExcCl_isMulCommutative_of_map_injective _ (Subgroup.subtype_injective _) hGL
+    exact isMulCommutative_of_map _ (Subgroup.subtype_injective _) hGL
   · obtain ⟨r, ε, hε, rfl⟩ : ∃ r ε, ε ≤ 1 ∧ n = 2 * r + ε :=
       ⟨n / 2, n % 2, by omega, by omega⟩
     obtain ⟨R, hR⟩ := exists_isHypTransport (r := r) (ε := ε) h
@@ -514,3 +515,39 @@ end Even
 end CrossExcU
 
 end CFSG.LocalAnalysis.RankFourTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {f : ℕ} {L : Type} [Field L]
+
+public theorem exists_order_p_elements_u6 (h : UnitaryFieldData 2 f L) [Finite L]
+    {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (hpdvd : p ∣ 2 ^ f + 1) :
+    ∃ (t₀ : Lˣ) (y₀ : hypSU h 1 0), orderOf t₀ = p ∧ orderOf y₀ = p := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hpunits : p ∣ Nat.card Lˣ := by
+    rw [Nat.card_units, h.card, show 2 * f = f * 2 by ring, pow_mul]
+    have hsq : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
+      rw [mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
+    rw [hsq]
+    exact dvd_mul_of_dvd_right hpdvd _
+  obtain ⟨t₀, ht₀⟩ := exists_prime_orderOf_dvd_card' (G := Lˣ) p hpunits
+  have hpy : p ∣ Nat.card (hypSU h 1 0) := by
+    rw [CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcU_card_hypSU_nat h
+      (r := 1) (ε := 0) (by norm_num) (by norm_num)]
+    have hsq : (2 ^ f) ^ 2 - 1 = (2 ^ f - 1) * (2 ^ f + 1) := by
+      rw [mul_comm, ← Nat.sq_sub_sq (2 ^ f) 1, one_pow]
+    have hoddprod : CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcUOddProd
+        (2 ^ f) 2 = 1 := by
+      simp [CFSG.LocalAnalysis.RankFourTheoremC.CrossExcU.crossExcUOddProd]
+    simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceDiv, Finset.range_one,
+      Finset.prod_singleton, pow_one, mul_one]
+    rw [hoddprod, mul_one, hsq]
+    exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hpdvd _) _
+  obtain ⟨y₀, hy₀⟩ := exists_prime_orderOf_dvd_card' (G := hypSU h 1 0) p hpy
+  exact ⟨t₀, y₀, ht₀, hy₀⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

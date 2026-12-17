@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf30Setup
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf25Out
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -65,15 +66,6 @@ theorem psiK_eq_one_of_mem (K : Subgroup G) {x : G} (hx : x ∈ K) :
   intro y
   simp
 
-theorem oddCoreOf_inf_le {K X : Subgroup G} (hKX : K ≤ X) : oddCoreOf X ⊓ K ≤ oddCoreOf K := by
-  refine le_oddCoreOf_of_normalizes inf_le_right ?_
-    (Odd.of_dvd_nat (oddCoreOf_odd_natCard X) (Subgroup.card_dvd_of_le inf_le_left))
-  intro k hk
-  have h1 : k ∈ Subgroup.normalizer (oddCoreOf X : Set G) :=
-    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer (hKX hk))
-  have h2 : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hk
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
-
 theorem psiK_eq_one_of_mem_oddCore (K X : Subgroup G) (hKX : K ≤ X)
     (hXN : X ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ oddCoreOf X) :
     psiK K ⟨x, hXN (oddCoreOf_le_self X hx)⟩ = 1 := by
@@ -94,7 +86,7 @@ theorem psiK_eq_one_of_mem_oddCore (K X : Subgroup G) (hKX : K ≤ X)
         simp [commutatorElement_def]
       rw [e]
       exact K.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXN hxX) y).mp hy) (K.inv_mem hy)
-    exact oddCoreOf_inf_le hKX ⟨h1, h2⟩
+    exact T8W.oddCoreOf_inf_le_oddCoreOf hKX ⟨h1, h2⟩
   exact psiK_eq_one_of_mem_trivialOnQuot K htriv
 
 noncomputable instance (A : Type) [Group A] [Finite A] : Fintype (Idx2 A) := Fintype.ofFinite _

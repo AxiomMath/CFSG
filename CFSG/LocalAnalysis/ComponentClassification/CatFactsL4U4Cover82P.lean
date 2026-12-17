@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentA
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -50,25 +51,25 @@ theorem finsetCongr_inv_apply (x : Perm (Fin m)) (T : Finset (Fin m)) :
   simp [Equiv.finsetCongr_apply, Perm.inv_def]
 
 theorem mem_pair_of_perfect {π : Perm (Fin m)} {X : Subgroup (Perm (Fin m))} (hX : ⁅X, X⁆ = X)
-    (hXπ : ∀ x ∈ X, x * π = π * x) (hπ2 : π * π = 1) (hcard : π.support.card ≤ 8) :
-    ∀ x ∈ X, ∀ a ∈ π.support, x a = a ∨ x a = π a := by
+    (hXπ : ∀ x ∈ X, x * π = π * x) (hπ2 : π * π = 1) (hcard : π.supportFinset.card ≤ 8) :
+    ∀ x ∈ X, ∀ a ∈ π.supportFinset, x a = a ∨ x a = π a := by
   classical
   have hππ : ∀ a, π (π a) = a := fun a => by rw [← Perm.mul_apply, hπ2, Perm.one_apply]
   have hxπ : ∀ x ∈ X, ∀ a, x (π a) = π (x a) := fun x hx a => by
     rw [← Perm.mul_apply, hXπ x hx, Perm.mul_apply]
   set O : Finset (Finset (Fin m)) :=
-    π.support.image (fun a => ({a, π a} : Finset (Fin m))) with hO
+    π.supportFinset.image (fun a => ({a, π a} : Finset (Fin m))) with hO
   have hOcard : O.card ≤ 4 := by
-    have h1 := Finset.card_eq_sum_card_image (fun a => ({a, π a} : Finset (Fin m))) π.support
+    have h1 := Finset.card_eq_sum_card_image (fun a => ({a, π a} : Finset (Fin m))) π.supportFinset
     have h2 : O.card • 2 ≤ ∑ T ∈ O,
-        (π.support.filter (fun a => ({a, π a} : Finset (Fin m)) = T)).card := by
+        (π.supportFinset.filter (fun a => ({a, π a} : Finset (Fin m)) = T)).card := by
       apply Finset.card_nsmul_le_sum
       intro T hT
       obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hT
-      have hne : a ≠ π a := fun h => (mem_support.mp ha) h.symm
+      have hne : a ≠ π a := fun h => (mem_supportFinset_iff.mp ha) h.symm
       apply Finset.one_lt_card.mpr
       refine ⟨a, Finset.mem_filter.mpr ⟨ha, rfl⟩, π a, Finset.mem_filter.mpr
-        ⟨apply_mem_support.mpr ha, ?_⟩, hne⟩
+        ⟨apply_mem_supportFinset.mpr ha, ?_⟩, hne⟩
       rw [hππ, Finset.pair_comm]
     rw [smul_eq_mul] at h2
     rw [← hO] at h1
@@ -76,7 +77,7 @@ theorem mem_pair_of_perfect {π : Perm (Fin m)} {X : Subgroup (Perm (Fin m))} (h
   have hmapO : ∀ x ∈ X, ∀ T ∈ O, Equiv.finsetCongr x T ∈ O := by
     intro x hx T hT
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hT
-    refine Finset.mem_image.mpr ⟨x a, (AltCent.mem_support_iff_of_comm (hXπ x hx) a).mpr ha, ?_⟩
+    refine Finset.mem_image.mpr ⟨x a, (mem_support_iff_of_comm (hXπ x hx) a).mpr ha, ?_⟩
     rw [Equiv.finsetCongr_apply, Finset.map_insert, Finset.map_singleton]
     simp [hxπ x hx]
   have hiffO : ∀ x ∈ X, ∀ T, Equiv.finsetCongr x T ∈ O ↔ T ∈ O := by
@@ -120,7 +121,7 @@ theorem mem_pair_of_perfect {π : Perm (Fin m)} {X : Subgroup (Perm (Fin m))} (h
 
 theorem eq_bot_of_perfect_of_card_support {π : Perm (Fin m)} {X : Subgroup (Perm (Fin m))}
     (hX : ⁅X, X⁆ = X) (hXπ : ∀ x ∈ X, x * π = π * x) (hπ2 : π * π = 1)
-    (hcard : π.support.card ≤ 8) (hm : m ≤ π.support.card + 4) : X = ⊥ := by
+    (hcard : π.supportFinset.card ≤ 8) (hm : m ≤ π.supportFinset.card + 4) : X = ⊥ := by
   classical
   have hππ : ∀ a, π (π a) = a := fun a => by rw [← Perm.mul_apply, hπ2, Perm.one_apply]
   have hxπ : ∀ x ∈ X, ∀ a, x (π a) = π (x a) := fun x hx a => by
@@ -128,7 +129,7 @@ theorem eq_bot_of_perfect_of_card_support {π : Perm (Fin m)} {X : Subgroup (Per
   have hpair := mem_pair_of_perfect hX hXπ hπ2 hcard
   have hfix : ∀ x ∈ X, ∀ a, x a = a := by
     intro x hx a
-    by_cases ha : a ∈ π.support
+    by_cases ha : a ∈ π.supportFinset
     · refine fixes_of_perfect hX {a, π a} (fun y hy b hb => ?_) (Finset.card_le_two.trans
         (by norm_num)) x hx a (Finset.mem_insert_self _ _)
       simp only [Finset.mem_insert, Finset.mem_singleton] at hb ⊢
@@ -140,10 +141,10 @@ theorem eq_bot_of_perfect_of_card_support {π : Perm (Fin m)} {X : Subgroup (Per
           exact Or.inr rfl
         · rw [h, hππ]
           exact Or.inl rfl
-    · refine fixes_of_perfect hX π.supportᶜ (fun y hy b hb => ?_) ?_ x hx a
+    · refine fixes_of_perfect hX π.supportFinsetᶜ (fun y hy b hb => ?_) ?_ x hx a
         (Finset.mem_compl.mpr ha)
       · rw [Finset.mem_compl] at hb ⊢
-        exact fun h => hb ((AltCent.mem_support_iff_of_comm (hXπ y hy) b).mp h)
+        exact fun h => hb ((mem_support_iff_of_comm (hXπ y hy) b).mp h)
       · rw [Finset.card_compl, Fintype.card_fin]
         omega
   rw [eq_bot_iff]

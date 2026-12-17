@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecE43Out
 public import CFSG.Quasithin.Vol2.Ch11SecA11Setup
 public import CFSG.Quasithin.Vol2.Ch11SecE42Rad
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -13,10 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
-
-theorem rOf_le_T (h : Hyp11 G T L I n) (V₁ : Subgroup G) : ROf T L V₁ ≤ T := by
-  have hsyl := isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow (le_sup_right : T ≤ LOf L V₁ ⊔ T)
-  exact pCoreOf_two_le_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
 
 theorem rOf_le_normalizer_lOf (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     (hV₁ : IsVi T L I n 1 V₁) : ROf T L V₁ ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
@@ -32,19 +30,6 @@ omit [Finite G] in
 theorem T_le_normalizer_rOf (T L V₁ : Subgroup G) :
     T ≤ Subgroup.normalizer (ROf T L V₁ : Set G) :=
   le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
-
-theorem commutator_rOf_lOf_le (h : Hyp11 G T L I n) {V₁ : Subgroup G}
-    (hV₁ : IsVi T L I n 1 V₁) : ⁅ROf T L V₁, LOf L V₁⁆ ≤ pCoreOf 2 (LOf L V₁) := by
-  have h1 : ⁅ROf T L V₁, LOf L V₁⁆ ≤ ROf T L V₁ :=
-    Subgroup.le_normalizer_iff_commutator_le_left.mp (lOf_le_normalizer_rOf T L V₁)
-  have h2 : ⁅ROf T L V₁, LOf L V₁⁆ ≤ LOf L V₁ := by
-    rw [Subgroup.commutator_comm]
-    exact Subgroup.le_normalizer_iff_commutator_le_left.mp (rOf_le_normalizer_lOf h hV₁)
-  refine (le_inf h1 h2).trans ?_
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-    (fun l hl => SecD.mem_normalizer_inf (lOf_le_normalizer_rOf T L V₁ hl)
-      (Subgroup.le_normalizer hl))
-    ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
 
 theorem exists_lOf_iso (h1110 : Stmt11_1_0) (h : Hyp11 G T L I n) {V₁ : Subgroup G}
     (hV₁ : IsVi T L I n 1 V₁) (hn : n = 2) :
@@ -62,8 +47,8 @@ theorem commutator_rOf_le_oTwoTwoPrime (hSig : SL2pSignalizerFact) (h1110 : Stmt
     ⁅ROf T L V₁, K⁆ ≤ oTwoTwoPrime K := by
   obtain ⟨F, _, _, hF, he⟩ := exists_lOf_iso h1110 h hV₁ hn
   refine hSig G K (LOf L V₁) (ROf T L V₁) p Fact.out (Or.inr h11) ⟨φ, hφs, ?_⟩ hLK
-    (perfectCore_perfect _) ⟨F, inferInstance, inferInstance, hF, he⟩ ((rOf_le_T h V₁).trans hTK)
-    (rOf_le_normalizer_lOf h hV₁) (commutator_rOf_lOf_le h hV₁)
+    (perfectCore_perfect _) ⟨F, inferInstance, inferInstance, hF, he⟩ ((SecD.ROf_le_T h V₁).trans hTK)
+    (rOf_le_normalizer_lOf h hV₁) (SecD.commutator_ROf_lOf_le h hV₁)
   ext k
   rw [MonoidHom.mem_ker, hφk, Subgroup.mem_subgroupOf]
 
@@ -79,7 +64,7 @@ theorem pCoreOf_le_rOf' (h : Hyp11 G T L I n) {V₁ K : Subgroup G} (hLK : LOf L
 theorem rOf_le_normalizer_oTwoTwoPrime (h : Hyp11 G T L I n) {V₁ K : Subgroup G}
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) :
     ROf T L V₁ ≤ Subgroup.normalizer (oTwoTwoPrime K : Set G) :=
-  (rOf_le_T h V₁).trans (hTK.trans (SecD.normalizer_le_normalizer_oTwoTwoPrime K))
+  (SecD.ROf_le_T h V₁).trans (hTK.trans (SecD.normalizer_le_normalizer_oTwoTwoPrime K))
 
 theorem isSylowTwoOf_rOf_sup (h : Hyp11 G T L I n) {V₁ K : Subgroup G} (hLK : LOf L V₁ ≤ K)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) :

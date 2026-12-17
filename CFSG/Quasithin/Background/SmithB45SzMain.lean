@@ -26,22 +26,13 @@ namespace B45Sz
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem b4Hyp_data {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L) :
-    Nontrivial V ∧ Group.IsPerfect ↥L ∧
-      (∀ U : Subgroup V, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤) ∧
-      L ≤ G ∧ G ≤ Subgroup.normalizer (L : Set (MulAut V)) := by
-  refine ⟨?_, hHyp.2.2.1.1, Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2,
-    (FFC.b4hyp_data hHyp).1, B42L2.le_normalizer_of_b4Hyp hHyp⟩
-  obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
-  exact ⟨⟨x, 1, fun h1 => hx (by rw [h1]; exact Subgroup.one_mem _)⟩⟩
-
 theorem exists_small_involution
     (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)} (hHyp : B4Hyp G L) {a : ℕ}
     (ha : 1 ≤ a) {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
     (α : ↥L ⧸ Subgroup.center ↥L ≃* suzukiGroup a K) {A : Subgroup (MulAut V)} (hA : IsA2 G A)
     (hAV : Nat.card V ≤ Nat.card A ^ 2 * Nat.card (fixV A)) :
     ∃ t ∈ L, t * t = 1 ∧ t ≠ 1 ∧ (fixV (Subgroup.zpowers t)).index ≤ 2 ^ (2 * (2 * a + 1)) := by
-  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := b4Hyp_data hHyp
+  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Disp.b4Hyp_data hHyp
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨-, hbij, hP, -, -⟩ := Setup.Family.suzuki_irreducible_normalizer_excludes a ha hK V hV'
     L hperf hirr α
@@ -83,7 +74,7 @@ theorem asB45Sz_of_natural
     (hnat : SzNaturalOfSmallDisplacement) : AsB45Sz := by
   intro V _ _ hV G L hHyp hT _ h2
   obtain ⟨f, -, -, -, a, ha, K, _, _, rfl, hK, ⟨α⟩⟩ := hT
-  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := b4Hyp_data hHyp
+  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Disp.b4Hyp_data hHyp
   obtain ⟨A, hA, -, hAr⟩ := kq_le_iff.mp h2
   have hAV := (rAV_le_two_iff hV hA).mp hAr
   have hsmall := exists_small_involution hV hHyp ha hK α hA hAV

@@ -5,6 +5,7 @@ public import Certificates.Kernel.SporSch.PairHS.HS7208P
 public import Certificates.Kernel.SporSch.PairHS.HS2272Facts
 public import CFSG.Certificates.Kernel.SporSch.HS7208Sound
 public import CFSG.Sporadic.SmallOddCore.HSLocal
+import CFSG.Init.Prelude
 
 public section
 
@@ -66,7 +67,7 @@ theorem e_at {i : Nat} (hi : i < 2880) :
   have h := eB_all (i / 360) (by change i / 360 < 8; omega) ((i / 45) % 8)
     (Nat.mod_lt _ (by norm_num))
   unfold eB at h
-  rw [strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hi0 : Nat.mul (Nat.add (Nat.mul (i / 360) 8) ((i / 45) % 8)) 45 + i % 45 = i := by
     change ((i / 360) * 8 + (i / 45) % 8) * 45 + i % 45 = i
     omega
@@ -134,7 +135,7 @@ theorem bs4_lt : ∀ b ∈ bs4, b < 3850 := by
   omega
 
 theorem faithP : BaseFaithful hsP bs4 := by
-  rw [P_eq]
+  rw [CFSG.Sporadic.Schreier.hsP_eq_original]
   exact hs_baseFaithful
 
 theorem key_eq {f f' : Nat → Nat} {x : Perm3850} (hf : RepF 3850 f x) (hf' : RepF 3850 f' x) :
@@ -153,17 +154,9 @@ theorem tP {r : Nat} (hr : r < 2) : T (rt r) ∈ hsP := by
   simp at this
   omega
 
-theorem t0_mem : hsT2 ∈ hsP := by
-  have h := tP (r := 1) (by norm_num)
-  rwa [rt_vals.2.1] at h
+theorem t0_C2 : hsT2 ∈ hsC2 := ⟨CFSG.ComponentClassification.GSThmB.CovHS.t2_mem, mem_centralizer_singleton_iff.2 rfl⟩
 
-theorem t0_C2 : hsT2 ∈ hsC2 := ⟨t0_mem, mem_centralizer_singleton_iff.2 rfl⟩
-
-theorem t0_sq : hsT2 * hsT2 = 1 := by
-  have h := t_sq (ri := 1) (by norm_num)
-  rwa [rt_vals.2.1] at h
-
-theorem t0_inv : hsT2⁻¹ = hsT2 := inv_eq_of_mul_eq_one_right t0_sq
+theorem t0_inv : hsT2⁻¹ = hsT2 := inv_eq_of_mul_eq_one_right CFSG.ComponentClassification.GSThmB.CovHS.t2_mul_self
 
 theorem gc_mem (k : Nat) : gC 1 k ∈ hsC2 := by
   have h := gC_memK (ri := 1) (by norm_num) k
@@ -179,7 +172,7 @@ theorem t0_mul_sq {y : Perm3850} (hy : y ∈ hsC2) (h2 : y * y = 1) :
   calc hsT2 * y * (hsT2 * y) = hsT2 * (y * hsT2) * y := by group
     _ = hsT2 * (hsT2 * y) * y := by rw [comm_t0 hy]
     _ = (hsT2 * hsT2) * (y * y) := by group
-    _ = 1 := by rw [t0_sq, h2, one_mul]
+    _ = 1 := by rw [CFSG.ComponentClassification.GSThmB.CovHS.t2_mul_self, h2, one_mul]
 
 theorem t0_mul_ne {y : Perm3850} (hy : y ≠ hsT2) : hsT2 * y ≠ 1 := fun h => by
   apply hy
@@ -200,19 +193,19 @@ theorem e_parts {i : Nat} (hi : i < 2880) :
   obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h6
   obtain ⟨h9, h10⟩ := (bAnd_iff _ _).1 h8
   obtain ⟨h11, h12⟩ := (bAnd_iff _ _).1 h10
-  rw [strictB_val] at h7
+  rw [CFSG.KS.PF.strictB_eqP] at h7
   obtain ⟨h7a, h7b⟩ := (bAnd_iff _ _).1 h7
   refine ⟨Nat.eq_of_beq_eq_true h1, h3, h5, ⟨Nat.blt_eq.mp h7a, Nat.eq_of_beq_eq_true h7b⟩,
     fun c1 c2 => ?_, fun hn => ?_, h12⟩
-  · have h9' := bIf_then h9 ((bAnd_iff _ _).2 ⟨Nat.beq_eq.mpr c1, Nat.beq_eq.mpr c2⟩)
-    rw [strictB_val] at h9'
+  · have h9' := CFSG.bIf_of h9 ((bAnd_iff _ _).2 ⟨Nat.beq_eq.mpr c1, Nat.beq_eq.mpr c2⟩)
+    rw [CFSG.KS.PF.strictB_eqP] at h9'
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 h9'
     exact ⟨Nat.blt_eq.mp a, Nat.eq_of_beq_eq_true b⟩
   · have e : memN i H78D.sk = false := by
       cases e : memN i H78D.sk
       · rfl
       · exact absurd ((memN_iff i _).1 e) hn
-    exact bIf_other h11 e
+    exact CFSG.bIf_f h11 e
 
 theorem eK_inj : ∀ i < 2880, ∀ j < 2880, eK i = eK j → i = j :=
   ordK_inj fun _ hi => (e_parts hi).2.1
@@ -271,7 +264,7 @@ theorem cl_lt {i : Nat} (hi : i < 2880) (h2 : xC i * xC i = 1) (h1 : xC i ≠ 1)
     cases e : eqOnL bs4 (cw (H78D.w.getD i [])) (fun p => p)
     · rfl
     · exact absurd (eq_of_eqOnL faithP (xC_rep i) RepF.one hxP (one_mem _) e) h1
-  have h' := bIf_then h ((bAnd_iff _ _).2 ⟨c1, c2⟩)
+  have h' := CFSG.bIf_of h ((bAnd_iff _ _).2 ⟨c1, c2⟩)
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h'
   have hr : eCl i < 2 := Nat.blt_eq.mp h3
   have hd := wordVal_mem gP_mem (H78D.cj.getD i [])
@@ -335,7 +328,7 @@ theorem tAt_parts {j : Nat} (hj : j < 64) :
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   refine ⟨Nat.eq_of_beq_eq_true h1, h3, fun l hl => ?_⟩
   have h5 := allN_spec h4 l hl
-  rw [strictB_val] at h5
+  rw [CFSG.KS.PF.strictB_eqP] at h5
   obtain ⟨h6, h7⟩ := (bAnd_iff _ _).1 h5
   exact ⟨Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
 
@@ -537,7 +530,7 @@ theorem pAt_parts {a : Nat} (ha : a < 72) :
       pRow (cw (H78D.xw.getD a [])) (xS a) a (H78D.pv.getD a 0) H78D.xw 0 = true := by
   have h := p_at ha
   unfold pAt at h
-  rw [strictB_val, strictB_val] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h3, h4⟩
@@ -550,19 +543,19 @@ theorem pE_cases {b c : Nat → Nat} {ib a a' v : Nat} (h : pE b ib a a' c v = t
       ∃ m, m < 2880 ∧ k2 (fun p => b (c p)) = eK m ∧ ¬ (eCl m = 1 ∧ eCl (eTx m) = 1) := by
   unfold pE at h
   cases h0 : Nat.beq v 0
-  · have h' := bIf_other h h0
+  · have h' := CFSG.bIf_f h h0
     cases h1 : Nat.beq (Nat.mod v 2) 1
-    · have h'' := bIf_other h' h1
-      rw [strictB_val] at h''
+    · have h'' := CFSG.bIf_f h' h1
+      rw [CFSG.KS.PF.strictB_eqP] at h''
       obtain ⟨x1, x2⟩ := (bAnd_iff _ _).1 h''
       obtain ⟨x3, x4⟩ := (bAnd_iff _ _).1 x2
       refine Or.inr (Or.inr ⟨_, Nat.blt_eq.mp x1, Nat.eq_of_beq_eq_true x3, fun ⟨e1, e2⟩ => ?_⟩)
-      have := bIf_then x4 ((bAnd_iff _ _).2 ⟨Nat.beq_eq.mpr e1, Nat.beq_eq.mpr e2⟩)
+      have := CFSG.bIf_of x4 ((bAnd_iff _ _).2 ⟨Nat.beq_eq.mpr e1, Nat.beq_eq.mpr e2⟩)
       exact Bool.noConfusion this
-    · exact Or.inr (Or.inl (bIf_then h' h1))
-  · have h' := bIf_then h h0
+    · exact Or.inr (Or.inl (CFSG.bIf_of h' h1))
+  · have h' := CFSG.bIf_of h h0
     cases h2 : Nat.beq a' a
-    · exact Or.inl (Or.inr (Nat.eq_of_beq_eq_true (bIf_other h' h2)))
+    · exact Or.inl (Or.inr (Nat.eq_of_beq_eq_true (CFSG.bIf_f h' h2)))
     · exact Or.inl (Or.inl (Nat.eq_of_beq_eq_true h2))
 
 theorem no_pure (b c : Perm3850) (hb : b ∈ hsC2) (hc : c ∈ hsC2) (hbc : b * c = c * b)

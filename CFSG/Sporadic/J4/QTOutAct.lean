@@ -5,6 +5,7 @@ public import CFSG.Sporadic.J4.QTOutActCheck
 public import CFSG.Sporadic.J4.QTOutMatCheck
 public import CFSG.Sporadic.J4.QTRankWitProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -271,35 +272,10 @@ theorem amap_o1 : ∀ c ∈ o1, amap hM α hE c ∈ o1 := by
 
 end Pres
 
-theorem exists_conj_pow_of_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (hcard : (Nat.card G).factorization p = 1) {x y : G} (hx : orderOf x = p)
-    (hy : orderOf y = p) : ∃ g : G, ∃ k : ℕ, y = g * x ^ k * g⁻¹ := by
-  have hpx : Nat.card (Subgroup.zpowers x) = p ^ (Nat.card G).factorization p := by
-    rw [Nat.card_zpowers, hx, hcard, pow_one]
-  have hpy : Nat.card (Subgroup.zpowers y) = p ^ (Nat.card G).factorization p := by
-    rw [Nat.card_zpowers, hy, hcard, pow_one]
-  let P : Sylow p G := Sylow.ofCard (Subgroup.zpowers x) hpx
-  let Q : Sylow p G := Sylow.ofCard (Subgroup.zpowers y) hpy
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  have hQ : (Q : Subgroup G) = MulAut.conj g • Subgroup.zpowers x := by
-    rw [← hg, Sylow.coe_subgroup_smul, Sylow.coe_ofCard]
-  have hyQ : y ∈ (Q : Subgroup G) := by
-    rw [Sylow.coe_ofCard]
-    exact Subgroup.mem_zpowers y
-  rw [hQ] at hyQ
-  obtain ⟨t, ht, hty⟩ := (Subgroup.mem_smul_pointwise_iff_exists y (MulAut.conj g) _).1 hyQ
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 ht
-  have hp0 : (0 : ℤ) < p := by exact_mod_cast (Fact.out : p.Prime).pos
-  refine ⟨g, (n % (p : ℤ)).toNat, ?_⟩
-  have hn : x ^ n = x ^ ((n % (p : ℤ)).toNat) := by
-    rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hp0.ne'), ← hx, zpow_mod_orderOf]
-  rw [← hn, ← hty]
-  simp [MulAut.smul_def, MulAut.conj_apply]
-
 theorem card_Hj_factorization (hF : J4Facts) : (Nat.card Hj).factorization 23 = 1 := by
-  rw [card_Hj hF]
+  rw [J4Facts.cardHj hF]
   have h : (501397585920 : ℕ) = 23 * 21799895040 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 23),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -441,7 +417,7 @@ theorem exists_inner_twist (hF : J4Facts) (α : MulAut J)
     show orderOf (α (xJ 0)) = 23
     rw [MulEquiv.orderOf_eq]
     exact xJ0_order hM
-  obtain ⟨g1, k, hg1⟩ := exists_conj_pow_of_sylow (card_Hj_factorization hF) hx0 hy0
+  obtain ⟨g1, k, hg1⟩ := exists_conj_pow_of_card (card_Hj_factorization hF) hx0 hy0
   have hα1 : α (xJ 0) = (g1 : J) * xJ 0 ^ k * (g1 : J)⁻¹ := by
     have := congrArg Subtype.val hg1
     simpa using this

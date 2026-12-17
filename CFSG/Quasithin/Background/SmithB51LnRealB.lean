@@ -464,7 +464,7 @@ theorem realM_of_binaryNaturalSL {H : Subgroup (MulAut V)} {U Z : Subgroup V} {d
       (((ι γ : ↥(StatedSL d K)) : GL (Fin d) K) : Matrix (Fin d) (Fin d) K)
       (Multiplicative.toAdd (β₁ u)) i
     rw [show φ.symm.toRingHom = (φ.symm : K →+* ZMod 2) from rfl] at h2
-    simp only [RingEquiv.coe_toRingHom] at h2
+    simp only [RingHom.coe_coe] at h2
     rw [h2, hι]
     congr 2
     ext a b

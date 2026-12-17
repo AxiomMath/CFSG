@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T8P26T01
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26T02
 public import CFSG.ClassicalInvolution.Q3.Q3T8P26TH01
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21A01
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -106,7 +107,7 @@ theorem AlphaSteps.alpha_eq
       _ = z := by group
   have h2 : conjSub g (Subgroup.closure ({z, t'} : Set G)) =
       Subgroup.closure ({z, g * t' * g⁻¹} : Set G) := by
-    rw [T7A.conjSub_closure_pair, hgz]
+    rw [Asc77.conjSub_closure_pair, hgz]
   have h3 : alphaOf (Subgroup.closure ({z, g * t' * g⁻¹} : Set G)) =
       conjSub g (alphaOf (Subgroup.closure ({z, t'} : Set G))) := by
     rw [← h2, alphaOf_conjSub]
@@ -142,7 +143,7 @@ theorem AlphaSteps.conj_alpha_of_mem_centralizer
   have hD := hs.alpha_eq h hJc (hc'.ht)
   have hA : conjSub c (alphaOf (Subgroup.closure ({u, z} : Set G))) =
       alphaOf (Subgroup.closure ({c * u * c⁻¹, z} : Set G)) := by
-    rw [← hcz, ← T7A.conjSub_closure_pair, ← alphaOf_conjSub]
+    rw [← hcz, ← Asc77.conjSub_closure_pair, ← alphaOf_conjSub]
     rw [hcz]
   exact hA.trans (hB.symm.trans hD)
 
@@ -160,7 +161,7 @@ theorem AlphaSteps.conj_alpha_of_omegaNbr
   by_cases htw : L ∈ twinSet Ω K
   · have hzL := isUniqueInvolution_of_mem_twinSet h.std.hz htw
     have : y * z * y⁻¹ = z := (htL.eq hzL).symm ▸ rfl
-    exact hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq this)
+    exact hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq this)
   · have hLmem : L ∈ omegaOfSet Ω (twinSet Ω K) :=
       Q3T8.Asc77.T7A.mem_omegaOfSet_of_mem_kPerp hΩ hK (Set.mem_insert_of_mem _ hL) htw
     have hD := hs.alpha_eq h hLmem htL
@@ -175,7 +176,7 @@ theorem AlphaSteps.conj_alpha_of_omegaNbr
     have hC := hs.alpha_eq hy' hKmem h.std.hz
     have hA : conjSub y (alphaOf (Subgroup.closure ({u, z} : Set G))) =
         alphaOf (Subgroup.closure ({y * u * y⁻¹, y * z * y⁻¹} : Set G)) := by
-      rw [← T7A.conjSub_closure_pair, ← alphaOf_conjSub]
+      rw [← Asc77.conjSub_closure_pair, ← alphaOf_conjSub]
     calc conjSub y (alphaOf (Subgroup.closure ({u, z} : Set G)))
         = alphaOf (Subgroup.closure ({y * u * y⁻¹, y * z * y⁻¹} : Set G)) := hA
       _ = alphaOf (Subgroup.closure ({y * z * y⁻¹, z} : Set G)) := hC.symm
@@ -194,7 +195,7 @@ theorem AlphaSteps.conj_alpha_of_mem_dComp
   have hbase : ∀ n : G, conjSub n K = K →
       conjSub n (alphaOf (Subgroup.closure ({u, z} : Set G))) =
         alphaOf (Subgroup.closure ({u, z} : Set G)) := fun n hn =>
-    hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hn))
+    hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hn))
   intro M hM
   induction hM with
   | refl => exact fun x hx => hbase x hx
@@ -309,7 +310,7 @@ theorem commutator_twin_mem_oddCoreOf
   have hRsyl : IsSylow2In R J := hΩ.isSylow2In_of_mem_RSet_of_le hJΩ hR hRJ
   have h8 := hΩ.eight_le_of_mem_RSet hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
-  have hRC : R ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hzL hRN
+  have hRC : R ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hzL hRN
   have hJnot : J ∉ twinSet Ω L := by
     rintro ⟨-, z₀, hz₀L, hz₀J⟩
     exact h.t_ne_z ((h.ht.eq hz₀J).trans (hzL.eq hz₀L).symm)
@@ -537,7 +538,7 @@ theorem stdCentTail_of_frames
         _ = (g * z * g⁻¹) * (g * z'' * g⁻¹) := by rw [hgz]
         _ = g * (z * z'') * g⁻¹ := by group
     intro c hc
-    refine T7A.mem_of_conj_mem hgH ?_
+    refine EvenSmallLie.UnitarySix.IsDoubleCover.mem_of_conj_mem hgH ?_
     have hc' := T7A.mem_centralizer_conj (g := g) hc
     rw [← e1] at hc'
     exact hcl hc'
@@ -816,7 +817,7 @@ theorem Hyp21.not_rLayer_le_sigmaGen
   have hMN : MGrp Ω W ≤ sigmaNorm Ω K :=
     (h.mGrp_le_rLayer_tz hne).trans (hD.trans (T7A.sigmaGen_le_sigmaNorm hΩ.conjInvariant hK))
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := Q3T8.Asc77.Thompson.exists_boundary_of_dComp_ne hΩ hK hne
-  have hK₁Ω : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁Ω : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ₁, σ₁, hρ₁, hσ₁⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁Ω hJ₁
   obtain ⟨m₁, hm₁, hm₁K⟩ := c.exists_conj_of_rep h.std.stand.cls hnc ρ ρ₁
   obtain ⟨m₂, hm₂, hm₂K⟩ := c.exists_conj_of_rep h.std.stand.cls hnc ρ σ₁

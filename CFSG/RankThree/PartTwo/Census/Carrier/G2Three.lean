@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.Blueprint.Catalog
 public import CFSG.Blueprint.ChevalleyWeyl
-public import CFSG.RankThree.PartTwo.Census.Carrier.G2ThreeCert
 public import CFSG.Quasithin.Background.G2UAdjoint
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Chevalley.NativeMonomial
@@ -46,6 +45,10 @@ public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate8150
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
+import Certificates.Kernel.G2Three.Final
+public meta import CFSG.RankThree.PartTwo.Census.Carrier.G2ThreeData
+public meta import Mathlib
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -267,21 +270,21 @@ theorem image_gens_P9 : (Units.coeHom M14) '' {gX 1, uU} = {y | ∃ c ∈ gensP,
     @eq_comm _ (dec14 _) y]
 
 theorem card_X0 : Nat.card X0 = 576 := by
-  obtain ⟨hsize, hclosed, hdist, hcanon, -⟩ := certX
+  obtain ⟨hsize, hclosed, hdist, hcanon, -⟩ := KD.G2Three.okX
   refine (card_closure_eq dec14 one14 mul14 gensX (Units.coeHom M14) Units.val_injective
     dec14_one14 dec14_mul14 _ image_gens_X0 parX hclosed hdist fun t ht t' ht' e => ?_).trans
       hsize
   exact dec14_injective (allCheck_spec hcanon ht) (allCheck_spec hcanon ht') e
 
 theorem card_S2 : Nat.card S2 = 64 := by
-  obtain ⟨hsize, hclosed, hdist, hcanon⟩ := certS
+  obtain ⟨hsize, hclosed, hdist, hcanon⟩ := KD.G2Three.okS
   refine (card_closure_eq dec14 one14 mul14 gensS (Units.coeHom M14) Units.val_injective
     dec14_one14 dec14_mul14 _ image_gens_S2 parS hclosed hdist fun t ht t' ht' e => ?_).trans
       hsize
   exact dec14_injective (allCheck_spec hcanon ht) (allCheck_spec hcanon ht') e
 
 theorem card_P9 : Nat.card P9 = 9 := by
-  obtain ⟨hsize, hclosed, hdist, hcanon⟩ := certP
+  obtain ⟨hsize, hclosed, hdist, hcanon⟩ := KD.G2Three.okP
   refine (card_closure_eq dec14 one14 mul14 gensP (Units.coeHom M14) Units.val_injective
     dec14_one14 dec14_mul14 _ image_gens_P9 parP hclosed hdist fun t ht t' ht' e => ?_).trans
       hsize
@@ -290,12 +293,12 @@ theorem card_P9 : Nat.card P9 = 9 := by
 theorem image_X0 : (Units.coeHom M14) '' (X0 : Set GL14) =
     {y | ∃ t < elemsX.size, dec14 (elemsX.getD t []) = y} :=
   image_closure_eq dec14 one14 mul14 gensX (Units.coeHom M14) dec14_one14 dec14_mul14 _
-    image_gens_X0 parX certX.2.1
+    image_gens_X0 parX KD.G2Three.okX.2.1
 
 theorem image_S2 : (Units.coeHom M14) '' (S2 : Set GL14) =
     {y | ∃ t < elemsS.size, dec14 (elemsS.getD t []) = y} :=
   image_closure_eq dec14 one14 mul14 gensS (Units.coeHom M14) dec14_one14 dec14_mul14 _
-    image_gens_S2 parS certS.2.1
+    image_gens_S2 parS KD.G2Three.okS.2.1
 
 theorem exists_code_X0 {g : GL14} (hg : g ∈ X0) :
     ∃ t < elemsX.size, dec14 (elemsX.getD t []) = (g : M14) := by
@@ -332,7 +335,7 @@ theorem commute_of_commutes {g h : GL14} {c d : List ℕ} (hg : (g : M14) = dec1
     beq_iff_eq.mp hc]
 
 theorem X0_le_centralizer : X0 ≤ Subgroup.centralizer {tU} := by
-  have hc := certX.2.2.2.2
+  have hc := KD.G2Three.okX.2.2.2.2
   simp only [commuteCheck, gensX, List.all_cons, List.all_nil, Bool.and_true,
     Bool.and_eq_true] at hc
   obtain ⟨h1, h2, h3, h4, h5⟩ := hc
@@ -352,7 +355,7 @@ theorem pow_three_of_code {g : GL14} {c : List ℕ} (hg : (g : M14) = dec14 c)
     ← dec14_mul14, ← sq14, h, dec14_one14]
 
 theorem gens_pow_three : gX 0 ^ 3 = 1 ∧ gX 1 ^ 3 = 1 ∧ gY 0 ^ 3 = 1 ∧ gY 1 ^ 3 = 1 := by
-  have hc := certC.2
+  have hc := KD.G2Three.okC.2
   simp only [cubeCheck, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
     beq_iff_eq] at hc
   obtain ⟨h1, h2, h3, h4⟩ := hc
@@ -451,26 +454,6 @@ theorem exists_conj_of_sylow {t : H} {S : Subgroup H} (hcard : Nat.card H = 4245
   refine ⟨g * g', ?_⟩
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hg']
   group
-
-omit [Finite H] in
-theorem card_le_two_of_forall {t : H} {Q : Subgroup H} (hQ : ∀ q ∈ Q, q = 1 ∨ q = t) :
-    Nat.card Q ≤ 2 := by
-  classical
-  have hinj : Function.Injective fun q : Q => decide ((q : H) = 1) := by
-    intro a b hab
-    simp only at hab
-    apply Subtype.ext
-    rcases hQ a a.2 with ha | ha <;> rcases hQ b b.2 with hb | hb
-    · rw [ha, hb]
-    · rw [ha, hb] at hab ⊢
-      simp at hab
-      exact hab.symm
-    · rw [ha, hb] at hab ⊢
-      simp at hab
-      exact hab
-    · rw [ha, hb]
-  have h := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h
 
 omit [Finite H] in
 theorem pow_sixtyfour_eq_one_of_mem {X : Subgroup H} (hX : Nat.card X = 576) {q : H}
@@ -647,7 +630,7 @@ theorem coe_orbitElt {k : Fin 7371} (hk : (k : ℕ) < elemsO.size) :
     Subgroup.coe_inv, hc, coe_tH, Units.val_mul, Units.val_mul]
 
 theorem orbitElt_injective : Function.Injective orbitElt := by
-  obtain ⟨hsize, hdist, hcanon, -⟩ := certO
+  obtain ⟨hsize, hdist, hcanon, -⟩ := KD.G2Three.okO
   intro k k' h
   have hk : (k : ℕ) < elemsO.size := by rw [hsize]; exact k.2
   have hk' : (k' : ℕ) < elemsO.size := by rw [hsize]; exact k'.2
@@ -693,7 +676,7 @@ theorem found_spec {es : Array (List ℕ)} {m : Std.HashMap (List ℕ) ℕ} {y :
 theorem exists_conj_of_mem_S2H (u : H3) (hu : u ∈ S2H) (hu2 : orderOf u = 2) :
     ∃ g : H3, u = g * tH * g⁻¹ := by
   obtain ⟨k, hk, hcode⟩ := exists_code_S2 (Subgroup.mem_subgroupOf.mp hu)
-  have hcheck := allCheck_spec certO.2.2.2 hk
+  have hcheck := allCheck_spec KD.G2Three.okO.2.2.2 hk
   have hu1 : u ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at hu2
@@ -727,7 +710,7 @@ theorem dec14_pow64 (x : List ℕ) : dec14 (pow64 x) = dec14 x ^ 64 := by
 theorem eq_one_or_eq_tU {q : GL14} (hq : q ∈ X0) (h1 : q * gX 1 = gX 1 * q)
     (h2 : q * uU = uU * q) (h64 : q ^ 64 = 1) : q = 1 ∨ q = tU := by
   obtain ⟨k, hk, hcode⟩ := exists_code_X0 hq
-  have hcheck := allCheck_spec certC.1 hk
+  have hcheck := allCheck_spec KD.G2Three.okC.1 hk
   have hc1 : commutes (elemsX.getD k []) x1c = true := by
     rw [commutes, beq_iff_eq]
     refine dec14_injective (canon14_mul14 _ _) (canon14_mul14 _ _) ?_
@@ -795,3 +778,19 @@ theorem excluded433_G2_three (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid) (
     Carrier.G2Three.localRank_three_adjointQuotient
 
 end CFSG.RankThree.PartTwo.Census
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23
+open CFSG.RankThree.PartTwo.Census.Carrier.G2Three
+
+public theorem centralizer_tH_eq_X0H : Subgroup.centralizer {tH} = X0H := by
+  have h : Nat.card (Subgroup.centralizer {tH}) * 7371 ≤ Nat.card H3 :=
+    card_centralizer_mul_le orbitElt orbitElt_injective orbitElt_conj
+  have hR : Nat.card H3 = 4245696 := card_R3
+  have hX : Nat.card X0H = 576 := card_X0H
+  exact (Subgroup.eq_of_le_of_card_ge X0H_le_centralizer (by
+    rw [hX]
+    exact Nat.le_of_mul_le_mul_right (h.trans (hR.le.trans (by norm_num))) (by norm_num))).symm
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7G23

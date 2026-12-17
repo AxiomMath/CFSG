@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35TPBasic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -122,7 +123,7 @@ theorem card_Qa_inf_M_eq :
   refine Nat.card_eq_of_bijective (fun y => ⟨k * y * k⁻¹, AS35T.conj_mem_Qa_inf_M_swap hk₁ hk₂ y.2⟩)
     ⟨fun a b hab => ?_, fun p => ?_⟩
   · have e := congrArg Subtype.val hab
-    exact Subtype.ext (conj_injective k e)
+    exact Subtype.ext (Fischer.conj_injective k e)
   · refine ⟨⟨k⁻¹ * p * k, AS35T.inv_conj_mem_cq_swap hk₁ hk₂ p.2⟩, Subtype.ext ?_⟩
     change k * (k⁻¹ * p * k) * k⁻¹ = p
     group
@@ -203,14 +204,14 @@ theorem isExtraspecialPGroup_pbar :
   have hτ2 : τ * τ = 1 := AS35T.rho_t_mul_self ht htM
   have hτP : τ ∈ P := AS35T.rho_t_mem_pbar S htM
   have h2 : IsPGroup 2 P := by
-    have h0 : IsPGroup 2 (S.Qa g ⊓ S.M : Subgroup G) := (AS35T.isPGroup_Qa S g).to_le inf_le_left
+    have h0 : IsPGroup 2 (S.Qa g ⊓ S.M : Subgroup G) := (AschTI.isPGroup_Qa S g).to_le inf_le_left
     exact (h0.comap_of_injective (S.M.subtype) S.M.subtype_injective).map S.ρ
   have hτo : orderOf τ = 2 := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [pow_two]; exact hτ2) (AS35T.rho_t_ne_one hS ht htM)
   have hcen : ∀ σ : S.O, σ ∈ P → ((∀ σ' : S.O, σ' ∈ P → σ * σ' = σ' * σ) ↔ σ ∈ zpowers τ) := by
     intro σ hσ
-    rw [mem_zpowers_iff_of_mul_self hτ2]
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq hτ2]
     constructor
     · exact AS35T.eq_one_or_of_commute_pbar hS ht htM hσ
     · rintro (rfl | rfl) σ' hσ'
@@ -223,7 +224,7 @@ theorem isExtraspecialPGroup_pbar :
     intro σ hσ σ' hσ'
     obtain ⟨⟨x, hxM⟩, hxQt, rfl⟩ := (AS35T.mem_pbar_iff S).mp hσ
     obtain ⟨⟨y, hyM⟩, hyQt, rfl⟩ := (AS35T.mem_pbar_iff S).mp hσ'
-    rw [← map_commutatorElement, mem_zpowers_iff_of_mul_self hτ2]
+    rw [← map_commutatorElement, SectionRank.mem_zpowers_iff_eq_or_of_sq hτ2]
     rcases AS35T.commutator_eq_one_or_of_mem_Qa S hxQt hyQt with h | h
     · left
       have e : ⁅(⟨x, hxM⟩ : S.M), (⟨y, hyM⟩ : S.M)⁆ = 1 := Subtype.ext (by
@@ -236,7 +237,7 @@ theorem isExtraspecialPGroup_pbar :
   have hsq : ∀ σ : S.O, σ ∈ P → σ ^ 2 ∈ zpowers τ := by
     intro σ hσ
     obtain ⟨⟨x, hxM⟩, hxQt, rfl⟩ := (AS35T.mem_pbar_iff S).mp hσ
-    rw [← map_pow, mem_zpowers_iff_of_mul_self hτ2]
+    rw [← map_pow, SectionRank.mem_zpowers_iff_eq_or_of_sq hτ2]
     rcases AS35T.sq_eq_one_or_of_mem_Qa S hxQt with h | h
     · left
       have e : (⟨x, hxM⟩ : S.M) ^ 2 = 1 := Subtype.ext (by simpa using h)

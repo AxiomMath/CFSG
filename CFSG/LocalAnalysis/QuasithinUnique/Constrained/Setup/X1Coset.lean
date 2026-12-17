@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1CosetNative
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,13 +54,6 @@ theorem actsOn_mul (C : CosetCert R a b N) {g h : P} {t s : ℕ → ℕ} (hg : A
     rw [mul_assoc]; rfl
   rw [e1, hs]
   exact ht
-
-theorem submonoid_inv_mem [Finite P] (T : Submonoid P) {g : P} (hg : g ∈ T) : g⁻¹ ∈ T := by
-  have h1 : g ^ (orderOf g - 1) * g = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos g), pow_orderOf_eq_one]
-  have h2 : g⁻¹ = g ^ (orderOf g - 1) := (eq_inv_of_mul_eq_one_left h1).symm
-  rw [h2]
-  exact T.pow_mem hg _
 
 theorem cosets_exhaust [Finite P] (C : CosetCert R a b N)
     (hgen : Subgroup.closure ({a, b} : Set P) = ⊤) (g : P) :

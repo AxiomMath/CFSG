@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116E2Pure
 public import CFSG.RankThree.PartTwo.Sec11.Item116Holes
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Rank
 import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,45 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec11
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 section Data
-
-theorem pCore_quotient_pCore (Y : Type*) [Group Y] (p : ℕ) :
-    CFSG.pCore p (Y ⧸ CFSG.pCore p Y) = ⊥ := by
-  set N := CFSG.pCore p Y with hN
-  have : N.Normal := BaerSuzuki.Helpers.pCore_normal p
-  set M := CFSG.pCore p (Y ⧸ N) with hM
-  have hMn : M.Normal := BaerSuzuki.Helpers.pCore_normal p
-  have hMp : IsPGroup p M := BaerSuzuki.Helpers.pCore_isPGroup p
-  have hNp : IsPGroup p N := BaerSuzuki.Helpers.pCore_isPGroup p
-  have hM' : IsPGroup p (M.comap (QuotientGroup.mk' N)) := by
-    intro y
-    obtain ⟨k, hk⟩ := hMp ⟨QuotientGroup.mk' N y, y.2⟩
-    have h1 : (QuotientGroup.mk' N (y : Y)) ^ p ^ k = 1 := congrArg Subtype.val hk
-    have h2 : (y : Y) ^ p ^ k ∈ N := by
-      have h3 : QuotientGroup.mk' N ((y : Y) ^ p ^ k) = 1 := by
-        rw [map_pow]
-        exact h1
-      exact (QuotientGroup.eq_one_iff _).mp h3
-    obtain ⟨j, hj⟩ := hNp ⟨_, h2⟩
-    refine ⟨k + j, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hj
-    simpa [pow_add, pow_mul] using this
-  have hle : M.comap (QuotientGroup.mk' N) ≤ N :=
-    BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (hMn.comap _) hM'
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ M.comap (QuotientGroup.mk' N) := hx
-  have := hle hy
-  simpa [QuotientGroup.eq_one_iff] using this
-
-theorem pCore_eq_bot_of_not_dvd (X : Type*) [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (h : ¬ p ∣ Nat.card X) : CFSG.pCore p X = ⊥ := by
-  obtain ⟨k, hk⟩ := (BaerSuzuki.Helpers.pCore_isPGroup (G := X) p).exists_card_eq
-  have hdvd : Nat.card (CFSG.pCore p X) ∣ Nat.card X := Subgroup.card_subgroup_dvd_card _
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact Subgroup.eq_bot_of_card_eq _ hk
-  · exact absurd (dvd_trans (hk ▸ dvd_pow_self p (Nat.succ_ne_zero k)) hdvd) h
 
 end Data
 
@@ -96,8 +59,8 @@ theorem commutator_twoFitting_le_pCore_of_double
       · subst h
         exact absurd hp (by norm_num)
     rcases h23 with rfl | rfl
-    · exact pCore_quotient_pCore ↥θ 2
-    · refine pCore_eq_bot_of_not_dvd _ ?_
+    · exact CGT.PushingUpLit.ThmOne.pCore_quotient_by_pCore_eq_bot ↥θ 2
+    · refine h1b_pCore_eq_bot_of_not_dvd _ ?_
       intro h3
       exact hθ3 (h3.trans (Subgroup.card_quotient_dvd_card N))
   have hNev : Even (Nat.card N) := by
@@ -179,16 +142,16 @@ theorem kfAt_of_pCore_ne_bot (hB : KFacts.BlackburnRankTwo) (hLin : KFacts.NoDou
       _ = 1 := by rw [h1]; group)
   have hnC : n ∈ Subgroup.normalizer
       ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) := by
-    refine GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-    rw [map_centralizer_singleton, MulAut.conj_apply]
-    exact TheoremO.centralizer_eq_of_zpowers_eq
+    refine mem_normalizer_of_map_conj_eq' ?_
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, MulAut.conj_apply]
+    exact centralizer_singleton_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)
   have hYn : Y.map (MulAut.conj n).toMonoidHom ≠ Y :=
     hP2b G A c L a R Y hs d h.inf_eq_zpowers h.normalizer_le h.isIrreducibleOn h.isSylowOf_top
       h.not_mem_zpowers hD8 n hnW hnc hnd hna
   have hYnL : Y.map (MulAut.conj n).toMonoidHom ∈ thetaComponentsAt 3 a := by
     have h1 := map_mem_thetaComponentsAt (MulAut.conj n) h.mem_thetaComponentsAt_Y
-    rwa [MulAut.conj_apply, TheoremO.thetaComponentsAt_eq_of_zpowers_eq
+    rwa [MulAut.conj_apply, Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq
       (TheoremO.zpowers_eq_of_mem_of_ne_one (hexp a haA) hna' hna1)] at h1
   have hKKn : ⁅sec11K L a, (sec11K L a).map (MulAut.conj n).toMonoidHom⁆ ≤ thetaCent a :=
     (Subgroup.commutator_mono h.sec11K_le (Subgroup.map_mono h.sec11K_le)).trans
@@ -197,7 +160,7 @@ theorem kfAt_of_pCore_ne_bot (hB : KFacts.BlackburnRankTwo) (hLin : KFacts.NoDou
   have hKC : sec11K L a ≤ Subgroup.centralizer ({a} : Set G) :=
     (Subgroup.map_subtype_le _).trans inf_le_right
   have hKperf : ⁅sec11K L a, sec11K L a⁆ = sec11K L a :=
-    Subgroup.isPerfect_iff.mp (Sec6.isPerfect_inSubgroup_perfectResidual _)
+    Subgroup.isPerfect_iff.mp (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _)
   exact commutator_twoFitting_le_pCore_of_double hB hLin
     (fun p hp h3 => h.localRank_lt p hp h3) hO2 hKC hKperf hnC hKKn
 

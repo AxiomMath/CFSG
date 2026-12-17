@@ -27,10 +27,10 @@ theorem le_stabSub_commV {G L : Subgroup (MulAut V)} (hn : ∀ g ∈ G, ∀ l �
   constructor
   · intro h
     have h1 : ∀ x ∈ L, g⁻¹ * x * g⁻¹⁻¹ ∈ L := fun x hx => hn g⁻¹ (G.inv_mem hg) x hx
-    have h2 := commV_invariant h1 h
+    have h2 := CGT.PushingUpLit.CGT6.commV_invariant_norm h1 h
     simpa using h2
   · intro h
-    exact commV_invariant (fun x hx => hn g hg x hx) h
+    exact CGT.PushingUpLit.CGT6.commV_invariant_norm (fun x hx => hn g hg x hx) h
 
 theorem sqtk_autSub (hA21 : AsA21SQTKSection) {G L : Subgroup (MulAut V)} {W : Subgroup V}
     (hb : B53Hyp G) (hL : CFSG.Open.IsComponentOf L G) (hLU : L ≤ stabSub W)
@@ -100,7 +100,7 @@ theorem b51Hyp_W (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1) {G D L : 
   have hLbn : ∀ g ∈ autSub (L ⊔ D) (commV L), ∀ l ∈ autSub L (commV L),
       g * l * g⁻¹ ∈ autSub L (commV L) := fun g hg l hl => autSub_conj_mem hH₀n hg hl
   have hO2b : pCoreOf 2 (autSub (L ⊔ D) (commV L)) = ⊥ :=
-    pCore_eq_bot_aut hM hLbq hLbH hLbn (commSub_top_autSub hLU hcommW) (irr_autSub hLU hirr)
+    pCore_eq_bot_aut hM hLbq hLbH hLbn (LocalAnalysis.UniquenessCase.PartTwo.s15_T7_commSub_autSub_top hLU hcommW) (irr_autSub hLU hirr)
   have hHb2 : ∀ y ∈ autSub (L ⊔ D) (commV L), y ^ 2 ∈ autSub L (commV L) := by
     intro y hy
     obtain ⟨g, hgH, rfl⟩ := mem_autSub.1 hy
@@ -114,13 +114,13 @@ theorem b51Hyp_W (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1) {G D L : 
   have hcomm : ⁅autSub L (commV L), autSub D (commV L)⁆ = autSub L (commV L) :=
     B1Red.commutator_autSub_eq hLU hDU hLD
   have hsup : autSub (L ⊔ D) (commV L) = autSub L (commV L) ⊔ autSub D (commV L) :=
-    B59.autSub_sup hLU hDU
+    SmithD37.autSub_sup_b hLU hDU
   have hZ : centerOf (autSub (L ⊔ D) (commV L)) ≤ autSub L (commV L) :=
-    hFb ▸ B59.centerOf_le_genFitting _
+    hFb ▸ InternalSec.centerOf_le_quasithinGenFitting _
   have hKJ : autSub L (commV L) ≤ ffJ (autSub (L ⊔ D) (commV L)) :=
     B1Red.K_le_ffJ hLbH hoff hcomm
   have hJ : autSub (L ⊔ D) (commV L) = ffJ (autSub (L ⊔ D) (commV L)) :=
-    le_antisymm (hsup.le.trans (sup_le hKJ (B6.le_ffJ hoff))) (B6.ffJ_le _)
+    le_antisymm (hsup.le.trans (sup_le hKJ (B19.le_ffJ hoff))) (B6.ffJ_le _)
   exact ⟨⟨by rw [hFb, sup_eq_left.2 hZ], B1Red.isQuasisimple_of_open hLbq,
     sqtk_autSub hA21 hb hL hLU hfaith, hLbH, hO2b, hJ⟩, hHb2⟩
 

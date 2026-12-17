@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmESev1
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOrb4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +25,7 @@ variable {r : ℕ} {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K : Subgroup G} {S : Sylow 2 G} {R W H : Subgroup G}
 
 theorem MinCex.W_abelian (c : MinCex r Ω K S R W H) : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := by
-  obtain ⟨η, -, -, -, habel, -⟩ := c.exists_eta (TwinThmEW.etaAbelian_of_gen c.stand.hyp)
+  obtain ⟨η, -, -, -, habel, -⟩ := c.exists_eta (TwinThmE.etaAbelian_of_gen c.stand.hyp)
   exact habel
 
 theorem orb4_swap_htd {u t : G} (ht2 : t * t = 1) (huu' : u * (t * u * t⁻¹) = (t * u * t⁻¹) * u) :
@@ -43,7 +45,7 @@ theorem MinCex.goodFourD_of_commute (c : MinCex r Ω K S R W H) {z g t : G}
     (ht : t = g * z * g⁻¹) (htS : t ∈ (S : Subgroup G)) (hcomm : t * z = z * t) :
     TwinThmEW.GoodFourWD (S : Subgroup G) H W t := by
   have hΩ : HypOmegaGen Ω := c.stand.hyp
-  have hA : EtaAbelian Ω := TwinThmEW.etaAbelian_of_gen hΩ
+  have hA : EtaAbelian Ω := TwinThmE.etaAbelian_of_gen hΩ
   have hM : EtaMeet Ω := TwinThmEW.etaMeet_of_gen hΩ
   obtain ⟨hRR, hRK, hRS⟩ := c.stand.hR
   obtain ⟨-, hWS, hWn⟩ := c.stand.hW
@@ -81,13 +83,13 @@ theorem MinCex.goodFourD_of_commute (c : MinCex r Ω K S R W H) {z g t : G}
     intro M hMz
     have := hMz.conj t
     rwa [htzt] at this
-  have hK'perp : K' ∈ KPerp Ω K := TwinThmE.mem_kPerp_of_twin_gen hΩ hK'Ω hK hz' hz
+  have hK'perp : K' ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hK'Ω hK hz' hz
   have hmemR : ∀ u : G, u ∈ K → u ∈ W → u ∈ R := fun u huK huW => by
     have : u ∈ K ⊓ (S : Subgroup G) := ⟨huK, hWS huW⟩
-    rwa [inf_S_eq_of_mem_RSet' hΩ hK hRR hRK hRS] at this
+    rwa [TwinThmE.inf_S_eq_of_mem_RSet hΩ hK hRR hRK hRS] at this
   have hmemR' : ∀ u : G, u ∈ K' → u ∈ W → u ∈ R' := fun u huK huW => by
     have : u ∈ K' ⊓ (S : Subgroup G) := ⟨huK, hWS huW⟩
-    rwa [inf_S_eq_of_mem_RSet' hΩ hK'Ω hR' hR'K' hR'S] at this
+    rwa [TwinThmE.inf_S_eq_of_mem_RSet hΩ hK'Ω hR' hR'K' hR'S] at this
   have hRR'2 : IsPGroup 2 ↥(R ⊔ R') := S.isPGroup.to_le (sup_le hRS hR'S)
   have hswap : ∀ {K₀ R₀ : Subgroup G} {u : G}, K₀ ∈ twinSet Ω K → R₀ ∈ RSet Ω → R₀ ≤ K₀ →
       R₀ ≤ (S : Subgroup G) → conjSub t K₀ ≠ K₀ → u ∈ R₀ → u ∈ W → orderOf u = 4 →
@@ -126,7 +128,7 @@ theorem MinCex.goodFourD_of_commute (c : MinCex r Ω K S R W H) {z g t : G}
           · have := conj_mem_conjSub (n := t) hxM
             rwa [htM] at this
           · exact hWt x hxW
-        rcases eq_or_eq_inv_of_orderOf_four_of_cyclic hMW ⟨hxM, hxW⟩ h1
+        rcases eq_or_inv_of_orderOf_four hMW ⟨hxM, hxW⟩ h1
           hx4 (by rw [orderOf_conj_mul_inv_eq, hx4]) with h | h
         · exfalso
           apply hC M hM' hzM x hxM hx4
@@ -157,13 +159,13 @@ theorem MinCex.goodFourD_of_commute (c : MinCex r Ω K S R W H) {z g t : G}
     · obtain ⟨hcycK', u', hu'KW, hu'4⟩ := hfour hK'Ω hR' hR'K' hR'S
       have hKtΩ : conjSub t K' ∈ Ω := hΩ.conjInvariant t K' hK'Ω
       have hJ : conjSub t K' ∈ KPerp Ω K' :=
-        TwinThmE.mem_kPerp_of_twin_gen hΩ hKtΩ hK'Ω (hconjt K' hz') hz'
+        Q3T7M.mem_kPerp_of_twin hΩ hKtΩ hK'Ω (hconjt K' hz') hz'
       exact hswap hK'tw hR' hR'K' hR'S hnK' (hmemR' u' hu'KW.1 hu'KW.2) hu'KW.2 hu'4
         (fun a ha haW ha1 ha2 => hcentW hK'tw hJ hR' hR'K' hR'S (RSet.conj hΩ.conjInvariant hR' t)
           (conjSub_mono hR'K') (TwinThmEW.orb4_conjSub_le_of_mem htS hR'S) a ha haW ha1 ha2)
   · obtain ⟨hcycK, u, huKW, hu4⟩ := hfour hK hRR hRK hRS
     have hKtΩ : conjSub t K ∈ Ω := hΩ.conjInvariant t K hK
-    have hJ : conjSub t K ∈ KPerp Ω K := TwinThmE.mem_kPerp_of_twin_gen hΩ hKtΩ hK (hconjt K hz) hz
+    have hJ : conjSub t K ∈ KPerp Ω K := Q3T7M.mem_kPerp_of_twin hΩ hKtΩ hK (hconjt K hz) hz
     exact hswap hKtw hRR hRK hRS hnK (hmemR u huKW.1 huKW.2) huKW.2 hu4
       (fun a ha haW ha1 ha2 => hcentW hKtw hJ hRR hRK hRS (RSet.conj hΩ.conjInvariant hRR t)
         (conjSub_mono hRK) (TwinThmEW.orb4_conjSub_le_of_mem htS hRS) a ha haW ha1 ha2)

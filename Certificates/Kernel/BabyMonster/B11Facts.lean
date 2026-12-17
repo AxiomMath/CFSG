@@ -34,9 +34,9 @@ theorem wfs : wfMat y = true ∧ wfMat x0 = true ∧ wfMat x1 = true ∧ wfMat x
 
 theorem fact17706 : Fact17706 (sm y) (sm x0) (sm x1) (sm x2) (sm x3) := by
   obtain ⟨wy, w0, w1, w2, w3, wy2, wy4, wy8, w01, w12, w23, w02⟩ := wfs
-  have e2 : sm y * sm y = sm y2 := mul1 wy wy (by bm_strips4 CFSG.KC.BM.B11.c_y2 69)
-  have e4 : sm y2 * sm y2 = sm y4 := mul1 wy2 wy2 (by bm_strips4 CFSG.KC.BM.B11.c_y4 69)
-  have e8 : sm y4 * sm y4 = sm y8 := mul1 wy4 wy4 (by bm_strips4 CFSG.KC.BM.B11.c_y8 69)
+  have e2 : sm y * sm y = sm y2 := E35.mulA wy wy (by bm_strips4 CFSG.KC.BM.B11.c_y2 69)
+  have e4 : sm y2 * sm y2 = sm y4 := E35.mulA wy2 wy2 (by bm_strips4 CFSG.KC.BM.B11.c_y4 69)
+  have e8 : sm y4 * sm y4 = sm y8 := E35.mulA wy4 wy4 (by bm_strips4 CFSG.KC.BM.B11.c_y8 69)
   have h11 : sm y8 * sm y2 * sm y = 1 := by
     have h := stripMat_mul_eq_one (Ws := [y2, y]) (A := y8) (by simp [wy2, wy]) wy8
       (by bm_strips4 CFSG.KC.BM.B11.ord_y11 69)
@@ -44,11 +44,11 @@ theorem fact17706 : Fact17706 (sm y) (sm x0) (sm x1) (sm x2) (sm x3) := by
   have hy11 : sm y ^ 11 = 1 := by
     rw [← h11, ← e8, ← e4, ← e2]
     noncomm_ring
-  have e01 : sm x0 * sm x1 = sm p01 := mul1 w0 w1 (by bm_strips4 CFSG.KC.BM.B11.c_p01 69)
-  have e12 : sm x1 * sm x2 = sm p12 := mul1 w1 w2 (by bm_strips4 CFSG.KC.BM.B11.c_p12 69)
-  have e23 : sm x2 * sm x3 = sm p23 := mul1 w2 w3 (by bm_strips4 CFSG.KC.BM.B11.c_p23 69)
-  have e02 : sm x0 * sm x2 = sm p02 := mul1 w0 w2 (by bm_strips4 CFSG.KC.BM.B11.c_p02 69)
-  have e20 : sm x2 * sm x0 = sm p02 := mul1 w2 w0 (by bm_strips4 CFSG.KC.BM.B11.cm02 69)
+  have e01 : sm x0 * sm x1 = sm p01 := E35.mulA w0 w1 (by bm_strips4 CFSG.KC.BM.B11.c_p01 69)
+  have e12 : sm x1 * sm x2 = sm p12 := E35.mulA w1 w2 (by bm_strips4 CFSG.KC.BM.B11.c_p12 69)
+  have e23 : sm x2 * sm x3 = sm p23 := E35.mulA w2 w3 (by bm_strips4 CFSG.KC.BM.B11.c_p23 69)
+  have e02 : sm x0 * sm x2 = sm p02 := E35.mulA w0 w2 (by bm_strips4 CFSG.KC.BM.B11.c_p02 69)
+  have e20 : sm x2 * sm x0 = sm p02 := E35.mulA w2 w0 (by bm_strips4 CFSG.KC.BM.B11.cm02 69)
   have b01 : sm p01 * sm x0 = sm x1 * sm p01 :=
     eq11 w01 w0 w1 w01 (by bm_strips4 CFSG.KC.BM.B11.br01 69)
   have b12 : sm p12 * sm x1 = sm x2 * sm p12 :=
@@ -61,10 +61,10 @@ theorem fact17706 : Fact17706 (sm y) (sm x0) (sm x1) (sm x2) (sm x3) := by
   have hr2 : (sm p02 - 1).rank = 2048 :=
     rank_sub_one_of_cert (by norm_num) w02 wf_R2 wf_Q2 (by bm_stripsx CFSG.KC.BM.B11.rk2_ 69)
       shape2 ech2
-  refine ⟨hy11, notId_sound wy ne_y1, one1 w0 w0 (by bm_strips4 CFSG.KC.BM.B11.inv_x0 69),
-    one1 w1 w1 (by bm_strips4 CFSG.KC.BM.B11.inv_x1 69),
-    one1 w2 w2 (by bm_strips4 CFSG.KC.BM.B11.inv_x2 69),
-    one1 w3 w3 (by bm_strips4 CFSG.KC.BM.B11.inv_x3 69), ?_, ?_, ?_, e02.trans e20.symm,
+  refine ⟨hy11, notId_sound wy ne_y1, E35.oneA w0 w0 (by bm_strips4 CFSG.KC.BM.B11.inv_x0 69),
+    E35.oneA w1 w1 (by bm_strips4 CFSG.KC.BM.B11.inv_x1 69),
+    E35.oneA w2 w2 (by bm_strips4 CFSG.KC.BM.B11.inv_x2 69),
+    E35.oneA w3 w3 (by bm_strips4 CFSG.KC.BM.B11.inv_x3 69), ?_, ?_, ?_, e02.trans e20.symm,
     eq11 w0 w3 w3 w0 (by bm_strips4 CFSG.KC.BM.B11.cm03 69),
     eq11 w1 w3 w3 w1 (by bm_strips4 CFSG.KC.BM.B11.cm13 69),
     eq11 w0 wy wy w0 (by bm_strips4 CFSG.KC.BM.B11.cy0 69),

@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Groups.PSL2
 public import CFSG.Quasithin.Background.SmithB45MatIndRealize
 public import CFSG.Quasithin.H13.GoldschmidtG52Sec
 public import CFSG.RankThree.PartTwo.KFacts.K71Borel
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -78,7 +79,7 @@ theorem nonempty_mulEquiv_sl2_of_isL2_three {S : Type} [Group S] (h : UC22.IsL2 
 theorem isIrreducible_autRepOfG {U : Type} [CommGroup U] [Finite U] (hU : ∀ u : U, u ^ 2 = 1)
     {S : Subgroup (MulAut U)} {Γ : Type} [Group Γ] (θ : ↥S ≃* Γ) (hirr : IsIrrOn S ⊤ ⊥) :
     (CFSG.Quasithin.B45Mat.Ind.autRepOfG hU θ).IsIrreducible := by
-  obtain ⟨x0, -, hx0⟩ := IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨x0, -, hx0⟩ := exists_mem_notMem_of_lt hirr.1
   have : Nontrivial U := ⟨⟨x0, 1, fun h => hx0 (h ▸ Subgroup.one_mem _)⟩⟩
   have : Nontrivial (CFSG.Quasithin.F2Vec U hU) := inferInstanceAs (Nontrivial (Additive U))
   exact CFSG.Quasithin.H13.A6.G52.isIrreducible_of_forall_submodule _
@@ -250,13 +251,13 @@ theorem rk_eq_six_or_eight_of_isL2_three {U : Type} [CommGroup U] [Finite U]
     have h64 : Nat.card (CFSG.Quasithin.F2Vec U hU) = 2 ^ 6 := by
       rw [Nat.card_congr φ.toEquiv, Nat.card_fun, Nat.card_fin, GaloisField.card 2 3 (by norm_num)]
       norm_num
-    have := CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac.finrank_eq_of_natCard h64
+    have := H13.C1294.finrank_of_natCard h64
     omega
   · omega
   · right
     have hl1 : l = 1 := by omega
     subst hl1
-    have := CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac.finrank_eq_of_natCard hW
+    have := H13.C1294.finrank_of_natCard hW
     omega
 
 theorem exists_card_fixV_eq_two_of_isL2_three {U : Type} [CommGroup U] [Finite U]
@@ -311,7 +312,7 @@ theorem exists_card_fixV_eq_two_of_isL2_three {U : Type} [CommGroup U] [Finite U
     have h64 : Nat.card (CFSG.Quasithin.F2Vec U hU) = 2 ^ 6 := by
       rw [Nat.card_congr φ.toEquiv, Nat.card_fun, Nat.card_fin, hGF]
       norm_num
-    have := CFSG.LocalAnalysis.UniquenessCase.UC22.K147L2Fac.finrank_eq_of_natCard h64
+    have := H13.C1294.finrank_of_natCard h64
     omega
   · omega
   · have hl1 : l = 1 := by omega

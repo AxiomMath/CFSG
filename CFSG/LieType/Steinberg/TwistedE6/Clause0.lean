@@ -5,13 +5,13 @@ public import CFSG.LieType.Steinberg.TwistedE6.Generation
 public import CFSG.LieType.Steinberg.Minuscule.BruhatExtras
 public import CFSG.LieType.Steinberg.Minuscule.ChevExtras
 public import CFSG.LieType.CurtisTits.Perfect
-public import CFSG.LieType.TitsSimplicity
 public import CFSG.Adapters.SpecialLinearPerfect
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate123
+public import CFSG.LieType.TitsSimplicity.Simplicity
 
 public noncomputable section
 
@@ -272,3 +272,24 @@ theorem fixedGroup_isQuasisimple_of_four_le_card (hθ : ∀ c, θ (θ c) = c) [F
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card k hk)
 
 end CFSG.LieType.Steinberg.TwistedE6
+
+end
+
+namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedE6
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.LieType.Steinberg.Minuscule.MinData.Valid
+open CFSG.LieType.CurtisTits
+variable {k : Type} [Field k]
+
+public theorem slRankOne_slLower (a : Fin (Tag.rank .E6)) (c : k) :
+    (slRankOne k a (slLower k c) : e6Data_valid.minGroup k) =
+      e6Data_valid.xm k (-Pi.single a 1) c :=
+  Subtype.ext (Units.ext (by
+    change e6Data_valid.blockOp k a (slLower k c : Matrix (Fin 2) (Fin 2) k) = _
+    rw [slLower_val, e6Data_valid.blockOp_lower]
+    rfl))
+
+end CFSG.LieType.Steinberg.CentralExt.TwistedE6Closed

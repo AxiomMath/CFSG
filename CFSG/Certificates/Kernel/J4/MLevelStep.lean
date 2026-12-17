@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.J4.MLevelSound
 import Mathlib.Tactic.Group
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -26,7 +29,7 @@ theorem pres_Ef (FT : ℕ → ℕ) (S g d0 p0 n0 c0 : ℕ) : Pres d0 n0 (mEfs FT
   · refine ⟨fun h0 => ?_, Or.inr (setD_gen d0 (fDp_lt _))⟩
     subst h0
     change mulF 0 _ = 0
-    rw [mulF_eq, mul12_zero]
+    rw [CFSG.Certificates.J4Chain.mulF_eq, mul12_zero]
 
 theorem pres_Eb (FT : ℕ → ℕ) (S g d0 p0 n0 c0 : ℕ) : Pres d0 n0 (mEbs FT S g (d0, p0, n0, c0)) := by
   rcases brec4 (Y := mEbs FT S g (d0, p0, n0, c0)) rfl with h | ⟨-, h⟩ <;> rw [h]
@@ -34,7 +37,7 @@ theorem pres_Eb (FT : ℕ → ℕ) (S g d0 p0 n0 c0 : ℕ) : Pres d0 n0 (mEbs FT
   · refine ⟨fun h0 => ?_, Or.inr (setD_gen d0 (fD_lt _))⟩
     subst h0
     change mulF 0 _ = 0
-    rw [mulF_eq, mul12_zero]
+    rw [CFSG.Certificates.J4Chain.mulF_eq, mul12_zero]
 
 theorem pres_Tf (FT OT : ℕ → ℕ) (TH S g h PP d0 p0 n0 c0 : ℕ) :
     Pres d0 n0 (mTfs FT OT TH S g h PP (d0, p0, n0, c0)) := by
@@ -43,7 +46,7 @@ theorem pres_Tf (FT OT : ℕ → ℕ) (TH S g h PP d0 p0 n0 c0 : ℕ) :
   · refine ⟨fun h0 => ?_, Or.inr (setD_gen d0 (fDp_lt _))⟩
     subst h0
     change mulF 0 _ = 0
-    rw [mulF_eq, mul12_zero]
+    rw [CFSG.Certificates.J4Chain.mulF_eq, mul12_zero]
 
 theorem pres_Tb (FT OT : ℕ → ℕ) (TH S g h PP RR d0 p0 n0 c0 : ℕ) :
     Pres d0 n0 (mTbs FT OT TH S g h PP RR (d0, p0, n0, c0)) := by
@@ -52,7 +55,7 @@ theorem pres_Tb (FT OT : ℕ → ℕ) (TH S g h PP RR d0 p0 n0 c0 : ℕ) :
   · refine ⟨fun h0 => ?_, Or.inr (setD_gen d0 (fD_lt _))⟩
     subst h0
     change mulF 0 _ = 0
-    rw [mulF_eq, mul12_zero]
+    rw [CFSG.Certificates.J4Chain.mulF_eq, mul12_zero]
 
 section Next
 
@@ -65,16 +68,16 @@ theorem next_Ef (hRK : R / 65536 % 4294967296 = K)
     Next d φ x y t w R W n K D p nn i f (mEfs d.FT S g (D + 65536 * R, p, nn, cur W n i f)) := by
   rcases brec4 (Y := mEfs d.FT S g (D + 65536 * R, p, nn, cur W n i f)) rfl with h | ⟨hc, h⟩
   · exact Or.inl (by rw [h]; rfl)
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, h4⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, h4⟩ := Certificates.J4Chain.andB_iff.1 hc
   obtain ⟨hin, hl⟩ := letAt_lt hW hf hi (beq_eq_true.1 h1) (by decide)
   rw [dK_eq R hD, hRK] at h2
   rw [dD_eq R hD] at h3
   have e3 := beq_eq_true.1 h3
   have e4 := beq_eq_true.1 h4
   have hl' : fv x y t (wLet W i) = 1 := by rw [hl]; exact fv_eps x y t
-  rw [mulF_eq, mulF_eq, setD_eq R hD (fDp_lt _), adv_cur hf hS hin] at h
+  rw [CFSG.Certificates.J4Chain.mulF_eq, CFSG.Certificates.J4Chain.mulF_eq, setD_eq R hD (fDp_lt _), adv_cur hf hS hin] at h
   subst e3
   rcases refS_spec h2 with ⟨hS0, hg⟩ | ⟨hS1, rfl, hc0⟩
   · have hS0' : S = 0 := by omega
@@ -96,16 +99,16 @@ theorem next_Eb (hRK : R / 65536 % 4294967296 = K)
     Next d φ x y t w R W n K D p nn i f (mEbs d.FT S g (D + 65536 * R, p, nn, cur W n i f)) := by
   rcases brec4 (Y := mEbs d.FT S g (D + 65536 * R, p, nn, cur W n i f)) rfl with h | ⟨hc, h⟩
   · exact Or.inl (by rw [h]; rfl)
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, h4⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, h4⟩ := Certificates.J4Chain.andB_iff.1 hc
   obtain ⟨hin, hl⟩ := letAt_lt hW hf hi (beq_eq_true.1 h1) (by decide)
   rw [dK_eq R hD, hRK] at h2
   rw [dD_eq R hD] at h3
   have e3 := beq_eq_true.1 h3
   have e4 := beq_eq_true.1 h4
   have hl' : fv x y t (wLet W i) = 1 := by rw [hl]; exact fv_eps x y t
-  rw [mulF_eq, mulF_eq, setD_eq R hD (fD_lt _), adv_cur hf hS hin] at h
+  rw [CFSG.Certificates.J4Chain.mulF_eq, CFSG.Certificates.J4Chain.mulF_eq, setD_eq R hD (fD_lt _), adv_cur hf hS hin] at h
   subst e3
   rcases refS_spec h2 with ⟨hS0, hg⟩ | ⟨hS1, rfl, hc0⟩
   · have hS0' : S = 0 := by omega
@@ -132,12 +135,12 @@ theorem next_Tf (E : Env d φ x y t TH) (hRK : R / 65536 % 4294967296 = K)
   rcases brec4 (Y := mTfs d.FT d.OT TH S g h PP (D + 65536 * R, p, nn, cur W n i f)) rfl with
     h | ⟨hc, h⟩
   · exact Or.inl (by rw [h]; rfl)
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h4, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h5, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h6, hpt⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h4, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h5, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h6, hpt⟩ := Certificates.J4Chain.andB_iff.1 hc
   obtain ⟨hin, hl⟩ := letAt_lt hW hf hi (beq_eq_true.1 h1) (by decide)
   rw [dK_eq R hD, hRK] at h2
   rw [dD_eq R hD] at h3
@@ -146,7 +149,7 @@ theorem next_Tf (E : Env d φ x y t TH) (hRK : R / 65536 % 4294967296 = K)
   have hO := beq_eq_true.1 h5
   have e6 := beq_eq_true.1 h6
   have hl' : fv x y t (wLet W i) = t := by rw [hl]; exact fv_t x y t
-  rw [mulF_eq, mulF_eq, setD_eq R hD (fDp_lt _), adv_cur hf hS hin] at h
+  rw [CFSG.Certificates.J4Chain.mulF_eq, CFSG.Certificates.J4Chain.mulF_eq, setD_eq R hD (fDp_lt _), adv_cur hf hS hin] at h
   subst e3 e6
   rcases refS_spec h2 with ⟨hS0, hg⟩ | ⟨hS1, rfl, hc0⟩
   · have hS0' : S = 0 := by omega
@@ -172,13 +175,13 @@ theorem next_Tb (E : Env d φ x y t TH) (hRK : R / 65536 % 4294967296 = K)
   rcases brec4 (Y := mTbs d.FT d.OT TH S g h PP RR (D + 65536 * R, p, nn, cur W n i f)) rfl with
     h | ⟨hc, h⟩
   · exact Or.inl (by rw [h]; rfl)
-  obtain ⟨h1, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h2, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h3, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h4, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h5, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h6, hc⟩ := andB_eq_true.1 hc
-  obtain ⟨h7, hpt⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h2, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h3, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h4, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h5, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h6, hc⟩ := Certificates.J4Chain.andB_iff.1 hc
+  obtain ⟨h7, hpt⟩ := Certificates.J4Chain.andB_iff.1 hc
   obtain ⟨hin, hl⟩ := letAt_lt hW hf hi (beq_eq_true.1 h1) (by decide)
   rw [dK_eq R hD, hRK] at h2
   rw [dD_eq R hD] at h3
@@ -187,9 +190,9 @@ theorem next_Tb (E : Env d φ x y t TH) (hRK : R / 65536 % 4294967296 = K)
   have hO := beq_eq_true.1 h5
   have e6 := beq_eq_true.1 h6
   have e7 := beq_eq_true.1 h7
-  rw [mulF_eq] at e7
+  rw [CFSG.Certificates.J4Chain.mulF_eq] at e7
   have hl' : fv x y t (wLet W i) = t := by rw [hl]; exact fv_t x y t
-  rw [mulF_eq, setD_eq R hD (fD_lt _), adv_cur hf hS hin] at h
+  rw [CFSG.Certificates.J4Chain.mulF_eq, setD_eq R hD (fD_lt _), adv_cur hf hS hin] at h
   subst e3 e6 e7
   rcases refS_spec h2 with ⟨hS0, hg⟩ | ⟨hS1, rfl, hc0⟩
   · have hS0' : S = 0 := by omega
@@ -216,7 +219,7 @@ theorem next_Ns (E : Env d φ x y t TH) (hW : W < 256 ^ n) (hD : D < d.ND) (hi :
     Next d φ x y t w R W n K D p nn i f (mNs d.SG e (D + 65536 * R, p, nn, cur W n i f)) := by
   rcases brec4 (Y := mNs d.SG e (D + 65536 * R, p, nn, cur W n i f)) rfl with h | ⟨hc, h⟩
   · exact Or.inl (by rw [h]; rfl)
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 hc
+  obtain ⟨h1, h2⟩ := Certificates.J4Chain.andB_iff.1 hc
   have hm := blt_eq_true.1 h1
   rcases E.seg e with h0 | ⟨hu, hM, hev⟩
   · omega

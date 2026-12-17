@@ -8,6 +8,7 @@ import CFSG.Dihedral.GorensteinWalter.PGL2SquareRange
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassical
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourMapInjective
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -382,7 +383,7 @@ theorem factConfL2_holds :
       exact Nat.le_of_dvd (by positivity) h4
     have hcen : Nat.card (Subgroup.center (P : Subgroup (PSL2 (ZMod p)))) = 2 := by
       rw [Nat.card_congr (Subgroup.centerCongr eP).toEquiv]
-      exact CFSG.Walter.card_center_dihedralGroup hm4
+      exact card_center_dihedral hm4
         (Nat.even_pow.mpr ⟨even_two, by omega⟩)
     have hmemZ : ∀ v (hv : v ∈ V), (∀ t ∈ (P : Subgroup (PSL2 (ZMod p))), v * t = t * v) →
         (⟨v, hVP hv⟩ : ↥(P : Subgroup (PSL2 (ZMod p)))) ∈

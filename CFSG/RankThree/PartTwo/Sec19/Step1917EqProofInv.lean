@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.Statements
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofPar
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -70,17 +72,17 @@ theorem false_of_type2_of_inv [CharP F 2] {p f : ℕ} (hK : Sec4.PiField true p 
   have hMi : g⁻¹ * x⁻¹ * g = Sec4.diagE e⁻¹ * GeneralLinearGroup.scalar (Fin 3) ζ := by
     have : g⁻¹ * x⁻¹ * g = (g⁻¹ * x * g)⁻¹ := by group
     rw [this, hM, _root_.mul_inv_rev, map_inv, inv_inv, diagE_inv, hsc]
-  have t1 := Sec4.trace_inv_conj g x
+  have t1 := trace_inv_conj g x
   rw [hM, Sec4.trace_mul_scalar, Sec4.trace_diagE, h2F, add_zero] at t1
-  have t2 := Sec4.trace_inv_conj g x⁻¹
+  have t2 := trace_inv_conj g x⁻¹
   rw [hMi, Sec4.trace_mul_scalar, Sec4.trace_diagE, h2F, add_zero] at t2
-  have t3 := Sec4.trace_inv_conj t⁻¹ x
+  have t3 := trace_inv_conj t⁻¹ x
   rw [inv_inv, hinv, Matrix.trace_smul, smul_eq_mul] at t3
   have hd := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F).det)
     (congrArg (fun A => g * A * g⁻¹) hM)
   simp only [(show g * (g⁻¹ * x * g) * g⁻¹ = x by group), Units.val_mul, Matrix.det_mul,
     Sec4.coe_diagE, Matrix.det_diagonal, Fin.prod_univ_three] at hd
-  rw [hdet, Sec4.det_scalar_three] at hd
+  rw [hdet, det_scalar_val] at hd
   have hg : (g : Matrix (Fin 3) (Fin 3) F).det * ((g⁻¹ : GL (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F).det = 1 := by
     rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
@@ -145,7 +147,7 @@ theorem toGL_pow_mem_zPi {p f : ℕ} {τ : F} (hτ : τ ^ 3 = 1)
     (hτ1 : τ ≠ 1) {b : Matrix.SpecialLinearGroup (Fin 3) F}
     (hb : b ^ 3 ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F)) :
     Matrix.SpecialLinearGroup.toGL b ^ 3 ∈ Sec4.zPi true 3 (p ^ f) F := by
-  obtain ⟨r, hr3, hr⟩ := Step1911EndProof.exists_scalar_of_mem_center hb
+  obtain ⟨r, hr3, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center hb
   have hr0 : r ≠ 0 := by
     rintro rfl
     norm_num at hr3
@@ -161,24 +163,6 @@ theorem conj_scalar (g : GL (Fin 3) F) (r : F) :
       (g : Matrix (Fin 3) (Fin 3) F) = scalar (Fin 3) r := by
   rw [scalar_apply, ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul,
     ← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem diagTau_entries_ne {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {i j : Fin 3} (hij : i ≠ j) :
-    (![τ, τ ^ 2, 1] : Fin 3 → F) i ≠ ![τ, τ ^ 2, 1] j := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    norm_num at hτ
-  have h2 : τ ^ 2 ≠ 1 := by
-    intro h
-    apply hτ1
-    calc τ = τ ^ 3 * (τ ^ 2)⁻¹ := by field_simp
-      _ = 1 := by rw [hτ, h, inv_one, one_mul]
-  have h12 : τ ≠ τ ^ 2 := by
-    intro h
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [mul_one, ← pow_two]; exact h.symm
-    exact mul_left_cancel₀ hτ0 this
-  fin_cases i <;> fin_cases j <;>
-    simp [h12, h12.symm, h2, hτ1, Ne.symm h2, Ne.symm hτ1] at hij ⊢
 
 theorem conj_eq_diagonal {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x y g : GL (Fin 3) F} (ζ : Fˣ)
     (hD : g⁻¹ * (x * GeneralLinearGroup.scalar (Fin 3) ζ) * g = Sec4.diagTau hτ)
@@ -204,7 +188,7 @@ theorem conj_eq_diagonal {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x y g : 
   · subst hij
     rw [diagonal_apply_eq]
   · rw [diagonal_apply_ne _ hij]
-    exact Sec4.entry_eq_zero_of_commute_diagonal hm (diagTau_entries_ne hτ hτ1 hij)
+    exact Sec4.entry_eq_zero_of_commute_diagonal hm (dZero_entries_ne hτ hτ1 hij)
 
 theorem ksJParInvert :
     ∀ n : ℕ, 1 ≤ n → 2 ^ n % 3 = 1 →
@@ -244,7 +228,7 @@ theorem ksJParInvert :
     have hc1 : ρ (b₁ * b₂ * b₁⁻¹ * b₂⁻¹) = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hBc _ hb₁ _ hb₂]
       group
-    obtain ⟨r, hr3, hr⟩ := Step1911EndProof.exists_scalar_of_mem_center
+    obtain ⟨r, hr3, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center
       ((rhoSL_eq_one_iff _).mp hc1)
     have hAB : (b₁ : Matrix (Fin 3) (Fin 3) F) * b₂ =
         r • ((b₂ : Matrix (Fin 3) (Fin 3) F) * b₁) := by
@@ -281,7 +265,7 @@ theorem ksJParInvert :
       h1 | h2 | h3
     · exact h1
     · exfalso
-      obtain ⟨ν, hν3, hν⟩ := Step1911EndProof.exists_scalar_of_mem_center (hinvc b hb)
+      obtain ⟨ν, hν3, hν⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center (hinvc b hb)
       refine false_of_type2_of_inv hK hq hτ3 hτ1 (t := Matrix.SpecialLinearGroup.toGL th)
         (by simp) h2 hν3 ?_
       have e1 : th * b * th⁻¹ = (th * b * th⁻¹ * b) * b⁻¹ := by group
@@ -332,7 +316,7 @@ theorem ksJParInvert :
     left_ne_zero_of_mul_eq_one (hinvu b hb i)
   have hcubeu : ∀ b ∈ Bh, u b 0 ^ 3 = u b 1 ^ 3 := by
     intro b hb
-    obtain ⟨r, -, hr⟩ := Step1911EndProof.exists_scalar_of_mem_center (hcube b hb)
+    obtain ⟨r, -, hr⟩ := LocalAnalysis.GLTheoremA.S267Z.Lin3.exists_scalar_of_mem_center (hcube b hb)
     have hb2 : b * b ∈ Bh := Bh.mul_mem hb hb
     have hpow : ∀ i, u b i ^ 3 = r := by
       intro i
@@ -348,7 +332,7 @@ theorem ksJParInvert :
     intro c hc h01
     by_contra hcc
     have htr := Sec4.trace_eq_zero_of_type1 hK hq (htype c hc hcc)
-    rw [← Sec4.trace_inv_conj g, ← hN, Matrix.trace_fin_three, ← hu, ← hu, ← hu, h01,
+    rw [← trace_inv_conj g, ← hN, Matrix.trace_fin_three, ← hu, ← hu, ← hu, h01,
       ← two_mul, h2F, zero_mul, zero_add] at htr
     exact hne0 c hc 2 htr
   obtain ⟨sec, hsec⟩ : ∃ sec : projSL 3 F → Matrix.SpecialLinearGroup (Fin 3) F,

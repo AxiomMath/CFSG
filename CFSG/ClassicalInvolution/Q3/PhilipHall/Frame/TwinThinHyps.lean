@@ -114,7 +114,7 @@ theorem isNormalTwoIn_pCore {X : Subgroup G} {w : G}
   have hN := CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 X
     (Subgroup.centralizer ({w} : Set G)) hXw hXn
   have hQC : pCoreOf 2 X ≤ Subgroup.centralizer ({w} : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 X).trans hXw
+    (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 X).trans hXw
   refine ⟨hQC, CFSG.RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2 X, ?_⟩
   intro c hc p hp
   have := hN.conj_mem ⟨p, hQC hp⟩ (Subgroup.mem_subgroupOf.mpr hp) ⟨c, hc⟩
@@ -132,7 +132,7 @@ theorem normalTwo_le_Qz {X Q : Subgroup G} {w : G} (hXw : X ≤ Subgroup.central
     have := hQn x⁻¹ (X.inv_mem hx) _ hy
     simpa [mul_assoc] using this
   have hQP : Q ≤ pCoreOf 2 X :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 Q X hQX hQnorm hQ2
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 Q X hQX hQnorm hQ2
   exact hQP.trans (le_Qz (isNormalTwoIn_pCore hXw hXn))
 
 end Thin

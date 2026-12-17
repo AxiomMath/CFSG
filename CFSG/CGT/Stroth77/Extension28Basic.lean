@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension24
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

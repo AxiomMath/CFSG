@@ -36,7 +36,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 
 import CFSG.LocalAnalysis.StandardType.KGLangTorAGeneric
@@ -52,6 +51,7 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclicLabels
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldLinearLang
 import CFSG.Walter.Bender1970.S2.Inner
 import CFSG.LocalAnalysis.StandardType.GGD4OddCentVocab
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -61,44 +61,6 @@ open CFSG CFSG.Assembly
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
-
-private theorem kgLangS1ALinContAux_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (h : LargeEvenSLGroup (Fin d) K) :
-    TypeA.slKerEquiv d K (MulAut.conjNormal A h) =
-      slConjugation d K A (TypeA.slKerEquiv d K h) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have hc : ∀ h : LargeEvenSLGroup (Fin d) K,
-      Matrix.SpecialLinearGroup.toGL (TypeA.slKerEquiv d K h) = (h : GL (Fin d) K) :=
-    fun h => Units.ext (TypeA.coe_slKerEquiv h)
-  rw [toGL_slConjugation, hc, hc, MulAut.conjNormal_apply]
-
-private theorem kgLangS1ALinContAux_recipeEquiv_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
-      LinearFlag.conjAut d K A (TypeA.recipeEquiv d K x) := by
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [TableB.linConjAut_mk]
-  rw [show (TypeA.recipeEquiv d K) (↑(MulAut.conjNormal A h)) =
-      LinearFlag.proj d K (TypeA.slKerEquiv d K (MulAut.conjNormal A h))
-    from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
-  rw [show (TypeA.recipeEquiv d K) (↑h) = LinearFlag.proj d K (TypeA.slKerEquiv d K h)
-    from TypeA.recipeEquiv_mk h]
-  rw [LinearFlag.conjAut_proj, kgLangS1ALinContAux_slKerEquiv_conjNormal]
-
-private theorem kgLangS1ALinContAux_two_le_div {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
-    (h3 : p = 3 ∨ p = 5) (hsplit : p ∣ 2 ^ n - 1) (hpn : p ∣ n) : 2 ≤ n / p := by
-  have hnne : n ≠ p := by
-    rintro hn'
-    rcases h3 with h3 | h5
-    · subst h3; subst hn'; norm_num at hsplit
-    · subst h5; subst hn'; norm_num at hsplit
-  obtain ⟨k, hk⟩ := hpn
-  have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr (by rintro rfl; simp at hk; omega)
-  have hkne : k ≠ 1 := fun h => hnne (by rw [hk, h, mul_one])
-  rw [Nat.le_div_iff_mul_le hp.pos]
-  calc 2 * p = p * 2 := by ring
-    _ ≤ p * k := Nat.mul_le_mul_left p (by omega)
-    _ = n := hk.symm
 
 theorem kgLangS1A_lin_cont
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenLabel}
@@ -132,7 +94,7 @@ theorem kgLangS1A_lin_cont
     rcases hpr with ⟨rfl, h | h⟩ | ⟨rfl, h⟩ <;> simp [d] <;> omega
   have hp35 : p = 3 ∨ p = 5 := by
     rcases hpr with ⟨h, -⟩ | ⟨h, -⟩ <;> [exact Or.inl h; exact Or.inr h]
-  have hm : 2 ≤ lab.n / p := kgLangS1ALinContAux_two_le_div hp hn hp35 hsplitA hpn
+  have hm : 2 ≤ lab.n / p := ggNbrLangS1LinAux_two_le_div hp hn hp35 hsplitA hpn
   have hsimple : IsSimpleGroup R := LinearFieldFix.isSimpleGroup_proj hd F
   have hna : ∃ a b : R, a * b ≠ b * a := LinearFieldFix.exists_noncomm_proj hd F
   have hinn : GGRawInnField p R I Fd :=
@@ -170,7 +132,7 @@ theorem kgLangS1A_lin_cont
     rw [hκ]
     exact LinearFlag.conjAut_proj g₀ h
   have hSLperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin d) F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hd
+    ClassicalModels.specialLinear_isPerfect_of_three_le hd
   have hSL : commutator (Matrix.SpecialLinearGroup (Fin d) F) = ⊤ :=
     Group.IsPerfect.commutator_eq_top
   have hact : ∀ (β : MulAut K) (Y : MulAut (LinearFlag.projectiveSL d F))

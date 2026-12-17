@@ -19,7 +19,6 @@ import CFSG.RankThree.PartOne.KF.R1Final
 import CFSG.RankThree.PartOne.LSTD.StdFam
 import CFSG.RankThree.PartOne.LSTD.Transport
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-import CFSG.Sporadic.M23.M23Group
 
 public section
 
@@ -43,7 +42,7 @@ theorem torSU_isSolvable {H : Type} [Group H] {E : Type} [Field E] [Finite E]
         ext i j
         fin_cases i
         fin_cases j
-        have h := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU x.2
+        have h := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated x.2
         rw [Matrix.det_fin_one] at h
         simpa using h
       have : Subsingleton ↥(StatedSU 1 (2 ^ 1) E) := ⟨fun a b => by rw [hpos a, hpos b]⟩

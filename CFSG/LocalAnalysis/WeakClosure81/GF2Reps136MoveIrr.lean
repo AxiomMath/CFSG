@@ -2,8 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136MoveB2
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136MoveB3
-public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136MoveC
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Assm
+import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136MoveSimple
 
 public section
 
@@ -22,6 +22,6 @@ theorem case_move_irr (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t 
   obtain ⟨I, hI, hne⟩ := hmove
   have S : Move136 Y t L I := ⟨c, hI, hne⟩
   have hT := move_Tcl hw2 S
-  exact conc_alt3 hw2 c hT (move_sum_of_nat hw2 S hT) (move_trans hw2 S hT)
+  exact conc_alt3 hw2 c hT (move_sum_of_nat hw2 S hT) (w1369_move_trans_aux hw2 S hT)
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

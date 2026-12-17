@@ -22,60 +22,13 @@ namespace Q16Split
 @[expose] noncomputable def y4 : Set (permBar 6) :=
   {0, barInd ({0, 1} : Finset (Fin 6)), barInd ({2, 3} : Finset (Fin 6)), Q16Alt.zBar}
 
-private theorem barInd_add_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
-    barInd A + barInd B = barInd (symmDiff A B) := by
-  unfold barInd
-  rw [← QuotientAddGroup.mk_add]
-  congr 1
-  funext i
-  simp only [Pi.add_apply, indVec, Finset.mem_symmDiff]
-  by_cases hA : i ∈ A <;> by_cases hB : i ∈ B <;> simp [hA, hB]
-  rfl
-
-private theorem barInd_sub_barInd_aux {n : ℕ} (A B : Finset (Fin n)) :
-    barInd A - barInd B = barInd (symmDiff A B) := by
-  have h : barInd B + barInd B = 0 := by
-    rw [barInd_add_barInd_aux, symmDiff_self, Finset.bot_eq_empty, barInd_empty]
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right h, barInd_add_barInd_aux]
-
-private theorem barInd_eq_zero_iff_aux {I : Finset (Fin 6)} :
-    barInd I = 0 ↔ I = ∅ ∨ I = Finset.univ := by
-  rw [← barInd_empty (n := 6), barInd_eq_barInd_iff, Finset.compl_empty]
-
-private theorem barInd_eq_zBar_iff_aux {I : Finset (Fin 6)} :
-    barInd I = Q16Alt.zBar ↔ I = {4, 5} ∨ I = {0, 1, 2, 3} := by
-  rw [Q16Alt.zBar, barInd_eq_barInd_iff, Q16Alt.compl_45]
-
-private theorem exists_barInd_of_mem_range_aux {v : permBar 6}
-    (hv : v ∈ Set.range (heartToBar (n := 6))) :
-    ∃ I : Finset (Fin 6), Even I.card ∧ v = barInd I := by
-  obtain ⟨a, rfl⟩ := hv
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  rw [heartToBar_mk]
-  have hsum : ∑ i, (x : Fin 6 → ZMod 2) i = 0 := by
-    simpa [evenWeight, AddMonoidHom.mem_ker] using x.2
-  obtain ⟨I, hIc, hI⟩ := exists_supp_of_len ((x : Fin 6 → ZMod 2) : permBar 6)
-  refine ⟨I, ?_, hI⟩
-  obtain ⟨k, hk⟩ := even_vecWt_of_sum_eq_zero hsum
-  have hle := vecWt_le (x : Fin 6 → ZMod 2)
-  rw [barLen_mk] at hIc
-  rw [Nat.even_iff]
-  omega
-
-private theorem barInd_mem_range_aux {I : Finset (Fin 6)} (hI : Even I.card) :
-    barInd I ∈ Set.range (heartToBar (n := 6)) := by
-  have key : ∀ I : Finset (Fin 6), Even I.card → ∑ i, indVec I i = 0 := by decide +kernel
-  have hx : indVec I ∈ evenWeight 6 := by
-    simpa [evenWeight, AddMonoidHom.mem_ker] using key I hI
-  exact ⟨((⟨indVec I, hx⟩ : evenWeight 6) : altHeart 6), rfl⟩
-
 private theorem card_fixU_le_of_cover (σ : Perm (Fin 6)) (S : Finset (Finset (Fin 6)))
     (h : ∀ I : Finset (Fin 6), Even I.card → (I.image σ = I ∨ I.image σ = Iᶜ) →
       ∃ J ∈ S, I = J ∨ I = Jᶜ) : Nat.card ↥(Q16Mod.fixU σ) ≤ S.card := by
   have hsub : Q16Mod.fixU σ ⊆ Set.range (fun J : S => barInd (J : Finset (Fin 6))) := by
     intro v hv
     obtain ⟨hvU, hv⟩ := Q16Mod.mem_fixU.1 hv
-    obtain ⟨I, hIe, rfl⟩ := exists_barInd_of_mem_range_aux hvU
+    obtain ⟨I, hIe, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hvU
     rw [barAct_barInd, barInd_eq_barInd_iff] at hv
     obtain ⟨J, hJ, hIJ⟩ := h I hIe hv
     exact ⟨⟨J, hJ⟩, (barInd_eq_barInd_iff.2 hIJ).symm⟩
@@ -241,7 +194,7 @@ theorem barAct_zBar_of_mem_d16 {d : Perm (Fin 6)} (hd : d ∈ d16) :
 
 theorem fix_d16 {v : permBar 6} (hv : v ∈ Set.range (heartToBar (n := 6)))
     (h : ∀ d ∈ d16, barAct d v = v) : v = 0 ∨ v = Q16Alt.zBar := by
-  obtain ⟨I, hIe, rfl⟩ := exists_barInd_of_mem_range_aux hv
+  obtain ⟨I, hIe, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hv
   have h1 := h (swap 0 1) s01_mem_d16
   have h2 := h (swap 0 2 * swap 1 3) r_mem_d16
   have h3 := h (swap 4 5) t_mem_d16
@@ -254,8 +207,8 @@ theorem fix_d16 {v : permBar 6} (hv : v ∈ Set.range (heartToBar (n := 6)))
       (I = ∅ ∨ I = Finset.univ) ∨ (I = {4, 5} ∨ I = {0, 1, 2, 3}) := by
     decide +kernel
   rcases key I hIe h1 h2 h3 with h | h
-  · exact Or.inl (barInd_eq_zero_iff_aux.2 h)
-  · exact Or.inr (barInd_eq_zBar_iff_aux.2 h)
+  · exact Or.inl (Q16Alt.barInd_eq_zero_iff_aux.2 h)
+  · exact Or.inr (Q16Alt.barInd_eq_zBar_iff_aux.2 h)
 
 theorem eq_one_or_t45 {b : Perm (Fin 6)} (hb : b ∈ d16)
     (h : ∀ v ∈ Set.range (heartToBar (n := 6)),
@@ -266,23 +219,23 @@ theorem eq_one_or_t45 {b : Perm (Fin 6)} (hb : b ∈ d16)
       b = 1 ∨ b = t45 := by
     decide +kernel
   refine key b (mem_d16Set hb) fun I hI => ?_
-  have hI' := h (barInd I) (barInd_mem_range_aux hI)
-  rw [barAct_barInd, barInd_sub_barInd_aux] at hI'
+  have hI' := h (barInd I) (Q16Alt.barInd_mem_range_aux hI)
+  rw [barAct_barInd, Q16Alt.barInd_sub_barInd_aux] at hI'
   rcases hI' with h0 | hz
-  · exact Or.inl (barInd_eq_zero_iff_aux.1 h0)
-  · exact Or.inr (barInd_eq_zBar_iff_aux.1 hz)
+  · exact Or.inl (Q16Alt.barInd_eq_zero_iff_aux.1 h0)
+  · exact Or.inr (Q16Alt.barInd_eq_zBar_iff_aux.1 hz)
 
 theorem barAct_t45_sub {v : permBar 6} (hv : v ∈ Set.range (heartToBar (n := 6))) :
     barAct t45 v - v = 0 ∨ barAct t45 v - v = Q16Alt.zBar := by
-  obtain ⟨I, -, rfl⟩ := exists_barInd_of_mem_range_aux hv
+  obtain ⟨I, -, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hv
   have key : ∀ I : Finset (Fin 6),
       (symmDiff (I.image t45) I = ∅ ∨ symmDiff (I.image t45) I = Finset.univ) ∨
         (symmDiff (I.image t45) I = {4, 5} ∨ symmDiff (I.image t45) I = {0, 1, 2, 3}) := by
     decide +kernel
-  rw [barAct_barInd, barInd_sub_barInd_aux]
+  rw [barAct_barInd, Q16Alt.barInd_sub_barInd_aux]
   rcases key I with h | h
-  · exact Or.inl (barInd_eq_zero_iff_aux.2 h)
-  · exact Or.inr (barInd_eq_zBar_iff_aux.2 h)
+  · exact Or.inl (Q16Alt.barInd_eq_zero_iff_aux.2 h)
+  · exact Or.inr (Q16Alt.barInd_eq_zBar_iff_aux.2 h)
 
 theorem card_fixU_t45_le : Nat.card ↥(Q16Mod.fixU t45) ≤ 8 := by
   refine (card_fixU_le_of_cover t45
@@ -325,7 +278,7 @@ theorem y4_subset_range : y4 ⊆ Set.range (heartToBar (n := 6)) := by
   intro v hv
   obtain ⟨J, hJ, rfl⟩ := mem_y4_iff_aux.1 hv
   have key : ∀ J ∈ y4Sets, Even J.card := by decide +kernel
-  exact barInd_mem_range_aux (key J hJ)
+  exact Q16Alt.barInd_mem_range_aux (key J hJ)
 
 theorem ncard_y4 : y4.ncard = 4 := by
   have hy : y4 = barInd '' (↑y4Sets : Set (Finset (Fin 6))) := by
@@ -343,18 +296,18 @@ theorem ncard_y4 : y4.ncard = 4 := by
 
 theorem mem_y4_iff {v : permBar 6} (hv : v ∈ Set.range (heartToBar (n := 6))) :
     v ∈ y4 ↔ ∀ d ∈ d16, barAct d v - v = 0 ∨ barAct d v - v = Q16Alt.zBar := by
-  obtain ⟨I, hIe, rfl⟩ := exists_barInd_of_mem_range_aux hv
+  obtain ⟨I, hIe, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hv
   constructor
   · intro hy d hd
     obtain ⟨J, hJ, hJI⟩ := mem_y4_iff_aux.1 hy
-    rw [← hJI, barAct_barInd, barInd_sub_barInd_aux]
+    rw [← hJI, barAct_barInd, Q16Alt.barInd_sub_barInd_aux]
     have key : ∀ d ∈ d16Set, ∀ J ∈ y4Sets,
         (symmDiff (J.image d) J = ∅ ∨ symmDiff (J.image d) J = Finset.univ) ∨
           (symmDiff (J.image d) J = {4, 5} ∨ symmDiff (J.image d) J = {0, 1, 2, 3}) := by
       decide +kernel
     rcases key d (mem_d16Set hd) J hJ with h | h
-    · exact Or.inl (barInd_eq_zero_iff_aux.2 h)
-    · exact Or.inr (barInd_eq_zBar_iff_aux.2 h)
+    · exact Or.inl (Q16Alt.barInd_eq_zero_iff_aux.2 h)
+    · exact Or.inr (Q16Alt.barInd_eq_zBar_iff_aux.2 h)
   · intro h
     have key : ∀ I : Finset (Fin 6), Even I.card → (∀ d ∈ d16Set,
         (symmDiff (I.image d) I = ∅ ∨ symmDiff (I.image d) I = Finset.univ) ∨
@@ -363,10 +316,10 @@ theorem mem_y4_iff {v : permBar 6} (hv : v ∈ Set.range (heartToBar (n := 6))) 
       decide +kernel
     obtain ⟨J, hJ, hIJ⟩ := key I hIe fun d hd => by
       have hd' := h d (mem_d16_of_mem_d16Set hd)
-      rw [barAct_barInd, barInd_sub_barInd_aux] at hd'
+      rw [barAct_barInd, Q16Alt.barInd_sub_barInd_aux] at hd'
       rcases hd' with h0 | hz
-      · exact Or.inl (barInd_eq_zero_iff_aux.1 h0)
-      · exact Or.inr (barInd_eq_zBar_iff_aux.1 hz)
+      · exact Or.inl (Q16Alt.barInd_eq_zero_iff_aux.1 h0)
+      · exact Or.inr (Q16Alt.barInd_eq_zBar_iff_aux.1 hz)
     exact mem_y4_iff_aux.2 ⟨J, hJ, (barInd_eq_barInd_iff.2 hIJ).symm⟩
 
 theorem barAct_t45_of_mem_y4 {v : permBar 6} (hv : v ∈ y4) : barAct t45 v = v := by
@@ -410,19 +363,19 @@ theorem exists_centralizing {b₁ b₂ : Perm (Fin 6)} (hb₁ : b₁ ∈ b8) (hb
     ∃ c ∈ b8, c ≠ 1 ∧ c ≠ b₁ ∧ c ≠ b₂ ∧ c ≠ b₁ * b₂ ∧
       ∃ u ∈ Set.range (heartToBar (n := 6)),
         u + barAct c v₁ = v₁ + barAct b₁ u ∧ u + barAct c v₂ = v₂ + barAct b₂ u := by
-  obtain ⟨I₁, hI₁e, rfl⟩ := exists_barInd_of_mem_range_aux hv₁
-  obtain ⟨I₂, hI₂e, rfl⟩ := exists_barInd_of_mem_range_aux hv₂
+  obtain ⟨I₁, hI₁e, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hv₁
+  obtain ⟨I₂, hI₂e, rfl⟩ := Q16Alt.exists_barInd_of_mem_range_aux hv₂
   rw [barAct_barInd, barInd_eq_barInd_iff] at e₁ e₂
-  rw [barAct_barInd, barAct_barInd, barInd_add_barInd_aux, barInd_add_barInd_aux,
+  rw [barAct_barInd, barAct_barInd, Q16Alt.barInd_add_barInd_aux, Q16Alt.barInd_add_barInd_aux,
     barInd_eq_barInd_iff] at e
   obtain ⟨c, hc, hc1, hc2, hc3, hc4, K, hKe, hK1, hK2⟩ :=
     centralizing_key b₁ (mem_b8Set hb₁) b₂ (mem_b8Set hb₂) h₁ h₂ h₁₂ I₁ hI₁e e₁ I₂ hI₂e e₂ e
-  refine ⟨c, mem_b8_of_mem_b8Set hc, hc1, hc2, hc3, hc4, barInd K, barInd_mem_range_aux hKe,
+  refine ⟨c, mem_b8_of_mem_b8Set hc, hc1, hc2, hc3, hc4, barInd K, Q16Alt.barInd_mem_range_aux hKe,
     ?_, ?_⟩
-  · rw [barAct_barInd, barAct_barInd, barInd_add_barInd_aux, barInd_add_barInd_aux,
+  · rw [barAct_barInd, barAct_barInd, Q16Alt.barInd_add_barInd_aux, Q16Alt.barInd_add_barInd_aux,
       barInd_eq_barInd_iff]
     exact hK1
-  · rw [barAct_barInd, barAct_barInd, barInd_add_barInd_aux, barInd_add_barInd_aux,
+  · rw [barAct_barInd, barAct_barInd, Q16Alt.barInd_add_barInd_aux, Q16Alt.barInd_add_barInd_aux,
       barInd_eq_barInd_iff]
     exact hK2
 

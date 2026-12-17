@@ -18,7 +18,7 @@ theorem gomiLeviFactorsSL_of_isChevTwo
   obtain ⟨e⟩ := nonempty_mulEquiv_leviM_of_isNodeConnected (F := F) hC
   refine GomiLeviFactor.of_mulEquiv e.symm ?_
   left
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   have hadm : StatedLieAdmissible .PSL (C.ncard + 1) 2 f := by
     refine ⟨Nat.prime_two, hf1, by omega, ?_, ?_⟩
     · intro hcon

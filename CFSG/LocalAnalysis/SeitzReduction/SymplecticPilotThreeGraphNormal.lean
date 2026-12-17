@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinearNormalize
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -67,16 +71,16 @@ theorem exists_mulEquiv_spModelPSL_comp_eq (hm : 2 ≤ m)
   have hθ'app : ∀ y, θ' y = ψ.symm (θ (ψ y)) := fun _ => rfl
   have hθ'2 : θ' ^ 2 = 1 := by rw [sq, hθ', ← map_mul, hθ, map_one]
   have hθ'fix : LieModel (fixedSubgroup θ') .PSp m 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ψ.symm θ) hθfix
   obtain ⟨H, C, hC, hθ'HC⟩ := exists_conjAut_dualAut_normalForm (by omega : 3 ≤ 2 * m)
     (by omega : 1 ≤ f) hF hθ'2 hθE hθ'fix
   have hCJ : C = spBlockSwapGL m F := by
     rcases hC with h1 | ⟨r', hr', hJ⟩
     · exfalso
       have hfix' := hθ'fix
-      rw [hθ'HC, ← LinearPilot.mulAut_congr_eq_mul] at hfix'
+      rw [hθ'HC, ← mulAut_congr_eq] at hfix'
       exact not_lieModel_PSp_fixedSubgroup_dualAut_one (by omega) hF (by omega) (even_two_mul m)
-        h1 (LieType.CurtisTits.lieModel_of_mulEquiv
+        h1 (LieModel.of_mulEquiv
           (fixedSubgroupCongrEquiv (conjAut (2 * m) F H) _).symm hfix')
     · obtain rfl : r' = m := by omega
       exact Units.ext (hJ.trans coe_spBlockSwapGL.symm)
@@ -102,7 +106,7 @@ theorem exists_mulEquiv_spModelPSL_comp_eq (hm : 2 ≤ m)
     rw [hθψ₁]
     exact ψ₁.injective.eq_iff
   have htop : ⁅(⊤ : Subgroup (StatedSp m F)), (⊤ : Subgroup (StatedSp m F))⁆ = ⊤ := by
-    have := isPerfect_statedSp_of_four_le hF4 m
+    have := SymplecticSixCover.isPerfect_statedSp_of_four_le hF4 m
     rw [← _root_.commutator_def]
     exact Group.IsPerfect.commutator_eq_top
   have hperf : ⁅(spModelPSL m F).range.map ψ₁.toMonoidHom,
@@ -195,7 +199,7 @@ theorem exists_normalized_neighbourCore_linearEven_three {f : ℕ}
     exists_surjective_neighbourCore_linearUnitary hset hKc hf (by omega) e htC ht k hX hD
       (Or.inl rfl) h hN
   have hS : LieModel S .PSL (2 * 2) 2 f := hty
-  have hadm : StatedLieAdmissible .PSL (2 * 2) 2 f := F4Pilot.statedLieAdmissible_of_lieModel hS
+  have hadm : StatedLieAdmissible .PSL (2 * 2) 2 f := LieModel.admissible hS
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
@@ -206,9 +210,9 @@ theorem exists_normalized_neighbourCore_linearEven_three {f : ℕ}
   have hαα : α * α = 1 := by rw [hα, ← map_mul, hττ, map_one]
   have hα2 : α ^ 2 = 1 := by rw [_root_.sq]; exact hαα
   have hαo : α ∉ (MulAut.conj : projectiveSL (2 * 2) F →* MulAut _).range :=
-    fun h' => hout ((FixedFourGroup.congr_mem_inner_iff εS τ).1 h')
+    fun h' => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv εS τ).1 h')
   have hαfix : LieModel (fixedSubgroup α) .PSp 2 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
   have hαE : α ∉ semilinearAutGroup (2 * 2) F :=
     not_mem_semilinearAutGroup_of_lieModel_PSp (by omega) hadm.2.1 hF hα2 hαo hαfix
   set ρ' : E →* projectiveSL (2 * 2) F := εS.toMonoidHom.comp ρ with hρ'def
@@ -251,7 +255,7 @@ theorem exists_normalized_neighbourCore_linearEven_three {f : ℕ}
       apply hιDinj
       rw [map_mul, map_mul]
       exact mem_center_iff.1 hz (ιD g)
-    rw [center_statedSp_eq_bot 2] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 2] at hxc
     exact Subgroup.mem_bot.1 hxc
   have hcoreG : perfectCore (E ⊓ centralizer ({t} : Set G)) = modelToG e (complSp K k) := by
     rw [hEdef, hX]

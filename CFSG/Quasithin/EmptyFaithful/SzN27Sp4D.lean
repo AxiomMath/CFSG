@@ -4,13 +4,14 @@ public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4B
 public import CFSG.Quasithin.EmptyFaithful.SzN27Sp4C
 public import CFSG.LocalAnalysis.SteinbergCCSymplecticFourCenterFusion
 public import CFSG.Quasithin.EmptyFaithful.SzN27Cfg
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
 namespace CFSG.Quasithin.SzN27.Sp4
 
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one card_and_isSylowTwoOf_antiUnipotent
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj card_and_isSylowTwoOf_antiUnipotent
   mem_antiUnipotentCenter_iff_central)
 open CFSG.LocalAnalysis.SymplecticFourFusion (centralizer_center_eq)
 open CFSG.QuasithinUnique.Fin257.Sp4
@@ -73,12 +74,6 @@ theorem diag_cube {y : antiSp K} (hup : ∀ i j : Fin 4, j < i → glMat (y : GL
   simp only [e] at h1
   simp [Matrix.mul_apply, Fin.sum_univ_four, h10, h21, h31, h20, h30, h32] at h1
   linear_combination h1
-
-theorem eq_one_of_sq_eq_one {s : K} (h : s ^ 2 = 1) : s = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (s - 1) ^ 2 = 0 := by linear_combination h + (1 - s) * h2
-  have := pow_eq_zero_iff (two_ne_zero) |>.mp this
-  linear_combination this
 
 theorem char_conditions {s t b₀ c₀ b c : K} (hx : b₀ ≠ 0 ∨ c₀ ≠ 0)
     (hxb : s * t * b₀ = b₀) (hxc : s ^ 2 * c₀ = c₀) (hv : s * t * b ≠ b ∨ s ^ 2 * c ≠ c) :
@@ -266,7 +261,7 @@ theorem not_elDataPlus [Finite K] (hK : 4 ≤ Nat.card K)
     by_contra hcon
     push Not at hcon
     obtain ⟨rfl, rfl⟩ := hcon
-    exact hx1 uElt_zero_eq_one
+    exact hx1 LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
   push Not at hynt
   obtain ⟨v, hvV, hne⟩ := hynt
   obtain ⟨b, c, rfl⟩ := hVz hvV
@@ -337,6 +332,6 @@ theorem not_elDataPlus [Finite K] (hK : 4 ≤ Nat.card K)
     have ht2 : (t : K) ^ 2 ≠ 1 := fun h => ht1 (eq_one_of_sq_eq_one h)
     have : ((t : K) ^ 2 - 1) * c₀ = 0 := by linear_combination h6c
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr ht2)
-  exact hx1 (by rw [hb₀, hc₀]; exact uElt_zero_eq_one)
+  exact hx1 (by rw [hb₀, hc₀]; exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one)
 
 end CFSG.Quasithin.SzN27.Sp4

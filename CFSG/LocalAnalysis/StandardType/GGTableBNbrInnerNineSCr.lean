@@ -136,7 +136,7 @@ theorem ggTableBNbrInnerInputOn_typeADvd
   have : CharP K 2 := charP_two_of_card hK
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpn
   refine ⟨K, inferInstance, inferInstance, hK, hQ', l + 1 - 2,
-    TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
+    TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (TypeA.ggTorusLift_sub_two hp hpK (by omega) (TypeA.slHasSections_of_five_le (by omega))),
     ggTorusNbrSCr_of_mulEquiv (TypeA.recipeEquiv (l + 1) K)
       (fun _ hφ => TypeA.congr_recipeEquiv_mem hφ) (hA K (l + 1) p (by omega) hp hpK hpd)⟩

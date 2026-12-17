@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.OmegaPlusActOne
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.LowerOrthOne
 import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthPlusFamData
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -91,24 +92,12 @@ theorem omegaMinusRoot_le_tailQZero (K : Type) [Field K] [Finite K] [CharP K 2] 
   exact mem_tailQZero_of_prodHom_E15 (g := plusRootEmbTwo K A) rfl
     (plusRootEmbTwo_mem_flagStab_E15 A)
 
-private theorem commutator_range_eq_self_E15 {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hG : Group.IsPerfect G) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map f, ← Subgroup.map_commutator,
-    show ⁅(⊤ : Subgroup G), ⊤⁆ = ⊤ from hG.commutator_eq_top]
-
-private theorem isSLn_range_E15 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
-    {H : Type} [Group H] (f : SL(2, K) →* H) (hf : Function.Injective f) :
-    IsSLn ↥f.range 2 n := by
-  refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨(MonoidHom.ofInjective hf).symm.trans
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K)⟩
-
 theorem omegaMinusRoot_le_hinf {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) (b c : K) :
     omegaMinusRoot K b c ≤ Hinf (omegaMinusTailQZero K b c) := by
   refine CFSG.RankThree.PartTwo.Sec18.le_inSubgroup_perfectResidual ?_
     (omegaMinusRoot_le_tailQZero K b c)
-  exact commutator_range_eq_self_E15 (omegaMinusRootHom K b c)
+  exact commutator_range_eq_self_E07 (omegaMinusRootHom K b c)
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK)
 
 theorem isSLn_omegaMinusRoot {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}

@@ -89,7 +89,7 @@ theorem uni_center_coprime
     have hn2 : 2 ≤ n := hd3n hd3'
     have h4 : 4 ≤ 2 ^ n := by
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hn2
+        _ ≤ 2 ^ n := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hn2
     omega
   have hmodel : StatedClassicalModel (UniPSU n d F) .PSU d 2 n :=
     CFSG.StandardType.statedClassicalModel_unitary d n hFcard hadm
@@ -104,7 +104,7 @@ theorem uni_center_coprime
       · have hq : 4 ≤ 2 ^ n ∨ (2 ^ n = 2 ∧ 8 ≤ d) ∨ (2 ^ n = 3 ∧ 6 ≤ d) := by
           left
           calc 4 = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ n := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hn2
+            _ ≤ 2 ^ n := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hn2
         exact center_dvd_of_psu_row hS θ (psu_row (X := UniPSU n d F) (n := d) (p := 2)
           (f := n) hmodel hdodd hq)
       · have hn_eq : n = 1 := by omega

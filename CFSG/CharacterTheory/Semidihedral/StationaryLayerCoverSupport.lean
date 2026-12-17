@@ -6,6 +6,11 @@ public import CFSG.CharacterTheory.Semidihedral.Local.PerfectFullLocalFusion
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupOddCycling
 public import CFSG.CharacterTheory.Semidihedral.LocalPrimeFailureSupport
 public import CFSG.Dihedral.OriginalSylowControl
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -18,15 +23,6 @@ open CFSG.Semidihedral.StationaryOddLocalization
 
 variable {G : Type} [Group G]
 
-theorem isPerfect_of_nonabelian [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    Group.IsPerfect G := by
-  refine ⟨?_⟩
-  rcases (inferInstance : (commutator G).Normal).eq_bot_or_eq_top with h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    have hcomm := isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)
-    exact (hab (hcomm a b)).elim
-  · exact h
-
 theorem exists_fixedFree_normalizer_element [Finite G] [Group.IsPerfect G] {n : ℕ}
     (hn : 4 ≤ n) (S : Sylow 2 G) (f : SemidihedralGroup n ≃* S) (V : Subgroup G)
     (hVS : V ≤ S) [hV : IsKleinFour V] :
@@ -35,7 +31,7 @@ theorem exists_fixedFree_normalizer_element [Finite G] [Group.IsPerfect G] {n : 
   have hrange := ((CFSG.Semidihedral.Local.perfect_semidihedral_full_local_fusion n hn S f).1
     V hVS hV).1
   let c : {x : V // x ≠ 1} ≃ Fin 3 :=
-    Finite.equivFinOfCardEq CFSG.Semidihedral.Local.card_nontrivial
+    Finite.equivFinOfCardEq card_nontrivial
   let ψ : MulAut V ≃* Equiv.Perm (Fin 3) :=
     (MulEquiv.ofBijective _ CFSG.Semidihedral.Local.nontrivialPerm_bijective).trans
       c.permCongrHom
@@ -44,7 +40,7 @@ theorem exists_fixedFree_normalizer_element [Finite G] [Group.IsPerfect G] {n : 
     intro σ x
     change c (CFSG.Semidihedral.Local.nontrivialPerm V σ (c.symm (c x))) = _
     rw [Equiv.symm_apply_apply]
-  obtain ⟨ρ, hρ3, hρ1⟩ := CFSG.Semidihedral.Local.perm_three_exists_cycle
+  obtain ⟨ρ, hρ3, hρ1⟩ := perm_three_exists_cycle
   obtain ⟨y, hy⟩ : ψ.symm ρ ∈ V.normalizerMonoidHom.range := by
     rw [hrange]
     trivial
@@ -110,7 +106,7 @@ theorem exists_mul_mem_normalizer [Finite G] {ell : ℕ} (hell : ell.Prime) {P D
   have h1 : ((d • P₂ : Sylow ell D) : Subgroup D).map D.subtype =
       ((P₂ : Subgroup D).map D.subtype).map (MulAut.conj (d : G)).toMonoidHom := by
     rw [Sylow.coe_subgroup_smul]
-    exact CFSG.Semidihedral.Local.map_subtype_map_conj D (P₂ : Subgroup D) d
+    exact map_conj_map_subtype D (P₂ : Subgroup D) d
   rw [hd, hP₁, hP₂, Subgroup.map_map] at h1
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -150,18 +146,13 @@ theorem mk_mem_center_of_commutator_mem {A : Subgroup G} {t : G} (htA : t ∈ A)
     QuotientGroup.mk_inv, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
   exact h1
 
-theorem le_normalizer_map_pPrimeCore (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (((CFSG.pPrimeCore 2 H).map H.subtype : Subgroup G) : Set G) :=
-  CFSG.SignalizerFunctor.Helpers.characteristic_subgroup_map_normalized H H H.le_normalizer
-    (CFSG.pPrimeCore 2 H)
-
 theorem inf_map_pPrimeCore_le [Finite G] {A K : Subgroup G} (hAK : A ≤ K) :
     A ⊓ (CFSG.pPrimeCore 2 K).map K.subtype ≤ (CFSG.pPrimeCore 2 A).map A.subtype := by
   let X := A ⊓ (CFSG.pPrimeCore 2 K).map K.subtype
   have hXA : X ≤ A := inf_le_left
   have hn : (X.subgroupOf A).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
-      ((le_inf Subgroup.le_normalizer (hAK.trans (le_normalizer_map_pPrimeCore K))).trans
+      ((le_inf Subgroup.le_normalizer (hAK.trans (ComponentClassification.UnbalancedCorr.nested_le_normalizer_map_pPrimeCore K))).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
   have hodd : Nat.Coprime 2 (Nat.card (X.subgroupOf A)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXA).toEquiv]
@@ -173,19 +164,6 @@ theorem inf_map_pPrimeCore_le [Finite G] {A K : Subgroup G} (hAK : A ≤ K) :
   have hmap := Subgroup.map_mono (f := A.subtype) hle
   rwa [Subgroup.map_subgroupOf_eq_of_le hXA] at hmap
 
-theorem exists_mem_normalizer_not_mem [Finite G] {ell : ℕ} [Fact ell.Prime] {Q U : Subgroup G}
-    (hQ : IsPGroup ell Q) (hUQ : U ≤ Q) (hQU : ¬ Q ≤ U) :
-    ∃ x ∈ Q, x ∈ Subgroup.normalizer (U : Set G) ∧ x ∉ U := by
-  have hlt : U.subgroupOf Q < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hQU (Subgroup.subgroupOf_eq_top.mp h)
-  have h := CFSG.LocalAnalysis.ComponentInitial.p_group_normalizer_condition hQ hlt
-  obtain ⟨x, hxN, hxU⟩ := IsConcreteLE.exists_of_lt h
-  have hcomap : (Subgroup.normalizer (U : Set G)).comap Q.subtype =
-      Subgroup.normalizer (U.subgroupOf Q : Set Q) :=
-    Subgroup.comap_normalizer_eq_of_le_range (hUQ.trans_eq Q.range_subtype.symm)
-  rw [← hcomap] at hxN
-  exact ⟨x, x.2, hxN, hxU⟩
-
 theorem centralizer_map_subtype_subgroupOf (C : Subgroup G) (A : Subgroup C) :
     (Subgroup.centralizer ((A.map C.subtype : Subgroup G) : Set G)).subgroupOf C =
       Subgroup.centralizer (A : Set C) := by
@@ -196,12 +174,6 @@ theorem centralizer_map_subtype_subgroupOf (C : Subgroup G) (A : Subgroup C) :
     exact Subtype.ext (h a ⟨a, ha, rfl⟩)
   · rintro h _ ⟨a, ha, rfl⟩
     exact congrArg Subtype.val (h a ha)
-
-theorem mem_normalizer_zpowers_of_inv {t y : G} (h : t * y * t⁻¹ = y⁻¹) :
-    t ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change Subgroup.zpowers (t * y * t⁻¹) = _
-  rw [h, Subgroup.zpowers_inv]
 
 theorem false_of_localized_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.Prime)
     (hellodd : Odd ell) {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G) (f : SemidihedralGroup n ≃* S)
@@ -229,7 +201,7 @@ theorem false_of_localized_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.Pri
   let A := Subgroup.centralizer (PD : Set G)
   let K := Subgroup.normalizer (F : Set G)
   let R := (CFSG.pPrimeCore 2 H).map H.subtype
-  obtain ⟨x, hxQ, hxN, hxPD⟩ := exists_mem_normalizer_not_mem hQp hPDQ hQPD
+  obtain ⟨x, hxQ, hxN, hxPD⟩ := uc22p22f_normalizer_grows hQp hPDQ hQPD
   have hAH : A ≤ H := Subgroup.centralizer_le_normalizer _
   have hVA : V ≤ A :=
     (Subgroup.le_centralizer_iff.mp hDC).trans (Subgroup.centralizer_le hPD.1)
@@ -247,7 +219,7 @@ theorem false_of_localized_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.Pri
     intro a ha
     have hR : a * t * a⁻¹ * t⁻¹ ∈ (CFSG.pPrimeCore 2 K).map K.subtype :=
       CFSG.Semidihedral.LocalPrimeFailure.commutator_mem_of_factor htK
-        (le_normalizer_map_pPrimeCore K) hfacK a (hAK ha)
+        (ComponentClassification.UnbalancedCorr.nested_le_normalizer_map_pPrimeCore K) hfacK a (hAK ha)
     have hA : a * t * a⁻¹ * t⁻¹ ∈ A :=
       A.mul_mem (A.mul_mem (A.mul_mem ha htA) (A.inv_mem ha)) (A.inv_mem htA)
     exact inf_map_pPrimeCore_le hAK ⟨hA, hR⟩
@@ -262,7 +234,7 @@ theorem false_of_localized_fixed_subgroup [Finite G] {ell : ℕ} (hell : ell.Pri
     (le_inf hVQ (hVH.trans Subgroup.le_normalizer)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hP₁R : P₁ ≤ R := hcyc P₁ inf_le_right hP₁odd hVP₁
-  have hHR : H ≤ Subgroup.normalizer (R : Set G) := le_normalizer_map_pPrimeCore H
+  have hHR : H ≤ Subgroup.normalizer (R : Set G) := ComponentClassification.UnbalancedCorr.nested_le_normalizer_map_pPrimeCore H
   have hRcop : Nat.Coprime 2 (Nat.card R) := by
     rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card

@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
 public import CFSG.ClassicalGroups.UnitaryFlag.Triangular
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
+import CFSG.Mathlib.Data.Nat.Choose.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -44,9 +46,6 @@ theorem card_matrix_of_upper (D : Fin r → Set K) (φ : Fin r → Fin r → K �
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_product_filter_lt,
     Fintype.card_fin]
 
-theorem two_mul_choose_two (r : ℕ) : 2 * r.choose 2 = r * (r - 1) := by
-  rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self r).two_dvd]
-
 variable (K) in
 theorem card_isUnitriangular :
     Nat.card {A : Matrix (Fin r) (Fin r) K // IsUnitriangular A} = Nat.card K ^ r.choose 2 := by
@@ -79,7 +78,7 @@ theorem card_add_conjTranspose_eq (h : UnitaryFieldData p f K) {M : Matrix (Fin 
     card_trace_eq h (hM i i)
   rw [Finset.prod_congr rfl fun i _ => hfib i, Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, h.card_eq_sq, ← pow_mul, ← pow_add] at this
-  rw [show r * r = 2 * r.choose 2 + r by rw [two_mul_choose_two]; cases r <;> simp; ring, ← this]
+  rw [show r * r = 2 * r.choose 2 + r by rw [HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two]; cases r <;> simp; ring, ← this]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun C => ?_)
   constructor
   · intro hC
@@ -178,7 +177,7 @@ theorem card_hypUnitriangular_odd (h : UnitaryFieldData p f K) :
 theorem card_hypUnitriangular (h : UnitaryFieldData p f K) (hε : ε ≤ 1) :
     Nat.card (hypUnitriangular h r ε) = (p ^ f) ^ ((2 * r + ε) * (2 * r + ε - 1) / 2) := by
   have hK : Nat.card K ^ r.choose 2 = (p ^ f) ^ (r * (r - 1)) := by
-    rw [h.card_eq_sq, ← pow_mul, two_mul_choose_two]
+    rw [h.card_eq_sq, ← pow_mul, HardMathSupport.Meierfrankenfeld.PSUScalar.two_mul_choose_two]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hε with rfl | rfl
   · rw [card_hypUnitriangular_even, hK, ← pow_add]
     congr 1
@@ -267,7 +266,7 @@ theorem unitary_order_and_Sylow (h : UnitaryFieldData p f K) (hr : 1 ≤ r) (hε
     exact not_dvd_gcd_pow_add_one h _
   have hfact : (Nat.card (hypPSU h r ε)).factorization p =
       (Nat.card (hypSU h r ε)).factorization p := by
-    rw [← hPZ, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+    rw [← hPZ, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hZp, add_zero]
   have hcardU : Nat.card (hypUnitriangular h r ε) = p ^ (Nat.card (hypSU h r ε)).factorization p :=
     by rw [hU, hSp]
@@ -279,3 +278,47 @@ theorem unitary_order_and_Sylow (h : UnitaryFieldData p f K) (hr : 1 ≤ r) (hε
   rw [← hPZ, hZ, Nat.mul_div_cancel _ (Nat.gcd_pos_of_pos_right _ (Nat.succ_pos _))]
 
 end CFSG.ClassicalGroups.UnitaryFlag
+
+end
+
+namespace CFSG.RankThree.PartTwo.KFacts
+open CFSG
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K]
+
+end CFSG.RankThree.PartTwo.KFacts
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+open Matrix
+open CFSG.Open (StatedSU)
+open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
+open CFSG.ClassicalGroups.UnitaryFlag
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
+open Subgroup
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem k330c_card_hypSU_four {p f : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData p f K) :
+    Nat.card (hypSU h 2 0) =
+      (p ^ f) ^ 6 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) * ((p ^ f) ^ 4 - 1) := by
+  have hZ := (card_hypSU h (r := 2) (ε := 0) (by norm_num : 1 ≤ 2 * 2 + 0)).1
+  have hIcc : Finset.Icc 2 (2 * 2 + 0) = {2, 3, 4} := by decide
+  rw [hIcc, Finset.prod_insert (by decide), Finset.prod_insert (by decide),
+    Finset.prod_singleton] at hZ
+  have h2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow 2 (p ^ f) (pow_pos h.prime.pos f)
+  have h3 : 1 ≤ (p ^ f) ^ 3 := Nat.one_le_pow 3 (p ^ f) (pow_pos h.prime.pos f)
+  have h4 : 1 ≤ (p ^ f) ^ 4 := Nat.one_le_pow 4 (p ^ f) (pow_pos h.prime.pos f)
+  apply Nat.cast_injective (R := ℤ)
+  rw [hZ]
+  push_cast
+  rw [Nat.cast_sub h2, Nat.cast_sub h4]
+  push_cast
+  ring
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg

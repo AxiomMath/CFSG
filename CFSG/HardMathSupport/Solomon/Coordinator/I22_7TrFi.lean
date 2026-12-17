@@ -35,11 +35,6 @@ theorem i227m_fi22_facts
   rw [hcard] at hp
   exact absurd hp (by norm_num)
 
-theorem i227m_openKGroup_of_surjective {A B : Type*} [Group A] [Group B]
-    (hA : CFSG.Open.IsKGroup A) (f : A →* B) (hf : Function.Surjective f) :
-    CFSG.Open.IsKGroup B :=
-  hA.of_surjective f hf
-
 theorem i227m_three_le_pRank_of_sylow {K : Type*} [Group K] [Finite K]
     (h5 : 5 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup K)) {P : Subgroup K}
     (hcard : Nat.card P = 3 ^ (Nat.card K).factorization 3) : 3 ≤ CFSG.Open.pRank 3 P := by

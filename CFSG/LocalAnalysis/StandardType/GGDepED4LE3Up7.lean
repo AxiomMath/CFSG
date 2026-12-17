@@ -27,7 +27,7 @@ theorem ggDepED4_false_LE3_L7 (hLoc : GGE6D4TwoNodeLocalInput) (hFix : GGTBFixIn
     (hxL : x ∉ L) (hK3 : GGResLeviSideDatumLE3 p Bs K J) (h7 : Nat.card ↥Bs = 3 ^ 7) : False := by
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hrowSmall, htagD⟩ := hrowL
   have hrow2 : ggRowTwoNode p labJ labX := hrowSmall.1
-  obtain ⟨hrank, hp3, hXtag⟩ := ggQ2s08_ce6_rowD4 hrow2 htagD
+  obtain ⟨hrank, hp3, hXtag⟩ := l05nRL_row_D4 hrow2 htagD
   subst hp3
   have hy : y ∈ Bs := hH.1.2.1.1 hH.2.2.2.2.1.1.2.1
   have hKy : K ≤ Subgroup.centralizer ({y} : Set G) := hH.2.2.2.2.1.1.2.2.2.1

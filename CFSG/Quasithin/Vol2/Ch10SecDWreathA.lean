@@ -47,11 +47,6 @@ theorem wrIota_injective (q : Multiplicative (ZMod 2)) : Function.Injective (wrI
     rw [e, Pi.inv_apply]
     exact (alternatingGroup (Fin 5)).inv_mem (ha.2 q)
 
-theorem zmod2_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd (1 : ZMod 2) := by
-  revert q
-  decide
-
 theorem left_pow_of_right_eq_one {w : SymFiveWrTwo} (hw : w.right = 1) (n : ℕ) :
     (w ^ n).right = 1 ∧ (w ^ n).left = w.left ^ n := by
   induction n with

@@ -45,7 +45,7 @@ theorem flagStab_one_or_two [Finite K] (hK : 4 ≤ Nat.card K) {B : Subgroup (GL
     · rintro _ ⟨e, ⟨s, rfl⟩, rfl⟩ he1 b hb heb
       have hs : s ≠ 0 := by
         rintro rfl
-        exact he1 (by rw [tL_zero', map_one])
+        exact he1 (by rw [G2Q8.tL_zero, map_one])
       obtain ⟨c, g, hc, hbg⟩ := hBG b hb
       rw [mem_flagStab_iff_of_isScalG2 hc hbg]
       have h1 := commute_of_smul hc hbg heb
@@ -61,7 +61,7 @@ theorem flagStab_one_and_two [Finite K] (hK : 4 ≤ Nat.card K) {B : Subgroup (G
     B ≤ Tri.flagStab 6 1 K ⊓ Tri.flagStab 6 2 K := by
   have hUh : ∀ h, (U0 K).map g2Six ≤ Tri.flagStab 6 h K := fun h => by
     rintro _ ⟨u, hu, rfl⟩
-    exact g2Six_mem_flagStab_iff.mpr (U0_le_stabQ h hu)
+    exact g2Six_mem_flagStab_iff.mpr (BK4.U0_le_stabQ h hu)
   rcases flagStab_one_or_two hK hBG hBab hBodd hBU with h1 | h2
   · have h3 : B ≤ Tri.flagStab 6 3 K := fun b hb => by
       obtain ⟨c, g, hc, hbg⟩ := hBG b hb

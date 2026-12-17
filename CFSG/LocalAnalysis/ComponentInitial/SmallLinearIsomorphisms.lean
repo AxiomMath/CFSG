@@ -5,6 +5,8 @@ public import CFSG.Adapters.LinearSmallCatalog
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Blueprint.Catalog
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceFixedCodimensions
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -36,9 +38,6 @@ theorem bijective_of_card_range {A B : Type*} [Group A] [Group B] [Finite A] [Fi
   · rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ hB
 
-theorem card_GL_three_zmod_two : Nat.card (GL (Fin 3) (ZMod 2)) = 168 :=
-  CFSG.ProperTwoGeneratedCore.BinaryThreeSpace.FixedCodim.card_GL3
-
 theorem card_PSL_two_zmod_seven :
     Nat.card (ProjectiveSpecialLinearGroup (Fin 2) (ZMod 7)) = 168 := by
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
@@ -66,34 +65,10 @@ theorem nonempty_GL_three_two_equiv_PSL_two_seven :
   have hfr : f.range = P.map (MonoidHom.fst _ _) := by rw [hf, MonoidHom.range_comp, Subgroup.range_subtype]
   have hgr : g.range = P.map (MonoidHom.snd _ _) := by rw [hg, MonoidHom.range_comp, Subgroup.range_subtype]
   have hfb : Function.Bijective f := bijective_of_card_range f (by rw [hfr, hfst, hP])
-    (by rw [hfr, hfst, card_GL_three_zmod_two])
+    (by rw [hfr, hfst, card_gl32])
   have hgb : Function.Bijective g := bijective_of_card_range g (by rw [hgr, hsnd, hP])
     (by rw [hgr, hsnd, card_PSL_two_zmod_seven])
   exact ⟨(MulEquiv.ofBijective f hfb).symm.trans (MulEquiv.ofBijective g hgb)⟩
-
-theorem center_SL_three_zmod_two_eq_bot :
-    Subgroup.center (SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have key : ∀ s : ZMod 2, s ^ 3 = 1 → s = 1 := by decide
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := key r hr
-  rw [hr1, map_one] at hA'
-  exact Subtype.ext hA'.symm
-
-theorem bijective_toGL_three_zmod_two :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 3) (ZMod 2) →*
-      GL (Fin 3) (ZMod 2)) := by
-  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩
-  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
-    have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det := g.isUnit.map Matrix.detMonoidHom
-    obtain ⟨u, hu⟩ := hu
-    rw [← hu]
-    have : u = 1 := Subsingleton.elim _ _
-    rw [this, Units.val_one]
-  exact ⟨⟨g, hdet⟩, Units.ext rfl⟩
 
 theorem PSL3_two_PSL2_seven_paired_isomorphism (X : Type) [Group X]
     (hX : CFSG.Blueprint.LieModel X .PSL 3 2 1) : CFSG.Blueprint.LieModel X .PSL 2 7 1 := by
@@ -126,3 +101,62 @@ theorem PSL3_two_PSL2_seven_paired_isomorphism (X : Type) [Group X]
   · exact absurd ht (by decide)
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Open.StatedAPI
+
+public theorem statedClassicalModel_psl_two_seven_of_psl_three_two {X : Type} [Group X]
+    (h : StatedClassicalModel X .PSL 3 2 1) : StatedClassicalModel X .PSL 2 7 1 := by
+  have hL : CFSG.Blueprint.LieModel X .PSL 3 2 1 := Or.inl ⟨by decide, h⟩
+  have h7 := CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism X hL
+  rcases h7 with ⟨-, hc⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
+  · exact hc
+  · exact absurd ht (by decide)
+  · exact absurd ht (by decide)
+  · exact absurd ht (by decide)
+
+end CFSG.Open.StatedAPI
+
+namespace CFSG.OddStandard.Seitz77
+open Subgroup
+open CFSG
+open CFSG.Blueprint
+
+public theorem lieModel_of_alt {Y : Type} [Group Y]
+    (e : Y ≃* alternatingGroup (Fin 5)) : LieModel Y .PSL 2 2 2 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hK : Nat.card (GaloisField 2 2) = 2 ^ 2 := GaloisField.card 2 2 (by norm_num)
+  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
+    (GaloisField 2 2) (Or.inl (by rw [hK]; norm_num))
+  exact Or.inl ⟨by decide, ⟨Nat.prime_two, by norm_num, by decide⟩, GaloisField 2 2,
+    inferInstance, inferInstance, hK, ⟨e.trans e5.symm⟩⟩
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SteinbergCE
+open Subgroup
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem statedClassicalModel_PSL_two_seven_of_GL_three_two {J : Type} [Group J]
+    (e : J ≃* GL (Fin 3) (ZMod 2)) : StatedClassicalModel (J ⧸ center J) .PSL 2 7 1 := by
+  have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
+  have hZ : center J = ⊥ := by
+    rw [eq_bot_iff]
+    intro x hx
+    have h1 : e x ∈ center (GL (Fin 3) (ZMod 2)) := by
+      rw [mem_center_iff]
+      intro y
+      obtain ⟨y', rfl⟩ := e.surjective y
+      rw [← map_mul, ← map_mul, (mem_center_iff.mp hx) y']
+    rw [center_GL_three_zmod_two_eq_bot, mem_bot] at h1
+    rw [mem_bot, ← map_eq_one_iff e e.injective, h1]
+  obtain ⟨e₇⟩ := nonempty_GL_three_two_equiv_PSL_two_seven
+  refine ⟨⟨Nat.prime_seven, le_rfl, le_rfl, by decide, by decide⟩, ZMod 7, inferInstance,
+    inferInstance, by rw [Nat.card_zmod, pow_one], ⟨?_⟩⟩
+  exact ((((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e).trans
+    e₇).trans (projectiveSpecialLinearGroupEquivStatedProj 2 (ZMod 7))
+
+end CFSG.LocalAnalysis.ComponentInitial.SteinbergCE

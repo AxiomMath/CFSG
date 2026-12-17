@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscC25V14
 public import CFSG.ClassicalInvolution.AschTight.S19CTop
 public import CFSG.ClassicalInvolution.Asc77.AscT7F2Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -160,7 +163,7 @@ theorem fs_isUniqueInvolution_secImg (hI : IsUniqueInvolution K z) {a : G}
     IsUniqueInvolution (secImg (conjGen (perfectCoreIn K a)) (conjSub c (perfectCoreIn K a)))
       (QuotientGroup.mk' _ ⟨c * ⟨z, hzA⟩ * c⁻¹, le_conjGen ⟨c, rfl⟩
         (fs_isUniqueInvolution_conjSub hI hzA hzKa c).mem⟩) :=
-  isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+  Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
     (isUniqueInvolution_subgroupOf (fs_isUniqueInvolution_conjSub hI hzA hzKa c)
       (le_conjGen ⟨c, rfl⟩))
 
@@ -245,7 +248,7 @@ theorem fs_false_of_le_normalizer (d : TwinCtx p f Ω K K' z) {a : G}
         _ = c₁ * z * c₁⁻¹ * x := by rw [h]
   have hRJ₂ : R₀ ≤ conjSub c₂ K := hRle.trans (Subgroup.map_mono hKaK)
   obtain ⟨V₀, hV, hRV⟩ := IsSylow2In.exists_ge hR2 (le_inf hRJ₂ hRz)
-  have hz₂V : c₂ * z * c₂⁻¹ ∈ V₀ := hRV (mem_of_le_member hI₂ hRJ₂ hR2 (by omega))
+  have hz₂V : c₂ * z * c₂⁻¹ ∈ V₀ := hRV (AscL62.mem_of_uniqueInvolution_of_pGroup hI₂ hRJ₂ hR2 (by omega))
   have hcard : Nat.card R₀ ≤ Nat.card V₀ := Subgroup.card_le_of_le hRV
   rcases Asc77.l6_2 p f d.hp2 d.hq G _ hΩ _ hJ₁ _ hI₁ _ hJ₂ htwin _
     hI₂ V₀ hV hz₂V with ⟨hV1, -⟩ | ⟨hV1, -⟩ | ⟨hV3, -⟩ | ⟨hV4, hVc⟩
@@ -257,10 +260,10 @@ theorem fs_false_of_le_normalizer (d : TwinCtx p f Ω K K' z) {a : G}
     omega
   · obtain ⟨-, -, -, hcyc, -⟩ := hV3
     obtain ⟨x, hx, y, hy, hxy⟩ := hRnc
-    exact hxy (commute_of_isCyclic hcyc (hRV hx) (hRV hy))
+    exact hxy (mul_comm_of_isCyclic hcyc (hRV hx) (hRV hy))
   · have hVJ₂ : V₀ ≤ conjSub c₂ K := hV.1.trans inf_le_left
     have hVN : V₀ ≤ Subgroup.normalizer (conjSub c₁ K : Set G) :=
-      le_normalizer_of_commutator_le (hVc.trans (oddCoreOf_le_self _))
+      late_le_normalizer_of_comm_le (hVc.trans (oddCoreOf_le_self _))
     have hnbr : conjSub c₂ K ∈ omegaNbr Ω (conjSub c₁ K) :=
       ⟨hJ₂, hJne.symm, V₀, hV4, hVJ₂, hVN⟩
     have h1 := omegaNbr_conj hΩ.conjInvariant hnbr c₁⁻¹
@@ -358,7 +361,7 @@ theorem fs_not_dEdgeless_of_swap (d : TwinCtx p f Ω K K' z) {a : G}
   have hne : conjSub c' (perfectCoreIn K a) ≠ perfectCoreIn K a := by
     intro h
     obtain ⟨P, hP, hP1, -⟩ := exists_mem_RSet_ge hM₁
-      (isPGroup_two_bot' (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
+      (isPGroup_two_bot (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
     have h8 := hΩ₀.eight_le_of_mem_RSet d.hp2 hP
     have hP2 : IsPGroup 2 P := hP1.2.1
     have hA2 : IsPGroup 2 (P.map (Subgroup.centralizer ({a} : Set G)).subtype) := hP2.map _

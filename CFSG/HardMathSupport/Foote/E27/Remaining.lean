@@ -46,7 +46,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLine
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlanePureFieldMatrix
 public import CFSG.Quasithin.Background.A318POutCheap
 public import CFSG.Quasithin.Background.C2Seven
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry

@@ -13,20 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem GGTablePRow.eq_of_tag_BC {p : ℕ} {J X : LargeEvenLabel}
-    (hBC : J.tag = .B ∨ J.tag = .C) (h : GGTablePRow p J X) :
-    X = ⟨.C, J.rank + 1, J.n⟩ ∨ (J.rank = 3 ∧ X = ⟨.F4, 0, J.n⟩) := by
-  rcases h with ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
-    ⟨-, -, -, hX⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ |
-    ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩ | ⟨h1, -⟩
-  all_goals first
-    | exact hX
-    | (exfalso
-       rcases hBC with hB | hB <;> rw [hB] at h1 <;> simp at h1)
-    | (exfalso
-       have ht := congrArg LargeEvenLabel.tag h1
-       rcases hBC with hB | hB <;> rw [hB] at ht <;> simp at ht)
-
 theorem ggNbr_hasLabel_C_or_F4 (hTP : GGNbrTablePNbrInputOnL GGRegimeBCL)
     (hRig : GGLabelRigidInput) {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} {y : G} {K : Subgroup G} {m f : ℕ}

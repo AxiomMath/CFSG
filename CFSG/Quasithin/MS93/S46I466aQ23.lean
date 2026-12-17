@@ -59,7 +59,7 @@ theorem ms23_step4 (h : Hyp20 X) (ha : 2 < critDist X) (hC : CentHyp X)
     rw [hβ, ← hkβ, qv_le_normalizer_map_iff]
     exact hAT
   obtain ⟨g, hg, hgc, hgZ⟩ := ms23_step2 X h hb0 ha hC hG hcr hZ hNT hN' (hβ ▸ hδ) hδN
-  rw [map_conj_map_conj] at hgZ
+  rw [Subgroup.map_conj_map_conj] at hgZ
   apply hgZ
   set ε := geo X α' α 2
   have hgα : g • α = α := (mem_stab X).mp hg

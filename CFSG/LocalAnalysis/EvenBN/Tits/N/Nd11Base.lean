@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P2bQ2
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Step08
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P09Reg
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11Ab
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +105,7 @@ theorem C2_facts (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h09 
     rcases hCV a ha haz with h | ⟨v, hv, rfl⟩
     · rw [hVs a h]
       exact one_mem _
-    · rw [P2b.sq_mul_of_comm (hyV v hv), hy2, hVs v hv, mul_one]
+    · rw [mul_mul_self_of_commute (hyV v hv), hy2, hVs v hv, mul_one]
       exact mem_zpowers _
 
 
@@ -126,12 +128,6 @@ theorem mem_P1_iff {x : G} : x ∈ P1 d ↔ x ∈ d.s56P ∧ ∀ w ∈ Pe11 d, w
 theorem Pe_le_P (h49 : d.Thm49Statement) (hd : d.Hyp) : Pe11 d ≤ d.s56P := by
   rw [Pe11_eq_s56Pe11]
   exact hd.s56_Pe11_le_P h49
-
-theorem z0_mem_Pe (h07 : Node07 d) (h08 : Node08 d z₀) : z₀ ∈ Pe11 d := by
-  obtain ⟨y, hy⟩ := h07.1
-  obtain ⟨-, -, -, hgen, -⟩ := h08
-  rw [hgen y hy]
-  exact mem_sup_right (Subgroup.subset_closure (by simp))
 
 theorem F_le_P1 (_h49 : d.Thm49Statement) (hd : d.Hyp) (h08 : Node08 d z₀) : d.F ≤ P1 d := by
   obtain ⟨-, hFPe, -, -, hPel, -⟩ := h08

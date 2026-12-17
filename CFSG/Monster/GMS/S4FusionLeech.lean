@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.GMS.S4FusionBasic
 public import CFSG.Monster.GMS.Leech.Pairs
 public import CFSG.Monster.GMS.Facts.Section4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,13 +70,13 @@ theorem hasNormalTwoCommutator_of_isConj_mul
     [Finite G]
     {a z₀ b z u t s : G} (h : TwoClasses a z₀ b z u) (ht : IsConj a t) (hs : IsConj z₀ s)
     (hts : t * s = s * t) (hmul : IsConj a (t * s)) : HasNormalTwoCommutator t s := by
-  have ht2 : orderOf t = 2 := (orderOf_eq_of_isConj ht).symm.trans h.orderOf_a
+  have ht2 : orderOf t = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five ht).symm.trans h.orderOf_a
   have htQ : t ∈ leechQ s := h.mem_leechQ_of_isConj_mul ht hs hts hmul
   obtain ⟨L⟩ := exists_leechSystem h13 (h.gms s hs)
   have hts' : t ≠ s := by
     rintro rfl
     exact h.not_isConj (ht.trans hs.symm)
-  have hv : L.vec t ≠ 0 := (L.vec_ne_zero_iff htQ).2 ⟨ne_one_of_orderOf ht2, hts'⟩
+  have hv : L.vec t ≠ 0 := (L.vec_ne_zero_iff htQ).2 ⟨fendel_ne_one ht2, hts'⟩
   obtain ⟨v₁, v₂, h1, h2, h12⟩ := exists_pair_bil₀ hv
   obtain ⟨p, hpQ, hpv⟩ := L.vec_surj v₁
   obtain ⟨q, hqQ, hqv⟩ := L.vec_surj v₂
@@ -98,9 +101,9 @@ theorem not_hasNormalTwoCommutator
     {a z₀ b z u t s : G} (h : TwoClasses a z₀ b z u) (ht : IsConj a t) (hs : IsConj a s)
     (hts : t * s = s * t) (hw : IsConj z₀ (t * s)) : ¬ HasNormalTwoCommutator t s := by
   rintro ⟨N, hNle, hNp, hNn, p, hp, q, hq, hpq⟩
-  have ht2 : orderOf t = 2 := (orderOf_eq_of_isConj ht).symm.trans h.orderOf_a
-  have hs2 : orderOf s = 2 := (orderOf_eq_of_isConj hs).symm.trans h.orderOf_a
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf ht2
+  have ht2 : orderOf t = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five ht).symm.trans h.orderOf_a
+  have hs2 : orderOf s = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hs).symm.trans h.orderOf_a
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two ht2
   obtain ⟨w, hwdef⟩ : ∃ w, w = t * s := ⟨_, rfl⟩
   rw [← hwdef] at hw
   have htw : t * w = s := by rw [hwdef, ← mul_assoc, htt, one_mul]
@@ -136,7 +139,7 @@ theorem not_hasNormalTwoCommutator
       rw [L.vec_conj c t htQ]
       exact hcb'
     rcases L.eq_or_eq_mul_z hcQ htQ hvec with e | e
-    · exact ⟨c, (hK' c).mpr (mem_centralizer_singleton_iff_conj.mpr e), rfl⟩
+    · exact ⟨c, (hK' c).mpr (B.CTIB.conj_mem_centralizer_iff.mpr e), rfl⟩
     ·
       obtain ⟨y, hy⟩ := Leech.exists_bil₀_eq (Leech.linearIndependent_fin_one hvt0) ![1]
       obtain ⟨r, hrQ, hrv⟩ := L.vec_surj y
@@ -155,7 +158,7 @@ theorem not_hasNormalTwoCommutator
               group
           _ = r⁻¹ * (r * t * r⁻¹) * r := by rw [e, h2]
           _ = t := by group
-      refine ⟨⟨r, hrC⟩⁻¹ * c, (hK' _).mpr (mem_centralizer_singleton_iff_conj.mpr hc'), ?_⟩
+      refine ⟨⟨r, hrC⟩⁻¹ * c, (hK' _).mpr (B.CTIB.conj_mem_centralizer_iff.mpr hc'), ?_⟩
       have hφr : L.φ ⟨r, hrC⟩ = 1 := (L.φ_ker ⟨r, hrC⟩).2 hrQ
       rw [map_mul, map_inv, hφr, inv_one, one_mul]
   have hcard : Nat.card (co1Stab (L.vec t)) ≤ 2 * Nat.card Hb := by
@@ -188,7 +191,7 @@ theorem not_hasNormalTwoCommutator
   have hc := L.extraspecial.comm p (hQN p hp) q (hQN q hq)
   rw [hpq] at hc
   rcases hc with h1 | h1
-  · exact ne_one_of_orderOf hs2 h1
+  · exact fendel_ne_one hs2 h1
   · rw [h1] at hs
     exact h.not_isConj (hs.trans hw.symm)
 

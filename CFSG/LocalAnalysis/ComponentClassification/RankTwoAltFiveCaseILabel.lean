@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallFactsA6
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseISylow
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -93,10 +95,6 @@ theorem ιP56_eq_of {π : Perm (Fin 5)} {σ : Perm (Fin 6)} (h5 : σ 5 = 5)
   | last => exact (ιP56_five π).trans h5.symm
   | cast i => rw [ιP56_castSucc, h]
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 @[expose] def c013 : A5 := ⟨swap 0 1 * swap 1 3, by decide⟩
 
 theorem ι56_y0 : ι56 y0 = a6c012 := Subtype.ext (ιP56_eq_of (by decide) (by decide))
@@ -111,7 +109,7 @@ variable {A B R T : Subgroup G} (c : CaseICoords A B R T)
 
 theorem psiB_mem_normalizer {a : A5} (ha : ∀ q ∈ (1 :: p0inv), a * q * a⁻¹ ∈ (1 :: p0inv)) :
     ((c.ψB a : B) : G) ∈ B ⊓ normalizer (R : Set G) := by
-  refine ⟨(c.ψB a).2, RankTwoAlt.mem_normalizer_of_conj_le fun r hr => ?_⟩
+  refine ⟨(c.ψB a).2, mem_normalizer_of_forall fun r hr => ?_⟩
   have hrB := c.pair.R_le hr
   rw [c.mem_R_iff hrB] at hr
   have hm : ((c.ψB a : B) : G) * r * ((c.ψB a : B) : G)⁻¹ ∈ B :=
@@ -131,7 +129,7 @@ theorem exists_label (hA6 : Nonempty (c.Hbar ≃* alternatingGroup (Fin 6))) :
   obtain ⟨θ0⟩ := hA6
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup c.Hbar := θ0.isSimpleGroup
-  have hQcard : Nat.card c.Hbar = 360 := by rw [Nat.card_congr θ0.toEquiv, card_alt6]
+  have hQcard : Nat.card c.Hbar = 360 := by rw [Nat.card_congr θ0.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   set Bb := (c.barOf c.B_le_H).range with hBb
   have hBb60 : Nat.card Bb = 60 := c.card_range_B
   have hBbi : Bb.index = 6 := by

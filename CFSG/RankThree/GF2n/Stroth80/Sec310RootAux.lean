@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5OmegaCent
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Count
 public import CFSG.RankThree.GF2n.Stroth80.Sec34TI
 public import CFSG.RankThree.GF2n.Stroth80.Sec310RootFlag
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem Ctx.card_map_LB_ge (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ
   have ht : t ∈ LB M Q B := hs.mem
   have h35all := stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen
   set Y : Subgroup G := V ⊓ QB B with hY
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZY : Z ≤ Y := le_inf hZV (hc.Z_le_QB).1
   have hBY : B ≤ Y := le_inf (hc.B_le_Vt ht) hc.B_le_QB
   have hYQ : Y ≤ Q ⊓ QB B := inf_le_inf_right _ (hc.Vt_le_Q t)
@@ -216,7 +217,7 @@ theorem Ctx.sp_perp_data (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} 
   have hperp := stroth310Perp_of_34 h34 G M Q Z B hc n t hs hnotQB
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   let D := hc.natCommData ht hchi.1 hchi.2
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ :=
@@ -282,7 +283,7 @@ theorem Ctx.omega_singular_flag (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n 
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ := hc.exists_globalRingEquiv ht hK hX φ hφ ψ hψ
   obtain ⟨b₀, hb₀B, hu0, hBiff⟩ := hc.exists_point_of_le hBV ψ h θ hθ
@@ -297,7 +298,7 @@ theorem Ctx.omega_singular_flag (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n 
   let H : (ι → K) → Prop := fun x =>
     ∃ w : ↥(Vt M (LB M Q B) B Z t), (w : G) ∈ Vt M (LB M Q B) B Z t ⊓ QB B ∧ secVec ψ w = x
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy
@@ -368,7 +369,7 @@ theorem Ctx.omega_perp_data (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : �
   have hperp := stroth310Perp_of_34 h34 G M Q Z B hc n t hs hnotQB
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hsing := hc.omega_singular_flag h34 hs hK E hQ h3 hX φ hφ ψ hψ
   let D := hc.natCommData ht hchi.1 hchi.2
   obtain ⟨nn, γ, M₀, h, θ, hθ⟩ := hc.exists_globalRingEquiv ht hK hX φ hφ ψ hψ
@@ -446,10 +447,10 @@ theorem Ctx.omega_points_flag (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : 
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy
@@ -496,9 +497,9 @@ theorem Ctx.root_omega (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t
   have ht : t ∈ LB M Q B := hs.mem
   have hVR := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy

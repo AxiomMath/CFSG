@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeQuot
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +21,7 @@ theorem rankOneNode_sp [Finite F] [CharP F 2] (i : Fin n) :
 
 theorem parabCore_sp [Finite F] [CharP F 2] {Y : Type} [Group Y] [Finite Y]
     (e : Y ≃* StatedProj (StatedSp n F)) (hq4 : 4 ≤ Nat.card F) : ParabCore Y (Nat.card F) :=
-  (borelQuotient_sp e).parabCore hq4 (sub_one_dvd_sq_sub_one _) rankOneNode_sp
+  (borelQuotient_sp e).parabCore hq4 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one _) rankOneNode_sp
 
 theorem parabCore_of_model_psp {Y : Type} [Group Y] [Finite Y] {n f : ℕ}
     (h : StatedClassicalModel Y .PSp n 2 f) (hf : 2 ≤ f) : ParabCore Y (2 ^ f) := by

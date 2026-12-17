@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.StandardType.GGLinearSemisimple
 import CFSG.LocalAnalysis.StandardType.GGTypeAFarRealize
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOddModel
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -65,7 +64,6 @@ import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 import CFSG.Quasithin.Background.A1cModuleCoprime
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3Structure312
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -73,7 +71,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -91,21 +88,14 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
-import Certificates.Certificate8026Base
+import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -217,7 +207,7 @@ theorem ggSecFiveBPerm_original_J_eq_block
     intro hi
     rw [hi, hI0, CFSG.SeitzReduction.SymplecticPilot.blockSpecialLinear_singleton_eq_bot,
       Subgroup.map_bot] at hJi
-    apply LinSemisimple.false_of_isQuasisimple_of_commute hJc.2.2
+    apply RootPlaneA.false_of_isQuasisimple_of_comm hJc.2.2
     intro a ha b hb
     simp only [hJi, Subgroup.mem_bot] at ha hb
     simp [ha, hb]

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.CTP.SpEven
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 import CFSG.ClassicalInvolution.Balance.QNineStandard
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizePieces
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 
 public section
 
@@ -14,13 +16,6 @@ namespace CFSG.ClassicalInvolution.WeakCT
 open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlock shortBlock)
 open scoped MatrixGroups
-
-private theorem spCharts_shortBlock_congr {K : Type} [Field K] {n : ℕ} {i i' j j' : Fin n}
-    (hij : i ≠ j) (hij' : i' ≠ j') (hi : i = i') (hj : j = j') :
-    shortBlock K hij = shortBlock K hij' := by
-  subst hi
-  subst hj
-  exact congrArg (shortBlock K) (Subsingleton.elim hij hij')
 
 private theorem spCharts_comm {r : ℕ} {F : Type} [Field F] {G : Type} [Group G]
     (σ : SL(r + 2, F) →* G) (κ : StatedSp (r + 1) F →* G)
@@ -189,44 +184,6 @@ private theorem spCharts_le_iSup {r : ℕ} {F : Type} [Field F] {G : Type} [Grou
         rfl
       rw [hlong, MonoidHom.map_range, hkl, ← hUlast]
       exact le_iSup U (Fin.last (r + 1))
-
-private theorem spCharts_recog {n f : ℕ} (hadm : StatedLieAdmissible .PSp n 2 f) (hn : 3 ≤ n)
-    {F : Type} [Field F] [Finite F] [CharP F 2] (hF : Nat.card F = 2 ^ f)
-    (hq : 4 ≤ Nat.card F) {G : Type} [Group G] (U : Fin n → Subgroup G)
-    (hcomm : ∀ i j : Fin n, i.val + 1 < j.val → ∀ a ∈ U i, ∀ b ∈ U j, a * b = b * a)
-    (hpair : ∀ i j : Fin n, i.val + 1 = j.val → j.val + 1 < n →
-      ∃ W, LinearBlockStandardPair F W (U i) (U j))
-    (hsp : ∀ i j : Fin n, i.val + 1 = n → j.val + 2 = n →
-      ∃ W, CFSG.ClassicalInvolution.Models.SymplecticPairs.SymplecticBlockStandardPair F W
-        (U i) (U j)) :
-    ∃ Ψ : StatedSp n F →* G, Ψ.ker ≤ Subgroup.center (StatedSp n F) ∧
-      Ψ.range = ⨆ k, U k := by
-  let Ks : Subgroup G := ⨆ k, U k
-  have hUle : ∀ k, U k ≤ Ks := fun k => le_iSup U k
-  obtain ⟨Ψ', hsurj, hker, -⟩ :=
-    CFSG.RankThree.PartOne.CTP.weakCT_symplectic_even hadm hn hF hq
-      (fun k => (U k).subgroupOf Ks)
-      (CFSG.ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
-      (fun i j hij a ha b hb =>
-        Subtype.ext (hcomm i j hij a.1 (Subgroup.mem_subgroupOf.mp ha) b.1
-          (Subgroup.mem_subgroupOf.mp hb)))
-      (fun i j hij hj => by
-        obtain ⟨W, hW⟩ := hpair i j hij hj
-        exact ⟨W.subgroupOf Ks,
-          CFSG.ClassicalInvolution.Models.SymplecticPairs.linearBlockStandardPair_subgroupOf
-            ((CFSG.ClassicalInvolution.Models.SymplecticPairs.linearBlockStandardPair_le_sup
-              hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
-      (fun i j hi hj => by
-        obtain ⟨W, hW⟩ := hsp i j hi hj
-        exact ⟨W.subgroupOf Ks,
-          CFSG.ClassicalInvolution.Models.SymplecticPairs.symplecticBlockStandardPair_subgroupOf
-            ((CFSG.ClassicalInvolution.Models.SymplecticPairs.symplecticBlockStandardPair_le_sup
-              hW).trans (sup_le (hUle i) (hUle j))) hW⟩)
-  refine ⟨Ks.subtype.comp Ψ', ?_, ?_⟩
-  · intro x hx
-    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hsurj, Subgroup.map_top,
-      Subgroup.range_subtype]
 
 theorem weakCT_symplectic_even_of_charts {r f : ℕ} (hr : 1 ≤ r) {F : Type} [Field F] [Finite F]
     [CharP F 2] (hF : Nat.card F = 2 ^ f) (hq : 4 ≤ Nat.card F) {G : Type} [Group G]

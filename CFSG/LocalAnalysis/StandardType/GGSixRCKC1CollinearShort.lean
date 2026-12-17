@@ -232,7 +232,7 @@ private theorem rckPSU_card_rootGroup_ne_two {F : Type} [Field F] [Finite F] [Ch
       · have hEq : CFSG.LieType.Universal.Unitary.weight m a =
             2 • CFSG.LieType.Universal.Unitary.weight m i := by
           rw [← hβw, h]
-        exact CFSG.Timmesfeld.Transvection.ModelRank.weight_ne_two_smul_weight' hi hEq
+        exact Unitary.weight_ne_two_smul_weight hi hEq
       · exact hodd he
     let mid : Fin m := CFSG.LieType.Universal.Unitary.SUExtras.midIdx m hodd
     have hmid : Fin.rev mid = mid := CFSG.LieType.Universal.Unitary.SUExtras.rev_midIdx hodd

@@ -70,21 +70,12 @@ theorem pr_conj {A B C : Nat} {a b : Equiv.Perm (Fin 480)} (hA : PR A a) (hB : P
   rw [← e]
   simp [Equiv.Perm.mul_apply]
 
-theorem okK_valid {P : Nat} (h : okK P = true) : validA 480 (unpack 480 9 P) = true :=
-  validA_ok h
-
 theorem pr_of_ok {P : Nat} (h : okK P = true) : PR P (permOfArr 480 (unpack 480 9 P)) :=
-  prep_of_rep (rep_of_validA (okK_valid h))
+  prep_of_rep (rep_of_validA (validA_ok h))
 
 theorem pr_of_valid {P : Nat} (h : validA 480 (unpack 480 9 P) = true) :
     PR P (permOfArr 480 (unpack 480 9 P)) :=
   prep_of_rep (rep_of_validA h)
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem fld_le (r o m : Nat) : fld(r, o, m) ≤ m := Nat.and_le_right
 
 theorem pr_ipn {P : Nat} {g : Equiv.Perm (Fin 480)} (h : PR P g) {p : Nat} (hp : p < 480) :
     ip P p = (g ⟨p, hp⟩ : Nat) := h ⟨p, hp⟩
@@ -107,10 +98,6 @@ theorem pr_comm {A B : Nat} {a b : Equiv.Perm (Fin 480)} (ha : PR A a) (hb : PR 
   have h := pr_pc ha hb
   rw [e] at h
   exact pr_eq h (pr_pc hb ha)
-
-theorem getD_mem {ws : List (List Nat)} {k : Nat} (hk : k < ws.length) : ws.getD k [] ∈ ws := by
-  rw [List.getD_eq_getElem _ _ hk]
-  exact List.getElem_mem _
 
 theorem E_mem_G {ws : List (List Nat)} {w : List Nat} (hw : w ∈ ws) :
     Om2Facts.E w ∈ Om2Facts.G ws := by
@@ -148,10 +135,10 @@ theorem pr_CC {k : Nat} (hk : k < 5) : PR (CC.G k) (Om2Facts.E (wCc.getD k [])) 
   pr_E (cc_eq hk) (allN_spec kOkC k hk)
 
 theorem tg_mem : ∀ k < 8, ∃ g ∈ Om2Facts.G wT, PR (TG.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [wT_len]; exact hk)), pr_TG hk⟩
+  ⟨_, E_mem_G (Fi22Gen.getD_mem (by rw [wT_len]; exact hk)), pr_TG hk⟩
 
 theorem cc_mem : ∀ k < 5, ∃ g ∈ Om2Facts.G wCc, PR (CC.G k) g := fun k hk =>
-  ⟨_, E_mem_G (getD_mem (by rw [wCc_len]; exact hk)), pr_CC hk⟩
+  ⟨_, E_mem_G (Fi22Gen.getD_mem (by rw [wCc_len]; exact hk)), pr_CC hk⟩
 
 theorem t_sq : Om2Facts.t * Om2Facts.t = 1 := by
   have h := pr_pc pr_t pr_t
@@ -179,7 +166,7 @@ theorem pr_ZTk {k : Nat} (hk0 : k ≠ 0) (hk : k < 4) :
 
 theorem LY_valid {l : Nat} (hl : l < 16) : validA 480 LY[l]! = true := by
   rw [letters_get hl]
-  exact okK_valid (L_ok hl)
+  exact validA_ok (L_ok hl)
 
 theorem E_single {l : Nat} (hl : l < 16) : Om2Facts.E [l] = permOfArr 480 LY[l]! := by
   have h := rep_compA (rep_of_validA (LY_valid hl)) (rep_idA (n := 480))
@@ -199,7 +186,7 @@ theorem E_single_inv {l : Nat} (hl : 8 ≤ l) (hl' : l < 16) :
   rw [e2] at e
   have hr : Rep 480 (unpack 480 9 (L.G l)) (permOfArr 480 (unpack 480 9 (L.G (l - 8))))⁻¹ := by
     rw [e, ← invCand_pinv (L_ok (by omega))]
-    exact rep_inv_of_validA (okK_valid (L_ok (by omega)))
+    exact rep_inv_of_validA (validA_ok (L_ok (by omega)))
   rw [E_single hl', E_single (by omega), letters_get hl', letters_get (by omega)]
   exact permOfArr_eq_of_rep hr
 
@@ -277,7 +264,7 @@ theorem ncard_le_of_pr {s : Set (Equiv.Perm (Fin 480))} {L : List Nat} {T : Nat 
     intro x hx
     obtain ⟨i, hi, hp⟩ := h x hx
     refine ⟨i, by simpa using hi, ?_⟩
-    exact permOfArr_eq_of_rep (fun y => (unpack_get y.2).trans (hp y))
+    exact permOfArr_eq_of_rep (fun y => (SporSch.unpack_getT y.2).trans (hp y))
   calc s.ncard
       ≤ ((fun i => permOfArr 480 (unpack 480 9 (T i))) '' (L.toFinset : Set Nat)).ncard :=
         Set.ncard_le_ncard hsub (Set.toFinite _)
@@ -384,12 +371,12 @@ theorem lcC : ∀ h < 31, ∃ s ∈ Om2Facts.G wCc, PR (BD.LcG h) s ∧ PR (BD.L
 theorem wLet_mem {X XV l : Nat} {x : Equiv.Perm (Fin 480)} (hx : PR X x)
     (hxv : wInv l = true → PR XV x⁻¹) (hl : wLetOK l = true) :
     ∃ g ∈ Cl x, PR (wLet X XV l) g := by
-  have hty : fld(l, 0, 3) ≤ 3 := fld_le _ _ _
+  have hty : fld(l, 0, 3) ≤ 3 := KernelOm1.fld_le _ _ _
   unfold wLetOK at hl
   unfold wInv at hxv
   unfold wLet
-  simp only [strictB_eq] at hl
-  simp only [strictN_eq]
+  simp only [CFSG.KS.PF.strictB_eqP] at hl
+  simp only [CFSG.KS.PF.strictN_eqP]
   generalize fld(l, 2, 127) = k at hl ⊢
   generalize fld(l, 0, 3) = ty at hl hxv hty ⊢
   interval_cases ty
@@ -550,7 +537,7 @@ theorem q8_core {En SQ RT PRw Lg LgI : Nat → Nat} {nE nR nL tt : Nat} {withR :
     have e := (rootOK_sound (allN_spec hrt a ha)).2 h1
     rw [hai] at e
     rw [e] at hz
-    obtain ⟨g, hg, hp⟩ := pr_KG _ (Nat.lt_succ_of_le (fld_le _ _ _))
+    obtain ⟨g, hg, hp⟩ := pr_KG _ (Nat.lt_succ_of_le (KernelOm1.fld_le _ _ _))
     rw [pr_eq hz hp]
     exact hg
   obtain ⟨a, ha, hai⟩ := root hi hx hxx
@@ -609,7 +596,7 @@ theorem orb_tree : ∀ m < 24, ∃ s ∈ Om2Facts.G wT,
     · obtain ⟨par, hpar, k, hk, ea, eb⟩ := h1 hm0
       obtain ⟨s, hs, pa, pb⟩ := ih par hpar (by omega)
       refine ⟨Om2Facts.E (wT.getD k []) * s,
-        mul_mem (E_mem_G (getD_mem (by rw [wT_len]; exact hk))) hs, ?_, ?_⟩
+        mul_mem (E_mem_G (Fi22Gen.getD_mem (by rw [wT_len]; exact hk))) hs, ?_, ?_⟩
       · convert pr_conj (pr_TG hk) pa ea using 1
         group
       · convert pr_conj (pr_TG hk) pb eb using 1
@@ -653,7 +640,7 @@ theorem pr_SG : ∀ m < 8, ∃ u ∈ Om2Facts.S8, PR (BD.SG m) u := by
   · obtain ⟨e, -, -⟩ := h1 hf
     have hk : m / 2 - 1 < 3 := by omega
     exact ⟨_, ⟨wFuse0.getD (m / 2 - 1) [],
-      List.mem_cons_of_mem _ (getD_mem (by rw [wFuse0_len]; exact hk)), v, hv, rfl⟩,
+      List.mem_cons_of_mem _ (Fi22Gen.getD_mem (by rw [wFuse0_len]; exact hk)), v, hv, rfl⟩,
       pr_conj (pr_FU hk) pv e⟩
 
 theorem cen8_fact :
@@ -672,7 +659,7 @@ theorem cen8_fact :
   · rw [h]
     rfl
   · exfalso
-    obtain ⟨v, hvS, pv⟩ := pr_SG _ (Nat.lt_succ_of_le (fld_le _ _ _))
+    obtain ⟨v, hvS, pv⟩ := pr_SG _ (Nat.lt_succ_of_le (KernelOm1.fld_le _ _ _))
     exact pr_ne_comm hp pv hp' hne (Subgroup.mem_centralizer_iff.1 hu'.2 v hvS).symm
 
 theorem pair_fact :
@@ -733,27 +720,6 @@ theorem pair_fact :
     · rw [List.mem_singleton] at ha'
       subst ha'
       exact key 1 (by norm_num) b hb
-
-open Certificates in
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Data in
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Check in
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Facts in
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711 (OmGen.BadElt) in
-theorem certB :
-    (∀ x ∈ G wS0, ∀ y ∈ G wS0, x * x = t → y * y = t → y * x * y⁻¹ = x⁻¹ →
-      (x ∈ R ∧ y ∈ R) ∨ ∃ s ∈ G wT, TwinFail x y s) ∧
-    (∀ x ∈ G wSc, ∀ y ∈ G wSc, x * x = tc → y * y = tc → y * x * y⁻¹ = x⁻¹ →
-      ∃ s ∈ G wCc, TwinFail x y s) ∧
-    24 ≤ {p : Equiv.Perm (Fin 480) × Equiv.Perm (Fin 480) |
-      ∃ s ∈ G wT, p = (s * E wI0 * s⁻¹, s * E wJ0 * s⁻¹)}.ncard ∧
-    Nat.card ↥(G wCR ⊓ Subgroup.centralizer S8) ≤ 8 ∧
-    ({x | x ∈ G wS0 ∧ ¬ OmGen.BadElt (G wT) R (D Zt1) x}.ncard ≤ 8 ∧
-      {x | x ∈ G wP3 ∧ ¬ OmGen.BadElt (G wT) R (D Zt1) x}.ncard ≤ 1 ∧
-      {x | x ∈ G wS0 ∧ ¬ OmGen.BadElt (G wT) R (D Zt4) x}.ncard ≤ 1184 ∧
-      {x | x ∈ G wP3 ∧ ¬ OmGen.BadElt (G wT) R (D Zt4) x}.ncard ≤ 19) ∧
-    (∀ u ∈ G wCR, u * u = 1 → (∃ g ∈ Yg, u = g * t * g⁻¹) → u ∈ Zt4) ∧
-      ∀ w ∈ wFuse0, ∀ a ∈ [wI0, wJ0], ∀ b ∈ [wI0, wJ0], Commute (E w * E a * (E w)⁻¹) (E b) :=
-  ⟨q8T_fact, q8C_fact, orb2_fact, cen8_fact, bad_fact, pair_fact⟩
 
 end CertificateChecks.KernelOm2
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoBaumPower
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -14,10 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.AGLEmbedding.ParabAutIrr
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation toGL_slConjugation)
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (slFieldAut)
-
-private theorem slFieldAut_apply_map {K : Type} [Field K] (τ : K ≃+* K)
-    (u : Matrix.SpecialLinearGroup (Fin 3) K) :
-    slFieldAut (Fin 3) K τ u = SpecialLinearGroup.map τ.toRingHom u := rfl
 
 private theorem exists_pow_mul_inv_mem_of_slConjugation_slFieldAut_unitriangular {K : Type}
     [Field K] [Finite K] [CharP K 2] (P : Matrix.GeneralLinearGroup (Fin 3) K) (σ : K ≃+* K)
@@ -78,7 +76,7 @@ private theorem exists_pow_mul_inv_mem_of_slConjugation_slFieldAut_unitriangular
       exact hx
   have hA : (P : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular :=
     isUpperTriangular_of_normalizes (K := K) (n := 3) (by norm_num) hcP
-  obtain ⟨j, hj⟩ := exists_pow_two_of_ringEquiv σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   refine ⟨2 ^ j, fun b hb => ?_⟩
   rw [normalizer_unitriangular (n := 3) (K := K)] at hb
   have hσb : slFieldAut (Fin 3) K σ b ∈ upperTriangular 3 K := by
@@ -91,7 +89,7 @@ private theorem exists_pow_mul_inv_mem_of_slConjugation_slFieldAut_unitriangular
     ext i
     rw [diagHom_apply, hZ, map_pow, Pi.pow_apply, diagHom_apply]
     change ((y : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i i = _
-    rw [hy, slConjugation_diag hA hσb i, slFieldAut_apply_map σ b]
+    rw [hy, slConjugation_diag hA hσb i, RankThree.PartTwo.Sec6.BThreeCensus.slFieldAut_eq_map σ b]
     simp [hj]
   have hx' : ((⟨y, hyU⟩ * Z⁻¹ : upperTriangular 3 K) :
       SpecialLinearGroup (Fin 3) K) ∈ unitriangular 3 K := by

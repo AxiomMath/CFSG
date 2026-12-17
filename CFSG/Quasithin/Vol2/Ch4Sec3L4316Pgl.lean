@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4316L34
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Excl
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -99,39 +100,6 @@ theorem conj_mem_oPrimeResidualOf_top {H : Type} [Group H] {p : ℕ} (g : H) {x 
     rw [e]
     exact inv_mem ih
 
-theorem card_sup_eq_mul {G : Type} [Group G] [Finite G] {N H : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hinf : N ⊓ H = ⊥) :
-    Nat.card ↥(N ⊔ H) = Nat.card N * Nat.card H := by
-  classical
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left N H hHN
-  have hmem : ∀ p : ↥N × ↥H, (p.1 : G) * p.2 ∈ N ⊔ H := fun p => by
-    have : (p.1 : G) * p.2 ∈ ((N : Set G) * (H : Set G)) := Set.mul_mem_mul p.1.2 p.2.2
-    rw [← hset] at this
-    exact this
-  let f : ↥N × ↥H → ↥(N ⊔ H) := fun p => ⟨(p.1 : G) * p.2, hmem p⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ h
-      have h1 : (a : G) * b = a' * b' := congrArg Subtype.val h
-      have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-        calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-          _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-          _ = b' * (b : G)⁻¹ := by group
-      have h3 : (a' : G)⁻¹ * a ∈ N ⊓ H :=
-        ⟨N.mul_mem (N.inv_mem a'.2) a.2, h2 ▸ H.mul_mem b'.2 (H.inv_mem b.2)⟩
-      rw [hinf, Subgroup.mem_bot] at h3
-      have ha : a = a' := Subtype.ext (inv_mul_eq_one.mp h3).symm
-      subst ha
-      have hb : b = b' := Subtype.ext (mul_left_cancel h1)
-      rw [hb]
-    · rintro ⟨x, hx⟩
-      have : x ∈ ((N : Set G) * (H : Set G)) := by
-        rw [← hset]
-        exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := this
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
-
 end L4316
 
 variable {G : Type} [Group G] [Finite G]
@@ -164,18 +132,18 @@ theorem ker_starImage (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemma
   have hkn : (ψ.ker.map (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ))).Normal :=
     (MonoidHom.normal_ker ψ).map (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ))
       (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
     (ψ.ker.map (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ))) with hc | htop
   · have hk : QuotientGroup.mk' (CFSG.pCore 2 ↥KZ) k ∈ Subgroup.center (ModO2 KZ) :=
       hc ⟨k, h, rfl⟩
     rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hk
-    exact (mem_pCoreOf_iff' k).mpr hk
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mpr hk
   · exfalso
     have hψ1 : ∀ k : ↥KZ, ψ k = 1 := by
       intro k
       obtain ⟨k', hk', hk'e⟩ := htop ▸ Subgroup.mem_top (QuotientGroup.mk' (CFSG.pCore 2 ↥KZ) k)
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hk'e
-      have h1 := hO _ ((mem_pCoreOf_iff' _).mpr hk'e)
+      have h1 := hO _ ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hk'e)
       have e : k = k' * (k'⁻¹ * k) := by group
       rw [e, map_mul, MonoidHom.mem_ker.mp hk', h1, one_mul]
     obtain ⟨a, b, hab⟩ := exists_pair_ne ↥(starImage 3 (KZ.subgroupOf GZ))
@@ -199,7 +167,7 @@ theorem card_starImage (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemm
     rw [hψ₀, MonoidHom.range_comp, Subgroup.inclusion_range]
   have hker : ψ₀.ker = CFSG.pCore 2 ↥KZ := by
     ext k
-    rw [MonoidHom.mem_ker, ← mem_pCoreOf_iff' k]
+    rw [MonoidHom.mem_ker, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k]
     exact s.ker_starImage h135 hR hC h36 h37 h38 h39 hSK hZ k
   rw [← hrange, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ₀).toEquiv,
     Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hker).toEquiv]
@@ -406,7 +374,7 @@ theorem exists_alpha_of (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     exact s.Y_faithful hwY fun z hz => by
       rw [(Subgroup.mem_centralizer_iff.mp (s.KZ_cent hwK) z hz).symm, mul_inv_cancel_right]
   have hcardΓ : Nat.card ↥Γ = Nat.card ↥KZ * 3 := by
-    rw [L4316.card_sup_eq_mul hYN hinf, s.card_Y, hm]
+    rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hYN hinf, s.card_Y, hm]
     norm_num
   have hcardKZ : Nat.card ↥KZ = 20160 * Nat.card ↥(pCoreOf 2 KZ) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥KZ)

@@ -13,7 +13,7 @@ open CFSG.CosetTable CFSG.KC.MiscCoset CFSG.EvenSmallLie.OmegaEight.Cover
 
 theorem pres3006 : (genSub {r | r ∈ rels.map FreeGroup.mk} (subsetOf 4 [0, 1, 2])).FiniteIndex ∧
     (genSub {r | r ∈ rels.map FreeGroup.mk} (subsetOf 4 [0, 1, 2])).index ≤ 120 := by
-  have h := CertificateChecks.KernelMiscCoset.XO8R.t1
+  have h := CFSG.KBRoute.XO8R.t1
   unfold CFSG.KBRoute.XO8R.T1.ok at h
   exact genSub_index_le_of_tableOk rels (by decide +kernel) h (by decide) CFSG.KBRoute.XO8R.top _
     (by decide +kernel)
@@ -21,7 +21,7 @@ theorem pres3006 : (genSub {r | r ∈ rels.map FreeGroup.mk} (subsetOf 4 [0, 1, 
 theorem cover3006 :
     (genSub {r | r ∈ coverWs.map FreeGroup.mk} (subsetOf 4 [0, 1, 2])).FiniteIndex ∧
       (genSub {r | r ∈ coverWs.map FreeGroup.mk} (subsetOf 4 [0, 1, 2])).index ≤ 240 := by
-  have h := CertificateChecks.KernelMiscCoset.XO8C.t1
+  have h := CFSG.KBRoute.XO8C.t1
   unfold CFSG.KBRoute.XO8C.T1.ok at h
   exact genSub_index_le_of_tableOk coverWs (by decide +kernel) h (by decide) CFSG.KBRoute.XO8C.top _
     (by decide +kernel)

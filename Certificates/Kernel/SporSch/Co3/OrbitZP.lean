@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.SporSch.Co3.OrbitZ
 public import CFSG.Certificates.Kernel.SporSch.SetReplayProof
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -24,7 +25,7 @@ theorem facts : translatesOK co3OrigArrs co3IzNat co3OrbitZ.1 co3OrbitZ.2.1 co3O
     keysSortedOK co3OrbitZ.1 = true ∧ co3OrbitZ.1.size = 170775 := by
   have hc : co3ChainArrs.size = 14 := Co3C.binds.2.2.2.1
   refine SRP.setReplay_proved ⟨by simp [co3OrigArrs, hc], fun k hk => ?_⟩ replay
-  rw [co3OrigArrs, Co3OrbZ.extract_get hk (by omega), Co3C.binds.2.2.2.2.1 k (by omega),
+  rw [co3OrigArrs, CFSG.extract_get hk (by omega), Co3C.binds.2.2.2.2.1 k (by omega),
     Nat.eq_of_beq_eq_true (allN_spec Co3OrbZ.gens k hk)]
 
 end CertificateChecks.KernelSporSch.Co3OrbZP

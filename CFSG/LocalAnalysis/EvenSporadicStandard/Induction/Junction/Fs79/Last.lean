@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.De
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.GroupLemmas
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Stage3Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.General
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -13,23 +17,12 @@ open Subgroup CFSG.EvenSporadicStandard.Induction CFSG.EvenSporadicStandard.Solo
 
 variable {H : Type} [Group H]
 
-theorem map_subtype_map_conj_subgroupOf {Y K : Subgroup H} (hKY : K ≤ Y) (g : ↥Y) :
-    ((K.subgroupOf Y).map (MulAut.conj g).toMonoidHom).map Y.subtype =
-      K.map (MulAut.conj (g : H)).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    exact ⟨y, hy, by simp [MulAut.conj_apply]⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, ⟨⟨y, hKY hy⟩, hy, rfl⟩, by simp [MulAut.conj_apply]⟩
-
 theorem stdBare_subgroupOf_of_stdBare [Finite H] {Y M : Subgroup H} (hMY : M ≤ Y)
     (h : StdBare M) : StdBare (M.subgroupOf Y) := by
   refine ⟨fun g hbot => ?_, fun g hg => ?_⟩
   · apply h.1 (g : H)
     have h1 := congrArg (Subgroup.map Y.subtype) hbot
-    rw [Subgroup.map_commutator, Subgroup.map_bot, map_subtype_map_conj_subgroupOf hMY,
+    rw [Subgroup.map_commutator, Subgroup.map_bot, LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hMY,
       Subgroup.map_subgroupOf_eq_of_le hMY] at h1
     exact h1
   · have hgH : (g : H) ∉ normalizer (M : Set H) := by
@@ -78,12 +71,12 @@ variable [Finite H]
 theorem last_link {N M : Subgroup H} {t : H} (hN : FStarSimple N)
     (hperf : ∀ P : Subgroup H, ⁅P, P⁆ = P → P ≤ N) (ht : orderOf t = 2)
     (hM : IsCompIn M (centralizer ({t} : Set H))) (hstd : StdBare M) : LConn M N := by
-  have htt : t * t = 1 := Solomon78.mul_self_eq_one_of_orderOf_eq_two ht
-  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_two ht
+  have htt : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
+  have hts : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_two ht
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hbot : IsPGroup 2 ↥(⊥ : Subgroup H) := IsPGroup.of_card (n := 0) (by simp)
   have hMt : IsCompIn M (centralizer ((zpowers t : Subgroup H) : Set H)) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact hM
   have hMq := hM.isQuasisimple
   have hMN : M ≤ N := hperf M (Subgroup.isPerfect_iff.1 hMq.1)
@@ -100,10 +93,10 @@ theorem last_link {N M : Subgroup H} {t : H} (hN : FStarSimple N)
   have htN : t ∈ normalizer (N : Set H) := by
     rw [Subgroup.normalizer_eq_top_iff.2 hN.normal]
     exact mem_top _
-  have hNt : N.map (MulAut.conj t).toMonoidHom = N := Solomon78.mem_normalizer_iff_map_conj_eq.1 htN
+  have hNt : N.map (MulAut.conj t).toMonoidHom = N := sz32b_mem_normalizer_iff_map.1 htN
   have hlayer : layerIn (centralizer ((⊥ : Subgroup H) : Set H)) = N :=
     le_antisymm (layerIn_le_iff.2 fun E hE => (hN.eq_of_isCompIn_bot hE).le)
-      (le_layerIn_of_isCompIn hNcomp)
+      (ThmU.IsCompIn.le_layerIn hNcomp)
   have hconj : conjClosure M N = N := by
     refine le_antisymm (conjClosure_le_of_le_normalizer hMN Subgroup.le_normalizer) ?_
     have hCN : conjClosure M N ≤ N := conjClosure_le_of_le_normalizer hMN Subgroup.le_normalizer

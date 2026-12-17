@@ -90,10 +90,10 @@ private lemma qtwoDU5_finish_pop {p : ℕ} {B Bs X : Subgroup G} {K : Type} [Fie
       (ggRankOneIn X Bs r) (ggRankOneIn X Bs r') := by
   have hW := ggQTwoDUnit_stdPair ψ h.ker (by omega : 3 ≤ n) hxy hyz hxz
   have e1 : (ggSuPairBlock K 2 1 n x y).map ψ = ggRankOneIn X Bs r := by
-    rw [ggMUP1_suPairBlock_congr (K := K) (p := 2) (f := 1) (n := n)
+    rw [ggPhanNSAPairAux_suPairBlock_congr (K := K) (p := 2) (f := 1) (n := n)
       (a := x) (b := y) (c := a₁) (d := b₁) hxy_eq.symm, ← hrS]
   have e2 : (ggSuPairBlock K 2 1 n y z).map ψ = ggRankOneIn X Bs r' := by
-    rw [ggMUP1_suPairBlock_congr (K := K) (p := 2) (f := 1) (n := n)
+    rw [ggPhanNSAPairAux_suPairBlock_congr (K := K) (p := 2) (f := 1) (n := n)
       (a := y) (b := z) (c := c₁) (d := d₁) hyz_eq.symm, ← hr'S]
   rw [← hrank, e1, e2] at hW
   refine ggPhanNSAPairAux_stdPair_of_card (K := K) (f := 1) (K' := GaloisField 2 2)
@@ -122,8 +122,8 @@ theorem ggQTwoDUnit_pair_of_position {p : ℕ} {B Bs X : Subgroup G} {K : Type} 
     UnitaryBlockStandardPair (GaloisField 2 2) 2 1 (ggRankTwoIn X Bs r r')
       (ggRankOneIn X Bs r) (ggRankOneIn X Bs r') := by
   classical
-  obtain ⟨a₁, b₁, hab₁, hr_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hεrefl hrA hr
-  obtain ⟨c₁, d₁, hcd₁, hr'_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hεrefl hrA' hr'
+  obtain ⟨a₁, b₁, hab₁, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hεrefl hrA hr
+  obtain ⟨c₁, d₁, hcd₁, hr'_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hεrefl hrA' hr'
   have hrS : ggRankOneIn X Bs r = (ggSuPairBlock K 2 f n a₁ b₁).map ψ := by
     rw [hr_eq]; exact hεlevi a₁ b₁ hab₁
   have hr'S : ggRankOneIn X Bs r' = (ggSuPairBlock K 2 f n c₁ d₁).map ψ := by
@@ -138,7 +138,7 @@ theorem ggQTwoDUnit_pair_of_position {p : ℕ} {B Bs X : Subgroup G} {K : Type} 
     rw [← hr_eq, ← hr'_eq] at h3
     exact h3
   obtain ⟨x, y, z, hxy, hyz, hxz, hxy_eq, hyz_eq⟩ :=
-    ggMUP1_share3 hab₁ hcd₁ hnc_swap
+    ggPhanNSAPairAux_share3 hab₁ hcd₁ hnc_swap
   have h6' : Nat.card ↥((ggSuPairBlock K 2 f n a₁ b₁).map ψ) = 6 := by
     rw [← hrS]; exact h6
   have hf : f = 1 := ggQTwoDUnit_f_eq_one h hab₁ h6'

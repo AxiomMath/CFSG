@@ -32,14 +32,6 @@ private theorem c23a_exists_sl3_of_bijective (φ : (Fin 3 → ZMod 2) →+ (Fin 
   rw [Matrix.smul_eq_mulVec]
   exact hM x
 
-private theorem c23a_sl3_eq_of_smul {A B : SL3F2}
-    (h : ∀ x : Fin 3 → ZMod 2, A • x = B • x) : A = B := by
-  apply Subtype.ext
-  ext i j
-  have hb := congrArg (fun v : Fin 3 → ZMod 2 => v i) (h (Pi.single j 1))
-  simpa [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec,
-    Matrix.mulVec_single_one] using hb
-
 theorem c23a_normalizer_act [Finite V] {L : Subgroup (MulAut V)} {E Z : Subgroup V}
     (h : C23ABlock L E Z) {g : MulAut V} (hgL : g ∈ Subgroup.normalizer (L : Set (MulAut V)))
     (hgE : ∀ e ∈ E, g e ∈ E) : ∃ l ∈ L, ∀ e ∈ E, g e = l e := by

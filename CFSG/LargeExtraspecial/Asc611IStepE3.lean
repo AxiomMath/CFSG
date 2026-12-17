@@ -47,16 +47,16 @@ variable {U : Subgroup (PG m)}
 theorem herm_shift_symm {k : SUid frob m} (hkN : ∀ x, invN e (k • x) = invN e x)
     (hperp : ∀ x b, invN e b = 0 → herm frob (k • x + x) b = 0) (x y : Fin m → K) :
     herm frob x (k • y + y) = herm frob (k • x + x) y := by
-  have hkN' : ∀ x, invN e (k • x + x) = 0 := fun x => by rw [invN_add, hkN, vec_add_self]
+  have hkN' : ∀ x, invN e (k • x + x) = 0 := fun x => by rw [invN_add, hkN, Classification.O2Mod.vadd_self]
   have h1 : herm frob (k • x) (k • y) = herm frob x y := herm_smul_smul frob k x y
   have hS : herm frob (k • x + x) (k • y + y) = 0 :=
     herm_eq_zero_comm frob frob_frob (hperp y _ (hkN' x))
   set Sx := k • x + x with hSx
   set Sy := k • y + y with hSy
   have hkx : k • x = x + Sx := by
-    rw [hSx, add_comm (k • x) x, ← add_assoc, vec_add_self, zero_add]
+    rw [hSx, add_comm (k • x) x, ← add_assoc, Classification.O2Mod.vadd_self, zero_add]
   have hky : k • y = y + Sy := by
-    rw [hSy, add_comm (k • y) y, ← add_assoc, vec_add_self, zero_add]
+    rw [hSy, add_comm (k • y) y, ← add_assoc, Classification.O2Mod.vadd_self, zero_add]
   clear_value Sx Sy
   rw [hkx, hky, herm_add_left, herm_add_right, herm_add_right, hS, add_zero] at h1
   linear_combination h1 - herm frob Sx y * two_eq_zero
@@ -76,9 +76,9 @@ theorem false_of_rank_two_hp (S : Setup e U) {k : SUid frob m}
   have hsa := herm_shift_symm hkN hperp
   have hq01 : ∀ y : Fin m → K, herm frob (q₀ + q₁) (k • y + y) = herm frob q₁ (invN e y) := by
     intro y
-    have hv : invN e (q₀ + q₁ + a) = 0 := by rw [invN_add, ha_eq, vec_add_self]
+    have hv : invN e (q₀ + q₁ + a) = 0 := by rw [invN_add, ha_eq, Classification.O2Mod.vadd_self]
     have : q₀ + q₁ = a + (q₀ + q₁ + a) := by
-      rw [add_comm a, add_assoc, vec_add_self, add_zero]
+      rw [add_comm a, add_assoc, Classification.O2Mod.vadd_self, add_zero]
     rw [this, herm_add_left, hB0 _ _ hv, add_zero, hBa]
   have h0 := hq01 q₀
   have h1 := hq01 q₁

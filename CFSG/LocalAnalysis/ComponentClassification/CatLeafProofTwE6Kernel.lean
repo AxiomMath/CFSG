@@ -47,7 +47,7 @@ theorem e6_decomp2 : decompCheck e6Certificate e6Splus2 e6Delta2 e6Decomp2 = tru
 theorem simpleUnion_e6_zero :
     simpleUnion (signMaskChar .E6 0) = Set.range e6SimpleRoot := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e6Certificate_check e6_splus0 e6_delta0 e6_decomp0]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e6Certificate_check e6_splus0 e6_delta0 e6_decomp0]
   have h1 : ∀ d ∈ e6Delta0, ∃ k, e6SimpleRoot k = e6Certificate.root d := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e6Delta0, e6Certificate.root d = e6SimpleRoot k := by decide +kernel
   constructor
@@ -59,7 +59,7 @@ theorem simpleUnion_e6_zero :
 theorem simpleUnion_e6_twenty :
     simpleUnion (signMaskChar .E6 20) = Set.range e6D5TwRoot := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e6Certificate_check e6_splus20 e6_delta20 e6_decomp20]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e6Certificate_check e6_splus20 e6_delta20 e6_decomp20]
   have h1 : ∀ d ∈ e6Delta20, ∃ k, e6D5TwRoot k = e6Certificate.root d := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e6Delta20, e6Certificate.root d = e6D5TwRoot k := by decide +kernel
   constructor
@@ -71,7 +71,7 @@ theorem simpleUnion_e6_twenty :
 theorem simpleUnion_e6_two :
     simpleUnion (signMaskChar .E6 2) = Set.range e6A5Root ∪ {hiE6} := by
   ext β
-  rw [mem_simpleUnion_iff_of_decompCheck e6Certificate_check e6_splus2 e6_delta2 e6_decomp2]
+  rw [mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e6Certificate_check e6_splus2 e6_delta2 e6_decomp2]
   have h1 : ∀ d ∈ e6Delta2, (∃ k, e6A5Root k = e6Certificate.root d) ∨
       e6Certificate.root d = hiE6 := by decide +kernel
   have h2 : ∀ k, ∃ d ∈ e6Delta2, e6Certificate.root d = e6A5Root k := by decide +kernel
@@ -113,7 +113,7 @@ theorem e6_two_theta_facts :
 theorem e6_two_eq_hiE6 {α : Fin (Tag.rank .E6) → ℤ}
     (hα : α ∈ kernelRoots (signMaskChar .E6 2))
     (h : α (e6Node 1) ≠ 0 ∨ iform hiE6 α ≠ 0) : α = hiE6 ∨ α = -hiE6 := by
-  obtain ⟨k, hk, rfl, hker⟩ := (mem_kernelRoots_iff e6Certificate_check).1 hα
+  obtain ⟨k, hk, rfl, hker⟩ := (mem_kernelRoots_iff CertificateChecks.Batch113.e6Certificate_check).1 hα
   exact e6_two_theta_facts k hk hker h
 
 theorem e6_two_invariant
@@ -233,3 +233,28 @@ theorem thetaMap_e6_node1
   exact congrArg γ e6Perm_symm_one
 
 end CFSG.ComponentClassification.CatLeafProof
+
+end
+
+namespace CFSG.ComponentClassification.Burgoyne.E2.TwE6In
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.ComponentClassification.CatLeafProof
+open CFSG.LieType.Chevalley.ToralSign
+variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p] [IsAlgClosed k]
+
+omit [Fact p.Prime] [CharP k p] [IsAlgClosed k] in
+public theorem thetaMap_e6_alpha4 :
+    thetaMap (ToralSign.wordElt .E6 []) TwistTag.E6.perm (Pi.single (e6Node 3) 1) =
+      Pi.single (e6Node 3) 1 := by
+  rw [thetaMap_e6_nil_apply]
+  funext j
+  change (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) (TwistTag.E6.perm.symm j) =
+    (Pi.single (e6Node 3) 1 : Fin (Tag.rank .E6) → ℤ) j
+  have h : ∀ i : Fin 6, (Pi.single 3 1 : Fin 6 → ℤ)
+      ((Equiv.swap (0 : Fin 6) 5 * Equiv.swap 2 4).symm i) = (Pi.single 3 1 : Fin 6 → ℤ) i := by
+    decide
+  exact h j
+
+end CFSG.ComponentClassification.Burgoyne.E2.TwE6In

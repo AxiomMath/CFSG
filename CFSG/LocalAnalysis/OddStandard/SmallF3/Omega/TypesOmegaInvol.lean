@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmega
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthList
 public import CFSG.ClassicalInvolution.Orders.OrthogonalNeg
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesInvol
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,13 +17,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution CFSG.ClassicalGroups.Orthogon
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma aux_isSquare_units_zmod3_eq_one (u : (ZMod 3)ˣ) : IsSquare u ↔ u = 1 := by
-  constructor
-  · rintro ⟨v, hv⟩
-    rcases aux_units_zmod3 v with rfl | rfl <;> rw [hv] <;> decide
-  · rintro rfl
-    exact ⟨1, by simp⟩
 
 private lemma aux_neg_one_pow_units_eq_or (n : ℕ) :
     (-1 : ℤˣ) ^ n = 1 ∨ (-1 : ℤˣ) ^ n = -1 := by
@@ -80,7 +74,7 @@ private lemma aux_neg_one_pow_zmod3_eq_one_iff (n : ℕ) : (-1 : (ZMod 3)ˣ) ^ n
 
 private lemma aux_nsmul_squareClass_neg_one_eq_zero_iff_even (n : ℕ) :
     n • squareClass (-1 : (ZMod 3)ˣ) = 0 ↔ Even n := by
-  rw [← squareClass_pow, squareClass_eq_zero_iff, aux_isSquare_units_zmod3_eq_one]
+  rw [← squareClass_pow, squareClass_eq_zero_iff, isSquare_units_zmod3]
   exact aux_neg_one_pow_zmod3_eq_one_iff n
 
 private lemma aux_nsmul_eq_zero_or_self (n : ℕ) :
@@ -128,7 +122,7 @@ private lemma aux_choose_two_nsmul_eq (r : ℕ) (hr : Even r) :
       Odd n := fun h => Nat.not_even_iff_odd.mp fun he => by
     have h0 := (aux_nsmul_squareClass_neg_one_eq_zero_iff_even _).mpr he
     rw [h] at h0
-    exact aux_squareClass_neg_one_ne_zero h0
+    exact sqNegOne_ne_zero h0
   rcases aux_nsmul_eq_zero_or_self (r.choose 2) with h1 | h1 <;>
     rcases aux_nsmul_eq_zero_or_self (r / 2) with h2 | h2
   · rw [h1, h2]
@@ -147,7 +141,7 @@ private lemma aux_discr_eq_zero_or_neg_one (x : RegularFormClass (ZMod 3)) :
   | h p =>
     obtain ⟨n, w⟩ := p
     rw [RegularFormClass.discr_mk]
-    rcases aux_units_zmod3 (∏ i, w i) with h | h <;> rw [h]
+    rcases units_three (∏ i, w i) with h | h <;> rw [h]
     · left
       rw [squareClass_eq_zero_iff]
       exact ⟨1, by simp⟩
@@ -192,19 +186,7 @@ private lemma aux_signOf_eq_neg_one_pow {x : RegularFormClass (ZMod 3)} (hr : Ev
         rw [hde, ← two_nsmul, ZModModule.char_nsmul_eq_zero]
     · intro hd0
       rw [hd0, add_zero]
-      exact aux_squareClass_neg_one_ne_zero
-
-omit [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] in
-private lemma aux_list_prod_pair (l : List V) (f : V → (ZMod 3)ˣ) :
-    (l.map (fun v => ((-1 : (ZMod 3)ˣ), squareClassHom (f v)))).prod =
-      (((-1 : (ZMod 3)ˣ) ^ l.length, squareClassHom ((l.map f).prod))) := by
-  induction l with
-  | nil =>
-    simp only [List.map_nil, List.prod_nil, List.length_nil, pow_zero, map_one]
-    rfl
-  | cons a l ih =>
-    simp only [List.map_cons, List.prod_cons, List.length_cons, ih, pow_succ, map_mul]
-    exact Prod.ext (mul_comm _ _) rfl
+      exact sqNegOne_ne_zero
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma aux_prod_reflect_eq_of_span (_hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1)

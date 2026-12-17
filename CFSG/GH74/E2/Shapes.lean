@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.E2.Local
 public import CFSG.GH74.Conclusion
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -50,12 +51,6 @@ noncomputable def centerQuotientEquiv {K L : Type} [Group K] [Group L] (e : K �
 
 end Shapes
 
-theorem card_center_eq_of_mulEquiv {K L : Type} [Group K] [Group L] (e : K ≃* L) :
-    Nat.card (center K) = Nat.card (center L) := by
-  have hc : (center K).map e.toMonoidHom = center L := Subgroup.map_center_eq e
-  rw [← hc]
-  exact (Subgroup.card_map_of_injective e.injective).symm
-
 section Transport
 
 variable {K L : Type} [Group K] [Group L] (e : K ≃* L)
@@ -65,35 +60,35 @@ include e
 theorem ShapeA5.of_mulEquiv : ShapeA5 K → ShapeA5 L := by
   rintro (h | h | h)
   · exact Or.inl (nonempty_alternating_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (lieModel_of_mulEquiv e h))
-  · exact Or.inr (Or.inr (lieModel_of_mulEquiv e h))
+  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+  · exact Or.inr (Or.inr (LieModel.of_mulEquiv e h))
 
 theorem ShapeL27.of_mulEquiv : ShapeL27 K → ShapeL27 L := by
   rintro (h | h)
-  · exact Or.inl (lieModel_of_mulEquiv e h)
-  · exact Or.inr (lieModel_of_mulEquiv e h)
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr (LieModel.of_mulEquiv e h)
 
 theorem ShapeA6.of_mulEquiv : ShapeA6 K → ShapeA6 L := by
   rintro (h | h)
   · exact Or.inl (nonempty_alternating_of_mulEquiv e h)
-  · exact Or.inr (lieModel_of_mulEquiv e h)
+  · exact Or.inr (LieModel.of_mulEquiv e h)
 
 theorem Shape2M12.of_mulEquiv : Shape2M12 K → Shape2M12 L := by
   rintro ⟨h1, h2, h3⟩
-  exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h1, (card_center_eq_of_mulEquiv e) ▸ h2,
-    isSporadic_of_mulEquiv (centerQuotientEquiv e) h3⟩
+  exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h1, (card_center_transfer e) ▸ h2,
+    ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv (centerQuotientEquiv e) h3⟩
 
 theorem Shape2Sz8.of_mulEquiv : Shape2Sz8 K → Shape2Sz8 L := by
   rintro ⟨h1, h2, h3⟩
-  exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h1, (card_center_eq_of_mulEquiv e) ▸ h2,
-    lieModel_of_mulEquiv (centerQuotientEquiv e) h3⟩
+  exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e h1, (card_center_transfer e) ▸ h2,
+    LieModel.of_mulEquiv (centerQuotientEquiv e) h3⟩
 
 theorem K0Shape.of_mulEquiv : K0Shape K → K0Shape L :=
   Or.imp (ShapeA5.of_mulEquiv e) <| Or.imp (ShapeL27.of_mulEquiv e) <|
-    Or.imp (ShapeA6.of_mulEquiv e) <| Or.imp (fun h => lieModel_of_mulEquiv e h) <|
-    Or.imp (fun h => lieModel_of_mulEquiv e h) <| Or.imp (fun h => lieModel_of_mulEquiv e h) <|
-    Or.imp (fun h => lieModel_of_mulEquiv e h) <| Or.imp (fun h => lieModel_of_mulEquiv e h) <|
-    Or.imp (fun h => isSporadic_of_mulEquiv e h) <| Or.imp (Shape2M12.of_mulEquiv e)
+    Or.imp (ShapeA6.of_mulEquiv e) <| Or.imp (fun h => LieModel.of_mulEquiv e h) <|
+    Or.imp (fun h => LieModel.of_mulEquiv e h) <| Or.imp (fun h => LieModel.of_mulEquiv e h) <|
+    Or.imp (fun h => LieModel.of_mulEquiv e h) <| Or.imp (fun h => LieModel.of_mulEquiv e h) <|
+    Or.imp (fun h => ComponentClassification.GSThmB.OddQuot.isSporadic_of_equiv e h) <| Or.imp (Shape2M12.of_mulEquiv e)
       (Shape2Sz8.of_mulEquiv e)
 
 end Transport

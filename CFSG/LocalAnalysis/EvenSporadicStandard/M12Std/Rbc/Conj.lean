@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Defs
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,47 +41,16 @@ theorem map_conj_centralizer (d : P) (s : Set P) :
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
 
-theorem map_conj_self {D : Subgroup P} {d : P} (hd : d ∈ D) :
-    D.map (MulAut.conj d).toMonoidHom = D := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact D.mul_mem (D.mul_mem hd hx) (D.inv_mem hd)
-  · intro hy
-    refine ⟨d⁻¹ * y * d, ?_, ?_⟩
-    · exact D.mul_mem (D.mul_mem (D.inv_mem hd) hy) hd
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-
-theorem map_conj_inf_centralizer_singleton {D : Subgroup P} {d : P} (hd : d ∈ D) (x : P) :
-    (D ⊓ centralizer ({x} : Set P)).map (MulAut.conj d).toMonoidHom =
-      D ⊓ centralizer ({d * x * d⁻¹} : Set P) := by
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, map_conj_self hd,
-    map_conj_centralizer, Set.image_singleton, MulAut.conj_apply]
-
 theorem map_conj_inf_centralizer_subgroup {D : Subgroup P} {d : P} (hd : d ∈ D) (H : Subgroup P) :
     (D ⊓ centralizer (H : Set P)).map (MulAut.conj d).toMonoidHom =
       D ⊓ centralizer ((H.map (MulAut.conj d).toMonoidHom : Subgroup P) : Set P) := by
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, map_conj_self hd,
+  rw [Subgroup.map_inf _ _ _ (MulAut.conj d).injective, map_conj_self_of_mem hd,
     map_conj_centralizer, Subgroup.coe_map, MulEquiv.coe_toMonoidHom]
 
 theorem map_conj_jOf {D : Subgroup P} {d : P} (hd : d ∈ D) (x : P) :
     (jOf D x).map (MulAut.conj d).toMonoidHom = jOf D (d * x * d⁻¹) := by
   unfold jOf
   rw [Subgroup.map_commutator, map_conj_inf_centralizer_singleton hd]
-
-private theorem map_conj_inv_map_conj (Q : Subgroup P) (d : P) :
-    (Q.map (MulAut.conj d⁻¹).toMonoidHom).map (MulAut.conj d).toMonoidHom = Q := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj d).toMonoidHom.comp (MulAut.conj d⁻¹).toMonoidHom =
-      MonoidHom.id P := by
-    ext y
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    group
-  rw [hcomp, Subgroup.map_id]
 
 structure IsTwoA (D : Subgroup P) (x : P) : Prop where
   mem : x ∈ D
@@ -117,7 +89,7 @@ theorem Perf2A.conj {D : Subgroup P} {x : P} (h : Perf2A D x) {d : P} (hd : d �
       Q.map (MulAut.conj d⁻¹).toMonoidHom⁆ = Q.map (MulAut.conj d⁻¹).toMonoidHom := by
     rw [← Subgroup.map_commutator, hQperf]
   have hQ' : Q = (Q.map (MulAut.conj d⁻¹).toMonoidHom).map
-      (MulAut.conj d).toMonoidHom := (map_conj_inv_map_conj Q d).symm
+      (MulAut.conj d).toMonoidHom := (conj_inv_conj Q d).symm
   rcases h.perfect (Q.map (MulAut.conj d⁻¹).toMonoidHom) hmap hperf with hbot | hj
   · left
     rw [hQ', hbot, Subgroup.map_bot]

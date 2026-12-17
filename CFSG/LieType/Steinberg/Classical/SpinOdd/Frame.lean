@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.Classical.SpinOdd.Short
 public import CFSG.LieType.Steinberg.Classical.SpinFrame.Commutator
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public noncomputable section
 
@@ -59,10 +61,6 @@ theorem one_le_dot_self {v : Fin n → ℤ} (hv : v ≠ 0) : 1 ≤ v ⬝ᵥ v :=
   have h2 : 0 < v m * v m := mul_self_pos.2 hm
   omega
 
-theorem sign_mul_sign_eq {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
-
 end Vectors
 
 section PairRep
@@ -100,11 +98,11 @@ theorem natAbs_shortCoeff : p.shortCoeff.natAbs = 2 := by
     rw [h1, h2, h3] <;> rfl
 
 theorem mixedCoeff₁_eq_one_or_eq_neg_one : p.mixedCoeff₁ = 1 ∨ p.mixedCoeff₁ = -1 :=
-  sign_mul_sign_eq (sign_mul_sign_eq (boolSign_eq_one_or_eq_neg_one _)
+  sign_mul_sign (sign_mul_sign (boolSign_eq_one_or_eq_neg_one _)
     (boolSign_eq_one_or_eq_neg_one _)) (repSign_eq_one_or_eq_neg_one _ _ _ _)
 
 theorem mixedCoeff₂_eq_one_or_eq_neg_one : p.mixedCoeff₂ = 1 ∨ p.mixedCoeff₂ = -1 :=
-  sign_mul_sign_eq (repSign_eq_one_or_eq_neg_one _ _ _ _) (repSign_eq_one_or_eq_neg_one _ _ _ _)
+  sign_mul_sign (repSign_eq_one_or_eq_neg_one _ _ _ _) (repSign_eq_one_or_eq_neg_one _ _ _ _)
 
 variable {p}
 
@@ -332,7 +330,7 @@ theorem exists_isMixedRep_or_commute {e f : Fin n → ℤ} (he : IsLong e) (hf :
       exact boolSign_ne_zero s hk
     have hkj : k ≠ j := fun h => by
       subst h
-      rw [single_add_single_apply_right hij] at hk
+      rw [ggDPair_apply_right hij] at hk
       exact boolSign_ne_zero t hk
     refine ⟨?_, fun c d => ?_⟩
     · rw [add_dotProduct, dot_single_single, dot_single_single, ite_eq_right (Ne.symm hki),

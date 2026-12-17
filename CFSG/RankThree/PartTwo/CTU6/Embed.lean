@@ -17,23 +17,6 @@ open scoped MatrixGroups
 
 variable {F : Type} [Field F]
 
-theorem antidiag_transpose (n : ℕ) : (antidiag n : Matrix (Fin n) (Fin n) F)ᵀ = antidiag n := by
-  ext i j
-  simp only [transpose_apply, antidiag, of_apply]
-  by_cases h : j = Fin.rev i
-  · rw [ite_eq_left_iff.mpr (fun h' => absurd h h'), ite_eq_left_iff.mpr
-      (fun h' => absurd (by rw [h, Fin.rev_rev]) h')]
-  · rw [ite_eq_right_iff.mpr (fun h' => absurd h' h), ite_eq_right_iff.mpr
-      (fun h' => absurd (by rw [h', Fin.rev_rev]) h)]
-
-theorem conjTr_antidiag (σ : F ≃+* F) (n : ℕ) :
-    conjTr σ (antidiag n : Matrix (Fin n) (Fin n) F) = antidiag n := by
-  have h : (antidiag n : Matrix (Fin n) (Fin n) F).map σ = antidiag n := by
-    ext i j
-    simp only [map_apply, antidiag, of_apply]
-    split_ifs <;> simp
-  rw [conjTr, h, antidiag_transpose]
-
 theorem antidiag_mul_blockSel :
     (antidiag 6 : Matrix (Fin 6) (Fin 6) F) * blockSel F 6 4 1 =
       blockSel F 6 4 1 * (antidiag 4 : Matrix (Fin 4) (Fin 4) F) := by
@@ -51,7 +34,7 @@ theorem blockMat_isometry (σ : F ≃+* F) {A : Matrix (Fin 4) (Fin 4) F}
   have h2 : (blockSel F 6 4 1)ᵀ * (antidiag 6 : Matrix (Fin 6) (Fin 6) F) =
       (antidiag 4 : Matrix (Fin 4) (Fin 4) F) * (blockSel F 6 4 1)ᵀ := by
     have := congrArg transpose h1
-    rwa [transpose_mul, transpose_mul, antidiag_transpose, antidiag_transpose] at this
+    rwa [transpose_mul, transpose_mul, StandardType.ClassicalPosition.bmDPU_anti_symm, StandardType.ClassicalPosition.bmDPU_anti_symm] at this
   unfold blockMat
   set L := blockSel F 6 4 1
   set J := (antidiag 6 : Matrix (Fin 6) (Fin 6) F)
@@ -190,7 +173,7 @@ theorem embSL3Mat_one : embSL3Mat σ (1 : SL(3, F)) = 1 := by
 theorem embSL3Mat_isometry (hσ : ∀ c, σ (σ c) = c) (M : SL(3, F)) :
     conjTr σ (embSL3Mat σ M) * antidiag 6 * embSL3Mat σ M = antidiag 6 := by
   have hJ := antidiag_mul_self (F := F) 3
-  have hJt := conjTr_antidiag (F := F) σ 3
+  have hJt := LocalAnalysis.UniquenessCase.UCK.Insp.conjTr_antidiag (K := F) σ 3
   set J := (antidiag 3 : Matrix (Fin 3) (Fin 3) F)
   set Mi := ((M⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F)
   have hMi : Mi * (M : Matrix (Fin 3) (Fin 3) F) = 1 := by

@@ -4,6 +4,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CountBase
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelU43Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Model
+import Certificates.Kernel.CU43Aut.ModelFacts
 
 public section
 
@@ -53,7 +54,7 @@ theorem injC : injCounts = true := by
   have hk' := List.mem_range.1 hk
   have hc := card_eq_countW_P (f := commW (tArr k) [tabA, tabB]) (Pr := CommGens k)
     fun w g hw _ => by
-      have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tArr k) hw
+      have hH : RepW 820 (tArr k :: w) (g * tP k) := RepW.cons (rep_tA k) hw
       simp only [commW, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true]
       exact and_congr (allLt_comm_iff hH rep_tabA) (allLt_comm_iff hH rep_tabB)
   rw [← hc, card_commGens hk']

@@ -10,6 +10,11 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_7
 
 namespace CFSG
 end CFSG
@@ -31,132 +36,6 @@ open scoped Pointwise
 open scoped LinearAlgebra.Projectivization
 
 universe u v
-
-private theorem hconjugate_family_unique_of_weak_ti
-    {G : Type u} [Group G] (U : Subgroup G)
-    (hweakTI : ∀ y : G, y ∈ U → y ≠ 1 → ∀ g : G,
-      g * y * g⁻¹ ∈ U → g ∈ Subgroup.normalizer (U : Set G)) :
-    ∀ x : G, x ≠ 1 → ∀ g₁ g₂,
-      x ∈ U.map (MulAut.conj g₁).toMonoidHom →
-      x ∈ U.map (MulAut.conj g₂).toMonoidHom →
-      U.map (MulAut.conj g₁).toMonoidHom =
-        U.map (MulAut.conj g₂).toMonoidHom := by
-  intro x hx g₁ g₂ hx₁ hx₂
-  rcases hx₁ with ⟨a, haU, ha⟩
-  rcases hx₂ with ⟨b, hbU, hb⟩
-  have ha' : g₁ * a * g₁⁻¹ = x := by
-    simpa [MulAut.conj_apply] using ha
-  have hb' : g₂ * b * g₂⁻¹ = x := by
-    simpa [MulAut.conj_apply] using hb
-  have ha_ne : a ≠ 1 := by
-    intro ha_one
-    apply hx
-    rw [← ha']
-    simp [ha_one]
-  have hb_ne : b ≠ 1 := by
-    intro hb_one
-    apply hx
-    rw [← hb']
-    simp [hb_one]
-  let g : G := g₁⁻¹ * g₂
-  have hconj : g * b * g⁻¹ = a := by
-    change (g₁⁻¹ * g₂) * b * (g₁⁻¹ * g₂)⁻¹ = a
-    calc
-      (g₁⁻¹ * g₂) * b * (g₁⁻¹ * g₂)⁻¹ =
-          g₁⁻¹ * (g₂ * b * g₂⁻¹) * g₁ := by group
-      _ = g₁⁻¹ * x * g₁ := by rw [hb']
-      _ = a := by rw [← ha']; group
-  have hgN : g ∈ Subgroup.normalizer (U : Set G) :=
-    hweakTI b hbU hb_ne g (by simpa [hconj] using haU)
-  have hmapg :
-      U.map (MulAut.conj g).toMonoidHom = U := by
-    rw [← Subgroup.conjAct_pointwise_smul_iff] at hgN
-    change U.map (MulAut.conj g).toMonoidHom = U at hgN
-    exact hgN
-  have hgprod : g₁ * g = g₂ := by
-    simp [g]
-  calc
-    U.map (MulAut.conj g₁).toMonoidHom =
-        (U.map (MulAut.conj g).toMonoidHom).map
-          (MulAut.conj g₁).toMonoidHom := by rw [hmapg]
-    _ = U.map (MulAut.conj (g₁ * g)).toMonoidHom := by
-      rw [Subgroup.map_map]
-      congr 1
-      ext y
-      simp [MulAut.conj_apply, mul_assoc]
-    _ = U.map (MulAut.conj g₂).toMonoidHom := by rw [hgprod]
-private theorem hthree_family_unique_of_same_family
-    {G : Type u} [Group G] [Finite G]
-    (P U S : Subgroup G)
-    (hPU : Nat.Coprime (Nat.card P) (Nat.card U))
-    (hPS : Nat.Coprime (Nat.card P) (Nat.card S))
-    (hUS : Nat.Coprime (Nat.card U) (Nat.card S))
-    (hsameP : ∀ x : G, x ≠ 1 → ∀ g₁ g₂,
-      x ∈ P.map (MulAut.conj g₁).toMonoidHom →
-      x ∈ P.map (MulAut.conj g₂).toMonoidHom →
-      P.map (MulAut.conj g₁).toMonoidHom =
-        P.map (MulAut.conj g₂).toMonoidHom)
-    (hsameU : ∀ x : G, x ≠ 1 → ∀ g₁ g₂,
-      x ∈ U.map (MulAut.conj g₁).toMonoidHom →
-      x ∈ U.map (MulAut.conj g₂).toMonoidHom →
-      U.map (MulAut.conj g₁).toMonoidHom =
-        U.map (MulAut.conj g₂).toMonoidHom)
-    (hsameS : ∀ x : G, x ≠ 1 → ∀ g₁ g₂,
-      x ∈ S.map (MulAut.conj g₁).toMonoidHom →
-      x ∈ S.map (MulAut.conj g₂).toMonoidHom →
-      S.map (MulAut.conj g₁).toMonoidHom =
-        S.map (MulAut.conj g₂).toMonoidHom) :
-    ∀ x : G, x ≠ 1 →
-      ∀ T₁ T₂ : Subgroup G, x ∈ T₁ → x ∈ T₂ →
-      ((∃ g, T₁ = P.map (MulAut.conj g).toMonoidHom) ∨
-        (∃ g, T₁ = U.map (MulAut.conj g).toMonoidHom) ∨
-        (∃ g, T₁ = S.map (MulAut.conj g).toMonoidHom)) →
-      ((∃ g, T₂ = P.map (MulAut.conj g).toMonoidHom) ∨
-        (∃ g, T₂ = U.map (MulAut.conj g).toMonoidHom) ∨
-        (∃ g, T₂ = S.map (MulAut.conj g).toMonoidHom)) →
-      T₁ = T₂ := by
-  intro x hx T₁ T₂ hx₁ hx₂ hT₁ hT₂
-  rcases hT₁ with ⟨g₁, rfl⟩ | ⟨g₁, rfl⟩ | ⟨g₁, rfl⟩ <;>
-    rcases hT₂ with ⟨g₂, rfl⟩ | ⟨g₂, rfl⟩ | ⟨g₂, rfl⟩
-  · exact hsameP x hx g₁ g₂ hx₁ hx₂
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := P)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := U)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hPU) hx₁ hx₂)).elim
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := P)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := S)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hPS) hx₁ hx₂)).elim
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := U)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := P)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hPU.symm) hx₁ hx₂)).elim
-  · exact hsameU x hx g₁ g₂ hx₁ hx₂
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := U)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := S)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hUS) hx₁ hx₂)).elim
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := S)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := P)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hPS.symm) hx₁ hx₂)).elim
-  · exact (hx (hmem_eq_one_of_coprime_card _ _ (by
-      rw [Subgroup.card_map_of_injective (K := S)
-          (f := (MulAut.conj g₁).toMonoidHom) (MulAut.conj g₁).injective,
-        Subgroup.card_map_of_injective (K := U)
-          (f := (MulAut.conj g₂).toMonoidHom) (MulAut.conj g₂).injective]
-      exact hUS.symm) hx₁ hx₂)).elim
-  · exact hsameS x hx g₁ g₂ hx₁ hx₂
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Huppert II.8.5(a), with the covering and TI uniqueness clauses tied to
@@ -923,7 +802,7 @@ public theorem huppert_II_8_5_a_psl2_cover
   obtain ⟨S, hS_cyclic, hS_card, _hS_normalizer, _hS_reflection,
       hS_weakTI,
       hS_noEigen⟩ :=
-    h84_nonsplit_torus_data hFcard
+    BenderSuzuki.External.h84_nonsplit_torus_data hFcard
   refine ⟨splitTorus.range, S, hsplit_props.1, hsplit_props.2,
     hS_cyclic, hS_card, ?_⟩
   have hprojective_cover :
@@ -1137,7 +1016,7 @@ public theorem huppert_II_8_5_a_psl2_cover
           T₁ = T₂ := by
     rcases hprojective_TI_same_family with
       ⟨hsameP, hsameSplit, hsameS⟩
-    exact hthree_family_unique_of_same_family
+    exact BenderSuzuki.External.hthree_family_unique_of_same_family
       (P : Subgroup (PSL2MatrixGroup F)) splitTorus.range S
       hP_split_coprime hP_nonsplit_coprime hsplit_nonsplit_coprime
       hsameP hsameSplit hsameS
@@ -1160,29 +1039,6 @@ public theorem huppert_II_8_5_a_psl2_cover
     intro T' hT'
     exact hprojective_TI x hx T' T hT'.1 hS.choose_spec
       hT'.2 (Or.inr (Or.inr ⟨hS.choose, rfl⟩))
-
-/-- Huppert II.8.5(a): the nonidentity elements of PSL(2,p^f) are
-partitioned by the conjugates of a Sylow p-subgroup and the split and
-nonsplit cyclic tori. -/
-public theorem huppert_II_8_5_a_psl2_partition
-    {F : Type u} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime]
-    (hFcard : Nat.card F = p ^ f)
-    (P : Sylow p (PSL2MatrixGroup F)) :
-    ∃ U S : Subgroup (PSL2MatrixGroup F),
-      IsCyclic U ∧
-      Nat.card U =
-        (Nat.card F - 1) / Nat.gcd (Nat.card F - 1) 2 ∧
-      IsCyclic S ∧
-      Nat.card S =
-        (Nat.card F + 1) / Nat.gcd (Nat.card F - 1) 2 ∧
-      ∀ x : PSL2MatrixGroup F, x ≠ 1 →
-        ∃! T : Subgroup (PSL2MatrixGroup F),
-          x ∈ T ∧
-            ((∃ g, T = (P : Subgroup (PSL2MatrixGroup F)).map
-              (MulAut.conj g).toMonoidHom) ∨
-            (∃ g, T = U.map (MulAut.conj g).toMonoidHom) ∨
-            (∃ g, T = S.map (MulAut.conj g).toMonoidHom)) := by
-  exact huppert_II_8_5_a_psl2_cover hFcard P
 
 end Dickson
 end CFSG.Glauberman

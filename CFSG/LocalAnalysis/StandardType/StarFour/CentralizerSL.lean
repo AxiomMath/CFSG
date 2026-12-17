@@ -80,7 +80,7 @@ private theorem ggDer_le (H : Subgroup (SpecialLinearGroup F V)) (k : ℕ) :
   | zero => exact le_rfl
   | succ k ih =>
       rw [LayerFacts.ggDer_succ]
-      exact (LayerFacts.ggCommutator_self_le (LayerFacts.ggDer H k)).trans ih
+      exact (Subgroup.commutator_le_self (LayerFacts.ggDer H k)).trans ih
 
 private theorem ggDer_subgroupOf_eq (H : Subgroup (SpecialLinearGroup F V)) (k : ℕ) :
     (LayerFacts.ggDer H k).subgroupOf H = LayerFacts.ggDer (⊤ : Subgroup H) k := by
@@ -209,7 +209,7 @@ theorem SemiFrame.exists_eq_slOnBlock_of_isComponentOf [Finite F] [CharP F 2] [M
   have hcomm : ⁅repCentSL ρ, repCentSL ρ⁆ ≤
       (repCentSL ρ).map (MonoidHom.id (SpecialLinearGroup F V)) := by
     rw [Subgroup.map_id]
-    exact LayerFacts.ggCommutator_self_le _
+    exact Subgroup.commutator_le_self _
   have hSn : ∀ b : β, ∀ c ∈ repCentSL ρ, ∀ s ∈ fr.slOnBlock b.1,
       c * s * c⁻¹ ∈ fr.slOnBlock b.1 := by
     intro b c hc s hs

@@ -3,6 +3,13 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521Sig
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TFrameL
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -72,18 +79,6 @@ theorem quat_lift_sq {G : Type*} [Group G] {Z : Subgroup G} (hZ : Z ≤ Subgroup
   calc g' * g' * (g' * g') = g' * g' * (g'⁻¹ * g'⁻¹)⁻¹ := by rw [_root_.mul_inv_rev, inv_inv]
     _ = 1 := by rw [← k, mul_inv_cancel]
 
-theorem le_or_le_of_forall_mem {G : Type*} [Group G] {A H K : Subgroup G}
-    (h : ∀ x ∈ A, x ∈ H ∨ x ∈ K) : A ≤ H ∨ A ≤ K := by
-  by_contra hne
-  rw [not_or] at hne
-  obtain ⟨x, hxA, hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hne.1
-  obtain ⟨y, hyA, hyK⟩ := IsConcreteLE.not_le_iff_exists.mp hne.2
-  have hxK : x ∈ K := (h x hxA).resolve_left hxH
-  have hyH : y ∈ H := (h y hyA).resolve_right hyK
-  rcases h (x * y) (A.mul_mem hxA hyA) with hxy | hxy
-  · exact hxH (by simpa using H.mul_mem hxy (H.inv_mem hyH))
-  · exact hyK (by simpa using K.mul_mem (K.inv_mem hxK) hxy)
-
 variable {F : Type} [Field F]
 
 theorem scalars_mul_self (hF : Nat.card F = 3) {z : SL(4, F)} (hz : z ∈ scalars 4 F) :
@@ -134,7 +129,7 @@ theorem blockdiag_of_comm_t (h2 : (2 : F) ≠ 0) {M : Matrix (Fin 4) (Fin 4) F}
 
 theorem sq_neg_one_entries [Finite F] (hF : Nat.card F = 3) {p q r s : F}
     (e00 : p * p + q * r = -1) (e01 : p * q + q * s = 0) : s = -p ∧ p * s - q * r = 1 := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   have htr : s = -p := by
     by_contra hne
     have hs : p + s ≠ 0 := fun h => hne (by linear_combination h)
@@ -153,7 +148,7 @@ theorem sq_one_det_one [Finite F] (hF : Nat.card F = 3) {p q r s : F}
     (e00 : p * p + q * r = 1) (e01 : p * q + q * s = 0) (e10 : r * p + s * r = 0)
     (e11 : r * q + s * s = 1) (hdet : p * s - q * r = 1) :
     q = 0 ∧ r = 0 ∧ s = p ∧ (p = 1 ∨ p = -1) := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   by_cases hns : q = 0 ∧ r = 0 ∧ p = s
   · obtain ⟨hq, hr, hps⟩ := hns
     refine ⟨hq, hr, hps.symm, mul_self_eq_one_iff.mp ?_⟩
@@ -200,7 +195,7 @@ theorem proj_block0_injective :
     rw [← ker_proj, MonoidHom.mem_ker]
     exact hx
   obtain ⟨c, -, hc⟩ := mem_scalars.mp h1
-  rw [WeakCT.coe_blockSL, blockMat_four_zero] at hc
+  rw [WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero] at hc
   have e33 := congrFun (congrFun hc 3) 3
   have e00 := congrFun (congrFun hc 0) 0
   have e01 := congrFun (congrFun hc 0) 1
@@ -238,22 +233,10 @@ theorem card_blockQ2 [Finite F] (hF : Nat.card F = 3) : Nat.card (blockQ2 F) = 8
   rw [blockQ2, Subgroup.card_map_of_injective proj_block2_injective,
     Q3T6.natCard_commutator_of_equiv_sl2_of_card_three hF (MulEquiv.refl _)]
 
-theorem card_of_quat {G : Type*} [Group G] {A : Subgroup G}
-    (hA : Nonempty (↥A ≃* QuaternionGroup 2)) : Nat.card A = 8 := by
-  obtain ⟨e⟩ := hA
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem det_bdiag (a b c d p q r s : F) :
-    (!![a, b, 0, 0; c, d, 0, 0; 0, 0, p, q; 0, 0, r, s] : Matrix (Fin 4) (Fin 4) F).det =
-      (a * d - b * c) * (p * s - q * r) := by
-  rw [Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Matrix.submatrix, Fin.succAbove]
-  ring
-
 theorem mem_blockQ0_or_blockQ2 [Finite F] (hF : Nat.card F = 3) (g : SL(4, F)) {c : F}
     (hc : c * c = 1) (hg : (g : Matrix (Fin 4) (Fin 4) F) * g = c • mT F) :
     proj 4 F g ∈ blockQ0 F ∨ proj 4 F g ∈ blockQ2 F := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   have hc0 : c ≠ 0 := fun h => by rw [h, mul_zero] at hc; exact zero_ne_one hc
   have hcomm : (g : Matrix (Fin 4) (Fin 4) F) * mT F = mT F * g := by
     have h1 : (g : Matrix (Fin 4) (Fin 4) F) * ((g : Matrix (Fin 4) (Fin 4) F) * g) =
@@ -334,7 +317,7 @@ theorem mem_blockQ0_or_blockQ2 [Finite F] (hF : Nat.card F = 3) (g : SL(4, F)) {
       · linear_combination (x10 * x00 + x11 * x10) * hε + q10
       · linear_combination (x10 * x01 + x11 * x11) * hε + q11
     · refine (proj_eq_of_eq_smul (Units.mk0 y00 hε0) hu4 ?_).symm
-      rw [Units.val_mk0, hM, WeakCT.coe_blockSL, blockMat_four_zero, h23, h32, h33]
+      rw [Units.val_mk0, hM, WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero, h23, h32, h33]
       ext i j
       fin_cases i <;> fin_cases j <;> simp [sl2mk] <;>
         first
@@ -348,7 +331,7 @@ theorem mem_blockQ0_or_blockQ2 [Finite F] (hF : Nat.card F = 3) (g : SL(4, F)) {
 
 theorem exists_conj_tSL [Finite F] (hF : Nat.card F = 3) {h : SL(4, F)} (hh : h * h = 1)
     (hne : proj 4 F h ≠ 1) : ∃ P : GL (Fin 4) F, conjAut 4 F P (proj 4 F h) = proj 4 F (tSL F) := by
-  have h2 := card3_two_ne_zero hF
+  have h2 := two_ne_zero_of_card_three hF
   have hXX : (h : Matrix (Fin 4) (Fin 4) F) * h = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul, hh, Matrix.SpecialLinearGroup.coe_one]
   have h1 : (h : Matrix (Fin 4) (Fin 4) F) ≠ 1 := fun h1 =>
@@ -387,7 +370,7 @@ theorem conjAut_wGL_block2 (x : SL(2, F)) :
   congr 1
   apply Subtype.ext
   rw [coe_slConjugation, WeakCT.coe_blockSL, WeakCT.coe_blockSL, blockMat_four_two,
-    blockMat_four_zero]
+    ModelFacts.L6C.blockMat_four_zero]
   show mW F * _ * mW F = _
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
@@ -439,7 +422,7 @@ theorem exists_aut_blockQ0 [Finite F] (hF : Nat.card F = 3) {A : Subgroup (proje
   have hcard : Nat.card (A.map (conjAut 4 F P).toMonoidHom) = 8 := by
     rw [Subgroup.card_map_of_injective (f := (conjAut 4 F P).toMonoidHom)
       (conjAut 4 F P).injective, card_of_quat hA]
-  rcases le_or_le_of_forall_mem hall₂ with hle | hle
+  rcases le_or_le_of_forall_mem_or hall₂ with hle | hle
   · exact ⟨conjAut 4 F P, Subgroup.eq_of_le_of_card_ge hle (by rw [card_blockQ0 hF, hcard])⟩
   · have hA2 := Subgroup.eq_of_le_of_card_ge hle (by rw [card_blockQ2 hF, hcard])
     refine ⟨conjAut 4 F (wGL F) * conjAut 4 F P, ?_⟩
@@ -467,7 +450,7 @@ theorem blockQ0_comm_blockQ2 {x y : projectiveSL 4 F} (hx : x ∈ blockQ0 F) (hy
   congr 1
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, WeakCT.coe_blockSL,
-    WeakCT.coe_blockSL, blockMat_four_zero, blockMat_four_two]
+    WeakCT.coe_blockSL, ModelFacts.L6C.blockMat_four_zero, blockMat_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
 
@@ -585,11 +568,11 @@ theorem conjAut_dualAut_sq (A : GL (Fin 4) F) :
 
 theorem aut_fix_Q0_Q2_sq [Finite F] (hF : Nat.card F = 3) (β : MulAut (projectiveSL 4 F))
     (h0 : ∀ x ∈ blockQ0 F, β x = x) (h2' : ∀ x ∈ blockQ2 F, β x = x) : β * β = 1 := by
-  have h2 := card3_two_ne_zero hF
-  have h3 := card3_three_eq_zero hF
+  have h2 := two_ne_zero_of_card_three hF
+  have h3 := three_eq_zero_of_card hF
   obtain ⟨-, hform⟩ := automorphism_generation (K := F) (n := 4) (by norm_num)
   obtain ⟨A, σ, ε, hε, hβ⟩ := hform β
-  rw [card3_ringEquiv hF σ, show fieldAut 4 F (RingEquiv.refl F) = 1 from map_one _,
+  rw [ringEquiv_eq_refl_of_card_three hF σ, show fieldAut 4 F (RingEquiv.refl F) = 1 from map_one _,
     mul_one] at hβ
   have hfI := h0 _ (mem_blockQ0 (qI_mem hF))
   have hfJ := h0 _ (mem_blockQ0 (qJ_mem hF h3))
@@ -620,7 +603,7 @@ theorem aut_fix_Q0_Q2_sq [Finite F] (hF : Nat.card F = 3) (β : MulAut (projecti
     rw [hq, neg_zero] at hr
     have hdA : a * a * (p * s - q * r) ≠ 0 := by
       rw [← det_blk, ← hA]
-      exact det_ne_zero A
+      exact ComponentClassification.GSThmB.Catalog7L4.det_ne_zero_GL A
     have ha : a ≠ 0 := fun h0 => hdA (by rw [h0]; ring)
     have hp : p ≠ 0 := fun h0 => hdA (by rw [hs, h0, hq]; ring)
     have hAA : A * A = 1 := by
@@ -677,12 +660,6 @@ theorem aut_fix_Q0_Q2_sq [Finite F] (hF : Nat.card F = 3) (β : MulAut (projecti
       -1 by rw [← h1, neg_neg]]
     simp
 
-theorem mul_conj_mul_inv {G : Type*} [Group G] (α : MulAut G) (x : G) :
-    α * MulAut.conj x * α⁻¹ = MulAut.conj (α x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
 theorem no_sigma_blockQ [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiveSL 4 F))
     (hfix : ∀ a ∈ blockQ0 F, α a = a)
     (hw : ∃ w ∈ blockQ2 F, orderOf w = 4 ∧ ∀ b ∈ blockQ2 F, α b = w * b * w⁻¹) :
@@ -701,7 +678,7 @@ theorem no_sigma_blockQ [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiv
     group
   have hββ := aut_fix_Q0_Q2_sq hF β hβ0 hβ2
   have hαc : α * MulAut.conj w = MulAut.conj w * α := by
-    have h1 := mul_conj_mul_inv α w
+    have h1 := Fischer.mul_conj_mul_inv α w
     rw [hαw] at h1
     calc α * MulAut.conj w = α * MulAut.conj w * α⁻¹ * α := by group
       _ = MulAut.conj w * α := by rw [h1]
@@ -725,7 +702,7 @@ theorem no_sigma_blockQ [Finite F] (hF : Nat.card F = 3) (α : MulAut (projectiv
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc y * (w * w) = (w * w) * y * (w * w)⁻¹ * (w * w) := by rw [this]
       _ = (w * w) * y := by group
-  rw [RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num),
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num),
     Subgroup.mem_bot] at hwz
   have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hwz])
   rw [hwo] at h2

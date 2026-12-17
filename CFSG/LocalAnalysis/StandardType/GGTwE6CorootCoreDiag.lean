@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreTorus
 public import TauCeti.LinearAlgebra.Matrix.Commute
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -45,7 +46,7 @@ theorem eq_one_of_conjSL_diagUnitOne {K : Type} [Field K] {χ : Kˣ} (P : SL2 K)
     refine Subtype.ext ?_
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
     exact h.eq
-  refine CFSG.RankThree.Chevalley.uSL_mul_vSL_ne (K := K) ?_
+  refine HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := K) ?_
   calc uSL 1 * vSL 1 = P * (P⁻¹ * uSL 1 * P * (P⁻¹ * vSL 1 * P)) * P⁻¹ := by group
     _ = P * (P⁻¹ * vSL 1 * P * (P⁻¹ * uSL 1 * P)) * P⁻¹ := by rw [e]
     _ = vSL 1 * uSL 1 := by group
@@ -102,7 +103,7 @@ theorem eq_one_of_commute_pinnedX_mul {a : Fin Tag.E6.rank → Kˣ} {j j' : Fin 
     calc _ = rootDiagUnit .E6 a * (pinnedX .E6 K (Pi.single j 1) 1 *
           pinnedX .E6 K (Pi.single j' 1) 1) * (rootDiagUnit .E6 a)⁻¹ := by group
       _ = _ := by rw [h, mul_inv_cancel_right]
-  rw [EPilot.rootChar_single_eq, EPilot.rootChar_single_eq, mul_one, mul_one] at e
+  rw [RankThree.PartOne.KE.CTTorus.rootChar_single, RankThree.PartOne.KE.CTTorus.rootChar_single, mul_one, mul_one] at e
   rcases pinnedX_mul_eq_pinnedX_mul (hpos j).1 (hpos j').1 (hpos j) (hpos j') hne hne hc hc
     (Units.ne_zero _) (Units.ne_zero _) one_ne_zero e with ⟨-, -, h1, h2⟩ | ⟨h1, -⟩
   · exact ⟨Units.val_eq_one.1 h1, Units.val_eq_one.1 h2⟩

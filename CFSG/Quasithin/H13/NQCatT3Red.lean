@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQCatT513PSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -89,7 +90,7 @@ theorem iPart_eq_zpowers [Finite A] (h : Star513 Q R S B D)
   refine ⟨x, hxD, ?_⟩
   obtain ⟨d, hdN, hdD, hd⟩ := (mem_aImg Q e).1 (show MulAut.conj x ∈ aImg Q e D from hx)
   obtain ⟨k, hk⟩ := hD3 d hdD
-  refine ⟨k, conj_injective_of_center hcen ?_⟩
+  refine ⟨k, conj_inj_of_center_bot hcen ?_⟩
   rw [map_pow, ← hd, map_one, ← map_pow]
   exact autOf_eq_one_of_mem_centralizer e _ hk
 

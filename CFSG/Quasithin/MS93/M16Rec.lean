@@ -17,7 +17,7 @@ variable [CharP F 2]
 theorem conj_rootElt01_rootElt20 (s : F) :
     rootElt 0 1 s * rootElt 2 0 1 * (rootElt 0 1 s)⁻¹ = rootElt 2 0 1 * rootElt 2 1 s := by
   refine sl3_ext fun v => ?_
-  rw [conj_mulVec, coe_mul_mulVec, ← rootElt_neg, rootElt_mulVec (by decide),
+  rw [S46.I467.mulVec_conj_SL3, coe_mul_mulVec, ← rootElt_neg, rootElt_mulVec (by decide),
     rootElt_mulVec (by decide), rootElt_mulVec (by decide), rootElt_mulVec (by decide),
     rootElt_mulVec (by decide)]
   funext k
@@ -27,7 +27,7 @@ theorem conj_rootElt01_rootElt20 (s : F) :
 theorem conj_rootElt10_rootElt21 (s : F) :
     rootElt 1 0 s * rootElt 2 1 1 * (rootElt 1 0 s)⁻¹ = rootElt 2 1 1 * rootElt 2 0 s := by
   refine sl3_ext fun v => ?_
-  rw [conj_mulVec, coe_mul_mulVec, ← rootElt_neg, rootElt_mulVec (by decide),
+  rw [S46.I467.mulVec_conj_SL3, coe_mul_mulVec, ← rootElt_neg, rootElt_mulVec (by decide),
     rootElt_mulVec (by decide), rootElt_mulVec (by decide), rootElt_mulVec (by decide),
     rootElt_mulVec (by decide)]
   funext k
@@ -65,8 +65,8 @@ theorem comm_qPt02_mem {x : SL3 F} (hx : x ∈ (qPt : Subgroup (SL3 F))) {v : V}
     ρ (p02 * x * p02) v * v⁻¹ ∈
       (G6.commOn ((rootGroup 0 2 : Subgroup (SL3 F)).map ρ) 𝒲).map (ρ p02).toMonoidHom := by
   have h := comm_qPt_mem h𝒲 hR hN hW2 hV hx (rho_mem_submoduleClosure p02 hv)
-  have e1 : ρ p02 (ρ x (ρ p02 v)) = ρ (p02 * x * p02) v := by rw [rho_mul, rho_mul]
-  have e2 : ρ p02 (ρ p02 v) = v := by rw [← rho_mul, p02_mul_p02, map_one, MulAut.one_apply]
+  have e1 : ρ p02 (ρ x (ρ p02 v)) = ρ (p02 * x * p02) v := by rw [ML3.rho_mul_apply, ML3.rho_mul_apply]
+  have e2 : ρ p02 (ρ p02 v) = v := by rw [← ML3.rho_mul_apply, p02_mul_p02, map_one, MulAut.one_apply]
   have he : ρ (p02 * x * p02) v * v⁻¹ = ρ p02 (ρ x (ρ p02 v) * (ρ p02 v)⁻¹) := by
     rw [map_mul (ρ p02), map_inv (ρ p02), e1, e2]
   rw [he]
@@ -134,12 +134,12 @@ theorem fix_of_lnLevi_fix {v : V}
     set b := ρ (rootElt 2 1 s) v * v⁻¹ with hb
     have hbY : b ∈ R.map (ρ p02).toMonoidHom := by rw [hb, h21]; exact hY (hq01 s)
     have e1 : ρ (rootElt 2 0 1 * rootElt 2 1 s) v = ρ (rootElt 2 0 1) v := by
-      rw [← conj_rootElt01_rootElt20, rho_mul, rho_mul,
+      rw [← conj_rootElt01_rootElt20, ML3.rho_mul_apply, ML3.rho_mul_apply,
         hfix _ (inv_mem (hlnl s (Or.inl ⟨rfl, rfl⟩))),
         show ρ (rootElt 2 0 1) v = a * v by rw [ha, inv_mul_cancel_right], map_mul,
         hl01 s a haY, hfix _ (hlnl s (Or.inl ⟨rfl, rfl⟩))]
     have e2 : ρ (rootElt 2 0 1 * rootElt 2 1 s) v = b * ρ (rootElt 2 0 1) v := by
-      rw [rho_mul, show ρ (rootElt 2 1 s) v = b * v by rw [hb, inv_mul_cancel_right], map_mul,
+      rw [ML3.rho_mul_apply, show ρ (rootElt 2 1 s) v = b * v by rw [hb, inv_mul_cancel_right], map_mul,
         h20 1, hfixY (hq02 1) b hbY]
     rw [e1] at e2
     have hb1 : b = 1 := by
@@ -154,12 +154,12 @@ theorem fix_of_lnLevi_fix {v : V}
     set b := ρ (rootElt 2 0 s) v * v⁻¹ with hb
     have hbY : b ∈ R.map (ρ p02).toMonoidHom := by rw [hb, h20]; exact hY (hq02 s)
     have e1 : ρ (rootElt 2 1 1 * rootElt 2 0 s) v = ρ (rootElt 2 1 1) v := by
-      rw [← conj_rootElt10_rootElt21, rho_mul, rho_mul,
+      rw [← conj_rootElt10_rootElt21, ML3.rho_mul_apply, ML3.rho_mul_apply,
         hfix _ (inv_mem (hlnl s (Or.inr (Or.inl ⟨rfl, rfl⟩)))),
         show ρ (rootElt 2 1 1) v = a * v by rw [ha, inv_mul_cancel_right], map_mul,
         hl10 s a haY, hfix _ (hlnl s (Or.inr (Or.inl ⟨rfl, rfl⟩)))]
     have e2 : ρ (rootElt 2 1 1 * rootElt 2 0 s) v = b * ρ (rootElt 2 1 1) v := by
-      rw [rho_mul, show ρ (rootElt 2 0 s) v = b * v by rw [hb, inv_mul_cancel_right], map_mul,
+      rw [ML3.rho_mul_apply, show ρ (rootElt 2 0 s) v = b * v by rw [hb, inv_mul_cancel_right], map_mul,
         h21 1, hfixY (hq01 1) b hbY]
     rw [e1] at e2
     have hb1 : b = 1 := by
@@ -212,7 +212,7 @@ theorem natEquiv_of_caseN (hfixV : fixV ρ.range = ⊥) :
     induction hv using Subgroup.closure_induction with
     | mem x hx =>
       obtain ⟨k, rfl⟩ := hx
-      exact Subgroup.subset_closure ⟨g * k, rho_mul ρ g k w₀'⟩
+      exact Subgroup.subset_closure ⟨g * k, ML3.rho_mul_apply ρ g k w₀'⟩
     | one => simp
     | mul x y _ _ hx hy => rw [map_mul]; exact Subgroup.mul_mem _ hx hy
     | inv x _ hx => rw [map_inv]; exact Subgroup.inv_mem _ hx

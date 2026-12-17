@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S8FusA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -100,7 +102,7 @@ theorem isPGroup_Nbar : IsPGroup 2 (Nbar S g t) := by
   apply Subtype.ext
   rw [SubmonoidClass.coe_pow, OneMemClass.coe_one, show 2 ^ 2 = 2 + 2 from rfl, pow_add,
     pow_two]
-  rcases eq_one_or_eq_of_mem_zpowers htt hx with h1 | h1
+  rcases mem_zpowers_involution htt hx with h1 | h1
   · rw [h1, one_mul]
   · rw [h1, htt]
 

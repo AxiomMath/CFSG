@@ -32,27 +32,6 @@ section Transfer
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {N : Subgroup G} [N.Normal]
 
-theorem dStarConnected_of_quot (c : CentQuotGen Ω N)
-    (h : T3.DStarConnected (quotFamily Ω N)) : T3.DStarConnected Ω := by
-  intro K hK J hJ
-  have key : ∀ Jb, Relation.ReflTransGen (dstarAdj (quotFamily Ω N))
-      (K.map (QuotientGroup.mk' N)) Jb → Jb ∈ quotFamily Ω N ∧
-        ∀ J ∈ Ω, J.map (QuotientGroup.mk' N) = Jb → Relation.ReflTransGen (dstarAdj Ω) K J := by
-    intro Jb hJb
-    induction hJb with
-    | refl =>
-      exact ⟨map_mem_quotFamily hK, fun J hJ e => by rw [c.eq_of_map J hJ K hK e]⟩
-    | tail _ hstep ih =>
-      obtain ⟨hmem, ih⟩ := ih
-      obtain ⟨B, hB, rfl⟩ := hmem
-      refine ⟨hstep.1, fun J hJ e => (ih B hB rfl).tail ⟨hJ, ?_⟩⟩
-      have h2 := hstep.2
-      rw [← e] at h2
-      rcases h2 with h1 | h1
-      · exact Or.inl (c.omegaStarNbr_of_map hB hJ h1)
-      · exact Or.inr (c.omegaStarNbr_of_map hJ hB h1)
-  exact (key _ (h _ (map_mem_quotFamily hK) _ (map_mem_quotFamily hJ))).2 J hJ rfl
-
 end Transfer
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
@@ -89,8 +68,8 @@ theorem dstarConnected_of_twinE4 (hmodel : E4ModelDStar) (hΩ : HypOmegaGen Φ)
   let e : (X ⧸ f.ker) ≃* Q := QuotientGroup.quotientKerEquivOfSurjective f hfs
   have hMq : CFSG.Blueprint.LieModel (X ⧸ f.ker) .PSp 3 2 1 ∨
       CFSG.Blueprint.LieModel (X ⧸ f.ker) .POmegaPlus 4 2 1 :=
-    hM.imp (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-      (fun h => CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    hM.imp (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
+      (fun h => Blueprint.LieModel.of_mulEquiv e.symm h)
   have hnab := exists_noncomm hΩ h2 hK
   have hinvK : IsUniqueInvolution (K.map (QuotientGroup.mk' f.ker)) (QuotientGroup.mk' f.ker z) :=
     AscQuot.isUniqueInvolution_map_mk (hmeet K hK) hz

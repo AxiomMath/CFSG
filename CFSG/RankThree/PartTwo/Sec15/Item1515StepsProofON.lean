@@ -82,7 +82,7 @@ theorem ks1515ONMult :
       (X ⧸ Subgroup.center X) π ⟨e⟩ hsurj hker hpg)
   have hXZ : Nat.card (X ⧸ Z) = 1382446517760 := by
     have h1 := (Subgroup.center (X ⧸ Z)).card_mul_index
-    rw [hc3, Subgroup.index_eq_card, Nat.card_congr ε.toEquiv, CFSG.Sporadic.ON.card_ON] at h1
+    rw [hc3, Subgroup.index_eq_card, Nat.card_congr ε.toEquiv, CFSG.Sporadic.ON.card_ON_eq] at h1
     omega
   refine KFacts.KS14.eq_bot_of_isPerfect_of_sylow_comm hZc fun p hp hpZ P => ?_
   have : Fact p.Prime := ⟨hp⟩

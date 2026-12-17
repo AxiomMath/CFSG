@@ -82,7 +82,7 @@ theorem fixedPoints_quotientAut_range_eq_bot (hq : q.Prime) (hB : Nat.card B = q
   have : Fact q.Prime := ⟨hq⟩
   have hcyc : IsCyclic B := isCyclic_of_prime_card hB
   have := hcyc.isMulCommutative
-  have : Group.IsSolvable B := isSolvable_of_isMulCommutative
+  have : Group.IsSolvable B := Group.instIsSolvableOfIsMulCommutative
   have hcop : (Nat.card B).Coprime (Nat.card U) :=
     hB ▸ coprime_natCard_of_fixedPointFree hq hB hfree
   rw [fixedPoints_quotientAut_range hC hcop,

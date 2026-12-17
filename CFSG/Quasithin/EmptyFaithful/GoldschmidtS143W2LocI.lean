@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocH
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem Bw_inf_Q_of_ctx :
   have hDU : dOf T M ≤ Subgroup.centralizer (uOfL22 T M : Set G) := inf_le_right
   rintro q ⟨hqB, hqQ⟩
   rw [h.c19.a.q_eq, sup_comm] at hqQ
-  obtain ⟨δ, hδ, u, hu, rfl⟩ := CFSG.Quasithin.mem_sup_of_commute hDU hqQ
+  obtain ⟨δ, hδ, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hDU hqQ
   have hcomm : ∀ v ∈ uOfL22 T M, v * u0Of d x = u0Of d x * v → u * v = v * u := by
     intro v hv hvu
     have h1 : v * (δ * u) = (δ * u) * v :=

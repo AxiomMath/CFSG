@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LieType.Chevalley.G2FieldFourEvenSimplePairs
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -39,23 +40,6 @@ theorem parabolicSubgroup_subgroupOf_eq
     Subgroup.map_subgroupOf_eq_of_le borelGroup_le_adjointGroup', map_subtype_simpleNegSubgroup,
     parabolicSubgroup_singleton_eq]
 
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {H : Subgroup G} {x : G}
-    (h : H.map (MulAut.conj x).toMonoidHom = H) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨y', hy', hyy⟩ := hy
-    have : y' = y := by
-      have h2 : x * y' * x⁻¹ = x * y * x⁻¹ := hyy
-      exact mul_left_cancel (mul_right_cancel h2)
-    rw [← this]
-    exact hy'
-
 variable [Finite K] [CharP K 2]
 
 theorem G2_invariant_parabolic
@@ -83,11 +67,11 @@ theorem G2_invariant_parabolic
     rw [← hBnorm, Subgroup.map_equiv_normalizer_eq, hβU]
   have hcU : ((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)).map
       (MulAut.conj c).toMonoidHom = (posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) := by
-    rw [map_mulAut_mul, hβU] at hα
+    rw [map_mul_toMonoidHom, hβU] at hα
     exact hα
   have hcB : c ∈ (borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) := by
     rw [← hBnorm]
-    exact mem_normalizer_of_map_conj_eq hcU
+    exact mem_normalizer_of_map_conj_eq' hcU
   have hP : (parabolicSubgroup Tag.G2 K {i}).subgroupOf (adjointGroup Tag.G2 K) =
       (borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) ⊔ simpleNegSubgroup Tag.G2 K i :=
     parabolicSubgroup_subgroupOf_eq i
@@ -97,8 +81,8 @@ theorem G2_invariant_parabolic
   have hPβ : ((parabolicSubgroup Tag.G2 K {i}).subgroupOf (adjointGroup Tag.G2 K)).map
       β.toMonoidHom = (parabolicSubgroup Tag.G2 K {i}).subgroupOf (adjointGroup Tag.G2 K) := by
     rw [hP, Subgroup.map_sup, hBβ, hY]
-  rw [map_mulAut_mul, hPβ]
-  exact map_conj_eq_of_mem' hcP
+  rw [map_mul_toMonoidHom, hPβ]
+  exact map_conj_self_of_mem hcP
 
 theorem G2_hasInvariantMaximalOvergroups
     (hK : 4 ≤ Nat.card K) :

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8Stmts
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -14,14 +18,6 @@ open scoped commutatorElement
 namespace Setup
 
 abbrev Hz {G : Type} [Group G] (z : G) : Subgroup G := centralizer ({z} : Set G)
-
-theorem eq_one_of_pow_odd {M : Type*} [Monoid M] {u : M} {k m : ℕ} (hk : u ^ (2 ^ k) = 1)
-    (hm : u ^ m = 1) (hodd : Odd m) : u = 1 := by
-  have h1 : orderOf u ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf u ∣ m := orderOf_dvd_of_pow_eq_one hm
-  have hc : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
-  have h3 : orderOf u = 1 := Nat.Coprime.eq_one_of_dvd (hc.coprime_dvd_left h1) h2
-  exact orderOf_eq_one_iff.mp h3
 
 theorem mem_of_mul_odd {X : Type*} [Group X] {O L : Subgroup X} [O.Normal] [L.Normal]
     [Finite X] (hO : Odd (Nat.card O)) {x l o : X} (hl : l ∈ L) (ho : o ∈ O) (hx : x = l * o)
@@ -39,12 +35,6 @@ theorem mem_of_mul_odd {X : Type*} [Group X] {O L : Subgroup X} [O.Normal] [L.No
 section Abstract
 
 variable {X : Type*} [Group X] [Finite X] {O : Subgroup X} [O.Normal]
-
-omit [Finite X] [O.Normal] in
-theorem eq_one_of_mem_odd (hO : Odd (Nat.card O)) {x : X} (hx : x ∈ O) {k : ℕ}
-    (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  refine eq_one_of_pow_odd hk (m := Nat.card O) ?_ hO
-  exact orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard _ hx)
 
 omit [Finite X] in
 theorem mk_inj_of_exp_two (hO : Odd (Nat.card O)) {A : Subgroup X} (hA : ∀ a ∈ A, a * a = 1)
@@ -64,26 +54,6 @@ theorem mem_of_mk_mem_map {L : Subgroup X} [L.Normal] (hO : Odd (Nat.card O)) {x
   exact mem_of_mul_odd (O := O) hO hl ho (by simp) hk
 
 end Abstract
-
-theorem mem_normalizer_of_conj_le {X : Type*} [Group X] [Finite X] {A : Subgroup X} {g : X}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ normalizer (A : Set X) := by
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have hcard : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : A.map (MulAut.conj g).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · exact h a
-  · intro ha
-    rw [← heq] at ha
-    obtain ⟨a', ha', h'⟩ := Subgroup.mem_map.mp ha
-    have h'' : g * a' * g⁻¹ = g * a * g⁻¹ := by simpa [MulAut.conj_apply] using h'
-    have : a' = a := mul_left_cancel (mul_right_cancel h'')
-    rw [← this]; exact ha'
 
 theorem mem_sylow_smul_iff {K : Type*} [Group K] [Finite K] (g : K) (S : Sylow 2 K) (x : K) :
     x ∈ ((g • S : Sylow 2 K) : Subgroup K) ↔ g⁻¹ * x * g ∈ (S : Subgroup K) := by
@@ -143,7 +113,7 @@ theorem exists_mul_mem_normalizer {X : Type*} [Group X] [Finite X] {O L A : Subg
       orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard _ hxO)
     exact eq_one_of_pow_odd h1 h2 hO
   have hcard : Nat.card ↥(R ⊔ A) = Nat.card R * Nat.card A :=
-    CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer (A := R) (B := A)
+    LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (H := R) (K := A)
       (by rw [Subgroup.normalizer_eq_top]; exact le_top) (by rw [inf_comm]; exact hAR)
   set AR : Subgroup X := R ⊔ A with hARdef
   have hA_le : A ≤ AR := le_sup_right
@@ -193,7 +163,7 @@ theorem exists_mul_mem_normalizer {X : Type*} [Group X] [Finite X] {O L A : Subg
     rw [← h1, ← hg, mem_sylow_smul_iff]
     rfl
   obtain ⟨r, hr, a, ha, hra⟩ := Subgroup.mem_sup_of_normal_left.mp g.2
-  refine ⟨r, hr, mem_normalizer_of_conj_le fun a₀ ha₀ => ?_⟩
+  refine ⟨r, hr, mem_normalizer_of_forall fun a₀ ha₀ => ?_⟩
   have hmem : r * a₀ * r⁻¹ ∈ AR :=
     AR.mul_mem (AR.mul_mem (hR_le hr) (hA_le ha₀)) (AR.inv_mem (hR_le hr))
   have hx := (hP2 ⟨r * a₀ * r⁻¹, hmem⟩).mpr (by
@@ -218,9 +188,6 @@ section Bar
 variable {G : Type} [Group G] [Finite G]
 
 abbrev bar (H : Subgroup G) : ↥H →* Hbar H := QuotientGroup.mk' (pPrimeCore 2 ↥H)
-
-theorem odd_card_core (H : Subgroup G) : Odd (Nat.card (pPrimeCore 2 ↥H)) :=
-  Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (G := ↥H) (p := 2))
 
 theorem pPrimeCore_hbar (H : Subgroup G) : pPrimeCore 2 (Hbar H) = ⊥ :=
   CFSG.pPrimeCore_quotient_pPrimeCore_eq_bot (G := ↥H) 2

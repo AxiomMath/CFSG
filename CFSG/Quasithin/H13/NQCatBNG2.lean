@@ -115,7 +115,7 @@ theorem exists_sylow_posUnipotent_g2
     (rankOne_not_solvable_g2 hK4) (A := zpowers t ⊔ posUnipotent (g2Datum K)) le_sup_right
     inferInstance
   have htU := (nativeRootSubgroups .G2 K).mem_U_of_pow_eq_one 2
-    (borel_adjDatum_le .G2 (hB (mem_sup_left (mem_zpowers t)))) hk
+    (borel_adjDatum_le .G2 (hB (Subgroup.mem_sup_left (mem_zpowers t)))) hk
   rw [posUnipotent_adjDatum]
   exact htU
 
@@ -141,7 +141,7 @@ theorem solvOver_of_isG2
   have hK4 := exists_finset_card_four_of_card hk hcard
   obtain ⟨Q, hQ⟩ := exists_sylow_posUnipotent_g2 hK4
   have hU₀ := isSylowTwoOf_map _ (QuotientGroup.mk'_surjective (center (adjointGroup .G2 K)))
-    (hQ ▸ isSylowTwoOf_top_of_sylow Q)
+    (hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q)
   exact solvOver_of_sylow (solvOver_adjointQuotient_g2 hK4) hU₀ e.symm hP
 
 end CFSG.Quasithin.H13.NQCat.BN

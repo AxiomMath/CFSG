@@ -22,6 +22,7 @@ import CFSG.Quasithin.Background.RonanF918Clauses
 import CFSG.Quasithin.Background.RonanF918Three
 import CFSG.Quasithin.Background.RonanF918FiveNoFix
 import CFSG.Quasithin.Background.RonanF918FiveDM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -46,18 +47,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.CosetGeom CFSG
 open CFSG.ASVolI.ChF
 open scoped Pointwise
 
-private theorem exists_mem_pow_mul_eq {G : Type} [Group G] {A : Subgroup G} {a q : G}
-    (ha : a ∈ A) (hq : q ∈ Subgroup.normalizer (A : Set G)) (m : ℕ) :
-    ∃ a' ∈ A, (a * q) ^ m = a' * q ^ m := by
-  induction m with
-  | zero => exact ⟨1, A.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨a', ha', he⟩ := ih
-    refine ⟨a' * (q ^ n * a * (q ^ n)⁻¹), A.mul_mem ha' ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (A : Set G)).pow_mem hq n) a).mp ha
-    · rw [pow_succ (a * q) n, he, pow_succ q n]
-      group
-
 private theorem oTwoRes_sup_le_of_normalizes {G : Type} [Group G] {A Q : Subgroup G}
     (hQ : IsPGroup 2 Q) (hQA : Q ≤ Subgroup.normalizer (A : Set G)) :
     oTwoRes (A ⊔ Q) ≤ A := by
@@ -66,7 +55,7 @@ private theorem oTwoRes_sup_le_of_normalizes {G : Type} [Group G] {A Q : Subgrou
   rw [oTwoRes, Subgroup.closure_le]
   rintro y ⟨hy, m, hm, hym⟩
   obtain ⟨a, ha, q, hq, rfl⟩ : y ∈ (A : Set G) * (Q : Set G) := by rw [← hmul]; exact hy
-  obtain ⟨a', ha', he⟩ := exists_mem_pow_mul_eq ha (hQA hq) m
+  obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha (hQA hq) m
   have hqm : q ^ m ∈ A := by
     have h1 : a' * q ^ m = 1 := by rw [← he, hym]
     rw [eq_inv_of_mul_eq_one_right h1]
@@ -93,30 +82,11 @@ private theorem oTwoRes_oTwoRes_sup_eq {G : Type} [Group G] (X Q : Subgroup G)
   exact Subgroup.subset_closure ⟨(le_sup_left : oTwoRes X ≤ oTwoRes X ⊔ Q)
     (Subgroup.subset_closure ⟨hxX, m, hm, hxm⟩), m, hm, hxm⟩
 
-private theorem le_normalizer_inf_normalizer {G : Type} [Group G] {T L V₁ : Subgroup G}
-    (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hTV : T ≤ Subgroup.normalizer (V₁ : Set G)) :
-    T ≤ Subgroup.normalizer ((L ⊓ Subgroup.normalizer (V₁ : Set G) : Subgroup G) : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hN : x ∈ Subgroup.normalizer (V₁ : Set G) ↔
-      t * x * t⁻¹ ∈ Subgroup.normalizer (V₁ : Set G) := by
-    constructor
-    · intro hx
-      exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTV ht) hx) (Subgroup.inv_mem _ (hTV ht))
-    · intro hx
-      have h1 := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ (hTV ht)) hx) (hTV ht)
-      have e : t⁻¹ * (t * x * t⁻¹) * t = x := by group
-      rwa [e] at h1
-  have hL := Subgroup.mem_normalizer_iff.mp (hTL ht) x
-  simp only [Subgroup.mem_inf]
-  exact and_congr hL hN
-
 private theorem le_normalizer_oTwoRes_of_le_normalizer {G : Type} [Group G] {X T : Subgroup G}
     (hTX : T ≤ Subgroup.normalizer (X : Set G)) :
     T ≤ Subgroup.normalizer ((oTwoRes X : Subgroup G) : Set G) := by
   intro t ht
-  have hK : conjSub t X = X := F7.conjSub_eq_of_mem_normalizer (hTX ht)
+  have hK : conjSub t X = X := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hTX ht)
   have hK' : conjSub t (oTwoRes X) = oTwoRes X := by rw [conjSub_oTwoRes, hK]
   rw [Subgroup.mem_normalizer_iff]
   intro y
@@ -129,13 +99,7 @@ private theorem oTwoRes_L₁Of_sup_T {G : Type} [Group G] {T L V₁ : Subgroup G
     (hTV : T ≤ Subgroup.normalizer (V₁ : Set G)) :
     oTwoRes (L₁Of L V₁ ⊔ T) = L₁Of L V₁ :=
   oTwoRes_oTwoRes_sup_eq (L ⊓ Subgroup.normalizer (V₁ : Set G)) T hT
-    (le_normalizer_oTwoRes_of_le_normalizer (le_normalizer_inf_normalizer hTL hTV))
-
-private theorem lt_of_mIdx_pos {G : Type} [Group G] {X Y : Subgroup G} (hYX : Y ≤ X)
-    (h : 0 < CFSG.Quasithin.mIdx X Y) : Y < X := by
-  refine lt_of_le_of_ne hYX fun e => ?_
-  subst e
-  simp [CFSG.Quasithin.mIdx, Nat.padicValNat_def] at h
+    (le_normalizer_oTwoRes_of_le_normalizer (le_normalizer_borel hTL hTV))
 
 private theorem mIdx_le_mIdx_bot {G : Type} [Group G] [Finite G] {X Y : Subgroup G}
     (_hYX : Y ≤ X) : CFSG.Quasithin.mIdx X Y ≤ CFSG.Quasithin.mIdx X ⊥ := by
@@ -340,8 +304,8 @@ theorem as_F_9_10 : F_9_10 := by
 
 theorem as_F_9_11 : F_9_11 := by
   intro G _ _ T V L V₁ Vp H h
-  exact ⟨h.three_le_b_and_odd, fun x hx y hy => isElemAbelian_comm h.F911_2 hx hy,
-    fun x hx y hy => isElemAbelian_comm h.F911_3 hx hy⟩
+  exact ⟨h.three_le_b_and_odd, fun x hx y hy => StandardType.a8nr_comm_of_mem h.F911_2 hx hy,
+    fun x hx y hy => StandardType.a8nr_comm_of_mem h.F911_3 hx hy⟩
 
 @[expose] def F_9_12 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T V L V₁ Vp H : Subgroup G) (γ γ' : F8.Geom T L H)
@@ -400,7 +364,7 @@ theorem as_F_9_13 : F_9_13 := by
 
 theorem as_F_9_14 : F_9_14 := by
   intro G _ _ T V L V₁ Vp H hyp
-  refine ⟨fun hb x hx y hy => isElemAbelian_comm (hyp.F914_1_of_lt hb) hx hy,
+  refine ⟨fun hb x hx y hy => StandardType.a8nr_comm_of_mem (hyp.F914_1_of_lt hb) hx hy,
     hyp.exists_noncomm_of_b_eq_three, RonanF914.F914_1' hyp, ?_⟩
   intro γ γ' g s
   exact ⟨hyp.F914_2 s, fun htrans hH k hk hA => hyp.F914_3 s htrans hH hk hA⟩
@@ -527,7 +491,7 @@ theorem as_F_9_17 : F_9_17 := by
   intro G _ _ T V L V₁ Vp H γ γ' g hyp s hpos
   have hA := hyp.amalgamHypV
   have hlt : F8.Dγ Vp V₁ H (g : G) < F8.Uγ Vp H (g : G) :=
-    lt_of_mIdx_pos (centralizerMod_le_left _ _ _) hpos
+    H13.NFa2.lt_of_mIdx_pos (centralizerMod_le_left _ _ _) hpos
   have hn := hyp.not_Vγ_le_ballStab_of_lt s hlt
   obtain ⟨β, hβ, hnl⟩ := hyp.exists_nbr_not_le_ballStab s hn
   have hdβ : CosetGeom.dist β (F8.γ₁ T L H) = F8.b T V L H :=
@@ -578,19 +542,19 @@ theorem as_F_9_17 : F_9_17 := by
   have hk₂' : ((k : G))⁻¹ * ((x : G))⁻¹ ∈ H := by simpa using hk₂
   have eU : conjSub (x : G)⁻¹ (conjClosure Vp H) = F8.Uγ Vp H (k : G) := by
     have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
-    rw [F8.Uγ, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hk₂')]
+    rw [F8.Uγ, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hk₂')]
   have eUV : conjSub (x : G)⁻¹ (conjClosure V H) = F8.Uγ V H (k : G) := by
     have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
-    rw [F8.Uγ, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V H hk₂')]
+    rw [F8.Uγ, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V H hk₂')]
   have eV : conjSub (x : G)⁻¹ V₁ = conjSub (k : G) V₁ := by
     have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
-    rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hyp.H_normalizes_V₁ hk₂')]
+    rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.H_normalizes_V₁ hk₂')]
   have eB : conjSub (x : G)⁻¹ (F8.Uγ Vp H (g : G)) = conjClosure Vp H := by
-    rw [F8.Uγ, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hk₁')]
+    rw [F8.Uγ, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hk₁')]
   have eBV : conjSub (x : G)⁻¹ (F8.Uγ V H (g : G)) = conjClosure V H := by
-    rw [F8.Uγ, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V H hk₁')]
+    rw [F8.Uγ, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V H hk₁')]
   have eA : conjSub (x : G)⁻¹ (F8.A₁ V₁ (g : G)) = V₁ := by
-    rw [F8.A₁, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hyp.H_normalizes_V₁ hk₁')]
+    rw [F8.A₁, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.H_normalizes_V₁ hk₁')]
   have eDk : F8.DH Vp V₁ H (k : G) = conjSub (x : G)⁻¹ (F8.Dγ Vp V₁ H (g : G)) := by
     rw [F8.DH, F8.Dγ, conjSub_centralizerMod, eB, ← eU, eV]
     rfl

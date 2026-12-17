@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K7145Comp
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 import CFSG.RankThree.PartTwo.KFacts.K71Coprime
 import CFSG.RankThree.PartTwo.KFacts.K72List
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem pRank_quotient_center_eq_one_of_isComponent {X : Type} [Group X] [Finite
   have h3 : 3 ∣ Nat.card L := CFSG.GroupTheory.dvd_card_of_one_le_pRank Nat.prime_three hr.ge
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center L)] at h3
   exact le_antisymm (CFSG.LocalAnalysis.RankThreeUC.S15.K7145Proof.pRank_quotient_center_le_one
-    Nat.prime_three (by norm_num) L hr.le) (CFSG.one_le_pRank_of_dvd_card Nat.prime_three
+    Nat.prime_three (by norm_num) L hr.le) (UniquenessCase.PartTwo.s15_Three_one_le_pRank_of_dvd Nat.prime_three
       (((Nat.Prime.dvd_mul Nat.prime_three).mp h3).resolve_right
         (not_three_dvd_card_center_of_isComponent hL hr.le)))
 

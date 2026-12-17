@@ -2,6 +2,9 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop46BEnd
 public import CFSG.Holt.H78.Sec4Lemma48
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -94,10 +97,6 @@ theorem card_le_two_of_injective {Q : Type*} [Group Q] [Finite Q] (hQ : IsPGroup
     have := h4.trans hdvd
     norm_num [Nat.factorial] at this
   interval_cases k <;> norm_num
-
-theorem ncard_setOf_and_eq_one {Y : Type*} {b : Set Y} {Q : Y → Prop} {x₀ : Y} (h0 : x₀ ∈ b)
-    (hQ0 : Q x₀) (hQ : ∀ x ∈ b, Q x → x = x₀) : {x | x ∈ b ∧ Q x}.ncard = 1 :=
-  Set.ncard_eq_one.mpr ⟨x₀, Set.ext fun x => ⟨fun h => hQ x h.1 h.2, fun h => h ▸ ⟨h0, hQ0⟩⟩⟩
 
 end General
 
@@ -213,7 +212,7 @@ theorem pPrimeCore_centralizerImage_eq_bot (hS : Sec4Setting G Ω) {s : G} (hs :
     hC.exists_commute_fixedBy_eq hS hs hsv hsΦ hτ2 hτs hsτ hτJ
   have hs2 := hC.mul_self_eq_one_of_isConj hs
   set V := Subgroup.zpowers τ with hVdef
-  have hV : IsPGroup 2 V := isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+  have hV : IsPGroup 2 V := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hstar := hS.star_centralizerImage hV h3
   have hrC : r ∈ Subgroup.centralizer (V : Set G) := mem_centralizer_zpowers_iff_commute.mpr hrτ
   have hsC : s ∈ Subgroup.centralizer (V : Set G) :=
@@ -237,7 +236,7 @@ theorem pPrimeCore_centralizerImage_eq_bot (hS : Sec4Setting G Ω) {s : G} (hs :
       exact this
     exact Subtype.ext (hFτ _ hδs (hmemV.mp δ.2))
   set N := CFSG.pPrimeCore 2 (centralizerImage Ω V) with hN
-  have hNodd : Odd (Nat.card N) := odd_card_pPrimeCore_two
+  have hNodd : Odd (Nat.card N) := ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
   have hxa : x • a = a := Subtype.ext hrα
   have hya : y • a = a := Subtype.ext hsα
   have key := ncard_fixed_orbit_mul (N := N) hNodd (γ := a) hxa hya
@@ -430,15 +429,15 @@ theorem exists_tau_of_smul_eq_inv (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v
   have hπ2 : π ^ 2 = 1 := by rw [sq]; exact hx2
   have hπA : π ∉ alternatingGroup (holtDelta G Ω α β) := by rw [← hNA]; exact hxL
   rw [mem_alternatingGroup_iff_four_dvd_card_support hπ2] at hπA
-  have hev := Equiv.Perm.two_dvd_card_support hπ2
-  have hle : π.support.card ≤ 5 := h5' ▸ Finset.card_le_univ _
-  have hsupp : π.support.card = 2 := by omega
+  have hev := Equiv.Perm.two_dvd_card_supportFinset hπ2
+  have hle : π.supportFinset.card ≤ 5 := h5' ▸ Finset.card_le_univ _
+  have hsupp : π.supportFinset.card = 2 := by omega
   have hsτ : s * τ ∈ longInvAt G Ω α := by rw [hτ, ← mul_assoc, hs2, one_mul]; exact ht'
   refine ⟨τ, hτ2, hτv, (Commute.refl s).mul_left ht's, hsτ, hτα, hτβ, hτγ, hFτ, h5, hG, hτP, ?_⟩
   rw [← hsupp, ← Set.ncard_coe_finset]
   congr 1
   ext δ
-  simp only [Set.mem_ofPred_eq, Finset.mem_coe, Equiv.Perm.mem_support, hπ]
+  simp only [Set.mem_ofPred_eq, Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff, hπ]
 
 end Prop46CaseB
 

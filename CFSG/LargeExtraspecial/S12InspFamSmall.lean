@@ -7,6 +7,10 @@ public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 public import CFSG.Monster.B.TwoA.Base.SymFiveAut
 public import CFSG.Quasithin.Background.G118S3
 public import CFSG.LargeExtraspecial.S12InspFamDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -21,26 +25,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 
 namespace S12Insp5
 
-theorem card_outer_eq_one_of_inner {Y : Type*} [Group Y]
-    (h : ∀ ψ : MulAut Y, ∃ g : Y, ψ = MulAut.conj g) : Nat.card (Outer Y) = 1 := by
-  have htop : inner Y = ⊤ := by
-    rw [eq_top_iff]
-    rintro ψ -
-    obtain ⟨g, rfl⟩ := h ψ
-    exact ⟨g, rfl⟩
-  show (inner Y).index = 1
-  rw [htop, Subgroup.index_top]
-
-theorem card_eq_factorial_of_perm {X : Type} [Group X] {m : ℕ} (φ : X ≃* Equiv.Perm (Fin m)) :
-    Nat.card X = m.factorial := by
-  rw [Nat.card_congr φ.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem isElementaryAbelian_of_isElemAbelian {X : Type*} [Group X] {E : Subgroup X}
-    (hE : CFSG.Open.IsElemAbelian 2 E) : IsElementaryAbelian 2 E where
-  is_comm := hE.1.is_comm
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-    Subtype.ext (by simpa using hE.2 x x.2)
-
 theorem orderOf_sGL : orderOf CFSG.LieType.SteinbergBR.AutGL32.sGL = 2 ^ 2 :=
   orderOf_eq_prime_pow (p := 2) (n := 1) (by decide) (by decide)
 
@@ -51,7 +35,7 @@ theorem card_le_four_of_lieModel_PSL32 {X : Type} [Group X] (h : LieModel X .PSL
   have hE' := isElementaryAbelian_of_isElemAbelian
     (CFSG.SectionRank.isElemAbelian_map hE e.toMonoidHom)
   have h1 := CFSG.LieType.SteinbergBR.card_le_sq_of_orderOf orderOf_sGL
-    (by rw [CFSG.LieType.SteinbergBR.AutGL32.card_GL32]; decide) (E.map e.toMonoidHom)
+    (by rw [LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]; decide) (E.map e.toMonoidHom)
   rwa [Subgroup.card_map_of_injective e.injective] at h1
 
 theorem alt6_exists_conj_orderOf_five :
@@ -69,7 +53,7 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 theorem false_of_lieModel_PSU33 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (hn : 5 ≤ S.width) {t : S.O} (hS : S.S12Standing g t)
     (h : LieModel (S.Xbar12 g) .PSU 3 3 1) : False := by
-  have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hr := CFSG.GH74.SmallRanks.twoRank_le_two_of_statedClassicalModel_PSU_three_three hcl
   have hout := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
     (Or.inr rfl) le_rfl Nat.prime_three le_rfl hcl).1
@@ -80,7 +64,7 @@ theorem false_of_lieModel_PSU33 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
 theorem false_of_lieModel_PSL32 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (hn : 5 ≤ S.width) {t : S.O} (hS : S.S12Standing g t)
     (h : LieModel (S.Xbar12 g) .PSL 3 2 1) : False := by
-  have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hout := (CFSG.RankThree.OuterOrder.higher_linear_unitary_outer_order_determinant_bound
     (Or.inl rfl) le_rfl Nat.prime_two le_rfl hcl).1
   simp only [CFSG.RankThree.OuterOrder.determinantParameter] at hout
@@ -95,17 +79,17 @@ theorem false_of_perm_three_five {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   rcases hm with rfl | rfl
   · have hO : Nat.card (Outer (S.Xbar12 g)) = 1 := by
       rw [Nat.card_congr (equivalence φ).toEquiv]
-      refine S12Insp5.card_outer_eq_one_of_inner fun ψ => ?_
-      obtain ⟨c, hc⟩ := CFSG.Quasithin.G11.G118.g118_perm_three_aut_inner ψ
+      refine S12Insp4.card_outer_eq_one fun ψ => ?_
+      obtain ⟨c, hc⟩ := perm_three_aut_inner ψ
       exact ⟨c, MulEquiv.ext fun x => (hc x).trans (MulAut.conj_apply c x).symm⟩
-    rw [hO, S12Insp5.card_eq_factorial_of_perm φ] at h16
+    rw [hO, card_of_perm φ] at h16
     exact absurd h16 (by decide)
   · have hO : Nat.card (Outer (S.Xbar12 g)) = 1 := by
       rw [Nat.card_congr (equivalence φ).toEquiv]
-      refine S12Insp5.card_outer_eq_one_of_inner fun ψ => ?_
+      refine S12Insp4.card_outer_eq_one fun ψ => ?_
       obtain ⟨c, hc⟩ := CFSG.Monster.B.TwoA.sym5_conj_surjective ψ
       exact ⟨c, hc.symm⟩
-    rw [hO, S12Insp5.card_eq_factorial_of_perm φ] at h16
+    rw [hO, card_of_perm φ] at h16
     exact absurd h16 (by decide)
 
 theorem false_of_mulEquiv_alt6 {g : G} {t : S.O} (ht : t ∈ S.Lbar g)

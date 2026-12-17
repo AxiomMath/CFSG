@@ -17,14 +17,6 @@ namespace CFSG.StandardType
 
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
 
-private theorem exists_eq_weylAction {K : Type*} [Group K] {D : UniversalRootDatum K}
-    (hdiv : D.divisible = ∅) {β : Fin D.rank → ℤ} (hβ : β ∈ D.roots) :
-    ∃ (w : (coxeterMatrix D.isFiniteType).Group) (i : Fin D.rank),
-      β = weylAction D.isFiniteType w (Pi.single i 1) := by
-  rcases (show β ∈ roots D.isFiniteType ∅ from hdiv ▸ hβ) with ⟨w, i, rfl⟩ | ⟨w, i, hi, -⟩
-  · exact ⟨w, i, rfl⟩
-  · simp at hi
-
 private theorem ker_comp_conj {K : Type*} [Group K] {G : Type*} [Group G] {ψ : K →* G}
     (hker : ψ.ker ≤ Subgroup.center K) (m : K) :
     (ψ.comp (MulAut.conj m).toMonoidHom).ker ≤ Subgroup.center K := by
@@ -40,7 +32,7 @@ private theorem stdPos_comp_conj {K : Type*} [Group K] {D : UniversalRootDatum K
   intro b hb γ hγ
   obtain ⟨h, hh, hz⟩ := hBs b hb _ (CFSG.LieType.RootSystem.weylAction_mem_roots _ w hγ)
   refine ⟨m⁻¹ * h * m, ?_, fun z hz' => ?_⟩
-  · simpa using ggStdPos_conj_mem_ggTorus_of_actsAs hh hm.inv
+  · simpa using conj_mem_ggTorus_of_actsAs hh hm.inv
   · have e := hz _ (hm.conj_mem hγ hz')
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [e]
@@ -57,13 +49,13 @@ private theorem fix_neg_single {K : Type*} [Group K] {D : UniversalRootDatum K} 
     (h1 : ∀ c : F, b * ψ (x (Pi.single i 1) c) * b⁻¹ = ψ (x (Pi.single i 1) c)) :
     ∀ z ∈ D.rootGroup (-Pi.single i 1), b * ψ z * b⁻¹ = ψ z := by
   intro z hz
-  have hneg := hE.param _ (neg_single_mem_roots (D := D) i)
+  have hneg := hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i)
   obtain ⟨c, rfl⟩ := (hneg.1 z).mp hz
   obtain ⟨φ, hφinj, hφu, hφl⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
-  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (neg_single_mem_roots i)
+  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hN : hm ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) :=
-    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (neg_single_mem_roots i)
+    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hhm _) (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hmem : ∀ c, ∃ c', x (-Pi.single i 1) c' = hm * x (-Pi.single i 1) c * hm⁻¹ :=
     fun c => (hneg.1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp ((hneg.1 _).mpr ⟨c, rfl⟩))
   choose φ' hφ' using hmem
@@ -89,7 +81,7 @@ theorem ggKGCent_fix_neg {K : Type*} [Group K] {D : UniversalRootDatum K}
     ∀ z ∈ D.rootGroup (-β), b * ψ z * b⁻¹ = ψ z := by
   obtain ⟨w, i, rfl⟩ := exists_eq_weylAction hdiv hβ
   have hm := actsAs_nrep hct w
-  have hα := single_mem_roots (D := D) i
+  have hα := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i
   have h2 := fix_neg_single hE _ (ker_comp_conj hker (nrep hct w)) (stdPos_comp_conj hm hBs) hb i
     fun c => h1 _ (hm.conj_mem hα (((hE.param _ hα).1 _).mpr ⟨c, rfl⟩))
   intro z hz
@@ -118,7 +110,7 @@ theorem ggKGCent_card_le_mul {K : Type*} [Group K] {D : UniversalRootDatum K}
   have : NeZero p := ⟨hp⟩
   obtain ⟨w, i, rfl⟩ := exists_eq_weylAction hdiv hβ
   have hm := actsAs_nrep hct w
-  have hα := single_mem_roots (D := D) i
+  have hα := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i
   obtain ⟨χ, hχ⟩ := ggStdPos_exists_simpleRootChar hE hlin _ (ker_comp_conj hker (nrep hct w))
     (stdPos_comp_conj hm hBs) i
   have hpow' : ∀ b : ↥Bs, b ^ p = 1 := fun b => Subtype.ext (by simpa using hpow b b.2)
@@ -170,8 +162,8 @@ theorem ggKGCent_exists_not_commute {K : Type*} [Group K] {D : UniversalRootDatu
   have hm := actsAs_nrep hct w
   obtain ⟨φ, hφinj, hφu, hφl⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj _ (ker_comp_conj hker (nrep hct w))
-  have hα := single_mem_roots (D := D) i
-  have hα' := neg_single_mem_roots (D := D) i
+  have hα := AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i
+  have hα' := SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i
   have hl := hm.conj_mem hα' (((hE.param _ hα').1 _).mpr ⟨1, rfl⟩)
   rw [map_neg] at hl
   refine ⟨_, hm.conj_mem hα (((hE.param _ hα).1 _).mpr ⟨1, rfl⟩), _, hl, fun h => ?_⟩
@@ -180,7 +172,7 @@ theorem ggKGCent_exists_not_commute {K : Type*} [Group K] {D : UniversalRootDatu
     intro h'
     have h00 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
       (M : Matrix (Fin 2) (Fin 2) F) 0 0) h'
-    simp [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Upper, PsiDiag.coe_sl2Lower,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_apply, Fin.sum_univ_two] at h00
   apply hne
   apply hΦ

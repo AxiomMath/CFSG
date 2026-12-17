@@ -500,3 +500,69 @@ public theorem CFSG.sInf_centralizerOfChiefFactor_univ_eq_iInf (H : Subgroup G) 
     (sInf_range (f := fun cf : ChiefFactor G => centralizerOfChiefFactor (G := G) H cf))
 
 end FittingSubgroupOfLemmas
+
+namespace CFSG.Glauberman
+open CFSG
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G]
+
+/-- `centerIn` commutes with the subgroup map. -/
+public theorem centerIn_top_map_subtype (S : Subgroup G) (H : Subgroup S) :
+    (centerIn (G := S) H).map S.subtype = centerIn (G := G) (H.map S.subtype) := by
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    have hyH : y ∈ H := hy.1
+    have hyC : y ∈ Subgroup.centralizer (H : Set S) := hy.2
+    refine ⟨Subgroup.mem_map_of_mem S.subtype hyH, ?_⟩
+    show ∀ h ∈ (H.map S.subtype : Set G), h * S.subtype y = S.subtype y * h
+    intro z hz
+    rcases Subgroup.mem_map.mp hz with ⟨w, hw, rfl⟩
+    exact congrArg S.subtype ((Subgroup.mem_centralizer_iff.mp hyC) _ hw)
+  · intro hx
+    rcases Subgroup.mem_map.mp hx.1 with ⟨y, hy, rfl⟩
+    refine Subgroup.mem_map.mpr ⟨y, ⟨hy, ?_⟩, rfl⟩
+    have hxC : S.subtype y ∈ Subgroup.centralizer (H.map S.subtype : Set G) := hx.2
+    show ∀ h ∈ (H : Set S), h * y = y * h
+    intro z hz
+    have hzmap : S.subtype z ∈ H.map S.subtype := Subgroup.mem_map_of_mem S.subtype hz
+    exact S.subtype_injective <| by
+      simpa using (Subgroup.mem_centralizer_iff.mp hxC) _ hzmap
+
+end CFSG.Glauberman
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.FrameItems
+
+public theorem le_fittingSubgroupOf_of_normal_subgroupOf {G : Type*} [Group G] {H N : Subgroup G}
+    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hnil : Group.IsNilpotent N) :
+    N ≤ CFSG.fittingSubgroupOf H := by
+  have : Group.IsNilpotent (N.subgroupOf H) :=
+    Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hNH).symm
+  have hle : N.subgroupOf H ≤ CFSG.fittingSubgroup H := le_sSup ⟨hN, this⟩
+  have hmap := Subgroup.map_mono (f := H.subtype) hle
+  simpa [CFSG.fittingSubgroupOf, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hNH] using hmap
+
+end CFSG.SignalizerFunctorTheorem.McBride.FrameItems
+
+namespace CFSG.Goldschmidt.Sec8
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isNilpotent_fittingSubgroupOf (H : Subgroup G) :
+    Group.IsNilpotent (CFSG.fittingSubgroupOf H) :=
+  Group.nilpotent_of_mulEquiv (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective)
+
+end CFSG.Goldschmidt.Sec8
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ]
+
+public theorem litFit_nilpotent [Finite Γ] (N : Subgroup Γ) :
+    Group.IsNilpotent ↥(CFSG.fittingSubgroupOf N) := by
+  have : Group.IsNilpotent (CFSG.fittingSubgroup ↥N) := inferInstance
+  exact Group.nilpotent_of_mulEquiv
+    (Subgroup.equivMapOfInjective _ N.subtype N.subtype_injective)
+
+end CFSG.OddStandard.HigherRank.YamadaG23

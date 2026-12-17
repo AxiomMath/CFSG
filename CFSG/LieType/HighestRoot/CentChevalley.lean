@@ -6,6 +6,8 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.LieType.Chevalley.OddRootPairSL2
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +31,7 @@ theorem canonicalRep_mem_normalizer_pair
     canonicalRep (coxeterSystem τ) K w ∈ Subgroup.normalizer
       ((rootSubgroup τ K γ ⊔ rootSubgroup τ K (-γ) : Subgroup (ModGL τ K)) :
         Set (ModGL τ K)) := by
-  apply mem_normalizer_of_map_eq
+  apply mem_normalizer_of_map_conj_eq'
   rw [Subgroup.map_sup, (canonical_weyl_root_transport τ K).2.1 w γ hγ,
     (canonical_weyl_root_transport τ K).2.1 w (-γ) (IsRoot.neg hγ), smul_neg]
   rcases hw with h | h
@@ -115,16 +117,6 @@ theorem not_isRoot_nsmul_add_of_iform_eq_zero
   · omega
   · omega
 
-theorem iform_neg_right
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
-theorem iform_neg_neg
-    (x : Fin τ.rank → ℤ) : iform (-x) (-x) = iform x x := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, iform_smul_right]
-  ring
-
 variable {K : Type} [Field K]
 
 theorem commute_pair_of_iform_eq_zero
@@ -141,7 +133,7 @@ theorem commute_pair_of_iform_eq_zero
   have hlong' : ∀ ε, IsRoot τ ε → iform ε ε ≤ iform (-γ) (-γ) := by
     rw [iform_neg_neg]
     exact hlong
-  have h0' : iform α (-γ) = 0 := by rw [iform_neg_right, h0, neg_zero]
+  have h0' : iform α (-γ) = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]
   have hne2 : α ≠ -(-γ) := by rwa [neg_neg]
   exact commute_of_forall_not_isRoot hα hγ' hne' hne2
     (fun a b ha hb => not_isRoot_nsmul_add_of_iform_eq_zero hτ hα hγ' hlong' h0' hne' hne2 ha hb)
@@ -187,15 +179,6 @@ theorem rootChar_signTuple (i : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     rootChar (signTuple τ K i) v = (-1 : Kˣ) ^ (∑ j, τ.cartan i j * v j) := by
   rw [rootChar, ← prod_zpow_eq_zpow_sum]
   exact Finset.prod_congr rfl fun j _ => (zpow_mul _ _ _).symm
-
-theorem neg_one_zpow_eq_one_iff (hK : ringChar K ≠ 2) (n : ℤ) :
-    (-1 : Kˣ) ^ n = 1 ↔ Even n := by
-  rcases Int.even_or_odd n with h | h
-  · exact ⟨fun _ => h, fun _ => h.neg_one_zpow⟩
-  · refine ⟨fun h1 => ?_, fun h' => absurd h' (Int.not_even_iff_odd.2 h)⟩
-    rw [h.neg_one_zpow] at h1
-    exact absurd (congrArg Units.val h1) (by
-      simpa using Ring.neg_one_ne_one_of_char_ne_two hK)
 
 theorem mem_rootCharKernel_signTuple (hK : ringChar K ≠ 2) (i : Fin τ.rank)
     (α : Fin τ.rank → ℤ) :
@@ -245,10 +228,6 @@ section Involution
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem neg_one_eq_HSL_neg_one : (-1 : SL2 K) = HSL (-1) := by
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [HSL]
-
 theorem eq_torusElt_neg_one
     (hK : ringChar K ≠ 2) (i : Fin τ.rank) {z : ModGL τ K}
     (hz : z ∈ rootSubgroup τ K (Pi.single i 1) ⊔ rootSubgroup τ K (-Pi.single i 1))
@@ -258,7 +237,7 @@ theorem eq_torusElt_neg_one
   have hA : orderOf A = 2 := by
     rwa [orderOf_injective _ (simpleRootSL2_injective hK i)] at h2
   have hA' := (CFSG.Semidihedral.OddFieldSL2.orderOf_eq_two_iff K (Ring.two_ne_zero hK) A).1 hA
-  rw [hA', CFSG.Semidihedral.OddFieldSL2.minusIdentity, neg_one_eq_HSL_neg_one,
+  rw [hA', CFSG.Semidihedral.OddFieldSL2.minusIdentity, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL,
     simpleRootSL2_HSL]
 
 end Involution

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Torus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -25,7 +29,7 @@ theorem inf_centralizer_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theo
     (h34 : Asc08Lemma34) (hZA : Odd (Nat.card (center A))) :
     (R ⊔ T) ⊓ centralizer (A : Set G) = R := by
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hVe := isElemAbelian_sup_sec3 hc h32
   refine le_antisymm (fun v hv => ?_) (le_inf le_sup_left hc.sylowR.le)
   obtain ⟨hvV, hvK⟩ := mem_inf.1 hv
@@ -41,8 +45,8 @@ theorem inf_centralizer_sec3 (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theo
   have hzK : z ∈ centralizer (A : Set G) := by
     have h1 := mul_mem (inv_mem (hc.sylowR.le hr)) hvK
     rwa [inv_mul_cancel_left] at h1
-  have hz1 : z = 1 := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZ (mem_inf.2 ⟨(mem_inf.1 hz).2, hzK⟩)) (k := 1)
+  have hz1 : z = 1 := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZ (mem_inf.2 ⟨(mem_inf.1 hz).2, hzK⟩)) (n := 1)
     (by rw [pow_one]; exact hVe.2 z (mem_inf.1 hz).1)
   rw [hz1, mul_one]
   exact hr
@@ -51,7 +55,7 @@ theorem sec3_of_conj (hc : Sec3 A R T g) (h32 : Lemma32) {x x' : G}
     (hx : rightConjugate R x ≤ R ⊔ T) (hx' : rightConjugate R x' ≤ R ⊔ T)
     (hn : x' * x⁻¹ ∉ normalizer (A : Set G)) :
     Sec3 A R (rightConjugate R (x' * x⁻¹)) (x' * x⁻¹) := by
-  refine ⟨hc.hyp, hc.sylowR, hn, AschbacherTheorem3.isSylowOf_rightConjugate hc.sylowR _, ?_⟩
+  refine ⟨hc.hyp, hc.sylowR, hn, J2End.isSylowOf_conj hc.sylowR _, ?_⟩
   have hVC : R ⊔ T ≤ centralizer ((R ⊔ T : Subgroup G) : Set G) :=
     le_centralizer_self_of_isElemAbelian (isElemAbelian_sup_sec3 hc h32)
   have h1 : rightConjugate R x' ≤ centralizer (rightConjugate R x : Set G) :=
@@ -59,7 +63,7 @@ theorem sec3_of_conj (hc : Sec3 A R T g) (h32 : Lemma32) {x x' : G}
   have h2 := map_mono (f := (MulAut.conj x⁻¹⁻¹).toMonoidHom) h1
   change rightConjugate (rightConjugate R x') x⁻¹ ≤
     rightConjugate (centralizer (rightConjugate R x : Set G)) x⁻¹ at h2
-  rwa [← centralizer_rightConjugate, RankTwoClassical.rightConjugate_rightConjugate_inv,
+  rwa [← centralizer_rightConjugate, Asc76.L26.rightConjugate_inv,
     rightConjugate_mul] at h2
 
 theorem exists_conjData_g2
@@ -111,7 +115,7 @@ theorem exists_conjData_g2
   have hd := hy'.rightConjugate x
   have hconj : rightConjugate (R ⊔ rightConjugate R (x' * x⁻¹)) x =
       rightConjugate R x ⊔ rightConjugate R x' := by
-    rw [RankTwoClassical.rightConjugate_sup, rightConjugate_mul, inv_mul_cancel_right]
+    rw [AS81.rightConjugate_sup, rightConjugate_mul, inv_mul_cancel_right]
   have hV : rightConjugate R x ⊔ rightConjugate R x' = R ⊔ T := by
     refine eq_of_le_of_card_ge (sup_le hx hx') ?_
     rw [← hconj, rightConjugate_card, card_sup_sec3 hcx, card_sup_sec3 hc]
@@ -119,8 +123,8 @@ theorem exists_conjData_g2
   refine ⟨x⁻¹ * y' * x, ?_, hd⟩
   have hsup := sup_inf_sec3 hcx h32 h4 h34
   have hsup' := congrArg (fun H => rightConjugate H x) hsup
-  simp only [RankTwoClassical.rightConjugate_sup, RankTwoClassical.rightConjugate_inf] at hsup'
-  rw [← RankTwoClassical.rightConjugate_sup, hconj, hV] at hsup'
+  simp only [AS81.rightConjugate_sup, AschbacherTheorem3.rightConjugate_inf] at hsup'
+  rw [← AS81.rightConjugate_sup, hconj, hV] at hsup'
   have hR4 : 4 ≤ Nat.card (rightConjugate R x) := by
     rw [rightConjugate_card]
     exact hc.four_le

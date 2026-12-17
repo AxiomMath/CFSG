@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -11,21 +13,8 @@ open Equiv Subgroup
 @[expose] noncomputable def permAut : Subgroup (MulAut (alternatingGroup (Fin 6))) :=
   (MulAut.conjNormal : Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range
 
-theorem conjNormal_injective_alt6 :
-    Function.Injective (MulAut.conjNormal :
-      Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))) :=
-  CFSG.GroupTheory.AutAlternating.conjNormal_injective_alternatingGroup 6 (by norm_num)
-
 noncomputable def permAutEquiv : Perm (Fin 6) ≃* permAut :=
   MonoidHom.ofInjective conjNormal_injective_alt6
-
-theorem conj_injective_alt6 :
-    Function.Injective (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-  intro a b h
-  apply Subtype.ext
-  apply conjNormal_injective_alt6
-  rw [MulAut.conjNormal_val, MulAut.conjNormal_val]
-  exact h
 
 theorem inn_le_permAut :
     (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range ≤ permAut := by
@@ -41,7 +30,7 @@ theorem relIndex_inn_permAut :
   rw [inf_eq_left.2 inn_le_permAut] at h1
   have hI : Nat.card (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))).range
       = 360 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective conj_injective_alt6).toEquiv,
+    rw [← Nat.card_congr (MonoidHom.ofInjective ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective).toEquiv,
       nat_card_alternatingGroup, Nat.card_fin]
     norm_num [Nat.factorial]
   have hP : Nat.card permAut = 720 := by

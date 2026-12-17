@@ -53,7 +53,7 @@ theorem exists_fixed_lift {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {Fr : 
       weylQuotientHom τ L ⟨n, hnm⟩ • β ∈ parabolicRoots τ (Set.univ : Set (Fin τ.rank)) :=
     fun β hβ => ⟨IsRoot.smul hβ.1 _, fun i hi => absurd (Set.mem_univ i) hi⟩
   obtain ⟨t, ht, hLang⟩ := exists_lang_supportedTorus_of_monomial hq hFr n hnm hall s⁻¹
-    (torusGroup_le_supportedTorus_univ (inv_mem hs))
+    (Dickson.LocalTwoBalance.Cross.W2.E8Lift.torusGroup_le_supportedTorus_univ (inv_mem hs))
   have htT : t ∈ torusGroup τ L := supportedTorus_le_torusGroup _ ht
   refine ⟨m₀ * t, mul_mem (canonicalRep_mem_monomialSubgroup L c)
     (torusGroup_le_monomialSubgroup htT), ?_, ?_⟩

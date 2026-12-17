@@ -107,3 +107,22 @@ theorem apply_eq_iff_commute (e : Y ≃* PSL2 F) (α : MulAut Y) (y : Y) :
   rw [commute_incl_iff, semilinearAction_autEquiv_apply, e.injective.eq_iff]
 
 end CFSG.ComponentClassification.AutL2Facts
+
+end
+
+namespace CFSG.ComponentClassification.FooteLit.Aut5L2
+open CFSG
+open GorensteinWalter
+open Subgroup
+open CFSG.ComponentClassification.AutL2Facts
+open scoped commutatorElement
+variable {F : Type} [Field F] [Finite F] {Y : Type} [Group Y] [Finite Y] (e : Y ≃* PSL2 F)
+
+omit [Finite Y] in
+include e in
+public theorem conj_injective_l2 : Function.Injective (MulAut.conj : Y →* MulAut Y) := fun y y' h => by
+  have h1 := congrArg (autEquiv e) h
+  rw [autEquiv_conj, autEquiv_conj] at h1
+  exact e.injective (incl_injective F h1)
+
+end CFSG.ComponentClassification.FooteLit.Aut5L2

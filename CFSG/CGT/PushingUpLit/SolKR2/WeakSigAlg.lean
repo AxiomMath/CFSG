@@ -3,13 +3,14 @@ module
 public import CFSG.RankThree.GF2n.Basic
 public import CFSG.CGT.PushingUpLit.SYMB.ProdCard
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
-open CFSG.RankThree.GF2n (exists_mul_of_mem_sup)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -170,7 +171,7 @@ theorem e16_unique_generic {N S₂ S C₀ E' : Subgroup G}
     hcent s₀ (hE'S₂ hs₀E) hs₀N m hm.1 (hE'c s₀ hs₀E m hm.2)
   have hle4 : Nat.card ↥(N ⊓ E') ≤ 4 := hC₀ ▸ Subgroup.card_le_of_le hinfC
   have hnorm : E' ≤ Subgroup.normalizer (N : Set G) := hE'S₂.trans hS₂N
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hsup64 : Nat.card ↥(N ⊔ E') ≤ 64 :=
     hS₂ ▸ Subgroup.card_le_of_le (sup_le hNS₂ hE'S₂)
   rw [hN, hE'] at hprod
@@ -192,7 +193,7 @@ theorem e16_unique_generic {N S₂ S C₀ E' : Subgroup G}
         rw [hcard4] at this
         omega
       omega
-    obtain ⟨n, hn, e, he, rfl⟩ := exists_mul_of_mem_sup hnorm (hsupeq ▸ hSS₂ hs')
+    obtain ⟨n, hn, e, he, rfl⟩ := exists_mul_of_sup hnorm (hsupeq ▸ hSS₂ hs')
     by_cases heN : e ∈ N
     · have : n * e ∈ S ⊓ N := ⟨hs', N.mul_mem hn heN⟩
       rw [hSN] at this

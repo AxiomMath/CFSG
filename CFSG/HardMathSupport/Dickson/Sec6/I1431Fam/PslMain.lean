@@ -59,18 +59,6 @@ section Main
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
 
-theorem fixSub_conj_eq_centralizer {G : Type*} [Group G] (x : G) :
-    fixSub (MulAut.conj x) = Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  rw [mem_fixSub, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc y * x = (x * y * x⁻¹) * x := by rw [h]
-      _ = x * y := by group
-  · intro h
-    calc x * y * x⁻¹ = (y * x) * x⁻¹ := by rw [h]
-      _ = y := by group
-
 theorem s1431_false_psl (hn : 3 ≤ n) (hpk : (3 : K) ≠ 0)
     (hZ : ∀ z ∈ scalars n K, z ^ 3 = 1 → z = 1)
     (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
@@ -106,7 +94,7 @@ theorem s1431_false_psl (hn : 3 ≤ n) (hpk : (3 : K) ≠ 0)
       _ = a * b := by rw [h2]
   set X := Subgroup.centralizer ({proj n K a} : Set (projectiveSL n K)) with hX
   have hψX : fixSub ψ = X := by
-    rw [← hx, ← hax, fixSub_conj_eq_centralizer]
+    rw [← hx, ← hax, d4_fixSub_conj_eq_centralizer]
   have hJ : GLAPComponent 3 X J := hψX ▸ c.comp
   have hbX : y ∈ X := by
     rw [hX, Subgroup.mem_centralizer_singleton_iff, hax]

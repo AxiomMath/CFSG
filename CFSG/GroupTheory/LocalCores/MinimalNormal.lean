@@ -130,14 +130,6 @@ section Conjugate
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_conjugate (H : Subgroup G) (a b : G) :
-    conjugate (conjugate H a) b = conjugate H (a * b) := by
-  unfold conjugate
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 end Conjugate
 
 variable {G : Type*} [Group G]
@@ -191,9 +183,9 @@ theorem minimal_normal_simple_factors [Finite G] {N : Subgroup G} (hN : N.Normal
       fun M hM hle => ?_⟩
     have hle' : M.map (φ g).symm.toMonoidHom ≤ S' := by
       have := Subgroup.map_mono (f := (φ g).symm.toMonoidHom) hle
-      rwa [map_map_symm] at this
+      rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
     have hMeq : (M.map (φ g).symm.toMonoidHom).map (φ g).toMonoidHom = M := by
-      simpa using map_map_symm (φ g).symm M
+      simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (φ g).symm M
     rcases hS'minimal _ (hM.map _ (φ g).symm.surjective) hle' with h | h
     · left
       rw [← hMeq, h, Subgroup.map_bot]
@@ -264,7 +256,7 @@ theorem minimal_normal_simple_factors [Finite G] {N : Subgroup G} (hN : N.Normal
       apply Subgroup.map_injective T.subtype_injective
       rw [h, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have h𝒯ne : 𝒯.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     rw [sSup_empty, hsup𝒮] at hsup
     exact bot_ne_top hsup
@@ -292,7 +284,7 @@ theorem minimal_normal_simple_factors [Finite G] {N : Subgroup G} (hN : N.Normal
     exact MulEquiv.isSimpleGroup ((T i).equivMapOfInjective N.subtype N.subtype_injective).symm
   · obtain ⟨a, ha⟩ := hSconj i
     obtain ⟨b, hb⟩ := hSconj j
-    exact ⟨a⁻¹ * b, by rw [hb, ha, conjugate_conjugate, mul_inv_cancel_left]⟩
+    exact ⟨a⁻¹ * b, by rw [hb, ha, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_left]⟩
   · have hsub : (S i).subgroupOf N = T i :=
       Subgroup.comap_map_eq_self_of_injective N.subtype_injective (T i)
     rw [hsub]

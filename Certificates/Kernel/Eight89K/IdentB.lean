@@ -5,6 +5,7 @@ public import Certificates.Kernel.Eight89K.CertD
 public import Certificates.Kernel.Eight89K.CertE
 public import CFSG.Certificates.Kernel.Eight89K.GRingSound
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KModel
+import CFSG.Init.Core
 
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8 CFSG.KC.GRing CFSG.KC.PackPerm
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs

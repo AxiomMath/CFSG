@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.BorelSylow
 public import CFSG.CharacterTheory.PSL2Table.Partition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +75,7 @@ theorem map_equiv {G' : Type} [Group G'] (ψ : G ≃* G') (hH : IsTorus H) :
     rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hH.comm x hx y hy]
   · rintro _ ⟨x, hx, rfl⟩ hx1 g hg
     obtain ⟨g, rfl⟩ := ψ.surjective g
-    rw [CFSG.GH74.GLS.IVK.L2Borel.normalizer_map_equiv, Subgroup.mem_map_equiv,
+    rw [normalizer_map_equiv, Subgroup.mem_map_equiv,
       MulEquiv.symm_apply_apply]
     rw [MulEquiv.coe_toMonoidHom, ← map_inv, ← map_mul, ← map_mul, Subgroup.mem_map_equiv,
       MulEquiv.symm_apply_apply] at hg
@@ -87,7 +88,7 @@ theorem map_equiv {G' : Type} [Group G'] (ψ : G ≃* G') (hH : IsTorus H) :
     rw [MulEquiv.coe_toMonoidHom, ← map_inv, ← map_mul, ← map_mul, hinv x hx, map_inv]
   · intro g
     obtain ⟨g, rfl⟩ := ψ.surjective g
-    rw [CFSG.GH74.GLS.IVK.L2Borel.normalizer_map_equiv, Subgroup.mem_map_equiv,
+    rw [normalizer_map_equiv, Subgroup.mem_map_equiv,
       MulEquiv.symm_apply_apply, Subgroup.mem_map_equiv, ← map_inv, ← map_mul,
       Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
     exact hN g

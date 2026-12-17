@@ -8,7 +8,6 @@ public import CFSG.RankThree.SubgroupLists.FieldThreeFamilies
 public import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.BNPair.Defs
 public import CFSG.GH74.GLS.IVK.L2.F1
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -31,7 +30,6 @@ public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -42,11 +40,9 @@ public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C1GNSolvConnect
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.Quasithin.Background.InternalSecData
 public import CFSG.Quasithin.Background.InternalSecIso
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
@@ -64,10 +60,13 @@ public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts04
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -92,7 +91,7 @@ theorem su3PSU3Case_holds : SU3PSU3Case := by
     CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow hr (by rw [hK', ← pow_mul])
   by_cases hq4 : 4 ≤ r ^ f
   swap
-  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_four' hr hr2 hf (by omega)
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_four hr hr2 hf (by omega)
     exact (false_of_psu33 hK3 hdet hZ3 hK' e).elim
   have hqodd : Odd (r ^ f) := (hr.odd_of_ne_two hr2).pow
   have hF2 : (2 : K') ≠ 0 := by
@@ -128,7 +127,7 @@ theorem su3PSU3Case_holds : SU3PSU3Case := by
   rw [hLcard] at hcard
   have hq : r ^ f = 5 ∨ r ^ f = p ∨ r ^ f = p ^ 2 :=
     eq_of_card_perfect_cases hq4 hp.one_lt.le hcard
-  have hmul := CFSG.Quasithin.card_statedProj_statedSU_three_mul_gcd hr hf hK'
+  have hmul := Timmesfeld.ClassicalOrders.card_psu_three_mul_gcd hr hf hK'
   have hS : Nat.card (H ⧸ Subgroup.center H) =
       Nat.card (StatedProj (StatedSU 3 (r ^ f) K')) := Nat.card_congr e.toEquiv
   have hHdvd := card_dvd_of_qctx hK hctx

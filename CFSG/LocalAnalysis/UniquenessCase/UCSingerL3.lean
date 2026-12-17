@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCSingerL3a
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3L
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UG
 public import CFSG.RankThree.PartTwo.Sec3.OrderThreeFixedPointFreeModule
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -125,7 +127,7 @@ theorem l3Singer_psu {K : Type} [Group K] [Finite K] {p f : ℕ}
   have hσ : x * e'.symm z * x⁻¹ = (e'.symm z) ^ Nat.card F := by
     apply e'.injective
     rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, map_pow, MulEquiv.apply_symm_apply, hdz]
-  have hQ2 : 2 ≤ p ^ f := two_le_of_card_eq_sq hF
+  have hQ2 : 2 ≤ p ^ f := two_le_of_card_sq hF
   have hq2 : 1 ≤ Nat.card F := Nat.card_pos
   obtain ⟨C, hC1, hC2, hC3, hC4⟩ := l3_singer_of_conj hx3 hσ
     ((MulEquiv.orderOf_eq e'.symm z).trans hz) hq2 (by rw [hF]; exact l3_coprime_coxeter hq hQ2)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWLowOutE6
 public import Certificates.Data.Kernel.TWLK6
+import CFSG.Shared.LocalAnalysis.StandardType.GGDepASmallNat
 
 public section
 
@@ -11,19 +12,6 @@ open Certificates.TWLK Certificates.DepASmall Certificates.TwoDepSmall
 open Certificates.TwoDepSmallLow CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem k6_toZ_refl {p d : ℕ} [Fact p.Prime] {q : GGDepANPair} {v : List ℕ}
-    (hq1 : q.1.length = d) (hq2 : q.2.length = d) (hv : v.length = d) :
-    ggDepANToZ p d (ggTWNRefl p q v) =
-      ggDepARefl (ggDepANToZ p d q.1) (ggDepANToZ p d q.2) (ggDepANToZ p d v) := by
-  have hlen : (ggDepANSmul p (ggDepANDot p q.2 v) q.1).length = d := l05nNC_smul_length hq1
-  change ggDepANToZ p d (ggDepANSub p v (ggDepANSmul p (ggDepANDot p q.2 v) q.1)) = _
-  rw [l05nNC_toZ_sub hv hlen, l05nNC_toZ_smul hq1, ggDepANDot_cast q.2 v hq2 hv,
-    l05nPT_refl_apply]
-
-theorem k6_refl_length {p d : ℕ} {q : GGDepANPair} {v : List ℕ} (hq1 : q.1.length = d)
-    (hv : v.length = d) : (ggTWNRefl p q v).length = d :=
-  l05nNC_sub_length hv (l05nNC_smul_length hq1)
 
 theorem k6_toZ_of_veceq {p d : ℕ} {a b : List ℕ} (h : ggTWLVecEq p a b = true) :
     ggDepANToZ p d a = ggDepANToZ p d b := by
@@ -148,8 +136,8 @@ theorem kFrameEnd_apply {p N : ℕ} [Fact p.Prime] (w : List ℕ) {v : List ℕ}
         ggTWNRefl p (ggTWNH p N g, ggTWNA p N g) (ggTWNApply p N w v) := by
       simp [ggTWNApply]
     rw [hstep]
-    refine ⟨k6_refl_length (ggTWNH_length p N g) ihl, ?_⟩
-    rw [ggTWNToZ, k6_toZ_refl (ggTWNH_length p N g) (ggTWNA_length p N g) ihl]
+    refine ⟨l05nLM_refl_length (ggTWNH_length p N g) ihl, ?_⟩
+    rw [ggTWNToZ, l05nLM_toZ_refl (ggTWNH_length p N g) (ggTWNA_length p N g) ihl]
     simp only [kFrameEnd, List.map_cons, List.prod_cons, mul_apply_eq_comp]
     rw [kFrameEnd] at ihv
     rw [← ihv]

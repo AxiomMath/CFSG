@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2GlobalMismatch
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2SwapChainSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,21 +11,6 @@ namespace CFSG.SeitzReduction.F4Pilot
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.EvenSmallLie
 open CFSG.LieType.Ree (ReeTag)
 open CFSG.LieType.Steinberg
-
-theorem map_conj_eq_self_of_le_centralizer {M : Type*} [Group M] {U : Subgroup M} {c : M}
-    (hc : c ∈ centralizer (U : Set M)) : U.map (MulAut.conj c).toMonoidHom = U := by
-  have hfix : ∀ y ∈ U, (MulAut.conj c).toMonoidHom y = y := by
-    intro y hy
-    have h := (mem_centralizer_iff.1 hc) y hy
-    change c * y * c⁻¹ = y
-    rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [hfix y hy]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, hfix x hx⟩
 
 theorem psiF4_v0110 : psiF4 v0110 = v0120 := by
   decide +kernel
@@ -74,7 +60,7 @@ theorem exists_overlapInv_model (hK : Nat.card K = 2) {X₀ : Subgroup (adjointG
         Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)) :=
       centralizer_le (rootGroup_le_B2Levi v0120_mem_b2LeviRoots)
         (inv_mem (B12_le_centralizer_B2Levi hcB))
-    exact (map_conj_eq_self_of_le_centralizer hc').symm
+    exact (map_conj_eq_of_le_centralizer hc').symm
 
 end Model
 

@@ -288,7 +288,7 @@ private def rootTwo_incidence_equiv
       simpa using firstCase_rootNeighbor_smul_inv hmin c hfirst (h⁻¹) X.1
   exact Equiv.ofBijective f hf
 
-private theorem rootTwo_incidence_empty
+public theorem rootTwo_incidence_empty
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c)
@@ -369,16 +369,5 @@ private theorem rootTwo_incidence_empty
   let p : I := ⟨⟨V, ⟨W, hW⟩⟩, hAdj⟩
   have hp : 0 < Nat.card I := Nat.card_pos_iff.mpr ⟨Nonempty.intro p, inferInstance⟩
   omega
-
-/-- A root neighbour has no edge to a fibre-two vertex. -/
-public theorem firstCase_rootNeighbor_not_adjacent_rootLayerTwo
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c)
-    (d : FirstCaseCountData c)
-    (V : lineNeighborSet c) (W : UConjugates c)
-    (hW : W ∈ firstCaseRootLayerTwo hmin c hfirst) :
-    ¬ (commutingGraph c).Adj V.1 W :=
-  rootTwo_incidence_empty hmin c hfirst d V W hW
 
 end CFSG.GorensteinWalter

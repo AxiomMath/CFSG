@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Geometry.InitialIsometryF4
 public import Certificates.Certificate113
 public import Certificates.Certificate114
+import CFSG.Mathlib.Data.Set.Card
 
 public noncomputable section
 
@@ -309,7 +310,7 @@ theorem exists_correction (hδ : IsWeylDistanceBuilding cs4 δ)
   obtain ⟨⟨G, hG, -, hGΨ⟩, -⟩ := ext₃At_orthTypes hδ' hδ' hM' hM' c' pO' c' pO' hpO' hpO'
     hopp' hopp' Ψ hΨiso hΨc hΨp
   have hCF : RC' ⊆ residueFoundation cs4 δ' orthTypes c' :=
-    residue_subset_residueFoundation hCO (encard_pair_le_two 1 2) c'
+    residue_subset_residueFoundation hCO (pair_encard_le_two 1 2) c'
   refine ⟨G ∘ b, hb.trans hG, ?_, ?_, fun x hx => ?_⟩
   · change G (b c) = c'
     rw [hbc, hGΨ (Or.inl (self_mem_residueFoundation _ c')), hΨc]

@@ -129,3 +129,42 @@ theorem semilinear_apply_eq_of_commute_symmetry [CharP K 2] (hQ : Q.polarBilin.N
   rw [h1, sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h4), one_smul]
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.OddTranspositions.PartFour
+open Matrix
+open QuadraticMap
+open CFSG.ComponentClassification.UnbalancedCatalog
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+variable {X : Type} [Group X] {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
+
+omit [CharP K 2] in
+public theorem exists_vec_of_isConj {ψ : X →* GL (Fin m) K}
+    (hrange : ψ.range = matrixIsometries Q) {s : X} {v : Fin m → K} (hv : Q v = 1)
+    (hψs : ψ s = symmetryGL Q v) {t : X} (ht : IsConj s t) :
+    ∃ x, Q x = 1 ∧ ψ t = symmetryGL Q x := by
+  have hψmem : ∀ g, ψ g ∈ matrixIsometries Q := fun g => hrange ▸ ⟨g, rfl⟩
+  obtain ⟨c, rfl⟩ := isConj_iff.mp ht
+  refine ⟨(ψ c : Matrix (Fin m) (Fin m) K) *ᵥ v, ?_, ?_⟩
+  · rw [← hv]
+    exact (mem_matrixIsometries_iff Q _).mp (hψmem c) v
+  · rw [map_mul, map_mul, map_inv, hψs, conj_symmetryGL (hψmem c)]
+
+end CFSG.OddTranspositions.PartFour
+
+namespace CFSG.OddTranspositions.PartFour
+open Matrix
+open Module
+open QuadraticMap
+open CFSG.ComponentClassification.UnbalancedCatalog
+variable {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
+
+public theorem mulVec_symmetryGL_mul {a b : Fin m → K} (ha : Q a = 1) (hb : Q b = 1) {γ : K}
+    (hab : polar Q a b = γ) (z : Fin m → K) :
+    ((symmetryGL Q a * symmetryGL Q b : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) *ᵥ z =
+      z + polar Q b z • b + (polar Q a z + polar Q b z * γ) • a := by
+  rw [Units.val_mul, ← Matrix.mulVec_mulVec, symmetryGL_mulVec_of_charTwo hb,
+    symmetryGL_mulVec_of_charTwo ha, polar_add_right, polar_smul_right, hab, smul_eq_mul]
+
+end CFSG.OddTranspositions.PartFour

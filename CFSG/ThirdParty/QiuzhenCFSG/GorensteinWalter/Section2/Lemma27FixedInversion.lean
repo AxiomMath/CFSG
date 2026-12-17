@@ -44,7 +44,7 @@ public theorem exists_fixed_involution_centralizer_of_kleinFour_inverted
   classical
   have hVA : V ≤ Subgroup.normalizer (A : Set G) := by
     intro v hv
-    exact (le_normalizer_of_isNormalIn hAnorm) (hVleM hv)
+    exact (le_normalizer_of_isNormalIn_local hAnorm) (hVleM hv)
   have hfaith : A ⊓ Subgroup.centralizer (V : Set G) = ⊥ := by
     apply le_bot_iff.mp
     intro x hx

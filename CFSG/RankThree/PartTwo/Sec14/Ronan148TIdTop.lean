@@ -20,7 +20,7 @@ theorem l3IdentHeis_of (hθ : ThetaHeis148) (hS : SimpleHeis148) : L3IdentHeis :
     ((QuotientGroup.quotientMulEquivOfEq hθ').trans QuotientGroup.quotientBot) hq
   obtain ⟨p, e, hp, he, hiso⟩ := hL
   have hZK : Subgroup.center K₀ = ⊥ :=
-    center_eq_bot_of_isoLThreePi he hiso hKq' (isPGroup_center_of_theta_eq_bot hθ')
+    center_eq_bot_of_isoLThreePi he hiso hKq' (Sec10.Sec10XProof.isPGroup_center_of_theta_eq_bot hθ')
   have : IsSimpleGroup (K₀ ⧸ Subgroup.center K₀) := hKq'.2.1
   have hKs : IsSimpleGroup K₀ := MulEquiv.isSimpleGroup
     ((QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot).symm

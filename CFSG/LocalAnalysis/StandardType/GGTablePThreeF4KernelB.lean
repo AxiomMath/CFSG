@@ -24,7 +24,6 @@ public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.CompSLOB
 import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsBase
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
@@ -37,7 +36,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -94,11 +92,11 @@ private theorem langF4_comp_kernelB_finish {R : Type} [Group R] {F : Type} [Fiel
       Nonempty (R ⧸ Subgroup.center R ≃* LargeEvenProj (LargeEvenSpGroup E 3)) := by
   have hperf : Group.IsPerfect (StatedSp 3 F) :=
     CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp 3 F (Or.inr (Or.inr ⟨hF2, by norm_num⟩))
-  obtain ⟨e1⟩ := CFSG.StandardType.nonempty_centerQuotEquiv_aux hperf g hg hgk
+  obtain ⟨e1⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hperf g hg hgk
   exact ⟨F, inferInstance, hfin, hF2.trans hq2.symm,
     ⟨e1.symm.trans (CFSG.LieType.Universal.Symplectic.centerQuotientEquiv 3 F)⟩⟩
 
-private theorem langF4_comp_kernelB_aux
+public theorem langF4_comp_kernelB_aux
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.F4 L p₀)
     {a : Fin Tag.F4.rank → Lˣ} (hT : rootDiagUnit Tag.F4 a ∈ S.D.torus)
     (hap : ∀ j, a j ^ 3 = 1) {ω : Lˣ} {k : Fin Tag.F4.rank → ℕ} (hω3 : ω ^ 3 = 1)
@@ -166,18 +164,6 @@ private theorem langF4_comp_kernelB_aux
       exact langF4_comp_kernelB_finish hfin hF2 hq2 g hg hgk
 
 end Aux
-
-theorem langF4_comp_kernelB
-       {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup Tag.F4 L p₀)
-    {a : Fin Tag.F4.rank → Lˣ} (hT : rootDiagUnit Tag.F4 a ∈ S.D.torus) (hap : ∀ j, a j ^ 3 = 1)
-    {ω : Lˣ} {k : Fin Tag.F4.rank → ℕ} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (hak : ∀ j, a j = ω ^ k j)
-    (hk : CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSF4Std.KernelB k)
-    (i : KernelComponent (rootCharHom a)) :
-    ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = S.D.q ∧
-      Nonempty (↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ⧸
-          Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) ≃*
-        LargeEvenProj (LargeEvenSpGroup F 3)) := by
-  exact langF4_comp_kernelB_aux S hT hap hω3 hω1 hak hk i
 
 end CFSG.StandardType.LangRat
 

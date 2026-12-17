@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Orthogonal.Restrict
 import CFSG.ClassicalInvolution.SmallOrth.Primitive
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthIso
 import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

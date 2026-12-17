@@ -7,6 +7,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -29,14 +31,33 @@ open CFSG.Monster.AxisCount CFSG.Monster.B.Rep4371.Native CFSG.KC.MonsterConv.Pe
       (pinWG O (wht4G O (O.net SX (nat_lit 17) PN (O.neg SX doutM W)))))))
 
 theorem xiInvStepN_eq (n lg : ℕ) (F : Fix) (XN PN X A W : Nat) :
-    xiInvStepN n lg F XN PN X A W = xiInvG (opsN n lg) F XN PN X A W :=
-  rfl
+    xiInvStepN n lg F XN PN X A W = xiInvG (opsN n lg) F XN PN X A W := by
+  unfold xiInvStepN xiInvG colxiTN colxiTG wht4N wht4G pinWN pinWG opsN clrN clr
+  dsimp only
 
 namespace XiInvAux
 
 open XiAux
 
 variable {np : ℕ} {O : POps}
+
+theorem doutM_lt' : doutM < 2 ^ SX := by
+  unfold doutM
+  have h := valW_lt
+  generalize valW = v at h ⊢
+  generalize 2 ^ SX = B at h ⊢
+  exact Nat.lt_of_le_of_lt Nat.and_le_left h
+
+theorem dinM_lt' : dinM < 2 ^ SX := by
+  unfold dinM
+  have h := valW_lt
+  generalize valW = v at h ⊢
+  generalize 2 ^ SX = B at h ⊢
+  exact Nat.lt_of_le_of_lt Nat.and_le_left h
+
+theorem pinWG_eq' (x : ℕ) : pinWG O x = dsw 512 (O.rep SX mpin) x := by
+  unfold pinWG mpin
+  with_reducible rfl
 
 theorem colxiTG_eq (S b0 b1 R x : ℕ) : colxiTG O S b0 b1 R x =
     O.neg S (m0 S b0 b1 R) (O.bfly S b0 R (O.bfly S b1 R
@@ -136,7 +157,7 @@ theorem colA01T (hO : PLaw np O) {x : ℕ} (hx : Bd np SA x) {i J u : ℕ} (hi :
       ∑ w ∈ Finset.range 4, ((c4z u w : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SA x (32 * i + 4 * J + w) := by
   rw [colxiTG_eq]
-  exact blk4T hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01
+  exact blk4T hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01
     hx (fun u => 32 * i + 4 * J + u) (by simp) (by simp) (by simp) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
     (by barith) (by barith) (by barith) (by barith)
@@ -152,7 +173,7 @@ theorem colA56T (hO : PLaw np O) {x : ℕ} (hx : Bd np SA x) {I j u : ℕ} (hI :
       ∑ w ∈ Finset.range 4, ((c4z u w : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SA x (32 * (4 * I + w) + j) := by
   rw [colxiTG_eq]
-  exact blk4T hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56
+  exact blk4T hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56
     hx (fun u => 32 * (4 * I + u) + j) (by simp; omega) (by simp; omega)
     (by simp; omega) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
@@ -169,7 +190,7 @@ theorem colW01T (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) {r J u : ℕ} (hr :
       ∑ w ∈ Finset.range 4, ((c4z u w : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SX x (32 * r + 4 * J + w) := by
   rw [colxiTG_eq]
-  exact blk4T hO (k := 17) SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01
+  exact blk4T hO (k := 17) PermAux.SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01
     hx (fun u => 32 * r + 4 * J + u) (by simp) (by simp) (by simp) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
     (by barith) (by barith) (by barith) (by barith)
@@ -182,30 +203,30 @@ theorem colW01T (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) {r J u : ℕ} (hr :
 theorem outA01T (hO : PLaw np O) {x p : ℕ} (hx : Bd np SA x) (hp : p < SA)
     (hr : valA.testBit p = false) : resPN np SA (colxiTG O SA 0 1 valA x) p = resPN np SA x p := by
   rw [colxiTG_eq]
-  exact blk_outT hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01 hx hp hr
+  exact blk_outT hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem outA56T (hO : PLaw np O) {x p : ℕ} (hx : Bd np SA x) (hp : p < SA)
     (hr : valA.testBit p = false) : resPN np SA (colxiTG O SA 5 6 valA x) p = resPN np SA x p := by
   rw [colxiTG_eq]
-  exact blk_outT hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56 hx hp hr
+  exact blk_outT hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem outW01T (hO : PLaw np O) {x p : ℕ} (hx : Bd np SX x) (hp : p < SX)
     (hr : valW.testBit p = false) : resPN np SX (colxiTG O SX 0 1 valW x) p = resPN np SX x p := by
   rw [colxiTG_eq]
-  exact blk_outT hO (k := 17) SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01 hx hp hr
+  exact blk_outT hO (k := 17) PermAux.SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem colAT_bd (hO : PLaw np O) {b0 b1 x : ℕ} (hb0 : b0 < 10) (hb1 : b1 < 10)
     (hv : Benes.ValidIn SA (2 ^ b1 - 2 ^ b0) (m1 SA b0 b1 valA)) (hm : m0 SA b0 b1 valA < 2 ^ SA)
     (hx : Bd np SA x) : Bd np SA (colxiTG O SA b0 b1 valA x) := by
   rw [colxiTG_eq]
-  exact colxiT_bd hO SA_eq hb0 hb1 valA_lt hm hv hx
+  exact colxiT_bd hO MonoAux.SA_eq hb0 hb1 valA_lt hm hv hx
 
 theorem colWT_bd (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) : Bd np SX (colxiTG O SX 0 1 valW x) := by
   rw [colxiTG_eq]
-  exact colxiT_bd hO SX_eq (by decide) (by decide) valW_lt m0W01_lt vW01 hx
+  exact colxiT_bd hO PermAux.SX_eq (by decide) (by decide) valW_lt m0W01_lt vW01 hx
 
 theorem xiInvG_resA (hO : PLaw np O) {A : ℕ} (hA : Bd np SA A) {i j : ℕ} (hi : i < 24) (hj : j < 24) :
     resPN np SA (O.half SA 2 (colxiTG O SA 5 6 valA (colxiTG O SA 0 1 valA A))) (32 * i + j) =
@@ -314,7 +335,7 @@ theorem xiInv_A (hO : PLaw np O) (hnp : 2 ≤ np) {v : Native.DVec} {A : ℕ}
       resN np (Native.applyGen (Native.mkCtx ()) .xi (Native.applyGen (Native.mkCtx ()) .xi v))
         (Native.aIdx i j) := by
   change _ = resM (hN np) _ _
-  rw [xiInvG_resA hO hA3 hi hj, xi2_resA (two_hN (by omega)) v hi hj]
+  rw [xiInvG_resA hO hA3 hi hj, xi2_resA (PermAux.two_hN (by omega)) v hi hj]
   congr 1
   refine Finset.sum_congr rfl fun w' hw' => ?_
   congr 1
@@ -339,14 +360,11 @@ theorem tb_ge6 {x i : ℕ} (hx : x < 64) (hi : ¬ i < 6) : x.testBit i = false :
   Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx
     (Nat.pow_le_pow_right (n := 2) (by decide) (by omega : 6 ≤ i)))
 
-theorem tb_mod64 (x i : ℕ) : (x % 64).testBit i = (decide (i < 6) && x.testBit i) :=
-  Nat.testBit_mod_two_pow x 6 i
-
 theorem xa_low (a d : ℕ) : xa a d % 64 = gammaLowN (d % 64) := by
   apply Nat.eq_of_testBit_eq
   intro i
   unfold xa
-  simp only [tb_mod64, Nat.testBit_xor, Nat.testBit_and, t4032']
+  simp only [testBit_mod, Nat.testBit_xor, Nat.testBit_and, t4032']
   by_cases hi : i < 6
   · simp [hi, show ¬ 6 ≤ i by omega]
   · rw [tb_ge6 (gammaLowN_lt _) hi]
@@ -366,7 +384,7 @@ theorem xd_low (a d : ℕ) : xd a d % 64 = gammaLowN (a % 64) ^^^ gammaLowN (gam
   apply Nat.eq_of_testBit_eq
   intro i
   unfold xd
-  simp only [tb_mod64, Nat.testBit_xor, Nat.testBit_and, t4032']
+  simp only [testBit_mod, Nat.testBit_xor, Nat.testBit_and, t4032']
   by_cases hi : i < 6
   · simp [hi, show ¬ 6 ≤ i by omega]
   · rw [tb_ge6 (gammaLowN_lt _) hi, tb_ge6 (gammaLowN_lt _) hi]
@@ -392,7 +410,7 @@ theorem eq_of_low_hi {x y : ℕ} (hx : x < 4096) (hy : y < 4096) (h1 : x % 64 = 
   intro i
   by_cases hi : i < 6
   · have := congrArg (fun z => z.testBit i) h1
-    simpa [tb_mod64, hi] using this
+    simpa [testBit_mod, hi] using this
   · by_cases hi2 : i < 12
     · have := congrArg (fun z => z.testBit i) h2
       simp only [Nat.testBit_and, t4032'] at this
@@ -528,7 +546,7 @@ theorem xiInv_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG
   have hsl := xiSgn_lt hx
   obtain ⟨y1, y2, y3⟩ := xi_X hO hnp hK hG hx hX1 hX2 hX3
   obtain ⟨z1, -, -⟩ := xi_X hO hnp hK hG hx y1 y2 y3
-  have hW : Bd np SX (O.net SX 17 XN X) := hO.net_bd SX_eq hXN hX3
+  have hW : Bd np SX (O.net SX 17 XN X) := hO.net_bd PermAux.SX_eq hXN hX3
   have hNb : Bd np SX (O.neg SX F.xiSgn X) := hO.neg_bd hsl hX3
   refine ⟨fun q hq => ?_, fun P hP hno => ?_, hO.neg_bd hsl hW⟩
   · have hP := InitAux.xposK_lt' hq
@@ -539,9 +557,9 @@ theorem xiInv_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG
       have e := congrArg (Benes.benesInv 17 F.xiNet) (xiNet_cube hK hG hx hq)
       rw [Benes.benesInv_benesPerm hv] at e
       exact e.symm
-    rw [← z1 q hq, hO.net_res SX_eq hn (hO.neg_bd hsl (hO.net_bd SX_eq hn hNb)) hP,
-      hO.neg_res hsl (hO.net_bd SX_eq hn hNb) h1, hO.net_res SX_eq hn hNb h1,
-      hO.neg_res hsl hX3 h2, hO.neg_res hsl hW hP, hO.net_res SX_eq hXN hX3 hP, hXI _ hP, hinv,
+    rw [← z1 q hq, hO.net_res PermAux.SX_eq hn (hO.neg_bd hsl (hO.net_bd PermAux.SX_eq hn hNb)) hP,
+      hO.neg_res hsl (hO.net_bd PermAux.SX_eq hn hNb) h1, hO.net_res PermAux.SX_eq hn hNb h1,
+      hO.neg_res hsl hX3 h2, hO.neg_res hsl hW hP, hO.net_res PermAux.SX_eq hXN hX3 hP, hXI _ hP, hinv,
       xiSgn_orbit hx hK.la hP]
     cases F.xiSgn.testBit (Benes.benesPerm 17 F.xiNet (xposK q)) <;>
       cases F.xiSgn.testBit (Benes.benesPerm 17 F.xiNet (Benes.benesPerm 17 F.xiNet (xposK q))) <;>
@@ -560,7 +578,7 @@ theorem xiInv_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG
         Prod.ext (kv_eq (hK.ka q hq) (hG.1 q hq).1) (kv_eq (hK.kd q hq) (hG.1 q hq).2)
       rw [e, a0, d0] at kq
       exact keyQ_ne_zero hq (by rw [← kq]; decide)
-    rw [hO.neg_res hsl hW hP, hO.net_res SX_eq hXN hX3 hP, hXI _ hP, hX2 _ hR hRno]
+    rw [hO.neg_res hsl hW hP, hO.net_res PermAux.SX_eq hXN hX3 hP, hXI _ hP, hX2 _ hR hRno]
     simp
 
 @[expose] def linvI (k : ℕ) : ℕ := (k % 16 ^^^ (if par4 k then 15 else 0)) +
@@ -881,7 +899,7 @@ theorem xi_resW (hnp : 2 ≤ np) (v : Native.DVec) {H k j : ℕ} (hH : H < 64) (
       hN np ^ 3 * ((Tl k).map fun e => ((e.2 : ℤ) : ZMod (2 ^ np - 1)) * ∑ w ∈ Finset.range 4,
         ((c4z w (j % 4) : ℤ) : ZMod (2 ^ np - 1)) *
           resN np v (98580 + 24 * rr H e.1 + 4 * (j / 4) + w)).sum := by
-  have h2 := two_hN (np := np) (by omega)
+  have h2 := PermAux.two_hN (np := np) (by omega)
   let Y : ℕ → ℕ → ZMod (2 ^ np - 1) := fun r j => ∑ w ∈ Finset.range 4,
     ((c4z w (j % 4) : ℤ) : ZMod (2 ^ np - 1)) * resN np v (98580 + 24 * r + 4 * (j / 4) + w)
   change resM (hN np) (Native.applyGD (Native.mkCtx ()) (Native.GD.ofGen (Native.mkCtx ()) .xi) v)
@@ -911,25 +929,27 @@ theorem xi_resW (hnp : 2 ≤ np) (v : Native.DVec) {H k j : ℕ} (hH : H < 64) (
   linear_combination (hN np ^ 3 * ((Tl k).map fun e => ((e.2 : ℤ) : ZMod (2 ^ np - 1)) *
     Y (rr H e.1) j).sum) * h16
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 131072 in
 theorem rel_twinI (hO : PLaw np O) {F : Fix} (hp : poutOK F = true) {PN : ℕ}
     (hPN : netOK 17 PN = true) (hPI : ∀ r < SX, Benes.benesPerm 17 PN r = Benes.benesInv 17 F.pout r)
     {W H j : ℕ} (hW : Bd np SX W) (hH : H < 64) (hj : j < 24) :
     Rel np (fun k => resPN np SX (O.neg SX dinM (pinWG O (wht4G O (O.net SX 17 PN
       (O.neg SX doutM W))))) (pos H j k)) (fun k => resPN np SX W (pos H j k)) TlI := by
-  have b0 := hO.neg_bd doutM_lt hW
-  have b1 := hO.net_bd SX_eq hPN b0
-  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) SX_eq (by decide) valW_lt b1
-  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) SX_eq (by decide) valW_lt c5
-  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) SX_eq (by decide) valW_lt c6
-  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) SX_eq (by decide) valW_lt c7
+  have b0 := hO.neg_bd doutM_lt' hW
+  have b1 := hO.net_bd PermAux.SX_eq hPN b0
+  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) PermAux.SX_eq (by decide) valW_lt b1
+  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) PermAux.SX_eq (by decide) valW_lt c5
+  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) PermAux.SX_eq (by decide) valW_lt c6
+  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) PermAux.SX_eq (by decide) valW_lt c7
   have c8' : Bd np SX (wht4G O (O.net SX 17 PN (O.neg SX doutM W))) := c8
   have b2 : Bd np SX (pinWG O (wht4G O (O.net SX 17 PN (O.neg SX doutM W)))) :=
     bd_dsw_rep hO mpin_valid c8'
-  have r8 := rel_neg hO doutM_lt hW hH hj (fun k hk => doutM_pos hH hj hk)
+  have r8 := rel_neg hO doutM_lt' hW hH hj (fun k hk => doutM_pos hH hj hk)
   have r7 : Rel np (fun k => resPN np SX (O.net SX 17 PN (O.neg SX doutM W)) (pos H j k))
       (fun k => resPN np SX (O.neg SX doutM W) (pos H j k)) (fun k => [(linvI k, 1)]) :=
     rel_one linvI_lt fun k hk => by
-      rw [hO.net_res SX_eq hPN b0 (pos_lt hH (by omega) hk), hPI _ (pos_lt hH (by omega) hk),
+      rw [hO.net_res PermAux.SX_eq hPN b0 (pos_lt hH (by omega) hk), hPI _ (pos_lt hH (by omega) hk),
         poutI_pos hp hH hj hk]
       simp
   have q0 := rel_bfly hO b1 hH hj (i := 0) (by decide) clW5
@@ -939,9 +959,9 @@ theorem rel_twinI (hO : PLaw np O) {F : Fix} (hp : poutOK F = true) {PN : ℕ}
   have r2 : Rel np (fun k => resPN np SX (pinWG O (wht4G O (O.net SX 17 PN (O.neg SX doutM W))))
       (pos H j k)) (fun k => resPN np SX (wht4G O (O.net SX 17 PN (O.neg SX doutM W))) (pos H j k))
       (fun k => [(pin k, 1)]) := rel_one pin_lt fun k hk => by
-    rw [pinWG_eq, res_dsw_rep hO mpin_valid c8' (pos_lt hH (by omega) hk), swp_pin hH hj hk]
+    rw [pinWG_eq', res_dsw_rep hO mpin_valid c8' (pos_lt hH (by omega) hk), swp_pin hH hj hk]
     simp
-  have r1 := rel_neg hO dinM_lt b2 hH hj (fun k hk => dinM_pos hH hj hk)
+  have r1 := rel_neg hO dinM_lt' b2 hH hj (fun k hk => dinM_pos hH hj hk)
   exact rel_comp r1 (rel_comp r2 (rel_comp q3 (rel_comp q2 (rel_comp q1 (rel_comp q0
     (rel_comp r7 r8))))))
 
@@ -963,6 +983,8 @@ theorem lsum_smul {M : ℕ} (L : List (ℕ × ℤ)) (c : ZMod M) (g : ℕ → ZM
     simp only [List.map_cons, List.sum_cons, ih]
     ring
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 131072 in
 theorem xiInv_W (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hp : poutOK F = true) {PN : ℕ}
     (hPN : netOK 17 PN = true) (hPI : ∀ r < SX, Benes.benesPerm 17 PN r = Benes.benesInv 17 F.pout r)
     {v : Native.DVec} {W : ℕ}
@@ -976,17 +998,17 @@ theorem xiInv_W (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hp : poutOK F = tru
       (pinWG O (wht4G O (O.net SX 17 PN (O.neg SX doutM W))))))) p = 0) ∧
     O.half SX 3 (colxiTG O SX 0 1 valW (O.neg SX dinM
       (pinWG O (wht4G O (O.net SX 17 PN (O.neg SX doutM W)))))) < 2 ^ (np * SX) := by
-  have h2 := two_hN (np := np) (by omega)
-  have b0 := hO.neg_bd doutM_lt hW3
-  have b1 := hO.net_bd SX_eq hPN b0
-  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) SX_eq (by decide) valW_lt b1
-  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) SX_eq (by decide) valW_lt c5
-  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) SX_eq (by decide) valW_lt c6
-  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) SX_eq (by decide) valW_lt c7
+  have h2 := PermAux.two_hN (np := np) (by omega)
+  have b0 := hO.neg_bd doutM_lt' hW3
+  have b1 := hO.net_bd PermAux.SX_eq hPN b0
+  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) PermAux.SX_eq (by decide) valW_lt b1
+  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) PermAux.SX_eq (by decide) valW_lt c5
+  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) PermAux.SX_eq (by decide) valW_lt c6
+  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) PermAux.SX_eq (by decide) valW_lt c7
   have c8' : Bd np SX (wht4G O (O.net SX 17 PN (O.neg SX doutM W))) := c8
   have b2 : Bd np SX (pinWG O (wht4G O (O.net SX 17 PN (O.neg SX doutM W)))) :=
     bd_dsw_rep hO mpin_valid c8'
-  have b3 := hO.neg_bd dinM_lt b2
+  have b3 := hO.neg_bd dinM_lt' b2
   have b4 := colWT_bd hO b3
   refine ⟨fun r hr j hj => ?_, fun p hpS hpm => ?_, hO.half_bd (by decide) (by decide) b4⟩
   · have hH : r / 32 % 64 < 64 := Nat.mod_lt _ (by decide)
@@ -1087,15 +1109,15 @@ theorem xiInv_W (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hp : poutOK F = tru
     have hsm := (pout_col hp hsS).2
     rw [Benes.benesPerm_benesInv hv] at hsm
     have z3 : resPN np SX (wht4G O (O.net SX 17 PN (O.neg SX doutM W))) q = 0 := by
-      rw [wht4G_eq, hO.bfly_res SX_eq (by decide) valW_lt clW8 c7 hs.1, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW7 c6 hs.1, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW6 c5 hs.1, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW5 b1 hs.1, hvq, ite_eq_left rfl,
-        hO.net_res SX_eq hPN b0 hs.1, hPI _ hs.1, hO.neg_res doutM_lt hW3 hsS,
+      rw [wht4G_eq, hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW8 c7 hs.1, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW7 c6 hs.1, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW6 c5 hs.1, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW5 b1 hs.1, hvq, ite_eq_left rfl,
+        hO.net_res PermAux.SX_eq hPN b0 hs.1, hPI _ hs.1, hO.neg_res doutM_lt' hW3 hsS,
         hW2 _ hsS (by omega)]
       simp
     rw [hO.half_res (by decide) (by decide) b4 hpS, outW01T hO b3 hpS hvp,
-      hO.neg_res dinM_lt b2 hpS, pinWG_eq, res_dsw_rep hO mpin_valid c8' hpS, ← hq, z3]
+      hO.neg_res dinM_lt' b2 hpS, pinWG_eq', res_dsw_rep hO mpin_valid c8' hpS, ← hq, z3]
     simp
 
 end XiInvAux

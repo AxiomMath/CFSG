@@ -40,9 +40,9 @@ theorem nine3_polar_eq_zero_or_smul_of_scalar_commute {K V : Type*} [Field K] [A
     congr 1
     rw [polar_comm, hxy]
   have hax : CFSG.ClassicalGroups.Orthogonal.reflect Q x x = -x :=
-    CFSG.GH74.Filter.reflect_apply_self hx
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hx
   have hby : CFSG.ClassicalGroups.Orthogonal.reflect Q y y = -y :=
-    CFSG.GH74.Filter.reflect_apply_self hy
+    ComponentClassification.HarrisLit.Hin.reflect_self_eq hy
   have key : -x - c • y + c ^ 2 • x = lam • (-x + c • y) := by
     have h1 := h x
     rw [hcy, map_sub, map_smul, hax, hcx, map_neg, hcy] at h1

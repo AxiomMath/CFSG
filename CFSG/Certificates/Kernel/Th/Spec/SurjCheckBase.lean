@@ -20,12 +20,6 @@ def wordMatFrom (RB : ℕ → ℕ) (M : Matrix (Fin 248) (Fin 248) (ZMod 2))
 def wordMat (RB : ℕ → ℕ) (w : List (ℕ × Bool)) : Matrix (Fin 248) (Fin 248) (ZMod 2) :=
   wordMatFrom RB 1 w
 
-private theorem scAndB {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-private theorem scStrictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 private theorem scRegs (RB : ℕ → ℕ) (c rm ONE : ℕ) : ∀ n : ℕ,
     (Nat.rec (motive := fun _ => Bool) true
       (fun g ih => andB ih (andB (andB (layoutOK c rm (RB (Nat.succ g)))
@@ -34,8 +28,8 @@ private theorem scRegs (RB : ℕ → ℕ) (c rm ONE : ℕ) : ∀ n : ℕ,
     ∀ g < n, mulB c rm (RB (g + 1)) (RB (g + 9)) = ONE
   | 0, _, g, hg => absurd hg (Nat.not_lt_zero _)
   | n + 1, h, g, hg => by
-    obtain ⟨h1, h2⟩ := scAndB.1 h
-    obtain ⟨-, h3⟩ := scAndB.1 h2
+    obtain ⟨h1, h2⟩ := stAndB.1 h
+    obtain ⟨-, h3⟩ := stAndB.1 h2
     by_cases hgn : g = n
     · subst hgn
       exact Nat.eq_of_beq_eq_true h3
@@ -77,7 +71,7 @@ theorem wordV_spec {RB : ℕ → ℕ} {c rm tm0 tm1 tm2 tm3 tm4 tm5 tm6 tm7 up d
   | x :: w, acc, hw => by
     have e : wordV RB c rm (x :: w) acc = wordV RB c rm w (mulB c rm acc (letV RB GR IR x)) := by
       show CFSG.KC.Loop.strictN _ _ = _
-      rw [scStrictN]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e, wordV_spec K w _ (fun y hy => hw y (by simp [hy])), pkMat_mulB K, List.map_cons]
     unfold wordMatFrom

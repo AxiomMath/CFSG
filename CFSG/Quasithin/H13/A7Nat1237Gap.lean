@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7Nat1238Main
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,10 +114,6 @@ theorem dbl0516_conj_swap :
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_map_conj {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
-    IsElemAbelian 2 (A.map (MulAut.conj g).toMonoidHom) := CFSG.Open.IsElemAbelian.map hA _
-
 variable {T L V : Subgroup G} {ψ : V ≃* Multiplicative (evenWeight 7)}
 
 theorem Kv_eq_commutator_of_not_le (hyp : Hyp1223 G T L V) (h : A7NatPre T L V ψ) {e : V}
@@ -159,7 +156,7 @@ theorem Kv_eq_commutator_of_not_le (hyp : Hyp1223 G T L V) (h : A7NatPre T L V �
         have := congrArg Subtype.val hm
         simpa using this
       rw [hq1, ← QuotientGroup.mk_pow, hm', QuotientGroup.mk_one]
-    have h3 := eq_top_of_perfect_of_isPGroup (Kv_perfect hyp e)
+    have h3 := noTwoQuotient_of_perfect (Kv_perfect hyp e)
       ((⁅Kv hyp e, X⁆ : Subgroup G).subgroupOf (Kv hyp e)) h2
     intro k hk
     have : (⟨k, hk⟩ : ↥(Kv hyp e)) ∈ (⁅Kv hyp e, X⁆ : Subgroup G).subgroupOf (Kv hyp e) :=
@@ -356,7 +353,7 @@ theorem gap1237KeJ_of (h1222 : Stmt12_2_2) (h331 : Stmt3_3_1) (h1229 : Stmt12_2_
   have hTsyl : QuasithinUnique.IsSylowTwoOf T
       (centralizer ({(e : G)} : Set G) ⊓ normalizer (V : Set G)) :=
     isSylowTwoOf_of_le hyp.sylow hTC
-  have hYel := isElemAbelian_map_conj hAmax.2.1 x
+  have hYel := ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hAmax.2.1 x
   have hY2 : IsPGroup 2 (A.map (MulAut.conj x).toMonoidHom) := fun y =>
     ⟨1, Subtype.ext (by
       simp only [pow_one, SubmonoidClass.coe_pow, OneMemClass.coe_one]
@@ -378,7 +375,7 @@ theorem gap1237KeJ_of (h1222 : Stmt12_2_2) (h331 : Stmt3_3_1) (h1229 : Stmt12_2_
     rw [this]
     exact ht
   have hA₁max : IsMaxElemAbelian T (A.map (MulAut.conj (c⁻¹ * x)).toMonoidHom) := by
-    refine ⟨hA₁T, isElemAbelian_map_conj hAmax.2.1 _, fun B hBT hB => ?_⟩
+    refine ⟨hA₁T, ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hAmax.2.1 _, fun B hBT hB => ?_⟩
     rw [Subgroup.card_map_of_injective (MulAut.conj (c⁻¹ * x)).injective]
     exact hAmax.2.2 B hBT hB
   refine ⟨_, hA₁max, fun hcon => ?_⟩

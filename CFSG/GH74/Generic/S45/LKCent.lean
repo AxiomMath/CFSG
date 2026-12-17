@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S45.KFactsProof
 public import CFSG.GH74.GLS.TwoThin.ClassCongr
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -28,42 +32,6 @@ theorem GoodL2.of_mulEquiv {F F' : Type} [Group F] [Group F'] (e : F ≃* F') (h
 section Data
 
 variable {K : Type} [Group K]
-
-theorem map_conj_centralizer (g s : K) :
-    (centralizer ({s} : Set K)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * s * g⁻¹} : Set K) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * s = s * y := mem_centralizer_singleton_iff.1 hy
-    rw [mem_centralizer_singleton_iff]
-    show g * y * g⁻¹ * (g * s * g⁻¹) = g * s * g⁻¹ * (g * y * g⁻¹)
-    calc g * y * g⁻¹ * (g * s * g⁻¹) = g * (y * s) * g⁻¹ := by group
-      _ = g * (s * y) * g⁻¹ := by rw [hy']
-      _ = g * s * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    have hx' : x * (g * s * g⁻¹) = g * s * g⁻¹ * x := mem_centralizer_singleton_iff.1 hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-      calc g⁻¹ * x * g * s = g⁻¹ * (x * (g * s * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * s * g⁻¹) * x) * g := by rw [hx']
-        _ = s * (g⁻¹ * x * g) := by group
-    · show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-theorem comm_mul_left_of_commute {t a b : K} (hta : t * a = a * t) (htb : t * b = b * t) :
-    ⁅t * a, b⁆ = ⁅a, b⁆ := by
-  have hc : t * (a * b * a⁻¹) = (a * b * a⁻¹) * t :=
-    (((show Commute t a from hta).mul_right (show Commute t b from htb)).mul_right
-      (show Commute t a from hta).inv_right).eq
-  simp only [commutatorElement_def]
-  calc t * a * b * (t * a)⁻¹ * b⁻¹ = (t * (a * b * a⁻¹) * t⁻¹) * b⁻¹ := by group
-    _ = ((a * b * a⁻¹) * t * t⁻¹) * b⁻¹ := by rw [hc]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_mul_right_of_commute {t a b : K} (hta : t * a = a * t) (htb : t * b = b * t) :
-    ⁅a, t * b⁆ = ⁅a, b⁆ := by
-  rw [← commutatorElement_inv (t * b) a, comm_mul_left_of_commute htb hta, commutatorElement_inv]
 
 theorem mem_or_mul_mem_of_data {t : K} (ht : orderOf t = 2) {F : Subgroup K}
     (hF : F ≤ centralizer ({t} : Set K)) (hC : centralizer ({t} : Set K) = zpowers t ⊔ F)
@@ -123,26 +91,17 @@ theorem commutator_centralizer_eq_of_data {t : K} (ht : orderOf t = 2) {F : Subg
     have e1 : ⁅g₁, g₂⁆ = ⁅f₁, g₂⁆ := by
       rcases h₁ with rfl | rfl
       · rfl
-      · exact comm_mul_left_of_commute hf₁c (hcomm g₂ hg₂)
+      · exact comm_mul_left_central hf₁c (hcomm g₂ hg₂)
     have e2 : ⁅f₁, g₂⁆ = ⁅f₁, f₂⁆ := by
       rcases h₂ with rfl | rfl
       · rfl
-      · exact comm_mul_right_of_commute hf₁c hf₂c
+      · exact b15_S4C_commutator_mul_right hf₁c hf₂c
     rw [e1, e2]
     have : ⁅f₁, f₂⁆ ∈ ⁅F, F⁆ := commutator_mem_commutator hf₁ hf₂
     rwa [hperf] at this
   · calc F = ⁅F, F⁆ := hperf.symm
       _ ≤ _ := Subgroup.commutator_mono hF hF
 
-
-theorem isPerfect_of_isSimpleGroup_of_nonabelian {F : Type} [Group F] (hs : IsSimpleGroup F)
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Group.IsPerfect F := by
-  refine ⟨?_⟩
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator F) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (((commutator_eq_bot_iff F).1 h).is_comm.comm a b)
-  · exact h
 
 theorem kCent_of_data {t : K} (ht : orderOf t = 2) {F : Subgroup K}
     (hF : F ≤ centralizer ({t} : Set K)) (hC : centralizer ({t} : Set K) = zpowers t ⊔ F)
@@ -151,12 +110,12 @@ theorem kCent_of_data {t : K} (ht : orderOf t = 2) {F : Subgroup K}
   intro s hs
   obtain ⟨g, hg⟩ := hconj s hs
   have hperf : ⁅F, F⁆ = F := by
-    have := isPerfect_of_isSimpleGroup_of_nonabelian hgood.1 hgood.2.1
+    have := isPerfect_of_simple_nonab hgood.1 hgood.2.1
     exact Subgroup.isPerfect_iff.1 this
   have hcomm := commutator_centralizer_eq_of_data ht hF hC hperf
   have hmap : (⁅centralizer ({s} : Set K), centralizer ({s} : Set K)⁆).map
       (MulAut.conj g).toMonoidHom = F := by
-    rw [Subgroup.map_commutator, map_conj_centralizer, hg, hcomm]
+    rw [Subgroup.map_commutator, map_centralizer_conj, hg, hcomm]
   let e : ↥⁅centralizer ({s} : Set K), centralizer ({s} : Set K)⁆ ≃* ↥F :=
     (Subgroup.equivMapOfInjective _ (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).trans
       (MulEquiv.subgroupCongr hmap)
@@ -204,7 +163,7 @@ theorem goodL2_of_mulEquiv_psl2
     (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f)
     (e : F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField p f)) : GoodL2 F := by
   have hL := lieModel_of_mulEquiv_psl2 p f h5 e
-  have hs : IsSimpleGroup F := CFSG.Timmesfeld.isSimpleGroup_of_lieModel hL
+  have hs : IsSimpleGroup F := Evidence.isSimpleGroup_of_lieModel hL
   refine ⟨hs, ?_, p, f, hp.out, hf, hodd.pow, hL⟩
   by_contra hcon
   push Not at hcon
@@ -284,6 +243,6 @@ theorem kCent_of_isJ1OrRee
     {K : Type} [Group K] [Finite K] (h : IsJ1OrRee K) : KCent K := by
   rcases h with h | ⟨f, hf⟩
   · exact kCent_of_isSporadic_J1 h
-  · exact kCent_of_reeModel (reeTitsModel_of_lieModel hf)
+  · exact kCent_of_reeModel (BProg.B1.reeTitsModel_of_lieModel_twistedG2 hf)
 
 end CFSG.GH74.Generic.S45

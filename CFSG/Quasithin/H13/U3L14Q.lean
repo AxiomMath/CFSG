@@ -4,20 +4,16 @@ public import CFSG.Quasithin.H13.U3L14J
 public import CFSG.Quasithin.H13.NQBlockEscapingComponent
 public import CFSG.Quasithin.H13.NQTermAmbientQuotient
 public import CFSG.Quasithin.H13.U3L14E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.Quasithin.H13.U3
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem commutator_le_of_le_normalizer {Γ : Type*} [Group Γ] {K X : Subgroup Γ}
-    (h : X ≤ normalizer (K : Set Γ)) : ⁅K, X⁆ ≤ K := by
-  rw [commutator_le]
-  intro k hk x hx
-  have hx' : x * k⁻¹ * x⁻¹ ∈ K := (mem_normalizer_iff.mp (h hx) k⁻¹).mp (inv_mem hk)
-  rw [commutatorElement_def, mul_assoc, mul_assoc]
-  exact mul_mem hk (by simpa [mul_assoc] using hx')
 
 theorem commutator_eq_of_isComponent {Γ : Type} [Group Γ] [Finite Γ] {K X A : Subgroup Γ}
     (hK : K ∈ cComp (⊤ : Subgroup Γ))
@@ -36,9 +32,9 @@ theorem commutator_eq_of_isComponent {Γ : Type} [Group Γ] [Finite Γ] {K X A :
       exact Group.isSolvable_of_surjective (π.subgroupMap_surjective _)
     have hXbK : Xb ≤ normalizer (Kb : Set (Γ ⧸ CFSG.pCore 2 Γ)) :=
       (map_mono hXK).trans (le_normalizer_map _)
-    have hle : ⁅Kb, Xb⁆ ≤ Kb := commutator_le_of_le_normalizer hXbK
+    have hle : ⁅Kb, Xb⁆ ≤ Kb := comm_le_of_le_normalizer hXbK
     have hn : (⁅Kb, Xb⁆.subgroupOf Kb).Normal :=
-      (normal_subgroupOf_iff_le_normalizer hle).2 (A3.le_normalizer_commutator_left Kb Xb)
+      (normal_subgroupOf_iff_le_normalizer hle).2 (Subgroup.normalizer_commutator_ge_left Kb Xb)
     have hbot : ⁅Kb, Xb⁆ = ⊥ := by
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hn with htop | hcen
       · exfalso
@@ -105,7 +101,7 @@ theorem isQuasisimple_quot_of_isComponent {H K : Subgroup G} (hK : K ∈ cComp H
   have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
     (NQTerm.isQuasisimple_pCore_quotient_congr (subgroupOfEquivOfLe hKH)).1 hq'
   exact A3.isQuasisimple_iff_open.1 (CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)) hq)
+    (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)) hq)
 
 theorem commutator_eq_of_isComponent_of_le {H K X A : Subgroup G} (hK : K ∈ cComp H)
     (hc : CFSG.IsComponent ((K.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))))
@@ -195,17 +191,17 @@ theorem K_eq_comm_J (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : AS317Sylow)
   apply (S.ff_K h1332 hC58 h317 hD.faithful hD.quasi hD.G1_K hD.L2_K).1
   rw [(S.reduced_K h1332 hD.faithful hD.quasi).2]
   have hcomm : ⁅K, thompsonJ T⁆ ≤ pCoreOf 2 K := by
-    refine le_trans (le_inf (commutator_le_of_le_normalizer (hJT.trans hD.T_K)) hle) ?_
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ K
+    refine le_trans (le_inf (comm_le_of_le_normalizer (hJT.trans hD.T_K)) hle) ?_
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ K
       inf_le_left ?_ ((LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 fun k hk => ?_
-    exact mem_normalizer_inf (le_normalizer hk)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hk)
       (LieType.BorelTits.le_normalizer_pCoreOf 2 _ (hKH hk))
   have hKT : (K.subgroupOf (K ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_left).2 (sup_le le_normalizer hD.T_K)
   have hO2K : pCoreOf 2 K ≤ T :=
     (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 K (K ⊔ T)
-      le_sup_left hKT).trans (pCoreOf_two_le_of_isSylowTwoOf (S.syl le_sup_right))
+      le_sup_left hKT).trans (F53Push.pCoreOf_le_of_sylow (S.syl le_sup_right))
   set P := pCoreOf 2 K ⊔ thompsonJ T with hP
   have hPT : P ≤ T := sup_le hO2K hJT
   have hkey : ∀ g ∈ K, P ≤ P.comap (MulAut.conj g).toMonoidHom := by
@@ -245,7 +241,7 @@ theorem K_eq_comm_J (h1332 : Stmt13_3_2) (hC58 : TheoremC58) (h317 : AS317Sylow)
   have hPn : (P.subgroupOf (K ⊔ T)).Normal :=
     (normal_subgroupOf_iff_le_normalizer (hPT.trans le_sup_right)).2 (sup_le hKP hTP)
   exact (le_sup_right (a := pCoreOf 2 K)).trans
-    (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 P (K ⊔ T)
+    (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 P (K ⊔ T)
       (hPT.trans le_sup_right) hPn (S.isP_T.to_le hPT))
 
 end Set14

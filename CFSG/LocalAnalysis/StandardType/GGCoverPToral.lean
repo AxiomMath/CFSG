@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBPositionToral
 public import CFSG.Mathlib.GroupTheory.Automorphism.ConjCommute
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +31,7 @@ theorem forall_fix_of_toral {R : Type} [Group R] {p r : ℕ} (V : Set R)
     calc a = β⁻¹ * (β * a * β⁻¹) * β := by group
       _ = β⁻¹ * (MulAut.conj ρ₁ * φ) * β := by rw [hb]
   have hmain : (MulAut.conj (β⁻¹ ρ₁))⁻¹ * a = β⁻¹ * φ * β := by
-    rw [← inv_mulAut_conj_mul β ρ₁, haeq]
+    rw [← inv_mul_conj_mul β ρ₁, haeq]
     group
   rw [hmain]
   simp only [MulAut.mul_apply]
@@ -88,7 +89,7 @@ theorem ggCoverPTableB_of_forall_fix {R : Type} [Group R] (hZ : Subgroup.center 
   refine ⟨ρ, fun e => ?_⟩
   obtain ⟨x, hxmem, hxeq⟩ := hinner e
   rw [hxeq]
-  exact CFSG.commute_conj_of_apply_eq (β := (MulAut.conj ρ)⁻¹ * a) (hρ x hxmem)
+  exact SeitzReduction.SymplecticPilot.commute_conj_of_apply_eq (β := (MulAut.conj ρ)⁻¹ * a) (hρ x hxmem)
 
 theorem exists_mulAut_mapsTo_of_mulEquiv {R S : Type*} [Group R] [Group S] (e : R ≃* S)
     {p r : ℕ} {T : Subgroup S}

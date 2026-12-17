@@ -14,14 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
 open CFSG.AGLEmbedding.LeviBlock
 open scoped MatrixGroups
 
-private lemma pCore_specialLinear_E08 {K : Type} [Field K] [Finite K] [CharP K 2] :
-    CFSG.pCore 2 (SL(2, K)) = ⊥ := by
-  let e := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K
-  have h := CFSG.pCore_map_iso 2 e
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC22.KOrdNat.pCore_statedSL_eq_bot 2 2] at h
-  exact (Subgroup.map_eq_bot_iff_of_injective
-    (CFSG.pCore 2 (SL(2, K))) e.injective).mp h
-
 private lemma subgroupOf_inf_pCore_E08 {K : Type} [Field K] [Finite K] [CharP K 2]
     {G : Type} [Group G] (f : SL(2, K) →* G) (hf : Function.Injective f)
     {H : Subgroup G} (hH : f.range ≤ H) :
@@ -33,7 +25,7 @@ private lemma subgroupOf_inf_pCore_E08 {K : Type} [Field K] [Finite K] [CharP K 
   have hle : (CFSG.pCore 2 ↥H).comap φ ≤ CFSG.pCore 2 (SL(2, K)) := by
     refine le_sSup ⟨Subgroup.Normal.comap (CFSG.pCore_normal (p := 2) (G := ↥H)) φ, ?_⟩
     exact (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).comap_of_injective φ hφ
-  rw [pCore_specialLinear_E08] at hle
+  rw [KTabD.pCore_SL2_Q15] at hle
   have hbot : (CFSG.pCore 2 ↥H).comap φ = ⊥ := le_bot_iff.mp hle
   have hmap := Subgroup.map_comap_eq φ (CFSG.pCore 2 ↥H)
   rw [hbot, Subgroup.map_bot] at hmap

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF418.Rows
 public import CFSG.RankThree.PartTwo.Sec8.Hering418Cfg
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +38,7 @@ theorem Cfg.false_of_outer_core {L K : Subgroup G} {a b : G} (c : Cfg L K a b)
     have h1 : c.beta * MulAut.conj x * c.beta⁻¹ = MulAut.conj x := by
       rw [hx, hcomm'.eq, mul_inv_cancel_right]
     have h2 : MulAut.conj (c.beta x) = MulAut.conj x := by
-      rw [← KFacts.mul_mulAutConj_mul_inv, h1]
+      rw [← Fischer.mul_conj_mul_inv, h1]
     have h3 : c.beta x * x⁻¹ ∈ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) :=
       mem_center_of_conj_eq_one (by rw [map_mul, map_inv, h2, mul_inv_cancel])
     rw [hZ, Subgroup.mem_bot, mul_inv_eq_one] at h3
@@ -96,17 +98,6 @@ theorem exists_mul_pow_mem_range_of_normalizes {S Γ T : Type*} [Group S] [Group
     calc c t₁ * c v = c t₁ * (Φ σ₁ * c t₂ * (Φ σ₁)⁻¹) := by rw [hv]
       _ = c t₁ * Φ σ₁ * (c t₂ * (Φ σ₁)⁻¹) := by group
 
-theorem center_eq_bot_of_isQuasisimple_of_isSimpleGroup {X : Type*} [Group X]
-    [IsSimpleGroup X] (hq : IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : Group.IsPerfect X := hq.1
-    have hcomm : ∀ x y : X, x * y = y * x := fun x y => by
-      have hx : x ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top x
-      exact (Subgroup.mem_center_iff.mp hx y).symm
-    exact Group.IsPerfect.not_isSolvable X (Group.isSolvable_of_comm hcomm)
-
 
 theorem pow_pow_card_three {K : Type} [Field K] [Finite K] {p m : ℕ} (hK : Nat.card K = p ^ (3 * m))
     (x : K) : (x ^ p ^ (2 * m)) ^ p ^ m = x := by
@@ -134,10 +125,6 @@ theorem ringAut_order_three_rel {K : Type} [Field K] [Finite K] {p f : ℕ} (hp 
 
 
 
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X]
-    (h : Subgroup.center X = ⊥) : Function.Injective (MulAut.conj : X →* MulAut X) :=
-  (MonoidHom.ker_eq_bot_iff _).mp ((ker_conj_eq_center X).trans h)
-
 theorem imageModTheta_le_barCentralizer_of_le {L K : Subgroup G} {b : G}
     (hbN : b ∈ Subgroup.normalizer (L : Set G)) (hb3 : b ^ 3 = 1) (hKL : K ≤ L)
     (hKb : K ≤ Subgroup.centralizer ({b} : Set G)) :
@@ -155,7 +142,7 @@ theorem Cfg.card_rhoK_range_dvd {L K : Subgroup G} {a b : G} (c : Cfg L K a b)
     MonoidHom.ext fun k => rho_eq_conj L (c.hKL k.2)
   have hrange : (rhoK c.hKL).range = (Sec8.imageModTheta L K).map MulAut.conj := by
     rw [hcomp, MonoidHom.range_comp, Sec8.Item87Res2Proof.range_toQuot]
-  rw [hrange, Subgroup.card_map_of_injective (conj_injective_of_center_eq_bot hZ)]
+  rw [hrange, Subgroup.card_map_of_injective (conj_injective_of_center_bot hZ)]
   exact Subgroup.card_dvd_of_le
     (imageModTheta_le_barCentralizer_of_le c.hbL c.hb3 c.hKL c.hKb)
 

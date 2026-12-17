@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3ExtExcludes
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,13 +26,6 @@ theorem ext_eq_add_of_add_eq {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {a
 theorem ext_nsmul_odd {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (n : ℕ) (hn : Odd n)
     (x : M) : n • x = x := by
   rw [← Nat.cast_smul_eq_nsmul (ZMod 2), hn.natCast_zmod_two, one_smul]
-
-theorem ext_perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
-    (f : G →* M) (g : G) : f g = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
-  rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]
 
 theorem ext_cocycle_one (c : GL32 → Mat3) (hc : ∀ g h, c (g * h) = c g + conjRep g (c h)) :
     c 1 = 0 := by
@@ -118,7 +114,7 @@ theorem ext_cocycle_coboundary (c : GL32 → Mat3)
     (hc : ∀ g h, c (g * h) = c g + conjRep g (c h)) :
     ∃ T : Mat3, ∀ g, c g = conjRep g T + T := by
   obtain ⟨m, hm⟩ := ext_sylow_coboundary (fun s => c s)
-    (fun s => mem_traceZero_iff_trace.2 (ext_cocycle_trace_zero c hc s)) (fun s t => hc s t)
+    (fun s => QuasithinUnique.Setup.Family.mem_traceZero_iff.2 (ext_cocycle_trace_zero c hc s)) (fun s t => hc s t)
   have hc' : ∀ g h, c (g * h) + conjRep (g * h) m + m =
       (c g + conjRep g m + m) + conjRep g (c h + conjRep h m + m) := by
     intro g h
@@ -187,7 +183,7 @@ theorem ext_exists_cocycle_data {E : Type*} [AddCommGroup E] [Module (ZMod 2) E]
     intro g
     refine ext_exists_mat_of_range ι hι (ρ g ∘ₗ s₀ ∘ₗ (repV g⁻¹).toLinearMap - s₀) (fun v => ?_)
     rw [← hex, LinearMap.mem_ker]
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub, hπρ, hs₀,
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, map_sub, hπρ, hs₀,
       ext_repV_mul_inv, sub_self]
   choose D hD using h
   exact ⟨D, hD⟩
@@ -223,7 +219,7 @@ theorem ext_section_of_coboundary {E : Type*} [AddCommGroup E] [Module (ZMod 2) 
   · have h1 := hD g (repV g v)
     rw [ext_repV_inv_mul, hT g, Matrix.add_mulVec, ext_conjRep_mulVec, ext_repV_inv_mul,
       map_add] at h1
-    simp only [LinearMap.add_apply, LinearMap.comp_apply, Matrix.toLin'_apply, map_add]
+    simp only [LinearMap.add_apply, LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_add]
     rw [← hιρ g (T *ᵥ v)]
     have h2 : ρ g (s₀ v) = (ι (repV g (T *ᵥ v)) + ι (T *ᵥ repV g v)) + s₀ (repV g v) := by
       rw [h1]

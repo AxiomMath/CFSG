@@ -162,7 +162,7 @@ theorem rk_imgTil_le_case3 (D : Data G) (h61 : UC6.R6_1 D)
     · exact hSing x hxU hx0
   have hrk : rk ↥(imgTil V₀ V hV U) ≤ 2 * f :=
     rk_le_two_mul_of_singular_omegaPlus hFcard ψ _
-      (fun y _ => by simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV y) hWtSing
+      (fun y _ => by simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV y) hWtSing
   rw [hnof]
   exact hrk
 

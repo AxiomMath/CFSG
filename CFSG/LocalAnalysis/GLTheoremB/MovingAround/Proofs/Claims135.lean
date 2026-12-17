@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1110
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95Ii
 public import CFSG.LocalAnalysis.GLTheoremA.S4.StepTools
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Diag
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S4.StepTools
 
 public section
 
@@ -14,35 +15,9 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSubnormal_Iof {p : ℕ} (hp : p.Prime) (M D : Subgroup G) :
-    IsSubnormal (Iof p M D) M := by
-  have e : Iof p M D = sSup {L | GLAPComponent p M L ∧ ¬ barX p M (gammaStar p D) ≤
-      Subgroup.centralizer ((barX p M L : Subgroup (↥M ⧸ GLAPPrimeCore p ↥M)) :
-        Set (↥M ⧸ GLAPPrimeCore p ↥M))} := by
-    rw [sSup_eq_iSup]
-    rfl
-  rw [e]
-  exact CFSG.LocalAnalysis.GLTheoremA.isSubnormal_sSup_glaPComponent hp _ fun _ h => h.1
-
 theorem glaPComponent_of_Iof {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
     (hL : GLAPComponent p (Iof p M D) L) : GLAPComponent p M L :=
   CFSG.LocalAnalysis.GLTheoremA.glaPComponent_of_isSubnormal' hp (isSubnormal_Iof hp M D) hL
-
-omit [Finite G] in
-theorem gLBConj_le_of_mem {M K : Subgroup G} (hKM : K ≤ M) {g : G} (hg : g ∈ M) :
-    GLBConj g K ≤ M := by
-  have h := gLBConj_mono g hKM
-  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at h
-
-omit [Finite G] in
-theorem glaPComponent_conj {p : ℕ} {M L : Subgroup G} (hL : GLAPComponent p M L) {g : G}
-    (hg : g ∈ M) : GLAPComponent p M (GLBConj g L) := by
-  have h := glaPComponent_gLBConj hL g
-  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hg)] at h
-
-omit [Finite G] in
-theorem lstarsub_le {M D L : Subgroup G} (hDM : D ≤ M) (hLM : L ≤ M) : Lstarsub D L ≤ M :=
-  iSup₂_le fun _ hd => gLBConj_le_of_mem hLM (hDM hd)
 
 theorem barX_le_cent_of_ne {M D L K : Subgroup G} (hL : GLAPComponent 3 M L) (hDM : D ≤ M)
     (hK : GLAPComponent 3 M K) (hne : ∀ d ∈ D, barX 3 M K ≠ barX 3 M (GLBConj d L)) :
@@ -50,10 +25,10 @@ theorem barX_le_cent_of_ne {M D L K : Subgroup G} (hL : GLAPComponent 3 M L) (hD
   unfold Lemma135.cent
   rw [Subgroup.le_centralizer_iff, Prop95Parts.barX_le_iff (lstarsub_le hDM hL.1)]
   refine iSup₂_le fun d hd => ?_
-  rw [← Prop95Parts.barX_le_iff (gLBConj_le_of_mem hL.1 (hDM hd))]
+  rw [← Prop95Parts.barX_le_iff (Lemma136.l136_gLBConj_le hL.1 (hDM hd))]
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
     (CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _
-      (glaPComponent_conj hL (hDM hd)).2.2.1 hK.2.2.1 fun h => hne d hd h.symm)
+      (Inputs1115.glaPComponent_conj_of_mem hL (hDM hd)).2.2.1 hK.2.2.1 fun h => hne d hd h.symm)
 
 theorem three_dvd_card_cent {m : ℕ} {B M E A D T L : Subgroup G}
     (h : Cex134 G m 3 B M E A D T L) (hC : Lemma135.cent M D L ≠ ⊥) :
@@ -70,10 +45,10 @@ theorem three_dvd_card_cent {m : ℕ} {B M E A D T L : Subgroup G}
       exact barX_mono_of_le 3 (le_iSup₂_of_le (f := fun d (_ : d ∈ D) => GLBConj d L) d hd le_rfl)
     · simp only [not_exists, not_and] at hex
       exact absurd ((CFSG.LocalAnalysis.GLTheoremA.S12.dvd_card_barX_of_component hp
-        (glaPComponent_conj hLc hg)).trans (Subgroup.card_dvd_of_le
-          (barX_le_cent_of_ne hLc hDM (glaPComponent_conj hLc hg) hex))) h3
+        (Inputs1115.glaPComponent_conj_of_mem hLc hg)).trans (Subgroup.card_dvd_of_le
+          (barX_le_cent_of_ne hLc hDM (Inputs1115.glaPComponent_conj_of_mem hLc hg) hex))) h3
   set N : Subgroup G := ⨆ g ∈ M, GLBConj g L
-  have hNM : N ≤ M := iSup₂_le fun _ hg => gLBConj_le_of_mem hLc.1 hg
+  have hNM : N ≤ M := iSup₂_le fun _ hg => Lemma136.l136_gLBConj_le hLc.1 hg
   have hMN : M ≤ Subgroup.normalizer (N : Set G) := fun y hy =>
     Lemma135.mem_normalizer_of_gLBConj_le (conj_iSup_mem_le hy) (conj_iSup_mem_le (M.inv_mem hy))
   have hNn : (barX 3 M N).Normal := by
@@ -85,7 +60,7 @@ theorem three_dvd_card_cent {m : ℕ} {B M E A D T L : Subgroup G}
       le_iSup₂_of_le (f := fun g (_ : g ∈ M) => GLBConj g L) d (hDM hd) le_rfl)) ?_
     rw [Prop95Parts.barX_le_iff hNM]
     exact iSup₂_le fun g hg =>
-      (Prop95Parts.barX_le_iff (gLBConj_le_of_mem hLc.1 hg)).1 (key g hg)
+      (Prop95Parts.barX_le_iff (Lemma136.l136_gLBConj_le hLc.1 hg)).1 (key g hg)
   have hCn : (Lemma135.cent M D L).Normal := by
     unfold Lemma135.cent
     rw [hLN]
@@ -121,16 +96,6 @@ theorem exists_centralizer_mul_of_alperin {p : ℕ} [Fact p.Prime] (S : Sylow p 
   calc x * (g * k⁻¹) = g * (g⁻¹ * x * g) * k⁻¹ := by group
     _ = g * (k⁻¹ * x * k) * k⁻¹ := by rw [hkg x hx]
     _ = g * k⁻¹ * x := by group
-
-omit [Finite G] in
-theorem mem_centerOf_iff {R : Subgroup G} {z : G} :
-    z ∈ centerOf R ↔ z ∈ R ∧ ∀ y ∈ R, y * z = z * y := by
-  unfold centerOf
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨y, hy⟩)⟩
-  · rintro ⟨hzR, hz⟩
-    exact ⟨⟨z, hzR⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (hz y y.2), rfl⟩
 
 omit [Finite G] in
 theorem normalizer_le_normalizer_centerOf (R : Subgroup G) :
@@ -186,16 +151,6 @@ theorem normalizer_le_of_le_B {m : ℕ} {B M E A D T L Q : Subgroup G}
   le_trans (le_sSup (show Subgroup.normalizer (Q : Set G) ∈ {N : Subgroup G | ∃ Q' : Subgroup G,
     Q' ≤ B ∧ 2 ≤ CFSG.Open.pRank 3 Q' ∧ N = Subgroup.normalizer (Q' : Set G)} from
       ⟨Q, hQB, hQ, rfl⟩)) h.uniq.clause_d
-
-theorem exists_plane_of_two_le_pRank {X : Subgroup G} (hX : 2 ≤ CFSG.Open.pRank 3 X) :
-    ∃ Q : Subgroup G, Q ≤ X ∧ IsElemAbelian 3 Q ∧ Nat.card Q = 3 ^ 2 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨E, hEX, hE, hEc⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) X
-  obtain ⟨Q0, hQ0⟩ := Sylow.exists_subgroup_card_pow_prime 3
-    (show 3 ^ 2 ∣ Nat.card E by rw [hEc]; exact pow_dvd_pow 3 hX)
-  refine ⟨Q0.map E.subtype, (Subgroup.map_subtype_le Q0).trans hEX,
-    CFSG.Open.IsElemAbelian.mono hE (Subgroup.map_subtype_le Q0), ?_⟩
-  rw [Subgroup.card_map_of_injective E.subtype_injective, hQ0]
 
 @[expose] def CenterInput : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (m : ℕ) {B M E A D T L : Subgroup G}

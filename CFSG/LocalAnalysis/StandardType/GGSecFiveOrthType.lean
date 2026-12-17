@@ -10,7 +10,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -52,16 +52,16 @@ private theorem ct_tyd_A_two (m : ℕ) (i j : Fin m) (hij : i ≠ j) :
     · exact absurd h h3
 
 private theorem ct_tyd_D_ne (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
-    CartanMatrix.D n i j ≠ 0 ↔ ggOrthAdjFork n i j := by
-  rw [CartanMatrix.D]
-  simp only [Matrix.of_apply, ite_eq_right hij]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j ≠ 0 ↔ ggOrthAdjFork n i j := by
+  rw [D_apply']
+  simp only [ite_eq_right (fun h => hij (Fin.ext h))]
   rw [ggOrthAdjFork]
   split_ifs <;> omega
 
 private theorem ct_tyd_D_three (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
     (ggCoxeterMatrixD n) i j = 3 ↔ ggOrthAdjFork n i j := by
   rw [ggCoxeterMatrixD_apply, ite_eq_right hij]
-  by_cases hD : CartanMatrix.D n i j = 0
+  by_cases hD : CartanMatrix.D n i.rev j.rev = 0
   · rw [ite_eq_left hD]
     have hne : ¬ ggOrthAdjFork n i j := by rw [← ct_tyd_D_ne n i j hij]; exact fun h => h hD
     simp [hne]
@@ -72,7 +72,7 @@ private theorem ct_tyd_D_three (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
 private theorem ct_tyd_D_two (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
     (ggCoxeterMatrixD n) i j = 2 ↔ ¬ ggOrthAdjFork n i j := by
   rw [ggCoxeterMatrixD_apply, ite_eq_right hij]
-  by_cases hD : CartanMatrix.D n i j = 0
+  by_cases hD : CartanMatrix.D n i.rev j.rev = 0
   · rw [ite_eq_left hD]
     have hne : ¬ ggOrthAdjFork n i j := by rw [← ct_tyd_D_ne n i j hij]; exact fun h => h hD
     simp [hne]

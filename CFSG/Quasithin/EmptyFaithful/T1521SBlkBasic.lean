@@ -5,6 +5,12 @@ public import CFSG.Quasithin.EmptyFaithful.SBd8Psl2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannSingle
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAInv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -35,7 +41,7 @@ theorem isMinimalParabolic_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hLn :
     S151S4.l2_rank_one hn (isPSL_of_isLin2Type1521 hn hLn) hsyl
   have hSH : IsSylowTwoOf S (L ⊔ S) := S151S4.sylow_sup_of_normalizes hSN hS2 hsyl
   have hSB : ∀ s ∈ S, s ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    fun s hs => zb_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
+    fun s hs => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hSN hs)
   have hconj : ∀ s ∈ S, ∀ x ∈ Bor, s * x * s⁻¹ ∈ Bor := by
     intro s hs
     have hKL : B6.conjSub s Bor ≤ L := by
@@ -60,7 +66,7 @@ theorem isMinimalParabolic_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hLn :
       have : s * y * s⁻¹ ∈ B6.conjSub s Bor := h ▸ hy'
       simpa [mul_assoc] using B6.mem_conjSub.mp this
   have hSBor : S ≤ Subgroup.normalizer (Bor : Set G) := fun s hs =>
-    B6.mem_normalizer_of_forall_mem (hconj s hs) (fun x hx => by
+    r5e_mem_normalizer_of_conj (hconj s hs) (fun x hx => by
       simpa using hconj s⁻¹ (S.inv_mem hs) x hx)
   have hX_le : Bor ⊔ S ≤ L ⊔ S := sup_le (hBorL.trans le_sup_left) le_sup_right
   have hXne : Bor ⊔ S ≠ L ⊔ S := by
@@ -68,7 +74,7 @@ theorem isMinimalParabolic_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hLn :
     apply hBorne
     refine le_antisymm hBorL (fun l hl => ?_)
     have hl' : l ∈ Bor ⊔ S := hXeq ▸ Subgroup.mem_sup_left hl
-    obtain ⟨b, hb, s, hs, hbs⟩ := zb_mem_sup hSBor hl'
+    obtain ⟨b, hb, s, hs, hbs⟩ := SBd8.mem_sup_of_le_normalizer hSBor hl'
     have hsL : s ∈ L := by
       have : s = b⁻¹ * l := by rw [hbs]; group
       rw [this]
@@ -91,7 +97,7 @@ theorem isMinimalParabolic_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hLn :
           exact hx'.1
         exact absurd (sup_le hLY hSY) (not_le_of_gt hYH)
     intro y hy
-    obtain ⟨l, hl, s, hs, rfl⟩ := zb_mem_sup hSN (hYH.le hy)
+    obtain ⟨l, hl, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSN (hYH.le hy)
     have hlY : l ∈ Y := by
       have := Y.mul_mem hy (Y.inv_mem (hSY hs))
       simpa [mul_assoc] using this
@@ -100,30 +106,10 @@ theorem isMinimalParabolic_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hLn :
     intro hH
     apply hnn
     intro l hl
-    exact zb_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH (Subgroup.mem_sup_left hl)) (Subgroup.le_normalizer hl)
   exact ⟨hSH, hnn', Bor ⊔ S, le_sup_right, hXH, hmaxX⟩
 
 end Parabolic
-
-theorem mem_normalizer_sup1521 {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine GoldMLA.mem_normalizer_of_conjByElt_eq ?_
-  unfold conjByElt
-  rw [Subgroup.map_sup]
-  have h1 := GoldMLA.conjByElt_eq_of_mem_normalizer hA
-  have h2 := GoldMLA.conjByElt_eq_of_mem_normalizer hB
-  unfold conjByElt at h1 h2
-  rw [h1, h2]
-
-theorem thompsonJ_le_baum1521 (S : Subgroup G) : thompsonJ S ≤ baum S := by
-  refine le_inf (thompsonJ_le_self151 S) fun j hj => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  have hZ : omegaOneCenterOf (thompsonJ S) ≤ centerOf (thompsonJ S) :=
-    (Subgroup.closure_le _).mpr fun x hx => hx.1
-  have := Subgroup.mem_centralizer_iff.mp (hZ hh).2 j hj
-  exact this.symm
 
 section Baumann
 
@@ -163,29 +149,11 @@ theorem borel_le_normalizer_thompsonJ_of_normalizes {L S : Subgroup G} {n : ℕ}
     le_normalizer_pCoreOf 2 (L ⊔ P) (hLP hb.1)
   have hbP : b ∈ Subgroup.normalizer (P : Set G) := by
     rw [hPeq]
-    exact mem_normalizer_sup1521 hb.2 hbO
+    exact mem_normalizer_sup_of_mem hb.2 hbO
   have h2 := normalizer_le_normalizer_thompsonJ P hbP
-  rwa [B6.thompsonJ_eq_of_le (thompsonJ_le_baum1521 S) hPS] at h2
+  rwa [GammaExtra.thompsonJ_eq_of_le (C1GN.thompsonJ_le_baum S) hPS] at h2
 
 end Baumann
-
-theorem le_normalizer_of_commutator_eq1521 {L J : Subgroup G} (h : ⁅L, J⁆ = L) :
-    J ≤ Subgroup.normalizer (L : Set G) := by
-  have key : ∀ j ∈ J, ∀ l ∈ L, j * l * j⁻¹ ∈ L := by
-    intro j hj l hl
-    have h1 : ⁅l⁻¹, j⁆ ∈ ⁅L, J⁆ := Subgroup.commutator_mem_commutator (L.inv_mem hl) hj
-    rw [h] at h1
-    have e : l * ⁅l⁻¹, j⁆ = j * l * j⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [← e]
-    exact L.mul_mem hl h1
-  intro j hj
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key j hj x hx, fun hx => ?_⟩
-  have := key j⁻¹ (J.inv_mem hj) _ hx
-  simpa [mul_assoc] using this
 
 section BaumannL2
 
@@ -199,9 +167,9 @@ theorem borel_le_normalizer_thompsonJ_l2 {L S : Subgroup G} {n : ℕ} (hn : 2 �
   set R : Subgroup G := S ⊓ Subgroup.normalizer (L : Set G) with hR
   have hJN : thompsonJ S ≤ Subgroup.normalizer (L : Set G) :=
     le_normalizer_of_commutator_eq1521 hth
-  have hJR : thompsonJ S ≤ R := le_inf (thompsonJ_le_self151 S) hJN
+  have hJR : thompsonJ S ≤ R := le_inf (S152Fin.thompsonJ_le_left S) hJN
   have hRS : R ≤ S := inf_le_left
-  have hJeq : thompsonJ R = thompsonJ S := B6.thompsonJ_eq_of_le hJR hRS
+  have hJeq : thompsonJ R = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJR hRS
   have hRL : R ⊓ L = S ⊓ L := le_antisymm (fun x hx => ⟨hx.1.1, hx.2⟩)
     (fun x hx => ⟨⟨hx.1, Subgroup.le_normalizer hx.2⟩, hx.2⟩)
   have h := borel_le_normalizer_thompsonJ_of_normalizes hn hLn hshort (hS2.to_le hRS)

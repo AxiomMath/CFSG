@@ -15,10 +15,10 @@ private lemma l05nL8_dot_mod (p : ℕ) (a b : List ℕ) :
     ggDepANDot p a b % p = ggDepANDot p a b := by
   simp [ggDepANDot]
 
-private lemma l05nL8_cartan_diag (i : ℕ) : ggTWLCartanE 3 i i = 2 % 3 := by
+public lemma l05nL8_cartan_diag (i : ℕ) : ggTWLCartanE 3 i i = 2 % 3 := by
   simp [ggTWLCartanE]
 
-private lemma l05nL8_cartan_cast (i j : Fin 8) :
+public lemma l05nL8_cartan_cast (i j : Fin 8) :
     ((ggTWLCartanE 3 i.val j.val : ℕ) : ZMod 3) = ((CartanMatrix.E 8 i j : ℤ) : ZMod 3) := by
   fin_cases i <;> fin_cases j <;> decide
 

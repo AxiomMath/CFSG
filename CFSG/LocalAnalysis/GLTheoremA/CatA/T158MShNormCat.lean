@@ -11,6 +11,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112NotLieOrd
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -111,7 +115,7 @@ theorem exists_order_eq_of_shape (hc : CatDistinct.Ctx) {S : Type} [Group S] [Fi
           have hm1 : q.exponent = 1 := congrArg Prod.snd h
           rw [hn] at hv
           have hq3 : 3 ≤ q.card :=
-            CFSG.RankThree.PartTwo.Sec19.SeitzScopeProof.three_le_card_of_valid_twistedA_two hv
+            three_le_card_of_valid_twistedA_two hv
           have hqcard : q.card = 2 := by
             rw [TauCeti.PrimePower.card_def, hm1, hq2, pow_one]
           omega
@@ -159,7 +163,7 @@ theorem isLThreeEvenExc_of_isSLThreeExc (hc : CatDistinct.Ctx) {Q : Type} [Group
     have hFodd : Odd (Nat.card F) := Nat.not_even_iff_odd.mp hEven
     have h3F : 3 ∣ Nat.card F - 1 := by omega
     obtain ⟨q, -, hqc, -⟩ :=
-      CFSG.LocalAnalysis.GLTheoremA.exists_primePower_card_eq F
+      exists_primePower_card_eq F
     have hv : (TauCeti.LieTypeIndex.A 2 q).Valid := by
       rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
         TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
@@ -184,7 +188,7 @@ theorem isLThreeEvenExc_of_isSLThreeExc (hc : CatDistinct.Ctx) {Q : Type} [Group
         CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSL 3 (q.p ^ q.exponent) := by
       rw [show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSL 3 (q.p ^ q.exponent)
           = Nat.gcd 3 (q.p ^ q.exponent - 1) from rfl,
-        CFSG.LocalAnalysis.GLTheoremA.HDesc.num_L3, ← TauCeti.PrimePower.card_def, hqc]
+        StandardType.lieOrderNumerator_PSL_three, ← TauCeti.PrimePower.card_def, hqc]
       exact hM0
     have hadm : StatedLieAdmissible .PSL 3 q.p q.exponent := by
       refine ⟨q.prime_p, q.exponent_pos, by norm_num, ?_, ?_⟩ <;> simp
@@ -211,7 +215,7 @@ theorem isLThreeEvenExc_of_isSUThreeExc (hc : CatDistinct.Ctx) {Q : Type} [Group
     have eZ : Q ⧸ Subgroup.center Q ≃* StatedProj (StatedSU 3 (Q'.p ^ Q'.exponent) F) :=
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
         (QuotientGroup.quotientMulEquivOfEq
-          (CFSG.LocalAnalysis.GLTheoremA.center_statedSU_three_eq hFq hq3))
+          (k3_center_statedSU_three_eq hFq hq3))
     have hM0 : Nat.card (Q ⧸ Subgroup.center Q) * Nat.gcd 3 (Q'.p ^ Q'.exponent + 1) =
         (Q'.p ^ Q'.exponent) ^ 3 *
           (((Q'.p ^ Q'.exponent) ^ 2 - 1) * ((Q'.p ^ Q'.exponent) ^ 3 + 1)) := by
@@ -227,7 +231,7 @@ theorem isLThreeEvenExc_of_isSUThreeExc (hc : CatDistinct.Ctx) {Q : Type} [Group
         CFSG.ComponentClassification.CatLeaf.lieOrderNumerator .PSU 3 (Q'.p ^ Q'.exponent) := by
       rw [show CFSG.ComponentClassification.CatLeaf.lieOrderDivisor .PSU 3 (Q'.p ^ Q'.exponent)
           = Nat.gcd 3 (Q'.p ^ Q'.exponent + 1) from rfl,
-        CFSG.LocalAnalysis.GLTheoremA.HDesc.num_U3]
+        RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.lieOrderNumerator_PSU_three]
       exact hM0
     have hadm : StatedLieAdmissible .PSU 3 Q'.p Q'.exponent := by
       refine ⟨Q'.prime_p, Q'.exponent_pos, by norm_num, ?_⟩
@@ -267,7 +271,7 @@ theorem t158NormCat_of (hc : CatDistinct.Ctx) : T158NormCat := by
         (by omega) hm hn0 (hS.symm.trans hcard)
     · have hbridge : CFSG.Open.ordTwistedA (N - 1) (2 ^ m) =
           CFSG.Open.orderTwistedA (N - 1) (2 ^ m) :=
-        CFSG.LocalAnalysis.GLTheoremA.T1428.ordTwistedA_eq_orderTwistedA _ _ Nat.one_le_two_pow
+        S265.ordTwistedA_eq _ _ Nat.one_le_two_pow
       exact CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (n := 1) (f := n) (u := N - 1) (g := m)
         le_rfl hn0 (by omega) hm (by
           rw [hbridge]
@@ -289,7 +293,7 @@ theorem t158NormCat_of (hc : CatDistinct.Ctx) : T158NormCat := by
         (by intro h; have h1 := congrArg Prod.fst h; omega)) (hS.symm.trans hcard)
     · have hbridge : CFSG.Open.ordTwistedA (N - 1) (2 ^ m) =
           CFSG.Open.orderTwistedA (N - 1) (2 ^ m) :=
-        CFSG.LocalAnalysis.GLTheoremA.T1428.ordTwistedA_eq_orderTwistedA _ _
+        S265.ordTwistedA_eq _ _
           Nat.one_le_two_pow
       exact (CFSG.Quasithin.H13.EvenOrd.excl_360.psu (N - 1) m (by omega) hm hne) (by
         rw [hbridge]
@@ -309,7 +313,7 @@ theorem t158NormCat_of (hc : CatDistinct.Ctx) : T158NormCat := by
         (by intro h; have h1 := congrArg Prod.fst h; omega)) (hS.symm.trans hcard)
     · have hbridge : CFSG.Open.ordTwistedA (N - 1) (2 ^ m) =
           CFSG.Open.orderTwistedA (N - 1) (2 ^ m) :=
-        CFSG.LocalAnalysis.GLTheoremA.T1428.ordTwistedA_eq_orderTwistedA _ _
+        S265.ordTwistedA_eq _ _
           Nat.one_le_two_pow
       exact (CFSG.Quasithin.H13.EvenOrd.excl_2520.psu (N - 1) m (by omega) hm hne) (by
         rw [hbridge]
@@ -327,7 +331,7 @@ theorem t158NormCat_of (hc : CatDistinct.Ctx) : T158NormCat := by
         (by intro h; have h1 := congrArg Prod.fst h; omega)) (hS.symm.trans hcard)
     · have hbridge : CFSG.Open.ordTwistedA (N - 1) (2 ^ m) =
           CFSG.Open.orderTwistedA (N - 1) (2 ^ m) :=
-        CFSG.LocalAnalysis.GLTheoremA.T1428.ordTwistedA_eq_orderTwistedA _ _
+        S265.ordTwistedA_eq _ _
           Nat.one_le_two_pow
       exact (CFSG.Quasithin.H13.EvenOrd.excl_443520.psu (N - 1) m (by omega) hm hne) (by
         rw [hbridge]

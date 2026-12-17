@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.HGlue
 public import CFSG.GH74.QTGen4.Recog.Ku.S5Abelian
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -36,12 +37,6 @@ theorem card_pCore_M_inf_pCore_H_le (h : KuHyp G T M H P z)
   calc pCoreOf 2 M = pCoreOf 2 M ⊓ pCoreOf 2 H := hVQ'.symm
     _ ≤ pCoreOf 2 H := inf_le_right
 
-omit [Finite G] in
-theorem card_P (h : KuHyp G T M H P z) : Nat.card ↥P = 32 := by
-  have hc := h.pExtra.2.1
-  norm_num at hc
-  exact hc
-
 theorem card_pCore_M_inf_P (h : KuHyp G T M H P z)
     (hKuLeaf : KuLeaf LeafEqKuAOfElemAbelian) :
     Nat.card ↥(pCoreOf 2 M ⊓ P) = 8 := by
@@ -75,7 +70,7 @@ theorem card_pCore_M_inf_P (h : KuHyp G T M H P z)
     exact hidx
   have hk120 : Nat.card ψ.range ∣ 120 := by
     have := Subgroup.card_subgroup_dvd_card ψ.range
-    rwa [card_perm_fin5] at this
+    rwa [card_perm_five] at this
   have hk32 : Nat.card ψ.range ∣ 32 := Dvd.intro_left _ hnk
   have hk33 : Nat.card ψ.range < 33 := by
     have := Nat.le_of_dvd (by norm_num) hk32

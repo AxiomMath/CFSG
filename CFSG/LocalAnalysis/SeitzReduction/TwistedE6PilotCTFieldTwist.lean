@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotAlignFieldSL2
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapUnique
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYRigid
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -73,7 +74,7 @@ theorem xUnit_yUnit_alpha4_mem_C0 {σ : K →+* K} {c : K} (hc : σ c = c) :
 theorem exists_ne_zero_ne_one_of_four_le_2E6 {k : Type} [Field k] (hf2 : 2 ≤ f)
     (hk : Nat.card k = 2 ^ f) : ∃ c : k, c ≠ 0 ∧ c ≠ 1 := by
   classical
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   by_contra hall
   push Not at hall
   have : Fintype k := Fintype.ofFinite k
@@ -137,7 +138,7 @@ theorem exists_fieldNeighbourIso2E6_Y_eq_on_relLevi_one (hf2 : 2 ≤ f) {k : Typ
         (hyD : (y : ModGL TwistTag.E6.tag K) ∈ subsystemGroup TwistTag.E6.tag K setD),
         ((hY'.Φ ⟨y, hyD⟩ : centralizerPerfectCore _) : G) = φ y := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S172CRankWitt
 import CFSG.RankThree.PartOne.KC.LinearPlaneBlocks
 import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigidityTransvection
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173SplitBorelTits
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -31,16 +32,6 @@ section Vanish
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V}
 
-theorem le_closureIn_self {G : Type} [Group G] (K H : Subgroup G) : K ≤ closureIn K H := by
-  intro k hk
-  have hk' : k ∈ K.map (MulAut.conj (1 : G)).toMonoidHom := ⟨k, hk, by simp⟩
-  exact le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) 1 H.one_mem hk'
-
-theorem conj_mem_closureIn {G : Type} [Group G] {K H : Subgroup G} {n k : G} (hn : n ∈ H)
-    (hk : k ∈ K) : n * k * n⁻¹ ∈ closureIn K H := by
-  have hk' : n * k * n⁻¹ ∈ K.map (MulAut.conj n).toMonoidHom := ⟨k, hk, by simp [MulAut.conj_apply]⟩
-  exact le_iSup₂ (f := fun (a : G) (_ : a ∈ H) => K.map (MulAut.conj a).toMonoidHom) n hn hk'
-
 theorem eq_bot_of_top_le_normalizer (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {l : ℕ}
     (hdim : finrank F V = 2 * l) (hl : 4 ≤ l) {T : Subgroup ↥(orthDerived Q)} (hT2 : IsPGroup 2 T)
     (hT : (⊤ : Subgroup ↥(orthDerived Q)) ≤ Subgroup.normalizer (T : Set ↥(orthDerived Q))) :
@@ -59,7 +50,7 @@ theorem eq_bot_of_top_le_normalizer (hQ : (QuadraticMap.polarBilin Q).Nondegener
     simp
   have hcen : Subgroup.center ↥(orthDerived Q) = ⊥ :=
     CFSG.SeitzReduction.OmegaPilot.center_orthDerived_eq_bot' hQ ⟨T3, hT3, hTs⟩ hne
-  rcases CFSG.RankThree.PartTwo.Sec15.F153L3C2.quasi_normal_le_center_or_eq_top hq T with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq T with h | h
   · rw [hcen] at h
     exact le_bot_iff.1 h
   · exfalso
@@ -352,7 +343,7 @@ private theorem exists_mem_normalizer_flip_aux8b {m : ℕ} {_e _f : Fin m → V}
       x ∉ insert y S' ∧ y ∉ S' ∧ S' ⊂ S ∧ S'.card = S.card - 2 := by
   obtain ⟨x, hx⟩ := hne
   have hneer : (S.erase x).Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
     have h1 : (S.erase x).card = 0 := by rw [h0]; simp
     rw [Finset.card_erase_of_mem hx] at h1
@@ -437,7 +428,7 @@ private theorem exists_mem_normalizer_flip_aux9 {m : ℕ} {e f : Fin m → V}
         orthDerived Q := by
   intro S hOdd
   have hne : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
     rw [Finset.card_eq_zero.mpr h0] at hOdd
     obtain ⟨k, hk⟩ := hOdd; omega
@@ -641,7 +632,7 @@ private theorem exists_mem_normalizer_flip_aux15 {l : ℕ}
       (∀ i ∈ S, (n : V ≃ₗ[F] V) (e i) = f i ∧ (n : V ≃ₗ[F] V) (f i) = e i) ∧
       ∀ i, i ∉ S → (n : V ≃ₗ[F] V) (e i) = e i ∧ (n : V ≃ₗ[F] V) (f i) = f i := by
   have hne : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]; intro h0
+    rw [← Finset.ne_empty_iff_nonempty]; intro h0
     rw [Finset.card_eq_zero.mpr h0] at hOdd
     obtain ⟨k, hk⟩ := hOdd; omega
   have hm : 1 ≤ wittRank Q l := by
@@ -1124,7 +1115,7 @@ private theorem closureIn_eq_top_of_weightOne_aux3 {m : ℕ} {e f : Fin m → V}
   have hconj := eichler_conj hn0O (n0.symm c) (n0.symm d)
   rw [LinearEquiv.apply_symm_apply n0 c, LinearEquiv.apply_symm_apply n0 d] at hconj
   refine Subgroup.mem_map.mpr ⟨n * g * n⁻¹, ?_, ?_⟩
-  · exact conj_mem_closureIn hnN hgK
+  · exact T173A.conj_mem_closureIn' hnN hgK
   · change n0 * (g : V ≃ₗ[F] V) * n0.symm = eichler Q c d
     rw [hgval]; exact hconj
 
@@ -1231,7 +1222,7 @@ private theorem closureIn_eq_top_of_plus_aux2 {A K : Subgroup ↥(orthDerived Q)
     eichler Q a' b' ∈ (closureIn K (Subgroup.normalizer (A : Set ↥(orthDerived Q)))).map
       (orthDerived Q).subtype := by
   have hmem : n * g * n⁻¹ ∈ closureIn K (Subgroup.normalizer (A : Set ↥(orthDerived Q))) :=
-    conj_mem_closureIn hn hg
+    T173A.conj_mem_closureIn' hn hg
   refine Subgroup.mem_map.mpr ⟨_, hmem, ?_⟩
   change ((n * g * n⁻¹ : ↥(orthDerived Q)) : V ≃ₗ[F] V) = eichler Q a' b'
   rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hg',

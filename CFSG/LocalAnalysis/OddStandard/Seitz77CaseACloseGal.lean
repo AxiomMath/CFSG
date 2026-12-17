@@ -16,7 +16,7 @@ theorem ringAut_isCyclic_and_card (hF : Nat.card F = 16) :
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
   have : Fintype F := Fintype.ofFinite F
   let e : RingAut F ≃* (F ≃ₐ[ZMod 2] F) :=
-    { toFun := fun f => AlgEquiv.ofRingEquiv (f := f) fun r =>
+    { toFun := fun f => AlgEquiv.ofCommutes (e := f) fun r =>
         RingHom.congr_fun (RingHom.ext_zmod ((f : F →+* F).comp (algebraMap (ZMod 2) F))
           (algebraMap (ZMod 2) F)) r
       invFun := fun g => g.toRingEquiv

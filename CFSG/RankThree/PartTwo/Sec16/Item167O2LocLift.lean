@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13
 import CFSG.Quasithin.Vol2.Ch8Sec2L828TNQuasi
-public import Certificates.Certificate2012
 public import Certificates.Certificate4042
 public import Certificates.Certificate5118
 public import Certificates.Certificate6950
@@ -27,12 +26,8 @@ public import Certificates.Certificate8127
 public import Certificates.Certificate8150
 public import Certificates.Certificate17251
 public import Certificates.Certificate17252
-public import Certificates.Certificate17305
 public import Certificates.Certificate17306
-public import Certificates.Certificate17307
 public import Certificates.Certificate17308
-public import Certificates.Certificate17320
-public import Certificates.Certificate17321
 public import Certificates.Certificate17322
 public import Certificates.Certificate17350
 public import Certificates.Certificate17351
@@ -40,7 +35,6 @@ public import Certificates.Certificate17370
 public import Certificates.Certificate17371
 public import Certificates.Certificate36903
 public import Certificates.Certificate320001
-public import Certificates.Certificate320002
 public import Certificates.Certificate320004
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.RankThree.PartTwo.Sec15.Item15More
@@ -68,7 +62,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.L3FATArith
 import CFSG.HardMathSupport.Solomon.Coordinator.L3G515Core
 import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LBIInput6_1Main
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyFG
@@ -181,6 +174,13 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeAssembly
 import CFSG.RankThree.S4Free.SuzukiEight
 import Certificates.Certificate14953
 import Certificates.Kernel.J4Count.Prim
+public import Certificates.Data.G23RecogNativeFactsInputs
+public import Certificates.Data.TabSuzA
+public meta import Certificates.Data.TabSuzA
+public import CFSG.GH74.KGroups.NativeChecks2
+public meta import CFSG.GH74.KGroups.NativeChecks2
+public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43ModelData
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -509,7 +509,7 @@ theorem type429_pCore_img148_of_theta
     CFSG.RankThree.PartTwo.Sec14.Ronan148K.isPGroup_two_center_of_type429 hGA hLKq eQ
       hLbarType h3Q
   have hO2 : CFSG.pCore 2 (↥L ⧸ K) = Subgroup.center (↥L ⧸ K) :=
-    CFSG.RankThree.PartTwo.Sec14.Ronan148K.pCore_two_eq_center hLKq h2
+    QuasithinUnique.Ch1.pCore_eq_center_of_isPGroup_center hLKq h2
   let f : ↥L →* (↥(N ⊔ A)) ⧸ ker148 A N :=
     (QuotientGroup.mk' (ker148 A N)).comp (Subgroup.inclusion (hLN.trans le_sup_left))
   have hfker : f.ker = K := by
@@ -715,7 +715,7 @@ theorem isL3TwoPow_of_isoLThreePi_img
     CFSG.RankThree.PartTwo.Sec14.Ronan148K.isPGroup_two_center_of_type429 hGA hLKq eQ
       hLbarType h3Q
   have hO2 : CFSG.pCore 2 (↥L ⧸ K) = Subgroup.center (↥L ⧸ K) :=
-    CFSG.RankThree.PartTwo.Sec14.Ronan148K.pCore_two_eq_center hLKq h2
+    QuasithinUnique.Ch1.pCore_eq_center_of_isPGroup_center hLKq h2
   let f : ↥L →* (↥(N ⊔ A)) ⧸ ker148 A N :=
     (QuotientGroup.mk' (ker148 A N)).comp (Subgroup.inclusion (hLN.trans le_sup_left))
   have hfker : f.ker = K := by

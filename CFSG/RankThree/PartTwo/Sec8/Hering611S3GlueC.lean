@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering611SBasic
 public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.RankThree.PartTwo.Sec8.Hering611S3Step4b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -16,25 +18,6 @@ open CFSG.RankThree.PartTwo.Sec8.Hering611S3Step4bProof
 open scoped Bracket
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem glueC_mem_normalizer {S : Subgroup G} {g : G} (h : ∀ s ∈ S, g * s = s * g) :
-    g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hcomm := h _ hx
-    have key : x = g * x * g⁻¹ := by
-      calc x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * x * g⁻¹)) := by rw [hcomm]
-        _ = g * x * g⁻¹ := by group
-    rw [key]
-    exact hx
 
 private def glueCStab (K : Subgroup G) (W : Subgroup (K ⧸ aschbacherSolvableCore 3 K)) :
     Subgroup G where
@@ -141,7 +124,7 @@ theorem Cfg611.card_inf_K (C : Cfg611 G A c L E T d S K)
       have h := Subgroup.mul_mem_sup hxk hk
       rwa [inv_mul_cancel_right] at h
   have hnorm : A ⊓ K ≤ Subgroup.normalizer ((Subgroup.zpowers d : Subgroup G) : Set G) :=
-    fun g hg => glueC_mem_normalizer fun s hs =>
+    fun g hg => normalizer_of_commute fun s hs =>
       hM g (Subgroup.mem_inf.mp hg).1 s (Subgroup.zpowers_le.mpr hdA hs)
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
     (Subgroup.zpowers d) (A ⊓ K) hnorm (disjoint_iff.mpr hinf)

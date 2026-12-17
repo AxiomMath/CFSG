@@ -2,6 +2,7 @@ module
 
 public import CFSG.FeitThompson.Representations.DisjointCoherentWeightedFamiliesOrthogonal
 public import CFSG.FeitThompson.Representations.UnitInnerProductSignedPair
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -65,7 +66,7 @@ theorem joinHom_apply
   have h := prodEquivSupOfDisjoint_symm_apply hd (f₁, f₂)
     ((LinearEquiv.ofEq _ _ (span_union_eq_sup T₁ T₂)) f) hf
   simp only [joinHom, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
-    LinearEquiv.coe_coe, h, AddMonoidHom.coprod_apply]
+    LinearEquiv.coe_toLinearMap, h, AddMonoidHom.coprod_apply]
 
 theorem exists_decomp
     (hd : Disjoint (Submodule.span ℤ (T₁ : Set (L → ℂ))) (Submodule.span ℤ (T₂ : Set (L → ℂ))))
@@ -133,25 +134,6 @@ variable {τ₁ : charSpanZero (T₁ : Set (L → ℂ)) →+ virtualChars G}
   {ν₁ : Submodule.span ℤ (T₁ : Set (L → ℂ)) →+ virtualChars G}
   {τ₂ : charSpanZero (T₂ : Set (L → ℂ)) →+ virtualChars G}
   {ν₂ : Submodule.span ℤ (T₂ : Set (L → ℂ)) →+ virtualChars G}
-
-omit [Group L] [Fintype G] in
-theorem cfInner_eq_zero_of_mem_span_of_mem_span {A B : Set (L → ℂ)}
-    (h : ∀ χ ∈ A, ∀ ψ ∈ B, cfInner χ ψ = 0) {f g : L → ℂ}
-    (hf : f ∈ Submodule.span ℤ A) (hg : g ∈ Submodule.span ℤ B) : cfInner f g = 0 := by
-  induction hg using Submodule.span_induction with
-  | mem y hy =>
-    induction hf using Submodule.span_induction with
-    | mem x hx => exact h x hx y hy
-    | zero => rw [cfInner_zero_left]
-    | add x₁ x₂ _ _ ih₁ ih₂ => rw [cfInner_add_left, ih₁, ih₂, add_zero]
-    | smul a x _ ih =>
-      rw [show (a • x : L → ℂ) = (a : ℂ) • x from (Int.cast_smul_eq_zsmul ℂ a x).symm,
-        cfInner_smul_left, ih, mul_zero]
-  | zero => rw [cfInner_zero_right]
-  | add y₁ y₂ _ _ ih₁ ih₂ => rw [cfInner_add_right, ih₁, ih₂, add_zero]
-  | smul a y _ ih =>
-    rw [show (a • y : L → ℂ) = (a : ℂ) • y from (Int.cast_smul_eq_zsmul ℂ a y).symm,
-      cfInner_smul_right, ih, mul_zero]
 
 theorem cfInner_eq_zero_of_mem_span (hc : IsSubcoherent S tau R) (hT₁S : T₁ ⊆ S) (hT₂S : T₂ ⊆ S)
     (hdisj : Disjoint T₁ T₂) {f g : L → ℂ} (hf : f ∈ Submodule.span ℤ (T₁ : Set (L → ℂ)))

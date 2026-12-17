@@ -48,46 +48,6 @@ structure KInputs811 : Prop where
     CFSG.Open.pRank r ((CFSG.GroupTheory.conjModPCore 2 c.L c.S.M c.le_normalizer_L).ker.map
       c.S.M.subtype) = 0 → False
 
-private theorem isLieFam811_psp6 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .PSp 3 r f) : IsLieFam811 X .psp6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
-
-private theorem isLieFam811_omega7 {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .POmegaOdd 3 r f) : IsLieFam811 X .omega7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1,
-    (CFSG.Blueprint.LieModel.admissible h).2.2.2, hr3, h⟩
-
-private theorem isLieFam811_pomega8m {X : Type} [Group X] {r f : ℕ} (hr3 : r ≠ 3)
-    (h : LieModel X .POmegaMinus 4 r f) : IsLieFam811 X .pomega8m r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hr3, h⟩
-
-private theorem isLieFam811_l4_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSL 4 r f) : IsLieFam811 X .l4 r f := by
-  refine ⟨(CFSG.Blueprint.LieModel.admissible h).1, ?_, Or.inl ⟨hmod, h⟩⟩
-  rintro h2
-  rw [h2] at hmod
-  norm_num at hmod
-
-private theorem isLieFam811_l4_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (hne2 : r ^ f ≠ 2) (h : LieModel X .PSU 4 r f) : IsLieFam811 X .l4 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, hne2, Or.inr ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l6_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (h : LieModel X .PSL 6 r f) : IsLieFam811 X .l6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l6_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSU 6 r f) : IsLieFam811 X .l6 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l7_psl {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 2)
-    (h : LieModel X .PSL 7 r f) : IsLieFam811 X .l7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inl ⟨hmod, h⟩⟩
-
-private theorem isLieFam811_l7_psu {X : Type} [Group X] {r f : ℕ} (hmod : r ^ f % 3 = 1)
-    (h : LieModel X .PSU 7 r f) : IsLieFam811 X .l7 r f :=
-  ⟨(CFSG.Blueprint.LieModel.admissible h).1, Or.inr ⟨hmod, h⟩⟩
-
 private theorem false_of_lie_case (c : Counterexample4 G)
     (h811 : CFSG.Yardstones.Mf4cdcdf2e013.QuasisimpleModOTwo c.L)
     (hK : KInputs811)

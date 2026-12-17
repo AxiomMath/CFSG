@@ -118,7 +118,7 @@ theorem ivk73_alt : ∀ n : ℕ, 7 ≤ n → n ≤ 11 →
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (pPrimeCore 2 ↥K) with h' | h'
       · exact h'
       · exfalso
-        have hodd := GLS.TwoThin.odd_card_pPrimeCore ↥K
+        have hodd := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K
         rw [h', Subgroup.card_top] at hodd
         exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hKeven)
     let eQ : (↥K ⧸ pPrimeCore 2 ↥K) ≃* ↥K :=

@@ -31,7 +31,7 @@ theorem xA_le_k142 {LB : Subgroup G → Subgroup G} (hAab : IsMulCommutative A) 
   have hXc : xA A ≤ Subgroup.centralizer ({c} : Set G) :=
     (pPrimeCoreOf_le 3 _).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA))
   refine le_delta ⟨⟨le_top, ?_, hAC.trans (le_normalizer_pPrimeCoreOf 3 _)⟩, fun B _ => ?_⟩
-    (hXc.trans (Sec14.centralizer_singleton_le_normalizer_zpowers c))
+    (hXc.trans (ggCentralizer_le_normalizer_zpowers c))
   · exact (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _))
   · exact inf_le_left.trans (le_sup_right.trans le_sup_left)
@@ -262,12 +262,12 @@ theorem exists_lbarEquiv (hspor : SporadicModels131) (h : Sec14Std G A c L)
   have hKN : K ≤ Subgroup.normalizer (L : Set G) :=
     hKc.trans (centralizer_le_normalizer_of_three_dvd h h3L)
   have : (aschbacherSolvableCore 3 ↥L).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   obtain ⟨-, -, hθ3, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hθO : inSubgroup (aschbacherSolvableCore 3) L ≤ O := by
     refine le_pPrimeCoreOf ((Subgroup.map_subtype_le _).trans hLK)
-      (hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)) ?_
+      (hKN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)) ?_
     rw [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hθ3
   have hO3 : ¬ 3 ∣ Nat.card O :=

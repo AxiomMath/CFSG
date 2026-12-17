@@ -98,7 +98,7 @@ theorem exists_hyperbolic_basis (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
   set A := toSesq h 4 X with hAdef
   set M := ((X : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) with hM
   have hAv : ∀ v, unitaryOp A v = M *ᵥ v := fun v => toSesq_apply h 4 X v
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hAA : unitaryOp A * unitaryOp A = -1 := by
     refine LinearMap.ext fun v => ?_
     rw [mul_apply_eq_comp, hAv, hAv, Matrix.mulVec_mulVec, hX, LinearMap.neg_apply,
@@ -363,3 +363,16 @@ theorem exists_conj_unitary (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1)
 end UnitaryConj
 
 end CFSG.ComponentClassification.CatFactsL4U4
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsL4U4.StabU
+open Matrix
+open UnitaryConj
+variable {K : Type} [Field K]
+
+public theorem stdG_transpose : (stdG : Matrix (Fin 4) (Fin 4) K)ᵀ = stdG := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [stdG]
+
+end CFSG.ComponentClassification.CatFactsL4U4.StabU

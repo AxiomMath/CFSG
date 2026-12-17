@@ -5,6 +5,13 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClSp4Field
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Comp
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClBridge
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.GH74.GLS.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -23,19 +30,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 section Sp4Glue
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem isSquare_mul_of_not_isSquare' {a b : F} (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) :
-    IsSquare (a * b) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have ha0 : a ≠ 0 := fun h => ha ⟨0, by rw [h, mul_zero]⟩
-  have hb0 : b ≠ 0 := fun h => hb ⟨0, by rw [h, mul_zero]⟩
-  have h1 : quadraticChar F a = -1 := quadraticChar_neg_one_iff_not_isSquare.2 ha
-  have h2 : quadraticChar F b = -1 := quadraticChar_neg_one_iff_not_isSquare.2 hb
-  have hab : quadraticChar F (a * b) = 1 := by
-    rw [map_mul, h1, h2]
-    norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).1 hab
 
 omit [Finite F] in
 theorem psp4_inner_of_square_multiplier (Am : gsp 2 F)
@@ -97,7 +91,7 @@ theorem psp4_hterm_W (hKW : K ≤ W) (hev : 2 ∣ Nat.card K)
   have hterm' := hterm (w : A) hwA huC
   have hKM : K ≤ centralizer ({(w : A)} : Set A) ⊓ W := le_inf hterm'.1 hKW
   have hM : IsCompIn (centralizer ({(w : A)} : Set A) ⊓ W) K :=
-    LU.Local.isCompIn_mono' hterm' hKM inf_le_left
+    E2.isCompIn_mono hterm' hKM inf_le_left
   have hB : IsCompIn (centralizer ({w} : Set W)) (K.subgroupOf W) := by
     have := subgroupOf_centralizer_inf_eq (L := W) (w : A) w.2
     rw [Subtype.coe_eta] at this
@@ -133,8 +127,8 @@ theorem psp4_core [W.Normal] (hCW : centralizer (W : Set A) = ⊥) (hKW : K ≤ 
   have hnabP : ∃ a b : StatedProj (StatedSp 2 F), a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hWnab
     exact ⟨θ a, θ b, fun h => hab (θ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hnabP
-  have hcj := conj_injective hZ
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabP
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨ρ, hinj, hρW, -, -⟩ := socle_extension hCW θ hZ
   have hKu : ∀ u : A, orderOf u = 2 → u ∈ centralizer (K : Set A) →
       CFSG.Assembly.IsComponentOf K (centralizer ({u} : Set A)) := fun u hu huK =>
@@ -199,7 +193,7 @@ theorem psp4_core [W.Normal] (hCW : centralizer (W : Set A) = ⊥) (hKW : K ≤ 
     have := congrArg (fun z : Fˣ => (z : F)) ((multiplier 2 F).map_mul Ax Ay)
     exact this
   have hsq : ∃ l : F, l ^ 2 = (multiplierUnit (Ax * Ay) : F) := by
-    have h := isSquare_mul_of_not_isSquare' (a := (multiplierUnit Ax : F))
+    have h := CFSG.isSquare_mul_of_not_isSquare (a := (multiplierUnit Ax : F))
       (b := (multiplierUnit Ay : F)) (fun ⟨l, hl⟩ => hx2 ⟨l, by rw [hl, sq]⟩)
       (fun ⟨l, hl⟩ => hy2 ⟨l, by rw [hl, sq]⟩)
     obtain ⟨l, hl⟩ := h
@@ -208,10 +202,6 @@ theorem psp4_core [W.Normal] (hCW : centralizer (W : Set A) = ⊥) (hKW : K ≤ 
     (Subgroup.mul_mem _ hxK hyK)
 
 end Sp4Main
-
-theorem stated_of_lieModel_PSp {S : Type} [Group S] {n p f : ℕ} (h : LieModel S .PSp n p f) :
-    StatedClassicalModel S .PSp n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
 
 variable {N : Type} [Group N] [Finite N] {L K Q : Subgroup N}
 
@@ -223,7 +213,7 @@ theorem ivk73_sp4 (p f : ℕ)
     C3.Layer1.U1a.exists_commuting_involutions h.Q_rank
   have := h.normal
   have hodd := odd_center_K h.kbar_cases
-  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := stated_of_lieModel_PSp hm
+  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := Generic.stated_of_lieModel_PSp hm
   obtain ⟨V, hVK, -, hVc⟩ := h.exists_V hodd
   have hev : 2 ∣ Nat.card K :=
     (show 2 ∣ 4 by norm_num).trans (hVc ▸ Subgroup.card_dvd_of_le hVK)

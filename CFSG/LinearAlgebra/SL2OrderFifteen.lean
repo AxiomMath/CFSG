@@ -2,6 +2,7 @@ module
 
 public import CFSG.LinearAlgebra.DihedralPlaneAction
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -11,7 +12,7 @@ variable {F : Type*} [Field F]
 
 theorem sq_eq_zero_of_cube_eq_zero {N : Matrix (Fin 2) (Fin 2) F} (h : N * N * N = 0) :
     N * N = 0 := by
-  have hCH := mul_self_eq_trace_smul_sub_det_smul N
+  have hCH := cayley_hamilton_two N
   have hdet : N.det = 0 := by
     have h1 := congrArg Matrix.det h
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_zero] at h1

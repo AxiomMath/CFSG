@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Closure.LS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,7 +41,7 @@ theorem isPGroup_closure_of_not_opposite (hD : IsRootInvolutionSet D) {d d' w w'
   rcases hrel with hc | h4
   · have hcomm : Commute w w' := commute_of_mem_rootGroup_of_commute' hd' hw hw' hc
     refine isPGroup_two_closure_pair hww hww' (k := 1) ?_
-    rw [pow_one, ← (commute_iff_mul_sq_eq_one hww hww').1 hcomm]
+    rw [pow_one, ← (commute_iff_sq_eq_one hww hww').1 hcomm]
   ·
     have hF : ∀ t ∈ rootSet D d, ∀ t' ∈ rootSet D d',
         (t * t') ^ 2 ∈ D ∧ Commute t ((t * t') ^ 2) ∧ Commute t' ((t * t') ^ 2) := by
@@ -79,7 +80,7 @@ theorem isPGroup_closure_of_not_opposite (hD : IsRootInvolutionSet D) {d d' w w'
       rw [rootGroup, Subgroup.closure_le]
       intro t' ht'
       have ht'2 := hD.mul_self_eq_one ht'.1
-      refine RootSubgroup.mem_normalizer_closure_of_involution ht'2 ?_
+      refine mem_normalizer_closure_of_involution ht'2 ?_
       rintro x (hx | hx)
       · have hx2 := hD.mul_self_eq_one hx.1
         have : t' * x * t'⁻¹ = x * (x * t') ^ 2 := by

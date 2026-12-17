@@ -9,6 +9,8 @@ import CFSG.Certificates.Kernel.J4Hub.BlockSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Fam.Lin
 import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.HNLocal.Tree
 
 set_option maxRecDepth 400000
 
@@ -31,7 +33,7 @@ theorem treeSum_eq (XC TD : Nat → Nat) (N GA GB lo : Nat) : ∀ n,
     change CFSG.KC.Loop.strictN (treeSum XC TD MSF N M CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H CM3
       CFSG.KD.OrdHN.RM GA GB CFSG.KD.OrdHN.ONE lo n)
       (fun a => Nat.add a (TL XC TD N GA GB (Nat.add lo n))) = _
-    rw [CFSG.KS.J4Hub.strictN_eq', treeSum_eq XC TD N GA GB lo n, Finset.sum_range_succ]
+    rw [CFSG.KS.Ord.strictN_eqO, treeSum_eq XC TD N GA GB lo n, Finset.sum_range_succ]
     rfl
 
 theorem leaf_lt {XC TD : Nat → Nat} {N GA GB NL v : Nat}
@@ -59,7 +61,7 @@ theorem tree_child {XC TD : Nat → Nat} {N NL GA GB : Nat} (hGA : Canon 5 133 1
           (CFSG.KS.HNLocal.OM GA)ᵀ *ᵥ CFSG.KS.HNLocal.cvec (recX XC M p) ∨
         CFSG.KS.HNLocal.cvec (recX XC M k) =
           (CFSG.KS.HNLocal.OM GB)ᵀ *ᵥ CFSG.KS.HNLocal.cvec (recX XC M p)) := by
-  have hsound := fun j (hj : j < NL) => CFSG.KS.HNLocal.treeLeaf_sound
+  have hsound := fun j (hj : j < NL) => CFSG.KS.HNLocal.TreePf.treeLeaf_sound'
     CertificateChecks.KernelHNLocal.consts masks msf cm hGA hGB canon_one (hleaf j hj)
   have hle : ∀ j ≤ NL, TD j % 2 ^ 21 ≤ N := by
     have key : ∀ d j, j + d = NL → TD j % 2 ^ 21 ≤ N := by
@@ -118,44 +120,11 @@ theorem tree_inj {XC SD : Nat → Nat} {N NL : Nat} (hNL : N ≤ 133 * NL)
     ∀ i < N, ∀ j < N, recX XC M i = recX XC M j → i = j :=
   CertificateChecks.KernelHNLocal.injOn_of_order (order_facts hNL h).1 (order_facts hNL h).2
 
-theorem key_min_of_order {n : Nat} {key σ : Nat → Nat} (h0 : 0 < n → σ 0 < n)
-    (h : ∀ i, i + 1 < n → σ (i + 1) < n ∧ key (σ i) < key (σ (i + 1))) :
-    ∀ k < n, key (σ 0) ≤ key k := by
-  have hlt : ∀ i < n, σ i < n := by
-    intro i hi
-    rcases i with _ | i
-    · exact h0 (by omega)
-    · exact (h i hi).1
-  have hmono : ∀ i j, i < j → j < n → key (σ i) < key (σ j) := by
-    intro i j hij hj
-    induction j with
-    | zero => omega
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h' | rfl
-      · exact lt_trans (ih h' (by omega)) (h j hj).2
-      · exact (h i hj).2
-  have hinj : ∀ i < n, ∀ j < n, σ i = σ j → i = j := by
-    intro i hi j hj e
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with h' | h'
-    · have := hmono i j h' hj; rw [e] at this; exact lt_irrefl _ this
-    · have := hmono j i h' hi; rw [e] at this; exact lt_irrefl _ this
-  let f : Fin n → Fin n := fun i => ⟨σ i, hlt i i.2⟩
-  have hf : Function.Injective f := fun i j e => Fin.ext (hinj i i.2 j j.2 (congrArg Fin.val e))
-  intro k hk
-  obtain ⟨i, hi⟩ := (Finite.injective_iff_surjective.1 hf) ⟨k, hk⟩
-  have ei : σ i = k := congrArg Fin.val hi
-  rw [← ei]
-  rcases Nat.eq_zero_or_pos i.val with h' | h'
-  · have e0 : i = ⟨0, by omega⟩ := Fin.ext h'
-    rw [e0]
-  · exact (hmono 0 i h' i.2).le
-
 theorem tree_pos {XC SD : Nat → Nat} {N NL : Nat} (hNL : N ≤ 133 * NL)
     (h : sortRange XC SD N M 0 NL = true) (h0 : Nat.ble 1 (recX XC M (sig SD 0)) = true) :
     ∀ k < N, 0 < recX XC M k := fun k hk =>
   Nat.lt_of_lt_of_le (Nat.le_of_ble_eq_true h0)
-    (key_min_of_order (order_facts hNL h).1 (order_facts hNL h).2 k hk)
+    (CFSG.key_min_of_order (order_facts hNL h).1 (order_facts hNL h).2 k hk)
 
 set_option exponentiation.threshold 53200 in
 theorem chunks_lt {XC : Nat → Nat} {n : Nat}

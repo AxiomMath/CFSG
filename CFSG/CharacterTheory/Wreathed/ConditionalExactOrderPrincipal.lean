@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegrees
 public import CFSG.CharacterTheory.Wreathed.ConditionalExactOrderSum
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

@@ -40,7 +40,7 @@ theorem exists_mulEquiv_map_four
     rw [h2, Subgroup.map_top_of_surjective θ hθ] at h1
     exact (commutator_def ↥K').symm ▸ h1.symm
   have hmodL : StatedClassicalModel (↥K' ⧸ Subgroup.center ↥K') .PSL 3 2 2 :=
-    CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eL hmod
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv eL hmod
   have eKfull : (↥K' ⧸ Subgroup.center ↥K') ≃* LinearFlag.projectiveSL 3 k :=
     ((eL.symm.trans e').trans (projectiveSpecialLinearGroupEquivStatedProj 3 k).symm).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k)

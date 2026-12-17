@@ -3,6 +3,7 @@ module
 import Lean
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDiagCommonAux2
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,8 +21,8 @@ theorem ggNSPosPF3C_lift_mul_scalar_of_pow_three (h : GGNSLocalHyp 3 B Bs K f 6 
     {g : GL (Fin 6) K} (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) (t : Kˣ)
     (h3 : (g * Matrix.GeneralLinearGroup.scalar (Fin 6) t) ^ 3 = 1) :
     GGInducesUnitary (p := 2) (f := f) ψ b (g * Matrix.GeneralLinearGroup.scalar (Fin 6) t) := by
-  have hf : 1 ≤ f := ggNSPosPE_one_le_f_aux h.prime h.odd h.dvd
-  have hdata := ggNSPosPE_unitaryFieldData_aux h.card hf
+  have hf : 1 ≤ f := ggNSPosPE_one_le_f h.prime h.odd h.dvd
+  have hdata := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData h.card hf
   have hcomm : Commute g (Matrix.GeneralLinearGroup.scalar (Fin 6) t) :=
     (Matrix.GeneralLinearGroup.scalar_commute t g).symm
   have h3' : g ^ 3 * (Matrix.GeneralLinearGroup.scalar (Fin 6) t) ^ 3 = 1 := by

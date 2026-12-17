@@ -112,7 +112,7 @@ theorem exists_chain_between {V : Type*} [AddCommGroup V] [Module K V] [FiniteDi
     have hlt : A < B := lt_of_le_of_ne hAB fun h => by
       rw [h] at hdim
       omega
-    obtain ⟨v, hvB, hvA⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, hvB, hvA⟩ := exists_mem_notMem_of_lt hlt
     have hv0 : v ≠ 0 := fun h => hvA (h ▸ A.zero_mem)
     have hdisj : A ⊓ K ∙ v = ⊥ := ((Submodule.disjoint_span_singleton' hv0).mpr hvA).eq_bot
     have hdimA' : finrank K (A ⊔ K ∙ v : Submodule K V) = finrank K A + 1 := by

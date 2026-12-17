@@ -51,9 +51,6 @@ theorem ker_frattiniConj_le_pCore {X : Type*} [Group X] [Finite X]
     exact hc'
   exact le_sSup ⟨inferInstance, hK⟩
 
-theorem frattiniFaithful_dsFrattini_eq {G : Type} [Group G] (X : Subgroup G) :
-    dsFrattini X = (frattini ↥X).map X.subtype := rfl
-
 theorem mem_frattini_pCore_iff {G : Type} [Group G] (P : Subgroup G) (z : ↥(CFSG.pCore 2 ↥P)) :
     z ∈ frattini ↥(CFSG.pCore 2 ↥P) ↔
       ((z : ↥P) : G) ∈ dsFrattini (CFSG.Open.pCoreOf 2 P) := by
@@ -63,7 +60,7 @@ theorem mem_frattini_pCore_iff {G : Type} [Group G] (P : Subgroup G) (z : ↥(CF
     OrderIso.map_radical (MulEquiv.mapSubgroup e)
   have he : ∀ w : ↥(CFSG.pCore 2 ↥P), ((e w : ↥(CFSG.Open.pCoreOf 2 P)) : G) = ((w : ↥P) : G) :=
     fun _ => rfl
-  rw [frattiniFaithful_dsFrattini_eq]
+  rw [dsFrattini_eq_map]
   constructor
   · intro hz
     refine Subgroup.mem_map.2 ⟨e z, ?_, he z⟩

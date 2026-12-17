@@ -348,12 +348,12 @@ theorem five_point_stabilizer_card_ne_twenty_seven
     rw [commute_iff_eq]
     exact
       congrArg Subtype.val (hrCentral h).symm
-  let S : Set X := (g.support : Set X)
+  let S : Set X := (g.supportFinset : Set X)
   let supportSmul : SMul H S := {
     smul := fun h x =>
       ⟨(h : P) • x.1, by
         exact
-          (Equiv.Perm.mem_support_iff_of_commute
+          (Equiv.Perm.mem_supportFinset_iff_of_commute
             (hrCentralPerm h) x.1).mpr x.2⟩ }
   let : SMul H S := supportSmul
   let : MulAction H S :=
@@ -378,16 +378,16 @@ theorem five_point_stabilizer_card_ne_twenty_seven
         have hgy : g y = y := by
           simpa [g, Subgroup.smul_def,
             Equiv.Perm.smul_def] using hry
-        have hzSupport : z.1.1 ∈ g.support := by
-          change z.1.1 ∈ (g.support : Set X)
+        have hzSupport : z.1.1 ∈ g.supportFinset := by
+          change z.1.1 ∈ (g.supportFinset : Set X)
           exact z.1.2
         exact
-          (Equiv.Perm.mem_support.mp hzSupport)
+          (Equiv.Perm.mem_supportFinset_iff.mp hzSupport)
             (by simpa [hzy] using hgy)⟩
     invFun := fun x =>
       ⟨⟨x.1, by
-        change x.1 ∈ g.support
-        rw [Equiv.Perm.mem_support]
+        change x.1 ∈ g.supportFinset
+        rw [Equiv.Perm.mem_supportFinset_iff]
         intro hgx
         have hxRange : x.1 ∈ Set.range e := by
           rw [heRange]
@@ -432,11 +432,11 @@ theorem five_point_stabilizer_card_ne_twenty_seven
     rw [hHcard]
     norm_num
   have hScard :
-      Nat.card S = g.support.card := by
+      Nat.card S = g.supportFinset.card := by
     rw [Nat.card_coe_set_eq]
     simp [S]
   have hsupportMod :
-      g.support.card % 3 = 2 := by
+      g.supportFinset.card % 3 = 2 := by
     have hmod :=
       hHp.card_modEq_card_fixedPoints S
     change
@@ -458,18 +458,18 @@ theorem five_point_stabilizer_card_ne_twenty_seven
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgOrder] at hsum
-  have hsupportLe : g.support.card ≤ 24 := by
+  have hsupportLe : g.supportFinset.card ≤ 24 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 24 := hcard
   have hsupportCases :
-      g.support.card = 5 ∨
-        g.support.card = 10 ∨
-        g.support.card = 15 ∨
-        g.support.card = 20 := by
+      g.supportFinset.card = 5 ∨
+        g.supportFinset.card = 10 ∨
+        g.supportFinset.card = 15 ∨
+        g.supportFinset.card = 20 := by
     omega
-  have hsupport : g.support.card = 20 := by
+  have hsupport : g.supportFinset.card = 20 := by
     rcases hsupportCases with hFive | hTen | hFifteen | hTwenty
     · exact False.elim
         (hnotAlt
@@ -479,7 +479,7 @@ theorem five_point_stabilizer_card_ne_twenty_seven
               apply hrNe
               apply Subtype.ext
               exact hgOne) (by
-              change g.support.card ≤ 7
+              change g.supportFinset.card ≤ 7
               omega)))
     · rw [hTen] at hsupportMod
       norm_num at hsupportMod

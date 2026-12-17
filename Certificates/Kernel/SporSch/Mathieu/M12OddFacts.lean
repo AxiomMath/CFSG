@@ -37,7 +37,7 @@ theorem tab_of_img {g : Equiv.Perm (Fin 12)} {P : Nat}
 
 theorem fourOK_zero (L : Array Table) (a : Table) : fourOK 12 L a 0 = true := by
   unfold fourOK
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro j _ _
   simp
 
@@ -82,7 +82,7 @@ theorem rowOK_of {p cs ord : Nat} {w : List Int} {ws : List (List Int)}
   have hA := img_wK hw
   unfold rowOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨⟨ordTest_of_ordIs szOK' hA hc hp ho, ?_⟩, hsz⟩, hm⟩, by simpa using hf⟩
+  refine ⟨⟨⟨⟨SporSch.MOC.ordTest_of_ordIs' szOK' hA hc hp ho, ?_⟩, hsz⟩, hm⟩, by simpa using hf⟩
   rw [List.all_eq_true]
   intro h hh
   obtain ⟨wd, hwd, rfl⟩ := List.mem_map.1 hh
@@ -90,7 +90,7 @@ theorem rowOK_of {p cs ord : Nat} {w : List Int} {ws : List (List Int)}
   have h2 := allN_spec hcm j hjl
   simp only [Bool.and_eq_true] at h2
   rw [← List.getD_eq_getElem ws [] hjl]
-  exact commT_of_commK (img_wK h2.1) hA h2.2
+  exact SporSch.MOC.commT_of_commK' (img_wK h2.1) hA h2.2
 
 theorem gens_img {GP : Nat → Nat} (h : allN 2 (fun j => Nat.beq (GP j) (M12Q.S j)) = true) :
     ∀ j < [m12gA, m12gB].length, imageList ([m12gA, m12gB].getD j 1) =

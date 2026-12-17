@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocle
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -9,30 +10,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.SteinbergCE
 
 open Subgroup Matrix CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification.OutcomeLocal
-
-theorem center_GL_three_zmod_two_eq_bot : center (GL (Fin 3) (ZMod 2)) = ⊥ := by
-  rw [Matrix.GeneralLinearGroup.center_eq_range_scalar, eq_bot_iff]
-  rintro _ ⟨c, rfl⟩
-  rw [mem_bot, Subsingleton.elim c 1, map_one]
-
-theorem statedClassicalModel_PSL_two_seven_of_GL_three_two {J : Type} [Group J]
-    (e : J ≃* GL (Fin 3) (ZMod 2)) : StatedClassicalModel (J ⧸ center J) .PSL 2 7 1 := by
-  have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
-  have hZ : center J = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have h1 : e x ∈ center (GL (Fin 3) (ZMod 2)) := by
-      rw [mem_center_iff]
-      intro y
-      obtain ⟨y', rfl⟩ := e.surjective y
-      rw [← map_mul, ← map_mul, (mem_center_iff.mp hx) y']
-    rw [center_GL_three_zmod_two_eq_bot, mem_bot] at h1
-    rw [mem_bot, ← map_eq_one_iff e e.injective, h1]
-  obtain ⟨e₇⟩ := nonempty_GL_three_two_equiv_PSL_two_seven
-  refine ⟨⟨Nat.prime_seven, le_rfl, le_rfl, by decide, by decide⟩, ZMod 7, inferInstance,
-    inferInstance, by rw [Nat.card_zmod, pow_one], ⟨?_⟩⟩
-  exact ((((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e).trans
-    e₇).trans (projectiveSpecialLinearGroupEquivStatedProj 2 (ZMod 7))
 
 theorem not_statedClassicalModel_PSU_of_GL_three_two_component {Y : Type} [Group Y] [Finite Y]
     {D : Subgroup Y} [D.Normal] (hDs : IsSimpleGroup D) (hDnab : ∃ x y : D, x * y ≠ y * x)

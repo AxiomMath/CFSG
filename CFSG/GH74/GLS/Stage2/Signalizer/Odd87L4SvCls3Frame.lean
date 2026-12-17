@@ -6,6 +6,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorBasic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,30 +19,12 @@ open scoped MatrixGroups commutatorElement
 
 section Frame
 
-theorem l4_exists_diagonal_congr {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {n : ℕ}
-    (M : Matrix (Fin n) (Fin n) K) (hM : Mᵀ = M) :
-    ∃ (g : GL (Fin n) K) (d : Fin n → K),
-      (g : Matrix (Fin n) (Fin n) K)ᵀ * M * (g : Matrix (Fin n) (Fin n) K) = Matrix.diagonal d :=
-  CFSG.RankThree.PartOne.LIT.exists_diagonal_congr h2 M hM
-
 end Frame
 
 
 section FrameMain
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem l4_two_ne_zero_of_odd (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have := Fintype.ofFinite F
-  obtain ⟨n, hch, hcard⟩ := FiniteField.card F (ringChar F)
-  have hdvd : ringChar F ∣ 2 := ringChar.dvd (by exact_mod_cast h2)
-  have h2eq : ringChar F = 2 := (Nat.prime_dvd_prime_iff_eq hch Nat.prime_two).mp hdvd
-  have h2dvd : 2 ∣ Nat.card F := by
-    rw [← Nat.card_eq_fintype_card] at hcard
-    rw [hcard, h2eq]
-    exact dvd_pow_self 2 n.pos.ne'
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2dvd)
 
 omit [Finite F] in
 theorem l4_frame_of_congr {A : GL (Fin 4) F} (g : GL (Fin 4) F) (d : Fin 4 → F)
@@ -75,19 +59,13 @@ theorem l4_frame_of_congr {A : GL (Fin 4) F} (g : GL (Fin 4) F) (d : Fin 4 → F
     rw [← hg, Matrix.mul_assoc]
 
 
-omit [Finite F] in
-theorem l4_inv_symm {A : GL (Fin 4) F} (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A) :
-    (((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F))ᵀ =
-      ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
-  rw [Matrix.coe_units_inv, Matrix.transpose_nonsing_inv, hA]
-
 theorem l4_cls3_frame (hodd : Odd (Nat.card F)) {A : GL (Fin 4) F}
     (hA : (A : Matrix (Fin 4) (Fin 4) F)ᵀ = A) :
     ∃ (P D : GL (Fin 4) F) (d : Fin 4 → F), (∀ i, d i ≠ 0) ∧
       conjAut 4 F P * (conjAut 4 F A * dualAut 4 F) * (conjAut 4 F P)⁻¹ =
         conjAut 4 F D * dualAut 4 F ∧
       ((D⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal d := by
-  obtain ⟨g, d, hg⟩ := l4_exists_diagonal_congr (l4_two_ne_zero_of_odd hodd) _ (l4_inv_symm hA)
+  obtain ⟨g, d, hg⟩ := exists_diagonal_congr (two_ne_zero_of_odd_card' hodd) _ (transpose_inv_of_symm hA)
   obtain ⟨hd, P, D, h1, h2⟩ := l4_frame_of_congr g d hg
   exact ⟨P, D, d, hd, h1, h2⟩
 
@@ -108,7 +86,7 @@ theorem l4_cls3_frame_three (hF : Nat.card F = 3) {A : GL (Fin 4) F}
       ((D⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = Matrix.diagonal d := by
   classical
   have hodd : Odd (Nat.card F) := by rw [hF]; decide
-  obtain ⟨g, d, hg⟩ := l4_exists_diagonal_congr (l4_two_ne_zero_of_odd hodd) _ (l4_inv_symm hA)
+  obtain ⟨g, d, hg⟩ := exists_diagonal_congr (two_ne_zero_of_odd_card' hodd) _ (transpose_inv_of_symm hA)
   obtain ⟨hd, -⟩ := l4_frame_of_congr g d hg
   have hpm : ∀ i, d i = 1 ∨ d i = -1 := by
     intro i
@@ -128,7 +106,7 @@ theorem l4_cls3_frame_three (hF : Nat.card F = 3) {A : GL (Fin 4) F}
       · exfalso
         have := h.mpr hj
         rw [hi] at this
-        have h2 : (2 : F) ≠ 0 := l4_two_ne_zero_of_odd hodd
+        have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
         apply h2
         linear_combination -this
       · rw [hi, hj]

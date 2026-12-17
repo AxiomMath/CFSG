@@ -19,9 +19,8 @@ open CFSG.LieType.Universal CFSG.LieType.Universal.Spin CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.SpinFrame CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg.SpinOdd (IsRootVec IsShort isShort_single elt elt_of_isLong
   elt_of_isShort shortElt_eq)
-open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (single_add_single_apply_of_ne'
-  negPair_swap single_add_single_add_not two_mul_boolSign not_isLong_single_two swapPair_swap
-  not_isLong_add_disjoint)
+open CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed (negPair_swap single_add_single_add_not
+  two_mul_boolSign not_isLong_single_two swapPair_swap not_isLong_add_disjoint)
 open scoped commutatorElement
 
 namespace CFSG.LieType.Steinberg.CentralExt.SpinOddClosed

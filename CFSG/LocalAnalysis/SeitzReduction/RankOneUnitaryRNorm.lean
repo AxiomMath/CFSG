@@ -4,6 +4,7 @@ public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Shared.Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -12,12 +13,6 @@ namespace CFSG.SeitzReduction.RankOne
 section Norm
 
 variable {E : Type*} [Field E] [CharP E 2] (σ : E →+* E)
-
-omit [CharP E 2] in
-theorem norm_add_eq (a b : E) :
-    (a + b) * σ (a + b) = a * σ a + b * σ b + (a * σ b + σ a * b) := by
-  rw [map_add]
-  ring
 
 theorem eq_mul_or_eq_mul_sigma_of_norm {μ : E} (hμ : σ μ ≠ μ)
     (φ : E →+ E) (hφ : Function.Surjective φ) (hN : ∀ a, φ a * σ (φ a) = a * σ a) :

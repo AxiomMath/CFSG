@@ -86,7 +86,7 @@ theorem sec2_of (hd : RegData 256 gens E p) (hgs : gens.size = 7)
     unfold gR
     by_cases hj : j < 7
     · rw [ite_eq_left hj, getElem!_pos _ _ (by simpa [hgs] using hj), Array.getElem_map,
-        ← getElem!_pos gens j (by rw [hgs]; exact hj), (hG.2 j hj).1, unpack_get' (by omega)]
+        ← getElem!_pos gens j (by rw [hgs]; exact hj), (hG.2 j hj).1, SporSch.unpack_getT (by omega)]
     · rw [ite_eq_right hj, getElem!_neg _ _ (by simpa [hgs] using hj)]
       rfl
   have hT : TreeSpec M := hd.tree hgs
@@ -94,7 +94,7 @@ theorem sec2_of (hd : RegData 256 gens E p) (hgs : gens.size = 7)
     unfold oR
     by_cases hi : i < 256
     · change (E.tabs.map fun t => t[0]!)[i]! = _
-      rw [ite_eq_left hi, hd.order_get hi, tabs_get hE hi, unpack_get' (by omega)]
+      rw [ite_eq_left hi, hd.order_get hi, tabs_get hE hi, SporSch.unpack_getT (by omega)]
     · rw [ite_eq_right hi, getElem!_neg _ _ (by rw [hT.size_order]; exact hi)]
       rfl
   have hpar : ∀ i, M.parent[i]! = pR T PL i := fun i => by
@@ -106,7 +106,7 @@ theorem sec2_of (hd : RegData 256 gens E p) (hgs : gens.size = 7)
         subst hE
         rw [penumRec_eq, getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
       have hpl := (bind_parts hb hi).2.2.2.2
-      rw [ite_eq_left hi, hp, tabs_get hE hpl, unpack_get' (by omega)]
+      rw [ite_eq_left hi, hp, tabs_get hE hpl, SporSch.unpack_getT (by omega)]
     · have hp : E.par[i]! = 0 := by
         subst hE
         rw [penumRec_eq, getElem!_neg _ _ (by simpa using hi)]

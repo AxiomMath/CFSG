@@ -12,7 +12,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Uni
 open CFSG.LocalAnalysis.ComponentInitial.CentralQuotientLift
 open CFSG.ComponentClassification.OddClassSelector
 open CFSG.GH74.GLS.IVK
-open CFSG.ComponentClassification.CatalogueBUnitaryB (projSpecial fixedSubgroup_conj sesqNormOneScalars_le_center)
+open CFSG.ComponentClassification.CatalogueBUnitaryB (projSpecial sesqNormOneScalars_le_center)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 section DLevel
@@ -73,24 +73,24 @@ theorem paired_false (hp : p ≠ 2) [FiniteDimensional E V] (hn : finrank E V = 
     rw [hscal, LinearMap.det_smul, map_one, mul_one, show finrank E
       (eigenPlus l (unitaryOp T)) = 2 by omega] at h1
     exact h1
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hne : (1 : E) ≠ -1 := by
     intro h1
     apply h2
     linear_combination h1
   have hcinv : h.norm c⁻¹ = 1 := by
-    have := norm_mul_eq' h c c⁻¹
+    have := ClassicalGroups.UnitaryFlag.norm_mul_eq h c c⁻¹
     rw [mul_inv_cancel₀ hc0, hc, one_mul] at this
     have h3 : h.norm 1 = 1 := by simp [UnitaryFieldData.norm]
     rw [h3] at this
     exact this.symm
-  have hnorm : h.norm (c⁻¹ * l) = -1 := by rw [norm_mul_eq', hcinv, hN, one_mul]
+  have hnorm : h.norm (c⁻¹ * l) = -1 := by rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hcinv, hN, one_mul]
   have h1n : h.norm 1 = 1 := by simp [UnitaryFieldData.norm]
   rw [sq] at hdet
   rcases mul_self_eq_one_iff.1 hdet with h3 | h3
   · rw [h3, h1n] at hnorm
     exact hne hnorm
-  · rw [h3, norm_neg', h1n] at hnorm
+  · rw [h3, LieType.SeitzGeneration.singerUG_norm_neg, h1n] at hnorm
     exact hne hnorm
 
 
@@ -112,7 +112,7 @@ theorem split_false (hp : p ≠ 2) [FiniteDimensional E V] (hB : B.IsSymm)
       (∀ k ∈ K', a * k = k * a) → (∀ k ∈ K', b * k = k * b) → False)
     (hnab : ∃ k₁ ∈ K', ∃ k₂ ∈ K', k₁ * k₂ ≠ k₂ * k₁) : False := by
   classical
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   obtain ⟨Q⟩ := exists_adaptedONB (h := h) hB hsepA hsepW
   have hG := Q.gram hc hB horth
   have hbA : ∀ i, Q.b hc (Sum.inl i) ∈ A := fun i => by
@@ -260,7 +260,7 @@ theorem ivk95_unitary_false (hp : p ≠ 2) [FiniteDimensional E V] [Finite (sesq
   have hφZT := map_conj_eq_of_le_center hZc T
   rw [← onQuotient_conj T hφZT] at hK
   obtain ⟨hYT, hYm, -⟩ := liftY_data (MulAut.conj T) hφZT hφφ hK
-  rw [fixedSubgroup_conj] at hYT
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hYT
   have hfin : finrank E V = 4 ∨ finrank E V = 5 := hdim
   obtain ⟨l, hl0, hAA, hN, hP, hM, hc, hsplit, hpaired, -⟩ :=
     projective_unitary_involution_centralizer_matrix_structure h hp (by omega) hB hBl hT

@@ -49,7 +49,7 @@ theorem node135_rank4 :
     · intro he
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 he
       exact Subgroup.mem_zpowers_iff.2 ⟨k, by rw [← hk, Subgroup.coe_zpow]⟩
-  have hΛc : ∀ g ∈ torusImage E L, g c' = c' := fun g hg => apply_c_of_mem_torusImage h hcE hg
+  have hΛc : ∀ g ∈ torusImage E L, g c' = c' := fun g hg => Sec13Base.fixes_c_of_mem_torusImage h hcE hg
   have hfour : ∃ B₀ : Subgroup ↥E, ∀ S : Subgroup ↥E,
       (∀ g ∈ torusImage E L, ∀ s ∈ S, g s ∈ S) → S ≠ ⊥ → S ≠ ⊤ →
       S = Subgroup.zpowers c' ∨ S = B₀ := by

@@ -5,16 +5,12 @@ public import CFSG.RankThree.Native.ONTripleA6
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.SetAction
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Local3
 public meta import CFSG.RankThree.Native.ONTripleCent
-public import Certificates.Certificate8136
 public import Certificates.Certificate8139
 public import Certificates.Certificate8142
 public import Certificates.Certificate8143
 public import Certificates.Certificate8144
-public import Certificates.Certificate2212
 public import Certificates.Certificate2217
-public import Certificates.Certificate3171
 public import Certificates.Certificate9127
-public import Certificates.Certificate9217
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.GroupTheory.HallHigmanPiCore
@@ -33,6 +29,8 @@ public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public noncomputable section
 
@@ -151,16 +149,11 @@ theorem image_blockF_of_maps
     rw [he, pt_mem_blockF hu, hb, hσi]
   · rw [card_blockF, card_blockF]
 
-theorem blocks_maps :
-    (MapsB (eM rK1) sigK1 ∧ MapsB (eM rK2) sigK2 ∧ MapsB (eM 7) [0, 1, 2, 3, 4, 5]) ∧
-      ∀ t < 60, ptAct (eM (rX.getD 0 0)) (pt 0) ≠ pt t :=
-  blocks_facts
-
 theorem zG_val : zG.1 = eM 7 := zM_eq.symm
 
 theorem himg_gens : ∀ s ∈ ({k1G, k2G, zG} : Set GM), ∀ i, ∃ j,
     (blockF i).image (rhoM s) = blockF j := by
-  obtain ⟨⟨h1, h2, h3⟩, -⟩ := blocks_maps
+  obtain ⟨⟨h1, h2, h3⟩, -⟩ := CFSG.RankThree.Native.ONTriple.blocks_facts
   rintro s (rfl | rfl | rfl) i
   · exact ⟨_, image_blockF_of_maps sK_vals.1 h1 i⟩
   · exact ⟨_, image_blockF_of_maps sK_vals.2 h2 i⟩
@@ -180,16 +173,16 @@ theorem zG_mem_K0 : zG ∈ K0G := subset_closure (by simp)
 
 theorem actK_k1 : actK ⟨k1G, k1_mem⟩ = sK1 :=
   setAct_eq_of_image blockF_injective himg_K0
-    (image_blockF_of_maps sK_vals.1 blocks_maps.1.1)
+    (image_blockF_of_maps sK_vals.1 CFSG.RankThree.Native.ONTriple.blocks_facts.1.1)
 
 theorem actK_k2 : actK ⟨k2G, k2_mem⟩ = sK2 :=
   setAct_eq_of_image blockF_injective himg_K0
-    (image_blockF_of_maps sK_vals.2 blocks_maps.1.2.1)
+    (image_blockF_of_maps sK_vals.2 CFSG.RankThree.Native.ONTriple.blocks_facts.1.2.1)
 
 theorem actK_z : actK ⟨zG, zG_mem_K0⟩ = 1 :=
   setAct_eq_of_image blockF_injective himg_K0
     (image_blockF_of_maps (g := zG) (σ := 1) (l := [0, 1, 2, 3, 4, 5]) (by decide)
-      (by rw [zG_val]; exact blocks_maps.1.2.2))
+      (by rw [zG_val]; exact CFSG.RankThree.Native.ONTriple.blocks_facts.1.2.2))
 
 theorem range_actK : actK.range = alternatingGroup (Fin 6) := by
   have htop : Subgroup.closure (((↑) : K0G → GM) ⁻¹' ({k1G, k2G, zG} : Set GM)) = ⊤ :=
@@ -219,7 +212,7 @@ theorem card_zpowers_zK0 : Nat.card (zpowers (⟨zG, zG_mem_K0⟩ : K0G)) = 3 :=
 
 theorem card_K0G_ge : 1080 ≤ Nat.card K0G := by
   have h := Subgroup.card_ker_mul_card_range actK
-  rw [range_actK, card_alt_six] at h
+  rw [range_actK, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   have hk : 3 ≤ Nat.card actK.ker := by
     rw [← card_zpowers_zK0]
     exact Subgroup.card_le_of_le ((zpowers_le).2 zK0_mem_ker)
@@ -231,7 +224,7 @@ theorem x0_off_blocks {j : Fin 6}
   have himg := Finset.mem_image_of_mem (rhoM (xG 0)) hpt
   rw [hj, mem_blockF] at himg
   obtain ⟨d, hd, e⟩ := himg
-  exact blocks_maps.2 (10 * j.val + d) (by omega) e.symm
+  exact CFSG.RankThree.Native.ONTriple.blocks_facts.2 (10 * j.val + d) (by omega) e.symm
 
 theorem xG0_not_mem_K0 : xG 0 ∉ K0G := by
   intro hx
@@ -278,7 +271,7 @@ theorem centralizer_x0_eq : centralizer {xG 0} = zpowers (xG 0) ⊔ K0G ∧ Nat.
     rw [zpowers_le, mem_centralizer_singleton_iff]
     exact Commute.refl _
   let f : zpowers (xG 0) × K0G → (zpowers (xG 0) ⊔ K0G : Subgroup GM) := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨p.1 * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Injective f := by
     rintro ⟨a, k⟩ ⟨a', k'⟩ h
     have e : (a : GM) * k = a' * k' := congrArg Subtype.val h
@@ -307,7 +300,7 @@ theorem centralizer_x0_eq : centralizer {xG 0} = zpowers (xG 0) ⊔ K0G ∧ Nat.
 
 theorem card_ker_actK : Nat.card actK.ker = 3 := by
   have h := Subgroup.card_ker_mul_card_range actK
-  rw [range_actK, card_alt_six, centralizer_x0_eq.2] at h
+  rw [range_actK, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, centralizer_x0_eq.2] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 360) (h.trans (by norm_num))
 
 theorem ker_actK : actK.ker = zpowers (⟨zG, zG_mem_K0⟩ : K0G) := by

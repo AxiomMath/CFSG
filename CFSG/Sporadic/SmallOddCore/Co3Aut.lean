@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Schreier.Co3FirstAut
 public import CFSG.Sporadic.Schreier.Co3SecondImage
 public import CFSG.Sporadic.Schreier.MathieuSylowAutM12
 public import CFSG.Sporadic.SmallOddCore.TableFacts
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,15 +50,9 @@ theorem co3ZP_coe :
 theorem co3TtP_coe :
     (co3TtP : Equiv.Perm (Fin 276)) = co3Tt := rfl
 
-theorem co3ZM1_coe :
-    (co3ZM1 : Equiv.Perm (Fin 276)) = co3Z := rfl
-
-theorem co3TtM1_coe :
-    (co3TtM1 : Equiv.Perm (Fin 276)) = co3Tt := rfl
-
 theorem co3TtM1_P :
     (⟨(co3TtM1 : Equiv.Perm (Fin 276)), co3M1_le_P co3TtM1.2⟩ : co3P) = co3TtP :=
-  Subtype.ext (co3TtM1_coe.trans co3TtP_coe.symm)
+  Subtype.ext (RankThree.PartOne.co3TtM1_val.trans co3TtP_coe.symm)
 
 theorem co3TtP_mem_M :
     (co3TtP : Equiv.Perm (Fin 276)) ∈ co3M := by
@@ -96,20 +91,6 @@ theorem comm_of_fix {G : Type*} [Group G] (α : MulAut G) {g x : G} (hg : α g =
     (hx : x * g = g * x) : α x * g = g * α x := by
   have := congrArg α hx
   rwa [map_mul, map_mul, hg] at this
-
-theorem eq_one_of_isPerfect {H K : Type*} [Group H] [Group K] [Group.IsPerfect H] (f : H →* K)
-    (hf : ∀ a b : H, f a * f b = f b * f a) (x : H) : f x = 1 := by
-  have hc : commutator H ≤ f.ker := by
-    rw [commutator_def, commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, commutatorElement_def]
-    simp only [map_mul, map_inv]
-    rw [hf a b]
-    group
-  have hx : x ∈ commutator H := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    trivial
-  exact hc hx
 
 theorem co3_aut_eq_one
     (γ : MulAut co3P)
@@ -151,7 +132,7 @@ theorem co3_aut_eq_one
       have := co3L_isPerfect
       exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe co3L_le_M1).symm.toMonoidHom)
         (subgroupOfEquivOfLe co3L_le_M1).symm.surjective
-    have h := eq_one_of_isPerfect (c.comp co3L1.subtype) (fun a b => by
+    have h := map_eq_one_of_isPerfect_of_commute (c.comp co3L1.subtype) (fun a b => by
       have ha := mem_center_iff.mp (hcent a)
       simp only [MonoidHom.comp_apply, coe_subtype, hc_apply]
       exact (ha (b⁻¹ * γ1 b)).symm) ⟨x, hx⟩
@@ -159,7 +140,7 @@ theorem co3_aut_eq_one
   have hct : c co3TtM1 = 1 := by
     rw [hc_apply, inv_mul_eq_one]
     apply Subtype.ext
-    rw [restrictAut_apply, co3TtM1_P, hγt, co3TtP_coe, co3TtM1_coe]
+    rw [restrictAut_apply, co3TtM1_P, hγt, co3TtP_coe, RankThree.PartOne.co3TtM1_val]
   have hcZ : ∀ x ∈ co3Z1, c x = 1 := by
     intro x hx
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
@@ -221,7 +202,7 @@ theorem co3_sylow_normalize
       2 ^ (Nat.card co3P).factorization 2 := by
     rw [Subgroup.card_map_of_injective α.injective, card_co3T_subgroupOf, card_co3P,
       show (495766656000 : ℕ) = 2 ^ 10 * 484147125 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
     norm_num
   let S₂ : Sylow 2 co3P := Sylow.ofCard _ hcard
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq co3P S₂ co3TSylow
@@ -315,7 +296,7 @@ theorem co3_fix_M_kappa
       exact comm_of_fix β.symm hβt' ((co3_mem_M1_iff ⟨x, co3M1_le_P x.2⟩).1 x.2)
   have hβ1t : restrictAut co3M1_le_P β k1 k2 co3TtM1 = co3TtM1 := by
     apply Subtype.ext
-    rw [restrictAut_apply, co3TtM1_P, hβt, co3TtP_coe, co3TtM1_coe]
+    rw [restrictAut_apply, co3TtM1_P, hβt, co3TtP_coe, RankThree.PartOne.co3TtM1_val]
   obtain ⟨δ, hδ⟩ := co3_descent (restrictAut co3M1_le_P β k1 k2) hβ1t
   have hδH : ∀ h (hh : h ∈ co3D0Img) (hh' : h ∈ NativeSporadic.M12), δ ⟨h, hh'⟩ = ⟨h, hh'⟩ := by
     intro h hh hh'
@@ -382,7 +363,7 @@ theorem co3_fix_M
           co3ZM1⁻¹ * ⟨β x, hbx⟩ * co3ZM1 := by
         apply Subtype.ext
         simp only [MulAut.mul_apply, MulAut.conj_apply, inv_inv, Subgroup.coe_mul,
-          Subgroup.coe_inv, co3ZP_coe, co3ZM1_coe]
+          Subgroup.coe_inv, co3ZP_coe, CFSG.RankThree.PartOne.co3ZM1_val]
       rw [hsplit, map_mul, map_mul, map_inv, hκ x hx hbx]
       group
     calc β = MulAut.conj co3ZP * (MulAut.conj co3ZP⁻¹ * β) := by
@@ -405,15 +386,9 @@ theorem co3P_allInner :
   · exact ⟨g⁻¹ * m * 1, key 1 (by rw [h, map_one])⟩
   · exact ⟨g⁻¹ * m * co3ZP, key co3ZP h⟩
 
-theorem inner_eq_top_of_allInner {G : Type*} [Group G]
-    (h : ∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) : inner G = ⊤ := by
-  refine eq_top_iff.2 fun α _ => ?_
-  obtain ⟨g, rfl⟩ := h α
-  exact ⟨g, rfl⟩
-
 theorem co3_allInner :
     ∀ α : MulAut NativeSporadic.Co3, ∃ g : NativeSporadic.Co3, α = MulAut.conj g :=
-  @allInner_of_mulEquiv NativeSporadic.Co3 co3P Units.instGroup co3P.toGroup co3PermEquiv
+  @ComponentClassification.BMCase.inner_of_equiv NativeSporadic.Co3 co3P Units.instGroup co3P.toGroup co3PermEquiv
     co3P_allInner
 
 theorem ctuc_co3_all_automorphisms_inner :
@@ -422,11 +397,11 @@ theorem ctuc_co3_all_automorphisms_inner :
         inner NativeSporadic.Co3 = ⊤) ∧
       ∀ (G : Type u) [Group G], Nonempty (G ≃* NativeSporadic.Co3) →
         (∀ α : MulAut G, ∃ g : G, α = MulAut.conj g) ∧ inner G = ⊤ := by
-  refine ⟨⟨co3P_allInner, inner_eq_top_of_allInner co3P_allInner⟩,
-    ⟨co3_allInner, @inner_eq_top_of_allInner NativeSporadic.Co3 Units.instGroup co3_allInner⟩,
+  refine ⟨⟨co3P_allInner, FischerOddCore.inner_eq_top_of co3P_allInner⟩,
+    ⟨co3_allInner, @FischerOddCore.inner_eq_top_of NativeSporadic.Co3 Units.instGroup co3_allInner⟩,
     ?_⟩
   rintro G _ ⟨e⟩
-  have hG := @allInner_of_mulEquiv G NativeSporadic.Co3 _ Units.instGroup e co3_allInner
-  exact ⟨hG, inner_eq_top_of_allInner hG⟩
+  have hG := @ComponentClassification.BMCase.inner_of_equiv G NativeSporadic.Co3 _ Units.instGroup e co3_allInner
+  exact ⟨hG, FischerOddCore.inner_eq_top_of hG⟩
 
 end CFSG.Sporadic.SmallOddCore

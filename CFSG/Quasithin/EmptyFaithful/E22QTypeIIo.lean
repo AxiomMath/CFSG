@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E22QWr
 public import CFSG.Quasithin.EmptyFaithful.E22QTorus
 import CFSG.Quasithin.EmptyFaithful.E22PTor
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -118,17 +121,6 @@ theorem typeIIo_le_commutator {r : ℕ} (hr : Odd r) {P A : Subgroup G} (hP : Is
 
 variable [Finite G]
 
-theorem typeIIo_J_ne (h : Wr p T M J₁ J₂ z₁) : J₁ ≠ J₂ := by
-  intro heq
-  have hbot : J₁ = ⊥ := by
-    have := h.disj
-    rwa [← heq, inf_idem] at this
-  obtain ⟨a, b, hab⟩ := h.nonab₁
-  apply hab
-  have ha : a = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall J₁).mp hbot a a.2)
-  have hb : b = 1 := Subtype.ext ((Subgroup.eq_bot_iff_forall J₁).mp hbot b b.2)
-  rw [ha, hb]
-
 theorem typeIIo_conj_swap (h : Wr p T M J₁ J₂ z₁) {c : G} (hcT : c ∈ T)
     (hc : conjSub c J₁ = J₂) : conjSub c J₂ = J₁ := by
   have h1 : conjSub c J₂ = conjSub (c * c) J₁ := by rw [conjSub_mul, hc]
@@ -137,7 +129,7 @@ theorem typeIIo_conj_swap (h : Wr p T M J₁ J₂ z₁) {c : G} (hcT : c ∈ T)
   · exfalso
     have h3 : conjSub c J₂ = J₂ := by rw [h1, h2]
     have h4 : conjSub c J₂ = conjSub c J₁ := by rw [h3, hc]
-    exact typeIIo_J_ne h ((conjSub_inj c).mp h4).symm
+    exact Wr.J₁_ne_J₂ h ((conjSub_inj c).mp h4).symm
 
 end Outer
 
@@ -204,7 +196,7 @@ theorem typeII_outer {G : Type} [Group G] [Finite G] {p : ℕ} {T M J₁ J₂ : 
     group
   have hP₁N : P₁ ≤ Subgroup.normalizer (P₀ : Set G) := by
     intro y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     rw [hyx y hy x hx]
     exact hx
@@ -322,7 +314,7 @@ theorem typeII_outer {G : Type} [Group G] [Finite G] {p : ℕ} {T M J₁ J₂ : 
       _ = c * x⁻¹ * c⁻¹ := by rw [hw₀ x hx]
       _ = (c * x * c⁻¹)⁻¹ := by group
   have hcomm : ⁅P, A⁆ = P := by
-    refine le_antisymm (E1.commutator_le_of_le_normalizer hAnP) (sup_le ?_ ?_)
+    refine le_antisymm (comm_le_of_le_normalizer hAnP) (sup_le ?_ ?_)
     · exact (typeIIo_le_commutator hr' hP₀g hwA hw₀).trans
         (Subgroup.commutator_mono le_sup_left le_rfl)
     · exact (typeIIo_le_commutator hr' hP₁g hwA hw₁).trans

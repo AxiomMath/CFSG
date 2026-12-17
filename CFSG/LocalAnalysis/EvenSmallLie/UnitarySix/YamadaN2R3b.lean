@@ -61,7 +61,7 @@ theorem Y14Hyp.pi_range (u : Fin 9 → ZMod 2) : ∃ x, tauW2 h x + x = iota2 h 
 omit [(D₂.subgroupOf (nTwo D₂ K₂ D₁)).Normal] in
 theorem Y14Hyp.card_W : Nat.card (secW D₂ (⊥ : Subgroup G)) = 2 ^ (9 + 9) := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ((⊥ : Subgroup G).subgroupOf D₂)
-  rw [card_subgroupOf_of_le bot_le, h.card_D₂, Subgroup.card_bot, mul_one] at h1
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq bot_le, h.card_D₂, Subgroup.card_bot, mul_one] at h1
   change Nat.card (↥D₂ ⧸ (⊥ : Subgroup G).subgroupOf D₂) = 2 ^ (9 + 9)
   rw [← h1]
 

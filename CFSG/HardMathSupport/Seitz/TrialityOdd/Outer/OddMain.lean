@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Outer.OddCore
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Outer.OddField
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Outer.Reduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -63,7 +65,7 @@ theorem pair_odd {ℓ f0 p : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hp : p
       span := hspan
       stab := SEITZ8.stab_of_bridge σ δ hC0 }
   have hg : SEITZ8.eGamma hC0 g ∉ SEITZ8.Rg σ.toRingHom δ.toRingHom := fun h =>
-    hne (SEITZ8.map_conj_eq_of_mem ((SEITZ8.mem_fixedSubgroup_iff σ δ hC0 g).2 h))
+    hne (map_conj_self_of_mem ((SEITZ8.mem_fixedSubgroup_iff σ δ hC0 g).2 h))
   exact SEITZ8.closure_transport (SEITZ8.eGamma hC0) _ _ (SEITZ8.mem_fixedSubgroup_iff σ δ hC0) g
     (closure_eq_top_odd hr3 S (SEITZ8.eGamma hC0 g) hg)
 
@@ -97,7 +99,7 @@ theorem subfieldPairD4Odd_proof : SubfieldPairD4Odd := by
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]

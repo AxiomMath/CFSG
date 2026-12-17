@@ -22,7 +22,7 @@ theorem exists_orderOf_nine (hQ : T.Q ≤ π.ker) [FiniteDimensional (ZMod 2) V]
     (hm : ¬ O62.IsPlus q) : ∃ x : T.Mbar, orderOf x = 9 := by
   obtain ⟨y, hyΩ, hy9⟩ := O62.exists_orderOf_eq_nine hV hq hm
   obtain ⟨r, -, rfl⟩ := Subgroup.mem_map.mp (hR.ge hyΩ)
-  have hdvd : orderOf (π r) ∣ orderOf (⟨T.ρ r, ρ_mem_Mbar r⟩ : T.Mbar) := by
+  have hdvd : orderOf (π r) ∣ orderOf (⟨T.ρ r, GLR.Config.ρ_mem_Mbar r⟩ : T.Mbar) := by
     rw [← πbar_ρ hQ r]
     exact orderOf_map_dvd _ _
   rw [hy9] at hdvd

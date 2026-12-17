@@ -19,7 +19,7 @@ theorem comm_of {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = tr
     (h : Nat.beq (cm p q) (cm q p) = true) :
     commA 315 (unpack 315 9 p) (unpack 315 9 q) = true := by
   rw [commA, comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+    eqA_unpack' hw (CFSG.KC.Wit3.permB_mul hw hp hq) (CFSG.KC.Wit3.permB_mul hw hq hp)]
   exact h
 
 theorem eqA_of {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true)
@@ -48,7 +48,7 @@ theorem relsOKP_of {base : Array ℕ} {BP X nb : ℕ} {rels : List (ℕ × ℕ �
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hr'
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, hb]
   refine ⟨⟨⟨h1, h2⟩, h3⟩, ?_⟩
-  rw [pow_unpack' hw hX, hbp _ h2, hbp _ h3, CFSG.KC.Misc.PairCount.unpack_get (hbn _ h2)]
+  rw [pow_unpack' hw hX, hbp _ h2, hbp _ h3, SporSch.unpack_getT (hbn _ h2)]
   exact Nat.eq_of_beq_eq_true h4
 
 theorem rel_lt_of {BP X nb : ℕ} {rels : List (ℕ × ℕ × ℕ)} (h : relsK BP X nb rels = true) :

@@ -11,6 +11,10 @@ import CFSG.FeitThompson.Local.InvariantComplementFittingSelfCentralizing
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
 import CFSG.FeitThompson.Representations.PrimeComplementNoFixedVectorCentralizes
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,14 +46,14 @@ theorem natCard_map_mk'_frattini_mul_natCard_inf (S : Subgroup W) :
     rw [he, ← Subgroup.card_map_of_injective (f := S.subtype) S.subtype_injective,
       Subgroup.subgroupOf_map_subtype, inf_comm]
   rw [← hrange, ← hker]
-  exact natCard_range_mul_natCard_ker f
+  exact HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f
 
 variable [Finite W]
 
 theorem index_eq_natCard_of_sup_eq_top_of_inf_eq_bot (S T : Subgroup W)
     (hnorm : T ≤ normalizer (S : Set W)) (hsup : S ⊔ T = ⊤) (hinf : S ⊓ T = ⊥) :
     S.index = Nat.card ↥T := by
-  have h := natCard_sup_mul_natCard_inf_of_le_normalizer hnorm
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hsup, hinf] at h
   simp only [Subgroup.card_top] at h
   have h2 : Nat.card ↥S * S.index = Nat.card ↥S * Nat.card ↥T := by
@@ -253,7 +257,7 @@ theorem coprime_natCard_R_subgroupOf_K :
     (Nat.card ↥(R.subgroupOf (P ⊔ R))).Coprime (Nat.card ↥K) := by
   have := Fact.mk hc.prime_q
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hc.isPGroup_K
-  rw [natCard_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hn, hc.R_eq]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hn, hc.R_eq]
   exact ((Nat.coprime_primes hc.admissible.prime_card hc.prime_q).2
     (fun h => hc.q_ne_r h.symm)).pow_right _
 
@@ -261,7 +265,7 @@ theorem coprime_natCard_R_subgroupOf_quotient :
     (Nat.card ↥(R.subgroupOf (P ⊔ R))).Coprime (Nat.card (↥K ⧸ frattini ↥K)) := by
   have := Fact.mk hc.prime_q
   obtain ⟨d, hd, -⟩ := hc.exists_mulEquiv_quotient_frattini
-  rw [natCard_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hd, hc.R_eq]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hd, hc.R_eq]
   exact ((Nat.coprime_primes hc.admissible.prime_card hc.prime_q).2
     (fun h => hc.q_ne_r h.symm)).pow_right _
 
@@ -279,7 +283,7 @@ theorem isComplement'_subgroupOf :
 
 theorem commutator_subgroupOf_eq :
     ⁅P.subgroupOf (P ⊔ R), R.subgroupOf (P ⊔ R)⁆ = P.subgroupOf (P ⊔ R) := by
-  rw [commutator_subgroupOf le_sup_left le_sup_right, ← hc.P_eq_commutator]
+  rw [rcs_commutator_subgroupOf le_sup_left le_sup_right, ← hc.P_eq_commutator]
 
 theorem odd_natCard_sup : Odd (Nat.card ↥(P ⊔ R)) :=
   hc.admissible.odd_card.of_dvd_nat (Subgroup.card_subgroup_dvd_card _)
@@ -357,11 +361,11 @@ theorem actionCentralizer_frattiniQuotientAction_R_ne_bot :
     (invariants_representationOfMulAut_comp_subtype_eq_bot_iff q σ e _).2 hbot
   have hcop : (Nat.card ↥(P.subgroupOf (P ⊔ R))).Coprime
       (Nat.card ↥(R.subgroupOf (P ⊔ R))) := by
-    rw [natCard_subgroupOf_of_le (le_sup_left : P ≤ P ⊔ R),
-      natCard_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R)]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_left : P ≤ P ⊔ R),
+      LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R)]
     exact hc.coprime_natCard_P_R
   have hr : (Nat.card ↥(R.subgroupOf (P ⊔ R))).Prime := by
-    rw [natCard_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hc.R_eq]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (le_sup_right : R ≤ P ⊔ R), hc.R_eq]
     exact hc.admissible.prime_card
   have hkey : ∀ x ∈ P.subgroupOf (P ⊔ R), σ x = 1 := by
     intro x hx

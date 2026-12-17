@@ -31,7 +31,7 @@ theorem isTransvection_of_apply {F : Type} [Field F] {n : ℕ} (u : SL(n, F))
     IsTransvection u := by
   refine ⟨hne, f, v, hfv, ?_⟩
   ext x i
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, hu]
+  rw [Matrix.SpecialLinearGroup.toLin'_apply, hu]
   simp [LinearEquiv.transvection, LinearMap.transvection]
 
 theorem exists_transvection_pair (F : Type) [Field F] [CharP F 2] :

@@ -4,6 +4,8 @@ public import Certificates.Kernel.MaxD2.McLP.Glue
 public import Certificates.Kernel.MaxD2.McLP.CentChecks
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -20,7 +22,7 @@ theorem invsOK_of {n w k : Nat} {S : Array Tab} {PS PSI : Nat → Nat}
     invsOK n S (S.map (invTab n)) = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by simp, allBelow_iff'.2 fun l hl => ?_⟩
+  refine ⟨by simp, BfsReplay.allBelow_iff.2 fun l hl => ?_⟩
   rw [hS.1] at hl
   rw [getElem!_pos _ l (by simp [hS.1, hl]), Array.getElem_map,
     ← getElem!_pos S l (by rw [hS.1]; exact hl), hS.2 l hl, inv_u (hp l hl), inv_comp (hp l hl)]
@@ -30,15 +32,13 @@ theorem hC : HypsC mclFiveDataP KH := hypsH.toHypsBC.toHypsC
 
 theorem hD : mclFiveDataP.n = 275 := rfl
 
-theorem hn : szOK 275 9 = true := hC.hn
-
 theorem hb : mclFiveDataP.gT[1]! = unpack 275 9 (GP 1) := gT_bind 1 (by decide)
 
-theorem cb : Cn 275 9 (GP 1) := (perm_canon (c_gp_perm hC (j := 1) (by decide)) hn).1
+theorem cb : Cn 275 9 (GP 1) := (perm_canon (c_gp_perm hC (j := 1) (by decide)) CertificateChecks.KernelMaxD2.McLP.k_sz).1
 
 theorem htT : wT mclFiveDataP mclFiveDataP.tW = unpack 275 9 (TT 0) := c_wT_u hC hypsH.hTw
 
-theorem ct : Cn 275 9 (TT 0) := (perm_canon hypsH.hTp hn).1
+theorem ct : Cn 275 9 (TT 0) := (perm_canon hypsH.hTp CertificateChecks.KernelMaxD2.McLP.k_sz).1
 
 theorem nk : NE.k = 4 := by decide +kernel
 
@@ -129,8 +129,8 @@ theorem x_eq {i β : Nat} (hi : i < 113) (hβ : β < 4) :
   rw [c_rep_get hC (i := i + 1) (by change i + 1 < 114; omega), htT]
   change comp 275 (unpack 275 9 (REP (i + 1)))
     (Certificates.FusD2Perm.powT 275 (unpack 275 9 (TT 0)) β) = _
-  rw [powT_u hn ct β, (x_facts hi hβ).1]
-  exact comp_u hr.1 (pw_canon hn ct β)
+  rw [powT_u CertificateChecks.KernelMaxD2.McLP.k_sz ct β, (x_facts hi hβ).1]
+  exact comp_u hr.1 (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz ct β)
 
 theorem x_bind {i β : Nat} (hi : i < 113) (hβ : β < 4) :
     (cGens mclFiveDataP ++ #[xT mclFiveDataP i β]).size = 6 ∧ ∀ l < 6,
@@ -181,7 +181,7 @@ theorem case_ok {i β : Nat} (hi : i < 113) (hβ : β < 4) :
     rw [e]
     unfold Certificates.OverD2Perm.genOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨by rw [hC.hGs]; rfl, allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨by rw [hC.hGs]; rfl, BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     have hj' : j < KH.kG := by rw [← hC.hGs]; exact hj
     have hpa : allN 6 (fun l => permOK 275 9 (mask 9) (275 * 9) (xlK (4 * i + β) l)
         (xliK (4 * i + β) l)) = true := PK.allN_iff.2 (x_perm hi hβ)
@@ -198,18 +198,18 @@ theorem mcl_centOver : checkCentOver mclFiveDataP = true := by
   refine ⟨c_checkInv_of hC, c_invsN hC, invsOK_of cs_bind fun l hl => (co_all l hl).2.2,
     by rw [cs_size]; rfl, ?_, ?_, ?_, ?_, checkHR_of hypsH, ?_, ?_, ?_, ?_,
     by rw [k_aw]; exact beq_self_eq_true _, by rw [hC.hGs]; rfl, ?_⟩
-  · rw [cs_size, allBelow_iff']
+  · rw [cs_size, BfsReplay.allBelow_iff]
     intro k hk
     rw [cs_get hk, hb, comp_u (cc_co hk) cb, comp_u cb (cc_co hk), eq_u (cc (cc_co hk) cb)
       (cc cb (cc_co hk))]
     exact (PK.allN_iff.1 hc1) k hk
   · rw [hb]
-    rw [powT_u hn cb 5, id_u hn, eq_u (pw_canon hn cb 5) (pidn_canon hn)]
+    rw [powT_u CertificateChecks.KernelMaxD2.McLP.k_sz cb 5, PEnum.idTab_unpack CertificateChecks.KernelMaxD2.McLP.k_sz, eq_u (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz cb 5) (pidn_canon CertificateChecks.KernelMaxD2.McLP.k_sz)]
     exact hc2
   · rw [hb]
     change (!(unpack 275 9 (GP 1) == idTab 275)) = true
     have h3 : Nat.beq (GP 1) (pidn 275 9) = false := bnot_e (c := Nat.beq (GP 1) (pidn 275 9)) hc3
-    rw [id_u hn, eq_u cb (pidn_canon hn), h3]
+    rw [PEnum.idTab_unpack CertificateChecks.KernelMaxD2.McLP.k_sz, eq_u cb (pidn_canon CertificateChecks.KernelMaxD2.McLP.k_sz), h3]
     rfl
   · rw [cs_get (by decide), hb, eq_u (cc_co (by decide)) cb]
     exact hc4
@@ -227,10 +227,10 @@ theorem mcl_centOver : checkCentOver mclFiveDataP = true := by
       eq_u (cc cb hr1) (cc hr1 cb), hc7, hc8]
     rfl
   · rw [htT, hb]
-    rw [powT_u hn cb 2, comp_u ct cb, comp_u (pw_canon hn cb 2) ct,
-      eq_u (cc ct cb) (cc (pw_canon hn cb 2) ct)]
+    rw [powT_u CertificateChecks.KernelMaxD2.McLP.k_sz cb 2, comp_u ct cb, comp_u (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz cb 2) ct,
+      eq_u (cc ct cb) (cc (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz cb 2) ct)]
     exact hc9
-  · rw [ng_size, allBelow_iff']
+  · rw [ng_size, BfsReplay.allBelow_iff]
     intro i hi
     have hi' : i < NE.k := by rw [nk]; exact hi
     have h := (PK.allN_iff.1 hc10) i hi'
@@ -242,13 +242,13 @@ theorem mcl_centOver : checkCentOver mclFiveDataP = true := by
     change (comp 275 (unpack 275 9 (NE.G i)) (unpack 275 9 (GP 1)) ==
       comp 275 (Certificates.FusD2Perm.powT 275 (unpack 275 9 (GP 1)) (r32 CHB (Nat.add i 1)))
         (unpack 275 9 (NE.G i))) = true
-    rw [powT_u hn cb, comp_u cg cb, comp_u (pw_canon hn cb _) cg,
-      eq_u (cc cg cb) (cc (pw_canon hn cb _) cg)]
+    rw [powT_u CertificateChecks.KernelMaxD2.McLP.k_sz cb, comp_u cg cb, comp_u (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz cb _) cg,
+      eq_u (cc cg cb) (cc (pw_canon CertificateChecks.KernelMaxD2.McLP.k_sz cb _) cg)]
     exact h.2
   · have hr : mclFiveDataP.repW.length = 113 := by decide +kernel
-    rw [hr, allBelow_iff']
+    rw [hr, BfsReplay.allBelow_iff]
     intro i hi
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro β hβ
     exact case_ok hi hβ
 

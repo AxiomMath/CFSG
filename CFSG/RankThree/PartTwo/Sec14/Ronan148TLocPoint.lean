@@ -64,7 +64,7 @@ theorem locA_fixA_hess {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) (hcL : 
     ⟨⟨⟨fun x y => Subtype.ext (hD.commute x.2.1 y.2.1)⟩⟩,
       fun x hx => hD.isElemAbelian.2 x hx.1⟩
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq
@@ -77,7 +77,7 @@ theorem locA_fixA_hess {A L : Subgroup G} {c : G} (h : Sec14Std G A c L) (hcL : 
   have hEe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hpt : ∀ z ∈ Eb, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -214,7 +214,7 @@ theorem two_or_le_two_of_sec13 (h41 : Sec4.Item4_1LargePrime) {A L : Subgroup G}
       ↥L ⧸ aschbacherSolvableCore 3 ↥L :=
     QuotientGroup.congr _ _ e₀ (aschbacherSolvableCore_map_mulEquiv Nat.prime_three e₀)
   exact Sec4.Census.two_or_le_two_of_isoLThreePi hS he
-    (Ronan148K.isoLThreePi_of_mulEquiv φ.symm hiso)
+    (Sec15.isoLThreePi_of_mulEquiv' φ.symm hiso)
 
 
 theorem locA_fixA_of_std (h131 : Item131) {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
@@ -224,7 +224,7 @@ theorem locA_fixA_of_std (h131 : Item131) {A L : Subgroup G} {c : G} (h : Sec14S
   have hD := h.toSec13Data
   have hspor := Sec13.sporadicModels131
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq
@@ -277,7 +277,7 @@ theorem step148KThetaL3_of_loc (h131 : Item131) (h46 : Sec4.Item4_6)
   have he3 : e ^ 3 = 1 := hD.isElemAbelian.2 e hD.mem_A
   have hK46 : Sec4.IsList46 (↥K ⧸ aschbacherSolvableCore 3 ↥K) :=
     Ronan148H.isList46_of_perfect_le_centralizer h46 h.toTheoremFourHyp he3 hP.2.2.2.2.1 hKe
-      (isPerfect_of_mem_thetaComponentsIn hK) (Sec6.isQuasisimple_of_mem_thetaComponentsIn hK)
+      (isPerfect_of_mem_thetaComponentsIn hK) (Sec18.quasisimple_of_mem_thetaComponentsIn hK)
   exact hKF G A Le K e (Res7Sig.sig148_of_isPoint148 h hYB hP) hLe.2.2.1 hL3
     (Sec13.Res4Proof.exists_isList46 h46 hD) (two_or_le_two_of_sec13 h41 hD) hloc hfix hK46
 

@@ -117,7 +117,7 @@ theorem exists_image_wPlane_zero {j : ℕ} (hj : j < 891) :
     refine ⟨tvP ⟨_, (genPt_spec hk).1⟩ * g, T46.mul_mem (tvP_mem _) hg, ?_⟩
     rw [Equiv.Perm.coe_mul, Set.image_comp, hgj]
     refine image_wPlane_eq hj' hv fun m hm => ?_
-    have hx := (allIn_eq_true.1 he) m (Nat.zero_le _) hm
+    have hx := (KS.PK.mth_allIn_iff.1 he) m (Nat.zero_le _) hm
     rw [← wPt_val hj' hm, ap_tvTabs ⟨_, (genPt_spec hk).1⟩ (wPt j' m)] at hx
     exact (uaMem_get hv _).1 hx
 
@@ -220,7 +220,7 @@ theorem exists_PA_zero_image {j : ℕ} (hj : j < 891) :
     refine ⟨stabElt g * x, (PA 0).mul_mem (stabElt_mem_PA hg) hx, ?_⟩
     rw [Equiv.Perm.coe_mul, Set.image_comp, ← hmeet, hxj]
     refine image_wPlane_eq hj' hv fun m hm => ?_
-    have hx' := (allIn_eq_true.1 he) m (Nat.zero_le _) hm
+    have hx' := (KS.PK.mth_allIn_iff.1 he) m (Nat.zero_le _) hm
     rw [← wPt_val hj' hm, stabAp_eq hg] at hx'
     exact (uaMem_get hv _).1 hx'
 

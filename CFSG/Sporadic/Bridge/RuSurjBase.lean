@@ -3,7 +3,6 @@ module
 
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Bridge.VecSurj
-public import CFSG.Sporadic.Presentation.RuExact
 public import Certificates.Data.CFSGNative.Bridge.SurjD
 public meta import Certificates.Data.CFSGNative.Bridge.SurjD
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
@@ -34,9 +33,5 @@ theorem relatorLetters_eq : Sporadic.ruPresentation.relatorLetters = ruSpec.rels
 noncomputable def nativeEquiv :
     Blueprint.NativeSporadic.Ru ≃* J CFSG.Sporadic.Ru.Native.ruData :=
   seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts
-
-theorem card_J :
-    Nat.card (J CFSG.Sporadic.Ru.Native.ruData) = 145926144000 := by
-  rw [← Nat.card_congr nativeEquiv.toEquiv, CFSG.Sporadic.Ru.card_Ru]
 
 end CFSG.Sporadic.Bridge.Ru

@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinConnBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf2Sec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinADescent2Sec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinFrameTgtLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -119,14 +121,14 @@ theorem hasTwin_or_inO2_R {r n : ℕ} (h4 : Thm4RTwinBelow r n) {R : Subgroup Y}
       (Subgroup.centralizer ({c} : Set Y))) ⧸ classicalInvolutionOddCore ↥(secH R c ⊔
         (TwinADescent.coreAt c K').subgroupOf (Subgroup.centralizer ({c} : Set Y)))) < n := by
     have hZ : Subgroup.center Y = ⊥ :=
-      PhilipHall.InductionBridge.center_eq_bot_of_fstar_simple h.simple h.nonab
+      TL4.center_eq_bot_of_fstar_simple h.simple h.nonab
     have h1 := Nat.card_le_card_of_surjective
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(secH R c ⊔
         (TwinADescent.coreAt c K').subgroupOf (Subgroup.centralizer ({c} : Set Y)))))
       (QuotientGroup.mk'_surjective _)
     have h2 := Subgroup.card_le_card_group (secH R c ⊔ (TwinADescent.coreAt c K').subgroupOf
       (Subgroup.centralizer ({c} : Set Y)))
-    have h3 := TwinEdge.card_centralizer_lt_of_center hZ hc1
+    have h3 := card_centralizer_lt_of_center hZ hc1
     rw [← h.card]
     omega
   have h4X := thm4_famX_R h4 hΩ hc2' h2 hq hA
@@ -236,7 +238,7 @@ theorem quiet_of_twin_R (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n)
   have hgenq := TwinEdge.oddQuot_selfGen (N := classicalInvolutionOddCore ↥H) hgenH
   obtain ⟨e⟩ := hq8H
   have hq8q := (TwinEdge.sylowEquiv hdH hHodd).symm.trans e
-  have hOq : TightOddFree (SecQ R c) := CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+  have hOq : TightOddFree (SecQ R c) := SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   obtain ⟨S₀, hdc, ⟨e₀⟩⟩ := TwinEdge.toCore hdq
   have hidem := TwinEdge.tightCore_idem (secR R c)
   have hgenc : TightSelfGen (tightCore (secR R c)) := by
@@ -252,7 +254,7 @@ theorem quiet_of_twin_R (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n)
       Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
     have h2 : Nat.card ↥H ≤ Nat.card ↥(Subgroup.centralizer ({c} : Set Y)) :=
       Subgroup.card_le_card_group H
-    have h3 := TwinEdge.card_centralizer_lt_of_center hZ hc1
+    have h3 := card_centralizer_lt_of_center hZ hc1
     rw [← h.card]
     omega
   have hΩ : HypOmegaGen (CoreAssembly.conjClass R) := by

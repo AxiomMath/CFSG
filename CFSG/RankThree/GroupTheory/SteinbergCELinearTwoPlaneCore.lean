@@ -5,6 +5,7 @@ public import CFSG.RankThree.SteinbergR3ELinearTwoOddFieldFixed
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
 public import CFSG.RankThree.SteinbergR3ELinearTwoPrimeCentralizer
+import CFSG.Mathlib.Data.Rat.BigOperators
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.RankThree.LinearTwoPlaneCore
 open scoped commutatorElement
 
 section Cyclic
-
-theorem odd_geom_sum {t : ℤ} (ht : Odd t) {j : ℕ} (hj : Odd j) :
-    Odd (∑ i ∈ Finset.range j, t ^ i) := by
-  obtain ⟨k, rfl⟩ := hj
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 1 + 1 by ring, Finset.sum_range_succ,
-      Finset.sum_range_succ, add_assoc]
-    refine ih.add_even ?_
-    rw [pow_succ t (2 * k + 1), ← mul_one_add]
-    exact (odd_one.add_odd ht).mul_left _
 
 theorem two_pow_dvd_sub_one {e j : ℕ} (hj : Odd j) {t : ℤ} (h : (2 : ℤ) ^ e ∣ t ^ j - 1) :
     (2 : ℤ) ^ e ∣ t - 1 := by

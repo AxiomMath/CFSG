@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoModule
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinL4TwoGraph
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinSp6Two14Jordan
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -26,13 +27,6 @@ theorem wordProd_inner_two :
   change ((wordProd [4, 2, 5, 0, 3, 2, 0, 4] : SL4) : Matrix (Fin 4) (Fin 4) (ZMod 2)) = _ at h
   rw [h]
   decide +kernel
-
-theorem finrank_range_conj {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (e : V ≃ₗ[ZMod 2] V) (f : V →ₗ[ZMod 2] V) :
-    finrank (ZMod 2) (LinearMap.range ((e : V →ₗ[ZMod 2] V) ∘ₗ f ∘ₗ (e.symm : V →ₗ[ZMod 2] V))) =
-      finrank (ZMod 2) (LinearMap.range f) := by
-  rw [LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top f (LinearEquiv.range e.symm),
-    LinearEquiv.finrank_map_eq]
 
 theorem four_le_finrank_of_inner {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {d : ℕ}
     (ρ : SL4 →* (V ≃ₗ[ZMod 2] V)) (e : V ≃ₗ[ZMod 2] (Fin d → ZMod 2))
@@ -94,7 +88,7 @@ theorem four_le_finrank_of_inner {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
     rcases ha12 with rfl | rfl
     · exact ⟨[0, 3, 0], by decide, wordProd_inner_one, h1⟩
     · exact ⟨[4, 2, 5, 0, 3, 2, 0, 4], by decide, wordProd_inner_two, h2⟩
-  let p : SL4 := ⟨(P : Matrix (Fin 4) (Fin 4) (ZMod 2)), det_gl_eq_one P⟩
+  let p : SL4 := ⟨(P : Matrix (Fin 4) (Fin 4) (ZMod 2)), Quasithin.H13.L32A.det_GL_zmod_two P⟩
   have hyp : y = p * wordProd w * p⁻¹ := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hwmat,
@@ -107,7 +101,7 @@ theorem four_le_finrank_of_inner {V : Type*} [AddCommGroup V] [Module (ZMod 2) V
     apply LinearMap.ext
     intro v
     rw [hyp, map_mul, map_mul, map_inv]
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, map_sub,
+    simp only [LinearMap.sub_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, map_sub,
       mul_apply_eq_comp, one_apply_eq_self, LinearEquiv.apply_symm_apply]
     rfl
   have hrk : finrank (ZMod 2) (LinearMap.range ((ρ y : V →ₗ[ZMod 2] V) - 1)) =

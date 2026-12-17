@@ -6,6 +6,8 @@ import Certificates.Kernel.U52.BindF
 import CFSG.Certificates.Kernel.Misc.ArrBind
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Shared.Certificates.Kernel.U52.BindF
 
 set_option maxRecDepth 400000
 
@@ -13,9 +15,6 @@ namespace CertificateChecks.Batch7773
 
 open CFSG.ASVolI CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.WordF CFSG.KC.Misc.ArrEnum
   CertificateChecks.KernelU52 CertificateChecks.KernelU52G CertificateChecks.KernelU52F
-
-private theorem rL5 : ∀ i < 5, Rng 462 9 (LFP i) ∧ Rng 462 9 (LFPI i) := fun i hi =>
-  ⟨fun x hx => (lf_range i hi x hx).1, fun x hx => (lf_range i hi x hx).2⟩
 
 private theorem rE5 (wd : List (Fin 5 × Bool)) :
     Rng 462 9 (evFK 462 9 (mask 9) (pidn 462 9) LFP LFPI wd) :=
@@ -83,12 +82,12 @@ private theorem khOK : burnsideF48t_u52eKhOK () = true := by
   simp (disch := u52ed) only [burnsideF48t_u52KL, burnsideF48t_u52eKL, burnsideF48t_u52eKG,
     burnsideF48t_closedL, ev_eq, evF_eq, pidE, getD_map_unpack, containsE, pcE, peqE,
     List.length_map, List.all_map, List.all_toArray, List.all_cons, List.all_nil,
-    Function.comp_def, allBelowN_eq_allN, Bool.and_true]
+    Function.comp_def, KernelSpor.ON5K.allBelowN_eq, Bool.and_true]
   decide +kernel
 
 private theorem candOK : burnsideF48t_u52eCandOK () = true := by
   unfold burnsideF48t_u52eCandOK
-  simp (disch := u52ed) only [evF_eq, pidE, pcE, peqE, allBelowN_eq_allN]
+  simp (disch := u52ed) only [evF_eq, pidE, pcE, peqE, KernelSpor.ON5K.allBelowN_eq]
   decide +kernel
 
 end CertificateChecks.Batch7773

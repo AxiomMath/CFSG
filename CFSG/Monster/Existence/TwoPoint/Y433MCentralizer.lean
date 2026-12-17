@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Existence.TwoPoint.Y433M
 public import CFSG.Monster.Existence.TwoPoint.Y433MCent
 public import CFSG.YGroups.Y433.TwoCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

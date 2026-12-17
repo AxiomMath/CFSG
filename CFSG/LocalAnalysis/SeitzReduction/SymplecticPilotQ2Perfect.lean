@@ -4,6 +4,8 @@ import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerA2
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHsyl
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -62,17 +64,17 @@ theorem isSupp_siegPair (i j : Fin m) (c : K) {S : Set (Fin m ⊕ Fin m)} (hi : 
 
 theorem leviTv_mem_complSp {i j p : Fin m} (hij : i ≠ j) (hip : i ≠ p) (hjp : j ≠ p) (c : K) :
     leviTv K hij c ∈ complSp K p :=
-  isSupp_leviTv hij c (coords_subset_compl_coords hip) (coords_subset_compl_coords hjp)
+  isSupp_leviTv hij c (ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hip) (ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hjp)
 
 theorem siegPair_mem_complSp {i j p : Fin m} (hip : i ≠ p) (hjp : j ≠ p) (c : K) :
     siegPair K i j c ∈ complSp K p :=
-  isSupp_siegPair i j c (coords_subset_compl_coords hip) (coords_subset_compl_coords hjp)
+  isSupp_siegPair i j c (ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hip) (ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hjp)
 
 variable {n : ℕ}
 
 theorem coords_subset_offPQ {i : Fin (n + 3)} (hi1 : i ≠ 1) (hi2 : i ≠ 2) :
     coords i ⊆ {t : Fin (n + 3) ⊕ Fin (n + 3) | OffPQ 1 2 t} :=
-  fun _ ht => ⟨coords_subset_compl_coords hi1 ht, coords_subset_compl_coords hi2 ht⟩
+  fun _ ht => ⟨ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hi1 ht, ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hi2 ht⟩
 
 theorem leviTv_mem_spCompl12 {i j : Fin (n + 3)} (hij : i ≠ j) (hi1 : i ≠ 1) (hi2 : i ≠ 2)
     (hj1 : j ≠ 1) (hj2 : j ≠ 2) (c : K) : leviTv K hij c ∈ spCompl12 K n := by
@@ -85,20 +87,6 @@ theorem siegPair_mem_spCompl12 {i j : Fin (n + 3)} (hi1 : i ≠ 1) (hi2 : i ≠ 
   exact isSupp_siegPair i j c (coords_subset_offPQ hi1 hi2) (coords_subset_offPQ hj1 hj2)
 
 end Roots
-
-theorem exists_fin_ne_ne_of_three_le {m : ℕ} (hm : 3 ≤ m) (a b : Fin m) :
-    ∃ k : Fin m, k ≠ a ∧ k ≠ b := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin m)) ⊆ {a, b} := fun k _ => by
-    by_cases hka : k = a
-    · simp [hka]
-    · simp [h k hka]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have h2 := Finset.card_le_two (a := a) (b := b)
-  omega
 
 theorem exists_fin_ne_one_two {n : ℕ} (hn : 1 ≤ n) (j : Fin (n + 3)) :
     ∃ k : Fin (n + 3), k ≠ 1 ∧ k ≠ 2 ∧ k ≠ j := by
@@ -144,7 +132,7 @@ theorem commutator_centralizer_siegDiag_of_perfect (hm : 3 ≤ m) {p : Fin m}
     exact commutator_mono hMC hMC
   have hS : ∀ j : Fin m, p ≠ j → ∀ c : K, siegPair K p j c ∈ ⁅C, C⁆ := by
     intro j hpj c
-    obtain ⟨k, hkp, hkj⟩ := exists_fin_ne_ne_of_three_le hm p j
+    obtain ⟨k, hkp, hkj⟩ := exists_ne_ne hm p j
     have e := commutatorElement_leviTv_siegPair (Ne.symm hkp) (Ne.symm hkj) (1 : K) c
     rw [one_mul] at e
     rw [← e]
@@ -152,13 +140,13 @@ theorem commutator_centralizer_siegDiag_of_perfect (hm : 3 ≤ m) {p : Fin m}
       (hMC (siegPair_mem_complSp hkp (Ne.symm hpj) c))
   have hL : ∀ (j : Fin m) (hpj : p ≠ j) (c : K), leviTv K hpj c ∈ ⁅C, C⁆ := by
     intro j hpj c
-    obtain ⟨k, hkp, hkj⟩ := exists_fin_ne_ne_of_three_le hm p j
+    obtain ⟨k, hkp, hkj⟩ := exists_ne_ne hm p j
     have e := commutatorElement_leviTv_leviTv (Ne.symm hkp) hkj hpj c (1 : K)
     rw [mul_one] at e
     rw [← e]
     exact commutator_mem_commutator (hQC (leviTv_mem_transvRadical (Ne.symm hkp) c))
       (hMC (leviTv_mem_complSp hkj hkp (Ne.symm hpj) 1))
-  obtain ⟨j, hjp, -⟩ := exists_fin_ne_ne_of_three_le hm p p
+  obtain ⟨j, hjp, -⟩ := exists_ne_ne hm p p
   have hpj : p ≠ j := Ne.symm hjp
   have hD : ∀ c : K, siegDiag K p c ∈ ⁅C, C⁆ := by
     intro c
@@ -344,7 +332,7 @@ theorem mem_wRadical_sup_spCompl12_of_c2Coord_eq_one
         Set (StatedSp (n + 3) K))) : StatedSp (n + 3) K) * leviHom h12 1 one_ne_zero g := by
     simp [m']
   rw [e]
-  exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right hm)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hm)
 
 theorem perfectCore_centralizer_c2_le :
     perfectCore (centralizer ({twoCentralElt (n + 3) 1 2 (1 : K) 1} :
@@ -401,19 +389,12 @@ theorem mem_wRadical_sup_spCompl12_of_a2Coord_eq_one
         Set (StatedSp (n + 3) K))) : StatedSp (n + 3) K) * leviHom h12 0 one_ne_zero g := by
     simp [m']
   rw [e]
-  exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right hm)
-
-theorem isSolvable_SL2_of_natCard_two {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : Group.IsSolvable (Matrix.GeneralLinearGroup (Fin 2) F) :=
-    CFSG.ComponentClassification.CatalogueBGeneralLinear.generalLinear_two_small_solvable F
-      (Or.inl hF)
-  exact Group.isSolvable_of_isSolvable_injective Matrix.SpecialLinearGroup.toGL_injective
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right hm)
 
 theorem perfectCore_centralizer_a2_le_two [Finite K] (hK : Nat.card K = 2) :
     perfectCore (centralizer ({twoCentralElt (n + 3) 1 2 (0 : K) 1} :
       Set (StatedSp (n + 3) K))) ≤ wRadical K (1 : Fin (n + 3)) 2 ⊔ spCompl12 K n := by
-  have := isSolvable_SL2_of_natCard_two hK
+  have := isSolvable_SL_two hK
   refine (perfectCore_le_map_ker_of_isSolvable _
     (a2Coord one_ne_two_fin (one_ne_zero (α := K)))).trans ?_
   rintro _ ⟨g, hg, rfl⟩

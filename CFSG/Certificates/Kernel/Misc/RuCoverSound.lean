@@ -12,9 +12,6 @@ open CFSG.KC.Enum CFSG.KC.MiscCoset CFSG.KC.MiscCoset.Act CFSG.KC.Misc.RuInv CFS
   CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreier.Tits CFSG.KS.Raw.Orb
   CFSG.KC.Misc.RuScan CFSG.Certificates.CosetEnumeration
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem walk_codes {m N : ℕ} {A : ℕ → ℕ} {σ : Fin m → Equiv.Perm (Fin N)} (hA : Act.Rep A m N σ) :
     ∀ (u : List (Fin m × Bool)) (x : Fin N), walk A (Nat.add m m) (u.map letterCode) x.val =
       ((signedProd (fun g => (σ g)⁻¹) u)⁻¹ x).val
@@ -37,10 +34,6 @@ theorem walk_codes {m N : ℕ} {A : ℕ → ℕ} {σ : Fin m → Equiv.Perm (Fin
         simpa [letterCode] using this
       rw [e, walk_codes hA u]
       simp
-
-theorem signedProd_invRev {m : ℕ} {G : Type*} [Group G] (τ : Fin m → G)
-    (u : List (Fin m × Bool)) : signedProd τ (FreeGroup.invRev u) = (signedProd τ u)⁻¹ := by
-  rw [← lift_mk_eq_signedProd, ← lift_mk_eq_signedProd, ← FreeGroup.inv_mk, map_inv]
 
 theorem letters_cons {l : ℤ} {w : List ℤ} (h : Native.lettersOK 2 (l :: w) = true) :
     (l = 1 ∨ l = -1 ∨ l = 2 ∨ l = -2) ∧ Native.lettersOK 2 w = true := by
@@ -90,7 +83,7 @@ theorem walkW_sound {N : ℕ} {A : ℕ → ℕ} {σ : Fin 3 → Equiv.Perm (Fin 
     have hs : walkW A Q₀ Q₁ Q₂ Q₃ (l :: w) x.val =
         walkW A Q₀ Q₁ Q₂ Q₃ w (walk A (nat_lit 6) (selL Q₀ Q₁ Q₂ Q₃ l) x.val) := by
       change strictN _ _ = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     have hwalk : ∀ u : List (Fin 3 × Bool), walk A (nat_lit 6) (u.map letterCode) x.val =
         ((signedProd (fun g => (σ g)⁻¹) u)⁻¹ x).val := fun u => walk_codes hA u x
@@ -131,7 +124,7 @@ theorem walkP_sound {f : ℕ → Equiv.Perm (Fin 4060)} {P₀ P₁ P₂ P₃ : �
     have hs : walkP P₀ P₁ P₂ P₃ (l :: w) x.val =
         walkP P₀ P₁ P₂ P₃ w (apP (selL P₀ P₁ P₂ P₃ l) x.val) := by
       change strictN _ _ = _
-      rw [strictN_eq']
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     have ih := walkP_sound h₀ h₁ h₂ h₃ w hw'
     rw [hs]

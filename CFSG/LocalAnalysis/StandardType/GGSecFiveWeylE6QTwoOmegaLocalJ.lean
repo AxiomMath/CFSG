@@ -34,7 +34,7 @@ theorem finrank_fixedSpace_omPlusLin_of_component (hK : Nat.card K = 2) {Bs L : 
       Module.finrank K
         (CFSG.RankThree.PartOne.KCOrthogonal.fixedSpace (omPlusLin hK θ ⟨e, heL⟩)) = 6 := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   have hJ' := isComponentOf_map_projOrth hK hZ2 hBs hcard hcardE hx1 hLx hBL hDB hDcard hxD
     hJ heD heL he1 θ
   have hx3 := orderOf_rPlusEquiv_qMap_of_mem_Bs (_x := x) hK hZ2 hBs hDB heD heL he1 θ
@@ -67,7 +67,7 @@ theorem mem_ggAutomizer_of_fix_omegaPlus (hK : Nat.card K = 2) {Bs L : Subgroup 
     ∀ ψ ∈ ggAutomizer L Bs, (∀ d : ↥Bs, (d : G) ∈ D → ψ d = d) → ψ ∈ ggAutomizer J Bs := by
   classical
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   intro ψ hψ hfix
   obtain ⟨e, heD, heL, he1, -⟩ :=
     exists_mem_inf_eq_sup_of_omegaPlus hZ2 hBs hcard hcardE hx1 hLx hBL hDB hDcard hxD

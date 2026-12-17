@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Split
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,22 +24,11 @@ theorem subgroupOf_comm (hc : ∀ d ∈ D, ∀ q ∈ Q0, d * q = q * d) :
     ∀ a ∈ D.subgroupOf S, ∀ b ∈ Q0.subgroupOf S, a * b = b * a := fun a ha b hb =>
   Subtype.ext (hc a ha b hb)
 
-theorem subgroupOf_disjoint (hDQ : D ⊓ Q0 = ⊥) : D.subgroupOf S ⊓ Q0.subgroupOf S = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (x : H) ∈ D ⊓ Q0 := ⟨hx.1, hx.2⟩
-  rw [hDQ, Subgroup.mem_bot] at h1
-  exact Subgroup.mem_bot.2 (Subtype.ext h1)
-
-theorem subgroupOf_sup (hDS : D ≤ S) (hQS : Q0 ≤ S) (h : D ⊔ Q0 = S) :
-    D.subgroupOf S ⊔ Q0.subgroupOf S = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup hDS hQS, h, Subgroup.subgroupOf_self]
-
 noncomputable def splitEquiv (hDS : D ≤ S) (hQS : Q0 ≤ S) (hc : ∀ d ∈ D, ∀ q ∈ Q0, d * q = q * d)
     (hDQ : D ⊓ Q0 = ⊥) (h : D ⊔ Q0 = S) (eD : ↥D ≃* DihedralGroup 4) :
     ↥S ≃* DihedralGroup 4 × ↥(Q0.subgroupOf S) :=
   (prodEquivOfSplit (D.subgroupOf S) (Q0.subgroupOf S) (subgroupOf_comm hc)
-    (subgroupOf_disjoint hDQ) (subgroupOf_sup hDS hQS h)).symm.trans
+    (subgroupOf_disjoint hDQ) (sup_subgroupOf_eq_top_of_sup_eq hDS hQS h)).symm.trans
     (MulEquiv.prodCongr ((Subgroup.subgroupOfEquivOfLe hDS).trans eD) (MulEquiv.refl _))
 
 theorem splitEquiv_symm_apply (hDS : D ≤ S) (hQS : Q0 ≤ S) (hc : ∀ d ∈ D, ∀ q ∈ Q0, d * q = q * d)
@@ -46,7 +37,7 @@ theorem splitEquiv_symm_apply (hDS : D ≤ S) (hQS : Q0 ≤ S) (hc : ∀ d ∈ D
     ((splitEquiv hDS hQS hc hDQ h eD).symm (a, b) : H) =
       ((eD.symm a : ↥D) : H) * ((b : S) : H) := by
   show (((prodEquivOfSplit (D.subgroupOf S) (Q0.subgroupOf S) (subgroupOf_comm hc)
-    (subgroupOf_disjoint hDQ) (subgroupOf_sup hDS hQS h))
+    (subgroupOf_disjoint hDQ) (sup_subgroupOf_eq_top_of_sup_eq hDS hQS h))
     (((Subgroup.subgroupOfEquivOfLe hDS).trans eD).symm a, b) : ↥S) : H) = _
   rw [prodEquivOfSplit_apply]
   rfl

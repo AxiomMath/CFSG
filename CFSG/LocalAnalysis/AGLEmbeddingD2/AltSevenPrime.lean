@@ -45,7 +45,7 @@ theorem four_le_pRank_comap_of_central_sylow_alt {J : Type*} [Group J] [Finite J
     (hU : ∀ u : ψ.ker, u ∈ U → (u : J) ∈ Subgroup.center J)
     (c : Fin 4 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     4 ≤ Open.pRank 3 ((Subgroup.closure (Set.range c)).comap ψ) := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -142,7 +142,7 @@ theorem four_le_pRank_map_comap_of_central_sylow_alt {G : Type*} [Group G] [Fini
     (U : Sylow 3 ψ.ker) (hU : ∀ u : ψ.ker, u ∈ U → (u : J) ∈ Subgroup.center J)
     (c : Fin 4 → alternatingGroup (Fin n)) (hc : ∀ i, (c i : Equiv.Perm (Fin n)).IsThreeCycle)
     (hdisj : ∀ i j, i ≠ j →
-      Disjoint (c i : Equiv.Perm (Fin n)).support (c j : Equiv.Perm (Fin n)).support) :
+      Disjoint (c i : Equiv.Perm (Fin n)).supportFinset (c j : Equiv.Perm (Fin n)).supportFinset) :
     4 ≤ Open.pRank 3 (((Subgroup.closure (Set.range c)).comap ψ).map J.subtype) :=
   (four_le_pRank_comap_of_central_sylow_alt ψ hψ U hU c hc hdisj).trans
     (SectionRank.pRank_le_map (by norm_num) J.subtype J.subtype_injective _)
@@ -280,19 +280,19 @@ theorem exists_central_sylow_cover {W : Type*} [Group W] [Finite W] {N : Subgrou
 open Equiv in
 theorem exists_two_threeCycles {α : Type*} [Fintype α] [DecidableEq α] (S : Finset α)
     (hS : 6 ≤ S.card) :
-    ∃ x y : Perm α, x.IsThreeCycle ∧ y.IsThreeCycle ∧ x.support ⊆ S ∧ y.support ⊆ S ∧
-      Disjoint x.support y.support := by
+    ∃ x y : Perm α, x.IsThreeCycle ∧ y.IsThreeCycle ∧ x.supportFinset ⊆ S ∧ y.supportFinset ⊆ S ∧
+      Disjoint x.supportFinset y.supportFinset := by
   obtain ⟨t, htS, htc⟩ := Finset.exists_subset_card_eq hS
   obtain ⟨t₁, ht₁, ht₁c⟩ := Finset.exists_subset_card_eq (s := t) (n := 3) (by omega)
   have ht₂c : (t \ t₁).card = 3 := by
     rw [Finset.card_sdiff_of_subset ht₁]
     omega
-  have hcyc : ∀ u : Finset α, u.card = 3 → ∃ x : Perm α, x.IsThreeCycle ∧ x.support = u := by
+  have hcyc : ∀ u : Finset α, u.card = 3 → ∃ x : Perm α, x.IsThreeCycle ∧ x.supportFinset = u := by
     intro u hu
     obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.1 hu
-    have hsupp : (swap a b * swap b c).support = {a, b, c} :=
-      Perm.support_swap_mul_swap (by simp [hab, hac, hbc])
-    exact ⟨swap a b * swap b c, card_support_eq_three_iff.1 (hsupp ▸ hu), hsupp⟩
+    have hsupp : (swap a b * swap b c).supportFinset = {a, b, c} :=
+      Perm.supportFinset_swap_mul_swap (by simp [hab, hac, hbc])
+    exact ⟨swap a b * swap b c, card_supportFinset_eq_three_iff.1 (hsupp ▸ hu), hsupp⟩
   obtain ⟨x, hx, hxs⟩ := hcyc t₁ ht₁c
   obtain ⟨y, hy, hys⟩ := hcyc (t \ t₁) ht₂c
   refine ⟨x, y, hx, hy, ?_, ?_, ?_⟩
@@ -316,7 +316,7 @@ theorem exists_four_cycles (Mo : D2AltModel p A X₀ K e) (hp : 6 ≤ p) :
     ∃ c : Fin 4 → alternatingGroup (Fin (2 * p)),
       (∀ i, (c i : Perm (Fin (2 * p))).IsThreeCycle) ∧
       (∀ i j, i ≠ j →
-        Disjoint (c i : Perm (Fin (2 * p))).support (c j : Perm (Fin (2 * p))).support) ∧
+        Disjoint (c i : Perm (Fin (2 * p))).supportFinset (c j : Perm (Fin (2 * p))).supportFinset) ∧
       ∀ i, (c i : Perm (Fin (2 * p))) ∈ X₀.map Mo.ι := by
   obtain ⟨x₁, y₁, hx₁, hy₁, hx₁O, hy₁O, hd₁⟩ :=
     AltSevenPrime.exists_two_threeCycles Mo.O₁ (by rw [Mo.card₁]; exact hp)
@@ -327,9 +327,9 @@ theorem exists_four_cycles (Mo : D2AltModel p A X₀ K e) (hp : 6 ≤ p) :
     intro i
     fin_cases i
     exacts [hx₁, hy₁, hx₂, hy₂]
-  have hcross : ∀ {u v : Perm (Fin (2 * p))}, u.support ⊆ Mo.O₁ → v.support ⊆ Mo.O₂ →
-      Disjoint u.support v.support := fun hu hv => Mo.disjoint.mono hu hv
-  have hPd : ∀ i j, i ≠ j → Disjoint (P i).support (P j).support := by
+  have hcross : ∀ {u v : Perm (Fin (2 * p))}, u.supportFinset ⊆ Mo.O₁ → v.supportFinset ⊆ Mo.O₂ →
+      Disjoint u.supportFinset v.supportFinset := fun hu hv => Mo.disjoint.mono hu hv
+  have hPd : ∀ i j, i ≠ j → Disjoint (P i).supportFinset (P j).supportFinset := by
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first
@@ -343,13 +343,13 @@ theorem exists_four_cycles (Mo : D2AltModel p A X₀ K e) (hp : 6 ≤ p) :
     intro i
     fin_cases i
     · exact Mo.altOn₁ (mem_altOn.2 ⟨(hx₁).sign, fun z hz =>
-        Perm.notMem_support.1 fun h => hz (hx₁O h)⟩)
+        Perm.notMem_supportFinset_iff.1 fun h => hz (hx₁O h)⟩)
     · exact Mo.altOn₁ (mem_altOn.2 ⟨(hy₁).sign, fun z hz =>
-        Perm.notMem_support.1 fun h => hz (hy₁O h)⟩)
+        Perm.notMem_supportFinset_iff.1 fun h => hz (hy₁O h)⟩)
     · exact Mo.altOn₂ (mem_altOn.2 ⟨(hx₂).sign, fun z hz =>
-        Perm.notMem_support.1 fun h => hz (hx₂O h)⟩)
+        Perm.notMem_supportFinset_iff.1 fun h => hz (hx₂O h)⟩)
     · exact Mo.altOn₂ (mem_altOn.2 ⟨(hy₂).sign, fun z hz =>
-        Perm.notMem_support.1 fun h => hz (hy₂O h)⟩)
+        Perm.notMem_supportFinset_iff.1 fun h => hz (hy₂O h)⟩)
   exact ⟨fun i => ⟨P i, Perm.mem_alternatingGroup.2 (hP i).sign⟩, hP, hPd, hPX⟩
 
 end D2AltModel

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure36BAux
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Centralization
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -50,7 +52,7 @@ theorem action_frattini_quotient (hq2 : q ≠ 2) {R : Type*} [Group R] [Finite R
     intro a _ b _
     apply (elemAutEquivGL e).injective
     rw [map_mul, map_mul]
-    exact GL_comm_of_le_one (by omega) _ _
+    exact gl_comm_of_le_one (by omega) _ _
   subst hk2'
   set ψ := elemAutEquivGL e with hψ
   set J' := ρ.range.map ψ.toMonoidHom with hJ'
@@ -75,7 +77,7 @@ theorem action_frattini_quotient (hq2 : q ≠ 2) {R : Type*} [Group R] [Finite R
     have hgg : ((ψ (ρ h) : GL (Fin 2) (ZMod q)) : Matrix (Fin 2) (Fin 2) (ZMod q)) *
         ((ψ (ρ h) : GL (Fin 2) (ZMod q)) : Matrix (Fin 2) (Fin 2) (ZMod q)) = 1 := by
       rw [← Units.val_mul, ← map_mul, hsq, map_one, Units.val_one]
-    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_zmod hq2) hdet hgg with h1 | h1
+    rcases eq_one_or_neg_one_of_sq_eq_one (two_ne_zero_of_ne_two hq2) hdet hgg with h1 | h1
     · exfalso
       apply hne
       apply ψ.injective

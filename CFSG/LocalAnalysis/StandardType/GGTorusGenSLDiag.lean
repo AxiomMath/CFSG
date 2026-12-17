@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdCent
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBTypeANormal
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLinePSL
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -90,21 +93,21 @@ theorem mem_diagImage_of_commute_pTorsion_SL
   obtain ⟨g, hg⟩ := hφs c
   obtain ⟨ζ, hζ⟩ := TypeA.exists_isPrimitiveRoot (K := K) hp hpK
   have hp2 : p ≠ 2 := LinUnitL.prime_ne_two_of_dvd_card_sub_one (K := K) hpK
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζne1 : ζ ≠ 1 := hζ.ne_one hp.one_lt
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hζp : ζ ^ p = 1 := hζ.pow_eq_one
   have hd3 : 3 ≤ d := by omega
   have hkey : ∀ k i : Fin d, k ≠ i → (g : Matrix (Fin d) (Fin d) K) k i = 0 := by
     intro k i hki
-    obtain ⟨j, hji, -⟩ := TypeANbrDvd.exists_ne_of_two hd3 i i
+    obtain ⟨j, hji, -⟩ := exists_ne_ne hd3 i i
     have hij : i ≠ j := Ne.symm hji
     let D : SpecialLinearGroup (Fin d) K :=
       ⟨diagonal (TypeA.ggPairVec i j ζ), by
         rw [det_diagonal, TypeA.prod_ggPairVec ζ hζ0]⟩
     have hDm : (D : Matrix (Fin d) (Fin d) K) = diagonal (TypeA.ggPairVec i j ζ) := rfl
     have hDp : D ^ p = 1 :=
-      TypeANbrDvd.pow_eq_one_of_diagonal hDm (TypeA.pow_ggPairVec hζp)
+      pow_eq_one_of_pow_diagonal hDm (TypeA.pow_ggPairVec hζp)
     have hcommD : c * φ' D = φ' D * c := hc D ⟨TypeA.ggPairVec i j ζ, hDm⟩ hDp
     let S : SpecialLinearGroup (Fin d) K := g * D * g⁻¹ * D⁻¹
     have hSdef : S = g * D * g⁻¹ * D⁻¹ := rfl

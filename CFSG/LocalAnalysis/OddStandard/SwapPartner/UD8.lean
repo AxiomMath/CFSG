@@ -9,6 +9,8 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.NormNum.Pow
 import Mathlib.Tactic.Positivity.Finset
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,7 +25,7 @@ variable {G : Type*} [Group G] {z g x : G}
 namespace D8Rel
 
 theorem exists_hom (h : D8Rel z g x) :
-    ∃ ε : closure ({z, g} : Set G) →* ℤˣ, ε ⟨z, z_mem z g⟩ = -1 ∧ ε ⟨g, g_mem z g⟩ = 1 := by
+    ∃ ε : closure ({z, g} : Set G) →* ℤˣ, ε ⟨z, mem_closure_pair_left z g⟩ = -1 ∧ ε ⟨g, g_mem z g⟩ = 1 := by
   classical
   let W : Subgroup (closure ({z, g} : Set G)) :=
     { carrier := {q : closure ({z, g} : Set G) |
@@ -126,10 +128,10 @@ theorem exists_hom (h : D8Rel z g x) :
     · exact Subtype.ext
         (by simp only [Subgroup.coe_mul]
             rw [mul_assoc, u_x_comm_g h, ← mul_assoc, h.g_sq, one_mul])
-  have hzW : (⟨z, z_mem z g⟩ : closure ({z, g} : Set G)) ∉ W := by
+  have hzW : (⟨z, mem_closure_pair_left z g⟩ : closure ({z, g} : Set G)) ∉ W := by
     intro hz
     have hcomm : z * g = g * z := by
-      have := hWg ⟨z, z_mem z g⟩ hz
+      have := hWg ⟨z, mem_closure_pair_left z g⟩ hz
       simpa [Subtype.ext_iff] using congrArg Subtype.val this
     have hx1 : x = 1 := by
       rw [← h.x_eq, hcomm, mul_assoc g z z, h.z_sq, mul_one, h.g_sq]
@@ -144,7 +146,7 @@ theorem exists_hom (h : D8Rel z g x) :
         by_cases ha : a ∈ W <;> by_cases hb : b ∈ W <;>
           simp [ha, hb, Subgroup.mul_mem_iff_of_index_two hindexW] }
   refine ⟨ε, ?_, ?_⟩
-  · show (if (⟨z, z_mem z g⟩ : closure ({z, g} : Set G)) ∈ W then (1 : ℤˣ) else -1) = -1
+  · show (if (⟨z, mem_closure_pair_left z g⟩ : closure ({z, g} : Set G)) ∈ W then (1 : ℤˣ) else -1) = -1
     rw [ite_eq_right hzW]
   · show (if (⟨g, g_mem z g⟩ : closure ({z, g} : Set G)) ∈ W then (1 : ℤˣ) else -1) = 1
     rw [ite_eq_left (show (⟨g, g_mem z g⟩ : closure ({z, g} : Set G)) ∈ W from

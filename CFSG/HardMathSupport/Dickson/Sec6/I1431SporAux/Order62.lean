@@ -31,25 +31,4 @@ theorem noOrder186_B_of_table (h : CFSG.Monster.GMS.BabyTableIII) : NoOrder 186 
     rw [hk]
     fin_cases k <;> simp [CFSG.Monster.GMS.babyCentOrder]
 
-theorem card_centralizer_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card ↥(Subgroup.centralizer ({b} : Set G)) = Nat.card ↥(Subgroup.centralizer ({a} : Set G)) := by
-  obtain ⟨u, hu⟩ := isConj_iff.1 h
-  have e : (Subgroup.centralizer ({b} : Set G) : Subgroup G) =
-      (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj u).toMonoidHom := by
-    ext g
-    simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    rw [← hu]
-    constructor
-    · intro hg
-      refine ⟨u⁻¹ * g * u, ?_, by group⟩
-      calc u⁻¹ * g * u * a = u⁻¹ * (g * (u * a * u⁻¹)) * u := by group
-        _ = u⁻¹ * ((u * a * u⁻¹) * g) * u := by rw [hg]
-        _ = a * (u⁻¹ * g * u) := by group
-    · rintro ⟨y, hy, rfl⟩
-      calc u * y * u⁻¹ * (u * a * u⁻¹) = u * (y * a) * u⁻¹ := by group
-        _ = u * (a * y) * u⁻¹ := by rw [hy]
-        _ = u * a * u⁻¹ * (u * y * u⁻¹) := by group
-  rw [e, Subgroup.card_map_of_injective (MulAut.conj u).injective]
-
 end CFSG.HardMathSupport.Dickson.Sec6.I1431

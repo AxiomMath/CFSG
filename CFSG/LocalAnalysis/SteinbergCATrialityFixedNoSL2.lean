@@ -8,36 +8,14 @@ import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.LocalAnalysis.SteinbergBMEvenG2FixedNoNormalSL2
 import CFSG.LocalAnalysis.SteinbergBMEvenExceptionalFixedTools
 import CFSG.LocalAnalysis.SteinbergCATrialityOddInner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
 namespace CFSG.LocalAnalysis.SteinbergCA
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem two_pow_mul_odd_inj {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b ∧ u = v := by
-  have key : ∀ {a b u v : ℕ}, Odd u → Odd v → 2 ^ a * u = 2 ^ b * v → a ≤ b := by
-    intro a b u v _ hv h
-    by_contra hlt
-    rw [not_le] at hlt
-    have h1 : 2 ^ (b + 1) ∣ 2 ^ b * v := by
-      rw [← h]
-      exact Dvd.dvd.mul_right (Nat.pow_dvd_pow 2 hlt) u
-    rw [pow_succ] at h1
-    have h2 : 2 ∣ v := Nat.dvd_of_mul_dvd_mul_left (by positivity) h1
-    exact (Nat.not_even_iff_odd.2 hv) (even_iff_two_dvd.2 h2)
-  have hab : a = b := le_antisymm (key hu hv h) (key hv hu h.symm)
-  subst hab
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
-
-theorem pow_six_sub_one (r : ℕ) : r ^ 6 - 1 = (r ^ 2 - 1) * (r ^ 4 + r ^ 2 + 1) := by
-  rcases Nat.eq_zero_or_pos r with rfl | hr
-  · simp
-  have h1 : 1 ≤ r ^ 2 := Nat.one_le_pow _ _ hr
-  have h2 : 1 ≤ r ^ 6 := Nat.one_le_pow _ _ hr
-  zify [h1, h2]
-  ring
 
 theorem card_SL2_ne_triality_order {p e n : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
     2 ^ n * ((2 ^ n) ^ 2 - 1) ≠
@@ -87,7 +65,7 @@ theorem card_SL2_ne_triality_order {p e n : ℕ} (hp : p.Prime) (he : 1 ≤ e) :
         2 ^ (12 * e) * ((r ^ 2 - 1) * (r ^ 6 - 1) * (r ^ 8 + r ^ 4 + 1)) := by
       rw [h, ← hr12]
       ring
-    obtain ⟨hn12, hX⟩ := two_pow_mul_odd_inj hoddq ((hoddA.mul hoddB).mul hoddC) h'
+    obtain ⟨hn12, hX⟩ := two_pow_mul_odd_eq hoddq ((hoddA.mul hoddB).mul hoddC) h'
     have hq12 : 2 ^ n = r ^ 12 := by rw [hn12, hr12]
     rw [hq12, ← pow_mul] at hX
     have hb1 : r ^ 2 - 1 ≤ r ^ 2 := Nat.sub_le _ _
@@ -265,7 +243,7 @@ theorem triality_field_coset_fixed_card
       Nat.card_congr eJ.toEquiv]
   have hσ₀ : ∀ c : fixSubfield δ, (fixSubfieldRestrict σ δ).toRingHom c = c ^ ((p ^ e) ^ 2) :=
     fun c => Subtype.ext (by
-      rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hres, hσ, SubmonoidClass.coe_pow,
+      rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hres, hσ, SubmonoidClass.coe_pow,
         ← pow_mul, mul_comm 2 e])
   obtain ⟨hJcard, -, -⟩ := triality_both_orientations_exact_finite_order p e hp he
     (fixSubfield δ) (by rw [hcard₀, ← pow_mul, mul_comm]) 2 (Or.inr rfl)

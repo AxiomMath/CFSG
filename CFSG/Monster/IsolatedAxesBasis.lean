@@ -88,7 +88,7 @@ theorem finite_of_isolated_axes_basis {V : Type*} [AddCommGroup V] [Module ℚ V
       exact Set.iUnion_congr horbit
     rw [this]
     have hmap := Submodule.map_span (e : V →ₗ[ℚ] (Fin N → ℚ)) (⋃ i, MulAction.orbit Γ (a i))
-    rw [LinearEquiv.coe_coe] at hmap
+    rw [LinearEquiv.coe_toLinearMap] at hmap
     rw [← hmap, hspan, Submodule.map_top, LinearEquiv.range]
   obtain ⟨hfin, hΓfin⟩ := finite_of_isolated_axes mul' hcomm' (fun j => d (eι.symm j)) hd' Γ'
     hΓmul' hΓq' a' c haa' hT' hspan'

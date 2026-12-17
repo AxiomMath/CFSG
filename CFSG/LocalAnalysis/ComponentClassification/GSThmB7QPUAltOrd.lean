@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.NumberTheory.Fermat
 
 public section
 
@@ -39,15 +41,6 @@ theorem pow_le_factorial {p f : ℕ} (hp3 : 3 ≤ p) (hf : 1 ≤ f) :
     apply Nat.pow_le_pow_right (by omega)
     have h3 : 3 * (4 * f - 1) ≤ Y := Nat.mul_le_mul_right _ (by omega)
     omega
-
-theorem not_dvd_pow_sub_one {p f k : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hk : 1 ≤ k) :
-    ¬ p ∣ (p ^ f) ^ k - 1 := by
-  intro h
-  have h1 : p ∣ (p ^ f) ^ k := dvd_pow (dvd_pow_self p (by omega)) (by omega)
-  have h2 : 1 ≤ (p ^ f) ^ k := Nat.one_le_pow _ _ (pow_pos hp.pos _)
-  have h3 : p ∣ (p ^ f) ^ k - ((p ^ f) ^ k - 1) := Nat.dvd_sub h1 h
-  rw [show (p ^ f) ^ k - ((p ^ f) ^ k - 1) = 1 by omega] at h3
-  exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
 
 theorem factorial_ne_two_mul_card_psp4 {p f m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     m.factorial ≠ (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) := by

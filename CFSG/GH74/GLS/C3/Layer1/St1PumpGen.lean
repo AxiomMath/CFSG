@@ -45,7 +45,7 @@ theorem five_le_pRank_of_not_mem_normalizer {x : G} {K : Subgroup G}
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq
       (by rw [hcen, Subgroup.card_bot]; exact odd_one))
   have hVsq : ∀ v ∈ V, v * v = 1 := fun v hv => by
-    have := (isElemAbelian_iff.1 hVel).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hVel).2 v hv
     rwa [sq] at this
   obtain ⟨P, hPK, hPsq, hP4⟩ := exists_lift_klein K V hVsq (by rw [hV4])
   set P' : Subgroup G := cmap a P with hP'
@@ -75,7 +75,7 @@ theorem five_le_pRank_of_not_mem_normalizer {x : G} {K : Subgroup G}
   have hBea : CFSG.IsElementaryAbelian 2 ↥B := isElementaryAbelian_two_of_mul_self B hBsq
   have hxsecK : x ∈ centralizerSection K (pPrimeCoreOf 2 K) :=
     Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (mem_centralizer_singleton_iff.1 (hKX hk)).symm) (TwoThin.pPrimeCoreOf_le K)
+      (fun k hk => (mem_centralizer_singleton_iff.1 (hKX hk)).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
   have hBsec : B ≤ centralizerSection K (pPrimeCoreOf 2 K) :=
     sup_le ((Subgroup.zpowers_le).2 hxsecK) (hP'K'.trans hsec)
   obtain ⟨m, Q, hm2, hQsq, hQcard⟩ := exists_big_elemAbelian K B hBea hBsec V hVsq

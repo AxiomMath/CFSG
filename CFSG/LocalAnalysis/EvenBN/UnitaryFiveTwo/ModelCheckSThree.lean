@@ -152,11 +152,11 @@ theorem eq_bot_or_eq_top_of_cvec_invariant {V : AddSubgroup (Fin 3 → F4)}
     V = ⊥ ∨ V = ⊤ := by
   have hX : ∀ (α β : F4) (h : α * bar α = β + bar β), ∀ c ∈ V, a₁ActX α β c ∈ V := by
     intro α β h c hc
-    have := hV _ (mem_sup_left (x₁SU_mem α β h)) _ (nfA₁_mem c) (by rwa [cvec_nfA₁])
+    have := hV _ (Subgroup.mem_sup_left (x₁SU_mem α β h)) _ (nfA₁_mem c) (by rwa [cvec_nfA₁])
     rwa [cvec_conj_x₁SU α β h (nfA₁_mem c), cvec_nfA₁] at this
   refine eq_bot_or_eq_top_of_closed (fun c hc => ?_) (hX 0 1 zero_one_rel)
     (hX 1 F4.ω one_omega_rel) (hX F4.ω F4.ω omega_omega_rel)
-  have := hV _ (mem_sup_right (mem_zpowers uSU)) _ (nfA₁_mem c) (by rwa [cvec_nfA₁])
+  have := hV _ (Subgroup.mem_sup_right (mem_zpowers uSU)) _ (nfA₁_mem c) (by rwa [cvec_nfA₁])
   rwa [cvec_conj_uSU (nfA₁_mem c), cvec_nfA₁] at this
 
 theorem eq_ZX₄sub_or_eq_A₁sub_of_conj {R : Subgroup SU52} (hZR : ZX₄sub ≤ R) (hR : R ≤ A₁sub)

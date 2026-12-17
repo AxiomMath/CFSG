@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtE217R3Red
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Abs
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4Quot
 public import CFSG.Quasithin.Vol2.GoldschmidtE217R4L27Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -95,7 +97,7 @@ theorem r3Pkg1b7
       simpa using congrArg θ this
   have hY : S ⊓ (K₁ ⊔ K₂) ≠ ⊥ := by
     have hu2g : IsPGroup 2 (Subgroup.zpowers u) := fun x => ⟨1, Subtype.ext (by
-      rcases P3.eq_one_or_eq_of_mem_zpowers hu2 x.2 with h' | h'
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hu2 x.2 with h' | h'
       · simp [h']
       · simp [h', pow_two, hu2])⟩
     obtain ⟨S', hS', huS'⟩ := exists_isSylowTwoOf_ge hu2g (le_top : Subgroup.zpowers u ≤ ⊤)
@@ -108,7 +110,7 @@ theorem r3Pkg1b7
     have h'' : g⁻¹ * u * g = 1 := congrArg Subtype.val h'
     calc u = g * (g⁻¹ * u * g) * g⁻¹ := by group
       _ = 1 := by rw [h'']; group
-  obtain ⟨z, hzY, hz2o, hzS⟩ := exists_involution_mem_center_of_normal hS2
+  obtain ⟨z, hzY, hz2o, hzS⟩ := exists_involution_normal_center hS2
     (inf_le_left : S ⊓ (K₁ ⊔ K₂) ≤ S)
     (fun t ht y hy => ⟨S.mul_mem (S.mul_mem ht hy.1) (S.inv_mem ht), hKn.conj_mem y hy.2 t⟩) hY
   have hz2 : z * z = 1 := by
@@ -137,7 +139,7 @@ theorem r3Pkg1b7
       have hsub : (E : Set (↥H ⧸ D)) ⊆ ({1, a} : Set (↥H ⧸ D)) := by
         intro x hx
         have hx' : x ∈ Subgroup.zpowers a := hEa ▸ hx
-        rcases P3.eq_one_or_eq_of_mem_zpowers ha2 hx' with h' | h'
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hx' with h' | h'
         · exact Or.inl h'
         · exact Or.inr h'
       have h2 := Set.ncard_le_ncard hsub (Set.toFinite _)

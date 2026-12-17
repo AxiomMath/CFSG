@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSType129f
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -72,7 +75,7 @@ theorem exists_conj_three_of_card {G : Type*} [Group G] [Finite G] {W : Subgroup
     (hbp.toSylow (hidx _ hb3))
   have hra : r * a' * r⁻¹ ∈ Subgroup.zpowers b' := by
     have h1 : r * a' * r⁻¹ ∈ (r • hap.toSylow (hidx _ ha3) : Sylow 3 ↥W) := by
-      rw [HSSetting.mem_smul_sylow', show r⁻¹ * (r * a' * r⁻¹) * r = a' by group]
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show r⁻¹ * (r * a' * r⁻¹) * r = a' by group]
       exact Subgroup.mem_zpowers _
     rw [hr] at h1
     exact h1
@@ -266,7 +269,7 @@ theorem exists_hsB'_π [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z) (hs
   have hφ_apply : ∀ b : ↥B', φ b = M.π ⟨b, hB'N b.2⟩ := fun b => rfl
   have hb2 : ∀ b ∈ B', b * b = 1 := by
     intro b hb
-    have hb0 : g⁻¹ * b * g ∈ hsB z s := mem_map_conj_iff.mp hb
+    have hb0 : g⁻¹ * b * g ∈ hsB z s := mem_map_conj_iff'.mp hb
     have e := M.mul_self_of_mem_hsB hb0
     calc b * b = g * (g⁻¹ * b * g * (g⁻¹ * b * g)) * g⁻¹ := by group
       _ = 1 := by rw [e]; group
@@ -322,7 +325,7 @@ theorem conj_z_of_kleinS [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   have htw : (t : G) = M.Φ w * b := by
     rw [hw, Subgroup.coe_mul, Subgroup.coe_inv]
     group
-  have hb0 : g⁻¹ * b * g ∈ hsB z s := mem_map_conj_iff.mp hbB'
+  have hb0 : g⁻¹ * b * g ∈ hsB z s := mem_map_conj_iff'.mp hbB'
   have hb2 : (b : G) * b = 1 := by
     have e := M.mul_self_of_mem_hsB hb0
     calc (b : G) * b = g * (g⁻¹ * b * g * (g⁻¹ * b * g)) * g⁻¹ := by group
@@ -337,7 +340,7 @@ theorem conj_z_of_kleinS [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
       _ = 1 := by rw [← htw, htt, hb2]; group
   have hwfix : actS6 (M.π t) w = w := by
     calc actS6 (M.π t) w = (w + actS6 (M.π t) w) + w := by
-          rw [add_comm w (actS6 (M.π t) w), add_assoc, spV_add_self, add_zero]
+          rw [add_comm w (actS6 (M.π t) w), add_assoc, GH74.QTGen4.Ku.A6.add_self_sp, add_zero]
       _ = w := by rw [hsum, zero_add]
   obtain ⟨v, hv⟩ := hfib w hwfix
   have hcb : M.Φ v * b * (M.Φ v)⁻¹ = t := by

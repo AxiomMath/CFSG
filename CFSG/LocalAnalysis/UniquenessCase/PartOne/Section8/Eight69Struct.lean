@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight69R874
 public import CFSG.Blueprint.LieModelAPI
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore_2
 
 public section
 
@@ -20,20 +21,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data Bar2 IsSL3 IsSU3)
 theorem r873M3_of_r873Mod {G : Type} [Group G] [Finite G] {D : Data G} (h : R873Mod D) :
     R873M3 D :=
   fun L X H hmin => (h L X H hmin).1
-
-private theorem r873s52_pCoreOf_le_pCoreOf_of_isSubnormal {G : Type} [Group G] {A B : Subgroup G}
-    (h : IsSubnormal A B) : pCoreOf 2 A ≤ pCoreOf 2 B := by
-  induction h with
-  | refl => exact le_rfl
-  | @step H M K hle hN _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H).trans hle) ?_
-      (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
-    intro m hm
-    have hmH : m ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN hm
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H hmH
 
 private theorem r873s52_pCoreOf_le_pCoreOf_of_eq_sup {G : Type} [Group G] {L X : Subgroup G}
     (hXL : X ≤ L) (hXO : X ⊔ pCoreOf 2 L = L) : pCoreOf 2 X ≤ pCoreOf 2 L := by
@@ -110,30 +97,6 @@ private noncomputable def r873s58_bar2_equiv {G : Type} [Group G] [Finite G] {X 
     (h : CFSG.pCore 2 ↥X = ⊥) : Bar2 X ≃* ↥X :=
   (QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot
 
-private theorem r873s58_isQuasisimple_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hperf, hsimple⟩ := h
-  refine ⟨?_, ?_⟩
-  · have h1 : (commutator A).map e.toMonoidHom = commutator B := by
-      rw [commutator_def, commutator_def, Subgroup.map_commutator,
-        Subgroup.map_top_of_surjective _ e.surjective]
-    rw [← h1, hperf]
-    exact Subgroup.map_top_of_surjective _ e.surjective
-  · have hc : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-      Subgroup.map_center_eq e
-    have := hsimple
-    exact (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e hc).symm.isSimpleGroup
-
-private theorem r873s58_isSL3_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {f : ℕ}
-    (h : IsSL3 A f) : IsSL3 B f :=
-  ⟨r873s58_isQuasisimple_of_mulEquiv e h.1,
-    CFSG.Blueprint.LieModel.quotient_center_of_mulEquiv e h.2⟩
-
-private theorem r873s58_isSU3_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {f : ℕ}
-    (h : IsSU3 A f) : IsSU3 B f :=
-  ⟨r873s58_isQuasisimple_of_mulEquiv e h.1,
-    CFSG.Blueprint.LieModel.quotient_center_of_mulEquiv e h.2⟩
-
 theorem r873_of_r873Mod {G : Type} [Group G] [Finite G] {D : Data G} (hMod : R873Mod D)
     (hO2 : R875O2HM D) : R873 D := by
   intro L X H hmin
@@ -141,7 +104,7 @@ theorem r873_of_r873Mod {G : Type} [Group G] [Finite G] {D : Data G} (hMod : R87
   have e : Bar2 X ≃* ↥X := r873s58_bar2_equiv (r873s58_pCore_eq_bot hbot)
   refine ⟨?_, hbot⟩
   rcases (hMod L X H hmin).2 with hSL | hSU
-  · exact Or.inl (r873s58_isSL3_of_mulEquiv e hSL)
-  · exact Or.inr (r873s58_isSU3_of_mulEquiv e hSU)
+  · exact Or.inl (PartTwo.Inputs1719.isSL3_of_mulEquiv e hSL)
+  · exact Or.inr (UC22.uc22p20p_isSU3_of_mulEquiv e hSU)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

@@ -13,6 +13,7 @@ import CFSG.LieType.SeitzGeneration.OrthCubeBlocks
 import CFSG.LieType.SeitzGeneration.OrthExLift
 import CFSG.RankThree.PartOne.CTP.SeitzLinear
 import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

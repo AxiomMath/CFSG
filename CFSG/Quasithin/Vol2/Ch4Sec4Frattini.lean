@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.Ordering
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.GroupTheory.SolvableHallNodes
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -42,74 +45,6 @@ theorem coe_sup_of_mul_comm {A B : Subgroup G}
   · rintro _ ⟨a, ha, b, hb, rfl⟩
     exact Subgroup.mul_mem_sup ha hb
 
-theorem commutator_sup_le_sup {Y Z N : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (N : Set G)) (hZ : Z ≤ Subgroup.normalizer (N : Set G)) :
-    ⁅Y ⊔ N, Z⁆ ≤ ⁅Y, Z⁆ ⊔ N := by
-  rw [Subgroup.commutator_le]
-  intro w hw z hz
-  have hw' : w ∈ (Y : Set G) * (N : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right Y N hY]
-    exact hw
-  obtain ⟨y, hy, c, hc, rfl⟩ := hw'
-  have hcz : ⁅c, z⁆ ∈ N := by
-    rw [commutatorElement_def]
-    have : z * c⁻¹ * z⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hZ hz) _).mp (inv_mem hc)
-    simpa [mul_assoc] using N.mul_mem hc this
-  have hycz : y * ⁅c, z⁆ * y⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hY hy) _).mp hcz
-  rw [show ⁅y * c, z⁆ = (y * ⁅c, z⁆ * y⁻¹) * ⁅y, z⁆ by simp only [commutatorElement_def]; group]
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hycz)
-    (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hy hz))
-
-theorem commutator_sup_sup_le {H N : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (N : Set G)) : ⁅H ⊔ N, H ⊔ N⁆ ≤ ⁅H, H⁆ ⊔ N := by
-  have hHN : H ⊔ N ≤ Subgroup.normalizer (N : Set G) := sup_le hH Subgroup.le_normalizer
-  calc ⁅H ⊔ N, H ⊔ N⁆ ≤ ⁅H, H ⊔ N⁆ ⊔ N := commutator_sup_le_sup hH hHN
-    _ ≤ (⁅H, H⁆ ⊔ N) ⊔ N := by
-        refine sup_le_sup_right ?_ N
-        rw [Subgroup.commutator_comm H (H ⊔ N)]
-        exact commutator_sup_le_sup hH hH
-    _ = ⁅H, H⁆ ⊔ N := by rw [sup_assoc, sup_idem]
-
-theorem le_normalizer_of_commutator_le_self {X B : Subgroup G} (h : ⁅X, B⁆ ≤ X) :
-    B ≤ Subgroup.normalizer (X : Set G) := by
-  have key : ∀ b ∈ B, ∀ x ∈ X, b * x * b⁻¹ ∈ X := by
-    intro b hb x hx
-    have h1 : ⁅x, b⁆ ∈ X := h (Subgroup.commutator_mem_commutator hx hb)
-    have h2 : b * x * b⁻¹ = ⁅x, b⁆⁻¹ * x := by
-      rw [commutatorElement_def]
-      group
-    rw [h2]
-    exact X.mul_mem (X.inv_mem h1) hx
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key b hb x, fun hx => ?_⟩
-  have h3 := key b⁻¹ (B.inv_mem hb) _ hx
-  have h4 : b⁻¹ * (b * x * b⁻¹) * b⁻¹⁻¹ = x := by group
-  rw [h4] at h3
-  exact h3
-
-theorem conjClosure_perfect {L T : Subgroup G} (hL : ⁅L, L⁆ = L) :
-    ⁅conjClosure L T, conjClosure L T⁆ = conjClosure L T := by
-  refine le_antisymm (A3.commutator_self_le _) (conjClosure_le fun t ht l hl => ?_)
-  have hKC : L.map (MulAut.conj t).toMonoidHom ≤ conjClosure L T := by
-    rintro _ ⟨l', hl', rfl⟩
-    exact mem_conjClosure ht hl'
-  have hKp : ⁅L.map (MulAut.conj t).toMonoidHom, L.map (MulAut.conj t).toMonoidHom⁆ =
-      L.map (MulAut.conj t).toMonoidHom := by
-    rw [← Subgroup.map_commutator, hL]
-  have hmem : t * l * t⁻¹ ∈ L.map (MulAut.conj t).toMonoidHom := ⟨l, hl, rfl⟩
-  rw [← hKp] at hmem
-  exact Subgroup.commutator_mono hKC hKC hmem
-
-theorem inf_eq_bot_of_isPGroup_two_of_odd [Finite G] {Q K : Subgroup G} (hQ : IsPGroup 2 ↥Q)
-    (hK : Odd (Nat.card K)) : Q ⊓ K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hQ
-  refine disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard ?_)
-  rw [hk]
-  exact Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hK)
-
 theorem exists_mul_mem_normalizer [Finite G] {Q B : Subgroup G} (hQ : IsPGroup 2 ↥Q)
     (hB : Odd (Nat.card B)) (hBQ : B ≤ Subgroup.normalizer (Q : Set G)) {m : G}
     (hmQ : m ∈ Subgroup.normalizer (Q : Set G))
@@ -118,9 +53,9 @@ theorem exists_mul_mem_normalizer [Finite G] {Q B : Subgroup G} (hQ : IsPGroup 2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcardBm : Nat.card (B.map (MulAut.conj m).toMonoidHom) = Nat.card B :=
     Subgroup.card_map_of_injective (MulAut.conj m).injective
-  have hQB : Q ⊓ B = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hQ hB
+  have hQB : Q ⊓ B = ⊥ := inf_eq_bot_of_two hQ hB
   have hQBm : Q ⊓ B.map (MulAut.conj m).toMonoidHom = ⊥ :=
-    inf_eq_bot_of_isPGroup_two_of_odd hQ (hcardBm ▸ hB)
+    inf_eq_bot_of_two hQ (hcardBm ▸ hB)
   have hQU : Q ≤ B ⊔ Q := le_sup_right
   have hBU : B ≤ B ⊔ Q := le_sup_left
   have hUQ : B ⊔ Q ≤ Subgroup.normalizer (Q : Set G) := sup_le hBQ Subgroup.le_normalizer
@@ -217,7 +152,7 @@ theorem le_inf_centralizer_sup [Finite G] {X Q B : Subgroup G} (hQ : IsPGroup 2 
     exact (B ⊔ Q).mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hb)
   obtain ⟨q, hq, hqm⟩ := exists_mul_mem_normalizer hQ hB hBQ (hXQ hm) hmB
   have hqmX : q * m ∈ X := X.mul_mem (hQX hq) hm
-  have hQB : Q ⊓ B = ⊥ := inf_eq_bot_of_isPGroup_two_of_odd hQ hB
+  have hQB : Q ⊓ B = ⊥ := inf_eq_bot_of_two hQ hB
   have hqmC : q * m ∈ Subgroup.centralizer (B : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro b hb

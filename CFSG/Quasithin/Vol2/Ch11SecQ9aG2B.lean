@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aG2A
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aShC
 public import CFSG.LieType.Simplicity.Exceptional
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -21,7 +22,7 @@ theorem dInf_map_ne_bot {Q G : Type} [Group Q] [Finite Q] [Group G] (ψ : G ≃*
   apply hM
   have hs : Group.IsSolvable ↥(M.map ψ.toMonoidHom) := by
     rw [isSolvable_iff_perfectCore_eq_bot,
-      ← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore]
+      ← QuasithinUnique.A5.Kc3G2.dInf_eq_perfectCore']
     exact h
   exact Group.isSolvable_of_isSolvable_injective
     (f := (M.equivMapOfInjective ψ.toMonoidHom ψ.injective).toMonoidHom) (MulEquiv.injective _)

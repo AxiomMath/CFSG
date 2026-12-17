@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -81,21 +83,11 @@ theorem kdsE_eq_one {a : K} (ha : a ^ 3 = 1) {x : Matrix (Fin 3) (Fin 3) K} (hx 
     _ = a ^ 2 • kdsE a x := kdsE_eigen ha hx
     _ = a ^ 2 • 1 := by rw [h]
 
-theorem kds_three_ne_zero {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : (3 : K) ≠ 0 := by
-  intro h3
-  apply hω1
-  have h : (ω - 1) ^ 3 = 0 := by linear_combination hω3 + (ω - ω ^ 2) * h3
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-
-theorem kds_quad {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) : ω ^ 2 + ω + 1 = 0 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination hω3
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hω1)
-
 theorem kds_exists_two {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) {x : Matrix (Fin 3) (Fin 3) K}
     (hx : x ^ 3 = 1) (hns : ∀ c : K, x ≠ c • (1 : Matrix (Fin 3) (Fin 3) K)) :
     ∃ a b : K, (a = 1 ∨ a = ω ∨ a = ω ^ 2) ∧ (b = 1 ∨ b = ω ∨ b = ω ^ 2) ∧ a ≠ b ∧
       kdsE a x ≠ 0 ∧ kdsE b x ≠ 0 := by
-  have h3 := kds_three_ne_zero hω3 hω1
+  have h3 := twThree_ne_zero hω3 hω1
   have hq := kds_quad hω3 hω1
   have hsum := kdsE_sum hq h3 x
   have hω23 : (ω ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
@@ -287,7 +279,7 @@ theorem kds_odd_matrix {ω : K} (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) (h2 : (2 :
     (hns : ∀ c : K, x ≠ c • (1 : Matrix (Fin 3) (Fin 3) K)) :
     ∃ t : Matrix (Fin 3) (Fin 3) K, t * t = 1 ∧ t ≠ 1 ∧ t.det = 1 ∧ x * t = t * x ∧
       ∀ σ : K →+* K, σ ω = ω ^ 2 → (x.map σ)ᵀ = x ^ 2 → (t.map σ)ᵀ = t := by
-  have h3 := kds_three_ne_zero hω3 hω1
+  have h3 := twThree_ne_zero hω3 hω1
   obtain ⟨a, b, ha, -, -, hEa, -⟩ := kds_exists_two hω3 hω1 hx hns
   have hω23 : (ω ^ 2) ^ 3 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
   have ha3 : a ^ 3 = 1 := by

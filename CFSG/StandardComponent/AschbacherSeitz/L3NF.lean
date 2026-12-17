@@ -3,6 +3,10 @@ module
 public import CFSG.StandardComponent.AschbacherSeitz.BenderNF
 public import CFSG.StandardComponent.AschbacherSeitz.SpClassical
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Open
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
 
 public noncomputable section
 
@@ -34,7 +38,7 @@ theorem l3_part_one_of_foundationNF (h3 : AS76b.Section3Config) (h32 : AS76b.Lem
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
   have : Group.IsPerfect (SL2 K) := isPerfect_SL2 h4K
-  have : IsSimpleGroup (SL2 K) := RankTwoHypIIL3.isSimpleGroup_SL2 h4K
+  have : IsSimpleGroup (SL2 K) := isSimpleGroup_SL_two_of_charTwo h4K
   let e : ↥A ⧸ center ↥A ≃* projectiveSL 3 K :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))
@@ -45,11 +49,11 @@ theorem l3_part_one_of_foundationNF (h3 : AS76b.Section3Config) (h32 : AS76b.Lem
   have hA31 : AS76b.Hyp31 A := ⟨hA, RankTwoHypIIL3.hypII_L3 hA.1.1 hm hQ, hO,
     lt_of_lt_of_le one_lt_two hH.rank, hH.not_normal⟩
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rw [card_inf_centralizer_eq]
+    rw [card_inf_centralizer_eq_card_center]
     exact odd_card_center_of_psl3 hA.1.1 hm hQ
   have hKey := odd_card_inf_rightConjugate_centralizer hA hψ hZ (h32 G A hA31) hm hK
   obtain ⟨g, hg, R, T, hR, hT, hTN, hRN, hTR, -, -⟩ := h3 G A hA31
-  have htight := AS76b.tightlyEmbedded_centralizer hA
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hR htight.1
   have hT1 : T ≠ ⊥ :=
     AS76b.isSylowOf_ne_bot_of_even hT (by rw [rightConjugate_card]; exact htight.1)

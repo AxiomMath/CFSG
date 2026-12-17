@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Coord
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Lift
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRelA5Marked
+import CFSG.Mathlib.Data.ZMod.Defs
 
 @[expose] public section
 
@@ -80,12 +81,6 @@ theorem mul_inv_mem_center_of_conj_eq {G : Type} [Group G] {u v : G}
   simp only [MulAut.conj_apply] at h1
   calc y * (u * v⁻¹) = (u * (v⁻¹ * y * v) * u⁻¹) * (u * v⁻¹) := by rw [h1]; group
     _ = u * v⁻¹ * y := by group
-
-theorem pow_prime_eq_one {p : ℕ} (f : Fin 3 → Multiplicative (ZMod p)) : f ^ p = 1 := by
-  funext i
-  rw [Pi.pow_apply, Pi.one_apply]
-  apply toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 theorem ggTorusTorData_of_relA5Model {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : Odd m)
     {L' H : Type} [Group L'] [Group H] [Finite H]

@@ -17,7 +17,7 @@ include S
 
 theorem e1_mem_T0e : S.e1 ∈ S.T0e :=
   ⟨S.V_le_T S.e1_mem_V, Subgroup.mem_centralizer_singleton_iff.mpr
-    (B2F.isElemAbelian_comm S.elemAbelian_V S.e1_mem_V S.e2_mem_V)⟩
+    (LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V S.e1_mem_V S.e2_mem_V)⟩
 
 end Setting
 

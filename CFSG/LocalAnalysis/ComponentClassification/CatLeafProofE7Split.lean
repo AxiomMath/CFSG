@@ -70,7 +70,7 @@ theorem orbitGroup_eq_map_pairSpan
       rootSL2 τ (frobeniusFixedField k p D.e) β A ∈
         pairSpan τ (frobeniusFixedField k p D.e) D.simpleRootsJ := fun β hβ A => by
     refine Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβ ?_)
-    rw [← range_rootSL2_of_isRoot (hroot β hβ)]
+    rw [← ExcSelector.range_rootSL2_eq (hroot β hβ)]
     exact ⟨A, rfl⟩
   apply le_antisymm
   · refine (Subgroup.closure_le _).2 ?_
@@ -89,7 +89,7 @@ theorem orbitGroup_eq_map_pairSpan
       rfl
   · rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun β hβ => ?_
-    rw [← range_rootSL2_of_isRoot (hroot β hβ)]
+    rw [← ExcSelector.range_rootSL2_eq (hroot β hβ)]
     obtain ⟨hOβ, h1, hr⟩ := hO β hβ
     refine range_le_of_uSL_vSL _ (fun c => ?_) (fun c => ?_)
     · have hc : (c : k) ∈ D.orbitField {β} := (hfield _ h1 c).2 c.2

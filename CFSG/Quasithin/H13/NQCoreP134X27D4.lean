@@ -40,7 +40,7 @@ theorem le_graphFixedRootBorel_of_card_eq_pow
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hK3
   have hσ : Function.Surjective σ.toRingHom := σ.surjective
-  obtain ⟨b, hQb⟩ := D4.exists_le_graphFixedParabolic_singleton σ hBQ hQC hQ
+  obtain ⟨b, hQb⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.ParrottLeviExc.Tri.exists_le_graphFixedParabolic_singleton σ hBQ hQC hQ
   have hHb := hHQ.trans hQb
   have hUrel : (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).relIndex H = p ^ a := by
     have h := Subgroup.relIndex_mul_card (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom) H

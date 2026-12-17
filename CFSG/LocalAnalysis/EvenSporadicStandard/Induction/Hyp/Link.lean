@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Prelim
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Standard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -25,7 +28,7 @@ theorem not_solStd_fStarSimple {Y : Type} [Group Y] [Finite Y] {N' : Subgroup Y}
     rw [mem_center_iff]
     intro g
     exact Subtype.ext (mem_centralizer_iff.1 htC g g.2)
-  rw [center_eq_bot_of_simple hN.isSimpleGroup hN.nonabelian, Subgroup.mem_bot] at hz
+  rw [center_eq_bot_of_simple' hN.isSimpleGroup hN.nonabelian, Subgroup.mem_bot] at hz
   have h1 : t = 1 := congrArg Subtype.val hz
   rw [h1, orderOf_one] at ht2
   omega
@@ -42,7 +45,7 @@ theorem link5b_setup {P Q : Subgroup H}
     s ∈ normalizer (Q : Set H) ∧ P ≤ Q ∧ s ^ 2 ∈ centralizer (Q : Set H) ∧
       s ∈ centralizer (P : Set H) ∧ s ∉ centralizer (Q : Set H) := by
   have hs : s ∈ normalizer (Q : Set H) :=
-    Solomon78.mem_normalizer_iff_map_conj_eq.2 h5b.1.symm
+    sz32b_mem_normalizer_iff_map.2 h5b.1.symm
   have hPQ : P ≤ Q := by
     have := hincl
     rw [← h5b.1, sup_idem] at this
@@ -50,7 +53,7 @@ theorem link5b_setup {P Q : Subgroup H}
   have hTQ : T ≤ centralizer (Q : Set H) := fun t ht =>
     mem_centralizer_iff.2 fun q hq => (mem_centralizer_iff.1 (hQc.1 hq) t ht).symm
   have hsP : s ∈ centralizer (P : Set H) := mem_centralizer_iff.2 fun p hp =>
-    (mem_centralizer_iff.1 (hPc.1 hp) s (mem_sup_right (mem_zpowers s))).symm
+    (mem_centralizer_iff.1 (hPc.1 hp) s (Subgroup.mem_sup_right (mem_zpowers s))).symm
   refine ⟨hs, hPQ, hTQ hsT, hsP, ?_⟩
   intro hsc
   have hQle : Q ≤ centralizer ((T ⊔ zpowers s : Subgroup H) : Set H) := by
@@ -66,7 +69,7 @@ theorem link5b_setup {P Q : Subgroup H}
       intro x hx
       exact mem_centralizer_iff.2 fun t ht => (mem_centralizer_iff.1 hx t
         ((le_sup_left : T ≤ T ⊔ zpowers s) ht)))
-  exact not_forall_commute_of_isQuasisimple hPq fun a ha b hb =>
+  exact GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hPq fun a ha b hb =>
     hPc.commute_of_ne hQc' hPne a ha b (hPQ hb)
 
 omit [Finite H] in

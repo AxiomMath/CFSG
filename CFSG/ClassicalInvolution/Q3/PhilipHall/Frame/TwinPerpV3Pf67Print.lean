@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWBridge
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEWCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

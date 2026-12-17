@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Open.SignalizerFunctorDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -36,7 +40,7 @@ theorem factorization_two_pow_sub_one_of_odd {x k : ℕ} (hx : Odd x) (hk : Odd 
   have hfac : g.factorization 2 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (Odd.not_two_dvd_nat hoddg)
   have hx1' : x - 1 ≠ 0 := by omega
-  rw [hprod, Nat.factorization_mul hx1' hg0, Finsupp.add_apply, hfac, add_zero]
+  rw [hprod, Nat.factorization_mul hx1' hg0, add_apply, hfac, add_zero]
 
 theorem factorization_two_pow_add_one_of_odd {x k : ℕ} (hx : Odd x) (hk : Odd k) :
     (x ^ k + 1).factorization 2 = (x + 1).factorization 2 := by
@@ -71,7 +75,7 @@ theorem factorization_two_pow_add_one_of_odd {x k : ℕ} (hx : Odd x) (hk : Odd 
       (x - 1).factorization 2 + (x + 1).factorization 2 := by
     have h := hsub1
     rw [hsq1, hsq2, Nat.factorization_mul hA0 hB0, Nat.factorization_mul hC0 hD0,
-      Finsupp.add_apply, Finsupp.add_apply] at h
+      add_apply, add_apply] at h
     exact h
   have hAC : (x ^ k - 1).factorization 2 = (x - 1).factorization 2 := hsub2
   omega
@@ -85,7 +89,7 @@ private theorem V2Eq.mul {a b a' b' : ℕ} (h : V2Eq a a') (h' : V2Eq b b') :
   obtain ⟨hb, hb', hfb⟩ := h'
   refine ⟨mul_ne_zero ha hb, mul_ne_zero ha' hb', ?_⟩
   rw [Nat.factorization_mul ha hb, Nat.factorization_mul ha' hb']
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   omega
 
 private theorem V2Eq.one : V2Eq 1 1 := ⟨one_ne_zero, one_ne_zero, rfl⟩
@@ -103,11 +107,6 @@ private theorem V2Eq.of_odd {a b : ℕ} (ha : Odd a) (hb : Odd b) : V2Eq a b := 
   refine ⟨ha.pos.ne', hb.pos.ne', ?_⟩
   rw [Nat.factorization_eq_zero_of_not_dvd (Odd.not_two_dvd_nat ha),
       Nat.factorization_eq_zero_of_not_dvd (Odd.not_two_dvd_nat hb)]
-
-private theorem three_le_pow {y p : ℕ} (hy3 : 3 ≤ y) (hp : 1 ≤ p) : 3 ≤ y ^ p :=
-  calc 3 ≤ y := hy3
-    _ = y ^ 1 := (pow_one y).symm
-    _ ≤ y ^ p := Nat.pow_le_pow_right (by omega) hp
 
 private theorem V2Eq.pow_sub_one {x p : ℕ} (hx : Odd x) (hx3 : 3 ≤ x) (hp : Odd p)
     {k : ℕ} (hk : 1 ≤ k) : V2Eq ((x ^ p) ^ k - 1) (x ^ k - 1) := by
@@ -326,23 +325,6 @@ private theorem V2Eq.divisor (t : CFSG.Open.StatedLieTag) (n : ℕ) {x p : ℕ}
     exact V2Eq.one
 
 
-private theorem toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    (((q : ℤ) ^ i - (-1 : ℤ) ^ i)).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  rw [show ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) by
-    rw [Nat.cast_sub (Nat.one_le_pow i q hq)]
-    push_cast
-    ring]
-  exact Int.toNat_natCast _
-
-private theorem toNat_odd {q i : ℕ} (hi : Odd i) :
-    (((q : ℤ) ^ i - (-1 : ℤ) ^ i)).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow, sub_neg_eq_add]
-  rw [show ((q : ℤ) ^ i + 1) = ((q ^ i + 1 : ℕ) : ℤ) by
-    push_cast
-    ring]
-  exact Int.toNat_natCast _
-
 private theorem lieOrd_eq_num_div (t : CFSG.Open.StatedLieTag) (n : ℕ) (q : ℕ) (hq : Odd q)
     (hq3 : 3 ≤ q)
     (hn : (t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaOdd) → 1 ≤ n)
@@ -433,7 +415,7 @@ private theorem lieOrderDivisor_dvd_numerator (t : CFSG.Open.StatedLieTag) (n : 
       simp only [lieOrderNumerator, lieOrderDivisor]
       refine Dvd.dvd.mul_left ?_ _
       refine (Nat.gcd_dvd_right _ _).trans
-        ((CFSG.EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q).trans ?_)
+        ((PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_)
       exact Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, hn2'⟩)
   | PSU =>
     have hn' := hn (Or.inr (Or.inl rfl))
@@ -446,21 +428,21 @@ private theorem lieOrderDivisor_dvd_numerator (t : CFSG.Open.StatedLieTag) (n : 
       simp only [lieOrderNumerator, lieOrderDivisor]
       refine Dvd.dvd.mul_left ?_ _
       refine (Nat.gcd_dvd_right _ _).trans
-        ((CFSG.EvenSmallLie.CatalogOrders.add_one_dvd_sq_sub_one q).trans ?_)
+        ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans ?_)
       exact Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, hn2'⟩)
   | PSp =>
     have hn' := hn (Or.inr (Or.inr (Or.inl rfl)))
     simp only [lieOrderNumerator, lieOrderDivisor]
     refine Dvd.dvd.mul_left ?_ _
     refine (Nat.gcd_dvd_right _ _).trans
-      ((CFSG.EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q).trans ?_)
+      ((PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans ?_)
     exact Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, hn'⟩)
   | POmegaOdd =>
     have hn' := hn (Or.inr (Or.inr (Or.inr rfl)))
     simp only [lieOrderNumerator, lieOrderDivisor]
     refine Dvd.dvd.mul_left ?_ _
     have hfac : 2 ∣ q ^ (2 * 1) - 1 := by
-      simpa using h2.trans (CFSG.EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q)
+      simpa using h2.trans (PartOne.Theorem82E3.pred_dvd_sq_sub_one q)
     exact hfac.trans (Finset.dvd_prod_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl, hn'⟩))
   | POmegaPlus =>
     simp only [lieOrderNumerator, lieOrderDivisor]
@@ -473,19 +455,19 @@ private theorem lieOrderDivisor_dvd_numerator (t : CFSG.Open.StatedLieTag) (n : 
       simp only [lieOrderNumerator]
       exact dvd_mul_of_dvd_right dvd_rfl _
     exact (Nat.gcd_dvd_right _ _).trans
-      ((CFSG.EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q).trans hfac)
+      ((PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans hfac)
   | E7 =>
     have hfac : q ^ 2 - 1 ∣ lieOrderNumerator .E7 n q := by
       simp only [lieOrderNumerator]
       exact dvd_mul_of_dvd_right dvd_rfl _
     exact (Nat.gcd_dvd_right _ _).trans
-      ((CFSG.EvenSmallLie.CatalogOrders.sub_one_dvd_sq_sub_one q).trans hfac)
+      ((PartOne.Theorem82E3.pred_dvd_sq_sub_one q).trans hfac)
   | twistedE6 =>
     have hfac : q ^ 2 - 1 ∣ lieOrderNumerator .twistedE6 n q := by
       simp only [lieOrderNumerator]
       exact dvd_mul_of_dvd_right dvd_rfl _
     exact (Nat.gcd_dvd_right _ _).trans
-      ((CFSG.EvenSmallLie.CatalogOrders.add_one_dvd_sq_sub_one q).trans hfac)
+      ((RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q).trans hfac)
   | G2 => simp only [lieOrderNumerator, lieOrderDivisor]; exact one_dvd _
   | F4 => simp only [lieOrderNumerator, lieOrderDivisor]; exact one_dvd _
   | E8 => simp only [lieOrderNumerator, lieOrderDivisor]; exact one_dvd _

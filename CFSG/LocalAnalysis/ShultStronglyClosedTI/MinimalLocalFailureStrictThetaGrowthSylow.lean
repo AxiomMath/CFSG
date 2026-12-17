@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCorePrimeComplementGrowthSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -24,7 +26,7 @@ theorem sylow_in_characteristic_normalizer_of_prime_part_bound
   let : (X.subgroupOf Q).Characteristic := hXchar
   let T := Subgroup.normalizer (X : Set G) ⊓ J
   have hQN : Q ≤ Subgroup.normalizer (X : Set G) := by
-    have hh := primeComplementGrowth_normalizer_le_characteristic_image_normalizer
+    have hh := normalizer_le_normalizer_map_characteristic
       Q (X.subgroupOf Q)
     rw [Subgroup.map_subgroupOf_eq_of_le hXQ] at hh
     exact Subgroup.le_normalizer.trans hh
@@ -53,7 +55,7 @@ theorem sylow_of_characteristic_normalizer
     hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQJ).symm
   have hNQNX : Subgroup.normalizer (Q : Set G) ≤
       Subgroup.normalizer (X : Set G) := by
-    have hh := primeComplementGrowth_normalizer_le_characteristic_image_normalizer
+    have hh := normalizer_le_normalizer_map_characteristic
       Q (X.subgroupOf Q)
     rwa [Subgroup.map_subgroupOf_eq_of_le hXQ] at hh
   obtain ⟨P, hP⟩ := CFSG.OrderReductions.FixedPairSylow.sylow_of_normalizer_control

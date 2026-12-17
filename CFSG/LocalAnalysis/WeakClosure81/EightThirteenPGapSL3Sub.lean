@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapSl2Emb
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagData
 
 public section
 
@@ -84,12 +85,6 @@ private theorem wcgapsb_e12_corner (c : F) :
   rw [wcgapsb_cornerHom_coe]
   simpa only [wcgapsb_e12, coe_wMat] using wcgapsb_blkMat_e12 c
 
-private theorem wcgapsb_unitri_entries {A : Matrix.SpecialLinearGroup (Fin 3) F}
-    (hA : A ∈ unitriangular 3 F) :
-    A 0 0 = 1 ∧ A 1 1 = 1 ∧ A 2 2 = 1 ∧ A 1 0 = 0 ∧ A 2 0 = 0 ∧ A 2 1 = 0 :=
-  ⟨hA.2 0, hA.2 1, hA.2 2, hA.1 1 0 (by decide), hA.1 2 0 (by decide),
-    hA.1 2 1 (by decide)⟩
-
 private theorem wcgapsb_blkMat_unitri (u : Matrix.SpecialLinearGroup (Fin 2) F)
     (hu : u ∈ unitriangular 2 F) :
     wcgapsb_blkMat (u : Matrix (Fin 2) (Fin 2) F) = wM (u 0 1) := by
@@ -105,48 +100,13 @@ private theorem wcgapsb_cornerHom_eq_wMat (u : Matrix.SpecialLinearGroup (Fin 2)
   rw [wcgapsb_cornerHom_coe]
   exact wcgapsb_blkMat_unitri u hu
 
-private theorem wcgapsb_xMat_mem_unitriangular (a : F) : xMat a ∈ unitriangular 3 F := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · change xM a i j = 0
-    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp [xM]
-  · change xM a i i = 1
-    fin_cases i <;> simp [xM]
-
-private theorem wcgapsb_yMat_mem_unitriangular (b : F) : yMat b ∈ unitriangular 3 F := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · change yM b i j = 0
-    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp [yM]
-  · change yM b i i = 1
-    fin_cases i <;> simp [yM]
-
-private theorem wcgapsb_wMat_mem_unitriangular (c : F) : wMat c ∈ unitriangular 3 F := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · change wM c i j = 0
-    fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | simp [wM]
-  · change wM c i i = 1
-    fin_cases i <;> simp [wM]
-
-private theorem wcgapsb_wMat_mem_centralizer (c : F) :
-    wMat c ∈ centralizer (unitriangular 3 F :
-      Set (Matrix.SpecialLinearGroup (Fin 3) F)) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro A hA
-  obtain ⟨h00, h11, h22, h10, h20, h21⟩ := wcgapsb_unitri_entries hA
-  apply Subtype.ext
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [wMat, wM, Matrix.mul_apply, Fin.sum_univ_three, h00, h11, h22, h10, h20,
-      h21]
-  ring
-
 private theorem wcgapsb_mem_inf_center_entries {A : Matrix.SpecialLinearGroup (Fin 3) F}
     (hA : A ∈ unitriangular 3 F ⊓ centralizer (unitriangular 3 F :
       Set (Matrix.SpecialLinearGroup (Fin 3) F))) :
     A 0 1 = 0 ∧ A 1 2 = 0 := by
   obtain ⟨-, hAC⟩ := Subgroup.mem_inf.mp hA
-  have hx := Subgroup.mem_centralizer_iff.mp hAC (xMat 1) (wcgapsb_xMat_mem_unitriangular 1)
-  have hy := Subgroup.mem_centralizer_iff.mp hAC (yMat 1) (wcgapsb_yMat_mem_unitriangular 1)
+  have hx := Subgroup.mem_centralizer_iff.mp hAC (xMat 1) (SBd19F.xMat_mem_unitriangular 1)
+  have hy := Subgroup.mem_centralizer_iff.mp hAC (yMat 1) (SBd19F.yMat_mem_unitriangular 1)
   have h12 : A 1 2 = 0 := by
     have h := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 3) F =>
       (B : Matrix (Fin 3) (Fin 3) F) 0 2) hx
@@ -166,7 +126,7 @@ private theorem wcgapsb_mem_inf_center_eq_wMat {A : Matrix.SpecialLinearGroup (F
       Set (Matrix.SpecialLinearGroup (Fin 3) F))) :
     A = wMat (A 0 2) := by
   obtain ⟨h01, h12⟩ := wcgapsb_mem_inf_center_entries hA
-  obtain ⟨h00, h11, h22, h10, h20, h21⟩ := wcgapsb_unitri_entries (Subgroup.mem_inf.mp hA).1
+  obtain ⟨h00, h11, h22, h10, h20, h21⟩ := wcgapsp_unitri_entries (Subgroup.mem_inf.mp hA).1
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [wMat, wM, h01, h12, h00, h11, h22, h10, h20, h21]
@@ -182,8 +142,8 @@ private theorem wcgapsb_inf_centralizer_eq_map :
       wcgapsb_e12_corner (A 0 2)⟩
   · rintro A ⟨u, hu, rfl⟩
     rw [wcgapsb_cornerHom_eq_wMat u hu]
-    exact Subgroup.mem_inf.mpr ⟨wcgapsb_wMat_mem_unitriangular (u 0 1),
-      wcgapsb_wMat_mem_centralizer (u 0 1)⟩
+    exact Subgroup.mem_inf.mpr ⟨SBd19F.wMat_mem_unitriangular (u 0 1),
+      wcgapa2_wMat_mem_centralizer (u 0 1)⟩
 
 private theorem wcgapsb_slTwoDiag_mem_normalizer (l : Fˣ) :
     wcgapsb_cornerHom (slTwoDiag l) ∈ normalizer (unitriangular 3 F :

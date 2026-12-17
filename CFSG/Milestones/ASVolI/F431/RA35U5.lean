@@ -53,7 +53,7 @@ theorem burnsideF4r_U5_top_nonfused (hyp : HypF_4_31 .U5 f Gp M₁ M₂ β ε z)
   have hSeq : U.map ψ = S := burnsideF4j_eq_of_sylow_le hSsylB hUsylB.2.1 hSU hUsylB.1
   set V : Subgroup E := (Un.v5Y h).map ψ with hVdef
   have hVeq : V = ctr (pCoreOf 2 (Gp ⊓ M₂)) := by
-    rw [h2, burnsideF4j_pCoreOf_map ψ hψ, burnsideF4j_ctr_map ψ hψ, hVdef,
+    rw [h2, burnsideF4j_pCoreOf_map ψ hψ, burnsideF4jb_ctr_map ψ hψ, hVdef,
       Un.v5Y_eq_centerOf_pCoreOf]
     rfl
   have hVS : V ≤ S := by

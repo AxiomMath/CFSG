@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Prod32.LangDefs
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GH74.GLS.IVK.Statements.Sec32
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,67 +16,11 @@ open scoped commutatorElement
 
 section Generic
 
-theorem mem_sup_iff_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {g : G} :
-    g ∈ A ⊔ B ↔ ∃ x ∈ A, ∃ y ∈ B, x * y = g := by
-  constructor
-  · intro hg
-    let S : Subgroup G :=
-      { carrier := {g | ∃ x ∈ A, ∃ y ∈ B, x * y = g}
-        mul_mem' := by
-          rintro _ _ ⟨x, hx, y, hy, rfl⟩ ⟨x', hx', y', hy', rfl⟩
-          refine ⟨x * x', mul_mem hx hx', y * y', mul_mem hy hy', ?_⟩
-          have := h x' hx' y hy
-          calc x * x' * (y * y') = x * (x' * y) * y' := by simp only [mul_assoc]
-            _ = x * (y * x') * y' := by rw [this]
-            _ = x * y * (x' * y') := by simp only [mul_assoc]
-        one_mem' := ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-        inv_mem' := by
-          rintro _ ⟨x, hx, y, hy, rfl⟩
-          refine ⟨x⁻¹, inv_mem hx, y⁻¹, inv_mem hy, ?_⟩
-          have := h x⁻¹ (inv_mem hx) y⁻¹ (inv_mem hy)
-          rw [mul_inv_rev, this] }
-    have hle : A ⊔ B ≤ S := sup_le (fun x hx => ⟨x, hx, 1, one_mem _, mul_one x⟩)
-      (fun y hy => ⟨1, one_mem _, y, hy, one_mul y⟩)
-    exact hle hg
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact mul_mem (mem_sup_left hx) (mem_sup_right hy)
-
-theorem commutatorElement_mul_mul {G : Type*} [Group G] {k l u v : G}
-    (hu' : Commute u l) (hv : Commute v k) (huv : Commute u v) :
-    ⁅k * u, l * v⁆ = ⁅k, l⁆ := by
-  have h1 : u * l = l * u := hu'.eq
-  have h2 : v * k⁻¹ = k⁻¹ * v := (hv.inv_right).eq
-  have h3 : u * l * v * u⁻¹ = l * v := by
-    rw [h1, mul_assoc l u v, huv.eq, ← mul_assoc l v u, mul_assoc (l * v) u u⁻¹, mul_inv_cancel,
-      mul_one]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc k * u * (l * v) * (u⁻¹ * k⁻¹) * (v⁻¹ * l⁻¹)
-      = k * (u * l * v * u⁻¹) * k⁻¹ * v⁻¹ * l⁻¹ := by simp only [mul_assoc]
-    _ = k * (l * v) * k⁻¹ * v⁻¹ * l⁻¹ := by rw [h3]
-    _ = k * l * (v * k⁻¹) * v⁻¹ * l⁻¹ := by simp only [mul_assoc]
-    _ = k * l * (k⁻¹ * v) * v⁻¹ * l⁻¹ := by rw [h2]
-    _ = k * l * k⁻¹ * l⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-
-theorem layer_eq_top {M : Type*} [Group M] (hM : IsQuasisimple M) : layer M = ⊤ :=
-  eq_top_iff.mpr (CFSG.LocalCores.component_le_layer
-    (K := (⊤ : Subgroup M))
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hM,
-      Subgroup.IsSubnormal.top⟩)
-
 end Generic
 
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem mem_statedSL_iff_det (A : GL (Fin 2) F) :
-    A ∈ StatedSL 2 F ↔ (A : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
-theorem det_eq_one (y : SL2 F) :
-    ((y : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).det = 1 :=
-  (mem_statedSL_iff_det _).1 y.2
 
 theorem central_smul (y : SL2 F) (hy : ∀ x : SL2 F, x * y = y * x) :
     ∃ μ : F, μ * μ = 1 ∧
@@ -85,7 +31,7 @@ theorem central_smul (y : SL2 F) (hy : ∀ x : SL2 F, x * y = y * x) :
         (hy (specialLinearGroupEquivStatedSL 2 F b))
       simpa [specialLinearGroupEquivStatedSL_coe] using this.symm)
   refine ⟨μ, ?_, hμ⟩
-  have hdet := det_eq_one y
+  have hdet := LangC.det_sl y
   rw [hμ, Matrix.det_smul, Matrix.det_one] at hdet
   simpa [sq] using hdet
 
@@ -140,12 +86,6 @@ theorem cen_le_cen_sup₁ (K₁ K₂ : Subgroup H) (a : H) : cen K₁ a ≤ cen 
 theorem cen_le_cen_sup₂ (K₁ K₂ : Subgroup H) (a : H) : cen K₂ a ≤ cen (K₁ ⊔ K₂) a :=
   inf_le_inf_right _ le_sup_right
 
-theorem conj_comm_a {c x : H} (hc : c * a = a * c) (hx : x * a = a * x) :
-    (c * x * c⁻¹) * a = a * (c * x * c⁻¹) := by
-  have hac : Commute a c := hc.symm
-  have hax : Commute a x := hx.symm
-  exact (Commute.mul_right (Commute.mul_right hac hax) (Commute.inv_right hac)).symm.eq
-
 theorem symm (h : LangHyp K₁ K₂ z a e₁ e₂ σ₁ σ₂) : LangHyp K₂ K₁ z a e₂ e₁ σ₂ σ₁ where
   comm x hx y hy := (h.comm y hy x hx).symm
   inter := by rw [inf_comm]; exact h.inter
@@ -172,10 +112,6 @@ theorem z_mem : z ∈ K₁ ⊓ K₂ := by
 theorem z_mem₁ : z ∈ K₁ := (z_mem h).1
 
 theorem z_mem₂ : z ∈ K₂ := (z_mem h).2
-
-theorem z_sq : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [h.z_ord, pow_two] at this
 
 theorem z_ne_one : z ≠ 1 := by
   intro h1
@@ -319,7 +255,7 @@ theorem isQuasisimple_cen₁ {r : ℕ} (hr : 3 ≤ r) (hF₁ : Nat.card F₁ = r
 
 theorem eLayer_cen₁ {r : ℕ} (hr : 3 ≤ r) (hF₁ : Nat.card F₁ = r ^ 4) :
     ELayer (cen K₁ a) = cen K₁ a := by
-  rw [ELayer, layer_eq_top (isQuasisimple_cen₁ h hr hF₁), Subgroup.map_top,
+  rw [ELayer, WholeGroup.layer_eq_top_of_isQuasisimple (isQuasisimple_cen₁ h hr hF₁), Subgroup.map_top,
     Subgroup.range_subtype]
 
 theorem hasSL2Model_cen₁ {r : ℕ} (hF₁ : Nat.card F₁ = r ^ 4) :
@@ -343,16 +279,6 @@ variable {H : Type} [Group H] {K₁ K₂ : Subgroup H}
           simp only [mul_assoc]
       _ = p.1 * ((p.2 : H) * q.1) * q.2 := by rw [this]
       _ = (p.1 * p.2) * (q.1 * q.2) := by simp only [mul_assoc]
-
-theorem commutator_split (hc : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x) {k₁ l₁ k₂ l₂ : H}
-    (hk₁ : k₁ ∈ K₁) (hl₁ : l₁ ∈ K₁) (hk₂ : k₂ ∈ K₂) (hl₂ : l₂ ∈ K₂) :
-    ⁅k₁ * k₂, l₁ * l₂⁆ = ⁅k₁, l₁⁆ * ⁅k₂, l₂⁆ := by
-  have h1 := map_commutatorElement (mulHom hc) (⟨k₁, hk₁⟩, ⟨k₂, hk₂⟩) (⟨l₁, hl₁⟩, ⟨l₂, hl₂⟩)
-  have h2 : ⁅((⟨k₁, hk₁⟩ : ↥K₁), (⟨k₂, hk₂⟩ : ↥K₂)), ((⟨l₁, hl₁⟩ : ↥K₁), (⟨l₂, hl₂⟩ : ↥K₂))⁆ =
-      (⁅(⟨k₁, hk₁⟩ : ↥K₁), ⟨l₁, hl₁⟩⁆, ⁅(⟨k₂, hk₂⟩ : ↥K₂), ⟨l₂, hl₂⟩⁆) := by
-    simp [commutatorElement_def]
-  rw [h2] at h1
-  exact h1.symm
 
 end Comm
 

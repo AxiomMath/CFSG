@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151S9E
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +28,7 @@ theorem centMaxProp_of_sylow {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup Γ
   have hPg : P = S.map (MulAut.conj g).toMonoidHom :=
     (congrArg (fun T : Sylow 2 Γ => (T : Subgroup Γ)) hg).symm
   have hcen : centerOf P = (centerOf S).map (MulAut.conj g).toMonoidHom := by
-    rw [hPg, centerOf_map_equiv (MulAut.conj g)]
+    rw [hPg, R3c11.centerOf_map (MulAut.conj g)]
   have hW' : W.comap (MulAut.conj g).toMonoidHom ≤ centerOf S := by
     have h := Subgroup.comap_mono (f := (MulAut.conj g).toMonoidHom) (hcen ▸ hW)
     rwa [Subgroup.comap_map_eq_self_of_injective (MulAut.conj g).injective] at h
@@ -38,7 +40,7 @@ theorem centMaxProp_of_sylow {Γ : Type} [Group Γ] [Finite Γ] {S : Subgroup Γ
     apply hW0
     rw [← hWmap, h, Subgroup.map_bot]
   have h1 := isMaxSubgroupIn_map (MulAut.conj g) (hmax _ hW' hW0')
-  rw [← centralizer_map_equiv (MulAut.conj g), hWmap] at h1
+  rw [← fiCentralizer_map_mulEquiv (MulAut.conj g), hWmap] at h1
   exact h1
 
 end CFSG.Quasithin

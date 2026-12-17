@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingPencilCoords
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,34 +14,6 @@ open scoped commutatorElement
 
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem pencilB_card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A N : Subgroup G)
-    [N.Normal] :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) = Nat.card A * Nat.card N := by
-  have h1 := Subgroup.relIndex_mul_card (H := N) (K := A ⊔ N)
-  have h2 := Subgroup.relIndex_mul_card (H := N) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : N ≤ A ⊔ N)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-private theorem pencilB_card_sup_mul_card_inf {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := pencilB_card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ Y : Subgroup G, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 namespace U3RootCoords
 
@@ -90,7 +65,7 @@ theorem exists_bcoord
   have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
   have htt : t * t = 1 := by rw [← sq]; exact hR.t_sq
   have htU : t ∈ normalizer (U₁ : Set G) := hU.normalizer_le (Subgroup.le_normalizer
-    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from mem_sup_right (mem_zpowers t)))
+    (show t ∈ szT₁ L T ⊔ R₂ ⊔ zpowers t from Subgroup.mem_sup_right (mem_zpowers t)))
   have hRU : R₂ ≤ U₁ := le_sup_right.trans hU.le
   have hTU : szT₁ L T ≤ U₁ := le_sup_left.trans hU.le
   have hUR : ∀ x ∈ U₁, ∀ r ∈ R₂, x * r = r * x := fun x hx r hr =>
@@ -157,7 +132,7 @@ theorem exists_bcoord
     have hY := hdpowU i y hy
     have e : d ^ i * (x * y) * (d ^ i)⁻¹ =
         (d ^ i * x * (d ^ i)⁻¹) * (d ^ i * y * (d ^ i)⁻¹) := by group
-    rw [e, SplitComm.mul_left_eq (hUR _ hX _ (hcomR _ hY _ hx₁U)).symm
+    rw [e, mul_left_eq (hUR _ hX _ (hcomR _ hY _ hx₁U)).symm
       (hR.comm _ (hcomR _ hY _ hx₁U) _ (hcomR _ hX _ hx₁U)),
       hP.chi₂_mul _ (hcomR _ hX _ hx₁U) _ (hcomR _ hY _ hx₁U)]
     ring
@@ -183,7 +158,7 @@ theorem exists_bcoord
         congr 1
         have : 1 ≤ 2 ^ f := Nat.one_le_two_pow
         omega
-      rw [e, SplitComm.mul_right_of_commute hcomm', hP.chi₂_of_mem_szA₁ _ hA,
+      rw [e, commutator_mul_left_of_commute hcomm', hP.chi₂_of_mem_szA₁ _ hA,
         hc.v_commutator hY hx₁T, hx₁u, map_one, mul_one, one_mul, hdpowu i y hy, map_mul,
         map_pow, hσ μ, hμq']
       linear_combination ((μ ^ (2 ^ f - 1)) ^ i * σ (u y) - u y) * hinv - u y * h2
@@ -272,7 +247,7 @@ theorem exists_bcoord
         rw [hbot] at hm
         exact (AddSubgroup.mem_bot).mp hm)
       have hcard := Subgroup.card_le_of_le hle
-      have hprod := pencilB_card_sup_mul_card_inf (A := R₂) (B := szT₁ L T) hR.T₁_le_normalizer
+      have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := R₂) (B := szT₁ L T) hR.T₁_le_normalizer
       obtain ⟨hT₁card, hA₁card, -⟩ := h.facts_of_card_sylow hS2
       rw [sup_comm, inf_comm, hR.inf, hR.card, hT₁card, hA₁card] at hprod
       rw [hU.card] at hcard

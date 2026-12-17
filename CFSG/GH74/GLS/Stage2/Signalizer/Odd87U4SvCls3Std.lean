@@ -70,7 +70,7 @@ theorem U4Frame.exists_homs [Finite K] (fr : U4Frame h A E d) (hA : A ∈ hypUni
   have hodd : Odd (Nat.card h.fixedField) := by
     rw [h.card_fixedField]
     exact (h.prime.odd_of_ne_two hp).pow
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp
+  have h2K : (2 : K) ≠ 0 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hreal : ∀ (Y : SL(2, h.fixedField) →* Matrix (Fin 3) (Fin 3) K),
       (∀ S, ∃ M : Matrix (Fin 3) (Fin 3) h.fixedField, Y S = M.map h.fixedField.subtype) →
       ∀ S, (Y S).map h.bar = Y S := by

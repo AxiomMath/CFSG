@@ -1,7 +1,16 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4FusYCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step47
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import Certificates.Kernel.LocalComp.FusYCheck
+import Certificates.Kernel.LocalComp.HeAutCheck
+import Certificates.Kernel.LocalComp.Q47Check
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4FusYTests
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -120,12 +129,12 @@ theorem isSylowOf_sup_zpowers {Q M : Subgroup G} {e : G} (hQM : Q ≤ M)
       exact hT.le ht
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ heM] at htW
     obtain ⟨x, hx, m, hm, rfl⟩ := htW
-    have hxT : x ∈ T := hPT (mem_sup_right hx)
+    have hxT : x ∈ T := hPT (Subgroup.mem_sup_right hx)
     have hmT : m ∈ T := by
       have := T.mul_mem (T.inv_mem hxT) ht
       rwa [inv_mul_cancel_left] at this
     have hmQ : m ∈ Q := hTM ▸ ⟨hmT, hm⟩
-    exact mul_mem (mem_sup_right hx) (mem_sup_left hmQ)
+    exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hmQ)
   rw [← le_antisymm hTP hPT]
   exact hT
 
@@ -143,7 +152,7 @@ theorem exists_conj_mul_z (hQ : Sec4Q G A R g E F S₁ Q z) {x : G} (hx : x ∈ 
   push Not at hxc
   obtain ⟨q, hq, hqx⟩ := hxc
   refine ⟨q, hq, ?_⟩
-  rcases eq_one_or_eq_of_mem_zpowers hQ.order_z (hQ.commutator_mem hq hx) with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hQ.order_z (hQ.commutator_mem hq hx) with h | h
   · exact absurd (by rw [← mul_inv_eq_one, ← h]; group) hqx
   · have hzc : x * z = z * x := mem_centralizer_iff.mp hQ.z_mem_centerIn_Q.2 x hx
     rw [hzc, ← h]
@@ -200,7 +209,7 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
   set e : G := (fN ⟨permOfArr n Eg[k₀]!, heX⟩ : G) with hedef
   have heEF : e ∈ E ⊔ F := hmemEF _ (by
     rw [grpN_append]
-    exact mem_sup_left (gen_mem_grpN heg))
+    exact Subgroup.mem_sup_left (gen_mem_grpN heg))
   have heY : e ∈ iX z E ⊔ iX z F := hEY heEF
   have heN : e ∈ normalizer (Q : Set G) := hYN heY
   have hρe : c.rho hs (fN ⟨permOfArr n Eg[k₀]!, heX⟩) = permOfArr 64 Eb[k₀]! :=
@@ -233,12 +242,12 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
     have hyQO := (VCode.rho_eq_one_iff hs hnd hcent ⟨y, hyN⟩).1 hk1
     have hP2 : IsPGroup 2 (Q ⊔ zpowers y : Subgroup G) :=
       (VCode.isPGroup_Q hs).to_sup_of_normal_left'
-        (AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hyy))
+        (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hyy))
         (zpowers_le.mpr hyN)
     have hyQ : y ∈ Q := by
       have hT := eq_of_le_sup_oddCoreIn hP2 le_sup_left (sup_le le_sup_left (zpowers_le.mpr hyQO))
       rw [← hT]
-      exact mem_sup_right (mem_zpowers y)
+      exact Subgroup.mem_sup_right (mem_zpowers y)
     by_cases hyz : y = z
     · exact ⟨1, one_mem _, by rw [inv_one, one_mul, mul_one, hyz]; exact hzEF⟩
     have hy1 : y ≠ 1 := by
@@ -270,7 +279,7 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
         exact absurd hsq hs.z_ne
     obtain ⟨k, hk, hkw⟩ := hFF.orbit i hi j hj (c.code y) hw0 hqw
     obtain ⟨h, hhY, hhN, rfl⟩ := hlift k hk
-    have hy'Q : h * y * h⁻¹ ∈ Q := VCode.conj_mem_Q hhN hyQ
+    have hy'Q : h * y * h⁻¹ ∈ Q := conj_mem_of_normalizer hhN hyQ
     have hcode : c.code (h * y * h⁻¹) = c.rho hs ⟨h, hhN⟩ (c.code y) :=
       VCode.code_conj hs hhN hyQ
     set w' := c.rho hs ⟨h, hhN⟩ (c.code y) with hw'
@@ -328,12 +337,12 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
         (AS76b.normalizer_le_normalizer_oddCoreIn _ (le_normalizer heN))
     have hP2 : IsPGroup 2 (Q ⊔ zpowers e : Subgroup G) :=
       (VCode.isPGroup_Q hs).to_sup_of_normal_left'
-        (AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact hee))
+        (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact hee))
         (zpowers_le.mpr heN)
     have hsyl := isSylowOf_sup_zpowers (le_inf le_sup_left hQY) inf_le_left hMn hP2
     have huW : h * y * h⁻¹ ∈ M ⊔ zpowers e := by
       rw [show h * y * h⁻¹ = e * (e⁻¹ * (h * y * h⁻¹)) by group]
-      exact mul_mem (mem_sup_right (mem_zpowers e)) (mem_sup_left heu)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers e)) (Subgroup.mem_sup_left heu)
     have huu : (h * y * h⁻¹) ^ 2 ^ 1 = 1 := by
       rw [pow_one, pow_two, show h * y * h⁻¹ * (h * y * h⁻¹) = h * (y * y) * h⁻¹ by group, hyy]
       group
@@ -344,7 +353,7 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
     have hu'Q : a * (h * y * h⁻¹) * a⁻¹ ∉ Q := by
       intro hu'
       have h1 := VCode.rho_eq_one_of_mem (c := c) hs ⟨_, hYN (mul_mem (mul_mem haY huY)
-        (inv_mem haY))⟩ (mem_sup_left hu')
+        (inv_mem haY))⟩ (Subgroup.mem_sup_left hu')
       have : (⟨a * (h * y * h⁻¹) * a⁻¹, hYN (mul_mem (mul_mem haY huY) (inv_mem haY))⟩ :
           ↥(normalizer (Q : Set G))) = ⟨a, haN⟩ * ⟨h * y * h⁻¹, huN⟩ * (⟨a, haN⟩)⁻¹ := rfl
       rw [this, map_mul, map_mul, map_inv, hρu, hρe, mul_inv_eq_one, mul_eq_left] at h1
@@ -363,7 +372,7 @@ theorem sec4FusionY_core (hnd : nondegCheck = true) {n : ℕ} {Xg Qg Eg Fg : Lis
       have : fN ⟨permOfArr n Eg[k₀]!, heX⟩ = 1 := Subtype.ext he
       rw [this, map_one]
     have hoe : orderOf e = 2 := orderOf_eq_prime (by rw [pow_two]; exact hee) he1
-    rcases eq_one_or_eq_of_mem_zpowers hoe hx with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hoe hx with rfl | rfl
     · exact absurd (hxq ▸ by rw [one_mul]; exact hq) hu'Q
     have hq' := hq
     rw [← hQQ] at hq'
@@ -411,7 +420,7 @@ theorem fusFacts16 (hq47 : q47Check = true)
     FusFacts 16 heSylQ16 heSylE16 heSylF16 q47Rep16 heSylZ16 4 q47Eb16 q47KE16 q47KF16 := by
   have h := hq47
   simp only [q47Check, Bool.and_eq_true] at h
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of he_sylowCheck)
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of Certificates.certificate15041)
   have hMF := modelFacts_of h.1.1.1.1.1 h.1.1.1.2 hX hQ hE hF hvz h.1.2
   exact fusFacts_of hQ hE (by decide) hvz hMF.rep (enumCheck_K_of_modelCheck h.1.2)
     (hMF.actE.2 4 (by decide)).1 (fusYCheck_parts hfus).1
@@ -421,7 +430,7 @@ theorem fusFacts32 (hq47 : q47Check = true)
     FusFacts 32 heAutQ32 heAutE32 heAutF32 q47Rep32 heAutZ32 1 q47Eb32 q47KE32 q47KF32 := by
   have h := hq47
   simp only [q47Check, Bool.and_eq_true] at h
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts he_autSylowCheck
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts CertificateChecks.KernelLC.HeAutCheck.heAutSylowCheck_true
   have hMF := modelFacts_of h.1.1.1.1.1 h.1.1.1.2 hX hQ hE hF hvz h.2
   exact fusFacts_of hQ hE (by decide) hvz hMF.rep (enumCheck_K_of_modelCheck h.2)
     (hMF.actE.2 1 (by decide)).1 (fusYCheck_parts hfus).2
@@ -432,7 +441,7 @@ theorem sec4FusionY_of_check
     (hfus : FusY.fusYCheck = true) (h44 : Step44ii)
     (hNX : Sec4NXModel) : Sec4FusionY := by
   intro G _ _ A R g E F S₁ Q z hQ
-  obtain ⟨-, hnd, -, -⟩ := Q47.q47Check_parts q47_check
+  obtain ⟨-, hnd, -, -⟩ := Q47.q47Check_parts CertificateChecks.KernelLC.Q47.q47Check_true
   obtain ⟨-, -, hcS, huniq⟩ := sec4Q_qe h44 hQ
   have h46 : ∀ X : Subgroup G, X = E ∨ X = F → X ≤ iX z X ∧ Nat.card (iX z X) = 3072 ∧
       iX z X ≤ normalizer (Q : Set G) ∧
@@ -453,16 +462,16 @@ theorem sec4FusionY_of_check
     ⟨-, H, _, _, K, hKn, hK, hi, hC, P, ⟨e⟩⟩
   · obtain ⟨e0⟩ := nonempty_sylow_he_equiv P
     obtain ⟨fN, hf, hfr⟩ := exists_fN hS₁N (e.trans e0).symm
-    exact sec4FusionY_core hnd modelFacts16 (FusY.fusFacts16 q47_check hfus) (by decide)
-      sylModel16 hQ fN hf hfr hcS huniq h46 (mem_sup_left hzE)
+    exact sec4FusionY_core hnd modelFacts16 (FusY.fusFacts16 CertificateChecks.KernelLC.Q47.q47Check_true hfus) (by decide)
+      sylModel16 hQ fN hf hfr hcS huniq h46 (Subgroup.mem_sup_left hzE)
   · obtain ⟨e0⟩ := nonempty_sylow_aut_equiv hKn hK hi hC P
     obtain ⟨fN, hf, hfr⟩ := exists_fN hS₁N (e.trans e0).symm
-    exact sec4FusionY_core hnd modelFacts32 (FusY.fusFacts32 q47_check hfus) (by decide)
-      sylModel32 hQ fN hf hfr hcS huniq h46 (mem_sup_left hzE)
+    exact sec4FusionY_core hnd modelFacts32 (FusY.fusFacts32 CertificateChecks.KernelLC.Q47.q47Check_true hfus) (by decide)
+      sylModel32 hQ fN hf hfr hcS huniq h46 (Subgroup.mem_sup_left hzE)
 
 theorem sec4FusionY_of
     (h44 : Step44ii)
     (hNX : Sec4NXModel) : Sec4FusionY :=
-  sec4FusionY_of_check FusY.fusY_check h44 hNX
+  sec4FusionY_of_check CertificateChecks.KernelLC.FusY.fusYCheck_true h44 hNX
 
 end CFSG.ComponentClassification.AS81

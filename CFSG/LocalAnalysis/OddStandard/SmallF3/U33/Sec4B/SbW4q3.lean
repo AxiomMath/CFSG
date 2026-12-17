@@ -66,9 +66,9 @@ theorem w4q_tauea_sq
   have hτ2 := w4q_tau_mul_tau hc
   have hτinv : tau⁻¹ = tau := inv_eq_of_mul_eq_one_right hτ2
   have hτa : tau * a * tau = a⁻¹ := by
-    have h := w4_tau_conj_baseGrp hc4 ha
+    have h := tau_conj_baseGrp hc4 ha
     rwa [hτinv] at h
-  have heX : e ∈ ctxX t tau x₁ x₂ := w4q_E_le_X t tau x₁ x₂ he
+  have heX : e ∈ ctxX t tau x₁ x₂ := S4A.ctxE_le_ctxX t tau x₁ x₂ he
   have hτX : tau ∈ ctxX t tau x₁ x₂ := Subgroup.subset_closure (by simp)
   have hea : e * a = a * e := w4q_A_cent_E hc ha he
   have heτ : e * tau = tau * e := w4_X_comm hc4 heX hτX
@@ -100,7 +100,7 @@ theorem w4q_sq_D
     exact w4q_sq_A_mem_V hc ha
   · have hx' : x = tau * (tau * x) := by rw [← mul_assoc, hτ2, one_mul]
     have hτa' : tau * a⁻¹ * tau = a := by
-      have h := w4_tau_conj_baseGrp hc4 (inv_mem ha)
+      have h := tau_conj_baseGrp hc4 (inv_mem ha)
       rwa [inv_inv, hτinv] at h
     have h1 : a * tau = tau * a⁻¹ := by
       calc a * tau = (tau * a⁻¹ * tau) * tau := by rw [hτa']
@@ -151,8 +151,8 @@ theorem w4q_comm_O_D
   obtain ⟨a, ha, x, hx, rfl⟩ := w4q_D_decomp hc hd hdt
   have hca := w4q_comm_O_A hc hg ha
   have hw : g * x * g⁻¹ * x⁻¹ ∈ fourGrp x₁ x₂ := w4q_O_comm_X hc hg hx
-  have hVE := w4q_V_le_E t x₁ x₂
-  have hVA := w4q_V_le_A x₁ x₂
+  have hVE := S4A.fourGrp_le_ctxE t x₁ x₂
+  have hVA := p0b_fourGrp_le_baseGrp x₁ x₂
   have hwa : a * (g * x * g⁻¹ * x⁻¹) * a⁻¹ = g * x * g⁻¹ * x⁻¹ := by
     rw [w4q_A_comm hc ha (hVA hw), mul_inv_cancel_right]
   have hid : g * (a * x) * g⁻¹ * (a * x)⁻¹ =

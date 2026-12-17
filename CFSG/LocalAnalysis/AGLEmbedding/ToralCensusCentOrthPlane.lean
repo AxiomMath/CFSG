@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalHypCoordinates
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -135,19 +137,6 @@ theorem tSL_pow_three [CharP K 2] : tSL (K := K) ^ 3 = 1 :=
 theorem tSL_ne_one [CharP K 2] : tSL (K := K) ≠ 1 := fun h =>
   tGL_ne_one (K := K) (by rw [← toGL_tSL, h, map_one])
 
-theorem isPerfect_specialLinearGroup_two [Finite K] (hK : 4 ≤ Nat.card K) :
-    Group.IsPerfect (SpecialLinearGroup (Fin 2) K) := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hK)
-  exact (CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL (F := K) (m := 2) le_rfl
-    (Or.inr ⟨t, ht⟩)).1
-
-theorem range_perfect {G H : Type*} [Group G] [Group H] [Group.IsPerfect G] (φ : G →* H) :
-    ⁅φ.range, φ.range⁆ = φ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
-
 section Pairs
 
 variable {W : Type*} [AddCommGroup W] [Module K W] {Q : QuadraticForm K W}
@@ -251,13 +240,13 @@ theorem pairLmul_pair [CharP K 2] :
 
 theorem perfectThreeIn_of_hypPairs [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
     PerfectThreeIn (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have := isPerfect_specialLinearGroup_two hK
+  have := isPerfect_sl2 hK
   obtain ⟨-, hx3, -, hx1, -⟩ := pairLmul_pair hP
   exact ⟨_, pairLmul_range_le hP, range_perfect _, _, ⟨tSL, rfl⟩, hx3, hx1⟩
 
 theorem perfectNoncycThreeIn_of_hypPairs [Finite K] [CharP K 2] [FiniteDimensional K W]
     (hK : 4 ≤ Nat.card K) : PerfectNoncycThreeIn (TauCeti.QuadraticMap.orthogonalGroup Q) := by
-  have := isPerfect_specialLinearGroup_two hK
+  have := isPerfect_sl2 hK
   have : Finite W := Module.finite_of_finite K
   have : Finite (W ≃ₗ[K] W) := Finite.of_injective (fun g : W ≃ₗ[K] W => (g : W → W))
     fun g h hgh => LinearEquiv.ext (congrFun hgh)

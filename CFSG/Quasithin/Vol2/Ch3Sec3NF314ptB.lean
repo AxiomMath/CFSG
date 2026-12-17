@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptAssembly
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptBCoord
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3314L
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -27,9 +30,9 @@ include e
 theorem V1_le_normalizer_V2 [IsMulCommutative ↥(vPlus L T)] :
     ⁅vPlus L T, L⁆ ≤ Subgroup.normalizer ((⁅vPlus L T, CFSG.conjugate L t⁆ : Subgroup G) : Set G) := by
   have hV1V : ⁅vPlus L T, L⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (le_sup_left.trans e.hX)
+    commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX)
   have hV2V : ⁅vPlus L T, CFSG.conjugate L t⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
+    commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
   have hVcomm : ∀ a ∈ vPlus L T, ∀ b ∈ vPlus L T, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((inferInstance : IsMulCommutative ↥(vPlus L T)).is_comm.comm
       (⟨a, ha⟩ : ↥(vPlus L T)) ⟨b, hb⟩)
@@ -51,9 +54,9 @@ theorem exists_fixed_V1 [IsMulCommutative ↥(vPlus L T)]
     (hfix : vPlus L T ⊓ Subgroup.centralizer (Y : Set G) ≠ ⊥) :
     ∃ u ∈ ⁅vPlus L T, L⁆, u ≠ 1 ∧ ∀ y ∈ Y, y * u = u * y := by
   have hV1V : ⁅vPlus L T, L⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (le_sup_left.trans e.hX)
+    commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX)
   have hV2V : ⁅vPlus L T, CFSG.conjugate L t⁆ ≤ vPlus L T :=
-    commutator_le_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
+    commutator_le_left_of_le_normalizer (fun x hx => e.hX (e.L2_le hx))
   have hN := e.V1_le_normalizer_V2
   obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hfix
   have hxV : (x : G) ∈ vPlus L T := x.2.1
@@ -139,7 +142,7 @@ theorem V1_le_commutator [IsMulCommutative ↥(vPlus L T)]
   obtain ⟨c, hcS⟩ := c₀.exists_imgSub_bSub Sett.autOn_inf_le e.card_autOn_inf
   set V := vPlus L T with hV
   set ρ := conjOf V (L ⊔ T) e.hX with hρ
-  have hV1V : ⁅V, L⁆ ≤ V := commutator_le_of_le_normalizer (le_sup_left.trans e.hX)
+  have hV1V : ⁅V, L⁆ ≤ V := commutator_le_left_of_le_normalizer (le_sup_left.trans e.hX)
   have huV : u ∈ V := hV1V hu
   have hyX : y ∈ L ⊔ T := hYX hyY
   have hyM' : y ∈ ((mPlus L T : Subgroup G) : Set G) := hYM hyY
@@ -254,7 +257,7 @@ theorem leafVY_of
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hV2 : ∀ x ∈ vPlus L T, x ^ 2 = 1 := hred.2.1.2
   have hTsylLT : IsSylowTwoOf T (L ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right
   have hTH : T ≤ H := c.inH.1
   have hVO : vPlus L T ≤ pCoreOf 2 (L ⊔ T) := hred.1.trans inf_le_left
   have hVT : vPlus L T ≤ T := hVO.trans (pCoreOf_le_of_isSylowTwoOf hTsylLT)
@@ -285,7 +288,7 @@ theorem leafVY_of
   have hV1 : ⁅vPlus L T, L⁆ ≤ ⁅vPlus L T, oTwoUpper H⁆ :=
     sett.V1_le_commutator c₀ hcv hVs hI hYX hYM hTY hyY hy3 hy2 hy1 hu hu1 huY
   have htN : t ∈ Subgroup.normalizer (⁅vPlus L T, oTwoUpper H⁆ : Subgroup G) :=
-    Ins314.mem_normalizer_commutator (sett.T_le_normalizer_V ht) (hTY ht)
+    mem_normalizer_commutator_of_mem (sett.T_le_normalizer_V ht) (hTY ht)
   have hV2le : ⁅vPlus L T, CFSG.conjugate L t⁆ ≤ ⁅vPlus L T, oTwoUpper H⁆ := by
     intro v hv
     obtain ⟨-, hs2⟩ := sett.swap_V ht htn
@@ -297,6 +300,6 @@ theorem leafVY_of
     have h5 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ htN) _).mp h4
     simpa [mul_assoc] using h5
   exact le_antisymm (hVs.le.trans (sup_le hV1 hV2le))
-    (commutator_le_of_le_normalizer (hYX.trans sett.hX))
+    (commutator_le_left_of_le_normalizer (hYX.trans sett.hX))
 
 end CFSG.Quasithin.H13.NF314pt

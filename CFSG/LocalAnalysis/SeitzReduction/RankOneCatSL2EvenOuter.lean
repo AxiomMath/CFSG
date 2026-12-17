@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2EvenOuterOmega
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2TypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarCat
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -48,12 +51,12 @@ theorem catSL2EvenOuterFamily_of_involutions_inner {τ : StatedLieTag}
 theorem catSL2EvenOuterFamily_PSL (hdet : SL2EvenTypeDet) (n : ℕ) :
     CatSL2EvenOuterFamily .PSL n := by
   intro S _ _ _ _ m e hadm hmS σ hσ hout D hD hDm
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases psl_outer_fixed_rank hadm hmS σ hσ hout with h | h |
       ⟨k, _, _, r, hk, hr, ⟨hm3, hmr⟩, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, he⟩ := h D hDp
     obtain ⟨-, hm2, hen⟩ := sl2TypeDet_of_simple hdet hD.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
     subst hm2
     left
     rw [← hen, he]
@@ -75,7 +78,7 @@ theorem catSL2EvenOuterFamily_PSU (hdet : SL2EvenTypeDet) (n : ℕ) :
     have hm3 : 3 ≤ m := hadm.2.2.1
     obtain rfl : m = 3 := by omega
     exact Or.inr (Or.inl hmS)
-  · exact (h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)).elim
+  · exact (h D (GH74.E2.isPComponent_two_of_component hD)).elim
 
 theorem catSL2EvenOuterFamily_PSp (hdet : SL2EvenTypeDet)
     (n : ℕ) : CatSL2EvenOuterFamily .PSp n := by
@@ -85,18 +88,18 @@ theorem catSL2EvenOuterFamily_PSp (hdet : SL2EvenTypeDet)
   · obtain ⟨h1, -⟩ := rank_eq_one_of_isComponent_statedSp hdet hk hr Φ hD hDm
     have : 2 ≤ m := hadm.2.2.1
     omega
-  · exact (h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)).elim
+  · exact (h D (GH74.E2.isPComponent_two_of_component hD)).elim
   · have hDtop := F4Pilot.eq_top_of_isComponent_of_isSimpleGroup hD
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     have hDs : IsSimpleGroup D := eD.isSimpleGroup
     obtain ⟨htt, -, -⟩ := sl2TypeDet_of_simple hdet hD.1 hDs hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)
+      (LieModel.of_mulEquiv eD.symm hLie)
     exact absurd htt (by decide)
 
 theorem catSL2EvenOuterFamily_POmega {t : StatedLieTag} (ht : t = .POmegaPlus ∨ t = .POmegaMinus)
     (hdet : SL2EvenTypeDet) (n : ℕ) : CatSL2EvenOuterFamily t n := by
   intro S _ _ _ _ m e hadm hmS σ hσ hout D hD hDm
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases omega_family_fixed_rank ht hadm hmS σ hσ hout with
       (⟨k, _, _, r, hk, hr, hrm, ⟨Φ⟩⟩ | h) | h
   · obtain ⟨h1, -⟩ := rank_eq_one_of_isComponent_statedSp hdet hk hr Φ hD hDm
@@ -108,23 +111,13 @@ theorem catSL2EvenOuterFamily_POmega {t : StatedLieTag} (ht : t = .POmegaPlus �
       (LinearPilot.isSimpleGroup_of_lieModel_POmega ht' hmD) hDm hadm' hmD
     rcases ht' with h | h <;> exact absurd h (by decide)
 
-theorem ordA_one_ne_6048 {f : ℕ} (hf : 1 ≤ f) : Open.ordA 1 (2 ^ f) ≠ 6048 := by
-  intro h
-  rw [RankThree.PartOne.S12K.ordA_one_eq hf] at h
-  have h5 : f = 5 := Timmesfeld.Orders.eq_of_two_pow_mul_odd
-    (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by omega)) (by decide : Odd 189)
-    (h.trans (by norm_num : (6048 : ℕ) = 2 ^ 5 * 189))
-  subst h5
-  revert h
-  decide
-
 theorem no_sl2_component_of_excInput (hdet : SL2EvenTypeDet) {τ : StatedLieTag}
     (h : EvenOuterFamilyExcInput τ) {S : Type} [Group S] [Finite S] {m e : ℕ}
     (hadm : StatedLieAdmissible τ m 2 e) (hmS : LieModel S τ m 2 e) {σ : MulAut S}
     (hσ : orderOf σ = 2) (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {n : ℕ}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D)
     (hDm : LieModel (D ⧸ center D) .PSL 2 2 n) : False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S m e hadm hmS σ hσ hout D hP
   have hZ : Open.fusionZStar D = center D :=
     ComponentClassification.CatLeaf.fusionZStar_eq_center_of_quasisimple hD.1
@@ -132,14 +125,14 @@ theorem no_sl2_component_of_excInput (hdet : SL2EvenTypeDet) {τ : StatedLieTag}
   let E : D ⧸ Open.fusionZStar D ≃* D ⧸ center D := QuotientGroup.quotientMulEquivOfEq hZ
   rcases hX with ⟨τ', e', -, hadm', hm'⟩ | hU
   · obtain ⟨-, h02, -⟩ :=
-      hdet (D ⧸ center D) n τ' 0 e' hDm hadm' (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      hdet (D ⧸ center D) n τ' 0 e' hDm hadm' (LieModel.of_mulEquiv E hm')
     exact absurd h02 (by norm_num)
-  · have hn : 1 ≤ n := (F4Pilot.statedLieAdmissible_of_lieModel hDm).2.1
+  · have hn : 1 ≤ n := (LieModel.admissible hDm).2.1
     have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [card_of_lieModel_PSL_two_two hDm,
       show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide] at h1
-    exact ordA_one_ne_6048 hn h1
+    exact LocalAnalysis.GLTheoremA.i112d_ordA_one_ne_6048 hn h1
 
 theorem catSL2EvenOuterFamily_of_excInput (hdet : SL2EvenTypeDet) {τ : StatedLieTag}
     (h : EvenOuterFamilyExcInput τ) (n : ℕ) : CatSL2EvenOuterFamily τ n :=

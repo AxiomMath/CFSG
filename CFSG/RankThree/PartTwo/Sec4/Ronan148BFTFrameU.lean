@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148BFTModelU
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,7 +32,7 @@ theorem cycThree_mem_unitarySU (hU : UnitaryFieldData 2 f F) :
 theorem diagTau_mem_unitarySU (hU : UnitaryFieldData 2 f F) (hf : Odd f) {τ : F}
     (hτ : τ ^ 3 = 1) : diagTau hτ ∈ unitarySU 2 f F 3 := by
   have hK : PiField false 2 f F := ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩
-  have hq : ModThree false (2 ^ f) := two_pow_mod_three_of_odd_ftU hf
+  have hq : ModThree false (2 ^ f) := two_pow_mod_three_odd hf
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     norm_num at hτ
@@ -51,12 +52,12 @@ theorem fourierGL_mem_unitarySU (hU : UnitaryFieldData 2 f F) (hf : Odd f) {τ :
     (hτ : τ ^ 3 = 1) (h3 : (3 : F) ≠ 0) (hs : 1 + τ + τ ^ 2 = 0) :
     fourierGL h3 hs ∈ unitarySU 2 f F 3 :=
   fourierGL_mem_slPi (π := false) ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩
-    (two_pow_mod_three_of_odd_ftU hf) hτ h3 hs
+    (two_pow_mod_three_odd hf) hτ h3 hs
 
 theorem phaseGL_mem_unitaryIsom3 (hU : UnitaryFieldData 2 f F) (hf : Odd f) {τ : F}
     (hτ : τ ^ 3 = 1) : phaseGL hτ ∈ unitaryIsom3 hU :=
   (mem_glPi_false hU).mp (phaseGL_mem_glPi (π := false)
-    ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩ (two_pow_mod_three_of_odd_ftU hf) hτ)
+    ⟨Nat.prime_two, hU.one_le, hU.card_eq_sq⟩ (two_pow_mod_three_odd hf) hτ)
 
 theorem glAut_diagTau (ρ : F ≃+* F) {τ : F} (hτ : τ ^ 3 = 1) (hρ : ρ τ = τ) :
     glAut ρ (diagTau hτ) = diagTau hτ := by
@@ -112,12 +113,6 @@ theorem phaseGL_mul_cycThree :
     coe_phaseGL, coe_diagTau, coe_cycThree, Units.val_mk0, scalar_apply]
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> grind
-
-theorem phaseGL_mul_diagTau : phaseGL hτ * diagTau hτ = diagTau hτ * phaseGL hτ := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_phaseGL, coe_diagTau]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 end Relations
 

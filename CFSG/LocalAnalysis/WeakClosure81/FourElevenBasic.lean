@@ -52,7 +52,7 @@ theorem index_le_two {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime) (hp2 :
     have hnot : ¬ 2 ∣ d := by omega
     have hk_le : k ≤ (2 * d).factorization 2 :=
       (Nat.prime_two.pow_dvd_iff_le_factorization h2d0).1 hdvd
-    rw [Nat.factorization_mul two_ne_zero hd0, Finsupp.add_apply,
+    rw [Nat.factorization_mul two_ne_zero hd0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hnot] at hk_le
     simp only [add_zero] at hk_le

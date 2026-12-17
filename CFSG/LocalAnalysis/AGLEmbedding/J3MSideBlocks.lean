@@ -58,7 +58,7 @@ theorem D1J3Data.sq_mem_normalizer (h : D1J3Data P M H R) (hB3 : StmtBlockThree)
     intro i j hij hh
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hj : s ^ j = s ^ i * s ^ (j - i) := by rw [← pow_add]; congr 1; omega
-    rw [hj, map_conj_mul_eq] at hh
+    rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at hh
     exact (Subgroup.map_injective (MulAut.conj (s ^ i)).injective hh).symm
   intro i j hij
   simp only [Lj] at hij
@@ -113,7 +113,7 @@ theorem D1J3Data.le_normalizer_block (h : D1J3Data P M H R) (hB3 : StmtBlockThre
       have he' : L.map (MulAut.conj ((r i₁ : R) : G)).toMonoidHom =
           L.map (MulAut.conj ((r i₂ : R) : G)).toMonoidHom := he
       have e2 : ((r i₂ : R) : G) = (r i₁ : G) * (((r i₁)⁻¹ * r i₂ : R) : G) := by simp
-      rw [e2, map_conj_mul_eq] at he'
+      rw [e2, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he'
       exact (Subgroup.map_injective (MulAut.conj ((r i₁ : R) : G)).injective he').symm
     calc f i₁ = ((r i₁ : R) : R ⧸ N₀') := (QuotientGroup.out_eq' (f i₁)).symm
       _ = ((r i₂ : R) : R ⧸ N₀') := QuotientGroup.eq.mpr hmem

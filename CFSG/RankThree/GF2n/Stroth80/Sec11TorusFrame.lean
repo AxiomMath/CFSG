@@ -138,8 +138,8 @@ theorem phi_lbWeylU {t : fr.K} (ht : t ≠ 0) :
         ⟨fr.lbRootL t⁻¹, Subgroup.mem_sup_right (fr.lbRootL_mem t⁻¹)⟩ *
         ⟨fr.lbRootU t, Subgroup.mem_sup_left (fr.lbRootU_mem t)⟩ := rfl
   rw [e, map_mul, map_mul, fr.phi_lbRootU, fr.phi_lbRootL, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, Timmesfeld.ARS.NaturalModule.coe_upperElt,
-    Timmesfeld.ARS.NaturalModule.coe_lowerElt]
+    Matrix.SpecialLinearGroup.coe_mul, Timmesfeld.ARS.CaseH.val_upperElt,
+    Timmesfeld.ARS.CaseH.val_lowerElt]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, ht, CharTwo.add_self_eq_zero]
@@ -151,8 +151,8 @@ theorem phi_lbWeylL {t : fr.K} (ht : t ≠ 0) :
         ⟨fr.lbRootU t⁻¹, Subgroup.mem_sup_left (fr.lbRootU_mem t⁻¹)⟩ *
         ⟨fr.lbRootL t, Subgroup.mem_sup_right (fr.lbRootL_mem t)⟩ := rfl
   rw [e, map_mul, map_mul, fr.phi_lbRootU, fr.phi_lbRootL, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, Timmesfeld.ARS.NaturalModule.coe_upperElt,
-    Timmesfeld.ARS.NaturalModule.coe_lowerElt]
+    Matrix.SpecialLinearGroup.coe_mul, Timmesfeld.ARS.CaseH.val_upperElt,
+    Timmesfeld.ARS.CaseH.val_lowerElt]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, ht, CharTwo.add_self_eq_zero]
@@ -169,7 +169,7 @@ theorem phi_conj_lbWeylU_one (s : fr.K)
   ext i j
   rw [e, map_mul, map_mul, map_inv, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv, hw, fr.phi_lbRootU,
-    Timmesfeld.ARS.NaturalModule.coe_upperElt, Timmesfeld.ARS.NaturalModule.coe_lowerElt,
+    Timmesfeld.ARS.CaseH.val_upperElt, Timmesfeld.ARS.CaseH.val_lowerElt,
     Matrix.adjugate_fin_two]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
 
@@ -245,7 +245,7 @@ private theorem coord_zero_of_mem_B (hc : Ctx M Q Z B) (w : ↥(Z ⊔ B)) (hb : 
     rw [← Smith81.Ctx.B_central_QB hc hb hu]
     group
   have e := fr.compat ⟨fr.lbRootL 1, Subgroup.mem_sup_right hu⟩ w w e0
-  rw [fr.phi_lbRootL, Timmesfeld.ARS.NaturalModule.lowerElt_mulVec] at e
+  rw [fr.phi_lbRootL, Timmesfeld.Bridge.Higman.lowerElt_mulVec] at e
   have h1 := congrFun e 1
   simpa using h1
 

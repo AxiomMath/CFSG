@@ -60,10 +60,6 @@ theorem exists_β {v : V} (hv : v ∈ commV H) : ∃ u, β u = v := by
   have : v ∈ β.range := h.β_range ▸ hv
   exact MonoidHom.mem_range.1 this
 
-omit h in
-theorem stab {x : MulAut V} (hx : x ∈ H) {v : V} (hv : v ∈ commV H) : x v ∈ commV H :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hv
-
 theorem faithful {σ τ : Perm (Fin 5)} (hst : ∀ u : ↥(coreMod 5), ψ σ (β u) = ψ τ (β u)) :
     σ = τ := by
   have h1 : ∀ u : ↥(coreMod 5), coreAct 5 σ u = coreAct 5 τ u := fun u =>

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.AUTSL.L4Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 section Stabilizer
 
 variable {K : Type*} [Field K]
-
-theorem scalars_eq_bot_of_charTwo [CharP K 2] : scalars 4 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  have hc1 : (c : K) = 1 := by
-    have h4 : (c : K) ^ 4 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-    have h5 : ((c : K) - 1) ^ (2 ^ 2) = 0 := by
-      rw [sub_pow_char_pow]
-      simp [h4]
-    exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h5)
-  rw [Subgroup.mem_bot]
-  refine Subtype.ext ?_
-  rw [hA, hc1]
-  simp
 
 theorem mem_stabilizer_iff_forall {n : ℕ} (W : Submodule K (Fin n → K))
     (y : SpecialLinearGroup (Fin n) K) :
@@ -47,19 +34,6 @@ end Stabilizer
 section Family
 
 variable {K : Type*} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] [CharP K 2] in
-theorem coe_mulVec_inv_mulVec {n : ℕ} (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ (((g⁻¹ : SpecialLinearGroup (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
-omit [Finite K] [CharP K 2] in
-theorem coe_inv_mulVec_mulVec {n : ℕ} (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((g : Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
-  rw [Matrix.mulVec_mulVec, coe_inv_mul_coe, Matrix.one_mulVec]
 
 theorem exists_stab_family (J : Subgroup (SpecialLinearGroup (Fin 4) K))
     (S₀ : Sylow 2 (SpecialLinearGroup (Fin 4) K))
@@ -146,7 +120,7 @@ theorem exists_stab_family (J : Subgroup (SpecialLinearGroup (Fin 4) K))
     rw [hconj] at h1
     refine ⟨_, h1, ?_⟩
     simp only [mulVecLin_apply]
-    rw [coe_mulVec_inv_mulVec]
+    rw [sl_mulVec_inv_mulVec]
   · intro h i hi
     rw [mem_stabilizer_iff_forall]
     intro v hv

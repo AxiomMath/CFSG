@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import Mathlib.Algebra.Order.Algebra
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.GH74.Generic.BProg.B3.S3KG
 open Matrix Subgroup CFSG.GorensteinWalter
 
 variable {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-theorem ringAut_pow_apply' {p : ℕ} {σ : F ≃+* F} (hσ : ∀ a, σ a = a ^ p) (k : ℕ) (x : F) :
-    (σ ^ k) x = x ^ (p ^ k) := by
-  induction k with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ k ih => rw [pow_succ', RingAut.mul_apply, ih, hσ, ← pow_mul, ← pow_succ]
 
 theorem exists_sqrt_frobenius (hF : ringChar F ≠ 2) {φ : F ≃+* F} (hφ : φ * φ = 1)
     (hφ1 : φ ≠ 1) : ∃ q₀ : ℕ, q₀ ^ 2 = Nat.card F ∧ Odd q₀ ∧ ∀ x, φ x = x ^ q₀ := by
@@ -54,12 +49,7 @@ theorem exists_sqrt_frobenius (hF : ringChar F ≠ 2) {φ : F ≃+* F} (hφ : φ
   refine ⟨ringChar F ^ e, ?_, (hp.odd_of_ne_two hF).pow, fun x => ?_⟩
   · rw [← pow_mul, mul_comm, h2e', hcardN]
   · rw [hφe]
-    exact ringAut_pow_apply' hσ e x
-
-theorem isOddPrimePower_card (hF : ringChar F ≠ 2) : IsOddPrimePower (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hcard⟩ := FiniteField.card F (ringChar F)
-  exact ⟨ringChar F, n, hp, hp.odd_of_ne_two hF, n.pos, by rw [Nat.card_eq_fintype_card, hcard]⟩
+    exact pow_apply_eq_pow_of_frobenius hσ e x
 
 abbrev pslRange (F : Type) [Field F] : Subgroup (PGL2 F) :=
   (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range

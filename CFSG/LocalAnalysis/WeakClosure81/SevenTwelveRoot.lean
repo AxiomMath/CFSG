@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveSetup
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsThree
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -45,7 +46,7 @@ theorem mem_normalizer_omegaUnder (h : Hyp711 V H E) {X : Type} [Group X]
       (hK ((kSub V H E).inv_mem g'.2)), ?_⟩
     have hbar : barSub (kSub V H E) φ (conjSubgroup U ((g' : G)⁻¹)) =
         conjSubgroup (barSub (kSub V H E) φ U) ((φ g')⁻¹) := by
-      have hh := barSub_conjSubgroup (K := kSub V H E) φ U (g'⁻¹)
+      have hh := DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ U (g'⁻¹)
       simpa using hh
     rw [hbar]
     have hgN : (φ g')⁻¹ ∈ Subgroup.normalizer (Wb : Set X) :=
@@ -131,14 +132,6 @@ theorem isPGroup_barPre {K : Subgroup G} {X : Type} [Group X] {φ : ↥K →* X}
 
 
 omit [Finite G] in
-private theorem seven_twelve_root_mem_normalizer_inf {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA y, hB y]
-
-omit [Finite G] in
 private theorem seven_twelve_root_mem_sup_of_mem_barSub {K : Subgroup G} {X : Type} [Group X]
     {φ : ↥K →* X} (hφ : IsBarMap K (pCoreOf 2 K) φ) {V : Subgroup G} {y : G}
     (hyK : y ∈ K) (hy : φ ⟨y, hyK⟩ ∈ barSub K φ V) : y ∈ V ⊔ pCoreOf 2 K := by
@@ -164,7 +157,7 @@ theorem commutator_omegaUnder_le_centralizer (h : Hyp711 V H E) {X : Type} [Grou
     intro U hU hUW
     obtain ⟨k, hk, rfl⟩ := h.transitive U hU
     have hbarc : barSub (kSub V H E) φ (conjSubgroup V k) ≤ Wb := hUW
-    rw [barSub_conjSubgroup (K := kSub V H E) φ V ⟨k, hk⟩] at hbarc
+    rw [DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V ⟨k, hk⟩] at hbarc
     have hsup : barSub (kSub V H E) φ V ⊔
         conjSubgroup (barSub (kSub V H E) φ V) (φ ⟨k, hk⟩) ≤ Wb := sup_le hVW hbarc
     have hp : IsPGroup 2 ↥(barSub (kSub V H E) φ V ⊔
@@ -280,7 +273,7 @@ theorem barPre_le_normalizer_commutator_iSubFix (h : Hyp711 V H E) {X : Type} [G
       simp only [CFSG.Quasithin.conjSubgroup]
       rw [Subgroup.map_commutator]
     have hbarVU : barSub (kSub V H E) φ (conjSubgroup V u) = barSub (kSub V H E) φ V := by
-      rw [barSub_conjSubgroup (K := kSub V H E) φ V ⟨u, huK⟩]
+      rw [DichCfg.w16q_barSub_conjSubgroup (K := kSub V H E) φ V ⟨u, huK⟩]
       exact conjSubgroup_eq_iff_mem_normalizer.mpr (hTV huTb)
     have hconjK : conjSubgroup V u ≤ kSub V H E := by
       intro z hz
@@ -336,7 +329,7 @@ theorem exists_ne_one_mem_commutator_centralizer_barPre (h : Hyp711 V H E) {X : 
   have hI : IsElemAbelian 2 (iSub V H E) :=
     seven_two_iSub_isElemAbelian_uncond h.elemAbelian h.ti h.abelian h.omega_le
   have hA₁p : IsPGroup 2 ↥A₁ :=
-    (isPGroup_two_of_isElemAbelian hI).to_le hA₁_le_iSub
+    (G92.isPGroup_two_of_elem hI).to_le hA₁_le_iSub
   have hA₁ab : ∀ a ∈ A₁, ∀ b ∈ A₁, a * b = b * a := by
     intro a ha b hb
     exact congrArg Subtype.val (hI.1.is_comm.comm

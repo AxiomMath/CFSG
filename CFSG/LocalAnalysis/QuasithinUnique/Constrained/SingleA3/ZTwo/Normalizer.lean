@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Involutions
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,7 +28,7 @@ theorem conj_zpowers_y : conjSubgroup (zpowers y) x = zpowers (z * y) := by
   simpa [MulAut.conj_apply] using this
 
 theorem conj_Q : conjSubgroup (U ⊔ zpowers y) x = conjSubgroup U x ⊔ zpowers y := by
-  rw [A3Dich.conjSubgroup_sup, h.conj_zpowers_y hd]
+  rw [LocalAnalysis.WeakClosure81.nineThree_conj_sup, h.conj_zpowers_y hd]
   have hz2 : z * z = 1 := by simpa [pow_two] using hd.z_sq
   apply le_antisymm
   · refine sup_le le_sup_left (zpowers_le.mpr ?_)
@@ -66,12 +70,12 @@ theorem elem_le_S {E : Subgroup G} (hET : E ≤ T) (hEN : E ≤ normalizer (S : 
     exact hnot fun g hg => by_contra fun hgS => hcon ⟨g, hg, hgS⟩
   obtain ⟨s₀, hs₀, hes⟩ := (h.mem_S_or_mul hd (hET heE) (hEN heE)).resolve_left heS
   subst hes
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => comm_of_exp_two hexp ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hexp ha hb
   have he2 : (x * s₀) ^ 2 = 1 := hexp _ heE
   have hsub : ∀ f ∈ E, f = 1 ∨ f = z ∨ f = x * s₀ ∨ f = x * s₀ * z := by
     intro f hf
     by_cases hfS : f ∈ S
-    · have hc : (x * s₀)⁻¹ * f * (x * s₀) = f := conj_eq_of_comm (hEc _ heE f hf)
+    · have hc : (x * s₀)⁻¹ * f * (x * s₀) = f := conj_eq_of_commute (hEc _ heE f hf)
       rcases h.comm_involution hd hs₀ hfS (hexp f hf) hc with e1 | e1
       · exact Or.inl e1
       · exact Or.inr (Or.inl e1)
@@ -83,15 +87,15 @@ theorem elem_le_S {E : Subgroup G} (hET : E ≤ T) (hEN : E ≤ normalizer (S : 
         exact S.mul_mem (S.mul_mem h.x_sq_mem (h.conj_inv_mem hs₀)) hs₁
       have hmem : x * s₀ * f ∈ E := E.mul_mem heE hf
       have hc : (x * s₀)⁻¹ * (x * s₀ * f) * (x * s₀) = x * s₀ * f :=
-        conj_eq_of_comm (hEc _ heE _ hmem)
+        conj_eq_of_commute (hEc _ heE _ hmem)
       rcases h.comm_involution hd hs₀ hef (hexp _ hmem) hc with e1 | e1
       ·
         right; right; left
-        have hinv : (x * s₀)⁻¹ = x * s₀ := inv_eq_self_of_sq_eq_one he2
+        have hinv : (x * s₀)⁻¹ = x * s₀ := sq_eq_one_inv he2
         calc f = (x * s₀)⁻¹ * (x * s₀ * f) := by group
           _ = x * s₀ := by rw [e1, mul_one, hinv]
       · right; right; right
-        have hinv : (x * s₀)⁻¹ = x * s₀ := inv_eq_self_of_sq_eq_one he2
+        have hinv : (x * s₀)⁻¹ = x * s₀ := sq_eq_one_inv he2
         calc f = (x * s₀)⁻¹ * (x * s₀ * f) := by group
           _ = x * s₀ * z := by rw [e1, hinv]
   have hsub' : (E : Set G) ⊆ ↑({1, z, x * s₀, x * s₀ * z} : Finset G) := by
@@ -145,7 +149,7 @@ theorem T_le_normalizer_S : ∀ t ∈ T, t ∈ normalizer (S : Set G) := by
     have e1 : conjSubgroup S n = conjSubgroup (U ⊔ zpowers y) n ⊔
         conjSubgroup (conjSubgroup U x ⊔ zpowers y) n := by
       conv_lhs => rw [h.S_eq_Q_sup_Q']
-      exact A3Dich.conjSubgroup_sup _ _ _
+      exact LocalAnalysis.WeakClosure81.nineThree_conj_sup _ _ _
     rw [e1]
     exact sup_le hQ hQ'
   exact hnM ⟨hn.1, mem_normalizer_of_conjSubgroup_le hSn⟩
@@ -187,7 +191,7 @@ theorem relIndex_S_T : S.relIndex T = 2 := by
 
 theorem relIndex_R_T : R.relIndex T = 4 := by
   have h1 : R.relIndex S = 2 := by
-    have := A3Gen.card_eq_card_mul_relIndex' h.R_le
+    have := C5.card_eq_card_mul_relIndex h.R_le
     rw [h.card_S, h.card_R] at this
     omega
   have := Subgroup.relIndex_mul_relIndex R S T h.R_le h.S_le

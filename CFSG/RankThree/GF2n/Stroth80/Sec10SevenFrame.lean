@@ -54,13 +54,13 @@ theorem Good103.exists_two_roots {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n
   obtain ⟨g₁, hg₁⟩ := hD₁.conj
   have hD₁card : Nat.card ↥D₁ = Nat.card Z := by
     rw [hg₁]
-    exact card_conjSubgroup g₁ Z
+    exact natCard_conjSubgroup g₁ Z
   have hnotle : ¬ (Q ⊓ QB Y ⊓ QB X : Subgroup G) ≤ D₁ := by
     intro hle
     have hcard : Nat.card ↥(Q ⊓ QB Y ⊓ QB X) ≤ Nat.card ↥D₁ :=
       Nat.card_le_card_of_injective (Subgroup.inclusion hle) (Subgroup.inclusion_injective _)
     omega
-  obtain ⟨γ₂, hγ₂C, hγ₂D₁⟩ := IsConcreteLE.not_le_iff_exists.1 hnotle
+  obtain ⟨γ₂, hγ₂C, hγ₂D₁⟩ := not_le_iff_exists_mem_notMem.1 hnotle
   have hγ₂1 : γ₂ ≠ 1 := by
     intro h1
     exact hγ₂D₁ (h1 ▸ D₁.one_mem)

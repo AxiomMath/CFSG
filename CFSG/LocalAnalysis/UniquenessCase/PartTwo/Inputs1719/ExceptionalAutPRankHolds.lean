@@ -52,14 +52,10 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomy
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeCore
 public import CFSG.LieType.SeitzGeneration.NonabHeisThreeUnitary
@@ -117,17 +113,22 @@ public import CFSG.RankThree.PartOne.SEITZ3.EvenFromMax
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneOver
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
-public import Certificates.Certificate2283
-public import Certificates.Certificate2288
 public import Certificates.Certificate8160
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+public import CFSG.Sporadic.Schreier.PairMcLPairs
+public import CFSG.Sporadic.SmallOddCore.CountSplit
+public import CFSG.Sporadic.SmallOddCore.J3WordBoundInputs
+public import CFSG.Sporadic.SmallOddCore.McL
+public import CFSG.Sporadic.SmallOddCore.McLWords
+public meta import CFSG.Sporadic.SmallOddCore.McLWords
 
 public section
 
@@ -223,7 +224,7 @@ theorem k_ExceptionalAutPRank_holds :
           obtain ⟨-, Θ, -, hsurj, hker, -⟩ :=
             CFSG.LieType.Chevalley.odd_F4_and_nonexceptional_G2_automorphism_normal_form
               (f := 1) hr hr2 (le_refl 1) K (by simpa using hK') .G2 (Or.inr ⟨rfl, hr3⟩)
-          rw [CFSG.LieType.Chevalley.card_outer_eq_of_ker_eq_inner Θ hsurj hker,
+          rw [RankThree.PartOne.CTP.card_outer_eq_of_hom Θ hsurj hker,
             (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic (n := 1) hr K
               (by simpa using hK')).1]
         refine GL83.I713.pRank_top_eq_zero_of_not_dvd hp ?_
@@ -275,7 +276,7 @@ theorem k_ExceptionalAutPRank_holds :
       rw [hF']
       exact hr.odd_of_ne_two hr2
     have hZ : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-      center_psp4_eq_bot (CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hoddF)
+      center_psp4_eq_bot (RankTwoOddLie.ringChar_ne_two_of_odd hoddF)
     have hAutLe := GL83.I713.pRank_mulAut_le (K := StatedProj (StatedSp 2 F)) hp hZ
     have hSC : StatedClassicalModel (StatedProj (StatedSp 2 F)) .PSp 2 r 1 :=
       LieModel.statedClassicalModel (LieModel.of_mulEquiv e hPSp) (by decide)

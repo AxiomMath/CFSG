@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S14620G
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4L4IsPSL
 import CFSG.Quasithin.EmptyFaithful.S14620HK
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -43,12 +44,8 @@ private theorem isSolvable_f8 : Group.IsSolvable ↥f8 := by
   exact CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
     (by rw [Nat.card_eq_fintype_card, card_f8]; norm_num [Nat.primeFactors])
 
-private theorem isSolvable_of_le'' {G : Type*} [Group G] {A B : Subgroup G} (h : A ≤ B)
-    (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion h) (Subgroup.inclusion_injective h)
-
 private theorem exists_sylow_f8 : ∃ P₀ : Subgroup P8, P₀ ≤ f8 ∧ IsSylowTwoOf P₀ ⊤ := by
-  obtain ⟨P₀, hP₀, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup P8) ≤ f8)
+  obtain ⟨P₀, hP₀, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup P8) ≤ f8)
     (IsPGroup.of_card (p := 2) (n := 0) (by rw [Subgroup.card_bot]; rfl))
   refine ⟨P₀, hP₀.1, le_top, hP₀.2.1, ?_⟩
   have h1 : (P₀.subgroupOf ⊤).index = P₀.relIndex f8 * f8.relIndex ⊤ := by
@@ -115,7 +112,7 @@ private theorem two_le_pRank_E8 : 2 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers a8 �
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((Commute.zpow_zpow (show Commute a8 b8 from a8_comm) i j)).eq
-  have h0 := pRank_add_le_pRank_sup Nat.prime_three hc zpowers_inf_eq_bot
+  have h0 := Vol2.Ch10.SecB.pRank_add_le_pRank_sup' Nat.prime_three hc zpowers_inf_eq_bot
   have h3 : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers a8) := by
     refine CFSG.SectionRank.le_pRank (by norm_num) le_rfl
       (isElemAbelian_zpowers_of_pow_eq_one a8_pow) (k := 1) ?_
@@ -147,11 +144,11 @@ private theorem exists_normalized_overgroup_perm8 {T'' : Subgroup P8}
     ∃ P : Subgroup P8, P ≤ alternatingGroup (Fin 8) ∧ T'' ≤ Subgroup.normalizer (P : Set P8) ∧
       Group.IsSolvable ↥P ∧ 2 ≤ CFSG.Open.pRank 3 P := by
   obtain ⟨P₀, hP₀f, hP₀⟩ := exists_sylow_f8
-  obtain ⟨S, hS, hTS⟩ := A4.exists_isSylowTwoOf_ge (le_top : T'' ≤ ⊤) hT2
+  obtain ⟨S, hS, hTS⟩ := Loc442Q.exists_sylowTwo_ge (le_top : T'' ≤ ⊤) hT2
   obtain ⟨g, -, hg⟩ := A4.exists_conj_of_isSylowTwoOf hP₀ hS
   have hTc : T'' ≤ conjSub g f8 := fun x hx => mem_conjSub.mpr (hP₀f ((hg x).mp (hTS hx)))
   refine ⟨conjSub g f8 ⊓ alternatingGroup (Fin 8), inf_le_right, ?_,
-    isSolvable_of_le'' inf_le_left (isSolvable_conjSub g f8 isSolvable_f8), ?_⟩
+    isSolvable_of_le_of_isSolvable inf_le_left (isSolvable_conjSub g f8 isSolvable_f8), ?_⟩
   · intro x hx
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer (hTc hx), alt8_mem_normalizer x⟩
@@ -217,7 +214,7 @@ end Embed8
 
 section L4
 
-private theorem pRank_map_injective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
+public theorem pRank_map_injective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
     (f : A →* B) (hf : Function.Injective f) (E : Subgroup A) :
     CFSG.Open.pRank 3 (E.map f) = CFSG.Open.pRank 3 E := by
   have e : ↥E ≃* ↥(E.map f) := E.equivMapOfInjective f hf

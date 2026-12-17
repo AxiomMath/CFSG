@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem diagramOrbit_eq_pair_twistedE6Classes (α : Fin TwistTag.E6.tag.rank → ℤ) :
-    TwistTag.E6.diagramOrbit α = {α, permLattice TwistTag.E6.perm α} := by
-  have h2 : Finset.range TwistTag.E6.order = {0, 1} := by decide
-  rw [TwistTag.diagramOrbit, h2, Finset.image_insert, Finset.image_singleton, pow_zero, pow_one]
-  rfl
-
-theorem permLattice_add_twistedE6Classes (v w : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (v + w) =
-      permLattice TwistTag.E6.perm v + permLattice TwistTag.E6.perm w := rfl
-
 
 theorem commute_pinnedX_of_not_isRoot_of_ne_zero_E6 {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (hα : IsRoot TwistTag.E6.tag α) (hβ : IsRoot TwistTag.E6.tag β)
@@ -31,7 +21,7 @@ theorem commute_pinnedX_of_not_isRoot_of_ne_zero_E6 {α β : Fin TwistTag.E6.tag
   by_cases hab : α = β
   · subst hab
     rw [Commute, SemiconjBy, ← pinnedX_add, ← pinnedX_add, add_comm]
-  · exact commute_pinnedX_of_not_isRoot_add_E6 hα hβ hab
+  · exact LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ hab
       (fun e => h0 (by rw [e, neg_add_cancel])) h c d
 
 theorem commute_of_mem_rootSpan_twistedE6Classes {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
@@ -66,18 +56,18 @@ theorem commutator_twistedE6PairX_pairSum [CharP K 2] (σ : K →+* K)
   have e2 : ⁅pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm δ) (σ s),
       pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm ε) (σ u)⁆ =
         pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm (δ + ε)) (σ (s * u)) := by
-    rw [permLattice_add_twistedE6Classes] at hργ ⊢
+    rw [LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6] at hργ ⊢
     rw [commutator_pinnedX_of_isRoot_add_E6 hρδ hρε
-      (fun e => hne (permLattice_injective _ e)) hργ, map_mul]
+      (fun e => hne (ToralSign.permLattice_injective _ e)) hργ, map_mul]
   have c1 := commute_pinnedX_of_not_isRoot_of_ne_zero_E6 (K := K) hδ hρε h1 h1' s (σ u)
   have e : permLattice TwistTag.E6.perm δ + ε =
       permLattice TwistTag.E6.perm (δ + permLattice TwistTag.E6.perm ε) := by
-    rw [permLattice_add_twistedE6Classes, permLattice_twistedE6_perm_perm]
+    rw [LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6, HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
   have c2 : Commute (pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm δ) (σ s))
       (pinnedX TwistTag.E6.tag K ε u) := by
     refine commute_pinnedX_of_not_isRoot_of_ne_zero_E6 hρδ hε
       (by rw [e, isRoot_permLattice_twistedE6_iff]; exact h1) (fun h => h1' ?_) _ _
-    apply permLattice_injective TwistTag.E6.perm
+    apply ToralSign.permLattice_injective TwistTag.E6.perm
     rw [← e, h]
     rfl
   have c5 := commute_pinnedX_of_not_isRoot_of_ne_zero_E6 (K := K) hργ hδ h2 h2' (σ (s * u)) s
@@ -102,7 +92,7 @@ theorem commutator_pinnedX_twistedE6PairX_of_fixed [CharP K 2] (σ : K →+* K)
         pinnedX TwistTag.E6.tag K (β + (α + permLattice TwistTag.E6.perm β)) (s * (c * σ s)) := by
   have hρβ := hβ.permLattice TwistTag.E6.cartan_perm
   have hργ : permLattice TwistTag.E6.perm (α + β) = α + permLattice TwistTag.E6.perm β := by
-    rw [permLattice_add_twistedE6Classes, hαρ]
+    rw [LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6, hαρ]
   have hγ' : IsRoot TwistTag.E6.tag (α + permLattice TwistTag.E6.perm β) := by
     rw [← hργ]
     exact hγ.permLattice TwistTag.E6.cartan_perm
@@ -130,7 +120,7 @@ theorem exists_eq_pinnedX_of_mem_fixedOrbitGroup [CharP K 2] {σ : K →+* K}
     ∃ c : K, σ c = c ∧ x = pinnedX TwistTag.E6.tag K γ c := by
   obtain ⟨hxr, hxΓ⟩ := Subgroup.mem_inf.1 hx
   rw [diagramOrbit_eq_singleton_of_fixed hργ, Finset.coe_singleton,
-    CFSG.LieType.Chevalley.rootSpan_singleton] at hxr
+    Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hxr
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hxr
   have hF := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 hxΓ).2
   rw [twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) _ hγ, hργ] at hF
@@ -146,10 +136,10 @@ theorem exists_eq_twistedE6PairX_of_mem_orbitGroup [CharP K 2] {σ : K →+* K}
   obtain ⟨hxr, hxΓ⟩ := Subgroup.mem_inf.1 hx
   set δ' := permLattice TwistTag.E6.perm δ with hδ'
   have hδ'r : IsRoot TwistTag.E6.tag δ' := hδ.permLattice TwistTag.E6.cartan_perm
-  have hδ'p : 0 < height δ' := by rw [hδ', height_permLattice]; exact hδp
+  have hδ'p : 0 < height δ' := by rw [hδ', ToralSign.height_permLattice]; exact hδp
   have hO : ((TwistTag.E6.diagramOrbit δ : Finset _) : Set (Fin TwistTag.E6.tag.rank → ℤ)) =
       Set.range ![δ, δ'] := by
-    rw [diagramOrbit_eq_pair_twistedE6Classes, Finset.coe_insert, Finset.coe_singleton,
+    rw [C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.coe_insert, Finset.coe_singleton,
       Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
       Set.singleton_union]
   have hS : ∀ β ∈ Set.range ![δ, δ'], IsRoot TwistTag.E6.tag β ∧ 0 < height β := by
@@ -177,7 +167,7 @@ theorem exists_eq_twistedE6PairX_of_mem_orbitGroup [CharP K 2] {σ : K →+* K}
     simp [List.ofFn_succ]
   have hF := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 hxΓ).2
   rw [← hc', map_mul, twistHom_pinnedX_eq_of_charTwo h2 _ hδ,
-    twistHom_pinnedX_eq_of_charTwo h2 _ hδ'r, hδ', permLattice_twistedE6_perm_perm,
+    twistHom_pinnedX_eq_of_charTwo h2 _ hδ'r, hδ', HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm,
     ← (commute_pinnedX_permLattice_twistedE6 hδ (σ (c 1)) (σ (c 0))).eq] at hF
   rw [← hδ'] at hF
   have heq : (![σ (c 1), σ (c 0)] : Fin 2 → K) = c := by
@@ -342,7 +332,7 @@ theorem mem_rootSpan_of_commute_twistedE6 [Finite K] [CharP K 2] {σ : K →+* K
         simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at h1
         rw [hsplit, hself, mul_one] at h1
         exact h1
-      · have hρh : height (permLattice TwistTag.E6.perm δ) = height δ := height_permLattice _ _
+      · have hρh : height (permLattice TwistTag.E6.perm δ) = height δ := ToralSign.height_permLattice _ _
         have hd : ∀ d : K, c i * d +
             (∑ l, if α l + permLattice TwistTag.E6.perm δ = α i + δ then c l else 0) * σ d = 0 := by
           intro d

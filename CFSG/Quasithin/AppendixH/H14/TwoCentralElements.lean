@@ -49,10 +49,6 @@ theorem isTwoCentralElt_iff_dvd_card [Finite X] {M : Subgroup X} {a : X} :
   ⟨fun h => by_contra fun h' => not_isTwoCentralElt_of_not_dvd_card h' h,
     isTwoCentralElt_of_dvd_card⟩
 
-theorem card_centralizerIn_conj (H : Subgroup X) {c : X} (hc : c ∈ H) (u : X) :
-    Nat.card (centralizerIn H (c * u * c⁻¹)) = Nat.card (centralizerIn H u) := by
-  rw [centralizerIn_conj H hc u, Subgroup.card_map_of_injective (MulAut.conj c).injective]
-
 theorem isTwoCentralElt_conj [Finite X] {M : Subgroup X} {a c : X} (hc : c ∈ M) :
     IsTwoCentralElt M (c * a * c⁻¹) ↔ IsTwoCentralElt M a := by
   rw [isTwoCentralElt_iff_dvd_card, isTwoCentralElt_iff_dvd_card, card_centralizerIn_conj M hc]

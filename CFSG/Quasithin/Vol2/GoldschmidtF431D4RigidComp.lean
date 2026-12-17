@@ -53,7 +53,7 @@ theorem exists_d4_completion (a₁ : MulAut ↥d4H) (a₂ : MulAut ↥d4N)
       ((a₁ ⟨x, h₁⟩ : ↥d4H) : D) = ((a₂ ⟨x, h₂⟩ : ↥d4N) : D)) :
     ∃ β : d4Setting.α.Completion D, (∀ x : ↥d4H, β.φ1 x = ((a₁ x : ↥d4H) : D)) ∧
       (∀ x : ↥d4N, β.φ2 x = ((a₂ x : ↥d4N) : D)) ∧ β.IsFaithful := by
-  have : Finite D := finite_D'
+  have : Finite D := finite_D
   let φ1 : ↥d4H →* D := d4H.subtype.comp a₁.toMonoidHom
   let φ2 : ↥d4N →* D := d4N.subtype.comp a₂.toMonoidHom
   let φ12 : ↥(d4H ⊓ d4N) →* D := φ1.comp (Subgroup.inclusion inf_le_left)

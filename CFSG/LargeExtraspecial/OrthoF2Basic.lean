@@ -2,6 +2,12 @@ module
 
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
 
 public section
 
@@ -15,66 +21,7 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 
 namespace OrthoF2
 
-theorem zmod2_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod2_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 :=
-  (zmod2_eq_zero_or_eq_one a).resolve_left h
-
-theorem zmod2_mul_self (a : ZMod 2) : a * a = a := by
-  revert a
-  decide
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-theorem zmod2_neg (a : ZMod 2) : -a = a := by
-  revert a
-  decide
-
-theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b
-  decide
-
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem vec_add_self (v : V) : v + v = 0 :=
-  add_self_vec (ZMod 2) v
-
-theorem vec_neg (v : V) : -v = v :=
-  neg_vec_eq (ZMod 2) v
-
-theorem vec_sub (u v : V) : u - v = u + v :=
-  sub_eq_add_vec (ZMod 2) u v
-
-theorem map_smul_zmod2 (q : QuadraticForm (ZMod 2) V) (c : ZMod 2) (x : V) :
-    q (c • x) = c * q x := by
-  rw [QuadraticMap.map_smul, smul_eq_mul, zmod2_mul_self]
-
-theorem mem_span_singleton_iff {x v : V} :
-    v ∈ (ZMod 2) ∙ x ↔ v = 0 ∨ v = x := by
-  rw [Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨c, rfl⟩
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
-    · exact Or.inl (zero_smul _ _)
-    · exact Or.inr (one_smul _ _)
-  · rintro (rfl | rfl)
-    · exact ⟨0, zero_smul _ _⟩
-    · exact ⟨1, one_smul _ _⟩
-
-theorem eq_one_of_forall_apply_eq {t : V ≃ₗ[ZMod 2] V} (h : ∀ v, t v = v) : t = 1 :=
-  LinearEquiv.ext h
-
-theorem apply_inv_apply (t : V ≃ₗ[ZMod 2] V) (v : V) : t (t⁻¹ v) = v :=
-  CFSG.ClassicalGroups.Orthogonal.LinearEquiv.apply_inv_apply' t v
-
-theorem isRefl_polarBilin {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
-    (Q : QuadraticForm K W) : (polarBilin Q).IsRefl := fun x y h => by
-  rw [polarBilin_apply_apply] at h ⊢
-  rwa [polar_comm]
 
 end OrthoF2
 
@@ -109,7 +56,7 @@ theorem commSpace_eq_orthogonal_fixSpace_of_mem {K : Type*} [Field K] {W : Type*
     (hQ : Q.polarBilin.Nondegenerate) {t : W ≃ₗ[K] W} (ht : t ∈ orthogonalGroup Q) :
     commSpace t = LinearMap.BilinForm.orthogonal Q.polarBilin (fixSpace t) := by
   rw [fixSpace_eq_orthogonal_commSpace_of_mem hQ ht,
-    LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q)]
+    LinearMap.BilinForm.orthogonal_orthogonal hQ (omegaA2_isRefl Q)]
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {q : QuadraticForm (ZMod 2) V}
 
@@ -150,7 +97,7 @@ theorem eq_one_or_eq_transvection_of_finrank_fixSpace [FiniteDimensional (ZMod 2
   have hformula : ∀ v, t v = v + polar q v c • c := by
     intro v
     have hmem : t v - v ∈ (ZMod 2) ∙ c := hspan ▸ sub_mem_commSpace t v
-    rcases zmod2_eq_zero_or_eq_one (polar q v c) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (polar q v c) with h | h
     · rw [mem_fixSpace.mp ((hmemfix v).mpr h), h, zero_smul, add_zero]
     · have hv : t v ≠ v := fun h' => by
         have := (hmemfix v).mp (mem_fixSpace.mpr h')
@@ -164,7 +111,7 @@ theorem eq_one_or_eq_transvection_of_finrank_fixSpace [FiniteDimensional (ZMod 2
     obtain ⟨y, hy⟩ := CFSG.ClassicalGroups.Orthogonal.exists_polar_ne_zero hq hc0
     have hy1 : polar q y c = 1 := by
       rw [polar_comm]
-      exact zmod2_eq_one_of_ne_zero hy
+      exact zmod_two_eq_one hy
     have h2 := TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup ht y
     rw [hformula y, hy1, one_smul, map_add_eq, hy1] at h2
     have h3 : q c + 1 = 0 := by linear_combination h2
@@ -173,7 +120,7 @@ theorem eq_one_or_eq_transvection_of_finrank_fixSpace [FiniteDimensional (ZMod 2
   refine ⟨c, hqc, hformula, hspan, ?_⟩
   ext v
   rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply (by rw [hqc]; exact one_ne_zero), hqc,
-    div_one, hformula, polar_comm, vec_sub]
+    div_one, hformula, polar_comm, e_sub]
 
 theorem eq_one_of_fix_orthogonal_of_map_eq_zero [FiniteDimensional (ZMod 2) V]
     (hq : q.polarBilin.Nondegenerate) {a : V} (ha : q a = 0) {t : V ≃ₗ[ZMod 2] V}
@@ -202,7 +149,7 @@ theorem eq_one_of_fix_orthogonal_of_map_eq_zero [FiniteDimensional (ZMod 2) V]
       rw [hfix x hx, left_eq_add, smul_eq_zero] at h2
       exact h2.resolve_right hc0
     have hcmem : c ∈ (ZMod 2) ∙ a := by
-      rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (isRefl_polarBilin q)
+      rw [← LinearMap.BilinForm.orthogonal_orthogonal hq (omegaA2_isRefl q)
         ((ZMod 2) ∙ a), LinearMap.BilinForm.mem_orthogonal_iff]
       intro n hn
       rw [LinearMap.BilinForm.mem_orthogonal_iff] at hn
@@ -240,9 +187,9 @@ theorem commSpace_dichotomy [FiniteDimensional (ZMod 2) V] {x : V ≃ₗ[ZMod 2]
   have hsurj : LinearMap.range φ = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro c
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · exact ⟨0, map_zero φ⟩
-    · exact ⟨⟨v₀, hv₀⟩, by rw [hφ]; exact zmod2_eq_one_of_ne_zero hqv₀⟩
+    · exact ⟨⟨v₀, hv₀⟩, by rw [hφ]; exact zmod_two_eq_one hqv₀⟩
   refine ⟨(LinearMap.ker φ).map (commSpace x).subtype, Submodule.map_subtype_le _ _, ?_, ?_⟩
   · have h := LinearMap.finrank_range_add_finrank_ker φ
     rw [hsurj, finrank_top, finrank_self] at h
@@ -295,7 +242,7 @@ theorem existsUnique_singular_of_isTypeC [FiniteDimensional (ZMod 2) V] {x : V �
     · intro hv
       obtain ⟨c, hc⟩ := hhspan ⟨v, hv⟩
       have hc' : c • (h : V) = v := congrArg Subtype.val hc
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · rw [zero_smul] at hc'
         exact Or.inl hc'.symm
       · rw [one_smul] at hc'

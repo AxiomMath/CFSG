@@ -30,28 +30,6 @@ theorem card_dvd_two_pow_ten_of_isPGroup_kz {Q : Type} [Group Q] [Finite Q]
   rw [hk]
   exact hodd.dvd_of_dvd_mul_right h2
 
-theorem mem_sup_of_le_normalizer_he_kz {Q : Type} [Group Q] {X S : Subgroup Q}
-    (hS : S ≤ Subgroup.normalizer (X : Set Q)) {x : Q} :
-    x ∈ X ⊔ S ↔ ∃ y ∈ X, ∃ z ∈ S, y * z = x := by
-  have hconj : ∀ z ∈ S, ∀ y ∈ X, z * y * z⁻¹ ∈ X := fun z hz y hy =>
-    (Subgroup.mem_normalizer_iff.mp (hS hz) y).mp hy
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, S.one_mem, by simp⟩
-      · exact ⟨1, X.one_mem, x, hx, by simp⟩
-    · exact ⟨1, X.one_mem, 1, S.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      exact ⟨y₁ * (z₁ * y₂ * z₁⁻¹), X.mul_mem hy₁ (hconj z₁ hz₁ y₂ hy₂), z₁ * z₂,
-        S.mul_mem hz₁ hz₂, by group⟩
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      exact ⟨z⁻¹ * y⁻¹ * z, by simpa using hconj z⁻¹ (S.inv_mem hz) y⁻¹ (X.inv_mem hy), z⁻¹,
-        S.inv_mem hz, by group⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
 theorem card_le_of_two_pow_dvd_nine_mul_kz {b a : ℕ} (h : 2 ^ b ∣ 9 * 2 ^ a) : 2 ^ b ≤ 2 ^ a := by
   have hc : Nat.Coprime (2 ^ b) 9 := Nat.Coprime.pow_left b (by norm_num)
   exact Nat.le_of_dvd (by positivity) (hc.dvd_of_dvd_mul_left h)

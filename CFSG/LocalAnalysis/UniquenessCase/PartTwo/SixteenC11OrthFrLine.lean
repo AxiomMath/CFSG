@@ -216,7 +216,7 @@ private lemma s16c11_frE1_ne_E01 {m : ℕ} (hm : m = 3 ∨ m = 4) :
     s16c11FrE m 1 ≠ s16c11FrE m 0 + s16c11FrE m 1 := by
   rcases hm with rfl | rfl <;> decide +kernel
 
-private lemma s16c11_fr_line_card {m : ℕ} (hm : m = 3 ∨ m = 4) :
+public lemma s16c11_fr_line_card {m : ℕ} (hm : m = 3 ∨ m = 4) :
     (s16c11FrLine m).card = 3 := by
   rcases hm with rfl | rfl <;> decide +kernel
 

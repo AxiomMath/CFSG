@@ -30,7 +30,7 @@ theorem swap442017 {u : P45} (huA : u ∈ QA45.originalSubgroup)
   have hinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   have h15 : invFixK 45 6 15 (CA.T i) = true := (invFixK_iff hp).2 ⟨⟨hu2, hu1⟩, hf⟩
   have hS := allN_spec swK442017 i hi
-  rw [strictB_eq', h15] at hS
+  rw [CFSG.KS.PF.strictB_eqP, h15] at hS
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true] at hS
   have hconj : ∀ {X Y : ℕ → ℕ} {x y : ℕ → P45}, (∀ j < 24, PRep 45 6 (X j) (x j)) →
       (∀ j < 24, PRep 45 6 (Y j) (y j)) → cjAll 45 6 24 X Y (CA.T i) = true →

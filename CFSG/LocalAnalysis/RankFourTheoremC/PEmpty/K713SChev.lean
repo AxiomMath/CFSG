@@ -8,6 +8,8 @@ public import CFSG.LieType.Chevalley.EvenTrialityAutomorphismNormalForm
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 public import CFSG.LocalAnalysis.GL83PartI.I713.ExceptionalThree
 public import CFSG.LocalAnalysis.GL83PartI.I713.ExceptionalCoprime
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem outLift_adjoint_G2_ne_three
     {p : ℕ} (hp : p.Prime) {K : Type} [Field K] [Finite K]
     [Finite (adjointGroup Tag.G2 K)] (hK3 : ringChar K ≠ 3) (hK4 : 4 ≤ Nat.card K) :
     OutLift p (adjointGroup Tag.G2 K) := by
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   obtain ⟨hsurj, hstar⟩ := CFSG.RankThree.PartTwo.KFacts.g2_automorphism_normal_form hK3 hK4
   exact outLift_of_hom_surj hp (CFSG.RankThree.PartTwo.KFacts.g2FieldHom K) hstar hsurj
 
@@ -93,7 +95,7 @@ theorem outLift_adjoint_E
     (hℓ3 : τ = .E6 → ℓ ≠ 3) {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : Type} [Field K]
     [Finite K] [Finite (adjointGroup τ K)] (hK : Nat.card K = p ^ f) :
     OutLift ℓ (adjointGroup τ K) := by
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   obtain ⟨Θ, -, hΘ, hkerΘ, -⟩ := ordinary_E_field_graph_quotient_and_involutions τ hτ K
   have hΘφ : ∀ σ : RingAut K, Θ (entrywiseAdjointAutHom (τ := τ) (K := K) σ) =
       (σ, Multiplicative.ofAdd ((0 : ℕ) : ZMod (exactE τ))) := fun σ =>
@@ -119,7 +121,7 @@ theorem outLift_adjoint_E
       have hfpos : f ≠ 0 := by omega
       have h1 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
         (Nat.mul_ne_zero (Nat.mul_pos hd he).ne' hfpos)).2 h ℓ
-      rwa [Nat.factorization_mul (Nat.mul_pos hd he).ne' hfpos, Finsupp.add_apply,
+      rwa [Nat.factorization_mul (Nat.mul_pos hd he).ne' hfpos, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hde, zero_add] at h1
     rw [hcardR]
     rcases hτ with rfl | rfl | rfl

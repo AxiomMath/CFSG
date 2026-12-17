@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82L34P9Defs
 import CFSG.Sporadic.Recognition.HeMultiplierCert
 import CFSG.Sporadic.Recognition.ONMultiplierCert
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,14 +18,6 @@ private theorem isElementaryAbelian_center_of_sq {X : Type*} [Group X]
     (h : ∀ z : center X, z ^ 2 = 1) : IsElementaryAbelian 2 (center X) :=
   { toIsMulCommutative := inferInstance
     exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one h }
-
-private theorem sq_eq_one_of_card_le_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 2) (g : G) : g ^ 2 = 1 := by
-  have h1 : orderOf g ≤ 2 := (Nat.le_of_dvd Nat.card_pos (orderOf_dvd_natCard g)).trans h
-  have h2 : 0 < orderOf g := orderOf_pos g
-  rcases (show orderOf g = 1 ∨ orderOf g = 2 by omega) with h3 | h3
-  · rw [orderOf_eq_one_iff.mp h3, one_pow]
-  · rw [← h3, pow_orderOf_eq_one]
 
 private theorem card_eq_four_isCyclic {G : Type*} [Group G] [Finite G]
     (h4 : Nat.card G ∣ 4) {g : G} (hg : g ^ 2 ≠ 1) : Nat.card G = 4 ∧ IsCyclic G := by
@@ -71,7 +65,7 @@ theorem l34ExpFourFixedLeaf_of_pumpLeaf
   have hP'ne : P' ≠ ⊤ := by
     intro htop
     apply hPne
-    refine GrSLit.eq_top_of_sup_center_eq_top hQ.1.commutator_eq_top ?_
+    refine eq_top_of_sup_center hQ.1.commutator_eq_top ?_
     rw [eq_top_iff]
     intro y _
     have hy : π y ∈ P' := htop ▸ mem_top _
@@ -79,7 +73,7 @@ theorem l34ExpFourFixedLeaf_of_pumpLeaf
     have hz : t⁻¹ * y ∈ center Q := (QuotientGroup.eq (s := center Q)).mp hty
     have : y = t * (t⁻¹ * y) := by group
     rw [this]
-    exact mul_mem (mem_sup_left ht) (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hz)
   let g : P →* P' := (π.comp P.subtype).codRestrict P' fun x => mem_map_of_mem π x.2
   have hg : Function.Surjective g := by
     rintro ⟨q, hq⟩

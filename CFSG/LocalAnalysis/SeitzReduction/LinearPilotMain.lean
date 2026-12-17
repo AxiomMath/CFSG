@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwap
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotWeakCTGlobal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

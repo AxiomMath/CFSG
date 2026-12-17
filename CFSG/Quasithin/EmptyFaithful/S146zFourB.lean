@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zRank2
 public import CFSG.Quasithin.EmptyFaithful.S146zFourA
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -100,7 +103,7 @@ theorem FCtx.false_of_rank_two_one (S : Setting146 G T M) (h4 : Stage1463Four) (
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hG)).2
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hcommU : ∀ a ∈ uOfL22 T M, ∀ b ∈ uOfL22 T M, a * b = b * a := fun a ha b hb =>
     S.comm_of_mem_conjClosure ha hb
   have hUgH : F8.Uγ (VZ T M) (mcOf T) (g : G) ≤ mcOf T := hF98.Uγ_le_H hsetup
@@ -177,7 +180,7 @@ theorem FCtx.false_of_rank_two_one (S : Setting146 G T M) (h4 : Stage1463Four) (
             (Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_sup_right h₂)) hdN)
     have hdvd := Subgroup.relIndex_dvd_of_le_left (uOfL22 T M) hNC
     have hNpos : 0 < ((D ⊓ U₁) ⊔ (D ⊓ U₂) ⊔ cuOf T M).relIndex (uOfL22 T M) :=
-      Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)
+      Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
     have := Nat.le_of_dvd hNpos hdvd
     omega
   obtain ⟨d, b, hdD, hdU, hbUg, hne⟩ := key
@@ -185,13 +188,13 @@ theorem FCtx.false_of_rank_two_one (S : Setting146 G T M) (h4 : Stage1463Four) (
   have hdU' : d * b * d⁻¹ * b⁻¹ ∈ U₁ ∨ d * b * d⁻¹ * b⁻¹ ∈ U₂ := by
     rcases hdU with hd1 | hd2
     · left
-      have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq (hin b hbUg)
+      have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self (hin b hbUg)
       have h1 : b * d⁻¹ * b⁻¹ ∈ U₁ := (Subgroup.mem_normalizer_iff.mp haN₁ d⁻¹).mp (U₁.inv_mem hd1)
       have e : d * b * d⁻¹ * b⁻¹ = d * (b * d⁻¹ * b⁻¹) := by group
       rw [e]; exact U₁.mul_mem hd1 h1
     · right
       have haN₂ : b ∈ Subgroup.normalizer (U₂ : Set G) :=
-        mem_normalizer_of_conjSub_eq (c.conjSub_U₂ S (hUgH hbUg) (hin b hbUg))
+        SBc13.mem_normalizer_of_conjSub_eq_self (c.conjSub_U₂ S (hUgH hbUg) (hin b hbUg))
       have h1 : b * d⁻¹ * b⁻¹ ∈ U₂ := (Subgroup.mem_normalizer_iff.mp haN₂ d⁻¹).mp (U₂.inv_mem hd2)
       have e : d * b * d⁻¹ * b⁻¹ = d * (b * d⁻¹ * b⁻¹) := by group
       rw [e]; exact U₂.mul_mem hd2 h1
@@ -252,11 +255,11 @@ theorem FCtx.false_of_symmetric (S : Setting146 G T M) (h4 : Stage1463Four) (c :
     S.comm_of_mem_conjClosure ha hb
   have hZU : Zz ≤ uOfL22 T M := Z_le_conjClosure_VZ T M (mcOf T)
   have hS₀U : ⁅uOfL22 T M, Wg⁆ ≤ uOfL22 T M :=
-    S145.commutator_le_of_le_normalizer (hWgH.trans (le_normalizer_conjClosure _ _))
+    commutator_le_left_of_le_normalizer (hWgH.trans (le_normalizer_conjClosure _ _))
   have hcU : conjSub y⁻¹ Wd = uOfL22 T M := by rw [hWd, conjSub_conjSub_inv]
   have hcU' : conjSub y⁻¹ (uOfL22 T M) = Wg := by rw [← hyWg, conjSub_conjSub_inv]
   have hS₀eq : conjSub y⁻¹ ⁅uOfL22 T M, Wd⁆ = ⁅uOfL22 T M, Wg⁆ := by
-    rw [conjSub_commutator', hcU, hcU', Subgroup.commutator_comm]
+    rw [H13.conjSub_commutator', hcU, hcU', Subgroup.commutator_comm]
   have hJ'le : ∀ (V : Subgroup G), V ≤ uOfL22 T M →
       conjSub y⁻¹ (Zz ⊔ ⁅Wd, V⁆) ≤ ⁅uOfL22 T M, Wg⁆ := by
     intro V hV
@@ -390,7 +393,7 @@ theorem input14624FourB_of (h4 : Stage1463Four) : Input14624FourB := by
         have e2 : (g : G) = (y : G)⁻¹ * ((y : G) * (g : G)) := by group
         calc conjSub (y : G)⁻¹ (quasithinOmegaOneCenter T)
             = conjSub (y : G)⁻¹ (conjSub ((y : G) * (g : G)) (quasithinOmegaOneCenter T)) := by
-              rw [conjSub_eq_of_mem_normalizer hygN]
+              rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hygN]
           _ = conjSub ((y : G)⁻¹ * ((y : G) * (g : G))) (quasithinOmegaOneCenter T) :=
               (conjSub_mul _ _ _).symm
           _ = conjSub (g : G) (quasithinOmegaOneCenter T) := by rw [← e2]

@@ -37,32 +37,4 @@ theorem false_of_rank_four_of_normalizes (hev : evenRank G ≤ 3) {p : ℕ} (hp 
   have h5 := Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hHloc
   omega
 
-omit [Finite G] in
-theorem card_sup_dvd_of_le_normalizer' (N I : Subgroup G)
-    (hI : I ≤ normalizer (N : Set G)) :
-    Nat.card ↥(N ⊔ I) ∣ Nat.card ↥N * Nat.card ↥I := by
-  set M := N ⊔ I with hM
-  have hNM : N ≤ M := le_sup_left
-  have hIM : I ≤ M := le_sup_right
-  have hMn : M ≤ normalizer (N : Set G) := sup_le Subgroup.le_normalizer hI
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hMn
-  have htop : N.subgroupOf M ⊔ I.subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNM hIM, hM, Subgroup.subgroupOf_self]
-  have h1 : (N.subgroupOf M).index = (N.subgroupOf M).relIndex (I.subgroupOf M) := by
-    have := Subgroup.relIndex_sup_right (H := I.subgroupOf M) (K := N.subgroupOf M)
-    rw [sup_comm, htop, Subgroup.relIndex_top_right] at this
-    exact this
-  have h2 : (N.subgroupOf M).relIndex (I.subgroupOf M) ∣ Nat.card ↥(I.subgroupOf M) :=
-    Subgroup.index_dvd_card _
-  have h3 : Nat.card ↥(N.subgroupOf M) * (N.subgroupOf M).index = Nat.card ↥M :=
-    Subgroup.card_mul_index _
-  have hcN : Nat.card ↥(N.subgroupOf M) = Nat.card ↥N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
-  have hcI : Nat.card ↥(I.subgroupOf M) = Nat.card ↥I :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hIM).toEquiv
-  rw [← h3, hcN, h1]
-  rw [hcI] at h2
-  exact Nat.mul_dvd_mul_left _ h2
-
 end CFSG.RankThree.PartOne

@@ -6,20 +6,17 @@ import all CFSG.LocalAnalysis.StandardType.GGZSHallSoicherInputs
 public import Certificates.Certificate709541
 public import Certificates.Certificate709542
 import CFSG.LocalAnalysis.StandardType.GGZSHallSoicherBound
-import CFSG.LocalAnalysis.StandardType.GGZSKModelSound
 import CFSG.LocalAnalysis.StandardType.GGWitExcModelTransfer
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.Mathlib.LinearAlgebra.Matrix.ReflectionClass
 import CFSG.Timmesfeld.Components
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
 namespace CFSG.StandardType.ZS
-
-private lemma isConj_of_mul_pow_three {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y * y = 1) (h3 : (x * y) ^ 3 = 1) : IsConj x y :=
-  isConj_iff.mpr ⟨x * y, CFSG.Timmesfeld.Components.conj_eq_of_pow_three hx hy h3⟩
 
 private lemma mul_self_of_pair_rel {G : Type*} [Group G] {m : ℕ} {e : Fin m → Fin m → ℕ}
     {t : Fin m → G} (h : ∀ i j, (t i * t j) ^ e i j = 1) (he : ∀ i, e i i = 1) (i : Fin m) :
@@ -158,7 +155,7 @@ private lemma kSix_conj_of_rel {G : Type*} [Group G] {t : Fin 6 → G} (hrel : H
 
 theorem card_model_kFive :
     Nat.card (model .K5) = ExcRow.K5.ord := by
-  obtain ⟨t, ht, htgen, htcard, -⟩ := exists_hsFive_model
+  obtain ⟨t, ht, htgen, htcard, -⟩ := CFSG.StandardType.ZS.HSMK.hsmk_five
   refine le_antisymm ?_ htcard
   have h := card_closure_le_of_hsFiveRel ht
   rw [htgen, Subgroup.card_top] at h
@@ -166,7 +163,7 @@ theorem card_model_kFive :
 
 theorem card_model_kSix :
     Nat.card (model .K6) = ExcRow.K6.ord := by
-  obtain ⟨t, ht, htgen, htcard, -⟩ := exists_hsSix_model
+  obtain ⟨t, ht, htgen, htcard, -⟩ := CFSG.StandardType.ZS.HSMK.hsmk_six
   refine le_antisymm ?_ htcard
   have h := card_closure_le_of_hsSixRel ht
   rw [htgen, Subgroup.card_top] at h
@@ -192,7 +189,7 @@ theorem modelIso_kFive {p : ℕ}
       simpa only [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_one, hcoe] using hrel.2
   have hK : ExcRow.K5.ord = 51840 := by decide
   have hcardModel : Nat.card (model .K5) = 51840 := card_model_kFive.trans hK
-  obtain ⟨t, ht, htgen, -, ht0⟩ := exists_hsFive_model
+  obtain ⟨t, ht, htgen, -, ht0⟩ := CFSG.StandardType.ZS.HSMK.hsmk_five
   obtain ⟨f, hf⟩ := exists_mulEquiv_of_hsFiveRel ht hrel' htgen htop hcardModel.ge
     (hK.symm.trans_le hcard)
   have hG : (Nat.card (model .K5) : ZMod 13) ≠ 0 := by
@@ -224,7 +221,7 @@ theorem modelIso_kSix {p : ℕ}
       simpa only [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_one, hcoe] using hrel.2
   have hK : ExcRow.K6.ord = 39191040 := by decide
   have hcardModel : Nat.card (model .K6) = 39191040 := card_model_kSix.trans hK
-  obtain ⟨t, ht, htgen, -, ht0⟩ := exists_hsSix_model
+  obtain ⟨t, ht, htgen, -, ht0⟩ := CFSG.StandardType.ZS.HSMK.hsmk_six
   obtain ⟨f, hf⟩ := exists_mulEquiv_of_hsSixRel ht hrel' htgen htop hcardModel.ge
     (hK.symm.trans_le hcard)
   have hG : (Nat.card (model .K6) : ZMod 13) ≠ 0 := by

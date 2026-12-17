@@ -58,7 +58,7 @@ noncomputable def mclW (c : ℕ) : Equiv.Perm (Fin 275) := (mclX c)⁻¹ * (mclY
 
 theorem mclHeis_parts :
     permOK 275 (mclCentTbl 17) = true ∧ mclHeisOK 0 = true ∧ mclHeisOK 1 = true := by
-  have h := Certificates.certificate129020
+  have h := CertificateChecks.Batch129020.holds
   unfold mclHeisCheck at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
@@ -108,9 +108,9 @@ theorem mclHeis_facts
   refine ⟨(mcl_groupData.sift _ _ rX).1 hsX, (mcl_groupData.sift _ _ rY).1 hsY,
     (tblEq_idT_iff hn (rX.powT hn 5)).1 h5X, (tblEq_idT_iff hn (rY.powT hn 5)).1 h5Y,
     (tblEq_idT_iff hn (rW.powT hn 5)).1 h5W, fun h1 => ?_,
-    (tblEq_iff_eq (rX.compT rW) (rW.compT rX)).1 hcX,
-    (tblEq_iff_eq (rY.compT rW) (rW.compT rY)).1 hcY,
-    (tblEq_iff_eq (((rep_mclHeisTau c).compT rX).compT (rep_mclHeisTau c)) rXi).1 hτ⟩
+    (KS.Tbl.tblEq_iff_eq (rX.compT rW) (rW.compT rX)).1 hcX,
+    (KS.Tbl.tblEq_iff_eq (rY.compT rW) (rW.compT rY)).1 hcY,
+    (KS.Tbl.tblEq_iff_eq (((rep_mclHeisTau c).compT rX).compT (rep_mclHeisTau c)) rXi).1 hτ⟩
   rw [(tblEq_idT_iff hn rW).2 h1] at hW1
   exact Bool.noConfusion hW1
 
@@ -216,18 +216,6 @@ theorem mcl_outer_heis :
   rw [heR, Subgroup.coe_inv, hxg]
   simpa [mclTau] using hinv
 
-theorem mclP_center_eq_bot :
-    Subgroup.center ↥mclP = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hc : (z : Equiv.Perm (Fin 275)) ∈
-      Subgroup.centralizer (mclP : Set (Equiv.Perm (Fin 275))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨h, hh⟩)
-  rw [mcl_centralizer_eq_bot, Subgroup.mem_bot] at hc
-  exact Subgroup.mem_bot.2 (Subtype.ext hc)
-
 theorem mclP_mulAut_card :
     Nat.card (MulAut ↥mclP) ≤ 2 * Nat.card ↥mclP := by
   rw [card_mclP]
@@ -253,7 +241,7 @@ theorem mclP_rank_le :
   have hk7' : k = 7 := by omega
   have hS : Nat.card B = 2 ^ (Nat.card ↥mclP).factorization 2 := by
     rw [hk, hk7', card_mclP, show (898128000 : ℕ) = 2 ^ 7 * 7016625 by norm_num,
-      factorization_two_pow_mul (by norm_num)]
+      factorization_two_pow_mul_of_not_dvd (by norm_num)]
   let S' : Sylow 2 ↥mclP := Sylow.ofCard B hS
   set y : ↥mclP := (mcla0 * mcla1 ^ 2) ^ 3 with hy
   have hy12 : orderOf (mcla0 * mcla1 ^ 2) = 12 := by
@@ -279,11 +267,6 @@ theorem mclP_rank_le :
   rw [hy4] at h2
   exact absurd (Nat.le_of_dvd (by norm_num) h2) (by norm_num)
 
-theorem orderOf_two_zmod_five_mcl : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem mcl_weight_lt
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)
     {L E : Subgroup (MulAut W)} (hq : CFSG.IsQuasisimple ↥L) (hirr : IsIrrOn L)
@@ -293,7 +276,7 @@ theorem mcl_weight_lt
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   apply weight_lt_of_lt_index
   have hmono : ∀ b ∈ E, (fixV (Subgroup.zpowers b)).index ≤ (fixV E).index := fun b hb =>
-    Subgroup.index_antitone (QuasithinUnique.Setup.X1.fixV_anti ((Subgroup.zpowers_le).2 hb))
+    Subgroup.index_antitone (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti ((Subgroup.zpowers_le).2 hb))
   by_cases hEL : E ≤ L
   ·
     have hcard : Nat.card E ≤ 2 ^ 6 := card_le_two_pow_of_le hW hirr hEL hEel e mclP_rank_le

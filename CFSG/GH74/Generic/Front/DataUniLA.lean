@@ -22,30 +22,17 @@ theorem yMat_mul_self : yMat F * yMat F = 1 := by
   ext i
   fin_cases i <;> simp
 
-theorem conjTr_diagonal_eq {n : ℕ} (v : Fin n → F) :
-    conjTr σ (Matrix.diagonal v) = Matrix.diagonal fun i => σ (v i) := by
-  ext i j
-  by_cases h : i = j
-  · subst h
-    simp [conjTr]
-  · simp [conjTr, Matrix.diagonal_apply_ne _ h, Matrix.diagonal_apply_ne _ (Ne.symm h)]
-
 theorem conjTr_yMat : conjTr σ (yMat F) = yMat F := by
-  rw [yMat, conjTr_diagonal_eq]
+  rw [yMat, LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal]
   congr 1
   ext i
   fin_cases i <;> simp
 
 theorem conjTr_diag1 (d : F) : conjTr σ (diag1 d) = diag1 (σ d) := by
-  rw [diag1, conjTr_diagonal_eq, diag1]
+  rw [diag1, LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328r6g_conjTr_diagonal, diag1]
   congr 1
   ext i
   fin_cases i <;> simp
-
-theorem conjTr_conjTr_of_invol (hσ : ∀ x, σ (σ x) = x) {n : ℕ} (M : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (conjTr σ M) = M := by
-  ext i j
-  simp [conjTr, hσ]
 
 theorem det_conjTr_eq {n : ℕ} (M : Matrix (Fin n) (Fin n) F) :
     (conjTr σ M).det = σ M.det := by
@@ -82,7 +69,7 @@ theorem exists_unitary_conj_yMat (hσ : IsUnitaryInvolution σ) (h2 : (2 : F) �
   obtain ⟨A, B, hAB⟩ := exists_blk4_of_comm h2 (g := conjTr σ Q * Q)
     (by rw [blk4_negOne_one_eq]; exact hcomm)
   have hherm : conjTr σ (conjTr σ Q * Q) = conjTr σ Q * Q := by
-    rw [conjTr_mul, conjTr_conjTr_of_invol hσ.invol]
+    rw [conjTr_mul, RankThree.PartTwo.Sec4.conjTr_conjTr_of_invol hσ.invol]
   have hdetG : (conjTr σ Q * Q).det ≠ 0 := by
     rw [Matrix.det_mul, det_conjTr_eq]
     exact mul_ne_zero ((map_ne_zero σ).2 hdQ) hdQ

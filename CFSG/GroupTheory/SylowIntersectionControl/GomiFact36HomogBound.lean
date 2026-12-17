@@ -7,6 +7,7 @@ import CFSG.Quasithin.Background.SmithB42Sp4Nat
 import CFSG.Quasithin.MS93.S38OffHatMod
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SecBridge
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,8 +59,8 @@ private theorem realizes_autSec_of_realizes {V : Type} [CommGroup V] [Finite V]
   have hπ' := hπ
   obtain ⟨-, hZU, -, hHU, hHZ, -⟩ := hπ'
   exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_realizes_autSec_of_realizes hZU
-    (B1.le_stabSub_of_invariant fun a ha u hu => hHU ⟨a, ha⟩ u hu)
-    (B1.le_stabSub_of_invariant fun a ha z hz => hHZ ⟨a, ha⟩ z hz) hfaith ⟨π, hπ⟩
+    (Quasithin.le_stabSub_of_forall fun a ha u hu => hHU ⟨a, ha⟩ u hu)
+    (Quasithin.le_stabSub_of_forall fun a ha z hz => hHZ ⟨a, ha⟩ z hz) hfaith ⟨π, hπ⟩
 
 theorem IsGomiNatural.inf_centSec_eq_bot {L : Subgroup (MulAut W)} {I Z : Subgroup W}
     (h : IsGomiNatural L I Z) : L ⊓ centSec I Z = ⊥ := by
@@ -93,7 +94,7 @@ private theorem card_mul_card_fixV_sq_le_of_binaryNaturalSL {V : Type} [CommGrou
     (hEL : E ≤ L) (hE : IsElemAbelian2 E) (hE1 : E ≠ ⊥) :
     Nat.card E * Nat.card ↥(fixV E) ^ 2 ≤ Nat.card V ^ 2 := by
   obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hnat
-  have : CharP K 2 := B5.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨π, hπ⟩ := hreal
   obtain ⟨e, he⟩ := exists_mulEquiv_of_realizesVia (StatedSL 3 K) hπ
   set c : B5.NatSec L ⊤ ⊥ K := B42SL3.natSecOf π hπ.1 e he with hc
@@ -141,7 +142,7 @@ private theorem cube_le_of_binaryNaturalSp4 {V : Type} [CommGroup V] [Finite V]
     (hff : Nat.card V ≤ Nat.card E * Nat.card ↥(fixV E)) :
     Nat.card E ^ 2 * Nat.card ↥(fixV E) ^ 3 ≤ Nat.card V ^ 3 := by
   obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hnat
-  have : CharP K 2 := B5.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨π, hπ⟩ := hreal
   obtain ⟨e, he⟩ := exists_mulEquiv_of_realizesVia (StatedSp 2 K) hπ
   have hLe : L.map (congrHom e) = natImage (StatedSp 2 K) :=
@@ -181,7 +182,7 @@ private theorem cube_le_of_alternatingNatural {V : Type} [CommGroup V] [Finite V
     Nat.card E ^ 2 * Nat.card ↥(fixV E) ^ 3 ≤ Nat.card V ^ 3 := by
   obtain ⟨π, hπ⟩ := hnat
   have hD : (FFModel.altDn 6).Faithful := FFC.altDn_faithful (by norm_num : 5 ≤ 6)
-  have hinj : Function.Injective π := FFC.injective_of_faithful_sec hD hπ
+  have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on hD hπ
   have hcardV : Nat.card V = 16 := by
     obtain ⟨-, -, -, -, -, -, -, β, hβs, hβk, -⟩ := hπ
     have hβi : Function.Injective β := by
@@ -237,7 +238,7 @@ theorem gomiHomog_le_of_binaryNaturalSL {V : Type} [CommGroup V] [Finite V]
     (hEN : E ≤ Subgroup.normalizer (L : Set (MulAut V))) (hE : IsElemAbelian2 E)
     (hff : Nat.card V ≤ Nat.card E * Nat.card ↥(fixV E)) : E ≤ L := by
   obtain ⟨K, hKf, hKfin, hKcard, hreal⟩ := hnat
-  have : CharP K 2 := B5.charP_two_of_card_eq hKcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   obtain ⟨π, hπ⟩ := hreal
   obtain ⟨e, he⟩ := exists_mulEquiv_of_realizesVia (StatedSL 3 K) hπ
   have hLe : L.map (congrHom e) = natImage (StatedSL 3 K) :=

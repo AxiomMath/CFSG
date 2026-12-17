@@ -63,11 +63,11 @@ private theorem w16g_N_map_conj_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) :
 
 private theorem w16g_commSub_N_map_a (hD : Data8 A t z N) (hG : Gen8 A t z N k a) :
     (commSub ⊤ N).map a.toMonoidHom = commSub ⊤ N := by
-  rw [← CFSG.Quasithin.Asc81c.commSub_map_conj N a, w16g_N_map_conj_a hD hG]
+  rw [← UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj N a, w16g_N_map_conj_a hD hG]
 
 private theorem w16g_commSub_N_map_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) :
     (commSub ⊤ N).map t.toMonoidHom = commSub ⊤ N := by
-  rw [← CFSG.Quasithin.Asc81c.commSub_map_conj N t, w16g_N_map_conj_t hD hG]
+  rw [← UniquenessCase.PartTwo.s15_Infra_commSub_top_map_conj N t, w16g_N_map_conj_t hD hG]
 
 private theorem w16g_zpow_mod (hD : Data8 A t z N) (n : ℕ) :
     z ^ n = z ^ (n % 3) := by
@@ -130,7 +130,7 @@ private theorem w16g_conj_R_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : 
   rw [mul_inv_rev, inv_inv, w16g_zpow_neg_fin hD i]
   exact ((show Commute k z from hG.hkc).pow_right _).symm
 
-private theorem w16g_comp_map_a (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
+public theorem w16g_comp_map_a (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
     (s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))).map a.toMonoidHom =
       s13Comp8 N (Subgroup.zpowers (k * z ^ ((i + 1 : Fin 3) : ℕ))) := by
   have hU := w16g_commSub_N_map_a hD hG
@@ -138,9 +138,9 @@ private theorem w16g_comp_map_a (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i 
   simp only [s13Comp8]
   rw [Subgroup.map_inf _ _ _ a.injective, hU]
   congr 1
-  rw [← CFSG.Quasithin.Asc81c.fixV_map_conj (Subgroup.zpowers (k * z ^ (i : ℕ))) a, hR]
+  rw [← Quasithin.fixV_map_conj_eq (Subgroup.zpowers (k * z ^ (i : ℕ))) a, hR]
 
-private theorem w16g_comp_map_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
+public theorem w16g_comp_map_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
     (s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))).map t.toMonoidHom =
       s13Comp8 N (Subgroup.zpowers (k * z ^ ((-i : Fin 3) : ℕ))) := by
   have hU := w16g_commSub_N_map_t hD hG
@@ -148,13 +148,7 @@ private theorem w16g_comp_map_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i 
   simp only [s13Comp8]
   rw [Subgroup.map_inf _ _ _ t.injective, hU]
   congr 1
-  rw [← CFSG.Quasithin.Asc81c.fixV_map_conj (Subgroup.zpowers (k * z ^ (i : ℕ))) t, hR]
-
-omit [Finite W] in
-private theorem w16g_rk_map (g : MulAut W) (S : Subgroup W) :
-    rk ↥(S.map g.toMonoidHom) = rk S := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective g.injective]
+  rw [← Quasithin.fixV_map_conj_eq (Subgroup.zpowers (k * z ^ (i : ℕ))) t, hR]
 
 theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t z N k a) :
     iSupIndep (fun i : Fin 3 => s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))) ∧
@@ -163,7 +157,7 @@ theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t 
   classical
   have hW2 : ∀ w : W, w ^ 2 = 1 := fun w => by rw [pow_two]; exact h.hW w
   have hNcard : Nat.card ↥N = 9 := by
-    have h9 := w16g_card_of_isElemAbelianOfRank (p := 3) (n := 2) hD.hN
+    have h9 := UniquenessCase.PartTwo.s16h_e3_CycTwoMasterG_rank_card (p := 3) (n := 2) hD.hN
     norm_num at h9
     exact h9
   have hNodd : Odd (Nat.card ↥N) := by rw [hNcard]; norm_num
@@ -174,7 +168,7 @@ theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t 
   have hUstab : StableUnder N (commSub ⊤ N) :=
     fun x hx u hu => CFSG.Quasithin.Asc81c.commSub_stable' hx hu
   have hUU : commSub (commSub ⊤ N) N = commSub ⊤ N :=
-    CFSG.Quasithin.Asc81c.commSub_commSub_eq' hW2 hNodd
+    EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW2 hNodd
   have hdecomp := inf_fixV_hyperplane_decomposition hW2 (p := 3) Nat.prime_three (by norm_num)
     N hEelem hUstab hUU
   have hzk : Commute z k := hG.hkc.symm
@@ -220,7 +214,7 @@ theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t 
             commSub ⊤ N ⊓ fixV (D' : Subgroup (MulAut W))) (D i)
   have hZbot : commSub ⊤ N ⊓ fixV (Subgroup.zpowers z) = ⊥ := by
     rw [hD.hNV, inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hZodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hZodd
   have hU_eq : commSub ⊤ N = (commSub ⊤ N ⊓ fixV (Subgroup.zpowers z)) ⊔ ⨆ i : Fin 3, F i := by
     nth_rewrite 1 [← hdecomp.2]
     exact hsup_eq
@@ -232,7 +226,7 @@ theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t 
     intro i
     have hh := w16g_comp_map_a hD hG i
     change (F i).map a.toMonoidHom = F (i + 1) at hh
-    rw [← hh, w16g_rk_map]
+    rw [← hh, f4f_rk_map]
   have hrk_eq : ∀ i : Fin 3, rk (F i) = rk (F 0) := by
     intro i
     have h3 : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
@@ -256,15 +250,5 @@ theorem s13_eight_decomp (h : Cfg133 A t 3) (hD : Data8 A t z N) (hG : Gen8 A t 
   refine ⟨hFind, hsup, fun i => ?_⟩
   change rk ↥(F i) = 2
   rw [hrk_eq i, h2]
-
-theorem s13_eight_comp_map_a (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
-    (s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))).map a.toMonoidHom =
-      s13Comp8 N (Subgroup.zpowers (k * z ^ ((i + 1 : Fin 3) : ℕ))) :=
-  w16g_comp_map_a hD hG i
-
-theorem s13_eight_comp_map_t (hD : Data8 A t z N) (hG : Gen8 A t z N k a) (i : Fin 3) :
-    (s13Comp8 N (Subgroup.zpowers (k * z ^ (i : ℕ)))).map t.toMonoidHom =
-      s13Comp8 N (Subgroup.zpowers (k * z ^ ((-i : Fin 3) : ℕ))) :=
-  w16g_comp_map_t hD hG i
 
 end CFSG.LocalAnalysis.WeakClosure81

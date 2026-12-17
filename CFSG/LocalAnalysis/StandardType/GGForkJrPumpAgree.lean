@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLTypeA
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeABridge
 public import CFSG.LocalAnalysis.StandardType.GGHyperplaneMem
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -96,8 +97,8 @@ theorem ggReflection_eq_of_agree_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B
     have hz₁ : f₁ ((2 : ZMod p) • x₁) = 0 := hf₁S _ hzmem
     rw [map_smul, hf₁x₁, smul_eq_mul] at hz₁
     rcases mul_eq_zero.mp hz₁ with h | h
-    · exact zmod_two_ne_zero hp2 h
-    · exact zmod_two_ne_zero hp2 h
+    · exact two_ne_zero_of_ne_two hp2 h
+    · exact two_ne_zero_of_ne_two hp2 h
   have hzmem : (2 : ZMod p) • x₁ - f₂ x₁ • x₂ ∈ S := by
     have := hmodS x₁
     rwa [hf₁x₁] at this
@@ -127,7 +128,7 @@ theorem ggReflection_eq_of_agree_mod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {B
       exact h
     have h2 := hf₁S x₁ hx₁S
     rw [hf₁x₁] at h2
-    exact zmod_two_ne_zero hp2 h2
+    exact two_ne_zero_of_ne_two hp2 h2
   have hT1T2 : ∀ v, ggLin (p := p) ι r₁ v = ggLin (p := p) ι r₂ v - f₂ v • z₀ := by
     intro v
     rw [hT₁ v, hT₂ v, hd v, hz₀eval]

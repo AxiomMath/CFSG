@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 
 public section
 
@@ -59,11 +61,6 @@ theorem tt_nine_mem : tt 9 ∈ alternatingGroup (Fin 9) := by
 theorem wreathFacts_A9 : WreathFacts zA9 tA9 :=
   wreathFacts_perm9.subtype zPerm9_mem tt_nine_mem
 
-theorem factorization_card_A9 : (Nat.card (alternatingGroup (Fin 9))).factorization 3 = 4 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin,
-    show (Nat.factorial 9) / 2 = 3 ^ 4 * 2240 by decide,
-    factorization_three_pow_mul 4 (by norm_num)]
-
 theorem card_wreathW_A9 : Nat.card (wreathW zA9 tA9) = 81 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hle := card_le_of_isPGroup (isPGroup_wreathW wreathFacts_A9)
@@ -104,3 +101,24 @@ theorem kA9_conj_mem_baseA : kA9 * tA9 * kA9⁻¹ ∈ baseA zA9 := by
   exact vecElt_mem_baseA wreathFacts_A9 _
 
 end CFSG.RankThree.PartTwo.Sec8.Item812Res5
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4.Item434Kit (WreathFacts vecElt baseA wreathW isPGroup_wreathW le_card_wreathW)
+open scoped MatrixGroups
+
+public theorem card_wreathW_of_factorization {H : Type} [Group H] [Finite H] {z : Fin 3 → H}
+    {t : H} (hf : WreathFacts z t) (h4 : (Nat.card H).factorization 3 = 4) :
+    Nat.card (wreathW z t) = 81 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hle := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup (isPGroup_wreathW hf)
+  rw [h4] at hle
+  have := le_card_wreathW hf
+  norm_num at hle
+  omega
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof

@@ -20,11 +20,11 @@ theorem not_lieModel_POmegaOdd {T : Type} [Group T] {n f : ℕ} :
 
 theorem not_lieModel_twistedG2 {T : Type} [Group T] {n f : ℕ} :
     ¬ LieModel T .twistedG2 n 2 f := fun hM =>
-  absurd (statedLieAdmissible_of_lieModel hM).2.2.2.1 (by norm_num)
+  absurd (Blueprint.LieModel.admissible hM).2.2.2.1 (by norm_num)
 
 theorem not_lieModel_Tits {T : Type} [Group T] {n p f₀ : ℕ} (hp : 2 ≤ p) (hf₀ : 1 ≤ f₀) :
     ¬ LieModel T .Tits n 2 (p * f₀) := fun hM => by
-  have h := (statedLieAdmissible_of_lieModel hM).2.2.2.2
+  have h := (Blueprint.LieModel.admissible hM).2.2.2.2
   have : p ≤ p * f₀ := Nat.le_mul_of_pos_right p hf₀
   omega
 

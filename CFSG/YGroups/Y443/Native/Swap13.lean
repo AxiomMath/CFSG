@@ -1,9 +1,7 @@
 module
 
 public import CFSG.YGroups.Y443.Native.Parabolic2Transfer
-public import CFSG.YGroups.Y443.Native.Swap13A
 public import CFSG.YGroups.Y443.Native.Swap13Word
-import Certificates.Kernel.KDense.Y443
 public meta import CFSG.YGroups.Y443.Native.Align
 public meta import CFSG.YGroups.Y443.Native.Parabolic2Words
 public meta import Certificates.Data.CFSGNative.MonsterAxis.Dense
@@ -11,26 +9,12 @@ public meta import Certificates.Data.CFSGNative.YGroups.Y443.MonsterWords
 public meta import Certificates.Data.CFSGNative.YGroups.Y443.Witness
 public meta import Certificates.Data.CFSGNative.YGroups.Y443.AlignWords
 public import Certificates.Certificate6007
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10115
-public import Certificates.Certificate10116
-public import Certificates.Certificate10117
-public import Certificates.Certificate10118
-public import Certificates.Certificate10119
-public import Certificates.Certificate10120
-public import Certificates.Certificate10121
-public import Certificates.Certificate10122
-public import Certificates.Certificate10123
-public import Certificates.Certificate10124
-public import Certificates.Certificate10127
 public import Certificates.Certificate16004
-public import CFSG.YGroups.Y443.Native.AlignB
 public import CFSG.YGroups.Y443.Native.AlignCgen
-public import CFSG.YGroups.Y443.Native.AlignW
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
+import Certificates.Kernel.KDense.Y443.Bray
+import Certificates.Kernel.KDense.Y443.Fix
+import Certificates.Kernel.KDense.Y443.Tri
+public meta import CFSG.YGroups.Y443.Native.Swap13Word
 
 public section
 
@@ -44,14 +28,14 @@ open CFSG.Monster CFSG.Monster.AxisCount CFSG.Monster.Griess CFSG.Monster.Genera
 
 theorem swap13_comm_t :
     wordLin swap13Word * tStar = tStar * wordLin swap13Word := by
-  have h := swap13_a.1
+  have h := CertificateChecks.KernelKDense.Y443.cSwap.1
   rw [wordLin_append, wordLin_append, wordLin_tWord] at h
   exact h
 
 theorem swap13_comm_u :
     wordLin swap13Word * (wordLin mWord * tStar * wordLin mWord) =
       (tStar * wordLin mWord * tStar * wordLin mWord) * wordLin swap13Word := by
-  have h := swap13_a.2
+  have h := CertificateChecks.KernelKDense.Y443.cSwap.2
   rw [wordLin_append, wordLin_append] at h
   have hu : wordLin mtmWord = wordLin mWord * tStar * wordLin mWord := by
     simp only [mtmWord, wordLin_append, wordLin_tWord, mul_assoc]

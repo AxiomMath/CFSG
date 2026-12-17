@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueGraphOrth
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotUniqueTypeInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -20,13 +22,13 @@ variable {n : ℕ} {F : Type*} [Field F]
 theorem card_fixedSubgroup_conjAut_mul (H : GL (Fin n) F) (β : MulAut (projectiveSL n F)) :
     Nat.card (fixedSubgroup (conjAut n F H * β * (conjAut n F H)⁻¹)) =
       Nat.card (fixedSubgroup β) := by
-  rw [← mulAut_congr_eq_mul, card_fixedSubgroup_congr]
+  rw [← mulAut_congr_eq, HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
 
 theorem card_perfectCore_fixedSubgroup_conjAut_mul [Finite F] (H : GL (Fin n) F)
     (β : MulAut (projectiveSL n F)) :
     Nat.card (perfectCore (fixedSubgroup (conjAut n F H * β * (conjAut n F H)⁻¹))) =
       Nat.card (perfectCore (fixedSubgroup β)) := by
-  rw [← mulAut_congr_eq_mul, card_perfectCore_fixedSubgroup_congr]
+  rw [← mulAut_congr_eq, card_perfectCore_fixedSubgroup_congr]
 
 end Conj
 
@@ -88,7 +90,7 @@ theorem not_two_pow_dvd_two_mul_card_mulAut (hn : 3 ≤ n) {f r : ℕ} (hf : 1 �
   have h0 : 2 * Nat.card (MulAut (projectiveSL n K)) ≠ 0 :=
     mul_ne_zero two_ne_zero Nat.card_pos.ne'
   have hv := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two h0).1 h
-  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two] at hv
   have hA := factorization_card_mulAut_projectiveSL_le (K := K) hn hf hK
   have hN : n * (n - 1) / 2 = r * (2 * r - 1) := by

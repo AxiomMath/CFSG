@@ -49,14 +49,10 @@ theorem hL_min (w : codeLatticeSubgroup allOnes_mem_C) (hw : w ≠ 0) : 4 ≤ hL
 
 theorem hL_uL (c d : ShortIdx) : hL (uL c) (uL d) = alphaS c d := rfl
 
-theorem classOf_of_mem' {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) :
-    classOf u = Submodule.Quotient.mk (⟨u, hu⟩ : codeLatticeSubgroup allOnes_mem_C) := by
-  rw [classOf, dite_eq_left hu]
-
 theorem classOf_add_of_mem {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
     classOf (u + v) = classOf u + classOf v := by
-  rw [classOf_of_mem' hu, classOf_of_mem' hv,
-    classOf_of_mem' (add_mem_codeLattice allOnes_mem_C hu hv), ← Submodule.Quotient.mk_add]
+  rw [ScalarKernel.classOf_of_mem hu, ScalarKernel.classOf_of_mem hv,
+    ScalarKernel.classOf_of_mem (add_mem_codeLattice allOnes_mem_C hu hv), ← Submodule.Quotient.mk_add]
   rfl
 
 theorem uL_ne_of_ne {c d : ShortIdx} (hcd : c ≠ d) : uL c ≠ uL d ∧ uL c ≠ -uL d := by
@@ -86,7 +82,7 @@ theorem two_smul_codeLattice {t : Fin 24 → ℤ} (ht : t ∈ codeLattice C) :
 
 theorem classOf_add_two_smul {w t : Fin 24 → ℤ} (hw : w ∈ codeLattice C)
     (ht : t ∈ codeLattice C) : classOf (w + (2 : ℤ) • t) = classOf w := by
-  rw [classOf_add_of_mem hw (two_smul_codeLattice ht), classOf_of_mem' (two_smul_codeLattice ht)]
+  rw [classOf_add_of_mem hw (two_smul_codeLattice ht), ScalarKernel.classOf_of_mem (two_smul_codeLattice ht)]
   rw [show (Submodule.Quotient.mk (⟨(2 : ℤ) • t, two_smul_codeLattice ht⟩ :
       codeLatticeSubgroup allOnes_mem_C) : codeLatticeModTwo C allOnes_mem_C) = 0 from
     (Submodule.Quotient.mk_eq_zero _).2 ((mem_two_range_iff allOnes_mem_C _).2 ⟨⟨t, ht⟩, rfl⟩),
@@ -101,7 +97,7 @@ theorem isShortCoord_add_iff {c d : ShortIdx} (hcd : c ≠ d) :
   rw [← hL_uL, ← hiff]
   constructor
   · rintro ⟨w, hw, hwcl⟩
-    rw [hcl, classOf_of_mem' hw.1, classOf_of_mem' (add_mem_codeLattice allOnes_mem_C
+    rw [hcl, ScalarKernel.classOf_of_mem hw.1, ScalarKernel.classOf_of_mem (add_mem_codeLattice allOnes_mem_C
       (uvec_mem c).1 (uvec_mem d).1), Submodule.Quotient.eq, mem_two_range_iff] at hwcl
     obtain ⟨t, ht⟩ := hwcl
     refine ⟨⟨w, hw.1⟩, -t, ?_, ?_⟩

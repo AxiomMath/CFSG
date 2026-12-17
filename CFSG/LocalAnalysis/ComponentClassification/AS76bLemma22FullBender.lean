@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma22FullBasic
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Dihedral.BrauerSuzuki
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,28 +20,11 @@ section OddCore
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem oddCore_eq_pPrimeCore : CFSG.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
-theorem odd_card_oddCore : Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 end OddCore
 
 section Normal
 
 variable {X : Type*} [Group X]
-
-theorem le_normalizer_of_normal (Y : Subgroup X) [hY : Y.Normal] (A : Subgroup X) :
-    A ≤ normalizer (Y : Set X) := by
-  rw [normalizer_eq_top_iff.mpr hY]
-  exact le_top
 
 theorem le_or_le_sup_of_isSimpleGroup {M N Y : Subgroup X} [hMN : (M.subgroupOf N).Normal]
     (hsimple : IsSimpleGroup (↥N ⧸ M.subgroupOf N)) (hYN : Y ≤ N) (hY : (Y.subgroupOf N).Normal) :
@@ -65,7 +49,7 @@ theorem le_or_le_sup_of_isSimpleGroup {M N Y : Subgroup X} [hMN : (M.subgroupOf 
         QuotientGroup.mk_inv, hyn', inv_mul_cancel]
     have hn' : n = (y : X) * ((y⁻¹ * ⟨n, hn⟩ : ↥N) : X) := by simp
     rw [hn']
-    exact mul_mem (mem_sup_left hy) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hm)
 
 end Normal
 
@@ -86,23 +70,23 @@ theorem bender_of_normal_quasisimple {A R : Subgroup X} (hA : CFSG.Open.IsQuasis
   have hsimple : IsSimpleGroup (↥N ⧸ M.subgroupOf N) := CFSG.QuasithinUnique.RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have hAeven : Even (Nat.card A) := even_card_of_isQuasisimple hA
   have hNodd : Odd (N.relIndex ⊤) := by rwa [relIndex_top_right]
-  have hNtopN : (⊤ : Subgroup X) ≤ normalizer (N : Set X) := le_normalizer_of_normal N ⊤
+  have hNtopN : (⊤ : Subgroup X) ≤ normalizer (N : Set X) := le_normalizer_of_normal_coe N ⊤
   obtain ⟨S, hS⟩ := exists_isSylowOf 2 A
   have hAN : A ≤ N := by
-    rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal N A) with h | h
+    rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal_coe N A) with h | h
     · exact h
     · exfalso
       apply not_le_centralizer_of_isSylowOf hA hS
       exact (le_inf hS.le
         (le_of_isPGroup_of_odd_relIndex le_top hNtopN hNodd le_top hS.isPGroup)).trans h
   have hAM : A ⊓ M ≤ centralizer (A : Set X) := by
-    rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal M A) with h | h
+    rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal_coe M A) with h | h
     · exfalso
       exact (Nat.not_even_iff_odd.mpr (hMo.of_dvd_nat (card_dvd_of_le h))) hAeven
     · exact h
   have hMC : M ≤ centralizer (A : Set X) := fun m hm =>
-    mem_centralizer_of_mem hA (le_normalizer_of_normal M A) hAM
-      (le_normalizer_of_normal A ⊤ (mem_top m)) hm
+    mem_centralizer_of_mem hA (le_normalizer_of_normal_coe M A) hAM
+      (le_normalizer_of_normal_coe A ⊤ (mem_top m)) hm
   have hAM' : ¬ A ≤ M := fun h =>
     (Nat.not_even_iff_odd.mpr (hMo.of_dvd_nat (card_dvd_of_le h))) hAeven
   have hNAM : N ≤ A ⊔ M := by
@@ -114,7 +98,7 @@ theorem bender_of_normal_quasisimple {A R : Subgroup X} (hA : CFSG.Open.IsQuasis
     rw [relIndex_sup_left]
     exact hMo.of_dvd_nat (relIndex_dvd_card A M)
   have hRA : R ≤ A :=
-    le_of_isPGroup_of_odd_relIndex le_sup_left (le_normalizer_of_normal A _) hAodd
+    le_of_isPGroup_of_odd_relIndex le_sup_left (le_normalizer_of_normal_coe A _) hAodd
       (hRN.trans hNAM) hR
   have hAtop : A = ⊤ := top_unique (hAR ▸ sup_le le_rfl hRA)
   have hNtop : N = ⊤ := top_unique (hAtop ▸ hAN)
@@ -134,7 +118,7 @@ theorem bender_of_normal_quasisimple {A R : Subgroup X} (hA : CFSG.Open.IsQuasis
         rw [← htop, relIndex_sup_left]
         exact hMo.of_dvd_nat (relIndex_dvd_card _ M)
       have hSZ : S ≤ center X :=
-        le_of_isPGroup_of_odd_relIndex le_top (le_normalizer_of_normal _ ⊤) hZodd le_top
+        le_of_isPGroup_of_odd_relIndex le_top (le_normalizer_of_normal_coe _ ⊤) hZodd le_top
           hS.isPGroup
       apply not_le_centralizer_of_isSylowOf hA hS
       intro s hs
@@ -168,7 +152,7 @@ theorem exists_involution_mem_centralizer {A : Subgroup X} (hA : CFSG.Open.IsQua
     refine isSylowOf_of_card le_top ?_
     rw [Subgroup.card_top, Sylow.card_eq_multiplicity]
   have hSA : IsSylowOf 2 ((S : Subgroup X) ⊓ A) A :=
-    hSX.inf_of_le_normalizer le_top (le_normalizer_of_normal A ⊤)
+    hSX.inf_of_le_normalizer le_top (le_normalizer_of_normal_coe A ⊤)
   have hS1 : (S : Subgroup X) ⊓ A ≠ ⊥ := by
     intro hbot
     apply not_le_centralizer_of_isSylowOf hA hSA
@@ -179,7 +163,7 @@ theorem exists_involution_mem_centralizer {A : Subgroup X} (hA : CFSG.Open.IsQua
     exfalso
     have : Group.IsPerfect A := ⟨hA.1⟩
     have : Nontrivial A := by
-      obtain ⟨a, ha, b, hb, hab⟩ := exists_not_commute hA
+      obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hA
       refine ⟨⟨⟨a, ha⟩, 1, fun h => hab ?_⟩⟩
       have : a = 1 := congrArg Subtype.val h
       rw [this, one_mul, mul_one]
@@ -200,13 +184,13 @@ theorem exists_involution_mem_centralizer {A : Subgroup X} (hA : CFSG.Open.IsQua
       · exact card_eq_one.mp (by simpa using hn)
       · rw [hn, pow_succ] at hodd
         exact absurd (Nat.even_mul.mpr (Or.inr even_two)) (Nat.not_even_iff_odd.mpr hodd)
-    obtain ⟨t, ht, ht2⟩ := exists_orderOf_eq_two heven
+    obtain ⟨t, ht, ht2⟩ := Goldschmidt.LemmaX.exists_mem_orderOf_eq_two heven
     have htc := CFSG.BrauerSuzuki.brauer_suzuki r hr S hquat t (mem_inf.mp ht).1 ht2
     refine ⟨t, ht, ht2, ?_⟩
     have hO : A ⊓ CFSG.oddCore X ≤ centralizer (A : Set X) := by
-      rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal (CFSG.oddCore X) A) with h | h
+      rcases le_or_inf_le_centralizer hA (le_normalizer_of_normal_coe (CFSG.oddCore X) A) with h | h
       · exfalso
-        exact (Nat.not_even_iff_odd.mpr (odd_card_oddCore.of_dvd_nat (card_dvd_of_le h)))
+        exact (Nat.not_even_iff_odd.mpr (GH74.GLS.SP.Local.zstar_odd_card_oddCore.of_dvd_nat (card_dvd_of_le h)))
           (even_card_of_isQuasisimple hA)
       · exact h
     refine mem_centralizer_of_commutator_mem hA hO fun a ha k => ?_

@@ -68,7 +68,7 @@ private theorem le_of_oUpperTwo_le_of_commutator_sup
   have : Group.IsNilpotent (↥H ⧸ N.subgroupOf H) := h2.isNilpotent
   have : Group.IsSolvable (↥H ⧸ N.subgroupOf H) := Group.IsNilpotent.to_isSolvable
   by_contra hHN
-  obtain ⟨h, hhH, hhN⟩ := IsConcreteLE.not_le_iff_exists.mp hHN
+  obtain ⟨h, hhH, hhN⟩ := not_le_iff_exists_mem_notMem.mp hHN
   have hnt : Nontrivial (↥H ⧸ N.subgroupOf H) := by
     refine ⟨⟨π ⟨h, hhH⟩, 1, ?_⟩⟩
     intro hEq
@@ -355,18 +355,6 @@ private theorem badSet_T_normal
   · rw [hT_of_not hl]
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer (hL.le l)).mp (hL.normal l)
 
-omit [Finite Q] in
-private theorem badSet_M_normal
-    {P N T : Subgroup Q}
-    (hNle : N ≤ P) (hNnormal : (N.subgroupOf P).Normal)
-    (hTleP : T ≤ P) (hTnormalP : (T.subgroupOf P).Normal) :
-    ((N ⊓ T).subgroupOf P).Normal := by
-  have hMleP : N ⊓ T ≤ P := inf_le_left.trans hNle
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hMleP]
-  refine (le_inf ?_ ?_).trans (Subgroup.inf_normalizer_le_normalizer_inf)
-  · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hNle).mp hNnormal
-  · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hTleP).mp hTnormalP
-
 private theorem badSet_N0_le_N
     {P N O N0 : Subgroup Q} {d : ℕ} {L : Fin d → Subgroup Q}
     {S : Set (Fin d)} {Mf : Fin d → Subgroup Q}
@@ -418,7 +406,7 @@ omit [Finite Q] in
 private theorem badSet_pCore_K0 {P O : Subgroup Q} (hO : O = pCoreOf 2 P) :
     CFSG.Open.pCoreOf 2 (Opp 2 P ⊔ O) = O := by
   have hOleP : O ≤ P := hO.le.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 P)
-  have hK0leP : Opp 2 P ⊔ O ≤ P := sup_le (close16_opp_le 2 P) hOleP
+  have hK0leP : Opp 2 P ⊔ O ≤ P := sup_le (F09.opp_le_self 2 P) hOleP
   have hPnormO : P ≤ normalizer (O : Set Q) := hO ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P
   have hK0normalP : ((Opp 2 P ⊔ O).subgroupOf P).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hK0leP]
@@ -650,7 +638,7 @@ private theorem badSet_odd
   have hNleK0 : N ≤ Opp 2 P ⊔ O := badSet_N_le_K0 hO hNopp hNle
   have hMleK0 : N ⊓ T ≤ Opp 2 P ⊔ O := inf_le_left.trans hNleK0
   have hK0leP : Opp 2 P ⊔ O ≤ P := by
-    refine sup_le (close16_opp_le 2 P) ?_
+    refine sup_le (F09.opp_le_self 2 P) ?_
     rw [hO]; exact CFSG.LieType.BorelTits.pCoreOf_le 2 P
   have hPnormO : P ≤ normalizer (O : Set Q) := hO ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P
   have hMnormalK : ((N ⊓ T).subgroupOf (Opp 2 P ⊔ O)).Normal := by
@@ -796,7 +784,7 @@ private theorem restPart_opp {P N : Subgroup Q} {d : ℕ} {L : Fin d → Subgrou
   have hO_le_OppB : O ≤ Opp 2 B :=
     CFSG.le_pElementSubgroup_of_isPGroup Nat.prime_two
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 P) hO_le_B
-  refine le_antisymm ?_ (sup_le (close16_opp_le 2 B) hO_le_B)
+  refine le_antisymm ?_ (sup_le (F09.opp_le_self 2 B) hO_le_B)
   refine iSup_le fun l => ?_
   change Rf l ≤ Opp 2 B ⊔ pCoreOf 2 P
   by_cases h1 : l ∈ S ∧ l ≠ l0

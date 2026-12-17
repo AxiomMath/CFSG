@@ -9,6 +9,10 @@ import CFSG.Quasithin.Background.A3FactsClassical
 import CFSG.Open.StatedZModTwo
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKOmegaPlusSix
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKRank3Omega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusTop2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_4
 
 public section
 
@@ -21,41 +25,10 @@ open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.OmegaPlusCell
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  rw [hq.1] at h
-  exact lt_irrefl _ h
-
-private theorem s16h_card_GL_fin_le_six {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 2) {d : ℕ} (hd : d ≤ 2) : Nat.card (GL (Fin d) K) < 60 := by
-  rw [Matrix.card_GL_field]
-  interval_cases d <;> simp_all
-
-private theorem s16h_card_GL_le_six {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Fintype K] (hK : Fintype.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Nat.card (GL ι K) < 60 := by
-  classical
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  have h := Nat.card_congr (Units.mapEquiv (Matrix.reindexRingEquiv K e).toMulEquiv).toEquiv
-  rw [h]
-  exact s16h_card_GL_fin_le_six hK hι
-
-private theorem s16h_isSolvable_GL_of_card_le_two {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2) :
-    Group.IsSolvable (GL ι K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  exact CFSG.GroupTheory.groups_order_below_sixty_solvable (s16h_card_GL_le_six hK' hι)
-
 private theorem s16h_isSolvable_subgroup_GL {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) (hι : Fintype.card ι ≤ 2)
     (H : Subgroup (GL ι K)) : Group.IsSolvable ↥H :=
-  haveI := s16h_isSolvable_GL_of_card_le_two hK hι
+  haveI := s16k_isSolvable_GL_of_card_le_two hK hι
   Group.isSolvable_of_isSolvable_injective (f := H.subtype) H.subtype_injective
 
 private theorem s16h_isSolvable_statedProj {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -64,18 +37,9 @@ private theorem s16h_isSolvable_statedProj {ι : Type} [Fintype ι] [DecidableEq
   haveI := s16h_isSolvable_subgroup_GL hK hι H
   Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective ((StatedScalars ι K).subgroupOf H))
 
-private theorem s16h_isSolvable_orthGroup_quadPlus_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Group.IsSolvable ↥(orthGroup (StatedQuadPlus 2 K)) := by
-  have hcard : Nat.card ↥(orthGroup (StatedQuadPlus 2 K)) = 2 ^ 3 * 3 ^ 2 := by
-    rw [card_orthGroup_quadPlus_two, hK]
-    norm_num
-  have : Fintype ↥(orthGroup (StatedQuadPlus 2 K)) := Fintype.ofFinite _
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, hcard])
-
 private theorem s16h_isSolvable_statedOmega_quadPlus_two {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) : Group.IsSolvable ↥(StatedOmega (StatedQuadPlus 2 K)) :=
-  haveI := s16h_isSolvable_orthGroup_quadPlus_two hK
+  haveI := s16k_isSolvable_orthGroup_quadPlus_two hK
   Group.isSolvable_of_isSolvable_injective
     (f := Subgroup.inclusion (statedOmega_le_orthGroup (StatedQuadPlus 2 K)))
     (Subgroup.inclusion_injective _)
@@ -98,7 +62,7 @@ private theorem s16h_three_le_of_isSLn {X : Type} [Group X] {n : ℕ}
     s16h_isSolvable_subgroup_GL hK (by simpa using hn) (StatedSL n K)
   have : Group.IsSolvable X :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+  exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 private theorem s16h_six_le_of_isSpn {X : Type} [Group X] {n : ℕ}
     (hq : CFSG.Open.IsQuasisimple X) (h : IsSpn X n 1) : 6 ≤ n := by
@@ -114,13 +78,13 @@ private theorem s16h_six_le_of_isSpn {X : Type} [Group X] {n : ℕ}
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num) (StatedSp (0 / 2) K)
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable ↥(StatedSp (2 / 2) K) :=
       s16h_isSolvable_subgroup_GL hK
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num) (StatedSp (2 / 2) K)
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Fintype K := Fintype.ofFinite K
     have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
     obtain ⟨f⟩ :=
@@ -153,19 +117,19 @@ private theorem s16h_six_le_of_isOmegaPlus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadPlus (0 / 2) K))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadPlus (2 / 2) K))) :=
       s16h_isSolvable_statedProj hK
         (by simp only [Fintype.card_sum, Fintype.card_fin]; norm_num)
         (StatedOmega (StatedQuadPlus (2 / 2) K))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadPlus 2 K))) :=
       s16h_isSolvable_statedProj_statedOmega_quadPlus_two hK
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 private theorem s16h_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
     (hq : CFSG.Open.IsQuasisimple X) (h : IsOmegaMinus X n 1) : 4 ≤ n := by
@@ -183,7 +147,7 @@ private theorem s16h_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadMinus (0 / 2) K b c))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
   · have : Group.IsSolvable
         (StatedProj (StatedOmega (StatedQuadMinus (2 / 2) K b c))) :=
       s16h_isSolvable_statedProj hK
@@ -191,18 +155,7 @@ private theorem s16h_four_le_of_isOmegaMinus {X : Type} [Group X] {n : ℕ}
         (StatedOmega (StatedQuadMinus (2 / 2) K b c))
     have : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-    exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
-
-private theorem s16h_five_le_of_isAlt {X : Type} [Group X] {n : ℕ}
-    (hq : CFSG.Open.IsQuasisimple X) (h : IsAlt X n) : 5 ≤ n := by
-  by_contra hlt
-  have hn : n ≤ 4 := by omega
-  obtain ⟨e⟩ := h
-  have : Group.IsSolvable (alternatingGroup (Fin n)) :=
-    alternatingGroup.isSolvable (by simpa using hn)
-  have : Group.IsSolvable X :=
-    Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-  exact (s16h_not_isSolvable_of_isQuasisimple hq) inferInstance
+    exact (AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq) inferInstance
 
 private noncomputable def s16h_statedProjMulEquivSelf {ι : Type} [Fintype ι] [DecidableEq ι]
     {K : Type} [Field K] (hK : Nat.card K = 2) (H : Subgroup (GL ι K)) :
@@ -217,11 +170,6 @@ private theorem s16h_pRank_eq_top_of_mulEquiv {W : Type} [CommGroup W] [Finite W
   (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) L).trans
     (CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) e)
 
-private theorem s16h_charP_two_of_card_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime (p := 2) (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
 private theorem s16h_two_le_pRank_statedSL {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {n : ℕ} (hn : 4 ≤ n) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (StatedSL n K)) := by
@@ -233,15 +181,11 @@ private theorem s16h_two_le_pRank_statedSL {K : Type} [Field K] [Finite K]
 private theorem s16h_two_le_pRank_statedSp {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ m) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (StatedSp m K)) := by
-  have : CharP K 2 := s16h_charP_two_of_card_two hK
+  have : CharP K 2 := charP_two_of_card_two hK
   have h3 := CFSG.SectionRank.ClassicalEven.psp_three_le_pRank_three (K := K) (n := m) hm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num)
     (s16h_statedProjMulEquivSelf hK (StatedSp m K))] at h3
   exact (by norm_num : 2 ≤ 3).trans h3
-
-private theorem s16h_two_le_pRank_alternating {n : ℕ} (hn : 6 ≤ n) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (alternatingGroup (Fin n))) :=
-  CFSG.Quasithin.A3Facts.two_le_pRank_alternating hn
 
 private theorem s16h_false_of_two_le_pRank {W : Type} [CommGroup W] [Finite W]
     {A L : Subgroup (MulAut W)} {t : MulAut W} (hc : s16h_H5Cfg A L t)
@@ -290,14 +234,14 @@ theorem s16h_H5_thin_sum [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
       · subst n
         obtain ⟨e8⟩ := s15k_omp6_isAlt8 (X := ↥L) hOP
         rw [s16h_pRank_eq_top_of_mulEquiv e8]
-        exact s16h_two_le_pRank_alternating (n := 8) (by norm_num)
+        exact A3Facts.two_le_pRank_alternating (n := 8) (by norm_num)
       · obtain ⟨hev, K, hF, hfin, hcard, ⟨e⟩⟩ := hOP
         let := hF
         let := hfin
         have hK : Nat.card K = 2 := by simpa using hcard
         obtain ⟨r, hr⟩ := hev
         have hm : 4 ≤ n / 2 := by omega
-        have : CharP K 2 := s16h_charP_two_of_card_two hK
+        have : CharP K 2 := charP_two_of_card_two hK
         rw [s16h_pRank_eq_top_of_mulEquiv e]
         exact (by norm_num : 2 ≤ 3).trans
           (CFSG.SectionRank.ClassicalEven.omegaPlus_three_le_pRank_three
@@ -324,7 +268,7 @@ theorem s16h_H5_thin_sum [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
           have hK : Nat.card K = 2 := by simpa using hcard
           obtain ⟨r, hr⟩ := hev
           have hm : 4 ≤ n / 2 := by omega
-          have : CharP K 2 := s16h_charP_two_of_card_two hK
+          have : CharP K 2 := charP_two_of_card_two hK
           rw [s16h_pRank_eq_top_of_mulEquiv e]
           exact (by norm_num : 2 ≤ 3).trans
             (CFSG.SectionRank.ClassicalEven.omegaMinus_three_le_pRank_three
@@ -340,7 +284,7 @@ theorem s16h_H5_thin_sum [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
       obtain ⟨e⟩ := hAlt
       have h2 : 2 ≤ CFSG.Open.pRank 3 L := by
         rw [s16h_pRank_eq_top_of_mulEquiv e]
-        exact s16h_two_le_pRank_alternating (n := n) hn6
+        exact A3Facts.two_le_pRank_alternating (n := n) hn6
       exact (s16h_false_of_two_le_pRank hc h2).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

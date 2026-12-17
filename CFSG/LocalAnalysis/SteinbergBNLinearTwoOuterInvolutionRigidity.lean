@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoAutomorp
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSubfieldCentralizer
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,20 +16,6 @@ open CFSG.ComponentClassification.UnbalancedGS
 open CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   (linear_two_automorphism_semilinear_isomorphism even_linear_two_involution_normal_forms)
-
-theorem mulAutCongr_conj_eq {T T' : Type*} [Group T] [Group T'] (e : T ≃* T') (x : T) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem exists_finset_card_four {k : Type*} [Finite k] (hk : 4 ≤ Nat.card k) :
-    ∃ s : Finset k, s.card = 4 := by
-  have := Fintype.ofFinite k
-  have h4 : 4 ≤ (Finset.univ : Finset k).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
-    exact hk
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq h4
-  exact ⟨s, hs⟩
 
 theorem even_linear_two_outer_involution_perfect_fixed_rigidity {D : Type} [Group D] {f : ℕ}
     (hf : 3 ≤ f) (hD : StatedClassicalModel D .PSL 2 2 f) (α : MulAut D) (hα : orderOf α = 2)
@@ -67,7 +55,7 @@ theorem even_linear_two_outer_involution_perfect_fixed_rigidity {D : Type} [Grou
       exact (c.apply_symm_apply _).symm
     refine ⟨φ.symm ⟨a, haG⟩, ?_⟩
     apply (MulAut.congr φ).injective
-    rw [h2, mulAutCongr_conj_eq, φ.apply_symm_apply]
+    rw [h2, congr_conj_eq, φ.apply_symm_apply]
   have hNF := (even_linear_two_involution_normal_forms (K := K) hf1 hK).2.2.2.2.2.2.2.2.2 a haE
     ha2
   rcases hNF with ⟨haG', -⟩ | ⟨-, hfe, σ, hσ1, hσσ, hσx, -, -, ⟨h, hhG, hah⟩, k, hk, hkcard⟩
@@ -137,7 +125,7 @@ theorem even_linear_two_outer_involution_perfect_fixed_rigidity {D : Type} [Grou
   have hk4 : 4 ≤ Nat.card k := by
     rw [hkcard', show (4 : ℕ) = 2 ^ 2 by norm_num]
     exact Nat.pow_le_pow_right (by norm_num) he2
-  obtain ⟨s4, hs4⟩ := exists_finset_card_four hk4
+  obtain ⟨s4, hs4⟩ := exists_finset_card_four_of_le hk4
   obtain ⟨hnt, hsimp, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := k) (n := 2) le_rfl
     (Or.inr ⟨s4, hs4⟩)
   have hperf := CFSG.LinearGroups.linear_projective_perfect (K := k) (n := 2) le_rfl

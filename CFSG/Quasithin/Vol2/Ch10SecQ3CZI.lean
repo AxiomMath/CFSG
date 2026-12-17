@@ -44,11 +44,11 @@ theorem fix_components {t : G} (ht : t ∈ T)
     have := SecA.inf_conjugate_le_fsuCVM c.hyp ht htn ⟨hv1, hv2⟩
     rwa [c.fsuCVM_eq_bot, Subgroup.mem_bot] at this
   have hN₁ : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+    A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer hloc)
   have hN₂ : fsuL0 T L ≤ Subgroup.normalizer (CFSG.conjugate (fsuUL T L I) t : Set G) := by
     rw [SecA.conjugate_commutator_fsuVM htM]
-    exact SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+    exact A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer_conjugate hloc htM)
   have hyw₁ : y * e₁ * y⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp (hN₁ hyL0) _).mp he₁
   have hyw₂ : y * e₂ * y⁻¹ ∈ CFSG.conjugate (fsuUL T L I) t :=
@@ -106,10 +106,10 @@ theorem E₂_facts {t : G} (ht : t ∈ T) :
         CFSG.conjugate (fsuUL T L I) t ∧
       Nat.card ↥(CFSG.conjugate (fsuUL T L I ⊓
         Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)) t) = 2 ^ n := by
-  refine ⟨fun x hx => ?_, fun x hx => SecA.mem_conjugate_iff.mpr
-    (SecA.mem_conjugate_iff.mp hx).1, ?_⟩
-  · have h := (Subgroup.mem_normalizer_iff.mp (le_normalizer_E T (T.inv_mem ht)) _).mp
-      (c.E₁_le_E (SecA.mem_conjugate_iff.mp hx))
+  refine ⟨fun x hx => ?_, fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr
+    (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx).1, ?_⟩
+  · have h := (Subgroup.mem_normalizer_iff.mp (CGT.PushingUpLit.BHS6.le_normalizer_omegaOneCenterOf_thompsonJ T (T.inv_mem ht)) _).mp
+      (c.E₁_le_E (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
     simpa [mul_assoc] using h
   · rw [← c.card_E₁]
     exact Subgroup.card_map_of_injective (MulEquiv.injective _)

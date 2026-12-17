@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalC5Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -38,7 +40,7 @@ theorem yamadaL₃_inf_le [Finite G] (d : TrialityD4Data L q) (t : G) :
       yamadaL₂ d t := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-    (fun g hg => Common.mem_normalizer_inf (LieType.BorelTits.le_normalizer_pCoreOf 2 _
+    (fun g hg => mem_normalizer_inf_of_mem (LieType.BorelTits.le_normalizer_pCoreOf 2 _
       (le_normalizer_yamadaL₂ d t hg)) (le_normalizer hg))
     ((LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
 
@@ -144,7 +146,7 @@ theorem yamadaL₂_le_centralizerW₂Y₂ : yamadaL₂ d t ≤ centralizerW₂Y�
   refine h.mem_centralizerW₂Y₂_of d hNH h561 h562 h591 h592 h593 h5101 h5102
     (h.normalizer_tY_le_normalizer_yamadaV₂ d h591 h592 (yamadaL₂_le d t hl)) fun a ha => ?_
   have h1 := h.commutatorElement_mem_Y_of_mem_yamadaV₂ d h591 h592
-    (mem_sup_left (mem_sup_left ha)) hl
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_left ha)) hl
   have := inv_mem h1
   rw [show (a * l * a⁻¹ * l⁻¹)⁻¹ = l * a * l⁻¹ * a⁻¹ by group] at this
   exact Y_le_yamadaY₂ d h592 this
@@ -155,7 +157,7 @@ theorem yamadaR₃_le_centralizerW₂Y₂ : yamadaR₃ d t ≤ centralizerW₂Y�
     (mem_inf.1 (h.yamadaR₃_le_normalizer d hNH h561 h562 h591 h592 h593 h5101 h5102 hg)).1
     fun a ha => ?_
   have h1 := h.commutatorElement_mem_yamadaY₁ d hNH h561 h562 h591 h592 h593
-    (mem_sup_left ha : a ∈ yamadaW₁ d t) (mem_inf.1 hg).1
+    (Subgroup.mem_sup_left ha : a ∈ yamadaW₁ d t) (mem_inf.1 hg).1
   have := inv_mem h1
   rw [show (a * g * a⁻¹ * g⁻¹)⁻¹ = g * a * g⁻¹ * a⁻¹ by group] at this
   exact sup_le (Y_le_yamadaY₂ d h592) le_sup_left this
@@ -224,7 +226,7 @@ theorem normalizer_yamadaV₂_le_normalizer_yamadaL₂ :
     LieType.BorelTits.pCore_characteristic 2
   have hNP : normalizer (kernelTW₂ d t : Set G) ≤
       normalizer (pCoreOf 2 (kernelTW₂ d t) : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 (kernelTW₂ d t))
   have heq : pCoreOf 2 (kernelTW₂ d t) = yamadaL₂ d t := by
     apply le_antisymm
@@ -248,7 +250,7 @@ include h hNH h561 h562 h591 h592 h593 h5101 h5102 in
 theorem leviLong_le_kernelTW₂ : d.leviLong.map L.subtype ≤ kernelTW₂ d t := fun s hs => by
   have hsN : s ∈ normalizer ((d.Y.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
     h.centralizer_inf_normalizer_Y_le d ⟨h.L_le_centralizer (map_subtype_le _ hs),
-      map_le_normalizer_map d.leviLong_le_normalizer_Y hs⟩
+      map_subtype_le_normalizer d.leviLong_le_normalizer_Y hs⟩
   refine mem_inf.2 ⟨h.mem_centralizerW₂Y₂_of d hNH h561 h562 h591 h592 h593 h5101 h5102
     (h.normalizer_tY_le_normalizer_yamadaV₂ d h591 h592 hsN) fun a ha => ?_, hsN⟩
   obtain ⟨s', hs', rfl⟩ := hs
@@ -287,18 +289,18 @@ theorem kernelTW₂_le : kernelTW₂ d t ≤ yamadaL₂ d t ⊔ d.leviLong.map L
   obtain ⟨τ, hτ, rfl⟩ := h.exists_mul_zpowers_of_act_eq_conj d hcC hα
   have hML₂ : d.M.map L.subtype ≤ yamadaL₂ d t := le_sup_left.trans (h.tM_le_yamadaL₂ d)
   have htL₂ : zpowers t ≤ yamadaL₂ d t :=
-    (zpowers_le).2 (h.tM_le_yamadaL₂ d (mem_sup_right (mem_zpowers t)))
+    (zpowers_le).2 (h.tM_le_yamadaL₂ d (Subgroup.mem_sup_right (mem_zpowers t)))
   have hsτ : (s : G) * τ = τ * s := h.commute_zpowers_of_mem_L s.2 hτ
   rw [show l * (((m * s : L) : G) * τ) = l * m * τ * s by
     rw [Subgroup.coe_mul, mul_assoc (m : G), hsτ]; group]
-  exact mul_mem (mem_sup_left (mul_mem (mul_mem hl (hML₂ ⟨m, hm, rfl⟩)) (htL₂ hτ)))
-    (mem_sup_right ⟨s, hs, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left (mul_mem (mul_mem hl (hML₂ ⟨m, hm, rfl⟩)) (htL₂ hτ)))
+    (Subgroup.mem_sup_right ⟨s, hs, rfl⟩)
 
 include h in
 theorem J₂_le_normalizer_tY :
     d.J₂.map L.subtype ≤ normalizer ((d.Y.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
   fun _ hj => h.centralizer_inf_normalizer_Y_le d ⟨h.L_le_centralizer (map_subtype_le _ hj),
-    map_le_normalizer_map (inf_le_left.trans d.J_le_normalizer_Y) hj⟩
+    map_subtype_le_normalizer (inf_le_left.trans d.J_le_normalizer_Y) hj⟩
 
 include h hNH h561 h562 h591 h592 h593 h5101 h5102 in
 theorem J₂_commutator_mem_yamadaL₂ {j k : G} (hj : j ∈ d.J₂.map L.subtype)

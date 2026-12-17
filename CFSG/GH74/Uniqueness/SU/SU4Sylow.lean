@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4Conj
 public import CFSG.GH74.Uniqueness.SU.SU1NormalFour
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -69,25 +70,9 @@ theorem IsSylowIn.exists_conj_le {X P K : Subgroup G} (h : IsSylowIn X P) (hKX :
   have := hcK _ hy
   rwa [show c⁻¹ * (c⁻¹⁻¹ * y * c⁻¹) * c = y by group] at this
 
-theorem exists_isSylowIn (X : Subgroup G) : ∃ P, IsSylowIn X P := by
-  obtain ⟨S⟩ : Nonempty (Sylow 2 ↥X) := inferInstance
-  refine ⟨(S : Subgroup ↥X).map X.subtype, ?_⟩
-  have hsub : ((S : Subgroup ↥X).map X.subtype).subgroupOf X = S := by
-    unfold Subgroup.subgroupOf
-    exact Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-  refine ⟨Subgroup.map_subtype_le _, ?_, ?_⟩
-  · exact S.isPGroup.map _
-  · have h1 : ((S : Subgroup ↥X).map X.subtype).relIndex X = (S : Subgroup ↥X).index := by
-      unfold Subgroup.relIndex
-      rw [hsub]
-    rw [h1]
-    have := S.not_dvd_index
-    rw [Nat.odd_iff]
-    omega
-
 theorem exists_isSylowIn_ge {X K : Subgroup G} (hKX : K ≤ X) (hK : IsPGroup 2 K) :
     ∃ P, IsSylowIn X P ∧ K ≤ P := by
-  obtain ⟨P₀, hP₀⟩ := exists_isSylowIn X
+  obtain ⟨P₀, hP₀⟩ := SU10.exists_isSylowIn X
   obtain ⟨c, hc, hcK⟩ := hP₀.exists_conj_le hKX hK
   refine ⟨conjSub c P₀, ?_, ?_⟩
   · have := hP₀.conj c
@@ -124,13 +109,6 @@ theorem IsSylowIn.pRank_eq {X P : Subgroup G} (hP : IsSylowIn X P) : Open.pRank 
   obtain ⟨c, hc, hcE⟩ := hP.exists_conj_le hEX hEp
   exact SU1.le_pRank (by norm_num) hcE (isElemAbelian_conjSub hE) (by rw [card_conjSub]; exact hEc)
 
-theorem sylow_isSylowIn_top (S : Sylow 2 G) : IsSylowIn ⊤ (S : Subgroup G) := by
-  refine ⟨le_top, S.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  have := S.not_dvd_index
-  rw [Nat.odd_iff]
-  omega
-
 end Finite
 
 variable {G : Type} [Group G]
@@ -143,17 +121,6 @@ theorem exists_isNormalEp2 {P : Subgroup G} (hP : IsPGroup 2 P)
     (h3 : 3 ≤ Open.pRank 2 P) : ∃ U, SU1.IsNormalEp2 2 P U := by
   obtain ⟨U, hUP, hUn, hUe, hUc⟩ := SU1.exists_normal_fourGroup_of_pRank_ge_three hP h3
   exact ⟨U, hUP, hUn, hUe, by rw [hUc]; norm_num⟩
-
-omit [Finite G] in
-theorem sq_mem_of_relIndex_le_two [Finite G] {C P : Subgroup G} (hC : C.relIndex P ≤ 2) {y : G}
-    (hy : y ∈ P) : y * y ∈ C := by
-  have h0 : C.relIndex P ≠ 0 := SU1.relIndex_ne_zero_of_finite C P
-  have hcases : C.relIndex P = 1 ∨ C.relIndex P = 2 := by omega
-  rcases hcases with h1 | h2
-  · rw [Subgroup.relIndex_eq_one] at h1
-    exact C.mul_mem (h1 hy) (h1 hy)
-  · have := Subgroup.mul_self_mem_of_index_two (H := C.subgroupOf P) h2 ⟨y, hy⟩
-    exact Subgroup.mem_subgroupOf.mp this
 
 theorem exists_central_involution {S : Subgroup G} (hS : IsPGroup 2 S) (hne : S ≠ ⊥) :
     ∃ z ∈ S, z * z = 1 ∧ z ≠ 1 ∧ ∀ s ∈ S, s * z = z * s := by
@@ -226,7 +193,7 @@ theorem eight_lt_card_of_rank_three {S : Subgroup G} (h3 : 3 ≤ Open.pRank 2 S)
   by_contra hcon
   have hS8 : Nat.card S = 8 := by omega
   have hES' : E = S := Subgroup.eq_of_le_of_card_ge hES (by rw [hS8]; omega)
-  have hcomm := (SU1.isElemAbelian_iff.mp hE).1
+  have hcomm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
   have hle : S ≤ S ⊓ centralizer ({x} : Set G) := by
     intro s hs
     refine ⟨hs, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩

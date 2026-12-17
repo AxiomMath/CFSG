@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6XiStep3
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapInvLift
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.LieType.Ree (ReeTag)
 section Transfer
 
 variable {E : Type*} [Group E] [Finite E]
-
-theorem pow_index_center_eq_one_of_commutator_eq_top (hE : commutator E = ⊤) (z : E) :
-    z ^ (center E).index = 1 := by
-  have hker : commutator E ≤ (MonoidHom.transferCenterPow E).ker := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.mpr fun g₁ _ g₂ _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr
-      (Subtype.ext (Subgroup.mem_center_iff.1 (MonoidHom.transferCenterPow E g₂).2 _))
-  have h1 : MonoidHom.transferCenterPow E z = 1 := hker (hE ▸ Subgroup.mem_top z)
-  simpa using congrArg Subtype.val h1
 
 theorem natCard_dvd_natCard_of_surjective_hom {S : Type*} [Group S] {ρ : E →* S}
     (hρ : Function.Surjective ρ) : Nat.card S ∣ Nat.card E := by
@@ -41,7 +31,7 @@ theorem prime_dvd_card_of_surjective_of_ker_le_center {S : Type*} [Group S]
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' p hpE
   have h1 : p ∣ (center E).index := by
     rw [← hg]
-    exact orderOf_dvd_of_pow_eq_one (pow_index_center_eq_one_of_commutator_eq_top hE g)
+    exact orderOf_dvd_of_pow_eq_one (pow_index_center_eq_one hE g)
   have h2 : (center E).index ∣ ρ.ker.index := Subgroup.index_dvd_of_le hker
   have h3 : ρ.ker.index = Nat.card S := by
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hρ, Subgroup.card_top]

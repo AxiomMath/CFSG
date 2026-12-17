@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.F134LieD4Cells
 public import CFSG.Quasithin.Vol2.F134LieD4Field
 public import CFSG.Quasithin.Vol2.F134LieF4Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,52 +14,8 @@ open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Assembl
   CFSG.ABGLocalTools CFSG.LieType.BorelTits
 open scoped Pointwise
 
-theorem exists_proper_overgroup_of_not_dvd {Y : Type*} [Group Y] [Finite Y] (hBT : Holds Y 2)
-    {U H : Subgroup Y} (hU : IsSylowOf 2 U ⊤) (hUH : U ≤ H)
-    (hcard : ¬ Nat.card H ∣ (U.subgroupOf H).index.factorial) :
-    ∃ Q : Subgroup Y, Q ≠ ⊤ ∧ H ≤ Q ∧ Subgroup.normalizer (U : Set Y) ≤ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set C := (U.subgroupOf H).normalCore with hC
-  have hCne : C ≠ ⊥ := by
-    intro hbot
-    have h := (U.subgroupOf H).index_normalCore_dvd_factorial_index
-    rw [← hC, hbot, Subgroup.index_bot] at h
-    exact hcard h
-  set V := C.map H.subtype with hV
-  have hVU : V ≤ U := by
-    rintro _ ⟨c, hc, rfl⟩
-    exact Subgroup.mem_subgroupOf.1 (Subgroup.normalCore_le _ hc)
-  have hVne : V ≠ ⊥ := by
-    intro h
-    apply hCne
-    rwa [hV, Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective] at h
-  have hVsub : V.subgroupOf H = C := by
-    rw [hV, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  have hHV : H ≤ Subgroup.normalizer (V : Set Y) := by
-    have hn : (V.subgroupOf H).Normal := by
-      rw [hVsub]
-      exact Subgroup.normalCore_normal _
-    exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le C)).1 hn
-  obtain ⟨S, Q, hQ, hNQ, -, -, hSQ⟩ := hBT V hVne (hU.isPGroup.to_le hVU)
-  have hHQ : H ≤ Q := hHV.trans hNQ
-  exact ⟨Q, hQ, hHQ, LieF4.normalizer_le_of_isSylowOf
-    (LieF4.isSylowOf_of_sylow S (Subgroup.le_normalizer.trans hSQ))
-    (hU.of_le (hUH.trans hHQ) le_top) hSQ⟩
-
 section Models
 
-
-theorem exists_mulEquiv_graphFixedRootGroup {X : Type} [Group X] {n : ℕ}
-    (hX : ChevalleyExceptionalModel X .trialityD4 2 n) :
-    1 ≤ n ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K) (σ : K ≃+* K),
-      Nat.card K = (2 ^ n) ^ 3 ∧ (∀ c, σ c = c ^ (2 ^ n)) ∧
-        Nonempty (X ≃* graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨⟨-, hn, -⟩, K, _, _, hK, σ, hσc, ⟨e⟩⟩ := hX
-  have hσb : Function.Bijective σ := ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
-  obtain ⟨-, -, -, -, -, -, -, ⟨f⟩⟩ :=
-    even_triality_exact_automorphism_normal_form hn K hK (RingEquiv.ofBijective σ hσb) hσc
-  exact ⟨hn, K, inferInstance, inferInstance, RingEquiv.ofBijective σ hσb, hK, hσc,
-    ⟨e.trans f⟩⟩
 
 theorem exists_mulEquiv_map_eq {X : Type} [Group X] [Finite X] {n : ℕ}
     (hX : ChevalleyExceptionalModel X .trialityD4 2 n) (U : Sylow 2 X) :
@@ -67,7 +25,7 @@ theorem exists_mulEquiv_map_eq {X : Type} [Group X] [Finite X] {n : ℕ}
           (U : Subgroup X).map e.toMonoidHom =
             (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
               (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  obtain ⟨hn, K, _, _, σ, hK, hσc, ⟨e₀⟩⟩ := exists_mulEquiv_graphFixedRootGroup hX
+  obtain ⟨hn, K, _, _, σ, hK, hσc, ⟨e₀⟩⟩ := QuasithinUnique.Setup.X6.exists_mulEquiv_triality_model hX
   refine ⟨hn, K, inferInstance, inferInstance, σ, hK, hσc, ?_⟩
   have hK3 : Nat.card K = 2 ^ (3 * n) := by rw [hK, ← pow_mul, mul_comm]
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -194,7 +152,7 @@ theorem exists_inv_mul_pow_mem_of_map_eq {X : Type} [Group X] [Finite X] {n : �
       rw [← he, ← Subgroup.map_equiv_normalizer_eq]
       exact ⟨b, hb, rfl⟩
     rw [← graphFixedRootGroup_inf_normalizer_graphFixedPosUnipotent σ.surjective]
-    exact Subgroup.mem_inf.2 ⟨(e b).2, mem_normalizer_of_mem_normalizer_subgroupOf hUC h1⟩
+    exact Subgroup.mem_inf.2 ⟨(e b).2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hUC h1⟩
   have h2 := hk (e b) hbB
   have h3 : α' (e b) = e (α b) := by
     simp only [hα', MulEquiv.trans_apply, MulEquiv.symm_apply_apply]

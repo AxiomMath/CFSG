@@ -11,26 +11,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nGD_cartan_of_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
-    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1]
-    fin_cases i <;> decide
-  · have heij : e i ≠ e j := fun h => hij (e.injective h)
-    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
-      rw [hML]
-      exact GGIntCartan.reindex e ggIntCartan_E₆
-    have hMle : ML.M (e i) (e j) ≤ 3 := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      fin_cases i <;> fin_cases j <;> decide
-    have h1 := (hCL.pair h₂ heij).2 hMle
-    rw [h1.1]
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-
 private def l05nGD_Eidx : Fin 4 → Fin 6 := fun a => ⟨a.val + 1, by omega⟩
 
 private def l05nGD_DE : Matrix (Fin 4) (Fin 4) ℤ :=
@@ -92,7 +72,7 @@ theorem ggDepED4KGuard_holds (hFixK : GGTBFixNbrInput) : GGDepED4KGuard := by
     have h3 : α (Sum.inl i) (α (Sum.inl i) xV • h (Sum.inl i)) = 0 := by rw [h2, map_zero]
     rw [map_smul, smul_eq_mul, hpairL i i, hCLcartan.1 i] at h3
     have h2ne : ((2 : ℤ) : ZMod p) ≠ 0 := by
-      simpa using (zmod_two_ne_zero (p := p) hp2)
+      simpa using (two_ne_zero_of_ne_two (p := p) hp2)
     exact (mul_eq_zero.mp h3).resolve_right h2ne
   have hfixy : ∀ ψ ∈ ggAutomizer K Bs, ψ ⟨y, hy⟩ = ⟨y, hy⟩ :=
     ggRC_automizer_fixes_y hy hKy
@@ -111,7 +91,7 @@ theorem ggDepED4KGuard_holds (hFixK : GGTBFixNbrInput) : GGDepED4KGuard := by
         (α (o.map Subtype.val id) yV • h (o.map Subtype.val id)) = 0 := by rw [h2, map_zero]
     rw [map_smul, smul_eq_mul, hpairK o o, hCKcartan.1 o] at h3
     have h2ne : ((2 : ℤ) : ZMod p) ≠ 0 := by
-      simpa using (zmod_two_ne_zero (p := p) hp2)
+      simpa using (two_ne_zero_of_ne_two (p := p) hp2)
     exact (mul_eq_zero.mp h3).resolve_right h2ne
   have hyV0 : yV ≠ 0 := by
     intro hy0
@@ -142,7 +122,7 @@ theorem ggDepED4KGuard_holds (hFixK : GGTBFixNbrInput) : GGDepED4KGuard := by
       exact ggFixed_of_mem_closure ΦK (⟨x, hx⟩ : ↥Bs) hfixgen ψ hψ
     exact ggTT_not_fixed hFixK hH hx hfix
   have hcart : ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j :=
-    l05nGD_cartan_of_reindex e hCLcartan hML
+    e6Cartan_reindex e hCLcartan hML
   have hfinrank : Module.finrank (ZMod p) V = 6 := by
     have : Module.Finite (ZMod p) V := Module.Finite.of_finite
     have hVcard : Nat.card V = p ^ Module.finrank (ZMod p) V := by

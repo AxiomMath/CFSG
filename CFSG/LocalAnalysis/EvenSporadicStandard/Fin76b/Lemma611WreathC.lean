@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611WreathA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma611WreathB
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

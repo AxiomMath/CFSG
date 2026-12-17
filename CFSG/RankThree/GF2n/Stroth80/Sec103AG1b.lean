@@ -232,7 +232,7 @@ private theorem Good101.false_of_exists_centralizer_mul (h34 : Stroth34Statement
   obtain ⟨m, hm, hmX⟩ := (H.rootTrans h34 hspread) _
     ⟨hc.hyp, ⟨g₃, rfl⟩, hg₃Q, fun h' => hxZ (h' ▸ hxg₃)⟩
   exact ht.comm_not_mem_Tt h34 H hcQ hcW (ht.Vt_le_Tt h34 H
-    ((hmX ▸ sec39_conjB_le_Vt hm (by rw [← hc.LB_conj hm, hmX]; exact htLX)) hxg₃))
+    ((hmX ▸ aux_le_Vt hm (by rw [← hc.LB_conj hm, hmX]; exact htLX)) hxg₃))
 
 theorem Good101.caseA_conj (h34 : Stroth34Statement) (hspread : StrothNoA2SpreadStatement)
     {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n) {t : G} (ht : Good101 M Q Z B t)

@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Model
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Levi
 public import CFSG.LieType.Steinberg.TwistedE6.Clause0
 public import CFSG.ClassicalInvolution.WeakCT.Main
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -18,19 +19,6 @@ namespace PB3
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mul {G : Type*} [Group G] {a b c d : G} (hbc : Commute b c)
-    (had : Commute a d) (hxa : Commute ⁅b, d⁆ a) (hxc : Commute ⁅b, d⁆ c) :
-    ⁅a * b, c * d⁆ = ⁅a, c⁆ * ⁅b, d⁆ := by
-  have h1 : d * a⁻¹ * d⁻¹ = a⁻¹ := by
-    rw [← had.inv_left.eq]
-    group
-  have h2 : ⁅b, d⁆ * a⁻¹ * c⁻¹ = a⁻¹ * c⁻¹ * ⁅b, d⁆ := by
-    rw [hxa.inv_right.eq, mul_assoc, hxc.inv_right.eq, ← mul_assoc]
-  calc ⁅a * b, c * d⁆ = a * (b * c) * d * b⁻¹ * a⁻¹ * d⁻¹ * c⁻¹ := by group
-    _ = a * c * ⁅b, d⁆ * (d * a⁻¹ * d⁻¹) * c⁻¹ := by rw [hbc.eq]; group
-    _ = a * c * (⁅b, d⁆ * a⁻¹ * c⁻¹) := by rw [h1]; group
-    _ = ⁅a, c⁆ * ⁅b, d⁆ := by rw [h2]; group
 
 theorem isRoot_two_three : IsRoot .E6 (Pi.single (nd 2) 1 + Pi.single (nd 3) 1) := by
   have h := (IsRoot.basis (τ := .E6) (nd 2)).reflect (nd 3)
@@ -109,7 +97,7 @@ theorem commutator_xPair_eq [CharP k 2] (hθ : ∀ c, θ (θ c) = c) (u : k) :
   have hxc := commute_xm h3 (isRoot_neg_single _ (nd 2)) (by decide)
     (not_isRoot_of_form (by decide)) (1 * θ u * 1) (1 : k)
   rw [← hbd] at hxa hxc
-  rw [commutatorElement_mul_mul hbc had hxa hxc, hca, hbd, ← e6Data_valid.xm_add]
+  rw [i183_commutatorElement_mul hbc had hxa hxc, hca, hbd, ← e6Data_valid.xm_add]
   congr 1
   ring
 

@@ -104,6 +104,6 @@ theorem CTUC_Fi22_almost_simple_involution_centralizer_odd_core_trivial
   rw [Subgroup.mem_subgroupOf]
   refine ⟨mem_of_odd_fi22Embed θ hC ?_, x.2⟩
   rw [Subgroup.orderOf_coe]
-  exact odd_orderOf_of_mem_oddCore hx
+  exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hx
 
 end CFSG.Sporadic.FischerOddCore

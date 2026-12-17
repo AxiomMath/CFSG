@@ -16,6 +16,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A770n
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AStatements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -69,7 +71,7 @@ theorem exists_pi_a7_F4 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h28 : Lemma14_7_2
     congr 1
   have hInn : ∀ y : ↥H, β y ∈ MonoidHom.range cS7 := fun y => Alt7.conjNormal_surjective _
   have hZ : Subgroup.center (cStar K) = ⊥ := by
-    have hc := card_center_eq_of_mulEquiv φ
+    have hc := card_center_congr φ
     rw [alternatingGroup.center_eq_bot (by simp), Subgroup.card_bot] at hc
     exact Subgroup.card_eq_one.mp hc
   obtain ⟨ψ, hψ, hψker⟩ := quotIso_of_range π₀ hπ₀ hker₀ hKH hKn hHN cS7

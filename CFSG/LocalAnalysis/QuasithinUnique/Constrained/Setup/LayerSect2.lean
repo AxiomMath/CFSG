@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerConj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem fixIn_invariant {L X : Subgroup (V ≃ₗ[k] V)} {I : Submodule k V}
     ∀ x : ↥X, ∀ z ∈ fixIn L I,
       resSub (MonoidHom.id (V ≃ₗ[k] V)) X I hI x z ∈ fixIn L I := by
   intro x z hz l hl
-  have hc := conj_inv_mem_of_mem_normalizer (hXL x.2) hl
+  have hc := Quasithin.Asc94.conj_mem_of_normalizer (hXL x.2) hl
   have hz' : ((x : V ≃ₗ[k] V)⁻¹ * l * (x : V ≃ₗ[k] V)) (z : V) = z := hz _ hc
   have e : ((resSub (MonoidHom.id (V ≃ₗ[k] V)) X I hI x z : ↥I) : V) = (x : V ≃ₗ[k] V) z :=
     resSub_apply _ _ _ _ _ _

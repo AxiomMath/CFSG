@@ -92,7 +92,7 @@ theorem exists_ff_sl3_13820a
     hV₁I hIU hirrT hTI hFF
   obtain ⟨φ, hφr⟩ := A6S20.exists_surj_autSec (S.sqtkGroup_of_mem_Hz hH) hF hK₀ hV₁I hIU
     hirrT hTI
-  have hnt := InternalSec.exists_noncomm_of_isQuasisimple hB4.2.2.1
+  have hnt := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB4.2.2.1
   obtain ⟨a, b, hab⟩ := hnt
   have : Nontrivial ↥(autSec (autSub (autIH (fsuV1 T V) I H K)
       (subM (fsuV1 T V) (conjClosure I H) I)) ⊤

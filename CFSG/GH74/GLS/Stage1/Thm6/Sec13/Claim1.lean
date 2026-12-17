@@ -2,7 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L131b
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.CenMod
-public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.Idx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

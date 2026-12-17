@@ -2,6 +2,9 @@ module
 
 public import CFSG.Timmesfeld.ARS.Sec13Restrict
 public import CFSG.Timmesfeld.ARS.Sec5Count
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -129,7 +132,7 @@ theorem exists_mem_lambdaStar_inf_eq_bot {D E : Subgroup G} (hD : D ∈ lambdaSt
         _ = E ⊔ D := conjSub_eq_self_iff.2 (hN hv)
     have hM' : M R A ≤ D ⊔ E := sup_comm E D ▸ hM
     have hcomm : Commuting (M R A) (M R A) :=
-      (commuting_sup_of_mem_lambdaSet hR hDR hED).mono hM' hM'
+      (CaseH.commuting_sup_self hR hDR hED).mono hM' hM'
     apply hR.ne_bot A hA
     rw [← (Q_eq_M hS.hyp hA).2.2.1]
     exact commuting_iff_commutator_eq_bot.1 hcomm
@@ -267,7 +270,7 @@ theorem eq_of_deltaSet_eq {C D : Subgroup G} (hC : C ∈ lambdaStar R A A₀)
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by
         change ⁅(x : G) * y, c⁆ = ⁅(x : G), c⁆ * ⁅(y : G), c⁆
-        rw [Plane.commutatorElement_mul_left_of_commute
+        rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq
           (hTabel x x.2 _ (hAT (hcom y y.2)))]
         exact (hR.commute hA (hcom y y.2) (hcom x x.2))) }
   have hker : Nat.card A ^ 3 ≤ Nat.card f.ker := by

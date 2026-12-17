@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls1Cent
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvConj
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvDefs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Orth3Mod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -22,7 +23,7 @@ theorem l4_cls1_conj (hodd : Odd (Nat.card F)) {α : MulAut (projectiveSL 4 F)} 
     (hα : α = conjAut 4 F B) :
     ∃ P : GL (Fin 4) F,
       conjAut 4 F (B0 F) = conjAut 4 F P * α * (conjAut 4 F P)⁻¹ := by
-  obtain ⟨P, hP⟩ := exists_frame_cls1 (two_ne_zero_of_odd_card hodd) hB hr
+  obtain ⟨P, hP⟩ := exists_frame_cls1 (two_ne_zero_of_odd_card' hodd) hB hr
   refine ⟨P⁻¹, ?_⟩
   rw [hα, hP]
   simp only [map_mul, map_inv]

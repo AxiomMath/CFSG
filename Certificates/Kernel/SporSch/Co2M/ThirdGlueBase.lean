@@ -36,7 +36,7 @@ theorem bpt_val' {t : ℕ} (ht : t < 13) : (bpt t : ℕ) = thB[t]! :=
   Nat.mod_eq_of_lt (thB_lt' ht)
 
 theorem t3_rep : MatRep.RepT 22 co2PackedVecs S3 t3T :=
-  MatRep.repT_extend good V_size mmK_eq I22_eq _ aRep (by
+  MatRep.repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq _ aRep (by
     change MatRep.extOK 2 witRec.third.strongDerivations = true
     exact ds_facts.2.1)
 
@@ -91,10 +91,6 @@ theorem mem_rawSteps_iff {S : Array (Array ℕ)} {base : Array ℕ} {j : ℕ} {s
     · refine Or.inr ⟨i, ⟨hi, hf⟩, ?_⟩
       rw [rawInvs, getElem!_pos _ i (by simpa using hi), Array.getElem_map, ← getElem!_pos S i hi]
 
-theorem fixesFirst_mono {base t : Array ℕ} {j j' : ℕ} (hjj : j ≤ j')
-    (h : fixesFirst base t j' = true) : fixesFirst base t j = true :=
-  allLt_iff.2 fun k hk => allLt_iff.1 h k (by omega)
-
 theorem fix_of_fixesFirst {t : Array ℕ} {g : Equiv.Perm (Fin 2300)} (hg : Rep 2300 t g) {j : ℕ}
     (hj : j ≤ 13) (h : fixesFirst thB t j = true) : ∀ i < j, g (bpt i) = bpt i := by
   intro i hi
@@ -110,7 +106,7 @@ theorem Gj_mono {j j' : ℕ} (hjj : j ≤ j') : Gj j' ≤ Gj j := by
   refine Subgroup.closure_mono ?_
   rintro g ⟨s, hs, hg⟩
   obtain ⟨i, hi, hf, hs'⟩ := mem_thirdSteps_iff.1 hs
-  exact ⟨s, mem_thirdSteps_iff.2 ⟨i, hi, fixesFirst_mono hjj hf, hs'⟩, hg⟩
+  exact ⟨s, mem_thirdSteps_iff.2 ⟨i, hi, CFSG.KC.U6Sec3.ProdPf.fixesFirst_mono hjj hf, hs'⟩, hg⟩
 
 theorem thL_get {j : ℕ} (hj : j < 13) : thL[j]! = orbitTr (thirdSteps S3 thB j) thB[j]! := by
   have hs : thL.size = 13 := by simp [thL, thirdLevels, thB_len]
@@ -129,8 +125,8 @@ theorem rawStep_mem {j l : ℕ} (hl : l < (rawSteps 2300 S3 thB j).size) :
   exact Array.getElem_mem hl
 
 theorem u_get {x : ℕ} (hx : x < 2300) : uArr[x]! = pg 12 (mask 12) (UP 0) x := by
-  have h2 := (bindK_sound good V_size (fun i hi => V_get hi) rfl bind_u).1
-  rw [uRep.1, ← h2, unpack_get hx]
+  have h2 := (bindK_sound good CertificateChecks.KernelSpor.Co2Faith.size_ok (fun i hi => V_get hi) rfl bind_u).1
+  rw [uRep.1, ← h2, SporSch.unpack_getT hx]
 
 theorem base_get {t : ℕ} (ht : t < 13) : thB[t]! = pg 12 (mask 12) Co2T3.BP t :=
   Nat.eq_of_beq_eq_true (allN_spec base_ok t ht)

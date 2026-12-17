@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,10 +31,6 @@ theorem map_quaternionSubgroup {S : Type*} [Group S] (n : ℕ)
   simp only [Set.image_insert_eq, Set.image_singleton, map_pow, map_mul]
   rfl
 
-theorem map_commutator_equiv {G S : Type*} [Group G] [Group S] (f : G ≃* S) :
-    (commutator G).map (↑f) = commutator S := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top.mpr f.surjective, commutator_def]
-
 theorem mem_map_equiv_iff {G S : Type*} [Group G] [Group S]
     (f : G ≃* S) (H : Subgroup G) (g : G) :
     f g ∈ H.map (↑f) ↔ g ∈ H := by
@@ -50,14 +49,6 @@ theorem map_comap_equiv {G S : Type*} [Group G] [Group S]
 theorem index_comap_equiv {G S : Type*} [Group G] [Group S]
     (f : G ≃* S) (H : Subgroup S) : (H.comap (f : G →* S)).index = H.index := by
   rw [← Subgroup.index_map_equiv (H.comap (f : G →* S)) f, map_comap_equiv]
-
-theorem map_subgroup_natCard {G S : Type*} [Group G] [Group S]
-    (f : G ≃* S) (H : Subgroup G) : Nat.card (H.map (f : G →* S)) = Nat.card H :=
-  (Nat.card_congr (f.subgroupMap H).toEquiv).symm
-
-theorem equiv_orderOf {G S : Type*} [Group G] [Group S]
-    (f : G ≃* S) (g : G) : orderOf (f g) = orderOf g :=
-  orderOf_injective f.toMonoidHom f.injective g
 
 theorem supplied_center {S : Type*} [Group S] (n : ℕ) (hn : 4 ≤ n)
     (f : SemidihedralGroup n ≃* S) :

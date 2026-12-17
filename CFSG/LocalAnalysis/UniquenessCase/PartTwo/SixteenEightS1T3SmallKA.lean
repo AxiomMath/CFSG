@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Kbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Par
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,86 +16,6 @@ open scoped Pointwise
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16t3_le_normalizer_of_comm {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) : H ≤ Subgroup.normalizer K := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  have hconj : ∀ m ∈ K, h * m * h⁻¹ = m := by
-    intro m hm
-    rw [hcomm h hh m hm, mul_assoc, mul_inv_cancel, mul_one]
-  constructor
-  · intro hk
-    rw [hconj k hk]
-    exact hk
-  · intro hk
-    have h1 : h * (h * k * h⁻¹) * h⁻¹ = h * k * h⁻¹ := hconj (h * k * h⁻¹) hk
-    have h2 : h * k * h⁻¹ = k := by
-      have := congrArg (fun z => h⁻¹ * z * h) h1
-      simpa [mul_assoc] using this
-    rw [← h2]
-    exact hk
-
-private theorem s16t3_mem_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  have hnorm : H ≤ Subgroup.normalizer K := s16t3_le_normalizer_of_comm hcomm
-  have : (K.subgroupOf (H ⊔ K)).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (sup_le hnorm Subgroup.le_normalizer)
-  have hx' : (⟨x, hx⟩ : ↥(H ⊔ K)) ∈ H.subgroupOf (H ⊔ K) ⊔ K.subgroupOf (H ⊔ K) := by
-    rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-    exact Subgroup.mem_top _
-  obtain ⟨y, hy, z, hz, hyz⟩ :=
-    (Subgroup.mem_sup_of_normal_right (s := H.subgroupOf (H ⊔ K))
-      (t := K.subgroupOf (H ⊔ K)) (x := ⟨x, hx⟩)).1 hx'
-  exact ⟨(y : G), Subgroup.mem_subgroupOf.mp hy, (z : G), Subgroup.mem_subgroupOf.mp hz,
-    by simpa using congrArg Subtype.val hyz⟩
-
-private theorem s16t3_card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G]
-    {H K : Subgroup G} (h : H ≤ Subgroup.normalizer K) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K := by
-  have : (K.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (K.subgroupOf (H ⊔ K)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K h
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf H)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K))
-  have h3 : Nat.card (K.subgroupOf H) = Nat.card (H ⊓ K : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (K.subgroupOf (H ⊔ K)) = Nat.card ↥K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-private theorem s16t3_card_sup_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card ↥H * Nat.card ↥K :=
-  s16t3_card_sup_mul_card_inf_of_le_normalizer (s16t3_le_normalizer_of_comm hcomm)
-
-omit [Finite W] in
-private theorem s16t3_smul_eq_self_of_stableUnder {X : Subgroup (MulAut W)} {I : Subgroup W}
-    (h : StableUnder X I) {x : MulAut W} (hx : x ∈ X) : x • I = I := by
-  refine le_antisymm ?_ ?_
-  · intro u hu
-    obtain ⟨v, hv, hvx⟩ := (Subgroup.mem_smul_pointwise_iff_exists u x I).1 hu
-    rw [← hvx]
-    exact h x hx v hv
-  · intro v hv
-    refine (Subgroup.mem_smul_pointwise_iff_exists v x I).2 ⟨x⁻¹ • v, ?_, ?_⟩
-    · rw [MulAut.smul_def]
-      exact h x⁻¹ (X.inv_mem hx) v hv
-    · simp
-
-omit [Finite W] in
-private theorem s16t3_map_mem_irrSet_of_mem {A L : Subgroup (MulAut W)}
-    (hA : A ≤ Subgroup.normalizer (L : Set (MulAut W))) {g : MulAut W} (hg : g ∈ A)
-    {I : Subgroup W} (hI : I ∈ irrSet L) : I.map g.toMonoidHom ∈ irrSet L :=
-  CFSG.LocalAnalysis.WeakClosure81.map_mem_irrSet
-    (fun x hx => (Subgroup.mem_normalizer_iff.1 (hA hg) x).1 hx)
-    (fun x hx => by
-      have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem hg)) x).1 hx
-      simpa using this) hI
-
 omit [Finite W] in
 private theorem s16t3_K0_trans {A L T N : Subgroup (MulAut W)} (h : ThreeNat A L T)
     (hNA : N ≤ A) (hNfix : ∀ a ∈ N, ∀ I ∈ irrSet L, I.map a.toMonoidHom = I)
@@ -100,7 +24,7 @@ private theorem s16t3_K0_trans {A L T N : Subgroup (MulAut W)} (h : ThreeNat A L
     ∀ I₁ ∈ irrSet L, ∀ I₂ ∈ irrSet L,
       ∃ k ∈ s1t3KBar A L, I₂ = I₁.map k.toMonoidHom := by
   have hNnorm : N ≤ Subgroup.normalizer (s1t3KBar A L : Set (MulAut W)) :=
-    s16t3_le_normalizer_of_comm hNcomm
+    shift_le_normalizer_of_comm hNcomm
   have hK0A : s1t3KBar A L ≤ A := inf_le_left
   have hA_norm_K0 : A ≤ Subgroup.normalizer (s1t3KBar A L : Set (MulAut W)) :=
     calc A = N ⊔ s1t3KBar A L := hNKsup.symm
@@ -198,9 +122,9 @@ private theorem s16t3_T_eq {N A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK0A : s1t3KBar A L ≤ A := inf_le_left
   have hNnorm : N ≤ Subgroup.normalizer (s1t3KBar A L : Set (MulAut W)) :=
-    s16t3_le_normalizer_of_comm hNcomm
+    shift_le_normalizer_of_comm hNcomm
   have hK0normN : s1t3KBar A L ≤ Subgroup.normalizer (N : Set (MulAut W)) :=
-    s16t3_le_normalizer_of_comm fun k hk n hn => (hNcomm n hn k hk).symm
+    shift_le_normalizer_of_comm fun k hk n hn => (hNcomm n hn k hk).symm
   have hA_norm_K0 : A ≤ Subgroup.normalizer (s1t3KBar A L : Set (MulAut W)) :=
     calc A = N ⊔ s1t3KBar A L := hNKsup.symm
       _ ≤ Subgroup.normalizer (s1t3KBar A L : Set (MulAut W)) :=
@@ -216,7 +140,7 @@ private theorem s16t3_T_eq {N A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
   have hTK0card : Nat.card ↥(T ⊓ s1t3KBar A L) = 8 := by
     rw [hTK0syl.card_eq, hK]
     have h168 : 168 = 2 ^ 3 * 21 := by norm_num
-    rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -231,7 +155,7 @@ private theorem s16t3_T_eq {N A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
     simpa using hmem
   have hcardsupTN : Nat.card ↥((T ⊓ N) ⊔ (T ⊓ s1t3KBar A L)) =
       Nat.card ↥(T ⊓ N) * Nat.card ↥(T ⊓ s1t3KBar A L) := by
-    have h := s16t3_card_sup_of_commute hcommTN
+    have h := card_sup_mul_card_inf_of_comm hcommTN
     rw [hinfTN, Subgroup.card_bot, mul_one] at h
     exact h
   have hA : Nat.card ↥A = Nat.card ↥N * Nat.card ↥(s1t3KBar A L) := by
@@ -240,7 +164,7 @@ private theorem s16t3_T_eq {N A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
     exact h
   have hcardT : Nat.card ↥T = Nat.card ↥((T ⊓ N) ⊔ (T ⊓ s1t3KBar A L)) := by
     rw [hcardsupTN, hTN_syl.card_eq, hTK0syl.card_eq, h.sylow.card_eq, hA,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, pow_add]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, pow_add]
   exact ⟨(Subgroup.eq_of_le_of_card_ge (H := (T ⊓ N) ⊔ (T ⊓ s1t3KBar A L)) (K := T)
     (sup_le inf_le_left inf_le_left) (le_of_eq hcardT)).symm, hTK0card⟩
 
@@ -265,7 +189,7 @@ theorem s16t3_kBar_of_parab {A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
   have hJL_eq : JL = (JL ⊓ N) ⊔ (T ⊓ s1t3KBar A L) := by
     refine le_antisymm ?_ (sup_le inf_le_left hTK0JL)
     intro x hx
-    obtain ⟨n, hn, t, ht, hnt⟩ := s16t3_mem_sup_of_commute
+    obtain ⟨n, hn, t, ht, hnt⟩ := CFSG.mem_sup_of_comm
       (H := N) (K := T ⊓ s1t3KBar A L) (fun a ha b hb => hNcomm a ha b hb.2) (hJL_le hx)
     have hnJL : n ∈ JL := by
       have hn_eq : n = x * t⁻¹ := by rw [← hnt]; group
@@ -276,7 +200,7 @@ theorem s16t3_kBar_of_parab {A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
   refine ⟨(JL ⊓ N) ⊔ Stab, ?_, ?_, ?_, ?_⟩
   · intro t ht
     have hcomp : t ∈ (T ⊓ N) ⊔ (T ⊓ s1t3KBar A L) := by rw [← hT_eq]; exact ht
-    obtain ⟨x, hx, y, hy, hxy⟩ := s16t3_mem_sup_of_commute
+    obtain ⟨x, hx, y, hy, hxy⟩ := CFSG.mem_sup_of_comm
       (H := T ⊓ N) (K := T ⊓ s1t3KBar A L)
       (fun p hp q hq => hNcomm p hp.2 q hq.2) hcomp
     have hx' : x ∈ JL ⊓ N := ⟨hTJL hx.1, hx.2⟩
@@ -297,7 +221,7 @@ theorem s16t3_kBar_of_parab {A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
       have hmem : x ∈ N ⊓ s1t3KBar A L := ⟨hx1.2, hStabK0 hx2⟩
       rw [hNKbot] at hmem
       simpa using hmem
-    have hcardJ := s16t3_card_sup_of_commute hcommJ
+    have hcardJ := card_sup_mul_card_inf_of_comm hcommJ
     rw [hinfJ, Subgroup.card_bot, mul_one, hstab_card] at hcardJ
     have hcomm' : ∀ x ∈ (JL ⊓ N : Subgroup (MulAut W)),
         ∀ y ∈ (T ⊓ s1t3KBar A L : Subgroup (MulAut W)), x * y = y * x :=
@@ -308,10 +232,10 @@ theorem s16t3_kBar_of_parab {A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
       have hmem : x ∈ N ⊓ s1t3KBar A L := ⟨hx1.2, hx2.2⟩
       rw [hNKbot] at hmem
       simpa using hmem
-    have hcardJL := s16t3_card_sup_of_commute hcomm'
+    have hcardJL := card_sup_mul_card_inf_of_comm hcomm'
     rw [hinf', Subgroup.card_bot, mul_one, hTK0card, ← hJL_eq, hJLcard] at hcardJL
-    have hcardT := s16t3_card_sup_of_commute
-      (H := T ⊓ N) (K := T ⊓ s1t3KBar A L) (fun x hx y hy => hNcomm x hx.2 y hy.2)
+    have hcardT := card_sup_mul_card_inf_of_comm
+      (A := T ⊓ N) (B := T ⊓ s1t3KBar A L) (fun x hx y hy => hNcomm x hx.2 y hy.2)
     have hinfT : (T ⊓ N) ⊓ (T ⊓ s1t3KBar A L) = ⊥ := by
       refine le_bot_iff.1 fun x hx => ?_
       obtain ⟨hx1, hx2⟩ := Subgroup.mem_inf.1 hx
@@ -327,7 +251,7 @@ theorem s16t3_kBar_of_parab {A L T : Subgroup (MulAut W)} (h : ThreeNat A L T)
     rw [hcardJ, hcancel, hcardT, pow_succ]
     ring
   · intro x hx n hxn
-    obtain ⟨p, hp, q, hq, hpq⟩ := s16t3_mem_sup_of_commute
+    obtain ⟨p, hp, q, hq, hpq⟩ := CFSG.mem_sup_of_comm
       (H := JL ⊓ N) (K := Stab) (fun a ha b hb => hNcomm a ha.2 b (hStabK0 hb)) hx
     have hcomm_pq : p * q = q * p := hNcomm p hp.2 q (hStabK0 hq)
     have hxn' : (p * q) ^ 3 ^ n = 1 := by rw [hpq]; exact hxn

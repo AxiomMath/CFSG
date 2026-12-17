@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -36,7 +37,7 @@ theorem PinEB.canonG {n w m : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     ∀ k < ng, canonK n w (mask w) (n * w) (G k) = true := by
   have h := P.head
   unfold headK at h
-  exact CFSG.KS.Raw.Orb.allN_iff.1 (andT (andT h).2).1
+  exact CFSG.KS.Raw.Orb.allN_iff.1 (Co1LeafP.lp_andB (Co1LeafP.lp_andB h).2).1
 
 theorem enumB_sound {n w m : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     {G T E C S SI : Nat → Nat} {B : List Nat} {H : Subgroup (Equiv.Perm (Fin n))}
@@ -45,10 +46,10 @@ theorem enumB_sound {n w m : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
       ∀ i < N, canonK n w (mask w) (n * w) (T i) = true := by
   have hh := P.head
   unfold headK at hh
-  obtain ⟨hsz, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨-, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hT0, hh⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
-  obtain ⟨hC0, hCK⟩ := CFSG.KC.L34KSnd.andB_iff.1 hh
+  obtain ⟨hsz, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨-, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hT0, hh⟩ := SortTree.andB_true_iff.1 hh
+  obtain ⟨hC0, hCK⟩ := SortTree.andB_true_iff.1 hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
   have hC0' : C 0 = 1 := Nat.eq_of_beq_eq_true hC0
   have hCK' : C K = N := Nat.eq_of_beq_eq_true hCK
@@ -90,20 +91,20 @@ theorem enumB_sound {n w m : Nat} {gs : Array Tab} {cap ng N L K ew : Nat}
     exact ⟨CFSG.KC.L34KSnd.canon_pidn hsz, 1, Subgroup.one_mem _,
       CFSG.KS.Raw.Orb.prep_pidn hn hw⟩
   obtain ⟨hrun, hQ⟩ := CFSG.KC.L34KSnd.runW_of_runB (eqb := baseEqL w m G B) hst heq h0 hC0'
-    hCK' P.hN hN0 fun s hs => (CFSG.KC.L34KSnd.andB_iff.1 (P.sl s hs)).1
+    hCK' P.hN hN0 fun s hs => (SortTree.andB_true_iff.1 (P.sl s hs)).1
   have hcan : ∀ i < N, canonK n w (mask w) (n * w) (T i) = true := fun i hi => (hQ i hi).1
   have hinj := CFSG.KC.L34KSnd.inj_of_distSl P.hN P.hL fun s hs =>
-    (CFSG.KC.L34KSnd.andB_iff.1 (P.sl s hs)).2
+    (SortTree.andB_true_iff.1 (P.sl s hs)).2
   have PW : CFSG.KC.L34KSnd.PinW n w ng N (lstep n w G) (leftStep n gs) T :=
     { canT := hcan
       inj := hinj
       step := fun j hj h hh => by
         unfold leftStep lstep
         rw [P.bind j hj]
-        exact CFSG.KC.L34KSnd.comp_unpack' (hGc j hj) (hcan h hh) }
+        exact KD.LQT.HO.comp_unp (hGc j hj) (hcan h hh) }
   have hroot : idTab n = unpack n w (T 0) := by
     rw [hT0']
-    exact CFSG.KC.L34KSnd.idTab_unpack' hsz
+    exact PEnum.idTab_unpack hsz
   obtain ⟨h1, h2⟩ := CFSG.KC.L34KSnd.bfs_of_runW PW hrun hroot P.cap
   refine ⟨?_, hcan⟩
   unfold enumBFS enumOK pts

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KACover
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,14 +14,6 @@ open scoped commutatorElement
 section Transport
 
 variable {Y Y' : Type} [Group Y] [Group Y']
-
-theorem congr_conj_mem (e : Y ≃* Y') (y : Y) :
-    MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := ka_congr_conj e y
-
-theorem congr_congr_symm (e : Y ≃* Y') (α : MulAut Y') :
-    MulAut.congr e (MulAut.congr e.symm α) = α := by
-  ext y
-  simp [MulAut.congr_apply]
 
 theorem kaHyp_of_congr (e : Y ≃* Y') {α : MulAut Y} {p : ℕ} {P' : Subgroup (MulAut Y')}
     (h : KAHyp (MulAut.congr e α) p P') :
@@ -47,7 +41,7 @@ theorem kaHyp_of_congr (e : Y ≃* Y') {α : MulAut Y} {p : ℕ} {P' : Subgroup 
       rw [mem_fixSub, h1, (mem_fixSub.1 hc)]
     have h2 : orderOf (e c) = orderOf c := orderOf_injective e.toMonoidHom e.injective c
     have hN := hnorm (e c) hc' (by rw [h2]; exact hodd)
-    have hconj : f (MulAut.conj c) = MulAut.conj (e c) := ka_congr_conj e c
+    have hconj : f (MulAut.conj c) = MulAut.conj (e c) := congr_conj' e c
     rw [Subgroup.mem_normalizer_iff] at hN ⊢
     intro x
     show f x ∈ P' ↔ f (MulAut.conj c * x * (MulAut.conj c)⁻¹) ∈ P'
@@ -69,8 +63,8 @@ theorem KATwoY.of_mulEquiv (e : Y ≃* Y') (h : KATwoY Y) : KATwoY Y' := by
   intro α' β' hα2 hα1 hβ2 hβ1 p hp hp2 P' Q' hP' hQ'
   set α : MulAut Y := MulAut.congr e.symm α' with hαdef
   set β : MulAut Y := MulAut.congr e.symm β' with hβdef
-  have hαα : MulAut.congr e α = α' := congr_congr_symm e α'
-  have hββ : MulAut.congr e β = β' := congr_congr_symm e β'
+  have hαα : MulAut.congr e α = α' := OddStandard.SmallF3.Omega.fk_congr_congr_symm e α'
+  have hββ : MulAut.congr e β = β' := OddStandard.SmallF3.Omega.fk_congr_congr_symm e β'
   have hα2' : α * α = 1 := by rw [hαdef, ← map_mul, hα2, map_one]
   have hβ2' : β * β = 1 := by rw [hβdef, ← map_mul, hβ2, map_one]
   have hα1' : α ≠ 1 := fun h1 => hα1 (by rw [← hαα, h1, map_one])
@@ -81,7 +75,7 @@ theorem KATwoY.of_mulEquiv (e : Y ≃* Y') (h : KATwoY Y) : KATwoY Y' := by
     kaHyp_of_congr e (by rw [hββ]; exact hQ')
   obtain ⟨y, hy⟩ := h α β hα2' hα1' hβ2' hβ1' p hp hp2 _ _ hP hQ
   refine ⟨e y, ?_⟩
-  rw [← congr_conj_mem, hy, map_mul, hαα, hββ]
+  rw [← congr_conj', hy, map_mul, hαα, hββ]
 
 end Statement
 
@@ -142,7 +136,7 @@ theorem ka_false_of_cover (hinj : Function.Injective (MulAut.conj : Y →* MulAu
     (hLq : CFSG.IsQuasisimple ↥L) (hrig : KARigidComm α (L.map π)) :
     ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ P : Subgroup (MulAut Y), KAHyp α p P → False :=
   ka_false_of_normal_comm hinj (L.map π) (ka_cover_map_le π θ hθα hLθ)
-    (ka_cover_map_perfect π hLperf) (ka_cover_normalizer_of π hπ hker θ hθα hLn)
+    (ka_orth_perfect_map π hLperf) (ka_cover_normalizer_of π hπ hker θ hθα hLn)
     (ka_cover_central π hLq) hrig
 
 end NoConfig

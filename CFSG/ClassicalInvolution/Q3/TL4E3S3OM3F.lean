@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3B
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM3E
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -75,19 +76,19 @@ theorem matrix_cases [Finite K] (hK : Nat.card K = 3) {P R : Matrix (Fin 2) (Fin
     (hc : c ≠ 0) (hP : P * P = c • (1 : Matrix (Fin 2) (Fin 2) K))
     (hR : R * R = (-c) • (1 : Matrix (Fin 2) (Fin 2) K)) (hPd : P.det = μ) (hRd : R.det = μ) :
     (c = 1 ∧ (P = 1 ∨ P = -1)) ∨ (c = -1 ∧ (R = 1 ∨ R = -1)) := by
-  rcases mul_self_eq_one_iff.mp (OrthQ8.mul_self_eq_one hK hc) with h1 | h1
+  rcases mul_self_eq_one_iff.mp (mul_self_eq_one hK hc) with h1 | h1
   · left
     subst h1
     refine ⟨rfl, ?_⟩
     have hR' : R * R = -1 := by rw [hR, neg_smul, one_smul]
-    have hRdet : R.det = 1 := det_eq_one_of_mul_self_eq_neg_one hK hR'
+    have hRdet : R.det = 1 := TA3.TwinFr.det_eq_one_of_sq_three hK hR'
     have hP' : P * P = 1 := by rw [hP, one_smul]
     exact eq_one_or_neg_one_of_det_eq_one hK (hPd.trans (hRd.symm.trans hRdet)) hP'
   · right
     subst h1
     refine ⟨rfl, ?_⟩
     have hP' : P * P = -1 := by rw [hP, neg_smul, one_smul]
-    have hPdet : P.det = 1 := det_eq_one_of_mul_self_eq_neg_one hK hP'
+    have hPdet : P.det = 1 := TA3.TwinFr.det_eq_one_of_sq_three hK hP'
     have hR' : R * R = 1 := by rw [hR, neg_neg, one_smul]
     exact eq_one_or_neg_one_of_det_eq_one hK (hRd.trans (hPd.symm.trans hPdet)) hR'
 
@@ -103,7 +104,7 @@ theorem false_of_neg_frame [Finite K] [FiniteDimensional K V] (hK : Nat.card K =
     (hnb : ∀ C ∈ CoreAssembly.conjClass (frameMember θ F), (∀ c ∈ C, x c = c) →
       C ≠ frameMember θ F → ¬ C ≤ Subgroup.normalizer ((frameMember θ F : Subgroup S) : Set S)) :
     False := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := CFSG.two_ne_zero_of_card_three hK
   have hgL : g * F.La (-1) = F.La (-1) * g := hg (-1) (neg_one_mem_commutator hK)
   have hc0 : c ≠ 0 := by
     have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)

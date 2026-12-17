@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalAct
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalPermJ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -59,7 +61,7 @@ theorem eq_one_or_eq_of_card_eq_two (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) {q : 
   rw [Subgroup.orderOf_mk] at hdvd
   rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h2
   · exact Or.inl (orderOf_eq_one_iff.1 h1)
-  · exact Or.inr (eq_of_orderOf_eq_two_of_isCyclic d.cyclic hq d.mem h2 d.order)
+  · exact Or.inr (LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic d.cyclic hq d.mem h2 d.order)
 
 theorem commutator_centralizer_le (h : Setting G L n) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) :
     ⁅centralizer ({z} : Set G), centralizer ({z} : Set G)⁆ ≤ L := by

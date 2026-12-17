@@ -3,18 +3,13 @@ module
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Tactic.Group
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Dih
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Sigma3
 
 open DihedralGroup
-
-theorem aux_eq {G : Type*} [Group G] {a a' b b' : G} (h : a * b = a' * b') :
-    a'⁻¹ * a = b' * b⁻¹ := by
-  calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-    _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-    _ = b' * b⁻¹ := by group
 
 theorem commute_subtype {G : Type*} [Group G] (A B : Subgroup G)
     (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (a : ↥A) (b : ↥B) :

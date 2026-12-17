@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.LangAdjointDiagonalLift
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
 public import CFSG.LieType.Chevalley.ToralCentralizerBruhat
 public import CFSG.LieType.Chevalley.ExactNormalFormE
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public noncomputable section
 
@@ -74,12 +75,6 @@ theorem weylElt_conj_rootDiagUnit_mul_diagramMap
         (weylElt t.tag K i 1 * rootDiagUnit t.tag a * (weylElt t.tag K i 1)⁻¹) *
           (weylElt t.tag K i 1 * diagramMap t K * (weylElt t.tag K i 1)⁻¹) := by group
     _ = _ := by rw [weylElt_conj_rootDiagUnit, hP]
-
-theorem units_eq_one_or_neg_one_of_mul_self {u : Kˣ} (h : u * u = 1) : u = 1 ∨ u = -1 := by
-  have h' : (u : K) * u = 1 := by rw [← Units.val_mul, h, Units.val_one]
-  rcases mul_self_eq_one_iff.1 h' with h1 | h1
-  · exact Or.inl (Units.ext h1)
-  · exact Or.inr (Units.ext (by rw [h1, Units.val_neg, Units.val_one]))
 
 theorem E6_cartan_row_one :
     ∀ j : Fin 6, Tag.E6.cartan (1 : Fin 6) j = (![0, 2, 0, -1, 0, 0] : Fin 6 → ℤ) j := by
@@ -208,8 +203,8 @@ theorem E6_toral_graph_involution_two_representatives
   have hone : (![1, 1, 1, 1, 1, 1] : Fin 6 → kˣ) = 1 := by
     funext i
     fin_cases i <;> rfl
-  rcases units_eq_one_or_neg_one_of_mul_self h11 with hA | hA <;>
-    rcases units_eq_one_or_neg_one_of_mul_self h33 with hB | hB <;> rw [hA, hB] at hnorm
+  rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one h11 with hA | hA <;>
+    rcases GH74.GLS.Stage2.Final.ModelBlock.units_sq_eq_one h33 with hB | hB <;> rw [hA, hB] at hnorm
   ·
     left
     rwa [hone] at hnorm
@@ -231,3 +226,42 @@ theorem E6_toral_graph_involution_two_representatives
     fin_cases j <;> simp [E6_cartan_row_one]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.F4NativeNormalForm
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.Ree
+open scoped commutatorElement
+open CFSG.Blueprint
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem f4_rootDiagUnit_mem (b : Fin ReeTag.F4.tag.rank → Kˣ) :
+    rootDiagUnit ReeTag.F4.tag b ∈ adjointGroup ReeTag.F4.tag K := by
+  obtain ⟨B, hB, -⟩ := (G2_F4_root_character_diagonals_inner ReeTag.F4.tag (Or.inr rfl) K).1
+  exact ((G2_F4_root_character_diagonals_inner ReeTag.F4.tag (Or.inr rfl) K).2 B hB b).2.2.1
+
+end CFSG.LieType.Chevalley.F4NativeNormalForm
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+
+public theorem diagramMap_conj_rootDiagUnit_l7t {L : Type} [Field L]
+    (b : Fin TwistTag.D4.tag.rank → Lˣ) :
+    (diagramMap TwistTag.D4 L)⁻¹ * rootDiagUnit TwistTag.D4.tag b * diagramMap TwistTag.D4 L =
+      rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm i)) := by
+  have h := diagramMap_mul_rootDiagUnit (t := TwistTag.D4) (K := L)
+    (b := fun i => b (TwistTag.D4.perm i))
+  have h' : diagramMap TwistTag.D4 L *
+      rootDiagUnit TwistTag.D4.tag (fun i => b (TwistTag.D4.perm i)) =
+      rootDiagUnit TwistTag.D4.tag b * diagramMap TwistTag.D4 L := by
+    simpa using h
+  rw [mul_assoc, ← h', ← mul_assoc, inv_mul_cancel, one_mul]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7

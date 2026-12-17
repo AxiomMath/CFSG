@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASBasic
 public import CFSG.LocalAnalysis.WeakClosure81.W18Seven
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -14,72 +15,7 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F12 (InCalA)
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) :=
-  Subgroup.le_normalizer_of_normal_subgroupOf (H := Subgroup.centralizer (X : Set G))
-    (K := Subgroup.normalizer (X : Set G))
-    (Subgroup.centralizer_le_normalizer (X : Set G))
-
-omit [Finite G] in
-private theorem conjSub_centralizer (g : G) (X : Subgroup G) :
-    A1b.conjSub g (Subgroup.centralizer (X : Set G)) =
-      Subgroup.centralizer ((A1b.conjSub g X : Subgroup G) : Set G) := by
-  ext y
-  rw [A1b.mem_conjSub_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    have h1 := h (g⁻¹ * z * g) (A1b.mem_conjSub_iff.mp hz)
-    calc z * y = g * ((g⁻¹ * z * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * y * g) * (g⁻¹ * z * g)) * g⁻¹ := by rw [h1]
-      _ = y * z := by group
-  · intro h x hx
-    have h1 := h (g * x * g⁻¹) (A1b.mem_conjSub_of_mem hx)
-    calc x * (g⁻¹ * y * g) = g⁻¹ * ((g * x * g⁻¹) * y) * g := by group
-      _ = g⁻¹ * (y * (g * x * g⁻¹)) * g := by rw [h1]
-      _ = (g⁻¹ * y * g) * x := by group
-
-omit [Finite G] in
-private theorem conjSub_eq_self_of_mem_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : A1b.conjSub g X = X := by
-  simpa [A1b.conjSub] using Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
-
-omit [Finite G] in
-private theorem conjSub_inf_centralizer {H E : Subgroup G} {h : G} (hh : h ∈ H)
-    (hEH : H ≤ Subgroup.normalizer (E : Set G)) :
-    A1b.conjSub h (H ⊓ Subgroup.centralizer (E : Set G)) =
-      H ⊓ Subgroup.centralizer (E : Set G) := by
-  rw [show A1b.conjSub h (H ⊓ Subgroup.centralizer (E : Set G)) =
-      A1b.conjSub h H ⊓ A1b.conjSub h (Subgroup.centralizer (E : Set G)) from
-    Subgroup.map_inf H (Subgroup.centralizer (E : Set G)) (MulAut.conj h).toMonoidHom
-      (MulAut.conj h).injective,
-    conjSub_eq_self_of_mem_normalizer (H.le_normalizer hh), conjSub_centralizer,
-    conjSub_eq_self_of_mem_normalizer (hEH hh)]
-
-omit [Finite G] in
-private theorem inf_centralizer_sup_eq_of_le_centralizer {E X C : Subgroup G}
-    (hEC : E ≤ Subgroup.centralizer (C : Set G)) :
-    E ⊓ Subgroup.centralizer ((X ⊔ C : Subgroup G) : Set G) =
-      E ⊓ Subgroup.centralizer (X : Set G) := by
-  refine le_antisymm ?_ ?_
-  · exact inf_le_inf_left E (Subgroup.centralizer_le
-      (SetLike.coe_subset_coe.mpr (le_sup_left : X ≤ X ⊔ C)))
-  · intro x hx
-    rw [Subgroup.mem_inf] at hx ⊢
-    refine ⟨hx.1, ?_⟩
-    have hcl : (X ⊔ C : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G) := by
-      refine sup_le ?_ ?_
-      · intro y hy
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        exact Subgroup.mem_centralizer_iff.mp hx.2 y hy
-      · intro z hz
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        exact Subgroup.mem_centralizer_iff.mp (hEC hx.1) z hz
-    exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      (Subgroup.mem_centralizer_singleton_iff.mp (hcl hy)).eq
-
-private theorem relIndex_sup_sup_le {H A B C : Subgroup G} (hAH : A ≤ H) (hCH : C ≤ H)
+public theorem relIndex_sup_sup_le {H A B C : Subgroup G} (hAH : A ≤ H) (hCH : C ≤ H)
     (hBA : B ≤ A) (hCn : (C.subgroupOf H).Normal) :
     (B ⊔ C).relIndex (A ⊔ C) ≤ B.relIndex A := by
   have hBH : B ≤ H := hBA.trans hAH
@@ -95,7 +31,7 @@ private theorem relIndex_sup_sup_le {H A B C : Subgroup G} (hAH : A ≤ H) (hCH 
     (Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := B.subgroupOf A))) hkey
 
 omit [Finite G] in
-private theorem inCalA_conjSub {k : ℕ} {H E A : Subgroup G}
+public theorem inCalA_conjSub {k : ℕ} {H E A : Subgroup G}
     (hEH : H ≤ Subgroup.normalizer (E : Set G)) {h : G} (hh : h ∈ H)
     (hA : InCalA k H E A) : InCalA k H E (A1b.conjSub h A) := by
   have hE : A1b.conjSub h E = E := conjSub_eq_self_of_mem_normalizer (hEH hh)
@@ -231,7 +167,7 @@ theorem four_seven_of_inFSqAS {j k : ℕ} (hjk : j < k) {H T E A : Subgroup G}
   have hHC : H ≤ Subgroup.normalizer (C : Set G) := by
     rw [hC]
     exact (le_inf H.le_normalizer
-      (hEH.trans (normalizer_le_normalizer_centralizer E))).trans
+      (hEH.trans (normalizer_le_normalizer_CE E))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
   have hCnorm : (C.subgroupOf H).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hHC

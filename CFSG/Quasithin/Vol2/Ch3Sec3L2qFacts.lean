@@ -4,6 +4,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -155,10 +158,6 @@ theorem card_sylow_eq_four (hF : Nat.card F = q) (hq : q.Prime) (hq5 : 5 ≤ q)
   have h5 : 2 ^ n ∣ 4 := hcopu.dvd_of_dvd_mul_right h1
   exact Nat.dvd_antisymm h5 h4
 
-theorem alt4_pow_four (x : alternatingGroup (Fin 4)) (h : x ^ 4 = 1) : x ^ 2 = 1 := by
-  revert x
-  decide +kernel
-
 theorem alt4_card_sq :
     (Finset.univ.filter fun x : alternatingGroup (Fin 4) => x ^ 2 = 1).card = 4 := by
   decide +kernel
@@ -168,16 +167,8 @@ theorem alt4_conj (x y : alternatingGroup (Fin 4)) (hx : x ^ 3 = 1) (hx1 : x ≠
   revert x y
   decide +kernel
 
-theorem alt4_card_cube :
-    (Finset.univ.filter fun x : alternatingGroup (Fin 4) => x ^ 3 = 1).card = 9 := by
-  decide +kernel
-
 theorem perm4_card_two :
     (Finset.univ.filter fun x : Equiv.Perm (Fin 4) => x ^ 8 = 1).card = 16 := by
-  decide +kernel
-
-theorem dihedral2_sq (x : DihedralGroup 2) : x ^ 2 = 1 := by
-  revert x
   decide +kernel
 
 section General
@@ -279,18 +270,6 @@ theorem isCyclic_of_semidirect [Finite G] {N C : Subgroup G} (hNn : N.Normal) {p
 
 end General
 
-theorem card_alt4 : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem card_perm4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
 theorem card_psl2_facts (hF : Nat.card F = q) (hq : q.Prime) (hq5 : 5 ≤ q) :
     2 ∣ Nat.card (PSL2 F) ∧ 60 ≤ Nat.card (PSL2 F) ∧ q ∣ Nat.card (PSL2 F) := by
   rw [card_psl2 hF hq hq5]
@@ -329,7 +308,7 @@ theorem not_isCyclic_sylow (hF : Nat.card F = q) (hq : q.Prime) (hq5 : 5 ≤ q)
     have h4 : Nat.card (DihedralGroup (2 ^ 1)) = 4 := by
       rw [DihedralGroup.nat_card]
       norm_num
-    have hg2 : g ^ 2 = 1 := dihedral2_sq g
+    have hg2 : g ^ 2 = 1 := sq_eq_one_dihedralTwo g
     have := orderOf_le_of_pow_eq_one (by norm_num) hg2
     omega
   · have h4 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) h2
@@ -353,11 +332,11 @@ theorem isCyclic_of_isPGroup_three (hF : Nat.card F = q)
   · rw [hc] at hodd
     obtain ⟨m, hm⟩ := hodd
     omega
-  · rw [Nat.card_congr e.toEquiv, card_alt4] at hodd
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hodd
     exact absurd hodd (by decide)
-  · rw [Nat.card_congr e.toEquiv, card_perm4] at hodd
+  · rw [Nat.card_congr e.toEquiv, card_perm_four] at hodd
     exact absurd hodd (by decide)
-  · rw [Nat.card_congr e.toEquiv, card_alt5] at hodd
+  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hodd
     exact absurd hodd (by decide)
   · have hN3 : IsPGroup 3 N := h3.to_subgroup N
     have hNb : N = ⊥ := eq_bot_of_le_elemAb hq Nat.prime_three hq3 hNe le_rfl hN3
@@ -377,7 +356,7 @@ theorem false_of_normal_perm4 {K : Subgroup (Equiv.Perm (Fin 4))} (hK : K.Normal
   classical
   have hidx : K.index = 3 := by
     have := Subgroup.card_mul_index K
-    rw [hc, card_perm4] at this
+    rw [hc, card_perm_four] at this
     omega
   have hmem : ∀ x : Equiv.Perm (Fin 4), x ^ 8 = 1 → x ∈ K := by
     intro x hx
@@ -462,12 +441,12 @@ theorem normalizer_sylow_eq (hF : Nat.card F = q) (hq : q.Prime)
   · exact card_pow_two_of_dihedral e hS'n hS'2 hS'c
   · exfalso
     have h1 := Subgroup.card_dvd_of_le hSN
-    rw [Nat.card_congr e.toEquiv, card_alt4] at h1
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at h1
     have := hS8.trans h1
     omega
   · exfalso
     have h1 := Subgroup.card_dvd_of_le hSN
-    rw [Nat.card_congr e.toEquiv, card_perm4] at h1
+    rw [Nat.card_congr e.toEquiv, card_perm_four] at h1
     obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hS2
     have hb8 : Nat.card S = 8 := by
       rw [hb] at h1 hS8 ⊢
@@ -480,7 +459,7 @@ theorem normalizer_sylow_eq (hF : Nat.card F = q) (hq : q.Prime)
     exact false_of_normal_perm4 (hS'n.map _ e.surjective) hmap
   · exfalso
     have h1 := Subgroup.card_dvd_of_le hSN
-    rw [Nat.card_congr e.toEquiv, card_alt5] at h1
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at h1
     have := hS8.trans h1
     omega
   · exact absurd (isCyclic_of_semidirect hN₁ hq hq2 hNe hC hsup hS'2) hS'c
@@ -506,7 +485,7 @@ theorem normal_of_card_four_alt4 {X : Type*} [Group X] [Finite X]
     ((Nat.card_congr (S.equivMapOfInjective e.toMonoidHom e.injective).toEquiv).symm).trans hS
   have hKsq : ∀ x ∈ K, x ^ 2 = 1 := by
     intro x hx
-    apply alt4_pow_four
+    apply a4_no_four
     have := pow_card_eq_one' (x := (⟨x, hx⟩ : ↥K))
     rw [hKc] at this
     exact congrArg Subtype.val this
@@ -576,9 +555,9 @@ theorem eq_top_of_normal_alt4 {X : Type*} [Group X] [Finite X]
     simp only [Finset.coe_filter, Finset.mem_univ, true_and] at hy
     exact hmem y hy
   have h9 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_coe_finset, alt4_card_cube, ← Nat.card_coe_set_eq] at h9
+  rw [Set.ncard_coe_finset, card_three_torsion_alternating, ← Nat.card_coe_set_eq] at h9
   have hdvd : Nat.card K ∣ 12 := by
-    rw [← card_alt4]
+    rw [← card_alternatingGroup_four]
     exact Subgroup.card_subgroup_dvd_card K
   have h12 : Nat.card K = 12 := by
     have h9' : 9 ≤ Nat.card K := h9
@@ -586,7 +565,7 @@ theorem eq_top_of_normal_alt4 {X : Type*} [Group X] [Finite X]
     obtain ⟨c, hc⟩ := hdvd
     generalize Nat.card K = k at h9' hc hle ⊢
     interval_cases k <;> omega
-  have hKt : K = ⊤ := Subgroup.eq_top_of_card_eq K (by rw [h12, card_alt4])
+  have hKt : K = ⊤ := Subgroup.eq_top_of_card_eq K (by rw [h12, card_alternatingGroup_four])
   rw [eq_top_iff]
   intro n _
   have : e n ∈ K := hKt ▸ Subgroup.mem_top _
@@ -645,11 +624,11 @@ theorem normalizer_eq_of_twelve (hF : Nat.card F = q)
     · exact ⟨e⟩
     · exfalso
       have := Nat.card_congr e.toEquiv
-      rw [hW, card_perm4] at this
+      rw [hW, card_perm_four] at this
       omega
     · exfalso
       have := Nat.card_congr e.toEquiv
-      rw [hW, card_alt5] at this
+      rw [hW, card_alternatingGroup_fin_five] at this
       omega
     · exact absurd (isCyclic_of_semidirect hN₁ hq hq2 hNe hC hsup hS'2) hS'c
     · exfalso
@@ -674,10 +653,10 @@ theorem normalizer_eq_of_twelve (hF : Nat.card F = q)
     have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
       (Nat.prime_three.dvd_of_dvd_pow this)
     omega
-  · have hN12 : Nat.card N = 12 := by rw [Nat.card_congr e.toEquiv, card_alt4]
+  · have hN12 : Nat.card N = 12 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four]
     exact (Subgroup.eq_of_le_of_card_ge hWN (by rw [hN12, hW])).symm
   · exfalso
-    have h24 : Nat.card N = 24 := by rw [Nat.card_congr e.toEquiv, card_perm4]
+    have h24 : Nat.card N = 24 := by rw [Nat.card_congr e.toEquiv, card_perm_four]
     have h8 : 8 ∣ Nat.card (PSL2 F) := by
       have := Subgroup.card_subgroup_dvd_card N
       rw [h24] at this
@@ -699,7 +678,7 @@ theorem normalizer_eq_of_twelve (hF : Nat.card F = q)
     rcases hsimp.eq_bot_or_eq_top_of_normal ((S.subgroupOf N).map e.toMonoidHom) with hb | ht
     · rw [hb, Subgroup.card_bot] at hc
       omega
-    · rw [ht, Subgroup.card_top, card_alt5] at hc
+    · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at hc
       omega
   · exact absurd (isCyclic_of_semidirect hN₁ hq hq2 hNe hC hsup hS''2) hS''c
   · exfalso
@@ -866,7 +845,7 @@ theorem eq_of_card_four_alt4' (f : X ≃* alternatingGroup (Fin 4)) {K K' : Subg
       ((Nat.card_congr (L.equivMapOfInjective f.toMonoidHom f.injective).toEquiv).symm).trans hL
     have hMsq : ∀ y ∈ M, y ^ 2 = 1 := by
       intro y hy
-      apply alt4_pow_four
+      apply a4_no_four
       have := pow_card_eq_one' (x := (⟨y, hy⟩ : ↥M))
       rw [hMc] at this
       exact congrArg Subtype.val this
@@ -1006,7 +985,7 @@ theorem lemma_U (e : X ≃* PSL2 F) [Finite X] (hF : Nat.card F = q)
     · have := h6.trans hz
       omega
   · right
-    have hWc : Nat.card W = 12 := by rw [Nat.card_congr f.toEquiv, card_alt4]
+    have hWc : Nat.card W = 12 := by rw [Nat.card_congr f.toEquiv, card_alternatingGroup_four]
     have hSn : (S.subgroupOf W).Normal := normal_of_card_four_alt4 f hS'card
     have hWN : W ≤ Subgroup.normalizer (S : Set X) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hSW).mp hSn
@@ -1023,7 +1002,7 @@ theorem lemma_U (e : X ≃* PSL2 F) [Finite X] (hF : Nat.card F = q)
     rw [hUeq]
     exact ⟨f⟩
   · exfalso
-    have h24 : Nat.card W = 24 := by rw [Nat.card_congr f.toEquiv, card_perm4]
+    have h24 : Nat.card W = 24 := by rw [Nat.card_congr f.toEquiv, card_perm_four]
     have h8 : 8 ∣ Nat.card X := by
       have := Subgroup.card_subgroup_dvd_card W
       rw [h24] at this
@@ -1046,7 +1025,7 @@ theorem lemma_U (e : X ≃* PSL2 F) [Finite X] (hF : Nat.card F = q)
     · rw [hb, Subgroup.card_bot] at hcU
       rw [← hcU] at hU3
       omega
-    · rw [ht, Subgroup.card_top, card_alt5] at hcU
+    · rw [ht, Subgroup.card_top, card_alternatingGroup_fin_five] at hcU
       exact no_large_prime hUo Nat.prime_five le_rfl (by rw [← hcU]; norm_num)
   · exact absurd (isCyclic_of_semidirect hN₁ hq hq2 hNe hC hsup hS'2) hS'c
   · exfalso

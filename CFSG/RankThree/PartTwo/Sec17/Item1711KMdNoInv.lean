@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec17.Item17Res9ProofLd
 public import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofONPoint
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaSubnormalDichotomy
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -62,10 +64,10 @@ theorem step1711KMdNT_noinv
     have h := hb'Ω
     rw [hΩ] at h
     exact h
-  have hLbc : Lb ∈ lA A c := lA_eq_of_zpowers_eq hb'c ▸ hLb
+  have hLbc : Lb ∈ lA A c := Sec13.lA_congr hb'c ▸ hLb
   have hLbL : Lb = L :=
     (hs.toSec14Std.chosen136.2 c hs.toSec13Data.zpowers_mem_omegaA L hs.toSec13Data.mem_lA).2
-      Lb hLbc.1 (Proof17Res7.three_dvd_card_of_j2 hJ)
+      Lb hLbc.1 (Sec16.three_dvd_card_of_j2 hJ)
   rw [hLbL] at hJ hdc
   obtain ⟨𝒳, h𝒳s, h𝒳n, hX⟩ := h𝒳
   by_cases hall :
@@ -73,7 +75,7 @@ theorem step1711KMdNT_noinv
   · exfalso
     apply hNT
     have h𝒳d : 𝒳 ⊆ thetaComponentsAt 3 d :=
-      Item148PtRes.thetaComponentsAt_eq_of_zpowers_eq hbd ▸ h𝒳s
+      Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hbd ▸ h𝒳s
     rw [hX]
     exact Proof17Res7.trivial_of_forall_le h134 Sec4.Sporadic.rank3II_4_15 hs hΩ hJ hdA hd1 hdc
       h𝒳d h𝒳n hall
@@ -109,9 +111,9 @@ theorem step1711KMdOut_noinv (hLd : Claim143LdThree) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨K, hK𝒳, hLK⟩ := hK
   have hCbd : Subgroup.centralizer ({b} : Set G) = Subgroup.centralizer ({d} : Set G) :=
-    centralizer_singleton_eq_of_zpowers_eq hbd
+    centralizer_eq_of_zpowers_eq hbd
   have hKd : K ∈ thetaComponentsAt 3 d :=
-    Item148PtRes.thetaComponentsAt_eq_of_zpowers_eq hbd ▸ h𝒳s hK𝒳
+    Sec21.Item2119EndProof.thetaComponentsAt_eq_of_zpowers_eq hbd ▸ h𝒳s hK𝒳
   have hKX : K ≤ X := hX ▸ le_sSup hK𝒳
   have hXΔ : X ≤ delta A (lB A) (Subgroup.centralizer ({b} : Set G)) := hDX ▸ le_sup_right
   have hKΔ : K ≤ delta A (lB A) (Subgroup.centralizer ({d} : Set G)) := by
@@ -129,7 +131,7 @@ theorem step1711KMdOut_noinv (hLd : Claim143LdThree) :
       simpa using (Subgroup.mem_normalizer_iff.mp (hXN g.2) n).mp hn⟩
     have hO3 : ¬ 3 ∣ Nat.card (O.subgroupOf X) := fun h =>
       (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
-        (h.trans (Proof17Res8.card_subgroupOf_dvd O X))
+        (h.trans (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd O X))
     have hOθ := Proof17Res8.le_theta_of_normal_of_types htypes (O.subgroupOf X) hO3
     have hKO' : K ≤ O := by rw [hO, ← hCbd] at *; exact hKO
     have hKθ : K.subgroupOf X ≤ aschbacherSolvableCore 3 ↥X := fun k hk =>

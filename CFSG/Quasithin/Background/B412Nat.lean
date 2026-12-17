@@ -4,6 +4,9 @@ public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +15,6 @@ namespace CFSG.Quasithin.B412
 open Matrix
 
 variable {n : ℕ}
-
-theorem zmod_two_eq_one {a : ZMod 2} (ha : a ≠ 0) : a = 1 := by
-  fin_cases a
-  · exact absurd rfl ha
-  · rfl
 
 theorem mk_eq_mk_iff_two {v w : Fin n → ZMod 2} (hv : v ≠ 0) (hw : w ≠ 0) :
     Projectivization.mk (ZMod 2) v hv = Projectivization.mk (ZMod 2) w hw ↔ v = w := by
@@ -37,17 +35,6 @@ theorem smul_mk_two (s : SpecialLinearGroup (Fin n) (ZMod 2)) {v : Fin n → ZMo
       Projectivization.mk (ZMod 2) ((s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v) h := by
   rw [Projectivization.matrixSpecialLinearGroup_smul_def, Projectivization.smul_mk]
   exact ⟨_, rfl⟩
-
-theorem mulVec_ne_zero (s : SpecialLinearGroup (Fin n) (ZMod 2)) {v : Fin n → ZMod 2}
-    (hv : v ≠ 0) : (s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ v ≠ 0 := by
-  intro h
-  apply hv
-  have e : ((s⁻¹ : SpecialLinearGroup (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *
-      (s : Matrix (Fin n) (Fin n) (ZMod 2)) = 1 := by
-    have e1 := congrArg (fun g : SpecialLinearGroup (Fin n) (ZMod 2) =>
-      (g : Matrix (Fin n) (Fin n) (ZMod 2))) (inv_mul_cancel s)
-    simpa only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] using e1
-  rw [← one_mulVec v, ← e, ← mulVec_mulVec, h, mulVec_zero]
 
 theorem exists_mulVec_eq {p q : Fin n → ZMod 2} (hp : p ≠ 0) (hq : q ≠ 0) :
     ∃ s : SpecialLinearGroup (Fin n) (ZMod 2), (s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ p = q := by
@@ -145,15 +132,6 @@ theorem fix_of_invariant (M : Matrix (Fin n) (Fin n) (ZMod 2)) (hM : M ^ 7 = 1)
     show M *ᵥ (-x) = -x
     rw [mulVec_neg, hx]
 
-theorem eq_one_of_mulVec_eq {M : Matrix (Fin n) (Fin n) (ZMod 2)} (h : ∀ x, M *ᵥ x = x) :
-    M = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rw [mulVec_single_one] at this
-  rw [Matrix.one_apply]
-  simp only [Matrix.col_apply, Pi.single_apply] at this
-  rw [this]
-
 theorem card_fix_eq_two (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hM : M ^ 7 = 1) (hM1 : M ≠ 1) :
     Nat.card {x : Fin 4 → ZMod 2 // M *ᵥ x = x} = 2 := by
   classical
@@ -207,11 +185,6 @@ theorem even_card_fix {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P)
   unfold Nat.ModEq at h
   exact Nat.even_iff.mpr (by omega)
 
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 theorem exists_dual (W : AddSubgroup (Fin 4 → ZMod 2)) (hW : Nat.card W = 8) :
     ∃ p : Fin 4 → ZMod 2, p ≠ 0 ∧ ∀ x, x ∈ W ↔ p ⬝ᵥ x = 0 := by
   classical
@@ -244,7 +217,7 @@ theorem exists_dual (W : AddSubgroup (Fin 4 → ZMod 2)) (hW : Nat.card W = 8) :
     conv_lhs => rw [← Finset.univ_sum_single x]
     rw [map_sum, dotProduct]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rcases zmod_two_cases (x i) with h | h
+    rcases zmod2_cases (x i) with h | h
     · rw [h, Pi.single_zero, map_zero, mul_zero]
     · rw [h, mul_one]
   have hmem : ∀ x, x ∈ W ↔ f x = 0 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB414MQ
 public import CFSG.Quasithin.Vol2.Ch11SecB414MN
 public import CFSG.Quasithin.Vol2.Ch11SecB414MO
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -57,7 +58,7 @@ theorem Model.labSeries_twisted (hF : Nat.card F = 4) (hk3 : k < 3) (hk0 : k ≠
     obtain ⟨x₁, hx₁, h1⟩ := h
     exact ⟨x₁, Subgroup.mem_subgroupOf.mp hx₁, h1⟩
   have hνk : ((ν : F)) ^ k ≠ 1 :=
-    pow_ne_one_of_lt_three (pow_three_eq_one hF ν.ne_zero) (fun h => hν (Units.ext h)) hk3 hk0
+    pow_ne_one_of_lt_three (pow_three_eq_one_of_card_four hF ν.ne_zero) (fun h => hν (Units.ext h)) hk3 hk0
   have hx₁Y : ∀ J : Subgroup G, L ⊔ X ≤ Subgroup.normalizer (J : Set G) →
       (x₁ : G) ∈ Subgroup.normalizer (J : Set G) := fun J hJ => hJ (le_sup_right (a := L) hx₁X)
   have hnat1 := m.natEig_Wp hF hLΓ hL α₀' α₀ hcomp T hT hγx hμ

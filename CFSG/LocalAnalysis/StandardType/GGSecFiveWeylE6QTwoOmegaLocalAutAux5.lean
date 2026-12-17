@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoOmegaLocalAutAux4
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -55,7 +56,7 @@ public theorem exists_frameSignedDataRPlus {Bs L : Subgroup G} {x : G}
       (∀ y : OmPlusIdx 4, ∃ g ∈ Subgroup.normalizer (Ebar Bs L θ : Set _),
         ∀ f, g * (Θ f : OrthRest.RPlus K 4) * g⁻¹ = (Θ (omPlusRefl 3 y f) : OrthRest.RPlus K 4)) := by
   have : CharP K 2 :=
-    CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 1) (by rw [hK]; rfl)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK]; rfl)
   obtain ⟨-, -, -, hEbot, -⟩ := bstar_basic hZ2 hBs hx1 hBL
   obtain ⟨Θ, h1, h2, h3, -⟩ :=
     frameSignedData_RPlus (K := K) hK (E := Ebar Bs L θ) (Ebar_isElemAbelian θ hBs hEbot)

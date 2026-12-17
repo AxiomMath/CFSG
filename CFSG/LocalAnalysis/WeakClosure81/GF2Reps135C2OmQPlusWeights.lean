@@ -23,13 +23,6 @@ open scoped Matrix
 variable {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2]
 
 omit [Finite F] [CharP F 2] in
-private lemma c2slomqpw_spinMatrix_apply (g : spinGroup (quadPlus n F))
-    (x y : Fin n ⊕ Fin n) :
-    (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x y =
-      spinAction (quadPlus n F) g (Pi.single y 1) x := by
-  rw [coe_spinMatrix, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe]
-
-omit [Finite F] [CharP F 2] in
 private lemma c2slomqpw_spinMatrix_mul (g g' : spinGroup (quadPlus n F)) :
     (spinMatrix (quadPlus n F) (g * g') : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
@@ -466,5 +459,22 @@ theorem omq_omPlus_wt_injective {m : ℕ} (hm : m = Nat.card Fˣ) (hodd : Odd m)
     exact Nat.ModEq.eq_of_lt_of_lt hmod (ZMod.val_lt _) (ZMod.val_lt _)
   rw [← ZMod.natCast_zmod_val (omqEpsLabels n m ν i),
     ← ZMod.natCast_zmod_val (omqEpsLabels n m ν' i), hEq]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+
+public lemma c2slomqnb_exists_wt_ne {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F]
+    [CharP F 2] {m : ℕ} (hm : m = Nat.card Fˣ) (hodd : Odd m) {k : Type} [Field k]
+    (ι : F →+* k) {ν ν' : Fin n → ZMod m} (hne : ν ≠ ν') :
+    ∃ h ∈ (omPlusCurtisDatum n F hn).H, omqPlusWt ι ν h ≠ omqPlusWt ι ν' h := by
+  by_contra h
+  apply hne
+  apply omq_omPlus_wt_injective (hn := hn) (hm := hm) hodd ι
+  intro g hg
+  by_contra hc
+  exact h ⟨g, hg, hc⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassA
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassF
 public import CFSG.GH74.GLS.Stage1.Main.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -109,7 +111,7 @@ theorem cfg7_of_std (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) (h66 
   have hM := m4_of_std hII hstd
   have hzP : z ∈ Pz S z := ⟨hM.z_mem_S, by
     rw [hstd.rigidProduct_eq]
-    exact mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
+    exact Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
   have hA : Hyp4A S z := by
     intro x hx hxc
     apply hnf x _ hxc
@@ -132,7 +134,7 @@ theorem hyp4A_of_std7 (hII : II4_4_4_center) (h : Std7 G z S K₁ K₂) : Hyp4A 
   have hM := m4_of_std hII h.std
   have hzP : z ∈ Pz S z := ⟨hM.z_mem_S, by
     rw [h.std.rigidProduct_eq]
-    exact mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
+    exact Subgroup.mem_sup_left (hM.z_mem_comp (Or.inl rfl))⟩
   intro x hx hxc
   apply h.nonfused x _ hxc
   unfold Rz at hx
@@ -255,9 +257,9 @@ theorem centralizer_eq_normalizer {t : G} (hzo : orderOf z = 2) (htS : t ∈ S)
     have htH : t ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
     have hy : s * t * s⁻¹ ∈ zpowers z ⊔ zpowers t := (Subgroup.mem_normalizer_iff.1 hsn t).1 htH
     obtain ⟨a, ha, b, hb, hab⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hy
-    rcases eq_one_or_eq_of_mem_zpowers_sq hz2 ha with ha1 | haz <;>
-      rcases eq_one_or_eq_of_mem_zpowers_sq ht2 hb with hb1 | hbt
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 ha with ha1 | haz <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hb with hb1 | hbt
     · exfalso
       have h1 : s * t * s⁻¹ = 1 := by rw [hab, ha1, hb1, mul_one]
       have : t = 1 := by
@@ -318,18 +320,6 @@ section Core
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {q : ℕ}
 
-theorem LC_conj_mem {c : G} (hc : c ∈ Cen z) {l : G} (hl : l ∈ LC z) : c * l * c⁻¹ ∈ LC z := by
-  have hlC : l ∈ Cen z := by
-    obtain ⟨l', -, rfl⟩ := hl
-    exact l'.2
-  exact (LC_normal (z := z)).conj_mem ⟨l, hlC⟩ hl ⟨c, hc⟩
-
-omit [Finite G] in
-theorem swaps_symm {t : G} {A B : Subgroup (CentralizerBar z)} (h : Swaps z t A B) :
-    Swaps z t B A := by
-  obtain ⟨ht, h1, h2⟩ := h
-  exact ⟨ht, h2, h1⟩
-
 theorem psp4_core_exists (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) (h66 : Prop6_6)
     (hpnf : P_normal_four) (hL44 : Lemma4_4) (hL45 : Lemma4_5) (h31 : IVK_3_1a_lifted) (h73 : Lemma7_3)
     (h74 : Lemma7_4) (h77 : Lemma7_7) (hcen : Cen2 G z S) (hT : Term7Out G z S q 1) {L₁ L₂ : Subgroup (CentralizerBar z)}
@@ -358,7 +348,7 @@ theorem psp4_core_exists (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
         rwa [hstd.orderOf_z] at this
       simpa using this
     have hLC : z ∈ LC z ↔ toBar z ⟨z, hzC⟩ ∈ LBar z := mem_LC_iff_of_pElt (z := z) ⟨z, hzC⟩ hk
-    rw [hLC, LBar_eq_imgBar hII h41 hstd]
+    rw [hLC, LBar_eq_pair_of_std4 hII h41 hstd]
     exact Subgroup.mem_sup_left (zbar_facts4 hII hstd).1.1
   have hto : orderOf t = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 ht.t_conj
@@ -395,9 +385,9 @@ theorem psp4_core_exists (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
         rwa [hto] at this
       simpa using this
     have hLC : t ∈ LC z ↔ toBar z ⟨t, htC⟩ ∈ LBar z := mem_LC_iff_of_pElt (z := z) ⟨t, htC⟩ hk
-    rw [hLC, LBar_eq_imgBar hII h41 hstd] at htL
+    rw [hLC, LBar_eq_pair_of_std4 hII h41 hstd] at htL
     obtain ⟨a₁, ha₁, a₂, ha₂, hta⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcommA htL
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommA htL
     obtain ⟨ht', h1, -⟩ := hsw
     rw [hta] at h1
     have h2 : conjugate (imgBar z K₁) (a₁ * a₂) = imgBar z K₁ := by
@@ -522,7 +512,7 @@ theorem psp4_core_exists (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute z u from hzu) k m).eq
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hw
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     have e : s * (z ^ k * u ^ m) * s⁻¹ = (s * z * s⁻¹) ^ k * (s * u * s⁻¹) ^ m := by
@@ -563,7 +553,7 @@ theorem psp4_core_exists (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1) 
   ·
     have hK : K₁ ⊔ K₂ ≤ Cz z := sup_le hM.K₁_le hM.K₂_le
     have hLB : ((K₁ ⊔ K₂).subgroupOf (Cz z)).map (piC z) = LBar z :=
-      (map_K12 hII hstd).trans (LBar_eq_imgBar hII h41 hstd).symm
+      (map_K12 hII hstd).trans (LBar_eq_pair_of_std4 hII h41 hstd).symm
     have huK : u ∈ K₁ ⊔ K₂ := by
       have := ht.u_mem.2
       rwa [hstd.rigidProduct_eq] at this

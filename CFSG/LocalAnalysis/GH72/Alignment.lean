@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GH72.DDAut
 public import CFSG.Walter.PSL2Facts.Odd
 public import CFSG.Quasithin.EmptyFaithful.ModBR4Core
 public import CFSG.GroupTheory.PSubgroupLeOfPrimeNotDvdIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -13,8 +18,6 @@ namespace CFSG.GH72
 open Subgroup
 open scoped MatrixGroups
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm
-  card_sup_of_le_normalizer)
 open CFSG.CGT.Foote81L6.TStruct (eq_and_eq_of_mul_eq_mul)
 
 variable {G : Type} [Group G]
@@ -75,13 +78,6 @@ theorem IsDih.exists_involution_ne [Finite G] {D : Subgroup G} (hD : IsDih D) (c
   have := hD.four_le_card
   omega
 
-private theorem isConj_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ a b : Y, orderOf a = 2 → orderOf b = 2 → IsConj a b) {x y : X} (hx : orderOf x = 2)
-    (hy : orderOf y = 2) : IsConj x y := by
-  have h' := h (e x) (e y) ((MulEquiv.orderOf_eq e x).trans hx)
-    ((MulEquiv.orderOf_eq e y).trans hy)
-  simpa using e.symm.toMonoidHom.map_isConj h'
-
 theorem IsL2OrA7.isConj {X : Type*} [Group X] (hX : IsL2OrA7 X 5) {x y : X}
     (hx : orderOf x = 2) (hy : orderOf y = 2) : IsConj x y := by
   rcases hX with hA | ⟨p, k, hp, hp2, h5, hE⟩
@@ -120,20 +116,6 @@ theorem isDih_of_isSylowOf {V L : Subgroup G} (hV : IsSylowOf 2 V L)
   obtain ⟨m, hm, ⟨e⟩⟩ := hL Q
   exact ⟨m, hm, ⟨(Subgroup.equivMapOfInjective _ L.subtype L.subtype_injective).symm.trans e⟩⟩
 
-private theorem exists_orderOf_eq_two_of_ne_bot [Finite G] {H : Subgroup G} (hH : IsPGroup 2 H)
-    (hne : H ≠ ⊥) : ∃ x ∈ H, orderOf x = 2 := by
-  rcases hH.card_eq_or_dvd with h1 | h2
-  · exact absurd (Subgroup.card_eq_one.mp h1) hne
-  · obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-    exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-theorem exists_sylow_of_isSylowOf_top [Finite G] {T : Subgroup G} (hT : IsSylowOf 2 T ⊤) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  rw [isSylowOf_iff] at hT
-  obtain ⟨-, hP, hdvd⟩ := hT
-  rw [Subgroup.relIndex_top_right] at hdvd
-  exact ⟨hP.toSylow hdvd, IsPGroup.toSylow_coe hP hdvd⟩
-
 section Core
 
 variable {T T₁ T₂ : Subgroup G}
@@ -171,8 +153,8 @@ theorem IsDih.le_of_forall_involution {V W : Subgroup G} (hV : IsDih V)
 theorem DDDecomp.eq_of_sup_eq_of_le (hd : DDDecomp T T₁ T₂) {V W : Subgroup G}
     (hsup : V ⊔ W = T) (hV : V ≤ T₁) (hW : W ≤ T₂) : V = T₁ ∧ W = T₂ := by
   have hdec : ∀ t ∈ T, ∃ v ∈ V, ∃ w ∈ W, t = v * w := fun t ht =>
-    (mem_sup_iff_of_le_normalizer
-      (le_normalizer_of_comm fun v hv w hw => hd.comm (hV hv) (hW hw))).1 (hsup ▸ ht)
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+      (le_normalizer_of_elementwise_commute fun v hv w hw => hd.comm (hV hv) (hW hw))).1 (hsup ▸ ht)
   constructor
   · refine le_antisymm hV fun t ht => ?_
     obtain ⟨v, hv, w, hw, rfl⟩ := hdec _ (hd.le_left ht)
@@ -209,7 +191,7 @@ theorem DDDecomp.not_forall_involution_not_mem (hd : DDDecomp T T₁ T₂) {V : 
     intro W hW
     by_contra hne
     obtain ⟨x, hx, hx2⟩ :=
-      exists_orderOf_eq_two_of_ne_bot (hT2.to_le (inf_le_left.trans hVT)) hne
+      exists_orderOf_eq_two_of_isPGroup (hT2.to_le (inf_le_left.trans hVT)) hne
     exact hW x hx.1 hx2 hx.2
   have hinf₁ : V ⊓ T₁ = ⊥ := hinf fun x hx hx2 => (h x hx hx2).1
   have hinf₂ : V ⊓ T₂ = ⊥ := hinf fun x hx hx2 => (h x hx hx2).2
@@ -257,7 +239,7 @@ theorem le_of_conj_of_le_centralizer {T A B L W : Subgroup G} (hsup : A ⊔ B = 
   intro w hw
   have hwT : w ∈ A ⊔ B := hsup ▸ hWT hw
   obtain ⟨c, hc, b, hb, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).1 hwT
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).1 hwT
   have hcb : c * c = 1 ∧ b * b = 1 := by
     have h := hW2 _ hw
     have h' : (c * c) * (b * b) = 1 * 1 := by
@@ -286,9 +268,9 @@ theorem le_of_conj_of_le_centralizer {T A B L W : Subgroup G} (hsup : A ⊔ B = 
     rw [hWL, mem_bot] at h'
     exact hc1 h'
   have hb2 : orderOf b = 2 := orderOf_eq_prime (by rw [pow_two]; exact hcb.2) hb1
-  have hbT : b ∈ T := hsup ▸ mem_sup_right hb
+  have hbT : b ∈ T := hsup ▸ Subgroup.mem_sup_right hb
   have hucbT : u * c * b ∈ T :=
-    hsup ▸ mul_mem (mul_mem (mem_sup_left hu) (mem_sup_left hc)) (mem_sup_right hb)
+    hsup ▸ mul_mem (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right hb)
   have hucb : u * c * b ∈ B := (hfusB b hbT _ hucbT hb2 (isConj_iff.mpr ⟨g, hgb⟩)).1 hb
   have huc1 : u * c = 1 := by
     have h1 : u * c ∈ B := by
@@ -316,11 +298,11 @@ theorem DDDecomp.eq_of_isKleinFour (hd : DDDecomp T T₁ T₂)
     congrArg Subtype.val (IsKleinFour.mul_self (⟨w, hw⟩ : Lb))
   have hinfV : Va ⊓ Lb = ⊥ := le_bot_iff.mp (hinfL ▸ inf_le_inf_right Lb hVaL)
   have hcardT : Nat.card T = Nat.card Va * 4 := by
-    rw [← hsup, card_sup_of_le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => hcommL x (hVaL hx) y hy) hinfV, hLb4]
+    rw [← hsup, inv_card_sup
+      (le_normalizer_of_elementwise_commute fun x hx y hy => hcommL x (hVaL hx) y hy) hinfV, hLb4]
   have hcardT' : Nat.card T = Nat.card T₁ * Nat.card T₂ := by
-    rw [← hd.sup_eq, card_sup_of_le_normalizer
-      (le_normalizer_of_comm fun x hx y hy => hd.comm hx hy) hd.inf_eq]
+    rw [← hd.sup_eq, inv_card_sup
+      (le_normalizer_of_elementwise_commute fun x hx y hy => hd.comm hx hy) hd.inf_eq]
   have h₁4 := hd.dih₁.four_le_card
   have h₂4 := hd.isDih₂.four_le_card
   have hVpos : 0 < Nat.card Va := Nat.card_pos
@@ -389,7 +371,7 @@ theorem DDDecomp.factor_cases (hd : DDDecomp T T₁ T₂) (hT : IsSylowOf 2 T �
           (inv_mem ht), hL.conj_mem v (Subgroup.mem_inf.mp hv).2 t⟩)
         hdih.four_le_card h).elim
   · refine Or.inr ⟨hK, inf_eq_right.mpr ?_⟩
-    obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top hT
+    obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
     have hLp : IsPGroup 2 L := IsPGroup.of_card (n := 2) (by rw [hK.card_four]; norm_num)
     have := hL
     rw [← hS]
@@ -418,9 +400,9 @@ theorem alignment_of_ddDecomp (L₁ L₂ T T₁ T₂ : Subgroup G) (hL₁ : L₁
     have hL₁pos : Nat.card L₁ ≠ 0 := Nat.card_pos.ne'
     have hL₂pos : Nat.card L₂ ≠ 0 := Nat.card_pos.ne'
     apply eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left)
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm hVcomm) hVinf, hV₁.card_eq,
-      hV₂.card_eq, hTsyl.card_eq, card_sup_of_le_normalizer (le_top.trans (htop hL₁)) hinf,
-      Nat.factorization_mul hL₁pos hL₂pos, Finsupp.add_apply, pow_add]
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute hVcomm) hVinf, hV₁.card_eq,
+      hV₂.card_eq, hTsyl.card_eq, inv_card_sup (le_top.trans (htop hL₁)) hinf,
+      Nat.factorization_mul hL₁pos hL₂pos, add_apply, pow_add]
   have hVsup' : (T ⊓ L₂) ⊔ (T ⊓ L₁) = T := by rw [sup_comm]; exact hVsup
   rcases hd.factor_cases hT hfus hL₁ hF₁ hV₁ with ⟨hc₁, h₁⟩ | ⟨hK₁, hVL₁⟩ <;>
     rcases hd.factor_cases hT hfus hL₂ hF₂ hV₂ with ⟨hc₂, h₂⟩ | ⟨hK₂, hVL₂⟩
@@ -456,7 +438,7 @@ theorem alignment_of_ddDecomp (L₁ L₂ T T₁ T₂ : Subgroup G) (hL₁ : L₁
       intro t ht
       rw [← hVsup] at ht
       obtain ⟨a, ha, b, hb, rfl⟩ :=
-        (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcommL)).1 ht
+        (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcommL)).1 ht
       have ha2 : a * a = 1 := congrArg Subtype.val (IsKleinFour.mul_self (⟨a, ha⟩ : L₁))
       have hb2 : b * b = 1 := congrArg Subtype.val (IsKleinFour.mul_self (⟨b, hb⟩ : L₂))
       calc a * b * (a * b) = a * (b * a) * b := by group
@@ -464,7 +446,7 @@ theorem alignment_of_ddDecomp (L₁ L₂ T T₁ T₂ : Subgroup G) (hL₁ : L₁
         _ = (a * a) * (b * b) := by group
         _ = 1 := by rw [ha2, hb2, one_mul]
     obtain ⟨x, hx, y, hy, hxy⟩ := IsDihNonab.exists_mul_ne_mul hd.dih₂
-    exact hxy (CFSG.CGT.Foote81L6.TStruct.comm_of_mul_self hsq (hd.le_right hx) (hd.le_right hy))
+    exact hxy (comm_of_sq hsq (hd.le_right hx) (hd.le_right hy))
 
 end Alignment
 

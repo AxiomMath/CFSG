@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.A6S1372L74zb
 public import CFSG.Quasithin.H13.A6S1372L74y
 public import CFSG.Quasithin.H13.A6S1372L74z
 public import CFSG.Quasithin.H13.A6S1372L74za
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -118,36 +121,6 @@ section Eq
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ x y : Q, x * y ≠ y * x) : CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := by
-    rcases hs.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : ⁅x, y⁆ ∈ commutator Q :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact ⟨h⟩
-  have hs' : IsSimpleGroup (Q ⧸ (⊥ : Subgroup Q)) := by
-    have : Nontrivial (Q ⧸ (⊥ : Subgroup Q)) := QuotientGroup.quotientBot.symm.injective.nontrivial
-    exact IsSimpleGroup.isSimpleGroup_of_surjective (QuotientGroup.mk' (⊥ : Subgroup Q))
-      (QuotientGroup.mk'_surjective _)
-  refine CFSG.LieType.CurtisTits.isQuasisimple_of_isSimpleGroup_quotient (⊥ : Subgroup Q) bot_le
-    hperf hs' ?_
-  obtain ⟨x, y, hxy⟩ := hnc
-  refine ⟨x, y, fun h => hxy ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Subgroup.mem_bot,
-    inv_mul_eq_one] at h
-  exact h
-
-omit [Finite V] in
-theorem fixV_stable {K : Subgroup (MulAut V)} {t : MulAut V}
-    (ht : t ∈ Subgroup.normalizer (K : Set (MulAut V))) {c : V} (hc : c ∈ fixV K) :
-    t c ∈ fixV K :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer ht hc
-
 theorem eq_of_b51
     (h51 : AsB51) (hV : ∀ v : V, v ^ 2 = 1) {Γ K : Subgroup (MulAut V)} {ω : MulAut V}
     (hSQ : SQTKGroup ↥K) (hKΓ : K ≤ Γ) (hΓK : Γ ≤ Subgroup.normalizer (K : Set (MulAut V)))
@@ -178,12 +151,12 @@ theorem eq_of_b51
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
       left
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 5 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
       rfl
     · obtain ⟨e⟩ := he
       right
       rw [Nat.card_congr e.toEquiv, L3Small.card_Γ]
-  have hq := isQuasisimple_of_simple hs hnc
+  have hq := S126T2.isQuasisimple_of_simple_nc hs hnc
   have hfaith : ∀ Y ≤ Γ, IsPGroup 2 ↥Y → Y ⊓ Subgroup.centralizer (K : Set (MulAut V)) = ⊥ :=
     fun Y hY _ => le_bot_iff.mp (hCΓ ▸ inf_le_inf_right _ hY)
   obtain ⟨hb51, -, -⟩ := A6B51.b51Hyp_ffJ_sup hq hSQ hKΓ hΓK hfaith hD
@@ -203,15 +176,15 @@ theorem eq_of_b51
     exact hl
   have hωK : ∀ k ∈ K, ω * k = k * ω := fun k hk => hωΓ k (hKΓ hk)
   have hωN : ω ∈ Subgroup.normalizer (K : Set (MulAut V)) := by
-    refine A6L19.mem_normalizer_of_conj fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     rw [hωK k hk, mul_inv_cancel_right]
     exact hk
   have hfin : Finite (MulAut V) :=
     Finite.of_injective (fun φ : MulAut V => (φ : V → V)) DFunLike.coe_injective
   have hωC : ∀ c ∈ fixV K ⊓ (⊤ : Subgroup V), ω c ∈ fixV K ⊓ (⊤ : Subgroup V) :=
-    fun c hc => ⟨fixV_stable hωN hc.1, trivial⟩
+    fun c hc => ⟨RonanF918.apply_mem_fixV_of_mem_normalizer hωN hc.1, trivial⟩
   have hωC' : ∀ c ∈ fixV K ⊓ (⊤ : Subgroup V), ω⁻¹ c ∈ fixV K ⊓ (⊤ : Subgroup V) :=
-    fun c hc => ⟨fixV_stable ((Subgroup.normalizer _).inv_mem hωN) hc.1, trivial⟩
+    fun c hc => ⟨RonanF918.apply_mem_fixV_of_mem_normalizer ((Subgroup.normalizer _).inv_mem hωN) hc.1, trivial⟩
   have hωf' : ∀ u ∈ (⊤ : Subgroup V), ω u * u⁻¹ ∈ fixV K ⊓ (⊤ : Subgroup V) →
       u ∈ fixV K ⊓ (⊤ : Subgroup V) := fun u _ h =>
     mem_of_omega_mul_inv_mem hV' hω3 hωf hωC h
@@ -226,8 +199,8 @@ theorem eq_of_b51
         exact SL2Twist.inner_of_natural_sl2_four (by rw [hF]; norm_num) hπ
           (fun _ _ => trivial) (fun _ _ => trivial) (fun c hc => hωC c hc)
           (fun c hc => hωC' c hc) hωK hωf' (fun _ _ => trivial) (fun _ _ => trivial)
-          (fun c hc => ⟨fixV_stable (hΓK ht) hc.1, trivial⟩)
-          (fun c hc => ⟨fixV_stable ((Subgroup.normalizer _).inv_mem (hΓK ht)) hc.1, trivial⟩)
+          (fun c hc => ⟨RonanF918.apply_mem_fixV_of_mem_normalizer (hΓK ht) hc.1, trivial⟩)
+          (fun c hc => ⟨RonanF918.apply_mem_fixV_of_mem_normalizer ((Subgroup.normalizer _).inv_mem (hΓK ht)) hc.1, trivial⟩)
           (hωΓ t ht) (fun l hl => (Subgroup.mem_normalizer_iff.mp (hΓK ht) l).mp hl)
       · exfalso
         obtain ⟨π, hπ⟩ := halt
@@ -260,18 +233,18 @@ theorem eq_of_b51
     obtain ⟨-, hn45, π, U₁, U₂, -, hR1, -⟩ := hiii
     have hc := A6B51.card_eq_of_realizesVia_nat hR1
     rcases hn45 with rfl | rfl
-    · rw [A6B51.card_statedSL_four_two] at hc
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at hc
       omega
-    · rw [A6B51.card_statedSL_five_two] at hc
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at hc
       omega
   ·
     exfalso
     obtain ⟨-, n, hn45, k, hk1, -, I, π, -, -, -, hR⟩ := hiv
     have hc := A6B51.card_eq_of_realizesVia_nat (hR ⟨0, hk1⟩)
     rcases hn45 with rfl | rfl
-    · rw [A6B51.card_statedSL_four_two] at hc
+    · rw [Open.StatedAPI.card_statedSL_four_zmod_two] at hc
       omega
-    · rw [A6B51.card_statedSL_five_two] at hc
+    · rw [Open.StatedAPI.card_statedSL_five_zmod_two] at hc
       omega
 
 end Eq
@@ -328,14 +301,6 @@ theorem card_le_four_of_elemAbelian {K A : Subgroup (MulAut V)}
   have h0 : Nat.card ↥A = (A : Set (MulAut V)).ncard := Nat.card_coe_set_eq _
   omega
 
-omit [Finite V] in
-theorem fixV_stable_of_commute {B : Subgroup (MulAut V)} {ω : MulAut V}
-    (hωB : ∀ b ∈ B, ω * b = b * ω) {h : V} (hh : h ∈ fixV B) : ω h ∈ fixV B := by
-  intro b hb
-  have e := congrArg (fun φ : MulAut V => φ h) (hωB b hb)
-  simp only [MulAut.mul_apply] at e
-  rw [← e, hh b hb]
-
 theorem InFour.mem {G₀ : Type*} [Group G₀] {D : Subgroup G₀} {a b x : G₀} (ha : a ∈ D)
     (hb : b ∈ D) (h : InFour a b x) : x ∈ D := by
   rcases h with rfl | rfl | rfl | rfl
@@ -381,7 +346,7 @@ theorem lem1374OneSimpleMod_of
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
       left
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 5 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
       rfl
     · obtain ⟨e⟩ := he
       right
@@ -410,11 +375,11 @@ theorem lem1374OneSimpleMod_of
       refine MulEquiv.ext fun v => ?_
       have hv : v ∈ fixV B := by rw [htop]; exact Subgroup.mem_top v
       exact hv a ha
-    have hi4 := four_le_index hV' hω3 hωf (fun h hh => fixV_stable_of_commute hωB hh) hne
+    have hi4 := four_le_index hV' hω3 hωf (fun h hh => SzMod.map_mem_fixV hωB hh) hne
     exact ⟨hB4, le_antisymm (hB4 ▸ hle) hi4, a, ha, b, hb, hab, hin⟩
   obtain ⟨hA4, hAi, a, ha, b, hb, hab, hin⟩ := hoff4 D hD
   have hωD : ∀ x ∈ D, ω * x = x * ω := fun x hx => hωR x (hD.1 hx)
-  have hfixD : ∀ h ∈ fixV D, ω h ∈ fixV D := fun h hh => fixV_stable_of_commute hωD hh
+  have hfixD : ∀ h ∈ fixV D, ω h ∈ fixV D := fun h hh => SzMod.map_mem_fixV hωD hh
   have htriv : ∀ g ∈ R, (∀ h ∈ fixV D, g h = h) → ∀ v, g v * v⁻¹ ∈ fixV D := by
     intro g hg hgH v
     obtain ⟨n, hn⟩ := hR2 ⟨g, hg⟩
@@ -452,7 +417,7 @@ theorem lem1374OneSimpleMod_of
         intro m hm
         obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.mp hm
         rw [map_mul]
-        exact Subgroup.mul_mem_sup (hfixD y hy) (fixV_stable_of_commute hωB hz)
+        exact Subgroup.mul_mem_sup (hfixD y hy) (SzMod.map_mem_fixV hωB hz)
       have hsup : fixV D ⊔ fixV B = ⊤ := by
         rcases eq_or_eq_top_of_index_four hV' hω3 hωf hAi le_sup_left hMω with h | h
         · exfalso
@@ -491,7 +456,7 @@ theorem lem1374OneSimpleMod_of
   obtain ⟨g, ⟨hg3, hg1⟩, hga, hgb⟩ := hnormK
   refine ⟨D, hu, hAC, (g : MulAut V), g.2, ?_, fun h => hg1 (Subtype.ext h), ?_⟩
   · simpa using congrArg Subtype.val hg3
-  · refine A6L19.mem_normalizer_of_conj fun x hx => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hga' := InFour.mem ha hb (InFour.map K.subtype hga)
     have hgb' := InFour.mem ha hb (InFour.map K.subtype hgb)
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hga' hgb'

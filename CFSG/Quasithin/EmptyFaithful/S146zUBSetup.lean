@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.F918C1
 public import CFSG.Quasithin.EmptyFaithful.F918C7
 public import CFSG.Quasithin.EmptyFaithful.F918C13
 public import CFSG.Quasithin.EmptyFaithful.SBc16SAut
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -17,7 +18,7 @@ section KBar
 variable {G : Type} [Group G]
 
 noncomputable def kbarEquivOTwo (K : Subgroup G) : KBar K ≃* OTwoQuot K :=
-  (kbarEquiv K).trans (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K))
+  (kbarEquiv K).trans (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K))
 
 theorem isSimpleGroup_kbar_of_equiv_L216 {K : Subgroup G}
     (e : Nonempty (OTwoQuot K ≃* SBc16.L216)) : IsSimpleGroup (KBar K) := by
@@ -114,12 +115,7 @@ theorem nonempty_autIH_equiv_L216 (h : HypF918 T V L V₁ Vp H K) (hIU : I ≤ c
   have hKbar : IsSimpleGroup (KBar K) := isSimpleGroup_kbar_of_equiv_L216 ⟨e₁⟩
   have hS : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := MulEquiv.isSimpleGroup (kbarEquiv K).symm
   obtain ⟨e₂⟩ := nonempty_mulEquiv_quotient_autI h hIU hS hne
-  exact ⟨e₂.symm.trans ((QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥K)).trans e₁)⟩
-
-omit [Finite G] in
-theorem conjSub_le {K : Subgroup G} (hKH : K ≤ H) {t : G} (ht : t ∈ H) : conjSub t K ≤ H := by
-  rintro _ ⟨z, hz, rfl⟩
-  exact H.mul_mem (H.mul_mem ht (hKH hz)) (H.inv_mem ht)
+  exact ⟨e₂.symm.trans ((QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥K)).trans e₁)⟩
 
 omit [Finite G] in
 theorem conjAutSub_autIH [Fact (IsElemAbelian 2 (tildeOf V₁ (conjClosure I H)))]

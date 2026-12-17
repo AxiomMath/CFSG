@@ -241,7 +241,7 @@ theorem NormData.exists_betaV (N : NormData L R n K f)
       calc (f * z) * (f * z) = (f * z * f⁻¹) * (f * f) * z := by group
         _ = 1 := by rw [hfz, N.hff]; group
     obtain ⟨m, hm, hmf⟩ := hTrZ z hzZ hz2
-    have hmU : m ∈ blockU L := blockZ_le_blockU L hm
+    have hmU : m ∈ blockU L := H13.Ch4.G2Ru.blockZ_le_blockU L hm
     have hfm : f * m = m * (f * z) := by
       calc f * m = m * (m⁻¹ * f * m) := by group
         _ = m * (f * z) := by rw [hmf]

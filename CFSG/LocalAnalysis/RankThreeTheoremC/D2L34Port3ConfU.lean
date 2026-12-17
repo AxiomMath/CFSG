@@ -102,8 +102,8 @@ theorem d2L34BetaConf3'_of_l34 (hO : KFactL34Outer) (hI : KFactL34Inner)
       hesc.maxTwoLocal_H.2 _
         ⟨C, hC1, (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (H ⊓ M)).to_le hCU,
           rfl⟩ hHC
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := pCoreOf 2 (H ⊓ M)) (C.subgroupOf (pCoreOf 2 (H ⊓ M)))
     rw [Subgroup.map_subgroupOf_eq_of_le hCU] at h1
     have hNH : Subgroup.normalizer (pCoreOf 2 (H ⊓ M) : Set G) ≤ H := h1.trans hNC.le
     have hmaxX := hK.eq_or_eq_top_of_l34 hI hd he hAK

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109BHat
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109BKL
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109BRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem asc82Step109B_of (hKL : Asc82StepKL) (h3 : Asc82Sec3Res10) (h : Asc82Res
       exact hct2
     by_cases hqz : q ∈ zpowers z
     · refine sec10B_conjugate_eq_of_conj_t h3 h hf hb hctx.toSec10Ctx hc ?_
-      rcases sec10D_eq_one_or_of_mem_zpowers hz2 hqz with h1 | h1
+      rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hqz with h1 | h1
       · left
         rw [hq, h1, one_mul]
       · right

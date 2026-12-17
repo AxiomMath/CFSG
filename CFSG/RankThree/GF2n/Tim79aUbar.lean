@@ -22,7 +22,7 @@ theorem isPGroup_sup_wOf_of_commutator_mem {h : G} (hh : h ∈ H)
   have hVH : V ≤ H := hc.V_le_H
   have hUH : conjSubgroup h V ≤ H := conjSubgroup_le_of_le_of_mem hVH hh
   have hW2 : IsPGroup 2 ↥(wOf V H) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+    Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
   have hU2 : IsPGroup 2 ↥(conjSubgroup h V) := hc.isPGroup_V.of_equiv
     (V.equivMapOfInjective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective)
   have hK2 : IsPGroup 2 ↥(V ⊔ wOf V H) := IsPGroup.to_sup_of_normal_right' hc.isPGroup_V hW2
@@ -142,7 +142,7 @@ theorem card_le_of_centralizes {U F : Subgroup G} (hFW : F ≤ wOf V H)
       Nat.card (V ⊓ wOf V H : Subgroup G) := by
     have e : conjSubgroup r V ⊓ wOf V H = conjSubgroup r (V ⊓ wOf V H) := by
       rw [conjSubgroup_inf, mem_normalizer_iff_conjSubgroup_eq.mp (H_le_normalizer_wOf V H hrH)]
-    rw [e, card_conjSubgroup]
+    rw [e, Stroth80.natCard_conjSubgroup]
   exact hcardle.trans hcardA.le
 
 theorem eq_inf_wOf_of_centralizes {U F : Subgroup G} (hFW : F ≤ wOf V H)

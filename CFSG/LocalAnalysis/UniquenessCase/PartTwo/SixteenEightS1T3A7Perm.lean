@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import Mathlib.GroupTheory.Complement
 
 public section
 
@@ -67,15 +68,15 @@ theorem s16t3_exists_permuting_three_of_two_three {A Q : Type*} [Group A] [Finit
     have hr0 : T.relIndex JA ≠ 0 := fun h0 => hrel (h0 ▸ dvd_zero 2)
     simp only [hb] at h
     rw [Nat.factorization_mul (by positivity) hr0, Nat.factorization_mul (by positivity)
-      (by positivity), Finsupp.add_apply, Finsupp.add_apply, Nat.factorization_pow,
+      (by positivity), add_apply, add_apply, Nat.factorization_pow,
       Nat.factorization_pow, Nat.factorization_pow] at h
     simp [Nat.factorization_eq_zero_of_not_dvd hrel, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)] at h
     exact h
   let P : Sylow 3 ↥JA := Classical.arbitrary _
   have hfac : Nat.factorization (Nat.card ↥JA) 3 = y := by
-    rw [hJA, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-      Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+    rw [hJA, Nat.factorization_mul (by positivity) (by positivity), add_apply,
+      Nat.factorization_pow, Nat.factorization_pow, smul_apply, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
     simp

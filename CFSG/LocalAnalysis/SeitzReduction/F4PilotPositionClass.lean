@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionFacts
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,7 +65,7 @@ theorem conj_not_mem_of_forall_perfect {G : Type} [Group G] [Finite G] {L : Subg
     rw [MulAut.conj_apply, inv_inv] at h
     rw [h, ht]
   obtain ⟨P, hP, hwP, hPL, hPw⟩ := hperf _ hw hwo
-  have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_of_mem_centralizer htC)
+  have hPt : P ≤ centralizer ({t} : Set G) := hPL.trans (le_centralizer_singleton_of_mem htC)
   have hPLL := std_perfect_le_inf_conjugate hset hOut htC ht g hP hPt hPw
   obtain ⟨l, hl, hlw⟩ := (hPLL hwP).2
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at hlw

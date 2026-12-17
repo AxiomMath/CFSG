@@ -58,7 +58,7 @@ theorem exists_conj_of_conj_extend (f : E →+* k) (ρ σ : G →* GL (Fin m) E)
     { toLinearEquiv := (e1.trans Pe).trans e1.symm
       isIntertwining' := fun g => by
         refine LinearMap.ext fun t => ?_
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
           Theory.Representation.extendScalars_apply]
         apply e1.injective
         simp only [hmat, LinearEquiv.apply_symm_apply, hbase, hPe, Matrix.mulVec_mulVec]

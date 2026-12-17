@@ -20,9 +20,6 @@ theorem trace_tStar :
     LinearMap.trace ℚ SpaceB (tStar : SpaceB →ₗ[ℚ] SpaceB) = 4372 :=
   trace_rho_short isShortCoord_rStar
 
-theorem trace_xmat' :
-    LinearMap.trace ℚ SpaceB (xmat : SpaceB →ₗ[ℚ] SpaceB) = 276 := trace_xmat
-
 theorem trace_eq_of_isConj {a b : SpaceB ≃ₗ[ℚ] SpaceB} (h : IsConj a b) :
     LinearMap.trace ℚ SpaceB (a : SpaceB →ₗ[ℚ] SpaceB) =
       LinearMap.trace ℚ SpaceB (b : SpaceB →ₗ[ℚ] SpaceB) := by
@@ -80,5 +77,17 @@ theorem involution_classes_MGriess_of_Gmat
     have := ι.map_isConj h1
     rw [hι] at this
     exact (show ι tGmat = tGriess from rfl) ▸ this.trans hconj
+
+end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.Monster.Existence
+
+public theorem tGriess_ne_one : tGriess ≠ 1 := by
+  intro h
+  have := orderOf_tGriess
+  rw [h, orderOf_one] at this
+  norm_num at this
 
 end CFSG.Monster.Existence

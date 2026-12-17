@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921AutPerm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Asm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,10 +34,10 @@ omit [Finite X] in
 theorem rhoK_eq_one_iff (hK : IsComponentOf K ⊤) {w : X}
     (hw : w ∈ Subgroup.normalizer (K : Set X)) :
     rhoK K ⟨w, hw⟩ = 1 ↔ w ∈ Subgroup.centralizer (K : Set X) := by
-  rw [← normalizerMonoidHom_eq_one_iff hw]
+  rw [← RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hw]
   constructor
   · intro h
-    refine eq_one_of_forall_mk_eq_aut hK.2.2.1 _ fun x => ?_
+    refine eq_one_of_forall_mk_eq hK.2.2.1 _ fun x => ?_
     have := congrArg (fun ψ : MulAut (Kbar K) => ψ (QuotientGroup.mk x)) h
     simpa [rhoK_mk] using this
   · intro h
@@ -75,7 +77,7 @@ theorem rhoK_conj (k : ↥K) :
   intro y
   induction y using QuotientGroup.induction_on with
   | H a =>
-    rw [rhoK_mk, rho_conj]
+    rw [rhoK_mk, normalizerMonoidHom_eq_conj]
     simp [MulAut.conj_apply]
 
 omit [Finite X] in
@@ -88,12 +90,6 @@ theorem quotAutOfCentreHom_conj (k : ↥K) :
     show quotAutOfCentre (MulAut.conj k) (QuotientGroup.mk a) = _
     rw [quotAutOfCentre_mk]
     simp [MulAut.conj_apply]
-
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (a : G) :
-    φ * MulAut.conj a * φ⁻¹ = MulAut.conj (φ a) := by
-  apply MulEquiv.ext
-  intro y
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 noncomputable abbrev Kinn (K : Subgroup X) : Subgroup (MulAut (Kbar K)) :=
   (MulAut.conj : Kbar K →* MulAut (Kbar K)).range

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1ShortOmMRefl
 public import CFSG.ClassicalGroups.PCoreSection
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -168,7 +170,7 @@ theorem rckSOmM2_pCore_perp [CharP K 2] [Finite K] [FiniteDimensional K V]
     · exact Or.inl (le_antisymm hXL hLX)
     right
     refine le_antisymm hXP ?_
-    obtain ⟨y, hyX, hyL⟩ := IsConcreteLE.not_le_iff_exists.mp hXL
+    obtain ⟨y, hyX, hyL⟩ := not_le_iff_exists_mem_notMem.mp hXL
     obtain ⟨hye, hyw⟩ := (hPmem y).mp (hXP hyX)
     have hyL' : y ∉ Submodule.span K {e, w₁} := by rw [← hLdef]; exact hyL
     have hSX : ∀ y' ∈ X, ∀ u, polar Q u e = 0 → polar Q u w = 0 → Q u = 0 →

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.Case34A7Fix
 public import CFSG.Quasithin.Background.G11Bridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.Quasithin CFSG.Quasithin.G11
 namespace Case34A7
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_eq_zero_of_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [h2, zero_smul]
 
 theorem card_eq_range_mul_ker_add {A B : Type*} [AddCommGroup A] [AddCommGroup B] (f : A →+ B) :
     Nat.card A = Nat.card f.range * Nat.card f.ker := by
@@ -77,7 +74,7 @@ theorem false_alt [Finite V] {g : GLV V} (hord : orderOf g = 7) (hV : Nat.card V
   have hx' : g x - x = u := hx
   have hgx : g x = x + u := by rw [← hx']; abel
   have hg2 : g (g x) = x := by
-    rw [hgx, map_add, hgu, hgx, add_assoc, add_self_eq_zero_of_zmod2, add_zero]
+    rw [hgx, map_add, hgu, hgx, add_assoc, add_self_V, add_zero]
   have hpow : ∀ n : ℕ, (g ^ (2 * n)) x = x := by
     intro n
     induction n with
@@ -102,7 +99,7 @@ theorem addSubgroup_eq_bot_or_top {L : Subgroup (GLV V)} (hL : IsIrr L ⊤) (S :
       add_mem' := S.add_mem
       zero_mem' := S.zero_mem
       smul_mem' := fun c v hv => by
-        rcases zmod2_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp
         · simpa using hv }
   rcases hL.2.2 U hS bot_le le_top with h | h

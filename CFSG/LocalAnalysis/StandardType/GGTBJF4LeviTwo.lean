@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJF4LeviPlus
 public import CFSG.HardMathSupport.Dickson.Bal207.FamF42Class
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4Two
 import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusTransferCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -89,9 +91,9 @@ theorem rootSL2_WSL_mem_rationalComponent_F4_two
       have hr : r ≤ 4 := by nlinarith
       interval_cases r <;> omega
     have hℓp : ringChar L ≠ 3 := ringChar_ne_of_pow_eq_one Nat.prime_three hap h1
-    have hpL : ((3 : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
+    have hpL : ((3 : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
     rcases f4_nonA_casesP Nat.prime_three (by norm_num) S hpL
-        (rootDiagUnit_pow_eq_one_of_forall hap) h1 i hnonA with
+        (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1 i hnonA with
       ⟨-, hn⟩ | ⟨v, J, hJ, hroots, hr3, -⟩
     · rw [hn18] at hn
       omega
@@ -142,7 +144,7 @@ theorem f4Two_leviFrame
       ((Y.equivMapOfInjective ι hιinj).trans (MulEquiv.subgroupCongr hi)).injective
     obtain ⟨-, -, hperf, hsimp⟩ := hY
     have htop :=
-      CFSG.Timmesfeld.Bridge.Asc72.top_eq_bot_of_isSolvable_of_commutator_eq_top hYs hperf
+      top_eq_bot_of_isSolvable_of_commutator_eq_top hYs hperf
     have : Subsingleton ↥Y := by
       refine ⟨fun a b => ?_⟩
       have ha : a ∈ (⊥ : Subgroup ↥Y) := htop ▸ Subgroup.mem_top a
@@ -160,7 +162,7 @@ theorem f4Two_leviFrame
     rw [hιιT, map_one]
     exact h
   have hpow : TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .F4 3 t) ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (τ := .F4)
+    apply HardMathSupport.C14W1.rootDiagUnit_injective' (τ := .F4)
       (K := AlgebraicClosure K)
     rw [← rootDiagUnit_pow]
     simpa [ExcFrames.frameDiag, rootDiagUnit_one] using

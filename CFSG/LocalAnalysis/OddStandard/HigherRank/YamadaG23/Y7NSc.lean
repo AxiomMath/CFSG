@@ -13,37 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma conjSub_le_of_le {H K : Subgroup G} {x : G} (hHK : H ≤ K)
-    (hx : x ∈ Subgroup.normalizer (K : Set G)) : conjSub x H ≤ K := by
-  intro y hy
-  rw [mem_conjSub_iff'] at hy
-  obtain ⟨h, hh, rfl⟩ := hy
-  exact ((Subgroup.mem_normalizer_iff (H := K)).mp hx h).mp (hHK hh)
-
-omit [Finite G] in
-private lemma le_normalizer_conjSub {H K : Subgroup G} {x : G}
-    (hHK : K ≤ Subgroup.normalizer (H : Set G)) (hx : x ∈ Subgroup.normalizer (K : Set G)) :
-    K ≤ Subgroup.normalizer (conjSub x H : Set G) := by
-  have hxK : K.map (MulAut.conj x).toMonoidHom = K :=
-    (Subgroup.mem_normalizer_iff_map_conj_eq (H := K) (g := x)).mp hx
-  calc
-    K = K.map (MulAut.conj x).toMonoidHom := hxK.symm
-    _ ≤ (Subgroup.normalizer (H : Set G)).map (MulAut.conj x).toMonoidHom :=
-        Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hHK
-    _ ≤ Subgroup.normalizer
-          ((H.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) :=
-        Subgroup.le_normalizer_map (H := H) (f := (MulAut.conj x).toMonoidHom)
-    _ = Subgroup.normalizer (conjSub x H : Set G) := rfl
-
-theorem y7n_card_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) : Nat.card ↥(M3 c.s) = 2 ^ 6 := by
-  have hF : c.s.fr.F ≤ M3 c.s := (y54_M3_cand c hH).1
-  have h := Subgroup.relIndex_mul_card (H := c.s.fr.F) (K := M3 c.s)
-  rw [inf_of_le_left hF] at h
-  rw [y54_M3_relIndex c hH, (y54_F_isE3 hH).2] at h
-  rw [← h]
-  norm_num
-
 theorem y7n_conj_M3 {c : Ctx7 G L} (hH : F33Hyp c.s c.e) (h7 : c.Upto79) {L1 : Subgroup G}
     (hL1 : IsCompPre c.s L1) {x : G} (hx : x ∈ normalizer (K7 c.s : Set G)) :
     conjSub x (M3 c.s) = M3 c.s := by

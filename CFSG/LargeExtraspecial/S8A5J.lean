@@ -2,12 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.S8A5I
 public import CFSG.LargeExtraspecial.S8FiveC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -174,7 +175,7 @@ theorem commutator_Rbar_eq_A5 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
   have : NQHyp S g t := timmesfeld_6_5_nqHyp H C ht ht1 hVQ D.hgen D.hN0 D.hh D.hb
   have h3 := D.three_le_finrank
   have hNR : Nbar S g t ≤ Rbar S g t := fun _ hx => Nbar_le_Rbar hx
-  have htN : t ∈ Nbar S g t := self_mem_Nbar H ht
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
   have htR : t ∈ ⁅Rbar S g t, Rbar S g t⁆ := by
     obtain ⟨a, b, hab⟩ : ∃ a b : Nbar S g t, a * b ≠ b * a := by
@@ -187,7 +188,7 @@ theorem commutator_Rbar_eq_A5 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
       exact absurd h2 (by norm_num)
     have hc : (a : S.O) * b * (a : S.O)⁻¹ * (b : S.O)⁻¹ ∈ zpowers t :=
       NQHyp.comm _ a.2 _ b.2
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hc with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hc with h1 | h1
     · exfalso
       apply hab
       apply Subtype.ext
@@ -218,7 +219,7 @@ theorem commutator_Rbar_eq_A5 (hNo : NoA2 S g) (hΩ : OmegaCase H C ht ht1 hVQ)
       simpa only [Subgroup.coe_mul] using this
     have hxt := mem_zpowers_of_comm_mem_Rbar' H C ht ht1 hVQ D.hgen D.hN0 h3 D.hh D.hb x.2
       fun r hr => comm_mem_zpowers_of_centralizes' haQ hext htN ht1 x.2 hxD hr
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hxt with h1 | h1
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hxt with h1 | h1
     · rw [show x = 1 from Subtype.ext h1]
       exact one_mem _
     · rw [show x = ⟨t, htN⟩ from Subtype.ext h1]

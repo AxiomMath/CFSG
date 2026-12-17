@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He4Count
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,11 +70,6 @@ theorem core_setup {Lt T H N P : Subgroup Y} (hLn : Lt.Normal)
   · intro p hp r hr
     exact ⟨hNn p (hPH hp) r hr.1, hLn.conj_mem r hr.2 p⟩
 
-omit [Finite Y] in
-theorem card_subgroupOf_eq {A Lt : Subgroup Y} (h : A ≤ Lt) :
-    Nat.card (A.subgroupOf Lt) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem coreA {Lt T H N P : Subgroup Y} (hLn : Lt.Normal)
     (hprod : ∀ y : Y, ∃ l ∈ Lt, ∃ t ∈ T, y = l * t)
     (hT : IsSylowTwoOf T ⊤) (hTH : T ≤ H)
@@ -102,9 +98,9 @@ theorem coreA {Lt T H N P : Subgroup Y} (hLn : Lt.Normal)
     nlinarith
   have hR2 : IsPGroup 2 (N ⊓ Lt : Subgroup Y) := hN2.to_le inf_le_left
   have hRle : (N ⊓ Lt : Subgroup Y) ≤ Lt := inf_le_right
-  have hPcard : Nat.card (P.subgroupOf Lt) = 9 := by rw [card_subgroupOf_eq hPL, hP9]
+  have hPcard : Nat.card (P.subgroupOf Lt) = 9 := by rw [natCard_subgroupOf hPL, hP9]
   have hRcard : Nat.card ((N ⊓ Lt : Subgroup Y).subgroupOf Lt) = Nat.card (N ⊓ Lt : Subgroup Y) :=
-    card_subgroupOf_eq hRle
+    natCard_subgroupOf hRle
   refine lam_A hΛ (P.subgroupOf Lt) ((N ⊓ Lt : Subgroup Y).subgroupOf Lt) hPcard ?_ ?_ ?_
   · exact hR2.of_equiv (Subgroup.subgroupOfEquivOfLe hRle).symm
   · intro h
@@ -135,7 +131,7 @@ theorem coreB {Lt T H N P : Subgroup Y} (hLn : Lt.Normal)
     omega
   have hNL : N ≤ Lt := hNT.trans hTL
   have hNinf : N ⊓ Lt = N := inf_eq_left.2 hNL
-  have hPcard : Nat.card (P.subgroupOf Lt) = 9 := by rw [card_subgroupOf_eq hPL, hP9]
+  have hPcard : Nat.card (P.subgroupOf Lt) = 9 := by rw [natCard_subgroupOf hPL, hP9]
   refine lam_B hinv (P.subgroupOf Lt) (N.subgroupOf Lt) hPcard ?_ ?_ (j - 2) ?_
   · exact hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNL).symm
   · intro p hp r hr
@@ -143,7 +139,7 @@ theorem coreB {Lt T H N P : Subgroup Y} (hLn : Lt.Normal)
       ⟨Subgroup.mem_subgroupOf.1 hr, hNL (Subgroup.mem_subgroupOf.1 hr)⟩
     rw [hNinf] at this
     exact Subgroup.mem_subgroupOf.2 (by simpa using this)
-  · rw [card_subgroupOf_eq hNL, hNcard]
+  · rw [natCard_subgroupOf hNL, hNcard]
 
 
 theorem nonempty_mulEquiv_mulAut {Lt T : Subgroup Y} (hLn : Lt.Normal)

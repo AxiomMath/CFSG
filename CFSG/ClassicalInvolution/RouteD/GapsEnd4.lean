@@ -150,8 +150,8 @@ theorem ACtx.commutes_beta_second_last_four (c : ACtx p f 4 Ω K z) (nd : Nodes 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff hΩ c.hP1 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (commutes_symm
-      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+    exact hfirst (Commutes.symm
+      ((attach (nd.j 0) (nd.mem 0 (by omega)).1 (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨μ, hμ, hpat, hiff⟩ := partner_pattern_amb c.hodd c.h5 (le_refl 4) hcl ψ c.d.ker_le σ hσ2
     hstab hfix hmove
   rcases hμ with hμ1 | hμ1
@@ -163,8 +163,8 @@ theorem ACtx.commutes_beta_second_last_four (c : ACtx p f 4 Ω K z) (nd : Nodes 
       rw [himg 2 (by norm_num)] at ha
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hf2 A
-    exact commutes_symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
-      (commutes_symm (nd.commK 2 (by norm_num)))).mpr hle)
+    exact Commutes.symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
+      (Commutes.symm (nd.commK 2 (by norm_num)))).mpr hle)
   ·
     exfalso
     subst hμ1

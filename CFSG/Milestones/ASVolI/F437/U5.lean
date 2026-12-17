@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.F431.BF436U5C
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F437.Syl2
 public import CFSG.Milestones.ASVolI.F437.Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.ASVolI.ChF CFSG.QuasithinUnique CFSG.Quasithin.H13.F431
 section Weak
 
 variable {G : Type} [Group G]
-
-theorem burnsideF437_mem_zpowers_of_sq {z w : G} (hzz : z * z = 1) (hw : w ∈ Subgroup.zpowers z) :
-    w = 1 ∨ w = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hzz]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem burnsideF437_conj_mem_ctr {X : Subgroup G} {n u : G}
     (hn : n ∈ Subgroup.normalizer (X : Set G)) (hu : u ∈ ctr X) : n * u * n⁻¹ ∈ ctr X := by
@@ -70,7 +63,7 @@ theorem burnsideF437_sylow_of_ctr_weakClosure [Finite G] {f z : G} {Tf M' : Subg
   have hcent' : ∀ w ∈ Subgroup.zpowers z, w ≠ 1 →
       Subgroup.centralizer ({w} : Set G) ≤ M' := by
     intro w hw hw1
-    rcases burnsideF437_mem_zpowers_of_sq hzz hw with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hzz hw with h | h
     · exact absurd h hw1
     · rw [h]; exact hcent
   have hRTf := CFSG.Quasithin.H13.F431.eq_of_weakly_closed hR hTfR hTf hW1p hne hnorm hcent'
@@ -141,11 +134,11 @@ theorem burnsideF437_sylowInputDeg_U5 (hcls : burnsideF437_ClassInputDeg .U5 1)
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right
   have hTf : imB β ε Tb ⊓ Subgroup.centralizer ({bM β ε fb} : Set M) =
       subImg b (Tb ⊓ Subgroup.centralizer ({(fb : E)} : Set E)) := by
-    rw [burnsideF437_imB_eq β ε hTb12, burnsideF437_bM_eq,
+    rw [burnsideF4d_Z4_imB_eq β ε hTb12, burnsideF4ja_bM_eq,
       CFSG.Quasithin.H13.F431.L3.subImg_inf_centralizer b hb hfM1]
   have hM1f : MiOne β ε ⊓ Subgroup.centralizer ({bM β ε fb} : Set M) =
       subImg b (M₁ ⊓ Subgroup.centralizer ({(fb : E)} : Set E)) := by
-    rw [burnsideF437_MiOne_eq, burnsideF437_bM_eq,
+    rw [burnsideF4d_MiOne_eq, burnsideF4ja_bM_eq,
       CFSG.Quasithin.H13.F431.L3.subImg_inf_centralizer b hb hfM1]
   have hzZ : z ∈ ctr (oPPrime 2 (GiOne Gp β ε)) := hyp.z_mem.1 (by decide)
   rw [burnsideF4j_Z1_eq hyp] at hzZ
@@ -196,8 +189,8 @@ theorem burnsideF437_sylowInputDeg_U5 (hcls : burnsideF437_ClassInputDeg .U5 1)
     ·
       let i : ↥(M₁ ⊓ M₂) := ⟨zb, hS12 hzbS⟩
       let j : ↥(M₁ ⊓ M₂) := ⟨yb, hyb12⟩
-      have hbi : bM β ε i = z := by rw [burnsideF437_bM_eq]; exact hzb
-      have hbj : bM β ε j = b ⟨yb, hybM⟩ := burnsideF437_bM_eq β ε j
+      have hbi : bM β ε i = z := by rw [burnsideF4ja_bM_eq]; exact hzb
+      have hbj : bM β ε j = b ⟨yb, hybM⟩ := burnsideF4ja_bM_eq β ε j
       have hi1 : i ≠ 1 := fun h => hzb1 (congrArg Subtype.val h)
       have hj1 : j ≠ 1 := by
         intro h
@@ -216,7 +209,7 @@ theorem burnsideF437_sylowInputDeg_U5 (hcls : burnsideF437_ClassInputDeg .U5 1)
     ·
       exfalso
       let j : ↥(M₁ ⊓ M₂) := ⟨yb, hyb12⟩
-      have hbj : bM β ε j = b ⟨yb, hybM⟩ := burnsideF437_bM_eq β ε j
+      have hbj : bM β ε j = b ⟨yb, hybM⟩ := burnsideF4ja_bM_eq β ε j
       rcases hcls E Gp M₁ M₂ hyp.amalgam Tb hTb yb hybT hyS hybb with h | h | h
       · exact (burnsideF437_field_kind h).2 rfl
       · refine burnsideF4m_F_4_36 .U5 1 E Gp M₁ M₂ Y β M ε z hyp (Or.inr rfl) rfl Tb hTb j hybT

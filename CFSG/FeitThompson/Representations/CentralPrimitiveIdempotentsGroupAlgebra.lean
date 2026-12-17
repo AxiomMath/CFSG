@@ -52,8 +52,8 @@ theorem coeff_centralIdempotent [Fintype G] (χ : G → ℂ) (g : G) :
     (centralIdempotent χ).coeff g = χ 1 / (Nat.card G : ℂ) * conj (χ g) := by
   classical
   rw [centralIdempotent, MonoidAlgebra.coeff_sum]
-  simp only [Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  rw [Finset.sum_ite_eq' Finset.univ g fun c => χ 1 / (Nat.card G : ℂ) * conj (χ c)]
+  simp only [sum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply]
+  rw [Finset.sum_ite_eq Finset.univ g fun c => χ 1 / (Nat.card G : ℂ) * conj (χ c)]
   simp
 
 theorem coeff_centralIdempotent_eq_of_mem_irrChar [Fintype G] {χ : G → ℂ}

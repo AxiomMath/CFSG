@@ -165,7 +165,7 @@ theorem isSimpleGroup {G : Type} [Group G] [Finite G] (S : Setting G) (f : S.M �
       hSyl.card_eq
     have hgt : 1 < Nat.card ↥(N ⊓ (P : Subgroup G)) := by
       rw [hcardS]
-      exact one_lt_pow' (by norm_num) hfac.ne'
+      exact one_lt_pow (by norm_num) hfac.ne'
     have hKnormal : ((N ⊓ (P : Subgroup G)).subgroupOf (P : Subgroup G)).Normal := by
       rw [Subgroup.inf_subgroupOf_right N (P : Subgroup G)]
       exact hN.subgroupOf (P : Subgroup G)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Unitary.Form
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.RankThree.PartOne.SEITZ5
 open CFSG.ClassicalGroups.Unitary
 
 variable {K : Type} [Field K] [CharP K 2] {σ : K ≃+* K}
-
-theorem frob_inj {s t : K} (h : s ^ 2 = t ^ 2) : s = t := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (s + t) ^ 2 = 0 := by linear_combination h + (t ^ 2 + s * t) * h2
-  have h0 : s + t = 0 := pow_eq_zero_iff (two_ne_zero) |>.1 this
-  linear_combination h0 - t * h2
 
 theorem xi_pow_four (hσ : ∀ c, σ (σ c) = c) {ω a b : K} (hω : σ ω = ω ^ 2)
     (hω2 : ω ^ 2 + ω + 1 = 0) (ha : σ a = a) (hb : σ b = b)
@@ -54,10 +49,10 @@ theorem eqn_of_relations {a x y γ sγ sy sxy : K} (hax : a ^ 2 = x) (hy : sy ^ 
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   subst hax hy
   have hsxy : sxy = a + sy := by
-    apply frob_inj
+    apply eq_of_sq_eq_sq
     linear_combination hxy - (a * sy) * h2
   have hsγ : sγ = a ^ 2 + a * sy + sy ^ 2 := by
-    apply frob_inj
+    apply eq_of_sq_eq_sq
     rw [hγ, hγdef]
     linear_combination (-(a ^ 3 * sy + a * sy ^ 3 + a ^ 2 * sy ^ 2)) * h2
   subst hsxy hsγ hγdef

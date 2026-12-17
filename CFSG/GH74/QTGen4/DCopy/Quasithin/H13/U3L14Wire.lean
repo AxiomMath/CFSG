@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152HeProp134
 public import CFSG.Quasithin.H13.NQBlockXiMinus
 public import CFSG.Quasithin.Vol2.Ch3E213MG41SZ9
 public import CFSG.Quasithin.Vol2.GoldschmidtTDLem141Holds
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

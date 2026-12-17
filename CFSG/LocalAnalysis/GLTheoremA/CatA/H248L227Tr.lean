@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,7 +36,7 @@ theorem map_coreIn_subtype_le {G : Type*} [Group G] [Finite G] {p k : ℕ} (hp :
   have h1 : x ∈ Subgroup.normalizer ((E.subgroupOf K : Subgroup ↥K) : Set ↥K) := by
     rw [hEsub]
     exact hx
-  rw [normalizer_subgroupOf_eq hEK] at h1
+  rw [normalizer_subgroupOf hEK] at h1
   exact h1
 
 theorem coreIn_eq_of_subtype {G : Type*} [Group G] [Finite G] {p k : ℕ} (hp : 1 < p)
@@ -76,7 +77,7 @@ theorem cover_eq_top {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
   let q : (↥T ⧸ GLAPPrimeCore p ↥T) ≃* (X ⧸ GLAPPrimeCore p X) :=
     QuotientGroup.congr _ _ e hR
   have hq : CFSG.Open.IsQuasisimple (barOf p T) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv q.symm hqs
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv q.symm hqs
   obtain ⟨K0, hK0, hlay, -⟩ := exists_layer_eq_component hp hq
   have hK0top : K0 = ⊤ := by rw [← hlay]; exact hlayer
   subst hK0top
@@ -101,20 +102,6 @@ theorem cover_eq_top {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     simp [← hcr]
   rw [this]
   exact hr'
-
-private theorem commutatorElement_mul_central' {K : Type*} [Group K] {a b z : K}
-    (hz : z ∈ Subgroup.center K) :
-    a * z * b * (a * z)⁻¹ * b⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hz' := Subgroup.mem_center_iff.mp hz b
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hz']; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutatorElement_mul_central_right' {K : Type*} [Group K] {a b z : K}
-    (hz : z ∈ Subgroup.center K) :
-    a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hz' := Subgroup.mem_center_iff.mp hz a⁻¹
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz']; group
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem le_center_of_quasisimple {K : Type*} [Group K] (hq : CFSG.Open.IsQuasisimple K)
     {N : Subgroup K} [hN : N.Normal] (hne : N ≠ ⊤) : N ≤ Subgroup.center K := by

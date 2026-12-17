@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3yB69
 public import CFSG.Quasithin.Background.SimsD1Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.Quasithin.SimsD1.Twelve
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {G₁ G₂ T V M₂ : Subgroup G}
-
-omit [Finite G] in
-theorem exists_mul_pow_eq {N : Subgroup G} {n s : G} (hn : n ∈ N)
-    (hs : s ∈ Subgroup.normalizer (N : Set G)) (k : ℕ) :
-    ∃ n' ∈ N, (n * s) ^ k = n' * s ^ k := by
-  induction k with
-  | zero => exact ⟨1, N.one_mem, by simp⟩
-  | succ k ih =>
-    obtain ⟨n', hn', h⟩ := ih
-    have hsk : s ^ k ∈ Subgroup.normalizer (N : Set G) := Subgroup.pow_mem _ hs k
-    have h1 : s ^ k * n * (s ^ k)⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp hsk n).mp hn
-    refine ⟨n' * (s ^ k * n * (s ^ k)⁻¹), N.mul_mem hn' h1, ?_⟩
-    rw [pow_succ, h]
-    group
 
 theorem isTwoReducedIn_of_minParabolic {H S M W : Subgroup G} (hmp : MinParabolic H S M)
     (hWH : W ≤ H) (hWE : IsElemAbelian 2 W) (hHW : H ≤ Subgroup.normalizer (W : Set G))
@@ -46,7 +34,7 @@ theorem isTwoReducedIn_of_minParabolic {H S M W : Subgroup G} (hmp : MinParaboli
     obtain ⟨m, hm⟩ := hD2 d hd
     have hdC : d ^ 2 ^ m ∈ C := ⟨H.pow_mem (hDH hd) _, hm⟩
     have hc1 : d * c * d⁻¹ ∈ C := (Subgroup.mem_normalizer_iff.mp (hCn (hDH hd)) c).mp hc
-    obtain ⟨n', hn', hpow⟩ := exists_mul_pow_eq hc1 (hCn (hDH hd)) (2 ^ m)
+    obtain ⟨n', hn', hpow⟩ := exists_pow_eq_mul hc1 (hCn (hDH hd)) (2 ^ m)
     refine ⟨m, ?_⟩
     have e : d * c = (d * c * d⁻¹) * d := by group
     rw [e, hpow]
@@ -116,9 +104,9 @@ theorem d12_finite (hB : B69One) (h : D11Hyp G₁ G₂ T V M₂)
       IsTwoReducedIn G₂ W ∧
         (CFSG.SectionRank.IsSQTKCat ↥G₂ → (1 : WithTop ℚ) ≤ qInt G₂ W hWE)) := by
   have hmp : MinParabolic G₂ T M₂ := h.minParabolic hnff
-  have hR₂T : pCoreOf 2 G₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : pCoreOf 2 G₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hJ : thompsonJ (pCoreOf 2 G₁ ⊔ pCoreOf 2 G₂) = thompsonJ T :=
-    B6.thompsonJ_eq_of_le ((h.thompsonJ_le hnff).trans le_sup_left)
+    GammaExtra.thompsonJ_eq_of_le ((h.thompsonJ_le hnff).trans le_sup_left)
       (sup_le h.pCoreOf_le_T hR₂T)
   refine ⟨fun hVR₂ => D15Proof.isElemAbelian_conjClosure h hnff hVR₂,
     ⟨h.thompsonJ_eq hnff, (h.thompsonJ_eq hnff).symm.trans hJ.symm⟩,

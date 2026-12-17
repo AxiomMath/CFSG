@@ -127,11 +127,11 @@ theorem mem_altFixOf_conj (σ τ g : Perm (Fin n)) :
   ⁅(altFixOf σ).comap C.ρ, (altFixOf σ).comap C.ρ⁆
 
 theorem CoverSetup.Induces.exists_std {C : CoverSetup n K} {α : MulAut K} {σ : Perm (Fin n)}
-    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.support.card = 2 * k) :
+    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.supportFinset.card = 2 * k) :
     ∃ (hkn : 2 * k ≤ n) (g : Perm (Fin n)), g * σ * g⁻¹ = stdInv n k hkn ∧
       (C.conjPerm g).Induces α (stdInv n k hkn) := by
   have hkn : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa [hk] using this
   obtain ⟨g, hg⟩ := exists_conj_stdInv (h := hkn) hσ hk
   exact ⟨hkn, g, hg, hg ▸ h.conjPerm g⟩
@@ -150,7 +150,7 @@ theorem CoverSetup.fixedCompOf_eq (C : CoverSetup n K) {σ : Perm (Fin n)} {k : 
 
 theorem CoverSetup.Induces.fixedCompOf_isDoubleCover (C : CoverSetup n K) (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hm : 5 ≤ n - 2 * k) :
+    (hk : σ.supportFinset.card = 2 * k) (hm : 5 ≤ n - 2 * k) :
     C.fixedCompOf σ ≤ fixSub α ∧ IsDoubleCoverOfAlt ↥(C.fixedCompOf σ) (n - 2 * k) ∧
       (C.fixedCompOf σ).map C.ρ = altFixOf σ := by
   obtain ⟨hkn, g, hg, h'⟩ := h.exists_std hσ hk
@@ -165,7 +165,7 @@ theorem CoverSetup.Induces.fixedCompOf_isDoubleCover (C : CoverSetup n K) (hn : 
 
 theorem CoverSetup.Induces.layer_fixSub_map_eq_of [Finite K] (C : CoverSetup n K) (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hm : 5 ≤ n - 2 * k) :
+    (hk : σ.supportFinset.card = 2 * k) (hm : 5 ≤ n - 2 * k) :
     (layer ↥(fixSub α)).map (fixSub α).subtype = C.fixedCompOf σ := by
   obtain ⟨hkn, g, hg, h'⟩ := h.exists_std hσ hk
   rw [C.fixedCompOf_eq hkn hg]
@@ -173,18 +173,18 @@ theorem CoverSetup.Induces.layer_fixSub_map_eq_of [Finite K] (C : CoverSetup n K
 
 theorem CoverSetup.Induces.exists_mem_fixSub_sq_ne_one {C : CoverSetup n K} (hn : 8 ≤ n)
     {α : MulAut K} {σ : Perm (Fin n)} (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ}
-    (hk : σ.support.card = 2 * k) (hk1 : 1 ≤ k) :
+    (hk : σ.supportFinset.card = 2 * k) (hk1 : 1 ≤ k) :
     ∃ t ∈ fixSub α, t * t ≠ 1 ∧ t * t ∈ center K := by
   rcases Nat.lt_or_ge k 2 with hk2 | hk2
   · have hk1' : k = 1 := by omega
     subst hk1'
-    have hF : 4 ≤ (σ.support)ᶜ.card := by
+    have hF : 4 ≤ (σ.supportFinset)ᶜ.card := by
       rw [Finset.card_compl, hk, Fintype.card_fin]
       omega
     obtain ⟨a, b, c, d, ha, hb, hc, hd, hab, hac, had, hbc, hbd, hcd⟩ :=
       exists_four_distinct _ hF
-    have hfx : ∀ x ∈ (σ.support)ᶜ, σ x = x := fun x hx => by
-      simpa [Perm.notMem_support] using hx
+    have hfx : ∀ x ∈ (σ.supportFinset)ᶜ, σ x = x := fun x hx => by
+      simpa [Perm.notMem_supportFinset_iff] using hx
     have hsign : sign (swap a b * swap c d) = 1 := by
       rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
       decide

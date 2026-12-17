@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeSeed
 public import CFSG.LocalAnalysis.WeakClosure81.NineMinB
 public import CFSG.LocalAnalysis.WeakClosure81.NineMinimal
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,22 +14,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ}
-
-theorem nineThree_mem_normalizer_of_conj_le {Y : Subgroup G} {s : G}
-    (h : ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) : s ∈ normalizer (Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨h n, fun hn => ?_⟩
-  let f : Y → Y := fun y => ⟨s * y * s⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have h1 : s * (a : G) * s⁻¹ = s * (b : G) * s⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨y, hy⟩ := Finite.surjective_of_injective hinj ⟨s * n * s⁻¹, hn⟩
-  have h1 : s * (y : G) * s⁻¹ = s * n * s⁻¹ := congrArg Subtype.val hy
-  have h2 : (y : G) = n := by simpa using h1
-  rw [← h2]
-  exact y.2
 
 theorem TwoPTwo.le_normalizer_sup (h : TwoPTwo K S X p) {Y : Subgroup G} (hYX : Y ≤ X)
     (hY : ∀ s ∈ S ⊓ normalizer (X : Set G), ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) :
@@ -90,31 +76,6 @@ theorem TwoPTwo.coe_sup_eq_mul (h : TwoPTwo K S X p) {Y : Subgroup G} (hYX : Y �
     exact ⟨s * r, S.mul_mem hs (hRS hr), y, hy, by group⟩
   · rintro z ⟨s, hs, y, hy, rfl⟩
     exact (S ⊔ Y).mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right hy)
-
-omit [Finite G] in
-private theorem nineThree_card_mul {S Y K : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hS : IsPGroup 2 S) (hY : IsPGroup p Y) (hSK : S ≤ K) (hYK : Y ≤ K)
-    (hKSY : (K : Set G) = (S : Set G) * (Y : Set G)) :
-    Nat.card ↥K = Nat.card ↥S * Nat.card ↥Y := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' : IsPGroup 2 (S.subgroupOf K) := hS.comap_subtype
-  have hY' : IsPGroup p (Y.subgroupOf K) := hY.comap_subtype
-  have hdisj' : Disjoint (S.subgroupOf K) (Y.subgroupOf K) :=
-    IsPGroup.disjoint_of_ne 2 p (Ne.symm hp2) _ _ hS' hY'
-  have hSY' : (S.subgroupOf K : Set ↥K) * (Y.subgroupOf K : Set ↥K) = Set.univ := by
-    ext q
-    simp only [Set.mem_mul, Set.mem_univ, iff_true]
-    have hq : (q : G) ∈ (S : Set G) * (Y : Set G) := by
-      rw [← hKSY]
-      exact q.2
-    obtain ⟨s, hs, y, hy, hsy⟩ := hq
-    exact ⟨⟨s, hSK hs⟩, hs, ⟨y, hYK hy⟩, hy, Subtype.ext hsy⟩
-  have h1 : Nat.card ↥(S.subgroupOf K) * Nat.card ↥(Y.subgroupOf K) = Nat.card ↥K :=
-    (Subgroup.isComplement'_of_disjoint_and_mul_eq_univ hdisj' hSY').card_mul_card
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSK).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYK).toEquiv] at h1
-  exact h1.symm
 
 theorem TwoPTwo.of_sup (h : TwoPTwo K S X p) {Y : Subgroup G} (hYX : Y ≤ X)
     (hY : ∀ s ∈ S ⊓ normalizer (X : Set G), ∀ y ∈ Y, s * y * s⁻¹ ∈ Y) :
@@ -258,7 +219,7 @@ theorem Nine3Seed.irred (h : Nine3Seed V T A K S X p) {Y : Subgroup G} (hY : Nin
   intro Y₁ Y₂ hΦ₁ hY₁Y hY₁ne hinv₁ hΦ₂ hY₂Y hY₂ne hinv₂ hsup
   have hXY : ∀ s ∈ S ⊓ normalizer (X : Set G), s ∈ S ⊓ normalizer (Y : Set G) := by
     intro s hs
-    exact ⟨hs.1, nineThree_mem_normalizer_of_conj_le (hY.2.1 s hs)⟩
+    exact ⟨hs.1, mem_normalizer_of_forall_conj_mem (hY.2.1 s hs)⟩
   have hle : ∀ Z : Subgroup G, Z ≤ Y → Z ≠ Y →
       (∀ s ∈ S ⊓ normalizer (Y : Set G), ∀ z ∈ Z, s * z * s⁻¹ ∈ Z) →
       Z ≤ E1.tauOf K K A := by

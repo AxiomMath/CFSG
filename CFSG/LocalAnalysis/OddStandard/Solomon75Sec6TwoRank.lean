@@ -1,28 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Parts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.OddStandard.Solomon75
 
 open Subgroup CFSG CFSG.GH74.GLS
-
-private theorem exists_sq_eq_one_mk_eq {G : Type*} [Group G] [Finite G] (N : Subgroup G)
-    [N.Normal] (hN : Odd (Nat.card N)) (u : G ⧸ N) (hu : u ^ 2 = 1) :
-    ∃ s : G, s ^ 2 = 1 ∧ (s : G ⧸ N) = u := by
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective u
-  have hg2 : g ^ 2 ∈ N := by
-    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
-    exact hu
-  refine ⟨g ^ Nat.card N, ?_, ?_⟩
-  · have h1 : (⟨g ^ 2, hg2⟩ : N) ^ Nat.card N = 1 := pow_card_eq_one'
-    have h2 := congrArg Subtype.val h1
-    simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h2
-    rw [← pow_mul, mul_comm, pow_mul]
-    exact h2
-  · obtain ⟨k, hk⟩ := hN
-    rw [QuotientGroup.mk_pow, hk, pow_succ, pow_mul, hu, one_pow, one_mul]
 
 theorem sec6TwoRankHolds : Sec6TwoRankHolds := by
   intro X _ _ n t hS

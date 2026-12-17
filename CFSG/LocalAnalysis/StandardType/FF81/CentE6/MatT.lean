@@ -4,15 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.MatSStruct
 public import CFSG.LargeExtraspecial.A2ModSLc
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKLin
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWFusion
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWZero
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Open.QuasithinDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

@@ -57,7 +57,7 @@ theorem genPlaneExcAssembly_holds :
     · exact hne
   have hJx := hJ x hx hx1
   rcases Subgroup.Normal.eq_bot_or_eq_top J with hbot | htop
-  · exact CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJx hbot
+  · exact GLTheoremB.MovingAround.glaPComponent_ne_bot' hJx hbot
   have hcomp := genCompQuasiOn_holds' S2019.S2019ExcCoreIdx p T d h hd x (hP.2 x hx) hx1 J hJx
   apply hx1
   ext t

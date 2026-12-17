@@ -140,7 +140,7 @@ theorem toralNormalD3_of_nodes {u : ℕ} (c : TCtx3 .POmegaPlus (u + 3 + 4) Ω K
       (by fr_idx3)
   have hmemz : ∀ a (h : a < u + 3 + 4), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < u + 3 + 4), 2 ≤ a →
       ∃ b, ∃ hb : b < u + 3 + 4, 2 ≤ b ∧ DNodes3.Adj (⟨a, h⟩ : Fin (u + 3 + 4)) ⟨b, hb⟩ := by
     intro a h ha
@@ -206,7 +206,7 @@ theorem toralNormalD3_of_nodes {u : ℕ} (c : TCtx3 .POmegaPlus (u + 3 + 4) Ω K
       (by fr_idx3)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map (locAut hΩ.conjInvariant htz).toMonoidHom =
       locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]

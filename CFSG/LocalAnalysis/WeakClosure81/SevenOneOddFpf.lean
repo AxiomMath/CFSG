@@ -32,7 +32,7 @@ theorem mem_of_odd_of_mem_or_mul_mem_normalizer {X D : Subgroup G} {a : G} (ha2 
     have hx2 : x ^ 2 ∈ D := by
       rw [hx2eq]
       exact D.mul_mem hconj haxD
-    exact CFSG.Quasithin.B2F.mem_of_odd_orderOf_of_pow_mem hodd (k := 1) (by simpa using hx2)
+    exact mem_of_pow_two_mem hodd (n := 1) (by simpa using hx2)
 
 theorem eq_one_of_commute_of_odd_of_mQuot_eq_one {A : Subgroup G} (hAel : IsElemAbelian 2 A)
     (hTI : IsTI A) {h : G} (hU : nVSub A h ≠ ⊥) (hU1 : E3.mQuot A (nVSub A h) = 1)
@@ -40,7 +40,7 @@ theorem eq_one_of_commute_of_odd_of_mQuot_eq_one {A : Subgroup G} (hAel : IsElem
     {x : G} (hx : x ∈ A ⊔ conjSubgroup A h) (hxo : Odd (orderOf x)) (hx1 : x ≠ 1)
     {b : G} (hb : b ∈ nVSub A h ⊔ bSub A h) (hxb : x * b = b * x) : b = 1 := by
   classical
-  have hA2 : IsPGroup 2 A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAel
   have hne : nVSub A h ≠ A := by
     intro hEq
     rw [hEq, E3.mQuot_self] at hU1
@@ -53,8 +53,8 @@ theorem eq_one_of_commute_of_odd_of_mQuot_eq_one {A : Subgroup G} (hAel : IsElem
       (nVSub A h) (bSub A h) M := prop24Setup hAel hTI hU hne
   have hBidx : (bSub A h).relIndex (conjSubgroup A h) = 2 := by
     rw [S.relIndex_Lb, hUidx]
-  obtain ⟨a, haA, haU⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne inf_le_left hne)
-  obtain ⟨a', ha'Ah, ha'B⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, haA, haU⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne inf_le_left hne)
+  obtain ⟨a', ha'Ah, ha'B⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hrX : a * a' ∈ A ⊔ conjSubgroup A h :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_left haA) (Subgroup.mem_sup_right ha'Ah)
   have hrodd : Odd (orderOf (a * a')) := S.odd_orderOf_mul haA haU ha'Ah ha'B
@@ -247,7 +247,7 @@ theorem eq_one_of_commute_of_odd_of_mQuot_eq_one {A : Subgroup G} (hAel : IsElem
   have hy0 : r ^ j * y * (r ^ j)⁻¹ ∈ M :=
     (Subgroup.mem_normalizer_iff.mp hrjN y).mp hy
   obtain ⟨y', hy', hpow⟩ :=
-    CFSG.Quasithin.B2F.exists_pow_mul_mem (I := M) hy0 hrjN e
+    GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow (C := M) hy0 hrjN e
   have hrie : (r ^ j) ^ e = r := by
     rw [← pow_mul, pow_eq_pow_mod (j * e) (pow_orderOf_eq_one r), he, pow_one]
   have hxe : x ^ e = r * (r⁻¹ * y' * r) := by

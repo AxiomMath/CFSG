@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBSylFact
 public import CFSG.YGroups.Y443.Tri.Finiteness
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -74,20 +75,6 @@ theorem three_pow_twenty_dvd (h : SylFact) : 3 ^ 20 ∣ Nat.card tbL := by
     exact Subgroup.card_dvd_of_le (sylS_le_range h)
   rw [card_tbL_eq, show 20 = 13 + 7 by norm_num, pow_add]
   exact Nat.mul_dvd_mul three_pow_13_dvd_ker h7
-
-theorem exists_conj_mem_sylow_three' {H : Type*} [Group H] [Finite H] (P : Sylow 3 H) {s : H}
-    (hs : orderOf s = 3) : ∃ g : H, g * s * g⁻¹ ∈ (P : Subgroup H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hsP : IsPGroup 3 (Subgroup.zpowers s) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs, pow_one])
-  obtain ⟨R, hR⟩ := hsP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H R P
-  refine ⟨g, ?_⟩
-  have h1 : s ∈ (R : Subgroup H) := hR (Subgroup.mem_zpowers s)
-  have h2 := Subgroup.smul_mem_pointwise_smul s (MulAut.conj g) (R : Subgroup H) h1
-  have h3 : ((g • R : Sylow 3 H) : Subgroup H) = MulAut.conj g • (R : Subgroup H) := rfl
-  rw [← h3, hg] at h2
-  simpa [MulAut.smul_def] using h2
 
 theorem factorization_range (h : SylFact) :
     (Nat.card rhoL.range).factorization 3 = 7 := by

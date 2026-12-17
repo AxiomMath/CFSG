@@ -15,6 +15,7 @@ import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -51,7 +52,7 @@ theorem not_dvd_natCard_commutator_of_sup_eq [Finite G] {p : ℕ} (hp : p.Prime)
   rw [← natCard_commutator_subtype T]
   refine not_dvd_natCard_commutator hp (D := D.subgroupOf T) (J := J.subgroupOf T) ?_ ?_ ?_
   · rw [← Subgroup.subgroupOf_sup hDT hJT, hsup, Subgroup.subgroupOf_self]
-  · rwa [natCard_subgroupOf_of_le hDT]
+  · rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hDT]
   · rwa [natCard_commutator_subgroupOf hJT]
 
 theorem exists_map_conj_le_of_isHallPiSubgroup [Finite G] {π : Set ℕ} {K : Subgroup G}

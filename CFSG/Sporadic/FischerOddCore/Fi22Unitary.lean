@@ -2,9 +2,11 @@ module
 
 public import CFSG.Sporadic.FischerOddCore.Basic
 public import CFSG.Sporadic.FischerOddCore.Fi22Ext
-public import CFSG.Sporadic.FischerOddCore.Fi22UnitaryCheck
 public import CFSG.Monster.B.Fischer.Fi22Centralizer
 public import CFSG.Sporadic.Fi22.LocalType
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Sporadic.Fi22.Ext2073
+public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckBase
 
 public noncomputable section
 
@@ -33,7 +35,7 @@ theorem orderOf_fi22Ya :
 
 theorem card_centralizer_fi22Ya :
     Nat.card (Subgroup.centralizer ({fi22Ya} : Set fi22P)) = 18393661440 := by
-  rw [fi22Ya, card_centralizer_mulEquiv, ← CFSG.Sporadic.Fi22.card_Ca]
+  rw [fi22Ya, card_centralizer_equiv, ← CFSG.Sporadic.Fi22.card_Ca]
 
 theorem oddCore_centralizer_a :
     CFSG.oddCore (Subgroup.centralizer ({CFSG.Sporadic.Fi22.a} : Set CFSG.Sporadic.Fi22.J)) = ⊥ :=
@@ -50,7 +52,7 @@ theorem isConj_fi22OuterZP_fi22Ya :
   rcases fi22P_involution_isConj fi22Ya orderOf_fi22Ya with h | ⟨i, hi⟩
   · exact h
   · exfalso
-    have hc := card_centralizer_of_isConj hi
+    have hc := fi_card_centralizer_of_isConj hi
     rw [card_centralizer_fi22Ya] at hc
     fin_cases i
     · have := card_centralizer_x₁
@@ -75,7 +77,7 @@ theorem oddCore_centralizer_fi22OuterZP :
 
 theorem fi22ExtRep_two :
     fi22ExtRep 2 = fi22OuterZ :=
-  eq_of_eqA (rep_fi22ExtPerm (L := 23) (by norm_num)) rep_fi22OuterZ fi22Unitary_check
+  eq_of_eqA (rep_fi22ExtPerm (L := 23) (by norm_num)) rep_fi22OuterZ CertificateChecks.KernelSpor.Fi22E2073.facts
 
 theorem CTUC_Fi22_unitary_involution_centralizer_odd_core_trivial :
     fi22ExtRep 2 = fi22OuterZ ∧

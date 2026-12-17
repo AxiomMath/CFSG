@@ -103,21 +103,10 @@ theorem words_ok : (extWordsOK 2 derivD && extWordsOK 2 localRec.dStrongDerivati
     centerIdxR.length == 32 && centerIdxR.getD 0 0 == 0) = true := by
   decide +kernel
 
-theorem V_size' : co2PackedVecs.size = 2300 := V_size
-
 theorem eqA_rep {a b : Array ℕ} {X X' Y Y' : ℕ} (ha : Rep 22 co2PackedVecs a X X')
     (hb : Rep 22 co2PackedVecs b Y Y') : eqA 2300 a b = Nat.beq (md X) (md Y) := by
-  rw [ha.1, hb.1, ← V_size, eqA_permOfMat_mod spans ha.2.1 hb.2.1, md, md, P484_eq]
+  rw [ha.1, hb.1, ← CertificateChecks.KernelSpor.Co2Faith.size_ok, eqA_permOfMat_mod spans ha.2.1 hb.2.1, md, md, P484_eq]
   rfl
-
-theorem allInv_of {A : Array (Array ℕ)} {T : List (ℕ × ℕ)} (hT : RepT 22 co2PackedVecs A T) :
-    allInv A = true := by
-  unfold allInv
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro j hj
-  have h := hT.2 j (by rw [← hT.1]; exact hj)
-  rw [h.1, ← V_size, invCand_permOfMat good.hd good.nodup good.lt h.2]
-  exact isInvA_permOfMat good.hd good.nodup good.lt h.2
 
 theorem dRepL : RepT 22 co2PackedVecs dArrs dTL := by
   refine ⟨by rw [dRep.1, d_len]; rfl, fun k hk => ?_⟩
@@ -173,19 +162,6 @@ theorem extP_length (T : List (ℕ × ℕ)) (ds : List (List ℤ)) :
     rw [List.foldl_cons, ih]
     simp
     omega
-
-theorem all_congr' {α : Type} {l : List α} {f g : α → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.all_cons, List.all_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem allLt_congr' {n : ℕ} {f g : ℕ → Bool} (h : ∀ i < n, f i = g i) : allLt n f = allN n g := by
-  rw [Bool.eq_iff_iff, CFSG.Monster.B.Co2.allLt_iff]
-  exact ⟨fun hf => CFSG.KS.Raw.allN_of_forall fun i hi => by rw [← h i hi]; exact hf i hi,
-    fun hg i hi => by rw [h i hi]; exact allN_spec hg i hi⟩
 
 theorem wfacts : extOK 2 derivD = true ∧ extOK 2 localRec.dStrongDerivations = true ∧
     kerData.fixedIdx = [6, 7, 8] ∧ kerData.addWords = [addW] ∧

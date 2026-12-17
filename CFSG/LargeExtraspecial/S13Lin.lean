@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -9,11 +11,6 @@ namespace CFSG.LargeExtraspecial.S13
 open Module CFSG.RankThree.OrthogonalInvolutions
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem zmod2_neg_eq (x : V) : -x = x := by
-  have h : (2 : ZMod 2) • x = 0 := by rw [show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  rw [two_smul] at h
-  exact neg_eq_of_add_eq_zero_left h
 
 theorem fix_of_fix_sq {k : V ≃ₗ[ZMod 2] V} (hk3 : k ^ 3 = 1) {v : V} (hv : k (k v) = v) :
     k v = v := by
@@ -56,7 +53,7 @@ theorem commSpace_le_fixSpace {τ : V ≃ₗ[ZMod 2] V} (hττ : τ * τ = 1) :
   have h : τ (τ v) = v := by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) hττ
     simpa [mul_apply_eq_comp] using this
-  rw [h, ← neg_sub, zmod2_neg_eq]
+  rw [h, ← neg_sub, neg_eq_self']
 
 variable [FiniteDimensional (ZMod 2) V]
 

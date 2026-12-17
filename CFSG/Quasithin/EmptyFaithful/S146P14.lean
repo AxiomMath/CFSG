@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146P4
 public import CFSG.Quasithin.EmptyFaithful.S146P8
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -80,16 +86,6 @@ section Quotient
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem commutator_le_of_normalizes_P14 {U X : Subgroup G} (hXU : ∀ g ∈ X, ∀ u ∈ U, g * u * g⁻¹ ∈ U) :
-    ⁅U, X⁆ ≤ U := by
-  refine Subgroup.commutator_le.mpr fun u hu g hg => ?_
-  have e : ⁅u, g⁆ = u * (g * u⁻¹ * g⁻¹) := by
-    rw [commutatorElement_def]
-    group
-  rw [e]
-  exact U.mul_mem hu (hXU g hg u⁻¹ (U.inv_mem hu))
-
 theorem comm_inf_fixed_mod_central_P14 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G₁ Z U X Q : Subgroup G}
     (hZ : ∀ x ∈ G₁, ∀ b ∈ Z, x * b = b * x)
@@ -162,7 +158,7 @@ theorem comm_inf_fixed_mod_central_P14 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact ⟨k, (mem_img Q _).mpr ⟨x ^ p ^ k, by simpa using hk, by simp⟩⟩)
   intro k hkE hk
   have hkG : k ∈ G₁ := by
-    have hle : ⁅U, X⁆ ≤ G₁ := (commutator_le_of_normalizes_P14 hXU).trans hUG
+    have hle : ⁅U, X⁆ ≤ G₁ := (r5gl_commutator_le hXU).trans hUG
     exact hle hkE
   let k₁ : G₁ := ⟨k, hkG⟩
   have hkE' : k₁ ∈ ⁅U.subgroupOf G₁, X.subgroupOf G₁⁆ := by
@@ -347,15 +343,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_commutator_P14 {U X : Subgroup G} {g : G}
-    (hU : g ∈ Subgroup.normalizer (U : Set G)) (hX : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅U, X⁆ : Subgroup G) : Set G) := by
-  have h1 : conjSub g ⁅U, X⁆ = ⁅U, X⁆ := by
-    rw [show conjSub g ⁅U, X⁆ = ⁅conjSub g U, conjSub g X⁆ from Subgroup.map_commutator _ _ _,
-      conjSub_eq_of_mem_normalizer hU, conjSub_eq_of_mem_normalizer hX]
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h1
-
 theorem input14617Mod_proved : Input14617Mod := by
   intro G _ _ T M S H PQ p hred H₀ H₁ H₂ t hdec u hu huZ
   by_contra hcon
@@ -381,7 +368,7 @@ theorem input14617Mod_proved : Input14617Mod := by
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hh) q).mp hq
   have hQU := pCoreOf_fixes_U_mod_Z_P8 S hred
   have hUc : ∀ x ∈ conjClosure (VZ T M) H, ∀ y ∈ conjClosure (VZ T M) H, x * y = y * x :=
-    fun x hx y hy => isElemAbelian_comm hUab hx hy
+    fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
   have hU2 : ∀ x ∈ conjClosure (VZ T M) H, x ^ 2 = 1 := fun x hx => isElemAbelian_pow_eq_one hUab hx
   have hXH₁ : oTwoUpper H₁ ≤ H₁ := oTwoUpper_le H₁
   have hXG : oTwoUpper H₁ ≤ mcOf T := hXH₁.trans (hH₁H.trans hHG)
@@ -422,7 +409,7 @@ theorem input14617Mod_proved : Input14617Mod := by
     have e : (y * cv * y⁻¹ * cv⁻¹)⁻¹ = cv * y * cv⁻¹ * y⁻¹ := by group
     rwa [e] at h1
   have hKU : ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ ≤ conjClosure (VZ T M) H :=
-    commutator_le_of_normalizes_P14 hXU
+    r5gl_commutator_le hXU
   have hZC : quasithinOmegaOneCenter T ≤
       centralizerMod (quasithinOmegaOneCenter T) (conjClosure (VZ T M) H) H₁ := by
     intro z hz
@@ -449,7 +436,7 @@ theorem input14617Mod_proved : Input14617Mod := by
     hHU (hH₀H hh)
   have hH₀N : ∀ h ∈ H₀, h ∈ Subgroup.normalizer (L : Set G) := by
     intro h hh
-    refine mem_normalizer_sup_P (mem_normalizer_commutator_P14 (hH₀U h hh) (hH₀X h hh)) ?_
+    refine mem_normalizer_sup_of_mem (mem_normalizer_commutator_of_mem (hH₀U h hh) (hH₀X h hh)) ?_
     exact le_normalizer_centralizerMod (H := H₀) (fun x hx => hNZ x (hH₀H hx |> hHG))
       (fun x hx => hH₀U x hx) (fun x hx => hdecP.H₀_le_normalizer_H₁ hx) hh
   have hconjv : ∀ h ∈ H, h * v * h⁻¹ ∈ L := by
@@ -504,7 +491,7 @@ theorem input14617Mod_proved : Input14617Mod := by
     have hnorm : ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ ≤ Subgroup.normalizer
         ((centralizerMod (quasithinOmegaOneCenter T) (conjClosure (VZ T M) H) H₁ : Subgroup G) :
           Set G) := by
-      refine S146A.le_normalizer_of_forall_conj_mem fun k hk c hc => ?_
+      refine CFSG.le_normalizer_of_conj fun k hk c hc => ?_
       have hkU := hKU hk
       have hcU : c ∈ conjClosure (VZ T M) H := hc.1
       have e : k * c * k⁻¹ = c := by
@@ -522,7 +509,7 @@ theorem input14617Mod_proved : Input14617Mod := by
     have hczy : c * y * c⁻¹ * y⁻¹ ∈ quasithinOmegaOneCenter T := hc.2.2 y hy
     have hkyk : y * k⁻¹ * y⁻¹ ∈ ⁅conjClosure (VZ T M) H, oTwoUpper H₁⁆ :=
       (Subgroup.mem_normalizer_iff.mp
-        (mem_normalizer_commutator_P14 (hHU hyH) (le_normalizer_oTwoUpper H₁ hy)) k⁻¹).mp
+        (mem_normalizer_commutator_of_mem (hHU hyH) (le_normalizer_oTwoUpper H₁ hy)) k⁻¹).mp
         (Subgroup.inv_mem _ hk)
     have e : ⁅w, y⁆ = k * (c * y * c⁻¹ * y⁻¹) * (y * k⁻¹ * y⁻¹) := by
       rw [← hkc, commutatorElement_def]

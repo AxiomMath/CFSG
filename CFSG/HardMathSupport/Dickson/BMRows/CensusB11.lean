@@ -8,6 +8,8 @@ public import CFSG.Monster.Existence.BabyOrder
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FixedFreeRank
 public import CFSG.Monster.GMS.BabyReduce
 public import CFSG.Monster.GMS.Facts.Section4
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -58,7 +60,7 @@ theorem factorization_card_B_eleven :
   rw [CFSG.Monster.Existence.card_nativeB, CFSG.Open.monsterBabyOrder,
     show (2 ^ 41 * 3 ^ 13 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 * 47 : ℕ) =
       11 * 377707407384220562834325504000000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 section Assembly
@@ -110,14 +112,14 @@ theorem card_centralizer_eleven_B_eq_of
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hyo : orderOf yEleven = 11 := orderOf_eq_prime b11_parts.y_pow b11_parts.y_ne
   obtain ⟨g, k, hyk⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.exists_conj_pow_of_factorization_eq_one
+    exists_conj_pow_of_card
       factorization_card_B_eleven hyo hy
   have hk1 : yEleven ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hyk
     rw [hyk, orderOf_one] at hy
     norm_num at hy
-  rw [hyk, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj_eq,
+  rw [hyk, natCard_centralizer_conj,
     CFSG.HardMathSupport.Timmesfeld.SporadicBalance.centralizer_pow_eq_of_prime hyo hk1]
   exact card_centralizer_yEleven_of hA
 

@@ -52,7 +52,7 @@ theorem componentRoots_image_eq_of_odd_torsion
   have hβj : β ∈ componentRoots χ j := by
     rw [← hj]
     exact ⟨α, hαi, rfl⟩
-  have horth : iform α β = 0 := iform_eq_zero_of_mem_componentRoots' hij hαi hβj
+  have horth : iform α β = 0 := LieType.Chevalley.iform_eq_zero_of_ne_class hij hαi hβj
   have hnorm : iform α α = iform β β := (hρ α α).symm
   have hchk := f4_orthogonal_sameLength_sum_or_double α (mem_rootFinset.2 hαker.1) β
     (mem_rootFinset.2 hβker.1) horth hnorm

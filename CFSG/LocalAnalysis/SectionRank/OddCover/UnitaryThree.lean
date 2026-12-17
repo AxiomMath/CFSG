@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.OddCover.LinearThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -192,23 +193,6 @@ theorem isMulCommutative_of_card_eq_pow_le_two {G : Type*} [Group G] {p : ℕ} [
   · have : IsCyclic G := isCyclic_of_prime_card (p := p) (by rw [h, pow_one])
     infer_instance
   · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq h
-
-theorem conj_mem_closure_pair {x y h : S} (hx : h * x * h⁻¹ ∈ Subgroup.closure ({x, y} : Set S))
-    (hy : h * y * h⁻¹ ∈ Subgroup.closure ({x, y} : Set S)) {g : S}
-    (hg : g ∈ Subgroup.closure ({x, y} : Set S)) :
-    h * g * h⁻¹ ∈ Subgroup.closure ({x, y} : Set S) := by
-  induction hg using Subgroup.closure_induction with
-  | mem q hq =>
-    rcases hq with rfl | rfl
-    · exact hx
-    · exact hy
-  | one => simp
-  | mul q r _ _ hq hr =>
-    rw [show h * (q * r) * h⁻¹ = (h * q * h⁻¹) * (h * r * h⁻¹) by group]
-    exact Subgroup.mul_mem _ hq hr
-  | inv q _ hq =>
-    rw [show h * q⁻¹ * h⁻¹ = (h * q * h⁻¹)⁻¹ by group]
-    exact Subgroup.inv_mem _ hq
 
 theorem commute_of_mem_closure_pair {x y z : S} (hx : Commute z x) (hy : Commute z y) {g : S}
     (hg : g ∈ Subgroup.closure ({x, y} : Set S)) : Commute z g := by
@@ -473,7 +457,7 @@ theorem cubicSylowData_SU [CharP K p] (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ 1)
   refine ⟨x, y, hSU, ⟨Sylow.ofCard Q (by rw [hQcard, hfact]), Sylow.coe_ofCard _ _⟩, hQcard,
     hexp, hxy ▸ hord, hxy ▸ hcen, hxy ▸ hcomm, ?_, ?_, ?_, hxy ▸ hhz⟩
   · have hconj : ∀ g ∈ Q, hSU * g * hSU⁻¹ ∈ Q := fun g hg =>
-      conj_mem_closure_pair (by rw [hhx]; exact Q.inv_mem hxQ) (by rw [hhy]; exact Q.inv_mem hyQ)
+      conj_mem_closure_pair_of_conj_mem (by rw [hhx]; exact Q.inv_mem hxQ) (by rw [hhy]; exact Q.inv_mem hyQ)
         hg
     rw [Subgroup.mem_normalizer_iff]
     intro g

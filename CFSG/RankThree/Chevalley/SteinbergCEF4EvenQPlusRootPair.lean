@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Chevalley.SteinbergCEF4EvenQPlusTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -38,7 +39,7 @@ theorem F4_rootCharStabilizer_le_kernelReflectionGroup
   have hwx : w ∈ charStabilizer x := fun v => by
     have h1 := hw' v
     rw [hax, hax] at h1
-    exact eq_of_pow_val_eq_pow_val hζ h1
+    exact eq_of_pow_val_eq hζ h1
   rw [charStabilizer_eq_closure hp3 x] at hwx
   refine (Subgroup.closure_le _).2 ?_ hwx
   rintro _ ⟨β, hβ, rfl⟩
@@ -52,40 +53,6 @@ end Weyl
 section Transport
 
 variable {G G' : Type*} [Group G] [Group G'] {φ : G →* G'}
-
-theorem map_inf_centralizer_of_injective (hφ : Function.Injective φ) (A : Subgroup G)
-    (S : Set G) :
-    (A ⊓ Subgroup.centralizer S).map φ = A.map φ ⊓ Subgroup.centralizer (φ '' S) := by
-  ext y
-  constructor
-  · rintro ⟨y₀, ⟨hA, hC⟩, rfl⟩
-    refine ⟨⟨y₀, hA, rfl⟩, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 hC s hs]
-  · rintro ⟨⟨y₀, hA, rfl⟩, hC⟩
-    refine ⟨y₀, ⟨hA, Subgroup.mem_centralizer_iff.2 fun s hs => hφ ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.1 hC _ ⟨s, hs, rfl⟩
-
-theorem map_map_center_subtype_of_injective (hφ : Function.Injective φ) (D : Subgroup G) :
-    ((Subgroup.center D).map D.subtype).map φ =
-      (Subgroup.center (D.map φ)).map (D.map φ).subtype := by
-  ext y
-  constructor
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    refine ⟨⟨φ z, ⟨z, z.2, rfl⟩⟩, Subgroup.mem_center_iff.2 fun w => Subtype.ext ?_, rfl⟩
-    obtain ⟨_, ⟨w₀, hw₀, rfl⟩⟩ := w
-    change φ w₀ * φ z = φ z * φ w₀
-    rw [← map_mul, ← map_mul]
-    exact congrArg (fun t : D => φ t) (Subgroup.mem_center_iff.1 hz ⟨w₀, hw₀⟩)
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨_, ⟨w₀, hw₀, rfl⟩⟩ := w
-    refine ⟨w₀, ⟨⟨w₀, hw₀⟩, Subgroup.mem_center_iff.2 fun t => Subtype.ext (hφ ?_), rfl⟩, rfl⟩
-    have h1 := congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨φ t, ⟨t, t.2, rfl⟩⟩)
-    change φ t * φ w₀ = φ w₀ * φ t at h1
-    change φ ((t : G) * w₀) = φ (w₀ * (t : G))
-    rw [map_mul, map_mul]
-    exact h1
 
 end Transport
 

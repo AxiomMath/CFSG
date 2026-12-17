@@ -83,6 +83,6 @@ theorem irgRootPairAut_E6
       have h1 := (CFSG.StandardType.LieKnownR2.Short.ggLongRoot_weylAction_iff (ggU .E6 0 g).D w
         (Pi.single i 1)).2 hlong
       rw [hw] at h1
-      exact ⟨single_mem_roots (D := (ggU .E6 0 g).D) (exactPerm Tag.E6 ε i), Or.inl h1⟩
+      exact ⟨AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := (ggU .E6 0 g).D) (exactPerm Tag.E6 ε i), Or.inl h1⟩
 
 end CFSG.StandardType.RCKRP

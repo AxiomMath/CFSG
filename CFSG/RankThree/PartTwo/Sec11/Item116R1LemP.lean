@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS116
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -71,68 +72,6 @@ theorem lemPc_card_quot_le {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 0 < 
   have h := lemPc_card_closure_le_pow hp _ hcomm hpow'
   rw [hgen, Subgroup.card_top] at h
   exact h.trans (Nat.pow_le_pow_right hp Finset.card_image_le)
-
-theorem lemPc_frattini_eq_bot {Q : Type*} [Group Q] [Finite Q] {p : ℕ} (hp : p.Prime)
-    (hc : ∀ a b : Q, a * b = b * a) (hexp : ∀ x : Q, x ^ p = 1) : frattini Q = ⊥ := by
-  let : CommGroup Q := { ‹Group Q› with mul_comm := hc }
-  have : Finite (Subgroup Q) :=
-    Finite.of_injective (fun H : Subgroup Q => (H : Set Q)) SetLike.coe_injective
-  rw [eq_bot_iff]
-  intro v hv
-  rw [Subgroup.mem_bot]
-  by_contra hv1
-  have hne : (⊥ : Subgroup Q) ∈ {W : Subgroup Q | v ∉ W} := by
-    show v ∉ (⊥ : Subgroup Q)
-    rw [Subgroup.mem_bot]
-    exact hv1
-  obtain ⟨W, hWS, hWmax⟩ :=
-    Set.Finite.exists_maximal (Set.toFinite {W : Subgroup Q | v ∉ W}) ⟨⊥, hne⟩
-  have hvW : v ∉ W := hWS
-  have hmax : ∀ W' : Subgroup Q, W ≤ W' → v ∉ W' → W' = W := fun W' hle hvW' =>
-    le_antisymm (hWmax hvW' hle) hle
-  have hcover : ∀ q : Q, q ∈ W ⊔ Subgroup.zpowers v := by
-    intro q
-    by_cases hq : q ∈ W
-    · exact Subgroup.mem_sup_left hq
-    have hvq : v ∈ W ⊔ Subgroup.zpowers q := by
-      by_contra hvq
-      have heq := hmax (W ⊔ Subgroup.zpowers q) le_sup_left hvq
-      apply hq
-      rw [← heq]
-      exact Subgroup.mem_sup_right (Subgroup.mem_zpowers q)
-    obtain ⟨u, hu, z, hz, huz⟩ := Subgroup.mem_sup.mp hvq
-    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    have hndvd : ¬ ((p : ℤ) ∣ i) := by
-      rintro ⟨k, rfl⟩
-      apply hvW
-      have hqk : q ^ ((p : ℤ) * k) = 1 := by
-        rw [zpow_mul, zpow_natCast, hexp, one_zpow]
-      rw [← huz, hqk, mul_one]
-      exact hu
-    have hprime : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-    have hcop : IsCoprime (p : ℤ) i := (hprime.irreducible.coprime_iff_not_dvd).mpr hndvd
-    obtain ⟨a, b, hab⟩ := hcop
-    have hq' : q = (q ^ i) ^ b := by
-      calc q = q ^ (a * (p : ℤ) + b * i) := by rw [hab, zpow_one]
-        _ = (q ^ (p : ℤ)) ^ a * (q ^ i) ^ b := by rw [zpow_add, zpow_mul', zpow_mul']
-        _ = (q ^ i) ^ b := by rw [zpow_natCast, hexp, one_zpow, one_mul]
-    have hqi : q ^ i = u⁻¹ * v := by rw [← huz, inv_mul_cancel_left]
-    have hu' : u⁻¹ ∈ W ⊔ Subgroup.zpowers v := Subgroup.mem_sup_left (W.inv_mem hu)
-    have hv' : v ∈ W ⊔ Subgroup.zpowers v := Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
-    have hprod : u⁻¹ * v ∈ W ⊔ Subgroup.zpowers v := (W ⊔ Subgroup.zpowers v).mul_mem hu' hv'
-    rw [hq', hqi]
-    exact (W ⊔ Subgroup.zpowers v).zpow_mem hprod b
-  have hcoat : IsCoatom W := by
-    show W ≠ ⊤ ∧ ∀ b : Subgroup Q, W < b → b = ⊤
-    refine ⟨fun htop => hvW (by rw [htop]; exact Subgroup.mem_top v), fun b hWb => ?_⟩
-    have hvb : v ∈ b := by
-      by_contra hvb
-      exact hWb.ne (hmax b hWb.le hvb).symm
-    have hle : W ⊔ Subgroup.zpowers v ≤ b := sup_le hWb.le (Subgroup.zpowers_le.mpr hvb)
-    apply eq_top_iff.mpr
-    intro x _
-    exact hle (hcover x)
-  exact hvW (frattini_le_coatom hcoat hv)
 
 theorem lemPc_mem_frattini {G : Type*} [Group G] (x : G)
     (h : ∀ K : Subgroup G, IsCoatom K → x ∈ K) : x ∈ frattini G := by

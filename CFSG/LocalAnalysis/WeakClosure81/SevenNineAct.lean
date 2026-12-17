@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineCompl
 public import CFSG.LocalAnalysis.WeakClosure81.SevenCommI
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -242,7 +243,7 @@ theorem SevenNineCompl.exists_conj (h : Hyp73 V H E J) {X : Type} [Group X]
     rw [show g' = h₀ * ⟨c, hcK⟩ from rfl, map_mul, hcφ, mul_one, hh₀]
   have hbar : barSub (kSub V H E) φ (conjSubgroup B ((h₀ : G) * c)) =
       conjSubgroup (barSub (kSub V H E) φ B) hb := by
-    rw [show (h₀ : G) * c = (g' : G) from rfl, barSub_conjSubgroup, hg'φ]
+    rw [show (h₀ : G) * c = (g' : G) from rfl, DichCfg.w16q_barSub_conjSubgroup, hg'φ]
   refine ⟨(h₀ : G) * c, hgN_I, hgN_P, ?_, ?_⟩
   · intro heq
     exact hhb_ne (by

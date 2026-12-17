@@ -85,39 +85,6 @@ theorem fz59_crit_core [Finite G] {Z H : Subgroup G} {t x : G} (hZ : Nat.card Z 
   have h3 : 2 ^ 8 ∣ Nat.card S * 3 := Nat.dvd_of_mul_dvd_mul_right (by norm_num) h2
   exact hS8 ((Nat.Coprime.dvd_of_dvd_mul_right (by norm_num) h3))
 
-theorem fz59crit_cell_mem_R (b : Fin 3 → Fin 2 → G) (c : Fz59Cell) :
-    fz59CellElt b c ∈ fz59R b := by
-  obtain ⟨i, k⟩ := c
-  have h0 : b i 0 ∈ fz59R b := Subgroup.subset_closure ⟨(i, 0), rfl⟩
-  have h1 : b i 1 ∈ fz59R b := Subgroup.subset_closure ⟨(i, 1), rfl⟩
-  fin_cases k
-  · exact h0
-  · exact h1
-  · exact (fz59R b).mul_mem h0 h1
-
-theorem fz59crit_cell_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : Fz59Cell) :
-    fz59CellElt b c ^ 2 = b c.1 0 ^ 2 := by
-  obtain ⟨i, k⟩ := c
-  fin_cases k
-  · rfl
-  · exact (hb.quat i).2.1
-  · exact ((hb.quat i).mul_left.2.1).symm
-
-theorem fz59crit_sq_mem_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
-    b i 0 ^ 2 ∈ fz59Z b := by
-  rw [fz59_mem_Z hb]
-  fin_cases i <;> simp
-
-theorem fz59crit_Z_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {w : G} (hw : w ∈ fz59Z b) :
-    w ^ 2 = 1 := by
-  rw [fz59_mem_Z hb] at hw
-  have h4 : ∀ i, (b i 0 ^ 2) ^ 2 = 1 := fun i => by rw [← pow_mul]; exact (hb.quat i).1
-  rcases hw with rfl | rfl | rfl | rfl
-  · simp
-  · exact h4 0
-  · exact h4 1
-  · exact h4 2
-
 theorem fz59_conj_mem_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
     {Φ : normalizer ((fz59R b : Subgroup G) : Set G) →* Equiv.Perm Fz59Cell}
     (hΦ : Fz59CellAction b Φ) (n : normalizer ((fz59R b : Subgroup G) : Set G))
@@ -131,22 +98,15 @@ theorem fz59_conj_mem_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
       rw [conj_pow]
     rw [e1, hn']
     have hxw : Commute (fz59CellElt b (Φ n (i, 0))) w :=
-      (hcomm w hw _ (fz59crit_cell_mem_R b _)).symm
-    rw [hxw.mul_pow, fz59crit_cell_sq hb, fz59crit_Z_sq hb hw, mul_one]
-    exact fz59crit_sq_mem_Z hb _
+      (hcomm w hw _ (fz59u_cell_mem b _)).symm
+    rw [hxw.mul_pow, fz59crit_cell_sq hb, fz59u_Z_sq hb hw, mul_one]
+    exact fz59d_zi_mem hb _
   rw [fz59_mem_Z hb] at hz
   rcases hz with rfl | rfl | rfl | rfl
   · simp
   · exact key 0
   · exact key 1
   · exact key 2
-
-theorem fz59crit_tr_inj {ω ω' : Fin 3 → Fin 3} (h : fz59Tr ω = fz59Tr ω') : ω = ω' := by
-  funext i
-  have h1 : (i, ω i) ∈ fz59Tr ω := by simp [fz59Tr]
-  rw [h] at h1
-  simp [fz59Tr] at h1
-  exact h1.symm
 
 theorem fz59_card_ker {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
     {Φ : normalizer ((fz59R b : Subgroup G) : Set G) →* Equiv.Perm Fz59Cell}
@@ -197,7 +157,7 @@ theorem fz59_crit [Finite G] {t : G} {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows 
   · rintro _ ⟨n, hn, rfl⟩
     have hstab : (fz59Tr ω).image (Φ n) = fz59Tr ω := MulAction.mem_stabilizer_iff.mp hn
     obtain ⟨ω', z', hz', hconj', himg⟩ := fz59_phi_prod hb hΦ n ω
-    have hω' : ω' = ω := fz59crit_tr_inj (by rw [← himg, hstab])
+    have hω' : ω' = ω := fz59u_tr_inj (by rw [← himg, hstab])
     rw [hω'] at hconj'
     refine ⟨z⁻¹ * (z' * ((n : G) * z * (n : G)⁻¹)),
       (fz59Z b).mul_mem ((fz59Z b).inv_mem hz)

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec17.Item171Proof
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,14 +26,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Proof171Steps
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_commutator {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := fun x hx =>
-  mem_normalizer_of_map_conj_eq'' (by
-    rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' (hH hx),
-      map_conj_eq_of_mem_normalizer' (hK hx)])
 
 theorem mem_scriptQZero_of_commQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀) {b : G}
     (hb : b ∈ A) (hb1 : b ≠ 1)
@@ -54,19 +48,19 @@ theorem mem_scriptQZero_of_commQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀)
   have hAc : A ≤ Subgroup.centralizer ({c} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute hx hcA)
   have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-    Late.le_normalizer_inf hAV (hAb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAb.trans Subgroup.le_normalizer)
   have hAzc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hAc.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hAc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hzcW : Subgroup.zpowers c ≤ Subgroup.normalizer (W : Set G) :=
     Subgroup.zpowers_le.mpr (hAW hcA)
   have hPW : P ≤ W := Subgroup.le_normalizer_iff_commutator_le_left.mp hzcW
   have hP2 : IsPGroup 2 P := hV2.to_le (hPW.trans inf_le_left)
-  have hP3 : ¬ 3 ∣ Nat.card P := Proof171.not_three_dvd_of_isPGroup_two hP2
-  have hAP : A ≤ Subgroup.normalizer (P : Set G) := le_normalizer_commutator hAW hAzc
+  have hP3 : ¬ 3 ∣ Nat.card P := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hP2
+  have hAP : A ≤ Subgroup.normalizer (P : Set G) := le_normalizer_commutator_of hAW hAzc
   have hPc : ⁅P, Subgroup.zpowers c⁆ = P :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three
-      (Subgroup.zpowers c) W (Proof171.isPGroup_zpowers_of_pow_three (hD.isElemAbelian.2 c hcA))
-      (Proof171.not_three_dvd_of_isPGroup_two (hV2.to_le inf_le_left)) hzcW
+      (Subgroup.zpowers c) W (isPGroup_three_zpowers (hD.isElemAbelian.2 c hcA))
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hV2.to_le inf_le_left)) hzcW
   have hPA : P = ⁅P, A⁆ := le_antisymm
     (hPc.symm.le.trans (Subgroup.commutator_mono le_rfl (Subgroup.zpowers_le.mpr hcA)))
     (Subgroup.le_normalizer_iff_commutator_le_left.mp hAP)
@@ -75,9 +69,9 @@ theorem mem_scriptQZero_of_commQ (hQ : Step171CommQ) (h : Sec17Std G A c L Y₀)
     intro B hB
     have hV3 : ∀ X : Subgroup G, X ≤ Subgroup.normalizer (Y₀ : Set G) →
         V ⊓ X ≤ pPrimeCoreOf 3 X := fun X hX =>
-      le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf (hX.trans hMV) Subgroup.le_normalizer)
+      le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hX.trans hMV) Subgroup.le_normalizer)
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-          (Proof171.not_three_dvd_of_isPGroup_two (hV2.to_le inf_le_left)))
+          (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hV2.to_le inf_le_left)))
     by_cases hcB : c ∈ B
     ·
       have hCB : Subgroup.centralizer (B : Set G) ≤ Subgroup.normalizer (Y₀ : Set G) :=

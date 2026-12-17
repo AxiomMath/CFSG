@@ -152,7 +152,7 @@ theorem isCompositionFactor_of_normalizer_inf_layer {T : Subgroup Q} (hT : IsSyl
     intro q
     obtain ⟨q, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.layer Q) q
     obtain ⟨k, hk, n, hn, rfl⟩ :=
-      frattini_argument le_top inferInstance (isSylowIn_inf_layer hT) (Subgroup.mem_top q)
+      nineMinimal_frattini_argument le_top inferInstance (isSylowIn_inf_layer hT) (Subgroup.mem_top q)
     refine ⟨⟨n, (Subgroup.mem_inf.mp hn).2⟩, ?_⟩
     change ((n : Q) : Q ⧸ CFSG.layer Q) = ((k * n : Q) : Q ⧸ CFSG.layer Q)
     rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff k).mpr hk, one_mul]
@@ -239,7 +239,7 @@ theorem exists_isComponent_comap_sup_eq_top {K Q : Type} [Group K] [Group Q] [Fi
     rw [hZ, top_inf_eq] at hW
     refine layer_ne_bot_of_solvableRadical_eq_bot hrad hns (le_bot_iff.mp ?_)
     rw [← hrad]
-    exact CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical inferInstance hW
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance hW
   have hSZ : S.map π ≤ normalizer ((S.map π ⊓ CFSG.layer Q : Subgroup Q) : Set Q) := by
     rw [Subgroup.le_normalizer_iff]
     intro s hs x hx
@@ -290,7 +290,7 @@ theorem exists_isComponent_comap_sup_eq_top {K Q : Type} [Group K] [Group Q] [Fi
     rw [eq_top_iff]
     intro q _
     obtain ⟨k, hk, n, hn, rfl⟩ :=
-      frattini_argument le_top inferInstance (isSylowIn_inf_layer hSb) (Subgroup.mem_top q)
+      nineMinimal_frattini_argument le_top inferInstance (isSylowIn_inf_layer hSb) (Subgroup.mem_top q)
     exact Subgroup.mul_mem _ (hEle hk) (hZmap (Subgroup.mem_inf.mp hn).2)
   apply hne
   have h2 := Subgroup.comap_map_eq π (lGen P ⊤ S)

@@ -79,7 +79,7 @@ theorem exists_ne_one_mem_levi_adjDatumE8 (i : Fin (Tag.rank .E8)) :
       (isRoot_single .E8 i))
   refine ⟨u, ?_, fun h => hu1 (Subtype.ext h)⟩
   rw [CFSG.LieType.CurtisTits.levi_singleton]
-  exact mem_sup_left u.2
+  exact Subgroup.mem_sup_left u.2
 
 end Generators
 

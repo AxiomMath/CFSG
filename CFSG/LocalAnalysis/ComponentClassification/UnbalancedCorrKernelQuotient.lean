@@ -51,14 +51,14 @@ theorem isStandardSubgroup_map_of_surjective {F A : Type*} [Group F] [Group A] (
       intro k hk
       refine ⟨g * k * g⁻¹, hKCL ((inferInstance : η.ker.Normal).conj_mem k hk g), ?_⟩
       simp [mul_assoc]
-    rw [← OutcomeLocal.map_conjugate, ← OutcomeLocal.map_inf_of_ker_le hηs hKCL hKg]
+    rw [← GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', ← OutcomeLocal.map_inf_of_ker_le hηs hKCL hKg]
     exact Odd.of_dvd_nat (hodd g hg) (card_map_dvd _ _)
   · rw [hC0]
     apply comap_injective hηs
     rw [hNC, hNL, hnorm]
   · intro g₀ hbot
     obtain ⟨g, rfl⟩ := hηs g₀
-    rw [← OutcomeLocal.map_conjugate, ← map_commutator, Subgroup.map_eq_bot_iff] at hbot
+    rw [← GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', ← map_commutator, Subgroup.map_eq_bot_iff] at hbot
     have hcW : ⁅L, conjugate L g⁆ ≤ W :=
       (commutator_mono hLW (OutcomeLocal.conjugate_le_of_le_normal hLW g)).trans
         (commutator_le_left W W)
@@ -143,7 +143,7 @@ theorem faithful_quotient_facts {F A : Type*} [Group F] [Finite F] [Group A] [Fi
     calc (⨆ g : A, conjugate (L.map η) g) = ⨆ f : F, conjugate (L.map η) (η f) :=
           (hη.iSup_comp _).symm
       _ = ⨆ f : F, (conjugate L f).map η :=
-          iSup_congr fun f => (OutcomeLocal.map_conjugate η L f).symm
+          iSup_congr fun f => (GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate' η L f).symm
       _ = (⨆ f : F, conjugate L f).map η := (Subgroup.map_iSup η _).symm
       _ = W.map η := by rw [hF]
   have hWtA : ⁅W.map η, zpowers (η t)⁆ = W.map η := by

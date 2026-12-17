@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.XFiveLemma
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -139,37 +143,11 @@ section CompleteAut
 
 variable {S : Type*} [Group S]
 
-theorem eq_one_of_forall_commute [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) {z : S}
-    (hz : ∀ s : S, z * s = s * z) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · have : z ∈ Subgroup.center S := Subgroup.mem_center_iff.2 fun g => (hz g).symm
-    rw [h] at this
-    simpa using this
-  · obtain ⟨a, b, hab⟩ := hS
-    have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.1 ha b).symm hab
-
-theorem conj_injective_of_simple [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b h
-  have h' : ∀ x : S, a * x * a⁻¹ = b * x * b⁻¹ := fun x => by
-    simpa [MulAut.conj_apply] using congrArg (fun f : MulAut S => f x) h
-  have : b⁻¹ * a = 1 := eq_one_of_forall_commute hS fun s => by
-    calc b⁻¹ * a * s = b⁻¹ * (a * s * a⁻¹) * a := by group
-      _ = b⁻¹ * (b * s * b⁻¹) * a := by rw [h']
-      _ = s * (b⁻¹ * a) := by group
-  exact (inv_mul_eq_one.1 this).symm
-
-theorem mul_conj_mul_inv (x : MulAut S) (s : S) :
-    x * MulAut.conj s * x⁻¹ = MulAut.conj (x s) := by
-  ext y
-  simp [MulAut.conj_apply]
-
 theorem eq_one_of_commute_conj [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) (f : MulAut S)
     (h : ∀ s : S, f * MulAut.conj s = MulAut.conj s * f) : f = 1 := by
   ext s
   have h1 : MulAut.conj (f s) = MulAut.conj s := by
-    rw [← mul_conj_mul_inv, h s]; group
+    rw [← Fischer.mul_conj_mul_inv, h s]; group
   have := conj_injective_of_simple hS h1
   simpa using this
 
@@ -178,7 +156,7 @@ def innAut (S : Type*) [Group S] : Subgroup (MulAut S) := (MulAut.conj : S →* 
 instance innAut_normal : (innAut S).Normal where
   conj_mem := by
     rintro _ ⟨s, rfl⟩ x
-    exact ⟨x s, (mul_conj_mul_inv x s).symm⟩
+    exact ⟨x s, (Fischer.mul_conj_mul_inv x s).symm⟩
 
 theorem innAut_le_map [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) (φ : MulAut (MulAut S)) :
     innAut S ≤ (innAut S).map (φ : MulAut S →* MulAut S) := by
@@ -264,7 +242,7 @@ theorem mulAut_mulAut_eq_conj [Finite S] [IsSimpleGroup S] (hS : ∃ a b : S, a 
   have hθ : ∀ s : S, θ s = θ0 s := fun s => rfl
   have hinn : ∀ s : S, φ (MulAut.conj s) = θ * MulAut.conj s * θ⁻¹ := by
     intro s
-    rw [mul_conj_mul_inv, hθ, hθ0]
+    rw [Fischer.mul_conj_mul_inv, hθ, hθ0]
   refine ⟨θ, ?_⟩
   ext x : 1
   have hf : θ⁻¹ * φ x * θ = x := by
@@ -276,9 +254,9 @@ theorem mulAut_mulAut_eq_conj [Finite S] [IsSimpleGroup S] (hS : ∃ a b : S, a 
         rw [← hinn s]
         calc φ x * φ (MulAut.conj s) * (φ x)⁻¹ = φ (x * MulAut.conj s * x⁻¹) := by
               simp [map_mul, map_inv]
-          _ = φ (MulAut.conj (x s)) := by rw [mul_conj_mul_inv]
+          _ = φ (MulAut.conj (x s)) := by rw [Fischer.mul_conj_mul_inv]
           _ = θ * MulAut.conj (x s) * θ⁻¹ := hinn _
-          _ = _ := by rw [mul_conj_mul_inv x s]
+          _ = _ := by rw [Fischer.mul_conj_mul_inv x s]
       have e2 : (θ⁻¹ * φ x * θ) * MulAut.conj s * (θ⁻¹ * φ x * θ)⁻¹ =
           x * MulAut.conj s * x⁻¹ := by
         calc (θ⁻¹ * φ x * θ) * MulAut.conj s * (θ⁻¹ * φ x * θ)⁻¹

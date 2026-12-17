@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3319D
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -127,7 +129,7 @@ theorem exists_eq (hD : Data G T M L D α Φ) {w : G} (hw : w ∈ ⁅vPlus L T, 
   have hwV : w ∈ vPlus L T := by
     have hred := Hyp331.vPlus_reduced hD.hyp.toSetup331
     have hLV : L ≤ Subgroup.normalizer (vPlus L T : Set G) := le_sup_left.trans hred.2.2.2.1
-    exact Ch1Sec3.commutator_le_left_of_le_normalizer hLV hw
+    exact comm_le_of_le_normalizer hLV hw
   have : (⟨w, hwV⟩ : ↥(vPlus L T)) ∈ Φ.range := by
     rw [hD.range]
     exact Subgroup.mem_subgroupOf.mpr hw
@@ -199,7 +201,7 @@ theorem inf_centralizer_eq (hD : Data G T M L D α Φ) :
       (inf_le_left.trans (hZC.trans (Subgroup.centralizer_le inf_le_left)))
   have hN : Z ⊓ Subgroup.centralizer (L : Set G) ≤
       Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun z hz =>
-    Ch1Sec3.commutator_le_normalizer (Hyp331.le_normalizer_vPlus L T (hZT hz.1))
+    mem_normalizer_commutator' (Hyp331.le_normalizer_vPlus L T (hZT hz.1))
       (Subgroup.centralizer_le_normalizer _ hz.2)
   have hZ₀le : Z₀ ≤ (Z ⊓ Subgroup.centralizer (L : Set G)) ⊔ (Z₀ ⊓ ⁅vPlus L T, L⁆) := by
     have h1 : Z₀ ≤ ⁅vPlus L T, L⁆ ⊔ (Z ⊓ Subgroup.centralizer (L : Set G)) := by

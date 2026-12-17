@@ -243,7 +243,7 @@ theorem radRigidInner_of_model (e : K ≃* QP.originalSubgroup) (hBT : HoldsTits
   have hT2 : IsPGroup 2 (Tk e) := IsPGroup.of_card (n := 5) (by rw [hTcard]; norm_num)
   have hfact : (6048 : ℕ).factorization 2 = 5 := by
     have h : (6048 : ℕ) = 2 ^ 5 * 189 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 189 by norm_num)]
   have hsyl : Nat.card (Tk e) = 2 ^ (Nat.card K).factorization 2 := by

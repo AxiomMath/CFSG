@@ -60,3 +60,16 @@ theorem sigma_eq_self_iff (z : E) : D.σ z = z ↔ z ∈ (algebraMap K E).range 
 end EvenNormPlane
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.RankThree.PartOne.KFR4.Blk
+open QuadraticMap
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {K : Type} {E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
+
+public theorem N_sigma (D : EvenNormPlane K E) (z : E) : D.N (D.σ z) = D.N z := by
+  apply (algebraMap K E).injective
+  rw [D.algebraMap_N, D.algebraMap_N, D.sigma_sigma, mul_comm]
+
+end CFSG.RankThree.PartOne.KFR4.Blk

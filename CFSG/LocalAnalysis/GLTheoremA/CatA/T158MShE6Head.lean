@@ -51,9 +51,9 @@ theorem not_fgOn_of_innAutDerived (hD4 : D4InnAutDerivedNotFG) {X J : Subgroup G
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hpOdd : Odd 3 := by decide
   have hpow : MI.indAut 3 J b hbN ^ 3 = 1 :=
-    CFSG.LocalAnalysis.GLTheoremA.K155X.l154_indAut_pow_eq_one hbN hb3
+    FP.indAut_pow_eq_one hbN hb3
   have hqJ : CFSG.IsQuasisimple (PQuot 3 J) :=
-    CFSG.LocalAnalysis.GLTheoremA.S172X.isQuasisimple_of_open (isQuasisimple_pQuot_of_glaPComponent hp hJ)
+    Quasithin.B1Red.isQuasisimple_of_open (isQuasisimple_pQuot_of_glaPComponent hp hJ)
   have hinner : MI.indAut 3 J b hbN ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple 3 J) →
       ¬ FGOn 3 b J := fun h =>
     not_fgOn_of_innDiagOn hJ
@@ -164,7 +164,7 @@ theorem t158CompE6_of (hData : T158E6LangData) (hK : T171Sh.ExcKernelCompAction)
         h360 ((Nat.card_congr e.toEquiv).trans h)
       have hmain := hK (τ := Tag.E6) (L := Lf) S Nat.prime_five (by norm_num) Nat.prime_three (by norm_num)
         (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) hT hap
-        (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap) h1
+        (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1
         (fun h => by cases h) i hqs hR360 hyM hyF hyStab
       exact not_fgOn_of_innAutDerived hD4 hP.pcomp hP.chevJ hb3 hP.b_norm (Or.inl (hInn hmain)) hFG
   · rcases hShort Lf 5 S a hT hap h1 i hqs y hyC hyF hyStab hyM with ⟨h18, h3⟩ | h24

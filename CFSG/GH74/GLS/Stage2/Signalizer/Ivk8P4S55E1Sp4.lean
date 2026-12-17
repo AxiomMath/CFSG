@@ -4,8 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1SpAut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Sub
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Tr
-public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1BT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
+public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
 
 public section
 
@@ -82,7 +82,7 @@ theorem e1_sp4 : E1Type FSp4d := by
   have : CharP F r := by
     have := Fintype.ofFinite F
     exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hcard])
-  have hBT : LieType.BorelTits.Holds Y r := holds_of_lieModel hlie (by decide)
+  have hBT : LieType.BorelTits.Holds Y r := LieType.BorelTits.holds_of_lieModel hlie (by decide)
   have hBT' : LieType.BorelTits.Holds (StatedProj (StatedSp 2 F)) r :=
     LieType.BorelTits.Holds.of_mulEquiv e hBT
   exact E1Core.of_mulEquiv e (e1Core_psp4 hr2 hBT') b hb1 hbr hHH E hE hinv

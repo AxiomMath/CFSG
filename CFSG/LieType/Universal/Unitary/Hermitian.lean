@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Unitary.Basic
+import CFSG.Mathlib.Data.Matrix.Basis
 
 public section
 
@@ -10,24 +11,10 @@ open Matrix
 
 variable {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
 
-theorem conjTr_apply (A : Matrix (Fin n) (Fin n) F) (i j : Fin n) :
-    conjTr σ A i j = σ (A j i) := by
-  simp [conjTr]
-
 theorem conjTr_zero : conjTr σ (0 : Matrix (Fin n) (Fin n) F) = 0 := by
   simp [conjTr]
 
-theorem conjTr_smul (c : F) (A : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr]
-
 variable {σ}
-
-theorem conjTr_conjTr (hσ : ∀ c, σ (σ c) = c) (A : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (conjTr σ A) = A := by
-  ext i j
-  simp [conjTr, hσ]
 
 theorem conjTr_vecMulVec (hσ : ∀ c, σ (σ c) = c) (u w : Fin n → F) :
     conjTr σ (vecMulVec u (fun i => σ (w i))) = vecMulVec w (fun i => σ (u i)) := by
@@ -45,18 +32,6 @@ private theorem vecMulVec_basisVec (i j : Fin n) :
     vecMulVec (basisVec (F := F) i) (basisVec (F := F) j) = single i j 1 := by
   simp only [basisVec]
   exact (Matrix.single_eq_single_vecMulVec_single i j).symm
-
-private theorem sum_single_self_apply (B : Matrix (Fin n) (Fin n) F) (a b : Fin n) :
-    (∑ i, single i i (B i i)) a b = if a = b then B a a else 0 := by
-  rw [Matrix.sum_apply]
-  have hsum : (∑ i, single i i (B i i) a b) = single a a (B a a) a b := by
-    apply Finset.sum_eq_single a
-    · intro i _ hia
-      simp [hia]
-    · intro ha
-      exact absurd (Finset.mem_univ a) ha
-  rw [hsum]
-  by_cases hab : a = b <;> simp [hab]
 
 private theorem sum_single_offdiag_apply (B : Matrix (Fin n) (Fin n) F) (a b : Fin n) :
     (∑ p ∈ Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2),
@@ -117,7 +92,7 @@ private theorem eq_sum_of_add_conjTr_eq_zero [CharP F 2]
   ext a b
   have hsum : (∑ i, ∑ j, single i j (B i j)) a b = B a b :=
     congrFun (congrFun (Matrix.sum_sum_single (fun i j => B i j)) a) b
-  rw [hsum, Matrix.add_apply, sum_single_self_apply, sum_single_offdiag_apply]
+  rw [hsum, Matrix.add_apply, sum_single_diag_apply, sum_single_offdiag_apply]
   rcases lt_trichotomy a b with hab | heq | hba
   · rw [ite_eq_right (ne_of_lt hab), ite_eq_left hab, zero_add]
   · subst b

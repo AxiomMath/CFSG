@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.A45Cls.CheckInv
 public import Certificates.Kernel.A45Cls.Checks8
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -19,18 +20,11 @@ local notation "P45" => Equiv.Perm (Fin 45)
 theorem cubeK_iff {P : ℕ} {g : P45} (hP : PRep 45 6 P g) :
     cubeK P = true ↔ g ^ 3 = 1 ∧ g ≠ 1 := by
   unfold cubeK
-  rw [Bool.and_eq_true, isIdK_iff (prep_pcomp hn45 hP (prep_pcomp hn45 hP hP)), Bool.not_eq_true',
+  rw [Bool.and_eq_true, isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hP (prep_pcomp CFSG.KC.Pk442010.hn45' hP hP)), Bool.not_eq_true',
     Bool.eq_false_iff, Ne, isIdK_iff hP, CFSG.KC.OrbFind.pow_three']
-
-theorem tauFix_1152 {m : ℕ} (h : tauFix m = 1152) : m = 13 := by
-  unfold tauFix at h
-  split_ifs at h <;> first | assumption | omega
 
 theorem notb_or_dec {b : Bool} {q : Prop} [Decidable q] (h : b = true → q) :
     (!b || decide q) = true := by
-  cases b <;> simp_all
-
-theorem notb_or {b c : Bool} (h : b = true → c = true) : (!b || c) = true := by
   cases b <;> simp_all
 
 theorem prep_t11r : PRep 45 6 (i7rP 2) (r3 ()) := prep_i7r 2
@@ -143,9 +137,9 @@ theorem t11_k2 :
       (g1 ()) (g2 ()) = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hgi, hcomm⟩ := t11elts
   obtain ⟨⟨hP1, hC1, hc1⟩, ⟨hP2, hC2, hc2⟩⟩ := t11_g
-  have hb := inv_of_isInvK (prep_pcomp hn45 prep_t11g1 prep_t11g2) hgi
-  have e := eqP_sound hcomm (prep_pcomp hn45 (prep_pcomp hn45 (prep_pcomp hn45 prep_t11r prep_t11y)
-    prep_t11r) prep_t11y) (prep_pcomp hn45 (prep_pcomp hn45 prep_t11g1 prep_t11g2) prep_t11z)
+  have hb := inv_of_isInvK (prep_pcomp CFSG.KC.Pk442010.hn45' prep_t11g1 prep_t11g2) hgi
+  have e := eqP_sound hcomm (prep_pcomp CFSG.KC.Pk442010.hn45' (prep_pcomp CFSG.KC.Pk442010.hn45' (prep_pcomp CFSG.KC.Pk442010.hn45' prep_t11r prep_t11y)
+    prep_t11r) prep_t11y) (prep_pcomp CFSG.KC.Pk442010.hn45' (prep_pcomp CFSG.KC.Pk442010.hn45' prep_t11g1 prep_t11g2) prep_t11z)
   have hr := i7_inv (k := 2) (by norm_num)
   have hy := i7_inv (k := 1) (by norm_num)
   have er : (r3 ())⁻¹ = r3 () := inv_eq_of_mul_eq_one_right hr.1
@@ -176,9 +170,9 @@ theorem t11_k3 :
   have h := allN_spec hk i hi
   beta_reduce at h
   have e1 : isInvK 45 6 (T11Z.T i) = true :=
-    (isInvK_iff hn45 hp).2 (orderOf_eq_prime (by rw [sq]; exact hinv.1) hinv.2)
+    (isInvK_iff CFSG.KC.Pk442010.hn45' hp).2 (orderOf_eq_prime (by rw [sq]; exact hinv.1) hinv.2)
   have e2 : Nat.beq (fixK 45 6 (T11Z.T i)) 13 = true := by
-    have h13 := tauFix_1152 ((card_cent_eq hx.1 hinv.1 hinv.2).symm.trans hcard)
+    have h13 := CertificateChecks.KernelA45.fix_of_tauFix ((card_cent_eq hx.1 hinv.1 hinv.2).symm.trans hcard)
     rw [fixK_eq hp, h13]
     rfl
   have e3 : eq22 45 6 (mask 6) t11g1P (T11Z.T i) (T11Z.T i) t11g1P = true :=
@@ -194,7 +188,7 @@ theorem t11_k4 :
   intro a1 ha1
   rw [List.all_eq_true]
   intro a2 ha2
-  apply notb_or
+  apply CFSG.notb_or
   intro hb
   rw [decide_eq_true_eq] at hb
   rw [mem_t11C3] at ha1 ha2
@@ -208,10 +202,10 @@ theorem t11_k4 :
   have h2 := allN_spec h j hj
   beta_reduce at h2
   have e2 : isInvK 45 6 (pcomp 45 6 (mask 6) (T11Z.T i) (T11Z.T j)) = true :=
-    (isInvK_iff hn45 (prep_pcomp hn45 hpi hpj)).2 (orderOf_eq_prime (by rw [sq]; exact hb.1) hb.2)
+    (isInvK_iff CFSG.KC.Pk442010.hn45' (prep_pcomp CFSG.KC.Pk442010.hn45' hpi hpj)).2 (orderOf_eq_prime (by rw [sq]; exact hb.1) hb.2)
   rw [(cubeK_iff hpj).2 ha2.2, e2, Bool.not_true, Bool.false_or, Bool.false_or,
     Bool.and_eq_true] at h2
-  have hpp := prep_pcomp hn45 (prep_pcomp hn45 hpi hpj) prep_t11z
+  have hpp := prep_pcomp CFSG.KC.Pk442010.hn45' (prep_pcomp CFSG.KC.Pk442010.hn45' hpi hpj) prep_t11z
   have hv := inv_of_isInvK hpp h2.1
   have hA : a1 * a2 * zeta0 () ∈ A := mul_mem (mul_mem ha1.1.1 ha2.1.1) (QP45_le_QA45 hP)
   simp only [Bool.and_eq_true, decide_eq_true_eq, cntL_eq]

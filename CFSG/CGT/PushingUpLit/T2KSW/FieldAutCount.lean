@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutFamily
 public import CFSG.CGT.PushingUpLit.T2KSW.FieldAutSemilinear
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,9 +13,6 @@ open scoped commutatorElement
 open Aux
 
 variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ}
-
-theorem relIndex_pos' (H K : Subgroup G) : 0 < H.relIndex K :=
-  Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
 
 theorem cnt_master (hs : Sec4 G L M T n) (hE1 : FooteNonsolvableSimple) {B : Subgroup G}
     (hBT : B ≤ T) (hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hB1 : ¬ B ≤ Rl L T ⊔ Dc L T) :

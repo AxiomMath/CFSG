@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,17 +12,6 @@ open Module
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem add_self_zmod2 (a : ZMod 2) : a + a = 0 := by
-  rcases zmod2_cases a with rfl | rfl <;> decide
-
-omit [Finite V] in
-theorem vadd_self (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 omit [Finite V] in
 theorem symm_of_alt {B : LinearMap.BilinForm (ZMod 2) V} (halt : ∀ v, B v v = 0) (v w : V) :
     B v w = B w v := by
@@ -28,7 +19,7 @@ theorem symm_of_alt {B : LinearMap.BilinForm (ZMod 2) V} (halt : ∀ v, B v v = 
   simp only [map_add, LinearMap.add_apply, halt, zero_add, add_zero] at h
   calc B v w = B v w + (B w v + B v w) := by rw [h, add_zero]
     _ = B w v + (B v w + B v w) := by ring
-    _ = B w v := by rw [add_self_zmod2, add_zero]
+    _ = B w v := by rw [two_add_self, add_zero]
 
 @[expose] noncomputable def sieg (B : LinearMap.BilinForm (ZMod 2) V) (halt : ∀ v, B v v = 0)
     (u w : V) (huw : B u w = 0) : V ≃ₗ[ZMod 2] V :=
@@ -44,7 +35,7 @@ theorem symm_of_alt {B : LinearMap.BilinForm (ZMod 2) V} (halt : ∀ v, B v v = 
       have hwu : B w u = 0 := by rw [symm_of_alt halt]; exact huw
       simp only [LinearMap.coe_mk, AddHom.coe_mk, map_add, map_smul, halt, huw, hwu, add_zero, zero_smul]
       have key : ∀ a b : V, x + a + b + a + b = x := fun a b => by
-        rw [show x + a + b + a + b = x + (a + a) + (b + b) by abel, vadd_self, vadd_self,
+        rw [show x + a + b + a + b = x + (a + a) + (b + b) by abel, add_self_V, add_self_V,
           add_zero, add_zero]
       exact key _ _)
 
@@ -52,8 +43,6 @@ omit [Finite V] in
 theorem sieg_apply (B : LinearMap.BilinForm (ZMod 2) V) (halt : ∀ v, B v v = 0) (u w : V)
     (huw : B u w = 0) (x : V) : sieg B halt u w huw x = x + B x u • w + B x w • u := rfl
 
-
-theorem two_eq_zero_zmod2 : (2 : ZMod 2) = 0 := rfl
 
 omit [Finite V] in
 theorem sieg_mem_orth {B : LinearMap.BilinForm (ZMod 2) V} (halt : ∀ v, B v v = 0)
@@ -66,7 +55,7 @@ theorem sieg_mem_orth {B : LinearMap.BilinForm (ZMod 2) V} (halt : ∀ v, B v v 
   rw [sieg_apply, hqB, hqB, hqs, hqs, hu, hw]
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hwu,
     mul_zero, add_zero]
-  linear_combination (B x u * B x w) * two_eq_zero_zmod2
+  linear_combination (B x u * B x w) * zmod_two_two
 
 
 omit [Finite V] in
@@ -110,12 +99,12 @@ theorem g112ConclA2_concl5 (B : LinearMap.BilinForm (ZMod 2) V)
   intro t ht hr hv1 ha2
   set R := LinearMap.range (t.toLinearMap - LinearMap.id) with hR
   have htO : t ∈ orthogonalSubgroupOf q := hle (hH.X_le ht)
-  have hneg : ∀ v : V, -v = v := fun v => neg_eq_of_add_eq_zero_right (vadd_self v)
+  have hneg : ∀ v : V, -v = v := fun v => neg_eq_of_add_eq_zero_right (add_self_V v)
   have hqR : ∀ x ∈ R, q x = 0 := by
     rintro _ ⟨v, rfl⟩
     have h1 : (t.toLinearMap - LinearMap.id : V →ₗ[ZMod 2] V) v = t v + v := by
       simp [sub_eq_add_neg, hneg]
-    rw [h1, hqB, htO v, symm_of_alt halt, ha2, add_zero, add_self_zmod2]
+    rw [h1, hqB, htO v, symm_of_alt halt, ha2, add_zero, two_add_self]
   have hBR : ∀ x ∈ R, ∀ y ∈ R, B x y = 0 := fun x hx y hy => by
     have := hqB x y
     rw [hqR x hx, hqR y hy, hqR _ (R.add_mem hx hy)] at this
@@ -146,11 +135,11 @@ theorem g112ConclA2_concl5 (B : LinearMap.BilinForm (ZMod 2) V)
   have hqu1 : q u1 = 0 := by
     rw [hu1, hqB, hqs, hqR _ hv1, map_smul, symm_of_alt halt y1, hy1a]
     simp only [mul_zero, add_zero, smul_eq_mul, mul_one]
-    exact add_self_zmod2 _
+    exact two_add_self _
   have hqu2 : q u2 = 0 := by
     rw [hu2, hqB, hqs, hqR _ hwR, map_smul, symm_of_alt halt y2, hy2a]
     simp only [mul_zero, add_zero, smul_eq_mul, mul_one]
-    exact add_self_zmod2 _
+    exact two_add_self _
   have hv1u1 : B v₁ u1 = 1 := by simp [hu1, map_add, map_smul, halt, hy1a]
   have hwu1 : B w u1 = 0 := by simp [hu1, map_add, map_smul, hy1b, hBwv]
   have hwu2 : B w u2 = 1 := by simp [hu2, map_add, map_smul, halt, hy2a]
@@ -180,7 +169,7 @@ theorem g112ConclA2_concl5 (B : LinearMap.BilinForm (ZMod 2) V)
   have hg2 : (g * g) v₁ = w := by
     show ρ1 (ρ2 (ρ1 (ρ2 v₁))) = w
     rw [hρ2v, hρ1v, map_add, hρ2v, hρ2w,
-      show v₁ + (w + v₁) = w by rw [add_comm w, ← add_assoc, vadd_self, zero_add], hρ1w]
+      show v₁ + (w + v₁) = w by rw [add_comm w, ← add_assoc, add_self_V, zero_add], hρ1w]
   have hγ : g * g ∈ Γ := by
     have : Finite (V ≃ₗ[ZMod 2] V) :=
       Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))

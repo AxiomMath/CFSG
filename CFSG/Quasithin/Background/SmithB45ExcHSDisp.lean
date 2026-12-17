@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45ExcHSClass
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
 
 public section
 
@@ -25,7 +27,7 @@ theorem hs_two_pow_sixteen
     (h1 : z ≠ 1) : 2 ^ 16 ≤ (fixV (Subgroup.zpowers z)).index := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Finite (NativeSporadic.Carrier .HS) := Finite.of_equiv _ eqv.toEquiv
-  obtain ⟨x, y, -, hx, hy, hz', hzx, hzy, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz', hzx, hzy, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
   let σ : NativeSporadic.Carrier .HS →* MulAut W := L.subtype.comp eqv.symm.toMonoidHom
   have hσ : Function.Injective σ := fun a b hab => eqv.symm.injective (Subtype.ext hab)
   have hG : ¬ 5 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .HS) := by
@@ -43,7 +45,7 @@ theorem hs_two_pow_sixteen
     rw [← hσg, h, map_one]
   have h := two_pow_le_index_of_pow_eq_one (G := NativeSporadic.Carrier .HS) (p := 5)
     (by norm_num) (x := x) (y := y) hx hy hz' hzx hzy hG hW σ hσ hg5 hg1
-  rwa [hσg, orderOf_two_zmod_5] at h
+  rwa [hσg, orderOf_two_zmod_five] at h
 
 omit [Finite W] in
 theorem le_of_two_pow_le_sq {a k : ℕ} (h : 2 ^ (2 * k) ≤ a ^ 2) : 2 ^ k ≤ a := by
@@ -83,7 +85,7 @@ theorem hs_disp_2BD (hW : ∀ w : W, w * w = 1) {L E : Subgroup (MulAut W)}
     · exact hs_cfg1
     · exact hs_cfg3
   have h := ψ.two_pow_le_sq_of_cfg hW (p := 5) (by norm_num) b hg hG₁ hX hY hb hZ hX5 hzx hzy hz1
-  rw [orderOf_two_zmod_5] at h
+  rw [orderOf_two_zmod_five] at h
   exact le_of_two_pow_le_sq (k := 10) h
 
 end Classes

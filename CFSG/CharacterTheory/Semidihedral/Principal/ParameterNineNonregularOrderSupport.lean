@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicFiveInversionFam
 public import CFSG.CharacterTheory.Semidihedral.Principal.OrderOneTwentyFourInvolutionSum
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.SylowColumns.OrderFormula
 public import CFSG.CharacterTheory.BlockBasics.LocalRing
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -14,39 +15,6 @@ namespace CFSG.Semidihedral.Principal
 open CFSG.TwoRankLowerBound.Helpers CFSG.LyonsUnitaryFour
 
 namespace ParameterNineNonregular
-
-theorem extendedCentralizer_le_normalizer_zpowers {G : Type*} [Group G] (x : G) :
-    extendedCentralizer x ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  intro g hg
-  have hy : Subgroup.zpowers (g⁻¹ * x * g) = Subgroup.zpowers x := by
-    rcases (mem_extendedCentralizer x g).mp hg with h | h
-    · rw [h]
-    · rw [h, Subgroup.zpowers_inv]
-  have hconj : ∀ k : ℤ, (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-    intro k
-    have h := conj_zpow (i := k) (a := g⁻¹) (b := x)
-    rwa [inv_inv] at h
-  rw [Subgroup.mem_normalizer_iff'']
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [← hy]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, hconj k⟩
-  · intro hh
-    rw [← hy] at hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    rw [hconj k] at hk
-    refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-    simpa using hk
-
-theorem trace_mul_of_finrank_eq_one {U : Type*} [AddCommGroup U] [Module ℂ U]
-    [FiniteDimensional ℂ U] (h : Module.finrank ℂ U = 1) (f g : Module.End ℂ U) :
-    LinearMap.trace ℂ U (f * g) = LinearMap.trace ℂ U f * LinearMap.trace ℂ U g := by
-  let b := Module.finBasisOfFinrankEq ℂ U h
-  rw [LinearMap.trace_eq_matrix_trace ℂ b, LinearMap.trace_eq_matrix_trace ℂ b,
-    LinearMap.trace_eq_matrix_trace ℂ b, LinearMap.toMatrix_mul]
-  simp [Matrix.trace_fin_one, Matrix.mul_apply]
 
 theorem character_eq_one_of_finrank_eq_one {G : Type*} [Group G] [Group.IsPerfect G]
     {U : Type*} [AddCommGroup U] [Module ℂ U] [FiniteDimensional ℂ U]
@@ -156,7 +124,7 @@ theorem le_card_of_five_sylow_order_one_twenty_normalizer {G : Type} [Group G] [
   have hVH : V ≤ H := hHdef ▸ hVK.trans (Subgroup.centralizer_le_normalizer _)
   have hEH : extendedCentralizer w ≤ H := by
     rw [hHdef, hWw]
-    exact extendedCentralizer_le_normalizer_zpowers w
+    exact LargePrimeTorus.extendedCentralizer_le_normalizer_zpowers w
   obtain ⟨⟨ideal, hmax, h5⟩, hchar⟩ := CFSG.BlockBasics.residue_prime_existence 5 (by norm_num)
   have : ideal.IsMaximal := hmax
   have : CharP (ComplexAlgebraicIntegers ⧸ ideal) 5 := hchar ideal hmax h5

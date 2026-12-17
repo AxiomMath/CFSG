@@ -13,56 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s1715six_preBarSub_conj_mem {D : Data G} {V₀ V : Subgroup G}
-    {hV : IsElemAbelian 2 V} (hMs : D.M ≤ stabTil V₀ V)
-    (Xbar : Subgroup (MulAut (Vtil V₀ V hV)))
-    (hXbar_le : Xbar ≤ Mbar D.M V₀ V hV)
-    (hXbarN : (Xbar.subgroupOf (Mbar D.M V₀ V hV)).Normal) {m x : G} (hm : m ∈ D.M) :
-    x ∈ preBarSub D.M V₀ V hV Xbar ↔
-      m * x * m⁻¹ ∈ preBarSub D.M V₀ V hV Xbar := by
-  have hnorm := (Subgroup.normal_subgroupOf_iff_le_normalizer hXbar_le).1 hXbarN
-  constructor
-  · intro hx
-    obtain ⟨hxM, hxs, hxXbar⟩ := (mem_preBarSub D.M V₀ V hV Xbar).1 hx
-    have hst : m * x * m⁻¹ ∈ stabTil V₀ V :=
-      (stabTil V₀ V).mul_mem ((stabTil V₀ V).mul_mem (hMs hm) hxs)
-        ((stabTil V₀ V).inv_mem (hMs hm))
-    refine (mem_preBarSub D.M V₀ V hV Xbar).2
-      ⟨D.M.mul_mem (D.M.mul_mem hm hxM) (D.M.inv_mem hm), hst, ?_⟩
-    have hact : actTil V₀ V hV ⟨m * x * m⁻¹, hst⟩ =
-        actTil V₀ V hV ⟨m, hMs hm⟩ * actTil V₀ V hV ⟨x, hxs⟩ *
-          (actTil V₀ V hV ⟨m, hMs hm⟩)⁻¹ := by
-      rw [show (⟨m * x * m⁻¹, hst⟩ : stabTil V₀ V) =
-          ⟨m, hMs hm⟩ * ⟨x, hxs⟩ * (⟨m, hMs hm⟩ : stabTil V₀ V)⁻¹ from
-        Subtype.ext (by simp [mul_assoc]), map_mul, map_mul, map_inv]
-    rw [hact]
-    have hmem := Subgroup.mem_normalizer_iff.1
-      (hnorm (actTil_mem_barSub V₀ V hV hm (hMs hm)))
-    exact (hmem (actTil V₀ V hV ⟨x, hxs⟩)).1 hxXbar
-  · intro hx
-    obtain ⟨hxM, hxs, hxXbar⟩ := (mem_preBarSub D.M V₀ V hV Xbar).1 hx
-    have hx_eq : x = m⁻¹ * (m * x * m⁻¹) * m := by group
-    have hxM' : x ∈ D.M := by
-      rw [hx_eq]
-      exact D.M.mul_mem (D.M.mul_mem (D.M.inv_mem hm) hxM) hm
-    have hxs' : x ∈ stabTil V₀ V := by
-      rw [hx_eq]
-      exact (stabTil V₀ V).mul_mem
-        ((stabTil V₀ V).mul_mem ((stabTil V₀ V).inv_mem (hMs hm)) hxs) (hMs hm)
-    refine (mem_preBarSub D.M V₀ V hV Xbar).2 ⟨hxM', hxs', ?_⟩
-    have hmsi : m⁻¹ ∈ stabTil V₀ V := (stabTil V₀ V).inv_mem (hMs hm)
-    have hact : actTil V₀ V hV ⟨x, hxs'⟩ =
-        actTil V₀ V hV ⟨m⁻¹, hmsi⟩ * actTil V₀ V hV ⟨m * x * m⁻¹, hxs⟩ *
-          (actTil V₀ V hV ⟨m⁻¹, hmsi⟩)⁻¹ := by
-      rw [show (⟨x, hxs'⟩ : stabTil V₀ V) =
-          ⟨m⁻¹, hmsi⟩ * ⟨m * x * m⁻¹, hxs⟩ * (⟨m⁻¹, hmsi⟩ : stabTil V₀ V)⁻¹ from
-        Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; group),
-          map_mul, map_mul, map_inv]
-    rw [hact]
-    have hmem := Subgroup.mem_normalizer_iff.1
-      (hnorm (actTil_mem_barSub V₀ V hV (D.M.inv_mem hm) hmsi))
-    exact (hmem (actTil V₀ V hV ⟨m * x * m⁻¹, hxs⟩)).1 hxXbar
-
 theorem s1715six_layer_barImage {D : Data G} {V : Subgroup G} (hV : IsElemAbelian 2 V)
     [((F11.CTilde D.M ⊥ V).subgroupOf D.M).Normal] (hMs : D.M ≤ stabTil ⊥ V)
     {C : Subgroup (MulAut (Vtil ⊥ V hV))} (hCle : C ≤ Mbar D.M ⊥ V hV)
@@ -183,7 +133,7 @@ theorem exists_calC_cover_of_simple_normal (D : Data G) (h127 : R127 D) (h119 : 
     rw [Subgroup.mem_normalizer_iff]
     intro x
     change x ∈ preBarSub D.M ⊥ V hV C ↔ m * x * m⁻¹ ∈ preBarSub D.M ⊥ V hV C
-    exact s1715six_preBarSub_conj_mem hMs C hCle hCn hm
+    exact s16t_l4_preBarSub_conj_mem hMs C hCle hCn hm
   have hlayer : rankThreeLayer (F11.barImage11 D.M ⊥ V X) = F11.barImage11 D.M ⊥ V X :=
     s1715six_layer_barImage hV hMs hCle hqC hX_le hbarX
   obtain ⟨Y, hY, -⟩ := h119 ⊥ V (Hyp125.hyp11 h127 h) X hCX hX_le hlayer
@@ -197,7 +147,7 @@ theorem exists_calC_cover_of_simple_normal (D : Data G) (h127 : R127 D) (h119 : 
   have hYXsub : CFSG.Open.IsSubnormal Y X :=
     A3.subnormal_of_normal hYX ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hYN)
   have hXMsub : CFSG.Open.IsSubnormal X D.M := A3.subnormal_of_normal hX_le hXnormal
-  have hYMsub : CFSG.Open.IsSubnormal Y D.M := A3.subnormal_trans hYXsub hXMsub
+  have hYMsub : CFSG.Open.IsSubnormal Y D.M := GLTheoremA.I142N.isSubnormal_trans' hYXsub hXMsub
   have hbarY : barSub ⊥ V hV Y = C := by
     obtain ⟨e, he⟩ := s15_Three_barImage_equiv (D := D) (V₀ := ⊥) (V := V) hV hMs
     have hsub : (barSub ⊥ V hV Y).subgroupOf (Mbar D.M ⊥ V hV) =
@@ -274,7 +224,7 @@ theorem exists_calC_cover_of_simple_normal (D : Data G) (h127 : R127 D) (h119 : 
         rw [hψ y]
     calc barSub ⊥ V hV K = C'.map ψ := h1
       _ = C := hC'map
-  have hKMsub : CFSG.Open.IsSubnormal K D.M := A3.subnormal_trans hKs hYMsub
+  have hKMsub : CFSG.Open.IsSubnormal K D.M := GLTheoremA.I142N.isSubnormal_trans' hKs hYMsub
   have hKmem : K ∈ calC D.M := ⟨hKMsub, hKperf, hKq⟩
   have hT : CFSG.Open.IsQuasisimple ↥(barSub ⊥ V hV K) := by
     rw [hbarK]

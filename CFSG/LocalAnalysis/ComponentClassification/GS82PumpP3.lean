@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpPSL2NotChev2
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpSq
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP3Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,27 +14,6 @@ namespace CFSG.ComponentClassification.GS82PumpInputs
 
 open CFSG Subgroup CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem mem_normalizer_centralizer {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (A : Set G)) : g ∈ normalizer (centralizer (A : Set G) : Set G) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro h
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hh a ha
-    have ha' : g⁻¹ * a * g ∈ A := (hg (g⁻¹ * a * g)).mpr (by convert ha using 1; group)
-    have := hh _ ha'
-    calc a * (g * h * g⁻¹) = g * ((g⁻¹ * a * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * a * g)) * g⁻¹ := by rw [this]
-      _ = g * h * g⁻¹ * a := by group
-  · intro hh a ha
-    have ha' : g * a * g⁻¹ ∈ A := (hg a).mp ha
-    have := hh _ ha'
-    have h1 : g * a * g⁻¹ * (g * h * g⁻¹) = g * (a * h) * g⁻¹ := by group
-    have h2 : g * h * g⁻¹ * (g * a * g⁻¹) = g * (h * a) * g⁻¹ := by group
-    rw [h1, h2] at this
-    have := congrArg (fun x => g⁻¹ * x * g) this
-    simpa [mul_assoc] using this
 
 theorem eleven_le_of_odd {q : ℕ} (hq : Odd q) (h3 : 3 ≤ q) (h : q ∉ ({3, 5, 7, 9} : Finset ℕ)) :
     11 ≤ q := by
@@ -91,7 +72,7 @@ theorem kgClaim (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoComponentLocation)
         ((QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _))
     have hfix1 : fixedSubgroup (1 : MulAut ↥M) = ⊤ := by
       ext x
-      simp [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff]
+      simp [CatFC.nfdc_mem_fixedSubgroup]
     set T' := T.subgroupOf M with hT'
     have hT'F : T' ≤ fixedSubgroup (1 : MulAut ↥M) := by rw [hfix1]; exact le_top
     have hT'p : IsPComponent 2 (T'.subgroupOf (fixedSubgroup (1 : MulAut ↥M))) := by
@@ -172,7 +153,7 @@ theorem kgClaim (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoComponentLocation)
           _ = c * (b * y) := by group
   set X := M ⊓ centralizer (B₁ : Set H) with hXdef
   have hbX : b ∈ normalizer (X : Set H) :=
-    GSThmB.Pump516.mem_normalizer_inf (hBN hbB) (mem_normalizer_centralizer hbN₁)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBN hbB) (mem_normalizer_centralizer_of_mem hbN₁)
   let β : MulAut ↥X := X.normalizerMonoidHom ⟨b, hbX⟩
   have hβapp : ∀ x : ↥X, ((β x : ↥X) : H) = b * x * b⁻¹ := fun x => rfl
   have hb2c : ∀ x : ↥X, b ^ 2 * x = x * b ^ 2 := fun x =>
@@ -185,7 +166,7 @@ theorem kgClaim (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoComponentLocation)
       _ = x := by rw [← sq, hb2c x]; group
   have hfix : fixedSubgroup β = (M ⊓ centralizer (B : Set H)).subgroupOf X := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, hCB, ← inf_assoc,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, hCB, ← inf_assoc,
       mem_inf, mem_centralizer_singleton_iff]
     constructor
     · intro h
@@ -236,14 +217,6 @@ theorem kgClaim (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoComponentLocation)
   exact ih H hK M hM B₁ (hB.to_le hB₁B) (hB₁B.trans hBN) hB₁card K₁ hK₁X hK₁p r q hr hr2 h11
     g1 g2 g3
 
-theorem card_specialLinearGroup_two {F : Type} [Field F] [Fintype F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
-      Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    show Fintype.card F ^ 2 - Fintype.card F = Fintype.card F * (Fintype.card F - 1) by
-      rw [Nat.mul_sub_one, sq], ← mul_assoc, Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem kgSLTwoInput_of_inputs (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoComponentLocation)
     (hO : LieOrderFormulasInput) :
     KGSLTwoInput := by
@@ -258,7 +231,7 @@ theorem kgSLTwoInput_of_inputs (hleaf : ChevOddPumpLeaf) (hloc : FixedTwoCompone
   have hTY2 := not_inChev2_of_lieModel_psl_two_of_orders hO hr hr2 he hq hTL
   have hk : r ^ e * ((r ^ e) ^ 2 - 1) ∣ Nat.card (↥T ⧸ pPrimeCore 2 ↥T) := by
     obtain ⟨F, _, _, hF, ⟨eSL⟩⟩ := hSL
-    rw [Nat.card_congr eSL.toEquiv, card_specialLinearGroup_two, hF]
+    rw [Nat.card_congr eSL.toEquiv, PSL2Table.card_SL, hF]
   exact kgClaim hleaf hloc (Nat.card B) H hK M hM B hB hBN le_rfl T hT hTp r (r ^ e) hr hr2 h11
     ⟨.PSL, 2, e, hTL⟩ hTY2 hk
 

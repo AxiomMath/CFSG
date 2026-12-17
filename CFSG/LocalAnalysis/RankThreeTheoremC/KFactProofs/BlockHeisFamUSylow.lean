@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -50,21 +51,6 @@ theorem famUDet_val {n q : ℕ} {L : Type} [Field L] (g : ↥(StatedGU n q L)) :
 section Field
 
 variable {L : Type} [Field L] [Finite L] {ℓ f n : ℕ}
-
-theorem famU_field (hL : Nat.card L = (ℓ ^ f) ^ 2) :
-    ∃ f', ℓ ^ f = ringChar L ^ f' ∧ UnitaryFieldData (ringChar L) f' L := by
-  have := Fintype.ofFinite L
-  exact exists_unitaryFieldData L (by rw [Fintype.card_eq_nat_card]; exact hL)
-
-theorem famU_two_le {q : ℕ} (hL : Nat.card L = q ^ 2) : 2 ≤ q := by
-  have h1 : 1 < Nat.card L := Finite.one_lt_card
-  rw [hL] at h1
-  by_contra h
-  have h2 : q ≤ 1 := by omega
-  have h3 : q ^ 2 ≤ 1 := by
-    calc q ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := by norm_num
-  omega
 
 theorem famU_subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n) :
     (StatedSU n (ℓ ^ f) L).subgroupOf (StatedGU n (ℓ ^ f) L) = (famUDet n (ℓ ^ f) L).ker := by
@@ -122,7 +108,7 @@ theorem famU_mem_range_det {q : ℕ} (hq : q ≠ 0) (hn : 1 ≤ n) (c : Lˣ)
 
 theorem famU_card_range_det (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n) :
     Nat.card (famUDet n (ℓ ^ f) L).range = ℓ ^ f + 1 := by
-  have hq2 : 2 ≤ ℓ ^ f := famU_two_le hL
+  have hq2 : 2 ≤ ℓ ^ f := two_le_of_card_sq hL
   have hdvd : ℓ ^ f + 1 ∣ Nat.card L - 1 := by
     rw [hL]
     have h1 : 1 ≤ ℓ ^ f := by omega
@@ -223,7 +209,7 @@ theorem famU_sylow_PSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hℓ : ℓ.Prim
     have hfact : (Nat.card ↥(StatedSU n (ℓ ^ f) L)).factorization p =
         (Nat.card ↥(StatedGU n (ℓ ^ f) L)).factorization p := by
       rw [famU_card_GU hℓ hL hn, Nat.factorization_mul Nat.card_pos.ne' (by omega),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpq1, add_zero]
+        add_apply, Nat.factorization_eq_zero_of_not_dvd hpq1, add_zero]
     exact ⟨HomC p a (n / e'), inferInstance, fun x y => mul_comm x y,
       fun h2 x hx => homC_pth_power hp h2 x hx,
       sylowShape_of_injective (Subgroup.inclusion statedSU_le_statedGU)

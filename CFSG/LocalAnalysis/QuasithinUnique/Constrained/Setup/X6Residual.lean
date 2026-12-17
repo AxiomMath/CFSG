@@ -4,6 +4,10 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,7 +55,7 @@ theorem dInf_map_equiv {G' : Type*} [Group G'] [Finite G] [Finite G'] (e : G ≃
     (M : Subgroup G) : dInf (M.map e.toMonoidHom) = (dInf M).map e.toMonoidHom := by
   apply le_antisymm
   · have h := dInf_map_le e.symm (M.map e.toMonoidHom)
-    rw [map_symm_map] at h
+    rw [map_symm_map_mulEquiv] at h
     have h2 := Subgroup.map_mono (f := e.toMonoidHom) h
     rw [Subgroup.map_map] at h2
     have e1 : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id _ := by ext x; simp
@@ -60,18 +64,6 @@ theorem dInf_map_equiv {G' : Type*} [Group G'] [Finite G] [Finite G'] (e : G ≃
   · exact dInf_map_le e M
 
 end DInf
-
-theorem map_isSolvable_equiv {S S' : Type*} [Group S] [Group S'] (e : S ≃* S') (M : Subgroup S)
-    (hs : Group.IsSolvable ↥M) : Group.IsSolvable ↥(M.map e.toMonoidHom) :=
-  Group.isSolvable_of_isSolvable_injective
-    (f := (Subgroup.equivMapOfInjective M e.toMonoidHom e.injective).symm.toMonoidHom)
-    (Subgroup.equivMapOfInjective M e.toMonoidHom e.injective).symm.injective
-
-theorem isSolvable_of_map_equiv {S S' : Type*} [Group S] [Group S'] (e : S ≃* S')
-    (M : Subgroup S) (hs : Group.IsSolvable ↥(M.map e.toMonoidHom)) : Group.IsSolvable ↥M :=
-  Group.isSolvable_of_isSolvable_injective
-    (f := (Subgroup.equivMapOfInjective M e.toMonoidHom e.injective).toMonoidHom)
-    (Subgroup.equivMapOfInjective M e.toMonoidHom e.injective).injective
 
 section Residual
 
@@ -85,18 +77,18 @@ theorem no_swap_of_odd_order {A B : Subgroup G} (hAB : A ≠ B) (α : MulAut G)
     · exact hB
     · exact absurd (Subgroup.map_injective α.injective (h.trans hB.symm)) hAB
   have h2 : A.map (α * α).toMonoidHom = A := by
-    rw [CFSG.LieType.Chevalley.map_mulAut_mul, h, hBA]
+    rw [map_mul_toMonoidHom, h, hBA]
   have h2n : ∀ n : ℕ, A.map ((α * α) ^ n).toMonoidHom = A := by
     intro n
     induction n with
     | zero => rw [pow_zero]; exact CFSG.LieType.Chevalley.map_mulAut_one A
-    | succ n ih => rw [pow_succ', CFSG.LieType.Chevalley.map_mulAut_mul, ih, h2]
+    | succ n ih => rw [pow_succ', map_mul_toMonoidHom, ih, h2]
   obtain ⟨k, hk⟩ := hodd
   have hpow : α ^ (orderOf α) = 1 := pow_orderOf_eq_one α
   have hm : α ^ orderOf α = α * (α * α) ^ k := by rw [hk, pow_succ', pow_mul, sq]
   have : A.map (α ^ orderOf α).toMonoidHom = A := by
     rw [hpow]; exact CFSG.LieType.Chevalley.map_mulAut_one A
-  rw [hm, CFSG.LieType.Chevalley.map_mulAut_mul, h2n, h] at this
+  rw [hm, map_mul_toMonoidHom, h2n, h] at this
   exact hAB this.symm
 
 variable [Finite G]
@@ -175,10 +167,10 @@ theorem residual_abstract {U : Subgroup G} {P N : Fin 2 → Subgroup G}
     intro h
     apply hMt
     have h2 := congrArg (Subgroup.map α.symm.toMonoidHom) h
-    rw [map_symm_map α M, Subgroup.map_top_of_surjective _ α.symm.surjective] at h2
+    rw [map_symm_map_mulEquiv α M, Subgroup.map_top_of_surjective _ α.symm.surjective] at h2
     exact h2
   have hMαns : ¬ Group.IsSolvable ↥(M.map α.toMonoidHom) := fun hs =>
-    hMns (isSolvable_of_map_equiv α M hs)
+    hMns (isSolvable_map_mulEquiv α M hs)
   obtain ⟨j', hjk', hdMα⟩ := hC2 _ hUα hMαt hMαns
   have hjj : j' = j := ((hjk' j).1 hMα).symm
   rw [← dInf_map_equiv α, hdMα, hjj, ← hdM]
@@ -206,7 +198,7 @@ theorem ResidualOvergroupsAt.map {S S' : Type*} [Group S] [Group S'] [Finite S] 
     fun x y => apply_covBy_apply_iff (MulEquiv.mapSubgroup e)
   have hback : ∀ M' : Subgroup S', ∃ M : Subgroup S, M' = M.map e.toMonoidHom := fun M' =>
     ⟨M'.map e.symm.toMonoidHom, by
-      have := map_symm_map e.symm M'
+      have := map_symm_map_mulEquiv e.symm M'
       simpa using this.symm⟩
   have hmapTop : ∀ M : Subgroup S, M.map e.toMonoidHom = ⊤ ↔ M = ⊤ := fun M => by
     constructor
@@ -282,12 +274,12 @@ theorem ResidualOvergroupsAt.exists_iso_of_isSylow {S S' : Type*} [Group S] [Gro
       rw [Subgroup.map_map]
       rfl
     rw [this, ← hconj]
-    exact map_symm_map (MulAut.conj k) U₀
+    exact map_symm_map_mulEquiv (MulAut.conj k) U₀
   refine ⟨φ, hφU, ?_⟩
   have h1 := h₀.map φ.symm
   have hUU : U₀.map φ.symm.toMonoidHom = U := by
     rw [← hφU]
-    exact map_symm_map φ U
+    exact map_symm_map_mulEquiv φ U
   rwa [hUU] at h1
 
 theorem ResidualOvergroups.of_isSylow {S S' : Type*} [Group S] [Group S'] [Finite S] [Finite S']
@@ -297,31 +289,6 @@ theorem ResidualOvergroups.of_isSylow {S S' : Type*} [Group S] [Group S'] [Finit
   obtain ⟨P₀, hP₀⟩ := h₀
   obtain ⟨φ, -, h⟩ := hP₀.exists_iso_of_isSylow e hU₀ hU
   exact ⟨_, h⟩
-
-theorem commutator_le_of_sup_normalizer {G : Type*} [Group G] {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) :
-    ⁅H ⊔ N, H ⊔ N⁆ ≤ N := by
-  have hconj : ∀ a ∈ H, ∀ m ∈ N, a * m * a⁻¹ ∈ N := fun a ha m hm =>
-    (Subgroup.mem_normalizer_iff.1 (hHN ha) m).1 hm
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right H N hHN] at hx hy
-  obtain ⟨h, hh, n, hn, rfl⟩ := hx
-  obtain ⟨h', hh', n', hn', rfl⟩ := hy
-  have hc : h'⁻¹ * h⁻¹ * h' = h⁻¹ := by
-    calc h'⁻¹ * h⁻¹ * h' = (h * h')⁻¹ * h' := by group
-      _ = (h' * h)⁻¹ * h' := by rw [hcomm h hh h' hh']
-      _ = h⁻¹ := by group
-  have e : ⁅h * n, h' * n'⁆ = (h * n * h⁻¹) * ((h * h') * n' * (h * h')⁻¹) *
-      ((h * h') * n⁻¹ * (h * h')⁻¹) * (h' * n'⁻¹ * h'⁻¹) := by
-    rw [commutatorElement_def]
-    calc h * n * (h' * n') * (h * n)⁻¹ * (h' * n')⁻¹
-        = h * n * h' * n' * n⁻¹ * (h⁻¹ * n'⁻¹ * h'⁻¹) := by group
-      _ = h * n * h' * n' * n⁻¹ * ((h'⁻¹ * h⁻¹ * h') * n'⁻¹ * h'⁻¹) := by rw [hc]
-      _ = _ := by group
-  rw [e]
-  exact mul_mem (mul_mem (mul_mem (hconj h hh n hn) (hconj _ (mul_mem hh hh') n' hn'))
-    (hconj _ (mul_mem hh hh') _ (inv_mem hn))) (hconj h' hh' _ (inv_mem hn'))
 
 section Ambient
 

@@ -185,12 +185,6 @@ theorem ggNSPosPF3C_sh_cube_root_cases {ω ζ : K} (hω : ω ^ 2 + ω + 1 = 0)
     · exact ⟨1, by rw [pow_one]; linear_combination h2⟩
   · exact ⟨2, by linear_combination h⟩
 
-omit [CharP K 2] in
-theorem ggNSPosPF3C_sh_omega_ne_zero {ω : K} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  rw [h] at hω
-  norm_num at hω
-
 end ShearAlg
 
 end CFSG.StandardType

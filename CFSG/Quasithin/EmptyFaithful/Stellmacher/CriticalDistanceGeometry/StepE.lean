@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Klein
 public import CFSG.Quasithin.EmptyFaithful.SzF53MZa
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -93,7 +97,7 @@ theorem tabE_relIndex_le_two {F V Zα Q : Subgroup G} (θ : ↥F →* Equiv.Perm
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, hT, Subgroup.mem_map, Subgroup.mem_inf]
     constructor
     · rintro ⟨-, hv⟩
-      obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup_of_le_normalizer hN _ hv
+      obtain ⟨y, hy, z, hz, hyz⟩ := LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hN _ hv
       refine ⟨⟨y, hZV hy⟩, hy, ?_⟩
       have hzV : z ∈ V := by
         have := V.mul_mem (V.inv_mem (hZV hy)) v.2
@@ -260,14 +264,6 @@ theorem tabE_conjSub_Lv_gen (g : ↥(H ⊔ M)) (d e : Geo H M) :
   unfold Lv
   rw [← conjSub_commutator, ← Zv_smul, ← Qv_smul]
 
-omit [Finite G] in
-theorem tabE_vtype_of_adj_false {δ μ : Geo H M} (h : μ ∈ nbrs δ) (hδ : vtype δ = false) :
-    vtype μ = true := by
-  have := vtype_ne_of_adj (show (graph (H ⊔ M) H M).Adj δ μ from h)
-  cases hμ : vtype μ
-  · exact absurd (hδ.trans hμ.symm) this
-  · rfl
-
 theorem tabE_Vn_comm (hA : F53Amalgam H M S) (hb3 : 3 ≤ bMin H M) {α : Geo H M} (x y : G) (hx : x ∈ Vn α) (hy : y ∈ Vn α) : x * y = y * x := by
   have := (isElemAbelian_Vn hA hb3 α).1.is_comm.comm (⟨x, hx⟩ : ↥(Vn α)) ⟨y, hy⟩
   exact congrArg Subtype.val this
@@ -325,7 +321,7 @@ theorem tabE_claim1_s5 {β' c' : Geo H M} (hβ'n : β' ∈ nbrs α') (hc'n : c' 
       rw [this]
       exact (Zv α' ⊔ Zv c').mul_mem (Subgroup.mem_sup_left hcm) (Subgroup.mem_sup_right hb)
   have hN2 : stab α' ⊓ stab c' ≤ Subgroup.normalizer ((Zv α' ⊔ Zv c' : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer
+    H13.Ch4.CentK.le_normalizer_sup_centKU5
       (inf_le_left.trans (stab_le_normalizer_Zv hA α'))
       (inf_le_right.trans (stab_le_normalizer_Zv hA c'))
   have hN : stab α' ≤ Subgroup.normalizer ((Zv α' ⊔ Zv c' : Subgroup G) : Set G) := by
@@ -365,7 +361,7 @@ theorem tabE_R1 (hvα' : vtype α' = false) {β' c' : Geo H M} (hβ'n : β' ∈ 
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_mono le_rfl hβQ
   have heq : ⁅Zv β, Zv c'⁆ = Lv c' α' :=
-    eq_of_le_of_ne_bot_of_card_eq_two hle
+    eq_of_le_of_card_two hle
       (tabE_card_Lv hA h27 h28 h113a hc hv hcomm hb3 hn hvc' (mem_nbrs_symm' hc'n)) hne
   refine ⟨heq, hne, ?_⟩
   have hinf := tabE_Lv_le_inf hA h27 h28 h113a hc hv hcomm hb3 hn hvc' (mem_nbrs_symm' hc'n)
@@ -394,7 +390,7 @@ theorem tabE_R1 (hvα' : vtype α' = false) {β' c' : Geo H M} (hβ'n : β' ∈ 
   have h1 := tabE_conjSub_Lv_gen g c' α'
   rw [hgγ, smul_eq_of_mem_stab hg, ← heq] at h1
   rw [← h1]
-  exact (conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ (hcen hg))).symm
+  exact (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ (hcen hg))).symm
 
 theorem tabE_Vn_facts (hvα' : vtype α' = false) {β' c' : Geo H M} (hc' : IsCritData α' β' α)
     (hβ'n : β' ∈ nbrs α') (hc'n : c' ∈ nbrs α') (hst : stab α' = Zv α ⊔ (stab α' ⊓ stab c'))
@@ -466,7 +462,7 @@ theorem hss32_odd_false_aux (h113c : Hss113cAt H M) (hodd : Odd (bMin H M)) : Fa
   have hN : Zv α ≤ Subgroup.normalizer (Qv α' : Set G) :=
     hZαα'.trans (le_normalizer_pCoreOf 2 (stab α'))
   have hdec : ∀ x ∈ Vn α ⊓ (Zv α ⊔ Qv α'), ∃ a ∈ Zv α, ∃ q ∈ Qv α', x = a * q := fun x hx =>
-    exists_mul_of_mem_sup_of_le_normalizer hN x (Subgroup.mem_inf.mp hx).2
+    LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes hN x (Subgroup.mem_inf.mp hx).2
   have hH3 : ∃ H0 : Subgroup G, Zv α ≤ H0 ∧ H0 ≤ Vn α ∧ H0.relIndex (Vn α) ≤ 2 ∧
       ⁅H0, Zv α'⁆ ≤ Zv α :=
     ⟨Vn α ⊓ (Zv α ⊔ Qv α'), le_inf hZV le_sup_left, inf_le_left,

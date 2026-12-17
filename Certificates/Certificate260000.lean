@@ -44,6 +44,7 @@ theorem gS_mem (i : Nat) : gS i ∈ heP := by
   rw [e, heP_eq_originalSubgroup, ← heChain_strong_get ⟨i % 9, hk⟩]
   exact RawSchreierDatum.strong_get_mem_originalSubgroup heChain heChain_valid.1 ⟨i % 9, hk⟩
 
+set_option shiftLeft.threshold 131072 in
 theorem sift_of_word {k : Nat} (hk : k < 2048) {v : List (Nat × Bool)}
     (hv : Nat.beq (SY.E k) (wordPK 8330 14 GS GSI v) = true) :
     siftA 8330 (rawLevels 8330 heStrongArrs heBase.toArray) heBase.toArray 0 heSylAl[k]! = true := by

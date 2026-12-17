@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 import CFSG.RankThree.PartOne.S9.Vanishing.Basic
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,7 +73,7 @@ theorem typesOne_prime'
   have hEe : CFSG.Assembly.IsElemAbelian 3 Eb := by
     rw [hEb, hEq]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-      (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L hD.isElemAbelian)
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L hD.isElemAbelian)
   have hpt : ∀ z ∈ Eb, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
     rintro z ⟨y', hy', rfl⟩ hz1
     refine ⟨y', Subgroup.mem_subgroupOf.mp hy', fun hy1 => hz1 ?_, y'.2, rfl⟩
@@ -97,7 +98,7 @@ theorem typesOne_prime'
       congr 1
       exact Subtype.ext hw
   have hZ : Subgroup.center (↥L ⧸ θ) = ⊥ := Sec17.Proof17Res7.center_eq_bot_of_iso le_rfl hp3 hiso
-  have hinj := Sec17.Proof17Res7.conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hφE : Eb.map (MulEquiv.refl (↥L ⧸ θ)).toMonoidHom = Eb := by
     ext x
     simp
@@ -156,7 +157,7 @@ theorem step142TypesL3InnerRest_of_pow
       Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) p 1
   · obtain ⟨p, hp, hp3, hiso⟩ := hpr
     have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-      Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+      Sec18.quasisimple_of_mem_thetaComponentsIn
         (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
     have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
     have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=

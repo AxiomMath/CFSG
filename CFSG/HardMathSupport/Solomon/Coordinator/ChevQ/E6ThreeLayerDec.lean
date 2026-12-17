@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCoreDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -100,7 +101,7 @@ theorem exists_shift_pow (j : ℕ) (hj : j < 3) :
     rw [pow_one]
     exact e6LineFactor_conj i
   · refine ⟨1 + 1, by decide, fun i => ?_⟩
-    rw [pow_two, map_conj_mul_aux, e6LineFactor_conj, e6LineFactor_conj, add_assoc]
+    rw [pow_two, map_conj_mul_eq, e6LineFactor_conj, e6LineFactor_conj, add_assoc]
 
 theorem map_conj_dec (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {m : ModGL Tag.E6 K}
     (hm : m ∈ toralRootGroup Tag.E6 K (e6LineChar ω)) {j : ℕ} {k : Fin 3}
@@ -114,8 +115,8 @@ theorem map_conj_dec (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) {m : ModGL Tag.E6 K}
       e6LineFactor K i :=
     map_rootSpan_of_forall fun α hα =>
       map_conj_rootDiagUnit_rootSubgroup b (isRoot_of_mem_e6LineRoots (Finset.mem_coe.1 hα))
-  rw [map_conj_mul_aux, hd, map_conj_mul_aux, hk]
-  exact map_conj_eq_of_mem_normalizer_aux (e6LineFactor_normalizer h3 h1 _ hm)
+  rw [map_conj_mul_eq, hd, map_conj_mul_eq, hk]
+  exact map_conj_eq_of_mem_normalizer' (e6LineFactor_normalizer h3 h1 _ hm)
 
 theorem exists_dec_of_mem [Finite K] (h3 : ω ^ 3 = 1) (h1 : ω ≠ 1) (hK : 4 ≤ Nat.card K)
     {E : Subgroup (MulAut (adjointGroup Tag.E6 K))} (hE : IsElemAbelian 3 E)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.ModelStar
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Recognition
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -28,9 +30,6 @@ section
 
 variable {G : Type} [Group G] {t : G}
 
-theorem mul_self_of_orderOf_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← sq, ← hx, pow_orderOf_eq_one]
-
 theorem Dt_conj {x y : centralizer ({t} : Set G)} (hx : x ∈ Dt t) : y * x * y⁻¹ ∈ Dt t := by
   refine ⟨hx.1.trans (isConj_iff.2 ⟨(y : G), by simp⟩), fun h => hx.2 ?_⟩
   have hyt : (y : G) * t = t * (y : G) := mem_centralizer_singleton_iff.1 y.2
@@ -43,12 +42,12 @@ theorem Dt_conj {x y : centralizer ({t} : Set G)} (hx : x ∈ Dt t) : y * x * y�
 
 theorem Dt_mul_self (ht : orderOf t = 2) {x : centralizer ({t} : Set G)} (hx : x ∈ Dt t) :
     x * x = 1 :=
-  Subtype.ext (mul_self_of_orderOf_two (orderOf_eq_two_of_isConj ht hx.1))
+  Subtype.ext (mul_self_eq_one_of_orderOf_eq_two (y4aTypes_orderOf ht hx.1))
 
 theorem Dt_ne_one (ht : orderOf t = 2) {x : centralizer ({t} : Set G)} (hx : x ∈ Dt t) :
     x ≠ 1 := by
   intro h
-  have := orderOf_eq_two_of_isConj ht hx.1
+  have := y4aTypes_orderOf ht hx.1
   rw [show (x : G) = 1 from congrArg Subtype.val h, orderOf_one] at this
   exact absurd this (by norm_num)
 

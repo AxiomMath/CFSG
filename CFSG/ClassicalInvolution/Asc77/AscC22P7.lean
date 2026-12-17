@@ -69,9 +69,9 @@ theorem chain_of_alpha (hodd : T7Z.OddCenterClassical) (hq1 : p ^ f % 4 = 1)
     fin_cases i <;> fin_cases j <;> simp [edgeD] at hij ⊢
     · exact hPK
     · obtain ⟨W, hW⟩ := hPK'
-      exact ⟨W, linearBlockStandardPair_symm hW⟩
+      exact ⟨W, Generic.linearBlockStandardPair_symm hW⟩
     · obtain ⟨W, hW⟩ := hP1
-      exact ⟨W, linearBlockStandardPair_symm hW⟩
+      exact ⟨W, Generic.linearBlockStandardPair_symm hW⟩
   · have hH : ∀ k : Fin 4, ![K, conjSub y K₃, K', K₃] k ≤ ⨆ k, ![K, conjSub y K₃, K', K₃] k :=
       fun k => le_iSup (fun k => ![K, conjSub y K₃, K', K₃] k) k
     have hKH : K ≤ ⨆ k, ![K, conjSub y K₃, K', K₃] k := hH 0

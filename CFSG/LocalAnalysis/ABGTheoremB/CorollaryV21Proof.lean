@@ -7,6 +7,10 @@ import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ABGTheoremB.IV7Data
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,37 +24,6 @@ universe u
 section General
 
 variable {G : Type u} [Group G]
-
-private theorem eq_one_of_mem_of_pow_two_pow {O : Subgroup G} (hO : Odd (Nat.card O)) {g : G}
-    (hg : g ∈ O) {k : ℕ} (hk : g ^ (2 ^ k) = 1) : g = 1 := by
-  have hodd : Odd (orderOf g) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hg)
-  have h2 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  exact orderOf_eq_one_iff.mp (((Nat.coprime_two_right.mpr hodd).pow_right k).eq_one_of_dvd h2)
-
-private theorem commutator_mem_centralizer_of_inverts {R : Subgroup G} {a k : G}
-    (ha : ∀ y ∈ R, a * y * a⁻¹ = y⁻¹) (hk : k ∈ Subgroup.normalizer (R : Set G)) :
-    k * a * k⁻¹ * a⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro r hr
-  have hs : k⁻¹ * r * k ∈ R := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hk) r).mp hr
-    simpa using this
-  have h1 : a⁻¹ * r = r⁻¹ * a⁻¹ := by
-    have e := ha r⁻¹ (R.inv_mem hr)
-    rw [inv_inv] at e
-    calc a⁻¹ * r = a⁻¹ * (a * r⁻¹ * a⁻¹) := by rw [e]
-      _ = r⁻¹ * a⁻¹ := by group
-  have h2 : a * (k⁻¹ * r * k)⁻¹ = (k⁻¹ * r * k) * a := by
-    have e := ha (k⁻¹ * r * k)⁻¹ (R.inv_mem hs)
-    rw [inv_inv] at e
-    calc a * (k⁻¹ * r * k)⁻¹ = a * (k⁻¹ * r * k)⁻¹ * a⁻¹ * a := by group
-      _ = (k⁻¹ * r * k) * a := by rw [e]
-  symm
-  calc k * a * k⁻¹ * a⁻¹ * r = k * a * k⁻¹ * (a⁻¹ * r) := by group
-    _ = k * a * k⁻¹ * (r⁻¹ * a⁻¹) := by rw [h1]
-    _ = k * (a * (k⁻¹ * r * k)⁻¹) * k⁻¹ * a⁻¹ := by group
-    _ = k * ((k⁻¹ * r * k) * a) * k⁻¹ * a⁻¹ := by rw [h2]
-    _ = r * (k * a * k⁻¹ * a⁻¹) := by group
 
 private theorem normalizer_le_normalizer_centralizer (O : Subgroup G) :
     Subgroup.normalizer (O : Set G) ≤
@@ -101,7 +74,7 @@ private theorem le_centralizer_of_pCore_eq_bot [Finite G] {K : Subgroup G}
     · have hU := hq q.1.1 (Nat.prime_of_mem_primeFactors q.1.2) hqp
       have huN : u ∈ Subgroup.normalizer
           (((CFSG.pCore q.1.1 K).map K.subtype : Subgroup G) : Set G) :=
-        le_normalizer_map_subtype K (CFSG.pCore q.1.1 K) (hXK hu)
+        le_normalizer_map_subtype' K (CFSG.pCore q.1.1 K) (hXK hu)
       have h := commutator_mem_centralizer hU huN
       apply Subtype.ext
       exact Subgroup.mem_centralizer_iff.mp h (w : G) ⟨w, hw, rfl⟩
@@ -138,34 +111,6 @@ private theorem le_centralizer_of_pCore_eq_bot [Finite G] {K : Subgroup G}
   rw [hc] at hc1'
   calc u * a = u * a * u⁻¹ * a⁻¹ * (a * u) := by group
     _ = a * u := by rw [hc1', one_mul]
-
-private theorem conj_mul_comm_of_commute {a c y : G} (hc : a * c = c * a) (hy : y * a = a * y) :
-    c * y * c⁻¹ * a = a * (c * y * c⁻¹) := by
-  have hc' : c⁻¹ * a * c = a := by rw [mul_assoc, hc]; group
-  calc c * y * c⁻¹ * a = c * y * (c⁻¹ * a * c) * c⁻¹ := by group
-    _ = c * (y * a) * c⁻¹ := by rw [hc']; group
-    _ = c * (a * y) * c⁻¹ := by rw [hy]
-    _ = (c * a) * y * c⁻¹ := by group
-    _ = (a * c) * y * c⁻¹ := by rw [hc]
-    _ = a * (c * y * c⁻¹) := by group
-
-private theorem conj_inv_of_commute {a c y : G} (hc : a * c = c * a) (hy : a * y * a⁻¹ = y⁻¹) :
-    a * (c * y * c⁻¹) * a⁻¹ = (c * y * c⁻¹)⁻¹ := by
-  calc a * (c * y * c⁻¹) * a⁻¹ = (a * c) * y * (a * c)⁻¹ := by group
-    _ = (c * a) * y * (c * a)⁻¹ := by rw [hc]
-    _ = c * (a * y * a⁻¹) * c⁻¹ := by group
-    _ = (c * y * c⁻¹)⁻¹ := by rw [hy]; group
-
-private theorem exists_mem_inf_mul_of_le_sup {L O K : Subgroup G} (hOL : O ≤ L)
-    (hKO : K ≤ Subgroup.normalizer (O : Set G)) (h : L ≤ K ⊔ O) {l : G} (hl : l ∈ L) :
-    ∃ k ∈ K ⊓ L, ∃ a ∈ O, l = k * a := by
-  have hl' : l ∈ ((K ⊔ O : Subgroup G) : Set G) := h hl
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right K O hKO] at hl'
-  obtain ⟨k, hk, a, ha, rfl⟩ := hl'
-  refine ⟨k, ⟨hk, ?_⟩, a, ha, rfl⟩
-  have : k = k * a * a⁻¹ := by group
-  rw [this]
-  exact L.mul_mem hl (L.inv_mem (hOL ha))
 
 end General
 
@@ -224,14 +169,14 @@ private theorem le_normalizer_pb {K : Subgroup (N ⧸ M₀)} (hK : K.Normal) :
     N ≤ Subgroup.normalizer
       (((K.comap (QuotientGroup.mk' M₀)).map N.subtype : Subgroup G) : Set G) :=
   have := hK.comap (QuotientGroup.mk' M₀)
-  le_normalizer_map_subtype N _
+  le_normalizer_map_subtype' N _
 
 private theorem mk'_mem_normalizer_map {X : Subgroup G} (hX : X ≤ N) {n : N}
     (hn : (n : G) ∈ Subgroup.normalizer (X : Set G)) :
     QuotientGroup.mk' M₀ n ∈
       Subgroup.normalizer (((X.subgroupOf N).map (QuotientGroup.mk' M₀) : Subgroup _) : Set _) := by
   have hnM : (n : G) ∈ Subgroup.normalizer ((M₀.map N.subtype : Subgroup G) : Set G) :=
-    le_normalizer_map_subtype N M₀ n.2
+    le_normalizer_map_subtype' N M₀ n.2
   have hnXM : (n : G) ∈ Subgroup.normalizer ((X ⊔ M₀.map N.subtype : Subgroup G) : Set G) :=
     normalizer_inf_normalizer_le_normalizer_sup _ _ ⟨hn, hnM⟩
   rw [Subgroup.mem_normalizer_iff]
@@ -320,7 +265,7 @@ private theorem odd_card_pCoreIn (hσ : σ.IsValid) : Odd (Nat.card (pCoreIn σ.
   exact σ.odd_card_pCore hσ
 
 private theorem pCoreIn_le_ON (hσ : σ.IsValid) : pCoreIn σ.p σ.N ≤ σ.ON :=
-  Subgroup.map_mono (le_oddCore_of_normal CFSG.pCore_normal (σ.odd_card_pCore hσ))
+  Subgroup.map_mono (ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal CFSG.pCore_normal (σ.odd_card_pCore hσ))
 
 omit [Finite G] in
 private theorem pCoreIn_le_N : pCoreIn σ.p σ.N ≤ σ.N := Subgroup.map_subtype_le _
@@ -355,7 +300,7 @@ private theorem eq_one_of_mem_S (hσ : σ.IsValid) {s : σ.N} (hs : (s : G) ∈ 
   rw [σ.mk'_eq_one_iff'] at h1
   obtain ⟨k, hk⟩ := σ.S.isPGroup ⟨s, hs⟩
   have hk' : (s : G) ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  exact Subtype.ext (eq_one_of_mem_of_pow_two_pow (σ.odd_card_pCoreIn hσ) h1 hk')
+  exact Subtype.ext (eq_one_of_mem_odd (σ.odd_card_pCoreIn hσ) h1 hk')
 
 private theorem mem_centerOf_of_mk' (hσ : σ.IsValid) {s : σ.N}
     (hs : (s : G) ∈ (σ.S : Subgroup G)) (h : σ.πN s ∈ centerOf (σ.bar (σ.S : Subgroup G))) :
@@ -566,7 +511,7 @@ private theorem pCore_barON_dichotomy (hσ : σ.IsValid)
   have hle : (CFSG.pCore q (σ.bar σ.ON)).map (σ.bar σ.ON).subtype ≤ σ.bar R := by
     change _ ≤ (R.subgroupOf σ.N).map σ.πN
     rw [← hQ]
-    exact Subgroup.map_mono (CFSG.fitting_pCore_le_sylow Q)
+    exact Subgroup.map_mono (BenderSuzuki.External.hkt_pCore_le_sylow Q)
   rcases σ.dichotomy_bar_of_dichotomy hσ hRd with hcen | hinv
   · exact Or.inl (hle.trans hcen)
   · exact Or.inr fun y hy => hinv y (hle hy)

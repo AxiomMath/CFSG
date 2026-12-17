@@ -28,11 +28,6 @@ theorem rootCentralizer_le (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* 
   rw [Subgroup.mem_centralizer_singleton_iff, ← actualRoot_pow_modulus n (by omega) S e]
   exact (Commute.pow_right (show Commute g _ from hg) _).eq
 
-theorem odd_orderOf_of_mem_centralizerOddCore (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
-    {c : involutionCentralizer n S e} (hc : c ∈ centralizerOddCore n S e) : Odd (orderOf c) :=
-  (CFSG.ComponentClassification.OddCore.odd_card (involutionCentralizer n S e)).of_dvd_nat
-    (Subgroup.orderOf_dvd_natCard _ hc)
-
 theorem mem_centralizerOddCore_of_commute_root (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) (alpha : centralizerFullQuotient n hn S e ≃* Perm (Fin 4))
     (r : involutionCentralizer n S e) (hr : Commute (r : G) (actualRoot S e))
@@ -70,7 +65,7 @@ theorem mem_centralizerOddCore_of_commute_root (n : ℕ) (hn : 2 ≤ n) (S : Syl
       ring
     have hmem : ρN ^ (1 - 2 * k) ∈ centralizerOddCore n S e := by
       rw [← hπker, hsplit, hρa, map_mul, map_zpow, hk, ← zpow_add, add_neg_cancel, zpow_zero]
-    have h1 := odd_orderOf_of_mem_centralizerOddCore n S e hmem
+    have h1 := PrimewiseLayerFieldElimination.odd_orderOf_of_mem_oddCore n S e hmem
     rw [orderOf_odd_power hρord ⟨-k, by ring⟩] at h1
     exact Nat.not_even_iff_odd.mpr h1 ((Nat.even_pow' (by omega)).mpr even_two)
   have hrρ : r * ρN = ρN * r := Subtype.ext hr.eq
@@ -111,7 +106,7 @@ theorem mem_oddCore_rootCentralizer_iff (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     rwa [Subgroup.orderOf_mk]
   · rintro ⟨r, hr, hrc⟩
     rw [← hrc, Subgroup.coe_subtype, Subgroup.orderOf_coe]
-    exact odd_orderOf_of_mem_centralizerOddCore n S e hr
+    exact PrimewiseLayerFieldElimination.odd_orderOf_of_mem_oddCore n S e hr
 
 theorem rootCentralizer_structure (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     (e : S ≃* Wreath (2 ^ n)) (alpha : centralizerFullQuotient n hn S e ≃* Perm (Fin 4)) (y : G)
@@ -157,7 +152,7 @@ theorem rootCentralizer_structure (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G)
     rintro g ⟨⟨⟨r, hr, hrg⟩, -⟩, hgy⟩
     have hgodd : Odd (orderOf g) := by
       rw [← hrg, Subgroup.coe_subtype, Subgroup.orderOf_coe]
-      exact odd_orderOf_of_mem_centralizerOddCore n S e hr
+      exact PrimewiseLayerFieldElimination.odd_orderOf_of_mem_oddCore n S e hr
     have hdvd : orderOf g ∣ 2 ^ (n + 1) := by
       rw [pow_succ, mul_comm, ← hyord]
       exact orderOf_dvd_of_mem_zpowers hgy

@@ -2,17 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.LieType.RootSystem CFSG.LieType.Universal.Spin
-
-private theorem exists_groupEquiv_of_eq {B : Type} {M N : CoxeterMatrix B} (h : M = N) :
-    ∃ φ : M.Group ≃* N.Group, ∀ i, φ (M.simple i) = N.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
 
 theorem ggDk_weylEquiv {ι : Type} {M : CoxeterMatrix ι} {k : ℕ} {σ : Fin k ≃ ι}
     (hM : M = (ggCoxeterMatrixD k).reindex σ) : ∃ φ : M.Group ≃* ggWeylD k,
@@ -21,7 +17,7 @@ theorem ggDk_weylEquiv {ι : Type} {M : CoxeterMatrix ι} {k : ℕ} {σ : Fin k 
     rw [cartanD_eq k]
     exact ggIntCartan_D k
   obtain ⟨ψ, hψ⟩ :=
-    exists_groupEquiv_of_eq (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartanD k) hC).symm
+    ggOrthA_exists_groupEquiv_of_eq (coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartanD k) hC).symm
   subst hM
   refine ⟨((ggCoxeterMatrixD k).reindexGroupEquiv σ).trans ψ, fun a => ?_⟩
   rw [MulEquiv.trans_apply, CoxeterMatrix.reindexGroupEquiv_apply_simple,

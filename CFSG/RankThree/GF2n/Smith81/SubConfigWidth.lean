@@ -17,7 +17,7 @@ variable {G : Type} [Group G]
 theorem pow_two_mul_sub_one_dvd_card_omegaPlus {K : Type} [Field K] [Finite K] [CharP K 2]
     {m i : ℕ} (hm : 3 ≤ m) (hi1 : 1 ≤ i) (him : i ≤ m - 1) :
     Nat.card K ^ (2 * i) - 1 ∣ Nat.card ↥(StatedOmega (StatedQuadPlus m K)) := by
-  have h := card_statedOmega_plus_eq (K := K) hm
+  have h := Stroth80.endgJ_card_plus (K := K) hm
   have hdvd : ((Nat.card K ^ (2 * i) - 1 : ℕ) : ℤ) ∣
       (Nat.card ↥(StatedOmega (StatedQuadPlus m K)) : ℤ) := by
     rw [h, Nat.cast_sub (Nat.one_le_pow _ _ Nat.card_pos)]
@@ -72,7 +72,7 @@ theorem card_subCfgQ_of (hc : Ctx M Q Z B) {w : ℕ}
     nlinarith
   have hQN := Q_le_Nt_of_one_lt hc h1N
   refine ⟨hQN, ?_⟩
-  have h := bar_card_mul_card_of_le (M := H0 M Z) hQN (Nt_le_H0 hc t)
+  have h := Tim37.card_bar_mul_card_of_le (M := H0 M Z) hQN (Nt_le_H0 hc t)
   rw [hN, mul_comm] at h
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
 
@@ -94,7 +94,7 @@ theorem subConfig_width_E4 (hc : Ctx M Q Z B) (h4 : CaseE4 M Q Z B t)
   obtain ⟨hQN, hQ'⟩ := card_subCfgQ_of hc hN17
   refine ⟨hQ', ?_⟩
   obtain ⟨hn, K, _, _, hK, ⟨e⟩⟩ := hR
-  have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans hf)
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hf)
   have hX := CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := K) (n := 4)
     (by norm_num)
   obtain ⟨d, hd, hdvd⟩ := exists_card_quot_dvd_GL hc t hQN hH' hF hX e
@@ -127,7 +127,7 @@ theorem subConfig_width_E5 (hc : Ctx M Q Z B) (h5 : CaseE5 M Q Z B t)
   obtain ⟨hQN, hQ'⟩ := card_subCfgQ_of hc hN33
   refine ⟨hQ', ?_⟩
   obtain ⟨hn, K, _, _, hK, ⟨e⟩⟩ := hR
-  have := Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans hf)
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans hf)
   have hX := CFSG.LieType.Universal.Spin.isPerfect_statedOmega_quadPlus (K := K) (n := 6)
     (by norm_num)
   obtain ⟨d, hd, hdvd⟩ := exists_card_quot_dvd_GL hc t hQN hH' hF hX e

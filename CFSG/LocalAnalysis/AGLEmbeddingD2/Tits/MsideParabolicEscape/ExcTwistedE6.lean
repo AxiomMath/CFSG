@@ -89,7 +89,7 @@ theorem borelQuotient_e6tw (hθ : ∀ c, θ (θ c) = c) (hK4 : 4 ≤ Nat.card k)
   refine
     { ct := twistedDatum_isCTGroupDatum θ hθ (iSup_twistedDatum_rootGroup θ hθ)
       extras := twistedDatum_steinbergExtras θ hθ
-      pGroup := fun β hβ => CFSG.LieType.HighestRoot.isPGroup_twistedE6_rootGroup θ
+      pGroup := fun β hβ => ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup_e6 θ
         (isRoot_of_mem_twistedDatum_roots θ hβ)
       surj := e.symm.surjective.comp ((QuotientGroup.mk'_surjective _).comp hsurj)
       odd := by rw [Nat.card_units]; exact odd_card_sub_one k
@@ -123,7 +123,7 @@ theorem hasSL2Node_e6tw (hθ : ∀ c, θ (θ c) = c) (hK4 : 4 ≤ Nat.card k) :
       CFSG.LieType.HighestRoot.slOrbitHom_lower, rho_neg_single, hρ, twistSign_neg_single,
       Int.cast_one, one_mul]
   have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) k) :=
-    CFSG.AGLEmbedding.ParabPrime.sl2_isSimpleGroup hK4
+    Quasithin.H.Om4.sl2_isSimple hK4
   refine ⟨slOrbitHom θ hθ hab, ?_, hup, hlo⟩
   rw [← MonoidHom.ker_eq_bot_iff]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (slOrbitHom θ hθ hab).ker with
@@ -142,13 +142,5 @@ theorem hasSL2Node_e6tw (hθ : ∀ c, θ (θ c) = c) (hK4 : 4 ≤ Nat.card k) :
       MonoidHom.mem_ker.1 (ht ▸ Subgroup.mem_top _)
     rw [hx1, this]
     exact Subgroup.one_mem _
-
-omit [CharP k 2] in
-theorem involutive_of_card (hk : Nat.card k = q ^ 2) (hθq : ∀ c, θ c = c ^ q) :
-    ∀ c, θ (θ c) = c := by
-  intro c
-  have := Fintype.ofFinite k
-  rw [hθq, hθq, ← pow_mul, ← sq, ← hk, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.Exceptional

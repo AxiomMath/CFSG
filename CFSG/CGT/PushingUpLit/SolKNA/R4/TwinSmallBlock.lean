@@ -25,7 +25,7 @@ theorem twin_false_of_simple {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Su
     (hmax : ∀ M : Subgroup P, M ≤ Subgroup.centralizer ({u} : Set P) → ⁅M, M⁆ = M → M ≤ H)
     (hfix : NoQ8Fix P H) : False := by
   have hK : IsComponentOf H (Subgroup.centralizer ({u} : Set P)) :=
-    isComponentOf_of_normal hHt (FL4.normal_of_perfect_max hHt
+    isComponentOf_of_normal hHt (normal_of_perfect_max hHt
       (Subgroup.isPerfect_iff.mp inferInstance) hmax) FL4.isQuasisimple_of_simple
   exact twin_false_of_model h e htT hu H H hK hK (by rw [sup_idem]; exact hfix)
 
@@ -40,7 +40,7 @@ theorem twin_false_of_block {r n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Sub
       M ≤ β.range)
     (hfix : NoQ8Fix P β.range) : False := by
   set C := Subgroup.centralizer ({u} : Set P) with hC
-  have hnH := FL4.normal_of_perfect_max hHt hHp hmax
+  have hnH := normal_of_perfect_max hHt hHp hmax
   have hle1 : (β.comp (MonoidHom.inl _ _)).range ≤ β.range := by
     rintro _ ⟨a, rfl⟩
     exact ⟨_, rfl⟩

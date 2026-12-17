@@ -122,3 +122,18 @@ theorem card_fiveFixedInG_inf (M : Model p E c) {a b l : Fin 5} (hab : a ≠ b) 
   exact card_fiveFixed_inf M hab hbl hal
 
 end CFSG.RankThree.PartOne.S15K
+
+end
+
+namespace CFSG.RankThree.PartOne.S15K
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartOne.U5K.Pkg
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G} {c : E}
+
+public theorem fiveT_comm (M : Model p E c) (x y : Fin 5) : fiveT M x y = fiveT M y x := by
+  unfold fiveT
+  rw [Equiv.swap_comm]
+
+end CFSG.RankThree.PartOne.S15K

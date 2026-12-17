@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Rot
 public import CFSG.LocalAnalysis.SectionRank.Alternating
 public import CFSG.Quasithin.Background.A3FactsRank
 public import CFSG.Quasithin.Background.A3FactsNumber
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -31,7 +34,7 @@ theorem two_le_pRank_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {K : T
   have hone : ∀ u : H, π u = 1 ↔ (u : GL ι K) ∈ StatedScalars ι K := fun u => by
     change (u : H ⧸ N) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-  refine two_le_pRank_of_gens (x := π ⟨x, hxH⟩) (y := π ⟨y, hyH⟩) ?_ ?_ ?_ ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := π ⟨x, hxH⟩) (y := π ⟨y, hyH⟩) ?_ ?_ ?_ ?_ ?_
   · rw [← map_pow, hone]
     exact hx
   · rw [← map_pow, hone]
@@ -171,27 +174,6 @@ section Families
 
 variable {K : Type} [Field K]
 
-theorem torusDiag_mem_Sp {n : ℕ} {d : Fin n ⊕ Fin n → Kˣ}
-    (hd : ∀ k, (d (Sum.inl k) : K) * (d (Sum.inr k) : K) = 1) : torusDiag d ∈ StatedSp n K := by
-  refine Subgroup.subset_closure ?_
-  show (torusDiag d : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)ᵀ * fromBlocks 0 1 (-1) 0 *
-      (torusDiag d : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = fromBlocks 0 1 (-1) 0
-  rw [coe_torusDiag, diagonal_transpose]
-  ext (a | a) (b | b)
-  · simp [Matrix.diagonal_mul, Matrix.mul_diagonal]
-  · by_cases hab : a = b
-    · subst hab
-      simpa [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₁₂,
-        Matrix.one_apply] using hd a
-    · simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₁₂, hab]
-  · by_cases hab : a = b
-    · subst hab
-      simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₂₁]
-      rw [mul_comm]
-      exact hd a
-    · simp [Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.fromBlocks_apply₂₁, hab]
-  · simp [Matrix.diagonal_mul, Matrix.mul_diagonal]
-
 theorem two_le_pRank_three_of_rotGL {ι : Type} [Fintype ι] [DecidableEq ι] {H : Subgroup (GL ι K)}
     [Finite K] {e : Fin 2 ⊕ Fin 2 → ι} (he : Function.Injective e)
     (hH : ∀ k, rotGL (e (.inl k)) (e (.inr k)) ∈ H) :
@@ -217,7 +199,7 @@ theorem psl_two_le_pRank_three {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 4
 theorem psl_three_two_le_pRank {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 3 ≤ f) [Finite K] :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧
       2 ≤ CFSG.Open.pRank r (⊤ : Subgroup (StatedProj (StatedSL 3 K))) := by
-  obtain ⟨r, hr, hrd, hr3⟩ := exists_prime_dvd_two_pow_sub_one hf
+  obtain ⟨r, hr, hrd, hr3⟩ := exists_prime_dvd_two_pow_sub_one_ne_three hf
   have h8 : 8 ≤ 2 ^ f := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -481,7 +463,7 @@ theorem two_le_pRank_alternating {n : ℕ} (hn : 6 ≤ n) :
   have hp30 : p3 ≠ p0 := fun h => by simp [p0, p3, Fin.ext_iff] at h
   have hp31 : p3 ≠ p1 := fun h => by simp [p1, p3, Fin.ext_iff] at h
   have hp32 : p3 ≠ p2 := fun h => by simp [p2, p3, Fin.ext_iff] at h
-  refine two_le_pRank_of_gens (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
+  refine SectionRank.two_le_pRank_top_of_commute (x := x) (y := y) ?_ ?_ ?_ ?_ ?_
   · apply Subtype.ext
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
     change (swap p0 p1 * swap p0 p2) ^ 3 = 1

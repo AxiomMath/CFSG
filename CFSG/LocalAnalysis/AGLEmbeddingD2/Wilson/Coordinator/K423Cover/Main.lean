@@ -48,7 +48,7 @@ theorem heis_of_tripleCover {H : Type} [Group H] [Finite H] {L : Subgroup H} [L.
     refine ⟨l, l.2, fun x hx => ?_⟩
     have h1 := congrArg (fun σ : MulAut L => ((σ ⟨x, hx⟩ : L) : H)) hl
     simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h1
-    rw [normalizerMonoidHom_apply_coe] at h1
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     exact h1.symm
   have hS27' : ¬ 27 ∣ Nat.card (L ⧸ Subgroup.center L) := by
     rwa [Nat.card_congr e.toEquiv]
@@ -87,7 +87,7 @@ theorem k423CoverFrame_of
   · have : Finite (Blueprint.NativeSporadic.Carrier .M22) :=
       Nat.finite_of_card_ne_zero (by
         show Nat.card Blueprint.NativeSporadic.M22 ≠ 0
-        rw [Census.card_m22_eq]
+        rw [CFSG.Sporadic.Mathieu.card_M22]
         norm_num)
     obtain ⟨hH, hEl, h9⟩ := heis_of_tripleCover hLq hAm hA27 hc3 hAc hinn htc
       (rowFacts_m22 (S := Blueprint.NativeSporadic.Carrier .M22) (MulEquiv.refl _))

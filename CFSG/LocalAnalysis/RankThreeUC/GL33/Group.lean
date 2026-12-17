@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GL33.CodeSound
 public import Certificates.Data.GL33.Check
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -144,10 +145,6 @@ theorem incOK_inj {L : Array ℕ} (h : incOK L = true) {i j : ℕ} (hi : i < L.s
 private theorem size_glArr : (glArr ()).size = (glCodes ()).length := by
   simp [glArr]
 
-private theorem toArray_getElem! {l : List ℕ} {i : ℕ} (hi : i < l.length) :
-    l.toArray[i]! = l[i] := by
-  simp [hi]
-
 private theorem glArr_getElem {i : ℕ} (hi : i < (glCodes ()).length) :
     (glArr ())[i]! = (glCodes ())[i] := by
   unfold glArr
@@ -205,7 +202,7 @@ private theorem pow_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x 
   | zero => intro y hy; simpa using hy
   | succ k ih => intro y hy; rw [pow_succ, ← mul_assoc]; exact hx _ (ih y hy)
 
-private theorem inv_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
+public theorem inv_mem_of_mul_mem (S : Set G) (x : G) (hx : ∀ y ∈ S, y * x ∈ S) :
     ∀ y ∈ S, y * x⁻¹ ∈ S := by
   have hpos : 0 < Nat.card G := Nat.card_pos
   have h1 : x * x ^ (Nat.card G - 1) = 1 := by
@@ -316,3 +313,11 @@ theorem good_minusOneC : Good minusOneC := by
 end CFSG.GL33
 
 end
+
+namespace CFSG.KC.GL33T
+open CFSG.GL33
+
+public theorem good_encode (g : G) : Good (encode (g : Matrix (Fin 3) (Fin 3) (ZMod 3))) :=
+  good_of_mem_glCodes (encode_mem_glCodes g)
+
+end CFSG.KC.GL33T

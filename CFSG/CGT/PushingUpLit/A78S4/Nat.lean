@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78L3.Side
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -214,10 +217,10 @@ theorem κ_conj_congr {x v v' : G}
     (hv : v ∈ V) (hv' : v' ∈ V) (h : D.κ v = D.κ v') :
     D.κ (x * v * x⁻¹) = D.κ (x * v' * x⁻¹) := by
   rw [D.κ_eq_iff hv hv'] at h
-  rw [D.κ_eq_iff (conj_mem_of_mem_normalizer hx.1 hv) (conj_mem_of_mem_normalizer hx.1 hv')]
+  rw [D.κ_eq_iff (conj_mem_of_mem_normalizer' hx.1 hv) (conj_mem_of_mem_normalizer' hx.1 hv')]
   have e : x * v * x⁻¹ * (x * v' * x⁻¹)⁻¹ = x * (v * v'⁻¹) * x⁻¹ := by group
   rw [e]
-  exact conj_mem_of_mem_normalizer hx.2 h
+  exact conj_mem_of_mem_normalizer' hx.2 h
 
 theorem act_κ {x v : G}
     (hx : x ∈ Subgroup.normalizer (V : Set G) ⊓ Subgroup.normalizer (K : Set G)) (hv : v ∈ V) :
@@ -232,8 +235,8 @@ theorem act_add {x : G}
   have e : x * (D.sec w * D.sec w') * x⁻¹ = (x * D.sec w * x⁻¹) * (x * D.sec w' * x⁻¹) := by
     group
   rw [hs, act_κ hx (mul_mem (D.sec_mem w) (D.sec_mem w')), e,
-    D.κ_mul _ (conj_mem_of_mem_normalizer hx.1 (D.sec_mem w)) _
-      (conj_mem_of_mem_normalizer hx.1 (D.sec_mem w'))]
+    D.κ_mul _ (conj_mem_of_mem_normalizer' hx.1 (D.sec_mem w)) _
+      (conj_mem_of_mem_normalizer' hx.1 (D.sec_mem w'))]
   rfl
 
 theorem act_mul {x y : G}
@@ -243,7 +246,7 @@ theorem act_mul {x y : G}
   conv_lhs => rw [← D.κ_sec w]
   conv_rhs => rw [← D.κ_sec w]
   rw [act_κ (mul_mem hx hy) (D.sec_mem w), act_κ hy (D.sec_mem w),
-    act_κ hx (conj_mem_of_mem_normalizer hy.1 (D.sec_mem w))]
+    act_κ hx (conj_mem_of_mem_normalizer' hy.1 (D.sec_mem w))]
   congr 1
   group
 
@@ -282,7 +285,7 @@ theorem act_twist {x l : G} (hxL : x ∈ Subgroup.normalizer (L : Set G))
     (w : Fin 2 → F) :
     D.act x ((D.ρ l : Matrix (Fin 2) (Fin 2) F) *ᵥ w) =
       (D.ρ (x * l * x⁻¹) : Matrix (Fin 2) (Fin 2) F) *ᵥ D.act x w := by
-  have hxl : x * l * x⁻¹ ∈ L := conj_mem_of_mem_normalizer hxL hl
+  have hxl : x * l * x⁻¹ ∈ L := conj_mem_of_mem_normalizer' hxL hl
   rw [← act_of_mem_L hl, ← act_of_mem_L hxl, ← act_mul hx (D.le_normVK hl),
     ← act_mul (D.le_normVK hxl) hx]
   congr 1
@@ -294,7 +297,7 @@ theorem exists_semilinear [Finite F] {x : G} (hxL : x ∈ Subgroup.normalizer (L
   refine BHS.exists_isSemilinearWith_of_normalizes (D.actPerm x hx)
     (fun w w' => act_add hx w w') fun g => ?_
   obtain ⟨l, hl, rfl⟩ := D.ρ_surj g
-  have hxl : x⁻¹ * l * x⁻¹⁻¹ ∈ L := conj_mem_of_mem_normalizer (inv_mem hxL) hl
+  have hxl : x⁻¹ * l * x⁻¹⁻¹ ∈ L := conj_mem_of_mem_normalizer' (inv_mem hxL) hl
   refine ⟨D.ρ (x⁻¹ * l * x⁻¹⁻¹), Equiv.ext fun w => ?_⟩
   show D.act x⁻¹ ((D.ρ l : Matrix (Fin 2) (Fin 2) F) *ᵥ D.act x w) =
     (D.ρ (x⁻¹ * l * x⁻¹⁻¹) : Matrix (Fin 2) (Fin 2) F) *ᵥ w
@@ -311,7 +314,7 @@ theorem comm_mem_of_act {x : G}
     (h : ∀ w, D.act x w = w) {v : G} (hv : v ∈ V) : x * v * x⁻¹ * v⁻¹ ∈ K := by
   have h1 := h (D.κ v)
   rw [act_κ hx hv] at h1
-  exact (D.κ_eq_iff (conj_mem_of_mem_normalizer hx.1 hv) hv).1 h1
+  exact (D.κ_eq_iff (conj_mem_of_mem_normalizer' hx.1 hv) hv).1 h1
 
 include D in
 theorem exists_conj {v w : G} (hv : v ∈ V) (hvK : v ∉ K) (hw : w ∈ V) (hwK : w ∉ K) :
@@ -333,7 +336,7 @@ variable {G : Type} [Group G] {L V K : Subgroup G} {F : Type} [Field F] [CharP F
 include D in
 theorem sq_mem_of_fix {v l : G} (hv : v ∈ V) (hvK : v ∉ K) (hl : l ∈ L)
     (hfix : (D.ρ l : Matrix (Fin 2) (Fin 2) F) *ᵥ D.κ v = D.κ v) : l * l ∈ V := by
-  have := sq_eq_one_of_mulVec_eq (D.κ_ne_zero hv hvK) hfix
+  have := mul_self_eq_one_of_mulVec_eq (D.κ_ne_zero hv hvK) hfix
   rw [← D.ρ_mul l hl l hl] at this
   exact (D.ρ_eq_one _ (mul_mem hl hl)).1 this
 

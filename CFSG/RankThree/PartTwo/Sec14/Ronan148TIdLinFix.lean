@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148TEvenL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,15 +34,6 @@ theorem sub_mem_comSpace {D : Subgroup (GL (Fin 3) F)} {d : GL (Fin 3) F} (hd : 
     (w : Fin 3 → F) : (d : Matrix (Fin 3) (Fin 3) F) *ᵥ w - w ∈ comSpace D := by
   unfold comSpace
   exact Submodule.subset_span ⟨d, hd, w, rfl⟩
-
-theorem conj_mulVec (g d : GL (Fin 3) F) (w : Fin 3 → F) :
-    ((g * d * g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
-        ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ w) =
-      (g : Matrix (Fin 3) (Fin 3) F) *ᵥ ((d : Matrix (Fin 3) (Fin 3) F) *ᵥ w) := by
-  have hig : ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-      (g : Matrix (Fin 3) (Fin 3) F) = 1 := Units.inv_mul g
-  rw [Units.val_mul, Units.val_mul, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, mul_assoc, hig,
-    mul_one]
 
 theorem mulVec_mem_fixSpace {D : Subgroup (GL (Fin 3) F)} {g : GL (Fin 3) F}
     (hg : ∀ d ∈ D, g⁻¹ * d * g ∈ D) {v : Fin 3 → F} (hv : v ∈ fixSpace D) :
@@ -78,10 +70,10 @@ theorem mulVec_mem_comSpace {D : Subgroup (GL (Fin 3) F)} {g : GL (Fin 3) F}
         ((g * d * g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
           ((g : Matrix (Fin 3) (Fin 3) F) *ᵥ w) - (g : Matrix (Fin 3) (Fin 3) F) *ᵥ w := by
       rw [Matrix.mulVec_sub, conj_mulVec]
-    rw [Matrix.toLin'_apply, key]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, key]
     exact sub_mem_comSpace (hg d hd) _
   have hmem := hle (Submodule.mem_map_of_mem hv)
-  rwa [Matrix.toLin'_apply] at hmem
+  rwa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hmem
 
 theorem eq_bot_of_forall_mulVec_eq {D : Subgroup (GL (Fin 3) F)}
     (h : ∀ d ∈ D, ∀ v : Fin 3 → F, (d : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) : D = ⊥ := by
@@ -92,7 +84,7 @@ theorem eq_bot_of_forall_mulVec_eq {D : Subgroup (GL (Fin 3) F)}
   apply Matrix.toLin'.injective
   apply LinearMap.ext
   intro v
-  simp only [Matrix.toLin'_apply, Matrix.one_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.one_mulVec]
   exact h d hd v
 
 theorem fixSpace_ne_top {D : Subgroup (GL (Fin 3) F)} (hD : D ≠ ⊥) : fixSpace D ≠ ⊤ := by
@@ -120,7 +112,7 @@ theorem fixSpace_or_comSpace {D : Subgroup (GL (Fin 3) F)} [Group.IsPerfect D] (
     (hWt : W ≠ ⊤) :
     (fixSpace D ≠ ⊥ ∧ fixSpace D ≠ ⊤) ∨ (comSpace D ≠ ⊥ ∧ comSpace D ≠ ⊤) := by
   have hinv : ∀ g ∈ D, ∀ v ∈ W, Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F) v ∈ W :=
-    fun g hg v hv => by rw [Matrix.toLin'_apply]; exact hW g hg v hv
+    fun g hg v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hW g hg v hv
   let baseW : D →* Module.End F W :=
     { toFun := fun g => (Matrix.toLin' ((g : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)).restrict
         (hinv g g.2)
@@ -179,7 +171,7 @@ theorem fixSpace_or_comSpace {D : Subgroup (GL (Fin 3) F)} [Group.IsPerfect D] (
       simp only [MonoidHom.toHomUnits, baseQ, Units.val_one, one_apply_eq_self] at h3
       change W.mkQ (Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F) v) = W.mkQ v at h3
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq,
-        Matrix.toLin'_apply] at h3
+        Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h3
       exact h3
     have hcomle' : comSpace D ≤ W := by
       unfold comSpace

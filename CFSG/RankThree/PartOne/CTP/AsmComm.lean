@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.AsmRes
 public import CFSG.RankThree.PartOne.CTP.AsmStep
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -74,13 +75,13 @@ theorem Asm.Msg_comm_Isg (A : Asm c F I) (σ : Equiv.Perm (Fin 5)) :
       have := congrArg (conjBy (F.W σ)) F.K_eq
       rw [conjBy_sup, conjBy_J, conjBy_J] at this
       exact this
-    rw [e2, centralizer_sup]
+    rw [e2, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
     refine le_inf (F.disj _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_) (F.disj _ _ _ _ ?_ ?_ ?_ ?_ ?_ ?_) <;>
       exact σ.injective.ne (by decide)
   ·
     have e3' : BKsg F σ ⊓ Jsg F σ 0 1 = conjBy (F.W σ) (B ⊓ F.J 0 1) := by
       unfold BKsg Jsg
-      rw [← conjBy_inf]
+      rw [← HESS.inf_conjBy]
       congr 1
       show B ⊓ K ⊓ F.J 0 1 = B ⊓ F.J 0 1
       rw [inf_assoc, inf_eq_right.mpr hK01]

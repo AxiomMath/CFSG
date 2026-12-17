@@ -123,7 +123,7 @@ theorem datum (hd : TightDatum R S t) (hN2 : IsPGroup 2 ↥N) (htN : t ∉ N)
   · refine (Subgroup.normal_subgroupOf_iff_le_normalizer hcent).mpr ?_
     rw [centralizer_mk_eq hnt]
     exact (Subgroup.map_mono hd.le_normalizer).trans (Subgroup.le_normalizer_map _)
-  · have he := CFSG.ABGLocalTools.oddCore_map_mulEquiv (mapEquiv (N := N) hRN)
+  · have he := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (mapEquiv (N := N) hRN)
     exact hd.twoGroup.of_equiv (QuotientGroup.congr _ _ (mapEquiv hRN) he)
 
 omit [N.Normal] in
@@ -223,7 +223,7 @@ theorem inO2_of (hN2 : IsPGroup 2 ↥N) (h : TightInO2 (QuotientGroup.mk' N t)) 
 theorem oddCoreImg_map (hRN : R ⊓ N = ⊥) :
     (oddCoreImg R).map (QuotientGroup.mk' N) = oddCoreImg (R.map (QuotientGroup.mk' N)) := by
   unfold oddCoreImg
-  have he := CFSG.ABGLocalTools.oddCore_map_mulEquiv (mapEquiv (N := N) hRN)
+  have he := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (mapEquiv (N := N) hRN)
   rw [← he, Subgroup.map_map, Subgroup.map_map]
   rfl
 
@@ -508,3 +508,44 @@ theorem good_of (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y) (hN2 : I
     exact hoO
 
 end CFSG.ClassicalInvolution.Q3.TwistQ
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3Z
+open CFSG
+open CFSG.ClassicalInvolution
+open scoped commutatorElement
+variable {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
+
+public theorem acts3_of_map {N : Subgroup Y} [N.Normal] (hd : TightDatum R S t)
+    (hNc : N ≤ Subgroup.center Y) (hN2 : IsPGroup 2 ↥N) (htN : t ∉ N)
+    (hnt : ∀ y : Y, ∀ n ∈ N, y * t * y⁻¹ = t * n → n = 1)
+    (h : TightActs3 (R.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N t)) :
+    TightActs3 R t := by
+  have hRN := TwistQ.inf_eq_bot hd hN2 htN
+  obtain ⟨xb, k, hxbC, hxb3, rb, hrb, hxr⟩ := h
+  rw [TwistQ.centralizer_mk_eq hnt] at hxbC
+  obtain ⟨x, hxC, rfl⟩ := hxbC
+  have hxN : x ^ 3 ^ k ∈ N := by
+    rw [← QuotientGroup.eq_one_iff]
+    rw [← map_pow] at hxb3
+    exact hxb3
+  obtain ⟨n, hnN, hn⟩ : ∃ n ∈ N, n ^ 3 ^ k = (x ^ 3 ^ k)⁻¹ := by
+    have hcop : (Nat.card ↥N).Coprime (3 ^ k) := by
+      obtain ⟨a, ha⟩ := hN2.exists_card_eq
+      rw [ha]
+      exact Nat.Coprime.pow _ _ (by norm_num)
+    obtain ⟨m, hm⟩ := (powCoprime hcop).surjective ⟨(x ^ 3 ^ k)⁻¹, N.inv_mem hxN⟩
+    exact ⟨m, m.2, congrArg Subtype.val hm⟩
+  have hnZ : ∀ a : Y, a * n = n * a := Subgroup.mem_center_iff.mp (hNc hnN)
+  have hnC : n ∈ Subgroup.centralizer ({t} : Set Y) :=
+    Subgroup.mem_centralizer_singleton_iff.mpr (hnZ t).symm
+  have hn1 : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hnN
+  refine ⟨x * n, k, Subgroup.mul_mem _ hxC hnC, ?_, ?_⟩
+  · rw [(show Commute x n from hnZ x).mul_pow, hn, mul_inv_cancel]
+  · obtain ⟨r, hr, rfl⟩ := hrb
+    refine ⟨r, hr, fun hmem => hxr ?_⟩
+    have h1 := Subgroup.mem_map_of_mem (QuotientGroup.mk' N) hmem
+    rwa [TwistQ.oddCoreImg_map hRN, map_commutatorElement, map_mul, hn1, mul_one] at h1
+
+end CFSG.ClassicalInvolution.Q3.TL4.E3S3Z

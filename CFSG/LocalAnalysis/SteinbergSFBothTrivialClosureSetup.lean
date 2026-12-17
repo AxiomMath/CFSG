@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFBothTrivialClosureSetupBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -78,7 +82,7 @@ theorem mul_self_mem_X (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], �
 
 theorem barS_elem (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥)
     (i : Axis) : IsElementaryAbelian 2 (barSub 𝐗[i] 𝐒) := by
-  refine isElementaryAbelian_of (fun x hx y hy => ?_) (fun x hx => ?_)
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) (fun x hx => ?_)
   · obtain ⟨s, hs, rfl⟩ := hx
     obtain ⟨s', hs', rfl⟩ := hy
     rw [← map_mul, ← map_mul, barMap_eq_iff]
@@ -89,7 +93,7 @@ theorem barS_elem (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 �
       rw [coe_mul, coe_mul]
       group
     rw [e]
-    exact mem_sup_left this
+    exact Subgroup.mem_sup_left this
   · obtain ⟨s, hs, rfl⟩ := hx
     rw [← map_mul, barMap_eq_one_iff, coe_mul]
     exact mul_self_mem_X h hbt i (mem_subgroupOf.mp hs)
@@ -98,14 +102,14 @@ theorem rank_barS (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 �
     (i : Axis) : Group.rank (barSub 𝐗[i] 𝐒) = 2 * n := by
   have hE := barS_elem h hbt i
   have h3 := CFSG.LocalAnalysis.SymplecticFourRankThompson.two_pow_rank_eq_card_of_elementary
-    (barSub 𝐗[i] 𝐒) fun x hx => mul_self_of_elem hE hx
+    (barSub 𝐗[i] 𝐒) fun x hx => Sporadic.LySchreier.ea_sq hE hx
   rw [card_barS h hbt i, h.setup.card_K, ← pow_mul, mul_comm n 2] at h3
   exact Nat.pow_right_injective le_rfl h3
 
 theorem tau_mem_normalizer_barS (h : FCHyp L K n φ t)
     (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥) (i : Axis) :
     barMap 𝐗[i] ⟨t, t_mem_normalizer_X h i⟩ ∈ normalizer (barSub 𝐗[i] 𝐒 : Set (BarM 𝐗[i])) := by
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨s, hs, rfl⟩ := hx
   rw [← map_inv, ← map_mul, ← map_mul]
   refine ⟨_, mem_subgroupOf.mpr ?_, rfl⟩
@@ -121,7 +125,7 @@ theorem J_le_CU (i : Axis) : 𝐉[i] ≤ L ⊓ centralizer (𝐔[i] : Set G) := 
 theorem J_le_normalizer (h : FCHyp L K n φ t) (i : Axis) :
     𝐉[i] ≤ normalizer (𝐗[i] : Set G) ⊓ normalizer (𝐒 : Set G) := fun _ hj =>
   have hj0 := axisTorus_le_J0 i hj
-  ⟨J_le_normalizer_X h i hj0, mem_normalizer_of_conj_le fun _ hx => conj_mem_sup
+  ⟨J_le_normalizer_X h i hj0, mem_normalizer_of_forall fun _ hx => conj_mem_sup_of_forall
     (fun y hy => (mem_normalizer_iff.mp (J_le_normalizer_X h Axis.one hj0) y).mp hy)
     (fun y hy => (mem_normalizer_iff.mp (J_le_normalizer_X h Axis.two hj0) y).mp hy) hx⟩
 
@@ -130,7 +134,7 @@ theorem F_eq_W_sup (h : FCHyp L K n φ t) (i : Axis) : 𝐅 = 𝐖[i] ⊔ 𝐖[i
     refine le_antisymm (fun f hf => ?_) (sup_le (W_le_F _) (W_le_F _))
     rw [← SetLike.mem_coe, ← W_mul_W h] at hf
     obtain ⟨a, ha, b, hb, rfl⟩ := hf
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   cases i
   · exact h1
   · exact h1.trans (sup_comm _ _)
@@ -141,18 +145,18 @@ theorem W'_le_X (i : Axis) : 𝐖'[i] ≤ 𝐗[i.swap] := (map_mono (W_le_F i)).
 theorem Fw_le (h : FCHyp L K n φ t) (i : Axis) :
     𝐅.map (MulAut.conj 𝐰[i.swap]⁻¹).toMonoidHom ≤ 𝐖'[i] ⊔ 𝐅 := by
   intro f hf
-  rw [mem_map_conj_inv] at hf
+  rw [CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl.mem_map_conj_inv] at hf
   have hf' : 𝐰[i.swap] * f * 𝐰[i.swap]⁻¹ ∈ 𝐖[i] ⊔ 𝐖[i.swap] := by
     rw [← F_eq_W_sup h i]
     exact hf
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_of_commute fun x hx y hy =>
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm fun x hx y hy =>
     F_comm h (W_le_F i hx) (W_le_F i.swap hy)).mp hf'
   have e : f = (𝐰[i.swap]⁻¹ * a * 𝐰[i.swap]) * (𝐰[i.swap]⁻¹ * b * 𝐰[i.swap]) := by
     rw [show 𝐰[i.swap]⁻¹ * a * 𝐰[i.swap] * (𝐰[i.swap]⁻¹ * b * 𝐰[i.swap]) =
       𝐰[i.swap]⁻¹ * (a * b) * 𝐰[i.swap] by group, hab]
     group
   rw [e]
-  refine mul_mem (mem_sup_left (mem_map_conj_inv.mpr ?_)) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left (mem_map_conj_inv.mpr ?_)) (Subgroup.mem_sup_right ?_)
   · rw [show 𝐰[i.swap] * (𝐰[i.swap]⁻¹ * a * 𝐰[i.swap]) * 𝐰[i.swap]⁻¹ = a by group]
     exact ha
   have := conj_w_mem_W h i.swap hb
@@ -180,7 +184,7 @@ theorem X_inf_W' (h : FCHyp L K n φ t) (i : Axis) : 𝐗[i] ⊓ 𝐖'[i] = ⊥ 
   obtain ⟨hyX, hyW⟩ := mem_inf.mp hy
   have hyF : y ∈ 𝐅 := (X_inf_X_swap h i).le ⟨hyX, W'_le_X i hyW⟩
   have hyWj : y ∈ 𝐖[i.swap] := (F_inf_Fw h i.swap).le ⟨hyF, map_mono (W_le_F i) hyW⟩
-  rw [mem_map_conj_inv] at hyW
+  rw [CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl.mem_map_conj_inv] at hyW
   have h3 : 𝐰[i.swap] * y * 𝐰[i.swap]⁻¹ ∈ 𝐖[i] ⊓ 𝐖[i.swap] := ⟨hyW, conj_w_mem_W h i.swap hyWj⟩
   rw [W_inf_W_swap h i, mem_bot] at h3
   rw [mem_bot]
@@ -189,7 +193,7 @@ theorem X_inf_W' (h : FCHyp L K n φ t) (i : Axis) : 𝐗[i] ⊓ 𝐖'[i] = ⊥ 
 
 theorem conj_J_mem_W' (h : FCHyp L K n φ t) (i : Axis) {j : G} (hj : j ∈ 𝐉) {y : G}
     (hy : y ∈ 𝐖'[i]) : j⁻¹ * y * j ∈ 𝐖'[i] := by
-  rw [mem_map_conj_inv] at hy ⊢
+  rw [CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl.mem_map_conj_inv] at hy ⊢
   have := conj_torus_mem_W h i (conj_w_mem_J i.swap hj) hy
   rwa [show (𝐰[i.swap] * j * 𝐰[i.swap]⁻¹)⁻¹ * (𝐰[i.swap] * y * 𝐰[i.swap]⁻¹) *
     (𝐰[i.swap] * j * 𝐰[i.swap]⁻¹) = 𝐰[i.swap] * (j⁻¹ * y * j) * 𝐰[i.swap]⁻¹ by group] at this
@@ -258,7 +262,7 @@ theorem fix_W_eq_one (h : FCHyp L K n φ t) (i : Axis) {j : G} (hj : j ∈ 𝐉[
 
 theorem fix_W'_eq_one (h : FCHyp L K n φ t) (i : Axis) {j : G} (hj : j ∈ 𝐉[i]) (hj1 : j ≠ 1)
     {v : G} (hv : v ∈ 𝐖'[i]) (hfix : j⁻¹ * v * j = v) : v = 1 := by
-  rw [mem_map_conj_inv] at hv
+  rw [CFSG.LocalAnalysis.SymplecticFourStandard.FullCenterWeyl.mem_map_conj_inv] at hv
   have h1 := fix_W_eq_one h i hj hj1 hv (by
     rw [show (𝐰[i.swap] * j * 𝐰[i.swap]⁻¹)⁻¹ * (𝐰[i.swap] * v * 𝐰[i.swap]⁻¹) *
       (𝐰[i.swap] * j * 𝐰[i.swap]⁻¹) = 𝐰[i.swap] * (j⁻¹ * v * j) * 𝐰[i.swap]⁻¹ by group, hfix])
@@ -357,7 +361,7 @@ theorem normal_NC (h : FCHyp L K n φ t) (i : Axis) :
 theorem S_le_NC (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ = ⊥)
     (i : Axis) : 𝐒 ≤ 𝐍𝐂[i] := by
   obtain ⟨j, hj, hj1⟩ := exists_ne_one_J h i
-  have hjN : j ∈ 𝐍𝐂[i] := sup_le_NC i (mem_sup_left (J_le_CU i hj))
+  have hjN : j ∈ 𝐍𝐂[i] := sup_le_NC i (Subgroup.mem_sup_left (J_le_CU i hj))
   have hj0 := axisTorus_le_J0 i hj
   let f : ↥𝐖'[i] → ↥𝐖'[i] := fun v =>
     ⟨(v : G)⁻¹ * (j⁻¹ * v * j), mul_mem (inv_mem v.2) (conj_J_mem_W' h i hj0 v.2)⟩
@@ -379,7 +383,7 @@ theorem S_le_NC (h : FCHyp L K n φ t) (hbt : ∀ i : Axis, ⁅𝐀[i], 𝐅 ⊓
   have hv₀N : (v₀ : G)⁻¹ ∈ normalizer (𝐗[i] : Set G) :=
     inv_mem (S_le_normalizer_X h hbt i (X_le_S i.swap (W'_le_X i v₀.2)))
   have h1 : (v₀ : G)⁻¹ * j⁻¹ * (v₀ : G)⁻¹⁻¹ ∈ 𝐍𝐂[i] := conj_mem_NC i hv₀N (inv_mem hjN)
-  refine mul_mem (sup_le_NC i (mem_sup_right hx)) ?_
+  refine mul_mem (sup_le_NC i (Subgroup.mem_sup_right hx)) ?_
   rw [← hv', show (v₀ : G)⁻¹ * (j⁻¹ * v₀ * j) = (v₀ : G)⁻¹ * j⁻¹ * (v₀ : G)⁻¹⁻¹ * j by group]
   exact mul_mem h1 hjN
 

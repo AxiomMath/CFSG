@@ -40,7 +40,7 @@ theorem Wr7.isSylowIn_star (h : Wr7 t P U) (hU : RankFacts U) (htP : t ∉ P)
       exact Group.normalizerCondition_of_isNilpotent
     have hHnorm : (wrStar t P).subgroupOf (Q : Subgroup G) <
         normalizer ((wrStar t P).subgroupOf (Q : Subgroup G)) := hnc _ hHtop
-    obtain ⟨y, hyn, hyH⟩ := IsConcreteLE.not_le_iff_exists.mp (not_le_of_gt hHnorm)
+    obtain ⟨y, hyn, hyH⟩ := not_le_iff_exists_mem_notMem.mp (not_le_of_gt hHnorm)
     let x : G := (y : G)
     have hyQ : x ∈ Q := y.2
     have hxN : x ∈ normalizer ((wrStar t P : Subgroup G) : Set G) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,19 +23,6 @@ set_option maxRecDepth 100000
 @[expose] def PermL (g : P16) : Prop :=
   (L01.map (MulAut.conj g).toMonoidHom = L01 ∧ L02.map (MulAut.conj g).toMonoidHom = L02) ∨
     (L01.map (MulAut.conj g).toMonoidHom = L02 ∧ L02.map (MulAut.conj g).toMonoidHom = L01)
-
-theorem map_conj_mul {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem card_L02 : Nat.card L02 = 168 := by rw [l2_desc.card l2_nodup, l2_length]
 
@@ -79,7 +68,7 @@ theorem permL_of_chk {gc : List (List ℕ)} (h : TPermChk gc = true) {g : P16} (
 
 theorem permL_mul {a b : P16} (ha : PermL a) (hb : PermL b) : PermL (a * b) := by
   unfold PermL at *
-  rw [map_conj_mul, map_conj_mul]
+  rw [map_conj_mul_eq, map_conj_mul_eq]
   rcases hb with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases ha with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;>
     rw [h1, h2, h3, h4] <;> simp
 
@@ -89,34 +78,26 @@ theorem permL_inv {a : P16} (ha : PermL a) : PermL a⁻¹ := by
   · left
     constructor
     · conv_lhs => rw [← h1]
-      exact map_conj_inv_map_conj _ _
+      exact CFSG.conj_conj_inv _ _
     · conv_lhs => rw [← h2]
-      exact map_conj_inv_map_conj _ _
+      exact CFSG.conj_conj_inv _ _
   · right
     constructor
     · conv_lhs => rw [← h2]
-      exact map_conj_inv_map_conj _ _
+      exact CFSG.conj_conj_inv _ _
     · conv_lhs => rw [← h1]
-      exact map_conj_inv_map_conj _ _
+      exact CFSG.conj_conj_inv _ _
 
 theorem permL_of_mem_TB {i : Fin 4} (h : TPermChk (([u1, v1, u2, v2] ++ bGens i).map code) = true)
     {t : P16} (ht : t ∈ TB i) : PermL t := by
   rw [TB] at ht
   induction ht using closure_induction with
   | mem x hx => exact permL_of_chk h (List.mem_map_of_mem hx)
-  | one => exact Or.inl ⟨map_conj_one _, map_conj_one _⟩
+  | one => exact Or.inl ⟨map_conj_one' _, map_conj_one' _⟩
   | mul x y _ _ hx hy => exact permL_mul hx hy
   | inv x _ hx => exact permL_inv hx
 
 variable (i : Fin 4)
-
-theorem map_conj_self {G : Type*} [Group G] {H : Subgroup G} {t : G} (ht : t ∈ H) :
-    H.map (MulAut.conj t).toMonoidHom = H := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rintro _ ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem ht hy) (inv_mem ht)
-  · exact ⟨t⁻¹ * x * t, mul_mem (mul_mem (inv_mem ht) hx) ht, by
-      simp [MulAut.conj_apply, mul_assoc]⟩
 
 theorem tperm_X (h : TPermChk (([u1, v1, u2, v2] ++ bGens i).map code) = true) {t : ↥(GB i)}
     (ht : t ∈ Tb i) :
@@ -143,7 +124,7 @@ theorem table_conj (h : TPermChk (([u1, v1, u2, v2] ++ bGens i).map code) = true
       ∃ K Y : Subgroup ↥(GB i), SevenWit (L1b i) (L2b i) (Tb i)
         (A.map (MulAut.conj t).toMonoidHom) K Y := by
   have h1 := NGM.table_map_equiv (MulAut.conj t) hA
-  rw [map_conj_self ht] at h1
+  rw [map_conj_self_of_mem ht] at h1
   rcases tperm_X i h ht with ⟨e1, e2⟩ | ⟨e1, e2⟩
   · rwa [e1, e2] at h1
   · rw [e1, e2] at h1
@@ -160,7 +141,7 @@ theorem close_conj (h : TPermChk (([u1, v1, u2, v2] ++ bGens i).map code) = true
       ∃ K Y : Subgroup ↥(GB i), KillWit (L1b i) (L2b i) (Tb i)
         (U.map (MulAut.conj t).toMonoidHom) K Y := by
   have h1 := NGM.close_map_equiv (MulAut.conj t) hU
-  rw [map_conj_self ht] at h1
+  rw [map_conj_self_of_mem ht] at h1
   rcases tperm_X i h ht with ⟨e1, e2⟩ | ⟨e1, e2⟩
   · rwa [e1, e2] at h1
   · rw [e1, e2] at h1

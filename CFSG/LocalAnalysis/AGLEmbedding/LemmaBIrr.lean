@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LemmaBGroup
 import CFSG.LocalAnalysis.AGLEmbedding.LemmaBIrrGlue
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideBlocksThree
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.J3MSideDefs
 
 public section
 
@@ -68,10 +69,10 @@ theorem false_of_nineThreeTwo_irr (hK1 : KFactParabolicAutomizerIrrPB) {M S L Y 
   exact hK1 _ (barM M L) _ (barM M Y) (barM M Z) _ p r hL.component h2.1 h2.2.1
     (barM_normalizer_inf_ne_of_asc81bHyp hA hL) (ne_inf_normalizer_of_asc81bHyp hA hL hS h2) hp
     hp2 hJ (barM_le_normalizer_barM hYL)
-    (barM_le_normalizer_barM fun y hy => hNJ y (hYK hy) (hYL hy)) (isPGroup_barM hYp) hcomm
+    (barM_le_normalizer_barM fun y hy => hNJ y (hYK hy) (hYL hy)) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hYp) hcomm
     (barM_le_centralizer_barM hZc) (pow_mem_barM hYpow) hidx (barM_inf_centralizer_le hCZ)
-    (mem_normalizer_barM htM htL) (mem_normalizer_barM htM (hNJ t htK htL))
-    (mem_normalizer_barM htM htY) hr hr2 hr3 hrp hrp1 (conj_commutator_mem_barM htM htr)
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htL) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM (hNJ t htK htL))
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htY) hr hr2 hr3 hrp hrp1 (conj_commutator_mem_barM htM htr)
     (exists_conj_commutator_not_mem_barM hp hp2 hYM hYp hZY htM htY htnt)
     (eq_or_eq_barM_of_irreducible hYM hZY htM htY hirr)
 
@@ -120,11 +121,11 @@ theorem stmtLemmaBRelCyc_of_irrPB (h93 : Asc81bNineThree) (hK1 : KFactParabolicA
     · apply hsmall
       rw [relIndex_blockCentralizer_eq hYM]
       exact hK2 _ (barM M L) (barM M Y) p hL.component (Or.inl h4.2.2.1) hp hp2
-        (barM_le_normalizer_barM hYL) (isPGroup_barM hYp)
+        (barM_le_normalizer_barM hYL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hYp)
     · apply hsmall
       rw [relIndex_blockCentralizer_eq hYM]
       exact hK2 _ (barM M L) (barM M Y) p hL.component (Or.inr h5.2.1) hp hp2
-        (barM_le_normalizer_barM hYL) (isPGroup_barM hYp)
+        (barM_le_normalizer_barM hYL) (HardMathSupport.RichardWeiss.Coordinator.isPGroup_barM_of hYp)
     · exact hsmall (hK4 G M S L p hK hA hL hX1 hS (Or.inl h6) hp hp2 hJ Y hYK hYL hYp)
     · exact hsmall (hK4 G M S L p hK hA hL hX1 hS (Or.inr (Or.inl h7)) hp hp2 hJ Y hYK hYL hYp)
     · exact hsmall (hK4 G M S L p hK hA hL hX1 hS (Or.inr (Or.inr h8)) hp hp2 hJ Y hYK hYL hYp)

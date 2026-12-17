@@ -8,6 +8,11 @@ public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -89,9 +94,6 @@ theorem cdFB_rec (u v : Nat) : ∀ n,
 
 theorem cdFB_eq (u v : Nat) : cdFB u v = fB u v := cdFB_rec u v 10
 
-theorem cd_xorSel_cons (b : Nat) (bs : List Nat) (m : Nat) :
-    xorSel (b :: bs) m = (if m % 2 = 1 then b else 0) ^^^ xorSel bs (m / 2) := rfl
-
 theorem cdSel_go (m : Nat) : ∀ (bs : List Nat) (k : Nat),
     List.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
       (fun b _ ih k => Nat.xor (bif bitK m k then b else 0) (ih (Nat.succ k))) bs k =
@@ -117,37 +119,12 @@ theorem cdSel_eq (bs : List Nat) (m : Nat) : cdSel bs m = xorSel bs m := by
   rw [Nat.shiftRight_zero] at h
   exact h
 
-theorem cd_div_two_xor (m m' : Nat) : (m ^^^ m') / 2 = m / 2 ^^^ m' / 2 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, ← Nat.testBit_succ, ← Nat.testBit_succ, ← Nat.testBit_succ, Nat.testBit_xor]
-
-theorem cd_ite_xor_mod (m m' b : Nat) : (if (m ^^^ m') % 2 = 1 then b else 0) =
-    (if m % 2 = 1 then b else 0) ^^^ (if m' % 2 = 1 then b else 0) := by
-  have h' : decide ((m ^^^ m') % 2 = 1) = (decide (m % 2 = 1) ^^ decide (m' % 2 = 1)) := by
-    rw [← Nat.testBit_zero, ← Nat.testBit_zero, ← Nat.testBit_zero, Nat.testBit_xor]
-  by_cases ha : m % 2 = 1 <;> by_cases hb : m' % 2 = 1
-  · rw [decide_eq_true ha, decide_eq_true hb] at h'
-    rw [ite_eq_right (of_decide_eq_false h'), ite_eq_left ha, ite_eq_left hb, Nat.xor_self]
-  · rw [decide_eq_true ha, decide_eq_false hb] at h'
-    rw [ite_eq_left (of_decide_eq_true h'), ite_eq_left ha, ite_eq_right hb, Nat.xor_zero]
-  · rw [decide_eq_false ha, decide_eq_true hb] at h'
-    rw [ite_eq_left (of_decide_eq_true h'), ite_eq_right ha, ite_eq_left hb, Nat.zero_xor]
-  · rw [decide_eq_false ha, decide_eq_false hb] at h'
-    rw [ite_eq_right (of_decide_eq_false h'), ite_eq_right ha, ite_eq_right hb, Nat.xor_zero]
-
-theorem cd_xor_four (a b c d : Nat) : a ^^^ b ^^^ (c ^^^ d) = a ^^^ c ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
-
 theorem cd_xorSel_xor : ∀ (bs : List Nat) (m m' : Nat),
     xorSel bs (m ^^^ m') = xorSel bs m ^^^ xorSel bs m'
   | [], _, _ => (Nat.xor_self 0).symm
   | b :: bs, m, m' => by
-    rw [cd_xorSel_cons, cd_xorSel_cons, cd_xorSel_cons, cd_div_two_xor, cd_xorSel_xor bs, cd_ite_xor_mod,
-      cd_xor_four]
+    rw [cd_xorSel_cons, cd_xorSel_cons, cd_xorSel_cons, div_two_xor, cd_xorSel_xor bs, ite_xor_mod,
+      xor_xor_xor]
 
 theorem cd_xor_mod (a b n : Nat) : (a ^^^ b) % 2 ^ n = a % 2 ^ n ^^^ b % 2 ^ n := by
   apply Nat.eq_of_testBit_eq
@@ -169,8 +146,8 @@ theorem cdIndK_sound {bs : List Nat} (h : cdIndK bs = true) : indepOK bs = true 
     have e : Nat.succ (x - 1) = x := by omega
     rw [e, cdSel_eq] at h3
     exact h3
-  refine CFSG.Sporadic.Th.allIn_eq_true.2 fun m _ hm =>
-    CFSG.Sporadic.Th.allIn_eq_true.2 fun m' _ hm' => ?_
+  refine KS.PK.mth_allIn_iff.2 fun m _ hm =>
+    KS.PK.mth_allIn_iff.2 fun m' _ hm' => ?_
   rw [Bool.or_eq_true, beq_iff_eq, bne_iff_ne]
   by_cases hmm : m = m'
   · exact Or.inl hmm
@@ -185,26 +162,9 @@ theorem cdIndK_sound {bs : List Nat} (h : cdIndK bs = true) : indepOK bs = true 
     apply hnz _ hx (Nat.xor_lt_two_pow hm hm')
     rw [cd_xorSel_xor, cd_xor_mod, he, Nat.xor_self]
 
-theorem cdRecAll2_iff (p q : Nat → Bool) : ∀ n : Nat,
-    Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k && q k) n = true ↔
-      ∀ k < n, p k = true ∧ q k = true
-  | 0 => ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
-  | n + 1 => by
-    have e : Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k && q k) (n + 1) =
-        (Nat.rec (motive := fun _ => Bool) true (fun k acc => acc && p k && q k) n && p n && q n) :=
-      rfl
-    rw [e, Bool.and_eq_true, Bool.and_eq_true, cdRecAll2_iff p q n]
-    constructor
-    · rintro ⟨⟨h, hp⟩, hq⟩ k hk
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact h k hk
-      · exact ⟨hp, hq⟩
-    · intro h
-      exact ⟨⟨fun k hk => h k (by omega), (h n (by omega)).1⟩, (h n (by omega)).2⟩
-
 theorem cdMapK_sound {f : Nat → Nat} {PC : List Nat} {T : Nat} (h : cdMapK f PC T = true) :
     ∀ p < 693, at' 10 T p < 693 ∧ PC.getD (at' 10 T p) 0 = cdNorm (f (PC.getD p 0)) := by
-  have h1 := (cdRecAll2_iff (fun p => Nat.blt (at' 10 T p) 693)
+  have h1 := (recAll2_iff (fun p => Nat.blt (at' 10 T p) 693)
     (fun p => Nat.beq (PC.getD (at' 10 T p) 0) (cdNorm (f (PC.getD p 0)))) 693).1 h
   intro p hp
   have h2 := h1 p hp
@@ -212,7 +172,7 @@ theorem cdMapK_sound {f : Nat → Nat} {PC : List Nat} {T : Nat} (h : cdMapK f P
 
 theorem cdInvK_sound {As : List Nat} {B : Nat} (h : cdInvK As B = true) :
     ∀ x < 693, at' 10 B x < 693 ∧ As.foldr (fun A y => at' 10 A y) (at' 10 B x) = x := by
-  have h1 := (cdRecAll2_iff (fun x => Nat.blt (at' 10 B x) 693)
+  have h1 := (recAll2_iff (fun x => Nat.blt (at' 10 B x) 693)
     (fun x => Nat.beq (As.foldr (fun A y => at' 10 A y) (at' 10 B x)) x) 693).1 h
   intro x hx
   have h2 := h1 x hx
@@ -321,16 +281,13 @@ section Tables
 
 open CFSG.Sporadic.Th.Native
 
-theorem cd_toArray_get (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem ptMapT_get {f : Nat → Nat} {PC : List Nat} {T : Nat} (hU : uPts () = PC.toArray)
     (hnd : PC.Nodup) (hlen : PC.length = 693) (hlt : ∀ c ∈ PC, c < 4096)
     (h : cdMapK f PC T = true) {p : Nat} (hp : p < 693) : (ptMapT f)[p]! = at' 10 T p := by
   obtain ⟨h1, h2⟩ := cdMapK_sound h p hp
   unfold ptMapT
   rw [getElem!_pos _ p (by simpa using hp), Array.getElem_ofFn]
-  have e1 : (uPts ())[p]! = PC.getD p 0 := by rw [hU, cd_toArray_get]
+  have e1 : (uPts ())[p]! = PC.getD p 0 := by rw [hU, arr_get]
   have hq : at' 10 T p < PC.length := by omega
   have e2 : PC.getD (at' 10 T p) 0 = PC[at' 10 T p] := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hq, Option.getD_some]
@@ -433,7 +390,7 @@ theorem uaPos_get {W0 : Array Nat} {WL : List Nat} (hW : W0 = WL.toArray) (hnd :
     (hlen : WL.length = 21) {k : Nat} (hk : k < 21) : uaPos W0 (WL.getD k 0) = k := by
   have hp : ∀ j < 21, (W0[j]! == WL.getD k 0) = decide (j = k) := by
     intro j hj
-    rw [hW, cd_toArray_get]
+    rw [hW, arr_get]
     have e : ∀ i (hi : i < 21), WL.getD i 0 = WL[i]'(by omega) := fun i hi => by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
     rw [e j hj, e k hk]
@@ -473,7 +430,7 @@ theorem sArrT_get {W0 s : Array Nat} {WL : List Nat} {L : Nat} {S : List Nat}
   have hSk : S.getD k 0 < 21 := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
     exact hSlt _ (List.getElem_mem _)
-  have e1 : W0[k]! = WL.getD k 0 := by rw [hW, cd_toArray_get]
+  have e1 : W0[k]! = WL.getD k 0 := by rw [hW, arr_get]
   change uaPos W0 s[W0[k]!]! = _
   rw [e1, hs _ hwk, ← hS k hk, uaPos_get hW hnd hlen hSk]
 

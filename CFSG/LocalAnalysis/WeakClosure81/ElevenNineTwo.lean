@@ -24,15 +24,15 @@ private theorem eleven_nine_mem_centralizer_conjugate_iff {L : Subgroup G} {x y 
       x * y * x⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
   have hxinv : conjugate L x⁻¹ = L := by
     have hxN : x ∈ Subgroup.normalizer (L : Set G) :=
-      eleven_nine_mem_normalizer_of_conjugate_eq hx
+      Glue.mem_normalizer_of_conjugate_eq' hx
     apply le_antisymm
     · intro y hy
-      rw [ThreeFromEight.mem_conjugate_iff] at hy
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
       have hy' : x⁻¹ * y * x ∈ L := by simpa using hy
       have h := (Subgroup.mem_normalizer_iff.mp hxN (x⁻¹ * y * x)).mp hy'
       simpa [mul_assoc] using h
     · intro y hy
-      rw [ThreeFromEight.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       exact (Subgroup.mem_normalizer_iff.mp
         ((Subgroup.normalizer (L : Set G)).inv_mem hxN) y).mp hy
   constructor
@@ -52,7 +52,7 @@ private theorem eleven_nine_mem_centralizer_conjugate_iff {L : Subgroup G} {x y 
     rw [Subgroup.mem_centralizer_iff] at hy ⊢
     intro l hl
     have hl' : x * l * x⁻¹ ∈ L := by
-      rw [← ThreeFromEight.mem_conjugate_iff, hx]
+      rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hx]
       exact hl
     have h := hy (x * l * x⁻¹) hl'
     calc l * y = x⁻¹ * ((x * l * x⁻¹) * (x * y * x⁻¹)) * x := by group
@@ -67,7 +67,7 @@ private theorem eleven_nine_conjugate_eq_self_of_le_centralizer {A V : Subgroup 
     (Subgroup.centralizer (V : Set G)).inv_mem hq
   apply le_antisymm
   · intro x hx
-    rw [ThreeFromEight.mem_conjugate_iff] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have hxV : q * x * q⁻¹ ∈ V := hA hx
     have hfix : q⁻¹ * (q * x * q⁻¹) * q = q * x * q⁻¹ := by
       have hc := Subgroup.mem_centralizer_iff.mp hqinv (q * x * q⁻¹) hxV
@@ -78,7 +78,7 @@ private theorem eleven_nine_conjugate_eq_self_of_le_centralizer {A V : Subgroup 
     rw [hxeq]
     exact hx
   · intro x hx
-    rw [ThreeFromEight.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hc := Subgroup.mem_centralizer_iff.mp hq x (hA hx)
     have hfix : q * x * q⁻¹ = x := by rw [← hc]; group
     rw [hfix]; exact hx
@@ -121,17 +121,6 @@ private theorem eleven_nine_addEquiv_of_ker_invariant
     Multiplicative.toAdd (Ψ (α a))
   rw [ofAdd_toAdd, hΦm a]
 
-omit [Finite G] in
-private theorem eleven_nine_conjugate_eq_of_mem_normalizer {L : Subgroup G} {x : G}
-    (hxN : x ∈ Subgroup.normalizer (L : Set G)) : conjugate L x = L := by
-  apply le_antisymm
-  · intro y hy
-    rw [ThreeFromEight.mem_conjugate_iff] at hy
-    exact (Subgroup.mem_normalizer_iff.mp hxN y).mpr hy
-  · intro y hy
-    rw [ThreeFromEight.mem_conjugate_iff]
-    exact (Subgroup.mem_normalizer_iff.mp hxN y).mp hy
-
 private noncomputable def eleven_nine_conjEquiv (L : Subgroup G) (x : G)
     (hxN : x ∈ Subgroup.normalizer (L : Set G)) : ↥(blockU L) ≃* ↥(blockU L) where
   toFun u := ⟨x * (u : G) * x⁻¹, conj_mem_blockU hxN u.2⟩
@@ -147,20 +136,20 @@ private theorem eleven_nine_conjEquiv_ker {L : Subgroup G} {x : G}
     {n : ℕ} {ψ : ↥(blockU L) →* Multiplicative (Fin 2 → GaloisField 2 n)}
     (hψker : ψ.ker = (blockZ L).subgroupOf (blockU L)) :
     ∀ u : ↥(blockU L), ψ u = 1 ↔ ψ (eleven_nine_conjEquiv L x hxN u) = 1 := by
-  have hx : conjugate L x = L := eleven_nine_conjugate_eq_of_mem_normalizer hxN
+  have hx : conjugate L x = L := CGT6.Nine7.conjugate_eq_of_mem_normalizer hxN
   have hconjU : conjugate (blockU L) x = blockU L := by
     apply le_antisymm
     · intro y hy
-      rw [ThreeFromEight.mem_conjugate_iff] at hy
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
       have h := conj_mem_blockU ((Subgroup.normalizer (L : Set G)).inv_mem hxN) hy
       rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y from by group] at h
     · intro y hy
-      rw [ThreeFromEight.mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       exact conj_mem_blockU hxN hy
   have hconjC : conjugate (Subgroup.centralizer (L : Set G)) x =
       Subgroup.centralizer (L : Set G) := by
     ext y
-    rw [ThreeFromEight.mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact (eleven_nine_mem_centralizer_conjugate_iff hx).symm
   have hconjZ : conjugate (blockZ L) x = blockZ L := by
     have hmap : conjugate (blockU L ⊓ Subgroup.centralizer (L : Set G)) x =
@@ -183,7 +172,7 @@ private theorem eleven_nine_conjEquiv_ker {L : Subgroup G} {x : G}
   intro u
   have hiff : (u : G) ∈ blockZ L ↔ (eleven_nine_conjEquiv L x hxN u : G) ∈ blockZ L := by
     change (u : G) ∈ blockZ L ↔ x * (u : G) * x⁻¹ ∈ blockZ L
-    rw [← ThreeFromEight.mem_conjugate_iff, hconjZ]
+    rw [← ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hconjZ]
   exact (hker u).trans (hiff.trans (hker (eleven_nine_conjEquiv L x hxN u)).symm)
 
 omit [Finite G] in
@@ -259,10 +248,10 @@ theorem eleven_nine_le_normalizer
   have hQCU : Q ≤ Subgroup.centralizer (U : Set G) := hQCV.trans (Subgroup.centralizer_le hU.1)
   have hchar : IsCharacteristicP 2 ↥(Subgroup.centralizer (U : Set G)) :=
     eleven_e hset.charTwo hU.2.1
-      ((B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).to_le hU.1)
+      ((G92.isPGroup_two_of_elem hset.isElemAbelian).to_le hU.1)
   intro q hq
   by_contra hne
-  have hconj_ne : conjugate L q ≠ L := fun h => hne (eleven_nine_mem_normalizer_of_conjugate_eq h)
+  have hconj_ne : conjugate L q ≠ L := fun h => hne (Glue.mem_normalizer_of_conjugate_eq' h)
   set L' : Subgroup G := conjugate L q with hL'def
   have hL' : IsBlockOfInX (Subgroup.centralizer (U : Set G)) L' :=
     isBlockOfInX_conjugate hL (hQCU hq)
@@ -287,9 +276,9 @@ theorem eleven_nine_le_normalizer
     eleven_nine_conjugate_eq_self_of_le_centralizer hcommVD_le_V (hQCV hq)
   have hle_L' : ⁅V, D⁆ ≤ L' := by
     have h1 : conjugate ⁅V, D⁆ q ≤ conjugate (blockU L) q :=
-      CFSG.GroupTheory.conjugate_mono q hcommVD_le_U
+      ComponentClassification.LiteratureLocal.conjugate_mono' q hcommVD_le_U
     have h2 : conjugate (blockU L) q ≤ conjugate L q :=
-      CFSG.GroupTheory.conjugate_mono q (blockU_le L)
+      ComponentClassification.LiteratureLocal.conjugate_mono' q (blockU_le L)
     rw [hconj_comm] at h1
     rw [← hL'def] at h2
     exact h1.trans h2

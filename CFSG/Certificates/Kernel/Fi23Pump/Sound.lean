@@ -76,7 +76,7 @@ theorem rowK_spec {G : Nat → Nat} {u v : List Nat} {P N r i : Nat} (h : rowK G
     refine ⟨_, Nat.blt_eq.mp hj, Nat.eq_of_beq_eq_true hdep, ?_⟩
     have hw' := (Nat.eq_of_beq_eq_true hw).symm
     unfold genW at hw'
-    rw [nIf_eq] at hw'
+    rw [KC.SlpM.chk_nIf] at hw'
     split_ifs at hw'
     · exact Or.inl hw'
     · exact Or.inr hw'

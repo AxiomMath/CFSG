@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.AS62Rels
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -30,9 +31,6 @@ theorem colN_lt {j : Nat} (hj : j < 5) : colN j < 16 := by
   have : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 := by omega
   rcases this with rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem xor_lt_16 {a b : Nat} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 :=
-  Nat.xor_lt_two_pow (n := 4) ha hb
-
 theorem mod_two_mul_lt {c a : Nat} (ha : a < 16) : c % 2 * a < 16 := by
   rcases Nat.mod_two_eq_zero_or_one c with h | h <;> rw [h] <;> omega
 
@@ -41,7 +39,7 @@ theorem div_mod_two_mul_lt {c d a : Nat} (ha : a < 16) : c / d % 2 * a < 16 :=
 
 theorem actN_lt {q : Nat} (hq : ∀ i, i < 4 → app q i < 5) (c : Nat) : actN q c < 16 := by
   unfold actN
-  refine xor_lt_16 (xor_lt_16 (xor_lt_16 ?_ ?_) ?_) ?_
+  refine xor_lt_sixteen (xor_lt_sixteen (xor_lt_sixteen ?_ ?_) ?_) ?_
   · exact mod_two_mul_lt (colN_lt (hq 0 (by omega)))
   · exact div_mod_two_mul_lt (colN_lt (hq 1 (by omega)))
   · exact div_mod_two_mul_lt (colN_lt (hq 2 (by omega)))

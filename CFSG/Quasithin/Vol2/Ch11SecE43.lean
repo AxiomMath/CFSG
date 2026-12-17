@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecE43Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +61,7 @@ theorem stmt11_4_3_of (hP : SecB.PointFacts) (hF : Facts43) (h331 : Stmt3_3_1)
     have hTV : T ≤ Subgroup.normalizer (V₁ : Set G) := SecA.IsVi.le_normalizer hV₁
     have hCVN : Subgroup.normalizer (V₁ : Set G) ≤
         Subgroup.normalizer (Subgroup.centralizer (V₁ : Set G) : Set G) :=
-      fun t ht => SecA.mem_normalizer_centralizer ht
+      fun t ht => mem_normalizer_centralizer_of_mem_normalizer ht
     set X' := Subgroup.centralizer (V₁ : Set G) ⊔ T with hX'
     have hX'N : X' ≤ Subgroup.normalizer (V₁ : Set G) :=
       sup_le (Subgroup.centralizer_le_normalizer (V₁ : Set G)) hTV
@@ -73,14 +75,14 @@ theorem stmt11_4_3_of (hP : SecB.PointFacts) (hF : Facts43) (h331 : Stmt3_3_1)
     have hdec2 := exists_mul_of_out2Closed (hKC.trans le_sup_left) (hX'N.trans hNK) hsylX hout
     set YX := X' ⊓ sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁)) with hYX
     have hX'YX : X' ≤ Subgroup.normalizer (YX : Set G) := fun x hx =>
-      SecD.mem_normalizer_inf (Subgroup.le_normalizer hx)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx)
         (SecD.mem_normalizer_sectionCentralizer (hNK (hX'N hx)) (hNO (hX'N hx)))
     have hYXdec := exists_mul_of_sylow_of_two_quot (P := YX)
       (Q := YX ⊓ Subgroup.centralizer (V₁ : Set G)) (S := T ⊓ YX) inf_le_left
-      (fun y hy => SecD.mem_normalizer_inf (Subgroup.le_normalizer hy) (hCVN (hX'N hy.1)))
+      (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hy) (hCVN (hX'N hy.1)))
       (A4.isSylowTwoOf_inf_normal hsylX inf_le_left hX'YX)
       (fun y hy => by
-        obtain ⟨j, hj⟩ := E1.exists_pow_mem_of_mem_sup hT2 (hTV.trans hCVN) hy.1
+        obtain ⟨j, hj⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 (hTV.trans hCVN) hy.1
         exact ⟨j, YX.pow_mem hy _, hj⟩)
     have hG1 := (h1123 G T L I n V₁ h hV₁).1 hcV
     ext g

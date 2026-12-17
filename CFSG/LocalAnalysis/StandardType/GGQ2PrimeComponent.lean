@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -14,7 +15,7 @@ theorem component_conj_eq {G : Type*} [Group G] [Finite G]
     {S : Subgroup G} (hSL : S ≤ L) (hSp : IsPGroup p S) (hSnc : ¬ IsCyclic S) {c : G}
     (hc : c ∈ C) : L.map (MulAut.conj c).toMonoidHom = L := by
   by_contra hne
-  have hLc := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hL hc
+  have hLc := CGT.Foote82.BranchAAux.isComponentOf_conj hL hc
   set Lc := L.map (MulAut.conj c).toMonoidHom
   have hle : S.map (MulAut.conj c).toMonoidHom ≤ centralizer (L : Set G) := by
     rintro _ ⟨s, hs, rfl⟩

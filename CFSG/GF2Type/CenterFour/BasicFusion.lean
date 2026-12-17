@@ -12,22 +12,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-private theorem orderOf_conj_eq' (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulEquiv.injective _) x
-  simpa [MulAut.conj_apply] using h
-
-omit [Finite G] in
 private theorem ne_one_of_config (hC : Config z n) : z ≠ 1 := by
   intro h
   have h2 := hC.orderOf_eq
@@ -68,7 +52,7 @@ theorem Config.eq_of_inf_conj_ne_bot (hC : Config z n) (g : G)
       exact hyW
     · have h2 : y ^ 2 ∈ CFSG.conjugate (centerAt z) g := pow_mem hyW 2
       rwa [hsq] at h2
-  rw [mem_conjugate_iff'] at hzW
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hzW
   have hx : orderOf (g * z * g⁻¹) = 2 := by
     have h3 := orderOf_conj_eq' z g⁻¹
     rw [inv_inv] at h3
@@ -162,7 +146,7 @@ theorem Config.conj_center_not_le_core (hC : Config z n) {g : G}
     rw [hZk]
     exact Subgroup.mem_zpowers k
   have ht : g⁻¹ * k * g ∈ CFSG.conjugate (centerAt z) g := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (g⁻¹ * k * g) * g⁻¹ = k := by group
     rw [e]
     exact hkZ

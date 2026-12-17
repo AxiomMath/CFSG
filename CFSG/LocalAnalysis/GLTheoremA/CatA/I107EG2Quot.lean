@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47fTable
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107ETwB2
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -210,7 +211,7 @@ theorem g2Prod_eq_zero_of_mem_center (h2 : (2 : K) = 0) (hτ : ∃ τ0 : Kˣ, (�
 theorem g2Quot_pRank {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n)
     [Finite (AdjointQuotient Tag.G2 K)] :
     3 * n ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (AdjointQuotient Tag.G2 K)) := by
-  have h2 : (2 : K) = 0 := CFSG.LocalAnalysis.GLTheoremA.I107G.two_eq_zero_of_card (by omega) hK
+  have h2 : (2 : K) = 0 := sfm4_two_eq_zero (by omega) hK
   have hτ : ∃ τ0 : Kˣ, (τ0 : K) ≠ 1 := exists_unit_ne_one K (by
     rw [hK]
     calc 2 < 2 ^ 2 := by norm_num

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.SmithB42SL3Aut
 public import CFSG.LargeExtraspecial.OrthoF2PairsFpf
 import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearPm
 import CFSG.LocalAnalysis.RankThreeUC.GN15FFOLinkPSLAut
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -121,7 +123,7 @@ private lemma coe_stdAut_one_scalarElement (M : GL (Fin 3) F) (σ : F ≃+* F)
 omit [Fintype F] [CharP F 2] in
 private lemma omega_sq_eq_inv (ω : Fˣ) (hω : ω ^ 3 = 1) :
     (ω : F) ^ 2 = ((ω⁻¹ : Fˣ) : F) := by
-  rw [← Units.val_pow_eq_pow_val, CFSG.Fischer.Classification.sq_eq_inv_of_pow_three hω,
+  rw [← Units.val_pow_eq_pow_val, pow_two_eq_inv hω,
     Units.val_inv_eq_inv_val]
 
 omit [Fintype F] [CharP F 2] in

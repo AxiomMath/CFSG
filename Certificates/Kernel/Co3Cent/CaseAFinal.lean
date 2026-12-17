@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.Co3Cent.CaseACent
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -42,7 +44,7 @@ theorem memR_of {yp : ℕ}
   refine keyR_facts.2 _ ((memK_iff _).2 ⟨hP, fun t => ?_⟩) (mem_ER.2 ?_)
   · unfold fixFA at hf
     have h1 := allN_spec hf t t.2
-    rw [strictB_apply] at h1
+    rw [CFSG.KS.PF.strictB_eqP] at h1
     apply Fin.ext
     rw [← (hp (FA t))]
     exact Nat.eq_of_beq_eq_true h1
@@ -57,7 +59,7 @@ theorem zcases
     {g h : Equiv.Perm (Fin 276)} (hz : g * h⁻¹ ∈ zpowers xA) :
     g = h ∨ g = xA * h ∨ g = xA * (xA * h) := by
   obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hz)
-  rw [CFSG.KC.Co3Cent.pow_mod3 xA_pow] at hn
+  rw [CFSG.pow_mod_three xA_pow] at hn
   have hg : g = xA ^ (n % 3) * h := by rw [hn, inv_mul_cancel_right]
   have h3 : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
   generalize n % 3 = m at hg h3
@@ -134,7 +136,7 @@ theorem uFacts : inCA (getS U 0) = true ∧ inCA (getS U 1) = true ∧
         (upw (getS U 1) (Nat.div (Nat.succ t) 3)))) = true ∧
     allN 8 (fun t => badA (getS SAB t)) = true := by
   have h := ch17370_u
-  simp only [strictB_apply, bAnd_iff] at h
+  simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   exact h
 
 theorem u_facts :
@@ -198,7 +200,7 @@ theorem RA_cent :
     rw [mem_subgroupOf] at hn ⊢
     exact RA_norm g g.2 n hn⟩
   set N : Subgroup CA := centralizer (R' : Set CA)
-  have hNn : N.Normal := centralizer_normal R'
+  have hNn : N.Normal := CFSG.normal_centralizer_of_normal R'
   have hN : Nat.card N ∣ 3 ^ 7 := cent_dvd
   obtain ⟨-, hc1, -, hc2⟩ := u_facts
   set u : CA := ⟨u1A, hc1⟩

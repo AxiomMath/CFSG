@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeFullCentre1585RowTable
 public import CFSG.LocalAnalysis.StandardType.GGKacTableShapes
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.LocalAnalysis.StandardType.GGKacTable
 
 public section
 
@@ -94,50 +97,6 @@ private theorem ltrv4d1_check_2_A5 : ltrv4d1_check 2 .A 5 = true := by decide
 private theorem ltrv4d1_check_1_twA5 : ltrv4d1_check 1 .twA 5 = true := by decide
 
 private theorem ltrv4d1_check_2_twA5 : ltrv4d1_check 2 .twA 5 = true := by decide
-
-private lemma ltrv4d1_mul_eq_self {k n : ℕ} (hn : 1 ≤ n) (h : k * n = n) : k = 1 := by
-  have h' : k * n = 1 * n := by rw [one_mul]; exact h
-  exact Nat.mul_right_cancel (by omega) h'
-
-private lemma ltrv4d1_not_dvd_neg {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : ¬ 3 ∣ 2 ^ n - 1 := by
-  intro h'
-  have hsub : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h h'
-  have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
-    have : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    omega
-  rw [heq] at hsub
-  obtain ⟨c, hc⟩ := hsub
-  omega
-
-private lemma ltrv4d1_label_lab (fam : LargeEvenLieTag) (rank twv m : ℕ) (hm : m ≠ 1) :
-    (k0LabelOf fam rank twv m).lab =
-      ⟨(k0LabelOf fam rank twv 2).lab.tag, (k0LabelOf fam rank twv 2).lab.rank, m⟩ := by
-  cases fam <;> simp only [k0LabelOf] <;> split_ifs <;> simp_all
-
-private lemma ltrv4d1_label_transfer (fam : LargeEvenLieTag) (rank twv k n : ℕ) (hn : 2 ≤ n)
-    (t : LargeEvenLieTag) (r : ℕ) :
-    (k0LabelOf fam rank twv (k * n)).lab = ⟨t, r, n⟩ ↔
-      (k0LabelOf fam rank twv (k * 2)).lab = ⟨t, r, 2⟩ := by
-  have h2 : k * 2 ≠ 1 := by omega
-  have hn1 : k * n ≠ 1 := by
-    intro h
-    have hdiv : n ∣ 1 := ⟨k, by rw [mul_comm]; exact h.symm⟩
-    have hle : n ≤ 1 := Nat.le_of_dvd (by norm_num) hdiv
-    omega
-  rw [ltrv4d1_label_lab fam rank twv (k * n) hn1,
-    ltrv4d1_label_lab fam rank twv (k * 2) h2]
-  constructor
-  · intro h
-    injection h with h1 h2' h3
-    have hk : k = 1 := ltrv4d1_mul_eq_self (by omega) h3
-    subst hk
-    rw [h1, h2']
-  · intro h
-    injection h with h1 h2' h3
-    have hk : k = 1 := by omega
-    subst hk
-    rw [h1, h2']
-    rw [one_mul]
 
 private lemma ltrv4d1_s_mem {s : List ℕ}
     (hmem : s ∈ k0VecsAux (k0DiagOf (GGKacType.E6)).marks 3)
@@ -269,7 +228,7 @@ theorem e6RowTableR1_holds : E6RowTableR1 := by
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = true := hreq.2.symm
     have hd : ρ.row.d = 2 := by
-      rw [ρ.row.d_eq, ite_eq_right (ltrv4d1_not_dvd_neg h3)]
+      rw [ρ.row.d_eq, ite_eq_right (not_three_dvd_two_pow_sub_one_of_add_one h3)]
     have hgood := ltrv4d1_good_of_row ρ j hT (Or.inr ⟨htwb, hd⟩) hlabJ hΛn
       ltrv4d1_check_1_twD5 ltrv4d1_check_2_twD5
     simp only [ltrv4d1_good, Bool.and_eq_true, decide_eq_true_eq, ltrv4d1_id] at hgood
@@ -302,7 +261,7 @@ theorem e6RowTableR4_holds : E6RowTableR4 := by
     have hT : ρ.row.T = .E6 := hreq.1.symm
     have htwb : ρ.row.tw = true := hreq.2.symm
     have hd : ρ.row.d = 2 := by
-      rw [ρ.row.d_eq, ite_eq_right (ltrv4d1_not_dvd_neg h3)]
+      rw [ρ.row.d_eq, ite_eq_right (not_three_dvd_two_pow_sub_one_of_add_one h3)]
     have hgood := ltrv4d1_good_of_row ρ j hT (Or.inr ⟨htwb, hd⟩) hlabJ hΛn
       ltrv4d1_check_1_twA5 ltrv4d1_check_2_twA5
     simp only [ltrv4d1_good, Bool.and_eq_true, decide_eq_true_eq, ltrv4d1_id] at hgood

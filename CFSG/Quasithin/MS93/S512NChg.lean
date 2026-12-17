@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.MSPSix
 public import CFSG.Quasithin.MS93.MSPOrth
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_eq_transv (hK : Nat.card K = 2) {A : Subgroup (MSP.Sp4 K)}
     obtain ⟨v, hv0, rfl⟩ := MSP.exists_eq_span_of_isPoint hp
     obtain ⟨c, rfl⟩ := (MSP.mem_xPoint_span hv0).1 (hAp hx)
     refine ⟨v, hv0, ?_⟩
-    rcases MSP.eq_zero_or_eq_one_of_card_two hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · exact absurd (MSP.transv_zero v) hx1
     · rfl
   · exfalso

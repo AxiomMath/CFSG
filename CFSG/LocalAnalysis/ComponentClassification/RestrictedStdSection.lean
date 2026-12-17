@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,18 +14,6 @@ open scoped commutatorElement
 
 variable {H : Type*} [Group H]
 
-theorem mem_centralizer_of_commutator_zpowers_le {J M : Subgroup H} (hJ : ⁅J, J⁆ = J)
-    (hJM : M ≤ centralizer (J : Set H)) {g : H} (hg : ⁅J, zpowers g⁆ ≤ M) :
-    g ∈ centralizer (J : Set H) := by
-  have hMJ : ⁅M, J⁆ = ⊥ := (commutator_eq_bot_iff_le_centralizer).mpr hJM
-  have h1 : ⁅⁅J, zpowers g⁆, J⁆ = ⊥ := le_bot_iff.mp (hMJ ▸ commutator_mono hg le_rfl)
-  have h2 : ⁅⁅zpowers g, J⁆, J⁆ = ⊥ := by rw [commutator_comm (zpowers g) J]; exact h1
-  have h3 : ⁅⁅J, J⁆, zpowers g⁆ = ⊥ := commutator_commutator_eq_bot_of_rotate h1 h2
-  rw [hJ, commutator_eq_bot_iff_le_centralizer] at h3
-  rw [mem_centralizer_iff]
-  intro j hj
-  exact ((mem_centralizer_iff.mp (h3 hj)) g (mem_zpowers g)).symm
-
 theorem commutator_eq_bot_of_le_of_perfect {J J' M : Subgroup H} (hJ : ⁅J, J⁆ = J)
     (hJM : M ≤ centralizer (J : Set H)) (hle : ⁅J, J'⁆ ≤ M) : ⁅J, J'⁆ = ⊥ := by
   have hMJ : ⁅M, J⁆ = ⊥ := (commutator_eq_bot_iff_le_centralizer).mpr hJM
@@ -32,20 +21,6 @@ theorem commutator_eq_bot_of_le_of_perfect {J J' M : Subgroup H} (hJ : ⁅J, J�
   have h2 : ⁅⁅J', J⁆, J⁆ = ⊥ := by rw [commutator_comm J' J]; exact h1
   have h3 : ⁅⁅J, J⁆, J'⁆ = ⊥ := commutator_commutator_eq_bot_of_rotate h1 h2
   rwa [hJ] at h3
-
-theorem exists_mul_ne_of_isQuasisimple {Y : Type*} [Group Y] (hY : IsQuasisimple Y) :
-    ∃ a b : Y, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hY.2.2
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem commutator_self_eq_of_isQuasisimple {J : Subgroup H} (hJ : IsQuasisimple J) :
-    ⁅J, J⁆ = J := by
-  have hp : Group.IsPerfect J := hJ.1
-  rw [← Subgroup.map_subtype_commutator, hp.commutator_eq_top, ← MonoidHom.range_eq_map,
-    range_subtype]
 
 variable (L : Subgroup H)
 
@@ -93,7 +68,7 @@ instance secImg_self_normal : (secImg L L).Normal :=
 theorem mem_centralizer_of_secπ_mem {J : Subgroup H} (hJL : J ≤ L) (hJ : ⁅J, J⁆ = J)
     {x : secN L} (hx : secπ L x ∈ centralizer (secImg L J : Set (secN L ⧸ secD L))) :
     (x : H) ∈ centralizer (J : Set H) := by
-  refine mem_centralizer_of_commutator_zpowers_le (M := L ⊓ centralizer (L : Set H)) hJ
+  refine mem_centralizer_of_commutator_le (M := L ⊓ centralizer (L : Set H)) hJ
     (fun m hm => mem_centralizer_iff.mpr fun j hj =>
       (mem_centralizer_iff.mp (mem_inf.mp hm).2 j (hJL hj))) ?_
   rw [commutator_le]

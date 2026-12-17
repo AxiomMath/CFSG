@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218NNormal
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218NTorus
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -99,7 +100,7 @@ theorem uc22s218n_odd_of_conclusion76_three (D : Data G) (Ch : Choice2011 G)
   obtain ⟨r, hr, hrs⟩ := Nat.exists_prime_and_dvd (show 2 ^ s - 1 ≠ 1 by omega)
   have hr2 : r ≠ 2 := uc22p218c_ne_two_of_dvd (by omega) hrs
   have hr3 : (3 : ℕ) ≠ r := by
-    have := uc22s218u_seven_le hs hr hrs
+    have := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs
     omega
   have hrn : r ∣ 2 ^ n - 1 := hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)
   have hrσ : r ∉ D.sig := fun hrσ => hCL r hr hr2 hrs (UC6S846.sp_of_mem_sig hSg hns hrσ)

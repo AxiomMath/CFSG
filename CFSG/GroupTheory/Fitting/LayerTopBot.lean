@@ -8,13 +8,6 @@ namespace CFSG.WholeGroup
 
 variable {G : Type*} [Group G]
 
-theorem layer_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (layer A).map e.toMonoidHom = layer B := by
-  have hbij := (LocalCores.component_isomorphism e).2
-  change MulEquiv.mapSubgroup e (sSup {K : Subgroup A | IsComponent K}) = layer B
-  rw [OrderIso.map_sSup, ← sSup_image]
-  exact congrArg sSup hbij.image_eq
-
 theorem layer_layer_eq_top : layer (layer G) = ⊤ := by
   have hle : layer G ≤ (layer (layer G)).map (layer G).subtype := by
     refine sSup_le fun K hK => ?_
@@ -27,10 +20,6 @@ theorem layer_layer_eq_top : layer (layer G) = ⊤ := by
   refine top_unique fun y _ => ?_
   obtain ⟨z, hz, hzy⟩ := hle y.2
   rwa [Subtype.ext hzy] at hz
-
-theorem layer_eq_top_of_isQuasisimple (h : IsQuasisimple G) : layer G = ⊤ :=
-  eq_top_iff.2 (LocalCores.component_le_layer
-    ⟨LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm h, Subgroup.IsSubnormal.top⟩)
 
 theorem layer_eq_bot_of_isSolvable [Group.IsSolvable G] : layer G = ⊥ := by
   by_contra hne
@@ -46,16 +35,6 @@ theorem layer_eq_top_of_isSimpleGroup [IsSimpleGroup G] (hG : ∃ a b : G, a * b
 theorem generalizedFitting_eq_fittingSubgroup_of_isSolvable [Group.IsSolvable G] :
     generalizedFitting G = fittingSubgroup G := by
   rw [generalizedFitting, layer_eq_bot_of_isSolvable, sup_bot_eq]
-
-theorem center_layer_le_fittingSubgroup :
-    (Subgroup.center (layer G)).map (layer G).subtype ≤ fittingSubgroup G := by
-  have := LocalCores.layer_characteristic (G := G)
-  have : ((Subgroup.center (layer G)).map (layer G).subtype).Normal :=
-    ConjAct.normal_of_characteristic_of_normal
-  have : Group.IsNilpotent ((Subgroup.center (layer G)).map (layer G).subtype) :=
-    (Group.isNilpotent_congr ((Subgroup.center (layer G)).equivMapOfInjective
-      (layer G).subtype (layer G).subtype_injective)).mp inferInstance
-  exact le_sSup ⟨inferInstance, inferInstance⟩
 
 theorem center_layer_eq_bot_of_solvableRadical_eq_bot (hG : solvableRadical G = ⊥) :
     (Subgroup.center (layer G)).map (layer G).subtype = ⊥ := by
@@ -125,3 +104,13 @@ theorem fittingSubgroup_le_pCore_two_sup_oddCore [Finite G] :
     exact Odd.pow ((Nat.prime_of_mem_primeFactors p.1.2).odd_of_ne_two hp)
 
 end CFSG.WholeGroup
+
+end
+
+namespace CFSG.ComponentClassification.Asc75T4
+
+public theorem layer_layer_eq_top (A : Type*) [Group A] [Finite A] :
+    CFSG.layer (CFSG.layer A) = ⊤ :=
+  CFSG.WholeGroup.layer_layer_eq_top
+
+end CFSG.ComponentClassification.Asc75T4

@@ -22,7 +22,7 @@ theorem center_eq_bot_of_hasL2Model_eq {X : Type} [Group X] {r : ℕ} (hr : Odd 
     obtain ⟨p, f', hp, hf, hq, hl⟩ := h
     exact ⟨p, f', hp, hf, hq ▸ hr, hl⟩
   exact Stage1.Thm6.Glue.center_eq_bot_of_isL2Model
-    (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (Bk.B810.hasL2Model_gt_three' hL2))
+    (Stage1.Thm6.Glue.isL2Model_of_hasL2Model (S1.Exo.nb_hasL2Model_gt_three hL2))
 
 theorem ylevel (T : StableTables) (hF : E2ComponentFacts) (hC2 : C2Facts) (hG : C3Hyp G)
     (hLoc2 : LocL2) (hLocA7 : LocA7) {K Λ : Subgroup G} (E : YEnv G x f Λ)
@@ -93,7 +93,7 @@ theorem ylevel (T : StableTables) (hF : E2ComponentFacts) (hC2 : C2Facts) (hG : 
     · refine iSup₂_le fun g hg => ?_
       rw [hlay]
       rintro _ ⟨a, ha, rfl⟩
-      have hgY : g ∈ centralizer ({f} : Set G) := pLayerOf_le 2 _ hg
+      have hgY : g ∈ centralizer ({f} : Set G) := Stage2.Local.P27.pLayerOf_le_P27 2 _ hg
       exact (Subgroup.mem_normalizer_iff.1 (hnormL' g hgY) a).1 (hΛL' ha)
     · rw [pumpUp_eq_map_pumpupY, hlay]
       intro a ha
@@ -105,8 +105,8 @@ theorem ylevel (T : StableTables) (hF : E2ComponentFacts) (hC2 : C2Facts) (hG : 
   rw [hJ]
   refine ⟨hL'c, fun c hc j hj => (Subgroup.mem_normalizer_iff.1 (hnormL' c hc) j).1 hj, ?_⟩
   rcases hshape with ⟨p, f', hp, hf, hq', hlie⟩ | ⟨p, f', hp, hf, hq', hlie⟩ | ⟨hr5, ⟨e7⟩⟩
-  · exact Or.inl ⟨p, f', hp, hf, hq', lieModel_of_mulEquiv e'.symm hlie⟩
-  · exact Or.inr (Or.inl ⟨p, f', hp, hf, hq', lieModel_of_mulEquiv e'.symm hlie⟩)
+  · exact Or.inl ⟨p, f', hp, hf, hq', Blueprint.LieModel.of_mulEquiv e'.symm hlie⟩
+  · exact Or.inr (Or.inl ⟨p, f', hp, hf, hq', Blueprint.LieModel.of_mulEquiv e'.symm hlie⟩)
   · exact Or.inr (Or.inr ⟨hr5, ⟨e'.trans e7⟩⟩)
 
 end YLevel

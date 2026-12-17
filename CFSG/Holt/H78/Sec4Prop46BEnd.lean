@@ -7,6 +7,10 @@ public import CFSG.Holt.H78.Sec4Bender
 public import CFSG.Holt.H78.Sec4SEAutFix
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,13 +32,6 @@ theorem twoPointHom_mem_normalizer {g : G} (hg : g ∈ stabilizer G ({α, β} : 
   rwa [show (⟨g⁻¹, inv_mem hg⟩ : stabilizer G ({α, β} : Set Ω)) = (⟨g, hg⟩)⁻¹ from rfl, map_inv,
     inv_inv, ← mul_assoc, ← mul_assoc, inv_mul_cancel, one_mul, mul_assoc, inv_mul_cancel,
     mul_one] at this
-
-theorem eq_one_of_isPGroup_of_odd {K : Subgroup G} (hK : Odd (Nat.card K)) {g : G} (hg : g ∈ K)
-    {k : ℕ} (hgk : g ^ 2 ^ k = 1) : g = 1 := by
-  have hodd : Odd (orderOf g) := hK.of_dvd_nat (K.orderOf_dvd_natCard hg)
-  have hdvd : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hgk
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    ((Nat.coprime_two_right.mpr hodd).pow_right k) hdvd)
 
 end Normal
 
@@ -96,8 +93,8 @@ theorem exists_Y (hS : Sec4Setting G Ω) {r : G} (hrv : Commute r v) (hr2 : r * 
     ⟨fun hk => hconjKv hk, fun hk => by
       have := hconjKv hk
       rwa [hrinv, ← mul_assoc, ← mul_assoc, hr2, one_mul, mul_assoc, hr2, mul_one] at this⟩
-  obtain ⟨K₂, hK₂, hrK₂⟩ := exists_fusionIsSylowIn_mem_normalizer
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hr2])) hrN
+  obtain ⟨K₂, hK₂, hrK₂⟩ := exists_fusionIsSylowIn_mem_normalizer'
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hr2])) hrN
   have hBvN : Kv ≤ Subgroup.normalizer (Bv : Set G) := fun k hk =>
     Subgroup.mem_normalizer_iff.mpr fun g => by
       obtain ⟨hkα, hkβ, hkγ⟩ := hKvfix hk
@@ -126,14 +123,14 @@ theorem exists_Y (hS : Sec4Setting G Ω) {r : G} (hrv : Commute r v) (hr2 : r * 
             map_mul]
           exact hC.isNaturalSE.mul_self_eq_one_of_mem_rootCenter hyZ)
     obtain ⟨k, hk⟩ := hK₂.2.1 ⟨y * y, mul_mem hyK hyK⟩
-    exact eq_one_of_isPGroup_of_odd hC.odd_card hK0 (k := k) (by
+    exact eq_one_of_mem_odd hC.odd_card hK0 (a := k) (by
       have := congrArg Subtype.val hk
       simpa using this)
   refine ⟨K₂ ⊓ Bv, fun y hy => hy.2.2, ?_, fun y hy => hYmem hy, ?_, ?_⟩
   ·
     have hvKv : v ∈ Kv := hmemKv.mpr ⟨Commute.refl v, fun ω h => h⟩
     have hvK₂ : v ∈ K₂ := mem_of_fusionIsSylowIn_of_commute hK₂ hvKv
-      (isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v)
+      (isPGroup_zpowers_of_orderOf_two hC.orderOf_v)
       (fun x hx => ((hmemKv.mp (hK₂Kv hx)).1).eq)
     exact ⟨hvK₂, hvKv, hC.v_mem_caseBRad hS⟩
   ·
@@ -157,7 +154,7 @@ theorem exists_Y (hS : Sec4Setting G Ω) {r : G} (hrv : Commute r v) (hr2 : r * 
     have hyKv : y ∈ Kv :=
       hmemKv.mpr ⟨hyv, fun ω hω => hC.smul_eq_of_mem_caseBRad hS hyv hy2 hyR hω⟩
     obtain ⟨Y', hyY', hY'⟩ := exists_fusionIsSylowIn_ge
-      (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hy2]))
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hy2]))
       (Subgroup.zpowers_le.mpr (show y ∈ Bv from ⟨hyKv, hyR⟩))
     obtain ⟨k, hkB, hk⟩ := exists_mem_conj_of_fusionIsSylowIn hY hY'
     have hkyk : k⁻¹ * y * k ∈ K₂ ⊓ Bv := (hk y).mp (hyY' (Subgroup.mem_zpowers y))
@@ -177,16 +174,6 @@ theorem isConj_and_fixedBy_eq (hS : Sec4Setting G Ω) {Y : Subgroup G}
   have hyc : IsConj v y := hC.isConj_of_mem_caseBRad hS (hYR hy) hy2 hy1
   exact ⟨hyc, (Set.eq_of_subset_of_ncard_le (fun ω hω => hyf ω hω)
     (ncard_fixedBy_of_isConj hyc).le (Set.toFinite _)).symm⟩
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] hC in
-theorem commute_of_forall_mul_self {Y : Subgroup G} (hY : ∀ y ∈ Y, y * y = 1) {y y' : G}
-    (hy : y ∈ Y) (hy' : y' ∈ Y) : Commute y y' := by
-  have h1 := hY _ (mul_mem hy hy')
-  have hyinv : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hY y hy)
-  have hy'inv : y'⁻¹ = y' := inv_eq_of_mul_eq_one_right (hY y' hy')
-  have h := (inv_eq_of_mul_eq_one_right h1).symm
-  rw [mul_inv_rev, hyinv, hy'inv] at h
-  exact h
 
 theorem false_of_witness_commute (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
     (hsv : Commute s v) (hsΦ : fixedBy Ω s ≠ fixedBy Ω v) {Y : Subgroup G}
@@ -398,7 +385,7 @@ theorem exists_mem_longInvAt_centralizer_sup (hS : Sec4Setting G Ω) {r : G} (hr
       have := hY₁r _ hh
       rwa [hrinv, ← mul_assoc, ← mul_assoc, hr2, one_mul, mul_assoc, hr2, mul_one] at this⟩)
   have hX₀ : IsPGroup 2 ↥(Y₁ ⊔ Subgroup.zpowers r) :=
-    hY₁.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_eq_one (k := 1) (by
+    hY₁.to_sup_of_normal_left' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by
       rw [pow_one, sq, hr2])) hrN
   have hY₁α : ∀ y ∈ Y₁, y • α = α := fun y hy => by
     have := hY₁C y hy 1 (one_mem _)
@@ -634,7 +621,7 @@ theorem surj_of_fusionIsSylowIn {B Y : Subgroup G}
   intro z hz
   obtain ⟨y, hyB, hy2, hyP, hyz⟩ := hBz z hz
   obtain ⟨Y', hyY', hY'⟩ := exists_fusionIsSylowIn_ge
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hy2]))
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hy2]))
     (Subgroup.zpowers_le.mpr hyB)
   obtain ⟨k, hkB, hk⟩ := exists_mem_conj_of_fusionIsSylowIn hYB hY'
   obtain ⟨hkP, -, -, hkZ⟩ := mem_caseBRad.mp (hB hkB)
@@ -696,7 +683,7 @@ theorem false_of_witness_fix (hS : Sec4Setting G Ω) {β' γ' : Ω}
     (hC'.fixed_iff _ (smul_mem_holtDelta_of_mem_pair hsP' hC'.mem_holtDelta)).mp (by
       rw [← mul_smul, ← hsv.eq, mul_smul, hC'.smul_γ])
   have hRv : IsPGroup 2 ↥(R ⊔ Subgroup.zpowers v) :=
-    hR2.to_sup_of_normal_left' (isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v) hvN
+    hR2.to_sup_of_normal_left' (isPGroup_zpowers_of_orderOf_two hC.orderOf_v) hvN
   have hRvle : R ⊔ Subgroup.zpowers v ≤ stabilizer G α ⊓ stabilizer G β' ⊓ stabilizer G γ' :=
     sup_le (fun x hx => Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr
         ⟨mem_stabilizer_iff.mpr (hRfix x hx α hsα), mem_stabilizer_iff.mpr (hRfix x hx β' hsβ')⟩,
@@ -733,7 +720,7 @@ theorem false_of_witness_fix (hS : Sec4Setting G Ω) {β' γ' : Ω}
             rfl, map_mul]
           exact hC'.isNaturalSE.mul_self_eq_one_of_mem_rootCenter hyZ)
     obtain ⟨k, hk⟩ := hT₁.2.1 ⟨y * y, mul_mem hy.1 hy.1⟩
-    exact eq_one_of_isPGroup_of_odd hC'.odd_card hK0 (k := k) (by
+    exact eq_one_of_mem_odd hC'.odd_card hK0 (a := k) (by
       have := congrArg Subtype.val hk
       simpa using this)
   have hvY'' : v ∈ T₁ ⊓ B' :=
@@ -788,7 +775,7 @@ theorem exists_witness (hS : Sec4Setting G Ω) :
   set D : Set G := {s | IsConj v s} with hD
   have hN : IsNormalSet D := fun g x hx => hx.trans (isConj_iff.mpr ⟨g, rfl⟩)
   have hD2 : CFSG.Timmesfeld.Bridge.IsInvolutionSet D := fun d hd =>
-    (CFSG.Holt.orderOf_eq_of_isConj hd).symm.trans hC.orderOf_v
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hd).symm.trans hC.orderOf_v
   have hfixD : ∀ x ∈ D, ∀ y ∈ D, Commute x y → fixedBy Ω x = fixedBy Ω y :=
     fun x hx y hy hxy => by
       obtain ⟨g, rfl⟩ := isConj_iff.mp hx

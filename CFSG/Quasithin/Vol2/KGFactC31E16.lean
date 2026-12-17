@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+public import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -12,14 +13,11 @@ namespace CFSG.Quasithin.KGC31.E16
 
 open Matrix CFSG.Assembly.LowTwoRank
 
-theorem mem_statedSL {n : ℕ} (g : GL (Fin n) (ZMod 2)) : g ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two g
-
 variable {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v)
 
 @[expose] noncomputable def eNHom {X : Subgroup Γ} (hX : X ≤ eNorm hv) :
     ↥X →* ↥(StatedSL n (ZMod 2)) :=
-  ((eGL hv).comp (Subgroup.inclusion hX)).codRestrict _ fun _ => mem_statedSL _
+  ((eGL hv).comp (Subgroup.inclusion hX)).codRestrict _ fun _ => Open.StatedAPI.mem_statedSL_zmod_two _
 
 theorem eNHom_coe {X : Subgroup Γ} (hX : X ≤ eNorm hv) (x : ↥X) :
     (((eNHom hv hX x : ↥(StatedSL n (ZMod 2))) : GL (Fin n) (ZMod 2)) :
@@ -41,28 +39,15 @@ theorem eNHom_eq_one_iff {X : Subgroup Γ} (hX : X ≤ eNorm hv) (x : ↥X) :
 
 theorem eq_one_of_pow_four : ∀ r : ZMod 2, r ^ 4 = 1 → r = 1 := by decide
 
-theorem center_sl4 : Subgroup.center (SpecialLinearGroup (Fin 4) (ZMod 2)) = ⊥ := by
-  refine eq_bot_iff.mpr fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  rw [eq_one_of_pow_four r hr] at hrA
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA]
-  simp
-
 @[expose] noncomputable def slEquivPSL4 :
     SpecialLinearGroup (Fin 4) (ZMod 2) ≃* ProjectiveSpecialLinearGroup (Fin 4) (ZMod 2) :=
-  ((QuotientGroup.quotientMulEquivOfEq center_sl4).trans QuotientGroup.quotientBot).symm
+  ((QuotientGroup.quotientMulEquivOfEq center_SL_zmod_two).trans QuotientGroup.quotientBot).symm
 
 theorem isSimpleGroup_statedSL4 : IsSimpleGroup ↥(StatedSL 4 (ZMod 2)) := by
   obtain ⟨-, hs, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 4)
     (by norm_num) (Or.inl (by norm_num))
   have := hs
   exact ((specialLinearGroupEquivStatedSL 4 (ZMod 2)).symm.trans slEquivPSL4).isSimpleGroup
-
-theorem card_statedSL4 : Nat.card ↥(StatedSL 4 (ZMod 2)) = 20160 :=
-  CFSG.Open.StatedAPI.card_statedSL_four_zmod_two
 
 @[expose] noncomputable def statedSLEquivProj4 :
     ↥(StatedSL 4 (ZMod 2)) ≃* StatedProj (StatedSL 4 (ZMod 2)) :=

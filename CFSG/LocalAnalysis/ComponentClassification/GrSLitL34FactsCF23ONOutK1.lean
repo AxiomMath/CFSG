@@ -1,39 +1,15 @@
 module
 
-public import Certificates.Certificate22231
 public import CFSG.Sporadic.Schreier.ONSchreierData
+import Certificates.Kernel.ONOut.Out1
+import Certificates.Kernel.Sporadic.ONVec.CertForm
+public import Certificates.Data.GrSLitL34FactsCF23ONOutK1Data
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.SolMax.ONOut
 
 open CFSG.F3.Native CFSG.Sporadic.ON CFSG.Sporadic.ON.Native CFSG.ONSchreier
-
-theorem n0_check :
-    (okRows n0Rows && okRows n0InvRows && eqM 154 (mul 154 n0Rows n0InvRows) (idM 154)) = true :=
-  Certificates.certificate22231.1
-
-theorem strong_check :
-    ((List.range 7).all fun j =>
-      okRows sIRows[j]! && eqM 154 (mul 154 sRows[j]! sIRows[j]!) (idM 154)) = true :=
-  Certificates.certificate22231.2.1
-
-theorem conjA_check :
-    eqM 154 (mul 154 (mul 154 n0Rows rowsA) n0InvRows) (wordRows sRows sIRows wA) = true :=
-  Certificates.certificate22231.2.2.1
-
-theorem conjB_check :
-    eqM 154 (mul 154 (mul 154 n0Rows rowsB) n0InvRows) (wordRows sRows sIRows wB) = true :=
-  Certificates.certificate22231.2.2.2.1
-
-theorem z_check :
-    eqM 154 (mul 154 n0Rows zRows) (mul 154 zRows n0Rows) = true :=
-  Certificates.certificate22231.2.2.2.2.1
-
-theorem sq_check :
-    (eqM 154 (mul 154 n0SqRows rowsA) (mul 154 rowsA n0SqRows) &&
-      eqM 154 (mul 154 n0SqRows rowsB) (mul 154 rowsB n0SqRows)) = true :=
-  Certificates.certificate22231.2.2.2.2.2
 
 theorem size_of_okRows {X : Array V} (h : okRows X = true) : X.size = 154 := by
   unfold okRows at h
@@ -47,8 +23,6 @@ theorem rowsWF_of_okRows {X : Array V} (h : okRows X = true) : RowsWF X := by
 
 theorem size_mul {X Y : Array V} : (mul 154 X Y).size = X.size := by
   simp [CFSG.F3.Native.mul]
-
-theorem size_idM : (idM 154).size = 154 := by simp [idM]
 
 theorem toMat_mul' {X Y : Array V} (hX : X.size = 154) (hXw : RowsWF X) (hYw : RowsWF Y) :
     toMat 154 (mul 154 X Y) = toMat 154 X * toMat 154 Y :=
@@ -80,7 +54,7 @@ theorem wordRows_spec {S Si : Array (Array V)} {g : ℕ → J} {k : ℕ} (hS : R
         toMat 154 (wordRows S Si w) =
           mat (Quiver.SchreierGraph.evalWord (fun h : Fin k => g h.val) (ptoLetters k w))
   | [], _ => by
-    refine ⟨size_idM, RowsWF.idM 154, ?_⟩
+    refine ⟨CertificateChecks.KernelSpor.ONVec.idM_size, RowsWF.idM 154, ?_⟩
     rw [wordRows, toMat_idM]
     simp [ptoLetters, Quiver.SchreierGraph.evalWord_nil, mat_one]
   | l :: w, hw => by
@@ -135,7 +109,7 @@ structure Link (j : ℕ) : Prop where
 
 theorem link_of {j : ℕ} (hj : j < 7) (h1 : sRows[j]!.size = 154)
     (h2 : RowsWF sRows[j]!) (h3 : toMat 154 sRows[j]! = mat (gJ j)) : Link j := by
-  have hc := strong_check
+  have hc := CertificateChecks.KernelONOut.strong_check
   rw [List.all_eq_true] at hc
   have hj' := hc j (List.mem_range.2 hj)
   simp only [Bool.and_eq_true] at hj'
@@ -148,8 +122,6 @@ theorem link_of {j : ℕ} (hj : j < 7) (h1 : sRows[j]!.size = 154)
   calc toMat 154 sIRows[j]! = mat (gJ j)⁻¹ * (mat (gJ j) * toMat 154 sIRows[j]!) := by
         rw [← mul_assoc, ← mat_mul, inv_mul_cancel, mat_one, one_mul]
     _ = mat (gJ j)⁻¹ := by rw [e, mul_one]
-
-theorem rowsA_size' : rowsA.size = 154 := by simp [rowsA, rowsOf]
 
 theorem rowsB_size' : rowsB.size = 154 := by simp [rowsB, rowsOf]
 
@@ -170,7 +142,7 @@ theorem sRows_one : sRows[1]! = rowsB := by
   rfl
 
 theorem link0 : Link 0 :=
-  link_of (by norm_num) (by rw [sRows_zero]; exact rowsA_size')
+  link_of (by norm_num) (by rw [sRows_zero]; exact CFSG.Sporadic.ON.rowsA_size)
     (by rw [sRows_zero]; exact rowsWF_rowsA) (by rw [sRows_zero, gJ_zero, mat_ga, toMat_rowsA])
 
 theorem link1 : Link 1 :=

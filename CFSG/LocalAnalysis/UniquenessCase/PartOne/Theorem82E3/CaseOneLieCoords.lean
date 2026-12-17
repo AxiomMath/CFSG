@@ -73,16 +73,6 @@ theorem mem_normalizer_of_coords (h : Case811Sylow c) {V : Type*} [Group V] {c�
   obtain ⟨v, rfl⟩ := hx
   exact ⟨φ v, (hform v).symm⟩
 
-private lemma ofAdd_pow_three {n : ℕ} (v : Fin n → ZMod 3) :
-    (Multiplicative.ofAdd v : Multiplicative (Fin n → ZMod 3)) ^ 3 = 1 := by
-  rw [← ofAdd_nsmul]
-  have hzero : (3 : ℕ) • v = 0 := by
-    funext i
-    rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul]
-    have h3 : (↑(3 : ℕ) : ZMod 3) = 0 := by rfl
-    rw [h3, zero_mul]
-  rw [hzero, ofAdd_zero]
-
 theorem exists_coords_lift (h : Case811Sylow c) {V : Type*}
     [Group V] {c₀ : V →* c.Lbar} (hrange : c₀.range = h.Abar) :
     ∃ a : V →* ↥c.L,
@@ -145,7 +135,7 @@ theorem signed_coords_setup (h : Case811Sylow c) (hK6c : K6c)
     have hvne : (Multiplicative.ofAdd v : Multiplicative (Fin 3 → ZMod 3)) ≠ 1 := by
       intro hone
       exact hv (ofAdd_eq_one.mp hone)
-    rw [Subgroup.orderOf_coe, orderOf_injective a ha_inj, orderOf_eq_prime (ofAdd_pow_three v) hvne]
+    rw [Subgroup.orderOf_coe, orderOf_injective a ha_inj, orderOf_eq_prime (Theorem82.Case811Sylow.ofAdd_pow_three v) hvne]
   exact ⟨c₀, a, hc₀, ha_range, ha_apply, hXinj, ha_inj, ha_memA, ha_order⟩
 
 theorem sumZero_coords_setup (h : Case811Sylow c) (hK6c : K6c)
@@ -196,7 +186,7 @@ theorem sumZero_coords_setup (h : Case811Sylow c) (hK6c : K6c)
           ((a ((Multiplicative.ofAdd v) ^ 3) : ↥c.L) : G) := by
         rw [map_pow]
         rfl
-      rw [h, ofAdd_pow_three v, map_one]
+      rw [h, Theorem82.Case811Sylow.ofAdd_pow_three v, map_one]
       rfl
     · intro h1
       exact hv ((hc₀.2.1 (Multiplicative.ofAdd v)).mp

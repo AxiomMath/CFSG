@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL2U
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,25 +25,6 @@ open CFSG.Assembly.RankThreeEven (projImage)
 section Criteria
 
 variable {X P : Type} [Group X] [Group P]
-
-theorem exists_ne_comm_of_simple {E : Type*} [Group E] [Finite E] [IsSimpleGroup E]
-    (h4 : 4 ∣ Nat.card E) : ∃ a b : E, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := E) 2 ((by norm_num : 2 ∣ 4).trans h4)
-  have hn : (Subgroup.zpowers g).Normal :=
-    ⟨fun n hn x => by rw [hcon x n, mul_inv_cancel_right]; exact hn⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers g) with h | h
-  · have hg1 : g = 1 := by
-      have := Subgroup.mem_zpowers g
-      rwa [h, Subgroup.mem_bot] at this
-    rw [hg1, orderOf_one] at hg
-    norm_num at hg
-  · have hc : Nat.card E = 2 := by
-      rw [← hg, ← Nat.card_zpowers, h, Subgroup.card_top]
-    rw [hc] at h4
-    norm_num at h4
 
 theorem sl2_char_two_data {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F)
     (e : Matrix.SpecialLinearGroup (Fin 2) F ≃* X) :
@@ -67,29 +53,6 @@ theorem two_pow_dvd_of_mul_gcd {c m f Y : ℕ} (h : c * Nat.gcd 3 m = (2 ^ f) ^ 
     Nat.Coprime.pow_left _ (Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_left 3 m) (by norm_num))
   exact hcop.dvd_of_dvd_mul_right hd
 
-theorem pCore_two_eq_bot_of_odd_center' {K : Type*} [Group K] [Finite K] (hK : IsQuasisimple K)
-    (hodd : Odd (Nat.card (Subgroup.center K))) : CFSG.pCore 2 K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : (CFSG.pCore 2 K).Normal := CFSG.pCore_normal
-  have hP : IsPGroup 2 (CFSG.pCore 2 K) := CFSG.pCore_isPGroup
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hK hN with htop | hle
-  · exfalso
-    have : Group.IsPerfect K := hK.1
-    have : Nontrivial K := CFSG.LocalCores.isQuasisimple_nontrivial hK
-    have h2 : IsPGroup 2 K := fun g => by
-      obtain ⟨k, hk⟩ := hP ⟨g, htop ▸ Subgroup.mem_top g⟩
-      exact ⟨k, congrArg Subtype.val hk⟩
-    exact RonanK429H.not_isPGroup_of_isPerfect h2
-  · obtain ⟨k, hk⟩ := hP.exists_card_eq
-    have hd : Nat.card (CFSG.pCore 2 K) ∣ Nat.card (Subgroup.center K) :=
-      Subgroup.card_dvd_of_le hle
-    rw [hk] at hd
-    have hk0 : k = 0 := by
-      by_contra hk0
-      exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hk0).trans hd))
-    rw [hk0, pow_zero] at hk
-    exact Subgroup.card_eq_one.mp hk
-
 variable [Finite X]
 
 theorem good427_onFree_of_derived_qs {x : X} {R : Subgroup X}
@@ -113,7 +76,7 @@ theorem good427_onFree_of_derived_qs {x : X} {R : Subgroup X}
       rw [Subgroup.commutator_eq_self (H := K), hR] at h
       exact h
     exact hqs K hKR hKq (isSubnormal_subgroupOf_of_le hRC hKR hKs)
-  have hP : CFSG.pCore 2 R = ⊥ := pCore_two_eq_bot_of_odd_center' hRq hodd
+  have hP : CFSG.pCore 2 R = ⊥ := G2.pCore_two_eq_bot_of_odd_center hRq hodd
   have hcard : Nat.card R = Nat.card (R ⧸ CFSG.pCore 2 R) := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 R)
     have h2 : Nat.card (CFSG.pCore 2 R) = 1 := by rw [hP, Subgroup.card_bot]
@@ -127,7 +90,7 @@ theorem good427_onFree_of_derived_qs {x : X} {R : Subgroup X}
     obtain ⟨N, _, ⟨eN⟩, ⟨eQ⟩⟩ := hext
     apply hON
     rw [hcard, Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr eQ.toEquiv,
-      CFSG.Sporadic.ON.card_ON, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
+      CFSG.Sporadic.ON.card_ON_eq, Nat.card_congr eN.toEquiv, Nat.card_eq_fintype_card,
       Fintype.card_multiplicative, ZMod.card]
 
 theorem good427_onFree_of_derived_simple {x : X} (hx1 : x ≠ 1) {S : Subgroup X} [IsSimpleGroup S]
@@ -149,7 +112,7 @@ theorem good427_onFree_of_derived_simple {x : X} (hx1 : x ≠ 1) {S : Subgroup X
     have h1 := Subgroup.commutator_mono hKC hKC
     rw [Subgroup.commutator_eq_self (H := K)] at h1
     exact h1.trans hder'
-  have hZ : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup inferInstance hna
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' inferInstance hna
   have hxc : (⟨x, hKS hxK⟩ : S) ∈ Subgroup.center S := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -186,12 +149,6 @@ namespace TriD4
 
 section Facts
 
-
-theorem finite_graphFixed
-    {K : Type} [Field K] [Finite K] (σ : K →+* K) :
-    Finite (graphFixedRootGroup TwistTag.D4 K σ) := by
-  have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
-  exact Finite.of_injective (fun x => (x : ModGL TwistTag.D4.tag K)) Subtype.val_injective
 
 open CFSG.RankThree.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
@@ -475,7 +432,7 @@ theorem good427_outer
         exact ⟨((RonanK429Lie.autFixConjEquiv β _).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
       · rw [hβ]
         exact ⟨(((RonanK429Lie.autFixConjEquiv β _).trans
-          (MulEquiv.subgroupCongr (RonanK429Lie.autFix_inv _))).trans
+          (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))).trans
             (MulEquiv.subgroupCongr hγ)).trans eG⟩
     obtain ⟨eα⟩ := hfixG
     have hk := KFacts.card_fixSubfield_of_cube hf1 hK hσ
@@ -483,7 +440,7 @@ theorem good427_outer
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-    have := CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 h3k
+    have := Quasithin.H13.isSimpleGroup_adjointGroup_G2 h3k
     have : IsSimpleGroup (Sec4.autFix α) := eα.isSimpleGroup
     have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card (fixSubfield σ) h3k
     refine good427_of_le_simple le_rfl ?_ ?_ fun _ hKC _ => hKC
@@ -543,8 +500,8 @@ theorem noCfgS427_d4
   have hord : orderOf α = 3 := orderOf_eq_prime hα3 h1
   by_cases hin : KFacts.IsInnerAut α
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot hZ) hord hin
-    rw [autFix_conj]
+      (conj_injective_of_center_bot hZ) hord hin
+    rw [RonanK429H.autFix_conj]
     exact (good427_onFree_inner hf hK hσ hσ3 hx3 hx1).1
   · exact good427_outer hf hK hσ hα3 hin
 
@@ -585,7 +542,7 @@ theorem rowOf427_d4
     omega
   have hZ : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ := by
     obtain ⟨a, b, hab⟩ := hna
-    exact RonanK429.center_eq_bot_of_isSimpleGroup hsimp
+    exact center_eq_bot_of_simple' hsimp
       ⟨φ a, φ b, fun h => hab (φ.injective (by rw [map_mul, map_mul, h]))⟩
   refine row427_of_noCfg_on ?_ ?_ ?_
   · intro L _ _ _ hL hZ3 ⟨e'⟩

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.L34Exp3
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.EscapeCover
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -115,7 +116,7 @@ private theorem not_normalizer_zpowers_le_of_outer
   have hAX₀ : Ab ≤ X₀ := hK.A_le.trans hK.sylow_le
   have hrk : ∀ Y : Subgroup X, Open.pRank 3 Y ≤ 2 := fun Y =>
     (pRank_le_pRank_sylow Nat.prime_three Rb Y).trans hK.pRank_eq.le
-  have hsel : IsElemAbelian 3 (Subgroup.zpowers s) := CFSG.Open.isElemAbelian_zpowers hs3
+  have hsel : IsElemAbelian 3 (Subgroup.zpowers s) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs3
   have hsp : IsPGroup 3 (Subgroup.zpowers s) := hsel.isPGroup
   have hBp : IsPGroup 3 (Subgroup.zpowers s ⊔ Ab : Subgroup X) :=
     IsPGroup.to_sup_of_normal_right' hsp hK.elem.isPGroup (Subgroup.zpowers_le.mpr hsA)
@@ -188,7 +189,7 @@ private theorem not_normalizer_zpowers_le_of_outer
     exact (Commute.zpow_left hcs.symm k).eq
   set E : Subgroup X := Subgroup.zpowers c ⊔ Subgroup.zpowers s with hE
   have hEel : IsElemAbelian 3 E :=
-    elementary_abelian_sup_of_commuting 3 (CFSG.Open.isElemAbelian_zpowers hc3) hsel hcC
+    elementary_abelian_sup_of_commuting 3 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) hsel hcC
   have hsE : s ∈ E := Subgroup.mem_sup_right (Subgroup.mem_zpowers s)
   have hcAb : Subgroup.zpowers c ≤ Ab := Subgroup.zpowers_le.mpr hcA
   have hsc : s ∉ Subgroup.zpowers c := fun h => hsK (hAK (hcAb h))

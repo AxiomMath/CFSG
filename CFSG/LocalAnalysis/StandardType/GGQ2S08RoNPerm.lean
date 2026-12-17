@@ -26,7 +26,7 @@ variable {Bs L : Subgroup G} {x : G}
 theorem e6QTwoNCoePermGLSU (hK : Nat.card K = 4) (ρ : Equiv.Perm (Fin (n + 1))) :
     (e6QTwoNPermGLSU (K := K) hK ρ : GL (Fin (n + 1)) K) =
       TauCeti.permutationGL (k := K) ρ := by
-  rw [e6QTwoNPermGLSU, USixTwo.coe_permSU_eq_permutationGL, inv_inv]
+  rw [e6QTwoNPermGLSU, FrameRoute.GlueSwap.permSU_coe, inv_inv]
 
 @[expose] noncomputable def e6QTwoNFramePerm (hK : Nat.card K = 4) {Q : GL (Fin (n + 1)) K}
     (hQ : Q ∈ primeFormUnitary (USixTwo.fieldDataFour hK) (idGram K (n + 1)))
@@ -51,10 +51,10 @@ theorem e6QTwoNFrameAct_perm (hK : Nat.card K = 4) {Q : GL (Fin (n + 1)) K}
         (diagHom (n + 1) (σ ∘ ⇑τ.symm) : GL (Fin (n + 1)) K) := by
     have hcoe : (e6QTwoNPermGLSU hK τ : GL (Fin (n + 1)) K) =
         TauCeti.permutationGL (k := K) τ := e6QTwoNCoePermGLSU hK τ
-    have hdiag : (diagHom (n + 1) σ : GL (Fin (n + 1)) K) = TauCeti.diagGL σ := Units.ext (by
-      rw [coe_diagHom, TauCeti.diagGL_coe])
+    have hdiag : (diagHom (n + 1) σ : GL (Fin (n + 1)) K) = Matrix.GeneralLinearGroup.diagonal σ := Units.ext (by
+      rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
     have hdiag' : (diagHom (n + 1) (σ ∘ ⇑τ.symm) : GL (Fin (n + 1)) K) =
-        TauCeti.diagGL (σ ∘ ⇑τ.symm) := Units.ext (by rw [coe_diagHom, TauCeti.diagGL_coe])
+        Matrix.GeneralLinearGroup.diagonal (σ ∘ ⇑τ.symm) := Units.ext (by rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_diagonal_apply])
     rw [hcoe, hdiag, hdiag']
     rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix (TauCeti.permutationGL (k := K) τ) τ.symm
       (TauCeti.permutationGL_coe τ) σ]

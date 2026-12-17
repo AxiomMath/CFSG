@@ -271,7 +271,7 @@ theorem isQuasisimple_spOn {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (
     (hJ : reindex e e J = stdJ n) : CFSG.Open.IsQuasisimple ↥(spOn J) := by
   have h := CFSG.LieType.Universal.Symplectic.isQuasisimple n F hn (Or.inl (Or.inr h4))
   have h' : CFSG.Open.IsQuasisimple ↥(StatedSp n F) := ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv (spOnEquiv e hJ) h'
+  exact Open.IsQuasisimple.of_mulEquiv (spOnEquiv e hJ) h'
 
 theorem noThree_spData : ∀ z ∈ (spData (F := F)).Zt, z ^ 3 = 1 → z = 1 := by
   intro z hz hz3

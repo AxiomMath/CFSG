@@ -23,12 +23,9 @@ theorem m23_fus_tab_a : TabRep m23Data.aT m23FusA := ⟨rfl, by decide⟩
 
 theorem m23_fus_tab_b : TabRep m23Data.bT m23FusB := ⟨rfl, by decide⟩
 
-theorem m23_fus3_check : check m23Data = true :=
-  Certificates.certificate9582
-
 theorem fusionGenerationOf_M23_three :
     FusionGenerationOf (NativeSporadic.Carrier .M23) 3 :=
   FusD2.fusionGenerationOf_of_check (G := NativeSporadic.M23) (a := m23FusA) (b := m23FusB)
-    rfl (D := m23Data) rfl Nat.prime_three m23_fus_tab_a m23_fus_tab_b m23_fus3_check
+    rfl (D := m23Data) rfl Nat.prime_three m23_fus_tab_a m23_fus_tab_b Certificates.certificate9582
 
 end CFSG.AGLEmbedding

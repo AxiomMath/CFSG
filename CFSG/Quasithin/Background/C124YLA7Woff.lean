@@ -13,20 +13,6 @@ namespace CFSG.Quasithin.C124.YL.A7
 
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique.L246.C123
 
-theorem isElemAbelian2_map_iff' {Γ : Type*} [Group Γ] {W : Type*} [CommGroup W]
-    {φ : Γ →* MulAut W} (hφ : Function.Injective φ) {B : Subgroup Γ} :
-    IsElemAbelian2 (B.map φ) ↔
-      (∀ a ∈ B, ∀ b ∈ B, a * b = b * a) ∧ ∀ a ∈ B, a * a = 1 :=
-  CFSG.Quasithin.FixVLat.isElemAbelian2_map_iff hφ
-
-theorem Z_le_liftFix_real' {W : Type*} [CommGroup W] {Ls : Subgroup (MulAut W)}
-    {U Z : Subgroup W} {D : FFModel} {π : D.Gam →* ↥Ls} (h : D.RealizesVia Ls U Z π)
-    {B : Subgroup (MulAut W)} (hB : B ≤ Ls) : Z ≤ liftFix U Z B := by
-  obtain ⟨-, hZU, -, -, hZst, -⟩ := h
-  intro z hz
-  refine mem_liftFix.2 ⟨hZU hz, fun b hb => ?_⟩
-  exact Z.mul_mem (hZst ⟨b, hB hb⟩ z hz) (Z.inv_mem hz)
-
 namespace A7Ctx
 
 variable {W : Type*} [CommGroup W] [Finite W] {Ls : Subgroup (MulAut W)} {U Z : Subgroup W}
@@ -103,10 +89,10 @@ theorem woff_map_iff (B : Subgroup A7) :
       16 ≤ Nat.card B * Nat.card (fixU (rhoA C.α) B) := by
   obtain ⟨c, hc, hequiv⟩ := C.coord
   have hφ := C.phi_injective
-  have hZB := Z_le_liftFix_real' C.real (C.map_phi_le B)
+  have hZB := H6.Z_le_liftFix_real C.real (C.map_phi_le B)
   have hbot : B.map C.phi ≠ ⊥ ↔ B ≠ ⊥ := by
     rw [Ne, Ne, Subgroup.map_eq_bot_iff_of_injective B hφ]
-  rw [hc.woff_iff hZB, hbot, isElemAbelian2_map_iff' hφ, card_Q7, C.card_fixImg hc hequiv B,
+  rw [hc.woff_iff hZB, hbot, FixVLat.isElemAbelian2_map_iff hφ, card_Q7, C.card_fixImg hc hequiv B,
     Subgroup.card_map_of_injective hφ, and_assoc]
 
 end A7Ctx

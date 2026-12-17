@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddCore4
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +41,7 @@ theorem card_comm_Vn_ge (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43
     (comm_Vn_le_inf hA hs h).trans (inf_le_right.trans
       ((Vn_le_stab_of_dist hA hs h.2.1 (by rw [CosetGeom.dist_self]; omega)).trans
         (hs.stab_le_normalizer_Yv hA h26 h.2.1)))
-  rw [Sit43.relIndex_sup_of_le_normalizer hRn] at h4
+  rw [relIndex_sup_right_of_le_normalizer hRn] at h4
   have hmul := Subgroup.relIndex_mul_card (Yv δ') R
   have h2 : 1 < Nat.card ↥(Yv δ' ⊓ R) := by
     rw [Subgroup.one_lt_card_iff_ne_bot, inf_comm]
@@ -67,7 +69,7 @@ theorem comm_Vn_le_Zv_gamma (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     intro h
     rw [← h, hc.2] at hdγ
     omega
-  have hVeq : Zv α ⊔ Zv γ = Vn β := hs.Zv_sup_Zv_eq hA h26 hb hβv (nbrs_symm hβ) hγ hαγ h4
+  have hVeq : Zv α ⊔ Zv γ = Vn β := hs.Zv_sup_Zv_eq hA h26 hb hβv (S42B1.nbrs_symm hβ) hγ hαγ h4
   obtain ⟨x, hx, hxQ⟩ : ∃ x ∈ Vn α', x ∉ Qv β := by
     by_contra hcon
     push Not at hcon
@@ -78,7 +80,7 @@ theorem comm_Vn_le_Zv_gamma (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
   obtain ⟨c₂, c₃, h29⟩ := hs.exists_sit29 hA h26 hβv hγ
   have hsw := h29.smul_swap ⟨x, stab_le β hxβ⟩ (pCoreOf_le 2 _ hxγ) hxβ hxQ
   have hmov : (⟨x, stab_le β hxβ⟩ : ↥(H ⊔ M)) • α ≠ α := by
-    rcases h29.nbrs_eq α (nbrs_symm hβ) with h | h | h
+    rcases h29.nbrs_eq α (S42B1.nbrs_symm hβ) with h | h | h
     · exact absurd h hαγ
     · rw [h, hsw.1]; exact h29.ne₂₃.symm
     · rw [h, hsw.2]; exact h29.ne₂₃
@@ -86,7 +88,7 @@ theorem comm_Vn_le_Zv_gamma (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
     (hs.Zv_le_stab_of_dist_le_false hA hγv (by omega)).trans (stab_le_normalizer_Zv hA α)
   intro r hr
   have hr₁ : r ∈ Vn β := (hRV hr).1
-  have hrx : r * x = x * r := isElemAbelian_comm hV'ab (hRV hr).2 hx
+  have hrx : r * x = x * r := StandardType.a8nr_comm_of_mem hV'ab (hRV hr).2 hx
   rw [← hVeq] at hr₁
   obtain ⟨a, ha, c, hcγ, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hγα).mp hr₁
   have hcx : c * x = x * c :=
@@ -101,8 +103,8 @@ theorem comm_Vn_le_Zv_gamma (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : S
   set U : Subgroup G := Zv α ⊓ Subgroup.centralizer ({x} : Set G) with hU
   have haU : a ∈ U := ⟨ha, Subgroup.mem_centralizer_singleton_iff.mpr hax⟩
   have hUY : U ≤ Yv β := by
-    refine hs.le_Yv_of_normalizes hA h26 hβv (nbrs_symm hβ) inf_le_left hxβ hmov ?_
-    exact conjSub_eq_of_commute fun v hv =>
+    refine hs.le_Yv_of_normalizes hA h26 hβv (S42B1.nbrs_symm hβ) inf_le_left hxβ hmov ?_
+    exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv =>
       (Subgroup.mem_centralizer_singleton_iff.mp hv.2).symm
   exact (Zv γ).mul_mem (Yv_le_Zv hγ (hUY haU)) hcγ
 
@@ -133,7 +135,7 @@ theorem comm_Vn_le_Zv_nu (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
     exact (hs.Zv_le_stab_of_dist_le_false hA hlv (by omega)).trans (stab_le_normalizer_Zv hA ν)
   intro r hr
   have hr' : r ∈ Vn α' := (hRV hr).2
-  have hrz : r * z = z * r := isElemAbelian_comm hVab (hRV hr).1 (Zv_le_Vn (nbrs_symm hβ) hz)
+  have hrz : r * z = z * r := StandardType.a8nr_comm_of_mem hVab (hRV hr).1 (Sit43.Zv_le_Vn_nbrs (S42B1.nbrs_symm hβ) hz)
   rw [← hVeq] at hr'
   obtain ⟨c, hcν, u, hu, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hlν).mp hr'
   have hcz : c * z = z * c :=
@@ -152,7 +154,7 @@ theorem comm_Vn_le_Zv_nu (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
     refine hs.le_Yv_of_normalizes hA h26 hα'v h29.n₂ inf_le_left hzst ?_ ?_
     · intro h
       exact h29.ne₂₃ (hsw.symm.trans h).symm
-    · exact conjSub_eq_of_commute fun v hv =>
+    · exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv =>
         (Subgroup.mem_centralizer_singleton_iff.mp hv.2).symm
   exact (Zv ν).mul_mem hcν (Yv_le_Zv hν (hUY huU))
 
@@ -204,7 +206,7 @@ theorem bMin_ne_five_of_caseS (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs :
     intro h
     rw [h] at dγ
     omega
-  have hY := hs.inf_Zv_eq_Yv hA h26 hκv (nbrs_symm hκ) hνκ hγν
+  have hY := hs.inf_Zv_eq_Yv hA h26 hκv (S42B1.nbrs_symm hκ) hνκ hγν
   have hcard := Subgroup.card_le_of_le (hY ▸ le_inf hRγ hRν)
   rw [hs.card_Yv hA h26 hκv] at hcard
   have h8 := Core.card_comm_Vn_ge hA h26 hs ho hb hcrit

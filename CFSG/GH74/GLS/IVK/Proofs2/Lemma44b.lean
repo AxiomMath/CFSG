@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bL
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bUSD
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44bOrd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +36,7 @@ theorem sylow_iso_of_quotient {K : Type} [Group K] [Finite K] {G₂ : Type} [Gro
       rw [hM] at h3
       have h4 := congrArg (fun x : M => (x : G₂)) h3
       simpa using h4
-    exact Subtype.ext (CFSG.BrauerLinearThree.eq_one_of_mem_odd_of_pow_two_pow hN hmN hpow)
+    exact Subtype.ext (eq_one_of_mem_odd hN hmN hpow)
   have hcard : Nat.card Ψ.range = 2 ^ (Nat.card K).factorization 2 := by
     rw [← hM]
     exact (Nat.card_congr (MonoidHom.ofInjective hΨ).toEquiv).symm
@@ -43,7 +46,7 @@ theorem sylow_iso_of_quotient {K : Type} [Group K] [Finite K] {G₂ : Type} [Gro
 theorem card_K_L3 {K : Type} [Group K] {p n : ℕ} (hKL : IsLnEps 3 K 1 (p ^ n)) :
     ∃ c, Odd c ∧ Nat.card K * c = (p ^ n) ^ 3 * ((p ^ n) ^ 2 - 1) * ((p ^ n) ^ 3 - 1) := by
   rcases hKL with ⟨-, F, hF, hfin, hcard, ⟨e⟩⟩ | ⟨h1, -⟩
-  · refine ⟨Nat.gcd 3 (Nat.card F - 1), Lemma44bOrd.odd_gcd_three _, ?_⟩
+  · refine ⟨Nat.gcd 3 (Nat.card F - 1), odd_gcd_three _, ?_⟩
     rw [Nat.card_congr e.toEquiv, Lemma44bOrd.card_statedProj_statedSL_three_mul, hcard]
   · exact absurd h1 (by norm_num)
 
@@ -67,7 +70,7 @@ theorem card_K_U3 {K : Type} [Group K] {p n : ℕ} (hp : p.Prime) (hKU : IsLnEps
   · exact absurd h1 (by norm_num)
   · have hdata : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p n F :=
       ⟨hp, hn, by rw [hcard, ← pow_mul, mul_comm]⟩
-    refine ⟨Nat.gcd 3 (p ^ n + 1), Lemma44bOrd.odd_gcd_three _, ?_⟩
+    refine ⟨Nat.gcd 3 (p ^ n + 1), odd_gcd_three _, ?_⟩
     rw [Nat.card_congr e.toEquiv]
     exact Lemma44bOrd.card_statedProj_statedSU_three_mul hdata
 
@@ -75,9 +78,6 @@ theorem exists_involution {K : Type} [Group K] [Finite K] (h : 2 ∣ Nat.card K)
     ∃ z : K, orderOf z = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact exists_prime_orderOf_dvd_card' 2 h
-
-theorem odd_card_N {m : ℕ} (h : m = 1 ∨ m = 3) : Odd m := by
-  rcases h with rfl | rfl <;> decide
 
 theorem sylow_L3_sd {K : Type} [Group K] [Finite K] {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hKL : IsLnEps 3 K 1 (p ^ n)) (hq : p ^ n % 4 = 3) (S : Sylow 2 K) :

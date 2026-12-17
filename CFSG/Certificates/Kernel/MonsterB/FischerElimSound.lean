@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.MonsterB.FischerElim
 public import CFSG.Monster.B.TwoA.Fischer.CertBin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -13,36 +16,19 @@ def InvL : List Nat → Prop
   | [] => True
   | t :: ts => (t = 0 ∨ (2 ^ ts.length ≤ t ∧ t < 2 ^ (ts.length + 1))) ∧ InvL ts
 
-theorem bit_probe (v n : Nat) : Nat.blt 0 (Nat.land v (Nat.shiftLeft 1 n)) = v.testBit n := by
-  have h1 : Nat.land v (Nat.shiftLeft 1 n) = v &&& 2 ^ n := by
-    change v &&& (1 <<< n) = _
-    rw [Nat.one_shiftLeft]
-  rw [h1, Nat.and_two_pow]
-  cases v.testBit n
-  · rw [Bool.toNat_false, Nat.zero_mul]
-    rfl
-  · rw [Bool.toNat_true, Nat.one_mul]
-    rw [Nat.blt_eq]
-    exact Nat.two_pow_pos n
-
-theorem beq_zero_false {t : Nat} (h : t ≠ 0) : Nat.beq t 0 = false := by
-  rw [Bool.eq_false_iff]
-  intro e
-  exact h (Nat.eq_of_beq_eq_true e)
-
 theorem insL_cons (t : Nat) (ts : List Nat) (p v : Nat) : insL (t :: ts) p v =
     if v.testBit p then (if t = 0 then v :: ts else t :: insL ts (p - 1) (v ^^^ t))
     else t :: insL ts (p - 1) v := by
   change Bool.rec (motive := fun _ => List Nat) (List.cons t (insL ts (Nat.sub p 1) v))
     (Bool.rec (motive := fun _ => List Nat) (List.cons t (insL ts (Nat.sub p 1) (Nat.xor v t)))
       (List.cons v ts) (Nat.beq t 0)) (Nat.blt 0 (Nat.land v (Nat.shiftLeft 1 p))) = _
-  rw [bit_probe]
+  rw [CoPair.blt_land_shiftLeft]
   cases v.testBit p
   · rfl
   · by_cases ht : t = 0
     · subst ht
       rfl
-    · rw [beq_zero_false ht, ite_eq_right ht]
+    · rw [beq_ne ht, ite_eq_right ht]
       rfl
 
 theorem length_insL : ∀ (R : List Nat) (p v : Nat), (insL R p v).length = R.length
@@ -51,26 +37,11 @@ theorem length_insL : ∀ (R : List Nat) (p v : Nat), (insL R p v).length = R.le
     rw [insL_cons]
     split_ifs <;> simp [length_insL]
 
-theorem lt_of_testBit_false {v n : Nat} (hv : v < 2 ^ (n + 1)) (hb : v.testBit n = false) :
-    v < 2 ^ n := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rcases Nat.eq_or_lt_of_le hi with h | h
-  · rw [← h]
-    exact hb
-  · exact Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) h))
-
 theorem xor_lt_of_testBit {v t n : Nat} (hv : v < 2 ^ (n + 1)) (ht : t < 2 ^ (n + 1))
     (hbv : v.testBit n = true) (hbt : t.testBit n = true) : v ^^^ t < 2 ^ n := by
   apply lt_of_testBit_false (Nat.xor_lt_two_pow hv ht)
   rw [Nat.testBit_xor, hbv, hbt]
   rfl
-
-theorem testBit_of_bounds {t n : Nat} (h1 : 2 ^ n ≤ t) (h2 : t < 2 ^ (n + 1)) :
-    t.testBit n = true := by
-  by_contra h
-  have := lt_of_testBit_false h2 (by simpa using h)
-  omega
 
 theorem log2_of_bounds {v n : Nat} (h1 : 2 ^ n ≤ v) (h2 : v < 2 ^ (n + 1)) : Nat.log2 v = n := by
   have hv : v ≠ 0 := by
@@ -97,7 +68,7 @@ theorem invL_insL : ∀ (R : List Nat) (v : Nat), InvL R → v < 2 ^ R.length �
       · rw [ite_eq_right ht0]
         have htb := ht.resolve_left ht0
         refine ⟨by rw [length_insL]; exact ht, ?_⟩
-        have hx := xor_lt_of_testBit hv' htb.2 hb (testBit_of_bounds htb.1 htb.2)
+        have hx := xor_lt_of_testBit hv' htb.2 hb (testBit_of_range htb.1 htb.2)
         exact invL_insL ts _ hts hx
     · rw [ite_eq_right hb]
       refine ⟨by rw [length_insL]; exact ht, ?_⟩
@@ -143,7 +114,7 @@ theorem insertVec_eq : ∀ (R S : List Nat) (v fuel : Nat), InvL R → v < 2 ^ R
         simp
       · rw [ite_eq_right ht0, ite_eq_right ht0]
         have htb := ht.resolve_left ht0
-        have hx := xor_lt_of_testBit hv' htb.2 hb (testBit_of_bounds htb.1 htb.2)
+        have hx := xor_lt_of_testBit hv' htb.2 hb (testBit_of_range htb.1 htb.2)
         have ih := insertVec_eq ts (t :: S) (v ^^^ t) f hts hx hf'
         rw [hlen, ih]
         simp
@@ -198,7 +169,7 @@ theorem nzL_eq : ∀ R : List Nat, nzL R = (R.map fun t => if t = 0 then 0 else 
     by_cases ht : t = 0
     · subst ht
       simp
-    · rw [beq_zero_false ht, ite_eq_right ht]
+    · rw [beq_ne ht, ite_eq_right ht]
       change nzL ts + 1 = 1 + nzL ts
       omega
 

@@ -74,7 +74,7 @@ theorem not_mem_omegaNbr_of_layerImg_eq (hs : Pre2A7 Ω K₀)
       _ = (tA * tA) * ((n * tA * n⁻¹) * (n * tA * n⁻¹)) := by group
       _ = 1 := by rw [htA.sq, hsq]; simp
   have hodd : Odd (orderOf (tA * (n * tA * n⁻¹))) :=
-    (odd_natCard_oddCoreOf (T8.layerJoin Ω z)).of_dvd_nat
+    (Asc77.oddCoreOf_odd_natCard (T8.layerJoin Ω z)).of_dvd_nat
       (Subgroup.orderOf_dvd_natCard _ hm)
   have hord2 : orderOf (tA * (n * tA * n⁻¹)) ∣ 2 :=
     orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hm2)

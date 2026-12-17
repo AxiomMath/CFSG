@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3Basic
 public import CFSG.Quasithin.Background.A1cA132
 import CFSG.Quasithin.Background.OrderingMax
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,47 +23,10 @@ section General
 
 variable {Γ : Type*} [Group Γ]
 
-theorem commutator_mem_centralizer_of_isCyclic {C : Subgroup Γ} [C.Normal] (hC : IsCyclic C)
-    (a b : Γ) : ⁅a, b⁆ ∈ Subgroup.centralizer (C : Set Γ) := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := C)
-  have hconj : ∀ h : Γ, ∃ k : ℤ, h * (g : Γ) * h⁻¹ = (g : Γ) ^ k := by
-    intro h
-    have hmem : h * (g : Γ) * h⁻¹ ∈ C := ‹C.Normal›.conj_mem _ g.2 h
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨_, hmem⟩)
-    exact ⟨k, by rw [← Subgroup.coe_zpow, hk]⟩
-  have hswap : ∀ x y : Γ,
-      (x * y) * (g : Γ) * (x * y)⁻¹ = (y * x) * (g : Γ) * (y * x)⁻¹ := by
-    intro x y
-    obtain ⟨i, hi⟩ := hconj x
-    obtain ⟨j, hj⟩ := hconj y
-    have e1 : (x * y) * (g : Γ) * (x * y)⁻¹ = x * (y * (g : Γ) * y⁻¹) * x⁻¹ := by group
-    have e2 : (y * x) * (g : Γ) * (y * x)⁻¹ = y * (x * (g : Γ) * x⁻¹) * y⁻¹ := by group
-    rw [e1, e2, hi, hj, ← conj_zpow, ← conj_zpow, hi, hj, ← zpow_mul, ← zpow_mul, mul_comm]
-  have hcomm : ⁅a, b⁆ * (g : Γ) = (g : Γ) * ⁅a, b⁆ := by
-    have h1 := hswap a⁻¹ b⁻¹
-    rw [commutatorElement_def]
-    have e : a * b * a⁻¹ * b⁻¹ * (g : Γ) =
-        a * b * ((a⁻¹ * b⁻¹) * (g : Γ) * (a⁻¹ * b⁻¹)⁻¹) * a⁻¹ * b⁻¹ := by group
-    rw [e, h1]
-    group
-  rw [Subgroup.mem_centralizer_iff]
-  intro c hc
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg ⟨c, hc⟩)
-  have hck : c = (g : Γ) ^ k := by rw [← Subgroup.coe_zpow, hk]
-  rw [hck]
-  exact ((Commute.zpow_left hcomm.symm k)).eq
-
 theorem commutator_le_centralizer_of_isCyclic {C : Subgroup Γ} [C.Normal] (hC : IsCyclic C) :
     commutator Γ ≤ Subgroup.centralizer (C : Set Γ) := by
   rw [commutator_def, Subgroup.commutator_le]
-  exact fun a _ b _ => commutator_mem_centralizer_of_isCyclic hC a b
-
-theorem normal_map_of_characteristic {R : Subgroup Γ} [R.Normal] (Y : Subgroup R)
-    [Y.Characteristic] : (Y.map R.subtype).Normal := by
-  rw [← Subgroup.normalizer_eq_top_iff]
-  refine eq_top_iff.2 ?_
-  rw [← Subgroup.normalizer_eq_top R]
-  exact normalizer_le_normalizer_map_of_characteristic Y
+  exact fun a _ b _ => commutatorElement_mem_centralizer_of_isCyclic hC a b
 
 variable [Finite Γ]
 
@@ -116,16 +84,6 @@ theorem isCyclic_of_pRank_le_one {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) (
   have := CFSG.SectionRank.le_pRank hp.out.one_lt le_top hE hScard
   omega
 
-theorem le_pCore_of_le_fittingSubgroup {p : ℕ} [hp : Fact p.Prime] {P : Subgroup Γ}
-    (hP : IsPGroup p P) (h : P ≤ CFSG.fittingSubgroup Γ) : P ≤ CFSG.pCore p Γ := by
-  set F := CFSG.fittingSubgroup Γ
-  have hP' : IsPGroup p (P.subgroupOf F) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe h).symm
-  obtain ⟨S, hS⟩ := hP'.exists_le_sylow
-  have h1 := Sylow.map_le_pCore (CFSG.fittingSubgroup_normal) (CFSG.fittingSubgroup_nilpotent) p S
-  calc P = (P.subgroupOf F).map F.subtype := (Subgroup.map_subgroupOf_eq_of_le h).symm
-    _ ≤ (S : Subgroup F).map F.subtype := Subgroup.map_mono hS
-    _ ≤ CFSG.pCore p Γ := h1
-
 end General
 
 section Transfer
@@ -140,7 +98,7 @@ theorem irreducible_map (φ : A →* B) {P S : Subgroup A}
       S.map φ ≤ Subgroup.normalizer (U : Set B) → U = ⁅P.map φ, P.map φ⁆ ∨ U = P.map φ := by
   intro U hU1 hU2 hU3
   set V := U.comap φ ⊓ P with hV
-  have hPP : ⁅P, P⁆ ≤ P := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hPP : ⁅P, P⁆ ≤ P := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hV1 : ⁅P, P⁆ ≤ V := by
     refine le_inf ?_ hPP
     rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_commutator]
@@ -184,17 +142,6 @@ theorem irreducible_of_map {ι : A →* B} (hι : Function.Injective ι) {P S : 
     rw [h, Subgroup.map_commutator]
   · right
     exact hinj h
-
-theorem card_map_of_inf_ker_eq_bot {φ : A →* B} {P : Subgroup A} (h : P ⊓ φ.ker = ⊥) :
-    Nat.card (P.map φ) = Nat.card P := by
-  have hinj : Function.Injective (φ.comp P.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro x hx
-    have hx' : (x : A) ∈ P ⊓ φ.ker := ⟨x.2, hx⟩
-    rw [h, Subgroup.mem_bot] at hx'
-    exact (Subgroup.mem_bot).2 (Subtype.ext hx')
-  rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, MonoidHom.range_comp,
-    Subgroup.range_subtype]
 
 end Transfer
 
@@ -403,7 +350,7 @@ theorem normal_of_isXi_of_isSolvable {G : Type*} [Group G] [Finite G] {T X H : S
     exact (IsPGroup.disjoint_of_ne p 2 hp2 _ _ hP₁p hN2).eq_bot
   set Pb := P₁.map π with hPb
   set Sb := S₁.map π with hSb
-  have hcardb : Nat.card Pb = Nat.card P := (card_map_of_inf_ker_eq_bot hinf).trans hcard₁
+  have hcardb : Nat.card Pb = Nat.card P := (card_map_of_inf_ker hinf).trans hcard₁
   have hexpb : ∀ x ∈ Pb, x ^ p = 1 := by
     rintro _ ⟨y, hy, rfl⟩
     rw [← map_pow, show y ^ p = 1 from Subtype.ext (by simpa using hexp _ hy), map_one]
@@ -453,7 +400,7 @@ theorem normal_of_isXi_of_isSolvable {G : Type*} [Group G] [Finite G] {T X H : S
       intro h hh
       rw [hM, Subgroup.map_sup]
       refine sup_le ?_ ?_
-      · rw [map_conj_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hh)]
+      · rw [map_conj_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hh)]
         exact le_sup_left
       · rintro _ ⟨z, hz, rfl⟩
         exact hconjP h hh z hz
@@ -466,13 +413,6 @@ theorem normal_of_isXi_of_isSolvable {G : Type*} [Group G] [Finite G] {T X H : S
   calc H ≤ Subgroup.normalizer (oTwoUpper M : Set G) :=
         hHM.trans (normalizer_le_normalizer_oTwoUpper M)
     _ = Subgroup.normalizer (X : Set G) := by rw [← hBX, ← h5]
-
-theorem Ch1Sec3.exists_maxTwoLocal_ge_of_isTwoLocal {G : Type*} [Group G] [Finite G]
-    {H : Subgroup G} (hH : IsTwoLocal H) : ∃ M : Subgroup G, quasithinIsMaxTwoLocal M ∧ H ≤ M := by
-  classical
-  obtain ⟨M, ⟨hM2, hHM⟩, hmax⟩ :=
-    (Set.toFinite {K : Subgroup G | IsTwoLocal K ∧ H ≤ K}).exists_maximal ⟨H, hH, le_rfl⟩
-  exact ⟨M, ⟨hM2, fun K hK hMK => (hmax ⟨hK, hHM.trans hMK⟩ hMK).antisymm hMK⟩, hHM⟩
 
 theorem isUniqueM_normalizer_of_isXi_of_solvable {G : Type*} [Group G] [Finite G]
     {T X : Subgroup G} (hT : CFSG.Open.quasithinIsSylowTwo T) (hqt : CFSG.Open.evenRank G ≤ 2)
@@ -488,7 +428,7 @@ theorem isUniqueM_normalizer_of_isXi_of_solvable {G : Type*} [Group G] [Finite G
     refine normal_of_isXi_of_isSolvable hT hX ⟨hM.2, pCoreOf_ne_bot_of_isTwoLocal hM.1.1⟩
       (hsolv M hM) fun p hp hp2 => ?_
     exact (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank p hp hp2 M hM.1.1).trans hqt
-  obtain ⟨M₀, hM₀, hLM₀⟩ := exists_maxTwoLocal_ge_of_isTwoLocal hL2
+  obtain ⟨M₀, hM₀, hLM₀⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hL2
   have hM₀XT : InM (X ⊔ T) M₀ := ⟨hM₀, (hXTN.trans hNL).trans hLM₀⟩
   have hM₀N : M₀ = Subgroup.normalizer (X : Set G) :=
     le_antisymm (hkey M₀ hM₀XT) (hNL.trans hLM₀)

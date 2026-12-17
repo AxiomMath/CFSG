@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenCent
 public import CFSG.ClassicalInvolution.Asc77.AscL62Cent2
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenL33
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -158,7 +159,7 @@ theorem Pair.exists_swap (hΩ : HypOmegaGen Ω)
     have hγord : orderOf γ = 4 := by
       rw [← hφx, Subgroup.orderOf_coe, orderOf_injective φ hinj, Subgroup.orderOf_mk, hxord]
     have hzu : Subgroup.zpowers γ = Subgroup.zpowers u :=
-      zpowers_eq_of_cyclic_of_orderOf_eq hCc hγC huC (by rw [hγord, huord])
+      zpowers_eq_of_cyclic hCc hγC huC (by rw [hγord, huord])
     have hγmem : γ ∈ Subgroup.zpowers u := hzu ▸ Subgroup.mem_zpowers γ
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hγmem
     have hk4 : u ^ (k % 4) = γ := by

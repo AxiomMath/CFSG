@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeModel
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -238,7 +240,7 @@ theorem zpowers_inl_single_two (i : Fin 3) :
     rw [toAdd_pow, toAdd_ofAdd, toAdd_ofAdd, nsmul_single]
     rfl
   have hg3 : g ^ 3 = 1 := by
-    rw [hg, ← map_pow, CFSG.RankThree.CentralCover.pow_eq_one_of_zmod, map_one]
+    rw [hg, ← map_pow, pow_eq_one_zmod, map_one]
   rw [e2]
   apply le_antisymm
   · rw [Subgroup.zpowers_le]

@@ -17,6 +17,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Prop43
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 public import CFSG.Sporadic.Th.Simple
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -121,6 +124,6 @@ theorem frame_of_data {G : Type} [Group G] [Finite G] {k : Kind} {p : ℕ} {H P 
     · rw [hsub, hDlK, Subgroup.subgroupOf_map_subtype]
       exact (inf_of_le_left hKN').symm
     · intro h hh
-      exact mem_normalizer_map_br H.subtype (hDln h hh)
+      exact map_mem_normalizer H.subtype (hDln h hh)
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8

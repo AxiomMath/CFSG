@@ -36,7 +36,7 @@ theorem d2L34BetaTwoLocalSylowCyclic_of_I811Cyc
   have := hc.glob.simple
   have hNtop : N ≠ ⊤ := CFSG.RankThreeEvenClassification.Helpers.twoLocal_ne_top hc.glob.nonab N hN
   have hTNM : IsSylowTwoOf T (N ⊓ M) :=
-    CFSG.QuasithinUnique.Lin2.isSylowTwoOf_of_le_of_le hT (le_inf hTN hT.1) inf_le_right
+    Quasithin.SmithC27.isSylowTwoOf_of_le_of_le'' hT (le_inf hTN hT.1) inf_le_right
   exact h811 G hc.glob.kProper M hstr N hNtop hcyc hns T hTNM (fun S _ hS => hbound S hS)
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape

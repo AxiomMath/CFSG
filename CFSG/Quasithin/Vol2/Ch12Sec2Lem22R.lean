@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22O
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -76,7 +78,7 @@ theorem mem_of_comm (h331 : Stmt3_3_1) (e : Extra3 T L V H P U I h) :
   have hP1 : P ≠ ⊥ := fun h0 => hh1 (by rw [h0] at hhP; exact Subgroup.mem_bot.mp hhP)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hconjO : ∀ g ∈ H, ∀ y ∈ Q, g * y * g⁻¹ ∈ Q := fun g hg y hy =>
@@ -95,7 +97,7 @@ theorem mem_of_comm (h331 : Stmt3_3_1) (e : Extra3 T L V H P U I h) :
   have hQCT : QC ≤ T := sup_le hQT inf_le_left
   have hQCp : IsPGroup 2 ↥QC := hmin.isSylow.2.1.to_le hQCT
   have hnorm : ∀ g : G, (∀ y ∈ QC, g * y * g⁻¹ ∈ QC) → g ∈ Subgroup.normalizer (QC : Set G) :=
-    fun g hg => Sec121Swap.mem_normalizer_of_conj_mem hg
+    fun g hg => mem_normalizer_of_forall_conj_mem hg
   have hPn : P ≤ Subgroup.normalizer (QC : Set G) := by
     intro x hx
     refine hnorm x fun y hy => ?_
@@ -366,7 +368,7 @@ theorem mem_or_of_inv (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (e : Extra3 T L V 
   have hP1 : P ≠ ⊥ := fun h0 => hh1 (by rw [h0] at hhP; exact Subgroup.mem_bot.mp hhP)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
   have hO2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hHO : H ≤ Subgroup.normalizer (Q : Set G) :=

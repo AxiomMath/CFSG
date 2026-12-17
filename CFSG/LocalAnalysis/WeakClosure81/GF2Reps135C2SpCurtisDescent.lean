@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.EndFieldModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Iso
 public import CFSG.LieType.SpecialLinear.BinaryDescent.Basic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesTensor
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
